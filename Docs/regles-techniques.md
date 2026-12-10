@@ -1,0 +1,113 @@
+# Futur Jeu : règles techniques et conventions
+
+Règles fixées par l'auteur le 10 décembre 2026. Elles s'appliquent à tout le code et à toutes les ressources du projet. Claude les relit avant chaque session de développement. Le dépôt contient aussi `CLAUDE.md` (résumé pour Claude Code) et `README.md`.
+
+## 1. Moteur et outils
+
+| Élément | Choix | Remarque |
+|---|---|---|
+| Nom de code | Issekaï (dossier et code : Issekai) | Titre commercial à trouver plus tard (trop de jeux « Isekai… » sur Steam) |
+| Dépôt | `C:\Users\tophe\Documents\GODOT_PROJECTS\Isekai`, relié à github.com/Tytios/Isekai (branche main) | |
+| Moteur | Godot 4.7.2 stable, édition .NET | Installé dans `Documents\GODOT\Godot_v4.7.2-stable_mono_win64` |
+| Langage | C# (pas de GDScript, sauf si un outil tiers l'impose) | |
+| .NET | SDK .NET 8 ou plus récent | Projets en net8.0 |
+| Tests | xUnit, sur la logique pure | `dotnet test` |
+| Gestion de versions | Git | |
+| Modélisation | Blender (gratuit) | Export .glb |
+| Pilotage par Claude | Claude Code sur le PC + MCP Beckett Lite (MIT) | Installé par l'auteur depuis l'AssetLib, dans `addons/beckett/` |
+
+## 2. Principes d'architecture
+
+Objectif : un code professionnel, lisible et maintenable par un humain, qui peut évoluer sans refonte à chaque nouvelle fonctionnalité.
+
+- **Séparer la logique du jeu de l'affichage.**
+  - La logique (règles de combat, cartes, PD, fatigue, moral, IA, simulation du monde, grille hexagonale) vit dans la bibliothèque `Source/Issekai.Simulation`, en C# pur, sans aucune référence à Godot.
+  - L'affichage (scènes, nœuds, animations, interface) et les services liés au moteur vivent dans `Scripts/`. Ils lisent l'état de la logique et réagissent à ses événements.
+  - Pourquoi : le serveur dédié fait tourner la logique sans affichage, la logique est testable automatiquement, et on peut refaire l'interface sans toucher aux règles.
+- **Piloté par les données.** Cartes, armes, monstres, quêtes, paliers d'XP sont des ressources Godot (.tres) éditables dans l'éditeur, sans programmer. Ajouter une carte ou un monstre ne doit demander aucun nouveau script dans le cas courant.
+- **Composition plutôt qu'héritage profond.** Exemple : une carte est une liste d'effets réutilisables (Dégâts, Déplacement, Ajouter une carte de statut, Préparation…).
+- **Classes parentes pour ce qui est vraiment commun.** Exemple : `Combatant` (joueur, monstre, allié PNJ) ; `GameState` pour les états du jeu.
+- **Managers et services clairs, peu nombreux.**
+  - Un seul singleton : l'autoload `Game`, qui crée, met à jour et arrête les services, et y donne accès (`Game.Instance.Scenes`, `.Platform`, `.Flow`, `.Events`).
+  - `SceneService` : chargement asynchrone des scènes.
+  - `GameFlow` : machine à états globale (Boot, MainMenu, Exploration ; à venir SafeZone, Combat).
+  - `EventBus` : événements C# typés pour la communication entre systèmes.
+  - Tout service implémente `IGameService` (Initialize / Update / Shutdown).
+- **Abstraire les dépendances externes.** Steam passe par `IPlatformService` ; le réseau passera par `INetworkTransport`.
+- **Le serveur fait autorité sur le monde, le client fait foi en combat** (voir notes de conception §12).
+- **Pas d'optimisation prématurée**, mais des choix sains dès le départ (ex. MultiMesh pour les tuiles). On mesure avant d'optimiser.
+
+## 3. Organisation des dossiers (en place)
+
+```
+Isekai/
+├─ project.godot · Issekai.csproj · Issekai.sln · Directory.Build.props · .editorconfig
+├─ README.md · CLAUDE.md · CREDITS.md · steam_appid.txt (480, développement uniquement)
+├─ Scripts/                    ← C# côté Godot
+│  ├─ Core/                    ← Game, IGameService, SceneService, GameFlow, InputActions, Log, événements
+│  │  └─ States/               ← états globaux (BootState, MainMenuState, ExplorationState…)
+│  ├─ Platform/                ← IPlatformService, Steam, hors ligne, fabrique
+│  └─ Presentation/            ← UI/, World/, Cameras/
+├─ Source/Issekai.Simulation/  ← logique pure, sans Godot (Common/, Hex/, puis Combat/, Cards/, World/, AI/…)
+├─ Tests/Issekai.Simulation.Tests/ ← tests xUnit
+├─ Scenes/                     ← Boot.tscn, UI/, World/
+├─ Data/                       ← fichiers .tres (cartes, armes, monstres…)
+├─ Assets/                     ← Models/, Textures/, Music/, Sfx/, Fonts/, CardArt/
+└─ Libraries/Steamworks.NET/   ← bibliothèque précompilée + DLL native de Valve
+```
+
+- `Source/`, `Tests/` et `Libraries/` contiennent un fichier `.gdignore` : Godot ne les analyse pas.
+- Un sous-dossier n'est créé que s'il contient plusieurs fichiers. Pas de multiplication de petits scripts imbriqués sans nécessité.
+- Une classe publique par fichier, nom du fichier = nom de la classe (exception assumée : catalogues d'événements).
+
+## 4. Style de code
+
+- Conventions C# standard de Microsoft, imposées par `.editorconfig` : PascalCase pour types, méthodes, propriétés et constantes, `_camelCase` pour les champs privés, camelCase pour les variables locales, espaces de noms en une ligne.
+- Noms de code en anglais. Commentaires en français.
+- Espaces de noms : `Issekai.Core`, `Issekai.Platform`, `Issekai.Presentation.*`, `Issekai.Simulation.*`.
+- Chaque classe importante a un commentaire `/// <summary>` qui explique son rôle.
+- Le code compliqué est commenté de façon verbeuse : pourquoi on fait ainsi.
+- Nullable activé ; pas de valeurs magiques : les constantes d'équilibrage vivent dans les données.
+- Toute nouvelle logique de `Issekai.Simulation` est accompagnée de tests xUnit.
+- Avant de terminer une tâche : build sans avertissement, tests au vert, lancement headless sans erreur, commit Git.
+
+## 5. Steam
+
+- Intégré dès le départ, derrière `IPlatformService` : `SteamPlatformService` (Steamworks.NET) et `OfflinePlatformService`. `PlatformServiceFactory` tente Steam et bascule en hors ligne si Steam est absent.
+- Bibliothèque : Steamworks.NET 2025.165.0 (MIT), compilée depuis les sources officielles pour Windows x64, + `steam_api64.dll` (Steamworks SDK 1.65). Pas de NuGet ni de version spéciale de Godot.
+- Option de lancement `--offline` pour forcer le mode hors ligne (serveur dédié, tests).
+- Pendant le développement : AppID de test 480 (« Spacewar ») dans `steam_appid.txt`. L'AppID définitif s'obtient via Steam Direct (frais de publication par jeu). `steam_appid.txt` ne doit pas être livré.
+- À faire lors de la mise en place des exports : copier `steam_api64.dll` à côté de l'exécutable.
+
+## 6. Ressources tierces et licences
+
+Le jeu sera vendu : chaque ressource tierce doit être légalement exploitable commercialement.
+
+**Licences acceptées :**
+
+- CC0 (domaine public) : aucune obligation. Ex. Quaternius, Kenney, KayKit.
+- CC BY 3.0 / 4.0 : usage commercial autorisé, crédit obligatoire. Ex. Kevin MacLeod (incompetech.com).
+- MIT pour le code et les bibliothèques (texte de licence à inclure).
+- Licences maison explicitement commerciales (ex. licence Pixabay), après lecture.
+
+**Licences refusées :** tout ce qui porte NC, ND ou SA, les licences GPL pour des ressources, les ressources sans licence claire, les ressources « éditoriales ».
+
+**Règles :**
+
+- Toute ressource tierce est inscrite dans `CREDITS.md` au moment où elle entre dans le projet.
+- Les ressources CC BY et les licences MIT (dont Godot lui-même) sont reproduites dans l'écran de crédits du jeu.
+- Format de crédit pour Kevin MacLeod : « Titre » Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License — http://creativecommons.org/licenses/by/4.0/
+- On vérifie la licence sur la page de chaque ressource, pas seulement sur la page générale du site.
+
+## 7. Musique
+
+- Bibliothèque principale : Kevin MacLeod (incompetech.com), CC BY 4.0, crédit obligatoire (voir §6).
+- Effets sonores : en priorité CC0 (ex. Kenney).
+- Format dans le projet : .ogg pour la musique (boucles), .wav ou .ogg pour les effets.
+
+## 8. Commandes utiles
+
+- Compiler : `dotnet build Issekai.sln`
+- Tester : `dotnet test`
+- Lancer depuis l'éditeur : F5. Options après `--` : `--start=Exploration`, `--offline`.
+- Headless (vérification automatique) : `Godot_v4.7.2-stable_mono_win64_console.exe --headless --path . --quit-after 300 -- --start=Exploration`

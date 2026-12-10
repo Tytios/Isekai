@@ -1,0 +1,293 @@
+# Futur Jeu : notes de conception
+
+Document vivant. Mis à jour au fil des échanges. Dernière mise à jour : 10 décembre 2026.
+Voir aussi : `plan-de-production.md` pour les assets à créer.
+
+## 1. Vision
+
+RPG inspiré des isekai : un aventurier part de rien et monte lentement. Chaque progrès doit se mériter et donc faire plaisir. Le joueur peut tout faire. Il n'y a ni classe ni archétype imposés. Chaque engagement doit être réfléchi (fatigue, moral, fuite coûteuse). Le joueur s'inscrit dans un monde d'aventuriers : guilde, rang, groupes d'aventuriers.
+
+Inspirations revendiquées : Dofus et Waven (combat tactique au tour par tour, sorts), Ragnarok Online (cartes de monstres rares qui changent vraiment le personnage), Slay the Spire (deck, cartes de statut imposées par les ennemis), les guildes d'aventuriers des isekai (rangs, quêtes, groupes).
+
+## 2. Répartition des rôles
+
+- **Joueur / auteur** : lore, univers, assets 3D low poly, direction, playtests.
+- **Claude** : code, systèmes, outils, architecture, intégration, documentation technique, planification de la production (quoi créer, en quelle quantité, à quelle étape).
+
+## 3. Choix techniques
+
+- **Moteur** : Godot 4 (gratuit, licence MIT). Langage principal : GDScript. Parties lourdes (pathfinding de masse, simulation du monde) basculables en C# ou en C++ (GDExtension) si le profilage le justifie.
+- **Pilotage de l'éditeur par Claude (MCP)** : plusieurs serveurs MCP gratuits existent. À tester sur le PC fixe :
+  - Coding-Solo/godot-mcp : lance l'éditeur, exécute le projet, récupère les logs de debug. Installation : `claude mcp add godot -- npx @coding-solo/godot-mcp`
+  - tomyud1/godot-mcp : plugin éditeur (AssetLib : « Godot AI Assistant tools MCP ») avec accès direct aux scènes, nœuds et scripts. Installation : `claude mcp add godot -- npx -y godot-mcp-server`
+  - Autres pistes : beckettlab/beckett-godot-mcp (tout en GDScript, peut voir et tester le jeu), GoPeak.
+  - Même sans MCP, Claude peut travailler, car les fichiers Godot (.tscn, .gd, .tres) sont du texte.
+- **Budget** : gratuit au maximum.
+- **Données** : toutes les cartes, équipements, monstres et quêtes sont décrits dans des fichiers de données (ressources Godot .tres ou JSON), pas en dur dans le code. L'auteur peut en ajouter et les équilibrer sans programmer.
+
+## 4. Gameplay de base
+
+- 3D sur une grille hexagonale.
+- **Exploration (décidé)** : en temps réel, déplacement case par case et lent à pied. Les montures et transports (à concevoir plus tard) accélèrent les trajets et deviennent donc une vraie récompense.
+- **Combat** : tour par tour, instancié localement (voir §8 et §12). Toujours joué : pas de victoire automatique, même contre un monstre beaucoup plus faible (décidé, voir §7.9).
+- **Boucle de jeu** : prendre des quêtes à la guilde, se préparer et se reposer en lieu sûr (deck, équipement, fatigue) → partir en exploration → choisir ses combats → revenir ou camper pour récupérer, s'adapter et rendre ses quêtes.
+- Note technique : le GridMap de Godot est carré. Il faudra une grille hexagonale 3D maison (coordonnées axiales ou cubiques, pathfinding A* sur hexagones).
+
+## 5. Monde et rendu (décidé)
+
+- Monde découpé en très grands chunks de tuiles hexagonales, chargés et déchargés autour des joueurs (streaming, en arrière-plan sur un thread).
+- Brouillard de guerre partout, sauf dans les villes et villages.
+- Godot convient pour ce type de jeu (low poly, peu de calcul par image). Points à surveiller :
+  - Nombre d'objets dessinés : fusionner le terrain de chaque chunk en un seul mesh. Utiliser MultiMeshInstance3D pour les éléments répétés (arbres, rochers, herbe).
+  - Distance d'affichage : LOD automatique de Godot 4, plages de visibilité (visibility ranges), occlusion culling dans les villes.
+  - Brouillard de guerre : une texture d'exploration par chunk, lue par un shader. Pas un objet par case.
+  - Simulation : complète près des joueurs, statistique ailleurs.
+- À définir : taille d'un chunk, nombre de chunks chargés autour d'un joueur, statut des villes (chunks spéciaux ou scènes à part).
+
+## 6. Progression
+
+- Sans classe : toutes les compétences sont accessibles à tous.
+- **Trois progressions séparées (décidé)** :
+  - **Niveau du personnage** (XP principale) :
+    - chaque niveau augmente les PV ;
+    - certains paliers de niveau augmentent les PD maximum par tour ;
+    - chaque palier de niveau ajoute 1 emplacement de deck (3 au départ, 20 au maximum, voir §7.1).
+  - **Niveau de chaque carte**, gagné en l'utilisant (voir §7.2). C'est le cœur de la progression lente et de la spécialisation.
+  - **Rang d'aventurier**, gagné en réussissant des quêtes de la guilde (voir §10).
+- **Spécialisation par l'usage (décidé)** : le personnage se spécialise par les cartes qu'il emporte et utilise, et par les branches d'évolution qu'il choisit (§7.2), ainsi que par des compétences spéciales ou un entraînement qui modifient les règles de base (ex. conserver des PD d'un tour à l'autre, fatigue plus lente).
+- **Synergies** : combiner des familles de cartes pourra débloquer des cartes hybrides.
+- À définir : courbe d'XP du personnage, paliers exacts (ex. +1 PD tous les 10 niveaux ?), plafond de niveau.
+
+## 7. Système de cartes et règles de combat
+
+### 7.1 Cartes d'action et deck de combat
+
+Ce sont les attaques, sorts et techniques utilisables en combat.
+
+**Sources :**
+
+- **Équipement (décidé)** :
+  - Une arme donne de base 6 cartes tant qu'elle est portée. Exemple pour une épée : Coup droit, Revers de la lame, Estoc, Coup préparé, etc.
+  - Une arme secondaire ou un bouclier remplace une partie de ces cartes. Exemple : équiper un bouclier remplace 3 des 6 cartes de l'épée par 3 cartes de bouclier (Parade, Coup de bouclier, Garde…).
+  - À décider : quelles 3 cartes de l'arme sont remplacées (fixé par l'arme, ou au choix du joueur) ?
+- **Monstres (décidé)** : les drops très rares sur les monstres sont des cartes de compétence, qu'on peut mettre dans son deck. Elles doivent être puissantes et marquantes, dans l'esprit des cartes de Ragnarok. Esprit isekai : « Vous avez acquis la compétence Hurlement ! »
+- **Évolution** : une carte qui a assez d'expérience évolue en une autre (voir 7.2).
+
+**Cartes génériques (décidé)** : les cartes ne sont pas liées à un objet précis mais à un type d'arme (épée à une main, bouclier, arc…). Coup droit est la même carte pour toutes les épées à une main, et son XP est conservée quand on change d'épée.
+
+**Construction du deck (décidé) :**
+
+- Le deck se compose avant le combat, en choisissant parmi toutes les cartes disponibles : cartes de l'équipement porté, cartes de compétence rares obtenues, évolutions.
+- Modification du deck uniquement en lieu sûr : en ville, village ou dans un campement. En exploration, on part avec le deck qu'on a préparé.
+- **Le campement** : à établir en exploration (objet consommable, kit de camp, ou compétence de survie), hors de portée des monstres, peut-être interrompu par une attaque nocturne. Il sert aussi à se reposer (fatigue, §7.8) et se soigner. Il récupère moins bien que l'auberge.
+- **Changer d'arme en exploration** : permis n'importe où.
+  - Même type d'arme (ex. épée à une main droppée plus puissante) : aucune carte bloquée.
+  - Type différent : les cartes génériques liées à l'ancien type deviennent injouables (cartes « mortes » en main) jusqu'à la prochaine modification du deck en lieu sûr.
+- **Taille du deck** : 3 cartes au départ, puis +1 emplacement par palier de niveau du personnage, jusqu'à 20 cartes maximum. Le deck est un panel de compétences qui s'agrandit avec le personnage.
+  - Au départ, on choisit donc 3 cartes parmi les 6 de l'arme.
+- **Main de 6 cartes**, complétée jusqu'à 6 à chaque tour (dans la limite des cartes disponibles).
+  - La main est aussi encombrée par les cartes de statut (voir 7.3) et les cartes d'Épuisement (voir 7.8).
+
+**Conséquence voulue sur le rythme du jeu :**
+
+- Début de partie (deck de 3 à 6 cartes) : tout le deck tient dans la main, donc toutes ses cartes sont disponibles à chaque tour, limitées seulement par les PD. Les places libres de la main sont celles que les cartes de statut viennent occuper.
+- Plus tard (deck de 7 à 20 cartes) : le deck dépasse la main, la pioche aléatoire apparaît, et la composition du deck devient un vrai enjeu.
+
+**Règles de pioche (décidé) :**
+
+- Les cartes non jouées restent en main d'un tour à l'autre.
+- Pioche vide : la défausse est remélangée pour former une nouvelle pioche.
+- Si la main contient déjà 6 cartes (cartes de statut comprises), on ne pioche rien.
+- À confirmer : une carte n'existe qu'en un exemplaire dans le deck.
+- À équilibrer : espacement des paliers (17 emplacements à gagner pour passer de 3 à 20 cartes), rapprochés au début puis de plus en plus espacés.
+
+### 7.2 Expérience et évolution des cartes (décidé)
+
+- Chaque carte a son propre niveau et sa propre XP, indépendants de l'XP du personnage.
+- L'XP de carte est liée au joueur et au type de carte, pas à l'objet.
+- Gains d'XP :
+  - à chaque utilisation de la carte ;
+  - bonus ou malus selon l'écart de niveau avec le monstre affronté (un monstre beaucoup plus faible ne rapporte presque rien) ;
+  - bonus pour le coup de grâce : achever un monstre avec la carte.
+- Seules les cartes emportées progressent : choisir ses 3 premières cartes, c'est déjà choisir sa spécialisation.
+- Montée de niveau : la carte s'améliore (dégâts, coût en PD, portée, effet secondaire).
+- Évolution à embranchements : au bout d'un certain niveau, la carte évolue, et le joueur choisit entre plusieurs branches. Exemple : Estoc → Estoc perforant ou Estoc rapide.
+- Le choix de branche se fait en lieu sûr : la carte est « prête à évoluer » en exploration, et on choisit sa voie au retour.
+- Certaines branches ne se débloquent que selon la façon dont la carte a été utilisée (ex. Estoc utilisé souvent depuis une hauteur → Estoc plongeant).
+- À décider : l'évolution remplace-t-elle la carte d'origine, ou celle-ci reste-t-elle disponible ?
+
+### 7.3 Cartes de statut (imposées par les ennemis), inspiration Slay the Spire
+
+- Certaines attaques de monstres ajoutent des cartes négatives dans la main, la pioche ou la défausse du joueur.
+- Exemple : Slime → carte Crachat. Tant qu'elle est en main, elle réduit le déplacement (ex. déplacement 2× plus cher). Pour s'en débarrasser, il faut la jouer en payant des PD (ex. 2 PD) : elle est alors retirée du combat.
+- Une carte de statut occupe une place dans la main de 6.
+- Autres idées : Entrave (déplacement impossible ce tour), Venin (perte de PV à chaque tour où elle reste en main), Peur (les cartes d'attaque coûtent +1 PD), Toile (se défausse seule après 2 tours).
+- Certaines cartes ou compétences du joueur pourront purger ces statuts.
+
+### 7.4 Points de Décision (PD) (décidé, nom provisoire)
+
+Une réserve unique par tour, partagée entre jouer des cartes et se déplacer. C'est ce qui distingue le jeu de Dofus (PA et PM séparés) et de Slay the Spire (pas de déplacement).
+
+- 10 PD par tour au départ, augmentés par paliers de niveau du personnage, et modifiables par l'équipement, les cartes, les compétences, la fatigue et le moral.
+- PD non dépensés : perdus à la fin du tour, sauf compétence spéciale ou entraînement.
+- Déplacement : au départ 1 PD pour 2 cases. Modifiable par l'équipement, les monstres, le moral.
+
+Exemples de coûts :
+
+| Carte | Source | Coût | Effet |
+|---|---|---|---|
+| Coup droit | Épée | 4 PD | Dégâts faibles, corps à corps |
+| Coup préparé | Épée | 6 PD, termine le tour | Se déclenche au tour suivant, environ ×2,5 les dégâts d'un coup simple. Visible par l'ennemi, qui peut réagir |
+| Parade | Bouclier | à définir | Réduit ou annule la prochaine attaque reçue |
+| Crachat (statut) | Slime | 2 PD pour la retirer | Déplacement 2× plus cher tant qu'elle est en main |
+| Épuisement (statut) | Fatigue forte | à définir | Occupe une place en main |
+| Fuite | Toujours disponible, sur une case de sortie | à définir, termine le tour | Voir §8.2 |
+
+Équilibrage à surveiller : le déplacement est bon marché, donc fuir et attaquer à distance pourrait dominer. Réglable par les données.
+
+### 7.5 Portée, hauteur et ligne de vue
+
+- Chaque carte a une portée de base (ex. épée : 1 case ; arc : 2 à 6 cases).
+- La portée est modifiée par la hauteur : le surplomb augmente la portée des attaques à distance (ex. +1 case par niveau de hauteur) ; tirer vers le haut la réduit.
+- Le surplomb donne aussi un léger bonus de dégâts ou de précision.
+- Ligne de vue : les obstacles (rochers, arbres, falaises) bloquent les attaques à distance.
+- L'IA des monstres utilise les mêmes règles.
+
+### 7.6 Emplacements d'équipement (abandonné pour l'instant)
+
+Remplacé par les cartes de compétence rares. Pourrait revenir plus tard sous une autre forme (gemmes, runes, artisanat).
+
+### 7.7 Questions ouvertes sur les cartes
+
+- Évolution : choix définitif, ou la carte d'origine reste disponible ?
+- Bouclier : quelles 3 cartes de l'arme sont remplacées (fixé ou au choix) ?
+- Plusieurs exemplaires d'une même carte autorisés dans le deck ?
+- Les cartes de compétence rares sont-elles échangeables entre les deux joueurs ?
+- Une carte de compétence rare a-t-elle besoin d'un type d'arme pour être jouée ?
+- Campement : comment l'établit-on exactement (objet, kit, compétence) ?
+
+### 7.8 Fatigue (décidé)
+
+- Barre de fatigue qui diminue avec les actions physiques : combats (cartes jouées, déplacements en combat), longs trajets, récolte, artisanat physique, fuites.
+- Elle ne se recharge qu'en se reposant en lieu sûr (ville, village, auberge, campement). Le campement récupère moins bien que l'auberge.
+- Buts : empêcher le farm intensif d'XP, rendre chaque engagement réfléchi, donner du sens aux retours en ville et au campement.
+- **Effets progressifs (décidé)** :
+  - Fatigue légère : aucun effet.
+  - Fatigue moyenne : PD max réduits (ex. −1 ou −2), déplacement en exploration plus lent.
+  - Fatigue forte : des cartes de statut Épuisement sont ajoutées au deck au début de chaque combat (elles prennent de la place dans la main).
+  - Épuisement total : impossible d'engager un combat volontairement ; seulement fuir ou se défendre si on est attaqué.
+- **Nuances (décidé)** :
+  - Nourriture et consommables récupèrent un peu de fatigue (lien avec la récolte et la cuisine).
+  - Une compétence d'Endurance ou un entraînement ralentit la fatigue (spécialisation).
+- À décider : les actions magiques consomment-elles la même barre ou une autre ressource ?
+
+### 7.9 Moral (décidé)
+
+- Le moral dépend de l'écart de niveau entre les combattants : le plus fort est boosté globalement, le plus faible pénalisé. Il s'applique au joueur comme aux monstres.
+- Exemple : un joueur niveau 10 contre un slime niveau 1 frappe plus fort, a plus de PD ou un déplacement moins cher, peut rejoindre le monstre très vite et le tuer en un coup. Inversement, un joueur niveau 3 face à un loup niveau 8 est affaibli.
+- Effets : bonus ou malus sur les dégâts, les PD, le coût du déplacement, la portée.
+- **Plafond (décidé)** : l'effet est limité (ordre de grandeur ±30 %), pour qu'un joueur habile puisse battre un monstre plus fort que lui. Combiné au bonus d'XP contre les monstres forts, ça récompense la prise de risque au lieu de l'interdire.
+- **Moral dynamique en combat (décidé)** : il évolue pendant le combat (chef de meute tué → moral de la meute qui chute ; allié tombé ; PV bas ; coup critique). L'IA s'en sert : un monstre au moral effondré tente de fuir.
+- **Effet sur le monde (décidé)** : en exploration, un monstre au moral très bas évite le joueur (un slime niveau 1 fuit un joueur niveau 10).
+- **Pas de victoire automatique (décidé)** : même avec un écart énorme, le combat se joue. Sinon, on farmerait trop vite les monstres et le butin de bas niveau, et donc les quêtes de bas niveau de la guilde. Le moral rend ces combats rapides, la faible XP et la fatigue les rendent peu rentables.
+
+## 8. Engagement, terrain de combat et fuite
+
+### 8.1 Engagement et terrain (décidé)
+
+- Pas de map générique : le terrain du combat est un extrait du terrain réel autour du point de contact (ex. un rayon de 7 à 10 cases), figé et instancié.
+- Le motif du terrain dépend donc du lieu : forêt dense, falaise, gué, ruines…
+- Positions de départ variables, selon la direction d'où vient chacun au moment du contact.
+- Attirer un monstre (aggro) vers un endroit favorable (hauteur, goulet, obstacle, proximité d'une sortie) et choisir son angle d'approche.
+- Réciproque : un monstre qui tend une embuscade choisit lui-même le terrain et l'orientation. La discrétion et la perception prennent tout leur sens.
+- Points techniques :
+  - Le serveur détermine qui a l'initiative (qui a repéré l'autre en premier).
+  - L'extrait de terrain est calculé à partir des données du chunk, donc rien à créer en plus côté assets.
+  - Les monstres proches peuvent rejoindre le combat (appel à l'aide) s'ils sont dans le rayon.
+
+### 8.2 Fuite (décidé)
+
+- On ne peut fuir que depuis une case de sortie :
+  - les cases du bord de la map de combat, signalées en rouge pâle ;
+  - ou des sorties particulières du terrain (entrée de grotte, pont, passage).
+- Fuir est une action qui coûte le tour (action Fuite).
+- Validation : la fuite réussit si le joueur n'est pas touché pendant le tour ennemi suivant. S'il est touché, la fuite échoue et le combat continue.
+- Conséquences tactiques :
+  - Attirer un monstre près d'une sortie avant le combat devient une tactique de prudence.
+  - Les cartes défensives (Parade, Esquive) servent à couvrir une fuite.
+  - L'IA cherche à toucher le fuyard (attaque à distance, charge) ; une meute de loups coupe les sorties.
+- **Après une fuite réussie (décidé)** :
+  - le monstre garde ses PV perdus ;
+  - il reste en alerte un moment et peut poursuivre le joueur en exploration ;
+  - la fuite coûte de la fatigue.
+- À deux joueurs : chacun fuit pour soi ; si l'un fuit, l'autre continue seul.
+
+## 9. IA des monstres
+
+Objectif : des monstres qui ne sont pas de simples sacs à PV qui foncent en ligne droite.
+
+- Comportements : utility AI (chaque action reçoit un score selon le contexte) ou arbres de comportement.
+- Idées :
+  - Gestion du terrain : hauteur, couverture, goulets d'étranglement, ligne de vue.
+  - Fuite quand le monstre est blessé ou que son moral s'effondre, appel à l'aide, embuscades.
+  - Rôles en meute : tank, harceleur, soigneur, chef. Si le chef tombe, le moral du groupe chute.
+  - Cibler le plus faible ou le soigneur. Garder ses distances face à un mage.
+  - Réagir aux cartes à préparation : fuir la zone, interrompre, se protéger.
+  - Empêcher la fuite du joueur : bloquer les sorties, toucher le fuyard.
+  - Infliger des cartes de statut au bon moment (ex. le slime crache juste avant que le joueur doive fuir).
+  - Personnalités par espèce : agressif, prudent, territorial, charognard.
+  - Mémoire et apprentissage léger : un monstre qui a déjà vu un sort apprend à s'en méfier.
+- Les monstres utilisent le même système de cartes, de PD, de moral et de fuite que le joueur. Les cartes de compétence rares qu'ils lâchent sont des techniques qu'on les a vus utiliser.
+- Hors combat : écologie du monde (prédateurs et proies, migrations, nids, territoires), simulée par le serveur. Perception (vue, ouïe) pour l'aggro et l'embuscade. Les monstres trop faibles évitent les joueurs trop forts ; un monstre dont le joueur a fui reste en alerte et peut le poursuivre.
+
+## 10. Guilde d'aventuriers (à concevoir plus tard)
+
+Grandes lignes posées, détails à venir.
+
+- Guilde d'aventuriers dans les villes : tableau de quêtes, comme dans les isekai.
+- **Rang d'aventurier** : il monte en fonction des quêtes réussies. Il donne accès à des quêtes plus difficiles et mieux récompensées (et sans doute à d'autres avantages : zones, marchands, groupes).
+- **Quêtes renouvelées** : le tableau se renouvelle avec le temps et selon l'état du monde persistant (ex. une meute de loups prolifère → quête de chasse ; une caravane doit partir → quête d'escorte).
+- **Groupes d'aventuriers PNJ** : des groupes proposent au joueur de les rejoindre pour une quête. Ces groupes évoluent et changent avec le temps (membres qui progressent, partent, meurent, nouveaux groupes). Lien fort avec le monde vivant et les PNJ (§11).
+- **Contrainte anti-farm** : les quêtes de bas niveau ne doivent pas pouvoir être enchaînées sans limite (renouvellement dans le temps, faible récompense hors de son rang, fatigue).
+- Questions à traiter plus tard : comment les PNJ d'un groupe combattent-ils à nos côtés (alliés contrôlés par l'IA dans le combat au tour par tour) ? Les groupes partagent-ils le butin ? Peut-on recruter durablement des PNJ ?
+
+## 11. PNJ
+
+- Approche hybride :
+  - Dialogues importants et quêtes : écrits à la main.
+  - Discussions libres : petit modèle d'IA local et optionnel (1 à 3 milliards de paramètres, via llama.cpp, plugin possible : NobodyWho), alimenté par l'état du PNJ (humeur, ce qu'il sait, réputation et rang du joueur).
+  - Routines : emplois du temps et IA classique, pas de modèle de langage.
+- Les aventuriers PNJ sont un cas particulier : ils ont un niveau, un deck et une progression, simulés par le serveur.
+
+## 12. Multijoueur et monde persistant
+
+- Jouable à 2 sur serveur dédié.
+- Le solo lance un serveur local (modèle Minecraft, Valheim) : un seul code pour le solo et le multi.
+- Godot : MultiplayerAPI (ENet) et export « headless » pour le serveur dédié.
+- **Rôle du serveur (décidé)** : monde, population et emplacement des monstres, écologie, PNJ et groupes d'aventuriers, quêtes de la guilde, temps, positions des joueurs en exploration, initiative lors d'un engagement, fatigue, sauvegarde.
+- **Combats (décidé)** : instanciés et calculés localement sur la machine du joueur. Seul le résultat est envoyé au serveur (monstres tués ou fuite, butin, cartes obtenues, XP du personnage et des cartes, blessures, fatigue, objets consommés, progression de quête).
+  - Point de vigilance : le client fait foi en combat, donc la triche est possible. Acceptable entre amis. Garde-fous : graine aléatoire fournie par le serveur (y compris pour la pioche et les drops de cartes), vérification de cohérence.
+  - Si les deux joueurs sont dans le même combat : un des deux clients héberge le combat, l'autre s'y connecte.
+  - Le serveur « verrouille » les monstres engagés dans un combat.
+- **Univers persistant qui vit tout seul.**
+  - Sur le serveur dédié, le monde tourne en continu : PNJ, groupes d'aventuriers, économie, monstres, saisons, quêtes.
+  - En solo, le monde ne tourne que quand le jeu est lancé. Solution : une simulation de rattrapage au chargement.
+- Hébergement gratuit possible : un PC à la maison ou une offre cloud gratuite (à vérifier le moment venu).
+
+## 13. Questions ouvertes
+
+- Pendant qu'un joueur est en combat, le monde continue-t-il de tourner pour l'autre joueur (oui a priori) ? Le joueur en combat est-il visible et vulnérable sur la carte ?
+- Le monde est-il généré de façon procédurale, fait à la main, ou un mélange ?
+- Peut-on mourir ? Avec quelle pénalité ?
+- Que se passe-t-il si un joueur se déconnecte en plein combat ?
+- Fatigue : la magie consomme-t-elle la même barre ?
+- Système de cartes : voir §7.7.
+- Guilde et groupes d'aventuriers : voir §10.
+
+## 14. Prochaine étape proposée
+
+Une petite version jouable (vertical slice) : quelques chunks hexagonaux 3D avec brouillard de guerre, un petit lieu sûr (feu de camp où composer son deck et se reposer), le héros qui se déplace lentement en temps réel, deux types de monstres placés par le serveur local avec une vraie IA et une perception (aggro, évitement si moral bas), un combat au tour par tour sur l'extrait du terrain réel, avec Points de Décision, deck de 3 cartes choisies parmi les 6 de l'épée, main de 6, cases de fuite, moral plafonné selon l'écart de niveau, et une barre de fatigue avec ses paliers.
+
+Côté cartes : l'Épée en bois et ses 6 cartes avec XP et une première évolution à 2 branches, 2 à 3 cartes par monstre dont au moins une carte de statut, 1 carte de compétence rare, et au moins un palier de niveau qui ajoute un emplacement de deck. La guilde vient à une étape ultérieure.
+
+Assets correspondants : voir `plan-de-production.md`, étape 1.

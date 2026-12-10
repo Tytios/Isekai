@@ -3,7 +3,7 @@
 RPG tactique au tour par tour, en 3D low poly, sur grille hexagonale. Progression lente et
 sans classe, combat à base de deck de cartes, monde persistant, jouable seul ou à deux (Steam).
 
-La conception complète vit dans le projet Claude « Futur Jeu » :
+La conception complète est dans `Docs/` (copie des documents du projet Claude « Futur Jeu ») :
 `notes-de-conception.md`, `plan-de-production.md`, `regles-techniques.md`.
 
 ## Prérequis
@@ -59,6 +59,7 @@ Issekai/
 ├─ Assets/                  Modèles, textures, musique, sons, polices, illustrations de cartes
 ├─ Libraries/               Bibliothèques tierces précompilées (Steamworks.NET)
 ├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier
+├─ Docs/                    Documents de conception (game design, règles techniques, production)
 └─ CREDITS.md               Registre des ressources tierces et de leurs licences
 ```
 

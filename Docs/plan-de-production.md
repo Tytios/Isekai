@@ -1,0 +1,119 @@
+# Futur Jeu : plan de production des assets
+
+Ce que l'auteur doit créer, étape par étape, et en quelle quantité. Claude met ce plan à jour à chaque étape.
+Dernière mise à jour : 9 décembre 2026.
+
+## Règle d'or
+
+Ne pas peaufiner trop tôt. Pour chaque étape, faire d'abord des versions simples qui fonctionnent en jeu, puis améliorer ce qui reste. En attendant tes modèles, Claude utilise des formes grises (placeholders), donc le code n'est jamais bloqué par les assets, ni l'inverse.
+
+## Normes techniques (à respecter pour tous les assets)
+
+- **Outil** : Blender (gratuit).
+- **Format d'export** : .glb (glTF binaire), que Godot importe nativement.
+- **Échelle** : 1 unité = 1 mètre. Héros d'environ 1,8 m.
+- **Tuile hexagonale** : orientation « pointe en haut » (pointy-top), 2 m de largeur d'un côté plat à l'autre. Le pivot est au centre, au niveau du sol.
+- **Pivot des objets et personnages** : au centre de la base, au sol.
+- **Orientation** : les personnages regardent vers l'avant (-Z dans Godot ; Blender gère la conversion à l'export glTF).
+- **Couleurs** : une seule petite texture « palette » partagée (par ex. 256×256, des carrés de couleur), avec les UV posées sur les couleurs. Un seul matériau pour tout le décor = très bonnes performances.
+- **Budgets indicatifs (triangles)** :
+  - Tuile de terrain : 50 à 300
+  - Petit objet (rocher, buisson) : 50 à 400
+  - Arbre : 200 à 800
+  - Bâtiment : 500 à 3 000
+  - Héros / PNJ : 1 500 à 4 000
+  - Monstre : 1 000 à 5 000 selon la taille
+- **Animations** : squelette (armature) dans le même .glb, une action Blender par animation, nommées en minuscules : `idle`, `marche`, `coup_droit`, etc.
+- **Nommage des fichiers** : `categorie_nom_variante.glb`, par ex. `tuile_herbe_01.glb`, `monstre_loup.glb`, `arbre_chene_02.glb`.
+- **Illustrations de cartes (2D)** : format portrait, par ex. 512×768 px, PNG. Un cadre commun par famille (arme, compétence rare, statut) sera fait par Claude ; l'auteur ne fournit que l'illustration centrale. Solution de secours : Claude génère l'illustration en faisant un rendu du modèle 3D dans la bonne pose.
+
+## Étape 1 : version jouable minimale (vertical slice)
+
+But : un bout de forêt, le héros qui s'y déplace lentement en temps réel case par case, deux espèces de monstres avec une vraie IA, un combat au tour par tour avec deck de cartes, des cartes qui gagnent de l'XP.
+
+### Terrain : environ 10 tuiles
+
+| Asset | Quantité | Remarque |
+|---|---|---|
+| Herbe | 3 variantes | Évite l'effet de répétition |
+| Terre / chemin | 2 | |
+| Eau | 1 | Peu profonde, infranchissable ou lente |
+| Rocher / falaise | 2 | Case bloquante |
+| Pente (dénivelé d'un niveau) | 2 | Indispensable pour l'IA tactique (hauteur) |
+
+### Décor : environ 10 objets
+
+| Asset | Quantité |
+|---|---|
+| Arbres | 3 (2 feuillus, 1 conifère) |
+| Buissons | 2 |
+| Rochers | 3 (petit, moyen, gros) |
+| Touffes d'herbe / fleurs | 2 |
+
+### Héros : 1 modèle, 12 animations
+
+Une base neutre, sans classe : vêtements simples d'aventurier débutant.
+
+- Animations générales : `idle`, `marche`, `coup_recu`, `mort`, `recolte` (se pencher, ramasser), `esquive`.
+- Animations d'épée (une par carte de l'Épée en bois) : `coup_droit`, `revers`, `estoc`, `coup_prepare_charge` (posture de préparation, en boucle), `coup_prepare_frappe`, plus une pour la 6e carte de l'épée (à définir ensemble).
+- Prévoir un os de main droite et de main gauche (pour y accrocher les armes en jeu).
+
+### Monstres : 2 espèces très contrastées
+
+Choisies pour tester deux types d'IA opposés. Chaque attaque de monstre est une carte, donc une animation.
+
+| Espèce (exemple) | Rôle IA testé | Animations |
+|---|---|---|
+| Petit prédateur de meute (loup, gobelin…) | Encerclement, harcèlement, fuite quand blessé, chef de meute | `idle`, `marche`, `course`, `attaque`, `coup_recu`, `mort`, `hurlement` (appel à l'aide, et carte de compétence rare) |
+| Slime | Cartes de statut (Crachat), contrôle du déplacement | `idle`, `marche` (rebond), `attaque`, `crachat`, `coup_recu`, `mort` |
+
+Pour la meute, une simple variante de couleur ou de taille pour le chef suffit (même modèle).
+
+Le gros solitaire territorial (sanglier, ours, golem…) passe à l'étape 2.
+
+### Objets : 4
+
+- Arme : Épée en bois (1).
+- Butin : 3 petits objets au sol (peau, croc, gelée de slime).
+
+### Illustrations de cartes : 10
+
+- 6 cartes de l'Épée en bois.
+- 1 carte de compétence rare : Hurlement (drop du loup).
+- 1 carte de statut : Crachat (slime).
+- 2 cartes d'attaque de monstre (morsure, attaque du slime), utiles pour l'interface « intention de l'ennemi ».
+
+**Total étape 1 : environ 27 modèles, dont 3 animés, et 10 illustrations de cartes.**
+
+### Ordre conseillé
+
+1. Les tuiles de terrain (débloquent le monde et le pathfinding).
+2. Le héros et ses animations de base (idle, marche), puis l'Épée en bois.
+3. Le slime (modèle simple, idéal pour tester le combat et les cartes de statut).
+4. Le décor.
+5. Le loup, le butin, les animations d'épée restantes.
+6. Les illustrations de cartes (placeholders texte en attendant).
+
+## Étape 2 : premier village et PNJ (prévisionnel)
+
+À détailler à la fin de l'étape 1. Ordre de grandeur :
+
+- Bâtiments : 4 à 6 (maison ×2 variantes, auberge, forge, échoppe, tour de garde).
+- Éléments de village : 10 à 15 (puits, barrières, étals, caisses, tonneaux, lanternes, panneau).
+- Tuiles : pavés, place, rempart.
+- PNJ : 1 base homme + 1 base femme, avec 3 à 4 tenues interchangeables, et des animations de routine (parler, travailler, assis, dormir).
+- Le gros monstre solitaire territorial (charge, défense du territoire).
+- Une 2e arme (6 cartes, 6 animations, 6 illustrations).
+
+## Étape 3 : monde ouvert et multijoueur (prévisionnel)
+
+- 1 à 2 nouveaux biomes, chacun ≈ étape 1 en volume (tuiles + décor + 2 à 3 monstres).
+- Un second héros jouable (ou une personnalisation du premier) pour le jeu à deux.
+
+## Étapes suivantes
+
+Équipement visible, montures et transports, donjons, nouveaux biomes, armes supplémentaires. À définir au fur et à mesure.
+
+## Coût de production à garder en tête
+
+Chaque nouvelle arme = 1 modèle + environ 6 animations du héros + 6 illustrations de cartes. Chaque évolution de carte = 1 illustration (et éventuellement 1 animation). C'est le poste qui grossira le plus : prévoir de réutiliser des animations entre armes du même type (toutes les épées partagent leurs animations).
