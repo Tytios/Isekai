@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FatigueRulesResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FatigueRulesResource.cs" id="1_rules"]
+[ext_resource type="Resource" path="res://Data/Cards/status_exhaustion.tres" id="2_card"]
+
+[resource]
+script = ExtResource("1_rules")
+MaxStamina = 100
+TiredBelow = 60
+WearyBelow = 30
+CombatCost = 3
+CardPlayedCost = 2
+CombatStepsPerPoint = 2
+FleeCost = 8
+ExplorationStepsPerPoint = 8
+TiredDecisionPointPenalty = 2
+TiredWalkSpeedMultiplier = 0.75
+WearyExhaustionCards = 2
+ExhaustionCard = ExtResource("2_card")
+CampRestStamina = 80

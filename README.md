@@ -40,6 +40,7 @@ Ou à la main :
 | `--autoplay` | Développement : le héros est joué par l'IA en combat (test de combats complets) |
 | `--camp` | Développement : ouvre le feu de camp dès l'arrivée en exploration |
 | `--card-xp=50` | Développement : donne cette XP à chaque carte (tester niveaux et évolutions) |
+| `--stamina=25` | Développement : fixe l'endurance du héros (tester les paliers de fatigue) |
 
 ## Tests
 
@@ -60,11 +61,12 @@ Isekai/
 │  └─ Presentation/         Monde, combat (animation des événements), interface, caméra
 ├─ Source/Isekai.Simulation/   Logique pure, SANS Godot : Hex/ (grille, chemins, vue),
 │                              Cards/ (cartes, effets, pioche), Combat/ (PD, moral, fuite),
-│                              AI/ (IA de combat), World/ (zone d'essai, IA d'exploration),
-│                              Progression/ (XP et niveaux des cartes et du héros, deck)
+│                              AI/ (IA de combat), World/ (zone d'essai, IA d'exploration, brouillard),
+│                              Progression/ (XP et niveaux des cartes et du héros, deck, fatigue)
 ├─ Tests/Isekai.Simulation.Tests/   Tests automatiques de la logique
 ├─ Scenes/                  Scènes Godot (.tscn)
-├─ Data/                    Données de jeu (.tres) : Cards/, Monsters/, Heroes/, combat_rules.tres
+├─ Data/                    Données de jeu (.tres) : Cards/, Monsters/, Heroes/, combat_rules.tres,
+│                            progression_rules.tres, fatigue_rules.tres
 ├─ Assets/                  Modèles, textures, musique, sons, polices, illustrations de cartes
 ├─ Libraries/               Bibliothèques tierces précompilées (Steamworks.NET)
 ├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier

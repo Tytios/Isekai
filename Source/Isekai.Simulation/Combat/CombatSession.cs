@@ -189,6 +189,7 @@ public sealed class CombatSession
         combatant.DecisionPoints -= cost;
         combatant.FreeSteps += cost * StepsPerDecisionPoint(combatant) - path.Count;
         combatant.Position = destination;
+        combatant.StepsMoved += path.Count;
         Events.Publish(new CombatantMovedEvent(combatant, path, cost));
         return true;
     }

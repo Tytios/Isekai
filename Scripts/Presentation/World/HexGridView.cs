@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
 
@@ -62,6 +64,10 @@ public partial class HexGridView : Node3D
     private MeshInstance3D _highlight = null!;
     private MultiMeshInstance3D _zoneOverlay = null!;
     private MultiMeshInstance3D _hintOverlay = null!;
+    private ShaderMaterial _fogMaterial = null!;
+    private Image _fogImage = null!;
+    private ImageTexture _fogTexture = null!;
+    private int _fogOffset;
 
     /// <summary>Disposition utilisée pour convertir cases et positions.</summary>
     public HexLayout Layout => _layout;
@@ -86,6 +92,7 @@ public partial class HexGridView : Node3D
     public void Build(HexMap map)
     {
         _map = map;
+        CreateFogMaterial();
 
         // Regroupe les positions par modèle, puis crée un MultiMesh par modèle.
         var placements = new Dictionary<string, List<Transform3D>>();
@@ -143,7 +150,8 @@ public partial class HexGridView : Node3D
                 multiMesh.SetInstanceTransform(i, transforms[i]);
             }
 
-            AddChild(new MultiMeshInstance3D { Name = path.GetFile().GetBaseName(), Multimesh = multiMesh });
+            // Le brouillard se dessine par-dessus chaque tuile et chaque décor (MaterialOverlay).
+            AddChild(new MultiMeshInstance3D { Name = path.GetFile().GetBaseName(), Multimesh = multiMesh, MaterialOverlay = _fogMaterial });
         }
     }
 
@@ -191,6 +199,46 @@ public partial class HexGridView : Node3D
 
     /// <summary>Calque d'aide : cases atteignables, chemin, cibles.</summary>
     public void SetHintOverlay(IReadOnlyCollection<(HexCoord Cell, Color Color)> cells) => FillOverlay(_hintOverlay, cells, 0.045f);
+
+    /// <summary>
+    /// Copie l'état du brouillard dans la texture lue par le shader (un pixel par case). Tant
+    /// que cette méthode n'est pas appelée, toute la carte est visible.
+    /// </summary>
+    public void SetFog(FogOfWar fog)
+    {
+        foreach (HexCoord cell in _map.Coords)
+        {
+            float value = fog.StateOf(cell) switch
+            {
+                CellVisibility.Visible => 1f,
+                CellVisibility.Explored => 0.5f,
+                _ => 0f,
+            };
+            _fogImage.SetPixel(cell.Q + _fogOffset, cell.R + _fogOffset, new Color(value, 0f, 0f));
+        }
+
+        _fogTexture.Update(_fogImage);
+    }
+
+    /// <summary>
+    /// Prépare la texture du brouillard (carrée, couvrant les coordonnées axiales de la carte) et
+    /// le matériau qui la lit. Au départ, tout est visible.
+    /// </summary>
+    private void CreateFogMaterial()
+    {
+        _fogOffset = _map.Coords.Select(c => System.Math.Max(System.Math.Abs(c.Q), System.Math.Abs(c.R))).DefaultIfEmpty(0).Max();
+        int size = _fogOffset * 2 + 1;
+        _fogImage = Image.CreateEmpty(size, size, false, Image.Format.R8);
+        _fogImage.Fill(Colors.Red);
+        _fogTexture = ImageTexture.CreateFromImage(_fogImage);
+
+        _fogMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/fog_of_war.gdshader") };
+        _fogMaterial.SetShaderParameter("fog_map", _fogTexture);
+        _fogMaterial.SetShaderParameter("world_to_grid", new Projection(GlobalTransform.AffineInverse()));
+        _fogMaterial.SetShaderParameter("hex_radius", _layout.CircumRadius);
+        _fogMaterial.SetShaderParameter("map_offset", (float)_fogOffset);
+        _fogMaterial.SetShaderParameter("map_size", (float)size);
+    }
 
     private Vector3 CellToLocal(HexCoord hex)
     {

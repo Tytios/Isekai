@@ -67,6 +67,9 @@ public sealed class Combatant
 
     public HexCoord Position { get; internal set; }
 
+    /// <summary>Nombre total de pas faits pendant le combat (pour la fatigue, §7.8).</summary>
+    public int StepsMoved { get; internal set; }
+
     public CardPiles Cards { get; }
 
     /// <summary>Coup préparé qui partira au début de son prochain tour.</summary>

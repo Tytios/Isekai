@@ -536,6 +536,12 @@ public partial class CombatController : Node
         _hud.FleePressed -= OnFleePressed;
         _grid.SetZoneOverlay(Array.Empty<(HexCoord, Color)>());
         _grid.SetHintOverlay(Array.Empty<(HexCoord, Color)>());
+        // Les étiquettes PV au-dessus des têtes ne servent qu'en combat.
+        foreach (UnitView view in _views.Values)
+        {
+            view.SetLabel(string.Empty);
+        }
+
         _hud.ShowExploration();
         Finished?.Invoke(_session);
         QueueFree();

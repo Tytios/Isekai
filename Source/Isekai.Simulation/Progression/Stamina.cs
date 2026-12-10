@@ -1,0 +1,74 @@
+using System;
+
+namespace Isekai.Simulation.Progression;
+
+/// <summary>
+/// Endurance du héros (§7.8) : diminue avec les actions physiques, ne remonte qu'au repos en
+/// lieu sûr (ou plus tard avec nourriture et consommables). Traduit le palier atteint en effets
+/// concrets que le monde et le combat appliquent.
+/// </summary>
+public sealed class Stamina
+{
+    // Cases parcourues en exploration depuis le dernier point d'endurance perdu.
+    private int _explorationSteps;
+
+    public Stamina(FatigueRules rules, int? current = null)
+    {
+        Rules = rules;
+        Current = Math.Clamp(current ?? rules.MaxStamina, 0, rules.MaxStamina);
+    }
+
+    public FatigueRules Rules { get; }
+
+    public int Current { get; private set; }
+
+    public int Max => Rules.MaxStamina;
+
+    public FatigueStage Stage => Rules.StageFor(Current);
+
+    /// <summary>PD retirés à chaque tour de combat.</summary>
+    public int DecisionPointPenalty => Stage >= FatigueStage.Tired ? Rules.TiredDecisionPointPenalty : 0;
+
+    /// <summary>Multiplicateur de la vitesse de marche en exploration.</summary>
+    public float WalkSpeedMultiplier => Stage >= FatigueStage.Tired ? Rules.TiredWalkSpeedMultiplier : 1f;
+
+    /// <summary>Cartes Épuisement à ajouter au deck au début du prochain combat.</summary>
+    public int ExhaustionCards => Stage >= FatigueStage.Weary ? Rules.WearyExhaustionCards : 0;
+
+    /// <summary>
+    /// Le héros peut-il engager un combat de lui-même ? Épuisé, il ne peut plus que se défendre
+    /// (ou fuir) si un monstre l'attaque.
+    /// </summary>
+    public bool CanEngage => Stage != FatigueStage.Exhausted;
+
+    /// <summary>Dépense de l'endurance (sans descendre sous 0). Renvoie le palier atteint.</summary>
+    public FatigueStage Spend(int amount)
+    {
+        Current = Math.Max(0, Current - Math.Max(0, amount));
+        return Stage;
+    }
+
+    /// <summary>Récupère de l'endurance (nourriture, auberge…), sans dépasser le maximum.</summary>
+    public void Recover(int amount) => Current = Math.Min(Max, Current + Math.Max(0, amount));
+
+    /// <summary>Repos au campement : remonte jusqu'au plafond du campement, jamais plus bas qu'avant.</summary>
+    public void RestAtCamp() => Current = Math.Max(Current, Math.Min(Max, Rules.CampRestStamina));
+
+    /// <summary>
+    /// Compte une case parcourue en exploration. Toutes les
+    /// <see cref="FatigueRules.ExplorationStepsPerPoint"/> cases, l'endurance baisse de 1.
+    /// </summary>
+    /// <returns>Vrai si l'endurance a baissé.</returns>
+    public bool WalkStep()
+    {
+        _explorationSteps++;
+        if (_explorationSteps < Math.Max(1, Rules.ExplorationStepsPerPoint))
+        {
+            return false;
+        }
+
+        _explorationSteps = 0;
+        Spend(1);
+        return true;
+    }
+}

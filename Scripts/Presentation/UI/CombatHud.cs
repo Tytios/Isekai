@@ -29,11 +29,14 @@ public partial class CombatHud : CanvasLayer
 
     private static readonly Color HpColor = new(1f, 0.302f, 0.369f);
     private static readonly Color DpColor = new(0.247f, 0.663f, 1f);
+    private static readonly Color StaminaColor = new(0.42f, 0.86f, 0.62f);
 
     private Label _heroName = null!;
     private ProgressBar _hpBar = null!;
     private Label _hpLabel = null!;
     private Label _dpLabel = null!;
+    private ProgressBar _staminaBar = null!;
+    private Label _staminaLabel = null!;
     private Label _heroExtra = null!;
     private Label _banner = null!;
     private PanelContainer _enemyPanel = null!;
@@ -110,6 +113,24 @@ public partial class CombatHud : CanvasLayer
         _dpLabel.Text = $"PD  {decisionPoints} / {maxDecisionPoints}";
         _heroExtra.Text = extra;
         _heroExtra.Visible = !string.IsNullOrEmpty(extra);
+    }
+
+    /// <summary>Barre d'endurance (fatigue, §7.8) et palier atteint, avec ses effets.</summary>
+    /// <param name="stamina">Endurance actuelle.</param>
+    /// <param name="maxStamina">Endurance maximale.</param>
+    /// <param name="stage">Palier de fatigue et ses effets, en clair.</param>
+    /// <param name="severity">0 = reposé … 3 = épuisé : la barre vire au rouge.</param>
+    public void UpdateStamina(int stamina, int maxStamina, string stage, int severity)
+    {
+        _staminaBar.MaxValue = maxStamina;
+        _staminaBar.Value = stamina;
+        _staminaBar.Modulate = severity switch
+        {
+            0 => Colors.White,
+            1 => new Color(1.6f, 1.25f, 0.4f),
+            _ => new Color(2.2f, 0.6f, 0.6f),
+        };
+        _staminaLabel.Text = $"ENDURANCE  {stamina} / {maxStamina}   ·   {stage}";
     }
 
     public void SetBanner(string text) => _banner.Text = text;
@@ -213,10 +234,16 @@ public partial class CombatHud : CanvasLayer
         _hpLabel = new Label { ThemeTypeVariation = "NoticeLabel" };
         _dpLabel = new Label { ThemeTypeVariation = "NoticeLabel", Modulate = DpColor.Lightened(0.3f) };
         _heroExtra = new Label { ThemeTypeVariation = "MutedLabel" };
+        _staminaBar = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(0, 6) };
+        _staminaBar.AddThemeStyleboxOverride("background", Flat(new Color(0.03f, 0.04f, 0.08f, 0.9f)));
+        _staminaBar.AddThemeStyleboxOverride("fill", Flat(StaminaColor));
+        _staminaLabel = new Label { ThemeTypeVariation = "MutedLabel" };
 
         box.AddChild(_heroName);
         box.AddChild(_hpBar);
         box.AddChild(_hpLabel);
+        box.AddChild(_staminaBar);
+        box.AddChild(_staminaLabel);
         box.AddChild(_dpLabel);
         box.AddChild(_heroExtra);
         return panel;

@@ -57,7 +57,14 @@ public partial class WorldController : Node3D
     public ProgressionRulesResource Progression { get; set; } = null!;
 
     [Export]
+    public FatigueRulesResource Fatigue { get; set; } = null!;
+
+    [Export]
     public Godot.Collections.Array<MonsterSpawnResource> Spawns { get; set; } = new();
+
+    /// <summary>Portée de la vue du héros, en cases (brouillard de guerre, §5).</summary>
+    [Export(PropertyHint.Range, "1,12")]
+    public int VisionRadius { get; set; } = 5;
 
     /// <summary>Case du feu de camp, le lieu sûr (§7.1).</summary>
     [ExportGroup("Feu de camp")]
@@ -104,6 +111,8 @@ public partial class WorldController : Node3D
     private HexCoord _camp;
     private bool _openCampOnArrival;
     private int _levelUpHeal;
+    private Stamina _stamina = null!;
+    private FogOfWar _fog = null!;
 
     /// <summary>Un monstre présent dans le monde.</summary>
     private sealed class WorldMonster
@@ -129,6 +138,8 @@ public partial class WorldController : Node3D
         _camp = new HexCoord(CampCell.X, CampCell.Y);
         _map = SandboxWorldGenerator.Generate(WorldRadius, Seed, spawnCells.Append(HexCoord.Zero).Append(_camp).ToArray());
         Grid.Build(_map);
+        _fog = new FogOfWar(_map);
+        _stamina = new Stamina(Fatigue.ToRules());
         SetUpProgression();
         SetUpCamp();
 
@@ -156,6 +167,7 @@ public partial class WorldController : Node3D
 
         CameraRig.FollowTarget = _heroView;
         CameraRig.SnapTo(_heroView.GlobalPosition);
+        RefreshFog(force: true);
         RefreshExplorationHud();
         Log.Info(LogCategory, $"Zone prête : {_map.Count} cases, {_monsters.Count} monstres.");
         ApplyDevOptions();
@@ -246,9 +258,15 @@ public partial class WorldController : Node3D
             }
 
             _heroStepTarget = next;
-            await _heroView.MoveAlong(new[] { Grid.CellToWorld(next) }, WalkSpeed);
+            // Fatigue moyenne : la marche ralentit (§7.8).
+            await _heroView.MoveAlong(new[] { Grid.CellToWorld(next) }, WalkSpeed * _stamina.WalkSpeedMultiplier);
             _heroCell = next;
             _heroStepTarget = null;
+            RefreshFog();
+            if (_stamina.WalkStep())
+            {
+                RefreshExplorationHud();
+            }
 
             if (TryEngage(heroHasInitiative: true))
             {
@@ -318,17 +336,20 @@ public partial class WorldController : Node3D
     {
         _openCampOnArrival = false;
         _heroView.FaceTowards(Grid.CellToWorld(_camp));
-        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), () =>
+        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, () =>
         {
-            // Repos : soins complets. La fatigue (§7.8) se récupérera ici aussi.
+            // Repos : soins complets, et l'endurance remonte jusqu'au plafond du campement (§7.8).
             _heroHp = MaxHeroHp;
+            _stamina.RestAtCamp();
+            Log.Info(LogCategory, $"Repos au camp : endurance {_stamina.Current} / {_stamina.Max}.");
             RefreshExplorationHud();
         });
     }
 
     /// <summary>
     /// Options de développement : « --card-xp=N » donne N XP à chaque carte (pour tester les
-    /// évolutions), « --camp » ouvre le feu de camp dès le départ (captures d'écran).
+    /// évolutions), « --stamina=N » fixe l'endurance (tester la fatigue), « --camp » ouvre le feu
+    /// de camp dès le départ (captures d'écran).
     /// </summary>
     private void ApplyDevOptions()
     {
@@ -337,6 +358,13 @@ public partial class WorldController : Node3D
             && int.TryParse(xpArg["--card-xp=".Length..], out int xp))
         {
             _progress.Apply(new CombatRewards(0, _progress.Collection.ToDictionary(id => id, _ => new CardReward(xp, 0))));
+            RefreshExplorationHud();
+        }
+
+        if (args.FirstOrDefault(a => a.StartsWith("--stamina=", System.StringComparison.Ordinal)) is { } staminaArg
+            && int.TryParse(staminaArg["--stamina=".Length..], out int stamina))
+        {
+            _stamina.Spend(_stamina.Current - stamina);
             RefreshExplorationHud();
         }
 
@@ -381,9 +409,32 @@ public partial class WorldController : Node3D
     private async void MoveMonster(WorldMonster monster, HexCoord cell)
     {
         monster.IsMoving = true;
+        // Visible pendant le pas si le héros voit la case de départ ou d'arrivée.
+        monster.View.Visible = _fog.IsVisible(monster.Cell) || _fog.IsVisible(cell);
         monster.Cell = cell; // la case est réservée dès le départ
         await monster.View.MoveAlong(new[] { Grid.CellToWorld(cell) }, MonsterWalkSpeed);
         monster.IsMoving = false;
+        if (_combat is null)
+        {
+            monster.View.Visible = _fog.IsVisible(cell);
+        }
+    }
+
+    /// <summary>
+    /// Recalcule ce que voit le héros et met à jour le brouillard et les monstres : un monstre
+    /// n'est affiché que sur une case visible (une case explorée montre le terrain, pas qui s'y trouve).
+    /// </summary>
+    private void RefreshFog(bool force = false)
+    {
+        if (_fog.Update(_heroCell, VisionRadius) || force)
+        {
+            Grid.SetFog(_fog);
+        }
+
+        foreach (WorldMonster monster in _monsters)
+        {
+            monster.View.Visible = _fog.IsVisible(monster.Cell);
+        }
     }
 
     private HashSet<HexCoord> OccupiedCells(WorldMonster except)
@@ -419,6 +470,13 @@ public partial class WorldController : Node3D
         }
 
         _heroPath.Clear();
+        if (heroHasInitiative && !_stamina.CanEngage)
+        {
+            // Épuisement total (§7.8) : le héros ne peut plus engager le combat lui-même. Le
+            // monstre l'attaque, et c'est donc lui qui a l'initiative.
+            heroHasInitiative = false;
+        }
+
         int radius = Rules.ArenaRadius;
         // Centre entre les deux, pour que chacun ait de la place autour de lui.
         HexCoord center = HexCoord.Round((_heroCell.Q + trigger.Cell.Q) / 2.0, (_heroCell.R + trigger.Cell.R) / 2.0);
@@ -435,7 +493,9 @@ public partial class WorldController : Node3D
         var views = new Dictionary<Combatant, UnitView>();
         var combatRandom = new SeededRandom(Seed + (int)(_time * 1000));
 
-        var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, Hero.DecisionPoints, _heroCell, HeroDeck(cardData), combatRandom, currentHp: _heroHp);
+        // Fatigue moyenne : moins de PD ; fatigue forte : cartes Épuisement dans le deck (§7.8).
+        int decisionPoints = System.Math.Max(1, Hero.DecisionPoints - _stamina.DecisionPointPenalty);
+        var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, decisionPoints, _heroCell, HeroDeck(cardData), combatRandom, currentHp: _heroHp);
         views[hero] = _heroView;
         _heroView.SnapTo(Grid.CellToWorld(_heroCell));
 
@@ -447,6 +507,7 @@ public partial class WorldController : Node3D
             var combatant = new Combatant(id++, monster.Data.Name, monster.Data.Id, Team.Monsters, monster.Data.Level, monster.Data.MaxHp, monster.Data.DecisionPoints, monster.Cell, ToDeck(monster.Data.Deck, cardData), combatRandom, monster.Data.ToAiProfile(), monster.Hp);
             monster.View.SnapTo(Grid.CellToWorld(monster.Cell));
             monster.IsMoving = false;
+            monster.View.Visible = true;
             views[combatant] = monster.View;
             monsters.Add(combatant);
             byCombatant[combatant] = monster;
@@ -456,6 +517,12 @@ public partial class WorldController : Node3D
         IEnumerable<Combatant> order = heroHasInitiative ? monsters.Prepend(hero) : monsters.Append(hero);
         var session = new CombatSession(arena, order, Rules.ToRules(), combatRandom);
 
+        // Tout le terrain du combat est connu le temps du combat.
+        if (_fog.Reveal(arena.Coords))
+        {
+            Grid.SetFog(_fog);
+        }
+
         CameraRig.FollowTarget = null;
         CameraRig.FocusOn(Grid.CellToWorld(center));
         Log.Info(LogCategory, $"Combat engagé en {center} ({(heroHasInitiative ? "initiative du héros" : "embuscade")}).");
@@ -463,7 +530,7 @@ public partial class WorldController : Node3D
         _combat = new CombatController { Name = "Combat" };
         AddChild(_combat);
         _combat.Finished += finished => EndCombat(finished, hero, byCombatant);
-        _combat.OutcomeDetails = finished => ApplyRewards(finished, hero);
+        _combat.OutcomeDetails = finished => string.Join("\n", new[] { ApplyRewards(finished, hero), ApplyCombatFatigue(finished, hero) }.Where(text => text.Length > 0));
         _combat.Begin(session, Grid, Camera, Hud, views, cardData);
         return true;
     }
@@ -511,6 +578,7 @@ public partial class WorldController : Node3D
 
         _levelUpHeal = 0;
         CameraRig.FollowTarget = _heroView;
+        RefreshFog();
         RefreshExplorationHud();
     }
 
@@ -519,6 +587,37 @@ public partial class WorldController : Node3D
         string xp = _progress.NextLevelXp is { } next ? $"XP {_progress.Xp} / {next}" : "XP MAX";
         string deck = string.Join(", ", _progress.Deck.Select(id => _cardsById.TryGetValue(id, out CardResource? card) ? card.Name : id));
         Hud.UpdateHero(Hero.Name, _progress.Level, _heroHp, MaxHeroHp, 0, 0, $"{xp}   ·   DECK : {deck}");
+        Hud.UpdateStamina(_stamina.Current, _stamina.Max, StageText(_stamina.Stage), (int)_stamina.Stage);
+    }
+
+    private static string StageText(FatigueStage stage) => stage switch
+    {
+        FatigueStage.Rested => "EN FORME",
+        FatigueStage.Tired => "FATIGUÉ",
+        FatigueStage.Weary => "TRÈS FATIGUÉ",
+        _ => "ÉPUISÉ",
+    };
+
+    /// <summary>Fatigue d'un combat (§7.8), appliquée quelle que soit l'issue, et sa ligne pour le message de fin.</summary>
+    private string ApplyCombatFatigue(CombatSession session, Combatant hero)
+    {
+        FatigueStage before = _stamina.Stage;
+        int cost = _stamina.Rules.CombatFatigue(session, hero);
+        FatigueStage after = _stamina.Spend(cost);
+        Log.Info(LogCategory, $"Fatigue du combat : −{cost}, endurance {_stamina.Current} / {_stamina.Max} ({after}).");
+
+        string line = $"Endurance −{cost} ({_stamina.Current} / {_stamina.Max}).";
+        if (after > before)
+        {
+            line += after switch
+            {
+                FatigueStage.Tired => $"\nTu es fatigué : −{_stamina.Rules.TiredDecisionPointPenalty} PD par tour et marche plus lente.",
+                FatigueStage.Weary => "\nTu es très fatigué : des cartes Épuisement encombreront ta main.",
+                _ => "\nTu es épuisé : tu ne peux plus engager de combat. Repose-toi au feu de camp.",
+            };
+        }
+
+        return line;
     }
 
     /// <summary>Le deck du héros, chaque carte à son niveau.</summary>
@@ -533,6 +632,15 @@ public partial class WorldController : Node3D
                 Register(card, cardData);
                 cardData[definition] = card;
                 deck.Add(definition);
+            }
+        }
+
+        if (Fatigue.ExhaustionCard is { } exhaustion)
+        {
+            for (int i = 0; i < _stamina.ExhaustionCards; i++)
+            {
+                Register(exhaustion, cardData);
+                deck.Add(exhaustion.ToDefinition());
             }
         }
 

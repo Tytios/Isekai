@@ -41,6 +41,7 @@ Inspirations revendiquées : Dofus et Waven (combat tactique au tour par tour, s
   - Nombre d'objets dessinés : fusionner le terrain de chaque chunk en un seul mesh. Utiliser MultiMeshInstance3D pour les éléments répétés (arbres, rochers, herbe).
   - Distance d'affichage : LOD automatique de Godot 4, plages de visibilité (visibility ranges), occlusion culling dans les villes.
   - Brouillard de guerre : une texture d'exploration par chunk, lue par un shader. Pas un objet par case.
+    - Prototype : vue de 5 cases avec ligne de vue (arbres et collines cachent ce qui est derrière). Cases jamais vues : noires ; déjà vues : voilées, terrain connu mais monstres cachés. En combat, tout le terrain du combat est révélé.
   - Simulation : complète près des joueurs, statistique ailleurs.
 - À définir : taille d'un chunk, nombre de chunks chargés autour d'un joueur, statut des villes (chunks spéciaux ou scènes à part).
 
@@ -180,6 +181,7 @@ Remplacé par les cartes de compétence rares. Pourrait revenir plus tard sous u
   - Nourriture et consommables récupèrent un peu de fatigue (lien avec la récolte et la cuisine).
   - Une compétence d'Endurance ou un entraînement ralentit la fatigue (spécialisation).
 - À décider : les actions magiques consomment-elles la même barre ou une autre ressource ?
+- Prototype (valeurs provisoires, `Data/fatigue_rules.tres`) : endurance sur 100 ; fatigue moyenne sous 60 (−2 PD, marche 25 % plus lente) ; forte sous 30 (2 cartes Épuisement, 2 PD pour s'en débarrasser) ; épuisement à 0 (le monstre attaque toujours avec l'initiative). Coûts : 3 par combat, 2 par carte jouée, 1 pour 2 pas en combat, 8 pour une fuite, 1 pour 8 cases en exploration. Le repos au campement remonte à 80 au plus.
 
 ### 7.9 Moral (décidé)
 

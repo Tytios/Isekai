@@ -29,6 +29,7 @@ public partial class CampMenu : CanvasLayer
     private HeroProgress _progress = null!;
     private IReadOnlyDictionary<string, CardResource> _cards = null!;
     private Func<(int Hp, int MaxHp)> _health = null!;
+    private Stamina _stamina = null!;
     private Action _rest = null!;
 
     private Label _summary = null!;
@@ -113,12 +114,14 @@ public partial class CampMenu : CanvasLayer
     /// <param name="progress">Progression du héros (deck, cartes, niveau).</param>
     /// <param name="cards">Toutes les cartes connues, par identifiant (évolutions comprises).</param>
     /// <param name="health">PV actuels et maximum du héros.</param>
-    /// <param name="rest">Action de repos (soigne le héros).</param>
-    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Action rest)
+    /// <param name="stamina">Endurance du héros (fatigue, §7.8).</param>
+    /// <param name="rest">Action de repos (soigne le héros et récupère de la fatigue).</param>
+    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Action rest)
     {
         _progress = progress;
         _cards = cards;
         _health = health;
+        _stamina = stamina;
         _rest = rest;
         _evolutionBox.Visible = false;
         Visible = true;
@@ -142,9 +145,11 @@ public partial class CampMenu : CanvasLayer
     {
         (int hp, int maxHp) = _health();
         string xp = _progress.NextLevelXp is { } next ? $"XP {_progress.Xp} / {next}" : "XP max";
-        _summary.Text = $"NIVEAU {_progress.Level}  ·  {xp}  ·  PV {hp} / {maxHp}  ·  DECK {_progress.Deck.Count} / {_progress.DeckSlots}";
-        _restButton.Disabled = hp >= maxHp;
-        _restButton.Text = hp >= maxHp ? "REPOSÉ" : "SE REPOSER";
+        _summary.Text = $"NIVEAU {_progress.Level}  ·  {xp}  ·  PV {hp} / {maxHp}  ·  ENDURANCE {_stamina.Current} / {_stamina.Max}  ·  DECK {_progress.Deck.Count} / {_progress.DeckSlots}";
+        // Le campement ne remonte l'endurance que jusqu'à son plafond (moins bien que l'auberge).
+        bool rested = hp >= maxHp && _stamina.Current >= System.Math.Min(_stamina.Max, _stamina.Rules.CampRestStamina);
+        _restButton.Disabled = rested;
+        _restButton.Text = rested ? "REPOSÉ" : "SE REPOSER";
 
         foreach (Node child in _grid.GetChildren())
         {
