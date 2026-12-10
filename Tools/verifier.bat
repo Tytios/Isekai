@@ -7,10 +7,11 @@ if /I "%~1"=="auto" set "PAUSE_CMD=rem"
 call "%~dp0godot-path.bat"
 pushd "%PROJECT_DIR%"
 
-echo === 1/4 Import et compilation par Godot ===
+echo === 1/4 Import des ressources par Godot ===
 "%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" --import || goto :erreur
-"%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" --build-solutions --quit || goto :erreur
 
+rem Compilation par dotnet uniquement : la compilation par Godot (--build-solutions --quit)
+rem reste parfois bloquee sans jamais se fermer.
 echo === 2/4 Compilation de la solution ===
 dotnet build Issekai.sln -nologo -v q || goto :erreur
 

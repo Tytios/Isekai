@@ -73,6 +73,53 @@ public partial class Game : Node
 
         // Différé : la scène de démarrage doit avoir fini d'entrer dans l'arbre avant qu'on la remplace.
         Callable.From(() => Flow.ChangeState(GameStateId.Boot)).CallDeferred();
+
+        ScheduleScreenshotIfRequested();
+    }
+
+    /// <summary>
+    /// Outil de développement : avec <c>--screenshot=chemin.png</c> (après <c>--</c>), le jeu
+    /// enregistre une capture de sa fenêtre au bout de quelques secondes, puis se ferme.
+    /// </summary>
+    /// <remarks>
+    /// Pourquoi : permet de vérifier l'affichage automatiquement (par Claude ou un script)
+    /// sans dépendre de ce qui est au premier plan sur l'écran. Le délai laisse le temps à la
+    /// scène de se charger de façon asynchrone. Sans effet en mode headless (pas d'image rendue).
+    /// </remarks>
+    private void ScheduleScreenshotIfRequested()
+    {
+        const string prefix = "--screenshot=";
+        const double delaySeconds = 3.0;
+
+        string? path = null;
+        foreach (string argument in OS.GetCmdlineUserArgs())
+        {
+            if (argument.StartsWith(prefix, System.StringComparison.Ordinal))
+            {
+                path = argument[prefix.Length..];
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        GetTree().CreateTimer(delaySeconds).Timeout += () =>
+        {
+            Image image = GetViewport().GetTexture().GetImage();
+            Error error = image.SavePng(path);
+            if (error == Error.Ok)
+            {
+                Log.Info(LogCategory, $"Capture enregistrée : {path}");
+            }
+            else
+            {
+                Log.Error(LogCategory, $"Échec de la capture ({error}) : {path}");
+            }
+
+            Quit();
+        };
     }
 
     public override void _Process(double delta)

@@ -35,6 +35,7 @@ Ou à la main :
 |---|---|
 | `--start=Exploration` | Démarre directement dans l'état indiqué (sans passer par le menu) |
 | `--offline` | Force le mode hors ligne (sans Steam) |
+| `--screenshot=Captures/x.png` | Enregistre une capture de la fenêtre après 3 s, puis quitte (dossier `Captures/`, ignoré par Git) |
 
 ## Tests
 

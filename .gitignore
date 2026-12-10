@@ -21,3 +21,6 @@ mono_crash.*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# --- Captures d ecran de developpement (option --screenshot) ---
+Captures/
