@@ -1,0 +1,44 @@
+# Instructions pour Claude (sessions Claude Code sur ce dépôt)
+
+Projet : **Issekaï** (nom de code), RPG tactique au tour par tour en Godot 4.7.2 .NET / C#.
+L'auteur s'occupe du lore et des modèles 3D ; Claude écrit tout le code.
+
+## Avant de coder
+
+- Relire les documents du projet Claude « Futur Jeu » : `regles-techniques.md` (règles obligatoires),
+  `notes-de-conception.md` (game design), `plan-de-production.md` (assets).
+- Respecter `README.md` (structure) et `.editorconfig` (style).
+
+## Règles essentielles
+
+- **C# uniquement.** Noms de code en anglais, commentaires en français.
+- **Logique pure dans `Source/Issekai.Simulation`**, sans aucune référence à Godot.
+  `Scripts/` = affichage, interface, services liés au moteur.
+- **Piloté par les données** : cartes, armes, monstres en ressources `.tres`, pas en dur.
+- **Composition** plutôt qu'héritage profond ; classes parentes seulement pour ce qui est vraiment commun.
+- Un seul singleton : `Game` (autoload). Les services passent par lui (`Game.Instance.Scenes`…).
+- Communication entre systèmes par **événements typés** (`Game.Instance.Events`).
+- Pas de multiplication de petits scripts sans nécessité. Code compliqué = commentaires détaillés (le « pourquoi »).
+- Toute ressource tierce : licence compatible usage commercial, inscrite dans `CREDITS.md`.
+
+## Commandes
+
+Scripts Windows prêts à l'emploi dans `Tools/` (le chemin de Godot est défini une seule fois dans `Tools/godot-path.bat`) :
+
+- `Tools\verifier.bat auto` : import Godot, compilation, tests, lancement court sans fenêtre. **À exécuter avant de terminer chaque tâche.**
+- `Tools\lancer-jeu.bat [exploration]` : compile et lance le jeu.
+- `Tools\ouvrir-editeur.bat` : ouvre l'éditeur.
+
+Équivalents manuels :
+
+- Compiler : `dotnet build Issekai.sln` · Tester : `dotnet test`
+- Godot : `C:\Users\tophe\Documents\GODOT\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe`
+  - Importer / recompiler : `<godot> --headless --path . --import` puis `--build-solutions --quit`
+  - Lancer quelques secondes et lire les logs : `<godot> --headless --path . --quit-after 300 -- --start=Exploration`
+- MCP Godot : Beckett Lite (voir `README.md`).
+
+## Avant de terminer une tâche
+
+1. `Tools\verifier.bat auto` entièrement au vert (build sans avertissement, tests, lancement sans erreur).
+2. Ajouter des tests pour toute nouvelle logique de `Issekai.Simulation`.
+3. Commit Git avec un message clair, en français.

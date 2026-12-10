@@ -1,0 +1,42 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <!--
+    Projet C# principal du jeu (côté Godot : services, affichage, interface).
+    La logique pure (règles, simulation) vit dans Source/Issekai.Simulation,
+    une bibliothèque sans dépendance à Godot, référencée ci-dessous.
+    Les réglages communs (nullable, version du langage…) sont dans Directory.Build.props.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>Issekai</RootNamespace>
+  </PropertyGroup>
+
+  <!--
+    Godot.NET.Sdk compile par défaut tous les .cs du dossier.
+    On exclut la bibliothèque de simulation et les tests, qui ont leurs propres projets.
+  -->
+  <ItemGroup>
+    <Compile Remove="Source/**" />
+    <Compile Remove="Tests/**" />
+    <Compile Remove="Libraries/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="Source/Issekai.Simulation/Issekai.Simulation.csproj" />
+  </ItemGroup>
+
+  <!--
+    Steamworks.NET (MIT) compilé depuis les sources officielles pour Windows x64.
+    La DLL native de Valve (steam_api64.dll) est copiée à côté de l'assembly du jeu
+    pour que l'appel natif la trouve, dans l'éditeur comme en build.
+  -->
+  <ItemGroup>
+    <Reference Include="Steamworks.NET">
+      <HintPath>Libraries/Steamworks.NET/Steamworks.NET.dll</HintPath>
+    </Reference>
+    <None Include="Libraries/Steamworks.NET/steam_api64.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>steam_api64.dll</Link>
+    </None>
+  </ItemGroup>
+</Project>

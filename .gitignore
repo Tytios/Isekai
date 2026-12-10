@@ -1,0 +1,23 @@
+# --- Godot ---
+.godot/
+/android/
+*.tmp
+# Exports du jeu (builds)
+/export/
+/builds/
+export_credentials.cfg
+
+# --- .NET / C# ---
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+TestResults/
+mono_crash.*
+
+# --- Système ---
+.DS_Store
+Thumbs.db
+desktop.ini

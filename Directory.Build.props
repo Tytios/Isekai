@@ -1,0 +1,13 @@
+<Project>
+  <!-- Réglages communs à tous les projets C# de la solution (jeu, simulation, tests). -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Avertissements traités sérieusement, sans bloquer le travail dans l'éditeur. -->
+    <WarningLevel>5</WarningLevel>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CS1591 : commentaire XML manquant. On documente ce qui compte, pas chaque membre trivial. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+</Project>

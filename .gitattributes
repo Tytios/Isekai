@@ -1,0 +1,21 @@
+# Fins de ligne normalisées (LF) dans le dépôt, quel que soit le système.
+* text=auto eol=lf
+
+# Fichiers Windows qui doivent garder CRLF.
+*.sln text eol=crlf
+*.bat text eol=crlf
+
+# Binaires : jamais de conversion ni de diff texte.
+*.png binary
+*.jpg binary
+*.webp binary
+*.glb binary
+*.blend binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.ttf binary
+*.otf binary
+*.dll binary
+*.so binary
+*.exe binary

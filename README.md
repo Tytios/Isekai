@@ -1,0 +1,80 @@
+# Issekaï (nom de code)
+
+RPG tactique au tour par tour, en 3D low poly, sur grille hexagonale. Progression lente et
+sans classe, combat à base de deck de cartes, monde persistant, jouable seul ou à deux (Steam).
+
+La conception complète vit dans le projet Claude « Futur Jeu » :
+`notes-de-conception.md`, `plan-de-production.md`, `regles-techniques.md`.
+
+## Prérequis
+
+- **Godot 4.7.2, édition .NET** (godotengine.org — pas l'édition standard ni la version Steam de Godot).
+- **SDK .NET 8** ou plus récent (`dotnet --list-sdks` pour vérifier).
+- **Git**.
+- **Steam** lancé et connecté, pour tester les fonctions Steam (sinon le jeu démarre en mode hors ligne).
+
+## Ouvrir et lancer
+
+Raccourcis (double-clic) dans `Tools/` : `ouvrir-editeur.bat`, `lancer-jeu.bat`, `verifier.bat`
+(compilation + tests + lancement de contrôle). Le chemin de Godot se règle dans `Tools/godot-path.bat`.
+
+Ou à la main :
+
+
+1. Ouvrir Godot, **Importer** le dossier du projet (`project.godot`).
+2. Compiler une première fois : bouton **Build** (marteau) en haut à droite de l'éditeur.
+3. Lancer avec **F5**. Le jeu démarre sur le menu principal ; « Explorer » ouvre le bac à sable
+   hexagonal (ZQSD / flèches pour déplacer, A / E pour tourner, molette pour zoomer, Échap pour revenir).
+
+### Options de lancement (développement)
+
+À passer après `--` sur la ligne de commande de Godot, ou dans
+*Débogage → Personnaliser les arguments de lancement* :
+
+| Option | Effet |
+|---|---|
+| `--start=Exploration` | Démarre directement dans l'état indiqué (sans passer par le menu) |
+| `--offline` | Force le mode hors ligne (sans Steam) |
+
+## Tests
+
+La logique pure est testée automatiquement :
+
+```
+dotnet test
+```
+
+## Structure
+
+```
+Issekai/
+├─ Scripts/                 Code C# côté Godot (services, affichage, interface)
+│  ├─ Core/                 Game (point d'entrée), services, scènes, états du jeu, entrées
+│  ├─ Platform/             Steam et mode hors ligne, derrière IPlatformService
+│  └─ Presentation/         Interface, caméra, affichage du monde
+├─ Source/Issekai.Simulation/   Logique pure, SANS Godot (règles, grille hexagonale…)
+├─ Tests/Issekai.Simulation.Tests/   Tests automatiques de la logique
+├─ Scenes/                  Scènes Godot (.tscn)
+├─ Data/                    Données de jeu (.tres) : cartes, armes, monstres…
+├─ Assets/                  Modèles, textures, musique, sons, polices, illustrations de cartes
+├─ Libraries/               Bibliothèques tierces précompilées (Steamworks.NET)
+├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier
+└─ CREDITS.md               Registre des ressources tierces et de leurs licences
+```
+
+**Règle d'or de l'architecture** : les règles du jeu vivent dans `Source/Issekai.Simulation`,
+sans aucune dépendance à Godot. Elles tournent ainsi sur le serveur dédié et dans les tests.
+`Scripts/` ne fait qu'afficher cet état et transmettre les actions du joueur.
+
+## Steam
+
+- En développement, `steam_appid.txt` contient **480** (« Spacewar », l'application de test de Valve).
+  Ce fichier ne doit **pas** être livré avec le jeu final.
+- `steam_api64.dll` est copiée automatiquement à côté de l'assembly du jeu à la compilation.
+  Pour un export, elle devra être placée à côté de l'exécutable (à automatiser lors de la mise en place des exports).
+
+## MCP pour Claude Code (Beckett)
+
+1. Dans l'éditeur Godot : onglet **AssetLib**, rechercher « Beckett », installer la version **Lite**.
+2. *Projet → Paramètres du projet → Plugins* : activer **Beckett**.
+3. Le plugin écrit `.mcp.json` à la racine : Claude Code le détecte au lancement suivant.
