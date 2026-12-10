@@ -77,6 +77,12 @@ public partial class CombatController : Node
     /// <summary>Le combat est fini et le joueur a fermé l'avis de fin.</summary>
     public event Action<CombatSession>? Finished;
 
+    /// <summary>
+    /// Texte ajouté au message de fin (gains d'XP…), fourni par le monde. Appelé une seule fois,
+    /// quand le combat se termine.
+    /// </summary>
+    public Func<CombatSession, string?>? OutcomeDetails { get; set; }
+
     /// <summary>Lance le combat. Les vues des combattants doivent déjà être placées sur leurs cases.</summary>
     public void Begin(CombatSession session, HexGridView grid, Camera3D camera, CombatHud hud, IReadOnlyDictionary<Combatant, UnitView> views, IReadOnlyDictionary<CardDefinition, CardResource> cardData)
     {
@@ -497,8 +503,13 @@ public partial class CombatController : Node
         {
             CombatOutcome.Victory => ("VICTOIRE", names.Length > 0 ? $"Vaincu : {names}.\nChaque progrès se mérite." : "Les ennemis ont pris la fuite."),
             CombatOutcome.Fled => ("FUITE RÉUSSIE", "Tu as échappé au combat.\nL'ennemi garde ses blessures… et ta trace."),
-            _ => ("DÉFAITE", "Tu t'effondres.\nTu reprends connaissance au point de départ."),
+            _ => ("DÉFAITE", "Tu t'effondres.\nTu reprends connaissance près du feu de camp."),
         };
+
+        if (OutcomeDetails?.Invoke(_session) is { Length: > 0 } details)
+        {
+            text += "\n\n" + details;
+        }
 
         Game.Instance.Audio.PlayUi(_session.Outcome == CombatOutcome.Defeat ? UiSound.Defeat : UiSound.Victory);
         _hud.ShowNotice(header, text, "CONTINUER", Close);

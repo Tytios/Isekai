@@ -38,6 +38,8 @@ Ou à la main :
 | `--screenshot=Captures/x.png` | Enregistre une capture de la fenêtre après 3 s, puis quitte (dossier `Captures/`, ignoré par Git) |
 | `--screenshot-delay=8` | Délai avant la capture, en secondes |
 | `--autoplay` | Développement : le héros est joué par l'IA en combat (test de combats complets) |
+| `--camp` | Développement : ouvre le feu de camp dès l'arrivée en exploration |
+| `--card-xp=50` | Développement : donne cette XP à chaque carte (tester niveaux et évolutions) |
 
 ## Tests
 
@@ -58,7 +60,8 @@ Isekai/
 │  └─ Presentation/         Monde, combat (animation des événements), interface, caméra
 ├─ Source/Isekai.Simulation/   Logique pure, SANS Godot : Hex/ (grille, chemins, vue),
 │                              Cards/ (cartes, effets, pioche), Combat/ (PD, moral, fuite),
-│                              AI/ (IA de combat), World/ (zone d'essai, IA d'exploration)
+│                              AI/ (IA de combat), World/ (zone d'essai, IA d'exploration),
+│                              Progression/ (XP et niveaux des cartes et du héros, deck)
 ├─ Tests/Isekai.Simulation.Tests/   Tests automatiques de la logique
 ├─ Scenes/                  Scènes Godot (.tscn)
 ├─ Data/                    Données de jeu (.tres) : Cards/, Monsters/, Heroes/, combat_rules.tres

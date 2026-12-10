@@ -32,6 +32,10 @@ public sealed class CombatSession
     private readonly List<Combatant> _combatants;
     private readonly HashSet<HexCoord> _exitCells;
     private readonly IRandom _random;
+    private readonly List<CardUse> _cardUses = new();
+
+    // Carte dont les effets sont en train de s'appliquer : un décès pendant ce temps est son coup de grâce.
+    private CardUse? _activeUse;
     private int _currentIndex = -1;
 
     public CombatSession(HexMap arena, IEnumerable<Combatant> combatants, CombatRules rules, IRandom random, EventBus? events = null)
@@ -72,6 +76,9 @@ public sealed class CombatSession
     public CombatOutcome Outcome { get; private set; } = CombatOutcome.Ongoing;
 
     public bool IsOver => Outcome != CombatOutcome.Ongoing;
+
+    /// <summary>Journal des cartes jouées, dans l'ordre (pour l'XP des cartes).</summary>
+    public IReadOnlyList<CardUse> CardUses => _cardUses;
 
     /// <summary>Distribue les mains et lance le premier tour.</summary>
     public void Start()
@@ -218,13 +225,23 @@ public sealed class CombatSession
         combatant.Cards.RemovePlayed(card);
         Events.Publish(new CardPlayedEvent(combatant, definition, target));
 
-        foreach (ICardEffect effect in definition.Effects)
+        var use = new CardUse(combatant, definition, target);
+        _cardUses.Add(use);
+        _activeUse = use;
+        try
         {
-            effect.Apply(this, combatant, target, definition);
-            if (IsOver)
+            foreach (ICardEffect effect in definition.Effects)
             {
-                return true;
+                effect.Apply(this, combatant, target, definition);
+                if (IsOver)
+                {
+                    return true;
+                }
             }
+        }
+        finally
+        {
+            _activeUse = null;
         }
 
         if (definition.EndsTurn)
@@ -269,7 +286,7 @@ public sealed class CombatSession
     // ─────────────────── Opérations utilisées par les effets de cartes ───────────────────
 
     /// <summary>Inflige des dégâts : moral, puis parade, puis PV.</summary>
-    public void DealDamage(Combatant source, Combatant target, int amount)
+    public void DealDamage(Combatant source, Combatant target, int amount, bool ignoresBlock = false)
     {
         if (!target.IsActive)
         {
@@ -277,7 +294,7 @@ public sealed class CombatSession
         }
 
         int damage = PreviewDamage(source, target, amount);
-        int blocked = Math.Min(target.Block, damage);
+        int blocked = ignoresBlock ? 0 : Math.Min(target.Block, damage);
         target.Block -= blocked;
         damage -= blocked;
         target.Hp = Math.Max(0, target.Hp - damage);
@@ -304,7 +321,7 @@ public sealed class CombatSession
 
     public void PrepareStrike(Combatant source, Combatant target, int amount, CardDefinition card)
     {
-        source.Prepared = new PreparedStrike(target, amount, card);
+        source.Prepared = new PreparedStrike(target, amount, card, _activeUse);
         Events.Publish(new StrikePreparedEvent(source, target, card));
     }
 
@@ -379,7 +396,10 @@ public sealed class CombatSession
         Events.Publish(new PreparedStrikeResolvedEvent(combatant, strike.Target, strike.Card, hit));
         if (hit)
         {
+            // Le coup de grâce éventuel revient à la carte qui a préparé le coup.
+            _activeUse = strike.Use;
             DealDamage(combatant, strike.Target, strike.Amount);
+            _activeUse = null;
         }
     }
 
@@ -404,6 +424,11 @@ public sealed class CombatSession
 
     private void Kill(Combatant combatant)
     {
+        if (_activeUse is not null && _activeUse.Source != combatant)
+        {
+            _activeUse.Killed = true;
+        }
+
         combatant.Prepared = null;
         combatant.IsFleeing = false;
         Events.Publish(new CombatantDiedEvent(combatant));

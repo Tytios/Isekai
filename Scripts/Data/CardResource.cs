@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Isekai.Simulation.Cards;
@@ -11,7 +12,8 @@ namespace Isekai.Data;
 [GlobalClass]
 public partial class CardResource : Resource
 {
-    private CardDefinition? _definition;
+    // Une définition par niveau, créée à la demande et partagée (voir ToDefinition).
+    private readonly Dictionary<int, CardDefinition> _definitions = new();
 
     [ExportGroup("Identité")]
     [Export]
@@ -20,6 +22,7 @@ public partial class CardResource : Resource
     [Export]
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>Texte de la carte. <c>{dmg}</c> et <c>{block}</c> sont remplacés par les valeurs du niveau.</summary>
     [Export(PropertyHint.MultilineText)]
     public string Description { get; set; } = string.Empty;
 
@@ -70,15 +73,71 @@ public partial class CardResource : Resource
     [Export]
     public string DelayedAnimationName { get; set; } = string.Empty;
 
+    /// <summary>Niveau de carte à partir duquel elle peut évoluer (0 = jamais).</summary>
+    [ExportGroup("Évolution")]
+    [Export(PropertyHint.Range, "0,10")]
+    public int EvolutionLevel { get; set; }
+
+    /// <summary>Les branches d'évolution proposées au feu de camp (§7.2) : des CardResource.</summary>
+    /// <remarks>
+    /// Typé <c>Resource</c> et non <c>CardResource</c> exprès : en C#, une ressource qui contient un
+    /// tableau typé de sa propre classe garde son script chargé à la fermeture du jeu
+    /// (« resources still in use at exit »). Utiliser <see cref="EvolutionCards"/>.
+    /// </remarks>
+    [Export]
+    public Godot.Collections.Array<Resource> Evolutions { get; set; } = new();
+
+    /// <summary>Les évolutions valides de la carte.</summary>
+    public IEnumerable<CardResource> EvolutionCards => Evolutions.OfType<CardResource>();
+
+    /// <summary>La carte a atteint le niveau d'évolution.</summary>
+    public bool CanEvolve(int level) => EvolutionLevel > 0 && EvolutionCards.Any() && level >= EvolutionLevel;
+
+    /// <summary>Description au niveau donné, valeurs comprises.</summary>
+    public string Describe(int level = 1)
+    {
+        var values = new Dictionary<string, int>();
+        foreach (CardEffectResource effect in Effects)
+        {
+            effect.AddDescriptionValues(level, values);
+        }
+
+        string text = Description;
+        foreach ((string key, int value) in values)
+        {
+            text = text.Replace("{" + key + "}", value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        return text;
+    }
+
     /// <summary>
-    /// Définition pour la simulation. Mise en cache : une ressource chargée est partagée,
-    /// donc toutes les cartes « Coup droit » pointent vers la même définition.
+    /// Définition pour la simulation, au niveau donné. Mise en cache : une ressource chargée est
+    /// partagée, donc toutes les cartes « Coup droit » de niveau 2 pointent vers la même définition
+    /// (l'affichage s'en sert pour retrouver la ressource d'une carte).
     /// </summary>
-    public CardDefinition ToDefinition() => _definition ??= new CardDefinition
+    public CardDefinition ToDefinition(int level = 1)
+    {
+        level = System.Math.Max(1, level);
+        if (!_definitions.TryGetValue(level, out CardDefinition? definition))
+        {
+            definition = Build(level);
+            _definitions[level] = definition;
+        }
+
+        return definition;
+    }
+
+    /// <summary>Cette carte et toutes ses évolutions, récursivement (pour retrouver une carte par son identifiant).</summary>
+    public IEnumerable<CardResource> WithEvolutions()
+        => EvolutionCards.SelectMany(e => e.WithEvolutions()).Prepend(this);
+
+    private CardDefinition Build(int level) => new()
     {
         Id = Id,
         Name = Name,
-        Description = Description,
+        Level = level,
+        Description = Describe(level),
         Kind = Kind,
         Targeting = Targeting,
         Cost = Cost,
@@ -87,7 +146,7 @@ public partial class CardResource : Resource
         RequiresLineOfSight = RequiresLineOfSight,
         EndsTurn = EndsTurn,
         ExhaustOnPlay = ExhaustOnPlay,
-        Effects = Effects.Select(e => e.ToEffect()).ToArray(),
+        Effects = Effects.Select(e => e.ToEffect(level)).ToArray(),
         InHandMoveCostMultiplier = InHandMoveCostMultiplier,
         InHandAttackCostBonus = InHandAttackCostBonus,
         InHandDamagePerTurn = InHandDamagePerTurn,

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ProgressionRulesResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ProgressionRulesResource.cs" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+CardXpPerUse = 10
+FinishingBlowXp = 10
+CardLevelThresholds = PackedInt32Array(20, 50, 100, 170)
+CharacterXpPerMonsterLevel = 15
+CharacterLevelThresholds = PackedInt32Array(30, 80, 150, 250, 400)
+StartingDeckSlots = 3
+DeckSlotLevels = PackedInt32Array(3, 5, 8)
+HpPerLevel = 3
+XpPerLevelGap = 0.25
+MinXpMultiplier = 0.1
+MaxXpMultiplier = 2.0

@@ -1,0 +1,64 @@
+using System.Linq;
+using Godot;
+using Isekai.Simulation.Progression;
+
+namespace Isekai.Data;
+
+/// <summary>Réglages de progression : XP des cartes et du personnage (<c>Data/progression_rules.tres</c>).</summary>
+[GlobalClass]
+public partial class ProgressionRulesResource : Resource
+{
+    [ExportGroup("Cartes")]
+    [Export(PropertyHint.Range, "1,100")]
+    public int CardXpPerUse { get; set; } = 10;
+
+    [Export(PropertyHint.Range, "0,100")]
+    public int FinishingBlowXp { get; set; } = 10;
+
+    /// <summary>XP cumulée pour chaque niveau de carte à partir du niveau 2.</summary>
+    [Export]
+    public int[] CardLevelThresholds { get; set; } = { 20, 50, 100, 170 };
+
+    [ExportGroup("Personnage")]
+    [Export(PropertyHint.Range, "1,100")]
+    public int CharacterXpPerMonsterLevel { get; set; } = 15;
+
+    /// <summary>XP cumulée pour chaque niveau de personnage à partir du niveau 2.</summary>
+    [Export]
+    public int[] CharacterLevelThresholds { get; set; } = { 30, 80, 150, 250, 400 };
+
+    [Export(PropertyHint.Range, "1,20")]
+    public int StartingDeckSlots { get; set; } = 3;
+
+    /// <summary>Niveaux de personnage qui ajoutent chacun un emplacement de deck.</summary>
+    [Export]
+    public int[] DeckSlotLevels { get; set; } = { 3, 5, 8 };
+
+    [Export(PropertyHint.Range, "0,20")]
+    public int HpPerLevel { get; set; } = 3;
+
+    [ExportGroup("Écart de niveau")]
+    [Export(PropertyHint.Range, "0,1,0.05")]
+    public float XpPerLevelGap { get; set; } = 0.25f;
+
+    [Export(PropertyHint.Range, "0,1,0.05")]
+    public float MinXpMultiplier { get; set; } = 0.1f;
+
+    [Export(PropertyHint.Range, "1,5,0.1")]
+    public float MaxXpMultiplier { get; set; } = 2f;
+
+    public ProgressionRules ToRules() => new()
+    {
+        CardXpPerUse = CardXpPerUse,
+        FinishingBlowXp = FinishingBlowXp,
+        CardLevelThresholds = CardLevelThresholds.ToArray(),
+        CharacterXpPerMonsterLevel = CharacterXpPerMonsterLevel,
+        CharacterLevelThresholds = CharacterLevelThresholds.ToArray(),
+        StartingDeckSlots = StartingDeckSlots,
+        DeckSlotLevels = DeckSlotLevels.ToArray(),
+        HpPerLevel = HpPerLevel,
+        XpPerLevelGap = XpPerLevelGap,
+        MinXpMultiplier = MinXpMultiplier,
+        MaxXpMultiplier = MaxXpMultiplier,
+    };
+}

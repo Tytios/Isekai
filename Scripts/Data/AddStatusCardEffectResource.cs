@@ -17,7 +17,7 @@ public partial class AddStatusCardEffectResource : CardEffectResource
     [Export(PropertyHint.Range, "1,5")]
     public int Count { get; set; } = 1;
 
-    public override ICardEffect ToEffect()
+    public override ICardEffect ToEffect(int level)
     {
         CardResource card = StatusCard ?? throw new System.InvalidOperationException($"{ResourcePath} : carte de statut manquante.");
         return new AddStatusCardEffect(card.ToDefinition(), Destination, Count);

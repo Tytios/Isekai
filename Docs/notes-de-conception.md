@@ -114,7 +114,7 @@ Ce sont les attaques, sorts et techniques utilisables en combat.
 - Évolution à embranchements : au bout d'un certain niveau, la carte évolue, et le joueur choisit entre plusieurs branches. Exemple : Estoc → Estoc perforant ou Estoc rapide.
 - Le choix de branche se fait en lieu sûr : la carte est « prête à évoluer » en exploration, et on choisit sa voie au retour.
 - Certaines branches ne se débloquent que selon la façon dont la carte a été utilisée (ex. Estoc utilisé souvent depuis une hauteur → Estoc plongeant).
-- À décider : l'évolution remplace-t-elle la carte d'origine, ou celle-ci reste-t-elle disponible ?
+- À décider : l'évolution remplace-t-elle la carte d'origine, ou celle-ci reste-t-elle disponible ? (Prototype : elle la remplace et repart du niveau 1. À confirmer.)
 
 ### 7.3 Cartes de statut (imposées par les ennemis), inspiration Slay the Spire
 

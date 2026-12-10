@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Isekai.Simulation.Progression;
+
+/// <summary>
+/// Progression du héros : niveau et XP du personnage, collection de cartes disponibles, deck
+/// emporté, et XP de chaque carte (notes de conception §6, §7.1, §7.2).
+/// </summary>
+/// <remarks>
+/// <para>
+/// Les cartes sont désignées par leur identifiant : cette classe ne connaît pas leurs règles.
+/// L'affichage retrouve la carte complète dans les données.
+/// </para>
+/// <para>
+/// Règles du deck : au plus <see cref="ProgressionRules.DeckSlots"/> cartes, chacune présente
+/// dans la collection, en un seul exemplaire (§7.1, « à confirmer »). Le deck ne se modifie qu'en
+/// lieu sûr : c'est l'appelant (le feu de camp) qui le garantit.
+/// </para>
+/// </remarks>
+public sealed class HeroProgress
+{
+    private readonly List<string> _collection;
+    private readonly List<string> _deck;
+    private readonly Dictionary<string, CardProgress> _cards = new();
+
+    public HeroProgress(ProgressionRules rules, int startingLevel, IEnumerable<string> collection, IEnumerable<string> deck)
+    {
+        Rules = rules;
+        Level = Math.Max(1, startingLevel);
+        Xp = Level > 1 ? rules.CharacterLevelThresholds[Math.Min(Level - 2, rules.CharacterLevelThresholds.Count - 1)] : 0;
+        _collection = collection.Distinct().ToList();
+        _deck = deck.Distinct().Where(_collection.Contains).Take(DeckSlots).ToList();
+    }
+
+    public ProgressionRules Rules { get; }
+
+    public int Level { get; private set; }
+
+    /// <summary>XP de personnage cumulée.</summary>
+    public int Xp { get; private set; }
+
+    /// <summary>XP cumulée à atteindre pour le niveau suivant (<c>null</c> au maximum).</summary>
+    public int? NextLevelXp => ProgressionRules.NextThreshold(Level, Rules.CharacterLevelThresholds);
+
+    /// <summary>Emplacements de deck actuels.</summary>
+    public int DeckSlots => Rules.DeckSlots(Level);
+
+    /// <summary>PV maximum gagnés grâce aux niveaux.</summary>
+    public int BonusHp => (Level - 1) * Rules.HpPerLevel;
+
+    /// <summary>Toutes les cartes disponibles (arme portée, compétences, évolutions).</summary>
+    public IReadOnlyList<string> Collection => _collection;
+
+    /// <summary>Le deck emporté en exploration.</summary>
+    public IReadOnlyList<string> Deck => _deck;
+
+    /// <summary>Progression d'une carte (créée à la première demande).</summary>
+    public CardProgress Card(string cardId)
+    {
+        if (!_cards.TryGetValue(cardId, out CardProgress? progress))
+        {
+            progress = new CardProgress(cardId);
+            _cards[cardId] = progress;
+        }
+
+        return progress;
+    }
+
+    /// <summary>Remplace le deck. Refusé s'il est trop grand, vide, ou contient une carte hors collection ou en double.</summary>
+    public bool TrySetDeck(IReadOnlyCollection<string> deck)
+    {
+        if (deck.Count == 0 || deck.Count > DeckSlots || deck.Distinct().Count() != deck.Count || deck.Any(id => !_collection.Contains(id)))
+        {
+            return false;
+        }
+
+        _deck.Clear();
+        _deck.AddRange(deck);
+        return true;
+    }
+
+    /// <summary>Ajoute ou retire une carte du deck. Renvoie <c>false</c> si c'est impossible.</summary>
+    public bool ToggleInDeck(string cardId)
+    {
+        var deck = _deck.ToList();
+        if (!deck.Remove(cardId))
+        {
+            deck.Add(cardId);
+        }
+
+        return TrySetDeck(deck);
+    }
+
+    /// <summary>
+    /// Fait évoluer une carte vers une de ses branches : l'évolution remplace la carte d'origine
+    /// dans la collection et dans le deck, et repart du niveau 1 (§7.2 ; « remplace ou reste »
+    /// est encore une question ouverte, §7.7).
+    /// </summary>
+    /// <param name="cardId">Carte d'origine, présente dans la collection.</param>
+    /// <param name="evolutionId">Carte obtenue.</param>
+    /// <param name="requiredLevel">Niveau que la carte d'origine doit avoir atteint.</param>
+    public bool TryEvolve(string cardId, string evolutionId, int requiredLevel)
+    {
+        int index = _collection.IndexOf(cardId);
+        if (index < 0 || requiredLevel <= 0 || Card(cardId).Level < requiredLevel || _collection.Contains(evolutionId))
+        {
+            return false;
+        }
+
+        _collection[index] = evolutionId;
+        int deckIndex = _deck.IndexOf(cardId);
+        if (deckIndex >= 0)
+        {
+            _deck[deckIndex] = evolutionId;
+        }
+
+        return true;
+    }
+
+    /// <summary>Applique les gains d'un combat et décrit ce qui a progressé.</summary>
+    public ProgressReport Apply(CombatRewards rewards)
+    {
+        var cardLevelUps = new List<(string CardId, int Level)>();
+        foreach ((string cardId, CardReward reward) in rewards.Cards)
+        {
+            CardProgress card = Card(cardId);
+            int before = card.Level;
+            card.Xp += reward.Xp;
+            card.Uses += reward.Uses;
+            card.Level = ProgressionRules.LevelFor(card.Xp, Rules.CardLevelThresholds);
+            if (card.Level > before)
+            {
+                cardLevelUps.Add((cardId, card.Level));
+            }
+        }
+
+        int levelBefore = Level;
+        int slotsBefore = DeckSlots;
+        Xp += rewards.CharacterXp;
+        Level = Math.Max(Level, ProgressionRules.LevelFor(Xp, Rules.CharacterLevelThresholds));
+
+        return new ProgressReport(rewards.CharacterXp, Level - levelBefore, DeckSlots - slotsBefore, cardLevelUps);
+    }
+}
+
+/// <summary>Ce qui a progressé après un combat (pour les avis du « système »).</summary>
+public sealed record ProgressReport(int CharacterXpGained, int LevelsGained, int DeckSlotsGained, IReadOnlyList<(string CardId, int Level)> CardLevelUps);

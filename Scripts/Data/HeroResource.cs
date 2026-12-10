@@ -9,9 +9,11 @@ public partial class HeroResource : Resource
     [Export]
     public string Name { get; set; } = "Héros";
 
+    /// <summary>Niveau de départ du personnage.</summary>
     [Export(PropertyHint.Range, "1,100")]
     public int Level { get; set; } = 1;
 
+    /// <summary>PV maximum au niveau 1 ; chaque niveau en ajoute (voir progression_rules.tres).</summary>
     [Export(PropertyHint.Range, "1,999")]
     public int MaxHp { get; set; } = 30;
 
@@ -22,7 +24,7 @@ public partial class HeroResource : Resource
     [Export]
     public Godot.Collections.Array<CardResource> WeaponCards { get; set; } = new();
 
-    /// <summary>Le deck emporté (3 cartes au départ, choisies parmi celles de l'arme).</summary>
+    /// <summary>Le deck de départ (3 cartes, choisies parmi celles de l'arme) ; il se modifie ensuite au feu de camp.</summary>
     [Export]
     public Godot.Collections.Array<CardResource> Deck { get; set; } = new();
 

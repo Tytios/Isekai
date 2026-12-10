@@ -1,0 +1,51 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Isekai.Simulation.Cards;
+using Isekai.Simulation.Combat;
+
+namespace Isekai.Simulation.Progression;
+
+/// <summary>XP gagnée par une carte pendant un combat.</summary>
+public sealed record CardReward(int Xp, int Uses);
+
+/// <summary>
+/// Gains d'un combat pour un personnage : XP de chaque carte utilisée et XP de personnage
+/// (notes de conception §7.2).
+/// </summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item>chaque utilisation d'une carte rapporte de l'XP à cette carte (les statuts, non) ;</item>
+/// <item>le coup de grâce rapporte un bonus à la carte qui l'a porté ;</item>
+/// <item>tout est multiplié selon l'écart de niveau avec l'adversaire : un monstre bien plus
+/// faible ne rapporte presque rien, un plus fort rapporte davantage ;</item>
+/// <item>l'XP de personnage vient des monstres vaincus.</item>
+/// </list>
+/// Seules les cartes emportées progressent : choisir son deck, c'est choisir sa spécialisation.
+/// </remarks>
+public sealed record CombatRewards(int CharacterXp, IReadOnlyDictionary<string, CardReward> Cards)
+{
+    /// <summary>Calcule les gains de <paramref name="hero"/> à partir du journal du combat.</summary>
+    public static CombatRewards Compute(CombatSession combat, Combatant hero, ProgressionRules rules)
+    {
+        int strongestEnemy = combat.Combatants.Where(c => c.Team != hero.Team).Select(c => c.Level).DefaultIfEmpty(hero.Level).Max();
+        var cards = new Dictionary<string, (float Xp, int Uses)>();
+
+        foreach (CardUse use in combat.CardUses.Where(u => u.Source == hero && u.Card.Kind != CardKind.Status))
+        {
+            float multiplier = rules.XpMultiplier(hero.Level, use.Target?.Level ?? strongestEnemy);
+            float xp = rules.CardXpPerUse * multiplier + (use.Killed ? rules.FinishingBlowXp * multiplier : 0f);
+            (float total, int uses) = cards.GetValueOrDefault(use.Card.Id);
+            cards[use.Card.Id] = (total + xp, uses + 1);
+        }
+
+        float characterXp = combat.Combatants
+            .Where(c => c.Team != hero.Team && !c.IsAlive)
+            .Sum(m => m.Level * rules.CharacterXpPerMonsterLevel * rules.XpMultiplier(hero.Level, m.Level));
+
+        // Arrondi au plus proche, mais au moins 1 XP pour une carte utilisée : l'effort compte.
+        return new CombatRewards(
+            (int)MathF.Round(characterXp),
+            cards.ToDictionary(kv => kv.Key, kv => new CardReward(Math.Max(1, (int)MathF.Round(kv.Value.Xp)), kv.Value.Uses)));
+    }
+}

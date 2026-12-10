@@ -24,6 +24,9 @@ public sealed class CardDefinition
 
     public required string Name { get; init; }
 
+    /// <summary>Niveau de la carte (§7.2) : ses effets sont déjà calculés pour ce niveau.</summary>
+    public int Level { get; init; } = 1;
+
     public string Description { get; init; } = string.Empty;
 
     public CardKind Kind { get; init; } = CardKind.Attack;

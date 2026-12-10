@@ -84,7 +84,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
         _combatActions.Visible = false;
-        _controls.Text = "CLIC GAUCHE : MARCHER   ·   ZQSD : CAMÉRA   ·   A / E : TOURNER   ·   MOLETTE : ZOOM   ·   ÉCHAP : MENU";
+        _controls.Text = "CLIC GAUCHE : MARCHER   ·   CLIC SUR LE FEU : CAMP   ·   ZQSD : CAMÉRA   ·   A / E : TOURNER   ·   MOLETTE : ZOOM   ·   ÉCHAP : MENU";
         _controls.Visible = true;
         _dpLabel.Visible = false;
     }
@@ -151,7 +151,7 @@ public partial class CombatHud : CanvasLayer
                 Disabled = !interactive || !entry.Playable,
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
                 FocusMode = Control.FocusModeEnum.None,
-                Text = $"{definition.Name.ToUpperInvariant()}\n{entry.Cost} PD{entry.Details}\n\n{definition.Description}",
+                Text = $"{definition.Name.ToUpperInvariant()}{(definition.Level > 1 ? $" · NIV. {definition.Level}" : string.Empty)}\n{entry.Cost} PD{entry.Details}\n\n{definition.Description}",
                 TooltipText = definition.Description,
             };
             CardInstance card = entry.Card;

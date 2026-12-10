@@ -10,6 +10,7 @@ using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Progression;
 using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
@@ -53,7 +54,19 @@ public partial class WorldController : Node3D
     public CombatRulesResource Rules { get; set; } = null!;
 
     [Export]
+    public ProgressionRulesResource Progression { get; set; } = null!;
+
+    [Export]
     public Godot.Collections.Array<MonsterSpawnResource> Spawns { get; set; } = new();
+
+    /// <summary>Case du feu de camp, le lieu sûr (§7.1).</summary>
+    [ExportGroup("Feu de camp")]
+    [Export]
+    public Vector2I CampCell { get; set; } = new(-2, 1);
+
+    /// <summary>Rayon autour du feu où les monstres n'entrent pas et n'engagent pas le combat.</summary>
+    [Export(PropertyHint.Range, "1,5")]
+    public int CampSafeRadius { get; set; } = 2;
 
     [ExportGroup("Monde")]
     [Export(PropertyHint.Range, "4,40")]
@@ -85,6 +98,12 @@ public partial class WorldController : Node3D
     private double _time;
     private double _engageAllowedAt;
     private CombatController? _combat;
+    private HeroProgress _progress = null!;
+    private Dictionary<string, CardResource> _cardsById = new();
+    private CampMenu _campMenu = null!;
+    private HexCoord _camp;
+    private bool _openCampOnArrival;
+    private int _levelUpHeal;
 
     /// <summary>Un monstre présent dans le monde.</summary>
     private sealed class WorldMonster
@@ -107,11 +126,14 @@ public partial class WorldController : Node3D
     public override void _Ready()
     {
         List<HexCoord> spawnCells = Spawns.Select(s => new HexCoord(s.Cell.X, s.Cell.Y)).ToList();
-        _map = SandboxWorldGenerator.Generate(WorldRadius, Seed, spawnCells.Append(HexCoord.Zero).ToArray());
+        _camp = new HexCoord(CampCell.X, CampCell.Y);
+        _map = SandboxWorldGenerator.Generate(WorldRadius, Seed, spawnCells.Append(HexCoord.Zero).Append(_camp).ToArray());
         Grid.Build(_map);
+        SetUpProgression();
+        SetUpCamp();
 
         _heroCell = HexCoord.Zero;
-        _heroHp = Hero.MaxHp;
+        _heroHp = MaxHeroHp;
         _heroView = UnitView.Create(Hero.Visual!, "Hero");
         AddChild(_heroView);
         _heroView.GlobalPosition = Grid.CellToWorld(_heroCell);
@@ -136,12 +158,13 @@ public partial class WorldController : Node3D
         CameraRig.SnapTo(_heroView.GlobalPosition);
         RefreshExplorationHud();
         Log.Info(LogCategory, $"Zone prête : {_map.Count} cases, {_monsters.Count} monstres.");
+        ApplyDevOptions();
     }
 
     public override void _Process(double delta)
     {
         _time += delta;
-        if (_combat is not null)
+        if (_combat is not null || _campMenu.IsOpen)
         {
             return;
         }
@@ -159,7 +182,7 @@ public partial class WorldController : Node3D
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (_combat is not null)
+        if (_combat is not null || _campMenu.IsOpen)
         {
             return;
         }
@@ -168,7 +191,15 @@ public partial class WorldController : Node3D
         {
             if (Grid.PickCell(Camera, GetViewport().GetMousePosition()) is { } cell)
             {
-                WalkTo(cell);
+                if (cell == _camp)
+                {
+                    GoToCamp();
+                }
+                else
+                {
+                    _openCampOnArrival = false;
+                    WalkTo(cell);
+                }
             }
 
             GetViewport().SetInputAsHandled();
@@ -186,7 +217,7 @@ public partial class WorldController : Node3D
     {
         // Si le héros est entre deux cases, le nouveau chemin part de la case qu'il va atteindre.
         HexCoord start = _heroStepTarget ?? _heroCell;
-        HashSet<HexCoord> occupied = _monsters.Select(m => m.Cell).ToHashSet();
+        HashSet<HexCoord> occupied = _monsters.Select(m => m.Cell).Append(_camp).ToHashSet();
         List<HexCoord>? path = HexPathfinder.FindPath(_map, start, destination, occupied.Contains);
         if (path is null)
         {
@@ -226,7 +257,97 @@ public partial class WorldController : Node3D
         }
 
         _heroStepTarget = null;
+        if (_openCampOnArrival && _combat is null && _heroCell.DistanceTo(_camp) <= 1)
+        {
+            OpenCamp();
+        }
     }
+
+    // ───────────────────────────── Feu de camp ─────────────────────────────
+
+    private int MaxHeroHp => Hero.MaxHp + _progress.BonusHp;
+
+    /// <summary>Progression du héros : cartes de l'arme (et leurs évolutions), deck de départ.</summary>
+    private void SetUpProgression()
+    {
+        foreach (CardResource card in Hero.WeaponCards.SelectMany(c => c.WithEvolutions()))
+        {
+            _cardsById[card.Id] = card;
+        }
+
+        _progress = new HeroProgress(Progression.ToRules(), Hero.Level, Hero.WeaponCards.Select(c => c.Id), Hero.Deck.Select(c => c.Id));
+    }
+
+    private void SetUpCamp()
+    {
+        CampfireView campfire = CampfireView.Create();
+        AddChild(campfire);
+        campfire.GlobalPosition = Grid.CellToWorld(_camp);
+
+        _campMenu = new CampMenu { Name = "CampMenu" };
+        AddChild(_campMenu);
+        _campMenu.Closed += () =>
+        {
+            Log.Info(LogCategory, $"Départ du camp, deck : {string.Join(", ", _progress.Deck)}.");
+            RefreshExplorationHud();
+        };
+    }
+
+    /// <summary>Marche jusqu'à côté du feu, puis ouvre le camp.</summary>
+    private void GoToCamp()
+    {
+        if (_heroStepTarget is null && _heroCell.DistanceTo(_camp) <= 1)
+        {
+            OpenCamp();
+            return;
+        }
+
+        HexCoord? spot = _camp.Neighbors()
+            .Where(c => _map.IsWalkable(c) && _monsters.All(m => m.Cell != c))
+            .OrderBy(c => c.DistanceTo(_heroStepTarget ?? _heroCell))
+            .Cast<HexCoord?>()
+            .FirstOrDefault();
+        if (spot is { } target)
+        {
+            _openCampOnArrival = true;
+            WalkTo(target);
+        }
+    }
+
+    private void OpenCamp()
+    {
+        _openCampOnArrival = false;
+        _heroView.FaceTowards(Grid.CellToWorld(_camp));
+        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), () =>
+        {
+            // Repos : soins complets. La fatigue (§7.8) se récupérera ici aussi.
+            _heroHp = MaxHeroHp;
+            RefreshExplorationHud();
+        });
+    }
+
+    /// <summary>
+    /// Options de développement : « --card-xp=N » donne N XP à chaque carte (pour tester les
+    /// évolutions), « --camp » ouvre le feu de camp dès le départ (captures d'écran).
+    /// </summary>
+    private void ApplyDevOptions()
+    {
+        string[] args = OS.GetCmdlineUserArgs();
+        if (args.FirstOrDefault(a => a.StartsWith("--card-xp=", System.StringComparison.Ordinal)) is { } xpArg
+            && int.TryParse(xpArg["--card-xp=".Length..], out int xp))
+        {
+            _progress.Apply(new CombatRewards(0, _progress.Collection.ToDictionary(id => id, _ => new CardReward(xp, 0))));
+            RefreshExplorationHud();
+        }
+
+        if (args.Contains("--camp"))
+        {
+            Callable.From(OpenCamp).CallDeferred();
+        }
+    }
+
+    /// <summary>Le héros est dans la zone protégée du camp (§7.1 : hors de portée des monstres).</summary>
+    private bool InCampZone(HexCoord cell) => cell.DistanceTo(_camp) <= CampSafeRadius;
 
     // ───────────────────────────── Monstres ─────────────────────────────
 
@@ -235,7 +356,7 @@ public partial class WorldController : Node3D
         monster.NextThinkAt = _time + 1.2 + _random.Next(0, 20) / 10.0;
         bool perceives = ExplorationAi.Perceives(_map, monster.Cell, _heroCell, monster.Data.PerceptionRange);
 
-        if (perceives && ExplorationAi.Avoids(monster.Data.Level, Hero.Level, monster.Data.AvoidLevelGap))
+        if (perceives && ExplorationAi.Avoids(monster.Data.Level, _progress.Level, monster.Data.AvoidLevelGap))
         {
             if (ExplorationAi.PickAvoidStep(_map, monster.Cell, _heroCell, OccupiedCells(monster)) is { } away)
             {
@@ -269,6 +390,8 @@ public partial class WorldController : Node3D
     {
         HashSet<HexCoord> cells = _monsters.Where(m => m != except).Select(m => m.Cell).ToHashSet();
         cells.Add(_heroStepTarget ?? _heroCell);
+        // Les monstres n'entrent pas dans la zone du camp.
+        cells.UnionWith(HexCoord.Range(_camp, CampSafeRadius));
         return cells;
     }
 
@@ -280,14 +403,14 @@ public partial class WorldController : Node3D
     /// </summary>
     private bool TryEngage(bool heroHasInitiative)
     {
-        if (_combat is not null || _time < _engageAllowedAt)
+        if (_combat is not null || _campMenu.IsOpen || _time < _engageAllowedAt || InCampZone(_heroStepTarget ?? _heroCell))
         {
             return false;
         }
 
         WorldMonster? trigger = _monsters
             .Where(m => ExplorationAi.Perceives(_map, m.Cell, _heroCell, m.Data.PerceptionRange))
-            .Where(m => !ExplorationAi.Avoids(m.Data.Level, Hero.Level, m.Data.AvoidLevelGap))
+            .Where(m => !ExplorationAi.Avoids(m.Data.Level, _progress.Level, m.Data.AvoidLevelGap))
             .OrderBy(m => m.Cell.DistanceTo(_heroCell))
             .FirstOrDefault();
         if (trigger is null)
@@ -300,13 +423,19 @@ public partial class WorldController : Node3D
         // Centre entre les deux, pour que chacun ait de la place autour de lui.
         HexCoord center = HexCoord.Round((_heroCell.Q + trigger.Cell.Q) / 2.0, (_heroCell.R + trigger.Cell.R) / 2.0);
         HexMap arena = _map.Extract(center, radius);
+        if (arena.Contains(_camp))
+        {
+            // Le feu bloque sa case pendant le combat aussi (un rocher ne bloque pas la vue, comme le feu).
+            arena[_camp] = new HexCell(HexTerrain.Grass, HexFeature.Rock);
+        }
+
         List<WorldMonster> fighters = _monsters.Where(m => arena.IsWalkable(m.Cell) && m.Cell.DistanceTo(center) < radius).ToList();
 
         var cardData = new Dictionary<CardDefinition, CardResource>();
         var views = new Dictionary<Combatant, UnitView>();
         var combatRandom = new SeededRandom(Seed + (int)(_time * 1000));
 
-        var hero = new Combatant(0, Hero.Name, "hero", Team.Players, Hero.Level, Hero.MaxHp, Hero.DecisionPoints, _heroCell, ToDeck(Hero.Deck, cardData), combatRandom, currentHp: _heroHp);
+        var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, Hero.DecisionPoints, _heroCell, HeroDeck(cardData), combatRandom, currentHp: _heroHp);
         views[hero] = _heroView;
         _heroView.SnapTo(Grid.CellToWorld(_heroCell));
 
@@ -334,6 +463,7 @@ public partial class WorldController : Node3D
         _combat = new CombatController { Name = "Combat" };
         AddChild(_combat);
         _combat.Finished += finished => EndCombat(finished, hero, byCombatant);
+        _combat.OutcomeDetails = finished => ApplyRewards(finished, hero);
         _combat.Begin(session, Grid, Camera, Hud, views, cardData);
         return true;
     }
@@ -361,8 +491,9 @@ public partial class WorldController : Node3D
 
         if (session.Outcome == CombatOutcome.Defeat)
         {
-            // Pénalité de mort à définir (§13) : pour l'instant, retour au départ, PV pleins.
-            _heroHp = Hero.MaxHp;
+            // Pénalité de mort à définir (§13) : pour l'instant, retour près du camp, PV pleins,
+            // et l'expérience du combat est perdue (voir ApplyRewards).
+            _heroHp = MaxHeroHp;
             _heroCell = HexCoord.Zero;
             _heroView.QueueFree();
             _heroView = UnitView.Create(Hero.Visual!, "Hero");
@@ -371,19 +502,90 @@ public partial class WorldController : Node3D
         }
         else
         {
-            _heroHp = hero.Hp;
+            _heroHp = System.Math.Min(MaxHeroHp, hero.Hp + _levelUpHeal);
             _heroCell = hero.Position;
             _heroView.Visible = true;
             _heroView.Scale = Vector3.One;
             _heroView.PlayIdle();
         }
 
+        _levelUpHeal = 0;
         CameraRig.FollowTarget = _heroView;
         RefreshExplorationHud();
     }
 
     private void RefreshExplorationHud()
-        => Hud.UpdateHero(Hero.Name, Hero.Level, _heroHp, Hero.MaxHp, 0, 0, $"DECK : {string.Join(", ", Hero.Deck.Select(c => c.Name))}");
+    {
+        string xp = _progress.NextLevelXp is { } next ? $"XP {_progress.Xp} / {next}" : "XP MAX";
+        string deck = string.Join(", ", _progress.Deck.Select(id => _cardsById.TryGetValue(id, out CardResource? card) ? card.Name : id));
+        Hud.UpdateHero(Hero.Name, _progress.Level, _heroHp, MaxHeroHp, 0, 0, $"{xp}   ·   DECK : {deck}");
+    }
+
+    /// <summary>Le deck du héros, chaque carte à son niveau.</summary>
+    private List<CardDefinition> HeroDeck(Dictionary<CardDefinition, CardResource> cardData)
+    {
+        var deck = new List<CardDefinition>();
+        foreach (string id in _progress.Deck)
+        {
+            if (_cardsById.TryGetValue(id, out CardResource? card))
+            {
+                CardDefinition definition = card.ToDefinition(_progress.Card(id).Level);
+                Register(card, cardData);
+                cardData[definition] = card;
+                deck.Add(definition);
+            }
+        }
+
+        return deck;
+    }
+
+    /// <summary>
+    /// Applique l'XP gagnée (cartes et personnage) et décrit les progrès pour le message de fin.
+    /// Une défaite fait perdre l'expérience du combat.
+    /// </summary>
+    private string ApplyRewards(CombatSession session, Combatant hero)
+    {
+        if (session.Outcome == CombatOutcome.Defeat)
+        {
+            return "L'expérience de ce combat est perdue.";
+        }
+
+        CombatRewards rewards = CombatRewards.Compute(session, hero, _progress.Rules);
+        ProgressReport report = _progress.Apply(rewards);
+        Log.Info(LogCategory, $"XP : personnage +{rewards.CharacterXp}, cartes {string.Join(", ", rewards.Cards.Select(kv => $"{kv.Key} +{kv.Value.Xp}"))}.");
+
+        var lines = new List<string>();
+        if (rewards.CharacterXp > 0)
+        {
+            lines.Add($"+{rewards.CharacterXp} XP");
+        }
+
+        lines.AddRange(rewards.Cards.Select(kv => $"{CardName(kv.Key)} +{kv.Value.Xp} XP"));
+        if (report.LevelsGained > 0)
+        {
+            // Les PV gagnés avec le niveau s'ajoutent aussi aux PV actuels (appliqué dans EndCombat).
+            _levelUpHeal += report.LevelsGained * _progress.Rules.HpPerLevel;
+            lines.Add($"NIVEAU {_progress.Level} ATTEINT. PV max +{report.LevelsGained * _progress.Rules.HpPerLevel}.");
+        }
+
+        if (report.DeckSlotsGained > 0)
+        {
+            lines.Add($"+{report.DeckSlotsGained} emplacement de deck : à remplir au feu de camp.");
+        }
+
+        foreach ((string cardId, int level) in report.CardLevelUps)
+        {
+            lines.Add($"{CardName(cardId)} passe au niveau {level}.");
+            if (_cardsById.TryGetValue(cardId, out CardResource? card) && card.CanEvolve(level))
+            {
+                lines.Add($"{card.Name} peut évoluer : choisis sa voie au feu de camp.");
+            }
+        }
+
+        return string.Join("\n", lines);
+    }
+
+    private string CardName(string id) => _cardsById.TryGetValue(id, out CardResource? card) ? card.Name : id;
 
     private static List<CardDefinition> ToDeck(IEnumerable<CardResource> cards, Dictionary<CardDefinition, CardResource> cardData)
     {
