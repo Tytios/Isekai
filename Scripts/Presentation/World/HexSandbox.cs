@@ -24,7 +24,60 @@ public partial class HexSandbox : Node3D
     [Export]
     public Label InfoLabel { get; set; } = null!;
 
+    // Provisoire : héros d'aperçu. Pour la vertical slice, le personnage et ses animations
+    // seront décrits par des données (.tres) et pilotés par la simulation.
+    private const string HeroModel = "res://Assets/Models/KayKit_Adventurers/Knight.glb";
+    private const string HeroAnimations = "res://Assets/Models/KayKit_Animations/Rig_Medium_General.glb";
+    private const string HeroIdleAnimation = "Idle_A";
+
     private HexCoord? _hovered;
+
+    public override void _Ready() => SpawnHeroPreview();
+
+    /// <summary>
+    /// Place le héros au centre de la grille et joue son animation de repos.
+    /// </summary>
+    /// <remarks>
+    /// Les personnages KayKit et les packs d'animations partagent le même squelette
+    /// (« Rig_Medium ») et la même hiérarchie de nœuds : une bibliothèque d'animations importée
+    /// d'un autre fichier s'applique donc telle quelle. On l'ajoute à un AnimationPlayer créé
+    /// sous la racine du personnage, pour que les chemins des pistes
+    /// (« Rig_Medium/Skeleton3D:os ») correspondent.
+    /// </remarks>
+    private void SpawnHeroPreview()
+    {
+        if (GD.Load<PackedScene>(HeroModel)?.Instantiate<Node3D>() is not { } hero)
+        {
+            Log.Error("World", $"Héros introuvable : {HeroModel}");
+            return;
+        }
+
+        hero.Name = "Hero";
+        hero.Position = Grid.CellToWorld(HexCoord.Zero);
+        AddChild(hero);
+
+        Node? source = GD.Load<PackedScene>(HeroAnimations)?.Instantiate();
+        AnimationPlayer? sourcePlayer = source?.FindChild("AnimationPlayer", recursive: true, owned: false) as AnimationPlayer;
+        if (sourcePlayer is null || !sourcePlayer.HasAnimationLibrary(""))
+        {
+            Log.Error("World", $"Animations introuvables : {HeroAnimations}");
+            source?.Free();
+            return;
+        }
+
+        AnimationLibrary library = sourcePlayer.GetAnimationLibrary("");
+        source!.Free();
+
+        if (library.GetAnimation(HeroIdleAnimation) is { } idle)
+        {
+            idle.LoopMode = Animation.LoopModeEnum.Linear;
+        }
+
+        var player = new AnimationPlayer { Name = "AnimationPlayer" };
+        hero.AddChild(player);
+        player.AddAnimationLibrary("", library);
+        player.Play(HeroIdleAnimation);
+    }
 
     public override void _Process(double delta)
     {

@@ -6,7 +6,8 @@ L'auteur s'occupe du lore et des modèles 3D ; Claude écrit tout le code.
 ## Avant de coder
 
 - Relire les documents de conception dans `Docs/` : `regles-techniques.md` (règles obligatoires),
-  `notes-de-conception.md` (game design), `plan-de-production.md` (assets).
+  `notes-de-conception.md` (game design), `plan-de-production.md` (assets),
+  `charte-graphique.md` (style de l'interface, thème `Assets/UI/isekai_theme.tres`).
   Copies du projet Claude « Futur Jeu » : si l'un manque ou semble périmé, le signaler à l'auteur.
 - Respecter `README.md` (structure) et `.editorconfig` (style).
 

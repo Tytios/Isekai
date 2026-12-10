@@ -1,0 +1,6 @@
+Modèles de Quaternius (https://quaternius.com), licence CC0 1.0 (domaine public).
+Téléchargés le 10/12/2026 depuis Poly Pizza :
+- monstre_loup.glb       : « Wolf » (Animated Animal Pack)      https://poly.pizza/m/P1gU3Qkr9r
+- monstre_slime_vert.glb : « Green Blob » (Ultimate Monsters)    https://poly.pizza/m/y4kJh8EeYS
+- monstre_slime_rose.glb : « Pink Slime » (Ultimate Monsters)    https://poly.pizza/m/AyP8sQmDLh
+Licence vérifiée sur la page de chaque modèle : « Public Domain (CC0) ».

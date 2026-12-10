@@ -17,7 +17,18 @@ licence **CC BY** doivent apparaître dans l'écran de crédits du jeu.
 
 ## Modèles 3D
 
-_Aucun pour l'instant. Tuiles et décor provisoires générés par le code._
+Toutes en **CC0** (domaine public) : aucun crédit obligatoire, mais on crédite volontiers les auteurs
+dans le jeu. Licence vérifiée sur la page de chaque ressource **et** dans le `License.txt` fourni,
+le 10/12/2026. Version gratuite (« FREE ») de chaque pack, sous-ensemble glTF uniquement.
+
+| Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
+|---|---|---|---|---|---|
+| KayKit Medieval Hexagon Pack 1.0 | Kay Lousberg (www.kaylousberg.com) | https://kaylousberg.itch.io/kaykit-medieval-hexagon | CC0 1.0 | `Assets/Models/KayKit_MedievalHexagon/` (tuiles, décor, bâtiments neutres et bleus) | Facultatif (souhaité par l'auteur) |
+| KayKit Forest Nature Pack 1.0 | Kay Lousberg | https://kaylousberg.itch.io/kaykit-forest | CC0 1.0 | `Assets/Models/KayKit_Forest/` | Facultatif |
+| KayKit Character Pack : Adventurers 2.0 | Kay Lousberg | https://kaylousberg.itch.io/kaykit-adventurers | CC0 1.0 | `Assets/Models/KayKit_Adventurers/` (personnages + armes) | Facultatif |
+| KayKit Character Animations 1.1 | Kay Lousberg | https://kaylousberg.itch.io/kaykit-character-animations | CC0 1.0 | `Assets/Models/KayKit_Animations/` (squelette Rig_Medium) | Facultatif |
+| Wolf (Animated Animal Pack) | Quaternius (quaternius.com) | https://poly.pizza/m/P1gU3Qkr9r | CC0 1.0 | `Assets/Models/Quaternius/monstre_loup.glb` | Facultatif |
+| Green Blob, Pink Slime (Ultimate Monsters) | Quaternius | https://poly.pizza/m/y4kJh8EeYS · https://poly.pizza/m/AyP8sQmDLh | CC0 1.0 | `Assets/Models/Quaternius/monstre_slime_*.glb` | Facultatif |
 
 ## Musique
 

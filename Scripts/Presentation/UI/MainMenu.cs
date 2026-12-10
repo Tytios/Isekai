@@ -7,13 +7,25 @@ namespace Isekai.Presentation.UI;
 /// Menu principal : affiche la plateforme et le joueur, et lance l'exploration ou quitte.
 /// </summary>
 /// <remarks>
+/// <para>
 /// Les nœuds sont retrouvés par leur « nom unique » (le <c>%</c> dans l'éditeur) : on peut
 /// réorganiser la mise en page sans casser le script, tant que les noms restent les mêmes.
 /// Le menu ne fait que demander des changements d'état à <see cref="GameFlow"/> : il ne charge
 /// aucune scène lui-même.
+/// </para>
+/// <para>
+/// Apparence : thème <c>Assets/UI/isekai_theme.tres</c> et fond animé
+/// <c>Assets/UI/menu_background.gdshader</c> (voir <c>Docs/charte-graphique.md</c>).
+/// L'animation d'ouverture suit la charte : le titre et la fenêtre apparaissent en fondu,
+/// puis le texte de l'avis s'écrit comme une notification.
+/// </para>
 /// </remarks>
 public partial class MainMenu : Control
 {
+    private const double FadeDuration = 0.35;
+    private const double NoticeDelay = 0.3;
+    private const double NoticeTypingDuration = 0.9;
+
     private Button _playButton = null!;
     private Button _quitButton = null!;
     private Label _playerLabel = null!;
@@ -27,12 +39,41 @@ public partial class MainMenu : Control
         _playButton.Pressed += OnPlayPressed;
         _quitButton.Pressed += OnQuitPressed;
 
-        Game game = Game.Instance;
-        _playerLabel.Text = $"{game.Platform.PlatformName} — {game.Platform.PlayerName}";
+        _playerLabel.Text = BuildPlatformStatus(Game.Instance.Platform);
+
+        PlayOpeningAnimation();
         _playButton.GrabFocus();
+    }
+
+    /// <summary>Fondu du titre et de la fenêtre, puis écriture progressive de l'avis.</summary>
+    private void PlayOpeningAnimation()
+    {
+        var title = GetNode<Control>("%Title");
+        var tagline = GetNode<Control>("%Tagline");
+        var window = GetNode<Control>("%Window");
+        var notice = GetNode<Label>("%Notice");
+
+        foreach (Control control in new[] { title, tagline, window })
+        {
+            control.Modulate = new Color(1, 1, 1, 0);
+        }
+
+        notice.VisibleRatio = 0;
+
+        Tween tween = CreateTween().SetParallel();
+        tween.TweenProperty(title, "modulate:a", 1.0, FadeDuration * 2);
+        tween.TweenProperty(tagline, "modulate:a", 1.0, FadeDuration * 2).SetDelay(FadeDuration * 0.5);
+        tween.TweenProperty(window, "modulate:a", 1.0, FadeDuration).SetDelay(FadeDuration * 0.5);
+        tween.TweenProperty(notice, "visible_ratio", 1.0, NoticeTypingDuration).SetDelay(NoticeDelay + FadeDuration);
     }
 
     private static void OnPlayPressed() => Game.Instance.Flow.ChangeState(GameStateId.Exploration);
 
     private static void OnQuitPressed() => Game.Instance.Quit();
+
+    /// <summary>Texte d'état de la plateforme affiché en bas de l'écran.</summary>
+    private static string BuildPlatformStatus(Platform.IPlatformService platform) =>
+        platform.IsOnline
+            ? $"CONNECTÉ  ·  {platform.PlatformName.ToUpperInvariant()}  ·  {platform.PlayerName}"
+            : "HORS LIGNE";
 }

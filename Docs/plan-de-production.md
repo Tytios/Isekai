@@ -3,6 +3,27 @@
 Ce que l'auteur doit créer, étape par étape, et en quelle quantité. Claude met ce plan à jour à chaque étape.
 Dernière mise à jour : 9 décembre 2026.
 
+## Mise à jour du 10 décembre 2026 : ressources libres adoptées
+
+À la demande de l'auteur, l'étape 1 s'appuie d'abord sur des packs CC0 (détail et licences dans
+`CREDITS.md`, style visuel dans `charte-graphique.md`) :
+
+| Besoin de l'étape 1 | Couvert par | Reste à faire |
+|---|---|---|
+| Tuiles (herbe, eau, pentes, rivières, routes, côtes) | KayKit Medieval Hexagon | — |
+| Décor (arbres, rochers, collines, buissons, herbes) | KayKit Medieval Hexagon + Forest Nature | — |
+| Héros + animations générales | KayKit Adventurers (Knight…) + Character Animations | Choisir le personnage de base (neutre, « sans classe ») |
+| Animations d'épée (coup, revers, estoc, parade) | KayKit Character Animations (CombatMelee) | Associer une animation à chaque carte |
+| Slime (idle, marche, attaque, coup reçu, mort) | Quaternius Green Blob / Pink Slime | Animation « crachat » : réutiliser une attaque |
+| Loup (idle, marche, course, attaque, coup reçu, mort) | Quaternius Wolf | Animation « hurlement » : à trouver ou à créer |
+| Épée en bois | — (épées métalliques KayKit en attendant) | Modèle à créer ou à trouver |
+| Butin (peau, croc, gelée) | — | 3 petits modèles |
+| Illustrations de cartes (10) | — | Placeholders texte, puis rendus des modèles 3D |
+
+Les modèles de l'auteur pourront remplacer n'importe lequel de ces éléments plus tard, en
+respectant les normes ci-dessous (les packs KayKit les respectent déjà : tuile de 2 m, pointe
+en haut, pivot au sol).
+
 ## Règle d'or
 
 Ne pas peaufiner trop tôt. Pour chaque étape, faire d'abord des versions simples qui fonctionnent en jeu, puis améliorer ce qui reste. En attendant tes modèles, Claude utilise des formes grises (placeholders), donc le code n'est jamais bloqué par les assets, ni l'inverse.
