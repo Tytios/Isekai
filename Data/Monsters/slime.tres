@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="MonsterResource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="1_monster"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Quaternius/monstre_slime_vert.glb" id="3_model"]
+[ext_resource type="Resource" path="res://Data/Cards/slime_slam.tres" id="4_card_a"]
+[ext_resource type="Resource" path="res://Data/Cards/slime_spit.tres" id="5_card_b"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("3_model")
+Scale = 0.45
+IdleAnimation = "CharacterArmature|Idle"
+WalkAnimation = "CharacterArmature|Walk"
+HitAnimation = "CharacterArmature|HitRecieve"
+DeathAnimation = "CharacterArmature|Death"
+LabelHeight = 1.4
+MaterialColors = {
+"Green_Main": Color(0.36, 0.78, 0.32, 1)
+}
+
+[resource]
+script = ExtResource("1_monster")
+Id = "slime"
+Name = "Slime"
+Level = 1
+MaxHp = 14
+DecisionPoints = 8
+Deck = [ExtResource("4_card_a"), ExtResource("5_card_b")]
+FleeHealthRatio = 0.0
+StatusPreference = 8
+PerceptionRange = 2
+AvoidLevelGap = 6
+WanderRadius = 2
+Visual = SubResource("visual")

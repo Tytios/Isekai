@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+Id = "status_fear"
+Name = "Peur"
+Description = "Statut. Tant qu'elle est en main, chaque attaque coûte 1 PD de plus. La jouer la retire du combat."
+Kind = 2
+Targeting = 1
+Cost = 1
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+ExhaustOnPlay = true
+InHandMoveCostMultiplier = 1
+InHandAttackCostBonus = 1
+AnimationName = "Use_Item"

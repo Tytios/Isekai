@@ -36,6 +36,8 @@ Ou à la main :
 | `--start=Exploration` | Démarre directement dans l'état indiqué (sans passer par le menu) |
 | `--offline` | Force le mode hors ligne (sans Steam) |
 | `--screenshot=Captures/x.png` | Enregistre une capture de la fenêtre après 3 s, puis quitte (dossier `Captures/`, ignoré par Git) |
+| `--screenshot-delay=8` | Délai avant la capture, en secondes |
+| `--autoplay` | Développement : le héros est joué par l'IA en combat (test de combats complets) |
 
 ## Tests
 
@@ -52,11 +54,14 @@ Isekai/
 ├─ Scripts/                 Code C# côté Godot (services, affichage, interface)
 │  ├─ Core/                 Game (point d'entrée), services, scènes, états du jeu, entrées
 │  ├─ Platform/             Steam et mode hors ligne, derrière IPlatformService
-│  └─ Presentation/         Interface, caméra, affichage du monde
-├─ Source/Isekai.Simulation/   Logique pure, SANS Godot (règles, grille hexagonale…)
+│  ├─ Data/                 Classes des ressources éditables (CardResource, MonsterResource…)
+│  └─ Presentation/         Monde, combat (animation des événements), interface, caméra
+├─ Source/Isekai.Simulation/   Logique pure, SANS Godot : Hex/ (grille, chemins, vue),
+│                              Cards/ (cartes, effets, pioche), Combat/ (PD, moral, fuite),
+│                              AI/ (IA de combat), World/ (zone d'essai, IA d'exploration)
 ├─ Tests/Isekai.Simulation.Tests/   Tests automatiques de la logique
 ├─ Scenes/                  Scènes Godot (.tscn)
-├─ Data/                    Données de jeu (.tres) : cartes, armes, monstres…
+├─ Data/                    Données de jeu (.tres) : Cards/, Monsters/, Heroes/, combat_rules.tres
 ├─ Assets/                  Modèles, textures, musique, sons, polices, illustrations de cartes
 ├─ Libraries/               Bibliothèques tierces précompilées (Steamworks.NET)
 ├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier

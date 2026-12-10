@@ -1,0 +1,64 @@
+using System;
+using System.Collections.Generic;
+
+namespace Isekai.Simulation.Cards;
+
+/// <summary>
+/// Description d'une carte (ses règles), commune à tous ses exemplaires.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Une carte est une <b>composition d'effets</b> réutilisables (<see cref="ICardEffect"/>) plutôt
+/// qu'une classe par carte : ajouter une carte ne demande aucun code dans le cas courant.
+/// Côté jeu, ces définitions sont construites à partir des ressources <c>.tres</c> de <c>Data/</c>.
+/// </para>
+/// <para>
+/// Les propriétés <c>InHand…</c> décrivent l'effet passif d'une carte de statut tant qu'elle
+/// encombre la main (ex. Crachat : déplacement 2× plus cher).
+/// </para>
+/// </remarks>
+public sealed class CardDefinition
+{
+    /// <summary>Identifiant stable (sert aux sauvegardes et à l'XP de carte).</summary>
+    public required string Id { get; init; }
+
+    public required string Name { get; init; }
+
+    public string Description { get; init; } = string.Empty;
+
+    public CardKind Kind { get; init; } = CardKind.Attack;
+
+    public CardTargeting Targeting { get; init; } = CardTargeting.Enemy;
+
+    /// <summary>Coût en Points de Décision.</summary>
+    public int Cost { get; init; }
+
+    /// <summary>Portée minimale, en cases (1 = au contact).</summary>
+    public int MinRange { get; init; } = 1;
+
+    /// <summary>Portée maximale, en cases.</summary>
+    public int MaxRange { get; init; } = 1;
+
+    /// <summary>La cible doit-elle être visible (pas d'arbre entre les deux) ?</summary>
+    public bool RequiresLineOfSight { get; init; } = true;
+
+    /// <summary>Jouer cette carte termine le tour (ex. Coup préparé, notes §7.4).</summary>
+    public bool EndsTurn { get; init; }
+
+    /// <summary>Une fois jouée, la carte quitte le combat au lieu d'aller à la défausse.</summary>
+    public bool ExhaustOnPlay { get; init; }
+
+    /// <summary>Effets appliqués, dans l'ordre, quand la carte est jouée.</summary>
+    public IReadOnlyList<ICardEffect> Effects { get; init; } = Array.Empty<ICardEffect>();
+
+    /// <summary>Tant que la carte est en main : multiplicateur du coût des déplacements.</summary>
+    public int InHandMoveCostMultiplier { get; init; } = 1;
+
+    /// <summary>Tant que la carte est en main : PD en plus pour chaque carte d'attaque.</summary>
+    public int InHandAttackCostBonus { get; init; }
+
+    /// <summary>Tant que la carte est en main : PV perdus au début de chaque tour.</summary>
+    public int InHandDamagePerTurn { get; init; }
+
+    public override string ToString() => Name;
+}

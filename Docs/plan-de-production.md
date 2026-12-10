@@ -13,12 +13,14 @@ Dernière mise à jour : 9 décembre 2026.
 | Tuiles (herbe, eau, pentes, rivières, routes, côtes) | KayKit Medieval Hexagon | — |
 | Décor (arbres, rochers, collines, buissons, herbes) | KayKit Medieval Hexagon + Forest Nature | — |
 | Héros + animations générales | KayKit Adventurers (Knight…) + Character Animations | Choisir le personnage de base (neutre, « sans classe ») |
-| Animations d'épée (coup, revers, estoc, parade) | KayKit Character Animations (CombatMelee) | Associer une animation à chaque carte |
-| Slime (idle, marche, attaque, coup reçu, mort) | Quaternius Green Blob / Pink Slime | Animation « crachat » : réutiliser une attaque |
+| Animations d'épée (coup, revers, estoc, parade) | KayKit Character Animations (CombatMelee) | Fait : chaque carte indique son animation dans ses données |
+| Slime (idle, marche, attaque, coup reçu, mort) | Quaternius Green Blob / Pink Slime (recoloré en vert gelée) | Crachat : réutilise le saut, en attendant mieux |
 | Loup (idle, marche, course, attaque, coup reçu, mort) | Quaternius Wolf | Animation « hurlement » : à trouver ou à créer |
 | Épée en bois | — (épées métalliques KayKit en attendant) | Modèle à créer ou à trouver |
 | Butin (peau, croc, gelée) | — | 3 petits modèles |
-| Illustrations de cartes (10) | — | Placeholders texte, puis rendus des modèles 3D |
+| Illustrations de cartes (10) | — | Placeholders texte en jeu (fait), puis rendus des modèles 3D |
+| Sons d'interface | Kenney Interface Sounds (CC0) | — |
+| Police | Exo 2 (Google Fonts, OFL) | — |
 
 Les modèles de l'auteur pourront remplacer n'importe lequel de ces éléments plus tard, en
 respectant les normes ci-dessous (les packs KayKit les respectent déjà : tuile de 2 m, pointe

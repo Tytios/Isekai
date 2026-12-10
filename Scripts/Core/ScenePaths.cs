@@ -8,5 +8,5 @@ public static class ScenePaths
 {
     public const string Boot = "res://Scenes/Boot.tscn";
     public const string MainMenu = "res://Scenes/UI/MainMenu.tscn";
-    public const string HexSandbox = "res://Scenes/World/HexSandbox.tscn";
+    public const string World = "res://Scenes/World/World.tscn";
 }

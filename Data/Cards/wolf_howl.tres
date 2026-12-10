@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
+[ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="2_status"]
+[ext_resource type="Resource" path="res://Data/Cards/status_fear.tres" id="3_status_card"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("2_status")
+StatusCard = ExtResource("3_status_card")
+Destination = 0
+Count = 1
+
+[resource]
+script = ExtResource("1_card")
+Id = "wolf_howl"
+Name = "Hurlement"
+Description = "Un hurlement glaçant jusqu'à 4 cases : impose le statut Peur."
+Kind = 1
+Targeting = 0
+Cost = 4
+MinRange = 1
+MaxRange = 4
+RequiresLineOfSight = false
+Effects = [SubResource("effect_1")]
+AnimationName = "Idle_2_HeadLow"

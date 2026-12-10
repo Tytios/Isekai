@@ -36,6 +36,12 @@ public partial class TacticalCamera : Node3D
     [Export]
     public float Smoothing { get; set; } = 10f;
 
+    /// <summary>
+    /// Unité suivie par la caméra (le héros en exploration). Un déplacement manuel au clavier
+    /// suspend le suivi, jusqu'à ce que le jeu redonne une cible.
+    /// </summary>
+    public Node3D? FollowTarget { get; set; }
+
     private Vector3 _targetPosition;
     private float _targetYaw;
     private float _targetDistance = 18f;
@@ -46,6 +52,16 @@ public partial class TacticalCamera : Node3D
         _targetPosition = Position;
         _targetYaw = Rotation.Y;
         ApplyZoom();
+    }
+
+    /// <summary>Recentre doucement la caméra sur un point du sol.</summary>
+    public void FocusOn(Vector3 point) => _targetPosition = new Vector3(point.X, Position.Y, point.Z);
+
+    /// <summary>Place la caméra immédiatement sur un point (sans transition).</summary>
+    public void SnapTo(Vector3 point)
+    {
+        FocusOn(point);
+        Position = _targetPosition;
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -79,10 +95,15 @@ public partial class TacticalCamera : Node3D
         Vector2 input = Input.GetVector(InputActions.CameraLeft, InputActions.CameraRight, InputActions.CameraForward, InputActions.CameraBack);
         if (input != Vector2.Zero)
         {
+            FollowTarget = null;
             Vector3 move = new Vector3(input.X, 0f, input.Y).Rotated(Vector3.Up, _targetYaw);
             // On va plus vite quand on est dézoomé, pour garder la même sensation à l'écran.
             float zoomFactor = _targetDistance / 18f;
             _targetPosition += move * PanSpeed * zoomFactor * dt;
+        }
+        else if (FollowTarget is not null && IsInstanceValid(FollowTarget))
+        {
+            FocusOn(FollowTarget.GlobalPosition);
         }
 
         // Interpolation exponentielle : 1 - e^(-k·dt) donne le même rendu quel que soit le framerate.

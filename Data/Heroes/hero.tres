@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="HeroResource" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/HeroResource.cs" id="1_hero"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Adventurers/Knight.glb" id="3_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Animations/Rig_Medium_General.glb" id="4_anim_general"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Animations/Rig_Medium_MovementBasic.glb" id="5_anim_move"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Animations/Rig_Medium_CombatMelee.glb" id="6_anim_melee"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Adventurers/weapons/sword_1handed.gltf" id="7_sword"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_straight_strike.tres" id="10_straight"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_backhand.tres" id="11_backhand"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_thrust.tres" id="12_thrust"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_prepared_strike.tres" id="13_prepared"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_parry.tres" id="14_parry"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_lunge.tres" id="15_lunge"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("3_model")
+Scale = 0.75
+AnimationSources = [ExtResource("4_anim_general"), ExtResource("5_anim_move"), ExtResource("6_anim_melee")]
+IdleAnimation = "Idle_A"
+WalkAnimation = "Walking_A"
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+Weapon = ExtResource("7_sword")
+WeaponBone = "handslot.r"
+LabelHeight = 2.2
+
+[resource]
+script = ExtResource("1_hero")
+Name = "Héros"
+Level = 2
+MaxHp = 30
+DecisionPoints = 10
+WeaponCards = [ExtResource("10_straight"), ExtResource("11_backhand"), ExtResource("12_thrust"), ExtResource("13_prepared"), ExtResource("14_parry"), ExtResource("15_lunge")]
+Deck = [ExtResource("10_straight"), ExtResource("13_prepared"), ExtResource("14_parry")]
+Visual = SubResource("visual")

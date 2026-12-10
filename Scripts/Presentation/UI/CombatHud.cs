@@ -1,0 +1,364 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+using Isekai.Core;
+using Isekai.Simulation.Cards;
+
+namespace Isekai.Presentation.UI;
+
+/// <summary>
+/// Interface du monde et du combat, aux couleurs de la charte (fenêtres « système ») :
+/// état du héros, main de cartes, ennemis, boutons d'action, bannière de tour et avis.
+/// </summary>
+/// <remarks>
+/// <para>
+/// L'interface est construite en code : sa structure dépend de l'état du combat (nombre de
+/// cartes, d'ennemis), et tout son style vient du thème du projet. Elle ne connaît pas les
+/// règles : le contrôleur lui donne des textes et des cartes déjà évaluées (coût, jouable),
+/// et elle remonte les clics par des événements C#.
+/// </para>
+/// <para>
+/// Les conteneurs plein écran laissent passer la souris (<see cref="Control.MouseFilterEnum.Ignore"/>) :
+/// un clic hors des boutons atteint le monde 3D (choix de case).
+/// </para>
+/// </remarks>
+public partial class CombatHud : CanvasLayer
+{
+    private const float CardWidth = 158f;
+    private const float CardHeight = 200f;
+
+    private static readonly Color HpColor = new(1f, 0.302f, 0.369f);
+    private static readonly Color DpColor = new(0.247f, 0.663f, 1f);
+
+    private Label _heroName = null!;
+    private ProgressBar _hpBar = null!;
+    private Label _hpLabel = null!;
+    private Label _dpLabel = null!;
+    private Label _heroExtra = null!;
+    private Label _banner = null!;
+    private PanelContainer _enemyPanel = null!;
+    private VBoxContainer _enemyList = null!;
+    private Label _hint = null!;
+    private HBoxContainer _hand = null!;
+    private Control _combatActions = null!;
+    private Button _endTurnButton = null!;
+    private Button _fleeButton = null!;
+    private Label _controls = null!;
+    private Control _noticeLayer = null!;
+    private Label _noticeHeader = null!;
+    private Label _noticeText = null!;
+    private Button _noticeButton = null!;
+    private Action? _noticeAction;
+
+    /// <summary>Une carte de la main, déjà évaluée par le contrôleur.</summary>
+    public sealed record HandCard(CardInstance Card, int Cost, bool Playable, bool Selected, string Details);
+
+    /// <summary>Le joueur a cliqué une carte de sa main.</summary>
+    public event Action<CardInstance>? CardPressed;
+
+    public event Action? EndTurnPressed;
+
+    public event Action? FleePressed;
+
+    public override void _Ready()
+    {
+        var root = new Control { Name = "Root", MouseFilter = Control.MouseFilterEnum.Ignore };
+        root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        AddChild(root);
+
+        root.AddChild(BuildHeroPanel());
+        root.AddChild(BuildBanner());
+        root.AddChild(BuildEnemyPanel());
+        root.AddChild(BuildHandArea());
+        root.AddChild(BuildActions());
+        root.AddChild(BuildControlsHint());
+        root.AddChild(BuildNotice());
+
+        ShowExploration();
+    }
+
+    /// <summary>Mode exploration : seul l'état du héros et l'aide des commandes sont visibles.</summary>
+    public void ShowExploration()
+    {
+        _banner.Visible = false;
+        _enemyPanel.Visible = false;
+        _hand.GetParent<Control>().Visible = false;
+        _combatActions.Visible = false;
+        _controls.Text = "CLIC GAUCHE : MARCHER   ·   ZQSD : CAMÉRA   ·   A / E : TOURNER   ·   MOLETTE : ZOOM   ·   ÉCHAP : MENU";
+        _controls.Visible = true;
+        _dpLabel.Visible = false;
+    }
+
+    /// <summary>Mode combat : main, ennemis, actions.</summary>
+    public void ShowCombat()
+    {
+        _banner.Visible = true;
+        _enemyPanel.Visible = true;
+        _hand.GetParent<Control>().Visible = true;
+        _combatActions.Visible = true;
+        _controls.Text = "CLIC : CARTE PUIS CIBLE, OU CASE POUR MARCHER   ·   CLIC DROIT : ANNULER   ·   ESPACE : FIN DU TOUR";
+        _dpLabel.Visible = true;
+    }
+
+    /// <summary>État du héros (PV toujours ; PD et extras en combat).</summary>
+    public void UpdateHero(string name, int level, int hp, int maxHp, int decisionPoints, int maxDecisionPoints, string extra)
+    {
+        _heroName.Text = $"{name.ToUpperInvariant()}   ·   NIV. {level}";
+        _hpBar.MaxValue = maxHp;
+        _hpBar.Value = hp;
+        _hpLabel.Text = $"PV  {hp} / {maxHp}";
+        _dpLabel.Text = $"PD  {decisionPoints} / {maxDecisionPoints}";
+        _heroExtra.Text = extra;
+        _heroExtra.Visible = !string.IsNullOrEmpty(extra);
+    }
+
+    public void SetBanner(string text) => _banner.Text = text;
+
+    public void SetHint(string text) => _hint.Text = text;
+
+    /// <summary>Lignes de la liste des ennemis (nom, PV, intention).</summary>
+    public void SetEnemies(IEnumerable<string> lines)
+    {
+        foreach (Node child in _enemyList.GetChildren())
+        {
+            child.QueueFree();
+        }
+
+        foreach (string line in lines)
+        {
+            _enemyList.AddChild(new Label { Text = line, ThemeTypeVariation = "NoticeLabel" });
+        }
+    }
+
+    /// <summary>Reconstruit la main (peu de cartes : plus simple et sûr que de la mettre à jour).</summary>
+    public void SetHand(IEnumerable<HandCard> cards, bool interactive)
+    {
+        foreach (Node child in _hand.GetChildren())
+        {
+            child.QueueFree();
+        }
+
+        foreach (HandCard entry in cards)
+        {
+            CardDefinition definition = entry.Card.Definition;
+            bool isStatus = definition.Kind == CardKind.Status;
+            var button = new Button
+            {
+                CustomMinimumSize = new Vector2(CardWidth, CardHeight),
+                ThemeTypeVariation = isStatus ? "StatusCardButton" : "CardButton",
+                ToggleMode = true,
+                ButtonPressed = entry.Selected,
+                Disabled = !interactive || !entry.Playable,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                FocusMode = Control.FocusModeEnum.None,
+                Text = $"{definition.Name.ToUpperInvariant()}\n{entry.Cost} PD{entry.Details}\n\n{definition.Description}",
+                TooltipText = definition.Description,
+            };
+            CardInstance card = entry.Card;
+            button.MouseEntered += () => PlaySound(UiSound.Hover);
+            button.Pressed += () =>
+            {
+                PlaySound(UiSound.Select);
+                CardPressed?.Invoke(card);
+            };
+            _hand.AddChild(button);
+        }
+    }
+
+    public void SetActions(bool canEndTurn, bool canFlee)
+    {
+        _endTurnButton.Disabled = !canEndTurn;
+        _fleeButton.Disabled = !canFlee;
+    }
+
+    /// <summary>Affiche une fenêtre d'avis au centre de l'écran, avec un bouton facultatif.</summary>
+    public void ShowNotice(string header, string text, string? buttonText = null, Action? onConfirm = null)
+    {
+        _noticeHeader.Text = $"[ {header} ]";
+        _noticeText.Text = text;
+        _noticeButton.Visible = buttonText is not null;
+        _noticeButton.Text = buttonText ?? string.Empty;
+        _noticeAction = onConfirm;
+        _noticeLayer.Visible = true;
+        _noticeLayer.Modulate = new Color(1f, 1f, 1f, 0f);
+        CreateTween().TweenProperty(_noticeLayer, "modulate:a", 1f, 0.25);
+    }
+
+    public void HideNotice() => _noticeLayer.Visible = false;
+
+    /// <summary>Avis bref qui s'efface seul (début de tour, statut imposé…).</summary>
+    public async void Flash(string header, string text, double seconds = 1.4)
+    {
+        ShowNotice(header, text);
+        await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+        if (_noticeAction is null && !_noticeButton.Visible)
+        {
+            HideNotice();
+        }
+    }
+
+    // ───────────────────────────── Construction ─────────────────────────────
+
+    private Control BuildHeroPanel()
+    {
+        var panel = new PanelContainer { ThemeTypeVariation = "SystemWindow", Position = new Vector2(24, 20), CustomMinimumSize = new Vector2(320, 0) };
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 6);
+        panel.AddChild(box);
+
+        _heroName = new Label { ThemeTypeVariation = "HeaderLabel" };
+        _hpBar = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(0, 10) };
+        _hpBar.AddThemeStyleboxOverride("background", Flat(new Color(0.03f, 0.04f, 0.08f, 0.9f)));
+        _hpBar.AddThemeStyleboxOverride("fill", Flat(HpColor));
+        _hpLabel = new Label { ThemeTypeVariation = "NoticeLabel" };
+        _dpLabel = new Label { ThemeTypeVariation = "NoticeLabel", Modulate = DpColor.Lightened(0.3f) };
+        _heroExtra = new Label { ThemeTypeVariation = "MutedLabel" };
+
+        box.AddChild(_heroName);
+        box.AddChild(_hpBar);
+        box.AddChild(_hpLabel);
+        box.AddChild(_dpLabel);
+        box.AddChild(_heroExtra);
+        return panel;
+    }
+
+    private Control BuildBanner()
+    {
+        _banner = new Label
+        {
+            ThemeTypeVariation = "HeaderLabel",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        _banner.AddThemeFontSizeOverride("font_size", 26);
+        AddOutline(_banner);
+        _banner.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
+        _banner.OffsetTop = 28;
+        _banner.GrowHorizontal = Control.GrowDirection.Both;
+        return _banner;
+    }
+
+    private Control BuildEnemyPanel()
+    {
+        _enemyPanel = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(300, 0) };
+        _enemyPanel.SetAnchorsPreset(Control.LayoutPreset.TopRight);
+        _enemyPanel.OffsetLeft = -324;
+        _enemyPanel.OffsetTop = 20;
+        _enemyPanel.GrowHorizontal = Control.GrowDirection.Begin;
+
+        var box = new VBoxContainer();
+        box.AddChild(new Label { Text = "[ ENNEMIS ]", ThemeTypeVariation = "HeaderLabel" });
+        box.AddChild(new HSeparator());
+        _enemyList = new VBoxContainer();
+        box.AddChild(_enemyList);
+        _enemyPanel.AddChild(box);
+        return _enemyPanel;
+    }
+
+    private Control BuildHandArea()
+    {
+        var area = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.End };
+        area.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
+        area.OffsetTop = -CardHeight - 104;
+        area.OffsetBottom = -58;
+        area.GrowHorizontal = Control.GrowDirection.Both;
+        area.AddThemeConstantOverride("separation", 10);
+
+        _hint = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddOutline(_hint);
+        _hand = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _hand.AddThemeConstantOverride("separation", 12);
+        area.AddChild(_hint);
+        area.AddChild(_hand);
+        return area;
+    }
+
+    private Control BuildActions()
+    {
+        var box = new VBoxContainer { CustomMinimumSize = new Vector2(220, 0) };
+        box.SetAnchorsPreset(Control.LayoutPreset.BottomRight);
+        box.OffsetLeft = -250;
+        box.OffsetTop = -170;
+        box.OffsetRight = -30;
+        box.OffsetBottom = -50;
+        box.GrowHorizontal = Control.GrowDirection.Begin;
+        box.GrowVertical = Control.GrowDirection.Begin;
+        box.AddThemeConstantOverride("separation", 12);
+
+        _endTurnButton = new Button { Text = "FIN DU TOUR", FocusMode = Control.FocusModeEnum.None };
+        _fleeButton = new Button { Text = "FUIR", FocusMode = Control.FocusModeEnum.None, TooltipText = "Possible depuis une case de sortie (bord rouge). Coûte le tour ; échoue si tu es touché." };
+        _endTurnButton.Pressed += () =>
+        {
+            PlaySound(UiSound.Click);
+            EndTurnPressed?.Invoke();
+        };
+        _fleeButton.Pressed += () =>
+        {
+            PlaySound(UiSound.Click);
+            FleePressed?.Invoke();
+        };
+        box.AddChild(_endTurnButton);
+        box.AddChild(_fleeButton);
+        _combatActions = box;
+        return box;
+    }
+
+    private Control BuildControlsHint()
+    {
+        _controls = new Label { ThemeTypeVariation = "MutedLabel", MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddOutline(_controls, 4);
+        _controls.SetAnchorsPreset(Control.LayoutPreset.BottomLeft);
+        _controls.OffsetLeft = 28;
+        _controls.OffsetTop = -36;
+        _controls.GrowVertical = Control.GrowDirection.Begin;
+        return _controls;
+    }
+
+    private Control BuildNotice()
+    {
+        var layer = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
+        layer.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+
+        var window = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(480, 0) };
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 14);
+        _noticeHeader = new Label { ThemeTypeVariation = "HeaderLabel", HorizontalAlignment = HorizontalAlignment.Center };
+        _noticeText = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _noticeButton = new Button { FocusMode = Control.FocusModeEnum.None };
+        _noticeButton.Pressed += () =>
+        {
+            PlaySound(UiSound.Confirm);
+            Action? action = _noticeAction;
+            _noticeAction = null;
+            HideNotice();
+            action?.Invoke();
+        };
+
+        box.AddChild(_noticeHeader);
+        box.AddChild(new HSeparator());
+        box.AddChild(_noticeText);
+        box.AddChild(_noticeButton);
+        window.AddChild(box);
+        layer.AddChild(window);
+        _noticeLayer = layer;
+        return layer;
+    }
+
+    /// <summary>Contour sombre : le texte reste lisible sur le ciel ou l'herbe claire.</summary>
+    private static void AddOutline(Label label, int size = 8)
+    {
+        label.AddThemeConstantOverride("outline_size", size);
+        label.AddThemeColorOverride("font_outline_color", new Color(0.027f, 0.04f, 0.07f, 0.9f));
+    }
+
+    private static void PlaySound(UiSound sound) => Game.Instance.Audio.PlayUi(sound);
+
+    private static StyleBoxFlat Flat(Color color) => new()
+    {
+        BgColor = color,
+        CornerRadiusTopLeft = 2,
+        CornerRadiusTopRight = 2,
+        CornerRadiusBottomLeft = 2,
+        CornerRadiusBottomRight = 2,
+    };
+}

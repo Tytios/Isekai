@@ -1,0 +1,112 @@
+using System.Collections.Generic;
+using Isekai.Simulation.Cards;
+using Isekai.Simulation.Common;
+using Isekai.Simulation.Hex;
+
+namespace Isekai.Simulation.Combat;
+
+/// <summary>
+/// Un participant au combat : héros, monstre, et plus tard allié PNJ. Tous suivent les mêmes
+/// règles (cartes, PD, moral, fuite), seul le pilote change (joueur ou <see cref="AiProfile"/>).
+/// </summary>
+public sealed class Combatant
+{
+    public Combatant(int id, string name, string definitionId, Team team, int level, int maxHp, int decisionPoints, HexCoord position, IEnumerable<CardDefinition> deck, IRandom random, AiProfile? ai = null, int? currentHp = null)
+    {
+        Id = id;
+        Name = name;
+        DefinitionId = definitionId;
+        Team = team;
+        Level = level;
+        MaxHp = maxHp;
+        // Les PV se conservent d'un combat à l'autre : on peut entrer en combat déjà blessé.
+        Hp = System.Math.Clamp(currentHp ?? maxHp, 1, maxHp);
+        BaseDecisionPoints = decisionPoints;
+        Position = position;
+        Cards = new CardPiles(deck, random);
+        Ai = ai;
+    }
+
+    public int Id { get; }
+
+    public string Name { get; }
+
+    /// <summary>Identifiant des données d'origine (« slime », « hero »…), pour l'affichage.</summary>
+    public string DefinitionId { get; }
+
+    public Team Team { get; }
+
+    public int Level { get; }
+
+    public int MaxHp { get; }
+
+    public int Hp { get; internal set; }
+
+    public bool IsAlive => Hp > 0;
+
+    /// <summary>A quitté le combat par la fuite.</summary>
+    public bool HasFled { get; internal set; }
+
+    /// <summary>Encore sur le terrain : vivant et pas enfui.</summary>
+    public bool IsActive => IsAlive && !HasFled;
+
+    /// <summary>PD reçus au début de chaque tour, avant le moral.</summary>
+    public int BaseDecisionPoints { get; }
+
+    /// <summary>PD restants pour ce tour.</summary>
+    public int DecisionPoints { get; internal set; }
+
+    /// <summary>
+    /// Pas de déplacement déjà payés mais pas encore faits. Comme 1 PD donne 2 pas, faire un
+    /// seul pas laisse un pas « en réserve » pour ce tour au lieu de le perdre.
+    /// </summary>
+    public int FreeSteps { get; internal set; }
+
+    /// <summary>Parade active : dégâts absorbés avant de toucher les PV.</summary>
+    public int Block { get; internal set; }
+
+    public HexCoord Position { get; internal set; }
+
+    public CardPiles Cards { get; }
+
+    /// <summary>Coup préparé qui partira au début de son prochain tour.</summary>
+    public PreparedStrike? Prepared { get; internal set; }
+
+    /// <summary>A déclaré sa fuite et attend de voir s'il est touché.</summary>
+    public bool IsFleeing { get; internal set; }
+
+    /// <summary>Profil d'IA ; <c>null</c> pour un personnage contrôlé par un joueur.</summary>
+    public AiProfile? Ai { get; }
+
+    /// <summary>Multiplicateur du coût de déplacement imposé par les statuts en main (ex. Crachat).</summary>
+    public int MoveCostMultiplier
+    {
+        get
+        {
+            int multiplier = 1;
+            foreach (CardInstance card in Cards.Hand)
+            {
+                multiplier *= System.Math.Max(1, card.Definition.InHandMoveCostMultiplier);
+            }
+
+            return multiplier;
+        }
+    }
+
+    /// <summary>Surcoût des attaques imposé par les statuts en main (ex. Peur).</summary>
+    public int AttackCostBonus
+    {
+        get
+        {
+            int bonus = 0;
+            foreach (CardInstance card in Cards.Hand)
+            {
+                bonus += card.Definition.InHandAttackCostBonus;
+            }
+
+            return bonus;
+        }
+    }
+
+    public override string ToString() => $"{Name}#{Id}";
+}

@@ -87,6 +87,7 @@ Le jeu sera vendu : chaque ressource tierce doit être légalement exploitable c
 
 - CC0 (domaine public) : aucune obligation. Ex. Quaternius, Kenney, KayKit.
 - CC BY 3.0 / 4.0 : usage commercial autorisé, crédit obligatoire. Ex. Kevin MacLeod (incompetech.com).
+- SIL Open Font License 1.1 (OFL) pour les polices : usage commercial autorisé, la police peut être embarquée dans le jeu ; interdit de la vendre seule. Texte de licence à joindre. Ex. Google Fonts. (Ajoutée par l'auteur le 10/12/2026.)
 - MIT pour le code et les bibliothèques (texte de licence à inclure).
 - Licences maison explicitement commerciales (ex. licence Pixabay), après lecture.
 

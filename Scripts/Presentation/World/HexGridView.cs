@@ -1,29 +1,28 @@
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 using Isekai.Simulation.Hex;
 
 namespace Isekai.Presentation.World;
 
 /// <summary>
-/// Affiche une zone de tuiles hexagonales (modèles KayKit) avec un décor, et la surbrillance
-/// de la case survolée.
+/// Affiche une <see cref="HexMap"/> avec les modèles KayKit (sol et décor), et des calques
+/// colorés par case : zone de combat, cases atteignables, chemin, cibles, case survolée.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Rendu : un <see cref="MultiMeshInstance3D"/> par modèle (herbe, eau, chaque arbre, chaque
-/// rocher…). Une seule commande de dessin par modèle, quel que soit le nombre de tuiles :
-/// c'est la base de la technique prévue pour les chunks (voir notes de conception §5).
+/// Rendu : un <see cref="MultiMeshInstance3D"/> par modèle (herbe, eau, chaque arbre…). Une
+/// seule commande de dessin par modèle, quel que soit le nombre de tuiles : c'est la base de la
+/// technique prévue pour les chunks (notes de conception §5).
 /// </para>
 /// <para>
 /// Les tuiles KayKit respectent déjà la norme du projet (2 m d'un côté plat à l'autre,
 /// « pointe en haut » selon Z, dessus à Y = 0) : elles se posent directement aux positions
-/// données par <see cref="HexLayout"/>, sans conversion.
+/// données par <see cref="HexLayout"/>.
 /// </para>
 /// <para>
-/// Provisoire : le terrain et le décor sont choisis ici par un hachage déterministe (même
-/// case = même résultat à chaque lancement). Pour la vertical slice, la carte viendra d'un
-/// modèle de monde dans <c>Isekai.Simulation</c> et de données <c>.tres</c>.
+/// Ce nœud ne décide de rien : il affiche la carte que lui donne la simulation. Le choix du
+/// modèle exact (quel arbre, quelle rotation) dépend seulement d'un hachage de la case, pour
+/// varier le décor sans aléatoire.
 /// </para>
 /// </remarks>
 public partial class HexGridView : Node3D
@@ -33,79 +32,65 @@ public partial class HexGridView : Node3D
     private const string WaterTile = HexPack + "tiles/base/hex_water.gltf";
     private const string Nature = HexPack + "decoration/nature/";
 
-    // Décor posé sur l'herbe, avec sa part (en %) des cases d'herbe.
-    private static readonly (string Path, int Percent)[] Decorations =
+    // Variantes de modèle par type de décor, avec leur échelle (les petits rochers sont agrandis
+    // pour qu'on comprenne qu'ils bloquent le passage).
+    private static readonly Dictionary<HexFeature, (string Path, float Scale)[]> FeatureModels = new()
     {
-        (Nature + "trees_A_large.gltf", 4),
-        (Nature + "trees_A_medium.gltf", 5),
-        (Nature + "trees_B_medium.gltf", 4),
-        (Nature + "trees_A_small.gltf", 4),
-        (Nature + "tree_single_A.gltf", 3),
-        (Nature + "tree_single_B.gltf", 3),
-        (Nature + "rock_single_A.gltf", 2),
-        (Nature + "rock_single_C.gltf", 2),
-        (Nature + "rock_single_E.gltf", 1),
-        (Nature + "hills_A_trees.gltf", 1),
+        [HexFeature.Trees] = new[]
+        {
+            (Nature + "trees_A_large.gltf", 1f),
+            (Nature + "trees_A_medium.gltf", 1f),
+            (Nature + "trees_B_medium.gltf", 1f),
+            (Nature + "trees_B_large.gltf", 1f),
+            (Nature + "trees_A_small.gltf", 1.2f),
+        },
+        [HexFeature.Rock] = new[]
+        {
+            (Nature + "rock_single_A.gltf", 3f),
+            (Nature + "rock_single_C.gltf", 3f),
+            (Nature + "rock_single_E.gltf", 3f),
+        },
+        [HexFeature.Hill] = new[]
+        {
+            (Nature + "hills_A_trees.gltf", 1f),
+            (Nature + "hills_B_trees.gltf", 1f),
+        },
     };
 
-    /// <summary>Rayon de la zone affichée, en cases autour de l'origine.</summary>
-    [Export(PropertyHint.Range, "1,60")]
-    public int Radius { get; set; } = 12;
-
-    /// <summary>Rayon autour de l'origine laissé sans décor (place du héros).</summary>
-    [Export(PropertyHint.Range, "0,10")]
-    public int ClearRadius { get; set; } = 1;
-
     private readonly HexLayout _layout = HexLayout.Standard;
-    private readonly HashSet<HexCoord> _cells = new();
+    private HexMap _map = new();
     private MeshInstance3D _highlight = null!;
+    private MultiMeshInstance3D _zoneOverlay = null!;
+    private MultiMeshInstance3D _hintOverlay = null!;
 
     /// <summary>Disposition utilisée pour convertir cases et positions.</summary>
     public HexLayout Layout => _layout;
+
+    /// <summary>Carte affichée.</summary>
+    public HexMap Map => _map;
 
     /// <summary>Hauteur du dessus des tuiles (Y), utile pour viser une case à la souris.</summary>
     public float TopY => 0f;
 
     public override void _Ready()
     {
-        BuildWorld();
-        _highlight = CreateHighlight();
+        _highlight = new MeshInstance3D { Name = "Highlight", Mesh = CreateFlatHex(0.96f, new Color(0.498f, 0.816f, 1f, 0.45f)) };
         AddChild(_highlight);
-        SetHighlight(null);
+        _highlight.Visible = false;
+
+        _zoneOverlay = CreateOverlay("ZoneOverlay");
+        _hintOverlay = CreateOverlay("HintOverlay");
     }
 
-    /// <summary>Vrai si la case fait partie de la zone affichée.</summary>
-    public bool Contains(HexCoord hex) => _cells.Contains(hex);
-
-    /// <summary>Position 3D du centre du dessus de la case.</summary>
-    public Vector3 CellToWorld(HexCoord hex)
+    /// <summary>Construit l'affichage de la carte (à appeler une fois, la carte étant prête).</summary>
+    public void Build(HexMap map)
     {
-        System.Numerics.Vector2 center = _layout.HexToWorld(hex);
-        return new Vector3(center.X, TopY, center.Y);
-    }
-
-    /// <summary>Met en surbrillance la case donnée, ou retire la surbrillance si <c>null</c>.</summary>
-    public void SetHighlight(HexCoord? hex)
-    {
-        if (hex is not { } cell || !Contains(cell))
-        {
-            _highlight.Visible = false;
-            return;
-        }
-
-        _highlight.Position = CellToWorld(cell) + new Vector3(0f, 0.03f, 0f);
-        _highlight.Visible = true;
-    }
-
-    private void BuildWorld()
-    {
-        List<HexCoord> cells = HexCoord.Range(HexCoord.Zero, Radius).ToList();
-        _cells.UnionWith(cells);
+        _map = map;
 
         // Regroupe les positions par modèle, puis crée un MultiMesh par modèle.
         var placements = new Dictionary<string, List<Transform3D>>();
 
-        void Place(string path, HexCoord cell, int rotationSteps)
+        void Place(string path, HexCoord cell, int rotationSteps, float scale)
         {
             if (!placements.TryGetValue(path, out List<Transform3D>? list))
             {
@@ -114,45 +99,33 @@ public partial class HexGridView : Node3D
             }
 
             // Rotation par pas de 60° : le motif hexagonal reste aligné, mais le décor varie.
-            var basis = new Basis(Vector3.Up, Mathf.DegToRad(60f * rotationSteps));
-            list.Add(new Transform3D(basis, CellToWorld(cell)));
+            Basis basis = new Basis(Vector3.Up, Mathf.DegToRad(60f * rotationSteps)).Scaled(Vector3.One * scale);
+            list.Add(new Transform3D(basis, CellToLocal(cell)));
         }
 
-        foreach (HexCoord cell in cells)
+        foreach ((HexCoord cell, HexCell content) in map.Cells)
         {
             uint hash = Hash(cell);
-            int rotation = (int)(hash >> 8) % 6;
+            int rotation = (int)((hash >> 8) % 6);
 
-            if (IsLake(cell))
+            if (content.Terrain == HexTerrain.Water)
             {
-                Place(WaterTile, cell, 0);
+                Place(WaterTile, cell, 0, 1f);
                 continue;
             }
 
-            Place(GrassTile, cell, rotation);
+            Place(GrassTile, cell, rotation, 1f);
 
-            if (cell.DistanceTo(HexCoord.Zero) <= ClearRadius)
+            if (FeatureModels.TryGetValue(content.Feature, out (string Path, float Scale)[]? variants))
             {
-                continue;
-            }
-
-            int roll = (int)(hash % 100);
-            foreach ((string path, int percent) in Decorations)
-            {
-                if (roll < percent)
-                {
-                    Place(path, cell, rotation);
-                    break;
-                }
-
-                roll -= percent;
+                (string path, float scale) = variants[(int)(hash % (uint)variants.Length)];
+                Place(path, cell, rotation, scale);
             }
         }
 
         foreach ((string path, List<Transform3D> transforms) in placements)
         {
-            Mesh? mesh = LoadMesh(path);
-            if (mesh is null)
+            if (LoadMesh(path) is not { } mesh)
             {
                 Core.Log.Error("World", $"Modèle introuvable ou sans maillage : {path}");
                 continue;
@@ -174,12 +147,104 @@ public partial class HexGridView : Node3D
         }
     }
 
-    /// <summary>Un petit lac provisoire, pour voir les tuiles d'eau.</summary>
-    private static bool IsLake(HexCoord cell)
+    /// <summary>Vrai si la case fait partie de la carte affichée.</summary>
+    public bool Contains(HexCoord hex) => _map.Contains(hex);
+
+    /// <summary>Position 3D (globale) du centre du dessus de la case.</summary>
+    public Vector3 CellToWorld(HexCoord hex) => ToGlobal(CellToLocal(hex));
+
+    /// <summary>
+    /// Case sous le pointeur de la souris, ou <c>null</c>. On projette un rayon depuis la caméra
+    /// et on prend son intersection avec le plan du dessus des tuiles : exact et sans physique.
+    /// </summary>
+    public HexCoord? PickCell(Camera3D camera, Vector2 screenPosition)
     {
-        var lakeCenter = new HexCoord(5, -7);
-        return cell.DistanceTo(lakeCenter) <= 1 || cell == new HexCoord(7, -8);
+        Vector3 origin = camera.ProjectRayOrigin(screenPosition);
+        Vector3 direction = camera.ProjectRayNormal(screenPosition);
+        var topPlane = new Plane(Vector3.Up, GlobalPosition.Y + TopY);
+        if (topPlane.IntersectsRay(origin, direction) is not { } hit)
+        {
+            return null;
+        }
+
+        // Passage des coordonnées Godot (X, Z) au plan 2D de la simulation (X, Y).
+        Vector3 local = ToLocal(hit);
+        HexCoord cell = _layout.WorldToHex(new System.Numerics.Vector2(local.X, local.Z));
+        return Contains(cell) ? cell : null;
     }
+
+    /// <summary>Met en surbrillance la case survolée, ou retire la surbrillance si <c>null</c>.</summary>
+    public void SetHighlight(HexCoord? hex)
+    {
+        if (hex is not { } cell || !Contains(cell))
+        {
+            _highlight.Visible = false;
+            return;
+        }
+
+        _highlight.Position = CellToLocal(cell) + new Vector3(0f, 0.06f, 0f);
+        _highlight.Visible = true;
+    }
+
+    /// <summary>Calque de fond : zone de combat (cases de fuite, extérieur assombri).</summary>
+    public void SetZoneOverlay(IReadOnlyCollection<(HexCoord Cell, Color Color)> cells) => FillOverlay(_zoneOverlay, cells, 0.03f);
+
+    /// <summary>Calque d'aide : cases atteignables, chemin, cibles.</summary>
+    public void SetHintOverlay(IReadOnlyCollection<(HexCoord Cell, Color Color)> cells) => FillOverlay(_hintOverlay, cells, 0.045f);
+
+    private Vector3 CellToLocal(HexCoord hex)
+    {
+        System.Numerics.Vector2 center = _layout.HexToWorld(hex);
+        return new Vector3(center.X, TopY, center.Y);
+    }
+
+    private void FillOverlay(MultiMeshInstance3D overlay, IReadOnlyCollection<(HexCoord Cell, Color Color)> cells, float height)
+    {
+        MultiMesh multiMesh = overlay.Multimesh;
+        multiMesh.InstanceCount = cells.Count;
+        int i = 0;
+        foreach ((HexCoord cell, Color color) in cells)
+        {
+            multiMesh.SetInstanceTransform(i, new Transform3D(Basis.Identity, CellToLocal(cell) + new Vector3(0f, height, 0f)));
+            multiMesh.SetInstanceColor(i, color);
+            i++;
+        }
+    }
+
+    private MultiMeshInstance3D CreateOverlay(string name)
+    {
+        var overlay = new MultiMeshInstance3D
+        {
+            Name = name,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Multimesh = new MultiMesh
+            {
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+                UseColors = true,
+                // Blanc : la couleur réelle vient de chaque instance.
+                Mesh = CreateFlatHex(0.94f, Colors.White),
+            },
+        };
+        AddChild(overlay);
+        return overlay;
+    }
+
+    /// <summary>Hexagone plat, translucide et non éclairé, pour les calques.</summary>
+    private CylinderMesh CreateFlatHex(float sizeRatio, Color color) => new()
+    {
+        TopRadius = _layout.CircumRadius * sizeRatio,
+        BottomRadius = _layout.CircumRadius * sizeRatio,
+        Height = 0.02f,
+        RadialSegments = 6,
+        Rings = 1,
+        Material = new StandardMaterial3D
+        {
+            AlbedoColor = color,
+            VertexColorUseAsAlbedo = true,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        },
+    };
 
     /// <summary>
     /// Récupère le maillage d'un modèle importé (.gltf / .glb). Les tuiles et décors KayKit
@@ -187,61 +252,22 @@ public partial class HexGridView : Node3D
     /// </summary>
     private static Mesh? LoadMesh(string path)
     {
-        var scene = GD.Load<PackedScene>(path);
-        if (scene is null)
+        if (GD.Load<PackedScene>(path)?.Instantiate() is not { } root)
         {
             return null;
         }
 
-        Node root = scene.Instantiate();
-        Mesh? mesh = FindMesh(root);
+        Mesh? mesh = (root as MeshInstance3D)?.Mesh;
+        if (mesh is null && root.FindChildren("*", nameof(MeshInstance3D), true, false) is { Count: > 0 } found)
+        {
+            mesh = ((MeshInstance3D)found[0]).Mesh;
+        }
+
         root.Free();
         return mesh;
     }
 
-    private static Mesh? FindMesh(Node node)
-    {
-        if (node is MeshInstance3D { Mesh: { } mesh })
-        {
-            return mesh;
-        }
-
-        foreach (Node child in node.GetChildren())
-        {
-            if (FindMesh(child) is { } found)
-            {
-                return found;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>Surbrillance de case aux couleurs de la charte (bleu d'éveil, lumineux).</summary>
-    private MeshInstance3D CreateHighlight()
-    {
-        var mesh = new CylinderMesh
-        {
-            TopRadius = _layout.CircumRadius * 0.96f,
-            BottomRadius = _layout.CircumRadius * 0.96f,
-            Height = 0.04f,
-            RadialSegments = 6,
-            Rings = 1,
-            Material = new StandardMaterial3D
-            {
-                AlbedoColor = new Color(0.247f, 0.663f, 1f, 0.35f),
-                EmissionEnabled = true,
-                Emission = new Color(0.247f, 0.663f, 1f),
-                EmissionEnergyMultiplier = 1.5f,
-                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            },
-        };
-
-        return new MeshInstance3D { Name = "Highlight", Mesh = mesh };
-    }
-
-    /// <summary>Hachage entier stable d'une case (aucun aléatoire : même grille à chaque lancement).</summary>
+    /// <summary>Hachage entier stable d'une case (aucun aléatoire : même rendu à chaque lancement).</summary>
     private static uint Hash(HexCoord hex)
     {
         unchecked

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+Id = "status_spit"
+Name = "Crachat"
+Description = "Statut. Tant qu'elle est en main, se déplacer coûte 2× plus cher. La jouer la retire du combat."
+Kind = 2
+Targeting = 1
+Cost = 2
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+ExhaustOnPlay = true
+InHandMoveCostMultiplier = 2
+InHandAttackCostBonus = 0
+AnimationName = "Use_Item"

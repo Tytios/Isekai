@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="2_damage"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("2_damage")
+Amount = 4
+
+[resource]
+script = ExtResource("1_card")
+Id = "sword_lunge"
+Name = "Fente"
+Description = "On allonge le bras et la lame.\n4 dégâts à 2 cases."
+Kind = 0
+Targeting = 0
+Cost = 5
+MinRange = 2
+MaxRange = 2
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+Effects = [SubResource("effect_1")]
+AnimationName = "Melee_1H_Attack_Stab"
+DelayedAnimationName = ""

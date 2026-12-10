@@ -1,0 +1,56 @@
+using Godot;
+using Isekai.Simulation.Combat;
+
+namespace Isekai.Data;
+
+/// <summary>Une espèce de monstre : caractéristiques, cartes, comportement et apparence.</summary>
+[GlobalClass]
+public partial class MonsterResource : Resource
+{
+    [ExportGroup("Identité")]
+    [Export]
+    public string Id { get; set; } = string.Empty;
+
+    [Export]
+    public string Name { get; set; } = string.Empty;
+
+    [ExportGroup("Combat")]
+    [Export(PropertyHint.Range, "1,100")]
+    public int Level { get; set; } = 1;
+
+    [Export(PropertyHint.Range, "1,999")]
+    public int MaxHp { get; set; } = 12;
+
+    [Export(PropertyHint.Range, "1,30")]
+    public int DecisionPoints { get; set; } = 8;
+
+    [Export]
+    public Godot.Collections.Array<CardResource> Deck { get; set; } = new();
+
+    /// <summary>Sous cette part de PV, le monstre tente de fuir (0 = jamais).</summary>
+    [ExportGroup("Comportement")]
+    [Export(PropertyHint.Range, "0,1,0.05")]
+    public float FleeHealthRatio { get; set; }
+
+    /// <summary>Goût pour les cartes de statut (le slime adore cracher).</summary>
+    [Export(PropertyHint.Range, "0,30")]
+    public int StatusPreference { get; set; }
+
+    /// <summary>Distance à laquelle il repère le héros en exploration, en cases.</summary>
+    [Export(PropertyHint.Range, "1,10")]
+    public int PerceptionRange { get; set; } = 3;
+
+    /// <summary>Écart de niveau à partir duquel il évite le héros au lieu de l'attaquer.</summary>
+    [Export(PropertyHint.Range, "1,50")]
+    public int AvoidLevelGap { get; set; } = 6;
+
+    /// <summary>Distance maximale à son repaire quand il flâne, en cases.</summary>
+    [Export(PropertyHint.Range, "0,10")]
+    public int WanderRadius { get; set; } = 2;
+
+    [ExportGroup("Affichage")]
+    [Export]
+    public UnitVisualResource? Visual { get; set; }
+
+    public AiProfile ToAiProfile() => new() { FleeHealthRatio = FleeHealthRatio, StatusPreference = StatusPreference };
+}

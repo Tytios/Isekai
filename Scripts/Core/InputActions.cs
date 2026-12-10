@@ -25,6 +25,7 @@ public static class InputActions
     public const string CameraRotateLeft = "camera_rotate_left";
     public const string CameraRotateRight = "camera_rotate_right";
     public const string Cancel = "cancel";
+    public const string EndTurn = "end_turn";
 
     /// <summary>Crée les actions manquantes avec leurs touches par défaut.</summary>
     public static void RegisterDefaults()
@@ -36,6 +37,7 @@ public static class InputActions
         AddKeyAction(CameraRotateLeft, Key.Q);
         AddKeyAction(CameraRotateRight, Key.E);
         AddKeyAction(Cancel, Key.Escape);
+        AddKeyAction(EndTurn, Key.Space);
     }
 
     private static void AddKeyAction(string action, params Key[] physicalKeys)

@@ -38,6 +38,10 @@ public partial class MainMenu : Control
 
         _playButton.Pressed += OnPlayPressed;
         _quitButton.Pressed += OnQuitPressed;
+        foreach (Button button in new[] { _playButton, _quitButton })
+        {
+            button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
+        }
 
         _playerLabel.Text = BuildPlatformStatus(Game.Instance.Platform);
 
@@ -67,7 +71,11 @@ public partial class MainMenu : Control
         tween.TweenProperty(notice, "visible_ratio", 1.0, NoticeTypingDuration).SetDelay(NoticeDelay + FadeDuration);
     }
 
-    private static void OnPlayPressed() => Game.Instance.Flow.ChangeState(GameStateId.Exploration);
+    private static void OnPlayPressed()
+    {
+        Game.Instance.Audio.PlayUi(UiSound.Confirm);
+        Game.Instance.Flow.ChangeState(GameStateId.Exploration);
+    }
 
     private static void OnQuitPressed() => Game.Instance.Quit();
 

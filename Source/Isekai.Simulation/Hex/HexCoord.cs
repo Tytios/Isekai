@@ -161,5 +161,33 @@ public readonly record struct HexCoord(int Q, int R)
         return new HexCoord((int)roundedQ, (int)roundedR);
     }
 
+    /// <summary>
+    /// Cases traversées par un segment droit de <paramref name="a"/> à <paramref name="b"/>,
+    /// extrémités comprises (sert à la ligne de vue).
+    /// </summary>
+    /// <remarks>
+    /// On échantillonne le segment en N + 1 points (N = distance), et on arrondit chaque point à
+    /// sa case. Un minuscule décalage évite les ambiguïtés quand le segment longe exactement
+    /// l'arête entre deux cases : le résultat reste stable et identique dans les deux sens de calcul.
+    /// </remarks>
+    public static List<HexCoord> Line(HexCoord a, HexCoord b)
+    {
+        const double nudge = 1e-6;
+        int distance = Distance(a, b);
+        var cells = new List<HexCoord>(distance + 1);
+        double aq = a.Q + nudge;
+        double ar = a.R + nudge;
+        double bq = b.Q + nudge;
+        double br = b.R + nudge;
+
+        for (int i = 0; i <= distance; i++)
+        {
+            double t = distance == 0 ? 0.0 : (double)i / distance;
+            cells.Add(Round(aq + (bq - aq) * t, ar + (br - ar) * t));
+        }
+
+        return cells;
+    }
+
     public override string ToString() => $"({Q}, {R})";
 }

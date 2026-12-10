@@ -46,12 +46,9 @@ aux moments rares, pour garder leur impact. Pas de blanc pur ni de noir pur.
 
 ## 3. Typographie
 
-- **Prototype** : police système **Bahnschrift** (Windows 10 et plus), repli sur Segoe UI puis la
-  police par défaut de Godot. Elle n'est pas distribuée avec le jeu (pas de question de licence).
-- **Version finale** : choisir une police libre pour usage commercial et l'embarquer
-  (inscrite dans `CREDITS.md`). À valider : les polices Kenney (CC0) ne couvrent pas toutes les
-  lettres accentuées ; les polices Google Fonts sont sous licence SIL OFL, qui permet l'usage
-  commercial mais n'est pas encore dans la liste des licences acceptées des règles techniques.
+- **Police : Exo 2** (Natanael Gama, Google Fonts, licence SIL OFL 1.1, acceptée par l'auteur le
+  10/12/2026). Fichier variable `Assets/Fonts/Exo2/Exo2-Variable.ttf` : graisse 500 pour le texte,
+  800 pour le titre. Accents français complets, dessin géométrique net, dans l'esprit « système ».
 - **Titres** : majuscules, très espacées, lueur bleue.
 - **En-têtes de fenêtre** : petites majuscules espacées, couleur accent, entre crochets.
 - **Corps** : casse normale, lisible, jamais en dessous de 16 px à 1600×900.

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="MonsterResource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="1_monster"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Quaternius/monstre_loup.glb" id="3_model"]
+[ext_resource type="Resource" path="res://Data/Cards/wolf_bite.tres" id="4_card_a"]
+[ext_resource type="Resource" path="res://Data/Cards/wolf_howl.tres" id="5_card_b"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("3_model")
+Scale = 0.5
+IdleAnimation = "Idle"
+WalkAnimation = "Walk"
+HitAnimation = "Idle_HitReact_Left"
+DeathAnimation = "Death"
+LabelHeight = 1.6
+
+[resource]
+script = ExtResource("1_monster")
+Id = "wolf"
+Name = "Loup"
+Level = 3
+MaxHp = 18
+DecisionPoints = 10
+Deck = [ExtResource("4_card_a"), ExtResource("5_card_b")]
+FleeHealthRatio = 0.3
+StatusPreference = 2
+PerceptionRange = 3
+AvoidLevelGap = 8
+WanderRadius = 3
+Visual = SubResource("visual")

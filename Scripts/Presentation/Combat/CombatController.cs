@@ -1,0 +1,654 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Isekai.Core;
+using Isekai.Data;
+using Isekai.Presentation.UI;
+using Isekai.Presentation.World;
+using Isekai.Simulation.AI;
+using Isekai.Simulation.Cards;
+using Isekai.Simulation.Combat;
+using Isekai.Simulation.Hex;
+
+namespace Isekai.Presentation.Combat;
+
+/// <summary>
+/// Joue un combat à l'écran : traduit les clics du joueur en actions de la
+/// <see cref="CombatSession"/>, fait jouer l'IA des monstres et anime chaque événement.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Principe : la simulation applique les règles instantanément et publie des événements.
+/// Ce contrôleur les met en <b>file d'attente</b> et les anime un par un (<see cref="Pump"/>) :
+/// l'état logique est donc toujours en avance sur l'écran, et les entrées du joueur sont
+/// bloquées tant que la file n'est pas vide. Les valeurs affichées (PV…) sont copiées au
+/// moment de l'événement pour que l'animation montre l'état de cet instant-là.
+/// </para>
+/// <para>
+/// Le combat se joue sur le terrain réel : l'extérieur de la zone est assombri et les cases
+/// de fuite sont bordées de rouge pâle (notes de conception §8).
+/// </para>
+/// </remarks>
+public partial class CombatController : Node
+{
+    private const string LogCategory = "Combat";
+    private const float WalkSpeed = 3.4f;
+    private const double MonsterActionDelay = 0.35;
+
+    private static readonly Color DamageColor = new(1f, 0.302f, 0.369f);
+    private static readonly Color BlockColor = new(0.498f, 0.816f, 1f);
+    private static readonly Color StatusColor = new(0.70f, 0.58f, 1f);
+    private static readonly Color InfoColor = new(0.863f, 0.902f, 0.949f);
+    private static readonly Color GoldColor = new(1f, 0.784f, 0.341f);
+    private static readonly Color OutsideColor = new(0.01f, 0.015f, 0.03f, 0.62f);
+    private static readonly Color ExitColor = new(1f, 0.302f, 0.369f, 0.3f);
+    private static readonly Color ReachColor = new(0.247f, 0.663f, 1f, 0.12f);
+    private static readonly Color PathColor = new(0.498f, 0.816f, 1f, 0.5f);
+    private static readonly Color RangeColor = new(1f, 0.302f, 0.369f, 0.14f);
+    private static readonly Color TargetColor = new(1f, 0.302f, 0.369f, 0.55f);
+
+    private readonly Queue<Func<Task>> _pending = new();
+    private readonly List<IDisposable> _subscriptions = new();
+
+    private CombatSession _session = null!;
+    private HexGridView _grid = null!;
+    private Camera3D _camera = null!;
+    private CombatHud _hud = null!;
+    private Combatant _hero = null!;
+    private IReadOnlyDictionary<Combatant, UnitView> _views = null!;
+    private IReadOnlyDictionary<CardDefinition, CardResource> _cardData = null!;
+
+    private bool _pumping;
+    private bool _awaitingPlayer;
+    private CardInstance? _selected;
+    private HexCoord? _hovered;
+    private Dictionary<HexCoord, int> _reachable = new();
+    private Combatant? _turnOwner;
+    private int _actionsThisTurn;
+    private int _heroTurnDecisionPoints;
+    private int _lastHeroRound = -1;
+
+    // Option de développement « --autoplay » : le héros est joué par l'IA des monstres, pour
+    // vérifier un combat complet automatiquement (captures, recherche de blocages).
+    private readonly bool _autoplay = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--autoplay") >= 0;
+
+    /// <summary>Le combat est fini et le joueur a fermé l'avis de fin.</summary>
+    public event Action<CombatSession>? Finished;
+
+    /// <summary>Lance le combat. Les vues des combattants doivent déjà être placées sur leurs cases.</summary>
+    public void Begin(CombatSession session, HexGridView grid, Camera3D camera, CombatHud hud, IReadOnlyDictionary<Combatant, UnitView> views, IReadOnlyDictionary<CardDefinition, CardResource> cardData)
+    {
+        _session = session;
+        _grid = grid;
+        _camera = camera;
+        _hud = hud;
+        _views = views;
+        _cardData = cardData;
+        _hero = session.Combatants.First(c => c.Ai is null);
+
+        SubscribeToEvents();
+        _hud.CardPressed += OnCardPressed;
+        _hud.EndTurnPressed += OnEndTurnPressed;
+        _hud.FleePressed += OnFleePressed;
+        _hud.ShowCombat();
+        DrawZone();
+
+        Log.Info(LogCategory, $"Début du combat : {string.Join(", ", session.Combatants)}");
+        foreach (Combatant combatant in session.Combatants)
+        {
+            Combatant nearestEnemy = session.EnemiesOf(combatant).OrderBy(e => e.Position.DistanceTo(combatant.Position)).First();
+            _views[combatant].FaceTowards(_grid.CellToWorld(nearestEnemy.Position));
+        }
+
+        RefreshLabels();
+        _session.Start();
+        Game.Instance.Audio.PlayUi(UiSound.Notice);
+        _hud.Flash("COMBAT", "Un ennemi te barre la route.");
+        Pump();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!_awaitingPlayer)
+        {
+            return;
+        }
+
+        // Survol recalculé à chaque image : la caméra peut bouger sans que la souris bouge.
+        HexCoord? hovered = _grid.PickCell(_camera, GetViewport().GetMousePosition());
+        if (hovered != _hovered)
+        {
+            _hovered = hovered;
+            RefreshPlayerUi();
+        }
+    }
+
+    public override void _UnhandledInput(InputEvent inputEvent)
+    {
+        if (!_awaitingPlayer)
+        {
+            return;
+        }
+
+        if (inputEvent is InputEventMouseButton { Pressed: true } mouse)
+        {
+            if (mouse.ButtonIndex == MouseButton.Left && _hovered is { } cell)
+            {
+                OnCellClicked(cell);
+                GetViewport().SetInputAsHandled();
+            }
+            else if (mouse.ButtonIndex == MouseButton.Right)
+            {
+                CancelSelection();
+                GetViewport().SetInputAsHandled();
+            }
+        }
+        else if (inputEvent.IsActionPressed(InputActions.Cancel))
+        {
+            CancelSelection();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (inputEvent.IsActionPressed(InputActions.EndTurn))
+        {
+            OnEndTurnPressed();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    // ───────────────────────────── Boucle principale ─────────────────────────────
+
+    /// <summary>
+    /// Anime les événements en attente, puis fait jouer les monstres jusqu'au tour du joueur
+    /// (ou la fin du combat). Une seule boucle tourne à la fois.
+    /// </summary>
+    private async void Pump()
+    {
+        if (_pumping)
+        {
+            return;
+        }
+
+        _pumping = true;
+        _awaitingPlayer = false;
+        _grid.SetHintOverlay(Array.Empty<(HexCoord, Color)>());
+        _grid.SetHighlight(null);
+        _hud.SetActions(false, false);
+        RefreshHand(interactive: false);
+
+        try
+        {
+            while (true)
+            {
+                await PlayPendingEvents();
+                RefreshLabels();
+
+                if (_session.IsOver)
+                {
+                    ShowOutcome();
+                    return;
+                }
+
+                Combatant current = _session.Current!;
+                if (current != _turnOwner)
+                {
+                    _turnOwner = current;
+                    _actionsThisTurn = 0;
+                }
+
+                if (current.Ai is null && !_autoplay)
+                {
+                    EnterPlayerInput();
+                    return;
+                }
+
+                await Wait(MonsterActionDelay);
+                CombatDecision decision = MonsterBrain.Decide(_session, current);
+                bool done = !MonsterBrain.Execute(_session, current, decision);
+                if ((done || ++_actionsThisTurn >= MonsterBrain.MaxActionsPerTurn) && _session.Current == current && !_session.IsOver)
+                {
+                    _session.EndTurn(current);
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            Log.Error(LogCategory, $"Erreur dans la boucle de combat : {exception}");
+        }
+        finally
+        {
+            _pumping = false;
+        }
+    }
+
+    private async Task PlayPendingEvents()
+    {
+        while (_pending.Count > 0)
+        {
+            await _pending.Dequeue()();
+        }
+    }
+
+    private void EnterPlayerInput()
+    {
+        if (_session.Round != _lastHeroRound)
+        {
+            _lastHeroRound = _session.Round;
+            _heroTurnDecisionPoints = _hero.DecisionPoints;
+        }
+
+        _awaitingPlayer = true;
+        _reachable = _session.ReachableCells(_hero);
+        _hovered = _grid.PickCell(_camera, GetViewport().GetMousePosition());
+        if (_selected is not null && !_session.CanPlay(_hero, _selected))
+        {
+            _selected = null;
+        }
+
+        RefreshPlayerUi();
+    }
+
+    // ───────────────────────────── Actions du joueur ─────────────────────────────
+
+    private void OnCardPressed(CardInstance card)
+    {
+        if (!_awaitingPlayer)
+        {
+            return;
+        }
+
+        if (card.Definition.Targeting == CardTargeting.Self)
+        {
+            if (_session.TryPlayCard(_hero, card, null))
+            {
+                _selected = null;
+                Pump();
+            }
+
+            return;
+        }
+
+        _selected = _selected == card ? null : card;
+        RefreshPlayerUi();
+    }
+
+    private void OnCellClicked(HexCoord cell)
+    {
+        Combatant? occupant = _session.Combatants.FirstOrDefault(c => c.IsActive && c.Position == cell);
+
+        if (_selected is { } card)
+        {
+            if (occupant is not null && _session.TryPlayCard(_hero, card, occupant))
+            {
+                _selected = null;
+                Pump();
+            }
+            else
+            {
+                Game.Instance.Audio.PlayUi(UiSound.Cancel);
+                CancelSelection();
+            }
+
+            return;
+        }
+
+        if (occupant is null && cell != _hero.Position && _reachable.ContainsKey(cell) && _session.TryMove(_hero, cell))
+        {
+            Pump();
+        }
+        else if (cell != _hero.Position)
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Error);
+        }
+    }
+
+    private void OnEndTurnPressed()
+    {
+        if (_awaitingPlayer && _session.EndTurn(_hero))
+        {
+            _selected = null;
+            Pump();
+        }
+    }
+
+    private void OnFleePressed()
+    {
+        if (_awaitingPlayer && _session.TryFlee(_hero))
+        {
+            _selected = null;
+            Pump();
+        }
+    }
+
+    private void CancelSelection()
+    {
+        if (_selected is null)
+        {
+            return;
+        }
+
+        _selected = null;
+        RefreshPlayerUi();
+    }
+
+    // ───────────────────────────── Interface ─────────────────────────────
+
+    private void RefreshPlayerUi()
+    {
+        RefreshHeroPanel();
+        RefreshHand(interactive: true);
+        RefreshEnemies();
+        _hud.SetActions(canEndTurn: true, canFlee: _session.ExitCells.Contains(_hero.Position));
+
+        var hints = new List<(HexCoord, Color)>();
+        string hint;
+
+        if (_selected is { } card)
+        {
+            CardDefinition definition = card.Definition;
+            foreach (HexCoord cell in _session.Arena.Coords)
+            {
+                int distance = cell.DistanceTo(_hero.Position);
+                if (distance >= definition.MinRange && distance <= definition.MaxRange)
+                {
+                    hints.Add((cell, RangeColor));
+                }
+            }
+
+            List<Combatant> targets = _session.ValidTargets(_hero, card).ToList();
+            hints.AddRange(targets.Select(t => (t.Position, TargetColor)));
+            hint = targets.Count > 0
+                ? $"{definition.Name} : clique sur une cible en rouge.   (clic droit : annuler)"
+                : $"{definition.Name} : aucune cible à portée.";
+        }
+        else
+        {
+            hints.AddRange(_reachable.Keys.Where(c => c != _hero.Position).Select(c => (c, ReachColor)));
+            hint = "Choisis une carte, ou clique sur une case pour te déplacer.";
+
+            if (_hovered is { } cell && cell != _hero.Position)
+            {
+                Combatant? occupant = _session.Combatants.FirstOrDefault(c => c.IsActive && c.Position == cell);
+                if (occupant is not null)
+                {
+                    hint = $"{occupant.Name}   ·   niv. {occupant.Level}   ·   PV {occupant.Hp} / {occupant.MaxHp}";
+                }
+                else if (_reachable.TryGetValue(cell, out int steps) && _session.PathTo(_hero, cell) is { } path)
+                {
+                    hints.AddRange(path.Select(c => (c, PathColor)));
+                    int cost = _session.MoveCost(_hero, steps);
+                    string exit = _session.ExitCells.Contains(cell) ? "   ·   case de fuite" : string.Empty;
+                    hint = $"Aller ici : {steps} case{(steps > 1 ? "s" : string.Empty)}   ·   {cost} PD{exit}";
+                }
+                else if (_session.ExitCells.Contains(cell))
+                {
+                    hint = "Case de fuite : depuis ici, tu peux tenter de fuir.";
+                }
+            }
+        }
+
+        _hud.SetHint(hint);
+        _grid.SetHintOverlay(hints);
+        _grid.SetHighlight(_hovered);
+    }
+
+    private void RefreshHeroPanel()
+    {
+        var extras = new List<string>();
+        float morale = _session.MoraleOf(_hero);
+        if (Mathf.Abs(morale) > 0.001f)
+        {
+            extras.Add($"MORAL {morale * 100f:+0;-0} %");
+        }
+
+        if (_hero.Block > 0)
+        {
+            extras.Add($"PARADE {_hero.Block}");
+        }
+
+        if (_hero.FreeSteps > 0)
+        {
+            extras.Add($"{_hero.FreeSteps} PAS PAYÉ");
+        }
+
+        if (_hero.MoveCostMultiplier > 1)
+        {
+            extras.Add($"DÉPLACEMENT ×{_hero.MoveCostMultiplier}");
+        }
+
+        if (_hero.AttackCostBonus > 0)
+        {
+            extras.Add($"ATTAQUES +{_hero.AttackCostBonus} PD");
+        }
+
+        _hud.UpdateHero(_hero.Name, _hero.Level, _hero.Hp, _hero.MaxHp, _hero.DecisionPoints, Math.Max(_heroTurnDecisionPoints, _hero.DecisionPoints), string.Join("   ·   ", extras));
+    }
+
+    private void RefreshHand(bool interactive)
+    {
+        IEnumerable<CombatHud.HandCard> cards = _hero.Cards.Hand.Select(card =>
+        {
+            CardDefinition definition = card.Definition;
+            string details = definition.Targeting == CardTargeting.Self
+                ? string.Empty
+                : definition.MinRange == definition.MaxRange
+                    ? $"  ·  portée {definition.MaxRange}"
+                    : $"  ·  portée {definition.MinRange}-{definition.MaxRange}";
+            return new CombatHud.HandCard(card, _session.CardCost(_hero, card), _session.CanPlay(_hero, card), card == _selected, details);
+        });
+        _hud.SetHand(cards, interactive);
+    }
+
+    private void RefreshEnemies()
+    {
+        _hud.SetEnemies(_session.EnemiesOf(_hero).Select(e =>
+        {
+            string intent = e.Prepared is not null ? "   ·   PRÉPARE UN COUP" : e.IsFleeing ? "   ·   FUIT" : string.Empty;
+            return $"{e.Name}  niv. {e.Level}   PV {e.Hp}/{e.MaxHp}{intent}";
+        }));
+    }
+
+    private void RefreshLabels()
+    {
+        foreach ((Combatant combatant, UnitView view) in _views)
+        {
+            if (combatant.IsActive)
+            {
+                SetUnitLabel(combatant, combatant.Hp);
+            }
+        }
+
+        RefreshHeroPanel();
+        RefreshEnemies();
+    }
+
+    private void SetUnitLabel(Combatant combatant, int hp)
+    {
+        string block = combatant.Block > 0 ? $"   ◆{combatant.Block}" : string.Empty;
+        Color color = combatant.Team == Team.Players ? new Color(0.812f, 0.937f, 1f) : new Color(1f, 0.75f, 0.75f);
+        _views[combatant].SetLabel($"{combatant.Name}   {hp}/{combatant.MaxHp}{block}", color);
+    }
+
+    /// <summary>Assombrit l'extérieur de la zone de combat et marque les cases de fuite.</summary>
+    private void DrawZone()
+    {
+        var zone = new List<(HexCoord, Color)>();
+        foreach (HexCoord cell in _grid.Map.Coords)
+        {
+            if (!_session.Arena.Contains(cell))
+            {
+                zone.Add((cell, OutsideColor));
+            }
+            else if (_session.ExitCells.Contains(cell))
+            {
+                zone.Add((cell, ExitColor));
+            }
+        }
+
+        _grid.SetZoneOverlay(zone);
+    }
+
+    private void ShowOutcome()
+    {
+        string names = string.Join(", ", _session.Combatants.Where(c => c.Team == Team.Monsters && !c.IsAlive).Select(c => c.Name));
+        Log.Info(LogCategory, $"Fin du combat : {_session.Outcome}");
+        (string header, string text) = _session.Outcome switch
+        {
+            CombatOutcome.Victory => ("VICTOIRE", names.Length > 0 ? $"Vaincu : {names}.\nChaque progrès se mérite." : "Les ennemis ont pris la fuite."),
+            CombatOutcome.Fled => ("FUITE RÉUSSIE", "Tu as échappé au combat.\nL'ennemi garde ses blessures… et ta trace."),
+            _ => ("DÉFAITE", "Tu t'effondres.\nTu reprends connaissance au point de départ."),
+        };
+
+        Game.Instance.Audio.PlayUi(_session.Outcome == CombatOutcome.Defeat ? UiSound.Defeat : UiSound.Victory);
+        _hud.ShowNotice(header, text, "CONTINUER", Close);
+        if (_autoplay)
+        {
+            GetTree().CreateTimer(2.0).Timeout += () =>
+            {
+                _hud.HideNotice();
+                Close();
+            };
+        }
+    }
+
+    private void Close()
+    {
+        foreach (IDisposable subscription in _subscriptions)
+        {
+            subscription.Dispose();
+        }
+
+        _subscriptions.Clear();
+        _hud.CardPressed -= OnCardPressed;
+        _hud.EndTurnPressed -= OnEndTurnPressed;
+        _hud.FleePressed -= OnFleePressed;
+        _grid.SetZoneOverlay(Array.Empty<(HexCoord, Color)>());
+        _grid.SetHintOverlay(Array.Empty<(HexCoord, Color)>());
+        _hud.ShowExploration();
+        Finished?.Invoke(_session);
+        QueueFree();
+    }
+
+    // ───────────────────────────── Animation des événements ─────────────────────────────
+
+    private void SubscribeToEvents()
+    {
+        void On<T>(Func<T, Task> animate) => _subscriptions.Add(_session.Events.Subscribe<T>(e => _pending.Enqueue(() => animate(e))));
+
+        On<TurnStartedEvent>(e =>
+        {
+            _hud.SetBanner($"TOUR {e.Round}   ·   {e.Combatant.Name.ToUpperInvariant()}");
+            return Task.CompletedTask;
+        });
+
+        On<CombatantMovedEvent>(e => _views[e.Combatant].MoveAlong(e.Path.Select(_grid.CellToWorld).ToList(), WalkSpeed));
+
+        On<CardPlayedEvent>(e =>
+        {
+            Log.Info(LogCategory, $"{e.Source.Name} joue {e.Card.Name}{(e.Target is null ? string.Empty : $" sur {e.Target.Name}")}");
+            UnitView view = _views[e.Source];
+            if (e.Target is not null)
+            {
+                view.FaceTowards(_views[e.Target].GlobalPosition);
+            }
+
+            view.ShowFloatingText(e.Card.Name.ToUpperInvariant(), e.Card.Kind == CardKind.Status ? StatusColor : InfoColor);
+            return view.PlayAction(AnimationOf(e.Card, delayed: false), 0.5f);
+        });
+
+        _subscriptions.Add(_session.Events.Subscribe<DamageDealtEvent>(e =>
+        {
+            int hpAfter = e.Target.Hp; // copie : l'état aura changé quand l'animation jouera
+            _pending.Enqueue(async () =>
+            {
+                UnitView view = _views[e.Target];
+                if (e.Damage > 0)
+                {
+                    view.PlayHit();
+                    view.ShowFloatingText($"-{e.Damage}", DamageColor);
+                }
+
+                if (e.Blocked > 0)
+                {
+                    view.ShowFloatingText($"PARADE  -{e.Blocked}", BlockColor);
+                }
+
+                SetUnitLabel(e.Target, hpAfter);
+                await Wait(0.35);
+            });
+        }));
+
+        On<BlockGainedEvent>(e =>
+        {
+            _views[e.Combatant].ShowFloatingText($"+{e.Amount} PARADE", BlockColor);
+            return Wait(0.3);
+        });
+
+        On<StrikePreparedEvent>(e =>
+        {
+            _views[e.Source].ShowFloatingText("PRÉPARE UN COUP", StatusColor);
+            _views[e.Target].ShowFloatingText("VISÉ", StatusColor);
+            return Wait(0.5);
+        });
+
+        On<PreparedStrikeResolvedEvent>(e =>
+        {
+            UnitView view = _views[e.Source];
+            if (!e.Hit)
+            {
+                view.ShowFloatingText("COUP PRÉPARÉ RATÉ", InfoColor);
+                return Wait(0.6);
+            }
+
+            view.FaceTowards(_views[e.Target].GlobalPosition);
+            return view.PlayAction(AnimationOf(e.Card, delayed: true), 0.5f);
+        });
+
+        On<StatusCardAddedEvent>(e =>
+        {
+            _views[e.Target].ShowFloatingText($"+ {e.Card.Name.ToUpperInvariant()}", StatusColor);
+            if (e.Target == _hero)
+            {
+                string where = e.Destination == PileDestination.Hand ? "dans ta main" : "dans ta défausse";
+                Game.Instance.Audio.PlayUi(UiSound.Notice);
+                _hud.Flash("STATUT IMPOSÉ", $"{e.Card.Name} ajoutée {where}.\n{e.Card.Description}", 2.2);
+            }
+
+            return Wait(0.5);
+        });
+
+        On<StatusDamageEvent>(e =>
+        {
+            _views[e.Combatant].ShowFloatingText($"-{e.Damage}  {e.Card.Name.ToUpperInvariant()}", StatusColor);
+            return Wait(0.4);
+        });
+
+        On<CombatantDiedEvent>(e =>
+        {
+            Log.Info(LogCategory, $"{e.Combatant.Name} tombe.");
+            return _views[e.Combatant].Die();
+        });
+
+        On<FleeAttemptedEvent>(e =>
+        {
+            _views[e.Combatant].ShowFloatingText("TENTE DE FUIR", GoldColor);
+            return Wait(0.5);
+        });
+
+        On<FleeFailedEvent>(e =>
+        {
+            _views[e.Combatant].ShowFloatingText("FUITE ÉCHOUÉE", DamageColor);
+            return Wait(0.5);
+        });
+
+        On<CombatantFledEvent>(e => _views[e.Combatant].FadeOut());
+    }
+
+    private string AnimationOf(CardDefinition card, bool delayed)
+        => _cardData.TryGetValue(card, out CardResource? data)
+            ? (delayed ? data.DelayedAnimationName : data.AnimationName)
+            : string.Empty;
+
+    private async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+}

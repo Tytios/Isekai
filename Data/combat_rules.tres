@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CombatRulesResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CombatRulesResource.cs" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+HandSize = 6
+StepsPerDecisionPoint = 2
+MoralePerLevel = 0.05
+MoraleCap = 0.3
+ArenaRadius = 5

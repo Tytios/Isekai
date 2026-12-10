@@ -1,8 +1,29 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=19 format=3]
 
-[ext_resource type="Script" path="res://Scripts/Presentation/World/HexSandbox.cs" id="1_sandbox"]
+[ext_resource type="Script" path="res://Scripts/Presentation/World/WorldController.cs" id="1_world"]
 [ext_resource type="Script" path="res://Scripts/Presentation/World/HexGridView.cs" id="2_grid"]
 [ext_resource type="Script" path="res://Scripts/Presentation/Cameras/TacticalCamera.cs" id="3_camera"]
+[ext_resource type="Script" path="res://Scripts/Presentation/UI/CombatHud.cs" id="4_hud"]
+[ext_resource type="Resource" path="res://Data/Heroes/hero.tres" id="5_hero"]
+[ext_resource type="Resource" path="res://Data/combat_rules.tres" id="6_rules"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterSpawnResource.cs" id="7_spawn"]
+[ext_resource type="Resource" path="res://Data/Monsters/slime.tres" id="8_slime"]
+[ext_resource type="Resource" path="res://Data/Monsters/wolf.tres" id="9_wolf"]
+
+[sub_resource type="Resource" id="spawn_slime_a"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("8_slime")
+Cell = Vector2i(3, 3)
+
+[sub_resource type="Resource" id="spawn_slime_b"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("8_slime")
+Cell = Vector2i(-7, 6)
+
+[sub_resource type="Resource" id="spawn_wolf"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("9_wolf")
+Cell = Vector2i(-5, -3)
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
 sky_top_color = Color(0.36, 0.52, 0.72, 1)
@@ -28,16 +49,15 @@ fog_density = 0.006
 adjustment_enabled = true
 adjustment_saturation = 0.85
 
-[sub_resource type="LabelSettings" id="LabelSettings_1"]
-font_size = 20
-outline_size = 6
-outline_color = Color(0, 0, 0, 0.8)
-
-[node name="HexSandbox" type="Node3D" node_paths=PackedStringArray("Grid", "Camera", "InfoLabel")]
-script = ExtResource("1_sandbox")
+[node name="World" type="Node3D" node_paths=PackedStringArray("Grid", "CameraRig", "Camera", "Hud")]
+script = ExtResource("1_world")
 Grid = NodePath("HexGrid")
+CameraRig = NodePath("CameraRig")
 Camera = NodePath("CameraRig/Camera3D")
-InfoLabel = NodePath("Hud/InfoLabel")
+Hud = NodePath("Hud")
+Hero = ExtResource("5_hero")
+Rules = ExtResource("6_rules")
+Spawns = [SubResource("spawn_slime_a"), SubResource("spawn_slime_b"), SubResource("spawn_wolf")]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_1")
@@ -60,23 +80,4 @@ current = true
 fov = 50.0
 
 [node name="Hud" type="CanvasLayer" parent="."]
-
-[node name="InfoLabel" type="Label" parent="Hud"]
-offset_left = 24.0
-offset_top = 20.0
-offset_right = 824.0
-offset_bottom = 52.0
-text = "Survolez une case"
-label_settings = SubResource("LabelSettings_1")
-
-[node name="Controls" type="Label" parent="Hud"]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -52.0
-offset_right = 1024.0
-offset_bottom = -20.0
-grow_vertical = 0
-text = "ZQSD / flèches : déplacer   •   A / E : tourner   •   Molette : zoom   •   Échap : menu"
-label_settings = SubResource("LabelSettings_1")
+script = ExtResource("4_hud")

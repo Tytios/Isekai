@@ -1,0 +1,438 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Isekai.Simulation.Cards;
+using Isekai.Simulation.Common;
+using Isekai.Simulation.Hex;
+
+namespace Isekai.Simulation.Combat;
+
+/// <summary>
+/// Un combat au tour par tour, de son début à son issue. Fait respecter toutes les règles :
+/// Points de Décision, cartes, déplacement, moral, parade, coups préparés, fuite.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Ne dépend pas de Godot : le même code tourne sur la machine du joueur (le client fait foi
+/// en combat, notes de conception §12) et dans les tests.
+/// </para>
+/// <para>
+/// Les actions (<see cref="TryMove"/>, <see cref="TryPlayCard"/>, <see cref="TryFlee"/>,
+/// <see cref="EndTurn"/>) renvoient <c>false</c> sans rien changer si elles sont illégales :
+/// l'interface peut proposer, la simulation tranche. Chaque changement publie un événement
+/// sur <see cref="Events"/>, que l'affichage anime.
+/// </para>
+/// <para>
+/// L'ordre des combattants donné au constructeur est l'ordre de jeu : le premier a
+/// l'initiative (celui qui a repéré l'autre, §8.1).
+/// </para>
+/// </remarks>
+public sealed class CombatSession
+{
+    private readonly List<Combatant> _combatants;
+    private readonly HashSet<HexCoord> _exitCells;
+    private readonly IRandom _random;
+    private int _currentIndex = -1;
+
+    public CombatSession(HexMap arena, IEnumerable<Combatant> combatants, CombatRules rules, IRandom random, EventBus? events = null)
+    {
+        Arena = arena;
+        Rules = rules;
+        Events = events ?? new EventBus();
+        _random = random;
+        _combatants = combatants.ToList();
+        _exitCells = arena.BorderCells().ToHashSet();
+
+        if (_combatants.Count < 2)
+        {
+            throw new ArgumentException("Un combat demande au moins deux combattants.", nameof(combatants));
+        }
+    }
+
+    /// <summary>Extrait de terrain sur lequel se joue le combat.</summary>
+    public HexMap Arena { get; }
+
+    public CombatRules Rules { get; }
+
+    /// <summary>Événements du combat (voir <c>CombatEvents.cs</c>).</summary>
+    public EventBus Events { get; }
+
+    /// <summary>Tous les combattants, dans l'ordre de jeu (y compris morts et enfuis).</summary>
+    public IReadOnlyList<Combatant> Combatants => _combatants;
+
+    /// <summary>Cases de fuite : le bord praticable du terrain (§8.2).</summary>
+    public IReadOnlySet<HexCoord> ExitCells => _exitCells;
+
+    /// <summary>Combattant dont c'est le tour.</summary>
+    public Combatant? Current => _currentIndex >= 0 ? _combatants[_currentIndex] : null;
+
+    /// <summary>Numéro du tour de table (1 au départ).</summary>
+    public int Round { get; private set; }
+
+    public CombatOutcome Outcome { get; private set; } = CombatOutcome.Ongoing;
+
+    public bool IsOver => Outcome != CombatOutcome.Ongoing;
+
+    /// <summary>Distribue les mains et lance le premier tour.</summary>
+    public void Start()
+    {
+        if (_currentIndex >= 0)
+        {
+            throw new InvalidOperationException("Le combat a déjà commencé.");
+        }
+
+        foreach (Combatant combatant in _combatants)
+        {
+            combatant.Cards.RefillHand(Rules.HandSize, _random);
+        }
+
+        AdvanceTurn();
+    }
+
+    // ───────────────────────────── Requêtes ─────────────────────────────
+
+    /// <summary>Adversaires encore sur le terrain.</summary>
+    public IEnumerable<Combatant> EnemiesOf(Combatant combatant)
+        => _combatants.Where(c => c.IsActive && c.Team != combatant.Team);
+
+    /// <summary>
+    /// Moral du combattant : bonus ou malus (ex. +0,15 = +15 %) selon l'écart avec le plus fort
+    /// de ses adversaires (§7.9).
+    /// </summary>
+    public float MoraleOf(Combatant combatant)
+    {
+        int strongest = EnemiesOf(combatant).Select(e => e.Level).DefaultIfEmpty(combatant.Level).Max();
+        return Rules.Morale(combatant.Level, strongest);
+    }
+
+    /// <summary>Dégâts qu'infligerait une attaque de base <paramref name="amount"/>, moral compris, avant parade.</summary>
+    public int PreviewDamage(Combatant source, Combatant target, int amount)
+        => Math.Max(1, (int)MathF.Round(amount * (1f + MoraleOf(source))));
+
+    /// <summary>Coût réel d'une carte pour ce combattant (statuts compris).</summary>
+    public int CardCost(Combatant combatant, CardInstance card)
+        => card.Definition.Cost + (card.Definition.Kind == CardKind.Attack ? combatant.AttackCostBonus : 0);
+
+    /// <summary>Une carte jouée depuis <paramref name="from"/> peut-elle atteindre <paramref name="target"/> ?</summary>
+    public bool CanTargetFrom(CardDefinition card, HexCoord from, Combatant target)
+    {
+        int distance = from.DistanceTo(target.Position);
+        return distance >= card.MinRange
+            && distance <= card.MaxRange
+            && (!card.RequiresLineOfSight || HexPathfinder.HasLineOfSight(Arena, from, target.Position));
+    }
+
+    /// <summary>Cibles légales de la carte, depuis la position actuelle du combattant.</summary>
+    public IEnumerable<Combatant> ValidTargets(Combatant combatant, CardInstance card)
+        => card.Definition.Targeting == CardTargeting.Enemy
+            ? EnemiesOf(combatant).Where(e => CanTargetFrom(card.Definition, combatant.Position, e))
+            : Enumerable.Empty<Combatant>();
+
+    /// <summary>Le combattant peut-il jouer cette carte maintenant (tour, PD, cible) ?</summary>
+    public bool CanPlay(Combatant combatant, CardInstance card)
+        => IsTurnOf(combatant)
+            && combatant.Cards.Hand.Contains(card)
+            && CardCost(combatant, card) <= combatant.DecisionPoints
+            && (card.Definition.Targeting == CardTargeting.Self || ValidTargets(combatant, card).Any());
+
+    /// <summary>Cases parcourues pour 1 PD, statuts compris (Crachat : 2× plus cher).</summary>
+    public int StepsPerDecisionPoint(Combatant combatant)
+        => Math.Max(1, Rules.StepsPerDecisionPoint / combatant.MoveCostMultiplier);
+
+    /// <summary>Nombre de pas encore possibles ce tour.</summary>
+    public int MaxSteps(Combatant combatant)
+        => combatant.FreeSteps + combatant.DecisionPoints * StepsPerDecisionPoint(combatant);
+
+    /// <summary>PD nécessaires pour faire <paramref name="steps"/> pas (les pas déjà payés sont gratuits).</summary>
+    public int MoveCost(Combatant combatant, int steps)
+    {
+        int paidSteps = Math.Max(0, steps - combatant.FreeSteps);
+        int perPoint = StepsPerDecisionPoint(combatant);
+        return (paidSteps + perPoint - 1) / perPoint;
+    }
+
+    /// <summary>Case occupée par un autre combattant encore sur le terrain ?</summary>
+    public bool IsOccupied(HexCoord cell, Combatant? except = null)
+        => _combatants.Any(c => c != except && c.IsActive && c.Position == cell);
+
+    /// <summary>Cases atteignables ce tour, avec leur nombre de pas.</summary>
+    public Dictionary<HexCoord, int> ReachableCells(Combatant combatant)
+        => HexPathfinder.Reachable(Arena, combatant.Position, MaxSteps(combatant), c => IsOccupied(c, combatant));
+
+    /// <summary>Chemin vers la case, en contournant les autres combattants (<c>null</c> si impossible).</summary>
+    public List<HexCoord>? PathTo(Combatant combatant, HexCoord destination)
+        => HexPathfinder.FindPath(Arena, combatant.Position, destination, c => IsOccupied(c, combatant));
+
+    // ───────────────────────────── Actions ─────────────────────────────
+
+    /// <summary>Déplace le combattant jusqu'à <paramref name="destination"/> en payant les PD.</summary>
+    public bool TryMove(Combatant combatant, HexCoord destination)
+    {
+        if (!IsTurnOf(combatant) || PathTo(combatant, destination) is not { Count: > 0 } path)
+        {
+            return false;
+        }
+
+        int cost = MoveCost(combatant, path.Count);
+        if (cost > combatant.DecisionPoints)
+        {
+            return false;
+        }
+
+        combatant.DecisionPoints -= cost;
+        combatant.FreeSteps += cost * StepsPerDecisionPoint(combatant) - path.Count;
+        combatant.Position = destination;
+        Events.Publish(new CombatantMovedEvent(combatant, path, cost));
+        return true;
+    }
+
+    /// <summary>Joue une carte de la main sur <paramref name="target"/> (ignoré pour une carte sans cible).</summary>
+    public bool TryPlayCard(Combatant combatant, CardInstance card, Combatant? target)
+    {
+        if (!IsTurnOf(combatant) || !combatant.Cards.Hand.Contains(card))
+        {
+            return false;
+        }
+
+        CardDefinition definition = card.Definition;
+        int cost = CardCost(combatant, card);
+        if (cost > combatant.DecisionPoints)
+        {
+            return false;
+        }
+
+        if (definition.Targeting == CardTargeting.Enemy)
+        {
+            if (target is null || !target.IsActive || target.Team == combatant.Team || !CanTargetFrom(definition, combatant.Position, target))
+            {
+                return false;
+            }
+        }
+        else
+        {
+            target = null;
+        }
+
+        combatant.DecisionPoints -= cost;
+        // Retirée de la main AVANT les effets : jouer un statut supprime aussitôt son effet passif.
+        combatant.Cards.RemovePlayed(card);
+        Events.Publish(new CardPlayedEvent(combatant, definition, target));
+
+        foreach (ICardEffect effect in definition.Effects)
+        {
+            effect.Apply(this, combatant, target, definition);
+            if (IsOver)
+            {
+                return true;
+            }
+        }
+
+        if (definition.EndsTurn)
+        {
+            EndTurn(combatant);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Déclare la fuite depuis une case de sortie. Coûte le tour ; elle réussit si le fuyard
+    /// n'est pas touché avant son prochain tour (§8.2).
+    /// </summary>
+    public bool TryFlee(Combatant combatant)
+    {
+        if (!IsTurnOf(combatant) || !_exitCells.Contains(combatant.Position))
+        {
+            return false;
+        }
+
+        combatant.IsFleeing = true;
+        Events.Publish(new FleeAttemptedEvent(combatant));
+        EndTurn(combatant);
+        return true;
+    }
+
+    /// <summary>Termine le tour : les PD non dépensés sont perdus.</summary>
+    public bool EndTurn(Combatant combatant)
+    {
+        if (!IsTurnOf(combatant))
+        {
+            return false;
+        }
+
+        combatant.DecisionPoints = 0;
+        combatant.FreeSteps = 0;
+        AdvanceTurn();
+        return true;
+    }
+
+    // ─────────────────── Opérations utilisées par les effets de cartes ───────────────────
+
+    /// <summary>Inflige des dégâts : moral, puis parade, puis PV.</summary>
+    public void DealDamage(Combatant source, Combatant target, int amount)
+    {
+        if (!target.IsActive)
+        {
+            return;
+        }
+
+        int damage = PreviewDamage(source, target, amount);
+        int blocked = Math.Min(target.Block, damage);
+        target.Block -= blocked;
+        damage -= blocked;
+        target.Hp = Math.Max(0, target.Hp - damage);
+        Events.Publish(new DamageDealtEvent(source, target, damage, blocked));
+
+        // Une parade qui absorbe tout couvre la fuite : seul un vrai coup la fait échouer.
+        if (damage > 0 && target.IsFleeing)
+        {
+            target.IsFleeing = false;
+            Events.Publish(new FleeFailedEvent(target));
+        }
+
+        if (!target.IsAlive)
+        {
+            Kill(target);
+        }
+    }
+
+    public void AddBlock(Combatant combatant, int amount)
+    {
+        combatant.Block += amount;
+        Events.Publish(new BlockGainedEvent(combatant, amount));
+    }
+
+    public void PrepareStrike(Combatant source, Combatant target, int amount, CardDefinition card)
+    {
+        source.Prepared = new PreparedStrike(target, amount, card);
+        Events.Publish(new StrikePreparedEvent(source, target, card));
+    }
+
+    public void AddStatusCard(Combatant target, CardDefinition statusCard, PileDestination destination)
+    {
+        PileDestination actual = target.Cards.Add(new CardInstance(statusCard), destination, Rules.HandSize, _random);
+        Events.Publish(new StatusCardAddedEvent(target, statusCard, actual));
+    }
+
+    // ───────────────────────────── Déroulement ─────────────────────────────
+
+    private bool IsTurnOf(Combatant combatant) => !IsOver && Current == combatant && combatant.IsActive;
+
+    /// <summary>Passe au prochain combattant encore en jeu et commence son tour.</summary>
+    private void AdvanceTurn()
+    {
+        while (!IsOver)
+        {
+            _currentIndex = (_currentIndex + 1) % _combatants.Count;
+            if (_currentIndex == 0)
+            {
+                Round++;
+            }
+
+            Combatant next = _combatants[_currentIndex];
+            if (next.IsActive && BeginTurn(next))
+            {
+                return;
+            }
+        }
+    }
+
+    /// <summary>Début de tour. Renvoie <c>false</c> si le combattant ne joue finalement pas (fuite réussie, mort).</summary>
+    private bool BeginTurn(Combatant combatant)
+    {
+        // Personne ne l'a touché depuis sa déclaration de fuite : il quitte le combat.
+        if (combatant.IsFleeing)
+        {
+            combatant.IsFleeing = false;
+            combatant.HasFled = true;
+            Events.Publish(new CombatantFledEvent(combatant));
+            UpdateOutcome();
+            return false;
+        }
+
+        combatant.Block = 0;
+        combatant.FreeSteps = 0;
+        Events.Publish(new TurnStartedEvent(combatant, Round));
+
+        ResolvePreparedStrike(combatant);
+        ApplyStatusDamage(combatant);
+        if (IsOver || !combatant.IsActive)
+        {
+            return false;
+        }
+
+        combatant.Cards.RefillHand(Rules.HandSize, _random);
+        int moraleBonus = (int)MathF.Round(combatant.BaseDecisionPoints * MoraleOf(combatant));
+        combatant.DecisionPoints = Math.Max(1, combatant.BaseDecisionPoints + moraleBonus);
+        return true;
+    }
+
+    private void ResolvePreparedStrike(Combatant combatant)
+    {
+        if (combatant.Prepared is not { } strike)
+        {
+            return;
+        }
+
+        combatant.Prepared = null;
+        bool hit = strike.Target.IsActive && CanTargetFrom(strike.Card, combatant.Position, strike.Target);
+        Events.Publish(new PreparedStrikeResolvedEvent(combatant, strike.Target, strike.Card, hit));
+        if (hit)
+        {
+            DealDamage(combatant, strike.Target, strike.Amount);
+        }
+    }
+
+    private void ApplyStatusDamage(Combatant combatant)
+    {
+        foreach (CardInstance card in combatant.Cards.Hand.ToList())
+        {
+            int damage = card.Definition.InHandDamagePerTurn;
+            if (damage <= 0 || !combatant.IsAlive)
+            {
+                continue;
+            }
+
+            combatant.Hp = Math.Max(0, combatant.Hp - damage);
+            Events.Publish(new StatusDamageEvent(combatant, card.Definition, damage));
+            if (!combatant.IsAlive)
+            {
+                Kill(combatant);
+            }
+        }
+    }
+
+    private void Kill(Combatant combatant)
+    {
+        combatant.Prepared = null;
+        combatant.IsFleeing = false;
+        Events.Publish(new CombatantDiedEvent(combatant));
+        UpdateOutcome();
+    }
+
+    private void UpdateOutcome()
+    {
+        if (IsOver)
+        {
+            return;
+        }
+
+        bool playersLeft = _combatants.Any(c => c.Team == Team.Players && c.IsActive);
+        bool monstersLeft = _combatants.Any(c => c.Team == Team.Monsters && c.IsActive);
+
+        if (!playersLeft)
+        {
+            Outcome = _combatants.Any(c => c.Team == Team.Players && c.HasFled) ? CombatOutcome.Fled : CombatOutcome.Defeat;
+        }
+        else if (!monstersLeft)
+        {
+            Outcome = CombatOutcome.Victory;
+        }
+        else
+        {
+            return;
+        }
+
+        Events.Publish(new CombatEndedEvent(Outcome));
+    }
+}

@@ -4,7 +4,7 @@ Registre de **toutes** les ressources et bibliothèques tierces du projet. Toute
 est inscrite ici **au moment où elle entre dans le projet** (voir `regles-techniques.md`, §6).
 
 Le jeu est destiné à être **vendu** : seules les licences compatibles avec un usage commercial
-sont acceptées (CC0, CC BY, MIT, licences explicitement commerciales). Les ressources sous
+sont acceptées (CC0, CC BY, MIT, OFL pour les polices, licences explicitement commerciales). Les ressources sous
 licence **CC BY** doivent apparaître dans l'écran de crédits du jeu.
 
 ## Moteur et bibliothèques
@@ -30,6 +30,12 @@ le 10/12/2026. Version gratuite (« FREE ») de chaque pack, sous-ensemble glTF 
 | Wolf (Animated Animal Pack) | Quaternius (quaternius.com) | https://poly.pizza/m/P1gU3Qkr9r | CC0 1.0 | `Assets/Models/Quaternius/monstre_loup.glb` | Facultatif |
 | Green Blob, Pink Slime (Ultimate Monsters) | Quaternius | https://poly.pizza/m/y4kJh8EeYS · https://poly.pizza/m/AyP8sQmDLh | CC0 1.0 | `Assets/Models/Quaternius/monstre_slime_*.glb` | Facultatif |
 
+## Polices
+
+| Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
+|---|---|---|---|---|---|
+| Exo 2 (police variable) | Natanael Gama, The Exo 2 Project Authors | https://github.com/google/fonts/tree/main/ofl/exo2 (Google Fonts) | SIL OFL 1.1 | `Assets/Fonts/Exo2/Exo2-Variable.ttf`, `OFL.txt` | Oui : joindre le texte de l'OFL (`OFL.txt`) au jeu |
+
 ## Musique
 
 _Aucune pour l'instant._
@@ -42,7 +48,9 @@ Format de crédit pour Kevin MacLeod (CC BY 4.0) :
 
 ## Effets sonores
 
-_Aucun pour l'instant._
+| Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
+|---|---|---|---|---|---|
+| Interface Sounds 1.0 | Kenney (www.kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 (vérifiée sur la page et dans `License.txt`, 10/12/2026) | `Assets/Sfx/Kenney_InterfaceSounds/` (100 sons .ogg) | Facultatif (souhaité par Kenney) |
 
 ## Outils de développement (non distribués avec le jeu)
 

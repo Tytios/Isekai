@@ -16,7 +16,7 @@ namespace Isekai.Core;
 /// les dépendances visibles et l'ordre d'initialisation maîtrisé.
 /// </para>
 /// <para>
-/// Ordre des services : plateforme → scènes → déroulement du jeu. Ils sont mis à jour dans
+/// Ordre des services : plateforme → audio → scènes → déroulement du jeu. Ils sont mis à jour dans
 /// cet ordre et arrêtés dans l'ordre inverse (voir <see cref="IGameService"/>).
 /// </para>
 /// </remarks>
@@ -36,6 +36,9 @@ public partial class Game : Node
 
     /// <summary>Plateforme de distribution (Steam ou hors ligne).</summary>
     public IPlatformService Platform { get; private set; } = null!;
+
+    /// <summary>Sons d'interface.</summary>
+    public AudioService Audio { get; private set; } = null!;
 
     /// <summary>Gestionnaire de scènes.</summary>
     public SceneService Scenes { get; private set; } = null!;
@@ -63,6 +66,7 @@ public partial class Game : Node
         InputActions.RegisterDefaults();
 
         Platform = AddService(PlatformServiceFactory.Create());
+        Audio = AddService(new AudioService(this));
         Scenes = AddService(new SceneService(GetTree(), Events));
         Flow = AddService(new GameFlow(this));
 
@@ -79,7 +83,8 @@ public partial class Game : Node
 
     /// <summary>
     /// Outil de développement : avec <c>--screenshot=chemin.png</c> (après <c>--</c>), le jeu
-    /// enregistre une capture de sa fenêtre au bout de quelques secondes, puis se ferme.
+    /// enregistre une capture de sa fenêtre au bout de quelques secondes (3 par défaut, ou
+    /// <c>--screenshot-delay=8</c>), puis se ferme.
     /// </summary>
     /// <remarks>
     /// Pourquoi : permet de vérifier l'affichage automatiquement (par Claude ou un script)
@@ -89,7 +94,8 @@ public partial class Game : Node
     private void ScheduleScreenshotIfRequested()
     {
         const string prefix = "--screenshot=";
-        const double delaySeconds = 3.0;
+        const string delayPrefix = "--screenshot-delay=";
+        double delaySeconds = 3.0;
 
         string? path = null;
         foreach (string argument in OS.GetCmdlineUserArgs())
@@ -97,6 +103,11 @@ public partial class Game : Node
             if (argument.StartsWith(prefix, System.StringComparison.Ordinal))
             {
                 path = argument[prefix.Length..];
+            }
+            else if (argument.StartsWith(delayPrefix, System.StringComparison.Ordinal)
+                && double.TryParse(argument[delayPrefix.Length..], System.Globalization.CultureInfo.InvariantCulture, out double delay))
+            {
+                delaySeconds = delay;
             }
         }
 
