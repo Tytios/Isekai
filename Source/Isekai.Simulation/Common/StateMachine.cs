@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Issekai.Simulation.Common;
+namespace Isekai.Simulation.Common;
 
 /// <summary>
 /// Machine à états générique, identifiée par une énumération.

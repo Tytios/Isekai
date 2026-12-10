@@ -1,4 +1,4 @@
-namespace Issekai.Core.States;
+namespace Isekai.Core.States;
 
 /// <summary>Menu principal : affiche la scène du menu.</summary>
 public sealed class MainMenuState : GameState

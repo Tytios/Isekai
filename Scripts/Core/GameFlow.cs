@@ -1,7 +1,7 @@
-using Issekai.Core.States;
-using Issekai.Simulation.Common;
+using Isekai.Core.States;
+using Isekai.Simulation.Common;
 
-namespace Issekai.Core;
+namespace Isekai.Core;
 
 /// <summary>
 /// Déroulement global du jeu : quel « mode » est actif (menu, exploration, combat…).

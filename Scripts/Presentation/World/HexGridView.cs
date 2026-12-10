@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Issekai.Simulation.Hex;
+using Isekai.Simulation.Hex;
 
-namespace Issekai.Presentation.World;
+namespace Isekai.Presentation.World;
 
 /// <summary>
 /// Affiche une zone de tuiles hexagonales provisoires (formes de couleur) et la surbrillance

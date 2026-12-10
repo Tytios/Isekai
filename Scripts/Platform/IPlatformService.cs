@@ -1,6 +1,6 @@
-using Issekai.Core;
+using Isekai.Core;
 
-namespace Issekai.Platform;
+namespace Isekai.Platform;
 
 /// <summary>
 /// Accès à la plateforme de distribution (Steam), derrière une interface.

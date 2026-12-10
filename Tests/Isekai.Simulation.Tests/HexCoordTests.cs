@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Issekai.Simulation.Hex;
+using Isekai.Simulation.Hex;
 using Xunit;
 
-namespace Issekai.Simulation.Tests;
+namespace Isekai.Simulation.Tests;
 
 public class HexCoordTests
 {

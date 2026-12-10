@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Issekai.Core;
+namespace Isekai.Core;
 
 /// <summary>
 /// Journalisation centralisée, avec une catégorie par système (« Scenes », « Steam »…).

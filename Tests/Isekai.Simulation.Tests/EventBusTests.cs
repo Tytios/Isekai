@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Issekai.Simulation.Common;
+using Isekai.Simulation.Common;
 using Xunit;
 
-namespace Issekai.Simulation.Tests;
+namespace Isekai.Simulation.Tests;
 
 public class EventBusTests
 {

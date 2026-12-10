@@ -1,6 +1,6 @@
-using Issekai.Simulation.Common;
+using Isekai.Simulation.Common;
 
-namespace Issekai.Core.States;
+namespace Isekai.Core.States;
 
 /// <summary>
 /// Classe parente des états globaux du jeu. Donne accès à <see cref="Game"/> et fournit

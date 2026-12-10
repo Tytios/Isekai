@@ -6,7 +6,7 @@ Règles fixées par l'auteur le 10 décembre 2026. Elles s'appliquent à tout le
 
 | Élément | Choix | Remarque |
 |---|---|---|
-| Nom de code | Issekaï (dossier et code : Issekai) | Titre commercial à trouver plus tard (trop de jeux « Isekai… » sur Steam) |
+| Nom de code | Isekai (même nom pour le dossier et le code) | Titre commercial à trouver plus tard (trop de jeux « Isekai… » sur Steam) |
 | Dépôt | `C:\Users\tophe\Documents\GODOT_PROJECTS\Isekai`, relié à github.com/Tytios/Isekai (branche main) | |
 | Moteur | Godot 4.7.2 stable, édition .NET | Installé dans `Documents\GODOT\Godot_v4.7.2-stable_mono_win64` |
 | Langage | C# (pas de GDScript, sauf si un outil tiers l'impose) | |
@@ -21,7 +21,7 @@ Règles fixées par l'auteur le 10 décembre 2026. Elles s'appliquent à tout le
 Objectif : un code professionnel, lisible et maintenable par un humain, qui peut évoluer sans refonte à chaque nouvelle fonctionnalité.
 
 - **Séparer la logique du jeu de l'affichage.**
-  - La logique (règles de combat, cartes, PD, fatigue, moral, IA, simulation du monde, grille hexagonale) vit dans la bibliothèque `Source/Issekai.Simulation`, en C# pur, sans aucune référence à Godot.
+  - La logique (règles de combat, cartes, PD, fatigue, moral, IA, simulation du monde, grille hexagonale) vit dans la bibliothèque `Source/Isekai.Simulation`, en C# pur, sans aucune référence à Godot.
   - L'affichage (scènes, nœuds, animations, interface) et les services liés au moteur vivent dans `Scripts/`. Ils lisent l'état de la logique et réagissent à ses événements.
   - Pourquoi : le serveur dédié fait tourner la logique sans affichage, la logique est testable automatiquement, et on peut refaire l'interface sans toucher aux règles.
 - **Piloté par les données.** Cartes, armes, monstres, quêtes, paliers d'XP sont des ressources Godot (.tres) éditables dans l'éditeur, sans programmer. Ajouter une carte ou un monstre ne doit demander aucun nouveau script dans le cas courant.
@@ -41,15 +41,15 @@ Objectif : un code professionnel, lisible et maintenable par un humain, qui peut
 
 ```
 Isekai/
-├─ project.godot · Issekai.csproj · Issekai.sln · Directory.Build.props · .editorconfig
+├─ project.godot · Isekai.csproj · Isekai.sln · Directory.Build.props · .editorconfig
 ├─ README.md · CLAUDE.md · CREDITS.md · steam_appid.txt (480, développement uniquement)
 ├─ Scripts/                    ← C# côté Godot
 │  ├─ Core/                    ← Game, IGameService, SceneService, GameFlow, InputActions, Log, événements
 │  │  └─ States/               ← états globaux (BootState, MainMenuState, ExplorationState…)
 │  ├─ Platform/                ← IPlatformService, Steam, hors ligne, fabrique
 │  └─ Presentation/            ← UI/, World/, Cameras/
-├─ Source/Issekai.Simulation/  ← logique pure, sans Godot (Common/, Hex/, puis Combat/, Cards/, World/, AI/…)
-├─ Tests/Issekai.Simulation.Tests/ ← tests xUnit
+├─ Source/Isekai.Simulation/  ← logique pure, sans Godot (Common/, Hex/, puis Combat/, Cards/, World/, AI/…)
+├─ Tests/Isekai.Simulation.Tests/ ← tests xUnit
 ├─ Scenes/                     ← Boot.tscn, UI/, World/
 ├─ Data/                       ← fichiers .tres (cartes, armes, monstres…)
 ├─ Assets/                     ← Models/, Textures/, Music/, Sfx/, Fonts/, CardArt/
@@ -64,11 +64,11 @@ Isekai/
 
 - Conventions C# standard de Microsoft, imposées par `.editorconfig` : PascalCase pour types, méthodes, propriétés et constantes, `_camelCase` pour les champs privés, camelCase pour les variables locales, espaces de noms en une ligne.
 - Noms de code en anglais. Commentaires en français.
-- Espaces de noms : `Issekai.Core`, `Issekai.Platform`, `Issekai.Presentation.*`, `Issekai.Simulation.*`.
+- Espaces de noms : `Isekai.Core`, `Isekai.Platform`, `Isekai.Presentation.*`, `Isekai.Simulation.*`.
 - Chaque classe importante a un commentaire `/// <summary>` qui explique son rôle.
 - Le code compliqué est commenté de façon verbeuse : pourquoi on fait ainsi.
 - Nullable activé ; pas de valeurs magiques : les constantes d'équilibrage vivent dans les données.
-- Toute nouvelle logique de `Issekai.Simulation` est accompagnée de tests xUnit.
+- Toute nouvelle logique de `Isekai.Simulation` est accompagnée de tests xUnit.
 - Avant de terminer une tâche : build sans avertissement, tests au vert, lancement headless sans erreur, commit Git.
 
 ## 5. Steam
@@ -107,7 +107,7 @@ Le jeu sera vendu : chaque ressource tierce doit être légalement exploitable c
 
 ## 8. Commandes utiles
 
-- Compiler : `dotnet build Issekai.sln`
+- Compiler : `dotnet build Isekai.sln`
 - Tester : `dotnet test`
 - Lancer depuis l'éditeur : F5. Options après `--` : `--start=Exploration`, `--offline`.
 - Headless (vérification automatique) : `Godot_v4.7.2-stable_mono_win64_console.exe --headless --path . --quit-after 300 -- --start=Exploration`

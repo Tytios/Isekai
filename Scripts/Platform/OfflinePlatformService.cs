@@ -1,6 +1,6 @@
 using System;
 
-namespace Issekai.Platform;
+namespace Isekai.Platform;
 
 /// <summary>
 /// Plateforme « hors ligne » : utilisée quand Steam n'est pas disponible (Steam fermé,

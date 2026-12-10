@@ -1,4 +1,4 @@
-namespace Issekai.Core;
+namespace Isekai.Core;
 
 /// <summary>
 /// Contrat commun des services globaux gérés par <see cref="Game"/>

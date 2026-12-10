@@ -1,8 +1,8 @@
 using Godot;
-using Issekai.Core;
-using Issekai.Simulation.Hex;
+using Isekai.Core;
+using Isekai.Simulation.Hex;
 
-namespace Issekai.Presentation.World;
+namespace Isekai.Presentation.World;
 
 /// <summary>
 /// Contrôleur de la scène de test hexagonale : vise la case sous la souris, l'affiche,

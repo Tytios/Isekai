@@ -1,6 +1,6 @@
 # Instructions pour Claude (sessions Claude Code sur ce dépôt)
 
-Projet : **Issekaï** (nom de code), RPG tactique au tour par tour en Godot 4.7.2 .NET / C#.
+Projet : **Isekai** (nom de code), RPG tactique au tour par tour en Godot 4.7.2 .NET / C#.
 L'auteur s'occupe du lore et des modèles 3D ; Claude écrit tout le code.
 
 ## Avant de coder
@@ -13,7 +13,7 @@ L'auteur s'occupe du lore et des modèles 3D ; Claude écrit tout le code.
 ## Règles essentielles
 
 - **C# uniquement.** Noms de code en anglais, commentaires en français.
-- **Logique pure dans `Source/Issekai.Simulation`**, sans aucune référence à Godot.
+- **Logique pure dans `Source/Isekai.Simulation`**, sans aucune référence à Godot.
   `Scripts/` = affichage, interface, services liés au moteur.
 - **Piloté par les données** : cartes, armes, monstres en ressources `.tres`, pas en dur.
 - **Composition** plutôt qu'héritage profond ; classes parentes seulement pour ce qui est vraiment commun.
@@ -32,7 +32,7 @@ Scripts Windows prêts à l'emploi dans `Tools/` (le chemin de Godot est défini
 
 Équivalents manuels :
 
-- Compiler : `dotnet build Issekai.sln` · Tester : `dotnet test`
+- Compiler : `dotnet build Isekai.sln` · Tester : `dotnet test`
 - Godot : `C:\Users\tophe\Documents\GODOT\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe`
   - Importer : `<godot> --headless --path . --import`, puis compiler avec `dotnet build`
     (éviter `--build-solutions --quit` : il reste parfois bloqué sans se fermer).
@@ -44,5 +44,5 @@ Scripts Windows prêts à l'emploi dans `Tools/` (le chemin de Godot est défini
 ## Avant de terminer une tâche
 
 1. `Tools\verifier.bat auto` entièrement au vert (build sans avertissement, tests, lancement sans erreur).
-2. Ajouter des tests pour toute nouvelle logique de `Issekai.Simulation`.
+2. Ajouter des tests pour toute nouvelle logique de `Isekai.Simulation`.
 3. Commit Git avec un message clair, en français.

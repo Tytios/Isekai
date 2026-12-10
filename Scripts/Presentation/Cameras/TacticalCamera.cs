@@ -1,7 +1,7 @@
 using Godot;
-using Issekai.Core;
+using Isekai.Core;
 
-namespace Issekai.Presentation.Cameras;
+namespace Isekai.Presentation.Cameras;
 
 /// <summary>
 /// Caméra tactique vue de dessus, inspirée de For the King / Dofus : déplacement au clavier,

@@ -1,7 +1,7 @@
 using Godot;
-using Issekai.Simulation.Common;
+using Isekai.Simulation.Common;
 
-namespace Issekai.Core;
+namespace Isekai.Core;
 
 /// <summary>
 /// Gestionnaire de scènes : charge les scènes en arrière-plan puis les affiche.

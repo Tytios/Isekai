@@ -6,7 +6,7 @@ rem Option : lancer-jeu.bat exploration   -> demarre directement dans le bac a s
 call "%~dp0godot-path.bat"
 pushd "%PROJECT_DIR%"
 "%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" --import || goto :erreur
-dotnet build Issekai.sln -nologo -v q || goto :erreur
+dotnet build Isekai.sln -nologo -v q || goto :erreur
 set "EXTRA="
 if /I "%~1"=="exploration" set "EXTRA=-- --start=Exploration"
 "%GODOT%" --path "%PROJECT_DIR%" %EXTRA%

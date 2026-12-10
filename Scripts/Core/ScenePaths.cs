@@ -1,4 +1,4 @@
-namespace Issekai.Core;
+namespace Isekai.Core;
 
 /// <summary>
 /// Chemins des scènes principales, regroupés ici pour ne jamais écrire un chemin en dur ailleurs.

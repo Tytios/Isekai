@@ -1,7 +1,7 @@
 using Godot;
-using Issekai.Core;
+using Isekai.Core;
 
-namespace Issekai.Platform;
+namespace Isekai.Platform;
 
 /// <summary>
 /// Choisit la plateforme au démarrage : Steam si possible, sinon le mode hors ligne.

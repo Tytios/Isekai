@@ -3,15 +3,15 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Issekai", "Issekai.csproj", "{BA85A115-56B9-4EFB-BCBC-CBF0EF279EDA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Isekai", "Isekai.csproj", "{BA85A115-56B9-4EFB-BCBC-CBF0EF279EDA}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Source", "Source", "{8C5F4606-01AE-4461-941D-9C52FAF2DC55}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Issekai.Simulation", "Source\Issekai.Simulation\Issekai.Simulation.csproj", "{DAB48C20-09E7-4ABA-8E86-26B6A0F55B50}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Isekai.Simulation", "Source\Isekai.Simulation\Isekai.Simulation.csproj", "{DAB48C20-09E7-4ABA-8E86-26B6A0F55B50}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{FF821495-2838-4B7D-8D6E-9BFF02CE24FD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Issekai.Simulation.Tests", "Tests\Issekai.Simulation.Tests\Issekai.Simulation.Tests.csproj", "{C27DE5A4-930E-430B-9D23-A2D8892C72AD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Isekai.Simulation.Tests", "Tests\Isekai.Simulation.Tests\Isekai.Simulation.Tests.csproj", "{C27DE5A4-930E-430B-9D23-A2D8892C72AD}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

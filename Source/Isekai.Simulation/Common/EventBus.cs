@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Issekai.Simulation.Common;
+namespace Isekai.Simulation.Common;
 
 /// <summary>
 /// Bus d'événements typés : permet à des systèmes de communiquer sans se connaître.

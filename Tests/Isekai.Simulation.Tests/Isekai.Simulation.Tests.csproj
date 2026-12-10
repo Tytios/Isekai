@@ -4,7 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <RootNamespace>Issekai.Simulation.Tests</RootNamespace>
+    <RootNamespace>Isekai.Simulation.Tests</RootNamespace>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
 
@@ -15,6 +15,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../Source/Issekai.Simulation/Issekai.Simulation.csproj" />
+    <ProjectReference Include="../../Source/Isekai.Simulation/Isekai.Simulation.csproj" />
   </ItemGroup>
 </Project>

@@ -1,4 +1,4 @@
-namespace Issekai.Core;
+namespace Isekai.Core;
 
 /// <summary>
 /// États globaux du jeu. Chaque état est implémenté par une classe de

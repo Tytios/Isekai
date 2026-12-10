@@ -1,14 +1,14 @@
 <Project Sdk="Godot.NET.Sdk/4.7.2">
   <!--
     Projet C# principal du jeu (côté Godot : services, affichage, interface).
-    La logique pure (règles, simulation) vit dans Source/Issekai.Simulation,
+    La logique pure (règles, simulation) vit dans Source/Isekai.Simulation,
     une bibliothèque sans dépendance à Godot, référencée ci-dessous.
     Les réglages communs (nullable, version du langage…) sont dans Directory.Build.props.
   -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
-    <RootNamespace>Issekai</RootNamespace>
+    <RootNamespace>Isekai</RootNamespace>
   </PropertyGroup>
 
   <!--
@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="Source/Issekai.Simulation/Issekai.Simulation.csproj" />
+    <ProjectReference Include="Source/Isekai.Simulation/Isekai.Simulation.csproj" />
   </ItemGroup>
 
   <!--

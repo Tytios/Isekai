@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
-using Issekai.Core;
+using Isekai.Core;
 using Steamworks;
 
-namespace Issekai.Platform;
+namespace Isekai.Platform;
 
 /// <summary>
 /// Implémentation Steam de <see cref="IPlatformService"/>, basée sur Steamworks.NET.

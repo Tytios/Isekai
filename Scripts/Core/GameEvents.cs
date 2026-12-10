@@ -1,4 +1,4 @@
-namespace Issekai.Core;
+namespace Isekai.Core;
 
 // Catalogue des événements globaux publiés sur Game.Events.
 // Exception volontaire à la règle « une classe par fichier » : ce sont de simples messages

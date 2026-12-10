@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Issekai"
+config/name="Isekai"
 config/description="RPG tactique au tour par tour sur grille hexagonale (nom de code)."
 run/main_scene="res://Scenes/Boot.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
@@ -29,7 +29,7 @@ window/stretch/aspect="expand"
 
 [dotnet]
 
-project/assembly_name="Issekai"
+project/assembly_name="Isekai"
 
 [rendering]
 

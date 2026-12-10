@@ -13,10 +13,10 @@ echo === 1/4 Import des ressources par Godot ===
 rem Compilation par dotnet uniquement : la compilation par Godot (--build-solutions --quit)
 rem reste parfois bloquee sans jamais se fermer.
 echo === 2/4 Compilation de la solution ===
-dotnet build Issekai.sln -nologo -v q || goto :erreur
+dotnet build Isekai.sln -nologo -v q || goto :erreur
 
 echo === 3/4 Tests ===
-dotnet test Tests\Issekai.Simulation.Tests\Issekai.Simulation.Tests.csproj -nologo -v q || goto :erreur
+dotnet test Tests\Isekai.Simulation.Tests\Isekai.Simulation.Tests.csproj -nologo -v q || goto :erreur
 
 echo === 4/4 Lancement court (exploration, sans fenetre) ===
 "%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" --quit-after 300 -- --start=Exploration || goto :erreur

@@ -1,4 +1,4 @@
-# Issekaï (nom de code)
+# Isekai (nom de code)
 
 RPG tactique au tour par tour, en 3D low poly, sur grille hexagonale. Progression lente et
 sans classe, combat à base de deck de cartes, monde persistant, jouable seul ou à deux (Steam).
@@ -48,13 +48,13 @@ dotnet test
 ## Structure
 
 ```
-Issekai/
+Isekai/
 ├─ Scripts/                 Code C# côté Godot (services, affichage, interface)
 │  ├─ Core/                 Game (point d'entrée), services, scènes, états du jeu, entrées
 │  ├─ Platform/             Steam et mode hors ligne, derrière IPlatformService
 │  └─ Presentation/         Interface, caméra, affichage du monde
-├─ Source/Issekai.Simulation/   Logique pure, SANS Godot (règles, grille hexagonale…)
-├─ Tests/Issekai.Simulation.Tests/   Tests automatiques de la logique
+├─ Source/Isekai.Simulation/   Logique pure, SANS Godot (règles, grille hexagonale…)
+├─ Tests/Isekai.Simulation.Tests/   Tests automatiques de la logique
 ├─ Scenes/                  Scènes Godot (.tscn)
 ├─ Data/                    Données de jeu (.tres) : cartes, armes, monstres…
 ├─ Assets/                  Modèles, textures, musique, sons, polices, illustrations de cartes
@@ -64,7 +64,7 @@ Issekai/
 └─ CREDITS.md               Registre des ressources tierces et de leurs licences
 ```
 
-**Règle d'or de l'architecture** : les règles du jeu vivent dans `Source/Issekai.Simulation`,
+**Règle d'or de l'architecture** : les règles du jeu vivent dans `Source/Isekai.Simulation`,
 sans aucune dépendance à Godot. Elles tournent ainsi sur le serveur dédié et dans les tests.
 `Scripts/` ne fait qu'afficher cet état et transmettre les actions du joueur.
 

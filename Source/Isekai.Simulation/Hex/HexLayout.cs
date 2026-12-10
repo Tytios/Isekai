@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 
-namespace Issekai.Simulation.Hex;
+namespace Isekai.Simulation.Hex;
 
 /// <summary>
 /// Conversion entre cases hexagonales et positions dans le monde, sur le plan horizontal.

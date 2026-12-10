@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Godot;
-using Issekai.Platform;
-using Issekai.Simulation.Common;
+using Isekai.Platform;
+using Isekai.Simulation.Common;
 
-namespace Issekai.Core;
+namespace Isekai.Core;
 
 /// <summary>
 /// Point d'entrée unique du jeu (autoload Godot « Game »). Crée, met à jour et arrête
@@ -59,7 +59,7 @@ public partial class Game : Node
 
     public override void _Ready()
     {
-        Log.Info(LogCategory, $"Démarrage d'Issekai (Godot {Engine.GetVersionInfo()["string"]}).");
+        Log.Info(LogCategory, $"Démarrage d'Isekai (Godot {Engine.GetVersionInfo()["string"]}).");
         InputActions.RegisterDefaults();
 
         Platform = AddService(PlatformServiceFactory.Create());

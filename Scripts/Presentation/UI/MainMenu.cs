@@ -1,7 +1,7 @@
 using Godot;
-using Issekai.Core;
+using Isekai.Core;
 
-namespace Issekai.Presentation.UI;
+namespace Isekai.Presentation.UI;
 
 /// <summary>
 /// Menu principal : affiche la plateforme et le joueur, et lance l'exploration ou quitte.

@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-namespace Issekai.Core.States;
+namespace Isekai.Core.States;
 
 /// <summary>
 /// Démarrage du jeu. Les services sont déjà initialisés par <see cref="Game"/> ;

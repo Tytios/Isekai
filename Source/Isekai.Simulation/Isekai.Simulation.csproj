@@ -5,10 +5,10 @@
   -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
-    <RootNamespace>Issekai.Simulation</RootNamespace>
+    <RootNamespace>Isekai.Simulation</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="Issekai.Simulation.Tests" />
+    <InternalsVisibleTo Include="Isekai.Simulation.Tests" />
   </ItemGroup>
 </Project>

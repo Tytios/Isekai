@@ -1,6 +1,6 @@
 using Godot;
 
-namespace Issekai.Core;
+namespace Isekai.Core;
 
 /// <summary>
 /// Noms des actions d'entrée du jeu et leurs touches par défaut.

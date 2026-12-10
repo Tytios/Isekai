@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Issekai.Simulation.Hex;
+namespace Isekai.Simulation.Hex;
 
 /// <summary>
 /// Coordonnée d'une case hexagonale, en coordonnées <b>axiales</b> (Q, R).

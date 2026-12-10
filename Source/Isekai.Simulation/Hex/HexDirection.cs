@@ -1,4 +1,4 @@
-namespace Issekai.Simulation.Hex;
+namespace Isekai.Simulation.Hex;
 
 /// <summary>
 /// Les 6 directions d'une grille hexagonale « pointe en haut », dans le sens antihoraire

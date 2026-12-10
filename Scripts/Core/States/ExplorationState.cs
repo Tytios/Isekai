@@ -1,4 +1,4 @@
-namespace Issekai.Core.States;
+namespace Isekai.Core.States;
 
 /// <summary>
 /// Exploration du monde. Pour l'instant, affiche le bac à sable hexagonal qui sert à valider

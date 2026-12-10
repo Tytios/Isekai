@@ -1,4 +1,4 @@
-namespace Issekai.Simulation.Common;
+namespace Isekai.Simulation.Common;
 
 /// <summary>
 /// Un état d'une <see cref="StateMachine{TStateId}"/> : état global du jeu, phase d'un tour
