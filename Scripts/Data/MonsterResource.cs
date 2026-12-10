@@ -48,6 +48,15 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.Range, "0,10")]
     public int WanderRadius { get; set; } = 2;
 
+    /// <summary>Carte de compétence rare que le monstre peut lâcher en mourant (§7.1).</summary>
+    [ExportGroup("Butin")]
+    [Export]
+    public CardResource? SkillCard { get; set; }
+
+    /// <summary>Chance d'obtenir la carte (0,05 = 5 %) : très rare.</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")]
+    public float SkillDropChance { get; set; } = 0.05f;
+
     [ExportGroup("Affichage")]
     [Export]
     public UnitVisualResource? Visual { get; set; }

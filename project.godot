@@ -27,13 +27,13 @@ window/size/viewport_height=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
-[gui]
-
-theme/custom="res://Assets/UI/isekai_theme.tres"
-
 [dotnet]
 
 project/assembly_name="Isekai"
+
+[gui]
+
+theme/custom="res://Assets/UI/isekai_theme.tres"
 
 [rendering]
 

@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="MonsterResource" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="MonsterResource" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="1_monster"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Quaternius/monstre_slime_vert.glb" id="3_model"]
 [ext_resource type="Resource" path="res://Data/Cards/slime_slam.tres" id="4_card_a"]
 [ext_resource type="Resource" path="res://Data/Cards/slime_spit.tres" id="5_card_b"]
+[ext_resource type="Resource" path="res://Data/Cards/skill_acid_spit.tres" id="6_skill"]
 
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("2_visual")
@@ -32,4 +33,6 @@ StatusPreference = 8
 PerceptionRange = 2
 AvoidLevelGap = 6
 WanderRadius = 2
+SkillCard = ExtResource("6_skill")
+SkillDropChance = 0.03
 Visual = SubResource("visual")

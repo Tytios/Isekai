@@ -113,6 +113,8 @@ public partial class WorldController : Node3D
     private int _levelUpHeal;
     private Stamina _stamina = null!;
     private FogOfWar _fog = null!;
+    private readonly List<SkillDrop> _skillDrops = new();
+    private float? _dropChanceOverride;
 
     /// <summary>Un monstre présent dans le monde.</summary>
     private sealed class WorldMonster
@@ -294,6 +296,20 @@ public partial class WorldController : Node3D
         }
 
         _progress = new HeroProgress(Progression.ToRules(), Hero.Level, Hero.WeaponCards.Select(c => c.Id), Hero.Deck.Select(c => c.Id));
+
+        // Cartes de compétence rares que lâchent les monstres de la zone (§7.1).
+        foreach (MonsterResource monster in Spawns.Select(s => s.Monster).OfType<MonsterResource>().Distinct())
+        {
+            if (monster.SkillCard is { } skill)
+            {
+                foreach (CardResource card in skill.WithEvolutions())
+                {
+                    _cardsById[card.Id] = card;
+                }
+
+                _skillDrops.Add(new SkillDrop(monster.Id, skill.Id, monster.SkillDropChance));
+            }
+        }
     }
 
     private void SetUpCamp()
@@ -366,6 +382,13 @@ public partial class WorldController : Node3D
         {
             _stamina.Spend(_stamina.Current - stamina);
             RefreshExplorationHud();
+        }
+
+        // « --drop-chance=1 » : chaque monstre tué lâche sa carte de compétence (tests).
+        if (args.FirstOrDefault(a => a.StartsWith("--drop-chance=", System.StringComparison.Ordinal)) is { } dropArg
+            && float.TryParse(dropArg["--drop-chance=".Length..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float dropChance))
+        {
+            _dropChanceOverride = dropChance;
         }
 
         if (args.Contains("--camp"))
@@ -663,6 +686,13 @@ public partial class WorldController : Node3D
         Log.Info(LogCategory, $"XP : personnage +{rewards.CharacterXp}, cartes {string.Join(", ", rewards.Cards.Select(kv => $"{kv.Key} +{kv.Value.Xp}"))}.");
 
         var lines = new List<string>();
+        // Carte de compétence rare (§7.1) : annoncée en premier, à la manière du « système ».
+        foreach (string skillId in SkillDrops.Roll(session, hero, _skillDrops.Select(d => _dropChanceOverride is { } chance ? d with { Chance = chance } : d), _progress, _random))
+        {
+            Log.Info(LogCategory, $"Compétence rare obtenue : {skillId}.");
+            lines.Add($"[ SYSTÈME ]  Vous avez acquis la compétence {CardName(skillId).ToUpperInvariant()} !\nÀ placer dans le deck au feu de camp.\n");
+        }
+
         if (rewards.CharacterXp > 0)
         {
             lines.Add($"+{rewards.CharacterXp} XP");

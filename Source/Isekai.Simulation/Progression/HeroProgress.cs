@@ -68,6 +68,22 @@ public sealed class HeroProgress
         return progress;
     }
 
+    /// <summary>
+    /// Ajoute une carte à la collection (carte de compétence obtenue, §7.1). Elle n'entre pas
+    /// dans le deck : on la place au feu de camp.
+    /// </summary>
+    /// <returns>Faux si la carte était déjà possédée.</returns>
+    public bool TryAddToCollection(string cardId)
+    {
+        if (string.IsNullOrEmpty(cardId) || _collection.Contains(cardId))
+        {
+            return false;
+        }
+
+        _collection.Add(cardId);
+        return true;
+    }
+
     /// <summary>Remplace le deck. Refusé s'il est trop grand, vide, ou contient une carte hors collection ou en double.</summary>
     public bool TrySetDeck(IReadOnlyCollection<string> deck)
     {

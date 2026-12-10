@@ -72,6 +72,7 @@ Ce sont les attaques, sorts et techniques utilisables en combat.
   - Une arme secondaire ou un bouclier remplace une partie de ces cartes. Exemple : équiper un bouclier remplace 3 des 6 cartes de l'épée par 3 cartes de bouclier (Parade, Coup de bouclier, Garde…).
   - À décider : quelles 3 cartes de l'arme sont remplacées (fixé par l'arme, ou au choix du joueur) ?
 - **Monstres (décidé)** : les drops très rares sur les monstres sont des cartes de compétence, qu'on peut mettre dans son deck. Elles doivent être puissantes et marquantes, dans l'esprit des cartes de Ragnarok. Esprit isekai : « Vous avez acquis la compétence Hurlement ! »
+  - Prototype : le slime peut lâcher Crachat acide (3 %), le loup Hurlement (5 %). Un tirage par monstre tué, jamais deux fois la même carte ; la carte rejoint la collection et se place dans le deck au feu de camp. Réglable dans la ressource de chaque monstre (groupe « Butin »).
 - **Évolution** : une carte qui a assez d'expérience évolue en une autre (voir 7.2).
 
 **Cartes génériques (décidé)** : les cartes ne sont pas liées à un objet précis mais à un type d'arme (épée à une main, bouclier, arc…). Coup droit est la même carte pour toutes les épées à une main, et son XP est conservée quand on change d'épée.

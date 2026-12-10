@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="2_damage"]
+[ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="3_status"]
+[ext_resource type="Resource" path="res://Data/Cards/status_spit.tres" id="4_spit"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("2_damage")
+Amount = 4
+AmountPerLevel = 1
+IgnoresBlock = false
+
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("3_status")
+StatusCard = ExtResource("4_spit")
+Destination = 0
+Count = 1
+
+[resource]
+script = ExtResource("1_card")
+Id = "skill_acid_spit"
+Name = "Crachat acide"
+Description = "Compétence rare (slime). Une gelée corrosive à 2 ou 3 cases : {dmg} dégâts, et impose Crachat."
+Kind = 0
+Targeting = 0
+Cost = 3
+MinRange = 2
+MaxRange = 3
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+Effects = [SubResource("effect_1"), SubResource("effect_2")]
+AnimationName = "Melee_1H_Attack_Slice_Horizontal"
+DelayedAnimationName = ""

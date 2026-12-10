@@ -41,6 +41,7 @@ Ou à la main :
 | `--camp` | Développement : ouvre le feu de camp dès l'arrivée en exploration |
 | `--card-xp=50` | Développement : donne cette XP à chaque carte (tester niveaux et évolutions) |
 | `--stamina=25` | Développement : fixe l'endurance du héros (tester les paliers de fatigue) |
+| `--drop-chance=1` | Développement : chance de butin des cartes de compétence rares (1 = toujours) |
 
 ## Tests
 
