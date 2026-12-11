@@ -89,12 +89,20 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 
+[node name="ContinueButton" type="Button" parent="Center/Layout/Window/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+tooltip_text = "Reprend la partie sauvegardée."
+text = "CONTINUER"
+
 [node name="PlayButton" type="Button" parent="Center/Layout/Window/Content"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
-tooltip_text = "Ouvre le bac à sable hexagonal."
-text = "EXPLORER"
+tooltip_text = "Commence une nouvelle partie dans le bac à sable hexagonal.
+Elle remplacera la partie sauvegardée."
+text = "NOUVELLE PARTIE"
 
 [node name="QuitButton" type="Button" parent="Center/Layout/Window/Content"]
 unique_name_in_owner = true

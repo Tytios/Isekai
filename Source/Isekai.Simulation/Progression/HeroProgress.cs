@@ -34,6 +34,34 @@ public sealed class HeroProgress
         _deck = deck.Distinct().Where(_collection.Contains).Take(DeckSlots).ToList();
     }
 
+    /// <summary>
+    /// Reconstruit une progression sauvegardée. Le niveau du personnage et celui des cartes sont
+    /// recalculés depuis l'XP (jamais en dessous du niveau sauvegardé pour le personnage).
+    /// </summary>
+    /// <param name="rules">Règles de progression actuelles.</param>
+    /// <param name="save">Données sauvegardées.</param>
+    public static HeroProgress FromSave(ProgressionRules rules, Saves.HeroSave save)
+    {
+        var progress = new HeroProgress(rules, 1, save.Collection, Array.Empty<string>());
+        progress.Xp = Math.Max(0, save.Xp);
+        progress.Level = Math.Max(Math.Max(1, save.Level), ProgressionRules.LevelFor(progress.Xp, rules.CharacterLevelThresholds));
+        foreach (Saves.CardSave card in save.Cards.Where(c => progress._collection.Contains(c.Id)))
+        {
+            CardProgress state = progress.Card(card.Id);
+            state.Xp = Math.Max(0, card.Xp);
+            state.Uses = Math.Max(0, card.Uses);
+            state.Level = ProgressionRules.LevelFor(state.Xp, rules.CardLevelThresholds);
+        }
+
+        // Deck invalide (cartes disparues des données, trop de cartes) : on garde ce qui est valable.
+        if (!progress.TrySetDeck(save.Deck))
+        {
+            progress._deck.AddRange(save.Deck.Distinct().Where(progress._collection.Contains).Take(progress.DeckSlots));
+        }
+
+        return progress;
+    }
+
     public ProgressionRules Rules { get; }
 
     public int Level { get; private set; }

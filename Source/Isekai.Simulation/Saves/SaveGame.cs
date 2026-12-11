@@ -1,0 +1,129 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Isekai.Simulation.Hex;
+using Isekai.Simulation.Progression;
+
+namespace Isekai.Simulation.Saves;
+
+/// <summary>
+/// Contenu d'une sauvegarde : tout ce qui doit survivre à la fermeture du jeu.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Ce sont de simples données (pas de règles) : elles passent telles quelles en JSON. Plus tard,
+/// le serveur (local en solo, dédié en multi, §12) en sera le gardien ; le format restera le même.
+/// </para>
+/// <para>
+/// Le numéro de <see cref="Version"/> permet de faire évoluer le format : une sauvegarde d'une
+/// version plus récente que le jeu est refusée plutôt que lue à moitié.
+/// </para>
+/// </remarks>
+public sealed record SaveGame
+{
+    /// <summary>Version actuelle du format.</summary>
+    public const int CurrentVersion = 1;
+
+    public int Version { get; init; } = CurrentVersion;
+
+    /// <summary>Date de l'enregistrement (UTC), affichée dans le menu.</summary>
+    public DateTime SavedAtUtc { get; init; }
+
+    public HeroSave Hero { get; init; } = new();
+
+    public WorldSave World { get; init; } = new();
+}
+
+/// <summary>État du héros.</summary>
+public sealed record HeroSave
+{
+    public int Level { get; init; } = 1;
+
+    public int Xp { get; init; }
+
+    public int Hp { get; init; }
+
+    public int Stamina { get; init; }
+
+    /// <summary>Dalle du monde où se trouve le héros.</summary>
+    public int CellQ { get; init; }
+
+    public int CellR { get; init; }
+
+    public List<string> Collection { get; init; } = new();
+
+    public List<string> Deck { get; init; } = new();
+
+    public List<CardSave> Cards { get; init; } = new();
+
+    [JsonIgnore]
+    public HexCoord Cell => new(CellQ, CellR);
+}
+
+/// <summary>Progression d'une carte.</summary>
+public sealed record CardSave(string Id, int Xp, int Level, int Uses);
+
+/// <summary>État du monde.</summary>
+public sealed record WorldSave
+{
+    /// <summary>Monstres vaincus (clés d'apparition), qui ne reviennent pas au chargement.</summary>
+    public List<string> DefeatedSpawns { get; init; } = new();
+}
+
+/// <summary>Lecture et écriture des sauvegardes en JSON, et passage depuis/vers les objets du jeu.</summary>
+public static class SaveCodec
+{
+    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+
+    public static string ToJson(SaveGame save) => JsonSerializer.Serialize(save, Options);
+
+    /// <summary>
+    /// Lit une sauvegarde. Renvoie <c>null</c> (sans lever d'exception) si le texte est abîmé ou
+    /// vient d'une version plus récente du jeu : le menu proposera alors une nouvelle partie.
+    /// </summary>
+    public static SaveGame? FromJson(string json)
+    {
+        try
+        {
+            SaveGame? save = JsonSerializer.Deserialize<SaveGame>(json, Options);
+            return save is null || save.Version > SaveGame.CurrentVersion ? null : save;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Photographie de la progression du héros.</summary>
+    /// <param name="progress">Progression (niveau, cartes, deck).</param>
+    /// <param name="hp">PV actuels.</param>
+    /// <param name="stamina">Endurance actuelle.</param>
+    /// <param name="cell">Dalle du monde.</param>
+    public static HeroSave Capture(HeroProgress progress, int hp, int stamina, HexCoord cell) => new()
+    {
+        Level = progress.Level,
+        Xp = progress.Xp,
+        Hp = hp,
+        Stamina = stamina,
+        CellQ = cell.Q,
+        CellR = cell.R,
+        Collection = progress.Collection.ToList(),
+        Deck = progress.Deck.ToList(),
+        Cards = progress.Collection
+            .Select(id => progress.Card(id))
+            .Where(c => c.Xp > 0 || c.Uses > 0)
+            .Select(c => new CardSave(c.CardId, c.Xp, c.Level, c.Uses))
+            .ToList(),
+    };
+
+    /// <summary>
+    /// Reconstruit la progression du héros. Les niveaux sont recalculés depuis l'XP avec les règles
+    /// actuelles : si les seuils changent entre deux versions, la sauvegarde suit.
+    /// </summary>
+    public static HeroProgress Restore(ProgressionRules rules, HeroSave save) => HeroProgress.FromSave(rules, save);
+
+    /// <summary>Clé stable d'une apparition de monstre (son type et sa dalle de départ).</summary>
+    public static string SpawnKey(string monsterId, HexCoord home) => $"{monsterId}@{home.Q},{home.R}";
+}

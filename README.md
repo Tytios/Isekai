@@ -44,6 +44,7 @@ Ou à la main :
 | `--stamina=25` | Développement : fixe l'endurance du héros (tester les paliers de fatigue) |
 | `--drop-chance=1` | Développement : chance de butin des cartes de compétence rares (1 = toujours) |
 | `--hold=move_back` | Développement : maintient une touche d'action (tester le déplacement au clavier) |
+| `--save-slot=essai` | Développement : sauvegarde et reprise dans un emplacement de test (sans toucher la vraie partie) |
 
 ## Tests
 

@@ -11,6 +11,7 @@ using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
+using Isekai.Simulation.Saves;
 using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
@@ -135,6 +136,12 @@ public partial class WorldController : Node3D
     private const float CampObstacleRadius = 3.5f;
     private readonly List<SkillDrop> _skillDrops = new();
     private float? _dropChanceOverride;
+    private readonly HashSet<string> _defeatedSpawns = new();
+    private SaveService _saves = null!;
+    private double _nextAutoSaveAt;
+
+    /// <summary>Délai minimal (s) entre deux sauvegardes automatiques pendant la marche.</summary>
+    private const double WalkAutoSaveInterval = 10.0;
 
     /// <summary>Un monstre présent dans le monde.</summary>
     private sealed class WorldMonster
@@ -144,6 +151,9 @@ public partial class WorldController : Node3D
         public required UnitView View { get; init; }
 
         public required HexCoord Home { get; init; }
+
+        /// <summary>Clé de l'apparition (type et repaire), pour la sauvegarde.</summary>
+        public string SpawnKey => SaveCodec.SpawnKey(Data.Id, Home);
 
         public HexCoord Cell { get; set; }
 
@@ -167,6 +177,8 @@ public partial class WorldController : Node3D
 
         _heroCell = HexCoord.Zero;
         _heroHp = MaxHeroHp;
+        _saves = Game.Instance.Saves;
+        LoadSave();
         _heroView = UnitView.Create(Hero.Visual!, "Hero");
         AddChild(_heroView);
         _heroView.GlobalPosition = Grid.CellToWorld(_heroCell);
@@ -180,6 +192,11 @@ public partial class WorldController : Node3D
             }
 
             var cell = new HexCoord(spawn.Cell.X, spawn.Cell.Y);
+            if (_defeatedSpawns.Contains(SaveCodec.SpawnKey(spawn.Monster.Id, cell)))
+            {
+                continue;
+            }
+
             UnitView view = UnitView.Create(spawn.Monster.Visual, spawn.Monster.Id);
             AddChild(view);
             view.GlobalPosition = Grid.CellToWorld(cell);
@@ -283,6 +300,7 @@ public partial class WorldController : Node3D
             _heroCell = next;
             _heroStepTarget = null;
             RefreshFog();
+            SaveIfDue();
             if (_stamina.WalkStep())
             {
                 RefreshExplorationHud();
@@ -379,6 +397,7 @@ public partial class WorldController : Node3D
     {
         _heroCell = cell;
         RefreshFog();
+        SaveIfDue();
         if (_stamina.WalkStep())
         {
             RefreshExplorationHud();
@@ -393,6 +412,55 @@ public partial class WorldController : Node3D
     // ───────────────────────────── Feu de camp ─────────────────────────────
 
     private int MaxHeroHp => Hero.MaxHp + _progress.BonusHp;
+
+    // ───────────────────────────── Sauvegarde ─────────────────────────────
+
+    /// <summary>Reprend la partie choisie au menu (sinon : nouvelle partie, rien à faire).</summary>
+    private void LoadSave()
+    {
+        if (_saves.TakePendingLoad() is not { } save)
+        {
+            return;
+        }
+
+        _progress = SaveCodec.Restore(Progression.ToRules(), save.Hero);
+        _stamina = new Stamina(Fatigue.ToRules(), save.Hero.Stamina);
+        _heroHp = System.Math.Clamp(save.Hero.Hp, 1, MaxHeroHp);
+        // Le monde peut changer entre deux versions : une dalle devenue impraticable renvoie au départ.
+        _heroCell = _map.IsWalkable(save.Hero.Cell) && save.Hero.Cell != _camp ? save.Hero.Cell : HexCoord.Zero;
+        _defeatedSpawns.UnionWith(save.World.DefeatedSpawns);
+        Log.Info(LogCategory, $"Partie reprise : niveau {_progress.Level}, {_progress.Collection.Count} cartes, {_defeatedSpawns.Count} monstre(s) vaincu(s).");
+    }
+
+    /// <summary>
+    /// Sauvegarde automatique (après un combat, au camp, en marchant, en quittant). Pendant un
+    /// combat, c'est l'état d'avant le combat qui est écrit : quitter en plein combat revient à fuir.
+    /// </summary>
+    private void SaveNow()
+    {
+        if (_progress is null || !_saves.IsActive)
+        {
+            return;
+        }
+
+        _nextAutoSaveAt = _time + WalkAutoSaveInterval;
+        _saves.Write(new SaveGame
+        {
+            Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _heroCell),
+            World = new WorldSave { DefeatedSpawns = _defeatedSpawns.Order().ToList() },
+        });
+    }
+
+    /// <summary>En marchant : une sauvegarde au plus toutes les <see cref="WalkAutoSaveInterval"/> secondes.</summary>
+    private void SaveIfDue()
+    {
+        if (_time >= _nextAutoSaveAt)
+        {
+            SaveNow();
+        }
+    }
+
+    public override void _ExitTree() => SaveNow();
 
     /// <summary>Progression du héros : cartes de l'arme (et leurs évolutions), deck de départ.</summary>
     private void SetUpProgression()
@@ -433,6 +501,7 @@ public partial class WorldController : Node3D
         {
             Log.Info(LogCategory, $"Départ du camp, deck : {string.Join(", ", _progress.Deck)}.");
             RefreshExplorationHud();
+            SaveNow();
         };
     }
 
@@ -468,6 +537,7 @@ public partial class WorldController : Node3D
             _stamina.RestAtCamp();
             Log.Info(LogCategory, $"Repos au camp : endurance {_stamina.Current} / {_stamina.Max}.");
             RefreshExplorationHud();
+            SaveNow();
         });
     }
 
@@ -747,6 +817,12 @@ public partial class WorldController : Node3D
             monster.Hp = combatant.Hp;
             if (!combatant.IsAlive || combatant.HasFled)
             {
+                // Un monstre tué ne revient pas ; un fuyard reviendra au prochain chargement.
+                if (!combatant.IsAlive)
+                {
+                    _defeatedSpawns.Add(monster.SpawnKey);
+                }
+
                 _monsters.Remove(monster);
                 monster.View.QueueFree();
             }
@@ -789,6 +865,7 @@ public partial class WorldController : Node3D
         CameraRig.ZoomTo(ExplorationZoom);
         RefreshFog();
         RefreshExplorationHud();
+        SaveNow();
     }
 
     private void RefreshExplorationHud()
