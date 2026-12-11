@@ -52,6 +52,11 @@ public partial class CombatController : Node
     private static readonly Color ReachColor = new(0.247f, 0.663f, 1f, 0.12f);
     private static readonly Color PathColor = new(0.498f, 0.816f, 1f, 0.5f);
     private static readonly Color StartChoiceColor = new(0.247f, 0.663f, 1f, 0.35f);
+
+    // Couleurs des intentions ennemies (charte : Braise, Améthyste, Halo).
+    private static readonly Color IntentAttackColor = new(1f, 0.302f, 0.369f);
+    private static readonly Color IntentStatusColor = new(0.69f, 0.56f, 1f);
+    private static readonly Color IntentOtherColor = new(0.498f, 0.816f, 1f);
     private static readonly Color RangeColor = new(1f, 0.302f, 0.369f, 0.14f);
     private static readonly Color TargetColor = new(1f, 0.302f, 0.369f, 0.55f);
 
@@ -93,6 +98,9 @@ public partial class CombatController : Node
     /// quand le combat se termine.
     /// </summary>
     public Func<CombatSession, string?>? OutcomeDetails { get; set; }
+
+    /// <summary>Portrait de chaque monstre, pour la liste des ennemis (à donner avant <see cref="Begin"/>).</summary>
+    public IReadOnlyDictionary<Combatant, Texture2D> Portraits { get; set; } = new Dictionary<Combatant, Texture2D>();
 
     /// <summary>Lance le combat. Les vues des combattants doivent déjà être placées sur leurs cases.</summary>
     /// <param name="session">Combat prêt, pas encore commencé.</param>
@@ -629,9 +637,40 @@ public partial class CombatController : Node
     {
         _hud.SetEnemies(_session.EnemiesOf(_hero).Select(e =>
         {
-            string intent = e.Prepared is not null ? "   ·   PRÉPARE UN COUP" : e.IsFleeing ? "   ·   FUIT" : string.Empty;
-            return $"{e.Name}  niv. {e.Level}   PV {e.Hp}/{e.MaxHp}{intent}";
+            Portraits.TryGetValue(e, out Texture2D? portrait);
+            (string intent, Texture2D? art, Color color) = DescribeIntent(e);
+            return new CombatHud.EnemyRow(portrait, $"{e.Name}  niv. {e.Level}   PV {e.Hp}/{e.MaxHp}", intent, art, color);
         }));
+    }
+
+    /// <summary>
+    /// Texte de l'intention d'un ennemi (voir <see cref="MonsterBrain.Intent"/>) : la carte annoncée
+    /// et ses dégâts estimés, moral compris. Couleur : rouge pour une attaque, violet pour un
+    /// statut, bleu pour le reste.
+    /// </summary>
+    private (string Text, Texture2D? Art, Color Color) DescribeIntent(Combatant enemy)
+    {
+        if (enemy.IsFleeing)
+        {
+            return ("FUIT LE COMBAT", null, IntentOtherColor);
+        }
+
+        MonsterIntent intent = MonsterBrain.Intent(_session, enemy);
+        Texture2D? art = intent.Card is { } card && _cardData.TryGetValue(card, out CardResource? data) ? data.Illustration : null;
+        string name = intent.Card?.Name.ToUpperInvariant() ?? string.Empty;
+        int damage = intent.Card?.Effects.OfType<DamageEffect>().Sum(d => d.Amount) ?? 0;
+        string damageText = damage > 0 && intent.Target is { } target ? $" · {_session.PreviewDamage(enemy, target, damage)} DÉGÂTS" : string.Empty;
+
+        return intent.Kind switch
+        {
+            MonsterIntentKind.Attack => ($"VA FRAPPER : {name}{damageText}", art, IntentAttackColor),
+            MonsterIntentKind.Debuff => ($"VA IMPOSER : {name}", art, IntentStatusColor),
+            MonsterIntentKind.Prepared => ($"COUP PRÉPARÉ : {name}{damageText}", art, IntentAttackColor),
+            MonsterIntentKind.Skill => ($"VA JOUER : {name}", art, IntentOtherColor),
+            MonsterIntentKind.Dodge => ("VA ESQUIVER TON COUP PRÉPARÉ", null, IntentOtherColor),
+            MonsterIntentKind.Flee => ("CHERCHE À FUIR", null, IntentOtherColor),
+            _ => ("S'APPROCHE", null, IntentOtherColor),
+        };
     }
 
     private void RefreshLabels()

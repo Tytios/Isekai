@@ -88,6 +88,64 @@ public static class MonsterBrain
         return closer is { } cell ? CombatDecision.MoveTo(cell) : CombatDecision.End;
     }
 
+    /// <summary>
+    /// Annonce ce que le monstre fera à son prochain tour, pour l'afficher au joueur (l'idée
+    /// des « intentions » de Slay the Spire, plan de production étape 1).
+    /// </summary>
+    /// <remarks>
+    /// Suit les mêmes priorités que <see cref="Decide"/>, mais sans exiger que ce soit son tour
+    /// et sans tenir compte de la portée ni des PD : le monstre s'approchera s'il le faut. C'est
+    /// donc une annonce, pas une promesse : si le héros s'éloigne ou le blesse entre-temps, le
+    /// monstre peut changer d'avis. Elle se base sur sa main actuelle, qui reste la même jusqu'à
+    /// son tour (elle n'est que complétée au début de celui-ci).
+    /// </remarks>
+    public static MonsterIntent Intent(CombatSession combat, Combatant self)
+    {
+        if (self.Prepared is { } strike)
+        {
+            return new MonsterIntent(MonsterIntentKind.Prepared, strike.Card, strike.Target);
+        }
+
+        if (WantsToFlee(self))
+        {
+            return new MonsterIntent(MonsterIntentKind.Flee);
+        }
+
+        if (self.Ai is { Instinct: true } && !InPack(combat, self) && PreparedThreat(combat, self) is not null)
+        {
+            return new MonsterIntent(MonsterIntentKind.Dodge);
+        }
+
+        CardDefinition? bestCard = null;
+        Combatant? bestTarget = null;
+        int bestScore = 0;
+        foreach (CardInstance card in self.Cards.Hand)
+        {
+            IEnumerable<Combatant?> targets = card.Definition.Targeting == CardTargeting.Enemy
+                ? combat.EnemiesOf(self).Cast<Combatant?>()
+                : new Combatant?[] { null };
+
+            foreach (Combatant? target in targets)
+            {
+                int score = Score(combat, self, card.Definition, target);
+                if (score > bestScore)
+                {
+                    (bestScore, bestCard, bestTarget) = (score, card.Definition, target);
+                }
+            }
+        }
+
+        if (bestCard is null)
+        {
+            return new MonsterIntent(MonsterIntentKind.Approach);
+        }
+
+        MonsterIntentKind kind = bestCard.Effects.OfType<AddStatusCardEffect>().Any()
+            ? MonsterIntentKind.Debuff
+            : bestCard.Kind == CardKind.Attack ? MonsterIntentKind.Attack : MonsterIntentKind.Skill;
+        return new MonsterIntent(kind, bestCard, bestTarget);
+    }
+
     /// <summary>Exécute une décision. Renvoie <c>false</c> si elle était illégale.</summary>
     public static bool Execute(CombatSession combat, Combatant self, CombatDecision decision) => decision.Kind switch
     {
@@ -179,7 +237,7 @@ public static class MonsterBrain
 
     private static CombatDecision? DecideDodge(CombatSession combat, Combatant self, Dictionary<HexCoord, int> reachable)
     {
-        Combatant? threat = combat.EnemiesOf(self).FirstOrDefault(e => e.Prepared?.Target == self && combat.CanTargetFrom(e.Prepared.Card, e.Position, self));
+        Combatant? threat = PreparedThreat(combat, self);
         if (threat?.Prepared is not { } strike)
         {
             return null;
@@ -194,6 +252,10 @@ public static class MonsterBrain
 
         return safe is { } cell ? CombatDecision.MoveTo(cell) : null;
     }
+
+    /// <summary>L'ennemi dont le coup préparé vise ce monstre et le toucherait d'où il est.</summary>
+    private static Combatant? PreparedThreat(CombatSession combat, Combatant self)
+        => combat.EnemiesOf(self).FirstOrDefault(e => e.Prepared?.Target == self && combat.CanTargetFrom(e.Prepared.Card, e.Position, self));
 
     private static CombatDecision? BestPlayableCard(CombatSession combat, Combatant self)
     {

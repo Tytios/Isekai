@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="MonsterResource" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="MonsterResource" load_steps=8 format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/slime.png" id="9_portrait"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="1_monster"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Quaternius/monstre_slime_vert.glb" id="3_model"]
@@ -24,6 +25,7 @@ MaterialColors = {
 script = ExtResource("1_monster")
 Id = "slime"
 Name = "Slime"
+Portrait = ExtResource("9_portrait")
 Level = 1
 MaxHp = 14
 DecisionPoints = 8

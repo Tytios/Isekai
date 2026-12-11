@@ -9,6 +9,10 @@ public partial class HeroResource : Resource
     [Export]
     public string Name { get; set; } = "Héros";
 
+    /// <summary>Portrait carré (<c>Assets/Textures/Portraits/</c>), affiché dans le panneau du héros.</summary>
+    [Export]
+    public Texture2D? Portrait { get; set; }
+
     /// <summary>Niveau de départ du personnage.</summary>
     [Export(PropertyHint.Range, "1,100")]
     public int Level { get; set; } = 1;

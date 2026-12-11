@@ -721,12 +721,18 @@ public partial class WorldController : Node3D
 
         var monsters = new List<Combatant>();
         var byCombatant = new Dictionary<Combatant, WorldMonster>();
+        var portraits = new Dictionary<Combatant, Texture2D>();
         int id = 1;
         foreach ((WorldMonster monster, HexCoord start) in fighters.Zip(monsterStarts))
         {
             var combatant = new Combatant(id++, monster.Data.Name, monster.Data.Id, Team.Monsters, monster.Data.Level, monster.Data.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), combatRandom, monster.Data.ToAiProfile(), monster.Hp);
             monster.IsMoving = false;
             views[combatant] = monster.View;
+            if (monster.Data.Portrait is { } portrait)
+            {
+                portraits[combatant] = portrait;
+            }
+
             monsters.Add(combatant);
             byCombatant[combatant] = monster;
         }
@@ -741,6 +747,7 @@ public partial class WorldController : Node3D
         _combat = new CombatController { Name = "Combat" };
         AddChild(_combat);
         _combat.Finished += finished => EndCombat(finished, hero, byCombatant);
+        _combat.Portraits = portraits;
         _combat.OutcomeDetails = finished => string.Join("\n", new[] { ApplyRewards(finished, hero), ApplyCombatFatigue(finished, hero) }.Where(text => text.Length > 0));
         List<HexCoord> startChoices = CombatArenaGenerator.StartChoices(arena, heroStart, monsterStarts, radius);
         _combat.Begin(session, _arenaGrid!, Camera, Hud, views, cardData, startChoices);
@@ -873,6 +880,7 @@ public partial class WorldController : Node3D
     {
         string xp = _progress.NextLevelXp is { } next ? $"XP {_progress.Xp} / {next}" : "XP MAX";
         string deck = string.Join(", ", _progress.Deck.Select(id => _cardsById.TryGetValue(id, out CardResource? card) ? card.Name : id));
+        Hud.SetHeroPortrait(Hero.Portrait);
         Hud.UpdateHero(Hero.Name, _progress.Level, _heroHp, MaxHeroHp, 0, 0, $"{xp}   ·   DECK : {deck}");
         Hud.UpdateStamina(_stamina.Current, _stamina.Max, StageText(_stamina.Stage), (int)_stamina.Stage);
     }

@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="HeroResource" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="HeroResource" load_steps=16 format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/hero.png" id="9_portrait"]
 [ext_resource type="Script" path="res://Scripts/Data/HeroResource.cs" id="1_hero"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
 [ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Adventurers/Knight.glb" id="3_model"]
@@ -30,6 +31,7 @@ LabelHeight = 2.2
 [resource]
 script = ExtResource("1_hero")
 Name = "Héros"
+Portrait = ExtResource("9_portrait")
 Level = 2
 MaxHp = 27
 DecisionPoints = 10

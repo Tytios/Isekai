@@ -14,6 +14,10 @@ public partial class MonsterResource : Resource
     [Export]
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>Portrait carré (<c>Assets/Textures/Portraits/</c>), affiché dans la liste des ennemis.</summary>
+    [Export]
+    public Texture2D? Portrait { get; set; }
+
     [ExportGroup("Combat")]
     [Export(PropertyHint.Range, "1,100")]
     public int Level { get; set; } = 1;

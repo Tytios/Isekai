@@ -35,6 +35,7 @@ public partial class CombatHud : CanvasLayer
     private static readonly Color StaminaColor = new(0.42f, 0.86f, 0.62f);
 
     private Label _heroName = null!;
+    private TextureRect _heroPortrait = null!;
     private ProgressBar _hpBar = null!;
     private Label _hpLabel = null!;
     private Label _dpLabel = null!;
@@ -59,6 +60,9 @@ public partial class CombatHud : CanvasLayer
 
     /// <summary>Une carte de la main, déjà évaluée par le contrôleur.</summary>
     public sealed record HandCard(CardInstance Card, int Cost, bool Playable, bool Selected, string Details, Texture2D? Art);
+
+    /// <summary>Un ennemi dans la liste : en-tête (nom, PV), intention, et leurs images.</summary>
+    public sealed record EnemyRow(Texture2D? Portrait, string Header, string Intent, Texture2D? IntentArt, Color IntentColor);
 
     /// <summary>Le joueur a cliqué une carte de sa main.</summary>
     public event Action<CardInstance>? CardPressed;
@@ -165,19 +169,64 @@ public partial class CombatHud : CanvasLayer
 
     public void SetHint(string text) => _hint.Text = text;
 
-    /// <summary>Lignes de la liste des ennemis (nom, PV, intention).</summary>
-    public void SetEnemies(IEnumerable<string> lines)
+    /// <summary>
+    /// Liste des ennemis : portrait, nom et PV, puis leur intention (carte annoncée en vignette).
+    /// </summary>
+    public void SetEnemies(IEnumerable<EnemyRow> rows)
     {
         foreach (Node child in _enemyList.GetChildren())
         {
             child.QueueFree();
         }
 
-        foreach (string line in lines)
+        foreach (EnemyRow row in rows)
         {
-            _enemyList.AddChild(new Label { Text = line, ThemeTypeVariation = "NoticeLabel" });
+            var line = new HBoxContainer();
+            line.AddThemeConstantOverride("separation", 10);
+            if (row.Portrait is not null)
+            {
+                line.AddChild(Thumbnail(row.Portrait, new Vector2(52, 52)));
+            }
+
+            var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            text.AddThemeConstantOverride("separation", 2);
+            text.AddChild(new Label { Text = row.Header, ThemeTypeVariation = "NoticeLabel" });
+
+            var intent = new HBoxContainer();
+            intent.AddThemeConstantOverride("separation", 6);
+            if (row.IntentArt is not null)
+            {
+                intent.AddChild(Thumbnail(row.IntentArt, new Vector2(22, 22)));
+            }
+
+            var intentLabel = new Label { Text = row.Intent, Modulate = row.IntentColor, VerticalAlignment = VerticalAlignment.Center };
+            intentLabel.AddThemeFontSizeOverride("font_size", 13);
+            intent.AddChild(intentLabel);
+            text.AddChild(intent);
+
+            line.AddChild(text);
+            _enemyList.AddChild(line);
         }
     }
+
+    /// <summary>Portrait du héros dans son panneau (<c>null</c> = pas de portrait).</summary>
+    public void SetHeroPortrait(Texture2D? portrait)
+    {
+        _heroPortrait.Texture = portrait;
+        _heroPortrait.Visible = portrait is not null;
+    }
+
+    /// <summary>Petite image carrée recadrée (portrait, vignette de carte).</summary>
+    private static TextureRect Thumbnail(Texture2D texture, Vector2 size) => new()
+    {
+        Texture = texture,
+        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+        StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+        CustomMinimumSize = size,
+        SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
+        ClipContents = true,
+        MouseFilter = Control.MouseFilterEnum.Ignore,
+    };
 
     /// <summary>Reconstruit la main (peu de cartes : plus simple et sûr que de la mettre à jour).</summary>
     public void SetHand(IEnumerable<HandCard> cards, bool interactive)
@@ -324,10 +373,26 @@ public partial class CombatHud : CanvasLayer
 
     private Control BuildHeroPanel()
     {
-        var panel = new PanelContainer { ThemeTypeVariation = "SystemWindow", Position = new Vector2(24, 20), CustomMinimumSize = new Vector2(320, 0) };
-        var box = new VBoxContainer();
+        var panel = new PanelContainer { ThemeTypeVariation = "SystemWindow", Position = new Vector2(24, 20) };
+        // Portrait à gauche (masqué tant qu'aucun n'est fourni), jauges à droite.
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 14);
+        panel.AddChild(row);
+        _heroPortrait = new TextureRect
+        {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            CustomMinimumSize = new Vector2(96, 96),
+            SizeFlagsVertical = Control.SizeFlags.ShrinkBegin,
+            ClipContents = true,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Visible = false,
+        };
+        row.AddChild(_heroPortrait);
+
+        var box = new VBoxContainer { CustomMinimumSize = new Vector2(320, 0) };
         box.AddThemeConstantOverride("separation", 6);
-        panel.AddChild(box);
+        row.AddChild(box);
 
         _heroName = new Label { ThemeTypeVariation = "HeaderLabel" };
         _hpBar = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(0, 10) };

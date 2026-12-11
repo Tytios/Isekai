@@ -246,6 +246,7 @@ Objectif : des monstres qui ne sont pas de simples sacs à PV qui foncent en lig
   - Loup seul : plus malin, il se fie à son instinct et esquive les attaques puissantes (il sort de la portée d'un coup préparé), et fuit quand il est très blessé.
   - Loups en meute : ils perdent cet instinct, cherchent à encercler la proie (prise en tenaille, à l'opposé d'un allié déjà au contact) et privilégient le corps à corps.
   - Réglage par monstre dans ses données : « cherche le contact », « instinct », « chasse en meute ».
+  - **Intentions affichées (prototype en place)** : pendant le tour du héros, la liste des ennemis montre le portrait de chaque monstre et ce qu'il s'apprête à faire (« VA FRAPPER : MORSURE · 3 DÉGÂTS », « VA IMPOSER : CRACHAT », « VA ESQUIVER TON COUP PRÉPARÉ », « CHERCHE À FUIR »), avec la vignette de la carte. Même logique que l'IA, sans tenir compte de la portée : c'est une annonce, pas une promesse (le monstre peut changer d'avis si le héros bouge ou le blesse).
   - Mémoire et apprentissage léger : un monstre qui a déjà vu un sort apprend à s'en méfier.
 - Les monstres utilisent le même système de cartes, de PD, de moral et de fuite que le joueur. Les cartes de compétence rares qu'ils lâchent sont des techniques qu'on les a vus utiliser.
 - Hors combat : écologie du monde (prédateurs et proies, migrations, nids, territoires), simulée par le serveur. Perception (vue, ouïe) pour l'aggro et l'embuscade. Les monstres trop faibles évitent les joueurs trop forts ; un monstre dont le joueur a fui reste en alerte et peut le poursuivre.

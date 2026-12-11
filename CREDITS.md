@@ -43,6 +43,7 @@ l'utiliser. Images retouchées ensuite (bords rognés, redimensionnement à 384�
 |---|---|---|---|---|---|
 | Illustrations des 17 cartes | Générées (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Modèle Apache 2.0, images libres d'usage commercial | `Assets/CardArt/<id de la carte>.png` | Facultatif (mention « images générées avec FLUX.2 [klein] » conseillée) |
 | Fond du menu principal | Générée (FLUX.2 [klein] 4B) | Prompt rédigé par Claude | Idem | `Assets/Textures/menu_background.png` | Facultatif |
+| Portraits du héros, du loup et du slime | Générés (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Idem | `Assets/Textures/Portraits/` (256×256) | Facultatif |
 
 ## Polices
 
