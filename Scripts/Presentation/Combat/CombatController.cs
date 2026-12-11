@@ -30,6 +30,11 @@ namespace Isekai.Presentation.Combat;
 /// Le combat se joue sur le terrain réel : l'extérieur de la zone est assombri et les cases
 /// de fuite sont bordées de rouge pâle (notes de conception §8).
 /// </para>
+/// <para>
+/// Temps (§12) : une phase de préparation (choix de la case de départ) précède le premier tour,
+/// puis le joueur dispose d'un sablier par tour (<see cref="TurnClock"/>). Le temps ne s'écoule
+/// que lorsqu'il a la main : ni pendant les animations, ni pendant le tour des monstres.
+/// </para>
 /// </remarks>
 public partial class CombatController : Node
 {
@@ -46,6 +51,7 @@ public partial class CombatController : Node
     private static readonly Color ExitColor = new(1f, 0.302f, 0.369f, 0.3f);
     private static readonly Color ReachColor = new(0.247f, 0.663f, 1f, 0.12f);
     private static readonly Color PathColor = new(0.498f, 0.816f, 1f, 0.5f);
+    private static readonly Color StartChoiceColor = new(0.247f, 0.663f, 1f, 0.35f);
     private static readonly Color RangeColor = new(1f, 0.302f, 0.369f, 0.14f);
     private static readonly Color TargetColor = new(1f, 0.302f, 0.369f, 0.55f);
 
@@ -69,6 +75,11 @@ public partial class CombatController : Node
     private int _actionsThisTurn;
     private int _heroTurnDecisionPoints;
     private int _lastHeroRound = -1;
+    private TurnClock _clock = null!;
+    private int _clockRound = -1;
+    private bool _preparing;
+    private double _preparationLeft;
+    private IReadOnlyList<HexCoord> _startChoices = Array.Empty<HexCoord>();
 
     // Option de développement « --autoplay » : le héros est joué par l'IA des monstres, pour
     // vérifier un combat complet automatiquement (captures, recherche de blocages).
@@ -84,8 +95,16 @@ public partial class CombatController : Node
     public Func<CombatSession, string?>? OutcomeDetails { get; set; }
 
     /// <summary>Lance le combat. Les vues des combattants doivent déjà être placées sur leurs cases.</summary>
-    public void Begin(CombatSession session, HexGridView grid, Camera3D camera, CombatHud hud, IReadOnlyDictionary<Combatant, UnitView> views, IReadOnlyDictionary<CardDefinition, CardResource> cardData)
+    /// <param name="session">Combat prêt, pas encore commencé.</param>
+    /// <param name="grid">Carte du combat.</param>
+    /// <param name="camera">Caméra (pour viser les cases à la souris).</param>
+    /// <param name="hud">Interface.</param>
+    /// <param name="views">Vue de chaque combattant, déjà placée.</param>
+    /// <param name="cardData">Données d'affichage des cartes.</param>
+    /// <param name="heroStartChoices">Cases de départ que le joueur peut choisir pendant la préparation.</param>
+    public void Begin(CombatSession session, HexGridView grid, Camera3D camera, CombatHud hud, IReadOnlyDictionary<Combatant, UnitView> views, IReadOnlyDictionary<CardDefinition, CardResource> cardData, IReadOnlyList<HexCoord> heroStartChoices)
     {
+        _clock = new TurnClock(session.Rules.TurnSeconds, session.Rules.MaxTurnSeconds);
         _session = session;
         _grid = grid;
         _camera = camera;
@@ -102,21 +121,142 @@ public partial class CombatController : Node
         DrawZone();
 
         Log.Info(LogCategory, $"Début du combat : {string.Join(", ", session.Combatants)}");
-        foreach (Combatant combatant in session.Combatants)
+        FaceEnemies();
+        RefreshLabels();
+        Game.Instance.Audio.PlayUi(UiSound.Notice);
+
+        // Le mode automatique (tests) saute la préparation, comme un choix sans alternative.
+        if (_autoplay || heroStartChoices.Count <= 1)
         {
-            Combatant nearestEnemy = session.EnemiesOf(combatant).OrderBy(e => e.Position.DistanceTo(combatant.Position)).First();
+            StartBattle();
+        }
+        else
+        {
+            EnterPreparation(heroStartChoices);
+        }
+    }
+
+    private void FaceEnemies()
+    {
+        foreach (Combatant combatant in _session.Combatants)
+        {
+            Combatant nearestEnemy = _session.EnemiesOf(combatant).OrderBy(e => e.Position.DistanceTo(combatant.Position)).First();
             _views[combatant].FaceTowards(_grid.CellToWorld(nearestEnemy.Position));
         }
+    }
 
-        RefreshLabels();
+    private void StartBattle()
+    {
         _session.Start();
-        Game.Instance.Audio.PlayUi(UiSound.Notice);
         _hud.Flash("COMBAT", "Un ennemi te barre la route.");
         Pump();
     }
 
+    // ───────────────────────────── Préparation ─────────────────────────────
+
+    private void EnterPreparation(IReadOnlyList<HexCoord> choices)
+    {
+        _preparing = true;
+        _startChoices = choices;
+        _preparationLeft = _session.Rules.PreparationSeconds;
+        _hud.SetEndTurnText("PRÊT");
+        _hud.SetActions(canEndTurn: true, canFlee: false);
+        _hud.SetHand(Array.Empty<CombatHud.HandCard>(), interactive: false);
+        _hud.Flash("PRÉPARATION", "Choisis ta case de départ.");
+        RefreshEnemies();
+        RefreshPreparationUi();
+    }
+
+    private void RefreshPreparationUi()
+    {
+        var hints = _startChoices.Select(c => (c, c == _hero.Position ? PathColor : StartChoiceColor)).ToList();
+        _grid.SetHintOverlay(hints);
+        _grid.SetHighlight(_hovered);
+        _hud.SetHint("Préparation : clique sur une case bleue pour choisir ton départ.   ·   ESPACE ou PRÊT : commencer.");
+        _hud.SetTimer("PRÉPARATION", _preparationLeft);
+    }
+
+    private void OnPreparationClick(HexCoord cell)
+    {
+        if (cell == _hero.Position)
+        {
+            return;
+        }
+
+        if (_startChoices.Contains(cell) && _session.TryPlaceBeforeStart(_hero, cell))
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Select);
+            _views[_hero].SnapTo(_grid.CellToWorld(cell));
+            FaceEnemies();
+            RefreshPreparationUi();
+        }
+        else
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Error);
+        }
+    }
+
+    private void FinishPreparation()
+    {
+        if (!_preparing)
+        {
+            return;
+        }
+
+        _preparing = false;
+        _hud.SetEndTurnText("FIN DU TOUR");
+        _hud.SetTimer(null);
+        Log.Info(LogCategory, $"Préparation terminée : départ en {_hero.Position}.");
+        StartBattle();
+    }
+
+    // ───────────────────────────── Temps ─────────────────────────────
+
+    /// <summary>Fait couler la préparation ou le sablier du tour ; à zéro, on passe à la suite.</summary>
+    private void TickTime(double delta)
+    {
+        if (_preparing)
+        {
+            _preparationLeft -= delta;
+            _hud.SetTimer("PRÉPARATION", Math.Max(0, _preparationLeft));
+            if (_preparationLeft <= 0)
+            {
+                FinishPreparation();
+            }
+
+            return;
+        }
+
+        if (!_clock.IsRunning)
+        {
+            return;
+        }
+
+        // Le sablier reste affiché pendant les animations du tour, mais ne coule que si le joueur a la main.
+        bool expired = _awaitingPlayer && _clock.Tick(delta);
+        _hud.SetTimer("TON TOUR", _clock.Remaining);
+        if (expired)
+        {
+            Log.Info(LogCategory, "Temps écoulé : fin du tour.");
+            Game.Instance.Audio.PlayUi(UiSound.Error);
+            _hud.Flash("TEMPS ÉCOULÉ", "Ton tour se termine.");
+            OnEndTurnPressed();
+        }
+    }
+
     public override void _Process(double delta)
     {
+        if (_preparing)
+        {
+            HexCoord? cell = _grid.PickCell(_camera, GetViewport().GetMousePosition());
+            if (cell != _hovered)
+            {
+                _hovered = cell;
+                _grid.SetHighlight(_hovered);
+            }
+        }
+
+        TickTime(delta);
         if (!_awaitingPlayer)
         {
             return;
@@ -133,6 +273,22 @@ public partial class CombatController : Node
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
+        if (_preparing)
+        {
+            if (inputEvent is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && _hovered is { } chosen)
+            {
+                OnPreparationClick(chosen);
+                GetViewport().SetInputAsHandled();
+            }
+            else if (inputEvent.IsActionPressed(InputActions.EndTurn))
+            {
+                FinishPreparation();
+                GetViewport().SetInputAsHandled();
+            }
+
+            return;
+        }
+
         if (!_awaitingPlayer)
         {
             return;
@@ -192,6 +348,8 @@ public partial class CombatController : Node
 
                 if (_session.IsOver)
                 {
+                    _clock.EndTurn();
+                    _hud.SetTimer(null);
                     ShowOutcome();
                     return;
                 }
@@ -199,8 +357,22 @@ public partial class CombatController : Node
                 Combatant current = _session.Current!;
                 if (current != _turnOwner)
                 {
+                    // Le tour du héros vient de finir : son temps restant part dans le sablier.
+                    if (_turnOwner == _hero)
+                    {
+                        _clock.EndTurn();
+                        _hud.SetTimer(null);
+                    }
+
                     _turnOwner = current;
                     _actionsThisTurn = 0;
+                }
+
+                if (current == _hero && !_autoplay && _clockRound != _session.Round)
+                {
+                    _clockRound = _session.Round;
+                    _clock.EndTurn();
+                    _clock.StartTurn();
                 }
 
                 if (current.Ai is null && !_autoplay)
@@ -311,6 +483,12 @@ public partial class CombatController : Node
 
     private void OnEndTurnPressed()
     {
+        if (_preparing)
+        {
+            FinishPreparation();
+            return;
+        }
+
         if (_awaitingPlayer && _session.EndTurn(_hero))
         {
             _selected = null;

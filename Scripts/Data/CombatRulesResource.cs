@@ -23,11 +23,27 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "3,12")]
     public int ArenaRadius { get; set; } = 5;
 
+    /// <summary>Phase de préparation avant le premier tour (choix de la case de départ).</summary>
+    [ExportGroup("Temps")]
+    [Export(PropertyHint.Range, "5,120,1,suffix:s")]
+    public float PreparationSeconds { get; set; } = 30f;
+
+    /// <summary>Sablier : secondes apportées par chaque tour du joueur.</summary>
+    [Export(PropertyHint.Range, "5,120,1,suffix:s")]
+    public float TurnSeconds { get; set; } = 30f;
+
+    /// <summary>Sablier : temps maximal d'un tour, report compris.</summary>
+    [Export(PropertyHint.Range, "5,300,1,suffix:s")]
+    public float MaxTurnSeconds { get; set; } = 60f;
+
     public CombatRules ToRules() => new()
     {
         HandSize = HandSize,
         StepsPerDecisionPoint = StepsPerDecisionPoint,
         MoralePerLevel = MoralePerLevel,
         MoraleCap = MoraleCap,
+        PreparationSeconds = PreparationSeconds,
+        TurnSeconds = TurnSeconds,
+        MaxTurnSeconds = System.Math.Max(TurnSeconds, MaxTurnSeconds),
     };
 }

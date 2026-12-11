@@ -283,7 +283,9 @@ Grandes lignes posées, détails à venir.
   - Un combat lancé apparaît sur la carte du monde comme un « combat en cours » (marqueur sur la grande dalle). Un autre joueur peut s'en approcher et le rejoindre : il entre dans la carte de combat instanciée.
   - **Phase de préparation de 30 secondes** au début du combat : chaque joueur choisit sa position de départ parmi les cases de départ de son camp. Un joueur qui rejoint pendant la préparation choisit aussi sa case ; après, il arrive en renfort au début du tour suivant, sur une case de départ libre.
   - **Tours de 30 secondes « façon sablier »** : chaque joueur dispose de 30 s par tour ; les secondes non utilisées sont reportées sur ses tours suivants (jouer vite fait gagner du temps de réflexion pour plus tard). Temps épuisé = fin du tour automatique.
-  - À préciser : plafond du report (pour qu'un joueur ne cumule pas plusieurs minutes), et si les deux joueurs jouent en même temps ou chacun son tour.
+  - Plafond du report (décidé) : 1 minute au plus par tour.
+  - Prototype en solo (en place) : préparation de 30 s (case de départ au choix parmi la case prévue et ses voisines, pas au contact d'un ennemi), sablier de 30 s par tour avec report plafonné à 1 min. Le temps ne coule que quand le joueur a la main (pas pendant les animations ni le tour des monstres). Réglages dans `Data/combat_rules.tres`.
+  - À préciser : si les deux joueurs jouent en même temps ou chacun son tour.
 - **Univers persistant qui vit tout seul.**
   - Sur le serveur dédié, le monde tourne en continu : PNJ, groupes d'aventuriers, économie, monstres, saisons, quêtes.
   - En solo, le monde ne tourne que quand le jeu est lancé. Solution : une simulation de rattrapage au chargement.
@@ -295,7 +297,6 @@ Grandes lignes posées, détails à venir.
 - Le monde est-il généré de façon procédurale, fait à la main, ou un mélange ?
 - Peut-on mourir ? Avec quelle pénalité ?
 - Que se passe-t-il si un joueur se déconnecte en plein combat ?
-- Le sablier s'applique-t-il aussi en solo (pression du temps) ou seulement en multijoueur ?
 - Fatigue : la magie consomme-t-elle la même barre ?
 - Système de cartes : voir §7.7.
 - Guilde et groupes d'aventuriers : voir §10.

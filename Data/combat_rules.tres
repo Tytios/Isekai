@@ -9,3 +9,6 @@ StepsPerDecisionPoint = 2
 MoralePerLevel = 0.05
 MoraleCap = 0.3
 ArenaRadius = 5
+PreparationSeconds = 30.0
+TurnSeconds = 30.0
+MaxTurnSeconds = 60.0

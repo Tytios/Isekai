@@ -742,7 +742,8 @@ public partial class WorldController : Node3D
         AddChild(_combat);
         _combat.Finished += finished => EndCombat(finished, hero, byCombatant);
         _combat.OutcomeDetails = finished => string.Join("\n", new[] { ApplyRewards(finished, hero), ApplyCombatFatigue(finished, hero) }.Where(text => text.Length > 0));
-        _combat.Begin(session, _arenaGrid!, Camera, Hud, views, cardData);
+        List<HexCoord> startChoices = CombatArenaGenerator.StartChoices(arena, heroStart, monsterStarts, radius);
+        _combat.Begin(session, _arenaGrid!, Camera, Hud, views, cardData, startChoices);
         return true;
     }
 

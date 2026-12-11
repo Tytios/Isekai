@@ -20,6 +20,15 @@ public sealed record CombatRules
     /// <summary>Plafond du moral, en positif comme en négatif (§7.9 : environ ±30 %).</summary>
     public float MoraleCap { get; init; } = 0.3f;
 
+    /// <summary>Durée de la phase de préparation (choix de la case de départ), en secondes.</summary>
+    public double PreparationSeconds { get; init; } = 30;
+
+    /// <summary>Temps apporté par chaque tour du joueur (sablier), en secondes.</summary>
+    public double TurnSeconds { get; init; } = 30;
+
+    /// <summary>Temps maximal d'un tour, report des secondes non utilisées compris.</summary>
+    public double MaxTurnSeconds { get; init; } = 60;
+
     /// <summary>
     /// Modificateur de moral d'un combattant de niveau <paramref name="ownLevel"/> face à un
     /// adversaire de niveau <paramref name="opponentLevel"/>, plafonné.

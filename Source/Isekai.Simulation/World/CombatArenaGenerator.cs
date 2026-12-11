@@ -178,6 +178,26 @@ public static class CombatArenaGenerator
         return cells;
     }
 
+    /// <summary>
+    /// Cases de départ proposées au joueur pendant la préparation : sa case prévue et ses
+    /// voisines, praticables, libres, dans la zone de combat (hors bord de sortie) et pas au
+    /// contact d'un ennemi (on ne commence pas collé à un monstre).
+    /// </summary>
+    /// <param name="arena">Carte du combat.</param>
+    /// <param name="start">Case de départ prévue (toujours proposée).</param>
+    /// <param name="enemies">Cases des ennemis.</param>
+    /// <param name="combatRadius">Rayon de la zone de combat.</param>
+    public static List<HexCoord> StartChoices(HexMap arena, HexCoord start, IReadOnlyCollection<HexCoord> enemies, int combatRadius)
+    {
+        var choices = new List<HexCoord> { start };
+        choices.AddRange(start.Neighbors()
+            .Where(c => arena.IsWalkable(c) && c.DistanceTo(HexCoord.Zero) < combatRadius)
+            .Where(c => enemies.All(e => e.DistanceTo(c) >= 2))
+            .OrderBy(c => c.Q)
+            .ThenBy(c => c.R));
+        return choices;
+    }
+
     /// <summary>Direction (parmi les 6) qui va le mieux de <paramref name="from"/> vers <paramref name="to"/>.</summary>
     public static HexDirection DirectionBetween(HexCoord from, HexCoord to)
     {

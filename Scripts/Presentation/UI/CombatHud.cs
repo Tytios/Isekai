@@ -39,6 +39,7 @@ public partial class CombatHud : CanvasLayer
     private Label _staminaLabel = null!;
     private Label _heroExtra = null!;
     private Label _banner = null!;
+    private Label _timer = null!;
     private PanelContainer _enemyPanel = null!;
     private VBoxContainer _enemyList = null!;
     private Label _hint = null!;
@@ -71,6 +72,7 @@ public partial class CombatHud : CanvasLayer
 
         root.AddChild(BuildHeroPanel());
         root.AddChild(BuildBanner());
+        root.AddChild(BuildTimer());
         root.AddChild(BuildEnemyPanel());
         root.AddChild(BuildHandArea());
         root.AddChild(BuildActions());
@@ -84,6 +86,7 @@ public partial class CombatHud : CanvasLayer
     public void ShowExploration()
     {
         _banner.Visible = false;
+        _timer.Visible = false;
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
         _combatActions.Visible = false;
@@ -134,6 +137,28 @@ public partial class CombatHud : CanvasLayer
     }
 
     public void SetBanner(string text) => _banner.Text = text;
+
+    /// <summary>
+    /// Sablier sous le bandeau : « null » le cache. En rouge sous 10 s, pour prévenir que le tour
+    /// va se finir tout seul.
+    /// </summary>
+    /// <param name="label">Ce qui est minuté (« PRÉPARATION », « TON TOUR »…).</param>
+    /// <param name="seconds">Secondes restantes.</param>
+    public void SetTimer(string? label, double seconds = 0)
+    {
+        _timer.Visible = label is not null;
+        if (label is null)
+        {
+            return;
+        }
+
+        int shown = (int)System.Math.Ceiling(seconds);
+        _timer.Text = $"{label}   ·   {shown / 60}:{shown % 60:00}";
+        _timer.AddThemeColorOverride("font_color", seconds <= 10 ? HpColor : DpColor);
+    }
+
+    /// <summary>Texte du bouton de fin de tour (« PRÊT » pendant la préparation).</summary>
+    public void SetEndTurnText(string text) => _endTurnButton.Text = text;
 
     public void SetHint(string text) => _hint.Text = text;
 
@@ -247,6 +272,17 @@ public partial class CombatHud : CanvasLayer
         box.AddChild(_dpLabel);
         box.AddChild(_heroExtra);
         return panel;
+    }
+
+    private Control BuildTimer()
+    {
+        _timer = new Label { HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
+        _timer.AddThemeFontSizeOverride("font_size", 22);
+        AddOutline(_timer);
+        _timer.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
+        _timer.OffsetTop = 66;
+        _timer.GrowHorizontal = Control.GrowDirection.Both;
+        return _timer;
     }
 
     private Control BuildBanner()

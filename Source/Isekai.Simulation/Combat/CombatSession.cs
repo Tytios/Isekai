@@ -80,6 +80,22 @@ public sealed class CombatSession
     /// <summary>Journal des cartes jouées, dans l'ordre (pour l'XP des cartes).</summary>
     public IReadOnlyList<CardUse> CardUses => _cardUses;
 
+    /// <summary>
+    /// Phase de préparation : place un combattant sur une autre case avant le premier tour.
+    /// Refusé une fois le combat commencé, ou si la case est impraticable ou occupée.
+    /// </summary>
+    public bool TryPlaceBeforeStart(Combatant combatant, HexCoord cell)
+    {
+        if (_currentIndex >= 0 || !_combatants.Contains(combatant) || !Arena.IsWalkable(cell)
+            || _combatants.Any(c => c != combatant && c.Position == cell))
+        {
+            return false;
+        }
+
+        combatant.Position = cell;
+        return true;
+    }
+
     /// <summary>Distribue les mains et lance le premier tour.</summary>
     public void Start()
     {
