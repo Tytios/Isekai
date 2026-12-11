@@ -87,7 +87,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
         _combatActions.Visible = false;
-        _controls.Text = "CLIC GAUCHE : MARCHER   ·   CLIC SUR LE FEU : CAMP   ·   ZQSD : CAMÉRA   ·   A / E : TOURNER   ·   MOLETTE : ZOOM   ·   ÉCHAP : MENU";
+        _controls.Text = "ZQSD : MARCHER   ·   CLIC : ALLER / ATTAQUER   ·   FEU : CAMP   ·   FLÈCHES : CAMÉRA   ·   A / E : TOURNER   ·   ÉCHAP : MENU";
         _controls.Visible = true;
         _dpLabel.Visible = false;
     }
@@ -99,7 +99,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = true;
         _hand.GetParent<Control>().Visible = true;
         _combatActions.Visible = true;
-        _controls.Text = "CLIC : CARTE PUIS CIBLE, OU CASE POUR MARCHER   ·   CLIC DROIT : ANNULER   ·   ESPACE : FIN DU TOUR";
+        _controls.Text = "CLIC : CARTE PUIS CIBLE, OU CASE POUR MARCHER   ·   CLIC DROIT : ANNULER   ·   ZQSD : CAMÉRA   ·   ESPACE : FIN DU TOUR";
         _dpLabel.Visible = true;
     }
 

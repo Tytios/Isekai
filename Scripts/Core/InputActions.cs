@@ -18,6 +18,10 @@ namespace Isekai.Core;
 /// </remarks>
 public static class InputActions
 {
+    public const string MoveForward = "move_forward";
+    public const string MoveBack = "move_back";
+    public const string MoveLeft = "move_left";
+    public const string MoveRight = "move_right";
     public const string CameraForward = "camera_forward";
     public const string CameraBack = "camera_back";
     public const string CameraLeft = "camera_left";
@@ -30,10 +34,17 @@ public static class InputActions
     /// <summary>Crée les actions manquantes avec leurs touches par défaut.</summary>
     public static void RegisterDefaults()
     {
-        AddKeyAction(CameraForward, Key.W, Key.Up);
-        AddKeyAction(CameraBack, Key.S, Key.Down);
-        AddKeyAction(CameraLeft, Key.A, Key.Left);
-        AddKeyAction(CameraRight, Key.D, Key.Right);
+        // ZQSD (WASD en QWERTY) : déplacer le héros en exploration, la caméra en combat.
+        AddKeyAction(MoveForward, Key.W);
+        AddKeyAction(MoveBack, Key.S);
+        AddKeyAction(MoveLeft, Key.A);
+        AddKeyAction(MoveRight, Key.D);
+
+        // Flèches : déplacer la caméra, partout.
+        AddKeyAction(CameraForward, Key.Up);
+        AddKeyAction(CameraBack, Key.Down);
+        AddKeyAction(CameraLeft, Key.Left);
+        AddKeyAction(CameraRight, Key.Right);
         AddKeyAction(CameraRotateLeft, Key.Q);
         AddKeyAction(CameraRotateRight, Key.E);
         AddKeyAction(Cancel, Key.Escape);

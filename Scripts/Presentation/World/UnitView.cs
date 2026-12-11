@@ -85,6 +85,9 @@ public partial class UnitView : Node3D
 
     public void PlayIdle() => PlayLoop(_visual.IdleAnimation);
 
+    /// <summary>Boucle de marche (déplacement au clavier, piloté image par image).</summary>
+    public void PlayWalk() => PlayLoop(_visual.WalkAnimation);
+
     /// <summary>Tourne l'unité vers un point (au sol). Les modèles regardent vers +Z.</summary>
     public void FaceTowards(Vector3 target)
     {

@@ -16,15 +16,16 @@ using Isekai.Simulation.World;
 namespace Isekai.Presentation.World;
 
 /// <summary>
-/// Scène d'exploration de la vertical slice : le héros marche case par case en temps réel,
+/// Scène d'exploration de la vertical slice : le héros marche en temps réel sur de grandes dalles
+/// (librement au clavier, ou de dalle en dalle au clic),
 /// les monstres flânent près de leur repaire, et un combat s'engage quand l'un d'eux repère
 /// le héros (notes de conception §4, §8.1, §9).
 /// </summary>
 /// <remarks>
 /// <para>
 /// Les règles (chemins, perception, évitement, combat) viennent de <c>Isekai.Simulation</c> ;
-/// ce contrôleur gère le temps réel et l'affichage. Le combat se joue sur place : on extrait
-/// le terrain autour du point de contact et on confie la main à un <see cref="CombatController"/>.
+/// ce contrôleur gère le temps réel et l'affichage. Le combat se joue sur une carte à part, en
+/// petites cases, tirée de la dalle du héros, et on confie la main à un <see cref="CombatController"/>.
 /// </para>
 /// <para>
 /// Provisoire : l'état du monde (PV du héros, monstres vivants) vit ici. Il rejoindra le
@@ -128,6 +129,10 @@ public partial class WorldController : Node3D
     private FogOfWar _fog = null!;
     private HexGridView? _arenaGrid;
     private CampfireView _campfire = null!;
+    private bool _keyboardWalking;
+
+    /// <summary>Rayon (en m) autour du feu de camp que le héros ne traverse pas.</summary>
+    private const float CampObstacleRadius = 3.5f;
     private readonly List<SkillDrop> _skillDrops = new();
     private float? _dropChanceOverride;
 
@@ -199,6 +204,7 @@ public partial class WorldController : Node3D
             return;
         }
 
+        MoveWithKeyboard((float)delta);
         Grid.SetHighlight(Grid.PickCell(Camera, GetViewport().GetMousePosition()));
 
         foreach (WorldMonster monster in _monsters.ToList())
@@ -247,7 +253,8 @@ public partial class WorldController : Node3D
     {
         // Si le héros est entre deux cases, le nouveau chemin part de la case qu'il va atteindre.
         HexCoord start = _heroStepTarget ?? _heroCell;
-        HashSet<HexCoord> occupied = _monsters.Select(m => m.Cell).Append(_camp).ToHashSet();
+        // On contourne les monstres, sauf celui qu'on vise : marcher sur sa dalle, c'est l'attaquer.
+        HashSet<HexCoord> occupied = _monsters.Select(m => m.Cell).Append(_camp).Where(c => c != destination || c == _camp).ToHashSet();
         List<HexCoord>? path = HexPathfinder.FindPath(_map, start, destination, occupied.Contains);
         if (path is null)
         {
@@ -269,11 +276,6 @@ public partial class WorldController : Node3D
         {
             HexCoord next = _heroPath[0];
             _heroPath.RemoveAt(0);
-            if (_monsters.Any(m => m.Cell == next))
-            {
-                _heroPath.Clear();
-                break;
-            }
 
             _heroStepTarget = next;
             // Fatigue moyenne : la marche ralentit (§7.8).
@@ -286,7 +288,7 @@ public partial class WorldController : Node3D
                 RefreshExplorationHud();
             }
 
-            if (TryEngage(heroHasInitiative: true))
+            if (TryAttack() || TryEngage(heroHasInitiative: true))
             {
                 return;
             }
@@ -296,6 +298,95 @@ public partial class WorldController : Node3D
         if (_openCampOnArrival && _combat is null && _heroCell.DistanceTo(_camp) <= 1)
         {
             OpenCamp();
+        }
+    }
+
+    /// <summary>
+    /// Déplacement libre au clavier (ZQSD), relatif à la caméra. Sur les grandes dalles, le
+    /// héros n'est pas aimanté au centre des cases : la case où il se trouve est celle qui compte
+    /// pour les règles (perception, brouillard, fatigue, combat). L'eau, le bord du monde et le feu
+    /// de camp arrêtent la marche ; contre un obstacle, il glisse le long.
+    /// </summary>
+    private void MoveWithKeyboard(float delta)
+    {
+        Vector2 input = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
+        if (input == Vector2.Zero)
+        {
+            if (_keyboardWalking)
+            {
+                _keyboardWalking = false;
+                _heroView.PlayIdle();
+            }
+
+            return;
+        }
+
+        // Un clic de marche en cours : le clavier reprend la main une fois le pas fini.
+        _heroPath.Clear();
+        _openCampOnArrival = false;
+        if (_heroStepTarget is not null)
+        {
+            return;
+        }
+
+        Vector3 direction = new Vector3(input.X, 0f, input.Y).Rotated(Vector3.Up, CameraRig.Yaw);
+        float speed = WalkSpeed * _stamina.WalkSpeedMultiplier;
+        Vector3 from = _heroView.GlobalPosition;
+        Vector3 step = direction * speed * delta;
+
+        // Essai direct, puis glissement sur un seul axe si un obstacle barre la route.
+        Vector3? to = new[] { from + step, from + new Vector3(step.X, 0f, 0f), from + new Vector3(0f, 0f, step.Z) }
+            .Cast<Vector3?>()
+            .FirstOrDefault(p => CanStandAt(p!.Value));
+        if (to is not { } target)
+        {
+            return;
+        }
+
+        if (!_keyboardWalking)
+        {
+            _keyboardWalking = true;
+            _heroView.PlayWalk();
+        }
+
+        _heroView.FaceTowards(from + direction);
+        _heroView.GlobalPosition = target;
+        CameraRig.FollowTarget = _heroView;
+
+        HexCoord cell = Grid.WorldToCell(target);
+        if (cell != _heroCell)
+        {
+            EnterCell(cell);
+        }
+    }
+
+    /// <summary>Le héros peut-il se tenir à ce point du monde ?</summary>
+    private bool CanStandAt(Vector3 point)
+    {
+        HexCoord cell = Grid.WorldToCell(point);
+        if (!_map.IsWalkable(cell))
+        {
+            return false;
+        }
+
+        // Le feu de camp et sa tente occupent le centre de leur dalle.
+        Vector3 fire = Grid.CellToWorld(_camp);
+        return new Vector2(point.X - fire.X, point.Z - fire.Z).Length() > CampObstacleRadius;
+    }
+
+    /// <summary>Le héros entre sur une nouvelle dalle (au clavier) : mêmes règles qu'un pas cliqué.</summary>
+    private void EnterCell(HexCoord cell)
+    {
+        _heroCell = cell;
+        RefreshFog();
+        if (_stamina.WalkStep())
+        {
+            RefreshExplorationHud();
+        }
+
+        if (TryAttack() || TryEngage(heroHasInitiative: true))
+        {
+            _keyboardWalking = false;
         }
     }
 
@@ -409,6 +500,12 @@ public partial class WorldController : Node3D
             _dropChanceOverride = dropChance;
         }
 
+        // « --hold=move_back » : maintient une touche d'action (tester le déplacement au clavier).
+        foreach (string held in args.Where(a => a.StartsWith("--hold=", System.StringComparison.Ordinal)))
+        {
+            Input.ActionPress(held["--hold=".Length..]);
+        }
+
         if (args.Contains("--camp"))
         {
             Callable.From(OpenCamp).CallDeferred();
@@ -495,15 +592,18 @@ public partial class WorldController : Node3D
     /// forêt donne un combat entre les arbres. Les monstres voisins du déclencheur (une meute)
     /// s'y joignent.
     /// </summary>
-    private bool TryEngage(bool heroHasInitiative)
+    /// <param name="heroHasInitiative">Le héros a repéré l'autre en premier (il joue d'abord).</param>
+    /// <param name="target">Monstre que le héros attaque de lui-même (sinon : celui qui le repère).</param>
+    private bool TryEngage(bool heroHasInitiative, WorldMonster? target = null)
     {
-        if (_combat is not null || _campMenu.IsOpen || _time < _engageAllowedAt || InCampZone(_heroStepTarget ?? _heroCell))
+        // Le délai après une fuite ne retient que les monstres : le héros peut attaquer quand il veut.
+        if (_combat is not null || _campMenu.IsOpen || (target is null && _time < _engageAllowedAt) || InCampZone(_heroStepTarget ?? _heroCell))
         {
             return false;
         }
 
         bool Hostile(WorldMonster m) => !ExplorationAi.Avoids(m.Data.Level, _progress.Level, m.Data.AvoidLevelGap);
-        WorldMonster? trigger = _monsters
+        WorldMonster? trigger = target ?? _monsters
             .Where(m => ExplorationAi.Perceives(_map, m.Cell, _heroCell, m.Data.PerceptionRange))
             .Where(Hostile)
             .OrderBy(m => m.Cell.DistanceTo(_heroCell))
@@ -577,6 +677,29 @@ public partial class WorldController : Node3D
     }
 
     /// <summary>
+    /// Le héros est sur la dalle d'un monstre : il l'attaque, avec l'initiative. Même un monstre
+    /// qui fuirait le héros (bien plus faible) peut être attaqué : pas de victoire automatique, le
+    /// combat se joue (§7.9). Épuisé, le héros ne peut pas attaquer (§7.8).
+    /// </summary>
+    private bool TryAttack()
+    {
+        WorldMonster? prey = _monsters.FirstOrDefault(m => m.Cell == _heroCell);
+        if (prey is null || _combat is not null || InCampZone(_heroCell))
+        {
+            return false;
+        }
+
+        if (!_stamina.CanEngage)
+        {
+            Hud.Flash("ÉPUISÉ", "Trop épuisé pour attaquer.\nRepose-toi au feu de camp.");
+            return false;
+        }
+
+        Log.Info(LogCategory, $"Le héros attaque : {prey.Data.Name}.");
+        return TryEngage(heroHasInitiative: true, target: prey);
+    }
+
+    /// <summary>
     /// Remplace le monde par la carte du combat, posée à l'endroit du héros : le monde, le camp
     /// et les monstres qui ne combattent pas sont masqués ; les combattants rejoignent leurs cases.
     /// La couronne de décor autour de la zone de combat est voilée par le brouillard.
@@ -609,6 +732,7 @@ public partial class WorldController : Node3D
 
         CameraRig.FollowTarget = null;
         CameraRig.SnapTo(_arenaGrid.GlobalPosition);
+        CameraRig.PanWithMoveKeys = true;
         CameraRig.ZoomTo(CombatZoom);
     }
 
@@ -661,6 +785,7 @@ public partial class WorldController : Node3D
 
         _levelUpHeal = 0;
         CameraRig.FollowTarget = _heroView;
+        CameraRig.PanWithMoveKeys = false;
         CameraRig.ZoomTo(ExplorationZoom);
         RefreshFog();
         RefreshExplorationHud();

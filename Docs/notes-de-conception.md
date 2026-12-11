@@ -28,7 +28,7 @@ Inspirations revendiquées : Dofus et Waven (combat tactique au tour par tour, s
 ## 4. Gameplay de base
 
 - 3D sur une grille hexagonale.
-- **Exploration (décidé)** : en temps réel, déplacement case par case et lent à pied. Les montures et transports (à concevoir plus tard) accélèrent les trajets et deviennent donc une vraie récompense.
+- **Exploration (décidé)** : en temps réel, déplacement lent à pied, sur de grandes dalles : librement au clavier (ZQSD, relatif à la caméra) ou de dalle en dalle au clic. La dalle où se trouve le héros compte pour les règles (perception, brouillard, fatigue, combat). Marcher sur la dalle d'un monstre, c'est l'attaquer (avec l'initiative), même un monstre bien plus faible qui fuirait. Les montures et transports (à concevoir plus tard) accélèrent les trajets et deviennent donc une vraie récompense.
 - **Combat** : tour par tour, instancié localement (voir §8 et §12). Toujours joué : pas de victoire automatique, même contre un monstre beaucoup plus faible (décidé, voir §7.9).
 - **Boucle de jeu** : prendre des quêtes à la guilde, se préparer et se reposer en lieu sûr (deck, équipement, fatigue) → partir en exploration → choisir ses combats → revenir ou camper pour récupérer, s'adapter et rendre ses quêtes.
 - Note technique : le GridMap de Godot est carré. Il faudra une grille hexagonale 3D maison (coordonnées axiales ou cubiques, pathfinding A* sur hexagones).

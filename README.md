@@ -24,7 +24,8 @@ Ou à la main :
 1. Ouvrir Godot, **Importer** le dossier du projet (`project.godot`).
 2. Compiler une première fois : bouton **Build** (marteau) en haut à droite de l'éditeur.
 3. Lancer avec **F5**. Le jeu démarre sur le menu principal ; « Explorer » ouvre le bac à sable
-   hexagonal (ZQSD / flèches pour déplacer, A / E pour tourner, molette pour zoomer, Échap pour revenir).
+   hexagonal (ZQSD pour marcher, clic pour aller quelque part ou attaquer un monstre, flèches pour
+   déplacer la caméra, A / E pour tourner, molette pour zoomer, Échap pour revenir).
 
 ### Options de lancement (développement)
 
@@ -42,6 +43,7 @@ Ou à la main :
 | `--card-xp=50` | Développement : donne cette XP à chaque carte (tester niveaux et évolutions) |
 | `--stamina=25` | Développement : fixe l'endurance du héros (tester les paliers de fatigue) |
 | `--drop-chance=1` | Développement : chance de butin des cartes de compétence rares (1 = toujours) |
+| `--hold=move_back` | Développement : maintient une touche d'action (tester le déplacement au clavier) |
 
 ## Tests
 

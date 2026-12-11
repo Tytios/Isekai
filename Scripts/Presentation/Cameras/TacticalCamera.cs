@@ -42,6 +42,15 @@ public partial class TacticalCamera : Node3D
     /// </summary>
     public Node3D? FollowTarget { get; set; }
 
+    /// <summary>
+    /// Les touches ZQSD déplacent aussi la caméra (en combat). En exploration, elles déplacent
+    /// le héros : seules les flèches bougent alors la caméra.
+    /// </summary>
+    public bool PanWithMoveKeys { get; set; }
+
+    /// <summary>Orientation horizontale de la caméra (radians), pour les déplacements relatifs à la vue.</summary>
+    public float Yaw => Rotation.Y;
+
     private Vector3 _targetPosition;
     private float _targetYaw;
     private float _targetDistance = 18f;
@@ -96,6 +105,10 @@ public partial class TacticalCamera : Node3D
 
         // Déplacement relatif à l'orientation de la caméra : « avant » suit la direction regardée.
         Vector2 input = Input.GetVector(InputActions.CameraLeft, InputActions.CameraRight, InputActions.CameraForward, InputActions.CameraBack);
+        if (PanWithMoveKeys)
+        {
+            input = (input + Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack)).LimitLength();
+        }
         if (input != Vector2.Zero)
         {
             FollowTarget = null;

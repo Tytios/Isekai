@@ -203,6 +203,13 @@ public partial class HexGridView : Node3D
         return Contains(cell) ? cell : null;
     }
 
+    /// <summary>Case qui contient le point du monde donné (même hors de la carte).</summary>
+    public HexCoord WorldToCell(Vector3 world)
+    {
+        Vector3 local = ToLocal(world);
+        return _layout.WorldToHex(new System.Numerics.Vector2(local.X, local.Z));
+    }
+
     /// <summary>Met en surbrillance la case survolée, ou retire la surbrillance si <c>null</c>.</summary>
     public void SetHighlight(HexCoord? hex)
     {
