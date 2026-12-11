@@ -59,7 +59,7 @@ public class MonsterBrainTests
     public void Monster_StepsOutOfAVisiblePreparedStrike()
     {
         Combatant hero = TestCards.Hero(HexCoord.Zero);
-        Combatant wolf = TestCards.Monster(new HexCoord(1, 0), hp: 30);
+        Combatant wolf = TestCards.Monster(new HexCoord(1, 0), hp: 30, ai: new AiProfile { Instinct = true });
         CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, wolf);
         combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), wolf);
 

@@ -198,15 +198,17 @@ Remplacé par les cartes de compétence rares. Pourrait revenir plus tard sous u
 
 ### 8.1 Engagement et terrain (décidé)
 
-- Pas de map générique : le terrain du combat est un extrait du terrain réel autour du point de contact (ex. un rayon de 7 à 10 cases), figé et instancié.
+- **Deux échelles (décidé)** : en exploration, le monde est fait de très grandes dalles hexagonales (impression de grandeur, à la manière des cartes d'exploration de certains JRPG). Quand un monstre engage le combat (ou que le joueur l'attaque), le combat est instancié sur une carte à part en petites cases, générée à partir de la grande dalle où se trouve le joueur.
+- Pas de map générique : le décor de la carte de combat vient de la dalle. Une dalle de forêt donne beaucoup d'arbres qui coupent la ligne de vue et le passage ; une prairie, presque rien ; une colline, des reliefs. Le bord de la carte reprend les dalles voisines (lisière de forêt, rive d'un lac).
 - Le motif du terrain dépend donc du lieu : forêt dense, falaise, gué, ruines…
+- Prototype : dalles d'exploration de 10 m (petites cases de 2 m en combat), zone de combat de rayon 5 entourée d'une couronne de décor voilée ; les combattants partent face à face, dans la direction où le monstre se trouvait, plus écartés s'il venait de loin.
 - Positions de départ variables, selon la direction d'où vient chacun au moment du contact.
 - Attirer un monstre (aggro) vers un endroit favorable (hauteur, goulet, obstacle, proximité d'une sortie) et choisir son angle d'approche.
 - Réciproque : un monstre qui tend une embuscade choisit lui-même le terrain et l'orientation. La discrétion et la perception prennent tout leur sens.
 - Points techniques :
   - Le serveur détermine qui a l'initiative (qui a repéré l'autre en premier).
-  - L'extrait de terrain est calculé à partir des données du chunk, donc rien à créer en plus côté assets.
-  - Les monstres proches peuvent rejoindre le combat (appel à l'aide) s'ils sont dans le rayon.
+  - La carte de combat est générée à partir des données de la dalle, donc rien à créer en plus côté assets.
+  - Les monstres proches peuvent rejoindre le combat (appel à l'aide). Prototype : ceux qui sont sur une dalle voisine du déclencheur ou du joueur (une meute chasse ensemble).
 
 ### 8.2 Fuite (décidé)
 
@@ -239,6 +241,11 @@ Objectif : des monstres qui ne sont pas de simples sacs à PV qui foncent en lig
   - Empêcher la fuite du joueur : bloquer les sorties, toucher le fuyard.
   - Infliger des cartes de statut au bon moment (ex. le slime crache juste avant que le joueur doive fuir).
   - Personnalités par espèce : agressif, prudent, territorial, charognard.
+- **Comportements par type (décidé, prototype en place)** :
+  - Slime : bête et affamé, il cherche à manger et dissoudre la chair. Il fonce au contact, ne fuit pas et n'esquive pas les coups préparés.
+  - Loup seul : plus malin, il se fie à son instinct et esquive les attaques puissantes (il sort de la portée d'un coup préparé), et fuit quand il est très blessé.
+  - Loups en meute : ils perdent cet instinct, cherchent à encercler la proie (prise en tenaille, à l'opposé d'un allié déjà au contact) et privilégient le corps à corps.
+  - Réglage par monstre dans ses données : « cherche le contact », « instinct », « chasse en meute ».
   - Mémoire et apprentissage léger : un monstre qui a déjà vu un sort apprend à s'en méfier.
 - Les monstres utilisent le même système de cartes, de PD, de moral et de fuite que le joueur. Les cartes de compétence rares qu'ils lâchent sont des techniques qu'on les a vus utiliser.
 - Hors combat : écologie du monde (prédateurs et proies, migrations, nids, territoires), simulée par le serveur. Perception (vue, ouïe) pour l'aggro et l'embuscade. Les monstres trop faibles évitent les joueurs trop forts ; un monstre dont le joueur a fui reste en alerte et peut le poursuivre.
@@ -289,7 +296,7 @@ Grandes lignes posées, détails à venir.
 
 ## 14. Prochaine étape proposée
 
-Une petite version jouable (vertical slice) : quelques chunks hexagonaux 3D avec brouillard de guerre, un petit lieu sûr (feu de camp où composer son deck et se reposer), le héros qui se déplace lentement en temps réel, deux types de monstres placés par le serveur local avec une vraie IA et une perception (aggro, évitement si moral bas), un combat au tour par tour sur l'extrait du terrain réel, avec Points de Décision, deck de 3 cartes choisies parmi les 6 de l'épée, main de 6, cases de fuite, moral plafonné selon l'écart de niveau, et une barre de fatigue avec ses paliers.
+Une petite version jouable (vertical slice) : quelques chunks hexagonaux 3D avec brouillard de guerre, un petit lieu sûr (feu de camp où composer son deck et se reposer), le héros qui se déplace lentement en temps réel, deux types de monstres placés par le serveur local avec une vraie IA et une perception (aggro, évitement si moral bas), un combat au tour par tour sur une carte tirée de la grande dalle où il éclate, avec Points de Décision, deck de 3 cartes choisies parmi les 6 de l'épée, main de 6, cases de fuite, moral plafonné selon l'écart de niveau, et une barre de fatigue avec ses paliers.
 
 Côté cartes : l'Épée en bois et ses 6 cartes avec XP et une première évolution à 2 branches, 2 à 3 cartes par monstre dont au moins une carte de statut, 1 carte de compétence rare, et au moins un palier de niveau qui ajoute un emplacement de deck. La guilde vient à une étape ultérieure.
 

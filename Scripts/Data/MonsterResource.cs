@@ -36,7 +36,19 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.Range, "0,30")]
     public int StatusPreference { get; set; }
 
-    /// <summary>Distance à laquelle il repère le héros en exploration, en cases.</summary>
+    /// <summary>Cherche toujours le contact (le slime, bête et affamé, veut dissoudre la chair).</summary>
+    [Export]
+    public bool SeeksContact { get; set; }
+
+    /// <summary>Instinct : seul, il esquive les coups préparés (le loup).</summary>
+    [Export]
+    public bool Instinct { get; set; }
+
+    /// <summary>En meute, il encercle sa proie et préfère le corps à corps, sans écouter son instinct.</summary>
+    [Export]
+    public bool PackTactics { get; set; }
+
+    /// <summary>Distance à laquelle il repère le héros en exploration, en grandes dalles.</summary>
     [Export(PropertyHint.Range, "1,10")]
     public int PerceptionRange { get; set; } = 3;
 
@@ -44,7 +56,7 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.Range, "1,50")]
     public int AvoidLevelGap { get; set; } = 6;
 
-    /// <summary>Distance maximale à son repaire quand il flâne, en cases.</summary>
+    /// <summary>Distance maximale à son repaire quand il flâne, en grandes dalles.</summary>
     [Export(PropertyHint.Range, "0,10")]
     public int WanderRadius { get; set; } = 2;
 
@@ -61,5 +73,12 @@ public partial class MonsterResource : Resource
     [Export]
     public UnitVisualResource? Visual { get; set; }
 
-    public AiProfile ToAiProfile() => new() { FleeHealthRatio = FleeHealthRatio, StatusPreference = StatusPreference };
+    public AiProfile ToAiProfile() => new()
+    {
+        FleeHealthRatio = FleeHealthRatio,
+        StatusPreference = StatusPreference,
+        SeeksContact = SeeksContact,
+        Instinct = Instinct,
+        PackTactics = PackTactics,
+    };
 }

@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Presentation/World/WorldController.cs" id="1_world"]
 [ext_resource type="Script" path="res://Scripts/Presentation/World/HexGridView.cs" id="2_grid"]
@@ -20,12 +20,22 @@ Cell = Vector2i(3, 3)
 [sub_resource type="Resource" id="spawn_slime_b"]
 script = ExtResource("7_spawn")
 Monster = ExtResource("8_slime")
-Cell = Vector2i(-7, 6)
+Cell = Vector2i(-6, 5)
 
 [sub_resource type="Resource" id="spawn_wolf"]
 script = ExtResource("7_spawn")
 Monster = ExtResource("9_wolf")
 Cell = Vector2i(-5, -3)
+
+[sub_resource type="Resource" id="spawn_pack_a"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("9_wolf")
+Cell = Vector2i(6, -6)
+
+[sub_resource type="Resource" id="spawn_pack_b"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("9_wolf")
+Cell = Vector2i(7, -6)
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
 sky_top_color = Color(0.36, 0.52, 0.72, 1)
@@ -61,7 +71,7 @@ Hero = ExtResource("5_hero")
 Rules = ExtResource("6_rules")
 Progression = ExtResource("10_progression")
 Fatigue = ExtResource("11_fatigue")
-Spawns = [SubResource("spawn_slime_a"), SubResource("spawn_slime_b"), SubResource("spawn_wolf")]
+Spawns = [SubResource("spawn_slime_a"), SubResource("spawn_slime_b"), SubResource("spawn_wolf"), SubResource("spawn_pack_a"), SubResource("spawn_pack_b")]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_1")
@@ -74,10 +84,12 @@ shadow_enabled = true
 
 [node name="HexGrid" type="Node3D" parent="."]
 script = ExtResource("2_grid")
+TileScale = 5.0
 
 [node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("Camera")]
 script = ExtResource("3_camera")
 Camera = NodePath("Camera3D")
+MaxDistance = 90.0
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig"]
 current = true

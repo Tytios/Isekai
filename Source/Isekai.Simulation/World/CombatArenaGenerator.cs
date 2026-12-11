@@ -1,0 +1,196 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Isekai.Simulation.Common;
+using Isekai.Simulation.Hex;
+
+namespace Isekai.Simulation.World;
+
+/// <summary>
+/// Crée la carte d'un combat à partir de la grande dalle du monde où il se déclenche.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Deux échelles : en exploration, le monde est fait de très grandes dalles (une forêt, une
+/// prairie, une colline…). Un combat se joue sur une carte à part, en petites cases, dont le
+/// décor vient de la dalle : dans une dalle de forêt, beaucoup d'arbres qui coupent la vue et
+/// le passage ; dans une prairie, presque rien ; sur une colline, des reliefs.
+/// </para>
+/// <para>
+/// Le bord de la carte prend la couleur des dalles voisines : si le combat éclate en lisière
+/// d'un lac ou d'une forêt, ce côté de la carte a de l'eau ou des arbres.
+/// </para>
+/// <para>
+/// Les cases de départ des combattants restent dégagées, et le générateur garantit qu'elles se
+/// rejoignent : aucun combat ne commence avec un monstre emmuré.
+/// </para>
+/// </remarks>
+public static class CombatArenaGenerator
+{
+    /// <summary>Probabilités (sur 100) de chaque décor dans une petite case, selon la dalle.</summary>
+    private readonly record struct Density(int Trees, int Rocks, int Hills);
+
+    private static Density DensityOf(HexCell worldCell) => worldCell.Feature switch
+    {
+        HexFeature.Trees => new Density(Trees: 30, Rocks: 4, Hills: 0),
+        HexFeature.Rock => new Density(Trees: 3, Rocks: 18, Hills: 0),
+        HexFeature.Hill => new Density(Trees: 10, Rocks: 4, Hills: 12),
+        _ => new Density(Trees: 5, Rocks: 4, Hills: 0),
+    };
+
+    /// <param name="center">Dalle du monde où se déroule le combat.</param>
+    /// <param name="neighbors">Ses 6 voisines, dans l'ordre de <see cref="HexDirection"/> (<c>null</c> hors du monde).</param>
+    /// <param name="combatRadius">Rayon de la zone de combat proprement dite.</param>
+    /// <param name="dressingRadius">Rayon total affiché : au-delà de la zone de combat, simple décor.</param>
+    /// <param name="seed">Graine : même graine, même carte.</param>
+    /// <param name="keepClear">Cases de départ des combattants, à garder libres et reliées.</param>
+    public static HexMap Generate(HexCell center, IReadOnlyList<HexCell?> neighbors, int combatRadius, int dressingRadius, int seed, IReadOnlyCollection<HexCoord> keepClear)
+    {
+        var random = new SeededRandom(seed);
+        var map = new HexMap();
+        int edge = Math.Max(1, combatRadius - 1);
+
+        foreach (HexCoord cell in HexCoord.Range(HexCoord.Zero, Math.Max(combatRadius, dressingRadius)))
+        {
+            int distance = cell.DistanceTo(HexCoord.Zero);
+            HexCell biome = center;
+
+            // En bordure, la dalle voisine de ce côté prend le relais une case sur deux.
+            if (distance >= edge && SectorOf(cell) is { } side && side < neighbors.Count && neighbors[side] is { } neighbor && random.Next(0, 100) < 55)
+            {
+                biome = neighbor;
+            }
+
+            map[cell] = biome.Terrain == HexTerrain.Water
+                ? new HexCell(HexTerrain.Water)
+                : new HexCell(HexTerrain.Grass, Roll(DensityOf(biome), random));
+        }
+
+        foreach (HexCoord cell in keepClear)
+        {
+            map[cell] = new HexCell(HexTerrain.Grass);
+        }
+
+        ConnectStarts(map, keepClear, combatRadius);
+        return map;
+    }
+
+    /// <summary>Direction (0 à 5) du côté de la carte où se trouve la case.</summary>
+    private static int? SectorOf(HexCoord cell)
+    {
+        if (cell == HexCoord.Zero)
+        {
+            return null;
+        }
+
+        // Produit scalaire en coordonnées cubiques : la direction la plus alignée avec la case.
+        int best = 0;
+        int bestDot = int.MinValue;
+        for (int i = 0; i < 6; i++)
+        {
+            HexCoord d = HexCoord.Direction((HexDirection)i);
+            int dot = cell.Q * d.Q + cell.R * d.R + cell.S * d.S;
+            if (dot > bestDot)
+            {
+                bestDot = dot;
+                best = i;
+            }
+        }
+
+        return best;
+    }
+
+    private static HexFeature Roll(Density density, IRandom random)
+    {
+        int roll = random.Next(0, 100);
+        if (roll < density.Trees)
+        {
+            return HexFeature.Trees;
+        }
+
+        roll -= density.Trees;
+        if (roll < density.Rocks)
+        {
+            return HexFeature.Rock;
+        }
+
+        roll -= density.Rocks;
+        return roll < density.Hills ? HexFeature.Hill : HexFeature.None;
+    }
+
+    /// <summary>
+    /// Garantit un chemin entre la première case de départ et chacune des autres, dans la zone
+    /// de combat : si le décor les sépare, on dégage la ligne droite entre elles.
+    /// </summary>
+    private static void ConnectStarts(HexMap map, IReadOnlyCollection<HexCoord> starts, int combatRadius)
+    {
+        if (starts.Count < 2)
+        {
+            return;
+        }
+
+        HexCoord origin = starts.First();
+        HexMap Zone() => map.Extract(HexCoord.Zero, combatRadius);
+        foreach (HexCoord target in starts.Skip(1))
+        {
+            if (HexPathfinder.FindPath(Zone(), origin, target) is not null)
+            {
+                continue;
+            }
+
+            foreach (HexCoord cell in HexCoord.Line(origin, target))
+            {
+                map[cell] = new HexCell(HexTerrain.Grass);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Cases de départ : le héros et le premier monstre face à face, de part et d'autre du
+    /// centre, dans la direction où le monstre se trouvait dans le monde. Plus ils étaient loin
+    /// en exploration, plus ils commencent écartés.
+    /// </summary>
+    /// <param name="direction">Direction du héros vers le monstre dans le monde.</param>
+    /// <param name="worldDistance">Distance en dalles entre eux (1 = dalles voisines).</param>
+    /// <param name="combatRadius">Rayon de la zone de combat.</param>
+    public static (HexCoord Hero, HexCoord Monster) StartCells(HexDirection direction, int worldDistance, int combatRadius)
+    {
+        int separation = Math.Clamp(2 + 2 * worldDistance, 3, combatRadius * 2 - 2);
+        int heroSide = separation / 2;
+        HexCoord step = HexCoord.Direction(direction);
+        return (HexCoord.Zero - step * heroSide, HexCoord.Zero + step * (separation - heroSide));
+    }
+
+    /// <summary>
+    /// Cases de départ d'un groupe de monstres (une meute) : le premier sur
+    /// <paramref name="anchor"/>, les autres serrés autour, sans coller au héros.
+    /// </summary>
+    public static List<HexCoord> GroupCells(HexCoord anchor, HexCoord hero, int count, int combatRadius)
+    {
+        var cells = new List<HexCoord> { anchor };
+        cells.AddRange(HexCoord.Range(anchor, 2)
+            .Where(c => c != anchor && c.DistanceTo(HexCoord.Zero) < combatRadius && c.DistanceTo(hero) >= 2)
+            .OrderBy(c => c.DistanceTo(anchor))
+            .ThenByDescending(c => c.DistanceTo(hero))
+            .ThenBy(c => c.Q)
+            .ThenBy(c => c.R)
+            .Take(Math.Max(0, count - 1)));
+        return cells;
+    }
+
+    /// <summary>Direction (parmi les 6) qui va le mieux de <paramref name="from"/> vers <paramref name="to"/>.</summary>
+    public static HexDirection DirectionBetween(HexCoord from, HexCoord to)
+    {
+        List<HexCoord> line = HexCoord.Line(from, to);
+        HexCoord step = line.Count > 1 ? line[1] - from : HexCoord.Direction(HexDirection.East);
+        for (int i = 0; i < 6; i++)
+        {
+            if (HexCoord.Direction((HexDirection)i) == step)
+            {
+                return (HexDirection)i;
+            }
+        }
+
+        return HexDirection.East;
+    }
+}

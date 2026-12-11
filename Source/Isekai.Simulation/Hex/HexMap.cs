@@ -34,8 +34,16 @@ public sealed class HexMap
 
     public bool TryGet(HexCoord coord, out HexCell cell) => _cells.TryGetValue(coord, out cell);
 
+    /// <summary>
+    /// Vrai (par défaut) si le décor bloque le passage, comme sur une carte de combat. Faux sur la
+    /// carte du monde : une grande dalle de forêt se traverse (le combat qui s'y déclenche aura
+    /// ses arbres), seule l'eau arrête la marche.
+    /// </summary>
+    public bool FeaturesBlockMovement { get; init; } = true;
+
     /// <summary>Vrai si la case existe et qu'on peut s'y tenir.</summary>
-    public bool IsWalkable(HexCoord coord) => _cells.TryGetValue(coord, out HexCell cell) && cell.IsWalkable;
+    public bool IsWalkable(HexCoord coord)
+        => _cells.TryGetValue(coord, out HexCell cell) && (FeaturesBlockMovement ? cell.IsWalkable : cell.Terrain != HexTerrain.Water);
 
     /// <summary>Vrai si la case existe et bloque la vue.</summary>
     public bool BlocksSight(HexCoord coord) => _cells.TryGetValue(coord, out HexCell cell) && cell.BlocksSight;

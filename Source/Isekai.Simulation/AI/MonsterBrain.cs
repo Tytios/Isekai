@@ -19,7 +19,8 @@ namespace Isekai.Simulation.AI;
 /// <para>
 /// Priorités, dans l'ordre :
 /// 1. blessé selon son profil → fuir (rejoindre une sortie, sinon s'éloigner) ;
-/// 2. visé par un coup préparé → sortir de sa portée (la préparation est visible) ;
+/// 2. instinct (loup seul) et visé par un coup préparé → sortir de sa portée (il est visible) ;
+/// 2 bis. slime, ou loup en meute → aller au contact (en meute : prendre la cible en tenaille) ;
 /// 3. une carte utile est jouable tout de suite → la meilleure ;
 /// 4. une carte deviendrait jouable après un déplacement → s'approcher juste assez ;
 /// 5. sinon se rapprocher de l'ennemi le plus proche, ou finir le tour.
@@ -52,9 +53,17 @@ public static class MonsterBrain
             return flight;
         }
 
-        if (DecideDodge(combat, self, reachable) is { } dodge)
+        // Comportement selon le type (AiProfile) : le loup seul esquive d'instinct ; en meute,
+        // il encercle ; le slime fonce au contact.
+        bool inPack = InPack(combat, self);
+        if (self.Ai is { Instinct: true } && !inPack && DecideDodge(combat, self, reachable) is { } dodge)
         {
             return dodge;
+        }
+
+        if ((self.Ai is { SeeksContact: true } || inPack) && DecideContact(combat, self, reachable, nearest) is { } contact)
+        {
+            return contact;
         }
 
         if (BestPlayableCard(combat, self) is { } play)
@@ -105,6 +114,44 @@ public static class MonsterBrain
         {
             combat.EndTurn(self);
         }
+    }
+
+    /// <summary>Chasse en meute : le profil le permet et au moins un allié est encore sur le terrain.</summary>
+    private static bool InPack(CombatSession combat, Combatant self)
+        => self.Ai is { PackTactics: true } && Allies(combat, self).Any();
+
+    private static IEnumerable<Combatant> Allies(CombatSession combat, Combatant self)
+        => combat.Combatants.Where(c => c != self && c.IsActive && c.Team == self.Team);
+
+    /// <summary>
+    /// Aller au contact de la cible. En meute, la case choisie prend la cible en tenaille : à
+    /// l'opposé d'un allié déjà au contact, et loin des autres alliés, pour l'encercler.
+    /// Renvoie <c>null</c> si le monstre est déjà au contact ou ne peut pas l'atteindre ce tour.
+    /// </summary>
+    private static CombatDecision? DecideContact(CombatSession combat, Combatant self, Dictionary<HexCoord, int> reachable, Combatant target)
+    {
+        if (self.Position.DistanceTo(target.Position) <= 1)
+        {
+            return null;
+        }
+
+        List<Combatant> allies = Allies(combat, self).ToList();
+        // Tenaille : 2 points si la case est pile à l'opposé d'un allié au contact, 1 si elle
+        // est de l'autre côté sans être en face.
+        int Flanks(HexCoord cell) => allies
+            .Where(a => a.Position.DistanceTo(target.Position) == 1)
+            .Sum(a => cell == target.Position * 2 - a.Position ? 2 : a.Position.DistanceTo(cell) == 2 ? 1 : 0);
+        int Crowding(HexCoord cell) => allies.Count(a => a.Position.DistanceTo(cell) <= 1);
+
+        HexCoord? best = target.Position.Neighbors()
+            .Where(c => reachable.ContainsKey(c) && !combat.IsOccupied(c, self))
+            .OrderByDescending(Flanks)
+            .ThenBy(Crowding)
+            .ThenBy(c => reachable[c])
+            .Cast<HexCoord?>()
+            .FirstOrDefault();
+
+        return best is { } cell ? CombatDecision.MoveTo(cell) : null;
     }
 
     private static bool WantsToFlee(Combatant self)
@@ -222,12 +269,18 @@ public static class MonsterBrain
         foreach (ICardEffect effect in card.Effects)
         {
             int effectScore = effect.Score(combat, self, target);
-            if (effectScore > 0 && effect is AddStatusCardEffect)
+            if (effectScore > 0 && effect is AddStatusCardEffect && !InPack(combat, self))
             {
                 effectScore += self.Ai?.StatusPreference ?? 0;
             }
 
             score += effectScore;
+        }
+
+        // En meute, le corps à corps passe avant les cartes à distance.
+        if (card.MaxRange > 1 && InPack(combat, self))
+        {
+            score /= 2;
         }
 
         return score;

@@ -59,7 +59,7 @@ public partial class HexGridView : Node3D
         },
     };
 
-    private readonly HexLayout _layout = HexLayout.Standard;
+    private HexLayout _layout = HexLayout.Standard;
     private HexMap _map = new();
     private MeshInstance3D _highlight = null!;
     private MultiMeshInstance3D _zoneOverlay = null!;
@@ -68,6 +68,14 @@ public partial class HexGridView : Node3D
     private Image _fogImage = null!;
     private ImageTexture _fogTexture = null!;
     private int _fogOffset;
+
+    /// <summary>
+    /// Taille des cases par rapport à la norme de 2 m. 1 = petites cases (combat) ; 5 = grandes
+    /// dalles de 10 m pour l'exploration, garnies de plusieurs arbres ou rochers chacune. À
+    /// régler avant l'entrée du nœud dans l'arbre.
+    /// </summary>
+    [Export(PropertyHint.Range, "1,10,0.5")]
+    public float TileScale { get; set; } = 1f;
 
     /// <summary>Disposition utilisée pour convertir cases et positions.</summary>
     public HexLayout Layout => _layout;
@@ -80,6 +88,7 @@ public partial class HexGridView : Node3D
 
     public override void _Ready()
     {
+        _layout = new HexLayout(HexLayout.StandardTileWidth * TileScale);
         _highlight = new MeshInstance3D { Name = "Highlight", Mesh = CreateFlatHex(0.96f, new Color(0.498f, 0.816f, 1f, 0.45f)) };
         AddChild(_highlight);
         _highlight.Visible = false;
@@ -97,7 +106,7 @@ public partial class HexGridView : Node3D
         // Regroupe les positions par modèle, puis crée un MultiMesh par modèle.
         var placements = new Dictionary<string, List<Transform3D>>();
 
-        void Place(string path, HexCoord cell, int rotationSteps, float scale)
+        void Place(string path, Vector3 position, float yawDegrees, Vector3 scale)
         {
             if (!placements.TryGetValue(path, out List<Transform3D>? list))
             {
@@ -105,28 +114,41 @@ public partial class HexGridView : Node3D
                 placements[path] = list;
             }
 
-            // Rotation par pas de 60° : le motif hexagonal reste aligné, mais le décor varie.
-            Basis basis = new Basis(Vector3.Up, Mathf.DegToRad(60f * rotationSteps)).Scaled(Vector3.One * scale);
-            list.Add(new Transform3D(basis, CellToLocal(cell)));
+            Basis basis = new Basis(Vector3.Up, Mathf.DegToRad(yawDegrees)).Scaled(scale);
+            list.Add(new Transform3D(basis, position));
         }
 
+        // Sol des grandes dalles : agrandi à plat (l'épaisseur de la tuile ne change pas).
+        var groundScale = new Vector3(TileScale, 1f, TileScale);
         foreach ((HexCoord cell, HexCell content) in map.Cells)
         {
             uint hash = Hash(cell);
             int rotation = (int)((hash >> 8) % 6);
+            Vector3 center = CellToLocal(cell);
 
             if (content.Terrain == HexTerrain.Water)
             {
-                Place(WaterTile, cell, 0, 1f);
+                Place(WaterTile, center, 0f, groundScale);
                 continue;
             }
 
-            Place(GrassTile, cell, rotation, 1f);
+            // Rotation par pas de 60° : le motif hexagonal reste aligné, mais le décor varie.
+            Place(GrassTile, center, 60f * rotation, groundScale);
 
-            if (FeatureModels.TryGetValue(content.Feature, out (string Path, float Scale)[]? variants))
+            if (TileScale <= 1f)
             {
-                (string path, float scale) = variants[(int)(hash % (uint)variants.Length)];
-                Place(path, cell, rotation, scale);
+                if (FeatureModels.TryGetValue(content.Feature, out (string Path, float Scale)[]? variants))
+                {
+                    (string path, float scale) = variants[(int)(hash % (uint)variants.Length)];
+                    Place(path, center, 60f * rotation, Vector3.One * scale);
+                }
+
+                continue;
+            }
+
+            foreach ((string path, Vector3 offset, float yaw, Vector3 scale) in LargeTileDecor(content.Feature, hash))
+            {
+                Place(path, center + offset, yaw, scale);
             }
         }
 
@@ -238,6 +260,73 @@ public partial class HexGridView : Node3D
         _fogMaterial.SetShaderParameter("hex_radius", _layout.CircumRadius);
         _fogMaterial.SetShaderParameter("map_offset", (float)_fogOffset);
         _fogMaterial.SetShaderParameter("map_size", (float)size);
+    }
+
+    /// <summary>
+    /// Décor d'une grande dalle : une forêt est faite de nombreux arbres, une zone rocheuse de
+    /// plusieurs rochers, une colline d'un relief agrandi ; une prairie a parfois un arbre isolé.
+    /// Tirage déterminé par le hachage de la case : même rendu à chaque lancement.
+    /// </summary>
+    private IEnumerable<(string Path, Vector3 Offset, float Yaw, Vector3 Scale)> LargeTileDecor(HexFeature feature, uint hash)
+    {
+        uint state = hash | 1u;
+        float Next()
+        {
+            // Petit générateur xorshift : assez bon pour disperser du décor.
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            return (state & 0xFFFFFF) / (float)0x1000000;
+        }
+
+        float spread = _layout.CircumRadius * 0.78f;
+        Vector3 Spot()
+        {
+            // Tirage uniforme dans un disque (racine carrée pour ne pas tasser au centre).
+            float angle = Next() * Mathf.Tau;
+            float distance = Mathf.Sqrt(Next()) * spread;
+            return new Vector3(Mathf.Cos(angle) * distance, 0f, Mathf.Sin(angle) * distance);
+        }
+
+        string[] trees = { Nature + "trees_A_large.gltf", Nature + "trees_B_large.gltf", Nature + "trees_A_medium.gltf", Nature + "trees_B_medium.gltf", Nature + "tree_single_A.gltf", Nature + "tree_single_B.gltf" };
+        string[] rocks = { Nature + "rock_single_A.gltf", Nature + "rock_single_B.gltf", Nature + "rock_single_C.gltf", Nature + "rock_single_D.gltf", Nature + "rock_single_E.gltf" };
+        string Pick(string[] options) => options[(int)(Next() * options.Length) % options.Length];
+
+        switch (feature)
+        {
+            case HexFeature.Trees:
+                int count = 9 + (int)(Next() * 4);
+                for (int i = 0; i < count; i++)
+                {
+                    yield return (Pick(trees), Spot(), Next() * 360f, Vector3.One * (1.3f + Next() * 0.7f));
+                }
+
+                break;
+            case HexFeature.Rock:
+                for (int i = 0; i < 5; i++)
+                {
+                    yield return (Pick(rocks), Spot(), Next() * 360f, Vector3.One * (2.5f + Next() * 2f));
+                }
+
+                yield return (Pick(trees), Spot(), Next() * 360f, Vector3.One * 1.4f);
+                break;
+            case HexFeature.Hill:
+                string hill = Next() < 0.5f ? Nature + "hills_A_trees.gltf" : Nature + "hills_B_trees.gltf";
+                yield return (hill, Vector3.Zero, 60f * (int)(Next() * 6), new Vector3(TileScale * 0.95f, TileScale * 0.55f, TileScale * 0.95f));
+                break;
+            default:
+                if (Next() < 0.35f)
+                {
+                    yield return (Pick(trees), Spot(), Next() * 360f, Vector3.One * 1.5f);
+                }
+
+                if (Next() < 0.25f)
+                {
+                    yield return (Pick(rocks), Spot(), Next() * 360f, Vector3.One * 2f);
+                }
+
+                break;
+        }
     }
 
     private Vector3 CellToLocal(HexCoord hex)

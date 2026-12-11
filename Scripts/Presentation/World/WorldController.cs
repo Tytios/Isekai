@@ -64,7 +64,7 @@ public partial class WorldController : Node3D
 
     /// <summary>Portée de la vue du héros, en cases (brouillard de guerre, §5).</summary>
     [Export(PropertyHint.Range, "1,12")]
-    public int VisionRadius { get; set; } = 5;
+    public int VisionRadius { get; set; } = 3;
 
     /// <summary>Case du feu de camp, le lieu sûr (§7.1).</summary>
     [ExportGroup("Feu de camp")]
@@ -73,22 +73,35 @@ public partial class WorldController : Node3D
 
     /// <summary>Rayon autour du feu où les monstres n'entrent pas et n'engagent pas le combat.</summary>
     [Export(PropertyHint.Range, "1,5")]
-    public int CampSafeRadius { get; set; } = 2;
+    public int CampSafeRadius { get; set; } = 1;
 
     [ExportGroup("Monde")]
     [Export(PropertyHint.Range, "4,40")]
-    public int WorldRadius { get; set; } = 12;
+    public int WorldRadius { get; set; } = 9;
 
     [Export]
     public int Seed { get; set; } = 1234;
 
     /// <summary>Vitesse de marche en exploration, en m/s (lente à pied, §4).</summary>
     [Export]
-    public float WalkSpeed { get; set; } = 2.2f;
+    public float WalkSpeed { get; set; } = 3.4f;
 
     /// <summary>Vitesse des monstres qui flânent, en m/s.</summary>
     [Export]
-    public float MonsterWalkSpeed { get; set; } = 1.5f;
+    public float MonsterWalkSpeed { get; set; } = 2.4f;
+
+    /// <summary>Distance de la caméra en exploration : vue large sur les grandes dalles.</summary>
+    [ExportGroup("Caméra et combat")]
+    [Export]
+    public float ExplorationZoom { get; set; } = 42f;
+
+    /// <summary>Distance de la caméra en combat, sur les petites cases.</summary>
+    [Export]
+    public float CombatZoom { get; set; } = 18f;
+
+    /// <summary>Couronne de décor (en petites cases) affichée autour de la zone de combat.</summary>
+    [Export(PropertyHint.Range, "0,8")]
+    public int ArenaDressing { get; set; } = 7;
 
     /// <summary>Après une fuite, délai pendant lequel les monstres ne réengagent pas (secondes).</summary>
     [Export]
@@ -113,6 +126,8 @@ public partial class WorldController : Node3D
     private int _levelUpHeal;
     private Stamina _stamina = null!;
     private FogOfWar _fog = null!;
+    private HexGridView? _arenaGrid;
+    private CampfireView _campfire = null!;
     private readonly List<SkillDrop> _skillDrops = new();
     private float? _dropChanceOverride;
 
@@ -136,9 +151,9 @@ public partial class WorldController : Node3D
 
     public override void _Ready()
     {
-        List<HexCoord> spawnCells = Spawns.Select(s => new HexCoord(s.Cell.X, s.Cell.Y)).ToList();
         _camp = new HexCoord(CampCell.X, CampCell.Y);
-        _map = SandboxWorldGenerator.Generate(WorldRadius, Seed, spawnCells.Append(HexCoord.Zero).Append(_camp).ToArray());
+        // Seuls le départ et le camp sont forcés en prairie : un monstre peut vivre en pleine forêt.
+        _map = SandboxWorldGenerator.Generate(WorldRadius, Seed, HexCoord.Zero, _camp);
         Grid.Build(_map);
         _fog = new FogOfWar(_map);
         _stamina = new Stamina(Fatigue.ToRules());
@@ -169,6 +184,7 @@ public partial class WorldController : Node3D
 
         CameraRig.FollowTarget = _heroView;
         CameraRig.SnapTo(_heroView.GlobalPosition);
+        CameraRig.ZoomTo(ExplorationZoom);
         RefreshFog(force: true);
         RefreshExplorationHud();
         Log.Info(LogCategory, $"Zone prête : {_map.Count} cases, {_monsters.Count} monstres.");
@@ -314,9 +330,11 @@ public partial class WorldController : Node3D
 
     private void SetUpCamp()
     {
-        CampfireView campfire = CampfireView.Create();
-        AddChild(campfire);
-        campfire.GlobalPosition = Grid.CellToWorld(_camp);
+        // Le camp occupe une grande dalle : on l'agrandit pour qu'il se voie de loin.
+        _campfire = CampfireView.Create();
+        _campfire.Scale *= 2f;
+        AddChild(_campfire);
+        _campfire.GlobalPosition = Grid.CellToWorld(_camp);
 
         _campMenu = new CampMenu { Name = "CampMenu" };
         AddChild(_campMenu);
@@ -472,8 +490,10 @@ public partial class WorldController : Node3D
     // ───────────────────────────── Combat ─────────────────────────────
 
     /// <summary>
-    /// Engage le combat si un monstre repère le héros. Le terrain est l'extrait de la carte
-    /// autour du point de contact ; les autres monstres assez proches s'y joignent (§8.1).
+    /// Engage le combat si un monstre repère le héros (§8.1). Le combat se joue sur une carte à
+    /// part, en petites cases, tirée de la grande dalle où se trouve le héros : une dalle de
+    /// forêt donne un combat entre les arbres. Les monstres voisins du déclencheur (une meute)
+    /// s'y joignent.
     /// </summary>
     private bool TryEngage(bool heroHasInitiative)
     {
@@ -482,9 +502,10 @@ public partial class WorldController : Node3D
             return false;
         }
 
+        bool Hostile(WorldMonster m) => !ExplorationAi.Avoids(m.Data.Level, _progress.Level, m.Data.AvoidLevelGap);
         WorldMonster? trigger = _monsters
             .Where(m => ExplorationAi.Perceives(_map, m.Cell, _heroCell, m.Data.PerceptionRange))
-            .Where(m => !ExplorationAi.Avoids(m.Data.Level, _progress.Level, m.Data.AvoidLevelGap))
+            .Where(Hostile)
             .OrderBy(m => m.Cell.DistanceTo(_heroCell))
             .FirstOrDefault();
         if (trigger is null)
@@ -500,37 +521,41 @@ public partial class WorldController : Node3D
             heroHasInitiative = false;
         }
 
-        int radius = Rules.ArenaRadius;
-        // Centre entre les deux, pour que chacun ait de la place autour de lui.
-        HexCoord center = HexCoord.Round((_heroCell.Q + trigger.Cell.Q) / 2.0, (_heroCell.R + trigger.Cell.R) / 2.0);
-        HexMap arena = _map.Extract(center, radius);
-        if (arena.Contains(_camp))
-        {
-            // Le feu bloque sa case pendant le combat aussi (un rocher ne bloque pas la vue, comme le feu).
-            arena[_camp] = new HexCell(HexTerrain.Grass, HexFeature.Rock);
-        }
+        // Le déclencheur, et les monstres hostiles collés à lui ou au héros (une meute chasse ensemble).
+        List<WorldMonster> fighters = _monsters
+            .Where(m => m == trigger || (Hostile(m) && (m.Cell.DistanceTo(trigger.Cell) <= 1 || m.Cell.DistanceTo(_heroCell) <= 1)))
+            .OrderBy(m => m == trigger ? 0 : 1)
+            .ThenBy(m => m.Cell.DistanceTo(trigger.Cell))
+            .ToList();
 
-        List<WorldMonster> fighters = _monsters.Where(m => arena.IsWalkable(m.Cell) && m.Cell.DistanceTo(center) < radius).ToList();
+        // Carte du combat : face à face dans la direction où se trouvait le monstre.
+        int radius = Rules.ArenaRadius;
+        HexDirection direction = CombatArenaGenerator.DirectionBetween(_heroCell, trigger.Cell);
+        (HexCoord heroStart, HexCoord monsterStart) = CombatArenaGenerator.StartCells(direction, _heroCell.DistanceTo(trigger.Cell), radius);
+        List<HexCoord> monsterStarts = CombatArenaGenerator.GroupCells(monsterStart, heroStart, fighters.Count, radius);
+        var neighbors = Enumerable.Range(0, 6)
+            .Select(i => _map.TryGet(_heroCell.Neighbor((HexDirection)i), out HexCell cell) ? cell : (HexCell?)null)
+            .ToList();
+        int arenaSeed = Seed ^ (_heroCell.Q * 7919) ^ (_heroCell.R * 104729) ^ (int)(_time * 1000);
+        HexMap display = CombatArenaGenerator.Generate(_map[_heroCell], neighbors, radius, radius + ArenaDressing, arenaSeed, monsterStarts.Prepend(heroStart).ToList());
+        HexMap arena = display.Extract(HexCoord.Zero, radius);
 
         var cardData = new Dictionary<CardDefinition, CardResource>();
         var views = new Dictionary<Combatant, UnitView>();
-        var combatRandom = new SeededRandom(Seed + (int)(_time * 1000));
+        var combatRandom = new SeededRandom(arenaSeed);
 
         // Fatigue moyenne : moins de PD ; fatigue forte : cartes Épuisement dans le deck (§7.8).
         int decisionPoints = System.Math.Max(1, Hero.DecisionPoints - _stamina.DecisionPointPenalty);
-        var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, decisionPoints, _heroCell, HeroDeck(cardData), combatRandom, currentHp: _heroHp);
+        var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, decisionPoints, heroStart, HeroDeck(cardData), combatRandom, currentHp: _heroHp);
         views[hero] = _heroView;
-        _heroView.SnapTo(Grid.CellToWorld(_heroCell));
 
         var monsters = new List<Combatant>();
         var byCombatant = new Dictionary<Combatant, WorldMonster>();
         int id = 1;
-        foreach (WorldMonster monster in fighters)
+        foreach ((WorldMonster monster, HexCoord start) in fighters.Zip(monsterStarts))
         {
-            var combatant = new Combatant(id++, monster.Data.Name, monster.Data.Id, Team.Monsters, monster.Data.Level, monster.Data.MaxHp, monster.Data.DecisionPoints, monster.Cell, ToDeck(monster.Data.Deck, cardData), combatRandom, monster.Data.ToAiProfile(), monster.Hp);
-            monster.View.SnapTo(Grid.CellToWorld(monster.Cell));
+            var combatant = new Combatant(id++, monster.Data.Name, monster.Data.Id, Team.Monsters, monster.Data.Level, monster.Data.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), combatRandom, monster.Data.ToAiProfile(), monster.Hp);
             monster.IsMoving = false;
-            monster.View.Visible = true;
             views[combatant] = monster.View;
             monsters.Add(combatant);
             byCombatant[combatant] = monster;
@@ -540,25 +565,54 @@ public partial class WorldController : Node3D
         IEnumerable<Combatant> order = heroHasInitiative ? monsters.Prepend(hero) : monsters.Append(hero);
         var session = new CombatSession(arena, order, Rules.ToRules(), combatRandom);
 
-        // Tout le terrain du combat est connu le temps du combat.
-        if (_fog.Reveal(arena.Coords))
-        {
-            Grid.SetFog(_fog);
-        }
-
-        CameraRig.FollowTarget = null;
-        CameraRig.FocusOn(Grid.CellToWorld(center));
-        Log.Info(LogCategory, $"Combat engagé en {center} ({(heroHasInitiative ? "initiative du héros" : "embuscade")}).");
+        ShowArena(display, radius, views);
+        Log.Info(LogCategory, $"Combat engagé dans la dalle {_heroCell} ({_map[_heroCell].Feature}, {fighters.Count} monstre(s), {(heroHasInitiative ? "initiative du héros" : "embuscade")}).");
 
         _combat = new CombatController { Name = "Combat" };
         AddChild(_combat);
         _combat.Finished += finished => EndCombat(finished, hero, byCombatant);
         _combat.OutcomeDetails = finished => string.Join("\n", new[] { ApplyRewards(finished, hero), ApplyCombatFatigue(finished, hero) }.Where(text => text.Length > 0));
-        _combat.Begin(session, Grid, Camera, Hud, views, cardData);
+        _combat.Begin(session, _arenaGrid!, Camera, Hud, views, cardData);
         return true;
     }
 
-    /// <summary>Applique le résultat du combat au monde.</summary>
+    /// <summary>
+    /// Remplace le monde par la carte du combat, posée à l'endroit du héros : le monde, le camp
+    /// et les monstres qui ne combattent pas sont masqués ; les combattants rejoignent leurs cases.
+    /// La couronne de décor autour de la zone de combat est voilée par le brouillard.
+    /// </summary>
+    private void ShowArena(HexMap display, int combatRadius, Dictionary<Combatant, UnitView> views)
+    {
+        _arenaGrid = new HexGridView { Name = "Arena", TileScale = 1f };
+        AddChild(_arenaGrid);
+        _arenaGrid.GlobalPosition = Grid.CellToWorld(_heroCell);
+        _arenaGrid.Build(display);
+
+        var fog = new FogOfWar(display);
+        fog.AddAlwaysVisible(HexCoord.Range(HexCoord.Zero, combatRadius));
+        fog.Reveal(display.Coords);
+        fog.Update(HexCoord.Zero, 0);
+        _arenaGrid.SetFog(fog);
+
+        Grid.Visible = false;
+        _campfire.Visible = false;
+        foreach (WorldMonster monster in _monsters)
+        {
+            monster.View.Visible = false;
+        }
+
+        foreach ((Combatant combatant, UnitView view) in views)
+        {
+            view.Visible = true;
+            view.SnapTo(_arenaGrid.CellToWorld(combatant.Position));
+        }
+
+        CameraRig.FollowTarget = null;
+        CameraRig.SnapTo(_arenaGrid.GlobalPosition);
+        CameraRig.ZoomTo(CombatZoom);
+    }
+
+    /// <summary>Applique le résultat du combat au monde, puis y revient.</summary>
     private void EndCombat(CombatSession session, Combatant hero, Dictionary<Combatant, WorldMonster> byCombatant)
     {
         _combat = null;
@@ -574,7 +628,8 @@ public partial class WorldController : Node3D
             }
             else
             {
-                monster.Cell = combatant.Position;
+                // Le survivant reste sur sa dalle du monde.
+                monster.View.SnapTo(Grid.CellToWorld(monster.Cell));
                 monster.NextThinkAt = _time + 2.0;
             }
         }
@@ -593,14 +648,20 @@ public partial class WorldController : Node3D
         else
         {
             _heroHp = System.Math.Min(MaxHeroHp, hero.Hp + _levelUpHeal);
-            _heroCell = hero.Position;
             _heroView.Visible = true;
             _heroView.Scale = Vector3.One;
+            _heroView.SnapTo(Grid.CellToWorld(_heroCell));
             _heroView.PlayIdle();
         }
 
+        _arenaGrid?.QueueFree();
+        _arenaGrid = null;
+        Grid.Visible = true;
+        _campfire.Visible = true;
+
         _levelUpHeal = 0;
         CameraRig.FollowTarget = _heroView;
+        CameraRig.ZoomTo(ExplorationZoom);
         RefreshFog();
         RefreshExplorationHud();
     }

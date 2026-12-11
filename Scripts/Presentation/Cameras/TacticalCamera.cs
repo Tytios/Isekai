@@ -54,6 +54,9 @@ public partial class TacticalCamera : Node3D
         ApplyZoom();
     }
 
+    /// <summary>Change la distance de la caméra en douceur (vue large en exploration, serrée en combat).</summary>
+    public void ZoomTo(float distance) => _targetDistance = Mathf.Clamp(distance, MinDistance, MaxDistance);
+
     /// <summary>Recentre doucement la caméra sur un point du sol.</summary>
     public void FocusOn(Vector3 point) => _targetPosition = new Vector3(point.X, Position.Y, point.Z);
 
