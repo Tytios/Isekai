@@ -7,6 +7,10 @@ Le jeu est destiné à être **vendu** : seules les licences compatibles avec un
 sont acceptées (CC0, CC BY, MIT, OFL pour les polices, licences explicitement commerciales). Les ressources sous
 licence **CC BY** doivent apparaître dans l'écran de crédits du jeu.
 
+**Écran de crédits du jeu** : menu principal, bouton CRÉDITS, contenu dans `Data/credits.tres`. À mettre à
+jour en même temps que ce fichier (les licences de Godot et de ses composants tiers y sont ajoutées
+automatiquement par le moteur).
+
 ## Moteur et bibliothèques
 
 | Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |

@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Presentation/UI/MainMenu.cs" id="1_menu"]
 [ext_resource type="Shader" path="res://Assets/UI/menu_background.gdshader" id="2_bg"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/menu_background.png" id="3_art"]
+[ext_resource type="Resource" path="res://Data/credits.tres" id="4_credits"]
 
 [sub_resource type="ShaderMaterial" id="bg_material"]
 shader = ExtResource("2_bg")
@@ -15,6 +16,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
+Credits = ExtResource("4_credits")
 
 [node name="Background" type="ColorRect" parent="."]
 material = SubResource("bg_material")
@@ -117,6 +119,12 @@ layout_mode = 2
 tooltip_text = "Commence une nouvelle partie dans le bac à sable hexagonal.
 Elle remplacera la partie sauvegardée."
 text = "NOUVELLE PARTIE"
+
+[node name="CreditsButton" type="Button" parent="Center/Layout/Window/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "CRÉDITS"
 
 [node name="QuitButton" type="Button" parent="Center/Layout/Window/Content"]
 unique_name_in_owner = true
