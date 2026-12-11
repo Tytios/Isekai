@@ -69,6 +69,10 @@ public partial class CardResource : Resource
     [Export]
     public string AnimationName { get; set; } = string.Empty;
 
+    /// <summary>Illustration de la carte (portrait 2:3, <c>Assets/CardArt/</c>) ; vide = carte sans image.</summary>
+    [Export]
+    public Texture2D? Illustration { get; set; }
+
     /// <summary>Animation quand l'effet différé se déclenche (coup préparé).</summary>
     [Export]
     public string DelayedAnimationName { get; set; } = string.Empty;

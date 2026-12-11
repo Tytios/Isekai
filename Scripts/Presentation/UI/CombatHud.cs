@@ -25,7 +25,10 @@ namespace Isekai.Presentation.UI;
 public partial class CombatHud : CanvasLayer
 {
     private const float CardWidth = 158f;
-    private const float CardHeight = 200f;
+    private const float CardHeight = 250f;
+
+    // Bandeau d'illustration en haut des cartes (partagé avec le feu de camp).
+    internal const float CardArtHeight = 96f;
 
     private static readonly Color HpColor = new(1f, 0.302f, 0.369f);
     private static readonly Color DpColor = new(0.247f, 0.663f, 1f);
@@ -55,7 +58,7 @@ public partial class CombatHud : CanvasLayer
     private Action? _noticeAction;
 
     /// <summary>Une carte de la main, déjà évaluée par le contrôleur.</summary>
-    public sealed record HandCard(CardInstance Card, int Cost, bool Playable, bool Selected, string Details);
+    public sealed record HandCard(CardInstance Card, int Cost, bool Playable, bool Selected, string Details, Texture2D? Art);
 
     /// <summary>Le joueur a cliqué une carte de sa main.</summary>
     public event Action<CardInstance>? CardPressed;
@@ -195,11 +198,14 @@ public partial class CombatHud : CanvasLayer
                 ToggleMode = true,
                 ButtonPressed = entry.Selected,
                 Disabled = !interactive || !entry.Playable,
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
                 FocusMode = Control.FocusModeEnum.None,
-                Text = $"{definition.Name.ToUpperInvariant()}{(definition.Level > 1 ? $" · NIV. {definition.Level}" : string.Empty)}\n{entry.Cost} PD{entry.Details}\n\n{definition.Description}",
                 TooltipText = definition.Description,
             };
+            DecorateCard(
+                button,
+                entry.Art,
+                $"{definition.Name.ToUpperInvariant()}{(definition.Level > 1 ? $" · NIV. {definition.Level}" : string.Empty)}",
+                $"{entry.Cost} PD{entry.Details}\n{definition.Description}");
             CardInstance card = entry.Card;
             button.MouseEntered += () => PlaySound(UiSound.Hover);
             button.Pressed += () =>
@@ -241,6 +247,77 @@ public partial class CombatHud : CanvasLayer
         {
             HideNotice();
         }
+    }
+
+    /// <summary>
+    /// Habille un bouton en carte : illustration en bandeau, titre, puis texte. Partagé par la
+    /// main de combat et le feu de camp, pour que les cartes aient partout la même allure.
+    /// </summary>
+    /// <remarks>
+    /// Le texte n'est pas celui du bouton (qui ne sait pas placer une image au-dessus) mais des
+    /// labels posés dessus, qui laissent passer la souris. L'illustration est un portrait 2:3 :
+    /// le bandeau en montre la partie centrale (« couvrir » + découpe), là où est le sujet.
+    /// Un bouton désactivé est grisé à la main, puisque ses labels ne suivent pas son état.
+    /// </remarks>
+    /// <param name="button">Bouton de la carte, déjà dimensionné.</param>
+    /// <param name="art">Illustration, ou <c>null</c> pour une carte sans image.</param>
+    /// <param name="title">Nom de la carte (et son niveau).</param>
+    /// <param name="body">Coût, portée et description.</param>
+    internal static void DecorateCard(Button button, Texture2D? art, string title, string body)
+    {
+        button.Text = string.Empty;
+        var margin = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        margin.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        foreach (string side in new[] { "left", "top", "right", "bottom" })
+        {
+            margin.AddThemeConstantOverride($"margin_{side}", 6);
+        }
+
+        var box = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        box.AddThemeConstantOverride("separation", 4);
+        margin.AddChild(box);
+
+        if (art is not null)
+        {
+            box.AddChild(new TextureRect
+            {
+                Texture = art,
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                CustomMinimumSize = new Vector2(0, CardArtHeight),
+                ClipContents = true,
+                MouseFilter = Control.MouseFilterEnum.Ignore,
+            });
+        }
+
+        var titleLabel = new Label
+        {
+            Text = title,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Modulate = new Color(0.812f, 0.937f, 1f),
+        };
+        titleLabel.AddThemeFontSizeOverride("font_size", 14);
+        box.AddChild(titleLabel);
+
+        var bodyLabel = new Label
+        {
+            Text = body,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
+        };
+        bodyLabel.AddThemeFontSizeOverride("font_size", 12);
+        box.AddChild(bodyLabel);
+
+        if (button.Disabled)
+        {
+            margin.Modulate = new Color(1f, 1f, 1f, 0.5f);
+        }
+
+        button.AddChild(margin);
     }
 
     // ───────────────────────────── Construction ─────────────────────────────

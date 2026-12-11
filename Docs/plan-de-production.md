@@ -18,7 +18,7 @@ Dernière mise à jour : 9 décembre 2026.
 | Loup (idle, marche, course, attaque, coup reçu, mort) | Quaternius Wolf | Animation « hurlement » : à trouver ou à créer |
 | Épée en bois | — (épées métalliques KayKit en attendant) | Modèle à créer ou à trouver |
 | Butin (peau, croc, gelée) | — | 3 petits modèles |
-| Illustrations de cartes (10) | — | Placeholders texte en jeu (fait), puis rendus des modèles 3D |
+| Illustrations de cartes (17) | Générées avec FLUX.2 [klein] 4B (Apache 2.0, voir `CREDITS.md`) | Fait le 11/12/2026 : `Assets/CardArt/<id>.png`, à remplacer par les rendus de l'auteur si souhaité |
 | Sons d'interface | Kenney Interface Sounds (CC0) | — |
 | Police | Exo 2 (Google Fonts, OFL) | — |
 
@@ -48,7 +48,7 @@ Ne pas peaufiner trop tôt. Pour chaque étape, faire d'abord des versions simpl
   - Monstre : 1 000 à 5 000 selon la taille
 - **Animations** : squelette (armature) dans le même .glb, une action Blender par animation, nommées en minuscules : `idle`, `marche`, `coup_droit`, etc.
 - **Nommage des fichiers** : `categorie_nom_variante.glb`, par ex. `tuile_herbe_01.glb`, `monstre_loup.glb`, `arbre_chene_02.glb`.
-- **Illustrations de cartes (2D)** : format portrait, par ex. 512×768 px, PNG. Un cadre commun par famille (arme, compétence rare, statut) sera fait par Claude ; l'auteur ne fournit que l'illustration centrale. Solution de secours : Claude génère l'illustration en faisant un rendu du modèle 3D dans la bonne pose.
+- **Illustrations de cartes (2D)** : format portrait, par ex. 512×768 px, PNG. Un cadre commun par famille (arme, compétence rare, statut) sera fait par Claude ; l'auteur ne fournit que l'illustration centrale. Solution de secours : Claude génère l'illustration en faisant un rendu du modèle 3D dans la bonne pose, ou avec le générateur d'images FLUX.2 [klein] 4B (fait pour les 17 premières cartes ; le fichier porte l'identifiant de la carte et se branche dans son champ « Illustration »).
 
 ## Étape 1 : version jouable minimale (vertical slice)
 

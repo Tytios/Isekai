@@ -16,7 +16,9 @@ namespace Isekai.Presentation.UI;
 /// </para>
 /// <para>
 /// Apparence : thème <c>Assets/UI/isekai_theme.tres</c> et fond animé
-/// <c>Assets/UI/menu_background.gdshader</c> (voir <c>Docs/charte-graphique.md</c>).
+/// <c>Assets/UI/menu_background.gdshader</c> (voir <c>Docs/charte-graphique.md</c>), sous une
+/// illustration à demi transparente (<c>Assets/Textures/menu_background.png</c>) qui laisse
+/// passer l'animation.
 /// L'animation d'ouverture suit la charte : le titre et la fenêtre apparaissent en fondu,
 /// puis le texte de l'avis s'écrit comme une notification.
 /// </para>

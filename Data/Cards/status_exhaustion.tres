@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="CardResource" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="CardResource" load_steps=3 format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/CardArt/status_exhaustion.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
 
 [resource]
@@ -17,3 +18,4 @@ ExhaustOnPlay = true
 InHandMoveCostMultiplier = 1
 InHandAttackCostBonus = 0
 AnimationName = "Use_Item"
+Illustration = ExtResource("9_art")

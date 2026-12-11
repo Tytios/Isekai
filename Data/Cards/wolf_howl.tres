@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="CardResource" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/CardArt/wolf_howl.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="2_status"]
 [ext_resource type="Resource" path="res://Data/Cards/status_fear.tres" id="3_status_card"]
@@ -23,3 +24,4 @@ MaxRange = 4
 RequiresLineOfSight = false
 Effects = [SubResource("effect_1")]
 AnimationName = "Idle_2_HeadLow"
+Illustration = ExtResource("9_art")

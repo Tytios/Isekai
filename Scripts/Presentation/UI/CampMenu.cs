@@ -21,7 +21,7 @@ namespace Isekai.Presentation.UI;
 public partial class CampMenu : CanvasLayer
 {
     private const float CardWidth = 158f;
-    private const float CardHeight = 196f;
+    private const float CardHeight = 250f;
 
     private static readonly Color XpColor = new(0.247f, 0.663f, 1f);
     private static readonly Color ReadyColor = new(1f, 0.78f, 0.3f);
@@ -180,11 +180,10 @@ public partial class CampMenu : CanvasLayer
             ThemeTypeVariation = "CardButton",
             ToggleMode = true,
             ButtonPressed = inDeck,
-            AutowrapMode = TextServer.AutowrapMode.WordSmart,
             FocusMode = Control.FocusModeEnum.None,
-            Text = $"{card.Name.ToUpperInvariant()}\nNIV. {progress.Level}  ·  {definition.Cost} PD\n\n{definition.Description}",
             TooltipText = inDeck ? "Dans le deck : clique pour la retirer." : "Clique pour l'ajouter au deck.",
         };
+        CombatHud.DecorateCard(button, card.Illustration, card.Name.ToUpperInvariant(), $"NIV. {progress.Level}  ·  {definition.Cost} PD\n{definition.Description}");
         button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         button.Pressed += () =>
         {
@@ -251,10 +250,9 @@ public partial class CampMenu : CanvasLayer
             {
                 CustomMinimumSize = new Vector2(CardWidth * 1.25f, CardHeight),
                 ThemeTypeVariation = "CardButton",
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
                 FocusMode = Control.FocusModeEnum.None,
-                Text = $"{evolution.Name.ToUpperInvariant()}\n{definition.Cost} PD\n\n{definition.Description}",
             };
+            CombatHud.DecorateCard(choice, evolution.Illustration, evolution.Name.ToUpperInvariant(), $"{definition.Cost} PD\n{definition.Description}");
             choice.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
             choice.Pressed += () =>
             {

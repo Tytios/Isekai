@@ -619,7 +619,8 @@ public partial class CombatController : Node
                 : definition.MinRange == definition.MaxRange
                     ? $"  ·  portée {definition.MaxRange}"
                     : $"  ·  portée {definition.MinRange}-{definition.MaxRange}";
-            return new CombatHud.HandCard(card, _session.CardCost(_hero, card), _session.CanPlay(_hero, card), card == _selected, details);
+            Texture2D? art = _cardData.TryGetValue(definition, out CardResource? data) ? data.Illustration : null;
+            return new CombatHud.HandCard(card, _session.CardCost(_hero, card), _session.CanPlay(_hero, card), card == _selected, details, art);
         });
         _hud.SetHand(cards, interactive);
     }
