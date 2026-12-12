@@ -1,7 +1,6 @@
 @echo off
 rem Verification complete du projet : compilation, tests, puis lancement court sans fenetre.
-rem C'est ce que Claude execute avant de terminer une tache. Resultat dans la console.
-rem Option : verifier.bat auto   -> pas de pause a la fin (utilisation automatique par Claude Code).
+rem Option : verifier.bat auto   -> pas de pause a la fin (utilisation automatique par un outil).
 set "PAUSE_CMD=pause"
 if /I "%~1"=="auto" set "PAUSE_CMD=rem"
 call "%~dp0godot-path.bat"

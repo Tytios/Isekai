@@ -166,6 +166,12 @@ public partial class WorldController : Node3D
         public bool IsMoving { get; set; }
 
         public double NextThinkAt { get; set; }
+
+        /// <summary>Pris dans un combat contre d'autres créatures du monde (le héros ne peut pas l'engager).</summary>
+        public bool Busy { get; set; }
+
+        /// <summary>Repaire d'une autre espèce vers lequel il rôde (incursion sur un territoire voisin).</summary>
+        public HexCoord? ProwlTarget { get; set; }
     }
 
     public override void _Ready()
@@ -201,12 +207,10 @@ public partial class WorldController : Node3D
                 continue;
             }
 
-            UnitView view = UnitView.Create(spawn.Monster.Visual, spawn.Monster.Id);
-            AddChild(view);
-            view.GlobalPosition = Grid.CellToWorld(cell);
-            view.FaceTowards(Grid.CellToWorld(_heroCell));
-            _monsters.Add(new WorldMonster { Data = spawn.Monster, View = view, Home = cell, Cell = cell, Hp = spawn.Monster.MaxHp, NextThinkAt = 1.5 + _random.Next(0, 20) / 10.0 });
+            SpawnMonster(spawn.Monster, cell);
         }
+
+        SetUpWorldLife();
 
         CameraRig.FollowTarget = _heroView;
         CameraRig.SnapTo(_heroView.GlobalPosition);
@@ -230,11 +234,13 @@ public partial class WorldController : Node3D
 
         foreach (WorldMonster monster in _monsters.ToList())
         {
-            if (!monster.IsMoving && _time >= monster.NextThinkAt)
+            if (!monster.IsMoving && !monster.Busy && _time >= monster.NextThinkAt)
             {
                 Think(monster);
             }
         }
+
+        ThinkWorldLife();
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -251,6 +257,10 @@ public partial class WorldController : Node3D
                 if (cell == _camp)
                 {
                     GoToCamp();
+                }
+                else if (PartyAt(cell) is { } party)
+                {
+                    GreetParty(party);
                 }
                 else
                 {
@@ -276,7 +286,7 @@ public partial class WorldController : Node3D
         // Si le héros est entre deux cases, le nouveau chemin part de la case qu'il va atteindre.
         HexCoord start = _heroStepTarget ?? _heroCell;
         // On contourne les monstres, sauf celui qu'on vise : marcher sur sa dalle, c'est l'attaquer.
-        HashSet<HexCoord> occupied = _monsters.Select(m => m.Cell).Append(_camp).Where(c => c != destination || c == _camp).ToHashSet();
+        HashSet<HexCoord> occupied = _monsters.Select(m => m.Cell).Concat(PartyCells()).Append(_camp).Where(c => c != destination || c == _camp).ToHashSet();
         List<HexCoord>? path = HexPathfinder.FindPath(_map, start, destination, occupied.Contains);
         if (path is null)
         {
@@ -305,6 +315,7 @@ public partial class WorldController : Node3D
             _heroCell = next;
             _heroStepTarget = null;
             RefreshFog();
+            VisitRuin(next);
             SaveIfDue();
             if (_stamina.WalkStep())
             {
@@ -402,6 +413,7 @@ public partial class WorldController : Node3D
     {
         _heroCell = cell;
         RefreshFog();
+        VisitRuin(cell);
         SaveIfDue();
         if (_stamina.WalkStep())
         {
@@ -435,6 +447,7 @@ public partial class WorldController : Node3D
         _heroCell = _map.IsWalkable(save.Hero.Cell) && save.Hero.Cell != _camp ? save.Hero.Cell : HexCoord.Zero;
         _defeatedSpawns.UnionWith(save.World.DefeatedSpawns);
         _inventory = new Inventory(save.Hero.Items);
+        _exploredRuins.UnionWith(save.World.ExploredRuins.Select(ParseCell).OfType<HexCoord>());
         Log.Info(LogCategory, $"Partie reprise : niveau {_progress.Level}, {_progress.Collection.Count} cartes, {_defeatedSpawns.Count} monstre(s) vaincu(s).");
     }
 
@@ -453,7 +466,7 @@ public partial class WorldController : Node3D
         _saves.Write(new SaveGame
         {
             Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _heroCell, _inventory),
-            World = new WorldSave { DefeatedSpawns = _defeatedSpawns.Order().ToList() },
+            World = new WorldSave { DefeatedSpawns = _defeatedSpawns.Order().ToList(), ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList() },
         });
     }
 
@@ -644,6 +657,12 @@ public partial class WorldController : Node3D
             return;
         }
 
+        // Vie du monde (WorldController.Life.cs) : querelle de territoire, incursion, retour au repaire.
+        if (!perceives && ThinkTerritory(monster))
+        {
+            return;
+        }
+
         if (!perceives && _random.Next(0, 100) < 45 && ExplorationAi.PickWanderStep(_map, monster.Cell, monster.Home, monster.Data.WanderRadius, _random, OccupiedCells(monster)) is { } step)
         {
             MoveMonster(monster, step);
@@ -679,11 +698,14 @@ public partial class WorldController : Node3D
         {
             monster.View.Visible = _fog.IsVisible(monster.Cell);
         }
+
+        RefreshWorldLifeVisibility();
     }
 
     private HashSet<HexCoord> OccupiedCells(WorldMonster except)
     {
         HashSet<HexCoord> cells = _monsters.Where(m => m != except).Select(m => m.Cell).ToHashSet();
+        cells.UnionWith(PartyCells());
         cells.Add(_heroStepTarget ?? _heroCell);
         // Les monstres n'entrent pas dans la zone du camp.
         cells.UnionWith(HexCoord.Range(_camp, CampSafeRadius));
@@ -708,7 +730,7 @@ public partial class WorldController : Node3D
             return false;
         }
 
-        bool Hostile(WorldMonster m) => !ExplorationAi.Avoids(m.Data.Level, _progress.Level, m.Data.AvoidLevelGap);
+        bool Hostile(WorldMonster m) => !m.Busy && !ExplorationAi.Avoids(m.Data.Level, _progress.Level, m.Data.AvoidLevelGap);
         WorldMonster? trigger = target ?? _monsters
             .Where(m => ExplorationAi.Perceives(_map, m.Cell, _heroCell, m.Data.PerceptionRange))
             .Where(Hostile)
@@ -797,7 +819,7 @@ public partial class WorldController : Node3D
     /// </summary>
     private bool TryAttack()
     {
-        WorldMonster? prey = _monsters.FirstOrDefault(m => m.Cell == _heroCell);
+        WorldMonster? prey = _monsters.FirstOrDefault(m => m.Cell == _heroCell && !m.Busy);
         if (prey is null || _combat is not null || InCampZone(_heroCell))
         {
             return false;
@@ -837,6 +859,8 @@ public partial class WorldController : Node3D
         {
             monster.View.Visible = false;
         }
+
+        HideWorldLife();
 
         foreach ((Combatant combatant, UnitView view) in views)
         {

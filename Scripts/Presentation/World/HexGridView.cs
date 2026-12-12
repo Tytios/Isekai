@@ -177,6 +177,43 @@ public partial class HexGridView : Node3D
         }
     }
 
+    /// <summary>
+    /// Pose un décor isolé (ruine…) sur une case, voilé par le brouillard comme le reste. À la
+    /// différence des arbres (regroupés en MultiMesh), c'est un nœud à part : à réserver aux
+    /// quelques décors uniques.
+    /// </summary>
+    /// <param name="scene">Modèle à poser.</param>
+    /// <param name="cell">Case d'accueil.</param>
+    /// <param name="offset">Décalage depuis le centre de la case (unités locales).</param>
+    /// <param name="yawDegrees">Rotation autour de l'axe vertical.</param>
+    /// <param name="scale">Échelle uniforme.</param>
+    public void AddProp(PackedScene scene, HexCoord cell, Vector3 offset, float yawDegrees, float scale)
+    {
+        if (scene.Instantiate() is not Node3D prop)
+        {
+            return;
+        }
+
+        prop.Position = CellToLocal(cell) + offset;
+        prop.RotationDegrees = new Vector3(0f, yawDegrees, 0f);
+        prop.Scale = Vector3.One * scale;
+        AddChild(prop);
+        ApplyFogOverlay(prop);
+    }
+
+    private void ApplyFogOverlay(Node node)
+    {
+        if (node is GeometryInstance3D geometry)
+        {
+            geometry.MaterialOverlay = _fogMaterial;
+        }
+
+        foreach (Node child in node.GetChildren())
+        {
+            ApplyFogOverlay(child);
+        }
+    }
+
     /// <summary>Vrai si la case fait partie de la carte affichée.</summary>
     public bool Contains(HexCoord hex) => _map.Contains(hex);
 

@@ -89,21 +89,37 @@ public static class Loot
         List<LootDrop> drops = table.ToList();
         foreach (Combatant monster in session.Combatants.Where(c => c.Team != hero.Team && !c.IsAlive))
         {
-            foreach (LootDrop drop in drops.Where(d => d.MonsterId == monster.DefinitionId))
-            {
-                // Tirage sur 10 000, comme pour les compétences rares.
-                if (random.Next(0, 10_000) >= (int)MathF.Round(Math.Clamp(drop.Chance, 0f, 1f) * 10_000))
-                {
-                    continue;
-                }
-
-                int min = Math.Max(1, drop.Min);
-                int count = random.Next(min, Math.Max(min, drop.Max) + 1);
-                inventory.Add(drop.ItemId, count);
-                gained[drop.ItemId] = (gained.TryGetValue(drop.ItemId, out int already) ? already : 0) + count;
-            }
+            RollDrops(drops.Where(d => d.MonsterId == monster.DefinitionId), inventory, random, gained);
         }
 
         return gained;
+    }
+
+    /// <summary>
+    /// Tire directement une liste de butin (coffre, ruines…), sans combat : chaque ligne est
+    /// tirée une fois. <see cref="LootDrop.MonsterId"/> n'est pas utilisé.
+    /// </summary>
+    public static IReadOnlyDictionary<string, int> RollTable(IEnumerable<LootDrop> table, Inventory inventory, IRandom random)
+    {
+        var gained = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        RollDrops(table, inventory, random, gained);
+        return gained;
+    }
+
+    private static void RollDrops(IEnumerable<LootDrop> drops, Inventory inventory, IRandom random, IDictionary<string, int> gained)
+    {
+        foreach (LootDrop drop in drops)
+        {
+            // Tirage sur 10 000, comme pour les compétences rares.
+            if (random.Next(0, 10_000) >= (int)MathF.Round(Math.Clamp(drop.Chance, 0f, 1f) * 10_000))
+            {
+                continue;
+            }
+
+            int min = Math.Max(1, drop.Min);
+            int count = random.Next(min, Math.Max(min, drop.Max) + 1);
+            inventory.Add(drop.ItemId, count);
+            gained[drop.ItemId] = (gained.TryGetValue(drop.ItemId, out int already) ? already : 0) + count;
+        }
     }
 }

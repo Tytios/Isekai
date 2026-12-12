@@ -73,6 +73,9 @@ public sealed record WorldSave
 {
     /// <summary>Monstres vaincus (clés d'apparition), qui ne reviennent pas au chargement.</summary>
     public List<string> DefeatedSpawns { get; init; } = new();
+
+    /// <summary>Ruines déjà fouillées par le héros (cases « q,r »), qui ne redonnent plus de butin.</summary>
+    public List<string> ExploredRuins { get; init; } = new();
 }
 
 /// <summary>Lecture et écriture des sauvegardes en JSON, et passage depuis/vers les objets du jeu.</summary>

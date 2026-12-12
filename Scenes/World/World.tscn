@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Presentation/World/WorldController.cs" id="1_world"]
 [ext_resource type="Script" path="res://Scripts/Presentation/World/HexGridView.cs" id="2_grid"]
@@ -11,6 +11,19 @@
 [ext_resource type="Resource" path="res://Data/Monsters/wolf.tres" id="9_wolf"]
 [ext_resource type="Resource" path="res://Data/progression_rules.tres" id="10_progression"]
 [ext_resource type="Resource" path="res://Data/fatigue_rules.tres" id="11_fatigue"]
+[ext_resource type="Script" path="res://Scripts/Data/AdventurerPartyResource.cs" id="12_party"]
+[ext_resource type="Resource" path="res://Data/Adventurers/barbarian.tres" id="13_barbarian"]
+[ext_resource type="Resource" path="res://Data/Adventurers/mage.tres" id="14_mage"]
+[ext_resource type="Resource" path="res://Data/Adventurers/ranger.tres" id="15_ranger"]
+[ext_resource type="Resource" path="res://Data/Adventurers/rogue.tres" id="16_rogue"]
+[ext_resource type="Resource" path="res://Data/Adventurers/rogue_twin.tres" id="17_rogue_twin"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_MedievalHexagon/buildings/neutral/building_destroyed.gltf" id="18_ruin_a"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_MedievalHexagon/buildings/neutral/fence_stone_straight.gltf" id="20_debris_a"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_MedievalHexagon/decoration/props/resource_stone.gltf" id="21_debris_b"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="22_loot"]
+[ext_resource type="Resource" path="res://Data/Items/ancient_relic.tres" id="23_relic"]
+[ext_resource type="Resource" path="res://Data/Items/old_coin.tres" id="24_coin"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/marker_combat.png" id="25_marker"]
 
 [sub_resource type="Resource" id="spawn_slime_a"]
 script = ExtResource("7_spawn")
@@ -36,6 +49,30 @@ Cell = Vector2i(6, -6)
 script = ExtResource("7_spawn")
 Monster = ExtResource("9_wolf")
 Cell = Vector2i(7, -6)
+
+[sub_resource type="Resource" id="party_dawn"]
+script = ExtResource("12_party")
+Name = "Compagnie de l'Aube"
+Members = [ExtResource("13_barbarian"), ExtResource("14_mage"), ExtResource("15_ranger")]
+Start = Vector2i(0, -7)
+
+[sub_resource type="Resource" id="party_blades"]
+script = ExtResource("12_party")
+Name = "Les Lames grises"
+Members = [ExtResource("16_rogue"), ExtResource("17_rogue_twin")]
+Start = Vector2i(7, 1)
+
+[sub_resource type="Resource" id="ruin_loot_relic"]
+script = ExtResource("22_loot")
+Item = ExtResource("23_relic")
+Chance = 0.6
+
+[sub_resource type="Resource" id="ruin_loot_coin"]
+script = ExtResource("22_loot")
+Item = ExtResource("24_coin")
+Chance = 0.8
+Min = 1
+Max = 3
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
 sky_top_color = Color(0.36, 0.52, 0.72, 1)
@@ -72,6 +109,11 @@ Rules = ExtResource("6_rules")
 Progression = ExtResource("10_progression")
 Fatigue = ExtResource("11_fatigue")
 Spawns = [SubResource("spawn_slime_a"), SubResource("spawn_slime_b"), SubResource("spawn_wolf"), SubResource("spawn_pack_a"), SubResource("spawn_pack_b")]
+Parties = [SubResource("party_dawn"), SubResource("party_blades")]
+RuinModels = [ExtResource("18_ruin_a")]
+RuinDebris = [ExtResource("20_debris_a"), ExtResource("21_debris_b")]
+RuinLoot = [SubResource("ruin_loot_relic"), SubResource("ruin_loot_coin")]
+SkirmishMarker = ExtResource("25_marker")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_1")

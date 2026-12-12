@@ -68,7 +68,7 @@ Isekai/
 │  └─ Presentation/         Monde, combat (animation des événements), interface, caméra
 ├─ Source/Isekai.Simulation/   Logique pure, SANS Godot : Hex/ (grille, chemins, vue),
 │                              Cards/ (cartes, effets, pioche), Combat/ (PD, moral, fuite),
-│                              AI/ (IA de combat), World/ (zone d'essai, IA d'exploration, brouillard),
+│                              AI/ (IA de combat), World/ (zone d'essai, IA d'exploration, brouillard, vie du monde),
 │                              Progression/ (XP et niveaux des cartes et du héros, deck, fatigue)
 ├─ Tests/Isekai.Simulation.Tests/   Tests automatiques de la logique
 ├─ Scenes/                  Scènes Godot (.tscn)

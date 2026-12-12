@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="1_item"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/ancient_relic.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_item")
+Id = "ancient_relic"
+Name = "Relique ancienne"
+Description = "Un éclat de tablette gravé de runes hexagonales qui luisent encore."
+Icon = ExtResource("2_icon")

@@ -18,6 +18,7 @@ Dernière mise à jour : 9 décembre 2026.
 | Loup (idle, marche, course, attaque, coup reçu, mort) | Quaternius Wolf | Animation « hurlement » : à trouver ou à créer |
 | Épée en bois | — (épées métalliques KayKit en attendant) | Modèle à créer ou à trouver |
 | Butin (peau, croc, gelée) | Icônes générées (FLUX.2 [klein] 4B), objets dans `Data/Items/` | Fait côté jeu (tirage, sac au feu de camp, sauvegarde) ; 3 petits modèles au sol restent à faire |
+| Vie du monde : aventuriers et ruines | Modèles KayKit déjà présents (Barbarian, Mage, Ranger, Rogue, Rogue_Hooded ; building_destroyed, fence_stone_straight, resource_stone) ; relique et pièce : icônes générées | Fait côté jeu ; un vrai modèle de ruine (et des PNJ propres à l'univers) restent à faire par l'auteur |
 | Illustrations de cartes (17) | Générées avec FLUX.2 [klein] 4B (Apache 2.0, voir `CREDITS.md`) | Fait le 11/12/2026 : `Assets/CardArt/<id>.png`, à remplacer par les rendus de l'auteur si souhaité |
 | Portraits (héros, loup, slime) | Générés avec FLUX.2 [klein] 4B | Fait le 11/12/2026 : `Assets/Textures/Portraits/`, champ « Portrait » du héros et des monstres |
 | Sons d'interface | Kenney Interface Sounds (CC0) | — |

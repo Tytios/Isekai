@@ -75,6 +75,12 @@ public sealed class CombatSession
 
     public CombatOutcome Outcome { get; private set; } = CombatOutcome.Ongoing;
 
+    /// <summary>
+    /// Camp vainqueur, une fois le combat fini (<c>null</c> pendant le combat, ou si personne ne
+    /// reste debout). Utile surtout aux combats sans joueur (aventuriers, monstres entre eux).
+    /// </summary>
+    public Team? WinningTeam { get; private set; }
+
     public bool IsOver => Outcome != CombatOutcome.Ongoing;
 
     /// <summary>Journal des cartes jouées, dans l'ordre (pour l'XP des cartes).</summary>
@@ -459,16 +465,36 @@ public sealed class CombatSession
             return;
         }
 
-        bool playersLeft = _combatants.Any(c => c.Team == Team.Players && c.IsActive);
-        bool monstersLeft = _combatants.Any(c => c.Team == Team.Monsters && c.IsActive);
+        List<Team> activeTeams = _combatants.Where(c => c.IsActive).Select(c => c.Team).Distinct().ToList();
+
+        // Combat sans joueur (aventuriers contre monstres, monstres entre eux) : il s'arrête quand
+        // un seul camp reste sur le terrain. L'issue est alors une « victoire » neutre ; c'est
+        // WinningTeam qui dit qui l'emporte.
+        if (!_combatants.Any(c => c.Team == Team.Players))
+        {
+            if (activeTeams.Count > 1)
+            {
+                return;
+            }
+
+            WinningTeam = activeTeams.Count == 1 ? activeTeams[0] : null;
+            Outcome = CombatOutcome.Victory;
+            Events.Publish(new CombatEndedEvent(Outcome));
+            return;
+        }
+
+        bool playersLeft = activeTeams.Contains(Team.Players);
+        bool monstersLeft = activeTeams.Any(t => t != Team.Players);
 
         if (!playersLeft)
         {
             Outcome = _combatants.Any(c => c.Team == Team.Players && c.HasFled) ? CombatOutcome.Fled : CombatOutcome.Defeat;
+            WinningTeam = activeTeams.Count == 1 ? activeTeams[0] : null;
         }
         else if (!monstersLeft)
         {
             Outcome = CombatOutcome.Victory;
+            WinningTeam = Team.Players;
         }
         else
         {

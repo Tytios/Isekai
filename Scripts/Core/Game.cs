@@ -95,7 +95,7 @@ public partial class Game : Node
     /// <c>--screenshot-delay=8</c>), puis se ferme.
     /// </summary>
     /// <remarks>
-    /// Pourquoi : permet de vérifier l'affichage automatiquement (par Claude ou un script)
+    /// Pourquoi : permet de vérifier l'affichage automatiquement (par un script ou un outil)
     /// sans dépendre de ce qui est au premier plan sur l'écran. Le délai laisse le temps à la
     /// scène de se charger de façon asynchrone. Sans effet en mode headless (pas d'image rendue).
     /// </remarks>

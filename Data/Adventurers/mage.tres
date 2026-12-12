@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AdventurerResource" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/AdventurerResource.cs" id="1_adventurer"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Adventurers/Mage.glb" id="3_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Animations/Rig_Medium_General.glb" id="4_anim_general"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Animations/Rig_Medium_MovementBasic.glb" id="5_anim_move"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Animations/Rig_Medium_CombatMelee.glb" id="6_anim_melee"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Adventurers/weapons/staff.gltf" id="7_weapon"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_thrust_quick.tres" id="10_card"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_lunge.tres" id="11_card"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_thrust.tres" id="12_card"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_parry.tres" id="13_card"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("3_model")
+Scale = 0.7
+AnimationSources = [ExtResource("4_anim_general"), ExtResource("5_anim_move"), ExtResource("6_anim_melee")]
+IdleAnimation = "Idle_A"
+WalkAnimation = "Walking_A"
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+Weapon = ExtResource("7_weapon")
+WeaponBone = "handslot.r"
+LabelHeight = 2.1
+
+[resource]
+script = ExtResource("1_adventurer")
+Id = "mage"
+Name = "Ilsa la Mage"
+Level = 3
+MaxHp = 20
+DecisionPoints = 10
+Deck = [ExtResource("10_card"), ExtResource("11_card"), ExtResource("12_card"), ExtResource("13_card")]
+FleeHealthRatio = 0.2
+Visual = SubResource("visual")

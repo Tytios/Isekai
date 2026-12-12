@@ -8,8 +8,7 @@ Text = "[center][font_size=34][b]ISEKAI[/b][/font_size]
 [color=#8C9BB0]PROTOTYPE  ·  NOM DE CODE[/color][/center]
 
 [color=#3FA9FF][b]CRÉATION[/b][/color]
-Conception, univers et modèles 3D : Tytios
-Programmation : Claude (Anthropic)
+Conception, univers, modèles 3D et programmation : Tytios
 
 [color=#3FA9FF][b]MOTEUR ET BIBLIOTHÈQUES[/b][/color]
 Godot Engine, par Juan Linietsky, Ariel Manzur et les contributeurs de Godot (licence MIT, texte complet ci-dessous)

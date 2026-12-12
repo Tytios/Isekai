@@ -49,6 +49,7 @@ l'utiliser. Images retouchées ensuite (bords rognés, redimensionnement à 384�
 | Fond du menu principal | Générée (FLUX.2 [klein] 4B) | Prompt rédigé par Claude | Idem | `Assets/Textures/menu_background.png` | Facultatif |
 | Portraits du héros, du loup et du slime | Générés (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Idem | `Assets/Textures/Portraits/` (256×256) | Facultatif |
 | Icônes du butin (peau, croc, gelée), icône du jeu, 4 cartes d'épée refaites avec une épée en bois (12/12/2026) | Générées (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Idem | `Assets/Textures/Items/`, `icon.png`, `Assets/CardArt/sword_{straight_strike,backhand,lunge,parry}.png` | Facultatif |
+| Icônes de la relique ancienne et de la pièce ancienne, emblème des combats lointains (13/12/2026) | Générées (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Idem | `Assets/Textures/Items/{ancient_relic,old_coin}.png`, `Assets/Textures/marker_combat.png` | Facultatif |
 
 ## Polices
 
