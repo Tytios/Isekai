@@ -36,6 +36,9 @@ public partial class CampMenu : CanvasLayer
     private GridContainer _grid = null!;
     private VBoxContainer _evolutionBox = null!;
     private Button _restButton = null!;
+    private HBoxContainer _bag = null!;
+    private Inventory _inventory = new();
+    private IReadOnlyDictionary<string, ItemResource> _items = new Dictionary<string, ItemResource>();
 
     /// <summary>Le joueur quitte le camp.</summary>
     public event Action? Closed;
@@ -86,6 +89,11 @@ public partial class CampMenu : CanvasLayer
         _evolutionBox.AddThemeConstantOverride("separation", 10);
         box.AddChild(_evolutionBox);
 
+        // Sac : le butin rapporté des combats (sans usage pour l'instant, §10).
+        _bag = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        _bag.AddThemeConstantOverride("separation", 18);
+        box.AddChild(_bag);
+
         var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         actions.AddThemeConstantOverride("separation", 24);
         _restButton = new Button { Text = "SE REPOSER", CustomMinimumSize = new Vector2(240, 0), FocusMode = Control.FocusModeEnum.None };
@@ -116,8 +124,12 @@ public partial class CampMenu : CanvasLayer
     /// <param name="health">PV actuels et maximum du héros.</param>
     /// <param name="stamina">Endurance du héros (fatigue, §7.8).</param>
     /// <param name="rest">Action de repos (soigne le héros et récupère de la fatigue).</param>
-    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Action rest)
+    /// <param name="inventory">Sac du héros.</param>
+    /// <param name="items">Objets connus, par identifiant (nom, icône).</param>
+    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Action rest, Inventory inventory, IReadOnlyDictionary<string, ItemResource> items)
     {
+        _inventory = inventory;
+        _items = items;
         _progress = progress;
         _cards = cards;
         _health = health;
@@ -151,6 +163,8 @@ public partial class CampMenu : CanvasLayer
         _restButton.Disabled = rested;
         _restButton.Text = rested ? "REPOSÉ" : "SE REPOSER";
 
+        RefreshBag();
+
         foreach (Node child in _grid.GetChildren())
         {
             child.QueueFree();
@@ -162,6 +176,43 @@ public partial class CampMenu : CanvasLayer
             {
                 _grid.AddChild(BuildCardEntry(card));
             }
+        }
+    }
+
+    /// <summary>Ligne du sac : icône et quantité de chaque objet (nom et description en infobulle).</summary>
+    private void RefreshBag()
+    {
+        foreach (Node child in _bag.GetChildren())
+        {
+            child.QueueFree();
+        }
+
+        _bag.AddChild(new Label { Text = "SAC", ThemeTypeVariation = "MutedLabel", VerticalAlignment = VerticalAlignment.Center });
+        if (_inventory.Items.Count == 0)
+        {
+            _bag.AddChild(new Label { Text = "vide : les monstres vaincus laissent parfois un butin", ThemeTypeVariation = "MutedLabel", VerticalAlignment = VerticalAlignment.Center });
+            return;
+        }
+
+        foreach ((string id, int count) in _inventory.Items)
+        {
+            _items.TryGetValue(id, out ItemResource? item);
+            var entry = new HBoxContainer { TooltipText = item is null ? id : $"{item.Name}\n{item.Description}", MouseFilter = Control.MouseFilterEnum.Pass };
+            entry.AddThemeConstantOverride("separation", 6);
+            if (item?.Icon is { } icon)
+            {
+                entry.AddChild(new TextureRect
+                {
+                    Texture = icon,
+                    ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                    StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                    CustomMinimumSize = new Vector2(40, 40),
+                    MouseFilter = Control.MouseFilterEnum.Ignore,
+                });
+            }
+
+            entry.AddChild(new Label { Text = $"{item?.Name ?? id} ×{count}", ThemeTypeVariation = "NoticeLabel", VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore });
+            _bag.AddChild(entry);
         }
     }
 
@@ -218,7 +269,9 @@ public partial class CampMenu : CanvasLayer
         }
         else if (card.EvolutionLevel > 0 && card.EvolutionCards.Any())
         {
-            box.AddChild(new Label { Text = $"Évolue au niv. {card.EvolutionLevel}", ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(CardWidth, 0), ClipText = true });
+            var hint = new Label { Text = $"ÉVOLUE AU NIV. {card.EvolutionLevel}", HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(CardWidth, 0), Modulate = new Color(0.549f, 0.608f, 0.69f) };
+            hint.AddThemeFontSizeOverride("font_size", 12);
+            box.AddChild(hint);
         }
 
         return box;

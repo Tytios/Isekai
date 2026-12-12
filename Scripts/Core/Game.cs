@@ -46,6 +46,9 @@ public partial class Game : Node
     /// <summary>Sauvegarde de la partie.</summary>
     public SaveService Saves { get; private set; } = null!;
 
+    /// <summary>Réglages du joueur (volume, plein écran).</summary>
+    public SettingsService Settings { get; private set; } = null!;
+
     /// <summary>Déroulement global du jeu (états).</summary>
     public GameFlow Flow { get; private set; } = null!;
 
@@ -70,6 +73,7 @@ public partial class Game : Node
 
         Platform = AddService(PlatformServiceFactory.Create());
         Audio = AddService(new AudioService(this));
+        Settings = AddService(new SettingsService());
         Scenes = AddService(new SceneService(GetTree(), Events));
         Saves = AddService(new SaveService());
         Flow = AddService(new GameFlow(this));

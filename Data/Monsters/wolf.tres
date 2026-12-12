@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MonsterResource" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="MonsterResource" load_steps=13 format=3]
 
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/wolf.png" id="9_portrait"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="1_monster"]
@@ -7,6 +7,10 @@
 [ext_resource type="Resource" path="res://Data/Cards/wolf_bite.tres" id="4_card_a"]
 [ext_resource type="Resource" path="res://Data/Cards/wolf_howl.tres" id="5_card_b"]
 [ext_resource type="Resource" path="res://Data/Cards/skill_howl.tres" id="6_skill"]
+
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="7_loot"]
+[ext_resource type="Resource" path="res://Data/Items/wolf_pelt.tres" id="8_item1"]
+[ext_resource type="Resource" path="res://Data/Items/wolf_fang.tres" id="8_item2"]
 
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("2_visual")
@@ -17,6 +21,20 @@ WalkAnimation = "Walk"
 HitAnimation = "Idle_HitReact_Left"
 DeathAnimation = "Death"
 LabelHeight = 1.6
+
+[sub_resource type="Resource" id="loot_1"]
+script = ExtResource("7_loot")
+Item = ExtResource("8_item1")
+Chance = 0.6
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="loot_2"]
+script = ExtResource("7_loot")
+Item = ExtResource("8_item2")
+Chance = 0.4
+Min = 1
+Max = 2
 
 [resource]
 script = ExtResource("1_monster")
@@ -37,3 +55,4 @@ WanderRadius = 2
 SkillCard = ExtResource("6_skill")
 SkillDropChance = 0.05
 Visual = SubResource("visual")
+Loot = [SubResource("loot_1"), SubResource("loot_2")]

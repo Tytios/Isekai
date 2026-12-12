@@ -17,7 +17,7 @@ Dernière mise à jour : 9 décembre 2026.
 | Slime (idle, marche, attaque, coup reçu, mort) | Quaternius Green Blob / Pink Slime (recoloré en vert gelée) | Crachat : réutilise le saut, en attendant mieux |
 | Loup (idle, marche, course, attaque, coup reçu, mort) | Quaternius Wolf | Animation « hurlement » : à trouver ou à créer |
 | Épée en bois | — (épées métalliques KayKit en attendant) | Modèle à créer ou à trouver |
-| Butin (peau, croc, gelée) | — | 3 petits modèles |
+| Butin (peau, croc, gelée) | Icônes générées (FLUX.2 [klein] 4B), objets dans `Data/Items/` | Fait côté jeu (tirage, sac au feu de camp, sauvegarde) ; 3 petits modèles au sol restent à faire |
 | Illustrations de cartes (17) | Générées avec FLUX.2 [klein] 4B (Apache 2.0, voir `CREDITS.md`) | Fait le 11/12/2026 : `Assets/CardArt/<id>.png`, à remplacer par les rendus de l'auteur si souhaité |
 | Portraits (héros, loup, slime) | Générés avec FLUX.2 [klein] 4B | Fait le 11/12/2026 : `Assets/Textures/Portraits/`, champ « Portrait » du héros et des monstres |
 | Sons d'interface | Kenney Interface Sounds (CC0) | — |

@@ -14,7 +14,7 @@ config/name="Isekai"
 config/description="RPG tactique au tour par tour sur grille hexagonale (nom de code)."
 run/main_scene="res://Scenes/Boot.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="res://icon.png"
 
 [autoload]
 

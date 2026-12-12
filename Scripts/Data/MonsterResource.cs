@@ -73,6 +73,10 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.Range, "0,1,0.01")]
     public float SkillDropChance { get; set; } = 0.05f;
 
+    /// <summary>Objets laissés par le monstre tué (peau, croc, gelée…), tirés chacun à part.</summary>
+    [Export]
+    public Godot.Collections.Array<LootEntryResource> Loot { get; set; } = new();
+
     [ExportGroup("Affichage")]
     [Export]
     public UnitVisualResource? Visual { get; set; }

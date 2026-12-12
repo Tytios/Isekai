@@ -123,6 +123,7 @@ public partial class WorldController : Node3D
     private HeroProgress _progress = null!;
     private Dictionary<string, CardResource> _cardsById = new();
     private CampMenu _campMenu = null!;
+    private PauseMenu _pauseMenu = null!;
     private HexCoord _camp;
     private bool _openCampOnArrival;
     private int _levelUpHeal;
@@ -135,6 +136,9 @@ public partial class WorldController : Node3D
     /// <summary>Rayon (en m) autour du feu de camp que le héros ne traverse pas.</summary>
     private const float CampObstacleRadius = 3.5f;
     private readonly List<SkillDrop> _skillDrops = new();
+    private readonly List<LootDrop> _lootDrops = new();
+    private readonly Dictionary<string, ItemResource> _itemsById = new();
+    private Inventory _inventory = new();
     private float? _dropChanceOverride;
     private readonly HashSet<string> _defeatedSpawns = new();
     private SaveService _saves = null!;
@@ -216,7 +220,7 @@ public partial class WorldController : Node3D
     public override void _Process(double delta)
     {
         _time += delta;
-        if (_combat is not null || _campMenu.IsOpen)
+        if (_combat is not null || _campMenu.IsOpen || _pauseMenu.IsOpen)
         {
             return;
         }
@@ -259,7 +263,8 @@ public partial class WorldController : Node3D
         }
         else if (inputEvent.IsActionPressed(InputActions.Cancel))
         {
-            Game.Instance.Flow.ChangeState(GameStateId.MainMenu);
+            _pauseMenu.Open();
+            GetViewport().SetInputAsHandled();
         }
     }
 
@@ -429,6 +434,7 @@ public partial class WorldController : Node3D
         // Le monde peut changer entre deux versions : une dalle devenue impraticable renvoie au départ.
         _heroCell = _map.IsWalkable(save.Hero.Cell) && save.Hero.Cell != _camp ? save.Hero.Cell : HexCoord.Zero;
         _defeatedSpawns.UnionWith(save.World.DefeatedSpawns);
+        _inventory = new Inventory(save.Hero.Items);
         Log.Info(LogCategory, $"Partie reprise : niveau {_progress.Level}, {_progress.Collection.Count} cartes, {_defeatedSpawns.Count} monstre(s) vaincu(s).");
     }
 
@@ -446,7 +452,7 @@ public partial class WorldController : Node3D
         _nextAutoSaveAt = _time + WalkAutoSaveInterval;
         _saves.Write(new SaveGame
         {
-            Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _heroCell),
+            Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _heroCell, _inventory),
             World = new WorldSave { DefeatedSpawns = _defeatedSpawns.Order().ToList() },
         });
     }
@@ -484,6 +490,16 @@ public partial class WorldController : Node3D
 
                 _skillDrops.Add(new SkillDrop(monster.Id, skill.Id, monster.SkillDropChance));
             }
+
+            // Butin ordinaire (peau, croc, gelée…).
+            foreach (LootEntryResource entry in monster.Loot)
+            {
+                if (entry.Item is { } item)
+                {
+                    _itemsById[item.Id] = item;
+                    _lootDrops.Add(new LootDrop(monster.Id, item.Id, entry.Chance, entry.Min, entry.Max));
+                }
+            }
         }
     }
 
@@ -494,6 +510,11 @@ public partial class WorldController : Node3D
         _campfire.Scale *= 2f;
         AddChild(_campfire);
         _campfire.GlobalPosition = Grid.CellToWorld(_camp);
+
+        // Menu de pause (Échap en exploration).
+        _pauseMenu = new PauseMenu { Name = "PauseMenu" };
+        AddChild(_pauseMenu);
+        _pauseMenu.MainMenuRequested += () => Game.Instance.Flow.ChangeState(GameStateId.MainMenu);
 
         _campMenu = new CampMenu { Name = "CampMenu" };
         AddChild(_campMenu);
@@ -538,7 +559,7 @@ public partial class WorldController : Node3D
             Log.Info(LogCategory, $"Repos au camp : endurance {_stamina.Current} / {_stamina.Max}.");
             RefreshExplorationHud();
             SaveNow();
-        });
+        }, _inventory, _itemsById);
     }
 
     /// <summary>
@@ -576,9 +597,24 @@ public partial class WorldController : Node3D
             Input.ActionPress(held["--hold=".Length..]);
         }
 
+        // « --give-loot » : un exemplaire de chaque objet de butin de la zone (tester le sac).
+        if (args.Contains("--give-loot"))
+        {
+            foreach (string itemId in _itemsById.Keys)
+            {
+                _inventory.Add(itemId, 1);
+            }
+        }
+
         if (args.Contains("--camp"))
         {
             Callable.From(OpenCamp).CallDeferred();
+        }
+
+        // « --pause » : ouvre le menu de pause (captures d'écran).
+        if (args.Contains("--pause"))
+        {
+            Callable.From(_pauseMenu.Open).CallDeferred();
         }
     }
 
@@ -965,6 +1001,13 @@ public partial class WorldController : Node3D
             lines.Add($"[ SYSTÈME ]  Vous avez acquis la compétence {CardName(skillId).ToUpperInvariant()} !\nÀ placer dans le deck au feu de camp.\n");
         }
 
+        IReadOnlyDictionary<string, int> loot = Loot.Roll(session, hero, _lootDrops, _inventory, _random);
+        if (loot.Count > 0)
+        {
+            Log.Info(LogCategory, $"Butin : {string.Join(", ", loot.Select(kv => $"{kv.Key} x{kv.Value}"))}.");
+            lines.Add($"BUTIN : {string.Join(", ", loot.Select(kv => $"{ItemName(kv.Key)} ×{kv.Value}"))}");
+        }
+
         if (rewards.CharacterXp > 0)
         {
             lines.Add($"+{rewards.CharacterXp} XP");
@@ -996,6 +1039,8 @@ public partial class WorldController : Node3D
     }
 
     private string CardName(string id) => _cardsById.TryGetValue(id, out CardResource? card) ? card.Name : id;
+
+    private string ItemName(string id) => _itemsById.TryGetValue(id, out ItemResource? item) ? item.Name : id;
 
     private static List<CardDefinition> ToDeck(IEnumerable<CardResource> cards, Dictionary<CardDefinition, CardResource> cardData)
     {

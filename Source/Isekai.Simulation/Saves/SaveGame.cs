@@ -58,6 +58,9 @@ public sealed record HeroSave
 
     public List<CardSave> Cards { get; init; } = new();
 
+    /// <summary>Contenu du sac (identifiant de l'objet → quantité). Absent des anciennes sauvegardes : sac vide.</summary>
+    public Dictionary<string, int> Items { get; init; } = new();
+
     [JsonIgnore]
     public HexCoord Cell => new(CellQ, CellR);
 }
@@ -101,7 +104,8 @@ public static class SaveCodec
     /// <param name="hp">PV actuels.</param>
     /// <param name="stamina">Endurance actuelle.</param>
     /// <param name="cell">Dalle du monde.</param>
-    public static HeroSave Capture(HeroProgress progress, int hp, int stamina, HexCoord cell) => new()
+    /// <param name="inventory">Sac du héros (facultatif).</param>
+    public static HeroSave Capture(HeroProgress progress, int hp, int stamina, HexCoord cell, Inventory? inventory = null) => new()
     {
         Level = progress.Level,
         Xp = progress.Xp,
@@ -116,6 +120,7 @@ public static class SaveCodec
             .Where(c => c.Xp > 0 || c.Uses > 0)
             .Select(c => new CardSave(c.CardId, c.Xp, c.Level, c.Uses))
             .ToList(),
+        Items = inventory?.Items.ToDictionary(kv => kv.Key, kv => kv.Value) ?? new Dictionary<string, int>(),
     };
 
     /// <summary>

@@ -73,6 +73,7 @@ Ce sont les attaques, sorts et techniques utilisables en combat.
   - À décider : quelles 3 cartes de l'arme sont remplacées (fixé par l'arme, ou au choix du joueur) ?
 - **Monstres (décidé)** : les drops très rares sur les monstres sont des cartes de compétence, qu'on peut mettre dans son deck. Elles doivent être puissantes et marquantes, dans l'esprit des cartes de Ragnarok. Esprit isekai : « Vous avez acquis la compétence Hurlement ! »
   - Prototype : le slime peut lâcher Crachat acide (3 %), le loup Hurlement (5 %). Un tirage par monstre tué, jamais deux fois la même carte ; la carte rejoint la collection et se place dans le deck au feu de camp. Réglable dans la ressource de chaque monstre (groupe « Butin »).
+  - **Butin ordinaire (prototype en place)** : chaque monstre tué peut laisser des objets (loup : peau 60 %, croc 40 % ×1-2 ; slime : gelée 70 % ×1-2), réglables dans sa ressource (groupe « Butin », liste « Loot »). Ils vont dans le sac, visible au feu de camp et sauvegardé. Pas encore d'usage : artisanat et quêtes de la guilde viendront plus tard (§10).
 - **Évolution** : une carte qui a assez d'expérience évolue en une autre (voir 7.2).
 
 **Cartes génériques (décidé)** : les cartes ne sont pas liées à un objet précis mais à un type d'arme (épée à une main, bouclier, arc…). Coup droit est la même carte pour toutes les épées à une main, et son XP est conservée quand on change d'épée.

@@ -45,6 +45,9 @@ Ou à la main :
 | `--drop-chance=1` | Développement : chance de butin des cartes de compétence rares (1 = toujours) |
 | `--hold=move_back` | Développement : maintient une touche d'action (tester le déplacement au clavier) |
 | `--save-slot=essai` | Développement : sauvegarde et reprise dans un emplacement de test (sans toucher la vraie partie) |
+| `--give-loot` | Développement : un exemplaire de chaque objet de butin dans le sac |
+| `--pause` | Développement : ouvre le menu de pause dès l'arrivée en exploration |
+| `--credits` | Développement : ouvre l'écran de crédits du menu principal |
 
 ## Tests
 

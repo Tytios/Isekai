@@ -97,7 +97,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
         _combatActions.Visible = false;
-        _controls.Text = "ZQSD : MARCHER   ·   CLIC : ALLER / ATTAQUER   ·   FEU : CAMP   ·   FLÈCHES : CAMÉRA   ·   A / E : TOURNER   ·   ÉCHAP : MENU";
+        _controls.Text = "ZQSD : MARCHER   ·   CLIC : ALLER / ATTAQUER   ·   FEU : CAMP   ·   FLÈCHES : CAMÉRA   ·   A / E : TOURNER   ·   ÉCHAP : PAUSE";
         _controls.Visible = true;
         _dpLabel.Visible = false;
     }

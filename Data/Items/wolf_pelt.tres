@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="1_item"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/wolf_pelt.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_item")
+Id = "wolf_pelt"
+Name = "Peau de loup"
+Description = "Une fourrure grise, épaisse et chaude."
+Icon = ExtResource("2_icon")

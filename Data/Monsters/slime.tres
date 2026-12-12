@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MonsterResource" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="MonsterResource" load_steps=11 format=3]
 
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/slime.png" id="9_portrait"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="1_monster"]
@@ -7,6 +7,9 @@
 [ext_resource type="Resource" path="res://Data/Cards/slime_slam.tres" id="4_card_a"]
 [ext_resource type="Resource" path="res://Data/Cards/slime_spit.tres" id="5_card_b"]
 [ext_resource type="Resource" path="res://Data/Cards/skill_acid_spit.tres" id="6_skill"]
+
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="7_loot"]
+[ext_resource type="Resource" path="res://Data/Items/slime_jelly.tres" id="8_item1"]
 
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("2_visual")
@@ -20,6 +23,13 @@ LabelHeight = 1.4
 MaterialColors = {
 "Green_Main": Color(0.36, 0.78, 0.32, 1)
 }
+
+[sub_resource type="Resource" id="loot_1"]
+script = ExtResource("7_loot")
+Item = ExtResource("8_item1")
+Chance = 0.7
+Min = 1
+Max = 2
 
 [resource]
 script = ExtResource("1_monster")
@@ -39,3 +49,4 @@ WanderRadius = 1
 SkillCard = ExtResource("6_skill")
 SkillDropChance = 0.03
 Visual = SubResource("visual")
+Loot = [SubResource("loot_1")]
