@@ -34,6 +34,9 @@ public sealed record SaveGame
     public HeroSave Hero { get; init; } = new();
 
     public WorldSave World { get; init; } = new();
+
+    /// <summary>Guilde d'aventuriers (rang, quêtes). Absente des anciennes sauvegardes : rang F, aucune quête.</summary>
+    public GuildSave Guild { get; init; } = new();
 }
 
 /// <summary>État du héros.</summary>
@@ -61,6 +64,9 @@ public sealed record HeroSave
     /// <summary>Contenu du sac (identifiant de l'objet → quantité). Absent des anciennes sauvegardes : sac vide.</summary>
     public Dictionary<string, int> Items { get; init; } = new();
 
+    /// <summary>Contenu de la bourse (couronnes). Absent des anciennes sauvegardes : <c>null</c>, la bourse de départ.</summary>
+    public int? Gold { get; init; }
+
     [JsonIgnore]
     public HexCoord Cell => new(CellQ, CellR);
 }
@@ -76,7 +82,24 @@ public sealed record WorldSave
 
     /// <summary>Ruines déjà fouillées par le héros (cases « q,r »), qui ne redonnent plus de butin.</summary>
     public List<string> ExploredRuins { get; init; } = new();
+
+    /// <summary>Temps de jeu cumulé (s), horloge des quêtes qui se renouvellent.</summary>
+    public double PlaySeconds { get; init; }
 }
+
+/// <summary>État de la guilde d'aventuriers.</summary>
+public sealed record GuildSave
+{
+    public int RankPoints { get; init; }
+
+    public List<QuestProgressSave> Active { get; init; } = new();
+
+    /// <summary>Quête rendue → temps de jeu (s) où elle revient au tableau.</summary>
+    public Dictionary<string, double> RenewAt { get; init; } = new();
+}
+
+/// <summary>Une quête acceptée et son avancement (monstres tués, pour une chasse).</summary>
+public sealed record QuestProgressSave(string Id, int Progress);
 
 /// <summary>Lecture et écriture des sauvegardes en JSON, et passage depuis/vers les objets du jeu.</summary>
 public static class SaveCodec
@@ -108,7 +131,8 @@ public static class SaveCodec
     /// <param name="stamina">Endurance actuelle.</param>
     /// <param name="cell">Dalle du monde.</param>
     /// <param name="inventory">Sac du héros (facultatif).</param>
-    public static HeroSave Capture(HeroProgress progress, int hp, int stamina, HexCoord cell, Inventory? inventory = null) => new()
+    /// <param name="gold">Couronnes de la bourse.</param>
+    public static HeroSave Capture(HeroProgress progress, int hp, int stamina, HexCoord cell, Inventory? inventory = null, int gold = 0) => new()
     {
         Level = progress.Level,
         Xp = progress.Xp,
@@ -124,6 +148,7 @@ public static class SaveCodec
             .Select(c => new CardSave(c.CardId, c.Xp, c.Level, c.Uses))
             .ToList(),
         Items = inventory?.Items.ToDictionary(kv => kv.Key, kv => kv.Value) ?? new Dictionary<string, int>(),
+        Gold = gold,
     };
 
     /// <summary>

@@ -9,3 +9,4 @@ Id = "ancient_relic"
 Name = "Relique ancienne"
 Description = "Un éclat de tablette gravé de runes hexagonales qui luisent encore."
 Icon = ExtResource("2_icon")
+Price = 18

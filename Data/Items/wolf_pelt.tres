@@ -9,3 +9,4 @@ Id = "wolf_pelt"
 Name = "Peau de loup"
 Description = "Une fourrure grise, épaisse et chaude."
 Icon = ExtResource("2_icon")
+Price = 6

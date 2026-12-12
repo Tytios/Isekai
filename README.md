@@ -69,10 +69,11 @@ Isekai/
 ├─ Source/Isekai.Simulation/   Logique pure, SANS Godot : Hex/ (grille, chemins, vue),
 │                              Cards/ (cartes, effets, pioche), Combat/ (PD, moral, fuite),
 │                              AI/ (IA de combat), World/ (zone d'essai, IA d'exploration, brouillard, vie du monde),
-│                              Progression/ (XP et niveaux des cartes et du héros, deck, fatigue)
+│                              Progression/ (XP et niveaux des cartes et du héros, deck, fatigue),
+│                              Town/ (guilde : quêtes et rang ; marchand, auberge, bourse)
 ├─ Tests/Isekai.Simulation.Tests/   Tests automatiques de la logique
 ├─ Scenes/                  Scènes Godot (.tscn)
-├─ Data/                    Données de jeu (.tres) : Cards/, Monsters/, Heroes/, combat_rules.tres,
+├─ Data/                    Données de jeu (.tres) : Cards/, Monsters/, Heroes/, Items/, Quests/, Villages/, combat_rules.tres,
 │                            progression_rules.tres, fatigue_rules.tres
 ├─ Assets/                  Modèles, textures, musique, sons, polices, illustrations de cartes
 ├─ Libraries/               Bibliothèques tierces précompilées (Steamworks.NET)

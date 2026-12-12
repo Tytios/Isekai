@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=41 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Presentation/World/WorldController.cs" id="1_world"]
 [ext_resource type="Script" path="res://Scripts/Presentation/World/HexGridView.cs" id="2_grid"]
@@ -24,6 +24,7 @@
 [ext_resource type="Resource" path="res://Data/Items/ancient_relic.tres" id="23_relic"]
 [ext_resource type="Resource" path="res://Data/Items/old_coin.tres" id="24_coin"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/marker_combat.png" id="25_marker"]
+[ext_resource type="Resource" path="res://Data/Villages/first_village.tres" id="26_village"]
 
 [sub_resource type="Resource" id="spawn_slime_a"]
 script = ExtResource("7_spawn")
@@ -114,6 +115,7 @@ RuinModels = [ExtResource("18_ruin_a")]
 RuinDebris = [ExtResource("20_debris_a"), ExtResource("21_debris_b")]
 RuinLoot = [SubResource("ruin_loot_relic"), SubResource("ruin_loot_coin")]
 SkirmishMarker = ExtResource("25_marker")
+Village = ExtResource("26_village")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_1")

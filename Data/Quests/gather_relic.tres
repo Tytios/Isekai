@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuestResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Items/ancient_relic.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "gather_relic"
+Title = "Échos d'un royaume oublié"
+Description = "Un érudit de passage cherche les reliques gravées qu'on trouve dans les ruines."
+Kind = 1
+Item = ExtResource("2_target")
+Count = 1
+MinRank = 1
+RewardGold = 35
+RewardXp = 30
+RankPoints = 20
+RenewSeconds = 600.0

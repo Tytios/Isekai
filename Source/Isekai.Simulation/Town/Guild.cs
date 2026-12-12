@@ -1,0 +1,258 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Isekai.Simulation.Progression;
+using Isekai.Simulation.Saves;
+
+namespace Isekai.Simulation.Town;
+
+/// <summary>Rang d'aventurier, du plus bas (F) au plus haut (S), comme dans les isekai (§10).</summary>
+public enum AdventurerRank
+{
+    F,
+    E,
+    D,
+    C,
+    B,
+    A,
+    S,
+}
+
+/// <summary>Nature d'une quête de la guilde.</summary>
+public enum QuestKind
+{
+    /// <summary>Tuer un certain nombre de monstres d'une espèce (comptés après l'acceptation).</summary>
+    Hunt,
+
+    /// <summary>Rapporter des objets (retirés du sac quand on rend la quête).</summary>
+    Gather,
+}
+
+/// <summary>Une quête du tableau de la guilde (données, éditées en <c>.tres</c>).</summary>
+/// <param name="Id">Identifiant stable (sauvegarde).</param>
+/// <param name="Title">Titre affiché au tableau.</param>
+/// <param name="Description">Texte de l'annonce.</param>
+/// <param name="Kind">Chasse ou collecte.</param>
+/// <param name="TargetId">Espèce de monstre (chasse) ou objet (collecte).</param>
+/// <param name="Count">Nombre de monstres ou d'objets demandés.</param>
+/// <param name="MinRank">Rang minimal pour l'accepter.</param>
+/// <param name="RewardGold">Couronnes versées en la rendant.</param>
+/// <param name="RewardXp">XP de personnage gagnée en la rendant.</param>
+/// <param name="RankPoints">Points de rang gagnés en la rendant.</param>
+/// <param name="RenewSeconds">Temps de jeu avant qu'elle revienne au tableau, une fois rendue.</param>
+public sealed record QuestDefinition(
+    string Id,
+    string Title,
+    string Description,
+    QuestKind Kind,
+    string TargetId,
+    int Count,
+    AdventurerRank MinRank,
+    int RewardGold,
+    int RewardXp,
+    int RankPoints,
+    double RenewSeconds);
+
+/// <summary>Où en est une quête pour le héros.</summary>
+public enum QuestStatus
+{
+    /// <summary>Rang trop bas.</summary>
+    Locked,
+
+    /// <summary>Rendue récemment : le tableau ne la propose pas encore à nouveau.</summary>
+    Renewing,
+
+    /// <summary>Au tableau, prête à être acceptée.</summary>
+    Available,
+
+    /// <summary>Acceptée, pas encore remplie.</summary>
+    Active,
+
+    /// <summary>Remplie : à rendre à la guilde.</summary>
+    Ready,
+}
+
+/// <summary>Ce que rapporte une quête rendue.</summary>
+public sealed record QuestReward(int Gold, int Xp, int RankPoints, AdventurerRank? NewRank);
+
+/// <summary>
+/// La guilde d'aventuriers du village (notes de conception §10) : tableau de quêtes, quêtes en
+/// cours et rang d'aventurier.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Les quêtes se renouvellent avec le temps : une quête rendue ne revient au tableau qu'après
+/// <see cref="QuestDefinition.RenewSeconds"/> secondes de jeu. Avec la fatigue et la faible XP
+/// des monstres faibles, c'est le garde-fou contre l'enchaînement des quêtes de bas niveau.
+/// </para>
+/// <para>
+/// Le temps est passé en paramètre (secondes de jeu cumulées, sauvegardées) : la guilde ne lit
+/// aucune horloge, elle reste testable et sera facile à confier au serveur (§12).
+/// </para>
+/// </remarks>
+public sealed class Guild
+{
+    private readonly Dictionary<string, QuestDefinition> _quests;
+    private readonly Dictionary<string, int> _active = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, double> _renewAt = new(StringComparer.Ordinal);
+
+    /// <param name="quests">Quêtes du tableau, dans l'ordre d'affichage.</param>
+    /// <param name="rankThresholds">Points nécessaires pour atteindre E, D, C… (croissants).</param>
+    /// <param name="maxActive">Nombre de quêtes qu'on peut mener en même temps.</param>
+    /// <param name="save">État sauvegardé (facultatif).</param>
+    public Guild(IEnumerable<QuestDefinition> quests, IReadOnlyList<int> rankThresholds, int maxActive = 3, GuildSave? save = null)
+    {
+        Quests = quests.ToList();
+        _quests = Quests.ToDictionary(q => q.Id, StringComparer.Ordinal);
+        RankThresholds = rankThresholds;
+        MaxActive = Math.Max(1, maxActive);
+        if (save is null)
+        {
+            return;
+        }
+
+        RankPoints = Math.Max(0, save.RankPoints);
+        // Une quête retirée des données entre deux versions est simplement oubliée.
+        foreach (QuestProgressSave active in save.Active.Where(a => _quests.ContainsKey(a.Id)).Take(MaxActive))
+        {
+            _active[active.Id] = Math.Max(0, active.Progress);
+        }
+
+        foreach ((string id, double at) in save.RenewAt.Where(kv => _quests.ContainsKey(kv.Key)))
+        {
+            _renewAt[id] = at;
+        }
+    }
+
+    public IReadOnlyList<QuestDefinition> Quests { get; }
+
+    public IReadOnlyList<int> RankThresholds { get; }
+
+    public int MaxActive { get; }
+
+    public int RankPoints { get; private set; }
+
+    public AdventurerRank Rank => RankFor(RankPoints, RankThresholds);
+
+    /// <summary>Points à atteindre pour le rang suivant (<c>null</c> au rang maximal).</summary>
+    public int? NextRankPoints => (int)Rank < RankThresholds.Count && Rank < AdventurerRank.S ? RankThresholds[(int)Rank] : null;
+
+    /// <summary>Quêtes acceptées, dans l'ordre du tableau.</summary>
+    public IEnumerable<QuestDefinition> ActiveQuests => Quests.Where(q => _active.ContainsKey(q.Id));
+
+    /// <summary>Rang correspondant à un total de points.</summary>
+    public static AdventurerRank RankFor(int points, IReadOnlyList<int> thresholds)
+    {
+        int rank = 0;
+        while (rank < thresholds.Count && rank < (int)AdventurerRank.S && points >= thresholds[rank])
+        {
+            rank++;
+        }
+
+        return (AdventurerRank)rank;
+    }
+
+    /// <summary>
+    /// Avancement d'une quête : monstres tués depuis l'acceptation (chasse) ou objets dans le sac
+    /// (collecte), plafonné au nombre demandé.
+    /// </summary>
+    public int Progress(QuestDefinition quest, Inventory inventory)
+    {
+        if (!_active.TryGetValue(quest.Id, out int kills))
+        {
+            return 0;
+        }
+
+        int done = quest.Kind == QuestKind.Hunt ? kills : inventory.Count(quest.TargetId);
+        return Math.Min(done, quest.Count);
+    }
+
+    public QuestStatus StatusOf(QuestDefinition quest, Inventory inventory, double now)
+    {
+        if (_active.ContainsKey(quest.Id))
+        {
+            return Progress(quest, inventory) >= quest.Count ? QuestStatus.Ready : QuestStatus.Active;
+        }
+
+        if (Rank < quest.MinRank)
+        {
+            return QuestStatus.Locked;
+        }
+
+        return _renewAt.TryGetValue(quest.Id, out double at) && now < at ? QuestStatus.Renewing : QuestStatus.Available;
+    }
+
+    /// <summary>Secondes avant le retour d'une quête au tableau (0 si elle y est).</summary>
+    public double RenewsIn(QuestDefinition quest, double now) => _renewAt.TryGetValue(quest.Id, out double at) ? Math.Max(0, at - now) : 0;
+
+    /// <summary>Accepte une quête du tableau, s'il reste une place.</summary>
+    public bool Accept(string questId, Inventory inventory, double now)
+    {
+        if (!_quests.TryGetValue(questId, out QuestDefinition? quest)
+            || _active.Count >= MaxActive
+            || StatusOf(quest, inventory, now) != QuestStatus.Available)
+        {
+            return false;
+        }
+
+        _active[questId] = 0;
+        _renewAt.Remove(questId);
+        return true;
+    }
+
+    /// <summary>Abandonne une quête en cours : elle revient au tableau, l'avancement est perdu.</summary>
+    public bool Abandon(string questId) => _active.Remove(questId);
+
+    /// <summary>Le héros a tué un monstre : les quêtes de chasse de cette espèce avancent.</summary>
+    /// <returns>Les quêtes qui viennent d'être remplies par ce coup-ci.</returns>
+    public IReadOnlyList<QuestDefinition> RecordKill(string monsterId)
+    {
+        var completed = new List<QuestDefinition>();
+        foreach (QuestDefinition quest in ActiveQuests.Where(q => q.Kind == QuestKind.Hunt && q.TargetId == monsterId).ToList())
+        {
+            int kills = _active[quest.Id];
+            if (kills < quest.Count)
+            {
+                _active[quest.Id] = kills + 1;
+                if (kills + 1 == quest.Count)
+                {
+                    completed.Add(quest);
+                }
+            }
+        }
+
+        return completed;
+    }
+
+    /// <summary>
+    /// Rend une quête remplie : retire les objets d'une collecte, ajoute les points de rang et
+    /// renvoie la récompense (l'or et l'XP sont à verser par l'appelant). La quête reviendra au
+    /// tableau après son délai de renouvellement.
+    /// </summary>
+    public QuestReward? TurnIn(string questId, Inventory inventory, double now)
+    {
+        if (!_quests.TryGetValue(questId, out QuestDefinition? quest) || StatusOf(quest, inventory, now) != QuestStatus.Ready)
+        {
+            return null;
+        }
+
+        if (quest.Kind == QuestKind.Gather && !inventory.TryRemove(quest.TargetId, quest.Count))
+        {
+            return null;
+        }
+
+        AdventurerRank before = Rank;
+        _active.Remove(questId);
+        _renewAt[questId] = now + Math.Max(0, quest.RenewSeconds);
+        RankPoints += Math.Max(0, quest.RankPoints);
+        return new QuestReward(quest.RewardGold, quest.RewardXp, quest.RankPoints, Rank > before ? Rank : null);
+    }
+
+    /// <summary>Photographie pour la sauvegarde.</summary>
+    public GuildSave Capture() => new()
+    {
+        RankPoints = RankPoints,
+        Active = ActiveQuests.Select(q => new QuestProgressSave(q.Id, _active[q.Id])).ToList(),
+        RenewAt = _renewAt.OrderBy(kv => kv.Key, StringComparer.Ordinal).ToDictionary(kv => kv.Key, kv => kv.Value),
+    };
+}

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="VillageResource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillageResource.cs" id="1_village"]
+[ext_resource type="Resource" path="res://Data/Quests/hunt_slimes.tres" id="2_q1"]
+[ext_resource type="Resource" path="res://Data/Quests/gather_pelts.tres" id="3_q2"]
+[ext_resource type="Resource" path="res://Data/Quests/hunt_wolves.tres" id="4_q3"]
+[ext_resource type="Resource" path="res://Data/Quests/gather_relic.tres" id="5_q4"]
+
+[resource]
+script = ExtResource("1_village")
+Name = "Hameau de la Croisée"
+Cell = Vector2i(-1, 6)
+SafeRadius = 1
+InnPrice = 10
+StartingGold = 15
+RankThresholds = PackedInt32Array(20, 60, 150, 300, 600, 1000)
+MaxActiveQuests = 3
+Quests = [ExtResource("2_q1"), ExtResource("3_q2"), ExtResource("4_q3"), ExtResource("5_q4")]

@@ -9,3 +9,4 @@ Id = "old_coin"
 Name = "Pièce ancienne"
 Description = "Une pièce de bronze usée, frappée d'un hexagone. D'un royaume oublié ?"
 Icon = ExtResource("2_icon")
+Price = 5

@@ -1,7 +1,7 @@
 # Futur Jeu : plan de production des assets
 
 Ce que l'auteur doit créer, étape par étape, et en quelle quantité. Claude met ce plan à jour à chaque étape.
-Dernière mise à jour : 9 décembre 2026.
+Dernière mise à jour : 12 décembre 2026.
 
 ## Mise à jour du 10 décembre 2026 : ressources libres adoptées
 
@@ -119,9 +119,13 @@ Le gros solitaire territorial (sanglier, ours, golem…) passe à l'étape 2.
 5. Le loup, le butin, les animations d'épée restantes.
 6. Les illustrations de cartes (placeholders texte en attendant).
 
-## Étape 2 : premier village et PNJ (prévisionnel)
+## Étape 2 : premier village et PNJ (commencée)
 
-À détailler à la fin de l'étape 1. Ordre de grandeur :
+Commencée le 12/12/2026 côté jeu : le village (guilde, marchand, auberge) utilise pour l'instant les
+bâtiments KayKit bleus (taverne, marché, puits, forge, église, maisons). Rien n'est bloquant pour
+l'auteur ; ses bâtiments et PNJ remplaceront ceux-ci quand ils seront prêts.
+
+Ordre de grandeur :
 
 - Bâtiments : 4 à 6 (maison ×2 variantes, auberge, forge, échoppe, tour de garde).
 - Éléments de village : 10 à 15 (puits, barrières, étals, caisses, tonneaux, lanternes, panneau).

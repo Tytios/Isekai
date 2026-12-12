@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuestResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Monsters/slime.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "hunt_slimes"
+Title = "Gelée envahissante"
+Description = "Les slimes débordent sur les champs. La guilde paie pour en réduire le nombre."
+Kind = 0
+Monster = ExtResource("2_target")
+Count = 3
+MinRank = 0
+RewardGold = 15
+RewardXp = 20
+RankPoints = 10
+RenewSeconds = 240.0

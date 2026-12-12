@@ -54,6 +54,9 @@ public sealed class Stamina
     /// <summary>Repos au campement : remonte jusqu'au plafond du campement, jamais plus bas qu'avant.</summary>
     public void RestAtCamp() => Current = Math.Max(Current, Math.Min(Max, Rules.CampRestStamina));
 
+    /// <summary>Repos complet (auberge, lieu sûr d'une ville ou d'un village).</summary>
+    public void RestFully() => Current = Max;
+
     /// <summary>
     /// Compte une case parcourue en exploration. Toutes les
     /// <see cref="FatigueRules.ExplorationStepsPerPoint"/> cases, l'endurance baisse de 1.

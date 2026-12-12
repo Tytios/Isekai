@@ -9,3 +9,4 @@ Id = "wolf_fang"
 Name = "Croc de loup"
 Description = "Un croc recourbé, encore tranchant."
 Icon = ExtResource("2_icon")
+Price = 4

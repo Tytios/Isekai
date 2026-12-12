@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuestResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Monsters/wolf.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "hunt_wolves"
+Title = "La meute affamée"
+Description = "Des loups rôdent trop près des fermes. Abats-en quatre avant qu'ils ne s'en prennent au bétail."
+Kind = 0
+Monster = ExtResource("2_target")
+Count = 4
+MinRank = 1
+RewardGold = 45
+RewardXp = 60
+RankPoints = 25
+RenewSeconds = 420.0

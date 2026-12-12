@@ -27,7 +27,7 @@ namespace Isekai.Presentation.World;
 /// (<see cref="WorldLife.ResolveSkirmish"/>), puis montrés comme une courte mêlée sur la carte,
 /// avec un emblème au-dessus. Les morts disparaissent, les survivants gardent leurs blessures :
 /// un loup sorti d'une querelle avec des slimes arrive affaibli face au héros. Les monstres tués
-/// ainsi reviennent plus tard à leur repaire (seuls ceux que tue le héros disparaissent pour de bon).
+/// ainsi reviennent plus tard à leur repaire (ceux que tue le héros aussi, mais bien plus tard).
 /// </para>
 /// </remarks>
 public partial class WorldController
@@ -60,6 +60,10 @@ public partial class WorldController
     /// <summary>Délai (s) avant qu'un monstre tué par d'autres créatures revienne à son repaire.</summary>
     [Export(PropertyHint.Range, "5,600")]
     public float MonsterRespawnDelay { get; set; } = 75f;
+
+    /// <summary>Délai (s) avant qu'un repaire vidé par le héros se repeuple (plus long : c'est une vraie victoire).</summary>
+    [Export(PropertyHint.Range, "5,3600")]
+    public float HeroKillRespawnDelay { get; set; } = 240f;
 
     /// <summary>Chance (sur 100, à chaque réflexion) qu'un monstre parte rôder chez une espèce voisine.</summary>
     [Export(PropertyHint.Range, "0,100")]
@@ -137,6 +141,7 @@ public partial class WorldController
             .Concat(Parties.Select(p => new HexCoord(p.Start.X, p.Start.Y)))
             .Append(HexCoord.Zero)
             .Append(_camp)
+            .Concat(VillageCells())
             .ToList();
         _ruins.AddRange(WorldLife.PlaceRuins(_map, RuinCount, Seed + 101, avoid));
         for (int i = 0; i < _ruins.Count; i++)
@@ -238,6 +243,7 @@ public partial class WorldController
         cells.UnionWith(_parties.Where(p => p != except).Select(p => p.Cell));
         cells.Add(_heroStepTarget ?? _heroCell);
         cells.Add(_camp);
+        cells.UnionWith(_villageBuildingCells);
         return cells;
     }
 
@@ -260,6 +266,7 @@ public partial class WorldController
             if (_time >= at && !_fog.IsVisible(home) && _monsters.All(m => m.Cell != home) && PartyAt(home) is null && home != _heroCell)
             {
                 _monsterRespawns.RemoveAt(i);
+                _defeatedSpawns.Remove(Isekai.Simulation.Saves.SaveCodec.SpawnKey(data.Id, home));
                 SpawnMonster(data, home);
             }
         }

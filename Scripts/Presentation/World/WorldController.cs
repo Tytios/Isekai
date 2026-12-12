@@ -178,12 +178,13 @@ public partial class WorldController : Node3D
     {
         _camp = new HexCoord(CampCell.X, CampCell.Y);
         // Seuls le départ et le camp sont forcés en prairie : un monstre peut vivre en pleine forêt.
-        _map = SandboxWorldGenerator.Generate(WorldRadius, Seed, HexCoord.Zero, _camp);
+        _map = SandboxWorldGenerator.Generate(WorldRadius, Seed, VillageClearings().Append(HexCoord.Zero).Append(_camp).ToArray());
         Grid.Build(_map);
         _fog = new FogOfWar(_map);
         _stamina = new Stamina(Fatigue.ToRules());
         SetUpProgression();
         SetUpCamp();
+        SetUpVillage();
 
         _heroCell = HexCoord.Zero;
         _heroHp = MaxHeroHp;
@@ -204,6 +205,8 @@ public partial class WorldController : Node3D
             var cell = new HexCoord(spawn.Cell.X, spawn.Cell.Y);
             if (_defeatedSpawns.Contains(SaveCodec.SpawnKey(spawn.Monster.Id, cell)))
             {
+                // Tué par le héros avant la sauvegarde : il reviendra plus tard (ses congénères repeuplent le repaire).
+                _monsterRespawns.Add((spawn.Monster, cell, HeroKillRespawnDelay));
                 continue;
             }
 
@@ -224,7 +227,7 @@ public partial class WorldController : Node3D
     public override void _Process(double delta)
     {
         _time += delta;
-        if (_combat is not null || _campMenu.IsOpen || _pauseMenu.IsOpen)
+        if (_combat is not null || _campMenu.IsOpen || _villageMenu.IsOpen || _pauseMenu.IsOpen)
         {
             return;
         }
@@ -245,7 +248,7 @@ public partial class WorldController : Node3D
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (_combat is not null || _campMenu.IsOpen)
+        if (_combat is not null || _campMenu.IsOpen || _villageMenu.IsOpen)
         {
             return;
         }
@@ -262,9 +265,14 @@ public partial class WorldController : Node3D
                 {
                     GreetParty(party);
                 }
+                else if (InVillage(cell))
+                {
+                    GoToVillage();
+                }
                 else
                 {
                     _openCampOnArrival = false;
+                    _openVillageOnArrival = false;
                     WalkTo(cell);
                 }
             }
@@ -286,7 +294,7 @@ public partial class WorldController : Node3D
         // Si le héros est entre deux cases, le nouveau chemin part de la case qu'il va atteindre.
         HexCoord start = _heroStepTarget ?? _heroCell;
         // On contourne les monstres, sauf celui qu'on vise : marcher sur sa dalle, c'est l'attaquer.
-        HashSet<HexCoord> occupied = _monsters.Select(m => m.Cell).Concat(PartyCells()).Append(_camp).Where(c => c != destination || c == _camp).ToHashSet();
+        HashSet<HexCoord> occupied = _monsters.Select(m => m.Cell).Concat(PartyCells()).Append(_camp).Concat(_villageBuildingCells).Where(c => c != destination || c == _camp).ToHashSet();
         List<HexCoord>? path = HexPathfinder.FindPath(_map, start, destination, occupied.Contains);
         if (path is null)
         {
@@ -316,6 +324,7 @@ public partial class WorldController : Node3D
             _heroStepTarget = null;
             RefreshFog();
             VisitRuin(next);
+            NoteVillageEntry(next);
             SaveIfDue();
             if (_stamina.WalkStep())
             {
@@ -332,6 +341,10 @@ public partial class WorldController : Node3D
         if (_openCampOnArrival && _combat is null && _heroCell.DistanceTo(_camp) <= 1)
         {
             OpenCamp();
+        }
+        else if (_openVillageOnArrival && _combat is null && InVillage(_heroCell))
+        {
+            OpenVillage();
         }
     }
 
@@ -358,6 +371,7 @@ public partial class WorldController : Node3D
         // Un clic de marche en cours : le clavier reprend la main une fois le pas fini.
         _heroPath.Clear();
         _openCampOnArrival = false;
+        _openVillageOnArrival = false;
         if (_heroStepTarget is not null)
         {
             return;
@@ -405,7 +419,7 @@ public partial class WorldController : Node3D
 
         // Le feu de camp et sa tente occupent le centre de leur dalle.
         Vector3 fire = Grid.CellToWorld(_camp);
-        return new Vector2(point.X - fire.X, point.Z - fire.Z).Length() > CampObstacleRadius;
+        return new Vector2(point.X - fire.X, point.Z - fire.Z).Length() > CampObstacleRadius && ClearOfBuildings(point);
     }
 
     /// <summary>Le héros entre sur une nouvelle dalle (au clavier) : mêmes règles qu'un pas cliqué.</summary>
@@ -414,6 +428,7 @@ public partial class WorldController : Node3D
         _heroCell = cell;
         RefreshFog();
         VisitRuin(cell);
+        NoteVillageEntry(cell);
         SaveIfDue();
         if (_stamina.WalkStep())
         {
@@ -448,6 +463,7 @@ public partial class WorldController : Node3D
         _defeatedSpawns.UnionWith(save.World.DefeatedSpawns);
         _inventory = new Inventory(save.Hero.Items);
         _exploredRuins.UnionWith(save.World.ExploredRuins.Select(ParseCell).OfType<HexCoord>());
+        LoadVillageSave(save);
         Log.Info(LogCategory, $"Partie reprise : niveau {_progress.Level}, {_progress.Collection.Count} cartes, {_defeatedSpawns.Count} monstre(s) vaincu(s).");
     }
 
@@ -465,8 +481,14 @@ public partial class WorldController : Node3D
         _nextAutoSaveAt = _time + WalkAutoSaveInterval;
         _saves.Write(new SaveGame
         {
-            Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _heroCell, _inventory),
-            World = new WorldSave { DefeatedSpawns = _defeatedSpawns.Order().ToList(), ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList() },
+            Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _heroCell, _inventory, _purse.Gold),
+            World = new WorldSave
+            {
+                DefeatedSpawns = _defeatedSpawns.Order().ToList(),
+                ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
+                PlaySeconds = PlaySeconds,
+            },
+            Guild = _guild.Capture(),
         });
     }
 
@@ -624,6 +646,30 @@ public partial class WorldController : Node3D
             Callable.From(OpenCamp).CallDeferred();
         }
 
+        // « --gold=N » : remplit la bourse ; « --village » ouvre la fenêtre du village (captures d'écran).
+        if (args.FirstOrDefault(a => a.StartsWith("--gold=", System.StringComparison.Ordinal)) is { } goldArg
+            && int.TryParse(goldArg["--gold=".Length..], out int gold))
+        {
+            _purse.Earn(gold);
+            RefreshExplorationHud();
+        }
+
+        // « --village=1 » ouvre directement l'onglet du marchand (2 : l'auberge).
+        if (args.FirstOrDefault(a => a == "--village" || a.StartsWith("--village=", System.StringComparison.Ordinal)) is { } villageArg && Village is not null)
+        {
+            int? tab = int.TryParse(villageArg.Split('=').ElementAtOrDefault(1), out int index) ? index : null;
+            Callable.From(() => _villageMenu.Open(this, tab)).CallDeferred();
+        }
+
+        // « --at-village » : place le héros sur la place du village (captures d'écran).
+        if (args.Contains("--at-village") && Village is not null)
+        {
+            _heroCell = _village;
+            _heroView.GlobalPosition = Grid.CellToWorld(_village);
+            CameraRig.SnapTo(_heroView.GlobalPosition);
+            RefreshFog();
+        }
+
         // « --pause » : ouvre le menu de pause (captures d'écran).
         if (args.Contains("--pause"))
         {
@@ -631,8 +677,8 @@ public partial class WorldController : Node3D
         }
     }
 
-    /// <summary>Le héros est dans la zone protégée du camp (§7.1 : hors de portée des monstres).</summary>
-    private bool InCampZone(HexCoord cell) => cell.DistanceTo(_camp) <= CampSafeRadius;
+    /// <summary>Le héros est dans un lieu sûr, camp ou village (§7.1 : hors de portée des monstres).</summary>
+    private bool InCampZone(HexCoord cell) => cell.DistanceTo(_camp) <= CampSafeRadius || InVillage(cell);
 
     // ───────────────────────────── Monstres ─────────────────────────────
 
@@ -707,8 +753,9 @@ public partial class WorldController : Node3D
         HashSet<HexCoord> cells = _monsters.Where(m => m != except).Select(m => m.Cell).ToHashSet();
         cells.UnionWith(PartyCells());
         cells.Add(_heroStepTarget ?? _heroCell);
-        // Les monstres n'entrent pas dans la zone du camp.
+        // Les monstres n'entrent ni dans la zone du camp, ni dans le village.
         cells.UnionWith(HexCoord.Range(_camp, CampSafeRadius));
+        cells.UnionWith(VillageCells());
         return cells;
     }
 
@@ -725,7 +772,7 @@ public partial class WorldController : Node3D
     private bool TryEngage(bool heroHasInitiative, WorldMonster? target = null)
     {
         // Le délai après une fuite ne retient que les monstres : le héros peut attaquer quand il veut.
-        if (_combat is not null || _campMenu.IsOpen || (target is null && _time < _engageAllowedAt) || InCampZone(_heroStepTarget ?? _heroCell))
+        if (_combat is not null || _campMenu.IsOpen || _villageMenu.IsOpen || (target is null && _time < _engageAllowedAt) || InCampZone(_heroStepTarget ?? _heroCell))
         {
             return false;
         }
@@ -885,10 +932,12 @@ public partial class WorldController : Node3D
             monster.Hp = combatant.Hp;
             if (!combatant.IsAlive || combatant.HasFled)
             {
-                // Un monstre tué ne revient pas ; un fuyard reviendra au prochain chargement.
+                // Un repaire vidé se repeuple au bout d'un long moment (les quêtes de chasse se
+                // renouvellent aussi) ; un fuyard reviendra au prochain chargement.
                 if (!combatant.IsAlive)
                 {
                     _defeatedSpawns.Add(monster.SpawnKey);
+                    _monsterRespawns.Add((monster.Data, monster.Home, _time + HeroKillRespawnDelay));
                 }
 
                 _monsters.Remove(monster);
@@ -941,7 +990,8 @@ public partial class WorldController : Node3D
         string xp = _progress.NextLevelXp is { } next ? $"XP {_progress.Xp} / {next}" : "XP MAX";
         string deck = string.Join(", ", _progress.Deck.Select(id => _cardsById.TryGetValue(id, out CardResource? card) ? card.Name : id));
         Hud.SetHeroPortrait(Hero.Portrait);
-        Hud.UpdateHero(Hero.Name, _progress.Level, _heroHp, MaxHeroHp, 0, 0, $"{xp}   ·   DECK : {deck}");
+        string village = VillageHudText();
+        Hud.UpdateHero(Hero.Name, _progress.Level, _heroHp, MaxHeroHp, 0, 0, $"{xp}   ·   DECK : {deck}" + (village.Length > 0 ? $"\n{village}" : string.Empty));
         Hud.UpdateStamina(_stamina.Current, _stamina.Max, StageText(_stamina.Stage), (int)_stamina.Stage);
     }
 
@@ -1031,6 +1081,8 @@ public partial class WorldController : Node3D
             Log.Info(LogCategory, $"Butin : {string.Join(", ", loot.Select(kv => $"{kv.Key} x{kv.Value}"))}.");
             lines.Add($"BUTIN : {string.Join(", ", loot.Select(kv => $"{ItemName(kv.Key)} ×{kv.Value}"))}");
         }
+
+        lines.AddRange(AdvanceQuests(session, hero, loot));
 
         if (rewards.CharacterXp > 0)
         {

@@ -9,3 +9,4 @@ Id = "slime_jelly"
 Name = "Gelée de slime"
 Description = "Une gelée verte qui ne sèche jamais."
 Icon = ExtResource("2_icon")
+Price = 3

@@ -1,0 +1,46 @@
+using Godot;
+
+namespace Isekai.Data;
+
+/// <summary>
+/// Un village, lieu sûr sans brouillard (notes de conception §5) : auberge, marchand et guilde
+/// d'aventuriers (§10). Éditable dans <c>Data/Villages/*.tres</c>.
+/// </summary>
+[GlobalClass]
+public partial class VillageResource : Resource
+{
+    /// <summary>Nom affiché (provisoire : le lore viendra de l'auteur).</summary>
+    [Export]
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>Dalle centrale (place du village), en coordonnées axiales (X = Q, Y = R).</summary>
+    [Export]
+    public Vector2I Cell { get; set; }
+
+    /// <summary>Rayon (en dalles) du village : toujours visible, interdit aux monstres.</summary>
+    [Export(PropertyHint.Range, "0,4")]
+    public int SafeRadius { get; set; } = 1;
+
+    /// <summary>Prix d'une nuit à l'auberge (soins et endurance complets).</summary>
+    [Export(PropertyHint.Range, "0,1000")]
+    public int InnPrice { get; set; } = 10;
+
+    /// <summary>Couronnes dans la bourse d'un nouveau héros.</summary>
+    [Export(PropertyHint.Range, "0,1000")]
+    public int StartingGold { get; set; } = 15;
+
+    /// <summary>Points de guilde nécessaires pour atteindre les rangs E, D, C, B, A, S.</summary>
+    [Export]
+    public int[] RankThresholds { get; set; } = { 20, 60, 150, 300, 600, 1000 };
+
+    /// <summary>Nombre de quêtes qu'on peut mener en même temps.</summary>
+    [Export(PropertyHint.Range, "1,10")]
+    public int MaxActiveQuests { get; set; } = 3;
+
+    [Export]
+    public Godot.Collections.Array<QuestResource> Quests { get; set; } = new();
+
+    /// <summary>Objets que rachète le marchand en plus du butin de la zone (le prix est celui de l'objet).</summary>
+    [Export]
+    public Godot.Collections.Array<ItemResource> ExtraItems { get; set; } = new();
+}

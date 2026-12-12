@@ -258,7 +258,7 @@ Objectif : des monstres qui ne sont pas de simples sacs à PV qui foncent en lig
 - Les monstres utilisent le même système de cartes, de PD, de moral et de fuite que le joueur. Les cartes de compétence rares qu'ils lâchent sont des techniques qu'on les a vus utiliser.
 - Hors combat : écologie du monde (prédateurs et proies, migrations, nids, territoires), simulée par le serveur. Perception (vue, ouïe) pour l'aggro et l'embuscade. Les monstres trop faibles évitent les joueurs trop forts ; un monstre dont le joueur a fui reste en alerte et peut le poursuivre.
 
-## 10. Guilde d'aventuriers (à concevoir plus tard)
+## 10. Guilde d'aventuriers (premier prototype en place)
 
 Grandes lignes posées, détails à venir.
 
@@ -267,6 +267,12 @@ Grandes lignes posées, détails à venir.
 - **Quêtes renouvelées** : le tableau se renouvelle avec le temps et selon l'état du monde persistant (ex. une meute de loups prolifère → quête de chasse ; une caravane doit partir → quête d'escorte).
 - **Groupes d'aventuriers PNJ** : des groupes proposent au joueur de les rejoindre pour une quête. Ces groupes évoluent et changent avec le temps (membres qui progressent, partent, meurent, nouveaux groupes). Lien fort avec le monde vivant et les PNJ (§11).
 - **Contrainte anti-farm** : les quêtes de bas niveau ne doivent pas pouvoir être enchaînées sans limite (renouvellement dans le temps, faible récompense hors de son rang, fatigue).
+- **Prototype en place (12/12/2026)** : premier village, le « Hameau de la Croisée » (nom provisoire, `Data/Villages/first_village.tres`), lieu sûr sans brouillard que les monstres n'approchent pas. On y entre d'un clic. Trois onglets :
+  - *Guilde* : tableau de 4 quêtes (`Data/Quests/`) : 2 chasses (slimes, loups), 2 collectes (peaux de loup, relique des ruines). 3 quêtes au plus en même temps. Une chasse ne compte que les monstres tués après l'avoir acceptée ; une collecte prend les objets dans le sac. Récompense : couronnes, XP du personnage, points de rang. Rangs F → S (seuils 20, 60, 150, 300, 600, 1000 points) ; les quêtes de rang E sont fermées au rang F. Une quête rendue revient au tableau après quelques minutes de jeu (anti-farm).
+  - *Marchand* : rachète le butin au prix de chaque objet (champ « Price » des objets).
+  - *Auberge* : 10 couronnes la nuit, PV et endurance au maximum (le feu de camp plafonne l'endurance).
+  - Monnaie provisoire : la couronne (15 au départ). Les repaires vidés par le héros se repeuplent au bout de 4 minutes, pour que les chasses restent possibles.
+  - À venir : achat de consommables (nourriture contre la fatigue), PNJ du village, groupes qui proposent de les rejoindre.
 - Questions à traiter plus tard : comment les PNJ d'un groupe combattent-ils à nos côtés (alliés contrôlés par l'IA dans le combat au tour par tour) ? Les groupes partagent-ils le butin ? Peut-on recruter durablement des PNJ ?
 
 ## 11. PNJ

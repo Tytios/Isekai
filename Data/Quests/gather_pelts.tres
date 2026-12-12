@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuestResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Items/wolf_pelt.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "gather_pelts"
+Title = "Fourrures pour l'hiver"
+Description = "Le tanneur du hameau manque de peaux. Rapporte-lui des peaux de loup."
+Kind = 1
+Item = ExtResource("2_target")
+Count = 2
+MinRank = 0
+RewardGold = 20
+RewardXp = 15
+RankPoints = 10
+RenewSeconds = 300.0

@@ -18,4 +18,8 @@ public partial class ItemResource : Resource
     /// <summary>Icône carrée (<c>Assets/Textures/Items/</c>).</summary>
     [Export]
     public Texture2D? Icon { get; set; }
+
+    /// <summary>Prix de rachat chez le marchand, en couronnes (0 : il n'en veut pas).</summary>
+    [Export(PropertyHint.Range, "0,10000")]
+    public int Price { get; set; }
 }
