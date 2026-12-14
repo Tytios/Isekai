@@ -1,0 +1,158 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Isekai.Core;
+using Isekai.Data;
+using Isekai.Simulation.Cards;
+using Isekai.Simulation.Combat;
+using Isekai.Simulation.Common;
+using Isekai.Simulation.Hex;
+using Isekai.Simulation.World;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>
+/// Les groupes d'aventuriers aux côtés du héros (notes de conception §10, question tranchée
+/// ici) : un groupe en bonne santé tout proche se joint au combat du héros, et on peut en
+/// engager un à la guilde pour qu'il l'escorte un moment.
+/// </summary>
+/// <remarks>
+/// Les alliés sont des combattants de l'équipe du joueur, joués par l'IA des monstres
+/// (<c>MonsterBrain</c>) : ils choisissent leurs cibles parmi les ennemis du héros. Le
+/// combat se perd quand le héros tombe, même si ses alliés tiennent encore.
+/// </remarks>
+public partial class WorldController
+{
+    /// <summary>Distance (en dalles) d'où un groupe vient prêter main-forte.</summary>
+    private const int AllyJoinRange = 2;
+
+    /// <summary>Distance d'où un groupe engagé (escorte) rejoint le combat.</summary>
+    private const int EscortJoinRange = 4;
+
+    /// <summary>Durée d'une escorte payée à la guilde (secondes de jeu).</summary>
+    private const double EscortDuration = 600;
+
+    /// <summary>Prix d'une escorte, par membre du groupe.</summary>
+    private const int EscortPricePerMember = 12;
+
+    /// <summary>Le groupe escorte le héros (engagé à la guilde) ?</summary>
+    private bool Escorts(WorldParty party) => _time < party.EscortUntil;
+
+    /// <summary>Groupes qui se joignent au combat qui commence.</summary>
+    private List<WorldParty> JoiningParties()
+        => _parties
+            .Where(p => !p.Busy && p.Members.Count > 0)
+            .Where(p => Escorts(p) ? p.Cell.DistanceTo(_heroCell) <= EscortJoinRange : p.Cell.DistanceTo(_heroCell) <= AllyJoinRange && p.Members.All(m => m.Hp * 2 >= m.Data.MaxHp))
+            .ToList();
+
+    /// <summary>
+    /// Ajoute les membres des groupes alliés au combat, près du héros. Renvoie de quoi appliquer
+    /// le résultat à chacun.
+    /// </summary>
+    private List<(Combatant Combatant, WorldParty Party, PartyMember Member)> AddAllies(
+        List<WorldParty> parties, HexCoord heroStart, HexCoord monsterStart, int radius,
+        Dictionary<CardDefinition, CardResource> cardData, Dictionary<Combatant, UnitView> views, Dictionary<Combatant, Texture2D> portraits)
+    {
+        var allies = new List<(Combatant, WorldParty, PartyMember)>();
+        List<PartyMember> members = parties.SelectMany(p => p.Members).ToList();
+        List<HexCoord> starts = CombatArenaGenerator.GroupCells(heroStart, monsterStart, members.Count + 1, radius).Skip(1).ToList();
+        int id = 50;
+        foreach (WorldParty party in parties)
+        {
+            party.Busy = true;
+            foreach (PartyMember member in party.Members)
+            {
+                if (allies.Count >= starts.Count)
+                {
+                    break;
+                }
+
+                var combatant = new Combatant(id++, member.Data.Name, member.Data.Id, Team.Players, member.Data.Level, member.Data.MaxHp, member.Data.DecisionPoints, starts[allies.Count], ToDeck(member.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), member.Data.ToAiProfile(), member.Hp);
+                views[combatant] = member.View;
+                allies.Add((combatant, party, member));
+            }
+        }
+
+        if (allies.Count > 0)
+        {
+            Log.Info(LogCategory, $"Renfort : {string.Join(", ", parties.Select(p => p.Data.Name))} ({allies.Count} aventurier(s)).");
+        }
+
+        return allies;
+    }
+
+    /// <summary>Après le combat : blessures, morts, et retour des alliés sur leur dalle.</summary>
+    private void ReturnAllies(List<(Combatant Combatant, WorldParty Party, PartyMember Member)> allies)
+    {
+        foreach ((Combatant combatant, WorldParty party, PartyMember member) in allies)
+        {
+            member.Hp = System.Math.Max(1, combatant.Hp);
+            if (!combatant.IsAlive)
+            {
+                party.Members.Remove(member);
+                member.View.QueueFree();
+                Log.Info(LogCategory, $"{member.Data.Name} est tombé aux côtés du héros.");
+                continue;
+            }
+
+            member.View.Visible = true;
+            member.View.Scale = Vector3.One;
+            member.View.SnapTo(Grid.CellToWorld(party.Cell) + member.Offset);
+            member.View.PlayIdle();
+        }
+
+        foreach (WorldParty party in allies.Select(a => a.Party).Distinct())
+        {
+            party.Busy = false;
+            party.NextThinkAt = _time + 2.0;
+            if (party.Members.Count == 0)
+            {
+                _parties.Remove(party);
+                _partyRespawns.Add((party.Data, _time + party.Data.RespawnDelay));
+                Log.Info(LogCategory, $"{party.Data.Name} a été anéanti.");
+            }
+        }
+    }
+
+    /// <summary>Un groupe qui escorte suit le héros au lieu de chasser pour son compte.</summary>
+    private bool ThinkEscort(WorldParty party)
+    {
+        if (!Escorts(party))
+        {
+            return false;
+        }
+
+        if (party.Cell.DistanceTo(_heroCell) > 1 && !InVillage(_heroCell))
+        {
+            party.NextThinkAt = _time + 0.8;
+            StepParty(party, _heroCell);
+        }
+
+        return true;
+    }
+
+    // ───────────────────────────── Guilde : engager un groupe ─────────────────────────────
+
+    /// <summary>Groupes qu'on peut engager à la guilde : nom, membres, prix, escorte en cours.</summary>
+    private IReadOnlyList<(string Name, string Members, int Price, bool Escorting)> HireableParties()
+        => _parties
+            .Where(p => p.Members.Count > 0)
+            .Select(p => (p.Data.Name, string.Join(", ", p.Members.Select(m => $"{m.Data.Name} (niv. {m.Data.Level})")), p.Members.Count * EscortPricePerMember, Escorts(p)))
+            .ToList();
+
+    /// <summary>Engage un groupe : il rejoint le héros et l'escorte pendant <see cref="EscortDuration"/> s.</summary>
+    private string? HireParty(string partyName)
+    {
+        WorldParty? party = _parties.FirstOrDefault(p => p.Data.Name == partyName && p.Members.Count > 0);
+        if (party is null || Escorts(party) || !_purse.TrySpend(party.Members.Count * EscortPricePerMember))
+        {
+            return null;
+        }
+
+        party.EscortUntil = _time + EscortDuration;
+        party.NextThinkAt = _time;
+        Log.Info(LogCategory, $"{party.Data.Name} est engagé pour escorter le héros.");
+        SaveNow();
+        return $"{party.Data.Name} accepte le contrat : le groupe te rejoint et t'escortera pendant {EscortDuration / 60:0} minutes. Il combattra à tes côtés.";
+    }
+}

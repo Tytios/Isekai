@@ -545,12 +545,15 @@ public sealed class CombatSession
             return;
         }
 
-        bool playersLeft = activeTeams.Contains(Team.Players);
+        // Avec des alliés (aventuriers PNJ, §10), c'est le joueur qui compte : s'il tombe ou fuit,
+        // le combat est perdu ou fui, même si ses alliés tiennent encore.
+        List<Combatant> humans = _combatants.Where(c => c.Team == Team.Players && c.Ai is null).ToList();
+        bool playersLeft = humans.Count > 0 ? humans.Any(c => c.IsActive) : activeTeams.Contains(Team.Players);
         bool monstersLeft = activeTeams.Any(t => t != Team.Players);
 
         if (!playersLeft)
         {
-            Outcome = _combatants.Any(c => c.Team == Team.Players && c.HasFled) ? CombatOutcome.Fled : CombatOutcome.Defeat;
+            Outcome = (humans.Count > 0 ? humans : _combatants.Where(c => c.Team == Team.Players)).Any(c => c.HasFled) ? CombatOutcome.Fled : CombatOutcome.Defeat;
             WinningTeam = activeTeams.Count == 1 ? activeTeams[0] : null;
         }
         else if (!monstersLeft)

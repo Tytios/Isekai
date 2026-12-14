@@ -37,6 +37,12 @@ public interface IVillageHost
     /// <summary>Achète une arme ; renvoie le texte à afficher (null si refusé).</summary>
     string? BuyWeapon(string weaponId);
 
+    /// <summary>Groupes d'aventuriers qu'on peut engager (nom, membres, prix, escorte en cours).</summary>
+    IReadOnlyList<(string Name, string Members, int Price, bool Escorting)> HireableParties { get; }
+
+    /// <summary>Engage un groupe ; renvoie le texte à afficher (null si refusé).</summary>
+    string? HireParty(string partyName);
+
     /// <summary>Nuit à l'auberge (paie, soigne, repose) ; faux si la bourse est trop légère.</summary>
     bool SleepAtInn();
 
@@ -225,6 +231,38 @@ public partial class VillageMenu : CanvasLayer
         foreach (QuestDefinition quest in guild.Quests)
         {
             _content.AddChild(BuildQuestRow(quest));
+        }
+
+        // Groupes d'aventuriers à engager (§10) : ils escortent le héros et combattent avec lui.
+        var parties = _host.HireableParties;
+        if (parties.Count > 0)
+        {
+            _content.AddChild(new HSeparator());
+            _content.AddChild(new Label { Text = "GROUPES D'AVENTURIERS", ThemeTypeVariation = "MutedLabel" });
+            _content.AddChild(Muted("Un groupe engagé te rejoint et t'escorte un moment ; il combat à tes côtés. Sans contrat, un groupe en bonne santé tout proche vient parfois prêter main-forte."));
+            foreach ((string name, string members, int price, bool escorting) in parties)
+            {
+                var panel = new PanelContainer();
+                var row = new HBoxContainer();
+                row.AddThemeConstantOverride("separation", 16);
+                panel.AddChild(row);
+                var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+                text.AddChild(new Label { Text = name.ToUpperInvariant() + (escorting ? "   ·   T'ESCORTE" : string.Empty), ThemeTypeVariation = "NoticeLabel" });
+                text.AddChild(Muted(members));
+                row.AddChild(text);
+                if (!escorting)
+                {
+                    Button hire = ActionButton($"ENGAGER ({price})", () =>
+                    {
+                        string? result = _host.HireParty(name);
+                        After(result is not null, result ?? "Ta bourse est trop légère.");
+                    });
+                    hire.Disabled = _host.Purse.Gold < price;
+                    row.AddChild(hire);
+                }
+
+                _content.AddChild(panel);
+            }
         }
     }
 

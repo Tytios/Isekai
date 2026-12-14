@@ -732,6 +732,17 @@ public partial class WorldController : Node3D
             RefreshFog();
         }
 
+        // « --escort » : le premier groupe d'aventuriers escorte le héros, posé à côté de lui (tests).
+        if (args.Contains("--escort") && _parties.FirstOrDefault() is { } escort)
+        {
+            escort.EscortUntil = _time + EscortDuration;
+            escort.Cell = _heroCell.Neighbors().First(c => _map.IsWalkable(c) && PartyAt(c) is null && _monsters.All(m => m.Cell != c));
+            foreach (PartyMember member in escort.Members)
+            {
+                member.View.SnapTo(Grid.CellToWorld(escort.Cell) + member.Offset);
+            }
+        }
+
         // « --pause » : ouvre le menu de pause (captures d'écran).
         if (args.Contains("--pause"))
         {
@@ -898,11 +909,13 @@ public partial class WorldController : Node3D
         HexDirection direction = CombatArenaGenerator.DirectionBetween(_heroCell, trigger.Cell);
         (HexCoord heroStart, HexCoord monsterStart) = CombatArenaGenerator.StartCells(direction, _heroCell.DistanceTo(trigger.Cell), radius);
         List<HexCoord> monsterStarts = CombatArenaGenerator.GroupCells(monsterStart, heroStart, fighters.Count, radius);
+        List<WorldParty> joining = JoiningParties();
+        List<HexCoord> allyStarts = CombatArenaGenerator.GroupCells(heroStart, monsterStart, joining.Sum(p => p.Members.Count) + 1, radius).Skip(1).ToList();
         var neighbors = Enumerable.Range(0, 6)
             .Select(i => _map.TryGet(_heroCell.Neighbor((HexDirection)i), out HexCell cell) ? cell : (HexCell?)null)
             .ToList();
         int arenaSeed = Seed ^ (_heroCell.Q * 7919) ^ (_heroCell.R * 104729) ^ (int)(_time * 1000);
-        HexMap display = CombatArenaGenerator.Generate(_map[_heroCell], neighbors, radius, radius + ArenaDressing, arenaSeed, monsterStarts.Prepend(heroStart).ToList());
+        HexMap display = CombatArenaGenerator.Generate(_map[_heroCell], neighbors, radius, radius + ArenaDressing, arenaSeed, monsterStarts.Prepend(heroStart).Concat(allyStarts).ToList());
         HexMap arena = display.Extract(HexCoord.Zero, radius);
 
         var cardData = new Dictionary<CardDefinition, CardResource>();
@@ -935,8 +948,12 @@ public partial class WorldController : Node3D
             byCombatant[combatant] = monster;
         }
 
+        // Groupes d'aventuriers proches ou engagés : ils jouent juste après le héros (§10).
+        var allies = AddAllies(joining, heroStart, monsterStart, radius, cardData, views, portraits);
+
         // Initiative : celui qui a repéré l'autre joue en premier (§8.1).
         IEnumerable<Combatant> order = heroHasInitiative ? monsters.Prepend(hero) : monsters.Append(hero);
+        order = order.SelectMany(c => c == hero ? allies.Select(a => a.Combatant).Prepend(hero) : new[] { c });
         var session = new CombatSession(arena, order, Rules.ToRules(), combatRandom);
 
         ShowArena(display, radius, views);
@@ -944,7 +961,11 @@ public partial class WorldController : Node3D
 
         _combat = new CombatController { Name = "Combat" };
         AddChild(_combat);
-        _combat.Finished += finished => EndCombat(finished, hero, byCombatant);
+        _combat.Finished += finished =>
+        {
+            ReturnAllies(allies);
+            EndCombat(finished, hero, byCombatant);
+        };
         _combat.Portraits = portraits;
         _combat.OutcomeDetails = finished => string.Join("\n", new[] { ApplyRewards(finished, hero), ApplyCombatFatigue(finished, hero) }.Where(text => text.Length > 0));
         List<HexCoord> startChoices = CombatArenaGenerator.StartChoices(arena, heroStart, monsterStarts, radius);

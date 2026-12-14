@@ -106,6 +106,9 @@ public partial class WorldController
 
         /// <summary>Ruine visée quand il n'y a rien à chasser (tournée de ruine en ruine).</summary>
         public int RuinIndex { get; set; }
+
+        /// <summary>Fin de l'escorte payée à la guilde (temps de jeu ; 0 : aucune).</summary>
+        public double EscortUntil { get; set; }
     }
 
     private sealed class PartyMember
@@ -291,6 +294,10 @@ public partial class WorldController
     private void ThinkParty(WorldParty party)
     {
         party.NextThinkAt = _time + 1.4 + _lifeRandom.Next(0, 10) / 10.0;
+        if (ThinkEscort(party))
+        {
+            return;
+        }
 
         bool wounded = party.Members.Any(m => m.Hp * 2 < m.Data.MaxHp);
         if (wounded)

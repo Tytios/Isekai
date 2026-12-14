@@ -86,6 +86,10 @@ public partial class WorldController : IVillageHost
 
     string? IVillageHost.BuyWeapon(string weaponId) => BuyWeapon(weaponId);
 
+    IReadOnlyList<(string Name, string Members, int Price, bool Escorting)> IVillageHost.HireableParties => HireableParties();
+
+    string? IVillageHost.HireParty(string partyName) => HireParty(partyName);
+
     string IVillageHost.MonsterName(string monsterId)
         => Spawns.Select(s => s.Monster).FirstOrDefault(m => m?.Id == monsterId)?.Name ?? monsterId;
 
