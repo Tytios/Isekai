@@ -70,3 +70,22 @@ public static class Inn
         return maxHp;
     }
 }
+
+/// <summary>
+/// Pénalité de mort (question ouverte §13, tranchée pour le prototype) : le héros se réveille au
+/// village, PV pleins, mais perd l'expérience du combat et une part de sa bourse. Sac, cartes et
+/// quêtes sont conservés : la mort coûte, sans ruiner des heures de progression.
+/// </summary>
+public static class DeathPenalty
+{
+    /// <summary>Part de la bourse perdue à la mort.</summary>
+    public const float GoldLossRatio = 0.25f;
+
+    /// <summary>Retire et renvoie les couronnes perdues (arrondi à l'unité inférieure).</summary>
+    public static int Apply(Purse purse)
+    {
+        int lost = (int)MathF.Floor(purse.Gold * GoldLossRatio);
+        purse.TrySpend(lost);
+        return lost;
+    }
+}

@@ -166,4 +166,23 @@ public class TownTests
         Assert.Equal(0, purse.Gold);
         Assert.False(Inn.NeedsRest(30, 30, stamina));
     }
+
+    [Fact]
+    public void Death_CostsAQuarterOfThePurse()
+    {
+        var purse = new Purse(43);
+        Assert.Equal(10, DeathPenalty.Apply(purse));
+        Assert.Equal(33, purse.Gold);
+        Assert.Equal(0, DeathPenalty.Apply(new Purse(3)));
+    }
+
+    [Fact]
+    public void CatchUp_CountsRealTimeSinceTheSave_WithACap()
+    {
+        var saved = new System.DateTime(2026, 12, 1, 10, 0, 0, System.DateTimeKind.Utc);
+        Assert.Equal(600, World.WorldCatchUp.Seconds(saved, saved.AddMinutes(10)));
+        Assert.Equal(3600, World.WorldCatchUp.Seconds(saved, saved.AddDays(3)));
+        Assert.Equal(0, World.WorldCatchUp.Seconds(saved, saved.AddMinutes(-5)));
+        Assert.Equal(0, World.WorldCatchUp.Seconds(default, saved));
+    }
 }

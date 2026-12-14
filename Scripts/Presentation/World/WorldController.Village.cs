@@ -9,6 +9,7 @@ using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Saves;
 using Isekai.Simulation.Town;
+using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
 
@@ -55,6 +56,9 @@ public partial class WorldController : IVillageHost
     private bool _openVillageOnArrival;
     private bool _heroInVillage;
     private double _playSecondsAtLoad;
+
+    /// <summary>Temps réel écoulé depuis la sauvegarde chargée (plafonné), rattrapé par le monde.</summary>
+    private double _catchUpSeconds;
     private readonly HashSet<HexCoord> _villageBuildingCells = new();
 
     /// <summary>Obstacles de la marche au clavier (bâtiments) : centre (x, z) et rayon, en mètres.</summary>
@@ -186,7 +190,9 @@ public partial class WorldController : IVillageHost
     /// <summary>Reprend bourse, guilde et horloge d'une sauvegarde.</summary>
     private void LoadVillageSave(SaveGame save)
     {
-        _playSecondsAtLoad = save.World.PlaySeconds;
+        // Rattrapage (§12) : le monde a continué pendant l'absence du joueur, avec un plafond.
+        _catchUpSeconds = WorldCatchUp.Seconds(save.SavedAtUtc, System.DateTime.UtcNow);
+        _playSecondsAtLoad = save.World.PlaySeconds + _catchUpSeconds;
         if (Village is null)
         {
             return;

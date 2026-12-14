@@ -12,6 +12,7 @@ using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Saves;
+using Isekai.Simulation.Town;
 using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
@@ -213,7 +214,7 @@ public partial class WorldController : Node3D
             if (_defeatedSpawns.Contains(SaveCodec.SpawnKey(spawn.Monster.Id, cell)))
             {
                 // Tué par le héros avant la sauvegarde : il reviendra plus tard (ses congénères repeuplent le repaire).
-                _monsterRespawns.Add((spawn.Monster, cell, HeroKillRespawnDelay));
+                _monsterRespawns.Add((spawn.Monster, cell, System.Math.Max(0, HeroKillRespawnDelay - _catchUpSeconds)));
                 continue;
             }
 
@@ -982,7 +983,9 @@ public partial class WorldController : Node3D
             // Pénalité de mort à définir (§13) : pour l'instant, retour près du camp, PV pleins,
             // et l'expérience du combat est perdue (voir ApplyRewards).
             _heroHp = MaxHeroHp;
-            _heroCell = HexCoord.Zero;
+            // Le héros se réveille au village (ou au départ, sans village) : voir DeathPenalty.
+            _heroCell = Village is not null ? _village : HexCoord.Zero;
+            _heroInVillage = InVillage(_heroCell);
             _heroView.QueueFree();
             _heroView = UnitView.Create(Hero.Visual!, "Hero");
             AddChild(_heroView);
@@ -1086,7 +1089,10 @@ public partial class WorldController : Node3D
     {
         if (session.Outcome == CombatOutcome.Defeat)
         {
-            return "L'expérience de ce combat est perdue.";
+            int lost = DeathPenalty.Apply(_purse);
+            Log.Info(LogCategory, $"Défaite : {lost} couronnes perdues.");
+            string wake = Village is not null ? $"Tu te réveilles au {Village.Name}." : "Tu te réveilles au point de départ.";
+            return $"{wake}\nL'expérience de ce combat est perdue" + (lost > 0 ? $", ainsi que {lost} couronnes." : ".");
         }
 
         CombatRewards rewards = CombatRewards.Compute(session, hero, _progress.Rules);
