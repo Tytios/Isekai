@@ -95,6 +95,7 @@ public sealed class Guild
     private readonly Dictionary<string, QuestDefinition> _quests;
     private readonly Dictionary<string, int> _active = new(StringComparer.Ordinal);
     private readonly Dictionary<string, double> _renewAt = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _fixed;
 
     /// <param name="quests">Quêtes du tableau, dans l'ordre d'affichage.</param>
     /// <param name="rankThresholds">Points nécessaires pour atteindre E, D, C… (croissants).</param>
@@ -102,8 +103,9 @@ public sealed class Guild
     /// <param name="save">État sauvegardé (facultatif).</param>
     public Guild(IEnumerable<QuestDefinition> quests, IReadOnlyList<int> rankThresholds, int maxActive = 3, GuildSave? save = null)
     {
-        Quests = quests.ToList();
-        _quests = Quests.ToDictionary(q => q.Id, StringComparer.Ordinal);
+        _list = quests.ToList();
+        _quests = _list.ToDictionary(q => q.Id, StringComparer.Ordinal);
+        _fixed = _quests.Keys.ToHashSet(StringComparer.Ordinal);
         RankThresholds = rankThresholds;
         MaxActive = Math.Max(1, maxActive);
         if (save is null)
@@ -112,6 +114,11 @@ public sealed class Guild
         }
 
         RankPoints = Math.Max(0, save.RankPoints);
+        foreach (QuestDefinition posted in save.Posted)
+        {
+            Post(posted);
+        }
+
         // Une quête retirée des données entre deux versions est simplement oubliée.
         foreach (QuestProgressSave active in save.Active.Where(a => _quests.ContainsKey(a.Id)).Take(MaxActive))
         {
@@ -124,7 +131,9 @@ public sealed class Guild
         }
     }
 
-    public IReadOnlyList<QuestDefinition> Quests { get; }
+    public IReadOnlyList<QuestDefinition> Quests => _list;
+
+    private readonly List<QuestDefinition> _list;
 
     public IReadOnlyList<int> RankThresholds { get; }
 
@@ -248,9 +257,44 @@ public sealed class Guild
         return new QuestReward(quest.RewardGold, quest.RewardXp, quest.RankPoints, Rank > before ? Rank : null);
     }
 
+    /// <summary>
+    /// Affiche une quête créée en cours de partie (directeur du monde) ; remplace celle de même
+    /// identifiant si elle n'est pas en cours.
+    /// </summary>
+    /// <returns>Faux si une quête de même identifiant est en cours ou fait partie des données.</returns>
+    public bool Post(QuestDefinition quest)
+    {
+        if (_fixed.Contains(quest.Id) || _active.ContainsKey(quest.Id))
+        {
+            return false;
+        }
+
+        Withdraw(quest.Id);
+        _list.Add(quest);
+        _quests[quest.Id] = quest;
+        return true;
+    }
+
+    /// <summary>Retire une quête affichée par le directeur (pas si le héros l'a acceptée).</summary>
+    public bool Withdraw(string questId)
+    {
+        if (_fixed.Contains(questId) || _active.ContainsKey(questId) || !_quests.Remove(questId))
+        {
+            return false;
+        }
+
+        _list.RemoveAll(q => q.Id == questId);
+        _renewAt.Remove(questId);
+        return true;
+    }
+
+    /// <summary>Vrai si la quête a été créée en cours de partie (pas dans les données).</summary>
+    public bool IsPosted(string questId) => _quests.ContainsKey(questId) && !_fixed.Contains(questId);
+
     /// <summary>Photographie pour la sauvegarde.</summary>
     public GuildSave Capture() => new()
     {
+        Posted = _list.Where(q => !_fixed.Contains(q.Id)).ToList(),
         RankPoints = RankPoints,
         Active = ActiveQuests.Select(q => new QuestProgressSave(q.Id, _active[q.Id])).ToList(),
         RenewAt = _renewAt.OrderBy(kv => kv.Key, StringComparer.Ordinal).ToDictionary(kv => kv.Key, kv => kv.Value),

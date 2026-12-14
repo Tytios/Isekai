@@ -106,6 +106,15 @@ public sealed record WorldSave
     /// <summary>Mémoire des monstres : coups préparés encaissés, par espèce (§9). Absent : aucune.</summary>
     public Dictionary<string, int> MonsterLessons { get; init; } = new();
 
+    /// <summary>Marché du village : surplus (positif) ou manque (négatif) par objet.</summary>
+    public Dictionary<string, double> Market { get; init; } = new();
+
+    /// <summary>Groupes d'aventuriers qui ont péri (ils ne reviennent pas).</summary>
+    public List<string> DeadParties { get; init; } = new();
+
+    /// <summary>Groupes formés par la guilde en cours de partie.</summary>
+    public List<RecruitedPartySave> RecruitedParties { get; init; } = new();
+
     /// <summary>Monstres vétérans, par repaire (« q,r »).</summary>
     public Dictionary<string, VeteranRecord> Veterans { get; init; } = new();
 
@@ -123,6 +132,9 @@ public sealed record GuildSave
 
     /// <summary>Quête rendue → temps de jeu (s) où elle revient au tableau.</summary>
     public Dictionary<string, double> RenewAt { get; init; } = new();
+
+    /// <summary>Quêtes affichées par le directeur du monde (elles ne sont pas dans les données).</summary>
+    public List<Isekai.Simulation.Town.QuestDefinition> Posted { get; init; } = new();
 }
 
 /// <summary>Une quête acceptée et son avancement (monstres tués, pour une chasse).</summary>
@@ -191,3 +203,9 @@ public static class SaveCodec
     /// <summary>Clé stable d'une apparition de monstre (son type et sa dalle de départ).</summary>
     public static string SpawnKey(string monsterId, HexCoord home) => $"{monsterId}@{home.Q},{home.R}";
 }
+
+/// <summary>Un groupe d'aventuriers formé en cours de partie.</summary>
+public sealed record RecruitedPartySave(string Name, List<RecruitSave> Members);
+
+/// <summary>Une recrue : le modèle dont elle reprend le métier, son nom, son niveau.</summary>
+public sealed record RecruitSave(string TemplateId, string Name, int Level);

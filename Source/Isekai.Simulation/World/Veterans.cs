@@ -86,7 +86,16 @@ public sealed class Veterans
         null => "",
         { Victories: >= 4 } => "le Fléau",
         { Victories: >= 2 } => "le Redouté",
-        _ => $"tueur de {record.LastVictim}",
+        _ => $"tueur {OfName(record.LastVictim)}",
+    };
+
+    /// <summary>« de » contracté devant un nom : « des Lames grises », « du Gué », « de Brann ».</summary>
+    private static string OfName(string name) => name switch
+    {
+        _ when name.StartsWith("Les ", StringComparison.Ordinal) => "des " + name[4..],
+        _ when name.StartsWith("Le ", StringComparison.Ordinal) => "du " + name[3..],
+        _ when name.Length > 0 && "AEIOUYÉÈaeiouyéèh".Contains(name[0]) => "d'" + name,
+        _ => "de " + name,
     };
 
     /// <summary>Points de vie d'un monstre selon ses niveaux gagnés : +15 % par niveau.</summary>

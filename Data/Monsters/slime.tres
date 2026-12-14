@@ -34,6 +34,7 @@ Max = 2
 
 [resource]
 script = ExtResource("1_monster")
+PluralName = "Slimes"
 EvolvesInto = ExtResource("9_evolution")
 Id = "slime"
 Name = "Slime"

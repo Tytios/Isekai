@@ -33,6 +33,7 @@ Max = 2
 
 [resource]
 script = ExtResource("1_monster")
+PluralName = "Limons venimeux"
 Id = "venom_slime"
 Name = "Limon venimeux"
 Portrait = ExtResource("9_portrait")

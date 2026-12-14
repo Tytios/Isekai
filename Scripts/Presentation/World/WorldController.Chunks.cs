@@ -60,6 +60,11 @@ public partial class WorldController
         foreach (ChunkCoord gone in removed)
         {
             Grid.RemoveChunk(ChunkName(gone));
+            foreach (HexCoord lair in _activeLairs.Keys.Where(l => _lairBonus.ContainsKey(l) && ChunkCoord.Of(l, ChunkSize) == gone).ToList())
+            {
+                _activeLairs.Remove(lair);
+            }
+
             // Les monstres des repaires générés partent avec leur chunk (ils reviendront au rechargement).
             foreach (WorldMonster monster in _monsters.Where(m => !m.Busy && _lairBonus.ContainsKey(m.Home) && ChunkCoord.Of(m.Home, ChunkSize) == gone).ToList())
             {
@@ -75,6 +80,7 @@ public partial class WorldController
             {
                 _lairBonus[lair.Cell] = lair.LevelBonus;
                 MonsterResource data = _wildSpecies[lair.Species];
+                _activeLairs[lair.Cell] = data;
                 bool present = _monsters.Any(m => m.Home == lair.Cell) || _monsterRespawns.Any(r => r.Home == lair.Cell);
                 if (present || lair.Cell == _heroCell)
                 {

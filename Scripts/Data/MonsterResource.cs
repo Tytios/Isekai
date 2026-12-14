@@ -14,6 +14,12 @@ public partial class MonsterResource : Resource
     [Export]
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>Nom au pluriel (annonces de la guilde). Vide : le nom suivi d'un « s ».</summary>
+    [Export]
+    public string PluralName { get; set; } = string.Empty;
+
+    public string Plural => PluralName.Length > 0 ? PluralName : Name + "s";
+
     /// <summary>Portrait carré (<c>Assets/Textures/Portraits/</c>), affiché dans la liste des ennemis.</summary>
     [Export]
     public Texture2D? Portrait { get; set; }

@@ -23,6 +23,9 @@ public interface IVillageHost
     /// <summary>Objets connus (nom, icône, prix), par identifiant.</summary>
     IReadOnlyDictionary<string, ItemResource> Items { get; }
 
+    /// <summary>Marché du village : prix selon l'offre et la demande.</summary>
+    Market Market { get; }
+
     /// <summary>Temps de jeu cumulé (s), horloge des quêtes.</summary>
     double PlaySeconds { get; }
 
@@ -369,12 +372,18 @@ public partial class VillageMenu : CanvasLayer
             {
                 int owned = _host.Inventory.Count(item.Id);
                 Control row = ItemRow(item, $"{item.Name}" + (owned > 0 ? $"   ·   {owned} dans le sac" : string.Empty), item.Description, out HBoxContainer buttons);
-                Button buy = ActionButton($"ACHETER ({item.BuyPrice})", () =>
+                int cost = _host.Market.Price(item.Id, item.BuyPrice);
+                Button buy = ActionButton($"ACHETER ({cost})", () =>
                 {
-                    int paid = Shop.Buy(_host.Inventory, _host.Purse, item.Id, 1, item.BuyPrice);
+                    int paid = Shop.Buy(_host.Inventory, _host.Purse, item.Id, 1, cost);
+                    if (paid > 0)
+                    {
+                        _host.Market.Bought(item.Id, 1);
+                    }
+
                     After(paid > 0, paid > 0 ? $"Acheté : {item.Name} pour {paid} couronnes." : "Ta bourse est trop légère.");
                 });
-                buy.Disabled = _host.Purse.Gold < item.BuyPrice;
+                buy.Disabled = _host.Purse.Gold < cost;
                 buttons.AddChild(buy);
                 _content.AddChild(row);
             }
@@ -405,7 +414,7 @@ public partial class VillageMenu : CanvasLayer
 
         // Objets réservés par une collecte en cours (signalés, pas bloqués).
         HashSet<string> wanted = _host.Guild.ActiveQuests.Where(q => q.Kind == QuestKind.Gather).Select(q => q.TargetId).ToHashSet();
-        Dictionary<string, int> prices = _host.Items.ToDictionary(kv => kv.Key, kv => kv.Value.Price);
+        Dictionary<string, int> prices = _host.Items.ToDictionary(kv => kv.Key, kv => _host.Market.Price(kv.Key, kv.Value.Price));
         if (_host.Inventory.Items.Count == 0)
         {
             _content.AddChild(Muted("Ton sac est vide."));
@@ -415,7 +424,7 @@ public partial class VillageMenu : CanvasLayer
         foreach ((string id, int count) in _host.Inventory.Items.ToList())
         {
             _host.Items.TryGetValue(id, out ItemResource? item);
-            int price = item?.Price ?? 0;
+            int price = prices.GetValueOrDefault(id);
 
             var panel = new PanelContainer();
             var row = new HBoxContainer();
@@ -434,7 +443,7 @@ public partial class VillageMenu : CanvasLayer
 
             var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
             text.AddChild(new Label { Text = $"{item?.Name ?? id} ×{count}" + (wanted.Contains(id) ? "   ·   DEMANDÉ PAR UNE QUÊTE" : string.Empty), ThemeTypeVariation = "NoticeLabel" });
-            text.AddChild(new Label { Text = price > 0 ? $"{price} couronnes pièce" : "Le marchand n'en veut pas.", Modulate = price > 0 ? GoldColor : LockedColor });
+            text.AddChild(new Label { Text = price > 0 ? $"{price} couronnes pièce{Trend(id)}" : "Le marchand n'en veut pas.", Modulate = price > 0 ? GoldColor : LockedColor });
             row.AddChild(text);
 
             if (price > 0)
@@ -450,8 +459,21 @@ public partial class VillageMenu : CanvasLayer
     private void Sell(string itemId, int count, IReadOnlyDictionary<string, int> prices)
     {
         int gold = Merchant.Sell(_host.Inventory, _host.Purse, itemId, count, prices);
+        if (gold > 0)
+        {
+            _host.Market.Sold(itemId, count);
+        }
+
         After(gold > 0, gold > 0 ? $"Vendu : {ItemName(itemId)} ×{count} pour {gold} couronnes." : "Le marchand refuse.");
     }
+
+    /// <summary>Tendance du cours, d'après le facteur du marché.</summary>
+    private string Trend(string itemId) => _host.Market.Factor(itemId) switch
+    {
+        < 0.9 => "   ·   cours bas",
+        > 1.1 => "   ·   cours haut",
+        _ => string.Empty,
+    };
 
     // ───────────────────────────── Auberge ─────────────────────────────
 

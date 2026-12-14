@@ -185,6 +185,9 @@ public partial class WorldController : Node3D
         /// <summary>Niveaux en plus de ceux de l'espèce : éloignement du repaire et victoires (vétéran).</summary>
         public int LevelBonus { get; set; }
 
+        /// <summary>Né d'une meute (directeur du monde) : pas de retour après sa mort, pas sauvegardé.</summary>
+        public bool Offspring { get; init; }
+
         public int Level => Data.Level + LevelBonus;
 
         public int MaxHp => Veterans.ScaledHp(Data.MaxHp, LevelBonus);
@@ -229,6 +232,7 @@ public partial class WorldController : Node3D
             }
 
             var cell = new HexCoord(spawn.Cell.X, spawn.Cell.Y);
+            _activeLairs[cell] = spawn.Monster;
             if (_defeatedSpawns.Contains(SaveCodec.SpawnKey(spawn.Monster.Id, cell)))
             {
                 // Tué par le héros avant la sauvegarde : il reviendra plus tard (ses congénères repeuplent le repaire).
@@ -240,6 +244,7 @@ public partial class WorldController : Node3D
         }
 
         SetUpWorldLife();
+        CatchUpDirector();
 
         CameraRig.FollowTarget = _heroView;
         CameraRig.SnapTo(_heroView.GlobalPosition);
@@ -270,6 +275,7 @@ public partial class WorldController : Node3D
         }
 
         ThinkWorldLife();
+        ThinkDirector();
         ThinkVillagers();
     }
 
@@ -493,6 +499,9 @@ public partial class WorldController : Node3D
         _training = new Training(save.Hero.Training);
         _memory = new MonsterMemory(save.World.MonsterLessons);
         _veterans = new Veterans(save.World.Veterans);
+        _market = new Market(save.World.Market);
+        _deadParties.UnionWith(save.World.DeadParties);
+        _recruited.AddRange(save.World.RecruitedParties);
         _heroHp = System.Math.Clamp(save.Hero.Hp, 1, MaxHeroHp);
         // Le monde peut changer entre deux versions : une dalle devenue impraticable renvoie au départ.
         _heroCell = IsLand(save.Hero.Cell) && save.Hero.Cell != _camp ? save.Hero.Cell : HexCoord.Zero;
@@ -531,6 +540,9 @@ public partial class WorldController : Node3D
                 PlaySeconds = PlaySeconds,
                 MonsterLessons = _memory.Lessons.ToDictionary(kv => kv.Key, kv => kv.Value),
                 Veterans = _veterans.Records.ToDictionary(kv => kv.Key, kv => kv.Value),
+                Market = _market.Surplus.ToDictionary(kv => kv.Key, kv => kv.Value),
+                DeadParties = _deadParties.Order().ToList(),
+                RecruitedParties = _recruited.ToList(),
                 CampQ = _camp.Q,
                 CampR = _camp.R,
             },
@@ -1093,7 +1105,7 @@ public partial class WorldController : Node3D
             {
                 // Un repaire vidé se repeuple au bout d'un long moment (les quêtes de chasse se
                 // renouvellent aussi) ; un fuyard reviendra au prochain chargement.
-                if (!combatant.IsAlive)
+                if (!combatant.IsAlive && !monster.Offspring)
                 {
                     _defeatedSpawns.Add(monster.SpawnKey);
                     if (SlayVeteran(monster) is { Length: > 0 } fall)

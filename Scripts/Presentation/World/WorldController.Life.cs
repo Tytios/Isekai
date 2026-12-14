@@ -9,6 +9,7 @@ using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
+using Isekai.Simulation.Saves;
 using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
@@ -152,26 +153,37 @@ public partial class WorldController
             BuildRuin(_ruins[i], i);
         }
 
-        foreach (AdventurerPartyResource party in Parties)
+        // Les groupes d'origine qui ont péri ne reviennent pas ; ceux formés depuis par la guilde, si.
+        foreach (AdventurerPartyResource party in Parties.Where(p => !_deadParties.Contains(p.Name)))
         {
             SpawnParty(party);
+        }
+
+        foreach (RecruitedPartySave recruited in _recruited.ToList())
+        {
+            SpawnRecruitedParty(recruited);
         }
 
         Log.Info(LogCategory, $"Vie du monde : {_ruins.Count} ruines ({string.Join(" ", _ruins)}), {_parties.Count} groupe(s) d'aventuriers.");
     }
 
     /// <summary>Crée un monstre à son repaire (au chargement, ou quand il revient après sa mort).</summary>
-    private void SpawnMonster(MonsterResource data, HexCoord home)
+    /// <param name="data">Espèce.</param>
+    /// <param name="home">Repaire.</param>
+    /// <param name="at">Dalle d'apparition (le repaire par défaut).</param>
+    /// <param name="offspring">Petit né d'une meute (directeur) : il ne revient pas après sa mort.</param>
+    private void SpawnMonster(MonsterResource data, HexCoord home, HexCoord? at = null, bool offspring = false)
     {
         // Un vétéran qui a évolué revient sous sa nouvelle forme, avec ses niveaux et son titre.
         data = LairSpecies(data, home);
         (int bonus, string name) = LairIdentity(data, home);
         UnitView view = UnitView.Create(data.Visual!, data.Id);
         AddChild(view);
-        view.GlobalPosition = Grid.CellToWorld(home);
+        HexCoord cell = at ?? home;
+        view.GlobalPosition = Grid.CellToWorld(cell);
         view.FaceTowards(Grid.CellToWorld(_heroCell));
-        view.Visible = _fog.IsVisible(home) && _combat is null;
-        var monster = new WorldMonster { Data = data, View = view, Home = home, Cell = home, LevelBonus = bonus, DisplayName = name, NextThinkAt = _time + 1.5 + _random.Next(0, 20) / 10.0 };
+        view.Visible = _fog.IsVisible(cell) && _combat is null;
+        var monster = new WorldMonster { Data = data, View = view, Home = home, Cell = cell, Offspring = offspring, LevelBonus = bonus, DisplayName = name, NextThinkAt = _time + 1.5 + _random.Next(0, 20) / 10.0 };
         monster.Hp = monster.MaxHp;
         _monsters.Add(monster);
     }
@@ -492,16 +504,17 @@ public partial class WorldController
         {
             party.Busy = false;
             party.NextThinkAt = _time + 1.5;
+            SellPartyLoot(pack);
             if (party.Members.Count == 0)
             {
-                // Groupe anéanti : un autre partira du même endroit plus tard.
+                // Groupe anéanti : il a péri pour de bon ; la guilde en formera un autre (directeur).
                 _parties.Remove(party);
                 foreach (WorldMonster winner in pack.Where(m => _monsters.Contains(m) && m.Hp > 0).ToList())
                 {
                     PromoteVeteran(winner, party.Data.Name, victimIsHero: false);
                 }
 
-                _partyRespawns.Add((party.Data, _time + party.Data.RespawnDelay));
+                PartyPerished(party.Data.Name);
                 Log.Info(LogCategory, $"{party.Data.Name} a été anéanti.");
             }
         });
@@ -529,7 +542,11 @@ public partial class WorldController
                     }
 
                     _monsters.Remove(monster);
-                    _monsterRespawns.Add((monster.Data, monster.Home, _time + MonsterRespawnDelay));
+                    if (!monster.Offspring)
+                    {
+                        _monsterRespawns.Add((monster.Data, monster.Home, _time + MonsterRespawnDelay));
+                    }
+
                     BuryView(monster.View);
                 }
             }));
