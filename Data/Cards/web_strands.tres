@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/CardArt/web_strands.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="s_1"]
 [ext_resource type="Resource" path="res://Data/Cards/status_web.tres" id="c_1"]
@@ -12,6 +13,7 @@ Count = 1
 
 [resource]
 script = ExtResource("1_card")
+Illustration = ExtResource("9_art")
 Id = "web_strands"
 Name = "Filaments"
 Description = "Projette des filaments gluants à 2 ou 3 cases : impose le statut Toile."

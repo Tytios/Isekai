@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/CardArt/bow_quick_shot.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="s_damage"]
 
@@ -9,6 +10,7 @@ Amount = 2
 
 [resource]
 script = ExtResource("1_card")
+Illustration = ExtResource("9_art")
 Id = "bow_quick_shot"
 Name = "Tir rapide"
 Description = "Une flèche décochée sans viser.\n{dmg} dégâts, portée 1 à 3."

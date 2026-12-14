@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/CardArt/sword_thrust_plunging.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="2_damage"]
 
@@ -10,6 +11,7 @@ AmountPerLevel = 2
 
 [resource]
 script = ExtResource("1_card")
+Illustration = ExtResource("9_art")
 Id = "sword_thrust_plunging"
 Name = "Estoc plongeant"
 Description = "Branche cachée : se débloque en frappant d'Estoc depuis une hauteur.\nUn bond, la pointe en avant : {dmg} dégâts au contact (le surplomb ajoute encore ses dégâts)."

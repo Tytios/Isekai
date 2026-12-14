@@ -134,6 +134,11 @@ Ordre de grandeur :
 - Le gros monstre solitaire territorial (charge, défense du territoire).
 - Une 2e arme (6 cartes, 6 animations, 6 illustrations).
 
+Point au 14/12/2026 côté jeu : l'arc de chasse et le bouclier rond (modèles KayKit), le Loup alpha (modèle
+du loup agrandi et assombri), le Limon venimeux (slime recoloré) et trois habitants (personnages KayKit)
+sont en place. Leurs illustrations (cartes, objets) sont générées avec FLUX.2 [klein]. À remplacer par
+tes modèles quand tu le souhaites : un loup alpha, un arc, un bouclier, les PNJ du village.
+
 ## Étape 3 : monde ouvert et multijoueur (prévisionnel)
 
 - 1 à 2 nouveaux biomes, chacun ≈ étape 1 en volume (tuiles + décor + 2 à 3 monstres).

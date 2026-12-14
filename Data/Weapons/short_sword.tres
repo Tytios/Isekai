@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="WeaponResource" format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/short_sword.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="1_weapon"]
 [ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Adventurers/weapons/sword_1handed.gltf" id="2_model"]
 [ext_resource type="Resource" path="res://Data/Cards/sword_straight_strike.tres" id="c10"]
@@ -11,6 +12,7 @@
 
 [resource]
 script = ExtResource("1_weapon")
+Icon = ExtResource("9_art")
 Id = "short_sword"
 Name = "Épée courte"
 Description = "Une lame simple et fiable. Six cartes de mêlée, équilibrées entre attaque et défense."

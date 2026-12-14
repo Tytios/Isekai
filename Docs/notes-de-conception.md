@@ -272,7 +272,7 @@ Grandes lignes posées, détails à venir.
   - *Marchand* : rachète le butin au prix de chaque objet (champ « Price » des objets).
   - *Auberge* : 10 couronnes la nuit, PV et endurance au maximum (le feu de camp plafonne l'endurance).
   - Monnaie provisoire : la couronne (15 au départ). Les repaires vidés par le héros se repeuplent au bout de 4 minutes, pour que les chasses restent possibles.
-  - À venir : achat de consommables (nourriture contre la fatigue), PNJ du village, groupes qui proposent de les rejoindre.
+  - *Ajouts du 14/12/2026* : le marchand vend rations (+25 endurance), potions (+15 PV), kits de campement, l'arc de chasse et le bouclier rond ; onglets *Habitants* (routines et dialogues, §11) et *Entraînement* (Souffle long : fatigue −25 % ; Réserve : garder 2 PD d'un tour à l'autre) ; la guilde permet d'engager un groupe d'aventuriers comme escorte (12 couronnes par membre, 10 minutes). Deux quêtes de plus : le Loup alpha (rang D) et le Limon venimeux.
 - Questions à traiter plus tard : comment les PNJ d'un groupe combattent-ils à nos côtés (alliés contrôlés par l'IA dans le combat au tour par tour) ? Les groupes partagent-ils le butin ? Peut-on recruter durablement des PNJ ?
 
 ## 11. PNJ
@@ -304,6 +304,24 @@ Grandes lignes posées, détails à venir.
   - Sur le serveur dédié, le monde tourne en continu : PNJ, groupes d'aventuriers, économie, monstres, saisons, quêtes.
   - En solo, le monde ne tourne que quand le jeu est lancé. Solution : une simulation de rattrapage au chargement.
 - Hébergement gratuit possible : un PC à la maison ou une offre cloud gratuite (à vérifier le moment venu).
+
+## 12 bis. Choix faits par Claude le 14/12/2026 (à valider ou corriger)
+
+L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-même. Choix retenus, tous réglables dans les données :
+
+- **Mort** : le héros se réveille au village avec ses PV pleins, perd l'XP du combat et 25 % de sa bourse.
+- **Rattrapage** : au chargement, le monde rattrape le temps réel écoulé depuis la sauvegarde (plafond 1 h) : repaires repeuplés, quêtes renouvelées.
+- **Consommables et campement** : sac en exploration (touche I ou Tab). Un kit de campement déplace le camp à côté du héros (un seul camp à la fois). Se reposer au camp avec des monstres hostiles à 3 dalles ou moins risque une attaque nocturne (20 % par monstre, 60 % au plus) : repos à moitié, rôdeurs en alerte.
+- **Équipement (§7.1, §7.7)** : armes en données (`Data/Weapons/`). Avec un bouclier, l'arme ne fournit que 3 cartes au deck, au choix. Changer d'arme est permis partout, depuis le sac ; les cartes d'une arme non portée deviennent « mortes » (injouables, elles encombrent la main) jusqu'au prochain feu de camp, où le deck se recompose seul. L'arc se tient à deux mains (pas de bouclier).
+- **Cartes hybrides (§6)** : débloquées quand deux familles atteignent un niveau. Première : Charge au bouclier (épée + bouclier, niveau 2 chacune).
+- **Gros monstre solitaire (§9)** : le Loup alpha (niveau 6, 55 PV) défend un territoire de 3 dalles : il attaque tout intrus vu, quel que soit son niveau. Carte Charge : fonce en ligne droite, +1 dégât par case, un obstacle l'arrête.
+- **Statuts (§7.3)** : Venin (−2 PV par tour en main), Entrave (marcher coûte 3×), Toile (attaques +2 PD, marche 2×). Ils diffèrent un peu des idées d'origine (Entrave « déplacement impossible », Toile « se défausse seule ») : à trancher.
+- **Aventuriers alliés (§10)** : un groupe en bonne santé à 2 dalles ou moins se joint au combat du héros ; un groupe engagé à la guilde suit le héros et combat avec lui. Les alliés sont joués par l'IA. Le combat est perdu si le héros tombe. Pas de partage du butin pour l'instant.
+- **PNJ (§11)** : journée de 20 minutes de jeu ; trois habitants avec emploi du temps (auberge, marché, puits, place, chez eux) et répliques écrites à la main, choisies selon le rang, la quête en cours, le lieu et la nuit.
+- **Hauteur (§7.5)** : une ou deux buttes par carte de combat (niveaux 1 ou 2). Surplomb : +1 case de portée par niveau pour les tirs (−1 vers le haut), +1 dégât par niveau.
+- **Évolution conditionnelle (§7.2)** : Estoc plongeant, troisième branche d'Estoc, se débloque après 5 Estocs portés depuis une hauteur sur une cible en contrebas.
+- **Mémoire des monstres (§9)** : après 2 coups préparés encaissés, une espèce apprend à les esquiver (sauvegardé).
+- **Pas fait** : le monde en chunks et le multijoueur à 2 (§12) demandent une refonte du monde et du réseau ; à planifier comme un chantier à part.
 
 ## 13. Questions ouvertes
 

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/CardArt/venom_spit.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="s_1"]
 [ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="s_2"]
@@ -17,6 +18,7 @@ Count = 1
 
 [resource]
 script = ExtResource("1_card")
+Illustration = ExtResource("9_art")
 Id = "venom_spit"
 Name = "Crachat venimeux"
 Description = "Crache un jet acide à 1 à 3 cases : {dmg} dégât et impose le statut Venin."

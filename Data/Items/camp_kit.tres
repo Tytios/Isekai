@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="ItemResource" load_steps=2 format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/camp_kit.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="1_item"]
 
 [resource]
 script = ExtResource("1_item")
+Icon = ExtResource("9_art")
 Id = "camp_kit"
 Name = "Kit de campement"
 Description = "Toile, piquets et pierre à feu. Établit un campement à côté de toi, en pleine nature : tu pourras t'y reposer et y composer ton deck."

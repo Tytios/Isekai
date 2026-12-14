@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/CardArt/status_hobble.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
 
 [resource]
 script = ExtResource("1_card")
+Illustration = ExtResource("9_art")
 Id = "status_hobble"
 Name = "Entrave"
 Description = "Statut. Jarret meurtri : tant qu'elle est en main, se déplacer coûte 3× plus cher. La jouer la retire du combat."

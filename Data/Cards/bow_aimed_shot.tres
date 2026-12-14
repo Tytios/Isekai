@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/CardArt/bow_aimed_shot.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Data/PrepareStrikeEffectResource.cs" id="s_damage"]
 
@@ -9,6 +10,7 @@ Amount = 9
 
 [resource]
 script = ExtResource("1_card")
+Illustration = ExtResource("9_art")
 Id = "bow_aimed_shot"
 Name = "Tir visé"
 Description = "Termine le tour. Au début du prochain, la flèche part pour {dmg} dégâts si la cible est encore à portée (2 à 5)."

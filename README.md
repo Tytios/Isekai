@@ -46,6 +46,13 @@ Ou à la main :
 | `--hold=move_back` | Développement : maintient une touche d'action (tester le déplacement au clavier) |
 | `--save-slot=essai` | Développement : sauvegarde et reprise dans un emplacement de test (sans toucher la vraie partie) |
 | `--give-loot` | Développement : un exemplaire de chaque objet de butin dans le sac |
+| `--at-village` / `--village=0..4` | Développement : démarre au village, sur l'onglet indiqué (guilde, marchand, auberge, habitants, entraînement) |
+| `--gold=200` | Développement : fixe la bourse du héros |
+| `--bag` | Développement : ouvre le sac dès l'arrivée |
+| `--equip=hunting_bow,round_shield` | Développement : donne et équipe ces armes |
+| `--near=alpha_wolf` | Développement : place le héros à 3 cases du repaire de ce monstre |
+| `--fight` | Développement (avec `--near`) : engage aussitôt le combat contre ce monstre |
+| `--escort` | Développement : un groupe d'aventuriers escorte le héros |
 | `--pause` | Développement : ouvre le menu de pause dès l'arrivée en exploration |
 | `--credits` | Développement : ouvre l'écran de crédits du menu principal |
 

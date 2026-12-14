@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/CardArt/status_web.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
 
 [resource]
 script = ExtResource("1_card")
+Illustration = ExtResource("9_art")
 Id = "status_web"
 Name = "Toile"
 Description = "Statut. Englué dans des filaments : tant qu'elle est en main, tes attaques coûtent 2 PD de plus et marcher 2× plus. La jouer la retire du combat."

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="WeaponResource" format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/hunting_bow.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="1_weapon"]
 [ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Adventurers/weapons/bow_withString.gltf" id="2_model"]
 [ext_resource type="Resource" path="res://Data/Cards/bow_shot.tres" id="c10"]
@@ -11,6 +12,7 @@
 
 [resource]
 script = ExtResource("1_weapon")
+Icon = ExtResource("9_art")
 Id = "hunting_bow"
 Name = "Arc de chasse"
 Description = "Un arc à deux mains : frappe à distance, mais pas de bouclier avec lui."

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="WeaponResource" format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/round_shield.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="1_weapon"]
 [ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Adventurers/weapons/shield_round.gltf" id="2_model"]
 [ext_resource type="Resource" path="res://Data/Cards/shield_bash.tres" id="c10"]
@@ -8,6 +9,7 @@
 
 [resource]
 script = ExtResource("1_weapon")
+Icon = ExtResource("9_art")
 Id = "round_shield"
 Name = "Bouclier rond"
 Description = "Se porte avec une arme à une main. Avec lui, le deck ne garde que trois cartes de l'arme."

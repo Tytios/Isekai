@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="ItemResource" load_steps=2 format=3]
 
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/travel_ration.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="1_item"]
 
 [resource]
 script = ExtResource("1_item")
+Icon = ExtResource("9_art")
 Id = "travel_ration"
 Name = "Ration de voyage"
 Description = "Pain noir, fromage sec et viande fumée. Rend 25 d'endurance."
