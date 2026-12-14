@@ -174,4 +174,13 @@ public class ProgressionTests
 
         Assert.Equal(9, monster.Hp);
     }
+
+    [Fact]
+    public void DecisionPointLevels_AddOnePointEach()
+    {
+        var rules = new ProgressionRules { DecisionPointLevels = new[] { 4, 7 } };
+        Assert.Equal(0, rules.BonusDecisionPoints(3));
+        Assert.Equal(1, rules.BonusDecisionPoints(4));
+        Assert.Equal(2, rules.BonusDecisionPoints(9));
+    }
 }

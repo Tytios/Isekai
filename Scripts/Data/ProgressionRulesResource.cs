@@ -25,14 +25,18 @@ public partial class ProgressionRulesResource : Resource
 
     /// <summary>XP cumulée pour chaque niveau de personnage à partir du niveau 2.</summary>
     [Export]
-    public int[] CharacterLevelThresholds { get; set; } = { 30, 80, 150, 250, 400 };
+    public int[] CharacterLevelThresholds { get; set; } = { 30, 80, 150, 250, 400, 600, 850, 1150, 1500 };
 
     [Export(PropertyHint.Range, "1,20")]
     public int StartingDeckSlots { get; set; } = 3;
 
     /// <summary>Niveaux de personnage qui ajoutent chacun un emplacement de deck.</summary>
     [Export]
-    public int[] DeckSlotLevels { get; set; } = { 3, 5, 8 };
+    public int[] DeckSlotLevels { get; set; } = { 3, 5, 8, 10 };
+
+    /// <summary>Niveaux de personnage qui ajoutent chacun 1 PD par tour.</summary>
+    [Export]
+    public int[] DecisionPointLevels { get; set; } = { 4, 7, 10 };
 
     [Export(PropertyHint.Range, "0,20")]
     public int HpPerLevel { get; set; } = 3;
@@ -56,6 +60,7 @@ public partial class ProgressionRulesResource : Resource
         CharacterLevelThresholds = CharacterLevelThresholds.ToArray(),
         StartingDeckSlots = StartingDeckSlots,
         DeckSlotLevels = DeckSlotLevels.ToArray(),
+        DecisionPointLevels = DecisionPointLevels.ToArray(),
         HpPerLevel = HpPerLevel,
         XpPerLevelGap = XpPerLevelGap,
         MinXpMultiplier = MinXpMultiplier,

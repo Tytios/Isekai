@@ -105,6 +105,10 @@ public partial class WorldController : Node3D
     [Export(PropertyHint.Range, "0,8")]
     public int ArenaDressing { get; set; } = 7;
 
+    /// <summary>Après une fuite, durée (s) pendant laquelle les monstres traquent le héros.</summary>
+    [Export]
+    public float PursuitDuration { get; set; } = 25f;
+
     /// <summary>Après une fuite, délai pendant lequel les monstres ne réengagent pas (secondes).</summary>
     [Export]
     public float EngageCooldown { get; set; } = 6f;
@@ -172,6 +176,9 @@ public partial class WorldController : Node3D
 
         /// <summary>Repaire d'une autre espèce vers lequel il rôde (incursion sur un territoire voisin).</summary>
         public HexCoord? ProwlTarget { get; set; }
+
+        /// <summary>Fin de l.alerte (temps du monde) : le héros vient de le fuir, il le traque (§8.2).</summary>
+        public double AlertUntil { get; set; }
     }
 
     public override void _Ready()
@@ -685,7 +692,18 @@ public partial class WorldController : Node3D
     private void Think(WorldMonster monster)
     {
         monster.NextThinkAt = _time + 1.2 + _random.Next(0, 20) / 10.0;
-        bool perceives = ExplorationAi.Perceives(_map, monster.Cell, _heroCell, monster.Data.PerceptionRange);
+        bool alerted = _time < monster.AlertUntil;
+        bool perceives = ExplorationAi.Perceives(_map, monster.Cell, _heroCell, ExplorationAi.PerceptionRange(monster.Data.PerceptionRange, alerted));
+
+        // Le héros vient de le fuir (§8.2) : il le traque, même sans le voir, tant que l'alerte dure.
+        if (ExplorationAi.Pursues(monster.Cell, _heroCell, alerted) && !InCampZone(_heroCell)
+            && !(perceives && _heroStepTarget is null)
+            && WorldLife.StepToward(_map, monster.Cell, _heroCell, OccupiedCells(monster)) is { } chase)
+        {
+            monster.NextThinkAt = _time + 0.6;
+            MoveMonster(monster, chase);
+            return;
+        }
 
         if (perceives && ExplorationAi.Avoids(monster.Data.Level, _progress.Level, monster.Data.AvoidLevelGap))
         {
@@ -779,7 +797,7 @@ public partial class WorldController : Node3D
 
         bool Hostile(WorldMonster m) => !m.Busy && !ExplorationAi.Avoids(m.Data.Level, _progress.Level, m.Data.AvoidLevelGap);
         WorldMonster? trigger = target ?? _monsters
-            .Where(m => ExplorationAi.Perceives(_map, m.Cell, _heroCell, m.Data.PerceptionRange))
+            .Where(m => ExplorationAi.Perceives(_map, m.Cell, _heroCell, ExplorationAi.PerceptionRange(m.Data.PerceptionRange, _time < m.AlertUntil)))
             .Where(Hostile)
             .OrderBy(m => m.Cell.DistanceTo(_heroCell))
             .FirstOrDefault();
@@ -820,7 +838,7 @@ public partial class WorldController : Node3D
         var combatRandom = new SeededRandom(arenaSeed);
 
         // Fatigue moyenne : moins de PD ; fatigue forte : cartes Épuisement dans le deck (§7.8).
-        int decisionPoints = System.Math.Max(1, Hero.DecisionPoints - _stamina.DecisionPointPenalty);
+        int decisionPoints = System.Math.Max(1, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(_progress.Level) - _stamina.DecisionPointPenalty);
         var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, decisionPoints, heroStart, HeroDeck(cardData), combatRandom, currentHp: _heroHp);
         views[hero] = _heroView;
 
@@ -948,6 +966,11 @@ public partial class WorldController : Node3D
                 // Le survivant reste sur sa dalle du monde.
                 monster.View.SnapTo(Grid.CellToWorld(monster.Cell));
                 monster.NextThinkAt = _time + 2.0;
+                // Le héros a fui : les survivants restent en alerte et le traquent un moment (§8.2).
+                if (session.Outcome == CombatOutcome.Fled)
+                {
+                    monster.AlertUntil = _time + PursuitDuration;
+                }
             }
         }
 
@@ -1095,6 +1118,11 @@ public partial class WorldController : Node3D
             // Les PV gagnés avec le niveau s'ajoutent aussi aux PV actuels (appliqué dans EndCombat).
             _levelUpHeal += report.LevelsGained * _progress.Rules.HpPerLevel;
             lines.Add($"NIVEAU {_progress.Level} ATTEINT. PV max +{report.LevelsGained * _progress.Rules.HpPerLevel}.");
+            int dpGained = _progress.Rules.BonusDecisionPoints(_progress.Level) - _progress.Rules.BonusDecisionPoints(_progress.Level - report.LevelsGained);
+            if (dpGained > 0)
+            {
+                lines.Add($"+{dpGained} PD par tour !");
+            }
         }
 
         if (report.DeckSlotsGained > 0)

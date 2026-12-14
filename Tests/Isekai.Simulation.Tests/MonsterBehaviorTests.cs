@@ -3,6 +3,7 @@ using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
 using Xunit;
+using Isekai.Simulation.World;
 
 namespace Isekai.Simulation.Tests;
 
@@ -85,5 +86,17 @@ public class MonsterBehaviorTests
         // À l'opposé du premier loup : le héros est pris en tenaille.
         Assert.Equal(CombatDecisionKind.Move, decision.Kind);
         Assert.Equal(new HexCoord(-1, 0), decision.Destination);
+    }
+
+    [Fact]
+    public void AlertedMonster_SeesFurther_AndPursuesWithinRange()
+    {
+        Assert.Equal(5, ExplorationAi.PerceptionRange(3, alerted: true));
+        Assert.Equal(3, ExplorationAi.PerceptionRange(3, alerted: false));
+
+        var monster = new HexCoord(0, 0);
+        Assert.True(ExplorationAi.Pursues(monster, new HexCoord(ExplorationAi.PursuitRange, 0), alerted: true));
+        Assert.False(ExplorationAi.Pursues(monster, new HexCoord(ExplorationAi.PursuitRange + 1, 0), alerted: true));
+        Assert.False(ExplorationAi.Pursues(monster, new HexCoord(2, 0), alerted: false));
     }
 }

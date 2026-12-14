@@ -34,6 +34,9 @@ public sealed record ProgressionRules
     /// <summary>Niveaux de personnage qui ajoutent chacun un emplacement de deck.</summary>
     public IReadOnlyList<int> DeckSlotLevels { get; init; } = new[] { 3, 5, 8 };
 
+    /// <summary>Niveaux de personnage qui ajoutent chacun 1 PD par tour (§6 : paliers de PD).</summary>
+    public IReadOnlyList<int> DecisionPointLevels { get; init; } = new[] { 4, 7, 10 };
+
     /// <summary>Taille maximale du deck (§7.1 : 20).</summary>
     public int MaxDeckSize { get; init; } = 20;
 
@@ -73,6 +76,21 @@ public sealed record ProgressionRules
     /// <summary>XP cumulée qu'il faut pour passer au niveau suivant, ou <c>null</c> au niveau maximal.</summary>
     public static int? NextThreshold(int level, IReadOnlyList<int> thresholds)
         => level - 1 < thresholds.Count ? thresholds[level - 1] : null;
+
+    /// <summary>PD gagnés par tour grâce aux paliers de niveau du personnage.</summary>
+    public int BonusDecisionPoints(int characterLevel)
+    {
+        int bonus = 0;
+        foreach (int level in DecisionPointLevels)
+        {
+            if (characterLevel >= level)
+            {
+                bonus++;
+            }
+        }
+
+        return bonus;
+    }
 
     /// <summary>Nombre d'emplacements de deck au niveau de personnage donné.</summary>
     public int DeckSlots(int characterLevel)

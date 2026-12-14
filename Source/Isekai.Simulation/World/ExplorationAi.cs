@@ -17,6 +17,22 @@ public static class ExplorationAi
     public static bool Perceives(HexMap map, HexCoord monster, HexCoord hero, int perceptionRange)
         => monster.DistanceTo(hero) <= perceptionRange && HexPathfinder.HasLineOfSight(map, monster, hero);
 
+    /// <summary>Portée de perception gagnée par un monstre en alerte (le héros vient de le fuir, §8.2).</summary>
+    public const int AlertPerceptionBonus = 2;
+
+    /// <summary>Distance maximale (en dalles) à laquelle un monstre en alerte poursuit le héros.</summary>
+    public const int PursuitRange = 7;
+
+    /// <summary>Portée de perception, augmentée quand le monstre est en alerte.</summary>
+    public static int PerceptionRange(int baseRange, bool alerted) => baseRange + (alerted ? AlertPerceptionBonus : 0);
+
+    /// <summary>
+    /// Un monstre en alerte poursuit-il le héros (§8.2, §9) ? Oui s'il n'est pas trop loin :
+    /// il le traque même sans le voir, à la trace, mais abandonne au-delà de <see cref="PursuitRange"/>.
+    /// </summary>
+    public static bool Pursues(HexCoord monster, HexCoord hero, bool alerted)
+        => alerted && monster != hero && monster.DistanceTo(hero) <= PursuitRange;
+
     /// <summary>
     /// Vrai si l'écart de niveau est tel que le monstre évite le combat au lieu de l'engager
     /// (un slime niveau 1 fuit un héros niveau 10).
