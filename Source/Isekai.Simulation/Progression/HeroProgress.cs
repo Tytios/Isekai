@@ -50,6 +50,7 @@ public sealed class HeroProgress
             CardProgress state = progress.Card(card.Id);
             state.Xp = Math.Max(0, card.Xp);
             state.Uses = Math.Max(0, card.Uses);
+            state.HighUses = Math.Max(0, card.HighUses);
             state.Level = ProgressionRules.LevelFor(state.Xp, rules.CardLevelThresholds);
         }
 
@@ -145,10 +146,11 @@ public sealed class HeroProgress
     /// <param name="cardId">Carte d'origine, présente dans la collection.</param>
     /// <param name="evolutionId">Carte obtenue.</param>
     /// <param name="requiredLevel">Niveau que la carte d'origine doit avoir atteint.</param>
-    public bool TryEvolve(string cardId, string evolutionId, int requiredLevel)
+    /// <param name="requiredHighUses">Branche conditionnelle (§7.2) : utilisations depuis une hauteur exigées.</param>
+    public bool TryEvolve(string cardId, string evolutionId, int requiredLevel, int requiredHighUses = 0)
     {
         int index = _collection.IndexOf(cardId);
-        if (index < 0 || requiredLevel <= 0 || Card(cardId).Level < requiredLevel || _collection.Contains(evolutionId))
+        if (index < 0 || requiredLevel <= 0 || Card(cardId).Level < requiredLevel || Card(cardId).HighUses < requiredHighUses || _collection.Contains(evolutionId))
         {
             return false;
         }
@@ -173,6 +175,7 @@ public sealed class HeroProgress
             int before = card.Level;
             card.Xp += reward.Xp;
             card.Uses += reward.Uses;
+            card.HighUses += reward.HighUses;
             card.Level = ProgressionRules.LevelFor(card.Xp, Rules.CardLevelThresholds);
             if (card.Level > before)
             {

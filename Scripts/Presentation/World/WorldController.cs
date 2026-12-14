@@ -6,6 +6,7 @@ using Isekai.Data;
 using Isekai.Presentation.Cameras;
 using Isekai.Presentation.Combat;
 using Isekai.Presentation.UI;
+using Isekai.Simulation.AI;
 using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
@@ -477,6 +478,7 @@ public partial class WorldController : Node3D
         LoadEquipment(save.Hero);
         _stamina = new Stamina(Fatigue.ToRules(), save.Hero.Stamina);
         _training = new Training(save.Hero.Training);
+        _memory = new MonsterMemory(save.World.MonsterLessons);
         _heroHp = System.Math.Clamp(save.Hero.Hp, 1, MaxHeroHp);
         // Le monde peut changer entre deux versions : une dalle devenue impraticable renvoie au départ.
         _heroCell = _map.IsWalkable(save.Hero.Cell) && save.Hero.Cell != _camp ? save.Hero.Cell : HexCoord.Zero;
@@ -513,6 +515,7 @@ public partial class WorldController : Node3D
                 DefeatedSpawns = _defeatedSpawns.Order().ToList(),
                 ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
                 PlaySeconds = PlaySeconds,
+                MonsterLessons = _memory.Lessons.ToDictionary(kv => kv.Key, kv => kv.Value),
                 CampQ = _camp.Q,
                 CampR = _camp.R,
             },
@@ -747,6 +750,13 @@ public partial class WorldController : Node3D
             }
         }
 
+        // « --fight » (avec --near) : engage tout de suite ce monstre (captures du combat).
+        if (args.Contains("--fight") && args.FirstOrDefault(a => a.StartsWith("--near=", System.StringComparison.Ordinal)) is { } prey
+            && _monsters.FirstOrDefault(m => m.Data.Id == prey["--near=".Length..]) is { } foe)
+        {
+            Callable.From(() => TryEngage(heroHasInitiative: true, target: foe)).CallDeferred();
+        }
+
         // « --pause » : ouvre le menu de pause (captures d'écran).
         if (args.Contains("--pause"))
         {
@@ -940,7 +950,7 @@ public partial class WorldController : Node3D
         foreach ((WorldMonster monster, HexCoord start) in fighters.Zip(monsterStarts))
         {
             bool isLeader = leader == id - 1;
-            var combatant = new Combatant(id++, isLeader ? $"{monster.Data.Name} (chef)" : monster.Data.Name, monster.Data.Id, Team.Monsters, monster.Data.Level, monster.Data.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), combatRandom, monster.Data.ToAiProfile(), monster.Hp) { IsLeader = isLeader };
+            var combatant = new Combatant(id++, isLeader ? $"{monster.Data.Name} (chef)" : monster.Data.Name, monster.Data.Id, Team.Monsters, monster.Data.Level, monster.Data.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), combatRandom, _memory.Apply(monster.Data.Id, monster.Data.ToAiProfile()), monster.Hp) { IsLeader = isLeader };
             monster.IsMoving = false;
             views[combatant] = monster.View;
             if (monster.Data.Portrait is { } portrait)
@@ -959,6 +969,9 @@ public partial class WorldController : Node3D
         IEnumerable<Combatant> order = heroHasInitiative ? monsters.Prepend(hero) : monsters.Append(hero);
         order = order.SelectMany(c => c == hero ? allies.Select(a => a.Combatant).Prepend(hero) : new[] { c });
         var session = new CombatSession(arena, order, Rules.ToRules(), combatRandom);
+        // Mémoire des monstres (§9) : un coup préparé qui touche est une leçon pour l'espèce.
+        var lessons = new List<string>();
+        System.IDisposable memoryWatch = _memory.Watch(session, species => lessons.Add(species));
 
         ShowArena(display, radius, views);
         Log.Info(LogCategory, $"Combat engagé dans la dalle {_heroCell} ({_map[_heroCell].Feature}, {fighters.Count} monstre(s), {(heroHasInitiative ? "initiative du héros" : "embuscade")}).");
@@ -967,11 +980,12 @@ public partial class WorldController : Node3D
         AddChild(_combat);
         _combat.Finished += finished =>
         {
+            memoryWatch.Dispose();
             ReturnAllies(allies);
             EndCombat(finished, hero, byCombatant);
         };
         _combat.Portraits = portraits;
-        _combat.OutcomeDetails = finished => string.Join("\n", new[] { ApplyRewards(finished, hero), ApplyCombatFatigue(finished, hero) }.Where(text => text.Length > 0));
+        _combat.OutcomeDetails = finished => string.Join("\n", new[] { ApplyRewards(finished, hero), ApplyCombatFatigue(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
         List<HexCoord> startChoices = CombatArenaGenerator.StartChoices(arena, heroStart, monsterStarts, radius);
         _combat.Begin(session, _arenaGrid!, Camera, Hud, views, cardData, startChoices);
         return true;
@@ -1251,6 +1265,16 @@ public partial class WorldController : Node3D
 
         return string.Join("\n", lines);
     }
+
+    /// <summary>Mémoire des monstres (§9), par espèce.</summary>
+    private MonsterMemory _memory = new();
+
+    /// <summary>Ligne de fin de combat : les espèces qui viennent d'apprendre à se méfier.</summary>
+    private string LessonsText(List<string> species)
+        => string.Join("\n", species.Distinct().Select(id => $"{MonsterDisplayName(id)} : l'espèce a appris à se méfier de tes coups préparés, et les esquivera désormais."));
+
+    private string MonsterDisplayName(string id)
+        => Spawns.Select(s => s.Monster).FirstOrDefault(m => m?.Id == id)?.Name ?? id;
 
     private string CardName(string id) => _cardsById.TryGetValue(id, out CardResource? card) ? card.Name : id;
 

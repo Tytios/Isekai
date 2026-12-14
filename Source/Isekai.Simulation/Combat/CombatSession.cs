@@ -140,7 +140,23 @@ public sealed class CombatSession
 
     /// <summary>Dégâts qu'infligerait une attaque de base <paramref name="amount"/>, moral compris, avant parade.</summary>
     public int PreviewDamage(Combatant source, Combatant target, int amount)
-        => Math.Max(1, (int)MathF.Round(amount * (1f + MoraleOf(source))));
+        => Math.Max(1, (int)MathF.Round((amount + HeightBonus(source.Position, target.Position)) * (1f + MoraleOf(source))));
+
+    /// <summary>Niveau de hauteur d'une case (0 hors carte).</summary>
+    public int HeightOf(HexCoord cell) => Arena.TryGet(cell, out HexCell content) ? content.Height : 0;
+
+    /// <summary>Surplomb de <paramref name="from"/> sur <paramref name="to"/> (négatif : en contrebas).</summary>
+    public int HeightDifference(HexCoord from, HexCoord to) => HeightOf(from) - HeightOf(to);
+
+    /// <summary>Dégâts en plus quand on frappe d'en haut (§7.5) ; rien vers le haut.</summary>
+    public int HeightBonus(HexCoord from, HexCoord to) => Math.Max(0, HeightDifference(from, to)) * Rules.HeightDamageBonus;
+
+    /// <summary>
+    /// Portée maximale réelle d'une carte : le surplomb allonge les attaques à distance, tirer
+    /// vers le haut les raccourcit (§7.5). La mêlée n'est pas concernée.
+    /// </summary>
+    public int EffectiveMaxRange(CardDefinition card, HexCoord from, HexCoord to)
+        => card.MaxRange <= 1 ? card.MaxRange : Math.Max(card.MinRange, card.MaxRange + HeightDifference(from, to) * Rules.HeightRangeBonus);
 
     /// <summary>Coût réel d'une carte pour ce combattant (statuts compris).</summary>
     public int CardCost(Combatant combatant, CardInstance card)
@@ -151,7 +167,7 @@ public sealed class CombatSession
     {
         int distance = from.DistanceTo(target.Position);
         return distance >= card.MinRange
-            && distance <= card.MaxRange
+            && distance <= EffectiveMaxRange(card, from, target.Position)
             && (!card.RequiresLineOfSight || HexPathfinder.HasLineOfSight(Arena, from, target.Position));
     }
 
@@ -253,7 +269,7 @@ public sealed class CombatSession
         combatant.Cards.RemovePlayed(card);
         Events.Publish(new CardPlayedEvent(combatant, definition, target));
 
-        var use = new CardUse(combatant, definition, target);
+        var use = new CardUse(combatant, definition, target) { FromAbove = target is not null && HeightDifference(combatant.Position, target.Position) > 0 };
         _cardUses.Add(use);
         _activeUse = use;
         try

@@ -41,6 +41,14 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "-1,0,0.05")]
     public float MoraleBreakThreshold { get; set; } = -0.25f;
 
+    /// <summary>Cases de portée en plus par niveau de surplomb pour les tirs (en moins vers le haut), §7.5.</summary>
+    [Export(PropertyHint.Range, "0,3")]
+    public int HeightRangeBonus { get; set; } = 1;
+
+    /// <summary>Dégâts en plus par niveau de surplomb, §7.5.</summary>
+    [Export(PropertyHint.Range, "0,5")]
+    public int HeightDamageBonus { get; set; } = 1;
+
     /// <summary>Rayon de l'extrait de terrain où se joue le combat (§8.1 : 7 à 10 cases… réduit pour le prototype).</summary>
     [ExportGroup("Terrain")]
     [Export(PropertyHint.Range, "3,12")]
@@ -71,6 +79,8 @@ public partial class CombatRulesResource : Resource
         LowHealthRatio = LowHealthRatio,
         LowHealthMorale = LowHealthMorale,
         MoraleBreakThreshold = MoraleBreakThreshold,
+        HeightRangeBonus = HeightRangeBonus,
+        HeightDamageBonus = HeightDamageBonus,
         PreparationSeconds = PreparationSeconds,
         TurnSeconds = TurnSeconds,
         MaxTurnSeconds = System.Math.Max(TurnSeconds, MaxTurnSeconds),

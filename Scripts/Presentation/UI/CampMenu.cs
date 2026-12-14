@@ -330,10 +330,19 @@ public partial class CampMenu : CanvasLayer
                 FocusMode = Control.FocusModeEnum.None,
             };
             CombatHud.DecorateCard(choice, evolution.Illustration, evolution.Name.ToUpperInvariant(), $"{definition.Cost} PD\n{definition.Description}");
+            // Branche conditionnelle : verrouillée tant que la condition d'usage n'est pas remplie.
+            int high = _progress.Card(card.Id).HighUses;
+            if (evolution.RequiredHighUses > high)
+            {
+                choice.Disabled = true;
+                choice.Modulate = new Color(1f, 1f, 1f, 0.5f);
+                choice.TooltipText = $"Branche cachée : joue {card.Name} depuis une hauteur sur une cible en contrebas ({high} / {evolution.RequiredHighUses}).";
+            }
+
             choice.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
             choice.Pressed += () =>
             {
-                bool done = _progress.TryEvolve(card.Id, evolution.Id, card.EvolutionLevel);
+                bool done = _progress.TryEvolve(card.Id, evolution.Id, card.EvolutionLevel, evolution.RequiredHighUses);
                 Game.Instance.Audio.PlayUi(done ? UiSound.Victory : UiSound.Error);
                 _evolutionBox.Visible = false;
                 Refresh();

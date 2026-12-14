@@ -38,6 +38,12 @@ public sealed record CombatRules
     /// <summary>À ce moral ou en dessous, un monstre capable de fuir cherche à le faire (moral effondré).</summary>
     public float MoraleBreakThreshold { get; init; } = -0.25f;
 
+    /// <summary>Cases de portée en plus (ou en moins) par niveau de hauteur, pour les attaques à distance (§7.5).</summary>
+    public int HeightRangeBonus { get; init; } = 1;
+
+    /// <summary>Dégâts en plus par niveau de surplomb (§7.5).</summary>
+    public int HeightDamageBonus { get; init; } = 1;
+
     /// <summary>Durée de la phase de préparation (choix de la case de départ), en secondes.</summary>
     public double PreparationSeconds { get; init; } = 30;
 

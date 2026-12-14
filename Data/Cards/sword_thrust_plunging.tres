@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="2_damage"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("2_damage")
+Amount = 6
+AmountPerLevel = 2
+
+[resource]
+script = ExtResource("1_card")
+Id = "sword_thrust_plunging"
+Name = "Estoc plongeant"
+Description = "Branche cachée : se débloque en frappant d'Estoc depuis une hauteur.\nUn bond, la pointe en avant : {dmg} dégâts au contact (le surplomb ajoute encore ses dégâts)."
+Kind = 0
+Family = "sword"
+Targeting = 0
+Cost = 4
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+Effects = [SubResource("effect_1")]
+AnimationName = "Melee_1H_Attack_Jump_Chop"
+DelayedAnimationName = ""
+RequiredHighUses = 5

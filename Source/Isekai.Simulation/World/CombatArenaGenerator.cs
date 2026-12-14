@@ -72,7 +72,33 @@ public static class CombatArenaGenerator
         }
 
         ConnectStarts(map, keepClear, combatRadius);
+        AddMounds(map, keepClear, combatRadius, random);
         return map;
+    }
+
+    /// <summary>
+    /// Une ou deux buttes dans la zone de combat (§7.5 : hauteur). Le surplomb allonge les tirs et
+    /// renforce les coups ; les buttes ne gênent pas la marche. Les cases de départ restent au sol.
+    /// </summary>
+    private static void AddMounds(HexMap map, IReadOnlyCollection<HexCoord> keepClear, int combatRadius, IRandom random)
+    {
+        var candidates = HexCoord.Range(HexCoord.Zero, Math.Max(1, combatRadius - 2))
+            .Where(c => c != HexCoord.Zero && map.IsWalkable(c) && !keepClear.Contains(c))
+            .ToList();
+        int mounds = candidates.Count == 0 ? 0 : random.Next(1, 3);
+        for (int i = 0; i < mounds; i++)
+        {
+            HexCoord top = candidates[random.Next(0, candidates.Count)];
+            int height = random.Next(0, 100) < 25 ? 2 : 1;
+            map[top] = map[top] with { Height = height };
+            foreach (HexCoord side in top.Neighbors().Where(c => map.IsWalkable(c) && !keepClear.Contains(c) && c.DistanceTo(HexCoord.Zero) < combatRadius))
+            {
+                if (random.Next(0, 100) < 50 && map[side].Height < height)
+                {
+                    map[side] = map[side] with { Height = height - 1 == 0 ? 1 : height - 1 };
+                }
+            }
+        }
     }
 
     /// <summary>Direction (0 à 5) du côté de la carte où se trouve la case.</summary>

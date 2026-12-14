@@ -542,7 +542,7 @@ public partial class CombatController : Node
             foreach (HexCoord cell in _session.Arena.Coords)
             {
                 int distance = cell.DistanceTo(_hero.Position);
-                if (distance >= definition.MinRange && distance <= definition.MaxRange)
+                if (distance >= definition.MinRange && distance <= _session.EffectiveMaxRange(definition, _hero.Position, cell))
                 {
                     hints.Add((cell, RangeColor));
                 }

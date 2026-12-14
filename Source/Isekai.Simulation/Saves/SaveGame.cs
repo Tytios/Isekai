@@ -82,7 +82,12 @@ public sealed record HeroSave
 }
 
 /// <summary>Progression d'une carte.</summary>
-public sealed record CardSave(string Id, int Xp, int Level, int Uses);
+/// <param name="Id">Carte.</param>
+/// <param name="Xp">XP cumulée.</param>
+/// <param name="Level">Niveau.</param>
+/// <param name="Uses">Utilisations.</param>
+/// <param name="HighUses">Utilisations depuis une hauteur (absent des anciennes sauvegardes : 0).</param>
+public sealed record CardSave(string Id, int Xp, int Level, int Uses, int HighUses = 0);
 
 /// <summary>État du monde.</summary>
 public sealed record WorldSave
@@ -97,6 +102,9 @@ public sealed record WorldSave
     public double PlaySeconds { get; init; }
 
     /// <summary>Case du campement, s'il a été déplacé avec un kit (absente : camp d'origine).</summary>
+    /// <summary>Mémoire des monstres : coups préparés encaissés, par espèce (§9). Absent : aucune.</summary>
+    public Dictionary<string, int> MonsterLessons { get; init; } = new();
+
     public int? CampQ { get; init; }
 
     public int? CampR { get; init; }
@@ -161,7 +169,7 @@ public static class SaveCodec
         Cards = progress.Collection
             .Select(id => progress.Card(id))
             .Where(c => c.Xp > 0 || c.Uses > 0)
-            .Select(c => new CardSave(c.CardId, c.Xp, c.Level, c.Uses))
+            .Select(c => new CardSave(c.CardId, c.Xp, c.Level, c.Uses, c.HighUses))
             .ToList(),
         Items = inventory?.Items.ToDictionary(kv => kv.Key, kv => kv.Value) ?? new Dictionary<string, int>(),
         Gold = gold,

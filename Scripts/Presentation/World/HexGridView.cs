@@ -86,6 +86,9 @@ public partial class HexGridView : Node3D
     /// <summary>Hauteur du dessus des tuiles (Y), utile pour viser une case à la souris.</summary>
     public float TopY => 0f;
 
+    /// <summary>Élévation d'un niveau de hauteur (les tuiles font 1 m d'épaisseur : pas de trou jusqu'à 2 niveaux).</summary>
+    public const float HeightStep = 0.45f;
+
     public override void _Ready()
     {
         _layout = new HexLayout(HexLayout.StandardTileWidth * TileScale);
@@ -376,7 +379,9 @@ public partial class HexGridView : Node3D
     private Vector3 CellToLocal(HexCoord hex)
     {
         System.Numerics.Vector2 center = _layout.HexToWorld(hex);
-        return new Vector3(center.X, TopY, center.Y);
+        // Buttes du combat (§7.5) : chaque niveau de hauteur surélève la tuile, et ce qui s'y tient.
+        float height = _map.TryGet(hex, out HexCell cell) ? cell.Height * HeightStep : 0f;
+        return new Vector3(center.X, TopY + height, center.Y);
     }
 
     private void FillOverlay(MultiMeshInstance3D overlay, IReadOnlyCollection<(HexCoord Cell, Color Color)> cells, float height)

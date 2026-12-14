@@ -56,7 +56,7 @@ public static class MonsterBrain
         // Comportement selon le type (AiProfile) : le loup seul esquive d'instinct ; en meute,
         // il encercle ; le slime fonce au contact.
         bool inPack = InPack(combat, self);
-        if (self.Ai is { Instinct: true } && !inPack && DecideDodge(combat, self, reachable) is { } dodge)
+        if (((self.Ai is { Instinct: true } && !inPack) || self.Ai is { WaryOfPreparedStrikes: true }) && DecideDodge(combat, self, reachable) is { } dodge)
         {
             return dodge;
         }
@@ -111,7 +111,7 @@ public static class MonsterBrain
             return new MonsterIntent(MonsterIntentKind.Flee);
         }
 
-        if (self.Ai is { Instinct: true } && !InPack(combat, self) && PreparedThreat(combat, self) is not null)
+        if (((self.Ai is { Instinct: true } && !InPack(combat, self)) || self.Ai is { WaryOfPreparedStrikes: true }) && PreparedThreat(combat, self) is not null)
         {
             return new MonsterIntent(MonsterIntentKind.Dodge);
         }

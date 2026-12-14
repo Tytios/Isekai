@@ -89,6 +89,13 @@ public partial class CardResource : Resource
     [Export(PropertyHint.Range, "0,10")]
     public int EvolutionLevel { get; set; }
 
+    /// <summary>
+    /// Branche conditionnelle (§7.2) : pour obtenir CETTE carte par évolution, la carte d'origine
+    /// doit avoir été jouée autant de fois depuis une hauteur, sur une cible en contrebas.
+    /// </summary>
+    [Export(PropertyHint.Range, "0,50")]
+    public int RequiredHighUses { get; set; }
+
     /// <summary>Les branches d'évolution proposées au feu de camp (§7.2) : des CardResource.</summary>
     /// <remarks>
     /// Typé <c>Resource</c> et non <c>CardResource</c> exprès : en C#, une ressource qui contient un

@@ -23,7 +23,10 @@ public enum HexFeature
 }
 
 /// <summary>Contenu d'une case de la carte : son sol et ce qui est posé dessus.</summary>
-public readonly record struct HexCell(HexTerrain Terrain, HexFeature Feature = HexFeature.None)
+/// <param name="Terrain">Sol.</param>
+/// <param name="Feature">Ce qui est posé dessus.</param>
+/// <param name="Height">Niveau de hauteur (0 : plat ; 1, 2 : butte), §7.5.</param>
+public readonly record struct HexCell(HexTerrain Terrain, HexFeature Feature = HexFeature.None, int Height = 0)
 {
     /// <summary>Un personnage peut-il se tenir sur cette case ?</summary>
     public bool IsWalkable => Terrain != HexTerrain.Water && Feature == HexFeature.None;

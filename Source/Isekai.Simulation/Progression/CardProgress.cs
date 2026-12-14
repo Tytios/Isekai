@@ -17,4 +17,7 @@ public sealed class CardProgress
 
     /// <summary>Nombre d'utilisations (servira aux branches débloquées par l'usage, §7.2).</summary>
     public int Uses { get; internal set; }
+
+    /// <summary>Utilisations depuis une hauteur, sur une cible en contrebas (Estoc plongeant, §7.2).</summary>
+    public int HighUses { get; internal set; }
 }

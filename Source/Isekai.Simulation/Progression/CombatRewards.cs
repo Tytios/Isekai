@@ -7,7 +7,10 @@ using Isekai.Simulation.Combat;
 namespace Isekai.Simulation.Progression;
 
 /// <summary>XP gagnée par une carte pendant un combat.</summary>
-public sealed record CardReward(int Xp, int Uses);
+/// <param name="Xp">XP gagnée.</param>
+/// <param name="Uses">Utilisations.</param>
+/// <param name="HighUses">Utilisations depuis une hauteur.</param>
+public sealed record CardReward(int Xp, int Uses, int HighUses = 0);
 
 /// <summary>
 /// Gains d'un combat pour un personnage : XP de chaque carte utilisée et XP de personnage
@@ -29,14 +32,14 @@ public sealed record CombatRewards(int CharacterXp, IReadOnlyDictionary<string, 
     public static CombatRewards Compute(CombatSession combat, Combatant hero, ProgressionRules rules)
     {
         int strongestEnemy = combat.Combatants.Where(c => c.Team != hero.Team).Select(c => c.Level).DefaultIfEmpty(hero.Level).Max();
-        var cards = new Dictionary<string, (float Xp, int Uses)>();
+        var cards = new Dictionary<string, (float Xp, int Uses, int HighUses)>();
 
         foreach (CardUse use in combat.CardUses.Where(u => u.Source == hero && u.Card.Kind != CardKind.Status))
         {
             float multiplier = rules.XpMultiplier(hero.Level, use.Target?.Level ?? strongestEnemy);
             float xp = rules.CardXpPerUse * multiplier + (use.Killed ? rules.FinishingBlowXp * multiplier : 0f);
-            (float total, int uses) = cards.GetValueOrDefault(use.Card.Id);
-            cards[use.Card.Id] = (total + xp, uses + 1);
+            (float total, int uses, int high) = cards.GetValueOrDefault(use.Card.Id);
+            cards[use.Card.Id] = (total + xp, uses + 1, high + (use.FromAbove ? 1 : 0));
         }
 
         float characterXp = combat.Combatants
@@ -46,6 +49,6 @@ public sealed record CombatRewards(int CharacterXp, IReadOnlyDictionary<string, 
         // Arrondi au plus proche, mais au moins 1 XP pour une carte utilisée : l'effort compte.
         return new CombatRewards(
             (int)MathF.Round(characterXp),
-            cards.ToDictionary(kv => kv.Key, kv => new CardReward(Math.Max(1, (int)MathF.Round(kv.Value.Xp)), kv.Value.Uses)));
+            cards.ToDictionary(kv => kv.Key, kv => new CardReward(Math.Max(1, (int)MathF.Round(kv.Value.Xp)), kv.Value.Uses, kv.Value.HighUses)));
     }
 }
