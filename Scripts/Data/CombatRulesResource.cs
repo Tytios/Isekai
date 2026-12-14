@@ -41,8 +41,8 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "-1,0,0.05")]
     public float MoraleBreakThreshold { get; set; } = -0.25f;
 
-    [ExportGroup("Terrain")]
     /// <summary>Rayon de l'extrait de terrain où se joue le combat (§8.1 : 7 à 10 cases… réduit pour le prototype).</summary>
+    [ExportGroup("Terrain")]
     [Export(PropertyHint.Range, "3,12")]
     public int ArenaRadius { get; set; } = 5;
 
