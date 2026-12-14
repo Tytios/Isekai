@@ -32,6 +32,11 @@ public interface IVillageHost
 
     string MonsterName(string monsterId);
 
+    bool OwnsWeapon(string weaponId);
+
+    /// <summary>Achète une arme ; renvoie le texte à afficher (null si refusé).</summary>
+    string? BuyWeapon(string weaponId);
+
     /// <summary>Nuit à l'auberge (paie, soigne, repose) ; faux si la bourse est trop légère.</summary>
     bool SleepAtInn();
 
@@ -296,7 +301,7 @@ public partial class VillageMenu : CanvasLayer
     private void BuildMerchant()
     {
         // Ce que vend le marchand : consommables et kit de campement.
-        if (_host.Village.Stock.Count > 0)
+        if (_host.Village.Stock.Count > 0 || _host.Village.WeaponStock.Count > 0)
         {
             _content.AddChild(new Label { Text = "À VENDRE", ThemeTypeVariation = "MutedLabel" });
             foreach (ItemResource item in _host.Village.Stock.Where(i => i.BuyPrice > 0))
@@ -310,6 +315,24 @@ public partial class VillageMenu : CanvasLayer
                 });
                 buy.Disabled = _host.Purse.Gold < item.BuyPrice;
                 buttons.AddChild(buy);
+                _content.AddChild(row);
+            }
+
+            foreach (WeaponResource weapon in _host.Village.WeaponStock.Where(w => w.BuyPrice > 0))
+            {
+                bool owned = _host.OwnsWeapon(weapon.Id);
+                Control row = WeaponRow(weapon, owned, out HBoxContainer buttons);
+                if (!owned)
+                {
+                    Button buy = ActionButton($"ACHETER ({weapon.BuyPrice})", () =>
+                    {
+                        string? text = _host.BuyWeapon(weapon.Id);
+                        After(text is not null, text ?? "Ta bourse est trop légère.");
+                    });
+                    buy.Disabled = _host.Purse.Gold < weapon.BuyPrice;
+                    buttons.AddChild(buy);
+                }
+
                 _content.AddChild(row);
             }
 
@@ -391,6 +414,14 @@ public partial class VillageMenu : CanvasLayer
     }
 
     // ───────────────────────────── Outils ─────────────────────────────
+
+    /// <summary>Ligne d'arme à vendre (titre, description, cartes données).</summary>
+    private static Control WeaponRow(WeaponResource weapon, bool owned, out HBoxContainer buttons)
+    {
+        var item = new ItemResource { Name = weapon.Name, Icon = weapon.Icon };
+        string cards = string.Join(", ", weapon.Cards.Select(c => c.Name));
+        return ItemRow(item, weapon.Name + (owned ? "   ·   DÉJÀ À TOI" : string.Empty), $"{weapon.Description}\nCartes : {cards}.", out buttons);
+    }
 
     /// <summary>Ligne d'objet : icône, titre, texte ; les boutons s'ajoutent dans <paramref name="buttons"/>.</summary>
     private static Control ItemRow(ItemResource item, string title, string text, out HBoxContainer buttons)

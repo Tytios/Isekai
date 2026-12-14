@@ -54,6 +54,12 @@ public sealed class CardDefinition
     /// <summary>Effets appliqués, dans l'ordre, quand la carte est jouée.</summary>
     public IReadOnlyList<ICardEffect> Effects { get; init; } = Array.Empty<ICardEffect>();
 
+    /// <summary>
+    /// Carte « morte » : son arme n'est plus portée (§7.1). Elle encombre la main sans pouvoir
+    /// être jouée, jusqu'à la prochaine composition du deck en lieu sûr.
+    /// </summary>
+    public bool IsDead { get; init; }
+
     /// <summary>Tant que la carte est en main : multiplicateur du coût des déplacements.</summary>
     public int InHandMoveCostMultiplier { get; init; } = 1;
 

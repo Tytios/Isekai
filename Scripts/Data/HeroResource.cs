@@ -24,9 +24,21 @@ public partial class HeroResource : Resource
     [Export(PropertyHint.Range, "1,30")]
     public int DecisionPoints { get; set; } = 10;
 
-    /// <summary>Les cartes données par l'arme portée (§7.1 : 6 par arme).</summary>
+    /// <summary>Armes possédées au départ (§7.1) ; leurs cartes forment la collection de départ.</summary>
     [Export]
-    public Godot.Collections.Array<CardResource> WeaponCards { get; set; } = new();
+    public Godot.Collections.Array<WeaponResource> Weapons { get; set; } = new();
+
+    /// <summary>Arme portée au départ (parmi <see cref="Weapons"/>).</summary>
+    [Export]
+    public WeaponResource? MainHand { get; set; }
+
+    /// <summary>Main secondaire au départ (bouclier ; facultatif).</summary>
+    [Export]
+    public WeaponResource? OffHand { get; set; }
+
+    /// <summary>Cartes hybrides que le héros peut débloquer (§6 : synergies).</summary>
+    [Export]
+    public Godot.Collections.Array<HybridCardResource> Hybrids { get; set; } = new();
 
     /// <summary>Le deck de départ (3 cartes, choisies parmi celles de l'arme) ; il se modifie ensuite au feu de camp.</summary>
     [Export]

@@ -164,6 +164,7 @@ public sealed class CombatSession
     /// <summary>Le combattant peut-il jouer cette carte maintenant (tour, PD, cible) ?</summary>
     public bool CanPlay(Combatant combatant, CardInstance card)
         => IsTurnOf(combatant)
+            && !card.Definition.IsDead
             && combatant.Cards.Hand.Contains(card)
             && CardCost(combatant, card) <= combatant.DecisionPoints
             && (card.Definition.Targeting == CardTargeting.Self || ValidTargets(combatant, card).Any());

@@ -14,6 +14,7 @@ Id = "sword_lunge"
 Name = "Fente"
 Description = "On allonge le bras et la lame.\n{dmg} dégâts à 2 cases."
 Kind = 0
+Family = "sword"
 Targeting = 0
 Cost = 5
 MinRange = 2

@@ -16,6 +16,7 @@ Id = "sword_thrust_piercing"
 Name = "Estoc perforant"
 Description = "La pointe cherche le défaut de la garde.\n{dmg} dégâts au contact, ignore la parade."
 Kind = 0
+Family = "sword"
 Targeting = 0
 Cost = 3
 MinRange = 1

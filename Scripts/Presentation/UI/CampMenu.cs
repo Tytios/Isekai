@@ -31,6 +31,7 @@ public partial class CampMenu : CanvasLayer
     private Func<(int Hp, int MaxHp)> _health = null!;
     private Stamina _stamina = null!;
     private Func<string?> _rest = null!;
+    private Func<string, string?> _canAdd = _ => null;
     private Label _notice = null!;
 
     private Label _summary = null!;
@@ -130,8 +131,10 @@ public partial class CampMenu : CanvasLayer
     /// <param name="rest">Action de repos (soigne le héros et récupère de la fatigue) ; renvoie un message éventuel (attaque nocturne).</param>
     /// <param name="inventory">Sac du héros.</param>
     /// <param name="items">Objets connus, par identifiant (nom, icône).</param>
-    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Func<string?> rest, Inventory inventory, IReadOnlyDictionary<string, ItemResource> items)
+    /// <param name="canAdd">Motif du refus d'ajouter une carte au deck (équipement), ou <c>null</c>.</param>
+    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Func<string?> rest, Inventory inventory, IReadOnlyDictionary<string, ItemResource> items, Func<string, string?>? canAdd = null)
     {
+        _canAdd = canAdd ?? (_ => null);
         _inventory = inventory;
         _items = items;
         _progress = progress;
@@ -239,12 +242,28 @@ public partial class CampMenu : CanvasLayer
             FocusMode = Control.FocusModeEnum.None,
             TooltipText = inDeck ? "Dans le deck : clique pour la retirer." : "Clique pour l'ajouter au deck.",
         };
+        // Carte d'une arme non portée : grisée (on peut la retirer, pas l'ajouter).
+        if (!inDeck && _canAdd(card.Id) is { } why)
+        {
+            button.Modulate = new Color(1f, 1f, 1f, 0.45f);
+            button.TooltipText = why;
+        }
+
         CombatHud.DecorateCard(button, card.Illustration, card.Name.ToUpperInvariant(), $"NIV. {progress.Level}  ·  {definition.Cost} PD\n{definition.Description}");
         button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         button.Pressed += () =>
         {
+            if (!inDeck && _canAdd(card.Id) is { } refusal)
+            {
+                _notice.Text = refusal;
+                Game.Instance.Audio.PlayUi(UiSound.Error);
+                Refresh();
+                return;
+            }
+
             bool done = _progress.ToggleInDeck(card.Id);
             Game.Instance.Audio.PlayUi(done ? UiSound.Select : UiSound.Error);
+            _notice.Text = done ? string.Empty : "Le deck est plein (ou ne peut pas être vide).";
             Refresh();
         };
         box.AddChild(button);

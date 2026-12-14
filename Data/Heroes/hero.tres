@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="HeroResource" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="HeroResource" format=3]
 
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/hero.png" id="9_portrait"]
 [ext_resource type="Script" path="res://Scripts/Data/HeroResource.cs" id="1_hero"]
@@ -8,18 +8,19 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Animations/Rig_Medium_MovementBasic.glb" id="5_anim_move"]
 [ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Animations/Rig_Medium_CombatMelee.glb" id="6_anim_melee"]
 [ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Adventurers/weapons/sword_1handed.gltf" id="7_sword"]
+[ext_resource type="Resource" path="res://Data/Weapons/short_sword.tres" id="20_sword"]
+[ext_resource type="Resource" path="res://Data/Cards/hybrid_shield_charge.tres" id="21_charge"]
+[ext_resource type="Script" path="res://Scripts/Data/HybridCardResource.cs" id="22_hybrid"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Animations/Rig_Medium_CombatRanged.glb" id="23_anim_ranged"]
 [ext_resource type="Resource" path="res://Data/Cards/sword_straight_strike.tres" id="10_straight"]
-[ext_resource type="Resource" path="res://Data/Cards/sword_backhand.tres" id="11_backhand"]
-[ext_resource type="Resource" path="res://Data/Cards/sword_thrust.tres" id="12_thrust"]
 [ext_resource type="Resource" path="res://Data/Cards/sword_prepared_strike.tres" id="13_prepared"]
 [ext_resource type="Resource" path="res://Data/Cards/sword_parry.tres" id="14_parry"]
-[ext_resource type="Resource" path="res://Data/Cards/sword_lunge.tres" id="15_lunge"]
 
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("2_visual")
 Model = ExtResource("3_model")
 Scale = 0.75
-AnimationSources = [ExtResource("4_anim_general"), ExtResource("5_anim_move"), ExtResource("6_anim_melee")]
+AnimationSources = [ExtResource("4_anim_general"), ExtResource("5_anim_move"), ExtResource("6_anim_melee"), ExtResource("23_anim_ranged")]
 IdleAnimation = "Idle_A"
 WalkAnimation = "Walking_A"
 HitAnimation = "Hit_A"
@@ -28,6 +29,13 @@ Weapon = ExtResource("7_sword")
 WeaponBone = "handslot.r"
 LabelHeight = 2.2
 
+[sub_resource type="Resource" id="hybrid_1"]
+script = ExtResource("22_hybrid")
+Card = ExtResource("21_charge")
+FamilyA = "sword"
+FamilyB = "shield"
+Level = 2
+
 [resource]
 script = ExtResource("1_hero")
 Name = "Héros"
@@ -35,6 +43,8 @@ Portrait = ExtResource("9_portrait")
 Level = 2
 MaxHp = 27
 DecisionPoints = 10
-WeaponCards = [ExtResource("10_straight"), ExtResource("11_backhand"), ExtResource("12_thrust"), ExtResource("13_prepared"), ExtResource("14_parry"), ExtResource("15_lunge")]
+Weapons = [ExtResource("20_sword")]
+MainHand = ExtResource("20_sword")
+Hybrids = [SubResource("hybrid_1")]
 Deck = [ExtResource("10_straight"), ExtResource("13_prepared"), ExtResource("14_parry")]
 Visual = SubResource("visual")

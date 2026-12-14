@@ -201,6 +201,7 @@ public partial class WorldController : Node3D
         LoadSave();
         _heroView = UnitView.Create(Hero.Visual!, "Hero");
         AddChild(_heroView);
+        ShowHeldItems();
         _heroView.GlobalPosition = Grid.CellToWorld(_heroCell);
 
         foreach (MonsterSpawnResource spawn in Spawns)
@@ -470,6 +471,7 @@ public partial class WorldController : Node3D
         }
 
         _progress = SaveCodec.Restore(Progression.ToRules(), save.Hero);
+        LoadEquipment(save.Hero);
         _stamina = new Stamina(Fatigue.ToRules(), save.Hero.Stamina);
         _heroHp = System.Math.Clamp(save.Hero.Hp, 1, MaxHeroHp);
         // Le monde peut changer entre deux versions : une dalle devenue impraticable renvoie au départ.
@@ -501,7 +503,7 @@ public partial class WorldController : Node3D
         _nextAutoSaveAt = _time + WalkAutoSaveInterval;
         _saves.Write(new SaveGame
         {
-            Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _heroCell, _inventory, _purse.Gold),
+            Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _heroCell, _inventory, _purse.Gold, _loadout),
             World = new WorldSave
             {
                 DefeatedSpawns = _defeatedSpawns.Order().ToList(),
@@ -528,12 +530,8 @@ public partial class WorldController : Node3D
     /// <summary>Progression du héros : cartes de l'arme (et leurs évolutions), deck de départ.</summary>
     private void SetUpProgression()
     {
-        foreach (CardResource card in Hero.WeaponCards.SelectMany(c => c.WithEvolutions()))
-        {
-            _cardsById[card.Id] = card;
-        }
-
-        _progress = new HeroProgress(Progression.ToRules(), Hero.Level, Hero.WeaponCards.Select(c => c.Id), Hero.Deck.Select(c => c.Id));
+        SetUpEquipment();
+        _progress = new HeroProgress(Progression.ToRules(), Hero.Level, Hero.Weapons.SelectMany(w => w.Cards).Select(c => c.Id), Hero.Deck.Select(c => c.Id));
 
         // Cartes de compétence rares que lâchent les monstres de la zone (§7.1).
         foreach (MonsterResource monster in Spawns.Select(s => s.Monster).OfType<MonsterResource>().Distinct())
@@ -606,9 +604,10 @@ public partial class WorldController : Node3D
 
     private void OpenCamp()
     {
+        PruneDeck();
         _openCampOnArrival = false;
         _heroView.FaceTowards(Grid.CellToWorld(_camp));
-        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, RestAtCamp, _inventory, _itemsById);
+        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, RestAtCamp, _inventory, _itemsById, CanAddToDeck);
     }
 
     /// <summary>
@@ -653,6 +652,37 @@ public partial class WorldController : Node3D
             {
                 _inventory.Add(itemId, 1);
             }
+        }
+
+        // « --equip=arme1,arme2 » : donne et porte ces armes (tests de l'équipement).
+        if (args.FirstOrDefault(a => a.StartsWith("--equip=", System.StringComparison.Ordinal)) is { } equip)
+        {
+            foreach (string weaponId in equip["--equip=".Length..].Split(','))
+            {
+                if (_weaponsById.TryGetValue(weaponId, out WeaponResource? weapon) && _loadout.Acquire(weaponId))
+                {
+                    foreach (CardResource card in weapon.Cards)
+                    {
+                        _progress.TryAddToCollection(card.Id);
+                    }
+                }
+
+                _loadout.Equip(weaponId);
+            }
+
+            // Deck refait avec les cartes de l'équipement porté.
+            var deck = new List<string>();
+            foreach (string id in _progress.Collection.Where(id => _loadout.CanAddToDeck(FamilyOf(id), deck.Select(FamilyOf))).Reverse())
+            {
+                if (deck.Count < _progress.DeckSlots && _loadout.CanAddToDeck(FamilyOf(id), deck.Select(FamilyOf)))
+                {
+                    deck.Add(id);
+                }
+            }
+
+            _progress.TrySetDeck(deck);
+
+            ShowHeldItems();
         }
 
         // « --bag » : ouvre le sac (captures d'écran).
@@ -1001,6 +1031,7 @@ public partial class WorldController : Node3D
             _heroView.QueueFree();
             _heroView = UnitView.Create(Hero.Visual!, "Hero");
             AddChild(_heroView);
+            ShowHeldItems();
             _heroView.GlobalPosition = Grid.CellToWorld(_heroCell);
         }
         else
@@ -1074,7 +1105,8 @@ public partial class WorldController : Node3D
         {
             if (_cardsById.TryGetValue(id, out CardResource? card))
             {
-                CardDefinition definition = card.ToDefinition(_progress.Card(id).Level);
+                // Carte d'une arme non portée : « morte », elle encombre la main (§7.1).
+                CardDefinition definition = card.ToDefinition(_progress.Card(id).Level, _loadout.IsDead(card.Family));
                 Register(card, cardData);
                 cardData[definition] = card;
                 deck.Add(definition);
@@ -1159,6 +1191,8 @@ public partial class WorldController : Node3D
                 lines.Add($"{card.Name} peut évoluer : choisis sa voie au feu de camp.");
             }
         }
+
+        lines.AddRange(UnlockHybrids());
 
         return string.Join("\n", lines);
     }

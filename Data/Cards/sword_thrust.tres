@@ -16,6 +16,7 @@ Id = "sword_thrust"
 Name = "Estoc"
 Description = "Une pointe rapide et économe.\n{dmg} dégâts au contact."
 Kind = 0
+Family = "sword"
 Targeting = 0
 Cost = 3
 MinRange = 1

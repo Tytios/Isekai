@@ -67,6 +67,13 @@ public sealed record HeroSave
     /// <summary>Contenu de la bourse (couronnes). Absent des anciennes sauvegardes : <c>null</c>, la bourse de départ.</summary>
     public int? Gold { get; init; }
 
+    /// <summary>Armes possédées (§7.1). Absent des anciennes sauvegardes : <c>null</c>, l'équipement de départ.</summary>
+    public List<string>? Weapons { get; init; }
+
+    public string? MainHand { get; init; }
+
+    public string? OffHand { get; init; }
+
     [JsonIgnore]
     public HexCoord Cell => new(CellQ, CellR);
 }
@@ -137,7 +144,8 @@ public static class SaveCodec
     /// <param name="cell">Dalle du monde.</param>
     /// <param name="inventory">Sac du héros (facultatif).</param>
     /// <param name="gold">Couronnes de la bourse.</param>
-    public static HeroSave Capture(HeroProgress progress, int hp, int stamina, HexCoord cell, Inventory? inventory = null, int gold = 0) => new()
+    /// <param name="loadout">Équipement (facultatif).</param>
+    public static HeroSave Capture(HeroProgress progress, int hp, int stamina, HexCoord cell, Inventory? inventory = null, int gold = 0, Loadout? loadout = null) => new()
     {
         Level = progress.Level,
         Xp = progress.Xp,
@@ -154,6 +162,9 @@ public static class SaveCodec
             .ToList(),
         Items = inventory?.Items.ToDictionary(kv => kv.Key, kv => kv.Value) ?? new Dictionary<string, int>(),
         Gold = gold,
+        Weapons = loadout?.Owned.Order(StringComparer.Ordinal).ToList(),
+        MainHand = loadout?.MainHand?.Id,
+        OffHand = loadout?.OffHand?.Id,
     };
 
     /// <summary>

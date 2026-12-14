@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
+[ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="s_block"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("s_block")
+Amount = 4
+
+[resource]
+script = ExtResource("1_card")
+Id = "bow_dodge"
+Name = "Esquive"
+Description = "Un bond de côté.\nAbsorbe {block} dégâts jusqu'à ton prochain tour."
+Kind = 1
+Family = "bow"
+Targeting = 1
+Cost = 2
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+EndsTurn = false
+ExhaustOnPlay = false
+Effects = [SubResource("effect_1")]
+AnimationName = "Jump_Full_Short"
+DelayedAnimationName = ""

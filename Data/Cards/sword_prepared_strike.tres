@@ -14,6 +14,7 @@ Id = "sword_prepared_strike"
 Name = "Coup préparé"
 Description = "Termine le tour. Au début du prochain, frappe pour {dmg} dégâts si la cible est encore au contact."
 Kind = 0
+Family = "sword"
 Targeting = 0
 Cost = 6
 MinRange = 1

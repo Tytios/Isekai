@@ -40,6 +40,10 @@ public partial class VillageResource : Resource
     [Export]
     public Godot.Collections.Array<QuestResource> Quests { get; set; } = new();
 
+    /// <summary>Armes et boucliers que vend le marchand (au prix de chacun).</summary>
+    [Export]
+    public Godot.Collections.Array<WeaponResource> WeaponStock { get; set; } = new();
+
     /// <summary>Ce que vend le marchand (au prix d'achat de chaque objet).</summary>
     [Export]
     public Godot.Collections.Array<ItemResource> Stock { get; set; } = new();

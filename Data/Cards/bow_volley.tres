@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="s_damage"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("s_damage")
+Amount = 5
+
+[resource]
+script = ExtResource("1_card")
+Id = "bow_volley"
+Name = "Pluie de flèches"
+Description = "Une salve en cloche, par-dessus la mêlée.\n{dmg} dégâts, portée 3 à 6."
+Kind = 0
+Family = "bow"
+Targeting = 0
+Cost = 7
+MinRange = 3
+MaxRange = 6
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+Effects = [SubResource("effect_1")]
+AnimationName = "Ranged_Bow_Release_Up"
+DelayedAnimationName = ""

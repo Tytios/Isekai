@@ -13,7 +13,7 @@ namespace Isekai.Data;
 public partial class CardResource : Resource
 {
     // Une définition par niveau, créée à la demande et partagée (voir ToDefinition).
-    private readonly Dictionary<int, CardDefinition> _definitions = new();
+    private readonly Dictionary<(int Level, bool Dead), CardDefinition> _definitions = new();
 
     [ExportGroup("Identité")]
     [Export]
@@ -28,6 +28,13 @@ public partial class CardResource : Resource
 
     [Export]
     public CardKind Kind { get; set; } = CardKind.Attack;
+
+    /// <summary>
+    /// Famille de l'arme qui donne la carte (« sword », « bow », « shield »… ; §7.1). Vide : carte
+    /// sans arme (compétence, statut). Une hybride nomme ses deux familles : « sword+shield ».
+    /// </summary>
+    [Export]
+    public string Family { get; set; } = string.Empty;
 
     [ExportGroup("Règles")]
     [Export]
@@ -120,13 +127,15 @@ public partial class CardResource : Resource
     /// partagée, donc toutes les cartes « Coup droit » de niveau 2 pointent vers la même définition
     /// (l'affichage s'en sert pour retrouver la ressource d'une carte).
     /// </summary>
-    public CardDefinition ToDefinition(int level = 1)
+    /// <param name="level">Niveau de la carte.</param>
+    /// <param name="dead">Carte « morte » : son arme n'est pas portée (§7.1).</param>
+    public CardDefinition ToDefinition(int level = 1, bool dead = false)
     {
         level = System.Math.Max(1, level);
-        if (!_definitions.TryGetValue(level, out CardDefinition? definition))
+        if (!_definitions.TryGetValue((level, dead), out CardDefinition? definition))
         {
-            definition = Build(level);
-            _definitions[level] = definition;
+            definition = Build(level, dead);
+            _definitions[(level, dead)] = definition;
         }
 
         return definition;
@@ -136,12 +145,13 @@ public partial class CardResource : Resource
     public IEnumerable<CardResource> WithEvolutions()
         => EvolutionCards.SelectMany(e => e.WithEvolutions()).Prepend(this);
 
-    private CardDefinition Build(int level) => new()
+    private CardDefinition Build(int level, bool dead) => new()
     {
         Id = Id,
         Name = Name,
         Level = level,
-        Description = Describe(level),
+        Description = dead ? "ARME NON PORTÉE : injouable.\n" + Describe(level) : Describe(level),
+        IsDead = dead,
         Kind = Kind,
         Targeting = Targeting,
         Cost = Cost,

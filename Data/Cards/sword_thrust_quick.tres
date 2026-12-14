@@ -15,6 +15,7 @@ Id = "sword_thrust_quick"
 Name = "Estoc rapide"
 Description = "Une pointe si vive qu'elle ne coûte presque rien.\n{dmg} dégâts au contact."
 Kind = 0
+Family = "sword"
 Targeting = 0
 Cost = 2
 MinRange = 1

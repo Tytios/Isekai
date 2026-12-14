@@ -34,6 +34,8 @@ public partial class UnitView : Node3D
     private Label3D _label = null!;
     private Tween? _moveTween;
     private bool _isDead;
+    private readonly System.Collections.Generic.List<BoneAttachment3D> _held = new();
+    private Node3D? _model;
 
     /// <summary>Crée la vue d'une unité à partir de son apparence en données.</summary>
     public static UnitView Create(UnitVisualResource visual, string name)
@@ -51,6 +53,7 @@ public partial class UnitView : Node3D
         {
             model.Scale = Vector3.One * visual.Scale;
             AddChild(model);
+            _model = model;
             _player = SetupAnimations(visual, model);
             AttachWeapon(visual, model);
             ApplyMaterialColors(visual, model);
@@ -312,29 +315,58 @@ public partial class UnitView : Node3D
         }
     }
 
-    /// <summary>Accroche l'arme à l'os de la main (BoneAttachment3D suit l'os pendant les animations).</summary>
-    private static void AttachWeapon(UnitVisualResource visual, Node3D model)
+    /// <summary>
+    /// Remplace les objets tenus en main (équipement du héros) : chaque modèle est accroché à son os.
+    /// </summary>
+    public void SetHeldItems(IEnumerable<(PackedScene Model, string Bone)> items)
     {
-        if (visual.Weapon is null)
+        foreach (BoneAttachment3D attachment in _held)
+        {
+            attachment.QueueFree();
+        }
+
+        _held.Clear();
+        if (_model is null)
         {
             return;
         }
 
+        foreach ((PackedScene scene, string bone) in items)
+        {
+            if (Attach(_model, scene, bone) is { } attachment)
+            {
+                _held.Add(attachment);
+            }
+        }
+    }
+
+    /// <summary>Accroche l'arme à l'os de la main (BoneAttachment3D suit l'os pendant les animations).</summary>
+    private void AttachWeapon(UnitVisualResource visual, Node3D model)
+    {
+        if (visual.Weapon is not null && Attach(model, visual.Weapon, visual.WeaponBone) is { } attachment)
+        {
+            _held.Add(attachment);
+        }
+    }
+
+    private static BoneAttachment3D? Attach(Node3D model, PackedScene item, string bone)
+    {
         if (model.FindChildren("*", nameof(Skeleton3D), true, false) is not { Count: > 0 } skeletons)
         {
             Log.Warning(LogCategory, "Aucun squelette pour accrocher l'arme.");
-            return;
+            return null;
         }
 
         var skeleton = (Skeleton3D)skeletons[0];
-        if (skeleton.FindBone(visual.WeaponBone) < 0)
+        if (skeleton.FindBone(bone) < 0)
         {
-            Log.Warning(LogCategory, $"Os introuvable pour l'arme : {visual.WeaponBone}");
-            return;
+            Log.Warning(LogCategory, $"Os introuvable pour l'arme : {bone}");
+            return null;
         }
 
-        var attachment = new BoneAttachment3D { BoneName = visual.WeaponBone };
+        var attachment = new BoneAttachment3D { BoneName = bone };
         skeleton.AddChild(attachment);
-        attachment.AddChild(visual.Weapon.Instantiate());
+        attachment.AddChild(item.Instantiate());
+        return attachment;
     }
 }

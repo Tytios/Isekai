@@ -14,6 +14,7 @@ Id = "sword_backhand"
 Name = "Revers de la lame"
 Description = "Un revers ample, plus coûteux.\n{dmg} dégâts au contact."
 Kind = 0
+Family = "sword"
 Targeting = 0
 Cost = 6
 MinRange = 1

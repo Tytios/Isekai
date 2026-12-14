@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
+[ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="s_block"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("s_block")
+Amount = 8
+
+[resource]
+script = ExtResource("1_card")
+Id = "shield_wall"
+Name = "Rempart"
+Description = "Tu te ramasses derrière ton bouclier.\nAbsorbe {block} dégâts jusqu'à ton prochain tour."
+Kind = 1
+Family = "shield"
+Targeting = 1
+Cost = 4
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+EndsTurn = false
+ExhaustOnPlay = false
+Effects = [SubResource("effect_1")]
+AnimationName = "Melee_Blocking"
+DelayedAnimationName = ""

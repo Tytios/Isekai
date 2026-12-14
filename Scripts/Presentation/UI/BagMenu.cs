@@ -7,6 +7,9 @@ using Isekai.Simulation.Progression;
 
 namespace Isekai.Presentation.UI;
 
+/// <summary>Une arme possédée, telle que la montre le sac.</summary>
+public sealed record BagWeapon(string Id, string Name, string Description, Texture2D? Icon, bool Equipped, bool IsOffHand);
+
 /// <summary>
 /// Le sac, ouvert en exploration (touche I) : tout ce que porte le héros, et l'utilisation des
 /// consommables (nourriture contre la fatigue, potions, kit de campement, §7.1 et §7.8).
@@ -18,6 +21,9 @@ public partial class BagMenu : CanvasLayer
     private IReadOnlyDictionary<string, ItemResource> _items = new Dictionary<string, ItemResource>();
     private Func<string, string?> _use = _ => null;
     private Func<string> _summary = () => string.Empty;
+    private Func<IReadOnlyList<BagWeapon>> _weapons = () => Array.Empty<BagWeapon>();
+    private Func<string, string> _equip = _ => string.Empty;
+    private Func<string> _unequipOffHand = () => string.Empty;
     private VBoxContainer _list = null!;
     private Label _header = null!;
     private Label _message = null!;
@@ -77,8 +83,14 @@ public partial class BagMenu : CanvasLayer
     /// <param name="items">Objets connus (nom, icône, effets).</param>
     /// <param name="use">Utilise un objet ; renvoie le message (null si refusé).</param>
     /// <param name="summary">Ligne d'état (PV, endurance, bourse).</param>
-    public void Open(Inventory inventory, IReadOnlyDictionary<string, ItemResource> items, Func<string, string?> use, Func<string> summary)
+    /// <param name="weapons">Armes possédées.</param>
+    /// <param name="equip">Porte une arme ; renvoie le message.</param>
+    /// <param name="unequipOffHand">Range le bouclier ; renvoie le message.</param>
+    public void Open(Inventory inventory, IReadOnlyDictionary<string, ItemResource> items, Func<string, string?> use, Func<string> summary, Func<IReadOnlyList<BagWeapon>> weapons, Func<string, string> equip, Func<string> unequipOffHand)
     {
+        _weapons = weapons;
+        _equip = equip;
+        _unequipOffHand = unequipOffHand;
         _inventory = inventory;
         _items = items;
         _use = use;
@@ -109,6 +121,8 @@ public partial class BagMenu : CanvasLayer
             child.QueueFree();
         }
 
+        BuildEquipment();
+        _list.AddChild(new Label { Text = "OBJETS", ThemeTypeVariation = "MutedLabel" });
         if (_inventory.Items.Count == 0)
         {
             _list.AddChild(new Label { Text = "Ton sac est vide.", ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center });
@@ -157,5 +171,47 @@ public partial class BagMenu : CanvasLayer
 
             _list.AddChild(panel);
         }
+    }
+
+    /// <summary>Section « Équipement » : porter une autre arme (§7.1), ranger le bouclier.</summary>
+    private void BuildEquipment()
+    {
+        IReadOnlyList<BagWeapon> weapons = _weapons();
+        if (weapons.Count == 0)
+        {
+            return;
+        }
+
+        _list.AddChild(new Label { Text = "ÉQUIPEMENT  ·  changer d'arme rend « mortes » les cartes de l'autre jusqu'au prochain feu de camp", ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart });
+        foreach (BagWeapon weapon in weapons)
+        {
+            var panel = new PanelContainer();
+            var row = new HBoxContainer();
+            row.AddThemeConstantOverride("separation", 14);
+            panel.AddChild(row);
+            var texts = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
+            texts.AddChild(new Label { Text = weapon.Name + (weapon.Equipped ? "   ·   PORTÉ" : string.Empty), ThemeTypeVariation = "NoticeLabel" });
+            texts.AddChild(new Label { Text = weapon.Description, ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(480, 0) });
+            row.AddChild(texts);
+
+            string label = weapon.Equipped ? (weapon.IsOffHand ? "RANGER" : string.Empty) : "PORTER";
+            if (label.Length > 0)
+            {
+                var button = new Button { Text = label, FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(150, 0), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+                string id = weapon.Id;
+                bool unequip = weapon.Equipped;
+                button.Pressed += () =>
+                {
+                    Game.Instance.Audio.PlayUi(UiSound.Confirm);
+                    _message.Text = unequip ? _unequipOffHand() : _equip(id);
+                    Refresh();
+                };
+                row.AddChild(button);
+            }
+
+            _list.AddChild(panel);
+        }
+
+        _list.AddChild(new HSeparator());
     }
 }

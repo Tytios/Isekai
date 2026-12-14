@@ -39,7 +39,7 @@ public partial class WorldController
     private void OpenBag()
     {
         _heroPath.Clear();
-        _bagMenu.Open(_inventory, _itemsById, UseItem, () => $"PV {_heroHp} / {MaxHeroHp}   ·   ENDURANCE {_stamina.Current} / {_stamina.Max}   ·   {_purse.Gold} COURONNES");
+        _bagMenu.Open(_inventory, _itemsById, UseItem, () => $"PV {_heroHp} / {MaxHeroHp}   ·   ENDURANCE {_stamina.Current} / {_stamina.Max}   ·   {_purse.Gold} COURONNES", BagWeapons, EquipWeapon, UnequipOffHand);
     }
 
     /// <summary>Utilise un objet du sac ; renvoie le message à afficher, ou <c>null</c> si refusé.</summary>

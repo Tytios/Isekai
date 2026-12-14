@@ -82,6 +82,10 @@ public partial class WorldController : IVillageHost
 
     Stamina IVillageHost.Stamina => _stamina;
 
+    bool IVillageHost.OwnsWeapon(string weaponId) => _loadout.Owned.Contains(weaponId);
+
+    string? IVillageHost.BuyWeapon(string weaponId) => BuyWeapon(weaponId);
+
     string IVillageHost.MonsterName(string monsterId)
         => Spawns.Select(s => s.Monster).FirstOrDefault(m => m?.Id == monsterId)?.Name ?? monsterId;
 

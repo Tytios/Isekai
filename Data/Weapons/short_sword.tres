@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="1_weapon"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Adventurers/weapons/sword_1handed.gltf" id="2_model"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_straight_strike.tres" id="c10"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_backhand.tres" id="c11"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_thrust.tres" id="c12"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_prepared_strike.tres" id="c13"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_parry.tres" id="c14"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_lunge.tres" id="c15"]
+
+[resource]
+script = ExtResource("1_weapon")
+Id = "short_sword"
+Name = "Épée courte"
+Description = "Une lame simple et fiable. Six cartes de mêlée, équilibrées entre attaque et défense."
+Family = "sword"
+Slot = 0
+TwoHanded = false
+Cards = [ExtResource("c10"), ExtResource("c11"), ExtResource("c12"), ExtResource("c13"), ExtResource("c14"), ExtResource("c15")]
+BuyPrice = 0
+Model = ExtResource("2_model")
+Bone = "handslot.r"
