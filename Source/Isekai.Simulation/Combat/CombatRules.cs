@@ -20,6 +20,24 @@ public sealed record CombatRules
     /// <summary>Plafond du moral, en positif comme en négatif (§7.9 : environ ±30 %).</summary>
     public float MoraleCap { get; init; } = 0.3f;
 
+    /// <summary>Moral perdu par chaque allié quand un combattant tombe (§7.9 : moral dynamique).</summary>
+    public float AllyFallenMorale { get; init; } = 0.1f;
+
+    /// <summary>Moral perdu par la meute quand son chef tombe.</summary>
+    public float LeaderFallenMorale { get; init; } = 0.3f;
+
+    /// <summary>Moral gagné par le camp qui abat un adversaire.</summary>
+    public float KillMorale { get; init; } = 0.05f;
+
+    /// <summary>Sous cette fraction de PV, le combattant perd du moral (une seule fois).</summary>
+    public float LowHealthRatio { get; init; } = 0.3f;
+
+    /// <summary>Moral perdu quand les PV passent sous <see cref="LowHealthRatio"/>.</summary>
+    public float LowHealthMorale { get; init; } = 0.1f;
+
+    /// <summary>À ce moral ou en dessous, un monstre capable de fuir cherche à le faire (moral effondré).</summary>
+    public float MoraleBreakThreshold { get; init; } = -0.25f;
+
     /// <summary>Durée de la phase de préparation (choix de la case de départ), en secondes.</summary>
     public double PreparationSeconds { get; init; } = 30;
 

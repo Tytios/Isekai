@@ -845,10 +845,13 @@ public partial class WorldController : Node3D
         var monsters = new List<Combatant>();
         var byCombatant = new Dictionary<Combatant, WorldMonster>();
         var portraits = new Dictionary<Combatant, Texture2D>();
+        // Une meute a un chef : s'il tombe, le moral des autres s'effondre (§9).
+        int? leader = PackLeader.Pick(fighters.Select(m => (m.Data.Id, m.Data.Level, m.Data.MaxHp, m.Data.ToAiProfile().PackTactics)).ToList());
         int id = 1;
         foreach ((WorldMonster monster, HexCoord start) in fighters.Zip(monsterStarts))
         {
-            var combatant = new Combatant(id++, monster.Data.Name, monster.Data.Id, Team.Monsters, monster.Data.Level, monster.Data.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), combatRandom, monster.Data.ToAiProfile(), monster.Hp);
+            bool isLeader = leader == id - 1;
+            var combatant = new Combatant(id++, isLeader ? $"{monster.Data.Name} (chef)" : monster.Data.Name, monster.Data.Id, Team.Monsters, monster.Data.Level, monster.Data.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), combatRandom, monster.Data.ToAiProfile(), monster.Hp) { IsLeader = isLeader };
             monster.IsMoving = false;
             views[combatant] = monster.View;
             if (monster.Data.Portrait is { } portrait)

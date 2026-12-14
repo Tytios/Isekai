@@ -78,6 +78,15 @@ public sealed class Combatant
     /// <summary>A déclaré sa fuite et attend de voir s'il est touché.</summary>
     public bool IsFleeing { get; internal set; }
 
+    /// <summary>Chef de meute : sa chute fait s.effondrer le moral de ses alliés (§9).</summary>
+    public bool IsLeader { get; init; }
+
+    /// <summary>Variation du moral pendant ce combat (alliés tombés, blessures, victimes), §7.9.</summary>
+    public float MoraleShift { get; internal set; }
+
+    /// <summary>A déjà perdu du moral pour ses PV bas (une seule fois par combat).</summary>
+    public bool IsShaken { get; internal set; }
+
     /// <summary>Profil d'IA ; <c>null</c> pour un personnage contrôlé par un joueur.</summary>
     public AiProfile? Ai { get; }
 

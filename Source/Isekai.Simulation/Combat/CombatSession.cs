@@ -126,13 +126,17 @@ public sealed class CombatSession
 
     /// <summary>
     /// Moral du combattant : bonus ou malus (ex. +0,15 = +15 %) selon l'écart avec le plus fort
-    /// de ses adversaires (§7.9).
+    /// de ses adversaires, plus ce qui s'est passé pendant le combat (alliés tombés, chef abattu,
+    /// PV bas, victimes), le tout plafonné (§7.9).
     /// </summary>
     public float MoraleOf(Combatant combatant)
     {
         int strongest = EnemiesOf(combatant).Select(e => e.Level).DefaultIfEmpty(combatant.Level).Max();
-        return Rules.Morale(combatant.Level, strongest);
+        return Math.Clamp(Rules.Morale(combatant.Level, strongest) + combatant.MoraleShift, -Rules.MoraleCap, Rules.MoraleCap);
     }
+
+    /// <summary>Moral effondré : un monstre qui en est capable cherche à fuir (§7.9).</summary>
+    public bool MoraleBroken(Combatant combatant) => MoraleOf(combatant) <= Rules.MoraleBreakThreshold;
 
     /// <summary>Dégâts qu'infligerait une attaque de base <paramref name="amount"/>, moral compris, avant parade.</summary>
     public int PreviewDamage(Combatant source, Combatant target, int amount)
@@ -330,6 +334,12 @@ public sealed class CombatSession
             Events.Publish(new FleeFailedEvent(target));
         }
 
+        if (target.IsAlive && !target.IsShaken && target.Hp <= target.MaxHp * Rules.LowHealthRatio)
+        {
+            target.IsShaken = true;
+            ShiftMorale(target, -Rules.LowHealthMorale);
+        }
+
         if (!target.IsAlive)
         {
             Kill(target);
@@ -455,7 +465,23 @@ public sealed class CombatSession
         combatant.Prepared = null;
         combatant.IsFleeing = false;
         Events.Publish(new CombatantDiedEvent(combatant));
+
+        // Moral dynamique (§7.9) : ses alliés vacillent (beaucoup plus si c'était le chef),
+        // ses adversaires reprennent courage.
+        foreach (Combatant other in _combatants.Where(c => c.IsActive).ToList())
+        {
+            ShiftMorale(other, other.Team == combatant.Team
+                ? -(combatant.IsLeader ? Rules.LeaderFallenMorale : Rules.AllyFallenMorale)
+                : Rules.KillMorale);
+        }
+
         UpdateOutcome();
+    }
+
+    private void ShiftMorale(Combatant combatant, float amount)
+    {
+        combatant.MoraleShift += amount;
+        Events.Publish(new MoraleChangedEvent(combatant, amount, MoraleOf(combatant)));
     }
 
     private void UpdateOutcome()

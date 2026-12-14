@@ -878,6 +878,21 @@ public partial class CombatController : Node
         });
 
         On<CombatantFledEvent>(e => _views[e.Combatant].FadeOut());
+
+        // Moral dynamique (§7.9) : seules les vraies secousses s'affichent (chef abattu, allié
+        // tombé, PV bas) ; le petit regain d'un camp qui abat un ennemi reste discret.
+        On<MoraleChangedEvent>(e =>
+        {
+            if (e.Change > -0.09f || !e.Combatant.IsActive)
+            {
+                return Task.CompletedTask;
+            }
+
+            bool broken = _session.MoraleBroken(e.Combatant);
+            _views[e.Combatant].ShowFloatingText(broken ? "MORAL BRISÉ" : "MORAL EN BAISSE", broken ? DamageColor : StatusColor);
+            Log.Info(LogCategory, $"Moral de {e.Combatant.Name} : {e.Morale:+0.00;-0.00}.");
+            return Wait(0.4);
+        });
     }
 
     private string AnimationOf(CardDefinition card, bool delayed)

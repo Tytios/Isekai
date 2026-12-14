@@ -49,3 +49,9 @@ public readonly record struct CombatantFledEvent(Combatant Combatant);
 
 /// <summary>Le combat est terminé.</summary>
 public readonly record struct CombatEndedEvent(CombatOutcome Outcome);
+
+/// <summary>Le moral d'un combattant a changé pendant le combat (allié tombé, chef abattu, PV bas…).</summary>
+/// <param name="Combatant">Le combattant concerné.</param>
+/// <param name="Change">Variation (négative : il vacille).</param>
+/// <param name="Morale">Moral obtenu, plafonné.</param>
+public readonly record struct MoraleChangedEvent(Combatant Combatant, float Change, float Morale);

@@ -99,4 +99,12 @@ public class MonsterBehaviorTests
         Assert.False(ExplorationAi.Pursues(monster, new HexCoord(ExplorationAi.PursuitRange + 1, 0), alerted: true));
         Assert.False(ExplorationAi.Pursues(monster, new HexCoord(2, 0), alerted: false));
     }
+
+    [Fact]
+    public void PackLeader_IsTheStrongestOfAtLeastTwoPackHunters()
+    {
+        Assert.Null(PackLeader.Pick(new[] { ("wolf", 2, 20, true), ("slime", 3, 10, false) }));
+        Assert.Equal(2, PackLeader.Pick(new[] { ("wolf", 2, 20, true), ("slime", 5, 10, false), ("wolf", 3, 18, true) }));
+        Assert.Equal(0, PackLeader.Pick(new[] { ("wolf", 2, 20, true), ("wolf", 2, 20, true) }));
+    }
 }

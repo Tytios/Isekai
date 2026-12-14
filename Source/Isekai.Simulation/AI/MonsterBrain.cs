@@ -48,7 +48,7 @@ public static class MonsterBrain
 
         Dictionary<HexCoord, int> reachable = combat.ReachableCells(self);
 
-        if (WantsToFlee(self) && DecideFlight(combat, self, reachable) is { } flight)
+        if (WantsToFlee(combat, self) && DecideFlight(combat, self, reachable) is { } flight)
         {
             return flight;
         }
@@ -106,7 +106,7 @@ public static class MonsterBrain
             return new MonsterIntent(MonsterIntentKind.Prepared, strike.Card, strike.Target);
         }
 
-        if (WantsToFlee(self))
+        if (WantsToFlee(combat, self))
         {
             return new MonsterIntent(MonsterIntentKind.Flee);
         }
@@ -212,8 +212,14 @@ public static class MonsterBrain
         return best is { } cell ? CombatDecision.MoveTo(cell) : null;
     }
 
-    private static bool WantsToFlee(Combatant self)
-        => self.Ai is { FleeHealthRatio: > 0f } profile && self.Hp <= self.MaxHp * profile.FleeHealthRatio;
+    /// <summary>
+    /// Le monstre veut-il fuir ? Très blessé, ou moral effondré (chef abattu, meute décimée, §7.9).
+    /// Seuls les monstres capables de fuir (<see cref="AiProfile.FleeHealthRatio"/> &gt; 0) le font :
+    /// un slime affamé ne recule jamais.
+    /// </summary>
+    private static bool WantsToFlee(CombatSession combat, Combatant self)
+        => self.Ai is { FleeHealthRatio: > 0f } profile
+            && (self.Hp <= self.MaxHp * profile.FleeHealthRatio || combat.MoraleBroken(self));
 
     private static CombatDecision? DecideFlight(CombatSession combat, Combatant self, Dictionary<HexCoord, int> reachable)
     {

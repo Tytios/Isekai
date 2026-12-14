@@ -19,6 +19,29 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "0,1,0.05")]
     public float MoraleCap { get; set; } = 0.3f;
 
+    /// <summary>Moral perdu par chaque allié quand un combattant tombe (moral dynamique, §7.9).</summary>
+    [ExportGroup("Moral dynamique")]
+    [Export(PropertyHint.Range, "0,1,0.05")]
+    public float AllyFallenMorale { get; set; } = 0.1f;
+
+    /// <summary>Moral perdu par la meute quand son chef tombe.</summary>
+    [Export(PropertyHint.Range, "0,1,0.05")]
+    public float LeaderFallenMorale { get; set; } = 0.3f;
+
+    [Export(PropertyHint.Range, "0,1,0.05")]
+    public float KillMorale { get; set; } = 0.05f;
+
+    [Export(PropertyHint.Range, "0,1,0.05")]
+    public float LowHealthRatio { get; set; } = 0.3f;
+
+    [Export(PropertyHint.Range, "0,1,0.05")]
+    public float LowHealthMorale { get; set; } = 0.1f;
+
+    /// <summary>À ce moral ou en dessous, un monstre capable de fuir cherche à le faire.</summary>
+    [Export(PropertyHint.Range, "-1,0,0.05")]
+    public float MoraleBreakThreshold { get; set; } = -0.25f;
+
+    [ExportGroup("Terrain")]
     /// <summary>Rayon de l'extrait de terrain où se joue le combat (§8.1 : 7 à 10 cases… réduit pour le prototype).</summary>
     [Export(PropertyHint.Range, "3,12")]
     public int ArenaRadius { get; set; } = 5;
@@ -42,6 +65,12 @@ public partial class CombatRulesResource : Resource
         StepsPerDecisionPoint = StepsPerDecisionPoint,
         MoralePerLevel = MoralePerLevel,
         MoraleCap = MoraleCap,
+        AllyFallenMorale = AllyFallenMorale,
+        LeaderFallenMorale = LeaderFallenMorale,
+        KillMorale = KillMorale,
+        LowHealthRatio = LowHealthRatio,
+        LowHealthMorale = LowHealthMorale,
+        MoraleBreakThreshold = MoraleBreakThreshold,
         PreparationSeconds = PreparationSeconds,
         TurnSeconds = TurnSeconds,
         MaxTurnSeconds = System.Math.Max(TurnSeconds, MaxTurnSeconds),

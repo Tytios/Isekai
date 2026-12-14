@@ -265,4 +265,41 @@ public class CombatSessionTests
         Assert.False(combat.TryPlayCard(monster, monster.Cards.Hand.First(), hero));
         Assert.False(combat.EndTurn(monster));
     }
+
+    [Fact]
+    public void LeaderDeath_BreaksThePackMorale_AndTheSurvivorWantsToFlee()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero);
+        var wary = new AiProfile { FleeHealthRatio = 0.2f };
+        var leader = new Combatant(2, "Chef", "wolf", Team.Monsters, 1, 4, 10, new HexCoord(1, 0), new[] { TestCards.Bite }, new Common.SeededRandom(2), wary) { IsLeader = true };
+        var follower = new Combatant(3, "Loup", "wolf", Team.Monsters, 1, 20, 10, new HexCoord(-3, 0), new[] { TestCards.Bite }, new Common.SeededRandom(3), wary);
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, leader, follower);
+        var changes = TestCards.Record<MoraleChangedEvent>(combat);
+
+        Assert.Equal(0f, combat.MoraleOf(follower));
+        Assert.True(combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.Strike), leader));
+
+        Assert.False(leader.IsAlive);
+        Assert.True(combat.MoraleBroken(follower));
+        Assert.True(combat.MoraleOf(hero) > 0f);
+        Assert.Contains(changes, e => e.Combatant == follower && e.Change < 0f);
+        Assert.Equal(AI.MonsterIntentKind.Flee, AI.MonsterBrain.Intent(combat, follower).Kind);
+    }
+
+    [Fact]
+    public void FallingUnderLowHealth_ShakesTheCombatantOnce()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero);
+        Combatant monster = TestCards.Monster(new HexCoord(1, 0), hp: 10);
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, monster);
+
+        combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.Strike), monster);
+        Assert.False(monster.IsShaken);
+        combat.EndTurn(hero);
+        combat.EndTurn(monster);
+        combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.Strike), monster);
+
+        Assert.True(monster.IsShaken);
+        Assert.Equal(-new CombatRules().LowHealthMorale, monster.MoraleShift, 3);
+    }
 }
