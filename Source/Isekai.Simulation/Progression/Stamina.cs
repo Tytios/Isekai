@@ -22,6 +22,12 @@ public sealed class Stamina
 
     public int Current { get; private set; }
 
+    /// <summary>Multiplicateur de la fatigue (entraînement « Souffle long » : moins de 1).</summary>
+    public float FatigueMultiplier { get; set; } = 1f;
+
+    /// <summary>Fatigue d'un effort (combat, marche) : réduite par l'entraînement.</summary>
+    public FatigueStage Tire(int amount) => Spend((int)MathF.Round(Math.Max(0, amount) * FatigueMultiplier));
+
     public int Max => Rules.MaxStamina;
 
     public FatigueStage Stage => Rules.StageFor(Current);
@@ -65,7 +71,8 @@ public sealed class Stamina
     public bool WalkStep()
     {
         _explorationSteps++;
-        if (_explorationSteps < Math.Max(1, Rules.ExplorationStepsPerPoint))
+        // L'entraînement allonge la marche avant chaque point de fatigue.
+        if (_explorationSteps < Math.Max(1, (int)MathF.Round(Rules.ExplorationStepsPerPoint / Math.Max(0.1f, FatigueMultiplier))))
         {
             return false;
         }

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TrainingResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/TrainingResource.cs" id="1_training"]
+
+[resource]
+script = ExtResource("1_training")
+Id = "long_breath"
+Name = "Souffle long"
+Description = "Course en côte et port de sacs de grain avec les miliciens. La fatigue des combats et de la marche diminue d'un quart."
+Price = 40
+MinRank = 1
+FatigueMultiplier = 0.75
+KeptDecisionPoints = 0

@@ -1,0 +1,56 @@
+using System.Collections.Generic;
+using Isekai.Simulation.Common;
+using Isekai.Simulation.Town;
+using Xunit;
+
+namespace Isekai.Simulation.Tests;
+
+/// <summary>Habitants du village : heure, emploi du temps, dialogues.</summary>
+public class VillagerTests
+{
+    [Fact]
+    public void Clock_StartsInTheMorning_AndLoopsEveryDay()
+    {
+        Assert.Equal(8, DayClock.Hour(0), 3);
+        Assert.Equal(20, DayClock.Hour(DayClock.DayLengthSeconds / 2), 3);
+        Assert.Equal(8, DayClock.Hour(DayClock.DayLengthSeconds), 3);
+        Assert.True(DayClock.IsNight(23));
+        Assert.False(DayClock.IsNight(12));
+        Assert.Equal("14 h 30", DayClock.Format(14.5));
+    }
+
+    [Fact]
+    public void Routine_FollowsTheSchedule_AndNightContinuesYesterday()
+    {
+        var schedule = new[]
+        {
+            new ScheduleEntry(7, "ouvre l'étal", "market"),
+            new ScheduleEntry(19, "boit une chope", "tavern"),
+            new ScheduleEntry(22, "dort", "home"),
+        };
+
+        Assert.Equal("market", Routine.Current(schedule, 12)?.Place);
+        Assert.Equal("tavern", Routine.Current(schedule, 20.5)?.Place);
+        Assert.Equal("home", Routine.Current(schedule, 3)?.Place);
+        Assert.Null(Routine.Current(new ScheduleEntry[0], 3));
+    }
+
+    [Fact]
+    public void Dialogue_PrefersQuestLines_ThenPlaceLines_AndRespectsRank()
+    {
+        var lines = new[]
+        {
+            new DialogueLine("Bonjour."),
+            new DialogueLine("Belle marchandise, hein ?", Place: "market"),
+            new DialogueLine("Les loups, toujours les loups…", QuestId: "hunt_wolves"),
+            new DialogueLine("Un rang C ! Quel honneur.", MinRank: 3),
+        };
+        var random = new SeededRandom(1);
+        var none = new HashSet<string>();
+
+        Assert.Equal("Bonjour.", Dialogue.Pick(lines, new DialogueContext(0, "square", none, false), random)?.Text);
+        Assert.Equal("Belle marchandise, hein ?", Dialogue.Pick(lines, new DialogueContext(0, "market", none, false), random)?.Text);
+        Assert.Equal("Les loups, toujours les loups…", Dialogue.Pick(lines, new DialogueContext(0, "market", new HashSet<string> { "hunt_wolves" }, false), random)?.Text);
+        Assert.Null(Dialogue.Pick(new[] { new DialogueLine("Bonsoir.", Night: true) }, new DialogueContext(0, "square", none, false), random));
+    }
+}

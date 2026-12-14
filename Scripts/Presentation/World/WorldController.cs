@@ -199,6 +199,8 @@ public partial class WorldController : Node3D
         _heroHp = MaxHeroHp;
         _saves = Game.Instance.Saves;
         LoadSave();
+        ApplyTraining();
+        SetUpVillagers();
         _heroView = UnitView.Create(Hero.Visual!, "Hero");
         AddChild(_heroView);
         ShowHeldItems();
@@ -254,6 +256,7 @@ public partial class WorldController : Node3D
         }
 
         ThinkWorldLife();
+        ThinkVillagers();
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -473,6 +476,7 @@ public partial class WorldController : Node3D
         _progress = SaveCodec.Restore(Progression.ToRules(), save.Hero);
         LoadEquipment(save.Hero);
         _stamina = new Stamina(Fatigue.ToRules(), save.Hero.Stamina);
+        _training = new Training(save.Hero.Training);
         _heroHp = System.Math.Clamp(save.Hero.Hp, 1, MaxHeroHp);
         // Le monde peut changer entre deux versions : une dalle devenue impraticable renvoie au départ.
         _heroCell = _map.IsWalkable(save.Hero.Cell) && save.Hero.Cell != _camp ? save.Hero.Cell : HexCoord.Zero;
@@ -503,7 +507,7 @@ public partial class WorldController : Node3D
         _nextAutoSaveAt = _time + WalkAutoSaveInterval;
         _saves.Write(new SaveGame
         {
-            Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _heroCell, _inventory, _purse.Gold, _loadout),
+            Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _heroCell, _inventory, _purse.Gold, _loadout) with { Training = _training.Learned.Order().ToList() },
             World = new WorldSave
             {
                 DefeatedSpawns = _defeatedSpawns.Order().ToList(),
@@ -924,7 +928,7 @@ public partial class WorldController : Node3D
 
         // Fatigue moyenne : moins de PD ; fatigue forte : cartes Épuisement dans le deck (§7.8).
         int decisionPoints = System.Math.Max(1, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(_progress.Level) - _stamina.DecisionPointPenalty);
-        var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, decisionPoints, heroStart, HeroDeck(cardData), combatRandom, currentHp: _heroHp);
+        var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, decisionPoints, heroStart, HeroDeck(cardData), combatRandom, currentHp: _heroHp) { KeptDecisionPoints = KeptDecisionPoints };
         views[hero] = _heroView;
 
         var monsters = new List<Combatant>();
@@ -1129,8 +1133,9 @@ public partial class WorldController : Node3D
     private string ApplyCombatFatigue(CombatSession session, Combatant hero)
     {
         FatigueStage before = _stamina.Stage;
-        int cost = _stamina.Rules.CombatFatigue(session, hero);
-        FatigueStage after = _stamina.Spend(cost);
+        int staminaBefore = _stamina.Current;
+        FatigueStage after = _stamina.Tire(_stamina.Rules.CombatFatigue(session, hero));
+        int cost = staminaBefore - _stamina.Current;
         Log.Info(LogCategory, $"Fatigue du combat : −{cost}, endurance {_stamina.Current} / {_stamina.Max} ({after}).");
 
         string line = $"Endurance −{cost} ({_stamina.Current} / {_stamina.Max}).";

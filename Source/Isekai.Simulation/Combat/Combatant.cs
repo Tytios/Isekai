@@ -62,6 +62,12 @@ public sealed class Combatant
     /// </summary>
     public int FreeSteps { get; internal set; }
 
+    /// <summary>PD non dépensés que le combattant peut garder pour son prochain tour (entraînement « Réserve »).</summary>
+    public int KeptDecisionPoints { get; init; }
+
+    /// <summary>PD gardés du tour précédent, ajoutés au début du prochain.</summary>
+    public int CarriedDecisionPoints { get; internal set; }
+
     /// <summary>Parade active : dégâts absorbés avant de toucher les PV.</summary>
     public int Block { get; internal set; }
 

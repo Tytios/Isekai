@@ -12,6 +12,11 @@
 [ext_resource type="Resource" path="res://Data/Items/camp_kit.tres" id="8_kit"]
 [ext_resource type="Resource" path="res://Data/Weapons/hunting_bow.tres" id="9_bow"]
 [ext_resource type="Resource" path="res://Data/Weapons/round_shield.tres" id="10_shield"]
+[ext_resource type="Resource" path="res://Data/Training/long_breath.tres" id="13_breath"]
+[ext_resource type="Resource" path="res://Data/Training/reserve.tres" id="14_reserve"]
+[ext_resource type="Resource" path="res://Data/Villagers/marthe.tres" id="15_marthe"]
+[ext_resource type="Resource" path="res://Data/Villagers/odric.tres" id="16_odric"]
+[ext_resource type="Resource" path="res://Data/Villagers/elwen.tres" id="17_elwen"]
 
 [resource]
 script = ExtResource("1_village")
@@ -25,3 +30,5 @@ MaxActiveQuests = 3
 Quests = [ExtResource("2_q1"), ExtResource("3_q2"), ExtResource("4_q3"), ExtResource("5_q4"), ExtResource("11_q5"), ExtResource("12_q6")]
 Stock = [ExtResource("6_ration"), ExtResource("7_potion"), ExtResource("8_kit")]
 WeaponStock = [ExtResource("9_bow"), ExtResource("10_shield")]
+Trainings = [ExtResource("13_breath"), ExtResource("14_reserve")]
+Villagers = [ExtResource("15_marthe"), ExtResource("16_odric"), ExtResource("17_elwen")]

@@ -40,6 +40,14 @@ public partial class VillageResource : Resource
     [Export]
     public Godot.Collections.Array<QuestResource> Quests { get; set; } = new();
 
+    /// <summary>Entraînements proposés (§4 : spécialisation).</summary>
+    [Export]
+    public Godot.Collections.Array<TrainingResource> Trainings { get; set; } = new();
+
+    /// <summary>Habitants (§11) : routines et répliques.</summary>
+    [Export]
+    public Godot.Collections.Array<VillagerResource> Villagers { get; set; } = new();
+
     /// <summary>Armes et boucliers que vend le marchand (au prix de chacun).</summary>
     [Export]
     public Godot.Collections.Array<WeaponResource> WeaponStock { get; set; } = new();

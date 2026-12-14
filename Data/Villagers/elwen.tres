@@ -1,0 +1,131 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="1_villager"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="3_schedule"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="4_line"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Adventurers/Ranger.glb" id="5_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Animations/Rig_Medium_General.glb" id="6_anim_general"]
+[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_Animations/Rig_Medium_MovementBasic.glb" id="7_anim_move"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("5_model")
+Scale = 0.62
+AnimationSources = [ExtResource("6_anim_general"), ExtResource("7_anim_move")]
+IdleAnimation = "Idle_B"
+WalkAnimation = "Walking_B"
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 1.9
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3_schedule")
+FromHour = 0
+Activity = "dort"
+Place = "home"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("3_schedule")
+FromHour = 8
+Activity = "affiche les quêtes du jour"
+Place = "square"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("3_schedule")
+FromHour = 10
+Activity = "tient la guilde dans l'arrière-salle"
+Place = "tavern"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("3_schedule")
+FromHour = 18
+Activity = "écoute les rapports des groupes"
+Place = "square"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("3_schedule")
+FromHour = 21
+Activity = "rédige le registre"
+Place = "tavern"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("4_line")
+Text = "Chaque quête rendue te rapproche du rang suivant. La guilde n'oublie rien."
+MinRank = 0
+MaxRank = 99
+Place = ""
+QuestId = ""
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("4_line")
+Text = "Nouvelles quêtes au tableau ! Lis bien les conditions : certaines demandent un rang."
+MinRank = 0
+MaxRank = 99
+Place = "square"
+QuestId = ""
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("4_line")
+Text = "Rang F. Commence par les slimes : pas de honte à ça, Brann aussi a commencé par là."
+MinRank = 0
+MaxRank = 0
+Place = ""
+QuestId = ""
+When = 0
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("4_line")
+Text = "Rang E, déjà. Tu peux engager un groupe si une chasse te paraît trop lourde."
+MinRank = 1
+MaxRank = 99
+Place = ""
+QuestId = ""
+When = 0
+
+[sub_resource type="Resource" id="l5"]
+script = ExtResource("4_line")
+Text = "L'alpha charge en ligne droite. Un rocher ou un arbre entre vous, et sa charge se brise."
+MinRank = 0
+MaxRank = 99
+Place = ""
+QuestId = "hunt_alpha"
+When = 0
+
+[sub_resource type="Resource" id="l6"]
+script = ExtResource("4_line")
+Text = "Les slimes crachent une gelée qui colle aux bottes. Joue la carte vite pour t'en débarrasser."
+MinRank = 0
+MaxRank = 99
+Place = ""
+QuestId = "hunt_slimes"
+When = 0
+
+[sub_resource type="Resource" id="l7"]
+script = ExtResource("4_line")
+Text = "Le registre attend. Reviens demain matin, sauf urgence."
+MinRank = 0
+MaxRank = 99
+Place = ""
+QuestId = ""
+When = 1
+
+[sub_resource type="Resource" id="l8"]
+script = ExtResource("4_line")
+Text = "Rang B… Peu d'aventuriers de la Croisée sont allés si loin. Le monde au-delà t'attend."
+MinRank = 4
+MaxRank = 99
+Place = ""
+QuestId = ""
+When = 0
+
+[resource]
+script = ExtResource("1_villager")
+Id = "elwen"
+Name = "Elwen"
+Role = "Maîtresse de guilde"
+Visual = SubResource("visual")
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8")]

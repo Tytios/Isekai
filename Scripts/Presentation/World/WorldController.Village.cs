@@ -90,6 +90,16 @@ public partial class WorldController : IVillageHost
 
     string? IVillageHost.HireParty(string partyName) => HireParty(partyName);
 
+    double IVillageHost.Hour => Isekai.Simulation.Town.DayClock.Hour(PlaySeconds);
+
+    IReadOnlyList<(string Id, string Name, string Role, string Activity, bool Present)> IVillageHost.Villagers => VillagerList();
+
+    string IVillageHost.Talk(string villagerId) => Talk(villagerId);
+
+    IReadOnlyList<(TrainingResource Data, bool Learned, bool RankOk)> IVillageHost.Trainings => TrainingList();
+
+    string? IVillageHost.Learn(string trainingId) => Learn(trainingId);
+
     string IVillageHost.MonsterName(string monsterId)
         => Spawns.Select(s => s.Monster).FirstOrDefault(m => m?.Id == monsterId)?.Name ?? monsterId;
 

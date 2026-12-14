@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TrainingResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/TrainingResource.cs" id="1_training"]
+
+[resource]
+script = ExtResource("1_training")
+Id = "reserve"
+Name = "Réserve"
+Description = "Elwen t'apprend à ne pas tout jeter dans un seul tour. Tu gardes jusqu'à 2 PD non dépensés pour le tour suivant."
+Price = 70
+MinRank = 2
+FatigueMultiplier = 1.0
+KeptDecisionPoints = 2

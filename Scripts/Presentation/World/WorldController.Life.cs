@@ -635,6 +635,8 @@ public partial class WorldController
             return;
         }
 
+        RefreshVillagersVisibility();
+
         foreach (WorldParty party in _parties)
         {
             bool visible = _fog.IsVisible(party.Cell);
@@ -647,6 +649,7 @@ public partial class WorldController
 
     private void HideWorldLife()
     {
+        HideVillagers();
         foreach (PartyMember member in _parties.SelectMany(p => p.Members))
         {
             member.View.Visible = false;

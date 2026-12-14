@@ -74,6 +74,9 @@ public sealed record HeroSave
 
     public string? OffHand { get; init; }
 
+    /// <summary>Entraînements suivis au village. Absent des anciennes sauvegardes : aucun.</summary>
+    public List<string> Training { get; init; } = new();
+
     [JsonIgnore]
     public HexCoord Cell => new(CellQ, CellR);
 }

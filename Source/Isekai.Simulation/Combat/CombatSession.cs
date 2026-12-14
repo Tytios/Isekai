@@ -297,7 +297,7 @@ public sealed class CombatSession
         return true;
     }
 
-    /// <summary>Termine le tour : les PD non dépensés sont perdus.</summary>
+    /// <summary>Termine le tour : les PD non dépensés sont perdus, sauf ceux que l'entraînement permet de garder.</summary>
     public bool EndTurn(Combatant combatant)
     {
         if (!IsTurnOf(combatant))
@@ -305,6 +305,7 @@ public sealed class CombatSession
             return false;
         }
 
+        combatant.CarriedDecisionPoints = Math.Min(Math.Max(0, combatant.DecisionPoints), combatant.KeptDecisionPoints);
         combatant.DecisionPoints = 0;
         combatant.FreeSteps = 0;
         AdvanceTurn();
@@ -449,7 +450,8 @@ public sealed class CombatSession
 
         combatant.Cards.RefillHand(Rules.HandSize, _random);
         int moraleBonus = (int)MathF.Round(combatant.BaseDecisionPoints * MoraleOf(combatant));
-        combatant.DecisionPoints = Math.Max(1, combatant.BaseDecisionPoints + moraleBonus);
+        combatant.DecisionPoints = Math.Max(1, combatant.BaseDecisionPoints + moraleBonus) + combatant.CarriedDecisionPoints;
+        combatant.CarriedDecisionPoints = 0;
         return true;
     }
 

@@ -1,0 +1,202 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Isekai.Core;
+using Isekai.Data;
+using Isekai.Simulation.Common;
+using Isekai.Simulation.Town;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>
+/// Les habitants du village et l'entraînement (notes de conception §11 et §4).
+/// </summary>
+/// <remarks>
+/// <para>
+/// Routines : chaque habitant suit son emploi du temps (<see cref="Routine"/>) selon l'heure du
+/// monde (<see cref="DayClock"/>) ; il marche jusqu'au lieu de son activité, ou rentre chez lui
+/// (invisible). Les répliques sont écrites à la main et choisies selon le contexte
+/// (<see cref="Dialogue"/>) : rang du joueur, quêtes en cours, lieu, nuit.
+/// </para>
+/// <para>
+/// Entraînement : des leçons payantes du village qui changent une règle de base pour toujours
+/// (<see cref="Training"/>) : fatigue plus lente, PD gardés d'un tour à l'autre.
+/// </para>
+/// </remarks>
+public partial class WorldController
+{
+    private const float VillagerWalkSpeed = 1.4f;
+
+    private readonly List<Villager> _villagers = new();
+    private readonly SeededRandom _talkRandom = new(11);
+    private Training _training = new();
+    private double _nextVillagersThinkAt;
+
+    private sealed class Villager
+    {
+        public required VillagerResource Data { get; init; }
+
+        public required UnitView View { get; init; }
+
+        public required ScheduleEntry[] Schedule { get; init; }
+
+        public required DialogueLine[] Lines { get; init; }
+
+        /// <summary>Petit décalage propre à chacun, pour ne pas se superposer au même endroit.</summary>
+        public required Vector3 Jitter { get; init; }
+
+        public ScheduleEntry? Current { get; set; }
+    }
+
+    private IEnumerable<TrainingDefinition> TrainingDefinitions
+        => Village?.Trainings.Select(t => t.ToDefinition()) ?? Enumerable.Empty<TrainingDefinition>();
+
+    /// <summary>Applique les entraînements suivis à l'endurance du héros.</summary>
+    private void ApplyTraining() => _stamina.FatigueMultiplier = _training.FatigueMultiplier(TrainingDefinitions);
+
+    private int KeptDecisionPoints => _training.KeptDecisionPoints(TrainingDefinitions);
+
+    /// <summary>Lieu du village où se tient une activité (position dans le monde).</summary>
+    private Vector3 PlacePosition(string place)
+    {
+        float s = Grid.TileScale * 2f;
+        Vector3 offset = place switch
+        {
+            "tavern" => new Vector3(0f, 0f, -0.1f),
+            "market" => new Vector3(-0.16f, 0f, 0.2f),
+            "well" => new Vector3(0.2f, 0f, 0.25f),
+            _ => new Vector3(0.02f, 0f, 0.36f),
+        };
+        return Grid.CellToWorld(_village) + offset * s;
+    }
+
+    private void SetUpVillagers()
+    {
+        if (Village is null)
+        {
+            return;
+        }
+
+        int index = 0;
+        foreach (VillagerResource data in Village.Villagers.Where(v => v.Visual is not null))
+        {
+            UnitView view = UnitView.Create(data.Visual!, data.Id);
+            AddChild(view);
+            view.SetLabel(data.Name, new Color(1f, 0.86f, 0.55f));
+            float angle = index++ * 2.1f;
+            var villager = new Villager
+            {
+                Data = data,
+                View = view,
+                Schedule = data.ToSchedule(),
+                Lines = data.ToLines(),
+                Jitter = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 0.35f,
+            };
+            villager.Current = Routine.Current(villager.Schedule, DayClock.Hour(PlaySeconds));
+            view.GlobalPosition = PlacePosition(villager.Current?.Place ?? "square") + villager.Jitter;
+            _villagers.Add(villager);
+        }
+    }
+
+    /// <summary>Toutes les quelques secondes : chacun passe à l'activité de l'heure.</summary>
+    private void ThinkVillagers()
+    {
+        if (_time < _nextVillagersThinkAt || _combat is not null)
+        {
+            return;
+        }
+
+        _nextVillagersThinkAt = _time + 2.0;
+        double hour = DayClock.Hour(PlaySeconds);
+        foreach (Villager villager in _villagers)
+        {
+            ScheduleEntry? next = Routine.Current(villager.Schedule, hour);
+            if (next is null || next == villager.Current)
+            {
+                continue;
+            }
+
+            villager.Current = next;
+            if (next.Place != "home")
+            {
+                _ = villager.View.MoveAlong(new[] { PlacePosition(next.Place) + villager.Jitter }, VillagerWalkSpeed);
+            }
+        }
+
+        RefreshVillagersVisibility();
+    }
+
+    /// <summary>Visibles si le village l'est, sauf chez eux.</summary>
+    private void RefreshVillagersVisibility()
+    {
+        bool visible = _combat is null && Village is not null && _fog.IsVisible(_village);
+        foreach (Villager villager in _villagers)
+        {
+            villager.View.Visible = visible && villager.Current?.Place != "home";
+        }
+    }
+
+    private void HideVillagers()
+    {
+        foreach (Villager villager in _villagers)
+        {
+            villager.View.Visible = false;
+        }
+    }
+
+    // ───────────────────────────── Fenêtre du village ─────────────────────────────
+
+    private static string PlaceName(string place) => place switch
+    {
+        "tavern" => "à l'auberge",
+        "market" => "au marché",
+        "well" => "au puits",
+        "home" => "chez lui",
+        _ => "sur la place",
+    };
+
+    /// <summary>Habitants pour l'onglet « Habitants » : nom, rôle, activité, présent ou non.</summary>
+    private IReadOnlyList<(string Id, string Name, string Role, string Activity, bool Present)> VillagerList()
+        => _villagers
+            .Select(v => (v.Data.Id, v.Data.Name, v.Data.Role, v.Current is { } c ? $"{c.Activity} ({PlaceName(c.Place)})" : "—", v.Current?.Place != "home"))
+            .ToList();
+
+    /// <summary>Parler à un habitant : une réplique choisie selon le contexte.</summary>
+    private string Talk(string villagerId)
+    {
+        Villager? villager = _villagers.FirstOrDefault(v => v.Data.Id == villagerId);
+        if (villager is null)
+        {
+            return string.Empty;
+        }
+
+        double hour = DayClock.Hour(PlaySeconds);
+        var context = new DialogueContext(
+            (int)_guild.Rank,
+            villager.Current?.Place ?? "square",
+            _guild.ActiveQuests.Select(q => q.Id).ToHashSet(),
+            DayClock.IsNight(hour));
+        DialogueLine? line = Dialogue.Pick(villager.Lines, context, _talkRandom);
+        return line is null ? $"{villager.Data.Name} te salue d'un signe de tête." : $"{villager.Data.Name} : « {line.Text} »";
+    }
+
+    /// <summary>Entraînements pour l'onglet « Entraînement » : données, déjà suivi, accessible.</summary>
+    private IReadOnlyList<(TrainingResource Data, bool Learned, bool RankOk)> TrainingList()
+        => Village?.Trainings
+            .Select(t => (t, _training.Knows(t.Id), (int)_guild.Rank >= t.MinRank))
+            .ToList() ?? new List<(TrainingResource, bool, bool)>();
+
+    private string? Learn(string trainingId)
+    {
+        if (Village?.Trainings.FirstOrDefault(t => t.Id == trainingId) is not { } training
+            || !_training.TryLearn(training.ToDefinition(), (int)_guild.Rank, _purse))
+        {
+            return null;
+        }
+
+        ApplyTraining();
+        Log.Info(LogCategory, $"Entraînement suivi : {trainingId}.");
+        SaveNow();
+        return $"Entraînement terminé : {training.Name}.";
+    }
+}

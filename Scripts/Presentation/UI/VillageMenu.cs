@@ -43,6 +43,21 @@ public interface IVillageHost
     /// <summary>Engage un groupe ; renvoie le texte à afficher (null si refusé).</summary>
     string? HireParty(string partyName);
 
+    /// <summary>Heure du monde (0 à 24).</summary>
+    double Hour { get; }
+
+    /// <summary>Habitants : identifiant, nom, rôle, activité, présent (pas chez lui).</summary>
+    IReadOnlyList<(string Id, string Name, string Role, string Activity, bool Present)> Villagers { get; }
+
+    /// <summary>Parler à un habitant : sa réplique.</summary>
+    string Talk(string villagerId);
+
+    /// <summary>Entraînements : données, déjà suivi, rang suffisant.</summary>
+    IReadOnlyList<(TrainingResource Data, bool Learned, bool RankOk)> Trainings { get; }
+
+    /// <summary>Suit un entraînement ; renvoie le texte à afficher (null si refusé).</summary>
+    string? Learn(string trainingId);
+
     /// <summary>Nuit à l'auberge (paie, soigne, repose) ; faux si la bourse est trop légère.</summary>
     bool SleepAtInn();
 
@@ -69,6 +84,8 @@ public partial class VillageMenu : CanvasLayer
         Guild,
         Merchant,
         Inn,
+        People,
+        Training,
     }
 
     private static readonly Color GoldColor = new(1f, 0.82f, 0.35f);
@@ -117,9 +134,9 @@ public partial class VillageMenu : CanvasLayer
         var tabs = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         tabs.AddThemeConstantOverride("separation", 16);
         var group = new ButtonGroup();
-        foreach ((Tab tab, string text) in new[] { (Tab.Guild, "GUILDE"), (Tab.Merchant, "MARCHAND"), (Tab.Inn, "AUBERGE") })
+        foreach ((Tab tab, string text) in new[] { (Tab.Guild, "GUILDE"), (Tab.Merchant, "MARCHAND"), (Tab.Inn, "AUBERGE"), (Tab.People, "HABITANTS"), (Tab.Training, "ENTRAÎNEMENT") })
         {
-            var button = new Button { Text = text, ToggleMode = true, ButtonGroup = group, CustomMinimumSize = new Vector2(200, 0), FocusMode = Control.FocusModeEnum.None };
+            var button = new Button { Text = text, ToggleMode = true, ButtonGroup = group, CustomMinimumSize = new Vector2(180, 0), FocusMode = Control.FocusModeEnum.None };
             button.Pressed += () =>
             {
                 Game.Instance.Audio.PlayUi(UiSound.Click);
@@ -158,11 +175,11 @@ public partial class VillageMenu : CanvasLayer
     }
 
     /// <param name="host">Le contrôleur du monde.</param>
-    /// <param name="tab">Onglet à montrer (0 guilde, 1 marchand, 2 auberge) ; sinon le dernier ouvert.</param>
+    /// <param name="tab">Onglet à montrer (0 guilde, 1 marchand, 2 auberge, 3 habitants, 4 entraînement) ; sinon le dernier ouvert.</param>
     public void Open(IVillageHost host, int? tab = null)
     {
         _host = host;
-        _tab = tab is { } index ? (Tab)Math.Clamp(index, 0, 2) : _tab;
+        _tab = tab is { } index ? (Tab)Math.Clamp(index, 0, 4) : _tab;
         _message.Text = string.Empty;
         _tabButtons[_tab].ButtonPressed = true;
         Visible = true;
@@ -201,7 +218,7 @@ public partial class VillageMenu : CanvasLayer
         (int hp, int maxHp) = _host.Health;
         string next = guild.NextRankPoints is { } points ? $"{guild.RankPoints} / {points} pts" : $"{guild.RankPoints} pts";
         _title.Text = $"[ {_host.Village.Name.ToUpperInvariant()} ]";
-        _summary.Text = $"BOURSE {_host.Purse.Gold} COURONNES  ·  RANG {guild.Rank} ({next})  ·  PV {hp} / {maxHp}  ·  ENDURANCE {_host.Stamina.Current} / {_host.Stamina.Max}";
+        _summary.Text = $"BOURSE {_host.Purse.Gold} COURONNES  ·  RANG {guild.Rank} ({next})  ·  PV {hp} / {maxHp}  ·  ENDURANCE {_host.Stamina.Current} / {_host.Stamina.Max}  ·  {Isekai.Simulation.Town.DayClock.Format(_host.Hour)}";
 
         foreach (Node child in _content.GetChildren())
         {
@@ -215,6 +232,12 @@ public partial class VillageMenu : CanvasLayer
                 break;
             case Tab.Merchant:
                 BuildMerchant();
+                break;
+            case Tab.People:
+                BuildPeople();
+                break;
+            case Tab.Training:
+                BuildTraining();
                 break;
             default:
                 BuildInn();
@@ -449,6 +472,65 @@ public partial class VillageMenu : CanvasLayer
         sleep.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         sleep.CustomMinimumSize = new Vector2(260, 0);
         _content.AddChild(sleep);
+    }
+
+    // ───────────────────────────── Habitants ─────────────────────────────
+
+    /// <summary>Les habitants (§11) : où ils sont à cette heure, et ce qu'ils ont à dire.</summary>
+    private void BuildPeople()
+    {
+        _content.AddChild(Muted($"Il est {DayClock.Format(_host.Hour)}. Chacun vaque à ses occupations ; la nuit, la plupart rentrent chez eux."));
+        foreach ((string id, string name, string role, string activity, bool present) in _host.Villagers)
+        {
+            var panel = new PanelContainer();
+            var row = new HBoxContainer();
+            row.AddThemeConstantOverride("separation", 16);
+            panel.AddChild(row);
+            var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            text.AddChild(new Label { Text = $"{name.ToUpperInvariant()}   ·   {role}", ThemeTypeVariation = "NoticeLabel", Modulate = present ? Colors.White : LockedColor });
+            text.AddChild(Muted(activity));
+            row.AddChild(text);
+            Button talk = ActionButton("PARLER", () =>
+            {
+                Game.Instance.Audio.PlayUi(UiSound.Click);
+                _message.Text = _host.Talk(id);
+            });
+            talk.Disabled = !present;
+            row.AddChild(talk);
+            _content.AddChild(panel);
+        }
+    }
+
+    // ───────────────────────────── Entraînement ─────────────────────────────
+
+    /// <summary>Leçons payantes qui changent une règle de base pour toujours (§4).</summary>
+    private void BuildTraining()
+    {
+        _content.AddChild(Muted("Les miliciens et la guilde entraînent les aventuriers qui en ont les moyens. Un entraînement suivi l'est pour toujours."));
+        foreach ((TrainingResource training, bool learned, bool rankOk) in _host.Trainings)
+        {
+            var panel = new PanelContainer();
+            var row = new HBoxContainer();
+            row.AddThemeConstantOverride("separation", 16);
+            panel.AddChild(row);
+            var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            string state = learned ? "   ·   ACQUIS" : rankOk ? string.Empty : $"   ·   RANG {(AdventurerRank)training.MinRank} REQUIS";
+            text.AddChild(new Label { Text = training.Name.ToUpperInvariant() + state, ThemeTypeVariation = "NoticeLabel", Modulate = learned ? ReadyColor : rankOk ? Colors.White : LockedColor });
+            text.AddChild(Muted(training.Description));
+            row.AddChild(text);
+            if (!learned)
+            {
+                Button learn = ActionButton($"SUIVRE ({training.Price})", () =>
+                {
+                    string? result = _host.Learn(training.Id);
+                    After(result is not null, result ?? "Impossible : rang ou bourse insuffisants.");
+                });
+                learn.Disabled = !rankOk || _host.Purse.Gold < training.Price;
+                row.AddChild(learn);
+            }
+
+            _content.AddChild(panel);
+        }
     }
 
     // ───────────────────────────── Outils ─────────────────────────────
