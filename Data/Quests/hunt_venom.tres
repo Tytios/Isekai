@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Monsters/venom_slime.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "hunt_venom"
+Title = "Le marais empoisonné"
+Description = "Un limon violet empoisonne les sources de l'est. Détruis-en deux ; méfie-toi de son venin et de ses filaments."
+Kind = 0
+Monster = ExtResource("2_target")
+Count = 2
+MinRank = 1
+RewardGold = 40
+RewardXp = 50
+RankPoints = 20
+RenewSeconds = 600.0

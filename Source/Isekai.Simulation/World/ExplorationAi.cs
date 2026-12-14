@@ -27,6 +27,13 @@ public static class ExplorationAi
     public static int PerceptionRange(int baseRange, bool alerted) => baseRange + (alerted ? AlertPerceptionBonus : 0);
 
     /// <summary>
+    /// Un monstre territorial (§9 : gros monstre solitaire) défend-il son domaine ? Oui si le héros
+    /// y est entré (distance au repaire au plus <paramref name="territoryRadius"/>).
+    /// </summary>
+    public static bool Defends(HexCoord home, HexCoord hero, int territoryRadius)
+        => territoryRadius > 0 && home.DistanceTo(hero) <= territoryRadius;
+
+    /// <summary>
     /// Un monstre en alerte poursuit-il le héros (§8.2, §9) ? Oui s'il n'est pas trop loin :
     /// il le traque même sans le voir, à la trace, mais abandonne au-delà de <see cref="PursuitRange"/>.
     /// </summary>

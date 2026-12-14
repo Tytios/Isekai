@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Monsters/alpha_wolf.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "hunt_alpha"
+Title = "Le maître de la meute"
+Description = "Un loup alpha, noir et massif, règne au nord. Il charge quiconque entre sur son territoire. Abats-le : la guilde paiera bien."
+Kind = 0
+Monster = ExtResource("2_target")
+Count = 1
+MinRank = 2
+RewardGold = 90
+RewardXp = 120
+RankPoints = 60
+RenewSeconds = 900.0

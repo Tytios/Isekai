@@ -681,6 +681,7 @@ public partial class WorldController : Node3D
             }
 
             _progress.TrySetDeck(deck);
+            RefreshExplorationHud();
 
             ShowHeldItems();
         }
@@ -720,6 +721,17 @@ public partial class WorldController : Node3D
             RefreshFog();
         }
 
+        // « --near=monstre » : place le héros à 3 dalles du repaire de ce monstre (tests).
+        if (args.FirstOrDefault(a => a.StartsWith("--near=", System.StringComparison.Ordinal)) is { } near
+            && _monsters.FirstOrDefault(m => m.Data.Id == near["--near=".Length..]) is { } target
+            && HexCoord.Ring(target.Home, 3).Where(_map.IsWalkable).OrderBy(c => c.DistanceTo(HexCoord.Zero)).Cast<HexCoord?>().FirstOrDefault() is { } spot)
+        {
+            _heroCell = spot;
+            _heroView.GlobalPosition = Grid.CellToWorld(spot);
+            CameraRig.SnapTo(_heroView.GlobalPosition);
+            RefreshFog();
+        }
+
         // « --pause » : ouvre le menu de pause (captures d'écran).
         if (args.Contains("--pause"))
         {
@@ -745,6 +757,23 @@ public partial class WorldController : Node3D
         {
             monster.NextThinkAt = _time + 0.6;
             MoveMonster(monster, chase);
+            return;
+        }
+
+        // Gros monstre territorial (§9) : tout intrus vu dans son domaine est attaqué, quel que soit
+        // son niveau, même s'il marche.
+        if (perceives && ExplorationAi.Defends(monster.Home, _heroCell, monster.Data.TerritoryRadius) && !InCampZone(_heroCell))
+        {
+            if (monster.Cell.DistanceTo(_heroCell) > 1 && WorldLife.StepToward(_map, monster.Cell, _heroCell, OccupiedCells(monster)) is { } rush)
+            {
+                monster.NextThinkAt = _time + 0.5;
+                MoveMonster(monster, rush);
+            }
+            else
+            {
+                TryEngage(heroHasInitiative: false);
+            }
+
             return;
         }
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/Presentation/World/WorldController.cs" id="1_world"]
 [ext_resource type="Script" path="res://Scripts/Presentation/World/HexGridView.cs" id="2_grid"]
@@ -25,6 +25,8 @@
 [ext_resource type="Resource" path="res://Data/Items/old_coin.tres" id="24_coin"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/marker_combat.png" id="25_marker"]
 [ext_resource type="Resource" path="res://Data/Villages/first_village.tres" id="26_village"]
+[ext_resource type="Resource" path="res://Data/Monsters/alpha_wolf.tres" id="27_alpha"]
+[ext_resource type="Resource" path="res://Data/Monsters/venom_slime.tres" id="28_venom"]
 
 [sub_resource type="Resource" id="spawn_slime_a"]
 script = ExtResource("7_spawn")
@@ -50,6 +52,16 @@ Cell = Vector2i(6, -6)
 script = ExtResource("7_spawn")
 Monster = ExtResource("9_wolf")
 Cell = Vector2i(7, -6)
+
+[sub_resource type="Resource" id="spawn_alpha"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("27_alpha")
+Cell = Vector2i(2, -8)
+
+[sub_resource type="Resource" id="spawn_venom"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("28_venom")
+Cell = Vector2i(8, 0)
 
 [sub_resource type="Resource" id="party_dawn"]
 script = ExtResource("12_party")
@@ -109,7 +121,7 @@ Hero = ExtResource("5_hero")
 Rules = ExtResource("6_rules")
 Progression = ExtResource("10_progression")
 Fatigue = ExtResource("11_fatigue")
-Spawns = [SubResource("spawn_slime_a"), SubResource("spawn_slime_b"), SubResource("spawn_wolf"), SubResource("spawn_pack_a"), SubResource("spawn_pack_b")]
+Spawns = [SubResource("spawn_slime_a"), SubResource("spawn_slime_b"), SubResource("spawn_wolf"), SubResource("spawn_pack_a"), SubResource("spawn_pack_b"), SubResource("spawn_alpha"), SubResource("spawn_venom")]
 Parties = [SubResource("party_dawn"), SubResource("party_blades")]
 RuinModels = [ExtResource("18_ruin_a")]
 RuinDebris = [ExtResource("20_debris_a"), ExtResource("21_debris_b")]

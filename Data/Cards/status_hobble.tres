@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+Id = "status_hobble"
+Name = "Entrave"
+Description = "Statut. Jarret meurtri : tant qu'elle est en main, se déplacer coûte 3× plus cher. La jouer la retire du combat."
+Kind = 2
+Targeting = 1
+Cost = 3
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+ExhaustOnPlay = true
+InHandMoveCostMultiplier = 3
+InHandAttackCostBonus = 0
+InHandDamagePerTurn = 0
+AnimationName = "Use_Item"

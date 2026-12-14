@@ -77,6 +77,14 @@ public partial class MonsterResource : Resource
     [Export]
     public Godot.Collections.Array<LootEntryResource> Loot { get; set; } = new();
 
+    /// <summary>
+    /// Rayon du territoire défendu autour du repaire (0 : aucun). Un monstre territorial attaque
+    /// tout intrus qu'il voit dans son domaine, sans jamais l'éviter (gros monstre solitaire, §9).
+    /// </summary>
+    [ExportGroup("Territoire")]
+    [Export(PropertyHint.Range, "0,6")]
+    public int TerritoryRadius { get; set; }
+
     [ExportGroup("Affichage")]
     [Export]
     public UnitVisualResource? Visual { get; set; }

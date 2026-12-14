@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
+[ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="s_1"]
+[ext_resource type="Resource" path="res://Data/Cards/status_web.tres" id="c_1"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("s_1")
+StatusCard = ExtResource("c_1")
+Destination = 0
+Count = 1
+
+[resource]
+script = ExtResource("1_card")
+Id = "web_strands"
+Name = "Filaments"
+Description = "Projette des filaments gluants à 2 ou 3 cases : impose le statut Toile."
+Kind = 1
+Targeting = 0
+Cost = 4
+MinRange = 2
+MaxRange = 3
+RequiresLineOfSight = true
+Effects = [SubResource("effect_1")]
+AnimationName = "CharacterArmature|Bite_Front"

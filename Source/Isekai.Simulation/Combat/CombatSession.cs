@@ -353,6 +353,41 @@ public sealed class CombatSession
         Events.Publish(new BlockGainedEvent(combatant, amount));
     }
 
+    /// <summary>
+    /// Charge (§9, gros monstre) : le combattant fonce en ligne droite vers la cible et s'arrête
+    /// au contact, ou avant le premier obstacle (arbre, rocher, autre combattant). Le déplacement
+    /// est gratuit : c'est la carte qui le paie.
+    /// </summary>
+    /// <returns>Vrai si le chargeur finit au contact de la cible.</returns>
+    public bool Charge(Combatant source, Combatant target)
+    {
+        List<HexCoord> path = ChargePath(source.Position, target);
+        if (path.Count > 0)
+        {
+            source.Position = path[^1];
+            Events.Publish(new CombatantMovedEvent(source, path, 0));
+        }
+
+        return source.Position.DistanceTo(target.Position) <= 1;
+    }
+
+    /// <summary>Cases que parcourrait une charge depuis <paramref name="from"/> (sans la case de départ).</summary>
+    public List<HexCoord> ChargePath(HexCoord from, Combatant target)
+    {
+        var path = new List<HexCoord>();
+        foreach (HexCoord cell in HexCoord.Line(from, target.Position).Skip(1))
+        {
+            if (cell == target.Position || !Arena.IsWalkable(cell) || IsOccupied(cell))
+            {
+                break;
+            }
+
+            path.Add(cell);
+        }
+
+        return path;
+    }
+
     public void PrepareStrike(Combatant source, Combatant target, int amount, CardDefinition card)
     {
         source.Prepared = new PreparedStrike(target, amount, card, _activeUse);

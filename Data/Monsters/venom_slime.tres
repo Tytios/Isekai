@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/slime.png" id="9_portrait"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="1_monster"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Quaternius/monstre_slime_rose.glb" id="3_model"]
+[ext_resource type="Resource" path="res://Data/Cards/venom_spit.tres" id="4_card_a"]
+[ext_resource type="Resource" path="res://Data/Cards/web_strands.tres" id="5_card_b"]
+[ext_resource type="Resource" path="res://Data/Cards/slime_slam.tres" id="6_card_c"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="7_loot"]
+[ext_resource type="Resource" path="res://Data/Items/slime_jelly.tres" id="8_item1"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("3_model")
+Scale = 0.5
+IdleAnimation = "CharacterArmature|Idle"
+WalkAnimation = "CharacterArmature|Walk"
+HitAnimation = "CharacterArmature|HitRecieve"
+DeathAnimation = "CharacterArmature|Death"
+LabelHeight = 1.5
+MaterialColors = {
+"Pink_Main": Color(0.5, 0.28, 0.72, 1),
+"Pink_Secondary": Color(0.42, 0.85, 0.36, 1)
+}
+
+[sub_resource type="Resource" id="loot_1"]
+script = ExtResource("7_loot")
+Item = ExtResource("8_item1")
+Chance = 0.8
+Min = 1
+Max = 2
+
+[resource]
+script = ExtResource("1_monster")
+Id = "venom_slime"
+Name = "Limon venimeux"
+Portrait = ExtResource("9_portrait")
+Level = 4
+MaxHp = 16
+DecisionPoints = 10
+Deck = [ExtResource("4_card_a"), ExtResource("5_card_b"), ExtResource("6_card_c")]
+FleeHealthRatio = 0.25
+StatusPreference = 8
+PerceptionRange = 3
+AvoidLevelGap = 7
+WanderRadius = 2
+Visual = SubResource("visual")
+Loot = [SubResource("loot_1")]

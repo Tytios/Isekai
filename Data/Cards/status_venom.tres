@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+Id = "status_venom"
+Name = "Venin"
+Description = "Statut. Tant qu'elle est en main, tu perds 2 PV au début de chaque tour. La jouer la retire du combat."
+Kind = 2
+Targeting = 1
+Cost = 2
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+ExhaustOnPlay = true
+InHandMoveCostMultiplier = 1
+InHandAttackCostBonus = 0
+InHandDamagePerTurn = 2
+AnimationName = "Use_Item"

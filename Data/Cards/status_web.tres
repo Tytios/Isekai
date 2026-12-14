@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+Id = "status_web"
+Name = "Toile"
+Description = "Statut. Englué dans des filaments : tant qu'elle est en main, tes attaques coûtent 2 PD de plus et marcher 2× plus. La jouer la retire du combat."
+Kind = 2
+Targeting = 1
+Cost = 2
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+ExhaustOnPlay = true
+InHandMoveCostMultiplier = 2
+InHandAttackCostBonus = 2
+InHandDamagePerTurn = 0
+AnimationName = "Use_Item"

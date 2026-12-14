@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/wolf.png" id="9_portrait"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="1_monster"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Quaternius/monstre_loup.glb" id="3_model"]
+[ext_resource type="Resource" path="res://Data/Cards/alpha_charge.tres" id="4_card_a"]
+[ext_resource type="Resource" path="res://Data/Cards/alpha_hamstring.tres" id="5_card_b"]
+[ext_resource type="Resource" path="res://Data/Cards/wolf_bite.tres" id="6_card_c"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="7_loot"]
+[ext_resource type="Resource" path="res://Data/Items/alpha_mane.tres" id="8_item1"]
+[ext_resource type="Resource" path="res://Data/Items/wolf_fang.tres" id="8_item2"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("3_model")
+Scale = 0.85
+IdleAnimation = "Idle"
+WalkAnimation = "Walk"
+HitAnimation = "Idle_HitReact_Left"
+DeathAnimation = "Death"
+LabelHeight = 2.4
+MaterialColors = {
+"Main": Color(0.16, 0.15, 0.18, 1),
+"Main_Light": Color(0.5, 0.5, 0.56, 1)
+}
+
+[sub_resource type="Resource" id="loot_1"]
+script = ExtResource("7_loot")
+Item = ExtResource("8_item1")
+Chance = 1.0
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="loot_2"]
+script = ExtResource("7_loot")
+Item = ExtResource("8_item2")
+Chance = 1.0
+Min = 2
+Max = 3
+
+[resource]
+script = ExtResource("1_monster")
+Id = "alpha_wolf"
+Name = "Loup alpha"
+Portrait = ExtResource("9_portrait")
+Level = 6
+MaxHp = 55
+DecisionPoints = 12
+Deck = [ExtResource("4_card_a"), ExtResource("5_card_b"), ExtResource("6_card_c")]
+FleeHealthRatio = 0.0
+StatusPreference = 2
+SeeksContact = true
+Instinct = true
+PackTactics = false
+PerceptionRange = 3
+AvoidLevelGap = 99
+WanderRadius = 1
+TerritoryRadius = 3
+Visual = SubResource("visual")
+Loot = [SubResource("loot_1"), SubResource("loot_2")]
