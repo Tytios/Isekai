@@ -165,7 +165,7 @@ public partial class WorldController : IVillageHost
         _village = new HexCoord(Village.Cell.X, Village.Cell.Y);
         _guild = NewGuild(null);
         _purse = new Purse(Village.StartingGold);
-        foreach (ItemResource item in Village.ExtraItems)
+        foreach (ItemResource item in Village.ExtraItems.Concat(Village.Stock))
         {
             _itemsById[item.Id] = item;
         }

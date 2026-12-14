@@ -193,6 +193,7 @@ public partial class WorldController : Node3D
         SetUpProgression();
         SetUpCamp();
         SetUpVillage();
+        SetUpBag();
 
         _heroCell = HexCoord.Zero;
         _heroHp = MaxHeroHp;
@@ -235,7 +236,7 @@ public partial class WorldController : Node3D
     public override void _Process(double delta)
     {
         _time += delta;
-        if (_combat is not null || _campMenu.IsOpen || _villageMenu.IsOpen || _pauseMenu.IsOpen)
+        if (_combat is not null || _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _pauseMenu.IsOpen)
         {
             return;
         }
@@ -256,7 +257,7 @@ public partial class WorldController : Node3D
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (_combat is not null || _campMenu.IsOpen || _villageMenu.IsOpen)
+        if (_combat is not null || _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen)
         {
             return;
         }
@@ -285,6 +286,11 @@ public partial class WorldController : Node3D
                 }
             }
 
+            GetViewport().SetInputAsHandled();
+        }
+        else if (inputEvent.IsActionPressed(InputActions.Bag))
+        {
+            OpenBag();
             GetViewport().SetInputAsHandled();
         }
         else if (inputEvent.IsActionPressed(InputActions.Cancel))
@@ -472,6 +478,12 @@ public partial class WorldController : Node3D
         _inventory = new Inventory(save.Hero.Items);
         _exploredRuins.UnionWith(save.World.ExploredRuins.Select(ParseCell).OfType<HexCoord>());
         LoadVillageSave(save);
+        // Campement établi ailleurs avec un kit (§7.1).
+        if (save.World.CampQ is { } campQ && save.World.CampR is { } campR && _map.IsWalkable(new HexCoord(campQ, campR)))
+        {
+            _camp = new HexCoord(campQ, campR);
+            _campfire.GlobalPosition = Grid.CellToWorld(_camp);
+        }
         Log.Info(LogCategory, $"Partie reprise : niveau {_progress.Level}, {_progress.Collection.Count} cartes, {_defeatedSpawns.Count} monstre(s) vaincu(s).");
     }
 
@@ -495,6 +507,8 @@ public partial class WorldController : Node3D
                 DefeatedSpawns = _defeatedSpawns.Order().ToList(),
                 ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
                 PlaySeconds = PlaySeconds,
+                CampQ = _camp.Q,
+                CampR = _camp.R,
             },
             Guild = _guild.Capture(),
         });
@@ -594,15 +608,7 @@ public partial class WorldController : Node3D
     {
         _openCampOnArrival = false;
         _heroView.FaceTowards(Grid.CellToWorld(_camp));
-        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, () =>
-        {
-            // Repos : soins complets, et l'endurance remonte jusqu'au plafond du campement (§7.8).
-            _heroHp = MaxHeroHp;
-            _stamina.RestAtCamp();
-            Log.Info(LogCategory, $"Repos au camp : endurance {_stamina.Current} / {_stamina.Max}.");
-            RefreshExplorationHud();
-            SaveNow();
-        }, _inventory, _itemsById);
+        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, RestAtCamp, _inventory, _itemsById);
     }
 
     /// <summary>
@@ -647,6 +653,12 @@ public partial class WorldController : Node3D
             {
                 _inventory.Add(itemId, 1);
             }
+        }
+
+        // « --bag » : ouvre le sac (captures d'écran).
+        if (args.Contains("--bag"))
+        {
+            Callable.From(OpenBag).CallDeferred();
         }
 
         if (args.Contains("--camp"))
@@ -791,7 +803,7 @@ public partial class WorldController : Node3D
     private bool TryEngage(bool heroHasInitiative, WorldMonster? target = null)
     {
         // Le délai après une fuite ne retient que les monstres : le héros peut attaquer quand il veut.
-        if (_combat is not null || _campMenu.IsOpen || _villageMenu.IsOpen || (target is null && _time < _engageAllowedAt) || InCampZone(_heroStepTarget ?? _heroCell))
+        if (_combat is not null || _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || (target is null && _time < _engageAllowedAt) || InCampZone(_heroStepTarget ?? _heroCell))
         {
             return false;
         }

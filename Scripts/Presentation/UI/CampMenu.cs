@@ -30,7 +30,8 @@ public partial class CampMenu : CanvasLayer
     private IReadOnlyDictionary<string, CardResource> _cards = null!;
     private Func<(int Hp, int MaxHp)> _health = null!;
     private Stamina _stamina = null!;
-    private Action _rest = null!;
+    private Func<string?> _rest = null!;
+    private Label _notice = null!;
 
     private Label _summary = null!;
     private GridContainer _grid = null!;
@@ -94,13 +95,16 @@ public partial class CampMenu : CanvasLayer
         _bag.AddThemeConstantOverride("separation", 18);
         box.AddChild(_bag);
 
+        _notice = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, Modulate = ReadyColor, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        box.AddChild(_notice);
+
         var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         actions.AddThemeConstantOverride("separation", 24);
         _restButton = new Button { Text = "SE REPOSER", CustomMinimumSize = new Vector2(240, 0), FocusMode = Control.FocusModeEnum.None };
         _restButton.Pressed += () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Confirm);
-            _rest();
+            _notice.Text = _rest() ?? string.Empty;
             Refresh();
         };
         var leave = new Button { Text = "PARTIR", CustomMinimumSize = new Vector2(240, 0), FocusMode = Control.FocusModeEnum.None };
@@ -123,10 +127,10 @@ public partial class CampMenu : CanvasLayer
     /// <param name="cards">Toutes les cartes connues, par identifiant (évolutions comprises).</param>
     /// <param name="health">PV actuels et maximum du héros.</param>
     /// <param name="stamina">Endurance du héros (fatigue, §7.8).</param>
-    /// <param name="rest">Action de repos (soigne le héros et récupère de la fatigue).</param>
+    /// <param name="rest">Action de repos (soigne le héros et récupère de la fatigue) ; renvoie un message éventuel (attaque nocturne).</param>
     /// <param name="inventory">Sac du héros.</param>
     /// <param name="items">Objets connus, par identifiant (nom, icône).</param>
-    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Action rest, Inventory inventory, IReadOnlyDictionary<string, ItemResource> items)
+    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Func<string?> rest, Inventory inventory, IReadOnlyDictionary<string, ItemResource> items)
     {
         _inventory = inventory;
         _items = items;
@@ -135,6 +139,7 @@ public partial class CampMenu : CanvasLayer
         _health = health;
         _stamina = stamina;
         _rest = rest;
+        _notice.Text = string.Empty;
         _evolutionBox.Visible = false;
         Visible = true;
         Game.Instance.Audio.PlayUi(UiSound.Notice);

@@ -85,6 +85,11 @@ public sealed record WorldSave
 
     /// <summary>Temps de jeu cumulé (s), horloge des quêtes qui se renouvellent.</summary>
     public double PlaySeconds { get; init; }
+
+    /// <summary>Case du campement, s'il a été déplacé avec un kit (absente : camp d'origine).</summary>
+    public int? CampQ { get; init; }
+
+    public int? CampR { get; init; }
 }
 
 /// <summary>État de la guilde d'aventuriers.</summary>

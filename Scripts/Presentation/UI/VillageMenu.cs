@@ -295,6 +295,28 @@ public partial class VillageMenu : CanvasLayer
 
     private void BuildMerchant()
     {
+        // Ce que vend le marchand : consommables et kit de campement.
+        if (_host.Village.Stock.Count > 0)
+        {
+            _content.AddChild(new Label { Text = "À VENDRE", ThemeTypeVariation = "MutedLabel" });
+            foreach (ItemResource item in _host.Village.Stock.Where(i => i.BuyPrice > 0))
+            {
+                int owned = _host.Inventory.Count(item.Id);
+                Control row = ItemRow(item, $"{item.Name}" + (owned > 0 ? $"   ·   {owned} dans le sac" : string.Empty), item.Description, out HBoxContainer buttons);
+                Button buy = ActionButton($"ACHETER ({item.BuyPrice})", () =>
+                {
+                    int paid = Shop.Buy(_host.Inventory, _host.Purse, item.Id, 1, item.BuyPrice);
+                    After(paid > 0, paid > 0 ? $"Acheté : {item.Name} pour {paid} couronnes." : "Ta bourse est trop légère.");
+                });
+                buy.Disabled = _host.Purse.Gold < item.BuyPrice;
+                buttons.AddChild(buy);
+                _content.AddChild(row);
+            }
+
+            _content.AddChild(new HSeparator());
+        }
+
+        _content.AddChild(new Label { Text = "RACHAT DU BUTIN", ThemeTypeVariation = "MutedLabel" });
         _content.AddChild(Muted("Le marchand rachète le butin rapporté des combats et des ruines. Attention : les objets demandés par une quête de collecte en cours sont à garder."));
 
         // Objets réservés par une collecte en cours (signalés, pas bloqués).
@@ -369,6 +391,34 @@ public partial class VillageMenu : CanvasLayer
     }
 
     // ───────────────────────────── Outils ─────────────────────────────
+
+    /// <summary>Ligne d'objet : icône, titre, texte ; les boutons s'ajoutent dans <paramref name="buttons"/>.</summary>
+    private static Control ItemRow(ItemResource item, string title, string text, out HBoxContainer buttons)
+    {
+        var panel = new PanelContainer();
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 14);
+        panel.AddChild(row);
+        if (item.Icon is { } icon)
+        {
+            row.AddChild(new TextureRect
+            {
+                Texture = icon,
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                CustomMinimumSize = new Vector2(52, 52),
+            });
+        }
+
+        var texts = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
+        texts.AddChild(new Label { Text = title, ThemeTypeVariation = "NoticeLabel" });
+        texts.AddChild(new Label { Text = text, ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(420, 0) });
+        row.AddChild(texts);
+        buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        buttons.AddThemeConstantOverride("separation", 8);
+        row.AddChild(buttons);
+        return panel;
+    }
 
     private string ItemName(string id) => _host.Items.TryGetValue(id, out ItemResource? item) ? item.Name : id;
 

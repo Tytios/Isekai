@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+Id = "camp_kit"
+Name = "Kit de campement"
+Description = "Toile, piquets et pierre à feu. Établit un campement à côté de toi, en pleine nature : tu pourras t'y reposer et y composer ton deck."
+Price = 8
+BuyPrice = 20
+EstablishesCamp = true

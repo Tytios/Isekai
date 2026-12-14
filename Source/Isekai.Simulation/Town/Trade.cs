@@ -89,3 +89,19 @@ public static class DeathPenalty
         return lost;
     }
 }
+
+/// <summary>Les achats chez le marchand du village (consommables, kit de campement…).</summary>
+public static class Shop
+{
+    /// <summary>Achète <paramref name="count"/> exemplaires si la bourse le permet ; renvoie le prix payé (0 si refusé).</summary>
+    public static int Buy(Inventory inventory, Purse purse, string itemId, int count, int unitPrice)
+    {
+        if (count <= 0 || unitPrice <= 0 || !purse.TrySpend(unitPrice * count))
+        {
+            return 0;
+        }
+
+        inventory.Add(itemId, count);
+        return unitPrice * count;
+    }
+}

@@ -30,6 +30,7 @@ public static class InputActions
     public const string CameraRotateRight = "camera_rotate_right";
     public const string Cancel = "cancel";
     public const string EndTurn = "end_turn";
+    public const string Bag = "bag";
 
     /// <summary>Crée les actions manquantes avec leurs touches par défaut.</summary>
     public static void RegisterDefaults()
@@ -49,6 +50,9 @@ public static class InputActions
         AddKeyAction(CameraRotateRight, Key.E);
         AddKeyAction(Cancel, Key.Escape);
         AddKeyAction(EndTurn, Key.Space);
+
+        // I (ou Tab) : ouvrir le sac en exploration (consommables, kit de campement).
+        AddKeyAction(Bag, Key.I, Key.Tab);
     }
 
     private static void AddKeyAction(string action, params Key[] physicalKeys)
