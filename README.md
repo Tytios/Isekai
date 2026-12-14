@@ -53,6 +53,10 @@ Ou à la main :
 | `--near=alpha_wolf` | Développement : place le héros à 3 cases du repaire de ce monstre |
 | `--fight` | Développement (avec `--near`) : engage aussitôt le combat contre ce monstre |
 | `--escort` | Développement : un groupe d'aventuriers escorte le héros |
+| `--goto=40,10` | Développement : place le héros sur cette dalle (monde en chunks) |
+| `--host` | Partie à deux : héberge (port UDP 24680) |
+| `--join=127.0.0.1` | Partie à deux : rejoint l'hôte à cette adresse (`adresse:port` possible) |
+| `--coop` | Développement : ouvre la fenêtre « À deux » du menu principal |
 | `--pause` | Développement : ouvre le menu de pause dès l'arrivée en exploration |
 | `--credits` | Développement : ouvre l'écran de crédits du menu principal |
 
