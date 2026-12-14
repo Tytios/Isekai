@@ -24,6 +24,7 @@ public partial class WorldController
 
     private ChunkedWorld _world = null!;
     private ChunkCoord? _heroChunk;
+    private string _chunkKey = string.Empty;
     private readonly List<MonsterResource> _wildSpecies = new();
 
     /// <summary>Niveaux en plus des repaires générés (éloignement), par repaire.</summary>
@@ -50,13 +51,18 @@ public partial class WorldController
     private bool RefreshChunks(bool force = false)
     {
         var chunk = ChunkCoord.Of(_heroCell, ChunkSize);
-        if (!force && _heroChunk == chunk)
+        // Partie à deux : l'hôte garde aussi chargés les chunks autour du héros de l'invité.
+        List<HexCoord> centers = _parties.Where(p => p.RemotePeer is not null).Select(p => p.Cell).Prepend(_heroCell).ToList();
+        string key = string.Join(";", centers.Select(c => ChunkCoord.Of(c, ChunkSize)));
+        if (!force && _chunkKey == key)
         {
             return false;
         }
 
+        bool heroMoved = _heroChunk != chunk;
         _heroChunk = chunk;
-        var (added, removed) = _world.Refresh(_heroCell);
+        _chunkKey = key;
+        var (added, removed) = _world.Refresh(centers);
         foreach (ChunkCoord gone in removed)
         {
             Grid.RemoveChunk(ChunkName(gone));
@@ -100,6 +106,11 @@ public partial class WorldController
         }
 
         Core.Log.Info(LogCategory, $"Chunks : +{added.Count} −{removed.Count} autour du chunk ({chunk.X}, {chunk.Y}), {_monsters.Count} monstres.");
+        if (!heroMoved && !force)
+        {
+            return added.Count > 0;
+        }
+
         Grid.MoveFogWindow(new HexCoord((chunk.X - ChunkLoadRadius) * ChunkSize, (chunk.Y - ChunkLoadRadius) * ChunkSize));
         return true;
     }

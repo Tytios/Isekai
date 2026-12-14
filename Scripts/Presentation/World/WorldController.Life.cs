@@ -110,6 +110,12 @@ public partial class WorldController
 
         /// <summary>Fin de l'escorte payée à la guilde (temps de jeu ; 0 : aucune).</summary>
         public double EscortUntil { get; set; }
+
+        /// <summary>Partie à deux : le pair réseau qui pilote ce « groupe » (le héros de l'invité).</summary>
+        public long? RemotePeer { get; set; }
+
+        /// <summary>Identifiant réseau (instantanés).</summary>
+        public int NetId { get; init; }
     }
 
     private sealed class PartyMember
@@ -174,6 +180,12 @@ public partial class WorldController
     /// <param name="offspring">Petit né d'une meute (directeur) : il ne revient pas après sa mort.</param>
     private void SpawnMonster(MonsterResource data, HexCoord home, HexCoord? at = null, bool offspring = false)
     {
+        // En invité, les monstres viennent des instantanés de l'hôte.
+        if (IsGuest)
+        {
+            return;
+        }
+
         // Un vétéran qui a évolué revient sous sa nouvelle forme, avec ses niveaux et son titre.
         data = LairSpecies(data, home);
         (int bonus, string name) = LairIdentity(data, home);
@@ -183,13 +195,18 @@ public partial class WorldController
         view.GlobalPosition = Grid.CellToWorld(cell);
         view.FaceTowards(Grid.CellToWorld(_heroCell));
         view.Visible = _fog.IsVisible(cell) && _combat is null;
-        var monster = new WorldMonster { Data = data, View = view, Home = home, Cell = cell, Offspring = offspring, LevelBonus = bonus, DisplayName = name, NextThinkAt = _time + 1.5 + _random.Next(0, 20) / 10.0 };
+        var monster = new WorldMonster { NetId = _nextNetId++, Data = data, View = view, Home = home, Cell = cell, Offspring = offspring, LevelBonus = bonus, DisplayName = name, NextThinkAt = _time + 1.5 + _random.Next(0, 20) / 10.0 };
         monster.Hp = monster.MaxHp;
         _monsters.Add(monster);
     }
 
     private void SpawnParty(AdventurerPartyResource data)
     {
+        if (IsGuest)
+        {
+            return;
+        }
+
         // Un départ tombé dans l'eau (le monde peut changer) : la dalle libre la plus proche.
         var wanted = new HexCoord(data.Start.X, data.Start.Y);
         HexCoord start = HexCoord.Range(wanted, 3)
@@ -197,7 +214,7 @@ public partial class WorldController
             .OrderBy(c => c.DistanceTo(wanted)).ThenBy(c => c.Q).ThenBy(c => c.R)
             .DefaultIfEmpty(wanted)
             .First();
-        var party = new WorldParty { Data = data, Cell = start, NextThinkAt = _time + 2.0, RuinIndex = _parties.Count };
+        var party = new WorldParty { Data = data, Cell = start, NetId = _nextNetId++, NextThinkAt = _time + 2.0, RuinIndex = _parties.Count };
         int count = data.Members.Count;
         for (int i = 0; i < count; i++)
         {
@@ -273,7 +290,7 @@ public partial class WorldController
     {
         foreach (WorldParty party in _parties.ToList())
         {
-            if (!party.IsMoving && !party.Busy && _time >= party.NextThinkAt)
+            if (party.RemotePeer is null && !party.IsMoving && !party.Busy && _time >= party.NextThinkAt)
             {
                 ThinkParty(party);
             }
@@ -490,7 +507,8 @@ public partial class WorldController
             fighters.Add(new SkirmishFighter(member.View, combatant, AttackAnimation(member.Data.Deck), result =>
             {
                 member.Hp = result.Hp;
-                if (!result.IsAlive)
+                // Le héros de l'invité ne meurt pas pour de bon : il se réveillera au village.
+                if (!result.IsAlive && party.RemotePeer is null)
                 {
                     party.Members.Remove(member);
                     BuryView(member.View);
@@ -505,6 +523,22 @@ public partial class WorldController
             party.Busy = false;
             party.NextThinkAt = _time + 1.5;
             SellPartyLoot(pack);
+            if (party.RemotePeer is not null)
+            {
+                bool won = pack.All(m => !_monsters.Contains(m));
+                int xp = won ? pack.Sum(m => m.Level * 6) : 0;
+                ReportToGuest(party, won ? $"{prey.DisplayName} est vaincu." : $"{prey.DisplayName} a eu le dessus.", won, xp);
+                if (!won && party.Members[0].Hp == party.Members[0].Data.MaxHp)
+                {
+                    foreach (WorldMonster winner in pack.Where(m => _monsters.Contains(m)).ToList())
+                    {
+                        PromoteVeteran(winner, party.Data.Name, victimIsHero: true);
+                    }
+                }
+
+                return;
+            }
+
             if (party.Members.Count == 0)
             {
                 // Groupe anéanti : il a péri pour de bon ; la guilde en formera un autre (directeur).

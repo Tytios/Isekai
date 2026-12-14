@@ -65,3 +65,18 @@ public class ChunkedWorldTests
         Assert.Empty(world.LairsIn(new ChunkCoord(-1, 0), 3));
     }
 }
+
+/// <summary>Partie à deux : les chunks des deux héros restent chargés.</summary>
+public class ChunkedWorldCoopTests
+{
+    [Fact]
+    public void Refresh_KeepsBothHeroesSurroundingsLoaded()
+    {
+        var world = new ChunkedWorld(1, 9, 10, 1, new[] { HexCoord.Zero });
+        world.Refresh(new[] { HexCoord.Zero, new HexCoord(-60, 0) });
+
+        Assert.Equal(18, world.Loaded.Count);
+        Assert.True(world.Map.Contains(new HexCoord(-60, 0)));
+        Assert.True(world.Map.Contains(HexCoord.Zero));
+    }
+}

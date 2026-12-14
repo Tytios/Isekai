@@ -54,9 +54,9 @@ public readonly record struct GeneratedLair(HexCoord Cell, int Species, int Leve
 /// puis rechargé redevient le même.
 /// </para>
 /// <para>
-/// Seuls les chunks proches du héros sont en mémoire (<see cref="Refresh"/>) : la carte
+/// Seuls les chunks proches du héros sont en mémoire (<see cref="Refresh(HexCoord)"/>) : la carte
 /// <see cref="Map"/> grandit et rétrécit au fil de la marche. L'affichage suit les listes
-/// « ajoutés / retirés » rendues par <see cref="Refresh"/>.
+/// « ajoutés / retirés » rendues par <see cref="Refresh(HexCoord)"/>.
 /// </para>
 /// </remarks>
 public sealed class ChunkedWorld
@@ -111,9 +111,12 @@ public sealed class ChunkedWorld
     /// Charge les chunks autour de <paramref name="center"/> et décharge les autres.
     /// </summary>
     /// <returns>Les chunks ajoutés et retirés (l'affichage et les monstres suivent).</returns>
-    public (IReadOnlyList<ChunkCoord> Added, IReadOnlyList<ChunkCoord> Removed) Refresh(HexCoord center)
+    public (IReadOnlyList<ChunkCoord> Added, IReadOnlyList<ChunkCoord> Removed) Refresh(HexCoord center) => Refresh(new[] { center });
+
+    /// <summary>Charge les chunks autour de plusieurs points (partie à deux : les deux héros).</summary>
+    public (IReadOnlyList<ChunkCoord> Added, IReadOnlyList<ChunkCoord> Removed) Refresh(IReadOnlyCollection<HexCoord> centers)
     {
-        var wanted = ChunkCoord.Of(center, ChunkSize).Around(LoadRadius).ToHashSet();
+        var wanted = centers.SelectMany(c => ChunkCoord.Of(c, ChunkSize).Around(LoadRadius)).ToHashSet();
         List<ChunkCoord> removed = _loaded.Where(c => !wanted.Contains(c)).ToList();
         List<ChunkCoord> added = wanted.Where(c => !_loaded.Contains(c)).OrderBy(c => c.X).ThenBy(c => c.Y).ToList();
 

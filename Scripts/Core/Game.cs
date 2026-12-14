@@ -52,6 +52,9 @@ public partial class Game : Node
     /// <summary>Déroulement global du jeu (états).</summary>
     public GameFlow Flow { get; private set; } = null!;
 
+    /// <summary>Multijoueur à deux (§12).</summary>
+    public NetworkService Net { get; private set; } = null!;
+
     public override void _EnterTree()
     {
         if (_instance is not null && _instance != this)
@@ -77,6 +80,7 @@ public partial class Game : Node
         Scenes = AddService(new SceneService(GetTree(), Events));
         Saves = AddService(new SaveService());
         Flow = AddService(new GameFlow(this));
+        Net = AddService(new NetworkService(GetTree()));
 
         foreach (IGameService service in _services)
         {

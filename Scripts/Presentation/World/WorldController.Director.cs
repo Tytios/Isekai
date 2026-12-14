@@ -164,7 +164,7 @@ public partial class WorldController
     /// <summary>Quand il manque des groupes, la guilde en forme un nouveau au village.</summary>
     private void FormParty()
     {
-        if (Village is null || _time < _nextPartyAt || !WorldDirector.ShouldFormParty(_parties.Count, WantedParties))
+        if (Village is null || _time < _nextPartyAt || !WorldDirector.ShouldFormParty(_parties.Count(p => p.RemotePeer is null), WantedParties))
         {
             return;
         }
@@ -252,6 +252,11 @@ public partial class WorldController
     /// <summary>Le monde a tourné pendant l'absence du joueur : quelques revues du directeur d'un coup.</summary>
     private void CatchUpDirector()
     {
+        if (IsGuest)
+        {
+            return;
+        }
+
         int reviews = System.Math.Min(10, (int)(_catchUpSeconds / DirectorInterval));
         for (int i = 0; i < reviews; i++)
         {

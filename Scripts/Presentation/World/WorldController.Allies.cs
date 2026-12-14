@@ -42,7 +42,7 @@ public partial class WorldController
     private List<WorldParty> JoiningParties()
         => _parties
             .Where(p => !p.Busy && p.Members.Count > 0)
-            .Where(p => Escorts(p) ? p.Cell.DistanceTo(_heroCell) <= EscortJoinRange : p.Cell.DistanceTo(_heroCell) <= AllyJoinRange && p.Members.All(m => m.Hp * 2 >= m.Data.MaxHp))
+            .Where(p => p.RemotePeer is not null ? p.Cell.DistanceTo(_heroCell) <= Isekai.Simulation.Network.CoopRules.JoinRange : Escorts(p) ? p.Cell.DistanceTo(_heroCell) <= EscortJoinRange : p.Cell.DistanceTo(_heroCell) <= AllyJoinRange && p.Members.All(m => m.Hp * 2 >= m.Data.MaxHp))
             .ToList();
 
     /// <summary>
@@ -82,10 +82,24 @@ public partial class WorldController
     }
 
     /// <summary>Après le combat : blessures, morts, et retour des alliés sur leur dalle.</summary>
-    private void ReturnAllies(List<(Combatant Combatant, WorldParty Party, PartyMember Member)> allies)
+    private void ReturnAllies(List<(Combatant Combatant, WorldParty Party, PartyMember Member)> allies, CombatSession session)
     {
         foreach ((Combatant combatant, WorldParty party, PartyMember member) in allies)
         {
+            // Le héros de l'invité : on lui raconte le combat (il se réveille au village s'il est tombé).
+            if (party.RemotePeer is not null)
+            {
+                member.Hp = combatant.Hp;
+                bool won = session.Outcome == CombatOutcome.Victory;
+                int xp = won ? session.Combatants.Where(c => c.Team == Team.Monsters).Sum(c => c.Level * 6) : 0;
+                ReportToGuest(party, won ? "Victoire aux côtés de l'hôte." : "Le combat de l'hôte a mal tourné.", won, xp);
+                member.View.Visible = true;
+                member.View.Scale = Vector3.One;
+                member.View.SnapTo(Grid.CellToWorld(party.Cell) + member.Offset);
+                member.View.PlayIdle();
+                continue;
+            }
+
             member.Hp = System.Math.Max(1, combatant.Hp);
             if (!combatant.IsAlive)
             {
@@ -136,7 +150,7 @@ public partial class WorldController
     /// <summary>Groupes qu'on peut engager à la guilde : nom, membres, prix, escorte en cours.</summary>
     private IReadOnlyList<(string Name, string Members, int Price, bool Escorting)> HireableParties()
         => _parties
-            .Where(p => p.Members.Count > 0)
+            .Where(p => p.Members.Count > 0 && p.RemotePeer is null)
             .Select(p => (p.Data.Name, string.Join(", ", p.Members.Select(m => $"{m.Data.Name} (niv. {m.Data.Level})")), p.Members.Count * EscortPricePerMember, Escorts(p)))
             .ToList();
 

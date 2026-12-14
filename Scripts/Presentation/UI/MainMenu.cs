@@ -54,6 +54,12 @@ public partial class MainMenu : Control
         _quitButton.Pressed += OnQuitPressed;
         var creditsButton = GetNode<Button>("%CreditsButton");
         creditsButton.Pressed += ShowCredits;
+        // Partie à deux (§12) : un bouton de plus, juste avant les crédits.
+        var coopButton = new Button { Text = "À DEUX", ThemeTypeVariation = _playButton.ThemeTypeVariation, CustomMinimumSize = _playButton.CustomMinimumSize, SizeFlagsHorizontal = _playButton.SizeFlagsHorizontal };
+        creditsButton.AddSibling(coopButton);
+        creditsButton.GetParent().MoveChild(coopButton, creditsButton.GetIndex());
+        coopButton.Pressed += ShowCoop;
+        coopButton.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         foreach (Button button in new[] { _continueButton, _playButton, creditsButton, _quitButton })
         {
             button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
@@ -77,6 +83,12 @@ public partial class MainMenu : Control
         {
             ShowCredits();
         }
+
+        // « --coop » : ouvre la fenêtre de la partie à deux (captures d'écran).
+        if (OS.GetCmdlineUserArgs().Contains("--coop"))
+        {
+            ShowCoop();
+        }
     }
 
     /// <summary>Fondu du titre et de la fenêtre, puis écriture progressive de l'avis.</summary>
@@ -99,6 +111,90 @@ public partial class MainMenu : Control
         tween.TweenProperty(tagline, "modulate:a", 1.0, FadeDuration * 2).SetDelay(FadeDuration * 0.5);
         tween.TweenProperty(window, "modulate:a", 1.0, FadeDuration).SetDelay(FadeDuration * 0.5);
         tween.TweenProperty(notice, "visible_ratio", 1.0, NoticeTypingDuration).SetDelay(NoticeDelay + FadeDuration);
+    }
+
+    /// <summary>Fenêtre de la partie à deux : héberger, ou rejoindre l'adresse d'un ami.</summary>
+    private void ShowCoop()
+    {
+        Game.Instance.Audio.PlayUi(UiSound.Confirm);
+        var shade = new ColorRect { Color = new Color(0.01f, 0.02f, 0.05f, 0.94f) };
+        shade.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(shade);
+
+        var panel = new PanelContainer { CustomMinimumSize = new Vector2(560, 0) };
+        var center = new CenterContainer();
+        center.SetAnchorsPreset(LayoutPreset.FullRect);
+        shade.AddChild(center);
+        center.AddChild(panel);
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 14);
+        panel.AddChild(box);
+
+        box.AddChild(new Label { Text = "[ PARTIE À DEUX ]", HorizontalAlignment = HorizontalAlignment.Center });
+        box.AddChild(new Label
+        {
+            Text = "L'hôte fait vivre le monde ; l'invité y amène son propre héros. Ouvrir le port UDP " + Isekai.Simulation.Network.NetMessage.DefaultPort + " pour jouer par Internet.",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            ThemeTypeVariation = "MutedLabel",
+        });
+        var address = new LineEdit { Text = "127.0.0.1", PlaceholderText = "Adresse de l'hôte (IP[:port])" };
+        box.AddChild(address);
+
+        var status = new Label { HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = "NoticeLabel" };
+        var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        row.AddThemeConstantOverride("separation", 12);
+        box.AddChild(row);
+        box.AddChild(status);
+
+        Button Add(string text, System.Action action)
+        {
+            var button = new Button { Text = text, CustomMinimumSize = new Vector2(160, 44) };
+            button.Pressed += action;
+            button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
+            row.AddChild(button);
+            return button;
+        }
+
+        Add("HÉBERGER", () =>
+        {
+            if (!Game.Instance.Net.Host(Isekai.Simulation.Network.NetMessage.DefaultPort))
+            {
+                status.Text = "Impossible d'ouvrir la partie (port occupé ?).";
+                return;
+            }
+
+            StartCoopGame();
+        });
+        Add("REJOINDRE", () =>
+        {
+            string[] parts = address.Text.Trim().Split(':');
+            int port = parts.Length > 1 && int.TryParse(parts[1], out int p) ? p : Isekai.Simulation.Network.NetMessage.DefaultPort;
+            if (parts[0].Length == 0 || !Game.Instance.Net.Join(parts[0], port))
+            {
+                status.Text = "Adresse invalide.";
+                return;
+            }
+
+            StartCoopGame();
+        });
+        Add("RETOUR", () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Cancel);
+            shade.QueueFree();
+            _playButton.GrabFocus();
+        }).GrabFocus();
+    }
+
+    /// <summary>Lance la partie à deux avec le héros sauvegardé (ou un nouveau).</summary>
+    private static void StartCoopGame()
+    {
+        Game.Instance.Audio.PlayUi(UiSound.Confirm);
+        if (!Game.Instance.Saves.ContinueGame())
+        {
+            Game.Instance.Saves.StartNewGame();
+        }
+
+        Game.Instance.Flow.ChangeState(GameStateId.Exploration);
     }
 
     private static void OnContinuePressed()

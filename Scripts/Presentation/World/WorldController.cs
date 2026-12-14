@@ -185,6 +185,9 @@ public partial class WorldController : Node3D
         /// <summary>Niveaux en plus de ceux de l'espèce : éloignement du repaire et victoires (vétéran).</summary>
         public int LevelBonus { get; set; }
 
+        /// <summary>Identifiant réseau (instantanés de la partie à deux).</summary>
+        public int NetId { get; init; }
+
         /// <summary>Né d'une meute (directeur du monde) : pas de retour après sa mort, pas sauvegardé.</summary>
         public bool Offspring { get; init; }
 
@@ -201,6 +204,7 @@ public partial class WorldController : Node3D
 
     public override void _Ready()
     {
+        SetUpCoop();
         _camp = new HexCoord(CampCell.X, CampCell.Y);
         // Seuls le départ et le camp sont forcés en prairie : un monstre peut vivre en pleine forêt.
         SetUpChunks();
@@ -266,16 +270,22 @@ public partial class WorldController : Node3D
         MoveWithKeyboard((float)delta);
         Grid.SetHighlight(Grid.PickCell(Camera, GetViewport().GetMousePosition()));
 
-        foreach (WorldMonster monster in _monsters.ToList())
+        // En invité, le monde est simulé par l'hôte : on n'affiche que ses instantanés.
+        if (!IsGuest)
         {
-            if (!monster.IsMoving && !monster.Busy && _time >= monster.NextThinkAt)
+            foreach (WorldMonster monster in _monsters.ToList())
             {
-                Think(monster);
+                if (!monster.IsMoving && !monster.Busy && _time >= monster.NextThinkAt)
+                {
+                    Think(monster);
+                }
             }
+
+            ThinkWorldLife();
+            ThinkDirector();
         }
 
-        ThinkWorldLife();
-        ThinkDirector();
+        ThinkCoop();
         ThinkVillagers();
     }
 
@@ -900,6 +910,7 @@ public partial class WorldController : Node3D
         }
 
         RefreshWorldLifeVisibility();
+        SendGuestPosition();
     }
 
     private HashSet<HexCoord> OccupiedCells(WorldMonster except)
@@ -925,6 +936,11 @@ public partial class WorldController : Node3D
     /// <param name="target">Monstre que le héros attaque de lui-même (sinon : celui qui le repère).</param>
     private bool TryEngage(bool heroHasInitiative, WorldMonster? target = null)
     {
+        if (IsGuest)
+        {
+            return false;
+        }
+
         // Le délai après une fuite ne retient que les monstres : le héros peut attaquer quand il veut.
         if (_combat is not null || _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || (target is null && _time < _engageAllowedAt) || InCampZone(_heroStepTarget ?? _heroCell))
         {
@@ -1020,7 +1036,7 @@ public partial class WorldController : Node3D
         _combat.Finished += finished =>
         {
             memoryWatch.Dispose();
-            ReturnAllies(allies);
+            ReturnAllies(allies, finished);
             EndCombat(finished, hero, byCombatant);
         };
         _combat.Portraits = portraits;
@@ -1037,6 +1053,11 @@ public partial class WorldController : Node3D
     /// </summary>
     private bool TryAttack()
     {
+        if (IsGuest)
+        {
+            return false;
+        }
+
         WorldMonster? prey = _monsters.FirstOrDefault(m => m.Cell == _heroCell && !m.Busy);
         if (prey is null || _combat is not null || InCampZone(_heroCell))
         {
