@@ -32,6 +32,9 @@ public sealed class HexMap
 
     public bool Contains(HexCoord coord) => _cells.ContainsKey(coord);
 
+    /// <summary>Retire une case (déchargement d'un chunk).</summary>
+    public bool Remove(HexCoord coord) => _cells.Remove(coord);
+
     public bool TryGet(HexCoord coord, out HexCell cell) => _cells.TryGetValue(coord, out cell);
 
     /// <summary>

@@ -67,7 +67,10 @@ public partial class HexGridView : Node3D
     private ShaderMaterial _fogMaterial = null!;
     private Image _fogImage = null!;
     private ImageTexture _fogTexture = null!;
-    private int _fogOffset;
+    private HexCoord _fogOrigin;
+    private int _fogSize;
+    private readonly Dictionary<string, Node3D> _chunks = new();
+    private readonly List<(Node3D Prop, HexCoord Cell)> _props = new();
 
     /// <summary>
     /// Taille des cases par rapport à la norme de 2 m. 1 = petites cases (combat) ; 5 = grandes
@@ -100,11 +103,64 @@ public partial class HexGridView : Node3D
         _hintOverlay = CreateOverlay("HintOverlay");
     }
 
-    /// <summary>Construit l'affichage de la carte (à appeler une fois, la carte étant prête).</summary>
+    /// <summary>Construit l'affichage de toute la carte (carte fixe : combat). À appeler une fois.</summary>
     public void Build(HexMap map)
     {
         _map = map;
-        CreateFogMaterial();
+        int extent = map.Coords.Select(c => System.Math.Max(System.Math.Abs(c.Q), System.Math.Abs(c.R))).DefaultIfEmpty(0).Max();
+        CreateFogMaterial(new HexCoord(-extent, -extent), extent * 2 + 1);
+        BuildCells(this, map.Cells);
+    }
+
+    /// <summary>
+    /// Prépare l'affichage d'une carte qui se charge par chunks (monde, §5). La carte grandit et
+    /// rétrécit ; chaque chunk est un nœud à part (<see cref="AddChunk"/>, <see cref="RemoveChunk"/>).
+    /// </summary>
+    /// <param name="map">Carte des dalles chargées (partagée avec la simulation).</param>
+    /// <param name="fogWindow">Côté (en dalles) de la fenêtre du brouillard : tout le bloc chargé.</param>
+    public void BuildStreaming(HexMap map, int fogWindow)
+    {
+        _map = map;
+        CreateFogMaterial(HexCoord.Zero, fogWindow);
+    }
+
+    /// <summary>Affiche un chunk (ses dalles doivent déjà être dans la carte).</summary>
+    public void AddChunk(string key, IEnumerable<HexCoord> cells)
+    {
+        RemoveChunk(key);
+        var node = new Node3D { Name = key };
+        AddChild(node);
+        _chunks[key] = node;
+        BuildCells(node, cells.Where(_map.Contains).Select(c => new KeyValuePair<HexCoord, HexCell>(c, _map[c])));
+    }
+
+    /// <summary>Retire l'affichage d'un chunk.</summary>
+    public void RemoveChunk(string key)
+    {
+        if (_chunks.Remove(key, out Node3D? node))
+        {
+            RemoveChild(node);
+            node.QueueFree();
+        }
+    }
+
+    /// <summary>
+    /// Recentre la fenêtre du brouillard : sa texture ne couvre que le bloc de chunks chargé.
+    /// </summary>
+    /// <param name="origin">Coin (q et r minimaux) de la fenêtre.</param>
+    public void MoveFogWindow(HexCoord origin)
+    {
+        _fogOrigin = origin;
+        _fogMaterial.SetShaderParameter("map_offset", new Vector2(-origin.Q, -origin.R));
+        // Les décors uniques (ruines, bâtiments) d'un chunk déchargé disparaissent avec lui.
+        foreach ((Node3D prop, HexCoord cell) in _props)
+        {
+            prop.Visible = _map.Contains(cell);
+        }
+    }
+
+    private void BuildCells(Node3D parent, IEnumerable<KeyValuePair<HexCoord, HexCell>> cells)
+    {
 
         // Regroupe les positions par modèle, puis crée un MultiMesh par modèle.
         var placements = new Dictionary<string, List<Transform3D>>();
@@ -123,7 +179,7 @@ public partial class HexGridView : Node3D
 
         // Sol des grandes dalles : agrandi à plat (l'épaisseur de la tuile ne change pas).
         var groundScale = new Vector3(TileScale, 1f, TileScale);
-        foreach ((HexCoord cell, HexCell content) in map.Cells)
+        foreach ((HexCoord cell, HexCell content) in cells)
         {
             uint hash = Hash(cell);
             int rotation = (int)((hash >> 8) % 6);
@@ -176,7 +232,7 @@ public partial class HexGridView : Node3D
             }
 
             // Le brouillard se dessine par-dessus chaque tuile et chaque décor (MaterialOverlay).
-            AddChild(new MultiMeshInstance3D { Name = path.GetFile().GetBaseName(), Multimesh = multiMesh, MaterialOverlay = _fogMaterial });
+            parent.AddChild(new MultiMeshInstance3D { Name = path.GetFile().GetBaseName(), Multimesh = multiMesh, MaterialOverlay = _fogMaterial });
         }
     }
 
@@ -201,6 +257,7 @@ public partial class HexGridView : Node3D
         prop.RotationDegrees = new Vector3(0f, yawDegrees, 0f);
         prop.Scale = Vector3.One * scale;
         AddChild(prop);
+        _props.Add((prop, cell));
         ApplyFogOverlay(prop);
     }
 
@@ -283,7 +340,12 @@ public partial class HexGridView : Node3D
                 CellVisibility.Explored => 0.5f,
                 _ => 0f,
             };
-            _fogImage.SetPixel(cell.Q + _fogOffset, cell.R + _fogOffset, new Color(value, 0f, 0f));
+            int x = cell.Q - _fogOrigin.Q;
+            int y = cell.R - _fogOrigin.R;
+            if (x >= 0 && y >= 0 && x < _fogSize && y < _fogSize)
+            {
+                _fogImage.SetPixel(x, y, new Color(value, 0f, 0f));
+            }
         }
 
         _fogTexture.Update(_fogImage);
@@ -293,10 +355,10 @@ public partial class HexGridView : Node3D
     /// Prépare la texture du brouillard (carrée, couvrant les coordonnées axiales de la carte) et
     /// le matériau qui la lit. Au départ, tout est visible.
     /// </summary>
-    private void CreateFogMaterial()
+    private void CreateFogMaterial(HexCoord origin, int size)
     {
-        _fogOffset = _map.Coords.Select(c => System.Math.Max(System.Math.Abs(c.Q), System.Math.Abs(c.R))).DefaultIfEmpty(0).Max();
-        int size = _fogOffset * 2 + 1;
+        _fogOrigin = origin;
+        _fogSize = size;
         _fogImage = Image.CreateEmpty(size, size, false, Image.Format.R8);
         _fogImage.Fill(Colors.Red);
         _fogTexture = ImageTexture.CreateFromImage(_fogImage);
@@ -305,7 +367,7 @@ public partial class HexGridView : Node3D
         _fogMaterial.SetShaderParameter("fog_map", _fogTexture);
         _fogMaterial.SetShaderParameter("world_to_grid", new Projection(GlobalTransform.AffineInverse()));
         _fogMaterial.SetShaderParameter("hex_radius", _layout.CircumRadius);
-        _fogMaterial.SetShaderParameter("map_offset", (float)_fogOffset);
+        _fogMaterial.SetShaderParameter("map_offset", new Vector2(-origin.Q, -origin.R));
         _fogMaterial.SetShaderParameter("map_size", (float)size);
     }
 

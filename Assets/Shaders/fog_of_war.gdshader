@@ -14,7 +14,7 @@ uniform mat4 world_to_grid;
 // Distance du centre d'une case à un sommet (HexLayout.CircumRadius).
 uniform float hex_radius = 1.1547;
 // La case (q, r) est au pixel (q + map_offset, r + map_offset) d'une texture de map_size pixels.
-uniform float map_offset = 12.0;
+uniform vec2 map_offset = vec2(12.0);
 uniform float map_size = 25.0;
 uniform vec3 unexplored_color : source_color = vec3(0.016, 0.024, 0.055);
 uniform vec3 explored_color : source_color = vec3(0.04, 0.07, 0.15);

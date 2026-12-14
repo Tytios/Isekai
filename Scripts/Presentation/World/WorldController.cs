@@ -181,14 +181,26 @@ public partial class WorldController : Node3D
 
         /// <summary>Fin de l.alerte (temps du monde) : le héros vient de le fuir, il le traque (§8.2).</summary>
         public double AlertUntil { get; set; }
+
+        /// <summary>Niveaux en plus de ceux de l'espèce : éloignement du repaire et victoires (vétéran).</summary>
+        public int LevelBonus { get; set; }
+
+        public int Level => Data.Level + LevelBonus;
+
+        public int MaxHp => Veterans.ScaledHp(Data.MaxHp, LevelBonus);
+
+        /// <summary>Clé du repaire pour la mémoire des vétérans.</summary>
+        public string LairKey => $"{Home.Q},{Home.R}";
+
+        /// <summary>Nom affiché, titre de vétéran compris.</summary>
+        public string DisplayName { get; set; } = "";
     }
 
     public override void _Ready()
     {
         _camp = new HexCoord(CampCell.X, CampCell.Y);
         // Seuls le départ et le camp sont forcés en prairie : un monstre peut vivre en pleine forêt.
-        _map = SandboxWorldGenerator.Generate(WorldRadius, Seed, VillageClearings().Append(HexCoord.Zero).Append(_camp).ToArray());
-        Grid.Build(_map);
+        SetUpChunks();
         _fog = new FogOfWar(_map);
         _stamina = new Stamina(Fatigue.ToRules());
         SetUpProgression();
@@ -200,6 +212,7 @@ public partial class WorldController : Node3D
         _heroHp = MaxHeroHp;
         _saves = Game.Instance.Saves;
         LoadSave();
+        RefreshChunks(force: true);
         ApplyTraining();
         SetUpVillagers();
         _heroView = UnitView.Create(Hero.Visual!, "Hero");
@@ -479,15 +492,16 @@ public partial class WorldController : Node3D
         _stamina = new Stamina(Fatigue.ToRules(), save.Hero.Stamina);
         _training = new Training(save.Hero.Training);
         _memory = new MonsterMemory(save.World.MonsterLessons);
+        _veterans = new Veterans(save.World.Veterans);
         _heroHp = System.Math.Clamp(save.Hero.Hp, 1, MaxHeroHp);
         // Le monde peut changer entre deux versions : une dalle devenue impraticable renvoie au départ.
-        _heroCell = _map.IsWalkable(save.Hero.Cell) && save.Hero.Cell != _camp ? save.Hero.Cell : HexCoord.Zero;
+        _heroCell = IsLand(save.Hero.Cell) && save.Hero.Cell != _camp ? save.Hero.Cell : HexCoord.Zero;
         _defeatedSpawns.UnionWith(save.World.DefeatedSpawns);
         _inventory = new Inventory(save.Hero.Items);
         _exploredRuins.UnionWith(save.World.ExploredRuins.Select(ParseCell).OfType<HexCoord>());
         LoadVillageSave(save);
         // Campement établi ailleurs avec un kit (§7.1).
-        if (save.World.CampQ is { } campQ && save.World.CampR is { } campR && _map.IsWalkable(new HexCoord(campQ, campR)))
+        if (save.World.CampQ is { } campQ && save.World.CampR is { } campR && IsLand(new HexCoord(campQ, campR)))
         {
             _camp = new HexCoord(campQ, campR);
             _campfire.GlobalPosition = Grid.CellToWorld(_camp);
@@ -516,6 +530,7 @@ public partial class WorldController : Node3D
                 ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
                 PlaySeconds = PlaySeconds,
                 MonsterLessons = _memory.Lessons.ToDictionary(kv => kv.Key, kv => kv.Value),
+                Veterans = _veterans.Records.ToDictionary(kv => kv.Key, kv => kv.Value),
                 CampQ = _camp.Q,
                 CampR = _camp.R,
             },
@@ -728,6 +743,17 @@ public partial class WorldController : Node3D
             RefreshFog();
         }
 
+        // « --goto=q,r » : place le héros sur cette dalle, même loin (test du monde en chunks).
+        if (args.FirstOrDefault(a => a.StartsWith("--goto=", System.StringComparison.Ordinal)) is { } go
+            && ParseCell(go["--goto=".Length..]) is { } far && IsLand(far))
+        {
+            _heroCell = far;
+            RefreshChunks();
+            _heroView.GlobalPosition = Grid.CellToWorld(far);
+            CameraRig.SnapTo(_heroView.GlobalPosition);
+            RefreshFog(force: true);
+        }
+
         // « --near=monstre » : place le héros à 3 dalles du repaire de ce monstre (tests).
         if (args.FirstOrDefault(a => a.StartsWith("--near=", System.StringComparison.Ordinal)) is { } near
             && _monsters.FirstOrDefault(m => m.Data.Id == near["--near=".Length..]) is { } target
@@ -802,7 +828,7 @@ public partial class WorldController : Node3D
             return;
         }
 
-        if (perceives && ExplorationAi.Avoids(monster.Data.Level, _progress.Level, monster.Data.AvoidLevelGap))
+        if (perceives && ExplorationAi.Avoids(monster.Level, _progress.Level, monster.Data.AvoidLevelGap))
         {
             if (ExplorationAi.PickAvoidStep(_map, monster.Cell, _heroCell, OccupiedCells(monster)) is { } away)
             {
@@ -850,7 +876,8 @@ public partial class WorldController : Node3D
     /// </summary>
     private void RefreshFog(bool force = false)
     {
-        if (_fog.Update(_heroCell, VisionRadius) || force)
+        bool moved = RefreshChunks();
+        if (_fog.Update(_heroCell, VisionRadius) || force || moved)
         {
             Grid.SetFog(_fog);
         }
@@ -892,7 +919,7 @@ public partial class WorldController : Node3D
             return false;
         }
 
-        bool Hostile(WorldMonster m) => !m.Busy && !ExplorationAi.Avoids(m.Data.Level, _progress.Level, m.Data.AvoidLevelGap);
+        bool Hostile(WorldMonster m) => !m.Busy && !ExplorationAi.Avoids(m.Level, _progress.Level, m.Data.AvoidLevelGap);
         WorldMonster? trigger = target ?? _monsters
             .Where(m => ExplorationAi.Perceives(_map, m.Cell, _heroCell, ExplorationAi.PerceptionRange(m.Data.PerceptionRange, _time < m.AlertUntil)))
             .Where(Hostile)
@@ -945,12 +972,12 @@ public partial class WorldController : Node3D
         var byCombatant = new Dictionary<Combatant, WorldMonster>();
         var portraits = new Dictionary<Combatant, Texture2D>();
         // Une meute a un chef : s'il tombe, le moral des autres s'effondre (§9).
-        int? leader = PackLeader.Pick(fighters.Select(m => (m.Data.Id, m.Data.Level, m.Data.MaxHp, m.Data.ToAiProfile().PackTactics)).ToList());
+        int? leader = PackLeader.Pick(fighters.Select(m => (m.Data.Id, m.Level, m.MaxHp, m.Data.ToAiProfile().PackTactics)).ToList());
         int id = 1;
         foreach ((WorldMonster monster, HexCoord start) in fighters.Zip(monsterStarts))
         {
             bool isLeader = leader == id - 1;
-            var combatant = new Combatant(id++, isLeader ? $"{monster.Data.Name} (chef)" : monster.Data.Name, monster.Data.Id, Team.Monsters, monster.Data.Level, monster.Data.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), combatRandom, _memory.Apply(monster.Data.Id, monster.Data.ToAiProfile()), monster.Hp) { IsLeader = isLeader };
+            var combatant = new Combatant(id++, isLeader ? $"{monster.DisplayName} (chef)" : monster.DisplayName, monster.Data.Id, Team.Monsters, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), combatRandom, _memory.Apply(monster.Data.Id, monster.Data.ToAiProfile()), monster.Hp) { IsLeader = isLeader };
             monster.IsMoving = false;
             views[combatant] = monster.View;
             if (monster.Data.Portrait is { } portrait)
@@ -1069,6 +1096,11 @@ public partial class WorldController : Node3D
                 if (!combatant.IsAlive)
                 {
                     _defeatedSpawns.Add(monster.SpawnKey);
+                    if (SlayVeteran(monster) is { Length: > 0 } fall)
+                    {
+                        Hud.Flash("VÉTÉRAN ABATTU", fall, 2.6);
+                    }
+
                     _monsterRespawns.Add((monster.Data, monster.Home, _time + HeroKillRespawnDelay));
                 }
 
@@ -1088,6 +1120,15 @@ public partial class WorldController : Node3D
             }
         }
 
+        // Les monstres qui ont tué le héros prennent du galon (vétérans).
+        if (session.Outcome == CombatOutcome.Defeat)
+        {
+            foreach ((Combatant combatant, WorldMonster monster) in byCombatant.Where(p => p.Key.IsAlive && !p.Key.HasFled))
+            {
+                PromoteVeteran(monster, "héros", victimIsHero: true);
+            }
+        }
+
         if (session.Outcome == CombatOutcome.Defeat)
         {
             // Pénalité de mort à définir (§13) : pour l'instant, retour près du camp, PV pleins,
@@ -1095,6 +1136,7 @@ public partial class WorldController : Node3D
             _heroHp = MaxHeroHp;
             // Le héros se réveille au village (ou au départ, sans village) : voir DeathPenalty.
             _heroCell = Village is not null ? _village : HexCoord.Zero;
+            RefreshChunks();
             _heroInVillage = InVillage(_heroCell);
             _heroView.QueueFree();
             _heroView = UnitView.Create(Hero.Visual!, "Hero");

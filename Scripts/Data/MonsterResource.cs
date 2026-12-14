@@ -85,6 +85,14 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.Range, "0,6")]
     public int TerritoryRadius { get; set; }
 
+    /// <summary>
+    /// Espèce vers laquelle évolue un vétéran de celle-ci (après plusieurs victoires sur le héros ou
+    /// des aventuriers). Vide : il gagne des niveaux sans changer d'espèce.
+    /// </summary>
+    [ExportGroup("Vétéran")]
+    [Export]
+    public MonsterResource? EvolvesInto { get; set; }
+
     [ExportGroup("Affichage")]
     [Export]
     public UnitVisualResource? Visual { get; set; }

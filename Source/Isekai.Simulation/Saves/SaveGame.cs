@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
+using Isekai.Simulation.World;
 
 namespace Isekai.Simulation.Saves;
 
@@ -104,6 +105,9 @@ public sealed record WorldSave
     /// <summary>Case du campement, s'il a été déplacé avec un kit (absente : camp d'origine).</summary>
     /// <summary>Mémoire des monstres : coups préparés encaissés, par espèce (§9). Absent : aucune.</summary>
     public Dictionary<string, int> MonsterLessons { get; init; } = new();
+
+    /// <summary>Monstres vétérans, par repaire (« q,r »).</summary>
+    public Dictionary<string, VeteranRecord> Veterans { get; init; } = new();
 
     public int? CampQ { get; init; }
 

@@ -146,7 +146,7 @@ public partial class WorldController
             .Append(_camp)
             .Concat(VillageCells())
             .ToList();
-        _ruins.AddRange(WorldLife.PlaceRuins(_map, RuinCount, Seed + 101, avoid));
+        _ruins.AddRange(WorldLife.PlaceRuins(_world.Core, RuinCount, Seed + 101, avoid));
         for (int i = 0; i < _ruins.Count; i++)
         {
             BuildRuin(_ruins[i], i);
@@ -163,12 +163,17 @@ public partial class WorldController
     /// <summary>Crée un monstre à son repaire (au chargement, ou quand il revient après sa mort).</summary>
     private void SpawnMonster(MonsterResource data, HexCoord home)
     {
+        // Un vétéran qui a évolué revient sous sa nouvelle forme, avec ses niveaux et son titre.
+        data = LairSpecies(data, home);
+        (int bonus, string name) = LairIdentity(data, home);
         UnitView view = UnitView.Create(data.Visual!, data.Id);
         AddChild(view);
         view.GlobalPosition = Grid.CellToWorld(home);
         view.FaceTowards(Grid.CellToWorld(_heroCell));
         view.Visible = _fog.IsVisible(home) && _combat is null;
-        _monsters.Add(new WorldMonster { Data = data, View = view, Home = home, Cell = home, Hp = data.MaxHp, NextThinkAt = _time + 1.5 + _random.Next(0, 20) / 10.0 });
+        var monster = new WorldMonster { Data = data, View = view, Home = home, Cell = home, LevelBonus = bonus, DisplayName = name, NextThinkAt = _time + 1.5 + _random.Next(0, 20) / 10.0 };
+        monster.Hp = monster.MaxHp;
+        _monsters.Add(monster);
     }
 
     private void SpawnParty(AdventurerPartyResource data)
@@ -266,7 +271,7 @@ public partial class WorldController
         for (int i = _monsterRespawns.Count - 1; i >= 0; i--)
         {
             (MonsterResource data, HexCoord home, double at) = _monsterRespawns[i];
-            if (_time >= at && !_fog.IsVisible(home) && _monsters.All(m => m.Cell != home) && PartyAt(home) is null && home != _heroCell)
+            if (_time >= at && _map.Contains(home) && !_fog.IsVisible(home) && _monsters.All(m => m.Cell != home) && PartyAt(home) is null && home != _heroCell)
             {
                 _monsterRespawns.RemoveAt(i);
                 _defeatedSpawns.Remove(Isekai.Simulation.Saves.SaveCodec.SpawnKey(data.Id, home));
@@ -426,9 +431,9 @@ public partial class WorldController
         }
 
         // Au repaire, il panse ses plaies.
-        if (monster.Hp < monster.Data.MaxHp && monster.Cell.DistanceTo(monster.Home) <= 1)
+        if (monster.Hp < monster.MaxHp && monster.Cell.DistanceTo(monster.Home) <= 1)
         {
-            monster.Hp = System.Math.Min(monster.Data.MaxHp, monster.Hp + 2);
+            monster.Hp = System.Math.Min(monster.MaxHp, monster.Hp + 2);
         }
 
         return false;
@@ -453,7 +458,7 @@ public partial class WorldController
         var fighters = new List<SkirmishFighter>();
         AddMonsters(fighters, sideA, Team.Monsters, 0, cardData);
         AddMonsters(fighters, sideB, Team.Rivals, 1, cardData);
-        string text = $"{attacker.Data.Name} contre {defender.Data.Name} : une querelle de territoire !";
+        string text = $"{attacker.DisplayName} contre {defender.DisplayName} : une querelle de territoire !";
         RunSkirmish(fighters, attacker.Cell, defender.Cell, text);
     }
 
@@ -482,7 +487,7 @@ public partial class WorldController
         }
 
         AddMonsters(fighters, pack, Team.Monsters, 1, cardData, firstId: id);
-        string text = $"{party.Data.Name} affronte {prey.Data.Name}{(pack.Count > 1 ? $" ×{pack.Count}" : string.Empty)}.";
+        string text = $"{party.Data.Name} affronte {prey.DisplayName}{(pack.Count > 1 ? $" ×{pack.Count}" : string.Empty)}.";
         RunSkirmish(fighters, party.Cell, prey.Cell, text, () =>
         {
             party.Busy = false;
@@ -491,6 +496,11 @@ public partial class WorldController
             {
                 // Groupe anéanti : un autre partira du même endroit plus tard.
                 _parties.Remove(party);
+                foreach (WorldMonster winner in pack.Where(m => _monsters.Contains(m) && m.Hp > 0).ToList())
+                {
+                    PromoteVeteran(winner, party.Data.Name, victimIsHero: false);
+                }
+
                 _partyRespawns.Add((party.Data, _time + party.Data.RespawnDelay));
                 Log.Info(LogCategory, $"{party.Data.Name} a été anéanti.");
             }
@@ -504,7 +514,7 @@ public partial class WorldController
         foreach ((WorldMonster monster, HexCoord start) in monsters.Zip(starts))
         {
             monster.Busy = true;
-            var combatant = new Combatant(id++, monster.Data.Name, monster.Data.Id, team, monster.Data.Level, monster.Data.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), monster.Data.ToAiProfile(), monster.Hp);
+            var combatant = new Combatant(id++, monster.DisplayName, monster.Data.Id, team, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), monster.Data.ToAiProfile(), monster.Hp);
             fighters.Add(new SkirmishFighter(monster.View, combatant, AttackAnimation(monster.Data.Deck), result =>
             {
                 monster.Busy = false;
@@ -513,6 +523,11 @@ public partial class WorldController
                 if (!result.IsAlive)
                 {
                     // Tué par d'autres créatures : il reviendra (ce n'est pas une victoire du héros).
+                    if (team == Team.Monsters && SlayVeteran(monster) is { Length: > 0 } fall)
+                    {
+                        Core.Log.Info(LogCategory, fall);
+                    }
+
                     _monsters.Remove(monster);
                     _monsterRespawns.Add((monster.Data, monster.Home, _time + MonsterRespawnDelay));
                     BuryView(monster.View);

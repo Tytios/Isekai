@@ -114,7 +114,7 @@ public partial class WorldController
 
         var threats = _monsters
             .Where(m => !m.Busy && m.Cell.DistanceTo(_camp) <= CampThreatRange)
-            .Where(m => !ExplorationAi.Avoids(m.Data.Level, _progress.Level, m.Data.AvoidLevelGap))
+            .Where(m => !ExplorationAi.Avoids(m.Level, _progress.Level, m.Data.AvoidLevelGap))
             .ToList();
         string? message = null;
         if (CampRest.Interrupted(threats.Count, _random))
