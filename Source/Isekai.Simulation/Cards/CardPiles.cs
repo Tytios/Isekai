@@ -29,6 +29,15 @@ public sealed class CardPiles
         random.Shuffle(_drawPile);
     }
 
+    /// <summary>Copie des piles pour un aperçu (§7.10) : mêmes exemplaires de cartes, listes indépendantes.</summary>
+    internal CardPiles(CardPiles source)
+    {
+        _drawPile.AddRange(source._drawPile);
+        _hand.AddRange(source._hand);
+        _discard.AddRange(source._discard);
+        _exhausted.AddRange(source._exhausted);
+    }
+
     public IReadOnlyList<CardInstance> DrawPile => _drawPile;
 
     public IReadOnlyList<CardInstance> Hand => _hand;

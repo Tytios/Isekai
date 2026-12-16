@@ -205,6 +205,32 @@ public partial class UnitView : Node3D
         Burst(away, _visual.ImpactColor, 10 + (int)(22 * severity), 2.5f + 4f * severity);
     }
 
+    /// <summary>
+    /// Transforme cette vue en « fantôme » (§7.10) : silhouette translucide, sans ombre ni
+    /// étiquette, qui montre où le héros finira son tour. Irréversible : c'est une vue à part.
+    /// </summary>
+    public void MakeGhost(Color color)
+    {
+        _label.Visible = false;
+        if (_model is null)
+        {
+            return;
+        }
+
+        var material = new StandardMaterial3D
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            AlbedoColor = color,
+        };
+        foreach (Node node in _model.FindChildren("*", nameof(MeshInstance3D), true, false))
+        {
+            var mesh = (MeshInstance3D)node;
+            mesh.MaterialOverride = material;
+            mesh.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        }
+    }
+
     /// <summary>Teinte brièvement tout le modèle (blanc à l'impact, doré pour une parade parfaite…).</summary>
     public void Flash(Color color, double duration)
     {

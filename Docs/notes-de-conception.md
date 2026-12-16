@@ -225,6 +225,13 @@ Le tour ne s'exécute plus action par action : le joueur **compose** son tour, p
 - **Validation** (Espace ou bouton) : la file se joue, avec animations, effets (§4.1) et réactions en temps réel (§7.11).
 - En haut de l'écran, une **barre d'initiative** montre l'ordre des tours (héros, alliés, monstres), comme dans Dofus. Ce n'est pas la même barre que la file d'actions.
 - Le sablier de 30 s (§12) s'applique à la composition du tour. La résolution ne consomme pas de temps.
+- **Choix de réalisation (16/12/2026, à valider)** :
+  - « Valider le tour » (Espace ou bouton) joue la file **puis termine le tour** : rien de ce qui se passe pendant le tour du héros ne dépend du hasard (la pioche n'a lieu qu'au début d'un tour), donc l'aperçu suffit et un second bouton « fin du tour » serait inutile. Les PD non dépensés sont perdus comme avant (sauf « Réserve »).
+  - Sablier vide : la file déjà composée est jouée, puis le tour passe.
+  - Retirer une action : clic sur sa tuile dans la file, ou clic droit (la dernière). Les actions qui en dépendaient (cible plus à portée sans le déplacement retiré) tombent avec elle ; les coûts suivants sont recalculés.
+  - La fuite s'ajoute aussi à la file (bouton Fuir quand le fantôme est sur une case de sortie).
+  - Aperçu : PV « avant → après » au-dessus des têtes et dans la liste des ennemis, « VAINCU » si la file l'abat ; au survol d'une cible avec une carte choisie, le résultat exact de cette carte.
+  - Barre d'initiative : vignettes (portrait ou initiale) dans l'ordre de jeu à partir du combattant actif, cadre bleu pour le camp du joueur, rouge pour l'ennemi, petite jauge de PV.
 
 ### 7.11 Réactions en temps réel, inspiration Clair Obscur (décidé le 16/12/2026)
 
@@ -418,7 +425,7 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 
 1. Ressenti (§4.1) : arrêt sur image, tremblement, chiffres de dégâts, particules, sons, rythme accéléré. **Première version faite le 16/12/2026** : réglages dans `Data/combat_rules.tres` (groupe « Ressenti ») et dans l'apparence de chaque monstre (couleur des éclats, corps mou, hauteur des sons) ; sons synthétisés en attendant de vrais enregistrements ; touche V = combat rapide ; options « tremblements » et « combat rapide » dans la pause. Pas encore fait : monstres qui jouent en même temps.
 2. Cartes vivantes, jauge d'XP partout, écran Deck (§7.12). **Faite le 16/12/2026** : main en éventail (survol, glisser vers la cible avec flèche courbe, carte jouée qui s'envole, carte trop chère qui tremble), jauge d'XP sur les cartes (main, camp, deck), gains animés dans l'avis de fin, écran Deck en consultation (touche C, en exploration). Pas encore : écran Deck pendant un combat.
-3. File d'actions avec fantôme, aperçu exact et barre d'initiative (§7.10), testée seule avant la suite.
+3. File d'actions avec fantôme, aperçu exact et barre d'initiative (§7.10), testée seule avant la suite. **Faite le 16/12/2026** : voir les choix en fin de §7.10. Pas encore : réordonner la file par glisser, aperçu des réactions ennemies (§7.11).
 4. Parade et esquive pendant le tour ennemi, puis enchaînements offensifs (§7.11).
 5. Hameau visitable (§11.1).
 

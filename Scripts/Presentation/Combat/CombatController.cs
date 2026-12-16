@@ -58,6 +58,8 @@ public partial class CombatController : Node
     private static readonly Color ExitColor = new(1f, 0.302f, 0.369f, 0.3f);
     private static readonly Color ReachColor = new(0.247f, 0.663f, 1f, 0.12f);
     private static readonly Color PathColor = new(0.498f, 0.816f, 1f, 0.5f);
+    private static readonly Color PlannedPathColor = new(0.247f, 0.663f, 1f, 0.55f);
+    private static readonly Color GhostColor = new(0.12f, 0.42f, 1f, 0.62f);
     private static readonly Color StartChoiceColor = new(0.247f, 0.663f, 1f, 0.35f);
 
     // Couleurs des intentions ennemies (charte : Braise, Améthyste, Halo).
@@ -81,6 +83,8 @@ public partial class CombatController : Node
     private bool _pumping;
     private bool _awaitingPlayer;
     private CardInstance? _selected;
+    private TurnPlanner? _plan;
+    private UnitView? _ghost;
     private HexCoord? _hovered;
     private Dictionary<HexCoord, int> _reachable = new();
     private Combatant? _turnOwner;
@@ -130,6 +134,9 @@ public partial class CombatController : Node
     /// <summary>Portrait de chaque monstre, pour la liste des ennemis (à donner avant <see cref="Begin"/>).</summary>
     public IReadOnlyDictionary<Combatant, Texture2D> Portraits { get; set; } = new Dictionary<Combatant, Texture2D>();
 
+    /// <summary>Portrait du héros pour la barre d'initiative (facultatif).</summary>
+    public Texture2D? HeroPortrait { get; set; }
+
     /// <summary>Lance le combat. Les vues des combattants doivent déjà être placées sur leurs cases.</summary>
     /// <param name="session">Combat prêt, pas encore commencé.</param>
     /// <param name="grid">Carte du combat.</param>
@@ -157,6 +164,9 @@ public partial class CombatController : Node
         _hud.CardDropped += OnCardDropped;
         _hud.EndTurnPressed += OnEndTurnPressed;
         _hud.FleePressed += OnFleePressed;
+        _hud.PlanSlotPressed += OnPlanSlotPressed;
+        _hud.SetEndTurnText("VALIDER LE TOUR");
+        CreateGhost();
         _hud.ShowCombat();
         DrawZone();
 
@@ -183,6 +193,16 @@ public partial class CombatController : Node
             Combatant nearestEnemy = _session.EnemiesOf(combatant).OrderBy(e => e.Position.DistanceTo(combatant.Position)).First();
             _views[combatant].FaceTowards(_grid.CellToWorld(nearestEnemy.Position));
         }
+    }
+
+    /// <summary>Fantôme du héros (§7.10) : même modèle, translucide, caché tant que la file ne le déplace pas.</summary>
+    private void CreateGhost()
+    {
+        UnitView heroView = _views[_hero];
+        _ghost = UnitView.Create(heroView.Visual, "HeroGhost");
+        heroView.GetParent().AddChild(_ghost);
+        _ghost.MakeGhost(GhostColor);
+        _ghost.Visible = false;
     }
 
     private void StartBattle()
@@ -244,7 +264,7 @@ public partial class CombatController : Node
         }
 
         _preparing = false;
-        _hud.SetEndTurnText("FIN DU TOUR");
+        _hud.SetEndTurnText("VALIDER LE TOUR");
         _hud.SetTimer(null);
         Log.Info(LogCategory, $"Préparation terminée : départ en {_hero.Position}.");
         StartBattle();
@@ -383,6 +403,12 @@ public partial class CombatController : Node
         _pumping = true;
         _awaitingPlayer = false;
         _grid.SetHintOverlay(Array.Empty<(HexCoord, Color)>());
+        if (_ghost is not null)
+        {
+            _ghost.Visible = false;
+        }
+
+        _hud.SetPlan(Array.Empty<CombatHud.PlanSlot>(), 0, visible: false);
         _grid.SetHighlight(null);
         _hud.SetActions(false, false);
         RefreshHand(interactive: false);
@@ -464,34 +490,75 @@ public partial class CombatController : Node
             _heroTurnDecisionPoints = _hero.DecisionPoints;
         }
 
+        // Nouveau tour : file vide, le fantôme part de la vraie position (§7.10).
+        _plan = new TurnPlanner(_session, _hero);
         _awaitingPlayer = true;
-        _reachable = _session.ReachableCells(_hero);
         _hovered = _grid.PickCell(_camera, GetViewport().GetMousePosition());
-        if (_selected is not null && !_session.CanPlay(_hero, _selected))
+        _selected = null;
+        string[] args = OS.GetCmdlineUserArgs();
+        if (System.Array.IndexOf(args, "--demo-plan") >= 0 || System.Array.IndexOf(args, "--demo-plan=play") >= 0)
         {
-            _selected = null;
+            ComposeDemoPlan(_plan);
         }
 
-        RefreshPlayerUi();
+        // « --demo-plan=play » valide aussi le tour : un combat complet se joue par la file.
+        if (System.Array.IndexOf(args, "--demo-plan=play") >= 0)
+        {
+            GetTree().CreateTimer(1.0).Timeout += OnEndTurnPressed;
+        }
+
+        RefreshPlan();
     }
 
-    // ───────────────────────────── Actions du joueur ─────────────────────────────
+    /// <summary>
+    /// Option de développement « --demo-plan » : compose un tour type (s'approcher de l'ennemi le
+    /// plus proche, puis frapper) pour vérifier la file et le fantôme sur une capture.
+    /// </summary>
+    private void ComposeDemoPlan(TurnPlanner plan)
+    {
+        Combatant? enemy = _session.EnemiesOf(_hero).OrderBy(e => e.Position.DistanceTo(_hero.Position)).FirstOrDefault();
+        if (enemy is null)
+        {
+            return;
+        }
+
+        HexCoord? spot = plan.Projected.ReachableCells(plan.Ghost).Keys
+            .Where(c => c.DistanceTo(enemy.Position) == 1)
+            .OrderBy(c => c.DistanceTo(_hero.Position))
+            .Cast<HexCoord?>()
+            .FirstOrDefault();
+        if (spot is { } cell && cell != _hero.Position)
+        {
+            plan.TryAddMove(cell);
+        }
+
+        foreach (CardInstance card in plan.Ghost.Cards.Hand.ToList())
+        {
+            if (card.Definition.Kind == CardKind.Attack)
+            {
+                plan.TryAddCard(card, enemy);
+            }
+        }
+    }
+
+    // ───────────────────────────── Composition du tour (§7.10) ─────────────────────────────
+
+    // Pendant la composition, tout se lit dans l'aperçu : la position du fantôme, ses PD, sa main.
+    private CombatSession View => _plan?.Projected ?? _session;
+
+    private Combatant Shown => _plan?.Ghost ?? _hero;
 
     private void OnCardPressed(CardInstance card)
     {
-        if (!_awaitingPlayer)
+        if (!_awaitingPlayer || _plan is null)
         {
             return;
         }
 
         if (card.Definition.Targeting == CardTargeting.Self)
         {
-            if (_session.TryPlayCard(_hero, card, null))
-            {
-                _selected = null;
-                Pump();
-            }
-
+            _selected = null;
+            Queue(_plan.TryAddCard(card, null));
             return;
         }
 
@@ -499,7 +566,7 @@ public partial class CombatController : Node
         RefreshPlayerUi();
     }
 
-    /// <summary>Glisser une carte la sélectionne (sauf une carte sur soi, jouée au lâcher).</summary>
+    /// <summary>Glisser une carte la sélectionne (sauf une carte sur soi, ajoutée au lâcher).</summary>
     private void OnCardDragStarted(CardInstance card)
     {
         if (_awaitingPlayer && card.Definition.Targeting != CardTargeting.Self && _selected != card)
@@ -509,7 +576,7 @@ public partial class CombatController : Node
         }
     }
 
-    /// <summary>Carte lâchée sur le terrain : jouée sur la case visée (ou sur soi).</summary>
+    /// <summary>Carte lâchée sur le terrain : ajoutée à la file sur la case visée (ou sur soi).</summary>
     private void OnCardDropped(CardInstance card, Vector2 screenPosition)
     {
         if (!_awaitingPlayer)
@@ -537,34 +604,57 @@ public partial class CombatController : Node
 
     private void OnCellClicked(HexCoord cell)
     {
-        Combatant? occupant = _session.Combatants.FirstOrDefault(c => c.IsActive && c.Position == cell);
+        if (_plan is null)
+        {
+            return;
+        }
+
+        Combatant? occupant = OccupantInView(cell);
 
         if (_selected is { } card)
         {
-            if (occupant is not null && _session.TryPlayCard(_hero, card, occupant))
+            _selected = null;
+            if (occupant is not null && occupant != _plan.Ghost && _plan.TryAddCard(card, _plan.Real(occupant)))
             {
-                _selected = null;
-                Pump();
+                Queue(true);
             }
             else
             {
                 Game.Instance.Audio.PlayUi(UiSound.Cancel);
-                CancelSelection();
+                RefreshPlayerUi();
             }
 
             return;
         }
 
-        if (occupant is null && cell != _hero.Position && _reachable.ContainsKey(cell) && _session.TryMove(_hero, cell))
+        if (cell == _plan.Ghost.Position)
         {
-            Pump();
+            return;
         }
-        else if (cell != _hero.Position)
-        {
-            Game.Instance.Audio.PlayUi(UiSound.Error);
-        }
+
+        Queue(occupant is null && _reachable.ContainsKey(cell) && _plan.TryAddMove(cell));
     }
 
+    /// <summary>Retour sonore et rafraîchissement après une tentative d'ajout à la file.</summary>
+    private void Queue(bool added)
+    {
+        Game.Instance.Audio.PlayUi(added ? UiSound.Select : UiSound.Error);
+        RefreshPlan();
+    }
+
+    private void OnPlanSlotPressed(int index)
+    {
+        if (!_awaitingPlayer || _plan is null)
+        {
+            return;
+        }
+
+        _plan.RemoveAt(index);
+        _selected = null;
+        RefreshPlan();
+    }
+
+    /// <summary>Valide le tour : la file se joue sur le vrai combat, puis le tour passe (§7.10).</summary>
     private void OnEndTurnPressed()
     {
         if (_preparing)
@@ -573,83 +663,218 @@ public partial class CombatController : Node
             return;
         }
 
-        if (_awaitingPlayer && _session.EndTurn(_hero))
-        {
-            _selected = null;
-            Pump();
-        }
-    }
-
-    private void OnFleePressed()
-    {
-        if (_awaitingPlayer && _session.TryFlee(_hero))
-        {
-            _selected = null;
-            Pump();
-        }
-    }
-
-    private void CancelSelection()
-    {
-        if (_selected is null)
+        if (!_awaitingPlayer || _plan is null)
         {
             return;
         }
 
+        TurnPlanner plan = _plan;
+        _plan = null;
         _selected = null;
+        int count = plan.Actions.Count;
+        int played = plan.Execute();
+        Log.Info(LogCategory, $"Tour validé : {played}/{count} action(s) jouée(s).");
+        Pump();
+    }
+
+    private void OnFleePressed()
+    {
+        if (_awaitingPlayer && _plan is not null)
+        {
+            _selected = null;
+            Queue(_plan.TryAddFlee());
+        }
+    }
+
+    /// <summary>Clic droit / Échap : annule la carte choisie, sinon retire la dernière action.</summary>
+    private void CancelSelection()
+    {
+        if (_selected is not null)
+        {
+            _selected = null;
+            RefreshPlayerUi();
+            return;
+        }
+
+        if (_plan is { IsEmpty: false })
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Cancel);
+            _plan.RemoveLast();
+            RefreshPlan();
+        }
+    }
+
+    private Combatant? OccupantInView(HexCoord cell) => View.Combatants.FirstOrDefault(c => c.IsActive && c.Position == cell);
+
+    /// <summary>La file a changé : fantôme, cases atteignables, barre d'actions et aperçus.</summary>
+    private void RefreshPlan()
+    {
+        if (_plan is null)
+        {
+            return;
+        }
+
+        _reachable = _plan.TurnEnds ? new Dictionary<HexCoord, int>() : _plan.Projected.ReachableCells(_plan.Ghost);
+        if (_selected is not null && !_plan.Projected.CanPlay(_plan.Ghost, _selected))
+        {
+            _selected = null;
+        }
+
+        UpdateGhost();
+        var slots = new List<CombatHud.PlanSlot>();
+        int points = _hero.DecisionPoints;
+        foreach (PlannedAction action in _plan.Actions)
+        {
+            points -= action.Cost;
+            slots.Add(action switch
+            {
+                PlannedMove move => new CombatHud.PlanSlot($"MARCHE · {move.Path.Count}", null, move.Cost, points, true),
+                PlannedCard card => new CombatHud.PlanSlot(card.Card.Definition.Name.ToUpperInvariant(), ArtOf(card.Card.Definition), card.Cost, points, false),
+                _ => new CombatHud.PlanSlot("FUITE", null, 0, points, true),
+            });
+        }
+
+        _hud.SetPlan(slots, _plan.Ghost.DecisionPoints, visible: true);
         RefreshPlayerUi();
     }
+
+    /// <summary>Le fantôme du héros se tient là où le héros finira ses déplacements.</summary>
+    private void UpdateGhost()
+    {
+        if (_ghost is null)
+        {
+            return;
+        }
+
+        bool show = _plan is not null && _plan.Ghost.Position != _hero.Position;
+        _ghost.Visible = show;
+        if (!show)
+        {
+            return;
+        }
+
+        _ghost.SnapTo(_grid.CellToWorld(_plan!.Ghost.Position));
+        // Il regarde la cible de sa dernière carte, sinon l'ennemi le plus proche.
+        Combatant? focus = _plan.Actions.OfType<PlannedCard>().LastOrDefault(a => a.Target is not null)?.Target
+            ?? _session.EnemiesOf(_hero).OrderBy(e => e.Position.DistanceTo(_plan.Ghost.Position)).FirstOrDefault();
+        if (focus is not null)
+        {
+            _ghost.FaceTowards(_grid.CellToWorld(focus.Position));
+        }
+    }
+
+    /// <summary>
+    /// Aperçu exact d'une carte sur une cible, depuis l'état de fin de file : PV de la cible après
+    /// le coup (parade comprise). <c>null</c> si la carte ne peut pas la viser.
+    /// </summary>
+    private (int Hp, bool Dies)? PreviewCardOn(CardInstance card, Combatant projectedTarget)
+    {
+        if (_plan is null)
+        {
+            return null;
+        }
+
+        CombatSession trial = _plan.Projected.CreatePreview();
+        int actor = IndexIn(_plan.Projected, _plan.Ghost);
+        int target = IndexIn(_plan.Projected, projectedTarget);
+        if (!trial.TryPlayCard(trial.Combatants[actor], card, trial.Combatants[target]))
+        {
+            return null;
+        }
+
+        Combatant after = trial.Combatants[target];
+        return (after.Hp, !after.IsAlive);
+    }
+
+    private static int IndexIn(CombatSession session, Combatant combatant)
+    {
+        for (int i = 0; i < session.Combatants.Count; i++)
+        {
+            if (session.Combatants[i] == combatant)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private Texture2D? ArtOf(CardDefinition definition) => _cardData.TryGetValue(definition, out CardResource? data) ? data.Illustration : null;
 
     // ───────────────────────────── Interface ─────────────────────────────
 
     private void RefreshPlayerUi()
     {
+        if (_plan is null)
+        {
+            return;
+        }
+
+        Combatant ghost = _plan.Ghost;
+        CombatSession view = _plan.Projected;
         RefreshHeroPanel();
         RefreshHand(interactive: true);
         RefreshEnemies();
-        _hud.SetActions(canEndTurn: true, canFlee: _session.ExitCells.Contains(_hero.Position));
+        RefreshPreviewLabels();
+        _hud.SetActions(canEndTurn: true, canFlee: !_plan.TurnEnds && view.ExitCells.Contains(ghost.Position));
 
         var hints = new List<(HexCoord, Color)>();
-        string hint;
+        // Les chemins déjà prévus restent tracés, plus vifs que les cases atteignables.
+        foreach (PlannedMove move in _plan.Actions.OfType<PlannedMove>())
+        {
+            hints.AddRange(move.Path.Select(c => (c, PlannedPathColor)));
+        }
 
+        string hint;
         if (_selected is { } card)
         {
             CardDefinition definition = card.Definition;
-            foreach (HexCoord cell in _session.Arena.Coords)
+            foreach (HexCoord cell in view.Arena.Coords)
             {
-                int distance = cell.DistanceTo(_hero.Position);
-                if (distance >= definition.MinRange && distance <= _session.EffectiveMaxRange(definition, _hero.Position, cell))
+                int distance = cell.DistanceTo(ghost.Position);
+                if (distance >= definition.MinRange && distance <= view.EffectiveMaxRange(definition, ghost.Position, cell))
                 {
                     hints.Add((cell, RangeColor));
                 }
             }
 
-            List<Combatant> targets = _session.ValidTargets(_hero, card).ToList();
+            List<Combatant> targets = view.ValidTargets(ghost, card).ToList();
             hints.AddRange(targets.Select(t => (t.Position, TargetColor)));
             hint = targets.Count > 0
                 ? $"{definition.Name} : clique sur une cible en rouge.   (clic droit : annuler)"
                 : $"{definition.Name} : aucune cible à portée.";
+
+            if (_hovered is { } aimed && OccupantInView(aimed) is { } target && targets.Contains(target) && PreviewCardOn(card, target) is { } result)
+            {
+                hint = result.Dies
+                    ? $"{definition.Name} sur {target.Name} : PV {target.Hp} → 0   ·   VAINCU"
+                    : $"{definition.Name} sur {target.Name} : PV {target.Hp} → {result.Hp}";
+            }
         }
         else
         {
-            hints.AddRange(_reachable.Keys.Where(c => c != _hero.Position).Select(c => (c, ReachColor)));
-            hint = "Choisis une carte, ou clique sur une case pour te déplacer.";
+            hints.AddRange(_reachable.Keys.Where(c => c != ghost.Position).Select(c => (c, ReachColor)));
+            hint = _plan.TurnEnds
+                ? "Tour composé.   ESPACE ou VALIDER : jouer la file.   (clic droit : retirer la dernière action)"
+                : _plan.IsEmpty
+                    ? "Compose ton tour : cartes et déplacements s'ajoutent à la file.   ESPACE : valider."
+                    : "Ajoute d'autres actions, ou ESPACE pour valider.   (clic droit : retirer la dernière)";
 
-            if (_hovered is { } cell && cell != _hero.Position)
+            if (_hovered is { } cell && cell != ghost.Position)
             {
-                Combatant? occupant = _session.Combatants.FirstOrDefault(c => c.IsActive && c.Position == cell);
+                Combatant? occupant = OccupantInView(cell);
                 if (occupant is not null)
                 {
                     hint = $"{occupant.Name}   ·   niv. {occupant.Level}   ·   PV {occupant.Hp} / {occupant.MaxHp}";
                 }
-                else if (_reachable.TryGetValue(cell, out int steps) && _session.PathTo(_hero, cell) is { } path)
+                else if (_reachable.TryGetValue(cell, out int steps) && view.PathTo(ghost, cell) is { } path)
                 {
                     hints.AddRange(path.Select(c => (c, PathColor)));
-                    int cost = _session.MoveCost(_hero, steps);
-                    string exit = _session.ExitCells.Contains(cell) ? "   ·   case de fuite" : string.Empty;
+                    int cost = view.MoveCost(ghost, steps);
+                    string exit = view.ExitCells.Contains(cell) ? "   ·   case de fuite" : string.Empty;
                     hint = $"Aller ici : {steps} case{(steps > 1 ? "s" : string.Empty)}   ·   {cost} PD{exit}";
                 }
-                else if (_session.ExitCells.Contains(cell))
+                else if (view.ExitCells.Contains(cell))
                 {
                     hint = "Case de fuite : depuis ici, tu peux tenter de fuir.";
                 }
@@ -661,41 +886,69 @@ public partial class CombatController : Node
         _grid.SetHighlight(_hovered);
     }
 
+    /// <summary>Étiquettes au-dessus des têtes : PV actuels → PV après la file, en doré.</summary>
+    private void RefreshPreviewLabels()
+    {
+        if (_plan is null)
+        {
+            return;
+        }
+
+        foreach (Combatant combatant in _session.Combatants.Where(c => c.IsActive))
+        {
+            Combatant after = _plan.Project(combatant);
+            if (after.Hp == combatant.Hp && after.Block == combatant.Block)
+            {
+                SetUnitLabel(combatant, combatant.Hp);
+                continue;
+            }
+
+            string outcome = after.IsAlive ? $"{after.Hp}/{combatant.MaxHp}" : "VAINCU";
+            string block = after.Block > 0 ? $"   ◆{after.Block}" : string.Empty;
+            _views[combatant].SetLabel($"{combatant.Name}   {combatant.Hp} → {outcome}{block}", GoldColor);
+        }
+    }
+
     private void RefreshHeroPanel()
     {
+        Combatant shown = _awaitingPlayer ? Shown : _hero;
+        CombatSession view = _awaitingPlayer ? View : _session;
         var extras = new List<string>();
-        float morale = _session.MoraleOf(_hero);
+        float morale = view.MoraleOf(shown);
         if (Mathf.Abs(morale) > 0.001f)
         {
             extras.Add($"MORAL {morale * 100f:+0;-0} %");
         }
 
-        if (_hero.Block > 0)
+        if (shown.Block > 0)
         {
-            extras.Add($"PARADE {_hero.Block}");
+            extras.Add($"PARADE {shown.Block}");
         }
 
-        if (_hero.FreeSteps > 0)
+        if (shown.FreeSteps > 0)
         {
-            extras.Add($"{_hero.FreeSteps} PAS PAYÉ");
+            extras.Add($"{shown.FreeSteps} PAS PAYÉ");
         }
 
-        if (_hero.MoveCostMultiplier > 1)
+        if (shown.MoveCostMultiplier > 1)
         {
-            extras.Add($"DÉPLACEMENT ×{_hero.MoveCostMultiplier}");
+            extras.Add($"DÉPLACEMENT ×{shown.MoveCostMultiplier}");
         }
 
-        if (_hero.AttackCostBonus > 0)
+        if (shown.AttackCostBonus > 0)
         {
-            extras.Add($"ATTAQUES +{_hero.AttackCostBonus} PD");
+            extras.Add($"ATTAQUES +{shown.AttackCostBonus} PD");
         }
 
-        _hud.UpdateHero(_hero.Name, _hero.Level, _hero.Hp, _hero.MaxHp, _hero.DecisionPoints, Math.Max(_heroTurnDecisionPoints, _hero.DecisionPoints), string.Join("   ·   ", extras));
+        _hud.UpdateHero(_hero.Name, _hero.Level, _hero.Hp, _hero.MaxHp, shown.DecisionPoints, Math.Max(_heroTurnDecisionPoints, _hero.DecisionPoints), string.Join("   ·   ", extras));
     }
 
     private void RefreshHand(bool interactive)
     {
-        IEnumerable<CombatHud.HandCard> cards = _hero.Cards.Hand.Select(card =>
+        // Pendant la composition, les cartes déjà dans la file ont quitté la main du fantôme.
+        Combatant shown = interactive ? Shown : _hero;
+        CombatSession view = interactive ? View : _session;
+        IEnumerable<CombatHud.HandCard> cards = shown.Cards.Hand.Select(card =>
         {
             CardDefinition definition = card.Definition;
             string details = definition.Targeting == CardTargeting.Self
@@ -703,8 +956,7 @@ public partial class CombatController : Node
                 : definition.MinRange == definition.MaxRange
                     ? $"  ·  portée {definition.MaxRange}"
                     : $"  ·  portée {definition.MinRange}-{definition.MaxRange}";
-            Texture2D? art = _cardData.TryGetValue(definition, out CardResource? data) ? data.Illustration : null;
-            return new CombatHud.HandCard(card, _session.CardCost(_hero, card), _session.CanPlay(_hero, card), card == _selected, details, art, CardXp(definition));
+            return new CombatHud.HandCard(card, view.CardCost(shown, card), interactive && view.CanPlay(shown, card), card == _selected, details, ArtOf(definition), CardXp(definition));
         });
         _hud.SetHand(cards, interactive);
     }
@@ -715,9 +967,43 @@ public partial class CombatController : Node
         {
             Portraits.TryGetValue(e, out Texture2D? portrait);
             (string intent, Texture2D? art, Color color) = DescribeIntent(e);
-            return new CombatHud.EnemyRow(portrait, $"{e.Name}  niv. {e.Level}   PV {e.Hp}/{e.MaxHp}", intent, art, color);
+            string preview = string.Empty;
+            if (_awaitingPlayer && _plan is not null)
+            {
+                Combatant after = _plan.Project(e);
+                preview = !after.IsAlive ? " → VAINCU" : after.Hp != e.Hp ? $" → {after.Hp}" : string.Empty;
+            }
+
+            return new CombatHud.EnemyRow(portrait, $"{e.Name}  niv. {e.Level}   PV {e.Hp}/{e.MaxHp}{preview}", intent, art, color);
         }));
     }
+
+    /// <summary>Barre d'initiative : l'ordre de jeu à partir de <paramref name="current"/>, sur un tour de table.</summary>
+    private void RefreshInitiative(Combatant? current)
+    {
+        IReadOnlyList<Combatant> all = _session.Combatants;
+        int start = current is null ? 0 : Math.Max(0, IndexIn(_session, current));
+        var entries = new List<CombatHud.InitiativeEntry>();
+        for (int i = 0; i < all.Count; i++)
+        {
+            Combatant combatant = all[(start + i) % all.Count];
+            if (!combatant.IsActive)
+            {
+                continue;
+            }
+
+            Portraits.TryGetValue(combatant, out Texture2D? portrait);
+            if (combatant == _hero)
+            {
+                portrait ??= HeroPortrait;
+            }
+
+            entries.Add(new CombatHud.InitiativeEntry(portrait, combatant.Name, combatant.Team == Team.Players, combatant == current, combatant.Hp, combatant.MaxHp));
+        }
+
+        _hud.SetInitiative(entries);
+    }
+
 
     /// <summary>
     /// Texte de l'intention d'un ennemi (voir <see cref="MonsterBrain.Intent"/>) : la carte annoncée
@@ -761,6 +1047,7 @@ public partial class CombatController : Node
 
         RefreshHeroPanel();
         RefreshEnemies();
+        RefreshInitiative(_session.Current);
     }
 
     private void SetUnitLabel(Combatant combatant, int hp)
@@ -833,6 +1120,9 @@ public partial class CombatController : Node
         _hud.CardDropped -= OnCardDropped;
         _hud.EndTurnPressed -= OnEndTurnPressed;
         _hud.FleePressed -= OnFleePressed;
+        _hud.PlanSlotPressed -= OnPlanSlotPressed;
+        _ghost?.QueueFree();
+        _ghost = null;
         _grid.SetZoneOverlay(Array.Empty<(HexCoord, Color)>());
         _grid.SetHintOverlay(Array.Empty<(HexCoord, Color)>());
         // Les étiquettes PV au-dessus des têtes ne servent qu'en combat.
@@ -855,6 +1145,7 @@ public partial class CombatController : Node
         On<TurnStartedEvent>(e =>
         {
             _hud.SetBanner($"TOUR {e.Round}   ·   {e.Combatant.Name.ToUpperInvariant()}");
+            RefreshInitiative(e.Combatant);
             return Task.CompletedTask;
         });
 

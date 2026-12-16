@@ -1058,6 +1058,7 @@ public partial class WorldController : Node3D
             EndCombat(finished, hero, byCombatant);
         };
         _combat.Portraits = portraits;
+        _combat.HeroPortrait = Hero.Portrait;
         _combat.CardXp = definition => cardData.TryGetValue(definition, out CardResource? card) && _progress.Collection.Contains(card.Id)
             ? Isekai.Simulation.Progression.XpGauge.Fill(_progress.Card(card.Id).Xp, _progress.Rules.CardLevelThresholds)
             : null;

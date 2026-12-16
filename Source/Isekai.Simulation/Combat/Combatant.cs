@@ -27,6 +27,36 @@ public sealed class Combatant
         Ai = ai;
     }
 
+    // Copie pour un aperçu (§7.10). Le coup préparé est recopié à part (sa cible doit être la copie).
+    private Combatant(Combatant source)
+    {
+        Id = source.Id;
+        Name = source.Name;
+        DefinitionId = source.DefinitionId;
+        Team = source.Team;
+        Level = source.Level;
+        MaxHp = source.MaxHp;
+        Hp = source.Hp;
+        HasFled = source.HasFled;
+        BaseDecisionPoints = source.BaseDecisionPoints;
+        DecisionPoints = source.DecisionPoints;
+        FreeSteps = source.FreeSteps;
+        KeptDecisionPoints = source.KeptDecisionPoints;
+        CarriedDecisionPoints = source.CarriedDecisionPoints;
+        Block = source.Block;
+        Position = source.Position;
+        StepsMoved = source.StepsMoved;
+        Cards = new CardPiles(source.Cards);
+        IsFleeing = source.IsFleeing;
+        IsLeader = source.IsLeader;
+        MoraleShift = source.MoraleShift;
+        IsShaken = source.IsShaken;
+        Ai = source.Ai;
+    }
+
+    /// <summary>Copie indépendante de l'état (sans le coup préparé).</summary>
+    internal Combatant CloneForPreview() => new(this);
+
     public int Id { get; }
 
     public string Name { get; }

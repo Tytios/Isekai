@@ -118,6 +118,51 @@ public sealed class CombatSession
         AdvanceTurn();
     }
 
+    // ───────────────────────────── Aperçu (§7.10) ─────────────────────────────
+
+    /// <summary>
+    /// Copie du combat pour composer un tour sans rien changer au vrai : le joueur y essaie sa
+    /// file d'actions, et l'interface lit le résultat exact (PV, parade, position, PD).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// La copie a son propre bus d'événements (l'écran ne les anime pas) et un hasard fixe :
+    /// rien de ce qui se joue pendant le tour du joueur ne dépend du hasard qu'on cacherait
+    /// (la pioche n'a lieu qu'au début d'un tour).
+    /// </para>
+    /// <para>
+    /// Fin de tour dans la copie : le tour ne passe pas au suivant (<see cref="PreviewTurnOver"/>),
+    /// sinon l'aperçu dévoilerait le début du tour des monstres.
+    /// </para>
+    /// </remarks>
+    public CombatSession CreatePreview()
+    {
+        var copies = _combatants.ToDictionary(c => c, c => c.CloneForPreview());
+        foreach ((Combatant original, Combatant copy) in copies)
+        {
+            if (original.Prepared is { } strike)
+            {
+                // Le journal des cartes du vrai combat ne doit pas être touché par l'aperçu.
+                copy.Prepared = strike with { Target = copies[strike.Target], Use = null };
+            }
+        }
+
+        return new CombatSession(Arena, _combatants.Select(c => copies[c]), Rules, new SeededRandom(0))
+        {
+            _currentIndex = _currentIndex,
+            Round = Round,
+            Outcome = Outcome,
+            WinningTeam = WinningTeam,
+            IsPreview = true,
+        };
+    }
+
+    /// <summary>Copie créée par <see cref="CreatePreview"/>.</summary>
+    public bool IsPreview { get; private init; }
+
+    /// <summary>Dans un aperçu : le tour composé est terminé (fin de tour, fuite, carte qui finit le tour).</summary>
+    public bool PreviewTurnOver { get; private set; }
+
     // ───────────────────────────── Requêtes ─────────────────────────────
 
     /// <summary>Adversaires encore sur le terrain.</summary>
@@ -324,6 +369,12 @@ public sealed class CombatSession
         combatant.CarriedDecisionPoints = Math.Min(Math.Max(0, combatant.DecisionPoints), combatant.KeptDecisionPoints);
         combatant.DecisionPoints = 0;
         combatant.FreeSteps = 0;
+        if (IsPreview)
+        {
+            PreviewTurnOver = true;
+            return true;
+        }
+
         AdvanceTurn();
         return true;
     }
@@ -419,7 +470,7 @@ public sealed class CombatSession
 
     // ───────────────────────────── Déroulement ─────────────────────────────
 
-    private bool IsTurnOf(Combatant combatant) => !IsOver && Current == combatant && combatant.IsActive;
+    private bool IsTurnOf(Combatant combatant) => !IsOver && !PreviewTurnOver && Current == combatant && combatant.IsActive;
 
     /// <summary>Passe au prochain combattant encore en jeu et commence son tour.</summary>
     private void AdvanceTurn()

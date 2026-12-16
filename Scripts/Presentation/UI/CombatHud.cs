@@ -92,6 +92,7 @@ public partial class CombatHud : CanvasLayer
         root.AddChild(BuildHeroPanel());
         root.AddChild(BuildBanner());
         root.AddChild(BuildTimer());
+        root.AddChild(BuildInitiativeBar());
         root.AddChild(BuildEnemyPanel());
         root.AddChild(BuildHandArea());
         root.AddChild(BuildActions());
@@ -105,6 +106,8 @@ public partial class CombatHud : CanvasLayer
     public void ShowExploration()
     {
         _banner.Visible = false;
+        _initiativeBar.Visible = false;
+        _planBar.Visible = false;
         _timer.Visible = false;
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
@@ -121,7 +124,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = true;
         _hand.GetParent<Control>().Visible = true;
         _combatActions.Visible = true;
-        _controls.Text = "CLIC OU GLISSER : CARTE VERS SA CIBLE   ·   CLIC : CASE POUR MARCHER   ·   CLIC DROIT : ANNULER   ·   ZQSD : CAMÉRA   ·   ESPACE : FIN DU TOUR";
+        _controls.Text = "CLIC OU GLISSER : CARTE VERS SA CIBLE   ·   CLIC : CASE POUR MARCHER   ·   CLIC DROIT : ANNULER LA DERNIÈRE ACTION   ·   ZQSD : CAMÉRA   ·   ESPACE : VALIDER LE TOUR";
         _dpLabel.Visible = true;
     }
 
@@ -479,7 +482,7 @@ public partial class CombatHud : CanvasLayer
     {
         var area = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.End };
         area.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
-        area.OffsetTop = -CardHeight - 104;
+        area.OffsetTop = -CardHeight - 168;
         area.OffsetBottom = -58;
         area.GrowHorizontal = Control.GrowDirection.Both;
         area.AddThemeConstantOverride("separation", 10);
@@ -497,6 +500,7 @@ public partial class CombatHud : CanvasLayer
         _hand.CardDragStarted += card => CardDragStarted?.Invoke(card);
         _hand.CardDropped += (card, position) => CardDropped?.Invoke(card, position);
         area.AddChild(_hint);
+        area.AddChild(BuildPlanBar());
         area.AddChild(_hand);
         return area;
     }
