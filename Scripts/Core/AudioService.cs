@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Isekai.Simulation.Feel;
 
 namespace Isekai.Core;
 
@@ -37,6 +38,15 @@ public sealed class AudioService : IGameService
     private readonly Dictionary<UiSound, (AudioStream Stream, float VolumeDb)> _streams = new();
     private int _next;
 
+    // Sons de combat synthétisés (§4.1) : quelques variantes par son, jouées avec une hauteur
+    // légèrement aléatoire pour qu'un même coup ne sonne jamais deux fois pareil.
+    private const int CombatVariants = 3;
+    private const int CombatPlayerCount = 8;
+    private readonly Dictionary<CombatSound, List<AudioStreamWav>> _combatStreams = new();
+    private readonly List<AudioStreamPlayer> _combatPlayers = new();
+    private readonly RandomNumberGenerator _random = new();
+    private int _nextCombat;
+
     /// <param name="host">Nœud sous lequel placer les lecteurs (le <see cref="Game"/>).</param>
     public AudioService(Node host) => _host = host;
 
@@ -52,6 +62,24 @@ public sealed class AudioService : IGameService
             {
                 Log.Warning(LogCategory, $"Son introuvable : {file}");
             }
+        }
+
+        foreach (CombatSound sound in System.Enum.GetValues<CombatSound>())
+        {
+            var variants = new List<AudioStreamWav>();
+            for (int seed = 1; seed <= CombatVariants; seed++)
+            {
+                variants.Add(ToStream(SoundSynth.Make(sound, seed)));
+            }
+
+            _combatStreams[sound] = variants;
+        }
+
+        for (int i = 0; i < CombatPlayerCount; i++)
+        {
+            var player = new AudioStreamPlayer { Name = $"CombatSound{i}" };
+            _host.AddChild(player);
+            _combatPlayers.Add(player);
         }
 
         for (int i = 0; i < PlayerCount; i++)
@@ -78,6 +106,45 @@ public sealed class AudioService : IGameService
         player.Play();
     }
 
+    /// <summary>Joue un son de combat : variante et hauteur tirées au hasard.</summary>
+    /// <param name="sound">Son à jouer.</param>
+    /// <param name="volumeDb">Volume (plus fort pour les gros coups).</param>
+    /// <param name="pitch">Hauteur de base (plus grave pour les grosses créatures).</param>
+    public void PlayCombat(CombatSound sound, float volumeDb = -6f, float pitch = 1f)
+    {
+        if (!_combatStreams.TryGetValue(sound, out List<AudioStreamWav>? variants) || _combatPlayers.Count == 0)
+        {
+            return;
+        }
+
+        AudioStreamPlayer player = _combatPlayers[_nextCombat];
+        _nextCombat = (_nextCombat + 1) % _combatPlayers.Count;
+        player.Stream = variants[_random.RandiRange(0, variants.Count - 1)];
+        player.VolumeDb = volumeDb;
+        player.PitchScale = pitch * _random.RandfRange(0.92f, 1.08f);
+        player.Play();
+    }
+
+    /// <summary>Convertit des échantillons (-1 à 1) en flux audio 16 bits mono.</summary>
+    private static AudioStreamWav ToStream(float[] samples)
+    {
+        var bytes = new byte[samples.Length * 2];
+        for (int i = 0; i < samples.Length; i++)
+        {
+            short value = (short)Mathf.Clamp(samples[i] * short.MaxValue, short.MinValue, short.MaxValue);
+            bytes[i * 2] = (byte)(value & 0xFF);
+            bytes[i * 2 + 1] = (byte)((value >> 8) & 0xFF);
+        }
+
+        return new AudioStreamWav
+        {
+            Format = AudioStreamWav.FormatEnum.Format16Bits,
+            MixRate = SoundSynth.SampleRate,
+            Stereo = false,
+            Data = bytes,
+        };
+    }
+
     public void Update(double delta)
     {
     }
@@ -85,6 +152,8 @@ public sealed class AudioService : IGameService
     public void Shutdown()
     {
         _players.Clear();
+        _combatPlayers.Clear();
+        _combatStreams.Clear();
         _streams.Clear();
     }
 }

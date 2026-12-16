@@ -20,6 +20,8 @@ WalkAnimation = "Walk"
 HitAnimation = "Idle_HitReact_Left"
 DeathAnimation = "Death"
 LabelHeight = 2.4
+ImpactColor = Color(1, 0.55, 0.5, 1)
+SoundPitch = 0.75
 MaterialColors = {
 "Main": Color(0.16, 0.15, 0.18, 1),
 "Main_Light": Color(0.5, 0.5, 0.56, 1)

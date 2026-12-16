@@ -22,6 +22,7 @@ WalkAnimation = "Walk"
 HitAnimation = "Idle_HitReact_Left"
 DeathAnimation = "Death"
 LabelHeight = 1.6
+ImpactColor = Color(1, 0.72, 0.62, 1)
 
 [sub_resource type="Resource" id="loot_1"]
 script = ExtResource("7_loot")

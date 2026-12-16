@@ -19,6 +19,9 @@ WalkAnimation = "CharacterArmature|Walk"
 HitAnimation = "CharacterArmature|HitRecieve"
 DeathAnimation = "CharacterArmature|Death"
 LabelHeight = 1.5
+ImpactColor = Color(0.7, 0.4, 1, 1)
+Squishy = true
+SoundPitch = 0.95
 MaterialColors = {
 "Pink_Main": Color(0.5, 0.28, 0.72, 1),
 "Pink_Secondary": Color(0.42, 0.85, 0.36, 1)

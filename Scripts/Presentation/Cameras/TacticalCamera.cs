@@ -1,5 +1,6 @@
 using Godot;
 using Isekai.Core;
+using Isekai.Simulation.Feel;
 
 namespace Isekai.Presentation.Cameras;
 
@@ -51,6 +52,20 @@ public partial class TacticalCamera : Node3D
     /// <summary>Orientation horizontale de la caméra (radians), pour les déplacements relatifs à la vue.</summary>
     public float Yaw => Rotation.Y;
 
+    /// <summary>Décalage maximal de la caméra lors d'une secousse, en mètres (au zoom moyen).</summary>
+    [Export]
+    public float MaxShakeOffset { get; set; } = 0.45f;
+
+    /// <summary>Roulis maximal lors d'une secousse, en degrés.</summary>
+    [Export]
+    public float MaxShakeRollDegrees { get; set; } = 2.5f;
+
+    // Secousse (§4.1) : bruit lisse plutôt que valeurs au hasard, pour un tremblement « organique ».
+    // Le temps utilisé est le temps réel : la secousse continue pendant l'arrêt sur image.
+    private readonly Trauma _trauma = new();
+    private readonly FastNoiseLite _shakeNoise = new() { Frequency = 1f };
+    private ulong _lastShakeTicks;
+
     private Vector3 _targetPosition;
     private float _targetYaw;
     private float _targetDistance = 18f;
@@ -65,6 +80,9 @@ public partial class TacticalCamera : Node3D
 
     /// <summary>Change la distance de la caméra en douceur (vue large en exploration, serrée en combat).</summary>
     public void ZoomTo(float distance) => _targetDistance = Mathf.Clamp(distance, MinDistance, MaxDistance);
+
+    /// <summary>Secoue la caméra (0 à 1, s'additionne aux secousses en cours).</summary>
+    public void AddTrauma(float amount) => _trauma.Add(amount);
 
     /// <summary>Recentre doucement la caméra sur un point du sol.</summary>
     public void FocusOn(Vector3 point) => _targetPosition = new Vector3(point.X, Position.Y, point.Z);
@@ -128,6 +146,30 @@ public partial class TacticalCamera : Node3D
         Rotation = new Vector3(0f, Mathf.LerpAngle(Rotation.Y, _targetYaw, t), 0f);
         _distance = Mathf.Lerp(_distance, _targetDistance, t);
         ApplyZoom();
+        ApplyShake();
+    }
+
+    /// <summary>Décale la vue selon la secousse en cours (décalages de l'objectif et roulis).</summary>
+    private void ApplyShake()
+    {
+        ulong now = Time.GetTicksUsec();
+        double realDelta = _lastShakeTicks == 0 ? 0 : (now - _lastShakeTicks) / 1_000_000.0;
+        _lastShakeTicks = now;
+        _trauma.Decay(realDelta);
+
+        float shake = _trauma.Shake;
+        if (shake <= 0f)
+        {
+            Camera.HOffset = 0f;
+            Camera.VOffset = 0f;
+            return;
+        }
+
+        float time = now / 1_000_000f;
+        float scale = MaxShakeOffset * shake * (_distance / 18f);
+        Camera.HOffset = _shakeNoise.GetNoise2D(time * 14f, 0f) * scale;
+        Camera.VOffset = _shakeNoise.GetNoise2D(0f, time * 14f) * scale;
+        Camera.Rotation = new Vector3(Camera.Rotation.X, 0f, Mathf.DegToRad(MaxShakeRollDegrees) * shake * _shakeNoise.GetNoise2D(time * 14f, 50f));
     }
 
     /// <summary>Place la caméra : plus on dézoome, plus elle recule et plus elle regarde vers le bas.</summary>

@@ -5,11 +5,13 @@ using System.Threading.Tasks;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Presentation.Cameras;
 using Isekai.Presentation.UI;
 using Isekai.Presentation.World;
 using Isekai.Simulation.AI;
 using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
+using Isekai.Simulation.Feel;
 using Isekai.Simulation.Hex;
 
 namespace Isekai.Presentation.Combat;
@@ -40,9 +42,14 @@ public partial class CombatController : Node
 {
     private const string LogCategory = "Combat";
     private const float WalkSpeed = 3.4f;
-    private const double MonsterActionDelay = 0.35;
+    private const double MonsterActionDelay = 0.2;
+
+    // Pendant l'arrêt sur image, le temps du jeu tombe à cette fraction (presque figé).
+    private const double HitstopTimeScale = 0.04;
 
     private static readonly Color DamageColor = new(1f, 0.302f, 0.369f);
+    private static readonly Color HitColor = new(1f, 0.97f, 0.92f);
+    private static readonly Color PoisonColor = new(0.55f, 0.95f, 0.45f);
     private static readonly Color BlockColor = new(0.498f, 0.816f, 1f);
     private static readonly Color StatusColor = new(0.70f, 0.58f, 1f);
     private static readonly Color InfoColor = new(0.863f, 0.902f, 0.949f);
@@ -90,6 +97,21 @@ public partial class CombatController : Node
     // vérifier un combat complet automatiquement (captures, recherche de blocages).
     private readonly bool _autoplay = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--autoplay") >= 0;
 
+    // Ressenti (§4.1).
+    private TacticalCamera? _rig;
+    private double _baseTimeScale = 1;
+    private ulong _hitstopUntil;
+    private bool _nextHitHeavy;
+
+    /// <summary>Réglages du ressenti des coups (arrêt sur image, secousse), à donner avant <see cref="Begin"/>.</summary>
+    public ImpactTuning Feel { get; set; } = new();
+
+    /// <summary>Vitesse des animations de combat (1 = normale).</summary>
+    public double AnimationSpeed { get; set; } = 1.3;
+
+    /// <summary>Accélération supplémentaire du mode « combat rapide ».</summary>
+    public double FastSpeed { get; set; } = 2;
+
     /// <summary>Le combat est fini et le joueur a fermé l'avis de fin.</summary>
     public event Action<CombatSession>? Finished;
 
@@ -120,6 +142,8 @@ public partial class CombatController : Node
         _views = views;
         _cardData = cardData;
         _hero = session.Combatants.First(c => c.Ai is null);
+        _rig = camera.GetParentOrNull<TacticalCamera>();
+        _baseTimeScale = Engine.TimeScale;
 
         SubscribeToEvents();
         _hud.CardPressed += OnCardPressed;
@@ -254,6 +278,7 @@ public partial class CombatController : Node
 
     public override void _Process(double delta)
     {
+        UpdateTimeScale();
         if (_preparing)
         {
             HexCoord? cell = _grid.PickCell(_camera, GetViewport().GetMousePosition());
@@ -281,6 +306,13 @@ public partial class CombatController : Node
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
+        if (inputEvent.IsActionPressed(InputActions.CombatSpeed))
+        {
+            ToggleFastCombat();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (_preparing)
         {
             if (inputEvent is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && _hovered is { } chosen)
@@ -743,6 +775,7 @@ public partial class CombatController : Node
 
     private void Close()
     {
+        Engine.TimeScale = _baseTimeScale;
         foreach (IDisposable subscription in _subscriptions)
         {
             subscription.Dispose();
@@ -789,28 +822,48 @@ public partial class CombatController : Node
             }
 
             view.ShowFloatingText(e.Card.Name.ToUpperInvariant(), e.Card.Kind == CardKind.Status ? StatusColor : InfoColor);
+            if (e.Card.Kind == CardKind.Attack)
+            {
+                Game.Instance.Audio.PlayCombat(CombatSound.Swing, -14f, view.Visual.SoundPitch);
+            }
+
             return view.PlayAction(AnimationOf(e.Card, delayed: false), 0.5f);
         });
 
         _subscriptions.Add(_session.Events.Subscribe<DamageDealtEvent>(e =>
         {
-            int hpAfter = e.Target.Hp; // copie : l'état aura changé quand l'animation jouera
+            // Copies : l'état aura changé quand l'animation jouera.
+            int hpAfter = e.Target.Hp;
+            bool heavy = _nextHitHeavy || hpAfter <= 0;
+            _nextHitHeavy = false;
             _pending.Enqueue(async () =>
             {
                 UnitView view = _views[e.Target];
                 if (e.Damage > 0)
                 {
-                    view.PlayHit();
-                    view.ShowFloatingText($"-{e.Damage}", DamageColor);
+                    ImpactProfile impact = ImpactFeel.Of(e.Damage, e.Target.MaxHp, heavy, Feel);
+                    view.PlayImpact(_views[e.Source].GlobalPosition, impact.Severity);
+                    view.PopNumber(e.Damage.ToString(System.Globalization.CultureInfo.InvariantCulture), HitColor, impact.TextScale);
+                    CombatSound sound = view.Visual.Squishy ? CombatSound.Squish : heavy ? CombatSound.HeavyHit : CombatSound.Hit;
+                    Game.Instance.Audio.PlayCombat(sound, -9f + 7f * impact.Severity, view.Visual.SoundPitch);
+                    _rig?.AddTrauma(impact.Trauma);
+                    Hitstop(impact.Hitstop);
                 }
 
                 if (e.Blocked > 0)
                 {
-                    view.ShowFloatingText($"PARADE  -{e.Blocked}", BlockColor);
+                    view.PopNumber($"-{e.Blocked} PARADE", BlockColor, 0.8f);
+                    view.Flash(new Color(BlockColor, 0.6f), 0.2);
+                    Game.Instance.Audio.PlayCombat(CombatSound.Block, e.Damage > 0 ? -12f : -6f);
+                    if (e.Damage == 0)
+                    {
+                        _rig?.AddTrauma(0.12f * Feel.ShakeScale);
+                        Hitstop(Feel.MinHitstop);
+                    }
                 }
 
                 SetUnitLabel(e.Target, hpAfter);
-                await Wait(0.35);
+                await Wait(0.28);
             });
         }));
 
@@ -836,6 +889,8 @@ public partial class CombatController : Node
                 return Wait(0.6);
             }
 
+            _nextHitHeavy = true;
+            Game.Instance.Audio.PlayCombat(CombatSound.Swing, -10f, view.Visual.SoundPitch * 0.85f);
             view.FaceTowards(_views[e.Target].GlobalPosition);
             return view.PlayAction(AnimationOf(e.Card, delayed: true), 0.5f);
         });
@@ -855,14 +910,21 @@ public partial class CombatController : Node
 
         On<StatusDamageEvent>(e =>
         {
-            _views[e.Combatant].ShowFloatingText($"-{e.Damage}  {e.Card.Name.ToUpperInvariant()}", StatusColor);
-            return Wait(0.4);
+            UnitView poisoned = _views[e.Combatant];
+            poisoned.PopNumber(e.Damage.ToString(System.Globalization.CultureInfo.InvariantCulture), PoisonColor, 0.9f);
+            poisoned.ShowFloatingText(e.Card.Name.ToUpperInvariant(), PoisonColor);
+            poisoned.Flash(new Color(PoisonColor, 0.5f), 0.25);
+            return Wait(0.3);
         });
 
         On<CombatantDiedEvent>(e =>
         {
             Log.Info(LogCategory, $"{e.Combatant.Name} tombe.");
-            return _views[e.Combatant].Die();
+            UnitView fallen = _views[e.Combatant];
+            Game.Instance.Audio.PlayCombat(CombatSound.Fall, -6f, fallen.Visual.SoundPitch);
+            fallen.Burst(Vector3.Up, new Color(0.62f, 0.58f, 0.52f), 18, 2.2f);
+            _rig?.AddTrauma(0.25f * Feel.ShakeScale);
+            return fallen.Die();
         });
 
         On<FleeAttemptedEvent>(e =>
@@ -899,6 +961,49 @@ public partial class CombatController : Node
         => _cardData.TryGetValue(card, out CardResource? data)
             ? (delayed ? data.DelayedAnimationName : data.AnimationName)
             : string.Empty;
+
+
+    // ───────────────────────────── Ressenti : temps et vitesse (§4.1) ─────────────────────────────
+
+    /// <summary>Fige presque le jeu un court instant (temps réel), pour donner du poids à l'impact.</summary>
+    private void Hitstop(double seconds)
+    {
+        if (seconds <= 0)
+        {
+            return;
+        }
+
+        _hitstopUntil = Math.Max(_hitstopUntil, Time.GetTicksUsec() + (ulong)(seconds * 1_000_000));
+        UpdateTimeScale();
+    }
+
+    /// <summary>
+    /// Vitesse du jeu : normale quand le joueur a la main (le sablier compte en vraies secondes),
+    /// accélérée pendant les animations (réglage « Ressenti », plus le combat rapide), presque
+    /// figée pendant un arrêt sur image. Tout part de la vitesse de lancement (option de test).
+    /// </summary>
+    private void UpdateTimeScale()
+    {
+        double scale = _baseTimeScale;
+        if (Time.GetTicksUsec() < _hitstopUntil)
+        {
+            scale *= HitstopTimeScale;
+        }
+        else if (!_awaitingPlayer && !_preparing)
+        {
+            scale *= AnimationSpeed * (Game.Instance.Settings.FastCombat ? FastSpeed : 1);
+        }
+
+        Engine.TimeScale = scale;
+    }
+
+    private void ToggleFastCombat()
+    {
+        bool fast = !Game.Instance.Settings.FastCombat;
+        Game.Instance.Settings.SetFastCombat(fast);
+        Game.Instance.Audio.PlayUi(UiSound.Click);
+        _hud.Flash(fast ? "COMBAT RAPIDE" : "VITESSE NORMALE", fast ? "Animations accélérées. V pour revenir." : "V pour accélérer.", 1.2);
+    }
 
     private async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
 }

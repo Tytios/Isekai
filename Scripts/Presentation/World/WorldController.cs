@@ -1040,6 +1040,9 @@ public partial class WorldController : Node3D
             EndCombat(finished, hero, byCombatant);
         };
         _combat.Portraits = portraits;
+        _combat.Feel = Rules.ToImpactTuning(Game.Instance.Settings.ScreenShake);
+        _combat.AnimationSpeed = Rules.AnimationSpeed;
+        _combat.FastSpeed = Rules.FastSpeed;
         _combat.OutcomeDetails = finished => string.Join("\n", new[] { ApplyRewards(finished, hero), ApplyCombatFatigue(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
         List<HexCoord> startChoices = CombatArenaGenerator.StartChoices(arena, heroStart, monsterStarts, radius);
         _combat.Begin(session, _arenaGrid!, Camera, Hud, views, cardData, startChoices);

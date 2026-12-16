@@ -36,6 +36,10 @@ public partial class UnitView : Node3D
     private bool _isDead;
     private readonly System.Collections.Generic.List<BoneAttachment3D> _held = new();
     private Node3D? _model;
+    private Vector3 _modelRest;
+    private Tween? _knockTween;
+    private Tween? _flashTween;
+    private StandardMaterial3D? _flashMaterial;
 
     /// <summary>Crée la vue d'une unité à partir de son apparence en données.</summary>
     public static UnitView Create(UnitVisualResource visual, string name)
@@ -54,6 +58,7 @@ public partial class UnitView : Node3D
             model.Scale = Vector3.One * visual.Scale;
             AddChild(model);
             _model = model;
+            _modelRest = model.Position;
             _player = SetupAnimations(visual, model);
             AttachWeapon(visual, model);
             ApplyMaterialColors(visual, model);
@@ -162,6 +167,9 @@ public partial class UnitView : Node3D
         await Wait(clip.Length * waitFraction);
     }
 
+    /// <summary>Apparence en données (couleur des éclats, sons…).</summary>
+    public UnitVisualResource Visual => _visual;
+
     public void PlayHit()
     {
         if (_player is not null && !_isDead && _player.HasAnimation(_visual.HitAnimation))
@@ -169,6 +177,107 @@ public partial class UnitView : Node3D
             _player.Play(_visual.HitAnimation, customBlend: 0.08);
             ReturnToIdleAfter(_visual.HitAnimation, _player.GetAnimation(_visual.HitAnimation).Length);
         }
+    }
+
+    /// <summary>
+    /// Impact d'un coup (§4.1) : animation de coup reçu, flash blanc, recul du modèle à l'opposé
+    /// de l'attaquant, éclats. <paramref name="severity"/> (0 à 1) dose le tout.
+    /// </summary>
+    public void PlayImpact(Vector3 from, float severity)
+    {
+        PlayHit();
+        Flash(new Color(1f, 1f, 1f, 0.55f + 0.35f * severity), 0.16 + 0.1 * severity);
+
+        Vector3 away = GlobalPosition - from;
+        away.Y = 0f;
+        away = away.LengthSquared() > 0.0001f ? away.Normalized() : Vector3.Back;
+        if (_model is not null)
+        {
+            // Recul dans le repère du parent du modèle : on convertit la direction monde en locale.
+            Vector3 local = (GlobalTransform.Basis.Inverse() * away) * (0.18f + 0.3f * severity);
+            _knockTween?.Kill();
+            _model.Position = _modelRest;
+            _knockTween = _model.CreateTween();
+            _knockTween.TweenProperty(_model, "position", _modelRest + local, 0.05).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Quad);
+            _knockTween.TweenProperty(_model, "position", _modelRest, 0.22).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Back);
+        }
+
+        Burst(away, _visual.ImpactColor, 10 + (int)(22 * severity), 2.5f + 4f * severity);
+    }
+
+    /// <summary>Teinte brièvement tout le modèle (blanc à l'impact, doré pour une parade parfaite…).</summary>
+    public void Flash(Color color, double duration)
+    {
+        if (_model is null)
+        {
+            return;
+        }
+
+        // Un matériau « par-dessus » partagé par tous les maillages du modèle : un seul fondu à animer.
+        _flashMaterial ??= new StandardMaterial3D
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            BlendMode = BaseMaterial3D.BlendModeEnum.Add,
+        };
+        foreach (Node node in _model.FindChildren("*", nameof(MeshInstance3D), true, false))
+        {
+            ((MeshInstance3D)node).MaterialOverlay = _flashMaterial;
+        }
+
+        _flashTween?.Kill();
+        _flashMaterial.AlbedoColor = color;
+        _flashTween = CreateTween();
+        _flashTween.TweenProperty(_flashMaterial, "albedo_color:a", 0f, duration).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Quad);
+    }
+
+    /// <summary>Gerbe d'éclats à hauteur de poitrine (étincelles, gouttes…), qui se détruit seule.</summary>
+    public void Burst(Vector3 direction, Color color, int amount, float speed)
+    {
+        var particles = new CpuParticles3D
+        {
+            Emitting = false,
+            OneShot = true,
+            Amount = Mathf.Max(1, amount),
+            Lifetime = 0.5,
+            Explosiveness = 1f,
+            Direction = (direction + Vector3.Up * 0.8f).Normalized(),
+            Spread = 55f,
+            InitialVelocityMin = speed * 0.5f,
+            InitialVelocityMax = speed,
+            Gravity = new Vector3(0f, -12f, 0f),
+            ScaleAmountMin = 0.6f,
+            ScaleAmountMax = 1.4f,
+            ScaleAmountCurve = ShrinkCurve,
+            Mesh = ShardMesh,
+            Color = color,
+            Position = new Vector3(0f, _visual.LabelHeight * 0.45f, 0f),
+        };
+        AddChild(particles);
+        particles.Emitting = true;
+        GetTree().CreateTimer(1.0).Timeout += particles.QueueFree;
+    }
+
+    // Éclat : petit cube lumineux non éclairé, teinté par la couleur des particules.
+    private static readonly BoxMesh ShardMesh = new()
+    {
+        Size = new Vector3(0.07f, 0.07f, 0.07f),
+        Material = new StandardMaterial3D
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            VertexColorUseAsAlbedo = true,
+        },
+    };
+
+    // Les éclats rapetissent jusqu'à disparaître.
+    private static readonly Curve ShrinkCurve = MakeShrinkCurve();
+
+    private static Curve MakeShrinkCurve()
+    {
+        var curve = new Curve();
+        curve.AddPoint(new Vector2(0f, 1f));
+        curve.AddPoint(new Vector2(1f, 0f));
+        return curve;
     }
 
     /// <summary>Joue la mort et reste au sol.</summary>
@@ -218,6 +327,42 @@ public partial class UnitView : Node3D
         tween.TweenProperty(label, "position:y", label.Position.Y + FloatingTextRise, FloatingTextDuration).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
         tween.TweenProperty(label, "modulate:a", 0f, FloatingTextDuration * 0.5).SetDelay(FloatingTextDuration * 0.5);
         tween.Chain().TweenCallback(Callable.From(label.QueueFree));
+    }
+
+    /// <summary>
+    /// Chiffre de dégâts qui jaillit (§4.1) : il apparaît en grossissant d'un coup, part en arc de
+    /// côté, rebondit puis s'efface. <paramref name="scale"/> grossit les gros coups.
+    /// </summary>
+    public void PopNumber(string text, Color color, float scale = 1f)
+    {
+        var label = new Label3D
+        {
+            Text = text,
+            Position = new Vector3(0f, _visual.LabelHeight - 0.2f, 0f),
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            NoDepthTest = true,
+            FontSize = 80,
+            OutlineSize = 18,
+            PixelSize = 0.006f,
+            Modulate = color,
+            OutlineModulate = new Color(0.027f, 0.04f, 0.07f, 0.95f),
+            Scale = Vector3.One * 0.2f,
+        };
+        AddChild(label);
+
+        // Côté aléatoire : deux coups rapprochés ne se superposent pas.
+        float side = (float)GD.RandRange(-0.7, 0.7);
+        Vector3 start = label.Position;
+        Tween tween = label.CreateTween().SetParallel();
+        tween.TweenProperty(label, "scale", Vector3.One * 1.35f * scale, 0.09).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Back);
+        tween.Chain().TweenProperty(label, "scale", Vector3.One * scale, 0.14).SetEase(Tween.EaseType.Out);
+        tween.TweenProperty(label, "position:x", start.X + side, 0.75).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Quad);
+        // Monte vite puis retombe en rebondissant (arc).
+        Tween arc = label.CreateTween();
+        arc.TweenProperty(label, "position:y", start.Y + 0.7f, 0.22).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Quad);
+        arc.TweenProperty(label, "position:y", start.Y + 0.15f, 0.45).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Bounce);
+        arc.TweenProperty(label, "modulate:a", 0f, 0.35).SetDelay(0.25);
+        arc.TweenCallback(Callable.From(label.QueueFree));
     }
 
     /// <summary>Revient au repos à la fin d'une animation jouée une fois, si rien d'autre ne l'a remplacée.</summary>

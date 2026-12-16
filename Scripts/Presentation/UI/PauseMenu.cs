@@ -160,6 +160,22 @@ public partial class PauseMenu : CanvasLayer
         };
         box.AddChild(fullscreen);
 
+        var shake = new CheckButton { Text = "TREMBLEMENTS DE L'ÉCRAN", ButtonPressed = settings.ScreenShake > 0f, FocusMode = Control.FocusModeEnum.None };
+        shake.Toggled += on =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            settings.SetScreenShake(on ? 1f : 0f);
+        };
+        box.AddChild(shake);
+
+        var fast = new CheckButton { Text = "COMBAT RAPIDE  (V)", ButtonPressed = settings.FastCombat, FocusMode = Control.FocusModeEnum.None };
+        fast.Toggled += on =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            settings.SetFastCombat(on);
+        };
+        box.AddChild(fast);
+
         AddButton(box, "RETOUR", () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Cancel);

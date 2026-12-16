@@ -31,6 +31,7 @@ public static class InputActions
     public const string Cancel = "cancel";
     public const string EndTurn = "end_turn";
     public const string Bag = "bag";
+    public const string CombatSpeed = "combat_speed";
 
     /// <summary>Crée les actions manquantes avec leurs touches par défaut.</summary>
     public static void RegisterDefaults()
@@ -53,6 +54,9 @@ public static class InputActions
 
         // I (ou Tab) : ouvrir le sac en exploration (consommables, kit de campement).
         AddKeyAction(Bag, Key.I, Key.Tab);
+
+        // V : combat rapide (accélère les animations, §4.1).
+        AddKeyAction(CombatSpeed, Key.V);
     }
 
     private static void AddKeyAction(string action, params Key[] physicalKeys)

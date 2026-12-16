@@ -49,6 +49,19 @@ public partial class UnitVisualResource : Resource
     [Export]
     public string WeaponBone { get; set; } = "handslot.r";
 
+    /// <summary>Couleur des éclats à l'impact d'un coup (étincelles, gouttes de gelée…), §4.1.</summary>
+    [ExportGroup("Ressenti")]
+    [Export]
+    public Color ImpactColor { get; set; } = new(1f, 0.93f, 0.78f);
+
+    /// <summary>Corps mou (gelée) : son d'impact « humide » au lieu d'un choc.</summary>
+    [Export]
+    public bool Squishy { get; set; }
+
+    /// <summary>Hauteur des sons de la créature (moins de 1 = plus grave, pour les grosses bêtes).</summary>
+    [Export(PropertyHint.Range, "0.5,2,0.05")]
+    public float SoundPitch { get; set; } = 1f;
+
     /// <summary>Hauteur de l'étiquette (nom, PV) au-dessus de l'unité, en mètres.</summary>
     [Export]
     public float LabelHeight { get; set; } = 2.6f;

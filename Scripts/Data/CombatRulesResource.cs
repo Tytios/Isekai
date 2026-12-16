@@ -67,6 +67,48 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "5,300,1,suffix:s")]
     public float MaxTurnSeconds { get; set; } = 60f;
 
+    // ───── Ressenti (notes de conception §4.1) : réglages de l'affichage, pas des règles. ─────
+
+    /// <summary>Arrêt sur image d'un petit coup.</summary>
+    [ExportGroup("Ressenti")]
+    [Export(PropertyHint.Range, "0,0.3,0.005,suffix:s")]
+    public float MinHitstop { get; set; } = 0.05f;
+
+    /// <summary>Arrêt sur image d'un coup énorme.</summary>
+    [Export(PropertyHint.Range, "0,0.3,0.005,suffix:s")]
+    public float MaxHitstop { get; set; } = 0.11f;
+
+    /// <summary>Secousse de caméra d'un petit coup (0 à 1).</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")]
+    public float MinShake { get; set; } = 0.18f;
+
+    /// <summary>Secousse de caméra d'un coup énorme (0 à 1).</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")]
+    public float MaxShake { get; set; } = 0.75f;
+
+    /// <summary>Part des PV de la cible qui donne l'effet maximal.</summary>
+    [Export(PropertyHint.Range, "0.05,1,0.05")]
+    public float FullImpactRatio { get; set; } = 0.4f;
+
+    /// <summary>Vitesse de jeu des animations de combat (1 = normale).</summary>
+    [Export(PropertyHint.Range, "0.5,3,0.05")]
+    public float AnimationSpeed { get; set; } = 1.3f;
+
+    /// <summary>Vitesse en mode « combat rapide » (touche V ou option), en plus de la précédente.</summary>
+    [Export(PropertyHint.Range, "1,4,0.1")]
+    public float FastSpeed { get; set; } = 2f;
+
+    /// <summary>Réglages du ressenti d'un coup, avec l'intensité des tremblements choisie par le joueur.</summary>
+    public Isekai.Simulation.Feel.ImpactTuning ToImpactTuning(float shakeScale) => new()
+    {
+        MinHitstop = MinHitstop,
+        MaxHitstop = System.Math.Max(MinHitstop, MaxHitstop),
+        MinTrauma = MinShake,
+        MaxTrauma = System.Math.Max(MinShake, MaxShake),
+        FullImpactRatio = FullImpactRatio,
+        ShakeScale = shakeScale,
+    };
+
     public CombatRules ToRules() => new()
     {
         HandSize = HandSize,

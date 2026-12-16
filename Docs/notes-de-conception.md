@@ -239,7 +239,7 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
   - Un raté ne fait perdre que le bonus, jamais l'action déjà validée.
   - Les enchaînements sont des **données** (`.tres`) : une suite de cartes ou de familles, la fenêtre de temps, le coup offert. L'auteur peut en créer sans code.
   - Les QTE restent **rares et courts**, pour ne pas devenir une corvée.
-  - **Déblocage, recommandation de Claude (à valider)** :
+  - **Déblocage, validé le 16/12/2026** :
     - un enchaînement de base par arme, disponible dès le départ, pour apprendre la mécanique ;
     - les autres se débloquent par l'XP des cartes (ex. niveau 3 de Revers) ou par une branche d'évolution (§7.2), ce qui donne du sens à la progression ;
     - quelques enchaînements cachés se découvrent en jouant, comme Estoc plongeant.
@@ -371,7 +371,7 @@ Les lieux habités ne sont plus une simple interface : on y entre et on s'y prom
   - **Tours de 30 secondes « façon sablier »** : chaque joueur dispose de 30 s par tour ; les secondes non utilisées sont reportées sur ses tours suivants (jouer vite fait gagner du temps de réflexion pour plus tard). Temps épuisé = fin du tour automatique.
   - Plafond du report (décidé) : 1 minute au plus par tour.
   - Prototype en solo (en place) : préparation de 30 s (case de départ au choix parmi la case prévue et ses voisines, pas au contact d'un ennemi), sablier de 30 s par tour avec report plafonné à 1 min. Le temps ne coule que quand le joueur a la main (pas pendant les animations ni le tour des monstres). Réglages dans `Data/combat_rules.tres`.
-  - **Recommandation de Claude (16/12/2026, à valider) : planification simultanée.** Les deux joueurs composent leur file d'actions (§7.10) **en même temps**, et chacun voit en direct le fantôme et la file de l'autre.
+  - **Décidé le 16/12/2026 : planification simultanée.** Les deux joueurs composent leur file d'actions (§7.10) **en même temps**, et chacun voit en direct le fantôme et la file de l'autre.
     - Le tour se joue quand les deux ont validé ou quand le sablier est vide.
     - La résolution alterne les actions selon l'initiative ; un aperçu indique si deux actions se gênent (même case visée, cible déjà morte).
     - Pourquoi : on n'attend jamais l'autre, et on peut se coordonner (« je l'immobilise, tu frappes »). C'est le défaut majeur du tour par tour à plusieurs qui disparaît.
@@ -416,7 +416,7 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 
 **Mise à jour du 16/12/2026 : priorités retenues par l'auteur**, dans cet ordre :
 
-1. Ressenti (§4.1) : arrêt sur image, tremblement, chiffres de dégâts, particules, sons, rythme accéléré.
+1. Ressenti (§4.1) : arrêt sur image, tremblement, chiffres de dégâts, particules, sons, rythme accéléré. **Première version faite le 16/12/2026** : réglages dans `Data/combat_rules.tres` (groupe « Ressenti ») et dans l'apparence de chaque monstre (couleur des éclats, corps mou, hauteur des sons) ; sons synthétisés en attendant de vrais enregistrements ; touche V = combat rapide ; options « tremblements » et « combat rapide » dans la pause. Pas encore fait : monstres qui jouent en même temps.
 2. Cartes vivantes, jauge d'XP partout, écran Deck (§7.12).
 3. File d'actions avec fantôme, aperçu exact et barre d'initiative (§7.10), testée seule avant la suite.
 4. Parade et esquive pendant le tour ennemi, puis enchaînements offensifs (§7.11).

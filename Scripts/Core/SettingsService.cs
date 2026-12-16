@@ -22,6 +22,12 @@ public sealed class SettingsService : IGameService
 
     public bool Fullscreen { get; private set; }
 
+    /// <summary>Intensité des tremblements de caméra (0 = aucun, confort ; 1 = normal).</summary>
+    public float ScreenShake { get; private set; } = 1f;
+
+    /// <summary>Combat rapide : animations accélérées (touche V en combat).</summary>
+    public bool FastCombat { get; private set; }
+
     public void Initialize()
     {
         var file = new ConfigFile();
@@ -29,6 +35,8 @@ public sealed class SettingsService : IGameService
         {
             MasterVolume = Mathf.Clamp((float)file.GetValue(Section, "master_volume", MasterVolume), 0f, 1f);
             Fullscreen = (bool)file.GetValue(Section, "fullscreen", Fullscreen);
+            ScreenShake = Mathf.Clamp((float)file.GetValue(Section, "screen_shake", ScreenShake), 0f, 1f);
+            FastCombat = (bool)file.GetValue(Section, "fast_combat", FastCombat);
         }
 
         ApplyVolume();
@@ -54,6 +62,18 @@ public sealed class SettingsService : IGameService
         Save();
     }
 
+    public void SetScreenShake(float scale)
+    {
+        ScreenShake = Mathf.Clamp(scale, 0f, 1f);
+        Save();
+    }
+
+    public void SetFastCombat(bool fast)
+    {
+        FastCombat = fast;
+        Save();
+    }
+
     public void Update(double delta)
     {
     }
@@ -73,6 +93,8 @@ public sealed class SettingsService : IGameService
         var file = new ConfigFile();
         file.SetValue(Section, "master_volume", MasterVolume);
         file.SetValue(Section, "fullscreen", Fullscreen);
+        file.SetValue(Section, "screen_shake", ScreenShake);
+        file.SetValue(Section, "fast_combat", FastCombat);
         if (file.Save(FilePath) != Error.Ok)
         {
             Log.Warning(LogCategory, $"Impossible d'enregistrer {FilePath}.");
