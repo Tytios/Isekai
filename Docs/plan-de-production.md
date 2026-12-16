@@ -139,6 +139,24 @@ du loup agrandi et assombri), le Limon venimeux (slime recoloré) et trois habit
 sont en place. Leurs illustrations (cartes, objets) sont générées avec FLUX.2 [klein]. À remplacer par
 tes modèles quand tu le souhaites : un loup alpha, un arc, un bouclier, les PNJ du village.
 
+### Ajouts du 16/12/2026 : dynamisme et village visitable
+
+Voir les notes de conception §4.1, §7.10 à §7.12 et §11.1. Rien n'est bloquant : Claude commence avec des
+effets générés dans Godot et des ressources libres (CC0), à remplacer quand tu veux.
+
+- **Effets visuels (VFX)** : impact d'arme, étincelles de parade, poussière de pas et de charge, éclaboussure
+  de slime, poison, montée de niveau de carte. Claude les fait avec les particules de Godot ; des textures
+  d'effets CC0 (Kenney Particle Pack) peuvent suffire.
+- **Sons (SFX)** : coups (3 à 4 variantes par arme), impacts sur chair, bois et métal, cris de monstres,
+  parade réussie et parfaite, sons des cartes (survol, jouée, refusée). Packs CC0 en attendant mieux.
+- **Animations du héros** : une **parade** et une **esquive** courtes (réaction en temps réel), et des gestes
+  d'attaque avec un temps d'armement lisible chez les monstres (le joueur apprend leur rythme pour parer).
+- **Village visitable** : le hameau devient une scène à part. Il faut :
+  - un plan de village (place, rues, 4 à 6 bâtiments) ;
+  - des intérieurs simples : auberge, guilde ;
+  - les animations de routine des habitants (marcher, parler, travailler, s'asseoir, dormir), déjà prévues
+    plus haut.
+
 ## Étape 3 : monde ouvert et multijoueur (prévisionnel)
 
 - 1 à 2 nouveaux biomes, chacun ≈ étape 1 en volume (tuiles + décor + 2 à 3 monstres).

@@ -1,6 +1,6 @@
 # Futur Jeu : notes de conception
 
-Document vivant. Mis à jour au fil des échanges. Dernière mise à jour : 10 décembre 2026.
+Document vivant. Mis à jour au fil des échanges. Dernière mise à jour : 16 décembre 2026.
 Voir aussi : `plan-de-production.md` pour les assets à créer.
 
 ## 1. Vision
@@ -32,6 +32,24 @@ Inspirations revendiquées : Dofus et Waven (combat tactique au tour par tour, s
 - **Combat** : tour par tour, instancié localement (voir §8 et §12). Toujours joué : pas de victoire automatique, même contre un monstre beaucoup plus faible (décidé, voir §7.9).
 - **Boucle de jeu** : prendre des quêtes à la guilde, se préparer et se reposer en lieu sûr (deck, équipement, fatigue) → partir en exploration → choisir ses combats → revenir ou camper pour récupérer, s'adapter et rendre ses quêtes.
 - Note technique : le GridMap de Godot est carré. Il faudra une grille hexagonale 3D maison (coordonnées axiales ou cubiques, pathfinding A* sur hexagones).
+
+### 4.1 Ressenti et dynamisme, le « juice » (décidé le 16/12/2026)
+
+Constat de l'auteur : le jeu est trop mou. Il manque de réponse immédiate, surtout en combat. Chaque action doit être lisible et satisfaisante.
+
+- **Impact d'un coup**, à empiler :
+  - arrêt sur image (hitstop) de 60 à 100 ms ;
+  - tremblement de caméra proportionnel aux dégâts (un coup préparé ou un critique secoue plus fort) ;
+  - flash blanc et léger recul de la cible ;
+  - chiffres de dégâts qui jaillissent et rebondissent, avec des couleurs distinctes (dégâts, bloc absorbé, poison) ;
+  - particules d'impact : étincelles, poussière, gouttes de slime.
+- **Sons (SFX)** : chaque coup superpose attaque, impact et cri, avec une légère variation de hauteur à chaque fois pour ne jamais sonner pareil.
+- **Rythme** :
+  - animations de base plus rapides ;
+  - les monstres qui ne se gênent pas jouent en même temps ;
+  - option de vitesse ×2.
+- **Exploration** : la marche lente (§4) contribue à l'impression de mollesse. Piste à trancher plus tard : déplacement plus rapide sur les zones déjà explorées, ou course qui coûte de l'endurance.
+- Tous les réglages sont des données (intensité du tremblement, durée de l'arrêt sur image, vitesse), avec une option pour réduire les tremblements (confort).
 
 ## 5. Monde et rendu (décidé)
 
@@ -195,6 +213,51 @@ Remplacé par les cartes de compétence rares. Pourrait revenir plus tard sous u
 - **Effet sur le monde (décidé)** : en exploration, un monstre au moral très bas évite le joueur (un slime niveau 1 fuit un joueur niveau 10).
 - **Pas de victoire automatique (décidé)** : même avec un écart énorme, le combat se joue. Sinon, on farmerait trop vite les monstres et le butin de bas niveau, et donc les quêtes de bas niveau de la guilde. Le moral rend ces combats rapides, la faible XP et la fatigue les rendent peu rentables.
 
+### 7.10 Déroulement du tour : file d'actions, fantôme et validation (décidé le 16/12/2026)
+
+Le tour ne s'exécute plus action par action : le joueur **compose** son tour, puis le **valide**.
+
+- Chaque action (déplacement, carte) s'ajoute à une **file**, affichée dans une barre en bas de l'écran avec le coût en PD cumulé. On peut retirer ou réordonner une action tant que le tour n'est pas validé.
+- **Fantôme** : le déplacement prévu montre un héros fantôme à sa case d'arrivée. Les actions suivantes partent de cette position.
+- **Aperçu exact** : la simulation étant pure, le jeu calcule le résultat de la file sur une copie du combat : PV restants des cibles, bloc, case d'arrivée.
+  - Le hasard reste caché : la pioche, et les réactions ennemies qui ne sont pas encore annoncées.
+  - Les intentions ennemies déjà affichées (§9) restent visibles comme aujourd'hui.
+- **Validation** (Espace ou bouton) : la file se joue, avec animations, effets (§4.1) et réactions en temps réel (§7.11).
+- En haut de l'écran, une **barre d'initiative** montre l'ordre des tours (héros, alliés, monstres), comme dans Dofus. Ce n'est pas la même barre que la file d'actions.
+- Le sablier de 30 s (§12) s'applique à la composition du tour. La résolution ne consomme pas de temps.
+
+### 7.11 Réactions en temps réel, inspiration Clair Obscur (décidé le 16/12/2026)
+
+But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pendant le tour de l'ennemi.
+
+- **Défense (décidé)** : pendant les attaques ennemies, une fenêtre de **parade** ou d'**esquive** s'ouvre au moment de l'impact (anneau qui se resserre, un seul appui).
+  - Réussie : dégâts réduits.
+  - Parfaite : dégâts annulés, et petite contre-attaque.
+  - Ratée : dégâts normaux, sans autre punition.
+  - Les monstres annoncent leurs attaques avec un geste lisible : le rythme de leur animation se lit et s'apprend.
+- **Enchaînements offensifs** : certaines suites de cartes dans la file déclenchent un QTE qui offre un coup gratuit. Exemple : Coup droit puis Revers de la lame → « Taille finale ».
+  - Un raté ne fait perdre que le bonus, jamais l'action déjà validée.
+  - Les enchaînements sont des **données** (`.tres`) : une suite de cartes ou de familles, la fenêtre de temps, le coup offert. L'auteur peut en créer sans code.
+  - Les QTE restent **rares et courts**, pour ne pas devenir une corvée.
+  - **Déblocage, recommandation de Claude (à valider)** :
+    - un enchaînement de base par arme, disponible dès le départ, pour apprendre la mécanique ;
+    - les autres se débloquent par l'XP des cartes (ex. niveau 3 de Revers) ou par une branche d'évolution (§7.2), ce qui donne du sens à la progression ;
+    - quelques enchaînements cachés se découvrent en jouant, comme Estoc plongeant.
+- **Accessibilité** : option « fenêtres larges », ou « réactions automatiques » (réussite simple assurée, jamais parfaite).
+- **Multijoueur** : chaque QTE se joue sur la machine du joueur concerné, qui n'envoie que le résultat (pas de souci de latence).
+
+### 7.12 Lisibilité des cartes et de la progression (décidé le 16/12/2026)
+
+- **Main vivante**, à la Slay the Spire :
+  - cartes en éventail ;
+  - la carte survolée grossit, se soulève et écarte ses voisines ;
+  - on glisse la carte vers sa cible, avec une flèche courbe ;
+  - la carte jouée s'envole vers la file d'actions ;
+  - une carte trop chère est grisée et tremble si on insiste.
+- **XP visible partout** : une jauge d'XP sur chaque carte (main, deck, collection). En fin de combat, gain animé : « +12 XP », la jauge se remplit, éclat à la montée de niveau.
+- **Écran Deck** (touche dédiée) : consultable partout, en lecture seule hors du feu de camp. La règle « on compose son deck au feu de camp » (§7.1) ne change pas, mais on voit toujours ses cartes, leur niveau et leurs évolutions.
+- Le feu de camp, où l'on compose le deck, doit être plus visible et expliqué : l'auteur ne l'avait pas trouvé.
+
 ## 8. Engagement, terrain de combat et fuite
 
 ### 8.1 Engagement et terrain (décidé)
@@ -283,6 +346,15 @@ Grandes lignes posées, détails à venir.
   - Routines : emplois du temps et IA classique, pas de modèle de langage.
 - Les aventuriers PNJ sont un cas particulier : ils ont un niveau, un deck et une progression, simulés par le serveur.
 
+### 11.1 Villes et hameaux visitables (décidé le 16/12/2026)
+
+Les lieux habités ne sont plus une simple interface : on y entre et on s'y promène.
+
+- **Scène à part**, chargée en entrant dans le village, et sans dalles : déplacement libre (clavier, ou clic au sol avec un maillage de navigation).
+- **Interactions dans le monde** : « E : parler » aux habitants, tableau de la guilde à lire sur le mur, étal du marchand, lit de l'auberge, maître d'entraînement. Les menus actuels restent, mais on les ouvre depuis un objet ou un personnage.
+- Les **emplois du temps** des habitants (déjà simulés) deviennent visibles : ils marchent entre l'auberge, le marché, le puits et leur maison, et dorment la nuit.
+- **Ordre** : d'abord un seul hameau très soigné (le Hameau de la Croisée), avec les modèles KayKit en attendant ceux de l'auteur. On généralise ensuite.
+
 ## 12. Multijoueur et monde persistant
 
 - Jouable à 2 sur serveur dédié.
@@ -299,7 +371,10 @@ Grandes lignes posées, détails à venir.
   - **Tours de 30 secondes « façon sablier »** : chaque joueur dispose de 30 s par tour ; les secondes non utilisées sont reportées sur ses tours suivants (jouer vite fait gagner du temps de réflexion pour plus tard). Temps épuisé = fin du tour automatique.
   - Plafond du report (décidé) : 1 minute au plus par tour.
   - Prototype en solo (en place) : préparation de 30 s (case de départ au choix parmi la case prévue et ses voisines, pas au contact d'un ennemi), sablier de 30 s par tour avec report plafonné à 1 min. Le temps ne coule que quand le joueur a la main (pas pendant les animations ni le tour des monstres). Réglages dans `Data/combat_rules.tres`.
-  - À préciser : si les deux joueurs jouent en même temps ou chacun son tour.
+  - **Recommandation de Claude (16/12/2026, à valider) : planification simultanée.** Les deux joueurs composent leur file d'actions (§7.10) **en même temps**, et chacun voit en direct le fantôme et la file de l'autre.
+    - Le tour se joue quand les deux ont validé ou quand le sablier est vide.
+    - La résolution alterne les actions selon l'initiative ; un aperçu indique si deux actions se gênent (même case visée, cible déjà morte).
+    - Pourquoi : on n'attend jamais l'autre, et on peut se coordonner (« je l'immobilise, tu frappes »). C'est le défaut majeur du tour par tour à plusieurs qui disparaît.
 - **Univers persistant qui vit tout seul.**
   - Sur le serveur dédié, le monde tourne en continu : PNJ, groupes d'aventuriers, économie, monstres, saisons, quêtes.
   - En solo, le monde ne tourne que quand le jeu est lancé. Solution : une simulation de rattrapage au chargement.
@@ -338,6 +413,16 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 - Guilde et groupes d'aventuriers : voir §10.
 
 ## 14. Prochaine étape proposée
+
+**Mise à jour du 16/12/2026 : priorités retenues par l'auteur**, dans cet ordre :
+
+1. Ressenti (§4.1) : arrêt sur image, tremblement, chiffres de dégâts, particules, sons, rythme accéléré.
+2. Cartes vivantes, jauge d'XP partout, écran Deck (§7.12).
+3. File d'actions avec fantôme, aperçu exact et barre d'initiative (§7.10), testée seule avant la suite.
+4. Parade et esquive pendant le tour ennemi, puis enchaînements offensifs (§7.11).
+5. Hameau visitable (§11.1).
+
+*Étape d'origine (vertical slice, en grande partie réalisée) :*
 
 Une petite version jouable (vertical slice) : quelques chunks hexagonaux 3D avec brouillard de guerre, un petit lieu sûr (feu de camp où composer son deck et se reposer), le héros qui se déplace lentement en temps réel, deux types de monstres placés par le serveur local avec une vraie IA et une perception (aggro, évitement si moral bas), un combat au tour par tour sur une carte tirée de la grande dalle où il éclate, avec Points de Décision, deck de 3 cartes choisies parmi les 6 de l'épée, main de 6, cases de fuite, moral plafonné selon l'écart de niveau, et une barre de fatigue avec ses paliers.
 

@@ -76,6 +76,28 @@ projet). Variantes disponibles : `TitleLabel`, `HeaderLabel`, `NoticeLabel`, `Mu
   (à choisir), disparition seule après quelques secondes.
 - Pas d'animation gratuite : chaque mouvement annonce une information.
 
+### 5.1 Combat et cartes (16/12/2026, voir notes de conception §4.1, §7.10 à §7.12)
+
+« Pas d'animation gratuite » ne veut pas dire « figé » : en combat, chaque action doit répondre
+tout de suite.
+
+- **Cartes en main** :
+  - éventail légèrement courbé ;
+  - au survol : la carte se soulève et grossit (≈ ×1,25 en 0,08 s), ses voisines s'écartent ;
+  - au glisser : flèche courbe Bleu d'éveil jusqu'à la cible ;
+  - jouée : elle file vers la barre d'actions ;
+  - trop chère : grisée, petit tremblement si on insiste.
+- **Jauge d'XP** : fin trait Bleu d'éveil en bas de chaque carte. Elle se remplit en douceur en fin
+  de combat, et la carte éclate de lumière quand elle monte de niveau.
+- **Fantôme** : silhouette du héros en Bleu d'éveil translucide (≈ 40 %), contour lumineux.
+- **Barre d'actions** (bas) et **barre d'initiative** (haut) : vignettes hexagonales, fenêtres
+  système de la charte.
+- **Impact** : arrêt sur image bref, tremblement de caméra, flash blanc de la cible. Chiffres de
+  dégâts en Exo 2 gras, qui jaillissent et retombent : blanc pour les dégâts, Bleu d'éveil pour le
+  bloc, vert pour le poison, or pour un coup parfait.
+- **QTE** (parade, esquive, enchaînement) : anneau Bleu d'éveil qui se resserre sur la cible ; cercle
+  doré au moment parfait ; mention « PARFAIT » brève, à la façon d'une notification système.
+
 ## 6. Le monde 3D
 
 - Les modèles KayKit et Quaternius restent **colorés et lisibles** : c'est le monde « réel ».
