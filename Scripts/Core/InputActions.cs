@@ -33,6 +33,7 @@ public static class InputActions
     public const string Bag = "bag";
     public const string CombatSpeed = "combat_speed";
     public const string Deck = "deck";
+    public const string React = "react";
 
     /// <summary>Crée les actions manquantes avec leurs touches par défaut.</summary>
     public static void RegisterDefaults()
@@ -61,6 +62,9 @@ public static class InputActions
 
         // C : consulter son deck et l'XP de ses cartes (§7.12).
         AddKeyAction(Deck, Key.C);
+
+        // Espace (ou F) : parer au moment de l'impact pendant une attaque ennemie (§7.11).
+        AddKeyAction(React, Key.Space, Key.F);
     }
 
     private static void AddKeyAction(string action, params Key[] physicalKeys)

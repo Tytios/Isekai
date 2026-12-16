@@ -75,6 +75,13 @@ public partial class PauseMenu : CanvasLayer
         _resumeButton.GrabFocus();
     }
 
+    /// <summary>Ouvre directement la page des options (outil de capture « --pause=options »).</summary>
+    public void OpenOptions()
+    {
+        Open();
+        ShowPage(options: true);
+    }
+
     public void Close()
     {
         if (!Visible)
@@ -175,6 +182,22 @@ public partial class PauseMenu : CanvasLayer
             settings.SetFastCombat(on);
         };
         box.AddChild(fast);
+
+        var wide = new CheckButton { Text = "PARADE : FENÊTRES LARGES", ButtonPressed = settings.WideReactionWindows, FocusMode = Control.FocusModeEnum.None };
+        wide.Toggled += on =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            settings.SetWideReactionWindows(on);
+        };
+        box.AddChild(wide);
+
+        var auto = new CheckButton { Text = "PARADE AUTOMATIQUE (JAMAIS PARFAITE)", ButtonPressed = settings.AutoReactions, FocusMode = Control.FocusModeEnum.None };
+        auto.Toggled += on =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            settings.SetAutoReactions(on);
+        };
+        box.AddChild(auto);
 
         AddButton(box, "RETOUR", () =>
         {

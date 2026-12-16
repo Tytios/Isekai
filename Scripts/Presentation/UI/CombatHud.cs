@@ -97,6 +97,8 @@ public partial class CombatHud : CanvasLayer
         root.AddChild(BuildHandArea());
         root.AddChild(BuildActions());
         root.AddChild(BuildControlsHint());
+        Reaction = new ReactionRing { Name = "Reaction" };
+        root.AddChild(Reaction);
         root.AddChild(BuildNotice());
 
         ShowExploration();
@@ -482,8 +484,8 @@ public partial class CombatHud : CanvasLayer
     {
         var area = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.End };
         area.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
-        area.OffsetTop = -CardHeight - 168;
-        area.OffsetBottom = -58;
+        area.OffsetTop = HandAreaTop;
+        area.OffsetBottom = HandAreaBottom;
         area.GrowHorizontal = Control.GrowDirection.Both;
         area.AddThemeConstantOverride("separation", 10);
 

@@ -60,7 +60,8 @@ Ou à la main :
 | `--host` | Partie à deux : héberge (port UDP 24680) |
 | `--join=127.0.0.1` | Partie à deux : rejoint l'hôte à cette adresse (`adresse:port` possible) |
 | `--coop` | Développement : ouvre la fenêtre « À deux » du menu principal |
-| `--pause` | Développement : ouvre le menu de pause dès l'arrivée en exploration |
+| `--pause` | Développement : ouvre le menu de pause dès l'arrivée en exploration (`--pause=options` : page des options) |
+| `--react=perfect` | Développement : pare seul en combat (`perfect`, `parry` ou `miss`) pour vérifier la parade en temps réel |
 | `--credits` | Développement : ouvre l'écran de crédits du menu principal |
 
 ## Tests

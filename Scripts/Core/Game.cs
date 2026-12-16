@@ -128,13 +128,14 @@ public partial class Game : Node
             return;
         }
 
-        GetTree().CreateTimer(delaySeconds).Timeout += () =>
+        // En temps réel : le combat accélère le temps du jeu pendant les animations.
+        GetTree().CreateTimer(delaySeconds, processAlways: true, processInPhysics: false, ignoreTimeScale: true).Timeout += () =>
         {
             Image image = GetViewport().GetTexture().GetImage();
             Error error = image.SavePng(path);
             if (error == Error.Ok)
             {
-                Log.Info(LogCategory, $"Capture enregistrée : {path}");
+                Log.Info(LogCategory, $"Capture enregistrée : {path} (t={Time.GetTicksMsec()} ms)");
             }
             else
             {

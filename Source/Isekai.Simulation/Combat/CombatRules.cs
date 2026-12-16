@@ -53,6 +53,12 @@ public sealed record CombatRules
     /// <summary>Temps maximal d'un tour, report des secondes non utilisées compris.</summary>
     public double MaxTurnSeconds { get; init; } = 60;
 
+    /// <summary>Part des dégâts encaissée après une parade réussie (§7.11 : 0,5 = moitié).</summary>
+    public float ParryDamageFactor { get; init; } = 0.5f;
+
+    /// <summary>Dégâts de la contre-attaque après une parade parfaite.</summary>
+    public int PerfectCounterDamage { get; init; } = 2;
+
     /// <summary>
     /// Modificateur de moral d'un combattant de niveau <paramref name="ownLevel"/> face à un
     /// adversaire de niveau <paramref name="opponentLevel"/>, plafonné.

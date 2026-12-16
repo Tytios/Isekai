@@ -828,6 +828,10 @@ public partial class WorldController : Node3D
         {
             Callable.From(_pauseMenu.Open).CallDeferred();
         }
+        else if (args.Contains("--pause=options"))
+        {
+            Callable.From(_pauseMenu.OpenOptions).CallDeferred();
+        }
     }
 
     /// <summary>Le héros est dans un lieu sûr, camp ou village (§7.1 : hors de portée des monstres).</summary>
@@ -1064,6 +1068,7 @@ public partial class WorldController : Node3D
             : null;
         _combat.CardGains = () => _lastCardGains;
         _combat.Feel = Rules.ToImpactTuning(Game.Instance.Settings.ScreenShake);
+        _combat.Defense = Rules.ToDefenseTuning();
         _combat.AnimationSpeed = Rules.AnimationSpeed;
         _combat.FastSpeed = Rules.FastSpeed;
         _combat.OutcomeDetails = finished => string.Join("\n", new[] { ApplyRewards(finished, hero), ApplyCombatFatigue(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));

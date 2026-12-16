@@ -167,6 +167,10 @@ public partial class UnitView : Node3D
         await Wait(clip.Length * waitFraction);
     }
 
+    /// <summary>Durée d'une animation d'action (0 si elle n'existe pas), pour caler la parade sur l'impact.</summary>
+    public float ActionLength(string animation)
+        => _player is not null && !string.IsNullOrEmpty(animation) && _player.HasAnimation(animation) ? (float)_player.GetAnimation(animation).Length : 0f;
+
     /// <summary>Apparence en données (couleur des éclats, sons…).</summary>
     public UnitVisualResource Visual => _visual;
 

@@ -331,6 +331,11 @@ public sealed class CombatSession
         finally
         {
             _activeUse = null;
+            // Une réaction prévue pour une carte qui n'a finalement pas frappé ne traîne pas.
+            if (target is not null)
+            {
+                target.PendingDefense = DefenseOutcome.None;
+            }
         }
 
         if (definition.EndsTurn)
@@ -381,6 +386,12 @@ public sealed class CombatSession
 
     // ─────────────────── Opérations utilisées par les effets de cartes ───────────────────
 
+    /// <summary>
+    /// Réaction défensive du joueur (§7.11), décidée par l'interface juste avant l'attaque
+    /// ennemie : elle s'applique au prochain coup reçu d'un adversaire, puis disparaît.
+    /// </summary>
+    public void SetDefense(Combatant defender, DefenseOutcome outcome) => defender.PendingDefense = outcome;
+
     /// <summary>Inflige des dégâts : moral, puis parade, puis PV.</summary>
     public void DealDamage(Combatant source, Combatant target, int amount, bool ignoresBlock = false)
     {
@@ -390,6 +401,19 @@ public sealed class CombatSession
         }
 
         int damage = PreviewDamage(source, target, amount);
+        DefenseOutcome defense = ConsumeDefense(source, target);
+        if (defense != DefenseOutcome.None)
+        {
+            int kept = defense switch
+            {
+                DefenseOutcome.Perfect => 0,
+                DefenseOutcome.Parried => (int)MathF.Round(damage * Rules.ParryDamageFactor),
+                _ => damage,
+            };
+            Events.Publish(new DefenseResolvedEvent(target, source, defense, damage - kept));
+            damage = kept;
+        }
+
         int blocked = ignoresBlock ? 0 : Math.Min(target.Block, damage);
         target.Block -= blocked;
         damage -= blocked;
@@ -413,6 +437,26 @@ public sealed class CombatSession
         {
             Kill(target);
         }
+
+        // Parade parfaite : le défenseur riposte aussitôt (sa réaction est déjà consommée,
+        // la riposte ne peut donc pas être parée à son tour).
+        if (defense == DefenseOutcome.Perfect && target.IsActive && source.IsActive && Rules.PerfectCounterDamage > 0)
+        {
+            DealDamage(target, source, Rules.PerfectCounterDamage);
+        }
+    }
+
+    /// <summary>Réaction en attente du défenseur, si le coup vient d'un adversaire ; consommée.</summary>
+    private static DefenseOutcome ConsumeDefense(Combatant source, Combatant target)
+    {
+        if (source.Team == target.Team || target.PendingDefense == DefenseOutcome.None)
+        {
+            return DefenseOutcome.None;
+        }
+
+        DefenseOutcome outcome = target.PendingDefense;
+        target.PendingDefense = DefenseOutcome.None;
+        return outcome;
     }
 
     public void AddBlock(Combatant combatant, int amount)

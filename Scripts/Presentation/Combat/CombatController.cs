@@ -107,8 +107,19 @@ public partial class CombatController : Node
     private ulong _hitstopUntil;
     private bool _nextHitHeavy;
 
+    // Parade en temps réel (§7.11) : temps écoulé depuis l'annonce (temps du jeu), instant de
+    // l'impact, appui éventuel. L'animation d'attaque déjà jouée pendant la parade n'est pas rejouée.
+    private bool _defenseActive;
+    private double _defenseElapsed;
+    private ulong _defenseFrameTicks;
+    private double? _defensePress;
+    private Combatant? _skipAttackAnimationOf;
+
     /// <summary>Réglages du ressenti des coups (arrêt sur image, secousse), à donner avant <see cref="Begin"/>.</summary>
     public ImpactTuning Feel { get; set; } = new();
+
+    /// <summary>Fenêtres de la parade en temps réel (§7.11), à donner avant <see cref="Begin"/>.</summary>
+    public DefenseTuning Defense { get; set; } = new();
 
     /// <summary>Remplissage de la jauge d'XP d'une carte (0 à 1), ou <c>null</c> pour une carte sans XP (statut).</summary>
     public Func<CardDefinition, float?> CardXp { get; set; } = _ => null;
@@ -334,6 +345,14 @@ public partial class CombatController : Node
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
+        if (_defenseActive && inputEvent.IsActionPressed(InputActions.React))
+        {
+            // Instant exact de l'appui : temps de la dernière image + ce qui s'est écoulé depuis.
+            _defensePress ??= _defenseElapsed + (Time.GetTicksUsec() - _defenseFrameTicks) / 1_000_000.0 * Engine.TimeScale;
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (inputEvent.IsActionPressed(InputActions.CombatSpeed))
         {
             ToggleFastCombat();
@@ -409,6 +428,8 @@ public partial class CombatController : Node
         }
 
         _hud.SetPlan(Array.Empty<CombatHud.PlanSlot>(), 0, visible: false);
+        _hud.SetHint(string.Empty);
+        _hud.LowerHand(true);
         _grid.SetHighlight(null);
         _hud.SetActions(false, false);
         RefreshHand(interactive: false);
@@ -457,6 +478,11 @@ public partial class CombatController : Node
 
                 await Wait(MonsterActionDelay);
                 CombatDecision decision = MonsterBrain.Decide(_session, current);
+                if (IsParryable(current, decision))
+                {
+                    _session.SetDefense(_hero, await RunDefense(current, decision.Card!.Definition));
+                }
+
                 bool done = !MonsterBrain.Execute(_session, current, decision);
                 if ((done || ++_actionsThisTurn >= MonsterBrain.MaxActionsPerTurn) && _session.Current == current && !_session.IsOver)
                 {
@@ -490,6 +516,7 @@ public partial class CombatController : Node
             _heroTurnDecisionPoints = _hero.DecisionPoints;
         }
 
+        _hud.LowerHand(false);
         // Nouveau tour : file vide, le fantôme part de la vraie position (§7.10).
         _plan = new TurnPlanner(_session, _hero);
         _awaitingPlayer = true;
@@ -1121,6 +1148,7 @@ public partial class CombatController : Node
         _hud.EndTurnPressed -= OnEndTurnPressed;
         _hud.FleePressed -= OnFleePressed;
         _hud.PlanSlotPressed -= OnPlanSlotPressed;
+        _hud.LowerHand(false);
         _ghost?.QueueFree();
         _ghost = null;
         _grid.SetZoneOverlay(Array.Empty<(HexCoord, Color)>());
@@ -1158,6 +1186,13 @@ public partial class CombatController : Node
             if (e.Target is not null)
             {
                 view.FaceTowards(_views[e.Target].GlobalPosition);
+            }
+
+            // L'attaque a déjà été jouée pendant la fenêtre de parade : le coup tombe tout de suite.
+            if (_skipAttackAnimationOf == e.Source)
+            {
+                _skipAttackAnimationOf = null;
+                return Task.CompletedTask;
             }
 
             view.ShowFloatingText(e.Card.Name.ToUpperInvariant(), e.Card.Kind == CardKind.Status ? StatusColor : InfoColor);
@@ -1205,6 +1240,33 @@ public partial class CombatController : Node
                 await Wait(0.28);
             });
         }));
+
+        On<DefenseResolvedEvent>(e =>
+        {
+            UnitView defender = _views[e.Defender];
+            switch (e.Outcome)
+            {
+                case DefenseOutcome.Perfect:
+                    defender.Flash(new Color(GoldColor, 0.75f), 0.3);
+                    defender.ShowFloatingText("RIPOSTE", GoldColor);
+                    defender.FaceTowards(_views[e.Attacker].GlobalPosition);
+                    Game.Instance.Audio.PlayCombat(CombatSound.Block, -3f, 1.25f);
+                    _rig?.AddTrauma(0.2f * Feel.ShakeScale);
+                    Hitstop(Feel.MaxHitstop);
+                    break;
+                case DefenseOutcome.Parried:
+                    defender.Flash(new Color(BlockColor, 0.6f), 0.2);
+                    if (e.Prevented > 0)
+                    {
+                        defender.PopNumber($"-{e.Prevented} PARÉ", BlockColor, 0.8f);
+                    }
+
+                    Game.Instance.Audio.PlayCombat(CombatSound.Block, -7f);
+                    break;
+            }
+
+            return Task.CompletedTask;
+        });
 
         On<BlockGainedEvent>(e =>
         {
@@ -1302,6 +1364,152 @@ public partial class CombatController : Node
             : string.Empty;
 
 
+    // ───────────────────────────── Parade en temps réel (§7.11) ─────────────────────────────
+
+    /// <summary>
+    /// L'attaque peut-elle être parée ? Un coup direct d'un ennemi sur le héros joué par un humain.
+    /// Les charges (le déplacement s'anime avant le coup) et les coups préparés (résolus en début
+    /// de tour, déjà annoncés et contrés par la parade des cartes) ne le sont pas.
+    /// </summary>
+    private bool IsParryable(Combatant attacker, CombatDecision decision)
+        => !_autoplay
+            && decision.Kind == CombatDecisionKind.PlayCard
+            && decision.Target == _hero
+            && attacker.Team != _hero.Team
+            && decision.Card is { } card
+            && card.Definition.Effects.OfType<DamageEffect>().Any()
+            && !card.Definition.Effects.OfType<ChargeEffect>().Any();
+
+    /// <summary>
+    /// Joue l'annonce de l'attaque et la fenêtre de parade : l'anneau se resserre sur le héros
+    /// pendant que le monstre frappe ; l'impact de l'animation tombe quand l'anneau touche le cercle.
+    /// </summary>
+    /// <returns>Le résultat, à donner à la simulation avant qu'elle n'applique le coup.</returns>
+    private async Task<DefenseOutcome> RunDefense(Combatant attacker, CardDefinition card)
+    {
+        // Les événements en attente (déplacement du monstre…) se jouent d'abord.
+        await PlayPendingEvents();
+        RefreshLabels();
+
+        SettingsService settings = Game.Instance.Settings;
+        UnitView view = _views[attacker];
+        UnitView heroView = _views[_hero];
+        view.FaceTowards(heroView.GlobalPosition);
+
+        // Option d'accessibilité : parade réussie d'office, jamais parfaite.
+        if (settings.AutoReactions)
+        {
+            return DefenseOutcome.Parried;
+        }
+
+        string animation = AnimationOf(card, delayed: false);
+        // L'impact est supposé à la moitié de l'animation d'attaque (comme pour les dégâts).
+        double impactInAnimation = view.ActionLength(animation) * 0.5;
+        double lead = Math.Max(Defense.LeadTime, impactInAnimation);
+        bool wide = settings.WideReactionWindows;
+        (double? demoOffset, bool demo) = DemoReaction();
+
+        ReactionRing ring = _hud.Reaction;
+        ring.Begin(wide);
+        view.Flash(new Color(DamageColor, 0.55f), 0.3);
+        view.ShowFloatingText("!", DamageColor);
+        Game.Instance.Audio.PlayUi(UiSound.Notice);
+
+        _defensePress = null;
+        _defenseElapsed = 0;
+        _defenseFrameTicks = Time.GetTicksUsec();
+        _defenseActive = true;
+        UpdateTimeScale();
+        bool attackStarted = false;
+        DefenseOutcome? outcome = null;
+
+        try
+        {
+            while (true)
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                _defenseElapsed += GetProcessDeltaTime();
+                _defenseFrameTicks = Time.GetTicksUsec();
+
+                if (!attackStarted && _defenseElapsed >= lead - impactInAnimation)
+                {
+                    attackStarted = true;
+                    _skipAttackAnimationOf = attacker;
+                    Game.Instance.Audio.PlayCombat(CombatSound.Swing, -14f, view.Visual.SoundPitch);
+                    _ = view.PlayAction(animation, 1f);
+                }
+
+                if (demo && _defensePress is null && demoOffset is { } offset && _defenseElapsed >= lead + offset)
+                {
+                    _defensePress = _defenseElapsed;
+                }
+
+                ring.Position = _camera.UnprojectPosition(heroView.GlobalPosition + Vector3.Up * 1.1f);
+                ring.Progress = (float)(_defenseElapsed / lead);
+
+                // Verdict dès l'appui (ou dès que la fenêtre est passée sans appui).
+                if (outcome is null && (_defensePress is not null || DefenseTiming.IsClosed(_defenseElapsed - lead, Defense, wide)))
+                {
+                    outcome = DefenseTiming.Grade(_defensePress - lead, Defense, wide);
+                    Log.Info(LogCategory, $"Parade contre {attacker.Name} : {outcome.Value} (écart {(_defensePress - lead)?.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) ?? "aucun appui"}, t={Time.GetTicksMsec()} ms).");
+                    ShowDefenseVerdict(ring, outcome.Value, _defensePress - lead);
+                }
+
+                // On attend l'impact pour rendre la main : les dégâts tombent avec le coup.
+                if (outcome is not null && _defenseElapsed >= lead)
+                {
+                    return outcome.Value;
+                }
+            }
+        }
+        finally
+        {
+            _defenseActive = false;
+            if (!attackStarted)
+            {
+                _skipAttackAnimationOf = null;
+            }
+        }
+    }
+
+    private static void ShowDefenseVerdict(ReactionRing ring, DefenseOutcome outcome, double? offset)
+    {
+        switch (outcome)
+        {
+            case DefenseOutcome.Perfect:
+                ring.ShowResult("PARADE PARFAITE !", GoldColor);
+                break;
+            case DefenseOutcome.Parried:
+                ring.ShowResult("PARÉ", BlockColor);
+                break;
+            default:
+                ring.ShowResult(offset is null ? "RATÉ" : offset < 0 ? "TROP TÔT" : "TROP TARD", InfoColor);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Option de développement « --react=perfect|parry|miss » : appuie seul, pile à l'impact,
+    /// un peu après, ou jamais (captures et vérification sans clavier).
+    /// </summary>
+    private static (double? Offset, bool Active) DemoReaction()
+    {
+        foreach (string arg in OS.GetCmdlineUserArgs())
+        {
+            switch (arg)
+            {
+                case "--react=perfect":
+                    return (0.0, true);
+                case "--react=parry":
+                    return (0.1, true);
+                case "--react=miss":
+                    return (null, true);
+            }
+        }
+
+        return (null, false);
+    }
+
     // ───────────────────────────── Ressenti : temps et vitesse (§4.1) ─────────────────────────────
 
     /// <summary>Fige presque le jeu un court instant (temps réel), pour donner du poids à l'impact.</summary>
@@ -1328,7 +1536,7 @@ public partial class CombatController : Node
         {
             scale *= HitstopTimeScale;
         }
-        else if (!_awaitingPlayer && !_preparing)
+        else if (!_awaitingPlayer && !_preparing && !_defenseActive)
         {
             scale *= AnimationSpeed * (Game.Instance.Settings.FastCombat ? FastSpeed : 1);
         }

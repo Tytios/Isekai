@@ -251,6 +251,12 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
     - les autres se débloquent par l'XP des cartes (ex. niveau 3 de Revers) ou par une branche d'évolution (§7.2), ce qui donne du sens à la progression ;
     - quelques enchaînements cachés se découvrent en jouant, comme Estoc plongeant.
 - **Accessibilité** : option « fenêtres larges », ou « réactions automatiques » (réussite simple assurée, jamais parfaite).
+- **Défense : choix de réalisation (16/12/2026, à valider)** :
+  - Une seule touche (Espace ou F) : « parade » et « esquive » ne font qu'un pour l'instant. Une esquive distincte (autre touche, déplacement d'une case) pourra venir avec les armes légères.
+  - L'anneau se resserre sur le héros pendant 0,8 s ; le coup de l'animation tombe quand il touche le cercle. Fenêtres : ±0,15 s parade, ±0,05 s parfaite (doublées avec « fenêtres larges »). Appuyer trop tôt est définitif : on ne peut pas marteler.
+  - Parade : moitié des dégâts. Parfaite : aucun dégât et riposte de 2. Tout est réglable dans `Data/combat_rules.tres` (groupe « Réactions »).
+  - Ne se parent pas : les charges (le déplacement s'anime avant le coup) et les coups préparés (annoncés un tour à l'avance : la carte Parade y répond).
+  - Pendant le tour des autres, la main s'abaisse pour dégager le terrain.
 - **Multijoueur** : chaque QTE se joue sur la machine du joueur concerné, qui n'envoie que le résultat (pas de souci de latence).
 
 ### 7.12 Lisibilité des cartes et de la progression (décidé le 16/12/2026)
@@ -426,7 +432,7 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 1. Ressenti (§4.1) : arrêt sur image, tremblement, chiffres de dégâts, particules, sons, rythme accéléré. **Première version faite le 16/12/2026** : réglages dans `Data/combat_rules.tres` (groupe « Ressenti ») et dans l'apparence de chaque monstre (couleur des éclats, corps mou, hauteur des sons) ; sons synthétisés en attendant de vrais enregistrements ; touche V = combat rapide ; options « tremblements » et « combat rapide » dans la pause. Pas encore fait : monstres qui jouent en même temps.
 2. Cartes vivantes, jauge d'XP partout, écran Deck (§7.12). **Faite le 16/12/2026** : main en éventail (survol, glisser vers la cible avec flèche courbe, carte jouée qui s'envole, carte trop chère qui tremble), jauge d'XP sur les cartes (main, camp, deck), gains animés dans l'avis de fin, écran Deck en consultation (touche C, en exploration). Pas encore : écran Deck pendant un combat.
 3. File d'actions avec fantôme, aperçu exact et barre d'initiative (§7.10), testée seule avant la suite. **Faite le 16/12/2026** : voir les choix en fin de §7.10. Pas encore : réordonner la file par glisser, aperçu des réactions ennemies (§7.11).
-4. Parade et esquive pendant le tour ennemi, puis enchaînements offensifs (§7.11).
+4. Parade et esquive pendant le tour ennemi, puis enchaînements offensifs (§7.11). **Parade faite le 16/12/2026** (voir §7.11). Reste : enchaînements offensifs.
 5. Hameau visitable (§11.1).
 
 *Étape d'origine (vertical slice, en grande partie réalisée) :*

@@ -28,6 +28,12 @@ public sealed class SettingsService : IGameService
     /// <summary>Combat rapide : animations accélérées (touche V en combat).</summary>
     public bool FastCombat { get; private set; }
 
+    /// <summary>Accessibilité (§7.11) : fenêtres de parade élargies.</summary>
+    public bool WideReactionWindows { get; private set; }
+
+    /// <summary>Accessibilité (§7.11) : parade réussie automatique, jamais parfaite.</summary>
+    public bool AutoReactions { get; private set; }
+
     public void Initialize()
     {
         var file = new ConfigFile();
@@ -37,6 +43,8 @@ public sealed class SettingsService : IGameService
             Fullscreen = (bool)file.GetValue(Section, "fullscreen", Fullscreen);
             ScreenShake = Mathf.Clamp((float)file.GetValue(Section, "screen_shake", ScreenShake), 0f, 1f);
             FastCombat = (bool)file.GetValue(Section, "fast_combat", FastCombat);
+            WideReactionWindows = (bool)file.GetValue(Section, "wide_reaction_windows", WideReactionWindows);
+            AutoReactions = (bool)file.GetValue(Section, "auto_reactions", AutoReactions);
         }
 
         ApplyVolume();
@@ -74,6 +82,18 @@ public sealed class SettingsService : IGameService
         Save();
     }
 
+    public void SetWideReactionWindows(bool wide)
+    {
+        WideReactionWindows = wide;
+        Save();
+    }
+
+    public void SetAutoReactions(bool auto)
+    {
+        AutoReactions = auto;
+        Save();
+    }
+
     public void Update(double delta)
     {
     }
@@ -95,6 +115,8 @@ public sealed class SettingsService : IGameService
         file.SetValue(Section, "fullscreen", Fullscreen);
         file.SetValue(Section, "screen_shake", ScreenShake);
         file.SetValue(Section, "fast_combat", FastCombat);
+        file.SetValue(Section, "wide_reaction_windows", WideReactionWindows);
+        file.SetValue(Section, "auto_reactions", AutoReactions);
         if (file.Save(FilePath) != Error.Ok)
         {
             Log.Warning(LogCategory, $"Impossible d'enregistrer {FilePath}.");

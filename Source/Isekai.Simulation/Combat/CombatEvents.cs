@@ -55,3 +55,6 @@ public readonly record struct CombatEndedEvent(CombatOutcome Outcome);
 /// <param name="Change">Variation (négative : il vacille).</param>
 /// <param name="Morale">Moral obtenu, plafonné.</param>
 public readonly record struct MoraleChangedEvent(Combatant Combatant, float Change, float Morale);
+
+/// <summary>Une réaction défensive en temps réel a joué (§7.11) : <paramref name="Prevented"/> dégâts évités.</summary>
+public readonly record struct DefenseResolvedEvent(Combatant Defender, Combatant Attacker, DefenseOutcome Outcome, int Prevented);

@@ -98,6 +98,40 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "1,4,0.1")]
     public float FastSpeed { get; set; } = 2f;
 
+    /// <summary>Part des dégâts encaissée après une parade réussie.</summary>
+    [ExportGroup("Réactions (parade en temps réel)")]
+    [Export(PropertyHint.Range, "0,1,0.05")]
+    public float ParryDamageFactor { get; set; } = 0.5f;
+
+    /// <summary>Dégâts de la riposte après une parade parfaite.</summary>
+    [Export(PropertyHint.Range, "0,10")]
+    public int PerfectCounterDamage { get; set; } = 2;
+
+    /// <summary>Durée de l'anneau qui se resserre avant l'impact.</summary>
+    [Export(PropertyHint.Range, "0.3,2,0.05,suffix:s")]
+    public double DefenseLeadTime { get; set; } = 0.8;
+
+    /// <summary>Tolérance d'une parade réussie autour de l'impact.</summary>
+    [Export(PropertyHint.Range, "0.02,0.5,0.01,suffix:s")]
+    public double ParryWindow { get; set; } = 0.15;
+
+    /// <summary>Tolérance d'une parade parfaite autour de l'impact.</summary>
+    [Export(PropertyHint.Range, "0.01,0.2,0.005,suffix:s")]
+    public double PerfectWindow { get; set; } = 0.05;
+
+    /// <summary>Multiplicateur des fenêtres avec l'option « fenêtres larges ».</summary>
+    [Export(PropertyHint.Range, "1,4,0.1")]
+    public double WideWindowMultiplier { get; set; } = 2;
+
+    /// <summary>Fenêtres de la parade en temps réel.</summary>
+    public DefenseTuning ToDefenseTuning() => new()
+    {
+        LeadTime = DefenseLeadTime,
+        ParryWindow = System.Math.Max(PerfectWindow, ParryWindow),
+        PerfectWindow = PerfectWindow,
+        WideMultiplier = WideWindowMultiplier,
+    };
+
     /// <summary>Réglages du ressenti d'un coup, avec l'intensité des tremblements choisie par le joueur.</summary>
     public Isekai.Simulation.Feel.ImpactTuning ToImpactTuning(float shakeScale) => new()
     {
@@ -126,5 +160,7 @@ public partial class CombatRulesResource : Resource
         PreparationSeconds = PreparationSeconds,
         TurnSeconds = TurnSeconds,
         MaxTurnSeconds = System.Math.Max(TurnSeconds, MaxTurnSeconds),
+        ParryDamageFactor = ParryDamageFactor,
+        PerfectCounterDamage = PerfectCounterDamage,
     };
 }

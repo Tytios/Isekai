@@ -111,6 +111,9 @@ public sealed class Combatant
     /// <summary>Coup préparé qui partira au début de son prochain tour.</summary>
     public PreparedStrike? Prepared { get; internal set; }
 
+    /// <summary>Réaction du joueur à l'attaque qui arrive (§7.11), consommée par le premier coup ennemi.</summary>
+    public DefenseOutcome PendingDefense { get; internal set; }
+
     /// <summary>A déclaré sa fuite et attend de voir s'il est touché.</summary>
     public bool IsFleeing { get; internal set; }
 

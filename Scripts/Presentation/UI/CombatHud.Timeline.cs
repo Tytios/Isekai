@@ -19,6 +19,9 @@ public partial class CombatHud
     private HBoxContainer _planBar = null!;
     private HBoxContainer _initiativeBar = null!;
 
+    /// <summary>Anneau de la parade en temps réel (§7.11), placé par le contrôleur de combat.</summary>
+    public ReactionRing Reaction { get; private set; } = null!;
+
     /// <summary>Une action de la file : titre court, vignette, coût et PD restants après elle.</summary>
     public sealed record PlanSlot(string Title, Texture2D? Art, int Cost, int PointsAfter, bool IsMove);
 
@@ -181,6 +184,34 @@ public partial class CombatHud
         tile.AddChild(stack);
         return tile;
     }
+
+    private Tween? _handTween;
+    private bool _handLowered;
+
+    /// <summary>
+    /// Abaisse la main (et la file) pendant le tour des autres : le terrain reste dégagé pour
+    /// lire les attaques ennemies et parer (§7.11). Elle remonte quand le joueur a la main.
+    /// </summary>
+    public void LowerHand(bool lowered)
+    {
+        if (lowered == _handLowered)
+        {
+            return;
+        }
+
+        _handLowered = lowered;
+        var area = _hand.GetParent<Control>();
+        // Cibles absolues (et non un décalage) : un aller-retour interrompu ne dérive pas.
+        float shift = lowered ? HandLowerOffset : 0f;
+        _handTween?.Kill();
+        _handTween = area.CreateTween().SetParallel();
+        _handTween.TweenProperty(area, "offset_top", HandAreaTop + shift, 0.25).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+        _handTween.TweenProperty(area, "offset_bottom", HandAreaBottom + shift, 0.25).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+    }
+
+    private const float HandLowerOffset = 190f;
+    private const float HandAreaTop = -CardHeight - 168;
+    private const float HandAreaBottom = -58;
 
     private Control BuildInitiativeBar()
     {
