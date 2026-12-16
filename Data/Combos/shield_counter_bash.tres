@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ComboResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ComboResource.cs" id="1_combo"]
+[ext_resource type="Resource" path="res://Data/Cards/shield_raise.tres" id="s1"]
+[ext_resource type="Resource" path="res://Data/Cards/shield_bash.tres" id="s2"]
+
+[resource]
+script = ExtResource("1_combo")
+Id = "shield_counter_bash"
+Name = "Contre-choc"
+Description = "Bouclier levé puis Coup de bouclier : on encaisse, on repousse."
+Sequence = [ExtResource("s1"), ExtResource("s2")]
+Damage = 2
+PerfectDamage = 4
+UnlockLevel = 0
+Hidden = false
+AnimationName = "Melee_Block_Attack"

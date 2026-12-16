@@ -78,6 +78,9 @@ public sealed record HeroSave
     /// <summary>Entraînements suivis au village. Absent des anciennes sauvegardes : aucun.</summary>
     public List<string> Training { get; init; } = new();
 
+    /// <summary>Enchaînements cachés déjà réussis (§7.11). Absent des anciennes sauvegardes : aucun.</summary>
+    public List<string> DiscoveredCombos { get; init; } = new();
+
     [JsonIgnore]
     public HexCoord Cell => new(CellQ, CellR);
 }
@@ -192,6 +195,7 @@ public static class SaveCodec
         Weapons = loadout?.Owned.Order(StringComparer.Ordinal).ToList(),
         MainHand = loadout?.MainHand?.Id,
         OffHand = loadout?.OffHand?.Id,
+        DiscoveredCombos = progress.DiscoveredCombos.Order(StringComparer.Ordinal).ToList(),
     };
 
     /// <summary>

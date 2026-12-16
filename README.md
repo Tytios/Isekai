@@ -61,7 +61,7 @@ Ou à la main :
 | `--join=127.0.0.1` | Partie à deux : rejoint l'hôte à cette adresse (`adresse:port` possible) |
 | `--coop` | Développement : ouvre la fenêtre « À deux » du menu principal |
 | `--pause` | Développement : ouvre le menu de pause dès l'arrivée en exploration (`--pause=options` : page des options) |
-| `--react=perfect` | Développement : pare seul en combat (`perfect`, `parry` ou `miss`) pour vérifier la parade en temps réel |
+| `--react=perfect` | Développement : réagit seul en combat (`perfect`, `parry` ou `miss`) pour vérifier la parade et les QTE d'enchaînement |
 | `--credits` | Développement : ouvre l'écran de crédits du menu principal |
 
 ## Tests
@@ -88,7 +88,7 @@ Isekai/
 │                              Town/ (guilde : quêtes et rang ; marchand, auberge, bourse)
 ├─ Tests/Isekai.Simulation.Tests/   Tests automatiques de la logique
 ├─ Scenes/                  Scènes Godot (.tscn)
-├─ Data/                    Données de jeu (.tres) : Cards/, Monsters/, Heroes/, Items/, Quests/, Villages/, combat_rules.tres,
+├─ Data/                    Données de jeu (.tres) : Cards/, Combos/, Monsters/, Heroes/, Items/, Quests/, Villages/, combat_rules.tres,
 │                            progression_rules.tres, fatigue_rules.tres
 ├─ Assets/                  Modèles, textures, musique, sons, polices, illustrations de cartes
 ├─ Libraries/               Bibliothèques tierces précompilées (Steamworks.NET)

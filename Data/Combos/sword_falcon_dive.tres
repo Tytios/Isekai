@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ComboResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ComboResource.cs" id="1_combo"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_thrust_plunging.tres" id="s1"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_straight_strike.tres" id="s2"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_thrust_plunging.tres" id="u1"]
+
+[resource]
+script = ExtResource("1_combo")
+Id = "sword_falcon_dive"
+Name = "Chute du faucon"
+Description = "Enchaînement caché : Estoc plongeant puis Coup droit."
+Sequence = [ExtResource("s1"), ExtResource("s2")]
+Damage = 4
+PerfectDamage = 7
+UnlockCard = ExtResource("u1")
+UnlockLevel = 1
+Hidden = true
+AnimationName = "Melee_1H_Attack_Jump_Chop"

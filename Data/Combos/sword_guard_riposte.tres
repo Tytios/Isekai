@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ComboResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ComboResource.cs" id="1_combo"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_parry.tres" id="s1"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_straight_strike.tres" id="s2"]
+
+[resource]
+script = ExtResource("1_combo")
+Id = "sword_guard_riposte"
+Name = "Garde et riposte"
+Description = "Parade puis Coup droit : on pare, on rend."
+Sequence = [ExtResource("s1"), ExtResource("s2")]
+Damage = 2
+PerfectDamage = 4
+UnlockLevel = 0
+Hidden = false
+AnimationName = "Melee_1H_Attack_Stab"

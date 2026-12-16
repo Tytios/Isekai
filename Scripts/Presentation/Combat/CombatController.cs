@@ -84,6 +84,9 @@ public partial class CombatController : Node
     private bool _awaitingPlayer;
     private CardInstance? _selected;
     private TurnPlanner? _plan;
+
+    // File validée en cours d'exécution : jouée action par action, pour placer les QTE d'enchaînement.
+    private TurnPlanner? _runningPlan;
     private UnitView? _ghost;
     private HexCoord? _hovered;
     private Dictionary<HexCoord, int> _reachable = new();
@@ -120,6 +123,15 @@ public partial class CombatController : Node
 
     /// <summary>Fenêtres de la parade en temps réel (§7.11), à donner avant <see cref="Begin"/>.</summary>
     public DefenseTuning Defense { get; set; } = new();
+
+    /// <summary>Enchaînements du héros et leurs ressources (animation du coup offert), §7.11.</summary>
+    public IReadOnlyDictionary<ComboDefinition, ComboResource> ComboData { get; set; } = new Dictionary<ComboDefinition, ComboResource>();
+
+    /// <summary>L'enchaînement peut-il s'afficher dans la file ? (un caché : une fois découvert).</summary>
+    public Func<ComboDefinition, bool> ComboKnown { get; set; } = c => !c.Hidden;
+
+    /// <summary>Note un enchaînement réussi ; vrai si c'est une découverte (enchaînement caché).</summary>
+    public Func<ComboDefinition, bool> DiscoverCombo { get; set; } = _ => false;
 
     /// <summary>Remplissage de la jauge d'XP d'une carte (0 à 1), ou <c>null</c> pour une carte sans XP (statut).</summary>
     public Func<CardDefinition, float?> CardXp { get; set; } = _ => null;
@@ -441,6 +453,12 @@ public partial class CombatController : Node
                 await PlayPendingEvents();
                 RefreshLabels();
 
+                if (_runningPlan is { } running)
+                {
+                    await PlayNextPlannedAction(running);
+                    continue;
+                }
+
                 if (_session.IsOver)
                 {
                     _clock.EndTurn();
@@ -516,6 +534,7 @@ public partial class CombatController : Node
             _heroTurnDecisionPoints = _hero.DecisionPoints;
         }
 
+        Log.Info(LogCategory, $"À toi de jouer (t={Time.GetTicksMsec()} ms).");
         _hud.LowerHand(false);
         // Nouveau tour : file vide, le fantôme part de la vraie position (§7.10).
         _plan = new TurnPlanner(_session, _hero);
@@ -557,6 +576,21 @@ public partial class CombatController : Node
         if (spot is { } cell && cell != _hero.Position)
         {
             plan.TryAddMove(cell);
+        }
+
+        // Un enchaînement connu d'abord, si la main le permet (pour voir son QTE).
+        foreach (ComboDefinition combo in _hero.Combos)
+        {
+            List<CardInstance?> sequence = combo.Sequence.Select(id => plan.Ghost.Cards.Hand.FirstOrDefault(c => c.Definition.Id == id)).ToList();
+            if (sequence.All(c => c is not null) && sequence.Distinct().Count() == sequence.Count)
+            {
+                foreach (CardInstance card in sequence.OfType<CardInstance>())
+                {
+                    plan.TryAddCard(card, card.Definition.Targeting == CardTargeting.Self ? null : enemy);
+                }
+
+                break;
+            }
         }
 
         foreach (CardInstance card in plan.Ghost.Cards.Hand.ToList())
@@ -695,12 +729,10 @@ public partial class CombatController : Node
             return;
         }
 
-        TurnPlanner plan = _plan;
+        // La boucle principale joue la file action par action (QTE d'enchaînement entre deux).
+        _runningPlan = _plan;
         _plan = null;
         _selected = null;
-        int count = plan.Actions.Count;
-        int played = plan.Execute();
-        Log.Info(LogCategory, $"Tour validé : {played}/{count} action(s) jouée(s).");
         Pump();
     }
 
@@ -756,7 +788,7 @@ public partial class CombatController : Node
             slots.Add(action switch
             {
                 PlannedMove move => new CombatHud.PlanSlot($"MARCHE · {move.Path.Count}", null, move.Cost, points, true),
-                PlannedCard card => new CombatHud.PlanSlot(card.Card.Definition.Name.ToUpperInvariant(), ArtOf(card.Card.Definition), card.Cost, points, false),
+                PlannedCard card => new CombatHud.PlanSlot(card.Card.Definition.Name.ToUpperInvariant(), ArtOf(card.Card.Definition), card.Cost, points, false, card.Combo is { } combo && ComboKnown(combo) ? combo.Name.ToUpperInvariant() : null),
                 _ => new CombatHud.PlanSlot("FUITE", null, 0, points, true),
             });
         }
@@ -1151,6 +1183,7 @@ public partial class CombatController : Node
         _hud.LowerHand(false);
         _ghost?.QueueFree();
         _ghost = null;
+        _runningPlan = null;
         _grid.SetZoneOverlay(Array.Empty<(HexCoord, Color)>());
         _grid.SetHintOverlay(Array.Empty<(HexCoord, Color)>());
         // Les étiquettes PV au-dessus des têtes ne servent qu'en combat.
@@ -1240,6 +1273,9 @@ public partial class CombatController : Node
                 await Wait(0.28);
             });
         }));
+
+        // Enchaînement parfait : le coup offert frappe comme un coup lourd (secousse, arrêt sur image).
+        _subscriptions.Add(_session.Events.Subscribe<ComboResolvedEvent>(e => _nextHitHeavy |= e.Outcome == ComboOutcome.Perfect));
 
         On<DefenseResolvedEvent>(e =>
         {
@@ -1391,37 +1427,56 @@ public partial class CombatController : Node
         await PlayPendingEvents();
         RefreshLabels();
 
-        SettingsService settings = Game.Instance.Settings;
         UnitView view = _views[attacker];
-        UnitView heroView = _views[_hero];
-        view.FaceTowards(heroView.GlobalPosition);
+        view.FaceTowards(_views[_hero].GlobalPosition);
 
         // Option d'accessibilité : parade réussie d'office, jamais parfaite.
-        if (settings.AutoReactions)
+        if (Game.Instance.Settings.AutoReactions)
         {
             return DefenseOutcome.Parried;
         }
 
-        string animation = AnimationOf(card, delayed: false);
-        // L'impact est supposé à la moitié de l'animation d'attaque (comme pour les dégâts).
-        double impactInAnimation = view.ActionLength(animation) * 0.5;
-        double lead = Math.Max(Defense.LeadTime, impactInAnimation);
-        bool wide = settings.WideReactionWindows;
-        (double? demoOffset, bool demo) = DemoReaction();
-
-        ReactionRing ring = _hud.Reaction;
-        ring.Begin(wide);
         view.Flash(new Color(DamageColor, 0.55f), 0.3);
         view.ShowFloatingText("!", DamageColor);
         Game.Instance.Audio.PlayUi(UiSound.Notice);
 
+        DefenseOutcome outcome = DefenseOutcome.Missed;
+        await RunReactionRing(view, AnimationOf(card, delayed: false), _views[_hero], attacker, offset =>
+        {
+            outcome = DefenseTiming.Grade(offset, Defense, Game.Instance.Settings.WideReactionWindows);
+            Log.Info(LogCategory, $"Parade contre {attacker.Name} : {outcome} (écart {FormatOffset(offset)}, t={Time.GetTicksMsec()} ms).");
+            ShowDefenseVerdict(_hud.Reaction, outcome, offset);
+        });
+        return outcome;
+    }
+
+    /// <summary>
+    /// Fenêtre de réaction commune à la parade et aux enchaînements (§7.11) : l'anneau se resserre
+    /// sur <paramref name="ringOn"/> pendant que <paramref name="striker"/> frappe, et l'impact de
+    /// l'animation tombe quand l'anneau touche le cercle. Un seul appui compte.
+    /// </summary>
+    /// <param name="striker">Celui qui frappe.</param>
+    /// <param name="animation">Son animation (l'impact est supposé à la moitié).</param>
+    /// <param name="ringOn">Celui qui reçoit le coup : l'anneau le suit à l'écran.</param>
+    /// <param name="skipCardAnimationOf">Combattant dont la carte qui suit ne doit pas rejouer l'animation (déjà jouée ici).</param>
+    /// <param name="verdict">Appelé dès l'appui, ou dès que la fenêtre est passée, avec l'écart à l'impact (<c>null</c> : pas d'appui).</param>
+    /// <returns>Quand le coup tombe, pour que les dégâts suivent l'animation.</returns>
+    private async Task RunReactionRing(UnitView striker, string animation, UnitView ringOn, Combatant? skipCardAnimationOf, Action<double?> verdict)
+    {
+        double impactInAnimation = striker.ActionLength(animation) * 0.5;
+        double lead = Math.Max(Defense.LeadTime, impactInAnimation);
+        bool wide = Game.Instance.Settings.WideReactionWindows;
+        (double? demoOffset, bool demo) = DemoReaction();
+
+        ReactionRing ring = _hud.Reaction;
+        ring.Begin(wide);
         _defensePress = null;
         _defenseElapsed = 0;
         _defenseFrameTicks = Time.GetTicksUsec();
         _defenseActive = true;
         UpdateTimeScale();
         bool attackStarted = false;
-        DefenseOutcome? outcome = null;
+        bool judged = false;
 
         try
         {
@@ -1434,9 +1489,9 @@ public partial class CombatController : Node
                 if (!attackStarted && _defenseElapsed >= lead - impactInAnimation)
                 {
                     attackStarted = true;
-                    _skipAttackAnimationOf = attacker;
-                    Game.Instance.Audio.PlayCombat(CombatSound.Swing, -14f, view.Visual.SoundPitch);
-                    _ = view.PlayAction(animation, 1f);
+                    _skipAttackAnimationOf = skipCardAnimationOf;
+                    Game.Instance.Audio.PlayCombat(CombatSound.Swing, -14f, striker.Visual.SoundPitch);
+                    _ = striker.PlayAction(animation, 1f);
                 }
 
                 if (demo && _defensePress is null && demoOffset is { } offset && _defenseElapsed >= lead + offset)
@@ -1444,21 +1499,19 @@ public partial class CombatController : Node
                     _defensePress = _defenseElapsed;
                 }
 
-                ring.Position = _camera.UnprojectPosition(heroView.GlobalPosition + Vector3.Up * 1.1f);
+                ring.Position = _camera.UnprojectPosition(ringOn.GlobalPosition + Vector3.Up * 1.1f);
                 ring.Progress = (float)(_defenseElapsed / lead);
 
-                // Verdict dès l'appui (ou dès que la fenêtre est passée sans appui).
-                if (outcome is null && (_defensePress is not null || DefenseTiming.IsClosed(_defenseElapsed - lead, Defense, wide)))
+                if (!judged && (_defensePress is not null || DefenseTiming.IsClosed(_defenseElapsed - lead, Defense, wide)))
                 {
-                    outcome = DefenseTiming.Grade(_defensePress - lead, Defense, wide);
-                    Log.Info(LogCategory, $"Parade contre {attacker.Name} : {outcome.Value} (écart {(_defensePress - lead)?.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) ?? "aucun appui"}, t={Time.GetTicksMsec()} ms).");
-                    ShowDefenseVerdict(ring, outcome.Value, _defensePress - lead);
+                    judged = true;
+                    verdict(_defensePress - lead);
                 }
 
                 // On attend l'impact pour rendre la main : les dégâts tombent avec le coup.
-                if (outcome is not null && _defenseElapsed >= lead)
+                if (judged && _defenseElapsed >= lead)
                 {
-                    return outcome.Value;
+                    return;
                 }
             }
         }
@@ -1470,6 +1523,86 @@ public partial class CombatController : Node
                 _skipAttackAnimationOf = null;
             }
         }
+    }
+
+    private static string FormatOffset(double? offset)
+        => offset?.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) ?? "aucun appui";
+
+    // ───────────────────────────── Enchaînements offensifs (§7.11) ─────────────────────────────
+
+    /// <summary>
+    /// Joue la prochaine action de la file validée. Si elle termine un enchaînement, son QTE suit
+    /// aussitôt ; à la fin de la file, le tour passe.
+    /// </summary>
+    private async Task PlayNextPlannedAction(TurnPlanner running)
+    {
+        if (running.ExecuteNext())
+        {
+            if (_hero.PendingCombo is { } pending)
+            {
+                await PlayPendingEvents();
+                RefreshLabels();
+                _session.ResolveCombo(_hero, await RunCombo(pending));
+            }
+
+            return;
+        }
+
+        Log.Info(LogCategory, $"Tour validé : {running.Played}/{running.Actions.Count} action(s) jouée(s).");
+        running.Finish();
+        _runningPlan = null;
+    }
+
+    /// <summary>
+    /// QTE d'un enchaînement : l'anneau se resserre sur la cible pendant que le héros frappe le
+    /// coup offert. Réussi : le coup porte ; parfait : plus fort ; raté : seul le bonus est perdu.
+    /// </summary>
+    private async Task<ComboOutcome> RunCombo(PendingCombo pending)
+    {
+        ComboDefinition combo = pending.Combo;
+        UnitView heroView = _views[_hero];
+        heroView.FaceTowards(_views[pending.Target].GlobalPosition);
+        string animation = ComboData.TryGetValue(combo, out ComboResource? data) ? data.AnimationName : string.Empty;
+
+        // Un enchaînement caché pas encore découvert reste un mystère jusqu'au verdict.
+        string announce = ComboKnown(combo) ? combo.Name.ToUpperInvariant() : "ENCHAÎNEMENT ?";
+        heroView.ShowFloatingText(announce, GoldColor);
+        heroView.Flash(new Color(GoldColor, 0.5f), 0.25);
+        Game.Instance.Audio.PlayUi(UiSound.Notice);
+
+        if (Game.Instance.Settings.AutoReactions)
+        {
+            _ = heroView.PlayAction(animation, 1f);
+            await Wait(0.3);
+            return ComboOutcome.Hit;
+        }
+
+        ComboOutcome outcome = ComboOutcome.Missed;
+        await RunReactionRing(heroView, animation, _views[pending.Target], null, offset =>
+        {
+            outcome = ComboTiming.Grade(offset, Defense, Game.Instance.Settings.WideReactionWindows);
+            Log.Info(LogCategory, $"Enchaînement {combo.Name} : {outcome} (écart {FormatOffset(offset)}, t={Time.GetTicksMsec()} ms).");
+            switch (outcome)
+            {
+                case ComboOutcome.Perfect:
+                    _hud.Reaction.ShowResult("PARFAIT !", GoldColor);
+                    break;
+                case ComboOutcome.Hit:
+                    _hud.Reaction.ShowResult("ENCHAÎNÉ !", BlockColor);
+                    break;
+                default:
+                    _hud.Reaction.ShowResult(offset is null ? "RATÉ" : offset < 0 ? "TROP TÔT" : "TROP TARD", InfoColor);
+                    break;
+            }
+        });
+
+        if (outcome != ComboOutcome.Missed && DiscoverCombo(combo))
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Notice);
+            _hud.Flash("ENCHAÎNEMENT DÉCOUVERT", $"{combo.Name}\n{combo.Description}", 2.4);
+        }
+
+        return outcome;
     }
 
     private static void ShowDefenseVerdict(ReactionRing ring, DefenseOutcome outcome, double? offset)

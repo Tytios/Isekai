@@ -1015,7 +1015,8 @@ public partial class WorldController : Node3D
 
         // Fatigue moyenne : moins de PD ; fatigue forte : cartes Épuisement dans le deck (§7.8).
         int decisionPoints = System.Math.Max(1, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(_progress.Level) - _stamina.DecisionPointPenalty);
-        var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, decisionPoints, heroStart, HeroDeck(cardData), combatRandom, currentHp: _heroHp) { KeptDecisionPoints = KeptDecisionPoints };
+        List<ComboResource> combos = HeroCombos();
+        var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, decisionPoints, heroStart, HeroDeck(cardData), combatRandom, currentHp: _heroHp) { KeptDecisionPoints = KeptDecisionPoints, Combos = combos.Select(c => c.ToDefinition()).ToArray() };
         views[hero] = _heroView;
 
         var monsters = new List<Combatant>();
@@ -1069,6 +1070,9 @@ public partial class WorldController : Node3D
         _combat.CardGains = () => _lastCardGains;
         _combat.Feel = Rules.ToImpactTuning(Game.Instance.Settings.ScreenShake);
         _combat.Defense = Rules.ToDefenseTuning();
+        _combat.ComboData = combos.ToDictionary(c => c.ToDefinition());
+        _combat.ComboKnown = c => !c.Hidden || _progress.DiscoveredCombos.Contains(c.Id);
+        _combat.DiscoverCombo = c => c.Hidden && _progress.DiscoverCombo(c.Id);
         _combat.AnimationSpeed = Rules.AnimationSpeed;
         _combat.FastSpeed = Rules.FastSpeed;
         _combat.OutcomeDetails = finished => string.Join("\n", new[] { ApplyRewards(finished, hero), ApplyCombatFatigue(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));

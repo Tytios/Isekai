@@ -12,7 +12,11 @@ public abstract record PlannedAction(int Cost);
 public sealed record PlannedMove(HexCoord Destination, IReadOnlyList<HexCoord> Path, int Cost) : PlannedAction(Cost);
 
 /// <summary>Carte prévue ; la cible est un combattant du vrai combat (<c>null</c> : carte sur soi).</summary>
-public sealed record PlannedCard(CardInstance Card, Combatant? Target, int Cost) : PlannedAction(Cost);
+public sealed record PlannedCard(CardInstance Card, Combatant? Target, int Cost) : PlannedAction(Cost)
+{
+    /// <summary>Enchaînement que cette carte termine (§7.11) : son QTE s'ouvrira après elle.</summary>
+    public ComboDefinition? Combo { get; init; }
+}
 
 /// <summary>Tentative de fuite prévue (dernière action possible du tour).</summary>
 public sealed record PlannedFlee() : PlannedAction(0);
@@ -38,6 +42,7 @@ public sealed class TurnPlanner
     private readonly CombatSession _session;
     private readonly Combatant _actor;
     private readonly List<PlannedAction> _actions = new();
+    private int _next = -1;
 
     public TurnPlanner(CombatSession session, Combatant actor)
     {
@@ -116,35 +121,66 @@ public sealed class TurnPlanner
     /// <summary>
     /// Joue la file sur le vrai combat, puis termine le tour s'il ne l'est pas déjà.
     /// Les événements partent sur le bus du vrai combat : l'écran les anime ensuite dans l'ordre.
+    /// Sans QTE, les enchaînements déclenchés sont perdus (voir <see cref="ExecuteNext"/>).
     /// </summary>
     /// <returns>Nombre d'actions effectivement jouées (la file s'arrête à la première refusée).</returns>
     public int Execute()
     {
-        int played = 0;
-        foreach (PlannedAction action in _actions)
+        while (ExecuteNext())
         {
-            if (_session.IsOver || _session.Current != _actor || !Apply(_session, _actor, action))
-            {
-                break;
-            }
-
-            played++;
         }
 
+        int played = Played;
+        Finish();
+        return played;
+    }
+
+    /// <summary>
+    /// Joue la prochaine action de la file sur le vrai combat. Exécution pas à pas : entre deux
+    /// actions, l'écran joue le QTE d'un enchaînement déclenché
+    /// (<see cref="CombatSession.ResolveCombo"/>), puis appelle <see cref="Finish"/> à la fin.
+    /// </summary>
+    /// <returns><c>false</c> quand la file est finie, ou arrêtée par une action refusée.</returns>
+    public bool ExecuteNext()
+    {
+        _next = System.Math.Max(_next, 0);
+        if (_next >= _actions.Count || _session.IsOver || _session.Current != _actor || !Apply(_session, _actor, _actions[_next]))
+        {
+            _next = _actions.Count;
+            return false;
+        }
+
+        Played = ++_next;
+        return true;
+    }
+
+    /// <summary>Actions jouées par l'exécution en cours.</summary>
+    public int Played { get; private set; }
+
+    /// <summary>Termine le tour après l'exécution de la file et vide celle-ci.</summary>
+    public void Finish()
+    {
         if (!_session.IsOver && _session.Current == _actor)
         {
             _session.EndTurn(_actor);
         }
 
         _actions.Clear();
-        return played;
+        _next = -1;
+        Played = 0;
     }
 
     private bool Try(PlannedAction action)
     {
-        if (TurnEnds || !Apply(Projected, Ghost, action))
+        if (_next >= 0 || TurnEnds || !Apply(Projected, Ghost, action))
         {
             return false;
+        }
+
+        // Enchaînement repéré dans l'aperçu : on l'affiche dans la file (le bonus, lui, dépend du QTE).
+        if (action is PlannedCard card && Ghost.PendingCombo is { } pending)
+        {
+            action = card with { Combo = pending.Combo };
         }
 
         _actions.Add(action);

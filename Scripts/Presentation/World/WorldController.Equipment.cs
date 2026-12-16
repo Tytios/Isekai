@@ -150,6 +150,15 @@ public partial class WorldController
         }
     }
 
+    /// <summary>Enchaînements connus en combat : ceux des armes en main, débloqués (§7.11).</summary>
+    private List<ComboResource> HeroCombos() => new[] { _loadout.MainHand, _loadout.OffHand }
+        .OfType<WeaponDefinition>()
+        .Where(w => _weaponsById.ContainsKey(w.Id))
+        .SelectMany(w => _weaponsById[w.Id].Combos)
+        .Where(c => c.ToDefinition().IsUnlocked(_progress.CardLevel))
+        .Distinct()
+        .ToList();
+
     /// <summary>Accroche aux mains du héros les modèles de l'équipement porté.</summary>
     private void ShowHeldItems()
     {

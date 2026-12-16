@@ -52,6 +52,8 @@ public sealed class Combatant
         MoraleShift = source.MoraleShift;
         IsShaken = source.IsShaken;
         Ai = source.Ai;
+        Combos = source.Combos;
+        ComboChainList.AddRange(source.ComboChainList);
     }
 
     /// <summary>Copie indépendante de l'état (sans le coup préparé).</summary>
@@ -113,6 +115,20 @@ public sealed class Combatant
 
     /// <summary>Réaction du joueur à l'attaque qui arrive (§7.11), consommée par le premier coup ennemi.</summary>
     public DefenseOutcome PendingDefense { get; internal set; }
+
+    /// <summary>Enchaînements offensifs connus (§7.11) ; vide pour les monstres.</summary>
+    public IReadOnlyList<ComboDefinition> Combos { get; set; } = System.Array.Empty<ComboDefinition>();
+
+    /// <summary>Cartes jouées d'affilée ce tour sur <see cref="ComboTarget"/> (identifiants).</summary>
+    public IReadOnlyList<string> ComboChain => ComboChainList;
+
+    /// <summary>Cible de la suite de cartes en cours.</summary>
+    public Combatant? ComboTarget { get; internal set; }
+
+    /// <summary>Enchaînement déclenché par la dernière carte, en attente de son QTE.</summary>
+    public PendingCombo? PendingCombo { get; internal set; }
+
+    internal List<string> ComboChainList { get; } = new();
 
     /// <summary>A déclaré sa fuite et attend de voir s'il est touché.</summary>
     public bool IsFleeing { get; internal set; }

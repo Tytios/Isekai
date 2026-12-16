@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ComboResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ComboResource.cs" id="1_combo"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_straight_strike.tres" id="s1"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_backhand.tres" id="s2"]
+
+[resource]
+script = ExtResource("1_combo")
+Id = "sword_final_cut"
+Name = "Taille finale"
+Description = "Coup droit puis Revers de la lame sur la même cible : une taille en diagonale pour finir. Se débloque au niveau 2 du Coup droit."
+Sequence = [ExtResource("s1"), ExtResource("s2")]
+Damage = 3
+PerfectDamage = 5
+UnlockCard = ExtResource("s1")
+UnlockLevel = 2
+Hidden = false
+AnimationName = "Melee_1H_Attack_Slice_Diagonal"

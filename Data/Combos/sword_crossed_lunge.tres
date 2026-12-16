@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ComboResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ComboResource.cs" id="1_combo"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_lunge.tres" id="s1"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_thrust.tres" id="s2"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_backhand.tres" id="u1"]
+
+[resource]
+script = ExtResource("1_combo")
+Id = "sword_crossed_lunge"
+Name = "Fente croisée"
+Description = "Fente puis Estoc : la lame revient en travers. Se débloque au niveau 3 du Revers de la lame."
+Sequence = [ExtResource("s1"), ExtResource("s2")]
+Damage = 3
+PerfectDamage = 6
+UnlockCard = ExtResource("u1")
+UnlockLevel = 3
+Hidden = false
+AnimationName = "Melee_1H_Attack_Slice_Horizontal"

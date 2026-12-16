@@ -257,6 +257,16 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
   - Parade : moitié des dégâts. Parfaite : aucun dégât et riposte de 2. Tout est réglable dans `Data/combat_rules.tres` (groupe « Réactions »).
   - Ne se parent pas : les charges (le déplacement s'anime avant le coup) et les coups préparés (annoncés un tour à l'avance : la carte Parade y répond).
   - Pendant le tour des autres, la main s'abaisse pour dégager le terrain.
+- **Enchaînements : choix de réalisation (16/12/2026, à valider)** :
+  - Une suite = des cartes jouées d'affilée **sur la même cible**. Les cartes sur soi (Parade, Bouclier levé) entrent dans la suite ; les déplacements ne la cassent pas ; une carte sur une autre cible la fait repartir de zéro ; la fin du tour l'efface. Une carte ne sert qu'à un enchaînement.
+  - La file d'actions marque la carte qui termine un enchaînement : cadre doré et « + NOM DU COUP ». L'aperçu ne compte pas le bonus, puisqu'il dépend du QTE.
+  - À la validation, la file se joue action par action. Après la carte qui termine l'enchaînement, l'anneau de la parade se resserre sur **la cible** pendant que le héros frappe le coup offert : même touche (Espace ou F), mêmes fenêtres, mêmes options d'accessibilité.
+  - Réussi : dégâts du coup offert. Parfait : dégâts plus forts, et le coup frappe comme un coup lourd (secousse, arrêt sur image). Raté : rien de plus, l'action déjà jouée reste.
+  - Les enchaînements se rangent dans l'arme qui les donne (`Data/Combos/*.tres`, champ « Combos » de l'arme) : on ne les connaît que l'arme en main.
+  - Premiers enchaînements :
+    - Épée : **Garde et riposte** (Parade → Coup droit, de base, jouable avec le deck de départ) ; **Taille finale** (Coup droit → Revers, niveau 2 du Coup droit) ; **Fente croisée** (Fente → Estoc, niveau 3 du Revers) ; **Chute du faucon**, caché (Estoc plongeant → Coup droit, débloqué avec la branche d'évolution).
+    - Arc : **Doublé** (Tir rapide → Tir). Bouclier : **Contre-choc** (Bouclier levé → Coup de bouclier).
+  - Un enchaînement caché ne s'affiche pas dans la file. Quand on le déclenche, il s'annonce « ENCHAÎNEMENT ? » ; réussi une première fois, il est découvert : il est sauvegardé et s'affiche ensuite.
 - **Multijoueur** : chaque QTE se joue sur la machine du joueur concerné, qui n'envoie que le résultat (pas de souci de latence).
 
 ### 7.12 Lisibilité des cartes et de la progression (décidé le 16/12/2026)
@@ -432,7 +442,7 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 1. Ressenti (§4.1) : arrêt sur image, tremblement, chiffres de dégâts, particules, sons, rythme accéléré. **Première version faite le 16/12/2026** : réglages dans `Data/combat_rules.tres` (groupe « Ressenti ») et dans l'apparence de chaque monstre (couleur des éclats, corps mou, hauteur des sons) ; sons synthétisés en attendant de vrais enregistrements ; touche V = combat rapide ; options « tremblements » et « combat rapide » dans la pause. Pas encore fait : monstres qui jouent en même temps.
 2. Cartes vivantes, jauge d'XP partout, écran Deck (§7.12). **Faite le 16/12/2026** : main en éventail (survol, glisser vers la cible avec flèche courbe, carte jouée qui s'envole, carte trop chère qui tremble), jauge d'XP sur les cartes (main, camp, deck), gains animés dans l'avis de fin, écran Deck en consultation (touche C, en exploration). Pas encore : écran Deck pendant un combat.
 3. File d'actions avec fantôme, aperçu exact et barre d'initiative (§7.10), testée seule avant la suite. **Faite le 16/12/2026** : voir les choix en fin de §7.10. Pas encore : réordonner la file par glisser, aperçu des réactions ennemies (§7.11).
-4. Parade et esquive pendant le tour ennemi, puis enchaînements offensifs (§7.11). **Parade faite le 16/12/2026** (voir §7.11). Reste : enchaînements offensifs.
+4. Parade et esquive pendant le tour ennemi, puis enchaînements offensifs (§7.11). **Faite le 16/12/2026** : voir les choix en §7.11. Pas encore : esquive distincte de la parade, liste des enchaînements dans l'écran Deck.
 5. Hameau visitable (§11.1).
 
 *Étape d'origine (vertical slice, en grande partie réalisée) :*

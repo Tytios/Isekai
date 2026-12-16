@@ -145,6 +145,9 @@ public sealed class CombatSession
                 // Le journal des cartes du vrai combat ne doit pas être touché par l'aperçu.
                 copy.Prepared = strike with { Target = copies[strike.Target], Use = null };
             }
+
+            copy.ComboTarget = original.ComboTarget is { } comboTarget ? copies[comboTarget] : null;
+            copy.PendingCombo = original.PendingCombo is { } combo ? combo with { Target = copies[combo.Target] } : null;
         }
 
         return new CombatSession(Arena, _combatants.Select(c => copies[c]), Rules, new SeededRandom(0))
@@ -274,6 +277,8 @@ public sealed class CombatSession
             return false;
         }
 
+        // Un enchaînement dont on n'a pas joué le QTE est perdu dès l'action suivante.
+        combatant.PendingCombo = null;
         combatant.DecisionPoints -= cost;
         combatant.FreeSteps += cost * StepsPerDecisionPoint(combatant) - path.Count;
         combatant.Position = destination;
@@ -309,6 +314,7 @@ public sealed class CombatSession
             target = null;
         }
 
+        combatant.PendingCombo = null;
         combatant.DecisionPoints -= cost;
         // Retirée de la main AVANT les effets : jouer un statut supprime aussitôt son effet passif.
         combatant.Cards.RemovePlayed(card);
@@ -338,6 +344,7 @@ public sealed class CombatSession
             }
         }
 
+        TrackCombo(combatant, definition, target);
         if (definition.EndsTurn)
         {
             EndTurn(combatant);
@@ -372,6 +379,7 @@ public sealed class CombatSession
         }
 
         combatant.CarriedDecisionPoints = Math.Min(Math.Max(0, combatant.DecisionPoints), combatant.KeptDecisionPoints);
+        ResetCombo(combatant);
         combatant.DecisionPoints = 0;
         combatant.FreeSteps = 0;
         if (IsPreview)
@@ -382,6 +390,81 @@ public sealed class CombatSession
 
         AdvanceTurn();
         return true;
+    }
+
+    /// <summary>
+    /// Joue le coup offert par l'enchaînement en attente (§7.11), selon le résultat du QTE décidé
+    /// par l'interface. Un raté ne coûte que le bonus.
+    /// </summary>
+    /// <returns><c>false</c> s'il n'y avait pas d'enchaînement à résoudre (ou plus de cible).</returns>
+    public bool ResolveCombo(Combatant combatant, ComboOutcome outcome)
+    {
+        if (combatant.PendingCombo is not { } pending)
+        {
+            return false;
+        }
+
+        combatant.PendingCombo = null;
+        if (!IsTurnOf(combatant) || !pending.Target.IsActive)
+        {
+            return false;
+        }
+
+        int amount = outcome switch
+        {
+            ComboOutcome.Perfect => pending.Combo.PerfectDamage,
+            ComboOutcome.Hit => pending.Combo.Damage,
+            _ => 0,
+        };
+        Events.Publish(new ComboResolvedEvent(combatant, pending.Target, pending.Combo, outcome));
+        if (amount > 0)
+        {
+            DealDamage(combatant, pending.Target, amount);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Suit la suite de cartes du tour pour repérer un enchaînement. Les cartes sur soi (parade…)
+    /// entrent dans la suite sans changer de cible ; une carte sur une autre cible repart de zéro.
+    /// Les déplacements ne cassent pas la suite : seule la fin du tour l'efface.
+    /// </summary>
+    private void TrackCombo(Combatant combatant, CardDefinition card, Combatant? target)
+    {
+        if (combatant.Combos.Count == 0)
+        {
+            return;
+        }
+
+        if (target is not null && combatant.ComboTarget is not null && combatant.ComboTarget != target)
+        {
+            combatant.ComboChainList.Clear();
+        }
+
+        if (target is not null)
+        {
+            combatant.ComboTarget = target;
+        }
+
+        combatant.ComboChainList.Add(card.Id);
+        if (target is null || !target.IsActive || ComboDefinition.Match(combatant.Combos, combatant.ComboChainList) is not { } combo)
+        {
+            return;
+        }
+
+        // Une carte ne sert qu'à un enchaînement : la suite repart de zéro.
+        combatant.ComboChainList.Clear();
+        combatant.ComboTarget = null;
+        combatant.PendingCombo = new PendingCombo(combo, target);
+        Events.Publish(new ComboTriggeredEvent(combatant, target, combo));
+    }
+
+    private static void ResetCombo(Combatant combatant)
+    {
+        combatant.ComboChainList.Clear();
+        combatant.ComboTarget = null;
+        combatant.PendingCombo = null;
     }
 
     // ─────────────────── Opérations utilisées par les effets de cartes ───────────────────

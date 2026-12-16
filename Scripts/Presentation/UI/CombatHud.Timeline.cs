@@ -23,7 +23,7 @@ public partial class CombatHud
     public ReactionRing Reaction { get; private set; } = null!;
 
     /// <summary>Une action de la file : titre court, vignette, coût et PD restants après elle.</summary>
-    public sealed record PlanSlot(string Title, Texture2D? Art, int Cost, int PointsAfter, bool IsMove);
+    public sealed record PlanSlot(string Title, Texture2D? Art, int Cost, int PointsAfter, bool IsMove, string? Combo = null);
 
     /// <summary>Un combattant dans la barre d'initiative.</summary>
     public sealed record InitiativeEntry(Texture2D? Portrait, string Name, bool PlayerSide, bool IsCurrent, int Hp, int MaxHp);
@@ -93,7 +93,8 @@ public partial class CombatHud
             TooltipText = "Clic : retirer cette action (et celles qui en dépendent).",
             MouseDefaultCursorShape = Control.CursorShape.PointingHand,
         };
-        StyleBoxFlat normal = Framed(PanelBack, accent, 1);
+        // Carte qui termine un enchaînement (§7.11) : cadre doré épais et nom du coup offert.
+        StyleBoxFlat normal = Framed(PanelBack, slot.Combo is null ? accent : GoldFlash, slot.Combo is null ? 1 : 3);
         StyleBoxFlat hover = Framed(new Color(0.12f, 0.06f, 0.08f, 0.92f), EmberColor, 2);
         button.AddThemeStyleboxOverride("normal", normal);
         button.AddThemeStyleboxOverride("hover", hover);
@@ -118,11 +119,20 @@ public partial class CombatHud
         cost.AddThemeFontSizeOverride("font_size", 12);
         text.AddChild(title);
         text.AddChild(cost);
+        if (slot.Combo is { } combo)
+        {
+            var comboLabel = new Label { Text = "+ " + combo, ThemeTypeVariation = "NoticeLabel", MouseFilter = Control.MouseFilterEnum.Ignore };
+            comboLabel.AddThemeFontSizeOverride("font_size", 11);
+            comboLabel.AddThemeColorOverride("font_color", GoldFlash);
+            text.AddChild(comboLabel);
+            button.TooltipText = $"Enchaînement : {combo}. Un QTE suivra cette carte pour un coup gratuit.\n" + button.TooltipText;
+        }
+
         row.AddChild(text);
         button.AddChild(row);
 
         // La largeur suit le titre : la tuile grandit au lieu de couper le texte.
-        button.CustomMinimumSize = new Vector2(Mathf.Max(112, 58 + slot.Title.Length * 8), 54);
+        button.CustomMinimumSize = new Vector2(Mathf.Max(112, 58 + Mathf.Max(slot.Title.Length, (slot.Combo?.Length ?? 0) + 2) * 8), slot.Combo is null ? 54 : 66);
         button.Pressed += () =>
         {
             PlaySound(UiSound.Cancel);

@@ -24,6 +24,7 @@ public sealed class HeroProgress
     private readonly List<string> _collection;
     private readonly List<string> _deck;
     private readonly Dictionary<string, CardProgress> _cards = new();
+    private readonly HashSet<string> _discoveredCombos = new(StringComparer.Ordinal);
 
     public HeroProgress(ProgressionRules rules, int startingLevel, IEnumerable<string> collection, IEnumerable<string> deck)
     {
@@ -53,6 +54,8 @@ public sealed class HeroProgress
             state.HighUses = Math.Max(0, card.HighUses);
             state.Level = ProgressionRules.LevelFor(state.Xp, rules.CardLevelThresholds);
         }
+
+        progress._discoveredCombos.UnionWith(save.DiscoveredCombos);
 
         // Deck invalide (cartes disparues des données, trop de cartes) : on garde ce qui est valable.
         if (!progress.TrySetDeck(save.Deck))
@@ -84,6 +87,15 @@ public sealed class HeroProgress
 
     /// <summary>Le deck emporté en exploration.</summary>
     public IReadOnlyList<string> Deck => _deck;
+
+    /// <summary>Enchaînements cachés déjà réussis une fois (§7.11).</summary>
+    public IReadOnlyCollection<string> DiscoveredCombos => _discoveredCombos;
+
+    /// <summary>Note un enchaînement réussi ; vrai s'il est découvert à l'instant.</summary>
+    public bool DiscoverCombo(string comboId) => _discoveredCombos.Add(comboId);
+
+    /// <summary>Niveau d'une carte de la collection (0 : carte non possédée), pour les déblocages.</summary>
+    public int CardLevel(string cardId) => _collection.Contains(cardId) ? Card(cardId).Level : 0;
 
     /// <summary>Progression d'une carte (créée à la première demande).</summary>
     public CardProgress Card(string cardId)

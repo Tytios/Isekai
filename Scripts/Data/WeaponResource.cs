@@ -31,6 +31,10 @@ public partial class WeaponResource : Resource
     [Export]
     public Godot.Collections.Array<CardResource> Cards { get; set; } = new();
 
+    /// <summary>Enchaînements offensifs de l'arme (§7.11) : un de base, d'autres à débloquer.</summary>
+    [Export]
+    public Godot.Collections.Array<ComboResource> Combos { get; set; } = new();
+
     /// <summary>Prix chez le marchand (0 : il n'en vend pas).</summary>
     [Export(PropertyHint.Range, "0,10000")]
     public int BuyPrice { get; set; }

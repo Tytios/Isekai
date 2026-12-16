@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ComboResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ComboResource.cs" id="1_combo"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_quick_shot.tres" id="s1"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_shot.tres" id="s2"]
+
+[resource]
+script = ExtResource("1_combo")
+Id = "bow_double_shot"
+Name = "Doublé"
+Description = "Tir rapide puis Tir sur la même cible : une seconde flèche part dans la foulée."
+Sequence = [ExtResource("s1"), ExtResource("s2")]
+Damage = 2
+PerfectDamage = 4
+UnlockLevel = 0
+Hidden = false
+AnimationName = "Ranged_Bow_Release"
