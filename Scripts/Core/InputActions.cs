@@ -32,6 +32,7 @@ public static class InputActions
     public const string EndTurn = "end_turn";
     public const string Bag = "bag";
     public const string CombatSpeed = "combat_speed";
+    public const string Deck = "deck";
 
     /// <summary>Crée les actions manquantes avec leurs touches par défaut.</summary>
     public static void RegisterDefaults()
@@ -57,6 +58,9 @@ public static class InputActions
 
         // V : combat rapide (accélère les animations, §4.1).
         AddKeyAction(CombatSpeed, Key.V);
+
+        // C : consulter son deck et l'XP de ses cartes (§7.12).
+        AddKeyAction(Deck, Key.C);
     }
 
     private static void AddKeyAction(string action, params Key[] physicalKeys)

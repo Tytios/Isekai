@@ -1,0 +1,349 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Isekai.Core;
+using Isekai.Simulation.Cards;
+
+namespace Isekai.Presentation.UI;
+
+/// <summary>
+/// Main de combat « vivante », à la Slay the Spire (notes de conception §7.12, charte §5.1) :
+/// cartes en éventail, la carte survolée se soulève et écarte ses voisines, flèche courbe vers la
+/// cible, carte jouée qui s'envole, carte trop chère qui tremble.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Les cartes ne sont pas rangées par un conteneur : chaque image, leur position, rotation et
+/// taille rejoignent une cible calculée (éventail, survol), avec un amorti exponentiel. C'est ce
+/// qui rend la main souple : un changement (survol, carte en plus ou en moins) ne fait jamais
+/// sauter les cartes, elles glissent vers leur nouvelle place.
+/// </para>
+/// <para>
+/// Les cartes restent les mêmes nœuds d'une mise à jour à l'autre (clé : l'instance de carte) :
+/// une carte piochée arrive depuis la gauche, une carte qui quitte la main s'envole (jouée) ou
+/// glisse vers la défausse.
+/// </para>
+/// </remarks>
+public partial class CardHand : Control
+{
+    private const float RestScale = 0.86f;
+    private const float HoverScale = 1.18f;
+    private const float HoverLift = 70f;
+    private const float SelectedLift = 34f;
+    private const float FanDegrees = 4f;
+    private const float ArcDrop = 7f;
+    private const float Smoothing = 16f;
+    private const float DragThreshold = 18f;
+
+    private static readonly Color ArrowColor = new(0.498f, 0.816f, 1f, 0.95f);
+    private static readonly Color ArrowShadow = new(0.02f, 0.04f, 0.1f, 0.6f);
+
+    private sealed class Entry
+    {
+        public required CardInstance Card { get; init; }
+        public required Button Button { get; init; }
+        public bool Playable { get; set; }
+        public bool Selected { get; set; }
+        public Vector2 Position { get; set; }
+        public float Rotation { get; set; }
+        public float Scale { get; set; } = RestScale;
+        public double Shake { get; set; }
+    }
+
+    private readonly List<Entry> _entries = new();
+    private Entry? _hovered;
+    private Entry? _pressed;
+    private Vector2 _pressPosition;
+    private bool _dragging;
+    private bool _interactive;
+    private CardInstance? _lastActivated;
+
+    /// <summary>Taille d'une carte (au repos, avant réduction).</summary>
+    public Vector2 CardSize { get; set; } = new(170, 250);
+
+    /// <summary>Habillage d'une carte (illustration, texte, jauge d'XP), fourni par l'interface.</summary>
+    public Action<Button, CombatHud.HandCard>? Decorate { get; set; }
+
+    /// <summary>Clic sur une carte jouable.</summary>
+    public event Action<CardInstance>? CardPressed;
+
+    /// <summary>Une carte commence à être glissée : elle doit être sélectionnée.</summary>
+    public event Action<CardInstance>? CardDragStarted;
+
+    /// <summary>Une carte glissée est lâchée au-dessus du terrain, à cette position de l'écran.</summary>
+    public event Action<CardInstance, Vector2>? CardDropped;
+
+    public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
+
+    /// <summary>Met la main à jour sans recréer les cartes déjà présentes.</summary>
+    public void SetCards(IReadOnlyList<CombatHud.HandCard> cards, bool interactive)
+    {
+        _interactive = interactive;
+        var wanted = cards.Select(c => c.Card).ToHashSet();
+
+        // Cartes qui quittent la main : envol (jouée) ou glissement vers la défausse.
+        foreach (Entry gone in _entries.Where(e => !wanted.Contains(e.Card)).ToList())
+        {
+            _entries.Remove(gone);
+            Leave(gone, played: gone.Card == _lastActivated);
+        }
+
+        for (int i = 0; i < cards.Count; i++)
+        {
+            CombatHud.HandCard data = cards[i];
+            Entry? entry = _entries.FirstOrDefault(e => e.Card == data.Card);
+            if (entry is null)
+            {
+                entry = Create(data);
+                _entries.Insert(Math.Min(i, _entries.Count), entry);
+            }
+            else
+            {
+                // Contenu refait (coût, état), même nœud : la carte garde sa place à l'écran.
+                foreach (Node child in entry.Button.GetChildren())
+                {
+                    child.QueueFree();
+                }
+            }
+
+            entry.Playable = data.Playable;
+            entry.Selected = data.Selected;
+            entry.Button.TooltipText = data.Card.Definition.Description;
+            Decorate?.Invoke(entry.Button, data);
+        }
+
+        // Ordre d'affichage = ordre de la main (les cartes de droite passent devant).
+        for (int i = 0; i < _entries.Count; i++)
+        {
+            MoveChild(_entries[i].Button, -1);
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        UpdateDrag();
+
+        int count = _entries.Count;
+        float t = 1f - Mathf.Exp(-Smoothing * (float)delta);
+        float spacing = count <= 1 ? 0f : Mathf.Min(CardSize.X * RestScale * 0.92f, (Size.X - CardSize.X) / (count - 1));
+        int hoveredIndex = _hovered is null ? -1 : _entries.IndexOf(_hovered);
+
+        for (int i = 0; i < count; i++)
+        {
+            Entry entry = _entries[i];
+            float offset = i - (count - 1) / 2f;
+            var target = new Vector2(Size.X / 2f + offset * spacing, Size.Y - CardSize.Y + Mathf.Abs(offset) * Mathf.Abs(offset) * ArcDrop);
+            float rotation = Mathf.DegToRad(offset * FanDegrees);
+            float scale = RestScale;
+
+            if (hoveredIndex >= 0 && i != hoveredIndex)
+            {
+                // Les voisines s'écartent, d'autant moins qu'elles sont loin de la carte survolée.
+                int distance = i - hoveredIndex;
+                target.X += Mathf.Sign(distance) * 46f / Mathf.Abs(distance);
+            }
+
+            if (entry == _hovered || (entry == _pressed && _dragging))
+            {
+                target.Y -= HoverLift;
+                rotation = 0f;
+                scale = HoverScale;
+            }
+            else if (entry.Selected)
+            {
+                target.Y -= SelectedLift;
+                rotation = 0f;
+            }
+
+            if (entry.Shake > 0)
+            {
+                entry.Shake = Math.Max(0, entry.Shake - delta);
+                target.X += Mathf.Sin((float)entry.Shake * 70f) * 9f * (float)(entry.Shake / 0.3);
+            }
+
+            entry.Position = entry.Position.Lerp(target, t);
+            entry.Rotation = Mathf.Lerp(entry.Rotation, rotation, t);
+            entry.Scale = Mathf.Lerp(entry.Scale, scale, t);
+
+            Button button = entry.Button;
+            button.Size = CardSize;
+            // Pivot en bas au centre : la carte pivote et grandit depuis sa base, comme tenue en main.
+            button.PivotOffset = new Vector2(CardSize.X / 2f, CardSize.Y);
+            button.Position = entry.Position - new Vector2(CardSize.X / 2f, 0f);
+            button.Rotation = entry.Rotation;
+            button.Scale = Vector2.One * entry.Scale;
+            button.ZIndex = entry == _hovered ? 10 : entry.Selected ? 5 : 0;
+            button.Modulate = entry.Playable || !_interactive ? Colors.White : new Color(0.62f, 0.62f, 0.66f);
+        }
+
+        QueueRedraw();
+    }
+
+    /// <summary>Flèche courbe de la carte sélectionnée (ou glissée) jusqu'à la souris.</summary>
+    public override void _Draw()
+    {
+        Entry? source = _dragging ? _pressed : _entries.FirstOrDefault(e => e.Selected);
+        if (source is null || !_interactive)
+        {
+            return;
+        }
+
+        Vector2 mouse = GetLocalMousePosition();
+        Vector2 start = source.Position - new Vector2(0f, CardSize.Y * source.Scale * 0.9f);
+        // Pas de flèche tant que la souris est sur la main : elle vise le terrain.
+        if (mouse.Y > Size.Y - CardSize.Y * 0.8f)
+        {
+            return;
+        }
+
+        // Courbe de Bézier quadratique : le point de contrôle, au-dessus du départ, fait monter
+        // la flèche avant qu'elle ne plonge vers la cible.
+        Vector2 control = new(start.X + (mouse.X - start.X) * 0.15f, Mathf.Min(start.Y, mouse.Y) - 90f);
+        var points = new Vector2[24];
+        for (int i = 0; i < points.Length; i++)
+        {
+            float u = i / (float)(points.Length - 1);
+            points[i] = (1 - u) * (1 - u) * start + 2 * (1 - u) * u * control + u * u * mouse;
+        }
+
+        DrawPolyline(points, ArrowShadow, 11f, true);
+        DrawPolyline(points, ArrowColor, 6f, true);
+        Vector2 direction = (points[^1] - points[^3]).Normalized();
+        Vector2 normal = new(-direction.Y, direction.X);
+        Vector2 tip = mouse + direction * 6f;
+        DrawColoredPolygon(new[] { tip, tip - direction * 26f + normal * 15f, tip - direction * 26f - normal * 15f }, ArrowColor);
+    }
+
+    private Entry Create(CombatHud.HandCard data)
+    {
+        var button = new Button
+        {
+            ThemeTypeVariation = data.Card.Definition.Kind == CardKind.Status ? "StatusCardButton" : "CardButton",
+            FocusMode = FocusModeEnum.None,
+            Size = CardSize,
+        };
+        // Arrive depuis la pioche (en bas à gauche), un peu tournée.
+        var entry = new Entry
+        {
+            Card = data.Card,
+            Button = button,
+            Position = new Vector2(-CardSize.X, Size.Y + 40f),
+            Rotation = Mathf.DegToRad(-25f),
+            Scale = 0.5f,
+        };
+        button.MouseEntered += () =>
+        {
+            _hovered = entry;
+            Game.Instance.Audio.PlayUi(UiSound.Hover);
+        };
+        button.MouseExited += () =>
+        {
+            if (_hovered == entry)
+            {
+                _hovered = null;
+            }
+        };
+        button.ButtonDown += () =>
+        {
+            _pressed = entry;
+            _pressPosition = GetViewport().GetMousePosition();
+            _dragging = false;
+        };
+        button.Pressed += () => OnPressed(entry);
+        AddChild(button);
+        return entry;
+    }
+
+    private void OnPressed(Entry entry)
+    {
+        // Un lâcher après un glissement n'est pas un clic.
+        if (_dragging || !_interactive)
+        {
+            return;
+        }
+
+        if (!entry.Playable)
+        {
+            Refuse(entry);
+            return;
+        }
+
+        Game.Instance.Audio.PlayUi(UiSound.Select);
+        _lastActivated = entry.Card;
+        CardPressed?.Invoke(entry.Card);
+    }
+
+    /// <summary>Glisser-déposer : une carte tirée de la main vise le terrain.</summary>
+    private void UpdateDrag()
+    {
+        if (_pressed is null)
+        {
+            return;
+        }
+
+        bool held = Input.IsMouseButtonPressed(MouseButton.Left);
+        Vector2 mouse = GetViewport().GetMousePosition();
+        if (held && !_dragging && _interactive && mouse.DistanceTo(_pressPosition) > DragThreshold)
+        {
+            if (!_pressed.Playable)
+            {
+                Refuse(_pressed);
+                _pressed = null;
+                return;
+            }
+
+            _dragging = true;
+            _lastActivated = _pressed.Card;
+            CardDragStarted?.Invoke(_pressed.Card);
+        }
+
+        if (held)
+        {
+            return;
+        }
+
+        Entry released = _pressed;
+        bool wasDragging = _dragging;
+        _pressed = null;
+        if (wasDragging && GetLocalMousePosition().Y < Size.Y - CardSize.Y * 0.8f)
+        {
+            CardDropped?.Invoke(released.Card, mouse);
+        }
+
+        // Le drapeau tombe à l'image suivante : le signal « Pressed » du même lâcher l'a vu.
+        Callable.From(() => _dragging = false).CallDeferred();
+    }
+
+    private static void Refuse(Entry entry)
+    {
+        entry.Shake = 0.3;
+        Game.Instance.Audio.PlayUi(UiSound.Error);
+    }
+
+    /// <summary>Sortie d'une carte : jouée, elle file vers le haut ; défaussée, elle glisse à droite.</summary>
+    private void Leave(Entry entry, bool played)
+    {
+        if (_hovered == entry)
+        {
+            _hovered = null;
+        }
+
+        Button button = entry.Button;
+        button.MouseFilter = MouseFilterEnum.Ignore;
+        button.ZIndex = 20;
+        Vector2 destination = played
+            ? new Vector2(Size.X / 2f - CardSize.X / 2f, -260f)
+            : new Vector2(Size.X + CardSize.X, Size.Y);
+        Tween tween = button.CreateTween().SetParallel();
+        tween.TweenProperty(button, "position", destination, played ? 0.32 : 0.4).SetEase(Tween.EaseType.In).SetTrans(Tween.TransitionType.Cubic);
+        tween.TweenProperty(button, "scale", Vector2.One * (played ? 0.55f : 0.5f), 0.32);
+        tween.TweenProperty(button, "rotation", played ? 0f : Mathf.DegToRad(30f), 0.32);
+        tween.TweenProperty(button, "modulate:a", 0f, 0.3).SetDelay(0.1);
+        tween.Chain().TweenCallback(Callable.From(button.QueueFree));
+        if (played)
+        {
+            _lastActivated = null;
+        }
+    }
+}

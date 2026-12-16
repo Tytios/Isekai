@@ -40,6 +40,8 @@ Ou à la main :
 | `--screenshot-delay=8` | Délai avant la capture, en secondes |
 | `--autoplay` | Développement : le héros est joué par l'IA en combat (test de combats complets) |
 | `--camp` | Développement : ouvre le feu de camp dès l'arrivée en exploration |
+| `--deck` | Développement : ouvre l'écran Deck (consultation) dès l'arrivée |
+| `--no-prep` | Développement : saute la préparation des combats (captures de la main) |
 | `--card-xp=50` | Développement : donne cette XP à chaque carte (tester niveaux et évolutions) |
 | `--stamina=25` | Développement : fixe l'endurance du héros (tester les paliers de fatigue) |
 | `--drop-chance=1` | Développement : chance de butin des cartes de compétence rares (1 = toujours) |

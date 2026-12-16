@@ -126,6 +126,7 @@ public partial class WorldController : Node3D
     private double _time;
     private double _engageAllowedAt;
     private CombatController? _combat;
+    private List<CombatHud.CardGain> _lastCardGains = new();
     private HeroProgress _progress = null!;
     private Dictionary<string, CardResource> _cardsById = new();
     private CampMenu _campMenu = null!;
@@ -325,6 +326,11 @@ public partial class WorldController : Node3D
         else if (inputEvent.IsActionPressed(InputActions.Bag))
         {
             OpenBag();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (inputEvent.IsActionPressed(InputActions.Deck))
+        {
+            OpenDeck();
             GetViewport().SetInputAsHandled();
         }
         else if (inputEvent.IsActionPressed(InputActions.Cancel))
@@ -646,6 +652,13 @@ public partial class WorldController : Node3D
         }
     }
 
+    /// <summary>Écran Deck (touche C) : les cartes, leur niveau et leur XP, en consultation (§7.12).</summary>
+    private void OpenDeck()
+    {
+        _heroPath.Clear();
+        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, () => null, _inventory, _itemsById, CanAddToDeck, readOnly: true);
+    }
+
     private void OpenCamp()
     {
         PruneDeck();
@@ -739,6 +752,11 @@ public partial class WorldController : Node3D
         if (args.Contains("--camp"))
         {
             Callable.From(OpenCamp).CallDeferred();
+        }
+
+        if (args.Contains("--deck"))
+        {
+            Callable.From(OpenDeck).CallDeferred();
         }
 
         // « --gold=N » : remplit la bourse ; « --village » ouvre la fenêtre du village (captures d'écran).
@@ -1040,6 +1058,10 @@ public partial class WorldController : Node3D
             EndCombat(finished, hero, byCombatant);
         };
         _combat.Portraits = portraits;
+        _combat.CardXp = definition => cardData.TryGetValue(definition, out CardResource? card) && _progress.Collection.Contains(card.Id)
+            ? Isekai.Simulation.Progression.XpGauge.Fill(_progress.Card(card.Id).Xp, _progress.Rules.CardLevelThresholds)
+            : null;
+        _combat.CardGains = () => _lastCardGains;
         _combat.Feel = Rules.ToImpactTuning(Game.Instance.Settings.ScreenShake);
         _combat.AnimationSpeed = Rules.AnimationSpeed;
         _combat.FastSpeed = Rules.FastSpeed;
@@ -1278,6 +1300,7 @@ public partial class WorldController : Node3D
     /// </summary>
     private string ApplyRewards(CombatSession session, Combatant hero)
     {
+        _lastCardGains = new List<CombatHud.CardGain>();
         if (session.Outcome == CombatOutcome.Defeat)
         {
             int lost = DeathPenalty.Apply(_purse);
@@ -1287,7 +1310,17 @@ public partial class WorldController : Node3D
         }
 
         CombatRewards rewards = CombatRewards.Compute(session, hero, _progress.Rules);
+        Dictionary<string, int> xpBefore = rewards.Cards.Keys.ToDictionary(id => id, id => _progress.Card(id).Xp);
         ProgressReport report = _progress.Apply(rewards);
+        // Jauges animées de l'avis de fin (§7.12) : elles remplacent les lignes « carte +N XP ».
+        _lastCardGains = rewards.Cards
+            .Where(kv => kv.Value.Xp > 0)
+            .Select(kv => new CombatHud.CardGain(
+                CardName(kv.Key),
+                _cardsById.TryGetValue(kv.Key, out CardResource? art) ? art.Illustration : null,
+                kv.Value.Xp,
+                XpGauge.Segments(xpBefore[kv.Key], _progress.Card(kv.Key).Xp, _progress.Rules.CardLevelThresholds)))
+            .ToList();
         Log.Info(LogCategory, $"XP : personnage +{rewards.CharacterXp}, cartes {string.Join(", ", rewards.Cards.Select(kv => $"{kv.Key} +{kv.Value.Xp}"))}.");
 
         var lines = new List<string>();
@@ -1312,7 +1345,6 @@ public partial class WorldController : Node3D
             lines.Add($"+{rewards.CharacterXp} XP");
         }
 
-        lines.AddRange(rewards.Cards.Select(kv => $"{CardName(kv.Key)} +{kv.Value.Xp} XP"));
         if (report.LevelsGained > 0)
         {
             // Les PV gagnés avec le niveau s'ajoutent aussi aux PV actuels (appliqué dans EndCombat).

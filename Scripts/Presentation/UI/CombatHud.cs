@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Isekai.Core;
 using Isekai.Simulation.Cards;
+using Isekai.Simulation.Progression;
 
 namespace Isekai.Presentation.UI;
 
@@ -47,7 +49,7 @@ public partial class CombatHud : CanvasLayer
     private PanelContainer _enemyPanel = null!;
     private VBoxContainer _enemyList = null!;
     private Label _hint = null!;
-    private HBoxContainer _hand = null!;
+    private CardHand _hand = null!;
     private Control _combatActions = null!;
     private Button _endTurnButton = null!;
     private Button _fleeButton = null!;
@@ -57,15 +59,25 @@ public partial class CombatHud : CanvasLayer
     private Label _noticeText = null!;
     private Button _noticeButton = null!;
     private Action? _noticeAction;
+    private VBoxContainer _noticeGains = null!;
+
+    /// <summary>XP gagnée par une carte en fin de combat, à animer (§7.12).</summary>
+    public sealed record CardGain(string Name, Texture2D? Art, int Gained, IReadOnlyList<XpSegment> Segments);
 
     /// <summary>Une carte de la main, déjà évaluée par le contrôleur.</summary>
-    public sealed record HandCard(CardInstance Card, int Cost, bool Playable, bool Selected, string Details, Texture2D? Art);
+    public sealed record HandCard(CardInstance Card, int Cost, bool Playable, bool Selected, string Details, Texture2D? Art, float? Xp = null);
 
     /// <summary>Un ennemi dans la liste : en-tête (nom, PV), intention, et leurs images.</summary>
     public sealed record EnemyRow(Texture2D? Portrait, string Header, string Intent, Texture2D? IntentArt, Color IntentColor);
 
     /// <summary>Le joueur a cliqué une carte de sa main.</summary>
     public event Action<CardInstance>? CardPressed;
+
+    /// <summary>Une carte commence à être glissée depuis la main.</summary>
+    public event Action<CardInstance>? CardDragStarted;
+
+    /// <summary>Une carte glissée est lâchée sur le terrain (position à l'écran).</summary>
+    public event Action<CardInstance, Vector2>? CardDropped;
 
     public event Action? EndTurnPressed;
 
@@ -97,7 +109,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
         _combatActions.Visible = false;
-        _controls.Text = "ZQSD : MARCHER   ·   CLIC : ALLER / ATTAQUER   ·   FEU : CAMP   ·   I : SAC   ·   FLÈCHES : CAMÉRA   ·   A / E : TOURNER   ·   ÉCHAP : PAUSE";
+        _controls.Text = "ZQSD : MARCHER   ·   CLIC : ALLER / ATTAQUER   ·   CLIC SUR LE FEU : CAMP (DECK)   ·   C : VOIR LE DECK   ·   I : SAC   ·   FLÈCHES : CAMÉRA   ·   A / E : TOURNER   ·   ÉCHAP : PAUSE";
         _controls.Visible = true;
         _dpLabel.Visible = false;
     }
@@ -109,7 +121,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = true;
         _hand.GetParent<Control>().Visible = true;
         _combatActions.Visible = true;
-        _controls.Text = "CLIC : CARTE PUIS CIBLE, OU CASE POUR MARCHER   ·   CLIC DROIT : ANNULER   ·   ZQSD : CAMÉRA   ·   ESPACE : FIN DU TOUR";
+        _controls.Text = "CLIC OU GLISSER : CARTE VERS SA CIBLE   ·   CLIC : CASE POUR MARCHER   ·   CLIC DROIT : ANNULER   ·   ZQSD : CAMÉRA   ·   ESPACE : FIN DU TOUR";
         _dpLabel.Visible = true;
     }
 
@@ -228,42 +240,19 @@ public partial class CombatHud : CanvasLayer
         MouseFilter = Control.MouseFilterEnum.Ignore,
     };
 
-    /// <summary>Reconstruit la main (peu de cartes : plus simple et sûr que de la mettre à jour).</summary>
-    public void SetHand(IEnumerable<HandCard> cards, bool interactive)
-    {
-        foreach (Node child in _hand.GetChildren())
-        {
-            child.QueueFree();
-        }
+    /// <summary>Met la main à jour (les cartes glissent vers leur nouvelle place, voir <see cref="CardHand"/>).</summary>
+    public void SetHand(IEnumerable<HandCard> cards, bool interactive) => _hand.SetCards(cards.ToList(), interactive);
 
-        foreach (HandCard entry in cards)
-        {
-            CardDefinition definition = entry.Card.Definition;
-            bool isStatus = definition.Kind == CardKind.Status;
-            var button = new Button
-            {
-                CustomMinimumSize = new Vector2(CardWidth, CardHeight),
-                ThemeTypeVariation = isStatus ? "StatusCardButton" : "CardButton",
-                ToggleMode = true,
-                ButtonPressed = entry.Selected,
-                Disabled = !interactive || !entry.Playable,
-                FocusMode = Control.FocusModeEnum.None,
-                TooltipText = definition.Description,
-            };
-            DecorateCard(
-                button,
-                entry.Art,
-                $"{definition.Name.ToUpperInvariant()}{(definition.Level > 1 ? $" · NIV. {definition.Level}" : string.Empty)}",
-                $"{entry.Cost} PD{entry.Details}\n{definition.Description}");
-            CardInstance card = entry.Card;
-            button.MouseEntered += () => PlaySound(UiSound.Hover);
-            button.Pressed += () =>
-            {
-                PlaySound(UiSound.Select);
-                CardPressed?.Invoke(card);
-            };
-            _hand.AddChild(button);
-        }
+    /// <summary>Habille une carte de la main : illustration, titre, coût, jauge d'XP.</summary>
+    private static void DecorateHandCard(Button button, HandCard entry)
+    {
+        CardDefinition definition = entry.Card.Definition;
+        DecorateCard(
+            button,
+            entry.Art,
+            $"{definition.Name.ToUpperInvariant()}{(definition.Level > 1 ? $" · NIV. {definition.Level}" : string.Empty)}",
+            $"{entry.Cost} PD{entry.Details}\n{definition.Description}",
+            entry.Xp);
     }
 
     public void SetActions(bool canEndTurn, bool canFlee)
@@ -273,8 +262,9 @@ public partial class CombatHud : CanvasLayer
     }
 
     /// <summary>Affiche une fenêtre d'avis au centre de l'écran, avec un bouton facultatif.</summary>
-    public void ShowNotice(string header, string text, string? buttonText = null, Action? onConfirm = null)
+    public void ShowNotice(string header, string text, string? buttonText = null, Action? onConfirm = null, IReadOnlyList<CardGain>? gains = null)
     {
+        ShowGains(gains ?? Array.Empty<CardGain>());
         _noticeHeader.Text = $"[ {header} ]";
         _noticeText.Text = text;
         _noticeButton.Visible = buttonText is not null;
@@ -312,7 +302,9 @@ public partial class CombatHud : CanvasLayer
     /// <param name="art">Illustration, ou <c>null</c> pour une carte sans image.</param>
     /// <param name="title">Nom de la carte (et son niveau).</param>
     /// <param name="body">Coût, portée et description.</param>
-    internal static void DecorateCard(Button button, Texture2D? art, string title, string body)
+    /// <param name="xpFill">Progression dans le niveau (0 à 1) pour la jauge d'XP, ou <c>null</c> sans jauge.</param>
+    /// <param name="dimmed">Carte grisée (non disponible).</param>
+    internal static void DecorateCard(Button button, Texture2D? art, string title, string body, float? xpFill = null, bool dimmed = false)
     {
         button.Text = string.Empty;
         var margin = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -361,12 +353,35 @@ public partial class CombatHud : CanvasLayer
         bodyLabel.AddThemeFontSizeOverride("font_size", 12);
         box.AddChild(bodyLabel);
 
-        if (button.Disabled)
+        // Jauge d'XP de la carte (§7.12) : fin trait en bas, visible partout.
+        if (xpFill is { } fill)
+        {
+            box.AddChild(MakeXpBar(fill));
+        }
+
+        if (button.Disabled || dimmed)
         {
             margin.Modulate = new Color(1f, 1f, 1f, 0.5f);
         }
 
         button.AddChild(margin);
+    }
+
+    private static readonly Color XpBarColor = new(0.247f, 0.663f, 1f);
+    private static readonly Color XpBarBack = new(0.06f, 0.09f, 0.16f, 0.9f);
+
+    /// <summary>
+    /// Jauge d'XP fine aux couleurs de la charte. Le remplissage est le nœud enfant « Fill »,
+    /// ancré à gauche : son ancre droite (0 à 1) se règle ou s'anime directement.
+    /// </summary>
+    internal static Control MakeXpBar(float fill, float height = 5f)
+    {
+        var back = new ColorRect { Color = XpBarBack, CustomMinimumSize = new Vector2(0, height), MouseFilter = Control.MouseFilterEnum.Ignore };
+        var bar = new ColorRect { Name = "Fill", Color = XpBarColor, MouseFilter = Control.MouseFilterEnum.Ignore };
+        bar.AnchorBottom = 1f;
+        bar.AnchorRight = Mathf.Clamp(fill, 0f, 1f);
+        back.AddChild(bar);
+        return back;
     }
 
     // ───────────────────────────── Construction ─────────────────────────────
@@ -471,8 +486,16 @@ public partial class CombatHud : CanvasLayer
 
         _hint = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
         AddOutline(_hint);
-        _hand = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _hand.AddThemeConstantOverride("separation", 12);
+        _hand = new CardHand
+        {
+            CardSize = new Vector2(CardWidth + 12, CardHeight),
+            CustomMinimumSize = new Vector2(980, CardHeight),
+            SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter,
+            Decorate = DecorateHandCard,
+        };
+        _hand.CardPressed += card => CardPressed?.Invoke(card);
+        _hand.CardDragStarted += card => CardDragStarted?.Invoke(card);
+        _hand.CardDropped += (card, position) => CardDropped?.Invoke(card, position);
         area.AddChild(_hint);
         area.AddChild(_hand);
         return area;
@@ -542,12 +565,78 @@ public partial class CombatHud : CanvasLayer
         box.AddChild(_noticeHeader);
         box.AddChild(new HSeparator());
         box.AddChild(_noticeText);
+        _noticeGains = new VBoxContainer { Visible = false };
+        _noticeGains.AddThemeConstantOverride("separation", 10);
+        box.AddChild(_noticeGains);
         box.AddChild(_noticeButton);
         window.AddChild(box);
         layer.AddChild(window);
         _noticeLayer = layer;
         return layer;
     }
+
+    /// <summary>
+    /// Gains d'XP des cartes : une jauge par carte, qui se remplit l'une après l'autre ; à chaque
+    /// niveau franchi, elle déborde, éclate en doré et repart de zéro (§7.12).
+    /// </summary>
+    private void ShowGains(IReadOnlyList<CardGain> gains)
+    {
+        foreach (Node child in _noticeGains.GetChildren())
+        {
+            child.QueueFree();
+        }
+
+        _noticeGains.Visible = gains.Count > 0;
+        double delay = 0.45;
+        foreach (CardGain gain in gains)
+        {
+            var row = new HBoxContainer();
+            row.AddThemeConstantOverride("separation", 12);
+            if (gain.Art is not null)
+            {
+                row.AddChild(Thumbnail(gain.Art, new Vector2(44, 44)));
+            }
+
+            var column = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            column.AddThemeConstantOverride("separation", 4);
+            var label = new Label { ThemeTypeVariation = "NoticeLabel" };
+            column.AddChild(label);
+            Control bar = MakeXpBar(gain.Segments[0].From, 8f);
+            bar.CustomMinimumSize = new Vector2(320, 8);
+            column.AddChild(bar);
+            row.AddChild(column);
+            _noticeGains.AddChild(row);
+
+            var fill = bar.GetNode<ColorRect>("Fill");
+            void ShowLevel(int level, string extra) => label.Text = $"{gain.Name.ToUpperInvariant()}  ·  NIV. {level}   +{gain.Gained} XP{extra}";
+            ShowLevel(gain.Segments[0].Level, string.Empty);
+
+            Tween tween = row.CreateTween();
+            tween.TweenInterval(delay);
+            foreach (XpSegment segment in gain.Segments)
+            {
+                tween.TweenCallback(Callable.From(() => fill.AnchorRight = segment.From));
+                tween.TweenProperty(fill, "anchor_right", segment.To, 0.15 + 0.6 * (segment.To - segment.From)).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+                if (segment.LevelUp)
+                {
+                    int next = segment.Level + 1;
+                    tween.TweenCallback(Callable.From(() =>
+                    {
+                        ShowLevel(next, "   ·   NIVEAU SUPÉRIEUR !");
+                        label.Modulate = GoldFlash;
+                        fill.Color = GoldFlash;
+                        PlaySound(UiSound.Notice);
+                    }));
+                    tween.TweenInterval(0.35);
+                    tween.TweenCallback(Callable.From(() => fill.Color = XpBarColor));
+                }
+            }
+
+            delay += 0.25;
+        }
+    }
+
+    private static readonly Color GoldFlash = new(1f, 0.784f, 0.341f);
 
     /// <summary>Contour sombre : le texte reste lisible sur le ciel ou l'herbe claire.</summary>
     private static void AddOutline(Label label, int size = 8)

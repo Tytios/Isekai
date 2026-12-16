@@ -417,7 +417,7 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 **Mise à jour du 16/12/2026 : priorités retenues par l'auteur**, dans cet ordre :
 
 1. Ressenti (§4.1) : arrêt sur image, tremblement, chiffres de dégâts, particules, sons, rythme accéléré. **Première version faite le 16/12/2026** : réglages dans `Data/combat_rules.tres` (groupe « Ressenti ») et dans l'apparence de chaque monstre (couleur des éclats, corps mou, hauteur des sons) ; sons synthétisés en attendant de vrais enregistrements ; touche V = combat rapide ; options « tremblements » et « combat rapide » dans la pause. Pas encore fait : monstres qui jouent en même temps.
-2. Cartes vivantes, jauge d'XP partout, écran Deck (§7.12).
+2. Cartes vivantes, jauge d'XP partout, écran Deck (§7.12). **Faite le 16/12/2026** : main en éventail (survol, glisser vers la cible avec flèche courbe, carte jouée qui s'envole, carte trop chère qui tremble), jauge d'XP sur les cartes (main, camp, deck), gains animés dans l'avis de fin, écran Deck en consultation (touche C, en exploration). Pas encore : écran Deck pendant un combat.
 3. File d'actions avec fantôme, aperçu exact et barre d'initiative (§7.10), testée seule avant la suite.
 4. Parade et esquive pendant le tour ennemi, puis enchaînements offensifs (§7.11).
 5. Hameau visitable (§11.1).

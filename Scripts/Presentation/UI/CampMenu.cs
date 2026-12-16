@@ -33,6 +33,13 @@ public partial class CampMenu : CanvasLayer
     private Func<string?> _rest = null!;
     private Func<string, string?> _canAdd = _ => null;
     private Label _notice = null!;
+    private Label _title = null!;
+    private Label _help = null!;
+    private Button _leaveButton = null!;
+
+    // Consultation seule (écran Deck, §7.12) : on voit ses cartes partout, on ne compose le deck
+    // qu'au feu de camp.
+    private bool _readOnly;
 
     private Label _summary = null!;
     private GridContainer _grid = null!;
@@ -67,18 +74,19 @@ public partial class CampMenu : CanvasLayer
         box.AddThemeConstantOverride("separation", 14);
         window.AddChild(box);
 
-        box.AddChild(new Label { Text = "[ FEU DE CAMP ]", ThemeTypeVariation = "HeaderLabel", HorizontalAlignment = HorizontalAlignment.Center });
+        _title = new Label { Text = "[ FEU DE CAMP ]", ThemeTypeVariation = "HeaderLabel", HorizontalAlignment = HorizontalAlignment.Center };
+        box.AddChild(_title);
         box.AddChild(new HSeparator());
 
         _summary = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center };
         box.AddChild(_summary);
-        box.AddChild(new Label
+        _help = new Label
         {
-            Text = "Clique une carte pour l'ajouter au deck ou l'en retirer. Seules les cartes emportées gagnent de l'expérience.",
             ThemeTypeVariation = "MutedLabel",
             HorizontalAlignment = HorizontalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
-        });
+        };
+        box.AddChild(_help);
 
         var gridCenter = new CenterContainer();
         _grid = new GridContainer { Columns = 6 };
@@ -108,10 +116,10 @@ public partial class CampMenu : CanvasLayer
             _notice.Text = _rest() ?? string.Empty;
             Refresh();
         };
-        var leave = new Button { Text = "PARTIR", CustomMinimumSize = new Vector2(240, 0), FocusMode = Control.FocusModeEnum.None };
-        leave.Pressed += Close;
+        _leaveButton = new Button { Text = "PARTIR", CustomMinimumSize = new Vector2(240, 0), FocusMode = Control.FocusModeEnum.None };
+        _leaveButton.Pressed += Close;
         actions.AddChild(_restButton);
-        actions.AddChild(leave);
+        actions.AddChild(_leaveButton);
         box.AddChild(actions);
     }
 
@@ -132,8 +140,16 @@ public partial class CampMenu : CanvasLayer
     /// <param name="inventory">Sac du héros.</param>
     /// <param name="items">Objets connus, par identifiant (nom, icône).</param>
     /// <param name="canAdd">Motif du refus d'ajouter une carte au deck (équipement), ou <c>null</c>.</param>
-    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Func<string?> rest, Inventory inventory, IReadOnlyDictionary<string, ItemResource> items, Func<string, string?>? canAdd = null)
+    /// <param name="readOnly">Écran Deck : consultation seule, hors du feu de camp.</param>
+    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Func<string?> rest, Inventory inventory, IReadOnlyDictionary<string, ItemResource> items, Func<string, string?>? canAdd = null, bool readOnly = false)
     {
+        _readOnly = readOnly;
+        _title.Text = readOnly ? "[ DECK ]" : "[ FEU DE CAMP ]";
+        _help.Text = readOnly
+            ? "Consultation : ton deck se compose au feu de camp (clique sur le feu, sur la carte du monde). La jauge bleue montre l'XP de chaque carte."
+            : "Clique une carte pour l'ajouter au deck ou l'en retirer. Seules les cartes emportées gagnent de l'expérience.";
+        _restButton.Visible = !readOnly;
+        _leaveButton.Text = readOnly ? "FERMER" : "PARTIR";
         _canAdd = canAdd ?? (_ => null);
         _inventory = inventory;
         _items = items;
@@ -249,10 +265,18 @@ public partial class CampMenu : CanvasLayer
             button.TooltipText = why;
         }
 
-        CombatHud.DecorateCard(button, card.Illustration, card.Name.ToUpperInvariant(), $"NIV. {progress.Level}  ·  {definition.Cost} PD\n{definition.Description}");
+        CombatHud.DecorateCard(button, card.Illustration, card.Name.ToUpperInvariant(), $"NIV. {progress.Level}  ·  {definition.Cost} PD\n{definition.Description}", XpGauge.Fill(progress.Xp, _progress.Rules.CardLevelThresholds));
         button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         button.Pressed += () =>
         {
+            if (_readOnly)
+            {
+                _notice.Text = "Le deck se compose au feu de camp : clique sur le feu, sur la carte du monde.";
+                Game.Instance.Audio.PlayUi(UiSound.Error);
+                button.SetPressedNoSignal(inDeck);
+                return;
+            }
+
             if (!inDeck && _canAdd(card.Id) is { } refusal)
             {
                 _notice.Text = refusal;
@@ -281,7 +305,13 @@ public partial class CampMenu : CanvasLayer
         };
         box.AddChild(xp);
 
-        if (card.CanEvolve(progress.Level))
+        if (card.CanEvolve(progress.Level) && _readOnly)
+        {
+            var ready = new Label { Text = "PRÊTE À ÉVOLUER (AU CAMP)", HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(CardWidth, 0), Modulate = ReadyColor };
+            ready.AddThemeFontSizeOverride("font_size", 12);
+            box.AddChild(ready);
+        }
+        else if (card.CanEvolve(progress.Level))
         {
             var evolve = new Button { Text = "ÉVOLUER", FocusMode = Control.FocusModeEnum.None, Modulate = ReadyColor };
             evolve.Pressed += () =>

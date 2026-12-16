@@ -106,6 +106,12 @@ public partial class CombatController : Node
     /// <summary>Réglages du ressenti des coups (arrêt sur image, secousse), à donner avant <see cref="Begin"/>.</summary>
     public ImpactTuning Feel { get; set; } = new();
 
+    /// <summary>Remplissage de la jauge d'XP d'une carte (0 à 1), ou <c>null</c> pour une carte sans XP (statut).</summary>
+    public Func<CardDefinition, float?> CardXp { get; set; } = _ => null;
+
+    /// <summary>XP gagnée par les cartes, à animer dans l'avis de fin (lu après <see cref="OutcomeDetails"/>).</summary>
+    public Func<IReadOnlyList<CombatHud.CardGain>>? CardGains { get; set; }
+
     /// <summary>Vitesse des animations de combat (1 = normale).</summary>
     public double AnimationSpeed { get; set; } = 1.3;
 
@@ -147,6 +153,8 @@ public partial class CombatController : Node
 
         SubscribeToEvents();
         _hud.CardPressed += OnCardPressed;
+        _hud.CardDragStarted += OnCardDragStarted;
+        _hud.CardDropped += OnCardDropped;
         _hud.EndTurnPressed += OnEndTurnPressed;
         _hud.FleePressed += OnFleePressed;
         _hud.ShowCombat();
@@ -158,7 +166,7 @@ public partial class CombatController : Node
         Game.Instance.Audio.PlayUi(UiSound.Notice);
 
         // Le mode automatique (tests) saute la préparation, comme un choix sans alternative.
-        if (_autoplay || heroStartChoices.Count <= 1)
+        if (_autoplay || heroStartChoices.Count <= 1 || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-prep") >= 0)
         {
             StartBattle();
         }
@@ -491,6 +499,42 @@ public partial class CombatController : Node
         RefreshPlayerUi();
     }
 
+    /// <summary>Glisser une carte la sélectionne (sauf une carte sur soi, jouée au lâcher).</summary>
+    private void OnCardDragStarted(CardInstance card)
+    {
+        if (_awaitingPlayer && card.Definition.Targeting != CardTargeting.Self && _selected != card)
+        {
+            _selected = card;
+            RefreshPlayerUi();
+        }
+    }
+
+    /// <summary>Carte lâchée sur le terrain : jouée sur la case visée (ou sur soi).</summary>
+    private void OnCardDropped(CardInstance card, Vector2 screenPosition)
+    {
+        if (!_awaitingPlayer)
+        {
+            return;
+        }
+
+        if (card.Definition.Targeting == CardTargeting.Self)
+        {
+            _selected = null;
+            OnCardPressed(card);
+            return;
+        }
+
+        _selected = card;
+        if (_grid.PickCell(_camera, screenPosition) is { } cell)
+        {
+            OnCellClicked(cell);
+        }
+        else
+        {
+            CancelSelection();
+        }
+    }
+
     private void OnCellClicked(HexCoord cell)
     {
         Combatant? occupant = _session.Combatants.FirstOrDefault(c => c.IsActive && c.Position == cell);
@@ -660,7 +704,7 @@ public partial class CombatController : Node
                     ? $"  ·  portée {definition.MaxRange}"
                     : $"  ·  portée {definition.MinRange}-{definition.MaxRange}";
             Texture2D? art = _cardData.TryGetValue(definition, out CardResource? data) ? data.Illustration : null;
-            return new CombatHud.HandCard(card, _session.CardCost(_hero, card), _session.CanPlay(_hero, card), card == _selected, details, art);
+            return new CombatHud.HandCard(card, _session.CardCost(_hero, card), _session.CanPlay(_hero, card), card == _selected, details, art, CardXp(definition));
         });
         _hud.SetHand(cards, interactive);
     }
@@ -762,7 +806,9 @@ public partial class CombatController : Node
         }
 
         Game.Instance.Audio.PlayUi(_session.Outcome == CombatOutcome.Defeat ? UiSound.Defeat : UiSound.Victory);
-        _hud.ShowNotice(header, text, "CONTINUER", Close);
+        // La main se défausse : l'avis de fin occupe l'écran.
+        _hud.SetHand(Array.Empty<CombatHud.HandCard>(), interactive: false);
+        _hud.ShowNotice(header, text, "CONTINUER", Close, CardGains?.Invoke());
         if (_autoplay)
         {
             GetTree().CreateTimer(2.0).Timeout += () =>
@@ -783,6 +829,8 @@ public partial class CombatController : Node
 
         _subscriptions.Clear();
         _hud.CardPressed -= OnCardPressed;
+        _hud.CardDragStarted -= OnCardDragStarted;
+        _hud.CardDropped -= OnCardDropped;
         _hud.EndTurnPressed -= OnEndTurnPressed;
         _hud.FleePressed -= OnFleePressed;
         _grid.SetZoneOverlay(Array.Empty<(HexCoord, Color)>());
