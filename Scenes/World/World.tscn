@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/KayKit_MedievalHexagon/buildings/neutral/building_destroyed.gltf" id="18_ruin_a"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/ruin_arch.glb" id="18_ruin_b"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/ruin_tower.glb" id="18_ruin_c"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Hamlet.tscn" id="27_hamlet"]
 [ext_resource type="PackedScene" path="res://Assets/Models/KayKit_MedievalHexagon/buildings/neutral/fence_stone_straight.gltf" id="20_debris_a"]
 [ext_resource type="PackedScene" path="res://Assets/Models/KayKit_MedievalHexagon/decoration/props/resource_stone.gltf" id="21_debris_b"]
 [ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="22_loot"]
@@ -130,6 +131,7 @@ RuinDebris = [ExtResource("20_debris_a"), ExtResource("21_debris_b")]
 RuinLoot = [SubResource("ruin_loot_relic"), SubResource("ruin_loot_coin")]
 SkirmishMarker = ExtResource("25_marker")
 Village = ExtResource("26_village")
+HamletScene = ExtResource("27_hamlet")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_1")

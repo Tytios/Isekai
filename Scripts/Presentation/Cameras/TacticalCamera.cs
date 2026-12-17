@@ -49,6 +49,9 @@ public partial class TacticalCamera : Node3D
     /// </summary>
     public bool PanWithMoveKeys { get; set; }
 
+    /// <summary>Rotation par touches permise (coupée dans un hameau, où E sert à interagir).</summary>
+    public bool AllowRotation { get; set; } = true;
+
     /// <summary>Orientation horizontale de la caméra (radians), pour les déplacements relatifs à la vue.</summary>
     public float Yaw => Rotation.Y;
 
@@ -96,11 +99,11 @@ public partial class TacticalCamera : Node3D
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (inputEvent.IsActionPressed(InputActions.CameraRotateLeft))
+        if (AllowRotation && inputEvent.IsActionPressed(InputActions.CameraRotateLeft))
         {
             _targetYaw += Mathf.DegToRad(RotationStepDegrees);
         }
-        else if (inputEvent.IsActionPressed(InputActions.CameraRotateRight))
+        else if (AllowRotation && inputEvent.IsActionPressed(InputActions.CameraRotateRight))
         {
             _targetYaw -= Mathf.DegToRad(RotationStepDegrees);
         }

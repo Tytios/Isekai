@@ -377,6 +377,14 @@ Les lieux habités ne sont plus une simple interface : on y entre et on s'y prom
 - **Interactions dans le monde** : « E : parler » aux habitants, tableau de la guilde à lire sur le mur, étal du marchand, lit de l'auberge, maître d'entraînement. Les menus actuels restent, mais on les ouvre depuis un objet ou un personnage.
 - Les **emplois du temps** des habitants (déjà simulés) deviennent visibles : ils marchent entre l'auberge, le marché, le puits et leur maison, et dorment la nuit.
 - **Ordre** : d'abord un seul hameau très soigné (le Hameau de la Croisée), avec les modèles KayKit en attendant ceux de l'auteur. On généralise ensuite.
+- **Première version (17/12/2026), choix de Claude** :
+  - La scène `Scenes/Town/Hamlet.tscn` est posée à l'endroit du village, le monde étant masqué (comme pour un combat) : rien n'est déchargé. Le monde est figé pendant la visite ; l'heure et les habitants continuent.
+  - On y entre en arrivant sur la place du village (clic sur le village) ; on en sort par le porche au sud (E).
+  - Déplacement : ZQSD, ou clic au sol (chemin calculé autour des bâtiments, grille de 30 cm, logique pure `TownNavigator`). Pas de maillage de navigation Godot : inutile à cette taille, et testable sans moteur.
+  - Interactions (E, ou clic dessus) : tableau de la guilde, étal du marchand, porte de l'auberge, mannequin d'entraînement, habitants (réplique selon le contexte). La touche E ne tourne plus la caméra dans le hameau.
+  - Les habitants suivent leur emploi du temps à pied et rentrent chez eux (trois maisons) ; la nuit, le hameau se vide.
+  - Modèles : bâtiments low poly générés par `Tools/blender/generer_decor.py` (en attendant ceux de l'auteur).
+  - Pas encore : intérieurs (auberge), éclairage de nuit, plusieurs hameaux, l'invité de la partie à deux dans le hameau (le monde de l'hôte reste figé pendant sa visite).
 
 ## 12. Multijoueur et monde persistant
 
@@ -443,7 +451,7 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 2. Cartes vivantes, jauge d'XP partout, écran Deck (§7.12). **Faite le 16/12/2026** : main en éventail (survol, glisser vers la cible avec flèche courbe, carte jouée qui s'envole, carte trop chère qui tremble), jauge d'XP sur les cartes (main, camp, deck), gains animés dans l'avis de fin, écran Deck en consultation (touche C, en exploration). Pas encore : écran Deck pendant un combat.
 3. File d'actions avec fantôme, aperçu exact et barre d'initiative (§7.10), testée seule avant la suite. **Faite le 16/12/2026** : voir les choix en fin de §7.10. Pas encore : réordonner la file par glisser, aperçu des réactions ennemies (§7.11).
 4. Parade et esquive pendant le tour ennemi, puis enchaînements offensifs (§7.11). **Faite le 16/12/2026** : voir les choix en §7.11. Pas encore : esquive distincte de la parade, liste des enchaînements dans l'écran Deck.
-5. Hameau visitable (§11.1).
+5. Hameau visitable (§11.1). **Première version faite le 17/12/2026** : voir la fin de §11.1.
 
 *Étape d'origine (vertical slice, en grande partie réalisée) :*
 

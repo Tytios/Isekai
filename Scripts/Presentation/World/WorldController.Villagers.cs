@@ -46,6 +46,12 @@ public partial class WorldController
         public required Vector3 Jitter { get; init; }
 
         public ScheduleEntry? Current { get; set; }
+
+        /// <summary>Rang parmi les habitants : sa maison dans le hameau.</summary>
+        public required int Index { get; init; }
+
+        /// <summary>Dans le hameau, il rentre chez lui à pied : visible jusqu'à sa porte.</summary>
+        public bool HomeBound { get; set; }
     }
 
     private IEnumerable<TrainingDefinition> TrainingDefinitions
@@ -91,6 +97,7 @@ public partial class WorldController
                 Schedule = data.ToSchedule(),
                 Lines = data.ToLines(),
                 Jitter = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 0.35f,
+                Index = index - 1,
             };
             villager.Current = Routine.Current(villager.Schedule, DayClock.Hour(PlaySeconds));
             view.GlobalPosition = PlacePosition(villager.Current?.Place ?? "square") + villager.Jitter;
@@ -117,7 +124,11 @@ public partial class WorldController
             }
 
             villager.Current = next;
-            if (next.Place != "home")
+            if (_hamlet is not null)
+            {
+                _ = WalkInHamlet(villager, next.Place);
+            }
+            else if (next.Place != "home")
             {
                 _ = villager.View.MoveAlong(new[] { PlacePosition(next.Place) + villager.Jitter }, VillagerWalkSpeed);
             }
@@ -129,6 +140,16 @@ public partial class WorldController
     /// <summary>Visibles si le village l'est, sauf chez eux.</summary>
     private void RefreshVillagersVisibility()
     {
+        if (_hamlet is not null)
+        {
+            foreach (Villager villager in _villagers)
+            {
+                villager.View.Visible = villager.Current?.Place != "home" || villager.HomeBound;
+            }
+
+            return;
+        }
+
         bool visible = _combat is null && Village is not null && _fog.IsVisible(_village);
         foreach (Villager villager in _villagers)
         {

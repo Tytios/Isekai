@@ -119,6 +119,13 @@ public partial class CombatHud : CanvasLayer
         _dpLabel.Visible = false;
     }
 
+    /// <summary>Mode hameau (§11.1) : comme l'exploration, avec l'aide des commandes du hameau.</summary>
+    public void ShowHamlet()
+    {
+        ShowExploration();
+        _controls.Text = "ZQSD : MARCHER   ·   CLIC : ALLER   ·   E : PARLER / INTERAGIR   ·   C : VOIR LE DECK   ·   I : SAC   ·   PORCHE AU SUD : QUITTER   ·   ÉCHAP : PAUSE";
+    }
+
     /// <summary>Mode combat : main, ennemis, actions.</summary>
     public void ShowCombat()
     {

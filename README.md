@@ -87,7 +87,7 @@ Isekai/
 │                              Progression/ (XP et niveaux des cartes et du héros, deck, fatigue),
 │                              Town/ (guilde : quêtes et rang ; marchand, auberge, bourse)
 ├─ Tests/Isekai.Simulation.Tests/   Tests automatiques de la logique
-├─ Scenes/                  Scènes Godot (.tscn)
+├─ Scenes/                  Scènes Godot (.tscn) : World/ (monde et combats), Town/ (hameau visitable), UI/
 ├─ Data/                    Données de jeu (.tres) : Cards/, Combos/, Monsters/, Heroes/, Items/, Quests/, Villages/, combat_rules.tres,
 │                            progression_rules.tres, fatigue_rules.tres
 ├─ Assets/                  Modèles, textures, musique, sons, polices, illustrations de cartes

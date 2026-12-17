@@ -665,12 +665,63 @@ def blacksmith():
     return b.finish("blacksmith")
 
 
+def notice_board():
+    """Tableau de la guilde : deux poteaux, un panneau, des avis épinglés et un petit toit."""
+    rng = random.Random(5)
+    b = Builder()
+    for x in (-0.26, 0.26):
+        box(b, x - 0.025, -0.025, 0, x + 0.025, 0.025, 0.62, "colombage")
+    box(b, -0.3, -0.02, 0.22, 0.3, 0.015, 0.56, "bois")
+    for k in range(5):
+        x, z = -0.2 + (k % 3) * 0.17 + rng.uniform(-0.02, 0.02), 0.3 + (k // 3) * 0.13 + rng.uniform(-0.02, 0.02)
+        box(b, x - 0.05, 0.015, z - 0.05, x + 0.05, 0.02, z + 0.05, "toile_creme" if k != 2 else "fleur_jaune")
+    gable_roof(b, -0.33, 0.33, 0.06, 0.62, 0.06, "tuile_toit", overhang=0.04, thick=0.025, gable_mat="colombage")
+    return b.finish("notice_board")
+
+
+def training_dummy():
+    """Mannequin d'entraînement : poteau, bras en croix, sac de paille, cible peinte."""
+    b = Builder()
+    box(b, -0.03, -0.03, 0, 0.03, 0.03, 0.7, "colombage")
+    box(b, -0.22, -0.025, 0.48, 0.22, 0.025, 0.52, "colombage")
+    cylinder(b, 0, 0, 0.3, 0.62, 0.11, "chaume", segments=8)
+    cylinder(b, 0, 0, 0.62, 0.75, 0.08, "chaume", segments=8, top_radius=0.06)
+    cylinder(b, 0, 0.0, 0.42, 0.5, 0.112, "toile_rouge", segments=8)
+    box(b, -0.2, -0.2, 0, 0.2, 0.2, 0.04, "pierre")
+    return b.finish("training_dummy")
+
+
+def gate():
+    """Porche d'entrée du hameau : deux piliers de pierre, linteau de bois, enseigne."""
+    b = Builder()
+    for x in (-0.7, 0.7):
+        box(b, x - 0.1, -0.1, 0, x + 0.1, 0.1, 0.9, "pierre")
+        box(b, x - 0.12, -0.12, 0.88, x + 0.12, 0.12, 0.94, "pierre_sombre")
+    box(b, -0.85, -0.06, 0.94, 0.85, 0.06, 1.02, "colombage")
+    gable_roof(b, -0.9, 0.9, 0.1, 1.02, 0.12, "tuile_toit", overhang=0.05, thick=0.03, gable_mat="colombage")
+    box(b, -0.3, -0.07, 0.72, 0.3, -0.05, 0.9, "bois")
+    for x in (-0.22, 0.22):
+        box(b, x - 0.01, -0.06, 0.9, x + 0.01, -0.05, 0.94, "metal")
+    return b.finish("gate")
+
+
+def fence():
+    """Barrière de bois d'un mètre : deux poteaux, deux lisses."""
+    b = Builder()
+    for x in (-0.5, 0.5):
+        box(b, x - 0.03, -0.03, 0, x + 0.03, 0.03, 0.34, "colombage")
+    for z in (0.12, 0.26):
+        box(b, -0.52, -0.015, z - 0.02, 0.52, 0.015, z + 0.02, "bois")
+    return b.finish("fence")
+
+
 def build_village(out):
     folder = os.path.join(out, "village")
     for build, name in ((lambda: house("home_a", 0.78, 0.8, 0.46, 0.34, "tuile_toit", seed=1), "home_a"),
                         (lambda: house("home_b", 0.86, 0.9, 0.78, 0.4, "ardoise", floors=2, lit=True, seed=2), "home_b"),
                         (tavern, "tavern"), (church, "church"), (well, "well"), (market, "market"),
-                        (blacksmith, "blacksmith")):
+                        (blacksmith, "blacksmith"), (notice_board, "notice_board"), (training_dummy, "training_dummy"),
+                        (gate, "gate"), (fence, "fence")):
         clear_scene()
         export(build(), os.path.join(folder, name + ".glb"))
 

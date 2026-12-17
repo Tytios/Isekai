@@ -263,6 +263,13 @@ public partial class WorldController : Node3D
     public override void _Process(double delta)
     {
         _time += delta;
+        if (InHamlet)
+        {
+            // Pendant la visite du hameau, le monde est figé ; l'heure et les habitants continuent.
+            ThinkVillagers();
+            return;
+        }
+
         if (_combat is not null || _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _pauseMenu.IsOpen)
         {
             return;
@@ -297,7 +304,7 @@ public partial class WorldController : Node3D
             return;
         }
 
-        if (inputEvent is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+        if (!InHamlet && inputEvent is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
         {
             if (Grid.PickCell(Camera, GetViewport().GetMousePosition()) is { } cell)
             {
@@ -398,7 +405,7 @@ public partial class WorldController : Node3D
         }
         else if (_openVillageOnArrival && _combat is null && InVillage(_heroCell))
         {
-            OpenVillage();
+            EnterHamlet();
         }
     }
 
@@ -772,6 +779,24 @@ public partial class WorldController : Node3D
         {
             int? tab = int.TryParse(villageArg.Split('=').ElementAtOrDefault(1), out int index) ? index : null;
             Callable.From(() => _villageMenu.Open(this, tab)).CallDeferred();
+        }
+
+        // « --hamlet » : entre directement dans le hameau visitable ; « --hamlet=x,z » y place le
+        // héros à ce point du hameau (captures d'écran).
+        if (args.FirstOrDefault(a => a == "--hamlet" || a.StartsWith("--hamlet=", System.StringComparison.Ordinal)) is { } hamletArg && Village is not null)
+        {
+            _heroCell = _village;
+            _heroView.GlobalPosition = Grid.CellToWorld(_village);
+            string[] at = hamletArg.Split('=').ElementAtOrDefault(1)?.Split(',') ?? System.Array.Empty<string>();
+            Callable.From(() =>
+            {
+                EnterHamlet();
+                if (_hamlet is not null && at.Length == 2 && float.TryParse(at[0], System.Globalization.CultureInfo.InvariantCulture, out float x) && float.TryParse(at[1], System.Globalization.CultureInfo.InvariantCulture, out float z))
+                {
+                    _heroView.SnapTo(_hamlet.ToGlobal(new Vector3(x, 0f, z)));
+                    CameraRig.SnapTo(_heroView.GlobalPosition);
+                }
+            }).CallDeferred();
         }
 
         // « --at-village » : place le héros sur la place du village (captures d'écran).

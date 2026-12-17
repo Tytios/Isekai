@@ -282,12 +282,12 @@ public partial class WorldController : IVillageHost
 
     // ───────────────────────────── Visite ─────────────────────────────
 
-    /// <summary>Clic sur le village : marche jusqu'à la place, puis ouvre la fenêtre.</summary>
+    /// <summary>Clic sur le village : marche jusqu'à la place, puis entre dans le hameau (§11.1).</summary>
     private void GoToVillage()
     {
         if (_heroStepTarget is null && InVillage(_heroCell))
         {
-            OpenVillage();
+            EnterHamlet();
             return;
         }
 
@@ -309,7 +309,7 @@ public partial class WorldController : IVillageHost
         bool inside = InVillage(cell);
         if (inside && !_heroInVillage && !_openVillageOnArrival)
         {
-            Hud.Flash(Village!.Name.ToUpperInvariant(), "Lieu sûr. Clique sur le village pour entrer\n(guilde, marchand, auberge).", 2.2);
+            Hud.Flash(Village!.Name.ToUpperInvariant(), "Lieu sûr. Clique sur le village pour y entrer\n(guilde, marchand, auberge, habitants).", 2.2);
         }
 
         _heroInVillage = inside;
