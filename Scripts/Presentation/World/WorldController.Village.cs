@@ -31,15 +31,16 @@ namespace Isekai.Presentation.World;
 /// </remarks>
 public partial class WorldController : IVillageHost
 {
-    private const string BuildingsPath = "res://Assets/Models/KayKit_MedievalHexagon/buildings/blue/";
+    // Bâtiments low poly générés par Tools/blender/generer_decor.py (porte tournée vers -Z, comme KayKit).
+    private const string BuildingsPath = "res://Assets/Models/Generated/village/";
 
     /// <summary>Bâtiments de la couronne, dans l'ordre où ils sont posés.</summary>
     private static readonly string[] RingBuildings =
     {
-        "building_blacksmith_blue.gltf",
-        "building_home_A_blue.gltf",
-        "building_church_blue.gltf",
-        "building_home_B_blue.gltf",
+        "blacksmith.glb",
+        "home_a.glb",
+        "church.glb",
+        "home_b.glb",
     };
 
     private static readonly Color VillageLabelColor = new(1f, 0.82f, 0.35f);
@@ -220,7 +221,7 @@ public partial class WorldController : IVillageHost
         _guild = NewGuild(save.Guild);
     }
 
-    private IEnumerable<HexCoord> VillageCells() => Village is null ? Enumerable.Empty<HexCoord>() : HexCoord.Range(_village, Village.SafeRadius).Where(_map.Contains);
+    private IEnumerable<HexCoord> VillageCells() => Village is null ? Enumerable.Empty<HexCoord>() : HexCoord.Range(_village, Village.SafeRadius).Where(IsLand);
 
     private bool InVillage(HexCoord cell) => Village is not null && cell.DistanceTo(_village) <= Village.SafeRadius;
 
@@ -231,12 +232,13 @@ public partial class WorldController : IVillageHost
     private void BuildVillage()
     {
         float s = Grid.TileScale;
-        AddBuilding("building_tavern_blue.gltf", _village, new Vector3(0f, 0f, -0.34f) * s * 2f, 180f, s * 0.55f);
-        AddBuilding("building_market_blue.gltf", _village, new Vector3(-0.34f, 0f, 0.16f) * s * 2f, 90f, s * 0.42f);
-        AddBuilding("building_well_blue.gltf", _village, new Vector3(0.3f, 0f, 0.15f) * s * 2f, 0f, s * 0.34f);
+        AddBuilding("tavern.glb", _village, new Vector3(0f, 0f, -0.34f) * s * 2f, 180f, s * 0.55f);
+        AddBuilding("market.glb", _village, new Vector3(-0.34f, 0f, 0.16f) * s * 2f, 90f, s * 0.42f);
+        AddBuilding("well.glb", _village, new Vector3(0.3f, 0f, 0.15f) * s * 2f, 0f, s * 0.34f);
 
         // Les deux dalles de la couronne tournées vers le départ restent libres : les entrées.
-        List<HexCoord> ring = _village.Neighbors().Where(_map.Contains).OrderByDescending(c => c.DistanceTo(HexCoord.Zero)).ThenBy(c => c.Q).ThenBy(c => c.R).ToList();
+        // IsLand et non _map.Contains : le village est posé avant le chargement des chunks qui l'entourent.
+        List<HexCoord> ring = _village.Neighbors().Where(IsLand).OrderByDescending(c => c.DistanceTo(HexCoord.Zero)).ThenBy(c => c.Q).ThenBy(c => c.R).ToList();
         for (int i = 0; i < RingBuildings.Length && i < ring.Count - 2; i++)
         {
             AddBuilding(RingBuildings[i], ring[i], Vector3.Zero, 60f * i, s * 0.78f);

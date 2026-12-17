@@ -111,7 +111,7 @@ fog_enabled = true
 fog_light_color = Color(0.5, 0.62, 0.8, 1)
 fog_density = 0.006
 adjustment_enabled = true
-adjustment_saturation = 0.85
+adjustment_saturation = 1.0
 
 [node name="World" type="Node3D" node_paths=PackedStringArray("Grid", "CameraRig", "Camera", "Hud")]
 script = ExtResource("1_world")

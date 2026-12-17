@@ -33,10 +33,13 @@ public partial class HexGridView : Node3D
     private const string Generated = "res://Assets/Models/Generated/tiles/";
     private const string WaterTile = Generated + "hex_water.glb";
 
-    // Tuiles générées (plateforme IA, Blender) aux cotes exactes de la norme. L'herbe simple
+    // Tuiles générées par Tools/blender/generer_decor.py aux cotes exactes de la norme. L'herbe simple
     // revient plus souvent : les variantes (fleurs, terre battue) restent des touches.
     private static readonly string[] GrassTiles =
     {
+        Generated + "hex_grass_a.glb",
+        Generated + "hex_grass_a.glb",
+        Generated + "hex_grass_a.glb",
         Generated + "hex_grass_a.glb",
         Generated + "hex_grass_a.glb",
         Generated + "hex_grass_a.glb",
@@ -46,23 +49,25 @@ public partial class HexGridView : Node3D
 
     private const string Nature = HexPack + "decoration/nature/";
 
+    // Arbres et rochers low poly générés par Tools/blender/generer_decor.py (même palette que les tuiles).
+    private const string Flora = "res://Assets/Models/Generated/nature/";
+
     // Variantes de modèle par type de décor, avec leur échelle (les petits rochers sont agrandis
     // pour qu'on comprenne qu'ils bloquent le passage).
     private static readonly Dictionary<HexFeature, (string Path, float Scale)[]> FeatureModels = new()
     {
         [HexFeature.Trees] = new[]
         {
-            (Nature + "trees_A_large.gltf", 1f),
-            (Nature + "trees_A_medium.gltf", 1f),
-            (Nature + "trees_B_medium.gltf", 1f),
-            (Nature + "trees_B_large.gltf", 1f),
-            (Nature + "trees_A_small.gltf", 1.2f),
+            (Flora + "grove_a.glb", 1f),
+            (Flora + "grove_b.glb", 1f),
+            (Flora + "grove_c.glb", 1f),
         },
         [HexFeature.Rock] = new[]
         {
-            (Nature + "rock_single_A.gltf", 3f),
-            (Nature + "rock_single_C.gltf", 3f),
-            (Nature + "rock_single_E.gltf", 3f),
+            (Flora + "rock_a.glb", 3f),
+            (Flora + "rock_b.glb", 3f),
+            (Flora + "rock_c.glb", 3f),
+            (Flora + "rock_d.glb", 3f),
         },
         [HexFeature.Hill] = new[]
         {
@@ -409,8 +414,8 @@ public partial class HexGridView : Node3D
             return new Vector3(Mathf.Cos(angle) * distance, 0f, Mathf.Sin(angle) * distance);
         }
 
-        string[] trees = { Nature + "trees_A_large.gltf", Nature + "trees_B_large.gltf", Nature + "trees_A_medium.gltf", Nature + "trees_B_medium.gltf", Nature + "tree_single_A.gltf", Nature + "tree_single_B.gltf" };
-        string[] rocks = { Nature + "rock_single_A.gltf", Nature + "rock_single_B.gltf", Nature + "rock_single_C.gltf", Nature + "rock_single_D.gltf", Nature + "rock_single_E.gltf" };
+        string[] trees = { Flora + "grove_a.glb", Flora + "grove_b.glb", Flora + "grove_c.glb", Flora + "pine_a.glb", Flora + "pine_b.glb", Flora + "broadleaf_a.glb", Flora + "broadleaf_b.glb" };
+        string[] rocks = { Flora + "rock_a.glb", Flora + "rock_b.glb", Flora + "rock_c.glb", Flora + "rock_d.glb" };
         string Pick(string[] options) => options[(int)(Next() * options.Length) % options.Length];
 
         switch (feature)

@@ -36,21 +36,20 @@ le 10/12/2026. Version gratuite (« FREE ») de chaque pack, sous-ensemble glTF 
 
 ## Modèles 3D générés
 
-Générés par Claude le 17/12/2026 avec l'outil « Médias 3D » de l'instance Open WebUI mise à disposition de
-l'auteur, puis allégés et recadrés en local par `Tools/preparer-modele.bat` (Blender 5.1) : réduction du
-maillage, texture ramenée à 1024 px, pied à Y = 0, taille à l'échelle du jeu.
+Créés par Claude le 17/12/2026, de deux façons :
 
-- **Tuiles** : scène Blender écrite et vérifiée par le modèle du serveur à partir d'une description
-  aux cotes exactes (rédigée par Claude). Blender est sous GPL, mais ce qu'il produit appartient à qui
-  le crée : aucune restriction sur les fichiers.
-- **Objets** : TripoSR (Stability AI et VAST/Tripo), **licence MIT**, usage commercial permis
+- **Tuiles, arbres, rochers, bâtiments du village** : construits par un script écrit pour le projet,
+  `Tools/blender/generer_decor.py` (relancé par `Tools/generer-decor.bat`). Création originale ; Blender
+  est sous GPL, mais ce qu'il produit appartient à qui le crée : aucune restriction sur les fichiers.
+- **Objets organiques** (outil « Médias 3D » de l'instance Open WebUI mise à disposition de l'auteur,
+  puis allégés et recadrés par `Tools/preparer-modele.bat`) : TripoSR (Stability AI et VAST/Tripo), **licence MIT**, usage commercial permis
   (https://github.com/VAST-AI-Research/TripoSR). L'image intermédiaire est créée par le modèle
   d'images du serveur : sans doute FLUX.2 [klein] 4B (Apache 2.0, voir « Images générées ») comme pour
   les cartes, **à confirmer** auprès de l'administrateur de l'instance (pas de métadonnées dans l'image).
 
 | Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
 |---|---|---|---|---|---|
-| Tuiles hexagonales : herbe, prairie fleurie, herbe piétinée, eau | Générées (Blender, scripts du serveur) | Descriptions rédigées par Claude | Libres (création originale) | `Assets/Models/Generated/tiles/` | Non requis |
+| Tuiles (herbe, prairie fleurie, herbe piétinée, eau), arbres, bosquets, rochers ; maisons, auberge, chapelle, forge, marché, puits | Générés (script Blender du projet) | `Tools/blender/generer_decor.py` | Création originale, libre | `Assets/Models/Generated/{tiles,nature,village}/` | Non requis |
 | Feu de camp, arche en ruine, base de tour effondrée | Générés (TripoSR) | Descriptions rédigées par Claude | MIT (TripoSR) ; image intermédiaire : voir ci-dessus | `Assets/Models/Generated/props/` | Facultatif (mention « modèles générés avec TripoSR » conseillée) |
 
 ## Images générées

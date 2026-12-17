@@ -94,7 +94,8 @@ Isekai/
 │                            (Models/Generated/ : tuiles et objets générés sur la plateforme IA, voir CREDITS.md)
 ├─ Libraries/               Bibliothèques tierces précompilées (Steamworks.NET)
 ├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier ;
-│                            preparer-modele.bat + blender/ : allège et met à l'échelle un modèle généré
+│                            generer-decor.bat (tuiles, arbres, rochers, village en low poly) et
+│                            preparer-modele.bat (allège un modèle de la plateforme IA), scripts dans blender/
 ├─ Docs/                    Documents de conception (game design, règles techniques, production)
 └─ CREDITS.md               Registre des ressources tierces et de leurs licences
 ```
