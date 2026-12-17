@@ -17,7 +17,7 @@ namespace Isekai.Presentation.World;
 /// technique prévue pour les chunks (notes de conception §5).
 /// </para>
 /// <para>
-/// Les tuiles KayKit respectent déjà la norme du projet (2 m d'un côté plat à l'autre,
+/// Les tuiles (générées sur la plateforme IA avec Blender, voir CREDITS.md) respectent la norme du projet (2 m d'un côté plat à l'autre,
 /// « pointe en haut » selon Z, dessus à Y = 0) : elles se posent directement aux positions
 /// données par <see cref="HexLayout"/>.
 /// </para>
@@ -30,8 +30,20 @@ namespace Isekai.Presentation.World;
 public partial class HexGridView : Node3D
 {
     private const string HexPack = "res://Assets/Models/KayKit_MedievalHexagon/";
-    private const string GrassTile = HexPack + "tiles/base/hex_grass.gltf";
-    private const string WaterTile = HexPack + "tiles/base/hex_water.gltf";
+    private const string Generated = "res://Assets/Models/Generated/tiles/";
+    private const string WaterTile = Generated + "hex_water.glb";
+
+    // Tuiles générées (plateforme IA, Blender) aux cotes exactes de la norme. L'herbe simple
+    // revient plus souvent : les variantes (fleurs, terre battue) restent des touches.
+    private static readonly string[] GrassTiles =
+    {
+        Generated + "hex_grass_a.glb",
+        Generated + "hex_grass_a.glb",
+        Generated + "hex_grass_a.glb",
+        Generated + "hex_grass_flowers.glb",
+        Generated + "hex_grass_trodden.glb",
+    };
+
     private const string Nature = HexPack + "decoration/nature/";
 
     // Variantes de modèle par type de décor, avec leur échelle (les petits rochers sont agrandis
@@ -192,7 +204,7 @@ public partial class HexGridView : Node3D
             }
 
             // Rotation par pas de 60° : le motif hexagonal reste aligné, mais le décor varie.
-            Place(GrassTile, center, 60f * rotation, groundScale);
+            Place(GrassTiles[(hash >> 16) % (uint)GrassTiles.Length], center, 60f * rotation, groundScale);
 
             if (TileScale <= 1f)
             {

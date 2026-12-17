@@ -91,8 +91,10 @@ Isekai/
 ├─ Data/                    Données de jeu (.tres) : Cards/, Combos/, Monsters/, Heroes/, Items/, Quests/, Villages/, combat_rules.tres,
 │                            progression_rules.tres, fatigue_rules.tres
 ├─ Assets/                  Modèles, textures, musique, sons, polices, illustrations de cartes
+│                            (Models/Generated/ : tuiles et objets générés sur la plateforme IA, voir CREDITS.md)
 ├─ Libraries/               Bibliothèques tierces précompilées (Steamworks.NET)
-├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier
+├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier ;
+│                            preparer-modele.bat + blender/ : allège et met à l'échelle un modèle généré
 ├─ Docs/                    Documents de conception (game design, règles techniques, production)
 └─ CREDITS.md               Registre des ressources tierces et de leurs licences
 ```
