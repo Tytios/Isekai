@@ -43,14 +43,14 @@ Créés par Claude le 17/12/2026, de deux façons :
   est sous GPL, mais ce qu'il produit appartient à qui le crée : aucune restriction sur les fichiers.
 - **Objets organiques** (outil « Médias 3D » de l'instance Open WebUI mise à disposition de l'auteur,
   puis allégés et recadrés par `Tools/preparer-modele.bat`) : TripoSR (Stability AI et VAST/Tripo), **licence MIT**, usage commercial permis
-  (https://github.com/VAST-AI-Research/TripoSR). L'image intermédiaire est créée par le modèle
-  d'images du serveur : sans doute FLUX.2 [klein] 4B (Apache 2.0, voir « Images générées ») comme pour
-  les cartes, **à confirmer** auprès de l'administrateur de l'instance (pas de métadonnées dans l'image).
+  (https://github.com/VAST-AI-Research/TripoSR). L'image intermédiaire (texte vers image) est créée par
+  **Wan2.2** (Alibaba, **licence Apache 2.0**, usage commercial permis, https://github.com/Wan-Video/Wan2.2),
+  confirmé par l'administrateur de l'instance le 18/12/2026.
 
 | Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
 |---|---|---|---|---|---|
-| Tuiles (herbe, prairie fleurie, herbe piétinée, eau), arbres, bosquets, rochers ; maisons, auberge, chapelle, forge, marché, puits | Générés (script Blender du projet) | `Tools/blender/generer_decor.py` | Création originale, libre | `Assets/Models/Generated/{tiles,nature,village}/` | Non requis |
-| Feu de camp, arche en ruine, base de tour effondrée | Générés (TripoSR) | Descriptions rédigées par Claude | MIT (TripoSR) ; image intermédiaire : voir ci-dessus | `Assets/Models/Generated/props/` | Facultatif (mention « modèles générés avec TripoSR » conseillée) |
+| Tuiles (herbe, prairie fleurie, herbe piétinée, eau), arbres, bosquets, rochers ; maisons, auberge, chapelle, forge, marché, puits, tableau de la guilde, mannequin, porche, barrière | Générés (script Blender du projet) | `Tools/blender/generer_decor.py` | Création originale, libre | `Assets/Models/Generated/{tiles,nature,village}/` | Non requis |
+| Feu de camp, arche en ruine, base de tour effondrée | Générés (TripoSR) | Descriptions rédigées par Claude | MIT (TripoSR) ; image intermédiaire Apache 2.0 (Wan2.2) | `Assets/Models/Generated/props/` | Facultatif (mention « modèles générés avec TripoSR » conseillée) |
 
 ## Images générées
 
