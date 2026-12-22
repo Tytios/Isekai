@@ -17,10 +17,10 @@ namespace Isekai.Presentation.World;
 /// quand l'animation est finie, ce qui permet d'enchaîner les actions avec <c>await</c>.
 /// </para>
 /// <para>
-/// Animations : les personnages KayKit n'en contiennent aucune. Les packs d'animations
-/// KayKit partagent leur squelette (« Rig_Medium ») : on fusionne leurs animations dans une
+/// Animations : les personnages humains n'en contiennent aucune. Les fichiers d'animations
+/// partagent leur squelette (« Rig_Medium ») : on fusionne leurs animations dans une
 /// seule bibliothèque, ajoutée à un AnimationPlayer placé sous la racine du modèle pour que
-/// les chemins des pistes correspondent. Les modèles Quaternius ont leur propre AnimationPlayer.
+/// les chemins des pistes correspondent. Les créatures ont leur propre AnimationPlayer.
 /// </para>
 /// </remarks>
 public partial class UnitView : Node3D
@@ -424,7 +424,7 @@ public partial class UnitView : Node3D
     {
         if (visual.AnimationSources.Count == 0)
         {
-            // Modèle qui embarque ses animations (Quaternius).
+            // Modèle qui embarque ses animations (créatures).
             return model.FindChild("AnimationPlayer", recursive: true, owned: false) as AnimationPlayer;
         }
 

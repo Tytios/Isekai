@@ -21,36 +21,29 @@ automatiquement par le moteur).
 
 ## Modèles 3D
 
-Toutes en **CC0** (domaine public) : aucun crédit obligatoire, mais on crédite volontiers les auteurs
-dans le jeu. Licence vérifiée sur la page de chaque ressource **et** dans le `License.txt` fourni,
-le 10/12/2026. Version gratuite (« FREE ») de chaque pack, sous-ensemble glTF uniquement.
+**Tous les modèles 3D du jeu sont originaux** (depuis le 22/12/2026) : construits par des scripts
+Blender écrits pour le projet, dans `Tools/blender/` (relancés par `Tools/generer-modeles.bat`). Les
+packs de modèles KayKit et Quaternius, ainsi que les objets TripoSR, ont été retirés. Blender est sous
+GPL, mais ce qu'il produit appartient à qui le crée : aucune restriction sur les fichiers.
+
+| Élément | Source | Licence | Fichiers | Crédit en jeu |
+|---|---|---|---|---|
+| Héros, 5 aventuriers, 3 habitants | `generer_personnages.py` | Création originale | `Assets/Models/Generated/characters/` | Non requis |
+| Loup, loup alpha, slime, limon venimeux | `generer_creatures.py` | Création originale | `Assets/Models/Generated/creatures/` | Non requis |
+| Épée courte, dague, hache, bâton, arc, bouclier | `generer_armes.py` | Création originale | `Assets/Models/Generated/weapons/` | Non requis |
+| Tuiles, arbres, rochers, collines, village, camp, ruines | `generer_decor.py` | Création originale | `Assets/Models/Generated/{tiles,nature,village,props}/` | Non requis |
+
+## Animations
+
+Conservées à la demande de l'auteur, avec les squelettes qu'elles pilotent (les corps, eux, sont
+originaux). Licence vérifiée sur la page de chaque ressource **et** dans son `License.txt`, le 10/12/2026.
+Fichiers sources, sans modèle : `Tools/blender/animations/` (non distribués avec le jeu).
 
 | Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
 |---|---|---|---|---|---|
-| KayKit Medieval Hexagon Pack 1.0 | Kay Lousberg (www.kaylousberg.com) | https://kaylousberg.itch.io/kaykit-medieval-hexagon | CC0 1.0 | `Assets/Models/KayKit_MedievalHexagon/` (tuiles, décor, bâtiments neutres et bleus) | Facultatif (souhaité par l'auteur) |
-| KayKit Forest Nature Pack 1.0 | Kay Lousberg | https://kaylousberg.itch.io/kaykit-forest | CC0 1.0 | `Assets/Models/KayKit_Forest/` | Facultatif |
-| KayKit Character Pack : Adventurers 2.0 | Kay Lousberg | https://kaylousberg.itch.io/kaykit-adventurers | CC0 1.0 | `Assets/Models/KayKit_Adventurers/` (personnages + armes) | Facultatif |
-| KayKit Character Animations 1.1 | Kay Lousberg | https://kaylousberg.itch.io/kaykit-character-animations | CC0 1.0 | `Assets/Models/KayKit_Animations/` (squelette Rig_Medium) | Facultatif |
-| Wolf (Animated Animal Pack) | Quaternius (quaternius.com) | https://poly.pizza/m/P1gU3Qkr9r | CC0 1.0 | `Assets/Models/Quaternius/monstre_loup.glb` | Facultatif |
-| Green Blob, Pink Slime (Ultimate Monsters) | Quaternius | https://poly.pizza/m/y4kJh8EeYS · https://poly.pizza/m/AyP8sQmDLh | CC0 1.0 | `Assets/Models/Quaternius/monstre_slime_*.glb` | Facultatif |
-
-## Modèles 3D générés
-
-Créés par Claude le 17/12/2026, de deux façons :
-
-- **Tuiles, arbres, rochers, bâtiments du village** : construits par un script écrit pour le projet,
-  `Tools/blender/generer_decor.py` (relancé par `Tools/generer-decor.bat`). Création originale ; Blender
-  est sous GPL, mais ce qu'il produit appartient à qui le crée : aucune restriction sur les fichiers.
-- **Objets organiques** (outil « Médias 3D » de l'instance Open WebUI mise à disposition de l'auteur,
-  puis allégés et recadrés par `Tools/preparer-modele.bat`) : TripoSR (Stability AI et VAST/Tripo), **licence MIT**, usage commercial permis
-  (https://github.com/VAST-AI-Research/TripoSR). L'image intermédiaire (texte vers image) est créée par
-  **Wan2.2** (Alibaba, **licence Apache 2.0**, usage commercial permis, https://github.com/Wan-Video/Wan2.2),
-  confirmé par l'administrateur de l'instance le 18/12/2026.
-
-| Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
-|---|---|---|---|---|---|
-| Tuiles (herbe, prairie fleurie, herbe piétinée, eau), arbres, bosquets, rochers ; maisons, auberge, chapelle, forge, marché, puits, tableau de la guilde, mannequin, porche, barrière | Générés (script Blender du projet) | `Tools/blender/generer_decor.py` | Création originale, libre | `Assets/Models/Generated/{tiles,nature,village}/` | Non requis |
-| Feu de camp, arche en ruine, base de tour effondrée | Générés (TripoSR) | Descriptions rédigées par Claude | MIT (TripoSR) ; image intermédiaire Apache 2.0 (Wan2.2) | `Assets/Models/Generated/props/` | Facultatif (mention « modèles générés avec TripoSR » conseillée) |
+| KayKit Character Animations 1.1, adaptées à des proportions adultes | Kay Lousberg (www.kaylousberg.com) | https://kaylousberg.itch.io/kaykit-character-animations | CC0 1.0 | `Assets/Models/Generated/characters/personnages_animations.glb` | Facultatif (souhaité par l'auteur) |
+| Animations du loup (Animated Animal Pack) | Quaternius (quaternius.com) | https://poly.pizza/m/P1gU3Qkr9r | CC0 1.0 | incluses dans `creatures/loup*.glb` | Facultatif |
+| Animations des slimes (Ultimate Monsters) | Quaternius | https://poly.pizza/m/y4kJh8EeYS | CC0 1.0 | incluses dans `creatures/{slime,limon_venimeux}.glb` | Facultatif |
 
 ## Images générées
 

@@ -21,8 +21,7 @@ gain se mérite et s'affiche comme un événement.
 | Typographie nette, majuscules espacées | Sa police et sa mise en page de titres |
 
 Notre signature propre : **l'hexagone** (la grille du jeu) comme motif récurrent, des boutons
-en **parallélogramme** et le **monde low poly coloré** de KayKit en contraste avec une interface
-froide. Le nom diégétique de ces fenêtres (ce qui « parle » au héros) relève du lore : à
+en **parallélogramme** et un **monde low poly à facettes** veiné de cristaux bleus. Le nom diégétique de ces fenêtres (ce qui « parle » au héros) relève du lore : à
 définir par l'auteur. En attendant, les en-têtes neutres sont du type `[ AVIS ]`, `[ COMPÉTENCE ]`,
 `[ ALERTE ]`.
 
@@ -100,7 +99,14 @@ tout de suite.
 
 ## 6. Le monde 3D
 
-- Les modèles KayKit et Quaternius restent **colorés et lisibles** : c'est le monde « réel ».
+- **Style des modèles (22/12/2026)** : low poly « première PlayStation », facettes franches, aplats de
+  couleur sans texture, proportions humaines réalistes (6 à 7 têtes). Environ 1 500 à 1 800 triangles
+  par personnage, 1 200 pour un loup, moins de 300 pour un slime ou une arme.
+- **Mélange avec l'ambiance d'éveil** : tissus, cuirs et pierres sombres et froids ; un seul accent
+  lumineux par modèle, en Bleu d'éveil (yeux, cristaux, gorge d'une lame, ourlet d'une robe).
+  L'améthyste signale le rare ou le menaçant (loup alpha, limon venimeux, Nell l'Ombre).
+- Les créatures ordinaires gardent une couleur lisible de loin (slime vert, comme son portrait).
+- Palette commune dans `Tools/blender/atelier.py` (êtres et armes) et `generer_decor.py` (décor).
 - L'interface et les effets de jeu (sélection de case, portée, cases de fuite, intentions
   ennemies) utilisent la palette froide ci-dessus : ce qui est « système » se voit au premier
   coup d'œil.

@@ -1,7 +1,17 @@
 # Futur Jeu : plan de production des assets
 
 Ce que l'auteur doit créer, étape par étape, et en quelle quantité. Claude met ce plan à jour à chaque étape.
-Dernière mise à jour : 12 décembre 2026.
+Dernière mise à jour : 22 décembre 2026.
+
+## Mise à jour du 22 décembre 2026 : modèles 3D originaux
+
+À la demande de l'auteur, **tous les modèles des packs ont été retirés** et remplacés par des modèles
+low poly originaux, construits par les scripts de `Tools/blender/` (style : `charte-graphique.md`, §6).
+Les sons et les animations des packs sont conservés. Le tableau du 10 décembre ci-dessous reste comme
+historique : ses lignes sur les modèles KayKit et Quaternius ne sont plus d'actualité.
+
+Restent à créer : une animation de hurlement pour le loup, un crachat pour le slime, une épée en bois,
+et les petits modèles de butin au sol.
 
 ## Mise à jour du 10 décembre 2026 : ressources libres adoptées
 

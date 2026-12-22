@@ -7,13 +7,11 @@
 # Pourquoi en local plutôt que sur la plateforme IA ? Les tuiles doivent s'emboîter au
 # millimètre et partager une palette ; un script écrit et relu ici le garantit, sans attendre la
 # file du serveur. (Essai sur la plateforme pour une maison : toit cassé, artefacts ; écarté.)
-# La plateforme reste utile pour les objets organiques (TripoSR : feu de camp, ruines).
 #
 # Conventions (repère Blender, Z vers le haut ; l'export glTF convertit en Y vers le haut) :
 #   - tuile : hexagone « pointe en haut » selon Y (devient Z dans Godot), 2 m d'un côté plat à
 #     l'autre (rayon 1,1547), dessus à Z = 0, fond à Z = -1 ;
-#   - décor : posé à Z = 0, centré sur l'origine, tailles alignées sur les modèles KayKit qu'il
-#     remplace (rocher ~0,3 m de large, arbre seul ~1,1 m de haut, bosquet ~2 m de large).
+#   - décor : posé à Z = 0, centré sur l'origine, à l'échelle des cases (rocher ~0,3 m de large, arbre seul ~1,1 m de haut, bosquet ~2 m de large).
 
 import math
 import os
@@ -29,45 +27,48 @@ RADIUS = 2 / math.sqrt(3)  # rayon (centre → sommet) d'un hexagone de 2 m de p
 # Palette commune. Couleurs choisies un peu plus sombres et saturées que le rendu voulu :
 # l'éclairage du jeu (ciel, brouillard, glow) les éclaircit.
 PALETTE = {
-    "herbe": ((0.20, 0.46, 0.10), 1.0),
-    "herbe_bord": ((0.13, 0.33, 0.07), 1.0),
-    "terre": ((0.30, 0.19, 0.10), 1.0),
-    "chemin": ((0.56, 0.46, 0.26), 1.0),
-    "eau": ((0.03, 0.16, 0.34), 0.35),
+    "herbe": ((0.150, 0.285, 0.060), 1.0),
+    "herbe_bord": ((0.090, 0.190, 0.045), 1.0),
+    "terre": ((0.225, 0.140, 0.075), 1.0),
+    "chemin": ((0.400, 0.300, 0.165), 1.0),
+    "eau": ((0.012, 0.105, 0.300), 0.35),
     "eau_bord": ((0.06, 0.10, 0.14), 1.0),
-    "roche": ((0.46, 0.45, 0.44), 0.95),
-    "roche_sombre": ((0.33, 0.32, 0.33), 0.95),
-    "mousse": ((0.24, 0.42, 0.12), 1.0),
-    "tronc": ((0.30, 0.18, 0.09), 1.0),
-    "sapin": ((0.07, 0.27, 0.12), 1.0),
-    "sapin_clair": ((0.11, 0.35, 0.15), 1.0),
-    "feuillu": ((0.22, 0.48, 0.12), 1.0),
-    "feuillu_clair": ((0.36, 0.56, 0.14), 1.0),
+    "roche": ((0.330, 0.350, 0.400), 0.95),
+    "roche_sombre": ((0.200, 0.215, 0.270), 0.95),
+    "mousse": ((0.150, 0.280, 0.080), 1.0),
+    "tronc": ((0.170, 0.105, 0.070), 1.0),
+    "sapin": ((0.045, 0.155, 0.080), 1.0),
+    "sapin_clair": ((0.070, 0.225, 0.110), 1.0),
+    "feuillu": ((0.130, 0.270, 0.070), 1.0),
+    "feuillu_clair": ((0.215, 0.365, 0.090), 1.0),
     "fleur_blanche": ((0.92, 0.90, 0.82), 1.0),
-    "fleur_jaune": ((0.95, 0.72, 0.15), 1.0),
-    "fleur_rose": ((0.90, 0.42, 0.55), 1.0),
-    "caillou": ((0.62, 0.60, 0.57), 1.0),
+    "fleur_jaune": ((0.800, 0.620, 0.200), 1.0),
+    "fleur_rose": ((0.420, 0.300, 0.900), 1.0),
+    "caillou": ((0.440, 0.460, 0.510), 1.0),
     # Village
-    "enduit": ((0.84, 0.76, 0.58), 1.0),
-    "colombage": ((0.30, 0.18, 0.09), 1.0),
-    "bois": ((0.48, 0.32, 0.17), 1.0),
-    "pierre": ((0.52, 0.51, 0.50), 1.0),
-    "pierre_sombre": ((0.36, 0.35, 0.37), 1.0),
-    "tuile_toit": ((0.66, 0.26, 0.14), 1.0),
-    "ardoise": ((0.24, 0.30, 0.42), 1.0),
-    "chaume": ((0.70, 0.56, 0.28), 1.0),
+    "enduit": ((0.600, 0.565, 0.520), 1.0),
+    "colombage": ((0.130, 0.080, 0.058), 1.0),
+    "bois": ((0.300, 0.195, 0.115), 1.0),
+    "pierre": ((0.360, 0.380, 0.430), 1.0),
+    "pierre_sombre": ((0.210, 0.225, 0.280), 1.0),
+    "tuile_toit": ((0.330, 0.095, 0.060), 1.0),
+    "ardoise": ((0.085, 0.125, 0.260), 1.0),
+    "chaume": ((0.460, 0.370, 0.210), 1.0),
     "vitre": ((0.10, 0.15, 0.25), 0.4),
     "lueur": ((1.00, 0.72, 0.30), 1.0),
     "braise": ((1.00, 0.40, 0.08), 1.0),
-    "volet": ((0.20, 0.42, 0.45), 1.0),
-    "toile_rouge": ((0.72, 0.16, 0.14), 1.0),
-    "toile_creme": ((0.90, 0.85, 0.70), 1.0),
-    "metal": ((0.22, 0.23, 0.26), 0.5),
-    "or": ((0.85, 0.65, 0.20), 0.5),
+    "volet": ((0.070, 0.170, 0.310), 1.0),
+    "toile_rouge": ((0.420, 0.055, 0.075), 1.0),
+    "toile_creme": ((0.680, 0.640, 0.560), 1.0),
+    "metal": ((0.160, 0.175, 0.215), 0.5),
+    "or": ((0.62, 0.42, 0.12), 0.5),
+    # Cristaux de mana : l'accent « Bleu d'éveil » de la charte, dans le monde.
+    "mana": ((0.05, 0.40, 1.00), 0.4),
+    "cendre": ((0.05, 0.05, 0.06), 1.0),
 }
 
 # Matériaux lumineux (fenêtres éclairées, foyer de la forge) : couleur d'émission et intensité.
-EMISSIVE = {"lueur": 1.5, "braise": 3.0}
+EMISSIVE = {"lueur": 1.5, "braise": 3.0, "mana": 2.2}
 
 
 def material(name):
@@ -345,7 +346,7 @@ def rock(name, seed, mossy):
     b.merge(ico, mat, lambda co: Vector((co.x * scale.x, co.y * scale.y, (co.z + 0.35) * scale.z)))
     ico.free()
     obj = b.finish(name)
-    # Mise à la taille KayKit : ~0,3 m de large.
+    # Taille d'une case : ~0,3 m de large.
     width = max(obj.dimensions.x, obj.dimensions.y)
     obj.scale = Vector((0.3 / width,) * 3)
     apply_scale(obj)
@@ -415,6 +416,37 @@ def grove(name, seed, pine_share):
     return b.finish(name)
 
 
+def hill(name, seed, pine_share):
+    """Colline : deux terrasses herbeuses à flancs rocheux, quelques arbres et un affleurement de cristal."""
+    rng = random.Random(seed)
+    b = Builder()
+    tops = []
+    for cx, cy, r, h in ((0.0, 0.0, 0.86, 0.26), (rng.uniform(-.16, .16), rng.uniform(-.16, .16), 0.54, 0.56)):
+        base, top = [], []
+        for i in range(9):
+            a = i / 9 * math.tau + rng.uniform(-.12, .12)
+            k = rng.uniform(.90, 1.06)
+            base.append(Vector((cx + math.cos(a) * r * k, cy + math.sin(a) * r * k, 0)))
+            top.append(Vector((cx + math.cos(a) * r * k * .80, cy + math.sin(a) * r * k * .80, h * rng.uniform(.92, 1.05))))
+        crown = Vector((cx, cy, h * 1.10))
+        for i in range(9):
+            j = (i + 1) % 9
+            b.face([base[i], base[j], top[j], top[i]], "roche" if rng.random() < .55 else "roche_sombre")
+            b.face([top[i], top[j], crown], "herbe")
+        tops.append((cx, cy, r, h))
+    for level, count in ((0, 3), (1, 2)):
+        cx, cy, r, h = tops[level]
+        for k in range(count):
+            a = rng.uniform(0, math.tau) if level else k / 3 * math.tau + rng.uniform(-.3, .3)
+            d = r * (.70 if level == 0 else .32)
+            spot = Vector((cx * (level > 0) + math.cos(a) * d, cy * (level > 0) + math.sin(a) * d, h * .96))
+            (add_pine if rng.random() < pine_share else add_broadleaf)(b, spot, rng.uniform(.50, .72), rng)
+    a = rng.uniform(0, math.tau)
+    for k in range(3):
+        crystal(b, math.cos(a + k * .16) * .80, math.sin(a + k * .16) * .80, .02, .035, .13 + .07 * (k == 1), (math.cos(a) * .3, math.sin(a) * .3))
+    return b.finish(name)
+
+
 def build_nature(out):
     folder = os.path.join(out, "nature")
     for name, seed, mossy in (("rock_a", 101, False), ("rock_b", 102, True), ("rock_c", 103, False), ("rock_d", 104, True)):
@@ -428,11 +460,14 @@ def build_nature(out):
         clear_scene()
         export(grove(name, seed, share), os.path.join(folder, name + ".glb"))
 
+    for name, seed, share in (("hill_a", 401, 0.8), ("hill_b", 402, 0.25)):
+        clear_scene()
+        export(hill(name, seed, share), os.path.join(folder, name + ".glb"))
+
 
 # ---------------------------------------------------------------------------------------------
 # Village : petit jeu de briques (boîtes, prismes, toits) et les bâtiments assemblés avec.
-# Façade principale (porte) tournée vers +Y en Blender, soit -Z dans Godot, comme les modèles
-# KayKit qu'ils remplacent : le code du village les oriente sans changement.
+# Façade principale (porte) tournée vers +Y en Blender, soit -Z dans Godot, convention du code du village.
 # ---------------------------------------------------------------------------------------------
 
 def prism(b, poly, direction, mat):
@@ -456,6 +491,18 @@ def cylinder(b, x, y, z0, z1, radius, mat, segments=8, top_radius=None):
                           radius2=radius if top_radius is None else top_radius, depth=z1 - z0)
     b.merge(cyl, lambda f: mat, lambda co: Vector((x + co.x, y + co.y, co.z + (z0 + z1) / 2)))
     cyl.free()
+
+
+def crystal(b, x, y, z, radius, height, tilt=(0.0, 0.0)):
+    """Cristal de mana : prisme à cinq pans terminé en pointe, éventuellement penché."""
+    def lean(co):
+        t = max(co.z, 0)
+        return Vector((x + co.x + tilt[0] * t, y + co.y + tilt[1] * t, z + co.z))
+    for z0, h, r0, r1 in ((-0.35 * height, 0.35 * height, 0.35 * radius, radius), (0, 0.55 * height, radius, 0.85 * radius), (0.55 * height, 0.45 * height, 0.85 * radius, 0)):
+        cone = bmesh.new()
+        bmesh.ops.create_cone(cone, cap_ends=True, segments=5, radius1=r0, radius2=r1, depth=h)
+        b.merge(cone, lambda f: "mana", lambda co, zz=z0 + h / 2: lean(Vector((co.x, co.y, co.z + zz))))
+        cone.free()
 
 
 def gable_roof(b, x0, x1, half_depth, z_eave, rise, mat, overhang=0.07, thick=0.05, gable_mat="enduit"):
@@ -700,6 +747,8 @@ def gate():
     box(b, -0.85, -0.06, 0.94, 0.85, 0.06, 1.02, "colombage")
     gable_roof(b, -0.9, 0.9, 0.1, 1.02, 0.12, "tuile_toit", overhang=0.05, thick=0.03, gable_mat="colombage")
     box(b, -0.3, -0.07, 0.72, 0.3, -0.05, 0.9, "bois")
+    for x in (-0.7, 0.7):  # lanternes de cristal
+        crystal(b, x, -0.155, 0.66, 0.045, 0.10)
     for x in (-0.22, 0.22):
         box(b, x - 0.01, -0.06, 0.9, x + 0.01, -0.05, 0.94, "metal")
     return b.finish("gate")
@@ -713,6 +762,189 @@ def fence():
     for z in (0.12, 0.26):
         box(b, -0.52, -0.015, z - 0.02, 0.52, 0.015, z + 0.02, "bois")
     return b.finish("fence")
+
+
+# ---------------------------------------------------------------------------------------------
+# Camp et ruines
+# ---------------------------------------------------------------------------------------------
+
+def tent():
+    """Tente de toile à deux pans, ouverte sur l'avant (+Y), piquets et tapis."""
+    b = Builder()
+    for s in (-1, 1):
+        prism(b, [Vector((s * .27, -.27, 0)), Vector((s * .27, .27, 0)), Vector((0, .24, .47)), Vector((0, -.27, .44))], Vector((-s * .012, 0, -.012)), "volet")
+        prism(b, [Vector((s * .285, .22, 0)), Vector((s * .285, .285, 0)), Vector((0, .255, .490)), Vector((0, .19, .485))], Vector((-s * .006, 0, -.006)), "toile_creme")
+        box(b, s * .33 - .008, .20, 0, s * .33 + .008, .216, .06, "bois")
+    prism(b, [Vector((-.26, -.262, 0)), Vector((.26, -.262, 0)), Vector((0, -.262, .43))], Vector((0, .006, 0)), "volet")
+    for y in (-.28, .255):
+        box(b, -.012, y - .012, 0, .012, y + .012, .53, "bois")
+    box(b, -.16, -.18, 0, .16, .20, .018, "toile_rouge")
+    box(b, -.09, -.17, .018, .09, -.08, .055, "toile_creme")
+    return b.finish("tent")
+
+
+def sack():
+    b = Builder()
+    cylinder(b, 0, 0, 0, .030, .044, "chaume", segments=7, top_radius=.050)
+    cylinder(b, 0, 0, .030, .058, .050, "chaume", segments=7, top_radius=.022)
+    cylinder(b, 0, 0, .058, .064, .024, "colombage", segments=7)
+    cylinder(b, 0, 0, .064, .080, .016, "chaume", segments=7, top_radius=.028)
+    return b.finish("sack")
+
+
+def crate():
+    b = Builder()
+    box(b, -.065, -.065, .004, .065, .065, .130, "bois")
+    for z0, z1 in ((0, .022), (.114, .138)):
+        box(b, -.071, -.071, z0, .071, .071, z1, "colombage")
+    for x in (-.064, .064):
+        for y in (-.064, .064):
+            box(b, x - .010, y - .010, 0, x + .010, y + .010, .138, "metal")
+    return b.finish("crate")
+
+
+def add_block(b, center, size, rng, mat=None, tilt=.35):
+    """Pierre de taille tombée : boîte tournée au hasard, posée au sol."""
+    turn = Matrix.Rotation(rng.uniform(0, math.tau), 3, "Z") @ Matrix.Rotation(rng.uniform(-tilt, tilt), 3, "X")
+    cube = bmesh.new()
+    bmesh.ops.create_cube(cube, size=1.0)
+    half = Vector(size) * .5
+    low = min((turn @ Vector((x * half.x, y * half.y, z * half.z))).z for x in (-1, 1) for y in (-1, 1) for z in (-1, 1))
+    shade = mat or ("pierre" if rng.random() < .6 else "pierre_sombre")
+    b.merge(cube, lambda f: shade, lambda co: Vector(center) + turn @ Vector((co.x * size[0], co.y * size[1], co.z * size[2])) + Vector((0, 0, -low - .015)))
+    cube.free()
+
+
+def campfire():
+    """Foyer : cercle de pierres, bûches croisées, flammes à facettes."""
+    rng, b = random.Random(11), Builder()
+    cylinder(b, 0, 0, 0, .025, .20, "cendre", segments=9)
+    for i in range(9):
+        a = i / 9 * math.tau
+        add_rock(b, Vector((math.cos(a) * .245, math.sin(a) * .245, .035)), rng.uniform(.048, .064), rng, "roche" if i % 2 else "roche_sombre", .8)
+    for k in range(5):
+        a = k / 5 * math.tau + .2
+        foot, tip = Vector((math.cos(a) * .17, math.sin(a) * .17, .035)), Vector((-math.cos(a) * .035, -math.sin(a) * .035, .23))
+        side = (tip - foot).cross(Vector((0, 0, 1))).normalized() * .022
+        up = side.cross(tip - foot).normalized() * .022
+        prism(b, [foot + side + up, foot - side + up, foot - side - up, foot + side - up], tip - foot, "tronc")
+    for x, y, r, h, mat in ((0, 0, .095, .44, "braise"), (.055, .03, .055, .28, "lueur"), (-.05, .04, .050, .25, "braise"), (0, -.06, .052, .30, "lueur")):
+        cylinder(b, x, y, .06, .06 + h * .3, r * .6, mat, segments=5, top_radius=r)
+        cylinder(b, x, y, .06 + h * .3, .06 + h, r, mat, segments=5, top_radius=.002)
+    return b.finish("campfire")
+
+
+def column(b, x, y, height, rng, radius=.085):
+    box(b, x - radius * 1.35, y - radius * 1.35, 0, x + radius * 1.35, y + radius * 1.35, .07, "pierre_sombre")
+    z = .07
+    while z < height:
+        h = min(rng.uniform(.15, .22), height - z)
+        cylinder(b, x + rng.uniform(-.008, .008), y, z, z + h - .008, radius, "pierre" if rng.random() < .7 else "pierre_sombre", segments=8)
+        z += h
+
+
+def ruin_arch():
+    """Porte antique effondrée : une arche tient encore, veinée de cristal."""
+    rng, b = random.Random(21), Builder()
+    for x, h in ((-.52, 1.02), (.52, 1.02)):
+        column(b, x, 0, h, rng, .11)
+        box(b, x - .16, -.16, h, x + .16, .16, h + .08, "pierre_sombre")
+    for i in range(7):  # claveaux, dont un manque
+        if i == 5:
+            continue
+        a0, a1 = math.pi * i / 7 + .02, math.pi * (i + 1) / 7 - .02
+        poly = [Vector((math.cos(a) * r, -.12, 1.10 + math.sin(a) * r * .72)) for a, r in ((a0, .40), (a0, .62), (a1, .62), (a1, .40))]
+        prism(b, poly, Vector((0, .24, 0)), "pierre" if i % 2 else "pierre_sombre")
+    crystal(b, 0, -.13, 1.50, .045, .11)
+    column(b, -.92, .30, .42, rng)
+    for x, y, s in ((.86, -.22, .24), (.28, .42, .20), (-.30, -.40, .16), (.98, .26, .17), (.10, -.22, .12)):
+        add_block(b, (x, y, 0), (s, s * .8, s * .7), rng)
+    for x, y, h in ((.74, .34, .26), (.82, .40, .17), (-.70, -.30, .20)):
+        crystal(b, x, y, 0, .04, h, (rng.uniform(-.3, .3), rng.uniform(-.3, .3)))
+    return b.finish("ruin_arch")
+
+
+def ruin_tower():
+    """Souche de tour ronde éventrée : le mur descend en escalier vers la brèche."""
+    rng, b = random.Random(22), Builder()
+    count = 14
+    for i in range(count):
+        gap = min(i, count - i)  # 0 : brèche, 7 : partie la plus haute
+        if gap == 0:
+            continue
+        rows = max(1, round(gap * .95 + rng.uniform(-.5, .5)))
+        for k in range(rows):
+            shift = .5 * (k % 2)
+            a0, a1 = (i + shift) / count * math.tau + .012, (i + 1 + shift) / count * math.tau - .012
+            r0, r1 = .56 + rng.uniform(-.012, .012), .76 + rng.uniform(-.015, .015)
+            poly = [Vector((math.cos(a) * r, math.sin(a) * r, k * .19)) for a, r in ((a0, r0), (a0, r1), (a1, r1), (a1, r0))]
+            prism(b, poly, Vector((0, 0, .180)), "pierre" if rng.random() < .65 else "pierre_sombre")
+    cylinder(b, 0, 0, 0, .03, .57, "pierre_sombre", segments=10)
+    for h, x, y in ((.55, 0, 0), (.34, .11, .05), (.28, -.09, .08), (.20, .02, -.12)):
+        crystal(b, x, y, .02, .055, h, (x * 1.2, y * 1.2))
+    for _ in range(7):
+        a = rng.uniform(-.6, .6)
+        d = rng.uniform(.62, .90)
+        s = rng.uniform(.12, .20)
+        add_block(b, (math.cos(a) * d, math.sin(a) * d, 0), (s, s * .8, s * .75), rng)
+    return b.finish("ruin_tower")
+
+
+def ruin_temple():
+    """Sanctuaire écroulé : dalle, colonnes brisées, stèle gravée de runes lumineuses."""
+    rng, b = random.Random(23), Builder()
+    box(b, -.72, -.58, 0, .72, .58, .07, "pierre_sombre")
+    box(b, -.62, -.48, .07, .62, .48, .13, "pierre")
+    for x, y, h in ((-.5, -.38, .78), (.5, -.38, .36), (-.5, .38, .52), (.5, .38, .95), (0, -.38, .26)):
+        start = len(b.bm.verts)
+        column(b, x, y, h, rng, .075)
+        b.bm.verts.ensure_lookup_table()
+        for v in b.bm.verts[start:]:
+            v.co.z += .13
+    prism(b, [Vector((-.13, -.05, .13)), Vector((.13, -.05, .13)), Vector((.12, -.05, .70)), Vector((.02, -.05, .80)), Vector((-.12, -.05, .66))], Vector((0, .10, 0)), "pierre_sombre")
+    for z, w in ((.28, .06), (.38, .08), (.48, .05), (.58, .07)):
+        box(b, -w, -.060, z, w * .7, -.049, z + .022, "mana")
+        box(b, -w, .049, z, w * .7, .060, z + .022, "mana")
+    # Une colonne couchée en travers des marches.
+    for k in range(4):
+        drum = bmesh.new()
+        bmesh.ops.create_cone(drum, cap_ends=True, segments=8, radius1=.075, radius2=.075, depth=.17)
+        turn = Matrix.Rotation(math.radians(24), 3, "Z") @ Matrix.Rotation(math.radians(90), 3, "Y")
+        b.merge(drum, lambda f, i=k: "pierre" if i % 2 else "pierre_sombre", lambda co, i=k: turn @ co + Vector((.10 + i * .175, .60 + i * .078, .075)))
+        drum.free()
+    for x, y in ((-.80, .10), (.85, -.20), (-.62, .70)):
+        add_block(b, (x, y, 0), (.17, .14, .12), rng)
+    return b.finish("ruin_temple")
+
+
+def rubble():
+    rng, b = random.Random(24), Builder()
+    for x, y, s in ((-.10, -.06, .17), (.10, -.05, .15), (0, .10, .16)):
+        add_block(b, (x, y, 0), (s, s * .8, s * .75), rng, tilt=.15)
+    add_block(b, (.01, .01, .11), (.15, .12, .11), rng, "pierre", .3)
+    return b.finish("rubble")
+
+
+def broken_wall():
+    """Muret de pierres sèches, à moitié tombé (long selon Y, comme les bords d'une case)."""
+    rng, b = random.Random(25), Builder()
+    for row, length in enumerate((.56, .42, .20)):
+        y = -.56 + .06 * row
+        while y < -.56 + .06 * row + length * 2:
+            w = rng.uniform(.13, .20)
+            d = rng.uniform(.070, .088)
+            box(b, -d, y, row * .085, d, y + w - .008, row * .085 + .080, "pierre" if rng.random() < .6 else "pierre_sombre")
+            y += w
+    add_block(b, (.17, .42, 0), (.13, .11, .09), rng)
+    return b.finish("broken_wall")
+
+
+def build_props(out):
+    folder = os.path.join(out, "props")
+    for build in (tent, sack, crate, campfire, ruin_arch, ruin_tower, ruin_temple, rubble, broken_wall):
+        clear_scene()
+        obj = build()
+        export(obj, os.path.join(folder, obj.name.split(".")[0] + ".glb"))
 
 
 def build_village(out):
@@ -731,6 +963,7 @@ def main():
     out = argv[0] if argv else os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "Models", "Generated")
     build_tiles(out)
     build_nature(out)
+    build_props(out)
     build_village(out)
 
 

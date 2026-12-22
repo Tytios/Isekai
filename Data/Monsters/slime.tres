@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/slime.png" id="9_portrait"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="1_monster"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Quaternius/monstre_slime_vert.glb" id="3_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/slime.glb" id="3_model"]
 [ext_resource type="Resource" path="res://Data/Cards/slime_slam.tres" id="4_card_a"]
 [ext_resource type="Resource" path="res://Data/Cards/slime_spit.tres" id="5_card_b"]
 [ext_resource type="Resource" path="res://Data/Cards/skill_acid_spit.tres" id="6_skill"]
@@ -24,9 +24,6 @@ LabelHeight = 1.4
 ImpactColor = Color(0.45, 0.95, 0.4, 1)
 Squishy = true
 SoundPitch = 1.15
-MaterialColors = {
-"Green_Main": Color(0.36, 0.78, 0.32, 1)
-}
 
 [sub_resource type="Resource" id="loot_1"]
 script = ExtResource("7_loot")

@@ -17,12 +17,12 @@
 [ext_resource type="Resource" path="res://Data/Adventurers/ranger.tres" id="15_ranger"]
 [ext_resource type="Resource" path="res://Data/Adventurers/rogue.tres" id="16_rogue"]
 [ext_resource type="Resource" path="res://Data/Adventurers/rogue_twin.tres" id="17_rogue_twin"]
-[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_MedievalHexagon/buildings/neutral/building_destroyed.gltf" id="18_ruin_a"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/ruin_temple.glb" id="18_ruin_a"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/ruin_arch.glb" id="18_ruin_b"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/ruin_tower.glb" id="18_ruin_c"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Hamlet.tscn" id="27_hamlet"]
-[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_MedievalHexagon/buildings/neutral/fence_stone_straight.gltf" id="20_debris_a"]
-[ext_resource type="PackedScene" path="res://Assets/Models/KayKit_MedievalHexagon/decoration/props/resource_stone.gltf" id="21_debris_b"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/broken_wall.glb" id="20_debris_a"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/rubble.glb" id="21_debris_b"]
 [ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="22_loot"]
 [ext_resource type="Resource" path="res://Data/Items/ancient_relic.tres" id="23_relic"]
 [ext_resource type="Resource" path="res://Data/Items/old_coin.tres" id="24_coin"]
@@ -110,7 +110,7 @@ ssao_enabled = true
 glow_enabled = true
 fog_enabled = true
 fog_light_color = Color(0.5, 0.62, 0.8, 1)
-fog_density = 0.006
+fog_density = 0.0042
 adjustment_enabled = true
 adjustment_saturation = 1.0
 

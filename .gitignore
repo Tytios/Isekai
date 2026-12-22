@@ -17,6 +17,9 @@ obj/
 TestResults/
 mono_crash.*
 
+# --- Python (scripts Blender) ---
+__pycache__/
+
 # --- Système ---
 .DS_Store
 Thumbs.db

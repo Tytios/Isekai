@@ -376,7 +376,7 @@ Les lieux habités ne sont plus une simple interface : on y entre et on s'y prom
 - **Scène à part**, chargée en entrant dans le village, et sans dalles : déplacement libre (clavier, ou clic au sol avec un maillage de navigation).
 - **Interactions dans le monde** : « E : parler » aux habitants, tableau de la guilde à lire sur le mur, étal du marchand, lit de l'auberge, maître d'entraînement. Les menus actuels restent, mais on les ouvre depuis un objet ou un personnage.
 - Les **emplois du temps** des habitants (déjà simulés) deviennent visibles : ils marchent entre l'auberge, le marché, le puits et leur maison, et dorment la nuit.
-- **Ordre** : d'abord un seul hameau très soigné (le Hameau de la Croisée), avec les modèles KayKit en attendant ceux de l'auteur. On généralise ensuite.
+- **Ordre** : d'abord un seul hameau très soigné (le Hameau de la Croisée), avec les modèles low poly originaux du projet. On généralise ensuite.
 - **Première version (17/12/2026), choix de Claude** :
   - La scène `Scenes/Town/Hamlet.tscn` est posée à l'endroit du village, le monde étant masqué (comme pour un combat) : rien n'est déchargé. Le monde est figé pendant la visite ; l'heure et les habitants continuent.
   - On y entre en arrivant sur la place du village (clic sur le village) ; on en sort par le porche au sud (E).

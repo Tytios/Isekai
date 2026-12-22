@@ -22,7 +22,7 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/grove_c.glb" id="grove_c"]
 
 [sub_resource type="StandardMaterial3D" id="grass_mat"]
-albedo_color = Color(0.2, 0.46, 0.1, 1)
+albedo_color = Color(0.15, 0.285, 0.06, 1)
 roughness = 1.0
 
 [sub_resource type="PlaneMesh" id="ground_mesh"]
@@ -30,7 +30,7 @@ material = SubResource("grass_mat")
 size = Vector2(90, 90)
 
 [sub_resource type="StandardMaterial3D" id="dirt_mat"]
-albedo_color = Color(0.56, 0.46, 0.26, 1)
+albedo_color = Color(0.4, 0.3, 0.165, 1)
 roughness = 1.0
 
 [sub_resource type="CylinderMesh" id="plaza_mesh"]

@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/wolf.png" id="9_portrait"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="1_monster"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Quaternius/monstre_loup.glb" id="3_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/loup_alpha.glb" id="3_model"]
 [ext_resource type="Resource" path="res://Data/Cards/alpha_charge.tres" id="4_card_a"]
 [ext_resource type="Resource" path="res://Data/Cards/alpha_hamstring.tres" id="5_card_b"]
 [ext_resource type="Resource" path="res://Data/Cards/wolf_bite.tres" id="6_card_c"]
@@ -22,10 +22,6 @@ DeathAnimation = "Death"
 LabelHeight = 2.4
 ImpactColor = Color(1, 0.55, 0.5, 1)
 SoundPitch = 0.75
-MaterialColors = {
-"Main": Color(0.16, 0.15, 0.18, 1),
-"Main_Light": Color(0.5, 0.5, 0.56, 1)
-}
 
 [sub_resource type="Resource" id="loot_1"]
 script = ExtResource("7_loot")

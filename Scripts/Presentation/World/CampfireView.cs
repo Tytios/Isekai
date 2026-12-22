@@ -3,14 +3,14 @@ using Godot;
 namespace Isekai.Presentation.World;
 
 /// <summary>
-/// Le feu de camp du lieu sûr : une tente et des caisses (KayKit) autour d'un feu généré
-/// (plateforme IA, TripoSR, allégé par <c>Tools/preparer-modele.bat</c>), avec une lumière qui vacille.
+/// Le feu de camp du lieu sûr : une tente et des caisses autour d'un foyer
+/// (modèles de <c>Tools/blender/generer_decor.py</c>), avec une lumière qui vacille.
 /// </summary>
 public partial class CampfireView : Node3D
 {
-    private const string TentModel = "res://Assets/Models/KayKit_MedievalHexagon/decoration/props/tent.gltf";
-    private const string SackModel = "res://Assets/Models/KayKit_MedievalHexagon/decoration/props/sack.gltf";
-    private const string CrateModel = "res://Assets/Models/KayKit_MedievalHexagon/decoration/props/crate_A_small.gltf";
+    private const string TentModel = "res://Assets/Models/Generated/props/tent.glb";
+    private const string SackModel = "res://Assets/Models/Generated/props/sack.glb";
+    private const string CrateModel = "res://Assets/Models/Generated/props/crate.glb";
     private const string FireModel = "res://Assets/Models/Generated/props/campfire.glb";
 
     private static readonly Color FireColor = new(1f, 0.55f, 0.18f);
@@ -22,7 +22,7 @@ public partial class CampfireView : Node3D
     /// <summary>Crée le camp ; le feu est au centre, la tente derrière.</summary>
     public static CampfireView Create()
     {
-        // Les décors KayKit sont petits à l'échelle des tuiles : on agrandit tout le camp (comme les rochers).
+        // Les accessoires sont petits à l'échelle des tuiles : on agrandit tout le camp (comme les rochers).
         var camp = new CampfireView { Name = "Campfire", Scale = Vector3.One * 1.6f };
         camp.Build();
         return camp;

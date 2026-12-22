@@ -31,7 +31,7 @@ namespace Isekai.Presentation.World;
 /// </remarks>
 public partial class WorldController : IVillageHost
 {
-    // Bâtiments low poly générés par Tools/blender/generer_decor.py (porte tournée vers -Z, comme KayKit).
+    // Bâtiments low poly générés par Tools/blender/generer_decor.py (porte tournée vers -Z).
     private const string BuildingsPath = "res://Assets/Models/Generated/village/";
 
     /// <summary>Bâtiments de la couronne, dans l'ordre où ils sont posés.</summary>
@@ -272,7 +272,7 @@ public partial class WorldController : IVillageHost
 
         Grid.AddProp(scene, cell, offset, yaw, scale);
         Vector3 at = Grid.CellToWorld(cell) + offset;
-        // Un bâtiment KayKit tient dans un hexagone de 2 m : rayon d'environ 0,8 m à l'échelle 1.
+        // Un bâtiment tient dans un hexagone de 2 m : rayon d'environ 0,8 m à l'échelle 1.
         _obstacles.Add((new Vector2(at.X, at.Z), 0.8f * scale));
     }
 

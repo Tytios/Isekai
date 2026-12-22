@@ -7,7 +7,7 @@ using Isekai.Simulation.World;
 namespace Isekai.Presentation.World;
 
 /// <summary>
-/// Affiche une <see cref="HexMap"/> avec les modèles KayKit (sol et décor), et des calques
+/// Affiche une <see cref="HexMap"/> avec les modèles générés (sol et décor), et des calques
 /// colorés par case : zone de combat, cases atteignables, chemin, cibles, case survolée.
 /// </summary>
 /// <remarks>
@@ -29,7 +29,6 @@ namespace Isekai.Presentation.World;
 /// </remarks>
 public partial class HexGridView : Node3D
 {
-    private const string HexPack = "res://Assets/Models/KayKit_MedievalHexagon/";
     private const string Generated = "res://Assets/Models/Generated/tiles/";
     private const string WaterTile = Generated + "hex_water.glb";
 
@@ -46,8 +45,6 @@ public partial class HexGridView : Node3D
         Generated + "hex_grass_flowers.glb",
         Generated + "hex_grass_trodden.glb",
     };
-
-    private const string Nature = HexPack + "decoration/nature/";
 
     // Arbres et rochers low poly générés par Tools/blender/generer_decor.py (même palette que les tuiles).
     private const string Flora = "res://Assets/Models/Generated/nature/";
@@ -71,8 +68,8 @@ public partial class HexGridView : Node3D
         },
         [HexFeature.Hill] = new[]
         {
-            (Nature + "hills_A_trees.gltf", 1f),
-            (Nature + "hills_B_trees.gltf", 1f),
+            (Flora + "hill_a.glb", 1f),
+            (Flora + "hill_b.glb", 1f),
         },
     };
 
@@ -437,7 +434,7 @@ public partial class HexGridView : Node3D
                 yield return (Pick(trees), Spot(), Next() * 360f, Vector3.One * 1.4f);
                 break;
             case HexFeature.Hill:
-                string hill = Next() < 0.5f ? Nature + "hills_A_trees.gltf" : Nature + "hills_B_trees.gltf";
+                string hill = Next() < 0.5f ? Flora + "hill_a.glb" : Flora + "hill_b.glb";
                 yield return (hill, Vector3.Zero, 60f * (int)(Next() * 6), new Vector3(TileScale * 0.95f, TileScale * 0.55f, TileScale * 0.95f));
                 break;
             default:
@@ -512,7 +509,7 @@ public partial class HexGridView : Node3D
     };
 
     /// <summary>
-    /// Récupère le maillage d'un modèle importé (.gltf / .glb). Les tuiles et décors KayKit
+    /// Récupère le maillage d'un modèle importé (.gltf / .glb). Les tuiles et décors
     /// ne contiennent qu'un maillage, sans transformation : on peut le réutiliser tel quel.
     /// </summary>
     private static Mesh? LoadMesh(string path)

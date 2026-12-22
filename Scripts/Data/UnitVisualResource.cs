@@ -16,7 +16,7 @@ public partial class UnitVisualResource : Resource
     public float Scale { get; set; } = 1f;
 
     /// <summary>
-    /// Fichiers dont on reprend les animations (packs d'animations KayKit au même squelette).
+    /// Fichiers dont on reprend les animations (même squelette que le modèle : voir Tools/blender/generer_personnages.py).
     /// Vide : on utilise les animations du modèle lui-même.
     /// </summary>
     [Export]
