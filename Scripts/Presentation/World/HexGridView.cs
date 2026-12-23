@@ -55,11 +55,11 @@ public partial class HexGridView : Node3D
     {
         [HexFeature.Trees] = new[]
         {
-            // Un seul arbre par case, à taille réelle : les héros se battent dans un bois, pas dans une maquette.
-            (Flora + "pine_a.glb", 3.4f),
-            (Flora + "pine_b.glb", 3.1f),
-            (Flora + "broadleaf_a.glb", 3.0f),
-            (Flora + "dead_tree.glb", 3.2f),
+            // Un seul arbre par case, trois fois plus haut qu'un héros : au-delà, il cacherait trop de cases.
+            (Flora + "pine_a.glb", 4.9f),
+            (Flora + "pine_b.glb", 4.5f),
+            (Flora + "broadleaf_a.glb", 4.0f),
+            (Flora + "dead_tree.glb", 4.4f),
         },
         [HexFeature.Rock] = new[]
         {

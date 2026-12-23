@@ -38,8 +38,8 @@ public partial class CampfireView : Node3D
 
     private void Build()
     {
-        AddProp(TentModel, new Vector3(-0.15f, 0f, -0.55f), 0.9f, 20f);
-        AddProp(SackModel, new Vector3(0.6f, 0f, -0.2f), 1f, -30f);
+        AddProp(TentModel, new Vector3(-0.2f, 0f, -0.8f), 1.35f, 20f);
+        AddProp(SackModel, new Vector3(0.7f, 0f, -0.2f), 1.5f, -30f);
         AddProp(CrateModel, new Vector3(-0.65f, 0f, 0.35f), 1f, 15f);
         AddProp(FireModel, FireSpot, 1f, 0f);
 

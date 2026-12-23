@@ -32,18 +32,19 @@ public sealed class WorldTerrain
 
     private const string Nature = "res://Assets/Models/Generated/nature/";
 
+    // Les personnages font 1,8 m : un sapin adulte les dépasse de cinq à dix fois, avec quelques jeunes au milieu.
     // Arbres et rochers : modèle, échelle minimale et maximale, rayon du tronc à l'échelle 1.
     private static readonly (string Path, float Min, float Max, float Radius)[] Conifers =
     {
-        (Nature + "pine_a.glb", 4.2f, 7.2f, 0.07f),
-        (Nature + "pine_b.glb", 4.2f, 7.2f, 0.07f),
-        (Nature + "pine_a.glb", 3.0f, 4.4f, 0.07f),
+        (Nature + "pine_a.glb", 9.5f, 18f, 0.045f),
+        (Nature + "pine_b.glb", 9.5f, 18f, 0.045f),
+        (Nature + "pine_a.glb", 3.2f, 8f, 0.045f),
     };
 
     private static readonly (string Path, float Min, float Max, float Radius)[] Broadleaves =
     {
-        (Nature + "broadleaf_a.glb", 4.0f, 6.0f, 0.08f),
-        (Nature + "broadleaf_b.glb", 4.0f, 6.0f, 0.08f),
+        (Nature + "broadleaf_a.glb", 8f, 13.5f, 0.05f),
+        (Nature + "broadleaf_b.glb", 8f, 13.5f, 0.05f),
     };
 
     private static readonly (string Path, float Min, float Max, float Radius)[] Rocks =
@@ -129,7 +130,15 @@ public sealed class WorldTerrain
     }
 
     /// <summary>Les nappes de brume suivent le héros.</summary>
-    public void SetFocus(Vector3 hero) => _mist.Position = new Vector3(hero.X, 0f, hero.Z);
+    public void SetFocus(Vector3 hero)
+    {
+        _mist.Position = new Vector3(hero.X, 0f, hero.Z);
+        // Le feuillage entre la caméra et le héros s'efface : on ne le perd jamais de vue en forêt.
+        foreach (ShaderMaterial material in _converted.Values)
+        {
+            material.SetShaderParameter("hero", hero + (Vector3.Up * 1.1f));
+        }
+    }
 
     /// <summary>Construit l'affichage d'un chunk dans <paramref name="parent"/>.</summary>
     public void Build(Node3D parent, IReadOnlyCollection<HexCoord> cells)
@@ -321,7 +330,7 @@ public sealed class WorldTerrain
                 for (int i = 0; i < count; i++)
                 {
                     (string path, float min, float max, float radius) = models[(int)(Next() * models.Length) % models.Length];
-                    float size = Mathf.Lerp(min, max, Next() * Next());
+                    float size = Mathf.Lerp(min, max, sink ? Next() * Next() : Next());
                     // Quelques essais pour une place libre, hors du cœur de la dalle, de l'eau et des chemins.
                     for (int attempt = 0; attempt < 6; attempt++)
                     {
@@ -354,8 +363,8 @@ public sealed class WorldTerrain
                     case HexFeature.Trees:
                         // Chaque bois a son essence dominante.
                         bool pines = ProceduralTerrain.Noise(cell.Q / 3.0, cell.R / 3.0, 313) < 0.62;
-                        Scatter(pines ? Conifers : Broadleaves, 7 + (int)(Next() * 4), 1.7f);
-                        Scatter(pines ? Broadleaves : Conifers, 1, 2f);
+                        Scatter(pines ? Conifers : Broadleaves, 6 + (int)(Next() * 3), 2.7f);
+                        Scatter(pines ? Broadleaves : Conifers, 1, 3f);
                         Scatter(Rocks, 1, 1.5f, sink: true);
                         break;
                     case HexFeature.Rock:

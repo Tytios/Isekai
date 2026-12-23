@@ -76,8 +76,8 @@ public partial class TacticalCamera : Node3D
     /// <summary>Inclinaison en vue libre, en degrés (petit : on voit l'horizon).</summary>
     private const float MinLookPitch = 6f;
     private const float MaxLookPitch = 72f;
-    private float _lookPitch = 24f;
-    private float _pitch = 24f;
+    private float _lookPitch = 19f;
+    private float _pitch = 19f;
     private float _lift;
 
     /// <summary>Angle ajouté à la plongée, en degrés (combat : on doit voir toutes les cases).</summary>
@@ -233,9 +233,9 @@ public partial class TacticalCamera : Node3D
         _screenLift = Mathf.Lerp(_screenLift, ScreenLift, t);
         // En reculant, on prend aussi un peu de hauteur : de près le visage, de loin la contrée.
         float tactical = Mathf.Lerp(31f, 62f, Mathf.InverseLerp(MinDistance, MaxDistance, _distance)) + _tilt;
-        float look = Mathf.Min(_lookPitch + Mathf.Max(0f, _distance - 14f) * 0.45f, MaxLookPitch);
+        float look = Mathf.Min(_lookPitch + Mathf.Max(0f, _distance - 18f) * 0.45f, MaxLookPitch);
         _pitch = Mathf.Lerp(_pitch, FreeLook ? look : tactical, t);
-        _lift = Mathf.Lerp(_lift, FreeLook ? 1.35f : 0f, t);
+        _lift = Mathf.Lerp(_lift, FreeLook ? 1.7f : 0f, t);
         ApplyZoom(t);
         ApplyShake();
     }

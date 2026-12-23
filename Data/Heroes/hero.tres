@@ -16,7 +16,7 @@
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("2_visual")
 Model = ExtResource("3_model")
-Scale = 0.88
+Scale = 0.76
 AnimationSources = [ExtResource("4_anim_general")]
 IdleAnimation = "Idle_Calm"
 IdleVariants = PackedStringArray("Idle_Hips", "Idle_Thinking")

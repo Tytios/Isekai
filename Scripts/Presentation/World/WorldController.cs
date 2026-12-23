@@ -97,7 +97,7 @@ public partial class WorldController : Node3D
     /// <summary>Distance de la caméra en exploration : assez près pour suivre l'expédition.</summary>
     [ExportGroup("Caméra et combat")]
     [Export]
-    public float ExplorationZoom { get; set; } = 13f;
+    public float ExplorationZoom { get; set; } = 17.5f;
 
     /// <summary>Distance de la caméra en combat, sur les petites cases.</summary>
     [Export]

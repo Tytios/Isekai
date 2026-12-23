@@ -29,7 +29,7 @@ namespace Isekai.Presentation.World;
 public partial class WorldController
 {
     /// <summary>Distance de caméra dans le hameau (plus près qu'en exploration).</summary>
-    private const float HamletZoom = 11f;
+    private const float HamletZoom = 16f;
 
     /// <summary>Les habitants s'écartent un peu plus de leur lieu qu'en exploration (échelle du hameau).</summary>
     private const float HamletJitter = 4f;
