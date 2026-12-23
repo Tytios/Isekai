@@ -298,6 +298,30 @@ public partial class UnitView : Node3D
         ChangeRest(dt);
         float pace = PaceOf(_gait) * _visual.Scale;
         _player.SpeedScale = _gait == Gait.Idle || pace <= 0f ? 1f : Mathf.Clamp(_speed / pace, 0.55f, 1.7f);
+        TickFeet();
+    }
+
+    /// <summary>Un pied touche le sol (vrai : au sprint). Sert aux bruits de pas et à la poussière.</summary>
+    public event System.Action<bool>? Footfall;
+
+    private int _foot = -1;
+
+    /// <summary>Une foulée compte deux appuis : au quart et aux trois quarts du cycle.</summary>
+    private void TickFeet()
+    {
+        if (Footfall is null || _gait == Gait.Idle || _player!.CurrentAnimationLength <= 0)
+        {
+            _foot = -1;
+            return;
+        }
+
+        int foot = Mathf.PosMod(Mathf.FloorToInt((_player.CurrentAnimationPosition / _player.CurrentAnimationLength * 2.0) + 0.5), 2);
+        if (foot != _foot && _foot >= 0)
+        {
+            Footfall.Invoke(_gait == Gait.Sprint);
+        }
+
+        _foot = foot;
     }
 
     private float PaceOf(Gait gait)
@@ -469,6 +493,34 @@ public partial class UnitView : Node3D
         AddChild(particles);
         particles.Emitting = true;
         GetTree().CreateTimer(1.0).Timeout += particles.QueueFree;
+    }
+
+    /// <summary>Petit nuage de poussière sous les pieds.</summary>
+    public void Puff()
+    {
+        var dust = new CpuParticles3D
+        {
+            Emitting = false,
+            OneShot = true,
+            Amount = 6,
+            Lifetime = 0.7,
+            Explosiveness = 0.9f,
+            Direction = Vector3.Up,
+            Spread = 70f,
+            InitialVelocityMin = 0.3f,
+            InitialVelocityMax = 0.9f,
+            Gravity = new Vector3(0f, 0.3f, 0f),
+            ScaleAmountMin = 0.7f,
+            ScaleAmountMax = 1.8f,
+            ScaleAmountCurve = ShrinkCurve,
+            Mesh = ShardMesh,
+            Color = new Color(0.30f, 0.26f, 0.19f),
+            TopLevel = true,
+        };
+        AddChild(dust);
+        dust.GlobalPosition = GlobalPosition + (Vector3.Up * 0.08f);
+        dust.Emitting = true;
+        GetTree().CreateTimer(1.2).Timeout += dust.QueueFree;
     }
 
     // Éclat : petit cube lumineux non éclairé, teinté par la couleur des particules.

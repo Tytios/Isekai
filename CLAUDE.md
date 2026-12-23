@@ -21,6 +21,10 @@ L'auteur s'occupe du lore et des modèles 3D ; Claude écrit tout le code.
 - Un seul singleton : `Game` (autoload). Les services passent par lui (`Game.Instance.Scenes`…).
 - Communication entre systèmes par **événements typés** (`Game.Instance.Events`).
 - Pas de multiplication de petits scripts sans nécessité. Code compliqué = commentaires détaillés (le « pourquoi »).
+- **Images et modèles 3D : faits avec trismega** (https://ia.thotcomputed.com, « Images et vidéos »), puis
+  adaptés (`Tools/blender/facettes_trismega.py` pour la 3D). Pas de packs d'images ou de modèles des autres :
+  le jeu doit paraître original. Si trismega ne convient pas (bâtiments), script Blender maison.
+- **Musique : Kevin MacLeod** (crédit obligatoire). **Bruitages : autre source CC0** (Kenney, OpenGameArt).
 - Toute ressource tierce : licence compatible usage commercial, inscrite dans `CREDITS.md`.
 
 ## Commandes

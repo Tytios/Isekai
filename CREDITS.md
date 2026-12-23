@@ -75,6 +75,12 @@ recadrage se fait à l'affichage.
 Le portrait, la carte et l'icône du cerf de brume sont des rendus de son modèle original
 (`Tools/blender/illustrer_creature.py`) : création originale.
 
+Mêmes conditions, le 23/12/2026 : icônes d'équipement, d'objets et de ressources (`Assets/Textures/Items/`),
+cartes de consommables (`Assets/CardArt/item_*.png`), bannières `banner_*` (`Assets/Textures/Menus/`), portraits
+de l'instructrice et du soigneur (`Assets/Textures/Portraits/`), et objets 3D de `Assets/Models/Generated/gather/`
+(plantes, minerai, bûches, établi, table d'alchimie), convertis par `Tools/blender/facettes_trismega.py`.
+**Modèle et licence à confirmer** comme ci-dessus.
+
 ## Polices
 
 | Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
@@ -83,7 +89,19 @@ Le portrait, la carte et l'icône du cerf de brume sont des rendus de son modèl
 
 ## Musique
 
-_Aucune pour l'instant._
+Huit morceaux de Kevin MacLeod, téléchargés sur incompetech.com le 23/12/2026, sous **CC BY 4.0** (crédit
+obligatoire, présent dans l'écran de crédits). Modifications à signaler : conversion en Ogg et niveau sonore ajusté.
+
+| Titre | Fichier | Usage |
+|---|---|---|
+| Achaidh Cheide | `Assets/Music/menu.ogg` | Menu principal |
+| Ascending the Vale | `Assets/Music/explore_day.ogg` | Exploration de jour |
+| Lord of the Land | `Assets/Music/explore_dusk.ogg` | Aube et crépuscule |
+| Shores of Avalon | `Assets/Music/explore_night.ogg` | Nuit |
+| Thatched Villagers | `Assets/Music/village.ogg` | Hameau |
+| Five Armies | `Assets/Music/combat.ogg` | Combat |
+| Crossing the Chasm | `Assets/Music/combat_grim.ogg` | Combat mal engagé |
+| Clash Defiant | `Assets/Music/boss.ogg` | Chef de meute, vétéran |
 
 Format de crédit pour Kevin MacLeod (CC BY 4.0) :
 
@@ -96,6 +114,11 @@ Format de crédit pour Kevin MacLeod (CC BY 4.0) :
 | Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
 |---|---|---|---|---|---|
 | Interface Sounds 1.0 | Kenney (www.kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 (vérifiée sur la page et dans `License.txt`, 10/12/2026) | `Assets/Sfx/Kenney_InterfaceSounds/` (100 sons .ogg) | Facultatif (souhaité par Kenney) |
+| RPG Sound Effects (50) | Kenney | https://opengameart.org/content/50-rpg-sound-effects | CC0 1.0 (page, 23/12/2026) | extraits découpés dans `Assets/Sfx/Field/` | Facultatif |
+| 100 CC0 SFX | rubberduck | https://opengameart.org/content/100-cc0-sfx | CC0 1.0 (page, 23/12/2026) | extraits découpés dans `Assets/Sfx/Field/` | Facultatif |
+| Man hurt sounds | Aharabada | https://opengameart.org/content/man-hurt-sounds | CC0 1.0 (page, 23/12/2026) | extraits découpés dans `Assets/Sfx/Field/` | Facultatif |
+| Grunts of male death and pain | voir la page | https://opengameart.org/content/grunts-male-death-and-pain | CC0 1.0 (page, 23/12/2026) | extraits découpés dans `Assets/Sfx/Field/` | Facultatif |
+| Different steps on wood, stone, leaves, gravel and mud | voir la page | https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud | CC0 1.0 (page, 23/12/2026) | extraits découpés dans `Assets/Sfx/Field/` | Facultatif |
 
 ## Outils de développement (non distribués avec le jeu)
 

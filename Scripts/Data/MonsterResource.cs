@@ -29,6 +29,10 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.Range, "1,100")]
     public int Level { get; set; } = 1;
 
+    /// <summary>Chef redoutable : son combat a sa propre musique.</summary>
+    [Export]
+    public bool IsBoss { get; set; }
+
     [Export(PropertyHint.Range, "1,999")]
     public int MaxHp { get; set; } = 12;
 

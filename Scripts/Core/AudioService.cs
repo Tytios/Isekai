@@ -1,128 +1,326 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Isekai.Simulation.Feel;
 
 namespace Isekai.Core;
 
 /// <summary>
-/// Service audio : joue les sons d'interface (pack Kenney Interface Sounds, CC0).
-/// Accès : <c>Game.Instance.Audio.PlayUi(UiSound.Click)</c>.
+/// Service audio : musique (Kevin MacLeod), bruitages (<see cref="Sfx"/>) et sons d'interface
+/// (Kenney). Accès : <c>Game.Instance.Audio.PlayUi(UiSound.Click)</c>.
 /// </summary>
 /// <remarks>
-/// Quelques lecteurs sont créés une fois pour toutes et réutilisés : plusieurs sons peuvent
-/// se chevaucher (survol puis clic) sans créer de nœud à chaque son. La musique et les sons
-/// 3D viendront ici plus tard.
+/// Trois bus séparés, réglables dans les options. Les lecteurs sont créés une fois et réutilisés à
+/// tour de rôle : plusieurs sons se chevauchent sans créer de nœud à chaque fois. La musique passe
+/// d'un morceau à l'autre en fondu ; un morceau d'exploration reprend là où le combat l'a coupé.
 /// </remarks>
 public sealed class AudioService : IGameService
 {
-    private const string LogCategory = "Audio";
-    private const string SoundFolder = "res://Assets/Sfx/Kenney_InterfaceSounds/";
-    private const int PlayerCount = 6;
+    public const string MusicBus = "Music";
+    public const string EffectsBus = "Effects";
+    public const string InterfaceBus = "Interface";
 
-    // Choix des sons : des tonalités sèches et « numériques », dans l'esprit des fenêtres système.
+    private const string LogCategory = "Audio";
+    private const string InterfaceFolder = "res://Assets/Sfx/Kenney_InterfaceSounds/";
+    private const string FieldFolder = "res://Assets/Sfx/Field/";
+    private const string MusicFolder = "res://Assets/Music/";
+    private const float SilentDb = -60f;
+    private const float OpenCutoff = 20000f;
+    private const float MuffledCutoff = 700f;
+
+    // Sons d'interface : secs et discrets. Ils accompagnent le geste, ils ne le couvrent pas.
     private static readonly Dictionary<UiSound, (string File, float VolumeDb)> Sounds = new()
     {
-        [UiSound.Hover] = ("tick_002.ogg", -14f),
-        [UiSound.Click] = ("click_002.ogg", -6f),
-        [UiSound.Select] = ("select_002.ogg", -6f),
-        [UiSound.Cancel] = ("back_002.ogg", -8f),
-        [UiSound.Confirm] = ("confirmation_002.ogg", -6f),
-        [UiSound.Error] = ("error_004.ogg", -8f),
-        [UiSound.Notice] = ("glitch_002.ogg", -6f),
-        [UiSound.Victory] = ("maximize_006.ogg", -4f),
-        [UiSound.Defeat] = ("minimize_006.ogg", -4f),
+        [UiSound.Hover] = ("tick_002.ogg", -30f),
+        [UiSound.Click] = ("click_002.ogg", -20f),
+        [UiSound.Select] = ("select_002.ogg", -20f),
+        [UiSound.Cancel] = ("back_002.ogg", -21f),
+        [UiSound.Confirm] = ("confirmation_002.ogg", -19f),
+        [UiSound.Error] = ("error_004.ogg", -21f),
+        [UiSound.Notice] = ("glitch_002.ogg", -20f),
+        [UiSound.Victory] = ("maximize_006.ogg", -14f),
+        [UiSound.Defeat] = ("minimize_006.ogg", -14f),
+    };
+
+    /// <summary>Fichiers « nom_1.ogg », « nom_2.ogg »… et volume de base de chaque bruitage.</summary>
+    private static readonly Dictionary<Sfx, (string File, float VolumeDb)> Field = new()
+    {
+        [Sfx.StepGrass] = ("step_grass", -21f),
+        [Sfx.StepStone] = ("step_stone", -22f),
+        [Sfx.StepWood] = ("step_wood", -20f),
+        [Sfx.Swing] = ("swing", -13f),
+        [Sfx.Hit] = ("hit", -9f),
+        [Sfx.Heavy] = ("heavy", -6f),
+        [Sfx.Block] = ("block", -12f),
+        [Sfx.Hurt] = ("hurt", -10f),
+        [Sfx.Death] = ("death", -10f),
+        [Sfx.Fall] = ("fall", -10f),
+        [Sfx.Chop] = ("chop", -9f),
+        [Sfx.Mine] = ("mine", -13f),
+        [Sfx.Pluck] = ("pluck", -11f),
+        [Sfx.Coins] = ("coins", -14f),
+        [Sfx.Equip] = ("equip", -11f),
+        [Sfx.Drink] = ("drink", -14f),
+        [Sfx.Page] = ("page", -14f),
+        [Sfx.Glass] = ("glass", -10f),
+        [Sfx.Craft] = ("craft", -11f),
+        [Sfx.LevelUp] = ("levelup", -14f),
+        [Sfx.Gong] = ("gong", -13f),
+    };
+
+    private static readonly Dictionary<MusicMood, string> Tracks = new()
+    {
+        [MusicMood.Menu] = "menu",
+        [MusicMood.Day] = "explore_day",
+        [MusicMood.Dusk] = "explore_dusk",
+        [MusicMood.Night] = "explore_night",
+        [MusicMood.Village] = "village",
+        [MusicMood.Combat] = "combat",
+        [MusicMood.GrimCombat] = "combat_grim",
+        [MusicMood.Boss] = "boss",
     };
 
     private readonly Node _host;
-    private readonly List<AudioStreamPlayer> _players = new();
-    private readonly Dictionary<UiSound, (AudioStream Stream, float VolumeDb)> _streams = new();
-    private int _next;
-
-    // Sons de combat synthétisés (§4.1) : quelques variantes par son, jouées avec une hauteur
-    // légèrement aléatoire pour qu'un même coup ne sonne jamais deux fois pareil.
-    private const int CombatVariants = 3;
-    private const int CombatPlayerCount = 8;
-    private readonly Dictionary<CombatSound, List<AudioStreamWav>> _combatStreams = new();
-    private readonly List<AudioStreamPlayer> _combatPlayers = new();
+    private readonly List<AudioStreamPlayer> _uiPlayers = new();
+    private readonly List<AudioStreamPlayer> _fieldPlayers = new();
+    private readonly Dictionary<UiSound, (AudioStream Stream, float VolumeDb)> _uiStreams = new();
+    private readonly Dictionary<Sfx, List<AudioStream>> _fieldStreams = new();
+    private readonly Dictionary<Sfx, int> _lastVariant = new();
+    private readonly List<AudioStreamWav> _squish = new();
+    private readonly AudioStreamPlayer[] _music = new AudioStreamPlayer[2];
+    private readonly Dictionary<MusicMood, float> _resumeAt = new();
     private readonly RandomNumberGenerator _random = new();
-    private int _nextCombat;
+    private readonly AudioEffectLowPassFilter _filter = new() { CutoffHz = OpenCutoff };
+    private int _nextUi;
+    private int _nextField;
+    private int _active;
+    private MusicMood _mood = MusicMood.None;
+
+    /// <summary>La musique s'étouffe (menu ouvert, héros à terre).</summary>
+    public bool Muffled { get; set; }
 
     /// <param name="host">Nœud sous lequel placer les lecteurs (le <see cref="Game"/>).</param>
     public AudioService(Node host) => _host = host;
 
     public void Initialize()
     {
+        foreach (string bus in new[] { MusicBus, EffectsBus, InterfaceBus })
+        {
+            AudioServer.AddBus();
+            AudioServer.SetBusName(AudioServer.BusCount - 1, bus);
+        }
+
+        AudioServer.AddBusEffect(AudioServer.GetBusIndex(MusicBus), _filter);
+
         foreach ((UiSound sound, (string file, float volume)) in Sounds)
         {
-            if (GD.Load<AudioStream>(SoundFolder + file) is { } stream)
+            if (Load(InterfaceFolder + file) is { } stream)
             {
-                _streams[sound] = (stream, volume);
-            }
-            else
-            {
-                Log.Warning(LogCategory, $"Son introuvable : {file}");
+                _uiStreams[sound] = (stream, volume);
             }
         }
 
-        foreach (CombatSound sound in System.Enum.GetValues<CombatSound>())
+        foreach ((Sfx sound, (string file, _)) in Field)
         {
-            var variants = new List<AudioStreamWav>();
-            for (int seed = 1; seed <= CombatVariants; seed++)
+            var variants = new List<AudioStream>();
+            for (int i = 1; ResourceLoader.Exists($"{FieldFolder}{file}_{i}.ogg"); i++)
             {
-                variants.Add(ToStream(SoundSynth.Make(sound, seed)));
+                variants.Add(GD.Load<AudioStream>($"{FieldFolder}{file}_{i}.ogg"));
             }
 
-            _combatStreams[sound] = variants;
+            if (variants.Count == 0)
+            {
+                Log.Warning(LogCategory, $"Bruitage introuvable : {file}");
+            }
+
+            _fieldStreams[sound] = variants;
         }
 
-        for (int i = 0; i < CombatPlayerCount; i++)
+        // Le « splotch » des gelées reste synthétisé : aucun enregistrement ne sonnait aussi gluant.
+        for (int seed = 1; seed <= 3; seed++)
         {
-            var player = new AudioStreamPlayer { Name = $"CombatSound{i}" };
-            _host.AddChild(player);
-            _combatPlayers.Add(player);
+            _squish.Add(ToStream(SoundSynth.Make(CombatSound.Squish, seed)));
         }
 
-        for (int i = 0; i < PlayerCount; i++)
+        AddPlayers(_fieldPlayers, 14, EffectsBus);
+        AddPlayers(_uiPlayers, 6, InterfaceBus);
+        for (int i = 0; i < _music.Length; i++)
         {
-            var player = new AudioStreamPlayer { Name = $"UiSound{i}" };
-            _host.AddChild(player);
-            _players.Add(player);
+            _music[i] = new AudioStreamPlayer { Name = $"Music{i}", Bus = MusicBus, VolumeDb = SilentDb };
+            _host.AddChild(_music[i]);
         }
     }
 
     /// <summary>Joue un son d'interface.</summary>
     public void PlayUi(UiSound sound)
     {
-        if (!_streams.TryGetValue(sound, out (AudioStream Stream, float VolumeDb) entry) || _players.Count == 0)
+        if (!_uiStreams.TryGetValue(sound, out (AudioStream Stream, float VolumeDb) entry) || _uiPlayers.Count == 0)
         {
             return;
         }
 
-        // Tourniquet : on prend le lecteur suivant, même s'il joue encore (le plus ancien son est coupé).
-        AudioStreamPlayer player = _players[_next];
-        _next = (_next + 1) % _players.Count;
+        AudioStreamPlayer player = _uiPlayers[_nextUi];
+        _nextUi = (_nextUi + 1) % _uiPlayers.Count;
         player.Stream = entry.Stream;
         player.VolumeDb = entry.VolumeDb;
         player.Play();
     }
 
-    /// <summary>Joue un son de combat : variante et hauteur tirées au hasard.</summary>
-    /// <param name="sound">Son à jouer.</param>
-    /// <param name="volumeDb">Volume (plus fort pour les gros coups).</param>
-    /// <param name="pitch">Hauteur de base (plus grave pour les grosses créatures).</param>
-    public void PlayCombat(CombatSound sound, float volumeDb = -6f, float pitch = 1f)
+    /// <summary>Joue un bruitage : variante différente de la précédente, hauteur légèrement aléatoire.</summary>
+    /// <param name="sound">Bruitage.</param>
+    /// <param name="gainDb">Ajouté au volume de base (0 : normal).</param>
+    /// <param name="pitch">Hauteur (plus grave pour les grosses créatures).</param>
+    public void Play(Sfx sound, float gainDb = 0f, float pitch = 1f)
     {
-        if (!_combatStreams.TryGetValue(sound, out List<AudioStreamWav>? variants) || _combatPlayers.Count == 0)
+        if (!_fieldStreams.TryGetValue(sound, out List<AudioStream>? variants) || variants.Count == 0)
         {
             return;
         }
 
-        AudioStreamPlayer player = _combatPlayers[_nextCombat];
-        _nextCombat = (_nextCombat + 1) % _combatPlayers.Count;
-        player.Stream = variants[_random.RandiRange(0, variants.Count - 1)];
+        int pick = _random.RandiRange(0, variants.Count - 1);
+        if (variants.Count > 1 && _lastVariant.TryGetValue(sound, out int last) && last == pick)
+        {
+            pick = (pick + 1) % variants.Count;
+        }
+
+        _lastVariant[sound] = pick;
+        PlayField(variants[pick], Field[sound].VolumeDb + gainDb, pitch);
+    }
+
+    /// <summary>Joue un son de combat.</summary>
+    /// <param name="sound">Son à jouer.</param>
+    /// <param name="gainDb">Ajouté au volume de base (plus fort pour les gros coups).</param>
+    /// <param name="pitch">Hauteur de base (plus grave pour les grosses créatures).</param>
+    public void PlayCombat(CombatSound sound, float gainDb = 0f, float pitch = 1f)
+    {
+        if (sound == CombatSound.Squish)
+        {
+            PlayField(_squish[_random.RandiRange(0, _squish.Count - 1)], -10f + gainDb, pitch);
+            return;
+        }
+
+        Play(sound switch
+        {
+            CombatSound.Swing => Sfx.Swing,
+            CombatSound.HeavyHit => Sfx.Heavy,
+            CombatSound.Block => Sfx.Block,
+            CombatSound.Fall => Sfx.Fall,
+            _ => Sfx.Hit,
+        }, gainDb, pitch);
+    }
+
+    /// <summary>Passe en fondu à la musique demandée (sans effet si elle joue déjà).</summary>
+    public void PlayMusic(MusicMood mood)
+    {
+        if (mood == _mood || _music[0] is null)
+        {
+            return;
+        }
+
+        // On retient où on en était : la balade reprend son fil après un combat.
+        if (_mood != MusicMood.None && _music[_active].Playing)
+        {
+            _resumeAt[_mood] = _music[_active].GetPlaybackPosition();
+        }
+
+        _mood = mood;
+        _active = 1 - _active;
+        AudioStreamPlayer player = _music[_active];
+        player.Stop();
+        if (Tracks.TryGetValue(mood, out string? file) && Load($"{MusicFolder}{file}.ogg") is { } stream)
+        {
+            if (stream is AudioStreamOggVorbis ogg)
+            {
+                ogg.Loop = true;
+            }
+
+            bool fight = mood is MusicMood.Combat or MusicMood.GrimCombat or MusicMood.Boss;
+            player.Stream = stream;
+            player.VolumeDb = fight ? -12f : SilentDb;
+            player.Play(fight ? 0f : _resumeAt.GetValueOrDefault(mood));
+        }
+    }
+
+    public void Update(double delta)
+    {
+        if (_music[0] is null)
+        {
+            return;
+        }
+
+        float dt = (float)Math.Min(delta / Math.Max(Engine.TimeScale, 0.05), 0.1);
+        for (int i = 0; i < _music.Length; i++)
+        {
+            bool on = i == _active && _mood != MusicMood.None;
+            _music[i].VolumeDb = Mathf.MoveToward(_music[i].VolumeDb, on ? 0f : SilentDb, (on ? 26f : 34f) * dt);
+            if (!on && _music[i].Playing && _music[i].VolumeDb <= SilentDb + 1f)
+            {
+                _music[i].Stop();
+            }
+        }
+
+        _filter.CutoffHz = Mathf.Lerp(_filter.CutoffHz, Muffled ? MuffledCutoff : OpenCutoff, 1f - Mathf.Exp(-(Muffled ? 7f : 3f) * dt));
+    }
+
+    public void Shutdown()
+    {
+        foreach (AudioStreamPlayer? player in _music)
+        {
+            player?.Stop();
+        }
+
+        _uiPlayers.Clear();
+        _fieldPlayers.Clear();
+        _fieldStreams.Clear();
+        _squish.Clear();
+        _uiStreams.Clear();
+    }
+
+    /// <summary>Volume d'un bus, de 0 (muet) à 1.</summary>
+    public static void SetVolume(string bus, float volume)
+    {
+        int index = AudioServer.GetBusIndex(bus);
+        if (index >= 0)
+        {
+            AudioServer.SetBusVolumeDb(index, volume <= 0.001f ? -80f : Mathf.LinearToDb(volume));
+        }
+    }
+
+    private void PlayField(AudioStream stream, float volumeDb, float pitch)
+    {
+        if (_fieldPlayers.Count == 0)
+        {
+            return;
+        }
+
+        AudioStreamPlayer player = _fieldPlayers[_nextField];
+        _nextField = (_nextField + 1) % _fieldPlayers.Count;
+        player.Stream = stream;
         player.VolumeDb = volumeDb;
         player.PitchScale = pitch * _random.RandfRange(0.92f, 1.08f);
         player.Play();
+    }
+
+    private void AddPlayers(List<AudioStreamPlayer> players, int count, string bus)
+    {
+        foreach (int i in Enumerable.Range(0, count))
+        {
+            var player = new AudioStreamPlayer { Name = $"{bus}{i}", Bus = bus };
+            _host.AddChild(player);
+            players.Add(player);
+        }
+    }
+
+    private static AudioStream? Load(string path)
+    {
+        if (GD.Load<AudioStream>(path) is { } stream)
+        {
+            return stream;
+        }
+
+        Log.Warning(LogCategory, $"Son introuvable : {path}");
+        return null;
     }
 
     /// <summary>Convertit des échantillons (-1 à 1) en flux audio 16 bits mono.</summary>
@@ -143,17 +341,5 @@ public sealed class AudioService : IGameService
             Stereo = false,
             Data = bytes,
         };
-    }
-
-    public void Update(double delta)
-    {
-    }
-
-    public void Shutdown()
-    {
-        _players.Clear();
-        _combatPlayers.Clear();
-        _combatStreams.Clear();
-        _streams.Clear();
     }
 }

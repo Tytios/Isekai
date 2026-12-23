@@ -90,6 +90,7 @@ public partial class CombatHud : CanvasLayer
         root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(root);
 
+        root.AddChild(BuildWound());
         root.AddChild(BuildHeroPanel());
         root.AddChild(BuildBanner());
         root.AddChild(BuildTimer());
@@ -160,6 +161,7 @@ public partial class CombatHud : CanvasLayer
     public void UpdateHero(string name, int level, int hp, int maxHp, int decisionPoints, int maxDecisionPoints, string extra)
     {
         _heroName.Text = $"{name.ToUpperInvariant()}   ·   NIV. {level}";
+        _danger = maxHp > 0 && hp > 0 ? Mathf.Clamp(1f - (hp / (maxHp * 0.3f)), 0f, 1f) : 0f;
         _hpBar.MaxValue = maxHp;
         _hpBar.Value = hp;
         _hpLabel.Text = $"PV  {hp} / {maxHp}";

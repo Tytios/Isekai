@@ -88,19 +88,10 @@ public partial class OptionsPanel : VBoxContainer
         VBoxContainer box = Page("OPTIONS");
         SettingsService settings = Game.Instance.Settings;
         box.AddChild(new SectionTitle("SON"));
-        var volumeLabel = new Label { ThemeTypeVariation = "NoticeLabel" };
-        void ShowVolume(double value) => volumeLabel.Text = $"VOLUME  ·  {Math.Round(value * 100)} %";
-        var volume = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = settings.MasterVolume, CustomMinimumSize = new Vector2(0, 28) };
-        ShowVolume(volume.Value);
-        volume.ValueChanged += value =>
-        {
-            ShowVolume(value);
-            settings.SetMasterVolume((float)value);
-        };
-        // Petit son au lâcher du curseur, pour entendre le nouveau volume.
-        volume.DragEnded += _ => Game.Instance.Audio.PlayUi(UiSound.Select);
-        box.AddChild(volumeLabel);
-        box.AddChild(volume);
+        AddVolume(box, "GÉNÉRAL", settings.MasterVolume, settings.SetMasterVolume, () => Game.Instance.Audio.PlayUi(UiSound.Select));
+        AddVolume(box, "MUSIQUE", settings.MusicVolume, settings.SetMusicVolume, () => { });
+        AddVolume(box, "BRUITAGES", settings.EffectsVolume, settings.SetEffectsVolume, () => Game.Instance.Audio.Play(Sfx.Hit));
+        AddVolume(box, "INTERFACE", settings.InterfaceVolume, settings.SetInterfaceVolume, () => Game.Instance.Audio.PlayUi(UiSound.Select));
 
         box.AddChild(new SectionTitle("AFFICHAGE"));
         AddSwitch(box, "PLEIN ÉCRAN", settings.Fullscreen, settings.SetFullscreen);
@@ -195,6 +186,26 @@ public partial class OptionsPanel : VBoxContainer
         box.AddThemeConstantOverride("separation", 10);
         box.AddChild(new MenuBanner("banner_options", title, 96f, 0.5f));
         return box;
+    }
+
+    /// <summary>Curseur de volume sur une ligne, avec un son d'essai au lâcher.</summary>
+    private static void AddVolume(VBoxContainer box, string name, float value, Action<float> set, Action sample)
+    {
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 14);
+        var label = new Label { ThemeTypeVariation = "NoticeLabel", CustomMinimumSize = new Vector2(210, 0) };
+        void Show(double v) => label.Text = $"{name}  ·  {Math.Round(v * 100)} %";
+        var slider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = value, CustomMinimumSize = new Vector2(240, 24), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        Show(value);
+        slider.ValueChanged += v =>
+        {
+            Show(v);
+            set((float)v);
+        };
+        slider.DragEnded += _ => sample();
+        row.AddChild(label);
+        row.AddChild(slider);
+        box.AddChild(row);
     }
 
     private static CheckButton AddSwitch(Container parent, string text, bool on, Action<bool> changed)

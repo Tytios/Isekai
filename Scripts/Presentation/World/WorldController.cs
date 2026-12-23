@@ -10,6 +10,7 @@ using Isekai.Simulation.AI;
 using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
+using Isekai.Simulation.Feel;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Saves;
@@ -237,6 +238,7 @@ public partial class WorldController : Node3D
         ApplyTraining();
         SetUpVillagers();
         _heroView = UnitView.Create(Hero.Visual!, "Hero");
+        _heroView.Footfall += OnHeroFootfall;
         _heroView.ShowThroughWalls(new Color(0.5f, 0.82f, 1f));
         AddChild(_heroView);
         ShowHeldItems();
@@ -282,6 +284,7 @@ public partial class WorldController : Node3D
     {
         _time += delta;
         TickAtmosphere((float)delta);
+        TickMusic();
         if (_villageLabel is not null)
         {
             _villageLabel.Visible = !InHamlet;
@@ -950,6 +953,7 @@ public partial class WorldController : Node3D
         _combat.FastSpeed = Rules.FastSpeed;
         _combat.OutcomeDetails = finished => string.Join("\n", new[] { ApplyRewards(finished, hero), ApplyCombatFatigue(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
         List<HexCoord> startChoices = CombatArenaGenerator.StartChoices(arena, heroStart, monsterStarts, radius);
+        _fightMusic = MusicPicker.Fighting(_progress.Level, fighters.Max(m => m.Level), fighters.Count, fighters.Any(m => m.Data.IsBoss || m.LevelBonus > 1));
         _combat.Begin(session, _arenaGrid!, Camera, Hud, views, cardData, startChoices);
         return true;
     }
@@ -1009,6 +1013,7 @@ public partial class WorldController : Node3D
     private void EndCombat(CombatSession session, Combatant hero, Dictionary<Combatant, WorldMonster> byCombatant)
     {
         _combat = null;
+        Game.Instance.Audio.Muffled = false;
         _engageAllowedAt = _time + EngageCooldown;
 
         foreach ((Combatant combatant, WorldMonster monster) in byCombatant)
@@ -1064,6 +1069,7 @@ public partial class WorldController : Node3D
             RefreshChunks();
             _heroView.QueueFree();
             _heroView = UnitView.Create(Hero.Visual!, "Hero");
+            _heroView.Footfall += OnHeroFootfall;
             _heroView.ShowThroughWalls(new Color(0.5f, 0.82f, 1f));
             AddChild(_heroView);
             ShowHeldItems();

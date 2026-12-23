@@ -8,5 +8,10 @@ public sealed class MainMenuState : GameState
     {
     }
 
-    public override void Enter() => Game.Scenes.ChangeScene(ScenePaths.MainMenu);
+    public override void Enter()
+    {
+        Game.Audio.Muffled = false;
+        Game.Audio.PlayMusic(Isekai.Simulation.Feel.MusicMood.Menu);
+        Game.Scenes.ChangeScene(ScenePaths.MainMenu);
+    }
 }

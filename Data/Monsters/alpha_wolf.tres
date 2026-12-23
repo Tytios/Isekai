@@ -42,6 +42,7 @@ Max = 3
 
 [resource]
 script = ExtResource("1_monster")
+IsBoss = true
 PluralName = "Loups alpha"
 Id = "alpha_wolf"
 Name = "Loup alpha"

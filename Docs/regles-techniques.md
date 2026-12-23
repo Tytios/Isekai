@@ -83,6 +83,12 @@ Isekai/
 
 Le jeu sera vendu : chaque ressource tierce doit être légalement exploitable commercialement.
 
+**Originalité d'abord (règle de l'auteur, 23/12/2026) :** les images et les modèles 3D sont faits avec
+**trismega** (https://ia.thotcomputed.com, page « Images et vidéos »). On évite au maximum les packs
+d'images et de modèles des autres. Les objets 3D passent ensuite par `Tools/blender/facettes_trismega.py`
+(quelques centaines de facettes, couleurs unies). Là où trismega donne un résultat trop mou, comme pour les
+bâtiments, on construit le modèle par script Blender. Le marquage des images générées n'est jamais retiré.
+
 **Licences acceptées :**
 
 - CC0 (domaine public) : aucune obligation. Ex. Quaternius, Kenney, KayKit.
@@ -103,7 +109,9 @@ Le jeu sera vendu : chaque ressource tierce doit être légalement exploitable c
 ## 7. Musique
 
 - Bibliothèque principale : Kevin MacLeod (incompetech.com), CC BY 4.0, crédit obligatoire (voir §6).
-- Effets sonores : en priorité CC0 (ex. Kenney).
+- Kevin MacLeod ne propose que de la musique. Bruitages : autre source gratuite et légale, en CC0 (Kenney, OpenGameArt).
+- Trois bus : `Music`, `Effects`, `Interface`, chacun avec son curseur dans les options. Les sons d'interface restent discrets (−20 dB environ).
+- La musique suit la situation (`MusicPicker`) : heure, hameau, combat, combat mal engagé, chef. Morceaux ramenés vers −20 dB RMS avant import.
 - Format dans le projet : .ogg pour la musique (boucles), .wav ou .ogg pour les effets.
 
 ## 8. Commandes utiles

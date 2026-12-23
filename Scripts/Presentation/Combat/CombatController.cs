@@ -1413,7 +1413,7 @@ public partial class CombatController : Node
             view.ShowFloatingText(e.Card.Name.ToUpperInvariant(), e.Card.Kind == CardKind.Status ? StatusColor : InfoColor);
             if (e.Card.Kind == CardKind.Attack)
             {
-                Game.Instance.Audio.PlayCombat(CombatSound.Swing, -14f, view.Visual.SoundPitch);
+                Game.Instance.Audio.PlayCombat(CombatSound.Swing, 0f, view.Visual.SoundPitch);
             }
 
             return view.PlayAction(AnimationOf(e.Card, delayed: false), 0.5f);
@@ -1434,7 +1434,14 @@ public partial class CombatController : Node
                     view.PlayImpact(_views[e.Source].GlobalPosition, impact.Severity);
                     view.PopNumber(e.Damage.ToString(System.Globalization.CultureInfo.InvariantCulture), HitColor, impact.TextScale);
                     CombatSound sound = view.Visual.Squishy ? CombatSound.Squish : heavy ? CombatSound.HeavyHit : CombatSound.Hit;
-                    Game.Instance.Audio.PlayCombat(sound, -9f + 7f * impact.Severity, view.Visual.SoundPitch);
+                    Game.Instance.Audio.PlayCombat(sound, -4f + 6f * impact.Severity, view.Visual.SoundPitch);
+                    if (e.Target == _hero && hpAfter > 0)
+                    {
+                        // Le héros accuse le coup : sa voix, et l'écran qui vire au rouge un instant.
+                        Game.Instance.Audio.Play(Sfx.Hurt, -3f + 5f * impact.Severity);
+                        _hud.Wound(0.35f + 0.65f * impact.Severity);
+                    }
+
                     _rig?.AddTrauma(impact.Trauma);
                     Hitstop(impact.Hitstop);
                 }
@@ -1443,7 +1450,7 @@ public partial class CombatController : Node
                 {
                     view.PopNumber($"-{e.Blocked} PARADE", BlockColor, 0.8f);
                     view.Flash(new Color(BlockColor, 0.6f), 0.2);
-                    Game.Instance.Audio.PlayCombat(CombatSound.Block, e.Damage > 0 ? -12f : -6f);
+                    Game.Instance.Audio.PlayCombat(CombatSound.Block, e.Damage > 0 ? -5f : 0f);
                     if (e.Damage == 0)
                     {
                         _rig?.AddTrauma(0.12f * Feel.ShakeScale);
@@ -1468,7 +1475,7 @@ public partial class CombatController : Node
                     defender.Flash(new Color(GoldColor, 0.75f), 0.3);
                     defender.ShowFloatingText("RIPOSTE", GoldColor);
                     defender.FaceTowards(_views[e.Attacker].GlobalPosition);
-                    Game.Instance.Audio.PlayCombat(CombatSound.Block, -3f, 1.25f);
+                    Game.Instance.Audio.PlayCombat(CombatSound.Block, 4f, 1.25f);
                     _rig?.AddTrauma(0.2f * Feel.ShakeScale);
                     Hitstop(Feel.MaxHitstop);
                     break;
@@ -1479,7 +1486,7 @@ public partial class CombatController : Node
                         defender.PopNumber($"-{e.Prevented} PARÉ", BlockColor, 0.8f);
                     }
 
-                    Game.Instance.Audio.PlayCombat(CombatSound.Block, -7f);
+                    Game.Instance.Audio.PlayCombat(CombatSound.Block, 0f);
                     break;
             }
 
@@ -1509,7 +1516,7 @@ public partial class CombatController : Node
             }
 
             _nextHitHeavy = true;
-            Game.Instance.Audio.PlayCombat(CombatSound.Swing, -10f, view.Visual.SoundPitch * 0.85f);
+            Game.Instance.Audio.PlayCombat(CombatSound.Swing, 3f, view.Visual.SoundPitch * 0.85f);
             view.FaceTowards(_views[e.Target].GlobalPosition);
             return view.PlayAction(AnimationOf(e.Card, delayed: true), 0.5f);
         });
@@ -1540,7 +1547,13 @@ public partial class CombatController : Node
         {
             Log.Info(LogCategory, $"{e.Combatant.Name} tombe.");
             UnitView fallen = _views[e.Combatant];
-            Game.Instance.Audio.PlayCombat(CombatSound.Fall, -6f, fallen.Visual.SoundPitch);
+            Game.Instance.Audio.PlayCombat(CombatSound.Fall, 0f, fallen.Visual.SoundPitch);
+            if (e.Combatant == _hero)
+            {
+                Game.Instance.Audio.Play(Sfx.Death);
+                Game.Instance.Audio.Muffled = true;
+            }
+
             fallen.Burst(Vector3.Up, new Color(0.62f, 0.58f, 0.52f), 18, 2.2f);
             _rig?.AddTrauma(0.25f * Feel.ShakeScale);
             return fallen.Die();
@@ -1672,7 +1685,7 @@ public partial class CombatController : Node
                 {
                     attackStarted = true;
                     _skipAttackAnimationOf = skipCardAnimationOf;
-                    Game.Instance.Audio.PlayCombat(CombatSound.Swing, -14f, striker.Visual.SoundPitch);
+                    Game.Instance.Audio.PlayCombat(CombatSound.Swing, 0f, striker.Visual.SoundPitch);
                     _ = striker.PlayAction(animation, 1f);
                 }
 

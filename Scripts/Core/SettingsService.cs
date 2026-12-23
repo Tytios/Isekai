@@ -22,6 +22,13 @@ public sealed class SettingsService : IGameService
     /// <summary>Volume général, de 0 (muet) à 1.</summary>
     public float MasterVolume { get; private set; } = 0.8f;
 
+    /// <summary>Volumes séparés (0 à 1) : musique, bruitages, interface.</summary>
+    public float MusicVolume { get; private set; } = 0.6f;
+
+    public float EffectsVolume { get; private set; } = 0.9f;
+
+    public float InterfaceVolume { get; private set; } = 0.7f;
+
     public bool Fullscreen { get; private set; }
 
     /// <summary>Intensité des tremblements de caméra (0 = aucun, confort ; 1 = normal).</summary>
@@ -45,6 +52,9 @@ public sealed class SettingsService : IGameService
         if (file.Load(FilePath) == Error.Ok)
         {
             MasterVolume = Mathf.Clamp((float)file.GetValue(Section, "master_volume", MasterVolume), 0f, 1f);
+            MusicVolume = Mathf.Clamp((float)file.GetValue(Section, "music_volume", MusicVolume), 0f, 1f);
+            EffectsVolume = Mathf.Clamp((float)file.GetValue(Section, "effects_volume", EffectsVolume), 0f, 1f);
+            InterfaceVolume = Mathf.Clamp((float)file.GetValue(Section, "interface_volume", InterfaceVolume), 0f, 1f);
             Fullscreen = (bool)file.GetValue(Section, "fullscreen", Fullscreen);
             ScreenShake = Mathf.Clamp((float)file.GetValue(Section, "screen_shake", ScreenShake), 0f, 1f);
             FastCombat = (bool)file.GetValue(Section, "fast_combat", FastCombat);
@@ -72,6 +82,27 @@ public sealed class SettingsService : IGameService
     public void SetMasterVolume(float volume)
     {
         MasterVolume = Mathf.Clamp(volume, 0f, 1f);
+        ApplyVolume();
+        Save();
+    }
+
+    public void SetMusicVolume(float volume)
+    {
+        MusicVolume = Mathf.Clamp(volume, 0f, 1f);
+        ApplyVolume();
+        Save();
+    }
+
+    public void SetEffectsVolume(float volume)
+    {
+        EffectsVolume = Mathf.Clamp(volume, 0f, 1f);
+        ApplyVolume();
+        Save();
+    }
+
+    public void SetInterfaceVolume(float volume)
+    {
+        InterfaceVolume = Mathf.Clamp(volume, 0f, 1f);
         ApplyVolume();
         Save();
     }
@@ -149,7 +180,12 @@ public sealed class SettingsService : IGameService
     }
 
     private void ApplyVolume()
-        => AudioServer.SetBusVolumeDb(0, MasterVolume <= 0.001f ? -80f : Mathf.LinearToDb(MasterVolume));
+    {
+        AudioService.SetVolume("Master", MasterVolume);
+        AudioService.SetVolume(AudioService.MusicBus, MusicVolume);
+        AudioService.SetVolume(AudioService.EffectsBus, EffectsVolume);
+        AudioService.SetVolume(AudioService.InterfaceBus, InterfaceVolume);
+    }
 
     private void ApplyWindowMode()
         => DisplayServer.WindowSetMode(Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
@@ -158,6 +194,9 @@ public sealed class SettingsService : IGameService
     {
         var file = new ConfigFile();
         file.SetValue(Section, "master_volume", MasterVolume);
+        file.SetValue(Section, "music_volume", MusicVolume);
+        file.SetValue(Section, "effects_volume", EffectsVolume);
+        file.SetValue(Section, "interface_volume", InterfaceVolume);
         file.SetValue(Section, "fullscreen", Fullscreen);
         file.SetValue(Section, "screen_shake", ScreenShake);
         file.SetValue(Section, "fast_combat", FastCombat);
