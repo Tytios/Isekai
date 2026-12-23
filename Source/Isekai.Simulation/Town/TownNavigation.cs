@@ -338,8 +338,14 @@ public enum TownInteractionKind
     /// <summary>Parler à un habitant.</summary>
     Talk,
 
-    /// <summary>Quitter le hameau.</summary>
+    /// <summary>Quitter le lieu.</summary>
     Leave,
+
+    /// <summary>Entrer dans un bâtiment (hall de la guilde).</summary>
+    Enter,
+
+    /// <summary>Lire le tableau de quêtes.</summary>
+    ReadBoard,
 }
 
 /// <summary>Un point d'interaction : « E : lire le tableau de la guilde ».</summary>

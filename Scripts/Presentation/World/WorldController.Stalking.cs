@@ -50,7 +50,7 @@ public partial class WorldController
             RefreshExplorationHud();
         }
 
-        _hamlet?.SetWalkSpeed(HeroSpeed);
+        _hamlet?.Walker.SetWalkSpeed(HeroSpeed);
         Hud.UpdateBreath(_breath.Level, _breath.Winded, free);
         _calmFov = _calmFov > 0f ? _calmFov : Camera.Fov;
         Camera.Fov = Mathf.Lerp(Camera.Fov, _calmFov + (_sprinting ? 7f : 0f), 1f - Mathf.Exp(-5f * delta));

@@ -8,4 +8,4 @@ if not exist "%BLENDER%" (
   exit /b 1
 )
 "%BLENDER%" -b -P "%~dp0blender\generer_decor.py" -- "%~dp0..\Assets\Models\Generated"
-for %%S in (personnages creatures armes) do "%BLENDER%" -b -P "%~dp0blender\generer_%%S.py" -- "%~dp0..\Assets\Models"
+for %%S in (personnages creatures armes hall) do "%BLENDER%" -b -P "%~dp0blender\generer_%%S.py" -- "%~dp0..\Assets\Models"

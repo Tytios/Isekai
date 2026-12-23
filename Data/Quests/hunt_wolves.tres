@@ -6,8 +6,10 @@
 [resource]
 script = ExtResource("1_quest")
 Id = "hunt_wolves"
-Title = "La meute affamée"
-Description = "Des loups rôdent trop près des fermes. Abats-en quatre avant qu'ils ne s'en prennent au bétail."
+Title = "Quatre loups, une bergère"
+Description = "Ils sont quatre. Moi je suis seule avec un bâton et un chien qui dort. S’il vous plaît."
+Author = "Lise"
+Hand = 1
 Kind = 0
 Monster = ExtResource("2_target")
 Count = 4

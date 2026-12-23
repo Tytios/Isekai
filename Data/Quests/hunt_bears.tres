@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Monsters/mist_bear.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "hunt_bears"
+Title = "On a fermé le chemin du nord"
+Description = "Deux ours des brumes. On a planté un panneau « chemin fermé ». L’un d’eux a mangé le panneau."
+Author = "La milice"
+Hand = 2
+Kind = 0
+Monster = ExtResource("2_target")
+Count = 2
+MinRank = 3
+RewardGold = 170
+RewardXp = 190
+RankPoints = 75
+RenewSeconds = 780.0

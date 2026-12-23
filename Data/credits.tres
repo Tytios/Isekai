@@ -25,7 +25,7 @@ Images et objets générés avec trismega (ia.thotcomputed.com)
 Illustrations des cartes, portraits et icônes générés avec FLUX.2 [lb]klein[rb] 4B, de Black Forest Labs (modèle sous licence Apache 2.0)
 
 [color=#3FA9FF][b]MUSIQUE[/b][/color]
-« Hitman », « Ascending the Vale », « Lord of the Land », « Shores of Avalon », « Thatched Villagers », « Five Armies », « Crossing the Chasm », « Clash Defiant »
+« Hitman », « Ascending the Vale », « Lord of the Land », « Shores of Avalon », « Thatched Villagers », « Five Armies », « Crossing the Chasm », « Clash Defiant », « Minstrel Guild »
 Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0 License
 http://creativecommons.org/licenses/by/4.0/
@@ -33,11 +33,12 @@ Morceaux convertis et niveau sonore ajusté
 
 [color=#3FA9FF][b]SONS[/b][/color]
 Interface Sounds et RPG Sound Effects, par Kenney (kenney.nl), CC0
-Bruitages d'OpenGameArt (100 CC0 SFX, Man hurt sounds par Aharabada, grunts of male death and pain, different steps), CC0
+Bruitages d'OpenGameArt (100 CC0 SFX, Man hurt sounds par Aharabada, grunts of male death and pain, different steps, Crowd Shouting/Speaking Ambience par StarNinjas, Fire Crackling par AntumDeluge, Various Paper Sound Effects par Luckius), CC0
 Armes, impacts et voix de créatures : mélanges d'après rubberduck, StarNinjas, Ogrebane, qubodup et artisticdude (OpenGameArt), CC0
 
-[color=#3FA9FF][b]POLICE[/b][/color]
+[color=#3FA9FF][b]POLICES[/b][/color]
 Exo 2, par Natanael Gama et The Exo 2 Project Authors, SIL Open Font License 1.1 (texte complet ci-dessous)
+Écritures des quêtes : Marck Script (Denis Masharov, Marck Fogel), Patrick Hand (Patrick Wagesreiter), Caveat Brush (Google Inc.), même licence
 
 [color=#8C9BB0]Merci à tous ces créateurs de partager leur travail.[/color]"
 LicenseTexts = "═══ Steamworks.NET ═══
@@ -65,9 +66,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-═══ Police Exo 2 ═══
+═══ Polices Exo 2, Marck Script, Patrick Hand, Caveat Brush ═══
 
-Copyright 2013 The Exo 2 Project Authors (https://github.com/googlefonts/Exo-2.0)
+Exo 2 : Copyright 2013 The Exo 2 Project Authors (https://github.com/googlefonts/Exo-2.0)
+Marck Script : Copyright (c) 2011, Denis Masharov <denis.masharov@gmail.com> & Marck Fogel
+Patrick Hand : Copyright (c) 2010-2012 Patrick Wagesreiter (mail@patrickwagesreiter.at)
+Caveat Brush : Copyright 2015 Google Inc. All Rights Reserved.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

@@ -131,6 +131,7 @@ public partial class WorldController
         foreach (string id in review.Withdraw)
         {
             _guild.Withdraw(id);
+            _board.Remove(id);
             Log.Info(LogCategory, $"Directeur : annonce retirée ({id}).");
         }
 
@@ -139,6 +140,7 @@ public partial class WorldController
             bool fresh = posted.All(p => p.Id != quest.Id);
             if (_guild.Post(quest) && fresh)
             {
+                _board.Pin(quest.Id);
                 Log.Info(LogCategory, $"Directeur : nouvelle annonce « {quest.Title} ».");
                 if (_combat is null)
                 {

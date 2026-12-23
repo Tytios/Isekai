@@ -6,8 +6,10 @@
 [resource]
 script = ExtResource("r1")
 Id = "hunt_bandits"
-Title = "La route n'est plus sûre"
-Description = "Des bandits rançonnent les marchands. La guilde paie deux têtes."
+Title = "Ils m’ont laissé mes bottes"
+Description = "Deux hommes sur la route. Polis, en plus. Ils m’ont laissé mes bottes « parce que le chemin est long ». Je veux mon argent, et je leur rendrai la politesse."
+Author = "Un marchand à pied"
+Hand = 2
 Kind = 0
 Monster = ExtResource("r0")
 Count = 2

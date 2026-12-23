@@ -7,7 +7,9 @@
 script = ExtResource("r1")
 Id = "hunt_golem"
 Title = "Ce qui dort sous la mousse"
-Description = "Un tas de pierres s'est levé, loin du hameau. Rapporte la preuve qu'il est retombé."
+Description = "Un tas de pierres s’est levé. Trois témoins, dont deux sobres. Rapportez la preuve qu’il est retombé."
+Author = "Elwen"
+Hand = 0
 Kind = 0
 Monster = ExtResource("r0")
 Count = 1

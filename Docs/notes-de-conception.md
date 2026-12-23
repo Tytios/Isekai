@@ -460,7 +460,7 @@ L'expérience du combat est toujours perdue. Le joueur choisit ensuite où il se
 
 Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou moins, et il choisit d'aider 65 fois sur 100.
 
-### 10.4 Débuts des métiers, forge et maîtres (23/12/2026, demandé par l'auteur, à réaliser)
+### 10.4 Débuts des métiers, forge et maîtres (23/12/2026, demandé par l'auteur, réalisé)
 
 - **Règle** : la plupart des premières recettes d'un métier se font **sans établi** ; les suivantes en demandent un. On ne forge pas une arme sans forge.
 - **Maîtres** : un maître n'accepte un élève qu'à partir d'un niveau minimum de métier.
@@ -475,6 +475,11 @@ Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou 
 - **D'autres mains** prennent aussi des papiers : une quête part toutes les 30 secondes si le joueur ne réagit pas.
 - Il reste toujours **au moins une quête de chaque rang autour du nôtre**.
 - Le tableau se remplit de nouveau **chaque jour**.
+- **Le hall** est une salle à part (`Scenes/Town/GuildHall.tscn`), posée loin sous le monde ; on y entre par la porte de la grande maison du hameau, après un court passage au noir. Le monde reste figé pendant la visite, comme dans le hameau.
+- **Il vit** : des groupes d'aventuriers entrent, s'attablent, boivent, rient et trinquent, puis vont arracher une quête au tableau et repartent. Il y a plus de monde le soir. Marthe tient le bar, Elwen le registre, selon leur emploi du temps. Feu de cheminée, rumeur qui suit l'affluence, musique de taverne.
+- **Chaque papier a son auteur**, son écriture (trois mains différentes) et le sceau de cire de son rang. Les quêtes sont écrites par des gens du pays, pas par « la guilde ».
+- Les quêtes se **rendent** au registre (Elwen), où l'on peut aussi y renoncer : le papier retourne alors au tableau. Un groupe à engager se trouve aussi là.
+- Règles dans la simulation : `QuestBoard` (papiers, jour, qui peut prendre quoi) et `HallLife` (allées et venues). Affichage : `GuildHallView`, `HallCrowd`, `QuestBoardView`.
 - Interprétations de Claude, à confirmer : « niveau d'aventurier » = rang de guilde ; un jour = un jour du jeu.
 
 ## 11. PNJ
@@ -497,11 +502,12 @@ Les lieux habités ne sont plus une simple interface : on y entre et on s'y prom
   - La scène `Scenes/Town/Hamlet.tscn` est posée à l'endroit du village, le monde étant masqué (comme pour un combat) : rien n'est déchargé. Le monde est figé pendant la visite ; l'heure et les habitants continuent.
   - On y entre en arrivant sur la place du village (clic sur le village) ; on en sort par le porche au sud (E).
   - Déplacement : ZQSD, ou clic au sol (chemin calculé autour des bâtiments, grille de 30 cm, logique pure `TownNavigator`). Pas de maillage de navigation Godot : inutile à cette taille, et testable sans moteur.
-  - Interactions (E, ou clic dessus) : tableau de la guilde, étal du marchand, porte de l'auberge, mannequin d'entraînement, habitants (réplique selon le contexte). La touche E ne tourne plus la caméra dans le hameau.
+  - Interactions (E, ou clic dessus) : porte du hall de la guilde, étal du marchand, mannequin d'entraînement, habitants (réplique selon le contexte). La touche E ne tourne plus la caméra dans le hameau.
   - Les habitants suivent leur emploi du temps à pied et rentrent chez eux (trois maisons) ; la nuit, le hameau se vide.
   - Modèles : bâtiments low poly générés par `Tools/blender/generer_decor.py` (en attendant ceux de l'auteur).
   - **Révision du 23/12/2026** : le hameau fait partie du monde, sans changement de scène ni masquage ; on y entre et on en sort en marchant. Allée centrale pavée et dégagée, étals le long de l'allée, maisons en rues serrées.
-  - Pas encore : intérieurs (auberge), plusieurs hameaux, l'invité de la partie à deux dans le hameau (le monde de l'hôte reste figé pendant sa visite).
+  - Premier intérieur : le hall de la guilde, qui sert aussi d'auberge (§10.5).
+  - Pas encore : autres intérieurs, plusieurs hameaux, l'invité de la partie à deux dans le hameau (le monde de l'hôte reste figé pendant sa visite).
 
 ## 12. Multijoueur et monde persistant
 

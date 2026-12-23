@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Monsters/stone_golem.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "hunt_golems"
+Title = "La carrière se réveille"
+Description = "Deux golems. Les carriers sont partis, sauf un qui dit qu’il leur parle. Ramenez-le aussi, si possible."
+Author = "La milice"
+Hand = 2
+Kind = 0
+Monster = ExtResource("2_target")
+Count = 2
+MinRank = 4
+RewardGold = 440
+RewardXp = 420
+RankPoints = 140
+RenewSeconds = 900.0

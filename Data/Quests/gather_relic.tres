@@ -6,8 +6,10 @@
 [resource]
 script = ExtResource("1_quest")
 Id = "gather_relic"
-Title = "Échos d'un royaume oublié"
-Description = "Un érudit de passage cherche les reliques gravées qu'on trouve dans les ruines."
+Title = "Une pierre qui parle bas"
+Description = "On trouve dans les ruines des pierres gravées. Je ne vous demande pas de me croire, seulement de m’en apporter une. Ne la posez pas près de votre lit."
+Author = "Maître Corvin, érudit"
+Hand = 0
 Kind = 1
 Item = ExtResource("2_target")
 Count = 1

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Items/iron_ore.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "gather_iron"
+Title = "La forge a faim"
+Description = "Six minerais de fer. Je paie au poids, et je sais peser. Ne me rapportez pas des cailloux rouges."
+Author = "Le forgeron"
+Hand = 2
+Kind = 1
+Item = ExtResource("2_target")
+Count = 6
+MinRank = 2
+RewardGold = 75
+RewardXp = 70
+RankPoints = 35
+RenewSeconds = 660.0

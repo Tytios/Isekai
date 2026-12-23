@@ -6,8 +6,10 @@
 [resource]
 script = ExtResource("r1")
 Id = "hunt_spiders"
-Title = "Toiles dans le sous-bois"
-Description = "Les bûcherons n'osent plus entrer sous les arbres. Débarrasse-les de deux araignées."
+Title = "On n’entend plus les oiseaux"
+Description = "Mes gars ne veulent plus entrer sous les arbres, et je ne leur donne pas tort. Deux araignées. Prenez une torche, pas pour voir : pour les fils."
+Author = "Hugues, bûcheron"
+Hand = 1
 Kind = 0
 Monster = ExtResource("r0")
 Count = 2

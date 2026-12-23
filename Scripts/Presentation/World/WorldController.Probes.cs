@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Presentation.Town;
 using Isekai.Presentation.UI;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Hex;
@@ -54,6 +55,7 @@ public partial class WorldController
             ProbeCatalog();
             ProbeGestures();
             await ProbeTutorial();
+            await ProbeHall();
             await ProbeMenus();
             ProbeTrade();
             await ProbeWalk();
@@ -195,6 +197,70 @@ public partial class WorldController
         CheckDressed();
         await Talk();
         Probe(_tutorial.IsDone && _loadout.MainHand?.Id == "worn_sword", $"la formation ne se termine pas ({_tutorial.Step})");
+    }
+
+    /// <summary>Le hall : on y arrive, il vit, on arrache une quête, d'autres se servent, on ressort.</summary>
+    private async Task ProbeHall()
+    {
+        // La conversation finie, Hilda y mène toute seule la nouvelle recrue.
+        ulong limit = Time.GetTicksMsec() + 8000;
+        while ((!InHall || _changingRoom) && Time.GetTicksMsec() < limit)
+        {
+            await Frames(2);
+        }
+
+        if (_hall is null || !InHall)
+        {
+            Probe(false, "Hilda ne mène pas la recrue au hall");
+            return;
+        }
+
+        await Frames(4);
+        Probe(GuildHallView.Holds(_heroView.GlobalPosition), "le héros n'est pas dans la salle");
+        Probe(_hall.Crowd.Count > 0, "le hall est vide");
+        foreach (string place in new[] { "door", "board_1", "board_2", "board_3", "board_4", "guest_1", "guest_2" })
+        {
+            Probe(_hall.Navigator.FindPath(_hall.Flat(_heroView.GlobalPosition), _hall.Flat(_hall.PlacePosition(place))) is not null, $"lieu du hall inaccessible : {place}");
+        }
+
+        var ranks = _board.Papers.OfType<string>().Select(id => _guild.Quests.First(q => q.Id == id).MinRank).ToList();
+        Probe(ranks.Any(r => QuestBoard.IsNear(_guild.Rank, r)) && ranks.Any(r => !QuestBoard.IsNear(_guild.Rank, r)), "le tableau ne mêle pas les rangs");
+        OpenBoard();
+        await Frames(3);
+        Probe(MenuOpen && _hall.Board.Papers.Count == ranks.Count, "le tableau ne montre pas ses papiers");
+        QuestBoardView view = _hall.Board;
+        int far = view.Papers.First(p => !p.Value.Text.Doable).Key;
+        view.TakePaper(far);
+        Probe(view.Papers.ContainsKey(far) && !_guild.ActiveQuests.Any(), "une quête hors de portée a été prise");
+        KeyValuePair<int, BoardPaper> near = view.Papers.First(p => p.Value.Text.Doable);
+        string taken = near.Value.Text.Id;
+        view.TakePaper(near.Key);
+        Probe(_guild.ActiveQuests.Any(q => q.Id == taken) && _board.Papers[near.Key] is null, "le papier arraché ne donne pas la quête");
+        int before = view.Papers.Count;
+        OtherTakesPaper();
+        Probe(view.Papers.Count == before - 1, "personne d'autre ne prend de quête");
+        Probe(CaptureSave().Guild.Board?.Papers.Count(p => p is not null) == view.Papers.Count, "le tableau n'est pas sauvegardé");
+        await ToSignal(GetTree().CreateTimer(2.6), SceneTreeTimer.SignalName.Timeout);
+        Probe(!view.IsBusy, "la main reste occupée après avoir arraché un papier");
+        view.Close();
+        Probe(!MenuOpen && _heroView.Visible, "on ne revient pas du tableau");
+        ((IVillageHost)this).AbandonQuest(taken);
+        Probe(!_guild.ActiveQuests.Any() && _board.Papers.Contains(taken), "une quête abandonnée ne retourne pas au tableau");
+        LeaveHall();
+        await Frames(4);
+        Probe(!InHall && !GuildHallView.Holds(_heroView.GlobalPosition) && InHamlet, "on ne ressort pas du hall");
+        // Les sondes suivantes se passent dehors, loin des murs.
+        _heroView.SnapTo(_instructor!.GlobalPosition + (Vector3.Back * 1.6f));
+        LeaveHamlet();
+
+        // Chaque écriture doit savoir écrire ce qu'on lui confie.
+        foreach (QuestResource quest in Village?.Quests ?? Enumerable.Empty<QuestResource>())
+        {
+            Font font = view.Handwriting[quest.Hand];
+            string text = quest.Title + quest.Description + quest.Author + "—×,";
+            string missing = string.Concat(text.Distinct().Where(c => !char.IsWhiteSpace(c) && !font.HasChar(c)));
+            Probe(missing.Length == 0, $"{quest.Id} : l'écriture {quest.Hand} ne sait pas écrire « {missing} »");
+        }
     }
 
     /// <summary>Laisse l'IA jouer le combat en cours, en accéléré, jusqu'au retour au monde.</summary>

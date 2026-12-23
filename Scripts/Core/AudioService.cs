@@ -89,6 +89,8 @@ public sealed class AudioService : IGameService
         [Sfx.Craft] = ("craft", -11f),
         [Sfx.LevelUp] = ("levelup", -14f),
         [Sfx.Gong] = ("gong", -13f),
+        [Sfx.PaperRip] = ("paper_rip", -9f),
+        [Sfx.PaperTouch] = ("paper_touch", -22f),
     };
 
     private static readonly Dictionary<MusicMood, string> Tracks = new()
@@ -98,6 +100,7 @@ public sealed class AudioService : IGameService
         [MusicMood.Dusk] = "explore_dusk",
         [MusicMood.Night] = "explore_night",
         [MusicMood.Village] = "village",
+        [MusicMood.Tavern] = "tavern",
         [MusicMood.Combat] = "combat",
         [MusicMood.GrimCombat] = "combat_grim",
         [MusicMood.Boss] = "boss",

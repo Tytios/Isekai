@@ -19,6 +19,14 @@ public partial class QuestResource : Resource
     [Export(PropertyHint.MultilineText)]
     public string Description { get; set; } = string.Empty;
 
+    /// <summary>Qui a écrit l'annonce (signature au bas du papier).</summary>
+    [Export]
+    public string Author { get; set; } = "La guilde";
+
+    /// <summary>Écriture : 0 greffière, 1 main lente, 2 main pressée.</summary>
+    [Export(PropertyHint.Range, "0,2")]
+    public int Hand { get; set; }
+
     [Export]
     public QuestKind Kind { get; set; } = QuestKind.Hunt;
 

@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/ruin_arch.glb" id="18_ruin_b"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/ruin_tower.glb" id="18_ruin_c"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Hamlet.tscn" id="27_hamlet"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/GuildHall.tscn" id="28_hall"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/broken_wall.glb" id="20_debris_a"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/rubble.glb" id="21_debris_b"]
 [ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="22_loot"]
@@ -213,6 +214,7 @@ RuinLoot = [SubResource("ruin_loot_recipe"), SubResource("ruin_loot_relic"), Sub
 SkirmishMarker = ExtResource("25_marker")
 Village = ExtResource("26_village")
 HamletScene = ExtResource("27_hamlet")
+GuildHallScene = ExtResource("28_hall")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_1")

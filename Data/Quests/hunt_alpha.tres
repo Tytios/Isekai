@@ -6,8 +6,10 @@
 [resource]
 script = ExtResource("1_quest")
 Id = "hunt_alpha"
-Title = "Le maître de la meute"
-Description = "Un loup alpha, noir et massif, règne au nord. Il charge quiconque entre sur son territoire. Abats-le : la guilde paiera bien."
+Title = "Celui qui est noir"
+Description = "J’ai perdu deux chiens et un doigt. Il charge droit, toujours. Mettez un rocher entre vous. Je veux sa tête sur ma porte."
+Author = "Tobias, ancien chasseur"
+Hand = 2
 Kind = 0
 Monster = ExtResource("2_target")
 Count = 1

@@ -35,7 +35,7 @@ public enum QuestKind
 /// <param name="Kind">Chasse ou collecte.</param>
 /// <param name="TargetId">Espèce de monstre (chasse) ou objet (collecte).</param>
 /// <param name="Count">Nombre de monstres ou d'objets demandés.</param>
-/// <param name="MinRank">Rang minimal pour l'accepter.</param>
+/// <param name="MinRank">Rang de la quête : on l'accepte à un rang d'écart au plus (nom gardé pour les sauvegardes).</param>
 /// <param name="RewardGold">Couronnes versées en la rendant.</param>
 /// <param name="RewardXp">XP de personnage gagnée en la rendant.</param>
 /// <param name="RankPoints">Points de rang gagnés en la rendant.</param>
@@ -56,7 +56,7 @@ public sealed record QuestDefinition(
 /// <summary>Où en est une quête pour le héros.</summary>
 public enum QuestStatus
 {
-    /// <summary>Rang trop bas.</summary>
+    /// <summary>À plus d'un rang d'écart de celui du héros.</summary>
     Locked,
 
     /// <summary>Rendue récemment : le tableau ne la propose pas encore à nouveau.</summary>
@@ -183,7 +183,7 @@ public sealed class Guild
             return Progress(quest, inventory) >= quest.Count ? QuestStatus.Ready : QuestStatus.Active;
         }
 
-        if (Rank < quest.MinRank)
+        if (!QuestBoard.IsNear(Rank, quest.MinRank))
         {
             return QuestStatus.Locked;
         }

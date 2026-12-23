@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Presentation.Town;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Town;
 
@@ -87,6 +88,11 @@ public partial class WorldController
             };
             villager.Current = Routine.Current(villager.Schedule, DayClock.Hour(PlaySeconds));
             view.SnapTo(HamletSpot(villager, villager.Current?.Place ?? "square"));
+            if (GuildHallView.Holds(view.GlobalPosition))
+            {
+                view.FaceNow(view.GlobalPosition + (view.GlobalPosition.X < _hall!.GlobalPosition.X ? Vector3.Right : Vector3.Back));
+            }
+
             _villagers.Add(villager);
         }
     }
@@ -137,7 +143,7 @@ public partial class WorldController
 
     private static string PlaceName(string place) => place switch
     {
-        "tavern" => "à l'auberge",
+        "tavern" => "dans le hall de la guilde",
         "market" => "au marché",
         "well" => "au puits",
         "home" => "chez lui",

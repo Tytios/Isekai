@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Monsters/alpha_wolf.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "hunt_alphas"
+Title = "Trois meutes, un hiver"
+Description = "Trois loups alpha se partagent le nord. S’ils s’entendent, il n’y aura plus de hameau à protéger. Je n’écris pas ça pour faire peur."
+Author = "Elwen"
+Hand = 0
+Kind = 0
+Monster = ExtResource("2_target")
+Count = 3
+MinRank = 5
+RewardGold = 900
+RewardXp = 850
+RankPoints = 220
+RenewSeconds = 1020.0

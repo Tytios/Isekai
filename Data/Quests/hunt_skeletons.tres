@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Monsters/skeleton_warrior.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "hunt_skeletons"
+Title = "Mon grand-oncle est debout"
+Description = "On l’a enterré l’an passé, je le reconnais à son casque. Faites ça proprement. Ils sont trois. Si l’un boite, commencez par lui, il était patient."
+Author = "Gervaise, meunière"
+Hand = 1
+Kind = 0
+Monster = ExtResource("2_target")
+Count = 3
+MinRank = 2
+RewardGold = 95
+RewardXp = 110
+RankPoints = 40
+RenewSeconds = 660.0

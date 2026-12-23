@@ -6,8 +6,10 @@
 [resource]
 script = ExtResource("1_quest")
 Id = "hunt_slimes"
-Title = "Gelée envahissante"
-Description = "Les slimes débordent sur les champs. La guilde paie pour en réduire le nombre."
+Title = "Ils ont mangé mes choux"
+Description = "Des slimes dans mon champ. Ma femme dit qu’ils sont mignons. Ils ont mangé TROIS rangs de choux. Tuez-en trois, un par rang."
+Author = "Perrin, maraîcher"
+Hand = 2
 Kind = 0
 Monster = ExtResource("2_target")
 Count = 3

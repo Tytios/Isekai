@@ -9,6 +9,9 @@ public enum MusicMood
     Dusk,
     Night,
     Village,
+
+    /// <summary>Hall de la guilde : on y mange, on y boit, on y rit.</summary>
+    Tavern,
     Combat,
 
     /// <summary>Combat mal engagé : ennemi nettement plus fort, ou plusieurs ennemis.</summary>

@@ -61,10 +61,10 @@ public partial class WorldController
         hamlet.Rotation = new Vector3(0f, VillageYaw, 0f);
         Grid.AddChild(hamlet);
         _hamlet = hamlet;
-        hamlet.IsPaused = () => MenuOpen;
-        hamlet.People = HamletPeople;
-        hamlet.PersonModel = id => _villagers.FirstOrDefault(v => v.Data.Id == id)?.View;
-        hamlet.Interacted += OnHamletInteraction;
+        hamlet.Walker.IsPaused = () => MenuOpen || _changingRoom;
+        hamlet.Walker.People = () => PeopleIn(hall: false);
+        hamlet.Walker.PersonModel = VillagerModel;
+        hamlet.Walker.Interacted += OnHamletInteraction;
     }
 
     /// <summary>Le chemin du départ arrive droit sur le porche.</summary>
@@ -94,7 +94,8 @@ public partial class WorldController
     /// <summary>Le héros passe la limite du hameau, dans un sens ou dans l'autre.</summary>
     private void WatchHamletBorder()
     {
-        if (_hamlet is null || _combat is not null)
+        // Dans le hall, le héros est loin sous le hameau : la limite ne le concerne pas.
+        if (_hamlet is null || _combat is not null || InHall)
         {
             return;
         }
@@ -119,7 +120,7 @@ public partial class WorldController
         StopWalking();
         HideGroundMark();
         InHamlet = true;
-        _hamlet.Enter(_heroView, CameraRig, Camera, WalkSpeed);
+        _hamlet.Walker.Enter(_heroView, CameraRig, Camera);
         if (_enteringVillage)
         {
             _enteringVillage = false;
@@ -143,7 +144,7 @@ public partial class WorldController
     private void LeaveHamlet()
     {
         InHamlet = false;
-        _hamlet?.Leave();
+        _hamlet?.Walker.Leave();
         CameraRig.ZoomTo(ExplorationZoom);
         Hud.ShowExploration();
         EnterCell(Grid.WorldToCell(_heroView.GlobalPosition));
@@ -152,13 +153,15 @@ public partial class WorldController
         Log.Info(LogCategory, "Sortie du hameau.");
     }
 
-    /// <summary>Les habitants présents, comme interactions « parler à … ».</summary>
-    private IEnumerable<TownInteraction> HamletPeople()
-        => _hamlet is null || !InHamlet
+    private Node3D? VillagerModel(string id) => _villagers.FirstOrDefault(v => v.Data.Id == id)?.View;
+
+    /// <summary>Les habitants présents (dehors ou dans le hall), comme interactions « parler à … ».</summary>
+    private IEnumerable<TownInteraction> PeopleIn(bool hall)
+        => _hamlet is null || _hall is null
             ? Enumerable.Empty<TownInteraction>()
             : _villagers
-                .Where(v => v.View.Visible && v.Current?.Place != "home")
-                .Select(v => new TownInteraction(v.Data.Id, TownInteractionKind.Talk, $"parler à {v.Data.Name}", _hamlet.GroundOf(v.View), 2.4f));
+                .Where(v => v.View.Visible && v.Current?.Place != "home" && GuildHallView.Holds(v.View.GlobalPosition) == hall)
+                .Select(v => new TownInteraction(v.Data.Id, TownInteractionKind.Talk, $"parler à {v.Data.Name}", hall ? _hall.Flat(v.View.GlobalPosition) : _hamlet.GroundOf(v.View), 2.6f));
 
     private void OnHamletInteraction(TownInteraction interaction)
     {
@@ -187,6 +190,15 @@ public partial class WorldController
                 }
 
                 break;
+            case TownInteractionKind.Enter:
+                _ = ThroughTheDoor(EnterHall);
+                break;
+            case TownInteractionKind.Leave:
+                _ = ThroughTheDoor(LeaveHall);
+                break;
+            case TownInteractionKind.ReadBoard:
+                OpenBoard();
+                break;
             default:
                 _heroView.PlayIdle();
                 _villageMenu.Open(this, int.TryParse(interaction.Id, out int tab) ? tab : null);
@@ -194,9 +206,10 @@ public partial class WorldController
         }
     }
 
-    /// <summary>Où se tient un habitant dans le hameau pour telle activité.</summary>
+    /// <summary>Où se tient un habitant pour telle activité : à l'auberge, il est à l'intérieur, dans le hall.</summary>
     private Vector3 HamletSpot(Villager villager, string place)
-        => _hamlet!.PlacePosition(place, villager.Index) + (place == "home" ? Vector3.Zero : villager.Jitter * HamletJitter);
+        => place == "tavern" && _hall is not null ? _hall.PostOf(villager.Data.ServiceTab, villager.Index)
+            : _hamlet!.PlacePosition(place, villager.Index) + (place == "home" ? Vector3.Zero : villager.Jitter * HamletJitter);
 
     /// <summary>
     /// Un habitant change d'activité : il marche jusqu'au lieu (en contournant
@@ -211,8 +224,29 @@ public partial class WorldController
 
         villager.HomeBound = place == "home";
         RefreshVillagersVisibility();
-        IReadOnlyList<Vector3> path = _hamlet.PathBetween(villager.View.GlobalPosition, HamletSpot(villager, place));
-        await villager.View.MoveAlong(path, VillagerWalkSpeed * 1.25f);
+        const float speed = VillagerWalkSpeed * 1.25f;
+        Vector3 goal = HamletSpot(villager, place);
+        bool inside = GuildHallView.Holds(villager.View.GlobalPosition);
+        if (_hall is not null && inside)
+        {
+            // Il quitte son comptoir et passe la porte (dehors, on le voit sortir).
+            await villager.View.MoveAlong(_hall.PathBetween(villager.View.GlobalPosition, _hall.PlacePosition("door")), speed);
+            villager.View.SnapTo(_hamlet.PlacePosition("hall_door", 0));
+        }
+
+        if (_hall is not null && GuildHallView.Holds(goal))
+        {
+            await villager.View.MoveAlong(_hamlet.PathBetween(villager.View.GlobalPosition, _hamlet.PlacePosition("hall_door", 0)), speed);
+            villager.View.SnapTo(_hall.PlacePosition("door"));
+            await villager.View.MoveAlong(_hall.PathBetween(villager.View.GlobalPosition, goal), speed);
+            // Il se tourne vers la salle.
+            villager.View.FaceTowards(villager.View.GlobalPosition + (goal.X < _hall.GlobalPosition.X ? Vector3.Right : Vector3.Back));
+        }
+        else
+        {
+            await villager.View.MoveAlong(_hamlet.PathBetween(villager.View.GlobalPosition, goal), speed);
+        }
+
         villager.HomeBound = false;
         if (_hamlet is not null)
         {

@@ -28,6 +28,9 @@ public partial class Atmosphere : Node3D
     /// <summary>En combat, la nuit reste lisible : lumière d'ambiance relevée.</summary>
     public bool InCombat { get; set; }
 
+    /// <summary>Le héros est dans un bâtiment : ni lucioles, ni lanterne.</summary>
+    public bool Indoors { get; set; }
+
     /// <summary>Lucioles et lanterne suivent ce point (le héros).</summary>
     public Node3D? Focus { get; set; }
 
@@ -109,7 +112,7 @@ public partial class Atmosphere : Node3D
             glass.EmissionEnergyMultiplier = energy * Mathf.Lerp(0.12f, 2.6f, Mood.Lamps);
         }
 
-        bool outside = !InCombat && Focus is not null;
+        bool outside = !InCombat && !Indoors && Focus is not null;
         _fireflies.Emitting = outside && Mood.Fireflies > 0.1f;
         _fireflies.AmountRatio = Mathf.Clamp(Mood.Fireflies, 0.05f, 1f);
         _heroLight.Visible = outside && Mood.Lamps > 0.02f;

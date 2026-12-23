@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Monsters/shade.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "hunt_shades"
+Title = "Elle chante sous ma fenêtre"
+Description = "C’est la voix de ma sœur. Ma sœur est morte. Deux spectres, me dit-on. Ne me dites pas lequel c’était."
+Author = "Sans signature"
+Hand = 1
+Kind = 0
+Monster = ExtResource("2_target")
+Count = 2
+MinRank = 3
+RewardGold = 180
+RewardXp = 200
+RankPoints = 80
+RenewSeconds = 780.0

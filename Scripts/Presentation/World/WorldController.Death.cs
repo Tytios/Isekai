@@ -86,8 +86,7 @@ public partial class WorldController
         {
             at = terms.Place switch
             {
-                ReturnPlace.Inn => _hamlet.PlacePosition("tavern", 0),
-                ReturnPlace.Guild => _hamlet.PlacePosition("square", 0),
+                ReturnPlace.Inn or ReturnPlace.Guild => _hamlet.PlacePosition("hall_door", 0),
                 _ => _hamlet.PlacePosition("market", 0),
             };
         }
@@ -96,6 +95,11 @@ public partial class WorldController
         CameraRig.SnapTo(at);
         _engageAllowedAt = _time + (EngageCooldown * 2f);
         RefreshFog(force: true);
+        if (terms.Place is ReturnPlace.Inn or ReturnPlace.Guild)
+        {
+            EnterHall();
+        }
+
         RefreshExplorationHud();
         SaveNow();
         Log.Info(LogCategory, $"Réveil : {terms.Place}, −{terms.GoldCost} couronnes, PV {_heroHp} / {MaxHeroHp}, endurance {_stamina.Current}.");

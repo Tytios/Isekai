@@ -12,7 +12,7 @@ public class TownTests
 {
     private static readonly QuestDefinition SlimeHunt = new("slimes", "Gelée", "", QuestKind.Hunt, "slime", 2, AdventurerRank.F, 15, 20, 10, 60);
     private static readonly QuestDefinition Pelts = new("pelts", "Peaux", "", QuestKind.Gather, "wolf_pelt", 2, AdventurerRank.F, 20, 10, 10, 60);
-    private static readonly QuestDefinition WolfHunt = new("wolves", "Meute", "", QuestKind.Hunt, "wolf", 3, AdventurerRank.E, 40, 50, 25, 60);
+    private static readonly QuestDefinition WolfHunt = new("wolves", "Meute", "", QuestKind.Hunt, "wolf", 3, AdventurerRank.D, 40, 50, 25, 60);
 
     private static Guild NewGuild(GuildSave? save = null, int maxActive = 3)
         => new(new[] { SlimeHunt, Pelts, WolfHunt }, new[] { 20, 60, 150 }, maxActive, save);

@@ -28,21 +28,21 @@ Place = "home"
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("3_schedule")
-FromHour = 8
-Activity = "affiche les quêtes du jour"
-Place = "square"
+FromHour = 6
+Activity = "épingle les quêtes du jour"
+Place = "tavern"
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("3_schedule")
-FromHour = 10
-Activity = "tient la guilde dans l'arrière-salle"
-Place = "tavern"
+FromHour = 12
+Activity = "prend l'air sur la place"
+Place = "square"
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("3_schedule")
-FromHour = 18
+FromHour = 13
 Activity = "écoute les rapports des groupes"
-Place = "square"
+Place = "tavern"
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("3_schedule")
@@ -61,10 +61,10 @@ When = 0
 
 [sub_resource type="Resource" id="l2"]
 script = ExtResource("4_line")
-Text = "Nouvelles quêtes au tableau ! Lis bien les conditions : certaines demandent un rang."
+Text = "Le tableau est refait chaque matin. Ne traîne pas trop devant : ici, les bonnes quêtes partent vite."
 MinRank = 0
 MaxRank = 99
-Place = "square"
+Place = "tavern"
 QuestId = ""
 When = 0
 
@@ -127,7 +127,7 @@ script = ExtResource("1_villager")
 Id = "elwen"
 Name = "Elwen"
 Role = "Maîtresse de guilde"
-ServiceLabel = "VOIR LES QUÊTES"
+ServiceLabel = "RENDRE UNE QUÊTE, ENGAGER UN GROUPE"
 ServiceTab = 0
 Visual = SubResource("visual")
 Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]

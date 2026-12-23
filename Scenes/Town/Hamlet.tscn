@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/market.glb" id="market.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/home_a.glb" id="home_a.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/home_b.glb" id="home_b.glb"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/notice_board.glb" id="notice_board.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/well.glb" id="well.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/training_dummy.glb" id="training_dummy.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/gate.glb" id="gate.glb"]
@@ -80,11 +79,6 @@ scale = Vector3(7.4, 7.4, 7.4)
 position = Vector3(20.6, 0, 4.5)
 rotation_degrees = Vector3(0, 82, 0)
 scale = Vector3(7.4, 7.4, 7.4)
-
-[node name="NoticeBoard" parent="Buildings" groups=["obstacle"] instance=ExtResource("notice_board.glb")]
-position = Vector3(6.4, 0, -13.2)
-rotation_degrees = Vector3(0, 150, 0)
-scale = Vector3(3.2, 3.2, 3.2)
 
 [node name="Well" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("well.glb")]
 position = Vector3(0, 0, -6)
@@ -334,6 +328,9 @@ scale = Vector3(2.6, 2.6, 2.6)
 position = Vector3(-1.9, 0, -12.4)
 rotation_degrees = Vector3(0, 0, 0)
 
+[node name="hall_door" type="Marker3D" parent="Places"]
+position = Vector3(0, 0, -12.9)
+
 [node name="market" type="Marker3D" parent="Places"]
 position = Vector3(-5.3, 0, 4.9)
 rotation_degrees = Vector3(0, 0, 0)
@@ -364,45 +361,33 @@ rotation_degrees = Vector3(0, 0, 0)
 
 [node name="Interactions" type="Node3D" parent="."]
 
-[node name="GuildBoard" type="Marker3D" parent="Interactions"]
-position = Vector3(5.7, 0, -12.0)
-rotation_degrees = Vector3(0, 0, 0)
-metadata/kind = "menu"
-metadata/tab = 0
-metadata/prompt = "lire le tableau de la guilde"
-
 [node name="MarketStall" type="Marker3D" parent="Interactions"]
 position = Vector3(-5.2, 0, 2.2)
 rotation_degrees = Vector3(0, 0, 0)
-metadata/kind = "menu"
 metadata/tab = 1
 metadata/prompt = "voir l'étal du marchand"
 
 [node name="MarketStallEast" type="Marker3D" parent="Interactions"]
 position = Vector3(5.2, 0, 1.4)
 rotation_degrees = Vector3(0, 0, 0)
-metadata/kind = "menu"
 metadata/tab = 1
 metadata/prompt = "voir l'étal du marchand"
 
 [node name="InnDoor" type="Marker3D" parent="Interactions"]
 position = Vector3(0, 0, -13.4)
 rotation_degrees = Vector3(0, 0, 0)
-metadata/kind = "menu"
-metadata/tab = 2
-metadata/prompt = "entrer à l'auberge"
+metadata/kind = "Enter"
+metadata/prompt = "entrer dans le hall de la guilde"
 
 [node name="Workshop" type="Marker3D" parent="Interactions"]
 position = Vector3(-9.6, 0, -6.6)
 rotation_degrees = Vector3(0, 0, 0)
-metadata/kind = "menu"
 metadata/tab = 5
 metadata/prompt = "travailler à l'atelier"
 
 [node name="Training" type="Marker3D" parent="Interactions"]
 position = Vector3(-8.0, 0, -14.4)
 rotation_degrees = Vector3(0, 0, 0)
-metadata/kind = "menu"
 metadata/tab = 4
 metadata/prompt = "s'entraîner au mannequin"
 

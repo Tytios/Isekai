@@ -71,6 +71,9 @@ public partial class TacticalCamera : Node3D
     /// <summary>Un mur occupe-t-il ce point ? Le bras se raccourcit pour rester hors des maisons.</summary>
     public System.Func<Vector3, bool>? IsBlocked { get; set; }
 
+    /// <summary>Ramène un point dans la pièce où l'on est (intérieur) ; <c>null</c> : dehors.</summary>
+    public System.Func<Vector3, Vector3>? Confine { get; set; }
+
     private float _arm = 1f;
 
     /// <summary>Inclinaison en vue libre, en degrés (petit : on voit l'horizon).</summary>
@@ -310,8 +313,14 @@ public partial class TacticalCamera : Node3D
             arm.Y = Mathf.Max(arm.Y, floor);
         }
 
+        if (FreeLook && Confine is not null)
+        {
+            // Dos au mur, le bras est au plus court : on glisse le long du mur plutôt que de le traverser.
+            arm = ToLocal(Confine(ToGlobal(arm)));
+        }
+
         Camera.Position = arm;
-        // Si une colline a relevé la caméra, elle regarde quand même le héros.
-        Camera.Rotation = new Vector3(-Mathf.Atan2(arm.Y - _lift, arm.Z), 0f, 0f);
+        // Si une colline (ou un mur) a déplacé la caméra, elle regarde quand même le héros.
+        Camera.Rotation = new Vector3(-Mathf.Atan2(arm.Y - _lift, new Vector2(arm.X, arm.Z).Length()), Mathf.Atan2(arm.X, arm.Z), 0f);
     }
 }

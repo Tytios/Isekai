@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_shaman.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "hunt_shamans"
+Title = "Quelqu’un leur apprend"
+Description = "Les gobelins jettent des sorts maintenant. Quelqu’un leur apprend. Deux chamans, et si vous trouvez un livre, ne l’ouvrez pas."
+Author = "Elwen"
+Hand = 0
+Kind = 0
+Monster = ExtResource("2_target")
+Count = 2
+MinRank = 2
+RewardGold = 85
+RewardXp = 95
+RankPoints = 38
+RenewSeconds = 660.0

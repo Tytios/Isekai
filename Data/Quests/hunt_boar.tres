@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Monsters/boar.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "hunt_boar"
+Title = "Le sanglier du lavoir"
+Description = "Il attend qu’on pose le linge, et il fonce. Je vous jure qu’il le fait exprès. On m’a pris pour un fou. Un sanglier, c’est tout ce que je demande."
+Author = "Perrin, maraîcher"
+Hand = 2
+Kind = 0
+Monster = ExtResource("2_target")
+Count = 1
+MinRank = 0
+RewardGold = 20
+RewardXp = 22
+RankPoints = 10
+RenewSeconds = 420.0

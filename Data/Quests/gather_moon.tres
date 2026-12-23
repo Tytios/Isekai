@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Items/moonstone.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "gather_moon"
+Title = "Douze pierres pour une nuit"
+Description = "Douze pierres de lune. Ne demandez pas pourquoi. Si le ciel est normal le mois prochain, c’est que vous avez réussi."
+Author = "Sceau de la capitale"
+Hand = 0
+Kind = 1
+Item = ExtResource("2_target")
+Count = 12
+MinRank = 6
+RewardGold = 2000
+RewardXp = 1600
+RankPoints = 380
+RenewSeconds = 1140.0

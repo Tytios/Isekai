@@ -167,6 +167,9 @@ public sealed record GuildSave
 
     /// <summary>Quêtes affichées par le directeur du monde (elles ne sont pas dans les données).</summary>
     public List<Isekai.Simulation.Town.QuestDefinition> Posted { get; init; } = new();
+
+    /// <summary>Tableau du hall ; absent des anciennes sauvegardes, il est alors regarni.</summary>
+    public Isekai.Simulation.Town.QuestBoardSave? Board { get; init; }
 }
 
 /// <summary>Une quête acceptée et son avancement (monstres tués, pour une chasse).</summary>

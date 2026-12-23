@@ -32,6 +32,7 @@ GPL, mais ce qu'il produit appartient à qui le crée : aucune restriction sur l
 | Loup, loup alpha, cerf de brume, slime, limon venimeux | `generer_creatures.py` | Création originale | `Assets/Models/Generated/creatures/` | Non requis |
 | Épée courte, dague, hache, bâton, arc, bouclier, fourreau, carquois | `generer_armes.py` | Création originale | `Assets/Models/Generated/weapons/` | Non requis |
 | Tuiles, arbres, rochers, collines, village, camp, ruines | `generer_decor.py` | Création originale | `Assets/Models/Generated/{tiles,nature,village,props}/` | Non requis |
+| Hall de la guilde : salle, mobilier, tableau, mains, chope | `generer_hall.py` | Création originale | `Assets/Models/Generated/hall/` | Non requis |
 
 ## Animations
 
@@ -97,10 +98,13 @@ Modèles 3D des douze nouvelles espèces, des nouvelles armes et des outils : cr
 | Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
 |---|---|---|---|---|---|
 | Exo 2 (police variable) | Natanael Gama, The Exo 2 Project Authors | https://github.com/google/fonts/tree/main/ofl/exo2 (Google Fonts) | SIL OFL 1.1 | `Assets/Fonts/Exo2/Exo2-Variable.ttf`, `OFL.txt` | Oui : joindre le texte de l'OFL (`OFL.txt`) au jeu |
+| Marck Script (écriture des érudits) | Denis Masharov, Marck Fogel | https://github.com/google/fonts/tree/main/ofl/marckscript (Google Fonts) | SIL OFL 1.1 | `Assets/Fonts/MarckScript-Regular/` | Oui : `OFL.txt` |
+| Patrick Hand (écriture des gens du pays) | Patrick Wagesreiter | https://github.com/google/fonts/tree/main/ofl/patrickhand (Google Fonts) | SIL OFL 1.1 | `Assets/Fonts/PatrickHand-Regular/` | Oui : `OFL.txt` |
+| Caveat Brush (écriture pressée) | Google Inc. (Pablo Impallari) | https://github.com/google/fonts/tree/main/ofl/caveatbrush (Google Fonts) | SIL OFL 1.1 | `Assets/Fonts/CaveatBrush-Regular/` | Oui : `OFL.txt` |
 
 ## Musique
 
-Huit morceaux de Kevin MacLeod, téléchargés sur incompetech.com le 23/12/2026, sous **CC BY 4.0** (crédit
+Neuf morceaux de Kevin MacLeod, téléchargés sur incompetech.com le 23/12/2026, sous **CC BY 4.0** (crédit
 obligatoire, présent dans l'écran de crédits). Modifications à signaler : conversion en Ogg et niveau sonore ajusté.
 
 | Titre | Fichier | Usage |
@@ -113,6 +117,7 @@ obligatoire, présent dans l'écran de crédits). Modifications à signaler : co
 | Five Armies | `Assets/Music/combat.ogg` | Combat |
 | Crossing the Chasm | `Assets/Music/combat_grim.ogg` | Combat mal engagé |
 | Clash Defiant | `Assets/Music/boss.ogg` | Chef de meute, vétéran |
+| Minstrel Guild | `Assets/Music/tavern.ogg` | Hall de la guilde |
 
 Format de crédit pour Kevin MacLeod (CC BY 4.0) :
 
@@ -140,6 +145,9 @@ Format de crédit pour Kevin MacLeod (CC BY 4.0) :
 | Swish - bamboo stick weapon swooshes | qubodup | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes | CC0 1.0 (page, 23/12/2026) | extraits mélangés dans `Assets/Sfx/Field/` et `Assets/Sfx/Voices/` | Facultatif |
 | 37 hits/punches | qubodup | https://opengameart.org/content/37-hitspunches | CC0 1.0 (page, 23/12/2026) | extraits mélangés dans `Assets/Sfx/Field/` et `Assets/Sfx/Voices/` | Facultatif |
 | RPG Sound Pack | artisticdude | https://opengameart.org/content/rpg-sound-pack | CC0 1.0 (page, 23/12/2026) | extraits mélangés dans `Assets/Sfx/Field/` et `Assets/Sfx/Voices/` | Facultatif |
+| Crowd Shouting/Speaking Ambience | StarNinjas | https://opengameart.org/content/crowd-shoutingspeaking-ambience | CC0 1.0 (page, 23/12/2026) | `Assets/Sfx/Field/hall_crowd_1.ogg` | Facultatif |
+| Fire Crackling | AntumDeluge | https://opengameart.org/content/fire-crackling | CC0 1.0 (page, 23/12/2026) | `Assets/Sfx/Field/hall_fire_1.ogg` | Facultatif |
+| Various Paper Sound Effects | Luckius | https://opengameart.org/content/various-paper-sound-effects | CC0 1.0 (page, 23/12/2026) | `Assets/Sfx/Field/paper_*.ogg` | Facultatif |
 
 ## Outils de développement (non distribués avec le jeu)
 

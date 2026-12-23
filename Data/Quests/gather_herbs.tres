@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Items/vital_herb.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "gather_herbs"
+Title = "Pour les genoux de ma mère"
+Description = "Il me faut cinq brins d’herbe vitale. Elle ne se plaint jamais, c’est bien ce qui m’inquiète."
+Author = "Lise"
+Hand = 1
+Kind = 1
+Item = ExtResource("2_target")
+Count = 5
+MinRank = 0
+RewardGold = 18
+RewardXp = 15
+RankPoints = 10
+RenewSeconds = 420.0

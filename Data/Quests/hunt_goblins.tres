@@ -6,8 +6,10 @@
 [resource]
 script = ExtResource("r1")
 Id = "hunt_goblins"
-Title = "Oreilles pointues"
-Description = "Des gobelins pillent les greniers la nuit. Chasse-en trois avant qu'ils n'appellent leur chef."
+Title = "Il manque un sac par nuit"
+Description = "Un sac de grain chaque nuit. Un seul. Ils savent compter, et ça me fait plus peur que le reste. Trois gobelins, avant qu’ils n’amènent leur chef."
+Author = "Gervaise, meunière"
+Hand = 1
 Kind = 0
 Monster = ExtResource("r0")
 Count = 3

@@ -222,3 +222,90 @@ def flat_feet(solver, basis, turns, aims, hips, raised={}):
             out = Matrix.Rotation(math.radians(14 if bone.name.endswith("l") else -14), 3, "Z") @ Matrix.Rotation(math.radians(raised.get(bone.name, 0)), 3, "X")
             basis[bone.name] = (rest.inverted() @ parent.inverted() @ out @ rest).to_quaternion()
         above[bone.name] = parent @ rest @ basis[bone.name].to_matrix() @ rest.inverted()
+
+
+# ───────────────────────────── À table (hall de la guilde) ─────────────────────────────
+#
+# Assis sur un banc de 45 cm, les avant-bras sur la table. Chaque geste part de la pose d'attente et y
+# revient : le jeu les enchaîne au hasard, un personnage après l'autre, et la tablée semble vivante.
+
+SEAT_DROP = .485  # le bassin descend jusqu'au banc
+SEATED = {"l": ((.250, -.500, 1.050), (.9, .5, -.3)), "r": ((-.250, -.540, 1.080), (-.9, .5, -.3))}
+
+# Clip : durée (s), puis étapes (moment, poignet gauche, poignet droit, penché du buste, tête (haut/bas), tête (côté)).
+# None : la main garde sa place sur la table.
+SEATED_CLIPS = {
+    "Sit_Idle": (9, [(0, None, None, 6, 6, 0), (.22, None, None, 7, 5, 26), (.40, None, None, 6, 4, 22), (.55, None, None, 8, 8, -24), (.74, None, None, 7, 4, -18), (.88, None, None, 6, 7, 0), (1, None, None, 6, 6, 0)]),
+    "Sit_Drink": (3.4, [(0, None, None, 6, 6, 0), (.26, None, (-.130, -.300, 1.500), 2, 0, 0), (.36, None, (-.105, -.270, 1.560), -5, -16, 0), (.62, None, (-.100, -.265, 1.590), -8, -22, 0), (.74, None, (-.150, -.340, 1.480), 0, 0, 0), (1, None, None, 6, 6, 0)]),
+    "Sit_Laugh": (2.8, [(0, None, None, 6, 6, 0), (.16, (.230, -.420, 1.220), None, -9, -18, 8), (.26, None, None, -4, -10, 6), (.36, (.230, -.420, 1.200), None, -10, -20, -6), (.46, None, None, -4, -10, -8), (.58, (.230, -.430, 1.170), None, -8, -14, 4), (.68, None, None, 2, -2, 4), (1, None, None, 6, 6, 0)]),
+    "Sit_Toast": (3.0, [(0, None, None, 6, 6, 0), (.24, None, (-.270, -.460, 1.820), -3, -10, 0), (.40, None, (-.250, -.560, 1.760), 3, -4, 0), (.52, None, (-.270, -.450, 1.830), -3, -10, 0), (.70, None, (-.260, -.480, 1.700), 0, -4, 0), (1, None, None, 6, 6, 0)]),
+    "Sit_Talk": (4.6, [(0, None, None, 6, 6, 0), (.15, (.360, -.470, 1.330), None, 9, 0, 14), (.28, (.250, -.540, 1.250), None, 10, 4, 16), (.42, (.420, -.400, 1.360), None, 6, -4, -12), (.56, (.270, -.520, 1.240), None, 9, 4, -16), (.72, (.340, -.460, 1.300), None, 7, 0, 0), (1, None, None, 6, 6, 0)]),
+}
+
+
+def add_seated(armature, actions):
+    solver = Solver(armature)
+    data = armature.animation_data_create()
+    rot = lambda degrees, axis: Matrix.Rotation(math.radians(degrees), 3, axis)
+    upper, lower = solver.length("upperarm.l", "lowerarm.l"), solver.length("lowerarm.l", "wrist.l")
+    thigh, shin = solver.length("upperleg.l", "lowerleg.l"), solver.length("lowerleg.l", "foot.l")
+    up_axis = solver.rest["hips"].to_3x3().inverted()
+    for name, (seconds, steps) in SEATED_CLIPS.items():
+        action = bpy.data.actions.new(name)
+        action.use_fake_user = True
+        data.action = action
+        frames = round(seconds * 30)
+        for frame in sorted({*range(0, frames, 3), frames}):
+            t = frame / frames
+            for (t0, *a), (t1, *b) in zip(steps, steps[1:]):
+                if t0 <= t <= t1:
+                    u = (t - t0) / (t1 - t0)
+                    u = u * u * (3 - 2 * u)
+                    break
+            wrists = {}
+            for k, side in enumerate(("l", "r")):
+                home = SEATED[side][0]
+                wrists[side] = Vector(a[k] or home).lerp(Vector(b[k] or home), u)
+            lean, nod, look = (a[k] + (b[k] - a[k]) * u for k in (2, 3, 4))
+            breath = math.sin(math.tau * t * round(seconds / 3))
+            hips = Vector((0, .02, -SEAT_DROP))
+            turns = {
+                "hips": rot(-6, "X"),
+                "spine": rot(lean * .5 + 6, "X"),
+                "chest": rot(lean * .5 - .9 * breath, "X") @ rot(look * .18, "Z"),
+                "head": rot(look * .8, "Z") @ rot(nod, "X"),
+            }
+            aims = {}
+            for side, sign in (("l", 1), ("r", -1)):
+                pole = Vector(SEATED[side][1])
+                raised = max(0, wrists[side].z - 1.10)
+                # La main monte : le coude s'écarte et descend sous elle.
+                pole = pole.lerp(Vector((sign, .1, -.9)), min(1, raised * 2.2))
+                ankle = Vector((sign * .155, -.430 + .05 * sign, solver.head["foot.l"].z))
+
+                def elbow(here, at, wrist=wrists[side], pole=pole, side=side):
+                    return f"lowerarm.{side}", bend(here, wrist, upper, lower, pole)[0]
+
+                def hand(here, at, wrist=wrists[side], side=side):
+                    return f"wrist.{side}", wrist
+
+                def knee(here, at, ankle=ankle, side=side, sign=sign):
+                    return f"lowerleg.{side}", bend(here, ankle, thigh, shin, Vector((sign * .22, -1, .8)))[0]
+
+                def foot(here, at, ankle=ankle, side=side):
+                    return f"foot.{side}", ankle
+
+                aims.update({f"upperarm.{side}": elbow, f"lowerarm.{side}": hand, f"upperleg.{side}": knee, f"lowerleg.{side}": foot})
+            basis = solver.solve(turns, aims, hips)
+            flat_feet(solver, basis, turns, aims, hips)
+            for bone in armature.pose.bones:
+                bone.rotation_mode = "QUATERNION"
+                bone.rotation_quaternion = basis[bone.name]
+                bone.keyframe_insert("rotation_quaternion", frame=frame)
+            root = armature.pose.bones["hips"]
+            root.location = up_axis @ hips
+            root.keyframe_insert("location", frame=frame)
+        actions.append((name, action))
+    data.action = None
+    for bone in armature.pose.bones:
+        bone.matrix_basis.identity()

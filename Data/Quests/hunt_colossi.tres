@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Monsters/stone_golem.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "hunt_colossi"
+Title = "Ceux qui marchent ensemble"
+Description = "Quatre golems, en ligne, vers le sud. Rien ne marche en ligne sans raison. Arrêtez-les, puis dites-moi ce qu’il y avait devant eux."
+Author = "Sceau de la capitale"
+Hand = 0
+Kind = 0
+Monster = ExtResource("2_target")
+Count = 4
+MinRank = 6
+RewardGold = 2200
+RewardXp = 1800
+RankPoints = 400
+RenewSeconds = 1140.0

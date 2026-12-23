@@ -1191,4 +1191,5 @@ def main():
     build_village(out)
 
 
-main()
+if __name__ == "__main__":
+    main()

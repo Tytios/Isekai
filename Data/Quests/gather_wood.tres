@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Items/wood_log.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "gather_wood"
+Title = "Bois mort, pas bois vert"
+Description = "Quatre bûches. Du bois MORT. Le dernier m’a apporté du bois vert et la taverne a fumé trois jours."
+Author = "Marthe"
+Hand = 2
+Kind = 1
+Item = ExtResource("2_target")
+Count = 4
+MinRank = 0
+RewardGold = 16
+RewardXp = 15
+RankPoints = 10
+RenewSeconds = 420.0

@@ -276,8 +276,8 @@ public partial class WorldController : Node3D
         SetUpAtmosphere();
         UnitView.Settle = SettleOnGround;
         CameraRig.FollowTarget = _heroView;
-        CameraRig.GroundHeight = Grid.GroundHeight;
-        CameraRig.IsBlocked = point => _hamlet is not null && _hamlet.InsideBuilding(point);
+        CameraRig.GroundHeight = point => InHall ? Town.GuildHallView.Depth : Grid.GroundHeight(point);
+        CameraRig.IsBlocked = point => InHall ? _hall!.IsWall(point) : _hamlet is not null && _hamlet.InsideBuilding(point);
         CameraRig.SnapTo(_heroView.GlobalPosition);
         CameraRig.ZoomTo(ExplorationZoom);
         RefreshFog(force: true);
@@ -310,11 +310,17 @@ public partial class WorldController : Node3D
         CameraRig.FreeLook = _combat is null;
         CameraRig.PanWithMoveKeys = _combat is not null || (!InHamlet && !Game.Instance.Settings.KeyboardMovement);
         TickSprint((float)delta);
+        FollowToGuild();
         WatchHamletBorder();
         if (InHamlet)
         {
             // Pendant la visite du hameau, le monde est figé ; l'heure et les habitants continuent.
             ThinkVillagers();
+            if (InHall)
+            {
+                TickHall();
+            }
+
             return;
         }
 
@@ -487,7 +493,7 @@ public partial class WorldController : Node3D
             MerchantDay = _store.Day,
             Gathered = _gathered.ToDictionary(kv => $"{kv.Key.Q},{kv.Key.R}", kv => kv.Value),
         },
-        Guild = _guild.Capture(),
+        Guild = _guild.Capture() with { Board = _board.Capture() },
     };
 
     /// <summary>En marchant : une sauvegarde au plus toutes les <see cref="WalkAutoSaveInterval"/> secondes.</summary>
@@ -723,6 +729,29 @@ public partial class WorldController : Node3D
                 CameraRig.SnapTo(_heroView.GlobalPosition);
                 RefreshFog();
             }
+        }
+
+        // « --hall » : entre dans le hall de la guilde ; « --hall=x,z,lacet » y place le héros ;
+        // « --board » : va droit au tableau de quêtes ; « --board=read », « take » ou « other » y fait un
+        // geste au ralenti : lire, arracher, voir quelqu'un se servir (captures d'écran).
+        if (args.FirstOrDefault(a => a == "--hall" || a.StartsWith("--board", System.StringComparison.Ordinal) || a.StartsWith("--hall=", System.StringComparison.Ordinal)) is { } hallArg)
+        {
+            Callable.From(() =>
+            {
+                ArriveInHall();
+                if (hallArg.StartsWith("--board", System.StringComparison.Ordinal))
+                {
+                    OpenBoard();
+                    ShowBoardGesture(hallArg.Split('=').ElementAtOrDefault(1));
+                }
+                else if (_hall is not null && hallArg.Contains('='))
+                {
+                    float[] place = hallArg.Split('=')[1].Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                    _heroView.SnapTo(_hall.ToGlobal(new Vector3(place[0], 0f, place[1])));
+                    CameraRig.RestoreYaw(Mathf.DegToRad(place.ElementAtOrDefault(2)));
+                    CameraRig.SnapTo(_heroView.GlobalPosition);
+                }
+            }).CallDeferred();
         }
 
         // « --at-village » : place le héros devant le porche du village (captures d'écran).

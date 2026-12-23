@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Monsters/mist_stag.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "hunt_stag"
+Title = "Le cerf qu’on ne vise pas"
+Description = "Deux cerfs de brume. Mon père disait que ça porte malheur. Mon père est mort dans son lit à quatre-vingts ans, alors je vous laisse juge."
+Author = "Hugues, bûcheron"
+Hand = 1
+Kind = 0
+Monster = ExtResource("2_target")
+Count = 2
+MinRank = 1
+RewardGold = 42
+RewardXp = 48
+RankPoints = 20
+RenewSeconds = 540.0

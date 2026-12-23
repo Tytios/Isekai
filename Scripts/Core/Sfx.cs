@@ -51,6 +51,8 @@ public enum Sfx
     Craft,
     LevelUp,
     Gong,
+    PaperRip,
+    PaperTouch,
 }
 
 /// <summary>Ce qui frappe : décide du bruit du geste et de celui de l'impact.</summary>

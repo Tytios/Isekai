@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Items/golem_core.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "gather_cores"
+Title = "Deux cœurs de pierre"
+Description = "Il me faut deux cœurs de golem. Je sais ce que je demande. Je sais aussi à combien j’ai demandé avant vous."
+Author = "Maître Corvin, érudit"
+Hand = 0
+Kind = 1
+Item = ExtResource("2_target")
+Count = 2
+MinRank = 4
+RewardGold = 420
+RewardXp = 380
+RankPoints = 130
+RenewSeconds = 900.0

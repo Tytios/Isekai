@@ -22,6 +22,9 @@ public static class DayClock
         return hour < 0 ? hour + 24.0 : hour;
     }
 
+    /// <summary>Numéro du jour (0 : le premier) ; il change à minuit.</summary>
+    public static int Day(double playSeconds) => (int)Math.Floor((StartHour / 24.0) + (playSeconds / DayLengthSeconds));
+
     /// <summary>La nuit : de 21 h à 6 h.</summary>
     public static bool IsNight(double hour) => hour >= 21 || hour < 6;
 

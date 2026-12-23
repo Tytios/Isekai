@@ -1,0 +1,236 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Presentation/Town/GuildHallView.cs" id="view"]
+[ext_resource type="Script" path="res://Scripts/Presentation/Town/QuestBoardView.cs" id="boardview"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_shell.glb" id="hall_shell"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_door.glb" id="hall_door"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_table_long.glb" id="hall_table_long"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_table_short.glb" id="hall_table_short"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_bar.glb" id="hall_bar"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_desk.glb" id="hall_desk"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_board.glb" id="hall_board"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_chandelier.glb" id="hall_chandelier"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/mug.glb" id="mug"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hand_open.glb" id="hand_open"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hand_grab.glb" id="hand_grab"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/MarckScript-Regular/MarckScript-Regular.ttf" id="font0"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/PatrickHand-Regular/PatrickHand-Regular.ttf" id="font1"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/CaveatBrush-Regular/CaveatBrush-Regular.ttf" id="font2"]
+
+[sub_resource type="Environment" id="air"]
+background_mode = 1
+background_color = Color(0.01, 0.01, 0.015, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.47, 0.36, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 4
+tonemap_exposure = 1.25
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.4
+ssil_enabled = true
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.02
+glow_hdr_threshold = 1.0
+
+[node name="GuildHall" type="Node3D"]
+script = ExtResource("view")
+Air = SubResource("air")
+Mug = ExtResource("mug")
+
+[node name="Shell" parent="." instance=ExtResource("hall_shell")]
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="Left" parent="Doors" instance=ExtResource("hall_door")]
+position = Vector3(-0.92, 0, 7.36)
+
+[node name="Right" parent="Doors" instance=ExtResource("hall_door")]
+position = Vector3(0.92, 0, 7.36)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Bar" parent="Furniture" groups=["obstacle"] instance=ExtResource("hall_bar")]
+position = Vector3(-9, 0, 1)
+
+[node name="Desk" parent="Furniture" groups=["obstacle"] instance=ExtResource("hall_desk")]
+position = Vector3(5.2, 0, -5.6)
+
+[node name="Board" parent="Furniture" groups=["obstacle"] instance=ExtResource("hall_board")]
+position = Vector3(0, 1.66, -7.24)
+
+[node name="QuestBoard" type="Node3D" parent="."]
+position = Vector3(0, 1.66, -7.235)
+script = ExtResource("boardview")
+OpenHand = ExtResource("hand_open")
+GrabbingHand = ExtResource("hand_grab")
+Handwriting = [ExtResource("font0"), ExtResource("font1"), ExtResource("font2")]
+
+[node name="Tables" type="Node3D" parent="."]
+
+[node name="Table1" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_long")]
+position = Vector3(5.0, 0, -1.6)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 4
+
+[node name="Table2" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_long")]
+position = Vector3(5.0, 0, 2.0)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 4
+
+[node name="Table3" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_short")]
+position = Vector3(7.7, 0, 5.2)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 2
+
+[node name="Table4" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_long")]
+position = Vector3(3.7, 0, 5.2)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 4
+
+[node name="Table5" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_long")]
+position = Vector3(-4.2, 0, -3.7)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 4
+
+[node name="Table6" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_short")]
+position = Vector3(-4.0, 0, 0.4)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 2
+
+[node name="Table7" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_long")]
+position = Vector3(-4.4, 0, 4.7)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 4
+
+[node name="Chandeliers" type="Node3D" parent="."]
+
+[node name="Chandelier1" parent="Chandeliers" instance=ExtResource("hall_chandelier")]
+position = Vector3(-3.6, 3.3, 0.4)
+
+[node name="Chandelier2" parent="Chandeliers" instance=ExtResource("hall_chandelier")]
+position = Vector3(3.6, 3.3, 0.4)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Hearth" type="OmniLight3D" parent="Lights"]
+position = Vector3(8.2, 0.95, 0)
+light_color = Color(1, 0.48, 0.18, 1)
+light_energy = 6.0
+shadow_enabled = true
+omni_range = 11
+omni_attenuation = 1.2
+metadata/flicker = 0.22
+
+[node name="ChandelierWest" type="OmniLight3D" parent="Lights"]
+position = Vector3(-3.6, 3.2, 0.4)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 4.6
+shadow_enabled = true
+omni_range = 9
+omni_attenuation = 1.2
+metadata/flicker = 0.05
+
+[node name="ChandelierEast" type="OmniLight3D" parent="Lights"]
+position = Vector3(3.6, 3.2, 0.4)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 4.6
+shadow_enabled = true
+omni_range = 9
+omni_attenuation = 1.2
+metadata/flicker = 0.05
+
+[node name="Bar" type="OmniLight3D" parent="Lights"]
+position = Vector3(-7.6, 2.0, 1)
+light_color = Color(1, 0.66, 0.34, 1)
+light_energy = 2.2
+shadow_enabled = false
+omni_range = 4.5
+omni_attenuation = 1.2
+metadata/flicker = 0.08
+
+[node name="Desk" type="OmniLight3D" parent="Lights"]
+position = Vector3(4.4, 1.9, -5.2)
+light_color = Color(1, 0.70, 0.40, 1)
+light_energy = 2.0
+shadow_enabled = false
+omni_range = 4
+omni_attenuation = 1.2
+metadata/flicker = 0.08
+
+[node name="BoardLeft" type="OmniLight3D" parent="Lights"]
+position = Vector3(-1.75, 2.7, -6.0)
+light_color = Color(1, 0.74, 0.46, 1)
+light_energy = 1.5
+shadow_enabled = false
+omni_range = 4.5
+omni_attenuation = 1.2
+metadata/flicker = 0.06
+
+[node name="BoardRight" type="OmniLight3D" parent="Lights"]
+position = Vector3(1.75, 2.7, -6.0)
+light_color = Color(1, 0.74, 0.46, 1)
+light_energy = 1.5
+shadow_enabled = false
+omni_range = 4.5
+omni_attenuation = 1.2
+metadata/flicker = 0.06
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="door" type="Marker3D" parent="Places"]
+position = Vector3(0, 0, 6.9)
+
+[node name="hero" type="Marker3D" parent="Places"]
+position = Vector3(0, 0, 4.4)
+
+[node name="bar" type="Marker3D" parent="Places"]
+position = Vector3(-8.6, 0, 1.0)
+
+[node name="desk" type="Marker3D" parent="Places"]
+position = Vector3(5.2, 0, -6.35)
+
+[node name="guest_1" type="Marker3D" parent="Places"]
+position = Vector3(-7.0, 0, 2.9)
+
+[node name="guest_2" type="Marker3D" parent="Places"]
+position = Vector3(-7.0, 0, -0.9)
+
+[node name="board_1" type="Marker3D" parent="Places"]
+position = Vector3(-1.95, 0, -6.1)
+
+[node name="board_2" type="Marker3D" parent="Places"]
+position = Vector3(2.0, 0, -6.15)
+
+[node name="board_3" type="Marker3D" parent="Places"]
+position = Vector3(-2.6, 0, -5.4)
+
+[node name="board_4" type="Marker3D" parent="Places"]
+position = Vector3(2.7, 0, -5.5)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="Board" type="Marker3D" parent="Interactions"]
+position = Vector3(0, 0, -6.0)
+metadata/kind = "ReadBoard"
+metadata/prompt = "lire le tableau de quêtes"
+
+[node name="Counter" type="Marker3D" parent="Interactions"]
+position = Vector3(5.2, 0, -4.6)
+metadata/kind = "OpenMenu"
+metadata/tab = 0
+metadata/prompt = "consulter le registre de la guilde"
+
+[node name="Bar" type="Marker3D" parent="Interactions"]
+position = Vector3(-6.9, 0, 1.0)
+metadata/kind = "OpenMenu"
+metadata/tab = 2
+metadata/prompt = "sonner la cloche de l'auberge"
+
+[node name="Door" type="Marker3D" parent="Interactions"]
+position = Vector3(0, 0, 6.7)
+metadata/kind = "Leave"
+metadata/prompt = "sortir dans le hameau"

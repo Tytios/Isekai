@@ -217,6 +217,7 @@ public partial class WorldController
             TutorialStep.Gather => "Cueille l'herbe vitale, à droite de la cour",
             TutorialStep.Dress => $"Ouvre ton sac ({InputActions.KeyOf(InputActions.Bag)}) : porte la ceinture, puis accroches-y le bandage ou le cataplasme",
             TutorialStep.Graduate => $"{InstructorName} a quelque chose pour toi",
+            _ when InHall && _guild.RankPoints == 0 && !_guild.ActiveQuests.Any() => $"Va au tableau, au fond de la salle, et arrache ta première quête ({InputActions.KeyOf(InputActions.Interact)})",
             _ => string.Empty,
         };
         if (_tutorial.Step == TutorialStep.Gather && _gathered.Remove(HexCoord.Zero))
@@ -226,7 +227,7 @@ public partial class WorldController
         }
 
         _objective.Text = text;
-        _objective.Visible = text.Length > 0;
+        _objective.Visible = text.Length > 0 && _hall?.Board.IsOpen != true;
         if (_instructorMark is not null)
         {
             _instructorMark.Visible = _tutorial.Step is TutorialStep.Meet or TutorialStep.Report or TutorialStep.Graduate;
@@ -299,8 +300,9 @@ public partial class WorldController
                 break;
             case TutorialStep.Graduate:
                 Graduate();
-                text = $"« Rends-moi ce bout de bois. Celle-ci est en acier : ébréchée, mal équilibrée, mais elle est à toi. Suis le chemin vers le sud : au hameau, la guilde a du travail. En chemin, une bête cernée de rouge est à ta portée : {InputActions.KeyOf(InputActions.Interact)} pour l'attaquer, et de dos tu frapperas en premier. Et si tu tombes, quelqu'un te ramassera. En général. »";
+                text = $"« Rends-moi ce bout de bois. Celle-ci est en acier : ébréchée, mal équilibrée, mais elle est à toi. Viens, je te mène au hall de la guilde : c'est là qu'on trouve du travail. Dehors, une bête cernée de rouge est à ta portée : {InputActions.KeyOf(InputActions.Interact)} pour l'attaquer, et de dos tu frapperas en premier. Et si tu tombes, quelqu'un te ramassera. En général. »";
                 TutorialDid(TutorialAction.Talked);
+                _headToGuild = true;
                 Hud.Flash("FORMATION TERMINÉE", "Tu es un aventurier de rang F.", 2.6);
                 break;
             default:
@@ -318,7 +320,7 @@ public partial class WorldController
                 choices.Add(new MenuChoice("JE CONNAIS DÉJÀ LE MÉTIER : PASSER LA FORMATION", () =>
                 {
                     SkipTutorial();
-                    return "« Comme tu voudras. Voilà ton équipement. Ne me fais pas honte. »";
+                    return "« Comme tu voudras. Voilà ton équipement. Je te dépose au hall de la guilde ; ne me fais pas honte. »";
                 }, true, "Tu reçois tout de suite l'épée et la tenue de départ."));
             }
 
@@ -385,6 +387,7 @@ public partial class WorldController
         }
 
         _tutorial.Skip();
+        _headToGuild = true;
         _heroHp = MaxHeroHp;
         RefreshObjective();
         RefreshExplorationHud();

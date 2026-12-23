@@ -131,6 +131,16 @@ public partial class WorldController : IVillageHost
         return string.Join("\n", lines);
     }
 
+    void IVillageHost.AbandonQuest(string questId)
+    {
+        if (_guild.Abandon(questId))
+        {
+            // Le papier retourne au tableau, s'il y reste une place.
+            _board.Pin(questId);
+            RefreshBoard();
+        }
+    }
+
     void IVillageHost.VillageChanged()
     {
         RefreshExplorationHud();
@@ -202,6 +212,7 @@ public partial class WorldController : IVillageHost
 
         _purse = new Purse(save.Hero.Gold ?? Village.StartingGold);
         _guild = NewGuild(save.Guild);
+        _board = new QuestBoard(save.Guild.Board);
     }
 
     private IEnumerable<HexCoord> VillageCells() => Village is null ? Enumerable.Empty<HexCoord>() : HexCoord.Range(_village, Village.SafeRadius).Where(IsLand);
@@ -212,6 +223,7 @@ public partial class WorldController : IVillageHost
     private void BuildVillage()
     {
         PlaceHamlet();
+        PlaceGuildHall();
         if (_hamlet is not null)
         {
             _villageBuildingCells.UnionWith(VillageCells().Where(c => c != _village && !_hamlet.IsClear(Grid.CellToWorld(c))));

@@ -12,10 +12,11 @@ public partial class WorldController
     private void TickMusic()
     {
         AudioService audio = Game.Instance.Audio;
-        audio.PlayMusic(_combat is not null ? _fightMusic : MusicPicker.Travelling(WorldHour, InHamlet));
+        audio.PlayMusic(_combat is not null ? _fightMusic : InHall ? MusicMood.Tavern : MusicPicker.Travelling(WorldHour, InHamlet));
         if (_combat is null)
         {
-            audio.Muffled = MenuOpen;
+            // Devant le tableau, on est toujours dans la salle : la musique ne s'étouffe pas.
+            audio.Muffled = MenuOpen && _hall?.Board.IsOpen != true;
         }
     }
 
@@ -23,8 +24,8 @@ public partial class WorldController
     private void OnHeroFootfall(bool sprinting)
     {
         bool hard = _combat is null && (InHamlet || OnRoad);
-        Game.Instance.Audio.Play(hard ? Sfx.StepStone : Sfx.StepGrass, sprinting ? 5f : 0f, sprinting ? 0.92f : 1f);
-        if (sprinting)
+        Game.Instance.Audio.Play(InHall ? Sfx.StepWood : hard ? Sfx.StepStone : Sfx.StepGrass, sprinting ? 5f : 0f, sprinting ? 0.92f : 1f);
+        if (sprinting && !InHall)
         {
             _heroView.Puff();
         }

@@ -648,18 +648,48 @@ public partial class UnitView : Node3D
         };
     }
 
+    /// <summary>Pose tenue à la place du repos habituel (assis à table) ; <c>null</c> : debout.</summary>
+    public string? Posture
+    {
+        get => _posture;
+        set
+        {
+            _posture = value;
+            if (_gait == Gait.Idle && !_isDead)
+            {
+                PlayRest();
+            }
+        }
+    }
+
+    private string? _posture;
+    private BoneAttachment3D? _prop;
+
+    /// <summary>Tient un objet dans la main droite (chope), sans toucher à l'équipement ; <c>null</c> : le repose.</summary>
+    public void Hold(PackedScene? prop)
+    {
+        if (_prop is not null && _held.Remove(_prop))
+        {
+            _prop.QueueFree();
+        }
+
+        int before = _held.Count;
+        Attach(prop, "handslot.r", null);
+        _prop = _held.Count > before ? _held[^1] : null;
+    }
+
     /// <summary>Attente du moment : garde de l'arme au combat, sinon une pose détendue.</summary>
     private void PlayRest(string? variant = null, double blend = 0.34)
     {
         _restFor = 7f + GD.Randf() * 9f;
         string guard = Armed ? _items.Select(i => i.GuardAnimation).FirstOrDefault(g => g.Length > 0) ?? string.Empty : string.Empty;
-        PlayLoop(guard.Length > 0 ? guard : variant ?? _visual.IdleAnimation, blend);
+        PlayLoop(_posture ?? (guard.Length > 0 ? guard : variant ?? _visual.IdleAnimation), blend);
     }
 
     /// <summary>De temps en temps, on change de pose : bras croisés, mains sur les hanches…</summary>
     private void ChangeRest(float dt)
     {
-        if (_gait != Gait.Idle || Armed || _visual.IdleVariants.Length == 0 || (_restFor -= dt) > 0f)
+        if (_gait != Gait.Idle || Armed || _posture is not null || _visual.IdleVariants.Length == 0 || (_restFor -= dt) > 0f)
         {
             return;
         }
@@ -833,6 +863,24 @@ public partial class UnitView : Node3D
 
     private static Transform3D Placement(Vector3 position, Vector3 degrees)
         => new(Basis.FromEuler(degrees * (Mathf.Pi / 180f)), position);
+
+    /// <summary>Affaiblit ce qui luit sur lui (runes, yeux) : un convive n'est pas une menace.</summary>
+    public void DimGlow(float share)
+    {
+        foreach (MeshInstance3D mesh in _model?.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>() ?? Enumerable.Empty<MeshInstance3D>())
+        {
+            for (int i = 0; i < (mesh.Mesh?.GetSurfaceCount() ?? 0); i++)
+            {
+                if (mesh.GetActiveMaterial(i) is BaseMaterial3D { EmissionEnabled: true } material)
+                {
+                    var dim = (BaseMaterial3D)material.Duplicate();
+                    dim.EmissionEnergyMultiplier *= share;
+                    dim.AlbedoColor *= 0.45f;
+                    mesh.SetSurfaceOverrideMaterial(i, dim);
+                }
+            }
+        }
+    }
 
     /// <summary>
     /// Le personnage se devine en silhouette derrière un mur ou un arbre (héros). S'applique aussi à

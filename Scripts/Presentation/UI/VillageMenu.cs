@@ -63,13 +63,16 @@ public interface IVillageHost : ICraftHost
     /// <summary>Rend une quête et verse la récompense ; renvoie le texte à afficher (null si refusé).</summary>
     string? TurnInQuest(string questId);
 
+    /// <summary>Renonce à une quête : son papier retourne au tableau.</summary>
+    void AbandonQuest(string questId);
+
     /// <summary>Quelque chose a changé (sauvegarde, interface d'exploration).</summary>
     void VillageChanged();
 }
 
 /// <summary>
 /// Fenêtre du village (notes de conception §10) : l'auberge (repos complet, payant), le marchand
-/// (son étal et le sac, en icônes), l'atelier (métiers) et la guilde d'aventuriers (tableau de quêtes, rang). Construite en code,
+/// (son étal et le sac, en icônes), l'atelier (métiers) et la guilde d'aventuriers (quêtes en cours, rang ; on les prend au tableau du hall). Construite en code,
 /// aux couleurs de la charte, comme le feu de camp.
 /// </summary>
 /// <remarks>
@@ -263,8 +266,9 @@ public partial class VillageMenu : CanvasLayer
     private void BuildGuild()
     {
         Guild guild = _host.Guild;
-        _content.AddChild(Muted($"Tableau des quêtes. Tu peux en mener {guild.MaxActive} à la fois ; une quête rendue revient au tableau après un temps. Les quêtes réussies font monter ton rang d'aventurier."));
-        foreach (QuestDefinition quest in guild.Quests)
+        List<QuestDefinition> active = guild.ActiveQuests.ToList();
+        _content.AddChild(Muted($"Registre de la guilde : tes quêtes en cours ({active.Count} sur {guild.MaxActive}). On les choisit au tableau, dans le hall ; on les rend ici. Chaque quête rendue fait monter ton rang d'aventurier."));
+        foreach (QuestDefinition quest in active)
         {
             _content.AddChild(BuildQuestRow(quest));
         }
@@ -305,8 +309,7 @@ public partial class VillageMenu : CanvasLayer
     private Control BuildQuestRow(QuestDefinition quest)
     {
         Guild guild = _host.Guild;
-        double now = _host.PlaySeconds;
-        QuestStatus status = guild.StatusOf(quest, _host.Inventory, now);
+        QuestStatus status = guild.StatusOf(quest, _host.Inventory, _host.PlaySeconds);
 
         var panel = new PanelContainer { ThemeTypeVariation = "Row" };
         var row = new HBoxContainer();
@@ -318,7 +321,7 @@ public partial class VillageMenu : CanvasLayer
         row.AddChild(text);
 
         string rank = $"RANG {quest.MinRank}";
-        text.AddChild(new Label { Text = $"{quest.Title.ToUpperInvariant()}   ·   {rank}", ThemeTypeVariation = "NoticeLabel", Modulate = status == QuestStatus.Locked ? LockedColor : Colors.White });
+        text.AddChild(new Label { Text = $"{quest.Title.ToUpperInvariant()}   ·   {rank}", ThemeTypeVariation = "NoticeLabel", });
         text.AddChild(Muted(quest.Description));
 
         string target = quest.Kind == QuestKind.Hunt ? $"Chasse : {_host.MonsterName(quest.TargetId)}" : $"Rapporter : {ItemName(quest.TargetId)}";
@@ -331,13 +334,6 @@ public partial class VillageMenu : CanvasLayer
 
         switch (status)
         {
-            case QuestStatus.Available:
-                actions.AddChild(ActionButton("ACCEPTER", () =>
-                {
-                    bool done = guild.Accept(quest.Id, _host.Inventory, _host.PlaySeconds);
-                    After(done, done ? $"Quête acceptée : {quest.Title}." : $"Tu mènes déjà {guild.MaxActive} quêtes : rends-en ou abandonnes-en une.");
-                }));
-                break;
             case QuestStatus.Ready:
                 actions.AddChild(ActionButton("RENDRE", () =>
                 {
@@ -345,29 +341,17 @@ public partial class VillageMenu : CanvasLayer
                     After(result is not null, result ?? "Impossible de rendre cette quête.");
                 }));
                 break;
-            case QuestStatus.Active:
+            default:
                 actions.AddChild(new Label { Text = "EN COURS", HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = "MutedLabel" });
                 actions.AddChild(ActionButton("ABANDONNER", () =>
                 {
-                    bool done = guild.Abandon(quest.Id);
-                    After(done, $"Quête abandonnée : {quest.Title}.");
+                    _host.AbandonQuest(quest.Id);
+                    After(true, $"Quête abandonnée : {quest.Title}. Son papier retourne au tableau.");
                 }));
-                break;
-            case QuestStatus.Renewing:
-                actions.AddChild(new Label { Text = $"DE RETOUR DANS\n{FormatDuration(guild.RenewsIn(quest, now))}", HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = "MutedLabel" });
-                break;
-            default:
-                actions.AddChild(new Label { Text = $"RÉSERVÉE AU\nRANG {quest.MinRank}", HorizontalAlignment = HorizontalAlignment.Center, Modulate = LockedColor });
                 break;
         }
 
         return panel;
-    }
-
-    private static string FormatDuration(double seconds)
-    {
-        int total = (int)Math.Ceiling(seconds);
-        return total >= 60 ? $"{total / 60} min {total % 60:00} s" : $"{total} s";
     }
 
     // ───────────────────────────── Marchand ─────────────────────────────

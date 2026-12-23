@@ -6,8 +6,10 @@
 [resource]
 script = ExtResource("1_quest")
 Id = "hunt_venom"
-Title = "Le marais empoisonné"
-Description = "Un limon violet empoisonne les sources de l'est. Détruis-en deux ; méfie-toi de son venin et de ses filaments."
+Title = "L’eau a un goût de fer"
+Description = "La source de l’est rend les bêtes malades. J’y ai vu deux limons violets. Tuez-les. N’y buvez pas, même si vous avez très soif."
+Author = "Sœur Anselme"
+Hand = 0
 Kind = 0
 Monster = ExtResource("2_target")
 Count = 2
