@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/barbare.glb" id="3_model"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="4_anim_general"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/hache.glb" id="7_weapon"]
+[ext_resource type="Resource" path="res://Data/Held/axe.tres" id="7_weapon"]
 [ext_resource type="Resource" path="res://Data/Cards/sword_straight_strike.tres" id="10_card"]
 [ext_resource type="Resource" path="res://Data/Cards/sword_backhand.tres" id="11_card"]
 [ext_resource type="Resource" path="res://Data/Cards/sword_lunge.tres" id="12_card"]
@@ -16,12 +16,15 @@ script = ExtResource("2_visual")
 Model = ExtResource("3_model")
 Scale = 0.92
 AnimationSources = [ExtResource("4_anim_general")]
-IdleAnimation = "Idle_A"
+IdleAnimation = "Idle_Crossed"
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Hips")
 WalkAnimation = "Walking_A"
+RunAnimation = "Jogging"
+WalkPace = 1.6
+RunPace = 3.85
 HitAnimation = "Hit_A"
 DeathAnimation = "Death_A"
 Weapon = ExtResource("7_weapon")
-WeaponBone = "handslot.r"
 LabelHeight = 2.5
 
 [resource]

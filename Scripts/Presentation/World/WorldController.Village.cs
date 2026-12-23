@@ -31,18 +31,6 @@ namespace Isekai.Presentation.World;
 /// </remarks>
 public partial class WorldController : IVillageHost
 {
-    // Bâtiments low poly générés par Tools/blender/generer_decor.py (porte tournée vers -Z).
-    private const string BuildingsPath = "res://Assets/Models/Generated/village/";
-
-    /// <summary>Bâtiments de la couronne, dans l'ordre où ils sont posés.</summary>
-    private static readonly string[] RingBuildings =
-    {
-        "blacksmith.glb",
-        "home_a.glb",
-        "church.glb",
-        "home_b.glb",
-    };
-
     private static readonly Color VillageLabelColor = new(1f, 0.82f, 0.35f);
 
     /// <summary>Le village de la zone (aucun si vide).</summary>
@@ -51,15 +39,16 @@ public partial class WorldController : IVillageHost
     public VillageResource? Village { get; set; }
 
     private HexCoord _village;
+    private Label3D? _villageLabel;
     private Guild _guild = new(System.Array.Empty<QuestDefinition>(), System.Array.Empty<int>());
     private Purse _purse = new();
     private VillageMenu _villageMenu = null!;
-    private bool _openVillageOnArrival;
-    private bool _heroInVillage;
+    private bool _enteringVillage;
     private double _playSecondsAtLoad;
 
     /// <summary>Temps réel écoulé depuis la sauvegarde chargée (plafonné), rattrapé par le monde.</summary>
     private double _catchUpSeconds;
+    /// <summary>Dalles occupées par des maisons : les chemins des groupes les évitent.</summary>
     private readonly HashSet<HexCoord> _villageBuildingCells = new();
 
     /// <summary>Obstacles de la marche au clavier (bâtiments) : centre (x, z) et rayon, en mètres.</summary>
@@ -225,27 +214,17 @@ public partial class WorldController : IVillageHost
 
     private bool InVillage(HexCoord cell) => Village is not null && cell.DistanceTo(_village) <= Village.SafeRadius;
 
-    /// <summary>
-    /// Pose le village : l'auberge (qui abrite aussi la guilde), le marché et le puits sur la place,
-    /// un bâtiment sur quatre dalles de la couronne, et le nom du village au-dessus.
-    /// </summary>
+    /// <summary>Pose le hameau et écrit son nom au-dessus.</summary>
     private void BuildVillage()
     {
-        float s = Grid.TileScale;
-        AddBuilding("tavern.glb", _village, new Vector3(0f, 0f, -0.34f) * s * 2f, 180f, s * 0.55f);
-        AddBuilding("market.glb", _village, new Vector3(-0.34f, 0f, 0.16f) * s * 2f, 90f, s * 0.42f);
-        AddBuilding("well.glb", _village, new Vector3(0.3f, 0f, 0.15f) * s * 2f, 0f, s * 0.34f);
-
-        // Les deux dalles de la couronne tournées vers le départ restent libres : les entrées.
-        // IsLand et non _map.Contains : le village est posé avant le chargement des chunks qui l'entourent.
-        List<HexCoord> ring = _village.Neighbors().Where(IsLand).OrderByDescending(c => c.DistanceTo(HexCoord.Zero)).ThenBy(c => c.Q).ThenBy(c => c.R).ToList();
-        for (int i = 0; i < RingBuildings.Length && i < ring.Count - 2; i++)
+        PlaceHamlet();
+        if (_hamlet is not null)
         {
-            AddBuilding(RingBuildings[i], ring[i], Vector3.Zero, 60f * i, s * 0.78f);
-            _villageBuildingCells.Add(ring[i]);
+            _villageBuildingCells.UnionWith(VillageCells().Where(c => c != _village && !_hamlet.IsClear(Grid.CellToWorld(c))));
         }
 
-        var label = new Label3D
+        // Le nom se lit de loin ; une fois sur place, il cacherait les maisons.
+        _villageLabel = new Label3D
         {
             Name = "VillageName",
             Text = Village!.Name.ToUpperInvariant(),
@@ -257,62 +236,27 @@ public partial class WorldController : IVillageHost
             Modulate = VillageLabelColor,
             OutlineModulate = new Color(0.027f, 0.04f, 0.07f, 0.9f),
         };
-        Grid.AddChild(label);
-        label.Position = Grid.ToLocal(Grid.CellToWorld(_village)) + new Vector3(0f, 9f, 0f);
+        Grid.AddChild(_villageLabel);
+        _villageLabel.Position = Grid.ToLocal(Grid.CellToWorld(_village)) + new Vector3(0f, 14f, 0f);
     }
 
-    /// <summary>Pose un bâtiment et l'inscrit comme obstacle pour la marche au clavier.</summary>
-    private void AddBuilding(string file, HexCoord cell, Vector3 offset, float yaw, float scale)
-    {
-        if (GD.Load<PackedScene>(BuildingsPath + file) is not { } scene)
-        {
-            Log.Error(LogCategory, $"Bâtiment introuvable : {file}.");
-            return;
-        }
-
-        Grid.AddProp(scene, cell, offset, yaw, scale);
-        Vector3 at = Grid.CellToWorld(cell) + offset;
-        // Un bâtiment tient dans un hexagone de 2 m : rayon d'environ 0,8 m à l'échelle 1.
-        _obstacles.Add((new Vector2(at.X, at.Z), 0.8f * scale));
-    }
-
-    /// <summary>Le point est-il hors des bâtiments du village ?</summary>
+    /// <summary>Le point est-il hors des maisons du village et des mâts des lampadaires ?</summary>
     private bool ClearOfBuildings(Vector3 point)
-        => _obstacles.All(o => new Vector2(point.X, point.Z).DistanceTo(o.Center) > o.Radius);
+        => _obstacles.All(o => new Vector2(point.X, point.Z).DistanceTo(o.Center) > o.Radius)
+            && (_hamlet is null || !_hamlet.Holds(point) || _hamlet.IsClear(point));
 
     // ───────────────────────────── Visite ─────────────────────────────
 
-    /// <summary>Clic sur le village : marche jusqu'à la place, puis entre dans le hameau (§11.1).</summary>
+    /// <summary>Clic sur le village : marche jusqu'au porche, puis entre dans l'allée (§11.1).</summary>
     private void GoToVillage()
     {
-        if (_heroStepTarget is null && InVillage(_heroCell))
-        {
-            EnterHamlet();
-            return;
-        }
-
-        _openVillageOnArrival = true;
-        _openCampOnArrival = false;
-        WalkTo(_village);
+        _enteringVillage = true;
+        WalkTo(_hamlet!.GatePosition, EnterHamlet);
     }
 
     private void OpenVillage()
     {
-        _openVillageOnArrival = false;
-        _heroView.PlayIdle();
         _villageMenu.Open(this);
-    }
-
-    /// <summary>Le héros arrive sur une dalle : à l'entrée du village, on le lui signale.</summary>
-    private void NoteVillageEntry(HexCoord cell)
-    {
-        bool inside = InVillage(cell);
-        if (inside && !_heroInVillage && !_openVillageOnArrival)
-        {
-            Hud.Flash(Village!.Name.ToUpperInvariant(), "Lieu sûr. Clique sur le village pour y entrer\n(guilde, marchand, auberge, habitants).", 2.2);
-        }
-
-        _heroInVillage = inside;
     }
 
     // ───────────────────────────── Quêtes ─────────────────────────────

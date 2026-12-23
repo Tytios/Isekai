@@ -29,6 +29,7 @@ public partial class WorldController
     {
         _bagMenu = new BagMenu { Name = "BagMenu" };
         AddChild(_bagMenu);
+        _bagMenu.ShowHero(Hero.Visual!, WornItems);
         _bagMenu.Closed += () =>
         {
             RefreshExplorationHud();
@@ -38,7 +39,7 @@ public partial class WorldController
 
     private void OpenBag()
     {
-        _heroPath.Clear();
+        StopWalking();
         _bagMenu.Open(_inventory, _itemsById, UseItem, () => $"PV {_heroHp} / {MaxHeroHp}   ·   ENDURANCE {_stamina.Current} / {_stamina.Max}   ·   {_purse.Gold} COURONNES", BagWeapons, EquipWeapon, UnequipOffHand);
     }
 
@@ -77,7 +78,7 @@ public partial class WorldController
     /// </summary>
     private HexCoord? CampSpotNearHero()
     {
-        if (_combat is not null || _heroStepTarget is not null)
+        if (_combat is not null || HeroMoving)
         {
             return null;
         }
@@ -95,6 +96,7 @@ public partial class WorldController
     {
         _camp = cell;
         _campfire.GlobalPosition = Grid.CellToWorld(cell);
+        RebuildChunkOf(cell);
         Log.Info(LogCategory, $"Campement établi en {cell}.");
         RefreshFog();
         SaveNow();

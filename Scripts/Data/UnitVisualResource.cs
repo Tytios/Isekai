@@ -25,8 +25,24 @@ public partial class UnitVisualResource : Resource
     [Export]
     public string IdleAnimation { get; set; } = string.Empty;
 
+    /// <summary>Autres attentes, prises de temps en temps : personne ne reste figé dans la même pose.</summary>
+    [Export]
+    public string[] IdleVariants { get; set; } = System.Array.Empty<string>();
+
     [Export]
     public string WalkAnimation { get; set; } = string.Empty;
+
+    /// <summary>Allure rapide (facultatif) : jouée quand l'unité dépasse sa vitesse de marche.</summary>
+    [Export]
+    public string RunAnimation { get; set; } = string.Empty;
+
+    /// <summary>Vitesse (m/s, à l'échelle 1) à laquelle les pieds de la marche ne glissent pas ; 0 : cadence fixe.</summary>
+    [Export]
+    public float WalkPace { get; set; }
+
+    /// <summary>Même mesure pour <see cref="RunAnimation"/> ; 0 : pas d'allure rapide.</summary>
+    [Export]
+    public float RunPace { get; set; }
 
     [Export]
     public string HitAnimation { get; set; } = string.Empty;
@@ -41,13 +57,9 @@ public partial class UnitVisualResource : Resource
     [Export]
     public Godot.Collections.Dictionary<string, Color> MaterialColors { get; set; } = new();
 
-    /// <summary>Arme tenue en main (facultatif).</summary>
+    /// <summary>Arme portée (facultatif) : en main au combat, rangée sinon.</summary>
     [Export]
-    public PackedScene? Weapon { get; set; }
-
-    /// <summary>Os du squelette auquel accrocher l'arme.</summary>
-    [Export]
-    public string WeaponBone { get; set; } = "handslot.r";
+    public HeldItemResource? Weapon { get; set; }
 
     /// <summary>Couleur des éclats à l'impact d'un coup (étincelles, gouttes de gelée…), §4.1.</summary>
     [ExportGroup("Ressenti")]

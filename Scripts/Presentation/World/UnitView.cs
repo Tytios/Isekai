@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Isekai.Core;
@@ -32,14 +33,35 @@ public partial class UnitView : Node3D
     private UnitVisualResource _visual = null!;
     private AnimationPlayer? _player;
     private Label3D _label = null!;
-    private Tween? _moveTween;
+    private readonly List<Vector3> _route = new();
+    private Vector3 _routeAt;
+    private float _routeSpeed;
+    private float _pace;
+    private TaskCompletionSource? _arrived;
+    private Vector3 _lastPosition;
+    private float _speed;
+    private float _wantedYaw;
+    private Vector2 _lean;
+    private Gait _gait;
+    private bool _looping;
+
+    private enum Gait
+    {
+        Idle,
+        Walk,
+        Run,
+    }
+
     private bool _isDead;
     private readonly System.Collections.Generic.List<BoneAttachment3D> _held = new();
+    private readonly List<HeldItemResource> _items = new();
+    private bool _armed;
     private Node3D? _model;
     private Vector3 _modelRest;
     private Tween? _knockTween;
     private Tween? _flashTween;
     private StandardMaterial3D? _flashMaterial;
+    private ShaderMaterial? _silhouette;
 
     /// <summary>Crée la vue d'une unité à partir de son apparence en données.</summary>
     public static UnitView Create(UnitVisualResource visual, string name)
@@ -60,8 +82,8 @@ public partial class UnitView : Node3D
             _model = model;
             _modelRest = model.Position;
             _player = SetupAnimations(visual, model);
-            AttachWeapon(visual, model);
             ApplyMaterialColors(visual, model);
+            SetHeldItems(visual.Weapon is { } weapon ? new[] { weapon } : System.Array.Empty<HeldItemResource>());
         }
         else
         {
@@ -91,60 +113,191 @@ public partial class UnitView : Node3D
         _label.Modulate = color ?? new Color(0.863f, 0.902f, 0.949f);
     }
 
-    public void PlayIdle() => PlayLoop(_visual.IdleAnimation);
+    /// <summary>
+    /// Pose un marcheur sur le sol (relief, troncs à contourner). Absent sur un sol plat :
+    /// carte de combat, hameau.
+    /// </summary>
+    public static System.Func<Vector3, Vector3>? Settle { get; set; }
 
-    /// <summary>Boucle de marche (déplacement au clavier, piloté image par image).</summary>
-    public void PlayWalk() => PlayLoop(_visual.WalkAnimation);
+    /// <summary>Revient au repos (ou reste en marche si l'unité avance encore).</summary>
+    public void PlayIdle()
+    {
+        _gait = Gait.Idle;
+        PlayRest();
+    }
 
-    /// <summary>Tourne l'unité vers un point (au sol). Les modèles regardent vers +Z.</summary>
+    /// <summary>Direction du regard au sol, telle qu'affichée.</summary>
+    public Vector3 Forward => new(Mathf.Sin(Rotation.Y), 0f, Mathf.Cos(Rotation.Y));
+
+    /// <summary>Tourne l'unité vers un point (au sol), en douceur. Les modèles regardent vers +Z.</summary>
     public void FaceTowards(Vector3 target)
     {
         Vector3 direction = target - GlobalPosition;
         if (new Vector2(direction.X, direction.Z).LengthSquared() > 0.0001f)
         {
-            Rotation = new Vector3(0f, Mathf.Atan2(direction.X, direction.Z), 0f);
+            _wantedYaw = Mathf.Atan2(direction.X, direction.Z);
         }
     }
 
-    /// <summary>Marche le long des points donnés, à vitesse constante, puis revient au repos.</summary>
-    public async Task MoveAlong(IReadOnlyList<Vector3> points, float speed)
+    /// <summary>
+    /// Marche le long des points donnés : l'unité prend son élan, passe les points sans s'arrêter
+    /// et freine à l'arrivée. La tâche se termine quand elle est arrivée.
+    /// </summary>
+    public Task MoveAlong(IReadOnlyList<Vector3> points, float speed)
     {
-        if (points.Count == 0)
+        _route.Clear();
+        _route.AddRange(points);
+        _routeAt = GlobalPosition;
+        _routeSpeed = speed;
+        _pace = 0f;
+        _arrived = new TaskCompletionSource();
+        if (_route.Count == 0)
         {
-            return;
+            _arrived.SetResult();
         }
 
-        PlayLoop(_visual.WalkAnimation);
-        _moveTween?.Kill();
-        _moveTween = CreateTween();
-        Vector3 from = GlobalPosition;
-        foreach (Vector3 point in points)
-        {
-            Vector3 target = point;
-            float duration = from.DistanceTo(target) / speed;
-            _moveTween.TweenCallback(Callable.From(() => FaceTowards(target)));
-            _moveTween.TweenProperty(this, "global_position", target, duration);
-            from = target;
-        }
+        return _arrived.Task;
+    }
 
-        await ToSignal(_moveTween, Tween.SignalName.Finished);
-        _moveTween = null;
-        if (!_isDead)
+    /// <summary>Arrête la marche en cours là où elle en est.</summary>
+    public void Halt()
+    {
+        if (_route.Count > 0)
         {
-            PlayIdle();
+            _route.Clear();
+            _arrived?.TrySetResult();
         }
+    }
+
+    /// <summary>Vitesse réelle au sol, en m/s.</summary>
+    public float Speed => _speed;
+
+    /// <summary>Tourne l'unité d'un coup, sans pivoter.</summary>
+    public void FaceNow(Vector3 target)
+    {
+        FaceTowards(target);
+        Rotation = new Vector3(0f, _wantedYaw, 0f);
     }
 
     /// <summary>Arrête tout déplacement en cours et place l'unité exactement au point donné.</summary>
     public void SnapTo(Vector3 position)
     {
-        _moveTween?.Kill();
-        _moveTween = null;
-        GlobalPosition = position;
+        _route.Clear();
+        GlobalPosition = Settle?.Invoke(position) ?? position;
+        _lastPosition = GlobalPosition;
+        _speed = 0f;
         if (!_isDead)
         {
             PlayIdle();
         }
+    }
+
+    public override void _Process(double delta)
+    {
+        float dt = (float)delta;
+        if (dt <= 0f)
+        {
+            return;
+        }
+
+        Advance(dt);
+        Animate(dt);
+    }
+
+    /// <summary>Avance le long de la route de <see cref="MoveAlong"/>.</summary>
+    private void Advance(float dt)
+    {
+        if (_route.Count == 0 || _isDead)
+        {
+            return;
+        }
+
+        float remaining = 0f;
+        Vector3 at = _routeAt;
+        foreach (Vector3 point in _route)
+        {
+            remaining += at.DistanceTo(point);
+            at = point;
+        }
+
+        // Élan au départ, freinage à l'arrivée ; jamais nulle, sinon on n'arriverait pas.
+        _pace = Mathf.Min(_pace + _routeSpeed * 5f * dt, Mathf.Min(_routeSpeed, 0.6f + Mathf.Sqrt(_routeSpeed * 6f * remaining)));
+        float travel = _pace * dt;
+        while (_route.Count > 0 && travel > 0f)
+        {
+            float distance = _routeAt.DistanceTo(_route[0]);
+            if (distance > travel)
+            {
+                FaceTowards(GlobalPosition + _route[0] - _routeAt);
+                _routeAt = _routeAt.MoveToward(_route[0], travel);
+                break;
+            }
+
+            travel -= distance;
+            _routeAt = _route[0];
+            _route.RemoveAt(0);
+        }
+
+        GlobalPosition = Settle?.Invoke(_routeAt) ?? _routeAt;
+        if (_route.Count == 0)
+        {
+            _arrived?.TrySetResult();
+        }
+    }
+
+    /// <summary>
+    /// Allure déduite du déplacement réel, quel que soit celui qui déplace l'unité : marche ou
+    /// course selon la vitesse, et cadence réglée pour que les pieds ne glissent pas. Le corps
+    /// tourne et se penche progressivement.
+    /// </summary>
+    private void Animate(float dt)
+    {
+        Vector3 moved = GlobalPosition - _lastPosition;
+        _lastPosition = GlobalPosition;
+        moved.Y = 0f;
+        float speed = moved.Length() / dt;
+        // Un saut de plusieurs mètres est une téléportation, pas une course.
+        _speed = speed > 25f ? 0f : Mathf.Lerp(_speed, speed, 1f - Mathf.Exp(-14f * dt));
+
+        float before = Rotation.Y;
+        float yaw = Mathf.LerpAngle(before, _wantedYaw, 1f - Mathf.Exp(-11f * dt));
+        float turn = Mathf.Wrap(yaw - before, -Mathf.Pi, Mathf.Pi) / dt;
+        Rotation = new Vector3(0f, yaw, 0f);
+        if (_model is not null && !_isDead)
+        {
+            // On se penche vers l'avant avec la vitesse, et vers l'intérieur du virage.
+            float lean = 1f - Mathf.Exp(-8f * dt);
+            _lean = _lean.Lerp(new Vector2(Mathf.Min(_speed * 0.018f, 0.12f), Mathf.Clamp(-turn * _speed * 0.012f, -0.14f, 0.14f)), lean);
+            _model.Rotation = new Vector3(_lean.X, _model.Rotation.Y, _lean.Y);
+        }
+
+        if (_player is null || _isDead || !_looping)
+        {
+            // Un geste est en cours : on n'y touche pas, sauf si l'unité se remet à marcher.
+            if (_player is null || _isDead || _speed < 0.6f)
+            {
+                return;
+            }
+        }
+
+        float runFrom = _visual.RunPace > 0f ? Mathf.Sqrt(_visual.WalkPace * _visual.RunPace) * _visual.Scale : float.MaxValue;
+        Gait gait = _speed < 0.18f ? Gait.Idle : _speed > runFrom * (_gait == Gait.Run ? 0.9f : 1.05f) ? Gait.Run : Gait.Walk;
+        if (gait != _gait || !_looping)
+        {
+            _gait = gait;
+            if (gait == Gait.Idle)
+            {
+                PlayRest();
+            }
+            else
+            {
+                PlayLoop(gait == Gait.Run ? _visual.RunAnimation : _visual.WalkAnimation);
+            }
+        }
+
+        ChangeRest(dt);
+        float pace = (_gait == Gait.Run ? _visual.RunPace : _visual.WalkPace) * _visual.Scale;
+        _player.SpeedScale = _gait == Gait.Idle || pace <= 0f ? 1f : Mathf.Clamp(_speed / pace, 0.55f, 1.7f);
     }
 
     /// <summary>
@@ -162,6 +315,8 @@ public partial class UnitView : Node3D
 
         Animation clip = _player.GetAnimation(animation);
         clip.LoopMode = Animation.LoopModeEnum.None;
+        _looping = false;
+        _player.SpeedScale = 1f;
         _player.Play(animation, customBlend: 0.12);
         ReturnToIdleAfter(animation, clip.Length);
         await Wait(clip.Length * waitFraction);
@@ -178,6 +333,8 @@ public partial class UnitView : Node3D
     {
         if (_player is not null && !_isDead && _player.HasAnimation(_visual.HitAnimation))
         {
+            _looping = false;
+            _player.SpeedScale = 1f;
             _player.Play(_visual.HitAnimation, customBlend: 0.08);
             ReturnToIdleAfter(_visual.HitAnimation, _player.GetAnimation(_visual.HitAnimation).Length);
         }
@@ -323,6 +480,8 @@ public partial class UnitView : Node3D
 
         Animation clip = _player.GetAnimation(_visual.DeathAnimation);
         clip.LoopMode = Animation.LoopModeEnum.None;
+        _looping = false;
+        _player.SpeedScale = 1f;
         _player.Play(_visual.DeathAnimation, customBlend: 0.1);
         await Wait(clip.Length);
     }
@@ -407,7 +566,29 @@ public partial class UnitView : Node3D
         };
     }
 
-    private void PlayLoop(string animation)
+    /// <summary>Attente du moment : garde de l'arme au combat, sinon une pose détendue.</summary>
+    private void PlayRest(string? variant = null, double blend = 0.28)
+    {
+        _restFor = 7f + GD.Randf() * 9f;
+        string guard = Armed ? _items.Select(i => i.GuardAnimation).FirstOrDefault(g => g.Length > 0) ?? string.Empty : string.Empty;
+        PlayLoop(guard.Length > 0 ? guard : variant ?? _visual.IdleAnimation, blend);
+    }
+
+    /// <summary>De temps en temps, on change de pose : bras croisés, mains sur les hanches…</summary>
+    private void ChangeRest(float dt)
+    {
+        if (_gait != Gait.Idle || Armed || _visual.IdleVariants.Length == 0 || (_restFor -= dt) > 0f)
+        {
+            return;
+        }
+
+        string[] poses = _visual.IdleVariants.Append(_visual.IdleAnimation).Where(p => p != _player!.CurrentAnimation).ToArray();
+        PlayRest(poses[GD.Randi() % poses.Length], blend: 0.7);
+    }
+
+    private float _restFor;
+
+    private void PlayLoop(string animation, double blend = 0.22)
     {
         if (_player is null || _isDead || string.IsNullOrEmpty(animation) || !_player.HasAnimation(animation))
         {
@@ -415,7 +596,10 @@ public partial class UnitView : Node3D
         }
 
         _player.GetAnimation(animation).LoopMode = Animation.LoopModeEnum.Linear;
-        _player.Play(animation, customBlend: 0.2);
+        _looping = true;
+        _player.SpeedScale = 1f;
+        // Premier geste : pas de fondu, il partirait de la pose neutre (bras en croix).
+        _player.Play(animation, customBlend: string.IsNullOrEmpty(_player.CurrentAnimation) || !_player.IsInsideTree() ? 0.0 : blend);
     }
 
     private SignalAwaiter Wait(double seconds) => ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
@@ -490,10 +674,35 @@ public partial class UnitView : Node3D
         }
     }
 
-    /// <summary>
-    /// Remplace les objets tenus en main (équipement du héros) : chaque modèle est accroché à son os.
-    /// </summary>
-    public void SetHeldItems(IEnumerable<(PackedScene Model, string Bone)> items)
+    /// <summary>Arme à la main (combat) ; sinon elle est rangée et les mains sont libres.</summary>
+    public bool Armed
+    {
+        get => _armed;
+        set
+        {
+            if (_armed == value)
+            {
+                return;
+            }
+
+            _armed = value;
+            WearItems();
+            if (_gait == Gait.Idle && _looping && !_isDead)
+            {
+                PlayRest();
+            }
+        }
+    }
+
+    /// <summary>Change l'équipement visible : armes, bouclier, fourreau, carquois.</summary>
+    public void SetHeldItems(IEnumerable<HeldItemResource> items)
+    {
+        _items.Clear();
+        _items.AddRange(items);
+        WearItems();
+    }
+
+    private void WearItems()
     {
         foreach (BoneAttachment3D attachment in _held)
         {
@@ -501,47 +710,87 @@ public partial class UnitView : Node3D
         }
 
         _held.Clear();
-        if (_model is null)
+        foreach (HeldItemResource item in _items)
+        {
+            if (_armed)
+            {
+                Attach(item.Model, item.Bone, null);
+            }
+            else
+            {
+                Attach(item.Model, item.StowBone, Placement(item.StowPosition, item.StowRotation));
+            }
+
+            Attach(item.Sheath, item.StowBone, Placement(item.SheathPosition, item.SheathRotation));
+        }
+
+        ApplySilhouette();
+    }
+
+    private static Transform3D Placement(Vector3 position, Vector3 degrees)
+        => new(Basis.FromEuler(degrees * (Mathf.Pi / 180f)), position);
+
+    /// <summary>
+    /// Le personnage se devine en silhouette derrière un mur ou un arbre (héros). S'applique aussi à
+    /// ce qu'il tient en main.
+    /// </summary>
+    public void ShowThroughWalls(Color color)
+    {
+        _silhouette = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/silhouette.gdshader") };
+        _silhouette.SetShaderParameter("tint", color);
+        ApplySilhouette();
+    }
+
+    private void ApplySilhouette()
+    {
+        if (_silhouette is null || _model is null)
         {
             return;
         }
 
-        foreach ((PackedScene scene, string bone) in items)
+        foreach (MeshInstance3D mesh in _model.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
         {
-            if (Attach(_model, scene, bone) is { } attachment)
+            for (int i = 0; i < (mesh.Mesh?.GetSurfaceCount() ?? 0); i++)
             {
-                _held.Add(attachment);
+                // Copie : la matière d'origine est partagée avec les autres personnages.
+                if (mesh.GetActiveMaterial(i) is { } material && material.NextPass != _silhouette)
+                {
+                    var copy = (Material)material.Duplicate();
+                    copy.NextPass = _silhouette;
+                    mesh.SetSurfaceOverrideMaterial(i, copy);
+                }
             }
         }
     }
 
-    /// <summary>Accroche l'arme à l'os de la main (BoneAttachment3D suit l'os pendant les animations).</summary>
-    private void AttachWeapon(UnitVisualResource visual, Node3D model)
+    /// <summary>
+    /// Accroche un objet à un os, qu'il suivra. <paramref name="placement"/> : où il se trouve sur le
+    /// personnage au repos (nul : dans la main, prise à l'origine du modèle).
+    /// </summary>
+    private void Attach(PackedScene? item, string bone, Transform3D? placement)
     {
-        if (visual.Weapon is not null && Attach(model, visual.Weapon, visual.WeaponBone) is { } attachment)
+        if (item is null || _model?.FindChildren("*", nameof(Skeleton3D), true, false) is not { Count: > 0 } skeletons)
         {
-            _held.Add(attachment);
-        }
-    }
-
-    private static BoneAttachment3D? Attach(Node3D model, PackedScene item, string bone)
-    {
-        if (model.FindChildren("*", nameof(Skeleton3D), true, false) is not { Count: > 0 } skeletons)
-        {
-            Log.Warning(LogCategory, "Aucun squelette pour accrocher l'arme.");
-            return null;
+            return;
         }
 
         var skeleton = (Skeleton3D)skeletons[0];
-        if (skeleton.FindBone(bone) < 0)
+        int index = skeleton.FindBone(bone);
+        if (index < 0)
         {
-            Log.Warning(LogCategory, $"Os introuvable pour l'arme : {bone}");
-            return null;
+            Log.Warning(LogCategory, $"Os introuvable pour l'équipement : {bone}");
+            return;
         }
 
         var attachment = new BoneAttachment3D { BoneName = bone };
         skeleton.AddChild(attachment);
-        attachment.AddChild(item.Instantiate());
-        return attachment;
+        var shown = item.Instantiate<Node3D>();
+        if (placement is { } place)
+        {
+            shown.Transform = skeleton.GetBoneGlobalRest(index).AffineInverse() * place;
+        }
+
+        attachment.AddChild(shown);
+        _held.Add(attachment);
     }
 }

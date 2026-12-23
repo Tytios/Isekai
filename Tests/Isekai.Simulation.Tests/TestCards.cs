@@ -23,7 +23,7 @@ internal static class TestCards
 
     public static readonly CardDefinition PreparedBlow = new()
     {
-        Id = "prepared", Name = "Coup préparé", Cost = 6, EndsTurn = true,
+        Id = "prepared", Name = "Coup préparé", Cost = 6,
         Effects = new ICardEffect[] { new PrepareStrikeEffect(10) },
     };
 

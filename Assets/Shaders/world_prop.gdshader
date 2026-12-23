@@ -1,0 +1,55 @@
+// Décor du monde (arbres, rochers, herbes) : couleur unie de la palette, vent, brouillard de
+// guerre. Ce qui frôle la caméra se dissout ; le héros caché se voit en silhouette (silhouette.gdshader).
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley;
+
+#include "res://Assets/Shaders/world_fog.gdshaderinc"
+
+uniform vec3 tint : source_color = vec3(1.0);
+uniform vec3 glow : source_color = vec3(0.0);
+uniform float glow_energy = 0.0;
+uniform float surface_roughness = 1.0;
+// Balancement au vent, en mètres par mètre de hauteur.
+uniform float sway = 0.0;
+// Les herbes prennent l'éclairage du sol (normale vers le haut), sinon elles scintillent.
+uniform bool ground_lit = false;
+
+varying vec3 world_position;
+varying float shade;
+
+void vertex() {
+	vec3 origin = MODEL_MATRIX[3].xyz;
+	float height = length(MODEL_MATRIX[1].xyz) * max(VERTEX.y, 0.0);
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float gust = sin(TIME * 1.1 + origin.x * 0.21 + origin.z * 0.17) + 0.45 * sin(TIME * 2.7 + origin.x * 0.9);
+	world_position.xz += vec2(0.8, 0.45) * gust * height * sway;
+	VERTEX = (inverse(MODEL_MATRIX) * vec4(world_position, 1.0)).xyz;
+	if (ground_lit) {
+		NORMAL = normalize(inverse(mat3(MODEL_MATRIX)) * vec3(0.0, 1.0, 0.0));
+	}
+	// Chaque arbre a sa nuance, le pied des herbes est plus sombre que la pointe.
+	shade = 0.82 + 0.36 * fog_hash(origin.xz * 16.0);
+	shade *= ground_lit ? mix(0.55, 1.35, clamp(VERTEX.y * 2.2, 0.0, 1.0)) : 1.0;
+}
+
+void fragment() {
+	// La projection de l'ombre (orthogonale) ne doit pas être percée, sinon l'arbre perd son ombre.
+	if (PROJECTION_MATRIX[3][3] < 0.5) {
+		float hole = 1.0 - smoothstep(1.5, 5.5, length(VERTEX));
+		// Trame ordonnée : une transparence sans tri, compatible avec les ombres et le SSAO.
+		float dither = fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))));
+		if (hole > dither) {
+			discard;
+		}
+	}
+	vec3 albedo = tint * shade;
+	vec3 emission = glow * glow_energy;
+	fog_apply(fog_seen(world_position), albedo, emission);
+	ALBEDO = albedo;
+	EMISSION = emission;
+	ROUGHNESS = surface_roughness;
+	SPECULAR = 0.25;
+	if (!FRONT_FACING && !ground_lit) {
+		NORMAL = -NORMAL;
+	}
+}

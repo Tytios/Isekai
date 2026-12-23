@@ -63,6 +63,14 @@ Constat de l'auteur : le jeu est trop mou. Il manque de réponse immédiate, sur
   - Simulation : complète près des joueurs, statistique ailleurs.
 - À définir : taille d'un chunk, nombre de chunks chargés autour d'un joueur, statut des villes (chunks spéciaux ou scènes à part).
 
+### 5.1 Un monde sans tuiles, vivant jour et nuit (23/12/2026, demandé par l'auteur)
+
+- **Exploration sans dalles visibles** : un seul terrain continu, avec le brouillard de guerre. Les hexagones restent en coulisse (chunks, brouillard, repaires) et n'apparaissent qu'en combat.
+- **Caméra** plus basse et tournante, derrière l'épaule du groupe. Le héros caché derrière un mur ou un arbre se voit en silhouette bleue.
+- **Cycle jour-nuit** : ambiances dans `Data/atmosphere.tres` (lumière, brume, étalonnage). À la tombée du jour, lampadaires, fenêtres et lanterne du héros s'allument, feux follets et lucioles apparaissent.
+- **Commandes** : déplacement au clavier (désactivable) ou au clic ; chaque touche se change dans les options ; AZERTY ou QWERTY détecté, et modifiable.
+- **L'équipement porté se voit** sur le personnage : rangé (fourreau, dos, carquois) en exploration, en main au combat, et en aperçu dans le sac.
+
 ## 6. Progression
 
 - Sans classe : toutes les compétences sont accessibles à tous.
@@ -158,7 +166,7 @@ Exemples de coûts :
 | Carte | Source | Coût | Effet |
 |---|---|---|---|
 | Coup droit | Épée | 4 PD | Dégâts faibles, corps à corps |
-| Coup préparé | Épée | 6 PD, termine le tour | Se déclenche au tour suivant, environ ×2,5 les dégâts d'un coup simple. Visible par l'ennemi, qui peut réagir |
+| Coup préparé | Épée | 6 PD (le reste des PD sert encore) | Un seul à la fois. Se déclenche au tour suivant, environ ×2,5 les dégâts d'un coup simple. Visible par l'ennemi, qui peut réagir |
 | Parade | Bouclier | à définir | Réduit ou annule la prochaine attaque reçue |
 | Crachat (statut) | Slime | 2 PD pour la retirer | Déplacement 2× plus cher tant qu'elle est en main |
 | Épuisement (statut) | Fatigue forte | à définir | Occupe une place en main |
@@ -344,6 +352,19 @@ Objectif : des monstres qui ne sont pas de simples sacs à PV qui foncent en lig
 - Les monstres utilisent le même système de cartes, de PD, de moral et de fuite que le joueur. Les cartes de compétence rares qu'ils lâchent sont des techniques qu'on les a vus utiliser.
 - Hors combat : écologie du monde (prédateurs et proies, migrations, nids, territoires), simulée par le serveur. Perception (vue, ouïe) pour l'aggro et l'embuscade. Les monstres trop faibles évitent les joueurs trop forts ; un monstre dont le joueur a fui reste en alerte et peut le poursuivre.
 
+### 9.1 Sprint, détection et poursuite (23/12/2026, demandé par l'auteur)
+
+Inspiration Wartales : l'exploration devient un jeu d'approche. **Le combat s'engage au contact**, plus à distance ni en changeant de dalle.
+
+- **Sprint** (Maj par défaut) : 1,7 fois la marche, environ 6 secondes de souffle, 8 pour le retrouver. À bout de souffle, il faut en récupérer un tiers avant de repartir. 1 point d'endurance toutes les 3 secondes ; souffle deux fois plus court en fatigue forte, pas de sprint épuisé. Le groupe qui escorte suit. Réglages : `Data/fatigue_rules.tres`.
+- **Détection** : chaque espèce a une portée et un angle de vue, une ouïe et une mémoire. Dans son dos, elle n'entend qu'un marcheur tout proche, mais une course s'entend 2,5 fois plus loin. Bosquets et collines cachent ; la nuit raccourcit la vue.
+- **Signes** : cône de vision au sol (bleu, puis doré), « ? » quand elle se méfie, « ! » quand elle a repéré le héros. Elle prévient les siens à moins de 15 m.
+- **Trois caractères** : *agressif* (charge et poursuit), *craintif* (détale plus vite qu'un sprint), *paisible* (ignore). Un monstre bien plus faible que le héros devient craintif.
+- **Semer un poursuivant** : le distancer jusqu'à ce qu'il perde la trace, ou rejoindre un camp ou un village.
+- **Initiative** : surprendre une créature fait jouer le héros en premier. Rattrapé de dos ou à l'arrêt, c'est elle qui commence.
+- **Cerf de brume** (`mist_stag`) : première proie craintive. Seule une marche dans son angle mort permet de l'attraper. Il lâche du bois de brume, bien payé, et cherche à fuir pendant le combat.
+- Règles : `World/Stalking.cs` et `Progression/Breath.cs`. Pas encore : l'invité d'une partie à deux n'est pas traqué ainsi.
+
 ## 10. Guilde d'aventuriers (premier prototype en place)
 
 Grandes lignes posées, détails à venir.
@@ -384,7 +405,8 @@ Les lieux habités ne sont plus une simple interface : on y entre et on s'y prom
   - Interactions (E, ou clic dessus) : tableau de la guilde, étal du marchand, porte de l'auberge, mannequin d'entraînement, habitants (réplique selon le contexte). La touche E ne tourne plus la caméra dans le hameau.
   - Les habitants suivent leur emploi du temps à pied et rentrent chez eux (trois maisons) ; la nuit, le hameau se vide.
   - Modèles : bâtiments low poly générés par `Tools/blender/generer_decor.py` (en attendant ceux de l'auteur).
-  - Pas encore : intérieurs (auberge), éclairage de nuit, plusieurs hameaux, l'invité de la partie à deux dans le hameau (le monde de l'hôte reste figé pendant sa visite).
+  - **Révision du 23/12/2026** : le hameau fait partie du monde, sans changement de scène ni masquage ; on y entre et on en sort en marchant. Allée centrale pavée et dégagée, étals le long de l'allée, maisons en rues serrées.
+  - Pas encore : intérieurs (auberge), plusieurs hameaux, l'invité de la partie à deux dans le hameau (le monde de l'hôte reste figé pendant sa visite).
 
 ## 12. Multijoueur et monde persistant
 

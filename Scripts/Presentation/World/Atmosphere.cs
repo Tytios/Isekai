@@ -1,0 +1,228 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Isekai.Core;
+using Isekai.Data;
+using Isekai.Simulation.World;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>
+/// L'air du monde : heure du jour, soleil et lune, brume, lampadaires et fenêtres qui s'allument
+/// le soir, lucioles, et étalonnage de l'image. Les ambiances sont des données
+/// (<see cref="AtmosphereResource"/>).
+/// </summary>
+public partial class Atmosphere : Node3D
+{
+    private readonly List<LampView> _lamps = new();
+    private readonly Dictionary<BaseMaterial3D, float> _windows = new();
+    private AtmosphereResource _data = null!;
+    private Environment _environment = null!;
+    private ProceduralSkyMaterial _sky = null!;
+    private DirectionalLight3D _sun = null!;
+    private ShaderMaterial _grade = null!;
+    private GpuParticles3D _fireflies = null!;
+    private OmniLight3D _heroLight = null!;
+    private float _combat;
+
+    /// <summary>En combat, la nuit reste lisible : lumière d'ambiance relevée.</summary>
+    public bool InCombat { get; set; }
+
+    /// <summary>Lucioles et lanterne suivent ce point (le héros).</summary>
+    public Node3D? Focus { get; set; }
+
+    /// <summary>Ambiance du moment.</summary>
+    public SkyMoodResource Mood { get; private set; } = new();
+
+    /// <summary>Obscurité, de 0 (plein jour) à 1 (nuit noire) : les lampes en sont la mesure.</summary>
+    public float Darkness => Mood.Lamps;
+
+    public static Atmosphere Create(AtmosphereResource data, WorldEnvironment environment, DirectionalLight3D sun)
+    {
+        var atmosphere = new Atmosphere { Name = "Atmosphere", _data = data, _sun = sun, _environment = environment.Environment };
+        atmosphere.SetUpEnvironment();
+        return atmosphere;
+    }
+
+    public void AddLamp(LampView lamp)
+    {
+        lamp.Setup(_data);
+        _lamps.Add(lamp);
+        lamp.TreeExiting += () => _lamps.Remove(lamp);
+    }
+
+    /// <summary>Retient les vitres et lanternes (matière « lueur ») de ces modèles : elles brillent la nuit.</summary>
+    public void AdoptWindows(Node root)
+    {
+        foreach (MeshInstance3D mesh in root.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+        {
+            for (int i = 0; i < (mesh.Mesh?.GetSurfaceCount() ?? 0); i++)
+            {
+                if (mesh.Mesh!.SurfaceGetMaterial(i) is BaseMaterial3D { ResourceName: "lueur" } glass)
+                {
+                    _windows.TryAdd(glass, glass.EmissionEnergyMultiplier);
+                }
+            }
+        }
+    }
+
+    /// <summary>Met le monde à l'heure (0 à 24).</summary>
+    public void SetHour(double hour, float delta)
+    {
+        if (_data.Moods.Count == 0)
+        {
+            return;
+        }
+
+        (int from, int to, float blend) = DayCycle.Locate(_data.Moods.Select(m => m.Hour).ToList(), hour);
+        Mood = _data.Moods[from].Blend(_data.Moods[to], blend);
+        _combat = Mathf.MoveToward(_combat, InCombat ? 1f : 0f, delta * 2f);
+
+        (float course, bool isSun) = DayCycle.Course(hour);
+        // L'astre passe d'est en ouest ; près de l'horizon il faiblit, ce qui cache le relais soleil-lune.
+        float height = Mathf.Sin(course * Mathf.Pi);
+        _sun.Rotation = new Vector3(-Mathf.DegToRad(Mathf.Lerp(24f, 58f, height)), Mathf.DegToRad(Mathf.Lerp(-75f, 75f, course) + (isSun ? 35f : 80f)), 0f);
+        _sun.LightColor = Mood.LightColor;
+        _sun.LightEnergy = Mood.LightEnergy * Mathf.SmoothStep(0f, 0.14f, height);
+
+        _environment.AmbientLightColor = Mood.AmbientColor.Lerp(new Color(0.42f, 0.47f, 0.60f), _combat * Mood.Lamps * 0.75f);
+        _environment.AmbientLightEnergy = Mathf.Lerp(Mood.AmbientEnergy, Mathf.Max(Mood.AmbientEnergy, _data.CombatAmbientFloor), _combat);
+        _environment.TonemapExposure = Mood.Exposure * Mathf.Lerp(1f, 1.3f, _combat * Mood.Lamps);
+        _environment.FogLightColor = Mood.MistColor;
+        _environment.FogDensity = Mood.MistDensity * Mathf.Lerp(1f, 0.35f, _combat);
+        _environment.VolumetricFogAlbedo = Mood.MistColor.Lerp(Colors.White, 0.25f);
+        _environment.VolumetricFogDensity = Mood.MistDensity * Mathf.Lerp(0.75f, 0.3f, _combat);
+        _sky.SkyTopColor = Mood.SkyTop;
+        _sky.SkyHorizonColor = Mood.SkyHorizon;
+        _sky.GroundHorizonColor = Mood.SkyHorizon;
+        _sky.GroundBottomColor = Mood.MistColor;
+        _grade.SetShaderParameter("shadow_tint", new Vector3(Mood.ShadowTint.R, Mood.ShadowTint.G, Mood.ShadowTint.B));
+        _grade.SetShaderParameter("highlight_tint", new Vector3(Mood.HighlightTint.R, Mood.HighlightTint.G, Mood.HighlightTint.B));
+
+        foreach (LampView lamp in _lamps)
+        {
+            lamp.SetLit(Mood.Lamps);
+        }
+
+        foreach ((BaseMaterial3D glass, float energy) in _windows)
+        {
+            glass.EmissionEnergyMultiplier = energy * Mathf.Lerp(0.12f, 2.6f, Mood.Lamps);
+        }
+
+        bool outside = !InCombat && Focus is not null;
+        _fireflies.Emitting = outside && Mood.Fireflies > 0.1f;
+        _fireflies.AmountRatio = Mathf.Clamp(Mood.Fireflies, 0.05f, 1f);
+        _heroLight.Visible = outside && Mood.Lamps > 0.02f;
+        _heroLight.LightEnergy = 1.7f * Mood.Lamps;
+        if (Focus is not null && IsInstanceValid(Focus))
+        {
+            _fireflies.GlobalPosition = Focus.GlobalPosition + Vector3.Up * 1.4f;
+            _heroLight.GlobalPosition = Focus.GlobalPosition + new Vector3(0.5f, 1.9f, 0.5f);
+        }
+    }
+
+    private void SetUpEnvironment()
+    {
+        _sky = (ProceduralSkyMaterial)_environment.Sky.SkyMaterial;
+        _sky.SunAngleMax = 6f;
+        _environment.AmbientLightSource = Environment.AmbientSource.Color;
+        _environment.ReflectedLightSource = Environment.ReflectionSource.Sky;
+        // AgX garde des couleurs crédibles dans les fortes lumières (torches, magie) au lieu de les délaver.
+        _environment.TonemapMode = Environment.ToneMapper.Agx;
+        _environment.TonemapWhite = 6f;
+        _environment.SsaoEnabled = true;
+        _environment.SsaoRadius = 1.6f;
+        _environment.SsaoIntensity = 2.6f;
+        _environment.SsaoLightAffect = 0.15f;
+        _environment.SsilEnabled = true;
+        _environment.SsilIntensity = 0.7f;
+        _environment.GlowEnabled = true;
+        _environment.GlowIntensity = 0.55f;
+        _environment.GlowStrength = 1.0f;
+        _environment.GlowBloom = 0.02f;
+        _environment.GlowHdrThreshold = 1.0f;
+        _environment.GlowBlendMode = Environment.GlowBlendModeEnum.Screen;
+        _environment.FogEnabled = true;
+        _environment.FogSunScatter = 0.12f;
+        _environment.VolumetricFogEnabled = true;
+        _environment.VolumetricFogLength = 70f;
+        _environment.VolumetricFogAnisotropy = 0.45f;
+        _environment.VolumetricFogAmbientInject = 0.25f;
+        _environment.AdjustmentEnabled = false;
+
+        _sun.ShadowEnabled = true;
+        _sun.ShadowBlur = 1.3f;
+        // Pénombre fixe : l'ombre à taille variable (angle du soleil) crénelait sous les avant-toits.
+        _sun.LightAngularDistance = 0f;
+        _sun.ShadowNormalBias = 1.2f;
+        _sun.DirectionalShadowMaxDistance = 70f;
+        _sun.DirectionalShadowBlendSplits = true;
+
+        // Étalonnage : une couche entre la 3D et l'interface, qui reste nette et fidèle à la charte.
+        var layer = new CanvasLayer { Name = "Grade", Layer = -1 };
+        AddChild(layer);
+        _grade = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/post_grade.gdshader") };
+        var screen = new ColorRect { Material = _grade, MouseFilter = Control.MouseFilterEnum.Ignore };
+        screen.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(screen);
+
+        _heroLight = new OmniLight3D { Name = "HeroLantern", LightColor = _data.LampColor, OmniRange = 9f, OmniAttenuation = 1.4f, ShadowEnabled = false, LightVolumetricFogEnergy = 0.4f };
+        AddChild(_heroLight);
+        BuildFireflies();
+    }
+
+    private void BuildFireflies()
+    {
+        var motion = new ParticleProcessMaterial
+        {
+            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box,
+            EmissionBoxExtents = new Vector3(20f, 1.2f, 20f),
+            Gravity = Vector3.Zero,
+            InitialVelocityMin = 0.1f,
+            InitialVelocityMax = 0.35f,
+            Spread = 180f,
+            TurbulenceEnabled = true,
+            TurbulenceNoiseStrength = 0.6f,
+            TurbulenceNoiseScale = 2.2f,
+            ScaleMin = 0.6f,
+            ScaleMax = 1.3f,
+        };
+        // Clignotement lent : chaque luciole s'allume et s'éteint deux fois dans sa vie.
+        var blink = new Curve();
+        foreach ((float at, float value) in new[] { (0f, 0f), (0.15f, 1f), (0.35f, 0.15f), (0.55f, 0.9f), (0.8f, 0.4f), (1f, 0f) })
+        {
+            blink.AddPoint(new Vector2(at, value));
+        }
+
+        motion.ScaleCurve = new CurveTexture { Curve = blink };
+        _fireflies = new GpuParticles3D
+        {
+            Name = "Fireflies",
+            Amount = 90,
+            Lifetime = 7f,
+            Preprocess = 5f,
+            LocalCoords = false,
+            ProcessMaterial = motion,
+            VisibilityAabb = new Aabb(new Vector3(-26f, -4f, -26f), new Vector3(52f, 9f, 52f)),
+            DrawPass1 = new QuadMesh { Size = new Vector2(0.09f, 0.09f), Material = GlowMaterial(new Color(0.80f, 1f, 0.35f), 5f) },
+        };
+        AddChild(_fireflies);
+    }
+
+    /// <summary>Point lumineux toujours tourné vers la caméra, rond et doux.</summary>
+    public static StandardMaterial3D GlowMaterial(Color color, float energy)
+    {
+        var gradient = new Gradient { Colors = new[] { Colors.White, new Color(1f, 1f, 1f, 0f) }, Offsets = new[] { 0.12f, 1f } };
+        return new StandardMaterial3D
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            BlendMode = BaseMaterial3D.BlendModeEnum.Add,
+            BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles,
+            BillboardKeepScale = true,
+            AlbedoColor = color * energy,
+            AlbedoTexture = new GradientTexture2D { Gradient = gradient, Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(0.5f, 0f), Width = 64, Height = 64 },
+            DisableReceiveShadows = true,
+        };
+    }
+}

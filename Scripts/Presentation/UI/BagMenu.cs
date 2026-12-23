@@ -24,6 +24,10 @@ public partial class BagMenu : CanvasLayer
     private Func<IReadOnlyList<BagWeapon>> _weapons = () => Array.Empty<BagWeapon>();
     private Func<string, string> _equip = _ => string.Empty;
     private Func<string> _unequipOffHand = () => string.Empty;
+    private VBoxContainer _portraitSlot = null!;
+    private HeroPreview? _preview;
+    private UnitVisualResource? _hero;
+    private Func<IEnumerable<HeldItemResource>> _worn = Array.Empty<HeldItemResource>;
     private VBoxContainer _list = null!;
     private Label _header = null!;
     private Label _message = null!;
@@ -45,18 +49,25 @@ public partial class BagMenu : CanvasLayer
         center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(center);
 
-        var window = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(860, 700) };
+        var window = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(1160, 780) };
         center.AddChild(window);
 
-        var box = new VBoxContainer();
+        var outer = new VBoxContainer();
+        outer.AddThemeConstantOverride("separation", 12);
+        window.AddChild(outer);
+        outer.AddChild(new MenuBanner("banner_bag", "SAC", 104f, 0.72f));
+        var columns = new HBoxContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        columns.AddThemeConstantOverride("separation", 26);
+        outer.AddChild(columns);
+        _portraitSlot = new VBoxContainer { CustomMinimumSize = new Vector2(300, 0) };
+        columns.AddChild(_portraitSlot);
+        var box = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         box.AddThemeConstantOverride("separation", 12);
-        window.AddChild(box);
-        box.AddChild(new Label { Text = "[ SAC ]", ThemeTypeVariation = "HeaderLabel", HorizontalAlignment = HorizontalAlignment.Center });
-        box.AddChild(new HSeparator());
+        columns.AddChild(box);
         _header = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center };
         box.AddChild(_header);
 
-        var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
         _list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _list.AddThemeConstantOverride("separation", 8);
         scroll.AddChild(_list);
@@ -65,9 +76,11 @@ public partial class BagMenu : CanvasLayer
         _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, Modulate = new Color(1f, 0.82f, 0.35f), AutowrapMode = TextServer.AutowrapMode.WordSmart };
         box.AddChild(_message);
 
-        var close = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), FocusMode = Control.FocusModeEnum.None, SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        var close = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         close.Pressed += Close;
         box.AddChild(close);
+        WindowDressing.Dress(window);
+        AddChild(new MenuFocus(window));
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -77,6 +90,13 @@ public partial class BagMenu : CanvasLayer
             Close();
             GetViewport().SetInputAsHandled();
         }
+    }
+
+    /// <summary>Montre le héros en pied à côté du sac, avec ce qu'il porte.</summary>
+    public void ShowHero(UnitVisualResource visual, Func<IEnumerable<HeldItemResource>> worn)
+    {
+        _worn = worn;
+        _hero = visual;
     }
 
     /// <param name="inventory">Le sac.</param>
@@ -97,6 +117,13 @@ public partial class BagMenu : CanvasLayer
         _summary = summary;
         _message.Text = string.Empty;
         Visible = true;
+        if (_hero is not null && _preview is null)
+        {
+            // Le modèle n'existe que le temps de la fenêtre : rien à animer ni à garder ensuite.
+            _preview = new HeroPreview(_hero) { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+            _portraitSlot.AddChild(_preview);
+        }
+
         Game.Instance.Audio.PlayUi(UiSound.Notice);
         Refresh();
     }
@@ -110,19 +137,22 @@ public partial class BagMenu : CanvasLayer
 
         Game.Instance.Audio.PlayUi(UiSound.Cancel);
         Visible = false;
+        _preview?.QueueFree();
+        _preview = null;
         Closed?.Invoke();
     }
 
     private void Refresh()
     {
         _header.Text = _summary();
+        _preview?.Wear(_worn());
         foreach (Node child in _list.GetChildren())
         {
             child.QueueFree();
         }
 
         BuildEquipment();
-        _list.AddChild(new Label { Text = "OBJETS", ThemeTypeVariation = "MutedLabel" });
+        _list.AddChild(new SectionTitle("OBJETS"));
         if (_inventory.Items.Count == 0)
         {
             _list.AddChild(new Label { Text = "Ton sac est vide.", ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center });
@@ -132,7 +162,7 @@ public partial class BagMenu : CanvasLayer
         foreach ((string id, int count) in _inventory.Items)
         {
             _items.TryGetValue(id, out ItemResource? item);
-            var panel = new PanelContainer();
+            var panel = new PanelContainer { ThemeTypeVariation = "Row" };
             var row = new HBoxContainer();
             row.AddThemeConstantOverride("separation", 14);
             panel.AddChild(row);
@@ -151,13 +181,13 @@ public partial class BagMenu : CanvasLayer
             texts.AddChild(new Label { Text = $"{item?.Name ?? id} ×{count}", ThemeTypeVariation = "NoticeLabel" });
             if (item is not null)
             {
-                texts.AddChild(new Label { Text = item.Description, ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(480, 0) });
+                texts.AddChild(new Label { Text = item.Description, ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(400, 0) });
             }
 
             row.AddChild(texts);
             if (item?.ToUse().IsUsable == true)
             {
-                var use = new Button { Text = "UTILISER", FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(150, 0), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+                var use = new Button { Text = "UTILISER", CustomMinimumSize = new Vector2(150, 0), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
                 use.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
                 use.Pressed += () =>
                 {
@@ -182,22 +212,28 @@ public partial class BagMenu : CanvasLayer
             return;
         }
 
-        _list.AddChild(new Label { Text = "ÉQUIPEMENT  ·  changer d'arme rend « mortes » les cartes de l'autre jusqu'au prochain feu de camp", ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart });
+        _list.AddChild(new SectionTitle("ÉQUIPEMENT"));
+        _list.AddChild(new Label { Text = "Changer d'arme rend « mortes » les cartes de l'autre jusqu'au prochain feu de camp", ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart });
         foreach (BagWeapon weapon in weapons)
         {
-            var panel = new PanelContainer();
+            var panel = new PanelContainer { ThemeTypeVariation = weapon.Equipped ? "ActiveRow" : "Row" };
             var row = new HBoxContainer();
             row.AddThemeConstantOverride("separation", 14);
             panel.AddChild(row);
+            if (weapon.Icon is { } icon)
+            {
+                row.AddChild(new TextureRect { Texture = icon, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, CustomMinimumSize = new Vector2(64, 64) });
+            }
+
             var texts = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
             texts.AddChild(new Label { Text = weapon.Name + (weapon.Equipped ? "   ·   PORTÉ" : string.Empty), ThemeTypeVariation = "NoticeLabel" });
-            texts.AddChild(new Label { Text = weapon.Description, ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(480, 0) });
+            texts.AddChild(new Label { Text = weapon.Description, ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(400, 0) });
             row.AddChild(texts);
 
             string label = weapon.Equipped ? (weapon.IsOffHand ? "RANGER" : string.Empty) : "PORTER";
             if (label.Length > 0)
             {
-                var button = new Button { Text = label, FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(150, 0), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+                var button = new Button { Text = label, CustomMinimumSize = new Vector2(150, 0), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
                 string id = weapon.Id;
                 bool unequip = weapon.Equipped;
                 button.Pressed += () =>

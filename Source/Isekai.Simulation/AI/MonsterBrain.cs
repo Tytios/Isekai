@@ -20,10 +20,15 @@ namespace Isekai.Simulation.AI;
 /// Priorités, dans l'ordre :
 /// 1. blessé selon son profil → fuir (rejoindre une sortie, sinon s'éloigner) ;
 /// 2. instinct (loup seul) et visé par un coup préparé → sortir de sa portée (il est visible) ;
-/// 2 bis. slime, ou loup en meute → aller au contact (en meute : prendre la cible en tenaille) ;
-/// 3. une carte utile est jouable tout de suite → la meilleure ;
-/// 4. une carte deviendrait jouable après un déplacement → s'approcher juste assez ;
-/// 5. sinon se rapprocher de l'ennemi le plus proche, ou finir le tour.
+/// 3. sinon, composer le meilleur tour possible (<see cref="PlanTurn"/>) : des cartes d'où il est,
+///    un déplacement, puis des cartes depuis la case d'arrivée.
+/// </para>
+/// <para>
+/// Pourquoi raisonner sur tout le tour ? Choisir « la meilleure carte » puis « la meilleure case »
+/// séparément faisait tourner le slime en rond : il reculait pour cracher, puis revenait au
+/// contact sans avoir craché. Ici, un déplacement n'est retenu que s'il rapporte quelque chose.
+/// </para>
+/// <para>
 /// L'IA n'utilise que les règles publiques de la session : elle ne triche pas.
 /// </para>
 /// </remarks>
@@ -53,39 +58,13 @@ public static class MonsterBrain
             return flight;
         }
 
-        // Comportement selon le type (AiProfile) : le loup seul esquive d'instinct ; en meute,
-        // il encercle ; le slime fonce au contact.
-        bool inPack = InPack(combat, self);
-        if (((self.Ai is { Instinct: true } && !inPack) || self.Ai is { WaryOfPreparedStrikes: true }) && DecideDodge(combat, self, reachable) is { } dodge)
+        // Le loup seul esquive d'instinct ; le slime et la meute, non.
+        if (((self.Ai is { Instinct: true } && !InPack(combat, self)) || self.Ai is { WaryOfPreparedStrikes: true }) && DecideDodge(combat, self, reachable) is { } dodge)
         {
             return dodge;
         }
 
-        if ((self.Ai is { SeeksContact: true } || inPack) && DecideContact(combat, self, reachable, nearest) is { } contact)
-        {
-            return contact;
-        }
-
-        if (BestPlayableCard(combat, self) is { } play)
-        {
-            return play;
-        }
-
-        if (DecideApproachForCard(combat, self, reachable) is { } approach)
-        {
-            return approach;
-        }
-
-        // Se rapprocher, sans gaspiller de pas si ça ne rapproche pas.
-        int currentDistance = self.Position.DistanceTo(nearest.Position);
-        HexCoord? closer = reachable.Keys
-            .Where(c => c.DistanceTo(nearest.Position) < currentDistance)
-            .OrderBy(c => c.DistanceTo(nearest.Position))
-            .ThenBy(c => reachable[c])
-            .Cast<HexCoord?>()
-            .FirstOrDefault();
-
-        return closer is { } cell ? CombatDecision.MoveTo(cell) : CombatDecision.End;
+        return PlanTurn(combat, self, reachable, nearest);
     }
 
     /// <summary>
@@ -181,35 +160,170 @@ public static class MonsterBrain
     private static IEnumerable<Combatant> Allies(CombatSession combat, Combatant self)
         => combat.Combatants.Where(c => c != self && c.IsActive && c.Team == self.Team);
 
+    // Poids du plan de tour. L'unité est le dixième de point de carte (une carte à 3 dégâts vaut 30).
+    private const int CardWeight = 10;
+    private const int ClosenessWeight = 3;
+    private const int ContactWeight = 15;
+    private const int FlankWeight = 10;
+
+    /// <summary>Une carte envisagée : sa valeur et sa cible depuis une case donnée.</summary>
+    private readonly record struct CardOption(int Value, int RepeatValue, Combatant? Target);
+
     /// <summary>
-    /// Aller au contact de la cible. En meute, la case choisie prend la cible en tenaille : à
-    /// l'opposé d'un allié déjà au contact, et loin des autres alliés, pour l'encercler.
-    /// Renvoie <c>null</c> si le monstre est déjà au contact ou ne peut pas l'atteindre ce tour.
+    /// Compose le meilleur tour (cartes d'ici, déplacement, cartes de là-bas) et en renvoie la
+    /// première action. Le reste est recalculé après chaque action, avec le même résultat.
     /// </summary>
-    private static CombatDecision? DecideContact(CombatSession combat, Combatant self, Dictionary<HexCoord, int> reachable, Combatant target)
+    /// <remarks>
+    /// Recherche complète : au plus 6 cartes, chacune « jouée avant », « jouée après » ou « gardée »,
+    /// pour chaque case atteignable. La limite de PD coupe presque toutes les branches.
+    /// </remarks>
+    private static CombatDecision PlanTurn(CombatSession combat, Combatant self, Dictionary<HexCoord, int> reachable, Combatant nearest)
     {
-        if (self.Position.DistanceTo(target.Position) <= 1)
+        List<CardInstance> hand = self.Cards.Hand.ToList();
+        int[] costs = hand.Select(c => combat.CardCost(self, c)).ToArray();
+        CardOption[] here = hand.Select(c => BestOption(combat, self, c.Definition, self.Position, moved: false)).ToArray();
+        var there = new CardOption[hand.Count];
+
+        // Rester sur place est le premier plan examiné : à valeur égale, on ne bouge pas.
+        (int Value, HexCoord Cell, int FirstCard) best = (int.MinValue, self.Position, -1);
+        foreach ((HexCoord cell, int steps) in reachable.OrderBy(kv => kv.Value).ThenBy(kv => kv.Key.Q).ThenBy(kv => kv.Key.R))
         {
-            return null;
+            bool moves = cell != self.Position;
+            if (moves && combat.IsOccupied(cell, self))
+            {
+                continue;
+            }
+
+            int budget = self.DecisionPoints - (moves ? combat.MoveCost(self, steps) : 0);
+            if (budget < 0)
+            {
+                continue;
+            }
+
+            for (int i = 0; i < hand.Count; i++)
+            {
+                there[i] = moves ? BestOption(combat, self, hand[i].Definition, cell, moved: true) : default;
+            }
+
+            int place = PlaceValue(combat, self, cell, nearest) - steps;
+            Search(0, budget, place, -1, 0);
+
+            // Essaie chaque carte : gardée, jouée avant de bouger, jouée après.
+            void Search(int index, int left, int value, int first, int used)
+            {
+                if (index == hand.Count)
+                {
+                    if (value > best.Value)
+                    {
+                        best = (value, cell, first);
+                    }
+
+                    return;
+                }
+
+                Search(index + 1, left, value, first, used);
+                if (costs[index] > left)
+                {
+                    return;
+                }
+
+                // Un second exemplaire du même statut n'apporte plus que ses dégâts.
+                bool repeated = false;
+                for (int j = 0; j < index; j++)
+                {
+                    repeated |= (used & (1 << j)) != 0 && hand[j].Definition == hand[index].Definition;
+                }
+
+                int now = repeated ? here[index].RepeatValue : here[index].Value;
+                if (now > 0)
+                {
+                    // Première action du plan : la carte la plus utile parmi celles jouées d'ici.
+                    bool leads = first < 0 || here[index].Value > here[first].Value;
+                    Search(index + 1, left - costs[index], value + now, leads ? index : first, used | (1 << index));
+                }
+
+                int later = repeated ? there[index].RepeatValue : there[index].Value;
+                if (later > 0)
+                {
+                    Search(index + 1, left - costs[index], value + later, first, used | (1 << index));
+                }
+            }
         }
 
-        List<Combatant> allies = Allies(combat, self).ToList();
-        // Tenaille : 2 points si la case est pile à l'opposé d'un allié au contact, 1 si elle
-        // est de l'autre côté sans être en face.
-        int Flanks(HexCoord cell) => allies
-            .Where(a => a.Position.DistanceTo(target.Position) == 1)
-            .Sum(a => cell == target.Position * 2 - a.Position ? 2 : a.Position.DistanceTo(cell) == 2 ? 1 : 0);
-        int Crowding(HexCoord cell) => allies.Count(a => a.Position.DistanceTo(cell) <= 1);
+        if (best.FirstCard >= 0)
+        {
+            return CombatDecision.Play(hand[best.FirstCard], here[best.FirstCard].Target);
+        }
 
-        HexCoord? best = target.Position.Neighbors()
-            .Where(c => reachable.ContainsKey(c) && !combat.IsOccupied(c, self))
-            .OrderByDescending(Flanks)
-            .ThenBy(Crowding)
-            .ThenBy(c => reachable[c])
-            .Cast<HexCoord?>()
-            .FirstOrDefault();
+        return best.Cell != self.Position ? CombatDecision.MoveTo(best.Cell) : CombatDecision.End;
+    }
 
-        return best is { } cell ? CombatDecision.MoveTo(cell) : null;
+    /// <summary>Valeur d'une carte jouée depuis <paramref name="from"/>, sur sa meilleure cible.</summary>
+    private static CardOption BestOption(CombatSession combat, Combatant self, CardDefinition card, HexCoord from, bool moved)
+    {
+        if (card.Targeting != CardTargeting.Enemy)
+        {
+            // Parades et statuts : évalués sur place (le plan est refait après un déplacement).
+            int own = moved ? 0 : Score(combat, self, card, null) * CardWeight;
+            return new CardOption(own, own, null);
+        }
+
+        // Celui qui cherche le contact ne tire de loin que ce qu'il ne pourrait pas jouer au contact.
+        bool far = combat.EnemiesOf(self).All(e => e.Position.DistanceTo(from) > 1);
+        int patience = !moved && far && self.Ai is { SeeksContact: true } ? 5 : 0;
+        CardOption best = default;
+        foreach (Combatant enemy in combat.EnemiesOf(self))
+        {
+            if (!combat.CanTargetFrom(card, from, enemy))
+            {
+                continue;
+            }
+
+            int value = Score(combat, self, card, enemy) * CardWeight - patience;
+            if (value > best.Value)
+            {
+                best = new CardOption(value, Score(combat, self, card, enemy, countStatus: false) * CardWeight - patience, enemy);
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>
+    /// Valeur d'une case où finir le déplacement : près de l'ennemi, et au contact pour ceux qui
+    /// le cherchent. En meute, elle prend la cible en tenaille (à l'opposé d'un allié déjà au
+    /// contact) et évite de s'agglutiner.
+    /// </summary>
+    private static int PlaceValue(CombatSession combat, Combatant self, HexCoord cell, Combatant target)
+    {
+        int distance = cell.DistanceTo(target.Position);
+        int value = -distance * ClosenessWeight;
+        bool inPack = InPack(combat, self);
+        if (distance != 1 || !(inPack || self.Ai is { SeeksContact: true }))
+        {
+            return value;
+        }
+
+        value += ContactWeight;
+        if (inPack && self.Position.DistanceTo(target.Position) > 1)
+        {
+            // Seulement à l'arrivée au contact : les loups ne dansent pas autour de leur proie.
+            foreach (Combatant ally in Allies(combat, self))
+            {
+                if (ally.Position.DistanceTo(target.Position) == 1)
+                {
+                    value += cell == target.Position * 2 - ally.Position ? 2 * FlankWeight : ally.Position.DistanceTo(cell) == 2 ? FlankWeight : 0;
+                }
+
+                value -= ally.Position.DistanceTo(cell) <= 1 ? ClosenessWeight : 0;
+            }
+        }
+        else if (inPack)
+        {
+            value += cell == self.Position ? 2 * FlankWeight : 0;
+        }
+
+        return value;
     }
 
     /// <summary>
@@ -263,79 +377,17 @@ public static class MonsterBrain
     private static Combatant? PreparedThreat(CombatSession combat, Combatant self)
         => combat.EnemiesOf(self).FirstOrDefault(e => e.Prepared?.Target == self && combat.CanTargetFrom(e.Prepared.Card, e.Position, self));
 
-    private static CombatDecision? BestPlayableCard(CombatSession combat, Combatant self)
-    {
-        CombatDecision? best = null;
-        int bestScore = 0;
-
-        foreach (CardInstance card in self.Cards.Hand)
-        {
-            if (combat.CardCost(self, card) > self.DecisionPoints)
-            {
-                continue;
-            }
-
-            IEnumerable<Combatant?> targets = card.Definition.Targeting == CardTargeting.Enemy
-                ? combat.ValidTargets(self, card).Cast<Combatant?>()
-                : new Combatant?[] { null };
-
-            foreach (Combatant? target in targets)
-            {
-                int score = Score(combat, self, card.Definition, target);
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    best = CombatDecision.Play(card, target);
-                }
-            }
-        }
-
-        return best;
-    }
-
-    private static CombatDecision? DecideApproachForCard(CombatSession combat, Combatant self, Dictionary<HexCoord, int> reachable)
-    {
-        HexCoord? bestCell = null;
-        int bestScore = 0;
-        int bestSteps = int.MaxValue;
-
-        foreach (CardInstance card in self.Cards.Hand.Where(c => c.Definition.Targeting == CardTargeting.Enemy))
-        {
-            int cardCost = combat.CardCost(self, card);
-            foreach ((HexCoord cell, int steps) in reachable)
-            {
-                if (steps == 0 || combat.MoveCost(self, steps) + cardCost > self.DecisionPoints)
-                {
-                    continue;
-                }
-
-                foreach (Combatant enemy in combat.EnemiesOf(self))
-                {
-                    if (!combat.CanTargetFrom(card.Definition, cell, enemy))
-                    {
-                        continue;
-                    }
-
-                    int score = Score(combat, self, card.Definition, enemy);
-                    if (score > bestScore || (score == bestScore && score > 0 && steps < bestSteps))
-                    {
-                        bestScore = score;
-                        bestSteps = steps;
-                        bestCell = cell;
-                    }
-                }
-            }
-        }
-
-        return bestCell is { } destination ? CombatDecision.MoveTo(destination) : null;
-    }
-
-    private static int Score(CombatSession combat, Combatant self, CardDefinition card, Combatant? target)
+    private static int Score(CombatSession combat, Combatant self, CardDefinition card, Combatant? target, bool countStatus = true)
     {
         // Se débarrasser d'un statut encombrant est toujours un peu utile.
         int score = card.Kind == CardKind.Status ? 3 : 0;
         foreach (ICardEffect effect in card.Effects)
         {
+            if (!countStatus && effect is AddStatusCardEffect)
+            {
+                continue;
+            }
+
             int effectScore = effect.Score(combat, self, target);
             if (effectScore > 0 && effect is AddStatusCardEffect && !InPack(combat, self))
             {

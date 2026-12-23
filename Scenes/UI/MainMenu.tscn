@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/Presentation/UI/MainMenu.cs" id="1_menu"]
 [ext_resource type="Shader" path="res://Assets/UI/menu_background.gdshader" id="2_bg"]
-[ext_resource type="Texture2D" path="res://Assets/Textures/menu_background.png" id="3_art"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Menus/menu_background.png" id="3_art"]
 [ext_resource type="Resource" path="res://Data/credits.tres" id="4_credits"]
 
 [sub_resource type="ShaderMaterial" id="bg_material"]
@@ -30,7 +30,7 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="Illustration" type="TextureRect" parent="."]
-modulate = Color(1, 1, 1, 0.55)
+modulate = Color(1, 1, 1, 0.93)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -44,8 +44,8 @@ stretch_mode = 6
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchors_preset = -1
+anchor_right = 0.5
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -70,7 +70,7 @@ text = "PROTOTYPE  ·  NOM DE CODE"
 horizontal_alignment = 1
 
 [node name="Gap" type="Control" parent="Center/Layout"]
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 
 [node name="Window" type="PanelContainer" parent="Center/Layout"]
@@ -80,12 +80,12 @@ theme_type_variation = &"SystemWindow"
 
 [node name="Content" type="VBoxContainer" parent="Center/Layout/Window"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 9
 
 [node name="Header" type="Label" parent="Center/Layout/Window/Content"]
 layout_mode = 2
 theme_type_variation = &"HeaderLabel"
-text = "[ AVIS ]"
+text = "AVIS"
 horizontal_alignment = 1
 
 [node name="Separator" type="HSeparator" parent="Center/Layout/Window/Content"]
@@ -107,14 +107,14 @@ layout_mode = 2
 
 [node name="ContinueButton" type="Button" parent="Center/Layout/Window/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 tooltip_text = "Reprend la partie sauvegardée."
 text = "CONTINUER"
 
 [node name="PlayButton" type="Button" parent="Center/Layout/Window/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 tooltip_text = "Commence une nouvelle partie dans le bac à sable hexagonal.
 Elle remplacera la partie sauvegardée."
@@ -122,13 +122,13 @@ text = "NOUVELLE PARTIE"
 
 [node name="CreditsButton" type="Button" parent="Center/Layout/Window/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "CRÉDITS"
 
 [node name="QuitButton" type="Button" parent="Center/Layout/Window/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "QUITTER"
 

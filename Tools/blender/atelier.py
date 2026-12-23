@@ -17,19 +17,20 @@ FPS = 30
 # Couleurs : tissus et cuirs sombres, peaux naturelles ; l'accent lumineux est le « Bleu d'éveil »
 # de la charte (#3FA9FF), l'améthyste (#8A5CFF) étant réservée à ce qui est rare ou menaçant.
 PALETTE = {
-    "peau": (0.62, 0.36, 0.24), "peau_claire": (0.74, 0.48, 0.36), "peau_halee": (0.42, 0.22, 0.13),
+    "peau": (0.46, 0.26, 0.17), "peau_claire": (0.55, 0.35, 0.26), "peau_halee": (0.30, 0.145, 0.085),
     "bouche": (0.36, 0.15, 0.11), "oeil": (0.75, 0.78, 0.80), "nuit": (0.012, 0.016, 0.032),
-    "cheveux_bruns": (0.055, 0.030, 0.020), "cheveux_noirs": (0.014, 0.014, 0.024), "cheveux_blonds": (0.50, 0.31, 0.10),
-    "cheveux_argent": (0.55, 0.60, 0.70), "cheveux_roux": (0.30, 0.075, 0.025), "cheveux_gris": (0.26, 0.25, 0.25),
-    "cuir": (0.17, 0.085, 0.040), "cuir_sombre": (0.060, 0.034, 0.024), "cuir_clair": (0.33, 0.18, 0.08),
-    "tunique": (0.14, 0.070, 0.038), "lin": (0.42, 0.37, 0.28), "tablier": (0.60, 0.56, 0.48),
+    "cheveux_bruns": (0.055, 0.030, 0.020), "cheveux_noirs": (0.014, 0.014, 0.024), "cheveux_blonds": (0.30, 0.18, 0.065),
+    "cheveux_argent": (0.36, 0.39, 0.46), "cheveux_roux": (0.30, 0.075, 0.025), "cheveux_gris": (0.26, 0.25, 0.25),
+    "cuir": (0.115, 0.058, 0.030), "cuir_sombre": (0.060, 0.034, 0.024), "cuir_clair": (0.20, 0.110, 0.052),
+    "tunique": (0.082, 0.050, 0.034), "lin": (0.24, 0.205, 0.150), "tablier": (0.34, 0.30, 0.235),
     "marine": (0.022, 0.045, 0.120), "bleu_nuit": (0.012, 0.022, 0.060), "anthracite": (0.030, 0.034, 0.046),
-    "violet_sombre": (0.060, 0.028, 0.110), "vert_sombre": (0.030, 0.075, 0.048), "ocre": (0.36, 0.19, 0.045),
-    "bordeaux": (0.16, 0.022, 0.030), "fourrure": (0.17, 0.12, 0.085), "fourrure_claire": (0.36, 0.30, 0.24),
+    "violet_sombre": (0.060, 0.028, 0.110), "vert_sombre": (0.030, 0.075, 0.048), "ocre": (0.22, 0.120, 0.040),
+    "bordeaux": (0.16, 0.022, 0.030), "fourrure": (0.095, 0.068, 0.050), "fourrure_claire": (0.21, 0.17, 0.135),
     "acier": (0.36, 0.40, 0.47), "acier_sombre": (0.10, 0.115, 0.145), "or": (0.62, 0.40, 0.11), "bois": (0.20, 0.105, 0.045),
     "bois_clair": (0.36, 0.21, 0.09), "corde": (0.55, 0.48, 0.34),
     "mana": (0.05, 0.40, 1.00), "mana_violet": (0.26, 0.10, 1.00), "poison": (0.55, 0.08, 1.00), "braise": (1.0, 0.09, 0.05), "seve": (0.16, 1.00, 0.30),
     "loup": (0.075, 0.085, 0.110), "loup_clair": (0.20, 0.22, 0.27), "loup_noir": (0.018, 0.018, 0.028), "croc": (0.70, 0.66, 0.56),
+    "robe": (0.155, 0.125, 0.120), "robe_claire": (0.42, 0.40, 0.40),
     "gelee": (0.05, 0.36, 0.09), "gelee_claire": (0.30, 0.75, 0.22), "gelee_venin": (0.14, 0.03, 0.34), "gelee_venin_claire": (0.36, 0.14, 0.70),
 }
 EMISSION = {"mana": 2.2, "mana_violet": 2.6, "poison": 2.2, "seve": 1.8, "braise": 2.5}
@@ -105,6 +106,11 @@ class Mesh:
         (x0, y0, z0), (x1, y1, z1) = a, b
         self.solid([(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)],
                    [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], mat, w)
+
+    def plate(self, outline, peak, mat, w=None):
+        """Plaque bombée en pointe de diamant (muscle, armure) : contour, sommet vers l'extérieur, dos fermé."""
+        n = len(outline)
+        self.solid(list(outline) + [peak], [(i, (i + 1) % n, n) for i in range(n)] + [tuple(reversed(range(n)))], mat, w)
 
     def gem(self, center, rx, ry, rz, mat, w=None, sides=5):
         """Cristal : deux pointes et une ceinture."""

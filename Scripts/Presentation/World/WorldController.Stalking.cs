@@ -1,0 +1,351 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Isekai.Core;
+using Isekai.Data;
+using Isekai.Simulation.Hex;
+using Isekai.Simulation.Progression;
+using Isekai.Simulation.World;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>
+/// Sprint du héros, et traque en temps réel (notes de conception §9.1) : chaque créature proche voit,
+/// entend, se méfie, puis charge ou détale. Le combat commence au contact, plus à distance.
+/// </summary>
+/// <remarks>
+/// Les règles (vue, ouïe, vigilance, souffle) sont dans la simulation ; ici, on mesure les distances
+/// dans le monde, on déplace les corps et on montre la vigilance (cône au sol, « ? » puis « ! »).
+/// </remarks>
+public partial class WorldController
+{
+    /// <summary>Distance à laquelle on se touche : le combat s'engage.</summary>
+    private const float ContactReach = 1.8f;
+
+    /// <summary>Au-delà, une créature dort pour ce système (elle flâne de dalle en dalle).</summary>
+    private const float StalkRange = 60f;
+
+    /// <summary>Un congénère à cette distance entend l'alarme.</summary>
+    private const float PackReach = 15f;
+
+    private readonly Dictionary<int, Texture2D> _coneTextures = new();
+    private Breath _breath = null!;
+    private bool _sprinting;
+    private double _nextTiredWarnAt;
+    private float _calmFov;
+
+    /// <summary>Vitesse du héros à cet instant (fatigue, sprint).</summary>
+    private float HeroSpeed => WalkSpeed * _stamina.WalkSpeedMultiplier * (_sprinting ? _breath.Rules.SpeedMultiplier : 1f);
+
+    private HeroPace Pace => !HeroMoving ? HeroPace.Still : _sprinting ? HeroPace.Sprinting : HeroPace.Walking;
+
+    /// <summary>Souffle : consommé en courant, il revient dès qu'on ralentit. La vue s'élargit un peu.</summary>
+    private void TickSprint(float delta)
+    {
+        bool free = _combat is null && !MenuOpen;
+        int before = _stamina.Current;
+        _sprinting = _breath.Tick(free && Input.IsActionPressed(InputActions.Sprint) && _heroView.Speed > 0.5f, delta, _stamina);
+        if (_stamina.Current != before)
+        {
+            RefreshExplorationHud();
+        }
+
+        _hamlet?.SetWalkSpeed(HeroSpeed);
+        Hud.UpdateBreath(_breath.Level, _breath.Winded, free);
+        _calmFov = _calmFov > 0f ? _calmFov : Camera.Fov;
+        Camera.Fov = Mathf.Lerp(Camera.Fov, _calmFov + (_sprinting ? 7f : 0f), 1f - Mathf.Exp(-5f * delta));
+    }
+
+    // ───────────────────────────── Traque ─────────────────────────────
+
+    private void Stalk(float delta)
+    {
+        Vector3 hero = _heroView.GlobalPosition;
+        bool safe = InCampZone(_heroCell) || _time < _engageAllowedAt;
+        foreach (WorldMonster monster in _monsters.ToList())
+        {
+            Vector3 toHero = hero - monster.View.GlobalPosition;
+            toHero.Y = 0f;
+            float distance = toHero.Length();
+            if (monster.Busy || distance > StalkRange)
+            {
+                Calm(monster);
+                continue;
+            }
+
+            Temperament temper = TemperOf(monster);
+            bool spotted = monster.Awareness.Tick(safe ? 0f : NoticeRate(monster, toHero, distance), delta, monster.Data.Memory);
+            if (spotted)
+            {
+                Spot(monster, temper);
+            }
+
+            if (distance < ContactReach && !safe && Touch(monster, temper, toHero))
+            {
+                return;
+            }
+
+            if (monster.Awareness.Alerted && temper != Temperament.Placid && !(safe && temper == Temperament.Aggressive))
+            {
+                Run(monster, temper, toHero, distance, delta);
+            }
+            else if (monster.Hunting)
+            {
+                // Perdu de vue, ou réfugié au camp : elle renonce et reprend sa vie.
+                monster.Hunting = false;
+                monster.NextThinkAt = _time + 1.5;
+                Log.Info(LogCategory, $"{monster.DisplayName} renonce.");
+            }
+            else if (monster.Awareness.Suspicious && !monster.Hunting)
+            {
+                // Quelque chose a craqué : elle s'arrête et regarde par là.
+                monster.View.Halt();
+                monster.View.FaceTowards(hero);
+                monster.NextThinkAt = _time + 1.0;
+            }
+
+            ShowAwareness(monster, distance);
+        }
+    }
+
+    /// <summary>Un monstre bien plus faible que le héros craint tout, quel que soit son caractère.</summary>
+    private Temperament TemperOf(WorldMonster monster)
+        => ExplorationAi.Avoids(monster.Level, _progress.Level, monster.Data.AvoidLevelGap) ? Temperament.Timid : monster.Data.Temperament;
+
+    private float NoticeRate(WorldMonster monster, Vector3 toHero, float distance)
+    {
+        // Le héros vient de le fuir (§8.2) : il sait où il est.
+        if (_time < monster.AlertUntil)
+        {
+            return 2f;
+        }
+
+        // Chez lui, un monstre territorial (§9) sent venir l'intrus de tous côtés.
+        bool intruder = ExplorationAi.Defends(monster.Home, _heroCell, monster.Data.TerritoryRadius);
+        float angle = intruder ? 0f : Mathf.RadToDeg(Flat2(monster.View.Forward).AngleTo(Flat2(toHero)));
+        bool clear = HexPathfinder.HasLineOfSight(_map, monster.Cell, _heroCell);
+        return Stalking.NoticeRate(monster.Data.Senses, distance, Mathf.Abs(angle), Pace, clear, _atmosphere.Darkness);
+    }
+
+    /// <summary>Elle vient de repérer le héros : un cri, et toute la meute le sait.</summary>
+    private void Spot(WorldMonster monster, Temperament temper)
+    {
+        Log.Info(LogCategory, $"{monster.DisplayName} repère le héros ({temper}).");
+        if (temper == Temperament.Placid)
+        {
+            return;
+        }
+
+        Game.Instance.Audio.PlayUi(UiSound.Notice);
+        PopMark(monster);
+        foreach (WorldMonster friend in _monsters.Where(m => m != monster && !m.Busy && m.Data.Id == monster.Data.Id
+            && m.View.GlobalPosition.DistanceTo(monster.View.GlobalPosition) < PackReach))
+        {
+            if (friend.Awareness.Alert())
+            {
+                PopMark(friend);
+            }
+        }
+    }
+
+    /// <summary>Contact : attaque du héros, ou de la créature qui l'a rattrapé.</summary>
+    /// <returns>Vrai si un combat commence.</returns>
+    private bool Touch(WorldMonster monster, Temperament temper, Vector3 toHero)
+    {
+        bool hunted = monster.Awareness.Alerted && temper == Temperament.Aggressive;
+        float heading = HeroMoving ? Mathf.RadToDeg(Mathf.Abs(Flat2(_heroVelocity).AngleTo(Flat2(-toHero)))) : 180f;
+        bool wanted = _chased == monster || (HeroMoving && heading < 60f);
+        if (!hunted && !wanted)
+        {
+            return false;
+        }
+
+        if (!hunted && !_stamina.CanEngage)
+        {
+            if (_time >= _nextTiredWarnAt)
+            {
+                _nextTiredWarnAt = _time + 6.0;
+                Hud.Flash("ÉPUISÉ", "Trop épuisé pour attaquer.\nRepose-toi au feu de camp.");
+            }
+
+            return false;
+        }
+
+        // À lire avant le combat, qui efface sa vigilance.
+        bool noticed = monster.Awareness.Alerted;
+        bool first = (_chased == monster && !hunted) || Stalking.HeroStrikesFirst(hunted, Pace, heading);
+        Log.Info(LogCategory, $"Contact avec {monster.DisplayName} : {(first ? "le héros frappe le premier" : "rattrapé")}.");
+        if (!TryEngage(first, monster))
+        {
+            return false;
+        }
+
+        // On sait tout de suite pourquoi l'un ou l'autre commence.
+        if (!first)
+        {
+            Hud.Flash("RATTRAPÉ", $"{monster.DisplayName} frappe le premier.", 1.4);
+        }
+        else if (!noticed)
+        {
+            Hud.Flash("PAR SURPRISE", $"{monster.DisplayName} ne t'a pas vu venir : tu joues le premier.", 1.4);
+        }
+
+        return true;
+    }
+
+    /// <summary>Charge ou fuite, en ligne droite, en glissant le long des obstacles.</summary>
+    private void Run(WorldMonster monster, Temperament temper, Vector3 toHero, float distance, float delta)
+    {
+        if (!monster.Hunting)
+        {
+            monster.Hunting = true;
+            monster.View.Halt();
+        }
+
+        monster.ProwlTarget = null;
+        monster.NextThinkAt = _time + 1.0;
+        Vector3 way = toHero / Mathf.Max(0.01f, distance);
+        if (temper == Temperament.Timid)
+        {
+            way = -way;
+        }
+        else if (distance < ContactReach * 0.8f)
+        {
+            return;
+        }
+
+        // Élan : elle n'atteint pas sa pleine vitesse d'un coup.
+        monster.RunSpeed = Mathf.MoveToward(monster.RunSpeed, monster.Data.ChaseSpeed, monster.Data.ChaseSpeed * 1.6f * delta);
+        Vector3 from = monster.View.GlobalPosition;
+        foreach (float turn in new[] { 0f, 0.6f, -0.6f, 1.2f, -1.2f, 1.8f, -1.8f })
+        {
+            Vector3 step = way.Rotated(Vector3.Up, turn) * monster.RunSpeed * delta;
+            Vector3 to = SettleOnGround(from + step);
+            HexCoord cell = Grid.WorldToCell(to);
+            float moved = new Vector2(to.X - from.X, to.Z - from.Z).Length();
+            if (InCampZone(cell) || !CanStandAt(to) || moved < step.Length() * 0.3f)
+            {
+                continue;
+            }
+
+            monster.View.GlobalPosition = to;
+            monster.View.FaceTowards(to + step);
+            if (cell != monster.Cell)
+            {
+                monster.Cell = cell;
+                monster.View.Visible = _fog.IsVisible(cell);
+            }
+
+            return;
+        }
+    }
+
+    private static Vector2 Flat2(Vector3 v) => new(v.X, v.Z);
+
+    // ───────────────────────────── Ce que voit le joueur ─────────────────────────────
+
+    /// <summary>Oublie le héros et masque ses signes (loin, occupé, ou combat).</summary>
+    private static void Calm(WorldMonster monster)
+    {
+        monster.Awareness.Reset();
+        monster.Hunting = false;
+        monster.RunSpeed = 0f;
+        if (monster.Cone is not null)
+        {
+            monster.Cone.Visible = false;
+            monster.Mark!.Visible = false;
+        }
+    }
+
+    /// <summary>
+    /// Le cône au sol montre ce que la créature voit : on lit d'un coup d'œil son angle mort. Il vire
+    /// au doré quand elle se méfie, puis cède la place au « ! ».
+    /// </summary>
+    private void ShowAwareness(WorldMonster monster, float distance)
+    {
+        Senses senses = monster.Data.Senses;
+        float sight = senses.SightRange * Mathf.Lerp(1f, Stalking.NightSight, _atmosphere.Darkness);
+        if (!monster.Awareness.Alerted && !monster.Hunting)
+        {
+            monster.RunSpeed = 0f;
+        }
+
+        if (monster.Cone is null)
+        {
+            if (distance > sight + 12f)
+            {
+                return;
+            }
+
+            monster.Cone = new Decal
+            {
+                TextureAlbedo = ConeTexture(Mathf.RoundToInt(senses.SightHalfAngle)),
+                UpperFade = 0.05f,
+                LowerFade = 0.05f,
+                NormalFade = 0.3f,
+            };
+            monster.Mark = new Label3D
+            {
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+                FontSize = 110,
+                PixelSize = 0.0075f,
+                OutlineSize = 26,
+                OutlineModulate = new Color(0.02f, 0.03f, 0.07f),
+                NoDepthTest = true,
+                Position = Vector3.Up * (monster.Data.Visual!.LabelHeight + 0.55f),
+            };
+            monster.View.AddChild(monster.Cone);
+            monster.View.AddChild(monster.Mark);
+        }
+
+        float level = monster.Awareness.Level;
+        bool alerted = monster.Awareness.Alerted;
+        float near = Mathf.Clamp((sight + 12f - distance) / 6f, 0f, 1f);
+        Color calm = new(0.40f, 0.75f, 1f);
+        Color wary = new(1f, 0.76f, 0.30f);
+        monster.Cone.Visible = !alerted && near > 0f;
+        monster.Cone.Size = new Vector3(sight * 2f, 9f, sight * 2f);
+        monster.Cone.Modulate = calm.Lerp(wary, level) with { A = near * Mathf.Lerp(0.30f, 0.75f, level) };
+        monster.Mark!.Visible = level > 0.05f || alerted;
+        monster.Mark.Text = alerted ? "!" : "?";
+        monster.Mark.Modulate = alerted ? new Color(1f, 0.30f, 0.37f) : wary with { A = Mathf.Clamp(level * 1.6f, 0.2f, 1f) };
+    }
+
+    /// <summary>Le « ! » jaillit.</summary>
+    private void PopMark(WorldMonster monster)
+    {
+        if (monster.Mark is { } mark)
+        {
+            mark.Scale = Vector3.One * 2.2f;
+            mark.CreateTween().TweenProperty(mark, "scale", Vector3.One, 0.35).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        }
+    }
+
+    /// <summary>Éventail dégradé, plus net au bord ; une image par angle de vision.</summary>
+    private Texture2D ConeTexture(int halfAngle)
+    {
+        if (_coneTextures.TryGetValue(halfAngle, out Texture2D? known))
+        {
+            return known;
+        }
+
+        const int size = 256;
+        var image = Image.CreateEmpty(size, size, true, Image.Format.Rgba8);
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                // La créature est au centre et regarde vers le bas de l'image (+Z).
+                var at = new Vector2((x + 0.5f) / size - 0.5f, (y + 0.5f) / size - 0.5f) * 2f;
+                float radius = at.Length();
+                float angle = Mathf.RadToDeg(Mathf.Abs(Mathf.Atan2(at.X, at.Y)));
+                float inside = Mathf.Clamp((halfAngle - angle) * radius * 0.6f, 0f, 1f) * Mathf.Clamp((0.98f - radius) * 60f, 0f, 1f);
+                float rim = Mathf.Max(Mathf.Pow(radius, 14f), Mathf.Clamp(1f - ((halfAngle - angle) * radius * 0.35f), 0f, 1f) * 0.6f);
+                image.SetPixel(x, y, new Color(1f, 1f, 1f, inside * Mathf.Clamp(0.10f + (0.85f * rim), 0f, 1f) * Mathf.Clamp((radius - 0.05f) * 8f, 0f, 1f)));
+            }
+        }
+
+        image.GenerateMipmaps();
+        return _coneTextures[halfAngle] = ImageTexture.CreateFromImage(image);
+    }
+}

@@ -20,7 +20,7 @@ namespace Isekai.Presentation.UI;
 /// <para>
 /// Apparence : thème <c>Assets/UI/isekai_theme.tres</c> et fond animé
 /// <c>Assets/UI/menu_background.gdshader</c> (voir <c>Docs/charte-graphique.md</c>), sous une
-/// illustration à demi transparente (<c>Assets/Textures/menu_background.png</c>) qui laisse
+/// illustration à demi transparente (<c>Assets/Textures/Menus/menu_background.png</c>) qui laisse
 /// passer l'animation.
 /// L'animation d'ouverture suit la charte : le titre et la fenêtre apparaissent en fondu,
 /// puis le texte de l'avis s'écrit comme une notification.
@@ -37,6 +37,7 @@ public partial class MainMenu : Control
     private Button _quitButton = null!;
     private Label _playerLabel = null!;
     private Control? _creditsLayer;
+    private OptionsPanel? _options;
 
     /// <summary>Contenu de l'écran de crédits (<c>Data/credits.tres</c>).</summary>
     [Export]
@@ -60,7 +61,11 @@ public partial class MainMenu : Control
         creditsButton.GetParent().MoveChild(coopButton, creditsButton.GetIndex());
         coopButton.Pressed += ShowCoop;
         coopButton.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
-        foreach (Button button in new[] { _continueButton, _playButton, creditsButton, _quitButton })
+        var optionsButton = new Button { Text = "OPTIONS", ThemeTypeVariation = _playButton.ThemeTypeVariation, CustomMinimumSize = _playButton.CustomMinimumSize, SizeFlagsHorizontal = _playButton.SizeFlagsHorizontal };
+        creditsButton.GetParent().AddChild(optionsButton);
+        creditsButton.GetParent().MoveChild(optionsButton, creditsButton.GetIndex());
+        optionsButton.Pressed += ShowOptions;
+        foreach (Button button in new[] { _continueButton, _playButton, optionsButton, creditsButton, _quitButton })
         {
             button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         }
@@ -75,7 +80,9 @@ public partial class MainMenu : Control
             _continueButton.TooltipText = $"Reprend la partie sauvegardée le {savedAt:dd/MM/yyyy à HH:mm}.";
         }
 
+        WindowDressing.Dress(GetNode<PanelContainer>("%Window"));
         PlayOpeningAnimation();
+        // Clavier et souris : la fenêtre garde toujours un bouton sélectionné, sauf sous une autre fenêtre.
         (_continueButton.Visible ? _continueButton : _playButton).GrabFocus();
 
         // Outil de développement : --credits ouvre directement les crédits (captures d'écran).
@@ -96,10 +103,9 @@ public partial class MainMenu : Control
     {
         var title = GetNode<Control>("%Title");
         var tagline = GetNode<Control>("%Tagline");
-        var window = GetNode<Control>("%Window");
         var notice = GetNode<Label>("%Notice");
 
-        foreach (Control control in new[] { title, tagline, window })
+        foreach (Control control in new[] { title, tagline })
         {
             control.Modulate = new Color(1, 1, 1, 0);
         }
@@ -109,8 +115,47 @@ public partial class MainMenu : Control
         Tween tween = CreateTween().SetParallel();
         tween.TweenProperty(title, "modulate:a", 1.0, FadeDuration * 2);
         tween.TweenProperty(tagline, "modulate:a", 1.0, FadeDuration * 2).SetDelay(FadeDuration * 0.5);
-        tween.TweenProperty(window, "modulate:a", 1.0, FadeDuration).SetDelay(FadeDuration * 0.5);
+
+        // Le paysage avance très lentement : l'écran n'est jamais tout à fait immobile.
+        var art = GetNode<Control>("Illustration");
+        art.PivotOffset = GetViewportRect().Size * new Vector2(0.75f, 0.6f);
+        Tween drift = CreateTween().SetLoops().SetTrans(Tween.TransitionType.Sine);
+        drift.TweenProperty(art, "scale", Vector2.One * 1.06f, 24.0);
+        drift.TweenProperty(art, "scale", Vector2.One, 24.0);
         tween.TweenProperty(notice, "visible_ratio", 1.0, NoticeTypingDuration).SetDelay(NoticeDelay + FadeDuration);
+    }
+
+    /// <summary>Options, dont les touches : réglables avant même de lancer une partie.</summary>
+    private void ShowOptions()
+    {
+        Game.Instance.Audio.PlayUi(UiSound.Click);
+        var shade = new ColorRect { Color = new Color(0.01f, 0.02f, 0.05f, 0.94f) };
+        shade.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(shade);
+        var center = new CenterContainer();
+        center.SetAnchorsPreset(LayoutPreset.FullRect);
+        shade.AddChild(center);
+        var window = new PanelContainer { ThemeTypeVariation = "SystemWindow" };
+        center.AddChild(window);
+        _options = new OptionsPanel();
+        window.AddChild(_options);
+        WindowDressing.Dress(window);
+        shade.AddChild(new MenuFocus(window));
+        _options.Closed += () =>
+        {
+            _options = null;
+            shade.QueueFree();
+            _playButton.GrabFocus();
+        };
+    }
+
+    public override void _UnhandledInput(InputEvent inputEvent)
+    {
+        if (_options is not null && inputEvent.IsActionPressed(InputActions.Cancel))
+        {
+            GetViewport().SetInputAsHandled();
+            _options.Back();
+        }
     }
 
     /// <summary>Fenêtre de la partie à deux : héberger, ou rejoindre l'adresse d'un ami.</summary>
@@ -121,7 +166,7 @@ public partial class MainMenu : Control
         shade.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(shade);
 
-        var panel = new PanelContainer { CustomMinimumSize = new Vector2(560, 0) };
+        var panel = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(560, 0) };
         var center = new CenterContainer();
         center.SetAnchorsPreset(LayoutPreset.FullRect);
         shade.AddChild(center);
@@ -129,8 +174,10 @@ public partial class MainMenu : Control
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 14);
         panel.AddChild(box);
+        WindowDressing.Dress(panel);
+        shade.AddChild(new MenuFocus(panel));
 
-        box.AddChild(new Label { Text = "[ PARTIE À DEUX ]", HorizontalAlignment = HorizontalAlignment.Center });
+        box.AddChild(new MenuBanner("banner_pause", "PARTIE À DEUX", 120f, 0.7f));
         box.AddChild(new Label
         {
             Text = "L'hôte fait vivre le monde ; l'invité y amène son propre héros. Ouvrir le port UDP " + Isekai.Simulation.Network.NetMessage.DefaultPort + " pour jouer par Internet.",
@@ -252,8 +299,7 @@ public partial class MainMenu : Control
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 12);
         window.AddChild(box);
-        box.AddChild(new Label { Text = "[ CRÉDITS ]", ThemeTypeVariation = "HeaderLabel", HorizontalAlignment = HorizontalAlignment.Center });
-        box.AddChild(new HSeparator());
+        box.AddChild(new MenuBanner("menu_background", "CRÉDITS", 104f, 0.6f));
 
         var text = new RichTextLabel
         {
@@ -275,6 +321,7 @@ public partial class MainMenu : Control
             _playButton.GrabFocus();
         };
         box.AddChild(back);
+        WindowDressing.Dress(window);
 
         AddChild(_creditsLayer);
         back.GrabFocus();

@@ -130,18 +130,46 @@ public class CombatSessionTests
     }
 
     [Fact]
-    public void PreparedStrike_EndsTurn_AndHitsNextTurnIfStillInRange()
+    public void PreparedStrike_HitsNextTurnIfStillInRange()
     {
         Combatant hero = TestCards.Hero(HexCoord.Zero);
         Combatant monster = TestCards.Monster(new HexCoord(1, 0), hp: 30);
         CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, monster);
 
         combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), monster);
+        combat.EndTurn(hero);
         Assert.Same(monster, combat.Current);
         Assert.Equal(30, monster.Hp);
 
         combat.EndTurn(monster);
         Assert.Equal(20, monster.Hp);
+    }
+
+    [Fact]
+    public void PreparedStrike_LeavesTheOtherPointsUsable()
+    {
+        // 10 PD : le coup préparé (6), puis un coup droit (4) dans le même tour.
+        Combatant hero = TestCards.Hero(HexCoord.Zero);
+        Combatant monster = TestCards.Monster(new HexCoord(1, 0), hp: 30);
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, monster);
+
+        Assert.True(combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), monster));
+        Assert.Same(hero, combat.Current);
+        Assert.Equal(4, hero.DecisionPoints);
+        Assert.True(combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.Strike), monster));
+        Assert.Equal(26, monster.Hp);
+    }
+
+    [Fact]
+    public void OnlyOneStrike_CanBePreparedAtATime()
+    {
+        Combatant hero = new(1, "Héros", "hero", Team.Players, 1, 30, 12, HexCoord.Zero, new[] { TestCards.PreparedBlow, TestCards.PreparedBlow }, new Common.SeededRandom(1));
+        Combatant monster = TestCards.Monster(new HexCoord(1, 0), hp: 30);
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, monster);
+
+        Assert.True(combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), monster));
+        Assert.False(combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), monster));
+        Assert.Equal(6, hero.DecisionPoints);
     }
 
     [Fact]
@@ -153,6 +181,7 @@ public class CombatSessionTests
         var resolved = TestCards.Record<PreparedStrikeResolvedEvent>(combat);
 
         combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), monster);
+        combat.EndTurn(hero);
         combat.TryMove(monster, new HexCoord(3, 0));
         combat.EndTurn(monster);
 

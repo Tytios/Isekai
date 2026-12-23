@@ -1,0 +1,66 @@
+using System;
+using System.Numerics;
+using Isekai.Simulation.Hex;
+using Isekai.Simulation.World;
+using Xunit;
+
+namespace Isekai.Simulation.Tests;
+
+public class TerrainReliefTests
+{
+    private static readonly HexLayout Layout = new(10f);
+
+    private static TerrainRelief World(int seed = 1234, params (Vector2, Vector2)[] roads)
+        => new(c => ProceduralTerrain.CellAt(c, seed), Layout, seed, roads);
+
+    [Fact]
+    public void Ground_HasNoStep_EvenAcrossCellBorders()
+    {
+        TerrainRelief relief = World();
+        // Dix centimètres plus loin, le sol ne monte jamais de plus de vingt centimètres.
+        for (float x = -120f; x < 120f; x += 0.1f)
+        {
+            float a = relief.HeightAt(new Vector2(x, 13.7f));
+            float b = relief.HeightAt(new Vector2(x + 0.1f, 13.7f));
+            Assert.True(MathF.Abs(a - b) < 0.2f, $"marche de {MathF.Abs(a - b)} m en x = {x}");
+        }
+    }
+
+    [Fact]
+    public void WaterCells_AreUnderTheSurface_AndMeadowsAbove()
+    {
+        var lake = new TerrainRelief(c => new HexCell(c.DistanceTo(HexCoord.Zero) <= 1 ? HexTerrain.Water : HexTerrain.Grass), Layout, 5);
+
+        Assert.True(lake.HeightAt(Vector2.Zero) < TerrainRelief.WaterLevel);
+        Assert.True(lake.HeightAt(Layout.HexToWorld(new HexCoord(4, 0))) > TerrainRelief.WaterLevel);
+    }
+
+    [Fact]
+    public void Hills_RiseAboveTheMeadow()
+    {
+        var land = new TerrainRelief(c => new HexCell(HexTerrain.Grass, c == HexCoord.Zero ? HexFeature.Hill : HexFeature.None), Layout, 5);
+
+        Assert.True(land.HeightAt(Vector2.Zero) > land.HeightAt(Layout.HexToWorld(new HexCoord(3, 0))) + 1f);
+    }
+
+    [Fact]
+    public void Roads_AreNearTheirLine_AndNeverInWater()
+    {
+        var meadow = new TerrainRelief(_ => new HexCell(HexTerrain.Grass), Layout, 5, new[] { (new Vector2(-40, 0), new Vector2(40, 0)) });
+        var lake = new TerrainRelief(_ => new HexCell(HexTerrain.Water), Layout, 5, new[] { (new Vector2(-40, 0), new Vector2(40, 0)) });
+
+        float best = 0f;
+        for (float y = -5f; y <= 5f; y += 0.25f)
+        {
+            best = MathF.Max(best, meadow.Sample(new Vector2(3f, y)).Road);
+        }
+
+        Assert.True(best > 0.9f);
+        Assert.Equal(0f, meadow.Sample(new Vector2(0f, 30f)).Road);
+        Assert.Equal(0f, lake.Sample(Vector2.Zero).Road);
+        for (float t = 0f; t <= 1f; t += 0.1f)
+        {
+            Assert.True(meadow.Sample(meadow.RoadPoint(new Vector2(-40, 0), new Vector2(40, 0), t)).Road > 0.8f);
+        }
+    }
+}

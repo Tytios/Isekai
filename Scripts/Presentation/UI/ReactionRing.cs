@@ -1,4 +1,5 @@
 using Godot;
+using Isekai.Core;
 
 namespace Isekai.Presentation.UI;
 
@@ -39,7 +40,7 @@ public partial class ReactionRing : Control
     {
         MouseFilter = MouseFilterEnum.Ignore;
         Visible = false;
-        _key = new Label { Text = "ESPACE", HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
+        _key = new Label { Text = InputActions.KeyOf(InputActions.React), HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
         _key.AddThemeFontSizeOverride("font_size", 16);
         _key.AddThemeConstantOverride("outline_size", 6);
         _key.AddThemeColorOverride("font_outline_color", new Color(0.027f, 0.04f, 0.07f, 0.9f));

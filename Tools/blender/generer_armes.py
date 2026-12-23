@@ -111,7 +111,37 @@ def round_shield():
     return m
 
 
-WEAPONS = {"epee_courte": short_sword, "dague": dagger, "hache": axe, "baton": staff, "arc_chasse": hunting_bow, "bouclier_rond": round_shield}
+def scabbard():
+    """Fourreau de l'épée courte, dans le repère de l'épée."""
+    m = Mesh()
+    m.loft([(.180, .082, .036, 0, 0, {}), (.70, .074, .032, 0, 0, {}), (1.10, .050, .026, 0, 0, {}), (1.22, .014, .012, 0, 0, {})], "cuir_sombre", sides=6)
+    m.loft([(.172, .092, .046, 0, 0, {}), (.250, .090, .044, 0, 0, {})], "acier_sombre", sides=6)
+    m.loft([(1.06, .060, .034, 0, 0, {}), (1.15, .042, .026, 0, 0, {}), (1.24, .010, .010, 0, 0, {})], "acier_sombre", sides=6)
+    m.loft([(.42, .086, .042, 0, 0, {}), (.47, .085, .041, 0, 0, {})], "cuir_clair", sides=6)
+    return m
+
+
+def quiver():
+    """Carquois et ses flèches, dans le repère du personnage : en biais, derrière l'épaule droite."""
+    m = Mesh()
+    m.loft([(1.22, .060, .046, .05, .245, {}), (1.45, .078, .058, -.035, .250, {}), (1.80, .088, .066, -.165, .262, {})], "cuir", sides=8)
+    m.loft([(1.77, .100, .076, -.154, .262, {}), (1.83, .102, .078, -.176, .264, {})], "cuir_clair", sides=8)
+    m.loft([(1.20, .066, .052, .058, .245, {}), (1.26, .068, .054, .036, .246, {})], "cuir_sombre", sides=8)
+    for i, (x, y) in enumerate(((-.05, .02), (.0, -.03), (.045, .02), (-.02, .035), (.02, .0))):
+        foot, top = (-.170 + x, .264 + y, 1.78), (-.262 + x * 1.3, .272 + y * 1.3, 2.06 + .03 * (i % 3))
+        m.spike(foot, top, .010, "bois_clair")
+        for k in range(2):
+            a = k * math.pi / 2 + i
+            dx, dy = math.cos(a) * .026, math.sin(a) * .026
+            mid = tuple(f + (t - f) * .62 for f, t in zip(foot, top))
+            for side in (1, -1):  # empennage visible des deux côtés, deux faces écartées d'un cheveu
+                nx, ny = -dy * .06 * side, dx * .06 * side
+                quad = [(mid[0] - dx, mid[1] - dy, mid[2]), (mid[0] + dx, mid[1] + dy, mid[2]), (top[0] + dx, top[1] + dy, top[2]), (top[0] - dx, top[1] - dy, top[2])]
+                m.solid([(x + nx, y + ny, z) for x, y, z in quad], [(0, 1, 2, 3) if side < 0 else (3, 2, 1, 0)], "mana" if i == 1 else "lin")
+    return m
+
+
+WEAPONS = {"fourreau": scabbard, "carquois": quiver, "epee_courte": short_sword, "dague": dagger, "hache": axe, "baton": staff, "arc_chasse": hunting_bow, "bouclier_rond": round_shield}
 
 
 def main():

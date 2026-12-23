@@ -23,25 +23,10 @@ public class WorldTests
     }
 
     [Fact]
-    public void Perception_NeedsRangeAndSight()
-    {
-        HexMap map = TestCards.OpenField();
-        Assert.True(ExplorationAi.Perceives(map, HexCoord.Zero, new HexCoord(3, 0), 3));
-        Assert.False(ExplorationAi.Perceives(map, HexCoord.Zero, new HexCoord(4, 0), 3));
-
-        map[new HexCoord(1, 0)] = new HexCell(HexTerrain.Grass, HexFeature.Trees);
-        Assert.False(ExplorationAi.Perceives(map, HexCoord.Zero, new HexCoord(3, 0), 3));
-    }
-
-    [Fact]
-    public void WeakMonster_AvoidsMuchStrongerHero_AndStepsAway()
+    public void WeakMonster_AvoidsMuchStrongerHero()
     {
         Assert.True(ExplorationAi.Avoids(monsterLevel: 1, heroLevel: 10, avoidLevelGap: 5));
         Assert.False(ExplorationAi.Avoids(monsterLevel: 3, heroLevel: 4, avoidLevelGap: 5));
-
-        HexCoord? step = ExplorationAi.PickAvoidStep(TestCards.OpenField(), HexCoord.Zero, new HexCoord(-2, 0), new HashSet<HexCoord>());
-        Assert.NotNull(step);
-        Assert.Equal(3, step!.Value.DistanceTo(new HexCoord(-2, 0)));
     }
 
     [Fact]

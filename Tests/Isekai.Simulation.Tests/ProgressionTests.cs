@@ -83,8 +83,9 @@ public class ProgressionTests
         Combatant monster = TestCards.Monster(new HexCoord(1, 0), 1, 8, null, TestCards.Bite);
         CombatSession combat = TestCards.Start(TestCards.OpenField(), heroUnit, monster);
 
-        // Le coup préparé termine le tour ; le monstre passe sans bouger, puis le coup part.
+        // Le tour finit ; le monstre passe sans bouger, puis le coup part.
         Assert.True(combat.TryPlayCard(heroUnit, TestCards.InHand(heroUnit, TestCards.PreparedBlow), monster));
+        combat.EndTurn(heroUnit);
         combat.EndTurn(monster);
 
         Assert.False(monster.IsAlive);

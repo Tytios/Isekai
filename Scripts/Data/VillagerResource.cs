@@ -24,6 +24,14 @@ public partial class VillagerResource : Resource
     [Export]
     public UnitVisualResource? Visual { get; set; }
 
+    /// <summary>Service rendu par l'habitant : texte du choix dans la conversation (vide : aucun).</summary>
+    [Export]
+    public string ServiceLabel { get; set; } = string.Empty;
+
+    /// <summary>Onglet du village que ce service ouvre (0 guilde, 1 marchand, 2 auberge…).</summary>
+    [Export(PropertyHint.Range, "0,4")]
+    public int ServiceTab { get; set; }
+
     [Export]
     public Godot.Collections.Array<ScheduleEntryResource> Schedule { get; set; } = new();
 

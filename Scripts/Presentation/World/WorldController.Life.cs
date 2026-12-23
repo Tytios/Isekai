@@ -72,7 +72,7 @@ public partial class WorldController
 
     /// <summary>Vitesse de marche des aventuriers.</summary>
     [Export(PropertyHint.Range, "0.5,10")]
-    public float PartyWalkSpeed { get; set; } = 2.8f;
+    public float PartyWalkSpeed { get; set; } = 3.2f;
 
     /// <summary>Durée (s) de la mêlée montrée pour un combat lointain.</summary>
     private const double SkirmishShowTime = 3.2;
@@ -230,7 +230,7 @@ public partial class WorldController
             var offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (count > 1 ? PartySpread : 0f);
             UnitView view = UnitView.Create(member.Visual, member.Id);
             AddChild(view);
-            view.GlobalPosition = Grid.CellToWorld(start) + offset;
+            view.GlobalPosition = Grid.OnGround(Grid.CellToWorld(start) + offset);
             view.SetLabel(member.Name, PartyLabelColor);
             view.Visible = false;
             party.Members.Add(new PartyMember { Data = member, View = view, Offset = offset, Hp = member.MaxHp });
@@ -278,7 +278,7 @@ public partial class WorldController
     {
         HashSet<HexCoord> cells = _monsters.Select(m => m.Cell).ToHashSet();
         cells.UnionWith(_parties.Where(p => p != except).Select(p => p.Cell));
-        cells.Add(_heroStepTarget ?? _heroCell);
+        cells.Add(_heroCell);
         cells.Add(_camp);
         cells.UnionWith(_villageBuildingCells);
         return cells;
@@ -501,6 +501,7 @@ public partial class WorldController
         IReadOnlyList<HexCoord> starts = WorldLife.SkirmishStarts(0, party.Members.Count);
         int id = 1;
         party.Busy = true;
+        party.Members.ForEach(m => m.View.Armed = true);
         foreach ((PartyMember member, HexCoord start) in party.Members.Zip(starts))
         {
             var combatant = new Combatant(id++, member.Data.Name, member.Data.Id, Team.Adventurers, member.Data.Level, member.Data.MaxHp, member.Data.DecisionPoints, start, ToDeck(member.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), member.Data.ToAiProfile(), member.Hp);
@@ -521,6 +522,7 @@ public partial class WorldController
         RunSkirmish(fighters, party.Cell, prey.Cell, text, () =>
         {
             party.Busy = false;
+            SheatheWeapons(party);
             party.NextThinkAt = _time + 1.5;
             SellPartyLoot(pack);
             if (party.RemotePeer is not null)
@@ -713,6 +715,8 @@ public partial class WorldController
         }
     }
 
+    private static void SheatheWeapons(WorldParty party) => party.Members.ForEach(m => m.View.Armed = false);
+
     private void HideWorldLife()
     {
         HideVillagers();
@@ -739,12 +743,5 @@ public partial class WorldController
         Log.Info(LogCategory, $"Ruines fouillées en {cell} : {string.Join(", ", found.Select(f => $"{f.Key} x{f.Value}"))}.");
         Hud.Flash("RUINES", text, 2.6);
         SaveNow();
-    }
-
-    /// <summary>Clic sur un groupe d'aventuriers : ils saluent le héros.</summary>
-    private void GreetParty(WorldParty party)
-    {
-        string state = party.Busy ? "Ils sont en plein combat !" : party.Members.Any(m => m.Hp * 2 < m.Data.MaxHp) ? "« On rentre panser nos blessures. »" : "« Bonne chasse, voyageur ! »";
-        Hud.Flash(party.Data.Name.ToUpperInvariant(), $"{string.Join(", ", party.Members.Select(m => m.Data.Name))}\n{state}", 2.2);
     }
 }

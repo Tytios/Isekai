@@ -22,7 +22,7 @@
 script = ExtResource("1_village")
 Name = "Hameau de la Croisée"
 Cell = Vector2i(-1, 6)
-SafeRadius = 1
+SafeRadius = 2
 InnPrice = 10
 StartingGold = 15
 RankThresholds = PackedInt32Array(20, 60, 150, 300, 600, 1000)

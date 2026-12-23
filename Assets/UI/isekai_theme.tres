@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=21 format=3]
+[gd_resource type="Theme" load_steps=25 format=3]
 
 [ext_resource type="FontFile" path="res://Assets/Fonts/Exo2/Exo2-Variable.ttf" id="1_exo2"]
 
@@ -127,7 +127,7 @@ content_margin_left = 40.0
 content_margin_top = 28.0
 content_margin_right = 40.0
 content_margin_bottom = 36.0
-bg_color = Color(0.027, 0.05, 0.1, 0.82)
+bg_color = Color(0.024, 0.04, 0.082, 0.93)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -139,6 +139,38 @@ corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 shadow_color = Color(0.247, 0.663, 1, 0.28)
 shadow_size = 28
+
+[sub_resource type="FontVariation" id="font_window"]
+base_font = ExtResource("1_exo2")
+variation_opentype = {
+2003265652: 800
+}
+spacing_glyph = 9
+
+[sub_resource type="StyleBoxFlat" id="row"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.09, 0.14, 0.25, 0.72)
+border_width_left = 3
+border_width_bottom = 1
+border_color = Color(0.247, 0.663, 1, 0.55)
+corner_radius_top_right = 10
+
+[sub_resource type="StyleBoxFlat" id="row_active"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.2, 0.16, 0.1, 0.72)
+border_width_left = 3
+border_width_bottom = 1
+border_color = Color(1, 0.784, 0.341, 0.9)
+corner_radius_top_right = 10
+
+[sub_resource type="StyleBoxEmpty" id="section"]
+content_margin_left = 24.0
 
 [sub_resource type="StyleBoxLine" id="separator_glow"]
 color = Color(0.247, 0.663, 1, 0.7)
@@ -283,6 +315,8 @@ Button/styles/hover = SubResource("button_hover")
 Button/styles/hover_pressed = SubResource("button_pressed")
 Button/styles/normal = SubResource("button_normal")
 Button/styles/pressed = SubResource("button_pressed")
+CheckButton/styles/hover_pressed = SubResource("button_hover")
+CheckButton/styles/pressed = SubResource("button_normal")
 HSeparator/constants/separation = 12
 HSeparator/styles/separator = SubResource("separator_glow")
 HeaderLabel/base_type = &"Label"
@@ -299,6 +333,23 @@ NoticeLabel/colors/font_color = Color(0.863, 0.902, 0.949, 1)
 NoticeLabel/font_sizes/font_size = 22
 Panel/styles/panel = SubResource("panel_default")
 PanelContainer/styles/panel = SubResource("panel_default")
+Row/base_type = &"PanelContainer"
+Row/styles/panel = SubResource("row")
+ActiveRow/base_type = &"PanelContainer"
+ActiveRow/styles/panel = SubResource("row_active")
+SectionLabel/base_type = &"Label"
+SectionLabel/colors/font_color = Color(1, 0.86, 0.6, 1)
+SectionLabel/font_sizes/font_size = 17
+SectionLabel/fonts/font = SubResource("font_wide")
+SectionLabel/styles/normal = SubResource("section")
+WindowTitle/base_type = &"Label"
+WindowTitle/colors/font_color = Color(0.93, 0.97, 1, 1)
+WindowTitle/colors/font_shadow_color = Color(0.12, 0.45, 0.95, 0.6)
+WindowTitle/constants/shadow_offset_x = 0
+WindowTitle/constants/shadow_offset_y = 0
+WindowTitle/constants/shadow_outline_size = 14
+WindowTitle/font_sizes/font_size = 34
+WindowTitle/fonts/font = SubResource("font_window")
 SystemWindow/base_type = &"PanelContainer"
 SystemWindow/styles/panel = SubResource("system_window")
 TitleLabel/base_type = &"Label"

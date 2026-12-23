@@ -23,6 +23,7 @@ public class MonsterMemoryTests
             using var watch = memory.Watch(combat);
 
             combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), slime);
+            combat.EndTurn(hero);
             combat.EndTurn(slime);
         }
 
@@ -38,6 +39,7 @@ public class MonsterMemoryTests
         Combatant slime = TestCards.Monster(new HexCoord(1, 0), hp: 50, ai: SlimeProfile with { WaryOfPreparedStrikes = true });
         CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, slime);
         combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), slime);
+        combat.EndTurn(hero);
 
         CombatDecision decision = MonsterBrain.Decide(combat, slime);
 
@@ -52,6 +54,7 @@ public class MonsterMemoryTests
         Combatant slime = TestCards.Monster(new HexCoord(1, 0), hp: 50, ai: SlimeProfile);
         CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, slime);
         combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), slime);
+        combat.EndTurn(hero);
 
         CombatDecision decision = MonsterBrain.Decide(combat, slime);
 

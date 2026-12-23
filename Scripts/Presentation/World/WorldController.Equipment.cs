@@ -135,7 +135,7 @@ public partial class WorldController
 
         Log.Info(LogCategory, $"Arme achetée : {weaponId}.");
         SaveNow();
-        return $"{weapon.Name} acheté(e). Porte-le depuis le sac (touche I), puis compose ton deck au feu de camp.";
+        return $"{weapon.Name} acheté(e). Porte-le depuis le sac (touche {InputActions.KeyOf(InputActions.Bag)}), puis compose ton deck au feu de camp.";
     }
 
     /// <summary>Cartes hybrides débloquées par ce combat (§6) ; elles rejoignent la collection.</summary>
@@ -162,15 +162,11 @@ public partial class WorldController
     /// <summary>Accroche aux mains du héros les modèles de l'équipement porté.</summary>
     private void ShowHeldItems()
     {
-        var held = new List<(Godot.PackedScene Model, string Bone)>();
-        foreach (WeaponDefinition? weapon in new[] { _loadout.MainHand, _loadout.OffHand })
-        {
-            if (weapon is not null && _weaponsById.TryGetValue(weapon.Id, out WeaponResource? data) && data.Model is { } model)
-            {
-                held.Add((model, data.Bone));
-            }
-        }
-
-        _heroView.SetHeldItems(held);
+        _heroView.SetHeldItems(WornItems());
     }
+
+    private IEnumerable<HeldItemResource> WornItems()
+        => new[] { _loadout.MainHand, _loadout.OffHand }
+            .Select(w => w is not null && _weaponsById.TryGetValue(w.Id, out WeaponResource? data) ? data.Look : null)
+            .OfType<HeldItemResource>();
 }

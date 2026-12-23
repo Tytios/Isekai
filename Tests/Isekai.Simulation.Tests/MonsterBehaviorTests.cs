@@ -30,6 +30,52 @@ public class MonsterBehaviorTests
         Assert.Equal(1, first.Destination.DistanceTo(hero.Position));
     }
 
+    /// <summary>Comme le vrai slime : son crachat ne porte pas au contact, son coup seulement au contact.</summary>
+    private static Combatant RealSlime(int distance, int points) => new(2, "Slime", "slime", Team.Monsters, 1, 14, points, new HexCoord(distance, 0), new[]
+    {
+        TestCards.Bite,
+        new Cards.CardDefinition
+        {
+            Id = "far_spit", Name = "Crachat", Cost = 4, MinRange = 2, MaxRange = 3,
+            Effects = new Cards.ICardEffect[] { new Cards.AddStatusCardEffect(TestCards.SpitStatus, Cards.PileDestination.Hand) },
+        },
+    }, new SeededRandom(2), SlimeProfile);
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void Slime_AttacksEveryTurn_InsteadOfWalkingBackAndForth(int distance)
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero);
+        Combatant slime = RealSlime(distance, points: 9);
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, slime);
+        var moves = TestCards.Record<CombatantMovedEvent>(combat);
+        for (int round = 0; round < 4 && !combat.IsOver; round++)
+        {
+            combat.EndTurn(hero);
+            int cardsBefore = combat.CardUses.Count;
+            moves.Clear();
+
+            MonsterBrain.PlayTurn(combat, slime);
+
+            Assert.True(combat.CardUses.Count > cardsBefore, $"tour {round} : aucune attaque");
+            Assert.True(moves.Count <= 2, $"tour {round} : {moves.Count} déplacements");
+        }
+    }
+
+    [Fact]
+    public void Slime_WithNothingToPlay_StaysAtContact()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero);
+        Combatant slime = RealSlime(1, points: 3);
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, slime);
+        combat.EndTurn(hero);
+
+        Assert.Equal(CombatDecisionKind.EndTurn, MonsterBrain.Decide(combat, slime).Kind);
+    }
+
     [Fact]
     public void Slime_HasNoInstinct_AndStaysInFrontOfAPreparedStrike()
     {
@@ -37,6 +83,7 @@ public class MonsterBehaviorTests
         Combatant slime = TestCards.Monster(new HexCoord(1, 0), hp: 30, ai: SlimeProfile);
         CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, slime);
         combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), slime);
+        combat.EndTurn(hero);
 
         CombatDecision decision = MonsterBrain.Decide(combat, slime);
 
@@ -51,6 +98,7 @@ public class MonsterBehaviorTests
         Combatant second = Wolf(3, new HexCoord(0, 3));
         CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, first, second);
         combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), first);
+        combat.EndTurn(hero);
 
         CombatDecision decision = MonsterBrain.Decide(combat, first);
 
@@ -64,6 +112,7 @@ public class MonsterBehaviorTests
         Combatant wolf = Wolf(2, new HexCoord(1, 0));
         CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, wolf);
         combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), wolf);
+        combat.EndTurn(hero);
 
         CombatDecision decision = MonsterBrain.Decide(combat, wolf);
 
@@ -86,18 +135,6 @@ public class MonsterBehaviorTests
         // À l'opposé du premier loup : le héros est pris en tenaille.
         Assert.Equal(CombatDecisionKind.Move, decision.Kind);
         Assert.Equal(new HexCoord(-1, 0), decision.Destination);
-    }
-
-    [Fact]
-    public void AlertedMonster_SeesFurther_AndPursuesWithinRange()
-    {
-        Assert.Equal(5, ExplorationAi.PerceptionRange(3, alerted: true));
-        Assert.Equal(3, ExplorationAi.PerceptionRange(3, alerted: false));
-
-        var monster = new HexCoord(0, 0);
-        Assert.True(ExplorationAi.Pursues(monster, new HexCoord(ExplorationAi.PursuitRange, 0), alerted: true));
-        Assert.False(ExplorationAi.Pursues(monster, new HexCoord(ExplorationAi.PursuitRange + 1, 0), alerted: true));
-        Assert.False(ExplorationAi.Pursues(monster, new HexCoord(2, 0), alerted: false));
     }
 
     [Fact]

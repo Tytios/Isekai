@@ -4,20 +4,22 @@ using System.Threading.Tasks;
 using Godot;
 using Isekai.Core;
 using Isekai.Presentation.Town;
+using Isekai.Presentation.UI;
+using Isekai.Simulation.Hex;
 using Isekai.Simulation.Town;
+using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
 
 /// <summary>
-/// Visite du hameau (notes de conception §11.1) : en arrivant au village, le héros entre dans une
-/// scène à part, sans dalles, où il se promène et parle aux habitants.
+/// Visite du hameau (notes de conception §11.1) : le village fait partie du monde. On y entre à
+/// pied, sans chargement ni fenêtre ; dès les premières maisons, la marche devient celle du hameau
+/// (<see cref="HamletView"/>), avec ses habitants et ses lieux.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Comme pour le combat, la scène du hameau est posée à l'endroit du village et le monde est
-/// masqué le temps de la visite : rien n'est déchargé, la partie reprend telle quelle à la
-/// sortie. Le monde est figé pendant la visite (monstres, aventuriers) ; seuls l'heure et les
-/// habitants continuent de vivre.
+/// Le monde est figé pendant la visite (monstres, aventuriers) ; seuls l'heure et les habitants
+/// continuent de vivre.
 /// </para>
 /// <para>
 /// Les fenêtres existantes (guilde, marchand, auberge, habitants, entraînement) restent : on les
@@ -27,99 +29,123 @@ namespace Isekai.Presentation.World;
 public partial class WorldController
 {
     /// <summary>Distance de caméra dans le hameau (plus près qu'en exploration).</summary>
-    private const float HamletZoom = 21f;
+    private const float HamletZoom = 11f;
 
     /// <summary>Les habitants s'écartent un peu plus de leur lieu qu'en exploration (échelle du hameau).</summary>
     private const float HamletJitter = 4f;
 
+    /// <summary>Le hameau, posé dans le monde pour toute la partie (aucun s'il n'y a pas de village).</summary>
     private HamletView? _hamlet;
+    private bool _welcomed;
 
-    /// <summary>Scène du hameau visitable (aucune : on ouvre directement la fenêtre du village).</summary>
+    /// <summary>Scène du hameau.</summary>
     [ExportGroup("Village")]
     [Export]
     public PackedScene? HamletScene { get; set; }
 
-    private bool InHamlet => _hamlet is not null;
+    /// <summary>Le héros est dans le hameau.</summary>
+    private bool InHamlet { get; set; }
 
-    private void EnterHamlet()
+    /// <summary>Pose le hameau dans le monde, porche tourné vers le point de départ.</summary>
+    private void PlaceHamlet()
     {
-        _openVillageOnArrival = false;
         if (HamletScene?.Instantiate() is not HamletView hamlet)
         {
-            OpenVillage();
+            Log.Error(LogCategory, "Scène du hameau manquante.");
             return;
         }
 
-        _heroPath.Clear();
-        _keyboardWalking = false;
         hamlet.Name = "Hamlet";
-        hamlet.Position = Grid.CellToWorld(_village);
-        AddChild(hamlet);
+        System.Numerics.Vector2 center = Grid.Layout.HexToWorld(_village);
+        hamlet.Position = new Vector3(center.X, 0f, center.Y);
+        hamlet.Rotation = new Vector3(0f, VillageYaw, 0f);
+        Grid.AddChild(hamlet);
         _hamlet = hamlet;
-        hamlet.IsPaused = () => _villageMenu.IsOpen || _bagMenu.IsOpen || _pauseMenu.IsOpen || _campMenu.IsOpen;
+        hamlet.IsPaused = () => MenuOpen;
         hamlet.People = HamletPeople;
         hamlet.Interacted += OnHamletInteraction;
-
-        // Le monde s'efface, comme pendant un combat.
-        Grid.Visible = false;
-        _campfire.Visible = false;
-        foreach (WorldMonster monster in _monsters)
-        {
-            monster.View.Visible = false;
-        }
-
-        HideWorldLife();
-
-        hamlet.Enter(_heroView, CameraRig, Camera, WalkSpeed * 1.15f);
-        CameraRig.AllowRotation = false;
-        CameraRig.FollowTarget = _heroView;
-        CameraRig.SnapTo(_heroView.GlobalPosition);
-        CameraRig.ZoomTo(HamletZoom);
-
-        foreach (Villager villager in _villagers)
-        {
-            villager.HomeBound = false;
-            villager.View.SnapTo(HamletSpot(villager, villager.Current?.Place ?? "square"));
-        }
-
-        RefreshVillagersVisibility();
-        Hud.ShowHamlet();
-        Hud.Flash(Village!.Name.ToUpperInvariant(), "Approche-toi des gens et des lieux, puis E :\nparler, lire les avis de la guilde, commercer, dormir.", 2.8);
-        Log.Info(LogCategory, $"Entrée dans le hameau : {Village.Name}.");
     }
 
-    private void LeaveHamlet()
+    /// <summary>Le chemin du départ arrive droit sur le porche.</summary>
+    private float VillageYaw
+    {
+        get
+        {
+            System.Numerics.Vector2 away = Grid.Layout.HexToWorld(HexCoord.Zero) - Grid.Layout.HexToWorld(_village);
+            return Mathf.Atan2(away.X, away.Y);
+        }
+    }
+
+    /// <summary>Terrain aplani sous le hameau, et usure de ses sentes, pour le relief du monde.</summary>
+    private Clearing[] VillageGrounds()
+    {
+        if (Village is null)
+        {
+            return System.Array.Empty<Clearing>();
+        }
+
+        var center = Grid.Layout.HexToWorld(new HexCoord(Village.Cell.X, Village.Cell.Y));
+        _village = new HexCoord(Village.Cell.X, Village.Cell.Y);
+        var toLocal = System.Numerics.Matrix3x2.CreateTranslation(-center) * System.Numerics.Matrix3x2.CreateRotation(VillageYaw);
+        return new[] { new Clearing(center, VillagePlan.Radius, at => VillagePlan.Worn(System.Numerics.Vector2.Transform(at, toLocal))) };
+    }
+
+    /// <summary>Le héros passe la limite du hameau, dans un sens ou dans l'autre.</summary>
+    private void WatchHamletBorder()
+    {
+        if (_hamlet is null || _combat is not null)
+        {
+            return;
+        }
+
+        if (!InHamlet && _hamlet.Holds(_heroView.GlobalPosition, margin: 1f))
+        {
+            EnterHamlet();
+        }
+        else if (InHamlet && !_hamlet.Holds(_heroView.GlobalPosition))
+        {
+            LeaveHamlet();
+        }
+    }
+
+    private void EnterHamlet()
     {
         if (_hamlet is null)
         {
             return;
         }
 
-        _hamlet.QueueFree();
-        _hamlet = null;
-
-        Grid.Visible = true;
-        _campfire.Visible = true;
-        foreach (WorldMonster monster in _monsters)
+        StopWalking();
+        HideGroundMark();
+        InHamlet = true;
+        _hamlet.Enter(_heroView, CameraRig, Camera, WalkSpeed);
+        if (_enteringVillage)
         {
-            monster.View.Visible = _fog.IsVisible(monster.Cell);
+            _enteringVillage = false;
+            _hamlet.WalkIn();
         }
 
-        // Retour sur la place du village, sur la carte.
-        _heroView.SnapTo(Grid.CellToWorld(_village));
-        _heroView.PlayIdle();
-        foreach (Villager villager in _villagers)
-        {
-            villager.HomeBound = false;
-            villager.View.SnapTo(PlacePosition(villager.Current?.Place ?? "square") + villager.Jitter);
-        }
-
-        CameraRig.AllowRotation = true;
+        _worldPrompt.Visible = false;
         CameraRig.FollowTarget = _heroView;
-        CameraRig.SnapTo(_heroView.GlobalPosition);
+        CameraRig.ZoomTo(HamletZoom);
+        RefreshVillagersVisibility();
+        Hud.ShowHamlet();
+        if (!_welcomed)
+        {
+            _welcomed = true;
+            Hud.Flash(Village!.Name.ToUpperInvariant(), $"Approche-toi des gens et des lieux, puis {InputActions.KeyOf(InputActions.Interact)}.", 2.2);
+        }
+
+        Log.Info(LogCategory, $"Entrée dans le hameau : {Village!.Name}.");
+    }
+
+    private void LeaveHamlet()
+    {
+        InHamlet = false;
+        _hamlet?.Leave();
         CameraRig.ZoomTo(ExplorationZoom);
         Hud.ShowExploration();
-        RefreshFog();
+        EnterCell(Grid.WorldToCell(_heroView.GlobalPosition));
         RefreshExplorationHud();
         SaveNow();
         Log.Info(LogCategory, "Sortie du hameau.");
@@ -127,7 +153,7 @@ public partial class WorldController
 
     /// <summary>Les habitants présents, comme interactions « parler à … ».</summary>
     private IEnumerable<TownInteraction> HamletPeople()
-        => _hamlet is null
+        => _hamlet is null || !InHamlet
             ? Enumerable.Empty<TownInteraction>()
             : _villagers
                 .Where(v => v.View.Visible && v.Current?.Place != "home")
@@ -137,15 +163,26 @@ public partial class WorldController
     {
         switch (interaction.Kind)
         {
-            case TownInteractionKind.Leave:
-                LeaveHamlet();
-                break;
             case TownInteractionKind.Talk:
                 if (_villagers.FirstOrDefault(v => v.Data.Id == interaction.Id) is { } villager)
                 {
                     villager.View.FaceTowards(_heroView.GlobalPosition);
                     _heroView.FaceTowards(villager.View.GlobalPosition);
-                    Hud.Flash(villager.Data.Name.ToUpperInvariant(), Talk(villager.Data.Id).Replace($"{villager.Data.Name} : ", string.Empty), 3.2);
+                    string Line() => Talk(villager.Data.Id).Replace($"{villager.Data.Name} : ", string.Empty);
+                    _choiceMenu.Open($"{villager.Data.Name} · {villager.Data.Role}", Line(), () =>
+                    {
+                        var choices = new List<MenuChoice> { new("DISCUTER", Line) };
+                        if (villager.Data.ServiceLabel.Length > 0)
+                        {
+                            choices.Add(new MenuChoice(villager.Data.ServiceLabel, () =>
+                            {
+                                _villageMenu.Open(this, villager.Data.ServiceTab);
+                                return null;
+                            }));
+                        }
+
+                        return choices;
+                    }, "banner_village");
                 }
 
                 break;
@@ -161,7 +198,7 @@ public partial class WorldController
         => _hamlet!.PlacePosition(place, villager.Index) + (place == "home" ? Vector3.Zero : villager.Jitter * HamletJitter);
 
     /// <summary>
-    /// Un habitant change d'activité pendant la visite : il marche jusqu'au lieu (en contournant
+    /// Un habitant change d'activité : il marche jusqu'au lieu (en contournant
     /// les bâtiments) ; s'il rentre chez lui, il reste visible jusqu'à sa porte.
     /// </summary>
     private async Task WalkInHamlet(Villager villager, string place)
@@ -174,7 +211,7 @@ public partial class WorldController
         villager.HomeBound = place == "home";
         RefreshVillagersVisibility();
         IReadOnlyList<Vector3> path = _hamlet.PathBetween(villager.View.GlobalPosition, HamletSpot(villager, place));
-        await villager.View.MoveAlong(path, VillagerWalkSpeed * 1.6f);
+        await villager.View.MoveAlong(path, VillagerWalkSpeed * 1.25f);
         villager.HomeBound = false;
         if (_hamlet is not null)
         {

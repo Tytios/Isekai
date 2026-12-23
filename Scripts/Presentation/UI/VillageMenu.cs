@@ -97,7 +97,7 @@ public partial class VillageMenu : CanvasLayer
 
     private IVillageHost _host = null!;
     private Tab _tab = Tab.Guild;
-    private Label _title = null!;
+    private MenuBanner _title = null!;
     private Label _summary = null!;
     private Label _message = null!;
     private VBoxContainer _content = null!;
@@ -121,16 +121,15 @@ public partial class VillageMenu : CanvasLayer
         center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(center);
 
-        var window = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(1040, 780) };
+        var window = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(1080, 820) };
         center.AddChild(window);
 
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 12);
         window.AddChild(box);
 
-        _title = new Label { ThemeTypeVariation = "HeaderLabel", HorizontalAlignment = HorizontalAlignment.Center };
+        _title = new MenuBanner("banner_village", string.Empty, 110f, 0.6f);
         box.AddChild(_title);
-        box.AddChild(new HSeparator());
         _summary = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center };
         box.AddChild(_summary);
 
@@ -139,7 +138,7 @@ public partial class VillageMenu : CanvasLayer
         var group = new ButtonGroup();
         foreach ((Tab tab, string text) in new[] { (Tab.Guild, "GUILDE"), (Tab.Merchant, "MARCHAND"), (Tab.Inn, "AUBERGE"), (Tab.People, "HABITANTS"), (Tab.Training, "ENTRAÎNEMENT") })
         {
-            var button = new Button { Text = text, ToggleMode = true, ButtonGroup = group, CustomMinimumSize = new Vector2(180, 0), FocusMode = Control.FocusModeEnum.None };
+            var button = new Button { Text = text, ToggleMode = true, ButtonGroup = group, CustomMinimumSize = new Vector2(180, 0) };
             button.Pressed += () =>
             {
                 Game.Instance.Audio.PlayUi(UiSound.Click);
@@ -154,7 +153,7 @@ public partial class VillageMenu : CanvasLayer
 
         box.AddChild(tabs);
 
-        var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
         _content = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _content.AddThemeConstantOverride("separation", 10);
         scroll.AddChild(_content);
@@ -163,9 +162,11 @@ public partial class VillageMenu : CanvasLayer
         _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, Modulate = GoldColor, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         box.AddChild(_message);
 
-        var leave = new Button { Text = "PARTIR", CustomMinimumSize = new Vector2(240, 0), FocusMode = Control.FocusModeEnum.None, SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        var leave = new Button { Text = "PARTIR", CustomMinimumSize = new Vector2(240, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         leave.Pressed += Close;
         box.AddChild(leave);
+        WindowDressing.Dress(window);
+        AddChild(new MenuFocus(window));
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -220,7 +221,7 @@ public partial class VillageMenu : CanvasLayer
         Guild guild = _host.Guild;
         (int hp, int maxHp) = _host.Health;
         string next = guild.NextRankPoints is { } points ? $"{guild.RankPoints} / {points} pts" : $"{guild.RankPoints} pts";
-        _title.Text = $"[ {_host.Village.Name.ToUpperInvariant()} ]";
+        _title.Title = _host.Village.Name;
         _summary.Text = $"BOURSE {_host.Purse.Gold} COURONNES  ·  RANG {guild.Rank} ({next})  ·  PV {hp} / {maxHp}  ·  ENDURANCE {_host.Stamina.Current} / {_host.Stamina.Max}  ·  {Isekai.Simulation.Town.DayClock.Format(_host.Hour)}";
 
         foreach (Node child in _content.GetChildren())
@@ -264,11 +265,11 @@ public partial class VillageMenu : CanvasLayer
         if (parties.Count > 0)
         {
             _content.AddChild(new HSeparator());
-            _content.AddChild(new Label { Text = "GROUPES D'AVENTURIERS", ThemeTypeVariation = "MutedLabel" });
+            _content.AddChild(new SectionTitle("GROUPES D'AVENTURIERS"));
             _content.AddChild(Muted("Un groupe engagé te rejoint et t'escorte un moment ; il combat à tes côtés. Sans contrat, un groupe en bonne santé tout proche vient parfois prêter main-forte."));
             foreach ((string name, string members, int price, bool escorting) in parties)
             {
-                var panel = new PanelContainer();
+                var panel = new PanelContainer { ThemeTypeVariation = "Row" };
                 var row = new HBoxContainer();
                 row.AddThemeConstantOverride("separation", 16);
                 panel.AddChild(row);
@@ -298,7 +299,7 @@ public partial class VillageMenu : CanvasLayer
         double now = _host.PlaySeconds;
         QuestStatus status = guild.StatusOf(quest, _host.Inventory, now);
 
-        var panel = new PanelContainer();
+        var panel = new PanelContainer { ThemeTypeVariation = "Row" };
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 16);
         panel.AddChild(row);
@@ -367,7 +368,7 @@ public partial class VillageMenu : CanvasLayer
         // Ce que vend le marchand : consommables et kit de campement.
         if (_host.Village.Stock.Count > 0 || _host.Village.WeaponStock.Count > 0)
         {
-            _content.AddChild(new Label { Text = "À VENDRE", ThemeTypeVariation = "MutedLabel" });
+            _content.AddChild(new SectionTitle("À VENDRE"));
             foreach (ItemResource item in _host.Village.Stock.Where(i => i.BuyPrice > 0))
             {
                 int owned = _host.Inventory.Count(item.Id);
@@ -409,7 +410,7 @@ public partial class VillageMenu : CanvasLayer
             _content.AddChild(new HSeparator());
         }
 
-        _content.AddChild(new Label { Text = "RACHAT DU BUTIN", ThemeTypeVariation = "MutedLabel" });
+        _content.AddChild(new SectionTitle("RACHAT DU BUTIN"));
         _content.AddChild(Muted("Le marchand rachète le butin rapporté des combats et des ruines. Attention : les objets demandés par une quête de collecte en cours sont à garder."));
 
         // Objets réservés par une collecte en cours (signalés, pas bloqués).
@@ -426,7 +427,7 @@ public partial class VillageMenu : CanvasLayer
             _host.Items.TryGetValue(id, out ItemResource? item);
             int price = prices.GetValueOrDefault(id);
 
-            var panel = new PanelContainer();
+            var panel = new PanelContainer { ThemeTypeVariation = "Row" };
             var row = new HBoxContainer();
             row.AddThemeConstantOverride("separation", 14);
             panel.AddChild(row);
@@ -504,7 +505,7 @@ public partial class VillageMenu : CanvasLayer
         _content.AddChild(Muted($"Il est {DayClock.Format(_host.Hour)}. Chacun vaque à ses occupations ; la nuit, la plupart rentrent chez eux."));
         foreach ((string id, string name, string role, string activity, bool present) in _host.Villagers)
         {
-            var panel = new PanelContainer();
+            var panel = new PanelContainer { ThemeTypeVariation = "Row" };
             var row = new HBoxContainer();
             row.AddThemeConstantOverride("separation", 16);
             panel.AddChild(row);
@@ -531,7 +532,7 @@ public partial class VillageMenu : CanvasLayer
         _content.AddChild(Muted("Les miliciens et la guilde entraînent les aventuriers qui en ont les moyens. Un entraînement suivi l'est pour toujours."));
         foreach ((TrainingResource training, bool learned, bool rankOk) in _host.Trainings)
         {
-            var panel = new PanelContainer();
+            var panel = new PanelContainer { ThemeTypeVariation = "Row" };
             var row = new HBoxContainer();
             row.AddThemeConstantOverride("separation", 16);
             panel.AddChild(row);
@@ -568,7 +569,7 @@ public partial class VillageMenu : CanvasLayer
     /// <summary>Ligne d'objet : icône, titre, texte ; les boutons s'ajoutent dans <paramref name="buttons"/>.</summary>
     private static Control ItemRow(ItemResource item, string title, string text, out HBoxContainer buttons)
     {
-        var panel = new PanelContainer();
+        var panel = new PanelContainer { ThemeTypeVariation = "Row" };
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 14);
         panel.AddChild(row);
@@ -605,7 +606,7 @@ public partial class VillageMenu : CanvasLayer
 
     private static Button ActionButton(string text, Action pressed)
     {
-        var button = new Button { Text = text, FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(170, 0) };
+        var button = new Button { Text = text, CustomMinimumSize = new Vector2(170, 0) };
         button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         button.Pressed += pressed;
         return button;

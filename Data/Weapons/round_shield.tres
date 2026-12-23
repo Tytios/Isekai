@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Textures/Items/round_shield.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="1_weapon"]
 [ext_resource type="Resource" path="res://Data/Combos/shield_counter_bash.tres" id="k1"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/bouclier_rond.glb" id="2_model"]
+[ext_resource type="Resource" path="res://Data/Held/round_shield.tres" id="2_look"]
 [ext_resource type="Resource" path="res://Data/Cards/shield_bash.tres" id="c10"]
 [ext_resource type="Resource" path="res://Data/Cards/shield_wall.tres" id="c11"]
 [ext_resource type="Resource" path="res://Data/Cards/shield_raise.tres" id="c12"]
@@ -20,5 +20,4 @@ TwoHanded = false
 Cards = [ExtResource("c10"), ExtResource("c11"), ExtResource("c12")]
 Combos = [ExtResource("k1")]
 BuyPrice = 30
-Model = ExtResource("2_model")
-Bone = "handslot.l"
+Look = ExtResource("2_look")

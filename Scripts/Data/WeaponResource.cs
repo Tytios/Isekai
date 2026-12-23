@@ -43,17 +43,9 @@ public partial class WeaponResource : Resource
     [Export]
     public Texture2D? Icon { get; set; }
 
-    /// <summary>Modèle tenu en main.</summary>
+    /// <summary>Ce qu'on voit sur le personnage : en main, au fourreau ou dans le dos.</summary>
     [Export]
-    public PackedScene? Model { get; set; }
-
-    /// <summary>Os où accrocher le modèle (« handslot.r », « handslot.l »).</summary>
-    [Export]
-    public string Bone { get; set; } = "handslot.r";
-
-    /// <summary>Animation de repos en combat avec cette arme (vide : celle du personnage).</summary>
-    [Export]
-    public string IdleAnimation { get; set; } = string.Empty;
+    public HeldItemResource? Look { get; set; }
 
     public WeaponDefinition ToDefinition() => new(Id, Name, Family, Slot, TwoHanded, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(Cards, c => c.Id)));
 }

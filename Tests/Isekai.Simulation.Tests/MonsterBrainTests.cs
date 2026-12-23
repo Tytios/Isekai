@@ -62,6 +62,7 @@ public class MonsterBrainTests
         Combatant wolf = TestCards.Monster(new HexCoord(1, 0), hp: 30, ai: new AiProfile { Instinct = true });
         CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, wolf);
         combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), wolf);
+        combat.EndTurn(hero);
 
         CombatDecision decision = MonsterBrain.Decide(combat, wolf);
 

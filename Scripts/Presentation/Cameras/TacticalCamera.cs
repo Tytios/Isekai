@@ -5,8 +5,9 @@ using Isekai.Simulation.Feel;
 namespace Isekai.Presentation.Cameras;
 
 /// <summary>
-/// Caméra tactique vue de dessus, inspirée de For the King / Dofus : déplacement au clavier,
-/// rotation par pas, zoom à la molette, avec un mouvement adouci.
+/// Caméra du jeu, à deux régimes : en exploration, elle accompagne le héros de près, au ras du
+/// paysage, et se tourne à la souris (<see cref="FreeLook"/>) ; en combat, elle prend de la hauteur
+/// pour montrer toutes les cases. Zoom à la molette, mouvements adoucis.
 /// </summary>
 /// <remarks>
 /// Structure attendue : ce nœud est un pivot posé au sol, et la caméra est son enfant
@@ -49,8 +50,51 @@ public partial class TacticalCamera : Node3D
     /// </summary>
     public bool PanWithMoveKeys { get; set; }
 
+    /// <summary>Les flèches déplacent la caméra (coupé en combat : elles y déplacent le curseur de case).</summary>
+    public bool PanWithArrows { get; set; } = true;
+
+    /// <summary>
+    /// Remonte l'image (en fraction de la distance) pour dégager le bas de l'écran, occupé par
+    /// la main de cartes en combat.
+    /// </summary>
+    public float ScreenLift { get; set; }
+
+    /// <summary>
+    /// Vue d'exploration : la caméra regarde le héros à hauteur d'épaule, avec l'inclinaison choisie
+    /// par le joueur (clic droit ou molette enfoncée). Sinon, vue tactique réglée par le zoom.
+    /// </summary>
+    public bool FreeLook { get; set; }
+
+    /// <summary>Hauteur du sol sous un point : la caméra ne passe jamais sous une colline.</summary>
+    public System.Func<Vector3, float>? GroundHeight { get; set; }
+
+    /// <summary>Un mur occupe-t-il ce point ? Le bras se raccourcit pour rester hors des maisons.</summary>
+    public System.Func<Vector3, bool>? IsBlocked { get; set; }
+
+    private float _arm = 1f;
+
+    /// <summary>Inclinaison en vue libre, en degrés (petit : on voit l'horizon).</summary>
+    private const float MinLookPitch = 6f;
+    private const float MaxLookPitch = 72f;
+    private float _lookPitch = 24f;
+    private float _pitch = 24f;
+    private float _lift;
+
+    /// <summary>Angle ajouté à la plongée, en degrés (combat : on doit voir toutes les cases).</summary>
+    public float Tilt { get; set; }
+
+    /// <summary>Une touche de marche encore tenue à l'entrée en combat ne doit pas emporter la caméra.</summary>
+    public void IgnoreHeldKeys() => _waitForRelease = true;
+
+    private bool _waitForRelease;
+    private float _tilt;
+    private float _screenLift;
+
     /// <summary>Rotation par touches permise (coupée dans un hameau, où E sert à interagir).</summary>
     public bool AllowRotation { get; set; } = true;
+
+    /// <summary>La touche E sert à interagir (invite affichée) : elle ne tourne plus la caméra.</summary>
+    public bool InteractKeyTaken { get; set; }
 
     /// <summary>Orientation horizontale de la caméra (radians), pour les déplacements relatifs à la vue.</summary>
     public float Yaw => Rotation.Y;
@@ -78,7 +122,7 @@ public partial class TacticalCamera : Node3D
     {
         _targetPosition = Position;
         _targetYaw = Rotation.Y;
-        ApplyZoom();
+        ApplyZoom(1f);
     }
 
     /// <summary>Change la distance de la caméra en douceur (vue large en exploration, serrée en combat).</summary>
@@ -88,7 +132,28 @@ public partial class TacticalCamera : Node3D
     public void AddTrauma(float amount) => _trauma.Add(amount);
 
     /// <summary>Recentre doucement la caméra sur un point du sol.</summary>
-    public void FocusOn(Vector3 point) => _targetPosition = new Vector3(point.X, Position.Y, point.Z);
+    public void FocusOn(Vector3 point) => _targetPosition = point;
+
+    /// <summary>
+    /// Cadre un duel : les deux camps face à face à l'écran, le premier à gauche, le second à droite.
+    /// </summary>
+    public void Frame(Vector3 left, Vector3 right)
+    {
+        SnapTo((left + right) * 0.5f);
+        Vector3 across = right - left;
+        if (new Vector2(across.X, across.Z).LengthSquared() > 0.01f)
+        {
+            _targetYaw = Mathf.Atan2(-across.Z, across.X);
+            Rotation = new Vector3(0f, _targetYaw, 0f);
+        }
+    }
+
+    /// <summary>Remet l'orientation (radians) d'avant un cadrage.</summary>
+    public void RestoreYaw(float yaw)
+    {
+        _targetYaw = yaw;
+        Rotation = new Vector3(0f, yaw, 0f);
+    }
 
     /// <summary>Place la caméra immédiatement sur un point (sans transition).</summary>
     public void SnapTo(Vector3 point)
@@ -103,9 +168,18 @@ public partial class TacticalCamera : Node3D
         {
             _targetYaw += Mathf.DegToRad(RotationStepDegrees);
         }
-        else if (AllowRotation && inputEvent.IsActionPressed(InputActions.CameraRotateRight))
+        else if (AllowRotation && !(InteractKeyTaken && inputEvent.IsAction(InputActions.Interact)) && inputEvent.IsActionPressed(InputActions.CameraRotateRight))
         {
             _targetYaw -= Mathf.DegToRad(RotationStepDegrees);
+        }
+        else if (inputEvent is InputEventMouseMotion motion && (motion.ButtonMask & (FreeLook ? MouseButtonMask.Middle | MouseButtonMask.Right : MouseButtonMask.Middle)) != 0)
+        {
+            // Molette enfoncée (ou clic droit hors combat) : on regarde autour, à la main.
+            _targetYaw -= motion.Relative.X * 0.006f;
+            if (FreeLook)
+            {
+                _lookPitch = Mathf.Clamp(_lookPitch + motion.Relative.Y * 0.2f, MinLookPitch, MaxLookPitch);
+            }
         }
         else if (inputEvent is InputEventMouseButton { Pressed: true } mouse)
         {
@@ -125,11 +199,18 @@ public partial class TacticalCamera : Node3D
         float dt = (float)delta;
 
         // Déplacement relatif à l'orientation de la caméra : « avant » suit la direction regardée.
-        Vector2 input = Input.GetVector(InputActions.CameraLeft, InputActions.CameraRight, InputActions.CameraForward, InputActions.CameraBack);
+        Vector2 input = PanWithArrows ? Input.GetVector(InputActions.CameraLeft, InputActions.CameraRight, InputActions.CameraForward, InputActions.CameraBack) : Vector2.Zero;
         if (PanWithMoveKeys)
         {
             input = (input + Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack)).LimitLength();
         }
+
+        if (_waitForRelease)
+        {
+            _waitForRelease = input != Vector2.Zero;
+            input = Vector2.Zero;
+        }
+
         if (input != Vector2.Zero)
         {
             FollowTarget = null;
@@ -148,7 +229,14 @@ public partial class TacticalCamera : Node3D
         Position = Position.Lerp(_targetPosition, t);
         Rotation = new Vector3(0f, Mathf.LerpAngle(Rotation.Y, _targetYaw, t), 0f);
         _distance = Mathf.Lerp(_distance, _targetDistance, t);
-        ApplyZoom();
+        _tilt = Mathf.Lerp(_tilt, Tilt, t);
+        _screenLift = Mathf.Lerp(_screenLift, ScreenLift, t);
+        // En reculant, on prend aussi un peu de hauteur : de près le visage, de loin la contrée.
+        float tactical = Mathf.Lerp(31f, 62f, Mathf.InverseLerp(MinDistance, MaxDistance, _distance)) + _tilt;
+        float look = Mathf.Min(_lookPitch + Mathf.Max(0f, _distance - 14f) * 0.45f, MaxLookPitch);
+        _pitch = Mathf.Lerp(_pitch, FreeLook ? look : tactical, t);
+        _lift = Mathf.Lerp(_lift, FreeLook ? 1.35f : 0f, t);
+        ApplyZoom(t);
         ApplyShake();
     }
 
@@ -164,23 +252,40 @@ public partial class TacticalCamera : Node3D
         if (shake <= 0f)
         {
             Camera.HOffset = 0f;
-            Camera.VOffset = 0f;
+            Camera.VOffset = -_screenLift * _distance;
             return;
         }
 
         float time = now / 1_000_000f;
         float scale = MaxShakeOffset * shake * (_distance / 18f);
         Camera.HOffset = _shakeNoise.GetNoise2D(time * 14f, 0f) * scale;
-        Camera.VOffset = _shakeNoise.GetNoise2D(0f, time * 14f) * scale;
+        Camera.VOffset = _shakeNoise.GetNoise2D(0f, time * 14f) * scale - _screenLift * _distance;
         Camera.Rotation = new Vector3(Camera.Rotation.X, 0f, Mathf.DegToRad(MaxShakeRollDegrees) * shake * _shakeNoise.GetNoise2D(time * 14f, 50f));
     }
 
-    /// <summary>Place la caméra : plus on dézoome, plus elle recule et plus elle regarde vers le bas.</summary>
-    private void ApplyZoom()
+    /// <summary>Place la caméra au bout de son bras, au-dessus du relief.</summary>
+    private void ApplyZoom(float t)
     {
-        float zoom01 = Mathf.InverseLerp(MinDistance, MaxDistance, _distance);
-        float pitch = Mathf.DegToRad(Mathf.Lerp(40f, 65f, zoom01));
-        Camera.Position = new Vector3(0f, Mathf.Sin(pitch) * _distance, Mathf.Cos(pitch) * _distance);
-        Camera.Rotation = new Vector3(-pitch, 0f, 0f);
+        float pitch = Mathf.DegToRad(_pitch);
+        Vector3 Arm(float share) => new(0f, _lift + Mathf.Sin(pitch) * _distance * share, Mathf.Cos(pitch) * _distance * share);
+
+        // Dans une maison, on ne verrait que son plafond : on se rapproche du héros jusqu'à en sortir.
+        float share = 1f;
+        while (FreeLook && IsBlocked is not null && share > 0.25f && IsBlocked(ToGlobal(Arm(share))))
+        {
+            share -= 0.05f;
+        }
+
+        _arm = Mathf.Lerp(_arm, share, share < _arm ? Mathf.Min(1f, t * 2f) : t * 0.5f);
+        Vector3 arm = Arm(_arm);
+        if (FreeLook && GroundHeight is not null)
+        {
+            float floor = GroundHeight(ToGlobal(arm)) + 0.7f - GlobalPosition.Y;
+            arm.Y = Mathf.Max(arm.Y, floor);
+        }
+
+        Camera.Position = arm;
+        // Si une colline a relevé la caméra, elle regarde quand même le héros.
+        Camera.Rotation = new Vector3(-Mathf.Atan2(arm.Y - _lift, arm.Z), 0f, 0f);
     }
 }

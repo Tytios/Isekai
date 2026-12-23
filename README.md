@@ -24,8 +24,8 @@ Ou à la main :
 1. Ouvrir Godot, **Importer** le dossier du projet (`project.godot`).
 2. Compiler une première fois : bouton **Build** (marteau) en haut à droite de l'éditeur.
 3. Lancer avec **F5**. Le jeu démarre sur le menu principal ; « Explorer » ouvre le bac à sable
-   hexagonal (ZQSD pour marcher, clic pour aller quelque part ou attaquer un monstre, flèches pour
-   déplacer la caméra, A / E pour tourner, molette pour zoomer, Échap pour revenir).
+   hexagonal (ZQSD pour marcher, clic pour aller quelque part ou attaquer un monstre, Maj pour
+   sprinter, A / E pour tourner, molette pour zoomer, Échap pour revenir).
 
 ### Options de lancement (développement)
 
@@ -62,6 +62,10 @@ Ou à la main :
 | `--coop` | Développement : ouvre la fenêtre « À deux » du menu principal |
 | `--pause` | Développement : ouvre le menu de pause dès l'arrivée en exploration (`--pause=options` : page des options) |
 | `--react=perfect` | Développement : réagit seul en combat (`perfect`, `parry` ou `miss`) pour vérifier la parade et les QTE d'enchaînement |
+| `--hour=22` | Développement : fige l'heure du monde (nuit, aube…) |
+| `--hamlet` | Développement : démarre dans le hameau (`--hamlet=x,z,lacet` : à cet endroit) |
+| `--stalk=mist_stag,12,back` | Développement : pose ce monstre à 12 m devant le héros, de dos (`back`) ou de face (`front`) |
+| `--press=E,Down` | Développement : appuie sur ces touches l'une après l'autre |
 | `--credits` | Développement : ouvre l'écran de crédits du menu principal |
 
 ## Tests
@@ -96,6 +100,7 @@ Isekai/
 ├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier ;
 │                            generer-modeles.bat (personnages, créatures, armes, décor low poly) et
 │                            preparer-modele.bat (allège un modèle de la plateforme IA), scripts dans blender/
+│                            (poses.py : attitudes de repos ; illustrer_creature.py : portrait et carte d'une créature)
 ├─ Docs/                    Documents de conception (game design, règles techniques, production)
 └─ CREDITS.md               Registre des ressources tierces et de leurs licences
 ```
@@ -116,3 +121,8 @@ sans aucune dépendance à Godot. Elles tournent ainsi sur le serveur dédié et
 1. Dans l'éditeur Godot : onglet **AssetLib**, rechercher « Beckett », installer la version **Lite**.
 2. *Projet → Paramètres du projet → Plugins* : activer **Beckett**.
 3. Le plugin écrit `.mcp.json` à la racine : Claude Code le détecte au lancement suivant.
+
+## Skills pour Claude Code
+
+Dans `.claude/skills/`, chacune avec sa licence : `godot-shaders`, `rendering-pipeline`, `particles-vfx`,
+`blender-core`, `blender-asset-qa`. Outils de développement, à exclure des exports du jeu.

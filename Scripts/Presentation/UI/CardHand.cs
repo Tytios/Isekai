@@ -37,6 +37,8 @@ public partial class CardHand : Control
     private const float DragThreshold = 18f;
 
     private static readonly Color ArrowColor = new(0.498f, 0.816f, 1f, 0.95f);
+    private static readonly Color ArrowLocked = new(1f, 0.302f, 0.369f, 1f);
+    private static readonly Color ArrowRefused = new(0.6f, 0.62f, 0.68f, 0.9f);
     private static readonly Color ArrowShadow = new(0.02f, 0.04f, 0.1f, 0.6f);
 
     private sealed class Entry
@@ -58,6 +60,12 @@ public partial class CardHand : Control
     private bool _dragging;
     private bool _interactive;
     private CardInstance? _lastActivated;
+
+    /// <summary>
+    /// Cible accrochée par la visée (point de l'écran, et si la carte peut l'atteindre) :
+    /// la flèche s'y pose au lieu de suivre la souris.
+    /// </summary>
+    public (Vector2 Point, bool Valid)? Aim { get; set; }
 
     /// <summary>Taille d'une carte (au repos, avant réduction).</summary>
     public Vector2 CardSize { get; set; } = new(170, 250);
@@ -189,10 +197,12 @@ public partial class CardHand : Control
             return;
         }
 
-        Vector2 mouse = GetLocalMousePosition();
+        // Une cible accrochée passe toujours avant la souris, même tout en bas, près de la main.
+        Vector2 mouse = Aim is { } locked ? GetGlobalTransformWithCanvas().AffineInverse() * locked.Point : GetLocalMousePosition();
+        Color color = Aim is not { } aim ? ArrowColor : aim.Valid ? ArrowLocked : ArrowRefused;
         Vector2 start = source.Position - new Vector2(0f, CardSize.Y * source.Scale * 0.9f);
         // Pas de flèche tant que la souris est sur la main : elle vise le terrain.
-        if (mouse.Y > Size.Y - CardSize.Y * 0.8f)
+        if (Aim is null && mouse.Y > Size.Y - CardSize.Y * 0.8f)
         {
             return;
         }
@@ -208,11 +218,15 @@ public partial class CardHand : Control
         }
 
         DrawPolyline(points, ArrowShadow, 11f, true);
-        DrawPolyline(points, ArrowColor, 6f, true);
+        DrawPolyline(points, color, 6f, true);
         Vector2 direction = (points[^1] - points[^3]).Normalized();
         Vector2 normal = new(-direction.Y, direction.X);
         Vector2 tip = mouse + direction * 6f;
-        DrawColoredPolygon(new[] { tip, tip - direction * 26f + normal * 15f, tip - direction * 26f - normal * 15f }, ArrowColor);
+        DrawColoredPolygon(new[] { tip, tip - direction * 26f + normal * 15f, tip - direction * 26f - normal * 15f }, color);
+        if (Aim is not null)
+        {
+            DrawArc(mouse, 30f, 0f, Mathf.Tau, 32, color, 3f, true);
+        }
     }
 
     private Entry Create(CombatHud.HandCard data)
@@ -306,7 +320,7 @@ public partial class CardHand : Control
         Entry released = _pressed;
         bool wasDragging = _dragging;
         _pressed = null;
-        if (wasDragging && GetLocalMousePosition().Y < Size.Y - CardSize.Y * 0.8f)
+        if (wasDragging && (Aim is not null || GetLocalMousePosition().Y < Size.Y - CardSize.Y * 0.8f))
         {
             CardDropped?.Invoke(released.Card, mouse);
         }

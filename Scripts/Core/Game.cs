@@ -69,10 +69,13 @@ public partial class Game : Node
         ProcessMode = ProcessModeEnum.Always;
     }
 
+    private bool _quitting;
+
     public override void _Ready()
     {
         Log.Info(LogCategory, $"Démarrage d'Isekai (Godot {Engine.GetVersionInfo()["string"]}).");
-        InputActions.RegisterDefaults();
+        InputActions.Apply();
+        GetTree().AutoAcceptQuit = false;
 
         Platform = AddService(PlatformServiceFactory.Create());
         Audio = AddService(new AudioService(this));
@@ -169,10 +172,44 @@ public partial class Game : Node
         _services.Clear();
         Events.Clear();
         _instance = null;
+        ReleaseEngineObjects();
+    }
+
+    /// <summary>La croix de la fenêtre passe par la même sortie que le menu « Quitter ».</summary>
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest)
+        {
+            Quit();
+        }
     }
 
     /// <summary>Quitte le jeu proprement (les services sont arrêtés dans <see cref="_ExitTree"/>).</summary>
-    public void Quit() => GetTree().Quit();
+    public void Quit()
+    {
+        if (_quitting)
+        {
+            return;
+        }
+
+        // Le menu ou le monde se ferme d'abord : on rend ensuite au moteur les maillages, matériaux
+        // et tableaux que .NET retenait encore. Rendus après l'arrêt du moteur, ils faisaient
+        // planter le jeu à la fermeture (erreur 0xc0000005).
+        _quitting = true;
+        SceneTree tree = GetTree();
+        tree.CurrentScene?.QueueFree();
+        tree.CreateTimer(0.05).Timeout += () =>
+        {
+            ReleaseEngineObjects();
+            tree.Quit();
+        };
+    }
+
+    private static void ReleaseEngineObjects()
+    {
+        System.GC.Collect();
+        System.GC.WaitForPendingFinalizers();
+    }
 
     private T AddService<T>(T service)
         where T : IGameService

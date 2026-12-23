@@ -1,20 +1,19 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
+using Isekai.Simulation.Controls;
 
 namespace Isekai.Core;
 
 /// <summary>
-/// Noms des actions d'entrée du jeu et leurs touches par défaut.
+/// Noms des actions d'entrée du jeu, leurs touches (modifiables dans les options) et leur nom à l'écran.
 /// </summary>
 /// <remarks>
-/// <para>
-/// Les actions sont déclarées en code plutôt que dans les réglages du projet : elles sont lisibles
-/// ici, versionnées proprement, et serviront de base au futur écran de réassignation des touches.
-/// </para>
-/// <para>
-/// Les touches utilisent la position PHYSIQUE (<see cref="InputEventKey.PhysicalKeycode"/>) :
-/// sur un clavier AZERTY, « déplacer vers l'avant » est donc la touche Z, et sur QWERTY la touche W,
-/// sans rien configurer.
-/// </para>
+/// Les touches utilisent la position PHYSIQUE (<see cref="InputEventKey.PhysicalKeycode"/>) : sur un
+/// clavier AZERTY, « avancer » est donc la touche Z, et sur QWERTY la touche W, sans rien
+/// configurer. La disposition ne change que les lettres écrites à l'écran ; elle est détectée, et le
+/// joueur peut l'imposer.
 /// </remarks>
 public static class InputActions
 {
@@ -35,50 +34,129 @@ public static class InputActions
     public const string Deck = "deck";
     public const string React = "react";
     public const string Interact = "interact";
+    public const string Sprint = "sprint";
 
-    /// <summary>Crée les actions manquantes avec leurs touches par défaut.</summary>
-    public static void RegisterDefaults()
+    /// <summary>Commandes que le joueur peut changer : action, nom affiché, touche d'origine.</summary>
+    public static readonly IReadOnlyList<(string Action, string Label, Key Default)> Rebindable = new[]
     {
-        // ZQSD (WASD en QWERTY) : déplacer le héros en exploration, la caméra en combat.
-        AddKeyAction(MoveForward, Key.W);
-        AddKeyAction(MoveBack, Key.S);
-        AddKeyAction(MoveLeft, Key.A);
-        AddKeyAction(MoveRight, Key.D);
+        (MoveForward, "AVANCER", Key.W),
+        (MoveBack, "RECULER", Key.S),
+        (MoveLeft, "ALLER À GAUCHE", Key.A),
+        (MoveRight, "ALLER À DROITE", Key.D),
+        (CameraRotateLeft, "TOURNER LA VUE À GAUCHE", Key.Q),
+        (CameraRotateRight, "TOURNER LA VUE À DROITE", Key.E),
+        (Sprint, "SPRINTER", Key.Shift),
+        (Interact, "INTERAGIR", Key.E),
+        (Bag, "SAC", Key.I),
+        (Deck, "DECK", Key.C),
+        (EndTurn, "VALIDER LE TOUR", Key.Space),
+        (React, "PARER", Key.Space),
+        (CombatSpeed, "COMBAT RAPIDE", Key.V),
+    };
 
-        // Flèches : déplacer la caméra, partout.
-        AddKeyAction(CameraForward, Key.Up);
-        AddKeyAction(CameraBack, Key.Down);
-        AddKeyAction(CameraLeft, Key.Left);
-        AddKeyAction(CameraRight, Key.Right);
-        AddKeyAction(CameraRotateLeft, Key.Q);
-        AddKeyAction(CameraRotateRight, Key.E);
-        AddKeyAction(Cancel, Key.Escape);
-        AddKeyAction(EndTurn, Key.Space);
+    // Seconde touche d'une commande, tant qu'elle ne sert pas à autre chose.
+    private static readonly Dictionary<string, Key> Alternates = new() { [Bag] = Key.Tab, [React] = Key.F, [Interact] = Key.Enter };
 
-        // I (ou Tab) : ouvrir le sac en exploration (consommables, kit de campement).
-        AddKeyAction(Bag, Key.I, Key.Tab);
+    // Touches fixes : menus, curseur et numéros de cartes en combat.
+    private static readonly Dictionary<string, Key> Fixed = new()
+    {
+        [CameraForward] = Key.Up,
+        [CameraBack] = Key.Down,
+        [CameraLeft] = Key.Left,
+        [CameraRight] = Key.Right,
+        [Cancel] = Key.Escape,
+    };
 
-        // V : combat rapide (accélère les animations, §4.1).
-        AddKeyAction(CombatSpeed, Key.V);
+    private static readonly Key[] Reserved = Fixed.Values.Concat(new[] { Key.Enter, Key.KpEnter, Key.Backspace, Key.Tab })
+        .Concat(Enumerable.Range(0, 10).Select(i => Key.Key0 + i)).ToArray();
 
-        // C : consulter son deck et l'XP de ses cartes (§7.12).
-        AddKeyAction(Deck, Key.C);
+    /// <summary>Touches actuelles.</summary>
+    public static KeyBindings Bindings { get; } = new(Rebindable.ToDictionary(r => r.Action, r => (long)r.Default), Reserved.Select(k => (long)k));
 
-        // Espace (ou F) : parer au moment de l'impact pendant une attaque ennemie (§7.11).
-        AddKeyAction(React, Key.Space, Key.F);
+    /// <summary>Disposition choisie (automatique par défaut).</summary>
+    public static KeyboardLayout Layout { get; set; } = KeyboardLayout.Auto;
 
-        // E (ou Entrée) : interagir dans un hameau (§11.1). La rotation de caméra sur E y est coupée.
-        AddKeyAction(Interact, Key.E, Key.Enter);
+    /// <summary>Touches ou disposition changées : les aides à l'écran se réécrivent.</summary>
+    public static event Action? Changed;
+
+    /// <summary>Inscrit toutes les actions et leurs touches auprès de Godot (à refaire après un changement).</summary>
+    public static void Apply()
+    {
+        foreach ((string action, Key key) in Fixed)
+        {
+            SetKeys(action, key);
+        }
+
+        var used = Rebindable.Select(r => (Key)Bindings[r.Action]).ToHashSet();
+        foreach ((string action, _, _) in Rebindable)
+        {
+            var key = (Key)Bindings[action];
+            if (Alternates.TryGetValue(action, out Key other) && !used.Contains(other))
+            {
+                SetKeys(action, key, other);
+            }
+            else
+            {
+                SetKeys(action, key);
+            }
+        }
+
+        Changed?.Invoke();
     }
 
-    private static void AddKeyAction(string action, params Key[] physicalKeys)
+    /// <summary>Disposition réellement branchée, d'après la lettre que produit la touche en haut à gauche.</summary>
+    public static KeyboardLayout DetectLayout()
+        => DisplayServer.GetName() == "headless" ? KeyboardLayout.Qwerty : KeyBindings.Detect((char)DisplayServer.KeyboardGetKeycodeFromPhysical(Key.Q));
+
+    /// <summary>Nom de la touche d'une commande, tel qu'imprimé sur le clavier du joueur.</summary>
+    public static string KeyOf(string action) => KeyName(Fixed.TryGetValue(action, out Key key) ? key : (Key)Bindings[action]);
+
+    /// <summary>Les quatre touches de déplacement : « ZQSD », « WASD » ou celles choisies par le joueur.</summary>
+    public static string MoveKeys
+    {
+        get
+        {
+            string[] keys = { KeyOf(MoveForward), KeyOf(MoveLeft), KeyOf(MoveBack), KeyOf(MoveRight) };
+            return string.Join(keys.All(k => k.Length == 1) ? string.Empty : " ", keys);
+        }
+    }
+
+    public static string KeyName(Key physical)
+    {
+        switch (physical)
+        {
+            case Key.Space: return "ESPACE";
+            case Key.Enter: return "ENTRÉE";
+            case Key.Escape: return "ÉCHAP";
+            case Key.Tab: return "TAB";
+            case Key.Shift: return "MAJ";
+            case Key.Ctrl: return "CTRL";
+            case Key.Alt: return "ALT";
+            case Key.Capslock: return "VERR. MAJ";
+        }
+
+        if (Layout == KeyboardLayout.Auto && DisplayServer.GetName() != "headless")
+        {
+            // Le système connaît la vraie lettre, même sur une autre disposition (QWERTZ, BÉPO…).
+            return OS.GetKeycodeString(DisplayServer.KeyboardGetLabelFromPhysical(physical)).ToUpperInvariant();
+        }
+
+        return physical is > Key.Space and < Key.Asciitilde
+            ? KeyBindings.Letter((char)physical, Layout == KeyboardLayout.Auto ? DetectLayout() : Layout).ToString()
+            : OS.GetKeycodeString(physical).ToUpperInvariant();
+    }
+
+    private static void SetKeys(string action, params Key[] physicalKeys)
     {
         if (InputMap.HasAction(action))
         {
-            return;
+            InputMap.ActionEraseEvents(action);
+        }
+        else
+        {
+            InputMap.AddAction(action);
         }
 
-        InputMap.AddAction(action);
         foreach (Key key in physicalKeys)
         {
             InputMap.ActionAddEvent(action, new InputEventKey { PhysicalKeycode = key });

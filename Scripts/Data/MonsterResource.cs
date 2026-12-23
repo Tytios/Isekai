@@ -1,4 +1,5 @@
 using Godot;
+using Isekai.Simulation.World;
 using Isekai.Simulation.Combat;
 
 namespace Isekai.Data;
@@ -58,11 +59,35 @@ public partial class MonsterResource : Resource
     [Export]
     public bool PackTactics { get; set; }
 
-    /// <summary>Distance à laquelle il repère le héros en exploration, en grandes dalles.</summary>
-    [Export(PropertyHint.Range, "1,10")]
-    public int PerceptionRange { get; set; } = 3;
+    /// <summary>Ce qu'il fait en repérant le héros : charger, détaler, ou l'ignorer.</summary>
+    [ExportGroup("Traque")]
+    [Export]
+    public Temperament Temperament { get; set; }
+
+    /// <summary>Portée de la vue, en mètres (de jour).</summary>
+    [Export(PropertyHint.Range, "2,40,0.5")]
+    public float SightRange { get; set; } = 14f;
+
+    /// <summary>Demi-angle de vision, en degrés : le reste est son angle mort.</summary>
+    [Export(PropertyHint.Range, "10,180")]
+    public float SightHalfAngle { get; set; } = 65f;
+
+    /// <summary>Distance à laquelle il entend un marcheur, en mètres (une course : 2,5 fois plus loin).</summary>
+    [Export(PropertyHint.Range, "0,20,0.5")]
+    public float HearingRange { get; set; } = 4f;
+
+    /// <summary>Vitesse de charge ou de fuite, en m/s (le héros : 4,2 en marchant, 7,1 en sprintant).</summary>
+    [Export(PropertyHint.Range, "1,15,0.1")]
+    public float ChaseSpeed { get; set; } = 5.5f;
+
+    /// <summary>Secondes avant de renoncer quand il ne perçoit plus rien.</summary>
+    [Export(PropertyHint.Range, "0.5,20,0.5")]
+    public float Memory { get; set; } = 4f;
+
+    public Senses Senses => new(SightRange, SightHalfAngle, HearingRange);
 
     /// <summary>Écart de niveau à partir duquel il évite le héros au lieu de l'attaquer.</summary>
+    [ExportGroup("Comportement")]
     [Export(PropertyHint.Range, "1,50")]
     public int AvoidLevelGap { get; set; } = 6;
 

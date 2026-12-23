@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/heros.glb" id="3_model"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="4_anim_general"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/epee_courte.glb" id="7_sword"]
+[ext_resource type="Resource" path="res://Data/Held/short_sword.tres" id="7_sword"]
 [ext_resource type="Resource" path="res://Data/Weapons/short_sword.tres" id="20_sword"]
 [ext_resource type="Resource" path="res://Data/Cards/hybrid_shield_charge.tres" id="21_charge"]
 [ext_resource type="Script" path="res://Scripts/Data/HybridCardResource.cs" id="22_hybrid"]
@@ -18,12 +18,15 @@ script = ExtResource("2_visual")
 Model = ExtResource("3_model")
 Scale = 0.88
 AnimationSources = [ExtResource("4_anim_general")]
-IdleAnimation = "Idle_A"
+IdleAnimation = "Idle_Calm"
+IdleVariants = PackedStringArray("Idle_Hips", "Idle_Thinking")
 WalkAnimation = "Walking_A"
+RunAnimation = "Jogging"
+WalkPace = 1.6
+RunPace = 3.85
 HitAnimation = "Hit_A"
 DeathAnimation = "Death_A"
 Weapon = ExtResource("7_sword")
-WeaponBone = "handslot.r"
 LabelHeight = 2.35
 
 [sub_resource type="Resource" id="hybrid_1"]

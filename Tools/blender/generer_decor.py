@@ -27,39 +27,39 @@ RADIUS = 2 / math.sqrt(3)  # rayon (centre → sommet) d'un hexagone de 2 m de p
 # Palette commune. Couleurs choisies un peu plus sombres et saturées que le rendu voulu :
 # l'éclairage du jeu (ciel, brouillard, glow) les éclaircit.
 PALETTE = {
-    "herbe": ((0.150, 0.285, 0.060), 1.0),
-    "herbe_bord": ((0.090, 0.190, 0.045), 1.0),
-    "terre": ((0.225, 0.140, 0.075), 1.0),
-    "chemin": ((0.400, 0.300, 0.165), 1.0),
-    "eau": ((0.012, 0.105, 0.300), 0.35),
+    "herbe": ((0.092, 0.122, 0.046), 1.0),
+    "herbe_bord": ((0.050, 0.068, 0.030), 1.0),
+    "terre": ((0.110, 0.074, 0.046), 1.0),
+    "chemin": ((0.180, 0.130, 0.084), 1.0),
+    "eau": ((0.020, 0.075, 0.110), 0.25),
     "eau_bord": ((0.06, 0.10, 0.14), 1.0),
-    "roche": ((0.330, 0.350, 0.400), 0.95),
-    "roche_sombre": ((0.200, 0.215, 0.270), 0.95),
-    "mousse": ((0.150, 0.280, 0.080), 1.0),
-    "tronc": ((0.170, 0.105, 0.070), 1.0),
-    "sapin": ((0.045, 0.155, 0.080), 1.0),
-    "sapin_clair": ((0.070, 0.225, 0.110), 1.0),
-    "feuillu": ((0.130, 0.270, 0.070), 1.0),
-    "feuillu_clair": ((0.215, 0.365, 0.090), 1.0),
-    "fleur_blanche": ((0.92, 0.90, 0.82), 1.0),
-    "fleur_jaune": ((0.800, 0.620, 0.200), 1.0),
-    "fleur_rose": ((0.420, 0.300, 0.900), 1.0),
-    "caillou": ((0.440, 0.460, 0.510), 1.0),
+    "roche": ((0.185, 0.190, 0.205), 0.95),
+    "roche_sombre": ((0.100, 0.105, 0.122), 0.95),
+    "mousse": ((0.085, 0.092, 0.062), 1.0),
+    "tronc": ((0.082, 0.056, 0.042), 1.0),
+    "sapin": ((0.026, 0.062, 0.044), 1.0),
+    "sapin_clair": ((0.042, 0.090, 0.056), 1.0),
+    "feuillu": ((0.088, 0.112, 0.034), 1.0),
+    "feuillu_clair": ((0.175, 0.148, 0.046), 1.0),
+    "fleur_blanche": ((0.42, 0.40, 0.36), 1.0),
+    "fleur_jaune": ((0.420, 0.290, 0.090), 1.0),
+    "fleur_rose": ((0.200, 0.140, 0.380), 1.0),
+    "caillou": ((0.200, 0.205, 0.220), 1.0),
     # Village
-    "enduit": ((0.600, 0.565, 0.520), 1.0),
-    "colombage": ((0.130, 0.080, 0.058), 1.0),
-    "bois": ((0.300, 0.195, 0.115), 1.0),
-    "pierre": ((0.360, 0.380, 0.430), 1.0),
-    "pierre_sombre": ((0.210, 0.225, 0.280), 1.0),
-    "tuile_toit": ((0.330, 0.095, 0.060), 1.0),
-    "ardoise": ((0.085, 0.125, 0.260), 1.0),
-    "chaume": ((0.460, 0.370, 0.210), 1.0),
+    "enduit": ((0.350, 0.310, 0.255), 1.0),
+    "colombage": ((0.062, 0.040, 0.030), 1.0),
+    "bois": ((0.165, 0.105, 0.064), 1.0),
+    "pierre": ((0.215, 0.215, 0.225), 1.0),
+    "pierre_sombre": ((0.110, 0.114, 0.130), 1.0),
+    "tuile_toit": ((0.165, 0.058, 0.040), 1.0),
+    "ardoise": ((0.058, 0.070, 0.100), 1.0),
+    "chaume": ((0.265, 0.200, 0.115), 1.0),
     "vitre": ((0.10, 0.15, 0.25), 0.4),
     "lueur": ((1.00, 0.72, 0.30), 1.0),
     "braise": ((1.00, 0.40, 0.08), 1.0),
-    "volet": ((0.070, 0.170, 0.310), 1.0),
-    "toile_rouge": ((0.420, 0.055, 0.075), 1.0),
-    "toile_creme": ((0.680, 0.640, 0.560), 1.0),
+    "volet": ((0.040, 0.082, 0.130), 1.0),
+    "toile_rouge": ((0.240, 0.036, 0.040), 1.0),
+    "toile_creme": ((0.400, 0.350, 0.270), 1.0),
     "metal": ((0.160, 0.175, 0.215), 0.5),
     "or": ((0.62, 0.42, 0.12), 0.5),
     # Cristaux de mana : l'accent « Bleu d'éveil » de la charte, dans le monde.
@@ -90,7 +90,40 @@ def material(name):
         bsdf.inputs["Emission Color"].default_value = (*color, 1.0)
         bsdf.inputs["Emission Strength"].default_value = EMISSIVE[name]
     mat.diffuse_color = (*color, 1.0)
+    # Volumes fermés : on n'affiche que l'extérieur. Deux pièces qui se touchent ne se disputent
+    # alors plus la même surface (c'est ce qui faisait clignoter murs et toits).
+    mat.use_backface_culling = name not in FLAT_UP
     return mat
+
+
+# Écart (m, à l'échelle 1) laissé entre deux surfaces qui se superposaient.
+SKIN = 0.004
+
+
+def overlap_area(a, b, normal):
+    """Aire commune de deux faces convexes d'un même plan (découpe de Sutherland-Hodgman)."""
+    u = normal.orthogonal().normalized()
+    v = normal.cross(u)
+    pa, pb = [[(p.dot(u), p.dot(v)) for p in points] for points in (a, b)]
+    area = lambda q: sum(q[i][0] * q[(i + 1) % len(q)][1] - q[(i + 1) % len(q)][0] * q[i][1] for i in range(len(q))) / 2
+    if area(pb) < 0:
+        pb.reverse()
+    for i in range(len(pb)):
+        (x0, y0), (x1, y1) = pb[i], pb[(i + 1) % len(pb)]
+        side = lambda p: (x1 - x0) * (p[1] - y0) - (y1 - y0) * (p[0] - x0)
+        cut = []
+        for j in range(len(pa)):
+            p, q = pa[j], pa[(j + 1) % len(pa)]
+            sp, sq = side(p), side(q)
+            if sp >= 0:
+                cut.append(p)
+            if (sp > 0 > sq) or (sp < 0 < sq):
+                t = sp / (sp - sq)
+                cut.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+        pa = cut
+        if len(pa) < 3:
+            return 0.0
+    return abs(area(pa))
 
 
 # Matériaux des pièces plates à orienter vers le haut (voir Builder.finish).
@@ -103,6 +136,19 @@ class Builder:
     def __init__(self):
         self.bm = bmesh.new()
         self.materials = []
+        self.pieces = 0  # chaque volume ajouté a son numéro : on ne soude jamais deux volumes
+        self.piece = self.bm.faces.layers.int.new("piece")
+
+    def solid(self, verts, faces, mat_of):
+        """Volume fermé : ses sommets sont partagés par ses faces, mais jamais avec un autre volume."""
+        self.pieces += 1
+        made = []
+        for k, ids in enumerate(faces):
+            f = self.bm.faces.new([verts[i] for i in ids])
+            f.material_index = self.slot(mat_of(k))
+            f[self.piece] = self.pieces
+            made.append(f)
+        bmesh.ops.recalc_face_normals(self.bm, faces=made)
 
     def slot(self, name):
         if name not in self.materials:
@@ -121,18 +167,68 @@ class Builder:
         for v in other_bm.verts:
             co = transform(v.co.copy()) if transform else v.co.copy()
             mapping[v] = self.bm.verts.new(co)
+        # Un modèle rapporté (toit de l'église) peut contenir plusieurs volumes : on les garde séparés.
+        layer = other_bm.faces.layers.int.get("piece")
+        groups = {}
         for f in other_bm.faces:
-            nf = self.bm.faces.new([mapping[v] for v in f.verts])
-            nf.material_index = self.slot(mat_of_face(f))
+            groups.setdefault(f[layer] if layer else 0, []).append(f)
+        for faces in groups.values():
+            self.pieces += 1
+            made = []
+            for f in faces:
+                nf = self.bm.faces.new([mapping[v] for v in f.verts])
+                nf.material_index = self.slot(mat_of_face(f))
+                nf[self.piece] = self.pieces
+                made.append(nf)
+            bmesh.ops.recalc_face_normals(self.bm, faces=made)
+
+    def separate_surfaces(self):
+        """Nettoyage systématique : deux faces posées exactement au même endroit clignotent.
+
+        On cherche les faces de volumes différents, dans le même plan et de même orientation, qui
+        se recouvrent ; la plus récente (le détail posé sur le mur) avance de quelques millimètres.
+        """
+        moved = 0
+        for _ in range(8):
+            planes = {}
+            for f in self.bm.faces:
+                n = f.normal
+                planes.setdefault((round(n.x, 2) + 0.0, round(n.y, 2) + 0.0, round(n.z, 2) + 0.0), []).append((n.dot(f.verts[0].co), f))
+            shifts = {}
+            for faces in planes.values():
+                faces.sort(key=lambda item: item[0])
+                for i, (da, a) in enumerate(faces):
+                    for db, b in faces[i + 1:]:
+                        if db - da > SKIN * 0.6:
+                            break
+                        if a[self.piece] != b[self.piece] and overlap_area([v.co for v in a.verts], [v.co for v in b.verts], a.normal) > 2e-5:
+                            front = a if a[self.piece] > b[self.piece] else b
+                            shifts[front] = max(shifts.get(front, 0), db - da + SKIN if front is a else SKIN - (db - da))
+            if not shifts:
+                return moved, 0
+            for f, d in shifts.items():
+                offset = f.normal * d
+                for v in f.verts:
+                    v.co += offset
+                moved += 1
+            self.bm.normal_update()
+        return moved, len(shifts)
 
     def finish(self, name):
-        bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=0.0005)
-        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        # Faces isolées (tuiles, collines) : on les soude entre elles. Les volumes fermés sont déjà propres.
+        loose = [f for f in self.bm.faces if f[self.piece] == 0]
+        if loose:
+            bmesh.ops.remove_doubles(self.bm, verts=list({v for f in loose for v in f.verts}), dist=0.0005)
+            bmesh.ops.recalc_face_normals(self.bm, faces=[f for f in self.bm.faces if f[self.piece] == 0])
+        self.bm.normal_update()
         # Pièces plates posées sur la tuile (sentier, pétales) : îlots ouverts dont le recalcul
         # ci-dessus ne sait pas deviner le dessus. On les force à regarder vers le ciel.
         for f in self.bm.faces:
             if self.materials[f.material_index] in FLAT_UP and f.normal.z < 0:
                 f.normal_flip()
+        moved, left = self.separate_surfaces()
+        if moved:
+            print(f"NETTOYAGE : {name}, {moved} surfaces superposées écartées" + (f", {left} restantes !" if left else ""))
         mesh = bpy.data.meshes.new(name)
         self.bm.to_mesh(mesh)
         self.bm.free()
@@ -335,11 +431,11 @@ def rock(name, seed, mossy):
     for v in ico.verts:
         v.co *= rng.uniform(0.82, 1.12)
         v.co.z = max(v.co.z, -0.35)
-    scale = Vector((rng.uniform(1.0, 1.25), rng.uniform(0.8, 1.0), rng.uniform(0.55, 0.75)))
+    scale = Vector((rng.uniform(1.0, 1.25), rng.uniform(0.8, 1.0), rng.uniform(0.80, 1.05)))
     b = Builder()
 
     def mat(f):
-        if mossy and f.normal.z > 0.72:
+        if mossy and f.normal.z > 0.86:
             return "mousse"
         return "roche_sombre" if f.normal.z < -0.2 else "roche"
 
@@ -361,40 +457,74 @@ def add_trunk(b, base, height, radius):
 
 
 def add_pine(b, base, height, rng):
-    """Sapin : tronc court et trois étages de cônes à 7 pans, légèrement tournés."""
-    add_trunk(b, base, height * 0.22, height * 0.045)
-    tiers = [(0.18, 0.30, 0.42), (0.40, 0.24, 0.36), (0.60, 0.16, 0.34)]
-    for k, (z0, r, h) in enumerate(tiers):
-        cone = bmesh.new()
-        bmesh.ops.create_cone(cone, cap_ends=True, segments=7, radius1=r * height, radius2=0.0, depth=h * height)
-        bmesh.ops.rotate(cone, verts=cone.verts, cent=(0, 0, 0),
-                         matrix=Matrix.Rotation(rng.uniform(0, math.tau), 3, "Z"))
-        shade = "sapin_clair" if k == 2 else "sapin"
-        b.merge(cone, lambda f, s=shade: s, lambda co, z=z0, hh=h: base + Vector((co.x, co.y, co.z + (z + hh / 2) * height)))
-        cone.free()
+    """Sapin élancé : tronc visible, cinq étages de branches en étoile qui retombent, cime penchée."""
+    add_trunk(b, base, height * 0.42, height * 0.032)
+    lean = Vector((rng.uniform(-.05, .05), rng.uniform(-.05, .05), 0))
+    tiers = 5
+    for k in range(tiers):
+        t = k / (tiers - 1)
+        z0, r, h = 0.20 + 0.60 * t, (0.215 - 0.145 * t) * rng.uniform(.9, 1.1), 0.27 - 0.06 * t
+        arms, turn = 6, rng.uniform(0, math.tau)
+        center = base + (lean * z0 + Vector((0, 0, z0))) * height
+        tip = base + (lean * (z0 + h) * 1.3 + Vector((0, 0, z0 + h))) * height
+        verts = [b.bm.verts.new(center + Vector((0, 0, .04 * height)))]
+        for i in range(arms * 2):
+            a = turn + i / (arms * 2) * math.tau
+            # Pointes longues et tombantes, creux rentrés : une silhouette déchiquetée.
+            rr, drop = (r * rng.uniform(.88, 1.18), -.045) if i % 2 == 0 else (r * .55, .02)
+            verts.append(b.bm.verts.new(center + Vector((math.cos(a) * rr, math.sin(a) * rr, drop * rng.uniform(.6, 1.3))) * height))
+        verts.append(b.bm.verts.new(tip))
+        n = arms * 2
+        faces = [(0, 1 + (i + 1) % n, 1 + i) for i in range(n)] + [(1 + i, 1 + (i + 1) % n, n + 1) for i in range(n)]
+        b.solid(verts, faces, lambda f, k=k: "sapin_clair" if k >= 3 and f >= n else "sapin")
 
 
-def add_broadleaf(b, base, height, rng):
-    """Feuillu : tronc puis houppier fait de deux ou trois boules facettées."""
-    add_trunk(b, base, height * 0.4, height * 0.05)
-    blobs = [(Vector((0, 0, 0.62)), 0.3)] + [
-        (Vector((rng.uniform(-0.15, 0.15), rng.uniform(-0.15, 0.15), rng.uniform(0.5, 0.75))), rng.uniform(0.18, 0.24))
-        for _ in range(rng.randint(1, 2))]
-    for k, (offset, r) in enumerate(blobs):
+def add_limb(b, start, end, r0, r1, sides=5):
+    """Branche : tronc de cône entre deux points."""
+    axis = end - start
+    u = axis.orthogonal().normalized()
+    v = axis.normalized().cross(u)
+    verts = [b.bm.verts.new(c + (u * math.cos(i / sides * math.tau) + v * math.sin(i / sides * math.tau)) * r) for c, r in ((start, r0), (end, r1)) for i in range(sides)]
+    faces = [tuple(range(sides)), tuple(range(2 * sides - 1, sides - 1, -1))] + [(i, (i + 1) % sides, sides + (i + 1) % sides, sides + i) for i in range(sides)]
+    b.solid(verts, faces, lambda k: "tronc")
+
+
+def add_broadleaf(b, base, height, rng, leaves=True):
+    """Chêne tordu : tronc coudé, trois ou quatre branches, houppiers aplatis et anguleux (ou arbre mort)."""
+    knee = base + Vector((rng.uniform(-.06, .06), rng.uniform(-.06, .06), .24)) * height
+    fork = knee + Vector((rng.uniform(-.07, .07), rng.uniform(-.07, .07), .17)) * height
+    add_limb(b, base - Vector((0, 0, .02)) * height, knee, .058 * height, .040 * height, 6)
+    add_limb(b, knee, fork, .040 * height, .032 * height, 6)
+    count = 4 if leaves else 5
+    turn = rng.uniform(0, math.tau)
+    for k in range(count):
+        a = turn + k / count * math.tau + rng.uniform(-.3, .3)
+        reach, rise = rng.uniform(.17, .25), rng.uniform(.16, .36)
+        end = fork + Vector((math.cos(a) * reach, math.sin(a) * reach, rise)) * height
+        add_limb(b, fork, end, .024 * height, .008 * height, 4)
+        if not leaves:
+            for _ in range(2):
+                twig = fork.lerp(end, rng.uniform(.45, .8))
+                add_limb(b, twig, twig + Vector((rng.uniform(-.1, .1), rng.uniform(-.1, .1), rng.uniform(.05, .13))) * height, .010 * height, .003 * height, 3)
+            continue
         ico = bmesh.new()
-        bmesh.ops.create_icosphere(ico, subdivisions=1, radius=1.0)
+        bmesh.ops.create_icosphere(ico, subdivisions=2 if k == 0 else 1, radius=1.0)
         for v in ico.verts:
-            v.co *= rng.uniform(0.88, 1.1)
-        shade = "feuillu_clair" if k > 0 else "feuillu"
-        b.merge(ico, lambda f, s=shade: s,
-                lambda co, o=offset, rr=r: base + (o + Vector((co.x * rr, co.y * rr, co.z * rr * 0.9))) * height)
+            v.co *= rng.uniform(.78, 1.16)
+        r = rng.uniform(.17, .23) * (1.25 if k == 0 else 1)
+        spot = (fork + Vector((0, 0, .33)) * height) if k == 0 else end
+        b.merge(ico, lambda f: "feuillu_clair" if f.normal.z > .62 else "feuillu",
+                lambda co, r=r, spot=spot: spot + Vector((co.x * r, co.y * r, co.z * r * .62)) * height)
         ico.free()
 
 
 def tree(name, kind, seed):
     rng = random.Random(seed)
     b = Builder()
-    (add_pine if kind == "pine" else add_broadleaf)(b, Vector((0, 0, 0)), 1.1, rng)
+    if kind == "dead":
+        add_broadleaf(b, Vector((0, 0, 0)), 1.1, rng, leaves=False)
+    else:
+        (add_pine if kind == "pine" else add_broadleaf)(b, Vector((0, 0, 0)), 1.1, rng)
     return b.finish(name)
 
 
@@ -453,7 +583,7 @@ def build_nature(out):
         clear_scene()
         export(rock(name, seed, mossy), os.path.join(folder, name + ".glb"))
     for name, kind, seed in (("pine_a", "pine", 201), ("pine_b", "pine", 202), ("broadleaf_a", "broad", 203),
-                             ("broadleaf_b", "broad", 204)):
+                             ("broadleaf_b", "broad", 204), ("dead_tree", "dead", 205)):
         clear_scene()
         export(tree(name, kind, seed), os.path.join(folder, name + ".glb"))
     for name, seed, share in (("grove_a", 301, 0.8), ("grove_b", 302, 0.3), ("grove_c", 303, 0.6)):
@@ -472,12 +602,11 @@ def build_nature(out):
 
 def prism(b, poly, direction, mat):
     """Prisme fermé : polygone plan extrudé selon direction (mur pignon, pan de toit…)."""
-    top = [p + direction for p in poly]
-    b.face(poly, mat)
-    b.face(list(reversed(top)), mat)
-    for i in range(len(poly)):
-        j = (i + 1) % len(poly)
-        b.face([poly[i], poly[j], top[j], top[i]], mat)
+    n = len(poly)
+    verts = [b.bm.verts.new(p) for p in poly] + [b.bm.verts.new(p + direction) for p in poly]
+    faces = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))]
+    faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    b.solid(verts, faces, lambda k: mat)
 
 
 def box(b, x0, y0, z0, x1, y1, z1, mat):
@@ -594,8 +723,8 @@ def tavern():
     box(b, x1 + 0.07, y1 + 0.045, 0.42, x1 + 0.19, y1 + 0.065, 0.58, "bois")
     box(b, x1 + 0.1, y1 + 0.064, 0.46, x1 + 0.16, y1 + 0.072, 0.54, "or")
     for k, x in enumerate((x0 + 0.1, x0 + 0.27)):
-        cylinder(b, x, y1 + 0.12, 0.0, 0.17, 0.07, "bois", segments=8)
-        cylinder(b, x, y1 + 0.12, 0.05, 0.07, 0.074, "metal", segments=8)
+        cylinder(b, x, y1 + 0.12, 0.0, 0.125, 0.05, "bois", segments=8)
+        cylinder(b, x, y1 + 0.12, 0.035, 0.05, 0.053, "metal", segments=8)
     return b.finish("tavern")
 
 
@@ -668,11 +797,11 @@ def market():
             quad = [Vector((xa, -d / 2 - 0.05, 0.64)), Vector((xb, -d / 2 - 0.05, 0.64)),
                     Vector((xb, d / 2 + 0.12, 0.5)), Vector((xa, d / 2 + 0.12, 0.5))]
             prism(b, quad, Vector((0, 0, -0.025)), colors[k % 2])
-        box(b, cx - w / 2 + 0.03, -d / 2 + 0.05, 0, cx + w / 2 - 0.03, d / 2 - 0.08, 0.3, "bois")
+        box(b, cx - w / 2 + 0.03, -d / 2 + 0.05, 0, cx + w / 2 - 0.03, d / 2 - 0.08, 0.235, "bois")
         for k in range(5):
             gx = cx - w / 2 + 0.12 + k * (w - 0.24) / 4
             goods = rng.choice(("fleur_jaune", "toile_rouge", "feuillu", "fleur_rose", "chaume"))
-            add_rock(b, Vector((gx, rng.uniform(-0.12, 0.05), 0.32)), 0.05, rng, mat=goods, squash=0.8)
+            add_rock(b, Vector((gx, rng.uniform(-0.12, 0.05), 0.255)), 0.05, rng, mat=goods, squash=0.8)
     for x in (-0.85, 0.8):
         box(b, x - 0.07, 0.35, 0, x + 0.07, 0.49, 0.14, "bois")
     cylinder(b, 0.05, 0.42, 0.0, 0.18, 0.08, "bois", segments=8)
@@ -699,15 +828,15 @@ def blacksmith():
     quad = [Vector((0.2, -0.52, 0.56)), Vector((0.68, -0.52, 0.48)), Vector((0.68, 0.22, 0.48)), Vector((0.2, 0.22, 0.56))]
     prism(b, quad, Vector((0, 0, -0.035)), "bois")
     # Enclume sur billot, tonneau d'eau, râtelier.
-    cylinder(b, 0.42, -0.1, 0, 0.14, 0.08, "tronc", segments=8)
-    box(b, 0.35, -0.14, 0.14, 0.5, -0.06, 0.2, "metal")
-    box(b, 0.39, -0.12, 0.2, 0.46, -0.08, 0.22, "metal")
-    cylinder(b, 0.45, 0.4, 0, 0.2, 0.09, "bois", segments=8)
-    cylinder(b, 0.45, 0.4, 0.195, 0.2, 0.08, "eau", segments=8)
+    cylinder(b, 0.42, -0.1, 0, 0.065, 0.045, "tronc", segments=8)
+    box(b, 0.375, -0.12, 0.065, 0.465, -0.08, 0.095, "metal")
+    box(b, 0.355, -0.13, 0.095, 0.485, -0.07, 0.112, "metal")
+    cylinder(b, 0.45, 0.4, 0, 0.12, 0.055, "bois", segments=8)
+    cylinder(b, 0.45, 0.4, 0.12, 0.124, 0.048, "eau", segments=8)
     box(b, -0.1, 0.2, 0, 0.12, 0.26, 0.04, "bois")
     for k in range(3):
         x = -0.07 + k * 0.08
-        box(b, x - 0.008, 0.22, 0.04, x + 0.008, 0.24, 0.36, "metal")
+        box(b, x - 0.005, 0.225, 0.04, x + 0.005, 0.235, 0.21, "metal")
     door(b, -0.12, 0.2, w=0.16, h=0.3)
     return b.finish("blacksmith")
 
@@ -752,6 +881,42 @@ def gate():
     for x in (-0.22, 0.22):
         box(b, x - 0.01, -0.06, 0.9, x + 0.01, -0.05, 0.94, "metal")
     return b.finish("gate")
+
+
+def lamp_post():
+    """Lampadaire (2,9 m) : mât de bois planté dans la pierre, potence de fer, lanterne suspendue."""
+    b = Builder()
+    cylinder(b, 0, 0, -.1, .22, .20, "pierre_sombre", segments=6, top_radius=.14)
+    cylinder(b, 0, 0, .22, 2.78, .062, "colombage", segments=6, top_radius=.046)
+    cylinder(b, 0, 0, 2.78, 2.90, .075, "metal", segments=6, top_radius=.01)
+    prism(b, [Vector((0, -.022, 2.52)), Vector((.52, -.022, 2.62)), Vector((.52, -.022, 2.67)), Vector((0, -.022, 2.58))], Vector((0, .044, 0)), "metal")
+    prism(b, [Vector((0, -.015, 2.20)), Vector((.30, -.015, 2.57)), Vector((.26, -.015, 2.58)), Vector((0, -.015, 2.27))], Vector((0, .03, 0)), "metal")
+    lantern(b, .47, 0, 2.18)
+    return b.finish("lamp_post")
+
+
+def lantern(b, x, y, z, s=1.0):
+    """Lanterne de fer et de verre : la matière « lueur » est allumée la nuit par le jeu."""
+    cylinder(b, x, y, z, z + .035 * s, .105 * s, "metal", segments=6)
+    cylinder(b, x, y, z + .035 * s, z + .245 * s, .070 * s, "lueur", segments=6, top_radius=.088 * s)
+    for k in range(6):
+        a = k / 6 * math.tau + math.pi / 6
+        cx, cy = x + math.cos(a) * .098 * s, y + math.sin(a) * .098 * s
+        box(b, cx - .010 * s, cy - .010 * s, z + .03 * s, cx + .010 * s, cy + .010 * s, z + .25 * s, "metal")
+    cylinder(b, x, y, z + .245 * s, z + .36 * s, .135 * s, "metal", segments=6, top_radius=.03 * s)
+    cylinder(b, x, y, z + .36 * s, z + .45 * s, .014 * s, "metal", segments=5)
+
+
+def torch():
+    """Torche plantée au bord du chemin (1,9 m) : trois montants liés, vasque de fer, braises."""
+    b = Builder()
+    for k in range(3):
+        a = k / 3 * math.tau
+        add_limb(b, Vector((math.cos(a) * .24, math.sin(a) * .24, -.05)), Vector((-math.cos(a) * .07, -math.sin(a) * .07, 1.42)), .034, .026)
+    cylinder(b, 0, 0, 1.05, 1.13, .085, "chaume", segments=6)
+    cylinder(b, 0, 0, 1.34, 1.52, .09, "metal", segments=7, top_radius=.20)
+    cylinder(b, 0, 0, 1.50, 1.56, .17, "braise", segments=7, top_radius=.10)
+    return b.finish("torch")
 
 
 def fence():
@@ -953,7 +1118,7 @@ def build_village(out):
                         (lambda: house("home_b", 0.86, 0.9, 0.78, 0.4, "ardoise", floors=2, lit=True, seed=2), "home_b"),
                         (tavern, "tavern"), (church, "church"), (well, "well"), (market, "market"),
                         (blacksmith, "blacksmith"), (notice_board, "notice_board"), (training_dummy, "training_dummy"),
-                        (gate, "gate"), (fence, "fence")):
+                        (gate, "gate"), (fence, "fence"), (lamp_post, "lamp_post"), (torch, "torch")):
         clear_scene()
         export(build(), os.path.join(folder, name + ".glb"))
 

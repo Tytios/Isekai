@@ -62,23 +62,9 @@ public partial class WorldController
 
     private int KeptDecisionPoints => _training.KeptDecisionPoints(TrainingDefinitions);
 
-    /// <summary>Lieu du village où se tient une activité (position dans le monde).</summary>
-    private Vector3 PlacePosition(string place)
-    {
-        float s = Grid.TileScale * 2f;
-        Vector3 offset = place switch
-        {
-            "tavern" => new Vector3(0f, 0f, -0.1f),
-            "market" => new Vector3(-0.16f, 0f, 0.2f),
-            "well" => new Vector3(0.2f, 0f, 0.25f),
-            _ => new Vector3(0.02f, 0f, 0.36f),
-        };
-        return Grid.CellToWorld(_village) + offset * s;
-    }
-
     private void SetUpVillagers()
     {
-        if (Village is null)
+        if (Village is null || _hamlet is null)
         {
             return;
         }
@@ -100,7 +86,7 @@ public partial class WorldController
                 Index = index - 1,
             };
             villager.Current = Routine.Current(villager.Schedule, DayClock.Hour(PlaySeconds));
-            view.GlobalPosition = PlacePosition(villager.Current?.Place ?? "square") + villager.Jitter;
+            view.SnapTo(HamletSpot(villager, villager.Current?.Place ?? "square"));
             _villagers.Add(villager);
         }
     }
@@ -124,14 +110,7 @@ public partial class WorldController
             }
 
             villager.Current = next;
-            if (_hamlet is not null)
-            {
-                _ = WalkInHamlet(villager, next.Place);
-            }
-            else if (next.Place != "home")
-            {
-                _ = villager.View.MoveAlong(new[] { PlacePosition(next.Place) + villager.Jitter }, VillagerWalkSpeed);
-            }
+            _ = WalkInHamlet(villager, next.Place);
         }
 
         RefreshVillagersVisibility();
@@ -140,20 +119,9 @@ public partial class WorldController
     /// <summary>Visibles si le village l'est, sauf chez eux.</summary>
     private void RefreshVillagersVisibility()
     {
-        if (_hamlet is not null)
-        {
-            foreach (Villager villager in _villagers)
-            {
-                villager.View.Visible = villager.Current?.Place != "home" || villager.HomeBound;
-            }
-
-            return;
-        }
-
-        bool visible = _combat is null && Village is not null && _fog.IsVisible(_village);
         foreach (Villager villager in _villagers)
         {
-            villager.View.Visible = visible && villager.Current?.Place != "home";
+            villager.View.Visible = _combat is null && (villager.Current?.Place != "home" || villager.HomeBound);
         }
     }
 

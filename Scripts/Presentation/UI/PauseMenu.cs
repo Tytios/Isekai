@@ -5,7 +5,7 @@ using Isekai.Core;
 namespace Isekai.Presentation.UI;
 
 /// <summary>
-/// Menu de pause de l'exploration (Échap) : reprendre, options (volume, plein écran), retour au
+/// Menu de pause de l'exploration (Échap) : reprendre, options (<see cref="OptionsPanel"/>), retour au
 /// menu principal ou quitter le jeu.
 /// </summary>
 /// <remarks>
@@ -16,8 +16,7 @@ namespace Isekai.Presentation.UI;
 public partial class PauseMenu : CanvasLayer
 {
     private Control _main = null!;
-    private Control _options = null!;
-    private Button _resumeButton = null!;
+    private OptionsPanel _options = null!;
 
     /// <summary>Le joueur a demandé le menu principal (le monde s'occupe du changement d'état).</summary>
     public event Action? MainMenuRequested;
@@ -38,15 +37,18 @@ public partial class PauseMenu : CanvasLayer
         center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(center);
 
-        var window = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(460, 0) };
+        var window = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(560, 0) };
         center.AddChild(window);
         var stack = new VBoxContainer();
         window.AddChild(stack);
 
         _main = BuildMain();
-        _options = BuildOptions();
+        _options = new OptionsPanel { Visible = false };
+        _options.Closed += () => ShowPage(options: false);
         stack.AddChild(_main);
         stack.AddChild(_options);
+        WindowDressing.Dress(window);
+        AddChild(new MenuFocus(window));
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -55,7 +57,7 @@ public partial class PauseMenu : CanvasLayer
         {
             if (_options.Visible)
             {
-                ShowPage(options: false);
+                _options.Back();
             }
             else
             {
@@ -72,14 +74,14 @@ public partial class PauseMenu : CanvasLayer
         ShowPage(options: false);
         GetTree().Paused = true;
         Game.Instance.Audio.PlayUi(UiSound.Notice);
-        _resumeButton.GrabFocus();
     }
 
-    /// <summary>Ouvre directement la page des options (outil de capture « --pause=options »).</summary>
-    public void OpenOptions()
+    /// <summary>Ouvre directement la page des options (outil de capture « --pause=options », « --pause=keys »).</summary>
+    public void OpenOptions(bool keys = false)
     {
         Open();
         ShowPage(options: true);
+        _options.ShowPage(keys);
     }
 
     public void Close()
@@ -113,10 +115,9 @@ public partial class PauseMenu : CanvasLayer
     {
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 12);
-        box.AddChild(new Label { Text = "[ PAUSE ]", ThemeTypeVariation = "HeaderLabel", HorizontalAlignment = HorizontalAlignment.Center });
-        box.AddChild(new HSeparator());
+        box.AddChild(new MenuBanner("banner_pause", "PAUSE", 150f, 0.42f));
 
-        _resumeButton = AddButton(box, "REPRENDRE", Close);
+        AddButton(box, "REPRENDRE", Close);
         AddButton(box, "OPTIONS", () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
@@ -134,76 +135,6 @@ public partial class PauseMenu : CanvasLayer
             Game.Instance.Quit();
         });
         box.AddChild(new Label { Text = "La partie est sauvegardée automatiquement.", ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center });
-        return box;
-    }
-
-    private Control BuildOptions()
-    {
-        var box = new VBoxContainer { Visible = false };
-        box.AddThemeConstantOverride("separation", 12);
-        box.AddChild(new Label { Text = "[ OPTIONS ]", ThemeTypeVariation = "HeaderLabel", HorizontalAlignment = HorizontalAlignment.Center });
-        box.AddChild(new HSeparator());
-
-        SettingsService settings = Game.Instance.Settings;
-        var volumeLabel = new Label { ThemeTypeVariation = "NoticeLabel" };
-        void ShowVolume(double value) => volumeLabel.Text = $"VOLUME  ·  {Math.Round(value * 100)} %";
-        var volume = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = settings.MasterVolume, CustomMinimumSize = new Vector2(0, 28) };
-        ShowVolume(volume.Value);
-        volume.ValueChanged += value =>
-        {
-            ShowVolume(value);
-            settings.SetMasterVolume((float)value);
-        };
-        // Petit son au lâcher du curseur, pour entendre le nouveau volume.
-        volume.DragEnded += _ => Game.Instance.Audio.PlayUi(UiSound.Select);
-        box.AddChild(volumeLabel);
-        box.AddChild(volume);
-
-        var fullscreen = new CheckButton { Text = "PLEIN ÉCRAN", ButtonPressed = settings.Fullscreen, FocusMode = Control.FocusModeEnum.None };
-        fullscreen.Toggled += on =>
-        {
-            Game.Instance.Audio.PlayUi(UiSound.Click);
-            settings.SetFullscreen(on);
-        };
-        box.AddChild(fullscreen);
-
-        var shake = new CheckButton { Text = "TREMBLEMENTS DE L'ÉCRAN", ButtonPressed = settings.ScreenShake > 0f, FocusMode = Control.FocusModeEnum.None };
-        shake.Toggled += on =>
-        {
-            Game.Instance.Audio.PlayUi(UiSound.Click);
-            settings.SetScreenShake(on ? 1f : 0f);
-        };
-        box.AddChild(shake);
-
-        var fast = new CheckButton { Text = "COMBAT RAPIDE  (V)", ButtonPressed = settings.FastCombat, FocusMode = Control.FocusModeEnum.None };
-        fast.Toggled += on =>
-        {
-            Game.Instance.Audio.PlayUi(UiSound.Click);
-            settings.SetFastCombat(on);
-        };
-        box.AddChild(fast);
-
-        var wide = new CheckButton { Text = "PARADE : FENÊTRES LARGES", ButtonPressed = settings.WideReactionWindows, FocusMode = Control.FocusModeEnum.None };
-        wide.Toggled += on =>
-        {
-            Game.Instance.Audio.PlayUi(UiSound.Click);
-            settings.SetWideReactionWindows(on);
-        };
-        box.AddChild(wide);
-
-        var auto = new CheckButton { Text = "PARADE AUTOMATIQUE (JAMAIS PARFAITE)", ButtonPressed = settings.AutoReactions, FocusMode = Control.FocusModeEnum.None };
-        auto.Toggled += on =>
-        {
-            Game.Instance.Audio.PlayUi(UiSound.Click);
-            settings.SetAutoReactions(on);
-        };
-        box.AddChild(auto);
-
-        AddButton(box, "RETOUR", () =>
-        {
-            Game.Instance.Audio.PlayUi(UiSound.Cancel);
-            ShowPage(options: false);
-        });
         return box;
     }
 

@@ -11,8 +11,8 @@ using Vec2 = System.Numerics.Vector2;
 namespace Isekai.Presentation.Town;
 
 /// <summary>
-/// Un hameau visitable (notes de conception §11.1) : scène à part, sans dalles, où le héros se
-/// promène librement et interagit avec les lieux et les habitants (« E : parler »).
+/// Un hameau visitable (notes de conception §11.1), posé dans le monde : on y entre à pied, sans
+/// chargement, on s'y promène librement et on y parle aux habitants (« E : parler »).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -40,8 +40,8 @@ public partial class HamletView : Node3D
     private TacticalCamera _rig = null!;
     private Camera3D _camera = null!;
     private float _walkSpeed = 4f;
-    private bool _walking;
     private TownInteraction? _pending;
+    private bool _visiting;
     private TownInteraction? _offered;
     private Label _prompt = null!;
 
@@ -51,6 +51,9 @@ public partial class HamletView : Node3D
     /// <summary>Vrai quand une fenêtre est ouverte : le héros ne bouge plus.</summary>
     public Func<bool> IsPaused { get; set; } = () => false;
 
+    /// <summary>Allure du héros (fatigue, sprint).</summary>
+    public void SetWalkSpeed(float speed) => _walkSpeed = speed;
+
     /// <summary>Interactions mobiles, recalculées à chaque image (habitants présents).</summary>
     public Func<IEnumerable<TownInteraction>> People { get; set; } = Enumerable.Empty<TownInteraction>;
 
@@ -58,7 +61,8 @@ public partial class HamletView : Node3D
 
     public override void _Ready()
     {
-        Navigator = new TownNavigator(new Vec2(-26f, -24f), new Vec2(26f, 23.4f), CollectObstacles(), agentRadius: 0.45f, cellSize: 0.3f);
+        AddChild(VillagePaving.Build(seed: 7));
+        Navigator = new TownNavigator(new Vec2(-Bounds - 2f, -Bounds - 2f), new Vec2(Bounds + 2f, Bounds + 2f), CollectObstacles(), agentRadius: 0.45f, cellSize: 0.3f);
 
         foreach (Node3D marker in GetNode("Interactions").GetChildren().OfType<Node3D>())
         {
@@ -71,10 +75,74 @@ public partial class HamletView : Node3D
                 2.2f));
         }
 
+        FadeNearCamera();
         BuildPrompt();
     }
 
-    /// <summary>Le héros entre : il apparaît au porche, la caméra le suit de plus près.</summary>
+    /// <summary>Un mur ou un arbre collé à la caméra se dissout : on ne regarde jamais l'intérieur d'un modèle.</summary>
+    private void FadeNearCamera()
+    {
+        foreach (MeshInstance3D mesh in Descendants(this).OfType<MeshInstance3D>())
+        {
+            for (int i = 0; i < (mesh.Mesh?.GetSurfaceCount() ?? 0); i++)
+            {
+                if (mesh.Mesh!.SurfaceGetMaterial(i) is BaseMaterial3D material)
+                {
+                    material.DistanceFadeMode = BaseMaterial3D.DistanceFadeModeEnum.PixelDither;
+                    material.DistanceFadeMinDistance = 2f;
+                    material.DistanceFadeMaxDistance = 6f;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Allume le hameau : lampadaires et torches aux marqueurs de <c>Lamps</c>, fenêtres et lanternes
+    /// des bâtiments. L'ambiance du monde les règle ensuite selon l'heure.
+    /// </summary>
+    public void SetUpLamps(Atmosphere atmosphere)
+    {
+        int seed = 0;
+        foreach (Node3D marker in GetNode("Lamps").GetChildren().OfType<Node3D>())
+        {
+            LampView lamp = LampView.Create(Enum.Parse<LampKind>(marker.GetMeta("kind").AsString()), seed++);
+            marker.AddChild(lamp);
+            atmosphere.AddLamp(lamp);
+        }
+
+        atmosphere.AdoptWindows(GetNode("Buildings"));
+    }
+
+    /// <summary>Demi-côté du terrain du hameau : au-delà, le héros est de retour dans la nature.</summary>
+    private const float Bounds = 27f;
+
+    /// <summary>Le point du monde est-il dans le hameau ? (une marge évite d'entrer et de sortir sans cesse)</summary>
+    public bool Holds(Vector3 world, float margin = 0f)
+    {
+        Vec2 at = Flat(ToLocal(world));
+        return Mathf.Max(Mathf.Abs(at.X), Mathf.Abs(at.Y)) < Bounds - margin;
+    }
+
+    /// <summary>Le point du monde est-il hors des bâtiments, des étals et des troncs ?</summary>
+    public bool IsClear(Vector3 world, float radius = 0f)
+    {
+        Vec2 at = Flat(ToLocal(world));
+        return Navigator.Obstacles.All(o => o.Distance(at) > radius);
+    }
+
+    /// <summary>Le porche, vu de l'extérieur (position dans le monde).</summary>
+    public Vector3 GatePosition => ToGlobal(new Vector3(0f, 0f, Bounds + 1f));
+
+    /// <summary>Un bâtiment occupe-t-il ce point, à cette hauteur ? (bras de la caméra)</summary>
+    public bool InsideBuilding(Vector3 world)
+    {
+        Vector3 at = ToLocal(world);
+        return _buildings.Any(b => b.HasPoint(at));
+    }
+
+    private readonly List<Aabb> _buildings = new();
+
+    /// <summary>Le héros entre dans le hameau, là où il se trouve.</summary>
     public void Enter(UnitView hero, TacticalCamera rig, Camera3D camera, float walkSpeed)
     {
         _hero = hero;
@@ -83,9 +151,30 @@ public partial class HamletView : Node3D
         _walkSpeed = walkSpeed;
         _path.Clear();
         _pending = null;
-        hero.SnapTo(ToGlobal(GetNode<Node3D>("HeroStart").Position));
-        hero.FaceTowards(ToGlobal(Vector3.Zero));
-        hero.PlayIdle();
+        _visiting = true;
+    }
+
+    /// <summary>Le héros quitte le hameau : ses touches et ses clics reviennent au monde.</summary>
+    public void Leave()
+    {
+        _visiting = false;
+        _path.Clear();
+        _pending = null;
+        _offered = null;
+        _prompt.Visible = false;
+        _rig.InteractKeyTaken = false;
+    }
+
+    /// <summary>Le héros continue sur sa lancée jusqu'au bout de l'allée (arrivée par un clic sur le village).</summary>
+    public void WalkIn() => GoTo(Flat(GetNode<Node3D>("HeroStart").Position));
+
+    private void GoTo(Vec2 goal)
+    {
+        _path.Clear();
+        if (Navigator.FindPath(HeroGround, goal) is { } path)
+        {
+            _path.AddRange(path);
+        }
     }
 
     /// <summary>Position (dans le monde) d'un lieu des habitants ; « home » : la porte de la maison n°.</summary>
@@ -106,7 +195,7 @@ public partial class HamletView : Node3D
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (IsPaused())
+        if (!_visiting || IsPaused())
         {
             return;
         }
@@ -123,12 +212,7 @@ public partial class HamletView : Node3D
                 .Where(i => Vec2.Distance(i.Position, point) <= ClickSnap)
                 .OrderBy(i => Vec2.Distance(i.Position, point))
                 .FirstOrDefault();
-            Vec2 goal = _pending?.Position ?? point;
-            _path.Clear();
-            if (Navigator.FindPath(HeroGround, goal) is { } path)
-            {
-                _path.AddRange(path);
-            }
+            GoTo(_pending?.Position ?? point);
 
             GetViewport().SetInputAsHandled();
         }
@@ -136,14 +220,13 @@ public partial class HamletView : Node3D
 
     public override void _Process(double delta)
     {
-        if (_hero is null)
+        if (!_visiting)
         {
             return;
         }
 
         if (IsPaused())
         {
-            SetWalking(false);
             _prompt.Visible = false;
             return;
         }
@@ -155,9 +238,10 @@ public partial class HamletView : Node3D
 
         _offered = TownInteractions.Nearest(HeroGround, AllInteractions());
         _prompt.Visible = _offered is not null;
+        _rig.InteractKeyTaken = _offered is not null;
         if (_offered is not null)
         {
-            _prompt.Text = $"E : {_offered.Prompt.ToUpperInvariant()}";
+            _prompt.Text = $"{InputActions.KeyOf(InputActions.Interact)} : {_offered.Prompt.ToUpperInvariant()}";
         }
     }
 
@@ -168,7 +252,7 @@ public partial class HamletView : Node3D
     private bool MoveWithKeyboard(float delta)
     {
         Vector2 input = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
-        if (input == Vector2.Zero)
+        if (input == Vector2.Zero || !Game.Instance.Settings.KeyboardMovement)
         {
             return false;
         }
@@ -177,10 +261,11 @@ public partial class HamletView : Node3D
         _path.Clear();
         _pending = null;
         Vector3 direction = new Vector3(input.X, 0f, input.Y).Rotated(Vector3.Up, _rig.Yaw);
-        Vec2 step = new Vec2(direction.X, direction.Z) * _walkSpeed * delta;
+        // Le hameau est tourné vers son chemin : le pas se calcule dans son repère à lui.
+        Vector3 inside = GlobalBasis.Inverse() * direction;
+        Vec2 step = new Vec2(inside.X, inside.Z) * _walkSpeed * delta;
         Vec2 from = HeroGround;
         Vec2 to = Navigator.Slide(from, step);
-        SetWalking(to != from);
         if (to != from)
         {
             _hero.FaceTowards(_hero.GlobalPosition + direction);
@@ -194,7 +279,6 @@ public partial class HamletView : Node3D
     {
         if (_path.Count == 0)
         {
-            SetWalking(false);
             return;
         }
 
@@ -207,36 +291,16 @@ public partial class HamletView : Node3D
             _path.RemoveAt(0);
         }
 
-        SetWalking(true);
         _hero.FaceTowards(ToGlobal(new Vector3(next.X, 0f, next.Y)));
         _hero.GlobalPosition = ToGlobal(new Vector3(to.X, 0f, to.Y));
 
         if (_path.Count == 0)
         {
-            SetWalking(false);
             if (_pending is { } pending && Vec2.Distance(HeroGround, pending.Position) <= pending.Reach + 0.5f)
             {
                 _pending = null;
                 Interacted?.Invoke(pending);
             }
-        }
-    }
-
-    private void SetWalking(bool walking)
-    {
-        if (walking == _walking)
-        {
-            return;
-        }
-
-        _walking = walking;
-        if (walking)
-        {
-            _hero.PlayWalk();
-        }
-        else
-        {
-            _hero.PlayIdle();
         }
     }
 
@@ -259,6 +323,14 @@ public partial class HamletView : Node3D
     private List<TownObstacle> CollectObstacles()
     {
         var obstacles = new List<TownObstacle>();
+        foreach (Node3D node in GetNode("Buildings").GetChildren().OfType<Node3D>())
+        {
+            if (LocalBounds(node) is { Size.Y: > 4f } tall && node.IsInGroup("obstacle"))
+            {
+                _buildings.Add(tall.Grow(0.4f));
+            }
+        }
+
         foreach ((string group, Func<Aabb, TownObstacle> shape) in new (string, Func<Aabb, TownObstacle>)[]
         {
             // Bâtiments : on rogne un peu l'emprise (avancées de toit, marches) pour longer les murs.
@@ -277,6 +349,8 @@ public partial class HamletView : Node3D
             }
         }
 
+        // Les mâts des lampes.
+        obstacles.AddRange(GetNode("Lamps").GetChildren().OfType<Node3D>().Select(l => TownObstacle.Circle(Flat(l.Position), 0.2f)));
         return obstacles;
     }
 

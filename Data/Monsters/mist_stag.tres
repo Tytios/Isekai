@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/mist_stag.png" id="9_portrait"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="1_monster"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/cerf_brume.glb" id="3_model"]
+[ext_resource type="Resource" path="res://Data/Cards/stag_kick.tres" id="4_card_a"]
+
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="7_loot"]
+[ext_resource type="Resource" path="res://Data/Items/mist_antler.tres" id="8_item1"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("3_model")
+Scale = 0.5
+IdleAnimation = "Idle"
+WalkAnimation = "Walk"
+RunAnimation = "Gallop"
+WalkPace = 1.9
+RunPace = 9.0
+HitAnimation = "Idle_HitReact_Left"
+DeathAnimation = "Death"
+LabelHeight = 2.0
+ImpactColor = Color(0.6, 0.85, 1, 1)
+
+[sub_resource type="Resource" id="loot_1"]
+script = ExtResource("7_loot")
+Item = ExtResource("8_item1")
+Chance = 0.9
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("1_monster")
+PluralName = "Cerfs de brume"
+Id = "mist_stag"
+Name = "Cerf de brume"
+Portrait = ExtResource("9_portrait")
+Level = 2
+MaxHp = 16
+DecisionPoints = 11
+Deck = [ExtResource("4_card_a")]
+FleeHealthRatio = 1.0
+Temperament = 1
+SightRange = 17.0
+SightHalfAngle = 85.0
+HearingRange = 3.5
+ChaseSpeed = 7.8
+Memory = 5.0
+AvoidLevelGap = 8
+WanderRadius = 2
+Visual = SubResource("visual")
+Loot = [SubResource("loot_1")]

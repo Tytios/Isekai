@@ -209,6 +209,180 @@ public partial class CombatController : Node
         }
     }
 
+    // ───────────────────────────── Visée ─────────────────────────────
+
+    /// <summary>Case choisie au clavier (flèches, Tab) ; un mouvement de la souris reprend la main.</summary>
+    private HexCoord? _keyboardCell;
+    private Vector2 _keyboardMouse;
+
+    /// <summary>Case visée en ce moment, à la souris ou au clavier.</summary>
+    private HexCoord? AimedCell()
+    {
+        Vector2 mouse = GetViewport().GetMousePosition();
+        if (_keyboardCell is { } chosen)
+        {
+            if (mouse.DistanceTo(_keyboardMouse) < 12f)
+            {
+                return chosen;
+            }
+
+            _keyboardCell = null;
+        }
+
+        return PickAt(mouse);
+    }
+
+    /// <summary>
+    /// Case sous un point de l'écran. On regarde d'abord les corps : la caméra étant inclinée, un
+    /// monstre cache la case DERRIÈRE lui, et pointer son corps désignait donc la mauvaise case.
+    /// Chaque unité est vue comme une capsule (pieds → tête) projetée à l'écran.
+    /// </summary>
+    private HexCoord? PickAt(Vector2 screen)
+    {
+        HexCoord? best = null;
+        float bestDistance = float.MaxValue;
+        foreach (Combatant unit in View.Combatants.Where(c => c.IsActive))
+        {
+            // Une carte offensive en main : les ennemis attirent davantage la visée, le héros plus du tout.
+            bool enemy = unit.Team != _hero.Team;
+            if (_selected is not null && !enemy)
+            {
+                continue;
+            }
+
+            (Vector2 feet, Vector2 head, float width) = ScreenBody(unit);
+            Vector2 closest = Geometry2D.GetClosestPointToSegment(screen, feet, head);
+            float distance = screen.DistanceTo(closest);
+            float reach = _selected is not null ? width * 1.8f : width;
+            if (distance <= reach && distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = unit.Position;
+            }
+        }
+
+        return best ?? _grid.PickCell(_camera, screen);
+    }
+
+    /// <summary>Pieds, tête et demi-largeur (en pixels) d'une unité à l'écran.</summary>
+    private (Vector2 Feet, Vector2 Head, float Width) ScreenBody(Combatant unit)
+    {
+        // Dans l'aperçu, le héros est à la place de son fantôme ; les autres n'ont pas bougé.
+        Vector3 ground = _grid.CellToWorld(unit.Position);
+        float height = _views[_session.Combatants.First(c => c.Id == unit.Id)].Visual.LabelHeight * 0.8f;
+        Vector2 feet = _camera.UnprojectPosition(ground);
+        Vector2 side = _camera.UnprojectPosition(ground + _camera.GlobalBasis.X * 0.55f);
+        return (feet, _camera.UnprojectPosition(ground + Vector3.Up * height), feet.DistanceTo(side));
+    }
+
+    /// <summary>Bout de la flèche : la poitrine de la cible visée, ou rien (la flèche suit alors la souris).</summary>
+    private (Vector2 Point, bool Valid)? AimPoint()
+    {
+        if (_selected is not { } card || _plan is null || _hovered is not { } cell || OccupantInView(cell) is not { } target || target == _plan.Ghost)
+        {
+            return null;
+        }
+
+        (Vector2 feet, Vector2 head, _) = ScreenBody(target);
+        return (feet.Lerp(head, 0.55f), View.ValidTargets(_plan.Ghost, card).Contains(target));
+    }
+
+    /// <summary>
+    /// Combat au clavier : 1 à 9 choisit une carte, Tab passe d'ennemi en ennemi, les flèches
+    /// déplacent le curseur de case, Entrée valide, Retour arrière retire la dernière action.
+    /// </summary>
+    private bool HandleKeyboard(InputEvent inputEvent)
+    {
+        if (inputEvent is not InputEventKey { Pressed: true } key)
+        {
+            return false;
+        }
+
+        if (!_preparing && _plan is { } plan && key.PhysicalKeycode is >= Key.Key1 and <= Key.Key9)
+        {
+            int index = (int)(key.PhysicalKeycode - Key.Key1);
+            IReadOnlyList<CardInstance> hand = plan.Ghost.Cards.Hand;
+            if (index < hand.Count && View.CanPlay(plan.Ghost, hand[index]))
+            {
+                OnCardPressed(hand[index]);
+                if (_selected is { } card && View.ValidTargets(plan.Ghost, card).OrderBy(t => t.Position.DistanceTo(plan.Ghost.Position)).FirstOrDefault() is { } first)
+                {
+                    AimAt(first.Position);
+                }
+            }
+            else
+            {
+                Game.Instance.Audio.PlayUi(UiSound.Error);
+            }
+
+            return true;
+        }
+
+        if (!_preparing && _plan is not null && key.PhysicalKeycode == Key.Tab)
+        {
+            List<Combatant> targets = (_selected is { } card ? View.ValidTargets(_plan.Ghost, card) : View.EnemiesOf(_plan.Ghost)).OrderBy(t => t.Id).ToList();
+            if (targets.Count > 0)
+            {
+                int current = targets.FindIndex(t => t.Position == _hovered);
+                AimAt(targets[(current + 1) % targets.Count].Position);
+            }
+
+            return true;
+        }
+
+        if (key.PhysicalKeycode is Key.Enter or Key.KpEnter)
+        {
+            if (_hovered is { } cell)
+            {
+                if (_preparing)
+                {
+                    OnPreparationClick(cell);
+                }
+                else
+                {
+                    OnCellClicked(cell);
+                }
+            }
+
+            return true;
+        }
+
+        if (!_preparing && key.PhysicalKeycode == Key.Backspace)
+        {
+            CancelSelection();
+            return true;
+        }
+
+        Vector2 direction = key.PhysicalKeycode switch
+        {
+            Key.Left => Vector2.Left,
+            Key.Right => Vector2.Right,
+            Key.Up => Vector2.Up,
+            Key.Down => Vector2.Down,
+            _ => Vector2.Zero,
+        };
+        if (direction == Vector2.Zero)
+        {
+            return false;
+        }
+
+        // La case voisine qui se trouve le plus dans cette direction À L'ÉCRAN (la caméra tourne).
+        HexCoord from = _hovered is { } aimed && _session.Arena.Contains(aimed) ? aimed : Shown.Position;
+        Vector2 origin = _camera.UnprojectPosition(_grid.CellToWorld(from));
+        HexCoord next = from.Neighbors().Where(_session.Arena.Contains)
+            .OrderByDescending(c => (_camera.UnprojectPosition(_grid.CellToWorld(c)) - origin).Normalized().Dot(direction))
+            .DefaultIfEmpty(from)
+            .First();
+        AimAt(next);
+        return true;
+    }
+
+    private void AimAt(HexCoord cell)
+    {
+        _keyboardCell = cell;
+        _keyboardMouse = GetViewport().GetMousePosition();
+    }
+
     private void FaceEnemies()
     {
         foreach (Combatant combatant in _session.Combatants)
@@ -255,7 +429,7 @@ public partial class CombatController : Node
         var hints = _startChoices.Select(c => (c, c == _hero.Position ? PathColor : StartChoiceColor)).ToList();
         _grid.SetHintOverlay(hints);
         _grid.SetHighlight(_hovered);
-        _hud.SetHint("Préparation : clique sur une case bleue pour choisir ton départ.   ·   ESPACE ou PRÊT : commencer.");
+        _hud.SetHint($"Préparation : clique sur une case bleue pour choisir ton départ.   ·   {InputActions.KeyOf(InputActions.EndTurn)} ou PRÊT : commencer.");
         _hud.SetTimer("PRÉPARATION", _preparationLeft);
     }
 
@@ -332,7 +506,7 @@ public partial class CombatController : Node
         UpdateTimeScale();
         if (_preparing)
         {
-            HexCoord? cell = _grid.PickCell(_camera, GetViewport().GetMousePosition());
+            HexCoord? cell = AimedCell();
             if (cell != _hovered)
             {
                 _hovered = cell;
@@ -347,12 +521,14 @@ public partial class CombatController : Node
         }
 
         // Survol recalculé à chaque image : la caméra peut bouger sans que la souris bouge.
-        HexCoord? hovered = _grid.PickCell(_camera, GetViewport().GetMousePosition());
+        HexCoord? hovered = AimedCell();
         if (hovered != _hovered)
         {
             _hovered = hovered;
             RefreshPlayerUi();
         }
+
+        _hud.SetAim(AimPoint());
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -368,6 +544,12 @@ public partial class CombatController : Node
         if (inputEvent.IsActionPressed(InputActions.CombatSpeed))
         {
             ToggleFastCombat();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
+        if ((_preparing || _awaitingPlayer) && HandleKeyboard(inputEvent))
+        {
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -539,7 +721,7 @@ public partial class CombatController : Node
         // Nouveau tour : file vide, le fantôme part de la vraie position (§7.10).
         _plan = new TurnPlanner(_session, _hero);
         _awaitingPlayer = true;
-        _hovered = _grid.PickCell(_camera, GetViewport().GetMousePosition());
+        _hovered = AimedCell();
         _selected = null;
         string[] args = OS.GetCmdlineUserArgs();
         if (System.Array.IndexOf(args, "--demo-plan") >= 0 || System.Array.IndexOf(args, "--demo-plan=play") >= 0)
@@ -653,7 +835,7 @@ public partial class CombatController : Node
         }
 
         _selected = card;
-        if (_grid.PickCell(_camera, screenPosition) is { } cell)
+        if (PickAt(screenPosition) is { } cell)
         {
             OnCellClicked(cell);
         }
@@ -914,10 +1096,10 @@ public partial class CombatController : Node
         {
             hints.AddRange(_reachable.Keys.Where(c => c != ghost.Position).Select(c => (c, ReachColor)));
             hint = _plan.TurnEnds
-                ? "Tour composé.   ESPACE ou VALIDER : jouer la file.   (clic droit : retirer la dernière action)"
+                ? $"Tour composé.   {InputActions.KeyOf(InputActions.EndTurn)} ou VALIDER : jouer la file.   (clic droit : retirer la dernière action)"
                 : _plan.IsEmpty
-                    ? "Compose ton tour : cartes et déplacements s'ajoutent à la file.   ESPACE : valider."
-                    : "Ajoute d'autres actions, ou ESPACE pour valider.   (clic droit : retirer la dernière)";
+                    ? $"Compose ton tour : cartes (1 à 9) et déplacements s'ajoutent à la file.   {InputActions.KeyOf(InputActions.EndTurn)} : valider."
+                    : $"Ajoute d'autres actions, ou {InputActions.KeyOf(InputActions.EndTurn)} pour valider.   (clic droit : retirer la dernière)";
 
             if (_hovered is { } cell && cell != ghost.Position)
             {

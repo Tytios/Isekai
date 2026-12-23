@@ -1,4 +1,5 @@
 using Godot;
+using Isekai.Simulation.Controls;
 
 namespace Isekai.Core;
 
@@ -16,6 +17,7 @@ public sealed class SettingsService : IGameService
     private const string LogCategory = "Réglages";
     private const string FilePath = "user://settings.cfg";
     private const string Section = "general";
+    private const string KeysSection = "keys";
 
     /// <summary>Volume général, de 0 (muet) à 1.</summary>
     public float MasterVolume { get; private set; } = 0.8f;
@@ -34,6 +36,9 @@ public sealed class SettingsService : IGameService
     /// <summary>Accessibilité (§7.11) : parade réussie automatique, jamais parfaite.</summary>
     public bool AutoReactions { get; private set; }
 
+    /// <summary>Le héros se déplace aussi avec les touches (sinon : à la souris seulement).</summary>
+    public bool KeyboardMovement { get; private set; } = true;
+
     public void Initialize()
     {
         var file = new ConfigFile();
@@ -45,6 +50,14 @@ public sealed class SettingsService : IGameService
             FastCombat = (bool)file.GetValue(Section, "fast_combat", FastCombat);
             WideReactionWindows = (bool)file.GetValue(Section, "wide_reaction_windows", WideReactionWindows);
             AutoReactions = (bool)file.GetValue(Section, "auto_reactions", AutoReactions);
+            KeyboardMovement = (bool)file.GetValue(Section, "keyboard_movement", KeyboardMovement);
+            InputActions.Layout = (KeyboardLayout)Mathf.Clamp((int)file.GetValue(Section, "keyboard_layout", 0), 0, 2);
+            foreach ((string action, _, _) in InputActions.Rebindable)
+            {
+                InputActions.Bindings.Load(action, (long)file.GetValue(KeysSection, action, 0L));
+            }
+
+            InputActions.Apply();
         }
 
         ApplyVolume();
@@ -94,6 +107,39 @@ public sealed class SettingsService : IGameService
         Save();
     }
 
+    public void SetKeyboardMovement(bool on)
+    {
+        KeyboardMovement = on;
+        Save();
+    }
+
+    public void SetKeyboardLayout(KeyboardLayout layout)
+    {
+        InputActions.Layout = layout;
+        InputActions.Apply();
+        Save();
+    }
+
+    /// <summary>Change la touche d'une commande (position physique).</summary>
+    public RebindResult Rebind(string action, Key physicalKey)
+    {
+        RebindResult result = InputActions.Bindings.Rebind(action, (long)physicalKey);
+        if (result != RebindResult.Reserved)
+        {
+            InputActions.Apply();
+            Save();
+        }
+
+        return result;
+    }
+
+    public void ResetKeys()
+    {
+        InputActions.Bindings.Reset();
+        InputActions.Apply();
+        Save();
+    }
+
     public void Update(double delta)
     {
     }
@@ -117,6 +163,17 @@ public sealed class SettingsService : IGameService
         file.SetValue(Section, "fast_combat", FastCombat);
         file.SetValue(Section, "wide_reaction_windows", WideReactionWindows);
         file.SetValue(Section, "auto_reactions", AutoReactions);
+        file.SetValue(Section, "keyboard_movement", KeyboardMovement);
+        file.SetValue(Section, "keyboard_layout", (int)InputActions.Layout);
+        foreach ((string action, _, _) in InputActions.Rebindable)
+        {
+            // Seules les touches changées sont écrites : les autres suivront une évolution du jeu.
+            if (!InputActions.Bindings.IsDefault(action))
+            {
+                file.SetValue(KeysSection, action, InputActions.Bindings[action]);
+            }
+        }
+
         if (file.Save(FilePath) != Error.Ok)
         {
             Log.Warning(LogCategory, $"Impossible d'enregistrer {FilePath}.");

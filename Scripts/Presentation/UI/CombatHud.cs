@@ -42,6 +42,7 @@ public partial class CombatHud : CanvasLayer
     private Label _hpLabel = null!;
     private Label _dpLabel = null!;
     private ProgressBar _staminaBar = null!;
+    private ProgressBar _breathBar = null!;
     private Label _staminaLabel = null!;
     private Label _heroExtra = null!;
     private Label _banner = null!;
@@ -102,7 +103,25 @@ public partial class CombatHud : CanvasLayer
         root.AddChild(BuildNotice());
 
         ShowExploration();
+        InputActions.Changed += RefreshControls;
     }
+
+    // Aide des commandes : réécrite quand le joueur change ses touches.
+    private Func<string> _controlsText = () => string.Empty;
+
+    private static string K(string action) => InputActions.KeyOf(action);
+
+    private static string Walk => Game.Instance.Settings.KeyboardMovement ? $"{InputActions.MoveKeys} OU CLIC" : "CLIC";
+
+    private void SetControls(Func<string> text)
+    {
+        _controlsText = text;
+        RefreshControls();
+    }
+
+    private void RefreshControls() => _controls.Text = _controlsText();
+
+    public override void _ExitTree() => InputActions.Changed -= RefreshControls;
 
     /// <summary>Mode exploration : seul l'état du héros et l'aide des commandes sont visibles.</summary>
     public void ShowExploration()
@@ -114,7 +133,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
         _combatActions.Visible = false;
-        _controls.Text = "ZQSD : MARCHER   ·   CLIC : ALLER / ATTAQUER   ·   CLIC SUR LE FEU : CAMP (DECK)   ·   C : VOIR LE DECK   ·   I : SAC   ·   FLÈCHES : CAMÉRA   ·   A / E : TOURNER   ·   ÉCHAP : PAUSE";
+        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.CameraRotateLeft)} / {K(InputActions.CameraRotateRight)} OU CLIC DROIT : REGARDER   ·   ÉCHAP : PAUSE");
         _controls.Visible = true;
         _dpLabel.Visible = false;
     }
@@ -123,7 +142,7 @@ public partial class CombatHud : CanvasLayer
     public void ShowHamlet()
     {
         ShowExploration();
-        _controls.Text = "ZQSD : MARCHER   ·   CLIC : ALLER   ·   E : PARLER / INTERAGIR   ·   C : VOIR LE DECK   ·   I : SAC   ·   PORCHE AU SUD : QUITTER   ·   ÉCHAP : PAUSE";
+        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Interact)} : PARLER / INTERAGIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   ÉCHAP : PAUSE");
     }
 
     /// <summary>Mode combat : main, ennemis, actions.</summary>
@@ -133,7 +152,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = true;
         _hand.GetParent<Control>().Visible = true;
         _combatActions.Visible = true;
-        _controls.Text = "CLIC OU GLISSER : CARTE VERS SA CIBLE   ·   CLIC : CASE POUR MARCHER   ·   CLIC DROIT : ANNULER LA DERNIÈRE ACTION   ·   ZQSD : CAMÉRA   ·   ESPACE : VALIDER LE TOUR";
+        SetControls(() => $"CLIC OU GLISSER : CARTE VERS SA CIBLE   ·   CLIC : CASE POUR MARCHER   ·   CLIC DROIT : ANNULER LA DERNIÈRE ACTION   ·   {InputActions.MoveKeys} : CAMÉRA   ·   {K(InputActions.EndTurn)} : VALIDER LE TOUR");
         _dpLabel.Visible = true;
     }
 
@@ -165,6 +184,14 @@ public partial class CombatHud : CanvasLayer
             _ => new Color(2.2f, 0.6f, 0.6f),
         };
         _staminaLabel.Text = $"ENDURANCE  {stamina} / {maxStamina}   ·   {stage}";
+    }
+
+    /// <summary>Souffle du sprint : fine barre claire, qui s'efface une fois pleine ; braise à bout de souffle.</summary>
+    public void UpdateBreath(float level, bool winded, bool shown)
+    {
+        // Sa place reste réservée : le panneau ne change pas de taille à chaque course.
+        _breathBar.Value = level;
+        _breathBar.Modulate = (winded ? new Color(1f, 0.35f, 0.4f) : Colors.White) with { A = shown && level < 0.999f ? 1f : 0f };
     }
 
     public void SetBanner(string text) => _banner.Text = text;
@@ -254,6 +281,9 @@ public partial class CombatHud : CanvasLayer
 
     /// <summary>Met la main à jour (les cartes glissent vers leur nouvelle place, voir <see cref="CardHand"/>).</summary>
     public void SetHand(IEnumerable<HandCard> cards, bool interactive) => _hand.SetCards(cards.ToList(), interactive);
+
+    /// <summary>Point de l'écran où la flèche de visée s'accroche (<c>null</c> : elle suit la souris).</summary>
+    public void SetAim((Vector2 Point, bool Valid)? aim) => _hand.Aim = aim;
 
     /// <summary>Habille une carte de la main : illustration, titre, coût, jauge d'XP.</summary>
     private static void DecorateHandCard(Button button, HandCard entry)
@@ -409,7 +439,7 @@ public partial class CombatHud : CanvasLayer
         {
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-            CustomMinimumSize = new Vector2(96, 96),
+            CustomMinimumSize = new Vector2(76, 76),
             SizeFlagsVertical = Control.SizeFlags.ShrinkBegin,
             ClipContents = true,
             MouseFilter = Control.MouseFilterEnum.Ignore,
@@ -417,8 +447,8 @@ public partial class CombatHud : CanvasLayer
         };
         row.AddChild(_heroPortrait);
 
-        var box = new VBoxContainer { CustomMinimumSize = new Vector2(320, 0) };
-        box.AddThemeConstantOverride("separation", 6);
+        var box = new VBoxContainer { CustomMinimumSize = new Vector2(270, 0) };
+        box.AddThemeConstantOverride("separation", 4);
         row.AddChild(box);
 
         _heroName = new Label { ThemeTypeVariation = "HeaderLabel" };
@@ -438,8 +468,13 @@ public partial class CombatHud : CanvasLayer
         box.AddChild(_hpLabel);
         box.AddChild(_staminaBar);
         box.AddChild(_staminaLabel);
+        _breathBar = new ProgressBar { ShowPercentage = false, MaxValue = 1.0, Step = 0.001, CustomMinimumSize = new Vector2(0, 5) };
+        _breathBar.AddThemeStyleboxOverride("background", Flat(new Color(0.03f, 0.04f, 0.08f, 0.9f)));
+        _breathBar.AddThemeStyleboxOverride("fill", Flat(new Color(0.85f, 0.95f, 1f)));
+        box.AddChild(_breathBar);
         box.AddChild(_dpLabel);
         box.AddChild(_heroExtra);
+        WindowDressing.Dress(panel, cursor: false);
         return panel;
     }
 
@@ -475,15 +510,16 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(300, 0) };
         _enemyPanel.SetAnchorsPreset(Control.LayoutPreset.TopRight);
         _enemyPanel.OffsetLeft = -324;
+        _enemyPanel.OffsetRight = -24;
         _enemyPanel.OffsetTop = 20;
         _enemyPanel.GrowHorizontal = Control.GrowDirection.Begin;
 
         var box = new VBoxContainer();
-        box.AddChild(new Label { Text = "[ ENNEMIS ]", ThemeTypeVariation = "HeaderLabel" });
-        box.AddChild(new HSeparator());
+        box.AddChild(new SectionTitle("ENNEMIS"));
         _enemyList = new VBoxContainer();
         box.AddChild(_enemyList);
         _enemyPanel.AddChild(box);
+        WindowDressing.Dress(_enemyPanel, cursor: false);
         return _enemyPanel;
     }
 
@@ -583,6 +619,7 @@ public partial class CombatHud : CanvasLayer
         box.AddChild(_noticeGains);
         box.AddChild(_noticeButton);
         window.AddChild(box);
+        WindowDressing.Dress(window, cursor: false);
         layer.AddChild(window);
         _noticeLayer = layer;
         return layer;

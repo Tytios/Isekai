@@ -18,3 +18,7 @@ TiredWalkSpeedMultiplier = 0.75
 WearyExhaustionCards = 2
 ExhaustionCard = ExtResource("2_card")
 CampRestStamina = 80
+SprintSpeedMultiplier = 1.7
+SprintSeconds = 6.0
+BreathRecoverySeconds = 8.0
+SprintSecondsPerPoint = 3.0

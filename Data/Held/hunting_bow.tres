@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="HeldItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/HeldItemResource.cs" id="1_held"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/arc_chasse.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/carquois.glb" id="3_sheath"]
+
+[resource]
+script = ExtResource("1_held")
+Model = ExtResource("2_model")
+Bone = "handslot.l"
+GuardAnimation = "Ranged_Bow_Idle"
+StowBone = "chest"
+StowPosition = Vector3(0.02, 1.58, -0.36)
+StowRotation = Vector3(-59.8, 90.0, 180.0)
+Sheath = ExtResource("3_sheath")
+SheathPosition = Vector3(0, 0, 0)
+SheathRotation = Vector3(0, 0, 0)

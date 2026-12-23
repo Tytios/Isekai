@@ -55,16 +55,18 @@ public partial class HexGridView : Node3D
     {
         [HexFeature.Trees] = new[]
         {
-            (Flora + "grove_a.glb", 1f),
-            (Flora + "grove_b.glb", 1f),
-            (Flora + "grove_c.glb", 1f),
+            // Un seul arbre par case, à taille réelle : les héros se battent dans un bois, pas dans une maquette.
+            (Flora + "pine_a.glb", 3.4f),
+            (Flora + "pine_b.glb", 3.1f),
+            (Flora + "broadleaf_a.glb", 3.0f),
+            (Flora + "dead_tree.glb", 3.2f),
         },
         [HexFeature.Rock] = new[]
         {
-            (Flora + "rock_a.glb", 3f),
-            (Flora + "rock_b.glb", 3f),
-            (Flora + "rock_c.glb", 3f),
-            (Flora + "rock_d.glb", 3f),
+            (Flora + "rock_a.glb", 5f),
+            (Flora + "rock_b.glb", 5f),
+            (Flora + "rock_c.glb", 5f),
+            (Flora + "rock_d.glb", 5f),
         },
         [HexFeature.Hill] = new[]
         {
@@ -83,6 +85,13 @@ public partial class HexGridView : Node3D
     private ImageTexture _fogTexture = null!;
     private HexCoord _fogOrigin;
     private int _fogSize;
+    private float[] _fogShown = System.Array.Empty<float>();
+    private float[] _fogTarget = System.Array.Empty<float>();
+    private byte[] _fogBytes = System.Array.Empty<byte>();
+    private bool _fogMoving;
+    private Color _mistColor = new(0.05f, 0.07f, 0.11f);
+    private readonly List<ShaderMaterial> _fogReaders = new();
+    private readonly Dictionary<string, List<HexCoord>> _chunkCells = new();
     private readonly Dictionary<string, Node3D> _chunks = new();
     private readonly List<(Node3D Prop, HexCoord Cell)> _props = new();
 
@@ -99,6 +108,9 @@ public partial class HexGridView : Node3D
 
     /// <summary>Carte affichée.</summary>
     public HexMap Map => _map;
+
+    /// <summary>Paysage continu (monde) ; absent d'une carte de combat, qui montre ses tuiles.</summary>
+    public WorldTerrain? Terrain { get; private set; }
 
     /// <summary>Hauteur du dessus des tuiles (Y), utile pour viser une case à la souris.</summary>
     public float TopY => 0f;
@@ -132,10 +144,46 @@ public partial class HexGridView : Node3D
     /// </summary>
     /// <param name="map">Carte des dalles chargées (partagée avec la simulation).</param>
     /// <param name="fogWindow">Côté (en dalles) de la fenêtre du brouillard : tout le bloc chargé.</param>
-    public void BuildStreaming(HexMap map, int fogWindow)
+    /// <param name="relief">Relief du paysage.</param>
+    /// <param name="keepClear">Dalles sans arbre ni rocher (village, camp).</param>
+    public void BuildStreaming(HexMap map, int fogWindow, TerrainRelief relief, System.Func<HexCoord, bool> keepClear)
     {
         _map = map;
         CreateFogMaterial(HexCoord.Zero, fogWindow);
+        Terrain = new WorldTerrain(this, relief, keepClear);
+    }
+
+    /// <summary>Hauteur du sol (monde) sous un point.</summary>
+    public float GroundHeight(Vector3 world)
+    {
+        Vector3 local = ToLocal(world);
+        return GlobalPosition.Y + (Terrain?.HeightAt(new System.Numerics.Vector2(local.X, local.Z)) ?? TopY);
+    }
+
+    /// <summary>Le même point, posé sur le sol.</summary>
+    public Vector3 OnGround(Vector3 world) => new(world.X, GroundHeight(world), world.Z);
+
+    /// <summary>Point du sol sous la souris, relief compris (<c>null</c> si on vise le ciel).</summary>
+    public Vector3? PickGround(Camera3D camera, Vector2 screenPosition)
+    {
+        Vector3 origin = camera.ProjectRayOrigin(screenPosition);
+        Vector3 direction = camera.ProjectRayNormal(screenPosition);
+        float height = GlobalPosition.Y;
+        Vector3? hit = null;
+        // On vise un plan horizontal, puis on le recale à la hauteur du sol trouvé : quelques
+        // passes suffisent, le relief étant doux.
+        for (int i = 0; i < 5; i++)
+        {
+            hit = new Plane(Vector3.Up, height).IntersectsRay(origin, direction);
+            if (hit is not { } point)
+            {
+                return null;
+            }
+
+            height = GroundHeight(point);
+        }
+
+        return hit is { } last ? OnGround(last) : null;
     }
 
     /// <summary>Affiche un chunk (ses dalles doivent déjà être dans la carte).</summary>
@@ -145,7 +193,15 @@ public partial class HexGridView : Node3D
         var node = new Node3D { Name = key };
         AddChild(node);
         _chunks[key] = node;
-        BuildCells(node, cells.Where(_map.Contains).Select(c => new KeyValuePair<HexCoord, HexCell>(c, _map[c])));
+        List<HexCoord> loaded = cells.Where(_map.Contains).ToList();
+        if (Terrain is not null)
+        {
+            _chunkCells[key] = loaded;
+            Terrain.Build(node, loaded);
+            return;
+        }
+
+        BuildCells(node, loaded.Select(c => new KeyValuePair<HexCoord, HexCell>(c, _map[c])));
     }
 
     /// <summary>Retire l'affichage d'un chunk.</summary>
@@ -155,6 +211,10 @@ public partial class HexGridView : Node3D
         {
             RemoveChild(node);
             node.QueueFree();
+            if (_chunkCells.Remove(key, out List<HexCoord>? cells))
+            {
+                Terrain?.Forget(cells);
+            }
         }
     }
 
@@ -164,8 +224,28 @@ public partial class HexGridView : Node3D
     /// <param name="origin">Coin (q et r minimaux) de la fenêtre.</param>
     public void MoveFogWindow(HexCoord origin)
     {
+        // Le brouillard déjà affiché glisse avec la fenêtre : pas de saut quand un chunk se charge.
+        var shown = new float[_fogShown.Length];
+        for (int y = 0; y < _fogSize; y++)
+        {
+            for (int x = 0; x < _fogSize; x++)
+            {
+                int oldX = x + origin.Q - _fogOrigin.Q;
+                int oldY = y + origin.R - _fogOrigin.R;
+                bool kept = oldX >= 0 && oldY >= 0 && oldX < _fogSize && oldY < _fogSize;
+                shown[y * _fogSize + x] = kept ? _fogShown[oldY * _fogSize + oldX] : 0f;
+            }
+        }
+
+        _fogShown = shown;
+        System.Array.Clear(_fogTarget);
         _fogOrigin = origin;
-        _fogMaterial.SetShaderParameter("map_offset", new Vector2(-origin.Q, -origin.R));
+        foreach (ShaderMaterial material in _fogReaders)
+        {
+            material.SetShaderParameter("map_offset", new Vector2(-origin.Q, -origin.R));
+        }
+
+        UploadFog();
         // Les décors uniques (ruines, bâtiments) d'un chunk déchargé disparaissent avec lui.
         foreach ((Node3D prop, HexCoord cell) in _props)
         {
@@ -191,8 +271,6 @@ public partial class HexGridView : Node3D
             list.Add(new Transform3D(basis, position));
         }
 
-        // Sol des grandes dalles : agrandi à plat (l'épaisseur de la tuile ne change pas).
-        var groundScale = new Vector3(TileScale, 1f, TileScale);
         foreach ((HexCoord cell, HexCell content) in cells)
         {
             uint hash = Hash(cell);
@@ -201,27 +279,17 @@ public partial class HexGridView : Node3D
 
             if (content.Terrain == HexTerrain.Water)
             {
-                Place(WaterTile, center, 0f, groundScale);
+                Place(WaterTile, center, 0f, Vector3.One);
                 continue;
             }
 
             // Rotation par pas de 60° : le motif hexagonal reste aligné, mais le décor varie.
-            Place(GrassTiles[(hash >> 16) % (uint)GrassTiles.Length], center, 60f * rotation, groundScale);
+            Place(GrassTiles[(hash >> 16) % (uint)GrassTiles.Length], center, 60f * rotation, Vector3.One);
 
-            if (TileScale <= 1f)
+            if (FeatureModels.TryGetValue(content.Feature, out (string Path, float Scale)[]? variants))
             {
-                if (FeatureModels.TryGetValue(content.Feature, out (string Path, float Scale)[]? variants))
-                {
-                    (string path, float scale) = variants[(int)(hash % (uint)variants.Length)];
-                    Place(path, center, 60f * rotation, Vector3.One * scale);
-                }
-
-                continue;
-            }
-
-            foreach ((string path, Vector3 offset, float yaw, Vector3 scale) in LargeTileDecor(content.Feature, hash))
-            {
-                Place(path, center + offset, yaw, scale);
+                (string path, float scale) = variants[(int)(hash % (uint)variants.Length)];
+                Place(path, center, 60f * rotation, Vector3.One * scale);
             }
         }
 
@@ -268,6 +336,12 @@ public partial class HexGridView : Node3D
         }
 
         prop.Position = CellToLocal(cell) + offset;
+        if (Terrain is not null)
+        {
+            // Posé sur le relief, un peu enfoncé pour que les fondations ne flottent pas sur une pente.
+            prop.Position = prop.Position with { Y = Terrain.HeightAt(new System.Numerics.Vector2(prop.Position.X, prop.Position.Z)) - 0.08f };
+        }
+
         prop.RotationDegrees = new Vector3(0f, yawDegrees, 0f);
         prop.Scale = Vector3.One * scale;
         AddChild(prop);
@@ -341,27 +415,66 @@ public partial class HexGridView : Node3D
     public void SetHintOverlay(IReadOnlyCollection<(HexCoord Cell, Color Color)> cells) => FillOverlay(_hintOverlay, cells, 0.045f);
 
     /// <summary>
-    /// Copie l'état du brouillard dans la texture lue par le shader (un pixel par case). Tant
-    /// que cette méthode n'est pas appelée, toute la carte est visible.
+    /// Copie l'état du brouillard dans la texture lue par les shaders (un pixel par case). Tant
+    /// que cette méthode n'est pas appelée, toute la carte est visible. Dans le monde, le
+    /// brouillard se lève et retombe en douceur (voir <see cref="_Process"/>).
     /// </summary>
-    public void SetFog(FogOfWar fog)
+    /// <param name="fog">État du brouillard.</param>
+    /// <param name="immediate">Sans transition (chargement, retour de combat).</param>
+    public void SetFog(FogOfWar fog, bool immediate = false)
     {
         foreach (HexCoord cell in _map.Coords)
         {
-            float value = fog.StateOf(cell) switch
-            {
-                CellVisibility.Visible => 1f,
-                CellVisibility.Explored => 0.5f,
-                _ => 0f,
-            };
             int x = cell.Q - _fogOrigin.Q;
             int y = cell.R - _fogOrigin.R;
             if (x >= 0 && y >= 0 && x < _fogSize && y < _fogSize)
             {
-                _fogImage.SetPixel(x, y, new Color(value, 0f, 0f));
+                _fogTarget[y * _fogSize + x] = fog.StateOf(cell) switch
+                {
+                    CellVisibility.Visible => 1f,
+                    CellVisibility.Explored => 0.5f,
+                    _ => 0f,
+                };
             }
         }
 
+        if (immediate || Terrain is null)
+        {
+            System.Array.Copy(_fogTarget, _fogShown, _fogShown.Length);
+            UploadFog();
+        }
+        else
+        {
+            _fogMoving = true;
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!_fogMoving)
+        {
+            return;
+        }
+
+        _fogMoving = false;
+        float step = (float)delta * 1.1f;
+        for (int i = 0; i < _fogShown.Length; i++)
+        {
+            _fogShown[i] = Mathf.MoveToward(_fogShown[i], _fogTarget[i], step);
+            _fogMoving |= !Mathf.IsEqualApprox(_fogShown[i], _fogTarget[i]);
+        }
+
+        UploadFog();
+    }
+
+    private void UploadFog()
+    {
+        for (int i = 0; i < _fogShown.Length; i++)
+        {
+            _fogBytes[i] = (byte)Mathf.RoundToInt(_fogShown[i] * 255f);
+        }
+
+        _fogImage.SetData(_fogSize, _fogSize, false, Image.Format.R8, _fogBytes);
         _fogTexture.Update(_fogImage);
     }
 
@@ -373,82 +486,44 @@ public partial class HexGridView : Node3D
     {
         _fogOrigin = origin;
         _fogSize = size;
+        _fogShown = new float[size * size];
+        _fogTarget = new float[size * size];
+        _fogBytes = new byte[size * size];
+        System.Array.Fill(_fogShown, 1f);
+        System.Array.Fill(_fogTarget, 1f);
         _fogImage = Image.CreateEmpty(size, size, false, Image.Format.R8);
         _fogImage.Fill(Colors.Red);
         _fogTexture = ImageTexture.CreateFromImage(_fogImage);
 
         _fogMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/fog_of_war.gdshader") };
-        _fogMaterial.SetShaderParameter("fog_map", _fogTexture);
-        _fogMaterial.SetShaderParameter("world_to_grid", new Projection(GlobalTransform.AffineInverse()));
-        _fogMaterial.SetShaderParameter("hex_radius", _layout.CircumRadius);
-        _fogMaterial.SetShaderParameter("map_offset", new Vector2(-origin.Q, -origin.R));
-        _fogMaterial.SetShaderParameter("map_size", (float)size);
+        RegisterFog(_fogMaterial);
     }
 
-    /// <summary>
-    /// Décor d'une grande dalle : une forêt est faite de nombreux arbres, une zone rocheuse de
-    /// plusieurs rochers, une colline d'un relief agrandi ; une prairie a parfois un arbre isolé.
-    /// Tirage déterminé par le hachage de la case : même rendu à chaque lancement.
-    /// </summary>
-    private IEnumerable<(string Path, Vector3 Offset, float Yaw, Vector3 Scale)> LargeTileDecor(HexFeature feature, uint hash)
+    /// <summary>Donne à un matériau les paramètres du brouillard, et le garde à jour ensuite.</summary>
+    public void RegisterFog(ShaderMaterial material)
     {
-        uint state = hash | 1u;
-        float Next()
+        _fogReaders.Add(material);
+        material.SetShaderParameter("fog_map", _fogTexture);
+        material.SetShaderParameter("world_to_grid", new Projection(GlobalTransform.AffineInverse()));
+        material.SetShaderParameter("hex_radius", _layout.CircumRadius);
+        material.SetShaderParameter("map_offset", new Vector2(-_fogOrigin.Q, -_fogOrigin.R));
+        material.SetShaderParameter("map_size", (float)_fogSize);
+        material.SetShaderParameter("mist_color", _mistColor);
+        material.SetShaderParameter("softness", TileScale > 1f ? 1f : 0f);
+    }
+
+    /// <summary>Couleur de la brume (terres inconnues), selon l'heure du jour.</summary>
+    public void SetMistColor(Color color)
+    {
+        if (color.IsEqualApprox(_mistColor))
         {
-            // Petit générateur xorshift : assez bon pour disperser du décor.
-            state ^= state << 13;
-            state ^= state >> 17;
-            state ^= state << 5;
-            return (state & 0xFFFFFF) / (float)0x1000000;
+            return;
         }
 
-        float spread = _layout.CircumRadius * 0.78f;
-        Vector3 Spot()
+        _mistColor = color;
+        foreach (ShaderMaterial material in _fogReaders)
         {
-            // Tirage uniforme dans un disque (racine carrée pour ne pas tasser au centre).
-            float angle = Next() * Mathf.Tau;
-            float distance = Mathf.Sqrt(Next()) * spread;
-            return new Vector3(Mathf.Cos(angle) * distance, 0f, Mathf.Sin(angle) * distance);
-        }
-
-        string[] trees = { Flora + "grove_a.glb", Flora + "grove_b.glb", Flora + "grove_c.glb", Flora + "pine_a.glb", Flora + "pine_b.glb", Flora + "broadleaf_a.glb", Flora + "broadleaf_b.glb" };
-        string[] rocks = { Flora + "rock_a.glb", Flora + "rock_b.glb", Flora + "rock_c.glb", Flora + "rock_d.glb" };
-        string Pick(string[] options) => options[(int)(Next() * options.Length) % options.Length];
-
-        switch (feature)
-        {
-            case HexFeature.Trees:
-                int count = 9 + (int)(Next() * 4);
-                for (int i = 0; i < count; i++)
-                {
-                    yield return (Pick(trees), Spot(), Next() * 360f, Vector3.One * (1.3f + Next() * 0.7f));
-                }
-
-                break;
-            case HexFeature.Rock:
-                for (int i = 0; i < 5; i++)
-                {
-                    yield return (Pick(rocks), Spot(), Next() * 360f, Vector3.One * (2.5f + Next() * 2f));
-                }
-
-                yield return (Pick(trees), Spot(), Next() * 360f, Vector3.One * 1.4f);
-                break;
-            case HexFeature.Hill:
-                string hill = Next() < 0.5f ? Flora + "hill_a.glb" : Flora + "hill_b.glb";
-                yield return (hill, Vector3.Zero, 60f * (int)(Next() * 6), new Vector3(TileScale * 0.95f, TileScale * 0.55f, TileScale * 0.95f));
-                break;
-            default:
-                if (Next() < 0.35f)
-                {
-                    yield return (Pick(trees), Spot(), Next() * 360f, Vector3.One * 1.5f);
-                }
-
-                if (Next() < 0.25f)
-                {
-                    yield return (Pick(rocks), Spot(), Next() * 360f, Vector3.One * 2f);
-                }
-
-                break;
+            material.SetShaderParameter("mist_color", color);
         }
     }
 
@@ -456,7 +531,7 @@ public partial class HexGridView : Node3D
     {
         System.Numerics.Vector2 center = _layout.HexToWorld(hex);
         // Buttes du combat (§7.5) : chaque niveau de hauteur surélève la tuile, et ce qui s'y tient.
-        float height = _map.TryGet(hex, out HexCell cell) ? cell.Height * HeightStep : 0f;
+        float height = Terrain?.HeightAt(center) ?? (_map.TryGet(hex, out HexCell cell) ? cell.Height * HeightStep : 0f);
         return new Vector3(center.X, TopY + height, center.Y);
     }
 
@@ -499,20 +574,22 @@ public partial class HexGridView : Node3D
         Height = 0.02f,
         RadialSegments = 6,
         Rings = 1,
-        Material = new StandardMaterial3D
-        {
-            AlbedoColor = color,
-            VertexColorUseAsAlbedo = true,
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-        },
+        Material = OverlayMaterial(_layout.TileWidth * 0.5f * sizeRatio, color),
     };
+
+    private static ShaderMaterial OverlayMaterial(float apothem, Color color)
+    {
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/hex_overlay.gdshader") };
+        material.SetShaderParameter("apothem", apothem);
+        material.SetShaderParameter("tint", color);
+        return material;
+    }
 
     /// <summary>
     /// Récupère le maillage d'un modèle importé (.gltf / .glb). Les tuiles et décors
     /// ne contiennent qu'un maillage, sans transformation : on peut le réutiliser tel quel.
     /// </summary>
-    private static Mesh? LoadMesh(string path)
+    public static Mesh? LoadMesh(string path)
     {
         if (GD.Load<PackedScene>(path)?.Instantiate() is not { } root)
         {

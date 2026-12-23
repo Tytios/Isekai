@@ -29,8 +29,8 @@ GPL, mais ce qu'il produit appartient à qui le crée : aucune restriction sur l
 | Élément | Source | Licence | Fichiers | Crédit en jeu |
 |---|---|---|---|---|
 | Héros, 5 aventuriers, 3 habitants | `generer_personnages.py` | Création originale | `Assets/Models/Generated/characters/` | Non requis |
-| Loup, loup alpha, slime, limon venimeux | `generer_creatures.py` | Création originale | `Assets/Models/Generated/creatures/` | Non requis |
-| Épée courte, dague, hache, bâton, arc, bouclier | `generer_armes.py` | Création originale | `Assets/Models/Generated/weapons/` | Non requis |
+| Loup, loup alpha, cerf de brume, slime, limon venimeux | `generer_creatures.py` | Création originale | `Assets/Models/Generated/creatures/` | Non requis |
+| Épée courte, dague, hache, bâton, arc, bouclier, fourreau, carquois | `generer_armes.py` | Création originale | `Assets/Models/Generated/weapons/` | Non requis |
 | Tuiles, arbres, rochers, collines, village, camp, ruines | `generer_decor.py` | Création originale | `Assets/Models/Generated/{tiles,nature,village,props}/` | Non requis |
 
 ## Animations
@@ -42,7 +42,7 @@ Fichiers sources, sans modèle : `Tools/blender/animations/` (non distribués av
 | Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
 |---|---|---|---|---|---|
 | KayKit Character Animations 1.1, adaptées à des proportions adultes | Kay Lousberg (www.kaylousberg.com) | https://kaylousberg.itch.io/kaykit-character-animations | CC0 1.0 | `Assets/Models/Generated/characters/personnages_animations.glb` | Facultatif (souhaité par l'auteur) |
-| Animations du loup (Animated Animal Pack) | Quaternius (quaternius.com) | https://poly.pizza/m/P1gU3Qkr9r | CC0 1.0 | incluses dans `creatures/loup*.glb` | Facultatif |
+| Animations du loup et du cerf de brume (Animated Animal Pack) | Quaternius (quaternius.com) | https://poly.pizza/m/P1gU3Qkr9r | CC0 1.0 | incluses dans `creatures/{loup,loup_alpha,cerf_brume}.glb` | Facultatif |
 | Animations des slimes (Ultimate Monsters) | Quaternius | https://poly.pizza/m/y4kJh8EeYS | CC0 1.0 | incluses dans `creatures/{slime,limon_venimeux}.glb` | Facultatif |
 
 ## Images générées
@@ -57,11 +57,22 @@ l'utiliser. Images retouchées ensuite (bords rognés, redimensionnement à 384�
 | Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
 |---|---|---|---|---|---|
 | Illustrations des 17 cartes | Générées (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Modèle Apache 2.0, images libres d'usage commercial | `Assets/CardArt/<id de la carte>.png` | Facultatif (mention « images générées avec FLUX.2 [klein] » conseillée) |
-| Fond du menu principal | Générée (FLUX.2 [klein] 4B) | Prompt rédigé par Claude | Idem | `Assets/Textures/menu_background.png` | Facultatif |
 | Portraits du héros, du loup et du slime | Générés (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Idem | `Assets/Textures/Portraits/` (256×256) | Facultatif |
 | Icônes du butin (peau, croc, gelée), icône du jeu, 4 cartes d'épée refaites avec une épée en bois (12/12/2026) | Générées (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Idem | `Assets/Textures/Items/`, `icon.png`, `Assets/CardArt/sword_{straight_strike,backhand,lunge,parry}.png` | Facultatif |
 | Icônes de la relique ancienne et de la pièce ancienne, emblème des combats lointains (13/12/2026) | Générées (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Idem | `Assets/Textures/Items/{ancient_relic,old_coin}.png`, `Assets/Textures/marker_combat.png` | Facultatif |
 | 18 illustrations de cartes (arc, bouclier, carte hybride, Estoc plongeant, Loup alpha, Limon venimeux, statuts) et 7 icônes (consommables, crinière d'alpha, épée courte, arc, bouclier) (14/12/2026) | Générées (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Idem | `Assets/CardArt/`, `Assets/Textures/Items/` | Facultatif |
+
+Images de la page « Images et vidéos » de la plateforme Trismega (https://ia.thotcomputed.com), le 23/12/2026.
+**La page n'indique pas le modèle utilisé : modèle et licence à confirmer avant toute vente du jeu.** Règle
+de la plateforme : ne pas retirer ni altérer le marquage des images. Les fichiers restent donc intacts, et le
+recadrage se fait à l'affichage.
+
+| Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
+|---|---|---|---|---|---|
+| Fond du menu principal et 7 bannières de menus | Générés (Trismega) | Prompts rédigés par Claude | **À confirmer** | `Assets/Textures/Menus/` (8 images) | À décider selon la licence |
+
+Le portrait, la carte et l'icône du cerf de brume sont des rendus de son modèle original
+(`Tools/blender/illustrer_creature.py`) : création originale.
 
 ## Polices
 
@@ -90,3 +101,5 @@ Format de crédit pour Kevin MacLeod (CC BY 4.0) :
 | Élément | Source | Licence | Remarque |
 |---|---|---|---|
 | Beckett Lite (MCP Godot) | AssetLib de Godot, recherche « Beckett » | MIT | Outil d'éditeur pour Claude Code. À exclure des exports du jeu. |
+| Skills `godot-shaders` | `.claude/skills/godot-shaders/` | Apache 2.0 (`LICENSE` joint) | Aide à la programmation, non distribuée. |
+| Skills `rendering-pipeline`, `particles-vfx`, `blender-core`, `blender-asset-qa` | `.claude/skills/` | MIT (`LICENSE` joint à chacune) | Idem. |

@@ -33,7 +33,7 @@ public partial class CampMenu : CanvasLayer
     private Func<string?> _rest = null!;
     private Func<string, string?> _canAdd = _ => null;
     private Label _notice = null!;
-    private Label _title = null!;
+    private MenuBanner _title = null!;
     private Label _help = null!;
     private Button _leaveButton = null!;
 
@@ -74,9 +74,8 @@ public partial class CampMenu : CanvasLayer
         box.AddThemeConstantOverride("separation", 14);
         window.AddChild(box);
 
-        _title = new Label { Text = "[ FEU DE CAMP ]", ThemeTypeVariation = "HeaderLabel", HorizontalAlignment = HorizontalAlignment.Center };
+        _title = new MenuBanner("banner_camp", "FEU DE CAMP", 104f, 0.66f);
         box.AddChild(_title);
-        box.AddChild(new HSeparator());
 
         _summary = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center };
         box.AddChild(_summary);
@@ -109,18 +108,20 @@ public partial class CampMenu : CanvasLayer
 
         var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         actions.AddThemeConstantOverride("separation", 24);
-        _restButton = new Button { Text = "SE REPOSER", CustomMinimumSize = new Vector2(240, 0), FocusMode = Control.FocusModeEnum.None };
+        _restButton = new Button { Text = "SE REPOSER", CustomMinimumSize = new Vector2(240, 0) };
         _restButton.Pressed += () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Confirm);
             _notice.Text = _rest() ?? string.Empty;
             Refresh();
         };
-        _leaveButton = new Button { Text = "PARTIR", CustomMinimumSize = new Vector2(240, 0), FocusMode = Control.FocusModeEnum.None };
+        _leaveButton = new Button { Text = "PARTIR", CustomMinimumSize = new Vector2(240, 0) };
         _leaveButton.Pressed += Close;
         actions.AddChild(_restButton);
         actions.AddChild(_leaveButton);
         box.AddChild(actions);
+        WindowDressing.Dress(window);
+        AddChild(new MenuFocus(window, _restButton));
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -144,7 +145,8 @@ public partial class CampMenu : CanvasLayer
     public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Func<string?> rest, Inventory inventory, IReadOnlyDictionary<string, ItemResource> items, Func<string, string?>? canAdd = null, bool readOnly = false)
     {
         _readOnly = readOnly;
-        _title.Text = readOnly ? "[ DECK ]" : "[ FEU DE CAMP ]";
+        _title.Title = readOnly ? "DECK" : "FEU DE CAMP";
+        _title.Show(readOnly ? "banner_deck" : "banner_camp", readOnly ? 0.2f : 0.66f);
         _help.Text = readOnly
             ? "Consultation : ton deck se compose au feu de camp (clique sur le feu, sur la carte du monde). La jauge bleue montre l'XP de chaque carte."
             : "Clique une carte pour l'ajouter au deck ou l'en retirer. Seules les cartes emportées gagnent de l'expérience.";
@@ -255,7 +257,6 @@ public partial class CampMenu : CanvasLayer
             ThemeTypeVariation = "CardButton",
             ToggleMode = true,
             ButtonPressed = inDeck,
-            FocusMode = Control.FocusModeEnum.None,
             TooltipText = inDeck ? "Dans le deck : clique pour la retirer." : "Clique pour l'ajouter au deck.",
         };
         // Carte d'une arme non portée : grisée (on peut la retirer, pas l'ajouter).
@@ -313,7 +314,7 @@ public partial class CampMenu : CanvasLayer
         }
         else if (card.CanEvolve(progress.Level))
         {
-            var evolve = new Button { Text = "ÉVOLUER", FocusMode = Control.FocusModeEnum.None, Modulate = ReadyColor };
+            var evolve = new Button { Text = "ÉVOLUER", Modulate = ReadyColor };
             evolve.Pressed += () =>
             {
                 Game.Instance.Audio.PlayUi(UiSound.Click);
@@ -357,7 +358,6 @@ public partial class CampMenu : CanvasLayer
             {
                 CustomMinimumSize = new Vector2(CardWidth * 1.25f, CardHeight),
                 ThemeTypeVariation = "CardButton",
-                FocusMode = Control.FocusModeEnum.None,
             };
             CombatHud.DecorateCard(choice, evolution.Illustration, evolution.Name.ToUpperInvariant(), $"{definition.Cost} PD\n{definition.Description}");
             // Branche conditionnelle : verrouillée tant que la condition d'usage n'est pas remplie.
@@ -380,7 +380,7 @@ public partial class CampMenu : CanvasLayer
             row.AddChild(choice);
         }
 
-        var cancel = new Button { Text = "PLUS TARD", FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(160, 0) };
+        var cancel = new Button { Text = "PLUS TARD", CustomMinimumSize = new Vector2(160, 0) };
         cancel.Pressed += () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Cancel);

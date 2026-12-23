@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Textures/Items/hunting_bow.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="1_weapon"]
 [ext_resource type="Resource" path="res://Data/Combos/bow_double_shot.tres" id="k1"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/arc_chasse.glb" id="2_model"]
+[ext_resource type="Resource" path="res://Data/Held/hunting_bow.tres" id="2_look"]
 [ext_resource type="Resource" path="res://Data/Cards/bow_shot.tres" id="c10"]
 [ext_resource type="Resource" path="res://Data/Cards/bow_quick_shot.tres" id="c11"]
 [ext_resource type="Resource" path="res://Data/Cards/bow_aimed_shot.tres" id="c12"]
@@ -23,5 +23,4 @@ TwoHanded = true
 Cards = [ExtResource("c10"), ExtResource("c11"), ExtResource("c12"), ExtResource("c13"), ExtResource("c14"), ExtResource("c15")]
 Combos = [ExtResource("k1")]
 BuyPrice = 45
-Model = ExtResource("2_model")
-Bone = "handslot.l"
+Look = ExtResource("2_look")

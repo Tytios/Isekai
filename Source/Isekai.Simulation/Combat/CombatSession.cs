@@ -229,9 +229,14 @@ public sealed class CombatSession
     public bool CanPlay(Combatant combatant, CardInstance card)
         => IsTurnOf(combatant)
             && !card.Definition.IsDead
+            && !AlreadyPreparing(combatant, card.Definition)
             && combatant.Cards.Hand.Contains(card)
             && CardCost(combatant, card) <= combatant.DecisionPoints
             && (card.Definition.Targeting == CardTargeting.Self || ValidTargets(combatant, card).Any());
+
+    /// <summary>Un seul coup préparé à la fois : le second effacerait le premier.</summary>
+    private static bool AlreadyPreparing(Combatant combatant, CardDefinition card)
+        => combatant.Prepared is not null && card.Effects.OfType<PrepareStrikeEffect>().Any();
 
     /// <summary>Cases parcourues pour 1 PD, statuts compris (Crachat : 2× plus cher).</summary>
     public int StepsPerDecisionPoint(Combatant combatant)
@@ -297,7 +302,7 @@ public sealed class CombatSession
 
         CardDefinition definition = card.Definition;
         int cost = CardCost(combatant, card);
-        if (cost > combatant.DecisionPoints)
+        if (cost > combatant.DecisionPoints || AlreadyPreparing(combatant, definition))
         {
             return false;
         }

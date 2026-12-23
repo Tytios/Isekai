@@ -136,18 +136,18 @@ public class TurnPlannerTests
     [Fact]
     public void CardThatEndsTheTurn_ClosesTheQueue_WithoutRevealingTheNextTurn()
     {
-        Combatant hero = TestCards.Hero(HexCoord.Zero, TestCards.PreparedBlow, TestCards.Strike, TestCards.Strike);
+        var lastWord = new Cards.CardDefinition { Id = "last_word", Name = "Dernier mot", Cost = 6, EndsTurn = true, Effects = new Cards.ICardEffect[] { new Cards.DamageEffect(2) } };
+        Combatant hero = TestCards.Hero(HexCoord.Zero, lastWord, TestCards.Strike, TestCards.Strike);
         Combatant monster = TestCards.Monster(new HexCoord(1, 0));
         CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, monster);
         var planner = new TurnPlanner(combat, hero);
 
-        Assert.True(planner.TryAddCard(TestCards.InHand(hero, TestCards.PreparedBlow), monster));
+        Assert.True(planner.TryAddCard(TestCards.InHand(hero, lastWord), monster));
 
         Assert.True(planner.TurnEnds);
         Assert.False(planner.TryAddMove(new HexCoord(-1, 0)));
         // L'aperçu n'a pas fait commencer le tour du monstre.
         Assert.Same(planner.Ghost, planner.Projected.Current);
-        Assert.Null(hero.Prepared);
     }
 
     [Fact]

@@ -54,6 +54,24 @@ public partial class FatigueRulesResource : Resource
     [Export(PropertyHint.Range, "0,500")]
     public int CampRestStamina { get; set; } = 80;
 
+    /// <summary>Vitesse du sprint, par rapport à la marche.</summary>
+    [ExportGroup("Sprint")]
+    [Export(PropertyHint.Range, "1,3,0.05")]
+    public float SprintSpeedMultiplier { get; set; } = 1.7f;
+
+    /// <summary>Durée d'un sprint à plein souffle, en secondes.</summary>
+    [Export(PropertyHint.Range, "1,60,0.5")]
+    public float SprintSeconds { get; set; } = 6f;
+
+    [Export(PropertyHint.Range, "1,60,0.5")]
+    public float BreathRecoverySeconds { get; set; } = 8f;
+
+    /// <summary>Secondes de sprint pour 1 point d'endurance.</summary>
+    [Export(PropertyHint.Range, "0.5,30,0.5")]
+    public float SprintSecondsPerPoint { get; set; } = 3f;
+
+    public SprintRules ToSprintRules() => new() { SpeedMultiplier = SprintSpeedMultiplier, Seconds = SprintSeconds, RecoverySeconds = BreathRecoverySeconds, SecondsPerStaminaPoint = SprintSecondsPerPoint };
+
     public FatigueRules ToRules() => new()
     {
         MaxStamina = MaxStamina,

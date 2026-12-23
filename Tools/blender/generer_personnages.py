@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
+from poses import POSES, add_idles  # noqa: E402
 from atelier import Mesh, export, render_sheet
 
 # Animations KayKit (CC0), hors des assets du jeu : elles ne servent qu'à fabriquer la bibliothèque.
@@ -27,8 +28,8 @@ ANIMATION_FILES = ["General", "MovementBasic", "CombatMelee", "CombatRanged"]
 # l'échelle finale est donnée par UnitVisualResource.Scale (0,75 → 1,76 m).
 JOINTS = {
     "hips": (0, 0, 1.112), "spine": (0, 0, 1.30), "chest": (0, 0, 1.60), "head": (0, 0, 1.99),
-    "upperarm.l": (0.225, 0, 1.86), "lowerarm.l": (0.605, 0.022, 1.86), "wrist.l": (0.945, 0.004, 1.86),
-    "hand.l": (0.985, 0.004, 1.86), "handslot.l": (1.045, 0.004, 1.825),
+    "upperarm.l": (0.245, 0, 1.86), "lowerarm.l": (0.625, 0.022, 1.86), "wrist.l": (0.965, 0.004, 1.86),
+    "hand.l": (1.005, 0.004, 1.86), "handslot.l": (1.065, 0.004, 1.825),
     "upperleg.l": (0.105, 0, 1.225), "lowerleg.l": (0.105, -0.020, 0.665), "foot.l": (0.105, 0.055, 0.145),
     "toes.l": (0.105, -0.060, 0.026),
 }
@@ -45,114 +46,225 @@ def skirt_weight(share):
 
 
 def torso(m, s):
+    """Buste en V, taillé à la serpe : cage thoracique large, taille étroite, muscles en plaques."""
     g, f, mat = s.get("carrure", 1), s.get("femme", False), s["torse"]
     if f:
-        rings = [(1.20, .158, .118, 0, .004, HIPS), (1.31, .128, .096, 0, 0, {"hips": .5, "spine": .5}), (1.42, .124, .094, 0, 0, SPINE),
-                 (1.56, .150, .118, 0, -.008, {"spine": .5, "chest": .5}), (1.68, .172, .148, 0, -.020, CHEST), (1.80, .180, .112, 0, .002, CHEST),
-                 (1.88, .160, .088, 0, .010, CHEST), (1.93, .085, .066, 0, .012, CHEST)]
+        rings = [(1.20, .152, .112, 0, .004, HIPS), (1.31, .116, .090, 0, 0, {"hips": .5, "spine": .5}), (1.42, .114, .088, 0, 0, SPINE),
+                 (1.56, .146, .114, 0, -.006, {"spine": .5, "chest": .5}), (1.68, .176, .150, 0, -.022, CHEST), (1.80, .192, .112, 0, .002, CHEST),
+                 (1.88, .176, .088, 0, .010, CHEST), (1.94, .078, .062, 0, .012, CHEST)]
     else:
-        rings = [(1.20, .165, .118, 0, 0, HIPS), (1.31, .150, .106, 0, 0, {"hips": .5, "spine": .5}), (1.44, .152, .110, 0, 0, SPINE),
-                 (1.58, .185, .130, 0, 0, {"spine": .5, "chest": .5}), (1.72, .214, .144, 0, 0, CHEST), (1.85, .205, .118, 0, .008, CHEST),
-                 (1.92, .140, .086, 0, .012, CHEST), (1.955, .080, .068, 0, .012, CHEST)]
+        rings = [(1.20, .150, .108, 0, 0, HIPS), (1.31, .138, .098, 0, 0, {"hips": .5, "spine": .5}), (1.43, .146, .104, 0, 0, SPINE),
+                 (1.57, .194, .128, 0, .004, {"spine": .5, "chest": .5}), (1.70, .234, .142, 0, .006, CHEST), (1.82, .236, .122, 0, .012, CHEST),
+                 (1.90, .190, .092, 0, .016, CHEST), (1.955, .078, .066, 0, .014, CHEST)]
     belly = s.get("ventre", 0)
     out = []
     for z, rx, ry, dx, dy, w in rings:
         k = belly * max(0, 1 - abs(z - 1.36) / 0.32)
         out.append((z, rx * g + k * .5, ry * (1 + (g - 1) * .6) + k, dx, dy - k * .45, w))
-    m.loft(out, mat, square=.86)
-    m.loft([(1.89, .060 * g, .060, 0, .012, CHEST), (1.98, .052 * g, .055, 0, .008, {"chest": .5, "head": .5}), (2.075, .052 * g, .058, 0, .008, HEAD)],
+    m.loft(out, mat, square=.82)
+    d = 1 + (g - 1) * .6
+
+    def muscles():
+        # Trapèze, du cou à l'épaule.
+        m.plate([(.030, -.045, 1.945), (.185 * g, -.030, 1.888), (.215 * g, .040, 1.885), (.050, .085, 1.930)], (.075 * g, .012, 2.010 if g > 1.1 else 1.992), mat if s.get("torse_nu") else mat, CHEST)
+        if f:
+            return
+        # Pectoral et grand dorsal.
+        m.plate([(.010, -.128 * d, 1.845), (.150 * g, -.100 * d, 1.868), (.216 * g, -.050 * d, 1.790), (.158 * g, -.118 * d, 1.668), (.012, -.138 * d, 1.650)], (.098 * g, -.186 * d, 1.712), mat, CHEST)
+        m.plate([(.060, .130 * d, 1.830), (.205 * g, .080 * d, 1.800), (.200 * g, .070 * d, 1.620), (.070, .108 * d, 1.500)], (.140 * g, .178 * d, 1.715), mat, CHEST)
+        if s.get("torse_nu"):
+            for z, h, x in ((1.590, .040, .078), (1.500, .040, .070), (1.408, .046, .064)):
+                m.plate([(.006, -.100 * d, z + h), (x * g, -.090 * d, z + h), ((x + .006) * g, -.086 * d, z - h), (.006, -.098 * d, z - h)], (.036 * g, -.140 * d, z), mat, SPINE)
+            m.plate([(.100 * g, -.070, 1.60), (.175 * g, -.010, 1.58), (.140 * g, -.010, 1.36), (.095 * g, -.075, 1.36)], (.150 * g, -.075, 1.47), mat, SPINE)
+    m.mirrored(muscles)
+    m.loft([(1.89, .066 * g, .064, 0, .012, CHEST), (1.98, .054 * g, .056, 0, .008, {"chest": .5, "head": .5}), (2.060, .052 * g, .058, 0, .008, HEAD)],
            s["peau"], sides=6)
-    hip = 1.06 if f else 1.0
-    m.loft([(1.05, .095, .085, 0, 0, HIPS), (1.13, .168 * hip * g, .122, 0, 0, HIPS), (1.26, .150 * g, .112, 0, 0, HIPS)], s["pantalon"], square=.86)
+    m.loft([(1.05, .095, .085, 0, 0, HIPS), (1.13, .160 * g, .120, 0, 0, HIPS), (1.26, .142 * g, .106, 0, 0, HIPS)], s["pantalon"], square=.86)
     k = belly
     if s.get("ceinture"):
-        m.loft([(1.225, .176 * g + k * .35, .130 + k * .6, 0, -k * .25, HIPS), (1.285, .160 * g + k * .45, .120 + k * .8, 0, -k * .35, HIPS)], s["ceinture"], square=.86)
-        y = -.128 - k * .85
-        m.box((-.030, y - .014, 1.232), (.030, y + .012, 1.282), s.get("boucle", "or"), HIPS)
+        m.loft([(1.215, .170 * g + k * .35, .128 + k * .6, 0, -k * .25, HIPS), (1.250, .178 * g + k * .4, .134 + k * .7, 0, -k * .3, HIPS), (1.290, .154 * g + k * .45, .116 + k * .8, 0, -k * .35, HIPS)], s["ceinture"], square=.86)
+        y = -.134 - k * .85
+        m.plate([(-.042, y, 1.250), (0, y, 1.206), (.042, y, 1.250), (0, y, 1.294)], (0, y - .026, 1.250), s.get("boucle", "or"), HIPS)
     if s.get("jupe"):  # (bas, évasement, matière, ourlet lumineux ou coloré)
         z, flare, mat, hem = s["jupe"]
-        share = .75 if z < .9 else .5
-        steps = [(1.24, .168 * g + k * .4, .122 + k * .7)]
-        for t in ((.34, .67, .94, 1) if z < .9 else (.6, .9, 1)):
-            steps.append((1.24 + (z - 1.24) * t, (.168 + flare * t) * g + k * .4 * (1 - t), .122 + flare * t * .95 + k * .7 * (1 - t)))
-        rings = [(zz, a, b, 0, 0, skirt_weight(share * min(1, (1.24 - zz) / .3))) for zz, a, b in reversed(steps)]
-        rings[1] = (*rings[1][:6], hem)
-        m.loft([(*r[:6], hem if i == 1 else mat) for i, r in enumerate(rings)], mat, square=.9, caps=(False, False), sides=10)
+        if z < .9:
+            robe(m, z, flare, mat, hem, g, k)
+        else:
+            tassets(m, z - .16, flare + .035, hem, g, k, 9, .5)
+            tassets(m, z - .03, flare + .055, mat, g, k, 9, 0)
+
+
+def tassets(m, bottom, flare, mat, g, k, count, shift):
+    """Jupe de guerre : pans de cuir déchirés, qui se chevauchent, plus longs les uns que les autres."""
+    for i in range(count):
+        a0, a1 = ((i + shift + e) / count * math.tau for e in (-.56, .56))
+        cut = bottom + (.055, -.025, .020)[i % 3]
+
+        def at(a, z, out=0.0):
+            t = (1.25 - z) / .35
+            return (math.sin(a) * (.160 * g + k * .4 + flare * t + out), -math.cos(a) * (.118 + k * .7 + flare * t + out) - k * .3, z)
+        mid = (a0 + a1) / 2
+        front = [at(a0, 1.25), at(a1, 1.25), at(a1, cut + .10), at(mid + .05, cut), at(a0, cut + .06)]
+        ids = [m.vert(p, skirt_weight(.7 * min(1, (1.25 - p[2]) / .3))) for p in front]
+        ridge = m.vert(at(mid, (1.25 + cut) / 2, .022), skirt_weight(.35))
+        for u in range(5):
+            m.add((ids[u], ids[(u + 1) % 5], ridge), mat)
+        back = m.vert(at(mid, (1.25 + cut) / 2, -.012), skirt_weight(.35))
+        for u in range(5):
+            m.add((ids[(u + 1) % 5], ids[u], back), mat)
+
+
+def robe(m, z, flare, mat, hem, g, k):
+    """Robe longue à grands plis anguleux, ourlet déchiqueté."""
+    sides, share, rows, mats = 14, .75, [], []
+    for t in (0, .30, .62, .90, 1):
+        zz = 1.25 + (z - 1.25) * t
+        row = []
+        for i in range(sides):
+            a = i / sides * math.tau
+            fold = 1 + (.10 if i % 2 else -.05) * t
+            rx, ry = ((.158 + flare * t) * g + k * .4 * (1 - t)) * fold, (.116 + flare * t * .95 + k * .7 * (1 - t)) * fold
+            row.append((math.sin(a) * rx, -math.cos(a) * ry, zz + (.075 * (i % 2) * (t == 1))))
+        rows.append([m.vert(p, skirt_weight(share * min(1, (1.25 - zz) / .3))) for p in row])
+    for r, (a, b) in enumerate(zip(rows, rows[1:])):
+        for i in range(sides):
+            j = (i + 1) % sides
+            m.add((a[i], a[j], b[j]), hem if r == 3 else mat)
+            m.add((a[i], b[j], b[i]), hem if r == 3 else mat)
 
 
 def arm(m, s):
-    z, g = 1.86, s.get("carrure", 1)
-    a = (1 + (g - 1) * 1.1) * (.86 if s.get("femme") else 1)
+    """Bras (os d'origine à x = 0,225 ; décalé ensuite sur l'épaule élargie) : deltoïde, biceps, avant-bras."""
+    start = len(m.verts)
+    z, g, f = 1.86, s.get("carrure", 1), s.get("femme", False)
+    a = (1 + (g - 1) * 1.15) * (.74 if f else 1)
     up, low, hand = {"upperarm.l": 1}, {"lowerarm.l": 1}, {"hand.l": 1}
     sleeve, fore, cuff = s["manches"]
-    inset = -.022 if s.get("femme") else .012 * (g - 1) * 10
-    m.loft([(.150, .058 * a, .058 * a, 0, z - .014, {"chest": .7, "upperarm.l": .3}), (.225 + inset, .078 * a, .080 * a, 0, z - .004, {"chest": .25, "upperarm.l": .75}),
-            (.330, .066 * a, .068 * a, .006, z, up), (.440, .060 * a, .060 * a, .012, z, up)], sleeve, axis="x", sides=6)
-    m.loft([(.425, .052 * a, .054 * a, .012, z, up), (.545, .046 * a, .047 * a, .018, z, up), (.605, .045 * a, .044 * a, .022, z, {"upperarm.l": .5, "lowerarm.l": .5}),
-            (.670, .051 * a, .048 * a, .018, z, low), (.800, .046 * a, .044 * a, .011, z, low), (.930, .032 * a, .030 * a, .005, z, low)], fore, axis="x", sides=6)
+    m.loft([(.140, .056 * a, .060 * a, 0, z - .016, {"chest": .7, "upperarm.l": .3}), (.210, .092 * a, .098 * a, 0, z + .002, {"chest": .25, "upperarm.l": .75}),
+            (.285, .088 * a, .088 * a, -.004, z + .002, up), (.355, .060 * a, .064 * a, .004, z, up), (.400, .066 * a, .068 * a, .002, z, up)], sleeve, axis="x", sides=6, phase=0)
+    m.loft([(.340, .050 * a, .054 * a, .004, z, up), (.430, .072 * a, .070 * a, -.004, z, up), (.500, .066 * a, .064 * a, .004, z, up), (.575, .047 * a, .048 * a, .018, z, up),
+            (.610, .045 * a, .046 * a, .022, z, {"upperarm.l": .5, "lowerarm.l": .5}), (.690, .067 * a, .060 * a, .012, z, low), (.780, .058 * a, .052 * a, .010, z, low),
+            (.890, .037 * a, .034 * a, .006, z, low), (.935, .032 * a, .029 * a, .005, z, low)], fore, axis="x", sides=6, phase=0)
     if cuff:
-        m.loft([(.700, .056 * a, .053 * a, .016, z, low), (.722, .059 * a, .056 * a, .015, z, low), (.900, .042 * a, .040 * a, .006, z, low), (.930, .044 * a, .042 * a, .005, z, low)],
-               cuff, axis="x", sides=6)
+        # Bracelet de force : lames superposées qui s'évasent vers le coude.
+        for k, (x0, r0, r1) in enumerate(((.690, .074, .092), (.770, .064, .080), (.848, .050, .064))):
+            band = cuff if k != 1 else s.get("lames", "cuir_sombre")
+            m.loft([(x0 - .012, r1 * a, r1 * a * .94, .012, z, low), (x0 + .010, r1 * a * 1.02, r1 * a * .96, .011, z, low), (x0 + .088, r0 * a * .94, r0 * a * .88, .006, z, low)], band, axis="x", sides=6, phase=0)
     glove = s.get("gants", s["peau"])
-    m.loft([(.915, .026, .022, .004, z, {"lowerarm.l": .5, "hand.l": .5}), (.965, .040, .024, .002, z, hand), (1.040, .045, .025, 0, z, hand), (1.082, .042, .022, 0, z - .006, hand)],
+    h = .88 if f else 1.06
+    m.loft([(.915, .027 * h, .024 * h, .004, z, {"lowerarm.l": .5, "hand.l": .5}), (.965, .043 * h, .027 * h, .002, z, hand), (1.040, .050 * h, .029 * h, 0, z, hand), (1.086, .044 * h, .024 * h, 0, z - .006, hand)],
            glove, axis="x", sides=6, square=.7)
-    m.loft([(1.785, .016, .036, 1.050, 0, hand), (1.800, .021, .041, 1.062, 0, hand), (1.850, .022, .042, 1.072, 0, hand)], glove, sides=4)
-    m.loft([(1.795, .013, .013, 1.022, -.046, hand), (1.830, .016, .015, 1.005, -.046, hand), (1.862, .017, .016, .985, -.030, hand)], glove, sides=4)
+    m.loft([(1.785, .018, .040, 1.050, 0, hand), (1.800, .024, .046, 1.062, 0, hand), (1.850, .025, .046, 1.072, 0, hand)], glove, sides=4)
+    m.loft([(1.795, .014, .014, 1.022, -.050, hand), (1.830, .018, .016, 1.005, -.050, hand), (1.862, .019, .017, .985, -.032, hand)], glove, sides=4)
     if s.get("epaulieres"):
         mat, rim = s["epaulieres"]
         w = {"chest": .35, "upperarm.l": .65}
-        m.loft([(.165, .092 * a, .075, 0, z + .020, w), (.225, .108 * a, .090, 0, z + .018, w), (.300, .098 * a, .078, 0, z + .012, w)], mat, axis="x", sides=6)
-        m.loft([(.300, .102 * a, .082, 0, z + .012, w), (.318, .100 * a, .080, 0, z + .010, w)], rim, axis="x", sides=6)
+        b = a * (1.16 if f else 1)
+        for x0, x1, r0, r1, dz, tint in ((.275, .385, .098, .104, .008, rim), (.205, .320, .108, .116, .020, mat), (.130, .255, .088, .124, .036, mat)):
+            m.loft([(x0, r0 * b, r0 * b * .90, 0, z + dz, w), (x1 - .022, r1 * b, r1 * b * .90, 0, z + dz, w), (x1, r1 * b * .97, r1 * b * .86, 0, z + dz - .004, w)], tint, axis="x", sides=6, phase=0)
+        if s.get("pointes"):
+            m.spike((.215, 0, z + .115 * b), (.300, .010, z + .300 * b), .034, s["pointes"], w)
+            m.spike((.285, .030, z + .100 * b), (.390, .045, z + .220 * b), .026, s["pointes"], w)
+    m.since(start, lambda p: p + Vector((.020, 0, 0)))
 
 
 def leg(m, s):
-    x, g = .105, 1 + (s.get("carrure", 1) - 1) * .7
+    x, f = .105, s.get("femme", False)
+    g = (1 + (s.get("carrure", 1) - 1) * .8) * (.90 if f else 1)
     up, low, foot, toes = {"upperleg.l": 1}, {"lowerleg.l": 1}, {"foot.l": 1}, {"toes.l": 1}
     knee = {"upperleg.l": .5, "lowerleg.l": .5}
-    m.loft([(1.240, .066 * g, .092 * g, x - .015, 0, {"hips": .6, "upperleg.l": .4}), (1.120, .090 * g, .108 * g, x, 0, {"hips": .15, "upperleg.l": .85}),
-            (.930, .080 * g, .092 * g, x, -.006, up), (.740, .060 * g, .068 * g, x, -.018, up), (.665, .058 * g, .066 * g, x, -.022, knee),
-            (.590, .056 * g, .063 * g, x, -.008, low), (.420, .050 * g, .057 * g, x, .024, low), (.200, .034 * g, .040 * g, x, .046, low)], s["pantalon"], sides=6)
+    m.loft([(1.240, .064 * g, .092 * g, x - .018, 0, {"hips": .6, "upperleg.l": .4}), (1.120, .096 * g, .114 * g, x + .004, -.002, {"hips": .15, "upperleg.l": .85}),
+            (.980, .094 * g, .108 * g, x + .006, -.010, up), (.800, .066 * g, .076 * g, x, -.016, up), (.700, .060 * g, .068 * g, x, -.024, up), (.655, .058 * g, .064 * g, x, -.020, knee),
+            (.580, .062 * g, .074 * g, x + .003, .006, low), (.470, .066 * g, .080 * g, x + .004, .032, low), (.320, .046 * g, .054 * g, x, .046, low), (.200, .034 * g, .040 * g, x, .048, low)], s["pantalon"], sides=6, phase=0)
     boot, rim = s["bottes"]
     top = s.get("tige", .50)
-    mid = (top + .15) / 2
-    m.loft([(top - .055, .074 * g, .084 * g, x, .012 + (.5 - top) * .1, low), (top + .005, .078 * g, .088 * g, x, .008 + (.5 - top) * .1, low), (top + .006, .062 * g, .072 * g, x, .010, low)], rim, sides=6)
-    m.loft([(top - .05, .068 * g, .078 * g, x, .020 + (.5 - top) * .1, low), (mid, .061 * g, .070 * g, x, .034, low), (.150, .047, .055, x, .050, {"lowerleg.l": .5, "foot.l": .5}), (.080, .050, .060, x, .046, foot)],
-           boot, sides=6)
-    m.loft([(.118, .040, .034, x, .040, foot), (.085, .050, .052, x, .052, foot), (0, .055, .070, x, .070, foot), (-.075, .062, .046, x, .046, {"foot.l": .5, "toes.l": .5}),
-            (-.150, .056, .032, x, .032, toes), (-.195, .034, .018, x, .020, toes)], boot, axis="y", sides=6, square=.7)
+    # Jambière : lames superposées, évasées vers le haut.
+    bands = 3 if top > .42 else 2
+    for k in range(bands):
+        z1 = top - (top - .16) * k / bands
+        z0 = max(.150, z1 - (top - .16) / bands - .030)
+        t0, t1 = (z0 - .15) / .45, (z1 - .15) / .45
+        r = lambda t: (.050 + .036 * t) * g
+        y = lambda t: .048 - .020 * t
+        m.loft([(z0, r(t0), r(t0) * 1.14, x, y(t0), low), (z1 - .020, r(t1) * 1.16, r(t1) * 1.30, x, y(t1), low), (z1, r(t1) * 1.12, r(t1) * 1.26, x, y(t1), low)], rim if k == 0 else boot, sides=6, phase=0)
+        m.plate([(x - .034 * g, y(t1) - r(t1) * 1.02, z1 + .012), (x + .034 * g, y(t1) - r(t1) * 1.02, z1 + .012), (x + .020 * g, y(t0) - r(t0) * 1.0, z0 + .02), (x - .020 * g, y(t0) - r(t0) * 1.0, z0 + .02)],
+                (x, y(t1) - r(t1) * 1.62, z1 - .020), s.get("lames", rim), low)
+    m.loft([(.190, .044, .052, x, .050, {"lowerleg.l": .5, "foot.l": .5}), (.120, .050, .060, x, .048, foot), (.070, .052, .062, x, .046, foot)], boot, sides=6)
+    m.loft([(.122, .040, .034, x, .042, foot), (.085, .052, .054, x, .054, foot), (0, .060, .074, x, .074, foot), (-.075, .066, .050, x, .050, {"foot.l": .5, "toes.l": .5}),
+            (-.150, .056, .034, x, .034, toes), (-.225, .016, .012, x, .014, toes)], boot, axis="y", sides=6, square=.7)
     if s.get("genouilleres"):
-        m.loft([(.600, .050, .040, x, -.055, low), (.665, .060, .050, x, -.060, low), (.735, .044, .034, x, -.055, low)], s["genouilleres"], sides=5)
+        m.plate([(x - .062, -.060, .690), (x, -.075, .770), (x + .062, -.060, .690), (x + .040, -.060, .600), (x - .040, -.060, .600)], (x, -.140, .690), s["genouilleres"], low)
+
+
+# Profil du visage : (hauteur, demi-largeur, avancée du milieu, avancée des côtés). Une arête court au
+# milieu de la face : front, joues et mâchoire deviennent des plans francs, sans rondeur enfantine.
+FACE = [(2.006, .026, -.098, -.074), (2.032, .058, -.106, -.066), (2.080, .074, -.106, -.066), (2.128, .084, -.108, -.074), (2.172, .080, -.104, -.078),
+        (2.200, .086, -.116, -.086), (2.262, .080, -.104, -.076), (2.322, .058, -.066, -.044)]
+
+
+def face_y(x, z):
+    """Avancée (y) de la peau du visage en ce point."""
+    for (z0, w0, c0, e0), (z1, w1, c1, e1) in zip(FACE, FACE[1:]):
+        if z <= z1:
+            break
+    t = min(max((z - z0) / (z1 - z0), 0), 1)
+    side, mid, edge = (w0 + (w1 - w0) * t) * .62, c0 + (c1 - c0) * t, e0 + (e1 - e0) * t
+    return mid + (edge - mid) * min(abs(x) / side, 1.2)
 
 
 def head(m, s):
-    """Tête agrandie de 12 % : à la distance de la caméra de jeu, un visage exact serait illisible."""
+    """Tête adulte (un septième de la taille), au visage taillé en facettes."""
     start, f, w, skin, hair = len(m.verts), s.get("femme", False), HEAD, s["peau"], s["cheveux"][1]
-    jaw = .88 if f else 1.0
-    m.loft([(2.010, .036 * jaw, .036, 0, -.058, w), (2.045, .066 * jaw, .078 * jaw, 0, -.022, w), (2.105, .083 * jaw, .098, 0, -.006, w), (2.175, .090, .108, 0, 0, w),
-            (2.245, .092, .112, 0, .004, w), (2.310, .078, .095, 0, .008, w), (2.345, .042, .052, 0, .010, w)], skin, square=.9)
-    m.solid([(0, -.106, 2.205), (-.016, -.098, 2.132), (.016, -.098, 2.132), (0, -.126 if f else -.133, 2.138)], [(0, 1, 3), (0, 3, 2), (1, 2, 3)], skin, w)
+    rings = []
+    for k, (z, half, mid, edge) in enumerate(FACE):
+        half *= (.86 if k < 3 else .95) if f else 1
+        back = (.010, .030, .062, .088, .100, .104, .100, .062)[k]
+        rings.append([m.vert(p, w) for p in ((0, mid, z), (half * .62, edge, z), (half, edge * .28, z), (half * .80, back * .75, z), (0, back, z),
+                                              (-half * .80, back * .75, z), (-half, edge * .28, z), (-half * .62, edge, z))])
+    for a, b in zip(rings, rings[1:]):
+        for i in range(8):
+            j = (i + 1) % 8
+            m.add((a[i], a[j], b[j], b[i]), skin)
+    m.add(rings[0], skin)
+    m.add(rings[-1], skin)
+    # Nez en lame, pommettes, menton.
+    tip = -.136 if f else -.146
+    m.solid([(0, face_y(0, 2.196) - .004, 2.196), (-.017, face_y(.017, 2.116) + .002, 2.112), (.017, face_y(.017, 2.116) + .002, 2.112), (0, tip, 2.122), (0, -.128, 2.160)],
+            [(0, 1, 4), (1, 3, 4), (0, 4, 2), (4, 3, 2), (1, 2, 3)], skin, w)
     if not s.get("masque"):
-        m.poly([(-.024, -.1005, 2.083), (.024, -.1005, 2.083), (.016, -.0985, 2.073), (-.016, -.0985, 2.073)], s.get("levres", "bouche"), w)
+        mouth = lambda x, z: (x, face_y(x, z) - .002, z)
+        m.poly([mouth(-.024, 2.072), mouth(0, 2.078), mouth(.024, 2.072), mouth(0, 2.066)], s.get("levres", "bouche"), w)
 
     def side():
-        m.solid([(.084, 0, 2.205), (.084, .026, 2.200), (.082, .002, 2.130), (.104, .024, 2.205), (.096, .012, 2.138)], [(0, 2, 4, 3), (0, 3, 1), (1, 3, 4, 2)], skin, w)
-        m.poly([(.018, -.1078, 2.188), (.052, -.1058, 2.193), (.054, -.1053, 2.171), (.020, -.1073, 2.167)], "oeil", w)
-        m.poly([(.026, -.1095, 2.190), (.044, -.1085, 2.192), (.044, -.1085, 2.168), (.026, -.1095, 2.167)], s["iris"], w)
-        m.poly([(.016, -.1105, 2.196), (.056, -.1070, 2.202), (.056, -.1070, 2.194), (.016, -.1105, 2.187)], "nuit", w)
-        brow = .5 if f else 1
-        m.poly([(.014, -.1108, 2.212), (.060, -.1068, 2.219), (.061, -.1068, 2.219 - .011 * brow), (.014, -.1108, 2.212 - .011 * brow)], hair, w)
+        # Oreille.
+        m.solid([(.078, .004, 2.190), (.078, .030, 2.186), (.074, .006, 2.122), (.098, .030, 2.196), (.088, .016, 2.130)], [(0, 2, 4, 3), (0, 3, 1), (1, 3, 4, 2)], skin, w)
+        on = lambda x, z, d: (x, face_y(x, z) - d, z)
+        # Œil étroit, sous une arcade qui le couvre : le regard est dur.
+        m.poly([on(.015, 2.176, .002), on(.048, 2.187, .002), on(.050, 2.174, .002), on(.022, 2.166, .002)], "oeil", w)
+        m.poly([on(.025, 2.181, .004), on(.039, 2.185, .004), on(.039, 2.169, .004), on(.027, 2.167, .004)], s["iris"], w)
+        k = .5 if f else 1
+        m.solid([on(.006, 2.186, .003), on(.060, 2.206 + .004 * k, .002), on(.060, 2.194, .003), on(.012, 2.176, .003), on(.034, 2.192, .016 * (.7 + .3 * k))],
+                [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], hair, w)
+        if not f:
+            m.plate([on(.036, 2.160, 0), on(.062, 2.164, -.004), on(.058, 2.104, -.002), on(.034, 2.112, 0)], on(.052, 2.148, .010), skin, w)
+            m.plate([on(.004, 2.052, 0), on(.026, 2.050, 0), on(.022, 2.012, 0), on(.004, 2.008, 0)], on(.012, 2.030, .012), skin, w)
     m.mirrored(side)
     HAIR[s["cheveux"][0]](m, hair, w)
     if s.get("barbe"):
         kind = s["barbe"]
-        m.solid([(-.030, -.113, 2.112), (.030, -.113, 2.112), (.058, -.088, 2.085), (-.058, -.088, 2.085), (0, -.128, 2.104)], [(0, 4, 3), (4, 1, 2), (0, 1, 4), (3, 4, 2)], hair, w)
-        if kind == "longue":
-            m.loft([(1.900, .018, .016, 0, -.108, w), (1.960, .050, .036, 0, -.090, w), (2.040, .078, .068, 0, -.045, w), (2.090, .090, .075, 0, -.028, w), (2.150, .094, .045, 0, .010, w)], hair, sides=8)
+        long = kind == "longue"
+        for x in (-1, 0, 1):
+            m.spike((x * .034, face_y(.034, 2.045) + .018, 2.060), (x * .030, -.128 if not long else -.150, (1.965 if not long else 1.800) + abs(x) * .035), .034 if not long else .046, hair, w)
+        for x in (-1, 1):
+            m.plate([(x * .012, face_y(.012, 2.094) - .002, 2.100), (x * .050, face_y(.05, 2.09) - .002, 2.082), (x * .046, face_y(.046, 2.066) - .002, 2.062), (x * .014, face_y(.014, 2.084) - .002, 2.084)],
+                    (x * .026, face_y(.026, 2.088) - .014, 2.086), hair, w)
+            m.solid([(x * .078, -.020, 2.150), (x * .058, -.074, 2.100), (x * .050, -.070, 1.990 if not long else 1.940), (x * .070, .010, 2.050), (x * .088, -.040, 2.070)],
+                    [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (0, 3, 2, 1)], hair, w)
     if s.get("masque"):
-        m.loft([(1.985, .075, .070, 0, -.020, w), (2.045, .074, .088, 0, -.026, w), (2.105, .090, .108, 0, -.010, w), (2.152, .094, .114, 0, -.004, w)], s["masque"], square=.9, caps=(False, False))
-        m.spike((0, -.110, 2.150), (0, -.142, 2.135), .020, s["masque"], w)
+        m.loft([(1.985, .070, .066, 0, -.020, w), (2.045, .072, .086, 0, -.028, w), (2.105, .090, .106, 0, -.012, w), (2.150, .092, .108, 0, -.006, w)], s["masque"], square=.9, caps=(False, False), phase=0)
+        m.spike((0, -.110, 2.140), (0, -.150, 2.112), .022, s["masque"], w)
     pivot = Vector((0, .006, 2.0))
-    m.since(start, lambda p: pivot + (p - pivot) * 1.12)
+    m.since(start, lambda p: pivot + (p - pivot) * 1.03)
 
 
 def cap(m, mat, w, front=True):
@@ -230,7 +342,7 @@ def cloak(m, mat, bottom, hem=None, width=.24):
     if bottom < 1.1:
         levels.append((bottom + .06, width + .07, .270, {"hips": .7, "upperleg.l": .15, "upperleg.r": .15}))
     levels.append((bottom, width + .08, .280, levels[-1][3]))
-    rows = [[(math.sin(math.radians(a)) * rx, .010 + math.cos(math.radians(a)) * ry, z + (0 if i % 2 else .02) * (z < 1.2)) for i, a in enumerate((-95, -62, -30, 0, 30, 62, 95))] for z, rx, ry, _ in levels]
+    rows = [[(math.sin(math.radians(a)) * rx, .010 + math.cos(math.radians(a)) * ry, z + (0 if i % 2 else .11 if z == bottom else .02) * (z < 1.2)) for i, a in enumerate((-95, -62, -30, 0, 30, 62, 95))] for z, rx, ry, _ in levels]
     m.sheet(rows[:-1], mat, [l[3] for l in levels[:-1]])
     m.sheet(rows[-2:], hem or mat, [levels[-2][3], levels[-1][3]])
 
@@ -326,17 +438,17 @@ def extra_merchant(m):
 
 
 CHARACTERS = {
-    "heros": dict(peau="peau", torse="tunique", manches=("tunique", "lin", "cuir"), pantalon="bleu_nuit", bottes=("cuir_sombre", "cuir"), ceinture="cuir_clair",
-                  jupe=(1.02, .05, "tunique", "cuir_sombre"), cheveux=("court", "cheveux_bruns"), iris="mana", extra=extra_hero),
-    "barbare": dict(peau="peau_halee", carrure=1.24, torse="peau_halee", manches=("peau_halee", "peau_halee", "cuir"), pantalon="cuir", bottes=("fourrure", "fourrure_claire"), ceinture="cuir_sombre",
+    "heros": dict(peau="peau", torse="tunique", manches=("tunique", "lin", "cuir"), pantalon="bleu_nuit", bottes=("cuir_sombre", "cuir"), ceinture="cuir_clair", gants="cuir_sombre", epaulieres=("cuir_sombre", "cuir"), genouilleres="cuir_sombre", tige=.56,
+                  jupe=(1.02, .05, "tunique", "bleu_nuit"), cheveux=("court", "cheveux_bruns"), iris="mana", extra=extra_hero),
+    "barbare": dict(peau="peau_halee", carrure=1.30, torse="peau_halee", torse_nu=True, lames="acier_sombre", tige=.54, genouilleres="acier_sombre", manches=("peau_halee", "peau_halee", "cuir"), pantalon="cuir", bottes=("fourrure", "fourrure_claire"), ceinture="cuir_sombre",
                     boucle="acier", jupe=(.96, .06, "fourrure", "fourrure_claire"), cheveux=("crete", "cheveux_roux"), barbe="longue", iris="mana", extra=extra_barbarian),
     "mage": dict(peau="peau_claire", femme=True, torse="bleu_nuit", manches=("bleu_nuit", "marine", "marine"), pantalon="nuit", bottes=("cuir_sombre", "marine"), ceinture="or",
                  jupe=(.20, .21, "bleu_nuit", "mana"), cheveux=("long", "cheveux_argent"), iris="mana", extra=extra_mage),
-    "rodeur": dict(peau="peau", torse="cuir", manches=("vert_sombre", "vert_sombre", "cuir_clair"), pantalon="cuir_sombre", bottes=("cuir", "cuir_clair"), tige=.62, ceinture="cuir_clair", gants="cuir_sombre",
+    "rodeur": dict(peau="peau", epaulieres=("cuir_sombre", "vert_sombre"), torse="cuir", manches=("vert_sombre", "vert_sombre", "cuir_clair"), pantalon="cuir_sombre", bottes=("cuir", "cuir_clair"), tige=.62, ceinture="cuir_clair", gants="cuir_sombre",
                    jupe=(.98, .05, "vert_sombre", "cuir_sombre"), cheveux=("plat", "cheveux_bruns"), barbe="courte", iris="mana", extra=extra_ranger),
-    "voleuse": dict(peau="peau", femme=True, torse="violet_sombre", manches=("peau", "peau", "cuir_sombre"), pantalon="anthracite", bottes=("cuir_sombre", "bordeaux"), tige=.60, ceinture="cuir", boucle="acier", gants="cuir_sombre",
+    "voleuse": dict(peau="peau", epaulieres=("cuir_sombre", "bordeaux"), femme=True, torse="violet_sombre", manches=("peau", "peau", "cuir_sombre"), pantalon="anthracite", bottes=("cuir_sombre", "bordeaux"), tige=.60, ceinture="cuir", boucle="acier", gants="cuir_sombre",
                     jupe=(1.06, .04, "violet_sombre", "bordeaux"), cheveux=("queue", "cheveux_roux"), iris="mana", genouilleres="cuir_sombre", extra=extra_rogue),
-    "ombre": dict(peau="peau_claire", femme=True, torse="anthracite", manches=("anthracite", "nuit", "cuir_sombre"), pantalon="nuit", bottes=("cuir_sombre", "anthracite"), tige=.58, ceinture="violet_sombre", boucle="acier", gants="nuit",
+    "ombre": dict(peau="peau_claire", pointes="acier", lames="acier_sombre", genouilleres="acier_sombre", femme=True, torse="anthracite", manches=("anthracite", "nuit", "cuir_sombre"), pantalon="nuit", bottes=("cuir_sombre", "anthracite"), tige=.58, ceinture="violet_sombre", boucle="acier", gants="nuit",
                   jupe=(1.04, .04, "anthracite", "violet_sombre"), cheveux=("plat", "cheveux_noirs"), iris="mana_violet", masque="violet_sombre", epaulieres=("acier_sombre", "violet_sombre"), extra=extra_shadow),
     "maitresse_guilde": dict(peau="peau_claire", femme=True, torse="marine", manches=("marine", "marine", "or"), pantalon="nuit", bottes=("cuir_sombre", "or"), tige=.60, ceinture="cuir_sombre",
                              jupe=(.56, .11, "marine", "or"), cheveux=("chignon", "cheveux_blonds"), iris="mana", extra=extra_guildmistress),
@@ -434,17 +546,75 @@ def lay_flat(armature, curves, degrees):
             k.handle_right.y += shift
 
 
+def fcurves(action):
+    return [c for layer in action.layers for strip in layer.strips for bag in strip.channelbags for c in bag.fcurves]
+
+
+def blend_gait(actions, name, slow, fast, share, frames, bounce):
+    """Petite foulée : mélange d'une marche et d'une course, recalées sur le même appui.
+
+    La marche accélérée trottine et la course ralentie flotte ; entre les deux, il manquait une
+    allure. « bounce » amortit le rebond du bassin, exagéré dans les animations d'origine.
+    """
+    library = dict(actions)
+    a, b = library[slow], library[fast]
+    curves = [{(c.data_path, c.array_index): c for c in fcurves(action)} for action in (a, b)]
+    (a0, a1), (b0, b1) = a.frame_range, b.frame_range
+    legs = [k for k in curves[0] if "upperleg" in k[0] and "rotation" in k[0] and k in curves[1]]
+    read = lambda k, i, t: curves[i][k].evaluate((a0 + (a1 - a0) * (t % 1)) if i == 0 else (b0 + (b1 - b0) * (t % 1)))
+    # Décalage de phase qui superpose au mieux les deux battements de jambes.
+    shift = min((n / 48 for n in range(48)), key=lambda p: sum((read(k, 0, t / 16) - read(k, 1, t / 16 + p)) ** 2 for k in legs for t in range(16)))
+    made = a.copy()
+    made.name = name
+    groups = {}
+    for c in fcurves(made):
+        groups.setdefault(c.data_path, []).append(c)
+    for path, parts in groups.items():
+        parts.sort(key=lambda c: c.array_index)
+        values = []
+        for n in range(frames + 1):
+            t = n / frames
+            u = [read((path, c.array_index), 0, t) for c in parts]
+            v = [read((path, c.array_index), 1, t + shift) if (path, c.array_index) in curves[1] else x for c, x in zip(parts, u)]
+            if "quaternion" in path and len(parts) == 4:
+                values.append(Quaternion(u).slerp(Quaternion(v), share))
+            else:
+                values.append([x + (y - x) * share for x, y in zip(u, v)])
+        if path == 'pose.bones["hips"].location':
+            for i, c in enumerate(parts):
+                middle = sum(v[i] for v in values[:-1]) / frames
+                for v in values:
+                    v[i] = middle + (v[i] - middle) * bounce
+        for i, c in enumerate(parts):
+            c.keyframe_points.clear()
+            c.keyframe_points.add(frames + 1)
+            for n, key in enumerate(c.keyframe_points):
+                key.co = (n, values[n][i])
+                key.interpolation = "LINEAR"
+            c.update()
+    made.frame_range = (0, frames)
+    actions.append((name, made))
+    print(f"ALLURE : {name}, décalage de phase {shift:.2f}")
+
+
 def attach_animations(armature, actions, ratio):
     data = armature.animation_data_create()
     for clip, action in actions:
+        if clip in ("Running_A", "Running_B"):
+            lower_arms(armature, fcurves(action), 14)
+    for clip, action in list(actions):
+        if clip in RELAXED:
+            lower_arms(armature, fcurves(action), RELAXED[clip])
+    blend_gait(actions, "Jogging", "Walking_A", "Running_A", .50, 24, .55)
+    made = set(POSES)
+    add_idles(armature, actions)
+    for clip, action in actions:
         if clip.startswith("Death_A"):
             lay_flat(armature, [c for l in action.layers for t in l.strips for b in t.channelbags for c in b.fcurves], LIE)
-        if clip in RELAXED:
-            lower_arms(armature, [c for l in action.layers for t in l.strips for b in t.channelbags for c in b.fcurves], RELAXED[clip])
         for layer in action.layers:
             for strip in layer.strips:
                 for curve in (c for bag in strip.channelbags for c in bag.fcurves):
-                    if curve.data_path in ('pose.bones["hips"].location', 'pose.bones["root"].location'):
+                    if clip not in made and curve.data_path in ('pose.bones["hips"].location', 'pose.bones["root"].location'):
                         # Corps au sol : l'épaisseur du torse, elle, n'a pas grandi. On descend le bassin
                         # un peu plus que le rapport des jambes (axe local Y = verticale).
                         factor = ratio * 1.22 if clip.startswith("Death") and curve.array_index == 1 else ratio
@@ -487,9 +657,10 @@ def main():
     if renders:
         for name, body in bodies.items():
             body.hide_render = False
-            shots = [(f"{name}_1face", "Idle_A", .3, 20, 2.75), (f"{name}_2dos", "Idle_A", .3, 205, 2.75)]
+            shots = [(f"{name}_0tete", "Idle_Calm", .3, 25, .62, 2.12), (f"{name}_1face", "Idle_Calm", .3, 20, 2.75), (f"{name}_2dos", "Idle_Calm", .3, 205, 2.75)]
+            shots += [(f"{name}_pose{i}", clip, .7, 25, 2.75) for i, clip in enumerate(POSES)]
             if name == "heros":
-                shots += [("mort", "Death_A", 1, 90, 4.6, .4), ("arc", "Ranged_Bow_Draw", .8, 30, 2.9)]
+                shots += [("mort", "Death_A", 1, 90, 4.6, .4), ("arc", "Ranged_Bow_Draw", .8, 30, 2.9)] + [(f"jog{k}", "Jogging", k / 6, 80, 2.9) for k in range(6)]
             render_sheet(armature, renders, shots, 1.2)
             body.hide_render = True
     tiny = Mesh()

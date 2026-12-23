@@ -49,7 +49,7 @@ aux moments rares, pour garder leur impact. Pas de blanc pur ni de noir pur.
   10/12/2026). Fichier variable `Assets/Fonts/Exo2/Exo2-Variable.ttf` : graisse 500 pour le texte,
   800 pour le titre. Accents français complets, dessin géométrique net, dans l'esprit « système ».
 - **Titres** : majuscules, très espacées, lueur bleue.
-- **En-têtes de fenêtre** : petites majuscules espacées, couleur accent, entre crochets.
+- **En-têtes de fenêtre** : petites majuscules espacées, couleur accent, sous une bannière illustrée ; les crochets ne servent plus qu'aux annonces brèves.
 - **Corps** : casse normale, lisible, jamais en dessous de 16 px à 1600×900.
 
 ## 4. Formes et composants
@@ -65,7 +65,11 @@ aux moments rares, pour garder leur impact. Pas de blanc pur ni de noir pur.
 
 Le thème Godot qui applique ces règles est `Assets/UI/isekai_theme.tres` (thème par défaut du
 projet). Variantes disponibles : `TitleLabel`, `HeaderLabel`, `NoticeLabel`, `MutedLabel`,
-`SystemWindow`. Le fond animé est le shader `Assets/UI/menu_background.gdshader`.
+`SystemWindow`. `Row`, `ActiveRow`, `SectionLabel`, `WindowTitle`. Le fond animé est le shader `Assets/UI/menu_background.gdshader`.
+
+**Habillage des menus (23/12/2026)** : chaque fenêtre a sa bannière peinte (`Assets/Textures/Menus/`,
+recadrée à l'affichage, jamais modifiée), des coins ornés, une brume animée et un curseur de sélection
+qui glisse. Code commun : `WindowDressing`. Tout se parcourt à la souris ou au clavier.
 
 ## 5. Mouvement
 
@@ -112,3 +116,7 @@ tout de suite.
   coup d'œil.
 - Ambiance : lumière légèrement froide, brouillard bleuté au loin, ombres franches. Le combat
   assombrit légèrement le décor pour faire ressortir les fenêtres.
+- **Ton adulte (23/12/2026)** : couleurs désaturées, contrastes forts, brume, nuits vraiment sombres
+  trouées de lumières chaudes. On veut un groupe qui part à l'aventure, pas une bande dessinée pour enfants.
+- **Signes de la traque** : cône de vision Bleu d'éveil, puis Or quand la créature se méfie ; « ! » Braise.
+- Pas de faces superposées dans les modèles (scintillement) : nettoyage systématique dans les scripts Blender.

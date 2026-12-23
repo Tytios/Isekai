@@ -36,8 +36,44 @@ public partial class WorldController
     {
         _world = new ChunkedWorld(Seed, WorldRadius, ChunkSize, ChunkLoadRadius, VillageClearings().Append(HexCoord.Zero).Append(_camp));
         _map = _world.Map;
-        Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize);
+        var cells = new Dictionary<HexCoord, HexCell>();
+        HexCell CellAt(HexCoord c)
+        {
+            // Le relief relit souvent les mêmes dalles : on garde leur contenu.
+            if (!cells.TryGetValue(c, out HexCell cell))
+            {
+                cells[c] = cell = _world.CellAt(c);
+            }
+
+            return cell;
+        }
+
+        Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || VillageCells().Contains(c));
         _wildSpecies.AddRange(Spawns.Select(s => s.Monster).OfType<MonsterResource>().Where(m => m.Visual is not null).Distinct().OrderBy(m => m.Id, System.StringComparer.Ordinal));
+    }
+
+    /// <summary>Chemins de terre : du départ au camp, au village, et du village vers les terres sauvages.</summary>
+    private List<(System.Numerics.Vector2 From, System.Numerics.Vector2 To)> Roads()
+    {
+        System.Numerics.Vector2 At(HexCoord cell) => Grid.Layout.HexToWorld(cell);
+        var roads = new List<(System.Numerics.Vector2, System.Numerics.Vector2)> { (At(HexCoord.Zero), At(_camp)) };
+        if (Village is not null)
+        {
+            roads.Add((At(HexCoord.Zero), At(_village)));
+            roads.Add((At(_village), At(_village) * 3f));
+        }
+
+        roads.Add((At(HexCoord.Zero), new System.Numerics.Vector2(180f, 60f)));
+        roads.Add((At(HexCoord.Zero), new System.Numerics.Vector2(-60f, -190f)));
+        return roads;
+    }
+
+    /// <summary>Redessine le chunk d'une dalle (le camp vient de s'y installer : plus d'arbres).</summary>
+    private void RebuildChunkOf(HexCoord cell)
+    {
+        var chunk = ChunkCoord.Of(cell, ChunkSize);
+        Grid.RemoveChunk(ChunkName(chunk));
+        Grid.AddChunk(ChunkName(chunk), chunk.Cells(ChunkSize));
     }
 
     /// <summary>Vrai si la dalle est de la terre ferme, même hors des chunks chargés.</summary>

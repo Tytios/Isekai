@@ -118,6 +118,7 @@ public partial class WorldController
         foreach (WorldParty party in allies.Select(a => a.Party).Distinct())
         {
             party.Busy = false;
+            SheatheWeapons(party);
             party.NextThinkAt = _time + 2.0;
             if (party.Members.Count == 0)
             {
@@ -136,7 +137,8 @@ public partial class WorldController
             return false;
         }
 
-        if (party.Cell.DistanceTo(_heroCell) > 1 && !InVillage(_heroCell))
+        // Une fois près du héros, le groupe marche avec lui, image par image (WalkEscort).
+        if (!InFormation(party) && !InVillage(_heroCell))
         {
             party.NextThinkAt = _time + 0.8;
             StepParty(party, _heroCell);
