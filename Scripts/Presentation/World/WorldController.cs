@@ -316,6 +316,7 @@ public partial class WorldController : Node3D
         {
             // Pendant la visite du hameau, le monde est figé ; l'heure et les habitants continuent.
             ThinkVillagers();
+            TickExpeditions();
             if (InHall)
             {
                 TickHall();
@@ -475,6 +476,7 @@ public partial class WorldController : Node3D
             Professions = _crafts.Capture(),
             Recipes = _crafts.Learned.Order().ToList(),
             Tutorial = _tutorial.Step,
+            Hands = _marks.Capture(),
         },
         World = new WorldSave
         {
@@ -493,7 +495,7 @@ public partial class WorldController : Node3D
             MerchantDay = _store.Day,
             Gathered = _gathered.ToDictionary(kv => $"{kv.Key.Q},{kv.Key.R}", kv => kv.Value),
         },
-        Guild = _guild.Capture() with { Board = _board.Capture() },
+        Guild = _guild.Capture() with { Board = _board.Capture(), Fates = _fates.Capture() },
     };
 
     /// <summary>En marchant : une sauvegarde au plus toutes les <see cref="WalkAutoSaveInterval"/> secondes.</summary>
@@ -1190,6 +1192,8 @@ public partial class WorldController : Node3D
             // (WorldController.Death.cs). Si le jeu se ferme avant, la sauvegarde contient le retour gratuit.
             _heroHp = System.Math.Max(1, Mathf.CeilToInt(MaxHeroHp * 0.4f));
             _awaitingReturn = true;
+            _marks.Scar();
+            FailQuest(session, hero);
             _heroView.QueueFree();
             _heroView = NewHeroView();
             _heroView.GlobalPosition = Grid.CellToWorld(_heroCell);

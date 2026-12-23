@@ -96,6 +96,9 @@ public sealed record HeroSave
     /// <summary>Recettes secrètes apprises.</summary>
     public List<string> Recipes { get; init; } = new();
 
+    /// <summary>Traces sur les mains. Absent des anciennes sauvegardes : <c>null</c>, des mains neuves.</summary>
+    public HandMarksSave? Hands { get; init; }
+
     /// <summary>Étape de la formation. Absent des anciennes sauvegardes : <c>null</c>, terminée.</summary>
     public TutorialStep? Tutorial { get; init; }
 
@@ -170,10 +173,13 @@ public sealed record GuildSave
 
     /// <summary>Tableau du hall ; absent des anciennes sauvegardes, il est alors regarni.</summary>
     public Isekai.Simulation.Town.QuestBoardSave? Board { get; init; }
+
+    /// <summary>Groupes partis en quête et papiers marqués par un échec.</summary>
+    public Isekai.Simulation.Town.QuestFatesSave? Fates { get; init; }
 }
 
 /// <summary>Une quête acceptée et son avancement (monstres tués, pour une chasse).</summary>
-public sealed record QuestProgressSave(string Id, int Progress);
+public sealed record QuestProgressSave(string Id, int Progress, bool Revealed = false);
 
 /// <summary>Lecture et écriture des sauvegardes en JSON, et passage depuis/vers les objets du jeu.</summary>
 public static class SaveCodec

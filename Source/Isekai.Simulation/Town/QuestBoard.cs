@@ -17,10 +17,10 @@ namespace Isekai.Simulation.Town;
 public sealed class QuestBoard
 {
     /// <summary>Emplacements du tableau.</summary>
-    public const int Capacity = 14;
+    public const int Capacity = 20;
 
     /// <summary>Papiers de chaque rang proche du héros, tant qu'il en existe.</summary>
-    public const int PerNearRank = 3;
+    public const int PerNearRank = 4;
 
     private readonly string?[] _slots = new string?[Capacity];
 
@@ -48,8 +48,9 @@ public sealed class QuestBoard
     public static bool IsNear(AdventurerRank hero, AdventurerRank quest) => Math.Abs((int)hero - (int)quest) <= 1;
 
     /// <summary>Un nouveau jour se lève : le tableau est regarni.</summary>
+    /// <remarks>Les quêtes d'un groupe parti sont absentes ; les papiers marqués par un échec passent devant.</remarks>
     /// <returns>Vrai si le tableau a changé.</returns>
-    public bool Refresh(Guild guild, Inventory inventory, int day, double now, IRandom random)
+    public bool Refresh(Guild guild, Inventory inventory, int day, double now, IRandom random, QuestFates? fates = null)
     {
         if (day == Day)
         {
@@ -58,16 +59,16 @@ public sealed class QuestBoard
 
         Day = day;
         List<QuestDefinition> pool = guild.Quests
-            .Where(q => guild.StatusOf(q, inventory, now) is QuestStatus.Available or QuestStatus.Locked)
+            .Where(q => guild.StatusOf(q, inventory, now) is QuestStatus.Available or QuestStatus.Locked && fates?.IsAway(q.Id) != true)
             .ToList();
         random.Shuffle(pool);
         // Les rangs proches d'abord, puis un peu de tout : on voit aussi ce qui nous attend plus tard.
         List<QuestDefinition> near = pool
             .Where(q => IsNear(guild.Rank, q.MinRank))
             .GroupBy(q => q.MinRank)
-            .SelectMany(rank => rank.Take(PerNearRank))
+            .SelectMany(rank => rank.OrderBy(q => fates?.MarkOf(q.Id) is null).Take(PerNearRank))
             .ToList();
-        List<QuestDefinition> papers = near.Concat(pool.Except(near)).Take(Capacity).ToList();
+        List<QuestDefinition> papers = near.Concat(pool.Except(near).OrderBy(q => fates?.MarkOf(q.Id) is null)).Take(Capacity).ToList();
         while (papers.Count < Capacity)
         {
             papers.Add(null!);

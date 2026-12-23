@@ -35,6 +35,12 @@ public sealed class HallGroup
 
     public int Size { get; }
 
+    /// <summary>Compagnons partis avec eux et jamais revenus : leur place reste vide à table.</summary>
+    public int Missing { get; internal set; }
+
+    /// <summary>De retour d'une quête ratée : on boit, on ne chante pas.</summary>
+    public bool IsSombre { get; internal set; }
+
     public HallActivity Activity { get; internal set; } = HallActivity.Feasting;
 
     internal double Until { get; set; }
@@ -137,6 +143,30 @@ public sealed class HallLife
         }
 
         return (arrived, changed, gone);
+    }
+
+    /// <summary>Un groupe revient d'une quête ratée et reprend une table.</summary>
+    /// <returns><c>null</c> si la salle est pleine ou si personne n'est revenu.</returns>
+    public HallGroup? Return(double now, int size, int survivors)
+    {
+        int seats = _groups.Count < _seats.Count && survivors > 0
+            ? Enumerable.Range(0, _seats.Count).Where(t => _groups.All(g => g.Table != t)).Max(t => _seats[t])
+            : 0;
+        if (seats == 0)
+        {
+            return null;
+        }
+
+        int table = Enumerable.Range(0, _seats.Count).First(t => _seats[t] == seats && _groups.All(g => g.Table != t));
+        int back = Math.Min(survivors, seats);
+        var group = new HallGroup(_nextId++, table, back)
+        {
+            Until = now + _random.Next(120, 200),
+            IsSombre = true,
+            Missing = Math.Min(Math.Max(0, size - survivors), seats - back),
+        };
+        _groups.Add(group);
+        return group;
     }
 
     private int Wanted(double hour) => Math.Clamp((int)Math.Round(_seats.Count * Crowd(hour)), Math.Min(1, _seats.Count), _seats.Count);

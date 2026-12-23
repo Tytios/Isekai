@@ -51,7 +51,17 @@ public sealed record QuestDefinition(
     int RewardGold,
     int RewardXp,
     int RankPoints,
-    double RenewSeconds);
+    double RenewSeconds)
+{
+    /// <summary>Combien il y en a vraiment, si l'auteur a menti ou s'est trompé (0 : il dit vrai).</summary>
+    public int TrueCount { get; init; }
+
+    /// <summary>Ce qu'on découvre sur place quand le compte n'y est pas.</summary>
+    public string Reveal { get; init; } = string.Empty;
+
+    /// <summary>L'auteur a menti (ou mal compté).</summary>
+    public bool IsLying => TrueCount > Count;
+}
 
 /// <summary>Où en est une quête pour le héros.</summary>
 public enum QuestStatus
@@ -96,6 +106,7 @@ public sealed class Guild
     private readonly Dictionary<string, int> _active = new(StringComparer.Ordinal);
     private readonly Dictionary<string, double> _renewAt = new(StringComparer.Ordinal);
     private readonly HashSet<string> _fixed;
+    private readonly HashSet<string> _revealed = new(StringComparer.Ordinal);
 
     /// <param name="quests">Quêtes du tableau, dans l'ordre d'affichage.</param>
     /// <param name="rankThresholds">Points nécessaires pour atteindre E, D, C… (croissants).</param>
@@ -123,6 +134,10 @@ public sealed class Guild
         foreach (QuestProgressSave active in save.Active.Where(a => _quests.ContainsKey(a.Id)).Take(MaxActive))
         {
             _active[active.Id] = Math.Max(0, active.Progress);
+            if (active.Revealed)
+            {
+                _revealed.Add(active.Id);
+            }
         }
 
         foreach ((string id, double at) in save.RenewAt.Where(kv => _quests.ContainsKey(kv.Key)))
@@ -173,14 +188,28 @@ public sealed class Guild
         }
 
         int done = quest.Kind == QuestKind.Hunt ? kills : inventory.Count(quest.TargetId);
-        return Math.Min(done, quest.Count);
+        return Math.Min(done, CountOf(quest));
+    }
+
+    /// <summary>Ce qu'il faut vraiment faire : le compte annoncé, ou le vrai une fois le mensonge découvert.</summary>
+    public int CountOf(QuestDefinition quest) => _revealed.Contains(quest.Id) ? quest.TrueCount : quest.Count;
+
+    /// <summary>
+    /// Le compte annoncé est atteint, mais l'auteur avait menti : on découvre le vrai.
+    /// </summary>
+    /// <returns>Les quêtes dont le mensonge vient d'être découvert.</returns>
+    public IReadOnlyList<QuestDefinition> DiscoverLies(Inventory inventory)
+    {
+        List<QuestDefinition> found = ActiveQuests.Where(q => q.IsLying && !_revealed.Contains(q.Id) && Progress(q, inventory) >= q.Count).ToList();
+        found.ForEach(q => _revealed.Add(q.Id));
+        return found;
     }
 
     public QuestStatus StatusOf(QuestDefinition quest, Inventory inventory, double now)
     {
         if (_active.ContainsKey(quest.Id))
         {
-            return Progress(quest, inventory) >= quest.Count ? QuestStatus.Ready : QuestStatus.Active;
+            return Progress(quest, inventory) >= CountOf(quest) ? QuestStatus.Ready : QuestStatus.Active;
         }
 
         if (!QuestBoard.IsNear(Rank, quest.MinRank))
@@ -210,7 +239,11 @@ public sealed class Guild
     }
 
     /// <summary>Abandonne une quête en cours : elle revient au tableau, l'avancement est perdu.</summary>
-    public bool Abandon(string questId) => _active.Remove(questId);
+    public bool Abandon(string questId)
+    {
+        _revealed.Remove(questId);
+        return _active.Remove(questId);
+    }
 
     /// <summary>Le héros a tué un monstre : les quêtes de chasse de cette espèce avancent.</summary>
     /// <returns>Les quêtes qui viennent d'être remplies par ce coup-ci.</returns>
@@ -220,10 +253,12 @@ public sealed class Guild
         foreach (QuestDefinition quest in ActiveQuests.Where(q => q.Kind == QuestKind.Hunt && q.TargetId == monsterId).ToList())
         {
             int kills = _active[quest.Id];
-            if (kills < quest.Count)
+            // Un mensonge pas encore découvert : les monstres en trop comptent aussi.
+            int goal = Math.Max(CountOf(quest), quest.TrueCount);
+            if (kills < goal)
             {
                 _active[quest.Id] = kills + 1;
-                if (kills + 1 == quest.Count)
+                if (kills + 1 == goal)
                 {
                     completed.Add(quest);
                 }
@@ -245,16 +280,19 @@ public sealed class Guild
             return null;
         }
 
-        if (quest.Kind == QuestKind.Gather && !inventory.TryRemove(quest.TargetId, quest.Count))
+        if (quest.Kind == QuestKind.Gather && !inventory.TryRemove(quest.TargetId, CountOf(quest)))
         {
             return null;
         }
 
         AdventurerRank before = Rank;
+        // Qui a menti sur le travail paie le travail : la guilde y veille.
+        int gold = _revealed.Contains(questId) ? quest.RewardGold * quest.TrueCount / quest.Count : quest.RewardGold;
         _active.Remove(questId);
+        _revealed.Remove(questId);
         _renewAt[questId] = now + Math.Max(0, quest.RenewSeconds);
         RankPoints += Math.Max(0, quest.RankPoints);
-        return new QuestReward(quest.RewardGold, quest.RewardXp, quest.RankPoints, Rank > before ? Rank : null);
+        return new QuestReward(gold, quest.RewardXp, quest.RankPoints, Rank > before ? Rank : null);
     }
 
     /// <summary>
@@ -296,7 +334,7 @@ public sealed class Guild
     {
         Posted = _list.Where(q => !_fixed.Contains(q.Id)).ToList(),
         RankPoints = RankPoints,
-        Active = ActiveQuests.Select(q => new QuestProgressSave(q.Id, _active[q.Id])).ToList(),
+        Active = ActiveQuests.Select(q => new QuestProgressSave(q.Id, _active[q.Id], _revealed.Contains(q.Id))).ToList(),
         RenewAt = _renewAt.OrderBy(kv => kv.Key, StringComparer.Ordinal).ToDictionary(kv => kv.Key, kv => kv.Value),
     };
 }

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://760h2xxlie3q"
-path="res://.godot/imported/hand_grab.glb-aa2d2c9cd0047ced559f41739d9d85a6.scn"
+uid="uid://bwvt6mk7uh6x7"
+path="res://.godot/imported/avant_bras_fer.glb-541b6fea9f65506f538c9fcc96033ed1.scn"
 
 [deps]
 
-source_file="res://Assets/Models/Generated/hall/hand_grab.glb"
-dest_files=["res://.godot/imported/hand_grab.glb-aa2d2c9cd0047ced559f41739d9d85a6.scn"]
+source_file="res://Assets/Models/Generated/hands/avant_bras_fer.glb"
+dest_files=["res://.godot/imported/avant_bras_fer.glb-541b6fea9f65506f538c9fcc96033ed1.scn"]
 
 [params]
 

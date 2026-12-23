@@ -95,24 +95,35 @@ public partial class WorldController : IVillageHost
         }
 
         _heroHp = hp;
+        _marks.Wash();
         Log.Info(LogCategory, $"Nuit à l'auberge : PV {_heroHp}, endurance {_stamina.Current}, bourse {_purse.Gold}.");
         return true;
     }
 
     string? IVillageHost.TurnInQuest(string questId)
     {
-        if (_guild.TurnIn(questId, _inventory, PlaySeconds) is not { } reward)
+        QuestDefinition? quest = _guild.Quests.FirstOrDefault(q => q.Id == questId);
+        if (quest is null || _guild.TurnIn(questId, _inventory, PlaySeconds) is not { } reward)
         {
             return null;
         }
 
+        // La prime relevée par les échecs des autres revient à celui qui réussit.
+        reward = reward with { Gold = reward.Gold + _fates.GoldFor(quest) - quest.RewardGold };
+        _fates.Clear(questId);
         _purse.Earn(reward.Gold);
         ProgressReport report = _progress.Apply(new CombatRewards(reward.Xp, new Dictionary<string, CardReward>()));
         // Les PV gagnés avec un niveau s'ajoutent aussi aux PV actuels, comme après un combat.
         _heroHp = System.Math.Min(MaxHeroHp, _heroHp + report.LevelsGained * _progress.Rules.HpPerLevel);
         Log.Info(LogCategory, $"Quête rendue : {questId} (+{reward.Gold} couronnes, +{reward.Xp} XP, +{reward.RankPoints} pts).");
 
-        var lines = new List<string> { $"Quête rendue : +{reward.Gold} couronnes, +{reward.Xp} XP, +{reward.RankPoints} points de rang." };
+        var lines = new List<string>();
+        if (Village!.Quests.FirstOrDefault(q => q.Id == questId) is { Thanks.Length: > 0 } source)
+        {
+            lines.Add($"{source.Author} : « {source.Thanks} »");
+        }
+
+        lines.Add($"Quête rendue : +{reward.Gold} couronnes, +{reward.Xp} XP, +{reward.RankPoints} points de rang.");
         if (reward.NewRank is { } rank)
         {
             lines.Add($"[ SYSTÈME ]  Rang d'aventurier {rank} atteint ! De nouvelles quêtes sont ouvertes.");
@@ -135,7 +146,8 @@ public partial class WorldController : IVillageHost
     {
         if (_guild.Abandon(questId))
         {
-            // Le papier retourne au tableau, s'il y reste une place.
+            // Le papier retourne au tableau, froissé et annoté, s'il y reste une place.
+            _fates.Mark(questId, QuestFate.GivenUp, _boardRandom.Next(0, 100000));
             _board.Pin(questId);
             RefreshBoard();
         }
@@ -213,6 +225,8 @@ public partial class WorldController : IVillageHost
         _purse = new Purse(save.Hero.Gold ?? Village.StartingGold);
         _guild = NewGuild(save.Guild);
         _board = new QuestBoard(save.Guild.Board);
+        _fates = new QuestFates(save.Guild.Fates);
+        _marks = new HandMarks(save.Hero.Hands);
     }
 
     private IEnumerable<HexCoord> VillageCells() => Village is null ? Enumerable.Empty<HexCoord>() : HexCoord.Range(_village, Village.SafeRadius).Where(IsLand);
@@ -282,12 +296,18 @@ public partial class WorldController : IVillageHost
         }
 
         touched.UnionWith(loot.Keys);
+        foreach (QuestDefinition quest in _guild.DiscoverLies(_inventory))
+        {
+            touched.Remove(quest.TargetId);
+            lines.Add($"« {quest.Title} » : ON T'A MENTI. {quest.Reveal} ({_guild.Progress(quest, _inventory)} / {quest.TrueCount})");
+        }
+
         foreach (QuestDefinition quest in _guild.ActiveQuests.Where(q => touched.Contains(q.TargetId)))
         {
             int done = _guild.Progress(quest, _inventory);
-            lines.Add(done >= quest.Count
+            lines.Add(done >= _guild.CountOf(quest)
                 ? $"QUÊTE REMPLIE : {quest.Title}. À rendre à la guilde."
-                : $"Quête « {quest.Title} » : {done} / {quest.Count}.");
+                : $"Quête « {quest.Title} » : {done} / {_guild.CountOf(quest)}.");
         }
 
         return lines;
@@ -301,7 +321,7 @@ public partial class WorldController : IVillageHost
             return string.Empty;
         }
 
-        string quests = string.Join(", ", _guild.ActiveQuests.Select(q => $"{q.Title} {_guild.Progress(q, _inventory)}/{q.Count}"));
+        string quests = string.Join(", ", _guild.ActiveQuests.Select(q => $"{q.Title} {_guild.Progress(q, _inventory)}/{_guild.CountOf(q)}"));
         return $"{_purse.Gold} COURONNES   ·   RANG {_guild.Rank}" + (quests.Length > 0 ? $"\nQUÊTES : {quests}" : string.Empty);
     }
 }

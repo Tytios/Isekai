@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Isekai.Core;
+using Isekai.Data;
+using Isekai.Presentation.Hands;
 using Isekai.Presentation.UI;
 using Isekai.Simulation.Town;
 
@@ -20,30 +22,42 @@ namespace Isekai.Presentation.Town;
 /// ici, on demande (<see cref="Take"/>) et on montre.
 /// </para>
 /// <para>
-/// Se pencher ne doit pas faire glisser le papier sous le curseur : la caméra avance le long du regard
-/// qui passe par le point visé, qui reste donc au même endroit de l'écran.
+/// Le tableau est plus grand que le regard : la vue glisse avec la souris. Se pencher ne doit pas faire
+/// glisser le papier sous le curseur : la caméra avance le long du regard qui passe par le point visé,
+/// qui reste donc au même endroit de l'écran.
 /// </para>
 /// </remarks>
 public partial class QuestBoardView : Node3D
 {
-    private const int Columns = 7;
-    private const float HomeDistance = 1.9f;
-    private const float LeanShare = 0.48f;
-    private const float ViewFov = 50f;
+    private const float HalfWidth = 2.05f;
+    private const float HalfHeight = 1.25f;
+    private const float HomeDistance = 1.55f;
+    private const float LeanShare = 0.57f;
+    private const float ViewFov = 60f;
+    private const float ArmSize = 1.22f;
+
+    /// <summary>Longueur de bras : plus loin, la main montre sans toucher.</summary>
+    private const float ArmLength = 0.66f;
+
+    /// <summary>Bouts déchirés gardés au tableau ; les plus vieux tombent.</summary>
+    private const int MaxScraps = 14;
+
+    private static readonly IReadOnlyList<Vector3> Spots = Scatter();
 
     private readonly Dictionary<int, BoardPaper> _papers = new();
+    private readonly List<BoardPaper> _ads = new();
+    private readonly Queue<Node3D> _scraps = new();
     private readonly RandomNumberGenerator _random = new();
     private Camera3D _camera = null!;
     private Camera3D? _worldCamera;
-    private Node3D _hand = null!;
-    private Node3D _open = null!;
-    private Node3D _grab = null!;
+    private ArmView _arm = null!;
     private CanvasLayer _layer = null!;
     private Label _caption = null!;
     private Label _hint = null!;
     private Vector3 _aim;
-    private Vector3 _home;
-    private int? _hovered;
+    private Vector2 _look;
+    private Vector3 _tip;
+    private BoardPaper? _hovered;
     private int? _chosen;
     private bool _byKeyboard;
     private bool _busy;
@@ -51,16 +65,17 @@ public partial class QuestBoardView : Node3D
     private double _time;
     private double _arrivedAt;
 
-    /// <summary>Main au repos, et main qui pince.</summary>
+    /// <summary>Bras du héros et des autres.</summary>
     [Export]
-    public PackedScene OpenHand { get; set; } = null!;
-
-    [Export]
-    public PackedScene GrabbingHand { get; set; } = null!;
+    public HandsResource Hands { get; set; } = null!;
 
     /// <summary>Écritures, dans l'ordre de <c>QuestResource.Hand</c>.</summary>
     [Export]
     public Godot.Collections.Array<Font> Handwriting { get; set; } = new();
+
+    /// <summary>Petites annonces et mots laissés sur les papiers.</summary>
+    [Export]
+    public QuestNotesResource Notes { get; set; } = null!;
 
     /// <summary>Texte d'un papier d'après l'identifiant de sa quête (<c>null</c> : quête inconnue).</summary>
     public Func<string, PaperText?> Read { get; set; } = _ => null;
@@ -68,32 +83,98 @@ public partial class QuestBoardView : Node3D
     /// <summary>Le héros veut ce papier : <c>null</c> s'il est accepté, sinon la raison du refus.</summary>
     public Func<string, string?> Take { get; set; } = _ => string.Empty;
 
+    /// <summary>Traces sur les mains du héros.</summary>
+    public Func<HandWear> Wear { get; set; } = () => default;
+
     /// <summary>Le héros s'éloigne du tableau.</summary>
     public event Action? Closed;
 
     public bool IsOpen { get; private set; }
 
-    /// <summary>Papiers épinglés en ce moment.</summary>
+    /// <summary>Quêtes épinglées en ce moment, par emplacement.</summary>
     public IReadOnlyDictionary<int, BoardPaper> Papers => _papers;
+
+    /// <summary>Punaises qui retiennent encore un bout de papier arraché.</summary>
+    public int Scraps => _scraps.Count;
 
     /// <summary>Un geste est en cours (papier arraché).</summary>
     public bool IsBusy => _busy;
 
+    /// <summary>L'imprimerie des papiers, partagée avec le carnet du héros.</summary>
+    public PaperPress Press { get; private set; } = null!;
+
     public override void _Ready()
     {
+        Press = new PaperPress(Handwriting);
+        AddChild(Press);
         _camera = new Camera3D { Name = "Eyes", Fov = ViewFov, Near = 0.03f, Far = 40f };
         AddChild(_camera);
-        _hand = new Node3D { Name = "Hand", Visible = false };
-        AddChild(_hand);
-        _open = OpenHand.Instantiate<Node3D>();
-        _grab = GrabbingHand.Instantiate<Node3D>();
-        _hand.AddChild(_open);
-        _hand.AddChild(_grab);
-        _grab.Visible = false;
+        _arm = ArmView.Create(Hands, left: false, ArmSize);
+        _arm.Visible = false;
+        _arm.Pole = new Vector3(0.7f, -1f, 0.15f);
+        AddChild(_arm);
         BuildLabels();
+        PinOldThings();
     }
 
     // ───────────────────────────── Papiers ─────────────────────────────
+
+    /// <summary>
+    /// Places des quêtes, puis des petites annonces : en paquets qui se chevauchent, avec du liège nu
+    /// entre eux, comme un tableau où chacun a épinglé là où il restait de la place.
+    /// </summary>
+    /// <remarks>
+    /// Chaque papier est tiré parmi beaucoup de points au hasard. Un papier sur cinq part loin des autres
+    /// et commence un paquet ; les suivants se collent aux précédents, sans jamais en cacher le centre :
+    /// tous restent lisibles et cliquables.
+    /// </remarks>
+    private static List<Vector3> Scatter()
+    {
+        var random = new Random(20);
+        var spots = new List<Vector3>();
+        int total = QuestBoard.Capacity + 9;
+        for (int i = 0; i < total; i++)
+        {
+            bool ad = i >= QuestBoard.Capacity;
+            Vector3 best = Vector3.Zero;
+            float bestScore = float.MaxValue;
+            for (int k = 0; k < 260; k++)
+            {
+                var at = new Vector3(((float)random.NextDouble() - 0.5f) * 2f * (HalfWidth - 0.2f), (((float)random.NextDouble() - 0.5f) * 2f * (HalfHeight - 0.27f)) + 0.20f, 0f);
+                // Écart au plus proche, en largeurs et hauteurs de papier.
+                float gap = spots.Count == 0 ? 9f : spots.Min(o => Mathf.Max(Mathf.Abs(o.X - at.X) / 0.32f, Mathf.Abs(o.Y - at.Y) / 0.46f));
+                float score = ad ? -Mathf.Min(gap, 1.4f) : gap < 0.74f ? 10f - gap : i % 5 == 0 ? -Mathf.Min(gap, 3f) : Mathf.Abs(gap - 0.86f);
+                if (score < bestScore)
+                {
+                    (best, bestScore) = (at, score);
+                }
+            }
+
+            spots.Add(best);
+        }
+
+        return spots;
+    }
+
+    /// <summary>Ce qui traîne depuis toujours : bouts de papier sous leur punaise, petites annonces.</summary>
+    private void PinOldThings()
+    {
+        AddChild(new MeshInstance3D { Name = "Cork", Mesh = new QuadMesh { Size = new Vector2(HalfWidth, HalfHeight) * 2f }, MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/cork.gdshader") }, Position = new Vector3(0f, 0f, 0.0008f) });
+        var random = new Random(4);
+        for (int i = 0; i < 34; i++)
+        {
+            Node3D remnant = BoardPaper.Remnant(i + 300);
+            AddChild(remnant);
+            remnant.Position = new Vector3(((float)random.NextDouble() - 0.5f) * 2f * (HalfWidth - 0.06f), ((float)random.NextDouble() - 0.5f) * 2f * (HalfHeight - 0.06f), 0.003f);
+            remnant.Rotation = new Vector3(0f, 0f, ((float)random.NextDouble() - 0.5f) * 1.1f);
+        }
+
+        for (int i = 0; i < Notes.SmallAds.Length && QuestBoard.Capacity + i < Spots.Count; i++)
+        {
+            var text = new PaperText($"ad_{i}", string.Empty, Notes.SmallAds[i], string.Empty, string.Empty, string.Empty, i, AdventurerRank.F, true) { IsAd = true, Seed = (i * 37) + 5, Dirt = i % 3 * 0.2f };
+            _ads.Add(Place(QuestBoard.Capacity + i, text));
+        }
+    }
 
     /// <summary>Met les papiers en accord avec le tableau (emplacement par emplacement).</summary>
     public void Show(IReadOnlyList<string?> papers)
@@ -109,30 +190,39 @@ public partial class QuestBoardView : Node3D
 
             if (shown is not null)
             {
+                _hovered = _hovered == shown ? null : _hovered;
                 shown.QueueFree();
                 _papers.Remove(slot);
-                _hovered = _hovered == slot ? null : _hovered;
             }
 
             if (wanted is not null)
             {
-                Pin(slot, wanted);
+                _papers[slot] = Place(slot, wanted);
             }
         }
     }
 
-    private void Pin(int slot, PaperText text)
+    /// <summary>Un nouveau jour : quelqu'un a ramassé les bouts déchirés de la veille.</summary>
+    public void Sweep()
+    {
+        while (_scraps.TryDequeue(out Node3D? scrap))
+        {
+            scrap.QueueFree();
+        }
+    }
+
+    private BoardPaper Place(int slot, PaperText text)
     {
         // Le même emplacement a toujours le même désordre : rien ne saute d'une visite à l'autre.
         var disorder = new Random((slot * 7919) + 13);
-        float Jitter(float amount) => ((float)disorder.NextDouble() - 0.5f) * 2f * amount;
-        int column = slot % Columns;
-        int row = slot / Columns;
-        BoardPaper paper = BoardPaper.Create(text, Handwriting, slot + 100);
-        paper.Lean = Jitter(0.05f);
+        BoardPaper paper = BoardPaper.Create(text, Press);
+        paper.Lean = ((float)disorder.NextDouble() - 0.5f) * (slot % 4 == 0 ? 0.62f : 0.32f);
+        paper.Scale = Vector3.One * (0.92f + ((float)disorder.NextDouble() * 0.16f));
+        // Les annonces dessous ; les quêtes empilées dans un ordre quelconque, celles d'un paquet se couvrent.
+        paper.Rest = Spots[slot] with { Z = text.IsAd ? 0.006f + (0.001f * (slot % 3)) : 0.012f + (0.0026f * (slot * 7 % QuestBoard.Capacity)) };
+        paper.Position = paper.Rest;
         AddChild(paper);
-        paper.Position = new Vector3(((column - ((Columns - 1) * 0.5f)) * 0.375f) + Jitter(0.012f), (row == 0 ? 0.62f : -0.07f) + Jitter(0.02f), 0.022f + (0.0015f * (slot % 3)));
-        _papers[slot] = paper;
+        return paper;
     }
 
     // ───────────────────────────── Ouvrir, fermer ─────────────────────────────
@@ -150,16 +240,17 @@ public partial class QuestBoardView : Node3D
         _camera.GlobalTransform = worldCamera.GlobalTransform;
         _camera.Fov = worldCamera.Fov;
         _camera.MakeCurrent();
-        _home = new Vector3(0f, 0f, HomeDistance);
-        _aim = new Vector3(0.25f, -0.2f, 0f);
+        _aim = Vector3.Zero;
+        _look = Vector2.Zero;
         _lean = 0f;
         _hovered = null;
         _chosen = null;
         _busy = false;
         _arrivedAt = _time + 0.9;
-        SetGrip(false);
-        _hand.Position = new Vector3(0.5f, -1.2f, 0.7f);
-        _hand.Visible = true;
+        _tip = new Vector3(0.4f, -1.2f, 0.9f);
+        _arm.Wear(Wear());
+        _arm.Pose(HandPose.Repos, 0);
+        _arm.Visible = true;
         _layer.Visible = true;
         Say(string.Empty, false);
         _hint.Visible = true;
@@ -174,10 +265,10 @@ public partial class QuestBoardView : Node3D
             return;
         }
 
-        IsOpen = false;
-        _hand.Visible = false;
-        _layer.Visible = false;
         SetHovered(null);
+        IsOpen = false;
+        _arm.Visible = false;
+        _layer.Visible = false;
         if (_worldCamera is not null && IsInstanceValid(_worldCamera))
         {
             _worldCamera.MakeCurrent();
@@ -203,10 +294,13 @@ public partial class QuestBoardView : Node3D
             Aim();
         }
 
-        // On se penche vers ce qu'on lit. Le souffle fait à peine bouger la vue : on est quelqu'un.
-        _lean = Mathf.Lerp(_lean, _hovered is not null || _busy ? LeanShare : 0f, 1f - Mathf.Exp(-5f * dt));
+        // On se penche vers ce qu'on lit ; on se redresse plus lentement, pour passer d'un papier à l'autre.
+        bool reading = _hovered is not null || _busy;
+        _lean = Mathf.Lerp(_lean, reading ? LeanShare : 0f, 1f - Mathf.Exp((reading ? -5f : -2.2f) * dt));
+        // Le souffle fait à peine bouger la vue : on est quelqu'un.
         var breath = new Vector3(Mathf.Sin((float)_time * 0.7f) * 0.006f, Mathf.Sin((float)_time * 1.3f) * 0.005f, 0f);
-        Vector3 eyes = (_home + breath).Lerp(_aim, _lean);
+        Vector3 home = new Vector3(_look.X * 0.62f, _look.Y * 0.42f, HomeDistance) + breath;
+        Vector3 eyes = home.Lerp(_aim, _lean);
         if (_time < _arrivedAt)
         {
             float walk = 1f - Mathf.Exp(-6f * dt);
@@ -215,20 +309,34 @@ public partial class QuestBoardView : Node3D
         }
         else
         {
-            _camera.Position = _camera.Position.Lerp(eyes, 1f - Mathf.Exp(-16f * dt));
+            _camera.Position = _camera.Position.Lerp(eyes, 1f - Mathf.Exp(-12f * dt));
             _camera.Quaternion = _camera.Quaternion.Slerp(Quaternion.Identity, quick).Normalized();
         }
 
         _camera.Fov = Mathf.Lerp(_camera.Fov, ViewFov, quick);
         if (!_busy)
         {
-            // La main tient le bas du papier qu'on lit : elle le montre sans le cacher.
-            Vector3 rest = _hovered is { } slot && _papers.TryGetValue(slot, out BoardPaper? paper)
-                ? paper.Position + new Vector3((BoardPaper.Width * 0.5f) - 0.01f, -BoardPaper.Height + 0.05f, 0.02f)
-                : _aim + new Vector3(0f, 0f, 0.06f);
-            _hand.Position = _hand.Position.Lerp(rest + (breath * 0.6f), quick);
-            _hand.Rotation = new Vector3(0f, 0f, Mathf.Clamp(-_hand.Position.X * 0.16f, -0.25f, 0.25f));
+            PointAt(_hovered, quick, breath);
         }
+    }
+
+    /// <summary>Épaule droite du héros, juste hors du champ.</summary>
+    private Vector3 Shoulder => _camera.Position + new Vector3(0.34f, -0.50f, -0.02f);
+
+    /// <summary>La main montre ce qu'on regarde ; sur un papier, elle se pose au bord du texte sans le cacher.</summary>
+    private void PointAt(BoardPaper? paper, float quick, Vector3 breath)
+    {
+        Vector3 target = paper is not null ? paper.Transform * (paper.Corner(1f) + new Vector3(0.015f, 0.015f, 0.012f)) : _aim + new Vector3(0.05f, -0.06f, 0.05f);
+        Vector3 way = target - _camera.Position;
+        if (way.Length() > ArmLength)
+        {
+            target = _camera.Position + (way.Normalized() * ArmLength);
+        }
+
+        _tip = _tip.Lerp(target + (breath * 0.8f), quick);
+        _arm.Pose(paper is null ? HandPose.Repos : HandPose.Montre, 0.22);
+        Vector3 fingers = (_tip - Shoulder).Normalized() + new Vector3(-0.10f, 0.35f, 0f);
+        _arm.Reach(_tip, ArmView.IndexTip, fingers, new Vector3(0.15f, 0.35f, 1f), Shoulder);
     }
 
     /// <summary>Cherche le papier visé, à la souris ou au clavier.</summary>
@@ -238,8 +346,10 @@ public partial class QuestBoardView : Node3D
         {
             if (_chosen is { } chosen && _papers.TryGetValue(chosen, out BoardPaper? paper))
             {
-                _aim = _aim.Lerp(paper.Position + (Vector3.Down * BoardPaper.Drop), 0.2f);
-                SetHovered(chosen);
+                Vector3 middle = paper.Transform * paper.Middle;
+                _aim = _aim.Lerp(middle with { Z = 0f }, 0.2f);
+                _look = _look.Lerp(new Vector2(middle.X / HalfWidth, middle.Y / HalfHeight), 0.2f);
+                SetHovered(paper);
             }
             else
             {
@@ -250,6 +360,8 @@ public partial class QuestBoardView : Node3D
         }
 
         Vector2 mouse = GetViewport().GetMousePosition();
+        Vector2 half = GetViewport().GetVisibleRect().Size * 0.5f;
+        _look = _look.Lerp(((mouse - half) / half * new Vector2(1f, -1f)).Clamp(-Vector2.One, Vector2.One), 0.12f);
         Vector3 origin = ToLocal(_camera.ProjectRayOrigin(mouse));
         Vector3 direction = GlobalBasis.Inverse() * _camera.ProjectRayNormal(mouse);
         if (direction.Z > -0.01f)
@@ -258,43 +370,43 @@ public partial class QuestBoardView : Node3D
         }
 
         Vector3 point = origin + (direction * (-origin.Z / direction.Z));
-        _aim = new Vector3(Mathf.Clamp(point.X, -1.45f, 1.45f), Mathf.Clamp(point.Y, -0.85f, 0.85f), 0f);
-        SetHovered(_papers.Where(p => !p.Value.Loose && Covers(p.Value, _aim, p.Key == _hovered ? 0.02f : 0f)).Select(p => (int?)p.Key).FirstOrDefault());
+        _aim = new Vector3(Mathf.Clamp(point.X, -HalfWidth, HalfWidth), Mathf.Clamp(point.Y, -HalfHeight, HalfHeight), 0f);
+        // Des papiers se chevauchent : le plus centré sous le doigt l'emporte, avec un avantage à celui qu'on lit déjà.
+        SetHovered(_papers.Values.Concat(_ads)
+            .Where(p => !p.Loose)
+            .Select(p => (Paper: p, Gap: p.Covers(_aim, p == _hovered ? 0.02f : 0f) - (p == _hovered ? 0.22f : 0f)))
+            .Where(p => p.Gap is not null)
+            .OrderBy(p => p.Gap)
+            .Select(p => p.Paper)
+            .FirstOrDefault());
     }
 
-    private static bool Covers(BoardPaper paper, Vector3 point, float margin)
+    private void SetHovered(BoardPaper? paper)
     {
-        Vector3 at = point - paper.Position - (Vector3.Down * BoardPaper.Drop);
-        return Mathf.Abs(at.X) < (BoardPaper.Width * 0.5f) + margin && Mathf.Abs(at.Y) < (BoardPaper.Height * 0.5f) + margin;
-    }
-
-    private void SetHovered(int? slot)
-    {
-        if (slot == _hovered)
+        if (paper == _hovered)
         {
             return;
         }
 
-        if (_hovered is { } before && _papers.TryGetValue(before, out BoardPaper? left))
+        if (_hovered is { } left)
         {
             left.Hovered = false;
             left.Brush(_random.RandfRange(-0.5f, 0.5f));
         }
 
-        _hovered = slot;
+        _hovered = paper;
         // Penché sur un papier, on n'a plus besoin du mode d'emploi.
-        _hint.Visible = slot is null;
-        if (slot is { } now && _papers.TryGetValue(now, out BoardPaper? paper))
-        {
-            paper.Hovered = true;
-            paper.Brush(_random.RandfRange(0.3f, 0.7f) * (_random.Randf() < 0.5f ? -1f : 1f));
-            Game.Instance.Audio.Play(Sfx.PaperTouch);
-            Say(paper.Text.Doable ? string.Empty : $"Rang {paper.Text.Rank} : plus d'un rang d'écart avec le tien. La guilde ne te la confiera pas.", false);
-        }
-        else
+        _hint.Visible = paper is null;
+        if (paper is null)
         {
             Say(string.Empty, false);
+            return;
         }
+
+        paper.Hovered = true;
+        paper.Brush(_random.RandfRange(0.3f, 0.7f) * (_random.Randf() < 0.5f ? -1f : 1f));
+        Game.Instance.Audio.Play(Sfx.PaperTouch);
+        Say(paper.Text.Doable ? string.Empty : $"Rang {paper.Text.Rank} : plus d'un rang d'écart avec le tien. La guilde ne te la confiera pas.", false);
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -351,6 +463,13 @@ public partial class QuestBoardView : Node3D
         }
     }
 
+    /// <summary>Regarde ce papier-là.</summary>
+    public void Choose(int slot)
+    {
+        _byKeyboard = true;
+        _chosen = slot;
+    }
+
     /// <summary>Au clavier : le papier le plus proche dans cette direction.</summary>
     public void Choose(Vector2I step)
     {
@@ -360,10 +479,10 @@ public partial class QuestBoardView : Node3D
         }
 
         _byKeyboard = true;
-        Vector3 from = (_chosen ?? _hovered) is { } slot && _papers.TryGetValue(slot, out BoardPaper? current) ? current.Position : _aim;
+        Vector3 from = _chosen is { } slot && _papers.TryGetValue(slot, out BoardPaper? current) ? current.Rest : _hovered?.Rest ?? _aim;
         var way = new Vector3(step.X, -step.Y, 0f);
-        _chosen = _papers.Where(p => !p.Value.Loose && (p.Value.Position - from).Dot(way) > 0.1f)
-            .OrderBy(p => (p.Value.Position - from).Dot(way) + (2.5f * (p.Value.Position - from).Cross(way).Length()))
+        _chosen = _papers.Where(p => !p.Value.Loose && (p.Value.Rest - from).Dot(way) > 0.06f)
+            .OrderBy(p => (p.Value.Rest - from).Dot(way) + (2.2f * (p.Value.Rest - from).Cross(way).Length()))
             .Select(p => (int?)p.Key).FirstOrDefault() ?? _chosen ?? _papers.Keys.Cast<int?>().FirstOrDefault();
     }
 
@@ -371,11 +490,41 @@ public partial class QuestBoardView : Node3D
 
     private void TakeHovered()
     {
-        if (!_busy && _time > _arrivedAt && _hovered is { } slot)
+        if (_busy || _time <= _arrivedAt || _hovered is not { } paper)
         {
-            TakePaper(slot);
+            return;
+        }
+
+        if (paper.Text.IsAd)
+        {
+            paper.Brush(1.2f);
+            Say("Une petite annonce. Autant la laisser à son propriétaire.", false);
+        }
+        else if (_papers.FirstOrDefault(p => p.Value == paper) is { Value: not null } pinned)
+        {
+            TakePaper(pinned.Key);
         }
     }
+
+    /// <summary>Avance une étape d'un geste, de 0 à 1.</summary>
+    private SignalAwaiter Over(double seconds, Tween.EaseType ease, Tween.TransitionType shape, Action<float> step)
+    {
+        Tween tween = CreateTween();
+        tween.TweenMethod(Callable.From(step), 0f, 1f, seconds).SetEase(ease).SetTrans(shape);
+        return ToSignal(tween, Tween.SignalName.Finished);
+    }
+
+    /// <summary>
+    /// Tient le papier par un coin : la main est au coin, la feuille suit.
+    /// </summary>
+    private static void Carry(ArmView arm, BoardPaper paper, float side, Vector3 corner, Basis sheet, Vector3 fingers, Vector3 shoulder)
+    {
+        Basis scaled = sheet * Basis.FromScale(paper.Scale);
+        paper.Transform = new Transform3D(scaled, corner - (scaled * paper.Corner(side)));
+        arm.Reach(corner + (sheet * new Vector3(0f, 0f, 0.004f)), ArmView.PinchPoint, fingers, (sheet.Z * 0.8f) + new Vector3(0f, 0.45f, 0f), shoulder);
+    }
+
+    private static Basis Turned(float x, float y, float z) => Basis.FromEuler(new Vector3(x, y, z));
 
     /// <summary>Le héros arrache ce papier, si la guilde le lui accorde.</summary>
     public async void TakePaper(int slot)
@@ -397,156 +546,211 @@ public partial class QuestBoardView : Node3D
         _papers.Remove(slot);
         _hovered = null;
         Say(string.Empty, false);
-        SetGrip(true);
-        Tear(paper);
 
-        // Un coup sec vers soi, puis on tient la feuille devant les yeux.
-        Vector3 grip = _hand.Position - paper.Position;
-        Tween pull = CreateTween();
-        pull.TweenMethod(Callable.From<float>(t =>
+        // On saisit le coin…
+        var fingers = new Vector3(-0.35f, 1f, -0.15f);
+        Vector3 corner = paper.Transform * paper.Corner(1f);
+        Vector3 fromTip = _tip;
+        _arm.Pose(HandPose.Pince, 0.14);
+        await Over(0.15, Tween.EaseType.Out, Tween.TransitionType.Quad, t =>
+            _arm.Reach(fromTip.Lerp(corner, t), ArmView.IndexTip.Lerp(ArmView.PinchPoint, t), fingers, new Vector3(0.1f, 0.45f, 0.9f), Shoulder));
+
+        // … on tire : le papier se tend, la punaise résiste.
+        paper.Grab();
+        Game.Instance.Audio.Play(Sfx.PaperTouch, 6f, 0.8f);
+        float lean = paper.Rotation.Z;
+        Vector3 pulled = corner + new Vector3(0.003f, -0.004f, 0.058f);
+        await Over(0.20, Tween.EaseType.Out, Tween.TransitionType.Cubic, t =>
         {
-            paper.Position += new Vector3(0.0015f, -0.002f, 0.006f) * t;
-            paper.Rotation = new Vector3(-0.25f * t, 0.12f * t, paper.Lean - (0.18f * t));
-            _hand.Position = paper.Position + grip;
-        }), 0f, 1f, 0.16).SetEase(Tween.EaseType.Out);
-        await ToSignal(pull, Tween.SignalName.Finished);
-        Vector3 from = paper.Position;
-        Vector3 fromAngle = paper.Rotation;
-        Vector3 before = _camera.Position + new Vector3(0f, BoardPaper.Drop - 0.01f, -0.62f);
+            // La punaise tient encore le haut : seule la feuille bascule.
+            Carry(_arm, paper, 1f, corner.Lerp(pulled, t), Turned(-0.14f * t, 0f, lean), fingers, Shoulder);
+        });
+
+        // Il cède d'un coup sec.
+        Rip(paper);
+        Vector3 free = pulled + new Vector3(0.05f, -0.10f, 0.14f);
+        await Over(0.13, Tween.EaseType.Out, Tween.TransitionType.Quart, t =>
+        {
+            Carry(_arm, paper, 1f, pulled.Lerp(free, t), Turned(-0.14f - (0.30f * t), 0.32f * t, lean - (0.25f * t)), fingers, Shoulder);
+            paper.Bend(t);
+        });
+
+        // On tient la feuille devant les yeux.
         Say($"QUÊTE ACCEPTÉE  ·  {paper.Text.Goal}", false);
-        Tween hold = CreateTween();
-        hold.TweenMethod(Callable.From<float>(t =>
+        Vector3 middle = _camera.Position + new Vector3(-0.01f, 0.015f, -0.50f);
+        Basis held = Turned(-0.10f, 0.05f, -0.03f);
+        Vector3 reading = middle + (held * (paper.Scale * (paper.Corner(1f) - paper.Middle)));
+        await Over(0.40, Tween.EaseType.Out, Tween.TransitionType.Cubic, t =>
         {
-            paper.Position = from.Lerp(before, t);
-            paper.Rotation = fromAngle.Lerp(new Vector3(-0.04f, 0f, 0.02f), t);
-            _hand.Position = paper.Position + grip;
-        }), 0f, 1f, 0.42).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
-        hold.TweenInterval(1.1);
-        // Dans la poche.
-        hold.TweenMethod(Callable.From<float>(t =>
+            Carry(_arm, paper, 1f, free.Lerp(reading, t), new Basis(Turned(-0.44f, 0.32f, lean - 0.25f).GetRotationQuaternion().Slerp(held.GetRotationQuaternion(), t)), fingers, Shoulder);
+            paper.Bend(1f - (0.72f * t));
+        });
+        await Over(1.25, Tween.EaseType.InOut, Tween.TransitionType.Sine, t =>
         {
-            paper.Position = before + (new Vector3(0.12f, -0.75f, 0.05f) * t);
-            paper.Rotation = new Vector3(-0.9f * t, 0f, 0.3f * t);
-            _hand.Position = paper.Position + grip;
-        }), 0f, 1f, 0.34).SetEase(Tween.EaseType.In).SetTrans(Tween.TransitionType.Quad);
-        await ToSignal(hold, Tween.SignalName.Finished);
+            float sway = Mathf.Sin(t * Mathf.Pi * 2f) * 0.006f;
+            Carry(_arm, paper, 1f, reading + new Vector3(sway, sway * 0.6f, 0f), held * Turned(sway * 3f, 0f, sway * 2f), fingers, Shoulder);
+        });
+
+        // Dans la sacoche.
+        Vector3 pocket = reading + new Vector3(0.10f, -0.72f, 0.12f);
+        Game.Instance.Audio.Play(Sfx.PaperTouch, 4f, 1.1f);
+        await Over(0.36, Tween.EaseType.In, Tween.TransitionType.Quad, t =>
+        {
+            Carry(_arm, paper, 1f, reading.Lerp(pocket, t), held * Turned(-0.8f * t, 0f, 0.35f * t), fingers + new Vector3(0f, -0.7f * t, -0.5f * t), Shoulder);
+            paper.Bend(0.28f + (0.7f * t));
+        });
         paper.QueueFree();
-        SetGrip(false);
+        _tip = pocket;
+        _arm.Pose(HandPose.Repos);
         _busy = false;
     }
 
-    /// <summary>Un autre aventurier se sert : sa main surgit, arrache le papier et disparaît avec.</summary>
+    /// <summary>Un autre aventurier se sert : son bras passe devant nous, arrache le papier et disparaît avec.</summary>
     /// <param name="slot">Emplacement du papier, déjà retiré du tableau.</param>
-    public async void TakenByOther(int slot)
+    /// <param name="who">Nom de son groupe.</param>
+    public async void TakenByOther(int slot, string who)
     {
         if (!_papers.Remove(slot, out BoardPaper? paper))
         {
             return;
         }
 
-        if (_hovered == slot)
+        SetHovered(_hovered == paper ? null : _hovered);
+        if (!IsOpen)
         {
-            _hovered = null;
+            // Vu de la salle : c'est le personnage devant le tableau qui fait le geste, pas un bras seul.
+            Rip(paper);
+            Vector3 from = paper.Position;
+            await Over(0.35, Tween.EaseType.In, Tween.TransitionType.Quad, t =>
+            {
+                paper.Position = from + (new Vector3(0f, -0.5f, 0.55f) * t);
+                paper.Bend(t);
+            });
+            paper.QueueFree();
+            return;
         }
 
-        bool fromLeft = paper.Position.X < 0f;
-        float side = fromLeft ? -1f : 1f;
-        Node3D arm = OtherArm(fromLeft, out Node3D open, out Node3D grab);
-        AddChild(arm);
-        Vector3 grip = new(side * BoardPaper.Width * 0.38f, -BoardPaper.Height + 0.08f, 0.015f);
-        Vector3 away = new(side * 1.7f, paper.Position.Y - 0.9f, 0.55f);
-        arm.Position = away;
-        arm.Rotation = new Vector3(0f, 0f, side * 0.55f);
-        Tween reach = CreateTween();
-        reach.TweenProperty(arm, "position", paper.Position + grip + new Vector3(0f, 0f, 0.03f), 0.5).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
-        reach.TweenInterval(0.12);
-        await ToSignal(reach, Tween.SignalName.Finished);
-        open.Visible = false;
-        grab.Visible = true;
-        Tear(paper);
-        if (IsOpen && !_busy)
+        Neighbour other = CallNeighbour(paper.Rest.X);
+        float side = other.Side;
+        Vector3 corner = paper.Transform * paper.Corner(side);
+        Vector3 away = corner + new Vector3(side * 1.5f, -0.45f, 0.5f);
+        other.Arm.Pose(HandPose.Repos, 0);
+        await Over(0.55, Tween.EaseType.Out, Tween.TransitionType.Cubic, t =>
+            other.Arm.Reach(away.Lerp(corner + new Vector3(0f, 0f, 0.012f), t), ArmView.PinchPoint, other.Fingers, other.Back, other.Shoulder));
+        other.Arm.Pose(HandPose.Pince, 0.12);
+        await Over(0.16, Tween.EaseType.In, Tween.TransitionType.Linear, _ => { });
+        paper.Grab();
+        float lean = paper.Rotation.Z;
+        await Over(0.12, Tween.EaseType.Out, Tween.TransitionType.Cubic, t =>
+            Carry(other.Arm, paper, side, corner + (new Vector3(side * 0.015f, -0.008f, 0.03f) * t), Turned(-0.1f * t, 0f, lean), other.Fingers, other.Shoulder));
+        Rip(paper);
+        if (!_busy)
         {
-            Say($"Quelqu'un a pris « {paper.Text.Title} ».", false);
+            Say($"{who} : « {paper.Text.Title} », c'est pour eux.", false);
         }
 
-        Vector3 from = paper.Position;
-        Tween pull = CreateTween();
-        pull.TweenMethod(Callable.From<float>(t =>
+        await Over(0.62, Tween.EaseType.In, Tween.TransitionType.Quad, t =>
         {
-            paper.Position = from.Lerp(away - grip, t) + new Vector3(0f, 0f, Mathf.Sin(t * Mathf.Pi) * 0.10f);
-            paper.Rotation = new Vector3(-0.5f * t, 0f, paper.Lean + (side * 0.7f * t));
-            arm.Position = paper.Position + grip;
-        }), 0f, 1f, 0.55).SetEase(Tween.EaseType.In).SetTrans(Tween.TransitionType.Quad);
-        await ToSignal(pull, Tween.SignalName.Finished);
+            Vector3 at = corner.Lerp(away, t) + new Vector3(0f, 0f, 0.03f + (Mathf.Sin(t * Mathf.Pi) * 0.12f));
+            Carry(other.Arm, paper, side, at, Turned(-0.5f * t, side * -0.5f * t, lean + (side * 0.7f * t)), other.Fingers, other.Shoulder);
+            paper.Bend(Mathf.Min(1f, t * 2.5f));
+        });
         paper.QueueFree();
-        arm.QueueFree();
+        other.Arm.QueueFree();
     }
 
-    /// <summary>Le bras d'un inconnu : sa manche, son cuir et sa peau ne sont pas les nôtres.</summary>
-    private Node3D OtherArm(bool left, out Node3D open, out Node3D grab)
+    /// <summary>Quelqu'un ré-épingle une quête ratée, devant nous.</summary>
+    /// <param name="slot">Emplacement choisi par le tableau.</param>
+    /// <param name="questId">Quête.</param>
+    /// <param name="who">Ce qu'on en dit.</param>
+    public async void PinnedByOther(int slot, string questId, string who)
     {
-        Color[] sleeves = { new(0.36f, 0.14f, 0.13f), new(0.16f, 0.24f, 0.19f), new(0.15f, 0.18f, 0.31f), new(0.33f, 0.25f, 0.13f), new(0.20f, 0.19f, 0.20f) };
-        Color[] skins = { new(0.72f, 0.54f, 0.42f), new(0.56f, 0.39f, 0.28f), new(0.36f, 0.24f, 0.17f), new(0.80f, 0.63f, 0.53f) };
-        var colors = new Dictionary<string, Color>
+        if (Read(questId) is not { } text || _papers.ContainsKey(slot))
         {
-            ["lin"] = sleeves[_random.RandiRange(0, sleeves.Length - 1)],
-            ["peau"] = skins[_random.RandiRange(0, skins.Length - 1)],
-            ["cuir"] = new Color(0.20f, 0.14f, 0.10f).Lerp(new Color(0.34f, 0.33f, 0.34f), _random.Randf()),
-        };
-        var arm = new Node3D { Name = "OtherArm" };
-        open = OpenHand.Instantiate<Node3D>();
-        grab = GrabbingHand.Instantiate<Node3D>();
-        grab.Visible = false;
-        foreach (Node3D hand in new[] { open, grab })
-        {
-            // Une main gauche est une main droite dans un miroir.
-            hand.Scale = new Vector3(left ? -1f : 1f, 1f, 1f) * _random.RandfRange(0.95f, 1.12f);
-            arm.AddChild(hand);
-            foreach (MeshInstance3D mesh in hand.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
-            {
-                for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
-                {
-                    if (mesh.Mesh.SurfaceGetMaterial(i) is StandardMaterial3D material && colors.TryGetValue(material.ResourceName, out Color color))
-                    {
-                        var dyed = (StandardMaterial3D)material.Duplicate();
-                        dyed.AlbedoColor = color;
-                        mesh.SetSurfaceOverrideMaterial(i, dyed);
-                    }
-                }
-            }
+            return;
         }
 
-        return arm;
+        BoardPaper paper = Place(slot, text);
+        _papers[slot] = paper;
+        if (!IsOpen)
+        {
+            return;
+        }
+
+        paper.Grab();
+        Neighbour other = CallNeighbour(paper.Rest.X);
+        float side = other.Side;
+        Basis rest = Turned(0f, 0f, paper.Lean);
+        Vector3 corner = paper.Rest + (rest * (paper.Scale * paper.Corner(side)));
+        Vector3 away = corner + new Vector3(side * 1.5f, -0.45f, 0.5f);
+        other.Arm.Pose(HandPose.Pince, 0);
+        await Over(0.75, Tween.EaseType.Out, Tween.TransitionType.Cubic, t =>
+        {
+            Carry(other.Arm, paper, side, away.Lerp(corner + new Vector3(0f, 0f, 0.02f), t), Turned(-0.3f * (1f - t), side * -0.4f * (1f - t), paper.Lean + (side * 0.5f * (1f - t))), other.Fingers, other.Shoulder);
+            paper.Bend(1f - t);
+        });
+        await Over(0.10, Tween.EaseType.In, Tween.TransitionType.Quad, t =>
+            Carry(other.Arm, paper, side, corner + new Vector3(0f, 0f, 0.02f * (1f - t)), rest, other.Fingers, other.Shoulder));
+        Game.Instance.Audio.Play(Sfx.StepWood, 0f, 1.7f);
+        paper.Fix();
+        if (!_busy)
+        {
+            Say(who, false);
+        }
+
+        other.Arm.Pose(HandPose.Repos, 0.15);
+        await Over(0.55, Tween.EaseType.In, Tween.TransitionType.Quad, t =>
+            other.Arm.Reach(corner.Lerp(away, t) + new Vector3(0f, 0f, 0.03f), ArmView.PinchPoint, other.Fingers, other.Back, other.Shoulder));
+        other.Arm.QueueFree();
     }
 
-    /// <summary>Le papier cède : le bruit, et un coin qui reste sous le clou.</summary>
-    private void Tear(BoardPaper paper)
+    /// <summary>Le voisin de tableau : son bras vient du bord de l'écran, son épaule est à côté de la nôtre.</summary>
+    private readonly record struct Neighbour(ArmView Arm, float Side, Vector3 Shoulder, Vector3 Fingers, Vector3 Back);
+
+    private Neighbour CallNeighbour(float x)
     {
-        paper.Loose = true;
-        paper.Hovered = false;
-        Game.Instance.Audio.Play(Sfx.PaperRip);
-        var scrap = new MeshInstance3D
-        {
-            Mesh = new PrismMesh { Size = new Vector3(0.05f, 0.035f, 0.002f), LeftToRight = _random.Randf() },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.86f, 0.78f, 0.62f), Roughness = 1f },
-            Position = paper.Position + new Vector3(0f, -0.002f, 0.002f),
-            RotationDegrees = new Vector3(0f, 0f, 180f + _random.RandfRange(-25f, 25f)),
-        };
+        // Il vient du côté le plus proche du papier ; à gauche il tend la main droite, à droite la gauche.
+        float side = x < _camera.Position.X ? -1f : 1f;
+        ArmView arm = ArmView.Create(Hands, left: side > 0f, ArmSize * _random.RandfRange(0.98f, 1.12f), new Random((int)(_random.Randi() >> 1)));
+        arm.Pole = new Vector3(side * 0.2f, -1f, 0.3f);
+        AddChild(arm);
+        return new Neighbour(arm, side, new Vector3(_camera.Position.X + (side * 1.15f), _camera.Position.Y - 0.42f, 0.62f), new Vector3(-side, 0.45f, -0.12f), new Vector3(side * 0.1f, 0.35f, 1f));
+    }
+
+    /// <summary>Le papier cède : le bruit, des miettes, et un bout qui reste sous la punaise.</summary>
+    private void Rip(BoardPaper paper)
+    {
+        Game.Instance.Audio.Play(Sfx.PaperRip, IsOpen ? 0f : -8f, _random.RandfRange(0.92f, 1.08f));
+        Node3D scrap = paper.Tear();
         AddChild(scrap);
-        paper.Nail.Reparent(scrap);
-        GetTree().CreateTimer(90.0).Timeout += () =>
+        _scraps.Enqueue(scrap);
+        if (_scraps.Count > MaxScraps)
         {
-            if (IsInstanceValid(scrap))
-            {
-                scrap.QueueFree();
-            }
-        };
-    }
+            _scraps.Dequeue().QueueFree();
+        }
 
-    private void SetGrip(bool grabbing)
-    {
-        _open.Visible = !grabbing;
-        _grab.Visible = grabbing;
+        var crumbs = new CpuParticles3D
+        {
+            Amount = 14,
+            OneShot = true,
+            Explosiveness = 0.95f,
+            Lifetime = 0.9,
+            Direction = new Vector3(0f, -0.2f, 1f),
+            Spread = 60f,
+            InitialVelocityMin = 0.15f,
+            InitialVelocityMax = 0.55f,
+            Gravity = new Vector3(0f, -1.6f, 0f),
+            AngularVelocityMin = -400f,
+            AngularVelocityMax = 400f,
+            ScaleAmountMin = 0.4f,
+            ScaleAmountMax = 1.3f,
+            ParticleFlagRotateY = true,
+            Mesh = new QuadMesh { Size = new Vector2(0.007f, 0.005f), Material = new StandardMaterial3D { AlbedoColor = BoardPaper.SheetColor(paper.Text.Seed) * 0.62f, CullMode = BaseMaterial3D.CullModeEnum.Disabled, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded } },
+            Position = paper.Rest + new Vector3(0f, -0.03f, 0.02f),
+            Emitting = true,
+        };
+        AddChild(crumbs);
+        crumbs.Finished += crumbs.QueueFree;
     }
 
     // ───────────────────────────── Textes ─────────────────────────────

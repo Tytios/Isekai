@@ -24,7 +24,11 @@ public partial class HallCrowd : Node3D
     private static readonly string[] HairMaterials = { "cheveux_bruns", "cheveux_roux", "cheveux_argent" };
     private static readonly string[] ClothMaterials = { "vert_sombre", "marine", "bordeaux", "violet_sombre", "tunique", "fourrure" };
 
+    /// <summary>Hauteur du plateau des tables.</summary>
+    private const float TableTop = 0.86f;
+
     private readonly List<Patron> _patrons = new();
+    private readonly List<(int Group, Node3D Mug)> _fullMugs = new();
     private readonly SeededRandom _random = new(System.Environment.TickCount);
     private HallLife? _life;
     private GuildHallView _hall = null!;
@@ -44,13 +48,16 @@ public partial class HallCrowd : Node3D
 
         public required HeldItemResource? Weapon { get; init; }
 
+        /// <summary>De retour d'une quête ratée : on boit en silence.</summary>
+        public required bool Sombre { get; init; }
+
         public double NextGestureAt { get; set; }
 
         public bool Seated { get; set; }
     }
 
-    /// <summary>Un groupe vient d'arracher un papier au tableau.</summary>
-    public event Action? PaperTaken;
+    /// <summary>Un groupe (de tant de personnes) vient d'arracher un papier au tableau.</summary>
+    public event Action<int>? PaperTaken;
 
     public int Seated => _patrons.Count(p => p.Seated);
 
@@ -100,6 +107,7 @@ public partial class HallCrowd : Node3D
         }
 
         _patrons.Clear();
+        ClearMugs(_ => true);
     }
 
     public void Tick(double now, double hour)
@@ -166,11 +174,50 @@ public partial class HallCrowd : Node3D
             AddChild(view);
             view.DimGlow(0.12f);
             Vector3 seat = table.ToGlobal(seats[i]);
-            patrons.Add(new Patron { View = view, Weapon = looks[i % looks.Count].Weapon, Group = group.Id, Index = i, Seat = seat, Table = table.ToGlobal(new Vector3(seats[i].X, 0f, 0f)) });
+            patrons.Add(new Patron { View = view, Weapon = looks[i % looks.Count].Weapon, Sombre = group.IsSombre, Group = group.Id, Index = i, Seat = seat, Table = table.ToGlobal(new Vector3(seats[i].X, 0f, 0f)) });
+        }
+
+        // Une chope pleine devant la place de ceux qui ne sont pas revenus.
+        for (int i = group.Size; i < Math.Min(seats.Length, group.Size + group.Missing); i++)
+        {
+            if (_hall.Mug.Instantiate<Node3D>() is { } mug)
+            {
+                table.AddChild(mug);
+                mug.Position = new Vector3(seats[i].X, TableTop, seats[i].Z * 0.36f);
+                _fullMugs.Add((group.Id, mug));
+            }
         }
 
         _patrons.AddRange(patrons);
         return patrons;
+    }
+
+    /// <summary>Un groupe rentre d'une quête ratée et s'attable, moins nombreux qu'au départ.</summary>
+    /// <param name="size">Aventuriers partis.</param>
+    /// <param name="survivors">Aventuriers revenus.</param>
+    /// <param name="now">Temps de la salle.</param>
+    /// <param name="alreadySeated">On les trouve attablés (le héros vient d'entrer).</param>
+    public void Return(int size, int survivors, double now, bool alreadySeated)
+    {
+        if (_looks.Count == 0 || _life?.Return(now, size, survivors) is not { } group)
+        {
+            return;
+        }
+
+        foreach (Patron patron in Welcome(group))
+        {
+            if (alreadySeated)
+            {
+                patron.View.SnapTo(patron.Seat);
+                patron.View.FaceNow(patron.Table);
+                Sit(patron, now);
+            }
+            else
+            {
+                patron.View.SnapTo(_hall.PlacePosition("door") + new Vector3((patron.Index % 2 * 0.7f) - 0.35f, 0f, 0.1f));
+                TakeSeat(patron, now);
+            }
+        }
     }
 
     private UnitVisualResource Dress(UnitVisualResource look)
@@ -238,7 +285,7 @@ public partial class HallCrowd : Node3D
             if (IsInstanceValid(patron.View) && !patron.View.IsQueuedForDeletion())
             {
                 _ = patron.View.PlayAction("Interact");
-                PaperTaken?.Invoke();
+                PaperTaken?.Invoke(_patrons.Count(p => p.Group == patron.Group));
             }
         }
     }
@@ -255,12 +302,30 @@ public partial class HallCrowd : Node3D
         if (_patrons.Remove(patron))
         {
             patron.View.QueueFree();
+            ClearMugs(id => id == patron.Group);
         }
+    }
+
+    private void ClearMugs(Func<int, bool> of)
+    {
+        foreach ((int _, Node3D mug) in _fullMugs.Where(m => of(m.Group)))
+        {
+            mug.QueueFree();
+        }
+
+        _fullMugs.RemoveAll(m => of(m.Group));
     }
 
     /// <summary>Un geste à table. On trinque et on rit à plusieurs, avec un léger décalage.</summary>
     private void Gesture(Patron patron, double now)
     {
+        if (patron.Sombre)
+        {
+            patron.NextGestureAt = now + 8 + (_random.Next(0, 90) / 10.0);
+            _ = patron.View.PlayAction("Sit_Drink");
+            return;
+        }
+
         int roll = _random.Next(0, 100);
         string clip = roll < 34 ? "Sit_Drink" : roll < 72 ? "Sit_Talk" : roll < 88 ? "Sit_Laugh" : "Sit_Toast";
         bool together = clip is "Sit_Laugh" or "Sit_Toast";

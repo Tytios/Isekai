@@ -1,4 +1,4 @@
-"""Intérieur du hall de la guilde : la salle, son mobilier, le tableau de quêtes et les mains.
+"""Intérieur du hall de la guilde : la salle, son mobilier et le tableau de quêtes (mains : generer_mains.py).
 
 Ici, 1 unité = 1 m (les bâtiments de generer_decor.py, eux, sont mis à l'échelle par le jeu).
 Repère Blender : Z en haut, +Y = le fond de la salle (−Z dans Godot), la porte est en −Y.
@@ -11,7 +11,6 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-import atelier  # noqa: E402
 import generer_decor as decor  # noqa: E402
 from generer_decor import Builder, box, cylinder  # noqa: E402
 from mathutils import Vector  # noqa: E402
@@ -281,12 +280,11 @@ def desk():
     return b.finish("hall_desk")
 
 
-BOARD_W, BOARD_H = 2.7, 1.5
+BOARD_W, BOARD_H = 4.1, 2.5
 
 
 def board():
     """Tableau de quêtes : liège usé, cadre de chêne, petit toit. Son centre est à l'origine, face à −Y."""
-    rng = random.Random(9)
     b = Builder()
     w, h = BOARD_W / 2, BOARD_H / 2
     box(b, -w, 0.0, -h, w, 0.06, h, "liege")
@@ -294,17 +292,11 @@ def board():
         box(b, -w - 0.11, -0.05, z0, w + 0.11, 0.08, z1, "colombage")
     for x0, x1 in ((-w - 0.11, -w), (w, w + 0.11)):
         box(b, x0, -0.045, -h, x1, 0.08, h, "colombage")
-    box(b, -w - 0.25, -0.22, h + 0.11, w + 0.25, 0.08, h + 0.17, "tuile_toit")
-    box(b, -0.62, -0.075, h + 0.17, 0.62, -0.03, h + 0.45, "bois")
-    box(b, -0.52, -0.09, h + 0.29, 0.52, -0.075, h + 0.33, "or")
-    # Vieux clous et coins de papier restés là : on a beaucoup arraché, ici.
-    for _ in range(26):
-        x, z = rng.uniform(-w + 0.08, w - 0.08), rng.uniform(-h + 0.08, h - 0.08)
-        if rng.random() < 0.5:
-            box(b, x, -0.004, z, x + rng.uniform(0.02, 0.05), 0.0, z + rng.uniform(0.015, 0.035), "papier")
-        box(b, x + 0.005, -0.012, z + 0.005, x + 0.016, 0.0, z + 0.016, "metal")
+    # L'enseigne est clouée sur le cadre : le plafond est juste au-dessus.
+    box(b, -0.62, -0.085, h - 0.05, 0.62, -0.05, h + 0.15, "bois")
+    box(b, -0.52, -0.10, h + 0.03, 0.52, -0.085, h + 0.07, "or")
     for x in (-w - 0.03, w - 0.03):
-        box(b, x, 0.0, -h - 0.9, x + 0.08, 0.08, -h - 0.11, "colombage")
+        box(b, x, 0.0, -h - 0.9, x + 0.12, 0.10, -h - 0.11, "colombage")
     return b.finish("hall_board")
 
 
@@ -329,75 +321,9 @@ def chandelier():
     return b.finish("hall_chandelier")
 
 
-# ─────────────────────────────── Mains ───────────────────────────────
-
-def tube(m, points, radii, mat, sides=6, flat=1.0):
-    """Tube à facettes le long d'une ligne brisée (doigt, avant-bras). flat < 1 : aplati selon Y."""
-    points = [Vector(p) for p in points]
-    previous = None
-    for k, (p, r) in enumerate(zip(points, radii)):
-        d = (points[min(k + 1, len(points) - 1)] - points[max(k - 1, 0)]).normalized()
-        u = d.cross(Vector((0, 1, 0))).normalized()
-        v = d.cross(u).normalized()
-        ids = [m.vert(p + u * math.cos((i + 0.5) / sides * math.tau) * r + v * math.sin((i + 0.5) / sides * math.tau) * r * flat, {}) for i in range(sides)]
-        if previous:
-            for i in range(sides):
-                j = (i + 1) % sides
-                m.add((previous[i], previous[j], ids[j], ids[i]), mat)
-        else:
-            m.add(tuple(reversed(ids)), mat)
-        previous = ids
-    m.add(tuple(previous), mat)
-
-
-def hand(grab):
-    """Main droite vue de dos, le bout de l'index à l'origine, la paume vers le tableau (+Y).
-
-    L'avant-bras descend et revient vers l'observateur (−Y). « grab » : le pouce pince le papier.
-    """
-    m = atelier.Mesh()
-    skin = "peau"
-    # Doigts : bout, deux phalanges, articulation. Au repos, ils se referment un peu plus vers l'auriculaire.
-    fingers = {
-        "index": [(0, -.004, 0), (.001, -.020, -.026), (.003, -.034, -.052), (.006, -.040, -.098)],
-        "middle": [(.026, .000, -.002), (.028, -.022, -.024), (.028, -.040, -.050), (.028, -.043, -.095)],
-        "ring": [(.050, .004, -.020), (.053, -.020, -.032), (.051, -.040, -.056), (.049, -.042, -.098)],
-        "little": [(.072, .006, -.046), (.076, -.014, -.052), (.073, -.034, -.070), (.069, -.037, -.105)],
-    }
-    thumb = [(-.050, -.004, -.082), (-.050, -.018, -.108), (-.030, -.030, -.140), (.002, -.034, -.170)]
-    if grab:
-        fingers["index"] = [(0, .002, 0), (.000, -.018, .012), (.002, -.040, -.006), (.006, -.044, -.060)]
-        fingers["middle"] = [(.022, .004, -.012), (.027, -.018, .004), (.028, -.044, -.014), (.028, -.047, -.062)]
-        fingers["ring"] = [(.044, .004, -.034), (.052, -.016, -.014), (.051, -.044, -.030), (.049, -.046, -.068)]
-        fingers["little"] = [(.064, .002, -.058), (.074, -.014, -.038), (.073, -.038, -.050), (.069, -.041, -.078)]
-        thumb = [(-.006, .002, -.012), (-.026, -.014, -.030), (-.030, -.034, -.076), (.000, -.038, -.130)]
-    size = {"index": .0095, "middle": .0100, "ring": .0094, "little": .0080}
-    for name, points in fingers.items():
-        r = size[name]
-        tube(m, points, [r * .72, r * .98, r * 1.05, r * 1.18], skin)
-    tube(m, thumb, [.0085, .0115, .0125, .0150], skin)
-    lift = .038 if grab else 0
-    # Paume et dos de la main, en section aplatie.
-    tube(m, [(.036, -.043, -.090 + lift), (.036, -.044, -.120 + lift), (.032, -.044, -.160 + lift * .8), (.026, -.046, -.196 + lift * .6)],
-         [.040, .046, .043, .031], skin, sides=8, flat=.42)
-    wrist = Vector((.026, -.048, -.190 + lift * .6))
-    tube(m, [wrist, wrist + Vector((.004, -.022, -.055))], [.027, .030], skin, sides=8, flat=.75)
-    # Brassard de cuir, sangles, puis manche.
-    a, c = wrist + Vector((.002, -.016, -.038)), wrist + Vector((.030, -.150, -.260))
-    tube(m, [a, a.lerp(c, .5), c], [.036, .045, .053], "cuir", sides=8, flat=.85)
-    for k in (.18, .52, .84):
-        p, q = a.lerp(c, k), a.lerp(c, k + .07)
-        tube(m, [p, q], [.0395 + .017 * k, .0405 + .017 * k], "cuir_sombre", sides=8, flat=.85)
-    # Longue : on ne doit jamais voir où elle s'arrête, même quand un autre tend le bras.
-    e = c + Vector((.150, -.700, -1.250))
-    tube(m, [a.lerp(c, .97), c.lerp(e, .06), e], [.050, .064, .115], "lin", sides=8, flat=.9)
-    return m.finish("hand_grab" if grab else "hand_open")
-
-
 MODELS = {
     "hall_shell": shell, "hall_door": door_leaf, "hall_table_long": lambda: table(2, 2.6), "hall_table_short": lambda: table(5, 1.7), "hall_bar": bar,
     "hall_desk": desk, "hall_board": board, "hall_chandelier": chandelier, "mug": mug,
-    "hand_open": lambda: hand(False), "hand_grab": lambda: hand(True),
 }
 
 

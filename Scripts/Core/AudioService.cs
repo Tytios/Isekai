@@ -89,8 +89,8 @@ public sealed class AudioService : IGameService
         [Sfx.Craft] = ("craft", -11f),
         [Sfx.LevelUp] = ("levelup", -14f),
         [Sfx.Gong] = ("gong", -13f),
-        [Sfx.PaperRip] = ("paper_rip", -9f),
-        [Sfx.PaperTouch] = ("paper_touch", -22f),
+        [Sfx.PaperRip] = ("paper_rip", -1f),
+        [Sfx.PaperTouch] = ("paper_touch", -15f),
     };
 
     private static readonly Dictionary<MusicMood, string> Tracks = new()

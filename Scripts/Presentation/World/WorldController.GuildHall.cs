@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Presentation.Hands;
 using Isekai.Presentation.Town;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Saves;
@@ -30,6 +31,11 @@ public partial class WorldController
     private readonly Simulation.Common.SeededRandom _boardRandom = new(System.Environment.TickCount);
     private GuildHallView? _hall;
     private QuestBoard _board = new();
+    private QuestFates _fates = new();
+    private HandMarks _marks = new();
+
+    /// <summary>Groupes rentrés pendant qu'on était dehors : on les trouvera attablés, moins nombreux.</summary>
+    private readonly List<(Expedition Trip, double At)> _backLately = new();
     private double _otherHandAt;
     private bool _changingRoom;
     private bool _headToGuild;
@@ -74,6 +80,7 @@ public partial class WorldController
         hall.Walker.Interacted += OnHamletInteraction;
         hall.Board.Read = ReadPaper;
         hall.Board.Take = TakeQuest;
+        hall.Board.Wear = () => HeroHands;
         hall.Board.Closed += () =>
         {
             _heroView.Visible = true;
@@ -82,7 +89,7 @@ public partial class WorldController
         };
         hall.Crowd.SetUp(hall, Parties.SelectMany(p => p.Members).Select(m => m.Visual).OfType<UnitVisualResource>().Distinct().ToList());
         hall.Crowd.Others = () => _villagers.Where(v => v.View.Speed > 0.2f && GuildHallView.Holds(v.View.GlobalPosition)).Select(v => v.View.GlobalPosition).Append(_heroView.GlobalPosition);
-        hall.Crowd.PaperTaken += OtherTakesPaper;
+        hall.Crowd.PaperTaken += size => OtherTakesPaper(size);
     }
 
     /// <summary>On parle à la personne derrière son comptoir ; si elle est sortie, on se sert du registre ou de la cloche.</summary>
@@ -137,6 +144,12 @@ public partial class WorldController
         Sun.Visible = false;
         RefreshBoard();
         _hall.Enter(_heroView, CameraRig, Camera, HallTime, WorldHour);
+        foreach ((Expedition trip, double at) in _backLately.Where(b => _time - b.At < 240))
+        {
+            _hall.Crowd.Return(trip.Size, trip.Survivors, HallTime, alreadySeated: true);
+        }
+
+        _backLately.Clear();
         CameraRig.FollowTarget = _heroView;
         CameraRig.Confine = _hall.Confine;
         CameraRig.ZoomTo(HallZoom);
@@ -234,8 +247,9 @@ public partial class WorldController
     {
         int day = DayClock.Day(PlaySeconds);
         // Le tirage dépend du jour : recharger une partie ne change pas les quêtes affichées.
-        if (_board.Refresh(_guild, _inventory, day, PlaySeconds, new Simulation.Common.SeededRandom((Seed * 31) + day)))
+        if (_board.Refresh(_guild, _inventory, day, PlaySeconds, new Simulation.Common.SeededRandom((Seed * 31) + day), _fates))
         {
+            _hall?.Board.Sweep();
             Log.Info(LogCategory, $"Tableau de quêtes regarni (jour {day}) : {string.Join(", ", _board.Papers.OfType<string>())}.");
         }
 
@@ -259,16 +273,72 @@ public partial class WorldController
         RefreshObjective();
     }
 
-    /// <summary>Un autre aventurier se sert, devant nous ou pendant qu'on regarde ailleurs.</summary>
-    private void OtherTakesPaper()
+    /// <summary>Un autre aventurier se sert, devant nous ou pendant qu'on regarde ailleurs ; son groupe part pour de bon.</summary>
+    private void OtherTakesPaper(int size = 0)
     {
         _otherHandAt = _time + OtherHandDelay;
         if (_board.TakenByOther(_guild, _boardRandom) is { } taken)
         {
-            Log.Info(LogCategory, $"Un autre aventurier a pris « {taken.Quest.Title} ».");
-            _hall?.Board.TakenByOther(taken.Slot);
+            Expedition trip = _fates.Depart(taken.Quest, size > 0 ? size : _boardRandom.Next(2, 5), PlaySeconds, _boardRandom);
+            Log.Info(LogCategory, $"Un autre groupe a pris « {taken.Quest.Title} » ({trip.Size} aventuriers, retour dans {trip.ReturnsAt - PlaySeconds:0} s).");
+            _hall?.Board.TakenByOther(taken.Slot, GroupName(trip.Seed));
         }
     }
+
+    private string GroupName(int seed) => _hall?.Board.Notes.GroupName(seed) ?? "Un groupe";
+
+    /// <summary>
+    /// Les groupes partis finissent par rentrer… ou pas (§10.6). Un échec ramène le papier au tableau,
+    /// taché et annoté.
+    /// </summary>
+    private void TickExpeditions()
+    {
+        // Pendant un geste au tableau, on attend : deux bras au même endroit se gêneraient.
+        if (_hall is null || _hall.Board.IsBusy || _fates.Away.Count == 0)
+        {
+            return;
+        }
+
+        foreach (Expedition trip in _fates.Tick(PlaySeconds).Where(e => !e.Succeeds))
+        {
+            Log.Info(LogCategory, $"« {trip.QuestId} » ratée par {GroupName(trip.Seed)} : {trip.Survivors} sur {trip.Size} sont revenus.");
+            int? slot = _board.Pin(trip.QuestId) ? _board.Papers.ToList().IndexOf(trip.QuestId) : null;
+            if (!InHall)
+            {
+                _backLately.Add((trip, _time));
+                continue;
+            }
+
+            _hall.Crowd.Return(trip.Size, trip.Survivors, HallTime, alreadySeated: false);
+            if (slot is { } place)
+            {
+                _hall.Board.PinnedByOther(place, trip.QuestId, trip.Survivors == 0
+                    ? $"{GroupName(trip.Seed)} ne sont pas revenus. Elwen remet leur papier au tableau."
+                    : $"{GroupName(trip.Seed)} sont rentrés. Leur quête, non.");
+            }
+        }
+    }
+
+    /// <summary>Le héros tombe : la quête qui l'a mené là est perdue, et son papier en garde la trace.</summary>
+    private void FailQuest(Simulation.Combat.CombatSession session, Simulation.Combat.Combatant hero)
+    {
+        HashSet<string> foes = session.Combatants.Where(c => c.Team == Simulation.Combat.Team.Monsters && c.Team != hero.Team).Select(c => c.DefinitionId).ToHashSet();
+        if (_guild.ActiveQuests.FirstOrDefault(q => q.Kind == QuestKind.Hunt && foes.Contains(q.TargetId)) is not { } quest)
+        {
+            return;
+        }
+
+        _guild.Abandon(quest.Id);
+        _fates.Mark(quest.Id, QuestFate.HeroFell, _boardRandom.Next(0, 100000));
+        _board.Pin(quest.Id);
+        _failedQuest = quest.Title;
+        Log.Info(LogCategory, $"Quête perdue avec le combat : {quest.Title}.");
+    }
+
+    private string? _failedQuest;
+
+    /// <summary>Les mains du héros telles qu'on les voit : cicatrices, suie, bandage.</summary>
+    private HandWear HeroHands => new(_marks.Scars, (float)_marks.Soot(PlaySeconds), _marks.IsBandaged(PlaySeconds) || _heroHp < MaxHeroHp * 0.35f);
 
     /// <summary>Le héros arrache un papier.</summary>
     /// <returns><c>null</c> si la quête est acceptée, sinon la raison du refus.</returns>
@@ -302,14 +372,27 @@ public partial class WorldController
             return;
         }
 
+        if (gesture == "marked")
+        {
+            // Des papiers déjà ratés, un de chaque sorte.
+            int fate = 0;
+            foreach (BoardPaper paper in _hall.Board.Papers.Values.Where(p => p.Text.Doable).OrderBy(p => p.Rest.Length()).Take(5))
+            {
+                _fates.Mark(paper.Text.Id, (QuestFate)(fate++ % 5), 11 + (fate * 23), 3, 2);
+            }
+
+            _hall.Board.Show(_board.Papers);
+        }
+
         await ToSignal(GetTree().CreateTimer(2.5), SceneTreeTimer.SignalName.Timeout);
         if (gesture != "other")
         {
-            _hall.Board.Choose(Vector2I.Right);
+            // Le papier accessible le plus proche du milieu.
+            _hall.Board.Choose(_hall.Board.Papers.Where(p => p.Value.Text.Doable).OrderBy(p => p.Value.Rest.Length()).First().Key);
             await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
         }
 
-        if (gesture == "read")
+        if (gesture is "read" or "marked")
         {
             return;
         }
@@ -318,6 +401,15 @@ public partial class WorldController
         if (gesture == "take")
         {
             _hall.Board.TakePaper(_hall.Board.Papers.First(p => p.Value.Hovered).Key);
+        }
+        else if (gesture == "return")
+        {
+            QuestDefinition quest = _guild.Quests.First(q => QuestBoard.IsNear(_guild.Rank, q.MinRank) && !_board.Papers.Contains(q.Id));
+            _fates.Mark(quest.Id, QuestFate.Bereaved, 7, 3, 2);
+            _board.Remove(_board.Papers.OfType<string>().First());
+            _hall.Board.Show(_board.Papers);
+            _board.Pin(quest.Id);
+            _hall.Board.PinnedByOther(_board.Papers.ToList().IndexOf(quest.Id), quest.Id, "Rentrés à deux.");
         }
         else
         {
@@ -334,15 +426,26 @@ public partial class WorldController
 
         QuestResource? source = Village?.Quests.FirstOrDefault(q => q.Id == questId);
         string target = quest.Kind == QuestKind.Hunt ? Bestiary.FirstOrDefault(m => m.Id == quest.TargetId)?.Name ?? quest.TargetId : ItemName(quest.TargetId);
+        QuestMark? mark = _fates.MarkOf(questId);
+        int gold = _fates.GoldFor(quest);
+        // Un même papier s'use toujours pareil : la graine vient de son nom, pas du hasard.
+        int seed = questId.Aggregate(17, (h, c) => ((h * 31) + c) % 99991);
         return new PaperText(
             quest.Id,
             quest.Title,
             quest.Description,
             $"{quest.Count} × {target}",
-            $"{quest.RewardGold} couronnes, {quest.RewardXp} XP",
+            $"{gold} couronnes, {quest.RewardXp} XP",
             source?.Author ?? "Elwen, pour la guilde",
             source?.Hand ?? 0,
             quest.MinRank,
-            QuestBoard.IsNear(_guild.Rank, quest.MinRank));
+            QuestBoard.IsNear(_guild.Rank, quest.MinRank))
+        {
+            Seed = seed + ((mark?.Times ?? 0) * 101),
+            Note = mark is null ? string.Empty : _hall?.Board.Notes.NoteFor(mark) ?? string.Empty,
+            OldReward = gold > quest.RewardGold ? $"{quest.RewardGold} couronnes" : string.Empty,
+            Dirt = mark is null ? 0f : Mathf.Min(1f, 0.45f + (mark.Times * 0.2f)),
+            Blood = mark?.Fate switch { QuestFate.Wounded => 0.55f, QuestFate.HeroFell => 0.7f, QuestFate.Bereaved or QuestFate.Lost => 1f, _ => 0f },
+        };
     }
 }

@@ -240,12 +240,15 @@ public partial class WorldController
         OtherTakesPaper();
         Probe(view.Papers.Count == before - 1, "personne d'autre ne prend de quête");
         Probe(CaptureSave().Guild.Board?.Papers.Count(p => p is not null) == view.Papers.Count, "le tableau n'est pas sauvegardé");
-        await ToSignal(GetTree().CreateTimer(2.6), SceneTreeTimer.SignalName.Timeout);
+        await ToSignal(GetTree().CreateTimer(3.4), SceneTreeTimer.SignalName.Timeout);
+        Probe(view.Scraps == 2, "les bouts déchirés ne restent pas sous leur punaise");
+        Probe(_fates.Away.Count == 1 && CaptureSave().Guild.Fates?.Away.Count == 1, "le groupe qui a pris un papier n'est pas parti");
         Probe(!view.IsBusy, "la main reste occupée après avoir arraché un papier");
         view.Close();
         Probe(!MenuOpen && _heroView.Visible, "on ne revient pas du tableau");
         ((IVillageHost)this).AbandonQuest(taken);
         Probe(!_guild.ActiveQuests.Any() && _board.Papers.Contains(taken), "une quête abandonnée ne retourne pas au tableau");
+        Probe(ReadPaper(taken) is { Note.Length: > 0, OldReward.Length: > 0 }, "un papier rendu ne porte ni mot ni nouvelle prime");
         LeaveHall();
         await Frames(4);
         Probe(!InHall && !GuildHallView.Holds(_heroView.GlobalPosition) && InHamlet, "on ne ressort pas du hall");

@@ -31,6 +31,12 @@ public partial class WorldController
             : healer is not null
                 ? $"{healer.Value.Party} passait tout près, mais personne n'est venu. Où veux-tu te réveiller ?"
                 : "L'expérience de ce combat est perdue. Où veux-tu te réveiller ?";
+        if (_failedQuest is { } lost)
+        {
+            text += $"\nTa quête « {lost} » est perdue : quelqu'un ramènera le papier au tableau, dans l'état où on l'aura trouvé.";
+            _failedQuest = null;
+        }
+
         IReadOnlyList<ReturnTerms> options = DeathReturn.Options(_purse.Gold, _progress.Level, Village?.InnPrice ?? 0, helps);
         _deathScreen.Ask(text, options.Select(o => Choice(o, fallenAt)).ToList());
     }

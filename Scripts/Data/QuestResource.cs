@@ -59,8 +59,22 @@ public partial class QuestResource : Resource
     [Export(PropertyHint.Range, "0,36000")]
     public float RenewSeconds { get; set; } = 180f;
 
+    /// <summary>Combien il y en a vraiment, quand l'annonce ment ou compte mal (0 : elle dit vrai).</summary>
+    [ExportGroup("Mensonge")]
+    [Export(PropertyHint.Range, "0,50")]
+    public int TrueCount { get; set; }
+
+    /// <summary>Ce que le héros découvre une fois le compte annoncé atteint.</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string Reveal { get; set; } = string.Empty;
+
+    /// <summary>Ce que l'auteur répond quand on lui rend sa quête.</summary>
+    [ExportGroup("Réponse")]
+    [Export(PropertyHint.MultilineText)]
+    public string Thanks { get; set; } = string.Empty;
+
     /// <summary>Identifiant de la cible : espèce de monstre ou objet.</summary>
     public string TargetId => Kind == QuestKind.Hunt ? Monster?.Id ?? string.Empty : Item?.Id ?? string.Empty;
 
-    public QuestDefinition ToDefinition() => new(Id, Title, Description, Kind, TargetId, Count, MinRank, RewardGold, RewardXp, RankPoints, RenewSeconds);
+    public QuestDefinition ToDefinition() => new(Id, Title, Description, Kind, TargetId, Count, MinRank, RewardGold, RewardXp, RankPoints, RenewSeconds) { TrueCount = TrueCount, Reveal = Reveal };
 }

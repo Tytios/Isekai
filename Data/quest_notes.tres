@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="QuestNotesResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestNotesResource.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+Groups = PackedStringArray("Les Intrépides de Bois-Moussu", "La Compagnie du Clou Tordu", "Les Trois Quatre", "Fer, Foi et Fromage", "Les Sans-Retour (c’est un nom)", "Les Neveux de Tante Ogresse", "La Lame Presque Neuve", "Les Lève-Tard", "Ceux du Pont", "La Bande à Odrin")
+Wounded = PackedStringArray("Il y en avait plus que prévu. Beaucoup plus. — {groupe}", "« Facile », qu’il disait. On a perdu un casque, deux dents et une amitié. — {groupe}", "Nous avons été mordus. Nous ne dirons pas où. — {groupe}", "Quête interrompue pour cause de courir. — {groupe}", "Bon courage au suivant. Prenez des bottes. Prenez aussi les nôtres, si vous les retrouvez. — {groupe}", "On avait un plan. Eux aussi. — {groupe}", "Le barde a chanté. C’est là que tout a mal tourné. — {groupe}")
+Bereaved = PackedStringArray("Partis à {n}. Revenus à {reste}. Soyez prudents. — {groupe}", "Elwen, garde sa chope pleine. — {groupe}", "Il disait toujours « après vous ». On aurait dû se méfier du jour où il est passé devant. — {groupe}", "On laisse la prime à qui le vengera. — {groupe}", "Il avait payé sa tournée la veille. On lui en devait une. — {groupe}")
+Lost = PackedStringArray("Retrouvé dans un fossé. Le papier, pas eux. — Elwen", "{groupe} : pas rentrés. Prime relevée. — Elwen", "Un renard a rapporté ceci. Personne d’autre. — Elwen", "Ils avaient dit « on revient pour la soupe ». La soupe est froide depuis hier. — Elwen", "{groupe}. Table quatre. Je n’ai pas encore débarrassé. — Elwen")
+GivenUp = PackedStringArray("Rendu par quelqu’un qui « avait autre chose à faire ». — Elwen", "Plié, déplié, replié, rendu. — Elwen", "A réfléchi. A sans doute bien fait. Suivant ! — Elwen", "Il y a de la confiture dessus. Je ne demande rien. — Elwen")
+HeroFell = PackedStringArray("Retrouvé dans ta poche, à côté de toi. Tu respirais encore. — Elwen", "Non, ce n’est pas du vin. — Elwen", "La recrue s’est battue courageusement. Et brièvement. — Elwen", "Si tu lis ceci, c’est que tu vas mieux. Ne recommence pas pareil. — Elwen")
+SmallAds = PackedStringArray("PERDU : chat gris. Répond à « Non ».", "CHERCHE BARDE. Muet de préférence.", "À VENDRE : épée, peu servi. La tache part au savon.", "Cours de nage. Lac du Nord. PRENDRE UNE CORDE.", "Qui a pris ma chope ? Je sais que c’est toi.", "ÉCHANGE carte au trésor contre pelle. Ou pelle contre carte.", "Recherche témoin. Il n’a rien vu, mais il doit le dire.", "Chambre à louer. Calme. Le fantôme est poli.", "Potion d’amour, stock limité. Remboursé si mariage.")

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://oc2sgji15etv"
-path="res://.godot/imported/hand_open.glb-fb5e64929acc80866e50e722940f8c7f.scn"
+uid="uid://cd55ue8mwegde"
+path="res://.godot/imported/avant_bras_cuir.glb-5c28304ddb4cc64a5396a5867f39b78f.scn"
 
 [deps]
 
-source_file="res://Assets/Models/Generated/hall/hand_open.glb"
-dest_files=["res://.godot/imported/hand_open.glb-fb5e64929acc80866e50e722940f8c7f.scn"]
+source_file="res://Assets/Models/Generated/hands/avant_bras_cuir.glb"
+dest_files=["res://.godot/imported/avant_bras_cuir.glb-5c28304ddb4cc64a5396a5867f39b78f.scn"]
 
 [params]
 

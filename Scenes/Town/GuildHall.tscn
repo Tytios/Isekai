@@ -11,8 +11,8 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_board.glb" id="hall_board"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_chandelier.glb" id="hall_chandelier"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/mug.glb" id="mug"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hand_open.glb" id="hand_open"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hand_grab.glb" id="hand_grab"]
+[ext_resource type="Resource" path="res://Data/hands.tres" id="hands"]
+[ext_resource type="Resource" path="res://Data/quest_notes.tres" id="notes"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/MarckScript-Regular/MarckScript-Regular.ttf" id="font0"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/PatrickHand-Regular/PatrickHand-Regular.ttf" id="font1"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/CaveatBrush-Regular/CaveatBrush-Regular.ttf" id="font2"]
@@ -60,13 +60,13 @@ position = Vector3(-9, 0, 1)
 position = Vector3(5.2, 0, -5.6)
 
 [node name="Board" parent="Furniture" groups=["obstacle"] instance=ExtResource("hall_board")]
-position = Vector3(0, 1.66, -7.24)
+position = Vector3(0, 1.86, -7.24)
 
 [node name="QuestBoard" type="Node3D" parent="."]
-position = Vector3(0, 1.66, -7.235)
+position = Vector3(0, 1.86, -7.235)
 script = ExtResource("boardview")
-OpenHand = ExtResource("hand_open")
-GrabbingHand = ExtResource("hand_grab")
+Hands = ExtResource("hands")
+Notes = ExtResource("notes")
 Handwriting = [ExtResource("font0"), ExtResource("font1"), ExtResource("font2")]
 
 [node name="Tables" type="Node3D" parent="."]
@@ -162,18 +162,18 @@ omni_attenuation = 1.2
 metadata/flicker = 0.08
 
 [node name="BoardLeft" type="OmniLight3D" parent="Lights"]
-position = Vector3(-1.75, 2.7, -6.0)
+position = Vector3(-1.9, 2.75, -5.6)
 light_color = Color(1, 0.74, 0.46, 1)
-light_energy = 1.5
+light_energy = 1.9
 shadow_enabled = false
 omni_range = 4.5
 omni_attenuation = 1.2
 metadata/flicker = 0.06
 
 [node name="BoardRight" type="OmniLight3D" parent="Lights"]
-position = Vector3(1.75, 2.7, -6.0)
+position = Vector3(1.9, 2.75, -5.6)
 light_color = Color(1, 0.74, 0.46, 1)
-light_energy = 1.5
+light_energy = 1.9
 shadow_enabled = false
 omni_range = 4.5
 omni_attenuation = 1.2
@@ -200,16 +200,16 @@ position = Vector3(-7.0, 0, 2.9)
 position = Vector3(-7.0, 0, -0.9)
 
 [node name="board_1" type="Marker3D" parent="Places"]
-position = Vector3(-1.95, 0, -6.1)
+position = Vector3(-1.6, 0, -6.2)
 
 [node name="board_2" type="Marker3D" parent="Places"]
-position = Vector3(2.0, 0, -6.15)
+position = Vector3(1.7, 0, -6.2)
 
 [node name="board_3" type="Marker3D" parent="Places"]
-position = Vector3(-2.6, 0, -5.4)
+position = Vector3(-2.3, 0, -5.5)
 
 [node name="board_4" type="Marker3D" parent="Places"]
-position = Vector3(2.7, 0, -5.5)
+position = Vector3(2.4, 0, -5.55)
 
 [node name="Interactions" type="Node3D" parent="."]
 
