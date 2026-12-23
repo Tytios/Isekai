@@ -652,33 +652,7 @@ public partial class WorldController : Node3D
         // « --equip=arme1,arme2 » : donne et porte ces armes (tests de l'équipement).
         if (args.FirstOrDefault(a => a.StartsWith("--equip=", System.StringComparison.Ordinal)) is { } equip)
         {
-            foreach (string weaponId in equip["--equip=".Length..].Split(','))
-            {
-                if (_weaponsById.TryGetValue(weaponId, out WeaponResource? weapon) && _loadout.Acquire(weaponId))
-                {
-                    foreach (CardResource card in weapon.Cards)
-                    {
-                        _progress.TryAddToCollection(card.Id);
-                    }
-                }
-
-                _loadout.Equip(weaponId);
-            }
-
-            // Deck refait avec les cartes de l'équipement porté.
-            var deck = new List<string>();
-            foreach (string id in _progress.Collection.Where(id => _loadout.CanAddToDeck(FamilyOf(id), deck.Select(FamilyOf))).Reverse())
-            {
-                if (deck.Count < _progress.DeckSlots && _loadout.CanAddToDeck(FamilyOf(id), deck.Select(FamilyOf)))
-                {
-                    deck.Add(id);
-                }
-            }
-
-            _progress.TrySetDeck(deck);
-            RefreshExplorationHud();
-
-            ShowHeldItems();
+            WearForTest(equip["--equip=".Length..].Split(','));
         }
 
         // « --bag » : ouvre le sac (captures d'écran).

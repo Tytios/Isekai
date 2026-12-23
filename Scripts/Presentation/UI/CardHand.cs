@@ -117,7 +117,7 @@ public partial class CardHand : Control
 
             entry.Playable = data.Playable;
             entry.Selected = data.Selected;
-            entry.Button.TooltipText = data.Card.Definition.Description;
+            entry.Button.TooltipText = data.Text ?? data.Card.Definition.Description;
             Decorate?.Invoke(entry.Button, data);
         }
 

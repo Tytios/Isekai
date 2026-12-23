@@ -135,13 +135,21 @@ public partial class CardResource : Resource
     /// <summary>La carte a atteint le niveau d'évolution.</summary>
     public bool CanEvolve(int level) => EvolutionLevel > 0 && EvolutionCards.Any() && level >= EvolutionLevel;
 
-    /// <summary>Description au niveau donné, valeurs comprises.</summary>
-    public string Describe(int level = 1)
+    /// <summary>
+    /// Description au niveau donné, valeurs comprises. <paramref name="power"/> : ce qu'ajoutent le
+    /// porteur et son arme aux dégâts (en combat, la carte annonce ce qu'elle fera vraiment).
+    /// </summary>
+    public string Describe(int level = 1, int power = 0)
     {
         var values = new Dictionary<string, int>();
         foreach (CardEffectResource effect in Effects)
         {
             effect.AddDescriptionValues(level, values);
+        }
+
+        if (values.TryGetValue("dmg", out int damage))
+        {
+            values["dmg"] = damage + power;
         }
 
         string text = Description;

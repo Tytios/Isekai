@@ -6,10 +6,11 @@ vivre. Celles de l'Universal Animation Library (Quaternius, CC0) ont de vraies t
 Les deux squelettes sont au repos en T, dans le même repère : chaque os reprend la rotation que son
 équivalent a faite depuis ce repos. Les longueurs restent les nôtres.
 """
+import math
 import os
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 SOURCE = "Universal_Locomotion.glb"
 
@@ -74,6 +75,41 @@ def shorten(walk, run, legs, upper, count):
     return frames
 
 
+# Les clips d'origine marchent buste droit, presque au garde-à-vous. On les assouplit.
+# Nom → (penché en avant, en degrés ; ampleur des bras ; ampleur de la torsion du buste).
+SUPPLE = {"Gait_Walk": (5, 1.35, 1.5), "Gait_Stroll": (3, 1.2, 1.3), "Gait_Run": (8, 1.25, 1.6), "Gait_Sprint": (9, 1.15, 1.35)}
+CHAINS = [("spine_02", "pelvis"), ("spine_03", "spine_02")] + [(f"{part}_{s}", above.format(s=s)) for s in "lr" for part, above in (("upperarm", "spine_03"), ("lowerarm", "upperarm_{s}"), ("hand", "lowerarm_{s}"))]
+
+
+def loosen(poses, lean, arms, twist):
+    """Penche le corps vers l'avant et amplifie bras et épaules autour de leur position moyenne.
+
+    Les jambes gardent leurs rotations : les appuis, donc la vitesse au sol, ne changent pas.
+    """
+    local = [{n: (turns[up].inverted() @ turns[n]).to_quaternion() for n, up in CHAINS} for turns, _ in poses]
+    mean = {}
+    for n, _ in CHAINS:
+        first, total = local[0][n], Quaternion((0, 0, 0, 0))
+        for pose in local[:-1]:
+            total = total + (pose[n] if pose[n].dot(first) >= 0 else -pose[n])
+        mean[n] = total.normalized()
+    frames = []
+    for (turns, shift), pose in zip(poses, local):
+        tilt = lambda part: Matrix.Rotation(math.radians(lean * part), 3, "X")
+        new = dict(turns)
+        new["pelvis"] = tilt(.35) @ turns["pelvis"]
+        for n, up in CHAINS:
+            gap = mean[n].rotation_difference(pose[n]) if mean[n].dot(pose[n]) >= 0 else mean[n].rotation_difference(-pose[n])
+            axis, angle = gap.to_axis_angle()
+            gain = twist if n.startswith("spine") else arms if n.startswith("upperarm") else 1
+            new[n] = new[up] @ (mean[n] @ Quaternion(axis, angle * gain)).to_matrix()
+            if n.startswith("spine"):
+                new[n] = tilt(.33) @ new[n]
+        new["Head"] = tilt(.3) @ turns["Head"]
+        frames.append((new, shift))
+    return frames
+
+
 def add_gaits(armature, actions, folder):
     clips, leg = read_source(folder)
     fps = bpy.context.scene.render.fps
@@ -84,6 +120,8 @@ def add_gaits(armature, actions, folder):
     data = armature.animation_data_create()
     made = {name: clips[clip] for clip, name in CLIPS.items()}
     made.update({name: shorten(clips["Walk_Loop"], clips[run], legs, upper, count) for name, (run, legs, upper, count) in RUNS.items()})
+    for name, parameters in SUPPLE.items():
+        made[name] = loosen(made[name], *parameters)
     for name, poses in made.items():
         frames, heads = [], []
         for turns, shift in poses:

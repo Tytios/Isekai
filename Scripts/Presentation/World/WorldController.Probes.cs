@@ -7,6 +7,7 @@ using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.UI;
 using Isekai.Simulation.Combat;
+using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Town;
 
@@ -51,11 +52,13 @@ public partial class WorldController
         {
             ProbeData();
             ProbeCatalog();
+            ProbeGestures();
             await ProbeTutorial();
             await ProbeMenus();
             ProbeTrade();
             await ProbeWalk();
             await ProbeCombat();
+            await ProbeWeapons();
             await ProbeHelp();
             await ProbeReturn();
         }
@@ -290,6 +293,112 @@ public partial class WorldController
             _deathScreen.Close();
             await Frames(3);
             Probe(_heroHp > 0 && !MenuOpen, $"retour impossible : {terms.Place}");
+        }
+    }
+
+    /// <summary>Donne et porte ces armes, avec un deck fait de leurs cartes (essais, « --equip »).</summary>
+    private void WearForTest(params string[] weaponIds)
+    {
+        foreach (string weaponId in weaponIds)
+        {
+            if (_weaponsById.TryGetValue(weaponId, out WeaponResource? weapon) && _loadout.Acquire(weaponId))
+            {
+                foreach (CardResource card in weapon.Cards)
+                {
+                    _progress.TryAddToCollection(card.Id);
+                }
+            }
+
+            _loadout.Equip(weaponId);
+        }
+
+        // Deck refait avec les cartes de l'équipement porté.
+        var deck = new List<string>();
+        foreach (string id in _progress.Collection.Where(id => _loadout.CanAddToDeck(FamilyOf(id), deck.Select(FamilyOf))).Reverse())
+        {
+            if (deck.Count < _progress.DeckSlots && _loadout.CanAddToDeck(FamilyOf(id), deck.Select(FamilyOf)))
+            {
+                deck.Add(id);
+            }
+        }
+
+        _progress.TrySetDeck(deck);
+        RefreshExplorationHud();
+
+        ShowHeldItems();
+    }
+
+    /// <summary>Chaque geste nommé par les données existe dans le modèle qui doit le faire.</summary>
+    private void ProbeGestures()
+    {
+        foreach (MonsterResource monster in Bestiary)
+        {
+            UnitView view = UnitView.Create(monster.Visual!, "Probe");
+            AddChild(view);
+            foreach (string gesture in monster.Deck.OfType<CardResource>().SelectMany(c => new[] { c.AnimationName, c.DelayedAnimationName })
+                .Concat(new[] { monster.Visual!.IdleAnimation, monster.Visual.WalkAnimation, monster.Visual.HitAnimation, monster.Visual.DeathAnimation }).Where(g => g.Length > 0).Distinct())
+            {
+                Probe(view.ActionLength(gesture) > 0f, $"{monster.Id} ne connaît pas le geste « {gesture} »");
+            }
+
+            Probe(monster.Visual.Voice.Length > 0, $"{monster.Id} n'a pas de voix");
+            Probe(monster.Portrait is not null, $"{monster.Id} n'a pas de portrait");
+            view.QueueFree();
+        }
+
+        foreach (CardResource card in Catalog.Weapons.SelectMany(w => w.Cards).SelectMany(c => c.WithEvolutions()).Distinct())
+        {
+            Probe(_heroView.ActionLength(card.AnimationName) > 0f, $"{card.Id} : geste inconnu « {card.AnimationName} »");
+            Probe(card.DelayedAnimationName.Length == 0 || _heroView.ActionLength(card.DelayedAnimationName) > 0f, $"{card.Id} : geste inconnu « {card.DelayedAnimationName} »");
+        }
+
+        foreach (WeaponResource weapon in Catalog.Weapons)
+        {
+            Probe(weapon.Look is not null && weapon.Cards.Count > 0, $"arme incomplète : {weapon.Id}");
+        }
+    }
+
+    /// <summary>Un combat entier par famille d'armes, contre une espèce différente à chaque fois.</summary>
+    private async Task ProbeWeapons()
+    {
+        foreach ((string[] weapons, string foeId) in new[]
+        {
+            (new[] { "apprentice_staff" }, "goblin"),
+            (new[] { "battle_axe" }, "boar"),
+            (new[] { "hunter_dagger", "left_dagger" }, "wood_spider"),
+            (new[] { "worn_sword", "grimoire" }, "skeleton_warrior"),
+        })
+        {
+            _deathScreen.Close();
+            _awaitingReturn = false;
+            _heroHp = MaxHeroHp;
+            _stamina.RestFully();
+            _engageAllowedAt = 0;
+            WearForTest(weapons);
+            string name = string.Join(" et ", weapons);
+            Probe(weapons.All(id => Held.Any(w => w.Id == id)), $"{name} : pas en main");
+            Probe(_progress.Deck.Any(id => Held.Any(w => w.Cards.Any(c => c.Id == id))), $"{name} : aucune carte dans le deck");
+            // Un combat précédent a pu l'emporter : on en remet un.
+            WorldMonster? foe = _monsters.FirstOrDefault(m => m.Data.Id == foeId && !m.Busy);
+            if (foe is null)
+            {
+                HexCoord free = Isekai.Simulation.Hex.HexCoord.Range(_heroCell, 6).First(c => c != _heroCell && _map.IsWalkable(c) && !InCampZone(c) && _monsters.All(m => m.Cell != c));
+                SpawnMonster(Bestiary.First(m => m.Id == foeId), free);
+                foe = _monsters.First(m => m.Data.Id == foeId && !m.Busy);
+            }
+
+            _heroCell = foe.Cell.Neighbors().First(c => _map.IsWalkable(c) && !InCampZone(c));
+            _heroView.SnapTo(Grid.CellToWorld(_heroCell));
+            Probe(TryEngage(heroHasInitiative: true, foe), $"{name} : le combat contre {foeId} ne s'engage pas");
+            if (_combat?.Session is not { } session)
+            {
+                continue;
+            }
+
+            int played = 0;
+            session.Events.Subscribe<CardPlayedEvent>(e => played += e.Source.Team == Team.Players ? 1 : 0);
+            await PlayFight(25);
+            Probe(session.IsOver && played > 0, $"{name} : {played} carte(s) jouée(s), combat {(session.IsOver ? "fini" : "inachevé")}");
         }
     }
 

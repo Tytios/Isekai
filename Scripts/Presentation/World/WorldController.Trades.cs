@@ -22,6 +22,7 @@ namespace Isekai.Presentation.World;
 /// </summary>
 public partial class WorldController : IBagHost, ICraftHost
 {
+    private const string ToolSwing = "Melee_2H_Attack_Chop";
     private const float GatherReach = 2.6f;
     private static readonly Color GainColor = new(1f, 0.82f, 0.35f);
 
@@ -308,10 +309,29 @@ public partial class WorldController : IBagHost, ICraftHost
         _gathered[cell] = PlaySeconds + spot.Data.RegrowSeconds;
         StopWalking();
         _heroView.FaceTowards(spot.View.GlobalPosition);
-        bool tool = spot.Data.Profession is Profession.Woodcutter or Profession.Miner;
-        _ = _heroView.PlayAction(tool ? "Melee_1H_Attack_Chop" : "PickUp");
-        await ToSignal(GetTree().CreateTimer(0.45), SceneTreeTimer.SignalName.Timeout);
-        Game.Instance.Audio.Play(spot.Data.Sound);
+        bool tool = spot.Data.Tool is not null;
+        if (tool)
+        {
+            // Deux coups d'outil ; la récolte cède au second.
+            for (int blow = 0; blow < 2; blow++)
+            {
+                _ = _heroView.PlayToolAction(ToolSwing, spot.Data.Tool, "handslot.r");
+                await ToSignal(GetTree().CreateTimer(_heroView.ActionLength(ToolSwing) * 0.45f), SceneTreeTimer.SignalName.Timeout);
+                Game.Instance.Audio.Play(spot.Data.Sound);
+                _heroView.Burst(_heroView.Forward, spot.Data.ChipColor, 8, 2f);
+                if (blow == 0)
+                {
+                    await ToSignal(GetTree().CreateTimer(_heroView.ActionLength(ToolSwing) * 0.4f), SceneTreeTimer.SignalName.Timeout);
+                }
+            }
+        }
+        else
+        {
+            _ = _heroView.PlayAction("Gather");
+            await ToSignal(GetTree().CreateTimer(_heroView.ActionLength("Gather") * 0.5f), SceneTreeTimer.SignalName.Timeout);
+            Game.Instance.Audio.Play(spot.Data.Sound);
+        }
+
         if (IsInstanceValid(spot.View))
         {
             Tween tween = spot.View.CreateTween();
@@ -324,6 +344,7 @@ public partial class WorldController : IBagHost, ICraftHost
             }));
         }
 
+        int xp = _crafts.Xp(spot.Data.Profession);
         if (Gathering.Collect(spot.Data.ToNode(), _crafts, _inventory, _random) is not { } result)
         {
             return;
@@ -331,10 +352,20 @@ public partial class WorldController : IBagHost, ICraftHost
 
         ItemResource? item = _itemsById.GetValueOrDefault(result.ItemId);
         _toasts.Show(item?.Icon, $"{item?.Name ?? result.ItemId}  +{result.Count}");
+        AnnounceXp(spot.Data.Profession, _crafts.Xp(spot.Data.Profession) - xp);
         Log.Info(LogCategory, $"Récolte : {result.ItemId} x{result.Count} ({spot.Data.Profession}, XP {_crafts.Xp(spot.Data.Profession)}).");
         AnnounceTrade(spot.Data.Profession, result.LevelUp);
         TutorialDid(TutorialAction.Gathered);
         SaveIfDue();
+    }
+
+    /// <summary>Pratiquer fait progresser : on dit de combien, et où l'on en est.</summary>
+    private void AnnounceXp(Profession profession, int xp)
+    {
+        if (xp > 0)
+        {
+            _toasts.Show(null, $"{ItemText.Profession(profession)}  +{xp} XP", GainColor);
+        }
     }
 
     private void AnnounceTrade(Profession profession, bool levelUp)
@@ -357,6 +388,7 @@ public partial class WorldController : IBagHost, ICraftHost
             return "Tu possèdes déjà cette arme.";
         }
 
+        int xp = _crafts.Xp(data.Profession);
         if (!_crafts.TryCraft(recipe, _inventory, Station))
         {
             return null;
@@ -376,6 +408,7 @@ public partial class WorldController : IBagHost, ICraftHost
         }
 
         Game.Instance.Audio.Play(Sfx.Craft);
+        AnnounceXp(data.Profession, _crafts.Xp(data.Profession) - xp);
         AnnounceTrade(data.Profession, _crafts.Level(data.Profession) > before);
         Log.Info(LogCategory, $"Fabriqué : {data.ResultId} x{data.Count}.");
         return $"Fabriqué : {name}.";

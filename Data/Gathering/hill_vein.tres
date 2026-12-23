@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/ore_vein.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/pioche.glb" id="tool"]
 
 [resource]
 script = ExtResource("script")
@@ -21,3 +22,5 @@ RegrowSeconds = 600
 Model = ExtResource("model")
 Scale = 1.0
 Sound = 11
+Tool = ExtResource("tool")
+ChipColor = Color(0.6, 0.63, 0.7, 1)

@@ -130,6 +130,24 @@ Ce sont les attaques, sorts et techniques utilisables en combat.
 - À confirmer : une carte n'existe qu'en un exemplaire dans le deck.
 - À équilibrer : espacement des paliers (17 emplacements à gagner pour passer de 3 à 20 cartes), rapprochés au début puis de plus en plus espacés.
 
+### 7.1 bis Une logique par arme (23/12/2026, demandé par l'auteur)
+
+| Arme | Mains | Sa logique | Cartes propres |
+|---|---|---|---|
+| Épée | une | Équilibrée, 5 à 8 % de critique | voir §7.1 |
+| Arc | deux | À distance, 10 % de critique | voir §7.1 |
+| **Bâton d'apprenti** | deux | Canalise la magie : +2 par sort ; un vrai coup au contact pour se dégager | Trait arcanique, Boule de feu (zone, brûle), Éclat de givre (engourdit), Égide, Souffle vital, Coup de bâton |
+| **Dague de chasse** | une | Beaucoup de petits coups peu chers, 20 % de critique | Piqûre, Rafale (3 coups), Coup dans le dos (+35 % de critique), Pas de côté, Lame empoisonnée, Lancer de dague |
+| **Hache de guerre** | deux | Lente, chère, plusieurs ennemis à la fois, +1 dégât | Coup de hache, Fauchage (la cible et ses voisins), Fend-bouclier, Ruée, Manche en travers, Coup de bourreau |
+
+- **Tourbillon** (tous les ennemis autour de soi) : évolution du Fauchage au niveau 3.
+- **La magie n'a pas besoin de bâton** : un sort appris se lance toujours. Le bâton (+2) et le grimoire (+1) la renforcent.
+- **Main gauche** : bouclier, seconde dague (+10 % de critique, Lames jumelles, Garde de main gauche) ou grimoire (trois sorts), au choix. Deux dagues partagent la même famille : pas de limite de 3 cartes entre elles.
+- **Coup critique** : dégâts × 1,5, tiré coup par coup. Le fantôme du tour ne le promet jamais : c'est une bonne surprise.
+- Chaque arme a son enchaînement de base, et un second qui se débloque au niveau 2 d'une carte.
+- En combat, la carte affiche les dégâts réels, arme comprise.
+- Les nouvelles armes s'achètent au hameau ou se forgent avec le butin des nouvelles espèces.
+
 ### 7.2 Expérience et évolution des cartes (décidé)
 
 - Chaque carte a son propre niveau et sa propre XP, indépendants de l'XP du personnage.
@@ -362,6 +380,27 @@ Objectif : des monstres qui ne sont pas de simples sacs à PV qui foncent en lig
 
 - **Correction du 23/12/2026** : un monstre qui peut tuer le fait (coup préparé compris), mord avant de reculer, et ne bouge que si cela améliore sa position. Garder des PD vaut mieux que marcher pour rien.
 
+### 9.0 Bestiaire (23/12/2026, demandé par l'auteur)
+
+| Espèce | Niv. | Rôle | À partir de (dalles) |
+|---|---|---|---|
+| Gobelin éclaireur | 2 | En bande, surin et cailloux, fuit blessé | partout |
+| Sanglier | 2 | Placide, charge en ligne droite si on l'attaque | partout |
+| Araignée des bois | 3 | Toile puis venin | partout |
+| Bandit | 3 | Épée, dague lancée, parade | 8 |
+| Gobelin chaman | 3 | À distance, malédiction ; escorté d'un éclaireur | 10 |
+| Squelette guerrier | 4 | Armure, garde d'os | 12 |
+| Limon de braise | 4 | Met le feu, éclabousse autour de lui | 12 |
+| Ours des brumes | 5 | Coup de patte de zone, étreinte préparée, rugissement | 12 |
+| Squelette archer | 4 | Garde ses distances ; escorté d'un guerrier | 14 |
+| Spectre | 5 | Ses coups traversent la parade | 16 |
+| Chef gobelin | 5 | Boss, deux éclaireurs, cri de guerre | 18 |
+| Golem de pierre | 7 | Boss placide, armure 2, onde de choc | 22 |
+
+- Le danger croît avec la distance au départ (`WildDistance` dans `Data/Monsters/`). Certaines espèces ont une escorte (`Companion`).
+- **Garder ses distances** (`KeepsDistance`) : mages, archers et chamans reculent avant de tirer. Corrige le mage du groupe qui se battait au corps à corps.
+- **Aventuriers** : chacun se bat avec son arme et ses cartes (barbare à la hache, mage au bâton, rôdeur à l'arc, voleuses à la dague).
+
 ### 9.1 Sprint, détection et poursuite (23/12/2026, demandé par l'auteur)
 
 Inspiration Wartales : l'exploration devient un jeu d'approche. **Le combat s'engage au contact**, plus à distance ni en changeant de dalle.
@@ -395,6 +434,7 @@ Grandes lignes posées, détails à venir.
 ### 10.1 Métiers, marchands et récolte (23/12/2026, demandé par l'auteur)
 
 - **Récolte** : bûcheron, mineur, herboriste. Les ressources poussent au bord des arbres, des rochers et des collines, se cueillent avec E et repoussent avec le temps. Au début, l'herboriste ne reconnaît que l'herbe vitale ; une plante inconnue se cueille quand même et fait apprendre (niveau 2 : racine amère ; niveau 3 : fleur de brume).
+- **Pratiquer fait progresser** : chaque récolte et chaque fabrication donne de l'XP au métier, affichée à l'écran. Le bois et le minerai se prennent à la hache et à la pioche, les plantes un genou au sol.
 - **Production** : forgeron, sculpteur, alchimiste, cuisinier, tanneur. Certaines recettes se font partout, d'autres près d'un feu, les autres à l'atelier du hameau (touche K : métiers).
 - **Cataplasme** (alchimiste niveau 1) : retire des cartes de statut en combat.
 - **Recettes secrètes, à mériter** : potion de soin, boucle de pierre de lune, pendentif en bois de cerf, ceinture d'alchimiste. Trois voies : un bon niveau de métier, une recette rare trouvée dans les ruines, ou devenir apprenti d'un maître (niveau minimum et couronnes).

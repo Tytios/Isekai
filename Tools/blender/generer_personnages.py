@@ -18,7 +18,7 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 from allures import add_gaits  # noqa: E402
-from poses import POSES, add_idles  # noqa: E402
+from poses import POSES, add_gather, add_idles  # noqa: E402
 from atelier import Mesh, export, render_sheet
 
 # Animations KayKit (CC0), hors des assets du jeu : elles ne servent qu'à fabriquer la bibliothèque.
@@ -559,8 +559,9 @@ def attach_animations(armature, actions, ratio):
     for clip, action in list(actions):
         if clip in RELAXED:
             lower_arms(armature, fcurves(action), RELAXED[clip])
-    made = set(POSES) | add_gaits(armature, actions, SOURCES)
+    made = set(POSES) | {"Gather"} | add_gaits(armature, actions, SOURCES)
     add_idles(armature, actions)
+    add_gather(armature, actions)
     for clip, action in actions:
         if clip.startswith("Death_A"):
             lay_flat(armature, [c for l in action.layers for t in l.strips for b in t.channelbags for c in b.fcurves], LIE)

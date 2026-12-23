@@ -1222,10 +1222,16 @@ public partial class CombatController : Node
                 : definition.MinRange == definition.MaxRange
                     ? $"  ·  portée {definition.MaxRange}"
                     : $"  ·  portée {definition.MinRange}-{definition.MaxRange}";
-            return new CombatHud.HandCard(card, view.CardCost(shown, card), interactive && view.CanPlay(shown, card), card == _selected, details, ArtOf(definition), CardXp(definition));
+            return new CombatHud.HandCard(card, view.CardCost(shown, card), interactive && view.CanPlay(shown, card), card == _selected, details, ArtOf(definition), CardXp(definition), HandText(definition));
         });
         _hud.SetHand(cards, interactive);
     }
+
+    /// <summary>Texte de la carte en main, avec l'apport de l'arme : le bâton se lit sur chaque sort.</summary>
+    private string? HandText(CardDefinition definition)
+        => _cardData.TryGetValue(definition, out CardResource? data) && !definition.IsDead
+            ? data.Describe(definition.Level, _hero.Power + (definition.IsMagic ? _hero.SpellPower : _hero.WeaponPower))
+            : null;
 
     private void RefreshEnemies()
     {

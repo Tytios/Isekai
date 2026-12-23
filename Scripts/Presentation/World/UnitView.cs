@@ -257,6 +257,7 @@ public partial class UnitView : Node3D
         _lastPosition = GlobalPosition;
         moved.Y = 0f;
         float speed = moved.Length() / dt;
+        float speedBefore = _speed;
         // Un saut de plusieurs mètres est une téléportation, pas une course.
         _speed = speed > 25f ? 0f : Mathf.Lerp(_speed, speed, 1f - Mathf.Exp(-14f * dt));
 
@@ -266,9 +267,10 @@ public partial class UnitView : Node3D
         Rotation = new Vector3(0f, yaw, 0f);
         if (_model is not null && !_isDead)
         {
-            // On se penche un peu vers l'avant avec la vitesse (les courses le font déjà), et vers l'intérieur du virage.
-            float lean = 1f - Mathf.Exp(-8f * dt);
-            _lean = _lean.Lerp(new Vector2(Mathf.Min(_speed * 0.008f, 0.05f), Mathf.Clamp(-turn * _speed * 0.012f, -0.14f, 0.14f)), lean);
+            // Le corps devance l'élan au départ, se retient au freinage et penche vers l'intérieur du virage.
+            float push = (_speed - speedBefore) / dt;
+            float lean = 1f - Mathf.Exp(-9f * dt);
+            _lean = _lean.Lerp(new Vector2(Mathf.Clamp(push * 0.014f, -0.12f, 0.16f), Mathf.Clamp(-turn * _speed * 0.014f, -0.17f, 0.17f)), lean);
             _model.Rotation = new Vector3(_lean.X, _model.Rotation.Y, _lean.Y);
         }
 
@@ -284,6 +286,7 @@ public partial class UnitView : Node3D
         Gait gait = GaitFor(_speed);
         if (gait != _gait || !_looping)
         {
+            bool striding = _looping && _gait != Gait.Idle && gait != Gait.Idle;
             _gait = gait;
             if (gait == Gait.Idle)
             {
@@ -291,7 +294,7 @@ public partial class UnitView : Node3D
             }
             else
             {
-                PlayLoop(gait switch { Gait.Sprint => _visual.SprintAnimation, Gait.Run => _visual.RunAnimation, _ => _visual.WalkAnimation });
+                PlayLoop(gait switch { Gait.Sprint => _visual.SprintAnimation, Gait.Run => _visual.RunAnimation, _ => _visual.WalkAnimation }, blend: 0.26, keepStride: striding);
             }
         }
 
@@ -367,7 +370,7 @@ public partial class UnitView : Node3D
         clip.LoopMode = Animation.LoopModeEnum.None;
         _looping = false;
         _player.SpeedScale = 1f;
-        _player.Play(animation, customBlend: 0.12);
+        _player.Play(animation, customBlend: Armed ? 0.14 : 0.24);
         ReturnToIdleAfter(animation, clip.Length);
         await Wait(clip.Length * waitFraction);
     }
@@ -635,7 +638,8 @@ public partial class UnitView : Node3D
     /// <summary>Revient au repos à la fin d'une animation jouée une fois, si rien d'autre ne l'a remplacée.</summary>
     private void ReturnToIdleAfter(string animation, double seconds)
     {
-        GetTree().CreateTimer(seconds).Timeout += () =>
+        // Un peu avant la fin : le fondu part d'un geste encore vivant, pas d'une pose figée.
+        GetTree().CreateTimer(System.Math.Max(0.05, seconds - 0.12)).Timeout += () =>
         {
             if (IsInstanceValid(this) && !_isDead && _player?.CurrentAnimation == animation)
             {
@@ -645,7 +649,7 @@ public partial class UnitView : Node3D
     }
 
     /// <summary>Attente du moment : garde de l'arme au combat, sinon une pose détendue.</summary>
-    private void PlayRest(string? variant = null, double blend = 0.28)
+    private void PlayRest(string? variant = null, double blend = 0.34)
     {
         _restFor = 7f + GD.Randf() * 9f;
         string guard = Armed ? _items.Select(i => i.GuardAnimation).FirstOrDefault(g => g.Length > 0) ?? string.Empty : string.Empty;
@@ -666,7 +670,11 @@ public partial class UnitView : Node3D
 
     private float _restFor;
 
-    private void PlayLoop(string animation, double blend = 0.22)
+    /// <summary>
+    /// Joue une animation en boucle. <paramref name="keepStride"/> : d'une allure à l'autre, on reprend
+    /// au même moment de la foulée ; sinon le fondu mêle un pied levé à un pied posé et les jambes se croisent.
+    /// </summary>
+    private void PlayLoop(string animation, double blend = 0.22, bool keepStride = false)
     {
         if (_player is null || _isDead || string.IsNullOrEmpty(animation) || !_player.HasAnimation(animation))
         {
@@ -674,10 +682,15 @@ public partial class UnitView : Node3D
         }
 
         _player.GetAnimation(animation).LoopMode = Animation.LoopModeEnum.Linear;
+        double stride = keepStride && _player.CurrentAnimationLength > 0 ? _player.CurrentAnimationPosition / _player.CurrentAnimationLength : -1;
         _looping = true;
         _player.SpeedScale = 1f;
         // Premier geste : pas de fondu, il partirait de la pose neutre (bras en croix).
         _player.Play(animation, customBlend: string.IsNullOrEmpty(_player.CurrentAnimation) || !_player.IsInsideTree() ? 0.0 : blend);
+        if (stride >= 0)
+        {
+            _player.Seek(stride * _player.CurrentAnimationLength);
+        }
     }
 
     private SignalAwaiter Wait(double seconds) => ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
@@ -778,6 +791,19 @@ public partial class UnitView : Node3D
         _items.Clear();
         _items.AddRange(items);
         WearItems();
+    }
+
+    /// <summary>Tient un outil le temps d'un geste (hache, pioche), sans toucher à l'équipement.</summary>
+    public async Task PlayToolAction(string animation, PackedScene? tool, string bone)
+    {
+        BoneAttachment3D? before = _held.LastOrDefault();
+        Attach(tool, bone, null);
+        BoneAttachment3D? held = _held.LastOrDefault();
+        await PlayAction(animation);
+        if (held is not null && held != before && _held.Remove(held))
+        {
+            held.QueueFree();
+        }
     }
 
     private void WearItems()

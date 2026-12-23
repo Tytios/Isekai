@@ -208,8 +208,20 @@ def bone_staff():
     return m
 
 
+def pickaxe():
+    m = Mesh()
+    m.loft([(-.30, .026, .024, 0, 0, {}), (.30, .024, .022, 0, 0, {}), (.80, .030, .028, 0, 0, {})], "bois", sides=6)
+    grip(m, -.24, .02)
+    m.box((-.050, -.042, .700), (.050, .042, .800), "acier_sombre")
+    for x in (-1, 1):
+        m.solid([(x * .045, -.034, .710), (x * .045, .034, .710), (x * .045, .034, .795), (x * .045, -.034, .795), (x * .240, -.022, .700), (x * .240, .022, .700), (x * .240, .022, .755), (x * .240, -.022, .755)],
+                [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], "acier")
+        m.spike((x * .235, 0, .727), (x * .400, 0, .640), .028, "acier", sides=5)
+    return m
+
+
 WEAPONS = {"fourreau": scabbard, "carquois": quiver, "epee_courte": short_sword, "dague": dagger, "hache": axe, "baton": staff, "arc_chasse": hunting_bow, "bouclier_rond": round_shield,
-           "dague_gauche": left_dagger, "grimoire": grimoire, "massue": club, "epee_rouillee": rusty_sword, "baton_os": bone_staff}
+           "dague_gauche": left_dagger, "grimoire": grimoire, "massue": club, "epee_rouillee": rusty_sword, "baton_os": bone_staff, "pioche": pickaxe}
 
 
 def main():

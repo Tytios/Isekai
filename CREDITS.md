@@ -84,6 +84,14 @@ de l'instructrice et du soigneur (`Assets/Textures/Portraits/`), et objets 3D de
 revues ce jour-là ; celles qui étaient incohérentes (mains, armes déformées) ont été refaites de la même façon
 et remplacent les versions FLUX.2 citées plus haut.
 
+Le 23/12/2026 encore, mêmes conditions (**modèle et licence à confirmer**) : illustrations des cartes de bâton, dague,
+hache et magie, des cartes des douze nouvelles espèces et des statuts Brûlure et Engourdissement
+(`Assets/CardArt/{axe,dagger,magic,staff}_*.png`, `status_{burn,chill}.png`, cartes de monstres), leurs portraits
+(`Assets/Textures/Portraits/`), et les icônes des nouvelles armes et du nouveau butin (`Assets/Textures/Items/`).
+
+Modèles 3D des douze nouvelles espèces, des nouvelles armes et des outils : création originale
+(`Tools/blender/generer_monstres.py`, `generer_armes.py`). Geste de cueillette : création originale (`poses.py`).
+
 ## Polices
 
 | Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |

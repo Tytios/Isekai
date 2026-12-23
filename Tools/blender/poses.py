@@ -141,13 +141,84 @@ def add_idles(armature, actions):
         bone.matrix_basis.identity()
 
 
-def flat_feet(solver, basis, turns, aims, hips):
-    """Les semelles restent à plat, pointes un peu ouvertes, quelle que soit la jambe."""
+# Cueillette : on fléchit une jambe en avant, la main droite va au sol, saisit, puis on se relève.
+# (moment, accroupissement de 0 à 1, bras tendu de 0 à 1)
+GATHER = ((0, 0, 0), (.30, .92, .55), (.42, 1, 1), (.56, 1, 1), (.70, .80, .35), (1, 0, 0))
+GATHER_FRAMES = 42
+
+
+def add_gather(armature, actions):
+    solver = Solver(armature)
+    data = armature.animation_data_create()
+    rot = lambda degrees, axis: Matrix.Rotation(math.radians(degrees), 3, axis)
+    upper, lower = solver.length("upperarm.l", "lowerarm.l"), solver.length("lowerarm.l", "wrist.l")
+    thigh, shin = solver.length("upperleg.l", "lowerleg.l"), solver.length("lowerleg.l", "foot.l")
+    up_axis = solver.rest["hips"].to_3x3().inverted()
+    calm = POSES["Idle_Calm"]
+    # Au sol : la main droite devant le pied, la gauche posée sur le genou.
+    down = {"l": (Vector((.240, -.440, .800)), Vector((.8, .6, .2))), "r": (Vector((-.080, -.640, .200)), Vector((-1, .5, .2)))}
+    action = bpy.data.actions.new("Gather")
+    action.use_fake_user = True
+    data.action = action
+    for frame in range(0, GATHER_FRAMES + 1, 2):
+        t = frame / GATHER_FRAMES
+        for (t0, a0, b0), (t1, a1, b1) in zip(GATHER, GATHER[1:]):
+            if t0 <= t <= t1:
+                u = (t - t0) / (t1 - t0)
+                u = u * u * (3 - 2 * u)
+                low, reach = a0 + (a1 - a0) * u, b0 + (b1 - b0) * u
+                break
+        hips = Vector((.034 * (1 - low), .010 + .060 * low, -.020 - .560 * low))
+        turns = {
+            "hips": rot(3.2 * (1 - low), "Y") @ rot(16 * low, "X") @ rot(8 * reach, "Z"),
+            "spine": rot(1.5 + 13 * low, "X"),
+            "chest": rot(1.5 + 15 * low, "X") @ rot(12 * reach, "Z"),
+            "head": rot(2 + 6 * low, "X") @ rot(-8 * reach, "Z"),
+        }
+        aims = {}
+        for side, sign in (("l", 1), ("r", -1)):
+            stand, pole = Vector(calm[side][0]), Vector(calm[side][1])
+            floor, bent = down[side]
+            part = low if side == "l" else .45 * low + .55 * reach
+            wrist, pole = stand.lerp(floor, part), pole.normalized().lerp(bent.normalized(), part)
+            # Le pied gauche avance, le droit recule et se lève sur la pointe.
+            ankle = Vector((sign * .135, .055 - .035 * sign - .200 * sign * low, solver.head["foot.l"].z + (.110 * low if side == "r" else 0)))
+
+            def elbow(here, at, wrist=wrist, pole=pole, side=side):
+                return f"lowerarm.{side}", bend(here, wrist, upper, lower, pole)[0]
+
+            def hand(here, at, wrist=wrist, side=side):
+                return f"wrist.{side}", wrist
+
+            def knee(here, at, ankle=ankle, side=side, sign=sign):
+                return f"lowerleg.{side}", bend(here, ankle, thigh, shin, Vector((sign * .30, -1, 0)))[0]
+
+            def foot(here, at, ankle=ankle, side=side):
+                return f"foot.{side}", ankle
+
+            aims.update({f"upperarm.{side}": elbow, f"lowerarm.{side}": hand, f"upperleg.{side}": knee, f"lowerleg.{side}": foot})
+        basis = solver.solve(turns, aims, hips)
+        flat_feet(solver, basis, turns, aims, hips, {"foot.r": 38 * low})
+        for bone in armature.pose.bones:
+            bone.rotation_mode = "QUATERNION"
+            bone.rotation_quaternion = basis[bone.name]
+            bone.keyframe_insert("rotation_quaternion", frame=frame)
+        root = armature.pose.bones["hips"]
+        root.location = up_axis @ hips
+        root.keyframe_insert("location", frame=frame)
+    actions.append(("Gather", action))
+    data.action = None
+    for bone in armature.pose.bones:
+        bone.matrix_basis.identity()
+
+
+def flat_feet(solver, basis, turns, aims, hips, raised={}):
+    """Les semelles restent à plat, pointes un peu ouvertes (raised : talon levé, en degrés)."""
     above = {}
     for bone in solver.bones:
         parent = above[bone.parent.name] if bone.parent else Matrix.Identity(3)
         rest = solver.rest[bone.name].to_3x3()
         if bone.name in ("foot.l", "foot.r"):
-            out = Matrix.Rotation(math.radians(14 if bone.name.endswith("l") else -14), 3, "Z")
+            out = Matrix.Rotation(math.radians(14 if bone.name.endswith("l") else -14), 3, "Z") @ Matrix.Rotation(math.radians(raised.get(bone.name, 0)), 3, "X")
             basis[bone.name] = (rest.inverted() @ parent.inverted() @ out @ rest).to_quaternion()
         above[bone.name] = parent @ rest @ basis[bone.name].to_matrix() @ rest.inverted()

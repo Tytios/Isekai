@@ -68,6 +68,8 @@ Ou à la main :
 | `--press=E,Down` | Développement : appuie sur ces touches l'une après l'autre |
 | `--tutorial` | Développement : commence par la formation (automatique pour une nouvelle partie lancée depuis le menu) |
 | `--fall` | Développement : ouvre le choix du retour après une défaite |
+| `--slots` | Développement : ouvre le choix des emplacements de sauvegarde au menu |
+| `--help-chance=N` | Développement : chance (en %) qu'un groupe voisin propose son aide |
 | `--probe` | Sondes de test : le jeu se contrôle seul (données, formation, menus à 4 formats d'écran, commerce, marche, combat, retour) et se ferme avec le code 1 en cas d'échec |
 | `--credits` | Développement : ouvre l'écran de crédits du menu principal |
 

@@ -66,7 +66,7 @@ public partial class CombatHud : CanvasLayer
     public sealed record CardGain(string Name, Texture2D? Art, int Gained, IReadOnlyList<XpSegment> Segments);
 
     /// <summary>Une carte de la main, déjà évaluée par le contrôleur.</summary>
-    public sealed record HandCard(CardInstance Card, int Cost, bool Playable, bool Selected, string Details, Texture2D? Art, float? Xp = null);
+    public sealed record HandCard(CardInstance Card, int Cost, bool Playable, bool Selected, string Details, Texture2D? Art, float? Xp = null, string? Text = null);
 
     /// <summary>Un ennemi dans la liste : en-tête (nom, PV), intention, et leurs images.</summary>
     public sealed record EnemyRow(Texture2D? Portrait, string Header, string Intent, Texture2D? IntentArt, Color IntentColor);
@@ -295,7 +295,7 @@ public partial class CombatHud : CanvasLayer
             button,
             entry.Art,
             $"{definition.Name.ToUpperInvariant()}{(definition.Level > 1 ? $" · NIV. {definition.Level}" : string.Empty)}",
-            $"{entry.Cost} PD{entry.Details}{(definition.ItemId is null ? string.Empty : "  ·  CEINTURE")}\n{definition.Description}",
+            $"{entry.Cost} PD{entry.Details}{(definition.ItemId is null ? string.Empty : "  ·  CEINTURE")}\n{entry.Text ?? definition.Description}",
             entry.Xp);
         if (definition.ItemId is not null)
         {

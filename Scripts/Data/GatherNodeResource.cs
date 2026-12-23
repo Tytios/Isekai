@@ -61,6 +61,14 @@ public partial class GatherNodeResource : Resource
     [Export]
     public float Scale { get; set; } = 1f;
 
+    /// <summary>Outil pris en main le temps de récolter (aucun : à la main, un genou au sol).</summary>
+    [Export]
+    public PackedScene? Tool { get; set; }
+
+    /// <summary>Couleur des éclats sous l'outil.</summary>
+    [Export]
+    public Color ChipColor { get; set; } = new(0.55f, 0.42f, 0.28f);
+
     [Export]
     public Sfx Sound { get; set; } = Sfx.Pluck;
 
