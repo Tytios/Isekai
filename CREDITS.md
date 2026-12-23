@@ -79,7 +79,9 @@ Mêmes conditions, le 23/12/2026 : icônes d'équipement, d'objets et de ressour
 cartes de consommables (`Assets/CardArt/item_*.png`), bannières `banner_*` (`Assets/Textures/Menus/`), portraits
 de l'instructrice et du soigneur (`Assets/Textures/Portraits/`), et objets 3D de `Assets/Models/Generated/gather/`
 (plantes, minerai, bûches, établi, table d'alchimie), convertis par `Tools/blender/facettes_trismega.py`.
-**Modèle et licence à confirmer** comme ci-dessus.
+**Modèle et licence à confirmer** comme ci-dessus. Toutes les illustrations de cartes (`Assets/CardArt/`) ont été
+revues ce jour-là ; celles qui étaient incohérentes (mains, armes déformées) ont été refaites de la même façon
+et remplacent les versions FLUX.2 citées plus haut.
 
 ## Polices
 
