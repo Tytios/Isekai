@@ -63,6 +63,7 @@ public partial class WorldController
         _hamlet = hamlet;
         hamlet.IsPaused = () => MenuOpen;
         hamlet.People = HamletPeople;
+        hamlet.PersonModel = id => _villagers.FirstOrDefault(v => v.Data.Id == id)?.View;
         hamlet.Interacted += OnHamletInteraction;
     }
 

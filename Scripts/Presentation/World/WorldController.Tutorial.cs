@@ -23,6 +23,7 @@ public partial class WorldController
     private static readonly Vector3[] DummyOffsets = { new(-5.4f, 0f, -4.4f), new(-7.2f, 0f, -2.2f), new(-6.6f, 0f, 0.4f) };
 
     private Tutorial _tutorial = new(TutorialStep.Done);
+    private readonly List<Node3D> _trainingDummies = new();
     private UnitView? _instructor;
     private Label3D? _instructorMark;
     private Label _objective = null!;
@@ -71,11 +72,11 @@ public partial class WorldController
     private void BuildTrainingCentre()
     {
         Vector3 start = Grid.CellToWorld(HexCoord.Zero);
-        void Place(PackedScene? scene, Vector3 offset, float scale, float yaw, float radius)
+        Node3D? Place(PackedScene? scene, Vector3 offset, float scale, float yaw, float radius)
         {
             if (scene?.Instantiate<Node3D>() is not { } view)
             {
-                return;
+                return null;
             }
 
             // Enfant de la grille : le décor disparaît avec le monde pendant un combat.
@@ -85,6 +86,7 @@ public partial class WorldController
             view.RotationDegrees = new Vector3(0f, yaw, 0f);
             Vector3 at = start + offset;
             _obstacles.Add((new Vector2(at.X, at.Z), radius));
+            return view;
         }
 
         Place(Catalog.TrainingHall, HallOffset, 7f, 180f, 0.5f);
@@ -97,7 +99,10 @@ public partial class WorldController
 
         foreach (Vector3 offset in DummyOffsets)
         {
-            Place(Catalog.TrainingDummy?.Visual?.Model, offset, 2.6f, Mathf.RadToDeg(Mathf.Atan2(-offset.X, -offset.Z)), 0.7f);
+            if (Place(Catalog.TrainingDummy?.Visual?.Model, offset, 2.6f, Mathf.RadToDeg(Mathf.Atan2(-offset.X, -offset.Z)), 0.7f) is { } dummy)
+            {
+                _trainingDummies.Add(dummy);
+            }
         }
 
         if (Catalog.Instructor is { } visual)
@@ -171,16 +176,16 @@ public partial class WorldController
         }
     }
 
-    private (string Text, System.Action Open)? TrainingOffer(Vector3 hero)
+    private Offer? TrainingOffer(Vector3 hero)
     {
         if (_instructor is not null && Flat2(_instructor.GlobalPosition - hero).Length() <= 2.8f)
         {
-            return ($"parler à {InstructorName}", TalkToInstructor);
+            return new Offer($"parler à {InstructorName}", TalkToInstructor, ContourKind.Use, _instructor);
         }
 
-        Vector3 start = Grid.CellToWorld(HexCoord.Zero);
-        return _loadout.MainHand is not null && DummyOffsets.Any(d => Flat2(start + d - hero).Length() <= 2.4f)
-            ? ("s'entraîner au mannequin", SparWithDummy)
+        Node3D? dummy = _trainingDummies.Where(d => Flat2(d.GlobalPosition - hero).Length() <= 2.4f).OrderBy(d => Flat2(d.GlobalPosition - hero).Length()).FirstOrDefault();
+        return _loadout.MainHand is not null && dummy is not null
+            ? new Offer("s'entraîner au mannequin", SparWithDummy, ContourKind.Use, dummy)
             : null;
     }
 
@@ -216,7 +221,7 @@ public partial class WorldController
                 break;
             case TutorialStep.Graduate:
                 Graduate();
-                text = "« Rends-moi ce bout de bois. Celle-ci est en acier : ébréchée, mal équilibrée, mais elle est à toi. Suis le chemin vers le sud : au hameau, la guilde a du travail. Et si tu tombes, quelqu'un te ramassera. En général. »";
+                text = $"« Rends-moi ce bout de bois. Celle-ci est en acier : ébréchée, mal équilibrée, mais elle est à toi. Suis le chemin vers le sud : au hameau, la guilde a du travail. En chemin, une bête cernée de rouge est à ta portée : {InputActions.KeyOf(InputActions.Interact)} pour l'attaquer, et de dos tu frapperas en premier. Et si tu tombes, quelqu'un te ramassera. En général. »";
                 TutorialDid(TutorialAction.Talked);
                 Hud.Flash("FORMATION TERMINÉE", "Tu es un aventurier de rang F.", 2.6);
                 break;

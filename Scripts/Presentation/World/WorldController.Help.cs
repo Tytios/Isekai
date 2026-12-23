@@ -229,13 +229,13 @@ public partial class WorldController
         fight.Count.QueueFree();
     }
 
-    private (string Text, System.Action Open)? JoinOffer(Vector3 hero)
+    private Offer? JoinOffer(Vector3 hero)
     {
         PendingFight? fight = _pendingFights
             .Where(f => Flat2(f.Count.GlobalPosition - hero).Length() <= JoinReach)
             .OrderBy(f => Flat2(f.Count.GlobalPosition - hero).Length())
             .FirstOrDefault();
-        return fight is null || !_stamina.CanEngage ? null : ($"rejoindre {fight.Party.Data.Name} contre {fight.Prey.DisplayName}", () => JoinFight(fight));
+        return fight is null || !_stamina.CanEngage ? null : new Offer($"rejoindre {fight.Party.Data.Name} contre {fight.Prey.DisplayName}", () => JoinFight(fight), ContourKind.Attack, fight.Pack.Select(m => m.View).ToArray<Node3D>());
     }
 
     /// <summary>Le héros entre dans le combat du groupe, pour ce qu'il reste de préparation.</summary>

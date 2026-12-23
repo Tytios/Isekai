@@ -234,7 +234,7 @@ public partial class WorldController : IBagHost, ICraftHost
         view.Rotation = new Vector3(0f, Mathf.PosMod((cell.Q * 1.7f) + (cell.R * 2.9f), Mathf.Tau), 0f);
         view.Scale = Vector3.One * data.Scale;
         view.Visible = false;
-        // Petit losange Or, visible de près seulement : on repère la plante dans l'herbe sans cocher toute la carte.
+        // Petit losange Or, un peu plus loin que le contour, qui prend le relais de près.
         view.AddChild(new Label3D
         {
             Text = "◆",
@@ -245,7 +245,8 @@ public partial class WorldController : IBagHost, ICraftHost
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             Position = Vector3.Up * (1.5f / data.Scale),
             Scale = Vector3.One / data.Scale,
-            VisibilityRangeEnd = 26f,
+            VisibilityRangeBegin = ContourReach,
+            VisibilityRangeEnd = 28f,
         });
         _gatherSpots[cell] = new GatherSpot(data, view);
     }
@@ -286,7 +287,7 @@ public partial class WorldController : IBagHost, ICraftHost
         }
     }
 
-    private (string Text, System.Action Open)? GatherOffer(Vector3 hero)
+    private Offer? GatherOffer(Vector3 hero)
     {
         float Gap(GatherSpot spot) => Flat2(spot.View.GlobalPosition - hero).Length();
         if (_gatherSpots.Where(s => s.Value.View.Visible && Gap(s.Value) <= GatherReach).OrderBy(s => Gap(s.Value)).Select(s => ((HexCoord, GatherSpot)?)(s.Key, s.Value)).FirstOrDefault() is not (HexCoord cell, GatherSpot nearest))
@@ -295,7 +296,7 @@ public partial class WorldController : IBagHost, ICraftHost
         }
 
         bool known = _crafts.Level(nearest.Data.Profession) >= nearest.Data.MinLevel;
-        return (known ? nearest.Data.Prompt : nearest.Data.UnknownPrompt, () => Gather(cell, nearest));
+        return new Offer(known ? nearest.Data.Prompt : nearest.Data.UnknownPrompt, () => Gather(cell, nearest), ContourKind.Collect, nearest.View);
     }
 
     private async void Gather(HexCoord cell, GatherSpot spot)

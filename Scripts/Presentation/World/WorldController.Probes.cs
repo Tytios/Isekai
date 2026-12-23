@@ -144,6 +144,7 @@ public partial class WorldController
             _heroView.SnapTo(_instructor!.GlobalPosition + Vector3.Back * 1.6f);
             RefreshOffer();
             Probe(_offer?.Text.Contains(InstructorName, StringComparison.Ordinal) == true, "l'instructrice ne propose pas de parler");
+            Probe(_contour.Count > 0, "aucun contour près de l'instructrice");
             _offer?.Open();
             await Frames(2);
             _choiceMenu.Close();

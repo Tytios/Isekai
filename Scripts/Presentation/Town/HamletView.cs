@@ -45,6 +45,14 @@ public partial class HamletView : Node3D
     private TownInteraction? _offered;
     private Label _prompt = null!;
 
+    private readonly Contour _contour = new();
+
+    /// <summary>Le modèle à souligner pour chaque interaction fixe (étal, panneau, enclume…).</summary>
+    private readonly Dictionary<TownInteraction, Node3D> _models = new();
+
+    /// <summary>Le modèle d'un habitant, d'après son identifiant.</summary>
+    public Func<string, Node3D?> PersonModel { get; set; } = _ => null;
+
     /// <summary>Le héros a choisi une interaction (touche E, ou arrivée après un clic).</summary>
     public event Action<TownInteraction>? Interacted;
 
@@ -67,12 +75,17 @@ public partial class HamletView : Node3D
         foreach (Node3D marker in GetNode("Interactions").GetChildren().OfType<Node3D>())
         {
             string kind = marker.GetMeta("kind", "menu").AsString();
-            _fixed.Add(new TownInteraction(
+            var interaction = new TownInteraction(
                 kind == "menu" ? marker.GetMeta("tab", 0).AsInt32().ToString(System.Globalization.CultureInfo.InvariantCulture) : marker.Name.ToString(),
                 kind == "leave" ? TownInteractionKind.Leave : TownInteractionKind.OpenMenu,
                 marker.GetMeta("prompt", marker.Name.ToString()).AsString(),
                 Flat(marker.Position),
-                2.2f));
+                2.2f);
+            _fixed.Add(interaction);
+            if (GetNode("Buildings").GetChildren().OfType<Node3D>().MinBy(b => b.Position.DistanceTo(marker.Position)) is { } model)
+            {
+                _models[interaction] = model;
+            }
         }
 
         FadeNearCamera();
@@ -162,6 +175,7 @@ public partial class HamletView : Node3D
         _pending = null;
         _offered = null;
         _prompt.Visible = false;
+        _contour.Clear();
         _rig.InteractKeyTaken = false;
     }
 
@@ -228,6 +242,7 @@ public partial class HamletView : Node3D
         if (IsPaused())
         {
             _prompt.Visible = false;
+            _contour.Clear();
             return;
         }
 
@@ -243,6 +258,23 @@ public partial class HamletView : Node3D
         {
             _prompt.Text = $"{InputActions.KeyOf(InputActions.Interact)} : {_offered.Prompt.ToUpperInvariant()}";
         }
+
+        RefreshContours();
+    }
+
+    /// <summary>Trait fin sur ce qui est proche, épais sur ce que la touche « interagir » ouvrira.</summary>
+    private void RefreshContours()
+    {
+        var wanted = new Dictionary<Node3D, (ContourKind Kind, bool Strong)>();
+        foreach (TownInteraction near in AllInteractions().Where(i => Vec2.Distance(HeroGround, i.Position) <= 7f).OrderBy(i => i == _offered))
+        {
+            if ((near.Kind == TownInteractionKind.Talk ? PersonModel(near.Id) : _models.GetValueOrDefault(near)) is { } model)
+            {
+                wanted[model] = (ContourKind.Use, near == _offered);
+            }
+        }
+
+        _contour.Show(wanted);
     }
 
     private Vec2 HeroGround => GroundOf(_hero);

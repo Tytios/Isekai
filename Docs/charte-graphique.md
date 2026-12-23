@@ -123,3 +123,10 @@ tout de suite.
 - **Animations des humains (23/12/2026)** : tout le corps doit vivre. En marche et en course, bassin et épaules
   tournent en sens opposés ; jamais un buste figé sur des jambes qui bougent. Trois allures (marche, course,
   sprint), transférées par `Tools/blender/allures.py`.
+
+### 6.1 Contour des objets interactifs (23/12/2026, demandé par l'auteur)
+
+- Un trait souligne la silhouette de tout ce avec quoi on peut interagir : **Or** pour ce qui se ramasse, **Halo** pour les gens, le feu, les étals et les panneaux, **Braise** pour un monstre à portée d'attaque.
+- **Fin** (2 px) à proximité ; **épais et animé** (4 px) sur l'objet que la touche « interagir » vise. Un seul objet (ou groupe) épais à la fois.
+- L'épaisseur est en pixels : la même de près et de loin. Plus loin que le contour, un losange Or signale les ressources.
+- Code : `Contour.cs` et `Assets/Shaders/contour.gdshader`.

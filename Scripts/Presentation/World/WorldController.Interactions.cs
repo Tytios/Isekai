@@ -20,10 +20,17 @@ public partial class WorldController
     /// <summary>D'aussi près, « attaquer » lance le combat sans qu'il faille se coller au monstre.</summary>
     private const float AttackReach = 7f;
 
+    /// <summary>D'aussi loin, un contour signale ce qu'on peut ramasser ou utiliser.</summary>
+    private const float ContourReach = 14f;
+
+    /// <summary>Ce que fait la touche « interagir » à cet instant, et sur quoi.</summary>
+    private sealed record Offer(string Text, System.Action Open, ContourKind Kind, params Node3D[] Targets);
+
+    private readonly Contour _contour = new();
     private ChoiceMenu _choiceMenu = null!;
     private DeathScreen _deathScreen = null!;
     private Label _worldPrompt = null!;
-    private (string Text, System.Action Open)? _offer;
+    private Offer? _offer;
 
     private void SetUpInteractions()
     {
@@ -56,9 +63,49 @@ public partial class WorldController
         _worldPrompt.Text = _offer is { } offer ? $"{InputActions.KeyOf(InputActions.Interact)} : {offer.Text.ToUpperInvariant()}" : string.Empty;
         // E sert alors à interagir : la caméra ne tourne plus sur cette touche.
         CameraRig.InteractKeyTaken = _offer is not null;
+        RefreshContours();
     }
 
-    private (string Text, System.Action Open)? FindOffer()
+    /// <summary>Souligne ce qui est à portée de regard, et plus fort ce sur quoi la touche agira.</summary>
+    private void RefreshContours()
+    {
+        var wanted = new Dictionary<Node3D, (ContourKind Kind, bool Strong)>();
+        if (_combat is null && !InHamlet)
+        {
+            Vector3 hero = _heroView.GlobalPosition;
+            void Near(Node3D? node, ContourKind kind)
+            {
+                if (node is not null && node.Visible && Flat2(node.GlobalPosition - hero).Length() <= ContourReach)
+                {
+                    wanted[node] = (kind, false);
+                }
+            }
+
+            foreach (GatherSpot spot in _gatherSpots.Values)
+            {
+                Near(spot.View, ContourKind.Collect);
+            }
+
+            Near(_campfire, ContourKind.Use);
+            Near(_instructor, ContourKind.Use);
+            if (_loadout.MainHand is not null)
+            {
+                _trainingDummies.ForEach(d => Near(d, ContourKind.Use));
+            }
+
+            if (_offer is { } offer)
+            {
+                foreach (Node3D target in offer.Targets)
+                {
+                    wanted[target] = (offer.Kind, true);
+                }
+            }
+        }
+
+        _contour.Show(wanted);
+    }
+
+    private Offer? FindOffer()
     {
         Vector3 hero = _heroView.GlobalPosition;
         float Gap(Vector3 point) => new Vector2(point.X - hero.X, point.Z - hero.Z).Length();
@@ -78,12 +125,12 @@ public partial class WorldController
             .FirstOrDefault();
         if (party is not null && !(Escorts(party) && HeroMoving))
         {
-            return ($"parler à {party.Data.Name}", () => OpenPartyMenu(party));
+            return new Offer($"parler à {party.Data.Name}", () => OpenPartyMenu(party), ContourKind.Use, party.Members.Select(m => m.View).ToArray<Node3D>());
         }
 
         if (Gap(Grid.CellToWorld(_camp)) <= CampObstacleRadius + 2f)
         {
-            return ("s'arrêter au feu de camp", OpenCamp);
+            return new Offer("s'arrêter au feu de camp", OpenCamp, ContourKind.Use, _campfire);
         }
 
         if (GatherOffer(hero) is { } harvest)
@@ -95,7 +142,7 @@ public partial class WorldController
             .Where(m => m.View.Visible && !m.Busy && m.Cell.DistanceTo(_heroCell) <= 2)
             .OrderBy(m => Gap(m.View.GlobalPosition))
             .FirstOrDefault();
-        return prey is null || InCampZone(_heroCell) ? null : (AttackText(prey), () => Attack(prey));
+        return prey is null || InCampZone(_heroCell) ? null : new Offer(AttackText(prey), () => Attack(prey), ContourKind.Attack, prey.View);
     }
 
     /// <summary>Marche jusqu'au groupe, puis engage la conversation.</summary>
