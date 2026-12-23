@@ -1227,10 +1227,12 @@ public partial class CombatController : Node
         _hud.SetHand(cards, interactive);
     }
 
+    private bool _furyAnnounced;
+
     /// <summary>Texte de la carte en main, avec l'apport de l'arme : le bâton se lit sur chaque sort.</summary>
     private string? HandText(CardDefinition definition)
         => _cardData.TryGetValue(definition, out CardResource? data) && !definition.IsDead
-            ? data.Describe(definition.Level, _hero.Power + (definition.IsMagic ? _hero.SpellPower : _hero.WeaponPower))
+            ? data.Describe(definition.Level, _session.Fury + _hero.Power + (definition.IsMagic ? _hero.SpellPower : _hero.WeaponPower))
             : null;
 
     private void RefreshEnemies()
@@ -1435,7 +1437,13 @@ public partial class CombatController : Node
 
         On<TurnStartedEvent>(e =>
         {
-            _hud.SetBanner($"TOUR {e.Round}   ·   {e.Combatant.Name.ToUpperInvariant()}");
+            _hud.SetBanner($"TOUR {e.Round}   ·   {e.Combatant.Name.ToUpperInvariant()}{(_session.Fury > 0 ? $"   ·   ACHARNEMENT +{_session.Fury}" : string.Empty)}");
+            if (_session.Fury > 0 && !_furyAnnounced)
+            {
+                _furyAnnounced = true;
+                _hud.Flash("ACHARNEMENT", "Le combat s'éternise : à chaque tour, tous les coups font plus mal.", 2.2);
+            }
+
             RefreshInitiative(e.Combatant);
             return Task.CompletedTask;
         });

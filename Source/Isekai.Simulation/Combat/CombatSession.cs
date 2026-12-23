@@ -73,6 +73,9 @@ public sealed class CombatSession
     /// <summary>Numéro du tour de table (1 au départ).</summary>
     public int Round { get; private set; }
 
+    /// <summary>Dégâts ajoutés à toutes les attaques quand le combat s'éternise (0 avant).</summary>
+    public int Fury => Math.Max(0, Round - Rules.FuryAfterRound) * Rules.FuryPerRound;
+
     public CombatOutcome Outcome { get; private set; } = CombatOutcome.Ongoing;
 
     /// <summary>
@@ -206,7 +209,7 @@ public sealed class CombatSession
     /// <summary>Dégâts qu'infligerait une attaque de base <paramref name="amount"/>, moral, équipement et hauteur compris, avant parade et hors coup critique.</summary>
     /// <remarks>La carte jouée compte : la magie suit la puissance magique, le reste celle de l'arme.</remarks>
     public int PreviewDamage(Combatant source, Combatant target, int amount, CardDefinition? card = null)
-        => Math.Max(1, (int)MathF.Round((amount + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.WeaponPower) + HeightBonus(source.Position, target.Position)) * (1f + MoraleOf(source))) - target.Armor);
+        => Math.Max(1, (int)MathF.Round((amount + Fury + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.WeaponPower) + HeightBonus(source.Position, target.Position)) * (1f + MoraleOf(source))) - target.Armor);
 
     /// <summary>Niveau de hauteur d'une case (0 hors carte).</summary>
     public int HeightOf(HexCoord cell) => Arena.TryGet(cell, out HexCell content) ? content.Height : 0;

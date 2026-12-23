@@ -17,6 +17,13 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "1,4,0.1")]
     public float CritMultiplier { get; set; } = 1.5f;
 
+    /// <summary>Tour après lequel toutes les attaques se renforcent à chaque tour (aucun combat sans fin).</summary>
+    [Export(PropertyHint.Range, "3,50")]
+    public int FuryAfterRound { get; set; } = 8;
+
+    [Export(PropertyHint.Range, "1,10")]
+    public int FuryPerRound { get; set; } = 2;
+
     [Export(PropertyHint.Range, "0,0.2,0.01")]
     public float MoralePerLevel { get; set; } = 0.05f;
 
@@ -151,6 +158,8 @@ public partial class CombatRulesResource : Resource
     {
         HandSize = HandSize,
         CritMultiplier = CritMultiplier,
+        FuryAfterRound = FuryAfterRound,
+        FuryPerRound = FuryPerRound,
         StepsPerDecisionPoint = StepsPerDecisionPoint,
         MoralePerLevel = MoralePerLevel,
         MoraleCap = MoraleCap,

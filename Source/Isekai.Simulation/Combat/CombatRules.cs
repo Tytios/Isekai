@@ -11,6 +11,15 @@ public sealed record CombatRules
     /// <summary>Dégâts d'un coup critique, par rapport à un coup normal.</summary>
     public float CritMultiplier { get; init; } = 1.5f;
 
+    /// <summary>
+    /// Acharnement : passé ce tour, chaque attaque gagne <see cref="FuryPerRound"/> dégâts de plus par tour. Sans cela, deux
+    /// combattants qui parent plus qu'ils ne frappent ne finiraient jamais.
+    /// </summary>
+    public int FuryAfterRound { get; init; } = 8;
+
+    /// <summary>Dégâts gagnés à chaque tour d'acharnement.</summary>
+    public int FuryPerRound { get; init; } = 2;
+
     /// <summary>Taille de la main (§7.1).</summary>
     public int HandSize { get; init; } = 6;
 

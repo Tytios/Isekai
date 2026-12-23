@@ -145,6 +145,7 @@ Ce sont les attaques, sorts et techniques utilisables en combat.
 - **Main gauche** : bouclier, seconde dague (+10 % de critique, Lames jumelles, Garde de main gauche) ou grimoire (trois sorts), au choix. Deux dagues partagent la même famille : pas de limite de 3 cartes entre elles.
 - **Coup critique** : dégâts × 1,5, tiré coup par coup. Le fantôme du tour ne le promet jamais : c'est une bonne surprise.
 - Chaque arme a son enchaînement de base, et un second qui se débloque au niveau 2 d'une carte.
+- **Acharnement** : après le tour 8, toutes les attaques gagnent 2 dégâts de plus à chaque tour, dans les deux camps. Deux combattants qui parent plus qu'ils ne frappent finissent donc par se départager (`FuryAfterRound`, `FuryPerRound`).
 - En combat, la carte affiche les dégâts réels, arme comprise.
 - Les nouvelles armes s'achètent au hameau ou se forgent avec le butin des nouvelles espèces.
 

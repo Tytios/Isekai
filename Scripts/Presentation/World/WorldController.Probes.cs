@@ -228,7 +228,7 @@ public partial class WorldController
         {
             bool accept = round == 1;
             await ToSignal(GetTree().CreateTimer(1.6), SceneTreeTimer.SignalName.Timeout);
-            WorldMonster? foe = _monsters.FirstOrDefault(m => !m.Busy && m.Data.Id != "training_dummy" && !InCampZone(m.Cell));
+            WorldMonster? foe = _monsters.FirstOrDefault(m => !m.Busy && m.Data.Id != "training_dummy" && !InCampZone(m.Cell) && CellBeside(m) is not null);
             WorldParty? party = _parties.FirstOrDefault(p => !p.Busy && p.Members.Count > 0);
             if (foe is null || party is null)
             {
@@ -236,7 +236,7 @@ public partial class WorldController
                 return;
             }
 
-            _heroCell = foe.Cell.Neighbors().First(c => _map.IsWalkable(c) && !InCampZone(c));
+            _heroCell = CellBeside(foe)!.Value;
             party.Cell = _heroCell;
             party.Members.ForEach(m => m.Hp = m.Data.MaxHp);
             Probe(TryEngage(heroHasInitiative: true, foe), "le combat ne s'engage pas (entraide)");
@@ -379,15 +379,15 @@ public partial class WorldController
             Probe(weapons.All(id => Held.Any(w => w.Id == id)), $"{name} : pas en main");
             Probe(_progress.Deck.Any(id => Held.Any(w => w.Cards.Any(c => c.Id == id))), $"{name} : aucune carte dans le deck");
             // Un combat précédent a pu l'emporter : on en remet un.
-            WorldMonster? foe = _monsters.FirstOrDefault(m => m.Data.Id == foeId && !m.Busy);
+            WorldMonster? foe = _monsters.FirstOrDefault(m => m.Data.Id == foeId && !m.Busy && CellBeside(m) is not null);
             if (foe is null)
             {
-                HexCoord free = Isekai.Simulation.Hex.HexCoord.Range(_heroCell, 6).First(c => c != _heroCell && _map.IsWalkable(c) && !InCampZone(c) && _monsters.All(m => m.Cell != c));
+                HexCoord free = Isekai.Simulation.Hex.HexCoord.Range(_heroCell, 6).First(c => c != _heroCell && _map.IsWalkable(c) && !InCampZone(c) && _monsters.All(m => m.Cell != c) && c.Neighbors().Any(n => _map.IsWalkable(n) && !InCampZone(n)));
                 SpawnMonster(Bestiary.First(m => m.Id == foeId), free);
-                foe = _monsters.First(m => m.Data.Id == foeId && !m.Busy);
+                foe = _monsters.First(m => m.Data.Id == foeId && !m.Busy && CellBeside(m) is not null);
             }
 
-            _heroCell = foe.Cell.Neighbors().First(c => _map.IsWalkable(c) && !InCampZone(c));
+            _heroCell = CellBeside(foe)!.Value;
             _heroView.SnapTo(Grid.CellToWorld(_heroCell));
             Probe(TryEngage(heroHasInitiative: true, foe), $"{name} : le combat contre {foeId} ne s'engage pas");
             if (_combat?.Session is not { } session)
@@ -397,10 +397,14 @@ public partial class WorldController
 
             int played = 0;
             session.Events.Subscribe<CardPlayedEvent>(e => played += e.Source.Team == Team.Players ? 1 : 0);
-            await PlayFight(25);
+            await PlayFight(40);
             Probe(session.IsOver && played > 0, $"{name} : {played} carte(s) jouée(s), combat {(session.IsOver ? "fini" : "inachevé")}");
         }
     }
+
+    /// <summary>Où poser le héros pour attaquer ce monstre. Aucune case s'il est collé au camp : le monde bouge, ça arrive.</summary>
+    private HexCoord? CellBeside(WorldMonster monster)
+        => monster.Cell.Neighbors().Where(c => _map.IsWalkable(c) && !InCampZone(c)).Cast<HexCoord?>().FirstOrDefault();
 
     private static IEnumerable<string> ResourcesIn(string folder)
         => DirAccess.GetFilesAt(folder).Where(f => f.EndsWith(".tres", StringComparison.Ordinal)).Select(f => $"{folder}/{f}")
@@ -495,14 +499,14 @@ public partial class WorldController
     /// <summary>Un combat mené par l'IA des deux côtés : il finit, et aucun monstre ne tourne en rond.</summary>
     private async Task ProbeCombat()
     {
-        WorldMonster? foe = _monsters.FirstOrDefault(m => m.Data.Id == "wolf");
+        WorldMonster? foe = _monsters.FirstOrDefault(m => m.Data.Id == "wolf" && CellBeside(m) is not null);
         Probe(foe is not null, "aucun loup dans la zone");
         if (foe is null)
         {
             return;
         }
 
-        _heroCell = foe.Cell.Neighbors().First(c => _map.IsWalkable(c) && !InCampZone(c));
+        _heroCell = CellBeside(foe)!.Value;
         _heroView.SnapTo(Grid.CellToWorld(_heroCell));
         Probe(TryEngage(heroHasInitiative: true, foe) || _combat is not null, "le combat ne s'engage pas");
         if (_combat?.Session is not { } session)

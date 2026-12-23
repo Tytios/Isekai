@@ -133,6 +133,24 @@ public class WeaponStyleTests
         Assert.Equal((15, 15), (a.Hp, b.Hp));
     }
 
+    [Fact]
+    public void AFightWhereBothSidesOutblockEachOther_StillEnds()
+    {
+        var poke = new CardDefinition { Id = "poke", Name = "Piqûre", Cost = 5, Effects = new ICardEffect[] { new DamageEffect(2) } };
+        var wall = new CardDefinition { Id = "wall", Name = "Mur", Cost = 5, Kind = CardKind.Skill, Targeting = CardTargeting.Self, Effects = new ICardEffect[] { new BlockEffect(6) } };
+        Combatant a = Fighter(HexCoord.Zero, new[] { poke, wall }, ai: new AiProfile { SeeksContact = true });
+        Combatant b = new(2, "Garde", "guard", Team.Monsters, 1, 30, 10, new HexCoord(1, 0), new[] { poke, wall }, new SeededRandom(2), new AiProfile { SeeksContact = true });
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), a, b);
+
+        for (int turn = 0; turn < 100 && !combat.IsOver; turn++)
+        {
+            MonsterBrain.PlayTurn(combat, combat.Current!);
+        }
+
+        Assert.True(combat.IsOver);
+        Assert.True(combat.Round > combat.Rules.FuryAfterRound);
+    }
+
     private static readonly WeaponDefinition Sword = new("sword", "Épée", "sword", EquipSlot.MainHand, false, new[] { "s" });
     private static readonly WeaponDefinition Dagger = new("dagger", "Dague", "dagger", EquipSlot.MainHand, false, new[] { "d" });
     private static readonly WeaponDefinition LeftDagger = new("left", "Dague de main gauche", "dagger", EquipSlot.OffHand, false, new[] { "l" });
