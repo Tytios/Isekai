@@ -392,6 +392,13 @@ metadata/kind = "menu"
 metadata/tab = 2
 metadata/prompt = "entrer à l'auberge"
 
+[node name="Workshop" type="Marker3D" parent="Interactions"]
+position = Vector3(-9.6, 0, -6.6)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "menu"
+metadata/tab = 5
+metadata/prompt = "travailler à l'atelier"
+
 [node name="Training" type="Marker3D" parent="Interactions"]
 position = Vector3(-8.0, 0, -14.4)
 rotation_degrees = Vector3(0, 0, 0)

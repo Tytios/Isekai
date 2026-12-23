@@ -346,7 +346,8 @@ public partial class WorldController
 
         if (report.Fell)
         {
-            int lost = DeathPenalty.Apply(_purse);
+            int lost = Mathf.FloorToInt(_purse.Gold * Isekai.Simulation.Town.DeathReturn.HamletLoss);
+            _purse.TrySpend(lost);
             _heroCell = Village is not null ? _village : HexCoord.Zero;
             _heroView.SnapTo(Grid.CellToWorld(_heroCell));
             CameraRig.SnapTo(_heroView.GlobalPosition);

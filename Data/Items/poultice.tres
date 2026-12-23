@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/poultice.png" id="art"]
+[ext_resource type="Resource" path="res://Data/Cards/item_poultice.tres" id="card"]
+
+[resource]
+script = ExtResource("script")
+Id = "poultice"
+Name = "Cataplasme"
+Description = "Une pâte d’herbe vitale. En combat, retire une carte de statut."
+Icon = ExtResource("art")
+Price = 4
+BuyPrice = 10
+CombatCard = ExtResource("card")

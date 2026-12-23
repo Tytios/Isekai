@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GatherNodeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/glow_flower.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "mist_flower"
+Prompt = "cueillir une fleur de brume"
+UnknownPrompt = "cueillir une plante inconnue"
+Profession = 2
+MinLevel = 3
+ItemId = "mist_flower"
+UnknownItemId = "unknown_plant"
+Min = 1
+Max = 1
+Xp = 6
+Feature = 0
+Rarity = 40
+RegrowSeconds = 1200
+Model = ExtResource("model")
+Scale = 1.0
+Sound = 12

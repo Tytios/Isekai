@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/novice_gloves.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "novice_gloves"
+Name = "Mitaines de travail"
+Description = "Pour ne pas se couper en cueillant."
+Icon = ExtResource("art")
+Price = 1
+BuyPrice = 4
+Gear = 5
+DailyStock = 1
+MaxHp = 1

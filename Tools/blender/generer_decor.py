@@ -867,6 +867,43 @@ def training_dummy():
     return b.finish("training_dummy")
 
 
+def training_hall():
+    """Centre de formation : halle ouverte sur la cour (+Y), corps de logis au fond, râteliers et bannières."""
+    b = Builder()
+    # Logis fermé au fond.
+    timber_walls(b, -0.75, -0.55, 0.75, -0.05, 0.0, 0.5, 1)
+    door(b, 0.0, -0.05, w=0.24, h=0.36)
+    for x in (-0.45, 0.45):
+        window(b, x, -0.05, 0.28, lit=True)
+    # Préau : quatre poteaux sur dés de pierre, poutre de façade et jambes de force.
+    for x in (-0.72, -0.27, 0.27, 0.72):
+        box(b, x - 0.045, 0.45, 0, x + 0.045, 0.54, 0.07, "pierre")
+        box(b, x - 0.028, 0.467, 0.07, x + 0.028, 0.523, 0.5, "colombage")
+    box(b, -0.78, 0.46, 0.5, 0.78, 0.53, 0.56, "colombage")
+    box(b, -0.78, -0.58, 0.5, 0.78, 0.53, 0.505, "bois")
+    gable_roof(b, -0.75, 0.75, 0.56, 0.54, 0.42, "ardoise", gable_mat="bois")
+    # Estrade de bois sous le préau.
+    box(b, -0.8, -0.05, 0, 0.8, 0.6, 0.025, "bois")
+    # Bannières aux deux poteaux du centre.
+    for x in (-0.5, 0.5):
+        box(b, x - 0.09, 0.532, 0.16, x + 0.09, 0.542, 0.47, "toile_rouge")
+        box(b, x - 0.03, 0.541, 0.28, x + 0.03, 0.548, 0.36, "or")
+    # Râtelier d'épées de bois, contre le mur.
+    box(b, 0.62, 0.0, 0.025, 0.7, 0.36, 0.06, "colombage")
+    box(b, 0.64, 0.0, 0.2, 0.68, 0.36, 0.22, "colombage")
+    for k in range(5):
+        y = 0.04 + k * 0.07
+        box(b, 0.65, y - 0.008, 0.06, 0.665, y + 0.008, 0.33, "bois")
+        box(b, 0.64, y - 0.025, 0.11, 0.675, y + 0.025, 0.125, "metal")
+    # Cheminée, tonneau et bottes de paille.
+    box(b, -0.62, -0.4, 0.5, -0.46, -0.24, 1.1, "pierre")
+    cylinder(b, -0.68, 0.12, 0.025, 0.17, 0.06, "bois", segments=8)
+    cylinder(b, -0.68, 0.12, 0.08, 0.1, 0.063, "metal", segments=8)
+    box(b, -0.98, -0.2, 0, -0.8, 0.02, 0.13, "chaume")
+    box(b, -0.95, -0.15, 0.13, -0.82, 0.0, 0.23, "chaume")
+    return b.finish("training_hall")
+
+
 def gate():
     """Porche d'entrée du hameau : deux piliers de pierre, linteau de bois, enseigne."""
     b = Builder()
@@ -1117,7 +1154,7 @@ def build_village(out):
     for build, name in ((lambda: house("home_a", 0.78, 0.8, 0.46, 0.34, "tuile_toit", seed=1), "home_a"),
                         (lambda: house("home_b", 0.86, 0.9, 0.78, 0.4, "ardoise", floors=2, lit=True, seed=2), "home_b"),
                         (tavern, "tavern"), (church, "church"), (well, "well"), (market, "market"),
-                        (blacksmith, "blacksmith"), (notice_board, "notice_board"), (training_dummy, "training_dummy"),
+                        (blacksmith, "blacksmith"), (notice_board, "notice_board"), (training_dummy, "training_dummy"), (training_hall, "training_hall"),
                         (gate, "gate"), (fence, "fence"), (lamp_post, "lamp_post"), (torch, "torch")):
         clear_scene()
         export(build(), os.path.join(folder, name + ".glb"))
@@ -1125,6 +1162,9 @@ def build_village(out):
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if argv[:1] == ["--village"]:  # seulement les bâtiments du village
+        build_village(os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "Models", "Generated"))
+        return
     out = argv[0] if argv else os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "Models", "Generated")
     build_tiles(out)
     build_nature(out)

@@ -29,9 +29,9 @@ public partial class WorldController
     {
         _bagMenu = new BagMenu { Name = "BagMenu" };
         AddChild(_bagMenu);
-        _bagMenu.ShowHero(Hero.Visual!, WornItems);
         _bagMenu.Closed += () =>
         {
+            CheckDressed();
             RefreshExplorationHud();
             SaveNow();
         };
@@ -40,7 +40,7 @@ public partial class WorldController
     private void OpenBag()
     {
         StopWalking();
-        _bagMenu.Open(_inventory, _itemsById, UseItem, () => $"PV {_heroHp} / {MaxHeroHp}   ·   ENDURANCE {_stamina.Current} / {_stamina.Max}   ·   {_purse.Gold} COURONNES", BagWeapons, EquipWeapon, UnequipOffHand);
+        _bagMenu.Open(this);
     }
 
     /// <summary>Utilise un objet du sac ; renvoie le message à afficher, ou <c>null</c> si refusé.</summary>
@@ -49,6 +49,11 @@ public partial class WorldController
         if (!_itemsById.TryGetValue(itemId, out ItemResource? item))
         {
             return null;
+        }
+
+        if (item.TeachesRecipe)
+        {
+            return StudyRareRecipe(itemId);
         }
 
         HexCoord? campSpot = CampSpotNearHero();

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/bandage.png" id="art"]
+[ext_resource type="Resource" path="res://Data/Cards/item_bandage.tres" id="card"]
+
+[resource]
+script = ExtResource("script")
+Id = "bandage"
+Name = "Bandage"
+Description = "Une bande propre. Rend 6 PV, en combat comme en chemin."
+Icon = ExtResource("art")
+Price = 2
+BuyPrice = 6
+CombatCard = ExtResource("card")
+HealHp = 6
+DailyStock = 5

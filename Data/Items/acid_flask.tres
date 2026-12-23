@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/acid_flask.png" id="art"]
+[ext_resource type="Resource" path="res://Data/Cards/item_acid.tres" id="card"]
+
+[resource]
+script = ExtResource("script")
+Id = "acid_flask"
+Name = "Fiole acide"
+Description = "À lancer, jamais à boire."
+Icon = ExtResource("art")
+Price = 7
+BuyPrice = 18
+CombatCard = ExtResource("card")
+DailyStock = 2

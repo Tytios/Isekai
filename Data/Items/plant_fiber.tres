@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/plant_fiber.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "plant_fiber"
+Name = "Fibre végétale"
+Description = "De quoi tresser une bande ou une corde."
+Icon = ExtResource("art")
+Price = 1
+BuyPrice = 0

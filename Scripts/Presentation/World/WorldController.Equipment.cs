@@ -22,7 +22,7 @@ public partial class WorldController
     /// <summary>Armes connues (celles du héros et celles du marchand), leurs cartes et les hybrides.</summary>
     private void SetUpEquipment()
     {
-        IEnumerable<WeaponResource> known = Hero.Weapons.Concat(Village?.WeaponStock ?? new Godot.Collections.Array<WeaponResource>());
+        IEnumerable<WeaponResource> known = Hero.Weapons.Concat(Catalog.Weapons).Concat(Village?.WeaponStock ?? new Godot.Collections.Array<WeaponResource>());
         foreach (WeaponResource weapon in known)
         {
             _weaponsById[weapon.Id] = weapon;
@@ -50,7 +50,12 @@ public partial class WorldController
     /// <summary>Reprend l'équipement sauvegardé (les anciennes sauvegardes gardent celui de départ).</summary>
     private void LoadEquipment(HeroSave save)
     {
-        if (save.Weapons is { Count: > 0 } owned)
+        if (save.Tutorial is not (null or TutorialStep.Done))
+        {
+            // En pleine formation, le héros peut ne posséder encore aucune arme.
+            _loadout = NewLoadout(save.Weapons ?? new List<string>(), save.MainHand, save.OffHand);
+        }
+        else if (save.Weapons is { Count: > 0 } owned)
         {
             _loadout = NewLoadout(owned, save.MainHand ?? Hero.MainHand?.Id, save.OffHand);
         }
@@ -99,13 +104,6 @@ public partial class WorldController
             : $"Tu portes : {weapon.Name}.";
     }
 
-    /// <summary>Armes possédées, pour le sac.</summary>
-    private IReadOnlyList<BagWeapon> BagWeapons()
-        => _loadout.OwnedWeapons
-            .Where(w => _weaponsById.ContainsKey(w.Id))
-            .Select(w => new BagWeapon(w.Id, w.Name, _weaponsById[w.Id].Description, _weaponsById[w.Id].Icon, w == _loadout.MainHand || w == _loadout.OffHand, w.Slot == EquipSlot.OffHand))
-            .ToList();
-
     /// <summary>Range le bouclier.</summary>
     private string UnequipOffHand()
     {
@@ -127,16 +125,24 @@ public partial class WorldController
             return null;
         }
 
-        _loadout.Acquire(weaponId);
-        foreach (CardResource card in weapon.Cards)
-        {
-            _progress.TryAddToCollection(card.Id);
-        }
-
+        GainWeapon(weapon);
         Log.Info(LogCategory, $"Arme achetée : {weaponId}.");
         SaveNow();
         return $"{weapon.Name} acheté(e). Porte-le depuis le sac (touche {InputActions.KeyOf(InputActions.Bag)}), puis compose ton deck au feu de camp.";
     }
+
+    /// <summary>L'arme et ses cartes rejoignent ce que possède le héros.</summary>
+    private void GainWeapon(WeaponResource weapon)
+    {
+        _loadout.Acquire(weapon.Id);
+        foreach (CardResource card in weapon.Cards)
+        {
+            _progress.TryAddToCollection(card.Id);
+        }
+    }
+
+    /// <summary>Dégâts en plus (ou en moins) de l'arme en main : une lame émoussée frappe moins fort.</summary>
+    private int HeldPower => _loadout.MainHand is { } main && _weaponsById.TryGetValue(main.Id, out WeaponResource? held) ? held.Power : 0;
 
     /// <summary>Cartes hybrides débloquées par ce combat (§6) ; elles rejoignent la collection.</summary>
     private IEnumerable<string> UnlockHybrids()

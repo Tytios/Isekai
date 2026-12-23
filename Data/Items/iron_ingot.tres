@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/iron_ingot.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "iron_ingot"
+Name = "Lingot de fer"
+Description = "Du métal prêt pour l’enclume."
+Icon = ExtResource("art")
+Price = 9
+BuyPrice = 0

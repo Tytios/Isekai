@@ -81,6 +81,21 @@ public sealed record HeroSave
     /// <summary>Enchaînements cachés déjà réussis (§7.11). Absent des anciennes sauvegardes : aucun.</summary>
     public List<string> DiscoveredCombos { get; init; } = new();
 
+    /// <summary>Pièces portées, par emplacement. Absent des anciennes sauvegardes : <c>null</c>, la tenue de débutant.</summary>
+    public Dictionary<WornSlot, string>? Worn { get; init; }
+
+    /// <summary>Consommables accrochés à la ceinture, dans l'ordre.</summary>
+    public List<string?> Belt { get; init; } = new();
+
+    /// <summary>XP des métiers. Absent des anciennes sauvegardes : aucun.</summary>
+    public Dictionary<string, int> Professions { get; init; } = new();
+
+    /// <summary>Recettes secrètes apprises.</summary>
+    public List<string> Recipes { get; init; } = new();
+
+    /// <summary>Étape de la formation. Absent des anciennes sauvegardes : <c>null</c>, terminée.</summary>
+    public TutorialStep? Tutorial { get; init; }
+
     [JsonIgnore]
     public HexCoord Cell => new(CellQ, CellR);
 }
@@ -111,6 +126,14 @@ public sealed record WorldSave
 
     /// <summary>Marché du village : surplus (positif) ou manque (négatif) par objet.</summary>
     public Dictionary<string, double> Market { get; init; } = new();
+
+    /// <summary>Étal du marchand (<c>null</c> : jamais visité) et jour de son dernier réassort.</summary>
+    public Dictionary<string, int>? MerchantItems { get; init; }
+
+    public int MerchantDay { get; init; } = -1;
+
+    /// <summary>Ressources récoltées : dalle « q,r » → temps de jeu où elles repoussent.</summary>
+    public Dictionary<string, double> Gathered { get; init; } = new();
 
     /// <summary>Groupes d'aventuriers qui ont péri (ils ne reviennent pas).</summary>
     public List<string> DeadParties { get; init; } = new();

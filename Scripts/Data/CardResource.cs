@@ -36,6 +36,10 @@ public partial class CardResource : Resource
     [Export]
     public string Family { get; set; } = string.Empty;
 
+    /// <summary>Objet du sac consommé en la jouant (carte de consommable, à la ceinture).</summary>
+    [Export]
+    public string ItemId { get; set; } = string.Empty;
+
     [ExportGroup("Règles")]
     [Export]
     public CardTargeting Targeting { get; set; } = CardTargeting.Enemy;
@@ -159,6 +163,7 @@ public partial class CardResource : Resource
         Level = level,
         Description = dead ? "ARME NON PORTÉE : injouable.\n" + Describe(level) : Describe(level),
         IsDead = dead,
+        ItemId = ItemId.Length > 0 ? ItemId : null,
         Kind = Kind,
         Targeting = Targeting,
         Cost = Cost,

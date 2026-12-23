@@ -40,7 +40,7 @@ public partial class WorldController
     }
 
     /// <summary>Une fenêtre est ouverte : le monde attend.</summary>
-    private bool MenuOpen => _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _pauseMenu.IsOpen || _choiceMenu.IsOpen;
+    private bool MenuOpen => _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _pauseMenu.IsOpen || _choiceMenu.IsOpen || _craftMenu.IsOpen;
 
     /// <summary>Met à jour l'invite selon ce qui est à portée.</summary>
     private void RefreshOffer()
@@ -56,6 +56,10 @@ public partial class WorldController
     {
         Vector3 hero = _heroView.GlobalPosition;
         float Gap(Vector3 point) => new Vector2(point.X - hero.X, point.Z - hero.Z).Length();
+        if (TrainingOffer(hero) is { } lesson)
+        {
+            return lesson;
+        }
 
         WorldParty? party = _parties
             .Where(p => p.RemotePeer is null && p.Members.Any(m => m.View.Visible && Gap(m.View.GlobalPosition) <= TalkReach))
@@ -69,6 +73,11 @@ public partial class WorldController
         if (Gap(Grid.CellToWorld(_camp)) <= CampObstacleRadius + 2f)
         {
             return ("s'arrêter au feu de camp", OpenCamp);
+        }
+
+        if (GatherOffer(hero) is { } harvest)
+        {
+            return harvest;
         }
 
         WorldMonster? prey = _monsters

@@ -17,6 +17,7 @@ public sealed class CardPiles
     private readonly List<CardInstance> _hand = new();
     private readonly List<CardInstance> _discard = new();
     private readonly List<CardInstance> _exhausted = new();
+    private readonly List<CardInstance> _belt = new();
 
     /// <summary>Prépare les piles : tout le deck, mélangé, dans la pioche.</summary>
     public CardPiles(IEnumerable<CardDefinition> deck, IRandom random)
@@ -36,6 +37,7 @@ public sealed class CardPiles
         _hand.AddRange(source._hand);
         _discard.AddRange(source._discard);
         _exhausted.AddRange(source._exhausted);
+        _belt.AddRange(source._belt);
     }
 
     public IReadOnlyList<CardInstance> DrawPile => _drawPile;
@@ -45,6 +47,42 @@ public sealed class CardPiles
     public IReadOnlyList<CardInstance> Discard => _discard;
 
     public IReadOnlyList<CardInstance> Exhausted => _exhausted;
+
+    /// <summary>Consommables à la ceinture : toujours accessibles, hors de la limite de la main, une fois chacun.</summary>
+    public IReadOnlyList<CardInstance> Belt => _belt;
+
+    /// <summary>La carte peut-elle être jouée d'ici (main ou ceinture) ?</summary>
+    public bool Holds(CardInstance card) => _hand.Contains(card) || _belt.Contains(card);
+
+    /// <summary>Accroche des consommables pour ce combat.</summary>
+    public void SetBelt(IEnumerable<CardDefinition> cards)
+    {
+        _belt.Clear();
+        foreach (CardDefinition card in cards)
+        {
+            _belt.Add(new CardInstance(card));
+        }
+    }
+
+    /// <summary>Retire du combat des cartes de statut, la main d'abord ; renvoie combien.</summary>
+    public int RemoveStatus(int count)
+    {
+        int removed = 0;
+        foreach (List<CardInstance> pile in new[] { _hand, _drawPile, _discard })
+        {
+            for (int i = pile.Count - 1; i >= 0 && removed < count; i--)
+            {
+                if (pile[i].Definition.Kind == CardKind.Status)
+                {
+                    _exhausted.Add(pile[i]);
+                    pile.RemoveAt(i);
+                    removed++;
+                }
+            }
+        }
+
+        return removed;
+    }
 
     /// <summary>Complète la main jusqu'à <paramref name="handSize"/> cartes, si possible.</summary>
     public void RefillHand(int handSize, IRandom random)
@@ -72,6 +110,12 @@ public sealed class CardPiles
     /// <summary>Retire de la main une carte jouée : vers la défausse, ou hors du combat.</summary>
     public bool RemovePlayed(CardInstance card)
     {
+        if (_belt.Remove(card))
+        {
+            _exhausted.Add(card);
+            return true;
+        }
+
         if (!_hand.Remove(card))
         {
             return false;

@@ -94,7 +94,10 @@ public partial class OptionsPanel : VBoxContainer
         AddVolume(box, "INTERFACE", settings.InterfaceVolume, settings.SetInterfaceVolume, () => Game.Instance.Audio.PlayUi(UiSound.Select));
 
         box.AddChild(new SectionTitle("AFFICHAGE"));
-        AddSwitch(box, "PLEIN ÉCRAN", settings.Fullscreen, settings.SetFullscreen);
+        CheckButton fullscreen = AddSwitch(box, "PLEIN ÉCRAN (F11)", settings.Fullscreen, settings.SetFullscreen);
+        void Follow(bool on) => fullscreen.SetPressedNoSignal(on);
+        settings.FullscreenChanged += Follow;
+        fullscreen.TreeExiting += () => settings.FullscreenChanged -= Follow;
         AddSwitch(box, "TREMBLEMENTS DE L'ÉCRAN", settings.ScreenShake > 0f, on => settings.SetScreenShake(on ? 1f : 0f));
         box.AddChild(new SectionTitle("COMBAT"));
         _fast = AddSwitch(box, "COMBAT RAPIDE", settings.FastCombat, settings.SetFastCombat);

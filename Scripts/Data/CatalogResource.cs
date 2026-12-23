@@ -1,0 +1,46 @@
+using Godot;
+
+namespace Isekai.Data;
+
+/// <summary>
+/// Tout ce qui existe dans le jeu (<c>Data/catalog.tres</c>) : objets, armes, recettes, ressources.
+/// Une seule liste, pour qu'une sauvegarde ou une recette retrouve toujours ce qu'elle nomme.
+/// </summary>
+[GlobalClass]
+public partial class CatalogResource : Resource
+{
+    [Export]
+    public Godot.Collections.Array<ItemResource> Items { get; set; } = new();
+
+    [Export]
+    public Godot.Collections.Array<WeaponResource> Weapons { get; set; } = new();
+
+    [Export]
+    public Godot.Collections.Array<RecipeResource> Recipes { get; set; } = new();
+
+    [Export]
+    public Godot.Collections.Array<GatherNodeResource> Gathering { get; set; } = new();
+
+    /// <summary>Tenue de départ, portée d'office.</summary>
+    [Export]
+    public Godot.Collections.Array<ItemResource> StartingGear { get; set; } = new();
+
+    /// <summary>Consommables de départ (le premier est accroché à la ceinture).</summary>
+    [Export]
+    public Godot.Collections.Array<ItemResource> StartingItems { get; set; } = new();
+
+    /// <summary>Lame d'entraînement, prêtée pendant la formation.</summary>
+    [Export]
+    public WeaponResource? TrainingWeapon { get; set; }
+
+    /// <summary>Mannequin à vaincre pendant la formation.</summary>
+    [Export]
+    public MonsterResource? TrainingDummy { get; set; }
+
+    /// <summary>Bâtiment du centre de formation.</summary>
+    [Export]
+    public PackedScene? TrainingHall { get; set; }
+
+    [Export]
+    public UnitVisualResource? Instructor { get; set; }
+}

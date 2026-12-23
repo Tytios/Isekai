@@ -48,7 +48,7 @@ public partial class WorldController
             return cell;
         }
 
-        Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || VillageCells().Contains(c));
+        Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || c.DistanceTo(HexCoord.Zero) <= 1 || VillageCells().Contains(c));
         _wildSpecies.AddRange(Spawns.Select(s => s.Monster).OfType<MonsterResource>().Where(m => m.Visual is not null).Distinct().OrderBy(m => m.Id, System.StringComparer.Ordinal));
     }
 
@@ -102,6 +102,7 @@ public partial class WorldController
         foreach (ChunkCoord gone in removed)
         {
             Grid.RemoveChunk(ChunkName(gone));
+            UprootChunk(gone);
             foreach (HexCoord lair in _activeLairs.Keys.Where(l => _lairBonus.ContainsKey(l) && ChunkCoord.Of(l, ChunkSize) == gone).ToList())
             {
                 _activeLairs.Remove(lair);
@@ -118,6 +119,7 @@ public partial class WorldController
         foreach (ChunkCoord fresh in added)
         {
             Grid.AddChunk(ChunkName(fresh), fresh.Cells(ChunkSize));
+            GrowChunk(fresh);
             foreach (GeneratedLair lair in _world.LairsIn(fresh, _wildSpecies.Count))
             {
                 _lairBonus[lair.Cell] = lair.LevelBonus;

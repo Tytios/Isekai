@@ -35,6 +35,7 @@ public partial class CampMenu : CanvasLayer
     private Label _notice = null!;
     private MenuBanner _title = null!;
     private Label _help = null!;
+    private Button _tradesButton = null!;
     private Button _leaveButton = null!;
 
     // Consultation seule (écran Deck, §7.12) : on voit ses cartes partout, on ne compose le deck
@@ -45,12 +46,14 @@ public partial class CampMenu : CanvasLayer
     private GridContainer _grid = null!;
     private VBoxContainer _evolutionBox = null!;
     private Button _restButton = null!;
-    private HBoxContainer _bag = null!;
     private Inventory _inventory = new();
     private IReadOnlyDictionary<string, ItemResource> _items = new Dictionary<string, ItemResource>();
 
     /// <summary>Le joueur quitte le camp.</summary>
     public event Action? Closed;
+
+    /// <summary>Cuisiner, préparer des fioles… près du feu.</summary>
+    public event Action? TradesRequested;
 
     public bool IsOpen => Visible;
 
@@ -98,11 +101,6 @@ public partial class CampMenu : CanvasLayer
         _evolutionBox.AddThemeConstantOverride("separation", 10);
         box.AddChild(_evolutionBox);
 
-        // Sac : le butin rapporté des combats (sans usage pour l'instant, §10).
-        _bag = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        _bag.AddThemeConstantOverride("separation", 18);
-        box.AddChild(_bag);
-
         _notice = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, Modulate = ReadyColor, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         box.AddChild(_notice);
 
@@ -115,9 +113,16 @@ public partial class CampMenu : CanvasLayer
             _notice.Text = _rest() ?? string.Empty;
             Refresh();
         };
+        _tradesButton = new Button { Text = "MÉTIERS", CustomMinimumSize = new Vector2(240, 0) };
+        _tradesButton.Pressed += () =>
+        {
+            Close();
+            TradesRequested?.Invoke();
+        };
         _leaveButton = new Button { Text = "PARTIR", CustomMinimumSize = new Vector2(240, 0) };
         _leaveButton.Pressed += Close;
         actions.AddChild(_restButton);
+        actions.AddChild(_tradesButton);
         actions.AddChild(_leaveButton);
         box.AddChild(actions);
         WindowDressing.Dress(window);
@@ -138,11 +143,9 @@ public partial class CampMenu : CanvasLayer
     /// <param name="health">PV actuels et maximum du héros.</param>
     /// <param name="stamina">Endurance du héros (fatigue, §7.8).</param>
     /// <param name="rest">Action de repos (soigne le héros et récupère de la fatigue) ; renvoie un message éventuel (attaque nocturne).</param>
-    /// <param name="inventory">Sac du héros.</param>
-    /// <param name="items">Objets connus, par identifiant (nom, icône).</param>
     /// <param name="canAdd">Motif du refus d'ajouter une carte au deck (équipement), ou <c>null</c>.</param>
     /// <param name="readOnly">Écran Deck : consultation seule, hors du feu de camp.</param>
-    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Func<string?> rest, Inventory inventory, IReadOnlyDictionary<string, ItemResource> items, Func<string, string?>? canAdd = null, bool readOnly = false)
+    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Func<string?> rest, Func<string, string?>? canAdd = null, bool readOnly = false)
     {
         _readOnly = readOnly;
         _title.Title = readOnly ? "DECK" : "FEU DE CAMP";
@@ -151,10 +154,9 @@ public partial class CampMenu : CanvasLayer
             ? "Consultation : ton deck se compose au feu de camp (clique sur le feu, sur la carte du monde). La jauge bleue montre l'XP de chaque carte."
             : "Clique une carte pour l'ajouter au deck ou l'en retirer. Seules les cartes emportées gagnent de l'expérience.";
         _restButton.Visible = !readOnly;
+        _tradesButton.Visible = !readOnly;
         _leaveButton.Text = readOnly ? "FERMER" : "PARTIR";
         _canAdd = canAdd ?? (_ => null);
-        _inventory = inventory;
-        _items = items;
         _progress = progress;
         _cards = cards;
         _health = health;
@@ -189,8 +191,6 @@ public partial class CampMenu : CanvasLayer
         _restButton.Disabled = rested;
         _restButton.Text = rested ? "REPOSÉ" : "SE REPOSER";
 
-        RefreshBag();
-
         foreach (Node child in _grid.GetChildren())
         {
             child.QueueFree();
@@ -202,43 +202,6 @@ public partial class CampMenu : CanvasLayer
             {
                 _grid.AddChild(BuildCardEntry(card));
             }
-        }
-    }
-
-    /// <summary>Ligne du sac : icône et quantité de chaque objet (nom et description en infobulle).</summary>
-    private void RefreshBag()
-    {
-        foreach (Node child in _bag.GetChildren())
-        {
-            child.QueueFree();
-        }
-
-        _bag.AddChild(new Label { Text = "SAC", ThemeTypeVariation = "MutedLabel", VerticalAlignment = VerticalAlignment.Center });
-        if (_inventory.Items.Count == 0)
-        {
-            _bag.AddChild(new Label { Text = "vide : les monstres vaincus laissent parfois un butin", ThemeTypeVariation = "MutedLabel", VerticalAlignment = VerticalAlignment.Center });
-            return;
-        }
-
-        foreach ((string id, int count) in _inventory.Items)
-        {
-            _items.TryGetValue(id, out ItemResource? item);
-            var entry = new HBoxContainer { TooltipText = item is null ? id : $"{item.Name}\n{item.Description}", MouseFilter = Control.MouseFilterEnum.Pass };
-            entry.AddThemeConstantOverride("separation", 6);
-            if (item?.Icon is { } icon)
-            {
-                entry.AddChild(new TextureRect
-                {
-                    Texture = icon,
-                    ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                    StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-                    CustomMinimumSize = new Vector2(40, 40),
-                    MouseFilter = Control.MouseFilterEnum.Ignore,
-                });
-            }
-
-            entry.AddChild(new Label { Text = $"{item?.Name ?? id} ×{count}", ThemeTypeVariation = "NoticeLabel", VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore });
-            _bag.AddChild(entry);
         }
     }
 

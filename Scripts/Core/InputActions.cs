@@ -32,6 +32,7 @@ public static class InputActions
     public const string Bag = "bag";
     public const string CombatSpeed = "combat_speed";
     public const string Deck = "deck";
+    public const string Trades = "trades";
     public const string React = "react";
     public const string Interact = "interact";
     public const string Sprint = "sprint";
@@ -49,6 +50,7 @@ public static class InputActions
         (Interact, "INTERAGIR", Key.E),
         (Bag, "SAC", Key.I),
         (Deck, "DECK", Key.C),
+        (Trades, "MÉTIERS", Key.K),
         (EndTurn, "VALIDER LE TOUR", Key.Space),
         (React, "PARER", Key.Space),
         (CombatSpeed, "COMBAT RAPIDE", Key.V),
@@ -67,7 +69,7 @@ public static class InputActions
         [Cancel] = Key.Escape,
     };
 
-    private static readonly Key[] Reserved = Fixed.Values.Concat(new[] { Key.Enter, Key.KpEnter, Key.Backspace, Key.Tab })
+    private static readonly Key[] Reserved = Fixed.Values.Concat(new[] { Key.Enter, Key.KpEnter, Key.Backspace, Key.Tab, Key.F11 })
         .Concat(Enumerable.Range(0, 10).Select(i => Key.Key0 + i)).ToArray();
 
     /// <summary>Touches actuelles.</summary>

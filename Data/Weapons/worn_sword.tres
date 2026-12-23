@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/worn_sword.png" id="9_art"]
+[ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="1_weapon"]
+[ext_resource type="Resource" path="res://Data/Combos/sword_final_cut.tres" id="k4"]
+[ext_resource type="Resource" path="res://Data/Combos/sword_crossed_lunge.tres" id="k3"]
+[ext_resource type="Resource" path="res://Data/Combos/sword_guard_riposte.tres" id="k2"]
+[ext_resource type="Resource" path="res://Data/Combos/sword_falcon_dive.tres" id="k1"]
+[ext_resource type="Resource" path="res://Data/Held/short_sword.tres" id="2_look"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_straight_strike.tres" id="c10"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_backhand.tres" id="c11"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_thrust.tres" id="c12"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_prepared_strike.tres" id="c13"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_parry.tres" id="c14"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_lunge.tres" id="c15"]
+
+[resource]
+script = ExtResource("1_weapon")
+Icon = ExtResource("9_art")
+Id = "worn_sword"
+Name = "Épée usée"
+Description = "Du vrai acier, ébréché et mal équilibré. Elle frappe un peu moins fort, mais elle est à toi."
+Family = "sword"
+Slot = 0
+TwoHanded = false
+Cards = [ExtResource("c10"), ExtResource("c11"), ExtResource("c12"), ExtResource("c13"), ExtResource("c14"), ExtResource("c15")]
+Combos = [ExtResource("k2"), ExtResource("k4"), ExtResource("k3"), ExtResource("k1")]
+BuyPrice = 0
+Power = -1
+Look = ExtResource("2_look")

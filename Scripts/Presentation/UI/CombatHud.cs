@@ -134,7 +134,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
         _combatActions.Visible = false;
-        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.CameraRotateLeft)} / {K(InputActions.CameraRotateRight)} OU CLIC DROIT : REGARDER   ·   ÉCHAP : PAUSE");
+        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.CameraRotateLeft)} / {K(InputActions.CameraRotateRight)} OU CLIC DROIT : REGARDER   ·   ÉCHAP : PAUSE");
         _controls.Visible = true;
         _dpLabel.Visible = false;
     }
@@ -143,7 +143,7 @@ public partial class CombatHud : CanvasLayer
     public void ShowHamlet()
     {
         ShowExploration();
-        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Interact)} : PARLER / INTERAGIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   ÉCHAP : PAUSE");
+        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Interact)} : PARLER / INTERAGIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   ÉCHAP : PAUSE");
     }
 
     /// <summary>Mode combat : main, ennemis, actions.</summary>
@@ -295,8 +295,19 @@ public partial class CombatHud : CanvasLayer
             button,
             entry.Art,
             $"{definition.Name.ToUpperInvariant()}{(definition.Level > 1 ? $" · NIV. {definition.Level}" : string.Empty)}",
-            $"{entry.Cost} PD{entry.Details}\n{definition.Description}",
+            $"{entry.Cost} PD{entry.Details}{(definition.ItemId is null ? string.Empty : "  ·  CEINTURE")}\n{definition.Description}",
             entry.Xp);
+        if (definition.ItemId is not null)
+        {
+            // Un utilitaire de ceinture n'est pas une carte de la main : liseré Or.
+            var edge = new Panel { MouseFilter = Control.MouseFilterEnum.Ignore };
+            edge.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+            var frame = new StyleBoxFlat { DrawCenter = false, BorderColor = new Color(1f, 0.784f, 0.341f, 0.85f) };
+            frame.SetBorderWidthAll(2);
+            frame.SetCornerRadiusAll(6);
+            edge.AddThemeStyleboxOverride("panel", frame);
+            button.AddChild(edge);
+        }
     }
 
     public void SetActions(bool canEndTurn, bool canFlee)

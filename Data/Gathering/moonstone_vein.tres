@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GatherNodeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/ore_vein.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "moonstone_vein"
+Prompt = "extraire une pierre de lune"
+UnknownPrompt = "examiner un filon étrange"
+Profession = 1
+MinLevel = 3
+ItemId = "moonstone"
+UnknownItemId = "iron_ore"
+Min = 1
+Max = 1
+Xp = 10
+Feature = 3
+Rarity = 14
+RegrowSeconds = 1800
+Model = ExtResource("model")
+Scale = 0.8
+Sound = 11

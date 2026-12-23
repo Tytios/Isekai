@@ -1,14 +1,17 @@
-[gd_resource type="Resource" script_class="ItemResource" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ItemResource" format=3]
 
 [ext_resource type="Texture2D" path="res://Assets/Textures/Items/healing_potion.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="1_item"]
+[ext_resource type="Resource" path="res://Data/Cards/item_potion.tres" id="card"]
 
 [resource]
 script = ExtResource("1_item")
 Icon = ExtResource("9_art")
 Id = "healing_potion"
 Name = "Potion de soin"
-Description = "Un flacon d'herbes macérées au goût amer. Rend 15 PV."
+Description = "Un flacon d'herbes macérées au goût amer. Rend 15 PV, en combat comme en chemin."
 Price = 5
-BuyPrice = 12
+BuyPrice = 30
 HealHp = 15
+CombatCard = ExtResource("card")
+DailyStock = 1

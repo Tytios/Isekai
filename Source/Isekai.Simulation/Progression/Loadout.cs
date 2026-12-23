@@ -92,6 +92,14 @@ public sealed class Loadout
     /// <summary>Ajoute une arme aux possessions ; renvoie faux si elle est inconnue ou déjà possédée.</summary>
     public bool Acquire(string weaponId) => _known.ContainsKey(weaponId) && _owned.Add(weaponId);
 
+    /// <summary>Rend une arme (l'épée de bois de la formation) ; elle est rangée si elle était portée.</summary>
+    public void Remove(string weaponId)
+    {
+        _owned.Remove(weaponId);
+        MainHand = MainHand?.Id == weaponId ? null : MainHand;
+        OffHand = OffHand?.Id == weaponId ? null : OffHand;
+    }
+
     /// <summary>
     /// Porte une arme possédée. Une arme à deux mains libère la main secondaire ; un objet de
     /// main secondaire est refusé tant qu'une arme à deux mains est portée.

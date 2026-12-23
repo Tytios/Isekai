@@ -71,6 +71,17 @@ public partial class Game : Node
 
     private bool _quitting;
 
+    /// <summary>F11 ou Alt + Entrée : plein écran, partout dans le jeu.</summary>
+    public override void _Input(InputEvent inputEvent)
+    {
+        if (inputEvent is InputEventKey { Pressed: true, Echo: false } key
+            && (key.PhysicalKeycode == Key.F11 || (key.AltPressed && key.PhysicalKeycode is (Key.Enter or Key.KpEnter))))
+        {
+            Settings.SetFullscreen(!Settings.Fullscreen);
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
     public override void _Ready()
     {
         Log.Info(LogCategory, $"Démarrage d'Isekai (Godot {Engine.GetVersionInfo()["string"]}).");
@@ -185,7 +196,8 @@ public partial class Game : Node
     }
 
     /// <summary>Quitte le jeu proprement (les services sont arrêtés dans <see cref="_ExitTree"/>).</summary>
-    public void Quit()
+    /// <param name="exitCode">Code de sortie du programme (1 : une sonde de test a échoué).</param>
+    public void Quit(int exitCode = 0)
     {
         if (_quitting)
         {
@@ -201,7 +213,7 @@ public partial class Game : Node
         tree.CreateTimer(0.05).Timeout += () =>
         {
             ReleaseEngineObjects();
-            tree.Quit();
+            tree.Quit(exitCode);
         };
     }
 

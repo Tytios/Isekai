@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RecipeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/RecipeResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "antler_pendant"
+Profession = 4
+MinLevel = 3
+Ingredients = Dictionary[String, int]({"mist_antler": 1, "mist_flower": 1})
+ResultId = "antler_pendant"
+Xp = 25
+Station = 1
+Secret = true
+MeritLevel = 5
+ApprenticeLevel = 3
+ApprenticePrice = 80

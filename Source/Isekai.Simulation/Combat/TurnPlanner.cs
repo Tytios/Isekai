@@ -87,7 +87,7 @@ public sealed class TurnPlanner
 
     /// <summary>Ajoute une carte, jouée depuis la position du fantôme sur une cible du vrai combat.</summary>
     public bool TryAddCard(CardInstance card, Combatant? target)
-        => Ghost.Cards.Hand.Contains(card) && Try(new PlannedCard(card, target, Projected.CardCost(Ghost, card)));
+        => Ghost.Cards.Holds(card) && Try(new PlannedCard(card, target, Projected.CardCost(Ghost, card)));
 
     /// <summary>Ajoute la fuite (le fantôme doit finir sur une case de sortie).</summary>
     public bool TryAddFlee() => Try(new PlannedFlee());

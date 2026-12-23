@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="script"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/training_dummy.glb" id="model"]
+[ext_resource type="Resource" path="res://Data/Cards/dummy_swing.tres" id="card"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("visual")
+Model = ExtResource("model")
+Scale = 2.6
+LabelHeight = 2.3
+ImpactColor = Color(0.93, 0.78, 0.42, 1)
+
+[resource]
+script = ExtResource("script")
+Id = "training_dummy"
+Name = "Mannequin"
+PluralName = "Mannequins"
+Level = 1
+MaxHp = 9
+DecisionPoints = 6
+Deck = [ExtResource("card")]
+Visual = SubResource("look")

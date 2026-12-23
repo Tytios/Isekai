@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GatherNodeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/herb_plant.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "bitter_root"
+Prompt = "déterrer une racine amère"
+UnknownPrompt = "cueillir une plante inconnue"
+Profession = 2
+MinLevel = 2
+ItemId = "bitter_root"
+UnknownItemId = "unknown_plant"
+Min = 1
+Max = 2
+Xp = 4
+Feature = 0
+Rarity = 20
+RegrowSeconds = 600
+Model = ExtResource("model")
+Scale = 0.75
+Sound = 12

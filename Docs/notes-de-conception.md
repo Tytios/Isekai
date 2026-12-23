@@ -182,7 +182,7 @@ Exemples de coûts :
 - Ligne de vue : les obstacles (rochers, arbres, falaises) bloquent les attaques à distance.
 - L'IA des monstres utilise les mêmes règles.
 
-### 7.6 Emplacements d'équipement (abandonné pour l'instant)
+### 7.6 Emplacements d'équipement à gemmes (abandonné ; la tenue du héros est en §7.13)
 
 Remplacé par les cartes de compétence rares. Pourrait revenir plus tard sous une autre forme (gemmes, runes, artisanat).
 
@@ -289,6 +289,14 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
 - **Écran Deck** (touche dédiée) : consultable partout, en lecture seule hors du feu de camp. La règle « on compose son deck au feu de camp » (§7.1) ne change pas, mais on voit toujours ses cartes, leur niveau et leurs évolutions.
 - Le feu de camp, où l'on compose le deck, doit être plus visible et expliqué : l'auteur ne l'avait pas trouvé.
 
+### 7.13 Tenue, ceinture et consommables (23/12/2026, demandé par l'auteur)
+
+- **Neuf emplacements de tenue** : chapeau, collier, deux boucles d'oreilles, plastron, gants, ceinture, pantalon, chaussures, en plus des armes. Bonus possibles : PV, armure (dégâts reçus en moins), dégâts, PD, vitesse de marche, utilitaires.
+- **Un consommable est une carte de ceinture** : potion, bandage, cataplasme, antidote, fiole acide. Elle s'ajoute à la main sans compter dans sa limite, coûte des PD, et chaque exemplaire joué quitte le sac, même en cas de défaite. Une seule fois par combat et par emplacement.
+- **La ceinture fixe leur nombre** : 1 avec la ceinture de recrue, plus avec les suivantes. C'est le frein qui garde les combats tendus.
+- **Fenêtre du sac** (touche I) : le héros en pied entouré de sa tenue, la ceinture dessous, le sac en icônes ; une case choisie montre son détail et ses actions.
+- **Épée usée** au départ (−1 dégât), l'épée d'entraînement (−2) reste à la formation, l'épée courte s'achète, l'épée d'acier (+1) se forge.
+
 ## 8. Engagement, terrain de combat et fuite
 
 ### 8.1 Engagement et terrain (décidé)
@@ -352,6 +360,8 @@ Objectif : des monstres qui ne sont pas de simples sacs à PV qui foncent en lig
 - Les monstres utilisent le même système de cartes, de PD, de moral et de fuite que le joueur. Les cartes de compétence rares qu'ils lâchent sont des techniques qu'on les a vus utiliser.
 - Hors combat : écologie du monde (prédateurs et proies, migrations, nids, territoires), simulée par le serveur. Perception (vue, ouïe) pour l'aggro et l'embuscade. Les monstres trop faibles évitent les joueurs trop forts ; un monstre dont le joueur a fui reste en alerte et peut le poursuivre.
 
+- **Correction du 23/12/2026** : un monstre qui peut tuer le fait (coup préparé compris), mord avant de reculer, et ne bouge que si cela améliore sa position. Garder des PD vaut mieux que marcher pour rien.
+
 ### 9.1 Sprint, détection et poursuite (23/12/2026, demandé par l'auteur)
 
 Inspiration Wartales : l'exploration devient un jeu d'approche. **Le combat s'engage au contact**, plus à distance ni en changeant de dalle.
@@ -381,6 +391,33 @@ Grandes lignes posées, détails à venir.
   - Monnaie provisoire : la couronne (15 au départ). Les repaires vidés par le héros se repeuplent au bout de 4 minutes, pour que les chasses restent possibles.
   - *Ajouts du 14/12/2026* : le marchand vend rations (+25 endurance), potions (+15 PV), kits de campement, l'arc de chasse et le bouclier rond ; onglets *Habitants* (routines et dialogues, §11) et *Entraînement* (Souffle long : fatigue −25 % ; Réserve : garder 2 PD d'un tour à l'autre) ; la guilde permet d'engager un groupe d'aventuriers comme escorte (12 couronnes par membre, 10 minutes). Deux quêtes de plus : le Loup alpha (rang D) et le Limon venimeux.
 - Questions à traiter plus tard : comment les PNJ d'un groupe combattent-ils à nos côtés (alliés contrôlés par l'IA dans le combat au tour par tour) ? Les groupes partagent-ils le butin ? Peut-on recruter durablement des PNJ ?
+
+### 10.1 Métiers, marchands et récolte (23/12/2026, demandé par l'auteur)
+
+- **Récolte** : bûcheron, mineur, herboriste. Les ressources poussent au bord des arbres, des rochers et des collines, se cueillent avec E et repoussent avec le temps. Au début, l'herboriste ne reconnaît que l'herbe vitale ; une plante inconnue se cueille quand même et fait apprendre (niveau 2 : racine amère ; niveau 3 : fleur de brume).
+- **Production** : forgeron, sculpteur, alchimiste, cuisinier, tanneur. Certaines recettes se font partout, d'autres près d'un feu, les autres à l'atelier du hameau (touche K : métiers).
+- **Cataplasme** (alchimiste niveau 1) : retire des cartes de statut en combat.
+- **Recettes secrètes, à mériter** : potion de soin, boucle de pierre de lune, pendentif en bois de cerf, ceinture d'alchimiste. Trois voies : un bon niveau de métier, une recette rare trouvée dans les ruines, ou devenir apprenti d'un maître (niveau minimum et couronnes).
+- **Aucun choix définitif** : on peut pratiquer tous les métiers, comme on peut mêler les armes.
+- **Marchand** : il a son propre inventaire en icônes. Ce qu'on lui vend y reste et peut se racheter ; ses marchandises courantes reviennent chaque matin.
+- **Idées pour la suite** : pêcheur, chasseur (pièges), enchanteur (gravure de runes sur les cartes), cartographe, éleveur.
+
+### 10.2 Centre de formation (23/12/2026, demandé par l'auteur)
+
+Une nouvelle partie commence devant la halle de formation. Hilda, maîtresse d'armes, enseigne en six étapes : parler, combattre un mannequin avec une épée de bois, entendre qu'aucune voie n'est imposée, cueillir une herbe, porter la ceinture et y accrocher un bandage, recevoir une vraie épée. On peut passer la formation. Le combat d'entraînement ne fatigue pas et ne rapporte rien.
+
+### 10.3 La mort (23/12/2026, demandé par l'auteur)
+
+L'expérience du combat est toujours perdue. Le joueur choisit ensuite où il se réveille :
+
+| Lieu | Couronnes | PV | Endurance |
+|---|---|---|---|
+| Hameau | −25 % de la bourse | 60 % | 50 % |
+| Auberge | deux nuits | 100 % | 100 % |
+| Guilde | rien | 40 % | 25 % |
+| Sur place, relevé par un soigneur | 3 + niveau | 50 % | inchangée |
+
+Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou moins, et il choisit d'aider 65 fois sur 100.
 
 ## 11. PNJ
 
@@ -437,7 +474,7 @@ Les lieux habités ne sont plus une simple interface : on y entre et on s'y prom
 
 L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-même. Choix retenus, tous réglables dans les données :
 
-- **Mort** : le héros se réveille au village avec ses PV pleins, perd l'XP du combat et 25 % de sa bourse.
+- **Mort** : remplacé le 23/12/2026 par le choix du retour (§10.3).
 - **Rattrapage** : au chargement, le monde rattrape le temps réel écoulé depuis la sauvegarde (plafond 1 h) : repaires repeuplés, quêtes renouvelées.
 - **Consommables et campement** : sac en exploration (touche I ou Tab). Un kit de campement déplace le camp à côté du héros (un seul camp à la fois). Se reposer au camp avec des monstres hostiles à 3 dalles ou moins risque une attaque nocturne (20 % par monstre, 60 % au plus) : repos à moitié, rôdeurs en alerte.
 - **Équipement (§7.1, §7.7)** : armes en données (`Data/Weapons/`). Avec un bouclier, l'arme ne fournit que 3 cartes au deck, au choix. Changer d'arme est permis partout, depuis le sac ; les cartes d'une arme non portée deviennent « mortes » (injouables, elles encombrent la main) jusqu'au prochain feu de camp, où le deck se recompose seul. L'arc se tient à deux mains (pas de bouclier).
@@ -459,7 +496,6 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 
 - Pendant qu'un joueur est en combat, le monde continue-t-il de tourner pour l'autre joueur (oui a priori) ? Le joueur en combat est-il visible et vulnérable sur la carte ?
 - Le monde est-il généré de façon procédurale, fait à la main, ou un mélange ?
-- Peut-on mourir ? Avec quelle pénalité ?
 - Que se passe-t-il si un joueur se déconnecte en plein combat ?
 - Fatigue : la magie consomme-t-elle la même barre ?
 - Système de cartes : voir §7.7.

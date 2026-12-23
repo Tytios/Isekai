@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/hearty_stew.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "hearty_stew"
+Name = "Ragoût revigorant"
+Description = "Un vrai repas chaud. Rend 35 d’endurance."
+Icon = ExtResource("art")
+Price = 6
+BuyPrice = 0
+HealHp = 5
+RestoreStamina = 35

@@ -186,9 +186,9 @@ public sealed class CombatSession
     /// <summary>Moral effondré : un monstre qui en est capable cherche à fuir (§7.9).</summary>
     public bool MoraleBroken(Combatant combatant) => MoraleOf(combatant) <= Rules.MoraleBreakThreshold;
 
-    /// <summary>Dégâts qu'infligerait une attaque de base <paramref name="amount"/>, moral compris, avant parade.</summary>
+    /// <summary>Dégâts qu'infligerait une attaque de base <paramref name="amount"/>, moral, équipement et hauteur compris, avant parade.</summary>
     public int PreviewDamage(Combatant source, Combatant target, int amount)
-        => Math.Max(1, (int)MathF.Round((amount + HeightBonus(source.Position, target.Position)) * (1f + MoraleOf(source))));
+        => Math.Max(1, (int)MathF.Round((amount + source.Power + HeightBonus(source.Position, target.Position)) * (1f + MoraleOf(source))) - target.Armor);
 
     /// <summary>Niveau de hauteur d'une case (0 hors carte).</summary>
     public int HeightOf(HexCoord cell) => Arena.TryGet(cell, out HexCell content) ? content.Height : 0;
@@ -230,7 +230,7 @@ public sealed class CombatSession
         => IsTurnOf(combatant)
             && !card.Definition.IsDead
             && !AlreadyPreparing(combatant, card.Definition)
-            && combatant.Cards.Hand.Contains(card)
+            && combatant.Cards.Holds(card)
             && CardCost(combatant, card) <= combatant.DecisionPoints
             && (card.Definition.Targeting == CardTargeting.Self || ValidTargets(combatant, card).Any());
 
@@ -299,7 +299,7 @@ public sealed class CombatSession
     /// <summary>Joue une carte de la main sur <paramref name="target"/> (ignoré pour une carte sans cible).</summary>
     public bool TryPlayCard(Combatant combatant, CardInstance card, Combatant? target)
     {
-        if (!IsTurnOf(combatant) || !combatant.Cards.Hand.Contains(card))
+        if (!IsTurnOf(combatant) || !combatant.Cards.Holds(card))
         {
             return false;
         }
@@ -441,7 +441,7 @@ public sealed class CombatSession
     /// </summary>
     private void TrackCombo(Combatant combatant, CardDefinition card, Combatant? target)
     {
-        if (combatant.Combos.Count == 0)
+        if (combatant.Combos.Count == 0 || card.ItemId is not null)
         {
             return;
         }
@@ -550,6 +550,18 @@ public sealed class CombatSession
         target.PendingDefense = DefenseOutcome.None;
         return outcome;
     }
+
+    /// <summary>Rend des PV, sans dépasser le maximum.</summary>
+    public void Heal(Combatant combatant, int amount)
+    {
+        int healed = Math.Min(amount, combatant.MaxHp - combatant.Hp);
+        combatant.Hp += healed;
+        Events.Publish(new HealedEvent(combatant, healed));
+    }
+
+    /// <summary>Débarrasse le combattant de cartes de statut.</summary>
+    public void CureStatus(Combatant combatant, int count)
+        => Events.Publish(new StatusCuredEvent(combatant, combatant.Cards.RemoveStatus(count)));
 
     public void AddBlock(Combatant combatant, int amount)
     {

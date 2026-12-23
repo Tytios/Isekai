@@ -35,6 +35,10 @@ public partial class WeaponResource : Resource
     [Export]
     public Godot.Collections.Array<ComboResource> Combos { get; set; } = new();
 
+    /// <summary>Dégâts ajoutés à chaque attaque (négatif : mauvaise lame).</summary>
+    [Export(PropertyHint.Range, "-5,10")]
+    public int Power { get; set; }
+
     /// <summary>Prix chez le marchand (0 : il n'en vend pas).</summary>
     [Export(PropertyHint.Range, "0,10000")]
     public int BuyPrice { get; set; }

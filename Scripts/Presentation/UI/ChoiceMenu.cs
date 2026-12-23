@@ -24,6 +24,9 @@ public partial class ChoiceMenu : CanvasLayer
     private VBoxContainer _choices = null!;
     private Func<IReadOnlyList<MenuChoice>> _build = Array.Empty<MenuChoice>;
 
+    private Label _keys = null!;
+    private bool _mustChoose;
+
     public bool IsOpen => Visible;
 
     public override void _Ready()
@@ -55,7 +58,8 @@ public partial class ChoiceMenu : CanvasLayer
         _choices = new VBoxContainer();
         _choices.AddThemeConstantOverride("separation", 6);
         box.AddChild(_choices);
-        box.AddChild(new Label { Text = "FLÈCHES OU ZS : CHOISIR   ·   ENTRÉE OU E : VALIDER   ·   ÉCHAP : FERMER", ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center });
+        _keys = new Label { ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center };
+        box.AddChild(_keys);
         WindowDressing.Dress(window);
         AddChild(new MenuFocus(window));
     }
@@ -65,8 +69,11 @@ public partial class ChoiceMenu : CanvasLayer
     /// <param name="text">Phrase d'accueil.</param>
     /// <param name="choices">Choix, relus après chaque action (prix, disponibilité).</param>
     /// <param name="art">Illustration du bandeau.</param>
-    public void Open(string title, string text, Func<IReadOnlyList<MenuChoice>> choices, string art = "banner_choice")
+    /// <param name="mustChoose">Impossible de fermer sans choisir (retour après une défaite).</param>
+    public void Open(string title, string text, Func<IReadOnlyList<MenuChoice>> choices, string art = "banner_choice", bool mustChoose = false)
     {
+        _mustChoose = mustChoose;
+        _keys.Text = "FLÈCHES OU ZS : CHOISIR   ·   ENTRÉE OU E : VALIDER" + (mustChoose ? string.Empty : "   ·   ÉCHAP : FERMER");
         _title.Title = title;
         _title.Show(art, 0.55f);
         _text.Text = text;
@@ -87,7 +94,7 @@ public partial class ChoiceMenu : CanvasLayer
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (Visible && inputEvent.IsActionPressed(InputActions.Cancel))
+        if (Visible && !_mustChoose && inputEvent.IsActionPressed(InputActions.Cancel))
         {
             Close();
             GetViewport().SetInputAsHandled();
@@ -117,7 +124,10 @@ public partial class ChoiceMenu : CanvasLayer
             });
         }
 
-        Add("PARTIR", true, string.Empty, Close);
+        if (!_mustChoose)
+        {
+            Add("PARTIR", true, string.Empty, Close);
+        }
     }
 
     private void Add(string label, bool enabled, string hint, Action pressed)

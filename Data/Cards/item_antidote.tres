@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/item_antidote.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CureStatusEffectResource.cs" id="e0"]
+
+[sub_resource type="Resource" id="f0"]
+script = ExtResource("e0")
+Count = 3
+
+[resource]
+script = ExtResource("script")
+Id = "item_antidote"
+Name = "Antidote"
+Description = "Retire jusqu’à {cure} cartes de statut, où qu’elles soient."
+ItemId = "antidote"
+Kind = 1
+Targeting = 1
+Cost = 2
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+ExhaustOnPlay = true
+Effects = [SubResource("f0")]
+AnimationName = "Use_Item"
+Illustration = ExtResource("art")

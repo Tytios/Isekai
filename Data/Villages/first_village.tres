@@ -17,6 +17,23 @@
 [ext_resource type="Resource" path="res://Data/Villagers/marthe.tres" id="15_marthe"]
 [ext_resource type="Resource" path="res://Data/Villagers/odric.tres" id="16_odric"]
 [ext_resource type="Resource" path="res://Data/Villagers/elwen.tres" id="17_elwen"]
+[ext_resource type="Resource" path="res://Data/Items/bandage.tres" id="s_bandage"]
+[ext_resource type="Resource" path="res://Data/Items/poultice.tres" id="s_poultice"]
+[ext_resource type="Resource" path="res://Data/Items/antidote.tres" id="s_antidote"]
+[ext_resource type="Resource" path="res://Data/Items/acid_flask.tres" id="s_acid_flask"]
+[ext_resource type="Resource" path="res://Data/Items/novice_hat.tres" id="s_novice_hat"]
+[ext_resource type="Resource" path="res://Data/Items/novice_tunic.tres" id="s_novice_tunic"]
+[ext_resource type="Resource" path="res://Data/Items/novice_pants.tres" id="s_novice_pants"]
+[ext_resource type="Resource" path="res://Data/Items/novice_boots.tres" id="s_novice_boots"]
+[ext_resource type="Resource" path="res://Data/Items/novice_gloves.tres" id="s_novice_gloves"]
+[ext_resource type="Resource" path="res://Data/Items/simple_belt.tres" id="s_simple_belt"]
+[ext_resource type="Resource" path="res://Data/Items/leather_cap.tres" id="s_leather_cap"]
+[ext_resource type="Resource" path="res://Data/Items/leather_vest.tres" id="s_leather_vest"]
+[ext_resource type="Resource" path="res://Data/Items/leather_gloves.tres" id="s_leather_gloves"]
+[ext_resource type="Resource" path="res://Data/Items/travel_belt.tres" id="s_travel_belt"]
+[ext_resource type="Resource" path="res://Data/Items/copper_earring.tres" id="s_copper_earring"]
+[ext_resource type="Resource" path="res://Data/Items/wooden_charm.tres" id="s_wooden_charm"]
+[ext_resource type="Resource" path="res://Data/Weapons/short_sword.tres" id="s_sword"]
 
 [resource]
 script = ExtResource("1_village")
@@ -28,7 +45,7 @@ StartingGold = 15
 RankThresholds = PackedInt32Array(20, 60, 150, 300, 600, 1000)
 MaxActiveQuests = 3
 Quests = [ExtResource("2_q1"), ExtResource("3_q2"), ExtResource("4_q3"), ExtResource("5_q4"), ExtResource("11_q5"), ExtResource("12_q6")]
-Stock = [ExtResource("6_ration"), ExtResource("7_potion"), ExtResource("8_kit")]
-WeaponStock = [ExtResource("9_bow"), ExtResource("10_shield")]
+Stock = [ExtResource("6_ration"), ExtResource("7_potion"), ExtResource("8_kit"), ExtResource("s_bandage"), ExtResource("s_poultice"), ExtResource("s_antidote"), ExtResource("s_acid_flask"), ExtResource("s_novice_hat"), ExtResource("s_novice_tunic"), ExtResource("s_novice_pants"), ExtResource("s_novice_boots"), ExtResource("s_novice_gloves"), ExtResource("s_simple_belt"), ExtResource("s_leather_cap"), ExtResource("s_leather_vest"), ExtResource("s_leather_gloves"), ExtResource("s_travel_belt"), ExtResource("s_copper_earring"), ExtResource("s_wooden_charm")]
+WeaponStock = [ExtResource("s_sword"), ExtResource("9_bow"), ExtResource("10_shield")]
 Trainings = [ExtResource("13_breath"), ExtResource("14_reserve")]
 Villagers = [ExtResource("15_marthe"), ExtResource("16_odric"), ExtResource("17_elwen")]

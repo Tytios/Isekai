@@ -25,5 +25,5 @@ Slot = 0
 TwoHanded = false
 Cards = [ExtResource("c10"), ExtResource("c11"), ExtResource("c12"), ExtResource("c13"), ExtResource("c14"), ExtResource("c15")]
 Combos = [ExtResource("k2"), ExtResource("k4"), ExtResource("k3"), ExtResource("k1")]
-BuyPrice = 0
+BuyPrice = 45
 Look = ExtResource("2_look")

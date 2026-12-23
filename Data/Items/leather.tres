@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/leather.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "leather"
+Name = "Cuir tanné"
+Description = "Une peau devenue souple et résistante."
+Icon = ExtResource("art")
+Price = 9
+BuyPrice = 0

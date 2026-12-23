@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/shield_bash.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="e0"]
+
+[sub_resource type="Resource" id="f0"]
+script = ExtResource("e0")
+Amount = 1
+
+[resource]
+script = ExtResource("script")
+Id = "dummy_swing"
+Name = "Bras pivotant"
+Description = "Le mannequin pivote sur son axe : {dmg} dégât."
+Kind = 0
+Targeting = 0
+Cost = 6
+MinRange = 1
+MaxRange = 1
+Effects = [SubResource("f0")]
+Illustration = ExtResource("art")

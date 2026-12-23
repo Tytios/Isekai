@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/antler_pendant.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "antler_pendant"
+Name = "Pendentif de bois de cerf"
+Description = "Un fragment de ramure des brumes : l'esprit reste clair."
+Icon = ExtResource("art")
+Price = 40
+BuyPrice = 0
+Gear = 2
+DailyStock = 1
+MaxHp = 2
+DecisionPoints = 1

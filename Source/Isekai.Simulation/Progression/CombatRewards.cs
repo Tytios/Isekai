@@ -34,7 +34,7 @@ public sealed record CombatRewards(int CharacterXp, IReadOnlyDictionary<string, 
         int strongestEnemy = combat.Combatants.Where(c => c.Team != hero.Team).Select(c => c.Level).DefaultIfEmpty(hero.Level).Max();
         var cards = new Dictionary<string, (float Xp, int Uses, int HighUses)>();
 
-        foreach (CardUse use in combat.CardUses.Where(u => u.Source == hero && u.Card.Kind != CardKind.Status))
+        foreach (CardUse use in combat.CardUses.Where(u => u.Source == hero && u.Card.Kind != CardKind.Status && u.Card.ItemId is null))
         {
             float multiplier = rules.XpMultiplier(hero.Level, use.Target?.Level ?? strongestEnemy);
             float xp = rules.CardXpPerUse * multiplier + (use.Killed ? rules.FinishingBlowXp * multiplier : 0f);

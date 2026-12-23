@@ -1,0 +1,347 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Isekai.Core;
+using Isekai.Data;
+using Isekai.Presentation.UI;
+using Isekai.Simulation.Combat;
+using Isekai.Simulation.Progression;
+using Isekai.Simulation.Town;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>
+/// Sondes de test (« --probe ») : le jeu tourne pour de vrai, sans joueur, et se contrôle lui-même.
+/// Les tests xUnit couvrent les règles ; les sondes couvrent ce qu'ils ne voient pas : données
+/// complètes, menus qui tiennent à l'écran, marche, combat mené jusqu'au bout.
+/// </summary>
+/// <remarks>Code de sortie 1 au premier échec : <c>Tools/verifier.bat</c> s'arrête alors.</remarks>
+public partial class WorldController
+{
+    /// <summary>Formats d'écran essayés, en unités d'interface (hauteur 900 au moins, comme en jeu).</summary>
+    private static readonly (string Name, Vector2I Size)[] ProbeScreens =
+    {
+        ("16:9", new Vector2I(1920, 1080)),
+        ("21:9", new Vector2I(2560, 1080)),
+        ("16:10", new Vector2I(1280, 800)),
+        ("4:3", new Vector2I(1024, 768)),
+    };
+
+    private readonly List<string> _probeFailures = new();
+    private int _probeCount;
+
+    private void Probe(bool ok, string what)
+    {
+        _probeCount++;
+        if (!ok)
+        {
+            _probeFailures.Add(what);
+            Log.Error("Sonde", $"ÉCHEC : {what}");
+        }
+    }
+
+    private async void RunProbes()
+    {
+        try
+        {
+            ProbeData();
+            ProbeCatalog();
+            await ProbeTutorial();
+            await ProbeMenus();
+            ProbeTrade();
+            await ProbeWalk();
+            await ProbeCombat();
+            await ProbeReturn();
+        }
+        catch (Exception error)
+        {
+            Probe(false, $"exception : {error}");
+        }
+
+        Log.Info("Sonde", _probeFailures.Count == 0 ? $"{_probeCount} contrôles, tous bons." : $"{_probeFailures.Count} échec(s) sur {_probeCount} contrôles.");
+        Game.Instance.Quit(_probeFailures.Count == 0 ? 0 : 1);
+    }
+
+    private async Task Frames(int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+    }
+
+    // ───────────────────────────── Données ─────────────────────────────
+
+    private void ProbeData()
+    {
+        foreach (string path in ResourcesIn("res://Data"))
+        {
+            Resource? data = GD.Load(path);
+            Probe(data is not null, $"{path} ne se charge pas");
+            switch (data)
+            {
+                case CardResource card:
+                    Probe(card.Illustration is not null, $"carte sans illustration : {card.Id}");
+                    Probe(card.Id.Length > 0 && card.Name.Length > 0, $"carte sans nom : {path}");
+                    break;
+                case ItemResource item:
+                    Probe(item.Icon is not null, $"objet sans icône : {item.Id}");
+                    Probe(item.Name.Length > 0 && item.Description.Length > 0, $"objet sans nom ou description : {path}");
+                    break;
+                case WeaponResource weapon:
+                    Probe(weapon.Icon is not null, $"arme sans icône : {weapon.Id}");
+                    break;
+                case MonsterResource monster:
+                    Probe(monster.Visual is not null && monster.Deck.Count > 0, $"monstre incomplet : {monster.Id}");
+                    break;
+            }
+        }
+    }
+
+    /// <summary>Tout ce qu'une recette ou une ressource nomme existe, et rien ne s'achète moins cher qu'il ne se revend.</summary>
+    private void ProbeCatalog()
+    {
+        foreach (RecipeResource recipe in Catalog.Recipes)
+        {
+            Probe(recipe.Ingredients.Count > 0 && recipe.Ingredients.Keys.All(_itemsById.ContainsKey), $"recette {recipe.Id} : ingrédient inconnu");
+            Probe(recipe.IsWeapon ? _weaponsById.ContainsKey(recipe.ResultId) : _itemsById.ContainsKey(recipe.ResultId), $"recette {recipe.Id} : résultat inconnu");
+        }
+
+        foreach (GatherNodeResource node in Catalog.Gathering)
+        {
+            Probe(_itemsById.ContainsKey(node.ItemId) && node.Model is not null, $"ressource incomplète : {node.Id}");
+        }
+
+        foreach (ItemResource item in Catalog.Items)
+        {
+            Probe(item.BuyPrice == 0 || item.BuyPrice > item.Price, $"{item.Id} se revend plus cher qu'il ne s'achète");
+        }
+
+        Probe(_gatherSpots.Count > 20, "presque rien à récolter autour du départ");
+    }
+
+    /// <summary>La formation, jouée du début à la fin par les mêmes actions que le joueur.</summary>
+    private async Task ProbeTutorial()
+    {
+        _tutorial = new Tutorial();
+        _loadout = NewLoadout(Array.Empty<string>(), null, null);
+        _outfit = NewOutfit(null, null);
+        _inventory = new Inventory();
+        PlantLesson();
+        RefreshObjective();
+
+        async Task Talk()
+        {
+            _heroView.SnapTo(_instructor!.GlobalPosition + Vector3.Back * 1.6f);
+            RefreshOffer();
+            Probe(_offer?.Text.Contains(InstructorName, StringComparison.Ordinal) == true, "l'instructrice ne propose pas de parler");
+            _offer?.Open();
+            await Frames(2);
+            _choiceMenu.Close();
+            await Frames(1);
+        }
+
+        await Talk();
+        Probe(_tutorial.Step == TutorialStep.Spar && _loadout.MainHand is not null, "pas d'épée d'entraînement");
+        int hp = _heroHp;
+        SparWithDummy();
+        Probe(_combat is not null, "le mannequin ne se bat pas");
+        await PlayFight(30);
+        Probe(_tutorial.Step == TutorialStep.Report && _heroHp == hp, $"le combat d'entraînement n'a pas compté ({_tutorial.Step})");
+        await Talk();
+        Probe(_inventory.Count("bandage") > 0 && _tutorial.Step == TutorialStep.Gather, "la tenue n'est pas remise");
+        if (_gatherSpots.TryGetValue(Isekai.Simulation.Hex.HexCoord.Zero, out GatherSpot? plant))
+        {
+            Gather(Isekai.Simulation.Hex.HexCoord.Zero, plant);
+            await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
+        }
+
+        Probe(_tutorial.Step == TutorialStep.Dress, "la cueillette n'a pas compté");
+        foreach (ItemResource item in Catalog.StartingGear)
+        {
+            Probe(_outfit.Equip(item.Id, _inventory), $"impossible de porter {item.Id}");
+        }
+
+        Probe(_outfit.Attach("bandage"), "le bandage ne s'accroche pas à la ceinture");
+        CheckDressed();
+        await Talk();
+        Probe(_tutorial.IsDone && _loadout.MainHand?.Id == "worn_sword", $"la formation ne se termine pas ({_tutorial.Step})");
+    }
+
+    /// <summary>Laisse l'IA jouer le combat en cours, en accéléré, jusqu'au retour au monde.</summary>
+    private async Task PlayFight(int seconds)
+    {
+        if (_combat is { } fight)
+        {
+            fight.AnimationSpeed = 6;
+        }
+
+        ulong limit = Time.GetTicksMsec() + (ulong)(seconds * 1000);
+        while (_combat is not null && Time.GetTicksMsec() < limit)
+        {
+            await Frames(3);
+        }
+
+        Probe(_combat is null, $"le combat ne se termine pas en {seconds} secondes");
+    }
+
+    private void ProbeTrade()
+    {
+        IVillageHost host = this;
+        Purse purse = _purse;
+        purse.Earn(500);
+        int gold = purse.Gold;
+        Probe(host.Store.Items.Count("bandage") > 0, "l'étal du marchand est vide");
+        Probe(host.Store.Buy(_inventory, purse, "bandage", 6) && purse.Gold == gold - 6, "l'achat échoue");
+        Probe(host.Store.Sell(_inventory, purse, "bandage", 1, 2) == 2, "la vente échoue");
+        _villageMenu.Open(this, 5);
+        RecipeResource recipe = Catalog.Recipes.First(r => !r.IsWeapon && !r.Secret && r.MinLevel == 1);
+        foreach ((string id, int count) in recipe.Ingredients)
+        {
+            _inventory.Add(id, count);
+        }
+
+        int before = _inventory.Count(recipe.ResultId);
+        Probe(Craft(recipe) is not null && _inventory.Count(recipe.ResultId) > before, $"la recette {recipe.Id} échoue");
+        _villageMenu.Close();
+    }
+
+    /// <summary>Après une défaite, chaque lieu de retour rend la main au joueur, vivant.</summary>
+    private async Task ProbeReturn()
+    {
+        _choiceMenu.Close();
+        foreach (ReturnTerms terms in DeathReturn.Options(_purse.Gold, _progress.Level, Village?.InnPrice ?? 0, healerHelps: true))
+        {
+            ChooseReturn(_heroCell);
+            await Frames(2);
+            Probe(_choiceMenu.IsOpen, "le choix du retour ne s'ouvre pas");
+            _choiceMenu.Close();
+            WakeUp(terms, _heroCell);
+            await Frames(3);
+            Probe(_heroHp > 0 && !MenuOpen, $"retour impossible : {terms.Place}");
+        }
+    }
+
+    private static IEnumerable<string> ResourcesIn(string folder)
+        => DirAccess.GetFilesAt(folder).Where(f => f.EndsWith(".tres", StringComparison.Ordinal)).Select(f => $"{folder}/{f}")
+            .Concat(DirAccess.GetDirectoriesAt(folder).SelectMany(d => ResourcesIn($"{folder}/{d}")));
+
+    // ───────────────────────────── Menus ─────────────────────────────
+
+    /// <summary>Chaque fenêtre s'ouvre, tient dans l'écran à tous les formats, et se referme avec Échap.</summary>
+    private async Task ProbeMenus()
+    {
+        var menus = new List<(string Name, Action Open, CanvasLayer Layer)>
+        {
+            ("sac", OpenBag, _bagMenu),
+            ("métiers", OpenTrades, _craftMenu),
+            ("deck", OpenDeck, _campMenu),
+            ("camp", OpenCamp, _campMenu),
+            ("pause", _pauseMenu.Open, _pauseMenu),
+            ("options", () => _pauseMenu.OpenOptions(), _pauseMenu),
+            ("commandes", () => _pauseMenu.OpenOptions(keys: true), _pauseMenu),
+        };
+        for (int tab = 0; tab < 6; tab++)
+        {
+            int index = tab;
+            menus.Add(($"village {tab}", () => _villageMenu.Open(this, index), _villageMenu));
+        }
+
+        foreach (string id in _itemsById.Keys)
+        {
+            _inventory.Add(id, 2);
+        }
+
+        Window window = GetWindow();
+        Window.ContentScaleModeEnum mode = window.ContentScaleMode;
+        foreach ((string screen, Vector2I size) in ProbeScreens)
+        {
+            window.Size = size;
+            await Frames(2);
+            foreach ((string name, Action open, CanvasLayer layer) in menus)
+            {
+                open();
+                await Frames(3);
+                Probe(layer.Visible, $"{name} ne s'ouvre pas");
+                Rect2 view = GetViewport().GetVisibleRect();
+                foreach (Control control in Shown(layer).Where(c => c is Button or PanelContainer { ThemeTypeVariation: { } } && !InsideScroll(c)))
+                {
+                    Rect2 rect = control.GetGlobalRect();
+                    Probe(view.Grow(1f).Encloses(rect), $"{name} en {screen} : {control.GetType().Name} « {(control as Button)?.Text} » sort de l'écran ({rect} dans {view})");
+                }
+
+                for (int press = 0; press < 3 && layer.Visible; press++)
+                {
+                    Input.ParseInputEvent(new InputEventAction { Action = InputActions.Cancel, Pressed = true });
+                    await Frames(2);
+                }
+
+                Probe(!layer.Visible, $"{name} ne se ferme pas avec Échap");
+            }
+        }
+
+        window.ContentScaleMode = mode;
+    }
+
+    private static IEnumerable<Control> Shown(Node root)
+        => root.GetChildren().SelectMany(child => child is CanvasItem { Visible: false } || child.IsQueuedForDeletion()
+            ? Enumerable.Empty<Control>()
+            : (child is Control control ? Shown(child).Prepend(control) : Shown(child)));
+
+    private static bool InsideScroll(Node node)
+    {
+        for (Node? parent = node.GetParent(); parent is not null; parent = parent.GetParent())
+        {
+            if (parent is ScrollContainer)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // ───────────────────────────── Marche et combat ─────────────────────────────
+
+    private async Task ProbeWalk()
+    {
+        Vector3 from = _heroView.GlobalPosition;
+        Input.ActionPress(InputActions.MoveBack);
+        await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
+        Input.ActionRelease(InputActions.MoveBack);
+        Probe(_heroView.GlobalPosition.DistanceTo(from) > 1.5f, "le héros n'avance pas au clavier");
+    }
+
+    /// <summary>Un combat mené par l'IA des deux côtés : il finit, et aucun monstre ne tourne en rond.</summary>
+    private async Task ProbeCombat()
+    {
+        WorldMonster? foe = _monsters.FirstOrDefault(m => m.Data.Id == "wolf");
+        Probe(foe is not null, "aucun loup dans la zone");
+        if (foe is null)
+        {
+            return;
+        }
+
+        _heroCell = foe.Cell.Neighbors().First(c => _map.IsWalkable(c) && !InCampZone(c));
+        _heroView.SnapTo(Grid.CellToWorld(_heroCell));
+        Probe(TryEngage(heroHasInitiative: true, foe) || _combat is not null, "le combat ne s'engage pas");
+        if (_combat?.Session is not { } session)
+        {
+            Probe(false, "pas de combat en cours");
+            return;
+        }
+
+        _combat.AnimationSpeed = 6;
+        int moves = 0;
+        session.Events.Subscribe<TurnStartedEvent>(_ => moves = 0);
+        session.Events.Subscribe<CombatantMovedEvent>(e =>
+        {
+            moves++;
+            Probe(moves <= 2, $"{e.Combatant.Name} a bougé {moves} fois dans le même tour");
+        });
+        await PlayFight(60);
+        Probe(session.IsOver, "le combat s'arrête avant la fin");
+    }
+}

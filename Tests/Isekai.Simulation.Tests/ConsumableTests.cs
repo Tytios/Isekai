@@ -52,17 +52,6 @@ public class ConsumableTests
     }
 
     [Fact]
-    public void Shop_SellsOnlyWhatThePurseCanPay()
-    {
-        var bag = new Inventory();
-        var purse = new Purse(20);
-        Assert.Equal(0, Shop.Buy(bag, purse, "potion", 2, 12));
-        Assert.Equal(12, Shop.Buy(bag, purse, "potion", 1, 12));
-        Assert.Equal(8, purse.Gold);
-        Assert.Equal(1, bag.Count("potion"));
-    }
-
-    [Fact]
     public void CampRest_IsSafeWithoutThreats_AndRiskyWithMany()
     {
         var random = new Common.SeededRandom(3);

@@ -31,7 +31,7 @@ L'auteur s'occupe du lore et des modèles 3D ; Claude écrit tout le code.
 
 Scripts Windows prêts à l'emploi dans `Tools/` (le chemin de Godot est défini une seule fois dans `Tools/godot-path.bat`) :
 
-- `Tools\verifier.bat auto` : import Godot, compilation, tests, lancement court sans fenêtre. **À exécuter avant de terminer chaque tâche.**
+- `Tools\verifier.bat auto` : import Godot, compilation, tests, lancement court sans fenêtre, sondes (`--probe`). **À exécuter avant de terminer chaque tâche.**
 - `Tools\lancer-jeu.bat [exploration]` : compile et lance le jeu.
 - `Tools\ouvrir-editeur.bat` : ouvre l'éditeur.
 

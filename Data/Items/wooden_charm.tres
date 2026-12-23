@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/wooden_charm.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "wooden_charm"
+Name = "Talisman de bois"
+Description = "Une petite bête sculptée. On jurerait qu’elle sourit."
+Icon = ExtResource("art")
+Price = 8
+BuyPrice = 30
+Gear = 2
+DailyStock = 1
+MaxHp = 3

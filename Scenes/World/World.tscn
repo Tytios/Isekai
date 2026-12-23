@@ -32,6 +32,8 @@
 [ext_resource type="Resource" path="res://Data/Monsters/venom_slime.tres" id="28_venom"]
 [ext_resource type="Resource" path="res://Data/Monsters/mist_stag.tres" id="30_stag"]
 [ext_resource type="Resource" path="res://Data/atmosphere.tres" id="29_atmosphere"]
+[ext_resource type="Resource" path="res://Data/catalog.tres" id="31_catalog"]
+[ext_resource type="Resource" path="res://Data/Items/rare_recipe.tres" id="32_recipe"]
 
 [sub_resource type="Resource" id="spawn_slime_a"]
 script = ExtResource("7_spawn")
@@ -90,6 +92,11 @@ Name = "Les Lames grises"
 Members = [ExtResource("16_rogue"), ExtResource("17_rogue_twin")]
 Start = Vector2i(7, 1)
 
+[sub_resource type="Resource" id="ruin_loot_recipe"]
+script = ExtResource("22_loot")
+Item = ExtResource("32_recipe")
+Chance = 0.35
+
 [sub_resource type="Resource" id="ruin_loot_relic"]
 script = ExtResource("22_loot")
 Item = ExtResource("23_relic")
@@ -136,6 +143,7 @@ WorldEnvironment = NodePath("WorldEnvironment")
 Sun = NodePath("Sun")
 AtmosphereData = ExtResource("29_atmosphere")
 Hero = ExtResource("5_hero")
+Catalog = ExtResource("31_catalog")
 Rules = ExtResource("6_rules")
 Progression = ExtResource("10_progression")
 Fatigue = ExtResource("11_fatigue")
@@ -143,7 +151,7 @@ Spawns = [SubResource("spawn_slime_a"), SubResource("spawn_slime_b"), SubResourc
 Parties = [SubResource("party_dawn"), SubResource("party_blades")]
 RuinModels = [ExtResource("18_ruin_b"), ExtResource("18_ruin_c"), ExtResource("18_ruin_a")]
 RuinDebris = [ExtResource("20_debris_a"), ExtResource("21_debris_b")]
-RuinLoot = [SubResource("ruin_loot_relic"), SubResource("ruin_loot_coin")]
+RuinLoot = [SubResource("ruin_loot_recipe"), SubResource("ruin_loot_relic"), SubResource("ruin_loot_coin")]
 SkirmishMarker = ExtResource("25_marker")
 Village = ExtResource("26_village")
 HamletScene = ExtResource("27_hamlet")

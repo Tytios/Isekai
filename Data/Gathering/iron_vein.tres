@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GatherNodeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/ore_vein.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "iron_vein"
+Prompt = "extraire du minerai"
+UnknownPrompt = ""
+Profession = 1
+MinLevel = 1
+ItemId = "iron_ore"
+UnknownItemId = ""
+Min = 1
+Max = 3
+Xp = 4
+Feature = 2
+Rarity = 3
+RegrowSeconds = 600
+Model = ExtResource("model")
+Scale = 1.0
+Sound = 11

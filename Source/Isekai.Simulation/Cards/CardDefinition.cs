@@ -60,6 +60,12 @@ public sealed class CardDefinition
     /// </summary>
     public bool IsDead { get; init; }
 
+    /// <summary>
+    /// Objet du sac que consomme cette carte (<c>null</c> : carte du deck). Elle vient de la
+    /// ceinture : hors du deck et de la main, elle ne prend la place d'aucune autre.
+    /// </summary>
+    public string? ItemId { get; init; }
+
     /// <summary>Tant que la carte est en main : multiplicateur du coût des déplacements.</summary>
     public int InHandMoveCostMultiplier { get; init; } = 1;
 

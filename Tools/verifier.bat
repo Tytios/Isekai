@@ -6,19 +6,22 @@ if /I "%~1"=="auto" set "PAUSE_CMD=rem"
 call "%~dp0godot-path.bat"
 pushd "%PROJECT_DIR%"
 
-echo === 1/4 Import des ressources par Godot ===
+echo === 1/5 Import des ressources par Godot ===
 "%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" --import || goto :erreur
 
 rem Compilation par dotnet uniquement : la compilation par Godot (--build-solutions --quit)
 rem reste parfois bloquee sans jamais se fermer.
-echo === 2/4 Compilation de la solution ===
+echo === 2/5 Compilation de la solution ===
 dotnet build Isekai.sln -nologo -v q || goto :erreur
 
-echo === 3/4 Tests ===
+echo === 3/5 Tests ===
 dotnet test Tests\Isekai.Simulation.Tests\Isekai.Simulation.Tests.csproj -nologo -v q || goto :erreur
 
-echo === 4/4 Lancement court (exploration, sans fenetre) ===
+echo === 4/5 Lancement court (exploration, sans fenetre) ===
 "%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" --quit-after 300 -- --start=Exploration || goto :erreur
+
+echo === 5/5 Sondes (le jeu se controle lui-meme) ===
+"%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" -- --start=Exploration --offline --probe || goto :erreur
 
 echo.
 echo Tout est OK.

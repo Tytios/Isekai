@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RecipeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/RecipeResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "copper_earring"
+Profession = 3
+MinLevel = 2
+Ingredients = Dictionary[String, int]({"old_coin": 2})
+ResultId = "copper_earring"
+Xp = 7
+Station = 2

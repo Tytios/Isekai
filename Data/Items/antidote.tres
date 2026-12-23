@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/antidote.png" id="art"]
+[ext_resource type="Resource" path="res://Data/Cards/item_antidote.tres" id="card"]
+
+[resource]
+script = ExtResource("script")
+Id = "antidote"
+Name = "Antidote"
+Description = "En combat, retire jusqu’à trois cartes de statut."
+Icon = ExtResource("art")
+Price = 9
+BuyPrice = 22
+CombatCard = ExtResource("card")
+DailyStock = 2

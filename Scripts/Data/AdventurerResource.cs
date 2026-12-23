@@ -34,6 +34,10 @@ public partial class AdventurerResource : Resource
     [Export(PropertyHint.Range, "0,1,0.05")]
     public float FleeHealthRatio { get; set; } = 0.2f;
 
+    /// <summary>Soigneur : s'il est proche quand le héros tombe, il peut choisir de l'aider.</summary>
+    [Export]
+    public bool IsHealer { get; set; }
+
     [ExportGroup("Affichage")]
     [Export]
     public UnitVisualResource? Visual { get; set; }

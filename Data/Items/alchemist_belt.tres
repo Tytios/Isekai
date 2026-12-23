@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/alchemist_belt.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "alchemist_belt"
+Name = "Ceinture d'alchimiste"
+Description = "Trois fioles bien calées, prêtes à servir."
+Icon = ExtResource("art")
+Price = 35
+BuyPrice = 0
+Gear = 6
+DailyStock = 1
+BeltSlots = 3

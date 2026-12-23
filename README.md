@@ -49,7 +49,7 @@ Ou à la main :
 | `--hold=move_back` | Développement : maintient une touche d'action (tester le déplacement au clavier) |
 | `--save-slot=essai` | Développement : sauvegarde et reprise dans un emplacement de test (sans toucher la vraie partie) |
 | `--give-loot` | Développement : un exemplaire de chaque objet de butin dans le sac |
-| `--at-village` / `--village=0..4` | Développement : démarre au village, sur l'onglet indiqué (guilde, marchand, auberge, habitants, entraînement) |
+| `--at-village` / `--village=0..5` | Développement : démarre au village, sur l'onglet indiqué (guilde, marchand, auberge, habitants, entraînement, atelier) |
 | `--gold=200` | Développement : fixe la bourse du héros |
 | `--bag` | Développement : ouvre le sac dès l'arrivée |
 | `--equip=hunting_bow,round_shield` | Développement : donne et équipe ces armes |
@@ -66,6 +66,9 @@ Ou à la main :
 | `--hamlet` | Développement : démarre dans le hameau (`--hamlet=x,z,lacet` : à cet endroit) |
 | `--stalk=mist_stag,12,back` | Développement : pose ce monstre à 12 m devant le héros, de dos (`back`) ou de face (`front`) |
 | `--press=E,Down` | Développement : appuie sur ces touches l'une après l'autre |
+| `--tutorial` | Développement : commence par la formation (automatique pour une nouvelle partie lancée depuis le menu) |
+| `--fall` | Développement : ouvre le choix du retour après une défaite |
+| `--probe` | Sondes de test : le jeu se contrôle seul (données, formation, menus à 4 formats d'écran, commerce, marche, combat, retour) et se ferme avec le code 1 en cas d'échec |
 | `--credits` | Développement : ouvre l'écran de crédits du menu principal |
 
 ## Tests
@@ -75,6 +78,10 @@ La logique pure est testée automatiquement :
 ```
 dotnet test
 ```
+
+Le jeu lui-même est contrôlé par des sondes (`--probe`, dernière étape de `Tools/verifier.bat`).
+
+Plein écran : F11 ou Alt+Entrée, ou dans les options.
 
 ## Structure
 

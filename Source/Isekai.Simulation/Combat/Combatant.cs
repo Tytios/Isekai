@@ -40,6 +40,8 @@ public sealed class Combatant
         HasFled = source.HasFled;
         BaseDecisionPoints = source.BaseDecisionPoints;
         DecisionPoints = source.DecisionPoints;
+        Power = source.Power;
+        Armor = source.Armor;
         FreeSteps = source.FreeSteps;
         KeptDecisionPoints = source.KeptDecisionPoints;
         CarriedDecisionPoints = source.CarriedDecisionPoints;
@@ -84,6 +86,12 @@ public sealed class Combatant
 
     /// <summary>PD reçus au début de chaque tour, avant le moral.</summary>
     public int BaseDecisionPoints { get; }
+
+    /// <summary>Dégâts ajoutés à chaque attaque (arme et tenue ; négatif pour une mauvaise lame).</summary>
+    public int Power { get; init; }
+
+    /// <summary>Dégâts retirés à chaque coup reçu (tenue).</summary>
+    public int Armor { get; init; }
 
     /// <summary>PD restants pour ce tour.</summary>
     public int DecisionPoints { get; internal set; }

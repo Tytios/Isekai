@@ -228,20 +228,17 @@ public partial class WorldController : Node3D
         SetUpCamp();
         SetUpVillage();
         SetUpBag();
+        SetUpTrades();
         SetUpInteractions();
 
         _heroCell = HexCoord.Zero;
         _heroHp = MaxHeroHp;
         _saves = Game.Instance.Saves;
-        LoadSave();
+        bool newGame = !LoadSave();
         RefreshChunks(force: true);
         ApplyTraining();
         SetUpVillagers();
-        _heroView = UnitView.Create(Hero.Visual!, "Hero");
-        _heroView.Footfall += OnHeroFootfall;
-        _heroView.ShowThroughWalls(new Color(0.5f, 0.82f, 1f));
-        AddChild(_heroView);
-        ShowHeldItems();
+        _heroView = NewHeroView();
         _heroView.GlobalPosition = Grid.CellToWorld(_heroCell);
 
         foreach (MonsterSpawnResource spawn in Spawns)
@@ -266,6 +263,9 @@ public partial class WorldController : Node3D
 
         SetUpWorldLife();
         CatchUpDirector();
+        StartGathering();
+        SetUpTraining(newGame);
+        _heroHp = newGame ? MaxHeroHp : _heroHp;
 
         SetUpAtmosphere();
         UnitView.Settle = SettleOnGround;
@@ -371,6 +371,11 @@ public partial class WorldController : Node3D
             OpenDeck();
             GetViewport().SetInputAsHandled();
         }
+        else if (inputEvent.IsActionPressed(InputActions.Trades))
+        {
+            OpenTrades();
+            GetViewport().SetInputAsHandled();
+        }
         else if (inputEvent.IsActionPressed(InputActions.Cancel))
         {
             _pauseMenu.Open();
@@ -380,20 +385,24 @@ public partial class WorldController : Node3D
 
     // ───────────────────────────── Feu de camp ─────────────────────────────
 
-    private int MaxHeroHp => Hero.MaxHp + _progress.BonusHp;
+    private int MaxHeroHp => Hero.MaxHp + _progress.BonusHp + _outfit.Stats.MaxHp;
 
     // ───────────────────────────── Sauvegarde ─────────────────────────────
 
     /// <summary>Reprend la partie choisie au menu (sinon : nouvelle partie, rien à faire).</summary>
-    private void LoadSave()
+    /// <returns>Vrai si une partie a été reprise.</returns>
+    private bool LoadSave()
     {
         if (_saves.TakePendingLoad() is not { } save)
         {
-            return;
+            return false;
         }
 
         _progress = SaveCodec.Restore(Progression.ToRules(), save.Hero);
         LoadEquipment(save.Hero);
+        _tutorial = new Tutorial(save.Hero.Tutorial ?? TutorialStep.Done);
+        _inventory = new Inventory(save.Hero.Items);
+        LoadTrades(save);
         _stamina = new Stamina(Fatigue.ToRules(), save.Hero.Stamina);
         _training = new Training(save.Hero.Training);
         _memory = new MonsterMemory(save.World.MonsterLessons);
@@ -405,7 +414,6 @@ public partial class WorldController : Node3D
         // Le monde peut changer entre deux versions : une dalle devenue impraticable renvoie au départ.
         _heroCell = IsLand(save.Hero.Cell) && save.Hero.Cell != _camp ? save.Hero.Cell : HexCoord.Zero;
         _defeatedSpawns.UnionWith(save.World.DefeatedSpawns);
-        _inventory = new Inventory(save.Hero.Items);
         _exploredRuins.UnionWith(save.World.ExploredRuins.Select(ParseCell).OfType<HexCoord>());
         LoadVillageSave(save);
         // Campement établi ailleurs avec un kit (§7.1).
@@ -415,6 +423,7 @@ public partial class WorldController : Node3D
             _campfire.GlobalPosition = Grid.CellToWorld(_camp);
         }
         Log.Info(LogCategory, $"Partie reprise : niveau {_progress.Level}, {_progress.Collection.Count} cartes, {_defeatedSpawns.Count} monstre(s) vaincu(s).");
+        return true;
     }
 
     /// <summary>
@@ -431,7 +440,15 @@ public partial class WorldController : Node3D
         _nextAutoSaveAt = _time + WalkAutoSaveInterval;
         _saves.Write(new SaveGame
         {
-            Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _heroCell, _inventory, _purse.Gold, _loadout) with { Training = _training.Learned.Order().ToList() },
+            Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _heroCell, _inventory, _purse.Gold, _loadout) with
+            {
+                Training = _training.Learned.Order().ToList(),
+                Worn = _outfit.Worn.ToDictionary(kv => kv.Key, kv => kv.Value),
+                Belt = _outfit.Belt.ToList(),
+                Professions = _crafts.Capture(),
+                Recipes = _crafts.Learned.Order().ToList(),
+                Tutorial = _tutorial.Step,
+            },
             World = new WorldSave
             {
                 DefeatedSpawns = _defeatedSpawns.Order().ToList(),
@@ -444,6 +461,9 @@ public partial class WorldController : Node3D
                 RecruitedParties = _recruited.ToList(),
                 CampQ = _camp.Q,
                 CampR = _camp.R,
+                MerchantItems = _store.Items.Items.ToDictionary(kv => kv.Key, kv => kv.Value),
+                MerchantDay = _store.Day,
+                Gathered = _gathered.ToDictionary(kv => $"{kv.Key.Q},{kv.Key.R}", kv => kv.Value),
             },
             Guild = _guild.Capture(),
         });
@@ -510,6 +530,7 @@ public partial class WorldController : Node3D
 
         _campMenu = new CampMenu { Name = "CampMenu" };
         AddChild(_campMenu);
+        _campMenu.TradesRequested += OpenTrades;
         _campMenu.Closed += () =>
         {
             Log.Info(LogCategory, $"Départ du camp, deck : {string.Join(", ", _progress.Deck)}.");
@@ -537,7 +558,7 @@ public partial class WorldController : Node3D
     private void OpenDeck()
     {
         StopWalking();
-        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, () => null, _inventory, _itemsById, CanAddToDeck, readOnly: true);
+        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, () => null, CanAddToDeck, readOnly: true);
     }
 
     private void OpenCamp()
@@ -545,7 +566,7 @@ public partial class WorldController : Node3D
         PruneDeck();
         StopWalking();
         _heroView.FaceTowards(Grid.CellToWorld(_camp));
-        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, RestAtCamp, _inventory, _itemsById, CanAddToDeck);
+        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, RestAtCamp, CanAddToDeck);
     }
 
     /// <summary>
@@ -634,6 +655,12 @@ public partial class WorldController : Node3D
         if (args.Contains("--bag"))
         {
             Callable.From(OpenBag).CallDeferred();
+        }
+
+        // « --fall » : ouvre le choix du retour après une défaite (captures d'écran).
+        if (args.Contains("--fall"))
+        {
+            Callable.From(() => ChooseReturn(_heroCell)).CallDeferred();
         }
 
         if (args.Contains("--camp"))
@@ -747,6 +774,12 @@ public partial class WorldController : Node3D
             Callable.From(() => TryEngage(heroHasInitiative: true, foe)).CallDeferred();
         }
 
+        // « --probe » : le jeu se contrôle lui-même puis se ferme (WorldController.Probes.cs).
+        if (args.Contains("--probe"))
+        {
+            Callable.From(RunProbes).CallDeferred();
+        }
+
         // « --pause » : ouvre le menu de pause (captures d'écran).
         if (args.Contains("--pause"))
         {
@@ -762,8 +795,8 @@ public partial class WorldController : Node3D
         }
     }
 
-    /// <summary>Le héros est dans un lieu sûr, camp ou village (§7.1 : hors de portée des monstres).</summary>
-    private bool InCampZone(HexCoord cell) => cell.DistanceTo(_camp) <= CampSafeRadius || InVillage(cell);
+    /// <summary>Le héros est dans un lieu sûr, camp, centre de formation ou village (§7.1 : hors de portée des monstres).</summary>
+    private bool InCampZone(HexCoord cell) => cell.DistanceTo(_camp) <= CampSafeRadius || cell == HexCoord.Zero || InVillage(cell);
 
     // ───────────────────────────── Monstres ─────────────────────────────
 
@@ -818,6 +851,7 @@ public partial class WorldController : Node3D
         }
 
         RefreshWorldLifeVisibility();
+        RefreshGathering();
         SendGuestPosition();
     }
 
@@ -826,7 +860,8 @@ public partial class WorldController : Node3D
         HashSet<HexCoord> cells = _monsters.Where(m => m != except).Select(m => m.Cell).ToHashSet();
         cells.UnionWith(PartyCells());
         cells.Add(_heroCell);
-        // Les monstres n'entrent ni dans la zone du camp, ni dans le village.
+        // Les monstres n'entrent ni au centre de formation, ni dans la zone du camp, ni dans le village.
+        cells.Add(HexCoord.Zero);
         cells.UnionWith(HexCoord.Range(_camp, CampSafeRadius));
         cells.UnionWith(VillageCells());
         return cells;
@@ -842,21 +877,23 @@ public partial class WorldController : Node3D
     /// </summary>
     /// <param name="heroHasInitiative">Le héros a repéré l'autre en premier (il joue d'abord).</param>
     /// <param name="trigger">Le monstre au contact.</param>
-    private bool TryEngage(bool heroHasInitiative, WorldMonster trigger)
+    /// <param name="training">Combat contre un mannequin : seul à seul, permis en lieu sûr, sans enjeu.</param>
+    private bool TryEngage(bool heroHasInitiative, WorldMonster trigger, bool training = false)
     {
         if (IsGuest)
         {
             return false;
         }
 
-        if (_combat is not null || MenuOpen || InCampZone(_heroCell))
+        if (_combat is not null || MenuOpen || (!training && InCampZone(_heroCell)))
         {
             return false;
         }
 
         bool Hostile(WorldMonster m) => !m.Busy && TemperOf(m) == Temperament.Aggressive;
         StopWalking();
-        if (heroHasInitiative && !_stamina.CanEngage)
+        _sparring = training;
+        if (!training && heroHasInitiative && !_stamina.CanEngage)
         {
             // Épuisement total (§7.8) : le héros ne peut plus engager le combat lui-même. Le
             // monstre l'attaque, et c'est donc lui qui a l'initiative.
@@ -864,7 +901,7 @@ public partial class WorldController : Node3D
         }
 
         // Le déclencheur, et les monstres hostiles collés à lui ou au héros (une meute chasse ensemble).
-        List<WorldMonster> fighters = _monsters
+        List<WorldMonster> fighters = training ? new List<WorldMonster> { trigger } : _monsters
             .Where(m => m == trigger || (Hostile(m) && (m.Cell.DistanceTo(trigger.Cell) <= 1 || m.Cell.DistanceTo(_heroCell) <= 1)))
             .OrderBy(m => m == trigger ? 0 : 1)
             .ThenBy(m => m.Cell.DistanceTo(trigger.Cell))
@@ -875,7 +912,7 @@ public partial class WorldController : Node3D
         HexDirection direction = CombatArenaGenerator.DirectionBetween(_heroCell, trigger.Cell);
         (HexCoord heroStart, HexCoord monsterStart) = CombatArenaGenerator.StartCells(direction, _heroCell.DistanceTo(trigger.Cell), radius);
         List<HexCoord> monsterStarts = CombatArenaGenerator.GroupCells(monsterStart, heroStart, fighters.Count, radius);
-        List<WorldParty> joining = JoiningParties();
+        List<WorldParty> joining = training ? new List<WorldParty>() : JoiningParties();
         List<HexCoord> allyStarts = CombatArenaGenerator.GroupCells(heroStart, monsterStart, joining.Sum(p => p.Members.Count) + 1, radius).Skip(1).ToList();
         var neighbors = Enumerable.Range(0, 6)
             .Select(i => _map.TryGet(_heroCell.Neighbor((HexDirection)i), out HexCell cell) ? cell : (HexCell?)null)
@@ -889,9 +926,16 @@ public partial class WorldController : Node3D
         var combatRandom = new SeededRandom(arenaSeed);
 
         // Fatigue moyenne : moins de PD ; fatigue forte : cartes Épuisement dans le deck (§7.8).
-        int decisionPoints = System.Math.Max(1, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(_progress.Level) - _stamina.DecisionPointPenalty);
+        int decisionPoints = System.Math.Max(1, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(_progress.Level) + _outfit.Stats.DecisionPoints - _stamina.DecisionPointPenalty);
         List<ComboResource> combos = HeroCombos();
-        var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, decisionPoints, heroStart, HeroDeck(cardData), combatRandom, currentHp: _heroHp) { KeptDecisionPoints = KeptDecisionPoints, Combos = combos.Select(c => c.ToDefinition()).ToArray() };
+        var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, decisionPoints, heroStart, HeroDeck(cardData), combatRandom, currentHp: _heroHp) 
+        {
+            KeptDecisionPoints = KeptDecisionPoints,
+            Combos = combos.Select(c => c.ToDefinition()).ToArray(),
+            Power = _outfit.Stats.Power + HeldPower,
+            Armor = _outfit.Stats.Armor,
+        };
+        hero.Cards.SetBelt(BeltCards(cardData));
         views[hero] = _heroView;
 
         var monsters = new List<Combatant>();
@@ -951,7 +995,7 @@ public partial class WorldController : Node3D
         _combat.DiscoverCombo = c => c.Hidden && _progress.DiscoverCombo(c.Id);
         _combat.AnimationSpeed = Rules.AnimationSpeed;
         _combat.FastSpeed = Rules.FastSpeed;
-        _combat.OutcomeDetails = finished => string.Join("\n", new[] { ApplyRewards(finished, hero), ApplyCombatFatigue(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
+        _combat.OutcomeDetails = finished => training ? "Combat d'entraînement : ni fatigue, ni expérience." : string.Join("\n", new[] { ApplyRewards(finished, hero), ApplyCombatFatigue(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
         List<HexCoord> startChoices = CombatArenaGenerator.StartChoices(arena, heroStart, monsterStarts, radius);
         _fightMusic = MusicPicker.Fighting(_progress.Level, fighters.Max(m => m.Level), fighters.Count, fighters.Any(m => m.Data.IsBoss || m.LevelBonus > 1));
         _combat.Begin(session, _arenaGrid!, Camera, Hud, views, cardData, startChoices);
@@ -987,6 +1031,11 @@ public partial class WorldController : Node3D
         }
 
         HideWorldLife();
+        foreach (GatherSpot spot in _gatherSpots.Values)
+        {
+            spot.View.Visible = false;
+        }
+
         _monsters.ForEach(Calm);
 
         foreach ((Combatant combatant, UnitView view) in views)
@@ -1015,7 +1064,14 @@ public partial class WorldController : Node3D
         _combat = null;
         Game.Instance.Audio.Muffled = false;
         _engageAllowedAt = _time + EngageCooldown;
+        SpendBelt(session, hero);
+        if (_sparring)
+        {
+            EndSparring(session, hero, byCombatant);
+            return;
+        }
 
+        HexCoord fallenAt = _heroCell;
         foreach ((Combatant combatant, WorldMonster monster) in byCombatant)
         {
             monster.Hp = combatant.Hp;
@@ -1061,30 +1117,50 @@ public partial class WorldController : Node3D
 
         if (session.Outcome == CombatOutcome.Defeat)
         {
-            // Pénalité de mort à définir (§13) : pour l'instant, retour près du camp, PV pleins,
-            // et l'expérience du combat est perdue (voir ApplyRewards).
-            _heroHp = MaxHeroHp;
-            // Le héros se réveille au village (ou au départ, sans village) : voir DeathPenalty.
+            // La mort (§13) : le joueur choisit son retour juste après (WorldController.Death.cs). D'ici là,
+            // l'état est celui du retour gratuit, pour que quitter le jeu maintenant n'efface pas la défaite.
+            _heroHp = System.Math.Max(1, Mathf.CeilToInt(MaxHeroHp * 0.4f));
             _heroCell = Village is not null ? _village : HexCoord.Zero;
             RefreshChunks();
             _heroView.QueueFree();
-            _heroView = UnitView.Create(Hero.Visual!, "Hero");
-            _heroView.Footfall += OnHeroFootfall;
-            _heroView.ShowThroughWalls(new Color(0.5f, 0.82f, 1f));
-            AddChild(_heroView);
-            ShowHeldItems();
+            _heroView = NewHeroView();
             _heroView.GlobalPosition = Grid.CellToWorld(_heroCell);
         }
         else
         {
             _heroHp = System.Math.Min(MaxHeroHp, hero.Hp + _levelUpHeal);
-            _heroView.Visible = true;
-            _heroView.Armed = false;
-            _heroView.Scale = Vector3.One;
-            _heroView.SnapTo(Grid.CellToWorld(_heroCell));
-            _heroView.PlayIdle();
+            BringHeroBack(Grid.CellToWorld(_heroCell));
         }
 
+        ReturnToWorld();
+        if (session.Outcome == CombatOutcome.Defeat)
+        {
+            ChooseReturn(fallenAt);
+        }
+    }
+
+    private UnitView NewHeroView()
+    {
+        UnitView view = UnitView.Create(Hero.Visual!, "Hero");
+        view.Footfall += OnHeroFootfall;
+        view.ShowThroughWalls(new Color(0.5f, 0.82f, 1f));
+        AddChild(view);
+        view.SetHeldItems(WornItems());
+        return view;
+    }
+
+    private void BringHeroBack(Vector3 at)
+    {
+        _heroView.Visible = true;
+        _heroView.Armed = false;
+        _heroView.Scale = Vector3.One;
+        _heroView.SnapTo(at);
+        _heroView.PlayIdle();
+    }
+
+    /// <summary>Range la carte du combat et rend la caméra à l'exploration.</summary>
+    private void ReturnToWorld()
+    {
         _arenaGrid?.QueueFree();
         _arenaGrid = null;
         Grid.Visible = true;
@@ -1194,10 +1270,8 @@ public partial class WorldController : Node3D
         _lastCardGains = new List<CombatHud.CardGain>();
         if (session.Outcome == CombatOutcome.Defeat)
         {
-            int lost = DeathPenalty.Apply(_purse);
-            Log.Info(LogCategory, $"Défaite : {lost} couronnes perdues.");
-            string wake = Village is not null ? $"Tu te réveilles au {Village.Name}." : "Tu te réveilles au point de départ.";
-            return $"{wake}\nL'expérience de ce combat est perdue" + (lost > 0 ? $", ainsi que {lost} couronnes." : ".");
+            Log.Info(LogCategory, "Défaite.");
+            return "L'expérience de ce combat est perdue.";
         }
 
         CombatRewards rewards = CombatRewards.Compute(session, hero, _progress.Rules);

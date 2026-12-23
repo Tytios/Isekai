@@ -107,10 +107,14 @@ public sealed class SettingsService : IGameService
         Save();
     }
 
+    /// <summary>Le plein écran a changé (F11 ou options) : l'interrupteur des options suit.</summary>
+    public event System.Action<bool>? FullscreenChanged;
+
     public void SetFullscreen(bool fullscreen)
     {
         Fullscreen = fullscreen;
         ApplyWindowMode();
+        FullscreenChanged?.Invoke(fullscreen);
         Save();
     }
 

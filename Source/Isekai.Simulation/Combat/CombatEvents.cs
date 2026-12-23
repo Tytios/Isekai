@@ -64,3 +64,9 @@ public readonly record struct ComboTriggeredEvent(Combatant Source, Combatant Ta
 
 /// <summary>Le QTE d'un enchaînement est joué ; le coup offert suit (sauf raté).</summary>
 public readonly record struct ComboResolvedEvent(Combatant Source, Combatant Target, ComboDefinition Combo, ComboOutcome Outcome);
+
+/// <summary>Un combattant a repris des PV (potion, bandage) ; <paramref name="Amount"/> peut être nul.</summary>
+public sealed record HealedEvent(Combatant Combatant, int Amount);
+
+/// <summary>Un remède a retiré des cartes de statut.</summary>
+public sealed record StatusCuredEvent(Combatant Combatant, int Count);

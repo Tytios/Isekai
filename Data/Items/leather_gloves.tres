@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/leather_gloves.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "leather_gloves"
+Name = "Gants de cuir"
+Description = "Une prise ferme sur la garde."
+Icon = ExtResource("art")
+Price = 14
+BuyPrice = 55
+Gear = 5
+DailyStock = 1
+Power = 1

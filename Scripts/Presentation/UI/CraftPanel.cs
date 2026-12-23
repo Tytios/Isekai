@@ -1,0 +1,245 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Isekai.Core;
+using Isekai.Data;
+using Isekai.Simulation.Progression;
+using Isekai.Simulation.Town;
+
+namespace Isekai.Presentation.UI;
+
+/// <summary>Ce dont l'atelier a besoin (fourni par le contrôleur du monde).</summary>
+public interface ICraftHost
+{
+    Crafts Crafts { get; }
+
+    Inventory Inventory { get; }
+
+    Purse Purse { get; }
+
+    IReadOnlyList<RecipeResource> Recipes { get; }
+
+    IReadOnlyDictionary<string, ItemResource> Items { get; }
+
+    IReadOnlyDictionary<string, WeaponResource> Weapons { get; }
+
+    /// <summary>Meilleur équipement disponible ici.</summary>
+    CraftStation Station { get; }
+
+    /// <summary>Réalise une recette ; renvoie le message (null si refusé).</summary>
+    string? Craft(RecipeResource recipe);
+
+    /// <summary>Devient apprenti d'un maître pour cette recette ; renvoie le message (null si refusé).</summary>
+    string? Apprentice(RecipeResource recipe);
+}
+
+/// <summary>
+/// Métiers et recettes : à gauche le métier choisi et sa progression, à droite ses recettes en
+/// icônes. Sert à la fois à la fenêtre « Métiers » et à l'onglet « Atelier » du village.
+/// </summary>
+public partial class CraftPanel : VBoxContainer
+{
+    private static readonly Color ReadyColor = new(0.45f, 0.95f, 0.6f);
+    private static readonly Color MissingColor = new(1f, 0.45f, 0.5f);
+
+    private readonly ICraftHost _host;
+    private readonly Action<bool, string> _after;
+    private static Profession _profession = Profession.Alchemist;
+
+    /// <param name="host">Le contrôleur du monde.</param>
+    /// <param name="after">Appelé après une action : réussie ou non, et le message.</param>
+    public CraftPanel(ICraftHost host, Action<bool, string> after)
+    {
+        _host = host;
+        _after = after;
+        SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        AddThemeConstantOverride("separation", 10);
+        Build();
+    }
+
+    private void Build()
+    {
+        ItemText.Clear(this);
+        var trades = new HFlowContainer { Alignment = FlowContainer.AlignmentMode.Center };
+        trades.AddThemeConstantOverride("h_separation", 8);
+        foreach (Profession profession in Enum.GetValues<Profession>())
+        {
+            var button = new Button { Text = $"{ItemText.Profession(profession)}  {_host.Crafts.Level(profession)}", ToggleMode = true, ButtonPressed = profession == _profession, CustomMinimumSize = new Vector2(150, 0) };
+            button.Pressed += () =>
+            {
+                Game.Instance.Audio.PlayUi(UiSound.Click);
+                _profession = profession;
+                Build();
+            };
+            trades.AddChild(button);
+        }
+
+        AddChild(trades);
+        int xp = _host.Crafts.Xp(_profession);
+        string progress = _host.Crafts.NextLevelXp(_profession) is { } next ? $"XP {xp} / {next}" : "MAÎTRE DU MÉTIER";
+        AddChild(new SectionTitle($"{ItemText.Profession(_profession)}  ·  NIVEAU {_host.Crafts.Level(_profession)}  ·  {progress}"));
+
+        List<RecipeResource> recipes = _host.Recipes.Where(r => r.Profession == _profession).OrderBy(r => r.MinLevel).ToList();
+        if (recipes.Count == 0)
+        {
+            AddChild(ItemText.Muted(_profession switch
+            {
+                Profession.Woodcutter => "Métier de récolte. Le bois mort se ramasse au pied des arbres ; il sert au sculpteur et au forgeron.",
+                Profession.Miner => "Métier de récolte. Les filons affleurent contre les rochers et les collines. Un mineur averti y distingue la pierre de lune.",
+                _ => "Métier de récolte. Au début, tu ne reconnais que l'herbe vitale. Cueille même ce que tu ne connais pas : c'est ainsi que l'on apprend. Niveau 2 : racine amère. Niveau 3 : fleur de brume.",
+            }));
+            return;
+        }
+
+        foreach (RecipeResource recipe in recipes)
+        {
+            AddChild(Row(recipe));
+        }
+    }
+
+    private Control Row(RecipeResource data)
+    {
+        Recipe recipe = data.ToRecipe();
+        CraftStatus status = _host.Crafts.Check(recipe, _host.Inventory, _host.Station);
+        ItemResource? item = _host.Items.GetValueOrDefault(data.ResultId);
+        WeaponResource? weapon = _host.Weapons.GetValueOrDefault(data.ResultId);
+        string name = item?.Name ?? weapon?.Name ?? data.ResultId;
+        bool known = status != CraftStatus.Unknown;
+
+        var panel = new PanelContainer { ThemeTypeVariation = status == CraftStatus.Ready ? "ActiveRow" : "Row" };
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 12);
+        panel.AddChild(row);
+        row.AddChild(new ItemSlot(item?.Icon ?? weapon?.Icon, item?.Description ?? weapon?.Description ?? string.Empty, data.Count > 1 ? $"×{data.Count}" : string.Empty, size: 64f) { FocusMode = FocusModeEnum.None, Modulate = known ? Colors.White : new Color(0.35f, 0.4f, 0.55f) });
+
+        var texts = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = AlignmentMode.Center };
+        texts.AddChild(new Label { Text = name.ToUpperInvariant() + (known ? string.Empty : "   ·   RECETTE SECRÈTE"), ThemeTypeVariation = "NoticeLabel" });
+        Label state = ItemText.Muted(StateText(data, status));
+        state.Modulate = status == CraftStatus.Ready ? ReadyColor : Colors.White;
+        texts.AddChild(state);
+        row.AddChild(texts);
+
+        foreach ((string id, int count) in data.Ingredients)
+        {
+            ItemResource? needed = _host.Items.GetValueOrDefault(id);
+            int owned = _host.Inventory.Count(id);
+            row.AddChild(new ItemSlot(needed?.Icon, $"{needed?.Name ?? id} : {owned} / {count}", $"{owned}/{count}", size: 60f) { FocusMode = FocusModeEnum.None, Modulate = owned >= count ? Colors.White : MissingColor });
+        }
+
+        if (!known && _host.Station == CraftStation.Workshop && data.ApprenticeLevel > 0)
+        {
+            bool accepted = _host.Crafts.CanApprentice(recipe, data.ApprenticeLevel) && _host.Purse.Gold >= data.ApprenticePrice;
+            row.AddChild(ItemText.Action($"APPRENDRE ({data.ApprenticePrice})", () => Finish(_host.Apprentice(data)), accepted));
+        }
+        else
+        {
+            row.AddChild(ItemText.Action("FABRIQUER", () => Finish(_host.Craft(data)), status == CraftStatus.Ready));
+        }
+
+        return panel;
+    }
+
+    private static string StateText(RecipeResource data, CraftStatus status) => status switch
+    {
+        CraftStatus.Ready => $"Prêt à fabriquer  ·  +{data.Xp} XP de métier",
+        CraftStatus.LevelTooLow => $"Demande le niveau {data.MinLevel} du métier",
+        CraftStatus.WrongPlace => data.Station == CraftStation.Camp ? "À faire près d'un feu de camp ou à l'atelier" : "À faire à l'atelier du hameau",
+        CraftStatus.MissingIngredients => "Il manque des ingrédients",
+        _ => $"À découvrir : niveau {data.MeritLevel} du métier, recette rare des ruines, ou un maître de l'atelier (niveau {data.ApprenticeLevel})",
+    };
+
+    private void Finish(string? message)
+    {
+        _after(message is not null, message ?? "Impossible pour l'instant.");
+        if (IsInsideTree())
+        {
+            Build();
+        }
+    }
+}
+
+/// <summary>Fenêtre « Métiers » (touche K) : les recettes réalisables là où se trouve le héros.</summary>
+public partial class CraftMenu : CanvasLayer
+{
+    private VBoxContainer _content = null!;
+    private Label _place = null!;
+    private Label _message = null!;
+
+    public event Action? Closed;
+
+    public bool IsOpen => Visible;
+
+    public override void _Ready()
+    {
+        Layer = 5;
+        Visible = false;
+        var dim = new ColorRect { Color = new Color(0.02f, 0.03f, 0.08f, 0.6f) };
+        dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        AddChild(dim);
+        var center = new CenterContainer();
+        center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        AddChild(center);
+        var window = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(1120, 820) };
+        center.AddChild(window);
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 10);
+        window.AddChild(box);
+        box.AddChild(new MenuBanner("banner_craft", "MÉTIERS", 104f, 0.55f));
+        _place = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center };
+        box.AddChild(_place);
+        var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
+        _content = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        scroll.AddChild(_content);
+        box.AddChild(scroll);
+        _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, Modulate = new Color(1f, 0.82f, 0.35f), AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        box.AddChild(_message);
+        var close = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        close.Pressed += Close;
+        box.AddChild(close);
+        WindowDressing.Dress(window);
+        AddChild(new MenuFocus(window));
+    }
+
+    public override void _UnhandledInput(InputEvent inputEvent)
+    {
+        if (Visible && (inputEvent.IsActionPressed(InputActions.Cancel) || inputEvent.IsActionPressed(InputActions.Trades)))
+        {
+            Close();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    public void Open(ICraftHost host)
+    {
+        _place.Text = host.Station switch
+        {
+            CraftStation.Workshop => "TU ES À L'ATELIER : TOUT EST POSSIBLE",
+            CraftStation.Camp => "TU ES PRÈS DU FEU : CUISINE, FIOLES ET SCULPTURE",
+            _ => "EN PLEINE NATURE : SEULEMENT LES GESTES SIMPLES",
+        };
+        _message.Text = string.Empty;
+        ItemText.Clear(_content);
+        _content.AddChild(new CraftPanel(host, (done, message) =>
+        {
+            _message.Text = message;
+            if (!done)
+            {
+                Game.Instance.Audio.PlayUi(UiSound.Error);
+            }
+        }));
+        Visible = true;
+        Game.Instance.Audio.PlayUi(UiSound.Notice);
+    }
+
+    private void Close()
+    {
+        if (Visible)
+        {
+            Visible = false;
+            ItemText.Clear(_content);
+            Game.Instance.Audio.PlayUi(UiSound.Cancel);
+            Closed?.Invoke();
+        }
+    }
+}

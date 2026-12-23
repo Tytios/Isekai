@@ -38,3 +38,4 @@ DecisionPoints = 10
 Deck = [ExtResource("10_card"), ExtResource("11_card"), ExtResource("12_card"), ExtResource("13_card")]
 FleeHealthRatio = 0.2
 Visual = SubResource("visual")
+IsHealer = true

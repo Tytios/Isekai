@@ -137,21 +137,6 @@ public class TownTests
     }
 
     [Fact]
-    public void Merchant_BuysPricedItemsOnly()
-    {
-        var bag = new Inventory(new Dictionary<string, int> { ["wolf_pelt"] = 3, ["pebble"] = 1 });
-        var purse = new Purse(5);
-        var prices = new Dictionary<string, int> { ["wolf_pelt"] = 6, ["pebble"] = 0 };
-
-        Assert.Equal(12, Merchant.Sell(bag, purse, "wolf_pelt", 2, prices));
-        Assert.Equal(17, purse.Gold);
-        Assert.Equal(1, bag.Count("wolf_pelt"));
-        Assert.Equal(0, Merchant.Sell(bag, purse, "pebble", 1, prices));
-        Assert.Equal(0, Merchant.Sell(bag, purse, "wolf_pelt", 5, prices));
-        Assert.Equal(1, bag.Count("pebble"));
-    }
-
-    [Fact]
     public void Inn_RestsFully_OnlyIfThePurseCanPay()
     {
         var stamina = new Stamina(new FatigueRules(), current: 10);
@@ -165,15 +150,6 @@ public class TownTests
         Assert.Equal(stamina.Max, stamina.Current);
         Assert.Equal(0, purse.Gold);
         Assert.False(Inn.NeedsRest(30, 30, stamina));
-    }
-
-    [Fact]
-    public void Death_CostsAQuarterOfThePurse()
-    {
-        var purse = new Purse(43);
-        Assert.Equal(10, DeathPenalty.Apply(purse));
-        Assert.Equal(33, purse.Gold);
-        Assert.Equal(0, DeathPenalty.Apply(new Purse(3)));
     }
 
     [Fact]

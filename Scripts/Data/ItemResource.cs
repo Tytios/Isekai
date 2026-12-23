@@ -41,5 +41,46 @@ public partial class ItemResource : Resource
     [Export]
     public bool EstablishesCamp { get; set; }
 
+    /// <summary>Carte jouable en combat quand l'objet est accroché à la ceinture (sinon il ne s'utilise qu'en exploration).</summary>
+    [Export]
+    public CardResource? CombatCard { get; set; }
+
+    /// <summary>Recette rare : l'étudier apprend une recette secrète.</summary>
+    [Export]
+    public bool TeachesRecipe { get; set; }
+
+    /// <summary>Quantité remise chaque jour à l'étal du marchand qui en vend.</summary>
+    [Export(PropertyHint.Range, "1,20")]
+    public int DailyStock { get; set; } = 3;
+
+    /// <summary>Pièce d'équipement (aucune : objet ordinaire).</summary>
+    [ExportGroup("Équipement")]
+    [Export]
+    public GearKind Gear { get; set; }
+
+    [Export(PropertyHint.Range, "0,50")]
+    public int MaxHp { get; set; }
+
+    /// <summary>Dégâts retirés à chaque coup reçu.</summary>
+    [Export(PropertyHint.Range, "0,10")]
+    public int Armor { get; set; }
+
+    /// <summary>Dégâts ajoutés à chaque attaque.</summary>
+    [Export(PropertyHint.Range, "0,10")]
+    public int Power { get; set; }
+
+    [Export(PropertyHint.Range, "0,5")]
+    public int DecisionPoints { get; set; }
+
+    /// <summary>Vitesse de marche en plus (%).</summary>
+    [Export(PropertyHint.Range, "0,50")]
+    public int Speed { get; set; }
+
+    /// <summary>Emplacements d'utilitaires (ceinture) : autant de cartes de consommables en combat.</summary>
+    [Export(PropertyHint.Range, "0,6")]
+    public int BeltSlots { get; set; }
+
+    public GearDefinition ToGear() => new(Id, Gear, new GearStats(MaxHp, Armor, Power, DecisionPoints, Speed, BeltSlots));
+
     public ItemUse ToUse() => new(HealHp, RestoreStamina, EstablishesCamp);
 }

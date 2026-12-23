@@ -51,6 +51,7 @@ public partial class CombatController : Node
     private static readonly Color HitColor = new(1f, 0.97f, 0.92f);
     private static readonly Color PoisonColor = new(0.55f, 0.95f, 0.45f);
     private static readonly Color BlockColor = new(0.498f, 0.816f, 1f);
+    private static readonly Color HealColor = new(0.45f, 0.95f, 0.6f);
     private static readonly Color StatusColor = new(0.70f, 0.58f, 1f);
     private static readonly Color InfoColor = new(0.863f, 0.902f, 0.949f);
     private static readonly Color GoldColor = new(1f, 0.784f, 0.341f);
@@ -73,6 +74,9 @@ public partial class CombatController : Node
     private readonly List<IDisposable> _subscriptions = new();
 
     private CombatSession _session = null!;
+
+    /// <summary>Le combat en cours (sondes de test).</summary>
+    public CombatSession Session => _session;
     private HexGridView _grid = null!;
     private Camera3D _camera = null!;
     private CombatHud _hud = null!;
@@ -102,7 +106,7 @@ public partial class CombatController : Node
 
     // Option de développement « --autoplay » : le héros est joué par l'IA des monstres, pour
     // vérifier un combat complet automatiquement (captures, recherche de blocages).
-    private readonly bool _autoplay = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--autoplay") >= 0;
+    private readonly bool _autoplay = System.Array.Exists(OS.GetCmdlineUserArgs(), a => a is "--autoplay" or "--probe");
 
     // Ressenti (§4.1).
     private TacticalCamera? _rig;
@@ -301,7 +305,7 @@ public partial class CombatController : Node
         if (!_preparing && _plan is { } plan && key.PhysicalKeycode is >= Key.Key1 and <= Key.Key9)
         {
             int index = (int)(key.PhysicalKeycode - Key.Key1);
-            IReadOnlyList<CardInstance> hand = plan.Ghost.Cards.Hand;
+            IReadOnlyList<CardInstance> hand = plan.Ghost.Cards.Hand.Concat(plan.Ghost.Cards.Belt).ToList();
             if (index < hand.Count && View.CanPlay(plan.Ghost, hand[index]))
             {
                 OnCardPressed(hand[index]);
@@ -1189,7 +1193,7 @@ public partial class CombatController : Node
         // Pendant la composition, les cartes déjà dans la file ont quitté la main du fantôme.
         Combatant shown = interactive ? Shown : _hero;
         CombatSession view = interactive ? View : _session;
-        IEnumerable<CombatHud.HandCard> cards = shown.Cards.Hand.Select(card =>
+        IEnumerable<CombatHud.HandCard> cards = shown.Cards.Hand.Concat(shown.Cards.Belt).Select(card =>
         {
             CardDefinition definition = card.Definition;
             string details = definition.Targeting == CardTargeting.Self
@@ -1497,6 +1501,22 @@ public partial class CombatController : Node
         {
             _views[e.Combatant].ShowFloatingText($"+{e.Amount} PARADE", BlockColor);
             return Wait(0.3);
+        });
+
+        On<HealedEvent>(e =>
+        {
+            UnitView view = _views[e.Combatant];
+            view.PopNumber($"+{e.Amount} PV", HealColor);
+            view.Flash(new Color(HealColor, 0.55f), 0.35);
+            Game.Instance.Audio.Play(Sfx.Drink);
+            return Wait(0.45);
+        });
+
+        On<StatusCuredEvent>(e =>
+        {
+            _views[e.Combatant].ShowFloatingText(e.Count > 0 ? $"− {e.Count} STATUT{(e.Count > 1 ? "S" : string.Empty)}" : "AUCUN STATUT", HealColor);
+            _views[e.Combatant].Flash(new Color(HealColor, 0.45f), 0.3);
+            return Wait(0.4);
         });
 
         On<StrikePreparedEvent>(e =>

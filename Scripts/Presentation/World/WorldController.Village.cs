@@ -60,12 +60,6 @@ public partial class WorldController : IVillageHost
 
     Guild IVillageHost.Guild => _guild;
 
-    Purse IVillageHost.Purse => _purse;
-
-    Inventory IVillageHost.Inventory => _inventory;
-
-    IReadOnlyDictionary<string, ItemResource> IVillageHost.Items => _itemsById;
-
     double IVillageHost.PlaySeconds => PlaySeconds;
 
     (int Hp, int MaxHp) IVillageHost.Health => (_heroHp, MaxHeroHp);
