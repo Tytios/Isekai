@@ -102,7 +102,7 @@ public sealed class Contour
             {
                 ContourKind.Collect => new Color(1f, 0.784f, 0.341f),
                 ContourKind.Attack => new Color(1f, 0.302f, 0.369f),
-                _ => new Color(0.498f, 0.816f, 1f),
+                _ => new Color(0.97f, 0.91f, 0.78f),
             });
             material.SetShaderParameter("width", strong ? 4f : 2f);
             material.SetShaderParameter("energy", strong ? 1.6f : 0.75f);

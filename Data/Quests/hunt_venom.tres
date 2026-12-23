@@ -18,3 +18,6 @@ RewardGold = 40
 RewardXp = 50
 RankPoints = 20
 RenewSeconds = 600.0
+TrueCount = 3
+Reveal = "Ce que la sœur a pris pour l’ombre du deuxième en était un autre."
+Thanks = "L’eau redevient claire. J’en ai bu devant tout le monde, et je suis encore là. C’était surtout ça, le plan."

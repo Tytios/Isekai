@@ -121,7 +121,7 @@ public partial class HexGridView : Node3D
     public override void _Ready()
     {
         _layout = new HexLayout(HexLayout.StandardTileWidth * TileScale);
-        _highlight = new MeshInstance3D { Name = "Highlight", Mesh = CreateFlatHex(0.96f, new Color(0.498f, 0.816f, 1f, 0.45f)) };
+        _highlight = new MeshInstance3D { Name = "Highlight", Mesh = CreateFlatHex(0.96f, new Color(1f, 0.88f, 0.62f, 0.45f)) };
         AddChild(_highlight);
         _highlight.Visible = false;
 

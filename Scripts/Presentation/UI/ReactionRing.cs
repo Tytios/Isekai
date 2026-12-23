@@ -16,8 +16,8 @@ public partial class ReactionRing : Control
     private const float TargetRadius = 34f;
     private const float StartRadius = 130f;
 
-    private static readonly Color HaloColor = new(0.498f, 0.816f, 1f);
-    private static readonly Color EmberColor = new(1f, 0.302f, 0.369f);
+    private static readonly Color HaloColor = Inks.Cream;
+    private static readonly Color EmberColor = Inks.Blood;
 
     private Label _key = null!;
     private Label _result = null!;
@@ -43,13 +43,13 @@ public partial class ReactionRing : Control
         _key = new Label { Text = InputActions.KeyOf(InputActions.React), HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
         _key.AddThemeFontSizeOverride("font_size", 16);
         _key.AddThemeConstantOverride("outline_size", 6);
-        _key.AddThemeColorOverride("font_outline_color", new Color(0.027f, 0.04f, 0.07f, 0.9f));
+        _key.AddThemeColorOverride("font_outline_color", Inks.Outline);
         _key.Position = new Vector2(-60, TargetRadius + 8);
         _key.Size = new Vector2(120, 24);
         _result = new Label { HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore, Visible = false };
         _result.AddThemeFontSizeOverride("font_size", 30);
         _result.AddThemeConstantOverride("outline_size", 10);
-        _result.AddThemeColorOverride("font_outline_color", new Color(0.027f, 0.04f, 0.07f, 0.95f));
+        _result.AddThemeColorOverride("font_outline_color", Inks.Outline);
         _result.Position = new Vector2(-200, -TargetRadius - 52);
         _result.Size = new Vector2(400, 40);
         AddChild(_key);

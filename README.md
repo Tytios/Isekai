@@ -69,6 +69,8 @@ Ou à la main :
 | `--tutorial` | Développement : commence par la formation (automatique pour une nouvelle partie lancée depuis le menu) |
 | `--hall[=x,z,lacet]` | Développement : démarre dans le hall de la guilde (`--rush` : les groupes vont et viennent plus vite) |
 | `--board[=read/take/other]` | Développement : démarre devant le tableau de quêtes ; lire un papier, l'arracher, ou voir quelqu'un se servir (au ralenti) |
+| `--journal[=empty]` | Développement : ouvre le carnet de quêtes, garni ou vide |
+| `--gesture=copper_earring` | Développement : joue un geste à la première personne (une recette, ou `dress` pour panser) |
 | `--rack[=arme]` | Développement : ouvre le râtelier d'essai de la formation, ou essaie tout de suite une arme (`battle_axe`…) |
 | `--fall` | Développement : ouvre le choix du retour après une défaite |
 | `--slots` | Développement : ouvre le choix des emplacements de sauvegarde au menu |
@@ -112,7 +114,9 @@ Isekai/
 ├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier ;
 │                            generer-modeles.bat (personnages, créatures, armes, décor low poly) et
 │                            preparer-modele.bat (allège un modèle de la plateforme IA), scripts dans blender/
-│                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; illustrer_creature.py : portrait et carte d'une créature)
+│                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; illustrer_creature.py : portrait et carte d'une créature ;
+│                            generer_mains.py et generer_gestes.py : bras, marteau, enclume, bandage) ;
+│                            generer_themes.py (les deux thèmes de l'interface, cuir et papier)
 ├─ Docs/                    Documents de conception (game design, règles techniques, production)
 └─ CREDITS.md               Registre des ressources tierces et de leurs licences
 ```

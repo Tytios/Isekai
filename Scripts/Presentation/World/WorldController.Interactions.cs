@@ -47,14 +47,14 @@ public partial class WorldController
         _worldPrompt.OffsetTop = -130f;
         _worldPrompt.OffsetBottom = -90f;
         _worldPrompt.AddThemeFontSizeOverride("font_size", 26);
-        _worldPrompt.AddThemeColorOverride("font_color", new Color(1f, 0.86f, 0.5f));
-        _worldPrompt.AddThemeColorOverride("font_outline_color", new Color(0.03f, 0.04f, 0.07f));
+        _worldPrompt.AddThemeColorOverride("font_color", UI.Inks.Straw);
+        _worldPrompt.AddThemeColorOverride("font_outline_color", UI.Inks.Outline);
         _worldPrompt.AddThemeConstantOverride("outline_size", 10);
         layer.AddChild(_worldPrompt);
     }
 
     /// <summary>Une fenêtre est ouverte : le monde attend.</summary>
-    private bool MenuOpen => _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _pauseMenu.IsOpen || _choiceMenu.IsOpen || _craftMenu.IsOpen || _deathScreen.IsOpen || _hall?.Board.IsOpen == true || _stage?.IsOpen == true;
+    private bool MenuOpen => _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _pauseMenu.IsOpen || _choiceMenu.IsOpen || _craftMenu.IsOpen || _journalMenu.IsOpen || _deathScreen.IsOpen || _hall?.Board.IsOpen == true || _stage?.IsOpen == true;
 
     /// <summary>Met à jour l'invite selon ce qui est à portée.</summary>
     private void RefreshOffer()

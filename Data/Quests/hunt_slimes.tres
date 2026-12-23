@@ -7,7 +7,7 @@
 script = ExtResource("1_quest")
 Id = "hunt_slimes"
 Title = "Ils ont mangé mes choux"
-Description = "Des slimes dans mon champ. Ma femme dit qu’ils sont mignons. Ils ont mangé TROIS rangs de choux. Tuez-en trois, un par rang."
+Description = "Des slaïmes dans mon chant. Ma femme dit qu’ils sont mignons. Ils ont mangé TROIS rangs de choux. Tuez-en trois, un par rang."
 Author = "Perrin, maraîcher"
 Hand = 2
 Kind = 0
@@ -18,3 +18,4 @@ RewardGold = 15
 RewardXp = 20
 RankPoints = 10
 RenewSeconds = 240.0
+Thanks = "Un par rang, c’est juste. Ma femme en a gardé un quatrième. Il s’appelle Choupette. Ne dites rien."

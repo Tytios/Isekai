@@ -194,6 +194,9 @@ public sealed class Guild
     /// <summary>Ce qu'il faut vraiment faire : le compte annoncé, ou le vrai une fois le mensonge découvert.</summary>
     public int CountOf(QuestDefinition quest) => _revealed.Contains(quest.Id) ? quest.TrueCount : quest.Count;
 
+    /// <summary>Prime de la quête : qui a menti sur le travail paie le travail, la guilde y veille.</summary>
+    public int GoldOf(QuestDefinition quest) => _revealed.Contains(quest.Id) ? quest.RewardGold * quest.TrueCount / quest.Count : quest.RewardGold;
+
     /// <summary>
     /// Le compte annoncé est atteint, mais l'auteur avait menti : on découvre le vrai.
     /// </summary>
@@ -286,8 +289,7 @@ public sealed class Guild
         }
 
         AdventurerRank before = Rank;
-        // Qui a menti sur le travail paie le travail : la guilde y veille.
-        int gold = _revealed.Contains(questId) ? quest.RewardGold * quest.TrueCount / quest.Count : quest.RewardGold;
+        int gold = GoldOf(quest);
         _active.Remove(questId);
         _revealed.Remove(questId);
         _renewAt[questId] = now + Math.Max(0, quest.RenewSeconds);

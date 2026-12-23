@@ -530,6 +530,7 @@ public partial class WorldController
         {
             ("sac", OpenBag, _bagMenu),
             ("métiers", OpenTrades, _craftMenu),
+            ("carnet", OpenJournal, _journalMenu),
             ("deck", OpenDeck, _campMenu),
             ("camp", OpenCamp, _campMenu),
             ("pause", _pauseMenu.Open, _pauseMenu),

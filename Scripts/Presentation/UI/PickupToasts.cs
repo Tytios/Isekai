@@ -36,11 +36,11 @@ public partial class PickupToasts : CanvasLayer
         TextureRect? art = null;
         if (icon is not null)
         {
-            art = new TextureRect { Texture = icon, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, CustomMinimumSize = new Vector2(48, 48), PivotOffset = new Vector2(24, 24), MouseFilter = Control.MouseFilterEnum.Ignore };
+            art = new TextureRect { Texture = icon, Material = WarmArt.Icon, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, CustomMinimumSize = new Vector2(48, 48), PivotOffset = new Vector2(24, 24), MouseFilter = Control.MouseFilterEnum.Ignore };
             row.AddChild(art);
         }
 
-        row.AddChild(new Label { Text = text, ThemeTypeVariation = "NoticeLabel", Modulate = color ?? Colors.White, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, AutowrapMode = TextServer.AutowrapMode.WordSmart, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore });
+        row.AddChild(new Label { Text = text, ThemeTypeVariation = "NoticeLabel", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, AutowrapMode = TextServer.AutowrapMode.WordSmart, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore }.Tint(color ?? Inks.Cream));
         _list.AddChild(panel);
 
         Tween tween = panel.CreateTween();

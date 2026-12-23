@@ -61,6 +61,8 @@
 [ext_resource type="Resource" path="res://Data/Quests/hunt_choir.tres" id="gh_hunt_choir"]
 [ext_resource type="Resource" path="res://Data/Quests/hunt_colossi.tres" id="gh_hunt_colossi"]
 [ext_resource type="Resource" path="res://Data/Quests/gather_moon.tres" id="gh_gather_moon"]
+[ext_resource type="Resource" path="res://Data/Quests/gather_stones.tres" id="gh_gather_stones"]
+[ext_resource type="Resource" path="res://Data/Quests/hunt_gravedigger.tres" id="gh_hunt_gravedigger"]
 
 [resource]
 script = ExtResource("1_village")
@@ -71,7 +73,7 @@ InnPrice = 10
 StartingGold = 15
 RankThresholds = PackedInt32Array(20, 60, 150, 300, 600, 1000)
 MaxActiveQuests = 3
-Quests = [ExtResource("2_q1"), ExtResource("3_q2"), ExtResource("4_q3"), ExtResource("5_q4"), ExtResource("11_q5"), ExtResource("12_q6"), ExtResource("n_hunt_goblins"), ExtResource("n_hunt_spiders"), ExtResource("n_hunt_bandits"), ExtResource("n_hunt_golem"), ExtResource("gh_gather_herbs"), ExtResource("gh_gather_wood"), ExtResource("gh_hunt_boar"), ExtResource("gh_hunt_stag"), ExtResource("gh_hunt_shamans"), ExtResource("gh_hunt_skeletons"), ExtResource("gh_gather_iron"), ExtResource("gh_hunt_bears"), ExtResource("gh_hunt_chief"), ExtResource("gh_hunt_shades"), ExtResource("gh_hunt_archers"), ExtResource("gh_gather_cores"), ExtResource("gh_hunt_golems"), ExtResource("gh_hunt_embers"), ExtResource("gh_hunt_alphas"), ExtResource("gh_hunt_choir"), ExtResource("gh_hunt_colossi"), ExtResource("gh_gather_moon")]
+Quests = [ExtResource("2_q1"), ExtResource("3_q2"), ExtResource("4_q3"), ExtResource("5_q4"), ExtResource("11_q5"), ExtResource("12_q6"), ExtResource("n_hunt_goblins"), ExtResource("n_hunt_spiders"), ExtResource("n_hunt_bandits"), ExtResource("n_hunt_golem"), ExtResource("gh_gather_herbs"), ExtResource("gh_gather_wood"), ExtResource("gh_hunt_boar"), ExtResource("gh_hunt_stag"), ExtResource("gh_hunt_shamans"), ExtResource("gh_hunt_skeletons"), ExtResource("gh_gather_iron"), ExtResource("gh_hunt_bears"), ExtResource("gh_hunt_chief"), ExtResource("gh_hunt_shades"), ExtResource("gh_hunt_archers"), ExtResource("gh_gather_cores"), ExtResource("gh_hunt_golems"), ExtResource("gh_hunt_embers"), ExtResource("gh_hunt_alphas"), ExtResource("gh_hunt_choir"), ExtResource("gh_hunt_colossi"), ExtResource("gh_gather_moon"), ExtResource("gh_gather_stones"), ExtResource("gh_hunt_gravedigger")]
 Stock = [ExtResource("6_ration"), ExtResource("7_potion"), ExtResource("8_kit"), ExtResource("s_bandage"), ExtResource("s_poultice"), ExtResource("s_antidote"), ExtResource("s_acid_flask"), ExtResource("s_novice_hat"), ExtResource("s_novice_tunic"), ExtResource("s_novice_pants"), ExtResource("s_novice_boots"), ExtResource("s_novice_gloves"), ExtResource("s_simple_belt"), ExtResource("s_leather_cap"), ExtResource("s_leather_vest"), ExtResource("s_leather_gloves"), ExtResource("s_travel_belt"), ExtResource("s_copper_earring"), ExtResource("s_wooden_charm")]
 WeaponStock = [ExtResource("s_sword"), ExtResource("9_bow"), ExtResource("10_shield"), ExtResource("n_hunter_dagger"), ExtResource("n_battle_axe"), ExtResource("n_apprentice_staff"), ExtResource("n_left_dagger"), ExtResource("n_grimoire")]
 Trainings = [ExtResource("13_breath"), ExtResource("14_reserve")]

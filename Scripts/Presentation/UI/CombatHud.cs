@@ -32,9 +32,9 @@ public partial class CombatHud : CanvasLayer
     // Bandeau d'illustration en haut des cartes (partagé avec le feu de camp).
     internal const float CardArtHeight = 96f;
 
-    private static readonly Color HpColor = new(1f, 0.302f, 0.369f);
-    private static readonly Color DpColor = new(0.247f, 0.663f, 1f);
-    private static readonly Color StaminaColor = new(0.42f, 0.86f, 0.62f);
+    private static readonly Color HpColor = Inks.Blood;
+    private static readonly Color DpColor = Inks.Straw;
+    private static readonly Color StaminaColor = Inks.Moss;
 
     private Label _heroName = null!;
     private TextureRect _heroPortrait = null!;
@@ -134,7 +134,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
         _combatActions.Visible = false;
-        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.CameraRotateLeft)} / {K(InputActions.CameraRotateRight)} OU CLIC DROIT : REGARDER   ·   ÉCHAP : PAUSE");
+        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.CameraRotateLeft)} / {K(InputActions.CameraRotateRight)} OU CLIC DROIT : REGARDER   ·   ÉCHAP : PAUSE");
         _controls.Visible = true;
         _dpLabel.Visible = false;
     }
@@ -143,7 +143,7 @@ public partial class CombatHud : CanvasLayer
     public void ShowHamlet()
     {
         ShowExploration();
-        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Interact)} : PARLER / INTERAGIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   ÉCHAP : PAUSE");
+        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Interact)} : PARLER / INTERAGIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   ÉCHAP : PAUSE");
     }
 
     /// <summary>Mode combat : main, ennemis, actions.</summary>
@@ -252,8 +252,8 @@ public partial class CombatHud : CanvasLayer
                 intent.AddChild(Thumbnail(row.IntentArt, new Vector2(22, 22)));
             }
 
-            var intentLabel = new Label { Text = row.Intent, Modulate = row.IntentColor, VerticalAlignment = VerticalAlignment.Center };
-            intentLabel.AddThemeFontSizeOverride("font_size", 13);
+            var intentLabel = new Label { Text = row.Intent, VerticalAlignment = VerticalAlignment.Center }.Tint(row.IntentColor);
+            intentLabel.AddThemeFontSizeOverride("font_size", 17);
             intent.AddChild(intentLabel);
             text.AddChild(intent);
 
@@ -273,6 +273,7 @@ public partial class CombatHud : CanvasLayer
     private static TextureRect Thumbnail(Texture2D texture, Vector2 size) => new()
     {
         Texture = texture,
+        Material = WarmArt.Art(),
         ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
         CustomMinimumSize = size,
@@ -296,7 +297,8 @@ public partial class CombatHud : CanvasLayer
             entry.Art,
             $"{definition.Name.ToUpperInvariant()}{(definition.Level > 1 ? $" · NIV. {definition.Level}" : string.Empty)}",
             $"{entry.Cost} PD{entry.Details}{(definition.ItemId is null ? string.Empty : "  ·  CEINTURE")}\n{entry.Text ?? definition.Description}",
-            entry.Xp);
+            entry.Xp,
+            magic: definition.IsMagic);
         if (definition.ItemId is not null)
         {
             // Un utilitaire de ceinture n'est pas une carte de la main : liseré Or.
@@ -320,7 +322,7 @@ public partial class CombatHud : CanvasLayer
     public void ShowNotice(string header, string text, string? buttonText = null, Action? onConfirm = null, IReadOnlyList<CardGain>? gains = null)
     {
         ShowGains(gains ?? Array.Empty<CardGain>());
-        _noticeHeader.Text = $"[ {header} ]";
+        _noticeHeader.Text = header;
         _noticeText.Text = text;
         _noticeButton.Visible = buttonText is not null;
         _noticeButton.Text = buttonText ?? string.Empty;
@@ -359,7 +361,8 @@ public partial class CombatHud : CanvasLayer
     /// <param name="body">Coût, portée et description.</param>
     /// <param name="xpFill">Progression dans le niveau (0 à 1) pour la jauge d'XP, ou <c>null</c> sans jauge.</param>
     /// <param name="dimmed">Carte grisée (non disponible).</param>
-    internal static void DecorateCard(Button button, Texture2D? art, string title, string body, float? xpFill = null, bool dimmed = false)
+    /// <param name="magic">Carte de magie : son illustration garde son bleu.</param>
+    internal static void DecorateCard(Button button, Texture2D? art, string title, string body, float? xpFill = null, bool dimmed = false, bool magic = false)
     {
         button.Text = string.Empty;
         var margin = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -378,6 +381,7 @@ public partial class CombatHud : CanvasLayer
             box.AddChild(new TextureRect
             {
                 Texture = art,
+                Material = WarmArt.Art(magic),
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
                 CustomMinimumSize = new Vector2(0, CardArtHeight),
@@ -392,9 +396,9 @@ public partial class CombatHud : CanvasLayer
             HorizontalAlignment = HorizontalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             MouseFilter = Control.MouseFilterEnum.Ignore,
-            Modulate = new Color(0.812f, 0.937f, 1f),
         };
-        titleLabel.AddThemeFontSizeOverride("font_size", 14);
+        titleLabel.AddThemeFontSizeOverride("font_size", 17);
+        titleLabel.Tint(Inks.Page);
         box.AddChild(titleLabel);
 
         var bodyLabel = new Label
@@ -405,7 +409,9 @@ public partial class CombatHud : CanvasLayer
             MouseFilter = Control.MouseFilterEnum.Ignore,
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
         };
-        bodyLabel.AddThemeFontSizeOverride("font_size", 12);
+        bodyLabel.AddThemeFontSizeOverride("font_size", 15);
+        bodyLabel.AddThemeConstantOverride("line_spacing", -3);
+        bodyLabel.Tint(Inks.Page);
         box.AddChild(bodyLabel);
 
         // Jauge d'XP de la carte (§7.12) : fin trait en bas, visible partout.
@@ -422,8 +428,8 @@ public partial class CombatHud : CanvasLayer
         button.AddChild(margin);
     }
 
-    private static readonly Color XpBarColor = new(0.247f, 0.663f, 1f);
-    private static readonly Color XpBarBack = new(0.06f, 0.09f, 0.16f, 0.9f);
+    private static readonly Color XpBarColor = new(0.80f, 0.52f, 0.16f);
+    private static readonly Color XpBarBack = Inks.Hollow;
 
     /// <summary>
     /// Jauge d'XP fine aux couleurs de la charte. Le remplissage est le nœud enfant « Fill »,
@@ -450,6 +456,7 @@ public partial class CombatHud : CanvasLayer
         panel.AddChild(row);
         _heroPortrait = new TextureRect
         {
+            Material = WarmArt.Art(),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
             CustomMinimumSize = new Vector2(76, 76),
@@ -466,13 +473,13 @@ public partial class CombatHud : CanvasLayer
 
         _heroName = new Label { ThemeTypeVariation = "HeaderLabel" };
         _hpBar = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(0, 10) };
-        _hpBar.AddThemeStyleboxOverride("background", Flat(new Color(0.03f, 0.04f, 0.08f, 0.9f)));
+        _hpBar.AddThemeStyleboxOverride("background", Flat(Inks.Hollow));
         _hpBar.AddThemeStyleboxOverride("fill", Flat(HpColor));
         _hpLabel = new Label { ThemeTypeVariation = "NoticeLabel" };
-        _dpLabel = new Label { ThemeTypeVariation = "NoticeLabel", Modulate = DpColor.Lightened(0.3f) };
+        _dpLabel = new Label { ThemeTypeVariation = "NoticeLabel" }.Tint(DpColor);
         _heroExtra = new Label { ThemeTypeVariation = "MutedLabel" };
         _staminaBar = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(0, 6) };
-        _staminaBar.AddThemeStyleboxOverride("background", Flat(new Color(0.03f, 0.04f, 0.08f, 0.9f)));
+        _staminaBar.AddThemeStyleboxOverride("background", Flat(Inks.Hollow));
         _staminaBar.AddThemeStyleboxOverride("fill", Flat(StaminaColor));
         _staminaLabel = new Label { ThemeTypeVariation = "MutedLabel" };
 
@@ -482,12 +489,12 @@ public partial class CombatHud : CanvasLayer
         box.AddChild(_staminaBar);
         box.AddChild(_staminaLabel);
         _breathBar = new ProgressBar { ShowPercentage = false, MaxValue = 1.0, Step = 0.001, CustomMinimumSize = new Vector2(0, 5) };
-        _breathBar.AddThemeStyleboxOverride("background", Flat(new Color(0.03f, 0.04f, 0.08f, 0.9f)));
-        _breathBar.AddThemeStyleboxOverride("fill", Flat(new Color(0.85f, 0.95f, 1f)));
+        _breathBar.AddThemeStyleboxOverride("background", Flat(Inks.Hollow));
+        _breathBar.AddThemeStyleboxOverride("fill", Flat(Inks.Cream));
         box.AddChild(_breathBar);
         box.AddChild(_dpLabel);
         box.AddChild(_heroExtra);
-        WindowDressing.Dress(panel, cursor: false);
+        WindowDressing.Dress(panel, WindowDressing.Look.Leather);
         return panel;
     }
 
@@ -532,7 +539,7 @@ public partial class CombatHud : CanvasLayer
         _enemyList = new VBoxContainer();
         box.AddChild(_enemyList);
         _enemyPanel.AddChild(box);
-        WindowDressing.Dress(_enemyPanel, cursor: false);
+        WindowDressing.Dress(_enemyPanel, WindowDressing.Look.Leather);
         return _enemyPanel;
     }
 
@@ -632,7 +639,7 @@ public partial class CombatHud : CanvasLayer
         box.AddChild(_noticeGains);
         box.AddChild(_noticeButton);
         window.AddChild(box);
-        WindowDressing.Dress(window, cursor: false);
+        WindowDressing.Dress(window, WindowDressing.Look.Note);
         layer.AddChild(window);
         _noticeLayer = layer;
         return layer;
@@ -686,7 +693,7 @@ public partial class CombatHud : CanvasLayer
                     tween.TweenCallback(Callable.From(() =>
                     {
                         ShowLevel(next, "   ·   NIVEAU SUPÉRIEUR !");
-                        label.Modulate = GoldFlash;
+                        label.Tint(Inks.PageOchre);
                         fill.Color = GoldFlash;
                         PlaySound(UiSound.Notice);
                     }));
@@ -705,7 +712,7 @@ public partial class CombatHud : CanvasLayer
     private static void AddOutline(Label label, int size = 8)
     {
         label.AddThemeConstantOverride("outline_size", size);
-        label.AddThemeColorOverride("font_outline_color", new Color(0.027f, 0.04f, 0.07f, 0.9f));
+        label.AddThemeColorOverride("font_outline_color", Inks.Outline);
     }
 
     private static void PlaySound(UiSound sound) => Game.Instance.Audio.PlayUi(sound);

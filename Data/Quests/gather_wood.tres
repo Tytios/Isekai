@@ -7,7 +7,7 @@
 script = ExtResource("1_quest")
 Id = "gather_wood"
 Title = "Bois mort, pas bois vert"
-Description = "Quatre bûches. Du bois MORT. Le dernier m’a apporté du bois vert et la taverne a fumé trois jours."
+Description = "Quatre buches. Du bois MORT. Le dernier m’a apporté du bois vert et la taverne a fumé trois jours. TROIS."
 Author = "Marthe"
 Hand = 2
 Kind = 1
@@ -18,3 +18,4 @@ RewardGold = 16
 RewardXp = 15
 RankPoints = 10
 RenewSeconds = 420.0
+Thanks = "Du bois mort ! Enfin quelqu’un qui sait lire. La soupe est pour moi."

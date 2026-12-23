@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Presentation.UI;
 using Isekai.Presentation.Hands;
 using Isekai.Presentation.Town;
 using Isekai.Simulation.Progression;
@@ -415,6 +416,53 @@ public partial class WorldController
         {
             OtherTakesPaper();
         }
+    }
+
+    /// <summary>Le carnet (touche J) : les papiers qu'on a sur soi.</summary>
+    private void OpenJournal()
+    {
+        StopWalking();
+        _journalMenu.Open(_hall?.Board.Press, ReadJournal, questId =>
+        {
+            ((IVillageHost)this).AbandonQuest(questId);
+            return true;
+        });
+    }
+
+    private IReadOnlyList<JournalEntry> ReadJournal()
+        => _guild.ActiveQuests
+            .Select(q => (Quest: q, Paper: ReadPaper(q.Id)))
+            .Where(e => e.Paper is not null)
+            .Select(e => new JournalEntry(
+                e.Quest.Id,
+                e.Paper!,
+                _guild.Progress(e.Quest, _inventory),
+                _guild.CountOf(e.Quest),
+                _guild.StatusOf(e.Quest, _inventory, PlaySeconds) == QuestStatus.Ready,
+                _guild.CountOf(e.Quest) > e.Quest.Count ? e.Quest.Reveal : string.Empty))
+            .ToList();
+
+    /// <summary>Outil de développement : un carnet garni (une quête neuve, une ratée par d'autres, un mensonge éventé).</summary>
+    private void DemoJournal(bool empty)
+    {
+        if (!empty)
+        {
+            string[] wanted = { "gather_stones", "hunt_goblins", "hunt_wolves" };
+            foreach (string id in wanted)
+            {
+                _guild.Accept(id, _inventory, PlaySeconds);
+            }
+
+            _fates.Mark("hunt_wolves", QuestFate.Bereaved, 7, 3, 2);
+            for (int i = 0; i < 4; i++)
+            {
+                _guild.RecordKill(_guild.Quests.First(q => q.Id == (i < 3 ? "hunt_goblins" : "hunt_wolves")).TargetId);
+            }
+
+            _guild.DiscoverLies(_inventory);
+        }
+
+        OpenJournal();
     }
 
     private PaperText? ReadPaper(string questId)

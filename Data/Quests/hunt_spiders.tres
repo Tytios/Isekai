@@ -7,7 +7,7 @@
 script = ExtResource("r1")
 Id = "hunt_spiders"
 Title = "On n’entend plus les oiseaux"
-Description = "Mes gars ne veulent plus entrer sous les arbres, et je ne leur donne pas tort. Deux araignées. Prenez une torche, pas pour voir : pour les fils."
+Description = "Mes gars veulent plus entrer sous les arbres, et je leur donne pas tort. Deux arégnées. Prenez une torche, pas pour voir : pour les fils."
 Author = "Hugues, bûcheron"
 Hand = 1
 Kind = 0
@@ -18,3 +18,4 @@ RewardGold = 45
 RewardXp = 55
 RankPoints = 20
 RenewSeconds = 480.0
+Thanks = "On a réentendu un merle hier. Les gars ont pleuré. Ils diront que non."

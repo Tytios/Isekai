@@ -18,3 +18,6 @@ RewardGold = 40
 RewardXp = 50
 RankPoints = 20
 RenewSeconds = 480.0
+TrueCount = 5
+Reveal = "Trois sacs, trois gobelins… et deux autres qui tenaient la charrette."
+Thanks = "J’ai écrit trois pour que ça ne coûte pas cher. J’ai honte. Prenez, et prenez aussi ce pain."

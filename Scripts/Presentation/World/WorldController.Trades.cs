@@ -43,6 +43,7 @@ public partial class WorldController : IBagHost, ICraftHost
     private Crafts _crafts = new();
     private MerchantStore _store = new(new Dictionary<string, int>());
     private CraftMenu _craftMenu = null!;
+    private JournalMenu _journalMenu = null!;
     private PickupToasts _toasts = null!;
     private HandsStage? _stage;
 
@@ -122,6 +123,13 @@ public partial class WorldController : IBagHost, ICraftHost
         _craftMenu = new CraftMenu { Name = "CraftMenu" };
         AddChild(_craftMenu);
         _craftMenu.Closed += () =>
+        {
+            RefreshExplorationHud();
+            SaveNow();
+        };
+        _journalMenu = new JournalMenu { Name = "JournalMenu" };
+        AddChild(_journalMenu);
+        _journalMenu.Closed += () =>
         {
             RefreshExplorationHud();
             SaveNow();

@@ -23,8 +23,8 @@ public partial class CampMenu : CanvasLayer
     private const float CardWidth = 158f;
     private const float CardHeight = 250f;
 
-    private static readonly Color XpColor = new(0.247f, 0.663f, 1f);
-    private static readonly Color ReadyColor = new(1f, 0.78f, 0.3f);
+    private static readonly Color XpColor = Inks.PageOchre;
+    private static readonly Color ReadyColor = Inks.PageGood;
 
     private HeroProgress _progress = null!;
     private IReadOnlyDictionary<string, CardResource> _cards = null!;
@@ -62,7 +62,7 @@ public partial class CampMenu : CanvasLayer
         Layer = 5;
         Visible = false;
 
-        var dim = new ColorRect { Color = new Color(0.02f, 0.03f, 0.08f, 0.72f) };
+        var dim = new ColorRect { Color = new Color(0.035f, 0.022f, 0.014f, 0.72f) };
         dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(dim);
 
@@ -101,7 +101,7 @@ public partial class CampMenu : CanvasLayer
         _evolutionBox.AddThemeConstantOverride("separation", 10);
         box.AddChild(_evolutionBox);
 
-        _notice = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, Modulate = ReadyColor, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _notice = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart }.Tint(ReadyColor);
         box.AddChild(_notice);
 
         var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
@@ -151,7 +151,7 @@ public partial class CampMenu : CanvasLayer
         _title.Title = readOnly ? "DECK" : "FEU DE CAMP";
         _title.Show(readOnly ? "banner_deck" : "banner_camp", readOnly ? 0.2f : 0.66f);
         _help.Text = readOnly
-            ? "Consultation : ton deck se compose au feu de camp (clique sur le feu, sur la carte du monde). La jauge bleue montre l'XP de chaque carte."
+            ? "Consultation : ton deck se compose au feu de camp (clique sur le feu, sur la carte du monde). La jauge ocre montre l'XP de chaque carte."
             : "Clique une carte pour l'ajouter au deck ou l'en retirer. Seules les cartes emportées gagnent de l'expérience.";
         _restButton.Visible = !readOnly;
         _tradesButton.Visible = !readOnly;
@@ -265,19 +265,19 @@ public partial class CampMenu : CanvasLayer
             HorizontalAlignment = HorizontalAlignment.Center,
             CustomMinimumSize = new Vector2(CardWidth, 0),
             ClipText = true,
-            Modulate = inDeck ? XpColor.Lightened(0.3f) : Colors.White,
+            Modulate = Colors.White,
         };
         box.AddChild(xp);
 
         if (card.CanEvolve(progress.Level) && _readOnly)
         {
-            var ready = new Label { Text = "PRÊTE À ÉVOLUER (AU CAMP)", HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(CardWidth, 0), Modulate = ReadyColor };
-            ready.AddThemeFontSizeOverride("font_size", 12);
+            var ready = new Label { Text = "PRÊTE À ÉVOLUER (AU CAMP)", HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(CardWidth, 0) }.Tint(ReadyColor);
+            ready.AddThemeFontSizeOverride("font_size", 16);
             box.AddChild(ready);
         }
         else if (card.CanEvolve(progress.Level))
         {
-            var evolve = new Button { Text = "ÉVOLUER", Modulate = ReadyColor };
+            var evolve = new Button { Text = "ÉVOLUER" };
             evolve.Pressed += () =>
             {
                 Game.Instance.Audio.PlayUi(UiSound.Click);
@@ -287,8 +287,8 @@ public partial class CampMenu : CanvasLayer
         }
         else if (card.EvolutionLevel > 0 && card.EvolutionCards.Any())
         {
-            var hint = new Label { Text = $"ÉVOLUE AU NIV. {card.EvolutionLevel}", HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(CardWidth, 0), Modulate = new Color(0.549f, 0.608f, 0.69f) };
-            hint.AddThemeFontSizeOverride("font_size", 12);
+            var hint = new Label { Text = $"ÉVOLUE AU NIV. {card.EvolutionLevel}", HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(CardWidth, 0) }.Tint(Inks.PageFaded);
+            hint.AddThemeFontSizeOverride("font_size", 16);
             box.AddChild(hint);
         }
 

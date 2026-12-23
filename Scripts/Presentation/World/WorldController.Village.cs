@@ -100,6 +100,8 @@ public partial class WorldController : IVillageHost
         return true;
     }
 
+    int IVillageHost.BountyOf(QuestDefinition quest) => _guild.GoldOf(quest) + _fates.GoldFor(quest) - quest.RewardGold;
+
     string? IVillageHost.TurnInQuest(string questId)
     {
         QuestDefinition? quest = _guild.Quests.FirstOrDefault(q => q.Id == questId);

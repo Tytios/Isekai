@@ -50,23 +50,23 @@ public partial class CombatController : Node
     private static readonly Color DamageColor = new(1f, 0.302f, 0.369f);
     private static readonly Color HitColor = new(1f, 0.97f, 0.92f);
     private static readonly Color PoisonColor = new(0.55f, 0.95f, 0.45f);
-    private static readonly Color BlockColor = new(0.498f, 0.816f, 1f);
+    private static readonly Color BlockColor = new(0.86f, 0.80f, 0.68f);
     private static readonly Color HealColor = new(0.45f, 0.95f, 0.6f);
     private static readonly Color StatusColor = new(0.70f, 0.58f, 1f);
-    private static readonly Color InfoColor = new(0.863f, 0.902f, 0.949f);
+    private static readonly Color InfoColor = new(0.95f, 0.89f, 0.77f);
     private static readonly Color GoldColor = new(1f, 0.784f, 0.341f);
-    private static readonly Color OutsideColor = new(0.01f, 0.015f, 0.03f, 0.62f);
+    private static readonly Color OutsideColor = new(0.02f, 0.013f, 0.008f, 0.60f);
     private static readonly Color ExitColor = new(1f, 0.302f, 0.369f, 0.3f);
-    private static readonly Color ReachColor = new(0.247f, 0.663f, 1f, 0.12f);
-    private static readonly Color PathColor = new(0.498f, 0.816f, 1f, 0.5f);
-    private static readonly Color PlannedPathColor = new(0.247f, 0.663f, 1f, 0.55f);
-    private static readonly Color GhostColor = new(0.12f, 0.42f, 1f, 0.62f);
-    private static readonly Color StartChoiceColor = new(0.247f, 0.663f, 1f, 0.35f);
+    private static readonly Color ReachColor = new(1f, 0.86f, 0.58f, 0.13f);
+    private static readonly Color PathColor = new(1f, 0.88f, 0.62f, 0.55f);
+    private static readonly Color PlannedPathColor = new(1f, 0.74f, 0.34f, 0.55f);
+    private static readonly Color GhostColor = new(1f, 0.80f, 0.46f, 0.50f);
+    private static readonly Color StartChoiceColor = new(1f, 0.82f, 0.45f, 0.42f);
 
-    // Couleurs des intentions ennemies (charte : Braise, Améthyste, Halo).
+    // Couleurs des intentions ennemies (charte : sang, améthyste, crème).
     private static readonly Color IntentAttackColor = new(1f, 0.302f, 0.369f);
     private static readonly Color IntentStatusColor = new(0.69f, 0.56f, 1f);
-    private static readonly Color IntentOtherColor = new(0.498f, 0.816f, 1f);
+    private static readonly Color IntentOtherColor = new(0.86f, 0.77f, 0.60f);
     private static readonly Color RangeColor = new(1f, 0.302f, 0.369f, 0.14f);
     private static readonly Color TargetColor = new(1f, 0.302f, 0.369f, 0.55f);
 
@@ -447,7 +447,7 @@ public partial class CombatController : Node
         var hints = _startChoices.Select(c => (c, c == _hero.Position ? PathColor : StartChoiceColor)).ToList();
         _grid.SetHintOverlay(hints);
         _grid.SetHighlight(_hovered);
-        _hud.SetHint($"Préparation : clique sur une case bleue pour choisir ton départ.   ·   {InputActions.KeyOf(InputActions.EndTurn)} ou PRÊT : commencer.");
+        _hud.SetHint($"Préparation : clique sur une case dorée pour choisir ton départ.   ·   {InputActions.KeyOf(InputActions.EndTurn)} ou PRÊT : commencer.");
         _hud.SetTimer("PRÉPARATION", _preparationLeft);
     }
 
@@ -1282,7 +1282,7 @@ public partial class CombatController : Node
     /// <summary>
     /// Texte de l'intention d'un ennemi (voir <see cref="MonsterBrain.Intent"/>) : la carte annoncée
     /// et ses dégâts estimés, moral compris. Couleur : rouge pour une attaque, violet pour un
-    /// statut, bleu pour le reste.
+    /// statut, crème pour le reste.
     /// </summary>
     private (string Text, Texture2D? Art, Color Color) DescribeIntent(Combatant enemy)
     {

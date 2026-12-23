@@ -36,10 +36,10 @@ public partial class CardHand : Control
     private const float Smoothing = 16f;
     private const float DragThreshold = 18f;
 
-    private static readonly Color ArrowColor = new(0.498f, 0.816f, 1f, 0.95f);
-    private static readonly Color ArrowLocked = new(1f, 0.302f, 0.369f, 1f);
+    private static readonly Color ArrowColor = Inks.Cream;
+    private static readonly Color ArrowLocked = Inks.Blood;
     private static readonly Color ArrowRefused = new(0.6f, 0.62f, 0.68f, 0.9f);
-    private static readonly Color ArrowShadow = new(0.02f, 0.04f, 0.1f, 0.6f);
+    private static readonly Color ArrowShadow = new(0.06f, 0.035f, 0.02f, 0.6f);
 
     private sealed class Entry
     {

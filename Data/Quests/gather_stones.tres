@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Items/flat_stone.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "gather_stones"
+Title = "POUR BATRE MON FRÈRE"
+Description = "Je veu 3 piere plate pour les ricochés. Mon frère il triche il a des grande main. Je paye avec mes sou et une dent (la mienne)."
+Author = "Timéo, sept ans et demi"
+Hand = 1
+Kind = 1
+Item = ExtResource("2_target")
+Count = 3
+MinRank = 0
+RewardGold = 12
+RewardXp = 14
+RankPoints = 8
+RenewSeconds = 420.0
+Thanks = "SEPT RICOCHETS ! Il pleure ! Tenez, la dent. Si, si, prenez. J’en ai d’autres."

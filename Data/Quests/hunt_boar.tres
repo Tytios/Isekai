@@ -7,7 +7,7 @@
 script = ExtResource("1_quest")
 Id = "hunt_boar"
 Title = "Le sanglier du lavoir"
-Description = "Il attend qu’on pose le linge, et il fonce. Je vous jure qu’il le fait exprès. On m’a pris pour un fou. Un sanglier, c’est tout ce que je demande."
+Description = "Il atend qu’on pose le linge, et il fonce. Je vous jure qu’il le fait exprès. On m’a prit pour un fou. UN sanglier, c’est tout ce que je demande."
 Author = "Perrin, maraîcher"
 Hand = 2
 Kind = 0
@@ -18,3 +18,6 @@ RewardGold = 20
 RewardXp = 22
 RankPoints = 10
 RenewSeconds = 420.0
+TrueCount = 2
+Reveal = "Un sanglier charge. Le deuxième attendait derrière le lavoir."
+Thanks = "Deux ! Je le savais ! DEUX ! Ma femme me doit des excuses, je vous paie avec joie."

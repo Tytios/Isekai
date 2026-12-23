@@ -464,10 +464,12 @@ Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou 
 
 - **Règle** : la plupart des premières recettes d'un métier se font **sans établi** ; les suivantes en demandent un. On ne forge pas une arme sans forge.
 - **Maîtres** : un maître n'accepte un élève qu'à partir d'un niveau minimum de métier.
-- **Problème actuel** : toutes les recettes du forgeron demandent l'atelier. Il n'a donc rien à pratiquer avant d'avoir une forge.
-- **Proposition de Claude (à valider)** : le forgeron débute par le travail **à froid**, sans feu : marteler de vieilles pièces en boucle de cuivre, tailler une pierre à aiguiser, redresser une lame tordue. Ce travail l'amène au niveau qu'exige le maître, qui ouvre la forge.
+- **Travail à froid (réalisé)** : le forgeron débute sans feu et n'importe où : tailler une pierre à aiguiser, redresser une lame tordue (trouvée sur les gobelins, bandits et squelettes), marteler une boucle de cuivre.
+- **Le maître ouvre la forge (réalisé)** : les armes et l'acier demandent l'accord d'un maître, qui exige un niveau minimum et une pièce de sa main. Les anciennes parties gardent leur accès. Règles : `MasterTrial` et `Crafts`, données dans `Data/catalog.tres`.
+- **Pierre à aiguiser** : aiguise l'arme pour le prochain combat.
+- **Gestes à la première personne (réalisé)** : marteler et panser se voient dans les mains du héros (`HandsStage`) ; ÉCHAP passe le geste.
 
-### 10.5 Hall de guilde et tableau de quêtes (23/12/2026, demandé par l'auteur, à réaliser)
+### 10.5 Hall de guilde et tableau de quêtes (23/12/2026, demandé par l'auteur, réalisé)
 
 - Les quêtes se prennent dans le **hall de la guilde**, sur le tableau. C'est là que le joueur se trouve **après le tutoriel**.
 - **Vue à la première personne** : on voit le tableau et sa propre main qui s'y promène. Chaque quête est un petit papier, que l'on **arrache** pour l'accepter.
@@ -481,6 +483,20 @@ Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou 
 - Les quêtes se **rendent** au registre (Elwen), où l'on peut aussi y renoncer : le papier retourne alors au tableau. Un groupe à engager se trouve aussi là.
 - Règles dans la simulation : `QuestBoard` (papiers, jour, qui peut prendre quoi) et `HallLife` (allées et venues). Affichage : `GuildHallView`, `HallCrowd`, `QuestBoardView`.
 - Interprétations de Claude, à confirmer : « niveau d'aventurier » = rang de guilde ; un jour = un jour du jeu.
+- **Le tableau est grand, haut et en désordre** : papiers usés, de travers, qui se chevauchent, mêlés de petites annonces sans récompense. Arracher un papier laisse la punaise et son bout déchiré.
+
+### 10.6 Quêtes ratées et mensonges (23/12/2026, réalisé)
+
+- **Le monde n'attend pas.** Le groupe qui prend un papier part pour de bon. S'il échoue, il rentre amoindri, ou pas du tout, et le papier revient au tableau taché, annoté d'une autre main, avec une prime relevée (l'ancienne est barrée).
+- Même sort pour le héros : tomber face à la cible d'une quête, ou l'abandonner, marque son papier.
+- **Certains auteurs mentent** (ou comptent mal) : une fois le compte annoncé atteint, on découvre la vérité, et la prime monte d'autant. Quatre quêtes sur trente : le sanglier, les gobelins, les bandits, les limons venimeux.
+- **Trente quêtes écrites à la main**, avec la voix de chacun, ses fautes, et sa réponse quand on lui rend service (`Thanks`). Ton : humour sec, tendresse cachée. Les fautes des papiers sont **voulues** : ne pas les corriger.
+- **Carnet de quêtes** (touche J) : les papiers arrachés, tels quels, et l'avancée comptée en bâtons.
+- Règles : `QuestFates` et `Guild` ; textes : `Data/Quests/`.
+
+### 10.7 Les mains du héros (23/12/2026, réalisé)
+
+Elles gardent les traces de ce qu'il vit : cicatrices après les défaites, suie de la forge, bandages après un soin. La suie part à l'auberge. Visibles au tableau et dans les gestes. Règles : `HandMarks`.
 
 ## 11. PNJ
 

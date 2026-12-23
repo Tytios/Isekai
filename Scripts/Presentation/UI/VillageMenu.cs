@@ -60,6 +60,9 @@ public interface IVillageHost : ICraftHost
     /// <summary>Nuit à l'auberge (paie, soigne, repose) ; faux si la bourse est trop légère.</summary>
     bool SleepAtInn();
 
+    /// <summary>Prime réellement versée : relevée par les échecs des autres, et par un mensonge découvert.</summary>
+    int BountyOf(QuestDefinition quest);
+
     /// <summary>Rend une quête et verse la récompense ; renvoie le texte à afficher (null si refusé).</summary>
     string? TurnInQuest(string questId);
 
@@ -91,9 +94,9 @@ public partial class VillageMenu : CanvasLayer
         Workshop,
     }
 
-    private static readonly Color GoldColor = new(1f, 0.82f, 0.35f);
-    private static readonly Color ReadyColor = new(0.45f, 0.95f, 0.6f);
-    private static readonly Color LockedColor = new(0.549f, 0.608f, 0.69f);
+    private static readonly Color GoldColor = Inks.PageOchre;
+    private static readonly Color ReadyColor = Inks.PageGood;
+    private static readonly Color LockedColor = Inks.PageFaded;
 
     private IVillageHost _host = null!;
     private Tab _tab = Tab.Guild;
@@ -117,7 +120,7 @@ public partial class VillageMenu : CanvasLayer
         Layer = 5;
         Visible = false;
 
-        var dim = new ColorRect { Color = new Color(0.02f, 0.03f, 0.08f, 0.72f) };
+        var dim = new ColorRect { Color = new Color(0.035f, 0.022f, 0.014f, 0.72f) };
         dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(dim);
 
@@ -166,7 +169,7 @@ public partial class VillageMenu : CanvasLayer
         _footer = new VBoxContainer();
         box.AddChild(_footer);
 
-        _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, Modulate = GoldColor, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart }.Tint(GoldColor);
         box.AddChild(_message);
 
         var leave = new Button { Text = "PARTIR", CustomMinimumSize = new Vector2(240, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
@@ -325,8 +328,8 @@ public partial class VillageMenu : CanvasLayer
         text.AddChild(Muted(quest.Description));
 
         string target = quest.Kind == QuestKind.Hunt ? $"Chasse : {_host.MonsterName(quest.TargetId)}" : $"Rapporter : {ItemName(quest.TargetId)}";
-        string progress = status is QuestStatus.Active or QuestStatus.Ready ? $"{guild.Progress(quest, _host.Inventory)} / {quest.Count}" : $"×{quest.Count}";
-        text.AddChild(new Label { Text = $"{target} {progress}   ·   Récompense : {quest.RewardGold} couronnes, {quest.RewardXp} XP, {quest.RankPoints} pts de rang", Modulate = status == QuestStatus.Ready ? ReadyColor : GoldColor });
+        string progress = status is QuestStatus.Active or QuestStatus.Ready ? $"{guild.Progress(quest, _host.Inventory)} / {guild.CountOf(quest)}" : $"×{quest.Count}";
+        text.AddChild(new Label { Text = $"{target} {progress}   ·   Récompense : {_host.BountyOf(quest)} couronnes, {quest.RewardXp} XP, {quest.RankPoints} pts de rang" }.Tint(status == QuestStatus.Ready ? ReadyColor : GoldColor));
 
         var actions = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, CustomMinimumSize = new Vector2(190, 0) };
         actions.AddThemeConstantOverride("separation", 6);
@@ -399,7 +402,7 @@ public partial class VillageMenu : CanvasLayer
 
     private ItemSlot TradeSlot(string key, Texture2D? icon, string name, string corner, bool possible)
     {
-        var slot = new ItemSlot(icon, name, corner, _traded == key) { Modulate = possible ? Colors.White : new Color(0.55f, 0.58f, 0.68f) };
+        var slot = new ItemSlot(icon, name, corner, _traded == key) { Modulate = possible ? Colors.White : new Color(0.62f, 0.58f, 0.54f) };
         slot.Pressed += () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
@@ -461,7 +464,7 @@ public partial class VillageMenu : CanvasLayer
         var box = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         box.AddChild(new Label { Text = name.ToUpperInvariant(), ThemeTypeVariation = "NoticeLabel" });
         Label facts = ItemText.Muted(kind);
-        facts.Modulate = GoldColor;
+        facts.Tint(GoldColor);
         box.AddChild(facts);
         box.AddChild(ItemText.Muted(text));
         return box;
@@ -524,7 +527,7 @@ public partial class VillageMenu : CanvasLayer
         (int hp, int maxHp) = _host.Health;
         bool needsRest = Inn.NeedsRest(hp, maxHp, _host.Stamina);
         _content.AddChild(Muted("Une vraie nuit dans un lit : tous les PV et toute l'endurance reviennent. Le feu de camp, lui, ne remonte l'endurance qu'en partie."));
-        _content.AddChild(new Label { Text = $"Une chambre pour la nuit : {price} couronnes.", ThemeTypeVariation = "NoticeLabel", Modulate = GoldColor, HorizontalAlignment = HorizontalAlignment.Center });
+        _content.AddChild(new Label { Text = $"Une chambre pour la nuit : {price} couronnes.", ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center }.Tint(GoldColor));
 
         Button sleep = ActionButton(needsRest ? "DORMIR" : "DÉJÀ REPOSÉ", () =>
         {
@@ -550,7 +553,7 @@ public partial class VillageMenu : CanvasLayer
             row.AddThemeConstantOverride("separation", 16);
             panel.AddChild(row);
             var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-            text.AddChild(new Label { Text = $"{name.ToUpperInvariant()}   ·   {role}", ThemeTypeVariation = "NoticeLabel", Modulate = present ? Colors.White : LockedColor });
+            text.AddChild(new Label { Text = $"{name.ToUpperInvariant()}   ·   {role}", ThemeTypeVariation = "NoticeLabel" }.Tint(present ? Inks.Page : LockedColor));
             text.AddChild(Muted(activity));
             row.AddChild(text);
             Button talk = ActionButton("PARLER", () =>
@@ -578,7 +581,7 @@ public partial class VillageMenu : CanvasLayer
             panel.AddChild(row);
             var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             string state = learned ? "   ·   ACQUIS" : rankOk ? string.Empty : $"   ·   RANG {(AdventurerRank)training.MinRank} REQUIS";
-            text.AddChild(new Label { Text = training.Name.ToUpperInvariant() + state, ThemeTypeVariation = "NoticeLabel", Modulate = learned ? ReadyColor : rankOk ? Colors.White : LockedColor });
+            text.AddChild(new Label { Text = training.Name.ToUpperInvariant() + state, ThemeTypeVariation = "NoticeLabel" }.Tint(learned ? ReadyColor : rankOk ? Inks.Page : LockedColor));
             text.AddChild(Muted(training.Description));
             row.AddChild(text);
             if (!learned)

@@ -400,6 +400,11 @@ public partial class WorldController : Node3D
             OpenTrades();
             GetViewport().SetInputAsHandled();
         }
+        else if (inputEvent.IsActionPressed(InputActions.Journal))
+        {
+            OpenJournal();
+            GetViewport().SetInputAsHandled();
+        }
         else if (inputEvent.IsActionPressed(InputActions.Cancel))
         {
             _pauseMenu.Open();
@@ -681,6 +686,12 @@ public partial class WorldController : Node3D
         if (args.Contains("--bag"))
         {
             Callable.From(OpenBag).CallDeferred();
+        }
+
+        // « --journal[=empty] » : ouvre le carnet, avec trois quêtes prises au tableau (captures d'écran).
+        if (args.Any(a => a.StartsWith("--journal", System.StringComparison.Ordinal)))
+        {
+            Callable.From(() => DemoJournal(args.Contains("--journal=empty"))).CallDeferred();
         }
 
         // « --fall » : ouvre le choix du retour après une défaite (captures d'écran).

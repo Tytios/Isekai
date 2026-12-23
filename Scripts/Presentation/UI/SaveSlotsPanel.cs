@@ -23,7 +23,7 @@ public partial class SaveSlotsPanel : ColorRect
 
     public override void _Ready()
     {
-        Color = new Color(0.01f, 0.02f, 0.05f, 0.94f);
+        Color = new Color(0.03f, 0.019f, 0.012f, 0.94f);
         // Déjà dans l'arbre : sans remettre aussi les marges à zéro, la fenêtre garderait sa taille nulle.
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var center = new CenterContainer();

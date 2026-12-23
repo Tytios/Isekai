@@ -130,7 +130,7 @@ public partial class CombatController
             row.AddChild(button);
         }
 
-        WindowDressing.Dress(_offerPanel, cursor: false);
+        WindowDressing.Dress(_offerPanel, WindowDressing.Look.Note);
     }
 
     private bool HandleOfferKey(InputEvent inputEvent)

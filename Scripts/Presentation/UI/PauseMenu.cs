@@ -29,7 +29,7 @@ public partial class PauseMenu : CanvasLayer
         Visible = false;
         ProcessMode = ProcessModeEnum.Always;
 
-        var dim = new ColorRect { Color = new Color(0.02f, 0.03f, 0.08f, 0.75f) };
+        var dim = new ColorRect { Color = new Color(0.035f, 0.022f, 0.014f, 0.75f) };
         dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(dim);
 

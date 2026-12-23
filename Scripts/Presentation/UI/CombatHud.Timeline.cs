@@ -12,8 +12,8 @@ namespace Isekai.Presentation.UI;
 /// </summary>
 public partial class CombatHud
 {
-    private static readonly Color HaloColor = new(0.498f, 0.816f, 1f);
-    private static readonly Color EmberColor = new(1f, 0.302f, 0.369f);
+    private static readonly Color HaloColor = Inks.Cream;
+    private static readonly Color EmberColor = Inks.Blood;
     private static readonly Color PanelBack = new(0.035f, 0.05f, 0.085f, 0.88f);
 
     private HBoxContainer _planBar = null!;
@@ -113,16 +113,16 @@ public partial class CombatHud
         var text = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         text.AddThemeConstantOverride("separation", -2);
         var title = new Label { Text = slot.Title, ThemeTypeVariation = "NoticeLabel", MouseFilter = Control.MouseFilterEnum.Ignore };
-        title.AddThemeFontSizeOverride("font_size", 13);
+        title.AddThemeFontSizeOverride("font_size", 17);
         title.AddThemeColorOverride("font_color", accent);
         var cost = new Label { Text = slot.Cost > 0 ? $"{slot.Cost} PD" : "GRATUIT", ThemeTypeVariation = "MutedLabel", MouseFilter = Control.MouseFilterEnum.Ignore };
-        cost.AddThemeFontSizeOverride("font_size", 12);
+        cost.AddThemeFontSizeOverride("font_size", 15);
         text.AddChild(title);
         text.AddChild(cost);
         if (slot.Combo is { } combo)
         {
             var comboLabel = new Label { Text = "+ " + combo, ThemeTypeVariation = "NoticeLabel", MouseFilter = Control.MouseFilterEnum.Ignore };
-            comboLabel.AddThemeFontSizeOverride("font_size", 11);
+            comboLabel.AddThemeFontSizeOverride("font_size", 15);
             comboLabel.AddThemeColorOverride("font_color", GoldFlash);
             text.AddChild(comboLabel);
             button.TooltipText = $"Enchaînement : {combo}. Un QTE suivra cette carte pour un coup gratuit.\n" + button.TooltipText;

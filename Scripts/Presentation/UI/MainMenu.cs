@@ -143,7 +143,7 @@ public partial class MainMenu : Control
     private void ShowOptions()
     {
         Game.Instance.Audio.PlayUi(UiSound.Click);
-        var shade = new ColorRect { Color = new Color(0.01f, 0.02f, 0.05f, 0.94f) };
+        var shade = new ColorRect { Color = new Color(0.03f, 0.019f, 0.012f, 0.94f) };
         shade.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(shade);
         var center = new CenterContainer();
@@ -185,7 +185,7 @@ public partial class MainMenu : Control
     private void ShowCoop()
     {
         Game.Instance.Audio.PlayUi(UiSound.Confirm);
-        var shade = new ColorRect { Color = new Color(0.01f, 0.02f, 0.05f, 0.94f) };
+        var shade = new ColorRect { Color = new Color(0.03f, 0.019f, 0.012f, 0.94f) };
         shade.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(shade);
 
@@ -318,7 +318,7 @@ public partial class MainMenu : Control
 
         _creditsLayer = new Control();
         _creditsLayer.SetAnchorsPreset(LayoutPreset.FullRect);
-        var dim = new ColorRect { Color = new Color(0.027f, 0.039f, 0.071f, 0.85f) };
+        var dim = new ColorRect { Color = new Color(0.035f, 0.022f, 0.014f, 0.85f) };
         dim.SetAnchorsPreset(LayoutPreset.FullRect);
         _creditsLayer.AddChild(dim);
 
