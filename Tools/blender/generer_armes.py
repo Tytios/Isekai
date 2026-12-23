@@ -12,7 +12,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from atelier import Mesh, export, render_sheet, reset
+from atelier import Mesh, chisel, export, render_sheet, reset
 
 
 def grip(m, z0, z1, mat="cuir_sombre"):
@@ -230,6 +230,7 @@ def main():
         reset()
         mesh = build()
         obj = mesh.finish(name)
+        chisel(obj, bevel=.005, longest=.6, reach=.12, floor=.5, ground=False)
         if len(args) > 1:
             render_sheet(None, args[1], [(name, None, 0, 25, 2.4)], .2)
         export(os.path.join(args[0], "Generated", "weapons", name + ".glb"), [obj])

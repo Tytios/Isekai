@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/ogre_deux_tetes.glb" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
+[ext_resource type="Resource" path="res://Data/Held/club.tres" id="r3"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r4"]
+[ext_resource type="Resource" path="res://Data/Items/ogre_bone.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r6"]
+[ext_resource type="Resource" path="res://Data/Items/mana_heart.tres" id="r7"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r8"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/two_headed_ogre.png" id="r9"]
+[ext_resource type="Resource" path="res://Data/Cards/ogre_club.tres" id="r10"]
+[ext_resource type="Resource" path="res://Data/Cards/ogre_slam.tres" id="r11"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r0")
+Model = ExtResource("r1")
+Scale = 1.3
+AnimationSources = [ExtResource("r2")]
+IdleAnimation = "Idle_Calm"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+Weapon = ExtResource("r3")
+LabelHeight = 3.6
+Voice = "brute"
+ImpactColor = Color(1, 0.72, 0.62, 1)
+Body = 0
+SoundPitch = 0.52
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r4")
+Item = ExtResource("r5")
+Chance = 0.8
+Min = 1
+Max = 2
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r4")
+Item = ExtResource("r6")
+Chance = 1.0
+Min = 1
+Max = 3
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r4")
+Item = ExtResource("r7")
+Chance = 0.03
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r8")
+Id = "two_headed_ogre"
+Name = "Ogre à deux têtes"
+PluralName = "Ogres à deux têtes"
+Portrait = ExtResource("r9")
+Lore = "Deux têtes, deux avis, un seul gourdin. C’est quand elles tombent d’accord qu’il faut courir."
+Level = 22
+MaxHp = 215
+DecisionPoints = 11
+Deck = [ExtResource("r10"), ExtResource("r11")]
+Armor = 3
+SeeksContact = true
+Temperament = 0
+SightRange = 13.0
+SightHalfAngle = 110.0
+HearingRange = 5.0
+ChaseSpeed = 4.4
+Memory = 5.0
+AvoidLevelGap = 99
+WanderRadius = 1
+WildDistance = 140
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]

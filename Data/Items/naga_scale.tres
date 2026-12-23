@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/naga_scale.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="r1"]
+
+[resource]
+script = ExtResource("r1")
+Id = "naga_scale"
+Name = "Écaille de naga"
+Description = "Mouillée, même au soleil."
+Icon = ExtResource("r0")
+Price = 700

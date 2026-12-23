@@ -396,9 +396,11 @@ def export(path, objects, animations=False):
     bpy.ops.object.select_all(action="DESELECT")
     for obj in objects:
         obj.select_set(True)
+        if obj.type == "MESH" and not obj.data.color_attributes:
+            atelier.polish(obj.data, reach=.022, floor=.5)  # creux des doigts et des plis un peu plus sombres
     bpy.context.view_layer.objects.active = objects[0]
     options = {"export_animation_mode": "NLA_TRACKS", "export_force_sampling": True} if animations else {}
-    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True, export_animations=animations, **options)
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True, export_animations=animations, export_vertex_color="ACTIVE", export_active_vertex_color_when_no_material=True, **options)
     print(f"MAINS : {os.path.basename(path)}")
 
 

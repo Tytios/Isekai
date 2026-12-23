@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="AdventurerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/AdventurerResource.cs" id="a"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="v"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/archere.glb" id="m"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anim"]
+[ext_resource type="Resource" path="res://Data/Held/hunting_bow.tres" id="h"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_shot.tres" id="c0"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_quick_shot.tres" id="c1"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_aimed_shot.tres" id="c2"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_dodge.tres" id="c3"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_strike.tres" id="c4"]
+[ext_resource type="Resource" path="res://Data/Weapons/hunting_bow.tres" id="w"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("v")
+Model = ExtResource("m")
+Scale = 0.77
+AnimationSources = [ExtResource("anim")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Crossed")
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+Weapon = ExtResource("h")
+LabelHeight = 2.4
+
+[resource]
+script = ExtResource("a")
+Id = "archer"
+Name = "Aponi Vise-Juste"
+Level = 3
+MaxHp = 21
+DecisionPoints = 10
+FleeHealthRatio = 0.2
+Visual = SubResource("visual")
+Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2"), ExtResource("c3"), ExtResource("c4")]
+Weapon = ExtResource("w")
+Role = 4
+KeepsDistance = true

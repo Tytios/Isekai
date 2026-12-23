@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/scolopendre.glb" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r2"]
+[ext_resource type="Resource" path="res://Data/Items/chitin_plate.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Items/venom_gland.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r5"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r6"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/dune_centipede.png" id="r7"]
+[ext_resource type="Resource" path="res://Data/Cards/pincer_crush.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Cards/dune_burst.tres" id="r9"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r0")
+Model = ExtResource("r1")
+Scale = 1.35
+IdleAnimation = "Idle"
+WalkAnimation = "Walk"
+WalkPace = 1.5
+HitAnimation = "Hit"
+DeathAnimation = "Death"
+LabelHeight = 1.7
+Voice = "spider"
+ImpactColor = Color(0.85, 0.9, 0.4, 1)
+Body = 0
+SoundPitch = 0.6
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r2")
+Item = ExtResource("r3")
+Chance = 0.8
+Min = 1
+Max = 2
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r2")
+Item = ExtResource("r4")
+Chance = 0.5
+Min = 1
+Max = 2
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r2")
+Item = ExtResource("r5")
+Chance = 0.35
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r6")
+Id = "dune_centipede"
+Name = "Scolopendre des dunes"
+PluralName = "Scolopendres des dunes"
+Portrait = ExtResource("r7")
+Lore = "Le sol tremble, puis il n’y a plus de sol. Les caravanes comptent ses pattes pour s’endormir. Personne n’a fini."
+Level = 13
+MaxHp = 84
+DecisionPoints = 11
+Deck = [ExtResource("r8"), ExtResource("r9")]
+Armor = 3
+SeeksContact = true
+Instinct = true
+Temperament = 0
+SightRange = 8.0
+SightHalfAngle = 90.0
+HearingRange = 13.0
+ChaseSpeed = 5.8
+Memory = 5.0
+AvoidLevelGap = 14
+WanderRadius = 2
+WildDistance = 52
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]

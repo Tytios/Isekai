@@ -98,7 +98,7 @@ Ce sont les attaques, sorts et techniques utilisables en combat.
   - Une arme secondaire ou un bouclier remplace une partie de ces cartes. Exemple : équiper un bouclier remplace 3 des 6 cartes de l'épée par 3 cartes de bouclier (Parade, Coup de bouclier, Garde…).
   - À décider : quelles 3 cartes de l'arme sont remplacées (fixé par l'arme, ou au choix du joueur) ?
 - **Monstres (décidé)** : les drops très rares sur les monstres sont des cartes de compétence, qu'on peut mettre dans son deck. Elles doivent être puissantes et marquantes, dans l'esprit des cartes de Ragnarok. Esprit isekai : « Vous avez acquis la compétence Hurlement ! »
-  - Prototype : le slime peut lâcher Crachat acide (3 %), le loup Hurlement (5 %). Un tirage par monstre tué, jamais deux fois la même carte ; la carte rejoint la collection et se place dans le deck au feu de camp. Réglable dans la ressource de chaque monstre (groupe « Butin »).
+  - Prototype : le serpent bleu-venin et la fourmi soldat peuvent lâcher Crachat acide, le loup croc-de-fer Hurlement (5 %). Un tirage par monstre tué, jamais deux fois la même carte ; la carte rejoint la collection et se place dans le deck au feu de camp. Réglable dans la ressource de chaque monstre (groupe « Butin »).
   - **Butin ordinaire (prototype en place)** : chaque monstre tué peut laisser des objets (loup : peau 60 %, croc 40 % ×1-2 ; slime : gelée 70 % ×1-2), réglables dans sa ressource (groupe « Butin », liste « Loot »). Ils vont dans le sac, visible au feu de camp et sauvegardé. Pas encore d'usage : artisanat et quêtes de la guilde viendront plus tard (§10).
 - **Évolution** : une carte qui a assez d'expérience évolue en une autre (voir 7.2).
 
@@ -381,23 +381,48 @@ Objectif : des monstres qui ne sont pas de simples sacs à PV qui foncent en lig
 
 - **Correction du 23/12/2026** : un monstre qui peut tuer le fait (coup préparé compris), mord avant de reculer, et ne bouge que si cela améliore sa position. Garder des PD vaut mieux que marcher pour rien.
 
-### 9.0 Bestiaire (23/12/2026, demandé par l'auteur)
+### 9.0 Bestiaire (refait le 24/12/2026, demandé par l'auteur)
 
-| Espèce | Niv. | Rôle | À partir de (dalles) |
-|---|---|---|---|
-| Gobelin éclaireur | 2 | En bande, surin et cailloux, fuit blessé | partout |
-| Sanglier | 2 | Placide, charge en ligne droite si on l'attaque | partout |
-| Araignée des bois | 3 | Toile puis venin | partout |
-| Bandit | 3 | Épée, dague lancée, parade | 8 |
-| Gobelin chaman | 3 | À distance, malédiction ; escorté d'un éclaireur | 10 |
-| Squelette guerrier | 4 | Armure, garde d'os | 12 |
-| Limon de braise | 4 | Met le feu, éclabousse autour de lui | 12 |
-| Ours des brumes | 5 | Coup de patte de zone, étreinte préparée, rugissement | 12 |
-| Squelette archer | 4 | Garde ses distances ; escorté d'un guerrier | 14 |
-| Spectre | 5 | Ses coups traversent la parade | 16 |
-| Chef gobelin | 5 | Boss, deux éclaireurs, cri de guerre | 18 |
-| Golem de pierre | 7 | Boss placide, armure 2, onde de choc | 22 |
+Univers voisin de *Solo Leveling* : mêmes grandes familles et même échelle de puissance, de E à S (étude faite sur
+https://solo-leveling.fandom.com/wiki/Magic_Beasts). **Noms, silhouettes et textes sont à nous** : le jeu doit
+pouvoir se vendre, on ne reprend donc aucun nom propre ni aucun personnage du manhwa.
 
+| Rang | Espèce | Niv. | PV | À partir de (dalles) |
+|---|---|---|---|---|
+| E | Gobelin pillard | 1 | 11 | partout |
+| E | Gobelin archer | 2 | 12 | partout |
+| E | Gobelin sorcier | 3 | 16 | 10 |
+| D | Loup croc-de-fer | 4 | 20 | partout |
+| D | Traqueur griffe-lame | 5 | 24 | 8 |
+| D | Hobgobelin | 6 | 40 | 18 |
+| D | Molosse d’ombre | 6 | 32 | 14 |
+| D | Golem de pierre | 7 | 62 | 22 |
+| C | Chacal des failles | 8 | 38 | 26 |
+| C | Serpent bleu-venin | 9 | 48 | 30 |
+| C | Tisseuse géante | 9 | 46 | 30 |
+| C | Archer déchu | 10 | 44 | 36 |
+| C | Loup-garou | 10 | 60 | 36 |
+| C | Chevalier déchu | 11 | 66 | 42 |
+| B | Scolopendre des dunes | 13 | 84 | 52 |
+| B | Elfe des glaces | 14 | 74 | 62 |
+| B | Ours de glace | 14 | 104 | 62 |
+| B | Yéti | 15 | 112 | 70 |
+| B | Fourmi soldat | 16 | 86 | 78 |
+| A | Grand orc | 19 | 150 | 95 |
+| A | Molosse à trois têtes | 20 | 176 | 110 |
+| A | Naga | 21 | 150 | 125 |
+| A | Ogre à deux têtes | 22 | 215 | 140 |
+| A | Chevalier de la mort | 24 | 190 | 160 |
+| S | Reine fourmi | 30 | 300 | 200 |
+| S | Liche | 32 | 270 | 230 |
+| S | Géant de la faille | 34 | 420 | 260 |
+| S | Dragon ancien | 40 | 520 | 320 |
+
+- Le rang se déduit du niveau (`MonsterRanks.OfLevel`) : E ≤ 3, D ≤ 7, C ≤ 12, B ≤ 18, A ≤ 28, S au-delà.
+- **Aucun équipement ni argent sur les monstres** : seulement des ressources à transformer ou à vendre. Éclats, cristaux et cœurs de mana servent d'étalon entre les rangs.
+- Escorte de la même espèce : `CompanionCount` sans `Companion`.
+- L'expérience du héros va maintenant jusqu'au niveau 40, avec des PD en plus aux niveaux 14, 20, 26 et 32.
+- **Anciennes espèces mises de côté**, prêtes à revenir : `Data/Monsters/Anciens/`, leurs modèles et leurs portraits. Leurs noms restent dans certains exemples plus anciens de ce document.
 - Le danger croît avec la distance au départ (`WildDistance` dans `Data/Monsters/`). Certaines espèces ont une escorte (`Companion`).
 - **Garder ses distances** (`KeepsDistance`) : mages, archers et chamans reculent avant de tirer. Corrige le mage du groupe qui se battait au corps à corps.
 - **Aventuriers** : chacun se bat avec son arme et ses cartes (barbare à la hache, mage au bâton, rôdeur à l'arc, voleuses à la dague).
@@ -489,8 +514,8 @@ Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou 
 
 - **Le monde n'attend pas.** Le groupe qui prend un papier part pour de bon. S'il échoue, il rentre amoindri, ou pas du tout, et le papier revient au tableau taché, annoté d'une autre main, avec une prime relevée (l'ancienne est barrée).
 - Même sort pour le héros : tomber face à la cible d'une quête, ou l'abandonner, marque son papier.
-- **Certains auteurs mentent** (ou comptent mal) : une fois le compte annoncé atteint, on découvre la vérité, et la prime monte d'autant. Quatre quêtes sur trente : le sanglier, les gobelins, les bandits, les limons venimeux.
-- **Trente quêtes écrites à la main**, avec la voix de chacun, ses fautes, et sa réponse quand on lui rend service (`Thanks`). Ton : humour sec, tendresse cachée. Les fautes des papiers sont **voulues** : ne pas les corriger.
+- **Certains auteurs mentent** (ou comptent mal) : une fois le compte annoncé atteint, on découvre la vérité, et la prime monte d'autant. Quatre quêtes : les gobelins, le voleur du lavoir, les chacals, les serpents.
+- **Trente-huit quêtes écrites à la main**, avec la voix de chacun, ses fautes, et sa réponse quand on lui rend service (`Thanks`). Ton : humour sec, tendresse cachée. Les fautes des papiers sont **voulues** : ne pas les corriger.
 - **Carnet de quêtes** (touche J) : les papiers arrachés, tels quels, et l'avancée comptée en bâtons.
 - Règles : `QuestFates` et `Guild` ; textes : `Data/Quests/`.
 

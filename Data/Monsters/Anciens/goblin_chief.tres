@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/chef_gobelin.glb" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r1"]
+[ext_resource type="Resource" path="res://Data/Held/club.tres" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r3"]
+[ext_resource type="Resource" path="res://Data/Items/stolen_trinket.tres" id="r4"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r5"]
+[ext_resource type="Resource" path="res://Data/Items/old_coin.tres" id="r6"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/goblin_chief.png" id="r7"]
+[ext_resource type="Resource" path="res://Data/Cards/chief_smash.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Cards/chief_warcry.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_guard.tres" id="r10"]
+[ext_resource type="Resource" path="res://Data/Monsters/Anciens/goblin.tres" id="r11"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r12"]
+[ext_resource type="Resource" path="res://Data/Items/bent_blade.tres" id="bent_blade"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r3")
+Model = ExtResource("r0")
+Scale = 0.74
+AnimationSources = [ExtResource("r1")]
+IdleAnimation = "Idle_Calm"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+IdleVariants = PackedStringArray("Idle_Crossed")
+Weapon = ExtResource("r2")
+LabelHeight = 2.35
+Voice = "brute"
+ImpactColor = Color(0.7, 0.9, 0.45, 1)
+Body = 0
+SoundPitch = 1.0
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r5")
+Item = ExtResource("r4")
+Chance = 1.0
+Min = 1
+Max = 2
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r5")
+Item = ExtResource("r6")
+Chance = 1.0
+Min = 3
+Max = 8
+
+[sub_resource type="Resource" id="bent"]
+script = ExtResource("r5")
+Item = ExtResource("bent_blade")
+Chance = 0.6
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r12")
+PluralName = "Chefs gobelins"
+Id = "goblin_chief"
+Name = "Chef gobelin"
+Portrait = ExtResource("r7")
+Level = 5
+MaxHp = 42
+DecisionPoints = 11
+Deck = [ExtResource("r8"), ExtResource("r9"), ExtResource("r10")]
+StatusPreference = 2
+SeeksContact = true
+SightRange = 15.0
+SightHalfAngle = 65.0
+HearingRange = 4.0
+ChaseSpeed = 4.6
+Memory = 6.0
+AvoidLevelGap = 99
+WanderRadius = 1
+TerritoryRadius = 2
+WildDistance = 18
+IsBoss = true
+Companion = ExtResource("r11")
+CompanionCount = 2
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("bent")]

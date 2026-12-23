@@ -6,16 +6,16 @@
 [resource]
 script = ExtResource("1_quest")
 Id = "gather_moon"
-Title = "Douze pierres pour une nuit"
-Description = "Douze pierres de lune. Ne demandez pas pourquoi. Si le ciel est normal le mois prochain, c’est que vous avez réussi."
+Title = "Six pierres pour une nuit"
+Description = "Six pierres de lune. Ne demandez pas pourquoi. Si le ciel est normal le mois prochain, c’est que vous avez réussi."
 Author = "Sceau de la capitale"
 Hand = 0
 Kind = 1
 Item = ExtResource("2_target")
-Count = 12
-MinRank = 6
-RewardGold = 2000
-RewardXp = 1600
-RankPoints = 380
+Count = 6
+MinRank = 3
+RewardGold = 250
+RewardXp = 260
+RankPoints = 85
 RenewSeconds = 1140.0
 Thanks = "Le ciel est normal. Personne ne vous remerciera, car personne ne saura. Nous, si."

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/elder_dragon.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_dragon"
+Title = "Audience"
+Description = "Il est réveillé. Nous ne demandons pas sa mort, nous n’oserions pas. Nous demandons que quelqu’un aille le voir. Et revienne. Surtout, que quelqu’un revienne."
+Author = "Sceau de la capitale"
+Hand = 0
+Kind = 0
+Monster = ExtResource("r1")
+Count = 1
+MinRank = 6
+RewardGold = 800000
+RewardXp = 12000
+RankPoints = 500
+RenewSeconds = 1200.0
+Thanks = "Vous êtes revenu. … Asseyez-vous. Non, ne racontez rien. Asseyez-vous, c’est tout."

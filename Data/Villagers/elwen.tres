@@ -70,7 +70,7 @@ When = 0
 
 [sub_resource type="Resource" id="l3"]
 script = ExtResource("4_line")
-Text = "Rang F. Commence par les slimes : pas de honte à ça, Brann aussi a commencé par là."
+Text = "Rang F. Commence par les gobelins : pas de honte à ça, Brann aussi a commencé par là."
 MinRank = 0
 MaxRank = 0
 Place = ""
@@ -88,20 +88,20 @@ When = 0
 
 [sub_resource type="Resource" id="l5"]
 script = ExtResource("4_line")
-Text = "L'alpha charge en ligne droite. Un rocher ou un arbre entre vous, et sa charge se brise."
+Text = "Le molosse d'ombre frappe quand on a peur. Prends une torche, et parle fort : ça aide."
 MinRank = 0
 MaxRank = 99
 Place = ""
-QuestId = "hunt_alpha"
+QuestId = "hunt_hound"
 When = 0
 
 [sub_resource type="Resource" id="l6"]
 script = ExtResource("4_line")
-Text = "Les slimes crachent une gelée qui colle aux bottes. Joue la carte vite pour t'en débarrasser."
+Text = "Trois gobelins, qu'elle écrit. Gervaise compte bien le grain. Les gobelins, moins."
 MinRank = 0
 MaxRank = 99
 Place = ""
-QuestId = "hunt_slimes"
+QuestId = "hunt_goblins"
 When = 0
 
 [sub_resource type="Resource" id="l7"]

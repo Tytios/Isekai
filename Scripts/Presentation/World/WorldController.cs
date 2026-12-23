@@ -852,6 +852,30 @@ public partial class WorldController : Node3D
             RefreshFog(force: true);
         }
 
+        // « --parade=monstre,monstre… » : ces espèces, immobiles, alignées devant la caméra (contrôle des modèles).
+        if (args.FirstOrDefault(a => a.StartsWith("--parade=", System.StringComparison.Ordinal)) is { } parade)
+        {
+            string[] names = parade["--parade=".Length..].Split(',');
+            for (int i = 0; i < names.Length; i++)
+            {
+                if (Species.FirstOrDefault(m => m.Id == names[i]) is not { } species)
+                {
+                    continue;
+                }
+
+                Vector3 hero = _heroView.GlobalPosition;
+                Vector3 at = SettleOnGround(hero + new Vector3((i - ((names.Length - 1) * 0.5f)) * 2.6f, 0f, 3.5f));
+                SpawnMonster(species, Grid.WorldToCell(at), offspring: true);
+                WorldMonster shown = _monsters[^1];
+                shown.View.SnapTo(at);
+                shown.View.FaceNow(at + new Vector3(0.6f, 0f, 2f));
+                _monsters.Remove(shown); // une statue : elle ne pense pas et ne se bat pas
+            }
+
+            CameraRig.RestoreYaw(0f);
+            RefreshFog(force: true);
+        }
+
         // « --escort » : le premier groupe d'aventuriers escorte le héros, posé à côté de lui (tests).
         if (args.Contains("--escort") && _parties.FirstOrDefault() is { } escort)
         {

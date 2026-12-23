@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/iron_fang_wolf.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_wolf_pair"
+Title = "Les clous de la barrière"
+Description = "On m’a mangé les clous de la barrière. Les CLOUS. Le forgeron dit que c’est des loups. Le forgeron vend aussi des clous. Deux loups, qu’on sache."
+Author = "Aldous, tanneur"
+Hand = 1
+Kind = 0
+Monster = ExtResource("r1")
+Count = 2
+MinRank = 1
+RewardGold = 15
+RewardXp = 45
+RankPoints = 18
+RenewSeconds = 480.0
+Thanks = "C’était donc vrai. J’ai présenté mes excuses au forgeron. Il m’a vendu des clous."

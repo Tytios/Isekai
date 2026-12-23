@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/two_headed_ogre.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_ogre"
+Title = "Ils ne sont pas d’accord"
+Description = "Un ogre à deux têtes discute devant notre pont depuis une semaine. Une tête veut nous manger, l’autre veut nous cuire d’abord. Venez avant qu’elles ne tranchent."
+Author = "Ceux du Pont"
+Hand = 2
+Kind = 0
+Monster = ExtResource("r1")
+Count = 1
+MinRank = 5
+RewardGold = 14000
+RewardXp = 1400
+RankPoints = 220
+RenewSeconds = 1020.0
+Thanks = "Elles venaient de se mettre d’accord, vous dites ? Sur quoi ? … Non. Ne nous dites pas."

@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/serpent_venin.glb" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r2"]
+[ext_resource type="Resource" path="res://Data/Items/venom_gland.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r4"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r5"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/blue_venom_serpent.png" id="r6"]
+[ext_resource type="Resource" path="res://Data/Cards/venom_fang.tres" id="r7"]
+[ext_resource type="Resource" path="res://Data/Cards/venom_jet.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Cards/serpent_coil.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Cards/skill_acid_spit.tres" id="r10"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r0")
+Model = ExtResource("r1")
+Scale = 0.72
+IdleAnimation = "Idle"
+WalkAnimation = "Walk"
+WalkPace = 1.5
+HitAnimation = "Hit"
+DeathAnimation = "Death"
+LabelHeight = 1.55
+Voice = "spider"
+ImpactColor = Color(0.5, 0.75, 1, 1)
+Body = 0
+SoundPitch = 0.62
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r2")
+Item = ExtResource("r3")
+Chance = 0.8
+Min = 1
+Max = 2
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r2")
+Item = ExtResource("r4")
+Chance = 0.15
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r5")
+Id = "blue_venom_serpent"
+Name = "Serpent bleu-venin"
+PluralName = "Serpents bleu-venin"
+Portrait = ExtResource("r6")
+Lore = "Bleu comme un ciel d’été, ce qui est la dernière chose que beaucoup ont pensée."
+Level = 9
+MaxHp = 48
+DecisionPoints = 10
+Deck = [ExtResource("r7"), ExtResource("r8"), ExtResource("r9")]
+FleeHealthRatio = 0.15
+StatusPreference = 6
+Instinct = true
+Temperament = 0
+SightRange = 12.0
+SightHalfAngle = 80.0
+HearingRange = 8.0
+ChaseSpeed = 5.0
+Memory = 5.0
+AvoidLevelGap = 10
+WanderRadius = 1
+WildDistance = 30
+SkillCard = ExtResource("r10")
+SkillDropChance = 0.05
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2")]

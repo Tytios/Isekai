@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/blade_claw_stalker.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_stalkers"
+Title = "On n’entend plus les oiseaux"
+Description = "Mes gars veulent plus entrer sous les arbres, et je leur donne pas tort. Deux bêtes avec des lames aux bras. Ne leur tournez pas le dos. Ne leur tournez pas le côté non plus."
+Author = "Hugues, bûcheron"
+Hand = 1
+Kind = 0
+Monster = ExtResource("r1")
+Count = 2
+MinRank = 2
+RewardGold = 45
+RewardXp = 90
+RankPoints = 38
+RenewSeconds = 600.0
+Thanks = "On a réentendu un merle hier. Les gars ont pleuré. Ils diront que non."

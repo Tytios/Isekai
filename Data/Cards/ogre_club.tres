@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/ogre_club.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r1")
+Amount = 27
+
+[resource]
+script = ExtResource("r2")
+Illustration = ExtResource("r0")
+Id = "ogre_club"
+Name = "Gourdin à deux avis"
+Description = "{dmg} dégâts au contact. Les deux têtes étaient d’accord, pour une fois."
+Kind = 0
+Targeting = 0
+Cost = 6
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+Effects = [SubResource("s0")]
+AnimationName = "Melee_2H_Attack_Chop"
+Strike = 1

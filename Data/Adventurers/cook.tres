@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AdventurerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/AdventurerResource.cs" id="a"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="v"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/cuisinier.glb" id="m"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anim"]
+[ext_resource type="Resource" path="res://Data/Held/axe.tres" id="h"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_chop.tres" id="c0"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_guard.tres" id="c1"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_cleave.tres" id="c2"]
+[ext_resource type="Resource" path="res://Data/Weapons/battle_axe.tres" id="w"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("v")
+Model = ExtResource("m")
+Scale = 0.78
+AnimationSources = [ExtResource("anim")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Crossed")
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+Weapon = ExtResource("h")
+LabelHeight = 2.43
+
+[resource]
+script = ExtResource("a")
+Id = "cook"
+Name = "Bako l’Ex-Cuisinier"
+Level = 3
+MaxHp = 34
+DecisionPoints = 10
+FleeHealthRatio = 0.2
+Visual = SubResource("visual")
+Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2")]
+Weapon = ExtResource("w")
+Role = 1

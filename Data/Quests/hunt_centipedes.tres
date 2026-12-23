@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/dune_centipede.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_centipedes"
+Title = "Quatre-vingts pattes, à peu près"
+Description = "Deux scolopendres ont pris la route du sud. J’ai compté les pattes jusqu’à quatre-vingts, puis le chariot n’était plus là pour monter dessus."
+Author = "La milice"
+Hand = 2
+Kind = 0
+Monster = ExtResource("r1")
+Count = 2
+MinRank = 4
+RewardGold = 1300
+RewardXp = 480
+RankPoints = 130
+RenewSeconds = 900.0
+Thanks = "La route est rouverte. On a écrit « ne pas courir » sur un panneau. On ne sait pas trop pourquoi, ça rassure."

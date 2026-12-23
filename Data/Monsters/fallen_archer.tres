@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/archer_dechu.glb" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
+[ext_resource type="Resource" path="res://Data/Held/hunting_bow.tres" id="r3"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r4"]
+[ext_resource type="Resource" path="res://Data/Items/bone_shard.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Items/cursed_plate.tres" id="r6"]
+[ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r7"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r8"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/fallen_archer.png" id="r9"]
+[ext_resource type="Resource" path="res://Data/Cards/black_arrow.tres" id="r10"]
+[ext_resource type="Resource" path="res://Data/Cards/pinning_arrow.tres" id="r11"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r0")
+Model = ExtResource("r1")
+Scale = 0.77
+AnimationSources = [ExtResource("r2")]
+IdleAnimation = "Idle_Calm"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+Weapon = ExtResource("r3")
+LabelHeight = 2.4
+Voice = "skeleton"
+ImpactColor = Color(0.7, 0.9, 1, 1)
+Body = 2
+SoundPitch = 1.0
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r4")
+Item = ExtResource("r5")
+Chance = 0.8
+Min = 1
+Max = 3
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r4")
+Item = ExtResource("r6")
+Chance = 0.35
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r4")
+Item = ExtResource("r7")
+Chance = 0.2
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r8")
+Id = "fallen_archer"
+Name = "Archer déchu"
+PluralName = "Archers déchus"
+Portrait = ExtResource("r9")
+Lore = "Son royaume est tombé, sa consigne non. Il garde une route que plus personne n’emprunte, et il ne rate jamais."
+Level = 10
+MaxHp = 44
+DecisionPoints = 11
+Deck = [ExtResource("r10"), ExtResource("r11")]
+KeepsDistance = true
+Temperament = 2
+SightRange = 19.0
+SightHalfAngle = 65.0
+HearingRange = 4.0
+ChaseSpeed = 4.2
+Memory = 6.0
+AvoidLevelGap = 99
+WanderRadius = 1
+WildDistance = 36
+TerritoryRadius = 3
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]

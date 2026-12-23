@@ -97,7 +97,7 @@ When = 0
 
 [sub_resource type="Resource" id="l6"]
 script = ExtResource("4_line")
-Text = "Le limon violet ? Garde des potions sur toi. Son venin ronge lentement."
+Text = "Les serpents bleus ? Prends un antidote. Prends-en deux. Leur venin ronge lentement."
 MinRank = 0
 MaxRank = 99
 Place = ""

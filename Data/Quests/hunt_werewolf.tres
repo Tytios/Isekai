@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/werewolf.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_werewolf"
+Title = "Mon mari rentre tard"
+Description = "Il rentre tard, les nuits de pleine lune. J’ai suivi ses traces. Ce n’est pas lui. Lui, il joue aux cartes. Mais la bête qui le croise chaque fois, il faudrait s’en occuper."
+Author = "Sans signature"
+Hand = 1
+Kind = 0
+Monster = ExtResource("r1")
+Count = 1
+MinRank = 3
+RewardGold = 260
+RewardXp = 230
+RankPoints = 80
+RenewSeconds = 780.0
+Thanks = "Il rentre à l’heure, maintenant. Il a eu très peur. Moi aussi, je crois que j’aimais bien ces soirées."

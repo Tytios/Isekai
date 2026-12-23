@@ -1,21 +1,21 @@
 [gd_resource type="Resource" script_class="QuestResource" format=3]
 
-[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
-[ext_resource type="Resource" path="res://Data/Monsters/skeleton_archer.tres" id="2_target"]
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/fallen_archer.tres" id="r1"]
 
 [resource]
-script = ExtResource("1_quest")
+script = ExtResource("r0")
 Id = "hunt_archers"
 Title = "Flèches sans archer"
-Description = "Quatre squelettes archers sur la vieille muraille. Ils montent la garde pour un royaume qui n’existe plus. Relevez-les."
+Description = "Quatre archers morts sur la vieille muraille. Ils montent la garde pour un royaume qui n’existe plus. Relevez-les."
 Author = "Maître Corvin, érudit"
 Hand = 0
 Kind = 0
-Monster = ExtResource("2_target")
+Monster = ExtResource("r1")
 Count = 4
 MinRank = 3
-RewardGold = 175
-RewardXp = 195
-RankPoints = 78
+RewardGold = 420
+RewardXp = 260
+RankPoints = 95
 RenewSeconds = 780.0
 Thanks = "Relevés de leur garde. L’un d’eux avait encore ses ordres : « tenir jusqu’à demain ». Trois cents ans de demains."

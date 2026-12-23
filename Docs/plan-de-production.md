@@ -132,7 +132,7 @@ Le gros solitaire territorial (sanglier, ours, golem…) passe à l'étape 2.
 ## Étape 2 : premier village et PNJ (commencée)
 
 Commencée le 12/12/2026 côté jeu : le village (guilde, marchand, auberge) utilise pour l'instant les
-bâtiments KayKit bleus (taverne, marché, puits, forge, église, maisons). Rien n'est bloquant pour
+bâtiments KayKit bleus (taverne, marché, puits, forge, beffroi, maisons). Rien n'est bloquant pour
 l'auteur ; ses bâtiments et PNJ remplaceront ceux-ci quand ils seront prêts.
 
 Ordre de grandeur :
@@ -179,3 +179,15 @@ effets générés dans Godot et des ressources libres (CC0), à remplacer quand 
 ## Coût de production à garder en tête
 
 Chaque nouvelle arme = 1 modèle + environ 6 animations du héros + 6 illustrations de cartes. Chaque évolution de carte = 1 illustration (et éventuellement 1 animation). C'est le poste qui grossira le plus : prévoir de réutiliser des animations entre armes du même type (toutes les épées partagent leurs animations).
+
+## Refonte des modèles (24/12/2026)
+
+Demande de l'auteur : **low poly, mais très poli et agréable à regarder** ; corps, âges et couleurs de peau variés.
+**Aucun signe religieux réel**, nulle part (la croix du clocher est devenue une girouette, la chapelle un beffroi).
+
+- **Personnages** (`generer_personnages.py`, `corps.py`) : 16, de la jeune recrue au cuisinier rond, 25 000 à 43 000 triangles.
+- **Monstres** (`generer_monstres.py`, `betes_a_part.py`) : 28 espèces, 5 000 à 37 000 triangles.
+- **Objets et bâtiments** (`atelier.chisel`) : arêtes chanfreinées et ombres de contact peintes dans les sommets.
+  Toits en tuiles posées une à une, pans de bois, moellons, appuis de fenêtre, ferrures.
+- `world_prop.gdshader` multiplie sa teinte par la couleur des sommets : c'est ce qui affiche ces ombres.
+- Contrôle en jeu : `--parade=monstre,monstre…` aligne des espèces immobiles devant la caméra.

@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/ours_glace.glb" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r2"]
+[ext_resource type="Resource" path="res://Data/Items/bear_claw.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Items/frost_crystal.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r5"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r6"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/ice_bear.png" id="r7"]
+[ext_resource type="Resource" path="res://Data/Cards/ice_maul.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Cards/ice_swipe.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Cards/bear_roar.tres" id="r10"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r0")
+Model = ExtResource("r1")
+Scale = 0.95
+IdleAnimation = "Idle"
+IdleVariants = PackedStringArray("Idle_2")
+WalkAnimation = "Walk"
+RunAnimation = "Gallop"
+WalkPace = 1.9
+RunPace = 9.0
+HitAnimation = "Idle_HitReact_Left"
+DeathAnimation = "Death"
+LabelHeight = 2.8
+Voice = "bear"
+ImpactColor = Color(0.7, 0.9, 1, 1)
+Body = 0
+SoundPitch = 0.8
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r2")
+Item = ExtResource("r3")
+Chance = 1.0
+Min = 1
+Max = 3
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r2")
+Item = ExtResource("r4")
+Chance = 0.5
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r2")
+Item = ExtResource("r5")
+Chance = 0.3
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r6")
+Id = "ice_bear"
+Name = "Ours de glace"
+PluralName = "Ours de glace"
+Portrait = ExtResource("r7")
+Lore = "La glace lui pousse dans le dos comme la mousse sur les pierres. Il dort dix mois. Tu tombes toujours sur les deux autres."
+Level = 14
+MaxHp = 104
+DecisionPoints = 11
+Deck = [ExtResource("r8"), ExtResource("r9"), ExtResource("r10")]
+Armor = 2
+SeeksContact = true
+Instinct = true
+Temperament = 2
+SightRange = 11.0
+SightHalfAngle = 65.0
+HearingRange = 6.0
+ChaseSpeed = 5.4
+Memory = 7.0
+AvoidLevelGap = 14
+WanderRadius = 1
+WildDistance = 62
+TerritoryRadius = 3
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]

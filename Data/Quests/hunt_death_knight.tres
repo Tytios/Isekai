@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/death_knight.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_death_knight"
+Title = "Il refuse de rester couché"
+Description = "Un client. Enterré trois fois, levé trois fois, à cheval sur les usages. La dernière, il m’a rendu ma pelle. J’apprécie le geste, mais j’ai d’autres clients."
+Author = "Ambroise, fossoyeur"
+Hand = 0
+Kind = 0
+Monster = ExtResource("r1")
+Count = 1
+MinRank = 5
+RewardGold = 25000
+RewardXp = 2000
+RankPoints = 260
+RenewSeconds = 1080.0
+Thanks = "Cette fois, j’ai mis une grosse pierre dessus. Il a frappé deux coups, poliment. J’ai répondu."

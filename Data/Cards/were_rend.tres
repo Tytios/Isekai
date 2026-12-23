@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/were_rend.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r1")
+Amount = 9
+Shape = 2
+Radius = 1
+
+[resource]
+script = ExtResource("r2")
+Illustration = ExtResource("r0")
+Id = "were_rend"
+Name = "Lacération"
+Description = "Trois griffes, un seul geste : {dmg} dégâts à la cible et à ses voisins au contact."
+Kind = 0
+Targeting = 0
+Cost = 5
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+Effects = [SubResource("s0")]
+AnimationName = "Melee_1H_Attack_Slice_Horizontal"
+Strike = 7

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_raider.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_laundry"
+Title = "Le voleur du lavoir"
+Description = "Il atend qu’on pose le linge, et il fonce. Je vous jure qu’il porte MA chemise. On m’a prit pour un fou. UN gobelin, c’est tout ce que je demande."
+Author = "Perrin, maraîcher"
+Hand = 2
+Kind = 0
+Monster = ExtResource("r1")
+Count = 1
+MinRank = 0
+RewardGold = 5
+RewardXp = 18
+RankPoints = 10
+RenewSeconds = 420.0
+TrueCount = 2
+Reveal = "Un gobelin portait la chemise. Le deuxième attendait le pantalon."
+Thanks = "Deux ! Je le savais ! DEUX ! Ma femme me doit des excuses, je vous paie avec joie. Gardez la chemise."

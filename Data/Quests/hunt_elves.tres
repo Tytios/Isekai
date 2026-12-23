@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/frost_elf.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_elves"
+Title = "Une invitation à dîner"
+Description = "Trois elfes des glaces m’ont invité à dîner. Très polis. Le couvert était mis pour quatre, et le plat était vide. Je suis parti avant le plat."
+Author = "Maître Corvin, érudit"
+Hand = 0
+Kind = 0
+Monster = ExtResource("r1")
+Count = 3
+MinRank = 4
+RewardGold = 1900
+RewardXp = 540
+RankPoints = 145
+RenewSeconds = 900.0
+Thanks = "Ils avaient gardé ma serviette, avec mon nom brodé dessus. C’est très bien brodé."

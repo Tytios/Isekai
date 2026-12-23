@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/ant_queen.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_queen"
+Title = "Celle qui pond"
+Description = "Toute la colline respire. La reine est dessous. Prenez du monde, prenez de la corde, et ne dites à personne où vous allez : ils voudraient venir."
+Author = "Sceau de la capitale"
+Hand = 0
+Kind = 0
+Monster = ExtResource("r1")
+Count = 1
+MinRank = 6
+RewardGold = 220000
+RewardXp = 6000
+RankPoints = 380
+RenewSeconds = 1140.0
+Thanks = "La colline ne respire plus. Elle a un peu baissé. On reconstruira l’école ailleurs."

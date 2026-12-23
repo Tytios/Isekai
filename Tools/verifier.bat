@@ -18,7 +18,7 @@ echo === 3/5 Tests ===
 dotnet test Tests\Isekai.Simulation.Tests\Isekai.Simulation.Tests.csproj -nologo -v q || goto :erreur
 
 echo === 4/5 Lancement court (exploration, sans fenetre) ===
-"%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" --quit-after 300 -- --start=Exploration || goto :erreur
+"%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" --quit-after 1500 -- --start=Exploration || goto :erreur
 
 echo === 5/5 Sondes (le jeu se controle lui-meme) ===
 "%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" -- --start=Exploration --offline --probe || goto :erreur

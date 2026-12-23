@@ -132,7 +132,8 @@ public partial class WorldController
 
                 MonsterResource data = locals[lair.Species % locals.Count];
                 Populate(data, lair.Cell, lair.LevelBonus);
-                if (data.Companion is MonsterResource companion)
+                MonsterResource companion = data.Companion as MonsterResource ?? data;
+                if (data.CompanionCount > 0)
                 {
                     // Toujours dans le même chunk : ils arrivent et repartent ensemble.
                     foreach (HexCoord cell in HexCoord.Range(lair.Cell, 1)

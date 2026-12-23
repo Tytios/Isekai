@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/rift_giant.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_giant"
+Title = "Une montagne a bougé"
+Description = "La montagne de l’est est maintenant la montagne du nord-est. Nos cartographes démissionnent. Arrêtez-la, puis dites-nous où elle est, exactement."
+Author = "Sceau de la capitale"
+Hand = 0
+Kind = 0
+Monster = ExtResource("r1")
+Count = 1
+MinRank = 6
+RewardGold = 450000
+RewardXp = 8500
+RankPoints = 420
+RenewSeconds = 1200.0
+Thanks = "Nos cartographes sont revenus. Ils ont dessiné un géant couché. C’est une très belle carte."

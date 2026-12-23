@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/molosse_ombre.glb" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r2"]
+[ext_resource type="Resource" path="res://Data/Items/shadow_fur.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Items/wolf_fang.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Items/mana_shard.tres" id="r5"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r6"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/shadow_hound.png" id="r7"]
+[ext_resource type="Resource" path="res://Data/Cards/shadow_bite.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Cards/wolf_howl.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Cards/iron_bite.tres" id="r10"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r0")
+Model = ExtResource("r1")
+Scale = 0.62
+IdleAnimation = "Idle"
+IdleVariants = PackedStringArray("Idle_2")
+WalkAnimation = "Walk"
+RunAnimation = "Gallop"
+WalkPace = 1.9
+RunPace = 9.0
+HitAnimation = "Idle_HitReact_Left"
+DeathAnimation = "Death"
+LabelHeight = 1.95
+Voice = "wolf"
+ImpactColor = Color(0.7, 0.5, 1, 1)
+Body = 0
+SoundPitch = 0.78
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r2")
+Item = ExtResource("r3")
+Chance = 0.7
+Min = 1
+Max = 2
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r2")
+Item = ExtResource("r4")
+Chance = 0.6
+Min = 1
+Max = 2
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r2")
+Item = ExtResource("r5")
+Chance = 0.5
+Min = 1
+Max = 2
+
+[resource]
+script = ExtResource("r6")
+Id = "shadow_hound"
+Name = "Molosse d’ombre"
+PluralName = "Molosses d’ombre"
+Portrait = ExtResource("r7")
+Lore = "On voit ses yeux avant de voir le reste. Il n’aboie pas : c’est le silence autour de lui qui prévient."
+Level = 6
+MaxHp = 32
+DecisionPoints = 11
+Deck = [ExtResource("r8"), ExtResource("r9"), ExtResource("r10")]
+StatusPreference = 2
+Instinct = true
+PackTactics = true
+Temperament = 0
+SightRange = 16.0
+SightHalfAngle = 65.0
+HearingRange = 7.0
+ChaseSpeed = 6.4
+Memory = 6.0
+AvoidLevelGap = 10
+WanderRadius = 2
+WildDistance = 14
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]

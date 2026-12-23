@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/venom_gland.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="r1"]
+
+[resource]
+script = ExtResource("r1")
+Id = "venom_gland"
+Name = "Glande à venin"
+Description = "Tenir le bocal droit. Ne pas goûter. Il y a toujours quelqu’un qui goûte."
+Icon = ExtResource("r0")
+Price = 16

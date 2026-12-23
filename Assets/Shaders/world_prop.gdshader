@@ -52,7 +52,8 @@ void fragment() {
 			discard;
 		}
 	}
-	vec3 albedo = tint * shade;
+	// Ombre de contact peinte dans les sommets par Blender (blanc quand le modèle n'en a pas).
+	vec3 albedo = tint * shade * COLOR.rgb;
 	vec3 emission = glow * glow_energy;
 	fog_apply(fog_seen(world_position), albedo, emission);
 	ALBEDO = albedo;

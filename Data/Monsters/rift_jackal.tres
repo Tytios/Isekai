@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/chacal_failles.glb" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r2"]
+[ext_resource type="Resource" path="res://Data/Items/shadow_fur.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Items/wolf_fang.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r5"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r6"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/rift_jackal.png" id="r7"]
+[ext_resource type="Resource" path="res://Data/Cards/rift_bite.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Cards/sand_howl.tres" id="r9"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r0")
+Model = ExtResource("r1")
+Scale = 0.52
+IdleAnimation = "Idle"
+IdleVariants = PackedStringArray("Idle_2")
+WalkAnimation = "Walk"
+RunAnimation = "Gallop"
+WalkPace = 1.9
+RunPace = 9.0
+HitAnimation = "Idle_HitReact_Left"
+DeathAnimation = "Death"
+LabelHeight = 1.7
+Voice = "wolf"
+ImpactColor = Color(0.6, 0.85, 1, 1)
+Body = 0
+SoundPitch = 1.12
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r2")
+Item = ExtResource("r3")
+Chance = 0.3
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r2")
+Item = ExtResource("r4")
+Chance = 0.6
+Min = 1
+Max = 2
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r2")
+Item = ExtResource("r5")
+Chance = 0.12
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r6")
+Id = "rift_jackal"
+Name = "Chacal des failles"
+PluralName = "Chacaux des failles"
+Portrait = ExtResource("r7")
+Lore = "Il est sorti d’une faille et n’a pas retrouvé la porte. Ses rayures brillent quand il a peur. Elles brillent aussi quand il ment."
+Level = 8
+MaxHp = 38
+DecisionPoints = 11
+Deck = [ExtResource("r8"), ExtResource("r9")]
+FleeHealthRatio = 0.25
+StatusPreference = 3
+Instinct = true
+PackTactics = true
+Temperament = 0
+SightRange = 17.0
+SightHalfAngle = 65.0
+HearingRange = 8.0
+ChaseSpeed = 6.8
+Memory = 5.0
+AvoidLevelGap = 8
+WanderRadius = 3
+WildDistance = 26
+CompanionCount = 1
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]

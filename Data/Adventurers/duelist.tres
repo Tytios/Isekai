@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AdventurerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/AdventurerResource.cs" id="a"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="v"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/duelliste.glb" id="m"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anim"]
+[ext_resource type="Resource" path="res://Data/Held/short_sword.tres" id="h"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_straight_strike.tres" id="c0"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_thrust.tres" id="c1"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_parry.tres" id="c2"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_lunge.tres" id="c3"]
+[ext_resource type="Resource" path="res://Data/Weapons/short_sword.tres" id="w"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("v")
+Model = ExtResource("m")
+Scale = 0.76
+AnimationSources = [ExtResource("anim")]
+IdleAnimation = "Idle_Crossed"
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Thinking")
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+Weapon = ExtResource("h")
+LabelHeight = 2.37
+
+[resource]
+script = ExtResource("a")
+Id = "duelist"
+Name = "Rajan Trois-Boutons"
+Level = 3
+MaxHp = 25
+DecisionPoints = 10
+FleeHealthRatio = 0.2
+Visual = SubResource("visual")
+Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2"), ExtResource("c3")]
+Weapon = ExtResource("w")
+Role = 0

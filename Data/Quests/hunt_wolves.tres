@@ -1,21 +1,21 @@
-[gd_resource type="Resource" script_class="QuestResource" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="QuestResource" format=3]
 
-[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
-[ext_resource type="Resource" path="res://Data/Monsters/wolf.tres" id="2_target"]
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/iron_fang_wolf.tres" id="r1"]
 
 [resource]
-script = ExtResource("1_quest")
+script = ExtResource("r0")
 Id = "hunt_wolves"
 Title = "Quatre loups, une bergère"
-Description = "Ils sont quatre. Moi je suis seule avec un bâton et un chien qui dort. S’il vous plaît."
+Description = "Ils sont quatre. Leurs crocs font un bruit de couteaux. Moi je suis seule avec un bâton et un chien qui dort. S’il vous plaît."
 Author = "Lise"
 Hand = 1
 Kind = 0
-Monster = ExtResource("2_target")
+Monster = ExtResource("r1")
 Count = 4
 MinRank = 1
-RewardGold = 45
-RewardXp = 60
+RewardGold = 25
+RewardXp = 70
 RankPoints = 25
 RenewSeconds = 420.0
 Thanks = "Le chien s’est réveillé quand vous êtes parti. Il a l’air très fier de lui."

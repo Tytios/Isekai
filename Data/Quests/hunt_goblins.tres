@@ -1,23 +1,23 @@
 [gd_resource type="Resource" script_class="QuestResource" format=3]
 
-[ext_resource type="Resource" path="res://Data/Monsters/goblin.tres" id="r0"]
-[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_raider.tres" id="r1"]
 
 [resource]
-script = ExtResource("r1")
+script = ExtResource("r0")
 Id = "hunt_goblins"
 Title = "Il manque un sac par nuit"
 Description = "Un sac de grain chaque nuit. Un seul. Ils savent compter, et ça me fait plus peur que le reste. Trois gobelins, avant qu’ils n’amènent leur chef."
 Author = "Gervaise, meunière"
 Hand = 1
 Kind = 0
-Monster = ExtResource("r0")
+Monster = ExtResource("r1")
 Count = 3
-MinRank = 1
-RewardGold = 40
-RewardXp = 50
-RankPoints = 20
-RenewSeconds = 480.0
+MinRank = 0
+RewardGold = 8
+RewardXp = 22
+RankPoints = 12
+RenewSeconds = 300.0
 TrueCount = 5
 Reveal = "Trois sacs, trois gobelins… et deux autres qui tenaient la charrette."
 Thanks = "J’ai écrit trois pour que ça ne coûte pas cher. J’ai honte. Prenez, et prenez aussi ce pain."

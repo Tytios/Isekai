@@ -1,23 +1,23 @@
 [gd_resource type="Resource" script_class="QuestResource" format=3]
 
-[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
-[ext_resource type="Resource" path="res://Data/Monsters/venom_slime.tres" id="2_target"]
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/blue_venom_serpent.tres" id="r1"]
 
 [resource]
-script = ExtResource("1_quest")
+script = ExtResource("r0")
 Id = "hunt_venom"
 Title = "L’eau a un goût de fer"
-Description = "La source de l’est rend les bêtes malades. J’y ai vu deux limons violets. Tuez-les. N’y buvez pas, même si vous avez très soif."
-Author = "Sœur Anselme"
+Description = "La source de l’est rend les bêtes malades. J’y ai vu deux serpents bleus, longs comme la rue. Tuez-les. N’y buvez pas, même si vous avez très soif."
+Author = "Anselme, guérisseuse"
 Hand = 0
 Kind = 0
-Monster = ExtResource("2_target")
+Monster = ExtResource("r1")
 Count = 2
-MinRank = 1
-RewardGold = 40
-RewardXp = 50
-RankPoints = 20
-RenewSeconds = 600.0
+MinRank = 3
+RewardGold = 240
+RewardXp = 220
+RankPoints = 80
+RenewSeconds = 720.0
 TrueCount = 3
-Reveal = "Ce que la sœur a pris pour l’ombre du deuxième en était un autre."
+Reveal = "Ce que la guérisseuse a pris pour l’ombre du deuxième en était un autre."
 Thanks = "L’eau redevient claire. J’en ai bu devant tout le monde, et je suis encore là. C’était surtout ça, le plan."

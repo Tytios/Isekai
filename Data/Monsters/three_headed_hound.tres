@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/molosse_trois_tetes.glb" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r2"]
+[ext_resource type="Resource" path="res://Data/Items/shadow_fur.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Items/mana_heart.tres" id="r5"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r6"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/three_headed_hound.png" id="r7"]
+[ext_resource type="Resource" path="res://Data/Cards/triple_bite.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Cards/hell_breath.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Cards/shadow_bite.tres" id="r10"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r0")
+Model = ExtResource("r1")
+Scale = 1.0
+IdleAnimation = "Idle"
+IdleVariants = PackedStringArray("Idle_2")
+WalkAnimation = "Walk"
+RunAnimation = "Gallop"
+WalkPace = 1.9
+RunPace = 9.0
+HitAnimation = "Idle_HitReact_Left"
+DeathAnimation = "Death"
+LabelHeight = 3.0
+Voice = "wolf"
+ImpactColor = Color(1, 0.55, 0.3, 1)
+Body = 0
+SoundPitch = 0.55
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r2")
+Item = ExtResource("r3")
+Chance = 1.0
+Min = 3
+Max = 5
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r2")
+Item = ExtResource("r4")
+Chance = 1.0
+Min = 1
+Max = 3
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r2")
+Item = ExtResource("r5")
+Chance = 0.03
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r6")
+Id = "three_headed_hound"
+Name = "Molosse à trois têtes"
+PluralName = "Molosses à trois têtes"
+Portrait = ExtResource("r7")
+Lore = "La première tête mord, la deuxième brûle, la troisième te regarde comme si elle s’excusait des deux autres."
+Level = 20
+MaxHp = 176
+DecisionPoints = 12
+Deck = [ExtResource("r8"), ExtResource("r9"), ExtResource("r10")]
+Armor = 3
+SeeksContact = true
+Instinct = true
+Temperament = 2
+SightRange = 17.0
+SightHalfAngle = 140.0
+HearingRange = 10.0
+ChaseSpeed = 6.6
+Memory = 9.0
+AvoidLevelGap = 99
+WanderRadius = 1
+WildDistance = 110
+TerritoryRadius = 4
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]

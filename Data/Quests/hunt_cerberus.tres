@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/three_headed_hound.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_cerberus"
+Title = "Bon chien"
+Description = "Un molosse à trois têtes garde un puits vide. J’ai essayé avec un os. Il en faut trois. J’ai manqué de temps."
+Author = "Tobias, ancien chasseur"
+Hand = 2
+Kind = 0
+Monster = ExtResource("r1")
+Count = 1
+MinRank = 5
+RewardGold = 12000
+RewardXp = 1300
+RankPoints = 210
+RenewSeconds = 1020.0
+Thanks = "Vous lui avez trouvé un nom, vous aussi ? … Trois ? Oui. Moi aussi, trois."

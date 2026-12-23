@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/lich.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_lich"
+Title = "Des notes de bas de page"
+Description = "Quelqu’un corrige nos archives, la nuit, à l’encre turquoise. Les corrections sont justes. Elles datent de trois cents ans. Faites-le cesser. Rapportez les notes."
+Author = "Sceau de la capitale"
+Hand = 0
+Kind = 0
+Monster = ExtResource("r1")
+Count = 1
+MinRank = 6
+RewardGold = 300000
+RewardXp = 7000
+RankPoints = 400
+RenewSeconds = 1140.0
+Thanks = "Il manquait une page. … Vous l’avez lue ? Bien. Alors nous n’en parlerons ni l’un ni l’autre."

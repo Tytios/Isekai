@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AdventurerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/AdventurerResource.cs" id="a"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="v"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/novice.glb" id="m"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anim"]
+[ext_resource type="Resource" path="res://Data/Held/dagger.tres" id="h"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_stab.tres" id="c0"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_dodge.tres" id="c1"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_throw.tres" id="c2"]
+[ext_resource type="Resource" path="res://Data/Weapons/hunter_dagger.tres" id="w"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("v")
+Model = ExtResource("m")
+Scale = 0.67
+AnimationSources = [ExtResource("anim")]
+IdleAnimation = "Idle_Calm"
+IdleVariants = PackedStringArray("Idle_Thinking", "Idle_Hips")
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+Weapon = ExtResource("h")
+LabelHeight = 2.09
+
+[resource]
+script = ExtResource("a")
+Id = "novice"
+Name = "Fenn le Bleu"
+Level = 2
+MaxHp = 18
+DecisionPoints = 10
+FleeHealthRatio = 0.2
+Visual = SubResource("visual")
+Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2")]
+Weapon = ExtResource("w")
+Role = 5

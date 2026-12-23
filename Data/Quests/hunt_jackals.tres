@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/rift_jackal.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_jackals"
+Title = "Ils ont ri toute la nuit"
+Description = "Trois chacals à rayures bleues autour du campement. Ils rient. Un marchand a ri avec eux, pour être poli. On ne l’a pas retrouvé."
+Author = "Un marchand à pied"
+Hand = 2
+Kind = 0
+Monster = ExtResource("r1")
+Count = 3
+MinRank = 3
+RewardGold = 210
+RewardXp = 200
+RankPoints = 75
+RenewSeconds = 720.0
+TrueCount = 4
+Reveal = "Trois riaient. Le quatrième écoutait."
+Thanks = "On a retrouvé le marchand ! Il était dans un arbre. Il ne rit plus du tout."

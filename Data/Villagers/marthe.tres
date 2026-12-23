@@ -91,11 +91,11 @@ When = 0
 
 [sub_resource type="Resource" id="l6"]
 script = ExtResource("4_line")
-Text = "Le loup noir… Mon mari l'a croisé une fois. Il n'en parle jamais."
+Text = "Le molosse noir… Mon mari l'a croisé une fois. Il n'en parle jamais."
 MinRank = 0
 MaxRank = 99
 Place = ""
-QuestId = "hunt_alpha"
+QuestId = "hunt_hound"
 When = 0
 
 [sub_resource type="Resource" id="l7"]

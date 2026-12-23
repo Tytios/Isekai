@@ -474,10 +474,10 @@ public partial class WorldController
     {
         foreach ((string[] weapons, string foeId) in new[]
         {
-            (new[] { "apprentice_staff" }, "goblin"),
-            (new[] { "battle_axe" }, "boar"),
-            (new[] { "hunter_dagger", "left_dagger" }, "wood_spider"),
-            (new[] { "worn_sword", "grimoire" }, "skeleton_warrior"),
+            (new[] { "apprentice_staff" }, "goblin_archer"),
+            (new[] { "battle_axe" }, "goblin_raider"),
+            (new[] { "hunter_dagger", "left_dagger" }, "blade_claw_stalker"),
+            (new[] { "worn_sword", "grimoire" }, "goblin_shaman"),
         })
         {
             _deathScreen.Close();
@@ -611,8 +611,8 @@ public partial class WorldController
     /// <summary>Un combat mené par l'IA des deux côtés : il finit, et aucun monstre ne tourne en rond.</summary>
     private async Task ProbeCombat()
     {
-        WorldMonster? foe = _monsters.FirstOrDefault(m => m.Data.Id == "wolf" && CellBeside(m) is not null);
-        Probe(foe is not null, "aucun loup dans la zone");
+        WorldMonster? foe = _monsters.FirstOrDefault(m => m.Data.Id == "iron_fang_wolf" && CellBeside(m) is not null);
+        Probe(foe is not null, "aucun loup croc-de-fer dans la zone");
         if (foe is null)
         {
             return;

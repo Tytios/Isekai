@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_archer.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_hats"
+Title = "Ils visent les chapeaux"
+Description = "Deux gobelins avec des arcs. Pour l’instant ils touchent les chapeaux. J’ai trois chapeaux de moins, et je suis petit."
+Author = "Hugues, bûcheron"
+Hand = 1
+Kind = 0
+Monster = ExtResource("r1")
+Count = 2
+MinRank = 0
+RewardGold = 8
+RewardXp = 24
+RankPoints = 12
+RenewSeconds = 420.0
+Thanks = "J’ai remis un chapeau neuf ce matin. Rien. Silence. Un beau silence."

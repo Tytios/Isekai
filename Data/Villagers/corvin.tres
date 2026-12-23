@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="1_villager"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="3_schedule"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="4_line"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/maitre_arcanes.glb" id="5_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="6_anim_general"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("5_model")
+Scale = 0.74
+AnimationSources = [ExtResource("6_anim_general")]
+IdleAnimation = "Idle_Clasped"
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Thinking")
+WalkAnimation = "Gait_Stroll"
+WalkPace = 1.26
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.3
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("3_schedule")
+FromHour = 7
+Activity = "marmonne devant un livre fermé"
+Place = "home"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3_schedule")
+FromHour = 10
+Activity = "regarde les gens rater leur vie"
+Place = "market"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("3_schedule")
+FromHour = 13
+Activity = "boit une tisane qui fume bleu"
+Place = "tavern"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("3_schedule")
+FromHour = 16
+Activity = "surveille le vent"
+Place = "home"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("3_schedule")
+FromHour = 20
+Activity = "joue aux osselets contre lui-même"
+Place = "tavern"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("3_schedule")
+FromHour = 23
+Activity = "dort les yeux ouverts"
+Place = "home"
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("4_line")
+Text = "On naît avec, ou on naît sans. C’est ce que tout le monde sait. Et tout le monde se trompe si souvent…"
+MinRank = 0
+MaxRank = 99
+Place = ""
+QuestId = ""
+When = 0
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("4_line")
+Text = "Toi, là. Ta main gauche. Elle est tiède. Non ? Non. Bien sûr que non. Passe ton chemin."
+MinRank = 0
+MaxRank = 99
+Place = ""
+QuestId = ""
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("4_line")
+Text = "Respirer est facile. S’en rendre compte, voilà le travail d’une vie."
+MinRank = 0
+MaxRank = 99
+Place = ""
+QuestId = ""
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("4_line")
+Text = "Un mage par village, au mieux. Et moi qui voulais être boulanger."
+MinRank = 0
+MaxRank = 99
+Place = "tavern"
+QuestId = ""
+When = 0
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("4_line")
+Text = "Reviens quand tu sauras te taire de l’intérieur. Disons… niveau trois."
+MinRank = 0
+MaxRank = 99
+Place = ""
+QuestId = ""
+When = 0
+
+[sub_resource type="Resource" id="l5"]
+script = ExtResource("4_line")
+Text = "Je ne dors pas. Je vérifie mes paupières."
+MinRank = 0
+MaxRank = 99
+Place = ""
+QuestId = ""
+When = 1
+
+[resource]
+script = ExtResource("1_villager")
+Id = "corvin"
+Name = "Corvin"
+Role = "Maître des arcanes"
+ServiceLabel = "PARLER DE MAGIE"
+ServiceTab = 4
+Visual = SubResource("visual")
+Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
+Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5")]

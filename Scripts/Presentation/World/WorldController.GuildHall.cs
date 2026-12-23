@@ -88,7 +88,7 @@ public partial class WorldController
             Hud.Visible = true;
             RefreshObjective();
         };
-        hall.Crowd.SetUp(hall, Parties.SelectMany(p => p.Members).Select(m => m.Visual).OfType<UnitVisualResource>().Distinct().ToList());
+        hall.Crowd.SetUp(hall, Parties.SelectMany(p => p.Members).Concat(Catalog.Companions).Select(m => m.Visual).OfType<UnitVisualResource>().Distinct().ToList());
         hall.Crowd.Others = () => _villagers.Where(v => v.View.Speed > 0.2f && GuildHallView.Holds(v.View.GlobalPosition)).Select(v => v.View.GlobalPosition).Append(_heroView.GlobalPosition);
         hall.Crowd.PaperTaken += size => OtherTakesPaper(size);
     }

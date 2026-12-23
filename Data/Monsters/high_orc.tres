@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/grand_orc.glb" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
+[ext_resource type="Resource" path="res://Data/Held/axe.tres" id="r3"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r4"]
+[ext_resource type="Resource" path="res://Data/Items/orc_tusk.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Items/iron_ore.tres" id="r6"]
+[ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r7"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r8"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/high_orc.png" id="r9"]
+[ext_resource type="Resource" path="res://Data/Cards/orc_cleave.tres" id="r10"]
+[ext_resource type="Resource" path="res://Data/Cards/orc_crush.tres" id="r11"]
+[ext_resource type="Resource" path="res://Data/Cards/orc_warcry.tres" id="r12"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r0")
+Model = ExtResource("r1")
+Scale = 1.05
+AnimationSources = [ExtResource("r2")]
+IdleAnimation = "Idle_Calm"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+Weapon = ExtResource("r3")
+LabelHeight = 3.1
+Voice = "brute"
+ImpactColor = Color(0.7, 0.9, 0.45, 1)
+Body = 0
+SoundPitch = 0.7
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r4")
+Item = ExtResource("r5")
+Chance = 0.7
+Min = 1
+Max = 2
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r4")
+Item = ExtResource("r6")
+Chance = 1.0
+Min = 3
+Max = 6
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r4")
+Item = ExtResource("r7")
+Chance = 0.8
+Min = 1
+Max = 2
+
+[resource]
+script = ExtResource("r8")
+Id = "high_orc"
+Name = "Grand orc"
+PluralName = "Grands orcs"
+Portrait = ExtResource("r9")
+Lore = "Il a un nom, des ancêtres et un sens de l’honneur. Il te laissera ramasser ton arme. Une fois."
+Level = 19
+MaxHp = 150
+DecisionPoints = 12
+Deck = [ExtResource("r10"), ExtResource("r11"), ExtResource("r12")]
+Armor = 4
+SeeksContact = true
+Temperament = 0
+SightRange = 16.0
+SightHalfAngle = 65.0
+HearingRange = 6.0
+ChaseSpeed = 5.4
+Memory = 8.0
+AvoidLevelGap = 99
+WanderRadius = 2
+WildDistance = 95
+CompanionCount = 1
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]

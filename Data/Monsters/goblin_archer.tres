@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/gobelin_archer.glb" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
+[ext_resource type="Resource" path="res://Data/Held/hunting_bow.tres" id="r3"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r4"]
+[ext_resource type="Resource" path="res://Data/Items/goblin_tooth.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Items/wood_log.tres" id="r6"]
+[ext_resource type="Resource" path="res://Data/Items/mana_shard.tres" id="r7"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r8"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/goblin_archer.png" id="r9"]
+[ext_resource type="Resource" path="res://Data/Cards/goblin_arrow.tres" id="r10"]
+[ext_resource type="Resource" path="res://Data/Cards/goblin_stab.tres" id="r11"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r0")
+Model = ExtResource("r1")
+Scale = 0.53
+AnimationSources = [ExtResource("r2")]
+IdleAnimation = "Idle_Calm"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+Weapon = ExtResource("r3")
+LabelHeight = 1.8
+Voice = "goblin"
+ImpactColor = Color(0.7, 0.9, 0.45, 1)
+Body = 0
+SoundPitch = 1.06
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r4")
+Item = ExtResource("r5")
+Chance = 0.6
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r4")
+Item = ExtResource("r6")
+Chance = 0.4
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r4")
+Item = ExtResource("r7")
+Chance = 0.18
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r8")
+Id = "goblin_archer"
+Name = "Gobelin archer"
+PluralName = "Gobelins archers"
+Portrait = ExtResource("r9")
+Lore = "Il ferme un œil pour viser. Pas toujours le bon. Ses flèches portent loin, surtout celles qu’il ne visait pas."
+Level = 2
+MaxHp = 12
+DecisionPoints = 10
+Deck = [ExtResource("r10"), ExtResource("r11")]
+FleeHealthRatio = 0.35
+KeepsDistance = true
+Temperament = 0
+SightRange = 15.0
+SightHalfAngle = 65.0
+HearingRange = 4.0
+ChaseSpeed = 4.8
+Memory = 5.0
+AvoidLevelGap = 6
+WanderRadius = 1
+WildDistance = 0
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]

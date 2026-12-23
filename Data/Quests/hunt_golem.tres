@@ -1,21 +1,21 @@
 [gd_resource type="Resource" script_class="QuestResource" format=3]
 
-[ext_resource type="Resource" path="res://Data/Monsters/stone_golem.tres" id="r0"]
-[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/stone_golem.tres" id="r1"]
 
 [resource]
-script = ExtResource("r1")
+script = ExtResource("r0")
 Id = "hunt_golem"
 Title = "Ce qui dort sous la mousse"
 Description = "Un tas de pierres s’est levé. Trois témoins, dont deux sobres. Rapportez la preuve qu’il est retombé."
 Author = "Elwen"
 Hand = 0
 Kind = 0
-Monster = ExtResource("r0")
+Monster = ExtResource("r1")
 Count = 1
-MinRank = 3
-RewardGold = 220
-RewardXp = 240
-RankPoints = 90
-RenewSeconds = 480.0
+MinRank = 2
+RewardGold = 90
+RewardXp = 150
+RankPoints = 60
+RenewSeconds = 780.0
 Thanks = "Le troisième témoin a cessé de boire. Le deuxième s’y est mis. L’affaire est close."

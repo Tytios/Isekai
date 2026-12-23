@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/yeti.glb" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r3"]
+[ext_resource type="Resource" path="res://Data/Items/frost_crystal.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Items/bear_claw.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r6"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r7"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/yeti.png" id="r8"]
+[ext_resource type="Resource" path="res://Data/Cards/yeti_fists.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Cards/snow_boulder.tres" id="r10"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r0")
+Model = ExtResource("r1")
+Scale = 1.15
+AnimationSources = [ExtResource("r2")]
+IdleAnimation = "Idle_Calm"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 3.2
+Voice = "bear"
+ImpactColor = Color(0.7, 0.9, 1, 1)
+Body = 0
+SoundPitch = 0.66
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r3")
+Item = ExtResource("r4")
+Chance = 0.7
+Min = 1
+Max = 2
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r3")
+Item = ExtResource("r5")
+Chance = 0.7
+Min = 1
+Max = 2
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r3")
+Item = ExtResource("r6")
+Chance = 0.35
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r7")
+Id = "yeti"
+Name = "Yéti"
+PluralName = "Yétis"
+Portrait = ExtResource("r8")
+Lore = "Les montagnards jurent qu’il n’existe pas. Ils le jurent très vite, en regardant derrière eux."
+Level = 15
+MaxHp = 112
+DecisionPoints = 11
+Deck = [ExtResource("r9"), ExtResource("r10")]
+Armor = 2
+SeeksContact = true
+Temperament = 0
+SightRange = 14.0
+SightHalfAngle = 65.0
+HearingRange = 8.0
+ChaseSpeed = 5.2
+Memory = 5.0
+AvoidLevelGap = 14
+WanderRadius = 2
+WildDistance = 70
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]

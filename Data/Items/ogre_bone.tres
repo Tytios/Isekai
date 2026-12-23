@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/ogre_bone.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="r1"]
+
+[resource]
+script = ExtResource("r1")
+Id = "ogre_bone"
+Name = "Os d’ogre"
+Description = "Aussi long qu’un homme. Les chiens du village en rêvent."
+Icon = ExtResource("r0")
+Price = 900

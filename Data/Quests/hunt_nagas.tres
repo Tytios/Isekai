@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/naga.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_nagas"
+Title = "Droit de passage"
+Description = "Trois nagas réclament un impôt sur la pluie. Le maire a payé. Il a plu davantage. Elles demandent maintenant la différence."
+Author = "Elwen"
+Hand = 0
+Kind = 0
+Monster = ExtResource("r1")
+Count = 3
+MinRank = 5
+RewardGold = 20000
+RewardXp = 1700
+RankPoints = 240
+RenewSeconds = 1020.0
+Thanks = "Le maire demande si vous pouvez aussi récupérer l’argent. J’ai dit non pour vous."

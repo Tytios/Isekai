@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/gobelin_chaman.glb" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r1"]
+[ext_resource type="Resource" path="res://Data/Held/bone_staff.tres" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r3"]
+[ext_resource type="Resource" path="res://Data/Items/stolen_trinket.tres" id="r4"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r5"]
+[ext_resource type="Resource" path="res://Data/Items/bitter_root.tres" id="r6"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/anciens/goblin_shaman.png" id="r7"]
+[ext_resource type="Resource" path="res://Data/Cards/shaman_curse.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Cards/shaman_ember.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Monsters/Anciens/goblin.tres" id="r10"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r11"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r3")
+Model = ExtResource("r0")
+Scale = 0.55
+AnimationSources = [ExtResource("r1")]
+IdleAnimation = "Idle_Calm"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+Weapon = ExtResource("r2")
+LabelHeight = 1.95
+Voice = "goblin"
+ImpactColor = Color(0.7, 0.9, 0.45, 1)
+Body = 0
+SoundPitch = 0.92
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r5")
+Item = ExtResource("r4")
+Chance = 0.35
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r5")
+Item = ExtResource("r6")
+Chance = 0.6
+Min = 1
+Max = 2
+
+[resource]
+script = ExtResource("r11")
+PluralName = "Gobelins chamans"
+Id = "goblin_shaman"
+Name = "Gobelin chaman"
+Portrait = ExtResource("r7")
+Level = 3
+MaxHp = 15
+DecisionPoints = 10
+Deck = [ExtResource("r8"), ExtResource("r9")]
+FleeHealthRatio = 0.3
+StatusPreference = 4
+KeepsDistance = true
+SightRange = 14.0
+SightHalfAngle = 65.0
+HearingRange = 4.0
+ChaseSpeed = 4.6
+Memory = 4.0
+AvoidLevelGap = 6
+WanderRadius = 1
+WildDistance = 10
+Companion = ExtResource("r10")
+CompanionCount = 1
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2")]

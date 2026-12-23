@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/Presentation/Town/HamletView.cs" id="script"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/tavern.glb" id="tavern.glb"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/church.glb" id="church.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/belfry.glb" id="belfry.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/blacksmith.glb" id="blacksmith.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/market.glb" id="market.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/home_a.glb" id="home_a.glb"]
@@ -30,7 +30,7 @@ position = Vector3(0, 0, -19.4)
 rotation_degrees = Vector3(0, 180, 0)
 scale = Vector3(7.6, 7.6, 7.6)
 
-[node name="Church" parent="Buildings" groups=["obstacle"] instance=ExtResource("church.glb")]
+[node name="Belfry" parent="Buildings" groups=["obstacle"] instance=ExtResource("belfry.glb")]
 position = Vector3(15.2, 0, -9)
 rotation_degrees = Vector3(0, 90, 0)
 scale = Vector3(8.5, 8.5, 8.5)

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/ant_soldier.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_ants"
+Title = "Ça creuse"
+Description = "La cave du meunier descend maintenant plus bas que la cave du meunier. Six fourmis, de la taille d’un veau. Elles sont très bien organisées, je tiens à le dire."
+Author = "Le forgeron"
+Hand = 2
+Kind = 0
+Monster = ExtResource("r1")
+Count = 6
+MinRank = 4
+RewardGold = 3200
+RewardXp = 700
+RankPoints = 170
+RenewSeconds = 960.0
+Thanks = "La cave est à nous. Le meunier a gardé le tunnel : il dit que c’est frais pour le vin."

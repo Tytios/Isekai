@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/traqueur_griffe_lame.glb" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r2"]
+[ext_resource type="Resource" path="res://Data/Items/shadow_fur.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Items/bone_shard.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Items/mana_shard.tres" id="r5"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r6"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/blade_claw_stalker.png" id="r7"]
+[ext_resource type="Resource" path="res://Data/Cards/blade_sweep.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Cards/claw_pounce.tres" id="r9"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r0")
+Model = ExtResource("r1")
+Scale = 0.5
+IdleAnimation = "Idle"
+IdleVariants = PackedStringArray("Idle_2")
+WalkAnimation = "Walk"
+RunAnimation = "Gallop"
+WalkPace = 1.9
+RunPace = 9.0
+HitAnimation = "Idle_HitReact_Left"
+DeathAnimation = "Death"
+LabelHeight = 1.65
+Voice = "spider"
+ImpactColor = Color(0.6, 0.95, 0.85, 1)
+Body = 0
+SoundPitch = 0.8
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r2")
+Item = ExtResource("r3")
+Chance = 0.3
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r2")
+Item = ExtResource("r4")
+Chance = 0.6
+Min = 1
+Max = 2
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r2")
+Item = ExtResource("r5")
+Chance = 0.35
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r6")
+Id = "blade_claw_stalker"
+Name = "Traqueur griffe-lame"
+PluralName = "Traqueurs griffe-lame"
+Portrait = ExtResource("r7")
+Lore = "Quand les oiseaux se taisent, il est déjà là. Il avance de profil, une lame devant, et n’attaque jamais celui qui le regarde."
+Level = 5
+MaxHp = 24
+DecisionPoints = 11
+Deck = [ExtResource("r8"), ExtResource("r9")]
+CritChance = 10
+Instinct = true
+Temperament = 0
+SightRange = 16.0
+SightHalfAngle = 80.0
+HearingRange = 7.0
+ChaseSpeed = 6.4
+Memory = 6.0
+AvoidLevelGap = 8
+WanderRadius = 2
+WildDistance = 8
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/giant_weaver.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_weavers"
+Title = "De la soie à bon prix"
+Description = "Quelqu’un tend de la soie superbe en travers du vieux chemin. J’ai voulu féliciter l’artisan. Il a huit pattes. Ils sont deux."
+Author = "Un marchand à pied"
+Hand = 2
+Kind = 0
+Monster = ExtResource("r1")
+Count = 2
+MinRank = 3
+RewardGold = 240
+RewardXp = 220
+RankPoints = 80
+RenewSeconds = 720.0
+Thanks = "Vous n’avez pas gardé un peu de soie ? … Je demande pour un ami."

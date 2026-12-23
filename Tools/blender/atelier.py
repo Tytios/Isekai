@@ -9,8 +9,10 @@ Repère Blender : Z vers le haut, l'avant du personnage est -Y, sa gauche est +X
 import math
 import os
 
+import bmesh
 import bpy
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 FPS = 30
 
@@ -42,6 +44,58 @@ ALPHA = {"gelee": 0.72, "gelee_venin": 0.76}
 GLOSSY = {"acier": 0.35, "acier_sombre": 0.4, "or": 0.35, "gelee": 0.15, "gelee_claire": 0.15, "gelee_venin": 0.15, "gelee_venin_claire": 0.15}
 
 
+# Teintes de peau (nommées par nuance), cheveux et tissus ajoutés pour la diversité des personnages.
+PALETTE.update({
+    "peau_porcelaine": (0.68, 0.45, 0.36), "peau_rosee": (0.62, 0.36, 0.27), "peau_doree": (0.52, 0.31, 0.175), "peau_olive": (0.40, 0.235, 0.130),
+    "peau_cuivree": (0.285, 0.135, 0.070), "peau_brune": (0.150, 0.066, 0.036), "peau_ebene": (0.062, 0.028, 0.018),
+    "cheveux_blancs": (0.58, 0.58, 0.60), "cheveux_chatains": (0.115, 0.055, 0.026), "cheveux_auburn": (0.150, 0.036, 0.018), "oeil": (0.80, 0.80, 0.78),
+    "iris_brun": (0.075, 0.032, 0.014), "iris_vert": (0.075, 0.180, 0.070), "iris_gris": (0.180, 0.220, 0.260), "iris_bleu": (0.050, 0.170, 0.420), "iris_noisette": (0.160, 0.085, 0.022),
+    "sauge": (0.150, 0.200, 0.120), "creme": (0.44, 0.38, 0.28), "brique": (0.260, 0.070, 0.035), "moutarde": (0.330, 0.190, 0.035), "sarcelle": (0.018, 0.115, 0.125), "prune": (0.105, 0.025, 0.070),
+    "semelle": (0.028, 0.018, 0.014), "cuivre": (0.42, 0.17, 0.07),
+})
+GLOSSY.update({"oeil": 0.25, "nuit": 0.35, "cuivre": 0.4, **{n: 0.62 for n in PALETTE if n.startswith("peau")}, **{n: 0.55 for n in PALETTE if n.startswith("cheveux")}, **{n: 0.3 for n in PALETTE if n.startswith("iris")}})
+
+
+# Peuples et bêtes des failles.
+PALETTE.update({
+    "peau_orc": (0.120, 0.150, 0.075), "peau_hobgobelin": (0.270, 0.085, 0.035), "peau_ogre": (0.165, 0.190, 0.150), "peau_morte": (0.170, 0.185, 0.175), "peau_glace": (0.330, 0.460, 0.600),
+    "peau_yeti": (0.090, 0.130, 0.200), "peau_geant": (0.115, 0.105, 0.160), "toison_blanche": (0.480, 0.540, 0.620), "toison_ombre": (0.300, 0.360, 0.460), "loup_brun": (0.110, 0.062, 0.038), "loup_brun_clair": (0.230, 0.150, 0.095),
+    "chacal": (0.340, 0.215, 0.085), "chacal_sombre": (0.110, 0.065, 0.035), "molosse": (0.022, 0.019, 0.026), "molosse_clair": (0.070, 0.055, 0.075), "traqueur": (0.055, 0.070, 0.095), "traqueur_clair": (0.150, 0.180, 0.225),
+    "ours_glace": (0.420, 0.480, 0.560), "ours_glace_clair": (0.620, 0.660, 0.700), "glace": (0.200, 0.560, 0.900), "serpent": (0.018, 0.070, 0.170), "serpent_clair": (0.300, 0.420, 0.480), "naga": (0.018, 0.150, 0.130), "naga_clair": (0.420, 0.430, 0.270),
+    "chitine": (0.120, 0.028, 0.018), "chitine_claire": (0.300, 0.100, 0.040), "chitine_noire": (0.024, 0.018, 0.030), "chitine_dorees": (0.380, 0.180, 0.040), "sable": (0.330, 0.200, 0.085), "sable_sombre": (0.130, 0.065, 0.030), "aile": (0.180, 0.210, 0.260),
+    "dragon": (0.115, 0.014, 0.018), "dragon_clair": (0.330, 0.130, 0.060), "membrane": (0.170, 0.035, 0.030), "acier_noir": (0.030, 0.032, 0.044),
+})
+EMISSION.update({"glace": 0.35})
+ALPHA.update({"aile": 0.55})
+GLOSSY.update({"glace": 0.15, "acier_noir": 0.32, **{n: 0.45 for n in ("chitine", "chitine_claire", "chitine_noire", "chitine_dorees", "serpent", "serpent_clair", "naga", "naga_clair", "dragon", "dragon_clair", "araignee")}})
+
+
+def monotone(xs, ys, x):
+    """Courbe lisse passant par des points, sans jamais dépasser entre deux (cubique monotone)."""
+    if x <= xs[0]:
+        return ys[0]
+    if x >= xs[-1]:
+        return ys[-1]
+    i = next(k for k in range(len(xs) - 1) if x <= xs[k + 1])
+    slope = [(ys[k + 1] - ys[k]) / (xs[k + 1] - xs[k]) for k in range(len(xs) - 1)]
+
+    def tangent(k):
+        if k == 0:
+            return slope[0]
+        if k == len(xs) - 1:
+            return slope[-1]
+        a, b = slope[k - 1], slope[k]
+        return 0 if a * b <= 0 else 2 * a * b / (a + b)
+    h = xs[i + 1] - xs[i]
+    t = (x - xs[i]) / h
+    return ((1 + 2 * t) * (1 - t) ** 2 * ys[i] + t * (1 - t) ** 2 * h * tangent(i) + t * t * (3 - 2 * t) * ys[i + 1] + t * t * (t - 1) * h * tangent(i + 1))
+
+
+def blend(a, b, t):
+    """Mélange de deux jeux de poids."""
+    return {k: a.get(k, 0) * (1 - t) + b.get(k, 0) * t for k in {*a, *b}}
+
+
 def material(name):
     mat = bpy.data.materials.get(name)
     if mat is None:
@@ -64,8 +118,15 @@ def material(name):
 class Mesh:
     """Accumule sommets, faces, matières et poids, puis crée l'objet Blender."""
 
-    def __init__(self):
+    # Finesse : 1 = modèles d'origine (peu de faces, facettes franches) ; 2 = courbes redécoupées et ombrage doux.
+    detail = 1
+    facets = False  # garder les facettes franches (pierre), mais avec les ombres peintes
+
+    def __init__(self, detail=None):
         self.verts, self.weights, self.faces, self.mats = [], [], [], []
+        self.tints = {}
+        if detail:
+            self.detail = detail
 
     def vert(self, p, w):
         self.verts.append(tuple(p))
@@ -74,6 +135,8 @@ class Mesh:
 
     def loft(self, rings, mat, axis="z", sides=8, phase=0.5, square=1.0, caps=(True, True)):
         """Tube. Anneau : (position, rayon 1, rayon 2, décalage 1, décalage 2, poids[, matière du tronçon])."""
+        if self.detail > 1:
+            rings, sides, phase = self.refined(rings, mat), max(12, sides * 2), phase * 2
         previous = None
         for k, ring in enumerate(rings):
             at, r1, r2, d1, d2, w = ring[:6]
@@ -94,6 +157,22 @@ class Mesh:
                 self.add(ids, m)
             previous = ids
 
+    def refined(self, rings, mat):
+        """Anneaux redécoupés le long d'une courbe lisse ; les bouts sont adoucis."""
+        out, along = [], [0.0]
+        for a, b in zip(rings, rings[1:]):
+            along.append(along[-1] + max(1e-5, math.dist(a[:5], b[:5])))
+        for k, ring in enumerate(rings):
+            if k:
+                for step in range(1, self.detail):
+                    s = along[k - 1] + (along[k] - along[k - 1]) * step / self.detail
+                    values = [monotone(along, [r[c] for r in rings], s) for c in range(5)]
+                    before, after = rings[k - 1][5], ring[5]
+                    w = before if callable(before) or callable(after) else blend(before, after, step / self.detail)
+                    out.append((*values, w, ring[6] if len(ring) > 6 else mat))
+            out.append(ring)
+        return out
+
     def add(self, ids, mat):
         self.faces.append(tuple(ids))
         self.mats.append(mat)
@@ -112,8 +191,23 @@ class Mesh:
                    [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], mat, w)
 
     def plate(self, outline, peak, mat, w=None):
-        """Plaque bombée en pointe de diamant (muscle, armure) : contour, sommet vers l'extérieur, dos fermé."""
+        """Plaque bombée (muscle, armure) : contour, sommet vers l'extérieur, dos fermé."""
         n = len(outline)
+        if self.detail > 1:
+            # Contour arrondi, puis dôme en trois couronnes.
+            points = [Vector(p) for p in outline]
+            edge = [p for i in range(n) for p in (points[i] * .80 + (points[i - 1] + points[(i + 1) % n]) * .10, (points[i] + points[(i + 1) % n]) / 2)]
+            foot, top = sum(edge, Vector()) / len(edge), Vector(peak)
+            rings = [[self.vert(foot + (p - foot) * k + (top - foot) * h, w or {}) for p in edge] for k, h in ((1, 0), (.82, .52), (.48, .84))]
+            tip = self.vert(top, w or {})
+            for a, b in zip(rings, rings[1:]):
+                for i in range(len(edge)):
+                    j = (i + 1) % len(edge)
+                    self.add((a[i], a[j], b[j], b[i]), mat)
+            for i in range(len(edge)):
+                self.add((rings[-1][i], rings[-1][(i + 1) % len(edge)], tip), mat)
+            self.add(tuple(reversed(rings[0])), mat)
+            return
         self.solid(list(outline) + [peak], [(i, (i + 1) % n, n) for i in range(n)] + [tuple(reversed(range(n)))], mat, w)
 
     def gem(self, center, rx, ry, rz, mat, w=None, sides=5):
@@ -129,8 +223,82 @@ class Mesh:
         d = (tip - base).normalized()
         u = d.cross(Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))).normalized()
         v = d.cross(u)
+        if self.detail > 1:
+            # Corne : ventre plein, bout effilé.
+            sides, previous = max(6, sides), None
+            for t, k in ((0, 1), (.35, .84), (.70, .48)):
+                ids = [self.vert(base + d * (tip - base).length * t + (u * math.cos(i / sides * math.tau) + v * math.sin(i / sides * math.tau)) * radius * k, w or {}) for i in range(sides)]
+                if previous:
+                    for i in range(sides):
+                        self.add((previous[i], previous[(i + 1) % sides], ids[(i + 1) % sides], ids[i]), mat)
+                else:
+                    self.add(tuple(reversed(ids)), mat)
+                previous = ids
+            end = self.vert(tip, w or {})
+            for i in range(sides):
+                self.add((previous[i], previous[(i + 1) % sides], end), mat)
+            return
         ring = [tuple(base + u * math.cos(i / sides * math.tau) * radius + v * math.sin(i / sides * math.tau) * radius) for i in range(sides)]
         self.solid(ring + [tuple(tip)], [(i, (i + 1) % sides, sides) for i in range(sides)] + [tuple(reversed(range(sides)))], mat, w)
+
+    def grid(self, rows, mat, weight, closed=True, tint=None, skip=None):
+        """Surface en nappe : lignes de points. weight(p), mat(i, j) ou nom, tint(p) → couleur multipliée, skip(i, j)."""
+        ids = []
+        for row in rows:
+            line = []
+            for p in row:
+                v = self.vert(p, weight)
+                if tint:
+                    self.tints[v] = tint(Vector(p))
+                line.append(v)
+            ids.append(line)
+        for i, (a, b) in enumerate(zip(ids, ids[1:])):
+            for j in range(len(a) if closed else len(a) - 1):
+                if skip and skip(i, j):
+                    continue
+                k = (j + 1) % len(a)
+                self.add((a[j], a[k], b[k], b[j]), mat(i, j) if callable(mat) else mat)
+        return ids
+
+    def ball(self, center, radii, mat, w=None, sides=8, rows=5, tint=None):
+        """Boule ou ellipsoïde."""
+        cx, cy, cz = center
+        rx, ry, rz = radii if isinstance(radii, tuple) else (radii,) * 3
+        lines = [[(cx + math.cos(j / sides * math.tau) * math.sin(h) * rx, cy + math.sin(j / sides * math.tau) * math.sin(h) * ry, cz + math.cos(h) * rz) for j in range(sides)]
+                 for h in [math.pi * (i + .02) / (rows + .04) for i in range(rows + 1)]]
+        ids = self.grid(lines, mat, w or {}, True, tint)
+        self.add(ids[0], mat)
+        self.add(tuple(reversed(ids[-1])), mat)
+
+    def strand(self, points, width, thick, mat, w=None, up=None, sides=5, tint=None, profile=None):
+        """Mèche, tresse, sourcil, sangle : ruban bombé le long d'une ligne ; up(p) = direction « dessus »."""
+        points = [Vector(p) for p in points]
+        n, previous = len(points), None
+        for k, p in enumerate(points):
+            along = (points[min(n - 1, k + 1)] - points[max(0, k - 1)]).normalized()
+            top = Vector(up(p)) if up else Vector((0, 0, 1))
+            side = along.cross(top)
+            side = side.normalized() if side.length > 1e-5 else Vector((1, 0, 0))
+            top = side.cross(along).normalized()
+            t = k / (n - 1)
+            size = profile(t) if profile else (.55 + .45 * min(1, t / .3)) * (1 - max(0, (t - .45) / .55) ** 1.7)
+            size = max(size, .04)
+            ids = []
+            for i in range(sides):
+                a = (i + .25) / sides * math.tau if sides > 4 else (i + .5) / sides * math.tau
+                q = p + side * math.cos(a) * width * size + top * math.sin(a) * thick * (size if profile else max(size, .25))
+                v = self.vert(q, w or {})
+                if tint:
+                    self.tints[v] = tint(t)
+                ids.append(v)
+            if previous:
+                for i in range(sides):
+                    j = (i + 1) % sides
+                    self.add((previous[i], previous[j], ids[j], ids[i]), mat)
+            else:
+                self.add(tuple(reversed(ids)), mat)
+            previous = ids
+        self.add(previous, mat)
 
     def sheet(self, rows, mat, weights):
         """Nappe souple (cape) : lignes de points de même longueur, un poids par ligne."""
@@ -154,7 +322,9 @@ class Mesh:
         swap = lambda b: b[:-2] + pairs.get(b[-2:], b[-2:])
         for i in range(start_v, end_v):
             x, y, z = self.verts[i]
-            self.vert((-x, y, z), {swap(b): v for b, v in self.weights[i].items()})
+            copy = self.vert((-x, y, z), {swap(b): v for b, v in self.weights[i].items()})
+            if i in self.tints:
+                self.tints[copy] = self.tints[i]
         for i in range(start_f, end_f):
             self.add([v + end_v - start_v for v in reversed(self.faces[i])], self.mats[i])
 
@@ -166,7 +336,7 @@ class Mesh:
             data.materials.append(material(n))
         for polygon, m in zip(data.polygons, self.mats):
             polygon.material_index = names.index(m)
-            polygon.use_smooth = False
+            polygon.use_smooth = self.detail > 1
         obj = bpy.data.objects.new(name, data)
         bpy.context.scene.collection.objects.link(obj)
         for o in bpy.context.selected_objects:
@@ -178,6 +348,8 @@ class Mesh:
         bpy.ops.mesh.normals_make_consistent(inside=False)
         bpy.ops.object.mode_set(mode="OBJECT")
         obj.select_set(False)
+        if self.detail > 1 or self.facets:
+            polish(data, self.tints)
         if armature:
             for i, w in enumerate(self.weights):
                 total = sum(w.values()) or 1
@@ -193,6 +365,85 @@ class Mesh:
         return sum(len(f) - 2 for f in self.faces)
 
 
+def polish(data, tints=None, angle=54, reach=.24, floor=.42, rays=20):
+    """Ombrage doux à arêtes nettes, puis ombre de contact peinte dans les sommets (creux plus sombres et plus froids)."""
+    data.set_sharp_from_angle(angle=math.radians(angle))
+    # Une couture entre deux matières reste une arête franche.
+    owners = {}
+    for polygon in data.polygons:
+        for key in polygon.edge_keys:
+            owners.setdefault(key, set()).add(polygon.material_index)
+    for edge in data.edges:
+        if len(owners.get(edge.key, ())) > 1:
+            edge.use_edge_sharp = True
+    tree = BVHTree.FromPolygons([v.co for v in data.vertices], [tuple(p.vertices) for p in data.polygons])
+    golden = math.pi * (3 - math.sqrt(5))
+    ball = [Vector((math.sqrt(1 - z * z) * math.cos(i * golden), math.sqrt(1 - z * z) * math.sin(i * golden), z)) for i, z in ((i, 1 - (i + .5) / rays * 2) for i in range(rays))]
+    colors = data.color_attributes.new("Col", "BYTE_COLOR", "POINT")
+    for i, vertex in enumerate(data.vertices):
+        n = vertex.normal
+        origin, light, total = vertex.co + n * reach * .02, 0, 0
+        for d in ball:
+            facing = d.dot(n)
+            if facing > .05:
+                hit = tree.ray_cast(origin, d, reach)[3]
+                light += facing * (1 if hit is None else min(1, hit / reach) ** 1.5)
+                total += facing
+        k = floor + (1 - floor) * (light / total if total else 1) ** .9
+        r, g, b = (tints or {}).get(i, (1, 1, 1))
+        colors.data[i].color = (min(1, r * k), min(1, g * k), min(1, b * (k + (1 - k) * .16)), 1)
+    data.color_attributes.active_color = colors
+
+
+def chisel(obj, bevel=.006, longest=.4, reach=.3, floor=.5, ground=True, rays=18):
+    """Finition des objets durs et du décor : arêtes chanfreinées, puis ombre de contact peinte coin par coin.
+
+    Chaque coin de face est éclairé pour lui-même, un peu en retrait vers le centre : un sommet noyé dans
+    une autre pièce n'assombrit donc pas toute la face. Les grandes faces sont recoupées, sinon l'ombre
+    d'un coin s'étalerait d'un bout à l'autre du mur.
+    """
+    data = obj.data
+    bm = bmesh.new()
+    bm.from_mesh(data)
+    if bevel:
+        sharp = [e for e in bm.edges if e.is_manifold and e.calc_face_angle(0) > .6 and e.calc_length() > bevel * 3]
+        bmesh.ops.bevel(bm, geom=sharp, offset=bevel, segments=1, affect="EDGES", clamp_overlap=True, material=-1)
+    for _ in range(4):
+        long = [e for e in bm.edges if e.calc_length() > longest]
+        if not long:
+            break
+        bmesh.ops.subdivide_edges(bm, edges=long, cuts=1, use_grid_fill=True)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bm.to_mesh(data)
+    bm.free()
+    tree = BVHTree.FromPolygons([v.co for v in data.vertices], [tuple(p.vertices) for p in data.polygons])
+    golden = math.pi * (3 - math.sqrt(5))
+    ball = [Vector((math.sqrt(1 - z * z) * math.cos(i * golden), math.sqrt(1 - z * z) * math.sin(i * golden), z)) for i, z in ((i, 1 - (i + .5) / rays * 2) for i in range(rays))]
+    colors = data.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
+    known = {}
+    for face in data.polygons:
+        n = face.normal
+        for loop in face.loop_indices:
+            corner = data.vertices[data.loops[loop].vertex_index].co
+            # Deux faces d'un même plan partagent leur ombre au même coin : pas de couture visible.
+            key = (*(round(c, 4) for c in corner), *(round(c, 1) for c in n))
+            if key not in known:
+                origin, light, total = corner.lerp(face.center, .12) + n * reach * .015, 0, 0
+                for d in ball:
+                    facing = d.dot(n)
+                    if facing > .05:
+                        hit = tree.ray_cast(origin, d, reach)[3]
+                        if ground and d.z < -.02 and origin.z > 0:
+                            low = origin.z / -d.z
+                            hit = low if low < reach and (hit is None or low < hit) else hit
+                        light += facing * (1 if hit is None else min(1, hit / reach) ** 1.3)
+                        total += facing
+                known[key] = floor + (1 - floor) * (light / total if total else 1)
+            k = known[key]
+            colors.data[loop].color = (k, k, min(1, k + (1 - k) * .14), 1)
+    data.color_attributes.active_color = colors
+
+
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = FPS
@@ -206,7 +457,8 @@ def export(path, objects, animations=False):
         obj.select_set(obj in objects)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True,
-                              export_animations=animations, export_animation_mode="NLA_TRACKS")
+                              export_animations=animations, export_animation_mode="NLA_TRACKS",
+                              export_vertex_color="ACTIVE", export_active_vertex_color_when_no_material=True)
 
 
 def render_sheet(armature, folder, shots, center, distance=8):
@@ -236,6 +488,63 @@ def render_sheet(armature, folder, shots, center, distance=8):
         a = math.radians(angle)
         target = Vector((0, 0, height[0] if height else center))
         camera.location = target + Vector((math.sin(a), -math.cos(a), 0.22)) * distance
+        camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
+        camera.data.ortho_scale = size
+        scene.render.filepath = os.path.join(folder, name + ".png")
+        bpy.ops.render.render(write_still=True)
+    bpy.data.objects.remove(camera)
+
+
+def portrait_sheet(armature, folder, shots):
+    """Rendus de contrôle éclairés (EEVEE), avec les ombres de contact peintes : shots = [(nom, clip, fraction, angle, largeur, hauteur visée)]."""
+    os.makedirs(folder, exist_ok=True)
+    scene = bpy.context.scene
+    scene.render.engine = "BLENDER_EEVEE"
+    scene.eevee.taa_render_samples = 16
+    scene.render.resolution_x, scene.render.resolution_y = 460, 600
+    scene.view_settings.view_transform = "Standard"
+    if not scene.world:
+        scene.world = bpy.data.worlds.new("Monde")
+    scene.world.use_nodes = True
+    sky = next(n for n in scene.world.node_tree.nodes if n.type == "BACKGROUND")
+    sky.inputs[0].default_value, sky.inputs[1].default_value = (.32, .40, .55, 1), .75
+    for mat in bpy.data.materials:  # couleur × ombre peinte, pour les rendus seulement (l'export est déjà fait)
+        if mat.use_nodes and "Ombre" not in mat.node_tree.nodes:
+            tree = mat.node_tree
+            shader = next((n for n in tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if shader:
+                paint, mix = tree.nodes.new("ShaderNodeVertexColor"), tree.nodes.new("ShaderNodeMix")
+                mix.name, mix.data_type, mix.blend_type = "Ombre", "RGBA", "MULTIPLY"
+                paint.layer_name = "Col"
+                mix.inputs["Factor"].default_value = 1
+                colors = [i for i in mix.inputs if i.type == "RGBA"]
+                colors[0].default_value = shader.inputs["Base Color"].default_value
+                tree.links.new(paint.outputs["Color"], colors[1])
+                tree.links.new(next(o for o in mix.outputs if o.type == "RGBA"), shader.inputs["Base Color"])
+    if "Soleil" not in bpy.data.objects:
+        for name, power, angle, tint in (("Soleil", 3.6, (48, 0, 38), (1, .93, .82)), ("Contre", 2.0, (60, 0, 215), (.6, .75, 1))):
+            lamp = bpy.data.lights.new(name, "SUN")
+            lamp.energy, lamp.color, lamp.angle = power, tint, .1
+            obj = bpy.data.objects.new(name, lamp)
+            obj.rotation_euler = [math.radians(a) for a in angle]
+            scene.collection.objects.link(obj)
+    camera = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
+    scene.collection.objects.link(camera)
+    scene.camera = camera
+    camera.data.type = "ORTHO"
+    tracks = list(armature.animation_data.nla_tracks) if armature and armature.animation_data else []
+    for name, clip, at, angle, size, height in shots:
+        for t in tracks:
+            t.mute = t.name != clip
+        if armature:
+            for bone in armature.pose.bones:
+                bone.matrix_basis.identity()
+        if clip:
+            strip = next(t for t in tracks if t.name == clip).strips[0]
+            scene.frame_set(round(strip.frame_end * at))
+        a = math.radians(angle)
+        target = Vector((0, 0, height))
+        camera.location = target + Vector((math.sin(a), -math.cos(a), .16)) * 9
         camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
         camera.data.ortho_scale = size
         scene.render.filepath = os.path.join(folder, name + ".png")

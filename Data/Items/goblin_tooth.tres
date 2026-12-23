@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/goblin_tooth.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="r1"]
+
+[resource]
+script = ExtResource("r1")
+Id = "goblin_tooth"
+Name = "Dent de gobelin"
+Description = "Jaune, et pas toujours à lui. Les alchimistes la réduisent en poudre."
+Icon = ExtResource("r0")
+Price = 1

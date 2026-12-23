@@ -18,11 +18,9 @@ public partial class HallCrowd : Node3D
 {
     private const float WalkSpeed = 1.7f;
 
-    // Des gens différents avec les mêmes corps : cheveux et étoffes changent.
-    private static readonly Color[] Hair = { new(0.20f, 0.13f, 0.09f), new(0.09f, 0.08f, 0.09f), new(0.48f, 0.34f, 0.18f), new(0.50f, 0.22f, 0.12f), new(0.50f, 0.49f, 0.47f) };
+    // Corps, peaux et cheveux viennent des modèles ; les étoffes changent d'une fois sur l'autre.
     private static readonly Color[] Cloth = { new(0.42f, 0.20f, 0.17f), new(0.20f, 0.29f, 0.24f), new(0.21f, 0.25f, 0.37f), new(0.41f, 0.32f, 0.19f), new(0.31f, 0.24f, 0.36f), new(0.29f, 0.28f, 0.28f) };
-    private static readonly string[] HairMaterials = { "cheveux_bruns", "cheveux_roux", "cheveux_argent" };
-    private static readonly string[] ClothMaterials = { "vert_sombre", "marine", "bordeaux", "violet_sombre", "tunique", "fourrure" };
+    private static readonly string[] ClothMaterials = { "vert_sombre", "marine", "bordeaux", "violet_sombre", "tunique", "sauge", "moutarde", "brique", "sarcelle" };
 
     /// <summary>Hauteur du plateau des tables.</summary>
     private const float TableTop = 0.86f;
@@ -224,14 +222,8 @@ public partial class HallCrowd : Node3D
     {
         var dressed = (UnitVisualResource)look.Duplicate();
         dressed.Scale = look.Scale * _random.Next(95, 104) / 100f;
-        Color hair = Hair[_random.Next(0, Hair.Length)];
         Color cloth = Cloth[_random.Next(0, Cloth.Length)];
         var colors = new Godot.Collections.Dictionary<string, Color>();
-        foreach (string name in HairMaterials)
-        {
-            colors[name] = hair;
-        }
-
         foreach (string name in ClothMaterials)
         {
             colors[name] = cloth;

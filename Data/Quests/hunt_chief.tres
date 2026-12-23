@@ -1,21 +1,21 @@
 [gd_resource type="Resource" script_class="QuestResource" format=3]
 
-[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
-[ext_resource type="Resource" path="res://Data/Monsters/goblin_chief.tres" id="2_target"]
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/hobgoblin.tres" id="r1"]
 
 [resource]
-script = ExtResource("1_quest")
+script = ExtResource("r0")
 Id = "hunt_chief"
 Title = "Couronne de fer-blanc"
-Description = "Il s’est fait une couronne avec ma marmite. Riez, riez. Il a quarante gobelins derrière lui. Moi je veux la tête et la marmite."
+Description = "Il s’est fait une couronne avec ma marmite. Riez, riez. Il a vingt gobelins derrière lui. Moi je veux la tête et la marmite."
 Author = "Marthe"
 Hand = 2
 Kind = 0
-Monster = ExtResource("2_target")
+Monster = ExtResource("r1")
 Count = 1
-MinRank = 3
-RewardGold = 190
-RewardXp = 210
-RankPoints = 80
+MinRank = 2
+RewardGold = 60
+RewardXp = 120
+RankPoints = 50
 RenewSeconds = 780.0
 Thanks = "La marmite est cabossée. Je la garde comme ça. On me demandera, et je raconterai."

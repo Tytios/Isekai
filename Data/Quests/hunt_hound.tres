@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/shadow_hound.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_hound"
+Title = "Celui qui est noir"
+Description = "J’ai perdu deux chiens et un doigt. On voit ses yeux, et après c’est trop tard. Allumez une torche. Je veux sa tête sur ma porte."
+Author = "Tobias, ancien chasseur"
+Hand = 2
+Kind = 0
+Monster = ExtResource("r1")
+Count = 1
+MinRank = 2
+RewardGold = 50
+RewardXp = 110
+RankPoints = 50
+RenewSeconds = 780.0
+Thanks = "Il est sur ma porte. Le facteur ne vient plus. Je n’en demandais pas tant."

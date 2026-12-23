@@ -18,6 +18,7 @@ import os
 import random
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
@@ -54,6 +55,13 @@ PALETTE = {
     "tuile_toit": ((0.165, 0.058, 0.040), 1.0),
     "ardoise": ((0.058, 0.070, 0.100), 1.0),
     "chaume": ((0.265, 0.200, 0.115), 1.0),
+    # Nuances des toits : chaque tuile est posée à la main, aucune n'a tout à fait la même teinte.
+    "tuile_toit_b": ((0.195, 0.074, 0.048), 1.0),
+    "tuile_toit_c": ((0.135, 0.048, 0.036), 1.0),
+    "ardoise_b": ((0.072, 0.086, 0.118), 1.0),
+    "ardoise_c": ((0.048, 0.058, 0.084), 1.0),
+    "chaume_b": ((0.300, 0.230, 0.135), 1.0),
+    "chaume_c": ((0.225, 0.168, 0.095), 1.0),
     "vitre": ((0.10, 0.15, 0.25), 0.4),
     "lueur": ((1.00, 0.72, 0.30), 1.0),
     "braise": ((1.00, 0.40, 0.08), 1.0),
@@ -167,7 +175,7 @@ class Builder:
         for v in other_bm.verts:
             co = transform(v.co.copy()) if transform else v.co.copy()
             mapping[v] = self.bm.verts.new(co)
-        # Un modèle rapporté (toit de l'église) peut contenir plusieurs volumes : on les garde séparés.
+        # Un modèle rapporté (toit du beffroi) peut contenir plusieurs volumes : on les garde séparés.
         layer = other_bm.faces.layers.int.get("piece")
         groups = {}
         for f in other_bm.faces:
@@ -256,12 +264,33 @@ def clear_scene():
         bpy.data.meshes.remove(mesh)
 
 
+def finish_surface(obj, path):
+    """Finition commune : chanfreins et ombres de contact, réglés selon la taille réelle des objets."""
+    import atelier
+
+    kind, name = os.path.basename(os.path.dirname(path)), os.path.basename(path)
+    if kind == "tiles":
+        return  # le sol se peint dans son shader, et les tuiles doivent s'emboîter au millimètre
+    if kind == "nature":
+        atelier.chisel(obj, bevel=.004 if name.startswith("rock") else 0, longest=9, reach=.22, floor=.42)
+    elif name == "mug.glb":
+        atelier.chisel(obj, bevel=.0035, longest=9, reach=.08, floor=.5)
+    elif kind == "hall":
+        atelier.chisel(obj, bevel=.012, longest=1.3, reach=.7, floor=.45, ground=name.startswith(("hall_table", "hall_bar", "hall_desk")))
+    elif kind in ("gestures", "gather"):
+        atelier.chisel(obj, bevel=.0012, longest=9, reach=.04, floor=.5, ground=False)
+    else:
+        atelier.chisel(obj, bevel=.0045, longest=.32, reach=.2, floor=.45)
+
+
 def export(obj, path):
+    finish_surface(obj, path)
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True)
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True,
+                              export_vertex_color="ACTIVE", export_active_vertex_color_when_no_material=True)
     tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
     print(f"DECOR : {os.path.basename(path)} ({tris} triangles)")
 
@@ -634,6 +663,24 @@ def crystal(b, x, y, z, radius, height, tilt=(0.0, 0.0)):
         cone.free()
 
 
+def shingles(b, quad, mat):
+    """Rangs de tuiles qui se recouvrent sur un pan de toit ; quad : bas gauche, bas droit, haut droit, haut gauche."""
+    rng = random.Random(round(quad[1].x * 1000) + round(quad[0].y * 777))
+    along, up = quad[1] - quad[0], quad[3] - quad[0]
+    out = along.cross(up).normalized()
+    out = out if out.z > 0 else -out
+    rows, cols = max(2, round(up.length / 0.085)), max(3, round(along.length / 0.105))
+    for r in range(rows):
+        # Un rang sur deux est décalé d'une demi-tuile, comme sur un vrai toit.
+        cuts = [0.0] + [(c + (0.5 if r % 2 else 1.0)) / cols + rng.uniform(-.006, .006) for c in range(cols - (0 if r % 2 else 1))] + [1.0]
+        for left, right in zip(cuts, cuts[1:]):
+            low, high = (r - rng.uniform(.04, .14)) / rows if r else -0.02, (r + 1) / rows
+            thick, shade = rng.uniform(.011, .017), rng.random()
+            gap = 0.0022 / along.length
+            points = [quad[0] + along * u + up * v + out * h for u, v, h in ((left + gap, low, thick), (right - gap, low, thick), (right - gap, high, .003), (left + gap, high, .003))]
+            prism(b, points, -out * .010, mat + "_b" if shade > .72 else mat + "_c" if shade < .24 else mat)
+
+
 def gable_roof(b, x0, x1, half_depth, z_eave, rise, mat, overhang=0.07, thick=0.05, gable_mat="enduit"):
     """Toit à deux pans, faîtage selon X : deux pans épais qui débordent, pignons fermés."""
     slope = rise / half_depth
@@ -643,8 +690,20 @@ def gable_roof(b, x0, x1, half_depth, z_eave, rise, mat, overhang=0.07, thick=0.
         quad = [Vector((x0 - overhang, eave_y, z_low)), Vector((x1 + overhang, eave_y, z_low)),
                 Vector((x1 + overhang, 0, z_eave + rise)), Vector((x0 - overhang, 0, z_eave + rise))]
         prism(b, quad, Vector((0, 0, -thick)), mat)
+        if mat + "_b" in PALETTE:
+            shingles(b, quad, mat)
+    if mat + "_b" in PALETTE:
+        # Faîtière : des tuiles rondes à cheval sur les deux pans.
+        z, x, k = z_eave + rise, x0 - overhang, 0
+        while x < x1 + overhang - 0.02:
+            end = min(x + 0.115, x1 + overhang)
+            lift = 0.004 * (k % 2)
+            roll = [Vector((x, 0.034 * math.cos(a), z - 0.012 + lift + 0.036 * math.sin(a))) for a in (0, 0.8, math.pi / 2, math.pi - 0.8, math.pi)]
+            prism(b, roll, Vector((end - x + 0.004, 0, 0)), mat + "_c")
+            x, k = end, k + 1
     for x, d in ((x0, 0.001), (x1, -0.001)):
-        tri = [Vector((x + d, -half_depth, z_eave)), Vector((x + d, half_depth, z_eave)), Vector((x + d, 0, z_eave + rise))]
+        # Le pignon s'arrête sous les pans, sinon son arête dépasse entre les tuiles.
+        tri = [Vector((x + d, -half_depth + .03, z_eave)), Vector((x + d, half_depth - .03, z_eave)), Vector((x + d, 0, z_eave + rise - .03 * slope))]
         prism(b, tri, Vector((-d * 20, 0, 0)), gable_mat)
 
 
@@ -652,6 +711,8 @@ def window(b, x, y_face, z, w=0.13, h=0.16, lit=False, shutters=True):
     """Fenêtre sur la façade +Y (y_face = plan du mur) : cadre, vitre, volets ouverts."""
     box(b, x - w / 2 - 0.02, y_face, z - h / 2 - 0.02, x + w / 2 + 0.02, y_face + 0.02, z + h / 2 + 0.02, "colombage")
     box(b, x - w / 2, y_face + 0.02, z - h / 2, x + w / 2, y_face + 0.028, z + h / 2, "lueur" if lit else "vitre")
+    box(b, x - 0.006, y_face + 0.026, z - h / 2, x + 0.006, y_face + 0.034, z + h / 2, "colombage")
+    box(b, x - w / 2 - 0.03, y_face, z - h / 2 - 0.032, x + w / 2 + 0.03, y_face + 0.042, z - h / 2 - 0.014, "bois")
     if shutters:
         for s in (-1, 1):
             sx = x + s * (w / 2 + 0.02 + w * 0.3)
@@ -661,6 +722,9 @@ def window(b, x, y_face, z, w=0.13, h=0.16, lit=False, shutters=True):
 def door(b, x, y_face, w=0.17, h=0.28, mat="bois"):
     box(b, x - w / 2 - 0.025, y_face, 0, x + w / 2 + 0.025, y_face + 0.02, h + 0.025, "colombage")
     box(b, x - w / 2, y_face + 0.02, 0, x + w / 2, y_face + 0.03, h, mat)
+    for z in (h * .22, h * .74):
+        box(b, x - w / 2 + 0.004, y_face + 0.028, z, x + w / 2 - 0.02, y_face + 0.035, z + 0.016, "metal")
+    cylinder(b, x + w * .32, y_face + 0.036, h * .46, h * .50, 0.009, "or", segments=6)
     box(b, x - w / 2 - 0.04, y_face, -0.0, x + w / 2 + 0.04, y_face + 0.07, 0.03, "pierre")  # marche
 
 
@@ -675,6 +739,29 @@ def timber_walls(b, x0, y0, x1, y1, z0, z1, floors=1):
         z = z0 + (z1 - z0) * k / floors - t / 2
         box(b, x0 - 0.008, y0 - 0.008, z - t / 2, x1 + 0.008, y1 + 0.008, z + t / 2, "colombage")
     box(b, x0 - 0.02, y0 - 0.02, 0, x1 + 0.02, y1 + 0.02, 0.08, "pierre")
+    # Écharpes : les pièces obliques qui raidissent les angles, sur les quatre faces.
+    height = (z1 - z0) / floors
+    for k in range(floors):
+        low, high = z0 + height * k + (0.09 if k == 0 else 0.02), z0 + height * (k + 1) - 0.05
+        reach = min(0.17, (high - low) * .62)
+        for s in (-1, 1):
+            for y, d in ((y0, -0.007), (y1, 0.007)):
+                x = x0 if s < 0 else x1
+                prism(b, [Vector((x, y - abs(d), high - reach * 1.5)), Vector((x - s * reach, y - abs(d), high)), Vector((x - s * (reach + .04), y - abs(d), high)), Vector((x, y - abs(d), high - reach * 1.5 - .055))], Vector((0, 2 * abs(d), 0)), "colombage")
+            for x in (x0, x1):
+                y = y0 if s < 0 else y1
+                prism(b, [Vector((x - .007, y, high - reach * 1.5)), Vector((x - .007, y - s * reach, high)), Vector((x - .007, y - s * (reach + .04), high)), Vector((x - .007, y, high - reach * 1.5 - .055))], Vector((.014, 0, 0)), "colombage")
+    # Quelques pierres du soubassement ressortent.
+    rng = random.Random(round((x1 - x0) * 100) + floors)
+    if z0 < .2:
+        for k in range(14):
+            size, z = rng.uniform(.035, .065), rng.uniform(.015, .045)
+            if k % 2:
+                x, y = rng.uniform(x0, x1 - size), rng.choice((y0 - .027, y1 + .002))
+                box(b, x, y, z - .012, x + size, y + .025, z + .022, "pierre_sombre" if k % 4 == 1 else "pierre")
+            else:
+                x, y = rng.choice((x0 - .027, x1 + .002)), rng.uniform(y0, y1 - size)
+                box(b, x, y, z - .012, x + .025, y + size, z + .022, "pierre_sombre" if k % 4 else "pierre")
 
 
 def house(name, w, d, wall_h, rise, roof_mat, floors=1, chimney=True, lit=False, seed=0):
@@ -728,19 +815,19 @@ def tavern():
     return b.finish("tavern")
 
 
-def church():
-    """Chapelle : nef en pierre claire, clocher carré à flèche d'ardoise, rosace dorée."""
+def belfry():
+    """Beffroi du hameau : maison commune en enduit clair, tour carrée à flèche d'ardoise, horloge et girouette."""
     b = Builder()
-    w, d = 0.7, 1.0  # nef orientée selon Y (porte au pied du clocher, côté +Y)
+    w, d = 0.7, 1.0  # salle orientée selon Y (porte au pied de la tour, côté +Y)
     box(b, -w / 2, -d / 2, 0, w / 2, d / 2 - 0.25, 0.62, "enduit")
     box(b, -w / 2 - 0.02, -d / 2 - 0.02, 0, w / 2 + 0.02, d / 2 - 0.23, 0.1, "pierre")
-    # Toit de la nef : faîtage selon Y, construit avec gable_roof dans un repère tourné.
+    # Toit de la salle : faîtage selon Y, construit avec gable_roof dans un repère tourné.
     roof = Builder()
     gable_roof(roof, -d / 2, d / 2 - 0.25, w / 2, 0.62, 0.38, "ardoise", gable_mat="enduit")
     rot = Matrix.Rotation(math.radians(90), 3, "Z")
     b.merge(roof.bm, lambda f: roof.materials[f.material_index], lambda co: rot @ co)
     roof.bm.free()
-    # Clocher.
+    # Tour.
     t = 0.38
     ty0 = d / 2 - 0.32
     box(b, -t / 2, ty0, 0, t / 2, ty0 + t, 1.05, "pierre")
@@ -750,20 +837,29 @@ def church():
     bmesh.ops.rotate(spire, verts=spire.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(45), 3, "Z"))
     b.merge(spire, lambda f: "ardoise", lambda co: Vector((co.x, co.y + ty0 + t / 2, co.z + 1.06 + 0.3)))
     spire.free()
-    # Abat-sons (ouvertures sombres) et rosace.
+    # Abat-sons (ouvertures sombres) et horloge.
     for s in (-1, 1):
         box(b, s * (t / 2) - 0.01 * s - (0.0 if s > 0 else 0.0), ty0 + t / 2 - 0.06, 0.78, s * (t / 2) + 0.01 * s, ty0 + t / 2 + 0.06, 0.94, "vitre")
     box(b, -0.06, ty0 + t, 0.78, 0.06, ty0 + t + 0.01, 0.94, "vitre")
-    cylinder(b, 0, ty0 + t + 0.005, 0.52, 0.53, 0.07, "or", segments=8)
+    for radius, y0, y1, mat in ((0.105, 0.0, 0.014, "or"), (0.088, 0.0, 0.020, "toile_creme")):
+        disc = [Vector((math.cos(i / 12 * math.tau) * radius, ty0 + t + y0, 0.62 + math.sin(i / 12 * math.tau) * radius)) for i in range(12)]
+        prism(b, disc, Vector((0, y1 - y0, 0)), mat)
+    for angle, length, width in ((1.05, 0.045, 0.007), (2.75, 0.068, 0.005)):
+        along, side = Vector((math.cos(angle), 0, math.sin(angle))), Vector((-math.sin(angle), 0, math.cos(angle))) * width
+        hub = Vector((0, ty0 + t + 0.019, 0.62))
+        prism(b, [hub - side, hub + along * length, hub + side, hub - along * 0.012], Vector((0, 0.007, 0)), "colombage")
     door(b, 0.0, ty0 + t, w=0.16, h=0.3)
     for y in (-0.3, 0.0):
         for s in (-1, 1):
             box(b, s * w / 2 - 0.01, y - 0.05, 0.3, s * w / 2 + 0.01, y + 0.05, 0.5, "vitre")
-    # Croix au sommet.
-    top = 1.06 + 0.6
-    box(b, -0.012, ty0 + t / 2 - 0.012, top - 0.02, 0.012, ty0 + t / 2 + 0.012, top + 0.14, "or")
-    box(b, -0.05, ty0 + t / 2 - 0.012, top + 0.07, 0.05, ty0 + t / 2 + 0.012, top + 0.095, "or")
-    return b.finish("church")
+    # Girouette : une flèche et sa plume, sur une pointe de cristal (aucun signe religieux réel dans le jeu).
+    top, y = 1.06 + 0.6, ty0 + t / 2
+    box(b, -0.008, y - 0.008, top - 0.03, 0.008, y + 0.008, top + 0.13, "metal")
+    box(b, -0.075, y - 0.005, top + 0.075, 0.075, y + 0.005, top + 0.087, "or")
+    prism(b, [Vector((0.070, y - 0.005, top + 0.055)), Vector((0.120, y - 0.005, top + 0.081)), Vector((0.070, y - 0.005, top + 0.107))], Vector((0, 0.010, 0)), "or")
+    prism(b, [Vector((-0.110, y - 0.005, top + 0.050)), Vector((-0.060, y - 0.005, top + 0.081)), Vector((-0.110, y - 0.005, top + 0.112)), Vector((-0.090, y - 0.005, top + 0.081))], Vector((0, 0.010, 0)), "or")
+    crystal(b, 0, y, top + 0.13, 0.014, 0.05)
+    return b.finish("belfry")
 
 
 def well():
@@ -812,13 +908,24 @@ def blacksmith():
     """Forge : atelier de pierre à toit en appentis, grande cheminée au foyer rougeoyant,
     auvent sur poteaux abritant l'enclume."""
     b = Builder()
-    box(b, -0.6, -0.55, 0, 0.2, 0.2, 0.55, "pierre")
+    rng = random.Random(9)
+    # Murs taillés d'un bloc sous la pente du toit, puis moellons en saillie.
+    prism(b, [Vector((-0.6, -0.55, 0)), Vector((-0.6, 0.2, 0)), Vector((-0.6, 0.2, 0.47)), Vector((-0.6, -0.55, 0.69))], Vector((0.8, 0, 0)), "pierre")
     box(b, -0.62, -0.57, 0.0, 0.22, 0.22, 0.08, "pierre_sombre")
-    # Toit en appentis : haut à l'arrière (-Y), bas devant.
-    quad = [Vector((-0.68, -0.63, 0.78)), Vector((0.28, -0.63, 0.78)), Vector((0.28, 0.3, 0.5)), Vector((-0.68, 0.3, 0.5))]
+    for k in range(34):
+        w, h, z = rng.uniform(.06, .11), rng.uniform(.035, .05), .12 + (k % 7) * .052
+        mat = "pierre_sombre" if k % 3 == 0 else "pierre"
+        if k % 2:
+            x = rng.uniform(-.58, .18 - w)
+            if not -.28 < x + w / 2 < .12:
+                box(b, x, .195, z, x + w, .195 + rng.uniform(.010, .017), z + h, mat)
+        else:
+            y, x = rng.uniform(-.53, .18 - w), -.6 if k % 4 else .2
+            box(b, x - .013, y, z, x + .013, y + w, z + h, mat)
+    # Toit en appentis : haut à l'arrière (-Y), bas devant ; bottes de chaume en rangs.
+    quad = [Vector((-0.68, 0.3, 0.5)), Vector((0.28, 0.3, 0.5)), Vector((0.28, -0.63, 0.78)), Vector((-0.68, -0.63, 0.78))]
     prism(b, quad, Vector((0, 0, -0.05)), "chaume")
-    for x in (-0.6, 0.2):
-        prism(b, [Vector((x, -0.55, 0.55)), Vector((x, 0.2, 0.55)), Vector((x, -0.55, 0.76))], Vector((0.001 if x > 0 else -0.001, 0, 0)), "pierre")
+    shingles(b, quad, "chaume")
     # Cheminée et foyer.
     box(b, -0.55, -0.5, 0, -0.3, -0.25, 1.0, "pierre_sombre")
     box(b, -0.5, -0.25, 0.12, -0.35, -0.24, 0.3, "braise")
@@ -1170,7 +1277,7 @@ def build_village(out, only=None):
     folder = os.path.join(out, "village")
     for build, name in ((lambda: house("home_a", 0.78, 0.8, 0.46, 0.34, "tuile_toit", seed=1), "home_a"),
                         (lambda: house("home_b", 0.86, 0.9, 0.78, 0.4, "ardoise", floors=2, lit=True, seed=2), "home_b"),
-                        (tavern, "tavern"), (church, "church"), (well, "well"), (market, "market"),
+                        (tavern, "tavern"), (belfry, "belfry"), (well, "well"), (market, "market"),
                         (blacksmith, "blacksmith"), (notice_board, "notice_board"), (training_dummy, "training_dummy"), (training_hall, "training_hall"), (weapon_rack, "weapon_rack"),
                         (gate, "gate"), (fence, "fence"), (lamp_post, "lamp_post"), (torch, "torch")):
         if only and name != only:

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/high_orc.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_orcs"
+Title = "Un duel en bonne et due forme"
+Description = "Trois grands orcs demandent un duel. Ils ont écrit la lettre eux-mêmes, et l’orthographe est meilleure que la nôtre. Répondez-leur."
+Author = "La milice"
+Hand = 2
+Kind = 0
+Monster = ExtResource("r1")
+Count = 3
+MinRank = 5
+RewardGold = 15000
+RewardXp = 1500
+RankPoints = 230
+RenewSeconds = 1020.0
+Thanks = "Le dernier a remercié, paraît-il. On a encadré la lettre."

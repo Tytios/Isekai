@@ -28,7 +28,8 @@ GPL, mais ce qu'il produit appartient à qui le crée : aucune restriction sur l
 
 | Élément | Source | Licence | Fichiers | Crédit en jeu |
 |---|---|---|---|---|
-| Héros, 5 aventuriers, 3 habitants | `generer_personnages.py` | Création originale | `Assets/Models/Generated/characters/` | Non requis |
+| Héros, 11 aventuriers, 4 habitants | `generer_personnages.py` | Création originale | `Assets/Models/Generated/characters/` | Non requis |
+| 28 monstres du bestiaire du 24/12/2026 | `generer_monstres.py`, `betes_a_part.py` | Création originale | `Assets/Models/Generated/{characters,creatures}/` | Non requis |
 | Loup, loup alpha, cerf de brume, slime, limon venimeux | `generer_creatures.py` | Création originale | `Assets/Models/Generated/creatures/` | Non requis |
 | Épée courte, dague, hache, bâton, arc, bouclier, fourreau, carquois | `generer_armes.py` | Création originale | `Assets/Models/Generated/weapons/` | Non requis |
 | Tuiles, arbres, rochers, collines, village, camp, ruines | `generer_decor.py` | Création originale | `Assets/Models/Generated/{tiles,nature,village,props}/` | Non requis |
@@ -89,6 +90,10 @@ Le 23/12/2026 encore, mêmes conditions (**modèle et licence à confirmer**) : 
 hache et magie, des cartes des douze nouvelles espèces et des statuts Brûlure et Engourdissement
 (`Assets/CardArt/{axe,dagger,magic,staff}_*.png`, `status_{burn,chill}.png`, cartes de monstres), leurs portraits
 (`Assets/Textures/Portraits/`), et les icônes des nouvelles armes et du nouveau butin (`Assets/Textures/Items/`).
+
+Le 24/12/2026, mêmes conditions (trismega, **modèle et licence à confirmer**) : portraits et cartes des 28 espèces du nouveau
+bestiaire, 17 icônes de butin, cartes Balayage et Garde du bâton. Les univers de référence (wiki de *Solo Leveling*) n'ont
+servi qu'à classer les puissances : aucun nom propre, image ni personnage n'en est repris.
 
 Modèles 3D des douze nouvelles espèces, des nouvelles armes et des outils : création originale
 (`Tools/blender/generer_monstres.py`, `generer_armes.py`). Mains, outils, enclume, foyer et pièces à marteler : idem

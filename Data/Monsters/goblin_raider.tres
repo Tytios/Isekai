@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/gobelin_pillard.glb" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
+[ext_resource type="Resource" path="res://Data/Held/dagger.tres" id="r3"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r4"]
+[ext_resource type="Resource" path="res://Data/Items/goblin_tooth.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Items/old_coin.tres" id="r6"]
+[ext_resource type="Resource" path="res://Data/Items/bent_blade.tres" id="r7"]
+[ext_resource type="Resource" path="res://Data/Items/mana_shard.tres" id="r8"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r9"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/goblin_raider.png" id="r10"]
+[ext_resource type="Resource" path="res://Data/Cards/goblin_stab.tres" id="r11"]
+[ext_resource type="Resource" path="res://Data/Cards/goblin_stones.tres" id="r12"]
+[ext_resource type="Resource" path="res://Data/Monsters/hobgoblin.tres" id="r13"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r0")
+Model = ExtResource("r1")
+Scale = 0.52
+AnimationSources = [ExtResource("r2")]
+IdleAnimation = "Idle_Calm"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+Weapon = ExtResource("r3")
+LabelHeight = 1.75
+Voice = "goblin"
+ImpactColor = Color(0.7, 0.9, 0.45, 1)
+Body = 0
+SoundPitch = 1.0
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r4")
+Item = ExtResource("r5")
+Chance = 0.6
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r4")
+Item = ExtResource("r6")
+Chance = 0.2
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r4")
+Item = ExtResource("r7")
+Chance = 0.25
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("r4")
+Item = ExtResource("r8")
+Chance = 0.12
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r9")
+Id = "goblin_raider"
+Name = "Gobelin pillard"
+PluralName = "Gobelins pillards"
+Portrait = ExtResource("r10")
+Lore = "Il ne se bat pas, il fait ses courses. Seul, il fuit. À trois, il se souvient qu’il a un couteau."
+Level = 1
+MaxHp = 11
+DecisionPoints = 9
+Deck = [ExtResource("r11"), ExtResource("r12")]
+FleeHealthRatio = 0.35
+Temperament = 0
+SightRange = 13.0
+SightHalfAngle = 65.0
+HearingRange = 4.0
+ChaseSpeed = 5.0
+Memory = 5.0
+AvoidLevelGap = 6
+WanderRadius = 2
+WildDistance = 0
+EvolvesInto = ExtResource("r13")
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]

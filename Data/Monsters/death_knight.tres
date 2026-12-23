@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/chevalier_mort.glb" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
+[ext_resource type="Resource" path="res://Data/Held/rusty_sword.tres" id="r3"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r4"]
+[ext_resource type="Resource" path="res://Data/Items/cursed_plate.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r6"]
+[ext_resource type="Resource" path="res://Data/Items/mana_heart.tres" id="r7"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r8"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/death_knight.png" id="r9"]
+[ext_resource type="Resource" path="res://Data/Cards/death_cleave.tres" id="r10"]
+[ext_resource type="Resource" path="res://Data/Cards/death_mark.tres" id="r11"]
+[ext_resource type="Resource" path="res://Data/Cards/death_guard.tres" id="r12"]
+[ext_resource type="Resource" path="res://Data/Monsters/fallen_knight.tres" id="r13"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r0")
+Model = ExtResource("r1")
+Scale = 0.95
+AnimationSources = [ExtResource("r2")]
+IdleAnimation = "Idle_Calm"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+Weapon = ExtResource("r3")
+LabelHeight = 3.0
+Voice = "shade"
+ImpactColor = Color(0.7, 0.5, 1, 1)
+Body = 2
+SoundPitch = 0.7
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r4")
+Item = ExtResource("r5")
+Chance = 1.0
+Min = 3
+Max = 6
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r4")
+Item = ExtResource("r6")
+Chance = 1.0
+Min = 2
+Max = 3
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r4")
+Item = ExtResource("r7")
+Chance = 0.06
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r8")
+Id = "death_knight"
+Name = "Chevalier de la mort"
+PluralName = "Chevaliers de la mort"
+Portrait = ExtResource("r9")
+Lore = "Il salue avant de frapper. Ceux qui ont rendu le salut ont eu le temps de finir leur phrase."
+Level = 24
+MaxHp = 190
+DecisionPoints = 13
+Deck = [ExtResource("r10"), ExtResource("r11"), ExtResource("r12")]
+Armor = 6
+CritChance = 10
+SeeksContact = true
+Temperament = 2
+SightRange = 15.0
+SightHalfAngle = 65.0
+HearingRange = 6.0
+ChaseSpeed = 5.0
+Memory = 12.0
+AvoidLevelGap = 99
+WanderRadius = 1
+WildDistance = 160
+TerritoryRadius = 4
+Companion = ExtResource("r13")
+CompanionCount = 2
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]

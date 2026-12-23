@@ -1,5 +1,13 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://Data/Monsters/blade_claw_stalker.tres" id="m_blade_claw_stalker"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_archer.tres" id="m_goblin_archer"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_raider.tres" id="m_goblin_raider"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_shaman.tres" id="m_goblin_shaman"]
+[ext_resource type="Resource" path="res://Data/Monsters/hobgoblin.tres" id="m_hobgoblin"]
+[ext_resource type="Resource" path="res://Data/Monsters/iron_fang_wolf.tres" id="m_iron_fang_wolf"]
+[ext_resource type="Resource" path="res://Data/Monsters/shadow_hound.tres" id="m_shadow_hound"]
+[ext_resource type="Resource" path="res://Data/Monsters/stone_golem.tres" id="m_stone_golem"]
 [ext_resource type="Resource" path="res://Data/magic_rules.tres" id="magic_rules"]
 [ext_resource type="Script" path="res://Scripts/Presentation/World/WorldController.cs" id="1_world"]
 [ext_resource type="Script" path="res://Scripts/Presentation/World/HexGridView.cs" id="2_grid"]
@@ -8,8 +16,6 @@
 [ext_resource type="Resource" path="res://Data/Heroes/hero.tres" id="5_hero"]
 [ext_resource type="Resource" path="res://Data/combat_rules.tres" id="6_rules"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterSpawnResource.cs" id="7_spawn"]
-[ext_resource type="Resource" path="res://Data/Monsters/slime.tres" id="8_slime"]
-[ext_resource type="Resource" path="res://Data/Monsters/wolf.tres" id="9_wolf"]
 [ext_resource type="Resource" path="res://Data/progression_rules.tres" id="10_progression"]
 [ext_resource type="Resource" path="res://Data/fatigue_rules.tres" id="11_fatigue"]
 [ext_resource type="Script" path="res://Scripts/Data/AdventurerPartyResource.cs" id="12_party"]
@@ -30,28 +36,18 @@
 [ext_resource type="Resource" path="res://Data/Items/old_coin.tres" id="24_coin"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/marker_combat.png" id="25_marker"]
 [ext_resource type="Resource" path="res://Data/Villages/first_village.tres" id="26_village"]
-[ext_resource type="Resource" path="res://Data/Monsters/alpha_wolf.tres" id="27_alpha"]
-[ext_resource type="Resource" path="res://Data/Monsters/venom_slime.tres" id="28_venom"]
-[ext_resource type="Resource" path="res://Data/Monsters/mist_stag.tres" id="30_stag"]
 [ext_resource type="Resource" path="res://Data/atmosphere.tres" id="29_atmosphere"]
 [ext_resource type="Resource" path="res://Data/catalog.tres" id="31_catalog"]
 [ext_resource type="Resource" path="res://Data/Items/rare_recipe.tres" id="32_recipe"]
-[ext_resource type="Resource" path="res://Data/Monsters/goblin.tres" id="m_goblin"]
-[ext_resource type="Resource" path="res://Data/Monsters/goblin_shaman.tres" id="m_goblin_shaman"]
-[ext_resource type="Resource" path="res://Data/Monsters/boar.tres" id="m_boar"]
-[ext_resource type="Resource" path="res://Data/Monsters/wood_spider.tres" id="m_wood_spider"]
-[ext_resource type="Resource" path="res://Data/Monsters/bandit.tres" id="m_bandit"]
-[ext_resource type="Resource" path="res://Data/Monsters/skeleton_warrior.tres" id="m_skeleton_warrior"]
-[ext_resource type="Resource" path="res://Data/Monsters/mist_bear.tres" id="m_mist_bear"]
 
 [sub_resource type="Resource" id="spawn_n0"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("m_goblin")
+Monster = ExtResource("m_goblin_raider")
 Cell = Vector2i(-9, 1)
 
 [sub_resource type="Resource" id="spawn_n1"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("m_goblin")
+Monster = ExtResource("m_goblin_archer")
 Cell = Vector2i(-9, 2)
 
 [sub_resource type="Resource" id="spawn_n2"]
@@ -61,82 +57,72 @@ Cell = Vector2i(-10, 2)
 
 [sub_resource type="Resource" id="spawn_n3"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("m_boar")
+Monster = ExtResource("m_goblin_raider")
 Cell = Vector2i(5, 3)
 
 [sub_resource type="Resource" id="spawn_n4"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("m_boar")
+Monster = ExtResource("m_goblin_archer")
 Cell = Vector2i(-3, -5)
 
 [sub_resource type="Resource" id="spawn_n5"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("m_wood_spider")
+Monster = ExtResource("m_blade_claw_stalker")
 Cell = Vector2i(-7, -6)
 
 [sub_resource type="Resource" id="spawn_n6"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("m_bandit")
+Monster = ExtResource("m_goblin_raider")
 Cell = Vector2i(9, -3)
 
 [sub_resource type="Resource" id="spawn_n7"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("m_bandit")
+Monster = ExtResource("m_goblin_archer")
 Cell = Vector2i(10, -3)
 
 [sub_resource type="Resource" id="spawn_n8"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("m_skeleton_warrior")
+Monster = ExtResource("m_hobgoblin")
 Cell = Vector2i(-2, -10)
 
 [sub_resource type="Resource" id="spawn_n9"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("m_mist_bear")
+Monster = ExtResource("m_stone_golem")
 Cell = Vector2i(5, -10)
 
-[sub_resource type="Resource" id="spawn_slime_a"]
+[sub_resource type="Resource" id="spawn_raider_a"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("8_slime")
+Monster = ExtResource("m_goblin_raider")
 Cell = Vector2i(3, 3)
 
-[sub_resource type="Resource" id="spawn_slime_b"]
+[sub_resource type="Resource" id="spawn_raider_b"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("8_slime")
+Monster = ExtResource("m_goblin_raider")
 Cell = Vector2i(-6, 5)
-
-[sub_resource type="Resource" id="spawn_stag_a"]
-script = ExtResource("7_spawn")
-Monster = ExtResource("30_stag")
-Cell = Vector2i(3, -1)
-
-[sub_resource type="Resource" id="spawn_stag_b"]
-script = ExtResource("7_spawn")
-Monster = ExtResource("30_stag")
-Cell = Vector2i(-4, 2)
 
 [sub_resource type="Resource" id="spawn_wolf"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("9_wolf")
+Monster = ExtResource("m_iron_fang_wolf")
 Cell = Vector2i(-5, -3)
 
 [sub_resource type="Resource" id="spawn_pack_a"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("9_wolf")
+Monster = ExtResource("m_iron_fang_wolf")
 Cell = Vector2i(6, -6)
 
 [sub_resource type="Resource" id="spawn_pack_b"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("9_wolf")
+Monster = ExtResource("m_iron_fang_wolf")
 Cell = Vector2i(7, -6)
 
-[sub_resource type="Resource" id="spawn_alpha"]
+[sub_resource type="Resource" id="spawn_hound"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("27_alpha")
+Monster = ExtResource("m_shadow_hound")
 Cell = Vector2i(2, -8)
 
-[sub_resource type="Resource" id="spawn_venom"]
+[sub_resource type="Resource" id="spawn_shaman"]
 script = ExtResource("7_spawn")
-Monster = ExtResource("28_venom")
+Monster = ExtResource("m_goblin_shaman")
 Cell = Vector2i(8, 0)
 
 [sub_resource type="Resource" id="party_dawn"]
@@ -208,7 +194,7 @@ Rules = ExtResource("6_rules")
 Progression = ExtResource("10_progression")
 Magic = ExtResource("magic_rules")
 Fatigue = ExtResource("11_fatigue")
-Spawns = [SubResource("spawn_slime_a"), SubResource("spawn_slime_b"), SubResource("spawn_wolf"), SubResource("spawn_pack_a"), SubResource("spawn_pack_b"), SubResource("spawn_alpha"), SubResource("spawn_venom"), SubResource("spawn_stag_a"), SubResource("spawn_stag_b"), SubResource("spawn_n0"), SubResource("spawn_n1"), SubResource("spawn_n2"), SubResource("spawn_n3"), SubResource("spawn_n4"), SubResource("spawn_n5"), SubResource("spawn_n6"), SubResource("spawn_n7"), SubResource("spawn_n8"), SubResource("spawn_n9")]
+Spawns = [SubResource("spawn_raider_a"), SubResource("spawn_raider_b"), SubResource("spawn_wolf"), SubResource("spawn_pack_a"), SubResource("spawn_pack_b"), SubResource("spawn_hound"), SubResource("spawn_shaman"), SubResource("spawn_n0"), SubResource("spawn_n1"), SubResource("spawn_n2"), SubResource("spawn_n3"), SubResource("spawn_n4"), SubResource("spawn_n5"), SubResource("spawn_n6"), SubResource("spawn_n7"), SubResource("spawn_n8"), SubResource("spawn_n9")]
 Parties = [SubResource("party_dawn"), SubResource("party_blades")]
 RuinModels = [ExtResource("18_ruin_b"), ExtResource("18_ruin_c"), ExtResource("18_ruin_a")]
 RuinDebris = [ExtResource("20_debris_a"), ExtResource("21_debris_b")]

@@ -1,6 +1,6 @@
 """Loups et slimes : corps low poly originaux, posés sur les squelettes animés Quaternius (CC0).
 
-Usage : blender -b -P generer_creatures.py -- <Assets/Models> [dossier de rendus de contrôle]
+Usage : blender -b -P generer_creatures.py -- <Assets/Models> [dossier de rendus de contrôle ou -] [noms…]
 
 On importe le squelette et ses animations (Tools/blender/animations, sans modèle)
 et on construit les nôtres aux mêmes emplacements d'os.
@@ -13,9 +13,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
-from atelier import Mesh, export, render_sheet
+from atelier import Mesh, export, portrait_sheet
 
 
 def load(source):
@@ -42,83 +42,225 @@ def dress(armature, mesh, name):
     return obj
 
 
-# ------------------------------------------------------------------ loup
+# ------------------------------------------------------------------ loups, chacals et molosses
 
-def wolf(alpha):
-    m, rng = Mesh(), random.Random(3)
-    fur, light, glow = ("loup_noir", "loup", "mana_violet") if alpha else ("loup", "loup_clair", "mana")
-    g = 1.12 if alpha else 1.0
-    b = lambda *names: {n: 1 / len(names) for n in names}
+B = lambda *names: {n: 1 / len(names) for n in names}
 
-    # Corps, de la croupe à l'encolure : poitrail profond, taille creusée.
-    m.loft([(.98, .10, .14, 0, 1.78, b("Back")), (.86, .25, .30, 0, 1.70, b("Back")), (.55, .30, .36, 0, 1.69, b("Back")), (.15, .215, .255, 0, 1.74, b("Back", "Torso")),
-            (-.22, .29, .38, 0, 1.64, b("Torso", "Torso2")), (-.62, .42 * g, .56 * g, 0, 1.60, b("Torso2")), (-.95, .40 * g, .56 * g, 0, 1.66, b("Torso2", "Torso3")),
-            (-1.20, .32 * g, .43 * g, 0, 1.78, b("Torso3", "Neck1")), (-1.45, .23, .31, 0, 1.90, b("Neck2")), (-1.66, .19, .25, 0, 2.02, b("Neck3"))], fur, axis="y", sides=8)
-    # Tête : crâne, chanfrein, truffe, mâchoire.
-    m.loft([(-1.58, .20, .22, 0, 2.08, b("Head", "Neck3")), (-1.78, .235, .225, 0, 2.13, b("Head")), (-1.96, .205, .19, 0, 2.12, b("Head")), (-2.10, .125, .125, 0, 2.055, b("Head")),
-            (-2.36, .095, .090, 0, 2.02, b("Head")), (-2.47, .060, .060, 0, 2.02, b("Head"))], fur, axis="y", sides=8, square=.9)
-    m.loft([(-1.90, .13, .060, 0, 1.935, b("Head")), (-2.15, .085, .042, 0, 1.915, b("Head")), (-2.38, .055, .028, 0, 1.920, b("Head"))], light, axis="y", sides=6)
-    m.box((-.045, -2.505, 2.025), (.045, -2.44, 2.085), "nuit", b("Head"))
+
+def canine_head(m, _, d, w=None):
+    """Tête de canidé, gueule entrouverte : crâne, stop, chanfrein, truffe, babines, crocs, yeux, oreilles.
+    w : poids imposés (sinon ceux de la tête du loup)."""
+    h, back = w or B("Head"), w or B("Head", "Neck3")
+    fur, light, glow, k = d["fur"], d["light"], d["glow"], d.get("muzzle", 1)
+    fang = d.get("fangs", "croc")
+    m.loft([(-1.50, .19, .21, 0, 2.06, back), (-1.64, .225, .225, 0, 2.11, back), (-1.80, .235, .225, 0, 2.13, h), (-1.95, .200, .185, 0, 2.125, h), (-2.06, .135 * k, .130, 0, 2.080, h), (-2.20, .108 * k, .100, 0, 2.050, h),
+            (-2.36, .094 * k, .086, 0, 2.030, h), (-2.46, .070 * k, .064, 0, 2.025, h), (-2.50, .040 * k, .040, 0, 2.030, h)], fur, axis="y", sides=10, square=.92)
+    # Mâchoire et gueule.
+    m.loft([(-1.84, .130 * k, .062, 0, 1.950, h), (-2.05, .098 * k, .046, 0, 1.915, h), (-2.26, .072 * k, .034, 0, 1.900, h), (-2.40, .046 * k, .024, 0, 1.912, h)], light, axis="y", sides=8)
+    m.loft([(-1.90, .105 * k, .030, 0, 1.970, h), (-2.36, .056 * k, .018, 0, 1.945, h)], "bouche", axis="y", sides=7)
+    m.ball((0, -2.495, 2.062), (.046 * k, .036, .034), "nuit", h, 10, 6)
     for x in (-1, 1):
-        m.spike((x * .055, -2.36, 1.965), (x * .058, -2.37, 1.865), .018, "croc", b("Head"))
-        m.poly([(x * .105, -2.115, 2.150), (x * .215, -1.965, 2.225), (x * .205, -1.985, 2.125), (x * .125, -2.110, 2.085)], glow, b("Head"))
-        ear = ".L" if x > 0 else ".R"
-        tip = (x * .30, -1.93, 2.68) if alpha else (x * .27, -1.92, 2.60)
-        m.solid([(x * .08, -1.86, 2.30), (x * .24, -1.84, 2.24), (x * .17, -1.72, 2.26), tip], [(0, 1, 3), (1, 2, 3), (2, 0, 3)], fur, lambda p, e=ear: b("Ear4" + e) if p.z > 2.4 else b("Head"))
-        m.poly([(x * .115, -1.868, 2.315), (x * .215, -1.855, 2.280), (x * (abs(tip[0]) - .035), -1.930, tip[2] - .09)], light, lambda p, e=ear: b("Ear4" + e) if p.z > 2.4 else b("Head"))
+        m.ball((x * .024 * k, -2.522, 2.056), (.012, .012, .010), "nuit", h, 6, 4)
+        # Babines retroussées.
+        m.strand([(x * .046 * k, -2.44, 1.985), (x * .088 * k, -2.30, 1.985), (x * .108 * k, -2.12, 1.995), (x * .150 * k, -1.95, 1.985), (x * .185, -1.84, 2.010)], .026, .020, fur, h, lambda p, s=x: (s, 0, .2), 7, None, lambda t: .7 + .5 * math.sin(t * math.pi))
+        for y, z, l in ((-2.43, 1.985, .100), (-2.36, 1.980, .040), (-2.29, 1.975, .048), (-2.21, 1.975, .062), (-2.13, 1.980, .050)):
+            r = .017 if l > .08 else .012
+            wx = (.046 + (y + 2.46) * .20) * k
+            m.spike((x * wx, y, z), (x * (wx + .004), y - .012, z - l), r, fang, h)
+        m.spike((x * .044 * k, -2.375, 1.925), (x * .050 * k, -2.390, 2.005), .014, fang, h)
+        for q in range(3):
+            m.spike((x * (.056 + q * .010) * k, -2.30 + q * .07, 1.922), (x * (.058 + q * .010) * k, -2.305 + q * .07, 1.965), .010, fang, h)
+        # Œil en amande sous une arcade lourde.
+        m.ball((x * .142, -2.015, 2.158), (.036, .044, .026), "nuit", h, 10, 6)
+        m.ball((x * .152, -2.028, 2.160), (.028, .034, .0185), glow, h, 10, 6)
+        m.ball((x * .172, -2.044, 2.160), (.009, .010, .015), "nuit", h, 6, 4)
+        m.strand([(x * .050, -2.130, 2.135), (x * .120, -2.055, 2.196), (x * .200, -1.960, 2.222), (x * .222, -1.870, 2.200)], .040, .026, fur, h, lambda p, s=x: (s * .3, -.5, 1), 7, None, lambda t: .7 + .6 * math.sin(t * math.pi))
+        # Favoris.
+        for q in range(4):
+            a = Vector((x * .195, -1.86 + q * .05, 2.10 - q * .055))
+            m.strand([a, a + Vector((x * .060, .10, -.03)), a + Vector((x * .075, .24, -.09))], .056, .024, light if q % 2 else fur, back, lambda p, s=x: (s, 0, 0), 6)
+        # Oreille creuse, pavillon clair.
+        e, side = d.get("ears", 1), ".L" if x > 0 else ".R"
+        ew = (lambda p: w) if w else (lambda p, s=side: B("Ear4" + s) if p.z > 2.40 else B("Head"))
+        root, tip = Vector((x * .150, -1.800, 2.255)), Vector((x * (.150 + .105 * e), -1.86, 2.255 + .36 * e))
+        rows = []
+        for i in range(8):
+            t = i / 7
+            c = root.lerp(tip, t) + Vector((x * .020 * math.sin(t * math.pi), 0, 0))
+            half = .098 * (.75 + .25 * e) * (math.sin(min(1, t * 1.3 + .42) * math.pi / 2) - t ** 2.0 * .97)
+            rows.append([c + Vector((u * half * x, v * half, 0)) for u, v in ((-1, -.10), (-.60, -.02), (0, .28), (.60, .02), (1, -.06), (.72, .62), (0, .88), (-.72, .60))])
+        ids = m.grid(rows, lambda i, j: light if j in (1, 2) else fur, ew, True, lambda p: (1, 1, 1))
+        m.add(ids[-1], fur)
 
-    # Museau plissé, babines et crocs : la gueule reste entrouverte.
+
+def canine(d):
+    """Canidé des failles. d : fur, light, glow, bulk (masse), ruff (collerette), tail, ears, muzzle, stripes, smoke, heads, collar."""
+    m, rng = Mesh(2), random.Random(d.get("seed", 3))
+    fur, light, glow, g, ruff = d["fur"], d["light"], d["glow"], d.get("bulk", 1), d.get("ruff", 1)
+    slim = .5 + .5 * g
+    m.loft([(1.00, .09, .13, 0, 1.78, B("Back")), (.86, .245 * slim, .295 * slim, 0, 1.71, B("Back")), (.55, .305 * slim, .365 * slim, 0, 1.69, B("Back")), (.15, .235 * g, .275 * g, 0, 1.73, B("Back", "Torso")),
+            (-.22, .305 * g, .39 * g, 0, 1.65, B("Torso", "Torso2")), (-.62, .405 * g, .54 * g, 0, 1.61, B("Torso2")), (-.95, .385 * g, .54 * g, 0, 1.67, B("Torso2", "Torso3")),
+            (-1.20, .315 * g, .42 * g, 0, 1.79, B("Torso3", "Neck1")), (-1.45, .235 * slim, .31 * slim, 0, 1.92, B("Neck2")), (-1.66, .195, .25, 0, 2.04, B("Neck3"))], fur, axis="y", sides=11)
+
+    def neck_and_head():
+        canine_head(m, None, d)
+        for ring, (y, z, r, bone, count) in enumerate(((-1.56, 1.98, .200, "Neck3", 12), (-1.40, 1.89, .245, "Neck2", 13), (-1.20, 1.78, .315, "Neck1", 14), (-1.00, 1.68, .365, "Torso3", 14))):
+            rr = r * (g if ring > 1 else slim)
+            for i in range(count):
+                a = (i + .5 * (ring % 2)) / count * math.tau
+                c, s = math.cos(a), math.sin(a)
+                base = Vector((c * rr * .90, y, z + s * rr * 1.15))
+                long = (.16 + .20 * ruff) * rng.uniform(.85, 1.15)
+                out = Vector((c, 0, s))
+                m.strand([base, base + out * long * .30 * (.4 + ruff * .6) + Vector((0, long * .45, 0)), base + out * long * .30 * ruff + Vector((0, long * 1.15, -.05))], .085, .030, light if s < -.35 or rng.random() < .16 else fur, B(bone), lambda p, o=out: o, 6)
+    start = len(m.verts)
+    neck_and_head()
+    if d.get("heads", 1) > 1:
+        end, base_f = len(m.verts), [(f, n) for f, n in zip(m.faces, m.mats) if min(f) >= start]
+        tints = {i: m.tints[i] for i in m.tints if i >= start}
+        for side in (-1, 1):
+            pivot = Vector((0, -.95, 1.62))
+            turn = Matrix.Rotation(math.radians(side * -31), 3, "Z") @ Matrix.Rotation(math.radians(side * 9), 3, "Y") @ Matrix.Rotation(math.radians(7), 3, "X")
+            shift = len(m.verts) - start
+            for i in range(start, end):
+                p = Vector(m.verts[i])
+                q = pivot + turn @ (p - pivot) + Vector((side * .13, .10, -.10)) * min(1, max(0, (-1.0 - p.y) / .3))
+                m.vert(q, m.weights[i])
+                if i in tints:
+                    m.tints[i + shift] = tints[i]
+            for f, n in base_f:
+                m.add([v + shift for v in f], n)
+            a, b = pivot + Vector((side * .16, -.02, .12)), pivot + turn @ Vector((0, -.70, .42)) + Vector((side * .13, .10, -.10))
+            m.strand([a, a.lerp(b, .5), b], .30, .36, fur, B("Torso3", "Neck1"), None, 14, None, lambda t: 1.1 - .28 * t)
+
+    # Échine : mèches couchées ; fumée ou flammes pour les bêtes de l'ombre.
+    top = lambda y: 1.99 + (g - 1) * .55 + (.10 * g if y < -.35 else 0) - max(0, y - .6) * .25
+    for k in range(17):
+        y = -.98 + k * .115
+        bone = "Torso3" if y < -.9 else "Torso2" if y < -.30 else "Torso" if y < .22 else "Back"
+        for x in (-.10, 0, .10):
+            base = Vector((x * g, y, top(y) - .05 - abs(x) * .35))
+            lift = (.050 + .045 * ruff) * (1.3 if x == 0 else .7)
+            m.strand([base, base + Vector((x * .3, .10, lift)), base + Vector((x * .5, .25, lift * .5))], .070, .030, d.get("stripes", fur) if (k % 3 == 0 and d.get("stripes")) else fur, B(bone), lambda p: (0, -.3, 1), 6)
+        if d.get("smoke") and k % 2 == 0:
+            b = Vector((0, y, top(y)))
+            h = (.42 - k * .012) * rng.uniform(.8, 1.15)
+            m.strand([b - Vector((0, 0, .06)), b + Vector((.03, .08, h * .45)), b + Vector((-.03, .20, h))], .055, .045, d["smoke"] if k % 4 == 0 else fur, B(bone), None, 7)
+    # Flancs : poils longs du ventre et du poitrail, rayures.
     for x in (-1, 1):
-        for y, z, h in ((-2.44, 1.985, .085), (-2.27, 1.965, .060), (-2.18, 1.960, .070)):
-            m.spike((x * .070, y, z), (x * .074, y - .012, z - h), .017, "croc", b("Head"))
-        m.spike((x * .048, -2.40, 1.925), (x * .052, -2.415, 2.000), .014, "croc", b("Head"))
-        m.solid([(x * .040, -2.30, 2.105), (x * .100, -2.10, 2.170), (x * .235, -1.93, 2.270), (x * .120, -1.95, 2.330), (x * .110, -2.14, 2.225)],
-                [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (0, 3, 2, 1)], fur, b("Head"))
-        # Muscles de l'épaule et de la cuisse, en plaques.
-        m.plate([(x * .36 * g, -1.08, 1.98), (x * .40 * g, -.66, 2.00), (x * .41 * g, -.56, 1.62), (x * .36 * g, -.80, 1.30), (x * .33 * g, -1.10, 1.52)], (x * .53 * g, -.86, 1.70), fur, b("FrontShoulder.L" if x > 0 else "FrontShoulder.R", "Torso2"))
-        m.plate([(x * .29, .36, 1.92), (x * .28, .80, 1.94), (x * .27, .92, 1.62), (x * .32, .62, 1.36), (x * .33, .34, 1.54)], (x * .44, .60, 1.70), fur, b("BackShoulder.L" if x > 0 else "BackShoulder.R", "Back"))
-        for k in range(3):  # côtes
-            y = -.30 + k * .17
-            m.plate([(x * (.31 - k * .025), y, 1.88), (x * (.30 - k * .025), y + .07, 1.86), (x * (.26 - k * .02), y + .08, 1.48), (x * (.28 - k * .02), y, 1.44)], (x * (.345 - k * .03), y + .03, 1.68), light, b("Torso"))
-
-    # Collerette et échine hérissée : mèches en éventail autour du cou, puis le long du dos.
-    for ring, (y, z, r, bone, count) in enumerate(((-1.50, 1.93, .22, "Neck2", 9), (-1.24, 1.78, .31, "Neck1", 10), (-.98, 1.66, .38, "Torso3", 10))):
-        for i in range(count):
-            a = (i + .5 * (ring % 2)) / count * math.tau
-            c, s = math.cos(a), math.sin(a)
-            base = Vector((c * r * .86, y, z + s * r * 1.12))
-            length = (.34 if alpha else .24) * rng.uniform(.85, 1.2)
-            m.spike(base, base + Vector((c * length * .55, length, s * length * .55 - .03)), .115, light if s < -.3 else fur, b(bone))
-    spots = [(-.70, 2.06, "Torso2"), (-.42, 2.02, "Torso2"), (-.14, 1.99, "Torso"), (.14, 2.00, "Torso"), (.42, 2.03, "Back"), (.68, 1.99, "Back")]
-    for k, (y, z, bone) in enumerate(spots):
-        if alpha:
-            m.spike((0, y, z - .06), (0, y + .20, z + .36 - k * .03), .075, glow if k % 2 == 0 else "loup", b(bone))
-        m.spike((0, y + .1, z - .06), (0, y + .36, z + .09), .10, fur, b(bone))
-    if alpha:  # cicatrices lumineuses sur les flancs
+        for k in range(8):
+            y = -.88 + k * .17
+            b = Vector((x * .20 * g, y, 1.62 - .47 * g + (0 if y < -.4 else (y + .4) * .32)))
+            m.strand([b + Vector((x * .06, 0, .10)), b + Vector((x * .03, .05, 0)), b + Vector((0, .12, -.05 - .10 * ruff))], .070, .026, light, B("Torso2") if y < -.3 else B("Torso"), lambda p, s=x: (s, 0, -.2), 6)
+        if d.get("stripes"):
+            for k in range(5):
+                y = -.66 + k * .25
+                r = (.405 if y < -.4 else .31 if y < -.1 else .25 if y < .3 else .305 * slim / g) * g
+                m.strand([(x * r * .55, y, 2.02 - (0 if y < -.3 else .05)), (x * r * 1.0, y + .03, 1.82), (x * r * .98, y + .07, 1.60)], .040, .012, d["stripes"], B("Torso2") if y < -.3 else B("Torso") if y < .2 else B("Back"), lambda p, s=x: (s, 0, 0), 6)
+    if d.get("scars"):
         for x in (-1, 1):
             for k in range(3):
-                y = -.62 + k * .15
-                m.poly([(x * .405, y, 1.74), (x * .412, y + .035, 1.73), (x * .375, y + .13, 1.45), (x * .372, y + .10, 1.45)], glow, b("Torso2"))
+                y = -.62 + k * .13
+                m.strand([(x * .400 * g, y, 1.80), (x * .425 * g, y + .05, 1.62), (x * .385 * g, y + .11, 1.44)], .014, .010, glow, B("Torso2"), lambda p, s=x: (s, 0, 0), 5)
+    if d.get("collar"):
+        band, stone = d["collar"]
+        rows = [[Vector((math.cos(a) * r, y + .10 * math.sin(a), 1.90 + dz + math.sin(a) * r * 1.18)) for a in [i / 24 * math.tau for i in range(24)]] for y, r, dz in ((-1.36, .285 * slim, -.03), (-1.37, .305 * slim, -.03), (-1.47, .280 * slim, .02), (-1.48, .262 * slim, .02))]
+        m.grid(rows, band, B("Neck2"))
+        for k in range(5):
+            a = math.radians(-150 + k * 30)
+            m.gem((math.cos(a) * .305 * slim, -1.415 + .10 * math.sin(a) - .010, 1.895 + math.sin(a) * .355 * slim), .030, .030, .040, stone, B("Neck2"), 6)
+    beast_legs(m, fur, light, .84 + .30 * (g - .9), True, paw=.86 + .22 * (g - 1))
+    tail(m, d.get("tail", "fluffy"), fur, light, rng)
+    return m
+
+
+def tail(m, kind, fur, light, rng):
+    line = [(.86, 1.86), (1.05, 1.95), (1.40, 1.93), (1.75, 1.89), (2.05, 1.87), (2.32, 1.90), (2.60, 1.95)]
+    radius = {"fluffy": (.075, .100, .150, .165, .140, .090, .020), "whip": (.075, .062, .050, .042, .036, .030, .014), "brush": (.060, .055, .050, .070, .120, .110, .020)}[kind]
+    m.loft([(y, r, r * 1.05, 0, z, B(f"Tail{k + 1}")) for k, ((y, z), r) in enumerate(zip(line, radius))], fur, axis="y", sides=8)
+    if kind != "whip":
+        for k in range(26):
+            t = .12 + .80 * k / 25 if kind == "fluffy" else .50 + .44 * k / 25
+            i = min(5, int(t * 6))
+            u = t * 6 - i
+            y, z = line[i][0] * (1 - u) + line[i + 1][0] * u, line[i][1] * (1 - u) + line[i + 1][1] * u
+            r, a = radius[i] * (1 - u) + radius[i + 1] * u, k * 2.4
+            out = Vector((math.cos(a), 0, math.sin(a)))
+            b = Vector((0, y, z)) + out * r * .8
+            m.strand([b, b + out * .04 + Vector((0, .11, 0)), b + out * .03 + Vector((0, .25, 0))], .060, .026, light if t > .72 else fur, B(f"Tail{i + 1}"), lambda p, o=out: o, 6)
+    else:
+        for k in range(5):
+            y, z = 2.18 + k * .09, 1.88 + k * .02
+            m.spike((0, y, z), (0, y + .10, z + .13), .030, light, B("Tail7"))
+
+
+def beast_legs(m, fur, dark, k, claw, paw=None):
+    """Pattes du squelette de loup, épaissies de k ; griffes ou sabots."""
+    q = paw or k
 
     def legs():
         fu, fl, fp = {"FrontUpperLeg.L": 1}, {"FrontLowerLeg.L": 1}, {"IKFrontLeg.L": 1}
-        m.loft([(1.72, .10, .24, .23, -.88, b("FrontShoulder.L", "Torso2")), (1.46, .125, .20, .30, -.91, fu), (1.12, .110, .135, .33, -.85, b("FrontUpperLeg.L", "FrontLowerLeg.L")),
-                (.70, .088, .098, .33, -.94, fl), (.26, .074, .084, .33, -1.03, b("FrontLowerLeg.L", "IKFrontLeg.L")), (.10, .065, .070, .33, -1.05, fp)], fur, sides=6)
-        m.loft([(-.98, .070, .050, .33, .060, fp), (-1.10, .092, .062, .33, .062, fp), (-1.24, .080, .046, .33, .046, {"FF.L": 1}), (-1.30, .050, .022, .33, .026, {"FF.L": 1})], light, axis="y", sides=6)
+        m.loft([(1.78, .11 * k, .23 * k, .22, -.86, B("FrontShoulder.L", "Torso2")), (1.60, .150 * k, .25 * k, .26, -.89, B("FrontShoulder.L", "Torso2")), (1.42, .150 * k, .205 * k, .30, -.91, fu), (1.12, .118 * k, .140 * k, .33, -.85, B("FrontUpperLeg.L", "FrontLowerLeg.L")),
+                (.92, .108 * k, .122 * k, .33, -.88, fl), (.60, .086 * k, .092 * k, .33, -.96, fl), (.26, .080 * k, .086 * k, .33, -1.03, B("FrontLowerLeg.L", "IKFrontLeg.L")), (.10, .076 * k, .080 * k, .33, -1.05, fp)], fur, sides=9)
         bu, bm, bl, bp = {"BackLeg.L": 1}, {"BackUpperLeg.L": 1}, {"BackLowerLeg.L": 1}, {"IKBackLeg.L": 1}
-        m.loft([(1.86, .10, .22, .20, .62, b("BackShoulder.L", "Back")), (1.62, .145, .27, .29, .56, bu), (1.34, .110, .18, .34, .44, b("BackLeg.L", "BackUpperLeg.L")),
-                (1.08, .100, .15, .34, .80, bm), (.84, .075, .105, .34, 1.17, b("BackUpperLeg.L", "BackLowerLeg.L")), (.50, .070, .082, .34, 1.12, bl),
-                (.22, .072, .082, .34, 1.02, b("BackLowerLeg.L", "IKBackLeg.L")), (.10, .065, .070, .34, 1.00, bp)], fur, sides=6)
-        m.loft([(1.06, .070, .050, .34, .060, bp), (.95, .092, .062, .34, .062, bp), (.82, .080, .046, .34, .046, {"FFB.L": 1}), (.76, .050, .022, .34, .026, {"FFB.L": 1})], light, axis="y", sides=6)
-        for y, z0, bone in ((-1.30, .035, "FF.L"), (.76, .035, "FFB.L")):
-            for dx in (-.045, 0, .045):
-                m.spike((.335 + dx * 1.2, y + .03, z0 + .012), (.335 + dx * 1.4, y - .115, .004), .019, "croc", {bone: 1})
-        m.spike((.34, .70, 1.45), (.40, 1.02, 1.30), .12, fur, bu)
+        m.loft([(1.90, .10 * k, .20 * k, .18, .62, B("BackShoulder.L", "Back")), (1.76, .150 * k, .27 * k, .24, .60, B("BackShoulder.L", "Back")), (1.56, .165 * k, .275 * k, .29, .54, bu), (1.32, .125 * k, .19 * k, .34, .46, B("BackLeg.L", "BackUpperLeg.L")),
+                (1.08, .112 * k, .15 * k, .34, .80, bm), (.84, .082 * k, .108 * k, .34, 1.15, B("BackUpperLeg.L", "BackLowerLeg.L")), (.50, .076 * k, .088 * k, .34, 1.11, bl),
+                (.22, .078 * k, .086 * k, .34, 1.02, B("BackLowerLeg.L", "IKBackLeg.L")), (.10, .074 * k, .078 * k, .34, 1.00, bp)], fur, sides=9)
+        for a, d in (((.33, -.80, .86), .20), ((.33, .98, 1.14), .22)):  # fanons derrière le coude et le jarret
+            w = fl if a[1] < 0 else bm
+            for j in range(3):
+                b = Vector(a) + Vector(((j - 1) * .045 * k, .06 * k, -j * .05))
+                m.strand([b, b + Vector((0, .07, -.05)), b + Vector((0, .10, -d))], .050 * k, .024, fur, w, lambda p: (0, 1, .2), 6)
+        for y, foot, toe in ((-1.05, fp, "FF.L"), (1.00, bp, "FFB.L")):
+            if claw:
+                m.loft([(y + .10, .070 * q, .060, .335, .068, foot), (y + .02, .096 * q, .078, .335, .078, foot), (y - .10, .105 * q, .070, .335, .070, foot), (y - .17, .090 * q, .054, .335, .054, {toe: 1})], dark, axis="y", sides=9)
+                for i, dx in enumerate((-.078, -.027, .027, .078)):
+                    long = .30 if i in (1, 2) else .265
+                    m.strand([(.335 + dx * q, y - .12, .066), (.335 + dx * 1.12 * q, y - long * .80, .062), (.335 + dx * 1.18 * q, y - long, .028)], .034 * q, .036, dark, {toe: 1}, None, 8, None, lambda t: 1 if t < .9 else .75)
+                    m.strand([(.335 + dx * 1.16 * q, y - long + .02, .050), (.335 + dx * 1.22 * q, y - long - .055 * q, .040), (.335 + dx * 1.24 * q, y - long - .095 * q, .004)], .017 * q, .019 * q, "croc", {toe: 1}, None, 6, None, lambda t: 1 - .9 * t)
+            else:
+                m.loft([(.14, .060 * k, .066 * k, .335, y - .01, foot), (.06, .070 * k, .086 * k, .335, y - .05, foot), (0, .076 * k, .096 * k, .335, y - .07, {toe: 1})], "nuit", sides=8)
     m.mirrored(legs)
 
-    # Queue touffue.
-    m.loft([(.84, .075, .080, 0, 1.86, b("Tail1")), (1.05, .10, .11, 0, 1.95, b("Tail2")), (1.40, .16, .17, 0, 1.93, b("Tail3")), (1.75, .18, .19, 0, 1.89, b("Tail4")),
-            (2.05, .15, .155, 0, 1.87, b("Tail5", "Tail6")), (2.32, .09, .095, 0, 1.90, b("Tail7"), light), (2.62, .012, .012, 0, 1.95, b("Tail8"), light)], fur, axis="y", sides=6)
+
+def bear(shades=("ours", "ours_clair", "mana")):
+    """Ours des failles : bosse d'épaules, toison épaisse, vieilles griffures lumineuses."""
+    m, rng, (fur, light, glow) = Mesh(2), random.Random(9), shades
+    m.loft([(1.06, .18, .24, 0, 1.70, B("Back")), (.92, .50, .60, 0, 1.50, B("Back")), (.50, .62, .76, 0, 1.42, B("Back")), (.10, .63, .78, 0, 1.41, B("Back", "Torso")),
+            (-.28, .65, .82, 0, 1.46, B("Torso", "Torso2")), (-.68, .68, .90, 0, 1.54, B("Torso2")), (-1.02, .58, .78, 0, 1.60, B("Torso2", "Torso3")), (-1.26, .36, .46, 0, 1.80, B("Torso3", "Neck1"))], fur, axis="y", sides=9)
+    m.loft([(-1.14, .36, .42, 0, 1.84, B("Neck1")), (-1.44, .33, .36, 0, 1.92, B("Neck2", "Neck3")), (-1.62, .32, .32, 0, 1.98, B("Head", "Neck3")), (-1.86, .30, .28, 0, 2.00, B("Head")), (-2.02, .20, .20, 0, 1.94, B("Head")),
+            (-2.28, .135, .130, 0, 1.87, B("Head")), (-2.38, .090, .085, 0, 1.86, B("Head"))], fur, axis="y", sides=8, square=.92)
+    m.loft([(-1.94, .150, .070, 0, 1.765, B("Head")), (-2.16, .110, .052, 0, 1.725, B("Head")), (-2.32, .070, .034, 0, 1.725, B("Head"))], light, axis="y", sides=6)
+    m.ball((0, -2.385, 1.915), (.062, .042, .042), "nuit", B("Head"), 10, 6)
+    for x in (-1, 1):
+        m.loft([(-1.74, .105, .105, x * .235, 2.265, B("Head")), (-1.66, .115, .115, x * .240, 2.275, B("Head"))], fur, axis="y", sides=7)
+        m.poly([(x * (.235 + .055 * math.cos(a)), -1.748, 2.265 + .055 * math.sin(a)) for a in [i / 6 * math.tau for i in range(6)]], light, B("Head"))
+        m.ball((x * .150, -2.035, 2.055), (.034, .036, .026), "nuit", B("Head"), 10, 6)
+        m.ball((x * .154, -2.050, 2.056), (.025, .028, .018), glow, B("Head"), 10, 6)
+        m.strand([(x * .070, -2.10, 2.050), (x * .140, -2.03, 2.100), (x * .220, -1.93, 2.110)], .045, .030, fur, B("Head"), lambda p: (0, -.4, 1), 7)
+        for y, z, h in ((-2.32, 1.815, .100), (-2.18, 1.790, .070)):
+            m.spike((x * .080, y, z), (x * .086, y - .014, z - h), .022, "croc", B("Head"))
+        for k in range(3):  # vieilles griffures où perce la brume
+            y = -.80 + k * .17
+            m.strand([(x * .660, y, 1.84), (x * .705, y + .06, 1.62), (x * .690, y + .13, 1.40)], .022, .014, glow, B("Torso2"), lambda p, s=x: (s, 0, 0), 5)
+    top = lambda y: 2.30 if y < -.35 else 2.30 - (y + .35) * .20
+    for k in range(18):  # épaisse toison sur la bosse, l'échine et les flancs
+        y = -1.18 + k * .125
+        w = B("Torso3") if y < -.95 else B("Torso2") if y < -.35 else B("Torso") if y < .15 else B("Back")
+        for q in range(-5, 6):
+            a = math.radians(90 + q * 17 + rng.uniform(-5, 5))
+            rx, rz, cz = (.66, .84, 1.50) if y < -.3 else (.64, .78, 1.43)
+            out = Vector((math.cos(a), 0, math.sin(a)))
+            b = Vector((math.cos(a) * rx * .96, y, cz + math.sin(a) * (top(y) - cz) * .97))
+            m.strand([b, b + out * .055 + Vector((0, .12, 0)), b + out * .035 + Vector((0, .28, -.05))], .105, .036, light if (k + q) % 5 == 0 else fur, w, lambda p, o=out: o, 6)
+    for ring, (y, z, r, bone) in enumerate(((-1.50, 1.93, .33, "Neck3"), (-1.36, 1.89, .37, "Neck2"), (-1.18, 1.82, .44, "Neck1"))):
+        for i in range(14):
+            a = (i + .5 * ring) / 14 * math.tau
+            out = Vector((math.cos(a), 0, math.sin(a)))
+            b = Vector((0, y, z)) + out * r * .92
+            m.strand([b, b + out * .06 + Vector((0, .12, 0)), b + out * .05 + Vector((0, .28, -.04))], .105, .036, light if i % 6 == 0 else fur, B(bone), lambda p, o=out: o, 6)
+    beast_legs(m, fur, light, 1.85, True)
+    m.spike((0, 1.02, 1.86), (0, 1.26, 1.78), .13, fur, B("Tail1"), sides=6)
     return m
 
 
@@ -126,7 +268,7 @@ def wolf(alpha):
 
 def stag():
     """Cerf de brume : même squelette que le loup, silhouette haute et fine, bois de cristal."""
-    m = Mesh()
+    m = Mesh(2)
     fur, light, glow = "robe", "robe_claire", "mana"
     b = lambda *names: {n: 1 / len(names) for n in names}
     m.loft([(1.00, .09, .13, 0, 1.92, b("Back")), (.86, .22, .27, 0, 1.88, b("Back")), (.52, .265, .335, 0, 1.87, b("Back")), (.12, .225, .285, 0, 1.86, b("Back", "Torso")),
@@ -170,7 +312,7 @@ def stag():
 # ------------------------------------------------------------------ slime
 
 def slime(venom, shades=None):
-    m, rng = Mesh(), random.Random(8 if venom else 5)
+    m, rng = Mesh(2), random.Random(8 if venom else 5)
     shell, bright, glow = ("gelee_venin", "gelee_venin_claire", "poison") if venom else ("gelee", "gelee_claire", "seve")
     shell, bright, glow = shades or (shell, bright, glow)
 
@@ -246,22 +388,25 @@ def slime(venom, shades=None):
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
-    models, renders = args[0], args[1] if len(args) > 1 else None
+    models, renders = args[0], args[1] if len(args) > 1 and args[1] != "-" else None
     out = os.path.join(models, "Generated", "creatures")
     blob = "CharacterArmature|"
+    pack = dict(fur="loup", light="loup_clair", glow="mana", tail="fluffy")
+    alpha = dict(fur="loup_noir", light="loup", glow="mana_violet", tail="fluffy", bulk=1.12, ruff=1.5, ears=1.15, smoke="mana_violet", scars=True)
     for name, source, body, attack, size, center in (
-            ("loup", "loup.glb", lambda: wolf(False), "Attack", 6.2, 1.4), ("loup_alpha", "loup.glb", lambda: wolf(True), "Attack", 6.2, 1.4),
-            ("cerf_brume", "loup.glb", stag, "Attack", 6.2, 1.7),
+            ("loup", "loup.glb", lambda: canine(pack), "Attack", 5.8, 1.4), ("loup_alpha", "loup.glb", lambda: canine(alpha), "Attack", 5.8, 1.4),
+            ("cerf_brume", "loup.glb", stag, "Attack", 6.2, 1.7), ("ours_brume", "loup.glb", bear, "Attack", 6.0, 1.4),
             ("slime", "slime.glb", lambda: slime(False), blob + "Bite_Front", 3.2, .9), ("limon_venimeux", "slime.glb", lambda: slime(True), blob + "Bite_Front", 3.2, .9)):
+        if args[2:] and name not in args[2:]:
+            continue
         armature = load(source)
         mesh = body()
         obj = dress(armature, mesh, name.capitalize())
-        if renders:
-            p = blob if "slime" in source else ""
-            render_sheet(armature, renders, [(f"{name}_1", None, 0, 45, size), (f"{name}_2", p + "Idle", .3, 0, size), (f"{name}_3", p + "Walk", .3, 80, size),
-                                             (f"{name}_4", attack, .5, 45, size), (f"{name}_5", p + "Death", 1, 45, size)], center, 14)
         export(os.path.join(out, name + ".glb"), [armature, obj], True)
         print(f"CREATURE : {name}.glb ({mesh.triangles} triangles)")
+        if renders:
+            p = blob if "slime" in source else ""
+            portrait_sheet(armature, renders, [(f"{name}_tete", p + "Idle", .3, 38, size, center), (f"{name}_face", p + "Walk", .3, 100, size, center), (f"{name}_dos", attack, .45, 30, size, center)])
 
 
 if __name__ == "__main__":
