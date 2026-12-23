@@ -254,6 +254,10 @@ public sealed class CombatSession
         return (paidSteps + perPoint - 1) / perPoint;
     }
 
+    /// <summary>PD que recevrait le combattant si son tour commençait maintenant (moral et réserve compris).</summary>
+    public int ExpectedDecisionPoints(Combatant combatant)
+        => Math.Max(1, combatant.BaseDecisionPoints + (int)MathF.Round(combatant.BaseDecisionPoints * MoraleOf(combatant))) + combatant.CarriedDecisionPoints;
+
     /// <summary>Case occupée par un autre combattant encore sur le terrain ?</summary>
     public bool IsOccupied(HexCoord cell, Combatant? except = null)
         => _combatants.Any(c => c != except && c.IsActive && c.Position == cell);
@@ -648,8 +652,7 @@ public sealed class CombatSession
         }
 
         combatant.Cards.RefillHand(Rules.HandSize, _random);
-        int moraleBonus = (int)MathF.Round(combatant.BaseDecisionPoints * MoraleOf(combatant));
-        combatant.DecisionPoints = Math.Max(1, combatant.BaseDecisionPoints + moraleBonus) + combatant.CarriedDecisionPoints;
+        combatant.DecisionPoints = ExpectedDecisionPoints(combatant);
         combatant.CarriedDecisionPoints = 0;
         return true;
     }

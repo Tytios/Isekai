@@ -64,10 +64,59 @@ public class MonsterBrainTests
         combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), wolf);
         combat.EndTurn(hero);
 
-        CombatDecision decision = MonsterBrain.Decide(combat, wolf);
+        var moves = TestCards.Record<CombatantMovedEvent>(combat);
+        var hits = TestCards.Record<DamageDealtEvent>(combat);
+        MonsterBrain.PlayTurn(combat, wolf);
 
-        Assert.Equal(CombatDecisionKind.Move, decision.Kind);
-        Assert.True(decision.Destination.DistanceTo(hero.Position) > 1);
+        // Il mord puisqu'il en a les moyens, puis recule une seule fois : pas d'aller-retour.
+        Assert.True(wolf.Position.DistanceTo(hero.Position) > 1);
+        Assert.Contains(hits, h => h.Source == wolf);
+        Assert.Single(moves, m => m.Combatant == wolf);
+    }
+
+    [Fact]
+    public void Monster_KillsRatherThanDodging()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero);
+        Combatant wolf = TestCards.Monster(new HexCoord(1, 0), hp: 5, ai: new AiProfile { Instinct = true, FleeHealthRatio = 0.9f }, deck: new[] { TestCards.Bite, TestCards.Bite });
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, wolf);
+        combat.DealDamage(wolf, hero, 25);
+        combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), wolf);
+
+        // Une morsure ne suffit pas (5 PV) : c'est la paire qui tue, et elle est annoncée.
+        Assert.Equal(MonsterIntentKind.Attack, MonsterBrain.Intent(combat, wolf).Kind);
+        combat.EndTurn(hero);
+        MonsterBrain.PlayTurn(combat, wolf);
+
+        Assert.False(hero.IsAlive);
+    }
+
+    [Fact]
+    public void Monster_WalksUpToFinishItsPrey()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero);
+        Combatant wolf = TestCards.Monster(new HexCoord(3, 0), ai: new AiProfile { Instinct = true });
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, wolf);
+        combat.DealDamage(wolf, hero, 28);
+        combat.EndTurn(hero);
+
+        MonsterBrain.PlayTurn(combat, wolf);
+
+        Assert.False(hero.IsAlive);
+    }
+
+    [Fact]
+    public void RangedMonster_InRange_DoesNotMove()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero);
+        Combatant spitter = TestCards.Monster(new HexCoord(3, 0), deck: new[] { TestCards.Spit });
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, spitter);
+        combat.EndTurn(hero);
+        var moves = TestCards.Record<CombatantMovedEvent>(combat);
+
+        MonsterBrain.PlayTurn(combat, spitter);
+
+        Assert.Empty(moves);
     }
 
     [Fact]

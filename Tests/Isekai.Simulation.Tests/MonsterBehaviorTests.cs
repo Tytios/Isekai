@@ -114,10 +114,14 @@ public class MonsterBehaviorTests
         combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), wolf);
         combat.EndTurn(hero);
 
-        CombatDecision decision = MonsterBrain.Decide(combat, wolf);
+        var moves = TestCards.Record<CombatantMovedEvent>(combat);
+        var hits = TestCards.Record<DamageDealtEvent>(combat);
+        MonsterBrain.PlayTurn(combat, wolf);
 
-        Assert.Equal(CombatDecisionKind.Move, decision.Kind);
-        Assert.True(decision.Destination.DistanceTo(hero.Position) > 1);
+        // Il mord puisqu'il en a les moyens, puis recule une seule fois : pas d'aller-retour.
+        Assert.True(wolf.Position.DistanceTo(hero.Position) > 1);
+        Assert.Contains(hits, h => h.Source == wolf);
+        Assert.Single(moves, m => m.Combatant == wolf);
     }
 
     [Fact]

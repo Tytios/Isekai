@@ -41,10 +41,14 @@ public class MonsterMemoryTests
         combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), slime);
         combat.EndTurn(hero);
 
-        CombatDecision decision = MonsterBrain.Decide(combat, slime);
+        var moves = TestCards.Record<CombatantMovedEvent>(combat);
+        var hits = TestCards.Record<DamageDealtEvent>(combat);
+        MonsterBrain.PlayTurn(combat, slime);
 
-        Assert.Equal(CombatDecisionKind.Move, decision.Kind);
-        Assert.True(decision.Destination.DistanceTo(hero.Position) > 1);
+        // Il mord puisqu'il en a les moyens, puis recule une seule fois : pas d'aller-retour.
+        Assert.True(slime.Position.DistanceTo(hero.Position) > 1);
+        Assert.Contains(hits, h => h.Source == slime);
+        Assert.Single(moves, m => m.Combatant == slime);
     }
 
     [Fact]

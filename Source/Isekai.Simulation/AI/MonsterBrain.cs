@@ -18,10 +18,11 @@ namespace Isekai.Simulation.AI;
 /// </para>
 /// <para>
 /// Priorités, dans l'ordre :
-/// 1. blessé selon son profil → fuir (rejoindre une sortie, sinon s'éloigner) ;
-/// 2. instinct (loup seul) et visé par un coup préparé → sortir de sa portée (il est visible) ;
+/// 1. un ennemi peut mourir ce tour-ci → le tuer (<see cref="FindKill"/>), avant toute prudence ;
+/// 2. blessé selon son profil → fuir (rejoindre une sortie, sinon s'éloigner) ;
 /// 3. sinon, composer le meilleur tour possible (<see cref="PlanTurn"/>) : des cartes d'où il est,
-///    un déplacement, puis des cartes depuis la case d'arrivée.
+///    un déplacement, puis des cartes depuis la case d'arrivée. L'instinct (loup seul) y compte le
+///    coup préparé qui le vise comme un danger : il mord d'abord s'il en a les moyens, puis recule.
 /// </para>
 /// <para>
 /// Pourquoi raisonner sur tout le tour ? Choisir « la meilleure carte » puis « la meilleure case »
@@ -53,15 +54,14 @@ public static class MonsterBrain
 
         Dictionary<HexCoord, int> reachable = combat.ReachableCells(self);
 
+        if (FindKill(combat, self, reachable, self.DecisionPoints) is { } kill)
+        {
+            return kill;
+        }
+
         if (WantsToFlee(combat, self) && DecideFlight(combat, self, reachable) is { } flight)
         {
             return flight;
-        }
-
-        // Le loup seul esquive d'instinct ; le slime et la meute, non.
-        if (((self.Ai is { Instinct: true } && !InPack(combat, self)) || self.Ai is { WaryOfPreparedStrikes: true }) && DecideDodge(combat, self, reachable) is { } dodge)
-        {
-            return dodge;
         }
 
         return PlanTurn(combat, self, reachable, nearest);
@@ -85,12 +85,16 @@ public static class MonsterBrain
             return new MonsterIntent(MonsterIntentKind.Prepared, strike.Card, strike.Target);
         }
 
-        if (WantsToFlee(combat, self))
+        // Il tuera s'il le peut : l'annoncer plutôt qu'une fuite ou une esquive qui n'aura pas lieu.
+        int points = combat.ExpectedDecisionPoints(self);
+        Dictionary<HexCoord, int> cells = HexPathfinder.Reachable(combat.Arena, self.Position, points * combat.StepsPerDecisionPoint(self), c => combat.IsOccupied(c, self));
+        CombatDecision? kill = FindKill(combat, self, cells, points);
+        if (kill is null && WantsToFlee(combat, self))
         {
             return new MonsterIntent(MonsterIntentKind.Flee);
         }
 
-        if (((self.Ai is { Instinct: true } && !InPack(combat, self)) || self.Ai is { WaryOfPreparedStrikes: true }) && PreparedThreat(combat, self) is not null)
+        if (kill is null && FearsPreparedStrikes(combat, self) && PreparedThreat(combat, self) is not null)
         {
             return new MonsterIntent(MonsterIntentKind.Dodge);
         }
@@ -160,6 +164,74 @@ public static class MonsterBrain
     private static IEnumerable<Combatant> Allies(CombatSession combat, Combatant self)
         => combat.Combatants.Where(c => c != self && c.IsActive && c.Team == self.Team);
 
+    /// <summary>
+    /// Cherche un tour qui tue un ennemi avec les cartes en main : depuis la case actuelle, ou après
+    /// un déplacement, à une ou plusieurs cartes. Renvoie la première action du tour le moins cher.
+    /// </summary>
+    /// <remarks>
+    /// Traité à part du score : deux morsures qui tuent ensemble valent bien plus que la somme de
+    /// deux morsures. La réaction du joueur (parade) peut toujours le sauver : l'IA ne la devine pas.
+    /// </remarks>
+    private static CombatDecision? FindKill(CombatSession combat, Combatant self, Dictionary<HexCoord, int> reachable, int points)
+    {
+        (int Cost, int Steps, CombatDecision Decision)? best = null;
+        foreach (Combatant enemy in combat.EnemiesOf(self))
+        {
+            foreach ((HexCoord cell, int steps) in reachable)
+            {
+                bool moves = cell != self.Position;
+                int walk = moves ? combat.MoveCost(self, steps) : 0;
+                if (walk > points || (moves && combat.IsOccupied(cell, self)))
+                {
+                    continue;
+                }
+
+                List<(CardInstance Card, int Cost, int Damage, bool Pierces)> attacks = self.Cards.Hand
+                    .Where(c => !c.Definition.IsDead && c.Definition.Targeting == CardTargeting.Enemy && combat.CanTargetFrom(c.Definition, cell, enemy))
+                    .Select(c => (c, combat.CardCost(self, c), DirectDamage(combat, self, c.Definition, enemy, moves), c.Definition.Effects.OfType<DamageEffect>().Any(e => e.IgnoresBlock)))
+                    .Where(a => a.Item3 > 0)
+                    .ToList();
+
+                for (int set = 1; set < 1 << attacks.Count; set++)
+                {
+                    int cost = walk, plain = 0, piercing = 0, ending = 0;
+                    for (int i = 0; i < attacks.Count; i++)
+                    {
+                        if ((set & (1 << i)) != 0)
+                        {
+                            cost += attacks[i].Cost;
+                            plain += attacks[i].Pierces ? 0 : attacks[i].Damage;
+                            piercing += attacks[i].Pierces ? attacks[i].Damage : 0;
+                            ending += attacks[i].Card.Definition.EndsTurn ? 1 : 0;
+                        }
+                    }
+
+                    // Une carte qui finit le tour ne peut servir que seule.
+                    bool alone = (set & (set - 1)) == 0;
+                    if (cost > points || (ending > 0 && !alone) || piercing + System.Math.Max(0, plain - enemy.Block) < enemy.Hp
+                        || (best is { } known && (cost, steps).CompareTo((known.Cost, known.Steps)) >= 0))
+                    {
+                        continue;
+                    }
+
+                    int first = Enumerable.Range(0, attacks.Count).Where(i => (set & (1 << i)) != 0).OrderByDescending(i => attacks[i].Damage).First();
+                    best = (cost, steps, moves ? CombatDecision.MoveTo(cell) : CombatDecision.Play(attacks[first].Card, enemy));
+                }
+            }
+        }
+
+        return best?.Decision;
+    }
+
+    /// <summary>Dégâts immédiats d'une carte (moral compris, avant parade). La charge n'est comptée que sur place : son élan dépend du départ.</summary>
+    private static int DirectDamage(CombatSession combat, Combatant self, CardDefinition card, Combatant enemy, bool moved)
+        => card.Effects.Sum(effect => effect switch
+        {
+            DamageEffect hit => combat.PreviewDamage(self, enemy, hit.Amount),
+            ChargeEffect charge when !moved && charge.Score(combat, self, enemy) > 0 => combat.PreviewDamage(self, enemy, charge.Amount),
+            _ => 0,
+        });
+
     // Poids du plan de tour. L'unité est le dixième de point de carte (une carte à 3 dégâts vaut 30).
     private const int CardWeight = 10;
     private const int ClosenessWeight = 3;
@@ -205,7 +277,7 @@ public static class MonsterBrain
                 there[i] = moves ? BestOption(combat, self, hand[i].Definition, cell, moved: true) : default;
             }
 
-            int place = PlaceValue(combat, self, cell, nearest) - steps;
+            int place = PlaceValue(combat, self, cell, nearest) - DangerAt(combat, self, cell) - steps;
             Search(0, budget, place, -1, 0);
 
             // Essaie chaque carte : gardée, jouée avant de bouger, jouée après.
@@ -297,7 +369,8 @@ public static class MonsterBrain
     private static int PlaceValue(CombatSession combat, Combatant self, HexCoord cell, Combatant target)
     {
         int distance = cell.DistanceTo(target.Position);
-        int value = -distance * ClosenessWeight;
+        // Inutile d'avancer plus près que la portée de ses attaques : à portée, il garde sa place.
+        int value = -System.Math.Max(0, distance - ReachOf(combat, self)) * ClosenessWeight;
         bool inPack = InPack(combat, self);
         if (distance != 1 || !(inPack || self.Ai is { SeeksContact: true }))
         {
@@ -325,6 +398,16 @@ public static class MonsterBrain
 
         return value;
     }
+
+    /// <summary>Distance à laquelle le monstre est satisfait : le contact s'il le cherche, sinon la portée de sa plus longue attaque.</summary>
+    private static int ReachOf(CombatSession combat, Combatant self)
+        => InPack(combat, self) || self.Ai is { SeeksContact: true }
+            ? 1
+            : self.Cards.Hand.Concat(self.Cards.DrawPile).Concat(self.Cards.Discard)
+                .Where(c => c.Definition.Kind == CardKind.Attack && c.Definition.Targeting == CardTargeting.Enemy)
+                .Select(c => c.Definition.MaxRange)
+                .DefaultIfEmpty(1)
+                .Max();
 
     /// <summary>
     /// Le monstre veut-il fuir ? Très blessé, ou moral effondré (chef abattu, meute décimée, §7.9).
@@ -355,22 +438,43 @@ public static class MonsterBrain
         return DistanceToEnemies(best) > current ? CombatDecision.MoveTo(best) : null;
     }
 
-    private static CombatDecision? DecideDodge(CombatSession combat, Combatant self, Dictionary<HexCoord, int> reachable)
+    /// <summary>Le loup seul esquive d'instinct ; le slime et la meute, non, sauf si l'espèce a appris.</summary>
+    private static bool FearsPreparedStrikes(CombatSession combat, Combatant self)
+        => (self.Ai is { Instinct: true } && !InPack(combat, self)) || self.Ai is { WaryOfPreparedStrikes: true };
+
+    /// <summary>Ce que coûterait de finir le tour sur cette case, à portée d'un coup préparé (0 : à l'abri).</summary>
+    /// <remarks>
+    /// Compté dans le plan, et non traité avant lui : sinon le monstre esquivait, revenait au
+    /// contact, esquivait encore… jusqu'à épuiser ses points de déplacement.
+    /// </remarks>
+    private static int DangerAt(CombatSession combat, Combatant self, HexCoord cell)
     {
-        Combatant? threat = PreparedThreat(combat, self);
-        if (threat?.Prepared is not { } strike)
+        if (!FearsPreparedStrikes(combat, self))
         {
-            return null;
+            return 0;
         }
 
-        HexCoord? safe = reachable.Keys
-            .Where(c => c != self.Position && !combat.IsOccupied(c, self))
-            .Where(c => { int d = c.DistanceTo(threat.Position); return d > strike.Card.MaxRange || d < strike.Card.MinRange; })
-            .OrderBy(c => reachable[c])
-            .Cast<HexCoord?>()
-            .FirstOrDefault();
+        int danger = 0;
+        foreach (Combatant enemy in combat.EnemiesOf(self))
+        {
+            if (enemy.Prepared is not { } strike || strike.Target != self)
+            {
+                continue;
+            }
 
-        return safe is { } cell ? CombatDecision.MoveTo(cell) : null;
+            int distance = cell.DistanceTo(enemy.Position);
+            if (distance < strike.Card.MinRange || distance > combat.EffectiveMaxRange(strike.Card, enemy.Position, cell)
+                || (strike.Card.RequiresLineOfSight && !HexPathfinder.HasLineOfSight(combat.Arena, enemy.Position, cell)))
+            {
+                continue;
+            }
+
+            int damage = combat.PreviewDamage(enemy, self, strike.Amount);
+            // Mourir sur place est pire que tout ce qu'une carte peut rapporter.
+            danger += damage * CardWeight * (damage >= self.Hp + self.Block ? 10 : 1);
+        }
+
+        return danger;
     }
 
     /// <summary>L'ennemi dont le coup préparé vise ce monstre et le toucherait d'où il est.</summary>
