@@ -16,8 +16,8 @@ public partial class ReactionRing : Control
     private const float TargetRadius = 34f;
     private const float StartRadius = 130f;
 
-    private static readonly Color HaloColor = Inks.Cream;
-    private static readonly Color EmberColor = Inks.Blood;
+    private static readonly Color HaloColor = Inks.Halo;
+    private static readonly Color EmberColor = Inks.Ember;
 
     private Label _key = null!;
     private Label _result = null!;

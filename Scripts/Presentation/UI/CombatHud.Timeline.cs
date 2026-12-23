@@ -12,8 +12,8 @@ namespace Isekai.Presentation.UI;
 /// </summary>
 public partial class CombatHud
 {
-    private static readonly Color HaloColor = Inks.Cream;
-    private static readonly Color EmberColor = Inks.Blood;
+    private static readonly Color HaloColor = Inks.Halo;
+    private static readonly Color EmberColor = Inks.Ember;
     private static readonly Color PanelBack = new(0.035f, 0.05f, 0.085f, 0.88f);
 
     private HBoxContainer _planBar = null!;

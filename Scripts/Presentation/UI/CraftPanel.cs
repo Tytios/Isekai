@@ -46,7 +46,7 @@ public interface ICraftHost
 /// </summary>
 public partial class CraftPanel : VBoxContainer
 {
-    private static readonly Color ReadyColor = Inks.PageGood;
+    private static readonly Color ReadyColor = Inks.Good;
     private static readonly Color MissingColor = new(1f, 0.45f, 0.5f);
 
     private readonly ICraftHost _host;
@@ -128,7 +128,7 @@ public partial class CraftPanel : VBoxContainer
         string demand = $"Il demande : niveau {data.MinLevel} du métier et {data.Count} × {piece?.Name ?? data.ItemId}";
         Label state = ItemText.Muted(ready && !here ? $"{demand}. Va le voir à l'atelier du hameau." : demand);
         state.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        state.Tint(ready ? ReadyColor : Inks.PageFaded);
+        state.Tint(ready ? ReadyColor : Inks.Faded);
         texts.AddChild(state);
         row.AddChild(texts);
         row.AddChild(new ItemSlot(piece?.Icon, $"{piece?.Name ?? data.ItemId} : {owned} / {data.Count}", $"{owned}/{data.Count}", size: 60f) { FocusMode = FocusModeEnum.None, Modulate = owned >= data.Count ? Colors.White : MissingColor });
@@ -154,7 +154,7 @@ public partial class CraftPanel : VBoxContainer
         var texts = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = AlignmentMode.Center };
         texts.AddChild(new Label { Text = name.ToUpperInvariant() + (known ? string.Empty : "   ·   RECETTE SECRÈTE"), ThemeTypeVariation = "NoticeLabel" });
         Label state = ItemText.Muted(StateText(data, status));
-        state.Tint(status == CraftStatus.Ready ? ReadyColor : Inks.PageFaded);
+        state.Tint(status == CraftStatus.Ready ? ReadyColor : Inks.Faded);
         texts.AddChild(state);
         row.AddChild(texts);
 
@@ -218,7 +218,7 @@ public partial class CraftMenu : CanvasLayer
     {
         Layer = 5;
         Visible = false;
-        var dim = new ColorRect { Color = new Color(0.035f, 0.022f, 0.014f, 0.6f) };
+        var dim = new ColorRect { Color = new Color(0.02f, 0.03f, 0.08f, 0.6f) };
         dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(dim);
         var center = new CenterContainer();
@@ -236,7 +236,7 @@ public partial class CraftMenu : CanvasLayer
         _content = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         scroll.AddChild(_content);
         box.AddChild(scroll);
-        _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart }.Tint(Inks.PageOchre);
+        _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart }.Tint(Inks.Gold);
         box.AddChild(_message);
         var close = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         close.Pressed += Close;

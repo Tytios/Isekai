@@ -32,13 +32,13 @@ public partial class ItemSlot : Button
         SizeFlagsVertical = SizeFlags.ShrinkCenter;
         if (icon is not null)
         {
-            var art = new TextureRect { Texture = icon, Material = WarmArt.Icon, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = MouseFilterEnum.Ignore };
+            var art = new TextureRect { Texture = icon, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = MouseFilterEnum.Ignore };
             art.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 5);
             AddChild(art);
         }
         else if (emptyText.Length > 0)
         {
-            var name = new Label { Text = emptyText, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore }.Tint(new Color(0.66f, 0.54f, 0.40f));
+            var name = new Label { Text = emptyText, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore }.Tint(new Color(0.55f, 0.64f, 0.78f));
             name.AddThemeFontSizeOverride("font_size", 15);
             name.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 4);
             AddChild(name);
@@ -48,7 +48,7 @@ public partial class ItemSlot : Button
         {
             var label = new Label { Text = corner, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, MouseFilter = MouseFilterEnum.Ignore };
             label.AddThemeFontSizeOverride("font_size", 20);
-            label.Tint(Inks.Cream).AddThemeColorOverride("font_outline_color", Inks.Outline);
+            label.Tint(Inks.Text).AddThemeColorOverride("font_outline_color", Inks.Outline);
             label.AddThemeConstantOverride("outline_size", 8);
             label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 5);
             AddChild(label);

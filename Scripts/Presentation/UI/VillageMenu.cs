@@ -94,9 +94,9 @@ public partial class VillageMenu : CanvasLayer
         Workshop,
     }
 
-    private static readonly Color GoldColor = Inks.PageOchre;
-    private static readonly Color ReadyColor = Inks.PageGood;
-    private static readonly Color LockedColor = Inks.PageFaded;
+    private static readonly Color GoldColor = Inks.Gold;
+    private static readonly Color ReadyColor = Inks.Good;
+    private static readonly Color LockedColor = Inks.Faded;
 
     private IVillageHost _host = null!;
     private Tab _tab = Tab.Guild;
@@ -120,7 +120,7 @@ public partial class VillageMenu : CanvasLayer
         Layer = 5;
         Visible = false;
 
-        var dim = new ColorRect { Color = new Color(0.035f, 0.022f, 0.014f, 0.72f) };
+        var dim = new ColorRect { Color = new Color(0.02f, 0.03f, 0.08f, 0.72f) };
         dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(dim);
 
@@ -553,7 +553,7 @@ public partial class VillageMenu : CanvasLayer
             row.AddThemeConstantOverride("separation", 16);
             panel.AddChild(row);
             var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-            text.AddChild(new Label { Text = $"{name.ToUpperInvariant()}   ·   {role}", ThemeTypeVariation = "NoticeLabel" }.Tint(present ? Inks.Page : LockedColor));
+            text.AddChild(new Label { Text = $"{name.ToUpperInvariant()}   ·   {role}", ThemeTypeVariation = "NoticeLabel" }.Tint(present ? Inks.Text : LockedColor));
             text.AddChild(Muted(activity));
             row.AddChild(text);
             Button talk = ActionButton("PARLER", () =>
@@ -581,7 +581,7 @@ public partial class VillageMenu : CanvasLayer
             panel.AddChild(row);
             var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             string state = learned ? "   ·   ACQUIS" : rankOk ? string.Empty : $"   ·   RANG {(AdventurerRank)training.MinRank} REQUIS";
-            text.AddChild(new Label { Text = training.Name.ToUpperInvariant() + state, ThemeTypeVariation = "NoticeLabel" }.Tint(learned ? ReadyColor : rankOk ? Inks.Page : LockedColor));
+            text.AddChild(new Label { Text = training.Name.ToUpperInvariant() + state, ThemeTypeVariation = "NoticeLabel" }.Tint(learned ? ReadyColor : rankOk ? Inks.Text : LockedColor));
             text.AddChild(Muted(training.Description));
             row.AddChild(text);
             if (!learned)

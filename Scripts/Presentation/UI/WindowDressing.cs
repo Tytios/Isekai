@@ -5,8 +5,8 @@ using Isekai.Core;
 namespace Isekai.Presentation.UI;
 
 /// <summary>
-/// Habille une fenêtre du jeu (charte graphique §4) : une page du carnet sur sa couverture de cuir, un
-/// panneau de cuir cousu ou un billet punaisé ; coins de laiton, curseur d'encre, ouverture en douceur.
+/// Habille une fenêtre du jeu (charte graphique §4) : un parchemin éveillé, couleur de nuit, dont
+/// la déchirure luit. Une lueur en fait le tour ; ferrures d'acier, curseur, ouverture en douceur.
 /// </summary>
 /// <remarks>
 /// S'ajoute à n'importe quelle fenêtre par <see cref="Dress"/> : les menus ne décrivent que leur
@@ -18,21 +18,21 @@ public partial class WindowDressing : Control
     /// <summary>De quoi une fenêtre est faite.</summary>
     public enum Look
     {
-        /// <summary>Page du carnet : les menus.</summary>
+        /// <summary>Feuille posée sur sa couverture de cuir : les menus.</summary>
         Page,
 
-        /// <summary>Cuir cousu : les panneaux de jeu.</summary>
-        Leather,
+        /// <summary>Feuille seule : les panneaux de jeu.</summary>
+        Panel,
 
-        /// <summary>Billet punaisé : les avis.</summary>
+        /// <summary>Feuille scellée d'un cristal : les avis.</summary>
         Note,
     }
 
     /// <summary>Place laissée autour de la fenêtre pour la couverture et l'ombre.</summary>
     private const float Bleed = 40f;
 
-    private static readonly Color Brass = new(0.74f, 0.56f, 0.30f);
-    private static readonly Color BrassShade = new(0.42f, 0.28f, 0.13f);
+    private static readonly Color Steel = new(0.27f, 0.36f, 0.52f);
+    private static readonly Color SteelShade = new(0.07f, 0.10f, 0.18f);
 
     private readonly PanelContainer _window;
     private readonly bool _cursor;
@@ -58,15 +58,9 @@ public partial class WindowDressing : Control
 
     /// <summary>Habille une fenêtre, une fois son contenu en place.</summary>
     /// <param name="window">La fenêtre (variante « SystemWindow »).</param>
-    /// <param name="look">Page (menus : avec un curseur autour du choix), cuir ou billet.</param>
+    /// <param name="look">Menu (avec un curseur autour du choix), panneau de jeu ou avis.</param>
     public static void Dress(PanelContainer window, Look look = Look.Page)
     {
-        if (look != Look.Leather)
-        {
-            // Encre sur papier : tout ce que contient la fenêtre suit.
-            window.Theme = GD.Load<Theme>("res://Assets/UI/notebook_theme.tres");
-        }
-
         var dressing = new WindowDressing(window, look);
         dressing._backdrop = new ColorRect
         {
@@ -76,7 +70,7 @@ public partial class WindowDressing : Control
         var paper = (ShaderMaterial)dressing._backdrop.Material;
         paper.SetShaderParameter("look", (int)look);
         paper.SetShaderParameter("bleed", Bleed);
-        // Chaque fenêtre a sa feuille, avec ses taches à elle.
+        // Chaque fenêtre a sa feuille, avec son usure à elle.
         paper.SetShaderParameter("seed", 1f + (_sheets++ % 23));
         // Un conteneur replace ses enfants : l'écrin garde le fond libre de déborder sur les marges.
         var behind = new Control { Name = "Backdrop", MouseFilter = MouseFilterEnum.Ignore };
@@ -171,11 +165,8 @@ public partial class WindowDressing : Control
             case Look.Page:
                 DrawCorners(frame.Grow(15f), 40f);
                 break;
-            case Look.Leather:
-                DrawCorners(frame, 15f);
-                break;
-            default:
-                DrawPin(frame.Position + new Vector2(frame.Size.X * 0.5f, 13f));
+            case Look.Note:
+                DrawCrystal(frame.Position + new Vector2(frame.Size.X * 0.5f, 15f), 11f);
                 break;
         }
 
@@ -185,7 +176,7 @@ public partial class WindowDressing : Control
         }
     }
 
-    /// <summary>Coins de laiton rivetés, comme sur un vieux livre ; ils se posent à l'ouverture.</summary>
+    /// <summary>Ferrures d'acier à cristal, comme sur un grimoire ; ils se posent à l'ouverture.</summary>
     private void DrawCorners(Rect2 frame, float size)
     {
         float arm = size * (0.6f + (0.4f * _open));
@@ -195,28 +186,30 @@ public partial class WindowDressing : Control
             var x = new Vector2(corner.X > 0f ? -1f : 1f, 0f);
             var y = new Vector2(0f, corner.Y > 0f ? -1f : 1f);
             Vector2 bevel = (x + y) * 2.5f;
-            DrawColoredPolygon(new[] { at + (x * 3f), at + (x * arm), at + ((x + y) * arm * 0.44f), at + (y * arm), at + (y * 3f) }, BrassShade);
-            DrawColoredPolygon(new[] { at + bevel, at + (x * (arm - 5f)) + (y * 2f), at + ((x + y) * arm * 0.39f), at + (y * (arm - 5f)) + (x * 2f) }, Brass);
+            DrawColoredPolygon(new[] { at + (x * 3f), at + (x * arm), at + ((x + y) * arm * 0.44f), at + (y * arm), at + (y * 3f) }, SteelShade);
+            DrawColoredPolygon(new[] { at + bevel, at + (x * (arm - 5f)) + (y * 2f), at + ((x + y) * arm * 0.39f), at + (y * (arm - 5f)) + (x * 2f) }, Steel);
             Vector2 rivet = at + ((x + y) * arm * 0.22f);
-            DrawCircle(rivet, arm * 0.075f, BrassShade);
-            DrawCircle(rivet - new Vector2(0.6f, 0.9f), arm * 0.045f, Brass.Lightened(0.45f));
+            DrawCrystal(rivet, arm * 0.13f);
         }
     }
 
-    /// <summary>Punaise d'un billet.</summary>
-    private void DrawPin(Vector2 at)
+    /// <summary>Petit cristal bleu à facettes, qui respire.</summary>
+    private void DrawCrystal(Vector2 at, float size)
     {
-        DrawCircle(at + new Vector2(2f, 4f), 7f, new Color(0.05f, 0.02f, 0f, 0.35f));
-        DrawCircle(at, 7f, new Color(0.45f, 0.07f, 0.05f));
-        DrawCircle(at - new Vector2(1f, 1.4f), 5f, new Color(0.68f, 0.14f, 0.10f));
-        DrawCircle(at - new Vector2(2f, 2.8f), 1.8f, new Color(0.95f, 0.62f, 0.52f));
+        float beat = 0.75f + (0.25f * Mathf.Sin((_time * 1.8f) + (at.X * 0.01f)));
+        DrawCircle(at, size * 1.9f, Inks.Awakening with { A = 0.16f * beat });
+        DrawCircle(at, size * 1.35f, Inks.Awakening with { A = 0.22f * beat });
+        Vector2 up = at + new Vector2(0f, -size), down = at + new Vector2(0f, size);
+        Vector2 left = at + new Vector2(-size * 0.72f, 0f), right = at + new Vector2(size * 0.72f, 0f);
+        DrawColoredPolygon(new[] { up, left, down }, new Color(0.62f, 0.88f, 1f).Darkened(0.25f * (1f - beat)));
+        DrawColoredPolygon(new[] { up, down, right }, Inks.Awakening.Darkened(0.3f));
     }
 
-    /// <summary>Deux pointes d'encre qui battent de part et d'autre du choix.</summary>
+    /// <summary>Deux pointes qui battent de part et d'autre du choix.</summary>
     private void DrawCursor()
     {
         float beat = 3f + 2.5f * Mathf.Sin(_time * 5f);
-        Color color = Inks.PageBad with { A = _focusAlpha };
+        Color color = Inks.Halo with { A = _focusAlpha };
         Rect2 box = _focus.Grow(4f);
         float middle = box.GetCenter().Y;
         foreach (float side in new[] { -1f, 1f })
@@ -228,7 +221,7 @@ public partial class WindowDressing : Control
     }
 }
 
-/// <summary>Bandeau d'une fenêtre : une illustration au lavis, un grand titre et son filet.</summary>
+/// <summary>Bandeau d'une fenêtre : une illustration fondue dans la feuille, un grand titre et son filet.</summary>
 public partial class MenuBanner : Control
 {
     private readonly TextureRect _art;
@@ -247,7 +240,7 @@ public partial class MenuBanner : Control
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.Scale,
             MouseFilter = MouseFilterEnum.Ignore,
-            Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/menu_banner.gdshader") },
+            Material = Paint(Vector2.One, new Vector2(1216f, 832f), 0.5f, 64f, 0.42f),
         };
         AddChild(_art);
         _title = new Label { ThemeTypeVariation = "WindowTitle", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
@@ -256,6 +249,23 @@ public partial class MenuBanner : Control
         AddChild(_title);
         Title = title;
         Show(art, focus);
+    }
+
+    /// <summary>Matière d'une illustration peinte sur la feuille (bandeaux et cartes).</summary>
+    /// <param name="size">Taille affichée.</param>
+    /// <param name="image">Taille de l'image.</param>
+    /// <param name="focus">Partie de l'image à montrer (0 : haut, 1 : bas).</param>
+    /// <param name="soft">Largeur du fondu des bords, en pixels.</param>
+    /// <param name="foot">Hauteur où l'image s'efface vers le bas (1 : seulement au bord).</param>
+    public static ShaderMaterial Paint(Vector2 size, Vector2 image, float focus, float soft, float foot)
+    {
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/menu_banner.gdshader") };
+        material.SetShaderParameter("size_px", size);
+        material.SetShaderParameter("image_px", image);
+        material.SetShaderParameter("focus", focus);
+        material.SetShaderParameter("soft", soft);
+        material.SetShaderParameter("foot", foot);
+        return material;
     }
 
     public string Title
@@ -323,5 +333,62 @@ public partial class SectionTitle : Label
         {
             DrawPolylineColors(new[] { new Vector2(start, y), new Vector2(Size.X, y) }, new[] { gold with { A = 0.55f }, gold with { A = 0f } }, 1f, true);
         }
+    }
+}
+
+/// <summary>
+/// Fond d'une carte : un petit parchemin éveillé. Sa lueur dit l'état de la carte : faible au repos, vive au
+/// survol, dorée quand elle est choisie, presque éteinte quand elle est indisponible.
+/// </summary>
+public partial class CardSheet : ColorRect
+{
+    private const float Bleed = 18f;
+
+    private readonly Button _button = null!;
+    private readonly ShaderMaterial _sheet = null!;
+    private readonly Color _accent;
+    private float _power = 0.75f;
+
+    public CardSheet(Button button, string name, Color accent)
+    {
+        _button = button;
+        _accent = accent;
+        Name = "Sheet";
+        MouseFilter = MouseFilterEnum.Ignore;
+        _sheet = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/notebook.gdshader") };
+        _sheet.SetShaderParameter("look", 2);
+        _sheet.SetShaderParameter("bleed", Bleed);
+        _sheet.SetShaderParameter("sheet_wear", 0.32f);
+        _sheet.SetShaderParameter("sheet_scale", 1250f);
+        // Une carte garde toujours la même feuille.
+        int seed = 7;
+        foreach (char c in name)
+        {
+            seed = ((seed * 31) + c) % 97;
+        }
+
+        _sheet.SetShaderParameter("seed", (float)seed);
+        Material = _sheet;
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        (OffsetLeft, OffsetTop, OffsetRight, OffsetBottom) = (-Bleed, -Bleed, Bleed, Bleed);
+    }
+
+    public CardSheet()
+    {
+    }
+
+    public override void _Process(double delta)
+    {
+        (float power, Color accent) = _button.GetDrawMode() switch
+        {
+            BaseButton.DrawMode.Disabled => (0.2f, _accent),
+            BaseButton.DrawMode.Hover => (1.7f, _accent),
+            BaseButton.DrawMode.Pressed or BaseButton.DrawMode.HoverPressed => (1.7f, Inks.Gold),
+            _ => (0.75f, _accent),
+        };
+        _power = Mathf.Lerp(_power, power, 1f - Mathf.Exp(-14f * (float)delta));
+        _sheet.SetShaderParameter("power", _power);
+        _sheet.SetShaderParameter("accent", accent);
+        _sheet.SetShaderParameter("size_px", _button.Size);
     }
 }

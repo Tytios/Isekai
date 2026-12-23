@@ -47,7 +47,7 @@ public partial class WorldController
         _worldPrompt.OffsetTop = -130f;
         _worldPrompt.OffsetBottom = -90f;
         _worldPrompt.AddThemeFontSizeOverride("font_size", 26);
-        _worldPrompt.AddThemeColorOverride("font_color", UI.Inks.Straw);
+        _worldPrompt.AddThemeColorOverride("font_color", UI.Inks.Gold);
         _worldPrompt.AddThemeColorOverride("font_outline_color", UI.Inks.Outline);
         _worldPrompt.AddThemeConstantOverride("outline_size", 10);
         layer.AddChild(_worldPrompt);

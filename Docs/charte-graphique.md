@@ -1,69 +1,72 @@
 # Charte graphique
 
-Rédigée par Claude le 10 décembre 2026, **refondue le 23 décembre 2026** : l'interface « système »
-bleue et holographique laisse la place au carnet d'un aventurier (proposition acceptée par l'auteur).
+Rédigée par Claude le 10 décembre 2026. Version du 23 décembre 2026, **demandée par l'auteur** : le mélange de
+la première charte (fenêtres d'éveil bleu nuit, dans l'ambiance de Solo Leveling) et du parchemin d'aventurier.
 
 ## 1. Intention
 
-**Du papier plutôt que des hologrammes.** Tout ce qu'on lit semble avoir été écrit, cousu ou cloué par
-quelqu'un : les menus sont les pages d'un carnet usé, les panneaux de jeu sont en cuir, les avis sont des
-billets punaisés. Rien de neuf, rien de droit, rien de propre.
+**Un parchemin éveillé.** Les fenêtres et les cartes sont de vieilles feuilles, pliées, usées, déchirées… mais
+couleur de nuit, écrites à l'encre lumineuse, et **une lueur bleue court le long de leur déchirure**. C'est
+l'objet d'un aventurier, animé par une puissance invisible qui note et récompense chaque progrès.
 
-**Le bleu est réservé à la magie.** Comme il ne sert plus ailleurs, il redevient marquant.
+**Deux sortes de papier, à ne pas confondre :**
 
-De l'ambiance des manhwas d'éveil, on garde le contraste fort et le poids de chaque progrès ; on ne reprend
-aucune de leurs fenêtres, phrases ou icônes. Signature propre : l'**hexagone** de la grille, le **papier usé**
-et un monde **low poly à facettes**.
+- le parchemin **bleu nuit et lumineux** parle au nom de la puissance qui observe le héros : menus, cartes, avis ;
+- le papier **beige et ordinaire** est écrit par des gens : quêtes, petites annonces. Il ne luit jamais.
+
+Des manhwas d'éveil, on reprend une ambiance (nuit, lumière bleue, solennité), **jamais** la forme exacte des
+fenêtres, les phrases cultes, les logos, les personnages ou les monstres. Signature propre : le parchemin
+déchiré, l'**hexagone** en filigrane, un monde **low poly à facettes**.
 
 ## 2. Palette
 
 | Rôle | Nom | Hex | Usage |
 |---|---|---|---|
-| Feuille | Parchemin | `#CCB385` | Pages, billets, cartes |
-| Encre | Encre | `#29180E` | Texte sur papier |
-| Encre passée | Encre pâle | `#664D36` | Aides et légendes sur papier |
-| Encre rouge | Sceau | `#991A12` | Curseur de choix, manques, mensonges |
-| Encre verte | Mousse d'encre | `#21571F` | Fait, prêt, appris |
-| Encre ocre | Ocre | `#85450A` | Primes, prix |
-| Panneau | Cuir | `#291A10` | Panneaux de jeu, couverture, cases d'objets |
-| Texte sur cuir | Crème | `#F2E3C4` | Texte sur cuir ou sur le monde |
-| Accent sur cuir | Paille | `#FFCC6B` | PD, choix, récompenses |
-| Danger | Sang | `#DB3D30` | PV, ennemis, cases de fuite |
-| Ferrures | Laiton | `#BD8F4D` | Coins des fenêtres |
-| **Magie** | Bleu d'éveil | `#4DADFF` | **Magie seulement** : cartes, sorts, cristaux |
-| Rare / menace | Améthyste | `#8A5CFF` | Élite, évolutions, statuts imposés |
+| Fond profond | Abîme | `#070A12` | Fonds d'écran, creux des cases |
+| Feuille | Nuit | `#050810` à `#26344F` | Parchemin, du creux des plis aux zones usées |
+| Accent principal | Bleu d'éveil | `#3FA9FF` | Lueur, bordures, progression |
+| Survol, choix | Halo | `#7FD0FF` | Survol, curseur, visée, PD |
+| Texte fort | Givre | `#CFEFFF` | Titres, noms de cartes |
+| Texte courant | Brume | `#DCE6F2` | Corps de texte |
+| Texte secondaire | Cendre | `#99ABC4` | Aides, légendes |
+| Récompense | Or | `#FFC857` | Primes, carte choisie, utilitaires de ceinture |
+| Rare / menace | Améthyste | `#9E70FF` | Cartes de statut, élite, évolutions |
+| Danger | Braise | `#FF4D5E` | PV, ennemis, cases de fuite, manques |
 
-En code : `Inks` (une seule liste). Pas de blanc pur ni de noir pur.
+En code : `Inks` (une seule liste). Un seul accent dominant par écran, le bleu ; l'or et l'améthyste restent rares.
 
 ## 3. Typographie
 
-- **Texte et boutons : Patrick Hand.** **Titres : Caveat Brush.** **Quêtes** : trois écritures selon l'auteur
-  (Marck Script, Patrick Hand, Caveat Brush). **Exo 2** prend le relais pour les signes absents (◆, →).
-  Toutes sous licence SIL OFL 1.1, voir `CREDITS.md`.
-- Taille courante : 18 à 23 px à 1600×900 ; jamais moins de 15 px (texte des cartes).
-- Sur le papier, la couleur d'un texte se règle par `label.Tint(...)`, **jamais par `Modulate`** : multiplier
-  de l'encre sombre par une couleur claire la rend illisible.
+- **Titre du jeu et grands titres d'écran : Exo 2**, gras, très espacé, lueur bleue.
+- **Titres de fenêtre : Caveat Brush** à lueur bleue. **Texte et boutons : Patrick Hand.** Exo 2 prend le relais
+  pour les signes absents (◆, →).
+- **Quêtes** : trois écritures selon l'auteur (Marck Script, Patrick Hand, Caveat Brush).
+- Toutes sous licence SIL OFL 1.1, voir `CREDITS.md`. Taille courante : 18 à 23 px à 1600×900, jamais moins de 15.
+- Couleur d'un texte : `label.Tint(...)`, pas `Modulate`.
 
 ## 4. Formes et composants
 
 `WindowDressing.Dress(fenêtre, Look)` habille toute fenêtre :
 
-- **Page** (menus) : feuille usée posée sur sa couverture de cuir cousue, coins de laiton rivetés, tache de
-  chope au hasard, deux pointes d'encre rouge autour du choix.
-- **Leather** (panneaux de jeu) : cuir cousu, texte crème.
-- **Note** (avis, propositions) : billet punaisé.
+- **Page** (menus) : feuille posée sur une couverture de cuir sombre cousue de bleu, ferrures d'acier à cristal,
+  deux pointes de lumière autour du choix.
+- **Panel** (panneaux de jeu) : la feuille seule.
+- **Note** (avis, propositions) : feuille scellée d'un cristal.
 
-Autres éléments :
+La lueur :
 
-- **Bouton** : trait de plume aux coins inégaux ; survolé, l'encre fonce et le papier s'éclaire ; choisi, il
-  est rempli d'encre.
-- **Bandeau de titre** : l'illustration devient un lavis d'encre (shader ; l'image d'origine reste intacte).
-- **Cartes** : vraies cartes de papier. **Cases d'objets** : cuir sombre.
-- **Illustrations** : leur fond bleu nuit est réchauffé à l'affichage (`WarmArt`), sauf pour la magie.
+- la déchirure luit doucement et respire ; deux traits de lumière se poursuivent autour de la feuille ;
+- la grille hexagonale affleure en filigrane là où ils passent.
 
-Deux thèmes, `isekai_theme.tres` (cuir, par défaut) et `notebook_theme.tres` (papier), sont fabriqués par
-`Tools/generer_themes.py` : modifier le script, pas les fichiers. Shader : `notebook.gdshader`, qui partage
-l'usure du papier avec le tableau de quêtes (`paper_look.gdshaderinc`).
+**Cartes** (`CardSheet`) : même parchemin, lueur bleue ; dorée pour un utilitaire de ceinture ou une carte
+choisie, améthyste pour un statut. Vive au survol, presque éteinte quand la carte est indisponible.
+
+**Illustrations** : leurs couleurs restent, leurs bords se fondent dans la feuille (`MenuBanner.Paint`).
+**Boutons** : trait fin aux coins inégaux ; survol : halo ; choisi : rempli de bleu.
+
+Le thème `isekai_theme.tres` est fabriqué par `Tools/generer_theme.py` : modifier le script, pas le fichier.
+Shader : `notebook.gdshader`, qui partage l'usure du papier avec le tableau de quêtes (`paper_look.gdshaderinc`).
+Le fond animé du menu principal est `Assets/UI/menu_background.gdshader`.
 
 ## 5. Mouvement
 
@@ -79,17 +82,17 @@ tout de suite.
 - **Cartes en main** :
   - éventail légèrement courbé ;
   - au survol : la carte se soulève et grossit (≈ ×1,25 en 0,08 s), ses voisines s'écartent ;
-  - au glisser : flèche courbe crème jusqu'à la cible ;
+  - au glisser : flèche courbe Halo jusqu'à la cible ;
   - jouée : elle file vers la barre d'actions ;
   - trop chère : grisée, petit tremblement si on insiste.
-- **Jauge d'XP** : fin trait ocre en bas de chaque carte. Elle se remplit en douceur en fin
+- **Jauge d'XP** : fin trait Bleu d'éveil en bas de chaque carte. Elle se remplit en douceur en fin
   de combat, et la carte éclate de lumière quand elle monte de niveau.
-- **Fantôme** : silhouette du héros couleur paille, translucide (≈ 50 %).
+- **Fantôme** : silhouette du héros en Bleu d'éveil, translucide.
 - **Barre d'actions** (bas) et **barre d'initiative** (haut) : vignettes encadrées.
 - **Impact** : arrêt sur image bref, tremblement de caméra, flash blanc de la cible. Chiffres de
-  dégâts en grosses lettres, qui jaillissent et retombent : blanc pour les dégâts, crème pour le
+  dégâts en grosses lettres, qui jaillissent et retombent : blanc pour les dégâts, Halo pour le
   bloc, vert pour le poison, or pour un coup parfait.
-- **QTE** (parade, esquive, enchaînement) : anneau crème qui se resserre sur la cible ; cercle
+- **QTE** (parade, esquive, enchaînement) : anneau Halo qui se resserre sur la cible ; cercle
   doré au moment parfait ; mention « PARFAIT » brève.
 
 ## 6. Le monde 3D
@@ -103,7 +106,7 @@ tout de suite.
 - Les créatures ordinaires gardent une couleur lisible de loin (slime vert, comme son portrait).
 - Palette commune dans `Tools/blender/atelier.py` (êtres et armes) et `generer_decor.py` (décor).
 - L'interface et les effets de jeu (sélection de case, portée, cases de fuite, intentions
-  ennemies) utilisent les teintes chaudes ci-dessus (paille, crème, sang) : le bleu au sol annonce toujours de la magie.
+  ennemies) utilisent la palette ci-dessus : ce qui est « système » se voit au premier coup d'œil.
 - Ambiance : lumière légèrement froide, brouillard bleuté au loin, ombres franches. Le combat
   assombrit légèrement le décor pour faire ressortir les fenêtres.
 - **Ton adulte (23/12/2026)** : couleurs désaturées, contrastes forts, brume, nuits vraiment sombres
@@ -116,7 +119,7 @@ tout de suite.
 
 ### 6.1 Contour des objets interactifs (23/12/2026, demandé par l'auteur)
 
-- Un trait souligne la silhouette de tout ce avec quoi on peut interagir : **Or** pour ce qui se ramasse, **Crème** pour les gens, le feu, les étals et les panneaux, **Sang** pour un monstre à portée d'attaque.
+- Un trait souligne la silhouette de tout ce avec quoi on peut interagir : **Or** pour ce qui se ramasse, **Halo** pour les gens, le feu, les étals et les panneaux, **Braise** pour un monstre à portée d'attaque.
 - **Fin** (2 px) à proximité ; **épais et animé** (4 px) sur l'objet que la touche « interagir » vise. Un seul objet (ou groupe) épais à la fois.
 - L'épaisseur est en pixels : la même de près et de loin. Plus loin que le contour, un losange Or signale les ressources.
 - Code : `Contour.cs` et `Assets/Shaders/contour.gdshader`.

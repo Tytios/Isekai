@@ -74,7 +74,7 @@ public partial class BagMenu : CanvasLayer
         Layer = 5;
         Visible = false;
 
-        var dim = new ColorRect { Color = new Color(0.035f, 0.022f, 0.014f, 0.6f) };
+        var dim = new ColorRect { Color = new Color(0.02f, 0.03f, 0.08f, 0.6f) };
         dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(dim);
 
@@ -130,7 +130,7 @@ public partial class BagMenu : CanvasLayer
         panel.AddChild(_detail);
         side.AddChild(panel);
 
-        _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart }.Tint(Inks.PageOchre);
+        _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart }.Tint(Inks.Gold);
         outer.AddChild(_message);
         var close = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         close.Pressed += Close;
@@ -356,7 +356,7 @@ public partial class BagMenu : CanvasLayer
 
         _detail.AddChild(row);
         Label facts = ItemText.Muted(kind);
-        facts.Tint(Inks.PageOchre);
+        facts.Tint(Inks.Gold);
         _detail.AddChild(facts);
         _detail.AddChild(ItemText.Muted(text));
     }

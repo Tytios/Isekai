@@ -52,7 +52,7 @@ public partial class DeathScreen : CanvasLayer
         var box = new VBoxContainer { CustomMinimumSize = new Vector2(760, 0) };
         box.AddThemeConstantOverride("separation", 14);
         center.AddChild(box);
-        _title = new Label { Text = "TU ES MORT", HorizontalAlignment = HorizontalAlignment.Center };
+        _title = new Label { Text = "TU ES MORT", ThemeTypeVariation = "TitleLabel", HorizontalAlignment = HorizontalAlignment.Center };
         _title.AddThemeFontSizeOverride("font_size", 104);
         _title.AddThemeColorOverride("font_color", new Color(1f, 0.302f, 0.369f));
         _title.AddThemeColorOverride("font_shadow_color", new Color(1f, 0.1f, 0.2f, 0.35f));

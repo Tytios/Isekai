@@ -33,20 +33,20 @@ public partial class HeroPreview : SubViewportContainer
             BackgroundMode = Environment.BGMode.Color,
             BackgroundColor = Colors.Transparent,
             AmbientLightSource = Environment.AmbientSource.Color,
-            AmbientLightColor = new Color(0.80f, 0.70f, 0.58f),
+            AmbientLightColor = new Color(0.45f, 0.55f, 0.8f),
             AmbientLightEnergy = 0.9f,
             TonemapMode = Environment.ToneMapper.Agx,
         };
         viewport.AddChild(new WorldEnvironment { Environment = environment });
-        // Lumière chaude de face, contre-jour doré : la silhouette se détache du papier.
+        // Lumière chaude de face, contre-jour bleu : la silhouette se détache de la nuit.
         viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-35f, 35f, 0f), LightEnergy = 2.2f, LightColor = new Color(1f, 0.9f, 0.78f) });
-        viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-20f, -150f, 0f), LightEnergy = 3f, LightColor = new Color(1f, 0.72f, 0.40f) });
+        viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-20f, -150f, 0f), LightEnergy = 3f, LightColor = new Color(0.25f, 0.66f, 1f) });
         viewport.AddChild(new Camera3D { Position = new Vector3(0f, 1.25f, 5.2f), RotationDegrees = new Vector3(-3.5f, 0f, 0f), Fov = 26f });
         viewport.AddChild(new MeshInstance3D
         {
             Mesh = new CylinderMesh { TopRadius = 0.62f, BottomRadius = 0.7f, Height = 0.08f, RadialSegments = 6 },
             Position = new Vector3(0f, -0.04f, 0f),
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.30f, 0.19f, 0.11f), Roughness = 0.9f },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.05f, 0.09f, 0.18f), EmissionEnabled = true, Emission = new Color(0.06f, 0.20f, 0.42f), Roughness = 0.6f },
         });
         _view = UnitView.Create(_visual, "Preview");
         viewport.AddChild(_view);

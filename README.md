@@ -116,7 +116,7 @@ Isekai/
 │                            preparer-modele.bat (allège un modèle de la plateforme IA), scripts dans blender/
 │                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; illustrer_creature.py : portrait et carte d'une créature ;
 │                            generer_mains.py et generer_gestes.py : bras, marteau, enclume, bandage) ;
-│                            generer_themes.py (les deux thèmes de l'interface, cuir et papier)
+│                            generer_theme.py (thème de l'interface)
 ├─ Docs/                    Documents de conception (game design, règles techniques, production)
 └─ CREDITS.md               Registre des ressources tierces et de leurs licences
 ```

@@ -40,7 +40,7 @@ public partial class JournalMenu : CanvasLayer
     {
         Layer = 5;
         Visible = false;
-        var dim = new ColorRect { Color = new Color(0.035f, 0.022f, 0.014f, 0.6f) };
+        var dim = new ColorRect { Color = new Color(0.02f, 0.03f, 0.08f, 0.6f) };
         dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(dim);
         var center = new CenterContainer();
@@ -128,7 +128,7 @@ public partial class JournalMenu : CanvasLayer
         column.AddChild(MakePaper(entry.Paper));
         column.AddChild(new TallyMarks(entry.Done, entry.Count, entry.Paper.Seed));
         string state = entry.Ready ? "REMPLIE : À RENDRE À LA GUILDE" : entry.Reveal.Length > 0 ? $"On t'a menti. {entry.Reveal}" : $"{entry.Done} sur {entry.Count}";
-        Label label = ItemText.Muted(state, PaperSize.X).Tint(entry.Ready ? Inks.PageGood : entry.Reveal.Length > 0 ? Inks.PageBad : Inks.PageFaded);
+        Label label = ItemText.Muted(state, PaperSize.X).Tint(entry.Ready ? Inks.Good : entry.Reveal.Length > 0 ? Inks.Ember : Inks.Faded);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         column.AddChild(label);
         if (!entry.Ready)
@@ -166,6 +166,8 @@ public partial class JournalMenu : CanvasLayer
         var place = new Control { CustomMinimumSize = PaperSize, MouseFilter = Control.MouseFilterEnum.Ignore };
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/notebook.gdshader") };
         material.SetShaderParameter("look", 2);
+        // Écrit par des gens : ce papier-là n'a rien de magique.
+        material.SetShaderParameter("awake", false);
         material.SetShaderParameter("bleed", bleed);
         material.SetShaderParameter("size_px", PaperSize);
         material.SetShaderParameter("sheet_scale", PaperSize.X / text.Size.X);
@@ -232,7 +234,7 @@ public partial class TallyMarks : Control
         {
             int inPack = i % 5;
             float lean = (((_seed + (i * 7)) % 5) - 2) * 0.9f;
-            Color color = i < _done ? Inks.PageBad : Inks.PageFaded with { A = 0.35f };
+            Color color = i < _done ? Inks.Halo : Inks.Faded with { A = 0.35f };
             float thickness = i < _done ? 3.2f : 2f;
             if (inPack == 4)
             {

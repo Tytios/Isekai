@@ -1,27 +1,19 @@
-"""Fabrique les deux thèmes de l'interface (charte graphique) :
+"""Fabrique le thème de l'interface (charte graphique) : Assets/UI/isekai_theme.tres.
 
- - Assets/UI/isekai_theme.tres   : le cuir. Panneaux de jeu, menu principal : texte crème sur cuir sombre.
- - Assets/UI/notebook_theme.tres : le papier. Fenêtres du carnet : encre brune sur vieille feuille.
-
-Même structure, deux palettes : changer une taille ici la change partout.
-Usage : python Tools/generer_themes.py   (puis ouvrir ou importer le projet)
+Encres lumineuses sur parchemin de nuit. Le fond des fenêtres et des cartes est dessiné par le shader
+notebook.gdshader (WindowDressing, CardSheet) ; ici, seulement les textes, les boutons et les marges.
+Usage : python Tools/generer_theme.py   (puis ouvrir ou importer le projet)
 """
 import os
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "Assets", "UI")
 
-LEATHER = dict(
-    text=(.93, .87, .75), muted=(.70, .60, .47), head=(.93, .76, .47), section=(.95, .78, .48), title=(.97, .90, .76), glow=(.10, .05, .02, .85),
-    btn=(.16, .105, .070, .92), btn_edge=(.52, .38, .22, .8), hover=(.27, .18, .11, .97), hover_edge=(.93, .76, .47, 1), hover_text=(1, .95, .84),
-    press=(.80, .61, .33, 1), press_edge=(.98, .87, .62, 1), press_text=(.13, .07, .03), off=(.12, .08, .055, .55), off_edge=(.4, .3, .2, .35),
-    panel=(.12, .078, .052, .90), edge=(.45, .32, .19, .7), row=(.17, .112, .075, .88), row_edge=(.62, .46, .27, .8), active=(.28, .19, .10, .92), active_edge=(.95, .76, .42, 1),
-    line=(.72, .54, .32, .6), tip=(.13, .085, .055, .97))
-PAPER = dict(
-    text=(.16, .095, .055), muted=(.38, .27, .17), head=(.45, .16, .08), section=(.45, .16, .08), title=(.17, .09, .05), glow=(.93, .84, .66, .75),
-    btn=(.97, .90, .74, .28), btn_edge=(.28, .17, .10, .75), hover=(.98, .84, .52, .62), hover_edge=(.28, .15, .07, 1), hover_text=(.12, .06, .03),
-    press=(.27, .155, .09, .96), press_edge=(.13, .07, .04, 1), press_text=(.98, .92, .78), off=(.60, .49, .34, .10), off_edge=(.35, .25, .16, .30),
-    panel=(.95, .87, .70, .35), edge=(.30, .19, .11, .45), row=(.36, .22, .10, .10), row_edge=(.30, .18, .10, .50), active=(.98, .80, .42, .45), active_edge=(.55, .26, .08, 1),
-    line=(.30, .18, .10, .55), tip=(.95, .88, .72, .98))
+NIGHT = dict(
+    text=(.863, .902, .949), muted=(.60, .67, .77), head=(.498, .816, 1), section=(1, .86, .60), title=(.93, .97, 1), glow=(.12, .45, .95, .60),
+    btn=(.045, .085, .175, .62), btn_edge=(.247, .663, 1, .50), hover=(.08, .19, .36, .88), hover_edge=(.498, .816, 1, 1), hover_text=(.90, .97, 1),
+    press=(.13, .37, .66, .92), press_edge=(.812, .937, 1, 1), press_text=(1, 1, 1), off=(.05, .08, .14, .35), off_edge=(.549, .608, .69, .25),
+    panel=(.045, .075, .145, .80), edge=(.247, .663, 1, .38), row=(.09, .16, .30, .42), row_edge=(.247, .663, 1, .45), active=(.24, .19, .10, .62), active_edge=(1, .784, .341, .9),
+    line=(.247, .663, 1, .60), tip=(.027, .05, .10, .96))
 
 
 def color(c):
@@ -52,13 +44,12 @@ def theme(p):
          '[ext_resource type="FontFile" path="res://Assets/Fonts/PatrickHand-Regular/PatrickHand-Regular.ttf" id="hand"]\n'
          '[ext_resource type="FontFile" path="res://Assets/Fonts/CaveatBrush-Regular/CaveatBrush-Regular.ttf" id="brush"]\n'
          '[ext_resource type="FontFile" path="res://Assets/Fonts/Exo2/Exo2-Variable.ttf" id="exo"]\n',
-         font("font_main", "hand"), font("font_wide", "hand", 1, .25), font("font_window", "brush", 2), font("font_title", "brush", 8)]
+         font("font_main", "hand"), font("font_wide", "hand", 1, .25), font("font_window", "brush", 2), '[sub_resource type="FontVariation" id="font_title"]\nbase_font = ExtResource("exo")\nvariation_opentype = {\n2003265652: 800\n}\nspacing_glyph = 18\n']
     b, r = (26, 9, 26, 10), (4, 7, 3, 6)
-    dark = (.05, .025, .01, .45)
-    s += [flat("button_normal", p["btn"], p["btn_edge"], b, (1, 1, 2, 2), r), flat("button_hover", p["hover"], p["hover_edge"], b, (2, 2, 2, 3), r, (dark, 5)),
-          flat("button_pressed", p["press"], p["press_edge"], b, (2, 2, 2, 2), r), flat("button_focus", p["btn"], p["hover_edge"], b, (2, 2, 2, 2), r, center=False),
+    s += [flat("button_normal", p["btn"], p["btn_edge"], b, (1, 1, 2, 2), r), flat("button_hover", p["hover"], p["hover_edge"], b, (2, 2, 2, 3), r, ((.247, .663, 1, .40), 10)),
+          flat("button_pressed", p["press"], p["press_edge"], b, (2, 2, 2, 2), r, ((.247, .663, 1, .50), 12)), flat("button_focus", p["btn"], p["hover_edge"], b, (2, 2, 2, 2), r, center=False),
           flat("button_disabled", p["off"], p["off_edge"], b, (1, 1, 1, 1), r), flat("panel_default", p["panel"], p["edge"], (16, 16, 16, 16)),
-          # Le fond des fenêtres (feuille, cuir) est dessiné par WindowDressing : ici, seulement les marges.
+          # Le fond des fenêtres (le parchemin) est dessiné par WindowDressing : ici, seulement les marges.
           '[sub_resource type="StyleBoxEmpty" id="system_window"]\ncontent_margin_left = 40.0\ncontent_margin_top = 28.0\ncontent_margin_right = 40.0\ncontent_margin_bottom = 32.0\n',
           flat("row", p["row"], p["row_edge"], (18, 11, 16, 11), (0, 0, 0, 1), (2, 6, 2, 4)), flat("row_active", p["active"], p["active_edge"], (18, 11, 16, 11), (3, 0, 0, 1), (2, 6, 2, 4)),
           '[sub_resource type="StyleBoxEmpty" id="section"]\ncontent_margin_left = 24.0\n', f'[sub_resource type="StyleBoxLine" id="separator"]\ncolor = {color(p["line"])}\nthickness = 1\n',
@@ -67,14 +58,12 @@ def theme(p):
     # Interrupteurs : plus bas que les boutons, pour que la page des options tienne dans l'écran.
     low = (26, 5, 26, 5)
     s += [flat("check_normal", p["btn"], p["btn_edge"], low, (1, 1, 2, 2), r), flat("check_hover", p["hover"], p["hover_edge"], low, (2, 2, 2, 3), r),
-          flat("slider", p["row"], p["edge"], (4, 4, 4, 4), (1, 1, 1, 1), (4, 4, 4, 4)), flat("slider_fill", (.72, .46, .16), (.40, .23, .09), (4, 4, 4, 4), (1, 1, 1, 1), (4, 4, 4, 4))]
-    # Cartes : de vraies cartes de papier, dans les deux thèmes. Cases d'objets : un fond de cuir.
-    c, cr = (12, 10, 12, 10), (6, 6, 6, 6)
-    s += [flat("card_normal", (.86, .76, .58), (.30, .19, .11), c, (2, 2, 2, 2), cr, ((0, 0, 0, .45), 6)), flat("card_hover", (.95, .86, .68), (.93, .70, .32), c, (3, 3, 3, 3), cr, ((.05, .02, 0, .6), 14)),
-          flat("card_pressed", (.98, .88, .66), (1, .80, .36), c, (3, 3, 3, 3), cr, ((1, .62, .18, .45), 16)), flat("card_disabled", (.52, .44, .33), (.24, .16, .10), c, (2, 2, 2, 2), cr),
-          flat("status_normal", (.66, .57, .62), (.36, .16, .36), c, (2, 2, 2, 2), cr, ((0, 0, 0, .45), 6)), flat("status_hover", (.75, .65, .71), (.62, .26, .60), c, (3, 3, 3, 3), cr, ((.05, 0, .05, .6), 14)),
-          flat("slot_normal", (.135, .088, .058), (.36, .24, .14), (5, 5, 5, 5), (2, 2, 2, 2), cr), flat("slot_hover", (.21, .14, .085), (.93, .72, .38), (5, 5, 5, 5), (2, 2, 2, 2), cr, (dark, 5)),
-          flat("slot_pressed", (.27, .17, .09), (1, .78, .36), (5, 5, 5, 5), (3, 3, 3, 3), cr, (dark, 6)), flat("slot_disabled", (.135, .088, .058, .45), (.36, .24, .14, .45), (5, 5, 5, 5), (1, 1, 1, 1), cr)]
+          flat("slider", p["row"], p["edge"], (4, 4, 4, 4), (1, 1, 1, 1), (4, 4, 4, 4)), flat("slider_fill", (.247, .663, 1, .9), (.498, .816, 1), (4, 4, 4, 4), (1, 1, 1, 1), (4, 4, 4, 4))]
+    # Cartes : leur parchemin est dessiné par CardSheet. Cases d'objets : un creux dans la feuille.
+    halo, five = (.247, .663, 1, .45), (5, 5, 5, 5)
+    s += ['[sub_resource type="StyleBoxEmpty" id="card"]\ncontent_margin_left = 12.0\ncontent_margin_top = 10.0\ncontent_margin_right = 12.0\ncontent_margin_bottom = 10.0\n',
+          flat("slot_normal", (.022, .040, .085, .85), (.247, .663, 1, .38), five, (1, 1, 1, 1), r), flat("slot_hover", (.06, .13, .26, .95), (.498, .816, 1), five, (2, 2, 2, 2), r, (halo, 9)),
+          flat("slot_pressed", (.17, .14, .09, .95), (1, .784, .341), five, (2, 2, 2, 2), r, ((1, .7, .25, .35), 9)), flat("slot_disabled", (.022, .040, .085, .40), (.247, .663, 1, .15), five, (1, 1, 1, 1), r)]
     s.append("[resource]\ndefault_font = SubResource(\"font_main\")\ndefault_font_size = 22")
 
     def put(kind, **values):
@@ -90,7 +79,8 @@ def theme(p):
     put("Button", colors__font_color=p["text"], colors__font_disabled_color=(*p["muted"], .6), colors__font_focus_color=p["text"], colors__font_hover_color=p["hover_text"],
         colors__font_hover_pressed_color=p["press_text"], colors__font_pressed_color=p["press_text"], font_sizes__font_size=21, fonts__font="font_wide",
         styles__disabled="button_disabled", styles__focus="button_focus", styles__hover="button_hover", styles__hover_pressed="button_pressed", styles__normal="button_normal", styles__pressed="button_pressed")
-    put("CheckButton", colors__font_pressed_color=p["text"], colors__font_hover_pressed_color=p["hover_text"], styles__hover_pressed="check_hover", styles__pressed="check_normal", styles__normal="check_normal", styles__hover="check_hover")
+    # Interrupteur éteint : son dessin d'origine est presque noir, on l'éclaircit pour le voir sur la nuit.
+    put("CheckButton", colors__button_checked_color=(.498, .816, 1), colors__button_unchecked_color=(3, 3.6, 4.6), colors__font_pressed_color=p["text"], colors__font_hover_pressed_color=p["hover_text"], styles__hover_pressed="check_hover", styles__pressed="check_normal", styles__normal="check_normal", styles__hover="check_hover")
     put("HSlider", styles__slider="slider", styles__grabber_area="slider_fill", styles__grabber_area_highlight="slider_fill")
     put("HSeparator", constants__separation=12, styles__separator="separator")
     put("VScrollBar", styles__grabber="scroll", styles__grabber_highlight="scroll_hover", styles__grabber_pressed="scroll_hover", styles__scroll="empty")
@@ -103,7 +93,7 @@ def theme(p):
     label("SectionLabel", p["section"], 21, "font_wide", styles__normal="section")
     halo = dict(colors__font_shadow_color=p["glow"], constants__shadow_offset_x=0, constants__shadow_offset_y=0)
     label("WindowTitle", p["title"], 44, "font_window", constants__shadow_outline_size=14, **halo)
-    label("TitleLabel", p["title"], 118, "font_title", constants__shadow_outline_size=20, **halo)
+    label("TitleLabel", (.812, .937, 1), 96, "font_title", constants__shadow_outline_size=20, **halo)
     put("Panel", styles__panel="panel_default")
     put("PanelContainer", styles__panel="panel_default")
     for kind, box in (("Row", "row"), ("ActiveRow", "row_active"), ("SystemWindow", "system_window")):
@@ -111,15 +101,12 @@ def theme(p):
         put(kind, styles__panel=box)
     put("TooltipPanel", styles__panel="tooltip")
     put("TooltipLabel", colors__font_color=p["text"])
-    ink, faint = (.16, .095, .055), (.30, .22, .15)
-    for kind, face in (("CardButton", ("card_disabled", "card_hover", "card_pressed", "card_normal")), ("StatusCardButton", ("card_disabled", "status_hover", "card_pressed", "status_normal")),
-                       ("SlotButton", ("slot_disabled", "slot_hover", "slot_pressed", "slot_normal"))):
+    for kind, face in (("CardButton", ("card",) * 4), ("StatusCardButton", ("card",) * 4), ("SlotButton", ("slot_disabled", "slot_hover", "slot_pressed", "slot_normal"))):
         s.append(f'{kind}/base_type = &"Button"')
-        put(kind, colors__font_color=ink, colors__font_hover_color=ink, colors__font_pressed_color=ink, colors__font_disabled_color=faint, font_sizes__font_size=16, fonts__font="font_main",
+        put(kind, colors__font_color=p["text"], colors__font_disabled_color=p["muted"], font_sizes__font_size=16, fonts__font="font_main",
             styles__disabled=face[0], styles__focus="empty", styles__hover=face[1], styles__hover_pressed=face[2], styles__normal=face[3], styles__pressed=face[2])
     return "\n".join(s) + "\n"
 
 
-for name, palette in (("isekai_theme", LEATHER), ("notebook_theme", PAPER)):
-    with open(os.path.join(ROOT, name + ".tres"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(theme(palette))
+with open(os.path.join(ROOT, "isekai_theme.tres"), "w", encoding="utf-8", newline="\n") as f:
+    f.write(theme(NIGHT))
