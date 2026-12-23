@@ -29,6 +29,9 @@ public sealed record AiProfile
     /// </summary>
     public bool PackTactics { get; init; }
 
+    /// <summary>Tireur ou mage : frappe de loin et s'écarte de ceux qui viennent au contact.</summary>
+    public bool KeepsDistance { get; init; }
+
     /// <summary>
     /// Mémoire (§9) : l'espèce a appris à se méfier des coups préparés. Même sans instinct, même
     /// en meute, le monstre sort de leur portée.

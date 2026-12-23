@@ -51,6 +51,12 @@ public sealed class CardDefinition
     /// <summary>Une fois jouée, la carte quitte le combat au lieu d'aller à la défausse.</summary>
     public bool ExhaustOnPlay { get; init; }
 
+    /// <summary>Magie : portée par la puissance magique (bâton, grimoire), pas par la lame qu'on tient.</summary>
+    public bool IsMagic { get; init; }
+
+    /// <summary>Chance de coup critique en plus, sur 100 (coup dans le dos…).</summary>
+    public int CritBonus { get; init; }
+
     /// <summary>Effets appliqués, dans l'ordre, quand la carte est jouée.</summary>
     public IReadOnlyList<ICardEffect> Effects { get; init; } = Array.Empty<ICardEffect>();
 

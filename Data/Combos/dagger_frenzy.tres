@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ComboResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Cards/dagger_stab.tres" id="r0"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_flurry.tres" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/ComboResource.cs" id="r2"]
+
+[resource]
+script = ExtResource("r2")
+Id = "dagger_frenzy"
+Name = "Frénésie"
+Description = "Piqûre puis Rafale sur la même cible : la lame ne s'arrête plus."
+Sequence = [ExtResource("r0"), ExtResource("r1")]
+Damage = 3
+PerfectDamage = 5
+UnlockLevel = 0
+Hidden = false
+AnimationName = "Melee_Dualwield_Attack_Stab"

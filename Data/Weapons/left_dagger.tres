@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/left_dagger.png" id="r0"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_twin.tres" id="r1"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_parry.tres" id="r2"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_stab.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Held/left_dagger.tres" id="r4"]
+[ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="r5"]
+
+[resource]
+script = ExtResource("r5")
+Icon = ExtResource("r0")
+Id = "left_dagger"
+Name = "Dague de main gauche"
+Description = "Une seconde lame dans la main gauche : deux cartes de plus, et davantage de coups critiques."
+Family = "dagger"
+Slot = 1
+TwoHanded = false
+Cards = [ExtResource("r1"), ExtResource("r2"), ExtResource("r3")]
+Combos = []
+Power = 0
+SpellPower = 0
+CritChance = 10
+BuyPrice = 35
+Look = ExtResource("r4")

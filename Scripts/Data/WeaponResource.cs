@@ -3,7 +3,7 @@ using Isekai.Simulation.Progression;
 
 namespace Isekai.Data;
 
-/// <summary>Une arme ou un bouclier (§7.1), éditable dans <c>Data/Weapons/*.tres</c>.</summary>
+/// <summary>Une arme ou un objet de main gauche (§7.1), éditable dans <c>Data/Weapons/*.tres</c>.</summary>
 [GlobalClass]
 public partial class WeaponResource : Resource
 {
@@ -38,6 +38,14 @@ public partial class WeaponResource : Resource
     /// <summary>Dégâts ajoutés à chaque attaque (négatif : mauvaise lame).</summary>
     [Export(PropertyHint.Range, "-5,10")]
     public int Power { get; set; }
+
+    /// <summary>Dégâts ajoutés à la magie : un bâton ou un grimoire la canalise.</summary>
+    [Export(PropertyHint.Range, "0,10")]
+    public int SpellPower { get; set; }
+
+    /// <summary>Chance de coup critique, sur 100 (élevée à la dague).</summary>
+    [Export(PropertyHint.Range, "0,60")]
+    public int CritChance { get; set; }
 
     /// <summary>Prix chez le marchand (0 : il n'en vend pas).</summary>
     [Export(PropertyHint.Range, "0,10000")]

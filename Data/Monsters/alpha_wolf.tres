@@ -68,3 +68,4 @@ WanderRadius = 1
 TerritoryRadius = 3
 Visual = SubResource("visual")
 Loot = [SubResource("loot_1"), SubResource("loot_2")]
+WildDistance = 14

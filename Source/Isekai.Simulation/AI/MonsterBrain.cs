@@ -227,8 +227,9 @@ public static class MonsterBrain
     private static int DirectDamage(CombatSession combat, Combatant self, CardDefinition card, Combatant enemy, bool moved)
         => card.Effects.Sum(effect => effect switch
         {
-            DamageEffect hit => combat.PreviewDamage(self, enemy, hit.Amount),
-            ChargeEffect charge when !moved && charge.Score(combat, self, enemy) > 0 => combat.PreviewDamage(self, enemy, charge.Amount),
+            DamageEffect hit => combat.PreviewDamage(self, enemy, hit.Amount, card) * hit.Hits,
+            AreaDamageEffect area => combat.PreviewDamage(self, enemy, area.Amount, card),
+            ChargeEffect charge when !moved && charge.Score(combat, self, enemy) > 0 => combat.PreviewDamage(self, enemy, charge.Amount, card),
             _ => 0,
         });
 
@@ -335,6 +336,13 @@ public static class MonsterBrain
     {
         if (card.Targeting != CardTargeting.Enemy)
         {
+            // Un tourbillon vaut ce qu'il toucherait depuis la case d'arrivée.
+            int swept = card.Effects.OfType<AreaDamageEffect>().Sum(area => area.ScoreFrom(combat, self, from, null, card)) * CardWeight;
+            if (swept > 0 || card.Effects.Any(e => e is AreaDamageEffect))
+            {
+                return new CardOption(swept, swept, null);
+            }
+
             // Parades et statuts : évalués sur place (le plan est refait après un déplacement).
             int own = moved ? 0 : Score(combat, self, card, null) * CardWeight;
             return new CardOption(own, own, null);
@@ -371,6 +379,13 @@ public static class MonsterBrain
         int distance = cell.DistanceTo(target.Position);
         // Inutile d'avancer plus près que la portée de ses attaques : à portée, il garde sa place.
         int value = -System.Math.Max(0, distance - ReachOf(combat, self)) * ClosenessWeight;
+        if (self.Ai is { KeepsDistance: true })
+        {
+            // Se faire coller, c'est perdre : il recule tant que ses attaques portent encore.
+            int nearestFoe = combat.EnemiesOf(self).Min(e => e.Position.DistanceTo(cell));
+            return value - (nearestFoe <= 1 ? 2 * ContactWeight : nearestFoe == 2 ? ContactWeight : 0);
+        }
+
         bool inPack = InPack(combat, self);
         if (distance != 1 || !(inPack || self.Ai is { SeeksContact: true }))
         {
@@ -469,7 +484,7 @@ public static class MonsterBrain
                 continue;
             }
 
-            int damage = combat.PreviewDamage(enemy, self, strike.Amount);
+            int damage = combat.PreviewDamage(enemy, self, strike.Amount, strike.Card);
             // Mourir sur place est pire que tout ce qu'une carte peut rapporter.
             danger += damage * CardWeight * (damage >= self.Hp + self.Block ? 10 : 1);
         }

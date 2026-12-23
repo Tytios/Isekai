@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/status_burn.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "status_burn"
+Name = "Brûlure"
+Description = "Statut. Tant qu'elle est en main, tu perds 1 PV au début de chaque tour et tes attaques coûtent 1 PD de plus. La jouer éteint les flammes."
+Kind = 2
+Family = ""
+Targeting = 1
+Cost = 1
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+EndsTurn = false
+ExhaustOnPlay = true
+Effects = []
+CritBonus = 0
+AnimationName = "Use_Item"
+DelayedAnimationName = ""
+Strike = 0
+InHandDamagePerTurn = 1
+InHandAttackCostBonus = 1

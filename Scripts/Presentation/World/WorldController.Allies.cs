@@ -82,7 +82,12 @@ public partial class WorldController
     }
 
     private Combatant NewAlly(PartyMember member, int id, HexCoord start, Dictionary<CardDefinition, CardResource> cardData)
-        => new(id, member.Data.Name, member.Data.Id, Team.Players, member.Data.Level, member.Data.MaxHp, member.Data.DecisionPoints, start, ToDeck(member.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), member.Data.ToAiProfile(), member.Hp);
+        => new(id, member.Data.Name, member.Data.Id, Team.Players, member.Data.Level, member.Data.MaxHp, member.Data.DecisionPoints, start, ToDeck(member.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), member.Data.ToAiProfile(), member.Hp)
+        {
+            WeaponPower = member.Data.Weapon?.Power ?? 0,
+            SpellPower = member.Data.Weapon?.SpellPower ?? 0,
+            CritChance = member.Data.Weapon?.CritChance ?? 0,
+        };
 
     /// <summary>Après le combat : blessures, morts, et retour des alliés sur leur dalle.</summary>
     private void ReturnAllies(List<(Combatant Combatant, WorldParty Party, PartyMember Member)> allies, CombatSession session)

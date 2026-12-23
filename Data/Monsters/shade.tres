@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/spectre.glb" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r2"]
+[ext_resource type="Resource" path="res://Data/Items/shade_essence.tres" id="r3"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r4"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/shade.png" id="r5"]
+[ext_resource type="Resource" path="res://Data/Cards/shade_touch.tres" id="r6"]
+[ext_resource type="Resource" path="res://Data/Cards/shade_wail.tres" id="r7"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r8"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Model = ExtResource("r0")
+Scale = 0.78
+AnimationSources = [ExtResource("r1")]
+IdleAnimation = "Idle_Calm"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.4
+Voice = "shade"
+ImpactColor = Color(0.6, 0.42, 1, 1)
+Body = 4
+SoundPitch = 1.0
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r4")
+Item = ExtResource("r3")
+Chance = 0.8
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r8")
+PluralName = "Spectres"
+Id = "shade"
+Name = "Spectre"
+Portrait = ExtResource("r5")
+Level = 5
+MaxHp = 20
+DecisionPoints = 10
+Deck = [ExtResource("r6"), ExtResource("r7")]
+StatusPreference = 2
+SightRange = 14.0
+SightHalfAngle = 90.0
+HearingRange = 7.0
+ChaseSpeed = 4.8
+Memory = 6.0
+AvoidLevelGap = 99
+WanderRadius = 2
+CritChance = 10
+WildDistance = 16
+Visual = SubResource("s0")
+Loot = [SubResource("s1")]

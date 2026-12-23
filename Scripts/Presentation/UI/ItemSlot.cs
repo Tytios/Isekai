@@ -114,7 +114,9 @@ public static class ItemText
 
     public static string Weapon(WeaponResource weapon)
         => $"{(weapon.Slot == EquipSlot.OffHand ? "MAIN GAUCHE" : weapon.TwoHanded ? "ARME À DEUX MAINS" : "ARME")}  ·  {weapon.Cards.Count} cartes"
-            + (weapon.Power != 0 ? $"  ·  Dégâts {weapon.Power:+0;-0}" : string.Empty);
+            + (weapon.Power != 0 ? $"  ·  Dégâts {weapon.Power:+0;-0}" : string.Empty)
+            + (weapon.SpellPower != 0 ? $"  ·  Magie {weapon.SpellPower:+0;-0}" : string.Empty)
+            + (weapon.CritChance != 0 ? $"  ·  Critique {weapon.CritChance} %" : string.Empty);
 
     public static string Profession(Profession profession) => profession switch
     {

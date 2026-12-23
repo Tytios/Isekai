@@ -1286,8 +1286,15 @@ public partial class CombatController : Node
         MonsterIntent intent = MonsterBrain.Intent(_session, enemy);
         Texture2D? art = intent.Card is { } card && _cardData.TryGetValue(card, out CardResource? data) ? data.Illustration : null;
         string name = intent.Card?.Name.ToUpperInvariant() ?? string.Empty;
-        int damage = intent.Card?.Effects.OfType<DamageEffect>().Sum(d => d.Amount) ?? 0;
-        string damageText = damage > 0 && intent.Target is { } target ? $" · {_session.PreviewDamage(enemy, target, damage)} DÉGÂTS" : string.Empty;
+        // Un tourbillon n'a pas de cible désignée : on annonce ce que risque le héros.
+        Combatant target = intent.Target ?? _hero;
+        int damage = intent.Card?.Effects.Sum(e => e switch
+        {
+            DamageEffect d => _session.PreviewDamage(enemy, target, d.Amount, intent.Card) * d.Hits,
+            AreaDamageEffect a => _session.PreviewDamage(enemy, target, a.Amount, intent.Card),
+            _ => 0,
+        }) ?? 0;
+        string damageText = damage > 0 ? $" · {damage} DÉGÂTS" : string.Empty;
 
         return intent.Kind switch
         {
@@ -1453,7 +1460,9 @@ public partial class CombatController : Node
                 PlayStrike(e.Card, view);
             }
 
-            return view.PlayAction(AnimationOf(e.Card, delayed: false), 0.5f);
+            return e.Card.Kind == CardKind.Attack && e.Target is { } target && !Adjacent(view, _views[target])
+                ? Shoot(e.Card, view, _views[target])
+                : view.PlayAction(AnimationOf(e.Card, delayed: false), 0.5f);
         });
 
         _subscriptions.Add(_session.Events.Subscribe<DamageDealtEvent>(e =>
@@ -1465,7 +1474,7 @@ public partial class CombatController : Node
                 _killer = e.Source;
             }
 
-            bool heavy = _nextHitHeavy || hpAfter <= 0;
+            bool heavy = _nextHitHeavy || e.Critical || hpAfter <= 0;
             bool finisher = hpAfter <= 0 && EndsFight(e.Target);
             _nextHitHeavy = false;
             _pending.Enqueue(async () =>
@@ -1475,8 +1484,14 @@ public partial class CombatController : Node
                 {
                     ImpactProfile impact = ImpactFeel.Of(e.Damage, e.Target.MaxHp, heavy, Feel);
                     view.PlayImpact(_views[e.Source].GlobalPosition, impact.Severity);
-                    view.PopNumber(e.Damage.ToString(System.Globalization.CultureInfo.InvariantCulture), HitColor, impact.TextScale);
-                    Game.Instance.Audio.PlayImpact(_strike, view.Visual.Body, impact.Severity, heavy, critical: false, view.Visual.SoundPitch);
+                    string number = e.Damage.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    view.PopNumber(e.Critical ? $"{number} !" : number, e.Critical ? GoldColor : HitColor, impact.TextScale * (e.Critical ? 1.35f : 1f));
+                    if (e.Critical)
+                    {
+                        view.ShowFloatingText("CRITIQUE", GoldColor);
+                    }
+
+                    Game.Instance.Audio.PlayImpact(_strike, view.Visual.Body, impact.Severity, heavy, e.Critical, view.Visual.SoundPitch);
                     if (hpAfter > 0)
                     {
                         Game.Instance.Audio.PlayVoice(view.Visual.Voice, VoiceCue.Hurt, -3f + (4f * impact.Severity), view.Visual.SoundPitch);
@@ -1677,7 +1692,7 @@ public partial class CombatController : Node
             && decision.Target == _hero
             && attacker.Team != _hero.Team
             && decision.Card is { } card
-            && card.Definition.Effects.OfType<DamageEffect>().Any()
+            && card.Definition.Effects.Any(e => e is DamageEffect or AreaDamageEffect)
             && !card.Definition.Effects.OfType<ChargeEffect>().Any();
 
     /// <summary>

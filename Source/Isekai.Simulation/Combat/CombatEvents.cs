@@ -18,7 +18,7 @@ public readonly record struct CombatantMovedEvent(Combatant Combatant, IReadOnly
 public readonly record struct CardPlayedEvent(Combatant Source, CardDefinition Card, Combatant? Target);
 
 /// <summary>Des dégâts ont été infligés.</summary>
-public readonly record struct DamageDealtEvent(Combatant Source, Combatant Target, int Damage, int Blocked);
+public readonly record struct DamageDealtEvent(Combatant Source, Combatant Target, int Damage, int Blocked, bool Critical = false);
 
 /// <summary>Un combattant a gagné de la parade.</summary>
 public readonly record struct BlockGainedEvent(Combatant Combatant, int Amount);

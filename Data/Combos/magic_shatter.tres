@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ComboResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Cards/magic_frost.tres" id="r0"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_bolt.tres" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/ComboResource.cs" id="r2"]
+
+[resource]
+script = ExtResource("r2")
+Id = "magic_shatter"
+Name = "Fracas de givre"
+Description = "Éclat de givre puis Trait arcanique sur la même cible : la glace éclate."
+Sequence = [ExtResource("r0"), ExtResource("r1")]
+Damage = 3
+PerfectDamage = 5
+UnlockLevel = 0
+Hidden = false
+AnimationName = "Ranged_Magic_Spellcasting"

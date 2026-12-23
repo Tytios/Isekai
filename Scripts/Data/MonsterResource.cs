@@ -39,6 +39,14 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.Range, "1,30")]
     public int DecisionPoints { get; set; } = 8;
 
+    /// <summary>Dégâts retirés à chaque coup reçu (roche, armure).</summary>
+    [Export(PropertyHint.Range, "0,10")]
+    public int Armor { get; set; }
+
+    /// <summary>Chance de coup critique, sur 100.</summary>
+    [Export(PropertyHint.Range, "0,60")]
+    public int CritChance { get; set; }
+
     [Export]
     public Godot.Collections.Array<CardResource> Deck { get; set; } = new();
 
@@ -46,6 +54,10 @@ public partial class MonsterResource : Resource
     [ExportGroup("Comportement")]
     [Export(PropertyHint.Range, "0,1,0.05")]
     public float FleeHealthRatio { get; set; }
+
+    /// <summary>Tireur ou lanceur de sorts : garde ses distances.</summary>
+    [Export]
+    public bool KeepsDistance { get; set; }
 
     /// <summary>Goût pour les cartes de statut (le slime adore cracher).</summary>
     [Export(PropertyHint.Range, "0,30")]
@@ -99,6 +111,17 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.Range, "0,10")]
     public int WanderRadius { get; set; } = 2;
 
+    /// <summary>Distance du point de départ (en dalles) à partir de laquelle on le croise dans les terres sauvages.</summary>
+    [Export(PropertyHint.Range, "0,60")]
+    public int WildDistance { get; set; }
+
+    /// <summary>Espèce qui partage son repaire (les gobelins autour de leur chef).</summary>
+    [Export]
+    public Resource? Companion { get; set; }
+
+    [Export(PropertyHint.Range, "0,4")]
+    public int CompanionCount { get; set; }
+
     /// <summary>Carte de compétence rare que le monstre peut lâcher en mourant (§7.1).</summary>
     [ExportGroup("Butin")]
     [Export]
@@ -138,6 +161,7 @@ public partial class MonsterResource : Resource
         StatusPreference = StatusPreference,
         SeeksContact = SeeksContact,
         Instinct = Instinct,
+        KeepsDistance = KeepsDistance,
         PackTactics = PackTactics,
     };
 }

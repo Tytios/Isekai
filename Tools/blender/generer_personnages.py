@@ -265,7 +265,7 @@ def head(m, s):
         m.loft([(1.985, .070, .066, 0, -.020, w), (2.045, .072, .086, 0, -.028, w), (2.105, .090, .106, 0, -.012, w), (2.150, .092, .108, 0, -.006, w)], s["masque"], square=.9, caps=(False, False), phase=0)
         m.spike((0, -.110, 2.140), (0, -.150, 2.112), .022, s["masque"], w)
     pivot = Vector((0, .006, 2.0))
-    m.since(start, lambda p: pivot + (p - pivot) * 1.03)
+    m.since(start, lambda p: pivot + (p - pivot) * s.get("tete", 1.03))
 
 
 def cap(m, mat, w, front=True):
@@ -622,4 +622,5 @@ def main():
     print(f"PERSONNAGE : personnages_animations.glb ({len(actions)} animations)")
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -41,6 +41,9 @@ public sealed class Combatant
         BaseDecisionPoints = source.BaseDecisionPoints;
         DecisionPoints = source.DecisionPoints;
         Power = source.Power;
+        WeaponPower = source.WeaponPower;
+        SpellPower = source.SpellPower;
+        CritChance = source.CritChance;
         Armor = source.Armor;
         FreeSteps = source.FreeSteps;
         KeptDecisionPoints = source.KeptDecisionPoints;
@@ -87,8 +90,17 @@ public sealed class Combatant
     /// <summary>PD reçus au début de chaque tour, avant le moral.</summary>
     public int BaseDecisionPoints { get; }
 
-    /// <summary>Dégâts ajoutés à chaque attaque (arme et tenue ; négatif pour une mauvaise lame).</summary>
+    /// <summary>Dégâts ajoutés à chaque attaque, magie comprise (tenue).</summary>
     public int Power { get; init; }
+
+    /// <summary>Dégâts ajoutés aux attaques d'arme (négatif pour une mauvaise lame).</summary>
+    public int WeaponPower { get; init; }
+
+    /// <summary>Dégâts ajoutés à la magie : le bâton la canalise ; sans lui, elle reste possible mais plus faible.</summary>
+    public int SpellPower { get; init; }
+
+    /// <summary>Chance de coup critique, sur 100 (elle dépend de l'arme : élevée à la dague).</summary>
+    public int CritChance { get; init; }
 
     /// <summary>Dégâts retirés à chaque coup reçu (tenue).</summary>
     public int Armor { get; init; }

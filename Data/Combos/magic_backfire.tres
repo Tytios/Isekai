@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ComboResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Cards/magic_fireball.tres" id="r0"]
+[ext_resource type="Resource" path="res://Data/Cards/staff_strike.tres" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/ComboResource.cs" id="r2"]
+
+[resource]
+script = ExtResource("r2")
+Id = "magic_backfire"
+Name = "Retour de flamme"
+Description = "Boule de feu puis Coup de bâton : l'embout encore brûlant frappe."
+Sequence = [ExtResource("r0"), ExtResource("r1")]
+Damage = 3
+PerfectDamage = 6
+UnlockCard = ExtResource("r0")
+UnlockLevel = 2
+Hidden = false
+AnimationName = "Melee_2H_Attack_Spin"

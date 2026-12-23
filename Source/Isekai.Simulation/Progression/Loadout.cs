@@ -10,7 +10,7 @@ public enum EquipSlot
     /// <summary>Arme principale (épée, arc…).</summary>
     MainHand,
 
-    /// <summary>Main secondaire (bouclier…).</summary>
+    /// <summary>Main secondaire : bouclier, dague de main gauche, grimoire…</summary>
     OffHand,
 }
 
@@ -46,6 +46,12 @@ public sealed record WeaponDefinition(string Id, string Name, string Family, Equ
 /// </remarks>
 public sealed class Loadout
 {
+    /// <summary>
+    /// La magie s'apprend et ne dépend d'aucun objet : un épéiste peut lancer un sort. Le bâton ou le
+    /// grimoire la <b>canalisent</b> (<see cref="Combat.Combatant.SpellPower"/>) : ils la rendent plus forte.
+    /// </summary>
+    public const string MagicFamily = "magic";
+
     /// <summary>Cartes de l'arme principale gardées dans le deck quand on porte un bouclier.</summary>
     public const int MainHandCardsWithOffHand = 3;
 
@@ -155,7 +161,7 @@ public sealed class Loadout
         }
 
         IReadOnlySet<string> equipped = EquippedFamilies;
-        return family.Split('+').Any(part => !equipped.Contains(part));
+        return family.Split('+').Any(part => part != MagicFamily && !equipped.Contains(part));
     }
 
     /// <summary>
@@ -193,7 +199,8 @@ public sealed class Loadout
             return false;
         }
 
-        if (OffHand is null || MainHand is null || family != MainHand.Family)
+        // Deux objets de la même famille (une dague dans chaque main) : rien à partager.
+        if (OffHand is null || MainHand is null || family != MainHand.Family || OffHand.Family == MainHand.Family)
         {
             return true;
         }

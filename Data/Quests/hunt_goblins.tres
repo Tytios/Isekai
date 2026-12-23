@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Monsters/goblin.tres" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r1"]
+
+[resource]
+script = ExtResource("r1")
+Id = "hunt_goblins"
+Title = "Oreilles pointues"
+Description = "Des gobelins pillent les greniers la nuit. Chasse-en trois avant qu'ils n'appellent leur chef."
+Kind = 0
+Monster = ExtResource("r0")
+Count = 3
+MinRank = 1
+RewardGold = 40
+RewardXp = 50
+RankPoints = 20
+RenewSeconds = 480.0

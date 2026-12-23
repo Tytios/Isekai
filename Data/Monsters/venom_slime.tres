@@ -53,3 +53,4 @@ AvoidLevelGap = 7
 WanderRadius = 2
 Visual = SubResource("visual")
 Loot = [SubResource("loot_1")]
+WildDistance = 6

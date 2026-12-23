@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/gobelin.glb" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r1"]
+[ext_resource type="Resource" path="res://Data/Held/dagger.tres" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r3"]
+[ext_resource type="Resource" path="res://Data/Items/stolen_trinket.tres" id="r4"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r5"]
+[ext_resource type="Resource" path="res://Data/Items/old_coin.tres" id="r6"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/goblin.png" id="r7"]
+[ext_resource type="Resource" path="res://Data/Cards/goblin_stab.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Cards/goblin_stones.tres" id="r9"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r10"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r3")
+Model = ExtResource("r0")
+Scale = 0.52
+AnimationSources = [ExtResource("r1")]
+IdleAnimation = "Idle_Calm"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+IdleVariants = PackedStringArray("Idle_Thinking")
+Weapon = ExtResource("r2")
+LabelHeight = 1.75
+Voice = "goblin"
+ImpactColor = Color(0.7, 0.9, 0.45, 1)
+Body = 0
+SoundPitch = 1.1
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r5")
+Item = ExtResource("r4")
+Chance = 0.25
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r5")
+Item = ExtResource("r6")
+Chance = 0.6
+Min = 1
+Max = 3
+
+[resource]
+script = ExtResource("r10")
+PluralName = "Gobelins éclaireurs"
+Id = "goblin"
+Name = "Gobelin éclaireur"
+Portrait = ExtResource("r7")
+Level = 2
+MaxHp = 13
+DecisionPoints = 10
+Deck = [ExtResource("r8"), ExtResource("r9")]
+FleeHealthRatio = 0.3
+PackTactics = true
+SightRange = 13.0
+SightHalfAngle = 70.0
+HearingRange = 5.0
+ChaseSpeed = 5.6
+Memory = 4.0
+AvoidLevelGap = 5
+WanderRadius = 2
+WildDistance = 0
+CritChance = 8
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2")]

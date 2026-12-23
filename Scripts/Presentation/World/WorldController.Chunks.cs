@@ -49,7 +49,7 @@ public partial class WorldController
         }
 
         Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || c.DistanceTo(HexCoord.Zero) <= 1 || VillageCells().Contains(c));
-        _wildSpecies.AddRange(Spawns.Select(s => s.Monster).OfType<MonsterResource>().Where(m => m.Visual is not null).Distinct().OrderBy(m => m.Id, System.StringComparer.Ordinal));
+        _wildSpecies.AddRange(Bestiary.Where(m => m.Visual is not null).OrderBy(m => m.Id, System.StringComparer.Ordinal));
     }
 
     /// <summary>Chemins de terre : du départ au camp, au village, et du village vers les terres sauvages.</summary>
@@ -122,23 +122,25 @@ public partial class WorldController
             GrowChunk(fresh);
             foreach (GeneratedLair lair in _world.LairsIn(fresh, _wildSpecies.Count))
             {
-                _lairBonus[lair.Cell] = lair.LevelBonus;
-                MonsterResource data = _wildSpecies[lair.Species];
-                _activeLairs[lair.Cell] = data;
-                bool present = _monsters.Any(m => m.Home == lair.Cell) || _monsterRespawns.Any(r => r.Home == lair.Cell);
-                if (present || lair.Cell == _heroCell)
+                // Les espèces redoutables ne vivent que loin du point de départ.
+                int distance = lair.Cell.DistanceTo(HexCoord.Zero);
+                List<MonsterResource> locals = _wildSpecies.Where(m => m.WildDistance <= distance).ToList();
+                if (locals.Count == 0)
                 {
                     continue;
                 }
 
-                // Repaire vidé par le héros (avant une sauvegarde) : il se repeuplera plus tard.
-                if (_defeatedSpawns.Contains(Isekai.Simulation.Saves.SaveCodec.SpawnKey(data.Id, lair.Cell)))
+                MonsterResource data = locals[lair.Species % locals.Count];
+                Populate(data, lair.Cell, lair.LevelBonus);
+                if (data.Companion is MonsterResource companion)
                 {
-                    _monsterRespawns.Add((data, lair.Cell, _time + System.Math.Max(0, HeroKillRespawnDelay - _catchUpSeconds)));
-                }
-                else
-                {
-                    SpawnMonster(data, lair.Cell);
+                    // Toujours dans le même chunk : ils arrivent et repartent ensemble.
+                    foreach (HexCoord cell in HexCoord.Range(lair.Cell, 1)
+                        .Where(c => c != lair.Cell && ChunkCoord.Of(c, ChunkSize) == fresh && IsLand(c) && !_activeLairs.ContainsKey(c))
+                        .Take(data.CompanionCount))
+                    {
+                        Populate(companion, cell, lair.LevelBonus);
+                    }
                 }
             }
         }
@@ -153,13 +155,38 @@ public partial class WorldController
         return true;
     }
 
+    /// <summary>Peuple un repaire sauvage, sauf s'il l'est déjà ou si le héros vient de le vider.</summary>
+    private void Populate(MonsterResource data, HexCoord cell, int levelBonus)
+    {
+        _lairBonus[cell] = levelBonus;
+        _activeLairs[cell] = data;
+        if (cell == _heroCell || _monsters.Any(m => m.Home == cell) || _monsterRespawns.Any(r => r.Home == cell))
+        {
+            return;
+        }
+
+        // Vidé par le héros (avant une sauvegarde) : il se repeuplera plus tard.
+        if (_defeatedSpawns.Contains(Isekai.Simulation.Saves.SaveCodec.SpawnKey(data.Id, cell)))
+        {
+            _monsterRespawns.Add((data, cell, _time + System.Math.Max(0, HeroKillRespawnDelay - _catchUpSeconds)));
+        }
+        else
+        {
+            SpawnMonster(data, cell);
+        }
+    }
+
+    /// <summary>Toutes les espèces connues : le bestiaire du catalogue et celles placées à la main.</summary>
+    private IEnumerable<MonsterResource> Bestiary
+        => Catalog.Monsters.Concat(Spawns.Select(s => s.Monster).OfType<MonsterResource>()).Distinct();
+
     private static string ChunkName(ChunkCoord chunk) => $"Chunk_{chunk.X}_{chunk.Y}".Replace('-', 'm');
 
     /// <summary>Espèce du repaire : celle d'origine, ou celle vers laquelle son vétéran a évolué.</summary>
     private MonsterResource LairSpecies(MonsterResource data, HexCoord home)
     {
         string? evolved = _veterans.Of(LairKey(home))?.EvolvedInto;
-        return evolved is null ? data : _wildSpecies.Concat(Spawns.Select(s => s.Monster).OfType<MonsterResource>()).FirstOrDefault(m => m.Id == evolved) ?? data;
+        return evolved is null ? data : Bestiary.FirstOrDefault(m => m.Id == evolved) ?? data;
     }
 
     private static string LairKey(HexCoord home) => $"{home.Q},{home.R}";

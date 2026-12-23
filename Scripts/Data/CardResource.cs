@@ -65,6 +65,10 @@ public partial class CardResource : Resource
     [Export]
     public Godot.Collections.Array<CardEffectResource> Effects { get; set; } = new();
 
+    /// <summary>Chance de coup critique en plus, sur 100 (coup dans le dos).</summary>
+    [Export(PropertyHint.Range, "0,100")]
+    public int CritBonus { get; set; }
+
     [ExportGroup("Statut en main")]
     [Export(PropertyHint.Range, "1,4")]
     public int InHandMoveCostMultiplier { get; set; } = 1;
@@ -92,6 +96,7 @@ public partial class CardResource : Resource
         "axe" => Isekai.Core.StrikeSound.Axe,
         "staff" => Isekai.Core.StrikeSound.Staff,
         "bow" => Isekai.Core.StrikeSound.Arrow,
+        "magic" => Isekai.Core.StrikeSound.Arcane,
         _ => Isekai.Core.StrikeSound.Fist,
     };
 
@@ -187,6 +192,8 @@ public partial class CardResource : Resource
         RequiresLineOfSight = RequiresLineOfSight,
         EndsTurn = EndsTurn,
         ExhaustOnPlay = ExhaustOnPlay,
+        IsMagic = Family.Split('+').Contains(Isekai.Simulation.Progression.Loadout.MagicFamily),
+        CritBonus = CritBonus,
         Effects = Effects.Select(e => e.ToEffect(level)).ToArray(),
         InHandMoveCostMultiplier = InHandMoveCostMultiplier,
         InHandAttackCostBonus = InHandAttackCostBonus,

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/status_chill.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "status_chill"
+Name = "Engourdissement"
+Description = "Statut. Tant qu'elle est en main, se déplacer coûte 2× plus cher. La jouer la retire du combat."
+Kind = 2
+Family = ""
+Targeting = 1
+Cost = 2
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+EndsTurn = false
+ExhaustOnPlay = true
+Effects = []
+CritBonus = 0
+AnimationName = "Use_Item"
+DelayedAnimationName = ""
+Strike = 0
+InHandMoveCostMultiplier = 2

@@ -250,6 +250,12 @@ public partial class WorldController : Node3D
             }
 
             var cell = new HexCoord(spawn.Cell.X, spawn.Cell.Y);
+            if (!IsLand(cell))
+            {
+                Log.Error(LogCategory, $"{spawn.Monster.Name} placé dans l'eau, en {cell}.");
+                continue;
+            }
+
             _activeLairs[cell] = spawn.Monster;
             if (_defeatedSpawns.Contains(SaveCodec.SpawnKey(spawn.Monster.Id, cell)))
             {
@@ -508,7 +514,7 @@ public partial class WorldController : Node3D
         _progress = new HeroProgress(Progression.ToRules(), Hero.Level, Hero.Weapons.SelectMany(w => w.Cards).Select(c => c.Id), Hero.Deck.Select(c => c.Id));
 
         // Cartes de compétence rares que lâchent les monstres de la zone (§7.1).
-        foreach (MonsterResource monster in Spawns.Select(s => s.Monster).OfType<MonsterResource>().Distinct())
+        foreach (MonsterResource monster in Bestiary)
         {
             if (monster.SkillCard is { } skill)
             {
@@ -960,7 +966,10 @@ public partial class WorldController : Node3D
         {
             KeptDecisionPoints = KeptDecisionPoints,
             Combos = combos.Select(c => c.ToDefinition()).ToArray(),
-            Power = _outfit.Stats.Power + HeldPower,
+            Power = _outfit.Stats.Power,
+            WeaponPower = Held.Sum(w => w.Power),
+            SpellPower = Held.Sum(w => w.SpellPower),
+            CritChance = Held.Sum(w => w.CritChance),
             Armor = _outfit.Stats.Armor,
         };
         hero.Cards.SetBelt(BeltCards(cardData));
@@ -975,7 +984,7 @@ public partial class WorldController : Node3D
         foreach ((WorldMonster monster, HexCoord start) in fighters.Zip(monsterStarts))
         {
             bool isLeader = leader == id - 1;
-            var combatant = new Combatant(id++, isLeader ? $"{monster.DisplayName} (chef)" : monster.DisplayName, monster.Data.Id, Team.Monsters, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), combatRandom, _memory.Apply(monster.Data.Id, monster.Data.ToAiProfile()), monster.Hp) { IsLeader = isLeader };
+            var combatant = new Combatant(id++, isLeader ? $"{monster.DisplayName} (chef)" : monster.DisplayName, monster.Data.Id, Team.Monsters, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), combatRandom, _memory.Apply(monster.Data.Id, monster.Data.ToAiProfile()), monster.Hp) { IsLeader = isLeader, Armor = monster.Data.Armor, CritChance = monster.Data.CritChance };
             monster.IsMoving = false;
             views[combatant] = monster.View;
             if (monster.Data.Portrait is { } portrait)
@@ -1395,7 +1404,7 @@ public partial class WorldController : Node3D
         => string.Join("\n", species.Distinct().Select(id => $"{MonsterDisplayName(id)} : l'espèce a appris à se méfier de tes coups préparés, et les esquivera désormais."));
 
     private string MonsterDisplayName(string id)
-        => Spawns.Select(s => s.Monster).FirstOrDefault(m => m?.Id == id)?.Name ?? id;
+        => Bestiary.FirstOrDefault(m => m.Id == id)?.Name ?? id;
 
     private string CardName(string id) => _cardsById.TryGetValue(id, out CardResource? card) ? card.Name : id;
 

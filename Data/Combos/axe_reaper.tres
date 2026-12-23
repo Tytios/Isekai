@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ComboResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Cards/axe_cleave.tres" id="r0"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_chop.tres" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/ComboResource.cs" id="r2"]
+
+[resource]
+script = ExtResource("r2")
+Id = "axe_reaper"
+Name = "Moisson"
+Description = "Fauchage puis Coup de hache sur la même cible : le retour de lame emporte tout."
+Sequence = [ExtResource("r0"), ExtResource("r1")]
+Damage = 4
+PerfectDamage = 7
+UnlockLevel = 0
+Hidden = false
+AnimationName = "Melee_2H_Attack_Spin"

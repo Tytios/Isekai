@@ -30,6 +30,14 @@ public partial class AdventurerResource : Resource
     [Export]
     public Godot.Collections.Array<CardResource> Deck { get; set; } = new();
 
+    /// <summary>Son arme : puissance, magie et coups critiques (l'apparence est dans <see cref="Visual"/>).</summary>
+    [Export]
+    public WeaponResource? Weapon { get; set; }
+
+    /// <summary>Se bat de loin et recule quand on l'approche (mage, rôdeur).</summary>
+    [Export]
+    public bool KeepsDistance { get; set; }
+
     /// <summary>Sous cette part de PV, l'aventurier quitte le combat (0 = jamais).</summary>
     [Export(PropertyHint.Range, "0,1,0.05")]
     public float FleeHealthRatio { get; set; } = 0.2f;
@@ -42,5 +50,5 @@ public partial class AdventurerResource : Resource
     [Export]
     public UnitVisualResource? Visual { get; set; }
 
-    public AiProfile ToAiProfile() => new() { FleeHealthRatio = FleeHealthRatio };
+    public AiProfile ToAiProfile() => new() { FleeHealthRatio = FleeHealthRatio, KeepsDistance = KeepsDistance, SeeksContact = !KeepsDistance };
 }

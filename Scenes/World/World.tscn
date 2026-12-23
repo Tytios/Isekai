@@ -34,6 +34,63 @@
 [ext_resource type="Resource" path="res://Data/atmosphere.tres" id="29_atmosphere"]
 [ext_resource type="Resource" path="res://Data/catalog.tres" id="31_catalog"]
 [ext_resource type="Resource" path="res://Data/Items/rare_recipe.tres" id="32_recipe"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin.tres" id="m_goblin"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_shaman.tres" id="m_goblin_shaman"]
+[ext_resource type="Resource" path="res://Data/Monsters/boar.tres" id="m_boar"]
+[ext_resource type="Resource" path="res://Data/Monsters/wood_spider.tres" id="m_wood_spider"]
+[ext_resource type="Resource" path="res://Data/Monsters/bandit.tres" id="m_bandit"]
+[ext_resource type="Resource" path="res://Data/Monsters/skeleton_warrior.tres" id="m_skeleton_warrior"]
+[ext_resource type="Resource" path="res://Data/Monsters/mist_bear.tres" id="m_mist_bear"]
+
+[sub_resource type="Resource" id="spawn_n0"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("m_goblin")
+Cell = Vector2i(-9, 1)
+
+[sub_resource type="Resource" id="spawn_n1"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("m_goblin")
+Cell = Vector2i(-9, 2)
+
+[sub_resource type="Resource" id="spawn_n2"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("m_goblin_shaman")
+Cell = Vector2i(-10, 2)
+
+[sub_resource type="Resource" id="spawn_n3"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("m_boar")
+Cell = Vector2i(5, 3)
+
+[sub_resource type="Resource" id="spawn_n4"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("m_boar")
+Cell = Vector2i(-3, -5)
+
+[sub_resource type="Resource" id="spawn_n5"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("m_wood_spider")
+Cell = Vector2i(-7, -6)
+
+[sub_resource type="Resource" id="spawn_n6"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("m_bandit")
+Cell = Vector2i(9, -3)
+
+[sub_resource type="Resource" id="spawn_n7"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("m_bandit")
+Cell = Vector2i(10, -3)
+
+[sub_resource type="Resource" id="spawn_n8"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("m_skeleton_warrior")
+Cell = Vector2i(-2, -10)
+
+[sub_resource type="Resource" id="spawn_n9"]
+script = ExtResource("7_spawn")
+Monster = ExtResource("m_mist_bear")
+Cell = Vector2i(5, -10)
 
 [sub_resource type="Resource" id="spawn_slime_a"]
 script = ExtResource("7_spawn")
@@ -148,7 +205,7 @@ Catalog = ExtResource("31_catalog")
 Rules = ExtResource("6_rules")
 Progression = ExtResource("10_progression")
 Fatigue = ExtResource("11_fatigue")
-Spawns = [SubResource("spawn_slime_a"), SubResource("spawn_slime_b"), SubResource("spawn_wolf"), SubResource("spawn_pack_a"), SubResource("spawn_pack_b"), SubResource("spawn_alpha"), SubResource("spawn_venom"), SubResource("spawn_stag_a"), SubResource("spawn_stag_b")]
+Spawns = [SubResource("spawn_slime_a"), SubResource("spawn_slime_b"), SubResource("spawn_wolf"), SubResource("spawn_pack_a"), SubResource("spawn_pack_b"), SubResource("spawn_alpha"), SubResource("spawn_venom"), SubResource("spawn_stag_a"), SubResource("spawn_stag_b"), SubResource("spawn_n0"), SubResource("spawn_n1"), SubResource("spawn_n2"), SubResource("spawn_n3"), SubResource("spawn_n4"), SubResource("spawn_n5"), SubResource("spawn_n6"), SubResource("spawn_n7"), SubResource("spawn_n8"), SubResource("spawn_n9")]
 Parties = [SubResource("party_dawn"), SubResource("party_blades")]
 RuinModels = [ExtResource("18_ruin_b"), ExtResource("18_ruin_c"), ExtResource("18_ruin_a")]
 RuinDebris = [ExtResource("20_debris_a"), ExtResource("21_debris_b")]

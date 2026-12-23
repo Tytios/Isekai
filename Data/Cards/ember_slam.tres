@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/ember_slam.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r1")
+Amount = 4
+Shape = 0
+
+[resource]
+script = ExtResource("r2")
+Illustration = ExtResource("r0")
+Id = "ember_slam"
+Name = "Éclaboussure ardente"
+Description = "{dmg} dégâts à tous ceux qui sont au contact."
+Kind = 0
+Family = ""
+Targeting = 1
+Cost = 5
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+EndsTurn = false
+ExhaustOnPlay = false
+Effects = [SubResource("s0")]
+CritBonus = 0
+AnimationName = "CharacterArmature|Bite_Front"
+DelayedAnimationName = ""
+Strike = 8

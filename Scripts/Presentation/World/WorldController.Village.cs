@@ -85,7 +85,7 @@ public partial class WorldController : IVillageHost
     string? IVillageHost.Learn(string trainingId) => Learn(trainingId);
 
     string IVillageHost.MonsterName(string monsterId)
-        => Spawns.Select(s => s.Monster).FirstOrDefault(m => m?.Id == monsterId)?.Name ?? monsterId;
+        => Bestiary.FirstOrDefault(m => m.Id == monsterId)?.Name ?? monsterId;
 
     bool IVillageHost.SleepAtInn()
     {

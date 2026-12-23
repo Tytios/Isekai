@@ -254,7 +254,7 @@ public partial class BagMenu : CanvasLayer
         WeaponResource? main = Held(_host.Loadout.MainHand);
         WeaponResource? off = Held(_host.Loadout.OffHand);
         _hands.AddChild(Slot(main is null ? "main" : $"weapon:{main.Id}", main?.Icon, main?.Name ?? "Main droite", empty: "ARME"));
-        _hands.AddChild(Slot(off is null ? "off" : $"weapon:{off.Id}", off?.Icon, off?.Name ?? "Main gauche", empty: "BOUCLIER"));
+        _hands.AddChild(Slot(off is null ? "off" : $"weapon:{off.Id}", off?.Icon, off?.Name ?? "Main gauche", empty: "MAIN GAUCHE"));
         _hands.AddChild(new VSeparator());
         _hands.AddChild(WornSlotView(WornSlot.Belt));
         for (int i = 0; i < _host.Outfit.Belt.Count; i++)

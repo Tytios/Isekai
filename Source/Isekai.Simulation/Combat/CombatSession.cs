@@ -203,9 +203,10 @@ public sealed class CombatSession
     /// <summary>Moral effondré : un monstre qui en est capable cherche à fuir (§7.9).</summary>
     public bool MoraleBroken(Combatant combatant) => MoraleOf(combatant) <= Rules.MoraleBreakThreshold;
 
-    /// <summary>Dégâts qu'infligerait une attaque de base <paramref name="amount"/>, moral, équipement et hauteur compris, avant parade.</summary>
-    public int PreviewDamage(Combatant source, Combatant target, int amount)
-        => Math.Max(1, (int)MathF.Round((amount + source.Power + HeightBonus(source.Position, target.Position)) * (1f + MoraleOf(source))) - target.Armor);
+    /// <summary>Dégâts qu'infligerait une attaque de base <paramref name="amount"/>, moral, équipement et hauteur compris, avant parade et hors coup critique.</summary>
+    /// <remarks>La carte jouée compte : la magie suit la puissance magique, le reste celle de l'arme.</remarks>
+    public int PreviewDamage(Combatant source, Combatant target, int amount, CardDefinition? card = null)
+        => Math.Max(1, (int)MathF.Round((amount + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.WeaponPower) + HeightBonus(source.Position, target.Position)) * (1f + MoraleOf(source))) - target.Armor);
 
     /// <summary>Niveau de hauteur d'une case (0 hors carte).</summary>
     public int HeightOf(HexCoord cell) => Arena.TryGet(cell, out HexCell content) ? content.Height : 0;
@@ -501,15 +502,28 @@ public sealed class CombatSession
     /// </summary>
     public void SetDefense(Combatant defender, DefenseOutcome outcome) => defender.PendingDefense = outcome;
 
-    /// <summary>Inflige des dégâts : moral, puis parade, puis PV.</summary>
-    public void DealDamage(Combatant source, Combatant target, int amount, bool ignoresBlock = false)
+    /// <summary>Chance de coup critique de cette carte, sur 100.</summary>
+    public static int CritChance(Combatant source, CardDefinition? card) => Math.Clamp(source.CritChance + (card?.CritBonus ?? 0), 0, 100);
+
+    /// <summary>
+    /// Inflige des dégâts : moral, coup critique, puis parade, puis PV. Un aperçu ne tire jamais de
+    /// critique : il montre ce qui est sûr, le critique est une bonne surprise.
+    /// </summary>
+    public void DealDamage(Combatant source, Combatant target, int amount, bool ignoresBlock = false, CardDefinition? card = null)
     {
         if (!target.IsActive)
         {
             return;
         }
 
-        int damage = PreviewDamage(source, target, amount);
+        int damage = PreviewDamage(source, target, amount, card);
+        int chance = CritChance(source, card);
+        bool critical = !IsPreview && chance > 0 && _random.Next(0, 100) < chance;
+        if (critical)
+        {
+            damage = Math.Max(damage + 1, (int)MathF.Round(damage * Rules.CritMultiplier));
+        }
+
         DefenseOutcome defense = ConsumeDefense(source, target);
         if (defense != DefenseOutcome.None)
         {
@@ -527,7 +541,7 @@ public sealed class CombatSession
         target.Block -= blocked;
         damage -= blocked;
         target.Hp = Math.Max(0, target.Hp - damage);
-        Events.Publish(new DamageDealtEvent(source, target, damage, blocked));
+        Events.Publish(new DamageDealtEvent(source, target, damage, blocked, critical && damage > 0));
 
         // Une parade qui absorbe tout couvre la fuite : seul un vrai coup la fait échouer.
         if (damage > 0 && target.IsFleeing)
@@ -700,7 +714,7 @@ public sealed class CombatSession
         {
             // Le coup de grâce éventuel revient à la carte qui a préparé le coup.
             _activeUse = strike.Use;
-            DealDamage(combatant, strike.Target, strike.Amount);
+            DealDamage(combatant, strike.Target, strike.Amount, card: strike.Card);
             _activeUse = null;
         }
     }

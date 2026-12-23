@@ -330,7 +330,7 @@ public partial class WorldController
 
     private IEnumerable<MonsterResource> AllSpecies()
     {
-        var known = Spawns.Select(s => s.Monster).OfType<MonsterResource>().ToList();
+        var known = Bestiary.ToList();
         return known.Concat(known.Select(m => m.EvolvesInto).OfType<MonsterResource>()).Distinct();
     }
 

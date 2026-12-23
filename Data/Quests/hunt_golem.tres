@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Monsters/stone_golem.tres" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r1"]
+
+[resource]
+script = ExtResource("r1")
+Id = "hunt_golem"
+Title = "Ce qui dort sous la mousse"
+Description = "Un tas de pierres s'est levé, loin du hameau. Rapporte la preuve qu'il est retombé."
+Kind = 0
+Monster = ExtResource("r0")
+Count = 1
+MinRank = 3
+RewardGold = 220
+RewardXp = 240
+RankPoints = 90
+RenewSeconds = 480.0

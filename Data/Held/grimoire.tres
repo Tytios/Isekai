@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HeldItemResource" format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/grimoire.glb" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/HeldItemResource.cs" id="r1"]
+
+[resource]
+script = ExtResource("r1")
+Model = ExtResource("r0")
+Bone = "handslot.l"
+GuardAnimation = ""
+StowBone = "hips"
+StowPosition = Vector3(0.2, 1.1, 0.02)
+StowRotation = Vector3(0, 90, 0)

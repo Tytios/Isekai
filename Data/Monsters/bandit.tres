@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/bandit.glb" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r1"]
+[ext_resource type="Resource" path="res://Data/Held/short_sword.tres" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r3"]
+[ext_resource type="Resource" path="res://Data/Items/stolen_trinket.tres" id="r4"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r5"]
+[ext_resource type="Resource" path="res://Data/Items/old_coin.tres" id="r6"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/bandit.png" id="r7"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_straight_strike.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_throw.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_parry.tres" id="r10"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r11"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r3")
+Model = ExtResource("r0")
+Scale = 0.76
+AnimationSources = [ExtResource("r1")]
+IdleAnimation = "Idle_Calm"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Hips")
+Weapon = ExtResource("r2")
+LabelHeight = 2.35
+Voice = "brute"
+ImpactColor = Color(1, 0.72, 0.62, 1)
+Body = 0
+SoundPitch = 1.15
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r5")
+Item = ExtResource("r4")
+Chance = 0.5
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r5")
+Item = ExtResource("r6")
+Chance = 1.0
+Min = 2
+Max = 5
+
+[resource]
+script = ExtResource("r11")
+PluralName = "Bandits"
+Id = "bandit"
+Name = "Bandit"
+Portrait = ExtResource("r7")
+Level = 3
+MaxHp = 22
+DecisionPoints = 10
+Deck = [ExtResource("r8"), ExtResource("r9"), ExtResource("r10")]
+FleeHealthRatio = 0.25
+PackTactics = true
+SightRange = 15.0
+SightHalfAngle = 65.0
+HearingRange = 4.0
+ChaseSpeed = 5.4
+Memory = 5.0
+AvoidLevelGap = 5
+WanderRadius = 1
+CritChance = 8
+WildDistance = 8
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2")]

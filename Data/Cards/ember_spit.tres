@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/ember_spit.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r1"]
+[ext_resource type="Resource" path="res://Data/Cards/status_burn.tres" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="r3"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r4"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r1")
+Amount = 2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r3")
+StatusCard = ExtResource("r2")
+Destination = 0
+Count = 1
+
+[resource]
+script = ExtResource("r4")
+Illustration = ExtResource("r0")
+Id = "ember_spit"
+Name = "Crachat de lave"
+Description = "{dmg} dégâts et met le feu, jusqu'à 3 cases."
+Kind = 0
+Family = ""
+Targeting = 0
+Cost = 5
+MinRange = 1
+MaxRange = 3
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+Effects = [SubResource("s0"), SubResource("s1")]
+CritBonus = 0
+AnimationName = "CharacterArmature|Bite_Front"
+DelayedAnimationName = ""
+Strike = 8

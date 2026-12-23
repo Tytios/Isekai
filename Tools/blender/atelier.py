@@ -31,9 +31,13 @@ PALETTE = {
     "mana": (0.05, 0.40, 1.00), "mana_violet": (0.26, 0.10, 1.00), "poison": (0.55, 0.08, 1.00), "braise": (1.0, 0.09, 0.05), "seve": (0.16, 1.00, 0.30),
     "loup": (0.075, 0.085, 0.110), "loup_clair": (0.20, 0.22, 0.27), "loup_noir": (0.018, 0.018, 0.028), "croc": (0.70, 0.66, 0.56),
     "robe": (0.155, 0.125, 0.120), "robe_claire": (0.42, 0.40, 0.40),
+    "peau_gobelin": (0.115, 0.190, 0.050), "peau_gobelin_sombre": (0.070, 0.130, 0.050), "os": (0.52, 0.48, 0.38), "os_sombre": (0.27, 0.24, 0.18),
+    "rouille": (0.20, 0.085, 0.040), "pierre": (0.150, 0.160, 0.175), "pierre_claire": (0.255, 0.265, 0.280), "mousse": (0.060, 0.115, 0.040),
+    "ombre": (0.010, 0.009, 0.020), "sanglier": (0.085, 0.052, 0.035), "sanglier_clair": (0.170, 0.110, 0.070), "ours": (0.052, 0.050, 0.058), "ours_clair": (0.120, 0.118, 0.130),
+    "araignee": (0.030, 0.024, 0.034), "araignee_claire": (0.110, 0.070, 0.095), "croute": (0.045, 0.022, 0.018), "lave": (1.0, 0.22, 0.03), "lave_claire": (1.0, 0.50, 0.10),
     "gelee": (0.05, 0.36, 0.09), "gelee_claire": (0.30, 0.75, 0.22), "gelee_venin": (0.14, 0.03, 0.34), "gelee_venin_claire": (0.36, 0.14, 0.70),
 }
-EMISSION = {"mana": 2.2, "mana_violet": 2.6, "poison": 2.2, "seve": 1.8, "braise": 2.5}
+EMISSION = {"mana": 2.2, "mana_violet": 2.6, "poison": 2.2, "seve": 1.8, "braise": 2.5, "lave": 1.3, "lave_claire": 2.4}
 ALPHA = {"gelee": 0.72, "gelee_venin": 0.76}
 GLOSSY = {"acier": 0.35, "acier_sombre": 0.4, "or": 0.35, "gelee": 0.15, "gelee_claire": 0.15, "gelee_venin": 0.15, "gelee_venin_claire": 0.15}
 

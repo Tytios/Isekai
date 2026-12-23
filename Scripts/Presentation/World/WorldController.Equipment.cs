@@ -74,7 +74,7 @@ public partial class WorldController
 
         return _loadout.CanAddToDeck(family, _progress.Deck.Select(FamilyOf))
             ? null
-            : $"Avec un bouclier, ton arme ne fournit que {Loadout.MainHandCardsWithOffHand} cartes au deck.";
+            : $"Avec un objet en main gauche, ton arme ne fournit que {Loadout.MainHandCardsWithOffHand} cartes au deck.";
     }
 
     /// <summary>En lieu sûr, le deck se recompose : les cartes mortes (ou en trop avec un bouclier) en sortent.</summary>
@@ -92,7 +92,7 @@ public partial class WorldController
     {
         if (_combat is not null || !_loadout.Equip(weaponId))
         {
-            return "Impossible de porter cela maintenant (un arc se tient à deux mains).";
+            return "Impossible de porter cela maintenant (l'arme portée se tient à deux mains).";
         }
 
         ShowHeldItems();
@@ -104,7 +104,7 @@ public partial class WorldController
             : $"Tu portes : {weapon.Name}.";
     }
 
-    /// <summary>Range le bouclier.</summary>
+    /// <summary>Range l'objet de la main gauche.</summary>
     private string UnequipOffHand()
     {
         if (!_loadout.Unequip(EquipSlot.OffHand))
@@ -114,7 +114,7 @@ public partial class WorldController
 
         ShowHeldItems();
         SaveNow();
-        return "Bouclier rangé.";
+        return "Main gauche libérée.";
     }
 
     /// <summary>Achète une arme au marchand : ses cartes rejoignent la collection.</summary>
@@ -141,8 +141,11 @@ public partial class WorldController
         }
     }
 
-    /// <summary>Dégâts en plus (ou en moins) de l'arme en main : une lame émoussée frappe moins fort.</summary>
-    private int HeldPower => _loadout.MainHand is { } main && _weaponsById.TryGetValue(main.Id, out WeaponResource? held) ? held.Power : 0;
+    /// <summary>Ce que le héros tient : puissance, magie et critiques des deux mains s'ajoutent.</summary>
+    private IEnumerable<WeaponResource> Held => new[] { _loadout.MainHand, _loadout.OffHand }
+        .OfType<WeaponDefinition>()
+        .Where(w => _weaponsById.ContainsKey(w.Id))
+        .Select(w => _weaponsById[w.Id]);
 
     /// <summary>Cartes hybrides débloquées par ce combat (§6) ; elles rejoignent la collection.</summary>
     private IEnumerable<string> UnlockHybrids()

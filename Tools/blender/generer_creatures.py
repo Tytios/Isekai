@@ -169,9 +169,10 @@ def stag():
 
 # ------------------------------------------------------------------ slime
 
-def slime(venom):
+def slime(venom, shades=None):
     m, rng = Mesh(), random.Random(8 if venom else 5)
     shell, bright, glow = ("gelee_venin", "gelee_venin_claire", "poison") if venom else ("gelee", "gelee_claire", "seve")
+    shell, bright, glow = shades or (shell, bright, glow)
 
     def weight(p):
         # Du sol (Body, fixe) au sommet (Head3, le plus mobile).
@@ -263,4 +264,5 @@ def main():
         print(f"CREATURE : {name}.glb ({mesh.triangles} triangles)")
 
 
-main()
+if __name__ == "__main__":
+    main()

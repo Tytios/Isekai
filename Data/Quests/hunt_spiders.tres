@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Monsters/wood_spider.tres" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r1"]
+
+[resource]
+script = ExtResource("r1")
+Id = "hunt_spiders"
+Title = "Toiles dans le sous-bois"
+Description = "Les bûcherons n'osent plus entrer sous les arbres. Débarrasse-les de deux araignées."
+Kind = 0
+Monster = ExtResource("r0")
+Count = 2
+MinRank = 1
+RewardGold = 45
+RewardXp = 55
+RankPoints = 20
+RenewSeconds = 480.0

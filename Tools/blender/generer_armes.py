@@ -141,7 +141,75 @@ def quiver():
     return m
 
 
-WEAPONS = {"fourreau": scabbard, "carquois": quiver, "epee_courte": short_sword, "dague": dagger, "hache": axe, "baton": staff, "arc_chasse": hunting_bow, "bouclier_rond": round_shield}
+def left_dagger():
+    """Dague de parade : garde très large, recourbée vers la lame."""
+    m = Mesh()
+    grip(m, -.10, .09)
+    m.gem((0, 0, -.120), .024, .022, .028, "or", sides=5)
+    m.box((-.030, -.024, .086), (.030, .024, .116), "acier_sombre")
+    for x in (-1, 1):
+        m.spike((x * .020, 0, .100), (x * .150, 0, .130), .020, "acier_sombre", sides=5)
+        m.spike((x * .135, 0, .115), (x * .165, 0, .230), .015, "acier_sombre", sides=5)
+    blade(m, .11, .66, .034, .013, "acier", .22, fuller="mana")
+    return m
+
+
+def grimoire():
+    """Livre fermé, tenu par le dos."""
+    m = Mesh()
+    m.box((-.035, -.150, -.170), (.035, .040, .170), "lin")
+    for x in (-1, 1):
+        m.box((x * .036 - .010, -.165, -.185), (x * .036 + .010, .050, .185), "marine")
+        for y in (-.150, .036):
+            for z in (-.170, .170):
+                m.box((x * .036 - .016, y - .020, z - .020), (x * .036 + .016, y + .020, z + .020), "or")
+        m.gem((x * .050, -.060, 0), .014, .045, .070, "mana", sides=6)
+    m.box((-.046, .040, -.185), (.046, .058, .185), "bleu_nuit")
+    return m
+
+
+def club():
+    m = Mesh()
+    m.loft([(-.22, .028, .028, 0, 0, {}), (.20, .034, .033, 0, 0, {}), (.55, .070, .066, .012, 0, {}), (.82, .105, .098, .018, 0, {}), (1.00, .090, .086, .012, 0, {}), (1.06, .045, .045, .008, 0, {})], "bois", sides=7)
+    grip(m, -.16, .08)
+    for z in (.60, .86):
+        m.loft([(z, .100 if z > .7 else .084, .096 if z > .7 else .080, .014, 0, {}), (z + .045, .112 if z > .7 else .090, .106 if z > .7 else .086, .015, 0, {})], "rouille", sides=7)
+    for k in range(9):
+        a, z = k * 2.4, .66 + (k % 3) * .13
+        c, s = math.cos(a), math.sin(a)
+        m.spike((.015 + c * .080, s * .075, z), (.015 + c * .185, s * .180, z + .03), .024, "os", sides=5)
+    return m
+
+
+def rusty_sword():
+    m = Mesh()
+    grip(m, -.12, .10)
+    m.gem((0, 0, -.150), .030, .028, .036, "rouille", sides=5)
+    m.box((-.130, -.022, .110), (.110, .022, .140), "rouille")
+    # Lame ébréchée : le fil est entamé d'un côté.
+    outline = [(-.050, .14), (-.052, .40), (-.030, .45), (-.050, .50), (-.046, .74), (-.022, .79), (-.042, .84), (-.034, 1.00), (.012, 1.10), (.040, .92), (.050, .14)]
+    n = len(outline)
+    m.solid([(x, -.012, z) for x, z in outline] + [(x, .012, z) for x, z in outline], [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [((i + 1) % n, i, i + n, (i + 1) % n + n) for i in range(n)], "rouille")
+    m.box((-.012, -.018, .16), (.014, .018, .82), "acier_sombre")
+    return m
+
+
+def bone_staff():
+    """Bâton tordu du chaman : un petit crâne et des plumes."""
+    m = Mesh()
+    m.loft([(-.80, .018, .018, .02, 0, {}), (-.35, .026, .025, -.012, 0, {}), (.15, .025, .025, .016, 0, {}), (.60, .028, .027, -.018, 0, {}), (.90, .034, .032, .010, 0, {})], "bois", sides=6)
+    m.loft([(.86, .060, .058, .010, -.01, {}), (.95, .095, .105, .010, -.01, {}), (1.05, .090, .100, .010, 0, {}), (1.12, .045, .055, .010, 0, {})], "os", sides=7)
+    m.spike((.010, -.080, .93), (.010, -.200, .88), .050, "os", sides=5)
+    for x in (-1, 1):
+        m.gem((.010 + x * .042, -.100, .985), .024, .018, .026, "poison", sides=5)
+        m.spike((.010 + x * .060, .010, 1.06), (.010 + x * .190, .030, 1.20), .026, "os_sombre", sides=5)
+        for k in range(2):
+            m.solid([(x * .030, .01, .80 - k * .06), (x * .060, .01, .79 - k * .06), (x * .110, .02, .56 - k * .06), (x * .075, .03, .60 - k * .06)], [(0, 1, 2, 3), (3, 2, 1, 0)], "violet_sombre")
+    return m
+
+
+WEAPONS = {"fourreau": scabbard, "carquois": quiver, "epee_courte": short_sword, "dague": dagger, "hache": axe, "baton": staff, "arc_chasse": hunting_bow, "bouclier_rond": round_shield,
+           "dague_gauche": left_dagger, "grimoire": grimoire, "massue": club, "epee_rouillee": rusty_sword, "baton_os": bone_staff}
 
 
 def main():

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/shade_essence.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="r1"]
+
+[resource]
+script = ExtResource("r1")
+Id = "shade_essence"
+Name = "Essence d'ombre"
+Description = "Une fumée noire qui cherche à sortir du flacon."
+Icon = ExtResource("r0")
+Price = 22

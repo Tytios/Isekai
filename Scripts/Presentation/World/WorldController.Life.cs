@@ -511,7 +511,12 @@ public partial class WorldController
         party.Members.ForEach(m => m.View.Armed = true);
         foreach ((PartyMember member, HexCoord start) in party.Members.Zip(starts))
         {
-            var combatant = new Combatant(id++, member.Data.Name, member.Data.Id, Team.Adventurers, member.Data.Level, member.Data.MaxHp, member.Data.DecisionPoints, start, ToDeck(member.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), member.Data.ToAiProfile(), member.Hp);
+            var combatant = new Combatant(id++, member.Data.Name, member.Data.Id, Team.Adventurers, member.Data.Level, member.Data.MaxHp, member.Data.DecisionPoints, start, ToDeck(member.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), member.Data.ToAiProfile(), member.Hp)
+            {
+                WeaponPower = member.Data.Weapon?.Power ?? 0,
+                SpellPower = member.Data.Weapon?.SpellPower ?? 0,
+                CritChance = member.Data.Weapon?.CritChance ?? 0,
+            };
             fighters.Add(new SkirmishFighter(member.View, combatant, AttackAnimation(member.Data.Deck), result =>
             {
                 member.Hp = result.Hp;
@@ -570,7 +575,7 @@ public partial class WorldController
         foreach ((WorldMonster monster, HexCoord start) in monsters.Zip(starts))
         {
             monster.Busy = true;
-            var combatant = new Combatant(id++, monster.DisplayName, monster.Data.Id, team, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), monster.Data.ToAiProfile(), monster.Hp);
+            var combatant = new Combatant(id++, monster.DisplayName, monster.Data.Id, team, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), monster.Data.ToAiProfile(), monster.Hp) { Armor = monster.Data.Armor, CritChance = monster.Data.CritChance };
             fighters.Add(new SkirmishFighter(monster.View, combatant, AttackAnimation(monster.Data.Deck), result =>
             {
                 monster.Busy = false;

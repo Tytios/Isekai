@@ -24,3 +24,4 @@ Cards = [ExtResource("c10"), ExtResource("c11"), ExtResource("c12"), ExtResource
 Combos = [ExtResource("k1")]
 BuyPrice = 45
 Look = ExtResource("2_look")
+CritChance = 10

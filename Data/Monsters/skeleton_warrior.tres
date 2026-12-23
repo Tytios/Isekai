@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/squelette_guerrier.glb" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r1"]
+[ext_resource type="Resource" path="res://Data/Held/rusty_sword.tres" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r3"]
+[ext_resource type="Resource" path="res://Data/Items/bone_shard.tres" id="r4"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r5"]
+[ext_resource type="Resource" path="res://Data/Items/iron_ore.tres" id="r6"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/skeleton_warrior.png" id="r7"]
+[ext_resource type="Resource" path="res://Data/Cards/bone_slash.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Cards/bone_guard.tres" id="r9"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r10"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r3")
+Model = ExtResource("r0")
+Scale = 0.75
+AnimationSources = [ExtResource("r1")]
+IdleAnimation = "Idle_Calm"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+Weapon = ExtResource("r2")
+LabelHeight = 2.3
+Voice = "skeleton"
+ImpactColor = Color(0.75, 0.9, 1, 1)
+Body = 2
+SoundPitch = 1.0
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r5")
+Item = ExtResource("r4")
+Chance = 0.9
+Min = 1
+Max = 3
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r5")
+Item = ExtResource("r6")
+Chance = 0.3
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r10")
+PluralName = "Squelettes guerriers"
+Id = "skeleton_warrior"
+Name = "Squelette guerrier"
+Portrait = ExtResource("r7")
+Level = 4
+MaxHp = 20
+DecisionPoints = 10
+Deck = [ExtResource("r8"), ExtResource("r9")]
+SeeksContact = true
+SightRange = 11.0
+SightHalfAngle = 70.0
+HearingRange = 6.0
+ChaseSpeed = 4.0
+Memory = 8.0
+AvoidLevelGap = 99
+WanderRadius = 1
+Armor = 1
+WildDistance = 12
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2")]

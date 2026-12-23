@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Monsters/bandit.tres" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r1"]
+
+[resource]
+script = ExtResource("r1")
+Id = "hunt_bandits"
+Title = "La route n'est plus sûre"
+Description = "Des bandits rançonnent les marchands. La guilde paie deux têtes."
+Kind = 0
+Monster = ExtResource("r0")
+Count = 2
+MinRank = 2
+RewardGold = 70
+RewardXp = 80
+RankPoints = 35
+RenewSeconds = 480.0

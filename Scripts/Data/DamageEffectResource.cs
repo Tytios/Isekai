@@ -19,7 +19,11 @@ public partial class DamageEffectResource : CardEffectResource
     [Export]
     public bool IgnoresBlock { get; set; }
 
-    public override ICardEffect ToEffect(int level) => new DamageEffect(Scaled(Amount, AmountPerLevel, level), IgnoresBlock);
+    /// <summary>Nombre de coups d'affilée (rafale de dague).</summary>
+    [Export(PropertyHint.Range, "1,6")]
+    public int Hits { get; set; } = 1;
+
+    public override ICardEffect ToEffect(int level) => new DamageEffect(Scaled(Amount, AmountPerLevel, level), IgnoresBlock, Hits);
 
     public override void AddDescriptionValues(int level, Dictionary<string, int> values)
         => values["dmg"] = Scaled(Amount, AmountPerLevel, level);

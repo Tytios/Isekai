@@ -28,3 +28,4 @@ Combos = [ExtResource("k2"), ExtResource("k4"), ExtResource("k3"), ExtResource("
 BuyPrice = 0
 Power = 1
 Look = ExtResource("2_look")
+CritChance = 8

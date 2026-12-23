@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/apprentice_staff.png" id="r0"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_bolt.tres" id="r1"]
+[ext_resource type="Resource" path="res://Data/Cards/staff_strike.tres" id="r2"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_ward.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_frost.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_fireball.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_mend.tres" id="r6"]
+[ext_resource type="Resource" path="res://Data/Combos/magic_shatter.tres" id="r7"]
+[ext_resource type="Resource" path="res://Data/Combos/magic_backfire.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Held/staff.tres" id="r9"]
+[ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="r10"]
+
+[resource]
+script = ExtResource("r10")
+Icon = ExtResource("r0")
+Id = "apprentice_staff"
+Name = "Bâton d'apprenti"
+Description = "Il canalise la magie : chaque sort frappe plus fort. Les sorts appris se lancent aussi sans lui, mais plus faibles."
+Family = "staff"
+Slot = 0
+TwoHanded = true
+Cards = [ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6")]
+Combos = [ExtResource("r7"), ExtResource("r8")]
+Power = 0
+SpellPower = 2
+CritChance = 0
+BuyPrice = 55
+Look = ExtResource("r9")

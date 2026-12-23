@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HeldItemResource" format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/massue.glb" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/HeldItemResource.cs" id="r1"]
+
+[resource]
+script = ExtResource("r1")
+Model = ExtResource("r0")
+Bone = "handslot.r"
+GuardAnimation = "Melee_2H_Idle"
+StowBone = "chest"
+StowPosition = Vector3(-0.1, 1.4, -0.27)
+StowRotation = Vector3(0, 180, 25)

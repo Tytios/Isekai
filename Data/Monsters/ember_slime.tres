@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/limon_braise.glb" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r1"]
+[ext_resource type="Resource" path="res://Data/Items/ember_jelly.tres" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r3"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/ember_slime.png" id="r4"]
+[ext_resource type="Resource" path="res://Data/Cards/ember_spit.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Cards/ember_slam.tres" id="r6"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r7"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r1")
+Model = ExtResource("r0")
+Scale = 0.55
+IdleAnimation = "CharacterArmature|Idle"
+WalkAnimation = "CharacterArmature|Walk"
+HitAnimation = "CharacterArmature|HitRecieve"
+DeathAnimation = "CharacterArmature|Death"
+LabelHeight = 1.6
+Voice = "slime"
+ImpactColor = Color(1, 0.6, 0.2, 1)
+Body = 1
+SoundPitch = 0.88
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r3")
+Item = ExtResource("r2")
+Chance = 0.8
+Min = 1
+Max = 2
+
+[resource]
+script = ExtResource("r7")
+PluralName = "Limons de braise"
+Id = "ember_slime"
+Name = "Limon de braise"
+Portrait = ExtResource("r4")
+Level = 4
+MaxHp = 22
+DecisionPoints = 10
+Deck = [ExtResource("r5"), ExtResource("r6")]
+StatusPreference = 5
+SeeksContact = true
+SightRange = 9.0
+SightHalfAngle = 80.0
+HearingRange = 3.0
+ChaseSpeed = 3.4
+Memory = 3.0
+AvoidLevelGap = 8
+WanderRadius = 1
+WildDistance = 12
+Visual = SubResource("s0")
+Loot = [SubResource("s1")]

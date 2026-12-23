@@ -13,6 +13,10 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "1,6")]
     public int StepsPerDecisionPoint { get; set; } = 2;
 
+    /// <summary>Dégâts d'un coup critique (1,5 = moitié en plus).</summary>
+    [Export(PropertyHint.Range, "1,4,0.1")]
+    public float CritMultiplier { get; set; } = 1.5f;
+
     [Export(PropertyHint.Range, "0,0.2,0.01")]
     public float MoralePerLevel { get; set; } = 0.05f;
 
@@ -146,6 +150,7 @@ public partial class CombatRulesResource : Resource
     public CombatRules ToRules() => new()
     {
         HandSize = HandSize,
+        CritMultiplier = CritMultiplier,
         StepsPerDecisionPoint = StepsPerDecisionPoint,
         MoralePerLevel = MoralePerLevel,
         MoraleCap = MoraleCap,

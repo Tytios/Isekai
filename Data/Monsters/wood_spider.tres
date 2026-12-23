@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/araignee.glb" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r1"]
+[ext_resource type="Resource" path="res://Data/Items/spider_silk.tres" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r3"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/wood_spider.png" id="r4"]
+[ext_resource type="Resource" path="res://Data/Cards/spider_bite.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Cards/spider_web.tres" id="r6"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r7"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r1")
+Model = ExtResource("r0")
+Scale = 0.72
+IdleAnimation = "Idle"
+WalkAnimation = "Walk"
+WalkPace = 1.5
+HitAnimation = "Hit"
+DeathAnimation = "Death"
+LabelHeight = 1.45
+Voice = "spider"
+ImpactColor = Color(0.75, 0.5, 1, 1)
+Body = 0
+SoundPitch = 1.0
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r3")
+Item = ExtResource("r2")
+Chance = 0.8
+Min = 1
+Max = 2
+
+[resource]
+script = ExtResource("r7")
+PluralName = "Araignées des bois"
+Id = "wood_spider"
+Name = "Araignée des bois"
+Portrait = ExtResource("r4")
+Level = 3
+MaxHp = 15
+DecisionPoints = 10
+Deck = [ExtResource("r5"), ExtResource("r6")]
+FleeHealthRatio = 0.2
+StatusPreference = 6
+Instinct = true
+SightRange = 10.0
+SightHalfAngle = 120.0
+HearingRange = 6.0
+ChaseSpeed = 5.2
+Memory = 4.0
+AvoidLevelGap = 8
+WanderRadius = 1
+WildDistance = 0
+Visual = SubResource("s0")
+Loot = [SubResource("s1")]

@@ -8,6 +8,9 @@ namespace Isekai.Simulation.Combat;
 /// </summary>
 public sealed record CombatRules
 {
+    /// <summary>Dégâts d'un coup critique, par rapport à un coup normal.</summary>
+    public float CritMultiplier { get; init; } = 1.5f;
+
     /// <summary>Taille de la main (§7.1).</summary>
     public int HandSize { get; init; } = 6;
 

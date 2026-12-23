@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/golem.glb" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r2"]
+[ext_resource type="Resource" path="res://Data/Items/golem_core.tres" id="r3"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r4"]
+[ext_resource type="Resource" path="res://Data/Items/iron_ore.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Items/moonstone.tres" id="r6"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/stone_golem.png" id="r7"]
+[ext_resource type="Resource" path="res://Data/Cards/golem_fist.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Cards/golem_slam.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Cards/golem_harden.tres" id="r10"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r11"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Model = ExtResource("r0")
+Scale = 1.12
+AnimationSources = [ExtResource("r1")]
+IdleAnimation = "Idle_Calm"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 3.2
+Voice = "golem"
+ImpactColor = Color(0.55, 0.8, 1, 1)
+Body = 3
+SoundPitch = 0.8
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r4")
+Item = ExtResource("r3")
+Chance = 1.0
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r4")
+Item = ExtResource("r5")
+Chance = 1.0
+Min = 2
+Max = 4
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r4")
+Item = ExtResource("r6")
+Chance = 0.5
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r11")
+PluralName = "Golems de pierre"
+Id = "stone_golem"
+Name = "Golem de pierre"
+Portrait = ExtResource("r7")
+Level = 7
+MaxHp = 62
+DecisionPoints = 9
+Deck = [ExtResource("r8"), ExtResource("r9"), ExtResource("r10")]
+SeeksContact = true
+Temperament = 2
+SightRange = 9.0
+SightHalfAngle = 60.0
+HearingRange = 3.0
+ChaseSpeed = 3.2
+Memory = 6.0
+AvoidLevelGap = 99
+WanderRadius = 0
+TerritoryRadius = 1
+Armor = 2
+WildDistance = 22
+IsBoss = true
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]

@@ -19,7 +19,7 @@ public sealed record ChargeEffect(int Amount, int BonusPerCell = 1) : ICardEffec
         HexCoord start = source.Position;
         if (combat.Charge(source, target))
         {
-            combat.DealDamage(source, target, Amount + BonusPerCell * start.DistanceTo(source.Position));
+            combat.DealDamage(source, target, Amount + BonusPerCell * start.DistanceTo(source.Position), card: card);
         }
     }
 

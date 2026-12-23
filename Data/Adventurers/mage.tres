@@ -5,10 +5,13 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/mage.glb" id="3_model"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="4_anim_general"]
 [ext_resource type="Resource" path="res://Data/Held/staff.tres" id="7_weapon"]
-[ext_resource type="Resource" path="res://Data/Cards/sword_thrust_quick.tres" id="10_card"]
-[ext_resource type="Resource" path="res://Data/Cards/sword_lunge.tres" id="11_card"]
-[ext_resource type="Resource" path="res://Data/Cards/sword_thrust.tres" id="12_card"]
-[ext_resource type="Resource" path="res://Data/Cards/sword_parry.tres" id="13_card"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_bolt.tres" id="c0"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_fireball.tres" id="c1"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_frost.tres" id="c2"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_ward.tres" id="c3"]
+[ext_resource type="Resource" path="res://Data/Cards/staff_strike.tres" id="c4"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_mend.tres" id="c5"]
+[ext_resource type="Resource" path="res://Data/Weapons/apprentice_staff.tres" id="w"]
 
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("2_visual")
@@ -35,7 +38,9 @@ Name = "Ilsa la Mage"
 Level = 3
 MaxHp = 20
 DecisionPoints = 10
-Deck = [ExtResource("10_card"), ExtResource("11_card"), ExtResource("12_card"), ExtResource("13_card")]
 FleeHealthRatio = 0.2
 Visual = SubResource("visual")
 IsHealer = true
+Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2"), ExtResource("c3"), ExtResource("c4"), ExtResource("c5")]
+Weapon = ExtResource("w")
+KeepsDistance = true

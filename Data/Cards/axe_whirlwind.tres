@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/axe_whirlwind.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r1")
+Amount = 5
+Shape = 0
+
+[resource]
+script = ExtResource("r2")
+Illustration = ExtResource("r0")
+Id = "axe_whirlwind"
+Name = "Tourbillon"
+Description = "La hache tourne, tout tombe : {dmg} dégâts à TOUS les ennemis autour de toi."
+Kind = 0
+Family = "axe"
+Targeting = 1
+Cost = 6
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+EndsTurn = false
+ExhaustOnPlay = false
+Effects = [SubResource("s0")]
+CritBonus = 0
+AnimationName = "Melee_2H_Attack_Spin"
+DelayedAnimationName = ""
+Strike = 4

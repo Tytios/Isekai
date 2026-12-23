@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/bear_swipe.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r1")
+Amount = 5
+Shape = 2
+
+[resource]
+script = ExtResource("r2")
+Illustration = ExtResource("r0")
+Id = "bear_swipe"
+Name = "Coup de patte"
+Description = "{dmg} dégâts à la cible et à ses voisins."
+Kind = 0
+Family = ""
+Targeting = 0
+Cost = 5
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+Effects = [SubResource("s0")]
+CritBonus = 0
+AnimationName = "Attack"
+DelayedAnimationName = ""
+Strike = 7

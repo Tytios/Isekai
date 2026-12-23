@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HeldItemResource" format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/dague_gauche.glb" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/HeldItemResource.cs" id="r1"]
+
+[resource]
+script = ExtResource("r1")
+Model = ExtResource("r0")
+Bone = "handslot.l"
+GuardAnimation = ""
+StowBone = "hips"
+StowPosition = Vector3(0.1, 1.24, -0.17)
+StowRotation = Vector3(0, 180, 104.7)
