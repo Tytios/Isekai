@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Isekai.Simulation.Saves;
@@ -5,34 +7,46 @@ using Isekai.Simulation.Saves;
 namespace Isekai.Core;
 
 /// <summary>
-/// Sauvegarde de la partie sur le disque (dossier utilisateur de Godot, <c>user://saves/</c>).
+/// Sauvegarde des parties sur le disque (dossier utilisateur de Godot, <c>user://saves/</c>).
 /// Accès : <c>Game.Instance.Saves</c>.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Le contenu (<see cref="SaveGame"/>) et sa conversion en JSON vivent dans la simulation ; ce
-/// service ne fait que lire et écrire le fichier. Une seule partie pour l'instant (emplacement
-/// « partie »), les emplacements multiples viendront avec un vrai écran de sauvegarde.
+/// Le contenu (<see cref="SaveGame"/>), sa conversion en JSON et les noms d'emplacements vivent dans
+/// la simulation ; ce service lit et écrit les fichiers. Trois emplacements ; le premier garde le
+/// nom de fichier d'origine (« partie.json ») : les parties d'avant restent donc là.
 /// </para>
 /// <para>
-/// Pourquoi une partie « active » : le menu choisit « Continuer » ou « Nouvelle partie », puis la
-/// scène d'exploration demande à ce service quoi charger et s'il faut sauvegarder. Un lancement
-/// direct de développement (<c>--start=Exploration</c>) ne touche ainsi jamais à la vraie partie,
-/// sauf avec <c>--save-slot=nom</c>, qui utilise un emplacement de test.
+/// Quand la partie est-elle écrite ? Aux moments forts (fin de combat, camp, marche), toutes les
+/// <see cref="AutoSaveSeconds"/> secondes quoi qu'il arrive, quand la fenêtre perd le focus, et quand
+/// on quitte. Le monde branche <see cref="Capture"/> ; le service décide quand s'en servir.
 /// </para>
 /// <para>
-/// L'écriture passe par un fichier temporaire renommé ensuite : si le jeu s'arrête en pleine
-/// écriture, l'ancienne sauvegarde reste intacte.
+/// Contre les plantages : on écrit un fichier temporaire, on le relit, puis on le renomme ; la
+/// sauvegarde précédente reste à côté (« .bak ») et prend le relais si la dernière est illisible.
+/// Un fichier témoin, effacé à la sortie normale, permet de prévenir le joueur après un arrêt brutal.
+/// </para>
+/// <para>
+/// Un lancement direct de développement (<c>--start=Exploration</c>) ne touche jamais aux vraies
+/// parties, sauf avec <c>--save-slot=nom</c>, qui utilise un fichier de test.
 /// </para>
 /// </remarks>
 public sealed class SaveService : IGameService
 {
+    /// <summary>Intervalle de la sauvegarde automatique.</summary>
+    public const double AutoSaveSeconds = 120;
+
     private const string LogCategory = "Saves";
     private const string Folder = "user://saves";
-    private const string DefaultSlot = "partie";
     private const string SlotArgumentPrefix = "--save-slot=";
+    private const string RunningMark = Folder + "/en_cours";
 
-    private string _slot = DefaultSlot;
+    private static readonly string[] SlotFiles = { "partie", "partie_2", "partie_3" };
+
+    private string? _testFile;
+    private int _slot;
+    private string _name = SaveSlots.DefaultName(0);
+    private ulong _lastWriteAt;
 
     /// <summary>Vrai quand la partie en cours doit être sauvegardée (choisie depuis le menu).</summary>
     public bool IsActive { get; private set; }
@@ -40,48 +54,111 @@ public sealed class SaveService : IGameService
     /// <summary>Sauvegarde à reprendre au prochain chargement du monde (null : nouvelle partie).</summary>
     public SaveGame? PendingLoad { get; private set; }
 
-    private string SlotPath => $"{Folder}/{_slot}.json";
+    /// <summary>Photographie de la partie en cours, branchée par le monde tant qu'il est chargé.</summary>
+    public Func<SaveGame>? Capture { get; set; }
+
+    /// <summary>Le jeu ne s'était pas fermé normalement la dernière fois.</summary>
+    public bool RecoveredFromCrash { get; private set; }
+
+    /// <summary>La sauvegarde périodique vient d'avoir lieu (petit avis à l'écran).</summary>
+    public event Action? AutoSaved;
 
     public void Initialize()
     {
         // Emplacement de test : sauvegarde active d'office, et reprise si le fichier existe.
-        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(SlotArgumentPrefix, System.StringComparison.Ordinal)) is { } arg)
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(SlotArgumentPrefix, StringComparison.Ordinal)) is { } arg)
         {
-            _slot = arg[SlotArgumentPrefix.Length..];
+            _testFile = arg[SlotArgumentPrefix.Length..];
             IsActive = true;
-            PendingLoad = Read();
-            Log.Info(LogCategory, $"Emplacement de test « {_slot} » ({(PendingLoad is null ? "nouvelle partie" : "reprise")}).");
+            PendingLoad = Read(PathOf(0));
+            Log.Info(LogCategory, $"Emplacement de test « {_testFile} » ({(PendingLoad is null ? "nouvelle partie" : "reprise")}).");
         }
+
+        // Une erreur qui va fermer le jeu : dernière chance d'écrire la partie.
+        AppDomain.CurrentDomain.UnhandledException += OnFatalError;
+        RecoveredFromCrash = _testFile is null && FileAccess.FileExists(RunningMark);
     }
 
     public void Update(double delta)
     {
+        // En temps réel : ni le ralenti d'un combat ni la pause ne repoussent la sauvegarde.
+        if (IsActive && Capture is not null && Time.GetTicksMsec() - _lastWriteAt >= AutoSaveSeconds * 1000 && SaveNow())
+        {
+            AutoSaved?.Invoke();
+        }
     }
 
     public void Shutdown()
     {
+        SaveNow();
+        AppDomain.CurrentDomain.UnhandledException -= OnFatalError;
+        RemoveFile(RunningMark, onlyIf: _testFile is null);
     }
 
-    /// <summary>Une partie sauvegardée existe-t-elle (et est-elle lisible) ?</summary>
-    public bool HasSave => Read() is not null;
+    // ───────────────────────────── Emplacements ─────────────────────────────
 
-    /// <summary>Date de la dernière sauvegarde, en heure locale, pour le menu.</summary>
-    public System.DateTime? LastSavedLocal => Read()?.SavedAtUtc.ToLocalTime();
+    /// <summary>Résumé de chaque emplacement (null : libre, ou illisible).</summary>
+    public IReadOnlyList<SaveSummary?> Slots()
+        => Enumerable.Range(0, SaveSlots.Count).Select(i => Read(PathOf(i)) is { } save ? SaveSummary.Of(save, i) : null).ToList();
 
-    /// <summary>Le menu lance une nouvelle partie : elle remplacera l'ancienne à la première sauvegarde.</summary>
-    public void StartNewGame()
+    /// <summary>La partie jouée en dernier, celle de « Continuer ».</summary>
+    public SaveSummary? Latest => Slots().OfType<SaveSummary>().OrderByDescending(s => s.SavedAtUtc).FirstOrDefault();
+
+    /// <summary>Commence une partie dans cet emplacement ; elle y remplacera l'ancienne.</summary>
+    public void StartNewGame(int slot, string? name = null)
     {
-        IsActive = true;
+        Activate(slot, SaveSlots.CleanName(name, slot));
         PendingLoad = null;
     }
 
-    /// <summary>Le menu reprend la partie sauvegardée. Faux si elle est absente ou illisible.</summary>
-    public bool ContinueGame()
+    /// <summary>Reprend la partie de cet emplacement. Faux si elle est absente ou illisible.</summary>
+    public bool ContinueGame(int slot)
     {
-        PendingLoad = Read();
-        IsActive = PendingLoad is not null;
-        return IsActive;
+        if (Read(PathOf(slot)) is not { } save)
+        {
+            return false;
+        }
+
+        Activate(slot, SaveSlots.CleanName(save.Name, slot));
+        PendingLoad = save;
+        return true;
     }
+
+    /// <summary>Change le nom d'une partie sauvegardée, sans toucher au reste.</summary>
+    public void Rename(int slot, string name)
+    {
+        if (Read(PathOf(slot)) is { } save)
+        {
+            Store(PathOf(slot), save with { Name = SaveSlots.CleanName(name, slot) });
+        }
+    }
+
+    /// <summary>Efface une partie, copie de secours comprise.</summary>
+    public void Delete(int slot)
+    {
+        foreach (string suffix in new[] { string.Empty, ".bak", ".tmp" })
+        {
+            RemoveFile(PathOf(slot) + suffix);
+        }
+
+        Log.Info(LogCategory, $"Emplacement {slot + 1} effacé.");
+    }
+
+    private void Activate(int slot, string name)
+    {
+        _slot = slot;
+        _name = name;
+        IsActive = true;
+        _lastWriteAt = Time.GetTicksMsec();
+        if (_testFile is null)
+        {
+            DirAccess.MakeDirRecursiveAbsolute(Folder);
+            using FileAccess? mark = FileAccess.Open(RunningMark, FileAccess.ModeFlags.Write);
+            mark?.StoreString(name);
+        }
+    }
+
+    // ───────────────────────────── Lecture et écriture ─────────────────────────────
 
     /// <summary>
     /// Sauvegarde reprise par le monde : on la consomme, pour qu'un retour au menu suivi d'un
@@ -94,51 +171,97 @@ public sealed class SaveService : IGameService
         return save;
     }
 
-    /// <summary>Écrit la partie (sans effet si aucune partie n'est active).</summary>
-    public void Write(SaveGame save)
+    /// <summary>Écrit la partie en cours (sans effet s'il n'y en a pas).</summary>
+    /// <returns>Vrai si la partie a bien été écrite.</returns>
+    public bool SaveNow()
     {
-        if (!IsActive)
+        if (!IsActive || Capture is null)
         {
-            return;
+            return false;
         }
 
+        _lastWriteAt = Time.GetTicksMsec();
+        return Store(PathOf(_slot), Capture() with { Name = _name, SavedAtUtc = DateTime.UtcNow });
+    }
+
+    private void OnFatalError(object sender, UnhandledExceptionEventArgs error)
+    {
+        Log.Error(LogCategory, $"Erreur fatale, sauvegarde de secours : {error.ExceptionObject}");
+        SaveNow();
+    }
+
+    private static bool Store(string path, SaveGame save)
+    {
         DirAccess.MakeDirRecursiveAbsolute(Folder);
-        string temporary = SlotPath + ".tmp";
+        string temporary = path + ".tmp";
+        string json = SaveCodec.ToJson(save);
         using (FileAccess? file = FileAccess.Open(temporary, FileAccess.ModeFlags.Write))
         {
             if (file is null)
             {
                 Log.Error(LogCategory, $"Écriture impossible ({FileAccess.GetOpenError()}) : {temporary}");
-                return;
+                return false;
             }
 
-            file.StoreString(SaveCodec.ToJson(save with { SavedAtUtc = System.DateTime.UtcNow }));
+            file.StoreString(json);
+            file.Flush();
         }
 
-        Error error = DirAccess.RenameAbsolute(temporary, SlotPath);
+        // Disque plein, coupure : on ne remplace la bonne sauvegarde que par une copie relue en entier.
+        if (Parse(temporary) is null)
+        {
+            Log.Error(LogCategory, $"Sauvegarde incomplète, l'ancienne est gardée : {temporary}");
+            return false;
+        }
+
+        // Une sauvegarde abîmée ne doit pas prendre la place de la copie de secours.
+        if (FileAccess.FileExists(path) && Parse(path) is not null)
+        {
+            DirAccess.RenameAbsolute(path, path + ".bak");
+        }
+
+        Error error = DirAccess.RenameAbsolute(temporary, path);
         if (error != Error.Ok)
         {
-            Log.Error(LogCategory, $"Échec de la sauvegarde ({error}) : {SlotPath}");
-            return;
+            Log.Error(LogCategory, $"Échec de la sauvegarde ({error}) : {path}");
+            return false;
         }
 
         Log.Info(LogCategory, "Partie sauvegardée.");
+        return true;
     }
 
-    private SaveGame? Read()
+    /// <summary>Lit une partie ; si elle est abîmée ou manquante, sa copie de secours.</summary>
+    private static SaveGame? Read(string path)
     {
-        if (!FileAccess.FileExists(SlotPath))
+        if (Parse(path) is { } save)
         {
-            return null;
+            return save;
         }
 
-        using FileAccess? file = FileAccess.Open(SlotPath, FileAccess.ModeFlags.Read);
-        SaveGame? save = file is null ? null : SaveCodec.FromJson(file.GetAsText());
-        if (save is null)
+        bool damaged = FileAccess.FileExists(path);
+        SaveGame? backup = Parse(path + ".bak");
+        if (damaged || backup is not null)
         {
-            Log.Error(LogCategory, $"Sauvegarde illisible ou trop récente : {SlotPath}");
+            Log.Warning(LogCategory, $"Sauvegarde illisible : {path} ({(backup is null ? "aucune copie de secours" : "copie de secours utilisée")}).");
         }
 
-        return save;
+        return backup;
+    }
+
+    private static SaveGame? Parse(string path)
+    {
+        using FileAccess? file = FileAccess.FileExists(path) ? FileAccess.Open(path, FileAccess.ModeFlags.Read) : null;
+        return file is null ? null : SaveCodec.FromJson(file.GetAsText());
+    }
+
+    private string PathOf(int slot) => $"{Folder}/{(_testFile is null ? SlotFiles[slot] : slot == 0 ? _testFile : $"{_testFile}_{slot + 1}")}.json";
+
+    private static void RemoveFile(string path, bool onlyIf = true)
+    {
+        if (onlyIf && FileAccess.FileExists(path))
+        {
+            DirAccess.RemoveAbsolute(path);
+        }
     }
 }

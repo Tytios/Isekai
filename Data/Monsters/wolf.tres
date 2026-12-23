@@ -25,6 +25,7 @@ RunPace = 9.0
 HitAnimation = "Idle_HitReact_Left"
 DeathAnimation = "Death"
 LabelHeight = 1.6
+Voice = "wolf"
 ImpactColor = Color(1, 0.72, 0.62, 1)
 
 [sub_resource type="Resource" id="loot_1"]

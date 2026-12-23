@@ -14,6 +14,9 @@ namespace Isekai.Presentation.World;
 /// </summary>
 public partial class WorldController
 {
+    /// <summary>Le héros est mort et n'a pas encore choisi son retour.</summary>
+    private bool _awaitingReturn;
+
     /// <summary>« Le héros vient de tomber ici » : le menu de retour attend un choix.</summary>
     private void ChooseReturn(HexCoord fallenAt)
     {
@@ -24,12 +27,12 @@ public partial class WorldController
             .FirstOrDefault();
         bool helps = healer is not null && _random.Next(0, 100) < DeathReturn.HealerChance;
         string text = helps
-            ? $"Tout devient noir… puis une voix : « Tiens bon ! » {healer!.Value.Name}, de {healer.Value.Party}, a entendu le combat."
+            ? $"Une voix, tout près : « Tiens bon ! » {healer!.Value.Name}, de {healer.Value.Party}, a entendu le combat."
             : healer is not null
-                ? $"Tout devient noir. {healer.Value.Party} passait tout près, mais personne n'est venu. Où veux-tu te réveiller ?"
-                : "Tout devient noir. L'expérience de ce combat est perdue. Où veux-tu te réveiller ?";
+                ? $"{healer.Value.Party} passait tout près, mais personne n'est venu. Où veux-tu te réveiller ?"
+                : "L'expérience de ce combat est perdue. Où veux-tu te réveiller ?";
         IReadOnlyList<ReturnTerms> options = DeathReturn.Options(_purse.Gold, _progress.Level, Village?.InnPrice ?? 0, helps);
-        _choiceMenu.Open("Tu es tombé", text, () => options.Select(o => Choice(o, fallenAt)).ToList(), "banner_death", mustChoose: true);
+        _deathScreen.Ask(text, options.Select(o => Choice(o, fallenAt)).ToList());
     }
 
     private MenuChoice Choice(ReturnTerms terms, HexCoord fallenAt)
@@ -59,6 +62,7 @@ public partial class WorldController
 
     private void WakeUp(ReturnTerms terms, HexCoord fallenAt)
     {
+        _awaitingReturn = false;
         _purse.TrySpend(terms.GoldCost);
         _heroHp = System.Math.Max(1, Mathf.CeilToInt(MaxHeroHp * terms.HpRatio));
         if (terms.StaminaRatio is { } ratio)

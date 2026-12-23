@@ -360,7 +360,15 @@ public partial class WorldController
         {
             if (prey.Cell.DistanceTo(party.Cell) <= 1)
             {
-                StartPartyHunt(party, prey);
+                List<WorldMonster> pack = PackOf(prey);
+                if (party.Cell.DistanceTo(_heroCell) <= HelpRange && !InCampZone(_heroCell))
+                {
+                    PreparePartyHunt(party, prey, pack);
+                }
+                else
+                {
+                    StartPartyHunt(party, prey, pack);
+                }
             }
             else
             {
@@ -491,9 +499,8 @@ public partial class WorldController
         RunSkirmish(fighters, attacker.Cell, defender.Cell, text);
     }
 
-    private void StartPartyHunt(WorldParty party, WorldMonster prey)
+    private void StartPartyHunt(WorldParty party, WorldMonster prey, List<WorldMonster> pack)
     {
-        List<WorldMonster> pack = PackOf(prey);
         Log.Info(LogCategory, $"{party.Data.Name} attaque : {prey.Data.Name} ×{pack.Count}.");
 
         var cardData = new Dictionary<CardDefinition, CardResource>();

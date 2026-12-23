@@ -21,6 +21,7 @@ RunPace = 9.0
 HitAnimation = "Idle_HitReact_Left"
 DeathAnimation = "Death"
 LabelHeight = 2.0
+Voice = "stag"
 ImpactColor = Color(0.6, 0.85, 1, 1)
 
 [sub_resource type="Resource" id="loot_1"]

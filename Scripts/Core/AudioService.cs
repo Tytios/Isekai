@@ -24,6 +24,7 @@ public sealed class AudioService : IGameService
     private const string LogCategory = "Audio";
     private const string InterfaceFolder = "res://Assets/Sfx/Kenney_InterfaceSounds/";
     private const string FieldFolder = "res://Assets/Sfx/Field/";
+    private const string VoiceFolder = "res://Assets/Sfx/Voices/";
     private const string MusicFolder = "res://Assets/Music/";
     private const float SilentDb = -60f;
     private const float OpenCutoff = 20000f;
@@ -49,10 +50,31 @@ public sealed class AudioService : IGameService
         [Sfx.StepGrass] = ("step_grass", -21f),
         [Sfx.StepStone] = ("step_stone", -22f),
         [Sfx.StepWood] = ("step_wood", -20f),
-        [Sfx.Swing] = ("swing", -13f),
+        [Sfx.Swing] = ("swing", -14f),
+        [Sfx.SwingLight] = ("swing_light", -15f),
+        [Sfx.SwingHeavy] = ("swing_heavy", -11f),
+        [Sfx.BowShot] = ("bow_shot", -10f),
+        [Sfx.CastFire] = ("cast_fire", -13f),
+        [Sfx.CastFrost] = ("cast_frost", -14f),
+        [Sfx.CastArcane] = ("cast_arcane", -14f),
         [Sfx.Hit] = ("hit", -9f),
         [Sfx.Heavy] = ("heavy", -6f),
-        [Sfx.Block] = ("block", -12f),
+        [Sfx.Crit] = ("crit", -6f),
+        [Sfx.HitBlade] = ("hit_blade", -8f),
+        [Sfx.HitDagger] = ("hit_dagger", -9f),
+        [Sfx.HitAxe] = ("hit_axe", -6f),
+        [Sfx.HitStaff] = ("hit_staff", -9f),
+        [Sfx.HitArrow] = ("hit_arrow", -9f),
+        [Sfx.HitBite] = ("hit_bite", -8f),
+        [Sfx.HitFire] = ("hit_fire", -8f),
+        [Sfx.HitFrost] = ("hit_frost", -9f),
+        [Sfx.HitArcane] = ("hit_arcane", -9f),
+        [Sfx.HitVenom] = ("hit_venom", -10f),
+        [Sfx.BodySlime] = ("body_slime", -11f),
+        [Sfx.BodyBone] = ("body_bone", -13f),
+        [Sfx.BodyStone] = ("body_stone", -11f),
+        [Sfx.BodyGhost] = ("body_ghost", -14f),
+        [Sfx.Block] = ("block", -11f),
         [Sfx.Hurt] = ("hurt", -10f),
         [Sfx.Death] = ("death", -10f),
         [Sfx.Fall] = ("fall", -10f),
@@ -87,7 +109,8 @@ public sealed class AudioService : IGameService
     private readonly Dictionary<UiSound, (AudioStream Stream, float VolumeDb)> _uiStreams = new();
     private readonly Dictionary<Sfx, List<AudioStream>> _fieldStreams = new();
     private readonly Dictionary<Sfx, int> _lastVariant = new();
-    private readonly List<AudioStreamWav> _squish = new();
+    private readonly Dictionary<(string Voice, VoiceCue Cue), List<AudioStream>> _voices = new();
+    private readonly Dictionary<(string Voice, VoiceCue Cue), int> _lastVoice = new();
     private readonly AudioStreamPlayer[] _music = new AudioStreamPlayer[2];
     private readonly Dictionary<MusicMood, float> _resumeAt = new();
     private readonly RandomNumberGenerator _random = new();
@@ -123,12 +146,7 @@ public sealed class AudioService : IGameService
 
         foreach ((Sfx sound, (string file, _)) in Field)
         {
-            var variants = new List<AudioStream>();
-            for (int i = 1; ResourceLoader.Exists($"{FieldFolder}{file}_{i}.ogg"); i++)
-            {
-                variants.Add(GD.Load<AudioStream>($"{FieldFolder}{file}_{i}.ogg"));
-            }
-
+            List<AudioStream> variants = Variants(FieldFolder + file);
             if (variants.Count == 0)
             {
                 Log.Warning(LogCategory, $"Bruitage introuvable : {file}");
@@ -137,13 +155,7 @@ public sealed class AudioService : IGameService
             _fieldStreams[sound] = variants;
         }
 
-        // Le « splotch » des gelées reste synthétisé : aucun enregistrement ne sonnait aussi gluant.
-        for (int seed = 1; seed <= 3; seed++)
-        {
-            _squish.Add(ToStream(SoundSynth.Make(CombatSound.Squish, seed)));
-        }
-
-        AddPlayers(_fieldPlayers, 14, EffectsBus);
+        AddPlayers(_fieldPlayers, 20, EffectsBus);
         AddPlayers(_uiPlayers, 6, InterfaceBus);
         for (int i = 0; i < _music.Length; i++)
         {
@@ -178,36 +190,113 @@ public sealed class AudioService : IGameService
             return;
         }
 
-        int pick = _random.RandiRange(0, variants.Count - 1);
-        if (variants.Count > 1 && _lastVariant.TryGetValue(sound, out int last) && last == pick)
-        {
-            pick = (pick + 1) % variants.Count;
-        }
-
-        _lastVariant[sound] = pick;
-        PlayField(variants[pick], Field[sound].VolumeDb + gainDb, pitch);
+        PlayField(Pick(variants, _lastVariant, sound), Field[sound].VolumeDb + gainDb, pitch);
     }
 
-    /// <summary>Joue un son de combat.</summary>
-    /// <param name="sound">Son à jouer.</param>
-    /// <param name="gainDb">Ajouté au volume de base (plus fort pour les gros coups).</param>
-    /// <param name="pitch">Hauteur de base (plus grave pour les grosses créatures).</param>
-    public void PlayCombat(CombatSound sound, float gainDb = 0f, float pitch = 1f)
+    /// <summary>Un coup part : l'arme fend l'air, l'arc claque, le sort gronde.</summary>
+    public void PlaySwing(StrikeSound strike, float gainDb = 0f, float pitch = 1f) => Play(strike switch
     {
-        if (sound == CombatSound.Squish)
+        StrikeSound.Dagger => Sfx.SwingLight,
+        StrikeSound.Axe => Sfx.SwingHeavy,
+        StrikeSound.Arrow => Sfx.BowShot,
+        StrikeSound.Fire => Sfx.CastFire,
+        StrikeSound.Frost => Sfx.CastFrost,
+        StrikeSound.Arcane => Sfx.CastArcane,
+        StrikeSound.Bite or StrikeSound.Venom or StrikeSound.Fist => Sfx.SwingLight,
+        _ => Sfx.Swing,
+    }, gainDb, pitch);
+
+    /// <summary>
+    /// Un coup porte. Plusieurs couches jouent ensemble (l'arme, le corps touché, le poids du coup),
+    /// chacune tirée parmi plusieurs prises : on n'entend presque jamais deux fois le même impact.
+    /// </summary>
+    /// <param name="strike">Ce qui frappe.</param>
+    /// <param name="body">Ce qui est frappé.</param>
+    /// <param name="severity">Gravité du coup, de 0 à 1.</param>
+    /// <param name="heavy">Coup lourd (préparé, fatal).</param>
+    /// <param name="critical">Coup critique.</param>
+    /// <param name="pitch">Hauteur (plus grave pour les grosses créatures).</param>
+    public void PlayImpact(StrikeSound strike, BodySound body, float severity, bool heavy, bool critical, float pitch = 1f)
+    {
+        float gain = -4f + (6f * severity);
+        Play(strike switch
         {
-            PlayField(_squish[_random.RandiRange(0, _squish.Count - 1)], -10f + gainDb, pitch);
+            StrikeSound.Blade => Sfx.HitBlade,
+            StrikeSound.Dagger => Sfx.HitDagger,
+            StrikeSound.Axe => Sfx.HitAxe,
+            StrikeSound.Staff => Sfx.HitStaff,
+            StrikeSound.Arrow => Sfx.HitArrow,
+            StrikeSound.Bite => Sfx.HitBite,
+            StrikeSound.Fire => Sfx.HitFire,
+            StrikeSound.Frost => Sfx.HitFrost,
+            StrikeSound.Arcane => Sfx.HitArcane,
+            StrikeSound.Venom => Sfx.HitVenom,
+            _ => Sfx.Hit,
+        }, gain, pitch);
+        if (body != BodySound.Flesh)
+        {
+            Play(body switch
+            {
+                BodySound.Slime => Sfx.BodySlime,
+                BodySound.Bone => Sfx.BodyBone,
+                BodySound.Stone => Sfx.BodyStone,
+                _ => Sfx.BodyGhost,
+            }, gain, pitch);
+        }
+
+        if (critical)
+        {
+            Play(Sfx.Crit, gain);
+        }
+        else if (heavy)
+        {
+            Play(Sfx.Heavy, gain - 3f, pitch);
+        }
+    }
+
+    /// <summary>Une créature donne de la voix (sans effet si l'espèce n'en a pas).</summary>
+    public void PlayVoice(string voice, VoiceCue cue, float gainDb = 0f, float pitch = 1f)
+    {
+        if (voice.Length == 0)
+        {
             return;
         }
 
-        Play(sound switch
+        if (!_voices.TryGetValue((voice, cue), out List<AudioStream>? takes))
         {
-            CombatSound.Swing => Sfx.Swing,
-            CombatSound.HeavyHit => Sfx.Heavy,
-            CombatSound.Block => Sfx.Block,
-            CombatSound.Fall => Sfx.Fall,
-            _ => Sfx.Hit,
-        }, gainDb, pitch);
+            takes = _voices[(voice, cue)] = Variants($"{VoiceFolder}{voice}_{cue.ToString().ToLowerInvariant()}");
+        }
+
+        if (takes.Count > 0)
+        {
+            PlayField(Pick(takes, _lastVoice, (voice, cue)), -11f + gainDb, pitch);
+        }
+    }
+
+    /// <summary>Une prise au hasard, jamais deux fois de suite la même.</summary>
+    private AudioStream Pick<TKey>(List<AudioStream> takes, Dictionary<TKey, int> last, TKey key)
+        where TKey : notnull
+    {
+        int pick = _random.RandiRange(0, takes.Count - 1);
+        if (takes.Count > 1 && last.TryGetValue(key, out int previous) && previous == pick)
+        {
+            pick = (pick + 1) % takes.Count;
+        }
+
+        last[key] = pick;
+        return takes[pick];
+    }
+
+    /// <summary>Les prises d'un bruitage : « chemin_1.ogg », « chemin_2.ogg »…</summary>
+    private static List<AudioStream> Variants(string path)
+    {
+        var takes = new List<AudioStream>();
+        for (int i = 1; ResourceLoader.Exists($"{path}_{i}.ogg"); i++)
+        {
+            takes.Add(GD.Load<AudioStream>($"{path}_{i}.ogg"));
+        }
+
+        return takes;
     }
 
     /// <summary>Passe en fondu à la musique demandée (sans effet si elle joue déjà).</summary>
@@ -273,7 +362,7 @@ public sealed class AudioService : IGameService
         _uiPlayers.Clear();
         _fieldPlayers.Clear();
         _fieldStreams.Clear();
-        _squish.Clear();
+        _voices.Clear();
         _uiStreams.Clear();
     }
 
@@ -321,25 +410,5 @@ public sealed class AudioService : IGameService
 
         Log.Warning(LogCategory, $"Son introuvable : {path}");
         return null;
-    }
-
-    /// <summary>Convertit des échantillons (-1 à 1) en flux audio 16 bits mono.</summary>
-    private static AudioStreamWav ToStream(float[] samples)
-    {
-        var bytes = new byte[samples.Length * 2];
-        for (int i = 0; i < samples.Length; i++)
-        {
-            short value = (short)Mathf.Clamp(samples[i] * short.MaxValue, short.MinValue, short.MaxValue);
-            bytes[i * 2] = (byte)(value & 0xFF);
-            bytes[i * 2 + 1] = (byte)((value >> 8) & 0xFF);
-        }
-
-        return new AudioStreamWav
-        {
-            Format = AudioStreamWav.FormatEnum.Format16Bits,
-            MixRate = SoundSynth.SampleRate,
-            Stereo = false,
-            Data = bytes,
-        };
     }
 }

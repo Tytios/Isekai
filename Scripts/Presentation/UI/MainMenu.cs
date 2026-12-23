@@ -7,8 +7,8 @@ using Isekai.Data;
 namespace Isekai.Presentation.UI;
 
 /// <summary>
-/// Menu principal : affiche la plateforme et le joueur, reprend la partie sauvegardée, en
-/// commence une nouvelle, affiche les crédits ou quitte.
+/// Menu principal : affiche la plateforme et le joueur, reprend la dernière partie, ouvre les
+/// emplacements de sauvegarde, affiche les crédits ou quitte.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -38,6 +38,8 @@ public partial class MainMenu : Control
     private Label _playerLabel = null!;
     private Control? _creditsLayer;
     private OptionsPanel? _options;
+    private SaveSlotsPanel? _slots;
+    private Isekai.Simulation.Saves.SaveSummary? _latest;
 
     /// <summary>Contenu de l'écran de crédits (<c>Data/credits.tres</c>).</summary>
     [Export]
@@ -74,10 +76,16 @@ public partial class MainMenu : Control
 
         // « Continuer » n'apparaît que s'il y a une partie à reprendre ; c'est alors le choix par défaut.
         SaveService saves = Game.Instance.Saves;
-        _continueButton.Visible = saves.HasSave;
-        if (saves.LastSavedLocal is { } savedAt)
+        _latest = saves.Latest;
+        _continueButton.Visible = _latest is not null;
+        _playButton.Text = _latest is null ? "NOUVELLE PARTIE" : "PARTIES";
+        if (_latest is { } last)
         {
-            _continueButton.TooltipText = $"Reprend la partie sauvegardée le {savedAt:dd/MM/yyyy à HH:mm}.";
+            _continueButton.TooltipText = $"Reprend « {last.Name} » (niveau {last.Level}), sauvegardée le {last.SavedAtUtc.ToLocalTime():dd/MM/yyyy à HH:mm}.";
+            if (saves.RecoveredFromCrash)
+            {
+                GetNode<Label>("%Notice").Text = $"Le jeu s'est fermé brutalement la dernière fois.\n« {last.Name} » a été retrouvée, telle qu'à {last.SavedAtUtc.ToLocalTime():HH:mm}.";
+            }
         }
 
         WindowDressing.Dress(GetNode<PanelContainer>("%Window"));
@@ -89,6 +97,12 @@ public partial class MainMenu : Control
         if (OS.GetCmdlineUserArgs().Contains("--credits"))
         {
             ShowCredits();
+        }
+
+        // « --slots » : ouvre les emplacements de sauvegarde (captures d'écran).
+        if (OS.GetCmdlineUserArgs().Contains("--slots"))
+        {
+            OnPlayPressed();
         }
 
         // « --coop » : ouvre la fenêtre de la partie à deux (captures d'écran).
@@ -118,7 +132,7 @@ public partial class MainMenu : Control
 
         // Le paysage avance très lentement : l'écran n'est jamais tout à fait immobile.
         var art = GetNode<Control>("Illustration");
-        art.PivotOffset = GetViewportRect().Size * new Vector2(0.75f, 0.6f);
+        art.PivotOffset = GetViewportRect().Size * new Vector2(0.5f, 0.6f);
         Tween drift = CreateTween().SetLoops().SetTrans(Tween.TransitionType.Sine);
         drift.TweenProperty(art, "scale", Vector2.One * 1.06f, 24.0);
         drift.TweenProperty(art, "scale", Vector2.One, 24.0);
@@ -151,10 +165,19 @@ public partial class MainMenu : Control
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (_options is not null && inputEvent.IsActionPressed(InputActions.Cancel))
+        if (!inputEvent.IsActionPressed(InputActions.Cancel) || (_options is null && _slots is null))
         {
-            GetViewport().SetInputAsHandled();
+            return;
+        }
+
+        GetViewport().SetInputAsHandled();
+        if (_options is not null)
+        {
             _options.Back();
+        }
+        else
+        {
+            _slots!.Close();
         }
     }
 
@@ -233,20 +256,20 @@ public partial class MainMenu : Control
     }
 
     /// <summary>Lance la partie à deux avec le héros sauvegardé (ou un nouveau).</summary>
-    private static void StartCoopGame()
+    private void StartCoopGame()
     {
         Game.Instance.Audio.PlayUi(UiSound.Confirm);
-        if (!Game.Instance.Saves.ContinueGame())
+        if (_latest is not { } last || !Game.Instance.Saves.ContinueGame(last.Slot))
         {
-            Game.Instance.Saves.StartNewGame();
+            Game.Instance.Saves.StartNewGame(0);
         }
 
         Game.Instance.Flow.ChangeState(GameStateId.Exploration);
     }
 
-    private static void OnContinuePressed()
+    private void OnContinuePressed()
     {
-        if (!Game.Instance.Saves.ContinueGame())
+        if (_latest is not { } last || !Game.Instance.Saves.ContinueGame(last.Slot))
         {
             Game.Instance.Audio.PlayUi(UiSound.Error);
             return;
@@ -256,11 +279,20 @@ public partial class MainMenu : Control
         Game.Instance.Flow.ChangeState(GameStateId.Exploration);
     }
 
-    private static void OnPlayPressed()
+    /// <summary>Les trois emplacements : commencer, reprendre, renommer, effacer.</summary>
+    private void OnPlayPressed()
     {
-        Game.Instance.Audio.PlayUi(UiSound.Confirm);
-        Game.Instance.Saves.StartNewGame();
-        Game.Instance.Flow.ChangeState(GameStateId.Exploration);
+        Game.Instance.Audio.PlayUi(UiSound.Click);
+        _slots = new SaveSlotsPanel();
+        _slots.GameChosen += () => Game.Instance.Flow.ChangeState(GameStateId.Exploration);
+        _slots.Closed += () =>
+        {
+            _slots = null;
+            _latest = Game.Instance.Saves.Latest;
+            _continueButton.Visible = _latest is not null;
+            _playButton.GrabFocus();
+        };
+        AddChild(_slots);
     }
 
     private static void OnQuitPressed() => Game.Instance.Quit();

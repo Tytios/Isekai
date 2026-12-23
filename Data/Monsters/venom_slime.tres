@@ -19,8 +19,9 @@ WalkAnimation = "CharacterArmature|Walk"
 HitAnimation = "CharacterArmature|HitRecieve"
 DeathAnimation = "CharacterArmature|Death"
 LabelHeight = 1.5
+Voice = "slime"
 ImpactColor = Color(0.7, 0.4, 1, 1)
-Squishy = true
+Body = 1
 SoundPitch = 0.95
 
 [sub_resource type="Resource" id="loot_1"]

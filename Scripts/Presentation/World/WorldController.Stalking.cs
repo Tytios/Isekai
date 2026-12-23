@@ -137,6 +137,7 @@ public partial class WorldController
         }
 
         Game.Instance.Audio.PlayUi(UiSound.Notice);
+        Game.Instance.Audio.PlayVoice(monster.Data.Visual!.Voice, VoiceCue.Alert, 0f, monster.Data.Visual.SoundPitch);
         PopMark(monster);
         foreach (WorldMonster friend in _monsters.Where(m => m != monster && !m.Busy && m.Data.Id == monster.Data.Id
             && m.View.GlobalPosition.DistanceTo(monster.View.GlobalPosition) < PackReach))

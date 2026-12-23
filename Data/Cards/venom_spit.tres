@@ -30,3 +30,4 @@ MaxRange = 3
 RequiresLineOfSight = true
 Effects = [SubResource("effect_1"), SubResource("effect_2")]
 AnimationName = "CharacterArmature|Jump"
+Strike = 11

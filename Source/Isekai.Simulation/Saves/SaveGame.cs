@@ -32,6 +32,9 @@ public sealed record SaveGame
     /// <summary>Date de l'enregistrement (UTC), affichée dans le menu.</summary>
     public DateTime SavedAtUtc { get; init; }
 
+    /// <summary>Nom donné par le joueur. Vide (anciennes sauvegardes) : nom par défaut de l'emplacement.</summary>
+    public string Name { get; init; } = string.Empty;
+
     public HeroSave Hero { get; init; } = new();
 
     public WorldSave World { get; init; } = new();
@@ -137,6 +140,9 @@ public sealed record WorldSave
 
     /// <summary>Groupes d'aventuriers qui ont péri (ils ne reviennent pas).</summary>
     public List<string> DeadParties { get; init; } = new();
+
+    /// <summary>Humeur de chaque groupe envers le héros (absent : neutre).</summary>
+    public Dictionary<string, int> PartyMoods { get; init; } = new();
 
     /// <summary>Groupes formés par la guilde en cours de partie.</summary>
     public List<RecruitedPartySave> RecruitedParties { get; init; } = new();

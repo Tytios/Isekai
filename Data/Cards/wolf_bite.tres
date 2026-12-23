@@ -23,5 +23,6 @@ EndsTurn = false
 ExhaustOnPlay = false
 Effects = [SubResource("effect_1")]
 AnimationName = "Attack"
+Strike = 7
 DelayedAnimationName = ""
 Illustration = ExtResource("9_art")

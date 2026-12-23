@@ -98,6 +98,7 @@ public partial class OptionsPanel : VBoxContainer
         void Follow(bool on) => fullscreen.SetPressedNoSignal(on);
         settings.FullscreenChanged += Follow;
         fullscreen.TreeExiting += () => settings.FullscreenChanged -= Follow;
+        AddSwitch(box, "RALENTI SUR LE COUP FATAL", settings.Finishers, settings.SetFinishers);
         AddSwitch(box, "TREMBLEMENTS DE L'ÉCRAN", settings.ScreenShake > 0f, on => settings.SetScreenShake(on ? 1f : 0f));
         box.AddChild(new SectionTitle("COMBAT"));
         _fast = AddSwitch(box, "COMBAT RAPIDE", settings.FastCombat, settings.SetFastCombat);

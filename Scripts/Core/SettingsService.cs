@@ -37,6 +37,9 @@ public sealed class SettingsService : IGameService
     /// <summary>Combat rapide : animations accélérées (touche V en combat).</summary>
     public bool FastCombat { get; private set; }
 
+    /// <summary>Ralenti et gros plan sur le coup qui termine un combat.</summary>
+    public bool Finishers { get; private set; } = true;
+
     /// <summary>Accessibilité (§7.11) : fenêtres de parade élargies.</summary>
     public bool WideReactionWindows { get; private set; }
 
@@ -58,6 +61,7 @@ public sealed class SettingsService : IGameService
             Fullscreen = (bool)file.GetValue(Section, "fullscreen", Fullscreen);
             ScreenShake = Mathf.Clamp((float)file.GetValue(Section, "screen_shake", ScreenShake), 0f, 1f);
             FastCombat = (bool)file.GetValue(Section, "fast_combat", FastCombat);
+            Finishers = (bool)file.GetValue(Section, "finishers", Finishers);
             WideReactionWindows = (bool)file.GetValue(Section, "wide_reaction_windows", WideReactionWindows);
             AutoReactions = (bool)file.GetValue(Section, "auto_reactions", AutoReactions);
             KeyboardMovement = (bool)file.GetValue(Section, "keyboard_movement", KeyboardMovement);
@@ -127,6 +131,12 @@ public sealed class SettingsService : IGameService
     public void SetFastCombat(bool fast)
     {
         FastCombat = fast;
+        Save();
+    }
+
+    public void SetFinishers(bool on)
+    {
+        Finishers = on;
         Save();
     }
 
@@ -204,6 +214,7 @@ public sealed class SettingsService : IGameService
         file.SetValue(Section, "fullscreen", Fullscreen);
         file.SetValue(Section, "screen_shake", ScreenShake);
         file.SetValue(Section, "fast_combat", FastCombat);
+        file.SetValue(Section, "finishers", Finishers);
         file.SetValue(Section, "wide_reaction_windows", WideReactionWindows);
         file.SetValue(Section, "auto_reactions", AutoReactions);
         file.SetValue(Section, "keyboard_movement", KeyboardMovement);

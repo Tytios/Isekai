@@ -15,6 +15,10 @@ public partial class AdventurerPartyResource : Resource
     [Export]
     public Godot.Collections.Array<AdventurerResource> Members { get; set; } = new();
 
+    /// <summary>Caractère du groupe : serviable, opportuniste ou réservé (décide s'il vient aider).</summary>
+    [Export]
+    public Isekai.Simulation.World.PartyTemper Temper { get; set; }
+
     /// <summary>Case de départ, en coordonnées axiales (X = Q, Y = R) ; il y revient après une défaite.</summary>
     [Export]
     public Vector2I Start { get; set; }

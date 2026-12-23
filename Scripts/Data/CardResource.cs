@@ -80,6 +80,21 @@ public partial class CardResource : Resource
     [Export]
     public string AnimationName { get; set; } = string.Empty;
 
+    /// <summary>Bruit du coup ; « Auto » : d'après la famille d'arme.</summary>
+    [Export]
+    public Isekai.Core.StrikeSound Strike { get; set; }
+
+    /// <summary>Bruit du coup, famille d'arme comprise.</summary>
+    public Isekai.Core.StrikeSound StrikeOrFamily => Strike != Isekai.Core.StrikeSound.Auto ? Strike : Family.Split('+')[0] switch
+    {
+        "sword" => Isekai.Core.StrikeSound.Blade,
+        "dagger" => Isekai.Core.StrikeSound.Dagger,
+        "axe" => Isekai.Core.StrikeSound.Axe,
+        "staff" => Isekai.Core.StrikeSound.Staff,
+        "bow" => Isekai.Core.StrikeSound.Arrow,
+        _ => Isekai.Core.StrikeSound.Fist,
+    };
+
     /// <summary>Illustration de la carte (portrait 2:3, <c>Assets/CardArt/</c>) ; vide = carte sans image.</summary>
     [Export]
     public Texture2D? Illustration { get; set; }

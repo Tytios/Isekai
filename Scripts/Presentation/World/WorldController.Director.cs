@@ -211,7 +211,7 @@ public partial class WorldController
     private void SpawnRecruitedParty(RecruitedPartySave saved)
     {
         var templates = Parties.SelectMany(p => p.Members).GroupBy(m => m.Id).ToDictionary(g => g.Key, g => g.First());
-        var data = new AdventurerPartyResource { Name = saved.Name, Start = new Vector2I(_village.Q, _village.R) };
+        var data = new AdventurerPartyResource { Name = saved.Name, Start = new Vector2I(_village.Q, _village.R), Temper = (PartyTemper)(saved.Name.Sum(c => c) % 3) };
         foreach (RecruitSave recruit in saved.Members)
         {
             if (!templates.TryGetValue(recruit.TemplateId, out AdventurerResource? template))

@@ -17,7 +17,11 @@ public partial class WorldController
 {
     private const float TalkReach = 3.6f;
 
+    /// <summary>D'aussi près, « attaquer » lance le combat sans qu'il faille se coller au monstre.</summary>
+    private const float AttackReach = 7f;
+
     private ChoiceMenu _choiceMenu = null!;
+    private DeathScreen _deathScreen = null!;
     private Label _worldPrompt = null!;
     private (string Text, System.Action Open)? _offer;
 
@@ -25,6 +29,8 @@ public partial class WorldController
     {
         _choiceMenu = new ChoiceMenu { Name = "ChoiceMenu" };
         AddChild(_choiceMenu);
+        _deathScreen = new DeathScreen { Name = "DeathScreen" };
+        AddChild(_deathScreen);
 
         var layer = new CanvasLayer { Name = "WorldPrompt", Layer = 4 };
         AddChild(layer);
@@ -40,7 +46,7 @@ public partial class WorldController
     }
 
     /// <summary>Une fenêtre est ouverte : le monde attend.</summary>
-    private bool MenuOpen => _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _pauseMenu.IsOpen || _choiceMenu.IsOpen || _craftMenu.IsOpen;
+    private bool MenuOpen => _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _pauseMenu.IsOpen || _choiceMenu.IsOpen || _craftMenu.IsOpen || _deathScreen.IsOpen;
 
     /// <summary>Met à jour l'invite selon ce qui est à portée.</summary>
     private void RefreshOffer()
@@ -61,8 +67,13 @@ public partial class WorldController
             return lesson;
         }
 
+        if (JoinOffer(hero) is { } fight)
+        {
+            return fight;
+        }
+
         WorldParty? party = _parties
-            .Where(p => p.RemotePeer is null && p.Members.Any(m => m.View.Visible && Gap(m.View.GlobalPosition) <= TalkReach))
+            .Where(p => p.RemotePeer is null && !p.Busy && p.Members.Any(m => m.View.Visible && Gap(m.View.GlobalPosition) <= TalkReach))
             .OrderBy(p => Escorts(p) ? 1 : 0)
             .FirstOrDefault();
         if (party is not null && !(Escorts(party) && HeroMoving))
@@ -84,7 +95,7 @@ public partial class WorldController
             .Where(m => m.View.Visible && !m.Busy && m.Cell.DistanceTo(_heroCell) <= 2)
             .OrderBy(m => Gap(m.View.GlobalPosition))
             .FirstOrDefault();
-        return prey is null || InCampZone(_heroCell) ? null : ($"observer {prey.DisplayName}", () => OpenMonsterMenu(prey));
+        return prey is null || InCampZone(_heroCell) ? null : (AttackText(prey), () => Attack(prey));
     }
 
     /// <summary>Marche jusqu'au groupe, puis engage la conversation.</summary>
@@ -123,7 +134,7 @@ public partial class WorldController
 
         _heroView.FaceTowards(party.Members[0].View.GlobalPosition);
         string members = string.Join(", ", party.Members.Select(m => $"{m.Data.Name} (niv. {m.Data.Level})"));
-        _choiceMenu.Open(party.Data.Name, $"{members}\n{Greeting(party)}", () =>
+        _choiceMenu.Open(party.Data.Name, $"{members}\nDes gens {PartyHelp.Describe(party.Data.Temper)} : {PartyHelp.DescribeMood(MoodOf(party))}.\n{Greeting(party)}", () =>
         {
             int price = party.Members.Count * EscortPricePerMember;
             bool escorting = Escorts(party);
@@ -167,34 +178,35 @@ public partial class WorldController
         return $"{names[index]}, à {Mathf.RoundToInt(way.Length() / 10f) * 10} pas";
     }
 
-    private void OpenMonsterMenu(WorldMonster monster)
+    /// <summary>« attaquer Loup · niv. 3 · plus fort que toi » : tout ce qu'il faut savoir avant de frapper.</summary>
+    private string AttackText(WorldMonster monster)
     {
-        StopWalking();
-        _heroView.FaceTowards(monster.View.GlobalPosition);
-        int gap = monster.Level - _progress.Level;
-        string danger = gap >= 3 ? "Bien plus fort que toi : tu risques la mort." : gap >= 1 ? "Plus fort que toi : prudence." : gap <= -2 ? "Il n'a aucune chance." : "Un adversaire à ta mesure.";
-        string mood = TemperOf(monster) switch
+        if (!_stamina.CanEngage)
         {
-            Temperament.Timid => "Craintif : il détalera s'il te voit. Approche-le par derrière, sans courir.",
-            Temperament.Placid => "Paisible : il t'ignore tant que tu le laisses en paix.",
-            _ => "Agressif : il te chargera s'il te repère. Par derrière, tu frappes le premier.",
-        };
-        bool close = Flat2(monster.View.GlobalPosition - _heroView.GlobalPosition).Length() < ContactReach * 1.6f;
-        _choiceMenu.Open($"{monster.DisplayName} · niv. {monster.Level}", $"PV {monster.Hp} / {monster.MaxHp}. {danger}\n{mood}", () => new[]
-        {
-            new MenuChoice(close ? "ATTAQUER" : "ALLER L'ATTAQUER", () =>
-            {
-                if (close)
-                {
-                    TryEngage(heroHasInitiative: true, monster);
-                }
-                else
-                {
-                    WalkTo(monster.View.GlobalPosition, null, monster);
-                }
+            return $"{monster.DisplayName} : tu es trop épuisé pour attaquer";
+        }
 
-                return null;
-            }, !IsGuest && _stamina.CanEngage, close ? "Tu gardes l'initiative." : "Tu marches droit sur lui : gare à son regard."),
-        });
+        int gap = monster.Level - _progress.Level;
+        string danger = gap >= 3 ? "danger mortel" : gap >= 1 ? "plus fort que toi" : gap <= -2 ? "facile" : "à ta mesure";
+        return $"attaquer {monster.DisplayName}  ·  niv. {monster.Level}  ·  {danger}";
+    }
+
+    /// <summary>Attaque voulue par le joueur : au contact, le combat commence ; sinon le héros y court d'abord.</summary>
+    private void Attack(WorldMonster monster)
+    {
+        if (IsGuest || !_stamina.CanEngage)
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Error);
+            return;
+        }
+
+        _heroView.FaceTowards(monster.View.GlobalPosition);
+        if (Flat2(monster.View.GlobalPosition - _heroView.GlobalPosition).Length() < AttackReach && TryEngage(heroHasInitiative: true, monster))
+        {
+            return;
+        }
+
+        WalkTo(monster.View.GlobalPosition, null, monster);
+        MarkGround(monster.View.GlobalPosition, hostile: true);
     }
 }

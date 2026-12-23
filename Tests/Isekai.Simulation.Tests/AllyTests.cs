@@ -43,4 +43,21 @@ public class AllyTests
         combat.DealDamage(hero, monster, 100);
         Assert.Equal(CombatOutcome.Victory, combat.Outcome);
     }
+
+    [Fact]
+    public void AParty_JoinsDuringPreparation_NotAfter()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero);
+        Combatant monster = TestCards.Monster(new HexCoord(2, 0), hp: 50);
+        var combat = new CombatSession(TestCards.OpenField(), new[] { hero, monster }, new CombatRules(), new SeededRandom(1));
+
+        Assert.False(combat.TryJoinBeforeStart(Ally(HexCoord.Zero), hero));
+        Combatant ally = Ally(new HexCoord(-1, 0));
+        Assert.True(combat.TryJoinBeforeStart(ally, hero));
+        Assert.Equal(new[] { hero, ally, monster }, combat.Combatants);
+
+        combat.Start();
+        Assert.False(combat.TryJoinBeforeStart(Ally(new HexCoord(0, 1)), hero));
+        Assert.NotEmpty(ally.Cards.Hand);
+    }
 }

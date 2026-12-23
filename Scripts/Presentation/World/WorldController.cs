@@ -277,8 +277,18 @@ public partial class WorldController : Node3D
         RefreshFog(force: true);
         RefreshExplorationHud();
         Log.Info(LogCategory, $"Zone prête : {_map.Count} cases, {_monsters.Count} monstres.");
+        // Le monde est prêt : à partir d'ici, le service peut sauver la partie à tout moment.
+        _saves.Capture = CaptureSave;
+        _saves.AutoSaved += ShowAutoSaved;
+        if (newGame)
+        {
+            SaveNow();
+        }
+
         ApplyDevOptions();
     }
+
+    private void ShowAutoSaved() => _toasts.Show(null, "Partie sauvegardée");
 
     public override void _Process(double delta)
     {
@@ -338,6 +348,7 @@ public partial class WorldController : Node3D
 
             ThinkWorldLife();
             ThinkDirector();
+            ThinkPendingFights();
         }
 
         ThinkCoop();
@@ -409,6 +420,11 @@ public partial class WorldController : Node3D
         _veterans = new Veterans(save.World.Veterans);
         _market = new Market(save.World.Market);
         _deadParties.UnionWith(save.World.DeadParties);
+        foreach ((string party, int mood) in save.World.PartyMoods)
+        {
+            _partyMoods[party] = mood;
+        }
+
         _recruited.AddRange(save.World.RecruitedParties);
         _heroHp = System.Math.Clamp(save.Hero.Hp, 1, MaxHeroHp);
         // Le monde peut changer entre deux versions : une dalle devenue impraticable renvoie au départ.
@@ -432,42 +448,41 @@ public partial class WorldController : Node3D
     /// </summary>
     private void SaveNow()
     {
-        if (_progress is null || !_saves.IsActive)
-        {
-            return;
-        }
-
         _nextAutoSaveAt = _time + WalkAutoSaveInterval;
-        _saves.Write(new SaveGame
-        {
-            Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _heroCell, _inventory, _purse.Gold, _loadout) with
-            {
-                Training = _training.Learned.Order().ToList(),
-                Worn = _outfit.Worn.ToDictionary(kv => kv.Key, kv => kv.Value),
-                Belt = _outfit.Belt.ToList(),
-                Professions = _crafts.Capture(),
-                Recipes = _crafts.Learned.Order().ToList(),
-                Tutorial = _tutorial.Step,
-            },
-            World = new WorldSave
-            {
-                DefeatedSpawns = _defeatedSpawns.Order().ToList(),
-                ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
-                PlaySeconds = PlaySeconds,
-                MonsterLessons = _memory.Lessons.ToDictionary(kv => kv.Key, kv => kv.Value),
-                Veterans = _veterans.Records.ToDictionary(kv => kv.Key, kv => kv.Value),
-                Market = _market.Surplus.ToDictionary(kv => kv.Key, kv => kv.Value),
-                DeadParties = _deadParties.Order().ToList(),
-                RecruitedParties = _recruited.ToList(),
-                CampQ = _camp.Q,
-                CampR = _camp.R,
-                MerchantItems = _store.Items.Items.ToDictionary(kv => kv.Key, kv => kv.Value),
-                MerchantDay = _store.Day,
-                Gathered = _gathered.ToDictionary(kv => $"{kv.Key.Q},{kv.Key.R}", kv => kv.Value),
-            },
-            Guild = _guild.Capture(),
-        });
+        _saves.SaveNow();
     }
+
+    /// <summary>Photographie de la partie, que le service de sauvegarde demande quand il en a besoin.</summary>
+    private SaveGame CaptureSave() => new()
+    {
+        Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _awaitingReturn ? (Village is not null ? _village : HexCoord.Zero) : _heroCell, _inventory, _purse.Gold, _loadout) with
+        {
+            Training = _training.Learned.Order().ToList(),
+            Worn = _outfit.Worn.ToDictionary(kv => kv.Key, kv => kv.Value),
+            Belt = _outfit.Belt.ToList(),
+            Professions = _crafts.Capture(),
+            Recipes = _crafts.Learned.Order().ToList(),
+            Tutorial = _tutorial.Step,
+        },
+        World = new WorldSave
+        {
+            DefeatedSpawns = _defeatedSpawns.Order().ToList(),
+            ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
+            PlaySeconds = PlaySeconds,
+            MonsterLessons = _memory.Lessons.ToDictionary(kv => kv.Key, kv => kv.Value),
+            Veterans = _veterans.Records.ToDictionary(kv => kv.Key, kv => kv.Value),
+            Market = _market.Surplus.ToDictionary(kv => kv.Key, kv => kv.Value),
+            DeadParties = _deadParties.Order().ToList(),
+            PartyMoods = _partyMoods.Where(m => m.Value != 0).ToDictionary(m => m.Key, m => m.Value),
+            RecruitedParties = _recruited.ToList(),
+            CampQ = _camp.Q,
+            CampR = _camp.R,
+            MerchantItems = _store.Items.Items.ToDictionary(kv => kv.Key, kv => kv.Value),
+            MerchantDay = _store.Day,
+            Gathered = _gathered.ToDictionary(kv => $"{kv.Key.Q},{kv.Key.R}", kv => kv.Value),
+        },
+        Guild = _guild.Capture(),
+    };
 
     /// <summary>En marchant : une sauvegarde au plus toutes les <see cref="WalkAutoSaveInterval"/> secondes.</summary>
     private void SaveIfDue()
@@ -482,6 +497,8 @@ public partial class WorldController : Node3D
     {
         UnitView.Settle = null;
         SaveNow();
+        _saves.Capture = null;
+        _saves.AutoSaved -= ShowAutoSaved;
     }
 
     /// <summary>Progression du héros : cartes de l'arme (et leurs évolutions), deck de départ.</summary>
@@ -596,6 +613,13 @@ public partial class WorldController : Node3D
             && float.TryParse(dropArg["--drop-chance=".Length..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float dropChance))
         {
             _dropChanceOverride = dropChance;
+        }
+
+        // « --help-chance=100 » : les groupes voisins proposent toujours leur aide (tests).
+        if (args.FirstOrDefault(a => a.StartsWith("--help-chance=", System.StringComparison.Ordinal)) is { } helpArg
+            && int.TryParse(helpArg["--help-chance=".Length..], out int helpChance))
+        {
+            _helpChanceOverride = helpChance;
         }
 
         // « --press=Down,Down,Enter » : frappe ces touches une à une (positions physiques) pour tester les menus au clavier.
@@ -877,8 +901,10 @@ public partial class WorldController : Node3D
     /// </summary>
     /// <param name="heroHasInitiative">Le héros a repéré l'autre en premier (il joue d'abord).</param>
     /// <param name="trigger">Le monstre au contact.</param>
+    /// <param name="foes">Adversaires déjà connus (combat d'un groupe que le héros rejoint) ; sinon le déclencheur et sa meute.</param>
+    /// <param name="preparation">Durée de la préparation, si elle est déjà entamée.</param>
     /// <param name="training">Combat contre un mannequin : seul à seul, permis en lieu sûr, sans enjeu.</param>
-    private bool TryEngage(bool heroHasInitiative, WorldMonster trigger, bool training = false)
+    private bool TryEngage(bool heroHasInitiative, WorldMonster trigger, bool training = false, List<WorldMonster>? foes = null, double? preparation = null)
     {
         if (IsGuest)
         {
@@ -901,7 +927,7 @@ public partial class WorldController : Node3D
         }
 
         // Le déclencheur, et les monstres hostiles collés à lui ou au héros (une meute chasse ensemble).
-        List<WorldMonster> fighters = training ? new List<WorldMonster> { trigger } : _monsters
+        List<WorldMonster> fighters = training ? new List<WorldMonster> { trigger } : foes ?? _monsters
             .Where(m => m == trigger || (Hostile(m) && (m.Cell.DistanceTo(trigger.Cell) <= 1 || m.Cell.DistanceTo(_heroCell) <= 1)))
             .OrderBy(m => m == trigger ? 0 : 1)
             .ThenBy(m => m.Cell.DistanceTo(trigger.Cell))
@@ -913,7 +939,9 @@ public partial class WorldController : Node3D
         (HexCoord heroStart, HexCoord monsterStart) = CombatArenaGenerator.StartCells(direction, _heroCell.DistanceTo(trigger.Cell), radius);
         List<HexCoord> monsterStarts = CombatArenaGenerator.GroupCells(monsterStart, heroStart, fighters.Count, radius);
         List<WorldParty> joining = training ? new List<WorldParty>() : JoiningParties();
-        List<HexCoord> allyStarts = CombatArenaGenerator.GroupCells(heroStart, monsterStart, joining.Sum(p => p.Members.Count) + 1, radius).Skip(1).ToList();
+        List<WorldParty> helpers = training ? new List<WorldParty>() : Helpers(fighters, joining);
+        _lootSharers.Clear();
+        List<HexCoord> allyStarts = CombatArenaGenerator.GroupCells(heroStart, monsterStart, joining.Concat(helpers).Sum(p => p.Members.Count) + 1, radius).Skip(1).ToList();
         var neighbors = Enumerable.Range(0, 6)
             .Select(i => _map.TryGet(_heroCell.Neighbor((HexDirection)i), out HexCell cell) ? cell : (HexCell?)null)
             .ToList();
@@ -973,7 +1001,22 @@ public partial class WorldController : Node3D
         ShowArena(display, radius, views);
         Log.Info(LogCategory, $"Combat engagé dans la dalle {_heroCell} ({_map[_heroCell].Feature}, {fighters.Count} monstre(s), {(heroHasInitiative ? "initiative du héros" : "embuscade")}).");
 
-        _combat = new CombatController { Name = "Combat" };
+        _combat = new CombatController
+        {
+            Name = "Combat",
+            PreparationSeconds = preparation,
+            HelpOffers = helpers.Select(p => new HelpOffer(p.Data.Name, OfferText(p), () => JoinPreparation(p, session, hero, monsterStart, radius, cardData, views, portraits, allies), () => { })),
+        };
+        if (!training)
+        {
+            _combat.HeroFell += killer => _deathScreen.Begin(killer.Length > 0 ? $"Vaincu par {killer}" : "Tes blessures ont eu raison de toi");
+        }
+
+        if (_probeByHand)
+        {
+            _combat.Autoplay = false;
+        }
+
         AddChild(_combat);
         _combat.Finished += finished =>
         {
@@ -1117,11 +1160,10 @@ public partial class WorldController : Node3D
 
         if (session.Outcome == CombatOutcome.Defeat)
         {
-            // La mort (§13) : le joueur choisit son retour juste après (WorldController.Death.cs). D'ici là,
-            // l'état est celui du retour gratuit, pour que quitter le jeu maintenant n'efface pas la défaite.
+            // La mort (§13) : l'écran de mort cache tout, et le joueur y choisit son retour
+            // (WorldController.Death.cs). Si le jeu se ferme avant, la sauvegarde contient le retour gratuit.
             _heroHp = System.Math.Max(1, Mathf.CeilToInt(MaxHeroHp * 0.4f));
-            _heroCell = Village is not null ? _village : HexCoord.Zero;
-            RefreshChunks();
+            _awaitingReturn = true;
             _heroView.QueueFree();
             _heroView = NewHeroView();
             _heroView.GlobalPosition = Grid.CellToWorld(_heroCell);
@@ -1304,6 +1346,10 @@ public partial class WorldController : Node3D
         }
 
         lines.AddRange(AdvanceQuests(session, hero, loot));
+        if (loot.Count > 0 && ShareLoot(loot) is { } share)
+        {
+            lines.Add(share);
+        }
 
         if (rewards.CharacterXp > 0)
         {

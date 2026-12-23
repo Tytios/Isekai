@@ -148,6 +148,31 @@ public partial class TacticalCamera : Node3D
         }
     }
 
+    /// <summary>
+    /// Gros plan (coup fatal) : la caméra plonge vers ce point, en temps réel même si le jeu est au
+    /// ralenti. <see cref="EndCloseUp"/> lui rend le cadrage d'avant.
+    /// </summary>
+    public void CloseUp(Vector3 point, float distance)
+    {
+        _closeUp ??= (_targetPosition, _targetDistance, Tilt, ScreenLift);
+        FollowTarget = null;
+        _targetPosition = point;
+        _targetDistance = distance;
+        Tilt = -14f;
+        ScreenLift = 0f;
+    }
+
+    public void EndCloseUp()
+    {
+        if (_closeUp is { } before)
+        {
+            (_targetPosition, _targetDistance, Tilt, ScreenLift) = before;
+            _closeUp = null;
+        }
+    }
+
+    private (Vector3 Position, float Distance, float Tilt, float Lift)? _closeUp;
+
     /// <summary>Remet l'orientation (radians) d'avant un cadrage.</summary>
     public void RestoreYaw(float yaw)
     {
@@ -196,7 +221,8 @@ public partial class TacticalCamera : Node3D
 
     public override void _Process(double delta)
     {
-        float dt = (float)delta;
+        // Au ralenti du coup fatal, la caméra garde sa vitesse : c'est elle qui donne l'élan.
+        float dt = (float)(_closeUp is null ? delta : System.Math.Min(delta / System.Math.Max(Engine.TimeScale, 0.02), 0.05));
 
         // Déplacement relatif à l'orientation de la caméra : « avant » suit la direction regardée.
         Vector2 input = PanWithArrows ? Input.GetVector(InputActions.CameraLeft, InputActions.CameraRight, InputActions.CameraForward, InputActions.CameraBack) : Vector2.Zero;
@@ -211,7 +237,7 @@ public partial class TacticalCamera : Node3D
             input = Vector2.Zero;
         }
 
-        if (input != Vector2.Zero)
+        if (input != Vector2.Zero && _closeUp is null)
         {
             FollowTarget = null;
             Vector3 move = new Vector3(input.X, 0f, input.Y).Rotated(Vector3.Up, _targetYaw);

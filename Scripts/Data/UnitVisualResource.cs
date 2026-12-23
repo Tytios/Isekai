@@ -74,9 +74,13 @@ public partial class UnitVisualResource : Resource
     [Export]
     public Color ImpactColor { get; set; } = new(1f, 0.93f, 0.78f);
 
-    /// <summary>Corps mou (gelée) : son d'impact « humide » au lieu d'un choc.</summary>
+    /// <summary>De quoi elle est faite : ce qu'on entend quand on la frappe.</summary>
     [Export]
-    public bool Squishy { get; set; }
+    public Isekai.Core.BodySound Body { get; set; }
+
+    /// <summary>Voix de l'espèce (<c>Assets/Sfx/Voices/voix_attack_1.ogg</c>…) ; vide : muette.</summary>
+    [Export]
+    public string Voice { get; set; } = string.Empty;
 
     /// <summary>Hauteur des sons de la créature (moins de 1 = plus grave, pour les grosses bêtes).</summary>
     [Export(PropertyHint.Range, "0.5,2,0.05")]

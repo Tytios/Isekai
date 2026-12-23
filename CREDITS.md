@@ -70,7 +70,8 @@ recadrage se fait à l'affichage.
 
 | Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
 |---|---|---|---|---|---|
-| Fond du menu principal et 7 bannières de menus | Générés (Trismega) | Prompts rédigés par Claude | **À confirmer** | `Assets/Textures/Menus/` (8 images) | À décider selon la licence |
+| 7 bannières de menus | Générés (Trismega) | Prompts rédigés par Claude | **À confirmer** | `Assets/Textures/Menus/` (`banner_*`, 7 images) | À décider selon la licence |
+| Fond du menu principal (forêt sombre) | Générée (FLUX.2 [klein] 4B) | Prompt rédigé par Claude | Modèle Apache 2.0, images libres d'usage commercial (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | `Assets/Textures/Menus/menu_background.png` | Facultatif (mention conseillée) |
 
 Le portrait, la carte et l'icône du cerf de brume sont des rendus de son modèle original
 (`Tools/blender/illustrer_creature.py`) : création originale.
@@ -96,7 +97,7 @@ obligatoire, présent dans l'écran de crédits). Modifications à signaler : co
 
 | Titre | Fichier | Usage |
 |---|---|---|
-| Achaidh Cheide | `Assets/Music/menu.ogg` | Menu principal |
+| Hitman | `Assets/Music/menu.ogg` | Menu principal |
 | Ascending the Vale | `Assets/Music/explore_day.ogg` | Exploration de jour |
 | Lord of the Land | `Assets/Music/explore_dusk.ogg` | Aube et crépuscule |
 | Shores of Avalon | `Assets/Music/explore_night.ogg` | Nuit |
@@ -121,6 +122,16 @@ Format de crédit pour Kevin MacLeod (CC BY 4.0) :
 | Man hurt sounds | Aharabada | https://opengameart.org/content/man-hurt-sounds | CC0 1.0 (page, 23/12/2026) | extraits découpés dans `Assets/Sfx/Field/` | Facultatif |
 | Grunts of male death and pain | voir la page | https://opengameart.org/content/grunts-male-death-and-pain | CC0 1.0 (page, 23/12/2026) | extraits découpés dans `Assets/Sfx/Field/` | Facultatif |
 | Different steps on wood, stone, leaves, gravel and mud | voir la page | https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud | CC0 1.0 (page, 23/12/2026) | extraits découpés dans `Assets/Sfx/Field/` | Facultatif |
+| 80 CC0 creature SFX | rubberduck | https://opengameart.org/content/80-cc0-creature-sfx | CC0 1.0 (page, 23/12/2026) | extraits mélangés dans `Assets/Sfx/Field/` et `Assets/Sfx/Voices/` | Facultatif |
+| 80 CC0 RPG SFX | rubberduck | https://opengameart.org/content/80-cc0-rpg-sfx | CC0 1.0 (page, 23/12/2026) | extraits mélangés dans `Assets/Sfx/Field/` et `Assets/Sfx/Voices/` | Facultatif |
+| 40 CC0 water / splash / slime SFX | rubberduck | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | CC0 1.0 (page, 23/12/2026) | extraits mélangés dans `Assets/Sfx/Field/` et `Assets/Sfx/Voices/` | Facultatif |
+| 100 CC0 metal and wood SFX | rubberduck | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 (page, 23/12/2026) | extraits mélangés dans `Assets/Sfx/Field/` et `Assets/Sfx/Voices/` | Facultatif |
+| 20 Sword Sound Effects | StarNinjas | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes | CC0 1.0 (page, 23/12/2026) | extraits mélangés dans `Assets/Sfx/Field/` et `Assets/Sfx/Voices/` | Facultatif |
+| Monster Sound Pack, Volume 1 | Ogrebane | https://opengameart.org/content/monster-sound-pack-volume-1 | CC0 1.0 (page, 23/12/2026) | extraits mélangés dans `Assets/Sfx/Field/` et `Assets/Sfx/Voices/` | Facultatif |
+| Battle Sound Effects | Ogrebane | https://opengameart.org/content/battle-sound-effects | CC0 1.0 (page, 23/12/2026 ; publié sous plusieurs licences, la CC0 est retenue) | extraits mélangés dans `Assets/Sfx/Field/` et `Assets/Sfx/Voices/` | Facultatif |
+| Swish - bamboo stick weapon swooshes | qubodup | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes | CC0 1.0 (page, 23/12/2026) | extraits mélangés dans `Assets/Sfx/Field/` et `Assets/Sfx/Voices/` | Facultatif |
+| 37 hits/punches | qubodup | https://opengameart.org/content/37-hitspunches | CC0 1.0 (page, 23/12/2026) | extraits mélangés dans `Assets/Sfx/Field/` et `Assets/Sfx/Voices/` | Facultatif |
+| RPG Sound Pack | artisticdude | https://opengameart.org/content/rpg-sound-pack | CC0 1.0 (page, 23/12/2026) | extraits mélangés dans `Assets/Sfx/Field/` et `Assets/Sfx/Voices/` | Facultatif |
 
 ## Outils de développement (non distribués avec le jeu)
 

@@ -89,6 +89,7 @@ Start = Vector2i(0, -7)
 [sub_resource type="Resource" id="party_blades"]
 script = ExtResource("12_party")
 Name = "Les Lames grises"
+Temper = 1
 Members = [ExtResource("16_rogue"), ExtResource("17_rogue_twin")]
 Start = Vector2i(7, 1)
 

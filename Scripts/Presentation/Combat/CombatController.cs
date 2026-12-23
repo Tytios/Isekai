@@ -101,18 +101,27 @@ public partial class CombatController : Node
     private TurnClock _clock = null!;
     private int _clockRound = -1;
     private bool _preparing;
+    private bool _prepared;
+    private Combatant? _killer;
     private double _preparationLeft;
     private IReadOnlyList<HexCoord> _startChoices = Array.Empty<HexCoord>();
 
     // Option de développement « --autoplay » : le héros est joué par l'IA des monstres, pour
     // vérifier un combat complet automatiquement (captures, recherche de blocages).
-    private readonly bool _autoplay = System.Array.Exists(OS.GetCmdlineUserArgs(), a => a is "--autoplay" or "--probe");
+    private bool _autoplay = System.Array.Exists(OS.GetCmdlineUserArgs(), a => a is "--autoplay" or "--probe");
+
+    /// <summary>Sondes : rend la main au « joueur » (préparation, propositions d'aide).</summary>
+    public bool Autoplay
+    {
+        set => _autoplay = value;
+    }
 
     // Ressenti (§4.1).
     private TacticalCamera? _rig;
     private double _baseTimeScale = 1;
     private ulong _hitstopUntil;
     private bool _nextHitHeavy;
+    private StrikeSound _strike;
 
     // Parade en temps réel (§7.11) : temps écoulé depuis l'annonce (temps du jeu), instant de
     // l'impact, appui éventuel. L'animation d'attaque déjà jouée pendant la parade n'est pas rejouée.
@@ -164,6 +173,9 @@ public partial class CombatController : Node
     /// <summary>Portrait du héros pour la barre d'initiative (facultatif).</summary>
     public Texture2D? HeroPortrait { get; set; }
 
+    /// <summary>Le héros vient de tomber (nom de son vainqueur) ; branché, il remplace l'avis de défaite.</summary>
+    public event Action<string>? HeroFell;
+
     /// <summary>Lance le combat. Les vues des combattants doivent déjà être placées sur leurs cases.</summary>
     /// <param name="session">Combat prêt, pas encore commencé.</param>
     /// <param name="grid">Carte du combat.</param>
@@ -203,7 +215,7 @@ public partial class CombatController : Node
         Game.Instance.Audio.PlayUi(UiSound.Notice);
 
         // Le mode automatique (tests) saute la préparation, comme un choix sans alternative.
-        if (_autoplay || heroStartChoices.Count <= 1 || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-prep") >= 0)
+        if (_autoplay || (heroStartChoices.Count <= 1 && _comingOffers.Count == 0) || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-prep") >= 0)
         {
             StartBattle();
         }
@@ -408,6 +420,7 @@ public partial class CombatController : Node
 
     private void StartBattle()
     {
+        SettleOffers(all: !_prepared);
         _session.Start();
         _hud.Flash("COMBAT", "Un ennemi te barre la route.");
         Pump();
@@ -418,8 +431,9 @@ public partial class CombatController : Node
     private void EnterPreparation(IReadOnlyList<HexCoord> choices)
     {
         _preparing = true;
+        _prepared = true;
         _startChoices = choices;
-        _preparationLeft = _session.Rules.PreparationSeconds;
+        _preparationLeft = PreparationSeconds ?? _session.Rules.PreparationSeconds;
         _hud.SetEndTurnText("PRÊT");
         _hud.SetActions(canEndTurn: true, canFlee: false);
         _hud.SetHand(Array.Empty<CombatHud.HandCard>(), interactive: false);
@@ -479,6 +493,7 @@ public partial class CombatController : Node
         if (_preparing)
         {
             _preparationLeft -= delta;
+            TickOffers(delta);
             _hud.SetTimer("PRÉPARATION", Math.Max(0, _preparationLeft));
             if (_preparationLeft <= 0)
             {
@@ -548,6 +563,12 @@ public partial class CombatController : Node
         if (inputEvent.IsActionPressed(InputActions.CombatSpeed))
         {
             ToggleFastCombat();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
+        if (_preparing && HandleOfferKey(inputEvent))
+        {
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -1329,7 +1350,7 @@ public partial class CombatController : Node
         {
             CombatOutcome.Victory => ("VICTOIRE", names.Length > 0 ? $"Vaincu : {names}.\nChaque progrès se mérite." : "Les ennemis ont pris la fuite."),
             CombatOutcome.Fled => ("FUITE RÉUSSIE", "Tu as échappé au combat.\nL'ennemi garde ses blessures… et ta trace."),
-            _ => ("DÉFAITE", "Tu t'effondres.\nTu reprends connaissance près du feu de camp."),
+            _ => ("DÉFAITE", "Tu t'effondres."),
         };
 
         if (OutcomeDetails?.Invoke(_session) is { Length: > 0 } details)
@@ -1338,6 +1359,15 @@ public partial class CombatController : Node
         }
 
         Game.Instance.Audio.PlayUi(_session.Outcome == CombatOutcome.Defeat ? UiSound.Defeat : UiSound.Victory);
+        if (_session.Outcome == CombatOutcome.Defeat && HeroFell is not null)
+        {
+            // L'écran de mort recouvre le terrain, puis on quitte le combat derrière lui.
+            _hud.SetHand(Array.Empty<CombatHud.HandCard>(), interactive: false);
+            HeroFell(_killer?.Name ?? string.Empty);
+            GetTree().CreateTimer(1.4, processAlways: true, processInPhysics: false, ignoreTimeScale: true).Timeout += Close;
+            return;
+        }
+
         // La main se défausse : l'avis de fin occupe l'écran.
         _hud.SetHand(Array.Empty<CombatHud.HandCard>(), interactive: false);
         _hud.ShowNotice(header, text, "CONTINUER", Close, CardGains?.Invoke());
@@ -1354,6 +1384,7 @@ public partial class CombatController : Node
     private void Close()
     {
         Engine.TimeScale = _baseTimeScale;
+        _rig?.EndCloseUp();
         foreach (IDisposable subscription in _subscriptions)
         {
             subscription.Dispose();
@@ -1407,6 +1438,8 @@ public partial class CombatController : Node
                 view.FaceTowards(_views[e.Target].GlobalPosition);
             }
 
+            _strike = StrikeOf(e.Card);
+
             // L'attaque a déjà été jouée pendant la fenêtre de parade : le coup tombe tout de suite.
             if (_skipAttackAnimationOf == e.Source)
             {
@@ -1417,7 +1450,7 @@ public partial class CombatController : Node
             view.ShowFloatingText(e.Card.Name.ToUpperInvariant(), e.Card.Kind == CardKind.Status ? StatusColor : InfoColor);
             if (e.Card.Kind == CardKind.Attack)
             {
-                Game.Instance.Audio.PlayCombat(CombatSound.Swing, 0f, view.Visual.SoundPitch);
+                PlayStrike(e.Card, view);
             }
 
             return view.PlayAction(AnimationOf(e.Card, delayed: false), 0.5f);
@@ -1427,7 +1460,13 @@ public partial class CombatController : Node
         {
             // Copies : l'état aura changé quand l'animation jouera.
             int hpAfter = e.Target.Hp;
+            if (e.Target == _hero)
+            {
+                _killer = e.Source;
+            }
+
             bool heavy = _nextHitHeavy || hpAfter <= 0;
+            bool finisher = hpAfter <= 0 && EndsFight(e.Target);
             _nextHitHeavy = false;
             _pending.Enqueue(async () =>
             {
@@ -1437,8 +1476,12 @@ public partial class CombatController : Node
                     ImpactProfile impact = ImpactFeel.Of(e.Damage, e.Target.MaxHp, heavy, Feel);
                     view.PlayImpact(_views[e.Source].GlobalPosition, impact.Severity);
                     view.PopNumber(e.Damage.ToString(System.Globalization.CultureInfo.InvariantCulture), HitColor, impact.TextScale);
-                    CombatSound sound = view.Visual.Squishy ? CombatSound.Squish : heavy ? CombatSound.HeavyHit : CombatSound.Hit;
-                    Game.Instance.Audio.PlayCombat(sound, -4f + 6f * impact.Severity, view.Visual.SoundPitch);
+                    Game.Instance.Audio.PlayImpact(_strike, view.Visual.Body, impact.Severity, heavy, critical: false, view.Visual.SoundPitch);
+                    if (hpAfter > 0)
+                    {
+                        Game.Instance.Audio.PlayVoice(view.Visual.Voice, VoiceCue.Hurt, -3f + (4f * impact.Severity), view.Visual.SoundPitch);
+                    }
+
                     if (e.Target == _hero && hpAfter > 0)
                     {
                         // Le héros accuse le coup : sa voix, et l'écran qui vire au rouge un instant.
@@ -1448,13 +1491,17 @@ public partial class CombatController : Node
 
                     _rig?.AddTrauma(impact.Trauma);
                     Hitstop(impact.Hitstop);
+                    if (finisher)
+                    {
+                        StartFinisher(_views[e.Source].GlobalPosition, view.GlobalPosition);
+                    }
                 }
 
                 if (e.Blocked > 0)
                 {
                     view.PopNumber($"-{e.Blocked} PARADE", BlockColor, 0.8f);
                     view.Flash(new Color(BlockColor, 0.6f), 0.2);
-                    Game.Instance.Audio.PlayCombat(CombatSound.Block, e.Damage > 0 ? -5f : 0f);
+                    Game.Instance.Audio.Play(Sfx.Block, e.Damage > 0 ? -5f : 0f);
                     if (e.Damage == 0)
                     {
                         _rig?.AddTrauma(0.12f * Feel.ShakeScale);
@@ -1479,7 +1526,7 @@ public partial class CombatController : Node
                     defender.Flash(new Color(GoldColor, 0.75f), 0.3);
                     defender.ShowFloatingText("RIPOSTE", GoldColor);
                     defender.FaceTowards(_views[e.Attacker].GlobalPosition);
-                    Game.Instance.Audio.PlayCombat(CombatSound.Block, 4f, 1.25f);
+                    Game.Instance.Audio.Play(Sfx.Block, 4f, 1.25f);
                     _rig?.AddTrauma(0.2f * Feel.ShakeScale);
                     Hitstop(Feel.MaxHitstop);
                     break;
@@ -1490,7 +1537,7 @@ public partial class CombatController : Node
                         defender.PopNumber($"-{e.Prevented} PARÉ", BlockColor, 0.8f);
                     }
 
-                    Game.Instance.Audio.PlayCombat(CombatSound.Block, 0f);
+                    Game.Instance.Audio.Play(Sfx.Block);
                     break;
             }
 
@@ -1536,7 +1583,8 @@ public partial class CombatController : Node
             }
 
             _nextHitHeavy = true;
-            Game.Instance.Audio.PlayCombat(CombatSound.Swing, 3f, view.Visual.SoundPitch * 0.85f);
+            _strike = StrikeOf(e.Card);
+            PlayStrike(e.Card, view, 3f, 0.85f);
             view.FaceTowards(_views[e.Target].GlobalPosition);
             return view.PlayAction(AnimationOf(e.Card, delayed: true), 0.5f);
         });
@@ -1567,7 +1615,8 @@ public partial class CombatController : Node
         {
             Log.Info(LogCategory, $"{e.Combatant.Name} tombe.");
             UnitView fallen = _views[e.Combatant];
-            Game.Instance.Audio.PlayCombat(CombatSound.Fall, 0f, fallen.Visual.SoundPitch);
+            Game.Instance.Audio.Play(Sfx.Fall, 0f, fallen.Visual.SoundPitch);
+            Game.Instance.Audio.PlayVoice(fallen.Visual.Voice, VoiceCue.Death, 2f, fallen.Visual.SoundPitch);
             if (e.Combatant == _hero)
             {
                 Game.Instance.Audio.Play(Sfx.Death);
@@ -1656,7 +1705,7 @@ public partial class CombatController : Node
         Game.Instance.Audio.PlayUi(UiSound.Notice);
 
         DefenseOutcome outcome = DefenseOutcome.Missed;
-        await RunReactionRing(view, AnimationOf(card, delayed: false), _views[_hero], attacker, offset =>
+        await RunReactionRing(view, AnimationOf(card, delayed: false), StrikeOf(card), _views[_hero], attacker, offset =>
         {
             outcome = DefenseTiming.Grade(offset, Defense, Game.Instance.Settings.WideReactionWindows);
             Log.Info(LogCategory, $"Parade contre {attacker.Name} : {outcome} (écart {FormatOffset(offset)}, t={Time.GetTicksMsec()} ms).");
@@ -1672,11 +1721,12 @@ public partial class CombatController : Node
     /// </summary>
     /// <param name="striker">Celui qui frappe.</param>
     /// <param name="animation">Son animation (l'impact est supposé à la moitié).</param>
+    /// <param name="strike">Bruit du coup.</param>
     /// <param name="ringOn">Celui qui reçoit le coup : l'anneau le suit à l'écran.</param>
     /// <param name="skipCardAnimationOf">Combattant dont la carte qui suit ne doit pas rejouer l'animation (déjà jouée ici).</param>
     /// <param name="verdict">Appelé dès l'appui, ou dès que la fenêtre est passée, avec l'écart à l'impact (<c>null</c> : pas d'appui).</param>
     /// <returns>Quand le coup tombe, pour que les dégâts suivent l'animation.</returns>
-    private async Task RunReactionRing(UnitView striker, string animation, UnitView ringOn, Combatant? skipCardAnimationOf, Action<double?> verdict)
+    private async Task RunReactionRing(UnitView striker, string animation, StrikeSound strike, UnitView ringOn, Combatant? skipCardAnimationOf, Action<double?> verdict)
     {
         double impactInAnimation = striker.ActionLength(animation) * 0.5;
         double lead = Math.Max(Defense.LeadTime, impactInAnimation);
@@ -1705,7 +1755,8 @@ public partial class CombatController : Node
                 {
                     attackStarted = true;
                     _skipAttackAnimationOf = skipCardAnimationOf;
-                    Game.Instance.Audio.PlayCombat(CombatSound.Swing, 0f, striker.Visual.SoundPitch);
+                    Game.Instance.Audio.PlaySwing(strike, 0f, striker.Visual.SoundPitch);
+                    Game.Instance.Audio.PlayVoice(striker.Visual.Voice, VoiceCue.Attack, 0f, striker.Visual.SoundPitch);
                     _ = striker.PlayAction(animation, 1f);
                 }
 
@@ -1793,7 +1844,7 @@ public partial class CombatController : Node
         }
 
         ComboOutcome outcome = ComboOutcome.Missed;
-        await RunReactionRing(heroView, animation, _views[pending.Target], null, offset =>
+        await RunReactionRing(heroView, animation, _strike, _views[pending.Target], null, offset =>
         {
             outcome = ComboTiming.Grade(offset, Defense, Game.Instance.Settings.WideReactionWindows);
             Log.Info(LogCategory, $"Enchaînement {combo.Name} : {outcome} (écart {FormatOffset(offset)}, t={Time.GetTicksMsec()} ms).");
@@ -1883,6 +1934,10 @@ public partial class CombatController : Node
         if (Time.GetTicksUsec() < _hitstopUntil)
         {
             scale *= HitstopTimeScale;
+        }
+        else if (FinisherScale() is { } slow)
+        {
+            scale *= slow;
         }
         else if (!_awaitingPlayer && !_preparing && !_defenseActive)
         {

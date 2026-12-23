@@ -30,7 +30,7 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="Illustration" type="TextureRect" parent="."]
-modulate = Color(1, 1, 1, 0.93)
+modulate = Color(1, 1, 1, 0.62)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -44,8 +44,8 @@ stretch_mode = 6
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
-anchors_preset = -1
-anchor_right = 0.5
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -116,9 +116,8 @@ text = "CONTINUER"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-tooltip_text = "Commence une nouvelle partie dans le bac à sable hexagonal.
-Elle remplacera la partie sauvegardée."
-text = "NOUVELLE PARTIE"
+tooltip_text = "Trois emplacements : commencer, reprendre, renommer ou effacer une partie."
+text = "PARTIES"
 
 [node name="CreditsButton" type="Button" parent="Center/Layout/Window/Content"]
 unique_name_in_owner = true

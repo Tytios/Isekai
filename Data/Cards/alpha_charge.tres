@@ -22,3 +22,4 @@ MaxRange = 4
 RequiresLineOfSight = true
 Effects = [SubResource("effect_1")]
 AnimationName = "Gallop_Jump"
+Strike = 7

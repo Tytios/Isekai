@@ -25,4 +25,5 @@ EndsTurn = false
 ExhaustOnPlay = false
 Effects = [SubResource("effect_1")]
 AnimationName = "Melee_1H_Attack_Chop"
+Strike = 5
 DelayedAnimationName = ""

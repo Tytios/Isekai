@@ -175,7 +175,7 @@ public partial class WorldController
         if (foe is not null && _combat is null)
         {
             Log.Info(LogCategory, $"{guest.Data.Name} croise {foe.DisplayName}.");
-            StartPartyHunt(guest, foe);
+            StartPartyHunt(guest, foe, PackOf(foe));
         }
     }
 

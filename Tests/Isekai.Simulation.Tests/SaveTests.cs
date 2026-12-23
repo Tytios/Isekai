@@ -9,6 +9,24 @@ namespace Isekai.Simulation.Tests;
 
 public class SaveTests
 {
+    [Theory]
+    [InlineData("  Ma   quête\t", 0, "Ma quête")]
+    [InlineData("", 1, "Aventure 2")]
+    [InlineData("   ", 2, "Aventure 3")]
+    [InlineData(null, 0, "Aventure 1")]
+    [InlineData("Un nom vraiment beaucoup trop long", 0, "Un nom vraiment beaucoup")]
+    public void Save_names_are_cleaned_and_default_to_the_slot(string? typed, int slot, string expected)
+        => Assert.Equal(expected, SaveSlots.CleanName(typed, slot));
+
+    [Fact]
+    public void Summary_describes_a_save_and_old_saves_get_a_default_name()
+    {
+        SaveGame save = SaveCodec.FromJson("{\"Version\":1,\"Hero\":{\"Level\":4},\"World\":{\"PlaySeconds\":7500}}")!;
+        SaveSummary summary = SaveSummary.Of(save, 1);
+        Assert.Equal(("Aventure 2", 4, "2 h 05"), (summary.Name, summary.Level, summary.PlayTimeText));
+        Assert.Equal("Rose", SaveCodec.FromJson(SaveCodec.ToJson(save with { Name = "Rose" }))!.Name);
+    }
+
     private static readonly ProgressionRules Rules = new();
 
     private static HeroProgress NewHero()

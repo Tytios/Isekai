@@ -193,6 +193,11 @@ public partial class Game : Node
         {
             Quit();
         }
+        else if (what == NotificationApplicationFocusOut || what == NotificationCrash)
+        {
+            // Fenêtre quittée : si Windows s'éteint ou tue le jeu pendant ce temps, rien n'est perdu.
+            _instance?.Saves?.SaveNow();
+        }
     }
 
     /// <summary>Quitte le jeu proprement (les services sont arrêtés dans <see cref="_ExitTree"/>).</summary>
@@ -208,6 +213,7 @@ public partial class Game : Node
         // et tableaux que .NET retenait encore. Rendus après l'arrêt du moteur, ils faisaient
         // planter le jeu à la fermeture (erreur 0xc0000005).
         _quitting = true;
+        Saves.SaveNow();
         SceneTree tree = GetTree();
         tree.CurrentScene?.QueueFree();
         tree.CreateTimer(0.05).Timeout += () =>

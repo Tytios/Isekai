@@ -102,6 +102,23 @@ public sealed class CombatSession
         return true;
     }
 
+    /// <summary>
+    /// Phase de préparation : un renfort entre dans le combat tant qu'il n'est pas lancé. Il jouera
+    /// juste après <paramref name="after"/>.
+    /// </summary>
+    public bool TryJoinBeforeStart(Combatant newcomer, Combatant after)
+    {
+        int index = _combatants.IndexOf(after);
+        if (_currentIndex >= 0 || index < 0 || _combatants.Contains(newcomer) || !Arena.IsWalkable(newcomer.Position)
+            || _combatants.Any(c => c.Position == newcomer.Position))
+        {
+            return false;
+        }
+
+        _combatants.Insert(index + 1, newcomer);
+        return true;
+    }
+
     /// <summary>Distribue les mains et lance le premier tour.</summary>
     public void Start()
     {

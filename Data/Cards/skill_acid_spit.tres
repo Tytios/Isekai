@@ -33,5 +33,6 @@ EndsTurn = false
 ExhaustOnPlay = false
 Effects = [SubResource("effect_1"), SubResource("effect_2")]
 AnimationName = "Melee_1H_Attack_Slice_Horizontal"
+Strike = 11
 DelayedAnimationName = ""
 Illustration = ExtResource("9_art")

@@ -32,6 +32,9 @@ public partial class WorldController
     private readonly List<string> _probeFailures = new();
     private int _probeCount;
 
+    /// <summary>La sonde tient le rôle du joueur : le combat ne se joue pas tout seul.</summary>
+    private bool _probeByHand;
+
     private void Probe(bool ok, string what)
     {
         _probeCount++;
@@ -53,6 +56,7 @@ public partial class WorldController
             ProbeTrade();
             await ProbeWalk();
             await ProbeCombat();
+            await ProbeHelp();
             await ProbeReturn();
         }
         catch (Exception error)
@@ -208,6 +212,71 @@ public partial class WorldController
         _villageMenu.Close();
     }
 
+    /// <summary>L'aide d'un groupe : refusée, elle ne vient pas ; sans réponse, elle vient. Puis l'écran de mort.</summary>
+    private async Task ProbeHelp()
+    {
+        _deathScreen.Close();
+        _awaitingReturn = false;
+        _heroHp = MaxHeroHp;
+        _stamina.RestFully();
+        _helpChanceOverride = 100;
+        _probeByHand = true;
+        for (int round = 0; round < 2; round++)
+        {
+            bool accept = round == 1;
+            await ToSignal(GetTree().CreateTimer(1.6), SceneTreeTimer.SignalName.Timeout);
+            WorldMonster? foe = _monsters.FirstOrDefault(m => !m.Busy && m.Data.Id != "training_dummy" && !InCampZone(m.Cell));
+            WorldParty? party = _parties.FirstOrDefault(p => !p.Busy && p.Members.Count > 0);
+            if (foe is null || party is null)
+            {
+                Probe(false, "ni monstre ni groupe pour essayer l'entraide");
+                return;
+            }
+
+            _heroCell = foe.Cell.Neighbors().First(c => _map.IsWalkable(c) && !InCampZone(c));
+            party.Cell = _heroCell;
+            party.Members.ForEach(m => m.Hp = m.Data.MaxHp);
+            Probe(TryEngage(heroHasInitiative: true, foe), "le combat ne s'engage pas (entraide)");
+            if (_combat is not { } combat)
+            {
+                return;
+            }
+
+            for (int i = 0; i < 600 && !combat.HasOffer; i++)
+            {
+                await Frames(1);
+            }
+
+            Probe(combat.HasOffer, "le groupe voisin ne propose rien");
+            if (!accept)
+            {
+                combat.AnswerOffer(false);
+            }
+
+            // Sans réponse, le lancement vaut acceptation.
+            combat.SkipPreparation();
+            await Frames(2);
+            int allies = combat.Session.Combatants.Count(c => c.Team == Team.Players) - 1;
+            Probe(accept ? allies == party.Members.Count : allies == 0, $"renfort {(accept ? "accepté" : "refusé")} : {allies} allié(s)");
+            Combatant hero = combat.Session.Combatants.First(c => c.Ai is null);
+            combat.Session.DealDamage(combat.Session.Combatants.First(c => c.Team == Team.Monsters), hero, 9999, ignoresBlock: true);
+            combat.Wake();
+            for (int i = 0; i < 900 && (_combat is not null || !_awaitingReturn); i++)
+            {
+                await Frames(1);
+            }
+
+            Probe(_combat is null && _deathScreen.IsOpen, "l'écran de mort ne suit pas la défaite");
+            WakeUp(DeathReturn.Options(_purse.Gold, _progress.Level, 0, healerHelps: true)[0], _heroCell);
+            _deathScreen.Close();
+            _heroHp = MaxHeroHp;
+            _engageAllowedAt = 0;
+        }
+
+        _helpChanceOverride = null;
+        _probeByHand = false;
+    }
+
     /// <summary>Après une défaite, chaque lieu de retour rend la main au joueur, vivant.</summary>
     private async Task ProbeReturn()
     {
@@ -216,9 +285,9 @@ public partial class WorldController
         {
             ChooseReturn(_heroCell);
             await Frames(2);
-            Probe(_choiceMenu.IsOpen, "le choix du retour ne s'ouvre pas");
-            _choiceMenu.Close();
+            Probe(_deathScreen.IsOpen, "le choix du retour ne s'ouvre pas");
             WakeUp(terms, _heroCell);
+            _deathScreen.Close();
             await Frames(3);
             Probe(_heroHp > 0 && !MenuOpen, $"retour impossible : {terms.Place}");
         }

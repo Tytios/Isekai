@@ -31,4 +31,5 @@ RequiresLineOfSight = true
 ExhaustOnPlay = true
 Effects = [SubResource("f0"), SubResource("f1")]
 AnimationName = "Throw"
+Strike = 11
 Illustration = ExtResource("art")

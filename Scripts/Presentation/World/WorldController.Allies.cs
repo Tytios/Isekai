@@ -13,8 +13,8 @@ namespace Isekai.Presentation.World;
 
 /// <summary>
 /// Les groupes d'aventuriers aux côtés du héros (notes de conception §10, question tranchée
-/// ici) : un groupe en bonne santé tout proche se joint au combat du héros, et on peut en
-/// engager un à la guilde pour qu'il l'escorte un moment.
+/// ici) : on peut en engager un à la guilde pour qu'il escorte le héros un moment, et les autres
+/// proposent leur aide quand le combat est risqué (WorldController.Help.cs).
 /// </summary>
 /// <remarks>
 /// Les alliés sont des combattants de l'équipe du joueur, joués par l'IA des monstres
@@ -23,9 +23,6 @@ namespace Isekai.Presentation.World;
 /// </remarks>
 public partial class WorldController
 {
-    /// <summary>Distance (en dalles) d'où un groupe vient prêter main-forte.</summary>
-    private const int AllyJoinRange = 2;
-
     /// <summary>Distance d'où un groupe engagé (escorte) rejoint le combat.</summary>
     private const int EscortJoinRange = 4;
 
@@ -38,11 +35,14 @@ public partial class WorldController
     /// <summary>Le groupe escorte le héros (engagé à la guilde) ?</summary>
     private bool Escorts(WorldParty party) => _time < party.EscortUntil;
 
-    /// <summary>Groupes qui se joignent au combat qui commence.</summary>
+    /// <summary>
+    /// Groupes engagés d'office : l'escorte payée, l'invité de la partie à deux, le groupe dont le héros
+    /// rejoint le combat. Les autres proposent leur aide (WorldController.Help.cs).
+    /// </summary>
     private List<WorldParty> JoiningParties()
         => _parties
             .Where(p => !p.Busy && p.Members.Count > 0)
-            .Where(p => p.RemotePeer is not null ? p.Cell.DistanceTo(_heroCell) <= Isekai.Simulation.Network.CoopRules.JoinRange : Escorts(p) ? p.Cell.DistanceTo(_heroCell) <= EscortJoinRange : p.Cell.DistanceTo(_heroCell) <= AllyJoinRange && p.Members.All(m => m.Hp * 2 >= m.Data.MaxHp))
+            .Where(p => p.RemotePeer is not null ? p.Cell.DistanceTo(_heroCell) <= Isekai.Simulation.Network.CoopRules.JoinRange : p == _helped || (Escorts(p) && p.Cell.DistanceTo(_heroCell) <= EscortJoinRange))
             .ToList();
 
     /// <summary>
@@ -67,7 +67,7 @@ public partial class WorldController
                     break;
                 }
 
-                var combatant = new Combatant(id++, member.Data.Name, member.Data.Id, Team.Players, member.Data.Level, member.Data.MaxHp, member.Data.DecisionPoints, starts[allies.Count], ToDeck(member.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), member.Data.ToAiProfile(), member.Hp);
+                Combatant combatant = NewAlly(member, id++, starts[allies.Count], cardData);
                 views[combatant] = member.View;
                 allies.Add((combatant, party, member));
             }
@@ -81,9 +81,13 @@ public partial class WorldController
         return allies;
     }
 
+    private Combatant NewAlly(PartyMember member, int id, HexCoord start, Dictionary<CardDefinition, CardResource> cardData)
+        => new(id, member.Data.Name, member.Data.Id, Team.Players, member.Data.Level, member.Data.MaxHp, member.Data.DecisionPoints, start, ToDeck(member.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), member.Data.ToAiProfile(), member.Hp);
+
     /// <summary>Après le combat : blessures, morts, et retour des alliés sur leur dalle.</summary>
     private void ReturnAllies(List<(Combatant Combatant, WorldParty Party, PartyMember Member)> allies, CombatSession session)
     {
+        var grieving = new HashSet<WorldParty>();
         foreach ((Combatant combatant, WorldParty party, PartyMember member) in allies)
         {
             // Le héros de l'invité : on lui raconte le combat (il se réveille au village s'il est tombé).
@@ -104,6 +108,7 @@ public partial class WorldController
             if (!combatant.IsAlive)
             {
                 party.Members.Remove(member);
+                grieving.Add(party);
                 member.View.QueueFree();
                 Log.Info(LogCategory, $"{member.Data.Name} est tombé aux côtés du héros.");
                 continue;
@@ -115,6 +120,7 @@ public partial class WorldController
             member.View.PlayIdle();
         }
 
+        RememberFight(allies.Select(a => a.Party).Distinct().ToList(), grieving, session.Outcome == CombatOutcome.Victory);
         foreach (WorldParty party in allies.Select(a => a.Party).Distinct())
         {
             party.Busy = false;

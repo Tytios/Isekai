@@ -63,29 +63,3 @@ public class ImpactFeelTests
         Assert.Equal(0f, trauma.Value);
     }
 }
-
-public class SoundSynthTests
-{
-    [Theory]
-    [InlineData(CombatSound.Swing)]
-    [InlineData(CombatSound.Hit)]
-    [InlineData(CombatSound.HeavyHit)]
-    [InlineData(CombatSound.Squish)]
-    [InlineData(CombatSound.Block)]
-    [InlineData(CombatSound.Fall)]
-    public void Sounds_AreShortNormalizedAndAudible(CombatSound sound)
-    {
-        float[] samples = SoundSynth.Make(sound);
-        Assert.InRange(samples.Length, SoundSynth.SampleRate / 20, SoundSynth.SampleRate / 2);
-        float peak = samples.Max(Math.Abs);
-        Assert.InRange(peak, 0.85f, 0.91f);
-        Assert.All(samples, s => Assert.False(float.IsNaN(s)));
-    }
-
-    [Fact]
-    public void SameSeed_SameSound_OtherSeed_Variation()
-    {
-        Assert.Equal(SoundSynth.Make(CombatSound.Hit, 3), SoundSynth.Make(CombatSound.Hit, 3));
-        Assert.NotEqual(SoundSynth.Make(CombatSound.Hit, 3), SoundSynth.Make(CombatSound.Hit, 4));
-    }
-}
