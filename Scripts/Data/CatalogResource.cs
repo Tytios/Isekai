@@ -25,6 +25,14 @@ public partial class CatalogResource : Resource
     [Export]
     public Godot.Collections.Array<GatherNodeResource> Gathering { get; set; } = new();
 
+    /// <summary>Gestes vus à la première personne (forge, pansement).</summary>
+    [Export]
+    public GesturesResource? Gestures { get; set; }
+
+    /// <summary>Ce que les maîtres demandent avant d'ouvrir leur atelier.</summary>
+    [Export]
+    public Godot.Collections.Array<MasterTrialResource> Trials { get; set; } = new();
+
     /// <summary>Tenue de départ, portée d'office.</summary>
     [Export]
     public Godot.Collections.Array<ItemResource> StartingGear { get; set; } = new();

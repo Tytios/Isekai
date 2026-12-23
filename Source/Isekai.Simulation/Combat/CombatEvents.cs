@@ -70,3 +70,6 @@ public sealed record HealedEvent(Combatant Combatant, int Amount);
 
 /// <summary>Un remède a retiré des cartes de statut.</summary>
 public sealed record StatusCuredEvent(Combatant Combatant, int Count);
+
+/// <summary>Une arme vient d'être aiguisée pour le reste du combat.</summary>
+public sealed record WeaponSharpenedEvent(Combatant Combatant, int Edge);

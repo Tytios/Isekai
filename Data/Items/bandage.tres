@@ -15,3 +15,4 @@ BuyPrice = 6
 CombatCard = ExtResource("card")
 HealHp = 6
 DailyStock = 5
+IsDressing = true

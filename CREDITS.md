@@ -91,7 +91,8 @@ hache et magie, des cartes des douze nouvelles espèces et des statuts Brûlure 
 (`Assets/Textures/Portraits/`), et les icônes des nouvelles armes et du nouveau butin (`Assets/Textures/Items/`).
 
 Modèles 3D des douze nouvelles espèces, des nouvelles armes et des outils : création originale
-(`Tools/blender/generer_monstres.py`, `generer_armes.py`). Geste de cueillette : création originale (`poses.py`).
+(`Tools/blender/generer_monstres.py`, `generer_armes.py`). Mains, outils, enclume, foyer et pièces à marteler : idem
+(`generer_mains.py`, `generer_gestes.py`). Geste de cueillette : création originale (`poses.py`).
 
 ## Polices
 

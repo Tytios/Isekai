@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/goblin_stab.tres" id="r8"]
 [ext_resource type="Resource" path="res://Data/Cards/goblin_stones.tres" id="r9"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r10"]
+[ext_resource type="Resource" path="res://Data/Items/bent_blade.tres" id="bent_blade"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r3")
@@ -48,6 +49,13 @@ Chance = 0.6
 Min = 1
 Max = 3
 
+[sub_resource type="Resource" id="bent"]
+script = ExtResource("r5")
+Item = ExtResource("bent_blade")
+Chance = 0.4
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r10")
 PluralName = "Gobelins éclaireurs"
@@ -70,4 +78,4 @@ WanderRadius = 2
 WildDistance = 0
 CritChance = 8
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("bent")]

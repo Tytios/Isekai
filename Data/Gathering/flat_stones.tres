@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="GatherNodeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/flat_stones.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "flat_stones"
+Prompt = "ramasser des pierres plates"
+UnknownPrompt = ""
+Profession = 1
+MinLevel = 1
+ItemId = "flat_stone"
+UnknownItemId = ""
+Min = 1
+Max = 2
+Xp = 1
+Feature = 0
+Rarity = 34
+RegrowSeconds = 600
+Model = ExtResource("model")
+Scale = 1.0
+Sound = 11
+ChipColor = Color(0.6, 0.63, 0.7, 1)

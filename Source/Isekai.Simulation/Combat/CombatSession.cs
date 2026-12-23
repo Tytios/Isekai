@@ -209,7 +209,7 @@ public sealed class CombatSession
     /// <summary>Dégâts qu'infligerait une attaque de base <paramref name="amount"/>, moral, équipement et hauteur compris, avant parade et hors coup critique.</summary>
     /// <remarks>La carte jouée compte : la magie suit la puissance magique, le reste celle de l'arme.</remarks>
     public int PreviewDamage(Combatant source, Combatant target, int amount, CardDefinition? card = null)
-        => Math.Max(1, (int)MathF.Round((amount + Fury + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.WeaponPower) + HeightBonus(source.Position, target.Position)) * (1f + MoraleOf(source))) - target.Armor);
+        => Math.Max(1, (int)MathF.Round((amount + Fury + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.WeaponPower + source.Edge) + HeightBonus(source.Position, target.Position)) * (1f + MoraleOf(source))) - target.Armor);
 
     /// <summary>Niveau de hauteur d'une case (0 hors carte).</summary>
     public int HeightOf(HexCoord cell) => Arena.TryGet(cell, out HexCell content) ? content.Height : 0;
@@ -596,6 +596,13 @@ public sealed class CombatSession
     /// <summary>Débarrasse le combattant de cartes de statut.</summary>
     public void CureStatus(Combatant combatant, int count)
         => Events.Publish(new StatusCuredEvent(combatant, combatant.Cards.RemoveStatus(count)));
+
+    /// <summary>Aiguise l'arme pour le reste du combat (deux aiguisages ne s'ajoutent pas).</summary>
+    public void Sharpen(Combatant combatant, int amount)
+    {
+        combatant.Edge = Math.Max(combatant.Edge, amount);
+        Events.Publish(new WeaponSharpenedEvent(combatant, combatant.Edge));
+    }
 
     public void AddBlock(Combatant combatant, int amount)
     {

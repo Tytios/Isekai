@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="RecipeResource" format=3]
 
 [ext_resource type="Script" path="res://Scripts/Data/RecipeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/piece_long_blade.glb" id="piece"]
 
 [resource]
 script = ExtResource("script")
@@ -12,3 +13,8 @@ ResultId = "steel_sword"
 Xp = 30
 Station = 2
 IsWeapon = true
+NeedsMaster = true
+Piece = ExtResource("piece")
+Bend = 0.45
+PieceOffset = 0
+GripAt = -0.24

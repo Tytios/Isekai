@@ -33,6 +33,10 @@ public partial class ItemResource : Resource
     [Export(PropertyHint.Range, "0,500")]
     public int HealHp { get; set; }
 
+    /// <summary>Se pose sur une plaie : le geste se voit, et la main reste bandée un temps.</summary>
+    [Export]
+    public bool IsDressing { get; set; }
+
     /// <summary>Endurance récupérée quand on l'utilise (nourriture, §7.8).</summary>
     [Export(PropertyHint.Range, "0,100")]
     public int RestoreStamina { get; set; }

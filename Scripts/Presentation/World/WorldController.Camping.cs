@@ -2,6 +2,7 @@ using System.Linq;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Presentation.Hands;
 using Isekai.Presentation.UI;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
@@ -60,6 +61,16 @@ public partial class WorldController
         if (Consumables.Use(itemId, item.ToUse(), _inventory, _heroHp, MaxHeroHp, _stamina, campSpot is not null) is not { } result)
         {
             return item.EstablishesCamp ? "Impossible de camper ici : trop près d'un monstre, d'un village ou de l'eau." : null;
+        }
+
+        if (item.IsDressing && result.Healed > 0)
+        {
+            HandWear before = HeroHands;
+            _marks.Dress(PlaySeconds);
+            if (_stage is { IsOpen: false } stage)
+            {
+                _ = stage.Dress(before, HeroHands);
+            }
         }
 
         _heroHp = result.HpAfter;

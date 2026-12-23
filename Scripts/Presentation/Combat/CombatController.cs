@@ -1232,7 +1232,7 @@ public partial class CombatController : Node
     /// <summary>Texte de la carte en main, avec l'apport de l'arme : le bâton se lit sur chaque sort.</summary>
     private string? HandText(CardDefinition definition)
         => _cardData.TryGetValue(definition, out CardResource? data) && !definition.IsDead
-            ? data.Describe(definition.Level, _session.Fury + _hero.Power + (definition.IsMagic ? _hero.SpellPower : _hero.WeaponPower))
+            ? data.Describe(definition.Level, _session.Fury + _hero.Power + (definition.IsMagic ? _hero.SpellPower : _hero.WeaponPower + _hero.Edge))
             : null;
 
     private void RefreshEnemies()
@@ -1592,6 +1592,13 @@ public partial class CombatController : Node
         {
             _views[e.Combatant].ShowFloatingText(e.Count > 0 ? $"− {e.Count} STATUT{(e.Count > 1 ? "S" : string.Empty)}" : "AUCUN STATUT", HealColor);
             _views[e.Combatant].Flash(new Color(HealColor, 0.45f), 0.3);
+            return Wait(0.4);
+        });
+
+        On<WeaponSharpenedEvent>(e =>
+        {
+            _views[e.Combatant].ShowFloatingText($"LAME AIGUISÉE  +{e.Edge}", StatusColor);
+            Game.Instance.Audio.Play(Sfx.Craft);
             return Wait(0.4);
         });
 

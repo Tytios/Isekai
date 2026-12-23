@@ -299,9 +299,31 @@ public partial class WorldController
             _inventory.Add(id, count);
         }
 
+        ProbeForge();
         int before = _inventory.Count(recipe.ResultId);
         Probe(Craft(recipe) is not null && _inventory.Count(recipe.ResultId) > before, $"la recette {recipe.Id} échoue");
         _villageMenu.Close();
+    }
+
+    /// <summary>La forge : du travail à froid d'abord, puis le maître, puis le feu.</summary>
+    private void ProbeForge()
+    {
+        RecipeResource Find(string id) => Catalog.Recipes.First(r => r.Id == id);
+        MasterTrialResource trial = Catalog.Trials.First(t => t.Profession == Profession.Blacksmith);
+        Probe(Catalog.Recipes.Any(r => r.Profession == Profession.Blacksmith && r.MinLevel == 1 && !r.NeedsMaster && r.Station == CraftStation.Anywhere), "rien à forger à froid pour débuter");
+        Probe(Catalog.Recipes.Where(r => r.Profession == Profession.Blacksmith && r.IsWeapon).All(r => r.NeedsMaster && r.Station == CraftStation.Workshop), "une arme se forge sans forge");
+        _inventory.Add("iron_ore", 2);
+        Probe(_crafts.Check(Find("iron_ingot").ToRecipe(), _inventory, CraftStation.Workshop) == CraftStatus.NeedsMaster, "la forge est ouverte sans l'accord du maître");
+        for (int i = 0; i < 3; i++)
+        {
+            _inventory.Add("flat_stone", 2);
+            _inventory.Add("bent_blade", 1);
+            Probe(Craft(Find("whetstone")) is not null && Craft(Find("mended_blade")) is not null, "le travail à froid échoue");
+        }
+
+        Probe(Join(trial) is { Length: > 0 }, "le maître refuse une lame redressée");
+        Probe(Craft(Find("iron_ingot")) is not null, "l'élève du maître ne peut pas fondre un lingot");
+        Probe(new Crafts(_crafts.Capture(), _crafts.Learned).IsAdmitted(Profession.Blacksmith), "l'accord du maître se perd à la sauvegarde");
     }
 
     /// <summary>L'aide d'un groupe : refusée, elle ne vient pas ; sans réponse, elle vient. Puis l'écran de mort.</summary>

@@ -24,14 +24,20 @@ public interface ICraftHost
 
     IReadOnlyDictionary<string, WeaponResource> Weapons { get; }
 
+    /// <summary>Ce que les maîtres demandent.</summary>
+    IReadOnlyList<MasterTrialResource> Trials { get; }
+
     /// <summary>Meilleur équipement disponible ici.</summary>
     CraftStation Station { get; }
 
-    /// <summary>Réalise une recette ; renvoie le message (null si refusé).</summary>
-    string? Craft(RecipeResource recipe);
+    /// <summary>Réalise une recette, geste compris, puis rend le message (null si refusé).</summary>
+    void Craft(RecipeResource recipe, Action<string?> done);
 
     /// <summary>Devient apprenti d'un maître pour cette recette ; renvoie le message (null si refusé).</summary>
     string? Apprentice(RecipeResource recipe);
+
+    /// <summary>Présente sa pièce au maître ; renvoie sa réponse (null si refusé).</summary>
+    string? Join(MasterTrialResource trial);
 }
 
 /// <summary>
@@ -92,10 +98,42 @@ public partial class CraftPanel : VBoxContainer
             return;
         }
 
+        if (_host.Trials.FirstOrDefault(t => t.Profession == _profession) is { } trial && !_host.Crafts.IsAdmitted(_profession))
+        {
+            AddChild(MasterRow(trial));
+        }
+
         foreach (RecipeResource recipe in recipes)
         {
             AddChild(Row(recipe));
         }
+    }
+
+    /// <summary>Le maître attend une pièce : ce qu'il dit, ce qu'il demande, et où l'on en est.</summary>
+    private Control MasterRow(MasterTrialResource data)
+    {
+        bool ready = _host.Crafts.CanJoin(data.ToTrial(), _host.Inventory);
+        bool here = _host.Station == CraftStation.Workshop;
+        ItemResource? piece = _host.Items.GetValueOrDefault(data.ItemId);
+        int owned = _host.Inventory.Count(data.ItemId);
+        var panel = new PanelContainer { ThemeTypeVariation = ready ? "ActiveRow" : "Row" };
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 12);
+        panel.AddChild(row);
+        var texts = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = AlignmentMode.Center };
+        texts.AddChild(new Label { Text = "LE MAÎTRE DE LA FORGE", ThemeTypeVariation = "NoticeLabel" });
+        Label words = ItemText.Muted($"« {data.Refusal} »");
+        words.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        texts.AddChild(words);
+        string demand = $"Il demande : niveau {data.MinLevel} du métier et {data.Count} × {piece?.Name ?? data.ItemId}";
+        Label state = ItemText.Muted(ready && !here ? $"{demand}. Va le voir à l'atelier du hameau." : demand);
+        state.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        state.Modulate = ready ? ReadyColor : Colors.White;
+        texts.AddChild(state);
+        row.AddChild(texts);
+        row.AddChild(new ItemSlot(piece?.Icon, $"{piece?.Name ?? data.ItemId} : {owned} / {data.Count}", $"{owned}/{data.Count}", size: 60f) { FocusMode = FocusModeEnum.None, Modulate = owned >= data.Count ? Colors.White : MissingColor });
+        row.AddChild(ItemText.Action("MONTRER", () => Finish(_host.Join(data)), ready && here));
+        return panel;
     }
 
     private Control Row(RecipeResource data)
@@ -134,7 +172,7 @@ public partial class CraftPanel : VBoxContainer
         }
         else
         {
-            row.AddChild(ItemText.Action("FABRIQUER", () => Finish(_host.Craft(data)), status == CraftStatus.Ready));
+            row.AddChild(ItemText.Action("FABRIQUER", () => _host.Craft(data, Finish), status == CraftStatus.Ready));
         }
 
         return panel;
@@ -143,6 +181,7 @@ public partial class CraftPanel : VBoxContainer
     private static string StateText(RecipeResource data, CraftStatus status) => status switch
     {
         CraftStatus.Ready => $"Prêt à fabriquer  ·  +{data.Xp} XP de métier",
+        CraftStatus.NeedsMaster => "Au feu de la forge : il faut l'accord du maître",
         CraftStatus.LevelTooLow => $"Demande le niveau {data.MinLevel} du métier",
         CraftStatus.WrongPlace => data.Station == CraftStation.Camp ? "À faire près d'un feu de camp ou à l'atelier" : "À faire à l'atelier du hameau",
         CraftStatus.MissingIngredients => "Il manque des ingrédients",
@@ -151,6 +190,11 @@ public partial class CraftPanel : VBoxContainer
 
     private void Finish(string? message)
     {
+        if (!IsInstanceValid(this))
+        {
+            return;
+        }
+
         _after(message is not null, message ?? "Impossible pour l'instant.");
         if (IsInsideTree())
         {

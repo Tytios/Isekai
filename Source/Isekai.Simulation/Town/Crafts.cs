@@ -45,13 +45,23 @@ public enum CraftStation
 /// <param name="Secret">Il faut l'avoir apprise : par le mérite, une recette rare ou un maître.</param>
 /// <param name="MeritLevel">Recette secrète : niveau de métier où on la découvre seul (0 : jamais).</param>
 /// <param name="IsWeapon">Le résultat est une arme (elle rejoint l'équipement, pas le sac).</param>
-public sealed record Recipe(string Id, Profession Profession, int MinLevel, IReadOnlyDictionary<string, int> Ingredients, string ResultId, int Count = 1, int Xp = 5, CraftStation Station = CraftStation.Anywhere, bool Secret = false, int MeritLevel = 0, bool IsWeapon = false);
+/// <param name="NeedsMaster">Travail au feu : il faut avoir été admis par le maître du métier.</param>
+public sealed record Recipe(string Id, Profession Profession, int MinLevel, IReadOnlyDictionary<string, int> Ingredients, string ResultId, int Count = 1, int Xp = 5, CraftStation Station = CraftStation.Anywhere, bool Secret = false, int MeritLevel = 0, bool IsWeapon = false, bool NeedsMaster = false);
+
+/// <summary>
+/// Ce qu'un maître demande avant d'ouvrir son atelier : un niveau atteint seul, et une pièce faite
+/// de ses mains (il la garde).
+/// </summary>
+public sealed record MasterTrial(Profession Profession, int MinLevel, string ItemId, int Count = 1);
 
 /// <summary>Pourquoi une recette est possible ou non.</summary>
 public enum CraftStatus
 {
     Ready,
     Unknown,
+
+    /// <summary>Le maître n'a pas encore ouvert son atelier au héros.</summary>
+    NeedsMaster,
     LevelTooLow,
     WrongPlace,
     MissingIngredients,
@@ -102,13 +112,37 @@ public sealed class Crafts
         => !recipe.Secret || _learned.Contains(recipe.Id) || (recipe.MeritLevel > 0 && Level(recipe.Profession) >= recipe.MeritLevel);
 
     /// <summary>Un maître prend le héros comme apprenti s'il a déjà le niveau minimum.</summary>
-    public bool CanApprentice(Recipe recipe, int requiredLevel) => !Knows(recipe) && Level(recipe.Profession) >= requiredLevel;
+    public bool CanApprentice(Recipe recipe, int requiredLevel) => !Knows(recipe) && Level(recipe.Profession) >= requiredLevel && (!recipe.NeedsMaster || IsAdmitted(recipe.Profession));
+
+    /// <summary>Le maître de ce métier a ouvert son atelier au héros.</summary>
+    /// <remarks>Rangé avec les recettes apprises : c'est aussi un savoir reçu d'un maître.</remarks>
+    public bool IsAdmitted(Profession profession) => _learned.Contains(AdmissionMark(profession));
+
+    /// <summary>Le maître accepterait-il le héros aujourd'hui ?</summary>
+    public bool CanJoin(MasterTrial trial, Inventory inventory)
+        => !IsAdmitted(trial.Profession) && Level(trial.Profession) >= trial.MinLevel && inventory.Count(trial.ItemId) >= trial.Count;
+
+    /// <summary>Présente la pièce au maître, qui la garde et ouvre son atelier. Faux si elle ne suffit pas.</summary>
+    public bool TryJoin(MasterTrial trial, Inventory inventory)
+        => CanJoin(trial, inventory) && inventory.TryRemove(trial.ItemId, trial.Count) && _learned.Add(AdmissionMark(trial.Profession));
+
+    /// <summary>Partie commencée avant cette règle : qui a déjà pratiqué le métier garde l'accès à l'atelier.</summary>
+    public void AdmitVeteran(Profession profession)
+    {
+        if (Xp(profession) > 0)
+        {
+            _learned.Add(AdmissionMark(profession));
+        }
+    }
+
+    private static string AdmissionMark(Profession profession) => $"master:{profession}";
 
     /// <param name="recipe">La recette.</param>
     /// <param name="inventory">Le sac.</param>
     /// <param name="place">Meilleur équipement disponible là où se trouve le héros.</param>
     public CraftStatus Check(Recipe recipe, Inventory inventory, CraftStation place)
         => !Knows(recipe) ? CraftStatus.Unknown
+            : recipe.NeedsMaster && !IsAdmitted(recipe.Profession) ? CraftStatus.NeedsMaster
             : Level(recipe.Profession) < recipe.MinLevel ? CraftStatus.LevelTooLow
             : place < recipe.Station ? CraftStatus.WrongPlace
             : recipe.Ingredients.Any(i => inventory.Count(i.Key) < i.Value) ? CraftStatus.MissingIngredients

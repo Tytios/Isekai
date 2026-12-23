@@ -10,4 +10,4 @@ MinLevel = 1
 Ingredients = Dictionary[String, int]({"wood_log": 2})
 ResultId = "wood_figurine"
 Xp = 5
-Station = 1
+Station = 0

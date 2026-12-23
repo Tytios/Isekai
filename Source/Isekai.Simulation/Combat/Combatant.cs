@@ -42,6 +42,7 @@ public sealed class Combatant
         DecisionPoints = source.DecisionPoints;
         Power = source.Power;
         WeaponPower = source.WeaponPower;
+        Edge = source.Edge;
         SpellPower = source.SpellPower;
         CritChance = source.CritChance;
         Armor = source.Armor;
@@ -95,6 +96,9 @@ public sealed class Combatant
 
     /// <summary>Dégâts ajoutés aux attaques d'arme (négatif pour une mauvaise lame).</summary>
     public int WeaponPower { get; init; }
+
+    /// <summary>Dégâts d'arme gagnés à la pierre à aiguiser, le temps du combat.</summary>
+    public int Edge { get; internal set; }
 
     /// <summary>Dégâts ajoutés à la magie : le bâton la canalise ; sans lui, elle reste possible mais plus faible.</summary>
     public int SpellPower { get; init; }

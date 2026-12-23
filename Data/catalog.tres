@@ -122,6 +122,24 @@
 [ext_resource type="Resource" path="res://Data/Monsters/shade.tres" id="nm_shade"]
 [ext_resource type="Resource" path="res://Data/Monsters/bandit.tres" id="nm_bandit"]
 [ext_resource type="Resource" path="res://Data/Monsters/ember_slime.tres" id="nm_ember_slime"]
+[ext_resource type="Resource" path="res://Data/Items/flat_stone.tres" id="ci_flat_stone"]
+[ext_resource type="Resource" path="res://Data/Items/bent_blade.tres" id="ci_bent_blade"]
+[ext_resource type="Resource" path="res://Data/Items/mended_blade.tres" id="ci_mended_blade"]
+[ext_resource type="Resource" path="res://Data/Items/whetstone.tres" id="ci_whetstone"]
+[ext_resource type="Resource" path="res://Data/Recipes/whetstone.tres" id="cr_whetstone"]
+[ext_resource type="Resource" path="res://Data/Recipes/mended_blade.tres" id="cr_mended_blade"]
+[ext_resource type="Resource" path="res://Data/Gathering/flat_stones.tres" id="cg_flat_stones"]
+[ext_resource type="Resource" path="res://Data/gestures.tres" id="gestures"]
+[ext_resource type="Script" path="res://Scripts/Data/MasterTrialResource.cs" id="trial_script"]
+
+[sub_resource type="Resource" id="forge_trial"]
+script = ExtResource("trial_script")
+Profession = 3
+MinLevel = 2
+ItemId = "mended_blade"
+Count = 1
+Refusal = "Le feu, ça se mérite. Redresse-moi une lame à froid. Si elle coupe du pain, on parle. Si elle coupe le pain ET la table, on parle vite."
+Welcome = "Le maître plisse un œil, puis l'autre. « Elle est droite. Enfin, elle est moins courbe que mon dos. » La forge t'est ouverte."
 
 [sub_resource type="Resource" id="instructor"]
 script = ExtResource("visual")
@@ -137,10 +155,12 @@ LabelHeight = 2.35
 
 [resource]
 script = ExtResource("script")
-Items = [ExtResource("i0"), ExtResource("i1"), ExtResource("i2"), ExtResource("i3"), ExtResource("i4"), ExtResource("i5"), ExtResource("i6"), ExtResource("i7"), ExtResource("i8"), ExtResource("i9"), ExtResource("i10"), ExtResource("i11"), ExtResource("i12"), ExtResource("i13"), ExtResource("i14"), ExtResource("i15"), ExtResource("i16"), ExtResource("i17"), ExtResource("i18"), ExtResource("i19"), ExtResource("i20"), ExtResource("i21"), ExtResource("i22"), ExtResource("i23"), ExtResource("i24"), ExtResource("i25"), ExtResource("i26"), ExtResource("i27"), ExtResource("i28"), ExtResource("i29"), ExtResource("i30"), ExtResource("i31"), ExtResource("i32"), ExtResource("i33"), ExtResource("i34"), ExtResource("i35"), ExtResource("i36"), ExtResource("i37"), ExtResource("i38"), ExtResource("i39"), ExtResource("i40"), ExtResource("i41"), ExtResource("i42"), ExtResource("i43"), ExtResource("ni_boar_tusk"), ExtResource("ni_bear_claw"), ExtResource("ni_spider_silk"), ExtResource("ni_bone_shard"), ExtResource("ni_golem_core"), ExtResource("ni_shade_essence"), ExtResource("ni_ember_jelly"), ExtResource("ni_stolen_trinket")]
+Items = [ExtResource("i0"), ExtResource("i1"), ExtResource("i2"), ExtResource("i3"), ExtResource("i4"), ExtResource("i5"), ExtResource("i6"), ExtResource("i7"), ExtResource("i8"), ExtResource("i9"), ExtResource("i10"), ExtResource("i11"), ExtResource("i12"), ExtResource("i13"), ExtResource("i14"), ExtResource("i15"), ExtResource("i16"), ExtResource("i17"), ExtResource("i18"), ExtResource("i19"), ExtResource("i20"), ExtResource("i21"), ExtResource("i22"), ExtResource("i23"), ExtResource("i24"), ExtResource("i25"), ExtResource("i26"), ExtResource("i27"), ExtResource("i28"), ExtResource("i29"), ExtResource("i30"), ExtResource("i31"), ExtResource("i32"), ExtResource("i33"), ExtResource("i34"), ExtResource("i35"), ExtResource("i36"), ExtResource("i37"), ExtResource("i38"), ExtResource("i39"), ExtResource("i40"), ExtResource("i41"), ExtResource("i42"), ExtResource("i43"), ExtResource("ni_boar_tusk"), ExtResource("ni_bear_claw"), ExtResource("ni_spider_silk"), ExtResource("ni_bone_shard"), ExtResource("ni_golem_core"), ExtResource("ni_shade_essence"), ExtResource("ni_ember_jelly"), ExtResource("ni_stolen_trinket"), ExtResource("ci_flat_stone"), ExtResource("ci_bent_blade"), ExtResource("ci_mended_blade"), ExtResource("ci_whetstone")]
 Weapons = [ExtResource("w0"), ExtResource("w1"), ExtResource("w2"), ExtResource("w3"), ExtResource("w4"), ExtResource("w5"), ExtResource("nw_apprentice_staff"), ExtResource("nw_hunter_dagger"), ExtResource("nw_battle_axe"), ExtResource("nw_left_dagger"), ExtResource("nw_grimoire")]
-Recipes = [ExtResource("r0"), ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9"), ExtResource("r10"), ExtResource("r11"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19"), ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("nr_hunter_dagger"), ExtResource("nr_left_dagger"), ExtResource("nr_battle_axe"), ExtResource("nr_apprentice_staff")]
-Gathering = [ExtResource("g1"), ExtResource("g5"), ExtResource("g3"), ExtResource("g2"), ExtResource("g4"), ExtResource("g0"), ExtResource("g6")]
+Recipes = [ExtResource("r0"), ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9"), ExtResource("r10"), ExtResource("r11"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19"), ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("nr_hunter_dagger"), ExtResource("nr_left_dagger"), ExtResource("nr_battle_axe"), ExtResource("nr_apprentice_staff"), ExtResource("cr_whetstone"), ExtResource("cr_mended_blade")]
+Gathering = [ExtResource("g1"), ExtResource("g5"), ExtResource("g3"), ExtResource("g2"), ExtResource("g4"), ExtResource("g0"), ExtResource("g6"), ExtResource("cg_flat_stones")]
+Gestures = ExtResource("gestures")
+Trials = [SubResource("forge_trial")]
 StartingGear = [ExtResource("i26"), ExtResource("i28"), ExtResource("i27"), ExtResource("i24"), ExtResource("i25"), ExtResource("i33")]
 StartingItems = [ExtResource("i6")]
 TrainingWeapon = ExtResource("w4")

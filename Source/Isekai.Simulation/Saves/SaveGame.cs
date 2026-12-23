@@ -25,7 +25,7 @@ namespace Isekai.Simulation.Saves;
 public sealed record SaveGame
 {
     /// <summary>Version actuelle du format.</summary>
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     public int Version { get; init; } = CurrentVersion;
 

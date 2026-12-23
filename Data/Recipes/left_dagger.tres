@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="RecipeResource" format=3]
 
 [ext_resource type="Script" path="res://Scripts/Data/RecipeResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/piece_dagger.glb" id="piece"]
 
 [resource]
 script = ExtResource("r0")
@@ -12,3 +13,8 @@ ResultId = "left_dagger"
 Xp = 20
 Station = 2
 IsWeapon = true
+NeedsMaster = true
+Piece = ExtResource("piece")
+Bend = 0.6
+PieceOffset = 0.02
+GripAt = -0.15

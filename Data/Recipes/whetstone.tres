@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/RecipeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/piece_stone.glb" id="piece"]
+
+[resource]
+script = ExtResource("script")
+Id = "whetstone"
+Profession = 3
+MinLevel = 1
+Ingredients = Dictionary[String, int]({"flat_stone": 2})
+ResultId = "whetstone"
+Xp = 4
+Station = 0
+Piece = ExtResource("piece")
+Bend = 0
+PieceOffset = 0.05
+GripAt = -0.1

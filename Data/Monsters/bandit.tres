@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/dagger_throw.tres" id="r9"]
 [ext_resource type="Resource" path="res://Data/Cards/sword_parry.tres" id="r10"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r11"]
+[ext_resource type="Resource" path="res://Data/Items/bent_blade.tres" id="bent_blade"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r3")
@@ -49,6 +50,13 @@ Chance = 1.0
 Min = 2
 Max = 5
 
+[sub_resource type="Resource" id="bent"]
+script = ExtResource("r5")
+Item = ExtResource("bent_blade")
+Chance = 0.4
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r11")
 PluralName = "Bandits"
@@ -71,4 +79,4 @@ WanderRadius = 1
 CritChance = 8
 WildDistance = 8
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("bent")]

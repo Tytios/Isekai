@@ -41,6 +41,21 @@ public class WeaponStyleTests
     }
 
     [Fact]
+    public void AWhetstoneSharpensTheWeapon_Once_AndNeverMagic()
+    {
+        var stone = new CardDefinition { Id = "stone", Name = "Aiguiser", Cost = 1, Kind = CardKind.Skill, Targeting = CardTargeting.Self, Effects = new ICardEffect[] { new SharpenEffect(2) } };
+        Combatant hero = Fighter(HexCoord.Zero, new[] { stone, stone });
+        Combatant foe = Foe(2, new HexCoord(1, 0));
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, foe);
+
+        Play(combat, hero, stone, null);
+        Play(combat, hero, stone, null);
+
+        Assert.Equal(7, combat.PreviewDamage(hero, foe, 5, TestCards.Strike));
+        Assert.Equal(5, combat.PreviewDamage(hero, foe, 5, Bolt));
+    }
+
+    [Fact]
     public void AWhirlwindHitsEveryFoeAround_AndNoOneFurther()
     {
         Combatant hero = Fighter(HexCoord.Zero, new[] { Whirl });

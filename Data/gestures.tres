@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="GesturesResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GesturesResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/hands.tres" id="hands"]
+[ext_resource type="Shader" path="res://Assets/Shaders/workpiece.gdshader" id="piece"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/hammer.glb" id="hammer"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/anvil.glb" id="anvil"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/stone_block.glb" id="stone_block"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/tongs.glb" id="tongs"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/bandage_roll.glb" id="bandage_roll"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/hearth.glb" id="hearth"]
+
+[resource]
+script = ExtResource("script")
+Hands = ExtResource("hands")
+PieceShader = ExtResource("piece")
+Hammer = ExtResource("hammer")
+Anvil = ExtResource("anvil")
+Stone = ExtResource("stone_block")
+Tongs = ExtResource("tongs")
+BandageRoll = ExtResource("bandage_roll")
+Hearth = ExtResource("hearth")

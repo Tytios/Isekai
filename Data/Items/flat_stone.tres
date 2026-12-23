@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/flat_stone.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "flat_stone"
+Name = "Pierre plate"
+Description = "Lisse, lourde, sans histoire. Un forgeron y voit une pierre à aiguiser. Un enfant, trois ricochets."
+Icon = ExtResource("art")
+Price = 1
+BuyPrice = 0

@@ -756,6 +756,12 @@ public partial class WorldController : Node3D
             }).CallDeferred();
         }
 
+        // « --gesture=recette » ou « --gesture=dress » : joue ce geste au ralenti (captures d'écran).
+        if (args.FirstOrDefault(a => a.StartsWith("--gesture=", System.StringComparison.Ordinal)) is { } gesture)
+        {
+            ShowGesture(gesture["--gesture=".Length..]);
+        }
+
         // « --at-village » : place le héros devant le porche du village (captures d'écran).
         if (args.Contains("--at-village") && Village is not null)
         {

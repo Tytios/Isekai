@@ -1,0 +1,203 @@
+"""Outils et pièces des gestes vus à la première personne : marteler, panser. Et les pierres plates à ramasser.
+
+Unités : le mètre. Repère Godot après export : X = la longueur, Y = le haut. (Blender : Z est le haut.)
+ - outils tenus : la poignée passe par l'origine ;
+ - pièces à travailler : couchées le long de X, posées sur l'enclume (dessous à 0).
+
+Usage : blender -b -P generer_gestes.py -- [nom d'un seul modèle]
+"""
+import math
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import generer_decor as decor  # noqa: E402
+from generer_decor import Builder, add_rock, box, cylinder, prism  # noqa: E402
+from mathutils import Vector  # noqa: E402
+
+decor.PALETTE.update({
+    "fer_brut": ((0.150, 0.150, 0.165), 0.6), "acier": ((0.330, 0.345, 0.380), 0.38), "rouille": ((0.200, 0.085, 0.045), 0.95), "cuivre": ((0.420, 0.190, 0.080), 0.42),
+    "manche_bois": ((0.230, 0.140, 0.075), 0.9), "cuir": ((0.110, 0.062, 0.036), 0.95), "souche": ((0.140, 0.095, 0.060), 1.0), "aubier": ((0.330, 0.240, 0.150), 1.0),
+    "brique": ((0.150, 0.068, 0.048), 1.0), "pierre_plate": ((0.235, 0.240, 0.250), 0.95), "pierre_travail": ((0.105, 0.108, 0.112), 1.0), "linge": ((0.560, 0.510, 0.420), 1.0), "linge_ombre": ((0.420, 0.375, 0.300), 1.0), "terre_battue": ((0.055, 0.040, 0.028), 1.0),
+})
+
+
+def rod(b, x0, x1, r0, r1, mat, segments=8, y=0.0, z=0.0):
+    """Tige à pans le long de X."""
+    ring = lambda x, r: [Vector((x, y + math.cos(k / segments * math.tau) * r, z + math.sin(k / segments * math.tau) * r)) for k in range(segments)]
+    loft(b, ring(x0, r0), ring(x1, r1), mat)
+
+
+def loft(b, first, last, mat):
+    """Volume fermé entre deux contours de même nombre de points."""
+    n = len(first)
+    verts = [b.bm.verts.new(p) for p in [*first, *last]]
+    faces = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)]
+    b.solid(verts, faces, lambda _: mat)
+
+
+def hammer():
+    """Marteau de forgeron : le poing à l'origine, la tête du côté du pouce (−X), la frappe vers le haut du modèle (+Z)."""
+    b = Builder()
+    rod(b, 0.075, 0.045, 0.012, 0.017, "manche_bois", 6)
+    rod(b, 0.045, -0.055, 0.017, 0.014, "cuir", 6)
+    rod(b, -0.055, -0.285, 0.013, 0.012, "manche_bois", 6)
+    x = -0.262
+    octagon = lambda z, r: [Vector((x + math.cos((k + .5) / 8 * math.tau) * r, math.sin((k + .5) / 8 * math.tau) * r, z)) for k in range(8)]
+    loft(b, octagon(-0.014, 0.024), octagon(0.030, 0.027), "fer_brut")
+    loft(b, octagon(0.030, 0.027), octagon(0.052, 0.031), "fer_brut")
+    loft(b, octagon(0.052, 0.031), octagon(0.060, 0.027), "acier")
+    # Panne : le bout opposé s'aplatit en coin.
+    wedge = [Vector((x - 0.026, -0.006, -0.066)), Vector((x + 0.026, -0.006, -0.066)), Vector((x + 0.026, 0.006, -0.066)), Vector((x - 0.026, 0.006, -0.066))]
+    base = [Vector((x - 0.022, -0.022, -0.014)), Vector((x + 0.022, -0.022, -0.014)), Vector((x + 0.022, 0.022, -0.014)), Vector((x - 0.022, 0.022, -0.014))]
+    loft(b, wedge, base, "fer_brut")
+    return b.finish("hammer")
+
+
+def section(z, x0, x1, y):
+    return [Vector((x0, -y, z)), Vector((x1, -y, z)), Vector((x1, y, z)), Vector((x0, y, z))]
+
+
+def anvil():
+    """Enclume sur sa souche ; la table est à Z = 0, la corne part vers −X."""
+    b = Builder()
+    loft(b, section(-0.085, -0.15, 0.17, 0.058), section(-0.012, -0.17, 0.20, 0.068), "fer_brut")
+    loft(b, section(-0.012, -0.17, 0.20, 0.068), section(0.0, -0.165, 0.195, 0.063), "acier")
+    ring = [Vector((-0.168, math.cos(k / 8 * math.tau) * 0.055, -0.045 + math.sin(k / 8 * math.tau) * 0.036)) for k in range(8)]
+    tip = [Vector((-0.36, math.cos(k / 8 * math.tau) * 0.010, -0.020 + math.sin(k / 8 * math.tau) * 0.008)) for k in range(8)]
+    loft(b, ring, tip, "fer_brut")
+    loft(b, section(-0.19, -0.075, 0.085, 0.040), section(-0.085, -0.10, 0.12, 0.052), "fer_brut")
+    loft(b, section(-0.245, -0.15, 0.16, 0.085), section(-0.19, -0.09, 0.10, 0.050), "fer_brut")
+    cylinder(b, 0, 0, -0.75, -0.255, 0.27, "souche", segments=11, top_radius=0.235)
+    cylinder(b, 0, 0, -0.255, -0.245, 0.225, "aubier", segments=11)
+    cylinder(b, 0, 0, -0.36, -0.325, 0.255, "fer_brut", segments=11)
+    return b.finish("anvil")
+
+
+def hearth():
+    """Foyer de la forge, vu de loin derrière l'enclume : briques, braises, hotte dans l'ombre."""
+    rng, b = random.Random(9), Builder()
+    for row in range(4):
+        x = -0.72 + (0.0 if row % 2 else -0.11)
+        while x < 0.70:
+            w = rng.uniform(0.19, 0.24)
+            box(b, x, -0.34, row * 0.125, x + w - 0.012, -0.22 + rng.uniform(-.01, .012), row * 0.125 + 0.113, rng.choice(("brique", "brique", "pierre_sombre")))
+            x += w
+    box(b, -0.80, -0.225, 0.0, 0.76, 0.42, 0.44, "pierre_sombre")
+    box(b, -0.84, -0.36, 0.50, 0.80, 0.44, 0.545, "pierre_plate")
+    for _ in range(46):
+        x, y, r = rng.uniform(-.44, .44), rng.uniform(-.20, .24), rng.uniform(.030, .062)
+        add_rock(b, Vector((x, y, 0.55 + rng.uniform(0, .05) * (1 - abs(x)))), r, rng, "braise" if rng.random() < .55 else "cendre", .7)
+    box(b, -0.80, 0.30, 0.545, 0.76, 0.46, 1.5, "brique")
+    return b.finish("hearth")
+
+
+def stone_block():
+    """Travail à froid : une grosse pierre plate sur une souche, sans rien d'autre."""
+    rng, b = random.Random(5), Builder()
+    n = 9
+    shape = [(math.cos((k + rng.uniform(-.25, .25)) / n * math.tau), math.sin((k + rng.uniform(-.25, .25)) / n * math.tau), rng.uniform(.86, 1.1)) for k in range(n)]
+    ring = lambda z, r: [Vector((c * r * w * 1.45, s * r * w, z)) for c, s, w in shape]
+    loft(b, ring(-0.10, 0.150), ring(-0.035, 0.175), "pierre_sombre")
+    loft(b, ring(-0.035, 0.175), ring(0.0, 0.155), "pierre_travail")
+    cylinder(b, 0, 0, -0.75, -0.11, 0.25, "souche", segments=10, top_radius=0.215)
+    cylinder(b, 0, 0, -0.11, -0.10, 0.205, "aubier", segments=10)
+    return b.finish("stone_block")
+
+
+def tongs():
+    """Pince : tenue à l'origine, mâchoires vers +X."""
+    b = Builder()
+    for s in (-1, 1):
+        rod(b, -0.10, 0.17, 0.006, 0.007, "fer_brut", 5, z=s * 0.010)
+        loft(b, [Vector((0.17, y, z + s * 0.008)) for y, z in ((-.008, -.007), (.008, -.007), (.008, .007), (-.008, .007))],
+             [Vector((0.262, y, z + s * 0.011)) for y, z in ((-.011, -.004), (.011, -.004), (.011, .004), (-.011, .004))], "fer_brut")
+    cylinder(b, 0.17, 0, -0.018, 0.018, 0.013, "acier", segments=7)
+    return b.finish("tongs")
+
+
+def blade(name, length, width, metal, guard=False, cuts=9):
+    """Lame couchée, pointe vers +X, en tronçons pour pouvoir plier. La soie est vers −X."""
+    b = Builder()
+    x0 = -length * 0.42
+    half = lambda t: width * (1.0 if t < .72 else max(.04, 1 - ((t - .72) / .28) ** 1.4))
+    outline = lambda t: [Vector((x0 + t * length, y, z)) for y, z in ((-half(t), .005), (0, 0), (half(t), .005), (0, .011))]
+    for k in range(cuts):
+        loft(b, outline(k / cuts), outline((k + 1) / cuts), metal if not (metal == "acier" and k in (2, 6) and name == "piece_blade") else "rouille")
+    rod(b, x0 - 0.13, x0, 0.007, 0.010, "fer_brut", 5, z=0.006)
+    if guard:
+        rod(b, x0 - 0.12, x0 - 0.012, 0.016, 0.014, "cuir", 6, z=0.008)
+    return b.finish(name)
+
+
+def ingot():
+    b = Builder()
+    loft(b, section(0.0, -0.085, 0.085, 0.032), section(0.034, -0.070, 0.070, 0.021), "fer_brut")
+    return b.finish("piece_ingot")
+
+
+def axe_head():
+    b = Builder()
+    box(b, -0.055, -0.030, 0.0, 0.010, 0.030, 0.034, "fer_brut")
+    loft(b, [Vector((0.010, y, z)) for y, z in ((-.030, .004), (.030, .004), (.030, .030), (-.030, .030))],
+         [Vector((0.120, y, z)) for y, z in ((-.085, .012), (.085, .012), (.085, .018), (-.085, .018))], "acier")
+    return b.finish("piece_axe")
+
+
+def coins():
+    """Deux vieilles pièces, l'une sur l'autre : bientôt une boucle."""
+    b = Builder()
+    cylinder(b, 0.0, 0.0, 0.0, 0.006, 0.026, "cuivre", segments=11)
+    cylinder(b, 0.012, 0.010, 0.006, 0.012, 0.025, "cuivre", segments=10)
+    return b.finish("piece_coin")
+
+
+def rough_stone():
+    rng, b = random.Random(3), Builder()
+    shape = [rng.uniform(.88, 1.08) for _ in range(8)]
+    ring = lambda z, r: [Vector((math.cos(k / 8 * math.tau) * r * 1.8 * shape[k], math.sin(k / 8 * math.tau) * r * shape[k], z)) for k in range(8)]
+    loft(b, ring(0.0, 0.042), ring(0.018, 0.052), "pierre_plate")
+    loft(b, ring(0.018, 0.052), ring(0.036, 0.043), "pierre_plate")
+    return b.finish("piece_stone")
+
+
+def bandage_roll():
+    """Rouleau de linge, son axe le long de X."""
+    b = Builder()
+    rod(b, -0.028, 0.028, 0.030, 0.030, "linge", 12)
+    for s in (-1, 1):
+        rod(b, s * 0.028, s * 0.030, 0.021, 0.019, "linge_ombre", 10)
+        rod(b, s * 0.030, s * 0.031, 0.009, 0.008, "cuir", 8)
+    return b.finish("bandage_roll")
+
+
+def flat_stones():
+    """Pierres plates à ramasser, à l'échelle du monde."""
+    rng, b = random.Random(12), Builder()
+    for x, y, z, r in ((0, 0, .05, .30), (.05, -.03, .15, .24), (-.03, .03, .235, .17), (.46, .16, .04, .19), (-.40, .24, .04, .16), (.12, -.44, .03, .13)):
+        add_rock(b, Vector((x, y, z)), r, rng, "caillou" if rng.random() < .6 else "roche", .28)
+    return b.finish("flat_stones")
+
+
+MODELS = {
+    "hammer": hammer, "anvil": anvil, "hearth": hearth, "stone_block": stone_block, "tongs": tongs, "bandage_roll": bandage_roll,
+    "piece_blade": lambda: blade("piece_blade", 0.40, 0.024, "acier", guard=True), "piece_long_blade": lambda: blade("piece_long_blade", 0.50, 0.024, "acier"),
+    "piece_dagger": lambda: blade("piece_dagger", 0.25, 0.021, "acier"), "piece_ingot": ingot, "piece_axe": axe_head, "piece_coin": coins, "piece_stone": rough_stone,
+}
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    out = os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "Models", "Generated")
+    for name, build in MODELS.items():
+        if not argv or name in argv:
+            decor.clear_scene()
+            decor.export(build(), os.path.join(out, "gestures", name + ".glb"))
+    if not argv or "flat_stones" in argv:
+        decor.clear_scene()
+        decor.export(flat_stones(), os.path.join(out, "gather", "flat_stones.glb"))
+
+
+if __name__ == "__main__":
+    main()

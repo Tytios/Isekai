@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Presentation.Hands;
 using Isekai.Presentation.UI;
 using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
@@ -43,6 +44,7 @@ public partial class WorldController : IBagHost, ICraftHost
     private MerchantStore _store = new(new Dictionary<string, int>());
     private CraftMenu _craftMenu = null!;
     private PickupToasts _toasts = null!;
+    private HandsStage? _stage;
 
     // ───────────────────────────── Hôtes des fenêtres ─────────────────────────────
 
@@ -84,7 +86,11 @@ public partial class WorldController : IBagHost, ICraftHost
 
     CraftStation ICraftHost.Station => Station;
 
-    string? ICraftHost.Craft(RecipeResource recipe) => Craft(recipe);
+    void ICraftHost.Craft(RecipeResource recipe, System.Action<string?> done) => CraftByHand(recipe, done);
+
+    IReadOnlyList<MasterTrialResource> ICraftHost.Trials => Catalog.Trials;
+
+    string? ICraftHost.Join(MasterTrialResource trial) => Join(trial);
 
     string? ICraftHost.Apprentice(RecipeResource recipe) => Apprentice(recipe);
 
@@ -122,6 +128,11 @@ public partial class WorldController : IBagHost, ICraftHost
         };
         _toasts = new PickupToasts { Name = "PickupToasts" };
         AddChild(_toasts);
+        if (Catalog.Gestures is { } gestures)
+        {
+            _stage = new HandsStage(gestures) { Name = "HandsStage" };
+            AddChild(_stage);
+        }
     }
 
     private Outfit NewOutfit(IReadOnlyDictionary<WornSlot, string>? worn, IEnumerable<string?>? belt)
@@ -157,6 +168,15 @@ public partial class WorldController : IBagHost, ICraftHost
     private void LoadTrades(SaveGame save)
     {
         _crafts = new Crafts(save.Hero.Professions, save.Hero.Recipes);
+        if (save.Version < 2)
+        {
+            // Format 1 : la forge était ouverte à tous. Un forgeron déjà lancé garde son feu.
+            foreach (MasterTrialResource trial in Catalog.Trials)
+            {
+                _crafts.AdmitVeteran(trial.Profession);
+            }
+        }
+
         _store = NewStore(save.World.MerchantItems, save.World.MerchantDay);
         foreach ((string cell, double until) in save.World.Gathered)
         {
@@ -380,6 +400,33 @@ public partial class WorldController : IBagHost, ICraftHost
 
     // ───────────────────────────── Fabrication ─────────────────────────────
 
+    /// <summary>Fabrique depuis la fenêtre : ce qui se martèle se martèle vraiment, puis le résultat arrive.</summary>
+    private async void CraftByHand(RecipeResource data, System.Action<string?> done)
+    {
+        bool owned = data.IsWeapon && _loadout.Owned.Contains(data.ResultId);
+        if (_stage is { IsOpen: false } stage && data.Piece is not null && !owned && _crafts.Check(data.ToRecipe(), _inventory, Station) == CraftStatus.Ready)
+        {
+            await stage.Hammer(data, ResultName(data), HeroHands);
+            _marks.Soil(data.NeedsMaster ? 0.35 : 0.12, PlaySeconds);
+        }
+
+        done(Craft(data));
+    }
+
+    private async void ShowGesture(string id)
+    {
+        await ToSignal(GetTree().CreateTimer(2.0), SceneTreeTimer.SignalName.Timeout);
+        Engine.TimeScale = 0.12;
+        if (Catalog.Recipes.FirstOrDefault(r => r.Id == id) is { } recipe)
+        {
+            await _stage!.Hammer(recipe, ResultName(recipe), new HandWear(1, 0.5f, false), auto: true);
+        }
+        else
+        {
+            await _stage!.Dress(new HandWear(1, 0.2f, false), new HandWear(1, 0.2f, true));
+        }
+    }
+
     private string? Craft(RecipeResource data)
     {
         Recipe recipe = data.ToRecipe();
@@ -414,6 +461,20 @@ public partial class WorldController : IBagHost, ICraftHost
         Log.Info(LogCategory, $"Fabriqué : {data.ResultId} x{data.Count}.");
         TutorialDid(TutorialAction.Crafted);
         return $"Fabriqué : {name}.";
+    }
+
+    /// <summary>Présente sa pièce au maître : s'il l'accepte, l'atelier s'ouvre.</summary>
+    private string? Join(MasterTrialResource trial)
+    {
+        if (Station != CraftStation.Workshop || !_crafts.TryJoin(trial.ToTrial(), _inventory))
+        {
+            return null;
+        }
+
+        Game.Instance.Audio.Play(Sfx.LevelUp);
+        Log.Info(LogCategory, $"Maître : admis ({trial.Profession}).");
+        SaveIfDue();
+        return trial.Welcome;
     }
 
     private string? Apprentice(RecipeResource data)

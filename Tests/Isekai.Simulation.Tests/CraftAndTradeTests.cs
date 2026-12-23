@@ -32,6 +32,41 @@ public class CraftAndTradeTests
     }
 
     [Fact]
+    public void Forge_OpensOnlyToWhoShowsTheirWork()
+    {
+        var trial = new MasterTrial(Profession.Blacksmith, 2, "blade");
+        var ingot = new Recipe("ingot", Profession.Blacksmith, 1, new Dictionary<string, int> { ["ore"] = 1 }, "ingot", Station: CraftStation.Workshop, NeedsMaster: true);
+        var crafts = new Crafts();
+        var bag = new Inventory();
+        bag.Add("ore", 1);
+        bag.Add("blade", 1);
+
+        Assert.Equal(CraftStatus.NeedsMaster, crafts.Check(ingot, bag, CraftStation.Workshop));
+        Assert.False(crafts.TryJoin(trial, bag));
+        Assert.Equal(1, bag.Count("blade"));
+
+        crafts.Gain(Profession.Blacksmith, 12);
+        Assert.True(crafts.TryJoin(trial, bag));
+        Assert.Equal(0, bag.Count("blade"));
+        Assert.False(crafts.CanJoin(trial, bag));
+        Assert.Equal(CraftStatus.Ready, crafts.Check(ingot, bag, CraftStation.Workshop));
+
+        // L'accord du maître se retrouve dans la sauvegarde.
+        Assert.True(new Crafts(crafts.Capture(), crafts.Learned).IsAdmitted(Profession.Blacksmith));
+    }
+
+    [Fact]
+    public void Forge_StaysOpen_ForAVeteranOfAnOlderSave()
+    {
+        var veteran = new Crafts(new Dictionary<string, int> { ["Blacksmith"] = 4 });
+        veteran.AdmitVeteran(Profession.Blacksmith);
+        veteran.AdmitVeteran(Profession.Tanner);
+
+        Assert.True(veteran.IsAdmitted(Profession.Blacksmith));
+        Assert.False(veteran.IsAdmitted(Profession.Tanner));
+    }
+
+    [Fact]
     public void SecretRecipe_ComesFromAMaster_ARareRecipe_OrMerit()
     {
         var bag = new Inventory(new Dictionary<string, int> { ["herb"] = 9 });
