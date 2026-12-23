@@ -47,6 +47,10 @@ public partial class CardResource : Resource
     [Export(PropertyHint.Range, "0,20")]
     public int Cost { get; set; } = 4;
 
+    /// <summary>Mana consommé par le héros (les mages nés avec le don ne le comptent pas).</summary>
+    [Export(PropertyHint.Range, "0,20")]
+    public int ManaCost { get; set; }
+
     [Export(PropertyHint.Range, "0,12")]
     public int MinRange { get; set; } = 1;
 
@@ -129,6 +133,12 @@ public partial class CardResource : Resource
     [Export]
     public Godot.Collections.Array<Resource> Evolutions { get; set; } = new();
 
+    /// <summary>Un sort : il demande du mana, et un noyau éveillé.</summary>
+    public bool IsMagic => Family.Split('+').Contains(Isekai.Simulation.Progression.Loadout.MagicFamily);
+
+    /// <summary>Prix d'une carte à jouer : « 4 PD », ou « 4 PD · 1 MANA ».</summary>
+    public string CostText(int cost) => ManaCost > 0 ? $"{cost} PD  ·  {ManaCost} MANA" : $"{cost} PD";
+
     /// <summary>Les évolutions valides de la carte.</summary>
     public IEnumerable<CardResource> EvolutionCards => Evolutions.OfType<CardResource>();
 
@@ -200,7 +210,8 @@ public partial class CardResource : Resource
         RequiresLineOfSight = RequiresLineOfSight,
         EndsTurn = EndsTurn,
         ExhaustOnPlay = ExhaustOnPlay,
-        IsMagic = Family.Split('+').Contains(Isekai.Simulation.Progression.Loadout.MagicFamily),
+        IsMagic = IsMagic,
+        ManaCost = ManaCost,
         CritBonus = CritBonus,
         Effects = Effects.Select(e => e.ToEffect(level)).ToArray(),
         InHandMoveCostMultiplier = InHandMoveCostMultiplier,

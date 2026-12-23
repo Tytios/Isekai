@@ -213,6 +213,9 @@ public partial class WorldController : Node3D
 
         /// <summary>Nom affiché, titre de vétéran compris.</summary>
         public string DisplayName { get; set; } = "";
+
+        /// <summary>L'alpha de la chasse en groupe.</summary>
+        public bool IsQuarry { get; set; }
     }
 
     public override void _Ready()
@@ -225,6 +228,8 @@ public partial class WorldController : Node3D
         _stamina = new Stamina(Fatigue.ToRules());
         _breath = new Breath(Fatigue.ToSprintRules());
         SetUpProgression();
+        SetUpMagic();
+        SetUpCareer();
         SetUpCamp();
         SetUpVillage();
         SetUpBag();
@@ -339,6 +344,7 @@ public partial class WorldController : Node3D
         }
 
         WalkEscort((float)delta);
+        KeepHuntAlive();
         RefreshOffer();
         Grid.Terrain!.SetFocus(_heroView.GlobalPosition);
 
@@ -405,6 +411,21 @@ public partial class WorldController : Node3D
             OpenJournal();
             GetViewport().SetInputAsHandled();
         }
+        else if (inputEvent.IsActionPressed(InputActions.Career))
+        {
+            OpenGuildCard();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (inputEvent.IsActionPressed(InputActions.Bestiary))
+        {
+            OpenBestiary();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (inputEvent.IsActionPressed(InputActions.Meditate))
+        {
+            OpenMeditation();
+            GetViewport().SetInputAsHandled();
+        }
         else if (inputEvent.IsActionPressed(InputActions.Cancel))
         {
             _pauseMenu.Open();
@@ -429,6 +450,8 @@ public partial class WorldController : Node3D
 
         _progress = SaveCodec.Restore(Progression.ToRules(), save.Hero);
         LoadEquipment(save.Hero);
+        LoadMagic(save);
+        LoadCareer(save);
         _tutorial = new Tutorial(save.Hero.Tutorial ?? TutorialStep.Done);
         _inventory = new Inventory(save.Hero.Items);
         LoadTrades(save);
@@ -473,7 +496,7 @@ public partial class WorldController : Node3D
     /// <summary>Photographie de la partie, que le service de sauvegarde demande quand il en a besoin.</summary>
     private SaveGame CaptureSave() => new()
     {
-        Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _awaitingReturn ? (Village is not null ? _village : HexCoord.Zero) : _heroCell, _inventory, _purse.Gold, _ownLoadout ?? _loadout) with
+        Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _awaitingReturn ? (Village is not null ? _village : HexCoord.Zero) : _heroCell, _inventory, _purse.Copper, _ownLoadout ?? _loadout) with
         {
             Training = _training.Learned.Order().ToList(),
             Worn = _outfit.Worn.ToDictionary(kv => kv.Key, kv => kv.Value),
@@ -482,12 +505,19 @@ public partial class WorldController : Node3D
             Recipes = _crafts.Learned.Order().ToList(),
             Tutorial = _tutorial.Step,
             Hands = _marks.Capture(),
+            Magic = _magic.Capture(),
+            Career = _career.Capture(),
+            QuestsDone = _questsDone,
+            GroupHunts = _groupHunts,
         },
         World = new WorldSave
         {
             DefeatedSpawns = _defeatedSpawns.Order().ToList(),
             ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
             PlaySeconds = PlaySeconds,
+            Bestiary = _bestiary.Capture(),
+            Hunt = _hunt,
+            LastHunt = _lastHunt,
             MonsterLessons = _memory.Lessons.ToDictionary(kv => kv.Key, kv => kv.Value),
             Veterans = _veterans.Records.ToDictionary(kv => kv.Key, kv => kv.Value),
             Market = _market.Surplus.ToDictionary(kv => kv.Key, kv => kv.Value),
@@ -527,7 +557,7 @@ public partial class WorldController : Node3D
         _progress = new HeroProgress(Progression.ToRules(), Hero.Level, Hero.Weapons.SelectMany(w => w.Cards).Select(c => c.Id), Hero.Deck.Select(c => c.Id));
 
         // Cartes de compétence rares que lâchent les monstres de la zone (§7.1).
-        foreach (MonsterResource monster in Bestiary)
+        foreach (MonsterResource monster in Species)
         {
             if (monster.SkillCard is { } skill)
             {
@@ -846,6 +876,9 @@ public partial class WorldController : Node3D
             Callable.From(RunProbes).CallDeferred();
         }
 
+        ApplyMagicOptions(args);
+        ApplyCareerOptions(args);
+
         // « --pause » : ouvre le menu de pause (captures d'écran).
         if (args.Contains("--pause"))
         {
@@ -1004,7 +1037,8 @@ public partial class WorldController : Node3D
             Combos = combos.Select(c => c.ToDefinition()).ToArray(),
             Power = _outfit.Stats.Power,
             WeaponPower = Held.Sum(w => w.Power),
-            SpellPower = Held.Sum(w => w.SpellPower),
+            SpellPower = HeroSpellPower,
+            Mana = _magic.Mana,
             CritChance = Held.Sum(w => w.CritChance),
             Armor = _outfit.Stats.Armor,
         };
@@ -1043,6 +1077,22 @@ public partial class WorldController : Node3D
         var lessons = new List<string>();
         System.IDisposable memoryWatch = _memory.Watch(session, species => lessons.Add(species));
 
+        // Chaque carte jouée compte pour la carrière ; les sorts, pour la magie.
+        int casts = 0;
+        System.IDisposable careerWatch = session.Events.Subscribe<CardPlayedEvent>(e =>
+        {
+            if (e.Source == hero && !training)
+            {
+                casts += e.Card.ManaCost > 0 ? 1 : 0;
+                _career.Record(cardData.TryGetValue(e.Card, out CardResource? played) ? played.Family : string.Empty, e.Card);
+            }
+            else if (e.Card.ManaCost > 0 && allies.FirstOrDefault(a => a.Combatant == e.Source).Member is { Mana: not null } guest)
+            {
+                guest.Casts++;
+            }
+        });
+        MeetSpecies(fighters);
+
         ShowArena(display, radius, views);
         Log.Info(LogCategory, $"Combat engagé dans la dalle {_heroCell} ({_map[_heroCell].Feature}, {fighters.Count} monstre(s), {(heroHasInitiative ? "initiative du héros" : "embuscade")}).");
 
@@ -1066,6 +1116,7 @@ public partial class WorldController : Node3D
         _combat.Finished += finished =>
         {
             memoryWatch.Dispose();
+            careerWatch.Dispose();
             UnitView.Settle = SettleOnGround;
             ReturnAllies(allies, finished);
             EndCombat(finished, hero, byCombatant);
@@ -1083,7 +1134,7 @@ public partial class WorldController : Node3D
         _combat.DiscoverCombo = c => c.Hidden && _progress.DiscoverCombo(c.Id);
         _combat.AnimationSpeed = Rules.AnimationSpeed;
         _combat.FastSpeed = Rules.FastSpeed;
-        _combat.OutcomeDetails = finished => training ? "Combat d'entraînement : ni fatigue, ni expérience." : string.Join("\n", new[] { ApplyRewards(finished, hero), ApplyCombatFatigue(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
+        _combat.OutcomeDetails = finished => training ? "Combat d'entraînement : ni fatigue, ni expérience." : string.Join("\n", new[] { ApplyRewards(finished, hero), string.Join("\n", GrowMagic(hero.Mana ?? 0, casts)), ApplyCombatFatigue(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
         List<HexCoord> startChoices = CombatArenaGenerator.StartChoices(arena, heroStart, monsterStarts, radius);
         _fightMusic = MusicPicker.Fighting(_progress.Level, fighters.Max(m => m.Level), fighters.Count, fighters.Any(m => m.Data.IsBoss || m.LevelBonus > 1));
         _combat.Begin(session, _arenaGrid!, Camera, Hud, views, cardData, startChoices);
@@ -1222,6 +1273,11 @@ public partial class WorldController : Node3D
         }
 
         ReturnToWorld();
+        if (byCombatant.Any(p => p.Value.IsQuarry && !p.Key.IsAlive && !p.Key.HasFled) && session.Outcome != CombatOutcome.Defeat)
+        {
+            FinishHunt();
+        }
+
         if (session.Outcome == CombatOutcome.Defeat)
         {
             ChooseReturn(fallenAt);
@@ -1287,7 +1343,8 @@ public partial class WorldController : Node3D
         string xp = _progress.NextLevelXp is { } next ? $"XP {_progress.Xp} / {next}" : "XP MAX";
         Hud.SetHeroPortrait(Hero.Portrait);
         string village = VillageHudText();
-        Hud.UpdateHero(Hero.Name, _progress.Level, _heroHp, MaxHeroHp, 0, 0, xp + (village.Length > 0 ? $"\n{village}" : string.Empty));
+        string mana = _magic.Awakened ? $"   ·   MANA {_magic.Mana} / {_magic.MaxMana}" : string.Empty;
+        Hud.UpdateHero(Hero.Name, _progress.Level, _heroHp, MaxHeroHp, 0, 0, xp + mana + (village.Length > 0 ? $"\n{village}" : string.Empty));
         Hud.UpdateStamina(_stamina.Current, _stamina.Max, StageText(_stamina.Stage), (int)_stamina.Stage);
     }
 
@@ -1315,7 +1372,7 @@ public partial class WorldController : Node3D
             {
                 FatigueStage.Tired => $"\nTu es fatigué : −{_stamina.Rules.TiredDecisionPointPenalty} PD par tour et marche plus lente.",
                 FatigueStage.Weary => "\nTu es très fatigué : des cartes Épuisement encombreront ta main.",
-                _ => "\nTu es épuisé : tu ne peux plus engager de combat. Repose-toi au feu de camp.",
+                _ => "\nTu es épuisé : tu ne peux plus engager de combat. Seul un lit d'auberge te remettra d'aplomb.",
             };
         }
 
@@ -1387,6 +1444,12 @@ public partial class WorldController : Node3D
             lines.Add($"[ SYSTÈME ]  Vous avez acquis la compétence {CardName(skillId).ToUpperInvariant()} !\nÀ placer dans le deck au feu de camp.\n");
         }
 
+        lines.AddRange(SearchFragments(session, hero));
+        foreach (Combatant slain in session.Combatants.Where(c => c.Team != hero.Team && !c.IsAlive))
+        {
+            _bestiary.RecordKill(slain.DefinitionId);
+        }
+
         IReadOnlyDictionary<string, int> loot = Loot.Roll(session, hero, _lootDrops, _inventory, _random);
         if (loot.Count > 0)
         {
@@ -1444,7 +1507,7 @@ public partial class WorldController : Node3D
         => string.Join("\n", species.Distinct().Select(id => $"{MonsterDisplayName(id)} : l'espèce a appris à se méfier de tes coups préparés, et les esquivera désormais."));
 
     private string MonsterDisplayName(string id)
-        => Bestiary.FirstOrDefault(m => m.Id == id)?.Name ?? id;
+        => Species.FirstOrDefault(m => m.Id == id)?.Name ?? id;
 
     private string CardName(string id) => _cardsById.TryGetValue(id, out CardResource? card) ? card.Name : id;
 

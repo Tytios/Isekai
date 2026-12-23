@@ -20,13 +20,13 @@ public partial class ItemResource : Resource
     [Export]
     public Texture2D? Icon { get; set; }
 
-    /// <summary>Prix de rachat chez le marchand, en couronnes (0 : il n'en veut pas).</summary>
-    [Export(PropertyHint.Range, "0,10000")]
+    /// <summary>Prix de rachat chez le marchand, en cuivre (0 : il n'en veut pas).</summary>
+    [Export(PropertyHint.Range, "0,100000000,or_greater")]
     public int Price { get; set; }
 
     /// <summary>Prix de vente chez le marchand (0 : il n'en vend pas).</summary>
     [ExportGroup("Consommable")]
-    [Export(PropertyHint.Range, "0,10000")]
+    [Export(PropertyHint.Range, "0,100000000,or_greater")]
     public int BuyPrice { get; set; }
 
     /// <summary>PV rendus quand on l'utilise (potion).</summary>

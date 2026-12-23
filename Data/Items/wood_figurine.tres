@@ -9,5 +9,5 @@ Id = "wood_figurine"
 Name = "Figurine sculptée"
 Description = "Une statuette de loup. Les voyageurs en raffolent."
 Icon = ExtResource("art")
-Price = 11
+Price = 5
 BuyPrice = 0

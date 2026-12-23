@@ -54,7 +54,7 @@ public partial class RecipeResource : Resource
     [Export(PropertyHint.Range, "0,6")]
     public int ApprenticeLevel { get; set; }
 
-    [Export(PropertyHint.Range, "0,1000")]
+    [Export(PropertyHint.Range, "0,1000000")]
     public int ApprenticePrice { get; set; }
 
     /// <summary>Pièce que l'on martèle (vide : pas de geste). Voir <c>HandsStage</c>.</summary>

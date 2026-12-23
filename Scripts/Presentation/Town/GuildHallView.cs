@@ -52,6 +52,8 @@ public partial class GuildHallView : Node3D
 
     public QuestBoardView Board { get; private set; } = null!;
 
+    public GroupBoardView Groups { get; private set; } = null!;
+
     public HallCrowd Crowd { get; private set; } = null!;
 
     public TownNavigator Navigator { get; private set; } = null!;
@@ -70,6 +72,7 @@ public partial class GuildHallView : Node3D
         Walker.SetUp(this, Navigator, TownLayout.Interactions(this, GetNode("Furniture")).Select(i => i.Interaction.Kind == TownInteractionKind.Leave ? (i.Interaction, null) : i));
         AddChild(Walker);
         Board = GetNode<QuestBoardView>("QuestBoard");
+        Groups = GetNode<GroupBoardView>("GroupBoard");
         Crowd = new HallCrowd { Name = "Crowd" };
         AddChild(Crowd);
 

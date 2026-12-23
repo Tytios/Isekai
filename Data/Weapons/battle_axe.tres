@@ -26,5 +26,5 @@ Combos = [ExtResource("r7"), ExtResource("r8")]
 Power = 1
 SpellPower = 0
 CritChance = 5
-BuyPrice = 65
+BuyPrice = 650
 Look = ExtResource("r9")

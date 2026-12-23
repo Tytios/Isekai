@@ -9,5 +9,5 @@ Id = "moonstone"
 Name = "Pierre de lune"
 Description = "Une gemme laiteuse, froide au toucher."
 Icon = ExtResource("art")
-Price = 16
+Price = 12
 BuyPrice = 0

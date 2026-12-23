@@ -9,5 +9,5 @@ Id = "mended_blade"
 Name = "Lame redressée"
 Description = "Presque droite. Il faut fermer un œil, et choisir lequel."
 Icon = ExtResource("art")
-Price = 11
+Price = 8
 BuyPrice = 0

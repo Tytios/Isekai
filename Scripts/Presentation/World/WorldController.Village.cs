@@ -85,7 +85,7 @@ public partial class WorldController : IVillageHost
     string? IVillageHost.Learn(string trainingId) => Learn(trainingId);
 
     string IVillageHost.MonsterName(string monsterId)
-        => Bestiary.FirstOrDefault(m => m.Id == monsterId)?.Name ?? monsterId;
+        => Species.FirstOrDefault(m => m.Id == monsterId)?.Name ?? monsterId;
 
     bool IVillageHost.SleepAtInn()
     {
@@ -95,9 +95,42 @@ public partial class WorldController : IVillageHost
         }
 
         _heroHp = hp;
+        _magic.Rest();
         _marks.Wash();
-        Log.Info(LogCategory, $"Nuit à l'auberge : PV {_heroHp}, endurance {_stamina.Current}, bourse {_purse.Gold}.");
+        SleepUntilMorning();
+        Log.Info(LogCategory, $"Nuit à l'auberge : PV {_heroHp}, endurance {_stamina.Current}, bourse {_purse.Copper}.");
         return true;
+    }
+
+    bool IVillageHost.SleepInHayloft()
+    {
+        if (!Inn.WorkForHayloft(_stamina))
+        {
+            return false;
+        }
+
+        PassTime(4);
+        Log.Info(LogCategory, $"Plonge et foin : endurance {_stamina.Current}.");
+        return true;
+    }
+
+    /// <summary>Heure du réveil, après une nuit à l'auberge.</summary>
+    private const double WakeHour = 7;
+
+    /// <summary>La nuit passe : le héros se réveille au prochain matin (quêtes, étal et méditations avancent).</summary>
+    private void SleepUntilMorning()
+    {
+        double hours = WakeHour - DayClock.Hour(PlaySeconds);
+        PassTime(hours <= 0.5 ? hours + 24 : hours);
+    }
+
+    /// <summary>Avance l'horloge du jeu. À deux, c'est l'hôte qui tient l'heure.</summary>
+    private void PassTime(double hours)
+    {
+        if (!IsGuest)
+        {
+            _playSecondsAtLoad += hours / 24.0 * DayClock.DayLengthSeconds;
+        }
     }
 
     int IVillageHost.BountyOf(QuestDefinition quest) => _guild.GoldOf(quest) + _fates.GoldFor(quest) - quest.RewardGold;
@@ -113,11 +146,12 @@ public partial class WorldController : IVillageHost
         // La prime relevée par les échecs des autres revient à celui qui réussit.
         reward = reward with { Gold = reward.Gold + _fates.GoldFor(quest) - quest.RewardGold };
         _fates.Clear(questId);
+        _questsDone++;
         _purse.Earn(reward.Gold);
         ProgressReport report = _progress.Apply(new CombatRewards(reward.Xp, new Dictionary<string, CardReward>()));
         // Les PV gagnés avec un niveau s'ajoutent aussi aux PV actuels, comme après un combat.
         _heroHp = System.Math.Min(MaxHeroHp, _heroHp + report.LevelsGained * _progress.Rules.HpPerLevel);
-        Log.Info(LogCategory, $"Quête rendue : {questId} (+{reward.Gold} couronnes, +{reward.Xp} XP, +{reward.RankPoints} pts).");
+        Log.Info(LogCategory, $"Quête rendue : {questId} (+{reward.Gold} cuivre, +{reward.Xp} XP, +{reward.RankPoints} pts).");
 
         var lines = new List<string>();
         if (Village!.Quests.FirstOrDefault(q => q.Id == questId) is { Thanks.Length: > 0 } source)
@@ -125,7 +159,7 @@ public partial class WorldController : IVillageHost
             lines.Add($"{source.Author} : « {source.Thanks} »");
         }
 
-        lines.Add($"Quête rendue : +{reward.Gold} couronnes, +{reward.Xp} XP, +{reward.RankPoints} points de rang.");
+        lines.Add($"Quête rendue : +{Coins.Text(reward.Gold)}, +{reward.Xp} XP, +{reward.RankPoints} points de rang.");
         if (reward.NewRank is { } rank)
         {
             lines.Add($"[ SYSTÈME ]  Rang d'aventurier {rank} atteint ! De nouvelles quêtes sont ouvertes.");
@@ -323,7 +357,8 @@ public partial class WorldController : IVillageHost
             return string.Empty;
         }
 
-        string quests = string.Join(", ", _guild.ActiveQuests.Select(q => $"{q.Title} {_guild.Progress(q, _inventory)}/{_guild.CountOf(q)}"));
-        return $"{_purse.Gold} COURONNES   ·   RANG {_guild.Rank}" + (quests.Length > 0 ? $"\nQUÊTES : {quests}" : string.Empty);
+        string quests = string.Join(", ", _guild.ActiveQuests.OrderByDescending(q => q.Urgent).Select(q => $"{q.Title} {_guild.Progress(q, _inventory)}/{_guild.CountOf(q)}"));
+        return $"{Coins.Text(_purse.Copper).ToUpperInvariant()}   ·   RANG {_guild.Rank}" + (quests.Length > 0 ? $"\nQUÊTES : {quests}" : string.Empty)
+            + (_hunt is not null ? $"\nCHASSE EN GROUPE : {HuntText()}" : string.Empty);
     }
 }

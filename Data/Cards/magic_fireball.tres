@@ -27,6 +27,7 @@ Kind = 0
 Family = "magic"
 Targeting = 0
 Cost = 6
+ManaCost = 4
 MinRange = 2
 MaxRange = 4
 RequiresLineOfSight = true

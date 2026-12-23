@@ -135,7 +135,8 @@ public partial class WorldController
     private void GainWeapon(WeaponResource weapon)
     {
         _loadout.Acquire(weapon.Id);
-        foreach (CardResource card in weapon.Cards)
+        // Une arme n'apprend pas la magie : elle porte seulement plus loin celle qu'on a déjà.
+        foreach (CardResource card in weapon.Cards.Where(c => !c.IsMagic))
         {
             _progress.TryAddToCollection(card.Id);
         }

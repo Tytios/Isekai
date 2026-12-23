@@ -32,14 +32,14 @@ namespace Isekai.Simulation.Network;
 public abstract record NetMessage
 {
     /// <summary>Version du protocole : l'hôte refuse un invité d'une autre version.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     /// <summary>Port UDP par défaut.</summary>
     public const int DefaultPort = 24680;
 }
 
 /// <summary>Invité → hôte, à la connexion : qui il est, et ce qu'il emporte au combat.</summary>
-public sealed record HelloMessage(int ProtocolVersion, string Name, int Level, int MaxHp, int Hp, int DecisionPoints, List<string> Deck) : NetMessage;
+public sealed record HelloMessage(int ProtocolVersion, string Name, int Level, int MaxHp, int Hp, int DecisionPoints, List<string> Deck, int Mana = 0, int SpellPower = 0) : NetMessage;
 
 /// <summary>Hôte → invité : la graine du monde (vérification), l'identifiant réseau de son héros, sa dalle de départ.</summary>
 public sealed record WelcomeMessage(int Seed, int HeroNetId, int Q, int R, bool Accepted, string Reason = "") : NetMessage;
@@ -76,7 +76,9 @@ public sealed record PositionMessage(int Q, int R, int Hp) : NetMessage;
 /// <param name="Hp">Points de vie restants (pleins s'il est tombé : il se réveille au village).</param>
 /// <param name="Xp">XP de personnage gagnée.</param>
 /// <param name="Fell">Le héros est tombé : il doit retourner au village.</param>
-public sealed record CombatReportMessage(string Text, bool Won, int Hp, int Xp, bool Fell) : NetMessage;
+/// <param name="Mana">Mana restant (sans effet si son noyau dort).</param>
+/// <param name="Casts">Sorts lancés : ils font grandir sa magie.</param>
+public sealed record CombatReportMessage(string Text, bool Won, int Hp, int Xp, bool Fell, int Mana = 0, int Casts = 0) : NetMessage;
 
 /// <summary>Hôte → invité : une nouvelle à afficher (rumeur, annonce de la guilde…).</summary>
 public sealed record NoticeMessage(string Title, string Text) : NetMessage;

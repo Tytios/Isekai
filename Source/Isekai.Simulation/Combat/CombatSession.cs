@@ -253,9 +253,13 @@ public sealed class CombatSession
             && !AlreadyPreparing(combatant, card.Definition)
             && combatant.Cards.Holds(card)
             && CardCost(combatant, card) <= combatant.DecisionPoints
+            && HasManaFor(combatant, card.Definition)
             && (card.Definition.Targeting == CardTargeting.Self || ValidTargets(combatant, card).Any());
 
     /// <summary>Un seul coup préparé à la fois : le second effacerait le premier.</summary>
+    /// <summary>Reste-t-il assez de mana pour ce sort ? (Toujours vrai pour qui n'en compte pas.)</summary>
+    public static bool HasManaFor(Combatant combatant, CardDefinition card) => combatant.Mana is not { } mana || card.ManaCost <= mana;
+
     private static bool AlreadyPreparing(Combatant combatant, CardDefinition card)
         => combatant.Prepared is not null && card.Effects.OfType<PrepareStrikeEffect>().Any();
 
@@ -327,7 +331,7 @@ public sealed class CombatSession
 
         CardDefinition definition = card.Definition;
         int cost = CardCost(combatant, card);
-        if (cost > combatant.DecisionPoints || AlreadyPreparing(combatant, definition))
+        if (cost > combatant.DecisionPoints || !HasManaFor(combatant, definition) || AlreadyPreparing(combatant, definition))
         {
             return false;
         }
@@ -346,6 +350,7 @@ public sealed class CombatSession
 
         combatant.PendingCombo = null;
         combatant.DecisionPoints -= cost;
+        combatant.SpendMana(definition.ManaCost);
         // Retirée de la main AVANT les effets : jouer un statut supprime aussitôt son effet passif.
         combatant.Cards.RemovePlayed(card);
         Events.Publish(new CardPlayedEvent(combatant, definition, target));

@@ -9,4 +9,4 @@ Id = "stolen_trinket"
 Name = "Bijoux volés"
 Description = "Le butin d'un voleur. Le marchand ne posera pas de questions."
 Icon = ExtResource("r0")
-Price = 12
+Price = 6

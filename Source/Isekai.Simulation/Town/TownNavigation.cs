@@ -344,6 +344,9 @@ public enum TownInteractionKind
     /// <summary>Entrer dans un bâtiment (hall de la guilde).</summary>
     Enter,
 
+    /// <summary>Lire le panneau des groupes.</summary>
+    ReadGroups,
+
     /// <summary>Lire le tableau de quêtes.</summary>
     ReadBoard,
 }

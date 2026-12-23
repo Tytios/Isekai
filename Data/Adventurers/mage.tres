@@ -44,3 +44,4 @@ IsHealer = true
 Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2"), ExtResource("c3"), ExtResource("c4"), ExtResource("c5")]
 Weapon = ExtResource("w")
 KeepsDistance = true
+Role = 3

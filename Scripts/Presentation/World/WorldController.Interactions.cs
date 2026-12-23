@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Isekai.Simulation.Town;
 using Isekai.Core;
 using Isekai.Presentation.UI;
 using Isekai.Simulation.AI;
@@ -54,7 +55,7 @@ public partial class WorldController
     }
 
     /// <summary>Une fenêtre est ouverte : le monde attend.</summary>
-    private bool MenuOpen => _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _pauseMenu.IsOpen || _choiceMenu.IsOpen || _craftMenu.IsOpen || _journalMenu.IsOpen || _deathScreen.IsOpen || _hall?.Board.IsOpen == true || _stage?.IsOpen == true;
+    private bool MenuOpen => _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _pauseMenu.IsOpen || _choiceMenu.IsOpen || _craftMenu.IsOpen || _journalMenu.IsOpen || _meditationMenu.IsOpen || _bestiaryMenu.IsOpen || _cardMenu.IsOpen || _requestsMenu.IsOpen || _deathScreen.IsOpen || _hall?.Board.IsOpen == true || _stage?.IsOpen == true;
 
     /// <summary>Met à jour l'invite selon ce qui est à portée.</summary>
     private void RefreshOffer()
@@ -195,9 +196,9 @@ public partial class WorldController
             {
                 new MenuChoice("DEMANDER DES NOUVELLES", () => PartyNews(party)),
                 new MenuChoice(
-                    escorting ? "ILS VOYAGENT DÉJÀ AVEC TOI" : $"VOYAGER ENSEMBLE  ·  {price} COURONNES",
+                    escorting ? "ILS VOYAGENT DÉJÀ AVEC TOI" : $"VOYAGER ENSEMBLE  ·  {Coins.Text(price).ToUpperInvariant()}",
                     () => HireParty(party.Data.Name) ?? "« Reviens quand ta bourse sera plus lourde. »",
-                    !escorting && !party.Busy && !IsGuest && _purse.Gold >= price,
+                    !escorting && !party.Busy && !IsGuest && _purse.Copper >= price,
                     "Le groupe marche derrière toi et combat à tes côtés pendant dix minutes."),
             };
         });

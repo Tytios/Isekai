@@ -23,6 +23,9 @@ public sealed record PaperText(string Id, string Title, string Text, string Goal
     /// <summary>Ancienne prime, barrée (vide : la prime n'a pas bougé).</summary>
     public string OldReward { get; init; } = string.Empty;
 
+    /// <summary>Quête urgente : tampon rouge en travers, papier rougi.</summary>
+    public bool Urgent { get; init; }
+
     /// <summary>Boue et poussière (0 à 1).</summary>
     public float Dirt { get; init; }
 
@@ -53,6 +56,7 @@ public partial class PaperPress : SubViewport
 
     private static readonly Color Ink = new(0.075f, 0.065f, 0.085f);
     private static readonly Color RedInk = new(0.40f, 0.075f, 0.05f);
+    private static readonly Color StampInk = new(0.72f, 0.06f, 0.05f, 0.88f);
 
     private readonly Dictionary<PaperText, Texture2D> _printed = new();
     private readonly Turnstile _turn = new();
@@ -163,6 +167,11 @@ public partial class PaperPress : SubViewport
             Write(font, text.Reward, (int)(45 * size), Margin, reward, 0f, HorizontalAlignment.Left, Ink);
         }
 
+        if (text.Urgent)
+        {
+            Stamp(new Vector2(Size.X - 250f, 22f));
+        }
+
         Write(font, $"— {text.Author}", (int)(42 * size), Margin, reward + 54f, 0f, HorizontalAlignment.Left, Ink);
         if (noted)
         {
@@ -173,6 +182,23 @@ public partial class PaperPress : SubViewport
             int written = Fit(other, text.Note, 46, 24, width + 10f, 118f);
             slip.AddChild(Line(other, text.Note, written, width + 10f, HorizontalAlignment.Left, RedInk));
         }
+    }
+
+    /// <summary>Coup de tampon « URGENT », de travers, comme toujours quand on est pressé.</summary>
+    private void Stamp(Vector2 at)
+    {
+        var stamp = new PanelContainer { Position = at, Rotation = 0.11f };
+        stamp.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            DrawCenter = false,
+            BorderColor = StampInk,
+            BorderWidthLeft = 5, BorderWidthTop = 5, BorderWidthRight = 5, BorderWidthBottom = 5,
+            CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6, CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6,
+            ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 0, ContentMarginBottom = 2,
+        });
+        Label word = Line(GD.Load<Font>("res://Assets/Fonts/Exo2/Exo2-Variable.ttf"), "URGENT", 44, 0f, HorizontalAlignment.Center, StampInk);
+        stamp.AddChild(word);
+        _page.AddChild(stamp);
     }
 
     private void WriteAd(PaperText text)

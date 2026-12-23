@@ -167,7 +167,7 @@ public partial class CraftPanel : VBoxContainer
 
         if (!known && _host.Station == CraftStation.Workshop && data.ApprenticeLevel > 0)
         {
-            bool accepted = _host.Crafts.CanApprentice(recipe, data.ApprenticeLevel) && _host.Purse.Gold >= data.ApprenticePrice;
+            bool accepted = _host.Crafts.CanApprentice(recipe, data.ApprenticeLevel) && _host.Purse.Copper >= data.ApprenticePrice;
             row.AddChild(ItemText.Action($"APPRENDRE ({data.ApprenticePrice})", () => Finish(_host.Apprentice(data)), accepted));
         }
         else

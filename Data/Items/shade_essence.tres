@@ -9,4 +9,4 @@ Id = "shade_essence"
 Name = "Essence d'ombre"
 Description = "Une fumée noire qui cherche à sortir du flacon."
 Icon = ExtResource("r0")
-Price = 22
+Price = 18

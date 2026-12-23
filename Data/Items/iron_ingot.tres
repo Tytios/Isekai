@@ -9,5 +9,5 @@ Id = "iron_ingot"
 Name = "Lingot de fer"
 Description = "Du métal prêt pour l’enclume."
 Icon = ExtResource("art")
-Price = 9
+Price = 7
 BuyPrice = 0

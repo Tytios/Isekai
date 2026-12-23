@@ -288,9 +288,9 @@ public partial class WorldController
         IVillageHost host = this;
         Purse purse = _purse;
         purse.Earn(500);
-        int gold = purse.Gold;
+        int gold = purse.Copper;
         Probe(host.Store.Items.Count("bandage") > 0, "l'étal du marchand est vide");
-        Probe(host.Store.Buy(_inventory, purse, "bandage", 6) && purse.Gold == gold - 6, "l'achat échoue");
+        Probe(host.Store.Buy(_inventory, purse, "bandage", 6) && purse.Copper == gold - 6, "l'achat échoue");
         Probe(host.Store.Sell(_inventory, purse, "bandage", 1, 2) == 2, "la vente échoue");
         _villageMenu.Open(this, 5);
         RecipeResource recipe = Catalog.Recipes.First(r => !r.IsWeapon && !r.Secret && r.MinLevel == 1);
@@ -381,7 +381,7 @@ public partial class WorldController
             }
 
             Probe(_combat is null && _deathScreen.IsOpen, "l'écran de mort ne suit pas la défaite");
-            WakeUp(DeathReturn.Options(_purse.Gold, _progress.Level, 0, healerHelps: true)[0], _heroCell);
+            WakeUp(DeathReturn.Options(_purse.Copper, _progress.Level, 0, healerHelps: true)[0], _heroCell);
             _deathScreen.Close();
             _heroHp = MaxHeroHp;
             _engageAllowedAt = 0;
@@ -395,7 +395,7 @@ public partial class WorldController
     private async Task ProbeReturn()
     {
         _choiceMenu.Close();
-        foreach (ReturnTerms terms in DeathReturn.Options(_purse.Gold, _progress.Level, Village?.InnPrice ?? 0, healerHelps: true))
+        foreach (ReturnTerms terms in DeathReturn.Options(_purse.Copper, _progress.Level, Village?.InnPrice ?? 0, healerHelps: true))
         {
             ChooseReturn(_heroCell);
             await Frames(2);
@@ -442,7 +442,7 @@ public partial class WorldController
     /// <summary>Chaque geste nommé par les données existe dans le modèle qui doit le faire.</summary>
     private void ProbeGestures()
     {
-        foreach (MonsterResource monster in Bestiary)
+        foreach (MonsterResource monster in Species)
         {
             UnitView view = UnitView.Create(monster.Visual!, "Probe");
             AddChild(view);
@@ -465,7 +465,7 @@ public partial class WorldController
 
         foreach (WeaponResource weapon in Catalog.Weapons)
         {
-            Probe(weapon.Look is not null && weapon.Cards.Count > 0, $"arme incomplète : {weapon.Id}");
+            Probe(weapon.Look is not null && (weapon.Cards.Count > 0 || weapon.SpellPower > 0), $"arme incomplète : {weapon.Id}");
         }
     }
 
@@ -494,7 +494,7 @@ public partial class WorldController
             if (foe is null)
             {
                 HexCoord free = Isekai.Simulation.Hex.HexCoord.Range(_heroCell, 6).First(c => c != _heroCell && _map.IsWalkable(c) && !InCampZone(c) && _monsters.All(m => m.Cell != c) && c.Neighbors().Any(n => _map.IsWalkable(n) && !InCampZone(n)));
-                SpawnMonster(Bestiary.First(m => m.Id == foeId), free);
+                SpawnMonster(Species.First(m => m.Id == foeId), free);
                 foe = _monsters.First(m => m.Data.Id == foeId && !m.Busy && CellBeside(m) is not null);
             }
 

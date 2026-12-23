@@ -58,6 +58,9 @@ public static class WorldDirector
     /// <summary>Vrai si l'espèce a encore de la place pour un petit (meutes non pleines).</summary>
     public static bool ShouldBreed(SpeciesCensus species) => species.Lairs > 0 && species.Population < species.Lairs * MaxPerLair;
 
+    /// <summary>Une quête urgente paie le double d'une prime ordinaire.</summary>
+    public const int UrgentBonus = 2;
+
     /// <summary>Vrai s'il manque des groupes d'aventuriers (au plus un nouveau à la fois).</summary>
     public static bool ShouldFormParty(int parties, int wanted) => parties < wanted;
 
@@ -71,19 +74,19 @@ public static class WorldDirector
         }
 
         int count = Math.Min(6, excess);
-        var rank = (AdventurerRank)Math.Clamp((species.Level - 1) / 2, 0, (int)AdventurerRank.S);
+        MonsterRank rank = MonsterRanks.OfLevel(species.Level);
         return new QuestDefinition(
             CullPrefix + species.Id,
-            $"Abattage : {species.Name}",
-            $"Les {species.Name.ToLowerInvariant()} pullulent ({species.Population} recensés pour {species.Lairs} repaire(s)). La guilde paie pour en réduire le nombre.",
+            $"{species.Name} : ils sont trop",
+            $"{species.Population} recensés autour du hameau, on en tolère {Target(species)}. Avant qu'ils ne descendent jusqu'aux maisons, la guilde double la prime.",
             QuestKind.Hunt,
             species.Id,
             count,
-            rank,
-            count * (4 + 2 * species.Level),
+            MonsterRanks.HunterFor(rank),
+            count * MonsterRanks.Bounty(species.Level) * UrgentBonus,
             count * (3 + species.Level),
             2 + count,
-            0);
+            0) { Urgent = true };
     }
 
     /// <summary>Quête de pénurie pour un objet rare sur le marché, ou <c>null</c>.</summary>
@@ -98,8 +101,8 @@ public static class WorldDirector
         int reward = (int)Math.Ceiling(goods.BasePrice * goods.Factor * count * 1.25);
         return new QuestDefinition(
             ShortagePrefix + goods.Id,
-            $"Pénurie : {goods.Name}",
-            $"Le marché manque de {goods.Name.ToLowerInvariant()} : le prix a grimpé (×{goods.Factor:0.0}). La guilde en rachète au-dessus du cours.",
+            $"On manque de : {goods.Name.ToLowerInvariant()}",
+            $"Plus rien chez le marchand, et les prix ont pris ×{goods.Factor:0.0}. La guilde rachète tout ce qu'on lui apporte, au-dessus du cours.",
             QuestKind.Gather,
             goods.Id,
             count,
@@ -107,7 +110,7 @@ public static class WorldDirector
             reward,
             count * 4,
             2,
-            0);
+            0) { Urgent = true };
     }
 
     /// <summary>

@@ -134,7 +134,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
         _combatActions.Visible = false;
-        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.CameraRotateLeft)} / {K(InputActions.CameraRotateRight)} OU CLIC DROIT : REGARDER   ·   ÉCHAP : PAUSE");
+        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.Career)} : CARTE   ·   {K(InputActions.Bestiary)} : BESTIAIRE   ·   {K(InputActions.Meditate)} : MÉDITER   ·   {K(InputActions.CameraRotateLeft)} / {K(InputActions.CameraRotateRight)} OU CLIC DROIT : REGARDER   ·   ÉCHAP : PAUSE");
         _controls.Visible = true;
         _dpLabel.Visible = false;
     }
@@ -143,7 +143,7 @@ public partial class CombatHud : CanvasLayer
     public void ShowHamlet()
     {
         ShowExploration();
-        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Interact)} : PARLER / INTERAGIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   ÉCHAP : PAUSE");
+        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Interact)} : PARLER / INTERAGIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.Career)} : CARTE   ·   {K(InputActions.Bestiary)} : BESTIAIRE   ·   {K(InputActions.Meditate)} : MÉDITER   ·   ÉCHAP : PAUSE");
     }
 
     /// <summary>Mode combat : main, ennemis, actions.</summary>
@@ -295,7 +295,7 @@ public partial class CombatHud : CanvasLayer
             button,
             entry.Art,
             $"{definition.Name.ToUpperInvariant()}{(definition.Level > 1 ? $" · NIV. {definition.Level}" : string.Empty)}",
-            $"{entry.Cost} PD{entry.Details}{(definition.ItemId is null ? string.Empty : "  ·  CEINTURE")}\n{entry.Text ?? definition.Description}",
+            $"{entry.Cost} PD{(definition.ManaCost > 0 ? $"  ·  {definition.ManaCost} MANA" : string.Empty)}{entry.Details}{(definition.ItemId is null ? string.Empty : "  ·  CEINTURE")}\n{entry.Text ?? definition.Description}",
             entry.Xp,
             accent: definition.ItemId is not null ? Inks.Gold : definition.Kind == CardKind.Status ? Inks.Amethyst : null);
     }

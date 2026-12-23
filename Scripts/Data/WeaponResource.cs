@@ -48,7 +48,7 @@ public partial class WeaponResource : Resource
     public int CritChance { get; set; }
 
     /// <summary>Prix chez le marchand (0 : il n'en vend pas).</summary>
-    [Export(PropertyHint.Range, "0,10000")]
+    [Export(PropertyHint.Range, "0,100000000,or_greater")]
     public int BuyPrice { get; set; }
 
     [ExportGroup("Affichage")]

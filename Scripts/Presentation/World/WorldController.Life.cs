@@ -128,6 +128,14 @@ public partial class WorldController
         public required Vector3 Offset { get; init; }
 
         public int Hp { get; set; }
+
+        /// <summary>Héros de l'invité : son mana (compté) et la puissance de ses sorts.</summary>
+        public int? Mana { get; set; }
+
+        public int SpellPower { get; set; }
+
+        /// <summary>Sorts lancés pendant le dernier combat, à lui rapporter.</summary>
+        public int Casts { get; set; }
     }
 
     /// <summary>Un participant à un combat lointain, et ce qu'il faut faire de son résultat.</summary>

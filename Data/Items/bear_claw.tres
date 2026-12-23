@@ -9,4 +9,4 @@ Id = "bear_claw"
 Name = "Griffe d'ours"
 Description = "Longue comme une main, froide comme la brume."
 Icon = ExtResource("r0")
-Price = 14
+Price = 12

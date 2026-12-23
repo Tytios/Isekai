@@ -4,31 +4,50 @@ using Isekai.Simulation.Progression;
 
 namespace Isekai.Simulation.Town;
 
-/// <summary>La bourse du héros (monnaie provisoire : les couronnes).</summary>
+/// <summary>La bourse du héros, comptée en pièces de cuivre (voir <see cref="Coins"/>).</summary>
 public sealed class Purse
 {
-    public Purse(int gold = 0) => Gold = Math.Max(0, gold);
+    public Purse(int copper = 0) => Copper = Math.Clamp(copper, 0, Coins.Most);
 
-    public int Gold { get; private set; }
+    public int Copper { get; private set; }
 
-    public void Earn(int amount) => Gold += Math.Max(0, amount);
+    public void Earn(int amount) => Copper = (int)Math.Min(Coins.Most, (long)Copper + Math.Max(0, amount));
 
     /// <summary>Paie si la bourse contient assez ; sinon ne change rien.</summary>
     public bool TrySpend(int amount)
     {
-        if (amount < 0 || Gold < amount)
+        if (amount < 0 || Copper < amount)
         {
             return false;
         }
 
-        Gold -= amount;
+        Copper -= amount;
         return true;
     }
 }
 
-/// <summary>L'auberge : le seul repos complet (le campement ne remonte pas toute l'endurance, §7.8).</summary>
+/// <summary>L'auberge : le seul repos complet (le campement n'offre qu'un répit, §7.8).</summary>
 public static class Inn
 {
+    /// <summary>Part de l'endurance rendue par un somme dans le foin, gagné en faisant la plonge.</summary>
+    public const float HayloftStamina = 0.4f;
+
+    /// <summary>
+    /// Sans le sou : on lave la vaisselle, et on dort quelques heures au-dessus des chevaux. Assez pour repartir,
+    /// jamais assez pour être en forme. Faux si le héros est déjà plus reposé que cela.
+    /// </summary>
+    public static bool WorkForHayloft(Stamina stamina)
+    {
+        int target = (int)MathF.Round(stamina.Max * HayloftStamina);
+        if (stamina.Current >= target)
+        {
+            return false;
+        }
+
+        stamina.Recover(target - stamina.Current);
+        return true;
+    }
+
     /// <summary>Le héros a-t-il besoin de dormir (PV ou endurance incomplets) ?</summary>
     public static bool NeedsRest(int hp, int maxHp, Stamina stamina) => hp < maxHp || stamina.Current < stamina.Max;
 

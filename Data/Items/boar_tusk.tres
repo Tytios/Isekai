@@ -9,4 +9,4 @@ Id = "boar_tusk"
 Name = "Défense de sanglier"
 Description = "Une paire de défenses jaunies. Le manche d'une bonne dague."
 Icon = ExtResource("r0")
-Price = 5
+Price = 3

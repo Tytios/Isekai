@@ -50,5 +50,9 @@ public partial class AdventurerResource : Resource
     [Export]
     public UnitVisualResource? Visual { get; set; }
 
+    /// <summary>Classe sur sa carte d'aventurier (compagnons des chasses en groupe).</summary>
+    [Export]
+    public Isekai.Simulation.Progression.AdventurerRole Role { get; set; }
+
     public AiProfile ToAiProfile() => new() { FleeHealthRatio = FleeHealthRatio, KeepsDistance = KeepsDistance, SeeksContact = !KeepsDistance };
 }

@@ -9,4 +9,4 @@ Id = "bone_shard"
 Name = "Éclat d'os"
 Description = "Il vibre encore un peu."
 Icon = ExtResource("r0")
-Price = 3
+Price = 1

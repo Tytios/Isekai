@@ -46,7 +46,7 @@ Place = "home"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("4_line")
-Text = "Une chambre, un bol de soupe, et tu repars comme neuf. Dix couronnes, c'est donné."
+Text = "Une chambre, un bol de soupe, et tu repars comme neuf. Douze cuivres. Pas onze."
 MinRank = 0
 MaxRank = 99
 Place = ""

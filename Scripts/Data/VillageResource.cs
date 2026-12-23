@@ -22,11 +22,11 @@ public partial class VillageResource : Resource
     public int SafeRadius { get; set; } = 1;
 
     /// <summary>Prix d'une nuit à l'auberge (soins et endurance complets).</summary>
-    [Export(PropertyHint.Range, "0,1000")]
+    [Export(PropertyHint.Range, "0,1000000")]
     public int InnPrice { get; set; } = 10;
 
     /// <summary>Couronnes dans la bourse d'un nouveau héros.</summary>
-    [Export(PropertyHint.Range, "0,1000")]
+    [Export(PropertyHint.Range, "0,1000000")]
     public int StartingGold { get; set; } = 15;
 
     /// <summary>Points de guilde nécessaires pour atteindre les rangs E, D, C, B, A, S.</summary>

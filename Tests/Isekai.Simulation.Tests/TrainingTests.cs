@@ -21,7 +21,7 @@ public class TrainingTests
         Assert.False(training.TryLearn(Breath, 0, purse));
         Assert.True(training.TryLearn(Breath, 1, purse));
         Assert.False(training.TryLearn(Breath, 1, purse));
-        Assert.Equal(60, purse.Gold);
+        Assert.Equal(60, purse.Copper);
         Assert.Equal(0.75f, training.FatigueMultiplier(new[] { Breath, Reserve }));
         Assert.Equal(0, training.KeptDecisionPoints(new[] { Breath, Reserve }));
     }

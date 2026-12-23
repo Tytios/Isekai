@@ -127,7 +127,7 @@ public class CraftAndTradeTests
         Assert.Equal(0, store.Sell(bag, purse, "pelt", 3, 6));
         Assert.Equal(3, store.Items.Count("pelt"));
         Assert.True(store.Buy(bag, purse, "potion", 12));
-        Assert.Equal(16, purse.Gold);
+        Assert.Equal(16, purse.Copper);
         Assert.Equal(1, store.Items.Count("potion"));
 
         store.Restock(0);

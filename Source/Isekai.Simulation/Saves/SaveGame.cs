@@ -68,7 +68,7 @@ public sealed record HeroSave
     /// <summary>Contenu du sac (identifiant de l'objet → quantité). Absent des anciennes sauvegardes : sac vide.</summary>
     public Dictionary<string, int> Items { get; init; } = new();
 
-    /// <summary>Contenu de la bourse (couronnes). Absent des anciennes sauvegardes : <c>null</c>, la bourse de départ.</summary>
+    /// <summary>Contenu de la bourse (en cuivre). Absent des anciennes sauvegardes : <c>null</c>, la bourse de départ.</summary>
     public int? Gold { get; init; }
 
     /// <summary>Armes possédées (§7.1). Absent des anciennes sauvegardes : <c>null</c>, l'équipement de départ.</summary>
@@ -102,6 +102,17 @@ public sealed record HeroSave
     /// <summary>Étape de la formation. Absent des anciennes sauvegardes : <c>null</c>, terminée.</summary>
     public TutorialStep? Tutorial { get; init; }
 
+    /// <summary>Façons de se battre, d'après les cartes jouées ; <c>null</c> : ancienne sauvegarde.</summary>
+    public Dictionary<string, float>? Career { get; init; }
+
+    /// <summary>Quêtes rendues à la guilde et chasses faites en groupe.</summary>
+    public int QuestsDone { get; init; }
+
+    public int GroupHunts { get; init; }
+
+    /// <summary>Noyau de mana et XP de magie ; <c>null</c> : la magie n'est pas éveillée.</summary>
+    public MagicSave? Magic { get; init; }
+
     [JsonIgnore]
     public HexCoord Cell => new(CellQ, CellR);
 }
@@ -125,6 +136,15 @@ public sealed record WorldSave
 
     /// <summary>Temps de jeu cumulé (s), horloge des quêtes qui se renouvellent.</summary>
     public double PlaySeconds { get; init; }
+
+    /// <summary>Chasse en groupe en cours.</summary>
+    public Town.GroupHunt? Hunt { get; init; }
+
+    /// <summary>Annonce de groupe déjà honorée ou abandonnée (« jour:rang ») : elle ne se reprend pas.</summary>
+    public string? LastHunt { get; init; }
+
+    /// <summary>Bestiaire : espèces croisées et nombre de victimes.</summary>
+    public Dictionary<string, int> Bestiary { get; init; } = new();
 
     /// <summary>Case du campement, s'il a été déplacé avec un kit (absente : camp d'origine).</summary>
     /// <summary>Mémoire des monstres : coups préparés encaissés, par espèce (§9). Absent : aucune.</summary>
@@ -211,7 +231,7 @@ public static class SaveCodec
     /// <param name="stamina">Endurance actuelle.</param>
     /// <param name="cell">Dalle du monde.</param>
     /// <param name="inventory">Sac du héros (facultatif).</param>
-    /// <param name="gold">Couronnes de la bourse.</param>
+    /// <param name="gold">Contenu de la bourse, en cuivre.</param>
     /// <param name="loadout">Équipement (facultatif).</param>
     public static HeroSave Capture(HeroProgress progress, int hp, int stamina, HexCoord cell, Inventory? inventory = null, int gold = 0, Loadout? loadout = null) => new()
     {

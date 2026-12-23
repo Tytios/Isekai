@@ -9,4 +9,4 @@ Icon = ExtResource("9_art")
 Id = "alpha_mane"
 Name = "Crinière d'alpha"
 Description = "Une épaisse crinière noire, trophée du maître de la meute. Les marchands la paient cher."
-Price = 25
+Price = 20

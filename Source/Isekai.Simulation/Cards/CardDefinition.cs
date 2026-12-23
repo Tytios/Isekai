@@ -54,6 +54,9 @@ public sealed class CardDefinition
     /// <summary>Magie : portée par la puissance magique (bâton, grimoire), pas par la lame qu'on tient.</summary>
     public bool IsMagic { get; init; }
 
+    /// <summary>Mana demandé à un lanceur dont on compte le mana (le héros).</summary>
+    public int ManaCost { get; init; }
+
     /// <summary>Chance de coup critique en plus, sur 100 (coup dans le dos…).</summary>
     public int CritBonus { get; init; }
 

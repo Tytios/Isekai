@@ -40,3 +40,4 @@ FleeHealthRatio = 0.2
 Visual = SubResource("visual")
 Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2"), ExtResource("c3")]
 Weapon = ExtResource("w")
+Role = 5

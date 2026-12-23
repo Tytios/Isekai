@@ -63,7 +63,9 @@ public partial class WorldController : IBagHost, ICraftHost
 
     IEnumerable<HeldItemResource> IBagHost.HeldItems => WornItems();
 
-    string IBagHost.BagSummary => $"PV {_heroHp} / {MaxHeroHp}   ·   ENDURANCE {_stamina.Current} / {_stamina.Max}   ·   {_purse.Gold} COURONNES";
+    string IBagHost.BagSummary => $"PV {_heroHp} / {MaxHeroHp}   ·   ENDURANCE {_stamina.Current} / {_stamina.Max}";
+
+    int IBagHost.Copper => _purse.Copper;
 
     string? IBagHost.UseItem(string itemId) => UseItem(itemId);
 

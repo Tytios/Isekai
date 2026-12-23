@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_board.glb" id="hall_board"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_chandelier.glb" id="hall_chandelier"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/mug.glb" id="mug"]
+[ext_resource type="Script" path="res://Scripts/Presentation/Town/GroupBoardView.cs" id="groupview"]
 [ext_resource type="Resource" path="res://Data/hands.tres" id="hands"]
 [ext_resource type="Resource" path="res://Data/quest_notes.tres" id="notes"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/MarckScript-Regular/MarckScript-Regular.ttf" id="font0"]
@@ -179,6 +180,14 @@ omni_range = 4.5
 omni_attenuation = 1.2
 metadata/flicker = 0.06
 
+[node name="GroupBoard" type="Node3D" parent="."]
+position = Vector3(-5.2, 1.7, -7.215)
+script = ExtResource("groupview")
+
+[node name="Board" parent="GroupBoard" instance=ExtResource("hall_board")]
+position = Vector3(0, 0, -0.02)
+scale = Vector3(0.46, 0.5, 0.6)
+
 [node name="Places" type="Node3D" parent="."]
 
 [node name="door" type="Marker3D" parent="Places"]
@@ -217,6 +226,11 @@ position = Vector3(2.4, 0, -5.55)
 position = Vector3(0, 0, -6.0)
 metadata/kind = "ReadBoard"
 metadata/prompt = "lire le tableau de quêtes"
+
+[node name="Groups" type="Marker3D" parent="Interactions"]
+position = Vector3(-5.2, 0, -6.1)
+metadata/kind = "ReadGroups"
+metadata/prompt = "lire les annonces des groupes"
 
 [node name="Counter" type="Marker3D" parent="Interactions"]
 position = Vector3(5.2, 0, -4.6)

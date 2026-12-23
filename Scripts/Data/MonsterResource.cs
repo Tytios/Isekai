@@ -25,6 +25,13 @@ public partial class MonsterResource : Resource
     [Export]
     public Texture2D? Portrait { get; set; }
 
+    /// <summary>Page du bestiaire.</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string Lore { get; set; } = string.Empty;
+
+    /// <summary>Rang de puissance, du niveau de l'espèce.</summary>
+    public MonsterRank Rank => MonsterRanks.OfLevel(Level);
+
     [ExportGroup("Combat")]
     [Export(PropertyHint.Range, "1,100")]
     public int Level { get; set; } = 1;

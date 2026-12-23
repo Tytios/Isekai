@@ -145,6 +145,8 @@ public partial class WorldController
         SpawnParty(new AdventurerPartyResource { Name = hello.Name, Members = new Godot.Collections.Array<AdventurerResource> { member }, Start = new Vector2I(start.Q, start.R) });
         WorldParty guest = _parties[^1];
         guest.RemotePeer = peer;
+        guest.Members[0].Mana = hello.Mana;
+        guest.Members[0].SpellPower = hello.SpellPower;
         guest.Members[0].Hp = System.Math.Clamp(hello.Hp, 1, hello.MaxHp);
         Game.Instance.Net.Send(peer, new WelcomeMessage(Seed, guest.NetId, guest.Cell.Q, guest.Cell.R, true));
         RefreshWorldLifeVisibility();
@@ -230,7 +232,8 @@ public partial class WorldController
             member.View.SnapTo(Grid.CellToWorld(_village) + member.Offset);
         }
 
-        Game.Instance.Net.Send(peer, new CombatReportMessage(text, won, member.Hp, xp, fell));
+        Game.Instance.Net.Send(peer, new CombatReportMessage(text, won, member.Hp, xp, fell, member.Mana ?? 0, member.Casts));
+        member.Casts = 0;
     }
 
     // ───────────────────────────── Invité ─────────────────────────────
@@ -238,7 +241,7 @@ public partial class WorldController
     private void SendHello()
     {
         int decisionPoints = System.Math.Max(1, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(_progress.Level));
-        Game.Instance.Net.Send(1, new HelloMessage(NetMessage.Version, Hero.Name, _progress.Level, MaxHeroHp, _heroHp, decisionPoints, _progress.Deck.ToList()));
+        Game.Instance.Net.Send(1, new HelloMessage(NetMessage.Version, Hero.Name, _progress.Level, MaxHeroHp, _heroHp, decisionPoints, _progress.Deck.ToList(), _magic.Mana, HeroSpellPower));
     }
 
     private void OnWelcome(WelcomeMessage welcome)
@@ -330,7 +333,7 @@ public partial class WorldController
 
     private IEnumerable<MonsterResource> AllSpecies()
     {
-        var known = Bestiary.ToList();
+        var known = Species.ToList();
         return known.Concat(known.Select(m => m.EvolvesInto).OfType<MonsterResource>()).Distinct();
     }
 
@@ -344,15 +347,17 @@ public partial class WorldController
             text += $"\n+{report.Xp} XP" + (progress.LevelsGained > 0 ? $" · niveau {_progress.Level} !" : string.Empty);
         }
 
+        string magic = string.Join("\n", GrowMagic(report.Mana, report.Casts));
+        text += magic.Length > 0 ? "\n" + magic : string.Empty;
         if (report.Fell)
         {
-            int lost = Mathf.FloorToInt(_purse.Gold * Isekai.Simulation.Town.DeathReturn.HamletLoss);
+            int lost = Mathf.FloorToInt(_purse.Copper * Isekai.Simulation.Town.DeathReturn.HamletLoss);
             _purse.TrySpend(lost);
             _heroCell = Village is not null ? _village : HexCoord.Zero;
             _heroView.SnapTo(Grid.CellToWorld(_heroCell));
             CameraRig.SnapTo(_heroView.GlobalPosition);
             RefreshFog(force: true);
-            text += $"\nTu te réveilles au village ({lost} couronnes perdues).";
+            text += $"\nTu te réveilles au village ({Coins.Text(lost)} en moins).";
         }
 
         Log.Info(LogCategory, $"Compte rendu de l'hôte : {text.Replace('\n', ' ')}");

@@ -34,6 +34,13 @@ public partial class QuestNotesResource : Resource
     [Export(PropertyHint.MultilineText)]
     public string[] SmallAds { get; set; } = System.Array.Empty<string>();
 
+    /// <summary>Annonces des groupes qui cherchent quelqu'un : deux par classe, dans l'ordre de <c>AdventurerRole</c>.</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string[] RoleAds { get; set; } = System.Array.Empty<string>();
+
+    /// <summary>L'annonce d'un groupe pour une classe.</summary>
+    public string RoleAd(int role, int seed) => RoleAds.Length >= (role * 2) + 2 ? RoleAds[(role * 2) + (seed % 2)] : "Cherchons quelqu'un de solide.";
+
     public string GroupName(int seed) => Pick(Groups, seed, "Un groupe");
 
     /// <summary>Le mot laissé sur un papier marqué ; toujours le même pour une même marque.</summary>

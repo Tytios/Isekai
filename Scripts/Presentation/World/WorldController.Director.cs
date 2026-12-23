@@ -117,7 +117,7 @@ public partial class WorldController
         }
     }
 
-    /// <summary>Le directeur met à jour les annonces de la guilde (abattages, pénuries).</summary>
+    /// <summary>Le directeur met à jour les quêtes urgentes de la guilde (espèce trop nombreuse, pénurie).</summary>
     private void ReviewQuests(List<SpeciesCensus> census)
     {
         var goods = _itemsById.Values
@@ -144,7 +144,7 @@ public partial class WorldController
                 Log.Info(LogCategory, $"Directeur : nouvelle annonce « {quest.Title} ».");
                 if (_combat is null)
                 {
-                    Hud.Flash("ANNONCE DE LA GUILDE", $"{quest.Title} : {quest.RewardGold} couronnes.", 2.4);
+                    Hud.Flash("QUÊTE URGENTE", $"« {quest.Title} » : prime doublée, {Coins.Text(quest.RewardGold)}.\nLe papier rouge t'attend au tableau de la guilde.", 3.2);
                 }
             }
         }

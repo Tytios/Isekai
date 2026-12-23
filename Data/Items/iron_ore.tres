@@ -9,5 +9,5 @@ Id = "iron_ore"
 Name = "Minerai de fer"
 Description = "Une pierre lourde veinée de rouille."
 Icon = ExtResource("art")
-Price = 3
+Price = 2
 BuyPrice = 0

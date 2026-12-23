@@ -199,6 +199,9 @@ public partial class WorldController
             case TownInteractionKind.ReadBoard:
                 OpenBoard();
                 break;
+            case TownInteractionKind.ReadGroups:
+                OpenRequests();
+                break;
             default:
                 _heroView.PlayIdle();
                 _villageMenu.Open(this, int.TryParse(interaction.Id, out int tab) ? tab : null);

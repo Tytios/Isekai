@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using Godot;
 using Isekai.Core;
 using Isekai.Presentation.Town;
-using Isekai.Simulation.Town;
 
 namespace Isekai.Presentation.UI;
 
@@ -125,7 +123,7 @@ public partial class JournalMenu : CanvasLayer
     {
         var column = new VBoxContainer { CustomMinimumSize = new Vector2(PaperSize.X, 0) };
         column.AddThemeConstantOverride("separation", 4);
-        column.AddChild(MakePaper(entry.Paper));
+        column.AddChild(new PaperSheet(entry.Paper, _press, PaperSize));
         column.AddChild(new TallyMarks(entry.Done, entry.Count, entry.Paper.Seed));
         string state = entry.Ready ? "REMPLIE : À RENDRE À LA GUILDE" : entry.Reveal.Length > 0 ? $"On t'a menti. {entry.Reveal}" : $"{entry.Done} sur {entry.Count}";
         Label label = ItemText.Muted(state, PaperSize.X).Tint(entry.Ready ? Inks.Good : entry.Reveal.Length > 0 ? Inks.Ember : Inks.Faded);
@@ -157,45 +155,6 @@ public partial class JournalMenu : CanvasLayer
         }
 
         return column;
-    }
-
-    /// <summary>La feuille elle-même : même usure et même encre qu'au tableau, un peu de travers.</summary>
-    private Control MakePaper(PaperText text)
-    {
-        const float bleed = 14f;
-        var place = new Control { CustomMinimumSize = PaperSize, MouseFilter = Control.MouseFilterEnum.Ignore };
-        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/notebook.gdshader") };
-        material.SetShaderParameter("look", 2);
-        // Écrit par des gens : ce papier-là n'a rien de magique.
-        material.SetShaderParameter("awake", false);
-        material.SetShaderParameter("bleed", bleed);
-        material.SetShaderParameter("size_px", PaperSize);
-        material.SetShaderParameter("sheet_scale", PaperSize.X / text.Size.X);
-        material.SetShaderParameter("seed", (float)(text.Seed % 97));
-        material.SetShaderParameter("sheet_wear", BoardPaper.WearOf(text));
-        material.SetShaderParameter("dirt", text.Dirt);
-        material.SetShaderParameter("blood", text.Blood * 0.45f);
-        var sheet = new ColorRect
-        {
-            Material = material,
-            Position = new Vector2(-bleed, -bleed),
-            Size = PaperSize + (Vector2.One * bleed * 2f),
-            Rotation = Mathf.DegToRad((text.Seed % 5) - 2f) * 0.8f,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
-        sheet.PivotOffset = sheet.Size * 0.5f;
-        place.AddChild(sheet);
-        _ = Print(material, text);
-        return place;
-    }
-
-    private async Task Print(ShaderMaterial material, PaperText text)
-    {
-        if (_press is { } press && await press.Print(text) is { } ink && IsInstanceValid(material))
-        {
-            material.SetShaderParameter("ink", ink);
-            material.SetShaderParameter("has_ink", true);
-        }
     }
 }
 

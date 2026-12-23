@@ -29,7 +29,7 @@ public sealed record ReturnTerms(ReturnPlace Place, int GoldCost, float HpRatio,
 
 /// <summary>
 /// La mort (§13) : l'expérience du combat est toujours perdue ; le reste dépend du lieu choisi. Il
-/// y a toujours au moins deux choix possibles, même sans une couronne.
+/// y a toujours au moins deux choix possibles, même sans un cuivre.
 /// </summary>
 public static class DeathReturn
 {

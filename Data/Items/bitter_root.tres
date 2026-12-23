@@ -9,5 +9,5 @@ Id = "bitter_root"
 Name = "Racine amère"
 Description = "Elle purge les poisons, et l’envie de dîner."
 Icon = ExtResource("art")
-Price = 4
+Price = 2
 BuyPrice = 0

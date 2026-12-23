@@ -88,7 +88,9 @@ public partial class BoardPaper : Node3D
     private void Build(PaperPress press)
     {
         var random = new Random(Text.Seed);
-        _look = Look(_size, SheetColor(Text.Seed), Text.Seed, WearOf(Text));
+        // Une quête urgente se repère du fond de la salle : papier rougi.
+        Color sheet = Text.Urgent ? new Color(0.93f, 0.62f, 0.50f) : SheetColor(Text.Seed);
+        _look = Look(_size, sheet, Text.Seed, WearOf(Text));
         _look.SetShaderParameter("dirt", Text.Dirt);
         _look.SetShaderParameter("blood", Text.Blood);
         _look.SetShaderParameter("dim", Text.Doable || Text.IsAd ? 1f : 0.62f);

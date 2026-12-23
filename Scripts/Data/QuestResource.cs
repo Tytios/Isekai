@@ -45,11 +45,11 @@ public partial class QuestResource : Resource
     public AdventurerRank MinRank { get; set; } = AdventurerRank.F;
 
     /// <summary>Couronnes versées en rendant la quête.</summary>
-    [Export(PropertyHint.Range, "0,10000")]
+    [Export(PropertyHint.Range, "0,100000000,or_greater")]
     public int RewardGold { get; set; } = 10;
 
     /// <summary>XP de personnage gagnée en rendant la quête.</summary>
-    [Export(PropertyHint.Range, "0,10000")]
+    [Export(PropertyHint.Range, "0,100000000,or_greater")]
     public int RewardXp { get; set; } = 10;
 
     [Export(PropertyHint.Range, "0,1000")]

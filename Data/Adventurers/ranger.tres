@@ -42,3 +42,4 @@ Visual = SubResource("visual")
 Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2"), ExtResource("c3"), ExtResource("c4")]
 Weapon = ExtResource("w")
 KeepsDistance = true
+Role = 4

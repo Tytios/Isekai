@@ -7,9 +7,9 @@
 script = ExtResource("script")
 Id = "hearty_stew"
 Name = "Ragoût revigorant"
-Description = "Un vrai repas chaud. Rend 35 d’endurance."
+Description = "Un vrai repas chaud. Rend 15 d’endurance."
 Icon = ExtResource("art")
-Price = 6
+Price = 4
 BuyPrice = 0
 HealHp = 5
-RestoreStamina = 35
+RestoreStamina = 15

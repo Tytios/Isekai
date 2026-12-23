@@ -11,7 +11,7 @@ namespace Isekai.Simulation.Town;
 /// </summary>
 /// <param name="Id">Identifiant stable (sauvegarde).</param>
 /// <param name="Name">Nom affiché.</param>
-/// <param name="Price">Prix en couronnes.</param>
+/// <param name="Price">Prix en cuivre.</param>
 /// <param name="MinRank">Rang d'aventurier requis.</param>
 /// <param name="FatigueMultiplier">Multiplie la fatigue (0,75 : 25 % de fatigue en moins).</param>
 /// <param name="KeptDecisionPoints">PD non dépensés gardés pour le tour suivant.</param>

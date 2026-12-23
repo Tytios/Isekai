@@ -62,5 +62,8 @@ public partial class CatalogResource : Resource
     public PackedScene? WeaponRack { get; set; }
 
     [Export]
+    public Godot.Collections.Array<AdventurerResource> Companions { get; set; } = new();
+
+    [Export]
     public UnitVisualResource? Instructor { get; set; }
 }

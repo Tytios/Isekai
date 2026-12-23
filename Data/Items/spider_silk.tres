@@ -9,4 +9,4 @@ Id = "spider_silk"
 Name = "Soie d'araignée"
 Description = "Plus solide que le chanvre, plus légère que le lin."
 Icon = ExtResource("r0")
-Price = 6
+Price = 4

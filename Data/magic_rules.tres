@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="MagicRulesResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MagicRulesResource.cs" id="rules"]
+[ext_resource type="Script" path="res://Scripts/Data/SpellLessonResource.cs" id="lesson"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_bolt.tres" id="bolt"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_ward.tres" id="ward"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_frost.tres" id="frost"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_mend.tres" id="mend"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_fireball.tres" id="fireball"]
+
+[sub_resource type="Resource" id="l_ward"]
+script = ExtResource("lesson")
+Card = ExtResource("ward")
+Price = 250
+MinLevel = 3
+
+[sub_resource type="Resource" id="l_frost"]
+script = ExtResource("lesson")
+Card = ExtResource("frost")
+Price = 600
+MinLevel = 4
+
+[sub_resource type="Resource" id="l_mend"]
+script = ExtResource("lesson")
+Card = ExtResource("mend")
+Price = 1500
+MinLevel = 5
+
+[sub_resource type="Resource" id="l_fireball"]
+script = ExtResource("lesson")
+Card = ExtResource("fireball")
+Price = 4000
+MinLevel = 6
+
+[resource]
+script = ExtResource("rules")
+Fragments = [ExtResource("bolt")]
+FragmentMonsterLevel = 7
+FragmentChance = 50
+FragmentPatience = 5
+SessionsPerDay = 3
+ManaPerDay = 1
+FirstManaStep = 120
+ManaStepGrowth = 45
+MostMana = 30
+XpPerCast = 10
+XpPerSession = 8
+LevelThresholds = PackedInt32Array(40, 110, 230, 420, 700, 1100, 1700, 2500, 3600)
+MasterName = "Maître Corvin"
+MasterLevel = 3
+Lessons = [SubResource("l_ward"), SubResource("l_frost"), SubResource("l_mend"), SubResource("l_fireball")]

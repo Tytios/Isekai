@@ -11,6 +11,8 @@ namespace Isekai.Simulation.Combat;
 /// </summary>
 public sealed class Combatant
 {
+    private int? _mana;
+
     public Combatant(int id, string name, string definitionId, Team team, int level, int maxHp, int decisionPoints, HexCoord position, IEnumerable<CardDefinition> deck, IRandom random, AiProfile? ai = null, int? currentHp = null)
     {
         Id = id;
@@ -44,6 +46,7 @@ public sealed class Combatant
         WeaponPower = source.WeaponPower;
         Edge = source.Edge;
         SpellPower = source.SpellPower;
+        Mana = source.Mana;
         CritChance = source.CritChance;
         Armor = source.Armor;
         FreeSteps = source.FreeSteps;
@@ -102,6 +105,14 @@ public sealed class Combatant
 
     /// <summary>Dégâts ajoutés à la magie : le bâton la canalise ; sans lui, elle reste possible mais plus faible.</summary>
     public int SpellPower { get; init; }
+
+    /// <summary>
+    /// Mana restant. <c>null</c> : on ne le compte pas (monstres, et aventuriers nés avec le don). Pour le
+    /// héros, chaque sort en consomme, et rien n'en rend pendant le combat.
+    /// </summary>
+    public int? Mana { get => _mana; init => _mana = value; }
+
+    internal void SpendMana(int amount) => _mana -= amount;
 
     /// <summary>Chance de coup critique, sur 100 (elle dépend de l'arme : élevée à la dague).</summary>
     public int CritChance { get; init; }

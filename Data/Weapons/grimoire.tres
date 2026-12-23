@@ -1,9 +1,6 @@
 [gd_resource type="Resource" script_class="WeaponResource" format=3]
 
 [ext_resource type="Texture2D" path="res://Assets/Textures/Items/grimoire.png" id="r0"]
-[ext_resource type="Resource" path="res://Data/Cards/magic_bolt.tres" id="r1"]
-[ext_resource type="Resource" path="res://Data/Cards/magic_frost.tres" id="r2"]
-[ext_resource type="Resource" path="res://Data/Cards/magic_ward.tres" id="r3"]
 [ext_resource type="Resource" path="res://Data/Combos/magic_shatter.tres" id="r4"]
 [ext_resource type="Resource" path="res://Data/Held/grimoire.tres" id="r5"]
 [ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="r6"]
@@ -13,14 +10,14 @@ script = ExtResource("r6")
 Icon = ExtResource("r0")
 Id = "grimoire"
 Name = "Grimoire"
-Description = "Tenu de la main gauche, il apprend trois sorts et renforce un peu la magie, quelle que soit l'arme."
+Description = "Tenu de la main gauche, il renforce tous les sorts. Entre d'autres mains, c'est un livre très cher et assez lourd."
 Family = "grimoire"
 Slot = 1
 TwoHanded = false
-Cards = [ExtResource("r1"), ExtResource("r2"), ExtResource("r3")]
+Cards = []
 Combos = [ExtResource("r4")]
 Power = 0
-SpellPower = 1
+SpellPower = 3
 CritChance = 0
-BuyPrice = 60
+BuyPrice = 800
 Look = ExtResource("r5")

@@ -59,6 +59,9 @@ public sealed record QuestDefinition(
     /// <summary>Ce qu'on découvre sur place quand le compte n'y est pas.</summary>
     public string Reveal { get; init; } = string.Empty;
 
+    /// <summary>Quête urgente, lancée par la guilde quand le monde l'exige : mieux payée, elle disparaît quand le danger passe.</summary>
+    public bool Urgent { get; init; }
+
     /// <summary>L'auteur a menti (ou mal compté).</summary>
     public bool IsLying => TrueCount > Count;
 }
@@ -288,13 +291,19 @@ public sealed class Guild
             return null;
         }
 
-        AdventurerRank before = Rank;
         int gold = GoldOf(quest);
         _active.Remove(questId);
         _revealed.Remove(questId);
         _renewAt[questId] = now + Math.Max(0, quest.RenewSeconds);
-        RankPoints += Math.Max(0, quest.RankPoints);
-        return new QuestReward(gold, quest.RewardXp, quest.RankPoints, Rank > before ? Rank : null);
+        return new QuestReward(gold, quest.RewardXp, quest.RankPoints, AddRankPoints(quest.RankPoints));
+    }
+
+    /// <summary>Points de rang gagnés, à la guilde ou en groupe ; renvoie le nouveau rang s'il a changé.</summary>
+    public AdventurerRank? AddRankPoints(int points)
+    {
+        AdventurerRank before = Rank;
+        RankPoints += Math.Max(0, points);
+        return Rank > before ? Rank : null;
     }
 
     /// <summary>

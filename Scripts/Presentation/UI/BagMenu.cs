@@ -28,6 +28,9 @@ public interface IBagHost
     /// <summary>Ligne d'état (PV, endurance, bourse).</summary>
     string BagSummary { get; }
 
+    /// <summary>Contenu de la bourse, en cuivre.</summary>
+    int Copper { get; }
+
     /// <summary>Utilise un objet ; renvoie le message (null si refusé).</summary>
     string? UseItem(string itemId);
 
@@ -60,6 +63,7 @@ public partial class BagMenu : CanvasLayer
     private VBoxContainer _bag = null!;
     private VBoxContainer _detail = null!;
     private Label _header = null!;
+    private PurseView _coins = null!;
     private Label _message = null!;
 
     /// <summary>Case choisie : « item:id », « weapon:id », « worn:emplacement » ou « belt:n ».</summary>
@@ -91,6 +95,8 @@ public partial class BagMenu : CanvasLayer
         outer.AddChild(new MenuBanner("banner_equipment", "ÉQUIPEMENT ET SAC", 96f, 0.5f));
         _header = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center };
         outer.AddChild(_header);
+        _coins = new PurseView();
+        outer.AddChild(_coins);
 
         var columns = new HBoxContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         columns.AddThemeConstantOverride("separation", 28);
@@ -218,6 +224,7 @@ public partial class BagMenu : CanvasLayer
     private void Refresh()
     {
         _header.Text = _host.BagSummary;
+        _coins.Copper = _host.Copper;
         _preview?.Wear(_host.HeldItems);
         ItemText.Clear(_left);
         ItemText.Clear(_right);

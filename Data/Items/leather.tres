@@ -9,5 +9,5 @@ Id = "leather"
 Name = "Cuir tanné"
 Description = "Une peau devenue souple et résistante."
 Icon = ExtResource("art")
-Price = 9
+Price = 5
 BuyPrice = 0

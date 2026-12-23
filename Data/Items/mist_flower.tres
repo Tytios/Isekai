@@ -9,5 +9,5 @@ Id = "mist_flower"
 Name = "Fleur de brume"
 Description = "Elle ne s’ouvre qu’au bord des lieux habités par la brume."
 Icon = ExtResource("art")
-Price = 9
+Price = 6
 BuyPrice = 0

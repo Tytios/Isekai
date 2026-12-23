@@ -10,6 +10,6 @@ Id = "whetstone"
 Name = "Pierre à aiguiser"
 Description = "À accrocher à la ceinture. Chaque coup d’arme fait 2 dégâts de plus jusqu’à la fin du combat."
 Icon = ExtResource("art")
-Price = 6
+Price = 4
 BuyPrice = 0
 CombatCard = ExtResource("card")

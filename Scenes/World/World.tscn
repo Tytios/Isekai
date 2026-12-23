@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://Data/magic_rules.tres" id="magic_rules"]
 [ext_resource type="Script" path="res://Scripts/Presentation/World/WorldController.cs" id="1_world"]
 [ext_resource type="Script" path="res://Scripts/Presentation/World/HexGridView.cs" id="2_grid"]
 [ext_resource type="Script" path="res://Scripts/Presentation/Cameras/TacticalCamera.cs" id="3_camera"]
@@ -205,6 +206,7 @@ Hero = ExtResource("5_hero")
 Catalog = ExtResource("31_catalog")
 Rules = ExtResource("6_rules")
 Progression = ExtResource("10_progression")
+Magic = ExtResource("magic_rules")
 Fatigue = ExtResource("11_fatigue")
 Spawns = [SubResource("spawn_slime_a"), SubResource("spawn_slime_b"), SubResource("spawn_wolf"), SubResource("spawn_pack_a"), SubResource("spawn_pack_b"), SubResource("spawn_alpha"), SubResource("spawn_venom"), SubResource("spawn_stag_a"), SubResource("spawn_stag_b"), SubResource("spawn_n0"), SubResource("spawn_n1"), SubResource("spawn_n2"), SubResource("spawn_n3"), SubResource("spawn_n4"), SubResource("spawn_n5"), SubResource("spawn_n6"), SubResource("spawn_n7"), SubResource("spawn_n8"), SubResource("spawn_n9")]
 Parties = [SubResource("party_dawn"), SubResource("party_blades")]

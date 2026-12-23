@@ -9,5 +9,5 @@ Id = "vital_herb"
 Name = "Herbe vitale"
 Description = "La première plante que tout apprenti sait reconnaître. Elle calme la douleur."
 Icon = ExtResource("art")
-Price = 2
+Price = 1
 BuyPrice = 0

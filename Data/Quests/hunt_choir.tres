@@ -7,7 +7,7 @@
 script = ExtResource("1_quest")
 Id = "hunt_choir"
 Title = "Le chœur de minuit"
-Description = "Six spectres, chaque nuit, à l’heure où l’on ferme l’église. Le pire, c’est qu’ils chantent juste."
+Description = "Six spectres, chaque nuit, à l’heure où l’on ferme la taverne. Le pire, c’est qu’ils chantent juste."
 Author = "Sœur Anselme"
 Hand = 0
 Kind = 0

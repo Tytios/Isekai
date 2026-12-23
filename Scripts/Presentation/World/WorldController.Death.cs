@@ -37,7 +37,7 @@ public partial class WorldController
             _failedQuest = null;
         }
 
-        IReadOnlyList<ReturnTerms> options = DeathReturn.Options(_purse.Gold, _progress.Level, Village?.InnPrice ?? 0, helps);
+        IReadOnlyList<ReturnTerms> options = DeathReturn.Options(_purse.Copper, _progress.Level, Village?.InnPrice ?? 0, helps);
         _deathScreen.Ask(text, options.Select(o => Choice(o, fallenAt)).ToList());
     }
 
@@ -50,7 +50,7 @@ public partial class WorldController
             ReturnPlace.Inn => "L'AUBERGE",
             _ => "LA GUILDE D'AVENTURIERS",
         };
-        string cost = terms.GoldCost > 0 ? $"−{terms.GoldCost} couronnes" : "gratuit";
+        string cost = terms.GoldCost > 0 ? $"−{Coins.Text(terms.GoldCost)}" : "gratuit";
         string stamina = terms.StaminaRatio is { } ratio ? $", endurance {ratio * 100:0} %" : string.Empty;
         string hint = terms.Place switch
         {
@@ -108,7 +108,7 @@ public partial class WorldController
 
         RefreshExplorationHud();
         SaveNow();
-        Log.Info(LogCategory, $"Réveil : {terms.Place}, −{terms.GoldCost} couronnes, PV {_heroHp} / {MaxHeroHp}, endurance {_stamina.Current}.");
+        Log.Info(LogCategory, $"Réveil : {terms.Place}, −{terms.GoldCost} cuivre, PV {_heroHp} / {MaxHeroHp}, endurance {_stamina.Current}.");
         _ = _heroView.PlayAction("Spawn_Ground");
         Hud.Flash("TU REPRENDS CONSCIENCE", terms.Place switch
         {

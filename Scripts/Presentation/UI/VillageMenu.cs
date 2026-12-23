@@ -60,6 +60,18 @@ public interface IVillageHost : ICraftHost
     /// <summary>Nuit à l'auberge (paie, soigne, repose) ; faux si la bourse est trop légère.</summary>
     bool SleepAtInn();
 
+    /// <summary>Lave la vaisselle contre quelques heures dans le foin ; faux si le héros n'en a pas besoin.</summary>
+    bool SleepInHayloft();
+
+    MagicPath Magic { get; }
+
+    MagicRulesResource MagicRules { get; }
+
+    /// <summary>Sorts du maître des arcanes, et s'ils sont déjà appris.</summary>
+    IReadOnlyList<(SpellLessonResource Lesson, bool Learned)> SpellLessons { get; }
+
+    string? LearnSpell(string cardId);
+
     /// <summary>Prime réellement versée : relevée par les échecs des autres, et par un mensonge découvert.</summary>
     int BountyOf(QuestDefinition quest);
 
@@ -102,6 +114,7 @@ public partial class VillageMenu : CanvasLayer
     private Tab _tab = Tab.Guild;
     private MenuBanner _title = null!;
     private Label _summary = null!;
+    private PurseView _coins = null!;
     private Label _message = null!;
     private VBoxContainer _content = null!;
     private VBoxContainer _footer = null!;
@@ -139,6 +152,8 @@ public partial class VillageMenu : CanvasLayer
         box.AddChild(_title);
         _summary = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center };
         box.AddChild(_summary);
+        _coins = new PurseView();
+        box.AddChild(_coins);
 
         var tabs = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         tabs.AddThemeConstantOverride("separation", 10);
@@ -233,7 +248,8 @@ public partial class VillageMenu : CanvasLayer
         string next = guild.NextRankPoints is { } points ? $"{guild.RankPoints} / {points} pts" : $"{guild.RankPoints} pts";
         _title.Title = _host.Village.Name;
         _title.Show(_tab switch { Tab.Merchant => "banner_trade", Tab.Training => "banner_training", Tab.Workshop => "banner_craft", _ => "banner_village" }, 0.55f);
-        _summary.Text = $"BOURSE {_host.Purse.Gold} COURONNES  ·  RANG {guild.Rank} ({next})  ·  PV {hp} / {maxHp}  ·  ENDURANCE {_host.Stamina.Current} / {_host.Stamina.Max}  ·  {Isekai.Simulation.Town.DayClock.Format(_host.Hour)}";
+        _coins.Copper = _host.Purse.Copper;
+        _summary.Text = $"RANG {guild.Rank} ({next})  ·  PV {hp} / {maxHp}  ·  ENDURANCE {_host.Stamina.Current} / {_host.Stamina.Max}  ·  {Isekai.Simulation.Town.DayClock.Format(_host.Hour)}";
 
         ItemText.Clear(_footer);
         foreach (Node child in _content.GetChildren())
@@ -295,12 +311,12 @@ public partial class VillageMenu : CanvasLayer
                 row.AddChild(text);
                 if (!escorting)
                 {
-                    Button hire = ActionButton($"ENGAGER ({price})", () =>
+                    Button hire = ActionButton($"ENGAGER ({Coins.Short(price)})", () =>
                     {
                         string? result = _host.HireParty(name);
                         After(result is not null, result ?? "Ta bourse est trop légère.");
                     });
-                    hire.Disabled = _host.Purse.Gold < price;
+                    hire.Disabled = _host.Purse.Copper < price;
                     row.AddChild(hire);
                 }
 
@@ -329,7 +345,7 @@ public partial class VillageMenu : CanvasLayer
 
         string target = quest.Kind == QuestKind.Hunt ? $"Chasse : {_host.MonsterName(quest.TargetId)}" : $"Rapporter : {ItemName(quest.TargetId)}";
         string progress = status is QuestStatus.Active or QuestStatus.Ready ? $"{guild.Progress(quest, _host.Inventory)} / {guild.CountOf(quest)}" : $"×{quest.Count}";
-        text.AddChild(new Label { Text = $"{target} {progress}   ·   Récompense : {_host.BountyOf(quest)} couronnes, {quest.RewardXp} XP, {quest.RankPoints} pts de rang" }.Tint(status == QuestStatus.Ready ? ReadyColor : GoldColor));
+        text.AddChild(new Label { Text = $"{target} {progress}   ·   Récompense : {Coins.Text(_host.BountyOf(quest))}, {quest.RewardXp} XP, {quest.RankPoints} pts de rang" }.Tint(status == QuestStatus.Ready ? ReadyColor : GoldColor));
 
         var actions = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, CustomMinimumSize = new Vector2(190, 0) };
         actions.AddThemeConstantOverride("separation", 6);
@@ -371,13 +387,13 @@ public partial class VillageMenu : CanvasLayer
 
         IEnumerable<ItemSlot> weapons = _host.Village.WeaponStock
             .Where(w => w.BuyPrice > 0 && !_host.OwnsWeapon(w.Id))
-            .Select(w => TradeSlot($"weapon:{w.Id}", w.Icon, w.Name, $"{w.BuyPrice}", w.BuyPrice <= _host.Purse.Gold));
+            .Select(w => TradeSlot($"weapon:{w.Id}", w.Icon, w.Name, Coins.Short(w.BuyPrice), w.BuyPrice <= _host.Purse.Copper));
         IEnumerable<ItemSlot> stall = _host.Store.Items.Items
             .Where(kv => _host.Items.ContainsKey(kv.Key))
             .OrderBy(kv => _host.Items[kv.Key].Gear == GearKind.None ? 0 : 1)
             .ThenBy(kv => BuyPrice(_host.Items[kv.Key]))
-            .Select(kv => TradeSlot($"buy:{kv.Key}", _host.Items[kv.Key].Icon, $"{_host.Items[kv.Key].Name} ×{kv.Value}", $"{BuyPrice(_host.Items[kv.Key])}", BuyPrice(_host.Items[kv.Key]) <= _host.Purse.Gold));
-        columns.AddChild(TradeColumn("L'ÉTAL  ·  PRIX EN COURONNES", weapons.Concat(stall)));
+            .Select(kv => TradeSlot($"buy:{kv.Key}", _host.Items[kv.Key].Icon, $"{_host.Items[kv.Key].Name} ×{kv.Value}", Coins.Short(BuyPrice(_host.Items[kv.Key])), BuyPrice(_host.Items[kv.Key]) <= _host.Purse.Copper));
+        columns.AddChild(TradeColumn("L'ÉTAL  ·  c CUIVRE, a ARGENT, o OR", weapons.Concat(stall)));
 
         IEnumerable<ItemSlot> mine = _host.Inventory.Items
             .Select(kv => TradeSlot($"sell:{kv.Key}", _host.Items.GetValueOrDefault(kv.Key)?.Icon, ItemName(kv.Key), $"×{kv.Value}", SellPrice(kv.Key) > 0));
@@ -419,18 +435,18 @@ public partial class VillageMenu : CanvasLayer
         string id = key.ElementAtOrDefault(1) ?? string.Empty;
         if (key[0] == "weapon" && _host.Weapons.TryGetValue(id, out WeaponResource? weapon) && !_host.OwnsWeapon(id))
         {
-            row.AddChild(Facts(weapon.Name, ItemText.Weapon(weapon), $"{weapon.Description}\nCartes : {string.Join(", ", weapon.Cards.Select(c => c.Name))}."));
-            row.AddChild(ItemText.Action($"ACHETER ({weapon.BuyPrice})", () =>
+            row.AddChild(Facts(weapon.Name, ItemText.Weapon(weapon), $"{weapon.Description}\nCartes : {string.Join(", ", weapon.Cards.Where(c => !c.IsMagic).Select(c => c.Name))}."));
+            row.AddChild(ItemText.Action($"ACHETER ({Coins.Short(weapon.BuyPrice)})", () =>
             {
                 string? text = _host.BuyWeapon(weapon.Id);
                 Pay(text is not null, text ?? "Ta bourse est trop légère.");
-            }, _host.Purse.Gold >= weapon.BuyPrice));
+            }, _host.Purse.Copper >= weapon.BuyPrice));
         }
         else if (key[0] == "buy" && _host.Items.TryGetValue(id, out ItemResource? item) && _host.Store.Items.Count(id) > 0)
         {
             int cost = BuyPrice(item);
             row.AddChild(Facts(item.Name, ItemText.Kind(item), item.Description));
-            row.AddChild(ItemText.Action($"ACHETER ({cost})", () =>
+            row.AddChild(ItemText.Action($"ACHETER ({Coins.Short(cost)})", () =>
             {
                 bool done = _host.Store.Buy(_host.Inventory, _host.Purse, id, cost);
                 if (done)
@@ -438,19 +454,19 @@ public partial class VillageMenu : CanvasLayer
                     _host.Market.Bought(id, 1);
                 }
 
-                Pay(done, done ? $"Acheté : {item.Name} pour {cost} couronnes." : "Ta bourse est trop légère.");
-            }, _host.Purse.Gold >= cost));
+                Pay(done, done ? $"Acheté : {item.Name} pour {Coins.Text(cost)}." : "Ta bourse est trop légère.");
+            }, _host.Purse.Copper >= cost));
         }
         else if (key[0] == "sell" && _host.Items.TryGetValue(id, out ItemResource? mine) && _host.Inventory.Count(id) is > 0 and int count)
         {
             // Objet réservé par une collecte en cours : signalé, pas bloqué.
             bool wanted = _host.Guild.ActiveQuests.Any(q => q.Kind == QuestKind.Gather && q.TargetId == id);
             int price = SellPrice(id);
-            row.AddChild(Facts(mine.Name, ItemText.Kind(mine) + (wanted ? "  ·  DEMANDÉ PAR UNE QUÊTE" : string.Empty), price > 0 ? $"{mine.Description}\nIl en offre {price} couronnes pièce{Trend(id)}." : $"{mine.Description}\nLe marchand n'en veut pas."));
+            row.AddChild(Facts(mine.Name, ItemText.Kind(mine) + (wanted ? "  ·  DEMANDÉ PAR UNE QUÊTE" : string.Empty), price > 0 ? $"{mine.Description}\nIl en offre {Coins.Text(price)} pièce{Trend(id)}." : $"{mine.Description}\nLe marchand n'en veut pas."));
             if (price > 0)
             {
                 row.AddChild(ItemText.Action("VENDRE 1", () => Sell(id, 1)));
-                row.AddChild(ItemText.Action($"TOUT ({price * count})", () => Sell(id, count)));
+                row.AddChild(ItemText.Action($"TOUT ({Coins.Short(price * count)})", () => Sell(id, count)));
             }
         }
         else
@@ -492,7 +508,7 @@ public partial class VillageMenu : CanvasLayer
             _host.Market.Sold(itemId, count);
         }
 
-        Pay(gold > 0, gold > 0 ? $"Vendu : {ItemName(itemId)} ×{count} pour {gold} couronnes." : "Le marchand refuse.");
+        Pay(gold > 0, gold > 0 ? $"Vendu : {ItemName(itemId)} ×{count} pour {Coins.Text(gold)}." : "Le marchand refuse.");
     }
 
     // ───────────────────────────── Atelier ─────────────────────────────
@@ -524,20 +540,35 @@ public partial class VillageMenu : CanvasLayer
     private void BuildInn()
     {
         int price = _host.Village.InnPrice;
-        (int hp, int maxHp) = _host.Health;
-        bool needsRest = Inn.NeedsRest(hp, maxHp, _host.Stamina);
-        _content.AddChild(Muted("Une vraie nuit dans un lit : tous les PV et toute l'endurance reviennent. Le feu de camp, lui, ne remonte l'endurance qu'en partie."));
-        _content.AddChild(new Label { Text = $"Une chambre pour la nuit : {price} couronnes.", ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center }.Tint(GoldColor));
-
-        Button sleep = ActionButton(needsRest ? "DORMIR" : "DÉJÀ REPOSÉ", () =>
+        _content.AddChild(Muted("Rien ne remplace un vrai lit. Dormir ici efface toute la fatigue, rend tous les PV et remplit le noyau de mana ; tu te réveilles au matin. Un feu de camp, lui, n'offre qu'un répit."));
+        var bill = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        bill.AddThemeConstantOverride("separation", 14);
+        bill.AddChild(new Label { Text = "Une chambre pour la nuit :", ThemeTypeVariation = "NoticeLabel" });
+        bill.AddChild(new PurseView(price));
+        _content.AddChild(bill);
+        AddInnChoice("DORMIR JUSQU'AU MATIN", _host.Purse.Copper >= price, () =>
         {
             bool done = _host.SleepAtInn();
-            After(done, done ? "Tu dors d'une traite. PV et endurance au maximum." : "Ta bourse est trop légère pour une chambre.");
+            Pay(done, done ? "Tu dors d'une traite. PV et endurance au maximum : un nouveau jour se lève." : "Ta bourse est trop légère pour une chambre.");
         });
-        sleep.Disabled = !needsRest;
-        sleep.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
-        sleep.CustomMinimumSize = new Vector2(260, 0);
-        _content.AddChild(sleep);
+
+        _content.AddChild(new HSeparator());
+        _content.AddChild(Muted("Sans le sou ? Marthe a toujours une pile d'écuelles qui traîne. Lave-les, et le foin au-dessus des chevaux est à toi pour quelques heures. Assez pour repartir, pas pour être en forme."));
+        bool useful = _host.Stamina.Current < _host.Stamina.Max * Inn.HayloftStamina;
+        AddInnChoice(useful ? "FAIRE LA PLONGE  ·  GRATUIT" : "PAS ASSEZ FATIGUÉ POUR LE FOIN", useful, () =>
+        {
+            bool done = _host.SleepInHayloft();
+            After(done, done ? "Trente-sept écuelles plus tard, tu dors tout habillé. Un cheval a mangé ton oreiller." : "Tu n'es pas assez fatigué pour dormir là-haut.");
+        });
+    }
+
+    private void AddInnChoice(string text, bool possible, Action chosen)
+    {
+        Button button = ActionButton(text, chosen);
+        button.Disabled = !possible;
+        button.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+        button.CustomMinimumSize = new Vector2(360, 0);
+        _content.AddChild(button);
     }
 
     // ───────────────────────────── Habitants ─────────────────────────────
@@ -572,6 +603,7 @@ public partial class VillageMenu : CanvasLayer
     /// <summary>Leçons payantes qui changent une règle de base pour toujours (§4).</summary>
     private void BuildTraining()
     {
+        BuildMaster();
         _content.AddChild(Muted("Les miliciens et la guilde entraînent les aventuriers qui en ont les moyens. Un entraînement suivi l'est pour toujours."));
         foreach ((TrainingResource training, bool learned, bool rankOk) in _host.Trainings)
         {
@@ -586,17 +618,67 @@ public partial class VillageMenu : CanvasLayer
             row.AddChild(text);
             if (!learned)
             {
-                Button learn = ActionButton($"SUIVRE ({training.Price})", () =>
+                Button learn = ActionButton($"SUIVRE ({Coins.Short(training.Price)})", () =>
                 {
                     string? result = _host.Learn(training.Id);
                     After(result is not null, result ?? "Impossible : rang ou bourse insuffisants.");
                 });
-                learn.Disabled = !rankOk || _host.Purse.Gold < training.Price;
+                learn.Disabled = !rankOk || _host.Purse.Copper < training.Price;
                 row.AddChild(learn);
             }
 
             _content.AddChild(panel);
         }
+    }
+
+    // ───────────────────────────── Maître des arcanes ─────────────────────────────
+
+    /// <summary>Le maître n'ouvre sa porte qu'à ceux dont la magie a déjà pris racine (voir <see cref="MagicPath"/>).</summary>
+    private void BuildMaster()
+    {
+        MagicPath magic = _host.Magic;
+        MagicRulesResource rules = _host.MagicRules;
+        _content.AddChild(new SectionTitle($"{rules.MasterName.ToUpperInvariant()}, ARCANES"));
+        if (!magic.WorthyOfMaster)
+        {
+            string answer = magic.Awakened
+                ? $"« Un noyau ? Chez vous ? … Montrez. Hm. Il tremble. Revenez quand il tiendra debout. » (magie de niveau {rules.MasterLevel} demandée, la tienne est au niveau {magic.Level})"
+                : "« On naît mage, ou on ne l'est pas. Vous ne l'êtes pas. La porte est derrière vous, elle grince, ne vous en faites pas. »";
+            _content.AddChild(Muted(answer));
+            _content.AddChild(new HSeparator());
+            return;
+        }
+
+        _content.AddChild(Muted($"« Quarante ans que j'enseigne que c'est impossible. Asseyez-vous. Et n'en parlez à personne. » Ta magie est au niveau {magic.Level}."));
+        foreach ((SpellLessonResource lesson, bool learned) in _host.SpellLessons)
+        {
+            CardResource card = lesson.Card!;
+            bool ready = magic.Level >= lesson.MinLevel;
+            var panel = new PanelContainer { ThemeTypeVariation = "Row" };
+            var row = new HBoxContainer();
+            row.AddThemeConstantOverride("separation", 16);
+            panel.AddChild(row);
+            row.AddChild(new TextureRect { Texture = card.Illustration, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, CustomMinimumSize = new Vector2(64, 64), ClipContents = true });
+            var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            string state = learned ? "   ·   ACQUIS" : ready ? string.Empty : $"   ·   MAGIE NIV. {lesson.MinLevel} REQUISE";
+            text.AddChild(new Label { Text = card.Name.ToUpperInvariant() + state, ThemeTypeVariation = "NoticeLabel" }.Tint(learned ? ReadyColor : ready ? Inks.Text : LockedColor));
+            text.AddChild(Muted($"{card.CostText(card.Cost)}. {card.Describe().Replace('\n', ' ')}"));
+            row.AddChild(text);
+            if (!learned)
+            {
+                Button learn = ActionButton($"APPRENDRE ({Coins.Short(lesson.Price)})", () =>
+                {
+                    string? result = _host.LearnSpell(card.Id);
+                    Pay(result is not null, result ?? "Impossible : magie ou bourse insuffisante.");
+                });
+                learn.Disabled = !ready || _host.Purse.Copper < lesson.Price;
+                row.AddChild(learn);
+            }
+
+            _content.AddChild(panel);
+        }
+
+        _content.AddChild(new HSeparator());
     }
 
     // ───────────────────────────── Outils ─────────────────────────────

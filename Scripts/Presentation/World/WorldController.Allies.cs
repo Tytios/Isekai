@@ -30,7 +30,7 @@ public partial class WorldController
     private const double EscortDuration = 600;
 
     /// <summary>Prix d'une escorte, par membre du groupe.</summary>
-    private const int EscortPricePerMember = 12;
+    private const int EscortPricePerMember = 60;
 
     /// <summary>Le groupe escorte le héros (engagé à la guilde) ?</summary>
     private bool Escorts(WorldParty party) => _time < party.EscortUntil;
@@ -85,7 +85,8 @@ public partial class WorldController
         => new(id, member.Data.Name, member.Data.Id, Team.Players, member.Data.Level, member.Data.MaxHp, member.Data.DecisionPoints, start, ToDeck(member.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), member.Data.ToAiProfile(), member.Hp)
         {
             WeaponPower = member.Data.Weapon?.Power ?? 0,
-            SpellPower = member.Data.Weapon?.SpellPower ?? 0,
+            SpellPower = member.SpellPower + (member.Data.Weapon?.SpellPower ?? 0),
+            Mana = member.Mana,
             CritChance = member.Data.Weapon?.CritChance ?? 0,
         };
 
@@ -99,6 +100,7 @@ public partial class WorldController
             if (party.RemotePeer is not null)
             {
                 member.Hp = combatant.Hp;
+                member.Mana = combatant.Mana;
                 bool won = session.Outcome == CombatOutcome.Victory;
                 int xp = won ? session.Combatants.Where(c => c.Team == Team.Monsters).Sum(c => c.Level * 6) : 0;
                 ReportToGuest(party, won ? "Victoire aux côtés de l'hôte." : "Le combat de l'hôte a mal tourné.", won, xp);

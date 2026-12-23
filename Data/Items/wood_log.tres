@@ -9,5 +9,5 @@ Id = "wood_log"
 Name = "Bûche"
 Description = "Du bois sec, bon à brûler, à tailler ou à vendre."
 Icon = ExtResource("art")
-Price = 2
+Price = 1
 BuyPrice = 0

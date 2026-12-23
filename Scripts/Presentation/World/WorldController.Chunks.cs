@@ -49,7 +49,7 @@ public partial class WorldController
         }
 
         Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || c.DistanceTo(HexCoord.Zero) <= 1 || VillageCells().Contains(c));
-        _wildSpecies.AddRange(Bestiary.Where(m => m.Visual is not null).OrderBy(m => m.Id, System.StringComparer.Ordinal));
+        _wildSpecies.AddRange(Species.Where(m => m.Visual is not null).OrderBy(m => m.Id, System.StringComparer.Ordinal));
     }
 
     /// <summary>Chemins de terre : du départ au camp, au village, et du village vers les terres sauvages.</summary>
@@ -177,7 +177,7 @@ public partial class WorldController
     }
 
     /// <summary>Toutes les espèces connues : le bestiaire du catalogue et celles placées à la main.</summary>
-    private IEnumerable<MonsterResource> Bestiary
+    private IEnumerable<MonsterResource> Species
         => Catalog.Monsters.Concat(Spawns.Select(s => s.Monster).OfType<MonsterResource>()).Distinct();
 
     private static string ChunkName(ChunkCoord chunk) => $"Chunk_{chunk.X}_{chunk.Y}".Replace('-', 'm');
@@ -186,7 +186,7 @@ public partial class WorldController
     private MonsterResource LairSpecies(MonsterResource data, HexCoord home)
     {
         string? evolved = _veterans.Of(LairKey(home))?.EvolvedInto;
-        return evolved is null ? data : Bestiary.FirstOrDefault(m => m.Id == evolved) ?? data;
+        return evolved is null ? data : Species.FirstOrDefault(m => m.Id == evolved) ?? data;
     }
 
     private static string LairKey(HexCoord home) => $"{home.Q},{home.R}";

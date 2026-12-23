@@ -34,6 +34,9 @@ public static class InputActions
     public const string Deck = "deck";
     public const string Trades = "trades";
     public const string Journal = "journal";
+    public const string Career = "career";
+    public const string Bestiary = "bestiary";
+    public const string Meditate = "meditate";
     public const string React = "react";
     public const string Interact = "interact";
     public const string Sprint = "sprint";
@@ -53,6 +56,9 @@ public static class InputActions
         (Deck, "DECK", Key.C),
         (Trades, "MÉTIERS", Key.K),
         (Journal, "CARNET DE QUÊTES", Key.J),
+        (Career, "CARTE D'AVENTURIER", Key.G),
+        (Bestiary, "BESTIAIRE", Key.B),
+        (Meditate, "MÉDITER", Key.N),
         (EndTurn, "VALIDER LE TOUR", Key.Space),
         (React, "PARER", Key.Space),
         (CombatSpeed, "COMBAT RAPIDE", Key.V),

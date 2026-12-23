@@ -255,6 +255,10 @@ public partial class WorldController
         }
 
         _hall?.Board.Show(_board.Papers);
+        if (_hall is not null)
+        {
+            _hall.Groups.Show(ReadRequests().Select(r => r.Paper).ToList(), _hall.Board.Press);
+        }
     }
 
     private void OpenBoard()
@@ -473,7 +477,7 @@ public partial class WorldController
         }
 
         QuestResource? source = Village?.Quests.FirstOrDefault(q => q.Id == questId);
-        string target = quest.Kind == QuestKind.Hunt ? Bestiary.FirstOrDefault(m => m.Id == quest.TargetId)?.Name ?? quest.TargetId : ItemName(quest.TargetId);
+        string target = quest.Kind == QuestKind.Hunt ? Species.FirstOrDefault(m => m.Id == quest.TargetId)?.Name ?? quest.TargetId : ItemName(quest.TargetId);
         QuestMark? mark = _fates.MarkOf(questId);
         int gold = _fates.GoldFor(quest);
         // Un même papier s'use toujours pareil : la graine vient de son nom, pas du hasard.
@@ -483,7 +487,7 @@ public partial class WorldController
             quest.Title,
             quest.Description,
             $"{quest.Count} × {target}",
-            $"{gold} couronnes, {quest.RewardXp} XP",
+            $"{Coins.Text(gold)}, {quest.RewardXp} XP",
             source?.Author ?? "Elwen, pour la guilde",
             source?.Hand ?? 0,
             quest.MinRank,
@@ -491,7 +495,8 @@ public partial class WorldController
         {
             Seed = seed + ((mark?.Times ?? 0) * 101),
             Note = mark is null ? string.Empty : _hall?.Board.Notes.NoteFor(mark) ?? string.Empty,
-            OldReward = gold > quest.RewardGold ? $"{quest.RewardGold} couronnes" : string.Empty,
+            OldReward = gold > quest.RewardGold ? Coins.Text(quest.RewardGold) : string.Empty,
+            Urgent = quest.Urgent,
             Dirt = mark is null ? 0f : Mathf.Min(1f, 0.45f + (mark.Times * 0.2f)),
             Blood = mark?.Fate switch { QuestFate.Wounded => 0.55f, QuestFate.HeroFell => 0.7f, QuestFate.Bereaved or QuestFate.Lost => 1f, _ => 0f },
         };

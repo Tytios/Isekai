@@ -148,7 +148,7 @@ public class TownTests
         Assert.True(Inn.NeedsRest(12, 30, stamina));
         Assert.Equal(30, Inn.Rest(30, stamina, purse, price: 10));
         Assert.Equal(stamina.Max, stamina.Current);
-        Assert.Equal(0, purse.Gold);
+        Assert.Equal(0, purse.Copper);
         Assert.False(Inn.NeedsRest(30, 30, stamina));
     }
 

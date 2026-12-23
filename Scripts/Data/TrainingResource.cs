@@ -16,7 +16,7 @@ public partial class TrainingResource : Resource
     [Export(PropertyHint.MultilineText)]
     public string Description { get; set; } = string.Empty;
 
-    [Export(PropertyHint.Range, "0,10000")]
+    [Export(PropertyHint.Range, "0,100000000,or_greater")]
     public int Price { get; set; } = 50;
 
     /// <summary>Rang d'aventurier requis (0 = F).</summary>

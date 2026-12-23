@@ -1206,6 +1206,11 @@ public partial class CombatController : Node
             extras.Add($"ATTAQUES +{shown.AttackCostBonus} PD");
         }
 
+        if (shown.Mana is { } mana)
+        {
+            extras.Insert(0, $"MANA {mana}");
+        }
+
         _hud.UpdateHero(_hero.Name, _hero.Level, _hero.Hp, _hero.MaxHp, shown.DecisionPoints, Math.Max(_heroTurnDecisionPoints, _hero.DecisionPoints), string.Join("   ·   ", extras));
     }
 

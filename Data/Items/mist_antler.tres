@@ -9,4 +9,4 @@ Id = "mist_antler"
 Name = "Bois de brume"
 Description = "Un bois de cristal, froid et léger. Les marchands se l'arrachent."
 Icon = ExtResource("2_icon")
-Price = 14
+Price = 10
