@@ -4,3 +4,7 @@ Téléchargés le 10/12/2026 depuis Poly Pizza :
 - monstre_slime_vert.glb : « Green Blob » (Ultimate Monsters)    https://poly.pizza/m/y4kJh8EeYS
 - monstre_slime_rose.glb : « Pink Slime » (Ultimate Monsters)    https://poly.pizza/m/AyP8sQmDLh
 Licence vérifiée sur la page de chaque modèle : « Public Domain (CC0) ».
+
+Universal_Locomotion.glb : extrait (squelette et 5 animations, sans modèle) de « Universal Animation Library [Standard] »
+https://quaternius.itch.io/universal-animation-library, téléchargé le 23/12/2026.
+Licence CC0 1.0, vérifiée sur la page et dans le License.txt du pack.

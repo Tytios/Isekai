@@ -44,6 +44,14 @@ public partial class UnitVisualResource : Resource
     [Export]
     public float RunPace { get; set; }
 
+    /// <summary>Allure la plus rapide (facultatif).</summary>
+    [Export]
+    public string SprintAnimation { get; set; } = string.Empty;
+
+    /// <summary>Même mesure pour <see cref="SprintAnimation"/> ; 0 : pas de sprint.</summary>
+    [Export]
+    public float SprintPace { get; set; }
+
     [Export]
     public string HitAnimation { get; set; } = string.Empty;
 

@@ -50,6 +50,7 @@ public partial class UnitView : Node3D
         Idle,
         Walk,
         Run,
+        Sprint,
     }
 
     private bool _isDead;
@@ -265,9 +266,9 @@ public partial class UnitView : Node3D
         Rotation = new Vector3(0f, yaw, 0f);
         if (_model is not null && !_isDead)
         {
-            // On se penche vers l'avant avec la vitesse, et vers l'intérieur du virage.
+            // On se penche un peu vers l'avant avec la vitesse (les courses le font déjà), et vers l'intérieur du virage.
             float lean = 1f - Mathf.Exp(-8f * dt);
-            _lean = _lean.Lerp(new Vector2(Mathf.Min(_speed * 0.018f, 0.12f), Mathf.Clamp(-turn * _speed * 0.012f, -0.14f, 0.14f)), lean);
+            _lean = _lean.Lerp(new Vector2(Mathf.Min(_speed * 0.008f, 0.05f), Mathf.Clamp(-turn * _speed * 0.012f, -0.14f, 0.14f)), lean);
             _model.Rotation = new Vector3(_lean.X, _model.Rotation.Y, _lean.Y);
         }
 
@@ -280,8 +281,7 @@ public partial class UnitView : Node3D
             }
         }
 
-        float runFrom = _visual.RunPace > 0f ? Mathf.Sqrt(_visual.WalkPace * _visual.RunPace) * _visual.Scale : float.MaxValue;
-        Gait gait = _speed < 0.18f ? Gait.Idle : _speed > runFrom * (_gait == Gait.Run ? 0.9f : 1.05f) ? Gait.Run : Gait.Walk;
+        Gait gait = GaitFor(_speed);
         if (gait != _gait || !_looping)
         {
             _gait = gait;
@@ -291,13 +291,39 @@ public partial class UnitView : Node3D
             }
             else
             {
-                PlayLoop(gait == Gait.Run ? _visual.RunAnimation : _visual.WalkAnimation);
+                PlayLoop(gait switch { Gait.Sprint => _visual.SprintAnimation, Gait.Run => _visual.RunAnimation, _ => _visual.WalkAnimation });
             }
         }
 
         ChangeRest(dt);
-        float pace = (_gait == Gait.Run ? _visual.RunPace : _visual.WalkPace) * _visual.Scale;
+        float pace = PaceOf(_gait) * _visual.Scale;
         _player.SpeedScale = _gait == Gait.Idle || pace <= 0f ? 1f : Mathf.Clamp(_speed / pace, 0.55f, 1.7f);
+    }
+
+    private float PaceOf(Gait gait)
+        => gait switch { Gait.Sprint => _visual.SprintPace, Gait.Run => _visual.RunPace, _ => _visual.WalkPace };
+
+    /// <summary>
+    /// Allure adaptée à une vitesse. On change à mi-chemin entre deux allures, avec une marge pour ne
+    /// pas hésiter de l'une à l'autre.
+    /// </summary>
+    private Gait GaitFor(float speed)
+    {
+        if (speed < 0.18f)
+        {
+            return Gait.Idle;
+        }
+
+        foreach ((Gait fast, Gait slow) in new[] { (Gait.Sprint, Gait.Run), (Gait.Run, Gait.Walk) })
+        {
+            float from = Mathf.Sqrt(PaceOf(slow) * PaceOf(fast)) * _visual.Scale;
+            if (PaceOf(fast) > 0f && speed > from * (_gait >= fast ? 0.92f : 1.04f))
+            {
+                return fast;
+            }
+        }
+
+        return Gait.Walk;
     }
 
     /// <summary>

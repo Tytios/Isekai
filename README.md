@@ -100,7 +100,7 @@ Isekai/
 ├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier ;
 │                            generer-modeles.bat (personnages, créatures, armes, décor low poly) et
 │                            preparer-modele.bat (allège un modèle de la plateforme IA), scripts dans blender/
-│                            (poses.py : attitudes de repos ; illustrer_creature.py : portrait et carte d'une créature)
+│                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; illustrer_creature.py : portrait et carte d'une créature)
 ├─ Docs/                    Documents de conception (game design, règles techniques, production)
 └─ CREDITS.md               Registre des ressources tierces et de leurs licences
 ```

@@ -42,6 +42,7 @@ Fichiers sources, sans modèle : `Tools/blender/animations/` (non distribués av
 | Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
 |---|---|---|---|---|---|
 | KayKit Character Animations 1.1, adaptées à des proportions adultes | Kay Lousberg (www.kaylousberg.com) | https://kaylousberg.itch.io/kaykit-character-animations | CC0 1.0 | `Assets/Models/Generated/characters/personnages_animations.glb` | Facultatif (souhaité par l'auteur) |
+| Universal Animation Library [Standard] : marche, course, sprint, garde à l'épée, transférées sur notre squelette (23/12/2026) | Quaternius | https://quaternius.itch.io/universal-animation-library | CC0 1.0 (page et `License.txt`) | incluses dans `characters/personnages_animations.glb` | Facultatif |
 | Animations du loup et du cerf de brume (Animated Animal Pack) | Quaternius (quaternius.com) | https://poly.pizza/m/P1gU3Qkr9r | CC0 1.0 | incluses dans `creatures/{loup,loup_alpha,cerf_brume}.glb` | Facultatif |
 | Animations des slimes (Ultimate Monsters) | Quaternius | https://poly.pizza/m/y4kJh8EeYS | CC0 1.0 | incluses dans `creatures/{slime,limon_venimeux}.glb` | Facultatif |
 

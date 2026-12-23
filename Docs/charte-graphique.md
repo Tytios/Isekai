@@ -120,3 +120,6 @@ tout de suite.
   trouées de lumières chaudes. On veut un groupe qui part à l'aventure, pas une bande dessinée pour enfants.
 - **Signes de la traque** : cône de vision Bleu d'éveil, puis Or quand la créature se méfie ; « ! » Braise.
 - Pas de faces superposées dans les modèles (scintillement) : nettoyage systématique dans les scripts Blender.
+- **Animations des humains (23/12/2026)** : tout le corps doit vivre. En marche et en course, bassin et épaules
+  tournent en sens opposés ; jamais un buste figé sur des jambes qui bougent. Trois allures (marche, course,
+  sprint), transférées par `Tools/blender/allures.py`.

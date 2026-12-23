@@ -1,0 +1,135 @@
+"""Marche, course, sprint et garde : animations réalistes transférées sur notre squelette.
+
+Les allures KayKit n'ont aucune rotation du bassin ni des épaules : seules les jambes semblaient
+vivre. Celles de l'Universal Animation Library (Quaternius, CC0) ont de vraies torsions du buste.
+
+Les deux squelettes sont au repos en T, dans le même repère : chaque os reprend la rotation que son
+équivalent a faite depuis ce repos. Les longueurs restent les nôtres.
+"""
+import os
+
+import bpy
+from mathutils import Matrix, Vector
+
+SOURCE = "Universal_Locomotion.glb"
+
+# Clip d'origine → nom dans notre bibliothèque.
+CLIPS = {"Walk_Loop": "Gait_Walk", "Walk_Formal_Loop": "Gait_Stroll", "Sword_Idle": "Guard_Sword"}
+
+# Courses d'origine : 6 et 9 m/s, donc au ralenti aux vitesses du jeu (4,2 et 7,1 m/s). On raccourcit
+# la foulée en mêlant un peu de marche aux jambes, bien moins au buste et aux bras.
+# Nom → (course, part de course dans les jambes, dans le haut du corps, images par cycle).
+RUNS = {"Gait_Run": ("Jog_Fwd_Loop", .38, .75, 17), "Gait_Sprint": ("Sprint_Loop", .80, .95, 16)}
+LEGS = ("thigh", "calf", "foot", "ball")
+
+BONES = {"hips": "pelvis", "spine": "spine_02", "chest": "spine_03", "head": "Head"}
+for side in "lr":
+    BONES.update({f"upperarm.{side}": f"upperarm_{side}", f"lowerarm.{side}": f"lowerarm_{side}", f"wrist.{side}": f"hand_{side}", f"hand.{side}": f"hand_{side}",
+                  f"upperleg.{side}": f"thigh_{side}", f"lowerleg.{side}": f"calf_{side}", f"foot.{side}": f"foot_{side}", f"toes.{side}": f"ball_{side}"})
+
+
+def read_source(folder):
+    """Rotations (depuis le repos) et déplacement du bassin, image par image, pour chaque clip."""
+    before, known = set(bpy.data.objects), set(bpy.data.actions)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(folder, SOURCE))
+    source = next(o for o in bpy.data.objects if o not in before and o.type == "ARMATURE")
+    source.animation_data.action = None
+    rest = {b.name: b.matrix_local.copy() for b in source.data.bones}
+    leg = rest["thigh_l"].translation.z - rest["foot_l"].translation.z
+    tracks, clips = list(source.animation_data.nla_tracks), {}
+    for clip in [*CLIPS, *(run[0] for run in RUNS.values())]:
+        for track in tracks:
+            track.mute = track.name != clip
+        strip = next(t for t in tracks if t.name == clip).strips[0]
+        frames = []
+        for frame in range(round(strip.frame_start), round(strip.frame_end) + 1):
+            bpy.context.scene.frame_set(frame)
+            pose = {n: source.pose.bones[n].matrix.copy() for n in set(BONES.values())}
+            turns = {n: m.to_3x3().normalized() @ rest[n].to_3x3().normalized().inverted() for n, m in pose.items()}
+            frames.append((turns, pose["pelvis"].translation - rest["pelvis"].translation))
+        clips[clip] = frames
+    for obj in [o for o in bpy.data.objects if o not in before]:
+        bpy.data.objects.remove(obj)
+    for action in [a for a in bpy.data.actions if a not in known]:
+        bpy.data.actions.remove(action)
+    return clips, leg
+
+
+def sample(frames, t):
+    """Pose à l'instant t (0 à 1) d'un cycle dont la dernière image répète la première."""
+    x = (t % 1) * (len(frames) - 1)
+    k, u = int(x), x - int(x)
+    (a, p), (b, q) = frames[k], frames[k + 1]
+    return {n: a[n].to_quaternion().slerp(b[n].to_quaternion(), u) for n in a}, p.lerp(q, u)
+
+
+def shorten(walk, run, legs, upper, count):
+    """Course à foulée réduite : marche et course, recalées sur les mêmes appuis, puis mêlées."""
+    gap = lambda shift: sum(sample(walk, t / 16)[0][n].rotation_difference(sample(run, t / 16 + shift)[0][n]).angle ** 2 for t in range(16) for n in ("thigh_l", "thigh_r"))
+    shift = min((n / 32 for n in range(32)), key=gap)
+    frames = []
+    for n in range(count + 1):
+        (a, p), (b, q) = sample(walk, n / count), sample(run, n / count + shift)
+        frames.append(({k: a[k].slerp(b[k], legs if k.startswith(LEGS) else upper).to_matrix() for k in a}, p.lerp(q, legs)))
+    return frames
+
+
+def add_gaits(armature, actions, folder):
+    clips, leg = read_source(folder)
+    fps = bpy.context.scene.render.fps
+    bones = list(armature.data.bones)
+    rest = {b.name: b.matrix_local.copy() for b in bones}
+    turned = {n: m.to_3x3().normalized() for n, m in rest.items()}
+    ratio = (rest["upperleg.l"].translation.z - rest["foot.l"].translation.z) / leg
+    data = armature.animation_data_create()
+    made = {name: clips[clip] for clip, name in CLIPS.items()}
+    made.update({name: shorten(clips["Walk_Loop"], clips[run], legs, upper, count) for name, (run, legs, upper, count) in RUNS.items()})
+    for name, poses in made.items():
+        frames, heads = [], []
+        for turns, shift in poses:
+            turn, at, basis = {}, {}, {}
+            for bone in bones:
+                parent = bone.parent.name if bone.parent else None
+                above = turn[parent] if parent else Matrix.Identity(3)
+                offset = rest[bone.name].translation - (rest[parent].translation if parent else Vector())
+                at[bone.name] = (at[parent] if parent else Vector()) + above @ offset
+                if bone.name == "hips":
+                    at["hips"] += shift * ratio
+                mine = turns[BONES[bone.name]] if bone.name in BONES else above
+                turn[bone.name] = mine
+                basis[bone.name] = (turned[bone.name].inverted() @ above.inverted() @ mine @ turned[bone.name]).to_quaternion()
+            frames.append((basis, shift * ratio))
+            heads.append(at)
+        # Nos jambes n'ont pas tout à fait les proportions d'origine : l'appui le plus bas touche le sol.
+        sink = min(h[f"{part}.{s}"].z - rest[f"{part}.{s}"].translation.z for h in heads for part in ("foot", "toes") for s in "lr")
+        action = bpy.data.actions.new(name)
+        action.use_fake_user = True
+        data.action = action
+        for bone in armature.pose.bones:
+            bone.rotation_mode = "QUATERNION"
+        last = {}
+        for frame, (basis, shift) in enumerate(frames):
+            for bone in armature.pose.bones:
+                value = basis[bone.name]
+                if bone.name in last and value.dot(last[bone.name]) < 0:
+                    value = -value  # même rotation, sans grand tour entre deux clés
+                last[bone.name] = value
+                bone.rotation_quaternion = value
+                bone.keyframe_insert("rotation_quaternion", frame=frame)
+            hips = armature.pose.bones["hips"]
+            hips.location = turned["hips"].inverted() @ (shift - Vector((0, 0, sink)))
+            hips.keyframe_insert("location", frame=frame)
+        actions.append((name, action))
+        if name.startswith("Gait"):
+            # Vitesse au sol sans glissement : celle du pied quand il est en appui.
+            speeds = []
+            for a, b in zip(heads, heads[1:]):
+                for s in "lr":
+                    if a[f"toes.{s}"].z - sink < rest[f"toes.{s}"].translation.z + .05:
+                        speeds.append((b[f"toes.{s}"].y - a[f"toes.{s}"].y) * fps)
+            speeds.sort()
+            print(f"ALLURE : {name}, {len(frames)} images, {speeds[len(speeds) // 2]:.2f} unités/s, bassin {-sink:+.3f}")
+    data.action = None
+    for bone in armature.pose.bones:
+        bone.matrix_basis.identity()
+    return set(made)

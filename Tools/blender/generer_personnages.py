@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
+from allures import add_gaits  # noqa: E402
 from poses import POSES, add_idles  # noqa: E402
 from atelier import Mesh, export, render_sheet
 
@@ -550,53 +551,6 @@ def fcurves(action):
     return [c for layer in action.layers for strip in layer.strips for bag in strip.channelbags for c in bag.fcurves]
 
 
-def blend_gait(actions, name, slow, fast, share, frames, bounce):
-    """Petite foulée : mélange d'une marche et d'une course, recalées sur le même appui.
-
-    La marche accélérée trottine et la course ralentie flotte ; entre les deux, il manquait une
-    allure. « bounce » amortit le rebond du bassin, exagéré dans les animations d'origine.
-    """
-    library = dict(actions)
-    a, b = library[slow], library[fast]
-    curves = [{(c.data_path, c.array_index): c for c in fcurves(action)} for action in (a, b)]
-    (a0, a1), (b0, b1) = a.frame_range, b.frame_range
-    legs = [k for k in curves[0] if "upperleg" in k[0] and "rotation" in k[0] and k in curves[1]]
-    read = lambda k, i, t: curves[i][k].evaluate((a0 + (a1 - a0) * (t % 1)) if i == 0 else (b0 + (b1 - b0) * (t % 1)))
-    # Décalage de phase qui superpose au mieux les deux battements de jambes.
-    shift = min((n / 48 for n in range(48)), key=lambda p: sum((read(k, 0, t / 16) - read(k, 1, t / 16 + p)) ** 2 for k in legs for t in range(16)))
-    made = a.copy()
-    made.name = name
-    groups = {}
-    for c in fcurves(made):
-        groups.setdefault(c.data_path, []).append(c)
-    for path, parts in groups.items():
-        parts.sort(key=lambda c: c.array_index)
-        values = []
-        for n in range(frames + 1):
-            t = n / frames
-            u = [read((path, c.array_index), 0, t) for c in parts]
-            v = [read((path, c.array_index), 1, t + shift) if (path, c.array_index) in curves[1] else x for c, x in zip(parts, u)]
-            if "quaternion" in path and len(parts) == 4:
-                values.append(Quaternion(u).slerp(Quaternion(v), share))
-            else:
-                values.append([x + (y - x) * share for x, y in zip(u, v)])
-        if path == 'pose.bones["hips"].location':
-            for i, c in enumerate(parts):
-                middle = sum(v[i] for v in values[:-1]) / frames
-                for v in values:
-                    v[i] = middle + (v[i] - middle) * bounce
-        for i, c in enumerate(parts):
-            c.keyframe_points.clear()
-            c.keyframe_points.add(frames + 1)
-            for n, key in enumerate(c.keyframe_points):
-                key.co = (n, values[n][i])
-                key.interpolation = "LINEAR"
-            c.update()
-    made.frame_range = (0, frames)
-    actions.append((name, made))
-    print(f"ALLURE : {name}, décalage de phase {shift:.2f}")
-
-
 def attach_animations(armature, actions, ratio):
     data = armature.animation_data_create()
     for clip, action in actions:
@@ -605,8 +559,7 @@ def attach_animations(armature, actions, ratio):
     for clip, action in list(actions):
         if clip in RELAXED:
             lower_arms(armature, fcurves(action), RELAXED[clip])
-    blend_gait(actions, "Jogging", "Walking_A", "Running_A", .50, 24, .55)
-    made = set(POSES)
+    made = set(POSES) | add_gaits(armature, actions, SOURCES)
     add_idles(armature, actions)
     for clip, action in actions:
         if clip.startswith("Death_A"):
@@ -660,7 +613,7 @@ def main():
             shots = [(f"{name}_0tete", "Idle_Calm", .3, 25, .62, 2.12), (f"{name}_1face", "Idle_Calm", .3, 20, 2.75), (f"{name}_2dos", "Idle_Calm", .3, 205, 2.75)]
             shots += [(f"{name}_pose{i}", clip, .7, 25, 2.75) for i, clip in enumerate(POSES)]
             if name == "heros":
-                shots += [("mort", "Death_A", 1, 90, 4.6, .4), ("arc", "Ranged_Bow_Draw", .8, 30, 2.9)] + [(f"jog{k}", "Jogging", k / 6, 80, 2.9) for k in range(6)]
+                shots += [("mort", "Death_A", 1, 90, 4.6, .4), ("arc", "Ranged_Bow_Draw", .8, 30, 2.9)] + [(f"{gait}{k}", gait, k / 6, 60, 2.9) for gait in ("Gait_Walk", "Gait_Run", "Gait_Sprint") for k in range(6)] + [("garde", "Guard_Sword", .3, 30, 2.9)]
             render_sheet(armature, renders, shots, 1.2)
             body.hide_render = True
     tiny = Mesh()

@@ -25,7 +25,7 @@ namespace Isekai.Presentation.World;
 /// </remarks>
 public partial class WorldController
 {
-    private const float VillagerWalkSpeed = 1.4f;
+    private const float VillagerWalkSpeed = 1.1f;
 
     private readonly List<Villager> _villagers = new();
     private readonly SeededRandom _talkRandom = new(11);

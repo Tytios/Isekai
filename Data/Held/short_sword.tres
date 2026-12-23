@@ -8,7 +8,7 @@
 script = ExtResource("1_held")
 Model = ExtResource("2_model")
 Bone = "handslot.r"
-GuardAnimation = "Melee_Unarmed_Idle"
+GuardAnimation = "Guard_Sword"
 StowBone = "hips"
 StowPosition = Vector3(0.225, 1.33, 0.13)
 StowRotation = Vector3(-2.4, 79.7, -143.4)
