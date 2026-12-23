@@ -37,6 +37,10 @@ public partial class CatalogResource : Resource
     [Export]
     public WeaponResource? TrainingWeapon { get; set; }
 
+    /// <summary>Armes à essayer au râtelier de la formation.</summary>
+    [Export]
+    public Godot.Collections.Array<WeaponResource> TrialWeapons { get; set; } = new();
+
     /// <summary>Mannequin à vaincre pendant la formation.</summary>
     [Export]
     public MonsterResource? TrainingDummy { get; set; }
@@ -44,6 +48,10 @@ public partial class CatalogResource : Resource
     /// <summary>Bâtiment du centre de formation.</summary>
     [Export]
     public PackedScene? TrainingHall { get; set; }
+
+    /// <summary>Râtelier vide : les armes à essayer y sont posées par le jeu.</summary>
+    [Export]
+    public PackedScene? WeaponRack { get; set; }
 
     [Export]
     public UnitVisualResource? Instructor { get; set; }

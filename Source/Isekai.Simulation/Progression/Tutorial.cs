@@ -1,27 +1,39 @@
+using System;
+
 namespace Isekai.Simulation.Progression;
 
-/// <summary>Étapes de la formation des aventuriers, dans l'ordre.</summary>
+/// <summary>Étapes de la formation des aventuriers ; leur ordre est dans <see cref="Tutorial"/>.</summary>
+/// <remarks>
+/// Le nombre est écrit dans les sauvegardes : ne jamais le changer. Une étape nouvelle prend le
+/// numéro suivant, même si elle se joue plus tôt.
+/// </remarks>
 public enum TutorialStep
 {
     /// <summary>Rejoindre l'instructrice et lui parler.</summary>
-    Meet,
+    Meet = 0,
 
     /// <summary>Vaincre le mannequin avec l'épée de bois.</summary>
-    Spar,
+    Spar = 1,
 
     /// <summary>Revenir la voir : elle parle des voies possibles.</summary>
-    Report,
+    Report = 2,
 
     /// <summary>Cueillir une plante.</summary>
-    Gather,
+    Gather = 3,
 
     /// <summary>Porter la tenue de débutant et accrocher un bandage à la ceinture.</summary>
-    Dress,
+    Dress = 4,
 
     /// <summary>Recevoir sa première vraie épée.</summary>
-    Graduate,
+    Graduate = 5,
 
-    Done,
+    Done = 6,
+
+    /// <summary>Essayer une autre arme du râtelier sur un mannequin.</summary>
+    TryWeapon = 7,
+
+    /// <summary>Fabriquer un cataplasme avec l'herbe cueillie.</summary>
+    Craft = 8,
 }
 
 /// <summary>Ce que le joueur vient de faire.</summary>
@@ -31,16 +43,27 @@ public enum TutorialAction
     WonFight,
     Gathered,
     Dressed,
+    TriedWeapon,
+    Crafted,
 }
 
 /// <summary>Déroulé du tutoriel : chaque étape attend une action précise, les autres sont ignorées.</summary>
 public sealed class Tutorial
 {
+    private static readonly TutorialStep[] Order =
+    {
+        TutorialStep.Meet, TutorialStep.Spar, TutorialStep.Report, TutorialStep.TryWeapon, TutorialStep.Gather,
+        TutorialStep.Craft, TutorialStep.Dress, TutorialStep.Graduate, TutorialStep.Done,
+    };
+
     public Tutorial(TutorialStep step = TutorialStep.Meet) => Step = step;
 
     public TutorialStep Step { get; private set; }
 
     public bool IsDone => Step == TutorialStep.Done;
+
+    /// <summary>Cette étape est-elle derrière le joueur ?</summary>
+    public bool HasPassed(TutorialStep step) => Array.IndexOf(Order, Step) > Array.IndexOf(Order, step);
 
     /// <summary>Avance si l'action est celle qu'attend l'étape.</summary>
     public bool Record(TutorialAction action)
@@ -51,6 +74,8 @@ public sealed class Tutorial
             TutorialStep.Spar => TutorialAction.WonFight,
             TutorialStep.Gather => TutorialAction.Gathered,
             TutorialStep.Dress => TutorialAction.Dressed,
+            TutorialStep.TryWeapon => TutorialAction.TriedWeapon,
+            TutorialStep.Craft => TutorialAction.Crafted,
             _ => null,
         };
         if (expected != action)
@@ -58,7 +83,7 @@ public sealed class Tutorial
             return false;
         }
 
-        Step++;
+        Step = Order[Array.IndexOf(Order, Step) + 1];
         return true;
     }
 

@@ -159,14 +159,33 @@ public partial class WorldController
         await PlayFight(30);
         Probe(_tutorial.Step == TutorialStep.Report && _heroHp == hp, $"le combat d'entraînement n'a pas compté ({_tutorial.Step})");
         await Talk();
-        Probe(_inventory.Count("bandage") > 0 && _tutorial.Step == TutorialStep.Gather, "la tenue n'est pas remise");
+        Probe(_inventory.Count("bandage") > 0 && _tutorial.Step == TutorialStep.TryWeapon, "la tenue n'est pas remise");
+        string? own = _loadout.MainHand?.Id;
+        foreach (WeaponResource weapon in Catalog.TrialWeapons)
+        {
+            _heroView.SnapTo(_weaponRack!.GlobalPosition + Vector3.Back * 1.6f);
+            RefreshOffer();
+            Probe(_offer?.Targets.Contains(_weaponRack) == true, "le râtelier ne propose rien");
+            _offer?.Open();
+            Probe(_choiceMenu.IsOpen, "le râtelier ne s'ouvre pas");
+            _choiceMenu.Close();
+            TryWeapon(weapon);
+            Probe(_combat is not null && _loadout.MainHand?.Id == weapon.Id, $"{weapon.Id} ne s'essaie pas");
+            Probe(CaptureSave().Hero.MainHand == own, "une sauvegarde pendant l'essai perdrait l'équipement");
+            await PlayFight(30);
+            Probe(_loadout.MainHand?.Id == own && !_loadout.Owned.Contains(weapon.Id), $"{weapon.Id} n'est pas rendue");
+            Probe(_tutorial.Step == TutorialStep.Gather, $"l'essai de {weapon.Id} n'a pas compté ({_tutorial.Step})");
+        }
+
         if (_gatherSpots.TryGetValue(Isekai.Simulation.Hex.HexCoord.Zero, out GatherSpot? plant))
         {
             Gather(Isekai.Simulation.Hex.HexCoord.Zero, plant);
             await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
         }
 
-        Probe(_tutorial.Step == TutorialStep.Dress, "la cueillette n'a pas compté");
+        Probe(_tutorial.Step == TutorialStep.Craft, "la cueillette n'a pas compté");
+        Probe(Craft(Catalog.Recipes.First(r => r.Id == LessonRecipe)) is not null && _inventory.Count("poultice") > 0, "le cataplasme de la leçon ne se fabrique pas");
+        Probe(_tutorial.Step == TutorialStep.Dress, "la fabrication n'a pas compté");
         foreach (ItemResource item in Catalog.StartingGear)
         {
             Probe(_outfit.Equip(item.Id, _inventory), $"impossible de porter {item.Id}");

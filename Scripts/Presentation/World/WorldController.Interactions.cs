@@ -5,6 +5,7 @@ using Isekai.Core;
 using Isekai.Presentation.UI;
 using Isekai.Simulation.AI;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Progression;
 using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
@@ -88,6 +89,11 @@ public partial class WorldController
 
             Near(_campfire, ContourKind.Use);
             Near(_instructor, ContourKind.Use);
+            if (_tutorial.HasPassed(TutorialStep.Report))
+            {
+                Near(_weaponRack, ContourKind.Use);
+            }
+
             if (_loadout.MainHand is not null)
             {
                 _trainingDummies.ForEach(d => Near(d, ContourKind.Use));

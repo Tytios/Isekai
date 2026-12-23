@@ -67,6 +67,7 @@ Ou à la main :
 | `--stalk=mist_stag,12,back` | Développement : pose ce monstre à 12 m devant le héros, de dos (`back`) ou de face (`front`) |
 | `--press=E,Down` | Développement : appuie sur ces touches l'une après l'autre |
 | `--tutorial` | Développement : commence par la formation (automatique pour une nouvelle partie lancée depuis le menu) |
+| `--rack[=arme]` | Développement : ouvre le râtelier d'essai de la formation, ou essaie tout de suite une arme (`battle_axe`…) |
 | `--fall` | Développement : ouvre le choix du retour après une défaite |
 | `--slots` | Développement : ouvre le choix des emplacements de sauvegarde au menu |
 | `--help-chance=N` | Développement : chance (en %) qu'un groupe voisin propose son aide |

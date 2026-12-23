@@ -84,6 +84,7 @@
 [ext_resource type="Resource" path="res://Data/Gathering/vital_herb.tres" id="g6"]
 [ext_resource type="Resource" path="res://Data/Monsters/training_dummy.tres" id="dummy"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/training_hall.glb" id="hall"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/weapon_rack.glb" id="rack"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/maitresse_guilde.glb" id="model"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anim"]
@@ -144,6 +145,8 @@ StartingGear = [ExtResource("i26"), ExtResource("i28"), ExtResource("i27"), ExtR
 StartingItems = [ExtResource("i6")]
 TrainingWeapon = ExtResource("w4")
 TrainingDummy = ExtResource("dummy")
+TrialWeapons = [ExtResource("nw_apprentice_staff"), ExtResource("nw_battle_axe"), ExtResource("nw_hunter_dagger"), ExtResource("w0")]
 TrainingHall = ExtResource("hall")
+WeaponRack = ExtResource("rack")
 Instructor = SubResource("instructor")
 Monsters = [ExtResource("nm_slime"), ExtResource("nm_wolf"), ExtResource("nm_mist_stag"), ExtResource("nm_venom_slime"), ExtResource("nm_alpha_wolf"), ExtResource("nm_goblin"), ExtResource("nm_goblin_shaman"), ExtResource("nm_goblin_chief"), ExtResource("nm_skeleton_warrior"), ExtResource("nm_skeleton_archer"), ExtResource("nm_boar"), ExtResource("nm_mist_bear"), ExtResource("nm_wood_spider"), ExtResource("nm_stone_golem"), ExtResource("nm_shade"), ExtResource("nm_bandit"), ExtResource("nm_ember_slime")]

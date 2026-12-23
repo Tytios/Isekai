@@ -867,6 +867,23 @@ def training_dummy():
     return b.finish("training_dummy")
 
 
+def weapon_rack():
+    """Râtelier de la cour, vide (1 unité = 1 m) : le jeu y pose les armes à essayer, face à +Y."""
+    b = Builder()
+    for x in (-1.08, 1.08):
+        box(b, x - 0.06, -0.06, 0, x + 0.06, 0.06, 1.25, "colombage")
+        box(b, x - 0.08, -0.3, 0, x + 0.08, 0.36, 0.08, "pierre")
+    # Socle rainuré pour les manches, deux barres pour les tenir.
+    box(b, -1.02, -0.06, 0.04, 1.02, 0.3, 0.12, "bois")
+    box(b, -1.02, 0.25, 0.12, 1.02, 0.3, 0.17, "colombage")
+    for z in (0.62, 1.05):
+        box(b, -1.02, -0.035, z, 1.02, 0.035, z + 0.08, "bois")
+    box(b, -1.16, -0.08, 1.25, 1.16, 0.08, 1.33, "colombage")
+    for x in (-0.36, 0.36):
+        box(b, x - 0.1, 0.081, 1.16, x + 0.1, 0.09, 1.31, "toile_rouge")
+    return b.finish("weapon_rack")
+
+
 def training_hall():
     """Centre de formation : halle ouverte sur la cour (+Y), corps de logis au fond, râteliers et bannières."""
     b = Builder()
@@ -1149,21 +1166,23 @@ def build_props(out):
         export(obj, os.path.join(folder, obj.name.split(".")[0] + ".glb"))
 
 
-def build_village(out):
+def build_village(out, only=None):
     folder = os.path.join(out, "village")
     for build, name in ((lambda: house("home_a", 0.78, 0.8, 0.46, 0.34, "tuile_toit", seed=1), "home_a"),
                         (lambda: house("home_b", 0.86, 0.9, 0.78, 0.4, "ardoise", floors=2, lit=True, seed=2), "home_b"),
                         (tavern, "tavern"), (church, "church"), (well, "well"), (market, "market"),
-                        (blacksmith, "blacksmith"), (notice_board, "notice_board"), (training_dummy, "training_dummy"), (training_hall, "training_hall"),
+                        (blacksmith, "blacksmith"), (notice_board, "notice_board"), (training_dummy, "training_dummy"), (training_hall, "training_hall"), (weapon_rack, "weapon_rack"),
                         (gate, "gate"), (fence, "fence"), (lamp_post, "lamp_post"), (torch, "torch")):
+        if only and name != only:
+            continue
         clear_scene()
         export(build(), os.path.join(folder, name + ".glb"))
 
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    if argv[:1] == ["--village"]:  # seulement les bâtiments du village
-        build_village(os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "Models", "Generated"))
+    if argv[:1] == ["--village"]:  # seulement les bâtiments du village (ou un seul : --village weapon_rack)
+        build_village(os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "Models", "Generated"), only=argv[1] if len(argv) > 1 else None)
         return
     out = argv[0] if argv else os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "Models", "Generated")
     build_tiles(out)

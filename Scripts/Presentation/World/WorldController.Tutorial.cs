@@ -22,12 +22,24 @@ public partial class WorldController
     private static readonly Vector3 InstructorOffset = new(1.6f, 0f, -4.6f);
     private static readonly Vector3[] DummyOffsets = { new(-5.4f, 0f, -4.4f), new(-7.2f, 0f, -2.2f), new(-6.6f, 0f, 0.4f) };
 
+    private static readonly Vector3 RackOffset = new(-2.3f, 0f, -5.9f);
+
+    /// <summary>Recette de la leçon de fabrication.</summary>
+    private const string LessonRecipe = "poultice";
+
     private Tutorial _tutorial = new(TutorialStep.Done);
     private readonly List<Node3D> _trainingDummies = new();
     private UnitView? _instructor;
     private Label3D? _instructorMark;
     private Label _objective = null!;
     private bool _sparring;
+    private Node3D? _weaponRack;
+
+    /// <summary>L'arme du râtelier à l'essai, le temps d'un combat contre un mannequin.</summary>
+    private WeaponResource? _trialWeapon;
+
+    /// <summary>L'équipement du joueur, mis de côté pendant un essai (c'est lui que l'on sauvegarde).</summary>
+    private Loadout? _ownLoadout;
 
     /// <summary>Le centre existe toujours ; la formation ne commence que pour une nouvelle partie (ou « --tutorial »).</summary>
     private void SetUpTraining(bool newGame)
@@ -105,6 +117,12 @@ public partial class WorldController
             }
         }
 
+        if (Catalog.TrialWeapons.Count > 0)
+        {
+            _weaponRack = Place(Catalog.WeaponRack, RackOffset, 1f, 0f, 1f);
+            ArrangeRack();
+        }
+
         if (Catalog.Instructor is { } visual)
         {
             _instructor = UnitView.Create(visual, "Instructor");
@@ -115,6 +133,32 @@ public partial class WorldController
             _obstacles.Add((new Vector2(_instructor.GlobalPosition.X, _instructor.GlobalPosition.Z), 0.6f));
             _instructorMark = new Label3D { Text = "!", FontSize = 110, OutlineSize = 22, PixelSize = 0.008f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true, Modulate = GainColor, Position = new Vector3(0f, 3f, 0f) };
             _instructor.AddChild(_instructorMark);
+        }
+    }
+
+    /// <summary>Pose sur le râtelier le modèle de chaque arme à essayer, debout et à intervalles réguliers.</summary>
+    private void ArrangeRack()
+    {
+        const float width = 1.9f;
+        int count = Catalog.TrialWeapons.Count;
+        for (int i = 0; i < count; i++)
+        {
+            if (_weaponRack is null || Catalog.TrialWeapons[i].Look?.Model?.Instantiate<Node3D>() is not { } model)
+            {
+                continue;
+            }
+
+            _weaponRack.AddChild(model);
+            Aabb size = model.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>()
+                .Select(m => m.GetAabb()).Aggregate((a, b) => a.Merge(b));
+            // L'arc est modelé couché : on le redresse.
+            bool lying = size.Size.Z > size.Size.Y;
+            float bottom = lying ? -size.End.Z : size.Position.Y;
+            float length = lying ? size.Size.Z : size.Size.Y;
+            // Une arme longue repose sur le socle ; une courte est accrochée à la barre.
+            float foot = length > 1f ? 0.14f : 0.68f;
+            model.RotationDegrees = new Vector3(lying ? 90f : 0f, 0f, 0f);
+            model.Position = new Vector3(width * (((i + 0.5f) / count) - 0.5f), foot - bottom, 0.12f);
         }
     }
 
@@ -137,7 +181,27 @@ public partial class WorldController
         {
             Game.Instance.Audio.PlayUi(UiSound.Confirm);
             RefreshObjective();
+            StockCraftLesson();
             SaveNow();
+        }
+    }
+
+    /// <summary>Leçon de fabrication : Hilda complète ce qui manque pour la recette.</summary>
+    private void StockCraftLesson()
+    {
+        if (_tutorial.Step != TutorialStep.Craft || Catalog.Recipes.FirstOrDefault(r => r.Id == LessonRecipe) is not { } recipe)
+        {
+            return;
+        }
+
+        foreach ((string id, int count) in recipe.ToRecipe().Ingredients)
+        {
+            int missing = count - _inventory.Count(id);
+            if (missing > 0)
+            {
+                _inventory.Add(id, missing);
+                _toasts.Show(_itemsById.GetValueOrDefault(id)?.Icon, $"{ItemName(id)}  +{missing}");
+            }
         }
     }
 
@@ -148,8 +212,10 @@ public partial class WorldController
             TutorialStep.Meet => $"Rejoins {InstructorName} ({InputActions.MoveKeys} ou clic, {InputActions.KeyOf(InputActions.Sprint)} pour courir), puis {InputActions.KeyOf(InputActions.Interact)}",
             TutorialStep.Spar => $"Approche d'un mannequin et combats-le ({InputActions.KeyOf(InputActions.Interact)})",
             TutorialStep.Report => $"Retourne voir {InstructorName}",
+            TutorialStep.TryWeapon => $"Essaie une arme du râtelier, devant la halle ({InputActions.KeyOf(InputActions.Interact)})",
+            TutorialStep.Craft => $"Ouvre tes métiers ({InputActions.KeyOf(InputActions.Trades)}) et fabrique un cataplasme",
             TutorialStep.Gather => "Cueille l'herbe vitale, à droite de la cour",
-            TutorialStep.Dress => $"Ouvre ton sac ({InputActions.KeyOf(InputActions.Bag)}) : porte la ceinture, puis accroches-y le bandage",
+            TutorialStep.Dress => $"Ouvre ton sac ({InputActions.KeyOf(InputActions.Bag)}) : porte la ceinture, puis accroches-y le bandage ou le cataplasme",
             TutorialStep.Graduate => $"{InstructorName} a quelque chose pour toi",
             _ => string.Empty,
         };
@@ -183,6 +249,11 @@ public partial class WorldController
             return new Offer($"parler à {InstructorName}", TalkToInstructor, ContourKind.Use, _instructor);
         }
 
+        if (_weaponRack is not null && _tutorial.HasPassed(TutorialStep.Report) && Flat2(_weaponRack.GlobalPosition - hero).Length() <= 2.4f)
+        {
+            return new Offer("essayer une arme", OpenRack, ContourKind.Use, _weaponRack);
+        }
+
         Node3D? dummy = _trainingDummies.Where(d => Flat2(d.GlobalPosition - hero).Length() <= 2.4f).OrderBy(d => Flat2(d.GlobalPosition - hero).Length()).FirstOrDefault();
         return _loadout.MainHand is not null && dummy is not null
             ? new Offer("s'entraîner au mannequin", SparWithDummy, ContourKind.Use, dummy)
@@ -210,11 +281,18 @@ public partial class WorldController
                 GiveStartingGear(wear: false);
                 Game.Instance.Audio.Play(Sfx.Equip);
                 Catalog.StartingGear.ToList().ForEach(i => _toasts.Show(i.Icon, i.Name));
-                text = "« Pas mal. Retiens ceci : personne ici ne t'enferme dans une voie. Tes cartes viennent des armes que tu portes ; change d'arme, change de style, mêle-les. Et on peut manier l'épée le matin et l'alambic le soir. Voilà ta tenue. Maintenant, cueille-moi cette herbe : un aventurier qui sait se soigner vit plus longtemps. »";
+                text = "« Pas mal. Retiens ceci : personne ici ne t'enferme dans une voie. Tes cartes viennent des armes que tu portes ; change d'arme, change de style, mêle-les. Et on peut manier l'épée le matin et l'alambic le soir. Voilà ta tenue. Et ne me crois pas sur parole : prends une arme au râtelier, là, à côté, et essaie-la. »";
                 TutorialDid(TutorialAction.Talked);
                 break;
+            case TutorialStep.TryWeapon:
+                text = "« Le râtelier, devant la halle. Bâton, hache, dague, arc : prends ce qui t'attire, et rends-le après. »";
+                break;
+            case TutorialStep.Craft:
+                StockCraftLesson();
+                text = $"« Deux brins d'herbe vitale, un peu de fibre : de quoi faire un cataplasme. Ouvre tes métiers avec {InputActions.KeyOf(InputActions.Trades)}. Celui-ci se prépare n'importe où ; pour d'autres, il faudra un feu ou un atelier. »";
+                break;
             case TutorialStep.Gather:
-                text = "« L'herbe vitale, à droite de la cour. C'est la seule plante que tu sauras reconnaître au début ; les autres viendront avec la pratique. »";
+                text = "« Un aventurier qui sait se soigner vit plus longtemps. L'herbe vitale, à droite de la cour. C'est la seule plante que tu sauras reconnaître au début ; les autres viendront avec la pratique. »";
                 break;
             case TutorialStep.Dress:
                 text = "« Ouvre ton sac et habille-toi. Accroche le bandage à ta ceinture : en combat, il devient une carte, à part de ta main. Une seule sacoche pour l'instant… une meilleure ceinture en offrira plus. »";
@@ -299,7 +377,7 @@ public partial class WorldController
 
     private void SkipTutorial()
     {
-        bool dressed = _tutorial.Step > TutorialStep.Report;
+        bool dressed = _tutorial.HasPassed(TutorialStep.Report);
         Graduate();
         if (!dressed)
         {
@@ -311,6 +389,57 @@ public partial class WorldController
         RefreshObjective();
         RefreshExplorationHud();
         SaveNow();
+    }
+
+    /// <summary>Choix d'une arme à essayer : elle est prêtée pour un combat, avec toutes ses cartes.</summary>
+    private void OpenRack()
+    {
+        StopWalking();
+        Hud.HideNotice();
+        _heroView.FaceTowards(_weaponRack!.GlobalPosition);
+        _choiceMenu.Open("Râtelier d'essai", "Chaque arme a ses propres cartes et sa façon de jouer. Laquelle essayer sur un mannequin ?", () =>
+            Catalog.TrialWeapons.Select(w => new MenuChoice(w.Name.ToUpper(System.Globalization.CultureInfo.CurrentCulture), () =>
+            {
+                TryWeapon(w);
+                return null;
+            }, true, w.Description)).ToList(), "banner_training");
+    }
+
+    private void TryWeapon(WeaponResource weapon)
+    {
+        if (_combat is not null)
+        {
+            return;
+        }
+
+        _ownLoadout = _loadout;
+        _trialWeapon = weapon;
+        _loadout = NewLoadout(new[] { weapon.Id }, weapon.Id, null);
+        ShowHeldItems();
+        SparWithDummy();
+        if (_combat is null)
+        {
+            ReturnTrialWeapon();
+            ShowHeldItems();
+            return;
+        }
+
+        _objective.Text = $"À l'essai : {weapon.Name}. {weapon.Description}";
+        _objective.Visible = true;
+    }
+
+    /// <summary>Le joueur retrouve son équipement ; dit si une arme était à l'essai.</summary>
+    private bool ReturnTrialWeapon()
+    {
+        if (_ownLoadout is null)
+        {
+            return false;
+        }
+
+        _loadout = _ownLoadout;
+        _ownLoadout = null;
+        _trialWeapon = null;
+        return true;
     }
 
     /// <summary>Un combat d'entraînement : le mannequin naît pour l'occasion et disparaît après.</summary>
@@ -337,6 +466,8 @@ public partial class WorldController
     private void EndSparring(CombatSession session, Combatant hero, Dictionary<Combatant, WorldMonster> dummies)
     {
         _sparring = false;
+        // Avant de recréer le héros : il reprend ses propres armes en main.
+        bool trial = ReturnTrialWeapon();
         foreach (WorldMonster dummy in dummies.Values)
         {
             dummy.View.QueueFree();
@@ -348,7 +479,7 @@ public partial class WorldController
         ReturnToWorld();
         if (session.Outcome == CombatOutcome.Victory)
         {
-            TutorialDid(TutorialAction.WonFight);
+            TutorialDid(trial ? TutorialAction.TriedWeapon : TutorialAction.WonFight);
         }
 
         RefreshObjective();

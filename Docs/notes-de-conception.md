@@ -445,7 +445,7 @@ Grandes lignes posées, détails à venir.
 
 ### 10.2 Centre de formation (23/12/2026, demandé par l'auteur)
 
-Une nouvelle partie commence devant la halle de formation. Hilda, maîtresse d'armes, enseigne en six étapes : parler, combattre un mannequin avec une épée de bois, entendre qu'aucune voie n'est imposée, cueillir une herbe, porter la ceinture et y accrocher un bandage, recevoir une vraie épée. On peut passer la formation. Le combat d'entraînement ne fatigue pas et ne rapporte rien.
+Une nouvelle partie commence devant la halle de formation. Hilda, maîtresse d'armes, enseigne en huit étapes : parler, combattre un mannequin avec une épée de bois, entendre qu'aucune voie n'est imposée, essayer une arme du râtelier (bâton, hache, dague ou arc, prêtée le temps d'un combat avec toutes ses cartes), cueillir une herbe, en fabriquer un cataplasme (Hilda complète les ingrédients), porter la ceinture et y accrocher un bandage, recevoir une vraie épée. On peut passer la formation. Le râtelier reste ouvert après la formation : on peut y essayer une arme avant de l'acheter. Le combat d'entraînement ne fatigue pas et ne rapporte rien.
 
 ### 10.3 La mort (23/12/2026, demandé par l'auteur)
 

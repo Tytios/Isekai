@@ -461,7 +461,7 @@ public partial class WorldController : Node3D
     /// <summary>Photographie de la partie, que le service de sauvegarde demande quand il en a besoin.</summary>
     private SaveGame CaptureSave() => new()
     {
-        Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _awaitingReturn ? (Village is not null ? _village : HexCoord.Zero) : _heroCell, _inventory, _purse.Gold, _loadout) with
+        Hero = SaveCodec.Capture(_progress, _heroHp, _stamina.Current, _awaitingReturn ? (Village is not null ? _village : HexCoord.Zero) : _heroCell, _inventory, _purse.Gold, _ownLoadout ?? _loadout) with
         {
             Training = _training.Learned.Order().ToList(),
             Worn = _outfit.Worn.ToDictionary(kv => kv.Key, kv => kv.Value),
@@ -653,6 +653,20 @@ public partial class WorldController : Node3D
         if (args.FirstOrDefault(a => a.StartsWith("--equip=", System.StringComparison.Ordinal)) is { } equip)
         {
             WearForTest(equip["--equip=".Length..].Split(','));
+        }
+
+        // « --rack » ouvre le râtelier de la formation ; « --rack=battle_axe » essaie cette arme.
+        if (args.FirstOrDefault(a => a == "--rack" || a.StartsWith("--rack=", System.StringComparison.Ordinal)) is { } rackArg)
+        {
+            _heroView.SnapTo(Grid.OnGround(Grid.CellToWorld(HexCoord.Zero) + RackOffset + new Vector3(0f, 0f, 1.6f)));
+            if (Catalog.TrialWeapons.FirstOrDefault(w => rackArg == $"--rack={w.Id}") is { } trial)
+            {
+                Callable.From(() => TryWeapon(trial)).CallDeferred();
+            }
+            else
+            {
+                Callable.From(OpenRack).CallDeferred();
+            }
         }
 
         // « --bag » : ouvre le sac (captures d'écran).
@@ -1262,7 +1276,9 @@ public partial class WorldController : Node3D
     private List<CardDefinition> HeroDeck(Dictionary<CardDefinition, CardResource> cardData)
     {
         var deck = new List<CardDefinition>();
-        foreach (string id in _progress.Deck)
+        // À l'essai, une arme se joue avec toutes ses cartes, sans toucher au deck du joueur.
+        IEnumerable<string> ids = _trialWeapon?.Cards.Select(c => c.Id) ?? _progress.Deck;
+        foreach (string id in ids)
         {
             if (_cardsById.TryGetValue(id, out CardResource? card))
             {
