@@ -460,6 +460,23 @@ L'expérience du combat est toujours perdue. Le joueur choisit ensuite où il se
 
 Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou moins, et il choisit d'aider 65 fois sur 100.
 
+### 10.4 Débuts des métiers, forge et maîtres (23/12/2026, demandé par l'auteur, à réaliser)
+
+- **Règle** : la plupart des premières recettes d'un métier se font **sans établi** ; les suivantes en demandent un. On ne forge pas une arme sans forge.
+- **Maîtres** : un maître n'accepte un élève qu'à partir d'un niveau minimum de métier.
+- **Problème actuel** : toutes les recettes du forgeron demandent l'atelier. Il n'a donc rien à pratiquer avant d'avoir une forge.
+- **Proposition de Claude (à valider)** : le forgeron débute par le travail **à froid**, sans feu : marteler de vieilles pièces en boucle de cuivre, tailler une pierre à aiguiser, redresser une lame tordue. Ce travail l'amène au niveau qu'exige le maître, qui ouvre la forge.
+
+### 10.5 Hall de guilde et tableau de quêtes (23/12/2026, demandé par l'auteur, à réaliser)
+
+- Les quêtes se prennent dans le **hall de la guilde**, sur le tableau. C'est là que le joueur se trouve **après le tutoriel**.
+- **Vue à la première personne** : on voit le tableau et sa propre main qui s'y promène. Chaque quête est un petit papier, que l'on **arrache** pour l'accepter.
+- Plusieurs quêtes par rang d'aventurier. Seules celles à **un rang d'écart** au plus du nôtre sont faisables.
+- **D'autres mains** prennent aussi des papiers : une quête part toutes les 30 secondes si le joueur ne réagit pas.
+- Il reste toujours **au moins une quête de chaque rang autour du nôtre**.
+- Le tableau se remplit de nouveau **chaque jour**.
+- Interprétations de Claude, à confirmer : « niveau d'aventurier » = rang de guilde ; un jour = un jour du jeu.
+
 ## 11. PNJ
 
 - Approche hybride :
