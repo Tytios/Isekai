@@ -141,7 +141,8 @@ def head(m, s):
     m.add(tuple(reversed(ids[0])), skin)
     m.add(ids[-1], skin)
     m.mirrored(lambda: eye(m, s, face))
-    m.mirrored(lambda: ear(m, s, face))
+    if not s.get("sans_oreilles"):  # cachées sous une capuche serrée
+        m.mirrored(lambda: ear(m, s, face))
     m.carved |= set(range(start, len(m.verts)))
     style, color = s["cheveux"]
     if style in HAIR:

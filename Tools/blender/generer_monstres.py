@@ -4,7 +4,7 @@ Usage : blender -b -P generer_monstres.py -- <Assets/Models> [dossier de rendus 
 
 Modèles originaux. Les bipèdes partagent le squelette et la bibliothèque d'animations des personnages,
 les quadrupèdes ceux du loup. Insectes et serpents ont leur propre squelette, animé dans betes_a_part.py.
-Les bêtes de l'ancien bestiaire (sanglier, limons, bandit…) restent dans Assets/Models, au chaud.
+Les espèces mises de côté (Data/Monsters/Anciens) sont faites ici aussi, d'après leurs portraits.
 """
 import math
 import os
@@ -19,9 +19,9 @@ from mathutils import Matrix, Vector  # noqa: E402
 import generer_personnages as people  # noqa: E402
 from atelier import Mesh, export, monotone, portrait_sheet  # noqa: E402
 from betes_a_part import ant, ant_rig, centipede, centipede_rig, naga, naga_rig, serpent, serpent_rig, spider, spider_rig  # noqa: E402
-from corps import (CHEST, HEAD, HIPS, SPINE, Face, arm, blend, breastplate, cloak, fur_collar, gauss, head, hood_up, leg, place_head, pouch,  # noqa: E402
+from corps import (CHEST, HEAD, HIPS, SPINE, Body, Face, arm, belt, blend, breastplate, cloak, fur_collar, gauss, head, hood_up, leg, pauldron, place_head, pouch,  # noqa: E402
                    quiver, sash, shell, skirt, tassets, torso)
-from generer_creatures import beast_legs, canine, canine_head, dress, load  # noqa: E402
+from generer_creatures import beast_legs, boar, canine, canine_head, dress, ember, load  # noqa: E402
 
 UPPER, LOWER = {"upperarm.l": 1}, {"lowerarm.l": 1}
 
@@ -449,9 +449,191 @@ def giant(m, body, s):
     on_head(m, s, crown)
 
 
-def golem():
-    """Golem de pierre : blocs taillés, joints de mousse, runes et cœur de mana."""
-    m, rng = Mesh(1), random.Random(21)
+# ------------------------------------------------------------------ espèces mises de côté, et bandit
+
+def bandit(m, body, s):
+    """Coupe-jarret : capuche grise, foulard rouge, lames en travers du torse."""
+    skirt(m, body, .96, .05, "anthracite", "cuir_sombre", folds=7, jag=.09)
+    shell(m, body, 1.27, 1.86, "cuir_sombre", .015, 1, None, 0, "bordeaux")
+    cloak(m, "anthracite", .74, "bordeaux", width=.25, folds=6, clasp="acier_sombre", jag=.12, room=.02)
+    hood_up(m, "anthracite", True, 1.42, True)
+    sash(m, body, "cuir")
+    sash(m, body, "cuir", 1.84, 1.28, False)
+    for k in range(3):
+        t = .34 + k * .13
+        p = body.at(-52 + 110 * t, 1.84 - .56 * t, .030)
+        m.spike(p, p + Vector((.012, -.004, -.085)), .010, "acier", CHEST)
+        m.ball(p + Vector((0, 0, .014)), (.008, .008, .012), "cuir_clair", CHEST, 6, 4)
+    pouch(m, body, -66, "cuir_clair")
+    pouch(m, body, 62, "cuir", .85)
+
+
+def goblin_hooded(m, body, s):
+    """Gobelin de base : capuche brune rapiécée d'où dépassent les oreilles."""
+    on_head(m, s, lambda: (hood_up(m, "cuir", True, 1.10, True), long_ears(m, s["peau"], .25, .045, True), tusks(m, .016)))
+    skirt(m, body, .98, .05, "cuir_sombre", "cuir_clair", folds=7, jag=.09)
+    shell(m, body, 1.27, 1.80, "cuir_clair", .014, .8, lambda z: 7 + 40 * max(0, z - 1.62), 0, "cuir_sombre")
+    sash(m, body, "corde", 1.80, 1.28, True, .016)
+    pouch(m, body, -58, "cuir_clair")
+    bone_trophy(m, body, 40, 1.18, .8, HIPS)
+
+
+def goblin_chief(m, body, s):
+    """Chef gobelin : couronne de fer tordu, col de fourrure, manteau rouge."""
+    def crown():
+        ring = [i / 20 * math.tau for i in range(20)]
+        m.grid([[Vector((math.sin(a) * r, .008 - math.cos(a) * r * 1.17, z)) for a in ring] for z, r in ((2.256, .099), (2.262, .106), (2.304, .107), (2.312, .100))], "rouille", HEAD)
+        for k in range(9):
+            a = k / 9 * math.tau
+            b, big = Vector((math.sin(a) * .103, .008 - math.cos(a) * .122, 2.296)), .115 if k == 0 else .085 if k % 2 else .060
+            out = Vector((math.sin(a), -math.cos(a), 0))
+            m.strand([b, b + out * .012 + Vector((0, 0, big * .5)), b + out * .034 + Vector((0, 0, big))], .021, .013, "os_sombre" if k % 2 else "rouille", HEAD, None, 5, None, lambda t: 1 - .92 * t)
+            m.ball(b + out * .005 + Vector((0, 0, -.012)), (.007, .007, .007), "os", HEAD, 6, 4)
+        long_ears(m, s["peau"], .20, .050, True)
+        tusks(m, .068)
+    on_head(m, s, crown)
+    tassets(m, body, .84, .08, "fourrure", "fourrure_claire", 8)
+    tassets(m, body, 1.00, .090, "rouille", "bordeaux", 6, .030, .5)
+    sash(m, body, "cuir_sombre", 1.82, 1.28, True, .032)
+    fur_collar(m, "fourrure", "fourrure_claire", .270, 1.90)
+    teeth_necklace(m, body, 7, "croc", 1.80)
+    for turn in (-34, 36):
+        bone_trophy(m, body, turn, 1.18, 1.1, HIPS)
+    cloak(m, "bordeaux", .62, "fourrure", width=.29, folds=6, clasp="os", jag=.10, room=.05)
+
+
+def goblin_elder(m, body, s):
+    """Vieux chaman : crête de cristaux violets, robe rouge en loques, grigris."""
+    def crest():
+        for k, (y, z, h) in enumerate(((-.090, 2.315, .10), (-.040, 2.352, .17), (.020, 2.355, .15), (.075, 2.325, .11))):
+            m.strand([(0, y, z), (0, y + .012, z + h * .45), (0, y + .045, z + h)], .016, .036, "violet_sombre" if k % 2 else "gelee_venin_claire", HEAD, lambda p: (0, -1, 0), 5, None, lambda t: (.8 + t if t < .35 else 1.15 * (1 - t) / .65) + .03)
+        for x in (-1, 1):
+            for z, h in ((2.285, .11), (2.235, .08), (2.120, .07)):
+                b = Vector((x * .086, .020, z))
+                m.strand([b, b + Vector((x * h * .45, .010, h * .35)), b + Vector((x * h * .8, .040, h * .9))], .014, .024, "gelee_venin_claire", HEAD, None, 5, None, lambda t: 1.05 - 1.0 * t)
+        long_ears(m, s["peau"], .25, .060, True)
+    on_head(m, s, crest)
+    skirt(m, body, .34, .13, "bordeaux", "violet_sombre", folds=8, jag=.16)
+    tassets(m, body, .92, .07, "fourrure", "fourrure_claire", 7)
+    fur_collar(m, "fourrure", "violet_sombre", .200, 1.875)
+    teeth_necklace(m, body, 9, "os", 1.78)
+    for turn, z in ((-36, 1.19), (0, 1.17), (38, 1.18)):
+        bone_trophy(m, body, turn, z, .95, HIPS)
+
+
+def glare(m, s, r):
+    """Regard qui brûle au fond des orbites, visible de loin."""
+    on_head(m, s, lambda: [m.ball((x * .037, -.088, 2.172), (r * 1.15, .012, r * .8), s["iris"], HEAD, 8, 5) for x in (-1, 1)])
+
+
+def shade(m, body, s):
+    """Ombre : crâne noir au fond d'une capuche, robe en lambeaux, fumée froide."""
+    skull(m, s)
+    glare(m, s, .0150)
+    hood_up(m, "anthracite", True, 1.16, True)
+    skirt(m, body, .16, .22, "anthracite", "violet_sombre", folds=9, jag=.30)
+    skirt(m, body, .62, .20, "violet_sombre", "ombre", folds=7, jag=.26, lift=.030)
+    skirt(m, body, .06, .15, "ombre", None, folds=7, jag=.26, lift=.004)
+    sash(m, body, "ombre", 1.86, 1.28, True, .040)
+    sash(m, body, "ombre", 1.84, 1.28, False, .030)
+    for x in (-1, 1):  # lambeaux qui pendent des épaules et des manches
+        for k in range(7):
+            b = Vector((x * (.150 + .012 * k), -.115 + .036 * k, 1.885 - .010 * abs(k - 3)))
+            m.strand([b, b + Vector((x * .050, 0, -.030)), b + Vector((x * .070, 0, -.16 - .05 * (k % 2)))], .034, .008, "violet_sombre" if k % 2 else "anthracite", CHEST, lambda p, s=x: (s, 0, .3), 5, None, lambda t: 1.1 - .85 * t)
+    cloak(m, "anthracite", .20, "violet_sombre", width=.29, folds=7, clasp="mana_violet", jag=.32, room=.10)
+    m.gem(body.at(0, 1.64, .036), .026, .014, .050, "mana_violet", CHEST, 6)
+    for x in (-1, 1):
+        for k in range(4):  # volutes qui montent des épaules
+            b = Vector((x * (.13 + k * .035), .06 + .02 * (k % 2), 1.90 - k * .01))
+            m.strand(curve([b, b + Vector((x * .05, .05, .08)), b + Vector((x * .02, .09, .16)), b + Vector((x * .08, .12, .24 + .05 * (k % 2)))], 6), .026, .016, "violet_sombre" if k % 2 else "ombre", CHEST, None, 5, None, lambda t: 1.05 - 1.0 * t)
+
+
+def skeleton(s, extra):
+    """Squelette complet : colonne, côtes, bassin, os longs, mains et pieds. Aucune chair dessous."""
+    m, body, bone = Mesh(2), Body(s), "os"
+    skull(m, s)
+    glare(m, s, .0135)
+    m.strand([(0, .046, z) for z in (1.20, 1.45, 1.70)] + [(0, .040, 1.88), (0, .020, 2.05)], .020, .016, "os_sombre", lambda p: HEAD if p.z > 1.96 else CHEST if p.z > 1.62 else body.weight(p.z), None, 6, None, lambda t: 1)
+    knob = lambda t: 1 + .55 * (abs(2 * t - 1) ** 5)  # os long : renflé aux deux bouts
+    front = lambda p: (0, -1, 0)
+    for k in range(15):
+        z = 1.235 + k * .058
+        w = HEAD if z > 1.93 else body.weight(z)
+        y = .050 - .022 * math.sin(min(k, 12) * .5) - .012 * max(0, k - 12)
+        m.ball((0, y, z), (.034, .030, .021), bone, w, 7, 4)
+        m.spike((0, y + .020, z), (0, y + .064, z - .022), .013, "os_sombre", w)
+    m.strand([(0, -.098, 1.815), (0, -.112, 1.70), (0, -.100, 1.575)], .024, .012, bone, CHEST, front, 6, None, lambda t: 1.1 - .5 * t)
+
+    def side():
+        for k in range(7):
+            z, rx = 1.830 - k * .056, (.105, .135, .152, .158, .154, .142, .122)[k]
+            end = (.018, -.100, z - .040) if k < 5 else (rx * .72, -.082, z - .060)
+            m.strand(curve([(.018, .058, z), (rx * .72, .070, z + .008), (rx, .000, z - .018), (rx * .66, -.082, z - .042), end], 9), .0125, .0095, bone, CHEST if z > 1.62 else blend(CHEST, SPINE, .5), None, 5, None, lambda t: 1)
+        m.strand([(.016, -.092, 1.848), (.100, -.075, 1.872), (.195, -.005, 1.876)], .013, .012, bone, CHEST, None, 6, None, knob)
+        m.solid([(.060, .075, 1.850), (.185, .040, 1.880), (.150, .070, 1.680), (.075, .082, 1.740), (.120, .096, 1.790)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (0, 3, 2, 1)], bone, CHEST)
+        # Bassin : aile iliaque, puis arc vers l'avant.
+        m.strand([(.020, .062, 1.175), (.092, .050, 1.245), (.142, .000, 1.215), (.118, -.062, 1.150)], .038, .016, bone, HIPS, lambda p: (p.x, p.y, 0), 6, None, lambda t: 1.1 - .45 * t)
+        m.strand([(.118, -.055, 1.155), (.070, -.078, 1.085), (.010, -.080, 1.095)], .018, .015, bone, HIPS, None, 6, None, lambda t: 1)
+        # Bras.
+        z, low, palm = 1.860, {"lowerarm.l": 1}, {"hand.l": 1}
+        m.ball((.212, .002, z), (.034, .034, .034), bone, UPPER, 8, 5)
+        m.strand([(.215, .002, z), (.330, .004, z), (.470, .010, z), (.592, .018, z)], .021, .021, bone, UPPER, None, 7, None, knob)
+        for dy, dz, k in ((.020, .010, 1), (-.016, -.010, .85)):
+            m.strand([(.618, .020 + dy * .8, z + dz * .6), (.780, .012 + dy * 1.25, z + dz), (.955, .004 + dy, z + dz * .5)], .0135 * k, .0135 * k, bone, LOWER, None, 6, None, knob)
+        m.ball((.975, .003, z), (.022, .034, .016), bone, palm, 7, 4)
+        for y, long in ((-.034, .92), (-.0115, 1.04), (.0110, 1.0), (.0325, .82)):
+            m.strand([(.985, y * .6, z), (1.060, y, z - .003)], .0095, .0090, bone, palm, None, 5, None, knob)
+            m.strand([(1.066, y, z - .004), (1.096, y, z - .014), (1.106, y * .96, z - .046 * long), (1.080, y * .92, z - .074 * long), (1.054, y * .90, z - .074 * long)], .0082, .0082, bone, palm, None, 5, None, lambda t: 1.1 + .22 * math.sin(t * math.pi * 6) - .35 * t)
+        m.strand([(.990, -.026, z - .002), (1.020, -.052, z - .020), (1.046, -.050, z - .046), (1.064, -.036, z - .060)], .0095, .0095, bone, palm, None, 5, None, lambda t: 1.1 - .35 * t)
+        # Jambe.
+        up, down, foot, toes = {"upperleg.l": 1}, {"lowerleg.l": 1}, {"foot.l": 1}, {"toes.l": 1}
+        m.ball((.098, .000, 1.120), (.036, .036, .036), bone, up, 8, 5)
+        m.strand([(.128, -.002, 1.120), (.112, -.012, .960), (.106, -.018, .800), (.105, -.018, .690)], .027, .027, bone, up, None, 8, None, knob)
+        m.ball((.105, -.058, .668), (.026, .016, .030), bone, blend(up, down, .5), 7, 4)
+        m.strand([(.100, -.006, .632), (.103, .012, .460), (.105, .040, .300), (.105, .048, .130)], .026, .026, bone, down, None, 8, None, knob)
+        m.strand([(.142, .010, .610), (.145, .030, .400), (.136, .052, .140)], .011, .011, bone, down, None, 5, None, knob)
+        m.ball((.105, .078, .055), (.030, .042, .046), bone, foot, 8, 5)
+        for i, dx in enumerate((-.034, -.016, .002, .019, .036)):
+            long = 1.06 - i * .07
+            m.strand([(.105 + dx * .5, .020, .082), (.105 + dx * .9, -.050, .052), (.105 + dx, -.105 * long, .024)], .0125, .0115, bone, foot, None, 5, None, knob)
+            m.strand([(.105 + dx, -.108 * long, .024), (.105 + dx * 1.1, -.142 * long, .026), (.105 + dx * 1.12, -.172 * long, .012)], .0115, .0100, bone, toes, None, 5, None, lambda t: 1.15 - .45 * t)
+    m.mirrored(side)
+    extra(m, body, s)
+    return m
+
+
+def skeleton_warrior(m, body, s):
+    def helm():
+        turns = [math.radians(a) for a in range(0, 360, 20)]
+        rows = [[Vector((math.sin(a) * rx, .010 - math.cos(a) * ry, z - .030 * gauss(math.pi - a, .9))) for a in turns] for z, rx, ry in ((2.222, .104, .122), (2.228, .112, .130), (2.256, .110, .128), (2.312, .100, .114), (2.360, .070, .082), (2.388, .024, .030))]
+        ids = m.grid(rows, lambda i, j: "rouille" if i < 2 else "acier_sombre", HEAD)
+        m.add(ids[-1], "acier_sombre")
+        m.strand([(0, -.124, 2.140), (0, -.132, 2.235), (0, -.108, 2.330), (0, -.030, 2.398), (0, .070, 2.375), (0, .134, 2.250)], .011, .014, "rouille", HEAD, lambda p: (p.x, p.y, p.z - 2.18), 6, None, lambda t: 1)
+        m.spike((0, -.015, 2.385), (0, .020, 2.485), .017, "rouille", HEAD)
+    on_head(m, s, helm)
+    pauldron(m, s, .95)
+    skirt(m, body, .78, .05, "bordeaux", "cuir_sombre", folds=7, jag=.22)
+    tassets(m, body, 1.02, .070, "cuir_sombre", "rouille", 6)
+    belt(m, body, s)
+    sash(m, body, "cuir_sombre", 1.84, 1.28, True, .026)
+    shell(m, body, 1.27, 1.46, "cuir_sombre", .006, .6, None, 0, "rouille")
+
+
+def skeleton_archer(m, body, s):
+    hood_up(m, "anthracite", True, 1.12)
+    cloak(m, "anthracite", .70, "cuir_sombre", width=.24, folds=6, clasp="rouille", jag=.24)
+    skirt(m, body, .90, .04, "vert_sombre", None, folds=7, jag=.18)
+    belt(m, body, s)
+    sash(m, body, "cuir_sombre", 1.84, 1.28, True, .024)
+    sash(m, body, "cuir", 1.84, 1.28, False, .018)
+    quiver(m, "os")
+    pouch(m, body, 60, "cuir")
+
+
+def golem(mossy=False):
+    """Golem de pierre : blocs taillés, joints de mousse, runes et cœur de mana.
+    mossy : l'ancien, plus clair, plus lourd de la tête, mangé par la mousse."""
+    m, rng = Mesh(1), random.Random(34 if mossy else 21)
     m.facets = True
 
     def rock(center, rx, ry, rz, w, mat="pierre", sides=9):
@@ -517,6 +699,19 @@ def golem():
         for k in range(3):
             rock((x - .085 + k * .085, -.190, .055), .045, .070, .055, {"toes.l": 1}, "pierre_claire", 7)
     m.mirrored(limbs)
+    if mossy:
+        for x in (-1, 1):  # dalles dressées de part et d'autre de la tête, épaules envahies
+            rock((x * .185, .010, 2.150), .062, .105, .165, HEAD, "pierre", 7)
+            rock((x * .070, -.165, 2.030), .040, .035, .040, HEAD, "pierre", 6)
+        rock((0, .000, 2.260), .130, .125, .060, HEAD, "pierre", 8)
+        for x, y, z, r, w in ((.20, -.03, 2.310, .055, HEAD), (-.17, .00, 2.315, .050, HEAD), (.05, -.05, 2.320, .070, HEAD), (.30, -.10, 2.070, .110, CHEST), (-.16, -.12, 2.060, .100, CHEST), (.20, -.255, 1.900, .070, CHEST), (-.27, -.225, 1.560, .070, CHEST), (.12, -.200, 1.290, .060, HIPS)):
+            m.gem((x, y, z), r, r * .8, r * .42, "mousse", w, 8)
+            for q in range(5):  # coussins qui débordent autour
+                a = q * 2.4 + x * 9
+                k = r * (.62 - .06 * q)
+                m.gem((x + math.cos(a) * r * .85, y + math.sin(a) * r * .7 - .01, z - .012 * q), k, k * .8, k * .55, "mousse", w, 6)
+        swap = {"pierre": "pierre_claire", "pierre_claire": "pierre"}
+        m.mats = [swap.get(n, n) for n in m.mats]
     return m
 
 
@@ -552,8 +747,24 @@ BIPEDS = {
     "yeti": person(peau="peau_yeti", torse="peau_yeti", torse_nu=True, carrure=1.62, muscle=1.3, gras=.25, tete=1.22, manches=("peau_yeti", "peau_yeti", None), pantalon="toison_ombre", griffes="os_sombre", pointure=1.35, iris="mana", sourcils="toison_ombre",
                    traits=dict(machoire=1.25, largeur=1.05, nez_largeur=2.2, nez_longueur=.55, nez_arete=.2, arcade=2.8, pommettes=1.4, levres=.8, colere=1.2, sourcil=1.8), tete_a_part=yeti_head, extra=yeti),
     "loup_garou": person(peau="loup_brun_clair", torse="loup_brun_clair", torse_nu=True, carrure=1.36, muscle=1.35, manches=("loup_brun_clair", "loup_brun_clair", None), pantalon="loup_brun", griffes="croc", pointure=1.25, pelage=None, tete_a_part=werewolf_head, extra=werewolf),
+    "bandit": person(peau="peau_claire", carrure=1.08, muscle=.6, torse="cuir_sombre", manches=("anthracite", "anthracite", "cuir_sombre"), pantalon="anthracite", bottes=("cuir_sombre", "cuir"), tige=.56, ceinture="cuir", boucle="acier_sombre", gants="cuir_sombre", mitaines=True,
+                     epaulieres=("cuir_sombre", "bordeaux"), rivet="acier", chapeau=True, cheveux=("plat", "cheveux_noirs"), iris="iris_bleu", masque="bordeaux", sans_oreilles=True, tete=.95, traits=dict( nez_largeur=1.3, arcade=1.7, sourcil=1.4, colere=1.6), extra=bandit),
+    "gobelin": person(**dict(GOBLIN, carrure=.84, muscle=.25), peau="peau_gobelin", manches=("peau_gobelin", "peau_gobelin", "cuir_sombre"), pantalon="cuir_sombre", bottes=("cuir", "cuir_clair"), tige=.40, ceinture="corde", boucle="os", sourcils="nuit", extra=goblin_hooded),
+    "chef_gobelin": person(**dict(GOBLIN, carrure=1.30, muscle=1.15, gras=.20, tete=1.44, large=1.20, iris="lave_claire", traits=dict(GOBLIN["traits"], machoire=1.22, nez_longueur=1.3, nez_largeur=2.0, arcade=2.6, levres=.9, colere=2)), peau="peau_gobelin_sombre", torse="peau_gobelin_sombre", torse_nu=True,
+                           manches=("peau_gobelin_sombre", "peau_gobelin_sombre", "rouille"), lames="acier_sombre", pantalon="cuir_sombre", bottes=("fourrure", "rouille"), tige=.50, ceinture="cuir_sombre", boucle="os", epaulieres=("rouille", "acier_sombre"), rivet="os", pointes="os", sourcils="nuit", extra=goblin_chief),
+    "gobelin_chaman": person(**dict(GOBLIN, carrure=.80, muscle=.05, age=1.5, iris="mana_violet", traits=dict(GOBLIN["traits"], nez_longueur=2.3, menton=2.1, machoire=.88, pommettes=2.2)), peau="peau_gobelin_sombre", torse="peau_gobelin_sombre", torse_nu=True, manches=("peau_gobelin_sombre", "peau_gobelin_sombre", "os_sombre"),
+                             pantalon="violet_sombre", ceinture="os_sombre", boucle="os", sourcils="cheveux_gris", extra=goblin_elder),
+    "spectre": person(peau="ombre", torse="anthracite", carrure=.98, muscle=0, manches=("anthracite", "anthracite", None), ampleur=.075, ourlet="violet_sombre", pantalon="ombre", bottes=("ombre", "ombre"), tige=.40, ceinture="violet_sombre", boucle="mana_violet", iris="mana_violet", griffes="mana_violet", tete=1.06,
+                      tete_a_part=lambda m, s: None, extra=shade),
     "geant_faille": person(peau="peau_geant", torse="peau_geant", torse_nu=True, carrure=1.66, muscle=1.45, tete=.98, manches=("peau_geant", "peau_geant", "or"), lames="cuir_sombre", pantalon="violet_sombre", ceinture="cuir_sombre", boucle="mana_violet", iris="mana_violet", griffes="pierre", pointure=1.2,
                            traits=dict(machoire=1.28, largeur=1.0, nez_largeur=1.5, nez_longueur=1.0, nez_arete=1.8, arcade=2.8, pommettes=1.8, colere=1.6, sourcil=1.6), cheveux=("aucune", "pierre"), extra=giant),
+}
+
+
+BONES = dict(peau="os", iris="mana", tete=1.06, carrure=.92, muscle=0, torse="os", pantalon="os", manches=("os", "os", None), ceinture="cuir_sombre", boucle="rouille", epaulieres=("rouille", "acier_sombre"), rivet="acier")
+OTHERS = {  # corps qui ne partent pas d'un être de chair
+    "golem_pierre": golem, "golem": lambda: golem(True),
+    "squelette_guerrier": lambda: skeleton(person(**BONES), skeleton_warrior), "squelette_archer": lambda: skeleton(person(**BONES), skeleton_archer),
 }
 
 
@@ -717,6 +928,7 @@ def monotone_z(y):
 BEASTS = {  # nom : (squelette, maillage, clips repos / marche / attaque / mort, largeur du rendu, hauteur visée)
     "loup_croc_de_fer": ("loup", iron_wolf, 5.8, 1.4), "traqueur_griffe_lame": ("loup", blade_stalker, 5.8, 1.3), "molosse_ombre": ("loup", shadow_hound, 5.8, 1.4), "chacal_failles": ("loup", rift_jackal, 5.8, 1.5),
     "molosse_trois_tetes": ("loup", three_heads, 6.4, 1.5), "ours_glace": ("loup", ice_bear, 6.0, 1.4), "dragon_ancien": ("loup", dragon, 7.6, 2.1),
+    "sanglier": ("loup", boar, 5.4, 1.3), "limon_braise": ("slime", ember, 3.4, .9), "araignee": (spider_rig, lambda: spider(True), 4.6, .7),
     "tisseuse": (spider_rig, spider, 4.6, .7), "fourmi_soldat": (ant_rig, lambda: ant(False), 4.8, .8), "reine_fourmi": (ant_rig, lambda: ant(True), 6.4, 1.2),
     "serpent_venin": (serpent_rig, serpent, 5.0, .9), "scolopendre": (centipede_rig, centipede, 5.6, .7), "naga": (naga_rig, naga, 5.0, 1.2),
 }
@@ -728,13 +940,13 @@ def main():
     wanted = lambda name: not only or name in only
     characters, creatures = (os.path.join(models, "Generated", d) for d in ("characters", "creatures"))
 
-    names = [n for n in [*BIPEDS, "golem_pierre"] if wanted(n)]
+    names = [n for n in [*BIPEDS, *OTHERS] if wanted(n)]
     if names:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         armature, actions, ratio = people.import_rig(models)
         bodies = []
         for name in names:
-            mesh = golem() if name == "golem_pierre" else biped(name, armature)
+            mesh = OTHERS[name]() if name in OTHERS else biped(name, armature)
             obj = mesh.finish(name.capitalize(), armature)
             export(os.path.join(characters, name + ".glb"), [armature, obj])
             print(f"MONSTRE : {name}.glb ({mesh.triangles} triangles)")
@@ -750,13 +962,14 @@ def main():
     for name, (rig, body, size, center) in BEASTS.items():
         if not wanted(name):
             continue
-        armature = load("loup.glb") if rig == "loup" else rig()
+        armature = load(rig + ".glb") if isinstance(rig, str) else rig()
         mesh = body()
         obj = dress(armature, mesh, name.capitalize())
         export(os.path.join(creatures, name + ".glb"), [armature, obj], True)
         print(f"MONSTRE : {name}.glb ({mesh.triangles} triangles)")
         if renders:
-            portrait_sheet(armature, renders, [(f"{name}_tete", "Idle", .3, 38, size, center), (f"{name}_face", "Walk", .3, 100, size, center), (f"{name}_dos", "Attack", .45, 30, size, center)])
+            blob = "CharacterArmature|" if rig == "slime" else ""
+            portrait_sheet(armature, renders, [(f"{name}_tete", blob + "Idle", .3, 38, size, center), (f"{name}_face", blob + "Walk", .3, 100, size, center), (f"{name}_dos", blob + ("Bite_Front" if blob else "Attack"), .45, 30, size, center)])
 
 
 if __name__ == "__main__":

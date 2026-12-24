@@ -194,6 +194,9 @@ S'en inspirer, ne jamais recopier ces deux personnages.
   - modelé puis taillé par `facet` : corps, vêtements, bêtes. Arête franche dès que deux plans tournent de plus de `PLANE` degrés.
   - `peel` retire les couches cachées sous un vêtement ; sans cela, elles le percent une fois taillées.
 - **Cheveux** : quelques grosses masses, pas des fils. Sous un chapeau : `chapeau=True`. **Lèvres et contour des yeux** : colorés.
+- **Espèces mises de côté** (`Data/Monsters/Anciens/`) : au même niveau que les autres, d'après leurs portraits (gobelins à capuche,
+  à couronne et à crête, spectre, deux squelettes, golem moussu, sanglier, araignée des bois, limon de braise). Le bandit aussi.
+  Pour les voir en jeu : `--parade=shade,boar,bandit`.
 - **Personnages** (`generer_personnages.py`, `corps.py`) : 51, de 10 000 à 20 000 triangles ; gros, minces, costauds, jeunes et vieux.
 - **Héros** (`heros_1`, `heros_2`) : deux corps, treize coiffures, cinq barbes, quatre cicatrices, cinq formes à doser.
 - **Monstres et bêtes** (`generer_monstres.py`, `generer_creatures.py`, `betes_a_part.py`) : 900 à 25 000 triangles.

@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from mathutils import Matrix, Vector
 
-from atelier import Mesh, export, portrait_sheet
+from atelier import Mesh, export, monotone, portrait_sheet
 
 
 def load(source):
@@ -264,6 +264,56 @@ def bear(shades=("ours", "ours_clair", "mana")):
     return m
 
 
+def boar():
+    """Sanglier : tout en épaules, crête de soies, groin et défenses."""
+    m, rng, fur, light, h = Mesh(2), random.Random(6), "sanglier", "sanglier_clair", B("Head")
+    m.loft([(1.12, .16, .22, 0, 1.56, B("Back")), (.94, .40, .46, 0, 1.46, B("Back")), (.52, .50, .58, 0, 1.42, B("Back")), (.10, .52, .62, 0, 1.42, B("Back", "Torso")),
+            (-.28, .56, .70, 0, 1.47, B("Torso", "Torso2")), (-.68, .58, .78, 0, 1.54, B("Torso2")), (-1.02, .50, .70, 0, 1.56, B("Torso2", "Torso3")), (-1.24, .38, .52, 0, 1.60, B("Torso3", "Neck1"))], fur, axis="y", sides=11)
+    m.loft([(-1.12, .38, .50, 0, 1.62, B("Neck1")), (-1.40, .34, .44, 0, 1.66, B("Neck2", "Neck3")), (-1.62, .29, .36, 0, 1.68, B("Head", "Neck3")), (-1.86, .235, .27, 0, 1.64, h), (-2.10, .165, .185, 0, 1.55, h),
+            (-2.36, .136, .142, 0, 1.46, h), (-2.52, .124, .124, 0, 1.42, h), (-2.58, .134, .130, 0, 1.41, h)], fur, axis="y", sides=10, square=.92)
+    m.loft([(-2.57, .128, .124, 0, 1.41, h), (-2.625, .134, .128, 0, 1.41, h), (-2.650, .114, .108, 0, 1.41, h)], "peau_halee", axis="y", sides=10)
+    m.loft([(-1.90, .150, .060, 0, 1.42, h), (-2.20, .100, .046, 0, 1.345, h), (-2.46, .070, .034, 0, 1.320, h)], light, axis="y", sides=8)
+    m.loft([(-1.98, .120, .030, 0, 1.445, h), (-2.48, .070, .020, 0, 1.350, h)], "bouche", axis="y", sides=6)
+    for x in (-1, 1):
+        m.ball((x * .042, -2.652, 1.420), (.021, .012, .030), "nuit", h, 7, 4)
+        # Défense recourbée, et la petite qui l'affûte.
+        m.strand([(x * .090, -2.34, 1.385), (x * .165, -2.42, 1.400), (x * .205, -2.46, 1.500), (x * .180, -2.45, 1.640)], .036, .034, "croc", h, None, 7, None, lambda t: 1.1 - .98 * t ** 1.3)
+        m.spike((x * .100, -2.20, 1.400), (x * .160, -2.26, 1.530), .024, "croc", h)
+        m.strand([(x * .080, -2.44, 1.375), (x * .118, -2.30, 1.385), (x * .150, -2.10, 1.420), (x * .190, -1.94, 1.470)], .030, .024, fur, h, lambda p, s=x: (s, 0, .2), 6)
+        m.ball((x * .160, -1.985, 1.715), (.030, .036, .026), "nuit", h, 9, 6)
+        m.ball((x * .171, -1.998, 1.717), (.021, .028, .018), "braise", h, 9, 6)
+        m.strand([(x * .085, -2.10, 1.725), (x * .160, -2.01, 1.768), (x * .215, -1.88, 1.785)], .046, .032, fur, h, lambda p: (0, -.4, 1), 6)
+        ear, rows = B("Ear4.L" if x > 0 else "Ear4.R", "Head"), []
+        for i in range(6):
+            t = i / 5
+            c, half = Vector((x * (.165 + .135 * t), -1.62 - .05 * t, 1.93 + .30 * t)), .095 * math.sin(min(1, t * 1.4 + .40) * math.pi / 2) * (1 - t ** 2.2) + .004
+            rows.append([c + Vector((u * half * x, v * half, 0)) for u, v in ((-1, -.1), (0, .28), (1, -.06), (.72, .62), (0, .85), (-.72, .6))])
+        ids = m.grid(rows, lambda i, j: "peau_halee" if j in (0, 1) else fur, ear, True)
+        m.add(ids[-1], fur)
+        for q in range(9):  # favoris
+            a = Vector((x * (.235 + .012 * (q % 3)), -1.80 + (q % 3) * .12, 1.72 - (q // 3) * .14))
+            m.strand([a, a + Vector((x * .060, .10, -.06)), a + Vector((x * .070, .26, -.20))], .085, .028, light if q % 3 == 0 else fur, B("Head", "Neck3"), lambda p, s=x: (s, 0, 0), 6)
+    top = lambda y: monotone([-1.70, -1.24, -.68, -.28, .10, .52, .94, 1.12], [2.00, 2.12, 2.31, 2.16, 2.03, 1.99, 1.91, 1.77], y)
+    for k in range(24):  # crête de soies, de la nuque à la croupe
+        y = -1.72 + k * .115
+        w = B("Head", "Neck3") if y < -1.45 else B("Neck1", "Neck2") if y < -1.1 else B("Torso2", "Torso3") if y < -.5 else B("Torso", "Torso2") if y < .1 else B("Back")
+        high = .30 * (1 - .55 * max(0, (y + .3) / 1.4))
+        for x in ((-.045, .045) if k % 2 else (0,)):
+            m.strand([(x, y, top(y) - .05), (x * 1.5, y + .05, top(y) + high * .55), (x * 1.8, y + .17, top(y) + high)], .034, .062, light if k % 3 == 0 else fur, w, lambda p: (1, 0, 0), 5, None, lambda t: 1.1 - 1.02 * t)
+    for k in range(15):  # poil couché sur les flancs
+        y = -1.14 + k * .135
+        w = B("Torso3") if y < -.95 else B("Torso2") if y < -.35 else B("Torso") if y < .15 else B("Back")
+        rx, rz, cz = (monotone([-1.24, -.68, -.28, .52, 1.12], v, y) for v in ([.38, .58, .56, .50, .16], [.52, .78, .70, .58, .22], [1.60, 1.54, 1.47, 1.42, 1.56]))
+        for q in (-4, -3, -2, 2, 3, 4):
+            a = math.radians(90 + q * 21 + rng.uniform(-6, 6))
+            out = Vector((math.cos(a), 0, math.sin(a)))
+            b = Vector((out.x * rx * .95, y, cz + out.z * rz * .95))
+            m.strand([b, b + out * .040 + Vector((0, .15, -.04)), b + out * .012 + Vector((0, .36, -.13))], .125, .030, light if (k * 5 + q * 3) % 11 == 0 else fur, w, lambda p, o=out: o, 6)
+    beast_legs(m, fur, light, 1.18, False)
+    m.strand([(0, 1.06, 1.68), (.02, 1.24, 1.62), (.03, 1.30, 1.42), (.02, 1.27, 1.26)], .030, .030, fur, B("Tail1"), None, 6, None, lambda t: 1 if t < .7 else 1.6 - 1.2 * (t - .7) / .3)
+    return m
+
+
 # ------------------------------------------------------------------ cerf de brume
 
 def stag():
@@ -280,13 +330,24 @@ def stag():
     m.loft([(-1.12, .100, .055, 0, 2.02, b("Torso3")), (-1.18, .085, .050, 0, 1.86, b("Torso3")), (-1.06, .10, .055, 0, 1.70, b("Torso2", "Torso3"))], light, axis="y", sides=6)
     for x in (-1, 1):
         ear = ".L" if x > 0 else ".R"
-        m.poly([(x * .098, -1.735, 3.020), (x * .128, -1.635, 3.050), (x * .128, -1.630, 2.995), (x * .108, -1.715, 2.985)], glow, b("Head"))
-        tip = (x * .44, -1.42, 3.20)
-        m.solid([(x * .10, -1.50, 3.10), (x * .13, -1.52, 2.98), (x * .10, -1.40, 3.02), (x * .27, -1.50, 3.05), tip], [(0, 1, 3), (0, 3, 4), (1, 4, 3), (1, 2, 4), (2, 0, 4), (0, 2, 1)], fur, b("Head"))
-        # Bois : deux branches de cristal, chacune avec un andouiller.
-        m.spike((x * .060, -1.50, 3.10), (x * .20, -1.34, 3.62), .034, glow, b("Head"), sides=5)
-        m.spike((x * .125, -1.425, 3.34), (x * .36, -1.52, 3.66), .022, glow, b("Head"), sides=5)
-        m.spike((x * .085, -1.47, 3.20), (x * .13, -1.70, 3.40), .018, glow, b("Head"), sides=5)
+        m.ball((x * .118, -1.690, 3.025), (.024, .038, .026), "nuit", b("Head"), 9, 6)
+        m.ball((x * .126, -1.698, 3.028), (.018, .029, .019), glow, b("Head"), 9, 6)
+        m.strand([(x * .055, -1.790, 3.030), (x * .118, -1.700, 3.066), (x * .140, -1.590, 3.070)], .026, .018, fur, b("Head"), lambda p: (0, 0, 1), 6)
+        m.ball((x * .022, -2.142, 2.852), (.009, .008, .010), "nuit", b("Head"), 6, 4)
+        rows = []
+        for i in range(6):  # oreille en feuille, creuse et claire dedans
+            t = i / 5
+            c = Vector((x * (.115 + .300 * t), -1.480 + .050 * t, 3.045 + .120 * t + .030 * math.sin(t * math.pi)))
+            half = .068 * math.sin(min(1, t * 1.7 + .32) * math.pi / 2) * (1 - t ** 2.4) + .003
+            rows.append([c + Vector((0, v * half, u * half)) for u, v in ((1, -.15), (0, .20), (-1, -.15), (-.7, .55), (0, .80), (.7, .55))])
+        m.add(m.grid(rows, lambda i, j: light if j in (0, 1) else fur, b("Head"), True)[-1], fur)
+        # Bois de cristal : une perche courbe, quatre andouillers.
+        beam = [Vector(p) for p in ((x * .060, -1.500, 3.090), (x * .150, -1.430, 3.270), (x * .290, -1.330, 3.460), (x * .360, -1.340, 3.680), (x * .300, -1.440, 3.880))]
+        m.strand(beam, .036, .036, glow, b("Head"), None, 6, None, lambda t: 1.15 - 1.02 * t)
+        for at, tip, r in ((.35, (.110, -1.720, 3.360), .022), (1.25, (.200, -1.600, 3.620), .024), (2.1, (.480, -1.420, 3.700), .022), (2.9, (.450, -1.260, 3.900), .019)):
+            root = beam[int(at)].lerp(beam[int(at) + 1], at % 1)
+            tip = Vector((x * tip[0], tip[1], tip[2]))
+            m.strand([root, root.lerp(tip, .5) + Vector((x * .02, 0, -.03)), tip], r, r, glow, b("Head"), None, 5, None, lambda t: 1.1 - 1.0 * t)
         # Taches de lumière sur les flancs.
         for k, (y, z) in enumerate(((.62, 2.04), (.40, 1.95), (.20, 2.05), (-.02, 1.94), (-.24, 2.04), (-.46, 1.95))):
             r = (.225 if z > 2 else .250) if y > .3 else (.200 if z > 2 else .225)
@@ -303,6 +364,22 @@ def stag():
                 (.24, .046, .052, .33, 1.03, b("BackLowerLeg.L", "IKBackLeg.L")), (.13, .044, .050, .33, 1.01, bp)], fur, sides=6)
         m.loft([(.14, .050, .058, .33, 1.00, bp), (.07, .056, .078, .33, .96, bp), (.0, .060, .090, .33, .94, {"FFB.L": 1})], "nuit", sides=6)
     m.mirrored(legs)
+    # Pelage : jabot clair sous l'encolure, mèches le long du cou et de l'échine.
+    neck = lambda t: (monotone([0, .28, .60, 1], [-.98, -1.16, -1.33, -1.50], t), 1.95 + t * .95, monotone([0, .28, .60, 1], [.235, .185, .142, .10], t))
+    for ring in range(8):
+        t = .04 + ring * .115
+        y, z, wide = neck(t)
+        w = b("Torso3") if t < .2 else b("Neck1", "Neck2") if t < .55 else b("Neck3")
+        for i in range(9):
+            a = math.radians(-100 + i * 25 + 12 * (ring % 2))
+            out = Vector((math.sin(a) * .72, -math.cos(a), 0))
+            at = Vector((0, y, z)) + out * wide * .98
+            long = (.34 - .16 * t) * (1.15 if abs(a) < .8 else .75)
+            m.strand([at, at + out * .035 + Vector((0, 0, -long * .45)), at + out * .012 + Vector((0, .02, -long))], .064, .020, light if abs(a) < .8 else fur, w, lambda p, o=out: o, 5)
+    for k in range(13):
+        y = -.92 + k * .15
+        z = monotone([-.95, -.62, -.25, .12, .52, .86], [2.27, 2.21, 2.14, 2.13, 2.19, 2.13], y)
+        m.strand([(0, y, z - .02), (0, y + .09, z + .022), (0, y + .22, z - .004)], .060, .022, light if k % 3 == 1 else fur, b("Torso2") if y < -.35 else b("Torso") if y < .2 else b("Back"), lambda p: (0, 0, 1), 5)
     # Queue courte, dessous clair.
     m.spike((0, .94, 1.99), (0, 1.26, 1.80), .085, fur, b("Tail1"), sides=5)
     m.spike((0, .98, 1.93), (0, 1.22, 1.74), .055, light, b("Tail1"), sides=5)
@@ -378,19 +455,22 @@ def horse():
 
 # ------------------------------------------------------------------ slime
 
+def jelly(p):
+    """Poids de la gelée : du sol (Body, fixe) au sommet (Head3, le plus mobile)."""
+    levels = [(0.0, "Body"), (.47, "Head"), (.99, "Head2"), (1.45, "Head3")]
+    for (z0, low), (z1, high) in zip(levels, levels[1:]):
+        if p.z <= z1:
+            t = min(max((p.z - z0) / (z1 - z0), 0), 1)
+            return {low: 1 - t, high: t}
+    return {"Head3": 1}
+
+
 def slime(venom, shades=None):
     m, rng = Mesh(2), random.Random(8 if venom else 5)
     shell, bright, glow = ("gelee_venin", "gelee_venin_claire", "poison") if venom else ("gelee", "gelee_claire", "seve")
     shell, bright, glow = shades or (shell, bright, glow)
 
-    def weight(p):
-        # Du sol (Body, fixe) au sommet (Head3, le plus mobile).
-        levels = [(0.0, "Body"), (.47, "Head"), (.99, "Head2"), (1.45, "Head3")]
-        for (z0, low), (z1, high) in zip(levels, levels[1:]):
-            if p.z <= z1:
-                t = min(max((p.z - z0) / (z1 - z0), 0), 1)
-                return {low: 1 - t, high: t}
-        return {"Head3": 1}
+    weight = jelly
 
     # Goutte de gelée : base étalée et irrégulière, dôme à facettes. Le noyau de cristal se voit au travers.
     rings = [(0.0, .98), (.10, 1.06), (.38, 1.00), (.75, .88), (1.12, .68), (1.42, .42), (1.60, .16)]
@@ -450,6 +530,29 @@ def slime(venom, shades=None):
             c, s = math.cos(a), math.sin(a)
             m.spike((c * .55, s * .52, 1.14), (c * .98, s * .94, 1.62), .13, bright, weight, sides=5)
         m.spike((0, 0, 1.50), (0, .05, 2.10), .15, bright, weight, sides=5)
+    return m
+
+
+def ember():
+    """Limon de braise : lave épaisse sous des plaques de croûte refroidie."""
+    m = slime(False, ("magma", "lave_claire", "lave_claire"))
+    rng = random.Random(14)
+    radius = lambda z: monotone([0, .10, .38, .75, 1.12, 1.42, 1.60], [.98, 1.06, 1.00, .88, .68, .42, .16], z)
+    for a, z, wide, tall in ((40, 1.18, 30, .30), (95, .72, 26, .34), (150, 1.22, 34, .28), (205, .62, 28, .32), (250, 1.12, 30, .30), (320, .95, 24, .30), (15, .50, 22, .24), (180, .26, 26, .18), (120, .24, 24, .18), (350, 1.38, 30, .16)):
+        if 238 < a < 302 and z < .95:
+            continue
+        rim, count = [], 7
+        for i in range(count):  # une dalle bombée, posée sur la lave
+            t = i / count * math.tau
+            q, h = math.radians(a + math.cos(t) * wide * rng.uniform(.78, 1.05)), max(.04, min(1.56, z + math.sin(t) * tall * rng.uniform(.78, 1.05)))
+            rim.append((q, h))
+        ids = [[m.vert((math.cos(q) * (radius(h) + d), math.sin(q) * (radius(h) + d) * .95, h + e), jelly) for q, h in rim] for d, e in ((-.05, 0), (.075, .01))]
+        c = math.radians(a)
+        top = m.vert((math.cos(c) * (radius(z) + .15), math.sin(c) * (radius(z) + .15) * .95, z + .05), jelly)
+        for i in range(count):
+            j = (i + 1) % count
+            m.add((ids[0][i], ids[0][j], ids[1][j], ids[1][i]), "nuit")
+            m.add((ids[1][i], ids[1][j], top), "croute")
     return m
 
 

@@ -1100,7 +1100,8 @@ public partial class WorldController : Node3D
             string[] names = parade["--parade=".Length..].Split(',');
             for (int i = 0; i < names.Length; i++)
             {
-                if (Species.FirstOrDefault(m => m.Id == names[i]) is not { } species)
+                string aside = $"res://Data/Monsters/Anciens/{names[i]}.tres"; // les espèces mises de côté se contrôlent aussi
+                if ((Species.FirstOrDefault(m => m.Id == names[i]) ?? (ResourceLoader.Exists(aside) ? GD.Load<MonsterResource>(aside) : null)) is not { } species)
                 {
                     continue;
                 }

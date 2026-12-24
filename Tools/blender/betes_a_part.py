@@ -159,8 +159,9 @@ def insect_legs(m, legs, shell, joint, r=.085, spines=True, hair=False):
         m.mirrored(one)
 
 
-def spider():
-    """Tisseuse géante : abdomen marbré au sablier lumineux, huit yeux, crochets en faucille."""
+def spider(woods=False):
+    """Tisseuse géante : abdomen marbré au sablier lumineux, huit yeux, crochets en faucille.
+    woods : l'araignée des bois, plus sombre et bien plus velue, sans sablier."""
     m, dark, light, glow, rng = Mesh(2), "araignee", "araignee_claire", "mana_violet", random.Random(2)
     body, belly, face, fangs = {"body": 1}, {"abdomen": 1}, {"skull": 1}, {"fangs": 1}
     m.loft([(.30, .10, .09, 0, .66, body), (.14, .25, .18, 0, .67, body), (-.12, .33, .23, 0, .68, body), (-.36, .28, .20, 0, .67, body), (-.52, .20, .16, 0, .66, body)], dark, axis="y", sides=11)
@@ -171,10 +172,12 @@ def spider():
             m.strand([(x * .03, -.10, .915), (x * (.10 + k * .03), -.06 - .10 * (k - 2), .885), (x * (.20 + k * .012), -.06 - .13 * (k - 2), .815)], .018, .010, light, body, None, 5)
     # Sablier et chevrons lumineux sur le dos.
     top = lambda y: monotone([.34, .56, .84, 1.12, 1.36], [1.00, 1.27, 1.415, 1.345, 1.115], y)
-    for y, w, mat in ((.52, .10, light), (.66, .17, glow), (.82, .06, glow), (.98, .17, glow), (1.14, .12, light), (1.27, .08, light)):
+    marks = ((.52, .12, light), (.70, .18, light), (.90, .10, glow), (1.08, .16, light), (1.24, .10, light)) if woods else ((.52, .10, light), (.66, .17, glow), (.82, .06, glow), (.98, .17, glow), (1.14, .12, light), (1.27, .08, light))
+    for y, w, mat in marks:
         for x in (-1, 1):
             m.strand([(0, y - .035, top(y - .035) + .004), (x * w * .5, y, top(y) - w * w * .28 + .004), (x * w, y + .05, top(y + .05) - w * w * 1.05 + .004)], .034, .016, mat, belly, None, 6, None, lambda t: 1.1 - .75 * t)
-    for i in range(110):  # poils drus
+    thick = 2.1 if woods else 1
+    for i in range(150 if woods else 110):  # poils drus
         a, y = i * 2.399, .42 + (i % 22) * .043
         rx, rz = (monotone([.34, .56, .84, 1.12, 1.36], v, y) for v in ([.26, .44, .52, .45, .26], [.24, .40, .47, .41, .24]))
         cz = monotone([.34, .56, .84, 1.12, 1.36], [.77, .88, .95, .94, .88], y)
@@ -182,7 +185,7 @@ def spider():
         if out.z > .82:
             continue
         b = Vector((out.x * rx * .97, y, cz + out.z * rz * .97))
-        m.strand([b, b + out * .05 + Vector((0, .04, 0)), b + out * .085 + Vector((0, .12, 0))], .016, .010, light if rng.random() < .4 else dark, belly, None, 4)
+        m.strand([b, b + out * .05 * thick ** .5 + Vector((0, .04, 0)), b + out * .085 * thick ** .5 + Vector((0, .12 * thick ** .5, 0))], .016 * thick, .010 * thick, light if rng.random() < .4 else dark, belly, None, 4)
     for x, z, r in ((.048, .760, .046), (.125, .755, .034), (.060, .680, .026), (.150, .695, .022)):
         for side in (-1, 1):
             y = -.775 + abs(x) * .75 + (.02 if z > .73 else -.015)
