@@ -1,0 +1,155 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="1_villager"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="3_schedule"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="4_line"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/ysane.glb" id="5_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="6_anim_general"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("5_model")
+Scale = 0.73
+AnimationSources = [ExtResource("6_anim_general")]
+IdleAnimation = "Idle_Clasped"
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Thinking")
+WalkAnimation = "Gait_Stroll"
+WalkPace = 1.28
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3_schedule")
+FromHour = 0
+Activity = "dort enfin"
+Place = "home"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("3_schedule")
+FromHour = 6
+Activity = "arrose ses simples devant la maison"
+Place = "family"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("3_schedule")
+FromHour = 10
+Activity = "corrige les prix d’Odric à voix haute"
+Place = "market"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("3_schedule")
+FromHour = 12
+Activity = "sert la soupe"
+Place = "family"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("3_schedule")
+FromHour = 15
+Activity = "tire de l’eau et des nouvelles au puits"
+Place = "well"
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("3_schedule")
+FromHour = 17
+Activity = "surveille la route en faisant semblant de coudre"
+Place = "family"
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("3_schedule")
+FromHour = 22
+Activity = "dort enfin"
+Place = "home"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("4_line")
+Text = "Montre tes mains. L’autre côté. Bon. Tu as mis du baume, ou tu as seulement eu l’intention d’en mettre ?"
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("4_line")
+Text = "Une carte, ça ne dit pas où aller. Ça dit où quelqu’un est déjà revenu."
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("4_line")
+Text = "Je ne m’inquiète pas. Je compte les heures, c’est différent. C’est du calcul."
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("4_line")
+Text = "Ton père dit qu’il ne s’inquiète pas. Il a ciré les mêmes bottes quatre fois."
+
+[sub_resource type="Resource" id="l5"]
+script = ExtResource("4_line")
+Text = "Je suis fatiguée, oui. De la bonne fatigue. Celle où tout le monde est à la maison."
+
+[sub_resource type="Resource" id="l6"]
+script = ExtResource("4_line")
+Text = "Les simples, on les coupe le matin, jamais à la racine. Tu en laisses toujours pour la suivante. Je me répète ? Tant mieux."
+Place = "family"
+
+[sub_resource type="Resource" id="l7"]
+script = ExtResource("4_line")
+Text = "Le blanc sur ta carte, ce n’est pas du vide. C’est de la brume qui attend que tu regardes ailleurs."
+Place = "family"
+
+[sub_resource type="Resource" id="l8"]
+script = ExtResource("4_line")
+Text = "Odric voulait trois cuivres de sa ficelle. Il en veut deux, maintenant. Achète vite, je m’en vais bientôt."
+Place = "market"
+
+[sub_resource type="Resource" id="l9"]
+script = ExtResource("4_line")
+Text = "Au puits, on apprend tout. Il suffit de remonter le seau très lentement."
+Place = "well"
+
+[sub_resource type="Resource" id="l10"]
+script = ExtResource("4_line")
+Text = "Tu rêves encore de pluie, la nuit ? … À trois ans, tu réclamais un « parapluie ». Personne ici ne connaît ce mot."
+When = 1
+
+[sub_resource type="Resource" id="l11"]
+script = ExtResource("4_line")
+Text = "Seize ans que je recouds tes coudes. Aujourd’hui la guilde te donne un papier. Moi, il me reste du fil."
+MaxRank = 0
+
+[sub_resource type="Resource" id="l12"]
+script = ExtResource("4_line")
+Text = "Rang E ! J’ai fait de la soupe. J’en aurais fait aussi pour le rang F, note bien."
+MinRank = 1
+MaxRank = 1
+
+[sub_resource type="Resource" id="l13"]
+script = ExtResource("4_line")
+Text = "On me parle de toi au marché, maintenant. Avant, on me parlait de tes bêtises. Certains jours, c’est la même conversation."
+MinRank = 2
+
+[sub_resource type="Resource" id="l14"]
+script = ExtResource("4_line")
+Text = "Des serpents bleus ? L’antidote AVANT la morsure ne sert à rien. Oui, quelqu’un a essayé. Oui, c’était ton père."
+QuestId = "hunt_venom"
+
+[sub_resource type="Resource" id="l15"]
+script = ExtResource("4_line")
+Text = "Les herbes de Lise poussent à l’ombre des pierres. Regarde le nord, pas tes pieds."
+QuestId = "gather_herbs"
+
+[sub_resource type="Resource" id="l16"]
+script = ExtResource("4_line")
+Text = "Les loups reviennent toujours par le même passage. Dessine leur chemin avant de le prendre."
+QuestId = "hunt_wolves"
+
+[sub_resource type="Resource" id="l17"]
+script = ExtResource("4_line")
+Text = "Une relique… Note où tu l’as trouvée. Dans vingt ans, c’est le chemin qui aura de la valeur."
+QuestId = "gather_relic"
+
+[resource]
+script = ExtResource("1_villager")
+Id = "ysane"
+Name = "Ysane"
+Role = "Ta mère, cartographe à ses heures"
+Visual = SubResource("visual")
+Home = "family"
+IsKin = true
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14"), SubResource("l15"), SubResource("l16"), SubResource("l17")]

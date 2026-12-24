@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/home_b.glb" id="home_b.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/well.glb" id="well.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/training_dummy.glb" id="training_dummy.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/lance.glb" id="lance.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/gate.glb" id="gate.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/fence.glb" id="fence.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/pine_a.glb" id="pine_a.glb"]
@@ -330,6 +331,11 @@ position = Vector3(24, 0, 19)
 rotation_degrees = Vector3(0, 320, 0)
 scale = Vector3(2.6, 2.6, 2.6)
 
+[node name="GuardSpear" parent="Decor" instance=ExtResource("lance.glb")]
+position = Vector3(-2.62, 0.95, 25.62)
+rotation_degrees = Vector3(-9, 20, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
 [node name="Places" type="Node3D" parent="."]
 
 [node name="tavern" type="Marker3D" parent="Places"]
@@ -365,6 +371,22 @@ rotation_degrees = Vector3(0, 0, 0)
 [node name="home_3" type="Marker3D" parent="Places"]
 position = Vector3(-5.0, 0, 9.4)
 rotation_degrees = Vector3(0, 0, 0)
+
+[node name="gate" type="Marker3D" parent="Places"]
+position = Vector3(-1.75, 0, 25.6)
+metadata/yaw = 12.0
+
+[node name="family" type="Marker3D" parent="Places"]
+position = Vector3(-5.0, 0, 18.4)
+metadata/yaw = 70.0
+
+[node name="bench" type="Marker3D" parent="Places"]
+position = Vector3(-5.1, 0, 20.1)
+metadata/yaw = 100.0
+
+[node name="belfry" type="Marker3D" parent="Places"]
+position = Vector3(8.3, 0, -9.4)
+metadata/yaw = -55.0
 
 [node name="HeroStart" type="Marker3D" parent="."]
 position = Vector3(0, 0, 19)

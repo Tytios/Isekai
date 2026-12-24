@@ -47,6 +47,14 @@ public partial class VillagerResource : Resource
     [Export]
     public Transform3D CarriedAt { get; set; } = Transform3D.Identity;
 
+    /// <summary>Sa maison : un lieu du village (nœud de <c>Places</c>) devant sa porte ; vide : l'une des maisons du hameau.</summary>
+    [Export]
+    public string Home { get; set; } = string.Empty;
+
+    /// <summary>De la famille du héros : prend la couleur de peau choisie à la création.</summary>
+    [Export]
+    public bool IsKin { get; set; }
+
     [Export]
     public Godot.Collections.Array<ScheduleEntryResource> Schedule { get; set; } = new();
 

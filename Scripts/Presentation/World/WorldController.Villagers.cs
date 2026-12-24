@@ -75,7 +75,7 @@ public partial class WorldController
         int index = 0;
         foreach (VillagerResource data in Village.Villagers.Where(v => v.Visual is not null))
         {
-            UnitView view = UnitView.Create(data.Visual!, data.Id);
+            UnitView view = UnitView.Create(data.IsKin ? Looks.AsKin(data.Visual!, _look) : data.Visual!, data.Id);
             AddChild(view);
             view.SetLabel(data.Name, new Color(1f, 0.86f, 0.55f));
             Node3D? carried = data.Carried is { } item ? view.Carry(item, data.CarriedAt) : null;
@@ -116,6 +116,10 @@ public partial class WorldController
         if (RoomOf(villager.Current?.Place) is { } inside)
         {
             villager.View.FaceNow(villager.View.GlobalPosition + (villager.View.GlobalPosition.X < inside.GlobalPosition.X ? Vector3.Right : Vector3.Back));
+        }
+        else if (Hamlet!.FacingAt(villager.Current?.Place ?? "square") is { } facing)
+        {
+            villager.View.FaceNow(villager.View.GlobalPosition + facing);
         }
     }
 
@@ -169,7 +173,10 @@ public partial class WorldController
         "tavern" => "à la taverne",
         "market" => "au marché",
         "well" => "au puits",
-        "home" => "chez lui",
+        "gate" => "à la porte du village",
+        "family" or "bench" => "devant la maison",
+        "belfry" => "au pied du beffroi",
+        "home" => "à la maison",
         _ => "sur la place",
     };
 

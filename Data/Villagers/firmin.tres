@@ -1,0 +1,139 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="1_villager"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="3_schedule"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="4_line"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/maire.glb" id="5_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="6_anim_general"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("5_model")
+Scale = 0.71
+AnimationSources = [ExtResource("6_anim_general")]
+IdleAnimation = "Idle_Clasped"
+IdleVariants = PackedStringArray("Idle_Hips", "Idle_Thinking")
+WalkAnimation = "Gait_Stroll"
+WalkPace = 1.2
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3_schedule")
+FromHour = 0
+Activity = "dort avec le registre sous l’oreiller"
+Place = "home"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("3_schedule")
+FromHour = 8
+Activity = "compte les tuiles du beffroi"
+Place = "belfry"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("3_schedule")
+FromHour = 11
+Activity = "inspecte les étals sans rien acheter"
+Place = "market"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("3_schedule")
+FromHour = 12
+Activity = "déjeune aux frais de la commune"
+Place = "tavern"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("3_schedule")
+FromHour = 14
+Activity = "recompte les tuiles du beffroi"
+Place = "belfry"
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("3_schedule")
+FromHour = 18
+Activity = "souhaite le bonsoir à tout le monde, deux fois"
+Place = "square"
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("3_schedule")
+FromHour = 21
+Activity = "dort avec le registre sous l’oreiller"
+Place = "home"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("4_line")
+Text = "Ah, te voilà ! J’ai signé ton acte de naissance. J’ai fait une tache. C’est devenu une fleur, sur le registre."
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("4_line")
+Text = "On m’a élu à la courte paille. C’est la tradition. C’est aussi, un peu, mon nom de famille."
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("4_line")
+Text = "Un maire prudent est un maire qui dure. Un maire qui dure paie ses impôts. À qui ? À tous ceux qui en réclament."
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("4_line")
+Text = "Ton père garde la porte depuis seize ans. Il n’est jamais rien arrivé. Je me demande souvent si c’est la porte, ou si c’est lui."
+
+[sub_resource type="Resource" id="l5"]
+script = ExtResource("4_line")
+Text = "Quatre cent douze tuiles. Hier, quatre cent treize. Je n’accuse personne. Je note."
+Place = "belfry"
+
+[sub_resource type="Resource" id="l6"]
+script = ExtResource("4_line")
+Text = "Ce beffroi sonne en cas de danger. On ne l’a jamais sonné. Je ne suis pas certain qu’il sonne. Ne le répète pas."
+Place = "belfry"
+
+[sub_resource type="Resource" id="l7"]
+script = ExtResource("4_line")
+Text = "Je n’achète rien. Je soutiens le commerce du regard."
+Place = "market"
+
+[sub_resource type="Resource" id="l8"]
+script = ExtResource("4_line")
+Text = "C’est un repas de travail. Je travaille à le finir."
+Place = "tavern"
+
+[sub_resource type="Resource" id="l9"]
+script = ExtResource("4_line")
+Text = "Bonsoir ! … Bonsoir. Je l’ai déjà dit ? Mieux vaut deux fois qu’une plainte."
+Place = "square"
+
+[sub_resource type="Resource" id="l10"]
+script = ExtResource("4_line")
+Text = "Rang F ! Il faudra que je t’inscrive dans la colonne « défense du village ». Elle est un peu vide. Elle est vide."
+MaxRank = 0
+
+[sub_resource type="Resource" id="l11"]
+script = ExtResource("4_line")
+Text = "La Croisée a enfin quelqu’un de gradé ! J’ai prévu un discours. Il fait quarante minutes. Tu as l’air pressé. Dommage."
+MinRank = 2
+
+[sub_resource type="Resource" id="l12"]
+script = ExtResource("4_line")
+Text = "Les nagas ? Des personnes très correctes. Très humides. J’ai gardé tous les reçus."
+QuestId = "hunt_nagas"
+
+[sub_resource type="Resource" id="l13"]
+script = ExtResource("4_line")
+Text = "Le chef gobelin a mis une couronne. Une couronne ! Moi, j’ai demandé un chapeau il y a six ans."
+QuestId = "hunt_chief"
+
+[sub_resource type="Resource" id="l14"]
+script = ExtResource("4_line")
+Text = "Trois gobelins, c’est trois signatures à prévoir. Reviens avec les trois, je déteste les dossiers ouverts."
+QuestId = "hunt_goblins"
+
+[resource]
+script = ExtResource("1_villager")
+Id = "firmin"
+Name = "Firmin Courtepaille"
+Role = "Maire de la Croisée"
+Visual = SubResource("visual")
+Home = ""
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14")]

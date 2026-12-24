@@ -192,3 +192,4 @@ Demande de l'auteur : **low poly, mais très poli et agréable à regarder** ; c
   Toits en tuiles posées une à une, pans de bois, moellons, appuis de fenêtre, ferrures.
 - `world_prop.gdshader` multiplie sa teinte par la couleur des sommets : c'est ce qui affiche ces ombres.
 - Contrôle en jeu : `--parade=monstre,monstre…` aligne des espèces immobiles devant la caméra.
+- **Famille du héros et maire** (`garin`, `ysane`, `maire`) et lance du garde (`lance`) : mêmes scripts, ajoutés le 24/12/2026.

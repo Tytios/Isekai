@@ -228,7 +228,8 @@ public partial class WorldController
     /// <summary>Où se tient un habitant pour telle activité : à la taverne ou à la guilde, il est à l'intérieur.</summary>
     private Vector3 HamletSpot(Villager villager, string place)
         => RoomOf(place)?.PostOf(villager.Data.Post, villager.Index)
-            ?? Hamlet!.PlacePosition(place, villager.Index) + (place == "home" ? Vector3.Zero : villager.Jitter * HamletJitter);
+            ?? Hamlet!.PlacePosition(place == "home" && villager.Data.Home.Length > 0 ? villager.Data.Home : place, villager.Index)
+                + (place == "home" || Hamlet.FacingAt(place) is not null ? Vector3.Zero : villager.Jitter * HamletJitter);
 
     /// <summary>
     /// Un habitant change d'activité : il marche jusqu'au lieu (en contournant
@@ -263,6 +264,10 @@ public partial class WorldController
         else
         {
             await villager.View.MoveAlong(Hamlet.PathBetween(villager.View.GlobalPosition, goal), speed);
+            if (Hamlet?.FacingAt(place) is { } facing && villager.Current?.Place == place)
+            {
+                villager.View.FaceTowards(villager.View.GlobalPosition + facing);
+            }
         }
 
         villager.HomeBound = false;

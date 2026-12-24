@@ -83,6 +83,9 @@
 [ext_resource type="Resource" path="res://Data/Villagers/oriane.tres" id="v_oriane"]
 [ext_resource type="Resource" path="res://Data/Villagers/tansy.tres" id="v_tansy"]
 [ext_resource type="Resource" path="res://Data/Villagers/joslin.tres" id="v_joslin"]
+[ext_resource type="Resource" path="res://Data/Villagers/garin.tres" id="v_garin"]
+[ext_resource type="Resource" path="res://Data/Villagers/ysane.tres" id="v_ysane"]
+[ext_resource type="Resource" path="res://Data/Villagers/firmin.tres" id="v_firmin"]
 [ext_resource type="Resource" path="res://Data/Villages/counter_talk.tres" id="counter_talk"]
 
 [ext_resource type="PackedScene" path="res://Scenes/Town/Hamlet.tscn" id="scene_hamlet"]
@@ -168,7 +171,7 @@ WeaponStock = [ExtResource("s_sword"), ExtResource("9_bow"), ExtResource("10_shi
 Trainings = [ExtResource("13_breath"), ExtResource("14_reserve")]
 Counter = ExtResource("counter_talk")
 Tavern = ExtResource("tavern")
-Villagers = [ExtResource("15_marthe"), ExtResource("16_odric"), ExtResource("17_elwen"), ExtResource("corvin"), ExtResource("v_lysette"), ExtResource("v_bram"), ExtResource("v_nella"), ExtResource("v_oriane"), ExtResource("v_tansy"), ExtResource("v_joslin"), ExtResource("v_hedda"), ExtResource("v_runa"), ExtResource("v_solveig"), ExtResource("v_isaure")]
+Villagers = [ExtResource("15_marthe"), ExtResource("16_odric"), ExtResource("17_elwen"), ExtResource("corvin"), ExtResource("v_lysette"), ExtResource("v_bram"), ExtResource("v_nella"), ExtResource("v_oriane"), ExtResource("v_tansy"), ExtResource("v_joslin"), ExtResource("v_hedda"), ExtResource("v_runa"), ExtResource("v_solveig"), ExtResource("v_isaure"), ExtResource("v_garin"), ExtResource("v_ysane"), ExtResource("v_firmin")]
 Reserve = {
 "flour": 10.0,
 "cloth": 5.0,

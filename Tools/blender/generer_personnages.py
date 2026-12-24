@@ -357,6 +357,47 @@ def extra_elder(m, body, s):
     beret(m, "cuir_sombre", "cuivre")
 
 
+# ───────────────────────────── La famille du héros, et le maire (Docs/lore.md) ─────────────────────────────
+
+def extra_father(m, body, s):
+    """Garin : ancien aventurier devenu garde. Plastron de cuir usé sur chemise de lin, vieille balafre au sourcil."""
+    tassets(m, body, .98, .055, "cuir_sombre", "cuir", 7)
+    breastplate(m, body, "cuir", "cuir_sombre", 1.32)
+    scarf(m, body, "ardoise", False, 1)
+    pouch(m, body, -62, "cuir_clair")
+    start = len(m.verts)
+    scars(m, Face(s), "oeil")
+    place_head(m, s, start)
+
+
+def extra_mother(m, body, s):
+    """Ysane : robe simple lacée, châle, et la sacoche de cartes qu'elle n'a jamais rangée."""
+    skirt(m, body, .20, .17, "sarcelle", "cuir", folds=12, depth=.08)
+    shell(m, body, 1.26, 1.80, "sarcelle", .015, 1, lambda z: 4 + 34 * max(0, z - 1.56), 0, "cuir")
+    for k in range(4):  # laçage
+        z = 1.62 - k * .075
+        for side in (-1, 1):
+            m.strand([body.at(side * 6, z, .024), body.at(-side * 6, z - .055, .024)], .005, .004, "creme", CHEST if z > 1.55 else SPINE, None, 4, None, lambda t: 1)
+    scarf(m, body, "moutarde", True, 2)
+    sash(m, body, "cuir_clair", left=False)
+    pouch(m, body, 66, "cuir_clair", 1.7, "cuivre")
+
+
+def extra_mayor(m, body, s):
+    """Firmin Courtepaille : manteau trop beau pour le hameau, chaîne de charge, médaille à la paille."""
+    skirt(m, body, .58, .10, "prune", "or", folds=11, slit=10)
+    shell(m, body, 1.24, 1.90, "prune", .022, .85, lambda z: 9 + 22 * max(0, z - 1.5), 0, "or")
+    fur_collar(m, "fourrure_claire", "creme", .212, 1.895)
+    buttons(m, body, (1.66, 1.57, 1.48, 1.39, 1.31), "or", 0)
+    chain = [body.at(a, 1.83 - .20 * (1 - (a / 46) ** 2), .046) for a in range(-46, 47, 4)]
+    for p in chain:
+        m.ball(p, (.010, .007, .010), "or", CHEST, 6, 4)
+    low = body.at(0, 1.60, .046)
+    m.ball(low, (.030, .010, .030), "or", CHEST, 12, 5)
+    m.strand([low + Vector((-.012, -.011, -.014)), low + Vector((.012, -.013, .016))], .004, .003, "cuir_sombre", CHEST, None, 4, None, lambda t: 1)
+    pouch(m, body, 60, "cuir_sombre", 1.2)
+
+
 # ───────────────────────────── Gens de la mine ─────────────────────────────
 
 
@@ -655,6 +696,13 @@ CHARACTERS = {
                           cheveux=("carre", "cheveux_bruns"), iris="iris_vert", age=.55, traits=dict(nez_largeur=1.1, sourire=.9, pommettes=1.1), extra=waitress("vert_sombre", "creme", "brique")),
     "menestrelle": dict(peau="peau_brune", femme=True, carrure=.94, muscle=.1, torse="creme", manches=("creme", "creme", None), ampleur=.020, ourlet="or", pantalon="bordeaux", bottes=("cuir_clair", "or"), tige=.50, ceinture="cuir_clair",
                         cheveux=("ras", "cheveux_noirs"), iris="iris_vert", anneau="or", traits=dict(nez_largeur=1.15, levres=1.2, sourire=1), extra=extra_minstrel),
+    # La famille du héros et le maire. Dans le jeu, les parents prennent la couleur de peau du héros.
+    "garin": dict(peau="peau_rosee", carrure=1.20, muscle=.95, gras=.18, torse="lin", manches=("lin", "lin", "cuir_sombre"), pantalon="anthracite", bottes=("cuir_sombre", "cuir"), tige=.52, ceinture="cuir_sombre", boucle="acier",
+                  cheveux=("court", "cheveux_gris"), barbe="pleine", iris="iris_gris", age=.55, traits=dict(machoire=1.06, arcade=1.3, sourcil=1.3, nez_arete=1.2), extra=extra_father),
+    "ysane": dict(peau="peau_rosee", femme=True, carrure=.96, muscle=.25, gras=.15, torse="creme", manches=("creme", "creme", None), ampleur=.016, ourlet="cuir_clair", pantalon="cuir_sombre", bottes=("cuir", "cuir_sombre"), tige=.40, ceinture="cuir",
+                  cheveux=("natte", "cheveux_bruns"), iris="iris_noisette", age=.4, traits=dict(ouverture=.88, sourire=.8, pommettes=1.1, nez_arete=.9), extra=extra_mother),
+    "maire": dict(peau="peau_cuivree", carrure=.98, gras=1.0, muscle=.0, torse="creme", manches=("prune", "prune", None), ampleur=.020, ourlet="or", pantalon="anthracite", bottes=("cuir_sombre", "or"), tige=.38, ceinture="cuir_sombre", boucle="or",
+                  cheveux=("couronne", "cheveux_blancs"), barbe="moustache", lunettes="cuivre", iris="iris_brun", age=.8, traits=dict(nez_largeur=1.35, nez_longueur=1.05, sourcil=1.3, colere=-.8), extra=extra_mayor),
     # Le village de la mine : suie, cuir et cuivre. Les mêmes carrures variées qu'ailleurs.
     "mineur": dict(peau="peau_ebene", carrure=1.18, muscle=1.0, gras=.10, torse="lin", manches=("lin", "peau_ebene", "cuir"), manche_courte=.46, pantalon="ardoise", bottes=("cuir_sombre", "cuir"), tige=.44, ceinture="cuir", boucle="cuivre", gants="cuir_sombre",
                    cheveux=("ras", "cheveux_noirs"), barbe="courte", iris="iris_brun", age=.35, traits=dict(nez_largeur=1.45, levres=1.3, arcade=1.2, sourcil=1.3), extra=extra_miner),

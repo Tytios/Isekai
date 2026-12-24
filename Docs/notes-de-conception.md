@@ -621,6 +621,13 @@ L'univers et l'histoire du héros sont dans `Docs/lore.md`.
 - L'apparence est dans la sauvegarde (`HeroLook`), visible par l'autre joueur, et le portrait du panneau est une photo du modèle.
   Une ancienne sauvegarde garde le héros d'origine.
 
+### 10.9 La famille et le maire (24/12/2026, demandé par l'auteur, réalisé)
+
+- Fiches : `Data/Villagers/garin.tres`, `ysane.tres`, `firmin.tres`. `IsKin` : l'habitant prend la peau du héros. `Home` : sa maison.
+- Un lieu du village dont le marqueur porte la métadonnée `yaw` (`gate`, `family`, `bench`, `belfry`) est un poste précis : on s'y
+  tient sans décalage, tourné dans cette direction.
+- Pas encore de service (soupe, lit gratuit) : cela concurrencerait l'auberge, à trancher par l'auteur (`Docs/lore.md`, §8).
+
 ## 11. PNJ
 
 - Approche hybride :

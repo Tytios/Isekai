@@ -67,7 +67,7 @@ When = 0
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("4_line")
-Text = "Toi, là. Ta main gauche. Elle est tiède. Non ? Non. Bien sûr que non. Passe ton chemin."
+Text = "À six ans, tu écoutais déjà sous ma fenêtre. Ta main gauche. Elle est tiède. Non ? Non. Bien sûr que non. Passe ton chemin."
 MinRank = 0
 MaxRank = 99
 Place = ""

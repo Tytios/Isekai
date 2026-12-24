@@ -13,8 +13,8 @@ public partial class ScheduleEntryResource : Resource
     [Export]
     public string Activity { get; set; } = string.Empty;
 
-    /// <summary>« tavern », « guild » (le hall de la guilde), « market », « well », « square » ou « home » (chez lui : invisible).</summary>
-    [Export(PropertyHint.Enum, "square,tavern,guild,market,well,home")]
+    /// <summary>« tavern », « guild » (le hall de la guilde), « market », « well », « square », « gate » (la porte du village), « family » et « bench » (devant la maison du héros), « belfry » ou « home » (chez lui : invisible).</summary>
+    [Export(PropertyHint.Enum, "square,tavern,guild,market,well,gate,family,bench,belfry,home")]
     public string Place { get; set; } = "square";
 
     public ScheduleEntry ToEntry() => new(FromHour, Activity, Place);

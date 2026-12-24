@@ -70,7 +70,7 @@ When = 0
 
 [sub_resource type="Resource" id="l3"]
 script = ExtResource("4_line")
-Text = "Rang F. Commence par les gobelins : pas de honte à ça, Brann aussi a commencé par là."
+Text = "Rang F. Commence par les gobelins : pas de honte à ça. Ton père aussi a commencé par là. Il te dira que c'étaient des loups."
 MinRank = 0
 MaxRank = 0
 Place = ""

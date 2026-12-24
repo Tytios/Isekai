@@ -109,6 +109,7 @@ Cheval, carriole, écurie, entrée et salles du repaire, dalles de grotte : cré
 Modèles 3D des douze nouvelles espèces, des nouvelles armes et des outils : création originale
 (`Tools/blender/generer_monstres.py`, `generer_armes.py`). Mains, outils, enclume, foyer et pièces à marteler : idem
 (`generer_mains.py`, `generer_gestes.py`). Geste de cueillette : création originale (`poses.py`).
+Parents du héros, maire et lance du garde : création originale (`generer_personnages.py`, `generer_armes.py`).
 
 ## Polices
 

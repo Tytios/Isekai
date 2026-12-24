@@ -10,7 +10,7 @@ public static class AdventurerNames
 {
     private static readonly string[] Companies = { "Compagnie", "Lames", "Gardiens", "Veilleurs", "Frères d'armes", "Chasseurs" };
     private static readonly string[] Places = { "du Gué", "de l'Aube", "d'Argent", "du Vieux Chêne", "de la Croisée", "des Brumes", "du Loup Gris", "de Pierrefeu" };
-    private static readonly string[] FirstNames = { "Aldric", "Maëlle", "Joran", "Sélène", "Bastien", "Isolde", "Garin", "Nora", "Tibalt", "Ysé", "Corentin", "Léane", "Hugues", "Mira", "Edwin", "Anouk" };
+    private static readonly string[] FirstNames = { "Aldric", "Maëlle", "Joran", "Sélène", "Bastien", "Isolde", "Gauvin", "Nora", "Tibalt", "Ysé", "Corentin", "Léane", "Hugues", "Mira", "Edwin", "Anouk" };
 
     /// <summary>Nom d'une nouvelle compagnie, différent des noms déjà pris si possible.</summary>
     public static string Company(IRandom random, IReadOnlyCollection<string> taken)
@@ -27,7 +27,7 @@ public static class AdventurerNames
         return $"Compagnie n° {taken.Count + 1}";
     }
 
-    /// <summary>Prénom d'une nouvelle recrue, suivi de son métier (« Garin le Rôdeur »).</summary>
+    /// <summary>Prénom d'une nouvelle recrue, suivi de son métier (« Gauvin le Rôdeur »).</summary>
     public static string Recruit(IRandom random, string trade, IReadOnlyCollection<string> taken)
     {
         for (int attempt = 0; attempt < 20; attempt++)

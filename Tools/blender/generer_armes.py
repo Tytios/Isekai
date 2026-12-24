@@ -220,13 +220,26 @@ def pickaxe():
     return m
 
 
+def spear():
+    """Lance du garde : hampe de frêne, fer en feuille, un lien de cuir."""
+    m = Mesh()
+    m.loft([(-1.10, .020, .020, 0, 0, {}), (-.30, .024, .024, 0, 0, {}), (.60, .023, .023, 0, 0, {}), (1.10, .019, .019, 0, 0, {})], "bois_clair", sides=8)
+    m.spike((0, 0, -1.08), (0, 0, -1.20), .024, "acier_sombre", sides=6)
+    grip(m, -.16, .14)
+    m.loft([(1.02, .030, .030, 0, 0, {}), (1.16, .022, .022, 0, 0, {})], "acier_sombre", sides=8)
+    blade(m, 1.14, 1.52, .052, .016, point=.24)
+    return m
+
+
 WEAPONS = {"fourreau": scabbard, "carquois": quiver, "epee_courte": short_sword, "dague": dagger, "hache": axe, "baton": staff, "arc_chasse": hunting_bow, "bouclier_rond": round_shield,
-           "dague_gauche": left_dagger, "grimoire": grimoire, "massue": club, "epee_rouillee": rusty_sword, "baton_os": bone_staff, "pioche": pickaxe}
+           "dague_gauche": left_dagger, "grimoire": grimoire, "massue": club, "epee_rouillee": rusty_sword, "baton_os": bone_staff, "pioche": pickaxe, "lance": spear}
 
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     for name, build in WEAPONS.items():
+        if args[2:] and name not in args[2:]:
+            continue
         reset()
         mesh = build()
         obj = mesh.finish(name)

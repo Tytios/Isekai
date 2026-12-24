@@ -52,7 +52,7 @@ Place = "home"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("4_line")
-Text = "Des peaux, des crocs, des vieilleries ? J'achète tout, à prix honnête. Enfin… presque honnête."
+Text = "Des peaux, des crocs, des vieilleries ? J'achète tout, à prix honnête. Enfin… presque honnête. Ne le répète pas à ta mère."
 MinRank = 0
 MaxRank = 99
 Place = ""

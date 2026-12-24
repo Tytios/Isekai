@@ -73,7 +73,7 @@ bases, pas le métier. Et la guilde **n'inscrit personne sans la formation**, m�
   de la zone de départ ; P : c'est le Hameau de la Croisée, déjà construit]**
 - Quelques maisons, un puits, un marché, une guilde trop grande pour lui, une taverne, une palissade et une porte
   gardée. On y connaît tout le monde.
-- **Le maire**, Anselme Courtepaille **[P : le nom]** : brave homme, prudent à l'excès, qui paie ce qu'on lui réclame. Il
+- **Le maire**, Firmin Courtepaille **[P : le nom]** : brave homme, prudent à l'excès, qui paie ce qu'on lui réclame. Il
   a déjà payé un impôt sur la pluie à des nagas.
 - **Hilda** dirige la halle. **Elwen** dirige la guilde. **Marthe** et **Bram** tiennent la taverne. **Odric** tient le
   marché. **Corvin** enseigne les arcanes à qui insiste.
@@ -135,8 +135,12 @@ personnages, ni la main d'un artiste précis. Ce qui nous est propre :
 ## 8. Ce que cela change dans le jeu
 
 - **Fait** : l'introduction, puis la création devant le miroir.
-- **À faire** : donner un rôle et une place dans le hameau au père (à la porte), à la mère (à la maison) et au maire.
-- **À faire** : relire les dialogues du hameau. Plusieurs habitants, dont Hilda, parlent au héros comme à un étranger.
+- **Fait** : les parents et le maire vivent au Hameau de la Croisée, et nulle part ailleurs. Garin garde la porte, Ysane
+  tient la maison juste derrière (première à gauche en entrant), le maire compte les tuiles du beffroi. Chacun a sa
+  journée et ses répliques, selon l'heure, le lieu, le rang et la quête en cours.
+- **Fait** : les parents prennent la couleur de peau choisie pour le héros.
+- **Fait** : Hilda, Marthe, Odric, Elwen et Corvin parlent au héros comme à un enfant du pays.
+- Le maire s'appelait Anselme : une guérisseuse et un colporteur portaient déjà ce prénom. Il devient **Firmin**. **[P]**
 - **À trancher** : la maison familiale. Y dormir gratuitement concurrencerait l'auberge payante. Proposition : une nuit
   offerte par jour de paie du père, et une soupe toujours.
 

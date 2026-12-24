@@ -46,7 +46,7 @@ Place = "home"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("4_line")
-Text = "Une chambre, un bol de soupe, et tu repars comme neuf. Douze cuivres. Pas onze."
+Text = "Tes parents ont un toit, je sais. Mais si tu veux dormir ici : une chambre, un bol de soupe, douze cuivres. Pas onze."
 MinRank = 0
 MaxRank = 99
 Place = ""
@@ -100,7 +100,7 @@ When = 0
 
 [sub_resource type="Resource" id="l7"]
 script = ExtResource("4_line")
-Text = "Un rang F ? On a tous commencé quelque part. Mange, tu en auras besoin."
+Text = "Je te revois sous cette table, à voler le pain. Et te voilà rang F. Mange, tu en auras besoin. Le pain, cette fois, je le compte."
 MinRank = 0
 MaxRank = 0
 Place = ""

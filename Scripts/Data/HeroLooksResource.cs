@@ -104,6 +104,17 @@ public partial class HeroLooksResource : Resource
         return visual;
     }
 
+    /// <summary>La même personne, avec la peau du héros : ses parents lui ressemblent, quel que soit le choix du joueur.</summary>
+    public UnitVisualResource AsKin(UnitVisualResource visual, HeroLook look)
+    {
+        var kin = (UnitVisualResource)visual.Duplicate();
+        kin.MaterialColors = new Godot.Collections.Dictionary<string, Color>(visual.MaterialColors)
+        {
+            [SkinMaterial] = Find(Skins, Options.Clean(look).Skin)!.Color,
+        };
+        return kin;
+    }
+
     /// <summary>Outil de développement : « --look=12 » impose ce tirage au sort (création, ou monde lancé directement).</summary>
     public HeroLook? DevLook()
     {

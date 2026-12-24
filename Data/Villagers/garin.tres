@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="1_villager"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="3_schedule"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="4_line"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/garin.glb" id="5_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="6_anim_general"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("5_model")
+Scale = 0.76
+AnimationSources = [ExtResource("6_anim_general")]
+IdleAnimation = "Idle_Crossed"
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Hips")
+WalkAnimation = "Gait_Stroll"
+WalkPace = 1.33
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.3
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3_schedule")
+FromHour = 0
+Activity = "dort, une oreille ouverte"
+Place = "home"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("3_schedule")
+FromHour = 6
+Activity = "garde la porte"
+Place = "gate"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("3_schedule")
+FromHour = 12
+Activity = "rentre manger la soupe"
+Place = "bench"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("3_schedule")
+FromHour = 13
+Activity = "garde la porte"
+Place = "gate"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("3_schedule")
+FromHour = 19
+Activity = "graisse ses bottes devant la maison"
+Place = "bench"
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("3_schedule")
+FromHour = 22
+Activity = "dort, une oreille ouverte"
+Place = "home"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("4_line")
+Text = "Tu tiens ta garde trop basse. … Non. Elle est bien. J’ai cru voir quelque chose à redire."
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("4_line")
+Text = "Mange quelque chose avant de repartir. C’est ta mère qui le dit. Moi, je transmets."
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("4_line")
+Text = "Mon épaule grince. Il pleuvra avant demain. Ou alors c’est l’âge. On dira la pluie."
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("4_line")
+Text = "J’ai posé l’épée le jour de ta naissance. Je ne l’ai jamais regrettée. L’épée, je veux dire. Le reste non plus."
+
+[sub_resource type="Resource" id="l5"]
+script = ExtResource("4_line")
+Text = "Rien à signaler. Trois poules, un colporteur, et toi. Les poules avaient l’air plus prudentes."
+Place = "gate"
+
+[sub_resource type="Resource" id="l6"]
+script = ExtResource("4_line")
+Text = "Dehors, regarde d’abord où tu repartiras. Ensuite seulement, regarde la bête."
+Place = "gate"
+
+[sub_resource type="Resource" id="l7"]
+script = ExtResource("4_line")
+Text = "Ma lance reste contre le pilier. Elle garde très bien toute seule, la plupart des bêtes ne savent pas compter jusqu’à un."
+Place = "gate"
+
+[sub_resource type="Resource" id="l8"]
+script = ExtResource("4_line")
+Text = "Je te compte quand tu sors. Je te compte quand tu rentres. Ne me fais pas une erreur dans mes comptes."
+Place = "gate"
+
+[sub_resource type="Resource" id="l9"]
+script = ExtResource("4_line")
+Text = "Assieds-toi un peu. On n’est pas forcés de parler. C’est même mieux."
+Place = "bench"
+
+[sub_resource type="Resource" id="l10"]
+script = ExtResource("4_line")
+Text = "Hilda m’a dit pour la formation. Elle a dit « pas mal ». En vingt ans, elle ne me l’a jamais dit, à moi."
+MaxRank = 0
+Place = "bench"
+
+[sub_resource type="Resource" id="l11"]
+script = ExtResource("4_line")
+Text = "Rang E. … C’est bien. Je vais refaire un tour de palissade. J’ai quelque chose dans l’œil."
+MinRank = 1
+MaxRank = 1
+
+[sub_resource type="Resource" id="l12"]
+script = ExtResource("4_line")
+Text = "Rang D. Le maire l’a appris avant moi. J’ai fait semblant de le savoir. J’étais… enfin. Le maire l’a vu."
+MinRank = 2
+MaxRank = 2
+
+[sub_resource type="Resource" id="l13"]
+script = ExtResource("4_line")
+Text = "Je n’ai jamais dépassé le rang C. Je peux encore t’apprendre à cirer des bottes."
+MinRank = 3
+
+[sub_resource type="Resource" id="l14"]
+script = ExtResource("4_line")
+Text = "Les loups tournent avant de mordre. S’ils tournent, c’est qu’ils hésitent. Profites-en."
+QuestId = "hunt_wolves"
+
+[sub_resource type="Resource" id="l15"]
+script = ExtResource("4_line")
+Text = "Trois gobelins ? Commence par celui qui crie. Les autres le suivent. Même par terre."
+QuestId = "hunt_goblins"
+
+[sub_resource type="Resource" id="l16"]
+script = ExtResource("4_line")
+Text = "Le chef gobelin, je l’ai croisé jeune. Lui aussi était jeune. On s’est fait peur, on est rentrés. Fais mieux."
+QuestId = "hunt_chief"
+
+[sub_resource type="Resource" id="l17"]
+script = ExtResource("4_line")
+Text = "Le molosse, tu l’entends quand il est trop tard. Reste dos à un arbre. Et reviens. Surtout reviens."
+QuestId = "hunt_hound"
+
+[resource]
+script = ExtResource("1_villager")
+Id = "garin"
+Name = "Garin"
+Role = "Garde du village, ton père"
+Visual = SubResource("visual")
+Home = "family"
+IsKin = true
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14"), SubResource("l15"), SubResource("l16"), SubResource("l17")]

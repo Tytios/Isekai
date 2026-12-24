@@ -476,6 +476,19 @@ def hair_braids(m, s, h):
             braid(m, h, path + drop(h, .30 + k * .05, .010, .02, .005)(path[-1])[1:], .0115, None, bead)
 
 
+def hair_side_braid(m, s, h):
+    """Une seule natte lâche, ramenée devant l'épaule ; quelques mèches échappées sur le front."""
+    h.cap(1.05)
+    h.rows([(.06, .62, 9, .032), (.36, .97, 13, .030)], swirl=lambda t: 26 if t < 180 else -14, puff=lambda t: .05)
+    nape = h.on(150, 96, 1.10)
+    path = [nape, Vector((.098, .070, 2.050)), Vector((.132, -.005, 1.965)), Vector((.128, -.098, 1.880)), Vector((.112, -.158, 1.780)), Vector((.104, -.176, 1.660))]
+    braid(m, h, path, .030, None, s.get("ruban", "cuir_clair"), lambda p: HEAD if p.z > 2.03 else CHEST)
+    for turn, long in ((-58, .115), (-50, .080), (54, .125)):  # échappées le long des tempes
+        h.lay(turn, 30, h.edge(turn) * .97, .013, .007, 1.075, .05, 0, .02, drop(h, long, .006, .02, .0, 4))
+    for i in range(7):  # raie de côté : les cheveux s'écartent du front
+        h.lay(-36 + i * 12, 22, h.edge(-36 + i * 12) * .99, .024, .011, 1.07, .07, 24 if i > 2 else -24, .02)
+
+
 def hair_locs(m, s, h):
     """Locks épaisses, mi-longues, dont une partie attachée au sommet."""
     h.cap(1.06)
@@ -546,7 +559,7 @@ def hair_flat(m, s, h):
 
 
 HAIR = {"tres_long": lambda m, s, h: hair_long(m, s, h, .74, .014, 14, .40, 104), "court": hair_short, "coiffe": hair_swept, "chignon": hair_bun, "queue": hair_ponytail, "long": hair_long, "carre": hair_bob, "boucles": hair_curly, "afro": hair_afro,
-        "tresses": hair_braids, "locks": hair_locs, "noeud": hair_topknot, "crete": hair_crest, "couronne": hair_crown, "ras": hair_buzz, "plat": hair_flat}
+        "tresses": hair_braids, "natte": hair_side_braid, "locks": hair_locs, "noeud": hair_topknot, "crete": hair_crest, "couronne": hair_crown, "ras": hair_buzz, "plat": hair_flat}
 
 
 def beard(m, s, face, mat):

@@ -135,6 +135,15 @@ public partial class HamletView : Node3D
         return ToGlobal(marker!.Position);
     }
 
+    /// <summary>
+    /// Direction (dans le monde) où regarder en ce lieu, si le marqueur la fixe (métadonnée <c>yaw</c>, en degrés ;
+    /// 0 : vers la route). Un tel lieu est un poste précis, tenu par une seule personne.
+    /// </summary>
+    public Vector3? FacingAt(string place)
+        => GetNode("Places").GetNodeOrNull<Node3D>(place) is { } marker && marker.HasMeta("yaw")
+            ? GlobalBasis * Vector3.Back.Rotated(Vector3.Up, Mathf.DegToRad(marker.GetMeta("yaw").AsSingle()))
+            : null;
+
     /// <summary>Peut-on aller à pied d'un point du monde à l'autre ?</summary>
     public bool CanReach(Vector3 from, Vector3 to) => Navigator.FindPath(Flat(ToLocal(from)), Flat(ToLocal(to))) is not null;
 

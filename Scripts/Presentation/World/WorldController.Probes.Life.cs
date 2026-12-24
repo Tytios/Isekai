@@ -37,6 +37,14 @@ public partial class WorldController
         Probe(Catalog.Fists is { Cards.Count: >= 5 } && Catalog.Brawler is not null, "il manque de quoi se battre à mains nues");
         Probe(_settlements.Select(s => s.Data.Id).Distinct().Count() == _settlements.Count && _settlements.All(s => s.Data.Id.Length > 0), "deux villages ont le même identifiant");
         Probe(_settlements.SelectMany(s => s.Data.Quests).GroupBy(q => q.Id).All(g => g.Count() == 1), "deux villages affichent la même quête");
+        List<VillagerResource> everyone = _settlements.SelectMany(s => s.Data.Villagers).ToList();
+        Probe(everyone.Count(v => v.IsKin) == 2, "le héros n'a pas exactement deux parents");
+        foreach (VillagerResource kin in everyone.Where(v => v.IsKin))
+        {
+            Probe(Looks.AsKin(kin.Visual!, _look).MaterialColors[Looks.SkinMaterial] == Hero.Visual!.MaterialColors[Looks.SkinMaterial], $"{kin.Name} n'a pas la peau du héros");
+            Probe(kin.Home.Length > 0 && kin.Schedule.Any(e => e.Place == "home"), $"{kin.Name} ne rentre pas dans la maison familiale");
+        }
+
         Probe(_settlements.SelectMany(s => s.Data.Villagers).GroupBy(v => v.Id).All(g => g.Count() == 1), "un habitant vit dans deux villages");
         foreach (MealResource meal in _settlements.SelectMany(s => s.Data.Tavern?.Meals ?? new()))
         {

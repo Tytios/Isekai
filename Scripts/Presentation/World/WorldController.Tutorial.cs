@@ -280,7 +280,7 @@ public partial class WorldController
         {
             case TutorialStep.Meet:
                 LendTrainingSword();
-                text = "« Encore une recrue venue d'on ne sait où… Bien. Prends cette épée de bois. À chaque tour, tu dépenses des points de décision pour bouger et jouer tes cartes. Compose ton tour, puis valide. Va corriger un mannequin. »";
+                text = "« Te voilà enfin. Ton père m'a demandé de ne pas te ménager. Ta mère aussi, mais elle, elle souriait. Prends cette épée de bois. À chaque tour, tu dépenses des points de décision pour bouger et jouer tes cartes. Compose ton tour, puis valide. Va corriger un mannequin. »";
                 TutorialDid(TutorialAction.Talked);
                 break;
             case TutorialStep.Spar:
