@@ -185,9 +185,20 @@ Chaque nouvelle arme = 1 modèle + environ 6 animations du héros + 6 illustrati
 Demande de l'auteur : **low poly, mais très poli et agréable à regarder** ; corps, âges et couleurs de peau variés.
 **Aucun signe religieux réel**, nulle part (la croix du clocher est devenue une girouette, la chapelle un beffroi).
 
-- **Personnages** (`generer_personnages.py`, `corps.py`) : 16, de la jeune recrue au cuisinier rond, 25 000 à 43 000 triangles.
+**Style retenu : grands plans francs**, comme l'image de référence de l'auteur (minotaure et guerrière à l'épée, tutoriels
+Grant Abbitt). Peu de faces, mais bien placées ; le détail vient des formes (mèches, sangles, pans, dents), pas du lissé.
+S'en inspirer, ne jamais recopier ces deux personnages.
+
+- **Deux façons de faire, selon la zone** (`atelier.py`) :
+  - dessiné plan par plan et jamais réduit : visage (`FACE_ROWS`, `FACE_TURNS`), coiffure, barbe, chapeau, tablier, cape (`Mesh.carved`) ;
+  - modelé puis taillé par `facet` : corps, vêtements, bêtes. Arête franche dès que deux plans tournent de plus de `PLANE` degrés.
+  - `peel` retire les couches cachées sous un vêtement ; sans cela, elles le percent une fois taillées.
+- **Cheveux** : quelques grosses masses, pas des fils. Sous un chapeau : `chapeau=True`. **Lèvres et contour des yeux** : colorés.
+- **Personnages** (`generer_personnages.py`, `corps.py`) : 51, de 10 000 à 20 000 triangles ; gros, minces, costauds, jeunes et vieux.
 - **Héros** (`heros_1`, `heros_2`) : deux corps, treize coiffures, cinq barbes, quatre cicatrices, cinq formes à doser.
-- **Monstres** (`generer_monstres.py`, `betes_a_part.py`) : 28 espèces, 5 000 à 37 000 triangles.
+- **Monstres et bêtes** (`generer_monstres.py`, `generer_creatures.py`, `betes_a_part.py`) : 900 à 25 000 triangles.
+- **Trophées** (`generer_taverne.py`) : tirés des bêtes. Les refaire quand une bête change.
+- **Mains** (`generer_mains.py`) : même taille, 1 200 triangles de peau.
 - **Objets et bâtiments** (`atelier.chisel`) : arêtes chanfreinées et ombres de contact peintes dans les sommets.
   Toits en tuiles posées une à une, pans de bois, moellons, appuis de fenêtre, ferrures.
 - `world_prop.gdshader` multiplie sa teinte par la couleur des sommets : c'est ce qui affiche ces ombres.

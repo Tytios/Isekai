@@ -114,9 +114,10 @@ tout de suite.
 
 ## 6. Le monde 3D
 
-- **Style des modèles (22/12/2026)** : low poly « première PlayStation », facettes franches, aplats de
-  couleur sans texture, proportions humaines réalistes (6 à 7 têtes). Environ 1 500 à 1 800 triangles
-  par personnage, 1 200 pour un loup, moins de 300 pour un slime ou une arme.
+- **Style des modèles (24/12/2026)** : low poly à grands plans francs, un peu carré mais soigné. Référence : le minotaure
+  et la guerrière à l'épée (`plan-de-production.md`, « Refonte des modèles »). Aplats de couleur sans texture, cheveux
+  en grosses masses, visages à peu de plans avec lèvres et yeux colorés, proportions humaines (6 à 7 têtes).
+  Les facettes jouent sur la lumière, jamais sur la teinte : pas d'arlequin.
 - **Mélange avec l'ambiance d'éveil** : tissus, cuirs et pierres sombres et froids ; un seul accent
   lumineux par modèle, en Bleu d'éveil (yeux, cristaux, gorge d'une lame, ourlet d'une robe).
   L'améthyste signale le rare ou le menaçant (loup alpha, limon venimeux, Nell l'Ombre).

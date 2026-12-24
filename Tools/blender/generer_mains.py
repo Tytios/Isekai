@@ -112,7 +112,7 @@ def build_skin():
     bpy.context.collection.objects.link(obj)
     bpy.context.view_layer.objects.active = obj
     obj.select_set(True)
-    for kind, values in (("REMESH", {"mode": "VOXEL", "voxel_size": .0019}), ("SMOOTH", {"factor": .5, "iterations": 7}), ("DECIMATE", {"ratio": .075})):
+    for kind, values in (("REMESH", {"mode": "VOXEL", "voxel_size": .0019}), ("SMOOTH", {"factor": .5, "iterations": 7}), ("DECIMATE", {"ratio": .034})):
         mod = obj.modifiers.new(kind, kind)
         for key, value in values.items():
             setattr(mod, key, value)
@@ -169,7 +169,7 @@ def strip(m, skin, line, width, mat, out=Vector((0, -1, 0)), lift=.0006):
         m.add((ids[0][k], ids[1][k], ids[1][k + 1], ids[0][k + 1]), mat)
 
 
-def wrap(m, skin, turns, mat_of, thickness=.0030):
+def wrap(m, skin, turns, mat_of, thickness=.0042):
     """Tours de bande autour de la main : chaque tour épouse la peau, légèrement décalé du précédent."""
     n = 18
     for t, (center, tilt, width) in enumerate(turns):
@@ -397,7 +397,7 @@ def export(path, objects, animations=False):
     for obj in objects:
         obj.select_set(True)
         if obj.type == "MESH" and not obj.data.color_attributes:
-            atelier.polish(obj.data, reach=.022, floor=.5)  # creux des doigts et des plis un peu plus sombres
+            atelier.polish(obj.data, angle=18, reach=.022, floor=.5)  # creux des doigts et des plis un peu plus sombres
     bpy.context.view_layer.objects.active = objects[0]
     options = {"export_animation_mode": "NLA_TRACKS", "export_force_sampling": True} if animations else {}
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True, export_animations=animations, export_vertex_color="ACTIVE", export_active_vertex_color_when_no_material=True, **options)

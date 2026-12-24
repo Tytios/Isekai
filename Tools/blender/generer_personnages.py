@@ -21,7 +21,7 @@ from mathutils import Matrix, Quaternion, Vector
 
 from allures import add_gaits  # noqa: E402
 from poses import POSES, SEATED_CLIPS, add_gather, add_idles, add_seated, add_service, SERVICE_CLIPS, STOOL_CLIPS  # noqa: E402
-from atelier import Mesh, export, portrait_sheet, render_sheet  # noqa: E402
+from atelier import Mesh, export, follow, portrait_sheet, render_sheet  # noqa: E402
 from corps import (CHEST, HAIR, HEAD, HIPS, SPINE, Face, Hair, apron, arm, beard, place_head, breastplate, buttons, cloak, fur_collar, head, hood_down, hood_up, leg, pouch,  # noqa: E402
                    quiver, sash, scarf, shell, skirt, tassets, torso)
 
@@ -156,7 +156,7 @@ def extra_guardian(m, body, s):
     breastplate(m, body, "acier", "or", 1.34)
     rows = [[Vector((math.sin(a) * r, .014 - math.cos(a) * r * .92, z)) for a in [i / 24 * math.tau for i in range(24)]] for z, r in ((1.885, .150), (1.905, .148), (1.930, .112), (1.975, .100), (1.982, .092), (1.950, .088))]
     m.grid(rows, lambda i, j: "or" if i == 3 else "acier", CHEST)
-    cloak(m, "sarcelle", .34, "or", width=.27, folds=6, clasp="or", room=.05)
+    cloak(m, "sarcelle", .34, "or", width=.27, folds=6, clasp="or", room=.075)
     m.gem(body.at(0, 1.66, .045), .020, .010, .030, "mana", CHEST)
 
 
@@ -315,7 +315,7 @@ def brimmed(m, mat, band, brim=.235, crown=.124, droop=.020):
 def headscarf(m, mat, room=0.0):
     """Fichu noué sur la nuque."""
     rows = [[Vector((math.sin(a) * (r + room), .022 - math.cos(a) * (r + room) * 1.12 + back, z + room * (z > 2.35) * 1.3)) for a in [i / 24 * math.tau for i in range(24)]]
-            for z, r, back in ((2.205, .118, .006), (2.240, .128, .002), (2.300, .126, .002), (2.360, .104, .004), (2.400, .062, .008), (2.414, .008, .010))]
+            for z, r, back in ((2.228, .124, -.008), (2.250, .132, -.004), (2.300, .130, .000), (2.365, .110, .002), (2.410, .068, .006), (2.426, .008, .008))]
     ids = m.grid(rows, mat, HEAD)
     m.add(ids[-1], mat)
     for side in (-1, 1):
@@ -535,7 +535,7 @@ def extra_bandit_chief(m, body, s):
     shell(m, body, 1.26, 1.84, "cuir_sombre", .020, 1, None, 0, "acier_sombre")
     fur_collar(m, "fourrure", "fourrure_claire", .285)
     sash(m, body, "cuir", 1.80, 1.28, True, .030)
-    cloak(m, "bordeaux", .60, "fourrure", width=.26, jag=.10, clasp="acier")
+    cloak(m, "bordeaux", .60, "fourrure", width=.26, jag=.10, clasp="acier", room=.075)
     pouch(m, body, -60, "cuir", 1.2)
 
 
@@ -624,10 +624,11 @@ def build_hero(name, armature):
         moved = {key: v[part].verts for key, v in variants.items()}
         if any(max(math.dist(a, b) for a, b in zip(mesh.verts, verts)) > 1e-5 for verts in moved.values()):
             obj.shape_key_add(name="Base", from_mix=False)
+            before = [Vector(v) for v in mesh.verts], mesh.faces, mesh.mats
             for key, verts in moved.items():
                 assert len(verts) == len(mesh.verts), f"{part} : {key} n'a pas le même nombre de points"
                 shape = obj.shape_key_add(name=key, from_mix=False)
-                for point, at in zip(shape.data, verts):
+                for point, at in zip(shape.data, follow(obj.data, before, [Vector(v) for v in verts])):
                     point.co = at
         made.append(obj)
     print(f"PERSONNAGE : {name}.glb ({parts['Corps'].triangles} triangles, {len(parts) - 1} options)")
@@ -648,9 +649,9 @@ CHARACTERS = {
                   cheveux=("carre", "cheveux_noirs"), iris="mana_violet", masque="violet_sombre", epaulieres=("acier_sombre", "violet_sombre"), rivet="acier", traits=dict(inclinaison=7, ouverture=.80), extra=extra_shadow),
     "maitresse_guilde": dict(peau="peau_claire", femme=True, carrure=.98, torse="creme", manches=("marine", "marine", None), ourlet="or", pantalon="nuit", bottes=("cuir_sombre", "or"), tige=.60, ceinture="cuir_sombre",
                              cheveux=("chignon", "cheveux_blonds"), iris="iris_bleu", lunettes="or", age=.25, traits=dict(nez_arete=1.3), extra=extra_guildmistress),
-    "aubergiste": dict(peau="peau_rosee", femme=True, carrure=1.12, gras=.92, muscle=.3, torse="lin", manches=("lin", "peau_rosee", None), manche_courte=.52, pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.34,
+    "aubergiste": dict(peau="peau_rosee", femme=True, carrure=1.12, gras=1.15, muscle=.3, torse="lin", manches=("lin", "peau_rosee", None), manche_courte=.52, pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.34,
                        cheveux=("chignon", "cheveux_chatains"), iris="iris_noisette", age=.7, traits=dict(nez_largeur=1.15), extra=extra_innkeeper),
-    "marchand": dict(peau="peau_ebene", carrure=1.10, gras=.95, muscle=.1, torse="creme", manches=("creme", "creme", None), ampleur=.020, ourlet="or", pantalon="cuir_sombre", bottes=("cuir", "cuir_clair"), tige=.42, ceinture="cuir",
+    "marchand": dict(chapeau="beret", peau="peau_ebene", carrure=1.10, gras=1.25, muscle=.1, torse="creme", manches=("creme", "creme", None), ampleur=.020, ourlet="or", pantalon="cuir_sombre", bottes=("cuir", "cuir_clair"), tige=.42, ceinture="cuir",
                      cheveux=("couronne", "cheveux_gris"), barbe="courte", iris="iris_brun", age=.6, anneau="or", traits=dict(nez_largeur=1.55, nez_longueur=.92, levres=1.35), extra=extra_merchant),
     "gardien": dict(peau="peau_ebene", carrure=1.36, muscle=1.1, gras=.08, torse="acier_sombre", manches=("acier_sombre", "acier_sombre", "acier"), lames="or", pantalon="anthracite", bottes=("acier_sombre", "or"), tige=.50, jambieres="acier", genouilleres="acier", ceinture="cuir_sombre", gants="cuir_sombre", ourlet_gants="acier",
                     epaulieres=("acier", "or"), cheveux=("ras", "cheveux_noirs"), barbe="pleine", iris="iris_brun", traits=dict(machoire=1.12, nez_largeur=1.6, nez_longueur=.95, levres=1.5, arcade=1.3), extra=extra_guardian),
@@ -664,7 +665,7 @@ CHARACTERS = {
                    cheveux=("boucles", "cheveux_roux"), iris="iris_vert", traits=dict(machoire=.88, oeil=.0190, ouverture=1.05, menton=.4, nez_longueur=.80, arcade=.2, sourcil=.9), extra=extra_novice),
     "maitre_arcanes": dict(peau="peau_olive", carrure=.88, muscle=.0, torse="prune", manches=("prune", "prune", None), ampleur=.045, ourlet="or", pantalon="nuit", bottes=("cuir_sombre", "cuir_sombre"), tige=.40, ceinture="or",
                            cheveux=("ras", "cheveux_blancs"), barbe="longue", iris="mana_violet", age=1, traits=dict(nez_longueur=1.25, nez_arete=1.8, sourcil=1.8, machoire=.92, pommettes=1.6), extra=extra_master),
-    "cuisinier": dict(peau="peau_brune", carrure=1.16, gras=.70, muscle=.5, torse="creme", manches=("creme", "peau_brune", None), manche_courte=.50, pantalon="anthracite", bottes=("cuir_sombre", "cuir"), tige=.34, ceinture="cuir",
+    "cuisinier": dict(peau="peau_brune", carrure=1.16, gras=1.05, muscle=.5, torse="creme", manches=("creme", "peau_brune", None), manche_courte=.50, pantalon="anthracite", bottes=("cuir_sombre", "cuir"), tige=.34, ceinture="cuir",
                       cheveux=("locks", "cheveux_noirs"), barbe="courte", iris="iris_brun", traits=dict(nez_largeur=1.5, levres=1.4), extra=extra_cook),
     # Le personnel du hall de la guilde.
     "receptionniste": dict(peau="peau_claire", femme=True, carrure=.96, poitrine=1.35, muscle=.1, torse="creme", manches=("creme", "creme", None), ampleur=.014, ourlet="marine", pantalon="anthracite", bottes=("cuir_sombre", "cuir_sombre"), tige=.20, ceinture=None,
@@ -680,69 +681,69 @@ CHARACTERS = {
     # Celle qui tient le bar de la guilde : ancienne aventurière, plus large que la moitié de ses clients.
     "taverniere": dict(peau="peau_ebene", femme=True, carrure=1.20, muscle=.9, gras=.42, torse="rouille", manches=("rouille", "peau_ebene", None), manche_courte=.44, pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.40, ceinture="cuir", boucle="cuivre",
                        cheveux=("locks", "cheveux_gris"), iris="iris_brun", age=.5, anneau="or", traits=dict(nez_largeur=1.4, levres=1.5, pommettes=1.25, machoire=1.06), extra=extra_barkeeper),
-    "paysan": dict(peau="peau_cuivree", carrure=1.08, muscle=.6, gras=.30, torse="lin", manches=("lin", "peau_cuivree", None), manche_courte=.48, pantalon="cuir", bottes=("cuir_sombre", "cuir"), tige=.34, ceinture="cuir_sombre",
+    "paysan": dict(chapeau=True, peau="peau_cuivree", carrure=1.08, muscle=.6, gras=.30, torse="lin", manches=("lin", "peau_cuivree", None), manche_courte=.48, pantalon="cuir", bottes=("cuir_sombre", "cuir"), tige=.34, ceinture="cuir_sombre",
                    cheveux=("ras", "cheveux_bruns"), barbe="moustache", rasage=.5, iris="iris_brun", age=.45, traits=dict(nez_largeur=1.3, arcade=1.2, sourcil=1.4), extra=extra_farmer),
-    "paysanne": dict(peau="peau_ebene", femme=True, carrure=1.08, gras=.70, muscle=.25, torse="lin", manches=("lin", "peau_ebene", None), manche_courte=.46, pantalon="cuir_sombre", bottes=("cuir", "cuir_sombre"), tige=.36, ceinture="cuir",
+    "paysanne": dict(chapeau=True, peau="peau_ebene", femme=True, carrure=1.08, gras=.85, muscle=.25, torse="lin", manches=("lin", "peau_ebene", None), manche_courte=.46, pantalon="cuir_sombre", bottes=("cuir", "cuir_sombre"), tige=.36, ceinture="cuir",
                      cheveux=("ras", "cheveux_noirs"), iris="iris_brun", anneau="cuivre", age=.3, traits=dict(nez_largeur=1.45, nez_longueur=.86, levres=1.5, sourire=.8), extra=extra_farmwife),
     "bucheron": dict(peau="peau_rosee", carrure=1.40, muscle=1.0, gras=.55, torse="brique", manches=("brique", "brique", "cuir"), pantalon="cuir_sombre", bottes=("cuir_sombre", "fourrure"), tige=.46, ceinture="cuir",
                      cheveux=("court", "cheveux_roux"), barbe="pleine", iris="iris_vert", traits=dict(nez_largeur=1.25, arcade=1.3, machoire=1.10, sourcil=1.5), extra=extra_woodcutter),
     "fileuse": dict(peau="peau_doree", femme=True, carrure=.92, muscle=.1, torse="creme", manches=("creme", "creme", None), ampleur=.012, pantalon="cuir_sombre", bottes=("cuir_clair", "cuir"), tige=.36, ceinture="cuir_clair",
                     cheveux=("carre", "cheveux_noirs"), iris="iris_brun", traits=dict(bride=1, ouverture=.80, inclinaison=3, nez_longueur=.80, pommettes=1.1, sourire=.6), extra=extra_spinner),
-    "ancien": dict(peau="peau_porcelaine", carrure=.90, muscle=.0, gras=.12, torse="creme", manches=("creme", "creme", None), ampleur=.016, pantalon="cuir", bottes=("cuir_sombre", "cuir"), tige=.36, ceinture="cuir_sombre",
+    "ancien": dict(chapeau="beret", peau="peau_porcelaine", carrure=.82, muscle=.0, gras=.12, torse="creme", manches=("creme", "creme", None), ampleur=.016, pantalon="cuir", bottes=("cuir_sombre", "cuir"), tige=.36, ceinture="cuir_sombre",
                    cheveux=("couronne", "cheveux_blancs"), barbe="courte", iris="iris_bleu", age=1, traits=dict(nez_longueur=1.15, nez_largeur=1.2, sourcil=1.6), extra=extra_elder),
     "serveuse_ebene": dict(peau="peau_ebene", femme=True, carrure=1.05, poitrine=1.70, gras=.36, torse="creme", manches=("creme", "peau_ebene", None), manche_courte=.36, bouffant=1.0, pantalon="creme", bottes=("cuir", "cuir_sombre"), tige=.36, ceinture="cuir_sombre",
                            cheveux=("tresses", "cheveux_noirs"), iris="iris_brun", anneau="or", traits=dict(nez_largeur=1.4, nez_longueur=.88, levres=1.4, sourire=1), extra=waitress("prune", "moutarde", "prune")),
-    "serveuse_mure": dict(peau="peau_cuivree", femme=True, carrure=1.10, poitrine=1.50, gras=.60, torse="creme", manches=("creme", "peau_cuivree", None), manche_courte=.36, bouffant=1.0, pantalon="creme", bottes=("cuir_sombre", "cuir"), tige=.36, ceinture="cuir_sombre",
+    "serveuse_mure": dict(peau="peau_cuivree", femme=True, carrure=1.10, poitrine=1.50, gras=.75, torse="creme", manches=("creme", "peau_cuivree", None), manche_courte=.36, bouffant=1.0, pantalon="creme", bottes=("cuir_sombre", "cuir"), tige=.36, ceinture="cuir_sombre",
                           cheveux=("carre", "cheveux_bruns"), iris="iris_vert", age=.55, traits=dict(nez_largeur=1.1, sourire=.9, pommettes=1.1), extra=waitress("vert_sombre", "creme", "brique")),
-    "menestrelle": dict(peau="peau_brune", femme=True, carrure=.94, muscle=.1, torse="creme", manches=("creme", "creme", None), ampleur=.020, ourlet="or", pantalon="bordeaux", bottes=("cuir_clair", "or"), tige=.50, ceinture="cuir_clair",
+    "menestrelle": dict(chapeau="beret", peau="peau_brune", femme=True, carrure=.94, muscle=.1, torse="creme", manches=("creme", "creme", None), ampleur=.020, ourlet="or", pantalon="bordeaux", bottes=("cuir_clair", "or"), tige=.50, ceinture="cuir_clair",
                         cheveux=("ras", "cheveux_noirs"), iris="iris_vert", anneau="or", traits=dict(nez_largeur=1.15, levres=1.2, sourire=1), extra=extra_minstrel),
     # La famille du héros et le maire. Dans le jeu, les parents prennent la couleur de peau du héros.
     "garin": dict(peau="peau_rosee", carrure=1.20, muscle=.95, gras=.18, torse="lin", manches=("lin", "lin", "cuir_sombre"), pantalon="anthracite", bottes=("cuir_sombre", "cuir"), tige=.52, ceinture="cuir_sombre", boucle="acier",
                   cheveux=("court", "cheveux_gris"), barbe="pleine", iris="iris_gris", age=.55, traits=dict(machoire=1.06, arcade=1.3, sourcil=1.3, nez_arete=1.2), extra=extra_father),
     "ysane": dict(peau="peau_rosee", femme=True, carrure=.96, muscle=.25, gras=.15, torse="creme", manches=("creme", "creme", None), ampleur=.016, ourlet="cuir_clair", pantalon="cuir_sombre", bottes=("cuir", "cuir_sombre"), tige=.40, ceinture="cuir",
                   cheveux=("natte", "cheveux_bruns"), iris="iris_noisette", age=.4, traits=dict(ouverture=.88, sourire=.8, pommettes=1.1, nez_arete=.9), extra=extra_mother),
-    "maire": dict(peau="peau_cuivree", carrure=.98, gras=1.0, muscle=.0, torse="creme", manches=("prune", "prune", None), ampleur=.020, ourlet="or", pantalon="anthracite", bottes=("cuir_sombre", "or"), tige=.38, ceinture="cuir_sombre", boucle="or",
+    "maire": dict(peau="peau_cuivree", carrure=.98, gras=1.10, muscle=.0, torse="creme", manches=("prune", "prune", None), ampleur=.020, ourlet="or", pantalon="anthracite", bottes=("cuir_sombre", "or"), tige=.38, ceinture="cuir_sombre", boucle="or",
                   cheveux=("couronne", "cheveux_blancs"), barbe="moustache", lunettes="cuivre", iris="iris_brun", age=.8, traits=dict(nez_largeur=1.35, nez_longueur=1.05, sourcil=1.3, colere=-.8), extra=extra_mayor),
     # Le village de la mine : suie, cuir et cuivre. Les mêmes carrures variées qu'ailleurs.
-    "mineur": dict(peau="peau_ebene", carrure=1.18, muscle=1.0, gras=.10, torse="lin", manches=("lin", "peau_ebene", "cuir"), manche_courte=.46, pantalon="ardoise", bottes=("cuir_sombre", "cuir"), tige=.44, ceinture="cuir", boucle="cuivre", gants="cuir_sombre",
+    "mineur": dict(chapeau=True, peau="peau_ebene", carrure=1.18, muscle=1.0, gras=.10, torse="lin", manches=("lin", "peau_ebene", "cuir"), manche_courte=.46, pantalon="ardoise", bottes=("cuir_sombre", "cuir"), tige=.44, ceinture="cuir", boucle="cuivre", gants="cuir_sombre",
                    cheveux=("ras", "cheveux_noirs"), barbe="courte", iris="iris_brun", age=.35, traits=dict(nez_largeur=1.45, levres=1.3, arcade=1.2, sourcil=1.3), extra=extra_miner),
-    "mineuse": dict(peau="peau_rosee", femme=True, carrure=1.12, muscle=.95, gras=.18, torse="lin", manches=("lin", "peau_rosee", "cuir"), manche_courte=.44, pantalon="ardoise", bottes=("cuir_sombre", "cuir"), tige=.44, ceinture="cuir", gants="cuir",
+    "mineuse": dict(chapeau=True, peau="peau_rosee", femme=True, carrure=1.12, muscle=.95, gras=.18, torse="lin", manches=("lin", "peau_rosee", "cuir"), manche_courte=.44, pantalon="ardoise", bottes=("cuir_sombre", "cuir"), tige=.44, ceinture="cuir", gants="cuir",
                     cheveux=("tresses", "cheveux_auburn"), iris="iris_bleu", age=.2, traits=dict(nez_arete=.8, machoire=1.06, sourire=.7), extra=extra_miner_woman),
     "fondeur": dict(peau="peau_olive", carrure=1.36, muscle=1.25, gras=.36, torse="peau_olive", torse_nu=True, manches=("peau_olive", "peau_olive", "cuir_sombre"), pantalon="anthracite", bottes=("cuir_sombre", "cuir"), tige=.46, ceinture="cuir_sombre", gants="cuir_sombre",
                     cheveux=("ras", "cheveux_noirs"), barbe="pleine", iris="iris_noisette", age=.4, traits=dict(nez_largeur=1.3, arcade=1.4, machoire=1.12, sourcil=1.6), extra=extra_smelter),
     "greffier": dict(peau="peau_doree", carrure=.92, muscle=.05, gras=.10, torse="creme", manches=("creme", "creme", None), ampleur=.014, ourlet="marine", pantalon="anthracite", bottes=("cuir_sombre", "cuir_sombre"), tige=.24, ceinture=None,
                      cheveux=("court", "cheveux_noirs"), iris="iris_brun", traits=dict(bride=1, ouverture=.86, inclinaison=3, nez_longueur=.88, sourire=.8, pommettes=1.0), extra=extra_clerk),
-    "patronne": dict(peau="peau_porcelaine", femme=True, carrure=1.16, gras=.80, muscle=.4, torse="lin", manches=("lin", "peau_porcelaine", None), manche_courte=.48, pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.36, ceinture="cuir", boucle="cuivre",
+    "patronne": dict(peau="peau_porcelaine", femme=True, carrure=1.16, gras=1.05, muscle=.4, torse="lin", manches=("lin", "peau_porcelaine", None), manche_courte=.48, pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.36, ceinture="cuir", boucle="cuivre",
                      cheveux=("chignon", "cheveux_blancs"), iris="iris_bleu", age=.9, traits=dict(nez_largeur=1.15, machoire=1.08, sourcil=1.2, sourire=.5), extra=extra_landlady),
     "serveur": dict(peau="peau_ebene", carrure=1.0, muscle=.4, gras=.05, torse="creme", manches=("creme", "peau_ebene", None), manche_courte=.44, pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.34, ceinture="cuir",
                     cheveux=("locks", "cheveux_noirs"), iris="iris_brun", anneau="cuivre", traits=dict(nez_largeur=1.35, levres=1.4, sourire=1), extra=extra_waiter),
-    "colporteuse": dict(peau="peau_cuivree", femme=True, carrure=1.02, gras=.35, muscle=.5, torse="creme", manches=("creme", "creme", "cuir"), pantalon="cuir_sombre", bottes=("cuir", "cuir_sombre"), tige=.46, ceinture="cuir",
+    "colporteuse": dict(chapeau=True, peau="peau_cuivree", femme=True, carrure=1.02, gras=.35, muscle=.5, torse="creme", manches=("creme", "creme", "cuir"), pantalon="cuir_sombre", bottes=("cuir", "cuir_sombre"), tige=.46, ceinture="cuir",
                         cheveux=("ras", "cheveux_gris"), iris="iris_vert", anneau="or", age=.7, traits=dict(nez_largeur=1.15, nez_arete=1.1, sourire=1, pommettes=1.2), extra=extra_peddler),
     # La route : ceux qui la font vivre, et ceux qui en vivent.
-    "marchande_route": dict(peau="peau_rosee", femme=True, carrure=1.24, gras=.62, muscle=.85, torse="lin", manches=("lin", "lin", "cuir"), manche_courte=.46, pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.52, ceinture="cuir", boucle="cuivre", gants="cuir_sombre",
+    "marchande_route": dict(chapeau=True, peau="peau_rosee", femme=True, carrure=1.24, gras=.62, muscle=.85, torse="lin", manches=("lin", "lin", "cuir"), manche_courte=.46, pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.52, ceinture="cuir", boucle="cuivre", gants="cuir_sombre",
                             cheveux=("tresses", "cheveux_roux"), iris="iris_gris", age=.55, traits=dict(nez_largeur=1.25, machoire=1.10, sourcil=1.3, sourire=.8), extra=extra_carter),
     "marchand_route": dict(peau="peau_brune", carrure=.90, muscle=.1, gras=.04, torse="creme", manches=("creme", "creme", None), ampleur=.014, ourlet="or", pantalon="anthracite", bottes=("cuir", "cuir_clair"), tige=.46, ceinture="cuir_clair",
                            cheveux=("court", "cheveux_gris"), barbe="bouc", iris="iris_noisette", age=.65, anneau="or", traits=dict(nez_longueur=1.2, nez_arete=1.4, pommettes=1.4, sourcil=1.2, sourire=1), extra=extra_packman),
-    "bandite_archere": dict(peau="peau_ebene", femme=True, carrure=.94, muscle=.55, torse="lin", manches=("lin", "peau_ebene", "cuir_sombre"), manche_courte=.40, pantalon="anthracite", bottes=("cuir_sombre", "cuir"), tige=.56, ceinture="cuir", gants="cuir_sombre", mitaines=True,
-                            cheveux=("ras", "cheveux_noirs"), iris="iris_brun", masque="ardoise", traits=dict(nez_largeur=1.3, ouverture=.80, colere=.8), extra=extra_bandit_archer),
+    "bandite_archere": dict(chapeau=True, peau="peau_ebene", femme=True, carrure=.94, muscle=.55, torse="lin", manches=("lin", "peau_ebene", "cuir_sombre"), manche_courte=.40, pantalon="anthracite", bottes=("cuir_sombre", "cuir"), tige=.56, ceinture="cuir", gants="cuir_sombre", mitaines=True,
+                            cheveux=("plat", "cheveux_noirs"), iris="iris_brun", masque="ardoise", traits=dict(nez_largeur=1.3, ouverture=.80, colere=.8), extra=extra_bandit_archer),
     "chef_bandits": dict(peau="peau_claire", carrure=1.42, muscle=1.2, gras=.38, torse="cuir_sombre", manches=("peau_claire", "peau_claire", "acier_sombre"), manche_courte=.30, pantalon="anthracite", bottes=("cuir_sombre", "fourrure"), tige=.52, jambieres="acier_sombre", ceinture="cuir", boucle="acier", gants="cuir_sombre",
                          epaulieres=("acier_sombre", "rouille"), rivet="acier", cheveux=("ras", "cheveux_gris"), barbe="longue", iris="iris_gris", age=.6, traits=dict(machoire=1.15, nez_largeur=1.45, nez_arete=1.7, arcade=1.7, sourcil=1.6, colere=1), extra=extra_bandit_chief),
-    "conteur": dict(peau="peau_brune", carrure=.96, muscle=.1, gras=.30, torse="lin", manches=("lin", "lin", None), pantalon="ardoise", bottes=("cuir_sombre", "cuir"), tige=.40, ceinture="cuir",
+    "conteur": dict(chapeau=True, peau="peau_brune", carrure=.86, muscle=.1, gras=.30, torse="lin", manches=("lin", "lin", None), pantalon="ardoise", bottes=("cuir_sombre", "cuir"), tige=.40, ceinture="cuir",
                     cheveux=("couronne", "cheveux_blancs"), barbe="longue", iris="iris_noisette", age=1, traits=dict(nez_largeur=1.4, nez_longueur=1.1, sourcil=1.6, sourire=.8), extra=extra_storyteller),
-    "mineur_roux": dict(peau="peau_claire", carrure=1.08, muscle=.7, gras=.42, torse="lin", manches=("lin", "lin", "cuir"), pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.44, ceinture="cuir_sombre", gants="cuir",
+    "mineur_roux": dict(chapeau=True, peau="peau_claire", carrure=1.08, muscle=.7, gras=.42, torse="lin", manches=("lin", "lin", "cuir"), pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.44, ceinture="cuir_sombre", gants="cuir",
                         cheveux=("ras", "cheveux_roux"), barbe="moustache", rasage=.4, iris="iris_vert", age=.55, traits=dict(nez_largeur=1.3, nez_longueur=1.1, sourcil=1.4), extra=extra_miner),
-    "mineuse_brune": dict(peau="peau_doree", femme=True, carrure=.98, muscle=.7, gras=.05, torse="lin", manches=("lin", "peau_doree", "cuir_sombre"), manche_courte=.42, pantalon="anthracite", bottes=("cuir_sombre", "cuir"), tige=.44, ceinture="cuir", gants="cuir_sombre",
+    "mineuse_brune": dict(chapeau=True, peau="peau_doree", femme=True, carrure=.98, muscle=.7, gras=.05, torse="lin", manches=("lin", "peau_doree", "cuir_sombre"), manche_courte=.42, pantalon="anthracite", bottes=("cuir_sombre", "cuir"), tige=.44, ceinture="cuir", gants="cuir_sombre",
                           cheveux=("ras", "cheveux_noirs"), iris="iris_brun", anneau="cuivre", traits=dict(bride=1, ouverture=.88, pommettes=1.2, nez_longueur=.86), extra=extra_miner_woman),
     "serveuse_mine": dict(peau="peau_brune", femme=True, carrure=1.0, poitrine=1.2, muscle=.3, gras=.12, torse="creme", manches=("creme", "peau_brune", None), manche_courte=.40, bouffant=.6, pantalon="creme", bottes=("cuir_sombre", "cuir"), tige=.36, ceinture="cuir_sombre",
                           cheveux=("queue", "cheveux_noirs"), iris="iris_noisette", age=.2, traits=dict(nez_largeur=1.15, levres=1.2, sourire=.9), extra=waitress("ardoise", "cuivre", "ardoise")),
     "barman": dict(peau="peau_rosee", carrure=1.02, muscle=.2, gras=.05, torse="creme", manches=("creme", "peau_rosee", None), manche_courte=.50, pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.36, ceinture="cuir", boucle="cuivre",
                    cheveux=("ras", "cheveux_gris"), barbe="moustache", iris="iris_bleu", age=.7, traits=dict(nez_longueur=1.15, nez_arete=1.2, sourcil=1.3), extra=extra_barkeeper),
-    "encapuchonne_gris": dict(peau="peau_rosee", carrure=1.02, muscle=.5, torse="nuit", manches=("nuit", "nuit", "cuir_sombre"), pantalon="nuit", bottes=("cuir_sombre", "anthracite"), tige=.58, ceinture="cuir_sombre", boucle="acier", gants="cuir_sombre",
-                              cheveux=("ras", "cheveux_noirs"), rasage=.7, iris="iris_bleu", masque="nuit", traits=dict(arcade=1.2, ouverture=.80), extra=hooded("anthracite", "nuit")),
-    "encapuchonne_rouge": dict(peau="peau_ebene", femme=True, carrure=.95, muscle=.4, torse="anthracite", manches=("anthracite", "anthracite", "cuir_sombre"), pantalon="nuit", bottes=("cuir_sombre", "bordeaux"), tige=.62, ceinture="cuir", boucle="acier", gants="cuir_sombre",
-                               cheveux=("ras", "cheveux_noirs"), iris="mana_violet", masque="anthracite", traits=dict(ouverture=.80, inclinaison=6), extra=hooded("bordeaux", "anthracite")),
-    "encapuchonne_vert": dict(peau="peau_olive", carrure=1.12, muscle=.8, torse="anthracite", manches=("anthracite", "anthracite", "cuir"), pantalon="cuir_sombre", bottes=("cuir", "cuir_sombre"), tige=.54, ceinture="cuir", gants="cuir_sombre",
-                              cheveux=("ras", "cheveux_bruns"), barbe="bouc", rasage=.6, iris="iris_brun", traits=dict(arcade=1.4, nez_arete=1.5), extra=hooded("vert_sombre", "cuir_sombre", False)),
+    "encapuchonne_gris": dict(chapeau=True, peau="peau_rosee", carrure=1.02, muscle=.5, torse="nuit", manches=("nuit", "nuit", "cuir_sombre"), pantalon="nuit", bottes=("cuir_sombre", "anthracite"), tige=.58, ceinture="cuir_sombre", boucle="acier", gants="cuir_sombre",
+                              cheveux=("plat", "cheveux_noirs"), rasage=.7, iris="iris_bleu", masque="nuit", traits=dict(arcade=1.2, ouverture=.80), extra=hooded("anthracite", "nuit")),
+    "encapuchonne_rouge": dict(chapeau=True, peau="peau_ebene", femme=True, carrure=.95, muscle=.4, torse="anthracite", manches=("anthracite", "anthracite", "cuir_sombre"), pantalon="nuit", bottes=("cuir_sombre", "bordeaux"), tige=.62, ceinture="cuir", boucle="acier", gants="cuir_sombre",
+                               cheveux=("plat", "cheveux_noirs"), iris="mana_violet", masque="anthracite", traits=dict(ouverture=.80, inclinaison=6), extra=hooded("bordeaux", "anthracite")),
+    "encapuchonne_vert": dict(chapeau=True, peau="peau_olive", carrure=1.12, muscle=.8, torse="anthracite", manches=("anthracite", "anthracite", "cuir"), pantalon="cuir_sombre", bottes=("cuir", "cuir_sombre"), tige=.54, ceinture="cuir", gants="cuir_sombre",
+                              cheveux=("plat", "cheveux_bruns"), barbe="bouc", rasage=.6, iris="iris_brun", traits=dict(arcade=1.4, nez_arete=1.5), extra=hooded("vert_sombre", "cuir_sombre", False)),
 }
 
 
@@ -877,8 +878,9 @@ def build(name, armature):
     m.mirrored(lambda: arm(m, s))
     m.mirrored(lambda: leg(m, s))
     s["extra"](m, body, s)
+    obj = m.finish(name.capitalize(), armature)
     print(f"PERSONNAGE : {name}.glb ({m.triangles} triangles)")
-    return m.finish(name.capitalize(), armature)
+    return obj
 
 
 def hero_sheet(armature, renders, name, parts):

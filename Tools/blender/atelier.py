@@ -13,6 +13,7 @@ import bmesh
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.interpolate import poly_3d_calc
 
 FPS = 30
 
@@ -121,10 +122,12 @@ class Mesh:
 
     # Finesse : 1 = modèles d'origine (peu de faces, facettes franches) ; 2 = courbes redécoupées et ombrage doux.
     detail = 1
+    kept = 0
     facets = False  # garder les facettes franches (pierre), mais avec les ombres peintes
 
     def __init__(self, detail=None):
         self.verts, self.weights, self.faces, self.mats = [], [], [], []
+        self.carved = set()  # sommets que facet ne touche pas
         self.tints = {}
         if detail:
             self.detail = detail
@@ -350,7 +353,7 @@ class Mesh:
         bpy.ops.object.mode_set(mode="OBJECT")
         obj.select_set(False)
         if self.detail > 1 or self.facets:
-            polish(data, self.tints)
+            polish(data, self.tints, PLANE if self.facets else 54)
         if armature:
             for i, w in enumerate(self.weights):
                 total = sum(w.values()) or 1
@@ -359,11 +362,152 @@ class Mesh:
                         (obj.vertex_groups.get(bone) or obj.vertex_groups.new(name=bone)).add([i], value / total, "REPLACE")
             obj.parent = armature
             obj.modifiers.new("Armature", "ARMATURE").object = armature
+        if self.detail > 1 and not self.facets:
+            facet(obj, self.carved)
+        self.kept = sum(len(p.vertices) - 2 for p in obj.data.polygons)
         return obj
 
     @property
     def triangles(self):
-        return sum(len(f) - 2 for f in self.faces)
+        """Triangles du modèle fini (ou du maillage de départ, tant que finish n'a pas été appelé)."""
+        return self.kept if self.kept else sum(len(f) - 2 for f in self.faces)
+
+
+PLANE = 25  # degrés : en dessous, deux faces voisines ne font qu'un plan
+FACETS = .34  # part des triangles gardée par facet, hors parties dessinées face par face
+
+
+def facet(obj, solid=(), ratio=FACETS, keep=("oeil", "nuit", "iris", "cicatrice")):
+    """Style de référence de l'auteur : peu de faces, de grands plans francs, le détail porté par les formes.
+
+    On réduit le maillage, puis chaque face prend un ombrage plat ; la couleur, elle, glisse en dégradé d'un sommet
+    à l'autre. Restent intacts : les sommets solid (visage dessiné plan par plan), les yeux, et les coutures entre deux couleurs (sinon l'or d'un liseré bave sur l'acier).
+    Les plis (coudes, genoux, bouche) sont ménagés : trop peu de points, et ils se pincent en bougeant.
+    """
+    peel(obj.data, set(solid))
+    data = obj.data
+    fine = {i for i, slot in enumerate(data.materials) if any(slot.name.startswith(k) for k in keep)}
+    kept = {v for p in data.polygons if p.material_index in fine for v in p.vertices}
+    owners = {}
+    for p in data.polygons:
+        for key in p.edge_keys:
+            owners.setdefault(key, set()).add(p.material_index)
+    kept |= {v for key, mats in owners.items() if len(mats) > 1 for v in key}
+    skull = obj.vertex_groups.get("head")
+    if skull:  # visage, coiffure et couvre-chef sont dessinés tels quels
+        solid = set(solid) | {v.index for v in data.vertices if any(g.group == skull.index and g.weight > .97 for g in v.groups)}
+    kept |= set(solid) | small_parts(data)
+    locked = sum(len(p.vertices) - 2 for p in data.polygons if kept.issuperset(p.vertices))
+    total = sum(len(p.vertices) - 2 for p in data.polygons)
+    ratio = (locked + (total - locked) * ratio) / total
+    joints = {v.index for v in data.vertices if v.groups and max(g.weight for g in v.groups) < .85}
+    group = obj.vertex_groups.new(name="_garde")
+    group.add([v.index for v in data.vertices if v.index not in kept and v.index not in joints], 1, "REPLACE")
+    group.add([i for i in joints if i not in kept], .12, "REPLACE")
+    modifier = obj.modifiers.new("Facettes", "DECIMATE")
+    modifier.ratio, modifier.vertex_group, modifier.use_symmetry = ratio, "_garde", True
+    modifier.symmetry_axis = "X"
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_move_to_index(modifier="Facettes", index=0)
+    bpy.ops.object.modifier_apply(modifier="Facettes")
+    obj.vertex_groups.remove(obj.vertex_groups["_garde"])
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(obj.data)
+    bm.free()
+    for _ in range(4):  # la réduction laisse parfois une face en double, qui ferait tomber l'export
+        obj.data.update(calc_edges=True)
+        if not obj.data.validate():
+            break
+    # Deux plans presque alignés se fondent (peau calme, pas de damier) ; dès que ça tourne, l'arête est franche.
+    data = obj.data
+    for p in data.polygons:
+        p.use_smooth = True
+    owners = {}
+    for p in data.polygons:
+        for key in p.edge_keys:
+            owners.setdefault(key, []).append(p)
+    for edge in data.edges:
+        around = owners.get(edge.key, ())
+        skin = all(data.materials[p.material_index].name.startswith("peau") for p in around)
+        edge.use_edge_sharp = len(around) != 2 or around[0].material_index != around[1].material_index or \
+            around[0].normal.angle(around[1].normal, 0) > math.radians(PLANE * (1.6 if skin else 1))
+
+
+def peel(data, solid, near=.034):
+    """Retire la peau et la chemise cachées sous un vêtement collé : une fois taillées, ces couches se perceraient."""
+    points = [v.co for v in data.vertices]
+    tree = BVHTree.FromPolygons(points, [tuple(p.vertices) for p in data.polygons])
+
+    def covered(at, normal):
+        hit, other, _, _ = tree.ray_cast(at + normal * .0012, normal, near)
+        return hit is not None and other.dot(normal) > .25
+    golden = math.pi * (3 - math.sqrt(5))
+    ball = [Vector((math.sqrt(1 - z * z) * math.cos(i * golden), math.sqrt(1 - z * z) * math.sin(i * golden), z)) for i, z in ((i, 1 - (i + .5) / 24 * 2) for i in range(24))]
+
+    def shut_in(at, normal):
+        """Aucun regard venu du dehors n'atteint ce point, d'un côté ni de l'autre."""
+        return all(tree.ray_cast(at + normal * (.0012 if d.dot(normal) > 0 else -.0012), d)[0] is not None for d in ball)
+    hidden = []
+    for p in data.polygons:
+        if solid.issuperset(p.vertices):
+            continue
+        middle, n = p.center, p.normal
+        if covered(middle, n) and all(covered(points[v].lerp(middle, .04), n) for v in p.vertices) and shut_in(middle, n):
+            hidden.append(p.index)
+    bm = bmesh.new()
+    bm.from_mesh(data)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in hidden], context="FACES_ONLY")
+    bm.to_mesh(data)
+    bm.free()
+
+
+def small_parts(data, most=260):
+    """Sommets des petites pièces séparées (mèche, dent, boucle, lacet) : déjà sobres, les réduire les casserait."""
+    root = list(range(len(data.vertices)))
+
+    def find(v):
+        while root[v] != v:
+            root[v] = root[root[v]]
+            v = root[v]
+        return v
+    for p in data.polygons:
+        a = find(p.vertices[0])
+        for v in p.vertices[1:]:
+            root[find(v)] = a
+    size = {}
+    for p in data.polygons:
+        a = find(p.vertices[0])
+        size[a] = size.get(a, 0) + len(p.vertices) - 2
+    return {v for v in range(len(root)) if size.get(find(v), 0) <= most}
+
+
+def follow(data, before, after):
+    """Points du maillage réduit data, déplacés comme l'était le maillage complet : before = (points, faces, matières), after = points.
+
+    Chaque point suit la face d'origine la plus proche de sa propre matière : la chemise ne se colle pas à la peau.
+    """
+    points, faces, mats = before
+    trees = {}
+    for name in set(mats):
+        own = [f for f, m in zip(faces, mats) if m == name]
+        trees[name] = BVHTree.FromPolygons(points, own), own
+    owner = {}
+    for p in data.polygons:
+        for v in p.vertices:
+            owner.setdefault(v, data.materials[p.material_index].name)
+    moved = []
+    for v in data.vertices:
+        if v.index not in owner:
+            moved.append(v.co.copy())
+            continue
+        tree, own = trees[owner[v.index]]
+        near, _, index, _ = tree.find_nearest(v.co)
+        weights = poly_3d_calc([points[k] for k in own[index]], near)
+        moved.append(v.co + sum(((after[k] - points[k]) * w for k, w in zip(own[index], weights)), Vector()))
+    return moved
 
 
 def polish(data, tints=None, angle=54, reach=.24, floor=.42, rays=20):
