@@ -29,7 +29,7 @@ Place = "home"
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("3_schedule")
 FromHour = 6
-Activity = "épingle les quêtes du jour"
+Activity = "trie les annonces des groupes"
 Place = "tavern"
 
 [sub_resource type="Resource" id="s3"]
@@ -127,8 +127,9 @@ script = ExtResource("1_villager")
 Id = "elwen"
 Name = "Elwen"
 Role = "Maîtresse de guilde"
-ServiceLabel = "RENDRE UNE QUÊTE, ENGAGER UN GROUPE"
+ServiceLabel = "ENGAGER UN GROUPE"
 ServiceTab = 0
+Post = "office"
 Visual = SubResource("visual")
 Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
 Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8")]

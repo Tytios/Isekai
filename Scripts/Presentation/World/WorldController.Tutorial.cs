@@ -81,6 +81,13 @@ public partial class WorldController
         RefreshObjective();
     }
 
+    /// <summary>Emprise au sol du centre de formation, préau et ballots de paille compris : rien n'y pousse.</summary>
+    private Rect2 TrainingFloor()
+    {
+        Vector3 hall = Grid.CellToWorld(HexCoord.Zero) + HallOffset;
+        return new Rect2(hall.X - 7.2f, hall.Z - 4.6f, 14.4f, 9.2f);
+    }
+
     private void BuildTrainingCentre()
     {
         Vector3 start = Grid.CellToWorld(HexCoord.Zero);
@@ -217,6 +224,7 @@ public partial class WorldController
             TutorialStep.Gather => "Cueille l'herbe vitale, à droite de la cour",
             TutorialStep.Dress => $"Ouvre ton sac ({InputActions.KeyOf(InputActions.Bag)}) : porte la ceinture, puis accroches-y le bandage ou le cataplasme",
             TutorialStep.Graduate => $"{InstructorName} a quelque chose pour toi",
+            _ when InHall && _guild.ActiveQuests.Any(q => _guild.IsUnsigned(q.Id)) => $"Fais valider ton papier au comptoir, à droite du tableau ({InputActions.KeyOf(InputActions.Interact)})",
             _ when InHall && _guild.RankPoints == 0 && !_guild.ActiveQuests.Any() => $"Va au tableau, au fond de la salle, et arrache ta première quête ({InputActions.KeyOf(InputActions.Interact)})",
             _ => string.Empty,
         };
@@ -227,7 +235,7 @@ public partial class WorldController
         }
 
         _objective.Text = text;
-        _objective.Visible = text.Length > 0 && _hall?.Board.IsOpen != true;
+        _objective.Visible = text.Length > 0 && _hall?.Board.IsOpen != true && _counterView?.Current != true;
         if (_instructorMark is not null)
         {
             _instructorMark.Visible = _tutorial.Step is TutorialStep.Meet or TutorialStep.Report or TutorialStep.Graduate;

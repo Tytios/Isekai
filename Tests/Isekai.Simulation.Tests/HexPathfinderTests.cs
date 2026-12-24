@@ -84,6 +84,16 @@ public class HexPathfinderTests
     }
 
     [Fact]
+    public void Stump_BlocksTheWay_ButNotTheView()
+    {
+        HexMap map = TestCards.OpenField();
+        map[new HexCoord(1, 0)] = new HexCell(HexTerrain.Grass, HexFeature.Stump);
+
+        Assert.False(map.IsWalkable(new HexCoord(1, 0)));
+        Assert.True(HexPathfinder.HasLineOfSight(map, HexCoord.Zero, new HexCoord(3, 0)));
+    }
+
+    [Fact]
     public void Line_ContainsDistancePlusOneContiguousCells()
     {
         var a = new HexCoord(-2, 1);

@@ -55,11 +55,16 @@ public partial class HexGridView : Node3D
     {
         [HexFeature.Trees] = new[]
         {
-            // Un seul arbre par case, trois fois plus haut qu'un héros : au-delà, il cacherait trop de cases.
-            (Flora + "pine_a.glb", 4.9f),
-            (Flora + "pine_b.glb", 4.5f),
-            (Flora + "broadleaf_a.glb", 4.0f),
-            (Flora + "dead_tree.glb", 4.4f),
+            // Jeunes arbres à peine plus hauts qu'un héros : un géant cacherait les combattants derrière lui.
+            (Flora + "sapling_pine_a.glb", 1f),
+            (Flora + "sapling_pine_b.glb", 1f),
+            (Flora + "sapling_broad.glb", 1f),
+        },
+        [HexFeature.Stump] = new[]
+        {
+            (Flora + "stump_a.glb", 1f),
+            (Flora + "stump_b.glb", 1f),
+            (Flora + "fallen_log.glb", 1f),
         },
         [HexFeature.Rock] = new[]
         {
@@ -146,11 +151,12 @@ public partial class HexGridView : Node3D
     /// <param name="fogWindow">Côté (en dalles) de la fenêtre du brouillard : tout le bloc chargé.</param>
     /// <param name="relief">Relief du paysage.</param>
     /// <param name="keepClear">Dalles sans arbre ni rocher (village, camp).</param>
-    public void BuildStreaming(HexMap map, int fogWindow, TerrainRelief relief, System.Func<HexCoord, bool> keepClear)
+    /// <param name="floor">Plancher du centre de formation, sans herbe.</param>
+    public void BuildStreaming(HexMap map, int fogWindow, TerrainRelief relief, System.Func<HexCoord, bool> keepClear, Rect2 floor)
     {
         _map = map;
         CreateFogMaterial(HexCoord.Zero, fogWindow);
-        Terrain = new WorldTerrain(this, relief, keepClear);
+        Terrain = new WorldTerrain(this, relief, keepClear, floor);
     }
 
     /// <summary>Hauteur du sol (monde) sous un point.</summary>

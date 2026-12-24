@@ -170,8 +170,15 @@ public partial class WorldController
             case TownInteractionKind.Talk:
                 if (_villagers.FirstOrDefault(v => v.Data.Id == interaction.Id) is { } villager)
                 {
+                    villager.View.Frozen = InHall;
                     villager.View.FaceTowards(_heroView.GlobalPosition);
                     _heroView.FaceTowards(villager.View.GlobalPosition);
+                    if (villager.Data.Post == "desk")
+                    {
+                        OpenCounter(villager);
+                        break;
+                    }
+
                     string Line() => Talk(villager.Data.Id).Replace($"{villager.Data.Name} : ", string.Empty);
                     _choiceMenu.Open($"{villager.Data.Name} · {villager.Data.Role}", Line(), () =>
                     {
@@ -211,7 +218,7 @@ public partial class WorldController
 
     /// <summary>Où se tient un habitant pour telle activité : à l'auberge, il est à l'intérieur, dans le hall.</summary>
     private Vector3 HamletSpot(Villager villager, string place)
-        => place == "tavern" && _hall is not null ? _hall.PostOf(villager.Data.ServiceTab, villager.Index)
+        => place == "tavern" && _hall is not null ? _hall.PostOf(villager.Data.Post, villager.Index)
             : _hamlet!.PlacePosition(place, villager.Index) + (place == "home" ? Vector3.Zero : villager.Jitter * HamletJitter);
 
     /// <summary>

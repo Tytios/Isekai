@@ -18,4 +18,5 @@ RewardGold = 22
 RewardXp = 35
 RankPoints = 20
 RenewSeconds = 600.0
+Advice = "Les ruines gardent leurs morts debout. Entrez sans bruit, prenez la pierre, sortez. La curiosité, ce sera pour une autre fois."
 Thanks = "Vous ne l’avez pas posée près de votre lit, au moins ? … Ah. Bien. Si elle vous appelle par votre nom, ne répondez pas."

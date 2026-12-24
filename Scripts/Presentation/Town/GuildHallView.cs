@@ -47,6 +47,22 @@ public partial class GuildHallView : Node3D
     [Export]
     public PackedScene Mug { get; set; } = null!;
 
+    /// <summary>Plats et chopes, pleins et vides, par nom (voir <see cref="HallCrowd.ModelOf"/>).</summary>
+    [Export]
+    public Godot.Collections.Dictionary<string, PackedScene> Dishes { get; set; } = new();
+
+    /// <summary>Ce que les clients posent à côté d'eux.</summary>
+    [Export]
+    public Godot.Collections.Array<PackedScene> Belongings { get; set; } = new();
+
+    /// <summary>Le chiffon des serveuses.</summary>
+    [Export]
+    public PackedScene? Cloth { get; set; }
+
+    /// <summary>Apparences de ceux qui boivent seuls, encapuchonnés.</summary>
+    [Export]
+    public Godot.Collections.Array<Isekai.Data.UnitVisualResource> Loners { get; set; } = new();
+
     /// <summary>La marche du héros et ses interactions.</summary>
     public TownWalker Walker { get; } = new() { Name = "Walker" };
 
@@ -58,15 +74,22 @@ public partial class GuildHallView : Node3D
 
     public TownNavigator Navigator { get; private set; } = null!;
 
-    /// <summary>Tables de la salle, avec leurs places assises.</summary>
-    public IReadOnlyList<Node3D> Tables { get; private set; } = Array.Empty<Node3D>();
+    /// <summary>Serveuses et tavernier.</summary>
+    public HallStaff Staff { get; } = new() { Name = "Staff" };
+
+    /// <summary>Tables et tabourets de la salle.</summary>
+    public IReadOnlyList<HallTable> Seating { get; private set; } = Array.Empty<HallTable>();
+
+    /// <summary>Places debout devant les annonces.</summary>
+    public int BrowseSpots { get; private set; }
 
     /// <summary>Ce point est-il dans la salle (et non dans le monde, loin au-dessus) ?</summary>
     public static bool Holds(Vector3 world) => world.Y < Depth * 0.5f;
 
     public override void _Ready()
     {
-        Tables = GetNode("Tables").GetChildren().OfType<Node3D>().ToList();
+        Seating = GetNode("Tables").GetChildren().OfType<Node3D>().Select(t => new HallTable(t)).ToList();
+        BrowseSpots = GetNode("Places").GetChildren().Count(p => p.Name.ToString().StartsWith("browse_", StringComparison.Ordinal));
         // Les murs font 6 cm d'épaisseur vers l'intérieur ; on garde un peu de marge.
         Navigator = new TownNavigator(new Vec2(-HalfWidth + 0.1f, -HalfLength + 0.1f), new Vec2(HalfWidth - 0.1f, HalfLength - 0.1f), TownLayout.Obstacles(this, trim: 0.02f).Append(TownObstacle.Box(new Vec2(8.7f, -1.7f), new Vec2(10f, 1.7f))), agentRadius: 0.32f, cellSize: 0.2f);
         Walker.SetUp(this, Navigator, TownLayout.Interactions(this, GetNode("Furniture")).Select(i => i.Interaction.Kind == TownInteractionKind.Leave ? (i.Interaction, null) : i));
@@ -75,6 +98,7 @@ public partial class GuildHallView : Node3D
         Groups = GetNode<GroupBoardView>("GroupBoard");
         Crowd = new HallCrowd { Name = "Crowd" };
         AddChild(Crowd);
+        AddChild(Staff);
 
         foreach (OmniLight3D light in GetNode("Lights").GetChildren().OfType<OmniLight3D>())
         {
@@ -121,6 +145,7 @@ public partial class GuildHallView : Node3D
         rig.RestoreYaw(0f);
         rig.SnapTo(hero.GlobalPosition);
         Crowd.Enter(now, hour);
+        Staff.Enter();
         Walker.Enter(hero, rig, camera);
         _murmur?.Play();
         _fire?.Play();
@@ -131,6 +156,7 @@ public partial class GuildHallView : Node3D
     {
         Board.Close();
         Walker.Leave();
+        Staff.Leave();
         Crowd.Clear();
         camera.Environment = null;
         _murmur?.Stop();
@@ -153,7 +179,7 @@ public partial class GuildHallView : Node3D
         }
 
         Air.AmbientLightColor = new Color(0.62f, 0.47f, 0.36f).Lerp(new Color(0.60f, 0.58f, 0.58f), (1f - darkness) * 0.6f);
-        Air.AmbientLightEnergy = Mathf.Lerp(1.05f, 0.75f, darkness);
+        Air.AmbientLightEnergy = Mathf.Lerp(1.35f, 1.05f, darkness);
         if (_murmur is not null)
         {
             float crowd = Mathf.Clamp(Crowd.Seated / 16f, 0f, 1f);
@@ -206,11 +232,10 @@ public partial class GuildHallView : Node3D
     /// <summary>Position (dans le monde) d'un lieu de la salle.</summary>
     public Vector3 PlacePosition(string place) => GetNode<Node3D>($"Places/{place}").GlobalPosition;
 
-    /// <summary>Où se tient un habitant : derrière son comptoir, ou au bar comme tout le monde.</summary>
-    /// <param name="serviceTab">Onglet du service qu'il rend (0 : guilde, 2 : auberge).</param>
+    /// <summary>Où se tient un habitant : à son poste, ou près de l'âtre comme tout le monde.</summary>
+    /// <param name="post">Son poste (nœud de <c>Places</c>), vide s'il n'est que client.</param>
     /// <param name="index">Rang parmi les habitants.</param>
-    public Vector3 PostOf(int serviceTab, int index)
-        => PlacePosition(serviceTab switch { 0 => "desk", 2 => "bar", _ => $"guest_{(index % 2) + 1}" });
+    public Vector3 PostOf(string post, int index) => PlacePosition(post.Length > 0 ? post : $"guest_{(index % 2) + 1}");
 
     /// <summary>
     /// Chemin à pied entre deux points de la salle. L'arrivée peut être une place que la marche

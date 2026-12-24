@@ -18,4 +18,5 @@ RewardGold = 1700
 RewardXp = 520
 RankPoints = 140
 RenewSeconds = 900.0
+Advice = "Suivez les traces, puis demandez-vous qui suit les vôtres. Habillez-vous chaudement. Non, plus que ça."
 Thanks = "Vous en avez vu deux ? Moi, aucun. Voici la prime pour rien du tout, et merci pour rien du tout."

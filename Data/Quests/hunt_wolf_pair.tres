@@ -18,4 +18,5 @@ RewardGold = 15
 RewardXp = 45
 RankPoints = 18
 RenewSeconds = 480.0
+Advice = "À deux, ils se partagent le travail : l’un vous occupe, l’autre tourne. Gardez un arbre dans le dos, et un feu pas loin."
 Thanks = "C’était donc vrai. J’ai présenté mes excuses au forgeron. Il m’a vendu des clous."

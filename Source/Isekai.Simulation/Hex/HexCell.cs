@@ -20,6 +20,9 @@ public enum HexFeature
 
     /// <summary>Colline boisée : bloque le passage et la vue.</summary>
     Hill,
+
+    /// <summary>Souche : bloque le passage, pas la vue. Seulement sur les cartes de combat.</summary>
+    Stump,
 }
 
 /// <summary>Contenu d'une case de la carte : son sol et ce qui est posé dessus.</summary>

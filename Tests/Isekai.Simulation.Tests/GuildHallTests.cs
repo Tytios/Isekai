@@ -140,4 +140,153 @@ public class GuildHallTests
 
         Assert.True(arrived > 5 && gone > 5 && atBoard > 5, $"{arrived} arrivées, {gone} départs, {atBoard} passages au tableau");
     }
+
+    private static readonly HallSeat[] Room =
+    {
+        new(4), new(4), new(4), new(2), new(1, SeatKind.Corner), new(1, SeatKind.Corner), new(1, SeatKind.Stool), new(1, SeatKind.Stool), new(1, SeatKind.Stool),
+    };
+
+    [Fact]
+    public void Hall_HasLoners_StoolDrinkers_AndPeopleReadingTheBoard()
+    {
+        var life = new HallLife(Room, 3, new SeededRandom(9));
+        life.Settle(0, 20);
+        int quiet = 0, satFromBoard = 0;
+        for (double now = 0; now < 1200; now += 0.5)
+        {
+            foreach (HallGroup group in life.Tick(now, 20).Changed.Where(g => g.Spot < 0 && g.Activity == HallActivity.Feasting))
+            {
+                satFromBoard++;
+                Assert.Equal(SeatKind.Stool, group.Kind);
+            }
+
+            quiet += life.Groups.Any(g => g.Activity == HallActivity.Browsing) ? 0 : 1;
+            var seated = life.Groups.Where(g => g.Table >= 0).ToList();
+            Assert.Equal(seated.Count, seated.Select(g => g.Table).Distinct().Count());
+            Assert.All(seated, g => Assert.Equal(Room[g.Table].Kind, g.Kind));
+            Assert.All(seated.Where(g => g.Kind != SeatKind.Table), g => Assert.Equal(1, g.Size));
+            var spots = life.Groups.Where(g => g.Spot >= 0).ToList();
+            Assert.Equal(spots.Count, spots.Select(g => g.Spot).Distinct().Count());
+        }
+
+        Assert.True(satFromBoard > 3, $"{satFromBoard} curieux se sont assis au bar");
+        Assert.True(quiet < 240, $"{quiet / 2} s sans personne devant les annonces");
+    }
+
+    [Fact]
+    public void Hall_LeavesDirtyTablesAlone()
+    {
+        var life = new HallLife(Room, 0, new SeededRandom(2)) { IsReady = t => t != 0 };
+        for (double now = 0; now < 600; now += 0.5)
+        {
+            life.Tick(now, 20);
+            Assert.DoesNotContain(life.Groups, g => g.Table == 0);
+        }
+    }
+
+    [Fact]
+    public void Service_BringsOrders_RefillsThem_ThenClearsTheTable()
+    {
+        var service = new HallService(new SeededRandom(5));
+        IReadOnlyList<Dish> ordered = service.Seated(3, 4, loner: false, now: 0);
+        Assert.Contains(ordered, d => d != Dish.None);
+        Assert.Null(service.Next(0));
+        ServiceTask bring = service.Next(10)!;
+        Assert.Equal((ServiceKind.Bring, 3), (bring.Kind, bring.Table));
+        Assert.Equal(ordered.Count(d => d != Dish.None), bring.Dishes.Count);
+        // Une seule serveuse à la fois pour la même table… mais on ne l'oublie pas.
+        Assert.Null(service.Next(11));
+        Assert.NotNull(service.Next(11 + HallService.Patience));
+        service.Done(bring, 20);
+        Assert.Empty(service.Emptied(30));
+        Assert.Equal(bring.Dishes.Count, service.Emptied(120).Count);
+
+        service.Left(3, 130);
+        Assert.True(service.IsDirty(3));
+        Assert.False(service.IsValid(bring));
+        ServiceTask clear = service.Next(140)!;
+        Assert.Equal(ServiceKind.Clear, clear.Kind);
+        service.Done(clear, 150);
+        Assert.False(service.IsDirty(3));
+        Assert.Null(service.Next(1000));
+    }
+
+    [Fact]
+    public void Service_PeopleAlreadySeated_HaveTheirDishesInFrontOfThem()
+    {
+        var service = new HallService(new SeededRandom(5));
+        IReadOnlyList<Dish> served = service.Seated(1, 4, loner: false, now: 0, served: true);
+        Assert.Contains(served, d => d != Dish.None);
+        Assert.Null(service.Next(1));
+        Assert.Equal(served.Count(d => d != Dish.None), service.Emptied(100).Count);
+    }
+
+    [Fact]
+    public void Service_SomePeopleOrderNothing_AndTheirTableStaysClean()
+    {
+        var service = new HallService(new SeededRandom(3));
+        int nothing = 0;
+        for (int i = 0; i < 400; i++)
+        {
+            if (service.Seated(0, 1, loner: true, now: i)[0] == Dish.None)
+            {
+                nothing++;
+                Assert.Null(service.Next(i + 20));
+                service.Left(0, i);
+                Assert.False(service.IsDirty(0));
+            }
+        }
+
+        Assert.InRange(nothing, 90, 190);
+    }
+
+    [Fact]
+    public void TornPaper_CountsOnlyOnceSigned_AndGoesBackToItsPin()
+    {
+        Guild guild = NewGuild(rankPoints: 70);
+        QuestBoard board = Filled(guild);
+        var bag = new Inventory();
+        QuestDefinition quest = Posted(board, guild).First(q => QuestBoard.IsNear(guild.Rank, q.MinRank) && q.Kind == QuestKind.Hunt);
+        int slot = board.Papers.ToList().IndexOf(quest.Id);
+        Assert.True(board.Tear(quest.Id, guild, bag, 0));
+        Assert.Equal(QuestStatus.Unsigned, guild.StatusOf(quest, bag, 0));
+        Assert.Empty(guild.RecordKill(quest.TargetId));
+        Assert.Equal(0, guild.Progress(quest, bag));
+        Assert.Null(guild.TurnIn(quest.Id, bag, 0));
+
+        // L'attente du tampon et la place du papier survivent à une sauvegarde.
+        SaveGame save = SaveCodec.FromJson(SaveCodec.ToJson(new SaveGame { Guild = guild.Capture() with { Board = board.Capture() } }))!;
+        Assert.True(Assert.Single(save.Guild.Active).Unsigned);
+        board = new QuestBoard(save.Guild.Board);
+
+        Assert.True(guild.Sign(quest.Id));
+        Assert.False(guild.Sign(quest.Id));
+        guild.RecordKill(quest.TargetId);
+        Assert.Equal(1, guild.Progress(quest, bag));
+
+        Assert.True(guild.Abandon(quest.Id));
+        Assert.Equal(slot, board.Return(quest.Id, guild));
+        Assert.Equal(quest.Id, board.Papers[slot]);
+    }
+
+    [Fact]
+    public void ReturnedPaper_AlwaysFindsAPlace_EvenOnAFullBoard()
+    {
+        Guild guild = NewGuild();
+        QuestBoard board = Filled(guild);
+        string id = Posted(board, guild).First(q => q.MinRank == AdventurerRank.F).Id;
+        Assert.True(board.Tear(id, guild, new Inventory(), 0));
+        foreach (QuestDefinition other in guild.Quests.Where(q => q.Id != id))
+        {
+            board.Pin(other.Id);
+        }
+
+        Assert.DoesNotContain(null, board.Papers);
+        AdventurerRank farthest = Posted(board, guild).Max(q => q.MinRank);
+        int covered = Posted(board, guild).Count(q => q.MinRank == farthest);
+        guild.Abandon(id);
+        board.Return(id, guild);
+        Assert.Contains(id, board.Papers);
+        Assert.Equal(covered - 1, Posted(board, guild).Count(q => q.MinRank == farthest));
+    }
 }

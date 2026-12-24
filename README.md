@@ -69,8 +69,10 @@ Ou à la main :
 | `--tutorial` | Développement : commence par la formation (automatique pour une nouvelle partie lancée depuis le menu) |
 | `--hall[=x,z,lacet]` | Développement : démarre dans le hall de la guilde (`--rush` : les groupes vont et viennent plus vite) |
 | `--board[=read/take/other]` | Développement : démarre devant le tableau de quêtes ; lire un papier, l'arracher, ou voir quelqu'un se servir (au ralenti) |
+| `--counter` | Développement (avec `--hall`) : face à la réceptionniste, deux papiers à faire valider |
+| `--map[=N]` | Développement : déplie la carte du monde (N : cases supposées déjà explorées autour du départ) |
 | `--journal[=empty]` | Développement : ouvre le carnet de quêtes, garni ou vide |
-| `--gesture=copper_earring` | Développement : joue un geste à la première personne (une recette, ou `dress` pour panser) |
+| `--gesture=copper_earring` | Développement : joue un geste à la première personne (une recette, ou `dress` pour panser), ou la cueillette au ralenti (`gather`) |
 | `--rack[=arme]` | Développement : ouvre le râtelier d'essai de la formation, ou essaie tout de suite une arme (`battle_axe`…) |
 | `--fall` | Développement : ouvre le choix du retour après une défaite |
 | `--slots` | Développement : ouvre le choix des emplacements de sauvegarde au menu |
@@ -88,7 +90,8 @@ dotnet test
 
 Le jeu lui-même est contrôlé par des sondes (`--probe`, dernière étape de `Tools/verifier.bat`).
 
-Plein écran : F11 ou Alt+Entrée, ou dans les options.
+Plein écran : dans les options seulement (aucune touche, pour ne pas basculer par mégarde). Lancé depuis
+l'éditeur, le jeu est enfermé dans l'onglet « Jeu » : il faut y décocher l'intégration de la fenêtre.
 
 ## Structure
 

@@ -16,22 +16,50 @@ public enum HallActivity
 
     /// <summary>En route vers la porte.</summary>
     Leaving,
+
+    /// <summary>De passage : debout devant les annonces, sans table.</summary>
+    Browsing,
 }
+
+/// <summary>Sorte de place où l'on s'installe dans le hall.</summary>
+public enum SeatKind
+{
+    /// <summary>Table de groupe.</summary>
+    Table,
+
+    /// <summary>Petite table d'angle : quelqu'un qui veut boire seul, et longtemps.</summary>
+    Corner,
+
+    /// <summary>Tabouret au bar.</summary>
+    Stool,
+}
+
+/// <summary>Une table (ou un tabouret) du hall.</summary>
+/// <param name="Places">Places assises.</param>
+/// <param name="Kind">Qui s'y installe.</param>
+public sealed record HallSeat(int Places, SeatKind Kind = SeatKind.Table);
 
 /// <summary>Un groupe d'aventuriers présent dans le hall.</summary>
 public sealed class HallGroup
 {
-    internal HallGroup(int id, int table, int size)
+    internal HallGroup(int id, int table, int size, SeatKind kind = SeatKind.Table)
     {
         Id = id;
         Table = table;
         Size = size;
+        Kind = kind;
     }
 
     public int Id { get; }
 
-    /// <summary>Table occupée, libérée au départ.</summary>
-    public int Table { get; }
+    /// <summary>Table occupée, libérée au départ (−1 : aucune, on est debout).</summary>
+    public int Table { get; internal set; }
+
+    /// <summary>Sorte de place occupée.</summary>
+    public SeatKind Kind { get; internal set; }
+
+    /// <summary>Pour qui est de passage : sa place devant les annonces (−1 sinon).</summary>
+    public int Spot { get; internal set; } = -1;
 
     public int Size { get; }
 
@@ -60,18 +88,32 @@ public sealed class HallLife
     public const double LeaveSeconds = 14;
 
     private readonly IRandom _random;
-    private readonly IReadOnlyList<int> _seats;
+    private readonly IReadOnlyList<HallSeat> _seats;
+    private readonly int _spots;
     private readonly List<HallGroup> _groups = new();
     private int _nextId;
     private double _nextArrival;
+    private double _nextPasserby;
 
     /// <param name="seats">Places assises de chaque table.</param>
     /// <param name="random">Hasard des arrivées, des tables et des durées.</param>
     public HallLife(IReadOnlyList<int> seats, IRandom random)
+        : this(seats.Select(s => new HallSeat(s)).ToList(), 0, random)
+    {
+    }
+
+    /// <param name="seats">Tables et tabourets.</param>
+    /// <param name="spots">Places debout devant les annonces.</param>
+    /// <param name="random">Hasard des arrivées, des places et des durées.</param>
+    public HallLife(IReadOnlyList<HallSeat> seats, int spots, IRandom random)
     {
         _seats = seats;
+        _spots = spots;
         _random = random;
     }
+
+    /// <summary>Une table libre est-elle prête ? Celle des clients partis attend d'être débarrassée.</summary>
+    public Func<int, bool> IsReady { get; set; } = _ => true;
 
     public IReadOnlyList<HallGroup> Groups => _groups;
 
@@ -89,13 +131,21 @@ public sealed class HallLife
     public void Settle(double now, double hour)
     {
         _groups.Clear();
-        while (_groups.Count < Wanted(hour))
+        foreach (SeatKind kind in Enum.GetValues<SeatKind>())
         {
-            HallGroup group = Seat(now);
-            // Chacun en est à un moment différent de son repas.
-            group.Until = now + _random.Next(8, 90);
+            while (Count(kind) < Wanted(kind, hour) && Seat(kind) is { } group)
+            {
+                // Chacun en est à un moment différent de son repas.
+                group.Until = now + _random.Next(8, kind == SeatKind.Corner ? 300 : 90);
+            }
         }
 
+        while (Browsers < WantedBrowsers(hour))
+        {
+            Browse(now);
+        }
+
+        _nextPasserby = now + _random.Next(10, 20);
         _nextArrival = now + _random.Next(6, 14);
     }
 
@@ -110,6 +160,31 @@ public sealed class HallLife
         {
             switch (group.Activity)
             {
+                case HallActivity.Browsing:
+                    // Rien ne le tente : une chope au bar, ou la porte.
+                    if (_random.Next(0, 100) < 55 && Free(SeatKind.Stool) is { Count: > 0 } stools)
+                    {
+                        group.Table = stools[_random.Next(0, stools.Count)];
+                        group.Kind = SeatKind.Stool;
+                        group.Spot = -1;
+                        group.Activity = HallActivity.Feasting;
+                        group.Until = now + Stay(SeatKind.Stool);
+                    }
+                    else
+                    {
+                        group.Spot = -1;
+                        group.Activity = HallActivity.Leaving;
+                        group.Until = now + LeaveSeconds;
+                    }
+
+                    changed.Add(group);
+                    break;
+                // Qui boit seul repart souvent sans un regard pour le tableau.
+                case HallActivity.Feasting when group.Kind != SeatKind.Table && _random.Next(0, 100) < (group.Kind == SeatKind.Corner ? 75 : 50):
+                    group.Activity = HallActivity.Leaving;
+                    group.Until = now + LeaveSeconds;
+                    changed.Add(group);
+                    break;
                 // Un seul groupe à la fois devant le tableau ; sinon, encore une tournée.
                 case HallActivity.Feasting when _groups.Any(g => g.Activity == HallActivity.AtBoard):
                     group.Until = now + 10;
@@ -134,11 +209,20 @@ public sealed class HallLife
         if (now >= _nextArrival)
         {
             _nextArrival = now + _random.Next(12, 28);
-            if (_groups.Count < Wanted(hour))
+            List<SeatKind> wanting = Enum.GetValues<SeatKind>().Where(k => Count(k) < Wanted(k, hour) && Free(k).Count > 0).ToList();
+            if (wanting.Count > 0 && Seat(wanting[_random.Next(0, wanting.Count)]) is { } group)
             {
-                HallGroup group = Seat(now);
-                group.Until = now + _random.Next(50, 130);
+                group.Until = now + Stay(group.Kind);
                 arrived.Add(group);
+            }
+        }
+
+        if (now >= _nextPasserby)
+        {
+            _nextPasserby = now + _random.Next(8, 18);
+            if (Browsers < WantedBrowsers(hour))
+            {
+                arrived.Add(Browse(now));
             }
         }
 
@@ -149,15 +233,14 @@ public sealed class HallLife
     /// <returns><c>null</c> si la salle est pleine ou si personne n'est revenu.</returns>
     public HallGroup? Return(double now, int size, int survivors)
     {
-        int seats = _groups.Count < _seats.Count && survivors > 0
-            ? Enumerable.Range(0, _seats.Count).Where(t => _groups.All(g => g.Table != t)).Max(t => _seats[t])
-            : 0;
-        if (seats == 0)
+        List<int> free = Free(SeatKind.Table);
+        if (free.Count == 0 || survivors <= 0)
         {
             return null;
         }
 
-        int table = Enumerable.Range(0, _seats.Count).First(t => _seats[t] == seats && _groups.All(g => g.Table != t));
+        int seats = free.Max(t => _seats[t].Places);
+        int table = free.First(t => _seats[t].Places == seats);
         int back = Math.Min(survivors, seats);
         var group = new HallGroup(_nextId++, table, back)
         {
@@ -169,13 +252,44 @@ public sealed class HallLife
         return group;
     }
 
-    private int Wanted(double hour) => Math.Clamp((int)Math.Round(_seats.Count * Crowd(hour)), Math.Min(1, _seats.Count), _seats.Count);
+    private int Browsers => _groups.Count(g => g.Activity == HallActivity.Browsing);
 
-    private HallGroup Seat(double now)
+    private int Count(SeatKind kind) => _groups.Count(g => g.Table >= 0 && g.Kind == kind);
+
+    private int Wanted(SeatKind kind, double hour)
     {
-        List<int> free = Enumerable.Range(0, _seats.Count).Where(t => _groups.All(g => g.Table != t)).ToList();
+        int all = _seats.Count(s => s.Kind == kind);
+        return Math.Clamp((int)Math.Round(all * Crowd(hour)), kind == SeatKind.Table ? Math.Min(1, all) : 0, all);
+    }
+
+    /// <summary>Il y a presque toujours quelqu'un devant les annonces, sauf au cœur de la nuit.</summary>
+    private int WantedBrowsers(double hour) => Math.Min(_spots, hour switch { < 5 => 0, < 9 => 1, < 22 => 2, _ => 1 });
+
+    /// <summary>Combien de temps on reste assis : le solitaire du fond n'est pas pressé.</summary>
+    private int Stay(SeatKind kind) => kind switch { SeatKind.Corner => _random.Next(200, 420), SeatKind.Stool => _random.Next(80, 200), _ => _random.Next(50, 130) };
+
+    private List<int> Free(SeatKind kind)
+        => Enumerable.Range(0, _seats.Count).Where(t => _seats[t].Kind == kind && _groups.All(g => g.Table != t) && IsReady(t)).ToList();
+
+    private HallGroup? Seat(SeatKind kind)
+    {
+        List<int> free = Free(kind);
+        if (free.Count == 0)
+        {
+            return null;
+        }
+
         int table = free[_random.Next(0, free.Count)];
-        var group = new HallGroup(_nextId++, table, _random.Next(Math.Min(2, _seats[table]), _seats[table] + 1)) { Until = now };
+        int places = _seats[table].Places;
+        var group = new HallGroup(_nextId++, table, _random.Next(Math.Min(2, places), places + 1), kind);
+        _groups.Add(group);
+        return group;
+    }
+
+    private HallGroup Browse(double now)
+    {
+        int spot = Enumerable.Range(0, _spots).First(s => _groups.All(g => g.Spot != s));
+        var group = new HallGroup(_nextId++, -1, 1) { Activity = HallActivity.Browsing, Spot = spot, Until = now + _random.Next(25, 50) };
         _groups.Add(group);
         return group;
     }

@@ -1,6 +1,7 @@
 """Héros, aventuriers et habitants : modèles low poly aux proportions réalistes, riggés.
 
 Usage : blender -b -P generer_personnages.py -- <Assets/Models> [dossier de rendus de contrôle] [noms…]
+(le nom « animations » n'exporte que la bibliothèque de gestes)
 
 Le squelette est celui des animations KayKit (mêmes noms d'os, mêmes orientations au repos),
 avec d'autres longueurs : jambes et bras adultes au lieu de proportions « jouet ». Les
@@ -18,9 +19,9 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 from allures import add_gaits  # noqa: E402
-from poses import POSES, SEATED_CLIPS, add_gather, add_idles, add_seated  # noqa: E402
+from poses import POSES, SEATED_CLIPS, add_gather, add_idles, add_seated, add_service, SERVICE_CLIPS, STOOL_CLIPS  # noqa: E402
 from atelier import Mesh, export, portrait_sheet, render_sheet  # noqa: E402
-from corps import (CHEST, HEAD, HIPS, SPINE, apron, arm, breastplate, buttons, cloak, fur_collar, head, hood_down, leg, pouch,  # noqa: E402
+from corps import (CHEST, HEAD, HIPS, SPINE, apron, arm, breastplate, buttons, cloak, fur_collar, head, hood_down, hood_up, leg, pouch,  # noqa: E402
                    quiver, sash, scarf, shell, skirt, tassets, torso)
 
 # Animations KayKit (CC0), hors des assets du jeu : elles ne servent qu'à fabriquer la bibliothèque.
@@ -215,6 +216,81 @@ def extra_cook(m, body, s):
     scarf(m, body, "brique", False, 1)
 
 
+def ribbon(m, mat, z=1.868, size=1.0):
+    """Nœud au col : deux boucles, deux pans et le bouton du milieu."""
+    y = -.142
+    for side in (-1, 1):
+        m.strand([(side * .006, y, z), (side * .034 * size, y - .012, z + .016 * size), (side * .058 * size, y - .004, z + .002)], .017 * size, .006, mat, CHEST, lambda p: (0, -1, 0), 6, None, lambda t: .5 + 1.1 * math.sin(min(1, t * 1.15) * 2.6))
+        m.strand([(side * .004, y, z), (side * .016 * size, y - .014, z - .045 * size), (side * .026 * size, y - .012, z - .090 * size)], .011 * size, .004, mat, CHEST, lambda p: (0, -1, 0), 4, None, lambda t: .7 + .5 * t)
+    m.ball((0, y - .006, z), (.011 * size, .009, .012 * size), mat, CHEST, 8, 5)
+
+
+def extra_receptionist(m, body, s):
+    """Uniforme de la guilde : chemisier plissé à col montant, nœud bleu, jupe à taille haute lisérée d'or, insigne."""
+    skirt(m, body, .60, .110, "marine", "or", folds=9, depth=.05, lift=.046)
+    shell(m, body, 1.25, 1.600, "marine", .020, 1, None, 0, "or")
+    for side in (-1, 1):
+        buttons(m, body, (1.545, 1.475, 1.405, 1.335), "or", side * 13)
+        for turn in (9, 18, 27):  # plis du chemisier
+            m.strand([body.at(side * turn, z, .012) for z in (1.61, 1.67, 1.73, 1.79, 1.84)], .0045, .0035, "creme", CHEST, None, 4, lambda t: (.86, .86, .88), lambda t: 1)
+    collar = []
+    for z, r, wave in ((1.868, .150, 0), (1.905, .112, 0), (1.950, .096, .000), (1.978, .104, .007), (1.976, .094, .006)):
+        collar.append([Vector((math.sin(a) * (r + wave * math.sin(a * 16)), .016 - math.cos(a) * (r + wave * math.sin(a * 16)) * .86, z)) for a in [i / 96 * math.tau for i in range(96)]])
+    m.grid(collar, "creme", CHEST)
+    ribbon(m, "marine", 1.880, 1.3)
+    p = body.at(-34, 1.775, .022)
+    m.ball(p, (.020, .008, .020), "or", CHEST, 12, 5)
+    m.gem(p + Vector((0, -.008, 0)), .010, .007, .013, "mana", CHEST)
+
+
+def waitress(cloth, hem, knot):
+    """Robe de taverne : chemisier à manches ballon, corselet lacé, jupe longue, jupon et tablier blanc."""
+    def extra(m, body, s):
+        skirt(m, body, .36, .17, "creme", None, folds=13, depth=.08, lift=.006)
+        skirt(m, body, .46, .19, cloth, hem, folds=12, depth=.10)
+        shell(m, body, 1.24, 1.665, cloth, .017, 1, lambda z: 5 + 10 * max(0, z - 1.55), 0, hem)
+        for k in range(5):  # laçage
+            z = 1.30 + k * .070
+            for side in (-1, 1):
+                m.strand([body.at(side * 7, z, .024), body.at(0, z + .030, .028), body.at(-side * 7, z + .060, .024)], .0045, .003, "creme", SPINE, None, 4, None, lambda t: 1)
+        for side in (-1, 1):  # bretelles
+            m.strand([body.at(side * 34, 1.650, .020), body.at(side * 36, 1.76, .020), Vector((side * .118, -.030, 1.912)), body.at(180 - side * 30, 1.80, .020), body.at(180 - side * 26, 1.650, .020)], .022, .006, cloth, CHEST, lambda p: (p.x * .3, p.y, .4), 6, None, lambda t: 1)
+        apron(m, body, "creme", .62, (.46, .19), 1.262)
+        for side in (-1, 1):  # nœud du tablier, dans le dos
+            back = body.at(180, 1.255, .035)
+            m.strand([back, back + Vector((side * .055, .030, .030)), back + Vector((side * .095, .020, -.010))], .026, .007, "creme", HIPS, lambda p: (0, 1, 0), 6, None, lambda t: .5 + 1.1 * math.sin(min(1, t * 1.1) * 2.7))
+            m.strand([back, back + Vector((side * .030, .040, -.10)), back + Vector((side * .050, .080, -.24))], .018, .004, "creme", HIPS, lambda p: (0, 1, 0), 5, None, lambda t: .8 + .4 * t)
+        ribbon(m, knot, 1.880, .8)
+    return extra
+
+
+def extra_barkeeper(m, body, s):
+    shell(m, body, 1.26, 1.80, "cuir_sombre", .016, 1, lambda z: 8 + 60 * max(0, z - 1.55), 0, "cuir")
+    skirt(m, body, 1.02, .04, "cuir_sombre", None, folds=6, slit=20)
+    apron(m, body, "tablier", .66, (1.02, .04), 1.52)
+    m.strand([Vector((.150, -.120, 1.74)), Vector((.165, -.060, 1.90)), Vector((.165, .060, 1.925)), Vector((.160, .150, 1.78)), Vector((.158, .165, 1.62))], .052, .008, "creme", CHEST, lambda p: (0, p.y * 2, 1), 6, None, lambda t: 1)
+    pouch(m, body, 66, "cuir")
+
+
+def hooded(cloth, lining, blades=True):
+    """Celui qui boit seul : capuche rabattue, visage masqué, cape courte, lames en travers du torse."""
+    def extra(m, body, s):
+        skirt(m, body, .98, .04, cloth, lining, folds=7, slit=24)
+        shell(m, body, 1.27, 1.86, "cuir_sombre", .015, 1, None, 0, lining)
+        cloak(m, cloth, .62, lining, width=.24, jag=.08, clasp="acier")
+        hood_up(m, cloth, True, 1.28, True)
+        sash(m, body, "cuir")
+        if blades:
+            sash(m, body, "cuir", 1.84, 1.28, False)
+            for k in range(3):
+                t = .34 + k * .13
+                p = body.at(-52 + 110 * t, 1.84 - .56 * t, .030)
+                m.spike(p, p + Vector((.012, -.004, -.085)), .010, "acier", CHEST)
+                m.ball(p + Vector((0, 0, .014)), (.008, .008, .012), "cuir_clair", CHEST, 6, 4)
+        pouch(m, body, -66, "cuir")
+    return extra
+
+
 # Chacun a son corps, sa peau, ses traits, ses cheveux : personne ne ressemble à son voisin.
 CHARACTERS = {
     "heros": dict(peau="peau_rosee", muscle=.45, carrure=.98, torse="lin", manches=("lin", "lin", "cuir"), pantalon="bleu_nuit", bottes=("cuir_sombre", "cuir"), ceinture="cuir_clair", gants="cuir_sombre", ourlet_gants="cuir", tige=.54,
@@ -249,6 +325,23 @@ CHARACTERS = {
                            cheveux=("couronne", "cheveux_blancs"), barbe="longue", iris="mana_violet", age=1, traits=dict(nez_longueur=1.25, nez_arete=1.8, sourcil=1.8, machoire=.92, pommettes=1.6), extra=extra_master),
     "cuisinier": dict(peau="peau_brune", carrure=1.16, gras=.70, muscle=.5, torse="creme", manches=("creme", "peau_brune", None), manche_courte=.50, pantalon="anthracite", bottes=("cuir_sombre", "cuir"), tige=.34, ceinture="cuir",
                       cheveux=("locks", "cheveux_noirs"), barbe="courte", iris="iris_brun", traits=dict(nez_largeur=1.5, levres=1.4), extra=extra_cook),
+    # Le personnel du hall de la guilde.
+    "receptionniste": dict(peau="peau_claire", femme=True, carrure=.96, poitrine=1.35, muscle=.1, torse="creme", manches=("creme", "creme", None), ampleur=.014, ourlet="marine", pantalon="anthracite", bottes=("cuir_sombre", "cuir_sombre"), tige=.20, ceinture=None,
+                           cheveux=("tres_long", "cheveux_chatains"), iris="iris_vert", traits=dict(sourire=1, oeil=.0228, ouverture=1.16, levres=1.35, sourcil=.8, colere=-1.1, machoire=.92, nez_longueur=.86, nez_largeur=.88), extra=extra_receptionist),
+    "serveuse_rousse": dict(peau="peau_porcelaine", femme=True, carrure=1.0, poitrine=1.95, gras=.22, torse="creme", manches=("creme", "peau_porcelaine", None), manche_courte=.36, bouffant=1.0, pantalon="creme", bottes=("cuir", "cuir_sombre"), tige=.34, ceinture="cuir_sombre",
+                            cheveux=("tresses", "cheveux_roux"), perles="sauge", iris="iris_vert", traits=dict(sourire=1, levres=1.3, ouverture=1.04, sourcil=.85), extra=waitress("vert_sombre", "cuir_clair", "vert_sombre")),
+    "serveuse_brune": dict(peau="peau_brune", femme=True, carrure=1.03, poitrine=1.85, gras=.32, torse="creme", manches=("creme", "peau_brune", None), manche_courte=.36, bouffant=1.0, pantalon="creme", bottes=("cuir_sombre", "cuir"), tige=.34, ceinture="cuir_sombre",
+                           cheveux=("boucles", "cheveux_noirs"), iris="iris_brun", anneau="or", traits=dict(sourire=1.1, nez_largeur=1.35, nez_longueur=.82, levres=1.6, pommettes=1.2), extra=waitress("bordeaux", "or", "bordeaux")),
+    "serveuse_blonde": dict(peau="peau_doree", femme=True, carrure=.97, poitrine=1.90, gras=.16, torse="creme", manches=("creme", "peau_doree", None), manche_courte=.36, bouffant=1.0, pantalon="creme", bottes=("cuir", "cuir_clair"), tige=.34, ceinture="cuir_sombre",
+                            cheveux=("queue", "cheveux_blonds"), ruban="mana", iris="iris_bleu", traits=dict(sourire=.9, levres=1.2, pommettes=1.2, sourcil=.85), extra=waitress("marine", "creme", "marine")),
+    "tavernier": dict(peau="peau_cuivree", carrure=1.38, muscle=1.0, gras=.62, torse="lin", manches=("lin", "peau_cuivree", None), manche_courte=.50, pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.36, ceinture="cuir", boucle="cuivre",
+                      cheveux=("couronne", "cheveux_gris"), barbe="pleine", iris="iris_noisette", age=.55, anneau="cuivre", traits=dict(nez_largeur=1.4, arcade=1.3, machoire=1.08, sourcil=1.5), extra=extra_barkeeper),
+    "encapuchonne_gris": dict(peau="peau_rosee", carrure=1.02, muscle=.5, torse="nuit", manches=("nuit", "nuit", "cuir_sombre"), pantalon="nuit", bottes=("cuir_sombre", "anthracite"), tige=.58, ceinture="cuir_sombre", boucle="acier", gants="cuir_sombre",
+                              cheveux=("ras", "cheveux_noirs"), rasage=.7, iris="iris_bleu", masque="nuit", traits=dict(arcade=1.2, ouverture=.80), extra=hooded("anthracite", "nuit")),
+    "encapuchonne_rouge": dict(peau="peau_ebene", femme=True, carrure=.95, muscle=.4, torse="anthracite", manches=("anthracite", "anthracite", "cuir_sombre"), pantalon="nuit", bottes=("cuir_sombre", "bordeaux"), tige=.62, ceinture="cuir", boucle="acier", gants="cuir_sombre",
+                               cheveux=("ras", "cheveux_noirs"), iris="mana_violet", masque="anthracite", traits=dict(ouverture=.80, inclinaison=6), extra=hooded("bordeaux", "anthracite")),
+    "encapuchonne_vert": dict(peau="peau_olive", carrure=1.12, muscle=.8, torse="anthracite", manches=("anthracite", "anthracite", "cuir"), pantalon="cuir_sombre", bottes=("cuir", "cuir_sombre"), tige=.54, ceinture="cuir", gants="cuir_sombre",
+                              cheveux=("ras", "cheveux_bruns"), barbe="bouc", rasage=.6, iris="iris_brun", traits=dict(arcade=1.4, nez_arete=1.5), extra=hooded("vert_sombre", "cuir_sombre", False)),
 }
 
 
@@ -351,10 +444,11 @@ def attach_animations(armature, actions, ratio):
     for clip, action in list(actions):
         if clip in RELAXED:
             lower_arms(armature, fcurves(action), RELAXED[clip])
-    made = set(POSES) | set(SEATED_CLIPS) | {"Gather"} | add_gaits(armature, actions, SOURCES)
+    made = set(POSES) | set(SEATED_CLIPS) | {"Gather", "Carry_Walk"} | set(SERVICE_CLIPS) | {n.replace("Sit", "Stool") for n in STOOL_CLIPS} | add_gaits(armature, actions, SOURCES)
     add_idles(armature, actions)
     add_gather(armature, actions)
     add_seated(armature, actions)
+    add_service(armature, actions)
     for clip, action in actions:
         if clip.startswith("Death_A"):
             lay_flat(armature, [c for l in action.layers for t in l.strips for b in t.channelbags for c in b.fcurves], LIE)
@@ -408,7 +502,7 @@ def main():
             body.hide_render = False
             portrait_sheet(armature, renders, [(f"{name}_tete", "Idle_Calm", .3, 24, .56, 2.18), (f"{name}_face", "Idle_Calm", .3, 18, 2.65, 1.2), (f"{name}_dos", "Idle_Calm", .3, 205, 2.65, 1.2)])
             body.hide_render = True
-    if only:
+    if only and "animations" not in only:
         return
     tiny = Mesh()
     tiny.poly([(0, 0, 0), (.001, 0, 0), (0, .001, 0)], "cuir", {"root": 1})

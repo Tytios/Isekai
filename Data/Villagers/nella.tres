@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="1_villager"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="3_schedule"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="4_line"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/serveuse_rousse.glb" id="5_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="6_anim_general"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/tray.glb" id="7_carried"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("5_model")
+Scale = 0.67
+AnimationSources = [ExtResource("6_anim_general")]
+IdleAnimation = "Carry_Idle"
+WalkAnimation = "Carry_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3_schedule")
+FromHour = 0
+Activity = "sert en salle"
+Place = "tavern"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("4_line")
+Text = "Attention, c’est chaud. Et attention, c’est lourd. Et bonjour."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("4_line")
+Text = "Trois assiettes, deux chopes, aucune casse. Mon record, c’est neuf. Mais on ne parle pas de la dixième."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("4_line")
+Text = "La table du coin ne veut pas qu’on lui parle. Alors je pose, je souris, et je pars. Il laisse toujours un pourboire."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("1_villager")
+Id = "nella"
+Name = "Nella"
+Role = "Serveuse"
+ServiceLabel = ""
+ServiceTab = 0
+Post = "wait_1"
+Visual = SubResource("visual")
+Carried = ExtResource("7_carried")
+CarriedAt = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.505, 0.44)
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]

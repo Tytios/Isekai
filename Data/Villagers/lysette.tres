@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="1_villager"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="3_schedule"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="4_line"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/receptionniste.glb" id="5_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="6_anim_general"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("5_model")
+Scale = 0.66
+AnimationSources = [ExtResource("6_anim_general")]
+IdleAnimation = "Desk_Write"
+IdleVariants = PackedStringArray("Idle_Calm")
+WalkAnimation = "Gait_Stroll"
+WalkPace = 1.26
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3_schedule")
+FromHour = 0
+Activity = "tient le comptoir de la guilde"
+Place = "tavern"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("4_line")
+Text = "Je connais tous les noms du registre. Surtout ceux qu’on ne prononce plus."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("4_line")
+Text = "On me demande si je m’ennuie, derrière ce comptoir. Je leur montre la porte. Je la regarde toute la journée, cette porte."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("4_line")
+Text = "Elwen dit que je m’attache trop. Elwen garde une chaise vide à son nom dans la réserve. On ne se dispute pas longtemps."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("4_line")
+Text = "Le secret d’un bon rapport ? Commencer par « tout le monde est rentré ». Le reste, je le lis après."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l5"]
+script = ExtResource("4_line")
+Text = "Rang F ? C’est le plus beau rang. Personne n’attend rien de vous, sauf que vous reveniez."
+MinRank = 0
+MaxRank = 0
+When = 0
+
+[sub_resource type="Resource" id="l6"]
+script = ExtResource("4_line")
+Text = "Vous avez changé d’écriture en signant. Plus droite. Ça vous va bien."
+MinRank = 1
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l7"]
+script = ExtResource("4_line")
+Text = "La nuit, je recompte les clés des chambres. Quand il en manque une au crochet, c’est que quelqu’un dort. C’est bon signe."
+MinRank = 0
+MaxRank = 99
+When = 1
+
+[resource]
+script = ExtResource("1_villager")
+Id = "lysette"
+Name = "Lysette"
+Role = "Réceptionniste de la guilde"
+ServiceLabel = "REGISTRE ET GROUPES"
+ServiceTab = 0
+Post = "desk"
+Visual = SubResource("visual")
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7")]

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UnitVisualResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/encapuchonne_gris.glb" id="5_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="6_anim_general"]
+
+[resource]
+script = ExtResource("2_visual")
+Model = ExtResource("5_model")
+Scale = 0.69
+AnimationSources = [ExtResource("6_anim_general")]
+IdleAnimation = "Idle_Crossed"
+IdleVariants = PackedStringArray("Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2

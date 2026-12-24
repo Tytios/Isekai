@@ -170,6 +170,9 @@ public partial class UnitView : Node3D
         }
     }
 
+    /// <summary>On lui parle : il s'arrête où il est et reprendra sa route ensuite.</summary>
+    public bool Frozen { get; set; }
+
     /// <summary>Vitesse réelle au sol, en m/s.</summary>
     public float Speed => _speed;
 
@@ -208,7 +211,7 @@ public partial class UnitView : Node3D
     /// <summary>Avance le long de la route de <see cref="MoveAlong"/>.</summary>
     private void Advance(float dt)
     {
-        if (_route.Count == 0 || _isDead)
+        if (_route.Count == 0 || _isDead || Frozen)
         {
             return;
         }
@@ -676,6 +679,19 @@ public partial class UnitView : Node3D
         int before = _held.Count;
         Attach(prop, "handslot.r", null);
         _prop = _held.Count > before ? _held[^1] : null;
+    }
+
+    /// <summary>
+    /// Porte un objet contre lui (plateau, luth) : fixé au torse, il suit le dos, et les gestes prévus
+    /// pour cela posent les mains dessus. L'objet garde sa taille réelle.
+    /// </summary>
+    /// <param name="item">L'objet.</param>
+    /// <param name="at">Sa place sur le personnage au repos, aux dimensions du modèle.</param>
+    public Node3D? Carry(PackedScene item, Transform3D at)
+    {
+        int before = _held.Count;
+        Attach(item, "chest", at * new Transform3D(Basis.FromScale(Vector3.One / _visual.Scale), Vector3.Zero));
+        return _held.Count > before ? _held[^1].GetChild<Node3D>(0) : null;
     }
 
     /// <summary>Attente du moment : garde de l'arme au combat, sinon une pose détendue.</summary>

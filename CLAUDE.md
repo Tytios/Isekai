@@ -41,7 +41,7 @@ Scripts Windows prêts à l'emploi dans `Tools/` (le chemin de Godot est défini
 - Godot : `C:\Users\tophe\Documents\GODOT\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe`
   - Importer : `<godot> --headless --path . --import`, puis compiler avec `dotnet build`
     (éviter `--build-solutions --quit` : il reste parfois bloqué sans se fermer).
-  - Lancer quelques secondes et lire les logs : `<godot> --headless --path . --quit-after 300 -- --start=Exploration`
+  - Lancer quelques secondes et lire les logs : `<godot> --headless --path . --quit-after 1500 -- --start=Exploration`
   - Voir le rendu : lancer l'exe console **sans** `--headless` avec `-- --start=Exploration --screenshot=Captures/x.png`,
     puis lire l'image (le jeu se ferme seul après la capture).
 - MCP Godot : Beckett Lite (voir `README.md`).

@@ -26,6 +26,8 @@ public partial class ChoiceMenu : CanvasLayer
 
     private Label _keys = null!;
     private bool _mustChoose;
+    private MarginContainer _frame = null!;
+    private PanelContainer _window = null!;
 
     public bool IsOpen => Visible;
 
@@ -39,6 +41,7 @@ public partial class ChoiceMenu : CanvasLayer
         frame.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         frame.AddThemeConstantOverride("margin_bottom", 70);
         AddChild(frame);
+        _frame = frame;
         var window = new PanelContainer
         {
             ThemeTypeVariation = "SystemWindow",
@@ -47,6 +50,7 @@ public partial class ChoiceMenu : CanvasLayer
             SizeFlagsVertical = Control.SizeFlags.ShrinkEnd,
         };
         frame.AddChild(window);
+        _window = window;
 
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 10);
@@ -70,8 +74,12 @@ public partial class ChoiceMenu : CanvasLayer
     /// <param name="choices">Choix, relus après chaque action (prix, disponibilité).</param>
     /// <param name="art">Illustration du bandeau.</param>
     /// <param name="mustChoose">Impossible de fermer sans choisir (retour après une défaite).</param>
-    public void Open(string title, string text, Func<IReadOnlyList<MenuChoice>> choices, string art = "banner_choice", bool mustChoose = false)
+    /// <param name="aside">Fenêtre à droite : la personne à qui l'on parle reste en vue.</param>
+    public void Open(string title, string text, Func<IReadOnlyList<MenuChoice>> choices, string art = "banner_choice", bool mustChoose = false, bool aside = false)
     {
+        _frame.AddThemeConstantOverride("margin_right", aside ? 60 : 0);
+        _window.SizeFlagsHorizontal = aside ? Control.SizeFlags.ShrinkEnd : Control.SizeFlags.ShrinkCenter;
+        _window.SizeFlagsVertical = aside ? Control.SizeFlags.ShrinkCenter : Control.SizeFlags.ShrinkEnd;
         _mustChoose = mustChoose;
         _keys.Text = "FLÈCHES OU ZS : CHOISIR   ·   ENTRÉE OU E : VALIDER" + (mustChoose ? string.Empty : "   ·   ÉCHAP : FERMER");
         _title.Title = title;

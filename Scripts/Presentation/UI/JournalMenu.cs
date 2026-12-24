@@ -12,8 +12,9 @@ namespace Isekai.Presentation.UI;
 /// <param name="Done">Fait.</param>
 /// <param name="Count">À faire (le vrai compte, une fois le mensonge découvert).</param>
 /// <param name="Ready">Remplie : à rendre à la guilde.</param>
+/// <param name="Unsigned">Arrachée, mais pas encore validée au comptoir.</param>
 /// <param name="Reveal">Ce qu'on a découvert, si l'auteur a menti.</param>
-public sealed record JournalEntry(string Id, PaperText Paper, int Done, int Count, bool Ready, string Reveal);
+public sealed record JournalEntry(string Id, PaperText Paper, int Done, int Count, bool Ready, bool Unsigned, string Reveal);
 
 /// <summary>
 /// Carnet de quêtes (touche J) : les papiers arrachés au tableau, glissés entre les pages, avec leurs
@@ -25,10 +26,8 @@ public partial class JournalMenu : CanvasLayer
 
     private HBoxContainer _papers = null!;
     private Label _facts = null!;
-    private Func<string, bool> _abandon = _ => false;
     private Func<IReadOnlyList<JournalEntry>> _read = () => Array.Empty<JournalEntry>();
     private PaperPress? _press;
-    private string? _confirming;
 
     public event Action? Closed;
 
@@ -73,13 +72,10 @@ public partial class JournalMenu : CanvasLayer
 
     /// <param name="press">Presse qui écrit les papiers (celle du tableau : mêmes écritures, mêmes images).</param>
     /// <param name="read">Quêtes en cours.</param>
-    /// <param name="abandon">Renonce à une quête.</param>
-    public void Open(PaperPress? press, Func<IReadOnlyList<JournalEntry>> read, Func<string, bool> abandon)
+    public void Open(PaperPress? press, Func<IReadOnlyList<JournalEntry>> read)
     {
         _press = press;
         _read = read;
-        _abandon = abandon;
-        _confirming = null;
         Build();
         Visible = true;
         Game.Instance.Audio.Play(Sfx.PaperTouch, 6f);
@@ -101,7 +97,7 @@ public partial class JournalMenu : CanvasLayer
         ItemText.Clear(_papers);
         IReadOnlyList<JournalEntry> entries = _read();
         _facts.Text = entries.Count > 0
-            ? "Les papiers arrachés au tableau. Une quête remplie se rend au comptoir de la guilde."
+            ? "Les papiers arrachés au tableau. Au comptoir de la guilde, on les fait valider, on les rend, ou on s'en désiste."
             : string.Empty;
         if (entries.Count == 0)
         {
@@ -125,35 +121,10 @@ public partial class JournalMenu : CanvasLayer
         column.AddThemeConstantOverride("separation", 4);
         column.AddChild(new PaperSheet(entry.Paper, _press, PaperSize));
         column.AddChild(new TallyMarks(entry.Done, entry.Count, entry.Paper.Seed));
-        string state = entry.Ready ? "REMPLIE : À RENDRE À LA GUILDE" : entry.Reveal.Length > 0 ? $"On t'a menti. {entry.Reveal}" : $"{entry.Done} sur {entry.Count}";
-        Label label = ItemText.Muted(state, PaperSize.X).Tint(entry.Ready ? Inks.Good : entry.Reveal.Length > 0 ? Inks.Ember : Inks.Faded);
+        string state = entry.Unsigned ? "À FAIRE VALIDER AU COMPTOIR" : entry.Ready ? "REMPLIE : À RENDRE AU COMPTOIR" : entry.Reveal.Length > 0 ? $"On t'a menti. {entry.Reveal}" : $"{entry.Done} sur {entry.Count}";
+        Label label = ItemText.Muted(state, PaperSize.X).Tint(entry.Ready ? Inks.Good : entry.Unsigned || entry.Reveal.Length > 0 ? Inks.Ember : Inks.Faded);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         column.AddChild(label);
-        if (!entry.Ready)
-        {
-            // Deux clics : un papier abandonné repart au tableau, à la vue de tous.
-            bool sure = _confirming == entry.Id;
-            Button abandon = ItemText.Action(sure ? "VRAIMENT ?" : "ABANDONNER", () =>
-            {
-                if (!sure)
-                {
-                    _confirming = entry.Id;
-                }
-                else
-                {
-                    _confirming = null;
-                    if (_abandon(entry.Id))
-                    {
-                        Game.Instance.Audio.Play(Sfx.PaperRip);
-                    }
-                }
-
-                Build();
-            });
-            abandon.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
-            column.AddChild(abandon);
-        }
-
         return column;
     }
 }

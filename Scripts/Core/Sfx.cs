@@ -1,6 +1,10 @@
 namespace Isekai.Core;
 
 /// <summary>Bruitages enregistrés du monde et du combat (<c>Assets/Sfx/Field</c>).</summary>
+/// <remarks>
+/// Les ressources <c>.tres</c> gardent le numéro du bruitage : une nouvelle valeur s'ajoute à la fin,
+/// jamais au milieu, sinon une herbe cueillie se met à sonner comme un coup critique.
+/// </remarks>
 public enum Sfx
 {
     StepGrass,
@@ -53,6 +57,13 @@ public enum Sfx
     Gong,
     PaperRip,
     PaperTouch,
+
+    // Cueillette : les feuilles qu'on écarte, la tige qui cède (Pluck), la sacoche qu'on referme.
+    Rustle,
+    Stow,
+
+    /// <summary>Une chope se pose sur le bois.</summary>
+    MugDown,
 }
 
 /// <summary>Ce qui frappe : décide du bruit du geste et de celui de l'impact.</summary>

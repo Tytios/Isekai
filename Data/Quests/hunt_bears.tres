@@ -18,4 +18,5 @@ RewardGold = 1500
 RewardXp = 500
 RankPoints = 135
 RenewSeconds = 900.0
+Advice = "Mangez chaud avant de partir et gardez vos distances. Et si vous ne sentez plus vos doigts, vous rentrez. Ce n’est pas un conseil."
 Thanks = "On a remis un panneau. En fer, cette fois."

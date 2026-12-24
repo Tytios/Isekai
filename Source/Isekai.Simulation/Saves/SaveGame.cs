@@ -134,6 +134,9 @@ public sealed record WorldSave
     /// <summary>Ruines déjà fouillées par le héros (cases « q,r »), qui ne redonnent plus de butin.</summary>
     public List<string> ExploredRuins { get; init; } = new();
 
+    /// <summary>Cases déjà vues (carte du monde), voir <see cref="World.CellRuns"/>. Vide dans les anciennes sauvegardes.</summary>
+    public List<string> Explored { get; init; } = new();
+
     /// <summary>Temps de jeu cumulé (s), horloge des quêtes qui se renouvellent.</summary>
     public double PlaySeconds { get; init; }
 
@@ -199,7 +202,7 @@ public sealed record GuildSave
 }
 
 /// <summary>Une quête acceptée et son avancement (monstres tués, pour une chasse).</summary>
-public sealed record QuestProgressSave(string Id, int Progress, bool Revealed = false);
+public sealed record QuestProgressSave(string Id, int Progress, bool Revealed = false, bool Unsigned = false);
 
 /// <summary>Lecture et écriture des sauvegardes en JSON, et passage depuis/vers les objets du jeu.</summary>
 public static class SaveCodec

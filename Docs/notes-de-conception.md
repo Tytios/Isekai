@@ -69,6 +69,9 @@ Constat de l'auteur : le jeu est trop mou. Il manque de réponse immédiate, sur
 - **Caméra** plus basse et tournante, derrière l'épaule du groupe. Le héros caché derrière un mur ou un arbre se voit en silhouette bleue.
 - **Cycle jour-nuit** : ambiances dans `Data/atmosphere.tres` (lumière, brume, étalonnage). À la tombée du jour, lampadaires, fenêtres et lanterne du héros s'allument, feux follets et lucioles apparaissent.
 - **Commandes** : déplacement au clavier (désactivable) ou au clic ; chaque touche se change dans les options ; AZERTY ou QWERTY détecté, et modifiable.
+- **Carte du monde** (touche M, 24/12/2026, demandé par l'auteur) : la vue passe dans les yeux du héros, qui déplie un parchemin à deux mains. On y voit ce qu'il a exploré (forêts, collines, eaux, chemins, ruines, camp, hameau) ; tout le reste est sous une brume d'encre. Glisser ou ZQSD pour déplacer, molette pour approcher. Ce qui a été exploré est gardé dans la sauvegarde (`CellRuns`).
+- **Rien ne pousse dans les bâtiments** : ni sur le sol du centre de formation, ni dans le hameau.
+- **Cueillir prend un instant** : le héros s'agenouille, fouille les feuilles, tire, regarde et range. Il ne peut rien faire d'autre pendant ce temps.
 - **L'équipement porté se voit** sur le personnage : rangé (fourreau, dos, carquois) en exploration, en main au combat, et en aperçu dans le sac.
 
 ## 6. Progression
@@ -503,17 +506,26 @@ Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou 
 - Il reste toujours **au moins une quête de chaque rang autour du nôtre**.
 - Le tableau se remplit de nouveau **chaque jour**.
 - **Le hall** est une salle à part (`Scenes/Town/GuildHall.tscn`), posée loin sous le monde ; on y entre par la porte de la grande maison du hameau, après un court passage au noir. Le monde reste figé pendant la visite, comme dans le hameau.
-- **Il vit** : des groupes d'aventuriers entrent, s'attablent, boivent, rient et trinquent, puis vont arracher une quête au tableau et repartent. Il y a plus de monde le soir. Marthe tient le bar, Elwen le registre, selon leur emploi du temps. Feu de cheminée, rumeur qui suit l'affluence, musique de taverne.
+- **Il vit** (refait le 24/12/2026, demandé par l'auteur) : c'est un lieu où l'on revient souvent, il doit donner envie. Des groupes entrent, s'attablent, boivent, rient et trinquent pendant que d'autres lisent les annonces, puis vont arracher une quête et repartent. Il y a plus de monde le soir.
+  - **Le bar** : Bram, le tavernier, et ses clients sur les tabourets ; Marthe à côté pour les chambres.
+  - **Tables** longues, carrées et rondes. Au fond, de petites tables pour une personne : des **encapuchonnés solitaires**, que personne ne rejoint. Tout le monde ne veut pas boire accompagné.
+  - **Ce qu'on a devant soi** : à boire, à manger, ou ses affaires (livre, bourse, casque, dés, luth) ; certains n'ont rien.
+  - **Trois serveuses** (Nella, Oriane, Tansy) apportent les commandes sur un plateau, puis débarrassent et essuient la table quand les clients sont partis. Adultes, décemment vêtues.
+  - Un barde sur son estrade, un chat, un feu de cheminée.
 - **Chaque papier a son auteur**, son écriture (trois mains différentes) et le sceau de cire de son rang. Les quêtes sont écrites par des gens du pays, pas par « la guilde ».
-- Les quêtes se **rendent** au registre (Elwen), où l'on peut aussi y renoncer : le papier retourne alors au tableau. Un groupe à engager se trouve aussi là.
-- Règles dans la simulation : `QuestBoard` (papiers, jour, qui peut prendre quoi) et `HallLife` (allées et venues). Affichage : `GuildHallView`, `HallCrowd`, `QuestBoardView`.
+- **Le comptoir de Lysette** (24/12/2026, demandé par l'auteur) : arracher un papier ne suffit pas.
+  - Il faut le **faire valider** au comptoir. Tant qu'il ne l'est pas, rien ne compte (ni victimes, ni récoltes).
+  - En tamponnant, elle donne un **conseil écrit pour cette quête-là**, avec douceur (`Advice` de chaque quête ; ses autres phrases : `Data/Villages/counter_talk.tres`).
+  - C'est à elle aussi que la quête se **rend**, et à elle qu'on dit qu'on y **renonce** : le papier retourne à sa place au tableau. Sans marque s'il n'était pas encore validé.
+- Elwen, à côté, présente les groupes à engager.
+- Règles dans la simulation : `QuestBoard` (papiers, jour, qui peut prendre quoi), `HallLife` (allées et venues) et `HallService` (commandes, vaisselle, ménage). Affichage : `GuildHallView`, `HallCrowd`, `HallStaff`, `HallTable`, `QuestBoardView`.
 - Interprétations de Claude, à confirmer : « niveau d'aventurier » = rang de guilde ; un jour = un jour du jeu.
 - **Le tableau est grand, haut et en désordre** : papiers usés, de travers, qui se chevauchent, mêlés de petites annonces sans récompense. Arracher un papier laisse la punaise et son bout déchiré.
 
 ### 10.6 Quêtes ratées et mensonges (23/12/2026, réalisé)
 
 - **Le monde n'attend pas.** Le groupe qui prend un papier part pour de bon. S'il échoue, il rentre amoindri, ou pas du tout, et le papier revient au tableau taché, annoté d'une autre main, avec une prime relevée (l'ancienne est barrée).
-- Même sort pour le héros : tomber face à la cible d'une quête, ou l'abandonner, marque son papier.
+- Même sort pour le héros : tomber face à la cible d'une quête, ou renoncer après l'avoir fait valider, marque son papier.
 - **Certains auteurs mentent** (ou comptent mal) : une fois le compte annoncé atteint, on découvre la vérité, et la prime monte d'autant. Quatre quêtes : les gobelins, le voleur du lavoir, les chacals, les serpents.
 - **Trente-huit quêtes écrites à la main**, avec la voix de chacun, ses fautes, et sa réponse quand on lui rend service (`Thanks`). Ton : humour sec, tendresse cachée. Les fautes des papiers sont **voulues** : ne pas les corriger.
 - **Carnet de quêtes** (touche J) : les papiers arrachés, tels quels, et l'avancée comptée en bâtons.

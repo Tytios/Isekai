@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="1_villager"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="3_schedule"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="4_line"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/tavernier.glb" id="5_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="6_anim_general"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/mug.glb" id="7_carried"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("5_model")
+Scale = 0.7
+AnimationSources = [ExtResource("6_anim_general")]
+IdleAnimation = "Bar_Wipe"
+WalkAnimation = "Gait_Stroll"
+WalkPace = 1.26
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3_schedule")
+FromHour = 0
+Activity = "tire la bière et essuie les chopes"
+Place = "tavern"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("4_line")
+Text = "Une chope propre, c’est une promesse. La bière, c’est autre chose."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("4_line")
+Text = "Le gars du fond ? Il paie, il boit, il ne parle pas. Le client idéal. Ne le dis pas aux autres."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("4_line")
+Text = "J’ai été aventurier, trois semaines. J’ai surtout été vivant, après."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("4_line")
+Text = "Marthe fait la soupe, moi je fais le bruit. On s’entend bien."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l5"]
+script = ExtResource("4_line")
+Text = "Dernière tournée. C’est ce que je dis depuis deux heures."
+MinRank = 0
+MaxRank = 99
+When = 1
+
+[resource]
+script = ExtResource("1_villager")
+Id = "bram"
+Name = "Bram"
+Role = "Tavernier"
+ServiceLabel = "LOUER UNE CHAMBRE"
+ServiceTab = 2
+Post = "bar"
+Visual = SubResource("visual")
+Carried = ExtResource("7_carried")
+CarriedAt = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0.045, 1.5, 0.37)
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5")]

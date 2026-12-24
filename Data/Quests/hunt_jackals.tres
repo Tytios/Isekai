@@ -20,4 +20,5 @@ RankPoints = 75
 RenewSeconds = 720.0
 TrueCount = 4
 Reveal = "Trois riaient. Le quatrième écoutait."
+Advice = "Si vous les entendez rire à trois, cherchez celui qui se tait. Et ne riez pas avec eux."
 Thanks = "On a retrouvé le marchand ! Il était dans un arbre. Il ne rit plus du tout."

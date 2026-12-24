@@ -32,6 +32,21 @@ public partial class VillagerResource : Resource
     [Export(PropertyHint.Range, "0,4")]
     public int ServiceTab { get; set; }
 
+    /// <summary>
+    /// Sa place dans le hall de la guilde (nœud de <c>Places</c>) ; vide : avec les clients, près de
+    /// l'âtre. Au poste « desk » se tient la réceptionniste, qui valide et reçoit les quêtes.
+    /// </summary>
+    [Export]
+    public string Post { get; set; } = string.Empty;
+
+    /// <summary>Objet qu'il porte toujours contre lui (plateau, luth) ; aucun par défaut.</summary>
+    [Export]
+    public PackedScene? Carried { get; set; }
+
+    /// <summary>Place de cet objet sur le modèle au repos.</summary>
+    [Export]
+    public Transform3D CarriedAt { get; set; } = Transform3D.Identity;
+
     [Export]
     public Godot.Collections.Array<ScheduleEntryResource> Schedule { get; set; } = new();
 

@@ -39,6 +39,8 @@
 [ext_resource type="Resource" path="res://Data/atmosphere.tres" id="29_atmosphere"]
 [ext_resource type="Resource" path="res://Data/catalog.tres" id="31_catalog"]
 [ext_resource type="Resource" path="res://Data/Items/rare_recipe.tres" id="32_recipe"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/MarckScript-Regular/MarckScript-Regular.ttf" id="map_font"]
+[ext_resource type="Shader" path="res://Assets/Shaders/map_fog.gdshader" id="map_fog"]
 
 [sub_resource type="Resource" id="spawn_n0"]
 script = ExtResource("7_spawn")
@@ -203,6 +205,8 @@ SkirmishMarker = ExtResource("25_marker")
 Village = ExtResource("26_village")
 HamletScene = ExtResource("27_hamlet")
 GuildHallScene = ExtResource("28_hall")
+MapFont = ExtResource("map_font")
+MapFog = ExtResource("map_fog")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_1")

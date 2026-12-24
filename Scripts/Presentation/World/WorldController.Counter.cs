@@ -1,0 +1,259 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Isekai.Core;
+using Isekai.Data;
+using Isekai.Presentation.Town;
+using Isekai.Presentation.UI;
+using Isekai.Simulation.Combat;
+using Isekai.Simulation.Common;
+using Isekai.Simulation.Progression;
+using Isekai.Simulation.Town;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>
+/// Le comptoir de la guilde (notes de conception §10.5). La réceptionniste valide les papiers arrachés
+/// au tableau, reçoit les quêtes remplies et reprend celles auxquelles on renonce.
+/// </summary>
+/// <remarks>
+/// Tout passe par elle : tant qu'un papier n'est pas validé, rien ne compte. C'est le moment où le jeu
+/// donne un conseil, dans la bouche de quelqu'un qui s'inquiète pour le héros.
+/// </remarks>
+public partial class WorldController
+{
+    /// <summary>Le héros a perdu une quête dans un combat : la réceptionniste l'apprend.</summary>
+    private bool _fellLately;
+
+    private Camera3D? _counterView;
+
+    private void OpenCounter(Villager clerk)
+    {
+        LookAtClerk(clerk);
+        _ = clerk.View.PlayAction("Greet_Bow");
+        _choiceMenu.Open($"{clerk.Data.Name} · l'accueil", Greeting(), () => CounterChoices(clerk), "banner_village", aside: true);
+    }
+
+    /// <summary>
+    /// Pendant la conversation, on voit la réceptionniste par les yeux du héros, accoudé au comptoir.
+    /// La vue revient dès que la fenêtre se ferme.
+    /// </summary>
+    private void LookAtClerk(Villager clerk)
+    {
+        if (_counterView is null)
+        {
+            _counterView = new Camera3D { Name = "CounterView", Fov = 40f, Near = 0.05f, HOffset = 0.62f };
+            AddChild(_counterView);
+            // Un choix ferme puis rouvre la fenêtre dans la même image : on attend la fin de l'image.
+            _choiceMenu.VisibilityChanged += () => Callable.From(LeaveClerk).CallDeferred();
+        }
+
+        _counterView.Environment = Camera.Environment;
+        _counterView.Attributes = Camera.Attributes;
+        _counterView.CullMask = Camera.CullMask;
+        Vector3 face = clerk.View.GlobalPosition + (Vector3.Up * 1.27f);
+        _counterView.LookAtFromPosition(face + new Vector3(0.05f, 0.12f, 2.05f), face);
+        _counterView.MakeCurrent();
+        _heroView.Visible = false;
+        Hud.Visible = false;
+        _objective.Visible = false;
+    }
+
+    private void LeaveClerk()
+    {
+        if (_counterView?.Current == true && !_choiceMenu.IsOpen)
+        {
+            Camera.MakeCurrent();
+            _heroView.Visible = true;
+            Hud.Visible = true;
+            RefreshObjective();
+        }
+    }
+
+    /// <summary>Deux papiers en main, au comptoir (captures d'écran).</summary>
+    private void DemoCounter()
+    {
+        foreach (string id in new[] { "gather_herbs", "hunt_goblins" })
+        {
+            _guild.Accept(id, _inventory, PlaySeconds, signed: false);
+        }
+
+        OpenCounter(_villagers.First(v => v.Data.Post == "desk"));
+    }
+
+    private string Greeting()
+    {
+        if (Village?.Counter is not { } talk)
+        {
+            return string.Empty;
+        }
+
+        if (_fellLately)
+        {
+            _fellLately = false;
+            return Say(talk.Fallen);
+        }
+
+        List<QuestStatus> held = _guild.ActiveQuests.Select(StatusNow).ToList();
+        return Say(held.Contains(QuestStatus.Ready) ? talk.Ready
+            : held.Contains(QuestStatus.Unsigned) ? talk.Paper
+            : _heroHp < MaxHeroHp * 0.5f ? talk.Hurt
+            : DayClock.IsNight(WorldHour) ? talk.Night
+            : talk.Day);
+    }
+
+    private QuestStatus StatusNow(QuestDefinition quest) => _guild.StatusOf(quest, _inventory, PlaySeconds);
+
+    private string Say(string[] lines) => lines.Length == 0 ? string.Empty : $"« {lines[_talkRandom.Next(0, lines.Length)]} »";
+
+    private List<MenuChoice> CounterChoices(Villager clerk)
+    {
+        var choices = new List<MenuChoice>();
+        foreach (QuestDefinition quest in _guild.ActiveQuests.OrderBy(q => StatusNow(q) == QuestStatus.Ready ? 0 : 1))
+        {
+            switch (StatusNow(quest))
+            {
+                case QuestStatus.Ready:
+                    choices.Add(new MenuChoice($"RENDRE « {quest.Title.ToUpperInvariant()} »", () =>
+                    {
+                        Stamp(clerk);
+                        return TurnInQuest(quest.Id) is { } done ? $"{Say(Village?.Counter?.TurnedIn ?? System.Array.Empty<string>())}\n{done}" : "Il manque quelque chose.";
+                    }));
+                    break;
+                case QuestStatus.Unsigned:
+                    choices.Add(new MenuChoice($"FAIRE VALIDER « {quest.Title.ToUpperInvariant()} »", () => SignQuest(clerk, quest)));
+                    break;
+            }
+        }
+
+        if (_guild.ActiveQuests.Any())
+        {
+            choices.Add(new MenuChoice("ME DÉSISTER D'UNE QUÊTE", () =>
+            {
+                AskWithdrawal(clerk);
+                return null;
+            }));
+        }
+
+        choices.Add(new MenuChoice("DISCUTER", () => Talk(clerk.Data.Id).Replace($"{clerk.Data.Name} : ", string.Empty)));
+        choices.Add(new MenuChoice(clerk.Data.ServiceLabel, () =>
+        {
+            _villageMenu.Open(this, clerk.Data.ServiceTab);
+            return null;
+        }));
+        return choices;
+    }
+
+    /// <summary>Coup de tampon : la quête commence, avec un conseil.</summary>
+    private string SignQuest(Villager clerk, QuestDefinition quest)
+    {
+        _guild.Sign(quest.Id);
+        Stamp(clerk);
+        Log.Info(LogCategory, $"Quête validée au comptoir : {quest.Title}.");
+        AfterCounter();
+        return AdviceFor(quest);
+    }
+
+    /// <summary>Le conseil écrit avec la quête, ou un conseil général pour les annonces nées en cours de partie.</summary>
+    private string AdviceFor(QuestDefinition quest)
+        => Village?.Quests.FirstOrDefault(q => q.Id == quest.Id) is { Advice.Length: > 0 } source ? $"« {source.Advice} »"
+            : Say((quest.Kind == QuestKind.Hunt ? Village?.Counter?.HuntAdvice : Village?.Counter?.GatherAdvice) ?? System.Array.Empty<string>());
+
+    private void AskWithdrawal(Villager clerk)
+        => _choiceMenu.Open($"{clerk.Data.Name} · l'accueil", Say(Village?.Counter?.AskWithdraw ?? System.Array.Empty<string>()), () =>
+        {
+            List<MenuChoice> choices = _guild.ActiveQuests
+                .Select(q => new MenuChoice(q.Title.ToUpperInvariant(), () =>
+                {
+                    WithdrawQuest(q.Id);
+                    Game.Instance.Audio.Play(Sfx.PaperTouch, 4f);
+                    return Say(Village?.Counter?.Withdrawn ?? System.Array.Empty<string>());
+                }, true, StatusNow(q) == QuestStatus.Unsigned ? "Papier pas encore validé : il retourne intact au tableau." : "L'avancement de cette quête sera perdu."))
+                .ToList();
+            choices.Add(new MenuChoice("FINALEMENT, JE GARDE TOUT", () =>
+            {
+                OpenCounter(clerk);
+                return null;
+            }));
+            return choices;
+        }, "banner_village", aside: true);
+
+    /// <summary>Le héros renonce à une quête : son papier retourne au tableau, à sa punaise.</summary>
+    private void WithdrawQuest(string questId)
+    {
+        bool begun = !_guild.IsUnsigned(questId);
+        if (!_guild.Abandon(questId))
+        {
+            return;
+        }
+
+        if (begun)
+        {
+            // Une quête commencée puis laissée garde un mot sur son papier ; un papier jamais validé, non.
+            _fates.Mark(questId, QuestFate.GivenUp, _boardRandom.Next(0, 100000));
+        }
+
+        _board.Return(questId, _guild);
+        RefreshBoard();
+        AfterCounter();
+    }
+
+    private void Stamp(Villager clerk)
+    {
+        _ = clerk.View.PlayAction("Interact");
+        Game.Instance.Audio.Play(Sfx.Page, -4f);
+        GetTree().CreateTimer(0.35).Timeout += () => Game.Instance.Audio.Play(Sfx.MugDown, 8f, 0.7f);
+    }
+
+    private void AfterCounter()
+    {
+        RefreshObjective();
+        RefreshExplorationHud();
+        SaveNow();
+    }
+
+    private string? TurnInQuest(string questId)
+    {
+        QuestDefinition? quest = _guild.Quests.FirstOrDefault(q => q.Id == questId);
+        if (quest is null || _guild.TurnIn(questId, _inventory, PlaySeconds) is not { } reward)
+        {
+            return null;
+        }
+
+        // La prime relevée par les échecs des autres revient à celui qui réussit.
+        reward = reward with { Gold = reward.Gold + _fates.GoldFor(quest) - quest.RewardGold };
+        _fates.Clear(questId);
+        _board.Forget(questId);
+        _questsDone++;
+        _purse.Earn(reward.Gold);
+        ProgressReport report = _progress.Apply(new CombatRewards(reward.Xp, new Dictionary<string, CardReward>()));
+        // Les PV gagnés avec un niveau s'ajoutent aussi aux PV actuels, comme après un combat.
+        _heroHp = System.Math.Min(MaxHeroHp, _heroHp + report.LevelsGained * _progress.Rules.HpPerLevel);
+        Log.Info(LogCategory, $"Quête rendue : {questId} (+{reward.Gold} cuivre, +{reward.Xp} XP, +{reward.RankPoints} pts).");
+
+        var lines = new List<string>();
+        if (Village!.Quests.FirstOrDefault(q => q.Id == questId) is { Thanks.Length: > 0 } source)
+        {
+            lines.Add($"{source.Author} : « {source.Thanks} »");
+        }
+
+        lines.Add($"Quête rendue : +{Coins.Text(reward.Gold)}, +{reward.Xp} XP, +{reward.RankPoints} points de rang.");
+        if (reward.NewRank is { } rank)
+        {
+            lines.Add($"[ SYSTÈME ]  Rang d'aventurier {rank} atteint ! De nouvelles quêtes sont ouvertes.");
+        }
+
+        if (report.LevelsGained > 0)
+        {
+            lines.Add($"NIVEAU {_progress.Level} ATTEINT.");
+        }
+
+        if (report.DeckSlotsGained > 0)
+        {
+            lines.Add($"+{report.DeckSlotsGained} emplacement de deck : à remplir au feu de camp.");
+        }
+
+        AfterCounter();
+        return string.Join("\n", lines);
+    }
+}

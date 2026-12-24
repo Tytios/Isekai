@@ -51,18 +51,28 @@ public partial class WorldController
     {
         try
         {
-            ProbeData();
-            ProbeCatalog();
-            ProbeGestures();
-            await ProbeTutorial();
-            await ProbeHall();
-            await ProbeMenus();
-            ProbeTrade();
-            await ProbeWalk();
-            await ProbeCombat();
-            await ProbeWeapons();
-            await ProbeHelp();
-            await ProbeReturn();
+            // Deux moitiés indépendantes, qu'on peut lancer en même temps ; « --probe » seul fait tout.
+            string[] args = OS.GetCmdlineUserArgs();
+            if (!args.Contains("--probe=2"))
+            {
+                ProbeData();
+                ProbeCatalog();
+                ProbeGestures();
+                await ProbeTutorial();
+                await ProbeHall();
+            }
+
+            if (!args.Contains("--probe=1"))
+            {
+                await ProbeMenus();
+                ProbeTrade();
+                await ProbeWalk();
+                await ProbeMap();
+                await ProbeCombat();
+                await ProbeWeapons();
+                await ProbeHelp();
+                await ProbeReturn();
+            }
         }
         catch (Exception error)
         {
@@ -118,9 +128,16 @@ public partial class WorldController
             Probe(recipe.IsWeapon ? _weaponsById.ContainsKey(recipe.ResultId) : _itemsById.ContainsKey(recipe.ResultId), $"recette {recipe.Id} : résultat inconnu");
         }
 
+        foreach ((Isekai.Simulation.Hex.HexCoord cell, GatherSpot spot) in _gatherSpots.Where(g => g.Key != Isekai.Simulation.Hex.HexCoord.Zero))
+        {
+            Vector3 at = spot.View.GlobalPosition;
+            Probe(!TrainingFloor().HasPoint(new Vector2(at.X, at.Z)) && _hamlet?.Holds(at) != true, $"une récolte pousse dans un bâtiment ({cell})");
+        }
+
         foreach (GatherNodeResource node in Catalog.Gathering)
         {
             Probe(_itemsById.ContainsKey(node.ItemId) && node.Model is not null, $"ressource incomplète : {node.Id}");
+            Probe(node.Sound is Sfx.Pluck or Sfx.Mine or Sfx.Chop or Sfx.StepStone, $"bruit de récolte étrange : {node.Id} ({node.Sound})");
         }
 
         foreach (ItemResource item in Catalog.Items)
@@ -182,7 +199,9 @@ public partial class WorldController
         if (_gatherSpots.TryGetValue(Isekai.Simulation.Hex.HexCoord.Zero, out GatherSpot? plant))
         {
             Gather(Isekai.Simulation.Hex.HexCoord.Zero, plant);
-            await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
+            Probe(_gathering, "on peut marcher pendant la cueillette");
+            await ToSignal(GetTree().CreateTimer(_heroView.ActionLength("Gather") + 0.3), SceneTreeTimer.SignalName.Timeout);
+            Probe(!_gathering, "le héros reste bloqué après la cueillette");
         }
 
         Probe(_tutorial.Step == TutorialStep.Craft, "la cueillette n'a pas compté");
@@ -218,7 +237,7 @@ public partial class WorldController
         await Frames(4);
         Probe(GuildHallView.Holds(_heroView.GlobalPosition), "le héros n'est pas dans la salle");
         Probe(_hall.Crowd.Count > 0, "le hall est vide");
-        foreach (string place in new[] { "door", "board_1", "board_2", "board_3", "board_4", "guest_1", "guest_2" })
+        foreach (string place in new[] { "door", "board_1", "board_2", "board_3", "board_4", "guest_1", "guest_2", "pickup", "wait_1", "wait_2", "wait_3", "wait_4", "browse_1", "browse_2", "browse_3" })
         {
             Probe(_hall.Navigator.FindPath(_hall.Flat(_heroView.GlobalPosition), _hall.Flat(_hall.PlacePosition(place))) is not null, $"lieu du hall inaccessible : {place}");
         }
@@ -246,7 +265,23 @@ public partial class WorldController
         Probe(!view.IsBusy, "la main reste occupée après avoir arraché un papier");
         view.Close();
         Probe(!MenuOpen && _heroView.Visible, "on ne revient pas du tableau");
-        ((IVillageHost)this).AbandonQuest(taken);
+        Probe(_guild.IsUnsigned(taken) && _choiceMenu.IsOpen == false, "un papier arraché compte sans passer au comptoir");
+        Villager clerk = _villagers.First(v => v.Data.Post == "desk");
+        QuestDefinition paper = _guild.Quests.First(q => q.Id == taken);
+        OpenCounter(clerk);
+        Probe(MenuOpen && CounterChoices(clerk).Any(c => c.Label.StartsWith("FAIRE VALIDER", StringComparison.Ordinal)), "le comptoir ne propose pas de valider le papier");
+        Probe(SignQuest(clerk, paper).Length > 20 && !_guild.IsUnsigned(taken), "la réceptionniste valide sans donner de conseil");
+        Probe(_counterView?.Current == true, "on ne voit pas la réceptionniste pendant la conversation");
+        _choiceMenu.Close();
+        await Frames(2);
+        Probe(Camera.Current && _heroView.Visible && Hud.Visible, "la vue ne revient pas après le comptoir");
+        WithdrawQuest(taken);
+        Probe(_board.Papers[near.Key] == taken, "le papier rendu ne retourne pas à sa punaise");
+        foreach (QuestResource quest in Village?.Quests ?? Enumerable.Empty<QuestResource>())
+        {
+            Probe(quest.Advice.Length > 0, $"quête sans conseil : {quest.Id}");
+        }
+
         Probe(!_guild.ActiveQuests.Any() && _board.Papers.Contains(taken), "une quête abandonnée ne retourne pas au tableau");
         Probe(ReadPaper(taken) is { Note.Length: > 0, OldReward.Length: > 0 }, "un papier rendu ne porte ni mot ni nouvelle prime");
         LeaveHall();
@@ -609,6 +644,26 @@ public partial class WorldController
     }
 
     /// <summary>Un combat mené par l'IA des deux côtés : il finit, et aucun monstre ne tourne en rond.</summary>
+    /// <summary>La carte se déplie, se déplace et se range ; ce qu'on a vu est sauvegardé.</summary>
+    private async Task ProbeMap()
+    {
+        OpenWorldMap();
+        Probe(_worldMap?.IsOpen == true && MenuOpen && !_heroView.Visible, "la carte ne se déplie pas");
+        if (_worldMap is not { } map)
+        {
+            return;
+        }
+
+        Probe(map.Sheet.Known == _fog.Explored.Count && map.Sheet.Known > 20, "la carte ne montre pas ce qui a été exploré");
+        map.Sheet.Zoom(2f);
+        map.Sheet.Pan(new Vector2(200f, 50f));
+        await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
+        map.Close();
+        await ToSignal(GetTree().CreateTimer(0.8), SceneTreeTimer.SignalName.Timeout);
+        Probe(!MenuOpen && _heroView.Visible && Camera.Current, "la vue ne revient pas après la carte");
+        Probe(Isekai.Simulation.World.CellRuns.Decode(CaptureSave().World.Explored).ToHashSet().SetEquals(_fog.Explored), "la carte explorée n'est pas sauvegardée");
+    }
+
     private async Task ProbeCombat()
     {
         WorldMonster? foe = _monsters.FirstOrDefault(m => m.Data.Id == "iron_fang_wolf" && CellBeside(m) is not null);

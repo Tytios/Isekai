@@ -36,6 +36,7 @@ public static class InputActions
     public const string Journal = "journal";
     public const string Career = "career";
     public const string Bestiary = "bestiary";
+    public const string WorldMap = "world_map";
     public const string Meditate = "meditate";
     public const string React = "react";
     public const string Interact = "interact";
@@ -56,6 +57,7 @@ public static class InputActions
         (Deck, "DECK", Key.C),
         (Trades, "MÉTIERS", Key.K),
         (Journal, "CARNET DE QUÊTES", Key.J),
+        (WorldMap, "CARTE DU MONDE", Key.M),
         (Career, "CARTE D'AVENTURIER", Key.G),
         (Bestiary, "BESTIAIRE", Key.B),
         (Meditate, "MÉDITER", Key.N),
@@ -64,8 +66,9 @@ public static class InputActions
         (CombatSpeed, "COMBAT RAPIDE", Key.V),
     };
 
-    // Seconde touche d'une commande, tant qu'elle ne sert pas à autre chose.
-    private static readonly Dictionary<string, Key> Alternates = new() { [Bag] = Key.Tab, [React] = Key.F, [Interact] = Key.Enter };
+    // Seconde touche d'une commande, tant qu'elle ne sert pas à autre chose. La carte s'ouvre avec la
+    // touche marquée M partout : sur un clavier AZERTY, elle est à la place du point-virgule QWERTY.
+    private static readonly Dictionary<string, Key> Alternates = new() { [Bag] = Key.Tab, [React] = Key.F, [Interact] = Key.Enter, [WorldMap] = Key.Semicolon };
 
     // Touches fixes : menus, curseur et numéros de cartes en combat.
     private static readonly Dictionary<string, Key> Fixed = new()
@@ -77,7 +80,7 @@ public static class InputActions
         [Cancel] = Key.Escape,
     };
 
-    private static readonly Key[] Reserved = Fixed.Values.Concat(new[] { Key.Enter, Key.KpEnter, Key.Backspace, Key.Tab, Key.F11 })
+    private static readonly Key[] Reserved = Fixed.Values.Concat(new[] { Key.Enter, Key.KpEnter, Key.Backspace, Key.Tab })
         .Concat(Enumerable.Range(0, 10).Select(i => Key.Key0 + i)).ToArray();
 
     /// <summary>Touches actuelles.</summary>
@@ -119,7 +122,8 @@ public static class InputActions
         => DisplayServer.GetName() == "headless" ? KeyboardLayout.Qwerty : KeyBindings.Detect((char)DisplayServer.KeyboardGetKeycodeFromPhysical(Key.Q));
 
     /// <summary>Nom de la touche d'une commande, tel qu'imprimé sur le clavier du joueur.</summary>
-    public static string KeyOf(string action) => KeyName(Fixed.TryGetValue(action, out Key key) ? key : (Key)Bindings[action]);
+    public static string KeyOf(string action)
+        => action == WorldMap && (Key)Bindings[action] == Key.M && Bindings.Actions.All(a => (Key)Bindings[a] != Key.Semicolon) ? "M" : KeyName(Fixed.TryGetValue(action, out Key key) ? key : (Key)Bindings[action]);
 
     /// <summary>Les quatre touches de déplacement : « ZQSD », « WASD » ou celles choisies par le joueur.</summary>
     public static string MoveKeys

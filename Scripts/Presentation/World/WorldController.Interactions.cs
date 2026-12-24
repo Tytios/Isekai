@@ -55,12 +55,12 @@ public partial class WorldController
     }
 
     /// <summary>Une fenêtre est ouverte : le monde attend.</summary>
-    private bool MenuOpen => _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _pauseMenu.IsOpen || _choiceMenu.IsOpen || _craftMenu.IsOpen || _journalMenu.IsOpen || _meditationMenu.IsOpen || _bestiaryMenu.IsOpen || _cardMenu.IsOpen || _requestsMenu.IsOpen || _deathScreen.IsOpen || _hall?.Board.IsOpen == true || _stage?.IsOpen == true;
+    private bool MenuOpen => _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _pauseMenu.IsOpen || _choiceMenu.IsOpen || _craftMenu.IsOpen || _journalMenu.IsOpen || _meditationMenu.IsOpen || _bestiaryMenu.IsOpen || _cardMenu.IsOpen || _requestsMenu.IsOpen || _deathScreen.IsOpen || _hall?.Board.IsOpen == true || _stage?.IsOpen == true || _worldMap?.IsOpen == true;
 
     /// <summary>Met à jour l'invite selon ce qui est à portée.</summary>
     private void RefreshOffer()
     {
-        _offer = MenuOpen || _combat is not null || InHamlet ? null : FindOffer();
+        _offer = MenuOpen || _gathering || _combat is not null || InHamlet ? null : FindOffer();
         _worldPrompt.Visible = _offer is not null;
         _worldPrompt.Text = _offer is { } offer ? $"{InputActions.KeyOf(InputActions.Interact)} : {offer.Text.ToUpperInvariant()}" : string.Empty;
         // E sert alors à interagir : la caméra ne tourne plus sur cette touche.

@@ -18,4 +18,5 @@ RewardGold = 15000
 RewardXp = 1500
 RankPoints = 230
 RenewSeconds = 1020.0
+Advice = "Ils respecteront les règles du duel. Respectez-les aussi, c’est votre meilleure protection. J’ai glissé un bandage dans votre poche. Ne dites rien."
 Thanks = "Le dernier a remercié, paraît-il. On a encadré la lettre."

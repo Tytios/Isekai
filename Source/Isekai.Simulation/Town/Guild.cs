@@ -83,6 +83,9 @@ public enum QuestStatus
 
     /// <summary>Remplie : à rendre à la guilde.</summary>
     Ready,
+
+    /// <summary>Papier arraché, pas encore validé au comptoir : rien ne compte tant que ce n'est pas fait.</summary>
+    Unsigned,
 }
 
 /// <summary>Ce que rapporte une quête rendue.</summary>
@@ -110,6 +113,7 @@ public sealed class Guild
     private readonly Dictionary<string, double> _renewAt = new(StringComparer.Ordinal);
     private readonly HashSet<string> _fixed;
     private readonly HashSet<string> _revealed = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _unsigned = new(StringComparer.Ordinal);
 
     /// <param name="quests">Quêtes du tableau, dans l'ordre d'affichage.</param>
     /// <param name="rankThresholds">Points nécessaires pour atteindre E, D, C… (croissants).</param>
@@ -141,6 +145,11 @@ public sealed class Guild
             {
                 _revealed.Add(active.Id);
             }
+
+            if (active.Unsigned)
+            {
+                _unsigned.Add(active.Id);
+            }
         }
 
         foreach ((string id, double at) in save.RenewAt.Where(kv => _quests.ContainsKey(kv.Key)))
@@ -164,7 +173,7 @@ public sealed class Guild
     /// <summary>Points à atteindre pour le rang suivant (<c>null</c> au rang maximal).</summary>
     public int? NextRankPoints => (int)Rank < RankThresholds.Count && Rank < AdventurerRank.S ? RankThresholds[(int)Rank] : null;
 
-    /// <summary>Quêtes acceptées, dans l'ordre du tableau.</summary>
+    /// <summary>Quêtes que le héros a sur lui, validées ou non, dans l'ordre du tableau.</summary>
     public IEnumerable<QuestDefinition> ActiveQuests => Quests.Where(q => _active.ContainsKey(q.Id));
 
     /// <summary>Rang correspondant à un total de points.</summary>
@@ -185,7 +194,7 @@ public sealed class Guild
     /// </summary>
     public int Progress(QuestDefinition quest, Inventory inventory)
     {
-        if (!_active.TryGetValue(quest.Id, out int kills))
+        if (!_active.TryGetValue(quest.Id, out int kills) || _unsigned.Contains(quest.Id))
         {
             return 0;
         }
@@ -215,7 +224,8 @@ public sealed class Guild
     {
         if (_active.ContainsKey(quest.Id))
         {
-            return Progress(quest, inventory) >= CountOf(quest) ? QuestStatus.Ready : QuestStatus.Active;
+            return _unsigned.Contains(quest.Id) ? QuestStatus.Unsigned
+                : Progress(quest, inventory) >= CountOf(quest) ? QuestStatus.Ready : QuestStatus.Active;
         }
 
         if (!QuestBoard.IsNear(Rank, quest.MinRank))
@@ -229,8 +239,18 @@ public sealed class Guild
     /// <summary>Secondes avant le retour d'une quête au tableau (0 si elle y est).</summary>
     public double RenewsIn(QuestDefinition quest, double now) => _renewAt.TryGetValue(quest.Id, out double at) ? Math.Max(0, at - now) : 0;
 
+    /// <summary>Le papier est arraché, mais la guilde ne l'a pas encore validé.</summary>
+    public bool IsUnsigned(string questId) => _unsigned.Contains(questId);
+
+    /// <summary>La réceptionniste valide un papier : la quête commence.</summary>
+    public bool Sign(string questId) => _unsigned.Remove(questId);
+
     /// <summary>Accepte une quête du tableau, s'il reste une place.</summary>
-    public bool Accept(string questId, Inventory inventory, double now)
+    /// <param name="questId">La quête.</param>
+    /// <param name="inventory">Le sac du héros.</param>
+    /// <param name="now">Temps de jeu (s).</param>
+    /// <param name="signed">Faux : elle reste à valider au comptoir (<see cref="Sign"/>).</param>
+    public bool Accept(string questId, Inventory inventory, double now, bool signed = true)
     {
         if (!_quests.TryGetValue(questId, out QuestDefinition? quest)
             || _active.Count >= MaxActive
@@ -240,6 +260,11 @@ public sealed class Guild
         }
 
         _active[questId] = 0;
+        if (!signed)
+        {
+            _unsigned.Add(questId);
+        }
+
         _renewAt.Remove(questId);
         return true;
     }
@@ -248,6 +273,7 @@ public sealed class Guild
     public bool Abandon(string questId)
     {
         _revealed.Remove(questId);
+        _unsigned.Remove(questId);
         return _active.Remove(questId);
     }
 
@@ -256,7 +282,7 @@ public sealed class Guild
     public IReadOnlyList<QuestDefinition> RecordKill(string monsterId)
     {
         var completed = new List<QuestDefinition>();
-        foreach (QuestDefinition quest in ActiveQuests.Where(q => q.Kind == QuestKind.Hunt && q.TargetId == monsterId).ToList())
+        foreach (QuestDefinition quest in ActiveQuests.Where(q => q.Kind == QuestKind.Hunt && q.TargetId == monsterId && !IsUnsigned(q.Id)).ToList())
         {
             int kills = _active[quest.Id];
             // Un mensonge pas encore découvert : les monstres en trop comptent aussi.
@@ -345,7 +371,7 @@ public sealed class Guild
     {
         Posted = _list.Where(q => !_fixed.Contains(q.Id)).ToList(),
         RankPoints = RankPoints,
-        Active = ActiveQuests.Select(q => new QuestProgressSave(q.Id, _active[q.Id], _revealed.Contains(q.Id))).ToList(),
+        Active = ActiveQuests.Select(q => new QuestProgressSave(q.Id, _active[q.Id], _revealed.Contains(q.Id), _unsigned.Contains(q.Id))).ToList(),
         RenewAt = _renewAt.OrderBy(kv => kv.Key, StringComparer.Ordinal).ToDictionary(kv => kv.Key, kv => kv.Value),
     };
 }

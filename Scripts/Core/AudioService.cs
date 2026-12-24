@@ -80,7 +80,7 @@ public sealed class AudioService : IGameService
         [Sfx.Fall] = ("fall", -10f),
         [Sfx.Chop] = ("chop", -9f),
         [Sfx.Mine] = ("mine", -13f),
-        [Sfx.Pluck] = ("pluck", -11f),
+        [Sfx.Pluck] = ("pluck", -8f),
         [Sfx.Coins] = ("coins", -14f),
         [Sfx.Equip] = ("equip", -11f),
         [Sfx.Drink] = ("drink", -14f),
@@ -91,6 +91,9 @@ public sealed class AudioService : IGameService
         [Sfx.Gong] = ("gong", -13f),
         [Sfx.PaperRip] = ("paper_rip", -1f),
         [Sfx.PaperTouch] = ("paper_touch", -15f),
+        [Sfx.Rustle] = ("rustle", -10f),
+        [Sfx.Stow] = ("stow", -13f),
+        [Sfx.MugDown] = ("mug_down", -17f),
     };
 
     private static readonly Dictionary<MusicMood, string> Tracks = new()

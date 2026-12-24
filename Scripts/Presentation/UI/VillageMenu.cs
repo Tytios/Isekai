@@ -75,12 +75,6 @@ public interface IVillageHost : ICraftHost
     /// <summary>Prime réellement versée : relevée par les échecs des autres, et par un mensonge découvert.</summary>
     int BountyOf(QuestDefinition quest);
 
-    /// <summary>Rend une quête et verse la récompense ; renvoie le texte à afficher (null si refusé).</summary>
-    string? TurnInQuest(string questId);
-
-    /// <summary>Renonce à une quête : son papier retourne au tableau.</summary>
-    void AbandonQuest(string questId);
-
     /// <summary>Quelque chose a changé (sauvegarde, interface d'exploration).</summary>
     void VillageChanged();
 }
@@ -286,7 +280,7 @@ public partial class VillageMenu : CanvasLayer
     {
         Guild guild = _host.Guild;
         List<QuestDefinition> active = guild.ActiveQuests.ToList();
-        _content.AddChild(Muted($"Registre de la guilde : tes quêtes en cours ({active.Count} sur {guild.MaxActive}). On les choisit au tableau, dans le hall ; on les rend ici. Chaque quête rendue fait monter ton rang d'aventurier."));
+        _content.AddChild(Muted($"Registre de la guilde : tes quêtes en cours ({active.Count} sur {guild.MaxActive}). On les choisit au tableau du hall ; la réceptionniste les valide, les reçoit et les reprend. Chaque quête rendue fait monter ton rang d'aventurier."));
         foreach (QuestDefinition quest in active)
         {
             _content.AddChild(BuildQuestRow(quest));
@@ -347,29 +341,8 @@ public partial class VillageMenu : CanvasLayer
         string progress = status is QuestStatus.Active or QuestStatus.Ready ? $"{guild.Progress(quest, _host.Inventory)} / {guild.CountOf(quest)}" : $"×{quest.Count}";
         text.AddChild(new Label { Text = $"{target} {progress}   ·   Récompense : {Coins.Text(_host.BountyOf(quest))}, {quest.RewardXp} XP, {quest.RankPoints} pts de rang" }.Tint(status == QuestStatus.Ready ? ReadyColor : GoldColor));
 
-        var actions = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, CustomMinimumSize = new Vector2(190, 0) };
-        actions.AddThemeConstantOverride("separation", 6);
-        row.AddChild(actions);
-
-        switch (status)
-        {
-            case QuestStatus.Ready:
-                actions.AddChild(ActionButton("RENDRE", () =>
-                {
-                    string? result = _host.TurnInQuest(quest.Id);
-                    After(result is not null, result ?? "Impossible de rendre cette quête.");
-                }));
-                break;
-            default:
-                actions.AddChild(new Label { Text = "EN COURS", HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = "MutedLabel" });
-                actions.AddChild(ActionButton("ABANDONNER", () =>
-                {
-                    _host.AbandonQuest(quest.Id);
-                    After(true, $"Quête abandonnée : {quest.Title}. Son papier retourne au tableau.");
-                }));
-                break;
-        }
-
+        string state = status switch { QuestStatus.Ready => "À RENDRE AU COMPTOIR", QuestStatus.Unsigned => "À VALIDER AU COMPTOIR", _ => "EN COURS" };
+        row.AddChild(new Label { Text = state, CustomMinimumSize = new Vector2(230, 0), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = "MutedLabel" });
         return panel;
     }
 

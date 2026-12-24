@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CounterTalkResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CounterTalkResource.cs" id="1_talk"]
+
+[resource]
+script = ExtResource("1_talk")
+Paper = PackedStringArray("Vous avez choisi ? Montrez-moi ça. Je le note, et c’est officiel.", "Un papier tout frais. Attendez, je sors le bon tampon.", "Ah, celui-là. Asseyez-vous une seconde, je vous l’enregistre.")
+Ready = PackedStringArray("Vous voilà. Laissez-moi vous regarder… Deux bras, deux jambes. Bien. Alors, racontez.", "Je savais que je reverrais cette tête-là. C’est fait, n’est-ce pas ?", "J’avais gardé votre page ouverte. On la termine ensemble ?")
+Hurt = PackedStringArray("Vous saignez sur mon registre. Ce n’est rien, il a l’habitude. Vous, par contre, asseyez-vous.", "Marthe a des chambres. Je dis ça comme ça. Je le dis en vous regardant.")
+Fallen = PackedStringArray("On m’a dit. Ne vous excusez pas : vous êtes là, c’est la seule ligne que je voulais écrire aujourd’hui.", "Une quête, ça se réimprime. Buvez quelque chose de chaud, le tableau attendra.")
+Day = PackedStringArray("Bonjour ! Le tableau est frais de ce matin. Prenez votre temps, il n’y a pas de mauvaise quête, seulement de mauvais jours.", "Bienvenue à la guilde. Enfin, rebonjour. Je dis « bienvenue » à tout le monde, c’est dans le contrat.", "Tout va bien ? Vraiment bien, ou bien comme disent les aventuriers ?")
+Night = PackedStringArray("Encore debout ? Moi aussi. Asseyez-vous, la salle est plus douce à cette heure-ci.", "La lampe reste allumée tant qu’il manque quelqu’un. Ce soir, il en manque.")
+AskWithdraw = PackedStringArray("Aucun souci. Lequel je remets au tableau ?", "Mieux vaut un papier rendu qu’une chaise vide. Lequel ?")
+Withdrawn = PackedStringArray("C’est noté : personne ne vous en voudra. Il est déjà de retour à sa punaise.", "Savoir dire non, ça sauve plus de monde que l’épée. Je le remets au tableau.")
+TurnedIn = PackedStringArray("Tamponné. Et moi, je suis contente de vous voir, ça ne va pas dans le registre mais je vous le dis.", "Voilà votre dû. Dépensez-en un peu en soupe, promis ?", "Une page de plus, bien remplie. Bravo. Vraiment.")
+HuntAdvice = PackedStringArray("Celle-ci vient d’arriver, je n’en sais pas plus que le papier. Alors regardez bien avant de frapper, et gardez de quoi rentrer.", "Mangez, buvez, soignez-vous avant de partir. C’est toujours le même conseil. C’est parce qu’il marche.", "Si c’est trop, revenez. Je préfère raturer une ligne que rayer un nom.")
+GatherAdvice = PackedStringArray("Prenez votre temps pour cueillir, mais levez la tête de temps en temps. Les distraits, c’est à moi qu’on les ramène.", "Gardez un peu de place dans le sac, et beaucoup de jour devant vous.")

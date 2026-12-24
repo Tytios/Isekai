@@ -20,7 +20,8 @@ decor.PALETTE.update({
     "plancher": ((0.135, 0.082, 0.050), 1.0), "plancher_b": ((0.118, 0.070, 0.043), 1.0), "plancher_c": ((0.150, 0.093, 0.057), 1.0),
     "nuit": ((0.004, 0.005, 0.010), 1.0), "liege": ((0.230, 0.150, 0.085), 1.0), "etain": ((0.230, 0.235, 0.250), 0.45), "pain": ((0.420, 0.240, 0.095), 1.0),
     "viande": ((0.250, 0.085, 0.045), 0.8), "verre_vert": ((0.045, 0.130, 0.070), 0.25), "verre_ambre": ((0.330, 0.140, 0.030), 0.25),
-    "tapis": ((0.150, 0.030, 0.034), 1.0), "papier": ((0.520, 0.440, 0.310), 1.0), "encre": ((0.020, 0.022, 0.035), 0.6), "os": ((0.480, 0.440, 0.350), 1.0),
+    "tapis": ((0.150, 0.030, 0.034), 1.0), "papier": ((0.520, 0.440, 0.310), 1.0), "encre": ((0.020, 0.022, 0.035), 0.6), "chat": ((0.330, 0.150, 0.050), 1.0), "chat_sombre": ((0.210, 0.090, 0.032), 1.0),
+    "os": ((0.480, 0.440, 0.350), 1.0),
 })
 
 
@@ -148,13 +149,22 @@ def shell():
     return b.finish("hall_shell")
 
 
+TOP = 0.76  # hauteur de toutes les tables
+
+
+def candlestick(b, x, y):
+    candle(b, x, y, TOP, 0.13)
+    cylinder(b, x, y, TOP, TOP + 0.015, 0.06, "etain", segments=8)
+
+
 def table(seed, length):
+    """Longue table et ses deux bancs. Nue : le jeu pose devant chacun ce qu'il a commandé."""
     rng = random.Random(seed)
     b = Builder()
     h, w = length / 2, 0.46
     for k in range(4):
         y = -w + k * w / 2
-        box(b, -h + rng.uniform(-0.03, 0.03), y + 0.006, 0.70, h + rng.uniform(-0.03, 0.03), y + w / 2 - 0.006, 0.76, rng.choice(("bois", "plancher_c")))
+        box(b, -h + rng.uniform(-0.03, 0.03), y + 0.006, 0.70, h + rng.uniform(-0.03, 0.03), y + w / 2 - 0.006, TOP, rng.choice(("bois", "plancher_c")))
     for x in (-h + 0.3, h - 0.3):
         box(b, x - 0.05, -0.36, 0.0, x + 0.05, 0.36, 0.08, "colombage")
         box(b, x - 0.05, -0.07, 0.08, x + 0.05, 0.07, 0.70, "colombage")
@@ -164,26 +174,268 @@ def table(seed, length):
         box(b, -h + 0.05, y - 0.16, 0.40, h - 0.05, y + 0.16, 0.45, "bois")
         for x in (-h + 0.3, h - 0.3):
             box(b, x - 0.04, y - 0.13, 0.0, x + 0.04, y + 0.13, 0.40, "colombage")
-    # Un repas entamé : pain, jambon, écuelles, chopes, bougie.
-    candle(b, 0.0, 0.03, 0.76, 0.13)
-    cylinder(b, 0.0, 0.03, 0.76, 0.775, 0.06, "etain", segments=8)
-    for k in range(int(length * 2)):
-        x = -h + 0.3 + k * (length - 0.6) / max(1, int(length * 2) - 1)
-        if abs(x) < 0.12:
-            continue
-        y = (0.27 if k % 2 else -0.27) + rng.uniform(-0.04, 0.04)
-        kind = rng.randrange(4)
-        if kind == 0:
-            cylinder(b, x, y, 0.76, 0.785, 0.12, "etain", segments=8)
-            cylinder(b, x, y, 0.785, 0.85, 0.07, "viande", segments=6, top_radius=0.04)
-        elif kind == 1:
-            cylinder(b, x, y, 0.76, 0.86, 0.095, "pain", segments=7, top_radius=0.05)
-        elif kind == 2:
-            add_mug(b, x, y, 0.76)
-        else:
-            cylinder(b, x, y, 0.76, 0.81, 0.09, "bois", segments=8, top_radius=0.11)
-            cylinder(b, x, y, 0.80, 0.815, 0.095, "viande", segments=8)
+    candlestick(b, 0.0, 0.03)
     return b.finish("hall_table")
+
+
+def chair(b, x, y, yaw):
+    """Chaise paysanne tournée vers la table (yaw : direction du dossier, en degrés)."""
+    a = math.radians(yaw)
+    back, side = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+    at = Vector((x, y, 0))
+    p = lambda u, v, z: at + side * u + back * v + Vector((0, 0, z))
+    slab = lambda u0, u1, v0, v1, z0, z1, mat: decor.prism(b, [p(u0, v0, z0), p(u1, v0, z0), p(u1, v1, z0), p(u0, v1, z0)], Vector((0, 0, z1 - z0)), mat)
+    slab(-0.21, 0.21, -0.20, 0.20, 0.41, 0.45, "bois")
+    for u in (-0.17, 0.17):
+        decor.add_limb(b, p(u, -0.16, 0.42), p(u * 1.12, -0.19, 0.0), 0.022, 0.018)
+        decor.add_limb(b, p(u, 0.18, 0.90), p(u * 1.12, 0.21, 0.0), 0.024, 0.020)
+    for z in (0.60, 0.78):
+        slab(-0.17, 0.17, 0.165, 0.190, z, z + 0.09, "plancher_c")
+
+
+def round_table(seed, radius, chairs):
+    """Table ronde sur un pied, entourée de chaises : on y joue aux dés, on y refait le monde."""
+    rng = random.Random(seed)
+    b = Builder()
+    cylinder(b, 0, 0, 0.70, TOP, radius, "bois", segments=16)
+    cylinder(b, 0, 0, TOP, TOP + 0.004, radius * 0.86, "plancher_c", segments=16)
+    cylinder(b, 0, 0, 0.69, 0.735, radius + 0.012, "colombage", segments=16)
+    cylinder(b, 0, 0, 0.05, 0.70, 0.085, "colombage", segments=8, top_radius=0.065)
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        decor.add_limb(b, Vector((0, 0, 0.16)), Vector((math.cos(a) * 0.42, math.sin(a) * 0.42, 0.03)), 0.055, 0.035)
+    for k in range(chairs):
+        a = 360 * k / chairs - 90
+        d = radius + 0.36
+        chair(b, math.cos(math.radians(a)) * d, math.sin(math.radians(a)) * d, a + rng.uniform(-6, 6))
+    candlestick(b, 0.02, 0.0)
+    return b.finish("hall_table_round")
+
+
+def square_table(seed, half, chairs):
+    """Table carrée ; chairs : côtés garnis d'une chaise (0 = vers la porte, puis en tournant)."""
+    rng = random.Random(seed)
+    b = Builder()
+    n = 4
+    for k in range(n):
+        y = -half + k * 2 * half / n
+        box(b, -half, y + 0.004, 0.70, half, y + 2 * half / n - 0.004, TOP, rng.choice(("bois", "plancher_c", "plancher_b")))
+    box(b, -half + 0.05, -half + 0.05, 0.62, half - 0.05, half - 0.05, 0.70, "colombage")
+    for x in (-1, 1):
+        for y in (-1, 1):
+            cx, cy = x * (half - 0.07), y * (half - 0.07)
+            box(b, cx - 0.035, cy - 0.035, 0, cx + 0.035, cy + 0.035, 0.66, "colombage")
+    for k in chairs:
+        a = 90 * k - 90
+        d = half + 0.36
+        chair(b, math.cos(math.radians(a)) * d, math.sin(math.radians(a)) * d, a + rng.uniform(-5, 5))
+    if len(chairs) > 1:
+        candlestick(b, 0.0, 0.0)
+    else:
+        candlestick(b, half - 0.12, half - 0.14)
+    return b.finish("hall_table_square")
+
+
+def stool():
+    """Tabouret de comptoir (80 cm), un barreau pour les pieds."""
+    b = Builder()
+    cylinder(b, 0, 0, 0.755, 0.80, 0.19, "bois", segments=12)
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        decor.add_limb(b, Vector((math.cos(a) * 0.12, math.sin(a) * 0.12, 0.76)), Vector((math.cos(a) * 0.21, math.sin(a) * 0.21, 0.0)), 0.026, 0.022)
+        c = math.radians(135 + 90 * k)
+        decor.add_limb(b, Vector((math.cos(a) * 0.18, math.sin(a) * 0.18, 0.25)), Vector((math.cos(c) * 0.18, math.sin(c) * 0.18, 0.25)), 0.014, 0.014)
+    return b.finish("hall_stool")
+
+
+def tray():
+    """Plateau de la serveuse : l'origine est au creux de la paume."""
+    b = Builder()
+    cylinder(b, 0, 0, 0.0, 0.014, 0.21, "bois", segments=16)
+    cylinder(b, 0, 0, 0.014, 0.018, 0.195, "plancher_c", segments=16)
+    for k in range(16):
+        a0, a1 = k / 16 * math.tau, (k + 1) / 16 * math.tau
+        q = lambda a, r: Vector((math.cos(a) * r, math.sin(a) * r, 0.0))
+        decor.prism(b, [q(a0, 0.215), q(a1, 0.215), q(a1, 0.200), q(a0, 0.200)], Vector((0, 0, 0.034)), "colombage")
+    return b.finish("tray")
+
+
+def cloth():
+    b = Builder()
+    decor.prism(b, [Vector((-0.10, -0.07, 0)), Vector((0.09, -0.08, 0)), Vector((0.11, 0.06, 0)), Vector((-0.07, 0.08, 0))], Vector((0.01, 0, 0.018)), "toile_creme")
+    decor.prism(b, [Vector((-0.06, -0.05, 0.018)), Vector((0.07, -0.04, 0.018)), Vector((0.05, 0.05, 0.018))], Vector((0, 0.01, 0.014)), "toile_creme")
+    return b.finish("cloth")
+
+
+def plate(b, r=0.12):
+    cylinder(b, 0, 0, 0, 0.012, r * 0.72, "etain", segments=12)
+    cylinder(b, 0, 0, 0.012, 0.024, r * 0.72, "etain", segments=12, top_radius=r)
+
+
+def meal():
+    """Une assiette bien remplie : cuisse rôtie, pain, pomme de terre."""
+    b = Builder()
+    plate(b, 0.135)
+    decor.add_limb(b, Vector((-0.055, -0.01, 0.050)), Vector((0.025, 0.015, 0.050)), 0.040, 0.028, 7)
+    decor.add_limb(b, Vector((0.025, 0.015, 0.050)), Vector((0.085, 0.032, 0.060)), 0.012, 0.010)
+    cylinder(b, 0.045, -0.055, 0.024, 0.060, 0.034, "pain", segments=7, top_radius=0.018)
+    cylinder(b, -0.03, 0.065, 0.024, 0.055, 0.026, "toile_creme", segments=6, top_radius=0.014)
+    for f in list(b.bm.faces):
+        if f.material_index == b.slot("tronc"):
+            f.material_index = b.slot("viande")
+    return b.finish("meal")
+
+
+def meal_empty():
+    b = Builder()
+    plate(b, 0.135)
+    decor.add_limb(b, Vector((-0.045, -0.02, 0.032)), Vector((0.045, 0.02, 0.032)), 0.010, 0.008)
+    for f in list(b.bm.faces):
+        if f.material_index == b.slot("tronc"):
+            f.material_index = b.slot("os")
+    cylinder(b, 0.03, -0.045, 0.024, 0.034, 0.014, "pain", segments=5)
+    return b.finish("meal_empty")
+
+
+def stew(full=True):
+    b = Builder()
+    cylinder(b, 0, 0, 0, 0.012, 0.055, "bois", segments=10)
+    cylinder(b, 0, 0, 0.012, 0.075, 0.060, "bois", segments=10, top_radius=0.108)
+    cylinder(b, 0, 0, 0.0755, 0.0765, 0.096, "viande" if full else "colombage", segments=10)
+    if full:
+        for x, y, mat in ((0.03, 0.02, "pain"), (-0.04, 0.03, "mousse"), (-0.01, -0.045, "pain"), (0.05, -0.03, "toile_creme")):
+            cylinder(b, x, y, 0.074, 0.088, 0.017, mat, segments=5, top_radius=0.010)
+    decor.add_limb(b, Vector((0.02, 0.0, 0.080)), Vector((0.135, 0.075, 0.125)), 0.008, 0.007)
+    return b.finish("stew" if full else "stew_empty")
+
+
+def bottle():
+    """Bouteille entamée et son gobelet."""
+    b = Builder()
+    cylinder(b, 0, 0, 0, 0.17, 0.042, "verre_vert", segments=9)
+    cylinder(b, 0, 0, 0.17, 0.215, 0.042, "verre_vert", segments=9, top_radius=0.016)
+    cylinder(b, 0, 0, 0.215, 0.275, 0.016, "verre_vert", segments=7)
+    cylinder(b, 0, 0, 0.05, 0.12, 0.0435, "papier", segments=9)
+    cylinder(b, 0.105, -0.02, 0, 0.075, 0.028, "etain", segments=8, top_radius=0.034)
+    return b.finish("bottle")
+
+
+def mug_table(full):
+    """Chope posée ; vide, elle n'a plus de mousse."""
+    b = Builder()
+    if full:
+        add_mug(b, 0, 0, 0)
+    else:
+        cylinder(b, 0, 0, 0, 0.13, 0.052, "bois", segments=8, top_radius=0.046)
+        for z in (0.025, 0.095):
+            cylinder(b, 0, 0, z, z + 0.015, 0.0545, "metal", segments=8)
+        cylinder(b, 0, 0, 0.1305, 0.1315, 0.036, "nuit", segments=8)
+        box(b, 0.045, -0.012, 0.03, 0.095, 0.012, 0.045, "bois")
+        box(b, 0.08, -0.012, 0.03, 0.098, 0.012, 0.11, "bois")
+        box(b, 0.045, -0.012, 0.095, 0.095, 0.012, 0.11, "bois")
+    obj = b.finish("mug_full" if full else "mug_empty")
+    obj.scale = (1.2, 1.2, 1.2)
+    decor.apply_scale(obj)
+    return obj
+
+
+def belongings(kind):
+    """Ce que les gens posent à côté d'eux sur la table."""
+    b = Builder()
+    if kind == "book":
+        for d in (-1, 1):
+            x0, x1 = sorted((0, d * 0.13))
+            box(b, x0, -0.09, 0.006, x1, 0.09, 0.024, "papier")
+            for k in range(5):
+                box(b, min(d * 0.02, d * 0.115), 0.055 - k * 0.028, 0.024, max(d * 0.02, d * 0.115), 0.061 - k * 0.028, 0.0245, "encre")
+        box(b, -0.14, -0.10, 0, 0.14, 0.10, 0.006, "tapis")
+    elif kind == "pouch":
+        cylinder(b, 0, 0, 0, 0.055, 0.045, "pain", segments=9, top_radius=0.058)
+        cylinder(b, 0, 0, 0.055, 0.095, 0.058, "pain", segments=9, top_radius=0.018)
+        cylinder(b, 0, 0, 0.095, 0.125, 0.018, "pain", segments=9, top_radius=0.036)
+        cylinder(b, 0, 0, 0.088, 0.100, 0.024, "toile_rouge", segments=9)
+        for x, y in ((0.09, 0.02), (0.075, -0.04), (0.105, -0.015)):
+            cylinder(b, x, y, 0, 0.006, 0.014, "or", segments=8)
+    elif kind == "helmet":
+        cylinder(b, 0, 0, 0, 0.09, 0.105, "metal", segments=12, top_radius=0.100)
+        cylinder(b, 0, 0, 0.09, 0.155, 0.100, "metal", segments=12, top_radius=0.062)
+        cylinder(b, 0, 0, 0.155, 0.185, 0.062, "metal", segments=12, top_radius=0.010)
+        cylinder(b, 0, 0, 0, 0.018, 0.112, "or", segments=12)
+        box(b, -0.012, -0.118, -0.0, 0.012, -0.095, 0.10, "or")
+        for x in (-0.045, 0.045):
+            box(b, x - 0.028, -0.110, 0.055, x + 0.028, -0.092, 0.072, "nuit")
+    else:  # dés et cartes
+        for k, (x, y) in enumerate(((-0.05, 0.02), (0.0, -0.03), (0.055, 0.03))):
+            box(b, x - 0.013, y - 0.013, 0, x + 0.013, y + 0.013, 0.026, "os")
+            box(b, x - 0.003, y - 0.003, 0.026, x + 0.003, y + 0.003, 0.0265, "encre")
+        for k in range(3):
+            box(b, -0.12 + k * 0.035, 0.07 + k * 0.006, k * 0.0015, -0.07 + k * 0.035, 0.145 + k * 0.006, 0.0015 + k * 0.0015, "papier")
+    return b.finish(kind)
+
+
+def podium():
+    """Petite estrade du barde, un tonneau pour s'asseoir et une chope à ses pieds pour les pièces."""
+    b = Builder()
+    cylinder(b, 0, 0, 0, 0.16, 1.15, "colombage", segments=14)
+    cylinder(b, 0, 0, 0.16, 0.20, 1.10, "bois", segments=14)
+    cylinder(b, 0, 0, 0.20, 0.206, 0.85, "tapis", segments=14)
+    for x, y in ((-0.62, 0.55), (0.66, 0.50)):
+        cylinder(b, x, y, 0.20, 0.74, 0.21, "bois", segments=10, top_radius=0.20)
+        for z in (0.30, 0.60):
+            cylinder(b, x, y, z, z + 0.04, 0.218, "metal", segments=10)
+        candle(b, x, y, 0.74, 0.14)
+    cylinder(b, 0.45, -0.62, 0.206, 0.24, 0.12, "etain", segments=10, top_radius=0.15)
+    for x, y in ((0.42, -0.64), (0.48, -0.60), (0.46, -0.66)):
+        cylinder(b, x, y, 0.236, 0.245, 0.02, "or", segments=7)
+    return b.finish("hall_podium")
+
+
+def lute():
+    """Luth du barde : couché en travers du torse, le manche vers sa gauche (+X). Origine au centre de la caisse."""
+    b = Builder()
+    n = 14
+    outline = []
+    for i in range(n):
+        a = i / n * math.tau
+        r = 0.135 * (1 - 0.18 * math.cos(a))
+        outline.append(Vector((math.cos(a) * r * 1.25, 0, math.sin(a) * r)))
+    decor.prism(b, [p + Vector((0, -0.035, 0)) for p in outline], Vector((0, 0.010, 0)), "coupe")
+    decor.prism(b, [p * 0.98 + Vector((0, -0.025, 0)) for p in outline], Vector((0, 0.040, 0)), "bois")
+    decor.prism(b, [p * 0.72 + Vector((0, 0.015, 0)) for p in outline], Vector((0, 0.035, 0)), "bois")
+    ring = [Vector((math.cos(i / 10 * math.tau) * 0.034 + 0.01, -0.0365, math.sin(i / 10 * math.tau) * 0.034)) for i in range(10)]
+    decor.prism(b, ring, Vector((0, 0.002, 0)), "nuit")
+    box(b, 0.12, -0.036, -0.020, 0.46, -0.012, 0.020, "colombage")
+    decor.prism(b, [Vector((0.46, -0.036, -0.024)), Vector((0.46, -0.036, 0.024)), Vector((0.56, -0.010, 0.030)), Vector((0.56, -0.010, -0.030))], Vector((0, 0.018, 0)), "colombage")
+    for k in range(4):
+        z = -0.012 + k * 0.008
+        box(b, -0.09, -0.040, z - 0.0008, 0.47, -0.0385, z + 0.0008, "toile_creme")
+    box(b, -0.10, -0.042, -0.030, -0.085, -0.035, 0.030, "colombage")
+    return b.finish("lute")
+
+
+def cat():
+    """Le chat de la guilde, roulé en boule devant l'âtre."""
+    b = Builder()
+
+    def ball(x, y, z, rx, ry, rz, mat, sub=2):
+        ico = decor.bmesh.new()
+        decor.bmesh.ops.create_icosphere(ico, subdivisions=sub, radius=1.0)
+        b.merge(ico, lambda f: mat, lambda co: Vector((x + co.x * rx, y + co.y * ry, max(0.0, z + co.z * rz))))
+        ico.free()
+    ball(0, 0, 0.075, 0.19, 0.155, 0.095, "chat")
+    ball(0.05, 0.03, 0.10, 0.12, 0.10, 0.085, "chat")
+    ball(-0.115, -0.105, 0.065, 0.068, 0.064, 0.058, "chat")
+    for d in (-1, 1):
+        x, y = -0.115 + d * 0.030, -0.095 - d * 0.012
+        decor.prism(b, [Vector((x - 0.020, y, 0.105)), Vector((x + 0.020, y, 0.105)), Vector((x, y + 0.004, 0.155))], Vector((0, 0.016, 0)), "chat_sombre")
+    ball(-0.150, -0.150, 0.050, 0.022, 0.020, 0.018, "toile_creme", 1)
+    path = [Vector((0.15, 0.06, 0.05)), Vector((0.21, -0.03, 0.045)), Vector((0.17, -0.13, 0.04)), Vector((0.06, -0.185, 0.04)), Vector((-0.05, -0.185, 0.04))]
+    for i, (p, q) in enumerate(zip(path, path[1:])):
+        decor.add_limb(b, p, q, 0.036 - i * 0.003, 0.034 - i * 0.004, 6)
+    for f in list(b.bm.faces):
+        if f.material_index == b.slot("tronc"):
+            f.material_index = b.slot("chat_sombre")
+    return b.finish("cat")
 
 
 def add_mug(b, x, y, z):
@@ -234,8 +486,8 @@ def bar():
         cylinder(b, -0.55, y, 0.12, 0.92, 0.36, "bois", segments=10)
         for z in (0.25, 0.75):
             cylinder(b, -0.55, y, z, z + 0.05, 0.375, "metal", segments=10)
-    for y in (-1.9, -1.55, 0.9, 1.7):
-        add_mug(b, 1.05, y, 1.10)
+    for y in (-2.45, -2.30, 0.30):
+        add_mug(b, 0.86, y, 1.10)
     candle(b, 1.1, 0.0, 1.10, 0.14)
     cylinder(b, 1.12, 2.3, 1.10, 1.24, 0.14, "pain", segments=7, top_radius=0.07)
     return b.finish("hall_bar")
@@ -322,8 +574,12 @@ def chandelier():
 
 
 MODELS = {
-    "hall_shell": shell, "hall_door": door_leaf, "hall_table_long": lambda: table(2, 2.6), "hall_table_short": lambda: table(5, 1.7), "hall_bar": bar,
+    "hall_shell": shell, "hall_door": door_leaf, "hall_table_long": lambda: table(2, 2.6), "hall_table_short": lambda: table(5, 1.7),
+    "hall_table_round": lambda: round_table(6, 0.62, 4), "hall_table_square": lambda: square_table(7, 0.48, (0, 1, 2, 3)), "hall_table_corner": lambda: square_table(9, 0.36, (0,)),
+    "hall_stool": stool, "hall_podium": podium, "hall_bar": bar,
     "hall_desk": desk, "hall_board": board, "hall_chandelier": chandelier, "mug": mug,
+    "tray": tray, "cloth": cloth, "meal": meal, "meal_empty": meal_empty, "stew": stew, "stew_empty": lambda: stew(False), "bottle": bottle, "mug_full": lambda: mug_table(True), "mug_empty": lambda: mug_table(False),
+    "book": lambda: belongings("book"), "coin_pouch": lambda: belongings("pouch"), "helmet": lambda: belongings("helmet"), "dice": lambda: belongings("dice"), "lute": lute, "cat": cat,
 }
 
 

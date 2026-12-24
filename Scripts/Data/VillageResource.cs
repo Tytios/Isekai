@@ -44,6 +44,10 @@ public partial class VillageResource : Resource
     [Export]
     public Godot.Collections.Array<TrainingResource> Trainings { get; set; } = new();
 
+    /// <summary>Ce que dit la réceptionniste, au comptoir de la guilde.</summary>
+    [Export]
+    public CounterTalkResource? Counter { get; set; }
+
     /// <summary>Habitants (§11) : routines et répliques.</summary>
     [Export]
     public Godot.Collections.Array<VillagerResource> Villagers { get; set; } = new();

@@ -232,7 +232,10 @@ public partial class WorldController : IBagHost, ICraftHost
                 continue;
             }
 
-            PlantSpot(cell, Catalog.Gathering.First(n => n.Id == node.Id), SpotIn(cell, node.Feature));
+            if (SpotIn(cell, node.Feature) is { } spot)
+            {
+                PlantSpot(cell, Catalog.Gathering.First(n => n.Id == node.Id), spot);
+            }
         }
 
         if (ChunkCoord.Of(HexCoord.Zero, ChunkSize) == chunk)
@@ -241,15 +244,36 @@ public partial class WorldController : IBagHost, ICraftHost
         }
     }
 
-    /// <summary>Endroit précis dans la dalle : au pied du décor voulu, ou n'importe où hors du centre.</summary>
-    private Vector3 SpotIn(HexCoord cell, HexFeature feature)
+    /// <summary>Un endroit où une plante ou une pierre peut se trouver : ni dans une maison, ni contre un meuble de la cour.</summary>
+    private bool CanGrow(Vector3 at)
+        => !TrainingFloor().Grow(0.8f).HasPoint(new Vector2(at.X, at.Z))
+            && _obstacles.All(o => new Vector2(at.X, at.Z).DistanceTo(o.Center) > o.Radius + 0.9f)
+            && Flat2(at - Grid.CellToWorld(_camp)).Length() > CampObstacleRadius + 2f
+            && (_hamlet is null || !_hamlet.Holds(at));
+
+    /// <summary>
+    /// Endroit précis dans la dalle : au pied du décor voulu, ou n'importe où hors du centre. Tourne
+    /// autour du centre s'il tombe sur un bâtiment ; rien ne pousse si toute la dalle est bâtie.
+    /// </summary>
+    private Vector3? SpotIn(HexCoord cell, HexFeature feature)
     {
         Vector3 center = Grid.CellToWorld(cell);
         var random = new SeededRandom((cell.Q * 73856093) ^ (cell.R * 19349663) ^ Seed);
         Vector3 way = cell.Neighbors().Where(n => feature != HexFeature.None && _world.CellAt(n).Feature == feature).Select(n => Grid.CellToWorld(n) - center).FirstOrDefault();
         float angle = way == Vector3.Zero ? random.Next(0, 628) / 100f : Mathf.Atan2(way.Z, way.X) + (random.Next(-40, 41) / 100f);
         float distance = way == Vector3.Zero ? random.Next(18, 36) / 10f : 3.4f;
-        return SettleOnGround(center + (new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance));
+        for (int step = 0; step < 12; step++)
+        {
+            // 0, +30°, -30°, +60°… : le plus près possible de l'endroit voulu.
+            float turn = angle + ((step + 1) / 2 * (step % 2 == 0 ? -1 : 1) * Mathf.Pi / 6f);
+            Vector3 at = center + (new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * distance);
+            if (CanGrow(at))
+            {
+                return SettleOnGround(at);
+            }
+        }
+
+        return null;
     }
 
     private void PlantSpot(HexCoord cell, GatherNodeResource data, Vector3 at)
@@ -329,6 +353,36 @@ public partial class WorldController : IBagHost, ICraftHost
         return new Offer(known ? nearest.Data.Prompt : nearest.Data.UnknownPrompt, () => Gather(cell, nearest), ContourKind.Collect, nearest.View);
     }
 
+    // Moments du geste « Gather » (part de sa durée), réglés dans Tools/blender/poses.py.
+    private const float GatherSearch = 0.22f;
+    private const float GatherPull = 0.46f;
+    private const float GatherStow = 0.78f;
+    private const float GatherUp = 0.95f;
+
+    /// <summary>Le héros est en train de cueillir : il ne bouge pas et ne fait rien d'autre avant d'avoir fini.</summary>
+    private bool _gathering;
+
+    private SignalAwaiter Pause(float seconds)
+        => ToSignal(GetTree().CreateTimer(Mathf.Max(0.02f, seconds)), SceneTreeTimer.SignalName.Timeout);
+
+    /// <summary>La plante frémit sous la main qui cherche la tige.</summary>
+    private static void Shiver(Node3D plant, float seconds)
+    {
+        Tween tween = plant.CreateTween();
+        const int shakes = 6;
+        for (int i = 0; i < shakes; i++)
+        {
+            float side = i % 2 == 0 ? 0.11f : -0.09f;
+            tween.TweenProperty(plant, "rotation", plant.Rotation with { X = side * 0.6f, Z = side }, seconds / shakes).SetTrans(Tween.TransitionType.Sine);
+        }
+    }
+
+    private async void FreeAfterGathering(float seconds)
+    {
+        await Pause(seconds);
+        _gathering = false;
+    }
+
     private async void Gather(HexCoord cell, GatherSpot spot)
     {
         if (_gathered.ContainsKey(cell))
@@ -339,6 +393,7 @@ public partial class WorldController : IBagHost, ICraftHost
         // Réservée tout de suite : on ne la cueille pas deux fois en appuyant vite.
         _gathered[cell] = PlaySeconds + spot.Data.RegrowSeconds;
         StopWalking();
+        _gathering = true;
         _heroView.FaceTowards(spot.View.GlobalPosition);
         bool tool = spot.Data.Tool is not null;
         if (tool)
@@ -358,13 +413,26 @@ public partial class WorldController : IBagHost, ICraftHost
         }
         else
         {
+            // À genoux : la main fouille les feuilles, la tige cède, un regard, et dans la sacoche.
             _ = _heroView.PlayAction("Gather");
-            await ToSignal(GetTree().CreateTimer(_heroView.ActionLength("Gather") * 0.5f), SceneTreeTimer.SignalName.Timeout);
-            Game.Instance.Audio.Play(spot.Data.Sound);
+            float length = _heroView.ActionLength("Gather");
+            await Pause(length * GatherSearch);
+            if (spot.Data.Sound == Sfx.Pluck && IsInstanceValid(spot.View))
+            {
+                Game.Instance.Audio.Play(Sfx.Rustle);
+                Shiver(spot.View, length * (GatherPull - GatherSearch));
+            }
+
+            await Pause(length * (GatherPull - GatherSearch));
+            if (_combat is null)
+            {
+                Game.Instance.Audio.Play(spot.Data.Sound);
+            }
         }
 
         if (IsInstanceValid(spot.View))
         {
+            spot.View.Rotation = spot.View.Rotation with { X = 0f, Z = 0f };
             Tween tween = spot.View.CreateTween();
             tween.TweenProperty(spot.View, "scale", spot.View.Scale * new Vector3(1.15f, 0.7f, 1.15f), 0.08);
             tween.TweenProperty(spot.View, "scale", Vector3.One * 0.01f, 0.22).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.In);
@@ -375,6 +443,15 @@ public partial class WorldController : IBagHost, ICraftHost
             }));
         }
 
+        // Le butin arrive quand il est rangé, pas quand la plante cède.
+        float stow = tool ? _heroView.ActionLength(ToolSwing) * 0.5f : _heroView.ActionLength("Gather") * (GatherStow - GatherPull);
+        await Pause(stow);
+        if (_combat is null)
+        {
+            Game.Instance.Audio.Play(Sfx.Stow);
+        }
+
+        FreeAfterGathering(tool ? 0f : _heroView.ActionLength("Gather") * (GatherUp - GatherStow));
         int xp = _crafts.Xp(spot.Data.Profession);
         if (Gathering.Collect(spot.Data.ToNode(), _crafts, _inventory, _random) is not { } result)
         {
@@ -427,6 +504,19 @@ public partial class WorldController : IBagHost, ICraftHost
     {
         await ToSignal(GetTree().CreateTimer(2.0), SceneTreeTimer.SignalName.Timeout);
         Engine.TimeScale = 0.12;
+        if (id == "gather")
+        {
+            (HexCoord cell, GatherSpot plant) = _gatherSpots.Where(g => g.Value.Data.Sound == Sfx.Pluck).MinBy(g => g.Key.DistanceTo(_heroCell));
+            Vector3 at = plant.View.GlobalPosition;
+            _heroView.SnapTo(at + (Vector3.Back * 0.9f));
+            var view = new Camera3D { Fov = 40f };
+            AddChild(view);
+            view.LookAtFromPosition(at + new Vector3(2.6f, 1.5f, 1.8f), at + new Vector3(0f, 0.55f, 0.4f));
+            view.MakeCurrent();
+            Gather(cell, plant);
+            return;
+        }
+
         if (Catalog.Recipes.FirstOrDefault(r => r.Id == id) is { } recipe)
         {
             await _stage!.Hammer(recipe, ResultName(recipe), new HandWear(1, 0.5f, false), auto: true);

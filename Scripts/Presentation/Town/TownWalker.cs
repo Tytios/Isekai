@@ -41,9 +41,6 @@ public partial class TownWalker : Node
     /// <summary>Interactions mobiles, recalculées à chaque image (habitants présents).</summary>
     public Func<IEnumerable<TownInteraction>> People { get; set; } = Enumerable.Empty<TownInteraction>;
 
-    /// <summary>Cette interaction fixe est-elle disponible en ce moment ?</summary>
-    public Func<TownInteraction, bool> IsOpen { get; set; } = _ => true;
-
     /// <summary>Le modèle d'un habitant, d'après son identifiant.</summary>
     public Func<string, Node3D?> PersonModel { get; set; } = _ => null;
 
@@ -183,7 +180,7 @@ public partial class TownWalker : Node
 
     private Vec2 HeroGround => Flat(_frame.ToLocal(_hero.GlobalPosition));
 
-    private IEnumerable<TownInteraction> AllInteractions() => _fixed.Where(IsOpen).Concat(People());
+    private IEnumerable<TownInteraction> AllInteractions() => _fixed.Concat(People());
 
     private bool MoveWithKeyboard(float delta)
     {

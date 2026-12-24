@@ -337,7 +337,15 @@ public partial class WorldController : Node3D
             return;
         }
 
-        WalkHero((float)delta);
+        if (_gathering)
+        {
+            _heroVelocity = Vector3.Zero;
+        }
+        else
+        {
+            WalkHero((float)delta);
+        }
+
         if (_combat is not null)
         {
             return;
@@ -376,7 +384,7 @@ public partial class WorldController : Node3D
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (_combat is not null || MenuOpen)
+        if (_combat is not null || MenuOpen || _gathering)
         {
             return;
         }
@@ -409,6 +417,11 @@ public partial class WorldController : Node3D
         else if (inputEvent.IsActionPressed(InputActions.Journal))
         {
             OpenJournal();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (inputEvent.IsActionPressed(InputActions.WorldMap))
+        {
+            OpenWorldMap();
             GetViewport().SetInputAsHandled();
         }
         else if (inputEvent.IsActionPressed(InputActions.Career))
@@ -471,6 +484,7 @@ public partial class WorldController : Node3D
         // Le monde peut changer entre deux versions : une dalle devenue impraticable renvoie au départ.
         _heroCell = IsLand(save.Hero.Cell) && save.Hero.Cell != _camp ? save.Hero.Cell : HexCoord.Zero;
         _defeatedSpawns.UnionWith(save.World.DefeatedSpawns);
+        _fog.Remember(CellRuns.Decode(save.World.Explored));
         _exploredRuins.UnionWith(save.World.ExploredRuins.Select(ParseCell).OfType<HexCoord>());
         LoadVillageSave(save);
         // Campement établi ailleurs avec un kit (§7.1).
@@ -514,6 +528,7 @@ public partial class WorldController : Node3D
         {
             DefeatedSpawns = _defeatedSpawns.Order().ToList(),
             ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
+            Explored = CellRuns.Encode(_fog.Explored),
             PlaySeconds = PlaySeconds,
             Bestiary = _bestiary.Capture(),
             Hunt = _hunt,
@@ -718,6 +733,19 @@ public partial class WorldController : Node3D
             Callable.From(OpenBag).CallDeferred();
         }
 
+        // « --map[=N] » : déplie la carte du monde, après avoir « vu » N cases autour du départ.
+        if (args.FirstOrDefault(a => a.StartsWith("--map", System.StringComparison.Ordinal)) is { } map)
+        {
+            _fog.Remember(HexCoord.Range(new HexCoord(3, 4), map.Contains('=') ? map.Split('=')[1].ToInt() : 0));
+            Callable.From(OpenWorldMap).CallDeferred();
+        }
+
+        // « --counter » (avec --hall) : deux papiers à faire valider, face à la réceptionniste.
+        if (args.Contains("--counter"))
+        {
+            GetTree().CreateTimer(1.2).Timeout += DemoCounter;
+        }
+
         // « --journal[=empty] » : ouvre le carnet, avec trois quêtes prises au tableau (captures d'écran).
         if (args.Any(a => a.StartsWith("--journal", System.StringComparison.Ordinal)))
         {
@@ -895,7 +923,7 @@ public partial class WorldController : Node3D
         }
 
         // « --probe » : le jeu se contrôle lui-même puis se ferme (WorldController.Probes.cs).
-        if (args.Contains("--probe"))
+        if (args.Any(a => a.StartsWith("--probe", System.StringComparison.Ordinal)))
         {
             Callable.From(RunProbes).CallDeferred();
         }

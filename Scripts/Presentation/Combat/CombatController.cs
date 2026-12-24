@@ -108,7 +108,7 @@ public partial class CombatController : Node
 
     // Option de développement « --autoplay » : le héros est joué par l'IA des monstres, pour
     // vérifier un combat complet automatiquement (captures, recherche de blocages).
-    private bool _autoplay = System.Array.Exists(OS.GetCmdlineUserArgs(), a => a is "--autoplay" or "--probe");
+    private bool _autoplay = System.Array.Exists(OS.GetCmdlineUserArgs(), a => a is "--autoplay" || a.StartsWith("--probe", System.StringComparison.Ordinal));
 
     /// <summary>Sondes : rend la main au « joueur » (préparation, propositions d'aide).</summary>
     public bool Autoplay

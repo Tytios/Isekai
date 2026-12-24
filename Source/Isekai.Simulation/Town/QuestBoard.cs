@@ -24,6 +24,9 @@ public sealed class QuestBoard
 
     private readonly string?[] _slots = new string?[Capacity];
 
+    /// <summary>D'où vient chaque papier que le héros a sur lui : on le lui rend, il retourne à sa punaise.</summary>
+    private readonly Dictionary<string, int> _tornFrom = new(StringComparer.Ordinal);
+
     public QuestBoard(QuestBoardSave? save = null)
     {
         if (save is null)
@@ -35,6 +38,11 @@ public sealed class QuestBoard
         for (int i = 0; i < Math.Min(Capacity, save.Papers.Count); i++)
         {
             _slots[i] = save.Papers[i];
+        }
+
+        foreach ((string id, int slot) in save.TornFrom.Where(t => t.Value is >= 0 and < Capacity))
+        {
+            _tornFrom[id] = slot;
         }
     }
 
@@ -110,9 +118,49 @@ public sealed class QuestBoard
         return true;
     }
 
-    /// <summary>Le héros arrache un papier : la quête est acceptée, s'il en a le droit et la place.</summary>
+    /// <summary>
+    /// Le héros arrache un papier, s'il en a le droit et la place. La quête reste à valider au comptoir.
+    /// </summary>
     public bool Tear(string questId, Guild guild, Inventory inventory, double now)
-        => _slots.Contains(questId) && guild.Accept(questId, inventory, now) && Remove(questId);
+    {
+        int slot = Array.IndexOf(_slots, questId);
+        if (slot < 0 || !guild.Accept(questId, inventory, now, signed: false))
+        {
+            return false;
+        }
+
+        _slots[slot] = null;
+        _tornFrom[questId] = slot;
+        return true;
+    }
+
+    /// <summary>
+    /// Le héros se désiste : son papier retourne à sa place, ou à la première libre. Si le tableau a
+    /// été regarni entre-temps, il recouvre l'annonce la plus éloignée du rang du héros : une quête
+    /// rendue ne disparaît jamais.
+    /// </summary>
+    /// <returns>L'emplacement du papier.</returns>
+    public int Return(string questId, Guild guild)
+    {
+        int slot = Array.IndexOf(_slots, questId);
+        if (slot < 0)
+        {
+            slot = _tornFrom.TryGetValue(questId, out int home) && _slots[home] is null ? home : Array.IndexOf(_slots, null);
+            if (slot < 0)
+            {
+                var ranks = guild.Quests.ToDictionary(q => q.Id, q => Math.Abs((int)q.MinRank - (int)guild.Rank));
+                slot = Enumerable.Range(0, Capacity).MaxBy(i => ranks.GetValueOrDefault(_slots[i]!, int.MaxValue));
+            }
+
+            _slots[slot] = questId;
+        }
+
+        _tornFrom.Remove(questId);
+        return slot;
+    }
+
+    /// <summary>La quête est rendue ou perdue : son ancienne place n'importe plus.</summary>
+    public void Forget(string questId) => _tornFrom.Remove(questId);
 
     /// <summary>
     /// Un autre aventurier se sert. Il reste toujours au moins un papier de chaque rang à la portée
@@ -139,7 +187,7 @@ public sealed class QuestBoard
         return taken;
     }
 
-    public QuestBoardSave Capture() => new() { Day = Day, Papers = _slots.ToList() };
+    public QuestBoardSave Capture() => new() { Day = Day, Papers = _slots.ToList(), TornFrom = new Dictionary<string, int>(_tornFrom) };
 }
 
 /// <summary>Le tableau dans une sauvegarde.</summary>
@@ -148,4 +196,7 @@ public sealed record QuestBoardSave
     public int Day { get; init; } = -1;
 
     public List<string?> Papers { get; init; } = new();
+
+    /// <summary>Place d'origine des papiers que le héros a sur lui.</summary>
+    public Dictionary<string, int> TornFrom { get; init; } = new();
 }

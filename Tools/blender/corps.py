@@ -44,12 +44,17 @@ class Face:
         self.width = t.get("largeur", .97 if f else 1.0) + s.get("gras", 0) * .05
         self.nose = (t.get("nez_largeur", .9 if f else 1.0) * (.84 if f else .95), t.get("nez_longueur", .86 if f else 1.0) * (.84 if f else .94), t.get("nez_arete", 1.0))
         self.lips = t.get("levres", 1.15 if f else .8) * (.95 if f else 1)
+        self.smile = t.get("sourire", 0)
         self.brow = t.get("arcade", .25 if f else 1.0)
         self.cheek = t.get("pommettes", 1.0)
         self.chin = t.get("menton", .6 if f else 1.0)
         self.eye_z, self.eye_x = 2.172, t.get("ecart", .0365)
         self.eye = t.get("oeil", .0212 if f else .0188)
         self.fat, self.age = s.get("gras", 0), s.get("age", 0)
+
+    def corner(self, x):
+        """Coins de la bouche relevés (sourire)."""
+        return self.smile * .0062 * min(1, (x / .028) ** 2)
 
     def half(self, z):
         k = monotone([1.99, 2.03, 2.12, 2.19, 2.40], [self.jaw, self.jaw, (self.jaw + self.width) / 2 * 1.0, self.width, self.width], z)
@@ -91,8 +96,8 @@ class Face:
         out += .013 * self.fat * gauss(x - .046, .022) * gauss(z - 2.098, .024)
         # Lèvres : deux bourrelets et un pli.
         edge = gauss(x, .0215)
-        out += self.lips * edge * (.0075 * gauss(z - 2.0730, .0050) + .0095 * gauss(z - 2.0580, .0056))
-        out -= .0052 * gauss(x, .024) * gauss(z - 2.0655, .0026)
+        out += self.lips * edge * (.0075 * gauss(z - 2.0730 - self.corner(x), .0050) + .0095 * gauss(z - 2.0580 - self.corner(x), .0056))
+        out -= .0052 * gauss(x, .024 + .006 * self.smile) * gauss(z - 2.0655 - self.corner(x), .0026)
         out -= .004 * gauss(x, .020) * gauss(z - 2.045, .006)
         out += .0085 * self.chin * gauss(x, .021) * gauss(z - 2.022, .013)
         return out
@@ -109,7 +114,7 @@ class Face:
         if p.y > .02:
             return 1, 1, 1
         warm = .55 * gauss(x - .048, .022) * gauss(z - 2.122, .022) + .45 * gauss(x, .017) * gauss(z - 2.118, .014)
-        lip = max(0, 1 - max(0, (x / .0250) ** 2 + ((z - 2.0655) / (.0135 - .006 * min(1, x / .025))) ** 2 - .45) * 1.8) * (1 if self.s.get("femme") else .72)
+        lip = max(0, 1 - max(0, (x / .0250) ** 2 + ((z - 2.0655 - self.corner(x)) / (.0135 - .006 * min(1, x / .025))) ** 2 - .45) * 1.8) * (1 if self.s.get("femme") else .72)
         r, g, b = 1, 1 - .20 * warm - .36 * lip, 1 - .20 * warm - .30 * lip
         fold = .13 * self.age * gauss(x - .030 - (2.12 - z) * .25, .005) * (1 if 2.06 < z < 2.115 else 0)
         beard = self.s.get("rasage", 0) * (1 if z < 2.10 else max(0, 1 - (z - 2.10) / .02)) * min(1, max(0, (x - .012) / .02 + (1 if z < 2.050 or 2.078 < z < 2.095 else 0)))
@@ -370,16 +375,16 @@ def hair_ponytail(m, s, h):
         h.lay(turn, 40, 88, .014, .008, 1.05, .10, 12, .08)
 
 
-def hair_long(m, s, h, length=.46, wave=.010, part=8):
-    """Longs, raie sur le côté, jusqu'aux omoplates."""
+def hair_long(m, s, h, length=.46, wave=.010, part=8, front_share=.80, front_turn=75):
+    """Longs, raie sur le côté, jusqu'aux omoplates. front_share : longueur des mèches de devant (courtes, elles ne traversent pas le buste)."""
     h.cap()
     h.rows([(.06, .60, 9, .032), (.34, .92, 13, .030)], swirl=0, puff=lambda t: .06)
     for i in range(22):
         turn = 40 + i / 21 * 280
         limit = h.edge(turn)
-        front = min(turn, 360 - turn) < 75
+        front = min(turn, 360 - turn) < front_turn
         h.lay(turn, limit * .34, limit * (.90 if not front else .84), .025 if not front else .021, .012, 1.075, .055, (10 if turn < 180 else -10) if front else 0, .03,
-              drop(h, length * h.rng.uniform(.88, 1.08) * (.80 if front else 1), .012, .10, wave))
+              drop(h, length * h.rng.uniform(.88, 1.08) * (front_share if front else 1), .012, .10, wave))
     for turn, sweep in ((part, 46), (part + 10, 40), (part - 9, -44), (part - 20, -34), (part - 32, -24)):
         h.lay(turn, 24, 84, .020, .010, 1.075, .10, sweep, .05)
 
@@ -534,7 +539,7 @@ def hair_flat(m, s, h):
         h.lay(turn, 40, end, .020, .009, 1.045, .06, 14, .04)
 
 
-HAIR = {"court": hair_short, "coiffe": hair_swept, "chignon": hair_bun, "queue": hair_ponytail, "long": hair_long, "carre": hair_bob, "boucles": hair_curly, "afro": hair_afro,
+HAIR = {"tres_long": lambda m, s, h: hair_long(m, s, h, .74, .014, 14, .40, 104), "court": hair_short, "coiffe": hair_swept, "chignon": hair_bun, "queue": hair_ponytail, "long": hair_long, "carre": hair_bob, "boucles": hair_curly, "afro": hair_afro,
         "tresses": hair_braids, "locks": hair_locs, "noeud": hair_topknot, "crete": hair_crest, "couronne": hair_crown, "ras": hair_buzz, "plat": hair_flat}
 
 
@@ -1046,8 +1051,8 @@ def hood_down(m, body, mat):
     m.grid(pocket, mat, CHEST, False)
 
 
-def hood_up(m, mat, tip=True, deep=1.0):
-    """Capuche relevée, bord ourlé, ombre à l'intérieur."""
+def hood_up(m, mat, tip=True, deep=1.0, visor=False):
+    """Capuche relevée, bord ourlé, ombre à l'intérieur ; visor : une pointe retombe sur le front."""
     def row(z, rx, ry, y, grow=0.0, forward=1.0):
         out = []
         for i in range(21):
@@ -1065,6 +1070,16 @@ def hood_up(m, mat, tip=True, deep=1.0):
     for e in (0, -1):
         m.strand([(o[e] + i[e]) / 2 for o, i in zip(outer, inner)], .008, .008, mat, weight, lambda p: (0, -1, 0), 6, lambda t: (.8, .8, .8), lambda t: 1)
     m.strand([outer[-1][0], (outer[-1][0] + outer[-1][-1]) / 2 + Vector((0, -.012, .010)), outer[-1][-1]], .010, .008, mat, HEAD, None, 6, None, lambda t: 1)
+    if visor:
+        # Du bord gauche au bord droit, trois rangs qui avancent puis plongent devant le front.
+        ridge = []
+        for k in (6, 7, 8):
+            left, right = outer[k][0], outer[k][-1]
+            out, drop = ((.052, .050), (.060, .020), (.030, -.006))[k - 6]
+            ridge.append([left.lerp(right, u) + Vector((0, -out * math.sin(u * math.pi) ** .8, (.036 - drop) * math.sin(u * math.pi))) for u in [i / 10 for i in range(11)]])
+        m.grid(ridge[::-1], mat, HEAD, False)
+        m.grid([[p + Vector((0, .006, -.004)) for p in r] for r in ridge], mat, HEAD, False, lambda p: (.4, .4, .45))
+        m.strand(ridge[0], .008, .008, mat, HEAD, None, 6, lambda t: (.8, .8, .8), lambda t: 1)
     if tip:
         m.strand([Vector((0, .080, 2.395)), Vector((0, .150, 2.375)), Vector((0, .215, 2.310)), Vector((0, .235, 2.235))], .060, .045, mat, HEAD, lambda p: (0, .5, 1), 8)
     collar = [[Vector((math.sin(a) * r, .020 - math.cos(a) * r * .84, z)) for a in [i / 24 * math.tau for i in range(24)]] for z, r in ((1.850, .205), (1.900, .172), (1.945, .128), (1.965, .100), (1.955, .085))]
@@ -1147,10 +1162,10 @@ def buttons(m, body, zs, mat, turn=0, r=.0085):
         m.ball(body.at(turn, z, .014, .85), (r, r * .6, r), mat, lambda p: body.weight(p.z), 8, 4)
 
 
-def apron(m, body, mat, bottom=.62, under=(.20, .17)):
-    """Tablier à bavette, posé sur la jupe under = (bas, évasement)."""
+def apron(m, body, mat, bottom=.62, under=(.20, .17), top=1.70):
+    """Tablier à bavette (ou noué à la taille si top = 1.27), posé sur la jupe under = (bas, évasement)."""
     rows = []
-    for z in levels(bottom, 1.70, .06)[::-1]:
+    for z in levels(bottom, top, .06)[::-1]:
         half = monotone([bottom, 1.10, 1.27, 1.40, 1.70], [44, 54, 62, 44, 30], z)
         t = max(0, (1.262 - z) / (1.262 - under[0]))
         row = []

@@ -71,6 +71,11 @@ public sealed class FogOfWar
     }
 
     /// <summary>
+    /// Se souvient de cases vues lors d'une partie précédente, chargées ou non en ce moment.
+    /// </summary>
+    public void Remember(IEnumerable<HexCoord> cells) => _explored.UnionWith(cells);
+
+    /// <summary>
     /// Recalcule ce que voit un observateur placé en <paramref name="viewer"/>, avec une vue de
     /// <paramref name="radius"/> cases. Les cases vues deviennent explorées pour toujours.
     /// </summary>

@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="1_villager"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="3_schedule"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="4_line"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/duelliste.glb" id="5_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="6_anim_general"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/lute.glb" id="7_carried"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("2_visual")
+Model = ExtResource("5_model")
+Scale = 0.68
+AnimationSources = [ExtResource("6_anim_general")]
+IdleAnimation = "Lute_Play"
+WalkAnimation = "Gait_Stroll"
+WalkPace = 1.26
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3_schedule")
+FromHour = 0
+Activity = "joue du luth sur l’estrade"
+Place = "tavern"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("4_line")
+Text = "Tu veux une chanson sur toi ? Fais d’abord quelque chose. N’importe quoi. Je rime très bien avec « n’importe quoi »."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("4_line")
+Text = "J’en connais une sur un héros du hameau. Elle est courte. Lui aussi, il l’a été."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("4_line")
+Text = "Ils ne m’écoutent pas. Mais quand j’arrête, ils lèvent tous la tête. C’est ça, être barde."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("4_line")
+Text = "La nuit, je joue plus bas. Il y a des gens qui dorment, et d’autres qui font semblant."
+MinRank = 0
+MaxRank = 99
+When = 1
+
+[resource]
+script = ExtResource("1_villager")
+Id = "joslin"
+Name = "Joslin"
+Role = "Barde"
+ServiceLabel = ""
+ServiceTab = 0
+Post = "stage"
+Visual = SubResource("visual")
+Carried = ExtResource("7_carried")
+CarriedAt = Transform3D(0.9511, -0.3090, 0, 0.3090, 0.9511, 0, 0, 0, 1, -0.07, 1.36, 0.25)
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4")]

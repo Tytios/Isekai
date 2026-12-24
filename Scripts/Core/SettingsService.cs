@@ -111,7 +111,7 @@ public sealed class SettingsService : IGameService
         Save();
     }
 
-    /// <summary>Le plein écran a changé (F11 ou options) : l'interrupteur des options suit.</summary>
+    /// <summary>Le plein écran a changé : l'interrupteur des options suit.</summary>
     public event System.Action<bool>? FullscreenChanged;
 
     public void SetFullscreen(bool fullscreen)
@@ -201,8 +201,19 @@ public sealed class SettingsService : IGameService
         AudioService.SetVolume(AudioService.InterfaceBus, InterfaceVolume);
     }
 
+    /// <summary>
+    /// Faux si le jeu est affiché dans l'onglet « Jeu » de l'éditeur : sa fenêtre appartient alors à
+    /// l'éditeur, et Windows ne peut pas l'agrandir à tout l'écran.
+    /// </summary>
+    public static bool CanGoFullscreen => !Engine.IsEmbeddedInEditor();
+
     private void ApplyWindowMode()
-        => DisplayServer.WindowSetMode(Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
+    {
+        if (CanGoFullscreen)
+        {
+            DisplayServer.WindowSetMode(Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
+        }
+    }
 
     private void Save()
     {

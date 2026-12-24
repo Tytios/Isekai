@@ -38,6 +38,7 @@ PALETTE = {
     "roche_sombre": ((0.100, 0.105, 0.122), 0.95),
     "mousse": ((0.085, 0.092, 0.062), 1.0),
     "tronc": ((0.082, 0.056, 0.042), 1.0),
+    "coupe": ((0.300, 0.205, 0.120), 1.0),
     "sapin": ((0.026, 0.062, 0.044), 1.0),
     "sapin_clair": ((0.042, 0.090, 0.056), 1.0),
     "feuillu": ((0.088, 0.112, 0.034), 1.0),
@@ -557,6 +558,65 @@ def tree(name, kind, seed):
     return b.finish(name)
 
 
+def stump(name, seed, moss=True):
+    """Souche coupée à hauteur de genou (1 unité = 1 m) : racines, cernes clairs, éclat de bois et champignons."""
+    rng = random.Random(seed)
+    b = Builder()
+    n, height = 10, rng.uniform(.42, .56)
+    rings = []
+    for z, r in ((-.06, .46), (.10, .355), (height * .6, .315), (height, .325)):
+        rings.append([Vector((math.cos(i / n * math.tau) * r * rng.uniform(.93, 1.07), math.sin(i / n * math.tau) * r * rng.uniform(.93, 1.07), z + (rng.uniform(-.03, .03) if z == height else 0))) for i in range(n)])
+    for low, high in zip(rings, rings[1:]):
+        for i in range(n):
+            b.face([low[i], low[(i + 1) % n], high[(i + 1) % n], high[i]], "tronc")
+    inner = [Vector((p.x * .82, p.y * .82, p.z + .012)) for p in rings[-1]]
+    core = [Vector((p.x * .42, p.y * .42, height + .016)) for p in rings[-1]]
+    for i in range(n):
+        j = (i + 1) % n
+        b.face([rings[-1][i], rings[-1][j], inner[j], inner[i]], "tronc")
+        b.face([inner[i], inner[j], core[j], core[i]], "coupe")
+    b.face(core, "bois")
+    for k in range(5):  # racines qui s'écartent
+        a = k / 5 * math.tau + rng.uniform(-.25, .25)
+        way = Vector((math.cos(a), math.sin(a), 0))
+        add_limb(b, way * .26 + Vector((0, 0, .15)), way * rng.uniform(.56, .70) + Vector((0, 0, -.05)), .105, .035, 5)
+    if moss:
+        a = rng.uniform(0, math.tau)
+        for k in range(3):
+            p = Vector((math.cos(a + k * .5), math.sin(a + k * .5), 0)) * .31 + Vector((0, 0, height - .05 - .10 * k))
+            add_rock(b, p, .085, rng, "mousse", .7)
+    for k in range(2):
+        a = rng.uniform(0, math.tau)
+        x, y = math.cos(a) * .47, math.sin(a) * .47
+        cylinder(b, x, y, 0, .09, .018, "toile_creme", segments=5)
+        cylinder(b, x, y, .08, .125, .058, "toile_rouge", segments=7, top_radius=.012)
+    return b.finish(name)
+
+
+def fallen_log(name, seed):
+    """Tronc couché en travers de la case, un bout de branche dressé, mousse sur le dos."""
+    rng = random.Random(seed)
+    b = Builder()
+    add_limb(b, Vector((-.72, -.05, .19)), Vector((.70, .07, .17)), .20, .165, 9)
+    add_limb(b, Vector((.20, .03, .26)), Vector((.32, .12, .62)), .055, .022, 5)
+    add_limb(b, Vector((-.30, -.02, .26)), Vector((-.42, -.24, .45)), .045, .015, 5)
+    for x, r, side in ((-.725, .165, -1), (.705, .135, 1)):  # coupes claires
+        c = Vector((x, -.05 if side < 0 else .07, .19 if side < 0 else .17))
+        ring = [c + Vector((0, math.cos(i / 9 * math.tau) * r, math.sin(i / 9 * math.tau) * r)) for i in range(9)]
+        b.face(ring if side > 0 else ring[::-1], "coupe")
+    for x in (-.45, -.12, .42):
+        add_rock(b, Vector((x, rng.uniform(-.05, .05), .335)), rng.uniform(.10, .15), rng, "mousse", .45)
+    return b.finish(name)
+
+
+def sapling(name, kind, seed, height):
+    """Jeune arbre des cartes de combat, à l'échelle 1 : il bouche la vue sans dépasser les combattants."""
+    rng = random.Random(seed)
+    b = Builder()
+    (add_pine if kind == "pine" else add_broadleaf)(b, Vector((0, 0, 0)), height, rng)
+    return b.finish(name)
+
+
 def grove(name, seed, pine_share):
     """Bosquet : 4 à 6 arbres de tailles variées dans un disque de ~2 m (comme trees_A_large)."""
     rng = random.Random(seed)
@@ -606,8 +666,18 @@ def hill(name, seed, pine_share):
     return b.finish(name)
 
 
+def build_combat_props(out):
+    folder = os.path.join(out, "nature")
+    for build in (lambda: stump("stump_a", 501), lambda: stump("stump_b", 502, False), lambda: fallen_log("fallen_log", 503),
+                  lambda: sapling("sapling_pine_a", "pine", 511, 2.15), lambda: sapling("sapling_pine_b", "pine", 512, 1.85), lambda: sapling("sapling_broad", "broad", 513, 1.75)):
+        clear_scene()
+        obj = build()
+        export(obj, os.path.join(folder, obj.name.split(".")[0] + ".glb"))
+
+
 def build_nature(out):
     folder = os.path.join(out, "nature")
+    build_combat_props(out)
     for name, seed, mossy in (("rock_a", 101, False), ("rock_b", 102, True), ("rock_c", 103, False), ("rock_d", 104, True)):
         clear_scene()
         export(rock(name, seed, mossy), os.path.join(folder, name + ".glb"))
@@ -1290,6 +1360,9 @@ def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if argv[:1] == ["--village"]:  # seulement les bâtiments du village (ou un seul : --village weapon_rack)
         build_village(os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "Models", "Generated"), only=argv[1] if len(argv) > 1 else None)
+        return
+    if argv[:1] == ["--combat"]:  # seulement les souches et jeunes arbres des combats
+        build_combat_props(os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "Models", "Generated"))
         return
     out = argv[0] if argv else os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "Models", "Generated")
     build_tiles(out)

@@ -18,4 +18,5 @@ RewardGold = 18
 RewardXp = 55
 RankPoints = 22
 RenewSeconds = 600.0
+Advice = "Ne leur laissez pas le temps de finir leur phrase. Visez celui qui recule. Et si vous trouvez ce livre, apportez-le-moi fermé."
 Thanks = "Pas de livre, vraiment ? Vous avez hésité avant de répondre. Je le note."

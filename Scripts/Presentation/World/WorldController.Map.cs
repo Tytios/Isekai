@@ -1,0 +1,86 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Isekai.Presentation.Hands;
+using Isekai.Presentation.UI;
+using Isekai.Simulation.Hex;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>
+/// La carte du monde (notes de conception §5) : ce que le héros a vu, tenu en main. Les terres jamais
+/// visitées restent sous la brume.
+/// </summary>
+public partial class WorldController
+{
+    /// <summary>Hauteur des yeux du héros.</summary>
+    private const float EyeHeight = 1.52f;
+
+    private MapInHands? _worldMap;
+
+    /// <summary>Écriture de la carte.</summary>
+    [ExportGroup("Carte")]
+    [Export]
+    public Font? MapFont { get; set; }
+
+    /// <summary>Brume des terres inconnues.</summary>
+    [Export]
+    public Shader? MapFog { get; set; }
+
+    private void OpenWorldMap()
+    {
+        if (_worldMap is null)
+        {
+            if (Catalog.Gestures?.Hands is not { } hands || MapFont is null || MapFog is null)
+            {
+                return;
+            }
+
+            _worldMap = new MapInHands(hands, MapFont, MapFog) { Name = "WorldMap" };
+            AddChild(_worldMap);
+            _worldMap.Closed += () =>
+            {
+                _heroView.Visible = true;
+                Hud.Visible = true;
+                RefreshObjective();
+            };
+        }
+
+        StopWalking();
+        _heroView.PlayIdle();
+        _heroView.Visible = false;
+        Hud.Visible = false;
+        _objective.Visible = false;
+        _worldPrompt.Visible = false;
+        Vector3 ahead = CameraRig.GlobalBasis * Vector3.Forward;
+        _worldMap.Open(ReadWorldMap(ahead), Camera, _heroView.GlobalPosition + (Vector3.Up * EyeHeight), ahead, HeroHands);
+    }
+
+    private MapFacts ReadWorldMap(Vector3 ahead)
+    {
+        Vector2 Ground(HexCoord cell)
+        {
+            System.Numerics.Vector2 at = Grid.Layout.HexToWorld(cell);
+            return new Vector2(at.X, at.Y);
+        }
+
+        var places = new List<MapPlace> { new(Ground(_camp), "Mon camp", MapSign.Camp) };
+        if (Village is not null)
+        {
+            places.Add(new MapPlace(Ground(_village), Village.Name, MapSign.Village));
+        }
+
+        places.AddRange(_ruins
+            .Where(r => _fog.Explored.Contains(r))
+            .Select(r => new MapPlace(Ground(r), string.Empty, _exploredRuins.Contains(r) ? MapSign.SearchedRuin : MapSign.Ruin)));
+        // Dans le hall, le héros est loin sous le hameau : même endroit sur la carte.
+        Vector3 hero = _heroView.GlobalPosition;
+        return new MapFacts(
+            _fog.Explored.Select(c => (Ground(c), _world.CellAt(c))).ToList(),
+            places,
+            Roads().Select(r => (new Vector2(r.From.X, r.From.Y), new Vector2(r.To.X, r.To.Y))).ToList(),
+            new Vector2(hero.X, hero.Z),
+            new Vector2(ahead.X, ahead.Z),
+            Grid.Layout.TileWidth);
+    }
+}

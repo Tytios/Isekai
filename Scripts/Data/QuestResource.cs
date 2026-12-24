@@ -68,6 +68,10 @@ public partial class QuestResource : Resource
     [Export(PropertyHint.MultilineText)]
     public string Reveal { get; set; } = string.Empty;
 
+    /// <summary>Conseil de la réceptionniste quand elle valide le papier.</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string Advice { get; set; } = string.Empty;
+
     /// <summary>Ce que l'auteur répond quand on lui rend sa quête.</summary>
     [ExportGroup("Réponse")]
     [Export(PropertyHint.MultilineText)]

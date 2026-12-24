@@ -17,6 +17,27 @@
 [ext_resource type="FontFile" path="res://Assets/Fonts/MarckScript-Regular/MarckScript-Regular.ttf" id="font0"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/PatrickHand-Regular/PatrickHand-Regular.ttf" id="font1"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/CaveatBrush-Regular/CaveatBrush-Regular.ttf" id="font2"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_table_round.glb" id="hall_table_round"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_table_square.glb" id="hall_table_square"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_table_corner.glb" id="hall_table_corner"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_stool.glb" id="hall_stool"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_podium.glb" id="hall_podium"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/cat.glb" id="cat"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/cloth.glb" id="cloth"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/mug_full.glb" id="mug_full"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/mug_empty.glb" id="mug_empty"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/stew.glb" id="stew"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/stew_empty.glb" id="stew_empty"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/meal.glb" id="meal"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/meal_empty.glb" id="meal_empty"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/bottle.glb" id="bottle"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/book.glb" id="book"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/coin_pouch.glb" id="coin_pouch"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/helmet.glb" id="helmet"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/dice.glb" id="dice"]
+[ext_resource type="Resource" path="res://Data/Villagers/Visuals/hooded_gray.tres" id="hooded_gray"]
+[ext_resource type="Resource" path="res://Data/Villagers/Visuals/hooded_red.tres" id="hooded_red"]
+[ext_resource type="Resource" path="res://Data/Villagers/Visuals/hooded_green.tres" id="hooded_green"]
 
 [sub_resource type="Environment" id="air"]
 background_mode = 1
@@ -40,6 +61,18 @@ glow_hdr_threshold = 1.0
 script = ExtResource("view")
 Air = SubResource("air")
 Mug = ExtResource("mug")
+Dishes = Dictionary[String, PackedScene]({
+"mug_full": ExtResource("mug_full"),
+"mug_empty": ExtResource("mug_empty"),
+"stew": ExtResource("stew"),
+"stew_empty": ExtResource("stew_empty"),
+"meal": ExtResource("meal"),
+"meal_empty": ExtResource("meal_empty"),
+"bottle": ExtResource("bottle")
+})
+Belongings = Array[PackedScene]([ExtResource("book"), ExtResource("coin_pouch"), ExtResource("helmet"), ExtResource("dice")])
+Cloth = ExtResource("cloth")
+Loners = [ExtResource("hooded_gray"), ExtResource("hooded_red"), ExtResource("hooded_green")]
 
 [node name="Shell" parent="." instance=ExtResource("hall_shell")]
 
@@ -63,6 +96,14 @@ position = Vector3(5.2, 0, -5.6)
 [node name="Board" parent="Furniture" groups=["obstacle"] instance=ExtResource("hall_board")]
 position = Vector3(0, 1.86, -7.24)
 
+[node name="Podium" parent="Furniture" groups=["obstacle_round"] instance=ExtResource("hall_podium")]
+position = Vector3(-8.5, 0, 5.95)
+rotation_degrees = Vector3(0, 125, 0)
+
+[node name="Cat" parent="Furniture" instance=ExtResource("cat")]
+position = Vector3(8.2, 0, 1.0)
+rotation_degrees = Vector3(0, 60, 0)
+
 [node name="QuestBoard" type="Node3D" parent="."]
 position = Vector3(0, 1.86, -7.235)
 script = ExtResource("boardview")
@@ -76,36 +117,85 @@ Handwriting = [ExtResource("font0"), ExtResource("font1"), ExtResource("font2")]
 position = Vector3(5.0, 0, -1.6)
 rotation_degrees = Vector3(0, 0, 0)
 metadata/seats = 4
+metadata/shape = "bench"
 
-[node name="Table2" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_long")]
-position = Vector3(5.0, 0, 2.0)
+[node name="Table2" parent="Tables" groups=["obstacle_round"] instance=ExtResource("hall_table_round")]
+position = Vector3(5.2, 0, 1.8)
 rotation_degrees = Vector3(0, 0, 0)
 metadata/seats = 4
+metadata/shape = "round"
 
 [node name="Table3" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_short")]
-position = Vector3(7.7, 0, 5.2)
+position = Vector3(8.0, 0, 3.7)
 rotation_degrees = Vector3(0, 0, 0)
 metadata/seats = 2
+metadata/shape = "bench"
 
 [node name="Table4" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_long")]
-position = Vector3(3.7, 0, 5.2)
+position = Vector3(3.9, 0, 5.2)
 rotation_degrees = Vector3(0, 0, 0)
 metadata/seats = 4
+metadata/shape = "bench"
 
-[node name="Table5" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_long")]
-position = Vector3(-4.2, 0, -3.7)
+[node name="Table5" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_square")]
+position = Vector3(-4.0, 0, -3.7)
 rotation_degrees = Vector3(0, 0, 0)
 metadata/seats = 4
+metadata/shape = "square"
 
-[node name="Table6" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_short")]
-position = Vector3(-4.0, 0, 0.4)
+[node name="Table6" parent="Tables" groups=["obstacle_round"] instance=ExtResource("hall_table_round")]
+position = Vector3(-3.9, 0, 0.3)
 rotation_degrees = Vector3(0, 0, 0)
-metadata/seats = 2
+metadata/seats = 4
+metadata/shape = "round"
 
 [node name="Table7" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_long")]
-position = Vector3(-4.4, 0, 4.7)
+position = Vector3(-4.6, 0, 4.4)
 rotation_degrees = Vector3(0, 0, 0)
 metadata/seats = 4
+metadata/shape = "bench"
+
+[node name="Corner1" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_corner")]
+position = Vector3(-8.7, 0, -5.7)
+rotation_degrees = Vector3(0, -90, 0)
+metadata/seats = 1
+metadata/shape = "corner"
+
+[node name="Corner2" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_corner")]
+position = Vector3(8.6, 0, 6.3)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/seats = 1
+metadata/shape = "corner"
+
+[node name="Corner3" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_corner")]
+position = Vector3(8.7, 0, -5.9)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/seats = 1
+metadata/shape = "corner"
+
+[node name="Stool1" parent="Tables" groups=["obstacle_round"] instance=ExtResource("hall_stool")]
+position = Vector3(-7.05, 0, -1.2)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/seats = 1
+metadata/shape = "stool"
+
+[node name="Stool2" parent="Tables" groups=["obstacle_round"] instance=ExtResource("hall_stool")]
+position = Vector3(-7.05, 0, -0.3)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/seats = 1
+metadata/shape = "stool"
+
+[node name="Stool3" parent="Tables" groups=["obstacle_round"] instance=ExtResource("hall_stool")]
+position = Vector3(-7.05, 0, 1.9)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/seats = 1
+metadata/shape = "stool"
+
+[node name="Stool4" parent="Tables" groups=["obstacle_round"] instance=ExtResource("hall_stool")]
+position = Vector3(-7.05, 0, 2.8)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/seats = 1
+metadata/shape = "stool"
 
 [node name="Chandeliers" type="Node3D" parent="."]
 
@@ -197,16 +287,16 @@ position = Vector3(0, 0, 6.9)
 position = Vector3(0, 0, 4.4)
 
 [node name="bar" type="Marker3D" parent="Places"]
-position = Vector3(-8.6, 0, 1.0)
+position = Vector3(-8.6, 0, 0.8)
 
 [node name="desk" type="Marker3D" parent="Places"]
 position = Vector3(5.2, 0, -6.35)
 
 [node name="guest_1" type="Marker3D" parent="Places"]
-position = Vector3(-7.0, 0, 2.9)
+position = Vector3(7.7, 0, -2.9)
 
 [node name="guest_2" type="Marker3D" parent="Places"]
-position = Vector3(-7.0, 0, -0.9)
+position = Vector3(7.5, 0, -0.6)
 
 [node name="board_1" type="Marker3D" parent="Places"]
 position = Vector3(-1.6, 0, -6.2)
@@ -220,6 +310,45 @@ position = Vector3(-2.3, 0, -5.5)
 [node name="board_4" type="Marker3D" parent="Places"]
 position = Vector3(2.4, 0, -5.55)
 
+[node name="browse_1" type="Marker3D" parent="Places"]
+position = Vector3(-2.9, 0, -6.35)
+
+[node name="browse_2" type="Marker3D" parent="Places"]
+position = Vector3(2.9, 0, -6.3)
+
+[node name="browse_3" type="Marker3D" parent="Places"]
+position = Vector3(-4.8, 0, -6.0)
+
+[node name="bar_end" type="Marker3D" parent="Places"]
+position = Vector3(-8.6, 0, 3.1)
+
+[node name="barrel_1" type="Marker3D" parent="Places"]
+position = Vector3(-8.65, 0, -0.5)
+
+[node name="barrel_2" type="Marker3D" parent="Places"]
+position = Vector3(-8.65, 0, 1.9)
+
+[node name="office" type="Marker3D" parent="Places"]
+position = Vector3(-7.0, 0, -6.5)
+
+[node name="stage" type="Marker3D" parent="Places"]
+position = Vector3(-8.5, 0.206, 5.95)
+
+[node name="pickup" type="Marker3D" parent="Places"]
+position = Vector3(-6.95, 0, 0.8)
+
+[node name="wait_1" type="Marker3D" parent="Places"]
+position = Vector3(-6.3, 0, 0.9)
+
+[node name="wait_2" type="Marker3D" parent="Places"]
+position = Vector3(-6.3, 0, -2.6)
+
+[node name="wait_3" type="Marker3D" parent="Places"]
+position = Vector3(-6.4, 0, 2.9)
+
+[node name="wait_4" type="Marker3D" parent="Places"]
+position = Vector3(0.8, 0, 0.6)
+
 [node name="Interactions" type="Node3D" parent="."]
 
 [node name="Board" type="Marker3D" parent="Interactions"]
@@ -231,18 +360,6 @@ metadata/prompt = "lire le tableau de quêtes"
 position = Vector3(-5.2, 0, -6.1)
 metadata/kind = "ReadGroups"
 metadata/prompt = "lire les annonces des groupes"
-
-[node name="Counter" type="Marker3D" parent="Interactions"]
-position = Vector3(5.2, 0, -4.6)
-metadata/kind = "OpenMenu"
-metadata/tab = 0
-metadata/prompt = "consulter le registre de la guilde"
-
-[node name="Bar" type="Marker3D" parent="Interactions"]
-position = Vector3(-6.9, 0, 1.0)
-metadata/kind = "OpenMenu"
-metadata/tab = 2
-metadata/prompt = "sonner la cloche de l'auberge"
 
 [node name="Door" type="Marker3D" parent="Interactions"]
 position = Vector3(0, 0, 6.7)

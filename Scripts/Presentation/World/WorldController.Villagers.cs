@@ -48,6 +48,9 @@ public partial class WorldController
 
         public ScheduleEntry? Current { get; set; }
 
+        /// <summary>Ce qu'il porte contre lui (plateau, luth).</summary>
+        public Node3D? Carried { get; init; }
+
         /// <summary>Rang parmi les habitants : sa maison dans le hameau.</summary>
         public required int Index { get; init; }
 
@@ -76,6 +79,7 @@ public partial class WorldController
             UnitView view = UnitView.Create(data.Visual!, data.Id);
             AddChild(view);
             view.SetLabel(data.Name, new Color(1f, 0.86f, 0.55f));
+            Node3D? carried = data.Carried is { } item ? view.Carry(item, data.CarriedAt) : null;
             float angle = index++ * 2.1f;
             var villager = new Villager
             {
@@ -85,6 +89,7 @@ public partial class WorldController
                 Lines = data.ToLines(),
                 Jitter = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 0.35f,
                 Index = index - 1,
+                Carried = carried,
             };
             villager.Current = Routine.Current(villager.Schedule, DayClock.Hour(PlaySeconds));
             view.SnapTo(HamletSpot(villager, villager.Current?.Place ?? "square"));
@@ -95,6 +100,11 @@ public partial class WorldController
 
             _villagers.Add(villager);
         }
+
+        _hall?.Staff.SetUp(
+            _hall,
+            _villagers.Where(v => v.Data.Post.StartsWith("wait_", System.StringComparison.Ordinal)).Select(v => (v.View, v.Carried)),
+            _villagers.FirstOrDefault(v => v.Data.Post == "bar")?.View);
     }
 
     /// <summary>Toutes les quelques secondes : chacun passe à l'activité de l'heure.</summary>

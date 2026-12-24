@@ -69,6 +69,7 @@ public sealed class WorldTerrain
     private readonly HexGridView _grid;
     private readonly TerrainRelief _relief;
     private readonly System.Func<HexCoord, bool> _keepClear;
+    private readonly Rect2 _floor;
     private readonly ShaderMaterial _groundMaterial;
     private readonly ShaderMaterial _waterMaterial;
     private readonly ShaderMaterial _grassMaterial;
@@ -81,11 +82,13 @@ public sealed class WorldTerrain
     /// <param name="grid">Grille qui affiche ce paysage (et fournit le brouillard).</param>
     /// <param name="relief">Relief du monde.</param>
     /// <param name="keepClear">Dalles sans arbre ni rocher (village, camp).</param>
-    public WorldTerrain(HexGridView grid, TerrainRelief relief, System.Func<HexCoord, bool> keepClear)
+    /// <param name="floor">Plancher du centre de formation : l'herbe ne le traverse pas.</param>
+    public WorldTerrain(HexGridView grid, TerrainRelief relief, System.Func<HexCoord, bool> keepClear, Rect2 floor)
     {
         _grid = grid;
         _relief = relief;
         _keepClear = keepClear;
+        _floor = floor;
         _groundMaterial = NewMaterial("world_ground");
         _waterMaterial = NewMaterial("world_water");
         _grassMaterial = NewMaterial("world_prop");
@@ -391,7 +394,7 @@ public sealed class WorldTerrain
                 Vec2 at = center + new Vec2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
                 GroundSample ground = _relief.Sample(at);
                 // Un bruit regroupe les touffes en nappes : un tapis régulier ferait gazon.
-                if (ground.Water > 0.2f || ground.Road > 0.1f || ProceduralTerrain.Noise(at.X / 4.0, at.Y / 4.0, 616) < 0.42)
+                if (ground.Water > 0.2f || ground.Road > 0.1f || _floor.HasPoint(new Vector2(at.X, at.Y)) || ProceduralTerrain.Noise(at.X / 4.0, at.Y / 4.0, 616) < 0.42)
                 {
                     continue;
                 }

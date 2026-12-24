@@ -20,4 +20,4 @@ Rarity = 40
 RegrowSeconds = 1200
 Model = ExtResource("model")
 Scale = 1.0
-Sound = 12
+Sound = 33

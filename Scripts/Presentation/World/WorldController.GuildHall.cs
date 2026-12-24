@@ -77,7 +77,6 @@ public partial class WorldController
         hall.Walker.IsPaused = () => MenuOpen || _changingRoom;
         hall.Walker.People = () => PeopleIn(hall: true);
         hall.Walker.PersonModel = VillagerModel;
-        hall.Walker.IsOpen = CounterIsUnattended;
         hall.Walker.Interacted += OnHamletInteraction;
         hall.Board.Read = ReadPaper;
         hall.Board.Take = TakeQuest;
@@ -92,11 +91,6 @@ public partial class WorldController
         hall.Crowd.Others = () => _villagers.Where(v => v.View.Speed > 0.2f && GuildHallView.Holds(v.View.GlobalPosition)).Select(v => v.View.GlobalPosition).Append(_heroView.GlobalPosition);
         hall.Crowd.PaperTaken += size => OtherTakesPaper(size);
     }
-
-    /// <summary>On parle à la personne derrière son comptoir ; si elle est sortie, on se sert du registre ou de la cloche.</summary>
-    private bool CounterIsUnattended(TownInteraction interaction)
-        => interaction.Kind != TownInteractionKind.OpenMenu
-            || !_villagers.Any(v => v.Data.ServiceTab.ToString(System.Globalization.CultureInfo.InvariantCulture) == interaction.Id && v.View.Speed < 0.2f && GuildHallView.Holds(v.View.GlobalPosition));
 
     // ───────────────────────────── Entrer et sortir ─────────────────────────────
 
@@ -230,6 +224,14 @@ public partial class WorldController
         _hall.Walker.SetWalkSpeed(Mathf.Min(HeroSpeed, WalkSpeed));
         _hall.SetHour(WorldHour, _atmosphere.Darkness);
         _hall.Crowd.Tick(HallTime, WorldHour);
+        if (!MenuOpen)
+        {
+            foreach (Villager villager in _villagers)
+            {
+                villager.View.Frozen = false;
+            }
+        }
+
         if (_board.Day != DayClock.Day(PlaySeconds) && !_hall.Board.IsBusy)
         {
             RefreshBoard();
@@ -328,14 +330,15 @@ public partial class WorldController
     private void FailQuest(Simulation.Combat.CombatSession session, Simulation.Combat.Combatant hero)
     {
         HashSet<string> foes = session.Combatants.Where(c => c.Team == Simulation.Combat.Team.Monsters && c.Team != hero.Team).Select(c => c.DefinitionId).ToHashSet();
-        if (_guild.ActiveQuests.FirstOrDefault(q => q.Kind == QuestKind.Hunt && foes.Contains(q.TargetId)) is not { } quest)
+        if (_guild.ActiveQuests.FirstOrDefault(q => q.Kind == QuestKind.Hunt && !_guild.IsUnsigned(q.Id) && foes.Contains(q.TargetId)) is not { } quest)
         {
             return;
         }
 
         _guild.Abandon(quest.Id);
         _fates.Mark(quest.Id, QuestFate.HeroFell, _boardRandom.Next(0, 100000));
-        _board.Pin(quest.Id);
+        _board.Return(quest.Id, _guild);
+        _fellLately = true;
         _failedQuest = quest.Title;
         Log.Info(LogCategory, $"Quête perdue avec le combat : {quest.Title}.");
     }
@@ -358,7 +361,7 @@ public partial class WorldController
         {
             return !QuestBoard.IsNear(_guild.Rank, quest.MinRank)
                 ? $"Rang {quest.MinRank} : la guilde ne te la confiera pas."
-                : $"Tu mènes déjà {_guild.MaxActive} quêtes. Rends-en une au comptoir, ou renonces-y.";
+                : $"Tu mènes déjà {_guild.MaxActive} quêtes. Va d'abord en rendre une au comptoir, ou t'en désister.";
         }
 
         _otherHandAt = _time + OtherHandDelay;
@@ -426,11 +429,7 @@ public partial class WorldController
     private void OpenJournal()
     {
         StopWalking();
-        _journalMenu.Open(_hall?.Board.Press, ReadJournal, questId =>
-        {
-            ((IVillageHost)this).AbandonQuest(questId);
-            return true;
-        });
+        _journalMenu.Open(_hall?.Board.Press, ReadJournal);
     }
 
     private IReadOnlyList<JournalEntry> ReadJournal()
@@ -443,6 +442,7 @@ public partial class WorldController
                 _guild.Progress(e.Quest, _inventory),
                 _guild.CountOf(e.Quest),
                 _guild.StatusOf(e.Quest, _inventory, PlaySeconds) == QuestStatus.Ready,
+                _guild.IsUnsigned(e.Quest.Id),
                 _guild.CountOf(e.Quest) > e.Quest.Count ? e.Quest.Reveal : string.Empty))
             .ToList();
 

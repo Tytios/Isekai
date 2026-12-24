@@ -94,10 +94,22 @@ public partial class OptionsPanel : VBoxContainer
         AddVolume(box, "INTERFACE", settings.InterfaceVolume, settings.SetInterfaceVolume, () => Game.Instance.Audio.PlayUi(UiSound.Select));
 
         box.AddChild(new SectionTitle("AFFICHAGE"));
-        CheckButton fullscreen = AddSwitch(box, "PLEIN ÉCRAN (F11)", settings.Fullscreen, settings.SetFullscreen);
+        CheckButton fullscreen = AddSwitch(box, "PLEIN ÉCRAN", settings.Fullscreen, settings.SetFullscreen);
         void Follow(bool on) => fullscreen.SetPressedNoSignal(on);
         settings.FullscreenChanged += Follow;
         fullscreen.TreeExiting += () => settings.FullscreenChanged -= Follow;
+        if (!SettingsService.CanGoFullscreen)
+        {
+            // Lancé depuis l'éditeur : on dit pourquoi rien ne se passerait, au lieu d'un interrupteur muet.
+            fullscreen.Disabled = true;
+            box.AddChild(new Label
+            {
+                ThemeTypeVariation = "MutedLabel",
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                Text = "Le jeu tourne dans l'onglet « Jeu » de l'éditeur Godot. Pour le plein écran : onglet « Jeu », menu ⋮, décocher l'intégration du jeu, puis relancer.",
+            });
+        }
+
         AddSwitch(box, "RALENTI SUR LE COUP FATAL", settings.Finishers, settings.SetFinishers);
         AddSwitch(box, "TREMBLEMENTS DE L'ÉCRAN", settings.ScreenShake > 0f, on => settings.SetScreenShake(on ? 1f : 0f));
         box.AddChild(new SectionTitle("COMBAT"));
@@ -129,7 +141,7 @@ public partial class OptionsPanel : VBoxContainer
 
         var grid = new GridContainer { Columns = 4 };
         grid.AddThemeConstantOverride("h_separation", 14);
-        grid.AddThemeConstantOverride("v_separation", 6);
+        grid.AddThemeConstantOverride("v_separation", 4);
         foreach ((string action, string label, _) in InputActions.Rebindable)
         {
             grid.AddChild(new Label { Text = label, ThemeTypeVariation = "MutedLabel", SizeFlagsHorizontal = SizeFlags.ExpandFill });
@@ -141,13 +153,16 @@ public partial class OptionsPanel : VBoxContainer
         box.AddChild(grid);
         _message = new Label { ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(0, 26) };
         box.AddChild(_message);
-        AddButton(box, "RÉTABLIR LES TOUCHES", () =>
+        var bottom = new HBoxContainer();
+        bottom.AddThemeConstantOverride("separation", 10);
+        box.AddChild(bottom);
+        AddButton(bottom, "RÉTABLIR LES TOUCHES", () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
             settings.ResetKeys();
             _message.Text = "Touches d'origine rétablies.";
-        });
-        AddButton(box, "RETOUR", Back);
+        }).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        AddButton(bottom, "RETOUR", Back).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         return box;
     }
 

@@ -30,6 +30,9 @@ public static class CombatArenaGenerator
     /// <summary>Probabilités (sur 100) de chaque décor dans une petite case, selon la dalle.</summary>
     private readonly record struct Density(int Trees, int Rocks, int Hills);
 
+    /// <summary>Part (sur 100) des arbres remplacés par une souche.</summary>
+    private const int StumpShare = 45;
+
     private static Density DensityOf(HexCell worldCell) => worldCell.Feature switch
     {
         HexFeature.Trees => new Density(Trees: 30, Rocks: 4, Hills: 0),
@@ -131,7 +134,8 @@ public static class CombatArenaGenerator
         int roll = random.Next(0, 100);
         if (roll < density.Trees)
         {
-            return HexFeature.Trees;
+            // Une bonne part de souches : la forêt gêne la marche sans cacher tout le combat.
+            return random.Next(0, 100) < StumpShare ? HexFeature.Stump : HexFeature.Trees;
         }
 
         roll -= density.Trees;

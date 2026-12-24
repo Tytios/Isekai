@@ -18,4 +18,5 @@ RewardGold = 240
 RewardXp = 220
 RankPoints = 80
 RenewSeconds = 720.0
+Advice = "Restez entre les arbres espacés et gardez toujours une sortie. Si c’est beau, ne touchez pas."
 Thanks = "Vous n’avez pas gardé un peu de soie ? … Je demande pour un ami."
