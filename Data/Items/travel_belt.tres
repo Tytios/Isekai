@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "travel_belt"
+Weight = 0.8
 Name = "Ceinture de voyage"
 Description = "Deux sacoches : deux utilitaires en combat."
 Icon = ExtResource("art")

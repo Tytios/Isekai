@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_item")
 Id = "ancient_relic"
+Weight = 3.0
 Name = "Relique ancienne"
 Description = "Un éclat de tablette gravé de runes hexagonales qui luisent encore."
 Icon = ExtResource("2_icon")

@@ -82,7 +82,7 @@ public partial class WorldController
     private void WatchHamletBorder()
     {
         // Dans une salle, le héros est loin sous le hameau : la limite ne le concerne pas.
-        if (Hamlet is null || _combat is not null || Indoors)
+        if (Hamlet is null || _combat is not null || Indoors || InCart)
         {
             return;
         }
@@ -107,6 +107,7 @@ public partial class WorldController
         StopWalking();
         HideGroundMark();
         InHamlet = true;
+        LeaveHorse();
         Hamlet.Walker.Enter(_heroView, CameraRig, Camera);
         if (_enteringVillage)
         {
@@ -201,6 +202,9 @@ public partial class WorldController
                 break;
             case TownInteractionKind.Leave:
                 _ = ThroughTheDoor(LeaveRoom);
+                break;
+            case TownInteractionKind.Stable:
+                OpenStable();
                 break;
             case TownInteractionKind.ReadBoard:
                 OpenBoard();

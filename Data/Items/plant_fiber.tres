@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "plant_fiber"
+Weight = 0.3
 Name = "Fibre végétale"
 Description = "De quoi tresser une bande ou une corde."
 Icon = ExtResource("art")

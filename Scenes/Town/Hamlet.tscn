@@ -21,6 +21,8 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_b.glb" id="rock_b.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_d.glb" id="rock_d.glb"]
 
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/stable.glb" id="stable.glb"]
+
 [node name="Hamlet" type="Node3D"]
 script = ExtResource("script")
 
@@ -71,11 +73,6 @@ position = Vector3(-9.7, 0, 18.6)
 rotation_degrees = Vector3(0, -90, 0)
 scale = Vector3(7.4, 7.4, 7.4)
 
-[node name="HomeEastGate" parent="Buildings" groups=["obstacle"] instance=ExtResource("home_a.glb")]
-position = Vector3(9.4, 0, 18.4)
-rotation_degrees = Vector3(0, 90, 0)
-scale = Vector3(7.4, 7.4, 7.4)
-
 [node name="HomeBackWest" parent="Buildings" groups=["obstacle"] instance=ExtResource("home_a.glb")]
 position = Vector3(-20.5, 0, 4.5)
 rotation_degrees = Vector3(0, -78, 0)
@@ -100,6 +97,11 @@ scale = Vector3(2.5, 2.5, 2.5)
 position = Vector3(0, 0, 25)
 rotation_degrees = Vector3(0, 0, 0)
 scale = Vector3(4, 4, 4)
+
+[node name="Stable" parent="Buildings" groups=["obstacle"] instance=ExtResource("stable.glb")]
+position = Vector3(9.6, 0, 18.6)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(7.0, 7.0, 7.0)
 
 [node name="Decor" type="Node3D" parent="."]
 
@@ -357,7 +359,7 @@ position = Vector3(5.0, 0, 9.4)
 rotation_degrees = Vector3(0, 0, 0)
 
 [node name="home_2" type="Marker3D" parent="Places"]
-position = Vector3(5.1, 0, 18.4)
+position = Vector3(16.0, 0, 5.1)
 rotation_degrees = Vector3(0, 0, 0)
 
 [node name="home_3" type="Marker3D" parent="Places"]
@@ -369,6 +371,11 @@ position = Vector3(0, 0, 19)
 rotation_degrees = Vector3(0, 0, 0)
 
 [node name="Interactions" type="Node3D" parent="."]
+
+[node name="StableDoor" type="Marker3D" parent="Interactions"]
+position = Vector3(5.2, 0, 18.6)
+metadata/kind = "Stable"
+metadata/prompt = "voir les chevaux"
 
 [node name="MarketStall" type="Marker3D" parent="Interactions"]
 position = Vector3(-5.2, 0, 2.2)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/ale.png" id="ale_png"]
+
+[resource]
+script = ExtResource("script")
+Id = "ale"
+Name = "Tonnelet de bière"
+Description = "Il clapote. Ça donne soif, et c’est bien le problème du transport."
+Icon = ExtResource("ale_png")
+Price = 16
+BuyPrice = 0
+Weight = 12.0

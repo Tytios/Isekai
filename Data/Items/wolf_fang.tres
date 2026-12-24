@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_item")
 Id = "wolf_fang"
+Weight = 0.1
 Name = "Croc de loup"
 Description = "Un croc recourbé, encore tranchant."
 Icon = ExtResource("2_icon")

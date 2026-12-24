@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/flour.png" id="flour_png"]
+
+[resource]
+script = ExtResource("script")
+Id = "flour"
+Name = "Sac de farine"
+Description = "De quoi nourrir une tablée, ou blanchir un voleur maladroit."
+Icon = ExtResource("flour_png")
+Price = 6
+BuyPrice = 0
+Weight = 10.0

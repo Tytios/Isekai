@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "royal_jelly"
+Weight = 2.0
 Name = "Gelée royale"
 Description = "Dorée, sucrée, et gardée par quarante soldats de deux mètres."
 Icon = ExtResource("r0")

@@ -36,6 +36,9 @@ public sealed class Breath
     /// <summary>De 0 (à bout) à 1.</summary>
     public float Level { get; private set; } = 1f;
 
+    /// <summary>Souffle de la monture, par rapport à celui du héros (1 : à pied).</summary>
+    public float Mount { get; set; } = 1f;
+
     /// <summary>À bout de souffle : il faut récupérer avant de repartir.</summary>
     public bool Winded { get; private set; }
 
@@ -48,7 +51,7 @@ public sealed class Breath
     {
         if (wants && !Winded && stamina.CanEngage)
         {
-            float length = Rules.Seconds * (stamina.Stage >= FatigueStage.Weary ? 0.5f : 1f);
+            float length = Rules.Seconds * Mount * (stamina.Stage >= FatigueStage.Weary ? 0.5f : 1f);
             Level = Math.Max(0f, Level - (seconds / Math.Max(0.1f, length)));
             Winded = Level <= 0f;
             _effort += seconds;

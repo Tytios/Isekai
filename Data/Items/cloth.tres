@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/cloth.png" id="cloth_png"]
+
+[resource]
+script = ExtResource("script")
+Id = "cloth"
+Name = "Rouleau de toile"
+Description = "Pour les voiles, les chemises et les pansements. Dans cet ordre, tant que tout va bien."
+Icon = ExtResource("cloth_png")
+Price = 20
+BuyPrice = 0
+Weight = 4.0

@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "shadow_fur"
+Weight = 2.0
 Name = "Toison d’ombre"
 Description = "Elle ne se voit pas la nuit. Ni, parfois, le jour."
 Icon = ExtResource("r0")

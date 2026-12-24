@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "ember_jelly"
+Weight = 0.8
 Name = "Gelée ardente"
 Description = "Elle reste tiède des semaines."
 Icon = ExtResource("r0")

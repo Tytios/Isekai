@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "iron_fang"
+Weight = 0.2
 Name = "Croc de fer"
 Description = "Un vrai croc, en vrai métal. Les forgerons ont renoncé à comprendre."
 Icon = ExtResource("r0")

@@ -62,7 +62,7 @@ public partial class WorldController : IBagHost, ICraftHost
 
     IEnumerable<HeldItemResource> IBagHost.HeldItems => WornItems();
 
-    string IBagHost.BagSummary => $"PV {_heroHp} / {MaxHeroHp}   ·   ENDURANCE {_stamina.Current} / {_stamina.Max}";
+    string IBagHost.BagSummary => $"PV {_heroHp} / {MaxHeroHp}   ·   ENDURANCE {_stamina.Current} / {_stamina.Max}   ·   {BurdenText}";
 
     int IBagHost.Copper => _purse.Copper;
 
@@ -100,8 +100,8 @@ public partial class WorldController : IBagHost, ICraftHost
     {
         get
         {
-            // Un nouveau matin a pu se lever, même fenêtre ouverte (sans effet le reste du jour).
-            Store.Restock((int)(PlaySeconds / DayClock.DayLengthSeconds));
+            // Un artisan a pu livrer, un autre client passer.
+            Store.Fill(Market);
             return Store;
         }
     }
@@ -120,7 +120,6 @@ public partial class WorldController : IBagHost, ICraftHost
         }
 
         _outfit = NewOutfit(null, null);
-        _settlements.ForEach(s => s.Store = NewStore(s, null, -1));
         _craftMenu = new CraftMenu { Name = "CraftMenu" };
         AddChild(_craftMenu);
         _craftMenu.Closed += () =>
@@ -146,9 +145,6 @@ public partial class WorldController : IBagHost, ICraftHost
 
     private Outfit NewOutfit(IReadOnlyDictionary<WornSlot, string>? worn, IEnumerable<string?>? belt)
         => new(Catalog.Items.Where(i => i.Gear != GearKind.None).ToDictionary(i => i.Id, i => i.ToGear()), worn, belt);
-
-    private static MerchantStore NewStore(Settlement settlement, IReadOnlyDictionary<string, int>? items, int day)
-        => new(settlement.Data.Stock.ToDictionary(i => i.Id, i => i.DailyStock), items, day);
 
     /// <summary>Tenue de recrue et premier bandage : nouvelle partie sans formation, ou ancienne sauvegarde.</summary>
     private void GiveStartingGear(bool wear)

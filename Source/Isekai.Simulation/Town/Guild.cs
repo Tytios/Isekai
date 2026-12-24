@@ -26,6 +26,15 @@ public enum QuestKind
 
     /// <summary>Rapporter des objets (retirés du sac quand on rend la quête).</summary>
     Gather,
+
+    /// <summary>Abattre un alpha précis (la cible est son territoire).</summary>
+    Alpha,
+
+    /// <summary>Vider un repaire de bandits.</summary>
+    Raid,
+
+    /// <summary>Mener un marchand à bon port.</summary>
+    Escort,
 }
 
 /// <summary>Une quête du tableau de la guilde (données, éditées en <c>.tres</c>).</summary>
@@ -61,6 +70,9 @@ public sealed record QuestDefinition(
 
     /// <summary>Quête urgente, lancée par la guilde quand le monde l'exige : mieux payée, elle disparaît quand le danger passe.</summary>
     public bool Urgent { get; init; }
+
+    /// <summary>Village où elle est affichée, pour une quête née en cours de partie.</summary>
+    public string Village { get; init; } = string.Empty;
 
     /// <summary>L'auteur a menti (ou mal compté).</summary>
     public bool IsLying => TrueCount > Count;
@@ -199,7 +211,7 @@ public sealed class Guild
             return 0;
         }
 
-        int done = quest.Kind == QuestKind.Hunt ? kills : inventory.Count(quest.TargetId);
+        int done = quest.Kind == QuestKind.Gather ? inventory.Count(quest.TargetId) : kills;
         return Math.Min(done, CountOf(quest));
     }
 
@@ -279,10 +291,13 @@ public sealed class Guild
 
     /// <summary>Le héros a tué un monstre : les quêtes de chasse de cette espèce avancent.</summary>
     /// <returns>Les quêtes qui viennent d'être remplies par ce coup-ci.</returns>
-    public IReadOnlyList<QuestDefinition> RecordKill(string monsterId)
+    public IReadOnlyList<QuestDefinition> RecordKill(string monsterId) => Record(QuestKind.Hunt, monsterId);
+
+    /// <summary>Un exploit compte pour les quêtes de cette nature : une bête, un alpha, un repaire, un voyage.</summary>
+    public IReadOnlyList<QuestDefinition> Record(QuestKind kind, string target)
     {
         var completed = new List<QuestDefinition>();
-        foreach (QuestDefinition quest in ActiveQuests.Where(q => q.Kind == QuestKind.Hunt && q.TargetId == monsterId && !IsUnsigned(q.Id)).ToList())
+        foreach (QuestDefinition quest in ActiveQuests.Where(q => q.Kind == kind && q.TargetId == target && !IsUnsigned(q.Id)).ToList())
         {
             int kills = _active[quest.Id];
             // Un mensonge pas encore découvert : les monstres en trop comptent aussi.
@@ -320,7 +335,16 @@ public sealed class Guild
         int gold = GoldOf(quest);
         _active.Remove(questId);
         _revealed.Remove(questId);
-        _renewAt[questId] = now + Math.Max(0, quest.RenewSeconds);
+        if (IsPosted(questId))
+        {
+            // Née d'un ennui du monde : elle ne revient que si l'ennui revient.
+            Withdraw(questId);
+        }
+        else
+        {
+            _renewAt[questId] = now + Math.Max(0, quest.RenewSeconds);
+        }
+
         return new QuestReward(gold, quest.RewardXp, quest.RankPoints, AddRankPoints(quest.RankPoints));
     }
 

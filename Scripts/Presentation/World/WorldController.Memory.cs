@@ -37,7 +37,7 @@ public partial class WorldController
             {
                 RememberDeed(DeedKind.SlewAlpha, monster.DisplayName);
             }
-            else if (!monster.Offspring && _veterans.Records.ContainsKey(monster.LairKey))
+            else if (monster.IsAlpha)
             {
                 RememberDeed(DeedKind.SlewVeteran, monster.DisplayName);
             }

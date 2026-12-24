@@ -42,6 +42,60 @@
 [ext_resource type="Resource" path="res://Data/Villagers/garrun.tres" id="garrun_tres"]
 [ext_resource type="Resource" path="res://Data/Villagers/dorn.tres" id="dorn_tres"]
 [ext_resource type="Resource" path="res://Data/Villagers/ysolde.tres" id="ysolde_tres"]
+[ext_resource type="Script" path="res://Scripts/Data/WorkshopResource.cs" id="shop_script"]
+
+[sub_resource type="Resource" id="shop0"]
+script = ExtResource("shop_script")
+Who = "Garrun, maître fondeur"
+OutputId = "iron_ingot"
+Count = 2
+Inputs = {
+"iron_ore": 3,
+"wood_log": 1
+}
+PerDay = 1.0
+
+[sub_resource type="Resource" id="shop1"]
+script = ExtResource("shop_script")
+Who = "Garrun, maître fondeur"
+OutputId = "tools"
+Count = 1
+Inputs = {
+"iron_ingot": 1,
+"wood_log": 1
+}
+PerDay = 1.2
+
+[sub_resource type="Resource" id="shop2"]
+script = ExtResource("shop_script")
+Who = "Gerda, patronne"
+OutputId = "travel_ration"
+Count = 2
+Inputs = {
+"flour": 1,
+"salt": 1
+}
+PerDay = 0.4
+
+[sub_resource type="Resource" id="shop3"]
+script = ExtResource("shop_script")
+Who = "Perrine, qui soigne"
+OutputId = "bandage"
+Count = 3
+Inputs = {
+"cloth": 1
+}
+PerDay = 0.4
+
+[sub_resource type="Resource" id="shop4"]
+script = ExtResource("shop_script")
+Who = "Ysolde, boute-feu"
+OutputId = "whetstone"
+Count = 1
+Inputs = {
+"iron_ore": 1
+}
+PerDay = 0.5
 
 [resource]
 script = ExtResource("script")
@@ -76,3 +130,29 @@ Trainings = [ExtResource("long_breath_tres"), ExtResource("reserve_tres")]
 Counter = ExtResource("counter_talk_tres")
 Tavern = ExtResource("mine_tavern_tres")
 Villagers = [ExtResource("tibalt_tres"), ExtResource("oswin_tres"), ExtResource("perrine_tres"), ExtResource("gerda_tres"), ExtResource("milo_tres"), ExtResource("vieux_colas_tres"), ExtResource("zelie_tres"), ExtResource("garrun_tres"), ExtResource("dorn_tres"), ExtResource("ysolde_tres")]
+Reserve = {
+"salt": 10.0,
+"iron_ore": 12.0,
+"iron_ingot": 6.0,
+"flour": 8.0,
+"ale": 7.0,
+"cloth": 4.0,
+"tools": 5.0,
+"wood_log": 6.0,
+"vital_herb": 3.0
+}
+Flows = {
+"salt": 2.0,
+"iron_ore": 4.0,
+"flour": -1.6,
+"ale": -1.2,
+"cloth": -0.4,
+"tools": -1.0,
+"vital_herb": -0.3,
+"wood_log": -0.4,
+"iron_ingot": -0.3,
+"travel_ration": -0.5,
+"bandage": -0.6,
+"healing_potion": -0.2
+}
+Workshops = [SubResource("shop0"), SubResource("shop1"), SubResource("shop2"), SubResource("shop3"), SubResource("shop4")]

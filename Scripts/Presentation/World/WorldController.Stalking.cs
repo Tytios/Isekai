@@ -35,7 +35,8 @@ public partial class WorldController
     private float _calmFov;
 
     /// <summary>Vitesse du héros à cet instant (fatigue, sprint).</summary>
-    private float HeroSpeed => WalkSpeed * _stamina.WalkSpeedMultiplier * (1f + (HeroStats.Speed / 100f)) * (_sprinting ? _breath.Rules.SpeedMultiplier : 1f);
+    private float HeroSpeed => WalkSpeed * _stamina.WalkSpeedMultiplier * (1f + (HeroStats.Speed / 100f)) * (_sprinting ? _breath.Rules.SpeedMultiplier : 1f)
+        * (_riding ? Catalog.Living?.HorseSpeed ?? 1f : 1f) * (float)Burden.Speed(_load);
 
     private HeroPace Pace => !HeroMoving ? HeroPace.Still : _sprinting ? HeroPace.Sprinting : HeroPace.Walking;
 
@@ -44,7 +45,9 @@ public partial class WorldController
     {
         bool free = _combat is null && !MenuOpen;
         int before = _stamina.Current;
-        _sprinting = _breath.Tick(free && Input.IsActionPressed(InputActions.Sprint) && _heroView.Speed > 0.5f, delta, _stamina);
+        FeelBurden();
+        TickHorse();
+        _sprinting = _breath.Tick(free && Burden.CanSprint(_load) && Input.IsActionPressed(InputActions.Sprint) && _heroView.Speed > 0.5f, delta, _stamina);
         if (_stamina.Current != before)
         {
             RefreshExplorationHud();

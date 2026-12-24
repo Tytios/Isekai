@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "novice_tunic"
+Weight = 1.0
 Name = "Tunique de recrue"
 Description = "La tunique que la guilde remet à ses élèves."
 Icon = ExtResource("art")

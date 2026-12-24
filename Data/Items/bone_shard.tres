@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "bone_shard"
+Weight = 0.3
 Name = "Éclat d'os"
 Description = "Il vibre encore un peu."
 Icon = ExtResource("r0")

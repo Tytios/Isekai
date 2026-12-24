@@ -117,6 +117,9 @@ public sealed record HeroSave
     /// <summary>Dernier repas pris à la taverne ; <c>null</c> : rien au ventre.</summary>
     public Town.MealSave? Meal { get; init; }
 
+    /// <summary>Il a acheté un cheval.</summary>
+    public bool Horse { get; init; }
+
     /// <summary>Apparence et nom choisis à la création. Absent des anciennes sauvegardes : <c>null</c>, le héros par défaut.</summary>
     public HeroLook? Look { get; init; }
 
@@ -163,11 +166,6 @@ public sealed record WorldSave
     /// <summary>Marché du village : surplus (positif) ou manque (négatif) par objet.</summary>
     public Dictionary<string, double> Market { get; init; } = new();
 
-    /// <summary>Étal du marchand (<c>null</c> : jamais visité) et jour de son dernier réassort.</summary>
-    public Dictionary<string, int>? MerchantItems { get; init; }
-
-    public int MerchantDay { get; init; } = -1;
-
     /// <summary>Ressources récoltées : dalle « q,r » → temps de jeu où elles repoussent.</summary>
     public Dictionary<string, double> Gathered { get; init; } = new();
 
@@ -196,9 +194,21 @@ public sealed record WorldSave
 
     /// <summary>
     /// Ce qui est propre à chaque village, par identifiant. Absent des anciennes sauvegardes : le premier
-    /// village reprend le marché et l'étal d'avant (<see cref="Market"/>, <see cref="MerchantItems"/>).
+    /// village reprend le marché d'avant (<see cref="Market"/>).
     /// </summary>
     public Dictionary<string, VillageSave> Villages { get; init; } = new();
+
+    /// <summary>Armes reprises à des alphas, pas encore rendues à la guilde ni gardées.</summary>
+    public List<Spoil> Spoils { get; init; } = new();
+
+    /// <summary>Grosses bêtes tuées, pas encore débitées.</summary>
+    public List<Town.Carcass> Carcasses { get; init; } = new();
+
+    /// <summary>Quêtes réglées par d'autres, dont la guilde doit encore parler au héros.</summary>
+    public List<string> Lapsed { get; init; } = new();
+
+    /// <summary>Populations, marchands en route, bandits. Absent des anciennes sauvegardes : <c>null</c>, un monde neuf.</summary>
+    public Living.LivingSave? Living { get; init; }
 
     public int? CampQ { get; init; }
 
@@ -218,10 +228,6 @@ public sealed record VillageSave
     public int Standing { get; init; }
 
     public Dictionary<string, double> Market { get; init; } = new();
-
-    public Dictionary<string, int>? MerchantItems { get; init; }
-
-    public int MerchantDay { get; init; } = -1;
 
     public Town.QuestBoardSave? Board { get; init; }
 

@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "leather_vest"
+Weight = 3.5
 Name = "Plastron de cuir"
 Description = "Souple et solide : chaque coup fait un peu moins mal."
 Icon = ExtResource("art")

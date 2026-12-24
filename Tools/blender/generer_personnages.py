@@ -457,6 +457,47 @@ def extra_storyteller(m, body, s):
     helmet(m, "cuir", "cuivre", candle=False)
 
 
+def extra_carter(m, body, s):
+    """Maude : treize essieux cassés, treize essieux changés. Manteau de route, chapeau à large bord."""
+    skirt(m, body, .52, .12, "ardoise", "moutarde", folds=9, slit=14)
+    shell(m, body, 1.24, 1.88, "ardoise", .020, .85, lambda z: 8 + 24 * max(0, z - 1.55), 0, "moutarde")
+    scarf(m, body, "brique", True, 2)
+    brimmed(m, "cuir", "moutarde", .255)
+    pouch(m, body, 62, "cuir_clair", 1.2)
+    sash(m, body, "cuir_sombre")
+
+
+def extra_packman(m, body, s):
+    """Anselme : long, voûté, et une boutique entière sur le dos."""
+    skirt(m, body, .44, .10, "sauge", "or", folds=10, slit=10)
+    shell(m, body, 1.25, 1.87, "sauge", .018, .8, lambda z: 7 + 26 * max(0, z - 1.55), 0, "or")
+    scarf(m, body, "moutarde", True, 2)
+    for z, r, mat in ((1.42, (.160, .105, .150), "cuir_sombre"), (1.70, (.130, .090, .110), "brique")):
+        m.ball((0, .245, z), r, mat, CHEST, 14, 8)
+        m.strand([Vector((math.sin(a) * (r[0] + .004), .245 - math.cos(a) * (r[1] + .004), z)) for a in [i / 14 * math.tau for i in range(15)]], .010, .006, "cuir_clair", CHEST, None, 5, None, lambda t: 1)
+    pouch(m, body, -58, "cuir", 1.3)
+
+
+def extra_bandit_archer(m, body, s):
+    """Guetteuse : capuche rapiécée, écharpe sur le nez, carquois en travers."""
+    skirt(m, body, .86, .05, "vert_sombre", "cuir_sombre", folds=8, slit=20)
+    shell(m, body, 1.26, 1.86, "cuir", .016, 1, None, 0, "cuir_sombre")
+    hood_up(m, "vert_sombre", True, 1.28, False)
+    sash(m, body, "cuir_sombre", 1.80, 1.28, True, .028)
+    pouch(m, body, 64, "cuir_clair")
+
+
+def extra_bandit_chief(m, body, s):
+    """Le chef : il a gagné sa fourrure contre un ours, et sa plaque d'épaule contre un chevalier."""
+    tassets(m, body, .93, .075, "fourrure", "fourrure_claire", 9)
+    tassets(m, body, 1.02, .085, "acier_sombre", "rouille", 5, .026, .5)
+    shell(m, body, 1.26, 1.84, "cuir_sombre", .020, 1, None, 0, "acier_sombre")
+    fur_collar(m, "fourrure", "fourrure_claire", .285)
+    sash(m, body, "cuir", 1.80, 1.28, True, .030)
+    cloak(m, "bordeaux", .60, "fourrure", width=.26, jag=.10, clasp="acier")
+    pouch(m, body, -60, "cuir", 1.2)
+
+
 # ------------------------------------------------------------------ le héros, à composer par le joueur
 
 # Deux corps ; peau, cheveux, yeux et tenue se recolorent dans le jeu par le nom de leur matière.
@@ -629,6 +670,15 @@ CHARACTERS = {
                     cheveux=("locks", "cheveux_noirs"), iris="iris_brun", anneau="cuivre", traits=dict(nez_largeur=1.35, levres=1.4, sourire=1), extra=extra_waiter),
     "colporteuse": dict(peau="peau_cuivree", femme=True, carrure=1.02, gras=.35, muscle=.5, torse="creme", manches=("creme", "creme", "cuir"), pantalon="cuir_sombre", bottes=("cuir", "cuir_sombre"), tige=.46, ceinture="cuir",
                         cheveux=("ras", "cheveux_gris"), iris="iris_vert", anneau="or", age=.7, traits=dict(nez_largeur=1.15, nez_arete=1.1, sourire=1, pommettes=1.2), extra=extra_peddler),
+    # La route : ceux qui la font vivre, et ceux qui en vivent.
+    "marchande_route": dict(peau="peau_rosee", femme=True, carrure=1.24, gras=.62, muscle=.85, torse="lin", manches=("lin", "lin", "cuir"), manche_courte=.46, pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.52, ceinture="cuir", boucle="cuivre", gants="cuir_sombre",
+                            cheveux=("tresses", "cheveux_roux"), iris="iris_gris", age=.55, traits=dict(nez_largeur=1.25, machoire=1.10, sourcil=1.3, sourire=.8), extra=extra_carter),
+    "marchand_route": dict(peau="peau_brune", carrure=.90, muscle=.1, gras=.04, torse="creme", manches=("creme", "creme", None), ampleur=.014, ourlet="or", pantalon="anthracite", bottes=("cuir", "cuir_clair"), tige=.46, ceinture="cuir_clair",
+                           cheveux=("court", "cheveux_gris"), barbe="bouc", iris="iris_noisette", age=.65, anneau="or", traits=dict(nez_longueur=1.2, nez_arete=1.4, pommettes=1.4, sourcil=1.2, sourire=1), extra=extra_packman),
+    "bandite_archere": dict(peau="peau_ebene", femme=True, carrure=.94, muscle=.55, torse="lin", manches=("lin", "peau_ebene", "cuir_sombre"), manche_courte=.40, pantalon="anthracite", bottes=("cuir_sombre", "cuir"), tige=.56, ceinture="cuir", gants="cuir_sombre", mitaines=True,
+                            cheveux=("ras", "cheveux_noirs"), iris="iris_brun", masque="ardoise", traits=dict(nez_largeur=1.3, ouverture=.80, colere=.8), extra=extra_bandit_archer),
+    "chef_bandits": dict(peau="peau_claire", carrure=1.42, muscle=1.2, gras=.38, torse="cuir_sombre", manches=("peau_claire", "peau_claire", "acier_sombre"), manche_courte=.30, pantalon="anthracite", bottes=("cuir_sombre", "fourrure"), tige=.52, jambieres="acier_sombre", ceinture="cuir", boucle="acier", gants="cuir_sombre",
+                         epaulieres=("acier_sombre", "rouille"), rivet="acier", cheveux=("ras", "cheveux_gris"), barbe="longue", iris="iris_gris", age=.6, traits=dict(machoire=1.15, nez_largeur=1.45, nez_arete=1.7, arcade=1.7, sourcil=1.6, colere=1), extra=extra_bandit_chief),
     "conteur": dict(peau="peau_brune", carrure=.96, muscle=.1, gras=.30, torse="lin", manches=("lin", "lin", None), pantalon="ardoise", bottes=("cuir_sombre", "cuir"), tige=.40, ceinture="cuir",
                     cheveux=("couronne", "cheveux_blancs"), barbe="longue", iris="iris_noisette", age=1, traits=dict(nez_largeur=1.4, nez_longueur=1.1, sourcil=1.6, sourire=.8), extra=extra_storyteller),
     "mineur_roux": dict(peau="peau_claire", carrure=1.08, muscle=.7, gras=.42, torse="lin", manches=("lin", "lin", "cuir"), pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.44, ceinture="cuir_sombre", gants="cuir",

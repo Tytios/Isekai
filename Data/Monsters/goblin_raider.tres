@@ -67,6 +67,7 @@ Max = 1
 [resource]
 script = ExtResource("r9")
 Id = "goblin_raider"
+Clan = "goblins"
 Name = "Gobelin pillard"
 PluralName = "Gobelins pillards"
 Portrait = ExtResource("r10")

@@ -102,7 +102,7 @@ public partial class WorldController
         _atmosphere.Focus = _heroView;
         _atmosphere.SetHour(WorldHour, delta);
         Grid.SetMistColor(_atmosphere.Mood.MistColor);
-        _arenaGrid?.SetMistColor(_atmosphere.Mood.MistColor);
+        _arenaGrid?.SetMistColor(InDen ? new Color(0.012f, 0.014f, 0.024f) : _atmosphere.Mood.MistColor);
         // Une lampe sur une terre inconnue ne trahit pas ce qui s'y trouve.
         foreach (LampView lamp in _worldLamps)
         {

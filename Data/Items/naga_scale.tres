@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "naga_scale"
+Weight = 1.0
 Name = "Écaille de naga"
 Description = "Mouillée, même au soleil."
 Icon = ExtResource("r0")

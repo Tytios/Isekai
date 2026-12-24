@@ -141,6 +141,15 @@ public sealed class Outfit
         return true;
     }
 
+    /// <summary>Décroche un objet partout où il pend (le sac n'en a plus).</summary>
+    public void DetachAll(string itemId)
+    {
+        for (int i = 0; i < _belt.Count; i++)
+        {
+            _belt[i] = _belt[i] == itemId ? null : _belt[i];
+        }
+    }
+
     public void Detach(int index)
     {
         if (index >= 0 && index < _belt.Count)

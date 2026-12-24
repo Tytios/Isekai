@@ -61,6 +61,10 @@ public partial class HallCrowd
 
     public bool IsBrawling => _fight is not null;
 
+    /// <summary>Où en est la bagarre, en clair (sondes).</summary>
+    public string BrawlState => _fight is not { } f ? "personne ne se bat"
+        : $"temps {_talkTime - f.StartedAt:0.0}, étape {f.Next}/{f.Beats.Count}, tournée {f.RoundAt - f.StartedAt:0.0}, assis {string.Join('/', f.Fighters.Select(p => p.Seated))}, service {Service.Pending}";
+
     /// <summary>Ceux qui se battent, debout (sondes).</summary>
     public IReadOnlyList<UnitView> Fighters => _fight?.Fighters.Select(f => f.View).ToList() ?? new List<UnitView>();
 

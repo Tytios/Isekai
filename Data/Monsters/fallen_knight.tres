@@ -60,6 +60,7 @@ Max = 1
 [resource]
 script = ExtResource("r8")
 Id = "fallen_knight"
+Clan = "undead"
 Name = "Chevalier déchu"
 PluralName = "Chevaliers déchus"
 Portrait = ExtResource("r9")

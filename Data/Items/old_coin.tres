@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_item")
 Id = "old_coin"
+Weight = 0.05
 Name = "Pièce ancienne"
 Description = "Une pièce de bronze usée, frappée d'un hexagone. D'un royaume oublié ?"
 Icon = ExtResource("2_icon")

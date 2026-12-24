@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "chitin_plate"
+Weight = 5.0
 Name = "Plaque de chitine"
 Description = "Légère comme du bois, dure comme de l’acier, et elle craque quand on s’assoit dessus."
 Icon = ExtResource("r0")

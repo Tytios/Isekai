@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "venom_gland"
+Weight = 0.4
 Name = "Glande à venin"
 Description = "Tenir le bocal droit. Ne pas goûter. Il y a toujours quelqu’un qui goûte."
 Icon = ExtResource("r0")

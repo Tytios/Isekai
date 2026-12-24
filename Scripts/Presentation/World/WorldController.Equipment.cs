@@ -126,11 +126,13 @@ public partial class WorldController
     /// <summary>Achète une arme au marchand : ses cartes rejoignent la collection.</summary>
     private string? BuyWeapon(string weaponId)
     {
-        if (!_weaponsById.TryGetValue(weaponId, out WeaponResource? weapon) || _loadout.Owned.Contains(weaponId) || !_purse.TrySpend(weapon.BuyPrice))
+        if (!_weaponsById.TryGetValue(weaponId, out WeaponResource? weapon) || _loadout.Owned.Contains(weaponId)
+            || Market.Stock(WeaponGood(weaponId)) < 1 || !_purse.TrySpend(Market.Price(WeaponGood(weaponId), weapon.BuyPrice)))
         {
             return null;
         }
 
+        Market.Bought(WeaponGood(weaponId), 1);
         GainWeapon(weapon);
         Log.Info(LogCategory, $"Arme achetée : {weaponId}.");
         SaveNow();

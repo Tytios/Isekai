@@ -249,7 +249,7 @@ public partial class WorldController
             return;
         }
 
-        if (_time - _pressedAt >= HoldDelay && Grid.PickGround(Camera, GetViewport().GetMousePosition()) is { } point)
+        if (_time - _pressedAt >= HoldDelay && (InDen ? DenPoint(GetViewport().GetMousePosition()) : Grid.PickGround(Camera, GetViewport().GetMousePosition())) is { } point)
         {
             double pressed = _pressedAt;
             _heroRoute.Clear();

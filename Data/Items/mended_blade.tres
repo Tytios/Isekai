@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "mended_blade"
+Weight = 1.6
 Name = "Lame redressée"
 Description = "Presque droite. Il faut fermer un œil, et choisir lequel."
 Icon = ExtResource("art")

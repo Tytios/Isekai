@@ -645,6 +645,30 @@ Les lieux habités ne sont plus une simple interface : on y entre et on s'y prom
 
 - Alpha vaincus, défaites, quêtes finies ou abandonnées, première visite… : c'est noté. Chaque habitant en parle **une fois**, pendant quelques jours, en commençant par le plus marquant. Le barde chante la dernière grande victoire. Répliques : `Data/town_talk.tres`.
 
+### 11.4 Un monde qui se règle seul (24/12/2026, demandé par l'auteur, réalisé)
+
+Le monde avance par quarts de journée, que le héros regarde ou non. Tout est dans `Source/Isekai.Simulation/Living/` ; les réglages sont dans `Data/living_world.tres`.
+
+- **Populations** : chaque territoire se peuple tout seul, jusqu'à deux fois ce qu'il nourrit. Trop nombreux, les monstres sortent et attaquent le voisin. Ni les aventuriers ni les autres monstres ne descendent sous **deux survivants**. Le héros, lui, peut tuer le dernier : deux nouveaux venus reprennent alors le territoire un ou deux jours plus tard. Les grands solitaires reviennent seuls, plus lentement.
+- **Alphas** : un par territoire. Le devient celui qui bat une espèce de plus haut niveau, ou un groupe d'aventuriers. Dans ce second cas il porte **une arme des vaincus**, visible sur lui : en l'abattant, on la récupère, et au comptoir de la guilde on choisit de la garder ou de la rendre. Un alpha tombe avec les siens quand ils perdent une querelle, sauf s'il porte une arme : elle attend quelqu'un.
+- **Marché** : chaque village a ses stocks et ses prix. Artisans et habitants consomment, les aventuriers vendent leur butin et achètent du matériel, les marchands ambulants transportent. Un prix bouge à chaque pièce achetée ou vendue, et l'écart entre achat et vente empêche de gagner de l'argent sur place.
+- **Annonces nées du monde** : trop de monstres, alpha, pénurie d'un artisan, bandits, escorte. Seules les six plus graves sont au tableau, deux au plus de la même sorte. Le reste se raconte à la taverne ou au comptoir. Rien ne surgit en exploration.
+- **Le contrôle global** : si le héros ne prend pas une annonce, d'autres s'en chargent au bout d'un jour. Plus le monde penche, plus il part de groupes. Ils peuvent échouer, et parfois ne pas revenir.
+- **Mesurer** : `--balance=world` fait vivre le monde 400 jours sans personne. Mesure du 24/12/2026 : environ 200 monstres du début à la fin, une dizaine d'alphas pour 59 territoires, prix moyen entre ×1,05 et ×1,14 du prix normal.
+- **Plus tard** : guilde marchande.
+
+### 11.5 Marchands ambulants, bandits et escortes (24/12/2026, demandé par l'auteur, réalisé)
+
+- **Maude Treize-Essieux et Anselme** vont d'un village à l'autre en carriole. On peut les arrêter, acheter, vendre et demander où tel objet se vend bien.
+- **Bandits** : un repaire s'installe parfois près de la route. Il grossit, attaque les carrioles et entasse ce qu'il vole. Il se visite : salles, sentinelles, chef, coffre. Le vider rend la route sûre pour un temps.
+- **Escorte** (rang moyen) : à cheval, on suit la carriole ; sans monture, on peut monter à côté du marchand. S'éloigner donne d'abord un avertissement, puis un délai pour revenir, puis l'échec.
+
+### 11.6 Poids, dépeçage et montures (24/12/2026, demandé par l'auteur, réalisé)
+
+- **Poids** : 30 kg, plus 1,5 kg par niveau. Au-delà de 70 % on ralentit, au-delà de 120 % on ne sprinte plus, au double on ne bouge plus. On peut toujours poser des choses.
+- **Dépeçage** : une grosse bête laisse une carcasse. On la débite sur place en quartiers de 15 kg, puis la guilde les démantèle finement, au choix pour garder ou vendre, contre 20 %. Au niveau 3 du métier, on le fait seul.
+- **Cheval** : il s'achète à l'écurie, porte 60 kg dans ses sacoches, marche plus vite et sprinte plus longtemps. Touche H pour monter ou descendre.
+
 ## 12. Multijoueur et monde persistant
 
 **24/12/2026, décision de l'auteur** : « À DEUX » est grisé dans l'accueil, il reviendra. Tout nouveau système se code prêt pour le réseau (hasard à graine, état sauvegardé, règles dans la simulation).

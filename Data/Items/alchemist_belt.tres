@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "alchemist_belt"
+Weight = 1.2
 Name = "Ceinture d'alchimiste"
 Description = "Trois fioles bien calées, prêtes à servir."
 Icon = ExtResource("art")

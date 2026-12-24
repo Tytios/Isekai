@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("script")
 Id = "bandage"
+Weight = 0.1
 Name = "Bandage"
 Description = "Une bande propre. Rend 6 PV, en combat comme en chemin."
 Icon = ExtResource("art")

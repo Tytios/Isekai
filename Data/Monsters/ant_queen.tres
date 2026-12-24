@@ -52,6 +52,8 @@ Max = 1
 [resource]
 script = ExtResource("r6")
 Id = "ant_queen"
+Clan = "ants"
+CarcassKilos = 480.0
 Name = "Reine fourmi"
 PluralName = "Reines fourmis"
 Portrait = ExtResource("r7")

@@ -355,6 +355,9 @@ public enum TownInteractionKind
 
     /// <summary>Se mêler d'une bagarre.</summary>
     Brawl,
+
+    /// <summary>Voir les chevaux.</summary>
+    Stable,
 }
 
 /// <summary>Un point d'interaction : « E : lire le tableau de la guilde ».</summary>

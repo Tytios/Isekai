@@ -53,6 +53,21 @@ script = ExtResource("DeedLinesResource")
 Kind = 9
 Lines = PackedStringArray("{sujet}. J’ai arrêté le balai quand on me l’a dit. Je ne l’ai pas repris depuis.", "« {sujet} ». Abattu. Par toi, {quand}. Tu te rends compte, au moins ? Non. Ça se voit. C’est mieux comme ça.", "« {sujet} » : on va en parler pendant dix ans. Va dormir avant que ça commence.")
 
+[sub_resource type="Resource" id="dClearedLair"]
+script = ExtResource("DeedLinesResource")
+Kind = 10
+Lines = PackedStringArray("{sujet} : vidé, {quand}. J’ai laissé ma porte ouverte toute la nuit. Pour voir. Personne.", "Mon beau-frère les ravitaillait, {sujet}. Enfin, il ne le savait pas. Enfin, c’est ce qu’il dit.")
+
+[sub_resource type="Resource" id="dSpoilReturned"]
+script = ExtResource("DeedLinesResource")
+Kind = 11
+Lines = PackedStringArray("Tu as rapporté l’arme de {sujet}. Tu pouvais la garder. Tout le monde aurait compris. C’est pour ça qu’on en parle.", "{sujet} ne buvaient plus ici, forcément. Leur arme est au-dessus du comptoir, maintenant. Merci.")
+
+[sub_resource type="Resource" id="dEscorted"]
+script = ExtResource("DeedLinesResource")
+Kind = 12
+Lines = PackedStringArray("{sujet} raconte ton voyage à tout l’étal. Dans sa version, il y a quarante bandits.", "Grâce à toi, il y a de quoi remplir les rayons. {sujet} a même baissé un prix. Un seul. On l’a encadré.")
+
 [resource]
 script = ExtResource("script")
 Ruin = PackedStringArray("« Les vieilles pierres, {lieu}. Personne n’y est entré depuis longtemps. Enfin, personne n’en est ressorti pour le dire. »", "« Il y a des ruines, {lieu}. Mon cousin y a laissé son chapeau. Il n’est pas allé le chercher. »", "« {lieu}, sous les ronces : des murs. Et derrière, quelque chose qui brille quand le soleil est bas. »")
@@ -60,7 +75,7 @@ Monster = PackedStringArray("« {nom}, qu’on l’appelle. {lieu}. Niveau {nive
 Party = PackedStringArray("« {nom} ne sont pas rentrés. On les a vus {lieu}, assis par terre. Assis, c’est mauvais signe. »", "« Tu as un bandage ? {nom}, {lieu}. Ils disaient que ça allait. Ils le disaient trop. »")
 News = PackedStringArray("« {nouvelle} Je le tiens d’un marchand, alors enlève la moitié. »", "« Tu n’es pas au courant ? {nouvelle} »", "« {nouvelle} Voilà. Maintenant tu en sais autant que moi, et j’ai soif. »")
 Nothing = PackedStringArray("« Rien de neuf. Garde tes pièces, va. On ne vend pas du vent. »", "« On t’a déjà tout dit. Reviens quand il se sera passé quelque chose. »")
-Deeds = [SubResource("dQuestDone"), SubResource("dQuestDropped"), SubResource("dRuinSearched"), SubResource("dFirstVisit"), SubResource("dWonBrawl"), SubResource("dFell"), SubResource("dHelpedParty"), SubResource("dSlewAlpha"), SubResource("dSlewVeteran"), SubResource("dSlewBoss")]
+Deeds = [SubResource("dQuestDone"), SubResource("dQuestDropped"), SubResource("dRuinSearched"), SubResource("dFirstVisit"), SubResource("dWonBrawl"), SubResource("dFell"), SubResource("dHelpedParty"), SubResource("dSlewAlpha"), SubResource("dSlewVeteran"), SubResource("dSlewBoss"), SubResource("dClearedLair"), SubResource("dSpoilReturned"), SubResource("dEscorted")]
 Verses = PackedStringArray("♪ {sujet} avait des dents, il n’a plus que des regrets… ♪", "♪ Et le petit est revenu, {sujet} n’est pas revenu… ♪", "♪ Versez pour {sujet}, qui dort sous la fougère… ♪", "♪ Il était grand, il était laid, {sujet} qu’on l’appelait… ♪")
 Ballads = PackedStringArray("« {sujet} tenait la vallée, et la vallée se taisait.
 Un gamin prit le sentier que personne ne prenait.

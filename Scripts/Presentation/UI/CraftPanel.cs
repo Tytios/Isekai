@@ -92,6 +92,7 @@ public partial class CraftPanel : VBoxContainer
             AddChild(ItemText.Muted(_profession switch
             {
                 Profession.Woodcutter => "Métier de récolte. Le bois mort se ramasse au pied des arbres ; il sert au sculpteur et au forgeron.",
+                Profession.Butcher => "Métier de chasse. Les grosses bêtes se débitent là où elles tombent ; la guilde démantèle les quartiers et garde un cinquième. Au niveau 3, tu commences à t'en passer.",
                 Profession.Miner => "Métier de récolte. Les filons affleurent contre les rochers et les collines. Un mineur averti y distingue la pierre de lune.",
                 _ => "Métier de récolte. Au début, tu ne reconnais que l'herbe vitale. Cueille même ce que tu ne connais pas : c'est ainsi que l'on apprend. Niveau 2 : racine amère. Niveau 3 : fleur de brume.",
             }));

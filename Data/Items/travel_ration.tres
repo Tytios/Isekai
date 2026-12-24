@@ -7,6 +7,7 @@
 script = ExtResource("1_item")
 Icon = ExtResource("9_art")
 Id = "travel_ration"
+Weight = 0.6
 Name = "Ration de voyage"
 Description = "Pain noir, fromage sec et viande fumée. Rend 10 d'endurance."
 Price = 2

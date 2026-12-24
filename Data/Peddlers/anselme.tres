@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PeddlerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/PeddlerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/marchand_route.glb" id="marchand_route_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("marchand_route_glb")
+Scale = 0.73
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Idle_Calm"
+WalkAnimation = "Gait_Stroll"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.26
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.3
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Thinking")
+
+[resource]
+script = ExtResource("script")
+Id = "anselme"
+Name = "Anselme Porte-Balle"
+Visual = SubResource("visual")
+Greetings = PackedStringArray("« Ah ! Un être humain ! Vous êtes bien un être humain ? Alors regardez-moi ces marchandises. »", "« Tout est d’occasion, sauf la peur, qui est toute neuve. »", "« Prenez votre temps. Enfin, pas trop : j’ai entendu une branche. »")
+Chatter = PackedStringArray("« Ça, c’est un oiseau. Rassurez-moi : c’est un oiseau ? »", "« Ma mère voulait que je sois notaire. Les notaires meurent dans leur lit. »", "« Je compte les arbres, ça m’occupe. J’en suis à beaucoup. »", "« Vous savez ce qui me fait tenir ? Les marges. Et une petite flasque, dans la botte. »", "« Quand j’aurai assez, j’ouvre une boutique. Avec une porte. Et un verrou. Deux verrous. »")
+Farewell = "« Vivant ! Je suis vivant ! Prenez, prenez, avant que je redevienne moi-même. »"

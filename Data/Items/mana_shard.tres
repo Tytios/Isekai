@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "mana_shard"
+Weight = 0.1
 Name = "Éclat de mana"
 Description = "Un grain de lumière resté dans la bête. Presque rien, mais la guilde le rachète."
 Icon = ExtResource("r0")

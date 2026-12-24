@@ -7,6 +7,7 @@
 script = ExtResource("1_item")
 Icon = ExtResource("9_art")
 Id = "alpha_mane"
+Weight = 2.0
 Name = "Crinière d'alpha"
 Description = "Une épaisse crinière noire, trophée du maître de la meute. Les marchands la paient cher."
 Price = 20

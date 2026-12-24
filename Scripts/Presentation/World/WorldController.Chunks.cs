@@ -49,7 +49,7 @@ public partial class WorldController
         }
 
         Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || c.DistanceTo(HexCoord.Zero) <= 1 || VillageCells().Contains(c), TrainingFloor());
-        _wildSpecies.AddRange(Species.Where(m => m.Visual is not null).OrderBy(m => m.Id, System.StringComparer.Ordinal));
+        _wildSpecies.AddRange(Species.Except(Outlaws).Where(m => m.Visual is not null).OrderBy(m => m.Id, System.StringComparer.Ordinal));
     }
 
     /// <summary>Chemins de terre : du départ au camp, au village, et du village vers les terres sauvages.</summary>
@@ -86,7 +86,9 @@ public partial class WorldController
     /// fait rien tant que le héros reste dans le même chunk.
     /// </summary>
     /// <returns>Vrai si des chunks ont changé (le brouillard est alors à redessiner).</returns>
-    private bool RefreshChunks(bool force = false)
+    /// <param name="force">Même si le héros n'a pas changé de chunk.</param>
+    /// <param name="later">Au chargement : reçoit les chunks à planter, un par image, au lieu de les planter ici.</param>
+    private bool RefreshChunks(bool force = false, List<ChunkCoord>? later = null)
     {
         var chunk = ChunkCoord.Of(_heroCell, ChunkSize);
         // Partie à deux : l'hôte garde aussi chargés les chunks autour du héros de l'invité.
@@ -110,44 +112,27 @@ public partial class WorldController
                 _activeLairs.Remove(lair);
             }
 
-            // Les monstres des repaires générés partent avec leur chunk (ils reviendront au rechargement).
-            foreach (WorldMonster monster in _monsters.Where(m => !m.Busy && _lairBonus.ContainsKey(m.Home) && ChunkCoord.Of(m.Home, ChunkSize) == gone).ToList())
+            // Les monstres partent avec leur chunk ; leur population, elle, continue de vivre.
+            foreach (WorldMonster monster in _monsters.Where(m => !m.Busy && m.Herd is { } herd && ChunkCoord.Of(herd.Land.Cell, ChunkSize) == gone).ToList())
             {
                 _monsters.Remove(monster);
                 monster.View.QueueFree();
             }
         }
 
-        foreach (ChunkCoord fresh in added)
+        if (later is not null)
         {
-            Grid.AddChunk(ChunkName(fresh), fresh.Cells(ChunkSize));
-            GrowChunk(fresh);
-            foreach (GeneratedLair lair in _world.LairsIn(fresh, _wildSpecies.Count))
+            later.AddRange(added);
+        }
+        else
+        {
+            foreach (ChunkCoord fresh in added)
             {
-                // Les espèces redoutables ne vivent que loin du point de départ.
-                int distance = lair.Cell.DistanceTo(HexCoord.Zero);
-                List<MonsterResource> locals = _wildSpecies.Where(m => m.WildDistance <= distance).ToList();
-                if (locals.Count == 0)
-                {
-                    continue;
-                }
-
-                MonsterResource data = locals[lair.Species % locals.Count];
-                Populate(data, lair.Cell, lair.LevelBonus);
-                MonsterResource companion = data.Companion as MonsterResource ?? data;
-                if (data.CompanionCount > 0)
-                {
-                    // Toujours dans le même chunk : ils arrivent et repartent ensemble.
-                    foreach (HexCoord cell in HexCoord.Range(lair.Cell, 1)
-                        .Where(c => c != lair.Cell && ChunkCoord.Of(c, ChunkSize) == fresh && IsLand(c) && !_activeLairs.ContainsKey(c))
-                        .Take(data.CompanionCount))
-                    {
-                        Populate(companion, cell, lair.LevelBonus);
-                    }
-                }
+                PlantChunk(fresh);
             }
         }
 
+        ShowHerds();
         Core.Log.Info(LogCategory, $"Chunks : +{added.Count} −{removed.Count} autour du chunk ({chunk.X}, {chunk.Y}), {_monsters.Count} monstres.");
         if (!heroMoved && !force)
         {
@@ -158,92 +143,54 @@ public partial class WorldController
         return true;
     }
 
-    /// <summary>Peuple un repaire sauvage, sauf s'il l'est déjà ou si le héros vient de le vider.</summary>
-    private void Populate(MonsterResource data, HexCoord cell, int levelBonus)
+    private void PlantChunk(ChunkCoord fresh)
     {
-        _lairBonus[cell] = levelBonus;
-        _activeLairs[cell] = data;
-        if (cell == _heroCell || _monsters.Any(m => m.Home == cell) || _monsterRespawns.Any(r => r.Home == cell))
+        Grid.AddChunk(ChunkName(fresh), fresh.Cells(ChunkSize));
+        GrowChunk(fresh);
+        foreach ((HexCoord cell, MonsterResource data, int bonus) in WildLairs(fresh))
         {
-            return;
+            _lairBonus[cell] = bonus;
+            _activeLairs[cell] = data;
         }
 
-        // Vidé par le héros (avant une sauvegarde) : il se repeuplera plus tard.
-        if (_defeatedSpawns.Contains(Isekai.Simulation.Saves.SaveCodec.SpawnKey(data.Id, cell)))
+        SettleChunk(fresh);
+    }
+
+    /// <summary>Repaires sauvages d'un chunk, chargé ou non : toujours les mêmes pour une graine de monde.</summary>
+    private List<(HexCoord Cell, MonsterResource Data, int Bonus)> WildLairs(ChunkCoord chunk)
+    {
+        var found = new List<(HexCoord Cell, MonsterResource Data, int Bonus)>();
+        foreach (GeneratedLair lair in _world.LairsIn(chunk, _wildSpecies.Count))
         {
-            _monsterRespawns.Add((data, cell, _time + System.Math.Max(0, HeroKillRespawnDelay - _catchUpSeconds)));
+            // Les espèces redoutables ne vivent que loin du point de départ.
+            int distance = lair.Cell.DistanceTo(HexCoord.Zero);
+            List<MonsterResource> locals = _wildSpecies.Where(m => m.WildDistance <= distance).ToList();
+            if (locals.Count == 0)
+            {
+                continue;
+            }
+
+            MonsterResource data = locals[lair.Species % locals.Count];
+            found.Add((lair.Cell, data, lair.LevelBonus));
+            MonsterResource companion = data.Companion as MonsterResource ?? data;
+            // Toujours dans le même chunk : ils arrivent et repartent ensemble.
+            found.AddRange(HexCoord.Range(lair.Cell, 1)
+                .Where(c => c != lair.Cell && ChunkCoord.Of(c, ChunkSize) == chunk && IsLand(c) && found.All(f => f.Cell != c))
+                .Take(data.CompanionCount)
+                .Select(c => (c, companion, lair.LevelBonus))
+                .ToList());
         }
-        else
-        {
-            SpawnMonster(data, cell);
-        }
+
+        return found;
     }
 
     /// <summary>Toutes les espèces connues : le bestiaire du catalogue et celles placées à la main.</summary>
     private IEnumerable<MonsterResource> Species
-        => Catalog.Monsters.Concat(Spawns.Select(s => s.Monster).OfType<MonsterResource>()).Distinct();
+        => Catalog.Monsters.Concat(Spawns.Select(s => s.Monster).OfType<MonsterResource>()).Concat(Outlaws).Distinct();
+
+    /// <summary>Les bandits : des gens, donc sans territoire ni petits.</summary>
+    private IEnumerable<MonsterResource> Outlaws
+        => new[] { Catalog.Living?.Thug, Catalog.Living?.Archer, Catalog.Living?.Chief }.OfType<MonsterResource>();
 
     private static string ChunkName(ChunkCoord chunk) => $"Chunk_{chunk.X}_{chunk.Y}".Replace('-', 'm');
-
-    /// <summary>Espèce du repaire : celle d'origine, ou celle vers laquelle son vétéran a évolué.</summary>
-    private MonsterResource LairSpecies(MonsterResource data, HexCoord home)
-    {
-        string? evolved = _veterans.Of(LairKey(home))?.EvolvedInto;
-        return evolved is null ? data : Species.FirstOrDefault(m => m.Id == evolved) ?? data;
-    }
-
-    private static string LairKey(HexCoord home) => $"{home.Q},{home.R}";
-
-    /// <summary>Niveaux et nom d'un monstre qui (ré)apparaît à son repaire.</summary>
-    private (int Bonus, string Name) LairIdentity(MonsterResource data, HexCoord home)
-    {
-        VeteranRecord? record = _veterans.Of(LairKey(home));
-        int bonus = _lairBonus.GetValueOrDefault(home) + (record?.Levels ?? 0);
-        string title = Veterans.Title(record);
-        return (bonus, title.Length == 0 ? data.Name : $"{data.Name} {title}");
-    }
-
-    /// <summary>
-    /// Le monstre a gagné contre le héros ou un groupe : il gagne des niveaux et un titre. S'il
-    /// évolue, il retourne à son repaire et en revient transformé peu après.
-    /// </summary>
-    private void PromoteVeteran(WorldMonster monster, string victim, bool victimIsHero)
-    {
-        (VeteranRecord record, bool evolved) = _veterans.RecordVictory(monster.LairKey, victim, victimIsHero, monster.Data.EvolvesInto?.Id);
-        (int bonus, string name) = LairIdentity(monster.Data, monster.Home);
-        string before = monster.DisplayName;
-        if (evolved)
-        {
-            _monsters.Remove(monster);
-            BuryView(monster.View);
-            _monsterRespawns.Add((monster.Data, monster.Home, _time + 20));
-            string next = monster.Data.EvolvesInto?.Name ?? "?";
-            Core.Log.Info(LogCategory, $"{before} évolue en {next} ({record.Victories} victoires).");
-            if (victimIsHero)
-            {
-                Hud.Flash("UN MONSTRE ÉVOLUE", $"{before} t'a vaincu… et se transforme en {next}.", 3.0);
-            }
-            else
-            {
-                _rumors.Spread($"{before} a eu raison de {victim}. Depuis, ce n'est plus la même bête : on parle de {next}.");
-            }
-
-            return;
-        }
-
-        int gained = bonus - monster.LevelBonus;
-        monster.LevelBonus = bonus;
-        monster.Hp = System.Math.Min(monster.MaxHp, monster.Hp + gained * 3);
-        monster.DisplayName = name;
-        Core.Log.Info(LogCategory, $"{before} devient {name} (niveau {monster.Level}).");
-        if (!victimIsHero)
-        {
-            _rumors.Spread($"{victim} est tombé face à {name}. Niveau {monster.Level}, maintenant. Ça lui a donné de l'appétit.");
-        }
-    }
-
-    /// <summary>Le monstre est mort sous les coups du héros ou d'aventuriers : sa lignée s'éteint.</summary>
-    /// <returns>Le message à afficher si c'était un vétéran, sinon une chaîne vide.</returns>
-    private string SlayVeteran(WorldMonster monster)
-        => _veterans.Slain(monster.LairKey) is { } record ? $"{monster.DisplayName} est tombé ({record.Victories} victoire(s) à son actif)." : string.Empty;
 }

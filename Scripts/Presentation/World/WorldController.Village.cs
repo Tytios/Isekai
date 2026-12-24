@@ -77,6 +77,23 @@ public partial class WorldController : IVillageHost
 
     string? IVillageHost.Learn(string trainingId) => Learn(trainingId);
 
+    string IVillageHost.GoalOf(QuestDefinition quest) => quest.Kind switch
+    {
+        QuestKind.Hunt => $"Chasse : {MonsterDisplayName(quest.TargetId)}",
+        QuestKind.Gather => $"Rapporter : {ItemName(quest.TargetId)}",
+        _ => TargetText(quest),
+    };
+
+    /// <summary>Ce qui est écrit sur le papier, sous le texte.</summary>
+    private string TargetText(QuestDefinition quest) => quest.Kind switch
+    {
+        QuestKind.Hunt => $"{quest.Count} × {MonsterDisplayName(quest.TargetId)}",
+        QuestKind.Gather => $"{quest.Count} × {ItemName(quest.TargetId)}",
+        QuestKind.Alpha => $"L'alpha : {_living?.Wilds.Of(quest.TargetId)?.Land.Name ?? "disparu"}",
+        QuestKind.Raid => "Le chef des bandits",
+        _ => $"{(_living?.JourneyFor(quest.TargetId) is { } trip ? _living.PeddlerOf(trip)?.Name : null) ?? "Le marchand"}, à bon port",
+    };
+
     string IVillageHost.MonsterName(string monsterId)
         => Species.FirstOrDefault(m => m.Id == monsterId)?.Name ?? monsterId;
 

@@ -7,6 +7,7 @@
 script = ExtResource("1_item")
 Icon = ExtResource("9_art")
 Id = "camp_kit"
+Weight = 7.0
 Name = "Kit de campement"
 Description = "Toile, piquets et pierre à feu. Établit un campement à côté de toi, en pleine nature : tu pourras t'y reposer et y composer ton deck."
 Price = 12

@@ -25,6 +25,10 @@ public partial class CatalogResource : Resource
     [Export]
     public Godot.Collections.Array<GatherNodeResource> Gathering { get; set; } = new();
 
+    /// <summary>Le monde vivant : populations, marchands, bandits.</summary>
+    [Export]
+    public LivingWorldResource? Living { get; set; }
+
     /// <summary>Gestes vus à la première personne (forge, pansement).</summary>
     [Export]
     public GesturesResource? Gestures { get; set; }

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PeddlerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/PeddlerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/marchande_route.glb" id="marchande_route_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("marchande_route_glb")
+Scale = 0.72
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Idle_Hips"
+WalkAnimation = "Gait_Stroll"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.26
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.3
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Thinking")
+
+[resource]
+script = ExtResource("script")
+Id = "maude"
+Name = "Maude Treize-Essieux"
+Visual = SubResource("visual")
+Greetings = PackedStringArray("« Tu tombes bien, la jument voulait souffler. Regarde, touche, mais ne touche pas trop. »", "« Si c’est pour me voler, il y a déjà la queue. Si c’est pour acheter, avance. »", "« Je vends sur le bord du chemin ce que les autres vendent sous un toit. Le toit, tu le paies. »")
+Chatter = PackedStringArray("« Treize essieux, oui. Cassés. Pas en même temps, sinon je m’appellerais autrement. »", "« Écoute la roue de gauche. Quand elle se tait, c’est qu’il y a quelqu’un. »", "« Là-bas on creuse, ici on cultive. Et entre les deux, il y a moi, et mes reins. »", "« Mon premier voyage, j’avais une brouette et une poule. La poule s’est mieux débrouillée. »", "« Le sel vaut plus que l’or, tu sais. Personne n’a jamais conservé un jambon dans l’or. »")
+Farewell = "« Et voilà. Tout le monde a ses deux oreilles, même la jument. Tiens, c’est mérité. »"

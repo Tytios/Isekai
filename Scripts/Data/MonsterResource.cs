@@ -122,6 +122,10 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.Range, "0,60")]
     public int WildDistance { get; set; }
 
+    /// <summary>Espèces qui vivent ensemble : un clan ne se dispute pas son propre territoire (vide : aucun).</summary>
+    [Export]
+    public string Clan { get; set; } = string.Empty;
+
     /// <summary>Espèce qui partage son repaire (les gobelins autour de leur chef).</summary>
     [Export]
     public Resource? Companion { get; set; }
@@ -137,6 +141,10 @@ public partial class MonsterResource : Resource
     /// <summary>Chance d'obtenir la carte (0,05 = 5 %) : très rare.</summary>
     [Export(PropertyHint.Range, "0,1,0.01")]
     public float SkillDropChance { get; set; } = 0.05f;
+
+    /// <summary>Poids de la bête, en kilos (0 : on ne la débite pas).</summary>
+    [Export(PropertyHint.Range, "0,2000")]
+    public float CarcassKilos { get; set; }
 
     /// <summary>Objets laissés par le monstre tué (peau, croc, gelée…), tirés chacun à part.</summary>
     [Export]

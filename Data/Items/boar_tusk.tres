@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "boar_tusk"
+Weight = 0.4
 Name = "Défense de sanglier"
 Description = "Une paire de défenses jaunies. Le manche d'une bonne dague."
 Icon = ExtResource("r0")

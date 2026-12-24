@@ -1,0 +1,475 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Isekai.Core;
+using Isekai.Data;
+using Isekai.Simulation.Common;
+using Isekai.Simulation.Hex;
+using Isekai.Simulation.Living;
+using Isekai.Simulation.Progression;
+using Isekai.Simulation.Town;
+using Isekai.Simulation.World;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>
+/// Le monde vivant (demande de l'auteur du 24/12/2026), tel qu'on le voit : les populations proches du héros
+/// deviennent des monstres, les ennuis deviennent des papiers à la guilde. Tout ce qui se décide est dans
+/// <see cref="LivingWorld"/> ; ce fichier ne fait que montrer, et rapporter ce que fait le héros.
+/// </summary>
+public partial class WorldController
+{
+    /// <summary>Chunks suivis autour du départ et de chaque village, chargés ou non.</summary>
+    private const int RegionChunks = 2;
+
+    /// <summary>Écart entre deux membres d'une même population : deux bêtes collées s'engagent ensemble.</summary>
+    private const int HerdSpacing = 2;
+
+    /// <summary>Taille d'un alpha, par rapport aux siens.</summary>
+    private const float HerdAlphaScale = 1.18f;
+
+    private LivingWorld? _living;
+    private Simulation.Living.LivingSave? _livingSave;
+    private double _nextLivingAt;
+    private int _reviewedStep = -1;
+
+    /// <summary>Armes reprises à des alphas : à rendre à la guilde, ou à garder.</summary>
+    private readonly List<Spoil> _spoils = new();
+
+    /// <summary>Quêtes que le monde a réglées sans le héros, à lui dire au comptoir.</summary>
+    private readonly List<string> _lapsed = new();
+
+    private int LivingStep => (int)System.Math.Floor(PlaySeconds / LivingWorld.StepSeconds);
+
+    private double WorldDay => PlaySeconds / DayClock.DayLengthSeconds;
+
+    // ───────────────────────────── Mise en place ─────────────────────────────
+
+    /// <summary>Le monde reprend là où il en était, et rattrape l'absence du joueur.</summary>
+    private void WakeWorld()
+    {
+        if (IsGuest || Catalog.Living is not { } data)
+        {
+            return;
+        }
+
+        List<Good> goods = _itemsById.Values.Where(i => i.Price > 0 || i.BuyPrice > 0).Select(i => ToGood(i, data)).ToList();
+        goods.AddRange(_weaponsById.Values.Where(w => w.BuyPrice > 0).Select(w => new Good(WeaponGood(w.Id), w.Name, w.BuyPrice, Gear: true)));
+        _living = new LivingWorld(Seed, data.ToRules(), _veterans, _settlements.Select(ToTownship), goods, data.Peddlers.Select(p => p.ToPeddler()).ToList(), _livingSave)
+        {
+            RoadLength = (from, to) => Flat2(Grid.CellToWorld(_settlements[from].Cell) - Grid.CellToWorld(_settlements[to].Cell)).Length(),
+            Hideout = FindHideout,
+            LootOf = LootOf,
+            // Une arme de maître ne se perd pas chez les gobelins : seulement celles qu'on voit chez les marchands.
+            Weapons = _weaponsById.Values.Where(w => w.BuyPrice > 0 && w.Look?.Model is not null).OrderBy(w => w.Id, System.StringComparer.Ordinal).Select(w => w.Id).ToList(),
+            IsNear = herd => !InHamlet && _combat is null && _map.Contains(herd.Land.Cell),
+        };
+        _livingSave = null;
+
+        foreach (ChunkCoord chunk in _settlements.Select(s => s.Cell).Append(HexCoord.Zero).SelectMany(c => ChunkCoord.Of(c, ChunkSize).Around(RegionChunks)).Concat(_world.Loaded).Distinct().ToList())
+        {
+            SettleChunk(chunk);
+        }
+
+        LiveOn();
+        ShowHerds();
+        Log.Info(LogCategory, $"Monde vivant : {_living.Wilds.Herds.Count} populations, {_living.Wilds.Herds.Sum(h => h.Population)} monstres, {_living.Journeys.Count} marchand(s), {(_living.Camp is null ? "pas de bandits" : $"bandits en {_living.Camp.Cell}")}.");
+    }
+
+    private static Good ToGood(ItemResource item, LivingWorldResource data)
+    {
+        bool gear = item.Gear != GearKind.None || item.CombatCard is not null || item.EstablishesCamp;
+        return new Good(item.Id, item.Name, System.Math.Max(1, item.Price), Freight: !gear && item.Price > 0 && item.Price <= data.DearestFreight && !item.TeachesRecipe, gear);
+    }
+
+    private static Township ToTownship(Settlement s) => new(
+        new TownPlan(s.Data.Id, s.Data.Name, s.Cell, s.Data.Flows.ToDictionary(f => f.Key, f => (double)f.Value), s.Data.Workshops.Select(w => w.ToWorkshop()).ToList()),
+        s.Market);
+
+    private IEnumerable<(string Item, int Count)> LootOf(string species, IRandom random)
+        => (Species.FirstOrDefault(m => m.Id == species)?.Loot ?? new Godot.Collections.Array<LootEntryResource>())
+            .Where(l => l.Item is { Price: > 0 } && random.Next(0, 100) < l.Chance * 100)
+            .Select(l => (l.Item!.Id, System.Math.Max(1, l.Min)));
+
+    /// <summary>Déclare les territoires d'un chunk : une espèce et tous ses repaires d'ici.</summary>
+    private void SettleChunk(ChunkCoord chunk)
+    {
+        if (_living is null)
+        {
+            return;
+        }
+
+        IEnumerable<(HexCoord Cell, MonsterResource Data, int Bonus)> placed = Spawns
+            .Where(s => s.Monster is not null)
+            .Select(s => (Cell: new HexCoord(s.Cell.X, s.Cell.Y), Data: s.Monster!, Bonus: 0))
+            .Where(s => ChunkCoord.Of(s.Cell, ChunkSize) == chunk && IsLand(s.Cell));
+        foreach (IGrouping<MonsterResource, (HexCoord Cell, MonsterResource Data, int Bonus)> kin in placed.Concat(WildLairs(chunk)).GroupBy(l => l.Data))
+        {
+            List<HexCoord> cells = kin.Select(l => l.Cell).OrderBy(c => c.Q).ThenBy(c => c.R).ToList();
+            MonsterResource data = kin.Key;
+            string id = Territory.IdOf(data.Id, cells[0]);
+            _lairsOf[id] = (data, cells);
+            _living.Wilds.Settle(new Territory(id, data.Id, data.Name, data.Plural, cells[0], data.Level + kin.Max(l => l.Bonus), cells.Count, data.IsBoss || data.TerritoryRadius > 0));
+        }
+    }
+
+    /// <summary>Espèce et repaires de chaque territoire.</summary>
+    private readonly Dictionary<string, (MonsterResource Data, List<HexCoord> Lairs)> _lairsOf = new();
+
+    // ───────────────────────────── Le temps passe ─────────────────────────────
+
+    private void ThinkDirector()
+    {
+        if (IsGuest || _living is null || _time < _nextLivingAt)
+        {
+            return;
+        }
+
+        _nextLivingAt = _time + 1.0;
+        LiveOn();
+        if (!InHamlet)
+        {
+            ShowHerds();
+            FormParty();
+        }
+    }
+
+    /// <summary>Annonces auxquelles personne d'autre ne touche : celles du héros, et des groupes déjà partis.</summary>
+    private HashSet<string> HeldQuests() => _guild.ActiveQuests.Select(q => q.Id).Concat(_fates.Away.Select(e => e.QuestId)).ToHashSet();
+
+    private void LiveOn()
+    {
+        if (_living is not { } living)
+        {
+            return;
+        }
+
+        int before = living.LastStep;
+        foreach (WorldNews news in living.Advance(PlaySeconds, HeldQuests()))
+        {
+            Log.Info(LogCategory, $"Nouvelle du pays : {news.Text}");
+            _rumors.Spread(news.Text);
+        }
+
+        if (living.LastStep != before)
+        {
+            SendRaiders();
+        }
+
+        // Pas pendant qu'on lit le tableau : les papiers ne changent pas sous les yeux.
+        if (_reviewedStep != LivingStep && Hall?.Board.IsOpen != true)
+        {
+            _reviewedStep = LivingStep;
+            ReviewQuests();
+        }
+    }
+
+    /// <summary>Un groupe est rentré, ou pas : le monde s'en ressent.</summary>
+    private void TellWorld(Expedition trip)
+    {
+        if (_living is not { } living || _guild.Quests.FirstOrDefault(q => q.Id == trip.QuestId) is not { } quest)
+        {
+            return;
+        }
+
+        foreach (WorldNews news in living.Returned(quest, trip.Succeeds, trip.Survivors == 0, GroupName(trip.Seed), OwnerOf(quest.Id)?.Index ?? 0, trip.Seed))
+        {
+            _rumors.Spread(news.Text);
+        }
+    }
+
+    // ───────────────────────────── Annonces ─────────────────────────────
+
+    /// <summary>Met les tableaux d'accord avec les ennuis du moment. Sans un mot : on les découvre à la guilde.</summary>
+    private void ReviewQuests()
+    {
+        LivingWorld living = _living!;
+        var posted = _guild.Quests.Where(q => _guild.IsPosted(q.Id)).ToDictionary(q => q.Id);
+        HashSet<string> active = _guild.ActiveQuests.Select(q => q.Id).ToHashSet();
+        IReadOnlyList<Trouble> wanted = living.Notable(posted.Keys.ToHashSet(), HeldQuests());
+        foreach (string id in posted.Keys.Where(id => !active.Contains(id) && !_fates.IsAway(id) && wanted.All(t => t.Quest.Id != id)))
+        {
+            OwnerOf(id)?.Board.Remove(id);
+            _guild.Withdraw(id);
+            Log.Info(LogCategory, $"Annonce retirée ({id}).");
+        }
+
+        foreach (QuestDefinition quest in wanted.Select(t => t.Quest))
+        {
+            bool fresh = !posted.TryGetValue(quest.Id, out QuestDefinition? old);
+            if ((fresh || old!.Count != quest.Count || old.Urgent != quest.Urgent) && _guild.Post(quest) && fresh)
+            {
+                Log.Info(LogCategory, $"Nouvelle annonce à {quest.Village} : « {quest.Title} ».");
+            }
+
+            OwnerOf(quest.Id)?.Board.Pin(quest.Id);
+        }
+
+        foreach (QuestDefinition quest in _guild.ActiveQuests.Where(q => IsOver(q)).ToList())
+        {
+            _guild.Abandon(quest.Id);
+            _guild.Withdraw(quest.Id);
+            OwnerOf(quest.Id)?.Board.Forget(quest.Id);
+            _lapsed.Add(quest.Title);
+            Log.Info(LogCategory, $"Quête sans objet : {quest.Title}.");
+        }
+    }
+
+    /// <summary>L'ennui s'est réglé sans le héros : sa quête n'a plus de but.</summary>
+    private bool IsOver(QuestDefinition quest) => StatusNow(quest) != QuestStatus.Ready && quest.Kind switch
+    {
+        QuestKind.Alpha => _living!.Wilds.Of(quest.TargetId) is not { Population: > 0 } herd || _veterans.Of(herd.Land.LairKey) is null,
+        QuestKind.Raid => _living!.Camp?.QuestId != quest.TargetId,
+        QuestKind.Escort => _living!.JourneyFor(quest.TargetId) is not { } trip || (trip.OnRoad && !trip.WithHero),
+        _ => false,
+    };
+
+    /// <summary>Où aller pour une quête née du monde.</summary>
+    private HexCoord? PlaceOf(QuestDefinition quest) => quest.Kind switch
+    {
+        QuestKind.Hunt when quest.Village.Length > 0 => _living?.Wilds.Herds.Where(h => h.Land.Species == quest.TargetId).MaxBy(h => _living.Wilds.Excess(h))?.Land.Cell,
+        QuestKind.Alpha => _living?.Wilds.Of(quest.TargetId)?.Land.Cell,
+        QuestKind.Raid => _living?.Camp?.Cell,
+        _ => null,
+    };
+
+    // ───────────────────────────── Populations ─────────────────────────────
+
+    /// <summary>
+    /// Autour du héros, il y a autant de monstres que leur population en compte. Ceux qui manquent arrivent
+    /// hors de sa vue, ceux en trop s'en vont de même : rien n'apparaît ni ne disparaît sous ses yeux.
+    /// </summary>
+    private void ShowHerds()
+    {
+        if (_living is not { } living || IsGuest)
+        {
+            return;
+        }
+
+        foreach (Herd herd in living.Wilds.Herds.Where(h => _map.Contains(h.Land.Cell)))
+        {
+            List<WorldMonster> here = _monsters.Where(m => m.Herd == herd).ToList();
+            bool crowned = _veterans.Of(herd.Land.LairKey) is not null;
+            foreach (WorldMonster gone in here.Where(m => !m.Busy && !m.Hunting && !_fog.IsVisible(m.Cell)).OrderBy(m => m.IsAlpha && crowned ? 1 : 0).Take(System.Math.Max(0, here.Count - herd.Population)).ToList())
+            {
+                _monsters.Remove(gone);
+                gone.View.QueueFree();
+            }
+
+            // Le territoire a gagné un alpha loin des regards : l'un d'eux sort du lot.
+            if (crowned && here.Count > 0 && here.All(m => !m.IsAlpha) && here.FirstOrDefault(m => !m.Busy && !_fog.IsVisible(m.Cell) && _monsters.Contains(m)) is { } chosen)
+            {
+                _monsters.Remove(chosen);
+                chosen.View.QueueFree();
+            }
+
+            for (int missing = herd.Population - _monsters.Count(m => m.Herd == herd); missing > 0; missing--)
+            {
+                if (HomeFor(herd) is not { } home)
+                {
+                    break;
+                }
+
+                SpawnMonster(_lairsOf[herd.Land.Id].Data, home, herd, crowned && _monsters.All(m => m.Herd != herd || !m.IsAlpha));
+            }
+        }
+    }
+
+    /// <summary>Une place libre sur le territoire : au repaire le moins peuplé, à distance des autres, hors de la vue du héros.</summary>
+    private HexCoord? HomeFor(Herd herd)
+    {
+        bool Free(HexCoord c) => _map.IsWalkable(c) && c != _heroCell && !_fog.IsVisible(c) && !InCampZone(c) && PartyAt(c) is null
+            && _monsters.All(m => m.Cell.DistanceTo(c) >= (m.Herd == herd ? HerdSpacing : 1) && m.Home != c);
+        List<HexCoord> lairs = _lairsOf[herd.Land.Id].Lairs;
+        // D'abord chacun son repaire ; les suivants s'installent autour, de plus en plus loin.
+        return lairs.Where(l => _monsters.All(m => m.Home != l) && _map.IsWalkable(l) && l != _heroCell && !_fog.IsVisible(l) && !InCampZone(l) && _monsters.All(m => m.Cell != l) && PartyAt(l) is null).Cast<HexCoord?>().FirstOrDefault()
+            ?? lairs.SelectMany(l => HexCoord.Range(l, 4).Where(Free).Select(c => (Cell: c, Away: c.DistanceTo(l))))
+                .OrderBy(c => c.Away).ThenBy(c => c.Cell.Q).ThenBy(c => c.Cell.R)
+                .Select(c => (HexCoord?)c.Cell).FirstOrDefault();
+    }
+
+    /// <summary>Ils sont trop : quelques-uns partent chez le voisin, pour de vrai, là où le héros peut les voir.</summary>
+    private void SendRaiders()
+    {
+        foreach (Herd herd in _living!.Wilds.Herds.Where(h => h.RaidOn is not null))
+        {
+            if (_living.Wilds.Of(herd.RaidOn!) is not { } target)
+            {
+                continue;
+            }
+
+            List<WorldMonster> raiders = _monsters.Where(m => m.Herd == herd && !m.Busy && !m.Hunting).Take(_living.Wilds.Excess(herd) + 1).ToList();
+            raiders.ForEach(m => m.ProwlTarget = target.Land.Cell);
+            Log.Info(LogCategory, $"Incursion : {herd.Land.Plural} ×{raiders.Count} partent chez {target.Land.Plural}.");
+        }
+    }
+
+    /// <summary>Un gibier qu'un groupe peut chasser : on laisse toujours les derniers d'une population.</summary>
+    private bool IsGame(WorldMonster monster) => monster.Herd is not { } herd || herd.Land.Loner || herd.Population > (_living?.Rules.Wild.Survivors ?? 0);
+
+    /// <summary>Un monstre est mort : sa population le perd, et s'il était l'alpha, son trophée tombe.</summary>
+    /// <returns>Ce qu'il y a à en dire, si c'était un alpha.</returns>
+    private string Bury(WorldMonster monster, bool byHero = true)
+    {
+        if (monster.Herd is not { } herd)
+        {
+            return string.Empty;
+        }
+
+        _living?.Wilds.Fell(herd.Land.Id, WorldDay);
+        if (!monster.IsAlpha || _veterans.Slain(herd.Land.LairKey) is not { } record)
+        {
+            return string.Empty;
+        }
+
+        string text = $"{monster.DisplayName} est tombé.";
+        if (byHero)
+        {
+            _guild.Record(QuestKind.Alpha, herd.Land.Id);
+            if (record.Spoil is { } spoil)
+            {
+                _spoils.Add(spoil);
+                text += $" Dans son cuir : {WeaponName(spoil.WeaponId)}, qui était à {spoil.Party}. La guilde saura quoi en faire.";
+            }
+        }
+
+        return text;
+    }
+
+    private string WeaponName(string id) => _weaponsById.TryGetValue(id, out WeaponResource? weapon) ? weapon.Name : id;
+
+    // ───────────────────────────── Alphas ─────────────────────────────
+
+    /// <summary>L'alpha : plus grand, plus fort, et l'arme de ses victimes encore plantée dans le dos.</summary>
+    private void DressAlpha(WorldMonster monster, VeteranRecord? record)
+    {
+        monster.IsAlpha = true;
+        monster.LevelBonus += record?.Levels ?? 0;
+        string title = Veterans.Title(record);
+        monster.DisplayName = title.Length == 0 ? monster.Data.Name : $"{monster.Data.Name} {title}";
+        monster.View.Scale *= HerdAlphaScale;
+        WearSpoil(monster, record?.Spoil);
+    }
+
+    private void WearSpoil(WorldMonster monster, Spoil? spoil)
+    {
+        if (spoil is null || !_weaponsById.TryGetValue(spoil.WeaponId, out WeaponResource? weapon) || weapon.Look?.Model?.Instantiate<Node3D>() is not { } blade)
+        {
+            return;
+        }
+
+        blade.Name = "Spoil";
+        monster.View.AddChild(blade);
+        // Plantée de biais dans le dos, la garde en l'air : on la voit de loin, et on comprend.
+        float height = monster.Data.Visual!.LabelHeight / Mathf.Max(0.01f, monster.View.Scale.Y);
+        blade.Position = new Vector3(0.06f, height * 0.62f, -0.1f);
+        blade.RotationDegrees = new Vector3(158f, 20f, 14f);
+        blade.Scale = Vector3.One * (0.85f / Mathf.Max(0.01f, monster.View.Scale.Y));
+    }
+
+    private Spoil? SpoilOf(WorldParty party)
+        => party.Data.Members.Select(m => m.Weapon).FirstOrDefault(w => w?.Look?.Model is not null && _weaponsById.ContainsKey(w.Id)) is { } weapon
+            ? new Spoil(weapon.Id, party.Data.Name)
+            : _living?.NewSpoil(party.Data.Name, _lifeRandom);
+
+    /// <summary>
+    /// Des monstres ont gagné contre des gens : un seul en tire les leçons, l'alpha du lot s'il y en a un. Il
+    /// gagne des niveaux et un titre ; au bout de quelques victoires, il change d'espèce.
+    /// </summary>
+    private void PromoteWinner(IEnumerable<WorldMonster> winners, string victim, bool victimIsHero, Spoil? spoil = null)
+    {
+        if (winners.Where(m => m.Herd is not null && !m.IsQuarry && !m.IsGuardian).OrderByDescending(m => m.IsAlpha).ThenByDescending(m => m.Level).FirstOrDefault() is not { } winner)
+        {
+            return;
+        }
+
+        Crown(winner, victim, victimIsHero, rival: false, spoil);
+        if (!victimIsHero)
+        {
+            _rumors.Spread(spoil is null
+                ? $"{victim} est tombé face à {winner.DisplayName}. Niveau {winner.Level}, maintenant. Ça lui a donné de l'appétit."
+                : $"{victim} est tombé face à {winner.DisplayName}. Il se promène avec une de leurs armes dans le dos. Je ne plaisante pas.");
+        }
+    }
+
+    /// <summary>Querelle finie : une espèce faible qui en a battu une plus forte y gagne un alpha.</summary>
+    private void CrownUnderdog(List<WorldMonster> sideA, List<WorldMonster> sideB)
+    {
+        List<WorldMonster> Alive(List<WorldMonster> side) => side.Where(m => _monsters.Contains(m) && m.Hp > 0).ToList();
+        (List<WorldMonster> won, List<WorldMonster> lost) = Alive(sideB).Count == 0 ? (Alive(sideA), sideB) : (Alive(sideB), sideA);
+        if (won.Count > 0 && Alive(lost).Count == 0 && won[0].Data.Level < lost[0].Data.Level
+            && won.Where(m => m.Herd is not null).OrderByDescending(m => m.IsAlpha).FirstOrDefault() is { } winner)
+        {
+            Crown(winner, lost[0].Data.Name, victimIsHero: false, rival: true, null);
+            _rumors.Spread($"Un {winner.Data.Name.ToLowerInvariant()} a eu raison d'un {lost[0].Data.Name.ToLowerInvariant()}. Ça ne se fait pas, normalement. Il est devenu l'alpha des siens.");
+        }
+    }
+
+    private void Crown(WorldMonster winner, string victim, bool victimIsHero, bool rival, Spoil? spoil)
+    {
+        string before = winner.DisplayName;
+        (VeteranRecord record, bool evolved) = _veterans.RecordVictory(winner.LairKey, victim, victimIsHero, winner.Data.EvolvesInto?.Id, rival, spoil);
+        if (evolved)
+        {
+            // Il se retire sur son territoire, et en revient transformé dès qu'on ne le regarde plus.
+            string next = winner.Data.EvolvesInto?.Name ?? "?";
+            _monsters.Remove(winner);
+            BuryView(winner.View);
+            Log.Info(LogCategory, $"{before} évolue en {next} ({record.Victories} victoires).");
+            if (victimIsHero)
+            {
+                Hud.Flash("UN MONSTRE ÉVOLUE", $"{before} t'a vaincu… et se transforme en {next}.", 3.0);
+            }
+            else
+            {
+                _rumors.Spread($"{before} a eu raison de {victim}. Depuis, ce n'est plus la même bête : on parle de {next}.");
+            }
+
+            return;
+        }
+
+        int level = winner.Level;
+        winner.LevelBonus = (winner.Herd!.Land.Level - winner.Data.Level > 0 ? winner.Herd.Land.Level - winner.Data.Level : 0) + record.Levels;
+        winner.Hp = System.Math.Min(winner.MaxHp, winner.Hp + ((winner.Level - level) * 3));
+        winner.DisplayName = $"{winner.Data.Name} {Veterans.Title(record)}";
+        if (!winner.IsAlpha)
+        {
+            winner.IsAlpha = true;
+            winner.View.Scale *= HerdAlphaScale;
+        }
+
+        if (winner.View.GetNodeOrNull("Spoil") is null)
+        {
+            WearSpoil(winner, record.Spoil);
+        }
+
+        Log.Info(LogCategory, $"{before} devient {winner.DisplayName} (niveau {winner.Level}).");
+    }
+
+    // ───────────────────────────── Bandits (voir aussi WorldController.Bandits.cs) ─────────────────────────────
+
+    /// <summary>Un creux au bord de la route, entre deux villages : assez près pour voler, assez loin pour se cacher.</summary>
+    private HexCoord? FindHideout(IRandom random)
+    {
+        if (_settlements.Count < 2)
+        {
+            return null;
+        }
+
+        HexCoord from = _settlements[0].Cell, to = _settlements[1].Cell;
+        System.Numerics.Vector2 a = Grid.Layout.HexToWorld(from), b = Grid.Layout.HexToWorld(to);
+        List<HexCoord> spots = HexCoord.Range(from, from.DistanceTo(to))
+            .Where(c => IsLand(c) && !InVillage(c) && c.DistanceTo(_camp) > 3 && c.DistanceTo(HexCoord.Zero) > 5
+                && _settlements.All(s => s.Cell.DistanceTo(c) >= 5) && !_ruins.Any(r => r.DistanceTo(c) <= 2) && !_activeLairs.ContainsKey(c)
+                && c.Neighbors().All(IsLand) && c != _heroCell && _world.CellAt(c).Feature == HexFeature.None)
+            .Where(c =>
+            {
+                System.Numerics.Vector2 p = Grid.Layout.HexToWorld(c);
+                float share = System.Numerics.Vector2.Dot(p - a, b - a) / (b - a).LengthSquared();
+                float away = System.Numerics.Vector2.Distance(p, a + ((b - a) * share)) / Grid.TileScale;
+                return share is > 0.25f and < 0.75f && away is > 3.2f and < 9f;
+            })
+            .OrderBy(c => c.Q).ThenBy(c => c.R).ToList();
+        return spots.Count == 0 ? null : spots[random.Next(0, spots.Count)];
+    }
+}

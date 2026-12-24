@@ -1,0 +1,129 @@
+using System.Collections.Generic;
+using Godot;
+using Isekai.Presentation.Town;
+using Isekai.Simulation.Living;
+using Vec2 = System.Numerics.Vector2;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>
+/// Un repaire de bandits, loin sous le monde : les morceaux du plan (<see cref="DenPlan"/>), ses objets, ses
+/// torches et son air. On n'y décide rien : qui s'y trouve et ce qui s'y passe est dans
+/// <c>WorldController.Den.cs</c>.
+/// </summary>
+public partial class DenView : Node3D
+{
+    private const string Modules = "res://Assets/Models/Generated/den/";
+    private const string Goods = "res://Assets/Models/Generated/props/";
+
+    /// <summary>Où se jouent les combats : assez loin pour qu'on ne voie pas les salles.</summary>
+    private static readonly Vector3 Pit = new(160f, 0f, 0f);
+
+    private readonly List<(OmniLight3D Light, float Energy)> _torches = new();
+    private readonly FastNoiseLite _noise = new() { Frequency = 1f };
+    private double _time;
+
+    public DenPlan Plan { get; private set; } = null!;
+
+    /// <summary>L'air du souterrain : pas de ciel, une ombre froide que les torches réchauffent.</summary>
+    public Godot.Environment Air { get; } = new()
+    {
+        BackgroundMode = Godot.Environment.BGMode.Color,
+        BackgroundColor = new Color(0.008f, 0.010f, 0.018f),
+        AmbientLightSource = Godot.Environment.AmbientSource.Color,
+        AmbientLightColor = new Color(0.36f, 0.44f, 0.66f),
+        AmbientLightEnergy = 0.8f,
+        TonemapMode = Godot.Environment.ToneMapper.Agx,
+        TonemapExposure = 1.25f,
+        TonemapWhite = 6f,
+        SsaoEnabled = true,
+        SsaoRadius = 1.4f,
+        SsaoIntensity = 2.6f,
+        GlowEnabled = true,
+        GlowIntensity = 0.6f,
+        GlowBloom = 0.02f,
+        GlowHdrThreshold = 1f,
+    };
+
+    public Node3D? Chest { get; private set; }
+
+    /// <summary>Le sol de la carte de combat.</summary>
+    public Vector3 Arena => GlobalPosition + Pit;
+
+    public static DenView Create(DenPlan plan, Vector3 under)
+    {
+        var view = new DenView { Name = "Den", Plan = plan };
+        view.Position = new Vector3(under.X, TavernView.Depth, under.Z);
+        foreach (DenPiece piece in plan.Pieces)
+        {
+            view.Put(Modules + piece.Model + ".glb", piece.At, piece.Yaw);
+        }
+
+        foreach (DenProp prop in plan.Props)
+        {
+            if (prop.Model.Length > 0 && view.Put((prop.Model.StartsWith("den_", System.StringComparison.Ordinal) ? Modules : Goods) + prop.Model + ".glb", prop.At, prop.Yaw) is { } node && prop.Model == "den_chest")
+            {
+                view.Chest = node;
+            }
+        }
+
+        view.Light(Vec2.Zero, 7.5f, 2.2f);
+        foreach (DenRoom room in plan.Rooms)
+        {
+            view.Light(room.Center, room.Radius + 3.5f, room.Lair ? 3.4f : 2.9f);
+        }
+
+        // La fosse de combat a ses propres feux.
+        foreach ((float x, float z) in new[] { (-5f, -4f), (5f, -3f), (0f, 6f) })
+        {
+            view.Light(new Vec2(Pit.X + x, Pit.Z + z), 13f, 2.3f, 4.2f);
+        }
+
+        return view;
+    }
+
+    private Node3D? Put(string path, Vec2 at, float yaw)
+    {
+        if (GD.Load<PackedScene>(path)?.Instantiate() is not Node3D node)
+        {
+            Core.Log.Error("World", $"Modèle manquant : {path}");
+            return null;
+        }
+
+        node.Position = new Vector3(at.X, 0f, at.Y);
+        node.Rotation = new Vector3(0f, yaw, 0f);
+        AddChild(node);
+        return node;
+    }
+
+    private void Light(Vec2 at, float range, float energy, float height = 2.7f)
+    {
+        var torch = new OmniLight3D
+        {
+            Position = new Vector3(at.X, height, at.Y),
+            LightColor = new Color(1f, 0.66f, 0.36f),
+            LightEnergy = energy,
+            OmniRange = range,
+            OmniAttenuation = 0.9f,
+            ShadowEnabled = _torches.Count is > 0 and < 5,
+        };
+        AddChild(torch);
+        _torches.Add((torch, energy));
+    }
+
+    /// <summary>Un point du plan, dans le monde.</summary>
+    public Vector3 At(Vec2 point) => GlobalPosition + new Vector3(point.X, 0f, point.Y);
+
+    /// <summary>Un point du monde, sur le plan.</summary>
+    public Vec2 On(Vector3 world) => new(world.X - GlobalPosition.X, world.Z - GlobalPosition.Z);
+
+    public override void _Process(double delta)
+    {
+        _time += delta;
+        for (int i = 0; i < _torches.Count; i++)
+        {
+            (OmniLight3D light, float energy) = _torches[i];
+            light.LightEnergy = energy * (1f + (0.16f * _noise.GetNoise2D((float)_time * 5f, i * 40f)));
+        }
+    }
+}

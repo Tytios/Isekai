@@ -55,6 +55,7 @@ Max = 1
 [resource]
 script = ExtResource("r6")
 Id = "iron_fang_wolf"
+CarcassKilos = 48.0
 Name = "Loup croc-de-fer"
 PluralName = "Loups croc-de-fer"
 Portrait = ExtResource("r7")

@@ -136,7 +136,7 @@ public partial class HallCrowd
     public override void _Process(double delta)
     {
         // Les images lentes du chargement ne font pas sauter le début d'une scène.
-        _talkTime += Math.Min(delta, 0.1);
+        _talkTime += Math.Min(delta, 0.1 * Math.Max(1, Engine.TimeScale));
         if (Held && _fight is { } waiting)
         {
             waiting.StartedAt += Math.Min(delta, 0.1);

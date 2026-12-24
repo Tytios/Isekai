@@ -24,7 +24,7 @@ public partial class WorldController
     /// <summary>Bruit de pas, et un peu de poussière au sprint.</summary>
     private void OnHeroFootfall(bool sprinting)
     {
-        bool hard = _combat is null && (InHamlet || OnRoad);
+        bool hard = InDen || (_combat is null && (InHamlet || OnRoad));
         Game.Instance.Audio.Play(Indoors ? Sfx.StepWood : hard ? Sfx.StepStone : Sfx.StepGrass, sprinting ? 5f : 0f, sprinting ? 0.92f : 1f);
         if (sprinting && !Indoors)
         {

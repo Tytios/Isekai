@@ -50,6 +50,7 @@ Max = 1
 [resource]
 script = ExtResource("r6")
 Id = "giant_weaver"
+CarcassKilos = 54.0
 Name = "Tisseuse géante"
 PluralName = "Tisseuses géantes"
 Portrait = ExtResource("r7")

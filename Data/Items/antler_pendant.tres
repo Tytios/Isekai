@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "antler_pendant"
+Weight = 0.2
 Name = "Pendentif de bois sculpté"
 Description = "Une spirale taillée dans le bois, une fleur de brume au creux : l’esprit reste clair."
 Icon = ExtResource("art")

@@ -55,7 +55,7 @@ public partial class WorldController
 
         public Market Market { get; set; } = new();
 
-        public MerchantStore Store { get; set; } = new(new Dictionary<string, int>());
+        public MerchantStore Store { get; } = new();
 
         /// <summary>On sait où il est : il figure sur la carte.</summary>
         public bool Known { get; set; }
@@ -97,7 +97,7 @@ public partial class WorldController
 
     private readonly QuestBoard _noBoard = new();
     private readonly Market _noMarket = new();
-    private readonly MerchantStore _noStore = new(new Dictionary<string, int>());
+    private readonly MerchantStore _noStore = new();
     private readonly List<Villager> _nobody = new();
 
     /// <summary>Avant tout le reste : le terrain a besoin de savoir où sont les villages.</summary>
@@ -115,8 +115,26 @@ public partial class WorldController
         }
     }
 
+    /// <summary>Le marché d'un village : sa réserve habituelle, ce qu'il vend à l'étal, et ses prix à lui.</summary>
     private static Market NewMarket(Settlement settlement, IReadOnlyDictionary<string, double>? surplus)
-        => new(surplus, settlement.Data.LocalPrices.ToDictionary(kv => kv.Key, kv => (double)kv.Value));
+    {
+        VillageResource data = settlement.Data;
+        Dictionary<string, double> normal = data.Reserve.ToDictionary(kv => kv.Key, kv => (double)kv.Value);
+        foreach (ItemResource item in data.Stock)
+        {
+            normal[item.Id] = System.Math.Max(normal.GetValueOrDefault(item.Id), item.DailyStock);
+        }
+
+        foreach (WeaponResource weapon in data.WeaponStock)
+        {
+            normal[WeaponGood(weapon.Id)] = 1;
+        }
+
+        return new Market(surplus, data.LocalPrices.ToDictionary(kv => kv.Key, kv => (double)kv.Value), normal);
+    }
+
+    /// <summary>Une arme sur un étal : ses identifiants pourraient se confondre avec ceux des objets.</summary>
+    private static string WeaponGood(string weaponId) => $"w:{weaponId}";
 
     /// <summary>Fait ceci pour chaque village, comme si le héros y était.</summary>
     private void InEachVillage(System.Action<Settlement> action)
@@ -160,8 +178,10 @@ public partial class WorldController
 
     private IEnumerable<HexCoord> CellsOf(Settlement settlement) => HexCoord.Range(settlement.Cell, settlement.Data.SafeRadius).Where(IsLand);
 
-    /// <summary>Le village dont vient une quête (celles du directeur s'affichent au premier).</summary>
-    private Settlement? OwnerOf(string questId) => _settlements.FirstOrDefault(s => s.Data.Quests.Any(q => q.Id == questId)) ?? _settlements.FirstOrDefault();
+    /// <summary>Le village où une quête est affichée : celui des données, ou celui qu'un ennui du monde regarde.</summary>
+    private Settlement? OwnerOf(string questId) => _settlements.FirstOrDefault(s => s.Data.Quests.Any(q => q.Id == questId))
+        ?? _settlements.FirstOrDefault(s => s.Data.Id == _guild.Quests.FirstOrDefault(q => q.Id == questId)?.Village)
+        ?? _settlements.FirstOrDefault();
 
     private QuestResource? QuestSource(string questId) => _settlements.SelectMany(s => s.Data.Quests).FirstOrDefault(q => q.Id == questId);
 
@@ -176,8 +196,6 @@ public partial class WorldController
         Visited = s.Visited,
         Standing = s.Standing,
         Market = s.Market.Surplus.ToDictionary(kv => kv.Key, kv => kv.Value),
-        MerchantItems = s.Store.Items.Items.ToDictionary(kv => kv.Key, kv => kv.Value),
-        MerchantDay = s.Store.Day,
         Board = s.Board.Capture(),
         DiceDay = s.DiceDay,
         DiceGames = s.DiceGames,
@@ -191,13 +209,12 @@ public partial class WorldController
             if (!save.World.Villages.TryGetValue(settlement.Data.Id, out VillageSave? state))
             {
                 // Ancienne sauvegarde : un seul village, dont l'état était rangé avec celui du monde.
-                state = first ? new VillageSave { Known = true, Visited = true, Standing = settlement.Data.StartingStanding, Market = save.World.Market, MerchantItems = save.World.MerchantItems, MerchantDay = save.World.MerchantDay, Board = save.Guild.Board } : new VillageSave { Standing = settlement.Data.StartingStanding };
+                state = first ? new VillageSave { Known = true, Visited = true, Standing = settlement.Data.StartingStanding, Market = save.World.Market, Board = save.Guild.Board } : new VillageSave { Standing = settlement.Data.StartingStanding };
             }
 
             settlement.Standing = state.Standing;
             settlement.Visited = state.Visited;
             settlement.Market = NewMarket(settlement, state.Market);
-            settlement.Store = NewStore(settlement, state.MerchantItems, state.MerchantDay);
             settlement.Board = new QuestBoard(state.Board);
             settlement.DiceDay = state.DiceDay;
             settlement.DiceGames = state.DiceGames;

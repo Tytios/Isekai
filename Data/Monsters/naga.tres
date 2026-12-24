@@ -51,6 +51,7 @@ Max = 2
 [resource]
 script = ExtResource("r6")
 Id = "naga"
+CarcassKilos = 170.0
 Name = "Naga"
 PluralName = "Nagas"
 Portrait = ExtResource("r7")

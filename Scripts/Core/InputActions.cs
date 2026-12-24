@@ -41,6 +41,7 @@ public static class InputActions
     public const string React = "react";
     public const string Interact = "interact";
     public const string Sprint = "sprint";
+    public const string Mount = "mount";
 
     /// <summary>Commandes que le joueur peut changer : action, nom affiché, touche d'origine.</summary>
     public static readonly IReadOnlyList<(string Action, string Label, Key Default)> Rebindable = new[]
@@ -53,6 +54,7 @@ public static class InputActions
         (CameraRotateRight, "TOURNER LA VUE À DROITE", Key.E),
         (Sprint, "SPRINTER", Key.Shift),
         (Interact, "INTERAGIR", Key.E),
+        (Mount, "MONTER À CHEVAL, DESCENDRE", Key.H),
         (Bag, "SAC", Key.I),
         (Deck, "DECK", Key.C),
         (Trades, "MÉTIERS", Key.K),

@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "bitter_root"
+Weight = 0.2
 Name = "Racine amère"
 Description = "Elle purge les poisons, et l’envie de dîner."
 Icon = ExtResource("art")

@@ -53,6 +53,7 @@ Max = 1
 [resource]
 script = ExtResource("r6")
 Id = "rift_jackal"
+CarcassKilos = 40.0
 Name = "Chacal des failles"
 PluralName = "Chacaux des failles"
 Portrait = ExtResource("r7")

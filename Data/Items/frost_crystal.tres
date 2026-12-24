@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "frost_crystal"
+Weight = 1.5
 Name = "Cristal de givre"
 Description = "Il ne fond pas. On en met dans les caves des gens riches."
 Icon = ExtResource("r0")

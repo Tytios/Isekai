@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "novice_hat"
+Weight = 0.3
 Name = "Bonnet de recrue"
 Description = "Un bonnet de laine, chaud et sans prétention."
 Icon = ExtResource("art")

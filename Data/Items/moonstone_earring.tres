@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "moonstone_earring"
+Weight = 0.1
 Name = "Boucle de pierre de lune"
 Description = "Elle luit quand le danger approche."
 Icon = ExtResource("art")

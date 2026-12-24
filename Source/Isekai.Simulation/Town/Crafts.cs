@@ -18,6 +18,9 @@ public enum Profession
     Alchemist,
     Cook,
     Tanner,
+
+    /// <summary>Débite les grosses bêtes (voir <see cref="Butchery"/>) : aucun atelier, un bon couteau.</summary>
+    Butcher,
 }
 
 /// <summary>Où une recette peut être réalisée.</summary>

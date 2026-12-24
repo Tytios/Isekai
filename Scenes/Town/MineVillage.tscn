@@ -29,6 +29,8 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/stump_a.glb" id="stump_a.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/stump_b.glb" id="stump_b.glb"]
 
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/stable.glb" id="stable.glb"]
+
 [node name="MineVillage" type="Node3D"]
 script = ExtResource("script")
 
@@ -103,6 +105,11 @@ scale = Vector3(2.5, 2.5, 2.5)
 position = Vector3(0, 0, 25)
 rotation_degrees = Vector3(0, 0, 0)
 scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="Stable" parent="Buildings" groups=["obstacle"] instance=ExtResource("stable.glb")]
+position = Vector3(-9.6, 0, 11.4)
+rotation_degrees = Vector3(0, -90, 0)
+scale = Vector3(6.4, 6.4, 6.4)
 
 [node name="Decor" type="Node3D" parent="."]
 
@@ -451,6 +458,11 @@ position = Vector3(0, 0, 18.5)
 rotation_degrees = Vector3(0, 0, 0)
 
 [node name="Interactions" type="Node3D" parent="."]
+
+[node name="StableDoor" type="Marker3D" parent="Interactions"]
+position = Vector3(-5.6, 0, 11.4)
+metadata/kind = "Stable"
+metadata/prompt = "voir les chevaux"
 
 [node name="MarketStall" type="Marker3D" parent="Interactions"]
 position = Vector3(5.3, 0, 6.0)

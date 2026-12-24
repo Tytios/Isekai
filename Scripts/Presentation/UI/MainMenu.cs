@@ -73,6 +73,9 @@ public partial class MainMenu : Control
 
         _playerLabel.Text = BuildPlatformStatus(Game.Instance.Platform);
 
+        // Le monde se lit déjà pendant que le joueur regarde le menu.
+        Game.Instance.Scenes.Prepare(ScenePaths.World);
+
         // « Continuer » n'apparaît que s'il y a une partie à reprendre ; c'est alors le choix par défaut.
         SaveService saves = Game.Instance.Saves;
         _latest = saves.Latest;
@@ -102,6 +105,18 @@ public partial class MainMenu : Control
         if (OS.GetCmdlineUserArgs().Contains("--slots"))
         {
             OnPlayPressed();
+        }
+
+        // « --play=secondes » : lance la partie comme si l'on avait cliqué (mesure du chargement depuis le menu).
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--play=", System.StringComparison.Ordinal)) is { } play)
+        {
+            GetTree().CreateTimer(play["--play=".Length..].ToFloat()).Timeout += () => Game.Instance.Flow.ChangeState(GameStateId.Exploration);
+        }
+
+        // « --quit=secondes » : quitte depuis le menu, au milieu de la lecture du monde.
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--quit=", System.StringComparison.Ordinal)) is { } quit)
+        {
+            GetTree().CreateTimer(quit["--quit=".Length..].ToFloat()).Timeout += () => Game.Instance.Quit();
         }
 
         // « --coop » : ouvre la fenêtre de la partie à deux (captures d'écran).

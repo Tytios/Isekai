@@ -72,6 +72,12 @@ public partial class WorldController
             .Select(r => new MapPlace(Ground(r), string.Empty, _exploredRuins.Contains(r) ? MapSign.SearchedRuin : MapSign.Ruin)));
         // Ce qu'on lui a raconté : marqué même sous la brume.
         places.AddRange(RumorsOnMap().Where(r => r.Sign != MapSign.Ruin || !_fog.Explored.Contains(r.Cell)).Select(r => new MapPlace(Ground(r.Cell), r.Name, r.Sign)));
+        // La croix de la réceptionniste, pour chaque quête validée dont on connaît l'endroit.
+        places.AddRange(_guild.ActiveQuests
+            .Where(q => !_guild.IsUnsigned(q.Id))
+            .Select(q => (Quest: q, Place: PlaceOf(q)))
+            .Where(q => q.Place is not null)
+            .Select(q => new MapPlace(Ground(q.Place!.Value), q.Quest.Kind == Simulation.Town.QuestKind.Raid ? "Repaire" : _living?.Wilds.Herds.FirstOrDefault(h => h.Land.Cell == q.Place)?.Land.Plural ?? string.Empty, q.Quest.Kind == Simulation.Town.QuestKind.Raid ? MapSign.Bandits : MapSign.Beast)));
         // Dans le hall, le héros est loin sous le hameau : même endroit sur la carte.
         Vector3 hero = _heroView.GlobalPosition;
         return new MapFacts(

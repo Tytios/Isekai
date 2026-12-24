@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "wood_log"
+Weight = 4.0
 Name = "Bûche"
 Description = "Du bois sec, bon à brûler, à tailler ou à vendre."
 Icon = ExtResource("art")

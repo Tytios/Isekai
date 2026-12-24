@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("script")
 Id = "acid_flask"
+Weight = 0.6
 Name = "Fiole acide"
 Description = "À lancer, jamais à boire."
 Icon = ExtResource("art")

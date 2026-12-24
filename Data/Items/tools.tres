@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/tools.png" id="tools_png"]
+
+[resource]
+script = ExtResource("script")
+Id = "tools"
+Name = "Caisse d’outils"
+Description = "Marteau, pince, clous : la mine en mange une par semaine."
+Icon = ExtResource("tools_png")
+Price = 28
+BuyPrice = 0
+Weight = 9.0

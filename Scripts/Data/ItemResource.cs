@@ -24,6 +24,10 @@ public partial class ItemResource : Resource
     [Export(PropertyHint.Range, "0,100000000,or_greater")]
     public int Price { get; set; }
 
+    /// <summary>Poids d'une unité, en kilos (voir <see cref="Burden"/>).</summary>
+    [Export(PropertyHint.Range, "0,200,0.1")]
+    public float Weight { get; set; } = 0.5f;
+
     /// <summary>Prix de vente chez le marchand (0 : il n'en vend pas).</summary>
     [ExportGroup("Consommable")]
     [Export(PropertyHint.Range, "0,100000000,or_greater")]

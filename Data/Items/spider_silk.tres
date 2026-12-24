@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "spider_silk"
+Weight = 0.2
 Name = "Soie d'araignée"
 Description = "Plus solide que le chanvre, plus légère que le lin."
 Icon = ExtResource("r0")

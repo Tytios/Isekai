@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "giant_heart"
+Weight = 30.0
 Name = "Cœur de géant"
 Description = "Il faut quatre hommes pour le porter, et un cinquième pour ne pas pleurer."
 Icon = ExtResource("r0")

@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "bent_blade"
+Weight = 1.6
 Name = "Lame tordue"
 Description = "Son ancien propriétaire frappait avec le mauvais côté. À froid et avec patience, elle se redresse."
 Icon = ExtResource("art")

@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_item")
 Id = "mist_antler"
+Weight = 1.5
 Name = "Bois de brume"
 Description = "Un bois de cristal, froid et léger. Les marchands se l'arrachent."
 Icon = ExtResource("2_icon")

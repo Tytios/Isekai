@@ -9,6 +9,7 @@ using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Town;
+using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
 
@@ -88,6 +89,16 @@ public partial class WorldController
             return string.Empty;
         }
 
+        if (_lapsed.Count > 0)
+        {
+            // Le monde n'attend pas : on ne le lui a pas annoncé en pleine forêt, on le lui dit ici.
+            string gone = string.Join(", ", _lapsed.Select(l => $"« {l} »"));
+            int paid = 4 * _lapsed.Count;
+            _lapsed.Clear();
+            _purse.Earn(paid);
+            return $"« Pour {gone}, ne cherchez plus : c'est réglé, et sans vous. Ça arrive. Prenez ces {Coins.Text(paid)} pour vos semelles. »";
+        }
+
         if (_fellLately)
         {
             _fellLately = false;
@@ -126,6 +137,8 @@ public partial class WorldController
             }
         }
 
+        choices.AddRange(SpoilChoices(clerk));
+        choices.AddRange(ButcherChoices());
         if (_guild.ActiveQuests.Any())
         {
             choices.Add(new MenuChoice("ME DÉSISTER D'UNE QUÊTE", () =>
@@ -156,8 +169,20 @@ public partial class WorldController
 
     /// <summary>Le conseil écrit avec la quête, ou un conseil général pour les annonces nées en cours de partie.</summary>
     private string AdviceFor(QuestDefinition quest)
+    {
+        string where = PlaceOf(quest) is { } place ? Heading(place, Grid.CellToWorld(VillageCell)) : string.Empty;
+        string known = where.Length > 0 ? $"\n« On les situe {where}. Je vous fais une croix sur la carte. »" : string.Empty;
+        return quest.Kind switch
+        {
+            QuestKind.Raid => $"« Ils sont sous terre, {where}. Mangez avant, et gardez de quoi vous panser entre deux salles. Je vous fais une croix sur la carte. »",
+            QuestKind.Escort => "« On vous attend au portail, avec la carriole. Ne traînez pas : le marché n'attend personne, et les marchands encore moins. »",
+            _ => GeneralAdvice(quest) + known,
+        };
+    }
+
+    private string GeneralAdvice(QuestDefinition quest)
         => QuestSource(quest.Id) is { Advice.Length: > 0 } source ? $"« {source.Advice} »"
-            : Say((quest.Kind == QuestKind.Hunt ? Village?.Counter?.HuntAdvice : Village?.Counter?.GatherAdvice) ?? System.Array.Empty<string>());
+            : Say((quest.Kind is QuestKind.Hunt or QuestKind.Alpha ? Village?.Counter?.HuntAdvice : Village?.Counter?.GatherAdvice) ?? System.Array.Empty<string>());
 
     private void AskWithdrawal(Villager clerk)
         => _choiceMenu.Open($"{clerk.Data.Name} · l'accueil", Say(Village?.Counter?.AskWithdraw ?? System.Array.Empty<string>()), () =>
@@ -213,6 +238,35 @@ public partial class WorldController
         SaveNow();
     }
 
+    /// <summary>Une arme reprise à un alpha : elle avait un propriétaire.</summary>
+    private IEnumerable<MenuChoice> SpoilChoices(Villager clerk)
+    {
+        foreach (Spoil spoil in _spoils.Where(s => _weaponsById.ContainsKey(s.WeaponId)).ToList())
+        {
+            WeaponResource weapon = _weaponsById[spoil.WeaponId];
+            int thanks = 10 + (weapon.BuyPrice / 4);
+            yield return new MenuChoice($"RENDRE « {weapon.Name.ToUpperInvariant()} »  ·  {Coins.Text(thanks).ToUpperInvariant()}", () =>
+            {
+                Stamp(clerk);
+                _spoils.Remove(spoil);
+                _purse.Earn(thanks);
+                _here!.Standing++;
+                _guild.AddRankPoints(8);
+                RememberDeed(DeedKind.SpoilReturned, spoil.Party);
+                AfterCounter();
+                return $"« C'était à {spoil.Party}. Je connais quelqu'un qui dormira mieux ce soir. La caisse vous doit {Coins.Text(thanks)}, et moi, un peu plus que ça. »";
+            }, true, $"Elle était à {spoil.Party}. +8 points de rang, et le village s'en souviendra.");
+            bool owned = _loadout.Owned.Contains(weapon.Id);
+            yield return new MenuChoice(owned ? "LA GARDER (TU EN AS DÉJÀ UNE)" : $"GARDER « {weapon.Name.ToUpperInvariant()} »", () =>
+            {
+                _spoils.Remove(spoil);
+                GainWeapon(weapon);
+                AfterCounter();
+                return "« Celui qui la rapporte peut la garder, c'est la règle. Je n'ai pas dit que je l'aimais. »";
+            }, !owned, "C'est permis. Elle rejoint tes armes.");
+        }
+    }
+
     private string? TurnInQuest(string questId)
     {
         QuestDefinition? quest = _guild.Quests.FirstOrDefault(q => q.Id == questId);
@@ -225,6 +279,12 @@ public partial class WorldController
         reward = reward with { Gold = reward.Gold + _fates.GoldFor(quest) - quest.RewardGold };
         _fates.Clear(questId);
         OwnerOf(questId)?.Board.Forget(questId);
+        if (quest.Kind == QuestKind.Gather)
+        {
+            // Ce qu'on rapporte sert vraiment : le village en a de nouveau, et le prix retombe.
+            OwnerOf(questId)?.Market.Flow(quest.TargetId, _guild.CountOf(quest));
+        }
+
         _questsDone++;
         RememberDeed(DeedKind.QuestDone, quest.Title);
         _purse.Earn(reward.Gold);

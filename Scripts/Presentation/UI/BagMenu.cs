@@ -38,6 +38,17 @@ public interface IBagHost
 
     string UnequipOffHand();
 
+    /// <summary>Poids d'un exemplaire, en kilos.</summary>
+    double WeightOf(string itemId);
+
+    /// <summary>Laisse des objets sur place ; renvoie le message (null si refusé).</summary>
+    string? DropItem(string itemId, int count);
+
+    /// <summary>Le héros sait démanteler un quartier lui-même.</summary>
+    bool CanDismantle { get; }
+
+    string? Dismantle(string itemId);
+
     /// <summary>La tenue a changé (PV maximum, vitesse).</summary>
     void OutfitChanged();
 }
@@ -320,7 +331,9 @@ public partial class BagMenu : CanvasLayer
                         : ItemText.Action("PORTER", () => After(_host.EquipWeapon(id))));
                 return;
             case "item" when _host.Items.TryGetValue(id, out ItemResource? item) && _host.Inventory.Count(id) > 0:
-                Describe(item.Name, ItemText.Kind(item), item.Description, ItemActions(item).ToArray());
+                double each = _host.WeightOf(id);
+                int held = _host.Inventory.Count(id);
+                Describe(item.Name, $"{ItemText.Kind(item)}  ·  {each:0.##} KG{(held > 1 ? $", {each * held:0.#} EN TOUT" : string.Empty)}", item.Description, ItemActions(item).ToArray());
                 return;
             default:
                 _detail.AddChild(ItemText.Muted("Choisis une case pour voir l'objet et ce que tu peux en faire. Les utilitaires accrochés à la ceinture deviennent des cartes en combat : leur nombre dépend de ta ceinture."));
@@ -348,6 +361,17 @@ public partial class BagMenu : CanvasLayer
         if (item.ToUse().IsUsable || item.TeachesRecipe)
         {
             yield return ItemText.Action(item.TeachesRecipe ? "ÉTUDIER" : "UTILISER", () => After(_host.UseItem(item.Id), item.TeachesRecipe ? Sfx.Page : Sfx.Drink));
+        }
+
+        if (Isekai.Simulation.Town.Butchery.SpeciesOf(item.Id) is not null)
+        {
+            yield return ItemText.Action("DÉMANTELER", () => After(_host.Dismantle(item.Id), Sfx.HitDagger), _host.CanDismantle);
+        }
+
+        yield return ItemText.Action("JETER", () => After(_host.DropItem(item.Id, 1), Sfx.Stow));
+        if (_host.Inventory.Count(item.Id) > 1)
+        {
+            yield return ItemText.Action("TOUT JETER", () => After(_host.DropItem(item.Id, int.MaxValue), Sfx.Stow));
         }
     }
 

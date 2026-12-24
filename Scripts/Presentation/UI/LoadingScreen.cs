@@ -1,0 +1,185 @@
+using Godot;
+using Isekai.Core;
+using Isekai.Data;
+
+namespace Isekai.Presentation.UI;
+
+/// <summary>
+/// Écran de chargement (demande de l'auteur du 24/12/2026) : il répond dès le clic, un sceau de lumière se
+/// trace et une barre d'encre se remplit pendant que le monde se prépare.
+/// </summary>
+/// <remarks>
+/// Il vit sous <see cref="Game"/> : il doit survivre au changement de scène. Son horloge est à lui, parce que
+/// le chargement fait des images longues : un temps réel y ferait des bonds.
+/// </remarks>
+public partial class LoadingScreen : CanvasLayer
+{
+    /// <summary>Part de la barre pour les fichiers ; le reste, pour la mise en place du monde.</summary>
+    public const float FilesShare = 0.45f;
+
+    private const float FadeIn = 0.16f;
+    private const float FadeOut = 0.5f;
+    private const float BarWidth = 680f;
+    private const float BarHeight = 58f;
+
+    private Control _root = null!;
+    private ShaderMaterial _seal = null!;
+    private ShaderMaterial _bar = null!;
+    private Label _step = null!;
+    private Label _tip = null!;
+    private Label _percent = null!;
+    private Tween? _fade;
+    private float _target;
+    private float _shown;
+    private float _clock;
+    private bool _finishing;
+
+    /// <summary>Couvre l'écran.</summary>
+    public bool IsOpen => Visible && !_finishing;
+
+    public override void _Ready()
+    {
+        Layer = 90;
+        Visible = false;
+        ProcessMode = ProcessModeEnum.Always;
+        _root = new Control { MouseFilter = Control.MouseFilterEnum.Stop };
+        _root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        AddChild(_root);
+
+        var night = new ColorRect { Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/UI/menu_background.gdshader") } };
+        night.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _root.AddChild(night);
+
+        _seal = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/loading_seal.gdshader") };
+        var seal = new ColorRect { Material = _seal, MouseFilter = Control.MouseFilterEnum.Ignore };
+        Place(seal, 0.40f, 500f, 500f);
+
+        _root.AddChild(Text("LE MONDE S'ÉVEILLE", "TitleLabel", 0.735f, 46, null));
+        _bar = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/loading_bar.gdshader") };
+        _bar.SetShaderParameter("size", new Vector2(BarWidth, BarHeight));
+        Place(new ColorRect { Material = _bar, MouseFilter = Control.MouseFilterEnum.Ignore }, 0.815f, BarWidth, BarHeight);
+        _percent = Text(string.Empty, "NoticeLabel", 0.815f, 18, new Color(0.81f, 0.94f, 1f));
+        _percent.AddThemeColorOverride("font_outline_color", Inks.Outline);
+        _percent.AddThemeConstantOverride("outline_size", 6);
+        _root.AddChild(_percent);
+        _root.AddChild(_step = Text(string.Empty, "NoticeLabel", 0.868f, 22, new Color(0.81f, 0.94f, 1f)));
+        _root.AddChild(_tip = Text(string.Empty, "MutedLabel", 0.945f, 19, null));
+    }
+
+    private void Place(Control control, float height, float width, float tall)
+    {
+        control.AnchorLeft = control.AnchorRight = 0.5f;
+        control.AnchorTop = control.AnchorBottom = height;
+        control.OffsetLeft = -width / 2f;
+        control.OffsetRight = width / 2f;
+        control.OffsetTop = -tall / 2f;
+        control.OffsetBottom = tall / 2f;
+        _root.AddChild(control);
+    }
+
+    private static Label Text(string text, string variation, float height, int size, Color? color)
+    {
+        var label = new Label { Text = text, ThemeTypeVariation = variation, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        label.AnchorRight = 1f;
+        label.AnchorTop = label.AnchorBottom = height;
+        label.OffsetTop = -30f;
+        label.OffsetBottom = 30f;
+        label.AddThemeFontSizeOverride("font_size", size);
+        return color is { } ink ? label.Tint(ink) : label;
+    }
+
+    /// <summary>Couvre l'écran tout de suite : le joueur voit que son clic a compté.</summary>
+    public void Open()
+    {
+        _finishing = false;
+        _target = _shown = 0f;
+        _step.Text = "Le parchemin se déplie…";
+        string[] tips = GD.Load<LoadingLinesResource>("res://Data/loading_lines.tres")?.Tips ?? System.Array.Empty<string>();
+        _tip.Text = tips.Length == 0 ? string.Empty : tips[GD.RandRange(0, tips.Length - 1)];
+        Visible = true;
+        _root.Modulate = Colors.White with { A = 0f };
+        _fade?.Kill();
+        _fade = CreateTween().SetIgnoreTimeScale(true);
+        _fade.TweenProperty(_root, "modulate:a", 1f, FadeIn);
+        Paint();
+    }
+
+    /// <summary>Où en est le chargement, et ce qui se prépare.</summary>
+    public void Report(float progress, string? step = null)
+    {
+        _target = Mathf.Max(_target, progress);
+        if (step is not null)
+        {
+            _step.Text = step;
+        }
+    }
+
+    /// <summary>Tout est prêt : la barre finit de se remplir, puis le monde apparaît.</summary>
+    public void Finish()
+    {
+        if (!Visible || _finishing)
+        {
+            return;
+        }
+
+        _finishing = true;
+        _target = 1f;
+        _root.MouseFilter = Control.MouseFilterEnum.Stop;
+        _fade?.Kill();
+        _fade = CreateTween().SetIgnoreTimeScale(true);
+        _fade.TweenMethod(Callable.From<float>(value => _shown = Mathf.Max(_shown, value)), _shown, 1f, 0.25);
+        _fade.TweenProperty(_root, "modulate:a", 0f, FadeOut).SetDelay(0.1);
+        _fade.TweenCallback(Callable.From(() => Visible = false));
+    }
+
+    /// <summary>Un chargement a échoué : on ne laisse pas le joueur devant une barre arrêtée.</summary>
+    public void Cancel()
+    {
+        _fade?.Kill();
+        _finishing = false;
+        Visible = false;
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!Visible)
+        {
+            return;
+        }
+
+        // Une image d'une demi-seconde ne doit pas faire sauter le dessin.
+        float step = Mathf.Min((float)delta, 0.05f);
+        _clock += step;
+        if (_shown < _target)
+        {
+            _shown = Mathf.MoveToward(_shown, _target, step * Mathf.Max(0.35f, (_target - _shown) * 6f));
+        }
+        else if (!_finishing)
+        {
+            // Le moteur annonce sa lecture par à-coups (souvent « la moitié » pendant plusieurs secondes) : entre
+            // deux, l'encre avance vers la fin de l'étape, de moins en moins vite, sans jamais la dépasser.
+            float end = _target < FilesShare ? FilesShare : Mathf.Min(_target + 0.08f, 0.99f);
+            _shown += Mathf.Max(0f, end - _shown) * step * 0.35f;
+        }
+
+        Paint();
+    }
+
+    private void Paint()
+    {
+        _seal.SetShaderParameter("progress", _shown);
+        _seal.SetShaderParameter("clock", _clock);
+        _bar.SetShaderParameter("progress", _shown);
+        _bar.SetShaderParameter("clock", _clock);
+        _percent.Text = $"{_shown * 100f:0} %";
+    }
+
+    /// <summary>Rien de ce qui est dessous ne reçoit de touche.</summary>
+    public override void _Input(InputEvent inputEvent)
+    {
+        if (IsOpen && inputEvent is InputEventKey or InputEventMouseButton or InputEventJoypadButton)
+        {
+            GetViewport().SetInputAsHandled();
+        }
+    }
+}

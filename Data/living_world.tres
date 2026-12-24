@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="LivingWorldResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/LivingWorldResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/cheval.glb" id="cheval_glb"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+[ext_resource type="Resource" path="res://Data/Peddlers/maude.tres" id="maude_tres"]
+[ext_resource type="Resource" path="res://Data/Peddlers/anselme.tres" id="anselme_tres"]
+[ext_resource type="Resource" path="res://Data/Monsters/bandit.tres" id="bandit_tres"]
+[ext_resource type="Resource" path="res://Data/Monsters/bandit_archer.tres" id="bandit_archer_tres"]
+[ext_resource type="Resource" path="res://Data/Monsters/bandit_chief.tres" id="bandit_chief_tres"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/horse.png" id="horse_png"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/carcass.png" id="carcass_png"]
+
+[sub_resource type="Resource" id="horse"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("cheval_glb")
+Scale = 0.7
+IdleAnimation = "Idle"
+IdleVariants = PackedStringArray("Idle_2", "Idle_2_HeadLow", "Eating")
+WalkAnimation = "Walk"
+RunAnimation = "Gallop"
+WalkPace = 2.2
+RunPace = 9.0
+HitAnimation = "Idle_HitReact_Left"
+DeathAnimation = "Death"
+LabelHeight = 2.6
+
+[resource]
+script = ExtResource("script")
+Peddlers = [ExtResource("maude_tres"), ExtResource("anselme_tres")]
+Thug = ExtResource("bandit_tres")
+Archer = ExtResource("bandit_archer_tres")
+Chief = ExtResource("bandit_chief_tres")
+Horse = SubResource("horse")
+HorseIcon = ExtResource("horse_png")
+CarcassIcon = ExtResource("carcass_png")

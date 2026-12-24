@@ -26,6 +26,9 @@ public enum MapSign
 
     /// <summary>Des blessés qui auraient besoin d'aide.</summary>
     Wounded,
+
+    /// <summary>Un repaire de bandits.</summary>
+    Bandits,
 }
 
 /// <summary>Ce que le héros a mis sur sa carte.</summary>
@@ -299,6 +302,15 @@ public partial class MapSheet : Control
                 for (int i = -1; i <= 1; i++)
                 {
                     _land.DrawPolyline(new[] { at + (new Vector2(0.20f + (i * 0.30f), -0.55f) * size), at + (new Vector2(0.04f + (i * 0.30f), 0f) * size), at + (new Vector2(-0.24f + (i * 0.30f), 0.5f) * size) }, Red, pen * 1.9f, true);
+                }
+
+                break;
+            case MapSign.Bandits:
+                // Deux lames croisées.
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    _land.DrawLine(at + (new Vector2(-0.55f * side, 0.55f) * size), at + (new Vector2(0.5f * side, -0.6f) * size), Red, pen * 2.2f, true);
+                    _land.DrawLine(at + (new Vector2(-0.52f * side, 0.16f) * size), at + (new Vector2(-0.14f * side, 0.50f) * size), Ink, pen * 1.4f, true);
                 }
 
                 break;

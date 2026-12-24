@@ -16,6 +16,9 @@ public interface IVillageHost : ICraftHost
 
     Guild Guild { get; }
 
+    /// <summary>Ce qu'une quête demande, en quelques mots (« Chasse : Loup »).</summary>
+    string GoalOf(QuestDefinition quest);
+
     /// <summary>Étal du marchand : son propre inventaire.</summary>
     MerchantStore Store { get; }
 
@@ -337,7 +340,7 @@ public partial class VillageMenu : CanvasLayer
         text.AddChild(new Label { Text = $"{quest.Title.ToUpperInvariant()}   ·   {rank}", ThemeTypeVariation = "NoticeLabel", });
         text.AddChild(Muted(quest.Description));
 
-        string target = quest.Kind == QuestKind.Hunt ? $"Chasse : {_host.MonsterName(quest.TargetId)}" : $"Rapporter : {ItemName(quest.TargetId)}";
+        string target = _host.GoalOf(quest);
         string progress = status is QuestStatus.Active or QuestStatus.Ready ? $"{guild.Progress(quest, _host.Inventory)} / {guild.CountOf(quest)}" : $"×{quest.Count}";
         text.AddChild(new Label { Text = $"{target} {progress}   ·   Récompense : {Coins.Text(_host.BountyOf(quest))}, {quest.RewardXp} XP, {quest.RankPoints} pts de rang" }.Tint(status == QuestStatus.Ready ? ReadyColor : GoldColor));
 
@@ -358,9 +361,10 @@ public partial class VillageMenu : CanvasLayer
         columns.AddThemeConstantOverride("separation", 30);
         _content.AddChild(columns);
 
-        IEnumerable<ItemSlot> weapons = _host.Village.WeaponStock
-            .Where(w => w.BuyPrice > 0 && !_host.OwnsWeapon(w.Id))
-            .Select(w => TradeSlot($"weapon:{w.Id}", w.Icon, w.Name, Coins.Short(w.BuyPrice), w.BuyPrice <= _host.Purse.Copper));
+        IEnumerable<ItemSlot> weapons = _host.Weapons.Values
+            .Where(w => w.BuyPrice > 0 && !_host.OwnsWeapon(w.Id) && _host.Market.Stock($"w:{w.Id}") > 0)
+            .OrderBy(w => w.BuyPrice)
+            .Select(w => TradeSlot($"weapon:{w.Id}", w.Icon, w.Name, Coins.Short(WeaponPrice(w)), WeaponPrice(w) <= _host.Purse.Copper));
         IEnumerable<ItemSlot> stall = _host.Store.Items.Items
             .Where(kv => _host.Items.ContainsKey(kv.Key))
             .OrderBy(kv => _host.Items[kv.Key].Gear == GearKind.None ? 0 : 1)
@@ -409,11 +413,11 @@ public partial class VillageMenu : CanvasLayer
         if (key[0] == "weapon" && _host.Weapons.TryGetValue(id, out WeaponResource? weapon) && !_host.OwnsWeapon(id))
         {
             row.AddChild(Facts(weapon.Name, ItemText.Weapon(weapon), $"{weapon.Description}\nCartes : {string.Join(", ", weapon.Cards.Where(c => !c.IsMagic).Select(c => c.Name))}."));
-            row.AddChild(ItemText.Action($"ACHETER ({Coins.Short(weapon.BuyPrice)})", () =>
+            row.AddChild(ItemText.Action($"ACHETER ({Coins.Short(WeaponPrice(weapon))})", () =>
             {
                 string? text = _host.BuyWeapon(weapon.Id);
                 Pay(text is not null, text ?? "Ta bourse est trop légère.");
-            }, _host.Purse.Copper >= weapon.BuyPrice));
+            }, _host.Purse.Copper >= WeaponPrice(weapon)));
         }
         else if (key[0] == "buy" && _host.Items.TryGetValue(id, out ItemResource? item) && _host.Store.Items.Count(id) > 0)
         {
@@ -435,16 +439,16 @@ public partial class VillageMenu : CanvasLayer
             // Objet réservé par une collecte en cours : signalé, pas bloqué.
             bool wanted = _host.Guild.ActiveQuests.Any(q => q.Kind == QuestKind.Gather && q.TargetId == id);
             int price = SellPrice(id);
-            row.AddChild(Facts(mine.Name, ItemText.Kind(mine) + (wanted ? "  ·  DEMANDÉ PAR UNE QUÊTE" : string.Empty), price > 0 ? $"{mine.Description}\nIl en offre {Coins.Text(price)} pièce{Trend(id)}." : $"{mine.Description}\nLe marchand n'en veut pas."));
+            row.AddChild(Facts(mine.Name, ItemText.Kind(mine) + (wanted ? "  ·  DEMANDÉ PAR UNE QUÊTE" : string.Empty), price > 0 ? $"{mine.Description}\nIl en offre {Coins.Text(price)}{(count > 1 ? " pour le premier ; les suivants valent un peu moins" : string.Empty)}{Trend(id)}." : $"{mine.Description}\nLe marchand n'en veut pas."));
             if (price > 0)
             {
                 row.AddChild(ItemText.Action("VENDRE 1", () => Sell(id, 1)));
-                row.AddChild(ItemText.Action($"TOUT ({Coins.Short(price * count)})", () => Sell(id, count)));
+                row.AddChild(ItemText.Action($"TOUT ({Coins.Short(SaleValue(id, count))})", () => Sell(id, count)));
             }
         }
         else
         {
-            row.AddChild(ItemText.Muted("Choisis un objet de l'étal pour l'acheter, ou de ton sac pour le vendre. L'étal se remplit chaque matin.", 600f));
+            row.AddChild(ItemText.Muted("Choisis un objet de l'étal pour l'acheter, ou de ton sac pour le vendre. L'étal suit la vie du village : ce qu'on y fabrique, ce que les autres vendent, ce que les marchands apportent.", 600f));
         }
     }
 
@@ -461,7 +465,12 @@ public partial class VillageMenu : CanvasLayer
 
     private int BuyPrice(ItemResource item) => _host.Market.Price(item.Id, MerchantStore.PriceOf(item.BuyPrice, item.Price));
 
-    private int SellPrice(string id) => _host.Items.TryGetValue(id, out ItemResource? item) ? _host.Market.Price(id, item.Price) : 0;
+    private int SellPrice(string id) => SaleValue(id, 1);
+
+    /// <summary>Ce qu'il paie pour le tout : chaque exemplaire fait baisser le prix du suivant.</summary>
+    private int SaleValue(string id, int count) => _host.Items.TryGetValue(id, out ItemResource? item) ? _host.Market.SaleValue(id, item.Price, count) : 0;
+
+    private int WeaponPrice(WeaponResource weapon) => _host.Market.Price($"w:{weapon.Id}", weapon.BuyPrice);
 
     private void Pay(bool done, string message)
     {
@@ -475,7 +484,7 @@ public partial class VillageMenu : CanvasLayer
 
     private void Sell(string itemId, int count)
     {
-        int gold = _host.Store.Sell(_host.Inventory, _host.Purse, itemId, count, SellPrice(itemId));
+        int gold = _host.Store.Sell(_host.Inventory, _host.Purse, itemId, count, SaleValue(itemId, count));
         if (gold > 0)
         {
             _host.Market.Sold(itemId, count);

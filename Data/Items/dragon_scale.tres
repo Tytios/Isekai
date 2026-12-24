@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "dragon_scale"
+Weight = 6.0
 Name = "Écaille de dragon ancien"
 Description = "Encore chaude. Elle le sera toujours quand ton nom sera oublié."
 Icon = ExtResource("r0")

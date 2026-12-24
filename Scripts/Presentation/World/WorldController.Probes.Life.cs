@@ -115,6 +115,11 @@ public partial class WorldController
     {
         await Frames(20);
         _purse.Earn(60);
+        if (await ShowLiving(scene))
+        {
+            return;
+        }
+
         if (scene is "ruin" or "roll" or "awake")
         {
             StandOn(_ruins.First(r => StateOf(r) == RuinState.Quiet));

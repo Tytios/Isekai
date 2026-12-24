@@ -8,6 +8,7 @@
 script = ExtResource("1_item")
 Icon = ExtResource("9_art")
 Id = "healing_potion"
+Weight = 0.5
 Name = "Potion de soin"
 Description = "Un flacon d'herbes macérées au goût amer. Rend 15 PV, en combat comme en chemin."
 Price = 10

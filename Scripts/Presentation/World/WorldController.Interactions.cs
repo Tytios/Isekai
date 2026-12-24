@@ -116,6 +116,16 @@ public partial class WorldController
     {
         Vector3 hero = _heroView.GlobalPosition;
         float Gap(Vector3 point) => new Vector2(point.X - hero.X, point.Z - hero.Z).Length();
+        if (InDen)
+        {
+            return DenOffer(hero);
+        }
+
+        if (InCart)
+        {
+            return CaravanOffer(hero);
+        }
+
         if (TrainingOffer(hero) is { } lesson)
         {
             return lesson;
@@ -133,6 +143,21 @@ public partial class WorldController
         if (party is not null && !(Escorts(party) && HeroMoving))
         {
             return new Offer($"parler à {party.Data.Name}", () => OpenPartyMenu(party), ContourKind.Use, party.Members.Select(m => m.View).ToArray<Node3D>());
+        }
+
+        if (CaravanOffer(hero) is { } caravan)
+        {
+            return caravan;
+        }
+
+        if (LairOffer(hero) is { } lair)
+        {
+            return lair;
+        }
+
+        if (CarcassOffer(hero) is { } carcass)
+        {
+            return carcass;
         }
 
         if (RuinOffer() is { } ruin)

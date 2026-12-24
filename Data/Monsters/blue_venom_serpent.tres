@@ -44,6 +44,7 @@ Max = 1
 [resource]
 script = ExtResource("r5")
 Id = "blue_venom_serpent"
+CarcassKilos = 60.0
 Name = "Serpent bleu-venin"
 PluralName = "Serpents bleu-venin"
 Portrait = ExtResource("r6")

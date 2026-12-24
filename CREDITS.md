@@ -99,6 +99,13 @@ Le 24/12/2026 encore, mêmes conditions (**modèle et licence à confirmer**) : 
 (`Assets/Story/`). La cinématique d'*Enshrouded* a servi de référence d'ambiance (encre, une seule couleur vive) : aucune
 image, aucun personnage et aucun nom d'artiste n'en est repris, ni dans les dessins ni dans les demandes.
 
+Le 24/12/2026 toujours, mêmes conditions (**modèle et licence à confirmer**) : portraits de l'archère et du chef des bandits
+(`Assets/Textures/Portraits/bandit_*.png`), icônes de bière, tissu, farine, sel, outils, carcasse et cheval
+(`Assets/Textures/Items/`).
+
+Cheval, carriole, écurie, entrée et salles du repaire, dalles de grotte : création originale
+(`Tools/blender/generer_route.py`). Sceau et barre de l'écran de chargement : shaders écrits pour le projet.
+
 Modèles 3D des douze nouvelles espèces, des nouvelles armes et des outils : création originale
 (`Tools/blender/generer_monstres.py`, `generer_armes.py`). Mains, outils, enclume, foyer et pièces à marteler : idem
 (`generer_mains.py`, `generer_gestes.py`). Geste de cueillette : création originale (`poses.py`).

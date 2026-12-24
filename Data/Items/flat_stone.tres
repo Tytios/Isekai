@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "flat_stone"
+Weight = 1.0
 Name = "Pierre plate"
 Description = "Lisse, lourde, sans histoire. Un forgeron y voit une pierre à aiguiser. Un enfant, trois ricochets."
 Icon = ExtResource("art")

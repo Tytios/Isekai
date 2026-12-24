@@ -294,6 +294,13 @@ public partial class UnitView : Node3D
             }
         }
 
+        if (_seated)
+        {
+            // Il suit le pas de sa monture.
+            _model!.Rotation = _model.Rotation with { X = Mathf.Sin((float)Time.GetTicksMsec() * 0.012f) * Mathf.Min(0.05f, _speed * 0.006f) };
+            return;
+        }
+
         Gait gait = GaitFor(_speed);
         if (gait != _gait || !_looping)
         {
@@ -558,6 +565,35 @@ public partial class UnitView : Node3D
         curve.AddPoint(new Vector2(1f, 0f));
         return curve;
     }
+
+    /// <summary>Déjà mort : couché, dans la dernière image de sa chute.</summary>
+    public void LieDead()
+    {
+        _isDead = true;
+        _label.Text = string.Empty;
+        if (_player?.HasAnimation(_visual.DeathAnimation) == true)
+        {
+            _player.Play(_visual.DeathAnimation, customBlend: 0);
+            _player.Seek(_player.CurrentAnimationLength - 0.02, update: true);
+            _player.Pause();
+        }
+    }
+
+    /// <summary>En selle : assis à cette hauteur, sans marcher. <c>null</c> : il remet pied à terre.</summary>
+    public void Ride(float? height, string posture = "Ride_Idle")
+    {
+        _seated = height is not null;
+        _silhouette?.SetShaderParameter("slack", _seated ? 3.6f : 0.7f);
+        if (_model is not null)
+        {
+            _model.Position = _modelRest + (Vector3.Up * (height ?? 0f));
+        }
+
+        _gait = Gait.Idle;
+        Posture = _seated ? posture : null;
+    }
+
+    private bool _seated;
 
     /// <summary>Joue la mort et reste au sol.</summary>
     public async Task Die()

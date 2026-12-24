@@ -15,9 +15,12 @@ namespace Isekai.Simulation.Town;
 /// borné entre ×0,4 et ×2.
 /// </para>
 /// <para>
-/// Le surplus revient doucement vers zéro (<see cref="Relax"/>, demi-vie ≈ 7 minutes de jeu) :
-/// le village consomme, des caravanes passent. Inonder le marché de peaux de loup fait chuter
-/// leur prix un moment, puis il remonte.
+/// Le surplus revient doucement vers zéro (<see cref="Relax"/>) : le village consomme, des
+/// marchands passent. Inonder le marché de peaux de loup fait chuter leur prix un moment, puis il remonte.
+/// </para>
+/// <para>
+/// Un village garde d'habitude une <b>réserve</b> de ce qu'il fait ou utilise. Pour ces marchandises, le
+/// stock est la réserve plus le surplus, et le prix monte jusqu'à ×1,9 quand il n'en reste plus.
 /// </para>
 /// </remarks>
 public sealed class Market
@@ -26,16 +29,23 @@ public sealed class Market
     public const double MinFactor = 0.4;
     public const double MaxFactor = 2.0;
 
-    /// <summary>Temps (s) pour que le surplus soit divisé par e (≈ 7 min de demi-vie).</summary>
-    public const double RelaxSeconds = 600;
+    /// <summary>Temps (s) pour que le surplus soit divisé par e : deux jours du monde.</summary>
+    /// <remarks>Plus court, un voyageur trouverait à l'arrivée le même prix qu'au départ : le transport ne servirait à rien.</remarks>
+    public const double RelaxSeconds = 2400;
+
+    /// <summary>Prix quand il ne reste plus rien d'une marchandise que le village a d'habitude.</summary>
+    public const double EmptyFactor = 1.9;
 
     private readonly Dictionary<string, double> _surplus;
     private readonly IReadOnlyDictionary<string, double> _local;
+    private readonly IReadOnlyDictionary<string, double> _normal;
 
     /// <param name="surplus">Surplus et manques (sauvegarde).</param>
     /// <param name="local">Ce qui est toujours cher ou bon marché ici : on ne vend pas de pierre à des mineurs.</param>
-    public Market(IReadOnlyDictionary<string, double>? surplus = null, IReadOnlyDictionary<string, double>? local = null)
+    /// <param name="normal">Réserve habituelle, par marchandise.</param>
+    public Market(IReadOnlyDictionary<string, double>? surplus = null, IReadOnlyDictionary<string, double>? local = null, IReadOnlyDictionary<string, double>? normal = null)
     {
+        _normal = normal ?? new Dictionary<string, double>();
         _local = local ?? new Dictionary<string, double>();
         _surplus = surplus?.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal) ?? new Dictionary<string, double>(StringComparer.Ordinal);
     }
@@ -47,12 +57,48 @@ public sealed class Market
     public double Factor(string itemId) => Scarcity(itemId) * _local.GetValueOrDefault(itemId, 1.0);
 
     /// <summary>L'offre et la demande seules, sans les prix habituels du village.</summary>
-    public double Scarcity(string itemId)
-        => Math.Clamp(1.0 - StepPerUnit * _surplus.GetValueOrDefault(itemId), MinFactor, MaxFactor);
+    public double Scarcity(string itemId) => ScarcityAt(itemId, _surplus.GetValueOrDefault(itemId));
+
+    private double ScarcityAt(string itemId, double surplus)
+    {
+        double normal = _normal.GetValueOrDefault(itemId);
+        double step = surplus < 0 && normal > 0 ? (EmptyFactor - 1.0) / normal : StepPerUnit;
+        return Math.Clamp(1.0 - (step * surplus), MinFactor, MaxFactor);
+    }
+
+    /// <summary>Marchandises que le village a d'habitude.</summary>
+    public IReadOnlyDictionary<string, double> Normal => _normal;
+
+    /// <summary>Ce qu'il en reste à vendre.</summary>
+    public int Stock(string itemId) => (int)Math.Floor(Math.Max(0, Exact(itemId)) + 0.001);
+
+    /// <summary>La même chose, sans arrondir : une demi-miche compte pour demain.</summary>
+    public double Exact(string itemId) => _normal.GetValueOrDefault(itemId) + _surplus.GetValueOrDefault(itemId);
+
+    /// <summary>Tout ce qui a un stock, ou devrait en avoir un.</summary>
+    public IEnumerable<string> Goods => _normal.Keys.Union(_surplus.Keys).Order(StringComparer.Ordinal);
+
+    /// <summary>Le village fait ou consomme une marchandise ; le stock ne passe jamais sous zéro.</summary>
+    /// <returns>Ce qui a vraiment changé.</returns>
+    public double Flow(string itemId, double amount)
+    {
+        double change = Math.Max(amount, -Math.Max(0, Exact(itemId)));
+        _surplus[itemId] = _surplus.GetValueOrDefault(itemId) + change;
+        return change;
+    }
+
+    /// <summary>
+    /// Ce que le marchand paie pour <paramref name="count"/> exemplaires. Chacun est payé au prix qu'il aura une
+    /// fois sur l'étal, et fait baisser celui du suivant : racheter ce qu'on vient de vendre coûte toujours plus.
+    /// </summary>
+    public int SaleValue(string itemId, int basePrice, int count)
+        => Enumerable.Range(0, Math.Max(0, count)).Sum(i => PriceAt(itemId, basePrice, _surplus.GetValueOrDefault(itemId) + i + 1));
 
     /// <summary>Prix courant (au moins 1 si le prix de base est positif).</summary>
-    public int Price(string itemId, int basePrice)
-        => basePrice <= 0 ? 0 : Math.Max(1, (int)Math.Round(basePrice * Factor(itemId), MidpointRounding.AwayFromZero));
+    public int Price(string itemId, int basePrice) => PriceAt(itemId, basePrice, _surplus.GetValueOrDefault(itemId));
+
+    private int PriceAt(string itemId, int basePrice, double surplus)
+        => basePrice <= 0 ? 0 : Math.Max(1, (int)Math.Round(basePrice * ScarcityAt(itemId, surplus) * _local.GetValueOrDefault(itemId, 1.0), MidpointRounding.AwayFromZero));
 
     /// <summary>Des objets ont été vendus au marchand : l'offre augmente.</summary>
     public void Sold(string itemId, int count) => _surplus[itemId] = _surplus.GetValueOrDefault(itemId) + Math.Max(0, count);

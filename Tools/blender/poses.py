@@ -387,9 +387,18 @@ STOOL_CLIPS = ("Sit_Idle", "Sit_Drink", "Sit_Talk", "Sit_Talk_B", "Sit_Nod", "Si
                "Sit_Laugh_C", "Sit_Pour", "Sit_Read", "Sit_Count", "Sit_Polish", "Sit_Dice", "Sit_Whisper")
 
 
+# En selle : jambes de part et d'autre du cheval, mains basses sur les rênes. Au galop, le buste se penche.
+RIDE_ANKLE = (.345, -.10)
+RIDE_CLIPS = {
+    "Ride_Idle": (6, [(0, (.085, -.430, 1.120), (-.085, -.430, 1.120), 2, -2, 0), (.35, (.085, -.425, 1.125), (-.085, -.425, 1.125), 3, -3, 14), (.65, (.085, -.430, 1.120), (-.085, -.430, 1.120), 2, -2, -12), (1, (.085, -.430, 1.120), (-.085, -.430, 1.120), 2, -2, 0)]),
+}
+
+
 def seated_variants():
     """(nom du clip, durée, étapes, décalage vertical) : au banc, puis au tabouret."""
     for name, (seconds, steps) in SEATED_CLIPS.items():
+        yield name, seconds, steps, 0
+    for name, (seconds, steps) in RIDE_CLIPS.items():
         yield name, seconds, steps, 0
     for name in STOOL_CLIPS:
         seconds, steps = SEATED_CLIPS[name]
@@ -441,6 +450,9 @@ def add_seated(armature, actions):
                 # La main monte : le coude s'écarte et descend sous elle.
                 pole = pole.lerp(Vector((sign, .1, -.9)), min(1, raised * 2.2))
                 ankle = Vector((sign * .155, (-.430 if not lift else -.330) + .05 * sign, solver.head["foot.l"].z + (.33 if lift else 0)))
+                riding = name.startswith("Ride")
+                if riding:
+                    ankle = Vector((sign * RIDE_ANKLE[0], RIDE_ANKLE[1], solver.head["foot.l"].z - .02))
 
                 def elbow(here, at, wrist=wrists[side], pole=pole, side=side):
                     return f"lowerarm.{side}", bend(here, wrist, upper, lower, pole)[0]
@@ -448,8 +460,8 @@ def add_seated(armature, actions):
                 def hand(here, at, wrist=wrists[side], side=side):
                     return f"wrist.{side}", wrist
 
-                def knee(here, at, ankle=ankle, side=side, sign=sign):
-                    return f"lowerleg.{side}", bend(here, ankle, thigh, shin, Vector((sign * .22, -1, .8)))[0]
+                def knee(here, at, ankle=ankle, side=side, sign=sign, riding=riding):
+                    return f"lowerleg.{side}", bend(here, ankle, thigh, shin, Vector((sign * (1.1 if riding else .22), -1, .5 if riding else .8)))[0]
 
                 def foot(here, at, ankle=ankle, side=side):
                     return f"foot.{side}", ankle

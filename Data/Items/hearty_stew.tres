@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "hearty_stew"
+Weight = 0.8
 Name = "Ragoût revigorant"
 Description = "Un vrai repas chaud. Rend 15 d’endurance."
 Icon = ExtResource("art")

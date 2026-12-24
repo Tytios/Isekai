@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "rare_recipe"
+Weight = 0.1
 Name = "Recette rare"
 Description = "Un feuillet jauni couvert de notes. L’étudier apprend une recette secrète."
 Icon = ExtResource("art")

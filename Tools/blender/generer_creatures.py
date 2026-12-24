@@ -309,6 +309,73 @@ def stag():
     return m
 
 
+def horse():
+    """Cheval de selle : encolure forte, crinière tombante, selle et sacoches (une monture, donc un bagage)."""
+    m = Mesh(2)
+    coat, dark, mane = "cheval", "cheval_sombre", "crin"
+    m.loft([(1.08, .13, .17, 0, 1.90, B("Back")), (.90, .29, .35, 0, 1.87, B("Back")), (.55, .335, .420, 0, 1.86, B("Back")), (.12, .325, .405, 0, 1.80, B("Back", "Torso")),
+            (-.25, .330, .425, 0, 1.79, B("Torso", "Torso2")), (-.62, .325, .440, 0, 1.83, B("Torso2")), (-.95, .285, .400, 0, 1.92, B("Torso2", "Torso3")), (-1.14, .190, .270, 0, 2.02, B("Torso3"))], coat, axis="y", sides=12)
+    m.loft([(1.84, .235, .385, 0, -.98, B("Torso3")), (2.12, .205, .345, 0, -1.16, B("Neck1")), (2.42, .165, .285, 0, -1.34, B("Neck2")), (2.72, .135, .215, 0, -1.47, B("Neck3")), (2.93, .108, .150, 0, -1.52, B("Head", "Neck3"))], coat, sides=12)
+    m.loft([(-1.40, .100, .115, 0, 2.99, B("Head")), (-1.54, .150, .170, 0, 2.99, B("Head")), (-1.74, .138, .160, 0, 2.93, B("Head")), (-1.98, .098, .115, 0, 2.81, B("Head")), (-2.20, .086, .092, 0, 2.70, B("Head")), (-2.34, .078, .078, 0, 2.63, B("Head")), (-2.40, .045, .045, 0, 2.61, B("Head"))], coat, axis="y", sides=12)
+    m.poly([(-.030, -1.72, 3.080), (.030, -1.72, 3.080), (.022, -2.12, 2.835), (-.022, -2.12, 2.835)], "robe_claire", B("Head"))  # liste
+    for x in (-1, 1):
+        m.ball((x * .135, -1.70, 2.995), (.020, .034, .030), "nuit", B("Head"), 8, 6)
+        m.ball((x * .062, -2.345, 2.665), (.016, .018, .022), "nuit", B("Head"), 6, 4)
+        tip = (x * .115, -1.52, 3.36)
+        m.solid([(x * .045, -1.50, 3.10), (x * .125, -1.52, 3.07), (x * .085, -1.43, 3.08), (x * .118, -1.565, 3.20), tip], [(0, 1, 3), (0, 3, 4), (1, 4, 3), (1, 2, 4), (2, 0, 4), (0, 2, 1)], coat, B("Head"))
+    # Crinière : des mèches qui tombent d'un seul côté, et un toupet entre les oreilles.
+    for k in range(13):
+        t = k / 12
+        z, y, bone = 3.02 - t * .95, -1.40 + t * .56, "Neck3" if t < .3 else "Neck2" if t < .6 else "Neck1" if t < .85 else "Torso3"
+        l = .30 + .10 * math.sin(t * math.pi)
+        m.strand([(0, y - .02, z + .07), (.085, y + .02, z + .06), (.165 + t * .05, y - .01, z - l * .5), (.170 + t * .06, y - .03 - .02 * (k % 2), z - l)], .085, .034, mane, B(bone), lambda p: (1, 0, .2), 6)
+    for k in range(3):
+        m.strand([(0, -1.46, 3.13), ((k - 1) * .035, -1.60, 3.14), ((k - 1) * .055, -1.76, 2.99 - .03 * (k % 2))], .050, .024, mane, B("Head"), lambda p: (0, 0, 1), 6)
+    # Bride.
+    for y, z, rx, rz in ((-1.62, 2.965, .152, .172), (-2.12, 2.745, .097, .108)):
+        m.strand([(math.sin(a) * rx, y + math.cos(a) * .05, z + math.cos(a) * rz) for a in [i / 14 * math.tau for i in range(15)]], .018, .010, "cuir_sombre", B("Head"), None, 5, None, lambda t: 1)
+    for x in (-1, 1):
+        m.strand([(x * .150, -1.63, 2.96), (x * .118, -1.90, 2.86), (x * .097, -2.12, 2.76)], .015, .009, "cuir_sombre", B("Head"), lambda p: (x, 0, 0), 5, None, lambda t: 1)
+        m.strand([(x * .100, -2.12, 2.72), (x * .230, -1.50, 2.36), (x * .200, -.92, 2.36), (0, -.62, 2.42)], .015, .009, "cuir_sombre", B("Neck1", "Torso3"), lambda p: (x, 0, 0), 5, None, lambda t: 1)
+    # Selle, tapis bleu nuit, sacoches et couverture roulée.
+    w = B("Torso", "Torso2")
+    for r, z0, y0, y1, mat, thick in ((.352, 1.50, -.72, .20, "marine", .018), (.372, 1.72, -.60, .06, "cuir", .030)):
+        rows = [[Vector((math.sin(a) * r, y, 1.80 + math.cos(a) * (r + .095))) for a in [math.radians(d) for d in range(-112 if mat == "marine" else -80, 113 if mat == "marine" else 81, 16)]] for y in (y0, (y0 + y1) / 2, y1)]
+        m.sheet(rows, mat, [w] * 3)
+        for row in (rows[0], rows[-1]):
+            m.strand(row, thick * 1.4, thick, "or" if mat == "marine" else "cuir_sombre", w, None, 5, None, lambda t: 1)
+    m.ball((0, -.50, 2.30), (.12, .085, .095), "cuir_sombre", w, 10, 6)
+    m.ball((0, .02, 2.32), (.23, .080, .105), "cuir_sombre", w, 12, 6)
+    m.ball((0, -.25, 2.255), (.20, .25, .060), "cuir", w, 12, 6)
+    for x in (-1, 1):
+        m.box((min(x * .36, x * .56), .22, 1.52), (max(x * .36, x * .56), .72, 1.92), "cuir_clair", B("Back"))
+        m.box((min(x * .35, x * .58), .20, 1.84), (max(x * .35, x * .58), .74, 1.97), "cuir", B("Back"))
+        m.box((min(x * .575, x * .600), .43, 1.74), (max(x * .575, x * .600), .51, 1.87), "or", B("Back"))
+        m.strand([(x * .375, -.28, 2.02), (x * .395, -.28, 1.68), (x * .395, -.28, 1.42)], .030, .012, "cuir_sombre", w, lambda p: (x, 0, 0), 5, None, lambda t: 1)
+        m.strand([(x * .40 + math.sin(a) * .012, -.28 + math.sin(a) * .075, 1.36 + math.cos(a) * .075) for a in [i / 10 * math.tau for i in range(11)]], .020, .016, "acier", w, None, 5, None, lambda t: 1)
+    m.strand([(math.cos(a) * .10 * 0 + x, .46, 2.36) for x, a in ((-.40, 0), (-.2, 0), (0, 0), (.2, 0), (.40, 0))], .115, .110, "brique", B("Back"), None, 10, None, lambda t: 1)
+    for x in (-.22, .22):
+        m.strand([(x, .46 + math.sin(a) * .125, 2.36 + math.cos(a) * .125) for a in [i / 10 * math.tau for i in range(11)]], .022, .012, "cuir_sombre", B("Back"), None, 5, None, lambda t: 1)
+
+    def legs():
+        fu, fl, fp = {"FrontUpperLeg.L": 1}, {"FrontLowerLeg.L": 1}, {"IKFrontLeg.L": 1}
+        m.loft([(1.90, 0.110, 0.293, .20, -.86, B("FrontShoulder.L", "Torso2")), (1.55, 0.144, 0.244, .25, -.89, fu), (1.14, 0.095, 0.127, .28, -.86, B("FrontUpperLeg.L", "FrontLowerLeg.L")),
+                (.95, 0.090, 0.107, .29, -.90, fl)], coat, sides=9)
+        m.loft([(.98, 0.088, 0.105, .29, -.90, fl), (.60, 0.061, 0.071, .305, -.96, fl), (.26, 0.068, 0.078, .32, -1.03, B("FrontLowerLeg.L", "IKFrontLeg.L")), (.13, 0.063, 0.073, .32, -1.05, fp)], dark, sides=9)
+        m.loft([(.15, 0.071, 0.081, .32, -1.06, fp), (.07, 0.090, 0.117, .32, -1.10, fp), (.0, 0.100, 0.134, .32, -1.12, {"FF.L": 1})], "nuit", sides=9)
+        bu, bm, bl, bp = {"BackLeg.L": 1}, {"BackUpperLeg.L": 1}, {"BackLowerLeg.L": 1}, {"IKBackLeg.L": 1}
+        m.loft([(2.02, 0.122, 0.317, .17, .62, B("BackShoulder.L", "Back")), (1.70, 0.201, 0.366, .24, .56, bu), (1.36, 0.146, 0.244, .29, .48, B("BackLeg.L", "BackUpperLeg.L")),
+                (1.10, 0.102, 0.159, .31, .80, bm), (.86, 0.078, 0.107, .325, 1.16, B("BackUpperLeg.L", "BackLowerLeg.L"))], coat, sides=9)
+        m.loft([(.90, 0.078, 0.107, .325, 1.14, bl), (.52, 0.063, 0.076, .33, 1.11, bl), (.26, 0.068, 0.078, .33, 1.03, B("BackLowerLeg.L", "IKBackLeg.L")), (.13, 0.063, 0.073, .33, 1.01, bp)], dark, sides=9)
+        m.loft([(.15, 0.071, 0.081, .33, 1.00, bp), (.07, 0.090, 0.117, .33, .96, bp), (.0, 0.100, 0.134, .33, .94, {"FFB.L": 1})], "nuit", sides=9)
+    m.mirrored(legs)
+    for k in range(9):  # queue : des crins longs, chacun à sa place
+        a = k / 9 * math.tau
+        o = Vector((math.cos(a) * .035, math.sin(a) * .03, 0))
+        m.strand([Vector((0, 1.04, 1.98)) + o * .5, Vector((0, 1.24, 1.90)) + o, Vector((0, 1.36, 1.50)) + o * 2.4, Vector((0, 1.34, 1.02 - .05 * (k % 3))) + o * 2.0], .085, .050, mane, {"Tail1": .6, "Tail2": .4}, None, 6)
+    return m
+
+
 # ------------------------------------------------------------------ slime
 
 def slime(venom, shades=None):
@@ -395,7 +462,7 @@ def main():
     alpha = dict(fur="loup_noir", light="loup", glow="mana_violet", tail="fluffy", bulk=1.12, ruff=1.5, ears=1.15, smoke="mana_violet", scars=True)
     for name, source, body, attack, size, center in (
             ("loup", "loup.glb", lambda: canine(pack), "Attack", 5.8, 1.4), ("loup_alpha", "loup.glb", lambda: canine(alpha), "Attack", 5.8, 1.4),
-            ("cerf_brume", "loup.glb", stag, "Attack", 6.2, 1.7), ("ours_brume", "loup.glb", bear, "Attack", 6.0, 1.4),
+            ("cheval", "loup.glb", horse, "Gallop", 6.6, 1.6), ("cerf_brume", "loup.glb", stag, "Attack", 6.2, 1.7), ("ours_brume", "loup.glb", bear, "Attack", 6.0, 1.4),
             ("slime", "slime.glb", lambda: slime(False), blob + "Bite_Front", 3.2, .9), ("limon_venimeux", "slime.glb", lambda: slime(True), blob + "Bite_Front", 3.2, .9)):
         if args[2:] and name not in args[2:]:
             continue

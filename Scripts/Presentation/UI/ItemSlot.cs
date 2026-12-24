@@ -126,6 +126,7 @@ public static class ItemText
         Simulation.Town.Profession.Blacksmith => "FORGERON",
         Simulation.Town.Profession.Sculptor => "SCULPTEUR",
         Simulation.Town.Profession.Alchemist => "ALCHIMISTE",
+        Simulation.Town.Profession.Butcher => "BOUCHER",
         Simulation.Town.Profession.Cook => "CUISINIER",
         _ => "TANNEUR",
     };

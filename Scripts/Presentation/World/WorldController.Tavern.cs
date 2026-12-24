@@ -145,7 +145,7 @@ public partial class WorldController
         }
 
         // Les bêtes qui sortent du lot : vétérans et chefs de zone.
-        foreach (WorldMonster monster in _monsters.Where(m => !m.Offspring && (m.LevelBonus > 1 || m.Data.IsBoss)).OrderBy(m => m.Home.DistanceTo(VillageCell)).Take(4))
+        foreach (WorldMonster monster in _monsters.Where(m => m.IsAlpha || (m.Herd is not null && m.Data.IsBoss)).OrderBy(m => m.Home.DistanceTo(VillageCell)).Take(4))
         {
             yield return new Rumor(RumorKind.Monster, monster.LairKey, Tell(talk.Monster, monster.Home).Replace("{nom}", monster.DisplayName).Replace("{niveau}", $"{monster.Level}"), monster.Home.Q, monster.Home.R);
         }
@@ -387,7 +387,7 @@ public partial class WorldController
         data.Visual = visual;
         UnitView view = UnitView.Create(visual, "Brawler");
         AddChild(view);
-        var rival = new WorldMonster { Data = data, View = view, Home = _heroCell, Cell = _heroCell.Neighbor(HexDirection.West), Offspring = true, NetId = _nextNetId++, LevelBonus = System.Math.Clamp(_progress.Level - 1, 0, 6), DisplayName = data.Name };
+        var rival = new WorldMonster { Data = data, View = view, Home = _heroCell, Cell = _heroCell.Neighbor(HexDirection.West), NetId = _nextNetId++, LevelBonus = System.Math.Clamp(_progress.Level - 1, 0, 6), DisplayName = data.Name };
         rival.Hp = rival.MaxHp;
         _fistFight = true;
         if (!TryEngage(heroHasInitiative: true, rival, training: true))

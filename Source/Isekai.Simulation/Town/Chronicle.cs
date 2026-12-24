@@ -18,6 +18,9 @@ public enum DeedKind
     SlewAlpha,
     SlewVeteran,
     SlewBoss,
+    ClearedLair,
+    SpoilReturned,
+    Escorted,
 }
 
 /// <summary>Un fait d'armes, ou une déconvenue.</summary>
@@ -83,7 +86,7 @@ public sealed class Chronicle
     }
 
     /// <summary>De quoi faire une chanson : la dernière belle victoire (elles se chantent longtemps).</summary>
-    public Deed? Ballad => _deeds.LastOrDefault(d => d.Kind >= DeedKind.SlewAlpha);
+    public Deed? Ballad => _deeds.LastOrDefault(d => d.Kind is >= DeedKind.SlewAlpha and <= DeedKind.ClearedLair);
 
     /// <summary>« tout à l'heure », « hier », « il y a 3 jours ».</summary>
     public static string When(Deed deed, int day) => (day - deed.Day) switch

@@ -164,7 +164,7 @@ public partial class WorldController
         var pack = new List<WorldMonster>();
         foreach ((MonsterResource data, int bonus, float toughness) in GuardianPack(guard.Species, guard.Level, Difficulty))
         {
-            SpawnMonster(data, cell, offspring: true);
+            SpawnMonster(data, cell);
             WorldMonster monster = _monsters[^1];
             bool alpha = pack.Count == 0;
             monster.IsGuardian = true;

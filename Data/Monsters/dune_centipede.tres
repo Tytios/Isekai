@@ -50,6 +50,7 @@ Max = 1
 [resource]
 script = ExtResource("r6")
 Id = "dune_centipede"
+CarcassKilos = 110.0
 Name = "Scolopendre des dunes"
 PluralName = "Scolopendres des dunes"
 Portrait = ExtResource("r7")

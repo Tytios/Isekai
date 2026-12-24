@@ -53,6 +53,7 @@ Max = 1
 [resource]
 script = ExtResource("r6")
 Id = "blade_claw_stalker"
+CarcassKilos = 34.0
 Name = "Traqueur griffe-lame"
 PluralName = "Traqueurs griffe-lame"
 Portrait = ExtResource("r7")

@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "iron_ore"
+Weight = 3.0
 Name = "Minerai de fer"
 Description = "Une pierre lourde veinée de rouille."
 Icon = ExtResource("art")

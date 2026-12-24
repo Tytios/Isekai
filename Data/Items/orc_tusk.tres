@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "orc_tusk"
+Weight = 1.0
 Name = "Défense de grand orc"
 Description = "Les anneaux gravés comptent ses victoires. On ne compte pas la dernière."
 Icon = ExtResource("r0")

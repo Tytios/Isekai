@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "copper_earring"
+Weight = 0.1
 Name = "Boucle de cuivre"
 Description = "Un anneau martelé à la main."
 Icon = ExtResource("art")

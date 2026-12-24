@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "mana_heart"
+Weight = 2.0
 Name = "Cœur de mana"
 Description = "Il bat encore, très lentement. On ne le garde pas dans une chambre."
 Icon = ExtResource("r0")

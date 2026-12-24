@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "stolen_trinket"
+Weight = 0.3
 Name = "Bijoux volés"
 Description = "Le butin d'un voleur. Le marchand ne posera pas de questions."
 Icon = ExtResource("r0")

@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "wood_figurine"
+Weight = 0.6
 Name = "Figurine sculptée"
 Description = "Une statuette de loup. Les voyageurs en raffolent."
 Icon = ExtResource("art")

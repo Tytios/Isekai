@@ -86,6 +86,69 @@
 [ext_resource type="Resource" path="res://Data/Villages/counter_talk.tres" id="counter_talk"]
 
 [ext_resource type="PackedScene" path="res://Scenes/Town/Hamlet.tscn" id="scene_hamlet"]
+[ext_resource type="Script" path="res://Scripts/Data/WorkshopResource.cs" id="shop_script"]
+
+[sub_resource type="Resource" id="shop0"]
+script = ExtResource("shop_script")
+Who = "Bram, tavernier"
+OutputId = "ale"
+Count = 2
+Inputs = {
+"flour": 1
+}
+PerDay = 1.0
+
+[sub_resource type="Resource" id="shop1"]
+script = ExtResource("shop_script")
+Who = "Marthe, aubergiste"
+OutputId = "travel_ration"
+Count = 3
+Inputs = {
+"flour": 1,
+"salt": 1
+}
+PerDay = 0.5
+
+[sub_resource type="Resource" id="shop2"]
+script = ExtResource("shop_script")
+Who = "Odric, marchand"
+OutputId = "cloth"
+Count = 1
+Inputs = {
+"plant_fiber": 2
+}
+PerDay = 0.8
+
+[sub_resource type="Resource" id="shop3"]
+script = ExtResource("shop_script")
+Who = "Corvin, maître des arcanes"
+OutputId = "healing_potion"
+Count = 1
+Inputs = {
+"vital_herb": 2
+}
+PerDay = 0.5
+
+[sub_resource type="Resource" id="shop4"]
+script = ExtResource("shop_script")
+Who = "Lysette, pour l’infirmerie"
+OutputId = "bandage"
+Count = 3
+Inputs = {
+"cloth": 1
+}
+PerDay = 0.4
+
+[sub_resource type="Resource" id="shop5"]
+script = ExtResource("shop_script")
+Who = "Odric, marchand"
+OutputId = "leather"
+Count = 1
+Inputs = {
+"wolf_pelt": 1,
+"salt": 1
+}
+PerDay = 0.5
 
 [resource]
 script = ExtResource("1_village")
@@ -106,3 +169,32 @@ Trainings = [ExtResource("13_breath"), ExtResource("14_reserve")]
 Counter = ExtResource("counter_talk")
 Tavern = ExtResource("tavern")
 Villagers = [ExtResource("15_marthe"), ExtResource("16_odric"), ExtResource("17_elwen"), ExtResource("corvin"), ExtResource("v_lysette"), ExtResource("v_bram"), ExtResource("v_nella"), ExtResource("v_oriane"), ExtResource("v_tansy"), ExtResource("v_joslin"), ExtResource("v_hedda"), ExtResource("v_runa"), ExtResource("v_solveig"), ExtResource("v_isaure")]
+Reserve = {
+"flour": 10.0,
+"cloth": 5.0,
+"ale": 8.0,
+"salt": 5.0,
+"tools": 4.0,
+"iron_ingot": 3.0,
+"wood_log": 8.0,
+"plant_fiber": 6.0,
+"vital_herb": 6.0,
+"wolf_pelt": 4.0,
+"leather": 4.0
+}
+Flows = {
+"flour": 3.5,
+"wood_log": 2.0,
+"plant_fiber": 1.5,
+"vital_herb": 1.5,
+"salt": -1.0,
+"tools": -0.5,
+"ale": -0.8,
+"iron_ingot": -0.4,
+"cloth": -0.3,
+"leather": -0.3,
+"travel_ration": -0.5,
+"bandage": -0.5,
+"healing_potion": -0.2
+}
+Workshops = [SubResource("shop0"), SubResource("shop1"), SubResource("shop2"), SubResource("shop3"), SubResource("shop4"), SubResource("shop5")]

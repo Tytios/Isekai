@@ -77,6 +77,9 @@ public sealed class QuestBoard
             .GroupBy(q => q.MinRank)
             .SelectMany(rank => rank.OrderBy(q => fates?.MarkOf(q.Id) is null).Take(PerNearRank))
             .ToList();
+        // Ce dont le pays a besoin ces jours-ci passe avant les annonces de toujours.
+        List<QuestDefinition> pressing = pool.Where(q => guild.IsPosted(q.Id)).ToList();
+        near = pressing.Concat(near.Except(pressing)).ToList();
         List<QuestDefinition> papers = near.Concat(pool.Except(near).OrderBy(q => fates?.MarkOf(q.Id) is null)).Take(Capacity).ToList();
         while (papers.Count < Capacity)
         {

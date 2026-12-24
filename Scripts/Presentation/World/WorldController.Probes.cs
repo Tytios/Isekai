@@ -88,6 +88,11 @@ public partial class WorldController
                 await ProbeRuins();
                 await ProbeSettlements();
             }
+
+            if (args.Contains("--probe") || args.Contains("--probe=5"))
+            {
+                await ProbeLiving();
+            }
         }
         catch (Exception error)
         {
@@ -320,7 +325,7 @@ public partial class WorldController
         });
         Probe(faced, "les bagarreurs ne se font pas face");
         Probe(helped, "le tenancier ne vient pas les séparer");
-        Probe(tavern.Crowd.RoundsOffered == 1, "la bagarre ne finit pas par une tournée générale");
+        Probe(tavern.Crowd.RoundsOffered == 1, $"la bagarre ne finit pas par une tournée générale ({tavern.Crowd.BrawlState})");
         await Watch(20, () => keeper is null || keeper.GlobalPosition.DistanceTo(bar) < 0.6f);
         Probe(keeper is not null && keeper.GlobalPosition.DistanceTo(bar) < 0.6f, "le tenancier ne retourne pas à son comptoir");
         Probe(wrong.Count == 0, $"gestes sans l'objet qu'il faut : {string.Join(" ; ", wrong.Take(4))}");
@@ -760,8 +765,21 @@ public partial class WorldController
 
     // ───────────────────────────── Marche et combat ─────────────────────────────
 
+    private void EmptySack()
+    {
+        foreach ((string id, int count) in _inventory.Items.ToList())
+        {
+            _inventory.TryRemove(id, count);
+        }
+
+        FeelBurden();
+    }
+
     private async Task ProbeWalk()
     {
+        // Les sondes d'avant ont rempli le sac : écrasé dessous, il ne bougerait pas (c'est la règle).
+        Probe(HeroSpeed < WalkSpeed, "un sac plein à craquer ne ralentit pas le héros");
+        EmptySack();
         Vector3 from = _heroView.GlobalPosition;
         Input.ActionPress(InputActions.MoveBack);
         await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);

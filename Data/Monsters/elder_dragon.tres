@@ -47,6 +47,7 @@ Max = 3
 [resource]
 script = ExtResource("r5")
 Id = "elder_dragon"
+CarcassKilos = 720.0
 Name = "Dragon ancien"
 PluralName = "Dragons anciens"
 Portrait = ExtResource("r6")

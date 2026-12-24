@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "leather"
+Weight = 1.5
 Name = "Cuir tanné"
 Description = "Une peau devenue souple et résistante."
 Icon = ExtResource("art")

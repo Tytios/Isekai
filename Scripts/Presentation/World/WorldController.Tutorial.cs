@@ -463,7 +463,7 @@ public partial class WorldController
 
         UnitView view = UnitView.Create(visual, "TrainingDummy");
         AddChild(view);
-        var dummy = new WorldMonster { Data = data, View = view, Home = _heroCell, Cell = _heroCell.Neighbor(HexDirection.West), Offspring = true, NetId = _nextNetId++, Hp = data.MaxHp, DisplayName = data.Name };
+        var dummy = new WorldMonster { Data = data, View = view, Home = _heroCell, Cell = _heroCell.Neighbor(HexDirection.West), NetId = _nextNetId++, Hp = data.MaxHp, DisplayName = data.Name };
         if (!TryEngage(heroHasInitiative: true, dummy, training: true))
         {
             view.QueueFree();

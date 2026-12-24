@@ -54,6 +54,7 @@ Max = 2
 [resource]
 script = ExtResource("r6")
 Id = "shadow_hound"
+CarcassKilos = 45.0
 Name = "Molosse d’ombre"
 PluralName = "Molosses d’ombre"
 Portrait = ExtResource("r7")

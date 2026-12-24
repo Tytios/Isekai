@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "iron_ingot"
+Weight = 2.5
 Name = "Lingot de fer"
 Description = "Du métal prêt pour l’enclume."
 Icon = ExtResource("art")

@@ -394,7 +394,9 @@ public partial class WorldController
             return;
         }
 
-        foreach (Expedition trip in _fates.Tick(PlaySeconds).Where(e => !e.Succeeds))
+        List<Expedition> back = _fates.Tick(PlaySeconds).ToList();
+        back.ForEach(TellWorld);
+        foreach (Expedition trip in back.Where(e => !e.Succeeds))
         {
             Log.Info(LogCategory, $"« {trip.QuestId} » ratée par {GroupName(trip.Seed)} : {trip.Survivors} sur {trip.Size} sont revenus.");
             // Le papier retourne au village d'où il vient, même si le héros est ailleurs.
@@ -425,7 +427,7 @@ public partial class WorldController
     private void FailQuest(Simulation.Combat.CombatSession session, Simulation.Combat.Combatant hero)
     {
         HashSet<string> foes = session.Combatants.Where(c => c.Team == Simulation.Combat.Team.Monsters && c.Team != hero.Team).Select(c => c.DefinitionId).ToHashSet();
-        if (_guild.ActiveQuests.FirstOrDefault(q => q.Kind == QuestKind.Hunt && !_guild.IsUnsigned(q.Id) && foes.Contains(q.TargetId)) is not { } quest)
+        if (_guild.ActiveQuests.FirstOrDefault(q => !_guild.IsUnsigned(q.Id) && ((q.Kind == QuestKind.Hunt && foes.Contains(q.TargetId)) || (q.Kind == QuestKind.Raid && InDen))) is not { } quest)
         {
             return;
         }
@@ -572,7 +574,6 @@ public partial class WorldController
         }
 
         QuestResource? source = QuestSource(questId);
-        string target = quest.Kind == QuestKind.Hunt ? Species.FirstOrDefault(m => m.Id == quest.TargetId)?.Name ?? quest.TargetId : ItemName(quest.TargetId);
         QuestMark? mark = _fates.MarkOf(questId);
         int gold = _fates.GoldFor(quest);
         // Un même papier s'use toujours pareil : la graine vient de son nom, pas du hasard.
@@ -581,7 +582,7 @@ public partial class WorldController
             quest.Id,
             quest.Title,
             quest.Description,
-            $"{quest.Count} × {target}",
+            TargetText(quest),
             $"{Coins.Text(gold)}, {quest.RewardXp} XP",
             source?.Author ?? "Elwen, pour la guilde",
             source?.Hand ?? 0,

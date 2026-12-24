@@ -1,0 +1,387 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Isekai.Core;
+using Isekai.Presentation.Town;
+using Isekai.Presentation.UI;
+using Isekai.Simulation.Common;
+using Isekai.Simulation.Hex;
+using Isekai.Simulation.Living;
+using Isekai.Simulation.Progression;
+using Isekai.Simulation.Town;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>Sondes et scènes de capture du monde vivant : repaire, carrioles, escortes, poids, dépeçage, cheval.</summary>
+public partial class WorldController
+{
+    /// <summary>Met en place un repaire et un marchand qui attend son escorte (sondes et captures).</summary>
+    private Journey StageBandits(int strength = 4)
+    {
+        foreach (WorldMonster monster in _monsters.Where(m => m.Herd is not null).ToList())
+        {
+            _monsters.Remove(monster);
+            monster.View.QueueFree();
+        }
+
+        HexCoord hideout = FindHideout(Draw.For(Seed, "stage", 1)) ?? new HexCoord(4, 4);
+        LivingSave now = _living!.Capture();
+        var trip = new Journey { Peddler = Catalog.Living!.Peddlers[0].Id, From = 0, To = 1, Trip = 50, DepartsAt = PlaySeconds + 900, WantsEscort = true };
+        _livingSave = now with { Camp = new BanditCamp(2, hideout.Q, hideout.R, strength, 60, WorldDay), Camps = 2, Journeys = new List<Journey> { trip } };
+        WakeWorld();
+        return trip;
+    }
+
+    /// <summary>Prend la quête d'escorte de ce voyage et se présente au portail.</summary>
+    private Caravan? MeetCaravan(Journey trip)
+    {
+        var quest = new QuestDefinition(trip.EscortId, "Escorte", string.Empty, QuestKind.Escort, trip.EscortId, 1, AdventurerRank.F, 10, 10, 1, 0);
+        _guild.Post(quest);
+        _guild.Accept(quest.Id, _inventory, PlaySeconds);
+        Vector3 gate = RoadBetween(trip.From, trip.To)[0];
+        StandOn(Grid.WorldToCell(gate));
+        _heroView.SnapTo(SettleOnGround(gate + new Vector3(2.4f, 0f, 0f)));
+        RefreshFog(force: true);
+        RefreshCaravans(_living!);
+        return _caravans.FirstOrDefault(c => c.Id == trip.EscortId);
+    }
+
+    /// <summary>
+    /// Le monde livré à lui-même : les populations respirent sans s'effondrer ni exploser, les prix bougent sans
+    /// s'emballer, et les ennuis affichés restent en petit nombre.
+    /// </summary>
+    private void BalanceWorld(int days)
+    {
+        if (_living is not { } living)
+        {
+            Game.Instance.Quit(1);
+            return;
+        }
+
+        living.IsNear = _ => false;
+        var posted = new Dictionary<string, int>();
+        int camps = 0, told = 0, lost = 0;
+        string? camp = null;
+        for (int step = 1; step <= days * 4; step++)
+        {
+            IReadOnlyList<WorldNews> news = living.Advance(PlaySeconds + (step * LivingWorld.StepSeconds));
+            told += news.Count;
+            lost += news.Count(n => n.Text.Contains("leurs armes", StringComparison.Ordinal));
+            if (living.Camp?.QuestId is { } id && id != camp)
+            {
+                camp = id;
+                camps++;
+            }
+
+            foreach (Trouble trouble in living.Notable(new HashSet<string>(), new HashSet<string>()))
+            {
+                posted[trouble.Kind.ToString()] = posted.GetValueOrDefault(trouble.Kind.ToString()) + 1;
+            }
+
+            if (step % (days / 10 * 4) != 0)
+            {
+                continue;
+            }
+
+            List<Herd> herds = living.Wilds.Herds.ToList();
+            List<double> factors = living.Towns.SelectMany(t => t.Market.Normal.Keys.Select(k => t.Market.Factor(k))).ToList();
+            GD.Print($"Jour {step / 4} : {herds.Sum(h => h.Population)} monstres pour {herds.Sum(h => living.Wilds.Capacity(h.Land))} places, "
+                + $"{herds.Count(h => living.Wilds.Excess(h) > 0)}/{herds.Count} territoires débordent, {herds.Count(h => h.Population <= 2 && !h.Land.Loner)} exsangues, "
+                + $"{herds.Count(h => _veterans.Of(h.Land.LairKey) is not null)} alphas, bandits {living.Camp?.Strength ?? 0}, prix ×{factors.Min():0.00} à ×{factors.Max():0.00} (moyenne {factors.Average():0.00}), voyages {string.Join("/", living.Journeys.Select(j => j.Trip))}");
+        }
+
+        GD.Print($"{camps} repaires, {told} nouvelles, {lost} groupes perdus ; annonces par quart de jour : {string.Join(", ", posted.Select(p => $"{p.Key} {p.Value / (days * 4.0):0.00}"))}");
+        Game.Instance.Quit();
+    }
+
+    private void Refreshed()
+    {
+        _deathScreen.Close();
+        _awaitingReturn = false;
+        _heroHp = MaxHeroHp;
+        _stamina.RestFully();
+        _engageAllowedAt = 0;
+    }
+
+    private async Task ProbeLiving()
+    {
+        LeaveRoom();
+        StepOut();
+        EmptySack();
+        // Un héros aguerri : on vérifie l'escorte et le repaire, pas l'habileté de l'IA.
+        _progress.Apply(new CombatRewards(60000, new Dictionary<string, CardReward>()));
+        Probe(_living is { Wilds.Herds.Count: > 10 }, "les territoires ne sont pas peuplés");
+        if (_living is null)
+        {
+            return;
+        }
+
+        Probe(_monsters.All(m => m.Herd is not null || m.IsGuardian || _sentinels.Contains(m)), "un monstre n'appartient à aucune population");
+        Journey trip = StageBandits();
+        await ProbeSack();
+        await ProbeLair();
+        Refreshed();
+        trip = StageBandits();
+        await ProbeEscort(trip);
+        Refreshed();
+        trip = StageBandits();
+        await ProbeAbandon(trip);
+        ProbeStables();
+    }
+
+    /// <summary>Le poids ralentit par paliers, puis cloue sur place ; un quartier se démantèle à la guilde.</summary>
+    private async Task ProbeSack()
+    {
+        FeelBurden();
+        float light = HeroSpeed;
+        _inventory.Add("iron_ore", (int)(SackCapacity * 1.2 / _itemsById["iron_ore"].Weight));
+        FeelBurden();
+        float heavy = HeroSpeed;
+        _inventory.Add("iron_ore", (int)(SackCapacity * 1.4 / _itemsById["iron_ore"].Weight));
+        FeelBurden();
+        Probe(light > heavy && heavy > 0.2f && HeroSpeed < 0.05f, $"le poids ne ralentit pas par paliers ({light:0.0}, {heavy:0.0}, {HeroSpeed:0.0})");
+        ((IBagHost)this).DropItem("iron_ore", 9999);
+        FeelBurden();
+        Probe(Mathf.IsEqualApprox(HeroSpeed, light), "jeter ne libère pas");
+
+        var species = Species.Where(m => m.CarcassKilos > 0).ToList();
+        Probe(species.Count >= 10 && species.All(m => _itemsById.ContainsKey(Butchery.QuarterOf(m.Id))), "un quartier manque au catalogue");
+        var beast = new Carcass(species[0].Id, _heroCell.Q, _heroCell.R, Butchery.Quarters(species[0].CarcassKilos), PlaySeconds);
+        _carcasses.Add(beast);
+        RefreshCarcasses();
+        await Frames(2);
+        Probe(_carcassViews.ContainsKey(beast), "la bête abattue ne reste pas au sol");
+        TakeQuarters(beast, 1);
+        Probe(_inventory.Count(Butchery.QuarterOf(beast.Species)) == 1, "on ne peut pas emporter un quartier");
+        int copper = _purse.Copper;
+        GuildDismantles(sell: true);
+        Probe(_purse.Copper > copper && _inventory.Count(Butchery.QuarterOf(beast.Species)) == 0, "la guilde n'achète pas les quartiers");
+        _carcasses.Clear();
+        RefreshCarcasses();
+    }
+
+    private async Task ProbeLair()
+    {
+        BanditCamp camp = _living!.Camp!;
+        StandOn(camp.Cell);
+        RefreshLair();
+        await Frames(2);
+        RefreshFog(force: true);
+        RefreshLair();
+        Probe(LairOffer(_heroView.GlobalPosition) is not null, "on ne propose pas de descendre dans le repaire");
+        _guild.Post(new QuestDefinition(camp.QuestId, "Repaire", string.Empty, QuestKind.Raid, camp.QuestId, 1, AdventurerRank.F, 10, 10, 1, 0));
+        _guild.Accept(camp.QuestId, _inventory, PlaySeconds);
+        EnterDen();
+        Probe(InDen && _guards.Count >= 3 && _heroView.GlobalPosition.Y < -50f, "on n'entre pas dans le repaire");
+        if (!InDen)
+        {
+            return;
+        }
+
+        await Frames(3);
+        Probe(FindOffer()?.Text.Contains("remonter", StringComparison.Ordinal) == true, "on ne peut pas ressortir du repaire");
+        foreach (DenRoom room in _den!.Plan.Rooms)
+        {
+            if (_guards.All(g => g.Room != room))
+            {
+                continue;
+            }
+
+            Refreshed();
+            _heroView.SnapTo(_den.At(room.Center));
+            // On vérifie le repaire, pas l'habileté de l'IA.
+            _guards.ForEach(g => g.Man.Hp = 1);
+            FightRoom(_guards.First(g => g.Room == room).Man, surprise: true);
+            Probe(_combat is not null, "la salle ne se bat pas");
+            if (_combat is null)
+            {
+                break;
+            }
+
+            await PlayFight(60);
+            await Frames(2);
+            if (!InDen)
+            {
+                break;
+            }
+        }
+
+        Probe(!InDen || (_denCleared && _living.Camp is null && _hoard > 0), "vider le repaire ne le détruit pas");
+        if (InDen)
+        {
+            Probe(StatusNow(_guild.Quests.First(q => q.Id == camp.QuestId)) == QuestStatus.Ready, "la quête du repaire n'est pas remplie");
+            int copper = _purse.Copper;
+            LeaveDen();
+            Probe(_purse.Copper > copper, "le coffre du chef est resté en bas");
+        }
+
+        Probe(!InDen && Grid.Visible && Flat2(_heroView.GlobalPosition - Grid.CellToWorld(camp.Cell)).Length() < 12f, "on ne ressort pas devant le repaire");
+    }
+
+    private async Task ProbeEscort(Journey trip)
+    {
+        Caravan? caravan = MeetCaravan(trip);
+        Probe(caravan is not null, "la carriole n'attend pas au portail");
+        if (caravan is null)
+        {
+            return;
+        }
+
+        Probe(caravan.Road.Zip(caravan.Road.Skip(1), (a, b) => a.DistanceTo(b)).Max() < 4f && _settlements.All(s => caravan.Road.All(p => Flat2(p - Grid.CellToWorld(s.Cell)).Length() > 27f)), "la route traverse un village ou saute");
+        Probe(CaravanOffer(_heroView.GlobalPosition) is not null, "on ne peut pas parler au marchand");
+        SetOff(caravan, ride: true);
+        Probe(InCart && caravan.Escorted, "on ne monte pas dans la carriole");
+        await Frames(4);
+        Probe(_heroView.GlobalPosition.DistanceTo(caravan.View.Seat) < 0.6f, "le héros n'est pas assis sur le banc");
+        bool fought = false;
+        double speed = Engine.TimeScale;
+        Engine.TimeScale = 5;
+        ulong limit = Time.GetTicksMsec() + 60000;
+        while (caravan.Escorted && Time.GetTicksMsec() < limit)
+        {
+            if (_combat is not null)
+            {
+                fought = true;
+                Engine.TimeScale = 1;
+                await PlayFight(60);
+                Engine.TimeScale = 5;
+            }
+
+            await Frames(1);
+        }
+
+        Engine.TimeScale = speed;
+        Probe(fought, "les bandits n'ont pas tendu d'embuscade");
+        Probe(!caravan.Escorted && !InCart, $"l'escorte n'arrive jamais ({caravan.At:0} m sur {caravan.Length:0}, hameau {InHamlet}, fenêtre {MenuOpen}, combat {_combat is not null}, embuscade {_living!.JourneyFor(trip.EscortId)?.AmbushAt:0.00})");
+        Probe(_guild.Quests.Any(q => q.Id == trip.EscortId) && StatusNow(_guild.Quests.First(q => q.Id == trip.EscortId)) == QuestStatus.Ready, "l'escorte arrivée ne compte pas");
+        Probe(Flat2(_heroView.GlobalPosition - Grid.CellToWorld(_settlements[1].Cell)).Length() < 40f, "la carriole ne mène pas à l'autre village");
+    }
+
+    /// <summary>S'éloigner prévient, laisse du temps, puis fait perdre la quête.</summary>
+    private async Task ProbeAbandon(Journey trip)
+    {
+        if (MeetCaravan(trip) is not { } caravan)
+        {
+            Probe(false, "pas de seconde carriole");
+            return;
+        }
+
+        SetOff(caravan, ride: false);
+        Probe(!InCart, "suivre fait monter dans la carriole");
+        _heroView.SnapTo(caravan.Road[0] + ((caravan.Road[0] - caravan.Road[^1]) with { Y = 0f }).Normalized() * 30f);
+        await Frames(3);
+        Probe(caravan is { AloneSince: not null, Escorted: true }, "on perd l'escorte sans avertissement");
+        caravan.AloneSince = _time - EscortGrace - 1;
+        await Frames(2);
+        Probe(!caravan.Escorted && _guild.ActiveQuests.All(q => q.Id != trip.EscortId), "abandonner le marchand ne coûte rien");
+    }
+
+    private void ProbeStables()
+    {
+        foreach (Settlement village in _settlements)
+        {
+            StandOn(village.Cell);
+            Vector3 gate = Hamlet!.ToGlobal(new Vector3(0f, 0f, 26.5f));
+            Marker3D? door = Hamlet.GetNodeOrNull<Marker3D>("Interactions/StableDoor");
+            Probe(door is not null && Hamlet.CanReach(gate, door.GlobalPosition), $"{village.Data.Name} : l'écurie est inaccessible");
+        }
+
+        _purse.Earn(5000);
+        double before = SackCapacity;
+        float walk = HeroSpeed;
+        BuyHorse();
+        StepOut();
+        StandOn(_ruins[0]);
+        MountUp();
+        Probe(_riding && _horse is not null && SackCapacity > before && HeroSpeed > walk, "le cheval ne porte rien ou ne va pas plus vite");
+        Dismount();
+        Probe(!_riding && _horse is null, "on ne descend pas de cheval");
+    }
+
+    /// <summary>Scènes de capture du monde vivant ; faux si ce n'en est pas une.</summary>
+    private async Task<bool> ShowLiving(string scene)
+    {
+        if (scene is not ("lair" or "den" or "denroom" or "denfight" or "chest" or "cart" or "ride" or "escort" or "ambush" or "horse" or "stable" or "carcass" or "caravan"))
+        {
+            return false;
+        }
+
+        Journey trip = StageBandits(6);
+        switch (scene)
+        {
+            case "lair":
+                StandOn(_living!.Camp!.Cell);
+                RefreshLair();
+                _engageAllowedAt = double.MaxValue;
+                _heroView.SnapTo(Grid.OnGround(_lairView!.ToGlobal(new Vector3(-0.3f, 0f, -1.7f))));
+                CameraRig.RestoreYaw(_lairView.Rotation.Y + Mathf.Pi);
+                CameraRig.SnapTo(_heroView.GlobalPosition);
+                RefreshFog(force: true);
+                RefreshLair();
+                break;
+            case "den" or "denroom" or "denfight" or "chest":
+                StandOn(_living!.Camp!.Cell);
+                EnterDen();
+                DenRoom room = scene == "chest" ? _den!.Plan.Rooms[^1] : _den!.Plan.Rooms[0];
+                _engageAllowedAt = double.MaxValue;
+                if (scene != "den")
+                {
+                    _heroView.SnapTo(_den.At(room.Center));
+                }
+
+                if (scene == "denfight")
+                {
+                    FightRoom(_guards[0].Man, surprise: true);
+                }
+
+                break;
+            case "horse" or "ride":
+                _ownsHorse = true;
+                StandOn(_ruins[0].Neighbors().First(IsLand));
+                MountUp();
+                RefreshFog(force: true);
+                CameraRig.RestoreYaw(Mathf.DegToRad(scene == "ride" ? 100f : 215f));
+                CameraRig.ZoomTo(6f);
+                CameraRig.SnapTo(_heroView.GlobalPosition);
+                break;
+            case "carcass":
+                StandOn(_ruins[0].Neighbors().First(IsLand));
+                _carcasses.Add(new Carcass("ice_bear", _heroCell.Q, _heroCell.R, 4, PlaySeconds));
+                RefreshFog(force: true);
+                RefreshCarcasses();
+                CameraRig.ZoomTo(7f);
+                break;
+            case "stable":
+                StandOn(_settlements[0].Cell);
+                EnterHamlet();
+                _heroView.SnapTo(Hamlet!.GetNode<Marker3D>("Interactions/StableDoor").GlobalPosition);
+                break;
+            default:
+                if (MeetCaravan(trip) is not { } caravan)
+                {
+                    Log.Error(LogCategory, "Pas de carriole à montrer.");
+                    break;
+                }
+
+                if (scene == "caravan")
+                {
+                    OpenCaravan(caravan);
+                }
+                else if (scene != "cart")
+                {
+                    SetOff(caravan, ride: true);
+                    caravan.At = caravan.Length * (scene == "ambush" ? 0.48f : 0.25f);
+                    if (scene == "escort")
+                    {
+                        CameraRig.ZoomTo(9f);
+                    }
+                }
+
+                break;
+        }
+
+        return true;
+    }
+}

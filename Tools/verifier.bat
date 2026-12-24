@@ -23,7 +23,7 @@ echo === 4/5 Lancement court (exploration, puis debut de partie complet, sans fe
 "%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" --quit-after 3000 -- --start=Prologue --offline --rush || goto :erreur
 
 echo === 5/5 Sondes (le jeu se controle lui-meme) ===
-rem Pour aller plus vite a la main : --probe=1 a --probe=4 font chacun une part, dans quatre fenetres.
+rem Pour aller plus vite a la main : --probe=1 a --probe=5 font chacun une part, dans des fenetres separees.
 "%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" -- --start=Exploration --offline --probe || goto :erreur
 
 echo.

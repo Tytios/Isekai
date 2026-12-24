@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using Isekai.Platform;
+using Isekai.Presentation.UI;
 using Isekai.Simulation.Common;
 
 namespace Isekai.Core;
@@ -49,6 +50,9 @@ public partial class Game : Node
     /// <summary>Réglages du joueur (volume, plein écran).</summary>
     public SettingsService Settings { get; private set; } = null!;
 
+    /// <summary>Écran de chargement, au-dessus de toutes les scènes.</summary>
+    public LoadingScreen Loading { get; private set; } = null!;
+
     /// <summary>Déroulement global du jeu (états).</summary>
     public GameFlow Flow { get; private set; } = null!;
 
@@ -80,7 +84,9 @@ public partial class Game : Node
         Platform = AddService(PlatformServiceFactory.Create());
         Audio = AddService(new AudioService(this));
         Settings = AddService(new SettingsService());
-        Scenes = AddService(new SceneService(GetTree(), Events));
+        Loading = new LoadingScreen { Name = "Loading" };
+        AddChild(Loading);
+        Scenes = AddService(new SceneService(GetTree(), Events, Loading));
         Saves = AddService(new SaveService());
         Flow = AddService(new GameFlow(this));
         Net = AddService(new NetworkService(GetTree()));
@@ -205,8 +211,25 @@ public partial class Game : Node
         Saves.SaveNow();
         SceneTree tree = GetTree();
         tree.CurrentScene?.QueueFree();
+        if (Scenes.FinishReading() && DisplayServer.GetName() != "headless")
+        {
+            // Le joueur est déjà parti : la fenêtre aussi, même s'il reste une seconde de lecture à finir.
+            GetWindow().Mode = Window.ModeEnum.Minimized;
+        }
+
+        QuitWhenRead(tree, exitCode);
+    }
+
+    private void QuitWhenRead(SceneTree tree, int exitCode)
+    {
         tree.CreateTimer(0.05).Timeout += () =>
         {
+            if (Scenes.FinishReading())
+            {
+                QuitWhenRead(tree, exitCode);
+                return;
+            }
+
             ReleaseEngineObjects();
             tree.Quit(exitCode);
         };

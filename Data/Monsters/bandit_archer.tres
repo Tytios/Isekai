@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/bandite_archere.glb" id="bandite_archere_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+[ext_resource type="Resource" path="res://Data/Held/hunting_bow.tres" id="hunting_bow_tres"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+[ext_resource type="Resource" path="res://Data/Items/stolen_trinket.tres" id="stolen_trinket_tres"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="LootEntryResource"]
+[ext_resource type="Resource" path="res://Data/Items/old_coin.tres" id="old_coin_tres"]
+[ext_resource type="Resource" path="res://Data/Items/leather.tres" id="leather_tres"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/bandit_archer.png" id="bandit_archer_png"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_quick_shot.tres" id="bow_quick_shot_tres"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_shot.tres" id="bow_shot_tres"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_dodge.tres" id="bow_dodge_tres"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("bandite_archere_glb")
+Scale = 0.7
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Idle_Hips"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+Weapon = ExtResource("hunting_bow_tres")
+Voice = "brute"
+ImpactColor = Color(1, 0.72, 0.62, 1)
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("stolen_trinket_tres")
+Chance = 0.4
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("old_coin_tres")
+Chance = 1.0
+Min = 2
+Max = 5
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("leather_tres")
+Chance = 0.4
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("script")
+Id = "bandit_archer"
+Clan = "bandits"
+Name = "Archère bandite"
+PluralName = "Archères bandites"
+Portrait = ExtResource("bandit_archer_png")
+Lore = "Elle ne rate que quand elle le veut. Elle appelle ça un avertissement."
+Level = 4
+MaxHp = 18
+DecisionPoints = 9
+Deck = [ExtResource("bow_quick_shot_tres"), ExtResource("bow_quick_shot_tres"), ExtResource("bow_shot_tres"), ExtResource("bow_dodge_tres")]
+AvoidLevelGap = 12
+CritChance = 8
+Visual = SubResource("visual")
+Loot = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
+KeepsDistance = true
+FleeHealthRatio = 0.2

@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("script")
 Id = "antidote"
+Weight = 0.4
 Name = "Antidote"
 Description = "En combat, retire jusqu’à trois cartes de statut."
 Icon = ExtResource("art")

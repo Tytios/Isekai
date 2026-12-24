@@ -54,6 +54,7 @@ Max = 1
 [resource]
 script = ExtResource("r6")
 Id = "three_headed_hound"
+CarcassKilos = 260.0
 Name = "Molosse à trois têtes"
 PluralName = "Molosses à trois têtes"
 Portrait = ExtResource("r7")

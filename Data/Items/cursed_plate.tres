@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "cursed_plate"
+Weight = 9.0
 Name = "Plaque maudite"
 Description = "Un morceau d’armure qui se souvient d’avoir obéi."
 Icon = ExtResource("r0")

@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "wooden_charm"
+Weight = 0.2
 Name = "Talisman de bois"
 Description = "Une petite bête sculptée. On jurerait qu’elle sourit."
 Icon = ExtResource("art")

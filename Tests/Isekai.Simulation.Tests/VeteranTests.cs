@@ -15,9 +15,9 @@ public class VeteranTests
 
         Assert.Equal(Veterans.LevelsPerHeroKill, record.Levels);
         Assert.False(evolved);
-        Assert.Equal("tueur de Héros", Veterans.Title(record));
-        Assert.Equal("tueur des Lames grises", Veterans.Title(record with { LastVictim = "Les Lames grises" }));
-        Assert.Equal("tueur d'Isolde", Veterans.Title(record with { LastVictim = "Isolde" }));
+        Assert.Equal("alpha, tueur de Héros", Veterans.Title(record));
+        Assert.Equal("alpha, tueur des Lames grises", Veterans.Title(record with { LastVictim = "Les Lames grises" }));
+        Assert.Equal("alpha, tueur d'Isolde", Veterans.Title(record with { LastVictim = "Isolde" }));
         Assert.Equal(Veterans.LevelsPerHeroKill, veterans.LevelsOf("2,3"));
         Assert.Equal(0, veterans.LevelsOf("9,9"));
     }

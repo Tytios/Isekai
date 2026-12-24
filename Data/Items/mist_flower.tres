@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "mist_flower"
+Weight = 0.1
 Name = "Fleur de brume"
 Description = "Elle ne s’ouvre qu’au bord des lieux habités par la brume."
 Icon = ExtResource("art")

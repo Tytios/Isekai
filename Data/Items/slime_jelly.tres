@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_item")
 Id = "slime_jelly"
+Weight = 0.6
 Name = "Gelée de slime"
 Description = "Une gelée verte qui ne sèche jamais."
 Icon = ExtResource("2_icon")

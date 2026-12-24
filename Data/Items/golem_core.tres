@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "golem_core"
+Weight = 8.0
 Name = "Cœur de golem"
 Description = "Le cristal bat, lentement. Quelqu'un paierait cher pour savoir qui l'a mis là."
 Icon = ExtResource("r0")

@@ -8,6 +8,7 @@ using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Living;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Saves;
 using Isekai.Simulation.World;
@@ -28,7 +29,7 @@ namespace Isekai.Presentation.World;
 /// (<see cref="WorldLife.ResolveSkirmish"/>), puis montrés comme une courte mêlée sur la carte,
 /// avec un emblème au-dessus. Les morts disparaissent, les survivants gardent leurs blessures :
 /// un loup sorti d'une querelle avec des slimes arrive affaibli face au héros. Les monstres tués
-/// ainsi reviennent plus tard à leur repaire (ceux que tue le héros aussi, mais bien plus tard).
+/// ainsi manquent à leur population, qui refera des petits (<see cref="Wilds"/>).
 /// </para>
 /// </remarks>
 public partial class WorldController
@@ -58,18 +59,6 @@ public partial class WorldController
     [Export]
     public Texture2D? SkirmishMarker { get; set; }
 
-    /// <summary>Délai (s) avant qu'un monstre tué par d'autres créatures revienne à son repaire.</summary>
-    [Export(PropertyHint.Range, "5,600")]
-    public float MonsterRespawnDelay { get; set; } = 75f;
-
-    /// <summary>Délai (s) avant qu'un repaire vidé par le héros se repeuple (plus long : c'est une vraie victoire).</summary>
-    [Export(PropertyHint.Range, "5,3600")]
-    public float HeroKillRespawnDelay { get; set; } = 240f;
-
-    /// <summary>Chance (sur 100, à chaque réflexion) qu'un monstre parte rôder chez une espèce voisine.</summary>
-    [Export(PropertyHint.Range, "0,100")]
-    public int ProwlChance { get; set; } = 6;
-
     /// <summary>Vitesse de marche des aventuriers.</summary>
     [Export(PropertyHint.Range, "0.5,10")]
     public float PartyWalkSpeed { get; set; } = 3.2f;
@@ -86,7 +75,6 @@ public partial class WorldController
     private readonly List<HexCoord> _ruins = new();
     private readonly HashSet<HexCoord> _exploredRuins = new();
     private readonly List<LootDrop> _ruinDrops = new();
-    private readonly List<(MonsterResource Data, HexCoord Home, double At)> _monsterRespawns = new();
     private readonly List<(AdventurerPartyResource Data, double At)> _partyRespawns = new();
     private readonly SeededRandom _lifeRandom = new(7);
 
@@ -181,12 +169,12 @@ public partial class WorldController
         Log.Info(LogCategory, $"Vie du monde : {_ruins.Count} ruines ({string.Join(" ", _ruins)}), {_parties.Count} groupe(s) d'aventuriers.");
     }
 
-    /// <summary>Crée un monstre à son repaire (au chargement, ou quand il revient après sa mort).</summary>
+    /// <summary>Crée un monstre dans le monde.</summary>
     /// <param name="data">Espèce.</param>
-    /// <param name="home">Repaire.</param>
-    /// <param name="at">Dalle d'apparition (le repaire par défaut).</param>
-    /// <param name="offspring">Petit né d'une meute (directeur) : il ne revient pas après sa mort.</param>
-    private void SpawnMonster(MonsterResource data, HexCoord home, HexCoord? at = null, bool offspring = false)
+    /// <param name="home">L'endroit où il vit.</param>
+    /// <param name="herd">Sa population (aucune : il n'existe que pour un combat).</param>
+    /// <param name="alpha">C'est l'alpha du territoire : il a ses niveaux, son titre et son trophée.</param>
+    private void SpawnMonster(MonsterResource data, HexCoord home, Herd? herd = null, bool alpha = false)
     {
         // En invité, les monstres viennent des instantanés de l'hôte.
         if (IsGuest)
@@ -194,16 +182,34 @@ public partial class WorldController
             return;
         }
 
-        // Un vétéran qui a évolué revient sous sa nouvelle forme, avec ses niveaux et son titre.
-        data = LairSpecies(data, home);
-        (int bonus, string name) = LairIdentity(data, home);
+        VeteranRecord? record = alpha && herd is not null ? _veterans.Of(herd.Land.LairKey) : null;
+        if (record?.EvolvedInto is { } evolved)
+        {
+            data = Species.FirstOrDefault(m => m.Id == evolved) ?? data;
+        }
+
         UnitView view = UnitView.Create(data.Visual!, data.Id);
         AddChild(view);
-        HexCoord cell = at ?? home;
-        view.GlobalPosition = Grid.CellToWorld(cell);
+        view.GlobalPosition = Grid.CellToWorld(home);
         view.FaceTowards(Grid.CellToWorld(_heroCell));
-        view.Visible = _fog.IsVisible(cell) && _combat is null;
-        var monster = new WorldMonster { NetId = _nextNetId++, Data = data, View = view, Home = home, Cell = cell, Offspring = offspring, LevelBonus = bonus, DisplayName = name, NextThinkAt = _time + 1.5 + _random.Next(0, 20) / 10.0 };
+        view.Visible = _fog.IsVisible(home) && _combat is null;
+        var monster = new WorldMonster
+        {
+            NetId = _nextNetId++,
+            Data = data,
+            View = view,
+            Home = home,
+            Cell = home,
+            Herd = herd,
+            LevelBonus = herd is null ? 0 : herd.Land.Level - (Species.FirstOrDefault(m => m.Id == herd.Land.Species)?.Level ?? herd.Land.Level),
+            DisplayName = data.Name,
+            NextThinkAt = _time + 1.5 + _random.Next(0, 20) / 10.0,
+        };
+        if (alpha)
+        {
+            DressAlpha(monster, record);
+        }
+
         monster.Hp = monster.MaxHp;
         _monsters.Add(monster);
     }
@@ -304,18 +310,6 @@ public partial class WorldController
             }
         }
 
-        // Retours : un monstre revient à son repaire libre, hors de la vue du héros.
-        for (int i = _monsterRespawns.Count - 1; i >= 0; i--)
-        {
-            (MonsterResource data, HexCoord home, double at) = _monsterRespawns[i];
-            if (_time >= at && _map.Contains(home) && !_fog.IsVisible(home) && _monsters.All(m => m.Cell != home) && PartyAt(home) is null && home != _heroCell)
-            {
-                _monsterRespawns.RemoveAt(i);
-                _defeatedSpawns.Remove(Isekai.Simulation.Saves.SaveCodec.SpawnKey(data.Id, home));
-                SpawnMonster(data, home);
-            }
-        }
-
         for (int i = _partyRespawns.Count - 1; i >= 0; i--)
         {
             (AdventurerPartyResource data, double at) = _partyRespawns[i];
@@ -360,7 +354,7 @@ public partial class WorldController
         }
 
         WorldMonster? prey = _monsters
-            .Where(m => !m.Busy && !m.IsMoving && !InCampZone(m.Cell))
+            .Where(m => !m.Busy && !m.IsMoving && !InCampZone(m.Cell) && IsGame(m))
             .Where(m => m.Cell.DistanceTo(party.Cell) <= party.Data.HuntRange)
             .OrderBy(m => m.Cell.DistanceTo(party.Cell))
             .FirstOrDefault();
@@ -435,21 +429,12 @@ public partial class WorldController
     /// </summary>
     private bool ThinkTerritory(WorldMonster monster)
     {
-        WorldMonster? rival = _monsters.FirstOrDefault(other => other != monster && !other.Busy && !other.IsMoving
+        WorldMonster? rival = _monsters.FirstOrDefault(other => other != monster && !other.Busy && !other.IsMoving && !AreKin(monster.Data, other.Data)
             && WorldLife.IsTerritorialClash(monster.Data.Id, monster.Cell, monster.Home, monster.Data.WanderRadius, other.Data.Id, other.Cell, other.Home, other.Data.WanderRadius));
         if (rival is not null)
         {
             StartTerritorialClash(monster, rival);
             return true;
-        }
-
-        if (monster.ProwlTarget is null && _random.Next(0, 100) < ProwlChance)
-        {
-            // Le repaire d'une autre espèce le plus proche.
-            monster.ProwlTarget = _monsters.Where(m => m.Data.Id != monster.Data.Id)
-                .Select(m => (HexCoord?)m.Home)
-                .OrderBy(h => h!.Value.DistanceTo(monster.Cell))
-                .FirstOrDefault();
         }
 
         if (monster.ProwlTarget is { } target)
@@ -484,6 +469,9 @@ public partial class WorldController
         return false;
     }
 
+    /// <summary>Un chaman et ses pillards vivent ensemble : ils ne se disputent pas leur propre camp.</summary>
+    private static bool AreKin(MonsterResource a, MonsterResource b) => a == b || (a.Clan.Length > 0 && a.Clan == b.Clan);
+
     // ───────────────────────────── Combats lointains ─────────────────────────────
 
     /// <summary>Le monstre et ses congénères collés à lui (une meute se défend ensemble).</summary>
@@ -503,8 +491,7 @@ public partial class WorldController
         var fighters = new List<SkirmishFighter>();
         AddMonsters(fighters, sideA, Team.Monsters, 0, cardData);
         AddMonsters(fighters, sideB, Team.Rivals, 1, cardData);
-        string text = $"{attacker.DisplayName} contre {defender.DisplayName} : une querelle de territoire !";
-        RunSkirmish(fighters, attacker.Cell, defender.Cell, text);
+        RunSkirmish(fighters, attacker.Cell, defender.Cell, () => CrownUnderdog(sideA, sideB));
     }
 
     private void StartPartyHunt(WorldParty party, WorldMonster prey, List<WorldMonster> pack)
@@ -538,8 +525,7 @@ public partial class WorldController
         }
 
         AddMonsters(fighters, pack, Team.Monsters, 1, cardData, firstId: id);
-        string text = $"{party.Data.Name} affronte {prey.DisplayName}{(pack.Count > 1 ? $" ×{pack.Count}" : string.Empty)}.";
-        RunSkirmish(fighters, party.Cell, prey.Cell, text, () =>
+        RunSkirmish(fighters, party.Cell, prey.Cell, () =>
         {
             party.Busy = false;
             SheatheWeapons(party);
@@ -552,10 +538,7 @@ public partial class WorldController
                 ReportToGuest(party, won ? $"{prey.DisplayName} est vaincu." : $"{prey.DisplayName} a eu le dessus.", won, xp);
                 if (!won && party.Members[0].Hp == party.Members[0].Data.MaxHp)
                 {
-                    foreach (WorldMonster winner in pack.Where(m => _monsters.Contains(m)).ToList())
-                    {
-                        PromoteVeteran(winner, party.Data.Name, victimIsHero: true);
-                    }
+                    PromoteWinner(pack.Where(_monsters.Contains), party.Data.Name, victimIsHero: true);
                 }
 
                 return;
@@ -565,10 +548,7 @@ public partial class WorldController
             {
                 // Groupe anéanti : il a péri pour de bon ; la guilde en formera un autre (directeur).
                 _parties.Remove(party);
-                foreach (WorldMonster winner in pack.Where(m => _monsters.Contains(m) && m.Hp > 0).ToList())
-                {
-                    PromoteVeteran(winner, party.Data.Name, victimIsHero: false);
-                }
+                PromoteWinner(pack.Where(m => _monsters.Contains(m) && m.Hp > 0), party.Data.Name, victimIsHero: false, SpoilOf(party));
 
                 PartyPerished(party.Data.Name);
                 Log.Info(LogCategory, $"{party.Data.Name} a été anéanti.");
@@ -591,18 +571,12 @@ public partial class WorldController
                 monster.NextThinkAt = _time + 2.0;
                 if (!result.IsAlive)
                 {
-                    // Tué par d'autres créatures : il reviendra (ce n'est pas une victoire du héros).
-                    if (team == Team.Monsters && SlayVeteran(monster) is { Length: > 0 } fall)
+                    if (Bury(monster, byHero: false) is { Length: > 0 } fall)
                     {
                         Core.Log.Info(LogCategory, fall);
                     }
 
                     _monsters.Remove(monster);
-                    if (!monster.Offspring)
-                    {
-                        _monsterRespawns.Add((monster.Data, monster.Home, _time + MonsterRespawnDelay));
-                    }
-
                     BuryView(monster.View);
                 }
             }));
@@ -611,19 +585,13 @@ public partial class WorldController
 
     /// <summary>
     /// Calcule le combat d'un coup, montre une courte mêlée (gestes d'attaque, emblème au-dessus),
-    /// puis applique le résultat.
+    /// puis applique le résultat. Sans un mot à l'écran : l'emblème se voit de loin, et le héros a autre chose à faire.
     /// </summary>
-    private async void RunSkirmish(List<SkirmishFighter> fighters, HexCoord cellA, HexCoord cellB, string text, System.Action? done = null)
+    private async void RunSkirmish(List<SkirmishFighter> fighters, HexCoord cellA, HexCoord cellB, System.Action? done = null)
     {
         SkirmishResult result = WorldLife.ResolveSkirmish(WorldLife.SkirmishArena(), fighters.Select(f => f.Combatant), Rules.ToRules(), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)));
         string winner = result.Winner is { } team ? fighters.First(f => f.Combatant.Team == team).Combatant.Name : "personne";
         Log.Info(LogCategory, $"Combat lointain terminé en {result.Rounds} tour(s) : victoire de {winner}.");
-
-        bool seen = _combat is null && (_fog.IsVisible(cellA) || _fog.IsVisible(cellB));
-        if (seen)
-        {
-            Hud.Flash("COMBAT", text, 2.2);
-        }
 
         Vector3 middle = (Grid.CellToWorld(cellA) + Grid.CellToWorld(cellB)) / 2f;
         MeshInstance3D? marker = CreateSkirmishMarker(middle);
@@ -654,11 +622,6 @@ public partial class WorldController
         }
 
         done?.Invoke();
-        if (seen && _combat is null)
-        {
-            Hud.Flash("COMBAT", $"Victoire : {winner}.", 1.6);
-        }
-
         RefreshWorldLifeVisibility();
     }
 

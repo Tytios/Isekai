@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "mana_crystal"
+Weight = 0.4
 Name = "Cristal de mana"
 Description = "Taillé par personne, et pourtant parfaitement droit. Il chauffe un peu la main."
 Icon = ExtResource("r0")

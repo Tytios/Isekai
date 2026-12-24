@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "ogre_bone"
+Weight = 8.0
 Name = "Os d’ogre"
 Description = "Aussi long qu’un homme. Les chiens du village en rêvent."
 Icon = ExtResource("r0")

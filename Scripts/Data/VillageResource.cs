@@ -30,6 +30,18 @@ public partial class VillageResource : Resource
     [Export]
     public Godot.Collections.Dictionary<string, float> LocalPrices { get; set; } = new();
 
+    /// <summary>Ce que le village garde d'habitude en réserve, par marchandise (l'étal s'y ajoute).</summary>
+    [Export]
+    public Godot.Collections.Dictionary<string, float> Reserve { get; set; } = new();
+
+    /// <summary>Ce qu'il fait (positif) ou consomme (négatif) chaque jour.</summary>
+    [Export]
+    public Godot.Collections.Dictionary<string, float> Flows { get; set; } = new();
+
+    /// <summary>Ses artisans, qui transforment ce qu'on leur apporte.</summary>
+    [Export]
+    public Godot.Collections.Array<WorkshopResource> Workshops { get; set; } = new();
+
     /// <summary>Ce qu'on en dit ailleurs, avant d'y être allé (rumeur).</summary>
     [Export(PropertyHint.MultilineText)]
     public string Hearsay { get; set; } = string.Empty;

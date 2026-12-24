@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "vital_herb"
+Weight = 0.1
 Name = "Herbe vitale"
 Description = "La première plante que tout apprenti sait reconnaître. Elle calme la douleur."
 Icon = ExtResource("art")

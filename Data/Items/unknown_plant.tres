@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "unknown_plant"
+Weight = 0.1
 Name = "Plante inconnue"
 Description = "Feuilles, tige… et aucune idée de ce que c’est. On peut toujours en tirer des fibres."
 Icon = ExtResource("art")

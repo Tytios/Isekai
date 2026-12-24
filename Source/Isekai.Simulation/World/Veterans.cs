@@ -9,7 +9,14 @@ namespace Isekai.Simulation.World;
 /// <param name="Victories">Combats gagnés contre le héros ou des aventuriers.</param>
 /// <param name="LastVictim">Nom de la dernière victime (pour le titre et les rumeurs).</param>
 /// <param name="EvolvedInto">Espèce vers laquelle il a évolué, ou <c>null</c>.</param>
-public sealed record VeteranRecord(int Levels, int Victories, string LastVictim, string? EvolvedInto = null);
+/// <param name="Rival">Sa dernière victime était un monstre d'une espèce plus forte que la sienne.</param>
+/// <param name="Spoil">L'arme qu'il a gardée d'aventuriers vaincus.</param>
+public sealed record VeteranRecord(int Levels, int Victories, string LastVictim, string? EvolvedInto = null, bool Rival = false, Spoil? Spoil = null);
+
+/// <summary>Ce qu'un alpha a gardé d'un groupe qu'il a vaincu : on la lui voit, et il la lâche en mourant.</summary>
+/// <param name="WeaponId">L'arme.</param>
+/// <param name="Party">À qui elle était.</param>
+public sealed record Spoil(string WeaponId, string Party);
 
 /// <summary>
 /// Monstres vétérans (demande de l'auteur du 14/12/2026) : un monstre qui tue le héros ou un
@@ -61,8 +68,10 @@ public sealed class Veterans
     /// <param name="victim">Nom de la victime.</param>
     /// <param name="victimIsHero">Vrai si c'est le héros (gain plus fort).</param>
     /// <param name="evolution">Espèce d'évolution de l'espèce actuelle, ou <c>null</c>.</param>
+    /// <param name="rival">La victime est un monstre d'une espèce plus forte.</param>
+    /// <param name="spoil">Une arme prise aux vaincus ; la première reste, on n'en porte pas deux.</param>
     /// <returns>Le nouvel état, et vrai si le monstre vient d'évoluer.</returns>
-    public (VeteranRecord Record, bool Evolved) RecordVictory(string lair, string victim, bool victimIsHero, string? evolution)
+    public (VeteranRecord Record, bool Evolved) RecordVictory(string lair, string victim, bool victimIsHero, string? evolution, bool rival = false, Spoil? spoil = null)
     {
         VeteranRecord old = _records.GetValueOrDefault(lair) ?? new VeteranRecord(0, 0, victim);
         int levels = Math.Min(MaxLevels, old.Levels + (victimIsHero ? LevelsPerHeroKill : LevelsPerPartyKill));
@@ -70,8 +79,8 @@ public sealed class Veterans
 
         // En évoluant, il repart de 0 niveau gagné : l'espèce supérieure est déjà plus forte.
         var record = evolves
-            ? new VeteranRecord(0, old.Victories + 1, victim, evolution)
-            : old with { Levels = levels, Victories = old.Victories + 1, LastVictim = victim };
+            ? new VeteranRecord(0, old.Victories + 1, victim, evolution, rival, old.Spoil ?? spoil)
+            : old with { Levels = levels, Victories = old.Victories + 1, LastVictim = victim, Rival = rival, Spoil = old.Spoil ?? spoil };
         _records[lair] = record;
         return (record, evolves);
     }
@@ -80,13 +89,14 @@ public sealed class Veterans
     /// <returns>Ce qu'il était (pour l'annoncer), ou <c>null</c> s'il n'avait rien de particulier.</returns>
     public VeteranRecord? Slain(string lair) => _records.Remove(lair, out VeteranRecord? record) ? record : null;
 
-    /// <summary>Titre affiché après le nom : vide pour un monstre ordinaire.</summary>
+    /// <summary>Titre affiché après le nom : vide pour un monstre ordinaire. Tout vainqueur d'un plus fort que lui est un alpha.</summary>
     public static string Title(VeteranRecord? record) => record switch
     {
         null => "",
         { Victories: >= 4 } => "le Fléau",
         { Victories: >= 2 } => "le Redouté",
-        _ => $"tueur {OfName(record.LastVictim)}",
+        { Rival: true } => "alpha",
+        _ => $"alpha, tueur {OfName(record.LastVictim)}",
     };
 
     /// <summary>« de » contracté devant un nom : « des Lames grises », « du Gué », « de Brann ».</summary>

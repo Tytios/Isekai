@@ -46,6 +46,8 @@ public partial class HexGridView : Node3D
         Generated + "hex_grass_trodden.glb",
     };
 
+    private static readonly string[] CaveTiles = { Generated + "hex_cave_a.glb", Generated + "hex_cave_a.glb", Generated + "hex_cave_b.glb" };
+
     // Arbres et rochers low poly générés par Tools/blender/generer_decor.py (même palette que les tuiles).
     private const string Flora = "res://Assets/Models/Generated/nature/";
 
@@ -107,6 +109,9 @@ public partial class HexGridView : Node3D
     /// </summary>
     [Export(PropertyHint.Range, "1,10,0.5")]
     public float TileScale { get; set; } = 1f;
+
+    /// <summary>Combat sous terre : sol de pierre. À régler avant <see cref="Build"/>.</summary>
+    public bool Cave { get; set; }
 
     /// <summary>Disposition utilisée pour convertir cases et positions.</summary>
     public HexLayout Layout => _layout;
@@ -290,7 +295,8 @@ public partial class HexGridView : Node3D
             }
 
             // Rotation par pas de 60° : le motif hexagonal reste aligné, mais le décor varie.
-            Place(GrassTiles[(hash >> 16) % (uint)GrassTiles.Length], center, 60f * rotation, Vector3.One);
+            string[] ground = Cave ? CaveTiles : GrassTiles;
+            Place(ground[(hash >> 16) % (uint)ground.Length], center, 60f * rotation, Vector3.One);
 
             if (FeatureModels.TryGetValue(content.Feature, out (string Path, float Scale)[]? variants))
             {

@@ -117,24 +117,29 @@ public class CraftAndTradeTests
     [Fact]
     public void Merchant_HasHisOwnStock_AndResellsWhatHeBought()
     {
-        var store = new MerchantStore(new Dictionary<string, int> { ["potion"] = 2 });
-        store.Restock(0);
-        var bag = new Inventory(new Dictionary<string, int> { ["pelt"] = 4 });
+        var market = new Market(normal: new Dictionary<string, double> { ["potion"] = 2 });
+        var store = new MerchantStore();
+        store.Fill(market);
+        var bag = new Inventory(new Dictionary<string, int> { ["pelt"] = 3 });
         var purse = new Purse(10);
 
-        Assert.False(store.Buy(bag, purse, "potion", 12));
-        Assert.Equal(18, store.Sell(bag, purse, "pelt", 3, 6));
-        Assert.Equal(0, store.Sell(bag, purse, "pelt", 3, 6));
-        Assert.Equal(3, store.Items.Count("pelt"));
-        Assert.True(store.Buy(bag, purse, "potion", 12));
-        Assert.Equal(16, purse.Copper);
-        Assert.Equal(1, store.Items.Count("potion"));
-
-        store.Restock(0);
-        Assert.Equal(1, store.Items.Count("potion"));
-        store.Restock(1);
         Assert.Equal(2, store.Items.Count("potion"));
-        Assert.Equal(1, store.Items.Count("pelt"));
+        int offer = market.SaleValue("pelt", 6, 3);
+        Assert.Equal(offer, store.Sell(bag, purse, "pelt", 3, offer));
+        Assert.Equal(0, store.Sell(bag, purse, "pelt", 3, offer));
+        market.Sold("pelt", 3);
+        Assert.Equal(3, store.Items.Count("pelt"));
+
+        Assert.True(store.Buy(bag, purse, "pelt", 5));
+        market.Bought("pelt", 1);
+        store.Fill(market);
+        Assert.Equal(2, store.Items.Count("pelt"));
+
+        // Deux jours plus tard, une partie du bric-à-brac est parti.
+        market.Relax(Market.RelaxSeconds);
+        store.Fill(market);
+        Assert.Equal(0, store.Items.Count("pelt"));
+        Assert.Equal(2, store.Items.Count("potion"));
     }
 
     [Fact]

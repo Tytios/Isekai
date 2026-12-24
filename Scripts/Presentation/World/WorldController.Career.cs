@@ -74,7 +74,7 @@ public partial class WorldController
     // ───────────────────────────── Panneau des groupes ─────────────────────────────
 
     private IReadOnlyList<PartyRequest> TodaysRequests()
-        => PartyRequests.ForDay(Today, Seed, _progress.Level, Species.Where(m => m.Visual is not null && !m.IsBoss).Select(m => new Quarry(m.Id, m.Name, m.Level)).ToList());
+        => PartyRequests.ForDay(Today, Seed, _progress.Level, Species.Except(Outlaws).Where(m => m.Visual is not null && !m.IsBoss).Select(m => new Quarry(m.Id, m.Name, m.Level)).ToList());
 
     private void OpenRequests()
     {
@@ -232,7 +232,7 @@ public partial class WorldController
         var spot = new HexCoord(hunt.Q, hunt.R);
         if (_map.Contains(spot) && _monsters.All(m => !m.IsQuarry) && spot != _heroCell && Species.FirstOrDefault(m => m.Id == hunt.Request.QuarryId) is { } species)
         {
-            SpawnMonster(species, spot, offspring: true);
+            SpawnMonster(species, spot);
             WorldMonster alpha = _monsters[^1];
             alpha.IsQuarry = true;
             alpha.LevelBonus = Math.Max(1, hunt.Request.Level - alpha.Data.Level);

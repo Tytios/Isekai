@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "shade_essence"
+Weight = 0.1
 Name = "Essence d'ombre"
 Description = "Une fumée noire qui cherche à sortir du flacon."
 Icon = ExtResource("r0")

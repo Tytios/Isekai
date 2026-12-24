@@ -6,6 +6,8 @@ render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, shadows_
 
 uniform vec3 tint : source_color = vec3(0.5, 0.82, 1.0);
 uniform float strength = 0.5;
+// Ce qui le cache de plus près ne compte pas : ses bras, ou l'encolure de sa monture.
+uniform float slack = 0.7;
 uniform sampler2D depth_map : hint_depth_texture, filter_nearest, repeat_disable;
 
 void fragment() {
@@ -14,5 +16,5 @@ void fragment() {
 	// Liseré plus vif sur les contours, pour lire la pose.
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.5);
 	ALBEDO = tint * (0.45 + 0.9 * rim);
-	ALPHA = smoothstep(0.7, 1.3, gap) * strength * (0.7 + 0.5 * rim);
+	ALPHA = smoothstep(slack, slack + 0.6, gap) * strength * (0.7 + 0.5 * rim);
 }

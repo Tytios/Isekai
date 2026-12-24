@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/chef_bandits.glb" id="chef_bandits_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+[ext_resource type="Resource" path="res://Data/Held/axe.tres" id="axe_tres"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+[ext_resource type="Resource" path="res://Data/Items/stolen_trinket.tres" id="stolen_trinket_tres"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="LootEntryResource"]
+[ext_resource type="Resource" path="res://Data/Items/old_coin.tres" id="old_coin_tres"]
+[ext_resource type="Resource" path="res://Data/Items/rare_recipe.tres" id="rare_recipe_tres"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/bandit_chief.png" id="bandit_chief_png"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_chop.tres" id="axe_chop_tres"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_cleave.tres" id="axe_cleave_tres"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_charge.tres" id="axe_charge_tres"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_guard.tres" id="axe_guard_tres"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("chef_bandits_glb")
+Scale = 0.84
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Idle_Hips"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.6
+Weapon = ExtResource("axe_tres")
+Voice = "brute"
+ImpactColor = Color(1, 0.72, 0.62, 1)
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("stolen_trinket_tres")
+Chance = 1.0
+Min = 2
+Max = 3
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("old_coin_tres")
+Chance = 1.0
+Min = 8
+Max = 16
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("rare_recipe_tres")
+Chance = 0.25
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("script")
+Id = "bandit_chief"
+Clan = "bandits"
+Name = "Chef des bandits"
+PluralName = "Chefs des bandits"
+Portrait = ExtResource("bandit_chief_png")
+Lore = "Son trône est une caisse. Il l’a fait recouvrir d’une fourrure, et il punit ceux qui disent « la caisse »."
+Level = 7
+MaxHp = 58
+DecisionPoints = 10
+Deck = [ExtResource("axe_chop_tres"), ExtResource("axe_cleave_tres"), ExtResource("axe_charge_tres"), ExtResource("axe_guard_tres"), ExtResource("axe_chop_tres")]
+AvoidLevelGap = 12
+CritChance = 8
+Visual = SubResource("visual")
+Loot = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
+IsBoss = true
+Armor = 1

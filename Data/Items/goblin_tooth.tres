@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("r1")
 Id = "goblin_tooth"
+Weight = 0.1
 Name = "Dent de gobelin"
 Description = "Jaune, et pas toujours à lui. Les alchimistes la réduisent en poudre."
 Icon = ExtResource("r0")

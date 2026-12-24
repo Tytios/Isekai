@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "novice_boots"
+Weight = 1.0
 Name = "Chaussures de marche"
 Description = "Semelles neuves, promesse de longues routes."
 Icon = ExtResource("art")
