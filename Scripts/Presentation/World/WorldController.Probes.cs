@@ -51,13 +51,15 @@ public partial class WorldController
     {
         try
         {
-            // Trois parts indépendantes, qu'on peut lancer en même temps ; « --probe » seul fait tout.
+            // Quatre parts indépendantes, qu'on peut lancer en même temps ; « --probe » seul fait tout.
             string[] args = OS.GetCmdlineUserArgs();
             if (args.Contains("--probe") || args.Contains("--probe=1"))
             {
                 ProbeData();
                 ProbeCatalog();
                 ProbeGestures();
+                ProbeTalk();
+                ProbeMemory();
                 await ProbeTutorial();
                 await ProbeHall();
             }
@@ -78,6 +80,13 @@ public partial class WorldController
             if (args.Contains("--probe") || args.Contains("--probe=3"))
             {
                 await ProbeTavern();
+                await ProbeTavernGames();
+            }
+
+            if (args.Contains("--probe") || args.Contains("--probe=4"))
+            {
+                await ProbeRuins();
+                await ProbeSettlements();
             }
         }
         catch (Exception error)
@@ -137,7 +146,7 @@ public partial class WorldController
         foreach ((Isekai.Simulation.Hex.HexCoord cell, GatherSpot spot) in _gatherSpots.Where(g => g.Key != Isekai.Simulation.Hex.HexCoord.Zero))
         {
             Vector3 at = spot.View.GlobalPosition;
-            Probe(!TrainingFloor().HasPoint(new Vector2(at.X, at.Z)) && _hamlet?.Holds(at) != true, $"une récolte pousse dans un bâtiment ({cell})");
+            Probe(!TrainingFloor().HasPoint(new Vector2(at.X, at.Z)) && !InAnyHamlet(at), $"une récolte pousse dans un bâtiment ({cell})");
         }
 
         foreach (GatherNodeResource node in Catalog.Gathering)
@@ -235,7 +244,7 @@ public partial class WorldController
         Probe(hall.Bard.IsPlaying && hall.Repertoire.Count > 1, "le barde ne joue pas");
         Probe(hall.Bard.SoundAt.DistanceTo(hall.PlacePosition("stage")) < 1.5f, "la musique ne vient pas de l'estrade");
         Probe(hall.Staff.Waitresses > 1 && hall.Staff.InKitchen == hall.Staff.Waitresses, "les serveuses n'attendent pas en cuisine");
-        Probe(PeopleIn(hall).All(p => _villagers.First(v => v.Data.Id == p.Id).Data.Post.StartsWith("kitchen_", StringComparison.Ordinal) == false), "on parle aux serveuses à travers le mur");
+        Probe(PeopleIn(hall).All(p => Villagers.First(v => v.Data.Id == p.Id).Data.Post.StartsWith("kitchen_", StringComparison.Ordinal) == false), "on parle aux serveuses à travers le mur");
         await ToSignal(GetTree().CreateTimer(9.0), SceneTreeTimer.SignalName.Timeout);
         Probe(hall.Crowd.ScenesPlayed.Values.Sum() >= 3, "les tables ne conversent pas");
         Probe(hall.Crowd.Turned > 0, "personne ne se tourne vers celui qui parle");
@@ -249,14 +258,14 @@ public partial class WorldController
     private async Task ProbeTavern()
     {
         LeaveRoom();
-        ArriveIn(_tavern);
-        if (_tavern is null || _room != _tavern || _hall is null)
+        ArriveIn(Tavern);
+        if (Tavern is null || _room != Tavern || Hall is null)
         {
             Probe(false, "on n'entre pas dans la taverne du village");
             return;
         }
 
-        TavernView tavern = _tavern;
+        TavernView tavern = Tavern;
         await Frames(4);
         Probe(!InGuild && TavernView.Holds(_heroView.GlobalPosition) && tavern.InRoom(_heroView.GlobalPosition), "le héros n'est pas dans la taverne");
         foreach (string place in new[] { "door", "guest_1", "guest_2", "bar_gate", "kitchen_door", "stairs" })
@@ -269,8 +278,8 @@ public partial class WorldController
             Probe(room.Decor.Count >= 12, $"{room.Name} : décor trop maigre ({room.Decor.Count})");
         }
 
-        Probe(!tavern.Decor.Values.OrderBy(d => d).SequenceEqual(_hall.Decor.Values.OrderBy(d => d)), "la taverne et le hall ont le même décor");
-        Probe(tavern.Staff.Waitresses == 2 && _hall.Staff.Waitresses > 1, "une salle manque de serveuses");
+        Probe(!tavern.Decor.Values.OrderBy(d => d).SequenceEqual(Hall.Decor.Values.OrderBy(d => d)), "la taverne et le hall ont le même décor");
+        Probe(tavern.Staff.Waitresses == 2 && Hall.Staff.Waitresses > 1, "une salle manque de serveuses");
         Vector3 top = tavern.PlacePosition("stairs_top");
         Probe(tavern.FloorAt(top) > tavern.GlobalPosition.Y + 3f && tavern.FloorAt(tavern.PlacePosition("door")) < tavern.GlobalPosition.Y + 0.01f, "l'escalier des chambres ne monte pas");
 
@@ -299,7 +308,7 @@ public partial class WorldController
         await Watch(6, () => false);
         Probe(tavern.Crowd.Provoke(), "personne ne peut se battre");
         Vector3 bar = tavern.PlacePosition("bar");
-        UnitView? keeper = _villagers.FirstOrDefault(v => v.Data.Post == "bar" && RoomOf(v.Current?.Place) == tavern)?.View;
+        UnitView? keeper = Villagers.FirstOrDefault(v => v.Data.Post == "bar" && RoomOf(v.Current?.Place) == tavern)?.View;
         bool faced = false;
         bool helped = false;
         await Watch(200, () =>
@@ -319,7 +328,7 @@ public partial class WorldController
 
         LeaveRoom();
         await Frames(4);
-        Probe(!Indoors && InHamlet && _heroView.GlobalPosition.DistanceTo(_hamlet!.PlacePosition("tavern_door", 0)) < 1.5f, "on ne ressort pas devant la taverne");
+        Probe(!Indoors && InHamlet && _heroView.GlobalPosition.DistanceTo(Hamlet!.PlacePosition("tavern_door", 0)) < 1.5f, "on ne ressort pas devant la taverne");
         LeaveHamlet();
 
         // Attend (secondes de jeu) en surveillant que chaque geste va avec ce qui est posé devant celui qui le fait.
@@ -344,7 +353,7 @@ public partial class WorldController
             await Frames(2);
         }
 
-        if (_hall is null || !InGuild)
+        if (Hall is null || !InGuild)
         {
             Probe(false, "Hilda ne mène pas la recrue au hall");
             return;
@@ -352,30 +361,30 @@ public partial class WorldController
 
         await Frames(4);
         Probe(TavernView.Holds(_heroView.GlobalPosition), "le héros n'est pas dans la salle");
-        Probe(_hall.Crowd.Count > 0, "le hall est vide");
+        Probe(Hall.Crowd.Count > 0, "le hall est vide");
         foreach (string place in new[] { "door", "board_1", "board_2", "board_3", "board_4", "guest_1", "guest_2", "kitchen_door", "browse_1", "browse_2", "browse_3" })
         {
-            Probe(_hall.Navigator.FindPath(_hall.Flat(_heroView.GlobalPosition), _hall.Flat(_hall.PlacePosition(place))) is not null, $"lieu du hall inaccessible : {place}");
+            Probe(Hall.Navigator.FindPath(Hall.Flat(_heroView.GlobalPosition), Hall.Flat(Hall.PlacePosition(place))) is not null, $"lieu du hall inaccessible : {place}");
         }
 
-        await ProbeTavernLife(_hall);
-        var ranks = _board.Papers.OfType<string>().Select(id => _guild.Quests.First(q => q.Id == id).MinRank).ToList();
+        await ProbeTavernLife(Hall);
+        var ranks = Board.Papers.OfType<string>().Select(id => _guild.Quests.First(q => q.Id == id).MinRank).ToList();
         Probe(ranks.Any(r => QuestBoard.IsNear(_guild.Rank, r)) && ranks.Any(r => !QuestBoard.IsNear(_guild.Rank, r)), "le tableau ne mêle pas les rangs");
         OpenBoard();
         await Frames(3);
-        Probe(MenuOpen && _hall.Board.Papers.Count == ranks.Count, "le tableau ne montre pas ses papiers");
-        QuestBoardView view = _hall.Board;
+        Probe(MenuOpen && Hall.Board.Papers.Count == ranks.Count, "le tableau ne montre pas ses papiers");
+        QuestBoardView view = Hall.Board;
         int far = view.Papers.First(p => !p.Value.Text.Doable).Key;
         view.TakePaper(far);
         Probe(view.Papers.ContainsKey(far) && !_guild.ActiveQuests.Any(), "une quête hors de portée a été prise");
         KeyValuePair<int, BoardPaper> near = view.Papers.First(p => p.Value.Text.Doable);
         string taken = near.Value.Text.Id;
         view.TakePaper(near.Key);
-        Probe(_guild.ActiveQuests.Any(q => q.Id == taken) && _board.Papers[near.Key] is null, "le papier arraché ne donne pas la quête");
+        Probe(_guild.ActiveQuests.Any(q => q.Id == taken) && Board.Papers[near.Key] is null, "le papier arraché ne donne pas la quête");
         int before = view.Papers.Count;
         OtherTakesPaper();
         Probe(view.Papers.Count == before - 1, "personne d'autre ne prend de quête");
-        Probe(CaptureSave().Guild.Board?.Papers.Count(p => p is not null) == view.Papers.Count, "le tableau n'est pas sauvegardé");
+        Probe(CaptureSave().World.Villages[Village!.Id].Board?.Papers.Count(p => p is not null) == view.Papers.Count, "le tableau n'est pas sauvegardé");
         await ToSignal(GetTree().CreateTimer(3.4), SceneTreeTimer.SignalName.Timeout);
         Probe(view.Scraps == 2, "les bouts déchirés ne restent pas sous leur punaise");
         Probe(_fates.Away.Count == 1 && CaptureSave().Guild.Fates?.Away.Count == 1, "le groupe qui a pris un papier n'est pas parti");
@@ -383,7 +392,7 @@ public partial class WorldController
         view.Close();
         Probe(!MenuOpen && _heroView.Visible, "on ne revient pas du tableau");
         Probe(_guild.IsUnsigned(taken) && _choiceMenu.IsOpen == false, "un papier arraché compte sans passer au comptoir");
-        Villager clerk = _villagers.First(v => v.Data.Post == "desk");
+        Villager clerk = Villagers.First(v => v.Data.Post == "desk");
         QuestDefinition paper = _guild.Quests.First(q => q.Id == taken);
         OpenCounter(clerk);
         Probe(MenuOpen && CounterChoices(clerk).Any(c => c.Label.StartsWith("FAIRE VALIDER", StringComparison.Ordinal)), "le comptoir ne propose pas de valider le papier");
@@ -393,13 +402,13 @@ public partial class WorldController
         await Frames(2);
         Probe(Camera.Current && _heroView.Visible && Hud.Visible, "la vue ne revient pas après le comptoir");
         WithdrawQuest(taken);
-        Probe(_board.Papers[near.Key] == taken, "le papier rendu ne retourne pas à sa punaise");
-        foreach (QuestResource quest in Village?.Quests ?? Enumerable.Empty<QuestResource>())
+        Probe(Board.Papers[near.Key] == taken, "le papier rendu ne retourne pas à sa punaise");
+        foreach (QuestResource quest in _settlements.SelectMany(s => s.Data.Quests))
         {
             Probe(quest.Advice.Length > 0, $"quête sans conseil : {quest.Id}");
         }
 
-        Probe(!_guild.ActiveQuests.Any() && _board.Papers.Contains(taken), "une quête abandonnée ne retourne pas au tableau");
+        Probe(!_guild.ActiveQuests.Any() && Board.Papers.Contains(taken), "une quête abandonnée ne retourne pas au tableau");
         Probe(ReadPaper(taken) is { Note.Length: > 0, OldReward.Length: > 0 }, "un papier rendu ne porte ni mot ni nouvelle prime");
         LeaveRoom();
         await Frames(4);
@@ -409,7 +418,7 @@ public partial class WorldController
         LeaveHamlet();
 
         // Chaque écriture doit savoir écrire ce qu'on lui confie.
-        foreach (QuestResource quest in Village?.Quests ?? Enumerable.Empty<QuestResource>())
+        foreach (QuestResource quest in _settlements.SelectMany(s => s.Data.Quests))
         {
             Font font = view.Handwriting[quest.Hand];
             string text = quest.Title + quest.Description + quest.Author + "—×,";

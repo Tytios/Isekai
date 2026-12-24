@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UnitVisualResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/mineuse_brune.glb" id="mineuse_brune_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+
+[resource]
+script = ExtResource("script")
+Model = ExtResource("mineuse_brune_glb")
+Scale = 0.67
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Idle_Crossed"
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Hips")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.3

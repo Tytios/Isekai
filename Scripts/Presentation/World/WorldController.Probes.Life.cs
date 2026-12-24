@@ -1,0 +1,391 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Isekai.Data;
+using Isekai.Presentation.Town;
+using Isekai.Simulation.Common;
+using Isekai.Simulation.Hex;
+using Isekai.Simulation.Town;
+using Isekai.Simulation.World;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>Sondes de ce qui se vit entre deux combats : ruines, taverne, mémoire, second village.</summary>
+public partial class WorldController
+{
+    /// <summary>Les textes sont complets : chaque fait a ses répliques, chaque rumeur ses tournures.</summary>
+    private void ProbeTalk()
+    {
+        if (Catalog.Talk is not { } talk)
+        {
+            Probe(false, "les rumeurs et chansons manquent au catalogue");
+            return;
+        }
+
+        foreach (DeedKind kind in Enum.GetValues<DeedKind>())
+        {
+            Probe(talk.Deeds.Any(d => d.Kind == kind && d.Lines.Length > 0), $"personne ne sait parler de {kind}");
+        }
+
+        foreach ((string name, string[] lines) in new[] { ("ruine", talk.Ruin), ("monstre", talk.Monster), ("groupe", talk.Party), ("nouvelle", talk.News), ("rien", talk.Nothing), ("vers", talk.Verses), ("chanson", talk.Ballads) })
+        {
+            Probe(lines.Length > 1, $"rumeurs « {name} » : trop peu de tournures");
+        }
+
+        Probe(Catalog.Fists is { Cards.Count: >= 5 } && Catalog.Brawler is not null, "il manque de quoi se battre à mains nues");
+        Probe(_settlements.Select(s => s.Data.Id).Distinct().Count() == _settlements.Count && _settlements.All(s => s.Data.Id.Length > 0), "deux villages ont le même identifiant");
+        Probe(_settlements.SelectMany(s => s.Data.Quests).GroupBy(q => q.Id).All(g => g.Count() == 1), "deux villages affichent la même quête");
+        Probe(_settlements.SelectMany(s => s.Data.Villagers).GroupBy(v => v.Id).All(g => g.Count() == 1), "un habitant vit dans deux villages");
+        foreach (MealResource meal in _settlements.SelectMany(s => s.Data.Tavern?.Meals ?? new()))
+        {
+            Probe(meal.Price > 0 && meal.Name.Length > 0 && (meal.Fatigue < 1f || meal.ToMeal().Stats != default), $"repas sans effet : {meal.Id}");
+        }
+    }
+
+    /// <summary>Une ruine : on ne ramasse rien en passant ; les dés décident, puis le butin ou l'alpha.</summary>
+    private async Task ProbeRuins()
+    {
+        await Frames(6);
+        LeaveRoom();
+        StepOut();
+        _deathScreen.Close();
+        _awaitingReturn = false;
+        Probe(_ruins.Count >= 2 && _ruins.All(r => _settlements.All(s => s.Cell.DistanceTo(r) > s.Data.SafeRadius)), "des ruines dans un village");
+        foreach (HexCoord ruin in _ruins)
+        {
+            Probe(Guardian(ruin) is { } g && g.Level <= _progress.Level + 4, $"ruines {ruin} : pas de gardien à la mesure du héros");
+        }
+
+        HexCoord first = _ruins[0];
+        StandOn(first);
+        int copper = _purse.Copper;
+        await Frames(3);
+        Probe(StateOf(first) == RuinState.Quiet && _purse.Copper == copper, "marcher sur les ruines suffit encore à les fouiller");
+        Probe(FindOffer()?.Text.Contains("ruines", StringComparison.Ordinal) == true, "on ne propose pas de visiter les ruines");
+        OpenRuin(first);
+        Probe(_diceMenu?.IsOpen == true && MenuOpen, "la fenêtre des dés ne s'ouvre pas");
+        if (_diceMenu is not { } dice)
+        {
+            return;
+        }
+
+        dice.Press("RENONCER");
+        Probe(!dice.IsOpen && StateOf(first) == RuinState.Quiet, "renoncer coûte quelque chose");
+
+        // Le vrai lancer de cette ruine, tel que le joueur le verrait.
+        OpenRuin(first);
+        DiceRoll expected = RuinCheck(first).Roll(Draw.For(Seed, "ruin", first.Q, first.R));
+        dice.Press("LANCER LES DÉS");
+        await ToSignal(GetTree().CreateTimer(1.8), SceneTreeTimer.SignalName.Timeout);
+        Probe(dice.IsSettled && dice.Faces().All(f => f.Wanted == f.Shown) && dice.Faces().Select(f => f.Shown).SequenceEqual(new[] { expected.First, expected.Second }), "les dés ne montrent pas le résultat");
+        dice.Press("CONTINUER");
+        await Frames(2);
+        Probe(expected.Success ? StateOf(first) == RuinState.Searched && _purse.Copper > copper : StateOf(first) == RuinState.Awake && _combat is not null, "le lancer n'a pas les conséquences annoncées");
+        if (_combat is not null)
+        {
+            await PlayFight(60);
+        }
+
+        // Un échec forcé : l'alpha se réveille, garde les ruines, et le butin est à qui le bat.
+        HexCoord second = _ruins.First(r => r != first && StateOf(r) == RuinState.Quiet);
+        _deathScreen.Close();
+        _awaitingReturn = false;
+        _heroHp = MaxHeroHp;
+        _stamina.RestFully();
+        _engageAllowedAt = 0;
+        StandOn(second);
+        _wokenRuins.Add(second);
+        Probe(CaptureSave().World.WokenRuins.Contains($"{second.Q},{second.R}"), "le gardien réveillé n'est pas sauvegardé");
+        WakeGuardian(second, ambush: true);
+        List<WorldMonster> guards = _monsters.Where(m => m.IsGuardian).ToList();
+        Probe(_combat is not null && guards.Count >= 1 && guards[0].DisplayName.EndsWith("alpha", StringComparison.Ordinal), "l'alpha ne se réveille pas");
+        await PlayFight(60);
+        await Frames(2);
+        Probe(!_monsters.Any(m => m.IsGuardian), "le gardien traîne dans le monde après le combat");
+        Probe(StateOf(second) is RuinState.Awake or RuinState.Searched, "les ruines ont oublié leur gardien");
+        _deathScreen.Close();
+        _awaitingReturn = false;
+        _heroHp = MaxHeroHp;
+    }
+
+    /// <summary>Option de développement « --show » : une scène, prête pour une capture.</summary>
+    private async void ShowScene(string scene)
+    {
+        await Frames(20);
+        _purse.Earn(60);
+        if (scene is "ruin" or "roll" or "awake")
+        {
+            StandOn(_ruins.First(r => StateOf(r) == RuinState.Quiet));
+            RefreshFog(force: true);
+            if (scene == "awake")
+            {
+                _wokenRuins.Add(_heroCell);
+                WakeGuardian(_heroCell, ambush: true);
+                return;
+            }
+
+            OpenRuin(_heroCell);
+            if (scene == "roll")
+            {
+                await ToSignal(GetTree().CreateTimer(12.0), SceneTreeTimer.SignalName.Timeout);
+                _diceMenu?.Press("LANCER LES DÉS");
+            }
+
+            return;
+        }
+
+        if (scene == "song")
+        {
+            RememberDeed(DeedKind.SlewAlpha, "Loup croc-de-fer alpha");
+        }
+
+        ArriveIn(Tavern);
+        if (Tavern is not { } tavern)
+        {
+            return;
+        }
+
+        await ToSignal(GetTree().CreateTimer(6.0), SceneTreeTimer.SignalName.Timeout);
+        if (tavern.Crowd.Parties.FirstOrDefault(t => t.Local) is { } table && scene is "table" or "thirteen")
+        {
+            _heroView.SnapTo(tavern.Crowd.Parties.First(t => t.Local).At + new Vector3(1.9f, 0f, 1.2f));
+            OpenTable($"table:{tavern.Crowd.Parties.First(t => t.Local).Table}");
+            if (scene == "thirteen")
+            {
+                _choiceMenu.Close();
+                PlayThirteen(3);
+                await ToSignal(GetTree().CreateTimer(4.0), SceneTreeTimer.SignalName.Timeout);
+                _diceMenu?.Press("JE M'ARRÊTE LÀ");
+            }
+        }
+        else if (scene == "meals" && Villagers.FirstOrDefault(v => v.Data.Post == "bar" && RoomOf(v.Current?.Place) == tavern) is { } keeper)
+        {
+            OpenMeals(keeper, Village!.Tavern!);
+        }
+        else if (scene == "song" && Villagers.FirstOrDefault(v => v.Data.Post == "stage" && RoomOf(v.Current?.Place) == tavern) is { } bard)
+        {
+            _heroView.SnapTo(bard.View.GlobalPosition + new Vector3(1.4f, 0f, 1.4f));
+            OnHamletInteraction(new TownInteraction(bard.Data.Id, TownInteractionKind.Talk, string.Empty, default));
+        }
+        else if (scene is "brawl" or "fists")
+        {
+            while (!tavern.Crowd.IsBrawling && !tavern.Crowd.Provoke())
+            {
+                await Frames(5);
+            }
+
+            while (!tavern.Crowd.CanStepIn)
+            {
+                await Frames(1);
+            }
+
+            _heroView.SnapTo(tavern.Crowd.FightAt + new Vector3(1.6f, 0f, 1.8f));
+            if (scene == "fists")
+            {
+                StepOutside();
+            }
+            else
+            {
+                OpenBrawl();
+            }
+        }
+    }
+
+    private void StepOut()
+    {
+        if (InHamlet)
+        {
+            LeaveHamlet();
+        }
+    }
+
+    private void StandOn(HexCoord cell)
+    {
+        StopWalking();
+        _heroCell = cell;
+        RefreshChunks();
+        _heroView.SnapTo(Grid.CellToWorld(cell));
+        LookAround();
+    }
+
+    /// <summary>La taverne : rumeur contre une tournée, Treize, repas, bagarre de bout en bout.</summary>
+    private async Task ProbeTavernGames()
+    {
+        _purse.Earn(300);
+        LeaveRoom();
+        ArriveIn(Tavern);
+        if (Tavern is not { } tavern || _room != Tavern || _here is not { } here || _diceMenu is not { } dice)
+        {
+            Probe(false, "on n'entre pas dans la taverne");
+            return;
+        }
+
+        tavern.Crowd.Clear();
+        tavern.Crowd.Enter(HallTime, 20);
+        await Frames(4);
+        IReadOnlyList<TableParty> parties = tavern.Crowd.Parties;
+        Probe(parties.Count > 0 && TavernLife(tavern).Count() == parties.Count, "aucune tablée à qui parler");
+        TableParty table = parties[0];
+        OpenTable($"table:{table.Table}");
+        Probe(_choiceMenu.IsOpen, "on ne peut pas s'asseoir à une table");
+        _choiceMenu.Close();
+
+        int copper = _purse.Copper;
+        int known = _rumors.Known.Count + _rumors.News.Count;
+        string heard = BuyRound(table, table.Size);
+        Probe(heard.Length > 10 && !heard.Contains('{') && _purse.Copper == copper - table.Size && known != _rumors.Known.Count + _rumors.News.Count, $"la tournée n'apprend rien : {heard}");
+        Probe(RumorsOnMap().Count() == _rumors.Known.Count(r => r.Kind != RumorKind.Village), "une rumeur n'arrive pas sur la carte");
+        Probe(_treatedTables.ContainsValue(Today), "la même table raconte tout à volonté");
+
+        // Une partie de Treize : la mise part, les comptes tombent juste.
+        copper = _purse.Copper;
+        PlayThirteen(3);
+        Probe(dice.IsOpen && _purse.Copper == copper - 3 && here.DiceGames == 1, "la mise n'est pas prélevée");
+        await ToSignal(GetTree().CreateTimer(1.3), SceneTreeTimer.SignalName.Timeout);
+        Probe(dice.Press("JE M'ARRÊTE LÀ"), "on ne peut pas s'arrêter");
+        await ToSignal(GetTree().CreateTimer(4.2), SceneTreeTimer.SignalName.Timeout);
+        Probe(dice.Faces().All(f => f.Wanted == f.Shown) && new[] { copper - 3, copper, copper + 3 }.Contains(_purse.Copper), "les comptes du Treize sont faux");
+        dice.Press("SE LEVER");
+
+        // Un plat chaud : il s'ajoute au héros, et s'oublie le lendemain.
+        MealResource meal = here.Data.Tavern!.Meals.First(m => m.MaxHp > 0);
+        int hp = MaxHeroHp;
+        Eat(meal, meal.Price);
+        Probe(MaxHeroHp == hp + meal.MaxHp && CaptureSave().Hero.Meal?.Id == meal.Id && VillageHudText().Contains(meal.Name, StringComparison.Ordinal), "le repas ne nourrit pas");
+        _meal = _meal! with { Until = PlaySeconds - 1 };
+        TickMeal();
+        Probe(MaxHeroHp == hp && _meal is null && _heroHp <= hp, "le repas ne se digère jamais");
+
+        // La bagarre : on parie, on sépare, puis on s'en mêle.
+        Engine.TimeScale = 4;
+        for (int wait = 0; wait < 600 && !tavern.Crowd.Provoke(); wait++)
+        {
+            await Frames(1);
+        }
+
+        async Task<bool> WaitFor(Func<bool> ready, double seconds)
+        {
+            double until = _time + seconds;
+            while (!ready() && _time < until)
+            {
+                await Frames(1);
+            }
+
+            return ready();
+        }
+
+        Probe(await WaitFor(() => tavern.Crowd.CanStepIn, 60), "on ne peut pas se mêler de la bagarre");
+        Probe(TavernLife(tavern).Any(i => i.Kind == TownInteractionKind.Brawl), "la bagarre n'est pas proposée");
+        OpenBrawl();
+        Probe(_choiceMenu.IsOpen, "le choix de la bagarre ne s'ouvre pas");
+        _choiceMenu.Close();
+        int standing = here.Standing;
+        copper = _purse.Copper;
+        Bet(TavernBrawl.Bumped);
+        Probe(_purse.Copper == copper - BetPrice, "le pari est gratuit");
+        SeparateFighters(here, new DiceCheck(-99, Array.Empty<DiceBonus>()));
+        Probe(_purse.Copper == copper && _betOn is null, "séparer les bagarreurs ne rend pas les paris");
+        Probe(here.Standing == Standing.Shift(standing, 2) || _heroHp < MaxHeroHp, "séparer une bagarre ne change rien");
+        Probe(await WaitFor(() => !tavern.Crowd.IsBrawling, 120), "la bagarre séparée ne finit pas");
+
+        for (int wait = 0; wait < 4000 && !tavern.Crowd.Provoke(); wait++)
+        {
+            await Frames(1);
+        }
+
+        if (await WaitFor(() => tavern.Crowd.CanStepIn, 60))
+        {
+            _heroHp = MaxHeroHp;
+            standing = here.Standing;
+            string? weapon = _loadout.MainHand?.Id;
+            StepOutside();
+            Engine.TimeScale = 1;
+            await WaitFor(() => _combat is not null, 6);
+            Probe(_combat?.Session is { } fight && _fistFight && !Indoors && fight.Combatants.Count == 2, "la bagarre ne sort pas dans la rue");
+            await PlayFight(60);
+            await Frames(3);
+            Probe(!_fistFight && !MenuOpen && _heroHp > 0 && _heroHp < MaxHeroHp && here.Standing != standing, "la bagarre laisse le héros intact, ou pire");
+            Probe(_loadout.MainHand?.Id == weapon, "le héros ne reprend pas ses armes après la bagarre");
+        }
+        else
+        {
+            Probe(false, "pas de seconde bagarre");
+        }
+
+        Engine.TimeScale = 1;
+        StepOut();
+    }
+
+    /// <summary>On parle de ce que le héros a fait, une fois chacun ; le barde en a fait une chanson.</summary>
+    private void ProbeMemory()
+    {
+        _chronicle = new Chronicle();
+        Villager one = Villagers[0];
+        Villager two = Villagers[1];
+        Probe(Remark(one) is null && Verse() is null, "on commente ce qui n'est pas arrivé");
+        foreach (DeedKind kind in Enum.GetValues<DeedKind>())
+        {
+            RememberDeed(kind, "Sujet de sonde");
+            string? said = Remark(one);
+            Probe(said is { Length: > 10 } && !said.Contains('{'), $"commentaire incomplet sur {kind} : {said}");
+            Probe(Remark(one) is null, "un habitant se répète");
+        }
+
+        Probe(Remark(two) is not null, "un seul habitant est au courant");
+        Probe(Verse() is { } verse && verse.Contains("Sujet de sonde", StringComparison.Ordinal) && Ballad() is { Length: > 60 }, "le barde ne chante pas la victoire");
+        Probe(CaptureSave().World.Chronicle.Deeds.Count > 5, "les exploits ne sont pas sauvegardés");
+        _chronicle = new Chronicle();
+    }
+
+    /// <summary>Le second village : une route y mène, chaque lieu est accessible, il a sa vie à lui.</summary>
+    private async Task ProbeSettlements()
+    {
+        LeaveRoom();
+        StepOut();
+        Probe(_settlements.Count >= 2, "il n'y a qu'un village");
+        foreach (Settlement village in _settlements.Skip(1))
+        {
+            string name = village.Data.Name;
+            Probe(CellsOf(village).Count() == HexCoord.Range(village.Cell, village.Data.SafeRadius).Count(), $"{name} est au bord de l'eau");
+            Probe(_settlements.Where(s => s != village).All(s => s.Cell.DistanceTo(village.Cell) > 8), $"{name} touche un autre village");
+            StandOn(village.Cell);
+            Probe(_here == village && Hamlet == village.Hamlet, $"{name} : le héros ne sait pas où il est");
+            if (Hamlet is not { } hamlet || Hall is not { } hall || Tavern is not { } tavern)
+            {
+                Probe(false, $"{name} : il manque un bâtiment");
+                continue;
+            }
+
+            Vector3 gate = hamlet.ToGlobal(new Vector3(0f, 0f, 26.5f));
+            _heroView.SnapTo(gate + Vector3.Up * 0.01f);
+            village.Welcomed = false;
+            EnterHamlet();
+            foreach (string place in Village!.Villagers.SelectMany(v => v.Schedule).Select(e => e.Place).Where(p => RoomOf(p) is null).Concat(new[] { "hall_door", "tavern_door", "home" }).Distinct())
+            {
+                Vector3 goal = hamlet.PlacePosition(place, 0);
+                Probe(hamlet.CanReach(gate, goal), $"{name} : lieu inaccessible, {place}");
+                Probe(hamlet.IsClear(goal, 0.3f), $"{name} : lieu dans un mur, {place}");
+            }
+
+            Probe(new[] { "desk", "bar", "stage" }.All(p => Villagers.Any(v => v.Data.Post == p)), $"{name} : un poste est vide");
+            ArriveIn(hall);
+            await Frames(4);
+            Probe(InGuild && hall.Crowd.Count > 4, $"{name} : le hall est mort");
+            OpenBoard();
+            Probe(hall.Board.Papers.Count > 0 && hall.Board.Papers.Values.All(p => OwnerOf(p.Text.Id) == village), $"{name} : le tableau affiche les quêtes d'ailleurs");
+            hall.Board.Close();
+            LeaveRoom();
+            ArriveIn(tavern);
+            await Frames(4);
+            Probe(_room == tavern && tavern.Crowd.Count > 4 && !tavern.Decor.Values.SequenceEqual(_settlements[0].Tavern!.Decor.Values), $"{name} : la taverne n'est pas la sienne");
+            Probe(village.Visited && _chronicle.Deeds.Any(d => d.Kind == DeedKind.FirstVisit), $"{name} : la première visite ne compte pas");
+            LeaveRoom();
+            StepOut();
+        }
+
+        StandOn(_settlements[0].Cell);
+        Probe(_here == _settlements[0], "on ne revient pas au premier village");
+    }
+}

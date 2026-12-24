@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/barman.glb" id="barman_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="ScheduleEntryResource"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="DialogueLineResource"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/mug.glb" id="mug_glb"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("barman_glb")
+Scale = 0.69
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Bar_Wipe"
+WalkAnimation = "Gait_Stroll"
+WalkPace = 1.26
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 0
+Activity = "sert les aventuriers"
+Place = "guild"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("DialogueLineResource")
+Text = "Bière brune ou bière grise. La grise, c’est la brune du mois dernier."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("DialogueLineResource")
+Text = "Quarante ans derrière un comptoir. Je n’ai plus de dos, mais j’ai un avis sur tout."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("DialogueLineResource")
+Text = "Les aventuriers se plaignent du froid. Les mineurs se plaignent des aventuriers. Moi, j’essuie."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("script")
+Id = "oswin"
+Name = "Oswin"
+Role = "Tavernier de la guilde"
+ServiceLabel = ""
+ServiceTab = 0
+Post = "bar"
+Visual = SubResource("visual")
+Carried = ExtResource("mug_glb")
+CarriedAt = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0.045, 1.5, 0.37)
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]

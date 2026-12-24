@@ -36,7 +36,7 @@ public partial class WorldController
     [Export]
     public float PartyFormingDelay { get; set; } = 120f;
 
-    private Market _market = new();
+    private int _questsReviewedDay = -1;
     private double _nextDirectorAt = 8;
     private double _marketRelaxedAt;
     private double _nextPartyAt = 60;
@@ -50,7 +50,7 @@ public partial class WorldController
     /// <summary>Groupes formés en cours de partie (sauvegardés).</summary>
     private readonly List<RecruitedPartySave> _recruited = new();
 
-    Market IVillageHost.Market => _market;
+    Market IVillageHost.Market => Market;
 
     private void ThinkDirector()
     {
@@ -60,12 +60,18 @@ public partial class WorldController
         }
 
         _nextDirectorAt = _time + DirectorInterval;
-        _market.Relax(_time - _marketRelaxedAt);
+        _settlements.ForEach(s => s.Market.Relax(_time - _marketRelaxedAt));
         _marketRelaxedAt = _time;
 
         List<SpeciesCensus> census = Census();
         Breed(census);
-        ReviewQuests(census);
+        if (_questsReviewedDay != DayClock.Day(PlaySeconds))
+        {
+            // La guilde affiche le matin, pas toutes les trente secondes.
+            _questsReviewedDay = DayClock.Day(PlaySeconds);
+            ReviewQuests(census);
+        }
+
         FormParty();
     }
 
@@ -122,7 +128,7 @@ public partial class WorldController
     {
         var goods = _itemsById.Values
             .Where(i => i.Price > 0)
-            .Select(i => new GoodsCensus(i.Id, i.Name, i.Price, _market.Factor(i.Id)))
+            .Select(i => new GoodsCensus(i.Id, i.Name, i.Price, Market.Scarcity(i.Id)))
             .ToList();
         var posted = _guild.Quests.Where(q => _guild.IsPosted(q.Id)).ToList();
         var inProgress = _guild.ActiveQuests.Select(q => q.Id).ToHashSet();
@@ -131,7 +137,7 @@ public partial class WorldController
         foreach (string id in review.Withdraw)
         {
             _guild.Withdraw(id);
-            _board.Remove(id);
+            OwnerOf(id)?.Board.Remove(id);
             Log.Info(LogCategory, $"Directeur : annonce retirée ({id}).");
         }
 
@@ -140,12 +146,9 @@ public partial class WorldController
             bool fresh = posted.All(p => p.Id != quest.Id);
             if (_guild.Post(quest) && fresh)
             {
-                _board.Pin(quest.Id);
+                // Sans un mot au milieu des bois : on découvre le papier rouge en passant à la guilde.
+                OwnerOf(quest.Id)?.Board.Pin(quest.Id);
                 Log.Info(LogCategory, $"Directeur : nouvelle annonce « {quest.Title} ».");
-                if (_combat is null)
-                {
-                    Hud.Flash("QUÊTE URGENTE", $"« {quest.Title} » : prime doublée, {Coins.Text(quest.RewardGold)}.\nLe papier rouge t'attend au tableau de la guilde.", 3.2);
-                }
             }
         }
     }
@@ -157,10 +160,7 @@ public partial class WorldController
         _recruited.RemoveAll(p => p.Name == name);
         _nextPartyAt = System.Math.Max(_nextPartyAt, _time + PartyFormingDelay);
         Log.Info(LogCategory, $"{name} a péri. La guilde cherchera de nouvelles recrues.");
-        if (_combat is null)
-        {
-            Hud.Flash("RUMEUR", $"{name} n'est jamais revenu de la chasse.", 2.6);
-        }
+        _rumors.Spread($"{name} n'est jamais revenu de la chasse. On a gardé leur table, au cas où.");
     }
 
     /// <summary>Quand il manque des groupes, la guilde en forme un nouveau au village.</summary>
@@ -196,10 +196,7 @@ public partial class WorldController
         SpawnRecruitedParty(party);
         _nextPartyAt = _time + PartyFormingDelay;
         Log.Info(LogCategory, $"La guilde forme {party.Name} ({string.Join(", ", recruits.Select(r => r.Name))}).");
-        if (_combat is null)
-        {
-            Hud.Flash("LA GUILDE RECRUTE", $"{party.Name} part en chasse : {string.Join(", ", recruits.Select(r => r.Name))}.", 2.6);
-        }
+        _rumors.Spread($"Un nouveau groupe s'est formé : {party.Name}. Il y a {string.Join(", ", recruits.Select(r => r.Name))}.");
     }
 
     /// <summary>Le métier d'un modèle d'aventurier : « Brann le Barbare » → « le Barbare ».</summary>
@@ -213,7 +210,7 @@ public partial class WorldController
     private void SpawnRecruitedParty(RecruitedPartySave saved)
     {
         var templates = Parties.SelectMany(p => p.Members).GroupBy(m => m.Id).ToDictionary(g => g.Key, g => g.First());
-        var data = new AdventurerPartyResource { Name = saved.Name, Start = new Vector2I(_village.Q, _village.R), Temper = (PartyTemper)(saved.Name.Sum(c => c) % 3) };
+        var data = new AdventurerPartyResource { Name = saved.Name, Start = new Vector2I(VillageCell.Q, VillageCell.R), Temper = (PartyTemper)(saved.Name.Sum(c => c) % 3) };
         foreach (RecruitSave recruit in saved.Members)
         {
             if (!templates.TryGetValue(recruit.TemplateId, out AdventurerResource? template))
@@ -245,7 +242,7 @@ public partial class WorldController
             {
                 if (entry.Item is { Price: > 0 } item && _lifeRandom.Next(0, 100) < entry.Chance * 100)
                 {
-                    _market.Sold(item.Id, System.Math.Max(1, entry.Min));
+                    Market.Sold(item.Id, System.Math.Max(1, entry.Min));
                 }
             }
         }
@@ -267,7 +264,7 @@ public partial class WorldController
             ThinkDirector();
         }
 
-        _market.Relax(_catchUpSeconds);
+        _settlements.ForEach(s => s.Market.Relax(_catchUpSeconds));
         _nextDirectorAt = _time + DirectorInterval;
     }
 }

@@ -1,0 +1,565 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Presentation/Town/HamletView.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/mine_entrance.glb" id="mine_entrance.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/guild_hall.glb" id="guild_hall.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/smelter.glb" id="smelter.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/tavern.glb" id="tavern.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/sorting_shed.glb" id="sorting_shed.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/headframe.glb" id="headframe.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/miner_house_a.glb" id="miner_house_a.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/miner_house_b.glb" id="miner_house_b.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/market.glb" id="market.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/well.glb" id="well.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/training_dummy.glb" id="training_dummy.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/gate.glb" id="gate.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/fence.glb" id="fence.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/rails.glb" id="rails.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/mine_cart.glb" id="mine_cart.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/ore_pile.glb" id="ore_pile.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/crate.glb" id="crate.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/sack.glb" id="sack.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/pine_a.glb" id="pine_a.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/pine_b.glb" id="pine_b.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/dead_tree.glb" id="dead_tree.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_a.glb" id="rock_a.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_c.glb" id="rock_c.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_b.glb" id="rock_b.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_d.glb" id="rock_d.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/stump_a.glb" id="stump_a.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/stump_b.glb" id="stump_b.glb"]
+
+[node name="MineVillage" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Mine" parent="Buildings" instance=ExtResource("mine_entrance.glb")]
+position = Vector3(11.6, 0, -21.0)
+rotation_degrees = Vector3(0, 144.2, 0)
+scale = Vector3(7.0, 7.0, 7.0)
+
+[node name="GuildHall" parent="Buildings" groups=["obstacle"] instance=ExtResource("guild_hall.glb")]
+position = Vector3(-19.5, 0, -13)
+rotation_degrees = Vector3(0, -90, 0)
+scale = Vector3(7.6, 7.6, 7.6)
+
+[node name="Smelter" parent="Buildings" groups=["obstacle"] instance=ExtResource("smelter.glb")]
+position = Vector3(-19, 0, 3.2)
+rotation_degrees = Vector3(0, -90, 0)
+scale = Vector3(7.0, 7.0, 7.0)
+
+[node name="Tavern" parent="Buildings" groups=["obstacle"] instance=ExtResource("tavern.glb")]
+position = Vector3(18.8, 0, 1.2)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(6.4, 6.4, 6.4)
+
+[node name="SortingShed" parent="Buildings" groups=["obstacle"] instance=ExtResource("sorting_shed.glb")]
+position = Vector3(18.6, 0, -10.2)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(7.0, 7.0, 7.0)
+
+[node name="Headframe" parent="Buildings" groups=["obstacle"] instance=ExtResource("headframe.glb")]
+position = Vector3(-2.6, 0, -20.4)
+rotation_degrees = Vector3(0, 20, 0)
+scale = Vector3(7.5, 7.5, 7.5)
+
+[node name="HouseWest" parent="Buildings" groups=["obstacle"] instance=ExtResource("miner_house_a.glb")]
+position = Vector3(-20.2, 0, 16)
+rotation_degrees = Vector3(0, -90, 0)
+scale = Vector3(7.4, 7.4, 7.4)
+
+[node name="HouseEast" parent="Buildings" groups=["obstacle"] instance=ExtResource("miner_house_b.glb")]
+position = Vector3(20.4, 0, 14.2)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(7.4, 7.4, 7.4)
+
+[node name="HouseGateEast" parent="Buildings" groups=["obstacle"] instance=ExtResource("miner_house_a.glb")]
+position = Vector3(10.4, 0, 19.4)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(7.4, 7.4, 7.4)
+
+[node name="HouseGateWest" parent="Buildings" groups=["obstacle"] instance=ExtResource("miner_house_a.glb")]
+position = Vector3(-10.4, 0, 20.0)
+rotation_degrees = Vector3(0, -90, 0)
+scale = Vector3(7.4, 7.4, 7.4)
+
+[node name="Market" parent="Buildings" groups=["obstacle"] instance=ExtResource("market.glb")]
+position = Vector3(8.0, 0, 6.6)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(3.8, 3.8, 3.8)
+
+[node name="Well" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("well.glb")]
+position = Vector3(0, 0, -6)
+rotation_degrees = Vector3(0, 25, 0)
+scale = Vector3(2.8, 2.8, 2.8)
+
+[node name="TrainingDummy" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("training_dummy.glb")]
+position = Vector3(-9.6, 0, -17.6)
+rotation_degrees = Vector3(0, -40, 0)
+scale = Vector3(2.5, 2.5, 2.5)
+
+[node name="Gate" parent="Buildings" instance=ExtResource("gate.glb")]
+position = Vector3(0, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(4.0, 4.0, 4.0)
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Fence0" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(-4.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence1" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(-6.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence2" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(-8.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence3" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(-10.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence4" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(-12.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence5" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(-14.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence6" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(-16.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence7" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(-18.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence8" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(-20.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence9" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(4.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence10" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(6.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence11" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(8.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence12" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(10.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence13" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(12.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence14" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(14.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence15" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(16.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence16" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(18.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Fence17" parent="Decor" groups=["obstacle"] instance=ExtResource("fence.glb")]
+position = Vector3(20.9, 0, 25)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(2, 2.6, 2)
+
+[node name="Rails0" parent="Decor" instance=ExtResource("rails.glb")]
+position = Vector3(8.32, 0, -16.39)
+rotation_degrees = Vector3(0, -35.7, 0)
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="Rails1" parent="Decor" instance=ExtResource("rails.glb")]
+position = Vector3(7.15, 0, -14.76)
+rotation_degrees = Vector3(0, -35.7, 0)
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="Rails2" parent="Decor" instance=ExtResource("rails.glb")]
+position = Vector3(5.98, 0, -13.14)
+rotation_degrees = Vector3(0, -35.7, 0)
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="Rails3" parent="Decor" instance=ExtResource("rails.glb")]
+position = Vector3(4.81, 0, -11.52)
+rotation_degrees = Vector3(0, -35.7, 0)
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="Rails4" parent="Decor" instance=ExtResource("rails.glb")]
+position = Vector3(3.64, 0, -9.89)
+rotation_degrees = Vector3(0, -35.7, 0)
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="Cart0" parent="Decor" groups=["obstacle_round"] instance=ExtResource("mine_cart.glb")]
+position = Vector3(7.5, 0, -15.25)
+rotation_degrees = Vector3(0, -35.7, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Cart1" parent="Decor" groups=["obstacle_round"] instance=ExtResource("mine_cart.glb")]
+position = Vector3(3.88, 0, -10.22)
+rotation_degrees = Vector3(0, -35.7, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Cart2" parent="Decor" groups=["obstacle_round"] instance=ExtResource("mine_cart.glb")]
+position = Vector3(-13.2, 0, 8.9)
+rotation_degrees = Vector3(0, 64, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Ore0" parent="Decor" groups=["obstacle_round"] instance=ExtResource("ore_pile.glb")]
+position = Vector3(13.6, 0, -5.6)
+rotation_degrees = Vector3(0, 318, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Ore1" parent="Decor" groups=["obstacle_round"] instance=ExtResource("ore_pile.glb")]
+position = Vector3(13.0, 0, -14.6)
+rotation_degrees = Vector3(0, 130, 0)
+scale = Vector3(1.8, 1.8, 1.8)
+
+[node name="Ore2" parent="Decor" groups=["obstacle_round"] instance=ExtResource("ore_pile.glb")]
+position = Vector3(-13.4, 0, -2.6)
+rotation_degrees = Vector3(0, 183, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Ore3" parent="Decor" groups=["obstacle_round"] instance=ExtResource("ore_pile.glb")]
+position = Vector3(-15.0, 0, 10.4)
+rotation_degrees = Vector3(0, 353, 0)
+scale = Vector3(1.7, 1.7, 1.7)
+
+[node name="Ore4" parent="Decor" groups=["obstacle_round"] instance=ExtResource("ore_pile.glb")]
+position = Vector3(15.2, 0, -15.2)
+rotation_degrees = Vector3(0, 333, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="Goods0" parent="Decor" groups=["obstacle_round"] instance=ExtResource("crate.glb")]
+position = Vector3(6.0, 0, 9.9)
+rotation_degrees = Vector3(0, 271, 0)
+scale = Vector3(5.2, 5.2, 5.2)
+
+[node name="Goods1" parent="Decor" groups=["obstacle_round"] instance=ExtResource("sack.glb")]
+position = Vector3(6.9, 0, 10.5)
+rotation_degrees = Vector3(0, 14, 0)
+scale = Vector3(4.4, 4.4, 4.4)
+
+[node name="Goods2" parent="Decor" groups=["obstacle_round"] instance=ExtResource("sack.glb")]
+position = Vector3(5.9, 0, 3.6)
+rotation_degrees = Vector3(0, 238, 0)
+scale = Vector3(4.4, 4.4, 4.4)
+
+[node name="Goods3" parent="Decor" groups=["obstacle_round"] instance=ExtResource("crate.glb")]
+position = Vector3(-13.6, 0, -5.2)
+rotation_degrees = Vector3(0, 127, 0)
+scale = Vector3(5.2, 5.2, 5.2)
+
+[node name="Goods4" parent="Decor" groups=["obstacle_round"] instance=ExtResource("crate.glb")]
+position = Vector3(13.8, 0, 7.4)
+rotation_degrees = Vector3(0, 332, 0)
+scale = Vector3(4.6, 4.6, 4.6)
+
+[node name="Goods5" parent="Decor" groups=["obstacle_round"] instance=ExtResource("sack.glb")]
+position = Vector3(14.2, 0, 8.4)
+rotation_degrees = Vector3(0, 26, 0)
+scale = Vector3(4.4, 4.4, 4.4)
+
+[node name="Goods6" parent="Decor" groups=["obstacle_round"] instance=ExtResource("crate.glb")]
+position = Vector3(-6.4, 0, -18.6)
+rotation_degrees = Vector3(0, 80, 0)
+scale = Vector3(5.2, 5.2, 5.2)
+
+[node name="Goods7" parent="Decor" groups=["obstacle_round"] instance=ExtResource("crate.glb")]
+position = Vector3(-7.2, 0, -19.3)
+rotation_degrees = Vector3(0, 57, 0)
+scale = Vector3(4.2, 4.2, 4.2)
+
+[node name="Tree0" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("pine_a.glb")]
+position = Vector3(-25, 0, -22)
+rotation_degrees = Vector3(0, 190, 0)
+scale = Vector3(12.5, 12.5, 12.5)
+
+[node name="Tree1" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("pine_b.glb")]
+position = Vector3(-14, 0, -25)
+rotation_degrees = Vector3(0, 240, 0)
+scale = Vector3(13, 13, 13)
+
+[node name="Tree2" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("dead_tree.glb")]
+position = Vector3(-8.5, 0, -25.5)
+rotation_degrees = Vector3(0, 126, 0)
+scale = Vector3(9, 9, 9)
+
+[node name="Tree3" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("pine_a.glb")]
+position = Vector3(4.5, 0, -26.5)
+rotation_degrees = Vector3(0, 194, 0)
+scale = Vector3(12, 12, 12)
+
+[node name="Tree4" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("pine_b.glb")]
+position = Vector3(25, 0, -19)
+rotation_degrees = Vector3(0, 278, 0)
+scale = Vector3(13, 13, 13)
+
+[node name="Tree5" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("dead_tree.glb")]
+position = Vector3(25.5, 0, -3.5)
+rotation_degrees = Vector3(0, 52, 0)
+scale = Vector3(8, 8, 8)
+
+[node name="Tree6" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("pine_a.glb")]
+position = Vector3(26, 0, 8.5)
+rotation_degrees = Vector3(0, 293, 0)
+scale = Vector3(11.5, 11.5, 11.5)
+
+[node name="Tree7" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("pine_b.glb")]
+position = Vector3(25, 0, 22)
+rotation_degrees = Vector3(0, 127, 0)
+scale = Vector3(12.5, 12.5, 12.5)
+
+[node name="Tree8" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("pine_a.glb")]
+position = Vector3(-25.5, 0, 9.5)
+rotation_degrees = Vector3(0, 6, 0)
+scale = Vector3(11.5, 11.5, 11.5)
+
+[node name="Tree9" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("pine_b.glb")]
+position = Vector3(-25, 0, 24)
+rotation_degrees = Vector3(0, 110, 0)
+scale = Vector3(12, 12, 12)
+
+[node name="Tree10" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("dead_tree.glb")]
+position = Vector3(-25.5, 0, -4.5)
+rotation_degrees = Vector3(0, 208, 0)
+scale = Vector3(8.5, 8.5, 8.5)
+
+[node name="Tree11" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("pine_a.glb")]
+position = Vector3(15.5, 0, 25.8)
+rotation_degrees = Vector3(0, 143, 0)
+scale = Vector3(10.5, 10.5, 10.5)
+
+[node name="Rock0" parent="Decor" groups=["obstacle_round"] instance=ExtResource("rock_a.glb")]
+position = Vector3(3.4, 0, -19.8)
+rotation_degrees = Vector3(0, 93, 0)
+scale = Vector3(2.6, 2.6, 2.6)
+
+[node name="Rock1" parent="Decor" groups=["obstacle_round"] instance=ExtResource("rock_c.glb")]
+position = Vector3(19.8, 0, -17.2)
+rotation_degrees = Vector3(0, 199, 0)
+scale = Vector3(3.4, 3.4, 3.4)
+
+[node name="Rock2" parent="Decor" groups=["obstacle_round"] instance=ExtResource("rock_b.glb")]
+position = Vector3(21.6, 0, -19.8)
+rotation_degrees = Vector3(0, 81, 0)
+scale = Vector3(4.2, 4.2, 4.2)
+
+[node name="Rock3" parent="Decor" groups=["obstacle_round"] instance=ExtResource("rock_d.glb")]
+position = Vector3(-14.2, 0, -21.4)
+rotation_degrees = Vector3(0, 36, 0)
+scale = Vector3(3.2, 3.2, 3.2)
+
+[node name="Rock4" parent="Decor" groups=["obstacle_round"] instance=ExtResource("rock_a.glb")]
+position = Vector3(22.8, 0, 7.4)
+rotation_degrees = Vector3(0, 71, 0)
+scale = Vector3(2.8, 2.8, 2.8)
+
+[node name="Rock5" parent="Decor" groups=["obstacle_round"] instance=ExtResource("stump_a.glb")]
+position = Vector3(-23.6, 0, -19.6)
+rotation_degrees = Vector3(0, 316, 0)
+scale = Vector3(3.2, 3.2, 3.2)
+
+[node name="Rock6" parent="Decor" groups=["obstacle_round"] instance=ExtResource("stump_b.glb")]
+position = Vector3(-4.6, 0, 20.6)
+rotation_degrees = Vector3(0, 316, 0)
+scale = Vector3(2.6, 2.6, 2.6)
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="tavern" type="Marker3D" parent="Places"]
+position = Vector3(12.4, 0, 4.2)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="tavern_door" type="Marker3D" parent="Places"]
+position = Vector3(13.4, 0, 1.2)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="hall_door" type="Marker3D" parent="Places"]
+position = Vector3(-12.8, 0, -13)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="market" type="Marker3D" parent="Places"]
+position = Vector3(5.0, 0, 7.4)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="well" type="Marker3D" parent="Places"]
+position = Vector3(1.9, 0, -4.2)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="square" type="Marker3D" parent="Places"]
+position = Vector3(-3.4, 0, -8.6)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="mine" type="Marker3D" parent="Places"]
+position = Vector3(6.2, 0, -17.0)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="shed" type="Marker3D" parent="Places"]
+position = Vector3(12.6, 0, -9.4)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="smelter" type="Marker3D" parent="Places"]
+position = Vector3(-12.2, 0, 4.6)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="home_1" type="Marker3D" parent="Places"]
+position = Vector3(5.9, 0, 19.4)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="home_2" type="Marker3D" parent="Places"]
+position = Vector3(-5.9, 0, 20.0)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="home_3" type="Marker3D" parent="Places"]
+position = Vector3(15.2, 0, 13.2)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="HeroStart" type="Marker3D" parent="."]
+position = Vector3(0, 0, 18.5)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="MarketStall" type="Marker3D" parent="Interactions"]
+position = Vector3(5.3, 0, 6.0)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/tab = 1
+metadata/prompt = "voir les ballots de la colporteuse"
+
+[node name="GuildDoor" type="Marker3D" parent="Interactions"]
+position = Vector3(-13.3, 0, -13)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Enter"
+metadata/prompt = "entrer dans le hall de la guilde"
+
+[node name="TavernDoor" type="Marker3D" parent="Interactions"]
+position = Vector3(13.9, 0, 1.2)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Enter"
+metadata/prompt = "entrer à La Lampe Basse"
+
+[node name="Workshop" type="Marker3D" parent="Interactions"]
+position = Vector3(-13.0, 0, 2.2)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/tab = 5
+metadata/prompt = "travailler à la fonderie"
+
+[node name="Training" type="Marker3D" parent="Interactions"]
+position = Vector3(-8.3, 0, -16.2)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/tab = 4
+metadata/prompt = "s’entraîner au mannequin"
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp0" type="Marker3D" parent="Lamps"]
+position = Vector3(-4.4, 0, 14)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Post"
+
+[node name="Lamp1" type="Marker3D" parent="Lamps"]
+position = Vector3(4.4, 0, 13.4)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/kind = "Post"
+
+[node name="Lamp2" type="Marker3D" parent="Lamps"]
+position = Vector3(-4.4, 0, 23.2)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Post"
+
+[node name="Lamp3" type="Marker3D" parent="Lamps"]
+position = Vector3(4.4, 0, 23.2)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/kind = "Post"
+
+[node name="Lamp4" type="Marker3D" parent="Lamps"]
+position = Vector3(-5.0, 0, -1)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Post"
+
+[node name="Lamp5" type="Marker3D" parent="Lamps"]
+position = Vector3(5.2, 0, -1.2)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/kind = "Post"
+
+[node name="Lamp6" type="Marker3D" parent="Lamps"]
+position = Vector3(-12.6, 0, -16.6)
+rotation_degrees = Vector3(0, -40, 0)
+metadata/kind = "Post"
+
+[node name="Lamp7" type="Marker3D" parent="Lamps"]
+position = Vector3(12.8, 0, 5.4)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/kind = "Post"
+
+[node name="Lamp8" type="Marker3D" parent="Lamps"]
+position = Vector3(5.6, 0, -18.9)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Torch"
+
+[node name="Lamp9" type="Marker3D" parent="Lamps"]
+position = Vector3(12.0, 0, -14.0)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Torch"
+
+[node name="Lamp10" type="Marker3D" parent="Lamps"]
+position = Vector3(-2.6, 0, 25.6)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Torch"
+
+[node name="Lamp11" type="Marker3D" parent="Lamps"]
+position = Vector3(2.6, 0, 25.6)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Torch"
+
+[node name="Lamp12" type="Marker3D" parent="Lamps"]
+position = Vector3(-13.0, 0, 7.4)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Torch"
+
+[node name="Lamp13" type="Marker3D" parent="Lamps"]
+position = Vector3(14.0, 0, -7.0)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Torch"
+
+[node name="Lamp14" type="Marker3D" parent="Lamps"]
+position = Vector3(-13.4, 0, 15.4)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Post"
+
+[node name="Lamp15" type="Marker3D" parent="Lamps"]
+position = Vector3(14.0, 0, 17.6)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/kind = "Post"

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/ant_soldier.tres" id="ant_soldier_tres"]
+
+[resource]
+script = ExtResource("script")
+Id = "mine_ants"
+Title = "Quelqu’un d’autre creuse"
+Description = "Cinq fourmis soldats. Elles étayent mieux que nous. Dorn est vexé."
+Author = "Dorn"
+Hand = 2
+Kind = 0
+Monster = ExtResource("ant_soldier_tres")
+Count = 5
+MinRank = 4
+RewardGold = 3000
+RewardXp = 680
+RankPoints = 165
+RenewSeconds = 960.0
+Advice = "Elles sentent les vibrations : marchez, ne courez pas. Dos au mur, toujours. Et laissez-leur une sortie, sinon elles prendront la vôtre."
+Thanks = "Dorn étudie leurs étais. Il ne le dira jamais à voix haute, alors je vous le dis."

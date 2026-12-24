@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/travel_ration.tres" id="travel_ration_tres"]
+
+[resource]
+script = ExtResource("script")
+Id = "mine_bread"
+Title = "Manger autre chose que des fèves"
+Description = "Trois rations de voyage. Fraîches. On a oublié le goût du blé. N’apportez pas de fèves."
+Author = "La cantine"
+Hand = 1
+Kind = 1
+Item = ExtResource("travel_ration_tres")
+Count = 3
+MinRank = 0
+RewardGold = 30
+RewardXp = 30
+RankPoints = 14
+RenewSeconds = 660.0
+Advice = "Les rations sont moins chères à la Croisée. Faites la route de jour. Et ne les mangez pas en chemin : j’ai déjà entendu toutes les excuses."
+Thanks = "Quelqu’un a pleuré en mordant dans le pain. On a tous regardé ailleurs."

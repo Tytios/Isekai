@@ -36,9 +36,16 @@ public partial class HamletView : Node3D
 
     public TownNavigator Navigator { get; private set; } = null!;
 
+    /// <summary>Sa voirie, à donner avant de poser le village dans le monde.</summary>
+    public VillagePlan Plan { get; set; } = VillagePlan.Of(VillageLayout.Crossroads);
+
     public override void _Ready()
     {
-        AddChild(VillagePaving.Build(seed: 7));
+        if (Plan.IsPaved)
+        {
+            AddChild(VillagePaving.Build(seed: 7));
+        }
+
         Navigator = new TownNavigator(new Vec2(-Bounds - 2f, -Bounds - 2f), new Vec2(Bounds + 2f, Bounds + 2f), TownLayout.Obstacles(this, GetNode("Lamps")), agentRadius: 0.45f, cellSize: 0.3f);
 
         foreach (Node3D node in GetNode("Buildings").GetChildren().OfType<Node3D>())
@@ -127,6 +134,9 @@ public partial class HamletView : Node3D
         Node3D? marker = GetNode("Places").GetNodeOrNull<Node3D>(name) ?? GetNode("Places").GetNodeOrNull<Node3D>("square");
         return ToGlobal(marker!.Position);
     }
+
+    /// <summary>Peut-on aller à pied d'un point du monde à l'autre ?</summary>
+    public bool CanReach(Vector3 from, Vector3 to) => Navigator.FindPath(Flat(ToLocal(from)), Flat(ToLocal(to))) is not null;
 
     /// <summary>Chemin à pied entre deux points du monde (pour les habitants), arrivée incluse.</summary>
     public IReadOnlyList<Vector3> PathBetween(Vector3 from, Vector3 to)

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_raider.tres" id="goblin_raider_tres"]
+
+[resource]
+script = ExtResource("script")
+Id = "mine_thieves"
+Title = "Qui a pris les pioches ?"
+Description = "Quatre gobelins sont partis avec nos outils. Ils ne savent pas s’en servir. Ils s’en servent quand même."
+Author = "Dorn"
+Hand = 2
+Kind = 0
+Monster = ExtResource("goblin_raider_tres")
+Count = 4
+MinRank = 0
+RewardGold = 24
+RewardXp = 46
+RankPoints = 18
+RenewSeconds = 660.0
+Advice = "Une pioche fait plus de dégâts qu’une dague, même mal tenue. Attaquez-en un à l’écart, et gardez la route libre derrière vous."
+Thanks = "Trois pioches sur quatre. La quatrième, on préfère ne pas savoir."

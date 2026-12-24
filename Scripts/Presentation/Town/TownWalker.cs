@@ -169,8 +169,14 @@ public partial class TownWalker : Node
         var wanted = new Dictionary<Node3D, (ContourKind Kind, bool Strong)>();
         foreach (TownInteraction near in AllInteractions().Where(i => Vec2.Distance(HeroGround, i.Position) <= 7f).OrderBy(i => i == _offered))
         {
-            if ((near.Kind == TownInteractionKind.Talk ? PersonModel(near.Id) : _models.GetValueOrDefault(near)) is { } model)
+            if ((near.Kind is TownInteractionKind.Talk or TownInteractionKind.Table or TownInteractionKind.Brawl ? PersonModel(near.Id) : _models.GetValueOrDefault(near)) is { } model)
             {
+                // Une tablée ne se souligne que quand on y est : dix clients entourés de bleu, c'est une vitrine.
+                if (near.Kind == TownInteractionKind.Table && near != _offered)
+                {
+                    continue;
+                }
+
                 wanted[model] = (ContourKind.Use, near == _offered);
             }
         }

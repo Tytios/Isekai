@@ -65,6 +65,21 @@ public sealed class TavernBrawl
     /// <summary>Est-ce le moment ? Il faut du monde, et l'heure où l'on a déjà bu.</summary>
     public bool IsDue(double now, double hour, int seated) => now >= _nextAt && seated >= MinCrowd && (hour is >= 17 or < 3);
 
+    /// <summary>Qui a eu le dessus : celui qui a placé le plus de coups ; −1 à égalité.</summary>
+    public static int Winner(IEnumerable<BrawlBeat> beats)
+    {
+        int lead = 0;
+        foreach (BrawlBeat beat in beats)
+        {
+            if (beat.Move is BrawlMove.Punch or BrawlMove.Kick && !beat.Blocked)
+            {
+                lead += beat.Who == Clumsy ? 1 : -1;
+            }
+        }
+
+        return lead > 0 ? Clumsy : lead < 0 ? Bumped : -1;
+    }
+
     /// <summary>Écrit la bagarre, et laisse la salle tranquille pour un bon moment ensuite.</summary>
     public IReadOnlyList<BrawlBeat> Start(double now)
     {

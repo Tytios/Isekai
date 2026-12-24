@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/colporteuse.glb" id="colporteuse_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="ScheduleEntryResource"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="DialogueLineResource"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("colporteuse_glb")
+Scale = 0.68
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Thinking")
+WalkAnimation = "Gait_Stroll"
+WalkPace = 1.26
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 6
+Activity = "déballe ses ballots"
+Place = "market"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 19
+Activity = "compte ses pièces au coin du feu"
+Place = "square"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 22
+Activity = "dort"
+Place = "home"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("DialogueLineResource")
+Text = "Du pain à la Croisée, c’est du pain. Ici, c’est un bijou. Je fais la route pour ça."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("DialogueLineResource")
+Text = "Le fer, ici, on marche dessus. Achète-le chez moi, vends-le ailleurs. Je te donne le truc : il est lourd."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("DialogueLineResource")
+Text = "J’ai fait tous les villages du coin. Il y en a moins qu’avant."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("DialogueLineResource")
+Text = "Marche au milieu du chemin la nuit. Les bords appartiennent à d’autres."
+MinRank = 0
+MaxRank = 99
+When = 1
+
+[resource]
+script = ExtResource("script")
+Id = "zelie"
+Name = "Zélie"
+Role = "Colporteuse"
+ServiceLabel = "VOIR SES MARCHANDISES"
+ServiceTab = 1
+Post = ""
+Visual = SubResource("visual")
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4")]

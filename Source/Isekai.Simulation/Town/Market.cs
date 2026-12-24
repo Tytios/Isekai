@@ -30,15 +30,24 @@ public sealed class Market
     public const double RelaxSeconds = 600;
 
     private readonly Dictionary<string, double> _surplus;
+    private readonly IReadOnlyDictionary<string, double> _local;
 
-    public Market(IReadOnlyDictionary<string, double>? surplus = null)
-        => _surplus = surplus?.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal) ?? new Dictionary<string, double>(StringComparer.Ordinal);
+    /// <param name="surplus">Surplus et manques (sauvegarde).</param>
+    /// <param name="local">Ce qui est toujours cher ou bon marché ici : on ne vend pas de pierre à des mineurs.</param>
+    public Market(IReadOnlyDictionary<string, double>? surplus = null, IReadOnlyDictionary<string, double>? local = null)
+    {
+        _local = local ?? new Dictionary<string, double>();
+        _surplus = surplus?.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal) ?? new Dictionary<string, double>(StringComparer.Ordinal);
+    }
 
     /// <summary>Surplus par objet (sauvegarde).</summary>
     public IReadOnlyDictionary<string, double> Surplus => _surplus;
 
     /// <summary>Facteur appliqué au prix de base de l'objet.</summary>
-    public double Factor(string itemId)
+    public double Factor(string itemId) => Scarcity(itemId) * _local.GetValueOrDefault(itemId, 1.0);
+
+    /// <summary>L'offre et la demande seules, sans les prix habituels du village.</summary>
+    public double Scarcity(string itemId)
         => Math.Clamp(1.0 - StepPerUnit * _surplus.GetValueOrDefault(itemId), MinFactor, MaxFactor);
 
     /// <summary>Prix courant (au moins 1 si le prix de base est positif).</summary>

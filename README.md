@@ -86,7 +86,10 @@ Ou à la main :
 | `--fall` | Développement : ouvre le choix du retour après une défaite |
 | `--slots` | Développement : ouvre le choix des emplacements de sauvegarde au menu |
 | `--help-chance=N` | Développement : chance (en %) qu'un groupe voisin propose son aide |
-| `--probe` | Sondes de test : le jeu se contrôle seul (données, formation, menus à 4 formats d'écran, commerce, marche, combat, retour) et se ferme avec le code 1 en cas d'échec. `--probe=1`, `2` et `3` en font chacun une part, à lancer en même temps |
+| `--probe` | Sondes de test : le jeu se contrôle seul (données, formation, menus à 4 formats d'écran, commerce, marche, combat, retour) et se ferme avec le code 1 en cas d'échec. `--probe=1` à `4` en font chacun une part, à lancer en même temps |
+| `--balance` | Développement : mesure les combats du début de partie (vraies données, IA des deux côtés, 60 combats par case) et les écrit dans la console. `--balance=foes` et `--balance=alpha` en font chacun une moitié |
+| `--settlement=N` | Développement : place le héros au village N (0 : le premier, 1 : Combegrise) ; `--hamlet`, `--hall` et `--tavern` parlent alors de celui-là |
+| `--show=scène` | Développement : ouvre une scène pour la voir (`ruin`, `roll`, `awake`, `table`, `thirteen`, `meals`, `song`, `brawl`, `fists`) |
 | `--credits` | Développement : ouvre l'écran de crédits du menu principal |
 
 ## Tests

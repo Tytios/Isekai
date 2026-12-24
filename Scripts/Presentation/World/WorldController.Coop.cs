@@ -228,8 +228,8 @@ public partial class WorldController
         {
             // Il se réveille au village, PV pleins (comme le héros de l'hôte).
             member.Hp = member.Data.MaxHp;
-            guest.Cell = _village;
-            member.View.SnapTo(Grid.CellToWorld(_village) + member.Offset);
+            guest.Cell = VillageCell;
+            member.View.SnapTo(Grid.CellToWorld(VillageCell) + member.Offset);
         }
 
         Game.Instance.Net.Send(peer, new CombatReportMessage(text, won, member.Hp, xp, fell, member.Mana ?? 0, member.Casts));
@@ -354,7 +354,7 @@ public partial class WorldController
         {
             int lost = Mathf.FloorToInt(_purse.Copper * Isekai.Simulation.Town.DeathReturn.HamletLoss);
             _purse.TrySpend(lost);
-            _heroCell = Village is not null ? _village : HexCoord.Zero;
+            _heroCell = Village is not null ? VillageCell : HexCoord.Zero;
             _heroView.SnapTo(Grid.CellToWorld(_heroCell));
             CameraRig.SnapTo(_heroView.GlobalPosition);
             RefreshFog(force: true);

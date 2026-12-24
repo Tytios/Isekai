@@ -13,6 +13,14 @@ public partial class TavernResource : Resource
     [Export]
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>Ce qui s'affiche la première fois qu'on pousse la porte.</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string Welcome { get; set; } = string.Empty;
+
+    /// <summary>La carte : des plats chauds, qui tiennent au corps jusqu'au lendemain.</summary>
+    [Export]
+    public Godot.Collections.Array<MealResource> Meals { get; set; } = new();
+
     /// <summary>L'intérieur (un <c>TavernView</c>).</summary>
     [Export]
     public PackedScene? Room { get; set; }

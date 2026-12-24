@@ -85,8 +85,13 @@
 [ext_resource type="Resource" path="res://Data/Villagers/joslin.tres" id="v_joslin"]
 [ext_resource type="Resource" path="res://Data/Villages/counter_talk.tres" id="counter_talk"]
 
+[ext_resource type="PackedScene" path="res://Scenes/Town/Hamlet.tscn" id="scene_hamlet"]
+
 [resource]
 script = ExtResource("1_village")
+Id = "croisee"
+StartingStanding = 2
+Scene = ExtResource("scene_hamlet")
 Name = "Hameau de la Croisée"
 Cell = Vector2i(-1, 6)
 SafeRadius = 2

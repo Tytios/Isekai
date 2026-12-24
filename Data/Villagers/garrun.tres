@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/fondeur.glb" id="fondeur_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="ScheduleEntryResource"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="DialogueLineResource"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("fondeur_glb")
+Scale = 0.74
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Idle_Crossed"
+IdleVariants = PackedStringArray("Idle_Hips", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 5
+Activity = "nourrit le four"
+Place = "smelter"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 12
+Activity = "mange debout, au frais"
+Place = "well"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 13
+Activity = "coule des lingots"
+Place = "smelter"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 21
+Activity = "dort. Fort."
+Place = "home"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("DialogueLineResource")
+Text = "Le four ne dort pas. Moi, un peu. Il est jaloux."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("DialogueLineResource")
+Text = "On me rapporte des pierres, je rends du fer. Le reste, c’est de la fumée et des factures."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("DialogueLineResource")
+Text = "Ne regarde pas dans le four. Tout le monde regarde dans le four."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("DialogueLineResource")
+Text = "Un marteau, ça s’écoute. S’il sonne creux, c’est la pièce. S’il ne sonne plus, c’est ton oreille."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("script")
+Id = "garrun"
+Name = "Garrun"
+Role = "Maître fondeur"
+ServiceLabel = "TRAVAILLER À LA FONDERIE"
+ServiceTab = 5
+Post = ""
+Visual = SubResource("visual")
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4")]

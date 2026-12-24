@@ -53,6 +53,18 @@ public partial class CatalogResource : Resource
     [Export]
     public MonsterResource? TrainingDummy { get; set; }
 
+    /// <summary>Les poings nus, pour les bagarres : des cartes à elles, et rien dans les mains.</summary>
+    [Export]
+    public WeaponResource? Fists { get; set; }
+
+    /// <summary>L'adversaire d'une bagarre ; il prend l'apparence du client qu'on défie.</summary>
+    [Export]
+    public MonsterResource? Brawler { get; set; }
+
+    /// <summary>Rumeurs, commentaires et chansons.</summary>
+    [Export]
+    public TownTalkResource? Talk { get; set; }
+
     /// <summary>Bâtiment du centre de formation.</summary>
     [Export]
     public PackedScene? TrainingHall { get; set; }

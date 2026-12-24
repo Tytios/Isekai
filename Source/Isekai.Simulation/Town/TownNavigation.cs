@@ -349,6 +349,12 @@ public enum TownInteractionKind
 
     /// <summary>Lire le tableau de quêtes.</summary>
     ReadBoard,
+
+    /// <summary>S'asseoir à une table de la taverne.</summary>
+    Table,
+
+    /// <summary>Se mêler d'une bagarre.</summary>
+    Brawl,
 }
 
 /// <summary>Un point d'interaction : « E : lire le tableau de la guilde ».</summary>

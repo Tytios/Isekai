@@ -235,7 +235,7 @@ public partial class WorldController
         }
 
         _objective.Text = text;
-        _objective.Visible = text.Length > 0 && _hall?.Board.IsOpen != true && _counterView?.Current != true;
+        _objective.Visible = text.Length > 0 && Hall?.Board.IsOpen != true && _counterView?.Current != true;
         if (_instructorMark is not null)
         {
             _instructorMark.Visible = _tutorial.Step is TutorialStep.Meet or TutorialStep.Report or TutorialStep.Graduate;
@@ -486,6 +486,12 @@ public partial class WorldController
 
         _heroView.QueueFree();
         _heroView = NewHeroView();
+        if (_fistFight)
+        {
+            EndFistFight(session);
+            return;
+        }
+
         BringHeroBack(Grid.OnGround(Grid.CellToWorld(HexCoord.Zero) + new Vector3(-3f, 0f, 0.5f)));
         ReturnToWorld();
         if (session.Outcome == CombatOutcome.Victory)

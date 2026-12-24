@@ -58,7 +58,7 @@ public sealed class QuestBoard
     /// <summary>Un nouveau jour se lève : le tableau est regarni.</summary>
     /// <remarks>Les quêtes d'un groupe parti sont absentes ; les papiers marqués par un échec passent devant.</remarks>
     /// <returns>Vrai si le tableau a changé.</returns>
-    public bool Refresh(Guild guild, Inventory inventory, int day, double now, IRandom random, QuestFates? fates = null)
+    public bool Refresh(Guild guild, Inventory inventory, int day, double now, IRandom random, QuestFates? fates = null, Func<QuestDefinition, bool>? belongs = null)
     {
         if (day == Day)
         {
@@ -67,6 +67,7 @@ public sealed class QuestBoard
 
         Day = day;
         List<QuestDefinition> pool = guild.Quests
+            .Where(q => belongs?.Invoke(q) != false)
             .Where(q => guild.StatusOf(q, inventory, now) is QuestStatus.Available or QuestStatus.Locked && fates?.IsAway(q.Id) != true)
             .ToList();
         random.Shuffle(pool);

@@ -748,20 +748,4 @@ public partial class WorldController
 
     // ───────────────────────────── Héros ─────────────────────────────
 
-    /// <summary>Le héros entre sur une ruine pas encore fouillée : il y trouve du butin.</summary>
-    private void VisitRuin(HexCoord cell)
-    {
-        if (!_ruins.Contains(cell) || !_exploredRuins.Add(cell))
-        {
-            return;
-        }
-
-        IReadOnlyDictionary<string, int> found = Loot.RollTable(_ruinDrops, _inventory, new SeededRandom(Seed ^ (cell.Q * 31) ^ (cell.R * 977)));
-        string text = found.Count == 0
-            ? "Des ruines anciennes, déjà pillées.\nIl ne reste rien."
-            : "Tu fouilles des ruines anciennes.\nBUTIN : " + string.Join(", ", found.Select(f => $"{ItemName(f.Key)} ×{f.Value}"));
-        Log.Info(LogCategory, $"Ruines fouillées en {cell} : {string.Join(", ", found.Select(f => $"{f.Key} x{f.Value}"))}.");
-        Hud.Flash("RUINES", text, 2.6);
-        SaveNow();
-    }
 }

@@ -36,6 +36,9 @@ public partial class HallBard : Node3D
     private double _poseUntil;
     private double _time;
 
+    /// <summary>Un vers sur les exploits du moment, quand il chante ; <c>null</c> : rien de spécial à raconter.</summary>
+    public Func<string?> Verse { get; set; } = () => null;
+
     /// <summary>Un air vient de finir.</summary>
     public event Action? Finished;
 
@@ -120,6 +123,10 @@ public partial class HallBard : Node3D
             // Un couplet, puis on laisse parler le luth.
             _poseUntil = _time + _random.RandfRange(8f, 15f);
             View.Posture = View.Posture == "Lute_Play" ? "Lute_Sing" : "Lute_Play";
+            if (View.Posture == "Lute_Sing" && Verse() is { } verse)
+            {
+                View.Say(verse);
+            }
         }
     }
 

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/blade_claw_stalker.tres" id="blade_claw_stalker_tres"]
+
+[resource]
+script = ExtResource("script")
+Id = "mine_stalkers"
+Title = "Des griffes sur les étais"
+Description = "Deux rôdeurs ont marqué l’entrée de la galerie, à hauteur de gorge."
+Author = "Ysolde"
+Hand = 1
+Kind = 0
+Monster = ExtResource("blade_claw_stalker_tres")
+Count = 2
+MinRank = 1
+RewardGold = 64
+RewardXp = 96
+RankPoints = 36
+RenewSeconds = 660.0
+Advice = "Regardez en l’air. Tout le monde oublie de regarder en l’air. Si vous n’entendez plus d’oiseaux, arrêtez-vous."
+Thanks = "J’ai poncé les marques. On les sent encore avec le pouce. Mais il n’y en a pas de nouvelles."

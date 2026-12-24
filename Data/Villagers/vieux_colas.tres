@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/conteur.glb" id="conteur_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="ScheduleEntryResource"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="DialogueLineResource"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/lute.glb" id="lute_glb"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("conteur_glb")
+Scale = 0.68
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Lute_Rest"
+WalkAnimation = "Gait_Stroll"
+WalkPace = 1.26
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 0
+Activity = "chante les galeries d’autrefois"
+Place = "tavern"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("DialogueLineResource")
+Text = "J’ai creusé trente ans. Maintenant je chante ce qu’on a creusé. C’est moins lourd, et ça rapporte pareil : rien."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("DialogueLineResource")
+Text = "Il y a une chanson que je ne joue pas. Elle parle du fond. Les jeunes la demandent. Les vieux posent leur verre."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("DialogueLineResource")
+Text = "Un bon couplet, c’est comme un étai. Tu ne le remarques que s’il casse."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("script")
+Id = "vieux_colas"
+Name = "Vieux Colas"
+Role = "Conteur"
+ServiceLabel = ""
+ServiceTab = 0
+Post = "stage"
+Visual = SubResource("visual")
+Carried = ExtResource("lute_glb")
+CarriedAt = Transform3D(0.9511, -0.3090, 0, 0.3090, 0.9511, 0, 0, 0, 1, -0.07, 1.36, 0.25)
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]

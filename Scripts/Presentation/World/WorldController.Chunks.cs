@@ -57,10 +57,12 @@ public partial class WorldController
     {
         System.Numerics.Vector2 At(HexCoord cell) => Grid.Layout.HexToWorld(cell);
         var roads = new List<(System.Numerics.Vector2, System.Numerics.Vector2)> { (At(HexCoord.Zero), At(_camp)) };
-        if (Village is not null)
+        // Du départ au premier village, puis de village en village.
+        HexCoord from = HexCoord.Zero;
+        foreach (Settlement settlement in _settlements)
         {
-            roads.Add((At(HexCoord.Zero), At(_village)));
-            roads.Add((At(_village), At(_village) * 3f));
+            roads.Add((At(from), At(settlement.Cell)));
+            from = settlement.Cell;
         }
 
         roads.Add((At(HexCoord.Zero), new System.Numerics.Vector2(180f, 60f)));
@@ -217,7 +219,15 @@ public partial class WorldController
             _monsterRespawns.Add((monster.Data, monster.Home, _time + 20));
             string next = monster.Data.EvolvesInto?.Name ?? "?";
             Core.Log.Info(LogCategory, $"{before} évolue en {next} ({record.Victories} victoires).");
-            Hud.Flash("UN MONSTRE ÉVOLUE", $"{before} a vaincu {victim}… et se transforme en {next}.", 3.0);
+            if (victimIsHero)
+            {
+                Hud.Flash("UN MONSTRE ÉVOLUE", $"{before} t'a vaincu… et se transforme en {next}.", 3.0);
+            }
+            else
+            {
+                _rumors.Spread($"{before} a eu raison de {victim}. Depuis, ce n'est plus la même bête : on parle de {next}.");
+            }
+
             return;
         }
 
@@ -228,7 +238,7 @@ public partial class WorldController
         Core.Log.Info(LogCategory, $"{before} devient {name} (niveau {monster.Level}).");
         if (!victimIsHero)
         {
-            Hud.Flash("RUMEUR", $"{victim} est tombé face à {name}. Il a pris du niveau (niv. {monster.Level}).", 2.6);
+            _rumors.Spread($"{victim} est tombé face à {name}. Niveau {monster.Level}, maintenant. Ça lui a donné de l'appétit.");
         }
     }
 

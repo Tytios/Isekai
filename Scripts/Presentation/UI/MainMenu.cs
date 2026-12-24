@@ -57,12 +57,11 @@ public partial class MainMenu : Control
         _quitButton.Pressed += OnQuitPressed;
         var creditsButton = GetNode<Button>("%CreditsButton");
         creditsButton.Pressed += ShowCredits;
-        // Partie à deux (§12) : un bouton de plus, juste avant les crédits.
-        var coopButton = new Button { Text = "À DEUX", ThemeTypeVariation = _playButton.ThemeTypeVariation, CustomMinimumSize = _playButton.CustomMinimumSize, SizeFlagsHorizontal = _playButton.SizeFlagsHorizontal };
+        // Partie à deux (§12) : grisée en attendant que le jeu à plusieurs soit prêt (demande de l'auteur du
+        // 24/12/2026). Le code reste ; « --coop », « --host » et « --join » servent toujours aux essais.
+        var coopButton = new Button { Text = "À DEUX  ·  BIENTÔT", Disabled = true, FocusMode = Control.FocusModeEnum.None, TooltipText = "Le jeu à plusieurs arrivera plus tard.", ThemeTypeVariation = _playButton.ThemeTypeVariation, CustomMinimumSize = _playButton.CustomMinimumSize, SizeFlagsHorizontal = _playButton.SizeFlagsHorizontal };
         creditsButton.AddSibling(coopButton);
         creditsButton.GetParent().MoveChild(coopButton, creditsButton.GetIndex());
-        coopButton.Pressed += ShowCoop;
-        coopButton.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         var optionsButton = new Button { Text = "OPTIONS", ThemeTypeVariation = _playButton.ThemeTypeVariation, CustomMinimumSize = _playButton.CustomMinimumSize, SizeFlagsHorizontal = _playButton.SizeFlagsHorizontal };
         creditsButton.GetParent().AddChild(optionsButton);
         creditsButton.GetParent().MoveChild(optionsButton, creditsButton.GetIndex());

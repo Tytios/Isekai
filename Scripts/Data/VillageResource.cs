@@ -1,4 +1,5 @@
 using Godot;
+using Isekai.Simulation.Town;
 
 namespace Isekai.Data;
 
@@ -9,6 +10,30 @@ namespace Isekai.Data;
 [GlobalClass]
 public partial class VillageResource : Resource
 {
+    /// <summary>Identifiant stable (sauvegarde).</summary>
+    [Export]
+    public string Id { get; set; } = string.Empty;
+
+    /// <summary>Ses bâtiments et ses lieux (un <c>HamletView</c>).</summary>
+    [Export]
+    public PackedScene? Scene { get; set; }
+
+    /// <summary>Le tracé de ses rues.</summary>
+    [Export]
+    public VillageLayout Layout { get; set; }
+
+    /// <summary>Comment on y voit le héros au début : au village natal, on l'aime déjà bien.</summary>
+    [Export]
+    public int StartingStanding { get; set; }
+
+    /// <summary>Ce qui est toujours cher (1,3) ou bon marché (0,7) ici, par objet.</summary>
+    [Export]
+    public Godot.Collections.Dictionary<string, float> LocalPrices { get; set; } = new();
+
+    /// <summary>Ce qu'on en dit ailleurs, avant d'y être allé (rumeur).</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string Hearsay { get; set; } = string.Empty;
+
     /// <summary>Nom affiché (provisoire : le lore viendra de l'auteur).</summary>
     [Export]
     public string Name { get; set; } = string.Empty;

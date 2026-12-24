@@ -55,7 +55,7 @@ public partial class WorldController
     }
 
     /// <summary>Une fenêtre est ouverte : le monde attend.</summary>
-    private bool MenuOpen => _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _pauseMenu.IsOpen || _choiceMenu.IsOpen || _craftMenu.IsOpen || _journalMenu.IsOpen || _meditationMenu.IsOpen || _bestiaryMenu.IsOpen || _cardMenu.IsOpen || _requestsMenu.IsOpen || _deathScreen.IsOpen || _hall?.Board.IsOpen == true || _stage?.IsOpen == true || _worldMap?.IsOpen == true;
+    private bool MenuOpen => _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _pauseMenu.IsOpen || _choiceMenu.IsOpen || _craftMenu.IsOpen || _journalMenu.IsOpen || _meditationMenu.IsOpen || _bestiaryMenu.IsOpen || _cardMenu.IsOpen || _requestsMenu.IsOpen || _deathScreen.IsOpen || _diceMenu?.IsOpen == true || Hall?.Board.IsOpen == true || _stage?.IsOpen == true || _worldMap?.IsOpen == true;
 
     /// <summary>Met à jour l'invite selon ce qui est à portée.</summary>
     private void RefreshOffer()
@@ -135,6 +135,11 @@ public partial class WorldController
             return new Offer($"parler à {party.Data.Name}", () => OpenPartyMenu(party), ContourKind.Use, party.Members.Select(m => m.View).ToArray<Node3D>());
         }
 
+        if (RuinOffer() is { } ruin)
+        {
+            return ruin;
+        }
+
         if (Gap(Grid.CellToWorld(_camp)) <= CampObstacleRadius + 2f)
         {
             return new Offer("s'arrêter au feu de camp", OpenCamp, ContourKind.Use, _campfire);
@@ -192,7 +197,7 @@ public partial class WorldController
         {
             int price = party.Members.Count * EscortPricePerMember;
             bool escorting = Escorts(party);
-            return new[]
+            var choices = new List<MenuChoice>
             {
                 new MenuChoice("DEMANDER DES NOUVELLES", () => PartyNews(party)),
                 new MenuChoice(
@@ -201,6 +206,13 @@ public partial class WorldController
                     !escorting && !party.Busy && !IsGuest && _purse.Copper >= price,
                     "Le groupe marche derrière toi et combat à tes côtés pendant dix minutes."),
             };
+            if (IsHurt(party) && !party.Busy)
+            {
+                bool dressing = _itemsById.Values.Any(i => i.IsDressing && _inventory.Count(i.Id) > 0);
+                choices.Add(new MenuChoice("PANSER LEURS BLESSÉS  ·  1 BANDAGE", () => TendParty(party), dressing, dressing ? "Ils se battront mieux, et se souviendront de toi." : "Il te faudrait un bandage."));
+            }
+
+            return choices;
         });
     }
 
@@ -224,10 +236,11 @@ public partial class WorldController
     }
 
     /// <summary>Direction d'une dalle vue du héros, en toutes lettres (le nord est en haut de la carte).</summary>
-    private string Heading(HexCoord cell)
+    private string Heading(HexCoord cell, Vector3? from = null)
     {
-        Vector3 way = Grid.CellToWorld(cell) - _heroView.GlobalPosition;
+        Vector3 way = Grid.CellToWorld(cell) - (from ?? _heroView.GlobalPosition);
         string[] names = { "à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest", "au nord", "au nord-est" };
+        way.Y = 0f;
         int index = Mathf.PosMod(Mathf.RoundToInt(Mathf.Atan2(way.Z, way.X) / (Mathf.Tau / 8f)), 8);
         return $"{names[index]}, à {Mathf.RoundToInt(way.Length() / 10f) * 10} pas";
     }

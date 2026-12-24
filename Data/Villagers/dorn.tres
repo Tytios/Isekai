@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/mineur.glb" id="mineur_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="ScheduleEntryResource"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="DialogueLineResource"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("mineur_glb")
+Scale = 0.72
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 5
+Activity = "compte ceux qui descendent"
+Place = "mine"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 12
+Activity = "surveille le tri"
+Place = "shed"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 17
+Activity = "recompte ceux qui remontent"
+Place = "mine"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 20
+Activity = "souffle un peu"
+Place = "square"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 23
+Activity = "dort"
+Place = "home"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("DialogueLineResource")
+Text = "Le matin je compte. Le soir je recompte. Le jour où les deux nombres sont pareils, je paie ma tournée."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("DialogueLineResource")
+Text = "On ne siffle pas dans la galerie. Quelque chose répond."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("DialogueLineResource")
+Text = "La veine est bonne. Trop bonne. Quand la montagne est généreuse, c’est qu’elle veut qu’on descende."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("DialogueLineResource")
+Text = "Tu as des bras. Tu as des yeux. Garde les deux et reviens me voir."
+MinRank = 0
+MaxRank = 1
+When = 0
+
+[sub_resource type="Resource" id="l5"]
+script = ExtResource("DialogueLineResource")
+Text = "Les nouveaux posent leur casque pour dormir. Les anciens dorment avec."
+MinRank = 0
+MaxRank = 99
+When = 1
+
+[resource]
+script = ExtResource("script")
+Id = "dorn"
+Name = "Dorn"
+Role = "Chef de galerie"
+ServiceLabel = ""
+ServiceTab = 0
+Post = ""
+Visual = SubResource("visual")
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5")]

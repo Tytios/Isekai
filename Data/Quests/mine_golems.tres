@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/stone_golem.tres" id="stone_golem_tres"]
+
+[resource]
+script = ExtResource("script")
+Id = "mine_golems"
+Title = "La paroi a bougé"
+Description = "Deux golems dans la carrière. On avait posé une lampe sur l’un d’eux."
+Author = "Garrun"
+Hand = 2
+Kind = 0
+Monster = ExtResource("stone_golem_tres")
+Count = 2
+MinRank = 2
+RewardGold = 150
+RewardXp = 240
+RankPoints = 70
+RenewSeconds = 780.0
+Advice = "Lents, mais ils n’ont pas mal. Frappez entre les pierres, reculez, recommencez. Si le bras fatigue, partez. La carrière sera encore là demain."
+Thanks = "On a récupéré la lampe. Elle marche encore. Le reste, je l’ai concassé."

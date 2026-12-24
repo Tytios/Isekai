@@ -65,14 +65,13 @@ public partial class WorldController
         }
 
         var places = new List<MapPlace> { new(Ground(_camp), "Mon camp", MapSign.Camp) };
-        if (Village is not null)
-        {
-            places.Add(new MapPlace(Ground(_village), Village.Name, MapSign.Village));
-        }
+        places.AddRange(_settlements.Where(s => s.Known).Select(s => new MapPlace(Ground(s.Cell), s.Data.Name, MapSign.Village)));
 
         places.AddRange(_ruins
             .Where(r => _fog.Explored.Contains(r))
             .Select(r => new MapPlace(Ground(r), string.Empty, _exploredRuins.Contains(r) ? MapSign.SearchedRuin : MapSign.Ruin)));
+        // Ce qu'on lui a raconté : marqué même sous la brume.
+        places.AddRange(RumorsOnMap().Where(r => r.Sign != MapSign.Ruin || !_fog.Explored.Contains(r.Cell)).Select(r => new MapPlace(Ground(r.Cell), r.Name, r.Sign)));
         // Dans le hall, le héros est loin sous le hameau : même endroit sur la carte.
         Vector3 hero = _heroView.GlobalPosition;
         return new MapFacts(

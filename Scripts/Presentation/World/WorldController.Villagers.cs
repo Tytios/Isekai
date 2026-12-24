@@ -28,7 +28,6 @@ public partial class WorldController
 {
     private const float VillagerWalkSpeed = 1.1f;
 
-    private readonly List<Villager> _villagers = new();
     private readonly SeededRandom _talkRandom = new(11);
     private Training _training = new();
     private double _nextVillagersThinkAt;
@@ -59,16 +58,16 @@ public partial class WorldController
     }
 
     private IEnumerable<TrainingDefinition> TrainingDefinitions
-        => Village?.Trainings.Select(t => t.ToDefinition()) ?? Enumerable.Empty<TrainingDefinition>();
+        => _settlements.SelectMany(s => s.Data.Trainings).DistinctBy(t => t.Id).Select(t => t.ToDefinition());
 
-    /// <summary>Applique les entraînements suivis à l'endurance du héros.</summary>
-    private void ApplyTraining() => _stamina.FatigueMultiplier = _training.FatigueMultiplier(TrainingDefinitions);
+    /// <summary>Applique les entraînements suivis et le repas à l'endurance du héros.</summary>
+    private void ApplyTraining() => _stamina.FatigueMultiplier = _training.FatigueMultiplier(TrainingDefinitions) * (ActiveMeal?.Fatigue ?? 1f);
 
     private int KeptDecisionPoints => _training.KeptDecisionPoints(TrainingDefinitions);
 
     private void SetUpVillagers()
     {
-        if (Village is null || _hamlet is null)
+        if (Village is null || Hamlet is null)
         {
             return;
         }
@@ -91,25 +90,32 @@ public partial class WorldController
                 Index = index - 1,
                 Carried = carried,
             };
-            villager.Current = Routine.Current(villager.Schedule, DayClock.Hour(PlaySeconds));
-            view.SnapTo(HamletSpot(villager, villager.Current?.Place ?? "square"));
-            if (RoomOf(villager.Current?.Place) is { } inside)
-            {
-                view.FaceNow(view.GlobalPosition + (view.GlobalPosition.X < inside.GlobalPosition.X ? Vector3.Right : Vector3.Back));
-            }
+            PutInPlace(villager);
 
-            _villagers.Add(villager);
+            Villagers.Add(villager);
         }
 
         // Chaque salle a son service et son barde : ceux dont la journée s'y passe.
         foreach (TavernView room in Rooms)
         {
-            List<Villager> here = _villagers.Where(v => v.Data.Post.Length > 0 && v.Schedule.Any(e => RoomOf(e.Place) == room)).ToList();
+            List<Villager> here = Villagers.Where(v => v.Data.Post.Length > 0 && v.Schedule.Any(e => RoomOf(e.Place) == room)).ToList();
             room.Staff.SetUp(
                 room,
                 here.Where(v => v.Data.Post.StartsWith("kitchen_", System.StringComparison.Ordinal)).Select(v => (v.View, v.Carried)),
                 here.FirstOrDefault(v => v.Data.Post == "bar")?.View);
             room.Bard.SetUp(room, here.FirstOrDefault(v => v.Data.Post == "stage")?.View);
+        }
+    }
+
+    /// <summary>Tout de suite à l'endroit où le veut son emploi du temps.</summary>
+    private void PutInPlace(Villager villager)
+    {
+        villager.Current = Routine.Current(villager.Schedule, DayClock.Hour(PlaySeconds));
+        villager.HomeBound = false;
+        villager.View.SnapTo(HamletSpot(villager, villager.Current?.Place ?? "square"));
+        if (RoomOf(villager.Current?.Place) is { } inside)
+        {
+            villager.View.FaceNow(villager.View.GlobalPosition + (villager.View.GlobalPosition.X < inside.GlobalPosition.X ? Vector3.Right : Vector3.Back));
         }
     }
 
@@ -123,7 +129,7 @@ public partial class WorldController
 
         _nextVillagersThinkAt = _time + 2.0;
         double hour = DayClock.Hour(PlaySeconds);
-        foreach (Villager villager in _villagers)
+        foreach (Villager villager in Villagers)
         {
             ScheduleEntry? next = Routine.Current(villager.Schedule, hour);
             if (next is null || next == villager.Current)
@@ -141,7 +147,7 @@ public partial class WorldController
     /// <summary>Visibles si le village l'est, sauf chez eux.</summary>
     private void RefreshVillagersVisibility()
     {
-        foreach (Villager villager in _villagers)
+        foreach (Villager villager in Villagers)
         {
             villager.View.Visible = _combat is null && (villager.Current?.Place != "home" || villager.HomeBound);
         }
@@ -149,7 +155,7 @@ public partial class WorldController
 
     private void HideVillagers()
     {
-        foreach (Villager villager in _villagers)
+        foreach (Villager villager in Villagers)
         {
             villager.View.Visible = false;
         }
@@ -169,14 +175,14 @@ public partial class WorldController
 
     /// <summary>Habitants pour l'onglet « Habitants » : nom, rôle, activité, présent ou non.</summary>
     private IReadOnlyList<(string Id, string Name, string Role, string Activity, bool Present)> VillagerList()
-        => _villagers
+        => Villagers
             .Select(v => (v.Data.Id, v.Data.Name, v.Data.Role, v.Current is { } c ? $"{c.Activity} ({PlaceName(c.Place)})" : "—", v.Current?.Place != "home"))
             .ToList();
 
     /// <summary>Parler à un habitant : une réplique choisie selon le contexte.</summary>
     private string Talk(string villagerId)
     {
-        Villager? villager = _villagers.FirstOrDefault(v => v.Data.Id == villagerId);
+        Villager? villager = Villagers.FirstOrDefault(v => v.Data.Id == villagerId);
         if (villager is null)
         {
             return string.Empty;

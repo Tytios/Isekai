@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "onion_soup"
+Name = "Soupe à l’oignon"
+Description = "Brûlante, avec une croûte de fromage qu’il faut attaquer à la cuillère."
+Price = 4
+MaxHp = 3

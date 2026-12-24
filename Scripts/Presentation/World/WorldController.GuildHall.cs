@@ -33,15 +33,9 @@ public partial class WorldController
     private const double OtherHandDelay = 30.0;
 
     private readonly Simulation.Common.SeededRandom _boardRandom = new(System.Environment.TickCount);
-    private GuildHallView? _hall;
-
-    /// <summary>La taverne du village (aucune s'il n'en a pas).</summary>
-    private TavernView? _tavern;
 
     /// <summary>La salle où se trouve le héros (<c>null</c> : dehors).</summary>
     private TavernView? _room;
-    private bool _tavernSeen;
-    private QuestBoard _board = new();
     private QuestFates _fates = new();
     private HandMarks _marks = new();
 
@@ -66,31 +60,36 @@ public partial class WorldController
     private bool Indoors => _room is not null;
 
     /// <summary>Le héros est dans le hall de la guilde.</summary>
-    private bool InGuild => _room is not null && _room == _hall;
+    private bool InGuild => _room is not null && _room == Hall;
 
-    private IEnumerable<TavernView> Rooms => new[] { _hall, _tavern }.OfType<TavernView>();
+    private IEnumerable<TavernView> Rooms => new[] { Hall, Tavern }.OfType<TavernView>();
 
     /// <summary>La salle d'un lieu d'emploi du temps (« guild », « tavern »), s'il est à l'intérieur.</summary>
-    private TavernView? RoomOf(string? place) => place switch { "guild" => _hall, "tavern" => _tavern ?? _hall, _ => null };
+    private TavernView? RoomOf(string? place) => place switch { "guild" => Hall, "tavern" => Tavern ?? Hall, _ => null };
 
     /// <summary>La porte d'une salle, vue du hameau.</summary>
-    private Vector3 DoorOf(TavernView room) => _hamlet!.PlacePosition(room == _hall ? "hall_door" : "tavern_door", 0);
+    private Vector3 DoorOf(TavernView room) => Hamlet!.PlacePosition(room == Hall ? "hall_door" : "tavern_door", 0);
 
-    private void PlaceGuildHall()
+    /// <summary>Le noir qui cache les changements de lieu.</summary>
+    private void HangCurtain()
     {
         var layer = new CanvasLayer { Name = "Curtain", Layer = 20 };
         AddChild(layer);
         _curtain = new ColorRect { Color = new Color(0.01f, 0.01f, 0.02f, 0f), MouseFilter = Control.MouseFilterEnum.Ignore };
         layer.AddChild(_curtain);
         _curtain.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+    }
 
-        if (_hamlet is null || GuildHallScene?.Instantiate() is not GuildHallView hall)
+    private void PlaceGuildHall()
+    {
+        if (_here is not { } here || Hamlet is null || GuildHallScene?.Instantiate() is not GuildHallView hall)
         {
             Log.Error(LogCategory, "Scène du hall de la guilde manquante.");
             return;
         }
 
-        _hall = hall;
+        here.Hall = hall;
+        hall.DecorSeed += here.Index * 11;
         PlaceRoom(hall, "GuildHall", 0f, System.Array.Empty<UnitVisualResource>());
         hall.Board.Read = ReadPaper;
         hall.Board.Take = TakeQuest;
@@ -108,7 +107,7 @@ public partial class WorldController
             // Le décor et les airs sont ceux de cette taverne-là, pas de la salle.
             tavern.DecorSeed = data.DecorSeed;
             tavern.Repertoire = data.Repertoire;
-            _tavern = tavern;
+            here.Tavern = tavern;
             PlaceRoom(tavern, "Tavern", RoomSpacing, data.Locals);
         }
     }
@@ -117,7 +116,7 @@ public partial class WorldController
     private void PlaceRoom(TavernView room, string name, float aside, IReadOnlyList<UnitVisualResource> locals)
     {
         room.Name = name;
-        room.Position = _hamlet!.Position with { Y = TavernView.Depth } + (Vector3.Right * aside);
+        room.Position = Hamlet!.Position with { Y = TavernView.Depth } + (Vector3.Right * aside);
         // Pas sous la grille : elle est cachée pendant la visite.
         AddChild(room);
         room.Walker.IsPaused = () => MenuOpen || _changingRoom;
@@ -125,7 +124,9 @@ public partial class WorldController
         room.Walker.PersonModel = VillagerModel;
         room.Walker.Interacted += OnHamletInteraction;
         room.Crowd.SetUp(room, Parties.SelectMany(p => p.Members).Concat(Catalog.Companions).Select(m => m.Visual).OfType<UnitVisualResource>().Distinct().ToList(), locals);
-        room.Crowd.Others = () => _villagers.Where(v => v.View.Speed > 0.2f && room.Near(v.View.GlobalPosition)).Select(v => v.View.GlobalPosition).Append(_heroView.GlobalPosition);
+        room.Crowd.FightOver += SettleBet;
+        room.Bard.Verse = Verse;
+        room.Crowd.Others = () => Villagers.Where(v => v.View.Speed > 0.2f && room.Near(v.View.GlobalPosition)).Select(v => v.View.GlobalPosition).Append(_heroView.GlobalPosition);
     }
 
     // ───────────────────────────── Entrer et sortir ─────────────────────────────
@@ -156,19 +157,19 @@ public partial class WorldController
 
     private void EnterRoom(TavernView? room)
     {
-        if (room is null || _hamlet is null || Indoors)
+        if (room is null || Hamlet is null || Indoors)
         {
             return;
         }
 
         if (!InHamlet)
         {
-            _welcomed = true;
+            _here!.Welcomed = true;
             EnterHamlet();
         }
 
         ulong started = Time.GetTicksMsec();
-        _hamlet.Walker.Leave();
+        Hamlet.Walker.Leave();
         _room = room;
         Grid.Visible = false;
         _campfire.Visible = false;
@@ -188,10 +189,10 @@ public partial class WorldController
 
             _backLately.Clear();
         }
-        else if (!_tavernSeen)
+        else if (_here is { TavernSeen: false } here)
         {
-            _tavernSeen = true;
-            Hud.Flash(Village!.Tavern!.Name.ToUpperInvariant(), "La taverne du village. On y boit, on y mange, on y dort. Parfois dans cet ordre.", 2.8);
+            here.TavernSeen = true;
+            Hud.Flash(Village!.Tavern!.Name.ToUpperInvariant(), Village.Tavern.Welcome, 2.8);
         }
 
         CameraRig.FollowTarget = _heroView;
@@ -204,41 +205,43 @@ public partial class WorldController
 
     private void LeaveRoom()
     {
-        if (_room is not { } room || _hamlet is null)
+        if (_room is not { } room || Hamlet is null)
         {
             return;
         }
 
         room.Leave(Camera);
         _room = null;
+        // La bagarre se finit sans nous : on n'a pas vu qui a gagné, les paris sont rendus.
+        SettleBet(-1);
         CameraRig.Confine = null;
         _atmosphere.Indoors = false;
         Grid.Visible = true;
         _campfire.Visible = true;
         Sun.Visible = true;
         _heroView.SnapTo(DoorOf(room));
-        _heroView.FaceNow(_hamlet.PlacePosition("square", 0));
-        CameraRig.RestoreYaw(_hamlet.Rotation.Y + Mathf.Pi);
+        _heroView.FaceNow(Hamlet.PlacePosition("square", 0));
+        CameraRig.RestoreYaw(Hamlet.Rotation.Y + Mathf.Pi);
         CameraRig.SnapTo(_heroView.GlobalPosition);
         CameraRig.ZoomTo(HamletZoom);
-        _hamlet.Walker.Enter(_heroView, CameraRig, Camera);
+        Hamlet.Walker.Enter(_heroView, CameraRig, Camera);
         RefreshObjective();
         SaveNow();
         Log.Info(LogCategory, $"Sortie de la salle ({room.Name}).");
     }
 
     /// <summary>De n'importe où, le héros se retrouve dans le hall (fin de la formation, réveil).</summary>
-    private void ArriveInHall() => ArriveIn(_hall);
+    private void ArriveInHall() => ArriveIn(Hall);
 
     private void ArriveIn(TavernView? room)
     {
-        if (room is null || _hamlet is null)
+        if (room is null || Hamlet is null)
         {
             return;
         }
 
         StopWalking();
-        _heroCell = _village;
+        _heroCell = VillageCell;
         RefreshChunks();
         _heroView.SnapTo(DoorOf(room));
         RefreshFog(force: true);
@@ -294,6 +297,7 @@ public partial class WorldController
             return;
         }
 
+        _room.Crowd.Held = MenuOpen;
         _room.Walker.SetWalkSpeed(Mathf.Min(HeroSpeed, WalkSpeed));
         _room.SetHour(WorldHour, _atmosphere.Darkness);
         _room.Crowd.Tick(HallTime, WorldHour);
@@ -305,23 +309,23 @@ public partial class WorldController
         }
         if (!MenuOpen)
         {
-            foreach (Villager villager in _villagers)
+            foreach (Villager villager in Villagers)
             {
                 villager.View.Frozen = false;
             }
         }
 
-        if (_hall is null || !InGuild)
+        if (Hall is null || !InGuild)
         {
             return;
         }
 
-        if (_board.Day != DayClock.Day(PlaySeconds) && !_hall.Board.IsBusy)
+        if (Board.Day != DayClock.Day(PlaySeconds) && !Hall.Board.IsBusy)
         {
             RefreshBoard();
         }
 
-        if (_hall.Board.IsOpen && _time >= _otherHandAt && !_hall.Board.IsBusy)
+        if (Hall.Board.IsOpen && _time >= _otherHandAt && !Hall.Board.IsBusy)
         {
             OtherTakesPaper();
         }
@@ -334,22 +338,22 @@ public partial class WorldController
     {
         int day = DayClock.Day(PlaySeconds);
         // Le tirage dépend du jour : recharger une partie ne change pas les quêtes affichées.
-        if (_board.Refresh(_guild, _inventory, day, PlaySeconds, new Simulation.Common.SeededRandom((Seed * 31) + day), _fates))
+        if (Board.Refresh(_guild, _inventory, day, PlaySeconds, new Simulation.Common.SeededRandom((Seed * 31) + day + ((_here?.Index ?? 0) * 7919)), _fates, q => OwnerOf(q.Id) == _here))
         {
-            _hall?.Board.Sweep();
-            Log.Info(LogCategory, $"Tableau de quêtes regarni (jour {day}) : {string.Join(", ", _board.Papers.OfType<string>())}.");
+            Hall?.Board.Sweep();
+            Log.Info(LogCategory, $"Tableau de quêtes regarni (jour {day}) : {string.Join(", ", Board.Papers.OfType<string>())}.");
         }
 
-        _hall?.Board.Show(_board.Papers);
-        if (_hall is not null)
+        Hall?.Board.Show(Board.Papers);
+        if (Hall is not null)
         {
-            _hall.Groups.Show(ReadRequests().Select(r => r.Paper).ToList(), _hall.Board.Press);
+            Hall.Groups.Show(ReadRequests().Select(r => r.Paper).ToList(), Hall.Board.Press);
         }
     }
 
     private void OpenBoard()
     {
-        if (_hall is null || _hall.Board.IsOpen)
+        if (Hall is null || Hall.Board.IsOpen)
         {
             return;
         }
@@ -360,7 +364,7 @@ public partial class WorldController
         // Rien que le tableau et sa main.
         Hud.Visible = false;
         _otherHandAt = _time + OtherHandDelay;
-        _hall.Board.Open(Camera);
+        Hall.Board.Open(Camera);
         RefreshObjective();
     }
 
@@ -368,15 +372,15 @@ public partial class WorldController
     private void OtherTakesPaper(int size = 0)
     {
         _otherHandAt = _time + OtherHandDelay;
-        if (_board.TakenByOther(_guild, _boardRandom) is { } taken)
+        if (Board.TakenByOther(_guild, _boardRandom) is { } taken)
         {
             Expedition trip = _fates.Depart(taken.Quest, size > 0 ? size : _boardRandom.Next(2, 5), PlaySeconds, _boardRandom);
             Log.Info(LogCategory, $"Un autre groupe a pris « {taken.Quest.Title} » ({trip.Size} aventuriers, retour dans {trip.ReturnsAt - PlaySeconds:0} s).");
-            _hall?.Board.TakenByOther(taken.Slot, GroupName(trip.Seed));
+            Hall?.Board.TakenByOther(taken.Slot, GroupName(trip.Seed));
         }
     }
 
-    private string GroupName(int seed) => _hall?.Board.Notes.GroupName(seed) ?? "Un groupe";
+    private string GroupName(int seed) => Hall?.Board.Notes.GroupName(seed) ?? "Un groupe";
 
     /// <summary>
     /// Les groupes partis finissent par rentrer… ou pas (§10.6). Un échec ramène le papier au tableau,
@@ -385,7 +389,7 @@ public partial class WorldController
     private void TickExpeditions()
     {
         // Pendant un geste au tableau, on attend : deux bras au même endroit se gêneraient.
-        if (_hall is null || _hall.Board.IsBusy || _fates.Away.Count == 0)
+        if (Hall is null || Hall.Board.IsBusy || _fates.Away.Count == 0)
         {
             return;
         }
@@ -393,17 +397,24 @@ public partial class WorldController
         foreach (Expedition trip in _fates.Tick(PlaySeconds).Where(e => !e.Succeeds))
         {
             Log.Info(LogCategory, $"« {trip.QuestId} » ratée par {GroupName(trip.Seed)} : {trip.Survivors} sur {trip.Size} sont revenus.");
-            int? slot = _board.Pin(trip.QuestId) ? _board.Papers.ToList().IndexOf(trip.QuestId) : null;
+            // Le papier retourne au village d'où il vient, même si le héros est ailleurs.
+            Settlement? owner = OwnerOf(trip.QuestId);
+            int? slot = owner?.Board.Pin(trip.QuestId) == true ? owner.Board.Papers.ToList().IndexOf(trip.QuestId) : null;
+            if (owner != _here)
+            {
+                continue;
+            }
+
             if (!InGuild)
             {
                 _backLately.Add((trip, _time));
                 continue;
             }
 
-            _hall.Crowd.Return(trip.Size, trip.Survivors, HallTime, alreadySeated: false);
+            Hall.Crowd.Return(trip.Size, trip.Survivors, HallTime, alreadySeated: false);
             if (slot is { } place)
             {
-                _hall.Board.PinnedByOther(place, trip.QuestId, trip.Survivors == 0
+                Hall.Board.PinnedByOther(place, trip.QuestId, trip.Survivors == 0
                     ? $"{GroupName(trip.Seed)} ne sont pas revenus. Elwen remet leur papier au tableau."
                     : $"{GroupName(trip.Seed)} sont rentrés. Leur quête, non.");
             }
@@ -421,7 +432,7 @@ public partial class WorldController
 
         _guild.Abandon(quest.Id);
         _fates.Mark(quest.Id, QuestFate.HeroFell, _boardRandom.Next(0, 100000));
-        _board.Return(quest.Id, _guild);
+        OwnerOf(quest.Id)?.Board.Return(quest.Id, _guild);
         _fellLately = true;
         _failedQuest = quest.Title;
         Log.Info(LogCategory, $"Quête perdue avec le combat : {quest.Title}.");
@@ -441,7 +452,7 @@ public partial class WorldController
             return "Ce papier n'est plus valable.";
         }
 
-        if (!_board.Tear(questId, _guild, _inventory, PlaySeconds))
+        if (!Board.Tear(questId, _guild, _inventory, PlaySeconds))
         {
             return !QuestBoard.IsNear(_guild.Rank, quest.MinRank)
                 ? $"Rang {quest.MinRank} : la guilde ne te la confiera pas."
@@ -459,7 +470,7 @@ public partial class WorldController
     /// <summary>Option de développement : un geste au tableau, au ralenti pour la capture d'écran.</summary>
     private async void ShowBoardGesture(string? gesture)
     {
-        if (gesture is null || _hall is null)
+        if (gesture is null || Hall is null)
         {
             return;
         }
@@ -468,19 +479,19 @@ public partial class WorldController
         {
             // Des papiers déjà ratés, un de chaque sorte.
             int fate = 0;
-            foreach (BoardPaper paper in _hall.Board.Papers.Values.Where(p => p.Text.Doable).OrderBy(p => p.Rest.Length()).Take(5))
+            foreach (BoardPaper paper in Hall.Board.Papers.Values.Where(p => p.Text.Doable).OrderBy(p => p.Rest.Length()).Take(5))
             {
                 _fates.Mark(paper.Text.Id, (QuestFate)(fate++ % 5), 11 + (fate * 23), 3, 2);
             }
 
-            _hall.Board.Show(_board.Papers);
+            Hall.Board.Show(Board.Papers);
         }
 
         await ToSignal(GetTree().CreateTimer(2.5), SceneTreeTimer.SignalName.Timeout);
         if (gesture != "other")
         {
             // Le papier accessible le plus proche du milieu.
-            _hall.Board.Choose(_hall.Board.Papers.Where(p => p.Value.Text.Doable).OrderBy(p => p.Value.Rest.Length()).First().Key);
+            Hall.Board.Choose(Hall.Board.Papers.Where(p => p.Value.Text.Doable).OrderBy(p => p.Value.Rest.Length()).First().Key);
             await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
         }
 
@@ -492,16 +503,16 @@ public partial class WorldController
         Engine.TimeScale = 0.1;
         if (gesture == "take")
         {
-            _hall.Board.TakePaper(_hall.Board.Papers.First(p => p.Value.Hovered).Key);
+            Hall.Board.TakePaper(Hall.Board.Papers.First(p => p.Value.Hovered).Key);
         }
         else if (gesture == "return")
         {
-            QuestDefinition quest = _guild.Quests.First(q => QuestBoard.IsNear(_guild.Rank, q.MinRank) && !_board.Papers.Contains(q.Id));
+            QuestDefinition quest = _guild.Quests.First(q => QuestBoard.IsNear(_guild.Rank, q.MinRank) && !Board.Papers.Contains(q.Id));
             _fates.Mark(quest.Id, QuestFate.Bereaved, 7, 3, 2);
-            _board.Remove(_board.Papers.OfType<string>().First());
-            _hall.Board.Show(_board.Papers);
-            _board.Pin(quest.Id);
-            _hall.Board.PinnedByOther(_board.Papers.ToList().IndexOf(quest.Id), quest.Id, "Rentrés à deux.");
+            Board.Remove(Board.Papers.OfType<string>().First());
+            Hall.Board.Show(Board.Papers);
+            Board.Pin(quest.Id);
+            Hall.Board.PinnedByOther(Board.Papers.ToList().IndexOf(quest.Id), quest.Id, "Rentrés à deux.");
         }
         else
         {
@@ -513,7 +524,7 @@ public partial class WorldController
     private void OpenJournal()
     {
         StopWalking();
-        _journalMenu.Open(_hall?.Board.Press, ReadJournal);
+        _journalMenu.Open(Hall?.Board.Press, ReadJournal);
     }
 
     private IReadOnlyList<JournalEntry> ReadJournal()
@@ -560,7 +571,7 @@ public partial class WorldController
             return null;
         }
 
-        QuestResource? source = Village?.Quests.FirstOrDefault(q => q.Id == questId);
+        QuestResource? source = QuestSource(questId);
         string target = quest.Kind == QuestKind.Hunt ? Species.FirstOrDefault(m => m.Id == quest.TargetId)?.Name ?? quest.TargetId : ItemName(quest.TargetId);
         QuestMark? mark = _fates.MarkOf(questId);
         int gold = _fates.GoldFor(quest);
@@ -578,7 +589,7 @@ public partial class WorldController
             QuestBoard.IsNear(_guild.Rank, quest.MinRank))
         {
             Seed = seed + ((mark?.Times ?? 0) * 101),
-            Note = mark is null ? string.Empty : _hall?.Board.Notes.NoteFor(mark) ?? string.Empty,
+            Note = mark is null ? string.Empty : Hall?.Board.Notes.NoteFor(mark) ?? string.Empty,
             OldReward = gold > quest.RewardGold ? Coins.Text(quest.RewardGold) : string.Empty,
             Urgent = quest.Urgent,
             Dirt = mark is null ? 0f : Mathf.Min(1f, 0.45f + (mark.Times * 0.2f)),

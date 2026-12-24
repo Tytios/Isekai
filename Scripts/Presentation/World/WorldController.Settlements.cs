@@ -1,0 +1,210 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Isekai.Core;
+using Isekai.Data;
+using Isekai.Presentation.Town;
+using Isekai.Simulation.Common;
+using Isekai.Simulation.Hex;
+using Isekai.Simulation.Saves;
+using Isekai.Simulation.Town;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>
+/// Les villages du monde. Chacun a ses bâtiments, ses habitants, son tableau, son étal et sa mémoire ; le
+/// rang et les quêtes en cours, eux, appartiennent à la guilde, la même partout.
+/// </summary>
+/// <remarks>
+/// Tout le code du village parle de « celui d'ici » (<see cref="_here"/>) : le plus proche du héros. On en
+/// change en route, loin de tout (<see cref="LookAround"/>), jamais pendant une visite. Un nouveau village
+/// est donc une ressource (<see cref="VillageResource"/>) et une scène, sans nouveau code.
+/// </remarks>
+public partial class WorldController
+{
+    /// <summary>Les villages de la zone ; le premier est celui du départ.</summary>
+    [ExportGroup("Village")]
+    [Export]
+    public Godot.Collections.Array<VillageResource> Villages { get; set; } = new();
+
+    private readonly List<Settlement> _settlements = new();
+
+    /// <summary>Le village le plus proche (<c>null</c> : la zone n'en a pas).</summary>
+    private Settlement? _here;
+
+    private sealed class Settlement
+    {
+        public required VillageResource Data { get; init; }
+
+        public required int Index { get; init; }
+
+        public HexCoord Cell => new(Data.Cell.X, Data.Cell.Y);
+
+        public HamletView? Hamlet { get; set; }
+
+        public GuildHallView? Hall { get; set; }
+
+        /// <summary>Sa taverne (aucune s'il n'en a pas).</summary>
+        public TavernView? Tavern { get; set; }
+
+        public Label3D? Label { get; set; }
+
+        public List<Villager> Villagers { get; } = new();
+
+        public QuestBoard Board { get; set; } = new();
+
+        public Market Market { get; set; } = new();
+
+        public MerchantStore Store { get; set; } = new(new Dictionary<string, int>());
+
+        /// <summary>On sait où il est : il figure sur la carte.</summary>
+        public bool Known { get; set; }
+
+        /// <summary>Le héros y est déjà entré, un jour.</summary>
+        public bool Visited { get; set; }
+
+        public bool Welcomed { get; set; }
+
+        public bool TavernSeen { get; set; }
+
+        /// <summary>Comment on y voit le héros (<see cref="Simulation.Town.Standing"/>).</summary>
+        public int Standing { get; set; }
+
+        public int DiceDay { get; set; } = -1;
+
+        public int DiceGames { get; set; }
+    }
+
+    // Raccourcis vers le village d'ici.
+    private VillageResource? Village => _here?.Data;
+
+    private HexCoord VillageCell => _here?.Cell ?? HexCoord.Zero;
+
+    /// <summary>Le hameau, posé dans le monde pour toute la partie.</summary>
+    private HamletView? Hamlet => _here?.Hamlet;
+
+    private GuildHallView? Hall => _here?.Hall;
+
+    private TavernView? Tavern => _here?.Tavern;
+
+    private QuestBoard Board => _here?.Board ?? _noBoard;
+
+    private Market Market => _here?.Market ?? _noMarket;
+
+    private MerchantStore Store => _here?.Store ?? _noStore;
+
+    private List<Villager> Villagers => _here?.Villagers ?? _nobody;
+
+    private readonly QuestBoard _noBoard = new();
+    private readonly Market _noMarket = new();
+    private readonly MerchantStore _noStore = new(new Dictionary<string, int>());
+    private readonly List<Villager> _nobody = new();
+
+    /// <summary>Avant tout le reste : le terrain a besoin de savoir où sont les villages.</summary>
+    private void SetUpSettlements()
+    {
+        foreach (VillageResource data in Villages)
+        {
+            _settlements.Add(new Settlement { Data = data, Index = _settlements.Count, Known = _settlements.Count == 0, Visited = _settlements.Count == 0, Standing = data.StartingStanding });
+        }
+
+        _here = _settlements.FirstOrDefault();
+        foreach (Settlement settlement in _settlements)
+        {
+            settlement.Market = NewMarket(settlement, null);
+        }
+    }
+
+    private static Market NewMarket(Settlement settlement, IReadOnlyDictionary<string, double>? surplus)
+        => new(surplus, settlement.Data.LocalPrices.ToDictionary(kv => kv.Key, kv => (double)kv.Value));
+
+    /// <summary>Fait ceci pour chaque village, comme si le héros y était.</summary>
+    private void InEachVillage(System.Action<Settlement> action)
+    {
+        Settlement? here = _here;
+        foreach (Settlement settlement in _settlements)
+        {
+            _here = settlement;
+            action(settlement);
+        }
+
+        _here = here;
+    }
+
+    /// <summary>Le héros s'est déplacé : le village d'ici est le plus proche.</summary>
+    private void LookAround()
+    {
+        if (InHamlet || Indoors || _settlements.MinBy(s => s.Cell.DistanceTo(_heroCell)) is not { } nearest || nearest == _here)
+        {
+            return;
+        }
+
+        HideVillagers();
+        _here = nearest;
+        // Pendant notre absence, chacun a suivi sa journée : on les retrouve à leur place.
+        foreach (Villager villager in Villagers)
+        {
+            PutInPlace(villager);
+        }
+
+        RefreshVillagersVisibility();
+        Log.Info(LogCategory, $"Village le plus proche : {nearest.Data.Name}.");
+    }
+
+    /// <summary>On sait désormais où est ce village : la brume s'en écarte, il est sur la carte.</summary>
+    private void Discover(Settlement settlement)
+    {
+        settlement.Known = true;
+        _fog.AddAlwaysVisible(CellsOf(settlement));
+    }
+
+    private IEnumerable<HexCoord> CellsOf(Settlement settlement) => HexCoord.Range(settlement.Cell, settlement.Data.SafeRadius).Where(IsLand);
+
+    /// <summary>Le village dont vient une quête (celles du directeur s'affichent au premier).</summary>
+    private Settlement? OwnerOf(string questId) => _settlements.FirstOrDefault(s => s.Data.Quests.Any(q => q.Id == questId)) ?? _settlements.FirstOrDefault();
+
+    private QuestResource? QuestSource(string questId) => _settlements.SelectMany(s => s.Data.Quests).FirstOrDefault(q => q.Id == questId);
+
+    /// <summary>Un village visité occupe-t-il ce point ?</summary>
+    private bool InAnyHamlet(Vector3 point) => _settlements.Any(s => s.Hamlet?.Holds(point) == true);
+
+    // ───────────────────────────── Sauvegarde ─────────────────────────────
+
+    private Dictionary<string, VillageSave> CaptureVillages() => _settlements.ToDictionary(s => s.Data.Id, s => new VillageSave
+    {
+        Known = s.Known,
+        Visited = s.Visited,
+        Standing = s.Standing,
+        Market = s.Market.Surplus.ToDictionary(kv => kv.Key, kv => kv.Value),
+        MerchantItems = s.Store.Items.Items.ToDictionary(kv => kv.Key, kv => kv.Value),
+        MerchantDay = s.Store.Day,
+        Board = s.Board.Capture(),
+        DiceDay = s.DiceDay,
+        DiceGames = s.DiceGames,
+    });
+
+    private void LoadVillages(SaveGame save)
+    {
+        foreach (Settlement settlement in _settlements)
+        {
+            bool first = settlement.Index == 0;
+            if (!save.World.Villages.TryGetValue(settlement.Data.Id, out VillageSave? state))
+            {
+                // Ancienne sauvegarde : un seul village, dont l'état était rangé avec celui du monde.
+                state = first ? new VillageSave { Known = true, Visited = true, Standing = settlement.Data.StartingStanding, Market = save.World.Market, MerchantItems = save.World.MerchantItems, MerchantDay = save.World.MerchantDay, Board = save.Guild.Board } : new VillageSave { Standing = settlement.Data.StartingStanding };
+            }
+
+            settlement.Standing = state.Standing;
+            settlement.Visited = state.Visited;
+            settlement.Market = NewMarket(settlement, state.Market);
+            settlement.Store = NewStore(settlement, state.MerchantItems, state.MerchantDay);
+            settlement.Board = new QuestBoard(state.Board);
+            settlement.DiceDay = state.DiceDay;
+            settlement.DiceGames = state.DiceGames;
+            if (state.Known && !first)
+            {
+                Discover(settlement);
+            }
+        }
+    }
+}

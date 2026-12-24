@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/greffier.glb" id="greffier_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="ScheduleEntryResource"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="DialogueLineResource"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("greffier_glb")
+Scale = 0.68
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Desk_Write"
+IdleVariants = PackedStringArray("Idle_Calm")
+WalkAnimation = "Gait_Stroll"
+WalkPace = 1.26
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 0
+Activity = "tient le registre de la guilde"
+Place = "guild"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("DialogueLineResource")
+Text = "Bienvenue au comptoir de Combegrise. C’est le même registre qu’à la Croisée, en plus sale."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("DialogueLineResource")
+Text = "J’ai demandé une mutation. On m’a répondu : « accordée ». C’était pour ici."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("DialogueLineResource")
+Text = "Je range les dossiers par ordre de retour. Certains tiroirs sont très légers."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("DialogueLineResource")
+Text = "Ne posez rien sur le comptoir. La poussière de minerai ne part pas. J’ai essayé. J’ai essayé quatre ans."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l5"]
+script = ExtResource("DialogueLineResource")
+Text = "Rang F. Ici, ça veut dire « Fragile ». Restez sur le chemin, s’il vous plaît."
+MinRank = 0
+MaxRank = 0
+When = 0
+
+[sub_resource type="Resource" id="l6"]
+script = ExtResource("DialogueLineResource")
+Text = "La nuit, on entend la mine respirer. Ce sont les pompes. On m’a dit que ce sont les pompes."
+MinRank = 0
+MaxRank = 99
+When = 1
+
+[resource]
+script = ExtResource("script")
+Id = "tibalt"
+Name = "Tibalt"
+Role = "Greffier de la guilde"
+ServiceLabel = "REGISTRE ET GROUPES"
+ServiceTab = 0
+Post = "desk"
+Visual = SubResource("visual")
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6")]

@@ -29,8 +29,8 @@ public class VillagePlanTests
     [Fact]
     public void Ground_IsWornOnTheAvenue_AndGrassyBehindTheHouses()
     {
-        Assert.Equal(1f, VillagePlan.Worn(new Vector2(0f, 15f)));
-        Assert.Equal(0f, VillagePlan.Worn(new Vector2(-24f, 20f)));
+        Assert.Equal(1f, VillagePlan.Of(VillageLayout.Crossroads).Worn(new Vector2(0f, 15f)));
+        Assert.Equal(0f, VillagePlan.Of(VillageLayout.Crossroads).Worn(new Vector2(-24f, 20f)));
     }
 
     [Fact]

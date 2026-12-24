@@ -114,6 +114,9 @@ public sealed record HeroSave
     /// <summary>Noyau de mana et XP de magie ; <c>null</c> : la magie n'est pas éveillée.</summary>
     public MagicSave? Magic { get; init; }
 
+    /// <summary>Dernier repas pris à la taverne ; <c>null</c> : rien au ventre.</summary>
+    public Town.MealSave? Meal { get; init; }
+
     /// <summary>Apparence et nom choisis à la création. Absent des anciennes sauvegardes : <c>null</c>, le héros par défaut.</summary>
     public HeroLook? Look { get; init; }
 
@@ -180,9 +183,52 @@ public sealed record WorldSave
     /// <summary>Monstres vétérans, par repaire (« q,r »).</summary>
     public Dictionary<string, VeteranRecord> Veterans { get; init; } = new();
 
+    /// <summary>Ruines où le héros a réveillé un alpha qui garde encore le butin.</summary>
+    public List<string> WokenRuins { get; init; } = new();
+
+    /// <summary>Rumeurs notées sur la carte, et nouvelles du pays pas encore entendues.</summary>
+    public List<Town.Rumor> Rumors { get; init; } = new();
+
+    public List<string> News { get; init; } = new();
+
+    /// <summary>Ce que le monde retient du héros.</summary>
+    public Town.ChronicleSave Chronicle { get; init; } = new();
+
+    /// <summary>
+    /// Ce qui est propre à chaque village, par identifiant. Absent des anciennes sauvegardes : le premier
+    /// village reprend le marché et l'étal d'avant (<see cref="Market"/>, <see cref="MerchantItems"/>).
+    /// </summary>
+    public Dictionary<string, VillageSave> Villages { get; init; } = new();
+
     public int? CampQ { get; init; }
 
     public int? CampR { get; init; }
+}
+
+/// <summary>État d'un village.</summary>
+public sealed record VillageSave
+{
+    /// <summary>Le héros y est déjà venu, ou on lui a dit où il se trouve.</summary>
+    public bool Known { get; init; }
+
+    /// <summary>Le héros y est déjà entré.</summary>
+    public bool Visited { get; init; }
+
+    /// <summary>Comment on y voit le héros (<see cref="Town.Standing"/>).</summary>
+    public int Standing { get; init; }
+
+    public Dictionary<string, double> Market { get; init; } = new();
+
+    public Dictionary<string, int>? MerchantItems { get; init; }
+
+    public int MerchantDay { get; init; } = -1;
+
+    public Town.QuestBoardSave? Board { get; init; }
+
+    /// <summary>Parties de dés jouées ce jour-là.</summary>
+    public int DiceDay { get; init; } = -1;
+
+    public int DiceGames { get; init; }
 }
 
 /// <summary>État de la guilde d'aventuriers.</summary>

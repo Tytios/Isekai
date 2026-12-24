@@ -42,7 +42,9 @@ public class WorldDirectorTests
         var shortage = new GoodsCensus("wolf_pelt", "Peau de loup", 5, 1.6);
 
         DirectorReview review = WorldDirector.Review(new[] { Crowded, Balanced }, new[] { shortage }, new[] { oldSlimeCull }, new HashSet<string>());
-        Assert.Equal(new[] { "cull_wolf", "need_wolf_pelt" }, review.Post.Select(q => q.Id));
+        // Deux besoins, mais une seule annonce rouge à la fois au tableau : une urgence de plus n'est plus une urgence.
+        Assert.Single(review.Post);
+        Assert.Contains(review.Post[0].Id, new[] { "cull_wolf", "need_wolf_pelt" });
         Assert.Equal(new[] { "cull_slime" }, review.Withdraw);
 
         review = WorldDirector.Review(new[] { Balanced }, Array.Empty<GoodsCensus>(), new[] { oldSlimeCull }, new HashSet<string> { "cull_slime" });

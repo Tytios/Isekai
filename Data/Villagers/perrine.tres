@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/serveuse_mine.glb" id="serveuse_mine_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="ScheduleEntryResource"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="DialogueLineResource"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/tray.glb" id="tray_glb"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("serveuse_mine_glb")
+Scale = 0.67
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Carry_Idle"
+WalkAnimation = "Carry_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 0
+Activity = "sert en salle"
+Place = "guild"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("DialogueLineResource")
+Text = "Assieds-toi où tu veux. Sauf là. Là, c’est pris. Il est juste en retard, depuis l’automne."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("DialogueLineResource")
+Text = "J’ai voulu être mineuse. J’ai peur du noir. Alors je porte des plateaux à des gens qui en sortent."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("script")
+Id = "perrine"
+Name = "Perrine"
+Role = "Serveuse"
+ServiceLabel = ""
+ServiceTab = 0
+Post = "kitchen_1"
+Visual = SubResource("visual")
+Carried = ExtResource("tray_glb")
+CarriedAt = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.505, 0.44)
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2")]

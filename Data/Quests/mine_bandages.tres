@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/bandage.tres" id="bandage_tres"]
+
+[resource]
+script = ExtResource("script")
+Id = "mine_bandages"
+Title = "La trousse est vide"
+Description = "Quatre bandages propres. La mine ne tue pas souvent. Elle griffe."
+Author = "Ysolde"
+Hand = 1
+Kind = 1
+Item = ExtResource("bandage_tres")
+Count = 4
+MinRank = 0
+RewardGold = 20
+RewardXp = 36
+RankPoints = 15
+RenewSeconds = 660.0
+Advice = "Du lin propre, plié, au sec. Gardez-en un pour vous : c’est toujours celui qui livre les bandages qui en a besoin."
+Thanks = "La trousse est pleine. Personne n’a rien eu cette semaine. Ça l’énerve presque."

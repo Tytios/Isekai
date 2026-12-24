@@ -17,7 +17,7 @@ public partial class WorldController
         if (_combat is null)
         {
             // Devant le tableau, on est toujours dans la salle : la musique ne s'étouffe pas.
-            audio.Muffled = MenuOpen && _hall?.Board.IsOpen != true;
+            audio.Muffled = MenuOpen && Hall?.Board.IsOpen != true;
         }
     }
 

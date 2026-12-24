@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/wood_log.tres" id="wood_log_tres"]
+
+[resource]
+script = ExtResource("script")
+Id = "mine_props"
+Title = "Des étais, vite"
+Description = "Dix rondins. La montagne pousse. Nous, on pousse dans l’autre sens."
+Author = "Dorn"
+Hand = 2
+Kind = 1
+Item = ExtResource("wood_log_tres")
+Count = 10
+MinRank = 0
+RewardGold = 16
+RewardXp = 34
+RankPoints = 14
+RenewSeconds = 660.0
+Advice = "Prenez du bois droit. Un étai tordu, c’est une promesse tordue. Et comptez vos rondins avant de revenir : lui, il les comptera."
+Thanks = "Les étais sont posés. Dorn a tapé dessus. Il a hoché la tête. C’est un discours."

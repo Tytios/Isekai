@@ -41,7 +41,6 @@ public partial class WorldController : IBagHost, ICraftHost
     private bool _gatherReady;
     private Outfit _outfit = null!;
     private Crafts _crafts = new();
-    private MerchantStore _store = new(new Dictionary<string, int>());
     private CraftMenu _craftMenu = null!;
     private JournalMenu _journalMenu = null!;
     private PickupToasts _toasts = null!;
@@ -102,8 +101,8 @@ public partial class WorldController : IBagHost, ICraftHost
         get
         {
             // Un nouveau matin a pu se lever, même fenêtre ouverte (sans effet le reste du jour).
-            _store.Restock((int)(PlaySeconds / DayClock.DayLengthSeconds));
-            return _store;
+            Store.Restock((int)(PlaySeconds / DayClock.DayLengthSeconds));
+            return Store;
         }
     }
 
@@ -121,7 +120,7 @@ public partial class WorldController : IBagHost, ICraftHost
         }
 
         _outfit = NewOutfit(null, null);
-        _store = NewStore(null, -1);
+        _settlements.ForEach(s => s.Store = NewStore(s, null, -1));
         _craftMenu = new CraftMenu { Name = "CraftMenu" };
         AddChild(_craftMenu);
         _craftMenu.Closed += () =>
@@ -148,8 +147,8 @@ public partial class WorldController : IBagHost, ICraftHost
     private Outfit NewOutfit(IReadOnlyDictionary<WornSlot, string>? worn, IEnumerable<string?>? belt)
         => new(Catalog.Items.Where(i => i.Gear != GearKind.None).ToDictionary(i => i.Id, i => i.ToGear()), worn, belt);
 
-    private MerchantStore NewStore(IReadOnlyDictionary<string, int>? items, int day)
-        => new((Village?.Stock ?? new Godot.Collections.Array<ItemResource>()).ToDictionary(i => i.Id, i => i.DailyStock), items, day);
+    private static MerchantStore NewStore(Settlement settlement, IReadOnlyDictionary<string, int>? items, int day)
+        => new(settlement.Data.Stock.ToDictionary(i => i.Id, i => i.DailyStock), items, day);
 
     /// <summary>Tenue de recrue et premier bandage : nouvelle partie sans formation, ou ancienne sauvegarde.</summary>
     private void GiveStartingGear(bool wear)
@@ -187,7 +186,6 @@ public partial class WorldController : IBagHost, ICraftHost
             }
         }
 
-        _store = NewStore(save.World.MerchantItems, save.World.MerchantDay);
         foreach ((string cell, double until) in save.World.Gathered)
         {
             if (ParseCell(cell) is { } at)
@@ -249,7 +247,7 @@ public partial class WorldController : IBagHost, ICraftHost
         => !TrainingFloor().Grow(0.8f).HasPoint(new Vector2(at.X, at.Z))
             && _obstacles.All(o => new Vector2(at.X, at.Z).DistanceTo(o.Center) > o.Radius + 0.9f)
             && Flat2(at - Grid.CellToWorld(_camp)).Length() > CampObstacleRadius + 2f
-            && (_hamlet is null || !_hamlet.Holds(at));
+            && !InAnyHamlet(at);
 
     /// <summary>
     /// Endroit précis dans la dalle : au pied du décor voulu, ou n'importe où hors du centre. Tourne

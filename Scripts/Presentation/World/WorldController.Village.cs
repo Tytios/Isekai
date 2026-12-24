@@ -33,13 +33,6 @@ public partial class WorldController : IVillageHost
 {
     private static readonly Color VillageLabelColor = new(1f, 0.82f, 0.35f);
 
-    /// <summary>Le village de la zone (aucun si vide).</summary>
-    [ExportGroup("Village")]
-    [Export]
-    public VillageResource? Village { get; set; }
-
-    private HexCoord _village;
-    private Label3D? _villageLabel;
     private Guild _guild = new(System.Array.Empty<QuestDefinition>(), System.Array.Empty<int>());
     private Purse _purse = new();
     private VillageMenu _villageMenu = null!;
@@ -147,7 +140,7 @@ public partial class WorldController : IVillageHost
     private double PlaySeconds => _playSecondsAtLoad + _time;
 
     /// <summary>Case du village à garder en prairie à la génération (le village lui-même et sa couronne).</summary>
-    private HexCoord[] VillageClearings() => Village is null ? System.Array.Empty<HexCoord>() : new[] { new HexCoord(Village.Cell.X, Village.Cell.Y) };
+    private HexCoord[] VillageClearings() => _settlements.Select(s => s.Cell).ToArray();
 
     /// <summary>
     /// Crée la guilde et la bourse de départ, la fenêtre du village, et pose les bâtiments.
@@ -168,16 +161,15 @@ public partial class WorldController : IVillageHost
             return;
         }
 
-        _village = new HexCoord(Village.Cell.X, Village.Cell.Y);
         _guild = NewGuild(null);
         _purse = new Purse(Village.StartingGold);
-        foreach (ItemResource item in Village.ExtraItems.Concat(Village.Stock))
+        foreach (ItemResource item in _settlements.SelectMany(s => s.Data.ExtraItems.Concat(s.Data.Stock)))
         {
             _itemsById[item.Id] = item;
         }
 
         // Quêtes de collecte : leurs objets doivent être connus (nom, icône, prix).
-        foreach (QuestResource quest in Village.Quests)
+        foreach (QuestResource quest in _settlements.SelectMany(s => s.Data.Quests))
         {
             if (quest.Item is { } item)
             {
@@ -185,13 +177,21 @@ public partial class WorldController : IVillageHost
             }
         }
 
-        // Pas de brouillard sur un village (§5) : on le voit de loin, même jamais visité.
-        _fog.AddAlwaysVisible(VillageCells());
-        BuildVillage();
+        HangCurtain();
+        // Pas de brouillard sur un village connu (§5) : on le voit de loin. Les autres se découvrent.
+        InEachVillage(settlement =>
+        {
+            if (settlement.Known)
+            {
+                Discover(settlement);
+            }
+
+            BuildVillage();
+        });
     }
 
     private Guild NewGuild(GuildSave? save)
-        => new(Village!.Quests.Select(q => q.ToDefinition()), Village.RankThresholds, Village.MaxActiveQuests, save);
+        => new(_settlements.SelectMany(s => s.Data.Quests).DistinctBy(q => q.Id).Select(q => q.ToDefinition()), Villages[0].RankThresholds, Villages[0].MaxActiveQuests, save);
 
     /// <summary>Reprend bourse, guilde et horloge d'une sauvegarde.</summary>
     private void LoadVillageSave(SaveGame save)
@@ -206,27 +206,27 @@ public partial class WorldController : IVillageHost
 
         _purse = new Purse(save.Hero.Gold ?? Village.StartingGold);
         _guild = NewGuild(save.Guild);
-        _board = new QuestBoard(save.Guild.Board);
+        LoadVillages(save);
         _fates = new QuestFates(save.Guild.Fates);
         _marks = new HandMarks(save.Hero.Hands);
     }
 
-    private IEnumerable<HexCoord> VillageCells() => Village is null ? Enumerable.Empty<HexCoord>() : HexCoord.Range(_village, Village.SafeRadius).Where(IsLand);
+    private IEnumerable<HexCoord> VillageCells() => _settlements.SelectMany(CellsOf);
 
-    private bool InVillage(HexCoord cell) => Village is not null && cell.DistanceTo(_village) <= Village.SafeRadius;
+    private bool InVillage(HexCoord cell) => _settlements.Any(s => cell.DistanceTo(s.Cell) <= s.Data.SafeRadius);
 
     /// <summary>Pose le hameau et écrit son nom au-dessus.</summary>
     private void BuildVillage()
     {
         PlaceHamlet();
         PlaceGuildHall();
-        if (_hamlet is not null)
+        if (Hamlet is not null)
         {
-            _villageBuildingCells.UnionWith(VillageCells().Where(c => c != _village && !_hamlet.IsClear(Grid.CellToWorld(c))));
+            _villageBuildingCells.UnionWith(CellsOf(_here!).Where(c => c != VillageCell && !Hamlet.IsClear(Grid.CellToWorld(c))));
         }
 
         // Le nom se lit de loin ; une fois sur place, il cacherait les maisons.
-        _villageLabel = new Label3D
+        var label = new Label3D
         {
             Name = "VillageName",
             Text = Village!.Name.ToUpperInvariant(),
@@ -238,14 +238,15 @@ public partial class WorldController : IVillageHost
             Modulate = VillageLabelColor,
             OutlineModulate = new Color(0.027f, 0.04f, 0.07f, 0.9f),
         };
-        Grid.AddChild(_villageLabel);
-        _villageLabel.Position = Grid.ToLocal(Grid.CellToWorld(_village)) + new Vector3(0f, 14f, 0f);
+        Grid.AddChild(label);
+        _here!.Label = label;
+        label.Position = Grid.ToLocal(Grid.CellToWorld(VillageCell)) + new Vector3(0f, 14f, 0f);
     }
 
     /// <summary>Le point est-il hors des maisons du village et des mâts des lampadaires ?</summary>
     private bool ClearOfBuildings(Vector3 point)
         => _obstacles.All(o => new Vector2(point.X, point.Z).DistanceTo(o.Center) > o.Radius)
-            && (_hamlet is null || !_hamlet.Holds(point) || _hamlet.IsClear(point));
+            && _settlements.All(s => s.Hamlet is not { } hamlet || !hamlet.Holds(point) || hamlet.IsClear(point));
 
     // ───────────────────────────── Visite ─────────────────────────────
 
@@ -253,7 +254,7 @@ public partial class WorldController : IVillageHost
     private void GoToVillage()
     {
         _enteringVillage = true;
-        WalkTo(_hamlet!.GatePosition, EnterHamlet);
+        WalkTo(Hamlet!.GatePosition, EnterHamlet);
     }
 
     private void OpenVillage()
@@ -305,6 +306,7 @@ public partial class WorldController : IVillageHost
 
         string quests = string.Join(", ", _guild.ActiveQuests.OrderByDescending(q => q.Urgent).Select(q => _guild.IsUnsigned(q.Id) ? $"{q.Title} (à valider au comptoir)" : $"{q.Title} {_guild.Progress(q, _inventory)}/{_guild.CountOf(q)}"));
         return $"{Coins.Text(_purse.Copper).ToUpperInvariant()}   ·   RANG {_guild.Rank}" + (quests.Length > 0 ? $"\nQUÊTES : {quests}" : string.Empty)
+            + (ActiveMeal is { } meal ? $"\nREPAS : {meal.Name}" : string.Empty)
             + (_hunt is not null ? $"\nCHASSE EN GROUPE : {HuntText()}" : string.Empty);
     }
 }

@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/patronne.glb" id="patronne_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="ScheduleEntryResource"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="DialogueLineResource"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/mug.glb" id="mug_glb"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("patronne_glb")
+Scale = 0.68
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Bar_Wipe"
+WalkAnimation = "Gait_Stroll"
+WalkPace = 1.26
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 0
+Activity = "tient La Lampe Basse d’une main ferme"
+Place = "tavern"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("DialogueLineResource")
+Text = "Chez moi, on s’essuie les bottes. Pas pour la propreté. Pour le minerai : je le récupère."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("DialogueLineResource")
+Text = "J’ai enterré trois patrons de mine et un mari. Le mari, c’était une erreur. Il allait très bien, on l’a ressorti."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("DialogueLineResource")
+Text = "Si tu dois te battre, bats-toi près de la porte. La table du fond est neuve."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("DialogueLineResource")
+Text = "Tu dors ici ? Alors écoute : si la cloche sonne deux coups, tu te rendors. Trois coups, tu cours."
+MinRank = 0
+MaxRank = 99
+When = 1
+
+[resource]
+script = ExtResource("script")
+Id = "gerda"
+Name = "Gerda"
+Role = "Patronne de la taverne"
+ServiceLabel = "LOUER UNE CHAMBRE"
+ServiceTab = 2
+Post = "bar"
+Visual = SubResource("visual")
+Carried = ExtResource("mug_glb")
+CarriedAt = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0.045, 1.5, 0.37)
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4")]

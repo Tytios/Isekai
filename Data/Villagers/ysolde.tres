@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/mineuse.glb" id="mineuse_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="ScheduleEntryResource"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="DialogueLineResource"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("mineuse_glb")
+Scale = 0.7
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Crossed")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 6
+Activity = "vérifie les mèches"
+Place = "shed"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 10
+Activity = "est au fond"
+Place = "mine"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 18
+Activity = "se lave les mains, longtemps"
+Place = "well"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 20
+Activity = "regarde le ciel"
+Place = "square"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 23
+Activity = "dort"
+Place = "home"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("DialogueLineResource")
+Text = "C’est moi qui fais sauter la roche. J’ai encore mes dix doigts. Les gens comptent toujours."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("DialogueLineResource")
+Text = "Une mèche courte, c’est pour les pressés. Je n’ai jamais connu de vieux pressé."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("DialogueLineResource")
+Text = "En bas, on parle peu. Ça use l’air, et ça use les gens."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("script")
+Id = "ysolde"
+Name = "Ysolde"
+Role = "Boute-feu"
+ServiceLabel = ""
+ServiceTab = 0
+Post = ""
+Visual = SubResource("visual")
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]

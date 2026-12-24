@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Cards/fist_jab.tres" id="fist_jab_tres"]
+[ext_resource type="Resource" path="res://Data/Cards/fist_hook.tres" id="fist_hook_tres"]
+[ext_resource type="Resource" path="res://Data/Cards/fist_kick.tres" id="fist_kick_tres"]
+[ext_resource type="Resource" path="res://Data/Cards/fist_guard.tres" id="fist_guard_tres"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/bucheron.tres" id="bucheron_tres"]
+
+[resource]
+script = ExtResource("script")
+Id = "brawler"
+Name = "Adversaire"
+PluralName = "Adversaires"
+Lore = "Un client de taverne. Demain, il ne se souviendra de rien."
+Level = 1
+MaxHp = 15
+DecisionPoints = 7
+Deck = [ExtResource("fist_jab_tres"), ExtResource("fist_jab_tres"), ExtResource("fist_kick_tres"), ExtResource("fist_hook_tres"), ExtResource("fist_guard_tres")]
+SeeksContact = true
+Visual = ExtResource("bucheron_tres")

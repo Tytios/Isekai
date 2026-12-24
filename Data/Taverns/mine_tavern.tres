@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="TavernResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/TavernResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Taverns/Meals/miner_broth.tres" id="miner_broth_tres"]
+[ext_resource type="Resource" path="res://Data/Taverns/Meals/smoked_ham.tres" id="smoked_ham_tres"]
+[ext_resource type="Resource" path="res://Data/Taverns/Meals/pepper_beans.tres" id="pepper_beans_tres"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Tavern.tscn" id="Tavern_tscn"]
+[ext_resource type="AudioStream" path="res://Assets/Music/lute_teller.ogg" id="lute_teller_ogg"]
+[ext_resource type="AudioStream" path="res://Assets/Music/tavern_feast.ogg" id="tavern_feast_ogg"]
+[ext_resource type="AudioStream" path="res://Assets/Music/lute_suonatore.ogg" id="lute_suonatore_ogg"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineur.tres" id="mineur_tres"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineuse.tres" id="mineuse_tres"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineur_roux.tres" id="mineur_roux_tres"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineuse_brune.tres" id="mineuse_brune_tres"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/ancien.tres" id="ancien_tres"]
+
+[resource]
+script = ExtResource("script")
+Name = "La Lampe Basse"
+Welcome = "Plafond bas, lampes basses, voix basses. On boit ici ce qu’on a sué en bas."
+DecorSeed = 23
+Meals = [ExtResource("miner_broth_tres"), ExtResource("smoked_ham_tres"), ExtResource("pepper_beans_tres")]
+Room = ExtResource("Tavern_tscn")
+Repertoire = Array[AudioStream]([ExtResource("lute_teller_ogg"), ExtResource("tavern_feast_ogg"), ExtResource("lute_suonatore_ogg")])
+Locals = [ExtResource("mineur_tres"), ExtResource("mineuse_tres"), ExtResource("mineur_roux_tres"), ExtResource("mineuse_brune_tres"), ExtResource("ancien_tres")]

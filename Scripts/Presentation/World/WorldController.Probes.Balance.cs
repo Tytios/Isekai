@@ -1,0 +1,105 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Isekai.Core;
+using Isekai.Data;
+using Isekai.Simulation.AI;
+using Isekai.Simulation.Cards;
+using Isekai.Simulation.Combat;
+using Isekai.Simulation.Common;
+using Isekai.Simulation.Hex;
+using Isekai.Simulation.World;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>
+/// « --balance » : mesure les combats du début de partie avec les vraies données, sans affichage. Chaque
+/// rencontre est jouée des dizaines de fois par l'IA des deux côtés.
+/// </summary>
+/// <remarks>
+/// L'IA ne pare pas, ne prépare pas ses combinaisons et ne fuit pas : un joueur attentif fait mieux. Ces
+/// chiffres servent à comparer des rencontres entre elles, pas à prédire le score d'un joueur.
+/// </remarks>
+public partial class WorldController
+{
+    private const int BalanceFights = 60;
+
+    private sealed record Tally(int Won, double HpLeft, double Rounds);
+
+    private void MeasureBalance()
+    {
+        // « --balance=alpha » ou « --balance=foes » : une moitié seulement, pour lancer les deux de front.
+        string only = OS.GetCmdlineUserArgs().First(a => a.StartsWith("--balance", System.StringComparison.Ordinal))["--balance".Length..].TrimStart('=');
+        string[][] foes = only == "alpha" ? System.Array.Empty<string[]>() : new[]
+        {
+            new[] { "goblin_raider" }, new[] { "goblin_archer" }, new[] { "goblin_raider", "goblin_raider" }, new[] { "goblin_raider", "goblin_archer" },
+            new[] { "iron_fang_wolf" }, new[] { "goblin_shaman", "goblin_raider", "goblin_raider" }, new[] { "iron_fang_wolf", "iron_fang_wolf" }, new[] { "blade_claw_stalker" }, new[] { "shadow_hound" }, new[] { "hobgoblin" },
+        };
+        foreach (string[] group in foes)
+        {
+            GD.Print($"[Mesure] {string.Join(" + ", group),-48}" + string.Join("", new[] { 2, 3, 4, 5, 6 }.Select(level => Cell(level, group.Select(id => (Species.First(s => s.Id == id), 0, 1f)).ToList(), 0))));
+        }
+
+        foreach (string[] group in foes.Take(5))
+        {
+            GD.Print($"[Mesure] {"Harsh " + string.Join(" + ", group),-48}" + string.Join("", new[] { 2, 3, 4, 5, 6 }.Select(level => Cell(level, group.Select(id => (Species.First(s => s.Id == id), 0, 1f)).ToList(), Difficulty.Harsh.MonsterPower()))));
+        }
+
+        foreach (Difficulty difficulty in only == "foes" ? System.Array.Empty<Difficulty>() : System.Enum.GetValues<Difficulty>())
+        {
+            foreach (string id in new[] { "goblin_raider", "goblin_archer", "iron_fang_wolf", "blade_claw_stalker" })
+            {
+                GD.Print($"[Mesure] {difficulty,-8} alpha {id,-34}" + string.Join("", new[] { 2, 3, 4, 5, 6 }.Select(level =>
+                {
+                    MonsterResource species = Species.First(s => s.Id == id);
+                    int alpha = RuinVisit.AlphaLevel(difficulty, level, 1);
+                    return species.Level > level ? "        —        " : Cell(level, GuardianPack(species, alpha, difficulty), difficulty.MonsterPower());
+                })));
+            }
+        }
+
+        Game.Instance.Quit(0);
+        string Cell(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power)
+        {
+            Tally tally = Fight(level, pack, power);
+            return $"  n{level} {tally.Won * 100 / BalanceFights,3}% {tally.HpLeft,3:0}PV {tally.Rounds,2:0}t";
+        }
+    }
+
+    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power)
+    {
+        int won = 0;
+        double hp = 0;
+        double rounds = 0;
+        var cards = Hero.Weapons[0].Cards.Take(_progress.Rules.DeckSlots(level)).Select(c => c.ToDefinition()).ToList();
+        int maxHp = MaxHeroHp + ((level - _progress.Level) * _progress.Rules.HpPerLevel);
+        for (int seed = 0; seed < BalanceFights; seed++)
+        {
+            var random = new SeededRandom((seed * 7919) + 13);
+            int radius = Rules.ArenaRadius;
+            (HexCoord heroStart, HexCoord foeStart) = CombatArenaGenerator.StartCells(HexDirection.East, 2, radius);
+            List<HexCoord> starts = CombatArenaGenerator.GroupCells(foeStart, heroStart, pack.Count, radius);
+            var hero = new Combatant(0, "Héros", "hero", Team.Players, level, maxHp, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(level) + HeroStats.DecisionPoints, heroStart, cards, random, new AiProfile())
+            {
+                Power = HeroStats.Power, WeaponPower = Held.Sum(w => w.Power), Armor = HeroStats.Armor, CritChance = Held.Sum(w => w.CritChance), Mana = 0,
+            };
+            var foes = pack.Select((p, i) => new Combatant(i + 1, p.Data.Name, p.Data.Id, Team.Monsters, p.Data.Level + p.Bonus, (int)(Veterans.ScaledHp(p.Data.MaxHp, p.Bonus) * p.Toughness), p.Data.DecisionPoints, starts[i], p.Data.Deck.Select(c => c.ToDefinition()).ToList(), random, p.Data.ToAiProfile() with { FleeHealthRatio = 0f })
+            {
+                Power = power, Armor = p.Data.Armor, CritChance = p.Data.CritChance,
+            }).ToList();
+            HexMap arena = CombatArenaGenerator.Generate(_map[_heroCell], new List<HexCell?>(), radius, radius, seed, starts.Prepend(heroStart).ToList()).Extract(HexCoord.Zero, radius);
+            var session = new CombatSession(arena, foes.Prepend(hero), Rules.ToRules(), random);
+            session.Start();
+            for (int turn = 0; turn < 400 && !session.IsOver && session.Current is { } current; turn++)
+            {
+                MonsterBrain.PlayTurn(session, current);
+            }
+
+            won += session.Outcome == CombatOutcome.Victory ? 1 : 0;
+            hp += System.Math.Max(0, hero.Hp);
+            rounds += session.Round;
+        }
+
+        return new Tally(won, hp / BalanceFights, rounds / BalanceFights);
+    }
+}

@@ -137,6 +137,11 @@ public partial class HallCrowd
     {
         // Les images lentes du chargement ne font pas sauter le début d'une scène.
         _talkTime += Math.Min(delta, 0.1);
+        if (Held && _fight is { } waiting)
+        {
+            waiting.StartedAt += Math.Min(delta, 0.1);
+        }
+
         BrawlFrame();
         if (Forced is { } forced && _talkTime >= 2 + forced.FreezeAt)
         {

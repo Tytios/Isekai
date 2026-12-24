@@ -258,6 +258,7 @@ public partial class HallCrowd
                     Say(keeper, lines?.Keeper);
                 }
 
+                FightOver?.Invoke(TavernBrawl.Winner(fight.Beats));
                 break;
             case BrawlMove.Calm:
                 fight.Watched = false;

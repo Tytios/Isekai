@@ -35,7 +35,7 @@ public partial class WorldController
     private float _calmFov;
 
     /// <summary>Vitesse du héros à cet instant (fatigue, sprint).</summary>
-    private float HeroSpeed => WalkSpeed * _stamina.WalkSpeedMultiplier * (1f + (_outfit.Stats.Speed / 100f)) * (_sprinting ? _breath.Rules.SpeedMultiplier : 1f);
+    private float HeroSpeed => WalkSpeed * _stamina.WalkSpeedMultiplier * (1f + (HeroStats.Speed / 100f)) * (_sprinting ? _breath.Rules.SpeedMultiplier : 1f);
 
     private HeroPace Pace => !HeroMoving ? HeroPace.Still : _sprinting ? HeroPace.Sprinting : HeroPace.Walking;
 
@@ -50,7 +50,7 @@ public partial class WorldController
             RefreshExplorationHud();
         }
 
-        _hamlet?.Walker.SetWalkSpeed(HeroSpeed);
+        Hamlet?.Walker.SetWalkSpeed(HeroSpeed);
         Hud.UpdateBreath(_breath.Level, _breath.Winded, free);
         _calmFov = _calmFov > 0f ? _calmFov : Camera.Fov;
         Camera.Fov = Mathf.Lerp(Camera.Fov, _calmFov + (_sprinting ? 7f : 0f), 1f - Mathf.Exp(-5f * delta));

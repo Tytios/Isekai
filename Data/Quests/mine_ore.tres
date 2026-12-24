@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/iron_ore.tres" id="iron_ore_tres"]
+
+[resource]
+script = ExtResource("script")
+Id = "mine_ore"
+Title = "Compléter le wagonnet"
+Description = "Il manque six minerais pour finir la charge. Le convoi part avec ou sans. Il préfère avec."
+Author = "Garrun"
+Hand = 2
+Kind = 1
+Item = ExtResource("iron_ore_tres")
+Count = 6
+MinRank = 1
+RewardGold = 34
+RewardXp = 60
+RankPoints = 26
+RenewSeconds = 660.0
+Advice = "Les affleurements sont dans les collines. Creusez le dos au rocher, jamais au vide. Et rentrez avant que le bras ne tremble."
+Thanks = "La charge est complète. Le convoi est parti. Vous pouvez poser votre sac, maintenant."

@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="TownTalkResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/TownTalkResource.cs" id="script"]
+[ext_resource type="Script" path="res://Scripts/Data/DeedLinesResource.cs" id="DeedLinesResource"]
+
+[sub_resource type="Resource" id="dQuestDone"]
+script = ExtResource("DeedLinesResource")
+Kind = 0
+Lines = PackedStringArray("« {sujet} », c’est toi qui l’as réglé, {quand} ? Le papier n’est plus au tableau. Ça fait du bien, un trou dans ce tableau.", "On m’a dit que « {sujet} », c’était fini. Moi j’aurais parié contre. Je suis content d’avoir perdu.", "{quand}, tu as rendu « {sujet} ». Les gens commencent à retenir ta tête. Tiens-la propre.")
+
+[sub_resource type="Resource" id="dQuestDropped"]
+script = ExtResource("DeedLinesResource")
+Kind = 1
+Lines = PackedStringArray("« {sujet} »… Tu l’as laissé tomber, {quand}. Quelqu’un d’autre l’a repris. Il n’est pas encore rentré.", "Il paraît que tu as rendu « {sujet} » sans l’avoir fait. Ce n’est pas une honte. C’est juste quelqu’un qui attend encore.", "Pour « {sujet} », je ne dis rien. Tu vois, je ne dis rien.")
+
+[sub_resource type="Resource" id="dRuinSearched"]
+script = ExtResource("DeedLinesResource")
+Kind = 2
+Lines = PackedStringArray("Tu es entré dans les ruines, {quand}. Et tu en es ressorti. C’est surtout la deuxième partie qui m’intéresse.", "Fouiller {sujet}… Ma grand-mère disait que les pierres comptent les gens. Elle disait ça de tout, remarque.", "{quand}, on a vu de la lumière du côté des ruines. C’était toi ? Tant mieux. J’avais commencé à barricader.")
+
+[sub_resource type="Resource" id="dFirstVisit"]
+script = ExtResource("DeedLinesResource")
+Kind = 3
+Lines = PackedStringArray("{sujet}, tu y es allé {quand} ? Alors ? Ils sont comme on dit ? On dit beaucoup de choses.", "On ne fait pas souvent la route jusqu’à {sujet}. Tes bottes en parlent encore.")
+
+[sub_resource type="Resource" id="dWonBrawl"]
+script = ExtResource("DeedLinesResource")
+Kind = 4
+Lines = PackedStringArray("{quand}, à la taverne… Je n’y étais pas. J’ai seulement entendu la version où tu es deux fois plus grand.", "Joli crochet, {quand}. Le tabouret ne s’en est pas remis.", "On raconte que tu as gagné une bagarre. On raconte aussi que tu t’es excusé après. J’aime bien la fin.")
+
+[sub_resource type="Resource" id="dFell"]
+script = ExtResource("DeedLinesResource")
+Kind = 5
+Lines = PackedStringArray("« {sujet} », {quand}. Ça a failli t’avoir. Tu marches encore de travers. Assieds-toi, si tu veux.", "On t’a ramené sur une planche, {quand}. J’ai tenu la porte. Ne me fais pas la tenir deux fois.", "{sujet}… Il y en a de plus vieux que toi qui changent de chemin. Ce n’est pas interdit.")
+
+[sub_resource type="Resource" id="dHelpedParty"]
+script = ExtResource("DeedLinesResource")
+Kind = 6
+Lines = PackedStringArray("{sujet} racontent que tu les as pansés, {quand}. Ils en parlent à tout le monde. C’est gênant, tu verras.", "Un bandage, ça ne coûte pas cher. S’arrêter, si. {sujet} s’en souviendront.")
+
+[sub_resource type="Resource" id="dSlewAlpha"]
+script = ExtResource("DeedLinesResource")
+Kind = 7
+Lines = PackedStringArray("{sujet}. {quand}. Toi. Je répète pour être sûr d’avoir bien compris.", "« {sujet} » : depuis que c’est tombé, les petits jouent à être toi. Il y en a un qui fait la bête. Il pleure beaucoup.", "« {sujet} » : plus un bruit. J’ai mis deux nuits à comprendre ce qui manquait.")
+
+[sub_resource type="Resource" id="dSlewVeteran"]
+script = ExtResource("DeedLinesResource")
+Kind = 8
+Lines = PackedStringArray("« {sujet} ». Ça avait déjà mangé du monde. Ça ne mangera plus. Merci, pour ceux d’avant.", "Celui que tu as eu {quand}, {sujet}… il avait un nom parce qu’il l’avait mérité. Toi aussi, maintenant.")
+
+[sub_resource type="Resource" id="dSlewBoss"]
+script = ExtResource("DeedLinesResource")
+Kind = 9
+Lines = PackedStringArray("{sujet}. J’ai arrêté le balai quand on me l’a dit. Je ne l’ai pas repris depuis.", "« {sujet} ». Abattu. Par toi, {quand}. Tu te rends compte, au moins ? Non. Ça se voit. C’est mieux comme ça.", "« {sujet} » : on va en parler pendant dix ans. Va dormir avant que ça commence.")
+
+[resource]
+script = ExtResource("script")
+Ruin = PackedStringArray("« Les vieilles pierres, {lieu}. Personne n’y est entré depuis longtemps. Enfin, personne n’en est ressorti pour le dire. »", "« Il y a des ruines, {lieu}. Mon cousin y a laissé son chapeau. Il n’est pas allé le chercher. »", "« {lieu}, sous les ronces : des murs. Et derrière, quelque chose qui brille quand le soleil est bas. »")
+Monster = PackedStringArray("« {nom}, qu’on l’appelle. {lieu}. Niveau {niveau}, d’après la guilde. D’après moi, plus. »", "« Si tu vas {lieu}, regarde les arbres. {nom} s’y gratte. Plus haut que ta tête. »", "« {nom} rôde {lieu}. On a changé de chemin. Le chemin est plus long, mais on arrive. »")
+Party = PackedStringArray("« {nom} ne sont pas rentrés. On les a vus {lieu}, assis par terre. Assis, c’est mauvais signe. »", "« Tu as un bandage ? {nom}, {lieu}. Ils disaient que ça allait. Ils le disaient trop. »")
+News = PackedStringArray("« {nouvelle} Je le tiens d’un marchand, alors enlève la moitié. »", "« Tu n’es pas au courant ? {nouvelle} »", "« {nouvelle} Voilà. Maintenant tu en sais autant que moi, et j’ai soif. »")
+Nothing = PackedStringArray("« Rien de neuf. Garde tes pièces, va. On ne vend pas du vent. »", "« On t’a déjà tout dit. Reviens quand il se sera passé quelque chose. »")
+Deeds = [SubResource("dQuestDone"), SubResource("dQuestDropped"), SubResource("dRuinSearched"), SubResource("dFirstVisit"), SubResource("dWonBrawl"), SubResource("dFell"), SubResource("dHelpedParty"), SubResource("dSlewAlpha"), SubResource("dSlewVeteran"), SubResource("dSlewBoss")]
+Verses = PackedStringArray("♪ {sujet} avait des dents, il n’a plus que des regrets… ♪", "♪ Et le petit est revenu, {sujet} n’est pas revenu… ♪", "♪ Versez pour {sujet}, qui dort sous la fougère… ♪", "♪ Il était grand, il était laid, {sujet} qu’on l’appelait… ♪")
+Ballads = PackedStringArray("« {sujet} tenait la vallée, et la vallée se taisait.
+Un gamin prit le sentier que personne ne prenait.
+On a compté jusqu’à vingt, on a compté jusqu’à cent…
+C’est le gamin qui revint. Il avait froid. Il avait du sang.
+Versez-lui quelque chose de chaud. Le reste, je l’inventerai. »", "« On m’a demandé un héros, haut comme une porte, avec une cape.
+Je n’ai que celui-là. Il a de la boue jusqu’aux genoux.
+Mais {sujet} avait la force, et la nuit, et le nombre,
+et c’est {sujet} qu’on enterre. Alors la boue, je la laisse. »")

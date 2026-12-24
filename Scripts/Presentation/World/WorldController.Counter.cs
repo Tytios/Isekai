@@ -78,7 +78,7 @@ public partial class WorldController
             _guild.Accept(id, _inventory, PlaySeconds, signed: false);
         }
 
-        OpenCounter(_villagers.First(v => v.Data.Post == "desk"));
+        OpenCounter(Villagers.First(v => v.Data.Post == "desk"));
     }
 
     private string Greeting()
@@ -156,7 +156,7 @@ public partial class WorldController
 
     /// <summary>Le conseil écrit avec la quête, ou un conseil général pour les annonces nées en cours de partie.</summary>
     private string AdviceFor(QuestDefinition quest)
-        => Village?.Quests.FirstOrDefault(q => q.Id == quest.Id) is { Advice.Length: > 0 } source ? $"« {source.Advice} »"
+        => QuestSource(quest.Id) is { Advice.Length: > 0 } source ? $"« {source.Advice} »"
             : Say((quest.Kind == QuestKind.Hunt ? Village?.Counter?.HuntAdvice : Village?.Counter?.GatherAdvice) ?? System.Array.Empty<string>());
 
     private void AskWithdrawal(Villager clerk)
@@ -189,11 +189,12 @@ public partial class WorldController
 
         if (begun)
         {
+            RememberDeed(DeedKind.QuestDropped, _guild.Quests.FirstOrDefault(q => q.Id == questId)?.Title ?? "cette quête");
             // Une quête commencée puis laissée garde un mot sur son papier ; un papier jamais validé, non.
             _fates.Mark(questId, QuestFate.GivenUp, _boardRandom.Next(0, 100000));
         }
 
-        _board.Return(questId, _guild);
+        OwnerOf(questId)?.Board.Return(questId, _guild);
         RefreshBoard();
         AfterCounter();
     }
@@ -223,8 +224,9 @@ public partial class WorldController
         // La prime relevée par les échecs des autres revient à celui qui réussit.
         reward = reward with { Gold = reward.Gold + _fates.GoldFor(quest) - quest.RewardGold };
         _fates.Clear(questId);
-        _board.Forget(questId);
+        OwnerOf(questId)?.Board.Forget(questId);
         _questsDone++;
+        RememberDeed(DeedKind.QuestDone, quest.Title);
         _purse.Earn(reward.Gold);
         ProgressReport report = _progress.Apply(new CombatRewards(reward.Xp, new Dictionary<string, CardReward>()));
         // Les PV gagnés avec un niveau s'ajoutent aussi aux PV actuels, comme après un combat.
@@ -232,7 +234,7 @@ public partial class WorldController
         Log.Info(LogCategory, $"Quête rendue : {questId} (+{reward.Gold} cuivre, +{reward.Xp} XP, +{reward.RankPoints} pts).");
 
         var lines = new List<string>();
-        if (Village!.Quests.FirstOrDefault(q => q.Id == questId) is { Thanks.Length: > 0 } source)
+        if (QuestSource(questId) is { Thanks.Length: > 0 } source)
         {
             lines.Add($"{source.Author} : « {source.Thanks} »");
         }

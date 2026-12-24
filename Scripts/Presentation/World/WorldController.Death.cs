@@ -85,16 +85,16 @@ public partial class WorldController
         }
 
         bool onTheSpot = terms.Place == ReturnPlace.Healer;
-        _heroCell = onTheSpot || Village is null ? (onTheSpot ? fallenAt : HexCoord.Zero) : _village;
+        _heroCell = onTheSpot || Village is null ? (onTheSpot ? fallenAt : HexCoord.Zero) : VillageCell;
         RefreshChunks();
         Vector3 at = Grid.CellToWorld(_heroCell);
-        if (!onTheSpot && _hamlet is not null)
+        if (!onTheSpot && Hamlet is not null)
         {
             at = terms.Place switch
             {
-                ReturnPlace.Inn when _tavern is not null => _hamlet.PlacePosition("tavern_door", 0),
-                ReturnPlace.Inn or ReturnPlace.Guild => _hamlet.PlacePosition("hall_door", 0),
-                _ => _hamlet.PlacePosition("market", 0),
+                ReturnPlace.Inn when Tavern is not null => Hamlet.PlacePosition("tavern_door", 0),
+                ReturnPlace.Inn or ReturnPlace.Guild => Hamlet.PlacePosition("hall_door", 0),
+                _ => Hamlet.PlacePosition("market", 0),
             };
         }
 
@@ -106,7 +106,7 @@ public partial class WorldController
         RefreshFog(force: true);
         if (terms.Place is ReturnPlace.Inn or ReturnPlace.Guild)
         {
-            EnterRoom(terms.Place == ReturnPlace.Inn ? _tavern ?? _hall : _hall);
+            EnterRoom(terms.Place == ReturnPlace.Inn ? Tavern ?? Hall : Hall);
         }
 
         RefreshExplorationHud();

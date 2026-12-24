@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Cards/fist_jab.tres" id="fist_jab_tres"]
+[ext_resource type="Resource" path="res://Data/Cards/fist_hook.tres" id="fist_hook_tres"]
+[ext_resource type="Resource" path="res://Data/Cards/fist_kick.tres" id="fist_kick_tres"]
+[ext_resource type="Resource" path="res://Data/Cards/fist_guard.tres" id="fist_guard_tres"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/leather_gloves.png" id="leather_gloves_png"]
+
+[resource]
+script = ExtResource("script")
+Id = "fists"
+Name = "Poings nus"
+Description = "Toujours sur soi. Gratuits. Remboursés par personne."
+Family = "fists"
+Icon = ExtResource("leather_gloves_png")
+Cards = [ExtResource("fist_jab_tres"), ExtResource("fist_jab_tres"), ExtResource("fist_hook_tres"), ExtResource("fist_kick_tres"), ExtResource("fist_guard_tres"), ExtResource("fist_guard_tres")]

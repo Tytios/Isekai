@@ -79,7 +79,7 @@ public partial class WorldController
     private void OpenRequests()
     {
         StopWalking();
-        _requestsMenu.Open(_hall?.Board.Press, _career.Title, ReadRequests, AnswerRequest, LeaveHunt);
+        _requestsMenu.Open(Hall?.Board.Press, _career.Title, ReadRequests, AnswerRequest, LeaveHunt);
     }
 
     private IReadOnlyList<GroupRequestEntry> ReadRequests()
@@ -105,7 +105,7 @@ public partial class WorldController
 
     private PaperText RequestPaper(PartyRequest request)
     {
-        QuestNotesResource? notes = _hall?.Board.Notes;
+        QuestNotesResource? notes = Hall?.Board.Notes;
         return new PaperText(
             request.Id,
             $"{Career.Name(request.Role)} demandé",
@@ -152,9 +152,9 @@ public partial class WorldController
     private HexCoord HuntSpot(PartyRequest request)
     {
         Vector2 way = Vector2.Right.Rotated(Mathf.DegToRad(request.Bearing));
-        HexCoord aim = Grid.WorldToCell(Grid.CellToWorld(_village) + (new Vector3(way.X, 0f, way.Y) * request.Distance * (Grid.CellToWorld(HexCoord.Zero) - Grid.CellToWorld(HexCoord.Zero.Neighbors().First())).Length()));
+        HexCoord aim = Grid.WorldToCell(Grid.CellToWorld(VillageCell) + (new Vector3(way.X, 0f, way.Y) * request.Distance * (Grid.CellToWorld(HexCoord.Zero) - Grid.CellToWorld(HexCoord.Zero.Neighbors().First())).Length()));
         return HexCoord.Range(aim, 5)
-            .Where(c => _world.CellAt(c).IsWalkable && !InCampZone(c) && c.DistanceTo(_village) > 4 && !_ruins.Contains(c))
+            .Where(c => _world.CellAt(c).IsWalkable && !InCampZone(c) && c.DistanceTo(VillageCell) > 4 && !_ruins.Contains(c))
             .OrderBy(c => c.DistanceTo(aim)).ThenBy(c => c.Q).ThenBy(c => c.R)
             .DefaultIfEmpty(aim)
             .First();
@@ -198,8 +198,8 @@ public partial class WorldController
             }
         }
 
-        HexCoord start = InHamlet ? _village : _heroCell;
-        SpawnParty(new AdventurerPartyResource { Name = _hall?.Board.Notes.GroupName(hunt.Request.Seed) ?? "Ton groupe", Members = members, Start = new Vector2I(start.Q, start.R) });
+        HexCoord start = InHamlet ? VillageCell : _heroCell;
+        SpawnParty(new AdventurerPartyResource { Name = Hall?.Board.Notes.GroupName(hunt.Request.Seed) ?? "Ton groupe", Members = members, Start = new Vector2I(start.Q, start.R) });
         _huntParty = _parties.LastOrDefault();
         if (_huntParty is not null)
         {

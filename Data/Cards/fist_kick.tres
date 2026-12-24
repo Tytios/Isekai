@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="script"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="DamageEffectResource"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/stag_kick.png" id="stag_kick_png"]
+
+[sub_resource type="Resource" id="f0"]
+script = ExtResource("DamageEffectResource")
+Amount = 4
+
+[resource]
+script = ExtResource("script")
+Id = "fist_kick"
+Name = "Coup de pied"
+Description = "Pas très élégant. Le tabouret non plus.
+{dmg} dégâts."
+Kind = 0
+Family = "fists"
+Targeting = 0
+Cost = 4
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+Effects = [SubResource("f0")]
+AnimationName = "Melee_Unarmed_Attack_Kick"
+Strike = 1
+Illustration = ExtResource("stag_kick_png")

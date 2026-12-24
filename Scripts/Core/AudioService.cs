@@ -96,6 +96,8 @@ public sealed class AudioService : IGameService
         [Sfx.MugDown] = ("mug_down", -17f),
         [Sfx.Laugh] = ("laugh", -12f),
         [Sfx.Applause] = ("applause", -8f),
+        [Sfx.DiceShake] = ("dice_shake", -8f),
+        [Sfx.DiceThrow] = ("dice_throw", -6f),
     };
 
     private static readonly Dictionary<MusicMood, string> Tracks = new()

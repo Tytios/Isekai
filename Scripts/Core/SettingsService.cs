@@ -1,5 +1,6 @@
 using Godot;
 using Isekai.Simulation.Controls;
+using Isekai.Simulation.World;
 
 namespace Isekai.Core;
 
@@ -49,6 +50,15 @@ public sealed class SettingsService : IGameService
     /// <summary>Le héros se déplace aussi avec les touches (sinon : à la souris seulement).</summary>
     public bool KeyboardMovement { get; private set; } = true;
 
+    /// <summary>Difficulté du monde. À plusieurs, c'est celle de l'hôte.</summary>
+    public Difficulty Difficulty { get; private set; } = Difficulty.Normal;
+
+    public void SetDifficulty(Difficulty difficulty)
+    {
+        Difficulty = difficulty;
+        Save();
+    }
+
     public void Initialize()
     {
         var file = new ConfigFile();
@@ -64,6 +74,7 @@ public sealed class SettingsService : IGameService
             Finishers = (bool)file.GetValue(Section, "finishers", Finishers);
             WideReactionWindows = (bool)file.GetValue(Section, "wide_reaction_windows", WideReactionWindows);
             AutoReactions = (bool)file.GetValue(Section, "auto_reactions", AutoReactions);
+            Difficulty = (Difficulty)Mathf.Clamp((int)file.GetValue(Section, "difficulty", (int)Difficulty), 0, 2);
             KeyboardMovement = (bool)file.GetValue(Section, "keyboard_movement", KeyboardMovement);
             InputActions.Layout = (KeyboardLayout)Mathf.Clamp((int)file.GetValue(Section, "keyboard_layout", 0), 0, 2);
             foreach ((string action, _, _) in InputActions.Rebindable)
@@ -229,6 +240,7 @@ public sealed class SettingsService : IGameService
         file.SetValue(Section, "wide_reaction_windows", WideReactionWindows);
         file.SetValue(Section, "auto_reactions", AutoReactions);
         file.SetValue(Section, "keyboard_movement", KeyboardMovement);
+        file.SetValue(Section, "difficulty", (int)Difficulty);
         file.SetValue(Section, "keyboard_layout", (int)InputActions.Layout);
         foreach ((string action, _, _) in InputActions.Rebindable)
         {

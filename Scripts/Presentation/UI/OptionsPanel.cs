@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using Isekai.Core;
 using Isekai.Simulation.Controls;
+using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.UI;
 
@@ -113,6 +114,14 @@ public partial class OptionsPanel : VBoxContainer
         AddSwitch(box, "RALENTI SUR LE COUP FATAL", settings.Finishers, settings.SetFinishers);
         AddSwitch(box, "TREMBLEMENTS DE L'ÉCRAN", settings.ScreenShake > 0f, on => settings.SetScreenShake(on ? 1f : 0f));
         box.AddChild(new SectionTitle("COMBAT"));
+        Button difficulty = null!;
+        difficulty = AddButton(box, DifficultyText(settings.Difficulty), () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            settings.SetDifficulty((Difficulty)(((int)settings.Difficulty + 1) % 3));
+            difficulty.Text = DifficultyText(settings.Difficulty);
+        });
+        difficulty.TooltipText = "Force des coups des monstres, score à battre dans les ruines, niveau des alphas qui les gardent. Se change à tout moment.";
         _fast = AddSwitch(box, "COMBAT RAPIDE", settings.FastCombat, settings.SetFastCombat);
         AddSwitch(box, "PARADE : FENÊTRES LARGES", settings.WideReactionWindows, settings.SetWideReactionWindows);
         AddSwitch(box, "PARADE AUTOMATIQUE (JAMAIS PARFAITE)", settings.AutoReactions, settings.SetAutoReactions);
@@ -124,6 +133,13 @@ public partial class OptionsPanel : VBoxContainer
         AddButton(box, "RETOUR", Back);
         return box;
     }
+
+    private static string DifficultyText(Difficulty difficulty) => "DIFFICULTÉ : " + difficulty switch
+    {
+        Difficulty.Gentle => "PAISIBLE",
+        Difficulty.Harsh => "RUDE",
+        _ => "NORMALE",
+    };
 
     private VBoxContainer BuildKeys()
     {

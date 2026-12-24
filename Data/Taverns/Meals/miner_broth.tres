@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "miner_broth"
+Name = "Bouillon de fond"
+Description = "Il mijote depuis l’ouverture de la galerie. On rajoute. On ne vide jamais."
+Price = 6
+MaxHp = 4
+Fatigue = 0.9

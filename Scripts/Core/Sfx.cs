@@ -66,6 +66,8 @@ public enum Sfx
     MugDown,
     Laugh,
     Applause,
+    DiceShake,
+    DiceThrow,
 }
 
 /// <summary>Ce qui frappe : décide du bruit du geste et de celui de l'impact.</summary>

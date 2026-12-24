@@ -145,6 +145,7 @@ Format de crédit pour Kevin MacLeod (CC BY 4.0) :
 |---|---|---|---|---|---|
 | Interface Sounds 1.0 | Kenney (www.kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 (vérifiée sur la page et dans `License.txt`, 10/12/2026) | `Assets/Sfx/Kenney_InterfaceSounds/` (100 sons .ogg) | Facultatif (souhaité par Kenney) |
 | RPG Sound Effects (50) | Kenney | https://opengameart.org/content/50-rpg-sound-effects | CC0 1.0 (page, 23/12/2026) | extraits découpés dans `Assets/Sfx/Field/` | Facultatif |
+| Casino Audio (dés) | Kenney | https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips | CC0 1.0 (page, 24/12/2026) | lancers de dés `dice_*.ogg` dans `Assets/Sfx/Field/` | Facultatif |
 | 100 CC0 SFX | rubberduck | https://opengameart.org/content/100-cc0-sfx | CC0 1.0 (page, 23/12/2026) | extraits découpés dans `Assets/Sfx/Field/` | Facultatif |
 | Man hurt sounds | Aharabada | https://opengameart.org/content/man-hurt-sounds | CC0 1.0 (page, 23/12/2026) | extraits découpés dans `Assets/Sfx/Field/` | Facultatif |
 | Grunts of male death and pain | voir la page | https://opengameart.org/content/grunts-male-death-and-pain | CC0 1.0 (page, 23/12/2026) | extraits découpés dans `Assets/Sfx/Field/` | Facultatif |

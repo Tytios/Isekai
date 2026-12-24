@@ -290,8 +290,8 @@ public partial class WorldController
     private void EnterCell(HexCoord cell)
     {
         _heroCell = cell;
+        LookAround();
         RefreshFog();
-        VisitRuin(cell);
         SaveIfDue();
         if (_stamina.WalkStep())
         {
@@ -370,7 +370,7 @@ public partial class WorldController
         {
             GoToCamp();
         }
-        else if (_hamlet is not null && _hamlet.Holds(point))
+        else if (Hamlet is not null && Hamlet.Holds(point))
         {
             GoToVillage();
         }

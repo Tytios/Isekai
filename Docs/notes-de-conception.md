@@ -376,7 +376,7 @@ Objectif : des monstres qui ne sont pas de simples sacs à PV qui foncent en lig
     - *Querelles de territoire* : de temps en temps, un monstre part rôder vers le repaire d'une autre espèce. Collé à une autre espèce, sur le territoire de l'une des deux, il l'attaque ; chaque meute se défend ensemble. Ensuite, il rentre chez lui et s'y soigne peu à peu.
     - *Groupes d'aventuriers* (PNJ, `Data/Adventurers/`) : la Compagnie de l'Aube (barbare, mage, rôdeur) et les Lames grises (deux voleuses). Ils chassent le monstre le plus proche à leur portée, sinon font la tournée des ruines ; blessés, ils rentrent se soigner au camp. Anéanti, un groupe est remplacé au même départ plus tard. Un clic sur eux : ils saluent.
     - *Combats lointains* : calculés d'un coup avec les vraies règles et l'IA des monstres pour chaque camp (`WorldLife.ResolveSkirmish`), puis montrés comme une courte mêlée avec un emblème d'épées croisées et une annonce si le héros les voit. Les blessés le restent : un loup sorti d'une querelle arrive affaibli face au héros. Les monstres tués ainsi reviennent plus tard (seuls ceux que tue le héros disparaissent pour de bon).
-    - *Ruines* : quelques bâtiments effondrés placés par la graine. La première visite du héros y trouve du butin (relique ancienne 60 %, pièces anciennes 80 % ×1-3), une seule fois par ruine (sauvegardé).
+    - *Ruines* : placées par la graine, à visiter en lançant les dés (§9.2). On ne ramasse plus rien en passant dessus.
     - À trancher : les aventuriers aident-ils le héros, se font-ils aider, pillent-ils les ruines avant lui ? Plus tard, c'est le serveur qui fera vivre le monde (§12).
   - Mémoire et apprentissage léger : un monstre qui a déjà vu un sort apprend à s'en méfier.
 - Les monstres utilisent le même système de cartes, de PD, de moral et de fuite que le joueur. Les cartes de compétence rares qu'ils lâchent sont des techniques qu'on les a vus utiliser.
@@ -442,6 +442,15 @@ Inspiration Wartales : l'exploration devient un jeu d'approche. **Le combat s'en
 - **Initiative** : surprendre une créature fait jouer le héros en premier. Rattrapé de dos ou à l'arrêt, c'est elle qui commence.
 - **Cerf de brume** (`mist_stag`) : première proie craintive. Seule une marche dans son angle mort permet de l'attraper. Il lâche du bois de brume, bien payé, et cherche à fuir pendant le combat.
 - Règles : `World/Stalking.cs` et `Progression/Breath.cs`. Pas encore : l'invité d'une partie à deux n'est pas traqué ainsi.
+
+### 9.2 Visiter les ruines (24/12/2026, demandé par l'auteur, réalisé)
+
+- Au pied des ruines, le jeu **propose** de les visiter. On voit ses chances avant de lancer, et on peut renoncer sans rien perdre.
+- **Deux dés à six faces, plus des bonus, contre un score à battre** : 6 en doux, 7 en normal, 8 en rude ; un ou deux de plus loin du départ. Double 1 rate toujours, double 6 réussit toujours. Se préparer compte : connaître le lieu (une rumeur), être accompagné, venir de jour et reposé.
+- **Réussi** : le butin. **Raté** : l'alpha de l'espèce la plus proche se réveille, plus fort que ceux de son niveau. Il garde les ruines jusqu'à ce qu'on le batte ; le butin est alors au vainqueur. Un raté coûte donc un combat, jamais le butin.
+- Le tirage dépend de la graine du monde et du lieu : recharger la partie ne change rien.
+- **Difficulté** (Options) : douce, normale, rude. Elle change le score à battre, les dégâts des monstres et l'alpha. Réglée avec `--balance`.
+- **Droits** : lancer des dés contre un score est une mécanique, et une mécanique n'est en principe pas protégée. Les noms, logos et textes le sont (« Donjons & Dragons », « d20 System »…) : on n'en reprend aucun. (Ce n'est pas un avis de juriste.)
 
 ## 10. Guilde d'aventuriers (premier prototype en place)
 
@@ -556,6 +565,18 @@ Pour une salle d'une autre forme, copier `Tavern.tscn` et garder dans `Places` :
 
 Règles dans la simulation : `TavernBrawl` (déroulé des bagarres), `TavernDecor` (tirage du décor), `HallLife` (gens du pays, chambres). Affichage : `HallCrowd.Brawl`, `WeaponRack`, `TavernFurnisher`.
 
+#### 10.5.2 À quoi sert une taverne (24/12/2026, demandé par l'auteur, réalisé)
+
+- **Rumeurs** : offrir une tournée à une tablée. Elle raconte quelque chose de vrai (ruines, monstre remarquable, groupe en difficulté), aussitôt inscrit sur la carte. Une tablée ne parle qu'une fois par jour ; une rumeur s'efface quand elle n'a plus d'objet.
+- **Le Treize** (jeu inventé) : s'approcher de 13 sans le dépasser, l'autre s'arrête à 10. Mises de 1, 3 ou 5 cuivre, quatre parties par jour. C'est un passe-temps, pas un métier.
+- **Repas** : un plat à la fois, un petit bonus pour une journée du jeu.
+- **Bagarres** : séparer (aux dés), parier, ou s'en mêler, dehors et à mains nues. Personne n'en meurt. La **réputation** au village change, et avec elle les prix.
+- **À surveiller** : les jeux d'argent simulés peuvent relever l'âge conseillé (PEGI). Jamais d'argent réel. Le héros a seize ans : il paie la tournée, il boit du jus de pomme.
+
+#### 10.5.3 Une seule annonce rouge au tableau (24/12/2026)
+
+- Plus aucune quête prioritaire n'apparaît en exploration. Le tableau est revu le matin ; il porte au plus une annonce rouge, que l'on découvre en le lisant.
+
 ### 10.6 Quêtes ratées et mensonges (23/12/2026, réalisé)
 
 - **Le monde n'attend pas.** Le groupe qui prend un papier part pour de bon. S'il échoue, il rentre amoindri, ou pas du tout, et le papier revient au tableau taché, annoté d'une autre main, avec une prime relevée (l'ancienne est barrée).
@@ -614,7 +635,19 @@ Les lieux habités ne sont plus une simple interface : on y entre et on s'y prom
   - Intérieurs : le hall de la guilde (§10.5), et la taverne du village, qui sert d'auberge (§10.5.1). La guilde a son propre bâtiment, en pierre, à son emblème.
   - Pas encore : intérieurs des maisons, plusieurs hameaux, l'invité de la partie à deux dans le hameau (le monde de l'hôte reste figé pendant sa visite).
 
+### 11.2 Combegrise, village de mineurs (24/12/2026, demandé par l'auteur, réalisé ; nom provisoire)
+
+- Au sud du premier village : chevalement, haut fourneau, entrée de mine. Il a ses habitants, sa guilde, sa taverne (La Lampe Basse) et ses dix quêtes. On s'y méfie des étrangers : la réputation y commence plus bas.
+- **Prix locaux** : tout n'y vaut pas le même prix qu'ailleurs. Transporter des marchandises entre villages a un sens.
+- Un village de plus = une ressource dans `Data/Villages/`, une scène dans `Scenes/Town/`, une ligne dans `World.tscn`.
+
+### 11.3 Le monde se souvient (24/12/2026, demandé par l'auteur, réalisé)
+
+- Alpha vaincus, défaites, quêtes finies ou abandonnées, première visite… : c'est noté. Chaque habitant en parle **une fois**, pendant quelques jours, en commençant par le plus marquant. Le barde chante la dernière grande victoire. Répliques : `Data/town_talk.tres`.
+
 ## 12. Multijoueur et monde persistant
+
+**24/12/2026, décision de l'auteur** : « À DEUX » est grisé dans l'accueil, il reviendra. Tout nouveau système se code prêt pour le réseau (hasard à graine, état sauvegardé, règles dans la simulation).
 
 - Jouable à 2 sur serveur dédié.
 - Le solo lance un serveur local (modèle Minecraft, Valheim) : un seul code pour le solo et le multi.

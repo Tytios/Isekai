@@ -28,7 +28,6 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/ruin_temple.glb" id="18_ruin_a"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/ruin_arch.glb" id="18_ruin_b"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/ruin_tower.glb" id="18_ruin_c"]
-[ext_resource type="PackedScene" path="res://Scenes/Town/Hamlet.tscn" id="27_hamlet"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/GuildHall.tscn" id="28_hall"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/broken_wall.glb" id="20_debris_a"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/rubble.glb" id="21_debris_b"]
@@ -37,6 +36,8 @@
 [ext_resource type="Resource" path="res://Data/Items/old_coin.tres" id="24_coin"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/marker_combat.png" id="25_marker"]
 [ext_resource type="Resource" path="res://Data/Villages/first_village.tres" id="26_village"]
+[ext_resource type="Resource" path="res://Data/Villages/mine_village.tres" id="26_mine"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/die.glb" id="die"]
 [ext_resource type="Resource" path="res://Data/atmosphere.tres" id="29_atmosphere"]
 [ext_resource type="Resource" path="res://Data/catalog.tres" id="31_catalog"]
 [ext_resource type="Resource" path="res://Data/Items/rare_recipe.tres" id="32_recipe"]
@@ -204,8 +205,8 @@ RuinModels = [ExtResource("18_ruin_b"), ExtResource("18_ruin_c"), ExtResource("1
 RuinDebris = [ExtResource("20_debris_a"), ExtResource("21_debris_b")]
 RuinLoot = [SubResource("ruin_loot_recipe"), SubResource("ruin_loot_relic"), SubResource("ruin_loot_coin")]
 SkirmishMarker = ExtResource("25_marker")
-Village = ExtResource("26_village")
-HamletScene = ExtResource("27_hamlet")
+Villages = Array[Object]([ExtResource("26_village"), ExtResource("26_mine")])
+DieModel = ExtResource("die")
 GuildHallScene = ExtResource("28_hall")
 MapFont = ExtResource("map_font")
 MapFog = ExtResource("map_fog")

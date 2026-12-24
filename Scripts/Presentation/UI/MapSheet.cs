@@ -20,6 +20,12 @@ public enum MapSign
     Ruin,
     SearchedRuin,
     Friend,
+
+    /// <summary>Une bête dont on parle.</summary>
+    Beast,
+
+    /// <summary>Des blessés qui auraient besoin d'aide.</summary>
+    Wounded,
 }
 
 /// <summary>Ce que le héros a mis sur sa carte.</summary>
@@ -287,6 +293,22 @@ public partial class MapSheet : Control
             case MapSign.Friend:
                 _land.DrawCircle(at, size * 0.3f, new Color(0.16f, 0.36f, 0.56f));
                 _land.DrawArc(at, size * 0.3f, 0f, Mathf.Tau, 16, Ink, pen, true);
+                break;
+            case MapSign.Beast:
+                // Trois coups de griffe.
+                for (int i = -1; i <= 1; i++)
+                {
+                    _land.DrawPolyline(new[] { at + (new Vector2(0.20f + (i * 0.30f), -0.55f) * size), at + (new Vector2(0.04f + (i * 0.30f), 0f) * size), at + (new Vector2(-0.24f + (i * 0.30f), 0.5f) * size) }, Red, pen * 1.9f, true);
+                }
+
+                break;
+            case MapSign.Wounded:
+                // Un rouleau de bandage, taché.
+                _land.DrawCircle(at, size * 0.42f, new Color(0.90f, 0.85f, 0.74f));
+                _land.DrawArc(at, size * 0.42f, 0f, Mathf.Tau, 20, Ink, pen, true);
+                _land.DrawArc(at, size * 0.22f, 0.6f, Mathf.Tau, 16, Ink with { A = 0.6f }, pen * 0.8f, true);
+                _land.DrawPolyline(new[] { at + (new Vector2(0.40f, 0.12f) * size), at + (new Vector2(0.78f, 0.34f) * size), at + (new Vector2(0.62f, 0.52f) * size) }, Ink, pen, true);
+                _land.DrawCircle(at + (new Vector2(-0.12f, 0.10f) * size), size * 0.13f, Red);
                 break;
             default:
                 // Deux colonnes brisées ; barrées d'une croix une fois fouillées.

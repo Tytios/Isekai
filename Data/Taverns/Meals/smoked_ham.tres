@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "smoked_ham"
+Name = "Jambon fumé à la forge"
+Description = "Il a passé trois semaines au-dessus du four. Il n’a plus peur de rien."
+Price = 9
+Armor = 1

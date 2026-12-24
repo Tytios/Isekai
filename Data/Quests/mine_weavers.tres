@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/giant_weaver.tres" id="giant_weaver_tres"]
+
+[resource]
+script = ExtResource("script")
+Id = "mine_weavers"
+Title = "Des fils dans la galerie neuve"
+Description = "Deux tisseuses. On a retrouvé un casque. Attaché au plafond."
+Author = "Ysolde"
+Hand = 1
+Kind = 0
+Monster = ExtResource("giant_weaver_tres")
+Count = 2
+MinRank = 3
+RewardGold = 360
+RewardXp = 420
+RankPoints = 95
+RenewSeconds = 840.0
+Advice = "Le feu coupe la toile, mais pas dans un tunnel, je vous en supplie. Une lame propre, un antidote, et une main sur le mur pour le retour."
+Thanks = "La galerie est ouverte. On a laissé le casque. Personne n’a voulu grimper."

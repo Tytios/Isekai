@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "pepper_beans"
+Name = "Fèves au poivre noir"
+Description = "Les mineurs disent que ça réveille le bras. Ils disent aussi de garder un pichet d’eau."
+Price = 12
+Power = 1

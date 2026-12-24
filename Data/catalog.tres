@@ -1,6 +1,9 @@
 [gd_resource type="Resource" script_class="CatalogResource" format=3]
 
 [ext_resource type="Resource" path="res://Data/Monsters/goblin_raider.tres" id="nm_goblin_raider"]
+[ext_resource type="Resource" path="res://Data/Weapons/fists.tres" id="fists"]
+[ext_resource type="Resource" path="res://Data/Monsters/brawler.tres" id="brawler"]
+[ext_resource type="Resource" path="res://Data/town_talk.tres" id="town_talk"]
 [ext_resource type="Resource" path="res://Data/Monsters/goblin_archer.tres" id="nm_goblin_archer"]
 [ext_resource type="Resource" path="res://Data/Monsters/goblin_shaman.tres" id="nm_goblin_shaman"]
 [ext_resource type="Resource" path="res://Data/Monsters/iron_fang_wolf.tres" id="nm_iron_fang_wolf"]
@@ -200,6 +203,9 @@ StartingGear = [ExtResource("i26"), ExtResource("i28"), ExtResource("i27"), ExtR
 StartingItems = [ExtResource("i6")]
 TrainingWeapon = ExtResource("w4")
 TrainingDummy = ExtResource("dummy")
+Fists = ExtResource("fists")
+Brawler = ExtResource("brawler")
+Talk = ExtResource("town_talk")
 TrialWeapons = [ExtResource("nw_apprentice_staff"), ExtResource("nw_battle_axe"), ExtResource("nw_hunter_dagger"), ExtResource("w0")]
 TrainingHall = ExtResource("hall")
 WeaponRack = ExtResource("rack")

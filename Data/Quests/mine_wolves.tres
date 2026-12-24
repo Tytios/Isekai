@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/iron_fang_wolf.tres" id="iron_fang_wolf_tres"]
+
+[resource]
+script = ExtResource("script")
+Id = "mine_wolves"
+Title = "Ils attendent la relève"
+Description = "Trois loups, à la sortie du poste du soir. Ils savent l’heure. C’est ça qui me gêne."
+Author = "Dorn"
+Hand = 2
+Kind = 0
+Monster = ExtResource("iron_fang_wolf_tres")
+Count = 3
+MinRank = 1
+RewardGold = 60
+RewardXp = 92
+RankPoints = 34
+RenewSeconds = 660.0
+Advice = "Ils viendront par les côtés. Laissez-les tourner, gardez votre souffle, et ne poursuivez jamais celui qui fuit."
+Thanks = "La relève est rentrée en chantant, hier soir. Faux. C’était très bien."

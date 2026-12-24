@@ -22,7 +22,13 @@ public partial class WorldController
     /// <summary>Armes connues (celles du héros et celles du marchand), leurs cartes et les hybrides.</summary>
     private void SetUpEquipment()
     {
-        IEnumerable<WeaponResource> known = Hero.Weapons.Concat(Catalog.Weapons).Concat(Village?.WeaponStock ?? new Godot.Collections.Array<WeaponResource>());
+        IEnumerable<WeaponResource> known = Hero.Weapons.Concat(Catalog.Weapons).Concat(_settlements.SelectMany(s => s.Data.WeaponStock));
+        // Les poings ne sont pas une arme : on n'en possède pas, mais leurs cartes se jouent.
+        foreach (CardResource card in Catalog.Fists?.Cards ?? new())
+        {
+            _cardsById[card.Id] = card;
+        }
+
         foreach (WeaponResource weapon in known)
         {
             _weaponsById[weapon.Id] = weapon;

@@ -58,6 +58,12 @@ public static class WorldDirector
     /// <summary>Vrai si l'espèce a encore de la place pour un petit (meutes non pleines).</summary>
     public static bool ShouldBreed(SpeciesCensus species) => species.Lairs > 0 && species.Population < species.Lairs * MaxPerLair;
 
+    /// <summary>
+    /// Annonces urgentes affichées en même temps, au plus. Demande de l'auteur (24/12/2026) : elles
+    /// inondaient le tableau ; une seule, la plus grave, garde son poids.
+    /// </summary>
+    public const int MaxUrgent = 1;
+
     /// <summary>Une quête urgente paie le double d'une prime ordinaire.</summary>
     public const int UrgentBonus = 2;
 
@@ -123,8 +129,14 @@ public static class WorldDirector
     /// <param name="inProgress">Identifiants des quêtes acceptées par le héros (on n'y touche pas).</param>
     public static DirectorReview Review(IEnumerable<SpeciesCensus> species, IEnumerable<GoodsCensus> goods, IEnumerable<QuestDefinition> posted, IReadOnlySet<string> inProgress)
     {
-        var wanted = species.Select(CullQuest).Concat(goods.Select(ShortageQuest)).OfType<QuestDefinition>().ToDictionary(q => q.Id, StringComparer.Ordinal);
         var current = posted.ToDictionary(q => q.Id, StringComparer.Ordinal);
+        // Celle qui est déjà affichée reste tant que le problème dure ; sinon la plus grave, au montant de sa prime.
+        var wanted = species.Select(CullQuest).Concat(goods.Select(ShortageQuest)).OfType<QuestDefinition>()
+            .OrderByDescending(q => current.ContainsKey(q.Id))
+            .ThenByDescending(q => q.RewardGold)
+            .ThenBy(q => q.Id, StringComparer.Ordinal)
+            .Take(MaxUrgent)
+            .ToDictionary(q => q.Id, StringComparer.Ordinal);
 
         // Une quête déjà affichée n'est remplacée que si sa demande change (évite le clignotement).
         List<QuestDefinition> post = wanted.Values

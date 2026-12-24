@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="script"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="DamageEffectResource"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/giant_fist.png" id="giant_fist_png"]
+
+[sub_resource type="Resource" id="f0"]
+script = ExtResource("DamageEffectResource")
+Amount = 3
+
+[resource]
+script = ExtResource("script")
+Id = "fist_jab"
+Name = "Direct"
+Description = "Court, sec, sans discours.
+{dmg} dégâts."
+Kind = 0
+Family = "fists"
+Targeting = 0
+Cost = 3
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+Effects = [SubResource("f0")]
+AnimationName = "Melee_Unarmed_Attack_Punch_A"
+Strike = 1
+Illustration = ExtResource("giant_fist_png")

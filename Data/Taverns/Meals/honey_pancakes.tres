@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "honey_pancakes"
+Name = "Galettes au miel"
+Description = "Trois galettes. La quatrième est pour la route, et elle n’arrivera pas jusqu’à la porte."
+Price = 6
+Speed = 6

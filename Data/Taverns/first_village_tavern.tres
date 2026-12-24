@@ -1,6 +1,9 @@
 [gd_resource type="Resource" script_class="TavernResource" format=3]
 
-[ext_resource type="Script" path="res://Scripts/Data/TavernResource.cs" id="TavernResource_cs"]
+[ext_resource type="Script" path="res://Scripts/Data/TavernResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Taverns/Meals/onion_soup.tres" id="onion_soup_tres"]
+[ext_resource type="Resource" path="res://Data/Taverns/Meals/hunter_stew.tres" id="hunter_stew_tres"]
+[ext_resource type="Resource" path="res://Data/Taverns/Meals/honey_pancakes.tres" id="honey_pancakes_tres"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Tavern.tscn" id="Tavern_tscn"]
 [ext_resource type="AudioStream" path="res://Assets/Music/tavern.ogg" id="tavern_ogg"]
 [ext_resource type="AudioStream" path="res://Assets/Music/tavern_feast.ogg" id="tavern_feast_ogg"]
@@ -11,9 +14,11 @@
 [ext_resource type="Resource" path="res://Data/Taverns/Locals/ancien.tres" id="ancien_tres"]
 
 [resource]
-script = ExtResource("TavernResource_cs")
+script = ExtResource("script")
 Name = "Le Chaudron Bavard"
-Room = ExtResource("Tavern_tscn")
+Welcome = "La taverne du village. On y boit, on y mange, on y dort. Parfois dans cet ordre."
 DecorSeed = 7
+Meals = [ExtResource("onion_soup_tres"), ExtResource("hunter_stew_tres"), ExtResource("honey_pancakes_tres")]
+Room = ExtResource("Tavern_tscn")
 Repertoire = Array[AudioStream]([ExtResource("tavern_ogg"), ExtResource("tavern_feast_ogg")])
 Locals = [ExtResource("paysan_tres"), ExtResource("paysanne_tres"), ExtResource("bucheron_tres"), ExtResource("fileuse_tres"), ExtResource("ancien_tres")]
