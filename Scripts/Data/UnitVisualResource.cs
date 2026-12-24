@@ -65,6 +65,17 @@ public partial class UnitVisualResource : Resource
     [Export]
     public Godot.Collections.Dictionary<string, Color> MaterialColors { get; set; } = new();
 
+    /// <summary>
+    /// Maillages à montrer, par nom (corps, une coiffure, une barbe…), quand le modèle contient des pièces au choix.
+    /// Vide : tout le modèle.
+    /// </summary>
+    [Export]
+    public string[] Parts { get; set; } = System.Array.Empty<string>();
+
+    /// <summary>Dosage des formes du modèle, par nom (« Mince », « Muscle »…), de 0 à 1.</summary>
+    [Export]
+    public Godot.Collections.Dictionary<string, float> Shapes { get; set; } = new();
+
     /// <summary>Arme portée (facultatif) : en main au combat, rangée sinon.</summary>
     [Export]
     public HeldItemResource? Weapon { get; set; }

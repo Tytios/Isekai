@@ -17,8 +17,10 @@ dotnet build Isekai.sln -nologo -v q || goto :erreur
 echo === 3/5 Tests ===
 dotnet test Tests\Isekai.Simulation.Tests\Isekai.Simulation.Tests.csproj -nologo -v q || goto :erreur
 
-echo === 4/5 Lancement court (exploration, sans fenetre) ===
+echo === 4/5 Lancement court (exploration, puis debut de partie complet, sans fenetre) ===
 "%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" --quit-after 1500 -- --start=Exploration || goto :erreur
+
+"%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" --quit-after 3000 -- --start=Prologue --offline --rush || goto :erreur
 
 echo === 5/5 Sondes (le jeu se controle lui-meme) ===
 rem Pour aller plus vite a la main : --probe=1, --probe=2 et --probe=3 font chacun une part, dans trois fenetres.

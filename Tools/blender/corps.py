@@ -52,6 +52,12 @@ class Face:
         self.eye = t.get("oeil", .0212 if f else .0188)
         self.fat, self.age = s.get("gras", 0), s.get("age", 0)
 
+    def default(self, trait):
+        """Valeur d'un trait non précisé (pour y ajouter un écart)."""
+        f = self.s.get("femme", False)
+        return {"machoire": .90 if f else 1.0, "largeur": .97 if f else 1.0, "nez_largeur": .9 if f else 1.0, "nez_longueur": .86 if f else 1.0, "nez_arete": 1.0,
+                "levres": 1.15 if f else .8, "arcade": .25 if f else 1.0, "pommettes": 1.0, "menton": .6 if f else 1.0}[trait]
+
     def corner(self, x):
         """Coins de la bouche relevés (sourire)."""
         return self.smile * .0062 * min(1, (x / .028) ** 2)
@@ -502,7 +508,7 @@ def hair_topknot(m, s, h):
 
 def hair_crest(m, s, h):
     """Crâne rasé sur les côtés, crête longue rabattue en arrière et finie en natte."""
-    h.cap(1.012)
+    h.cap(1.045)
     for i in range(11):  # rangs de mèches, du front à l'arrière, qui se recouvrent
         far = 58 - i * 11.5
         for side in (-1, 0, 1):
@@ -529,7 +535,7 @@ def hair_crown(m, s, h):
 
 def hair_buzz(m, s, h):
     """Ras : une simple épaisseur, bien dessinée."""
-    h.cap(1.030)
+    h.cap(1.055)
 
 
 def hair_flat(m, s, h):

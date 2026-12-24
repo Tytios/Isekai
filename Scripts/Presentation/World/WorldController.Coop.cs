@@ -130,7 +130,7 @@ public partial class WorldController
             Level = hello.Level,
             MaxHp = hello.MaxHp,
             DecisionPoints = hello.DecisionPoints,
-            Visual = Hero.Visual,
+            Visual = VisualOf(hello.Look),
             FleeHealthRatio = 0f,
         };
         foreach (string cardId in hello.Deck)
@@ -148,7 +148,7 @@ public partial class WorldController
         guest.Members[0].Mana = hello.Mana;
         guest.Members[0].SpellPower = hello.SpellPower;
         guest.Members[0].Hp = System.Math.Clamp(hello.Hp, 1, hello.MaxHp);
-        Game.Instance.Net.Send(peer, new WelcomeMessage(Seed, guest.NetId, guest.Cell.Q, guest.Cell.R, true));
+        Game.Instance.Net.Send(peer, new WelcomeMessage(Seed, guest.NetId, guest.Cell.Q, guest.Cell.R, true, Look: _look));
         RefreshWorldLifeVisibility();
         Hud.Flash("PARTIE À DEUX", $"{hello.Name} (niv. {hello.Level}) vous rejoint.", 2.6);
         Log.Info(LogCategory, $"Invité admis : {hello.Name}, niveau {hello.Level}, deck {string.Join(", ", hello.Deck)}.");
@@ -241,7 +241,7 @@ public partial class WorldController
     private void SendHello()
     {
         int decisionPoints = System.Math.Max(1, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(_progress.Level));
-        Game.Instance.Net.Send(1, new HelloMessage(NetMessage.Version, Hero.Name, _progress.Level, MaxHeroHp, _heroHp, decisionPoints, _progress.Deck.ToList(), _magic.Mana, HeroSpellPower));
+        Game.Instance.Net.Send(1, new HelloMessage(NetMessage.Version, Hero.Name, _progress.Level, MaxHeroHp, _heroHp, decisionPoints, _progress.Deck.ToList(), _magic.Mana, HeroSpellPower, _look));
     }
 
     private void OnWelcome(WelcomeMessage welcome)
@@ -257,6 +257,7 @@ public partial class WorldController
             Log.Warning(LogCategory, $"Graine différente de l'hôte ({welcome.Seed} au lieu de {Seed}) : le terrain ne correspondra pas.");
         }
 
+        _hostLook = welcome.Look;
         _guestNetId = welcome.HeroNetId;
         _heroCell = new HexCoord(welcome.Q, welcome.R);
         _heroView.GlobalPosition = Grid.CellToWorld(_heroCell);
@@ -326,7 +327,7 @@ public partial class WorldController
 
     private UnitVisualResource? PuppetVisual(NetEntity entity) => entity.Kind switch
     {
-        NetEntityKind.Hero => Hero.Visual,
+        NetEntityKind.Hero => VisualOf(_hostLook),
         NetEntityKind.Monster => AllSpecies().FirstOrDefault(m => m.Id == entity.Type)?.Visual,
         _ => Parties.SelectMany(p => p.Members).FirstOrDefault(m => m.Id == entity.Type.Split(',')[0])?.Visual,
     };

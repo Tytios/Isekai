@@ -1,0 +1,170 @@
+[gd_resource type="Resource" script_class="StoryResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/StoryResource.cs" id="s1"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryPageResource.cs" id="s2"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryPanelResource.cs" id="s3"]
+[ext_resource type="Texture2D" path="res://Assets/Story/1_rainy_street.png" id="1_rainy_street"]
+[ext_resource type="Texture2D" path="res://Assets/Story/1_umbrella.png" id="1_umbrella"]
+[ext_resource type="Texture2D" path="res://Assets/Story/2_witness.png" id="2_witness"]
+[ext_resource type="Texture2D" path="res://Assets/Story/2_parchment.png" id="2_parchment"]
+[ext_resource type="Texture2D" path="res://Assets/Story/2_falling_star.png" id="2_falling_star"]
+[ext_resource type="Texture2D" path="res://Assets/Story/3_cradle.png" id="3_cradle"]
+[ext_resource type="Texture2D" path="res://Assets/Story/3_gate.png" id="3_gate"]
+[ext_resource type="Texture2D" path="res://Assets/Story/3_map_lesson.png" id="3_map_lesson"]
+[ext_resource type="Texture2D" path="res://Assets/Story/4_wooden_swords.png" id="4_wooden_swords"]
+[ext_resource type="Texture2D" path="res://Assets/Story/4_supper.png" id="4_supper"]
+[ext_resource type="Texture2D" path="res://Assets/Story/4_window.png" id="4_window"]
+[ext_resource type="Texture2D" path="res://Assets/Story/5_hill.png" id="5_hill"]
+[ext_resource type="Texture2D" path="res://Assets/Story/5_doorstep.png" id="5_doorstep"]
+[ext_resource type="Texture2D" path="res://Assets/Story/5_mirror.png" id="5_mirror"]
+
+[sub_resource type="Resource" id="panel_1_rainy_street"]
+script = ExtResource("s3")
+Image = ExtResource("1_rainy_street")
+Text = "De ma première vie, il me reste surtout des bruits. La pluie. Le dernier bus."
+Frame = Rect2(0, 0, 0.615, 1)
+Focus = Vector2(0.5, 0.6)
+Zoom = Vector2(1.02, 1.16)
+Accent = Color(0.45, 0.5, 0.58, 1)
+
+[sub_resource type="Resource" id="panel_1_umbrella"]
+script = ExtResource("s3")
+Image = ExtResource("1_umbrella")
+Text = "Et puis, un soir, plus rien."
+Frame = Rect2(0.63, 0, 0.37, 1)
+Focus = Vector2(0.5, 0.55)
+Zoom = Vector2(1.2, 1.04)
+Accent = Color(0.45, 0.5, 0.58, 1)
+
+[sub_resource type="Resource" id="page_1"]
+script = ExtResource("s2")
+Panels = [SubResource("panel_1_rainy_street"), SubResource("panel_1_umbrella")]
+
+[sub_resource type="Resource" id="panel_2_witness"]
+script = ExtResource("s3")
+Image = ExtResource("2_witness")
+Text = "Dans le noir, quelque chose me regardait."
+Frame = Rect2(0, 0, 0.59, 1)
+Focus = Vector2(0.5, 0.55)
+Zoom = Vector2(1, 1.12)
+Accent = Color(0.247, 0.663, 1, 1)
+
+[sub_resource type="Resource" id="panel_2_parchment"]
+script = ExtResource("s3")
+Image = ExtResource("2_parchment")
+Text = "« Ton histoire est courte. Veux-tu une autre page ? »"
+Frame = Rect2(0.605, 0, 0.395, 0.49)
+Focus = Vector2(0.6, 0.45)
+Zoom = Vector2(1, 1.1)
+Accent = Color(0.247, 0.663, 1, 1)
+
+[sub_resource type="Resource" id="panel_2_falling_star"]
+script = ExtResource("s3")
+Image = ExtResource("2_falling_star")
+Text = "J'ai dit oui. Je n'ai pas demandé le prix."
+Frame = Rect2(0.605, 0.51, 0.395, 0.49)
+Focus = Vector2(0.6, 0.4)
+Zoom = Vector2(1.14, 1.02)
+Accent = Color(0.247, 0.663, 1, 1)
+
+[sub_resource type="Resource" id="page_2"]
+script = ExtResource("s2")
+Panels = [SubResource("panel_2_witness"), SubResource("panel_2_parchment"), SubResource("panel_2_falling_star")]
+
+[sub_resource type="Resource" id="panel_3_cradle"]
+script = ExtResource("s3")
+Image = ExtResource("3_cradle")
+Text = "J'ai ouvert les yeux chez deux inconnus, épuisés et heureux."
+Frame = Rect2(0, 0, 0.585, 1)
+Focus = Vector2(0.47, 0.4)
+Zoom = Vector2(1, 1.1)
+Accent = Color(1, 0.68, 0.32, 1)
+
+[sub_resource type="Resource" id="panel_3_gate"]
+script = ExtResource("s3")
+Image = ExtResource("3_gate")
+Text = "Mon père gardait la porte du village, pour le compte du maire."
+Frame = Rect2(0.6, 0, 0.4, 0.49)
+Focus = Vector2(0.5, 0.35)
+Zoom = Vector2(1.12, 1)
+Accent = Color(1, 0.68, 0.32, 1)
+
+[sub_resource type="Resource" id="panel_3_map_lesson"]
+script = ExtResource("s3")
+Image = ExtResource("3_map_lesson")
+Text = "Ma mère m'apprenait les cartes, les plantes, et les gens."
+Frame = Rect2(0.6, 0.51, 0.4, 0.49)
+Focus = Vector2(0.5, 0.54)
+Zoom = Vector2(1, 1.1)
+Accent = Color(1, 0.68, 0.32, 1)
+
+[sub_resource type="Resource" id="page_3"]
+script = ExtResource("s2")
+Panels = [SubResource("panel_3_cradle"), SubResource("panel_3_gate"), SubResource("panel_3_map_lesson")]
+
+[sub_resource type="Resource" id="panel_4_wooden_swords"]
+script = ExtResource("s3")
+Image = ExtResource("4_wooden_swords")
+Text = "Ils avaient été aventuriers. Ils m'ont d'abord appris à tomber."
+Frame = Rect2(0, 0, 0.445, 1)
+Focus = Vector2(0.5, 0.5)
+Zoom = Vector2(1, 1.08)
+Accent = Color(1, 0.68, 0.32, 1)
+
+[sub_resource type="Resource" id="panel_4_supper"]
+script = ExtResource("s3")
+Image = ExtResource("4_supper")
+Text = "Seize ans de soupe, de bleus et de rires. J'en avais presque oublié la pluie."
+Frame = Rect2(0.46, 0, 0.54, 0.49)
+Focus = Vector2(0.58, 0.28)
+Zoom = Vector2(1, 1.06)
+Accent = Color(1, 0.68, 0.32, 1)
+
+[sub_resource type="Resource" id="panel_4_window"]
+script = ExtResource("s3")
+Image = ExtResource("4_window")
+Text = "Mais certaines nuits, la lumière revenait. Elle prenait des notes."
+Frame = Rect2(0.46, 0.51, 0.54, 0.49)
+Focus = Vector2(0.5, 0.42)
+Zoom = Vector2(1, 1.08)
+Accent = Color(0.247, 0.663, 1, 1)
+
+[sub_resource type="Resource" id="page_4"]
+script = ExtResource("s2")
+Panels = [SubResource("panel_4_wooden_swords"), SubResource("panel_4_supper"), SubResource("panel_4_window")]
+
+[sub_resource type="Resource" id="panel_5_hill"]
+script = ExtResource("s3")
+Image = ExtResource("5_hill")
+Text = "Au-delà de la palissade, il y a la brume. Et ce qui marche dedans."
+Frame = Rect2(0, 0, 0.44, 0.49)
+Focus = Vector2(0.5, 0.45)
+Zoom = Vector2(1.12, 1)
+Accent = Color(0.45, 0.5, 0.58, 1)
+
+[sub_resource type="Resource" id="panel_5_doorstep"]
+script = ExtResource("s3")
+Image = ExtResource("5_doorstep")
+Text = "« La formation commence ce matin.
+— Et on n'y va pas en chemise de nuit. »"
+Frame = Rect2(0, 0.51, 0.44, 0.49)
+Focus = Vector2(0.5, 0.3)
+Zoom = Vector2(1, 1.08)
+Accent = Color(1, 0.68, 0.32, 1)
+
+[sub_resource type="Resource" id="panel_5_mirror"]
+script = ExtResource("s3")
+Image = ExtResource("5_mirror")
+Text = "Bon. Voyons à quoi je ressemble."
+Frame = Rect2(0.455, 0, 0.545, 1)
+Focus = Vector2(0.43, 0.5)
+Zoom = Vector2(1, 1.22)
+Accent = Color(0.247, 0.663, 1, 1)
+
+[sub_resource type="Resource" id="page_5"]
+script = ExtResource("s2")
+Panels = [SubResource("panel_5_hill"), SubResource("panel_5_doorstep"), SubResource("panel_5_mirror")]
+
+[resource]
+script = ExtResource("s1")
+Pages = [SubResource("page_1"), SubResource("page_2"), SubResource("page_3"), SubResource("page_4"), SubResource("page_5")]

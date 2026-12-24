@@ -220,6 +220,7 @@ public partial class WorldController : Node3D
 
     public override void _Ready()
     {
+        SetUpLook();
         SetUpCoop();
         _camp = new HexCoord(CampCell.X, CampCell.Y);
         // Seuls le départ et le camp sont forcés en prairie : un monstre peut vivre en pleine forêt.
@@ -523,6 +524,7 @@ public partial class WorldController : Node3D
             Career = _career.Capture(),
             QuestsDone = _questsDone,
             GroupHunts = _groupHunts,
+            Look = _look,
         },
         World = new WorldSave
         {

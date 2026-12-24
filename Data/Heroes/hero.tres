@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/hero.png" id="9_portrait"]
 [ext_resource type="Script" path="res://Scripts/Data/HeroResource.cs" id="1_hero"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/heros.glb" id="3_model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/heros_1.glb" id="3_model"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="4_anim_general"]
 [ext_resource type="Resource" path="res://Data/Held/short_sword.tres" id="7_sword"]
 [ext_resource type="Resource" path="res://Data/Weapons/worn_sword.tres" id="20_sword"]
@@ -17,6 +17,7 @@
 script = ExtResource("2_visual")
 Model = ExtResource("3_model")
 Scale = 0.76
+Parts = PackedStringArray("Corps", "Cheveux_court")
 AnimationSources = [ExtResource("4_anim_general")]
 IdleAnimation = "Idle_Calm"
 IdleVariants = PackedStringArray("Idle_Hips", "Idle_Thinking")

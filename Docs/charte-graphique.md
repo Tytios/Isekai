@@ -68,6 +68,14 @@ Le thème `isekai_theme.tres` est fabriqué par `Tools/generer_theme.py` : modif
 Shader : `notebook.gdshader`, qui partage l'usure du papier avec le tableau de quêtes (`paper_look.gdshaderinc`).
 Le fond animé du menu principal est `Assets/UI/menu_background.gdshader`.
 
+### 4.1 Planches dessinées (24/12/2026)
+
+- Encre noire et lavis gris, aplats taillés en facettes, **une seule couleur vive par case** : aucune pour la première vie,
+  bleu d'éveil pour l'entité, ambre pour la famille.
+- Cases aux bords déchirés dont le liseré luit de cette couleur (`comic_panel.gdshader`) ; une case lue s'assombrit.
+- Le visage du héros n'est jamais montré ; aucun mot ne dit son genre.
+- Texte sous la page, une ou deux phrases courtes.
+
 ## 5. Mouvement
 
 - Une fenêtre s'ouvre en fondu rapide (≈ 0,2 s), ses coins se posent.

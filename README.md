@@ -35,6 +35,10 @@ Ou à la main :
 | Option | Effet |
 |---|---|
 | `--start=Exploration` | Démarre directement dans l'état indiqué (sans passer par le menu) |
+| `--start=Prologue` / `--start=HeroCreation` | Démarre à l'introduction dessinée, ou à la création du personnage |
+| `--rush` | Développement (avec `--start=Prologue`) : enchaîne introduction, création et monde sans attendre |
+| `--story-page=2` | Développement : montre cette planche de l'introduction, toutes cases posées |
+| `--look=12` / `--face` | Développement : impose une apparence tirée au sort ; ouvre la création sur le visage |
 | `--offline` | Force le mode hors ligne (sans Steam) |
 | `--screenshot=Captures/x.png` | Enregistre une capture de la fenêtre après 3 s, puis quitte (dossier `Captures/`, ignoré par Git) |
 | `--screenshot-delay=8` | Délai avant la capture, en secondes |
@@ -111,12 +115,12 @@ Isekai/
 │                              Cards/ (cartes, effets, pioche), Combat/ (PD, moral, fuite),
 │                              AI/ (IA de combat), World/ (zone d'essai, IA d'exploration, brouillard, vie du monde),
 │                              Progression/ (XP et niveaux des cartes et du héros, deck, fatigue),
-│                              Town/ (guilde : quêtes et rang ; marchand, auberge, bourse)
+│                              Heroes/ (apparence du héros), Town/ (guilde : quêtes et rang ; marchand, auberge, bourse)
 ├─ Tests/Isekai.Simulation.Tests/   Tests automatiques de la logique
-├─ Scenes/                  Scènes Godot (.tscn) : World/ (monde et combats), Town/ (hameau visitable), UI/
-├─ Data/                    Données de jeu (.tres) : Cards/, Combos/, Monsters/, Heroes/, Items/, Quests/, Villages/, combat_rules.tres,
+├─ Scenes/                  Scènes Godot (.tscn) : World/ (monde et combats), Town/ (hameau visitable), Story/ (introduction, création), UI/
+├─ Data/                    Données de jeu (.tres) : Cards/, Combos/, Monsters/, Heroes/ (héros, choix de la création), Story/ (planches), Items/, Quests/, Villages/, combat_rules.tres,
 │                            progression_rules.tres, fatigue_rules.tres
-├─ Assets/                  Modèles, textures, musique, sons, polices, illustrations de cartes
+├─ Assets/                  Modèles, textures, musique, sons, polices, illustrations de cartes, planches (Story/)
 │                            (Models/Generated/ : tous les modèles 3D, originaux, voir CREDITS.md)
 ├─ Libraries/               Bibliothèques tierces précompilées (Steamworks.NET)
 ├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier ;

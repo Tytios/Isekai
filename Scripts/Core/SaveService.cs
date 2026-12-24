@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Isekai.Simulation.Heroes;
 using Isekai.Simulation.Saves;
 
 namespace Isekai.Core;
@@ -53,6 +54,9 @@ public sealed class SaveService : IGameService
 
     /// <summary>Sauvegarde à reprendre au prochain chargement du monde (null : nouvelle partie).</summary>
     public SaveGame? PendingLoad { get; private set; }
+
+    /// <summary>Apparence choisie à l'écran de création, pour la nouvelle partie (null : le héros par défaut).</summary>
+    public HeroLook? PendingLook { get; set; }
 
     /// <summary>Photographie de la partie en cours, branchée par le monde tant qu'il est chargé.</summary>
     public Func<SaveGame>? Capture { get; set; }
@@ -109,6 +113,7 @@ public sealed class SaveService : IGameService
     {
         Activate(slot, SaveSlots.CleanName(name, slot));
         PendingLoad = null;
+        PendingLook = null;
     }
 
     /// <summary>Reprend la partie de cet emplacement. Faux si elle est absente ou illisible.</summary>

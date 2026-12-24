@@ -569,6 +569,24 @@ Règles dans la simulation : `TavernBrawl` (déroulé des bagarres), `TavernDeco
 
 Elles gardent les traces de ce qu'il vit : cicatrices après les défaites, suie de la forge, bandages après un soin. La suie part à l'auberge. Visibles au tableau et dans les gestes. Règles : `HandMarks`.
 
+### 10.8 Début de partie : l'histoire, puis le miroir (24/12/2026, demandé par l'auteur, réalisé)
+
+L'univers et l'histoire du héros sont dans `Docs/lore.md`.
+
+- **Nouvelle partie → introduction dessinée → création du personnage → centre de formation.** Une partie reprise va droit au monde.
+- **Introduction** : cinq planches de BD, quatorze cases, environ une minute et demie. Elle avance seule ; clic ou Espace : la suite ;
+  Échap gardée appuyée : passer. Tout est dans `Data/Story/prologue.tres` (dessin, texte, place de la case, mouvement, lueur) :
+  ajouter une planche ne demande pas de code, et `StoryPlayer` pourra raconter d'autres moments de l'histoire.
+- **Création** : un seul écran, tout est visible d'un coup, on peut commencer sans rien toucher. Nom, corps « type 1 » ou « type 2 »
+  (sans autre mot), taille, corpulence, muscles, trois visages, peau, yeux, coiffure et couleur, pilosité, cicatrice, « au hasard ».
+  Tous les choix vont aux deux corps ; le hasard ne met de barbe qu'au type 1. Le visage se rapproche quand on s'en occupe.
+- **Apparence seulement** : aucun choix ne change les caractéristiques.
+- Les choix sont dans `Data/Heroes/looks.tres`. Les deux modèles (`heros_1.glb`, `heros_2.glb`) contiennent toutes les pièces ; les
+  curseurs dosent des formes fabriquées par `generer_personnages.py` (`HERO_SHAPES`). À l'import, ni niveaux de détail ni tangentes :
+  les versions allégées se trouent quand une forme est dosée.
+- L'apparence est dans la sauvegarde (`HeroLook`), visible par l'autre joueur, et le portrait du panneau est une photo du modèle.
+  Une ancienne sauvegarde garde le héros d'origine.
+
 ## 11. PNJ
 
 - Approche hybride :

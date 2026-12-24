@@ -14,6 +14,8 @@ public partial class HeroPreview : SubViewportContainer
 {
     private readonly UnitVisualResource _visual;
     private UnitView _view = null!;
+    private Camera3D _camera = null!;
+    private float _close;
     private float _turn = 0.35f;
     private float _sway;
     private bool _held;
@@ -41,7 +43,7 @@ public partial class HeroPreview : SubViewportContainer
         // Lumière chaude de face, contre-jour bleu : la silhouette se détache de la nuit.
         viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-35f, 35f, 0f), LightEnergy = 2.2f, LightColor = new Color(1f, 0.9f, 0.78f) });
         viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-20f, -150f, 0f), LightEnergy = 3f, LightColor = new Color(0.25f, 0.66f, 1f) });
-        viewport.AddChild(new Camera3D { Position = new Vector3(0f, 1.25f, 5.2f), RotationDegrees = new Vector3(-3.5f, 0f, 0f), Fov = 26f });
+        viewport.AddChild(_camera = new Camera3D { Position = new Vector3(0f, 1.25f, 5.2f), RotationDegrees = new Vector3(-3.5f, 0f, 0f), Fov = 26f });
         viewport.AddChild(new MeshInstance3D
         {
             Mesh = new CylinderMesh { TopRadius = 0.62f, BottomRadius = 0.7f, Height = 0.08f, RadialSegments = 6 },
@@ -51,6 +53,33 @@ public partial class HeroPreview : SubViewportContainer
         _view = UnitView.Create(_visual, "Preview");
         viewport.AddChild(_view);
         _view.SetLabel(string.Empty);
+        Restyle(_visual);
+    }
+
+    /// <summary>Vrai : la caméra s'approche du visage. Faux : le héros en pied.</summary>
+    public bool FaceView { get; set; }
+
+    /// <summary>Ampleur du lent balancement (radians).</summary>
+    public float Sway { get; set; } = 0.7f;
+
+    /// <summary>Angle de départ (radians ; 0 : de face).</summary>
+    public float Turn
+    {
+        get => _turn;
+        set => _turn = value;
+    }
+
+    /// <summary>Hauteur des yeux, pour cadrer le visage (m).</summary>
+    public float EyeHeight { get; set; } = 1.66f;
+
+    /// <summary>Change l'apparence sans recréer le modèle, tant que c'est la même silhouette.</summary>
+    public void Restyle(UnitVisualResource visual)
+    {
+        if (_view.GetChild(0) is Node3D model)
+        {
+            model.Scale = Vector3.One * visual.Scale;
+            ModelDresser.Apply(model, visual);
+        }
     }
 
     /// <summary>Habille le modèle comme le héros.</summary>
@@ -75,8 +104,11 @@ public partial class HeroPreview : SubViewportContainer
             return;
         }
 
+        _close = Mathf.Lerp(_close, FaceView ? 1f : 0f, 1f - Mathf.Exp(-6f * (float)delta));
+        _camera.Position = new Vector3(0f, 1.25f, 5.2f).Lerp(new Vector3(0f, EyeHeight - 0.03f, 1.75f), _close);
+        _camera.RotationDegrees = new Vector3(Mathf.Lerp(-3.5f, -1f, _close), 0f, 0f);
         _sway += _held ? 0f : (float)delta;
-        float angle = _turn + (0.7f * Mathf.Sin(_sway * 0.4f));
+        float angle = _turn + (Mathf.Lerp(Sway, Sway * 0.5f, _close) * Mathf.Sin(_sway * 0.4f));
         _view.FaceTowards(_view.GlobalPosition + new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle)));
     }
 }

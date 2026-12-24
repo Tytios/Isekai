@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Presentation/UI/HeroCreator.cs" id="1"]
+[ext_resource type="Resource" path="res://Data/Heroes/hero.tres" id="2"]
+[ext_resource type="Resource" path="res://Data/Heroes/looks.tres" id="3"]
+[ext_resource type="Texture2D" path="res://Assets/Story/5_mirror.png" id="4"]
+
+[node name="HeroCreation" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+Hero = ExtResource("2")
+Looks = ExtResource("3")
+Room = ExtResource("4")
+
+[node name="Night" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.012, 0.02, 0.045, 1)

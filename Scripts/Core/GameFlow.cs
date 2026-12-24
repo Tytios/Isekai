@@ -32,6 +32,8 @@ public sealed class GameFlow : IGameService
         _machine.Register(GameStateId.Boot, new BootState(_game));
         _machine.Register(GameStateId.MainMenu, new MainMenuState(_game));
         _machine.Register(GameStateId.Exploration, new ExplorationState(_game));
+        _machine.Register(GameStateId.Prologue, new PrologueState(_game));
+        _machine.Register(GameStateId.HeroCreation, new HeroCreationState(_game));
     }
 
     /// <summary>Passe à l'état global <paramref name="state"/>.</summary>

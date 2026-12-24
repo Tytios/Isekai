@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Isekai.Simulation.Heroes;
 
 namespace Isekai.Simulation.Network;
 
@@ -32,17 +33,17 @@ namespace Isekai.Simulation.Network;
 public abstract record NetMessage
 {
     /// <summary>Version du protocole : l'hôte refuse un invité d'une autre version.</summary>
-    public const int Version = 2;
+    public const int Version = 3;
 
     /// <summary>Port UDP par défaut.</summary>
     public const int DefaultPort = 24680;
 }
 
 /// <summary>Invité → hôte, à la connexion : qui il est, et ce qu'il emporte au combat.</summary>
-public sealed record HelloMessage(int ProtocolVersion, string Name, int Level, int MaxHp, int Hp, int DecisionPoints, List<string> Deck, int Mana = 0, int SpellPower = 0) : NetMessage;
+public sealed record HelloMessage(int ProtocolVersion, string Name, int Level, int MaxHp, int Hp, int DecisionPoints, List<string> Deck, int Mana = 0, int SpellPower = 0, HeroLook? Look = null) : NetMessage;
 
 /// <summary>Hôte → invité : la graine du monde (vérification), l'identifiant réseau de son héros, sa dalle de départ.</summary>
-public sealed record WelcomeMessage(int Seed, int HeroNetId, int Q, int R, bool Accepted, string Reason = "") : NetMessage;
+public sealed record WelcomeMessage(int Seed, int HeroNetId, int Q, int R, bool Accepted, string Reason = "", HeroLook? Look = null) : NetMessage;
 
 /// <summary>Ce que montre l'instantané : le héros de l'hôte, un monstre, un groupe d'aventuriers.</summary>
 public enum NetEntityKind

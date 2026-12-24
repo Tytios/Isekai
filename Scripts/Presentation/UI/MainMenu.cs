@@ -261,7 +261,10 @@ public partial class MainMenu : Control
         Game.Instance.Audio.PlayUi(UiSound.Confirm);
         if (_latest is not { } last || !Game.Instance.Saves.ContinueGame(last.Slot))
         {
+            // Un ami attend déjà : on crée son héros, l'histoire se lira en solo.
             Game.Instance.Saves.StartNewGame(0);
+            Game.Instance.Flow.ChangeState(GameStateId.HeroCreation);
+            return;
         }
 
         Game.Instance.Flow.ChangeState(GameStateId.Exploration);
@@ -284,7 +287,7 @@ public partial class MainMenu : Control
     {
         Game.Instance.Audio.PlayUi(UiSound.Click);
         _slots = new SaveSlotsPanel();
-        _slots.GameChosen += () => Game.Instance.Flow.ChangeState(GameStateId.Exploration);
+        _slots.GameChosen += () => Game.Instance.Flow.ChangeState(Game.Instance.Saves.PendingLoad is null ? GameStateId.Prologue : GameStateId.Exploration);
         _slots.Closed += () =>
         {
             _slots = null;

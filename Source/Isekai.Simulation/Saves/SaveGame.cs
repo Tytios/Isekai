@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Isekai.Simulation.Heroes;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.World;
@@ -112,6 +113,9 @@ public sealed record HeroSave
 
     /// <summary>Noyau de mana et XP de magie ; <c>null</c> : la magie n'est pas éveillée.</summary>
     public MagicSave? Magic { get; init; }
+
+    /// <summary>Apparence et nom choisis à la création. Absent des anciennes sauvegardes : <c>null</c>, le héros par défaut.</summary>
+    public HeroLook? Look { get; init; }
 
     [JsonIgnore]
     public HexCoord Cell => new(CellQ, CellR);

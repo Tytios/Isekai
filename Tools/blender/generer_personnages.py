@@ -1,7 +1,8 @@
 """Héros, aventuriers et habitants : modèles low poly aux proportions réalistes, riggés.
 
 Usage : blender -b -P generer_personnages.py -- <Assets/Models> [dossier de rendus de contrôle] [noms…]
-(le nom « animations » n'exporte que la bibliothèque de gestes)
+(le nom « animations » n'exporte que la bibliothèque de gestes ; « heros » : les deux corps du héros,
+avec toutes les coiffures, barbes et cicatrices de l'écran de création)
 
 Le squelette est celui des animations KayKit (mêmes noms d'os, mêmes orientations au repos),
 avec d'autres longueurs : jambes et bras adultes au lieu de proportions « jouet ». Les
@@ -21,7 +22,7 @@ from mathutils import Matrix, Quaternion, Vector
 from allures import add_gaits  # noqa: E402
 from poses import POSES, SEATED_CLIPS, add_gather, add_idles, add_seated, add_service, SERVICE_CLIPS, STOOL_CLIPS  # noqa: E402
 from atelier import Mesh, export, portrait_sheet, render_sheet  # noqa: E402
-from corps import (CHEST, HEAD, HIPS, SPINE, apron, arm, breastplate, buttons, cloak, fur_collar, head, hood_down, hood_up, leg, pouch,  # noqa: E402
+from corps import (CHEST, HAIR, HEAD, HIPS, SPINE, Face, Hair, apron, arm, beard, place_head, breastplate, buttons, cloak, fur_collar, head, hood_down, hood_up, leg, pouch,  # noqa: E402
                    quiver, sash, scarf, shell, skirt, tassets, torso)
 
 # Animations KayKit (CC0), hors des assets du jeu : elles ne servent qu'à fabriquer la bibliothèque.
@@ -356,10 +357,103 @@ def extra_elder(m, body, s):
     beret(m, "cuir_sombre", "cuivre")
 
 
+# ------------------------------------------------------------------ le héros, à composer par le joueur
+
+# Deux corps ; peau, cheveux, yeux et tenue se recolorent dans le jeu par le nom de leur matière.
+HERO = dict(peau="peau_rosee", torse="lin", manches=("lin", "lin", "cuir"), pantalon="bleu_nuit", bottes=("cuir_sombre", "cuir"), ceinture="cuir_clair", gants="cuir_sombre", ourlet_gants="cuir", tige=.54,
+            cheveux=("court", "cheveux_bruns"), iris="iris_bleu", extra=extra_hero)
+HERO_TYPES = {
+    "heros_1": dict(HERO, muscle=.45, carrure=.98, traits=dict(machoire=.95, oeil=.0178)),
+    "heros_2": dict(HERO, femme=True, muscle=.35, carrure=.95, poitrine=.62, traits=dict(oeil=.0205)),
+}
+# Formes à doser (curseurs) : ce qui change par rapport au corps de base. « Visage » : trois têtes différentes.
+HERO_SHAPES = {
+    "Mince": dict(carrure=-.09, muscle=-.30, traits=dict(largeur=-.02, pommettes=.5)),
+    "Fort": dict(carrure=.07, gras=.72, traits=dict(largeur=-.02)),
+    "Muscle": dict(carrure=.17, muscle=.60),
+    "Visage_2": dict(traits=dict(nez_largeur=.38, nez_longueur=-.14, levres=.55, machoire=.07, pommettes=.3)),
+    "Visage_3": dict(traits=dict(nez_longueur=.07, nez_arete=.35, arcade=.4, menton=.5, pommettes=.8, machoire=-.05)),
+}
+HERO_HAIR = ("ras", "court", "coiffe", "carre", "boucles", "afro", "queue", "chignon", "noeud", "crete", "long", "tresses", "locks")
+HERO_BEARDS = ("moustache", "bouc", "courte", "pleine", "longue")
+
+
+def scars(m, face, kind):
+    """Cicatrices : fins bourrelets clairs, couchés sur la peau."""
+    def line(points, width=.0030):
+        m.strand([face.on(x, z, .0006) for x, z in points], width, .0016, "cicatrice", HEAD, lambda p: (p.x * .6, -1, 0), 5, None, lambda t: .35 + .9 * math.sin(min(1, .12 + t * .8) * math.pi))
+    if kind == "joue":
+        line([(.036, 2.140), (.044, 2.122), (.050, 2.102), (.054, 2.080)], .0034)
+    elif kind == "oeil":
+        line([(-.026, 2.232), (-.030, 2.218), (-.033, 2.204), (-.035, 2.194)])
+        line([(-.040, 2.150), (-.044, 2.136), (-.047, 2.118), (-.049, 2.104)])
+    elif kind == "nez":
+        line([(-.040, 2.142), (-.024, 2.146), (-.008, 2.150), (.008, 2.148), (.024, 2.142), (.038, 2.134)])
+    elif kind == "griffes":
+        for k in range(3):
+            line([(-.030 - k * .010, 2.136 - k * .002), (-.036 - k * .010, 2.114 - k * .002), (-.036 - k * .011, 2.090 - k * .001)], .0026)
+
+
+HERO_SCARS = ("joue", "oeil", "nez", "griffes")
+
+
+def shaped(base, change):
+    """La même fiche, avec les écarts d'une forme ajoutés."""
+    out = dict(base)
+    for key, value in change.items():
+        out[key] = {**base["traits"], **{t: base["traits"].get(t, Face(base).default(t)) + v for t, v in value.items()}} if key == "traits" else base.get(key, 0) + value
+    return out
+
+
+def hero_parts(s):
+    """Maillages du héros : le corps, puis chaque option à part (le jeu n'en montre qu'une par famille)."""
+    parts = {}
+    bald = dict(s, cheveux=("aucun", s["cheveux"][1]))
+    m = parts["Corps"] = Mesh(2)
+    body = torso(m, bald)
+    head(m, bald)
+    m.mirrored(lambda: arm(m, bald))
+    m.mirrored(lambda: leg(m, bald))
+    bald["extra"](m, body, bald)
+    for style in HERO_HAIR:
+        m = parts["Cheveux_" + style] = Mesh(2)
+        own = dict(s, cheveux=(style, s["cheveux"][1]))
+        HAIR[style](m, own, Hair(m, s["cheveux"][1], own))
+        place_head(m, own, 0)
+    for kind in HERO_BEARDS:
+        m = parts["Barbe_" + kind] = Mesh(2)
+        beard(m, dict(s, barbe=kind), Face(s), s["cheveux"][1])
+        place_head(m, s, 0)
+    for kind in HERO_SCARS:
+        m = parts["Cicatrice_" + kind] = Mesh(2)
+        scars(m, Face(s), kind)
+        place_head(m, s, 0)
+    return parts
+
+
+def build_hero(name, armature):
+    """Le corps et ses options ; chaque forme est le même maillage reconstruit avec d'autres mesures."""
+    base = HERO_TYPES[name]
+    parts = hero_parts(base)
+    variants = {key: hero_parts(shaped(base, change)) for key, change in HERO_SHAPES.items()}
+    made = []
+    for part, mesh in parts.items():
+        obj = mesh.finish(part, armature)
+        moved = {key: v[part].verts for key, v in variants.items()}
+        if any(max(math.dist(a, b) for a, b in zip(mesh.verts, verts)) > 1e-5 for verts in moved.values()):
+            obj.shape_key_add(name="Base", from_mix=False)
+            for key, verts in moved.items():
+                assert len(verts) == len(mesh.verts), f"{part} : {key} n'a pas le même nombre de points"
+                shape = obj.shape_key_add(name=key, from_mix=False)
+                for point, at in zip(shape.data, verts):
+                    point.co = at
+        made.append(obj)
+    print(f"PERSONNAGE : {name}.glb ({parts['Corps'].triangles} triangles, {len(parts) - 1} options)")
+    return made
+
+
 # Chacun a son corps, sa peau, ses traits, ses cheveux : personne ne ressemble à son voisin.
 CHARACTERS = {
-    "heros": dict(peau="peau_rosee", muscle=.45, carrure=.98, torse="lin", manches=("lin", "lin", "cuir"), pantalon="bleu_nuit", bottes=("cuir_sombre", "cuir"), ceinture="cuir_clair", gants="cuir_sombre", ourlet_gants="cuir", tige=.54,
-                  cheveux=("court", "cheveux_bruns"), iris="mana", traits=dict(machoire=.95, oeil=.0178), extra=extra_hero),
     "barbare": dict(peau="peau_claire", carrure=1.34, muscle=1.35, gras=.10, torse="peau_claire", torse_nu=True, lames="acier_sombre", tige=.52, manches=("peau_claire", "peau_claire", "cuir"), pantalon="cuir", bottes=("fourrure", "fourrure_claire"), ceinture="cuir_sombre",
                     boucle="acier", cheveux=("crete", "cheveux_roux"), barbe="longue", iris="iris_vert", traits=dict(machoire=1.12, largeur=1.05, nez_largeur=1.25, nez_arete=1.6, arcade=1.7, sourcil=1.5, colere=1), extra=extra_barbarian),
     "mage": dict(peau="peau_brune", femme=True, muscle=.1, carrure=.96, torse="marine", manches=("marine", "marine", None), ampleur=.030, ourlet="or", pantalon="nuit", bottes=("cuir_sombre", "marine"), tige=.40, ceinture="or",
@@ -564,6 +658,20 @@ def build(name, armature):
     return m.finish(name.capitalize(), armature)
 
 
+def hero_sheet(armature, renders, name, parts):
+    """Contrôle du héros : quelques compositions, pour voir formes, coiffures, barbes et cicatrices."""
+    looks = [({}, "court", None, None), ({"Fort": 1}, "coiffe", "pleine", "joue"), ({"Mince": 1}, "long", "bouc", "oeil"), ({"Muscle": 1}, "crete", "courte", "nez"),
+             ({"Visage_2": 1}, "afro", "moustache", "griffes"), ({"Visage_3": 1}, "locks", "longue", None), ({"Fort": .5, "Muscle": 1}, "ras", None, "joue"), ({}, "carre", None, "nez")]
+    for k, (shapes, hair, chin, scar) in enumerate(looks):
+        for part in parts:
+            part.hide_render = part.name.split("/")[-1] not in ("Corps", "Cheveux_" + hair, f"Barbe_{chin}", f"Cicatrice_{scar}")
+            for key in part.data.shape_keys.key_blocks[1:] if part.data.shape_keys else ():
+                key.value = shapes.get(key.name, 0)
+        portrait_sheet(armature, renders, [(f"{name}_{k}_tete", "Idle_Calm", .3, 24, .56, 2.18), (f"{name}_{k}_pied", "Idle_Calm", .3, 18, 2.65, 1.2)])
+    for part in parts:
+        part.hide_render = True
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     models, renders, only = args[0], args[1] if len(args) > 1 and args[1] != "-" else None, args[2:]
@@ -578,11 +686,23 @@ def main():
         export(os.path.join(out, name + ".glb"), [armature, bodies[name]])
         bodies[name].hide_render = True
 
+    for name in HERO_TYPES:
+        if only and "heros" not in only:
+            continue
+        bodies[name] = build_hero(name, armature)
+        export(os.path.join(out, name + ".glb"), [armature, *bodies[name]])
+        for part in bodies[name]:
+            part.hide_render = True
+            part.name = f"{name}/{part.name}"  # l'autre corps reprend les mêmes noms de pièces
+
     # Bibliothèque d'animations. Un triangle minuscule porte le squelette : sans maillage lié,
     # Godot importerait de simples nœuds au lieu d'un Skeleton3D.
     attach_animations(armature, actions, ratio)
     if renders:
         for name, body in bodies.items():
+            if isinstance(body, list):
+                hero_sheet(armature, renders, name, body)
+                continue
             body.hide_render = False
             portrait_sheet(armature, renders, [(f"{name}_tete", "Idle_Calm", .3, 24, .56, 2.18), (f"{name}_face", "Idle_Calm", .3, 18, 2.65, 1.2), (f"{name}_dos", "Idle_Calm", .3, 205, 2.65, 1.2)])
             body.hide_render = True

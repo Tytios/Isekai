@@ -95,6 +95,10 @@ Le 24/12/2026, mêmes conditions (trismega, **modèle et licence à confirmer**)
 bestiaire, 17 icônes de butin, cartes Balayage et Garde du bâton. Les univers de référence (wiki de *Solo Leveling*) n'ont
 servi qu'à classer les puissances : aucun nom propre, image ni personnage n'en est repris.
 
+Le 24/12/2026 encore, mêmes conditions (**modèle et licence à confirmer**) : les quatorze dessins de l'introduction
+(`Assets/Story/`). La cinématique d'*Enshrouded* a servi de référence d'ambiance (encre, une seule couleur vive) : aucune
+image, aucun personnage et aucun nom d'artiste n'en est repris, ni dans les dessins ni dans les demandes.
+
 Modèles 3D des douze nouvelles espèces, des nouvelles armes et des outils : création originale
 (`Tools/blender/generer_monstres.py`, `generer_armes.py`). Mains, outils, enclume, foyer et pièces à marteler : idem
 (`generer_mains.py`, `generer_gestes.py`). Geste de cueillette : création originale (`poses.py`).

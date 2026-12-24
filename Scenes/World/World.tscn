@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://Scripts/Presentation/Cameras/TacticalCamera.cs" id="3_camera"]
 [ext_resource type="Script" path="res://Scripts/Presentation/UI/CombatHud.cs" id="4_hud"]
 [ext_resource type="Resource" path="res://Data/Heroes/hero.tres" id="5_hero"]
+[ext_resource type="Resource" path="res://Data/Heroes/looks.tres" id="5_looks"]
 [ext_resource type="Resource" path="res://Data/combat_rules.tres" id="6_rules"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterSpawnResource.cs" id="7_spawn"]
 [ext_resource type="Resource" path="res://Data/progression_rules.tres" id="10_progression"]
@@ -191,6 +192,7 @@ WorldEnvironment = NodePath("WorldEnvironment")
 Sun = NodePath("Sun")
 AtmosphereData = ExtResource("29_atmosphere")
 Hero = ExtResource("5_hero")
+Looks = ExtResource("5_looks")
 Catalog = ExtResource("31_catalog")
 Rules = ExtResource("6_rules")
 Progression = ExtResource("10_progression")

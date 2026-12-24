@@ -83,7 +83,15 @@ public partial class UnitView : Node3D
             _model = model;
             _modelRest = model.Position;
             _player = SetupAnimations(visual, model);
-            ApplyMaterialColors(visual, model);
+            if (visual.Parts.Length > 0)
+            {
+                ModelDresser.Apply(model, visual);
+            }
+            else
+            {
+                ApplyMaterialColors(visual, model);
+            }
+
             SetHeldItems(visual.Weapon is { } weapon ? new[] { weapon } : System.Array.Empty<HeldItemResource>());
         }
         else

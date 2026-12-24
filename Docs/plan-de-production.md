@@ -186,6 +186,7 @@ Demande de l'auteur : **low poly, mais très poli et agréable à regarder** ; c
 **Aucun signe religieux réel**, nulle part (la croix du clocher est devenue une girouette, la chapelle un beffroi).
 
 - **Personnages** (`generer_personnages.py`, `corps.py`) : 16, de la jeune recrue au cuisinier rond, 25 000 à 43 000 triangles.
+- **Héros** (`heros_1`, `heros_2`) : deux corps, treize coiffures, cinq barbes, quatre cicatrices, cinq formes à doser.
 - **Monstres** (`generer_monstres.py`, `betes_a_part.py`) : 28 espèces, 5 000 à 37 000 triangles.
 - **Objets et bâtiments** (`atelier.chisel`) : arêtes chanfreinées et ombres de contact peintes dans les sommets.
   Toits en tuiles posées une à une, pans de bois, moellons, appuis de fenêtre, ferrures.

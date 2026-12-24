@@ -65,6 +65,7 @@ public partial class WorldController
             if (args.Contains("--probe") || args.Contains("--probe=2"))
             {
                 await ProbeMenus();
+                await ProbeCreation();
                 ProbeTrade();
                 await ProbeWalk();
                 await ProbeMap();

@@ -1,0 +1,305 @@
+[gd_resource type="Resource" script_class="HeroLooksResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/HeroLooksResource.cs" id="s1"]
+[ext_resource type="Script" path="res://Scripts/Data/HeroOptionResource.cs" id="s2"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/heros_1.glb" id="b1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/heros_2.glb" id="b2"]
+
+[sub_resource type="Resource" id="Skins_0"]
+script = ExtResource("s2")
+Id = "rosy"
+Label = "Rosée"
+Color = Color(0.809, 0.634, 0.556, 1)
+
+[sub_resource type="Resource" id="Skins_1"]
+script = ExtResource("s2")
+Id = "porcelain"
+Label = "Porcelaine"
+Color = Color(0.843, 0.701, 0.634, 1)
+
+[sub_resource type="Resource" id="Skins_2"]
+script = ExtResource("s2")
+Id = "fair"
+Label = "Claire"
+Color = Color(0.767, 0.626, 0.547, 1)
+
+[sub_resource type="Resource" id="Skins_3"]
+script = ExtResource("s2")
+Id = "golden"
+Label = "Dorée"
+Color = Color(0.748, 0.593, 0.455, 1)
+
+[sub_resource type="Resource" id="Skins_4"]
+script = ExtResource("s2")
+Id = "warm"
+Label = "Ambrée"
+Color = Color(0.708, 0.547, 0.449, 1)
+
+[sub_resource type="Resource" id="Skins_5"]
+script = ExtResource("s2")
+Id = "olive"
+Label = "Olive"
+Color = Color(0.665, 0.522, 0.396, 1)
+
+[sub_resource type="Resource" id="Skins_6"]
+script = ExtResource("s2")
+Id = "tan"
+Label = "Hâlée"
+Color = Color(0.584, 0.417, 0.323, 1)
+
+[sub_resource type="Resource" id="Skins_7"]
+script = ExtResource("s2")
+Id = "copper"
+Label = "Cuivrée"
+Color = Color(0.570, 0.403, 0.293, 1)
+
+[sub_resource type="Resource" id="Skins_8"]
+script = ExtResource("s2")
+Id = "brown"
+Label = "Brune"
+Color = Color(0.424, 0.285, 0.209, 1)
+
+[sub_resource type="Resource" id="Skins_9"]
+script = ExtResource("s2")
+Id = "ebony"
+Label = "Ébène"
+Color = Color(0.276, 0.183, 0.143, 1)
+
+[sub_resource type="Resource" id="Eyes_0"]
+script = ExtResource("s2")
+Id = "blue"
+Label = "Bleus"
+Color = Color(0.248, 0.449, 0.680, 1)
+
+[sub_resource type="Resource" id="Eyes_1"]
+script = ExtResource("s2")
+Id = "grey"
+Label = "Gris"
+Color = Color(0.461, 0.506, 0.547, 1)
+
+[sub_resource type="Resource" id="Eyes_2"]
+script = ExtResource("s2")
+Id = "green"
+Label = "Verts"
+Color = Color(0.304, 0.461, 0.293, 1)
+
+[sub_resource type="Resource" id="Eyes_3"]
+script = ExtResource("s2")
+Id = "hazel"
+Label = "Noisette"
+Color = Color(0.437, 0.323, 0.160, 1)
+
+[sub_resource type="Resource" id="Eyes_4"]
+script = ExtResource("s2")
+Id = "brown"
+Label = "Bruns"
+Color = Color(0.304, 0.196, 0.123, 1)
+
+[sub_resource type="Resource" id="Hairs_0"]
+script = ExtResource("s2")
+Id = "short"
+Label = "Courts"
+Part = "Cheveux_court"
+
+[sub_resource type="Resource" id="Hairs_1"]
+script = ExtResource("s2")
+Id = "swept"
+Label = "Coiffés en arrière"
+Part = "Cheveux_coiffe"
+
+[sub_resource type="Resource" id="Hairs_2"]
+script = ExtResource("s2")
+Id = "bob"
+Label = "Au carré"
+Part = "Cheveux_carre"
+
+[sub_resource type="Resource" id="Hairs_3"]
+script = ExtResource("s2")
+Id = "curly"
+Label = "Bouclés"
+Part = "Cheveux_boucles"
+
+[sub_resource type="Resource" id="Hairs_4"]
+script = ExtResource("s2")
+Id = "afro"
+Label = "Afro"
+Part = "Cheveux_afro"
+
+[sub_resource type="Resource" id="Hairs_5"]
+script = ExtResource("s2")
+Id = "ponytail"
+Label = "Queue de cheval"
+Part = "Cheveux_queue"
+
+[sub_resource type="Resource" id="Hairs_6"]
+script = ExtResource("s2")
+Id = "bun"
+Label = "Chignon bas"
+Part = "Cheveux_chignon"
+
+[sub_resource type="Resource" id="Hairs_7"]
+script = ExtResource("s2")
+Id = "topknot"
+Label = "Chignon haut"
+Part = "Cheveux_noeud"
+
+[sub_resource type="Resource" id="Hairs_8"]
+script = ExtResource("s2")
+Id = "long"
+Label = "Longs"
+Part = "Cheveux_long"
+
+[sub_resource type="Resource" id="Hairs_9"]
+script = ExtResource("s2")
+Id = "braids"
+Label = "Tresses"
+Part = "Cheveux_tresses"
+
+[sub_resource type="Resource" id="Hairs_10"]
+script = ExtResource("s2")
+Id = "locs"
+Label = "Locks"
+Part = "Cheveux_locks"
+
+[sub_resource type="Resource" id="Hairs_11"]
+script = ExtResource("s2")
+Id = "crest"
+Label = "Crête"
+Part = "Cheveux_crete"
+
+[sub_resource type="Resource" id="Hairs_12"]
+script = ExtResource("s2")
+Id = "buzz"
+Label = "Rasés courts"
+Part = "Cheveux_ras"
+
+[sub_resource type="Resource" id="Hairs_13"]
+script = ExtResource("s2")
+Id = ""
+Label = "Crâne nu"
+
+[sub_resource type="Resource" id="HairColors_0"]
+script = ExtResource("s2")
+Id = "brown"
+Label = "Bruns"
+Color = Color(0.260, 0.190, 0.152, 1)
+
+[sub_resource type="Resource" id="HairColors_1"]
+script = ExtResource("s2")
+Id = "black"
+Label = "Noirs"
+Color = Color(0.123, 0.123, 0.168, 1)
+
+[sub_resource type="Resource" id="HairColors_2"]
+script = ExtResource("s2")
+Id = "chestnut"
+Label = "Châtains"
+Color = Color(0.373, 0.260, 0.176, 1)
+
+[sub_resource type="Resource" id="HairColors_3"]
+script = ExtResource("s2")
+Id = "auburn"
+Label = "Auburn"
+Color = Color(0.424, 0.209, 0.143, 1)
+
+[sub_resource type="Resource" id="HairColors_4"]
+script = ExtResource("s2")
+Id = "red"
+Label = "Roux"
+Color = Color(0.584, 0.304, 0.172, 1)
+
+[sub_resource type="Resource" id="HairColors_5"]
+script = ExtResource("s2")
+Id = "blond"
+Label = "Blonds"
+Color = Color(0.584, 0.461, 0.283, 1)
+
+[sub_resource type="Resource" id="HairColors_6"]
+script = ExtResource("s2")
+Id = "silver"
+Label = "Argentés"
+Color = Color(0.634, 0.658, 0.708, 1)
+
+[sub_resource type="Resource" id="HairColors_7"]
+script = ExtResource("s2")
+Id = "white"
+Label = "Blancs"
+Color = Color(0.786, 0.786, 0.798, 1)
+
+[sub_resource type="Resource" id="Beards_0"]
+script = ExtResource("s2")
+Id = ""
+Label = "Aucune"
+
+[sub_resource type="Resource" id="Beards_1"]
+script = ExtResource("s2")
+Id = "moustache"
+Label = "Moustache"
+Part = "Barbe_moustache"
+
+[sub_resource type="Resource" id="Beards_2"]
+script = ExtResource("s2")
+Id = "goatee"
+Label = "Bouc"
+Part = "Barbe_bouc"
+
+[sub_resource type="Resource" id="Beards_3"]
+script = ExtResource("s2")
+Id = "short"
+Label = "Barbe courte"
+Part = "Barbe_courte"
+
+[sub_resource type="Resource" id="Beards_4"]
+script = ExtResource("s2")
+Id = "full"
+Label = "Barbe pleine"
+Part = "Barbe_pleine"
+
+[sub_resource type="Resource" id="Beards_5"]
+script = ExtResource("s2")
+Id = "long"
+Label = "Barbe longue"
+Part = "Barbe_longue"
+
+[sub_resource type="Resource" id="Scars_0"]
+script = ExtResource("s2")
+Id = ""
+Label = "Aucune"
+
+[sub_resource type="Resource" id="Scars_1"]
+script = ExtResource("s2")
+Id = "cheek"
+Label = "Sur la joue"
+Part = "Cicatrice_joue"
+
+[sub_resource type="Resource" id="Scars_2"]
+script = ExtResource("s2")
+Id = "eye"
+Label = "Sur l'œil"
+Part = "Cicatrice_oeil"
+
+[sub_resource type="Resource" id="Scars_3"]
+script = ExtResource("s2")
+Id = "nose"
+Label = "En travers du nez"
+Part = "Cicatrice_nez"
+
+[sub_resource type="Resource" id="Scars_4"]
+script = ExtResource("s2")
+Id = "claws"
+Label = "Trois griffures"
+Part = "Cicatrice_griffes"
+
+[resource]
+script = ExtResource("s1")
+Bodies = [ExtResource("b1"), ExtResource("b2")]
+FaceShapes = PackedStringArray("", "Visage_2", "Visage_3")
+SkinMaterial = "peau_rosee"
+EyeMaterial = "iris_bleu"
+HairMaterial = "cheveux_bruns"
+Skins = [SubResource("Skins_0"), SubResource("Skins_1"), SubResource("Skins_2"), SubResource("Skins_3"), SubResource("Skins_4"), SubResource("Skins_5"), SubResource("Skins_6"), SubResource("Skins_7"), SubResource("Skins_8"), SubResource("Skins_9")]
+Eyes = [SubResource("Eyes_0"), SubResource("Eyes_1"), SubResource("Eyes_2"), SubResource("Eyes_3"), SubResource("Eyes_4")]
+Hairs = [SubResource("Hairs_0"), SubResource("Hairs_1"), SubResource("Hairs_2"), SubResource("Hairs_3"), SubResource("Hairs_4"), SubResource("Hairs_5"), SubResource("Hairs_6"), SubResource("Hairs_7"), SubResource("Hairs_8"), SubResource("Hairs_9"), SubResource("Hairs_10"), SubResource("Hairs_11"), SubResource("Hairs_12"), SubResource("Hairs_13")]
+HairColors = [SubResource("HairColors_0"), SubResource("HairColors_1"), SubResource("HairColors_2"), SubResource("HairColors_3"), SubResource("HairColors_4"), SubResource("HairColors_5"), SubResource("HairColors_6"), SubResource("HairColors_7")]
+Beards = [SubResource("Beards_0"), SubResource("Beards_1"), SubResource("Beards_2"), SubResource("Beards_3"), SubResource("Beards_4"), SubResource("Beards_5")]
+Scars = [SubResource("Scars_0"), SubResource("Scars_1"), SubResource("Scars_2"), SubResource("Scars_3"), SubResource("Scars_4")]
