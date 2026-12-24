@@ -160,7 +160,7 @@ public partial class WorldController
         => _hamlet is null || _hall is null
             ? Enumerable.Empty<TownInteraction>()
             : _villagers
-                .Where(v => v.View.Visible && v.Current?.Place != "home" && GuildHallView.Holds(v.View.GlobalPosition) == hall)
+                .Where(v => v.View.Visible && v.Current?.Place != "home" && (hall ? _hall.InRoom(v.View.GlobalPosition) : !GuildHallView.Holds(v.View.GlobalPosition)))
                 .Select(v => new TownInteraction(v.Data.Id, TownInteractionKind.Talk, $"parler à {v.Data.Name}", hall ? _hall.Flat(v.View.GlobalPosition) : _hamlet.GroundOf(v.View), 2.6f));
 
     private void OnHamletInteraction(TownInteraction interaction)

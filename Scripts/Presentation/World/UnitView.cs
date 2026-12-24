@@ -667,6 +667,36 @@ public partial class UnitView : Node3D
 
     private string? _posture;
     private BoneAttachment3D? _prop;
+    private HeadTurn? _headTurn;
+
+    /// <summary>Qui il regarde (<c>null</c> : droit devant lui). La tête suit, quel que soit le geste.</summary>
+    public Node3D? Gaze
+    {
+        get => _headTurn?.Target;
+        set
+        {
+            if (_headTurn is null && value is not null && _model?.FindChildren("*", nameof(Skeleton3D), true, false) is { Count: > 0 } skeletons)
+            {
+                _headTurn = new HeadTurn { Name = "HeadTurn" };
+                skeletons[0].AddChild(_headTurn);
+            }
+
+            if (_headTurn is not null)
+            {
+                _headTurn.Target = value;
+            }
+        }
+    }
+
+    /// <summary>Angle de la tête par rapport au corps, en radians.</summary>
+    public float HeadYaw => _headTurn?.Yaw ?? 0f;
+
+    /// <summary>Montre ou cache le nom (il se lirait à travers les murs).</summary>
+    public bool NameShown
+    {
+        get => _label.Visible;
+        set => _label.Visible = value;
+    }
 
     /// <summary>Tient un objet dans la main droite (chope), sans toucher à l'équipement ; <c>null</c> : le repose.</summary>
     public void Hold(PackedScene? prop)

@@ -94,6 +94,8 @@ public sealed class AudioService : IGameService
         [Sfx.Rustle] = ("rustle", -10f),
         [Sfx.Stow] = ("stow", -13f),
         [Sfx.MugDown] = ("mug_down", -17f),
+        [Sfx.Laugh] = ("laugh", -12f),
+        [Sfx.Applause] = ("applause", -8f),
     };
 
     private static readonly Dictionary<MusicMood, string> Tracks = new()
@@ -103,7 +105,6 @@ public sealed class AudioService : IGameService
         [MusicMood.Dusk] = "explore_dusk",
         [MusicMood.Night] = "explore_night",
         [MusicMood.Village] = "village",
-        [MusicMood.Tavern] = "tavern",
         [MusicMood.Combat] = "combat",
         [MusicMood.GrimCombat] = "combat_grim",
         [MusicMood.Boss] = "boss",
@@ -112,6 +113,7 @@ public sealed class AudioService : IGameService
     private readonly Node _host;
     private readonly List<AudioStreamPlayer> _uiPlayers = new();
     private readonly List<AudioStreamPlayer> _fieldPlayers = new();
+    private readonly List<AudioStreamPlayer3D> _placedPlayers = new();
     private readonly Dictionary<UiSound, (AudioStream Stream, float VolumeDb)> _uiStreams = new();
     private readonly Dictionary<Sfx, List<AudioStream>> _fieldStreams = new();
     private readonly Dictionary<Sfx, int> _lastVariant = new();
@@ -123,6 +125,7 @@ public sealed class AudioService : IGameService
     private readonly AudioEffectLowPassFilter _filter = new() { CutoffHz = OpenCutoff };
     private int _nextUi;
     private int _nextField;
+    private int _nextPlaced;
     private int _active;
     private MusicMood _mood = MusicMood.None;
 
@@ -163,6 +166,13 @@ public sealed class AudioService : IGameService
 
         AddPlayers(_fieldPlayers, 20, EffectsBus);
         AddPlayers(_uiPlayers, 6, InterfaceBus);
+        for (int i = 0; i < 16; i++)
+        {
+            var placed = new AudioStreamPlayer3D { Name = $"Placed{i}", Bus = EffectsBus, UnitSize = 5f, MaxDb = 3f, PanningStrength = 0.7f };
+            _host.AddChild(placed);
+            _placedPlayers.Add(placed);
+        }
+
         for (int i = 0; i < _music.Length; i++)
         {
             _music[i] = new AudioStreamPlayer { Name = $"Music{i}", Bus = MusicBus, VolumeDb = SilentDb };
@@ -197,6 +207,27 @@ public sealed class AudioService : IGameService
         }
 
         PlayField(Pick(variants, _lastVariant, sound), Field[sound].VolumeDb + gainDb, pitch);
+    }
+
+    /// <summary>Joue un bruitage à un endroit du monde : plus fort de près, et du bon côté.</summary>
+    /// <param name="sound">Bruitage.</param>
+    /// <param name="at">D'où il vient.</param>
+    /// <param name="gainDb">Ajouté au volume de base (0 : normal à 5 m).</param>
+    /// <param name="pitch">Hauteur.</param>
+    public void PlayAt(Sfx sound, Vector3 at, float gainDb = 0f, float pitch = 1f)
+    {
+        if (_placedPlayers.Count == 0 || !_fieldStreams.TryGetValue(sound, out List<AudioStream>? variants) || variants.Count == 0)
+        {
+            return;
+        }
+
+        AudioStreamPlayer3D player = _placedPlayers[_nextPlaced];
+        _nextPlaced = (_nextPlaced + 1) % _placedPlayers.Count;
+        player.GlobalPosition = at;
+        player.Stream = Pick(variants, _lastVariant, sound);
+        player.VolumeDb = Field[sound].VolumeDb + gainDb;
+        player.PitchScale = pitch * _random.RandfRange(0.92f, 1.08f);
+        player.Play();
     }
 
     /// <summary>Un coup part : l'arme fend l'air, l'arc claque, le sort gronde.</summary>
@@ -367,6 +398,7 @@ public sealed class AudioService : IGameService
 
         _uiPlayers.Clear();
         _fieldPlayers.Clear();
+        _placedPlayers.Clear();
         _fieldStreams.Clear();
         _voices.Clear();
         _uiStreams.Clear();

@@ -115,6 +115,9 @@ public sealed class HallLife
     /// <summary>Une table libre est-elle prête ? Celle des clients partis attend d'être débarrassée.</summary>
     public Func<int, bool> IsReady { get; set; } = _ => true;
 
+    /// <summary>Y a-t-il un tableau de quêtes ? Dans une simple taverne, on se lève pour rentrer chez soi.</summary>
+    public bool HasBoard { get; init; } = true;
+
     public IReadOnlyList<HallGroup> Groups => _groups;
 
     /// <summary>Part des tables occupées selon l'heure (0 à 1).</summary>
@@ -181,6 +184,11 @@ public sealed class HallLife
                     break;
                 // Qui boit seul repart souvent sans un regard pour le tableau.
                 case HallActivity.Feasting when group.Kind != SeatKind.Table && _random.Next(0, 100) < (group.Kind == SeatKind.Corner ? 75 : 50):
+                    group.Activity = HallActivity.Leaving;
+                    group.Until = now + LeaveSeconds;
+                    changed.Add(group);
+                    break;
+                case HallActivity.Feasting when !HasBoard:
                     group.Activity = HallActivity.Leaving;
                     group.Until = now + LeaveSeconds;
                     changed.Add(group);

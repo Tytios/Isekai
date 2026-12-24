@@ -191,6 +191,8 @@ public class GuildHallTests
         IReadOnlyList<Dish> ordered = service.Seated(3, 4, loner: false, now: 0);
         Assert.Contains(ordered, d => d != Dish.None);
         Assert.Null(service.Next(0));
+        Assert.Equal(ordered.Select(d => d != Dish.None), Enumerable.Range(0, 4).Select(seat => service.Wants(3, seat)));
+        Assert.False(service.Wants(3, 4) || service.Wants(8, 0));
         ServiceTask bring = service.Next(10)!;
         Assert.Equal((ServiceKind.Bring, 3), (bring.Kind, bring.Table));
         Assert.Equal(ordered.Count(d => d != Dish.None), bring.Dishes.Count);
@@ -209,6 +211,21 @@ public class GuildHallTests
         service.Done(clear, 150);
         Assert.False(service.IsDirty(3));
         Assert.Null(service.Next(1000));
+    }
+
+    [Fact]
+    public void Tavern_WithoutABoard_PeopleSimplyGoHome()
+    {
+        var life = new HallLife(new[] { 4, 4, 2 }, new SeededRandom(2)) { HasBoard = false };
+        life.Settle(0, 20);
+        var seen = new HashSet<HallActivity>();
+        for (int now = 0; now < 1500; now++)
+        {
+            life.Tick(now, 20);
+            seen.UnionWith(life.Groups.Select(g => g.Activity));
+        }
+
+        Assert.Equal(new[] { HallActivity.Feasting, HallActivity.Leaving }, seen.Order());
     }
 
     [Fact]

@@ -64,6 +64,8 @@ public enum Sfx
 
     /// <summary>Une chope se pose sur le bois.</summary>
     MugDown,
+    Laugh,
+    Applause,
 }
 
 /// <summary>Ce qui frappe : décide du bruit du geste et de celui de l'impact.</summary>

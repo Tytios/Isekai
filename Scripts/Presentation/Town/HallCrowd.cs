@@ -11,8 +11,9 @@ using Isekai.Simulation.Town;
 namespace Isekai.Presentation.Town;
 
 /// <summary>
-/// Les groupes d'aventuriers du hall : ils entrent, s'attablent, boivent, rient et trinquent, vont
-/// arracher une quête au tableau, puis repartent. Les décisions viennent de <see cref="HallLife"/>.
+/// Les clients de la salle : ils entrent, s'attablent, conversent, vont arracher une quête au tableau
+/// s'il y en a un, puis repartent. Les décisions viennent de <see cref="HallLife"/> (qui vient, où, combien
+/// de temps) et de <see cref="TableTalk"/> (ce qui se dit à table).
 /// </summary>
 public partial class HallCrowd : Node3D
 {
@@ -29,7 +30,7 @@ public partial class HallCrowd : Node3D
     private readonly Dictionary<(int Table, int Seat), (Node3D Node, Dish Dish, bool Empty)> _dishes = new();
     private readonly SeededRandom _random = new(System.Environment.TickCount);
     private HallLife? _life;
-    private GuildHallView _hall = null!;
+    private TavernView _hall = null!;
     private IReadOnlyList<UnitVisualResource> _looks = Array.Empty<UnitVisualResource>();
 
     private sealed class Patron
@@ -54,7 +55,17 @@ public partial class HallCrowd : Node3D
         /// <summary>De retour d'une quête ratée : on boit en silence.</summary>
         public required bool Sombre { get; init; }
 
-        public double NextGestureAt { get; set; }
+        /// <summary>Qui il est dans la conversation : sa table et sa place.</summary>
+        public int Id => (TableIndex * 10) + Index;
+
+        /// <summary>Fin de son geste en cours (temps des conversations).</summary>
+        public double BusyUntil { get; set; }
+
+        /// <summary>Numéro de son dernier geste : un geste interrompu ne range pas la chope du suivant.</summary>
+        public int Gestures { get; set; }
+
+        /// <summary>Sa chope est dans sa main, plus sur la table.</summary>
+        public bool Holding { get; set; }
 
         /// <summary>Posture assise choisie à l'arrivée (accoudé, assoupi…).</summary>
         public string Posture { get; set; } = "Sit_Idle";
@@ -89,12 +100,12 @@ public partial class HallCrowd : Node3D
 
     /// <param name="hall">La salle.</param>
     /// <param name="looks">Apparences possibles (les aventuriers du jeu).</param>
-    public void SetUp(GuildHallView hall, IReadOnlyList<UnitVisualResource> looks)
+    public void SetUp(TavernView hall, IReadOnlyList<UnitVisualResource> looks)
     {
         _hall = hall;
         _looks = looks;
         Service = new HallService(_random);
-        _life = new HallLife(hall.Seating.Select(t => new HallSeat(t.Seats, t.Kind)).ToList(), hall.BrowseSpots, _random) { IsReady = t => !Service.IsDirty(t) };
+        _life = new HallLife(hall.Seating.Select(t => new HallSeat(t.Seats, t.Kind)).ToList(), hall.BrowseSpots, _random) { IsReady = t => !Service.IsDirty(t), HasBoard = hall.BoardAt is not null };
     }
 
     /// <summary>La salle telle qu'on la trouve en entrant : déjà pleine de vie.</summary>
@@ -123,7 +134,7 @@ public partial class HallCrowd : Node3D
             patron.View.FaceNow(patron.Table);
             if (patron.TableIndex >= 0)
             {
-                Sit(patron, now);
+                Sit(patron);
             }
         }
 
@@ -156,6 +167,12 @@ public partial class HallCrowd : Node3D
                 PutDish(group.Table, seat, ordered[seat], quiet: true);
             }
         }
+
+        // Celui qui commande lève le bras vers la salle.
+        if (!served && _patrons.FirstOrDefault(p => p.Group == group.Id && Service.Wants(p.TableIndex, p.Index)) is { Sombre: false } caller)
+        {
+            Later(0.7, () => Act(caller, TalkMove.Call, null));
+        }
     }
 
     public void Clear()
@@ -166,6 +183,7 @@ public partial class HallCrowd : Node3D
         }
 
         _patrons.Clear();
+        _circles.Clear();
         ClearMugs(_ => true);
         foreach (var dish in _dishes.Values)
         {
@@ -203,10 +221,12 @@ public partial class HallCrowd : Node3D
         AddChild(node);
         node.GlobalPosition = _hall.Seating[table].DishAt(seat);
         node.LookAt(_hall.Seating[table].Seat(seat) with { Y = node.GlobalPosition.Y }, useModelFront: true);
+        // Elle se vide pendant qu'il boit : la vide n'apparaît que lorsqu'il la repose.
+        node.Visible = !_patrons.Any(p => p.Holding && p.TableIndex == table && p.Index == seat);
         _dishes[(table, seat)] = (node, dish, empty);
         if (!quiet)
         {
-            Game.Instance.Audio.Play(Sfx.MugDown, -4f, 0.95f + (_random.Next(0, 12) / 100f));
+            Game.Instance.Audio.PlayAt(Sfx.MugDown, node.GlobalPosition, 0f, 0.95f + (_random.Next(0, 12) / 100f));
         }
     }
 
@@ -223,9 +243,6 @@ public partial class HallCrowd : Node3D
         return ModelOf(dish.Dish, dish.Empty);
     }
 
-    /// <summary>A-t-il de quoi boire ?</summary>
-    private Node3D? MugOf(Patron patron) => _dishes.TryGetValue((patron.TableIndex, patron.Index), out var d) && d is { Dish: Dish.Mug, Empty: false } ? d.Node : null;
-
     public void Tick(double now, double hour)
     {
         if (_life is null || _looks.Count == 0)
@@ -237,6 +254,12 @@ public partial class HallCrowd : Node3D
         foreach ((int table, int seat, Dish dish) in Service.Emptied(now))
         {
             PutDish(table, seat, dish, quiet: true, empty: true);
+            // Encore soif : un bras se lève, une fois sur deux.
+            if (Service.Wants(table, seat) && _random.Next(0, 100) < 55
+                && _patrons.FirstOrDefault(p => p.TableIndex == table && p.Index == seat && p.Seated) is { Sombre: false } thirsty && thirsty.BusyUntil < _talkTime)
+            {
+                Act(thirsty, TalkMove.Call, null);
+            }
         }
 
         (IReadOnlyList<HallGroup> arrived, IReadOnlyList<HallGroup> changed, IReadOnlyList<HallGroup> gone) = _life.Tick(now, hour);
@@ -292,11 +315,6 @@ public partial class HallCrowd : Node3D
             {
                 Remove(patron);
             }
-        }
-
-        foreach (Patron patron in _patrons.Where(p => p.Seated && now >= p.NextGestureAt).ToList())
-        {
-            Gesture(patron, now);
         }
     }
 
@@ -420,7 +438,7 @@ public partial class HallCrowd : Node3D
         return dressed;
     }
 
-    private void Sit(Patron patron, double now)
+    private void Sit(Patron patron)
     {
         patron.Seated = true;
         // L'arme se pose avant de s'asseoir : à table, elle passerait au travers du banc.
@@ -434,7 +452,6 @@ public partial class HallCrowd : Node3D
             _ => patron.Sombre && mood < 60 ? "Sit_Brood" : mood >= 95 ? "Sit_Doze" : "Sit_Idle",
         };
         patron.View.Posture = patron.Posture;
-        patron.NextGestureAt = now + 1 + (_random.Next(0, 60) / 10.0);
         if (_hall.Belongings.Count > 0 && _random.Next(0, 100) < (patron.Kind == SeatKind.Corner ? 55 : 32))
         {
             var aside = _hall.Belongings[_random.Next(0, _hall.Belongings.Count)].Instantiate<Node3D>();
@@ -448,6 +465,9 @@ public partial class HallCrowd : Node3D
     private static void Stand(Patron patron)
     {
         patron.Seated = false;
+        patron.Holding = false;
+        patron.Gestures++;
+        patron.View.Gaze = null;
         patron.Aside?.QueueFree();
         patron.Aside = null;
         patron.View.Hold(null);
@@ -470,7 +490,7 @@ public partial class HallCrowd : Node3D
         }
 
         patron.View.FaceTowards(patron.Table);
-        Sit(patron, Now);
+        Sit(patron);
         if (_patrons.Where(p => p.Group == patron.Group).All(p => p.Seated))
         {
             Order(group, Now, served: false);
@@ -489,7 +509,7 @@ public partial class HallCrowd : Node3D
         Stand(patron);
         Vector3 spot = _hall.PlacePosition($"board_{patron.Index + 1}");
         await patron.View.MoveAlong(_hall.PathBetween(patron.View.GlobalPosition, spot), WalkSpeed);
-        patron.View.FaceTowards(_hall.Board.GlobalPosition);
+        patron.View.FaceTowards(_hall.BoardAt ?? _hall.GlobalPosition);
         if (patron.Index == 0)
         {
             await ToSignal(GetTree().CreateTimer(1.6), SceneTreeTimer.SignalName.Timeout);
@@ -526,76 +546,5 @@ public partial class HallCrowd : Node3D
         }
 
         _fullMugs.RemoveAll(m => of(m.Group));
-    }
-
-    /// <summary>
-    /// Un geste à table. On trinque et on rit à plusieurs, avec un léger décalage ; qui n'a rien devant
-    /// lui parle, ou se tait.
-    /// </summary>
-    private void Gesture(Patron patron, double now)
-    {
-        if (patron.Sombre || patron.Posture == "Sit_Doze")
-        {
-            patron.NextGestureAt = now + 8 + (_random.Next(0, 90) / 10.0);
-            if (patron.Posture != "Sit_Doze" && MugOf(patron) is not null)
-            {
-                Act(patron, "Sit_Drink");
-            }
-
-            return;
-        }
-
-        int roll = _random.Next(0, 100);
-        string clip = roll < 34 ? "Sit_Drink" : roll < 72 ? "Sit_Talk" : roll < 88 ? "Sit_Laugh" : "Sit_Toast";
-        if (MugOf(patron) is null && clip is "Sit_Drink" or "Sit_Toast")
-        {
-            clip = "Sit_Talk";
-        }
-
-        bool together = clip is "Sit_Laugh" or "Sit_Toast";
-        List<Patron> friends = together ? _patrons.Where(p => p.Group == patron.Group && p.Seated && p.Posture != "Sit_Doze").ToList() : new() { patron };
-        foreach (Patron friend in friends)
-        {
-            friend.NextGestureAt = now + 5 + (_random.Next(0, 90) / 10.0);
-            float wait = friend == patron ? 0f : _random.Next(5, 35) / 100f;
-            string own = clip == "Sit_Toast" && MugOf(friend) is null ? "Sit_Laugh" : clip;
-            GetTree().CreateTimer(wait + 0.01f).Timeout += () => Act(friend, own);
-        }
-
-        if (clip == "Sit_Toast" && friends.Count(f => MugOf(f) is not null) > 1)
-        {
-            Game.Instance.Audio.Play(Sfx.Glass, -16f, 0.8f);
-        }
-    }
-
-    /// <summary>Joue le geste ; pour boire ou trinquer, la chope passe de la table à la main.</summary>
-    private async void Act(Patron patron, string clip)
-    {
-        if (!IsInstanceValid(patron.View) || !patron.Seated)
-        {
-            return;
-        }
-
-        if (patron.Kind == SeatKind.Stool)
-        {
-            clip = clip == "Sit_Drink" ? "Stool_Drink" : "Stool_Talk";
-        }
-
-        Node3D? mug = clip is "Sit_Drink" or "Stool_Drink" or "Sit_Toast" ? MugOf(patron) : null;
-        if (mug is not null)
-        {
-            mug.Visible = false;
-            patron.View.Hold(_hall.Mug);
-        }
-
-        await patron.View.PlayAction(clip, 0.96f);
-        if (mug is not null && IsInstanceValid(patron.View))
-        {
-            patron.View.Hold(null);
-            if (IsInstanceValid(mug))
-            {
-                mug.Visible = true;
-            }
-        }
     }
 }

@@ -510,17 +510,33 @@ Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou 
   - **Le bar** : Bram, le tavernier, et ses clients sur les tabourets ; Marthe à côté pour les chambres.
   - **Tables** longues, carrées et rondes. Au fond, de petites tables pour une personne : des **encapuchonnés solitaires**, que personne ne rejoint. Tout le monde ne veut pas boire accompagné.
   - **Ce qu'on a devant soi** : à boire, à manger, ou ses affaires (livre, bourse, casque, dés, luth) ; certains n'ont rien.
-  - **Trois serveuses** (Nella, Oriane, Tansy) apportent les commandes sur un plateau, puis débarrassent et essuient la table quand les clients sont partis. Adultes, décemment vêtues.
-  - Un barde sur son estrade, un chat, un feu de cheminée.
+  - **À table, on se parle** (24/12/2026, demandé par l'auteur). Chaque tablée joue de petites scènes, jamais deux fois la même de suite : une discussion où l'on se répond, une histoire qui fait rire tout le monde, une dispute qu'un troisième tranche, un secret, une tournée, un moment à écouter la musique. Les têtes se tournent vraiment vers celui qui parle.
+  - **Trinquer** : l'un réclame le silence de deux coups de chope sur la table, puis toutes les chopes frappent, se tendent vers le milieu, et on boit. Ceux qui rentrent d'une quête ratée lèvent la leur sans un mot et ne rient pas.
+  - **Trois serveuses** (Nella, Oriane, Tansy). Adultes, décemment vêtues. Elles n'attendent jamais dans la salle : elles sortent des **cuisines** avec les plats, servent, débarrassent, et y retournent. De temps en temps, une petite tournée pour échanger deux mots avec une table. Un client qui a soif lève le bras.
+  - **Les cuisines** sont une arrière-salle où le joueur n'entre pas : on n'en voit que le fourneau et les jambons, par-dessus deux demi-battants qui claquent.
+  - **Joslin, le barde, fait la musique** : elle part de son luth, forte près de l'estrade, lointaine dans le coin opposé. Entre deux airs, il salue, la salle applaudit, et il accorde. La nuit, il joue plus bas. Quand on lui parle, il baisse le ton.
+  - Un chat, un feu de cheminée.
 - **Chaque papier a son auteur**, son écriture (trois mains différentes) et le sceau de cire de son rang. Les quêtes sont écrites par des gens du pays, pas par « la guilde ».
 - **Le comptoir de Lysette** (24/12/2026, demandé par l'auteur) : arracher un papier ne suffit pas.
   - Il faut le **faire valider** au comptoir. Tant qu'il ne l'est pas, rien ne compte (ni victimes, ni récoltes).
   - En tamponnant, elle donne un **conseil écrit pour cette quête-là**, avec douceur (`Advice` de chaque quête ; ses autres phrases : `Data/Villages/counter_talk.tres`).
   - C'est à elle aussi que la quête se **rend**, et à elle qu'on dit qu'on y **renonce** : le papier retourne à sa place au tableau. Sans marque s'il n'était pas encore validé.
 - Elwen, à côté, présente les groupes à engager.
-- Règles dans la simulation : `QuestBoard` (papiers, jour, qui peut prendre quoi), `HallLife` (allées et venues) et `HallService` (commandes, vaisselle, ménage). Affichage : `GuildHallView`, `HallCrowd`, `HallStaff`, `HallTable`, `QuestBoardView`.
+- Règles dans la simulation : `QuestBoard` (papiers, jour, qui peut prendre quoi), `HallLife` (allées et venues), `TableTalk` (conversations) et `HallService` (commandes, vaisselle, ménage). Affichage : `GuildHallView` et sa base `TavernView`, `HallCrowd`, `HallStaff`, `HallBard`, `HallTable`, `SwingDoor`, `HeadTurn`, `QuestBoardView`.
+- **Les tavernes reprennent tout cela** (demandé par l'auteur) : mode d'emploi au §10.5.1.
 - Interprétations de Claude, à confirmer : « niveau d'aventurier » = rang de guilde ; un jour = un jour du jeu.
 - **Le tableau est grand, haut et en désordre** : papiers usés, de travers, qui se chevauchent, mêlés de petites annonces sans récompense. Arracher un papier laisse la punaise et son bout déchiré.
+
+#### 10.5.1 Faire une taverne
+
+Le hall de la guilde est une taverne (`TavernView`) avec des tableaux en plus (`GuildHallView`). Une taverne est donc **une nouvelle scène, sans nouveau code de salle** : dupliquer `Scenes/Town/GuildHall.tscn`, puis :
+
+1. mettre le script `TavernView.cs` à la racine, et retirer `QuestBoard`, `GroupBoard`, le comptoir de Lysette et leurs interactions. Sans tableau, les groupes se lèvent simplement pour rentrer chez eux ;
+2. donner ses **airs au barde** dans `Repertoire` : chaque taverne a les siens (fichiers mono de préférence, le son étant placé dans la salle). `Assets/Music/tavern.ogg` (« Minstrel Guild ») attend sa taverne : flûtes et violon, trop fourni pour un barde seul avec un luth ;
+3. régler `HalfSize` si les murs changent, et déplacer tables, portes, `Hearth` et lumières ;
+4. garder dans `Places` : `door`, `hero`, `bar`, `barrel_1` et `barrel_2`, `stage`, `kitchen_door` (côté salle), `kitchen_in` (côté cuisine) et un `kitchen_N` par serveuse.
+
+Reste à écrire à la première taverne : ses habitants (serveuses, tavernier, barde) et la porte qui y mène. Aujourd'hui, `WorldController` ne connaît qu'une salle.
 
 ### 10.6 Quêtes ratées et mensonges (23/12/2026, réalisé)
 

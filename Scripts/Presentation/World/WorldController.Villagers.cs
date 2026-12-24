@@ -103,8 +103,9 @@ public partial class WorldController
 
         _hall?.Staff.SetUp(
             _hall,
-            _villagers.Where(v => v.Data.Post.StartsWith("wait_", System.StringComparison.Ordinal)).Select(v => (v.View, v.Carried)),
+            _villagers.Where(v => v.Data.Post.StartsWith("kitchen_", System.StringComparison.Ordinal)).Select(v => (v.View, v.Carried)),
             _villagers.FirstOrDefault(v => v.Data.Post == "bar")?.View);
+        _hall?.Bard.SetUp(_hall, _villagers.FirstOrDefault(v => v.Data.Post == "stage")?.View);
     }
 
     /// <summary>Toutes les quelques secondes : chacun passe à l'activité de l'heure.</summary>

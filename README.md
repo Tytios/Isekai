@@ -69,6 +69,8 @@ Ou à la main :
 | `--tutorial` | Développement : commence par la formation (automatique pour une nouvelle partie lancée depuis le menu) |
 | `--hall[=x,z,lacet]` | Développement : démarre dans le hall de la guilde (`--rush` : les groupes vont et viennent plus vite) |
 | `--board[=read/take/other]` | Développement : démarre devant le tableau de quêtes ; lire un papier, l'arracher, ou voir quelqu'un se servir (au ralenti) |
+| `--talk=scène[,s]` | Développement (avec `--hall`) : toutes les tables jouent la même scène (`Chat`, `Story`, `Quarrel`, `Toast`, `Secret`, `Music`, `Quiet`), figée au bout de `s` secondes |
+| `--bard` | Développement (avec `--hall`) : le barde finit son air, la salle applaudit |
 | `--counter` | Développement (avec `--hall`) : face à la réceptionniste, deux papiers à faire valider |
 | `--map[=N]` | Développement : déplie la carte du monde (N : cases supposées déjà explorées autour du départ) |
 | `--journal[=empty]` | Développement : ouvre le carnet de quêtes, garni ou vide |

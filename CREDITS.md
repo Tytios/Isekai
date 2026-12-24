@@ -110,7 +110,7 @@ Modèles 3D des douze nouvelles espèces, des nouvelles armes et des outils : cr
 
 ## Musique
 
-Neuf morceaux de Kevin MacLeod, téléchargés sur incompetech.com le 23/12/2026, sous **CC BY 4.0** (crédit
+Douze morceaux de Kevin MacLeod, téléchargés sur incompetech.com les 23 et 24/12/2026, sous **CC BY 4.0** (crédit
 obligatoire, présent dans l'écran de crédits). Modifications à signaler : conversion en Ogg et niveau sonore ajusté.
 
 | Titre | Fichier | Usage |
@@ -123,7 +123,10 @@ obligatoire, présent dans l'écran de crédits). Modifications à signaler : co
 | Five Armies | `Assets/Music/combat.ogg` | Combat |
 | Crossing the Chasm | `Assets/Music/combat_grim.ogg` | Combat mal engagé |
 | Clash Defiant | `Assets/Music/boss.ogg` | Chef de meute, vétéran |
-| Minstrel Guild | `Assets/Music/tavern.ogg` | Hall de la guilde |
+| Minstrel Guild | `Assets/Music/tavern.ogg` | En réserve pour une taverne |
+| Midnight Tale | `Assets/Music/lute_midnight.ogg` | Le barde du hall de la guilde (passé en mono) |
+| Teller of the Tales | `Assets/Music/lute_teller.ogg` | Le barde du hall de la guilde (passé en mono) |
+| Suonatore di Liuto | `Assets/Music/lute_suonatore.ogg` | Le barde du hall de la guilde (passé en mono) |
 
 Format de crédit pour Kevin MacLeod (CC BY 4.0) :
 
@@ -152,6 +155,9 @@ Format de crédit pour Kevin MacLeod (CC BY 4.0) :
 | 37 hits/punches | qubodup | https://opengameart.org/content/37-hitspunches | CC0 1.0 (page, 23/12/2026) | extraits mélangés dans `Assets/Sfx/Field/` et `Assets/Sfx/Voices/` | Facultatif |
 | RPG Sound Pack | artisticdude | https://opengameart.org/content/rpg-sound-pack | CC0 1.0 (page, 23/12/2026) | extraits mélangés dans `Assets/Sfx/Field/` et `Assets/Sfx/Voices/` | Facultatif |
 | Crowd Shouting/Speaking Ambience | StarNinjas | https://opengameart.org/content/crowd-shoutingspeaking-ambience | CC0 1.0 (page, 23/12/2026) | `Assets/Sfx/Field/hall_crowd_1.ogg` | Facultatif |
+| Do You Remember Laughter? | Supergeek | https://opengameart.org/content/do-you-remember-laughter | CC0 1.0 (page, 24/12/2026) | `Assets/Sfx/Field/laugh_1.ogg` à `laugh_3.ogg` (découpés) | Facultatif |
+| Group giggling | Nocturnal_Vanguard | https://opengameart.org/content/group-giggling | CC0 1.0 (page, 24/12/2026) | `Assets/Sfx/Field/laugh_4.ogg` et `laugh_5.ogg` (découpés) | Facultatif |
+| Applause in a large hall or church | eXpl0it3r | https://opengameart.org/content/applause-in-a-large-hall-or-church | CC0 1.0 (page, 24/12/2026) | `Assets/Sfx/Field/applause_1.ogg` et `applause_2.ogg` (découpés) | Facultatif |
 | Fire Crackling | AntumDeluge | https://opengameart.org/content/fire-crackling | CC0 1.0 (page, 23/12/2026) | `Assets/Sfx/Field/hall_fire_1.ogg` | Facultatif |
 | Various Paper Sound Effects | Luckius | https://opengameart.org/content/various-paper-sound-effects | CC0 1.0 (page, 23/12/2026) | `Assets/Sfx/Field/paper_*.ogg` | Facultatif |
 

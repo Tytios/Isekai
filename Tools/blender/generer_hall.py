@@ -21,6 +21,7 @@ decor.PALETTE.update({
     "nuit": ((0.004, 0.005, 0.010), 1.0), "liege": ((0.230, 0.150, 0.085), 1.0), "etain": ((0.230, 0.235, 0.250), 0.45), "pain": ((0.420, 0.240, 0.095), 1.0),
     "viande": ((0.250, 0.085, 0.045), 0.8), "verre_vert": ((0.045, 0.130, 0.070), 0.25), "verre_ambre": ((0.330, 0.140, 0.030), 0.25),
     "tapis": ((0.150, 0.030, 0.034), 1.0), "papier": ((0.520, 0.440, 0.310), 1.0), "encre": ((0.020, 0.022, 0.035), 0.6), "chat": ((0.330, 0.150, 0.050), 1.0), "chat_sombre": ((0.210, 0.090, 0.032), 1.0),
+    "sauge_seche": ((0.150, 0.165, 0.075), 1.0),
     "os": ((0.480, 0.440, 0.350), 1.0),
 })
 
@@ -43,6 +44,10 @@ def candle(b, x, y, z, h=0.10):
     cylinder(b, x, y, z + h, z + h + 0.045, 0.012, "lueur", segments=5, top_radius=0.001)
 
 
+# Passage des cuisines, dans le mur ouest : de y0 à y1, haut de z.
+KITCHEN = (3.05, 4.15, 2.30)
+
+
 def shell():
     rng = random.Random(4)
     b = Builder()
@@ -59,13 +64,27 @@ def shell():
     box(b, -X, -Y, -0.2, X, Y, -0.05, "colombage")
     # Murs : soubassement de pierre, enduit, poteaux et lisses de bois.
     t = 0.3
-    for x0, y0, x1, y1 in ((-X - t, Y, X + t, Y + t), (-X - t, -Y - t, X + t, -Y), (-X - t, -Y, -X, Y), (X, -Y, X + t, Y)):
+    k0, k1, kz = KITCHEN
+    for x0, y0, x1, y1 in ((-X - t, Y, X + t, Y + t), (-X - t, -Y - t, X + t, -Y), (-X - t, -Y, -X, k0), (-X - t, k1, -X, Y), (X, -Y, X + t, Y)):
         box(b, x0, y0, -0.2, x1, y1, H + 0.1, "enduit")
+    box(b, -X - t, k0, kz, -X, k1, H + 0.1, "enduit")
+    # Montants et linteau du passage des cuisines, seuil de pierre usée.
+    for y0, y1 in ((k0 - 0.14, k0 + 0.02), (k1 - 0.02, k1 + 0.14)):
+        box(b, -X - t - 0.04, y0, 0, -X + 0.10, y1, kz + 0.02, "colombage")
+    # Au-dessus, deux poteaux montent jusqu'au plafond : le pan de mur entre eux est un panneau à part.
+    for y0, y1 in ((k0 - 0.14, k0 + 0.02), (k1 - 0.02, k1 + 0.14)):
+        box(b, -X, y0, kz, -X + 0.10, y1, H, "colombage")
+    box(b, -X - t - 0.06, k0 - 0.24, kz, -X + 0.13, k1 + 0.24, kz + 0.20, "colombage")
+    box(b, -X - t, k0, -0.05, -X + 0.02, k1, 0.012, "pierre")
+    # L'enseigne : une marmite au-dessus du linteau.
+    cylinder(b, -X + 0.10, (k0 + k1) / 2, kz + 0.34, kz + 0.60, 0.13, "metal", segments=8, top_radius=0.17)
+    cylinder(b, -X + 0.10, (k0 + k1) / 2, kz + 0.60, kz + 0.64, 0.19, "metal", segments=8)
     s = 0.06
-    for x0, y0, x1, y1 in ((-X, Y - s, X, Y), (-X, -Y, -1.1, -Y + s), (1.1, -Y, X, -Y + s), (-X, -Y, -X + s, Y), (X - s, -Y, X, Y)):
+    for x0, y0, x1, y1 in ((-X, Y - s, X, Y), (-X, -Y, -1.1, -Y + s), (1.1, -Y, X, -Y + s), (-X, -Y, -X + s, k0 - 0.14), (-X, k1 + 0.14, -X + s, Y), (X - s, -Y, X, Y)):
         box(b, x0, y0, 0, x1, y1, 0.8, "pierre_sombre")
         box(b, x0, y0 - (0.02 if y0 > 0 else 0), 0.8, x1, y1 + (0.02 if y1 < 0 else 0), 0.9, "colombage")
         box(b, x0, y0, 3.3, x1, y1, 3.5, "colombage")
+    box(b, -X, k0 - 0.14, 3.3, -X + s, k1 + 0.14, 3.5, "colombage")
     posts = [-X + 0.12, -5.0, 0.0, 5.0, X - 0.12]
     for x in posts:
         for y, d in ((Y, -1), (-Y, 1)):
@@ -147,6 +166,85 @@ def shell():
         decor.prism(b, [Vector((x + dx, Y - 0.245, 3.35 + dz)) for dx, dz in ((-0.13, -0.13), (0.0, -0.06), (0.13, -0.13), (0.0, 0.19))], Vector((0, 0.02, 0)), "or")
         box(b, x - 0.5, Y - 0.26, 4.38, x + 0.5, Y - 0.18, 4.46, "bois")
     return b.finish("hall_shell")
+
+
+def kitchen():
+    """Les cuisines, vues par leur porte : l'origine est au milieu du passage, la pièce part vers −X.
+
+    On n'y entre jamais : seul compte ce qui se voit de la salle, par-dessus les demi-battants.
+    """
+    rng = random.Random(12)
+    b = Builder()
+    x0, x1, y0, y1, h = -4.6, -0.3, -2.4, 2.4, 3.0
+    for i in range(9):
+        for k in range(10):
+            box(b, x0 + i * 0.48, y0 + k * 0.48, -0.08, x0 + i * 0.48 + 0.465, y0 + k * 0.48 + 0.465, rng.uniform(-0.006, 0.004), rng.choice(("pierre", "pierre_sombre", "pierre")))
+    for a in ((x0 - 0.2, y0, x0, y1), (x0, y0 - 0.2, x1, y0), (x0, y1, x1, y1 + 0.2)):
+        box(b, a[0], a[1], -0.1, a[2], a[3], h, "enduit")
+    # Côté salle, le mur du hall n'a qu'une face visible d'ici : on le double, de part et d'autre du passage.
+    box(b, x1 - 0.04, y0, 0, x1 - 0.01, -0.70, h, "enduit")
+    box(b, x1 - 0.04, 0.70, 0, x1 - 0.01, y1, h, "enduit")
+    box(b, x0 - 0.2, y0 - 0.2, h, x1, y1 + 0.2, h + 0.1, "bois")
+    for y in (-1.6, 0.0, 1.6):
+        box(b, x0, y - 0.07, h - 0.18, x1, y + 0.07, h, "colombage")
+    # Le grand fourneau, face à la porte : foyer rouge, marmites, hotte.
+    box(b, x0, -1.15, 0, x0 + 0.85, 1.15, 0.86, "pierre")
+    box(b, x0 - 0.02, -1.20, 0.86, x0 + 0.92, 1.20, 0.94, "pierre_sombre")
+    box(b, x0 + 0.80, -0.42, 0.14, x0 + 0.86, 0.42, 0.62, "nuit")
+    for k in range(9):
+        cylinder(b, x0 + 0.86, -0.34 + k * 0.085, 0.16, 0.22 + rng.uniform(0, 0.12), 0.055, "braise", segments=5, top_radius=0.02)
+    for y, r, z in ((-0.62, 0.24, 0.34), (0.10, 0.20, 0.26), (0.72, 0.27, 0.38)):
+        cylinder(b, x0 + 0.45, y, 0.94, 0.94 + z, r * 0.86, "metal", segments=9, top_radius=r)
+        cylinder(b, x0 + 0.45, y, 0.94 + z - 0.02, 0.96 + z, r * 0.9, "viande", segments=9)
+    decor.add_limb(b, Vector((x0 + 0.45, 0.72, 1.30)), Vector((x0 + 0.66, 0.62, 1.72)), 0.018, 0.018)
+    decor.prism(b, [Vector((x0, -1.25, 1.95)), Vector((x0 + 0.95, -1.25, 1.95)), Vector((x0 + 0.40, -1.25, h)), Vector((x0, -1.25, h))], Vector((0, 2.5, 0)), "enduit")
+    box(b, x0, -1.30, 1.88, x0 + 1.0, 1.30, 1.97, "colombage")
+    # Le billot au milieu, un peu de côté : on tourne autour.
+    box(b, -3.0, 0.95, 0.72, -1.7, 1.75, 0.84, "bois")
+    for x in (-2.9, -1.86):
+        for y in (1.02, 1.60):
+            box(b, x, y, 0, x + 0.08, y + 0.08, 0.72, "colombage")
+    cylinder(b, -2.7, 1.3, 0.84, 0.98, 0.13, "pain", segments=7, top_radius=0.07)
+    cylinder(b, -2.45, 1.52, 0.84, 0.96, 0.11, "pain", segments=7, top_radius=0.06)
+    box(b, -2.22, 1.12, 0.84, -1.84, 1.42, 0.875, "plancher_c")
+    cylinder(b, -2.02, 1.27, 0.875, 0.96, 0.08, "viande", segments=6, top_radius=0.05)
+    # Étagères, pots et assiettes contre le mur du fond de la vue.
+    for z in (1.25, 1.75):
+        box(b, -3.5, y0, z, -0.9, y0 + 0.30, z + 0.04, "colombage")
+        x = -3.4
+        while x < -1.05:
+            r, tall = rng.uniform(0.06, 0.10), rng.uniform(0.10, 0.24)
+            cylinder(b, x, y0 + 0.16, z + 0.04, z + 0.04 + tall, r, rng.choice(("etain", "bois", "verre_vert", "pierre")), segments=7, top_radius=r * rng.uniform(0.7, 1.05))
+            x += r + rng.uniform(0.10, 0.20)
+    box(b, -3.4, y0, 0.78, -1.0, y0 + 0.62, 0.86, "bois")
+    for x in (-3.35, -1.13):
+        box(b, x, y0 + 0.02, 0, x + 0.08, y0 + 0.58, 0.78, "colombage")
+    # Jambons, saucissons et bouquets pendus à la poutre du milieu.
+    for x, r, long, mat in ((-3.3, 0.11, 0.42, "viande"), (-2.8, 0.05, 0.40, "viande"), (-2.45, 0.09, 0.30, "sauge_seche"), (-2.0, 0.12, 0.40, "viande"), (-1.5, 0.09, 0.32, "sauge_seche")):
+        cylinder(b, x, 0.0, h - 0.18 - 0.16, h - 0.18, 0.008, "bois", segments=4)
+        cylinder(b, x, 0.0, h - 0.34 - long, h - 0.34, r, mat, segments=7, top_radius=r * 0.35)
+    # Tonneau et sacs, dans le coin.
+    cylinder(b, -4.1, 1.95, 0, 0.82, 0.32, "bois", segments=10)
+    for z in (0.16, 0.62):
+        cylinder(b, -4.1, 1.95, z, z + 0.05, 0.335, "metal", segments=10)
+    for x, y in ((-4.15, -1.95), (-3.72, -1.98)):
+        cylinder(b, x, y, 0, 0.42, 0.24, "toile_creme", segments=7, top_radius=0.17)
+        cylinder(b, x, y, 0.42, 0.52, 0.07, "toile_creme", segments=6, top_radius=0.12)
+    return b.finish("hall_kitchen")
+
+
+def kitchen_leaf():
+    """Demi-battant de cuisine : on voit passer les têtes au-dessus et les pieds dessous."""
+    b = Builder()
+    for k in range(4):
+        x = 0.02 + k * 0.128
+        top = 1.42 + 0.10 * math.sin(math.pi * (k + 0.5) / 4)
+        box(b, x, -0.018, 0.42, x + 0.118, 0.018, top, "bois" if k % 2 else "plancher_c")
+    for z in (0.52, 1.24):
+        box(b, 0.0, -0.032, z, 0.53, 0.032, z + 0.09, "colombage")
+    for y in (-0.036, 0.036):
+        box(b, 0.42, y - 0.004, 0.92, 0.52, y + 0.004, 1.16, "or")
+    return b.finish("hall_kitchen_leaf")
 
 
 TOP = 0.76  # hauteur de toutes les tables
@@ -574,7 +672,7 @@ def chandelier():
 
 
 MODELS = {
-    "hall_shell": shell, "hall_door": door_leaf, "hall_table_long": lambda: table(2, 2.6), "hall_table_short": lambda: table(5, 1.7),
+    "hall_shell": shell, "hall_kitchen": kitchen, "hall_kitchen_leaf": kitchen_leaf, "hall_door": door_leaf, "hall_table_long": lambda: table(2, 2.6), "hall_table_short": lambda: table(5, 1.7),
     "hall_table_round": lambda: round_table(6, 0.62, 4), "hall_table_square": lambda: square_table(7, 0.48, (0, 1, 2, 3)), "hall_table_corner": lambda: square_table(9, 0.36, (0,)),
     "hall_stool": stool, "hall_podium": podium, "hall_bar": bar,
     "hall_desk": desk, "hall_board": board, "hall_chandelier": chandelier, "mug": mug,

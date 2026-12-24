@@ -11,7 +11,7 @@ using Isekai.Simulation.Town;
 namespace Isekai.Presentation.Town;
 
 /// <summary>
-/// Le personnel du hall en action : les serveuses vont du bar aux tables, posent les plats, reprennent
+/// Le personnel du hall en action : les serveuses vont et viennent entre les cuisines et les tables, posent les plats, reprennent
 /// les chopes vides et essuient les tables quittées ; le tavernier tire la bière. Les décisions viennent
 /// de <see cref="HallService"/>, ce qu'il y a sur les tables appartient à <see cref="HallCrowd"/>.
 /// </summary>
@@ -27,19 +27,24 @@ public partial class HallStaff : Node
     private readonly List<(UnitView View, Node3D? Tray)> _waitresses = new();
     private readonly List<Node3D> _onTray = new();
     private UnitView? _barkeeper;
-    private GuildHallView _hall = null!;
+    private TavernView _hall = null!;
     private int _session;
 
     private HallCrowd Crowd => _hall.Crowd;
 
     private double Now => Crowd.Now;
 
-    public void SetUp(GuildHallView hall, IEnumerable<(UnitView View, Node3D? Tray)> waitresses, UnitView? barkeeper)
+    public void SetUp(TavernView hall, IEnumerable<(UnitView View, Node3D? Tray)> waitresses, UnitView? barkeeper)
     {
         _hall = hall;
         _waitresses.AddRange(waitresses);
         _barkeeper = barkeeper;
     }
+
+    /// <summary>Combien de serveuses sont dans les cuisines en ce moment.</summary>
+    public int InKitchen => _waitresses.Count(w => !_hall.InRoom(w.View.GlobalPosition));
+
+    public int Waitresses => _waitresses.Count;
 
     /// <summary>Le héros entre : le service reprend.</summary>
     public void Enter()
@@ -48,8 +53,9 @@ public partial class HallStaff : Node
         for (int i = 0; i < _waitresses.Count; i++)
         {
             (UnitView view, Node3D? tray) = _waitresses[i];
-            view.SnapTo(_hall.PlacePosition($"wait_{i + 1}"));
-            view.FaceNow(_hall.GlobalPosition);
+            view.SnapTo(Station(i));
+            view.FaceNow(_hall.PlacePosition("kitchen_door"));
+            view.NameShown = false;
             _ = Serve(view, tray, i, session);
         }
 
@@ -77,38 +83,67 @@ public partial class HallStaff : Node
         }
     }
 
+    /// <summary>
+    /// La vie d'une serveuse. Elle ne reste jamais plantée dans la salle : elle sort des cuisines les bras
+    /// chargés, sert ou débarrasse, et y retourne. S'il n'y a rien à faire, elle y reste, sauf pour une
+    /// petite tournée de temps en temps.
+    /// </summary>
     private async Task Serve(UnitView view, Node3D? tray, int index, int session)
     {
-        await Pause(view, 0.4 + (index * 1.3));
+        // La première est déjà en route quand le héros entre : il ne trouve pas une salle sans service.
+        await Pause(view, 0.3 + (index * 2.5));
+        double nextRound = index == 0 ? 0 : _random.Next(12, 40);
+        double waited = 0;
         while (_session == session)
         {
-            if (Crowd.Service.Next(Now) is not { } task)
+            if (Crowd.Service.Next(Now) is { } task)
             {
-                // Rien à faire : un tour de salle, un regard aux tables.
-                if (_random.Next(0, 100) < 30)
-                {
-                    await Go(view, _hall.PlacePosition($"wait_{_random.Next(1, 5)}"));
-                    view.FaceTowards(_hall.GlobalPosition);
-                }
-
-                await Pause(view, 1.5 + (_random.Next(0, 20) / 10.0));
+                waited = 0;
+                await (task.Kind == ServiceKind.Bring ? Bring(view, tray, task, session) : Clear(view, tray, task, session));
                 continue;
             }
 
-            if (task.Kind == ServiceKind.Bring)
+            if (_hall.InRoom(view.GlobalPosition))
             {
-                await Bring(view, tray, task, session);
+                await GoToKitchen(view, index);
+                continue;
             }
-            else
+
+            if (waited >= nextRound && Crowd.LivelyTables is { Count: > 0 } tables)
             {
-                await Clear(view, tray, task, session);
+                waited = 0;
+                nextRound = _random.Next(20, 50);
+                await Round(view, tables[_random.Next(0, tables.Count)]);
+                continue;
             }
+
+            double pause = 0.8 + (_random.Next(0, 10) / 10.0);
+            waited += pause;
+            await Pause(view, pause);
         }
+    }
+
+    /// <summary>Tout va bien par ici ? Deux mots avec une tablée, puis elle s'en retourne.</summary>
+    private async Task Round(UnitView view, int table)
+    {
+        int session = _session;
+        HallTable at = _hall.Seating[table];
+        await Go(view, at.ServeFrom(0, view.GlobalPosition));
+        if (_session != session)
+        {
+            return;
+        }
+
+        view.FaceTowards(at.Middle);
+        Crowd.Greet(table, -1, view);
+        await Pause(view, 3.6);
     }
 
     private async Task Bring(UnitView view, Node3D? tray, ServiceTask task, int session)
     {
-        await GoToBar(view);
+        // On prépare le plateau en cuisine, à l'abri des regards.
+        await GoToKitchen(view, _waitresses.FindIndex(w => w.View == view));
+        await Pause(view, 1.2 + (_random.Next(0, 15) / 10.0));
         if (_session != session)
         {
             return;
@@ -123,8 +158,8 @@ public partial class HallStaff : Node
             }
         }
 
-        Game.Instance.Audio.Play(Sfx.Glass, -20f, 1.2f);
-        await Pause(view, 0.7);
+        Game.Instance.Audio.PlayAt(Sfx.Glass, view.GlobalPosition, -14f, 1.2f);
+        await Pause(view, 0.5);
         HallTable table = _hall.Seating[task.Table];
         foreach ((int seat, Dish dish) in task.Dishes)
         {
@@ -135,6 +170,7 @@ public partial class HallStaff : Node
 
             await Go(view, table.ServeFrom(seat, view.GlobalPosition));
             view.FaceTowards(table.DishAt(seat));
+            Crowd.Greet(task.Table, seat, view);
             // Le plat change de main au creux du geste.
             await view.PlayAction("Carry_Place", 0.66f);
             if (_session != session || !Crowd.Service.IsValid(task))
@@ -187,18 +223,23 @@ public partial class HallStaff : Node
         }
 
         Crowd.Service.Done(task, Now);
-        await GoToBar(view);
+        await GoToKitchen(view, _waitresses.FindIndex(w => w.View == view));
         if (_session == session)
         {
             load.ForEach(Unload);
-            Game.Instance.Audio.Play(Sfx.MugDown, -10f, 0.9f);
+            Game.Instance.Audio.PlayAt(Sfx.MugDown, view.GlobalPosition, -4f, 0.9f);
         }
     }
 
-    private async Task GoToBar(UnitView view)
+    /// <summary>Le coin de chacune dans les cuisines, hors de vue de la salle.</summary>
+    private Vector3 Station(int index) => _hall.PlacePosition($"kitchen_{index + 1}");
+
+    private async Task GoToKitchen(UnitView view, int index)
     {
-        await Go(view, _hall.PlacePosition("pickup"));
-        view.FaceTowards(view.GlobalPosition + Vector3.Left);
+        if (view.GlobalPosition.DistanceTo(Station(index)) > 0.3f)
+        {
+            await Go(view, Station(index));
+        }
     }
 
     /// <summary>Le tavernier essuie ses chopes, va au tonneau, revient poser la bière.</summary>
@@ -223,7 +264,7 @@ public partial class HallStaff : Node
             await view.MoveAlong(new[] { post }, 1.0f);
             view.FaceTowards(post + Vector3.Right);
             view.Hold(null);
-            Game.Instance.Audio.Play(Sfx.MugDown, -8f);
+            Game.Instance.Audio.PlayAt(Sfx.MugDown, post + Vector3.Up, -3f);
         }
     }
 
@@ -250,9 +291,50 @@ public partial class HallStaff : Node
         }
     }
 
+    /// <summary>
+    /// Marche jusqu'à un point de la salle ou des cuisines. La recherche de chemin ne connaît que la
+    /// salle : la porte des cuisines sert de passage de l'une aux autres.
+    /// </summary>
     private async Task Go(UnitView view, Vector3 to)
     {
-        await view.MoveAlong(_hall.PathBetween(view.GlobalPosition, to), WalkSpeed);
+        Vector3 from = view.GlobalPosition;
+        Vector3 door = _hall.PlacePosition("kitchen_door");
+        Vector3 inside = _hall.PlacePosition("kitchen_in");
+        var path = new List<Vector3>();
+        if (!_hall.InRoom(from))
+        {
+            path.Add(inside);
+            from = door;
+            path.Add(door);
+        }
+
+        if (_hall.InRoom(to))
+        {
+            path.AddRange(_hall.PathBetween(from, to));
+        }
+        else
+        {
+            if (_hall.InRoom(view.GlobalPosition))
+            {
+                path.AddRange(_hall.PathBetween(from, door));
+            }
+            else
+            {
+                path.Clear();
+            }
+
+            path.Add(inside);
+            path.Add(to);
+        }
+
+        view.NameShown = true;
+        int session = _session;
+        await view.MoveAlong(path, WalkSpeed);
+        if (_session == session)
+        {
+            view.NameShown = _hall.InRoom(view.GlobalPosition);
+        }
+
         await Pause(view, 0);
     }
 

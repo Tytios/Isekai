@@ -111,7 +111,7 @@ bâtiments, on construit le modèle par script Blender. Le marquage des images g
 - Bibliothèque principale : Kevin MacLeod (incompetech.com), CC BY 4.0, crédit obligatoire (voir §6).
 - Kevin MacLeod ne propose que de la musique. Bruitages : autre source gratuite et légale, en CC0 (Kenney, OpenGameArt).
 - Trois bus : `Music`, `Effects`, `Interface`, chacun avec son curseur dans les options. Les sons d'interface restent discrets (−20 dB environ).
-- La musique suit la situation (`MusicPicker`) : heure, hameau, combat, combat mal engagé, chef. Morceaux ramenés vers −20 dB RMS avant import.
+- La musique suit la situation (`MusicPicker`) : heure, hameau, combat, combat mal engagé, chef. Dans une salle, elle vient du barde (`HallBard`), placée dans l'espace sur le même bus. Morceaux ramenés vers −20 dB RMS avant import.
 - Format dans le projet : .ogg pour la musique (boucles), .wav ou .ogg pour les effets.
 
 ## 8. Commandes utiles

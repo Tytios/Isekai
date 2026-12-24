@@ -219,6 +219,27 @@ public partial class WorldController
     }
 
     /// <summary>Le hall : on y arrive, il vit, on arrache une quête, d'autres se servent, on ressort.</summary>
+    /// <summary>La vie de la salle : on converse, le barde fait la musique, les serveuses vont et viennent des cuisines.</summary>
+    private async Task ProbeTavernLife(TavernView hall)
+    {
+        foreach (TalkMove move in Enum.GetValues<TalkMove>())
+        {
+            Probe(Mathf.Abs(hall.Crowd.ClipSeconds(move) - (float)TableTalk.Seconds[move]) < 0.1f, $"geste {move} : {hall.Crowd.ClipSeconds(move):0.0} s d'animation pour {TableTalk.Seconds[move]:0.0} s prévues");
+        }
+
+        Probe(hall.Bard.IsPlaying && hall.Repertoire.Count > 1, "le barde ne joue pas");
+        Probe(hall.Bard.SoundAt.DistanceTo(hall.PlacePosition("stage")) < 1.5f, "la musique ne vient pas de l'estrade");
+        Probe(hall.Staff.Waitresses > 1 && hall.Staff.InKitchen == hall.Staff.Waitresses, "les serveuses n'attendent pas en cuisine");
+        Probe(PeopleIn(hall: true).All(p => _villagers.First(v => v.Data.Id == p.Id).Data.Post.StartsWith("kitchen_", StringComparison.Ordinal) == false), "on parle aux serveuses à travers le mur");
+        await ToSignal(GetTree().CreateTimer(9.0), SceneTreeTimer.SignalName.Timeout);
+        Probe(hall.Crowd.ScenesPlayed.Values.Sum() >= 3, "les tables ne conversent pas");
+        Probe(hall.Crowd.Turned > 0, "personne ne se tourne vers celui qui parle");
+        Probe(hall.Staff.InKitchen < hall.Staff.Waitresses, "aucune serveuse ne sort des cuisines");
+        hall.Bard.EndPiece();
+        await Frames(4);
+        Probe(!hall.Bard.IsPlaying, "le barde ne reprend jamais son souffle");
+    }
+
     private async Task ProbeHall()
     {
         // La conversation finie, Hilda y mène toute seule la nouvelle recrue.
@@ -237,11 +258,12 @@ public partial class WorldController
         await Frames(4);
         Probe(GuildHallView.Holds(_heroView.GlobalPosition), "le héros n'est pas dans la salle");
         Probe(_hall.Crowd.Count > 0, "le hall est vide");
-        foreach (string place in new[] { "door", "board_1", "board_2", "board_3", "board_4", "guest_1", "guest_2", "pickup", "wait_1", "wait_2", "wait_3", "wait_4", "browse_1", "browse_2", "browse_3" })
+        foreach (string place in new[] { "door", "board_1", "board_2", "board_3", "board_4", "guest_1", "guest_2", "kitchen_door", "browse_1", "browse_2", "browse_3" })
         {
             Probe(_hall.Navigator.FindPath(_hall.Flat(_heroView.GlobalPosition), _hall.Flat(_hall.PlacePosition(place))) is not null, $"lieu du hall inaccessible : {place}");
         }
 
+        await ProbeTavernLife(_hall);
         var ranks = _board.Papers.OfType<string>().Select(id => _guild.Quests.First(q => q.Id == id).MinRank).ToList();
         Probe(ranks.Any(r => QuestBoard.IsNear(_guild.Rank, r)) && ranks.Any(r => !QuestBoard.IsNear(_guild.Rank, r)), "le tableau ne mêle pas les rangs");
         OpenBoard();

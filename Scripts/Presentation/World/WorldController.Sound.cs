@@ -12,7 +12,8 @@ public partial class WorldController
     private void TickMusic()
     {
         AudioService audio = Game.Instance.Audio;
-        audio.PlayMusic(_combat is not null ? _fightMusic : InHall ? MusicMood.Tavern : MusicPicker.Travelling(WorldHour, InHamlet));
+        // Dans une salle, la musique vient du barde (HallBard) : pas de musique « de nulle part ».
+        audio.PlayMusic(_combat is not null ? _fightMusic : InHall ? MusicMood.None : MusicPicker.Travelling(WorldHour, InHamlet));
         if (_combat is null)
         {
             // Devant le tableau, on est toujours dans la salle : la musique ne s'étouffe pas.

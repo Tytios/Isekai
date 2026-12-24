@@ -122,6 +122,10 @@ public sealed class HallService
     /// <summary>Table de clients partis, pas encore débarrassée.</summary>
     public bool IsDirty(int table) => _tables.TryGetValue(table, out Table? state) && state.Left;
 
+    /// <summary>Quelqu'un à cette place attend-il d'être servi ?</summary>
+    public bool Wants(int table, int seat)
+        => _tables.TryGetValue(table, out Table? state) && !state.Left && seat < state.Ordered.Length && state.Ordered[seat] != Dish.None;
+
     /// <summary>Chopes et assiettes qui viennent de se vider ; certains repassent commande.</summary>
     public IReadOnlyList<(int Table, int Seat, Dish Dish)> Emptied(double now)
     {

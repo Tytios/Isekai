@@ -825,6 +825,19 @@ public partial class WorldController : Node3D
             }).CallDeferred();
         }
 
+        // « --talk=Toast,3.9 » (avec --hall) : toutes les tables jouent cette scène (voir TalkKind), figée au bout de 3,9 s ;
+        // « --bard » : le barde vient de finir son air, la salle applaudit (captures d'écran).
+        if (args.FirstOrDefault(a => a.StartsWith("--talk=", System.StringComparison.Ordinal)) is { } talk && _hall is not null)
+        {
+            string[] scene = talk["--talk=".Length..].Split(',');
+            _hall.Crowd.Forced = (System.Enum.Parse<TalkKind>(scene[0]), scene.Length > 1 ? double.Parse(scene[1], System.Globalization.CultureInfo.InvariantCulture) : 1e6);
+        }
+
+        if (args.Contains("--bard"))
+        {
+            GetTree().CreateTimer(4.0).Timeout += () => _hall?.Bard.EndPiece();
+        }
+
         // « --gesture=recette » ou « --gesture=dress » : joue ce geste au ralenti (captures d'écran).
         if (args.FirstOrDefault(a => a.StartsWith("--gesture=", System.StringComparison.Ordinal)) is { } gesture)
         {
