@@ -17,6 +17,13 @@ uniform float seed = 1.0;
 // Marge claire autour des dessins, à ne pas montrer (part de l'image).
 const float MARGIN = 0.045;
 
+// Teinte du nœud, prise avant que Godot y mêle la texture : la case s'éteint avec la page et au fondu de fin.
+varying vec4 tint;
+
+void vertex() {
+	tint = COLOR;
+}
+
 void fragment() {
 	vec2 px = UV * size_px;
 	float ratio = (size_px.x / size_px.y) / (image_px.x / image_px.y);
@@ -43,5 +50,5 @@ void fragment() {
 
 	// Lueur qui déborde un peu de la feuille.
 	float glow = exp(-max(-edge, 0.0) * 0.22) * (1.0 - sheet) * 0.55 * light * ink;
-	COLOR = vec4(mix(accent, color, sheet), max(sheet * ink, glow) * COLOR.a);
+	COLOR = vec4(mix(accent, color, sheet) * tint.rgb, max(sheet * ink, glow) * tint.a);
 }

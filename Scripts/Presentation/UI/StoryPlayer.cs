@@ -85,6 +85,7 @@ public partial class StoryPlayer : Control
             AnchorTop = 0.95f,
             AnchorBottom = 0.99f,
             Modulate = Colors.White with { A = 0.75f },
+            Visible = !OS.HasFeature("movie"), // inutile dans une vidéo tirée du jeu (--write-movie)
         };
         AddChild(_hint);
 
