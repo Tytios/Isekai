@@ -51,7 +51,7 @@ public partial class WorldController
     private Offer? RuinOffer()
         => IsGuest || !_ruins.Contains(_heroCell) || StateOf(_heroCell) == RuinState.Searched ? null
             : StateOf(_heroCell) == RuinState.Awake
-                ? new Offer("affronter ce qui garde les ruines", () => OpenRuin(_heroCell), ContourKind.Attack)
+                ? new Offer("affronter ce qui garde les ruines", () => OpenRuin(_heroCell), ContourKind.Attack) { Hold = 0f }
                 : new Offer("visiter les ruines", () => OpenRuin(_heroCell), ContourKind.Use);
 
     private DiceCheck RuinCheck(HexCoord ruin) => RuinVisit.Weigh(Difficulty, RuinVisit.DangerOf(ruin), new RuinVisitor(

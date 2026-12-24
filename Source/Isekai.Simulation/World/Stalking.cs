@@ -21,13 +21,27 @@ public enum HeroPace
     Still,
     Walking,
     Sprinting,
+
+    /// <summary>Accroupi, il avance à pas comptés.</summary>
+    Crouching,
+
+    /// <summary>Accroupi, sans bouger.</summary>
+    Hiding,
 }
 
 /// <summary>Sens d'une espèce (distances en mètres, angle en degrés).</summary>
 /// <param name="SightRange">Portée de la vue.</param>
 /// <param name="SightHalfAngle">Demi-angle de vision : au-delà, c'est l'angle mort.</param>
 /// <param name="HearingRange">Distance à laquelle elle entend un marcheur, même dans son dos.</param>
-public readonly record struct Senses(float SightRange, float SightHalfAngle, float HearingRange);
+/// <param name="SmellRange">Distance à laquelle elle sent le héros, où qu'il soit et si discret soit-il ; 0 : elle n'a pas de flair.</param>
+public readonly record struct Senses(float SightRange, float SightHalfAngle, float HearingRange, float SmellRange = 0f)
+{
+    /// <summary>Les mêmes sens, plus aiguisés (l'alpha d'une meute) ; l'angle mort reste le même.</summary>
+    public Senses Sharpened(float factor) => this with { SightRange = SightRange * factor, HearingRange = HearingRange * factor, SmellRange = SmellRange * factor };
+
+    /// <summary>Endormie : elle ne voit rien, entend mal, et son flair ne la réveille pas.</summary>
+    public Senses Asleep() => new(0f, 0f, HearingRange * 0.6f);
+}
 
 /// <summary>
 /// Détection en temps réel pendant l'exploration (notes de conception §9.1) : la vue a un angle mort,
@@ -40,6 +54,18 @@ public static class Stalking
 
     /// <summary>De nuit, la vue porte moins loin (à minuit : cette part de la portée).</summary>
     public const float NightSight = 0.65f;
+
+    /// <summary>Accroupi, on ne le voit que d'aussi près (part de la portée de la vue)…</summary>
+    public const float CrouchSight = 0.65f;
+
+    /// <summary>… et ses pas ne portent presque plus (part de la portée de l'ouïe).</summary>
+    public const float CrouchNoise = 0.3f;
+
+    /// <summary>Les sens d'un alpha, par rapport aux siens.</summary>
+    public const float AlphaSenses = 1.15f;
+
+    /// <summary>Allure du héros accroupi, par rapport à la marche.</summary>
+    public const float CrouchSpeed = 0.5f;
 
     /// <summary>
     /// Vitesse à laquelle la créature se rend compte de la présence du héros, par seconde (1 : une
@@ -54,32 +80,38 @@ public static class Stalking
     public static float NoticeRate(Senses senses, float distance, float angle, HeroPace pace, bool clearSight, float darkness = 0f)
     {
         float rate = 0f;
-        float sight = senses.SightRange * (1f - ((1f - NightSight) * Math.Clamp(darkness, 0f, 1f)));
+        bool low = pace is HeroPace.Crouching or HeroPace.Hiding;
+        float sight = senses.SightRange * (1f - ((1f - NightSight) * Math.Clamp(darkness, 0f, 1f))) * (low ? CrouchSight : 1f);
         if (clearSight && distance <= sight && angle <= senses.SightHalfAngle)
         {
             float nearness = 1f - (distance / sight);
-            float glaring = pace switch { HeroPace.Still => 0.6f, HeroPace.Sprinting => 1.6f, _ => 1f };
+            float glaring = pace switch { HeroPace.Still => 0.6f, HeroPace.Sprinting => 1.6f, HeroPace.Crouching => 0.55f, HeroPace.Hiding => 0.3f, _ => 1f };
             rate = (0.45f + (2.1f * nearness)) * glaring;
         }
 
-        float hearing = pace switch { HeroPace.Still => 0f, HeroPace.Sprinting => senses.HearingRange * SprintNoise, _ => senses.HearingRange };
+        float hearing = senses.HearingRange * pace switch { HeroPace.Still or HeroPace.Hiding => 0f, HeroPace.Sprinting => SprintNoise, HeroPace.Crouching => CrouchNoise, _ => 1f };
         if (hearing > 0f && distance <= hearing)
         {
             rate = Math.Max(rate, 0.7f + (1.2f * (1f - (distance / hearing))));
         }
 
+        if (distance <= senses.SmellRange)
+        {
+            // Le flair n'a ni angle mort ni nuit, et s'accroupir n'y change rien : contre une bête, il faut
+            // faire vite. Il s'ajoute au reste, sans quoi un loup n'entendrait pas mieux qu'un bandit.
+            rate += 0.22f + (0.55f * (1f - (distance / senses.SmellRange)));
+        }
+
         return rate;
     }
 
-    /// <summary>
-    /// Qui joue en premier quand ils se rejoignent ? Le héros, sauf s'il se fait rattraper : une
-    /// créature qui le chasse l'emporte s'il lui tourne le dos ou reste planté là.
-    /// </summary>
-    /// <param name="hunted">La créature l'a repéré et le chasse.</param>
-    /// <param name="heroPace">Allure du héros.</param>
-    /// <param name="heroAngle">Angle entre la marche du héros et la créature, en degrés.</param>
-    public static bool HeroStrikesFirst(bool hunted, HeroPace heroPace, float heroAngle)
-        => !hunted || (heroPace != HeroPace.Still && heroAngle <= 60f);
+    /// <summary>Qui joue en premier quand ils se rejoignent ? Le premier des deux qui s'est lancé sur l'autre.</summary>
+    /// <param name="hunted">La créature a repéré le héros et le charge.</param>
+    /// <param name="heroChargedFirst">Il avait choisi de l'attaquer avant qu'elle ne le repère.</param>
+    public static bool HeroStrikesFirst(bool hunted, bool heroChargedFirst) => !hunted || heroChargedFirst;
+
+    /// <summary>Le coup part-il de l'ombre ? Il faut être accroupi, et n'avoir donné l'alerte à personne.</summary>
+    public static bool IsSneakAttack(HeroPace pace, bool alerted) => !alerted && pace is (HeroPace.Crouching or HeroPace.Hiding);
 }
 
 /// <summary>
@@ -91,6 +123,12 @@ public sealed class Awareness
     /// <summary>À partir d'ici, elle se doute de quelque chose et cherche des yeux.</summary>
     public const float SuspiciousFrom = 0.35f;
 
+    /// <summary>
+    /// À partir d'ici, elle se retourne pour voir. Entre les deux, elle s'arrête et tend l'oreille : c'est le
+    /// moment de se figer, pas encore celui d'être pris.
+    /// </summary>
+    public const float TurnsFrom = 0.75f;
+
     private const float Forgetting = 0.35f;
     private float _lostFor;
 
@@ -100,6 +138,9 @@ public sealed class Awareness
     public bool Alerted { get; private set; }
 
     public bool Suspicious => !Alerted && Level >= SuspiciousFrom;
+
+    /// <summary>Elle se retourne vers ce qu'elle a cru percevoir.</summary>
+    public bool Searching => !Alerted && Level >= TurnsFrom;
 
     /// <summary>Fait avancer le temps.</summary>
     /// <param name="rate">Voir <see cref="Stalking.NoticeRate"/>.</param>

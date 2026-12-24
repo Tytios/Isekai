@@ -1,3 +1,4 @@
+using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.World;
 using Xunit;
@@ -66,13 +67,86 @@ public class StalkingTests
         Assert.Equal(0f, awareness.Level);
     }
 
+    /// <summary>Le premier qui se lance joue le premier.</summary>
     [Theory]
-    [InlineData(false, HeroPace.Still, 180f, true)]
-    [InlineData(true, HeroPace.Still, 0f, false)]
-    [InlineData(true, HeroPace.Sprinting, 170f, false)]
-    [InlineData(true, HeroPace.Walking, 20f, true)]
-    public void HeroStrikesFirst_UnlessCaughtFromBehind(bool hunted, HeroPace pace, float angle, bool expected)
-        => Assert.Equal(expected, Stalking.HeroStrikesFirst(hunted, pace, angle));
+    [InlineData(false, false, true)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, true)]
+    public void WhoeverChargesFirst_PlaysFirst(bool hunted, bool heroChargedFirst, bool expected)
+        => Assert.Equal(expected, Stalking.HeroStrikesFirst(hunted, heroChargedFirst));
+
+    /// <summary>
+    /// S'approcher dans le dos, tout droit, jusqu'à portée de frappe. Accroupi : un bandit ne se doute de rien, un loup
+    /// frémit, et l'alpha de sa meute est à la limite du possible. Debout, le loup se retourne.
+    /// </summary>
+    [Fact]
+    public void Beasts_AreMuchHarderToSurpriseThanMen()
+    {
+        var bandit = new Senses(14f, 65f, 4f);
+        var wolf = new Senses(15f, 62f, 5f, SmellRange: 6f);
+        Awareness man = Creep(bandit, HeroPace.Crouching), beast = Creep(wolf, HeroPace.Crouching), alpha = Creep(wolf.Sharpened(Stalking.AlphaSenses), HeroPace.Crouching);
+        Assert.Equal(0f, man.Level);
+        Assert.False(beast.Alerted);
+        Assert.InRange(beast.Level, 0.45f, 0.75f);
+        Assert.True(alpha.Level > beast.Level + 0.1f);
+        Assert.True(Creep(wolf, HeroPace.Walking).Level > beast.Level);
+        Assert.True(Creep(wolf, HeroPace.Sprinting).Alerted);
+        Assert.False(Creep(bandit.Asleep(), HeroPace.Walking).Alerted);
+    }
+
+    private static Awareness Creep(Senses senses, HeroPace pace)
+    {
+        const float dt = 1f / 60f;
+        float speed = 4.2f * (pace == HeroPace.Crouching ? Stalking.CrouchSpeed : pace == HeroPace.Sprinting ? 1.7f : 1f);
+        var awareness = new Awareness();
+        for (float distance = 15f; distance > 2.6f; distance -= speed * dt)
+        {
+            awareness.Tick(Stalking.NoticeRate(senses, distance, 180f, pace, true), dt, 4f);
+        }
+
+        return awareness;
+    }
+
+    [Fact]
+    public void Crouching_ShrinksSight_AndHidingEvenMore()
+    {
+        float Rate(HeroPace pace, float distance) => Stalking.NoticeRate(Doe, distance, 0f, pace, true);
+        Assert.True(Rate(HeroPace.Walking, 12f) > 0f);
+        Assert.Equal(0f, Rate(HeroPace.Crouching, 12f));
+        Assert.True(Rate(HeroPace.Hiding, 6f) < Rate(HeroPace.Crouching, 6f));
+        Assert.True(Rate(HeroPace.Crouching, 6f) < Rate(HeroPace.Walking, 6f));
+    }
+
+    [Fact]
+    public void Suspicious_ListensBeforeTurning()
+    {
+        var awareness = new Awareness();
+        awareness.Tick(1f, 0.5f, 3f);
+        Assert.True(awareness.Suspicious);
+        Assert.False(awareness.Searching);
+        awareness.Tick(1f, 0.3f, 3f);
+        Assert.True(awareness.Searching);
+    }
+
+    [Theory]
+    [InlineData(HeroPace.Crouching, false, true)]
+    [InlineData(HeroPace.Hiding, false, true)]
+    [InlineData(HeroPace.Walking, false, false)]
+    [InlineData(HeroPace.Crouching, true, false)]
+    public void SneakAttack_NeedsToBeLowAndUnseen(HeroPace pace, bool alerted, bool expected)
+        => Assert.Equal(expected, Stalking.IsSneakAttack(pace, alerted));
+
+    [Theory]
+    [InlineData(6.0f, true, 1)] // un loup sous les arbres : déjà sur nous
+    [InlineData(6.0f, false, 2)]
+    [InlineData(5.4f, false, 3)]
+    [InlineData(3.2f, false, 4)] // un golem, en plaine
+    public void Ambushes_StartCloserWithFastBeastsAndCover(float speed, bool closed, int expected)
+    {
+        Assert.Equal(expected, CombatArenaGenerator.Opening(speed, closed));
+        (HexCoord hero, HexCoord monster) = CombatArenaGenerator.StartCells(HexDirection.East, 1, 5, expected);
+        Assert.Equal(expected, hero.DistanceTo(monster));
+    }
 
     [Fact]
     public void Breath_RunsOut_ThenMustRecoverBeforeRestarting()

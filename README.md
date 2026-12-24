@@ -16,7 +16,8 @@ La conception complète est dans `Docs/` (copie des documents du projet Claude �
 ## Ouvrir et lancer
 
 Raccourcis (double-clic) dans `Tools/` : `ouvrir-editeur.bat`, `lancer-jeu.bat`, `verifier.bat`
-(compilation + tests + lancement de contrôle). Le chemin de Godot se règle dans `Tools/godot-path.bat`.
+(compilation + tests + lancement de contrôle), `version-jouable.bat` (copie à part dans `..\Isekai-jouable`,
+pour jouer sans l'éditeur, au dernier commit). Le chemin de Godot se règle dans `Tools/godot-path.bat`.
 
 Ou à la main :
 
@@ -25,7 +26,7 @@ Ou à la main :
 2. Compiler une première fois : bouton **Build** (marteau) en haut à droite de l'éditeur.
 3. Lancer avec **F5**. Le jeu démarre sur le menu principal ; « Explorer » ouvre le bac à sable
    hexagonal (ZQSD pour marcher, clic pour aller quelque part ou attaquer un monstre, Maj pour
-   sprinter, A / E pour tourner, molette pour zoomer, Échap pour revenir).
+   sprinter, Ctrl pour s'accroupir, E maintenu pour attaquer ou récolter, A / E pour tourner, molette pour zoomer, Échap pour revenir).
 
 ### Options de lancement (développement)
 
@@ -89,9 +90,11 @@ Ou à la main :
 | `--probe` | Sondes de test : le jeu se contrôle seul (données, formation, menus à 4 formats d'écran, commerce, marche, combat, retour) et se ferme avec le code 1 en cas d'échec. `--probe=1` à `5` en font chacun une part, à lancer en même temps (trois ou quatre à la fois) |
 | `--balance` | Développement : mesure les combats du début de partie (vraies données, IA des deux côtés, 60 combats par case) et les écrit dans la console. `--balance=foes` et `--balance=alpha` en font chacun une moitié. `--balance=world` fait vivre le monde 400 jours et écrit populations, alphas et prix |
 | `--settlement=N` | Développement : place le héros au village N (0 : le premier, 1 : Combegrise) ; `--hamlet`, `--hall` et `--tavern` parlent alors de celui-là |
-| `--show=scène` | Développement : ouvre une scène pour la voir (`ruin`, `roll`, `awake`, `table`, `thirteen`, `meals`, `song`, `brawl`, `fists`, `lair`, `den`, `denroom`, `denfight`, `chest`, `cart`, `caravan`, `escort`, `ambush`, `horse`, `ride`, `stable`, `carcass`) |
+| `--show=scène` | Développement : ouvre une scène pour la voir (`ruin`, `roll`, `awake`, `table`, `thirteen`, `meals`, `song`, `brawl`, `fists`, `lair`, `den`, `denroom`, `sneak`, `denfight`, `chest`, `cart`, `caravan`, `escort`, `ambush`, `horse`, `ride`, `stable`, `carcass`) |
 | `--play=3` / `--quit=3` | Développement (depuis le menu) : clique sur « Continuer », ou quitte, au bout de ce nombre de secondes |
 | `--away=30` | Développement (avec une partie reprise) : fait comme si le joueur revenait 30 heures plus tard |
+| `--crouch` / `--crit` / `--hold-ring=0.6` | Développement : héros accroupi ; tous ses coups critiques ; cercle de maintien figé à cette part |
+| `--attacked` | Développement (avec `--fight`) : c'est le monstre qui engage le combat |
 | `--credits` | Développement : ouvre l'écran de crédits du menu principal |
 
 ## Tests

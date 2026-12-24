@@ -25,7 +25,7 @@ public partial class WorldController
     private void OnHeroFootfall(bool sprinting)
     {
         bool hard = InDen || (_combat is null && (InHamlet || OnRoad));
-        Game.Instance.Audio.Play(Indoors ? Sfx.StepWood : hard ? Sfx.StepStone : Sfx.StepGrass, sprinting ? 5f : 0f, sprinting ? 0.92f : 1f);
+        Game.Instance.Audio.Play(Indoors ? Sfx.StepWood : hard ? Sfx.StepStone : Sfx.StepGrass, sprinting ? 5f : _crouching ? -11f : 0f, sprinting ? 0.92f : 1f);
         if (sprinting && !Indoors)
         {
             _heroView.Puff();

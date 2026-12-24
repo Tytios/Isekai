@@ -61,6 +61,7 @@ Temperament = 0
 SightRange = 12.0
 SightHalfAngle = 120.0
 HearingRange = 10.0
+SmellRange = 5.0
 ChaseSpeed = 6.2
 Memory = 9.0
 AvoidLevelGap = 99

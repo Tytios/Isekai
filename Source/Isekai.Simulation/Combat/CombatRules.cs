@@ -11,6 +11,9 @@ public sealed record CombatRules
     /// <summary>Dégâts d'un coup critique, par rapport à un coup normal.</summary>
     public float CritMultiplier { get; init; } = 1.5f;
 
+    /// <summary>Dégâts gagnés pendant le premier tour par celui qui a frappé sans être vu (0,2 = 20 %).</summary>
+    public float SneakDamage { get; init; } = 0.2f;
+
     /// <summary>
     /// Acharnement : passé ce tour, chaque attaque gagne <see cref="FuryPerRound"/> dégâts de plus par tour. Sans cela, deux
     /// combattants qui parent plus qu'ils ne frappent ne finiraient jamais.

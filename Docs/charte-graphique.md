@@ -108,8 +108,9 @@ tout de suite.
 - **Impact** : arrêt sur image bref, tremblement de caméra, flash blanc de la cible. Chiffres de
   dégâts en grosses lettres, qui jaillissent et retombent : blanc pour les dégâts, Halo pour le
   bloc, vert pour le poison, or pour un coup parfait.
-- **QTE** (parade, esquive, enchaînement) : anneau Halo qui se resserre sur la cible ; cercle
-  doré au moment parfait ; mention « PARFAIT » brève.
+- **QTE** (parade, esquive, enchaînement) : anneau Halo épais qui se resserre sur une large bande
+  **Or** fixe au cœur clair (le geste parfait) ; éclat doré à l'annonce, onde et étincelles si c'est réussi.
+- **Maintien d'une touche** : petit cercle qui se remplit sur la cible, la touche au centre.
 
 ## 6. Le monde 3D
 

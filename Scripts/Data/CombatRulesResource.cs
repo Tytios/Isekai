@@ -17,6 +17,10 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "1,4,0.1")]
     public float CritMultiplier { get; set; } = 1.5f;
 
+    /// <summary>Dégâts en plus au premier tour quand le héros a frappé sans être vu, accroupi (0,2 = 20 %).</summary>
+    [Export(PropertyHint.Range, "0,1,0.05")]
+    public float SneakDamage { get; set; } = 0.2f;
+
     /// <summary>Tour après lequel toutes les attaques se renforcent à chaque tour (aucun combat sans fin).</summary>
     [Export(PropertyHint.Range, "3,50")]
     public int FuryAfterRound { get; set; } = 8;
@@ -120,15 +124,15 @@ public partial class CombatRulesResource : Resource
 
     /// <summary>Durée de l'anneau qui se resserre avant l'impact.</summary>
     [Export(PropertyHint.Range, "0.3,2,0.05,suffix:s")]
-    public double DefenseLeadTime { get; set; } = 0.8;
+    public double DefenseLeadTime { get; set; } = 1.15;
 
     /// <summary>Tolérance d'une parade réussie autour de l'impact.</summary>
     [Export(PropertyHint.Range, "0.02,0.5,0.01,suffix:s")]
-    public double ParryWindow { get; set; } = 0.15;
+    public double ParryWindow { get; set; } = 0.18;
 
     /// <summary>Tolérance d'une parade parfaite autour de l'impact.</summary>
     [Export(PropertyHint.Range, "0.01,0.2,0.005,suffix:s")]
-    public double PerfectWindow { get; set; } = 0.05;
+    public double PerfectWindow { get; set; } = 0.06;
 
     /// <summary>Multiplicateur des fenêtres avec l'option « fenêtres larges ».</summary>
     [Export(PropertyHint.Range, "1,4,0.1")]
@@ -158,6 +162,7 @@ public partial class CombatRulesResource : Resource
     {
         HandSize = HandSize,
         CritMultiplier = CritMultiplier,
+        SneakDamage = SneakDamage,
         FuryAfterRound = FuryAfterRound,
         FuryPerRound = FuryPerRound,
         StepsPerDecisionPoint = StepsPerDecisionPoint,

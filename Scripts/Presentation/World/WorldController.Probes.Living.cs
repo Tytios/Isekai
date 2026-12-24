@@ -12,6 +12,7 @@ using Isekai.Simulation.Living;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Town;
 using Isekai.Simulation.World;
+using Vec2 = System.Numerics.Vector2;
 
 namespace Isekai.Presentation.World;
 
@@ -183,6 +184,7 @@ public partial class WorldController
         }
 
         await Frames(3);
+        await ProbeSneak();
         Probe(FindOffer()?.Text.Contains("remonter", StringComparison.Ordinal) == true, "on ne peut pas ressortir du repaire");
         foreach (DenRoom room in _den!.Plan.Rooms)
         {
@@ -220,6 +222,50 @@ public partial class WorldController
         }
 
         Probe(!InDen && Grid.Visible && Flat2(_heroView.GlobalPosition - Grid.CellToWorld(camp.Cell)).Length() < 12f, "on ne ressort pas devant le repaire");
+    }
+
+    /// <summary>Au fond du repaire : personne ne nous attend, on peut frapper dans le dos, et se montrer donne l'alarme.</summary>
+    private async Task ProbeSneak()
+    {
+        DenView den = _den!;
+        (WorldMonster man, _, DenPost post) = _guards.First(g => g.Post.Task is not (DenTask.Watch or DenTask.Doze));
+        _engageAllowedAt = 0;
+        Crouch(true);
+        Probe(Villagers.All(v => !v.View.Visible), "les habitants du village se voient depuis le repaire");
+        Probe(_crouching && _heroView.Sneaking && HeroSpeed < WalkSpeed * 0.6f, "le héros ne s'accroupit pas");
+        Vec2 back = post.At - (DenPlan.Forward(post.Yaw) * 1.9f);
+        _heroView.SnapTo(den.At(back));
+        // En temps de jeu, pas en images : sans fenêtre, une image ne dure presque rien.
+        for (double until = _time + 0.3; _time < until;)
+        {
+            await Frames(1);
+        }
+
+        Probe(!man.Awareness.Alerted && _combat is null, "accroupi dans son dos, le bandit nous repère quand même");
+        Offer? offer = FindOffer();
+        Probe(offer is { Hold: > 0f } && offer.Text.Contains("surprise", StringComparison.Ordinal), $"on ne propose pas de frapper par surprise ({offer?.Text})");
+        Probe(Stalking.IsSneakAttack(Pace, man.Awareness.Alerted), "le coup ne partirait pas de l'ombre");
+
+        // Debout, en pleine lumière, juste sous ses yeux : toute la salle est debout.
+        Crouch(false);
+        _heroView.SnapTo(den.At(post.At + (DenPlan.Forward(post.Yaw) * 1.5f)));
+        for (double until = _time + 4.0; _time < until && _denAlarm is null && _combat is null;)
+        {
+            await Frames(1);
+        }
+
+        DenRoom? room = _denAlarm is { } caller ? _guards.First(g => g.Man == caller).Room : null;
+        Probe(room is not null && _guards.Where(g => g.Room == room).All(g => g.Man.Awareness.Alerted), "se montrer ne donne pas l'alarme");
+        _denAlarm = null;
+        _engageAllowedAt = double.MaxValue;
+        foreach ((WorldMonster friend, _, DenPost where) in _guards)
+        {
+            Calm(friend);
+            TakePost(friend, where);
+        }
+
+        _heroView.SnapTo(den.At(den.Plan.Entrance));
+        await Frames(2);
     }
 
     private async Task ProbeEscort(Journey trip)
@@ -333,7 +379,7 @@ public partial class WorldController
     /// <summary>Scènes de capture du monde vivant ; faux si ce n'en est pas une.</summary>
     private async Task<bool> ShowLiving(string scene)
     {
-        if (scene is not ("lair" or "den" or "denroom" or "denfight" or "chest" or "cart" or "ride" or "escort" or "ambush" or "horse" or "stable" or "carcass" or "caravan"))
+        if (scene is not ("lair" or "den" or "denroom" or "sneak" or "denfight" or "chest" or "cart" or "ride" or "escort" or "ambush" or "horse" or "stable" or "carcass" or "caravan"))
         {
             return false;
         }
@@ -351,7 +397,7 @@ public partial class WorldController
                 RefreshFog(force: true);
                 RefreshLair();
                 break;
-            case "den" or "denroom" or "denfight" or "chest":
+            case "den" or "denroom" or "denfight" or "chest" or "sneak":
                 StandOn(_living!.Camp!.Cell);
                 EnterDen();
                 DenRoom room = scene == "chest" ? _den!.Plan.Rooms[^1] : _den!.Plan.Rooms[0];
@@ -359,6 +405,17 @@ public partial class WorldController
                 if (scene != "den")
                 {
                     _heroView.SnapTo(_den.At(room.Center));
+                }
+
+                if (scene == "sneak")
+                {
+                    // Accroupi dans le dos d'un bandit occupé (pas aux dés : son partenaire nous ferait face).
+                    DenPost seat = _guards.Select(g => g.Post).FirstOrDefault(p => p.Task is DenTask.Drink or DenTask.Rummage or DenTask.Idle) ?? _guards[0].Post;
+                    Crouch(true);
+                    _heroView.SnapTo(_den.At(seat.At - (DenPlan.Forward(seat.Yaw) * 1.7f)));
+                    _heroView.FaceNow(_den.At(seat.At));
+                    CameraRig.RestoreYaw(seat.Yaw + 0.7f);
+                    CameraRig.SnapTo(_heroView.GlobalPosition);
                 }
 
                 if (scene == "denfight")

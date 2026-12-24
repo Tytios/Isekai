@@ -155,7 +155,7 @@ public partial class WorldController
 
     private Offer? CarcassOffer(Vector3 hero)
         => _carcassViews.Where(c => c.Value.Visible && Flat2(c.Value.GlobalPosition - hero).Length() <= TalkReach).OrderBy(c => Flat2(c.Value.GlobalPosition - hero).Length()).FirstOrDefault() is { Key: { } carcass, Value: { } view }
-            ? new Offer($"débiter : {MonsterDisplayName(carcass.Species).ToLowerInvariant()}", () => OpenCarcass(carcass), ContourKind.Collect, view)
+            ? new Offer($"débiter : {MonsterDisplayName(carcass.Species).ToLowerInvariant()}", () => OpenCarcass(carcass), ContourKind.Collect, view) { Hold = 0f }
             : null;
 
     private void OpenCarcass(Carcass carcass)

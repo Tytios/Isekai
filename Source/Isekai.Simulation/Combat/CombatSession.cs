@@ -209,7 +209,15 @@ public sealed class CombatSession
     /// <summary>Dégâts qu'infligerait une attaque de base <paramref name="amount"/>, moral, équipement et hauteur compris, avant parade et hors coup critique.</summary>
     /// <remarks>La carte jouée compte : la magie suit la puissance magique, le reste celle de l'arme.</remarks>
     public int PreviewDamage(Combatant source, Combatant target, int amount, CardDefinition? card = null)
-        => Math.Max(1, (int)MathF.Round((amount + Fury + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.WeaponPower + source.Edge) + HeightBonus(source.Position, target.Position)) * (1f + MoraleOf(source))) - target.Armor);
+    {
+        int force = amount + Fury + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.WeaponPower + source.Edge) + HeightBonus(source.Position, target.Position);
+        int damage = (int)MathF.Round(force * (1f + MoraleOf(source)));
+        // Arrondi au-dessus : sinon la surprise ne changerait rien aux petits coups du début.
+        return Math.Max(1, (StrikesFromShadow(source) ? (int)MathF.Ceiling(damage * (1f + Rules.SneakDamage)) : damage) - target.Armor);
+    }
+
+    /// <summary>Ce combattant profite-t-il encore de sa surprise ? Seulement au premier tour.</summary>
+    public bool StrikesFromShadow(Combatant source) => source.FromShadow && Round <= 1;
 
     /// <summary>Niveau de hauteur d'une case (0 hors carte).</summary>
     public int HeightOf(HexCoord cell) => Arena.TryGet(cell, out HexCell content) ? content.Height : 0;

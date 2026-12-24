@@ -175,6 +175,22 @@ public static class CombatArenaGenerator
         }
     }
 
+    /// <summary>Plus rapide que cela à la charge (m/s), une créature a déjà bondi quand le combat commence.</summary>
+    public const float PounceSpeed = 5.8f;
+
+    /// <summary>Plus lente que cela, on la voit venir : le héros qui marche fait 4,2.</summary>
+    public const float LumberSpeed = 4.3f;
+
+    /// <summary>
+    /// Écart de départ, en cases, quand une créature attaque la première. Une bête rapide est déjà sur le héros, un
+    /// golem a encore du chemin ; entre les arbres, les rochers ou dans une galerie, on la voit arriver trop tard.
+    /// </summary>
+    /// <param name="chaseSpeed">Vitesse de charge, en m/s.</param>
+    /// <param name="closed">Terrain qui cache l'approche.</param>
+    /// <returns>1 : au contact.</returns>
+    public static int Opening(float chaseSpeed, bool closed)
+        => Math.Max(1, 3 + (chaseSpeed >= PounceSpeed ? -1 : chaseSpeed <= LumberSpeed ? 1 : 0) - (closed ? 1 : 0));
+
     /// <summary>
     /// Cases de départ : le héros et le premier monstre face à face, de part et d'autre du
     /// centre, dans la direction où le monstre se trouvait dans le monde. Plus ils étaient loin
@@ -183,9 +199,10 @@ public static class CombatArenaGenerator
     /// <param name="direction">Direction du héros vers le monstre dans le monde.</param>
     /// <param name="worldDistance">Distance en dalles entre eux (1 = dalles voisines).</param>
     /// <param name="combatRadius">Rayon de la zone de combat.</param>
-    public static (HexCoord Hero, HexCoord Monster) StartCells(HexDirection direction, int worldDistance, int combatRadius)
+    /// <param name="opening">Écart imposé par une attaque surprise (voir <see cref="Opening"/>) ; sinon, il vient de la distance.</param>
+    public static (HexCoord Hero, HexCoord Monster) StartCells(HexDirection direction, int worldDistance, int combatRadius, int? opening = null)
     {
-        int separation = Math.Clamp(2 + 2 * worldDistance, 3, combatRadius * 2 - 2);
+        int separation = opening ?? Math.Clamp(2 + 2 * worldDistance, 3, combatRadius * 2 - 2);
         int heroSide = separation / 2;
         HexCoord step = HexCoord.Direction(direction);
         return (HexCoord.Zero - step * heroSide, HexCoord.Zero + step * (separation - heroSide));

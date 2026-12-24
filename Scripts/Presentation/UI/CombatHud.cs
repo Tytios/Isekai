@@ -134,7 +134,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
         _combatActions.Visible = false;
-        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Career)} : RANG   ·   {K(InputActions.Bestiary)} : BESTIAIRE   ·   {K(InputActions.Meditate)} : MÉDITER   ·   {K(InputActions.CameraRotateLeft)} / {K(InputActions.CameraRotateRight)} OU CLIC DROIT : REGARDER   ·   ÉCHAP : PAUSE");
+        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Crouch)} : S'ACCROUPIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Bestiary)} : BESTIAIRE   ·   CLIC DROIT : REGARDER   ·   ÉCHAP : PAUSE");
         _controls.Visible = true;
         _dpLabel.Visible = false;
     }

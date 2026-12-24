@@ -134,6 +134,11 @@ public partial class TacticalCamera : Node3D
     /// <summary>Secoue la caméra (0 à 1, s'additionne aux secousses en cours).</summary>
     public void AddTrauma(float amount) => _trauma.Add(amount);
 
+    private float _punch;
+
+    /// <summary>Coup critique : la vue bondit vers l'action, puis revient (0 à 1).</summary>
+    public void Punch(float strength) => _punch = Mathf.Max(_punch, strength);
+
     /// <summary>Recentre doucement la caméra sur un point du sol.</summary>
     public void FocusOn(Vector3 point) => _targetPosition = point;
 
@@ -276,6 +281,7 @@ public partial class TacticalCamera : Node3D
         double realDelta = _lastShakeTicks == 0 ? 0 : (now - _lastShakeTicks) / 1_000_000.0;
         _lastShakeTicks = now;
         _trauma.Decay(realDelta);
+        _punch = Mathf.MoveToward(_punch, 0f, (float)realDelta * 3.2f);
 
         float shake = _trauma.Shake;
         if (shake <= 0f)
@@ -319,7 +325,7 @@ public partial class TacticalCamera : Node3D
             arm = ToLocal(Confine(ToGlobal(arm)));
         }
 
-        Camera.Position = arm;
+        Camera.Position = arm * (1f - (0.13f * _punch * _punch));
         // Si une colline (ou un mur) a déplacé la caméra, elle regarde quand même le héros.
         Camera.Rotation = new Vector3(-Mathf.Atan2(arm.Y - _lift, new Vector2(arm.X, arm.Z).Length()), Mathf.Atan2(arm.X, arm.Z), 0f);
     }

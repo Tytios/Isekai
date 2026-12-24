@@ -312,7 +312,7 @@ public partial class UnitView : Node3D
             }
             else
             {
-                PlayLoop(gait switch { Gait.Sprint => _visual.SprintAnimation, Gait.Run => _visual.RunAnimation, _ => _visual.WalkAnimation }, blend: 0.26, keepStride: striding);
+                PlayLoop(gait switch { Gait.Sprint => _visual.SprintAnimation, Gait.Run => _visual.RunAnimation, _ => _sneaking ? _visual.SneakAnimation : _visual.WalkAnimation }, blend: 0.26, keepStride: striding);
             }
         }
 
@@ -346,7 +346,7 @@ public partial class UnitView : Node3D
     }
 
     private float PaceOf(Gait gait)
-        => gait switch { Gait.Sprint => _visual.SprintPace, Gait.Run => _visual.RunPace, _ => _visual.WalkPace };
+        => gait switch { Gait.Sprint => _visual.SprintPace, Gait.Run => _visual.RunPace, _ => _sneaking ? _visual.SneakPace : _visual.WalkPace };
 
     /// <summary>
     /// Allure adaptée à une vitesse. On change à mi-chemin entre deux allures, avec une marge pour ne
@@ -357,6 +357,11 @@ public partial class UnitView : Node3D
         if (speed < 0.18f)
         {
             return Gait.Idle;
+        }
+
+        if (_sneaking)
+        {
+            return Gait.Walk;
         }
 
         foreach ((Gait fast, Gait slow) in new[] { (Gait.Sprint, Gait.Run), (Gait.Run, Gait.Walk) })
@@ -516,6 +521,74 @@ public partial class UnitView : Node3D
         GetTree().CreateTimer(1.0).Timeout += particles.QueueFree;
     }
 
+    /// <summary>
+    /// Coup critique : trois entailles de lumière qui claquent en travers du corps, une gerbe d'étincelles et un
+    /// anneau qui s'ouvre. On doit le reconnaître sans lire le chiffre.
+    /// </summary>
+    public void CritBurst(Vector3 from, Color color)
+    {
+        Vector3 away = (GlobalPosition - from) with { Y = 0f };
+        Burst(away.LengthSquared() > 0.001f ? away.Normalized() : Vector3.Back, color, 46, 8f);
+        Flash(new Color(color, 0.95f), 0.32);
+        // Face à la caméra, un peu devant le corps ; chaque entaille a son angle.
+        Basis facing = GetViewport().GetCamera3D() is { } camera ? camera.GlobalBasis.Orthonormalized() : Basis.Identity;
+        Vector3 heart = GlobalPosition + (Vector3.Up * _visual.LabelHeight * 0.5f) + (facing.Z * 0.9f);
+        float turn = (float)GD.RandRange(-0.3, 0.3);
+        for (int i = 0; i < 3; i++)
+        {
+            MeshInstance3D cut = Glare(CutMesh(1.6f - (i * 0.3f), 0.13f - (i * 0.025f)), i == 0 ? Colors.White.Lerp(color, 0.25f) : color);
+            cut.TopLevel = true;
+            cut.GlobalTransform = new Transform3D(facing.Rotated(facing.Z, turn + 0.75f + (i * 1.05f)).Scaled(Vector3.One * 0.25f), heart);
+            Tween tween = cut.CreateTween();
+            tween.TweenInterval(i * 0.025);
+            tween.TweenProperty(cut, "scale", Vector3.One, 0.07).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Expo);
+            tween.TweenProperty(cut, "transparency", 1f, 0.22).SetEase(Tween.EaseType.In);
+            tween.TweenCallback(Callable.From(cut.QueueFree));
+        }
+
+        MeshInstance3D ring = Glare(new TorusMesh { InnerRadius = 0.86f, OuterRadius = 1f, Rings = 40, RingSegments = 6 }, color);
+        ring.Position = new Vector3(0f, 0.12f, 0f);
+        ring.Scale = new Vector3(0.2f, 0.12f, 0.2f);
+        Tween open = ring.CreateTween().SetParallel();
+        open.TweenProperty(ring, "scale", new Vector3(1.9f, 0.06f, 1.9f), 0.38).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Quart);
+        open.TweenProperty(ring, "transparency", 1f, 0.38).SetEase(Tween.EaseType.In);
+        open.Chain().TweenCallback(Callable.From(ring.QueueFree));
+    }
+
+    /// <summary>Une entaille : un losange très étiré, effilé aux deux bouts.</summary>
+    private static ArrayMesh CutMesh(float half, float thick)
+    {
+        var tool = new SurfaceTool();
+        tool.Begin(Mesh.PrimitiveType.Triangles);
+        Vector3 left = new(-half, 0f, 0f), right = new(half, 0f, 0f), up = new(0f, thick, 0f);
+        foreach (Vector3 corner in new[] { left, up, right, left, right, -up })
+        {
+            tool.AddVertex(corner);
+        }
+
+        return tool.Commit();
+    }
+
+    private MeshInstance3D Glare(Mesh mesh, Color color)
+    {
+        var glare = new MeshInstance3D
+        {
+            Mesh = mesh,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            MaterialOverride = new StandardMaterial3D
+            {
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                BlendMode = BaseMaterial3D.BlendModeEnum.Add,
+                CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+                NoDepthTest = true,
+                AlbedoColor = color * 1.6f,
+            },
+        };
+        AddChild(glare);
+        return glare;
+    }
+
     /// <summary>Petit nuage de poussière sous les pieds.</summary>
     public void Puff()
     {
@@ -594,6 +667,25 @@ public partial class UnitView : Node3D
     }
 
     private bool _seated;
+    private bool _sneaking;
+
+    /// <summary>Accroupi : il marche et attend plié sur ses jambes.</summary>
+    public bool Sneaking
+    {
+        get => _sneaking;
+        set
+        {
+            if (_sneaking == value || (value && _visual.SneakAnimation.Length == 0))
+            {
+                return;
+            }
+
+            _sneaking = value;
+            // L'allure en cours repart avec la bonne pose.
+            _looping = false;
+            Posture = value ? _visual.SneakIdleAnimation : null;
+        }
+    }
 
     /// <summary>Joue la mort et reste au sol.</summary>
     public async Task Die()

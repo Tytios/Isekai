@@ -137,7 +137,7 @@ Ce sont les attaques, sorts et techniques utilisables en combat.
 
 | Arme | Mains | Sa logique | Cartes propres |
 |---|---|---|---|
-| Épée | une | Équilibrée, 5 à 8 % de critique | voir §7.1 |
+| Épée | une | Équilibrée, 8 à 12 % de critique | voir §7.1 |
 | Arc | deux | À distance, 10 % de critique | voir §7.1 |
 | **Bâton d'apprenti** | deux | Canalise la magie : +2 par sort ; un vrai coup au contact pour se dégager | Trait arcanique, Boule de feu (zone, brûle), Éclat de givre (engourdit), Égide, Souffle vital, Coup de bâton |
 | **Dague de chasse** | une | Beaucoup de petits coups peu chers, 20 % de critique | Piqûre, Rafale (3 coups), Coup dans le dos (+35 % de critique), Pas de côté, Lame empoisonnée, Lancer de dague |
@@ -267,7 +267,7 @@ Le tour ne s'exécute plus action par action : le joueur **compose** son tour, p
 
 But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pendant le tour de l'ennemi.
 
-- **Défense (décidé)** : pendant les attaques ennemies, une fenêtre de **parade** ou d'**esquive** s'ouvre au moment de l'impact (anneau qui se resserre, un seul appui).
+- **Défense (décidé)** : pendant les attaques ennemies, une fenêtre de **parade** ou d'**esquive** s'ouvre au moment de l'impact (un anneau qui se resserre sur une bande dorée fixe, un seul appui).
   - Réussie : dégâts réduits.
   - Parfaite : dégâts annulés, et petite contre-attaque.
   - Ratée : dégâts normaux, sans autre punition.
@@ -283,7 +283,8 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
 - **Accessibilité** : option « fenêtres larges », ou « réactions automatiques » (réussite simple assurée, jamais parfaite).
 - **Défense : choix de réalisation (16/12/2026, à valider)** :
   - Une seule touche (Espace ou F) : « parade » et « esquive » ne font qu'un pour l'instant. Une esquive distincte (autre touche, déplacement d'une case) pourra venir avec les armes légères.
-  - L'anneau se resserre sur le héros pendant 0,8 s ; le coup de l'animation tombe quand il touche le cercle. Fenêtres : ±0,15 s parade, ±0,05 s parfaite (doublées avec « fenêtres larges »). Appuyer trop tôt est définitif : on ne peut pas marteler.
+  - **Refait le 24/12/2026 (demandé par l'auteur : trop fin, trop rapide, on ne comprenait pas quoi faire)**. Un éclat doré annonce le geste. Une large **bande dorée** reste fixe ; un **anneau bleu** se resserre à vitesse constante pendant 1,15 s. On appuie quand il est dans la bande ; son cœur clair donne le geste parfait. La touche est écrite au centre, la consigne dessous. Réussi : une onde et des étincelles.
+  - **La bande dit la vérité** : sa largeur est exactement la tolérance (±0,18 s parade, ±0,06 s parfaite, doublées avec « fenêtres larges »). Elle s'élargit ou s'amincit selon la **difficulté** : un adversaire de plus haut niveau frappe plus sec, une carte chère se voit venir, un long enchaînement est plus serré (`ReactionEase`, de 0,65 à 1,5). Appuyer trop tôt est définitif : on ne peut pas marteler.
   - Parade : moitié des dégâts. Parfaite : aucun dégât et riposte de 2. Tout est réglable dans `Data/combat_rules.tres` (groupe « Réactions »).
   - Ne se parent pas : les charges (le déplacement s'anime avant le coup) et les coups préparés (annoncés un tour à l'avance : la carte Parade y répond).
   - Pendant le tour des autres, la main s'abaisse pour dégager le terrain.
@@ -439,9 +440,21 @@ Inspiration Wartales : l'exploration devient un jeu d'approche. **Le combat s'en
 - **Signes** : cône de vision au sol (bleu, puis doré), « ? » quand elle se méfie, « ! » quand elle a repéré le héros. Elle prévient les siens à moins de 15 m.
 - **Trois caractères** : *agressif* (charge et poursuit), *craintif* (détale plus vite qu'un sprint), *paisible* (ignore). Un monstre bien plus faible que le héros devient craintif.
 - **Semer un poursuivant** : le distancer jusqu'à ce qu'il perde la trace, ou rejoindre un camp ou un village.
-- **Initiative** : surprendre une créature fait jouer le héros en premier. Rattrapé de dos ou à l'arrêt, c'est elle qui commence.
+- **Initiative** : voir §9.1 bis.
 - **Cerf de brume** (`mist_stag`) : première proie craintive. Seule une marche dans son angle mort permet de l'attraper. Il lâche du bois de brume, bien payé, et cherche à fuir pendant le combat.
 - Règles : `World/Stalking.cs` et `Progression/Breath.cs`. Pas encore : l'invité d'une partie à deux n'est pas traqué ainsi.
+
+### 9.1 bis Discrétion, surprise et maintien (24/12/2026, demandé par l'auteur, réalisé)
+
+- **S'accroupir** (Ctrl, réglable) : deux fois plus lent, presque silencieux, vu de moins loin. Immobile, encore moins. Les bords de l'écran s'assombrissent.
+- **Se méfier avant de se retourner** : une créature dresse d'abord l'oreille (« ? ») ; elle ne se retourne que si le soupçon monte.
+- **Flair** : les bêtes sentent, même de dos (`SmellRange` de chaque monstre). Un bandit se surprend facilement, un loup de justesse, un alpha (sens +15 %) presque jamais.
+- **Repaires** : chaque bandit a une occupation logique (dés, boisson, fouille, guet, sieste) et regarde ce qu'il fait. Aux dés, le partenaire fait face : il faut choisir son angle. Être vu donne l'alarme à toute la salle.
+- **Attaque furtive** : accroupi, non repéré, à moins de 2,6 m. Le héros commence, et ses coups font **+20 %** au premier tour.
+- **Qui se lance le premier joue le premier.** Un monstre qui charge commence toujours. Selon sa vitesse et le terrain (bois, grotte, nuit), il peut partir au contact, donc frapper dès son premier tour.
+- **Maintenir la touche** : attaquer (0,35 s) et récolter (0,75 s) se font en gardant la touche appuyée ; un cercle se remplit sur la cible. Parler, ouvrir une porte restent immédiats.
+- **Coup critique** : la règle existait (× 1,5, tiré coup par coup). Il a maintenant son éclat doré, son ralenti, sa secousse ; les cartes d'attaque affichent la chance. Chances par arme : bâton et grimoire 5 %, épée usée et hache 8 %, épée courte 10 %, épée d'acier 12 %. Loups, chacals, molosses, ours et yétis : 6 %.
+- Règles : `World/Stalking.cs`, `World/CombatArenaGenerator.cs`, `Living/DenPlan.cs`, `Feel/HoldGauge.cs`.
 
 ### 9.2 Visiter les ruines (24/12/2026, demandé par l'auteur, réalisé)
 

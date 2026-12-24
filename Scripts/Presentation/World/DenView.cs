@@ -14,6 +14,7 @@ namespace Isekai.Presentation.World;
 public partial class DenView : Node3D
 {
     private const string Modules = "res://Assets/Models/Generated/den/";
+    private const string Furniture = "res://Assets/Models/Generated/hall/";
     private const string Goods = "res://Assets/Models/Generated/props/";
 
     /// <summary>Où se jouent les combats : assez loin pour qu'on ne voie pas les salles.</summary>
@@ -61,7 +62,7 @@ public partial class DenView : Node3D
 
         foreach (DenProp prop in plan.Props)
         {
-            if (prop.Model.Length > 0 && view.Put((prop.Model.StartsWith("den_", System.StringComparison.Ordinal) ? Modules : Goods) + prop.Model + ".glb", prop.At, prop.Yaw) is { } node && prop.Model == "den_chest")
+            if (prop.Model.Length > 0 && view.Put((prop.Model.StartsWith("den_", System.StringComparison.Ordinal) ? Modules : prop.Model.StartsWith("hall_", System.StringComparison.Ordinal) ? Furniture : Goods) + prop.Model + ".glb", prop.At, prop.Yaw) is { } node && prop.Model == "den_chest")
             {
                 view.Chest = node;
             }

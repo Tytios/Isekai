@@ -144,12 +144,12 @@ public partial class WorldController
         RefreshVillagersVisibility();
     }
 
-    /// <summary>Visibles si le village l'est, sauf chez eux.</summary>
+    /// <summary>Visibles si le village l'est, sauf chez eux ; un repaire est creusé à la même profondeur que les salles du village.</summary>
     private void RefreshVillagersVisibility()
     {
         foreach (Villager villager in Villagers)
         {
-            villager.View.Visible = _combat is null && (villager.Current?.Place != "home" || villager.HomeBound);
+            villager.View.Visible = _combat is null && !InDen && (villager.Current?.Place != "home" || villager.HomeBound);
         }
     }
 

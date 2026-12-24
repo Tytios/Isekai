@@ -1237,8 +1237,20 @@ public partial class CombatController : Node
     /// <summary>Texte de la carte en main, avec l'apport de l'arme : le bâton se lit sur chaque sort.</summary>
     private string? HandText(CardDefinition definition)
         => _cardData.TryGetValue(definition, out CardResource? data) && !definition.IsDead
-            ? data.Describe(definition.Level, _session.Fury + _hero.Power + (definition.IsMagic ? _hero.SpellPower : _hero.WeaponPower + _hero.Edge))
+            ? data.Describe(definition.Level, _session.Fury + _hero.Power + (definition.IsMagic ? _hero.SpellPower : _hero.WeaponPower + _hero.Edge)) + EdgeText(definition)
             : null;
+
+    /// <summary>Ce que le hasard et la surprise ajoutent à une attaque.</summary>
+    private string EdgeText(CardDefinition definition)
+    {
+        if (definition.Kind != CardKind.Attack)
+        {
+            return string.Empty;
+        }
+
+        int chance = CombatSession.CritChance(_hero, definition);
+        return (chance > 0 ? $"\nCritique {chance} %" : string.Empty) + (_session.StrikesFromShadow(_hero) ? $"\nSurprise +{_session.Rules.SneakDamage * 100:0} %" : string.Empty);
+    }
 
     private void RefreshEnemies()
     {
@@ -1507,7 +1519,12 @@ public partial class CombatController : Node
                     view.PopNumber(e.Critical ? $"{number} !" : number, e.Critical ? GoldColor : HitColor, impact.TextScale * (e.Critical ? 1.35f : 1f));
                     if (e.Critical)
                     {
-                        view.ShowFloatingText("CRITIQUE", GoldColor);
+                        // Or pour le héros et les siens, braise quand c'est lui qui prend.
+                        Color flare = e.Target.Team == Team.Players ? HitColor : GoldColor;
+                        view.ShowFloatingText("COUP CRITIQUE", flare);
+                        view.CritBurst(_views[e.Source].GlobalPosition, flare);
+                        _rig?.Punch(0.75f + (0.25f * impact.Severity));
+                        _rig?.AddTrauma(0.22f * Feel.ShakeScale);
                     }
 
                     Game.Instance.Audio.PlayImpact(_strike, view.Visual.Body, impact.Severity, heavy, e.Critical, view.Visual.SoundPitch);
@@ -1524,7 +1541,7 @@ public partial class CombatController : Node
                     }
 
                     _rig?.AddTrauma(impact.Trauma);
-                    Hitstop(impact.Hitstop);
+                    Hitstop(impact.Hitstop + (e.Critical ? CritHold : 0));
                     if (finisher)
                     {
                         StartFinisher(_views[e.Source].GlobalPosition, view.GlobalPosition);
@@ -1746,9 +1763,10 @@ public partial class CombatController : Node
         Game.Instance.Audio.PlayUi(UiSound.Notice);
 
         DefenseOutcome outcome = DefenseOutcome.Missed;
-        await RunReactionRing(view, AnimationOf(card, delayed: false), StrikeOf(card), _views[_hero], attacker, offset =>
+        DefenseTuning timing = Defense.Eased(ReactionEase.Parry(attacker.Level - _hero.Level, card.Cost));
+        await RunReactionRing(view, AnimationOf(card, delayed: false), StrikeOf(card), _views[_hero], attacker, timing, "PARE", offset =>
         {
-            outcome = DefenseTiming.Grade(offset, Defense, Game.Instance.Settings.WideReactionWindows);
+            outcome = DefenseTiming.Grade(offset, timing, Game.Instance.Settings.WideReactionWindows);
             Log.Info(LogCategory, $"Parade contre {attacker.Name} : {outcome} (écart {FormatOffset(offset)}, t={Time.GetTicksMsec()} ms).");
             ShowDefenseVerdict(_hud.Reaction, outcome, offset);
         });
@@ -1765,17 +1783,21 @@ public partial class CombatController : Node
     /// <param name="strike">Bruit du coup.</param>
     /// <param name="ringOn">Celui qui reçoit le coup : l'anneau le suit à l'écran.</param>
     /// <param name="skipCardAnimationOf">Combattant dont la carte qui suit ne doit pas rejouer l'animation (déjà jouée ici).</param>
+    /// <param name="timing">Fenêtres de ce geste, selon sa difficulté.</param>
+    /// <param name="action">Ce qu'on fait en appuyant (« PARE », « ENCHAÎNE »).</param>
     /// <param name="verdict">Appelé dès l'appui, ou dès que la fenêtre est passée, avec l'écart à l'impact (<c>null</c> : pas d'appui).</param>
     /// <returns>Quand le coup tombe, pour que les dégâts suivent l'animation.</returns>
-    private async Task RunReactionRing(UnitView striker, string animation, StrikeSound strike, UnitView ringOn, Combatant? skipCardAnimationOf, Action<double?> verdict)
+    private async Task RunReactionRing(UnitView striker, string animation, StrikeSound strike, UnitView ringOn, Combatant? skipCardAnimationOf, DefenseTuning timing, string action, Action<double?> verdict)
     {
         double impactInAnimation = striker.ActionLength(animation) * 0.5;
-        double lead = Math.Max(Defense.LeadTime, impactInAnimation);
+        double lead = Math.Max(timing.LeadTime, impactInAnimation);
         bool wide = Game.Instance.Settings.WideReactionWindows;
         (double? demoOffset, bool demo) = DemoReaction();
 
         ReactionRing ring = _hud.Reaction;
-        ring.Begin(wide);
+        double scale = wide ? timing.WideMultiplier : 1;
+        ring.Position = _camera.UnprojectPosition(ringOn.GlobalPosition + (Vector3.Up * 1.1f));
+        ring.Begin(action, lead, timing.ParryWindow * scale, timing.PerfectWindow * scale);
         _defensePress = null;
         _defenseElapsed = 0;
         _defenseFrameTicks = Time.GetTicksUsec();
@@ -1807,9 +1829,9 @@ public partial class CombatController : Node
                 }
 
                 ring.Position = _camera.UnprojectPosition(ringOn.GlobalPosition + Vector3.Up * 1.1f);
-                ring.Progress = (float)(_defenseElapsed / lead);
+                ring.Elapsed = _defenseElapsed;
 
-                if (!judged && (_defensePress is not null || DefenseTiming.IsClosed(_defenseElapsed - lead, Defense, wide)))
+                if (!judged && (_defensePress is not null || DefenseTiming.IsClosed(_defenseElapsed - lead, timing, wide)))
                 {
                     judged = true;
                     verdict(_defensePress - lead);
@@ -1885,17 +1907,18 @@ public partial class CombatController : Node
         }
 
         ComboOutcome outcome = ComboOutcome.Missed;
-        await RunReactionRing(heroView, animation, _strike, _views[pending.Target], null, offset =>
+        DefenseTuning timing = Defense.Eased(ReactionEase.Combo(combo.Sequence.Count));
+        await RunReactionRing(heroView, animation, _strike, _views[pending.Target], null, timing, "ENCHAÎNE", offset =>
         {
-            outcome = ComboTiming.Grade(offset, Defense, Game.Instance.Settings.WideReactionWindows);
+            outcome = ComboTiming.Grade(offset, timing, Game.Instance.Settings.WideReactionWindows);
             Log.Info(LogCategory, $"Enchaînement {combo.Name} : {outcome} (écart {FormatOffset(offset)}, t={Time.GetTicksMsec()} ms).");
             switch (outcome)
             {
                 case ComboOutcome.Perfect:
-                    _hud.Reaction.ShowResult("PARFAIT !", GoldColor);
+                    _hud.Reaction.ShowResult("PARFAIT !", GoldColor, sparks: 2);
                     break;
                 case ComboOutcome.Hit:
-                    _hud.Reaction.ShowResult("ENCHAÎNÉ !", BlockColor);
+                    _hud.Reaction.ShowResult("ENCHAÎNÉ !", GoldColor, sparks: 1);
                     break;
                 default:
                     _hud.Reaction.ShowResult(offset is null ? "RATÉ" : offset < 0 ? "TROP TÔT" : "TROP TARD", InfoColor);
@@ -1917,10 +1940,10 @@ public partial class CombatController : Node
         switch (outcome)
         {
             case DefenseOutcome.Perfect:
-                ring.ShowResult("PARADE PARFAITE !", GoldColor);
+                ring.ShowResult("PARADE PARFAITE !", GoldColor, sparks: 2);
                 break;
             case DefenseOutcome.Parried:
-                ring.ShowResult("PARÉ", BlockColor);
+                ring.ShowResult("PARÉ", BlockColor, sparks: 1);
                 break;
             default:
                 ring.ShowResult(offset is null ? "RATÉ" : offset < 0 ? "TROP TÔT" : "TROP TARD", InfoColor);
@@ -1951,6 +1974,9 @@ public partial class CombatController : Node
     }
 
     // ───────────────────────────── Ressenti : temps et vitesse (§4.1) ─────────────────────────────
+
+    /// <summary>Un critique tient l'image un peu plus longtemps.</summary>
+    private const double CritHold = 0.07;
 
     /// <summary>Fige presque le jeu un court instant (temps réel), pour donner du poids à l'impact.</summary>
     private void Hitstop(double seconds)

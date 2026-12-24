@@ -5,6 +5,7 @@ using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.Town;
 using Isekai.Presentation.UI;
+using Isekai.Simulation.World;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
@@ -24,13 +25,18 @@ public partial class WorldController
     private const float LairScale = 3f;
     private const float LairReach = 6f;
 
-    /// <summary>D'aussi près, un bandit repère celui qui entre.</summary>
-    private const float GuardSight = 5.6f;
+    /// <summary>Les torches éclairent mal : on s'y voit de moins loin qu'en plein jour.</summary>
+    private const float DenDarkness = 0.45f;
 
-    /// <summary>D'aussi loin, on peut encore frapper le premier.</summary>
-    private const float SurpriseReach = 9.5f;
+    /// <summary>Une salle, un couloir : personne ne voit plus loin que cela sous terre.</summary>
+    private const float DenSight = 11f;
 
-    private readonly List<(WorldMonster Man, DenRoom Room, Vec2 Post)> _guards = new();
+    /// <summary>L'alarme donnée, ils sont sur le héros après ce temps.</summary>
+    private const double AlarmSeconds = 0.9;
+
+    private readonly List<(WorldMonster Man, DenRoom Room, DenPost Post)> _guards = new();
+    private WorldMonster? _denAlarm;
+    private double _denRushAt;
     private DenView? _den;
     private Vector3 _denBack;
     private int _hoard;
@@ -134,12 +140,13 @@ public partial class WorldController
                 bool boss = room.Lair && i == 0;
                 MonsterResource who = boss ? chief : index++ % 3 == 2 && data.Archer is { } archer ? archer : thug;
                 WorldMonster man = Outlaw(who, camp, alone: false);
-                man.View.SnapTo(_den.At(room.Guards[i]));
-                man.View.FaceNow(_den.At(room.Center + ((room.Center - room.Guards[i]) * 3f)));
                 _guards.Add((man, room, room.Guards[i]));
+                TakePost(man, room.Guards[i]);
             }
         }
 
+        _denAlarm = null;
+        RefreshVillagersVisibility();
         Sun.Visible = false;
         Grid.Visible = false;
         _campfire.Visible = false;
@@ -174,6 +181,7 @@ public partial class WorldController
         _guards.Clear();
         den.QueueFree();
         _den = null;
+        RefreshVillagersVisibility();
         _atmosphere.Indoors = false;
         Camera.Environment = null;
         Sun.Visible = true;
@@ -239,10 +247,106 @@ public partial class WorldController
             }
         }
 
-        // On entre dans une salle sans se cacher : ils frappent les premiers.
-        if (_time >= _engageAllowedAt && _guards.Where(g => Gap(g.Man) < GuardSight).Select(g => g.Man).FirstOrDefault() is { } watcher)
+        WatchDen(den, delta);
+    }
+
+    /// <summary>Un bandit reprend ce qu'il faisait.</summary>
+    private void TakePost(WorldMonster man, DenPost post)
+    {
+        man.View.SnapTo(_den!.At(post.At));
+        man.View.FaceNow(_den.At(post.At + DenPlan.Forward(post.LooksAt(_time))));
+        man.View.Posture = post.Task switch
         {
-            FightRoom(watcher, surprise: false);
+            DenTask.Dice => "Sit_Dice",
+            DenTask.Drink => "Sit_Drink",
+            DenTask.Doze => "Sit_Doze",
+            DenTask.Rummage => "Gather",
+            _ => null,
+        };
+    }
+
+    /// <summary>
+    /// Chacun a ses yeux et ses oreilles, comme dehors (<see cref="Stalking"/>) : tant que personne ne donne l'alarme, on
+    /// peut passer dans leur dos et frapper le premier. Qu'un seul voie le héros, et toute la salle se jette sur lui.
+    /// </summary>
+    private void WatchDen(DenView den, float delta)
+    {
+        if (_denAlarm is { } leader)
+        {
+            if (_time >= _denRushAt)
+            {
+                _denAlarm = null;
+                FightRoom(leader, surprise: false);
+            }
+
+            return;
+        }
+
+        Vector3 hero = _heroView.GlobalPosition;
+        Vec2 at = den.On(hero);
+        bool safe = _time < _engageAllowedAt;
+        foreach ((WorldMonster man, DenRoom room, DenPost post) in _guards)
+        {
+            Vector3 toHero = (hero - man.View.GlobalPosition) with { Y = 0f };
+            float distance = toHero.Length();
+            bool clear = den.Plan.Sees(post.At, at);
+            Senses senses = post.Task == DenTask.Doze ? SensesOf(man).Asleep() : SensesOf(man);
+            senses = senses with { SightRange = Mathf.Min(senses.SightRange, DenSight) };
+            float angle = Mathf.RadToDeg(Mathf.Abs(Flat2(man.View.Forward).AngleTo(Flat2(toHero))));
+            // À travers un mur, on n'entend rien d'aussi loin.
+            float rate = safe || (!clear && distance > senses.HearingRange) ? 0f : Stalking.NoticeRate(senses, distance, angle, Pace, clear, DenDarkness);
+            bool spotted = man.Awareness.Tick(rate, delta, man.Data.Memory);
+            ShowAwareness(man, clear ? distance : float.MaxValue, senses);
+            if (spotted)
+            {
+                Alarm(man, room);
+                return;
+            }
+
+            if (man.Awareness.Searching)
+            {
+                man.View.Posture = null;
+                man.View.FaceTowards(hero);
+            }
+            else if (!man.Awareness.Suspicious)
+            {
+                if (man.View.Posture is null && post.Task is not (DenTask.Watch or DenTask.Idle))
+                {
+                    // Fausse alerte : il retourne à ses affaires.
+                    TakePost(man, post);
+                }
+
+                man.View.FaceTowards(den.At(post.At + DenPlan.Forward(post.LooksAt(_time))));
+            }
+
+            if (!safe && distance < ContactReach && HeroMoving && Mathf.Abs(Flat2(_heroVelocity).AngleTo(Flat2(-toHero))) < 1f)
+            {
+                FightRoom(man, surprise: true);
+                return;
+            }
+        }
+    }
+
+    /// <summary>Un cri, et toute la salle est debout.</summary>
+    private void Alarm(WorldMonster man, DenRoom room)
+    {
+        Log.Info(LogCategory, $"{man.DisplayName} donne l'alarme.");
+        _denAlarm = man;
+        _denRushAt = _time + AlarmSeconds;
+        Game.Instance.Audio.PlayUi(UiSound.Notice);
+        Game.Instance.Audio.PlayVoice(man.Data.Visual!.Voice, VoiceCue.Alert, 0f, man.Data.Visual.SoundPitch);
+        foreach ((WorldMonster friend, DenRoom where, _) in _guards)
+        {
+            if (where != room)
+            {
+                continue;
+            }
+
+            friend.Awareness.Alert();
+            friend.View.Posture = null;
+            friend.View.FaceTowards(_heroView.GlobalPosition);
+            ShowAwareness(friend, 0f, SensesOf(friend));
+            PopMark(friend);
         }
     }
 
@@ -253,7 +357,12 @@ public partial class WorldController
     {
         DenRoom room = _guards.First(g => g.Man == trigger).Room;
         List<WorldMonster> pack = _guards.Where(g => g.Room == room).Select(g => g.Man).OrderBy(m => m == trigger ? 0 : 1).ToList();
-        TryEngage(heroHasInitiative: surprise, trigger, foes: pack);
+        pack.ForEach(m => m.View.Posture = null);
+        Clash(trigger, first: surprise, pack);
+        foreach (WorldMonster man in pack)
+        {
+            Calm(man);
+        }
     }
 
     /// <summary>Clic dans le souterrain : le héros marche tout droit vers ce point.</summary>
@@ -283,9 +392,9 @@ public partial class WorldController
     private Offer? DenOffer(Vector3 hero)
     {
         DenView den = _den!;
-        if (_guards.Where(g => Gap(g.Man) < SurpriseReach && den.Plan.RoomAt(den.On(hero)) is var here && (here == g.Room || Gap(g.Man) < GuardSight + 2f)).OrderBy(g => Gap(g.Man)).Select(g => g.Man).FirstOrDefault() is { } prey)
+        if (_denAlarm is null && _guards.Where(g => Gap(g.Man) < SneakReach).OrderBy(g => Gap(g.Man)).Select(g => g.Man).FirstOrDefault() is { } prey)
         {
-            return new Offer(_stamina.CanEngage ? $"surprendre {prey.DisplayName}  ·  niv. {prey.Level}" : "tu es trop épuisé pour surprendre qui que ce soit", () => FightRoom(prey, surprise: _stamina.CanEngage), ContourKind.Attack, prey.View);
+            return new Offer(AttackText(prey), () => FightRoom(prey, surprise: _stamina.CanEngage), ContourKind.Attack, prey.View);
         }
 
         if (_denCleared && _hoard > 0 && den.Chest is { } chest && Flat2(chest.GlobalPosition - hero).Length() < 2.6f)
@@ -328,7 +437,7 @@ public partial class WorldController
 
             if (combatant.IsAlive && !combatant.HasFled)
             {
-                man.View.SnapTo(den.At(_guards[at].Post));
+                TakePost(man, _guards[at].Post);
                 man.View.Visible = true;
                 continue;
             }

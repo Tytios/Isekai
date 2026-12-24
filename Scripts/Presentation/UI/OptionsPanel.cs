@@ -157,17 +157,17 @@ public partial class OptionsPanel : VBoxContainer
 
         var grid = new GridContainer { Columns = 4 };
         grid.AddThemeConstantOverride("h_separation", 14);
-        grid.AddThemeConstantOverride("v_separation", 4);
+        grid.AddThemeConstantOverride("v_separation", 0);
         foreach ((string action, string label, _) in InputActions.Rebindable)
         {
             grid.AddChild(new Label { Text = label, ThemeTypeVariation = "MutedLabel", SizeFlagsHorizontal = SizeFlags.ExpandFill });
             Button button = AddButton(grid, string.Empty, () => Capture(action));
-            button.CustomMinimumSize = new Vector2(110, 38);
+            button.CustomMinimumSize = new Vector2(110, 34);
             _keyButtons[action] = button;
         }
 
         box.AddChild(grid);
-        _message = new Label { ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(0, 26) };
+        _message = new Label { ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(0, 18) };
         box.AddChild(_message);
         var bottom = new HBoxContainer();
         bottom.AddThemeConstantOverride("separation", 10);

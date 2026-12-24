@@ -22,16 +22,38 @@ public enum DefenseOutcome
 public sealed record DefenseTuning
 {
     /// <summary>Temps entre l'annonce de l'attaque et l'impact (l'anneau se resserre pendant ce temps).</summary>
-    public double LeadTime { get; init; } = 0.8;
+    public double LeadTime { get; init; } = 1.15;
 
     /// <summary>Écart toléré pour une parade réussie (avant ou après l'impact).</summary>
-    public double ParryWindow { get; init; } = 0.15;
+    public double ParryWindow { get; init; } = 0.18;
 
     /// <summary>Écart toléré pour une parade parfaite.</summary>
-    public double PerfectWindow { get; init; } = 0.05;
+    public double PerfectWindow { get; init; } = 0.06;
 
     /// <summary>Option d'accessibilité « fenêtres larges » : multiplie les deux fenêtres.</summary>
     public double WideMultiplier { get; init; } = 2;
+
+    /// <summary>Les mêmes fenêtres, plus larges (au-dessus de 1) ou plus étroites : c'est la difficulté du geste.</summary>
+    public DefenseTuning Eased(double ease) => this with { ParryWindow = ParryWindow * ease, PerfectWindow = PerfectWindow * ease };
+}
+
+/// <summary>
+/// Difficulté d'un geste en temps réel. Elle se voit : la bande à viser est plus large quand c'est facile, plus mince
+/// quand c'est dur.
+/// </summary>
+public static class ReactionEase
+{
+    public const double Hardest = 0.65;
+    public const double Easiest = 1.5;
+
+    /// <summary>Parer : un adversaire plus fort frappe plus sec ; un coup lourd se voit venir.</summary>
+    /// <param name="levelGap">Niveau de l'attaquant moins celui du défenseur.</param>
+    /// <param name="cardCost">PD de la carte qui frappe.</param>
+    public static double Parry(int levelGap, int cardCost)
+        => Math.Clamp(1.1 - (0.07 * levelGap) + (0.05 * (cardCost - 3)), Hardest, Easiest);
+
+    /// <summary>Enchaîner : plus la suite est longue, plus le dernier geste est serré.</summary>
+    public static double Combo(int length) => Math.Clamp(1.25 - (0.15 * (length - 2)), Hardest, Easiest);
 }
 
 /// <summary>Note un appui selon son écart avec l'impact (logique pure, testable).</summary>

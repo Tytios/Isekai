@@ -36,9 +36,26 @@ public partial class WorldController
 
     /// <summary>Vitesse du héros à cet instant (fatigue, sprint).</summary>
     private float HeroSpeed => WalkSpeed * _stamina.WalkSpeedMultiplier * (1f + (HeroStats.Speed / 100f)) * (_sprinting ? _breath.Rules.SpeedMultiplier : 1f)
-        * (_riding ? Catalog.Living?.HorseSpeed ?? 1f : 1f) * (float)Burden.Speed(_load);
+        * (_crouching ? Stalking.CrouchSpeed : 1f) * (_riding ? Catalog.Living?.HorseSpeed ?? 1f : 1f) * (float)Burden.Speed(_load);
 
-    private HeroPace Pace => !HeroMoving ? HeroPace.Still : _sprinting ? HeroPace.Sprinting : HeroPace.Walking;
+    private HeroPace Pace => _crouching ? HeroMoving ? HeroPace.Crouching : HeroPace.Hiding
+        : !HeroMoving ? HeroPace.Still : _sprinting ? HeroPace.Sprinting : HeroPace.Walking;
+
+    /// <summary>Accroupi : lent, presque muet, et plus difficile à voir. C'est de là que partent les coups par surprise.</summary>
+    private bool _crouching;
+
+    /// <summary>Peut-on se faire petit ici ? Ni à cheval, ni en carriole, ni au milieu d'un village.</summary>
+    private bool CanCrouch => !_riding && !InHamlet && !Indoors && !InCart && !_gathering;
+
+    private void Crouch(bool down)
+    {
+        _crouching = down && CanCrouch;
+        _heroView.Sneaking = _crouching;
+        Hud.Hushed = _crouching;
+    }
+
+    /// <summary>Les sens de cette créature : ceux de son espèce, plus aiguisés chez l'alpha.</summary>
+    private static Senses SensesOf(WorldMonster monster) => monster.IsAlpha ? monster.Data.Senses.Sharpened(Stalking.AlphaSenses) : monster.Data.Senses;
 
     /// <summary>Souffle : consommé en courant, il revient dès qu'on ralentit. La vue s'élargit un peu.</summary>
     private void TickSprint(float delta)
@@ -47,6 +64,12 @@ public partial class WorldController
         int before = _stamina.Current;
         FeelBurden();
         TickHorse();
+        if (_crouching && (_combat is not null || !CanCrouch || (free && Input.IsActionPressed(InputActions.Sprint) && HeroMoving)))
+        {
+            // Courir, monter en selle ou se battre, c'est se relever.
+            Crouch(false);
+        }
+
         _sprinting = _breath.Tick(free && Burden.CanSprint(_load) && Input.IsActionPressed(InputActions.Sprint) && _heroView.Speed > 0.5f, delta, _stamina);
         if (_stamina.Current != before)
         {
@@ -101,13 +124,17 @@ public partial class WorldController
             }
             else if (monster.Awareness.Suspicious && !monster.Hunting)
             {
-                // Quelque chose a craqué : elle s'arrête et regarde par là.
+                // Quelque chose a craqué : elle s'arrête et tend l'oreille. Si ça continue, elle se retourne.
                 monster.View.Halt();
-                monster.View.FaceTowards(hero);
+                if (monster.Awareness.Searching)
+                {
+                    monster.View.FaceTowards(hero);
+                }
+
                 monster.NextThinkAt = _time + 1.0;
             }
 
-            ShowAwareness(monster, distance);
+            ShowAwareness(monster, distance, SensesOf(monster));
         }
     }
 
@@ -123,11 +150,11 @@ public partial class WorldController
             return 2f;
         }
 
-        // Chez lui, un monstre territorial (§9) sent venir l'intrus de tous côtés.
-        bool intruder = ExplorationAi.Defends(monster.Home, _heroCell, monster.Data.TerritoryRadius);
+        // Chez lui, un monstre territorial (§9) sent venir l'intrus de tous côtés, sauf s'il se fait tout petit.
+        bool intruder = !_crouching && ExplorationAi.Defends(monster.Home, _heroCell, monster.Data.TerritoryRadius);
         float angle = intruder ? 0f : Mathf.RadToDeg(Flat2(monster.View.Forward).AngleTo(Flat2(toHero)));
         bool clear = HexPathfinder.HasLineOfSight(_map, monster.Cell, _heroCell);
-        return Stalking.NoticeRate(monster.Data.Senses, distance, Mathf.Abs(angle), Pace, clear, _atmosphere.Darkness);
+        return Stalking.NoticeRate(SensesOf(monster), distance, Mathf.Abs(angle), Pace, clear, _atmosphere.Darkness);
     }
 
     /// <summary>Elle vient de repérer le héros : un cri, et toute la meute le sait.</summary>
@@ -175,19 +202,34 @@ public partial class WorldController
             return false;
         }
 
-        // À lire avant le combat, qui efface sa vigilance.
+        return Clash(monster, Stalking.HeroStrikesFirst(hunted, _chased == monster && _chargedFirst));
+    }
+
+    /// <summary>Le héros s'était lancé sur sa proie avant qu'elle ne le repère.</summary>
+    private bool _chargedFirst;
+
+    /// <summary>Le combat s'engage, et on dit tout de suite pourquoi l'un ou l'autre commence.</summary>
+    /// <param name="monster">Le monstre au contact.</param>
+    /// <param name="first">Le héros joue le premier.</param>
+    /// <param name="pack">Ses compagnons, s'ils sont déjà connus.</param>
+    private bool Clash(WorldMonster monster, bool first, List<WorldMonster>? pack = null)
+    {
+        // À lire avant le combat, qui efface sa vigilance et relève le héros.
         bool noticed = monster.Awareness.Alerted;
-        bool first = (_chased == monster && !hunted) || Stalking.HeroStrikesFirst(hunted, Pace, heading);
-        Log.Info(LogCategory, $"Contact avec {monster.DisplayName} : {(first ? "le héros frappe le premier" : "rattrapé")}.");
-        if (!TryEngage(first, monster))
+        bool shadow = first && Stalking.IsSneakAttack(Pace, noticed);
+        Log.Info(LogCategory, $"Contact avec {monster.DisplayName} : {(shadow ? "attaque furtive" : first ? "le héros frappe le premier" : "le héros est attaqué")}.");
+        if (!TryEngage(first, monster, foes: pack, fromShadow: shadow))
         {
             return false;
         }
 
-        // On sait tout de suite pourquoi l'un ou l'autre commence.
         if (!first)
         {
-            Hud.Flash("RATTRAPÉ", $"{monster.DisplayName} frappe le premier.", 1.4);
+            Hud.Flash("ATTAQUÉ", $"{monster.DisplayName} s'est jeté sur toi : l'ennemi joue le premier.", 1.6);
+        }
+        else if (shadow)
+        {
+            Hud.Flash("ATTAQUE FURTIVE", $"Tu joues le premier, et tes coups font {Rules.SneakDamage * 100:0} % de dégâts en plus à ce tour.", 1.8);
         }
         else if (!noticed)
         {
@@ -265,10 +307,10 @@ public partial class WorldController
     /// Le cône au sol montre ce que la créature voit : on lit d'un coup d'œil son angle mort. Il vire
     /// au doré quand elle se méfie, puis cède la place au « ! ».
     /// </summary>
-    private void ShowAwareness(WorldMonster monster, float distance)
+    private void ShowAwareness(WorldMonster monster, float distance, Senses senses)
     {
-        Senses senses = monster.Data.Senses;
-        float sight = senses.SightRange * Mathf.Lerp(1f, Stalking.NightSight, _atmosphere.Darkness);
+        // Accroupi, on n'est vu que de plus près : le cône rétrécit, et c'est lui qu'on contourne.
+        float sight = senses.SightRange * Mathf.Lerp(1f, Stalking.NightSight, InDen ? DenDarkness : _atmosphere.Darkness) * (_crouching ? Stalking.CrouchSight : 1f);
         if (!monster.Awareness.Alerted && !monster.Hunting)
         {
             monster.RunSpeed = 0f;

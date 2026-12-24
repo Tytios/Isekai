@@ -53,7 +53,8 @@ def read_source(folder):
         bpy.data.objects.remove(obj)
     for action in [a for a in bpy.data.actions if a not in known]:
         bpy.data.actions.remove(action)
-    return clips, leg
+    at = {n: m.translation for n, m in rest.items()}
+    return clips, leg, {s: (at[f"calf_{s}"] - at[f"thigh_{s}"], at[f"foot_{s}"] - at[f"calf_{s}"]) for s in "lr"}
 
 
 def sample(frames, t):
@@ -110,8 +111,44 @@ def loosen(poses, lean, arms, twist):
     return frames
 
 
+# Accroupi : le bassin descend, les pieds gardent leur trajet (un peu raccourci), les genoux se plient pour suivre.
+# Nom → (clip d'origine, descente en part de jambe, longueur du pas, buste penché, bras ramenés, en degrés).
+SNEAKS = {"Gait_Sneak": ("Walk_Loop", .30, .85, 36, -20), "Sneak_Idle": ("Sword_Idle", .36, 1, 34, -16)}
+
+
+def crouch(poses, legs, drop, stride, lean, arms):
+    turn = lambda degrees: Matrix.Rotation(math.radians(degrees), 3, "X")
+    forward = Vector((0, -1, 0))
+    frames = []
+    for turns, shift in poses:
+        new = dict(turns)
+        for s in "lr":
+            thigh, calf = legs[s]
+            upper, lower = turns[f"thigh_{s}"] @ thigh, turns[f"calf_{s}"] @ calf
+            foot = upper + lower
+            down = (thigh.length + calf.length) * drop
+            foot = Vector((foot.x * 1.15, foot.y * stride, foot.z + down))
+            reach = min(foot.length, (thigh.length + calf.length) * .999)
+            along = foot.normalized()
+            # Le genou reste devant, dans le plan de la jambe.
+            out = (forward - along * forward.dot(along)).normalized()
+            near = (thigh.length ** 2 - calf.length ** 2 + reach ** 2) / (2 * reach)
+            knee = along * near + out * math.sqrt(max(0, thigh.length ** 2 - near ** 2))
+            new[f"thigh_{s}"] = upper.rotation_difference(knee).to_matrix() @ turns[f"thigh_{s}"]
+            new[f"calf_{s}"] = lower.rotation_difference(along * reach - knee).to_matrix() @ turns[f"calf_{s}"]
+            for part in ("upperarm", "lowerarm", "hand"):
+                new[f"{part}_{s}"] = turn(arms) @ turns[f"{part}_{s}"]
+        new["pelvis"] = turn(lean * .45) @ turns["pelvis"]
+        new["spine_02"] = turn(lean * .8) @ turns["spine_02"]
+        new["spine_03"] = turn(lean) @ turns["spine_03"]
+        # Il regarde devant lui, pas ses pieds.
+        new["Head"] = turn(lean * .15) @ turns["Head"]
+        frames.append((new, shift))
+    return frames
+
+
 def add_gaits(armature, actions, folder):
-    clips, leg = read_source(folder)
+    clips, leg, legs = read_source(folder)
     fps = bpy.context.scene.render.fps
     bones = list(armature.data.bones)
     rest = {b.name: b.matrix_local.copy() for b in bones}
@@ -122,6 +159,8 @@ def add_gaits(armature, actions, folder):
     made.update({name: shorten(clips["Walk_Loop"], clips[run], legs, upper, count) for name, (run, legs, upper, count) in RUNS.items()})
     for name, parameters in SUPPLE.items():
         made[name] = loosen(made[name], *parameters)
+    for name, (clip, *bend) in SNEAKS.items():
+        made[name] = crouch(clips[clip], legs, *bend)
     for name, poses in made.items():
         frames, heads = [], []
         for turns, shift in poses:

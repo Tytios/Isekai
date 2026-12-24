@@ -606,13 +606,16 @@ public partial class WorldController
         }
 
         double end = _time + SkirmishShowTime;
-        while (_time < end && IsInsideTree())
+        while (_time < end && IsInsideTree() && fighters.Count > 0)
         {
             SkirmishFighter striker = fighters[_lifeRandom.Next(0, fighters.Count)];
             _ = striker.View.PlayAction(striker.Animation);
             await ToSignal(GetTree().CreateTimer(0.35), SceneTreeTimer.SignalName.Timeout);
+            // Entre deux coups, le monde a pu en retirer un (le héros l'a vaincu, la région s'est vidée).
+            fighters.RemoveAll(f => !IsInstanceValid(f.View));
             fighters.Where(f => f.Combatant.Team != striker.Combatant.Team).ElementAtOrDefault(_lifeRandom.Next(0, 3))?.View.PlayHit();
             await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
+            fighters.RemoveAll(f => !IsInstanceValid(f.View));
         }
 
         marker?.QueueFree();

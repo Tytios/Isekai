@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Isekai.Simulation.Feel;
 using Isekai.Simulation.Town;
 using Isekai.Core;
 using Isekai.Presentation.UI;
@@ -22,11 +23,24 @@ public partial class WorldController
     /// <summary>D'aussi près, « attaquer » lance le combat sans qu'il faille se coller au monstre.</summary>
     private const float AttackReach = 7f;
 
+    /// <summary>Accroupi, on frappe dans le dos : il faut y être.</summary>
+    private const float SneakReach = 2.6f;
+
     /// <summary>D'aussi loin, un contour signale ce qu'on peut ramasser ou utiliser.</summary>
     private const float ContourReach = 14f;
 
     /// <summary>Ce que fait la touche « interagir » à cet instant, et sur quoi.</summary>
-    private sealed record Offer(string Text, System.Action Open, ContourKind Kind, params Node3D[] Targets);
+    private sealed record Offer(string Text, System.Action Open, ContourKind Kind, params Node3D[] Targets)
+    {
+        /// <summary>Secondes à garder la touche appuyée. Parler ou ouvrir un choix : un simple appui suffit.</summary>
+        public float Hold { get; init; } = Kind switch { ContourKind.Attack => HoldGauge.Attack, ContourKind.Collect => HoldGauge.Collect, _ => 0f };
+
+        /// <summary>De quoi reconnaître la même proposition d'une image à l'autre.</summary>
+        public object Subject => Targets.Length > 0 ? Targets[0] : Text;
+    }
+
+    private readonly HoldGauge _hold = new();
+    private HoldRing _holdRing = null!;
 
     private readonly Contour _contour = new();
     private ChoiceMenu _choiceMenu = null!;
@@ -36,6 +50,7 @@ public partial class WorldController
 
     private void SetUpInteractions()
     {
+        _shownHold = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--hold-ring=", System.StringComparison.Ordinal)) is { } hold ? float.Parse(hold["--hold-ring=".Length..], System.Globalization.CultureInfo.InvariantCulture) : null;
         _choiceMenu = new ChoiceMenu { Name = "ChoiceMenu" };
         AddChild(_choiceMenu);
         _deathScreen = new DeathScreen { Name = "DeathScreen" };
@@ -52,6 +67,8 @@ public partial class WorldController
         _worldPrompt.AddThemeColorOverride("font_outline_color", UI.Inks.Outline);
         _worldPrompt.AddThemeConstantOverride("outline_size", 10);
         layer.AddChild(_worldPrompt);
+        _holdRing = new HoldRing { Name = "HoldRing" };
+        layer.AddChild(_holdRing);
     }
 
     /// <summary>Une fenêtre est ouverte : le monde attend.</summary>
@@ -62,10 +79,38 @@ public partial class WorldController
     {
         _offer = MenuOpen || _gathering || _combat is not null || InHamlet ? null : FindOffer();
         _worldPrompt.Visible = _offer is not null;
-        _worldPrompt.Text = _offer is { } offer ? $"{InputActions.KeyOf(InputActions.Interact)} : {offer.Text.ToUpperInvariant()}" : string.Empty;
+        _worldPrompt.Text = _offer is { } offer ? $"{(offer.Hold > 0f ? "MAINTENIR " : string.Empty)}{InputActions.KeyOf(InputActions.Interact)} : {offer.Text.ToUpperInvariant()}" : string.Empty;
         // E sert alors à interagir : la caméra ne tourne plus sur cette touche.
         CameraRig.InteractKeyTaken = _offer is not null;
         RefreshContours();
+        TickHold((float)GetProcessDeltaTime());
+    }
+
+    /// <summary>Option de développement « --hold-ring=0.6 » : le cercle reste rempli jusque-là (captures).</summary>
+    private float? _shownHold;
+
+    /// <summary>
+    /// La touche gardée appuyée : le cercle se remplit sur la cible. Le monde continue pendant ce temps, et un loup peut
+    /// très bien se retourner avant la fin.
+    /// </summary>
+    private void TickHold(float delta)
+    {
+        Offer? offer = _offer is { Hold: > 0f } ? _offer : null;
+        bool done = _hold.Tick(offer is not null && Input.IsActionPressed(InputActions.Interact), offer?.Subject, offer?.Hold ?? 1f, delta);
+        if (offer is null)
+        {
+            _holdRing.Visible = false;
+            return;
+        }
+
+        Node3D on = offer.Targets.Length > 0 ? offer.Targets[0] : _heroView;
+        Vector3 at = on.GlobalPosition + (Vector3.Up * (offer.Kind == ContourKind.Attack ? 1.35f : 0.75f));
+        _holdRing.Place(Camera.IsPositionBehind(at) ? GetViewport().GetVisibleRect().GetCenter() : Camera.UnprojectPosition(at), _shownHold ?? _hold.Level, offer.Kind == ContourKind.Attack ? UI.Inks.Ember : UI.Inks.Gold);
+        if (done)
+        {
+            _holdRing.Pop();
+            offer.Open();
+        }
     }
 
     /// <summary>Souligne ce qui est à portée de regard, et plus fort ce sur quoi la touche agira.</summary>
@@ -176,7 +221,7 @@ public partial class WorldController
         }
 
         WorldMonster? prey = _monsters
-            .Where(m => m.View.Visible && !m.Busy && m.Cell.DistanceTo(_heroCell) <= 2)
+            .Where(m => m.View.Visible && !m.Busy && (!_crouching || Gap(m.View.GlobalPosition) < AttackReach) && m.Cell.DistanceTo(_heroCell) <= 2)
             .OrderBy(m => Gap(m.View.GlobalPosition))
             .FirstOrDefault();
         return prey is null || InCampZone(_heroCell) ? null : new Offer(AttackText(prey), () => Attack(prey), ContourKind.Attack, prey.View);
@@ -280,7 +325,9 @@ public partial class WorldController
 
         int gap = monster.Level - _progress.Level;
         string danger = gap >= 3 ? "danger mortel" : gap >= 1 ? "plus fort que toi" : gap <= -2 ? "facile" : "à ta mesure";
-        return $"attaquer {monster.DisplayName}  ·  niv. {monster.Level}  ·  {danger}";
+        string verb = _crouching && !monster.Awareness.Alerted ? "frapper par surprise" : "attaquer";
+        string nose = _crouching && !monster.Awareness.Alerted && monster.Data.SmellRange > 0f ? "  ·  il a du flair" : string.Empty;
+        return $"{verb} {monster.DisplayName}  ·  niv. {monster.Level}  ·  {danger}{nose}";
     }
 
     /// <summary>Attaque voulue par le joueur : au contact, le combat commence ; sinon le héros y court d'abord.</summary>
@@ -293,7 +340,9 @@ public partial class WorldController
         }
 
         _heroView.FaceTowards(monster.View.GlobalPosition);
-        if (Flat2(monster.View.GlobalPosition - _heroView.GlobalPosition).Length() < AttackReach && TryEngage(heroHasInitiative: true, monster))
+        // Déjà repéré et chargé : c'est le contact qui décidera, et l'initiative est à qui s'est lancé le premier.
+        bool hunted = monster.Awareness.Alerted && TemperOf(monster) == Temperament.Aggressive;
+        if (!hunted && Flat2(monster.View.GlobalPosition - _heroView.GlobalPosition).Length() < (_crouching ? SneakReach : AttackReach) && Clash(monster, first: true))
         {
             return;
         }

@@ -99,6 +99,13 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.Range, "0,20,0.5")]
     public float HearingRange { get; set; } = 4f;
 
+    /// <summary>
+    /// Distance à laquelle il flaire le héros, en mètres, même accroupi dans son dos (0 : pas de flair). C'est ce qui rend
+    /// une bête bien plus difficile à surprendre qu'un homme.
+    /// </summary>
+    [Export(PropertyHint.Range, "0,20,0.5")]
+    public float SmellRange { get; set; }
+
     /// <summary>Vitesse de charge ou de fuite, en m/s (le héros : 4,2 en marchant, 7,1 en sprintant).</summary>
     [Export(PropertyHint.Range, "1,15,0.1")]
     public float ChaseSpeed { get; set; } = 5.5f;
@@ -107,7 +114,7 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.Range, "0.5,20,0.5")]
     public float Memory { get; set; } = 4f;
 
-    public Senses Senses => new(SightRange, SightHalfAngle, HearingRange);
+    public Senses Senses => new(SightRange, SightHalfAngle, HearingRange, SmellRange);
 
     /// <summary>Écart de niveau à partir duquel il évite le héros au lieu de l'attaquer.</summary>
     [ExportGroup("Comportement")]

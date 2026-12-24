@@ -12,6 +12,11 @@ public partial class CombatHud
     /// <summary>Le héros vient d'être touché (0 : effleuré, 1 : coup terrible).</summary>
     public void Wound(float strength) => _wound = Mathf.Max(_wound, strength);
 
+    /// <summary>Le héros est accroupi : le monde se resserre autour de lui.</summary>
+    public bool Hushed { get; set; }
+
+    private float _hush;
+
     private ColorRect BuildWound()
     {
         _woundMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/wound_vignette.gdshader") };
@@ -24,6 +29,8 @@ public partial class CombatHud
     {
         // En temps réel : l'arrêt sur image ne doit pas figer l'éclair.
         _wound = Mathf.MoveToward(_wound, 0f, (float)delta / Mathf.Max((float)Engine.TimeScale, 0.05f) * 1.8f);
+        _hush = Mathf.MoveToward(_hush, Hushed ? 1f : 0f, (float)delta * 4f);
+        _woundMaterial.SetShaderParameter("hush", _hush);
         float beat = Mathf.Pow(0.5f + (0.5f * Mathf.Sin(Time.GetTicksMsec() * 0.0055f)), 3f);
         _woundMaterial.SetShaderParameter("strength", Mathf.Clamp(_wound + (_danger * (0.18f + (0.3f * beat))), 0f, 1f));
     }

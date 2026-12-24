@@ -48,6 +48,7 @@ public sealed class Combatant
         SpellPower = source.SpellPower;
         Mana = source.Mana;
         CritChance = source.CritChance;
+        FromShadow = source.FromShadow;
         Armor = source.Armor;
         FreeSteps = source.FreeSteps;
         KeptDecisionPoints = source.KeptDecisionPoints;
@@ -116,6 +117,9 @@ public sealed class Combatant
 
     /// <summary>Chance de coup critique, sur 100 (elle dépend de l'arme : élevée à la dague).</summary>
     public int CritChance { get; init; }
+
+    /// <summary>Il a engagé le combat sans être vu : ses coups portent plus pendant le premier tour.</summary>
+    public bool FromShadow { get; init; }
 
     /// <summary>Dégâts retirés à chaque coup reçu (tenue).</summary>
     public int Armor { get; init; }

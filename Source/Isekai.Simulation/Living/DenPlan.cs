@@ -19,12 +19,52 @@ public sealed record DenPiece(string Model, Vector2 At, float Yaw);
 /// <param name="Radius">Place qu'il prend ; 0 : on marche dessus.</param>
 public sealed record DenProp(string Model, Vector2 At, float Yaw, float Radius);
 
+/// <summary>Ce que fait un bandit quand il croit que personne ne vient.</summary>
+public enum DenTask
+{
+    /// <summary>Il joue aux dés, assis.</summary>
+    Dice,
+
+    /// <summary>Il boit, assis.</summary>
+    Drink,
+
+    /// <summary>Il fouille un sac ou une caisse, penché dessus.</summary>
+    Rummage,
+
+    /// <summary>Il se tient là, l'esprit ailleurs.</summary>
+    Idle,
+
+    /// <summary>Il fait le guet : il regarde tantôt d'un côté, tantôt de l'autre.</summary>
+    Watch,
+
+    /// <summary>Il dort sur son siège.</summary>
+    Doze,
+}
+
+/// <summary>Le poste d'un bandit : où il est, ce qu'il y fait, et ce qu'il regarde.</summary>
+/// <param name="At">Position au sol.</param>
+/// <param name="Yaw">Vers où il regarde (rad).</param>
+/// <param name="Task">Ce qu'il fait.</param>
+/// <param name="Other">L'autre côté que surveille un guetteur (rad).</param>
+public sealed record DenPost(Vector2 At, float Yaw, DenTask Task, float Other = 0)
+{
+    /// <summary>Un guetteur regarde ailleurs pendant tout ce temps…</summary>
+    public const double AwaySeconds = 7;
+
+    /// <summary>… puis vers l'entrée pendant celui-ci.</summary>
+    public const double WatchSeconds = 4;
+
+    /// <summary>Où il regarde à cet instant.</summary>
+    /// <param name="time">Horloge du monde, en secondes.</param>
+    public float LooksAt(double time) => Task == DenTask.Watch && time % (AwaySeconds + WatchSeconds) >= AwaySeconds ? Other : Yaw;
+}
+
 /// <summary>Une salle gardée.</summary>
 /// <param name="Center">Centre.</param>
 /// <param name="Radius">Rayon praticable.</param>
-/// <param name="Guards">Où se tiennent ses bandits ; dans l'antre, le premier est le chef.</param>
+/// <param name="Guards">Les postes de ses bandits ; dans l'antre, le premier est le chef.</param>
 /// <param name="Lair">C'est l'antre du chef.</param>
-public sealed record DenRoom(Vector2 Center, float Radius, IReadOnlyList<Vector2> Guards, bool Lair);
+public sealed record DenRoom(Vector2 Center, float Radius, IReadOnlyList<DenPost> Guards, bool Lair);
 
 /// <summary>
 /// Le plan d'un repaire de bandits : une entrée, deux salles, l'antre du chef, et des couloirs qui tournent.
@@ -134,14 +174,12 @@ public sealed class DenPlan
             }
 
             plan.Furnish(rooms[i], center, radius, yaw, random);
-            var posts = new List<Vector2>();
-            for (int g = 0; g < guards[i]; g++)
+            var posts = new List<DenPost>();
+            foreach (DenPost post in Posts(rooms[i], radius, random).Take(guards[i]))
             {
-                // Le chef au milieu, devant son trône ; les autres en éventail, au fond de la salle.
-                float spread = lair && g == 0 ? 0 : ((g % 2 == 0 ? 1 : -1) * (0.55f + (0.35f * (g / 2)))) + (lair ? 0 : random.Next(-10, 11) / 100f);
-                float away = lair && g == 0 ? 2.6f : 2.9f;
-                Vector2 post = center + Rotate(Forward(spread) * away, yaw);
-                posts.Add(plan.Settle(post, center));
+                Vector2 spot = center + Rotate(post.At, yaw);
+                bool seated = post.Task is DenTask.Dice or DenTask.Drink or DenTask.Doze;
+                posts.Add(post with { At = seated ? spot : plan.Settle(spot, center), Yaw = post.Yaw + yaw, Other = post.Other + yaw });
             }
 
             plan._rooms.Add(new DenRoom(center, radius, posts, lair));
@@ -161,6 +199,48 @@ public sealed class DenPlan
         return new Vector2((v.X * cos) + (v.Y * sin), (-v.X * sin) + (v.Y * cos));
     }
 
+    /// <summary>
+    /// Qui fait quoi dans une salle, dans l'ordre où elle se remplit. Ils sont chez eux et n'attendent personne : ils jouent,
+    /// fouillent, dorment, le plus souvent dos ou de profil à l'entrée. Un seul guette, et pas tout le temps.
+    /// </summary>
+    /// <remarks>Repère de la salle : on entre par +Z, et l'orientation 0 regarde vers le fond.</remarks>
+    private static IEnumerable<DenPost> Posts(string room, float radius, IRandom random)
+    {
+        const float right = -MathF.PI / 2, left = MathF.PI / 2, door = MathF.PI;
+        Vector2 At(float x, float z) => new(x, z);
+        return room switch
+        {
+            "den_room_a" => new DenPost[]
+            {
+                new(TableAt + At(0.84f, 0), left, DenTask.Dice),
+                new(TableAt + At(-0.84f, 0), right, DenTask.Dice),
+                new(At(-2.5f, -1.7f), 1.2f, DenTask.Rummage),
+                new(TableAt + At(0, 0.84f), 0, DenTask.Drink),
+                new(At(-1.4f, -3.4f), 0.3f, DenTask.Watch, door + 0.4f),
+            },
+            "den_room_b" => new DenPost[]
+            {
+                new(At(3.3f, -1.5f), right - 0.2f, DenTask.Rummage),
+                new(At(-0.7f, -3.4f), 0.4f, DenTask.Watch, door - 0.1f),
+                new(At(2.4f, -2.9f), right, DenTask.Rummage),
+                new(At(-3.4f, -2.5f), 1.1f, DenTask.Idle),
+                new(At(0.8f, -4.3f), -0.2f, DenTask.Idle),
+            },
+            _ => new DenPost[]
+            {
+                // Le chef compte son or, ou bien il cuve sur son fauteuil.
+                random.Next(0, 2) == 0 ? new(At(2.0f, -radius + 3.7f), -0.35f, DenTask.Rummage) : new(At(0, -radius + 1.78f), door, DenTask.Doze),
+                new(At(-3.2f, -1.6f), 1.1f, DenTask.Rummage),
+                new(At(1.9f, -0.9f), -0.7f, DenTask.Watch, door + 0.3f),
+                new(At(4.4f, 0.2f), right, DenTask.Idle),
+                new(At(-3.6f, 1.2f), left, DenTask.Idle),
+            },
+        };
+    }
+
+    /// <summary>La table du dortoir, dans sa salle.</summary>
+    private static readonly Vector2 TableAt = new(1.7f, -1.7f);
+
     private void Furnish(string room, Vector2 center, float radius, float yaw, IRandom random)
     {
         void Put(string model, float x, float z, float turn, float size) => _props.Add(new DenProp(model, center + Rotate(new Vector2(x, z), yaw), yaw + turn, size));
@@ -173,6 +253,8 @@ public sealed class DenPlan
                 Put("den_bedroll", 3.7f, -1.2f, -1.4f, 0);
                 Put("crate", 3.5f, 1.7f, 0.3f, 0.55f);
                 Put("sack", 2.9f, 2.6f, random.Next(0, 6), 0.45f);
+                Put("hall_table_square", TableAt.X, TableAt.Y, 0, 0.45f);
+                Put("sack", -3.2f, -2.2f, 2, 0.4f);
                 break;
             case "den_room_b":
                 // La réserve : la mare et les piliers font partie de la salle.
@@ -215,6 +297,14 @@ public sealed class DenPlan
         }
 
         return from;
+    }
+
+    /// <summary>D'un point, voit-on l'autre ? Les murs cachent, les meubles non.</summary>
+    public bool Sees(Vector2 from, Vector2 to)
+    {
+        int steps = (int)MathF.Ceiling(Vector2.Distance(from, to) / 0.3f);
+        return Enumerable.Range(0, steps + 1).Select(i => Vector2.Lerp(from, to, i / (float)Math.Max(1, steps)))
+            .All(at => _floors.Any(f => Vector2.Distance(at, f.At) <= f.Radius + Skin) || _halls.Any(h => Distance(at, h.A, h.B) <= HallHalf + 0.4f));
     }
 
     /// <summary>La salle où se trouve ce point.</summary>

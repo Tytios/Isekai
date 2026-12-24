@@ -498,7 +498,13 @@ public partial class WorldController : Node3D
         }
         else if (!InHamlet && _offer is { } offer && inputEvent.IsActionPressed(InputActions.Interact))
         {
-            offer.Open();
+            // Une action qui se maintient se joue dans TickHold.
+            if (offer.Hold <= 0f)
+            {
+                _hold.Spend();
+                offer.Open();
+            }
+
             GetViewport().SetInputAsHandled();
         }
         else if (inputEvent.IsActionPressed(InputActions.Bag))
@@ -529,6 +535,11 @@ public partial class WorldController : Node3D
         else if (inputEvent.IsActionPressed(InputActions.Career))
         {
             OpenGuildCard();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (inputEvent.IsActionPressed(InputActions.Crouch) && CanCrouch)
+        {
+            Crouch(!_crouching);
             GetViewport().SetInputAsHandled();
         }
         else if (inputEvent.IsActionPressed(InputActions.Mount))
@@ -1077,6 +1088,12 @@ public partial class WorldController : Node3D
             RefreshFog(force: true);
         }
 
+        // « --crouch » : le héros est accroupi (essais de la discrétion, captures).
+        if (args.Contains("--crouch"))
+        {
+            Crouch(true);
+        }
+
         // « --parade=monstre,monstre… » : ces espèces, immobiles, alignées devant la caméra (contrôle des modèles).
         if (args.FirstOrDefault(a => a.StartsWith("--parade=", System.StringComparison.Ordinal)) is { } parade)
         {
@@ -1116,7 +1133,8 @@ public partial class WorldController : Node3D
         if (args.Contains("--fight") && args.FirstOrDefault(a => a.StartsWith("--near=", System.StringComparison.Ordinal)) is { } prey
             && _monsters.FirstOrDefault(m => m.Data.Id == prey["--near=".Length..]) is { } foe)
         {
-            Callable.From(() => TryEngage(heroHasInitiative: true, foe)).CallDeferred();
+            bool attacked = args.Contains("--attacked");
+            Callable.From(() => Clash(foe, first: !attacked)).CallDeferred();
         }
 
         // « --probe » : le jeu se contrôle lui-même puis se ferme (WorldController.Probes.cs).
@@ -1228,8 +1246,9 @@ public partial class WorldController : Node3D
     /// <param name="trigger">Le monstre au contact.</param>
     /// <param name="foes">Adversaires déjà connus (combat d'un groupe que le héros rejoint) ; sinon le déclencheur et sa meute.</param>
     /// <param name="preparation">Durée de la préparation, si elle est déjà entamée.</param>
+    /// <param name="fromShadow">Le héros frappe accroupi, sans avoir été vu : ses coups portent plus au premier tour.</param>
     /// <param name="training">Combat contre un mannequin : seul à seul, permis en lieu sûr, sans enjeu.</param>
-    private bool TryEngage(bool heroHasInitiative, WorldMonster trigger, bool training = false, List<WorldMonster>? foes = null, double? preparation = null)
+    private bool TryEngage(bool heroHasInitiative, WorldMonster trigger, bool training = false, List<WorldMonster>? foes = null, double? preparation = null, bool fromShadow = false)
     {
         if (IsGuest)
         {
@@ -1261,7 +1280,10 @@ public partial class WorldController : Node3D
         // Carte du combat : face à face dans la direction où se trouvait le monstre.
         int radius = Rules.ArenaRadius;
         HexDirection direction = CombatArenaGenerator.DirectionBetween(_heroCell, trigger.Cell);
-        (HexCoord heroStart, HexCoord monsterStart) = CombatArenaGenerator.StartCells(direction, _heroCell.DistanceTo(trigger.Cell), radius);
+        // Attaqué, on n'a pas le temps de prendre ses distances : une bête rapide est déjà là. Et qui frappe dans le dos y est.
+        bool closed = InDen || _map[_heroCell].Feature is HexFeature.Trees or HexFeature.Rock || _atmosphere.Darkness > 0.6f;
+        int? opening = training ? null : fromShadow ? 1 : heroHasInitiative ? null : CombatArenaGenerator.Opening(trigger.Data.ChaseSpeed, closed);
+        (HexCoord heroStart, HexCoord monsterStart) = CombatArenaGenerator.StartCells(direction, _heroCell.DistanceTo(trigger.Cell), radius, opening);
         List<HexCoord> monsterStarts = CombatArenaGenerator.GroupCells(monsterStart, heroStart, fighters.Count, radius);
         List<WorldParty> joining = training ? new List<WorldParty>() : JoiningParties();
         List<WorldParty> helpers = training ? new List<WorldParty>() : Helpers(fighters, joining);
@@ -1290,8 +1312,10 @@ public partial class WorldController : Node3D
             WeaponPower = Held.Sum(w => w.Power),
             SpellPower = HeroSpellPower,
             Mana = _magic.Mana,
-            CritChance = Held.Sum(w => w.CritChance),
+            // « --crit » : chaque coup est critique (captures).
+            CritChance = OS.GetCmdlineUserArgs().Contains("--crit") ? 100 : Held.Sum(w => w.CritChance),
             Armor = HeroStats.Armor,
+            FromShadow = fromShadow && heroHasInitiative,
         };
         // Aux poings, on laisse aussi ses fioles à la ceinture.
         hero.Cards.SetBelt(_fistFight ? Enumerable.Empty<CardDefinition>() : BeltCards(cardData));
@@ -1389,7 +1413,8 @@ public partial class WorldController : Node3D
         _combat.AnimationSpeed = Rules.AnimationSpeed;
         _combat.FastSpeed = Rules.FastSpeed;
         _combat.OutcomeDetails = finished => _fistFight ? "Une bagarre : ni butin, ni expérience. Mais on en parlera." : training ? "Combat d'entraînement : ni fatigue, ni expérience." : string.Join("\n", new[] { ApplyRewards(finished, hero), string.Join("\n", GrowMagic(hero.Mana ?? 0, casts)), ApplyCombatFatigue(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
-        List<HexCoord> startChoices = CombatArenaGenerator.StartChoices(arena, heroStart, monsterStarts, radius);
+        // Pris de court, on commence où l'on est.
+        List<HexCoord> startChoices = heroHasInitiative || training ? CombatArenaGenerator.StartChoices(arena, heroStart, monsterStarts, radius) : new List<HexCoord> { heroStart };
         _fightMusic = MusicPicker.Fighting(_progress.Level, fighters.Max(m => m.Level), fighters.Count, fighters.Any(m => m.Data.IsBoss || m.LevelBonus > 1));
         _combat.Begin(session, _arenaGrid!, Camera, Hud, views, cardData, startChoices);
         return true;

@@ -52,6 +52,17 @@ public partial class UnitVisualResource : Resource
     [Export]
     public float SprintPace { get; set; }
 
+    /// <summary>Allure et attente accroupies (facultatif).</summary>
+    [Export]
+    public string SneakAnimation { get; set; } = string.Empty;
+
+    [Export]
+    public string SneakIdleAnimation { get; set; } = string.Empty;
+
+    /// <summary>Même mesure que <see cref="WalkPace"/>, accroupi.</summary>
+    [Export]
+    public float SneakPace { get; set; }
+
     [Export]
     public string HitAnimation { get; set; } = string.Empty;
 

@@ -22,6 +22,6 @@ Cards = [ExtResource("r2"), ExtResource("r1"), ExtResource("r3")]
 Combos = [ExtResource("r7"), ExtResource("r8")]
 Power = 0
 SpellPower = 2
-CritChance = 0
+CritChance = 5
 BuyPrice = 500
 Look = ExtResource("r9")

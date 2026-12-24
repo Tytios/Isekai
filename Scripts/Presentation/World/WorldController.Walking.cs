@@ -58,6 +58,11 @@ public partial class WorldController
         _heroRoute.Clear();
         _heroRoute.AddRange(FindRoute(_heroView.GlobalPosition, destination, chased));
         _onArrival = onArrival;
+        if (chased is not null && _chased != chased)
+        {
+            _chargedFirst = !chased.Awareness.Alerted && Flat2(chased.View.GlobalPosition - _heroView.GlobalPosition).Length() < AttackReach;
+        }
+
         _chased = chased;
         _nextChaseAt = _time + 0.4;
         _stuckFor = 0;
