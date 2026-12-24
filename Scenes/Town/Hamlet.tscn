@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/Presentation/Town/HamletView.cs" id="script"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/tavern.glb" id="tavern.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/guild_hall.glb" id="guild_hall.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/belfry.glb" id="belfry.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/blacksmith.glb" id="blacksmith.glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/market.glb" id="market.glb"]
@@ -26,6 +27,11 @@ script = ExtResource("script")
 [node name="Buildings" type="Node3D" parent="."]
 
 [node name="Tavern" parent="Buildings" groups=["obstacle"] instance=ExtResource("tavern.glb")]
+position = Vector3(11.6, 0, -19.4)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(6.4, 6.4, 6.4)
+
+[node name="GuildHall" parent="Buildings" groups=["obstacle"] instance=ExtResource("guild_hall.glb")]
 position = Vector3(0, 0, -19.4)
 rotation_degrees = Vector3(0, 180, 0)
 scale = Vector3(7.6, 7.6, 7.6)
@@ -203,17 +209,17 @@ rotation_degrees = Vector3(0, 333, 0)
 scale = Vector3(13.79, 13.79, 13.79)
 
 [node name="Tree3" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("pine_a.glb")]
-position = Vector3(9, 0, -26)
+position = Vector3(6.2, 0, -27)
 rotation_degrees = Vector3(0, 14, 0)
 scale = Vector3(12.44, 12.44, 12.44)
 
 [node name="Tree4" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("pine_a.glb")]
-position = Vector3(14, 0, -20)
+position = Vector3(20.5, 0, -22.5)
 rotation_degrees = Vector3(0, 127, 0)
 scale = Vector3(12.86, 12.86, 12.86)
 
 [node name="Tree5" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("broadleaf_a.glb")]
-position = Vector3(22, 0, -17)
+position = Vector3(24.5, 0, -15.5)
 rotation_degrees = Vector3(0, 80, 0)
 scale = Vector3(9.28, 9.28, 9.28)
 
@@ -328,6 +334,9 @@ scale = Vector3(2.6, 2.6, 2.6)
 position = Vector3(-1.9, 0, -12.4)
 rotation_degrees = Vector3(0, 0, 0)
 
+[node name="tavern_door" type="Marker3D" parent="Places"]
+position = Vector3(11.6, 0, -14.3)
+
 [node name="hall_door" type="Marker3D" parent="Places"]
 position = Vector3(0, 0, -12.9)
 
@@ -373,11 +382,16 @@ rotation_degrees = Vector3(0, 0, 0)
 metadata/tab = 1
 metadata/prompt = "voir l'étal du marchand"
 
-[node name="InnDoor" type="Marker3D" parent="Interactions"]
+[node name="GuildDoor" type="Marker3D" parent="Interactions"]
 position = Vector3(0, 0, -13.4)
 rotation_degrees = Vector3(0, 0, 0)
 metadata/kind = "Enter"
 metadata/prompt = "entrer dans le hall de la guilde"
+
+[node name="TavernDoor" type="Marker3D" parent="Interactions"]
+position = Vector3(11.6, 0, -14.9)
+metadata/kind = "Enter"
+metadata/prompt = "entrer à la taverne"
 
 [node name="Workshop" type="Marker3D" parent="Interactions"]
 position = Vector3(-9.6, 0, -6.6)
@@ -457,3 +471,13 @@ metadata/kind = "Torch"
 position = Vector3(2.6, 0, -13.6)
 rotation_degrees = Vector3(0, 0, 0)
 metadata/kind = "Torch"
+
+[node name="Lamp13" type="Marker3D" parent="Lamps"]
+position = Vector3(9.4, 0, -15)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Torch"
+
+[node name="Lamp14" type="Marker3D" parent="Lamps"]
+position = Vector3(6.6, 0, -11.6)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Post"

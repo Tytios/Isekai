@@ -24,7 +24,7 @@ LabelHeight = 2.2
 script = ExtResource("3_schedule")
 FromHour = 0
 Activity = "tient le comptoir de la guilde"
-Place = "tavern"
+Place = "guild"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("4_line")

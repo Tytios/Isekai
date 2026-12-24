@@ -48,10 +48,15 @@ def candle(b, x, y, z, h=0.10):
 KITCHEN = (3.05, 4.15, 2.30)
 
 
-def shell():
+# Ce qui distingue une salle d'une autre : taille, poteaux des longs murs, fenêtres du nord, du sud et de l'est.
+HALL = dict(name="hall_shell", size=(HALF_X, HALF_Y), posts=(-5.0, 0.0, 5.0), side_posts=2.5, north=(-7.5, 7.5), south=(-7.5, -3.0, 3.0, 7.5), east=((4.3, 5.5), (-5.5, -4.3)), guild=True)
+TAVERN = dict(name="tavern_shell", size=(8.5, 6.5), posts=(-4.3, 0.0, 4.3), side_posts=2.3, north=(2.2,), south=(-6.4, 6.4), east=((3.4, 4.6), (-4.6, -3.4)), guild=False)
+
+
+def shell(room=HALL):
     rng = random.Random(4)
     b = Builder()
-    X, Y, H = HALF_X, HALF_Y, HEIGHT
+    (X, Y), H = room["size"], HEIGHT
     # Plancher : larges lames, coupées à des longueurs différentes.
     width = 0.5
     for i in range(int(2 * Y / width)):
@@ -85,13 +90,13 @@ def shell():
         box(b, x0, y0 - (0.02 if y0 > 0 else 0), 0.8, x1, y1 + (0.02 if y1 < 0 else 0), 0.9, "colombage")
         box(b, x0, y0, 3.3, x1, y1, 3.5, "colombage")
     box(b, -X, k0 - 0.14, 3.3, -X + s, k1 + 0.14, 3.5, "colombage")
-    posts = [-X + 0.12, -5.0, 0.0, 5.0, X - 0.12]
+    posts = [-X + 0.12, *room["posts"], X - 0.12]
     for x in posts:
         for y, d in ((Y, -1), (-Y, 1)):
             if x == 0.0 and y < 0:
                 continue
             box(b, x - 0.12, min(y, y + d * 0.16), 0, x + 0.12, max(y, y + d * 0.16), H, "colombage")
-    for y in (-2.5, 2.5):
+    for y in (-room["side_posts"], room["side_posts"]):
         for x, d in ((-X, 1), (X, -1)):
             box(b, min(x, x + d * 0.16), y - 0.12, 0, max(x, x + d * 0.16), y + 0.12, H, "colombage")
     # Charpente : grosses poutres en travers, jambes de force, solives et plafond de planches.
@@ -124,13 +129,12 @@ def shell():
                     w = (y1 - y0 - 0.3) / 2
                     a = y0 + 0.1 + i * (w + 0.1)
                     box(b, x0 + inner, a, z0, x1 + inner, a + w, z1, "vitre")
-    for x in (-7.5, 7.5):
+    for x in room["north"]:
         pane(x - 0.6, Y - 0.08, x + 0.6, Y)
+    for x in room["south"]:
         pane(x - 0.6, -Y, x + 0.6, -Y + 0.08)
-    for x in (-3.0, 3.0):
-        pane(x - 0.6, -Y, x + 0.6, -Y + 0.08)
-    pane(X - 0.08, 4.3, X, 5.5)
-    pane(X - 0.08, -5.5, X, -4.3)
+    for y0, y1 in room["east"]:
+        pane(X - 0.08, y0, X, y1)
     # Cheminée, sur le mur est.
     fx = X
     for y0, y1 in ((-1.7, -1.05), (1.05, 1.7)):
@@ -151,6 +155,10 @@ def shell():
     for d in (-1, 1):
         for a, c in (((0.08, 3.18), (0.42, 3.62)), ((0.42, 3.62), (0.40, 4.02)), ((0.42, 3.62), (0.74, 3.86)), ((0.24, 3.40), (0.18, 3.78))):
             decor.add_limb(b, Vector((fx - 1.1, d * a[0], a[1])), Vector((fx - 1.12, d * c[0], c[1])), 0.035, 0.012)
+    if not room["guild"]:
+        # Une taverne n'a qu'un paillasson.
+        box(b, -0.8, -Y + 0.35, 0.0, 0.8, -Y + 1.35, 0.018, "chaume")
+        return b.finish(room["name"])
     # Tapis usé de la porte au fond.
     box(b, -1.0, -6.6, 0.0, 1.0, 4.6, 0.016, "tapis")
     for x in (-0.92, 0.84):
@@ -672,7 +680,7 @@ def chandelier():
 
 
 MODELS = {
-    "hall_shell": shell, "hall_kitchen": kitchen, "hall_kitchen_leaf": kitchen_leaf, "hall_door": door_leaf, "hall_table_long": lambda: table(2, 2.6), "hall_table_short": lambda: table(5, 1.7),
+    "hall_shell": shell, "tavern_shell": lambda: shell(TAVERN), "hall_table_banquet": lambda: table(11, 2.9), "hall_kitchen": kitchen, "hall_kitchen_leaf": kitchen_leaf, "hall_door": door_leaf, "hall_table_long": lambda: table(2, 2.6), "hall_table_short": lambda: table(5, 1.7),
     "hall_table_round": lambda: round_table(6, 0.62, 4), "hall_table_square": lambda: square_table(7, 0.48, (0, 1, 2, 3)), "hall_table_corner": lambda: square_table(9, 0.36, (0,)),
     "hall_stool": stool, "hall_podium": podium, "hall_bar": bar,
     "hall_desk": desk, "hall_board": board, "hall_chandelier": chandelier, "mug": mug,

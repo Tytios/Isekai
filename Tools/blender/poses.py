@@ -242,13 +242,13 @@ def flat_feet(solver, basis, turns, aims, hips, raised={}):
         above[bone.name] = parent @ rest @ basis[bone.name].to_matrix() @ rest.inverted()
 
 
-def level_mug(solver, basis, weight, tilt):
+def level_mug(solver, basis, weight, tilt, aside=False):
     """Tourne le poing droit pour que la chope qu'il tient reste droite, que l'avant-bras monte ou descende.
 
     Dans la main au repos (bras en croix), la chope a son ouverture vers l'avant, −Y. tilt : degrés dont
-    elle penche vers le buveur. weight : de 0 (main libre) à 1.
+    elle penche vers le buveur (aside : vers sa gauche, pour verser). weight : de 0 (main libre) à 1.
     """
-    up = Vector((0, math.sin(math.radians(tilt)), math.cos(math.radians(tilt))))
+    up = Vector((math.sin(math.radians(tilt)), 0, math.cos(math.radians(tilt)))) if aside else Vector((0, math.sin(math.radians(tilt)), math.cos(math.radians(tilt))))
     above = {}
     for bone in solver.bones:
         name = bone.name
@@ -303,6 +303,12 @@ def _claps(start, end, count):
     return out
 
 
+def _rub(start, end, center, radius, turns, lean, nod, look):
+    """La main droite tourne au-dessus d'un objet posé à sa droite."""
+    n = turns * 6
+    return [(start + (end - start) * i / n, None, (center[0] + math.cos(i / 6 * math.tau) * radius, center[1] + math.sin(i / 6 * math.tau) * radius * .7, center[2]), lean, nod, look) for i in range(n + 1)]
+
+
 HOME = (None, None, 6, 6, 0)
 SEATED_CLIPS = {
     # ── Parler ──
@@ -336,6 +342,20 @@ SEATED_CLIPS = {
     # Il se balance avec la musique, la chope qui bat la mesure.
     "Sit_Sway": (6.4, [(0, *HOME)] + [(.10 + .80 * i / 8, None, (-.300, -.470, 1.360 + (.050 if i % 2 else 0)), 3, -7, 0, (11 if i % 2 else -11)) for i in range(9)] + [(1, *HOME)]),
     "Sit_Eat": (4.4, [(0, *HOME), (.12, (.110, -.530, 1.160), (-.080, -.560, 1.170), 15, 18, 0), (.22, (.110, -.530, 1.160), (-.060, -.550, 1.150), 16, 20, 0), (.34, (.110, -.520, 1.160), (-.050, -.290, 1.520), 12, 4, 0), (.42, (.110, -.520, 1.160), (-.060, -.340, 1.470), 11, 5, 0), (.54, (.110, -.530, 1.160), (-.060, -.550, 1.150), 16, 20, 0), (.66, (.110, -.520, 1.160), (-.050, -.290, 1.520), 12, 4, 0), (.78, None, (-.120, -.440, 1.300), 8, 2, 8), (1, *HOME)]),
+    # ── Avec ses affaires, posées à sa droite ──
+    # Les dés secoués près de l'oreille, jetés au milieu de la table (à 0,56), puis on se penche pour voir.
+    "Sit_Dice": (4.0, [(0, *HOME), (.10, None, (-.270, -.600, 1.180), 10, 12, -14), (.20, None, (-.300, -.400, 1.560), 2, -4, -10)]
+                 + [(.20 + .024 * i, None, (-.300 + .012 * (i % 2), -.400, 1.560 + (.070 if i % 2 else 0)), 2, -5, -8) for i in range(1, 12)]
+                 + [(.53, None, (-.240, -.480, 1.420), 8, 2, -4), (.57, None, (-.130, -.700, 1.260), 17, 10, 0), (.66, None, (-.180, -.640, 1.230), 20, 12, 0), (.84, None, None, 18, 12, 0), (1, *HOME)]),
+    # Le doigt suit la ligne, revient, puis tourne la page.
+    "Sit_Read": (8.0, [(0, *HOME), (.08, None, (-.400, -.600, 1.170), 12, 16, -24)]
+                 + [step for k in range(3) for step in ((.10 + k * .24, None, (-.400, -.620 + .022 * k, 1.165), 12, 17, -26), (.30 + k * .24, None, (-.250, -.620 + .022 * k, 1.165), 12, 17, -18))]
+                 + [(.84, None, (-.240, -.600, 1.170), 12, 16, -18), (.88, None, (-.320, -.580, 1.270), 11, 14, -22), (.92, None, (-.410, -.600, 1.180), 12, 15, -24), (1, *HOME)]),
+    # Une pièce, puis une autre, empilées devant soi.
+    "Sit_Count": (5.6, [(0, *HOME)] + [step for k in range(4) for step in ((.07 + k * .215, None, (-.340, -.620, 1.180), 10, 14, -22), (.12 + k * .215, None, (-.200, -.560, 1.260), 9, 13, -10), (.18 + k * .215, None, (-.040, -.600, 1.170), 10, 16, 0), (.22 + k * .215, None, (-.180, -.570, 1.250), 9, 13, -8))] + [(1, *HOME)]),
+    # Le chiffon tourne sur le casque ; un coup d'œil au reflet.
+    "Sit_Polish": (5.0, [(0, *HOME)] + _rub(.10, .62, (-.350, -.620, 1.440), .060, 4, 11, 13, -22) + [(.70, None, (-.330, -.500, 1.360), 14, 10, -24), (.82, None, (-.330, -.500, 1.360), 14, 6, -20), (1, *HOME)]),
+    "Sit_Pour": (3.6, [(0, *HOME), (.14, None, (-.300, -.620, 1.240), 9, 8, -6), (.30, None, (-.300, -.600, 1.440), 8, 6, -4), (.42, None, (-.290, -.640, 1.480), 10, 10, -2), (.66, None, (-.290, -.640, 1.490), 10, 10, -2), (.76, None, (-.300, -.600, 1.420), 8, 6, -4), (.90, None, (-.300, -.620, 1.240), 8, 8, -6), (1, *HOME)]),
     "Sit_Idle": (9, [(0, None, None, 6, 6, 0), (.22, None, None, 7, 5, 26), (.40, None, None, 6, 4, 22), (.55, None, None, 8, 8, -24), (.74, None, None, 7, 4, -18), (.88, None, None, 6, 7, 0), (1, None, None, 6, 6, 0)]),
     "Sit_Drink": (3.4, [(0, None, None, 6, 6, 0), (.26, None, (-.130, -.300, 1.500), 2, 0, 0), (.36, None, (-.105, -.270, 1.560), -5, -16, 0), (.62, None, (-.100, -.265, 1.590), -8, -22, 0), (.74, None, (-.150, -.340, 1.480), 0, 0, 0), (1, None, None, 6, 6, 0)]),
     "Sit_Laugh": (2.8, [(0, None, None, 6, 6, 0), (.16, (.230, -.420, 1.220), None, -9, -18, 8), (.26, None, None, -4, -10, 6), (.36, (.230, -.420, 1.200), None, -10, -20, -6), (.46, None, None, -4, -10, -8), (.58, (.230, -.430, 1.170), None, -8, -14, 4), (.68, None, None, 2, -2, 4), (1, None, None, 6, 6, 0)]),
@@ -352,6 +372,9 @@ SEATED_CLIPS = {
 LEVEL_MUG = {
     "Sit_Drink": [(0, 0, 0), (.08, 1, 0), (.24, 1, 8), (.36, 1, 42), (.62, 1, 72), (.76, 1, 6), (.92, 1, 0), (1, 0, 0)],
     "Sit_Cheers": [(0, 0, 0), (.06, 1, 0), (.42, 1, 0), (.54, 1, 42), (.74, 1, 74), (.84, 1, 6), (.94, 1, 0), (1, 0, 0)],
+    "Sit_Eat": [(0, 0, 0), (.08, 1, 0), (.94, 1, 0), (1, 0, 0)],
+    "Sit_Polish": [(0, 0, 0), (.08, 1, 0), (.92, 1, 0), (1, 0, 0)],
+    "Sit_Pour": [(0, 0, 0), (.10, 1, 0), (.28, 1, 0), (.42, 1, 100), (.66, 1, 108), (.76, 1, 0), (.92, 1, 0), (1, 0, 0)],
     "Sit_Pound": [(0, 0, 0), (.12, 1, 0), (.88, 1, 0), (1, 0, 0)],
     "Sit_Toast": [(0, 0, 0), (.10, 1, 0), (.90, 1, 0), (1, 0, 0)],
     "Sit_Sway": [(0, 0, 0), (.06, 1, 0), (.94, 1, 0), (1, 0, 0)],
@@ -360,7 +383,8 @@ LEVEL_MUG = {
 
 # Au comptoir, sur un tabouret de 80 cm : mêmes gestes, tout est plus haut, les pieds sur le barreau.
 STOOL_LIFT = .52
-STOOL_CLIPS = ("Sit_Idle", "Sit_Drink", "Sit_Talk", "Sit_Talk_B", "Sit_Nod", "Sit_Laugh", "Sit_Shrug", "Sit_Clap", "Sit_Cheers")
+STOOL_CLIPS = ("Sit_Idle", "Sit_Drink", "Sit_Talk", "Sit_Talk_B", "Sit_Nod", "Sit_Laugh", "Sit_Shrug", "Sit_Clap", "Sit_Cheers", "Sit_Listen", "Sit_No", "Sit_Wave", "Sit_Pound", "Sit_Sway", "Sit_Toast",
+               "Sit_Laugh_C", "Sit_Pour", "Sit_Read", "Sit_Count", "Sit_Polish", "Sit_Dice", "Sit_Whisper")
 
 
 def seated_variants():
@@ -436,7 +460,7 @@ def add_seated(armature, actions):
             for (t0, w0, tilt0), (t1, w1, tilt1) in zip(level, level[1:]):
                 if t0 <= t <= t1:
                     k = (t - t0) / (t1 - t0)
-                    level_mug(solver, basis, w0 + (w1 - w0) * k, tilt0 + (tilt1 - tilt0) * k)
+                    level_mug(solver, basis, w0 + (w1 - w0) * k, tilt0 + (tilt1 - tilt0) * k, aside=name.endswith("_Pour"))
                     break
             for bone in armature.pose.bones:
                 bone.rotation_mode = "QUATERNION"
@@ -459,6 +483,7 @@ def add_seated(armature, actions):
 
 TRAY = (.270, -.330, 1.415)  # la paume gauche sous le plateau
 REST_R = (-.335, -.075, 1.170)
+REST_L = (.335, -.075, 1.170)
 _mug = (.075, -.300, 1.420)
 
 
@@ -486,6 +511,17 @@ SERVICE_CLIPS = {
     "Lute_Bow": (3.0, [(0, (.440, -.250, 1.600), (-.170, -.255, 1.330), 1, 4, 0), (.18, (.440, -.250, 1.600), (-.480, -.300, 1.560), -2, -6, 0), (.42, (.440, -.250, 1.600), (-.520, -.120, 1.180), 30, 16, 0), (.60, (.440, -.250, 1.600), (-.520, -.110, 1.180), 31, 16, 0), (.82, (.440, -.250, 1.600), (-.260, -.250, 1.330), 0, -5, 0), (1, (.440, -.250, 1.600), (-.170, -.255, 1.330), 1, 4, 0)]),
     # Il chante : la tête haute, le corps qui suit.
     "Lute_Sing": (5, [(i / 40, (_lute_l[0] - .040 * math.sin(i / 40 * math.tau * 2), _lute_l[1], _lute_l[2] - .016 * math.sin(i / 40 * math.tau * 2)), (_lute_r[0], _lute_r[1] - .004, _lute_r[2] + .036 * (1 if i % 2 else -1) * (0 if i in (0, 40) else 1)), -2 + 4 * math.sin(i / 40 * math.tau), -13 + 5 * math.sin(i / 40 * math.tau * 5), 26 * math.sin(i / 40 * math.tau)) for i in range(41)]),
+    # ── Bagarre de taverne ──
+    "Brawl_Shove": (1.2, [(0, REST_L, REST_R, 0, 2, 0), (.28, (.180, -.260, 1.540), (-.180, -.270, 1.550), -6, 0, 0), (.44, (.150, -.640, 1.580), (-.150, -.650, 1.590), 16, -4, 0), (.60, (.160, -.600, 1.560), (-.160, -.610, 1.560), 14, -2, 0), (1, REST_L, REST_R, 0, 2, 0)]),
+    # Le poing brandi, le menton en avant.
+    "Brawl_Shout": (2.4, [(0, REST_L, REST_R, 0, 2, 0), (.14, (.380, -.200, 1.240), (-.340, -.420, 1.700), 8, -8, 0)] + [(.14 + .07 * i, (.380, -.200, 1.240), (-.340 + (.05 if i % 2 else 0), -.440, 1.700 + (.13 if i % 2 else 0)), 10, -8 + (5 if i % 2 else 0), 0) for i in range(1, 9)] + [(1, REST_L, REST_R, 0, 2, 0)]),
+    # « Bon, bon… » : les deux paumes ouvertes, la tête basse.
+    "Brawl_Calm": (2.6, [(0, REST_L, REST_R, 0, 2, 0), (.24, (.340, -.420, 1.480), (-.340, -.420, 1.480), -3, 6, 0), (.45, (.350, -.430, 1.440), (-.350, -.430, 1.440), 0, 14, -10), (.66, (.350, -.430, 1.470), (-.350, -.430, 1.470), -2, 10, 8), (1, REST_L, REST_R, 0, 2, 0)]),
+    "Brawl_Shake": (2.8, [(0, REST_L, REST_R, 0, 2, 0), (.20, REST_L, (-.060, -.560, 1.520), 7, 2, 0)] + [(.20 + .09 * i, REST_L, (-.060, -.570, 1.520 + (.100 if i % 2 else -.02)), 7, 3 + (4 if i % 2 else 0), 0) for i in range(1, 7)] + [(1, REST_L, REST_R, 0, 2, 0)]),
+    # Celui qui sépare : les bras grands ouverts entre les deux.
+    "Brawl_Part": (3.0, [(0, REST_L, REST_R, 0, 2, 0), (.16, (.640, -.140, 1.640), (-.640, -.140, 1.640), 3, -6, 0), (.36, (.650, -.140, 1.660), (-.650, -.140, 1.660), 4, -8, 34), (.60, (.650, -.140, 1.650), (-.650, -.140, 1.650), 4, -8, -34), (.80, (.620, -.160, 1.600), (-.620, -.160, 1.600), 2, -4, 0), (1, REST_L, REST_R, 0, 2, 0)]),
+    # « Tournée générale ! » : le bras levé, la main qui balaie la salle.
+    "Brawl_Round": (3.2, [(0, REST_L, REST_R, 0, 2, 0), (.16, (.300, -.200, 1.240), (-.260, -.260, 2.180), -5, -14, 0), (.36, (.300, -.200, 1.240), (-.520, -.200, 2.060), -5, -14, -26), (.56, (.300, -.200, 1.240), (-.120, -.300, 2.160), -5, -14, 26), (.74, (.300, -.200, 1.240), (-.280, -.260, 2.180), -5, -14, 0), (1, REST_L, REST_R, 0, 2, 0)]),
     "Lute_Play": (4, [(i / 32, (_lute_l[0] - .030 * math.sin(i / 32 * math.tau), _lute_l[1], _lute_l[2] - .012 * math.sin(i / 32 * math.tau)), (_lute_r[0], _lute_r[1] - .004, _lute_r[2] + .032 * (1 if i % 2 else -1) * (0 if i == 32 else 1)), 3 + 2 * math.sin(i / 32 * math.tau * 2), 8 + 5 * math.sin(i / 32 * math.tau * 4), 12 * math.sin(i / 32 * math.tau)) for i in range(33)]),
 }
 

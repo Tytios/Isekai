@@ -92,18 +92,21 @@ public partial class WorldController
         {
             at = terms.Place switch
             {
+                ReturnPlace.Inn when _tavern is not null => _hamlet.PlacePosition("tavern_door", 0),
                 ReturnPlace.Inn or ReturnPlace.Guild => _hamlet.PlacePosition("hall_door", 0),
                 _ => _hamlet.PlacePosition("market", 0),
             };
         }
 
+        // Déjà dans une salle : on en sort avant d'être porté ailleurs.
+        LeaveRoom();
         _heroView.SnapTo(at);
         CameraRig.SnapTo(at);
         _engageAllowedAt = _time + (EngageCooldown * 2f);
         RefreshFog(force: true);
         if (terms.Place is ReturnPlace.Inn or ReturnPlace.Guild)
         {
-            EnterHall();
+            EnterRoom(terms.Place == ReturnPlace.Inn ? _tavern ?? _hall : _hall);
         }
 
         RefreshExplorationHud();

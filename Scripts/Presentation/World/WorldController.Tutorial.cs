@@ -224,8 +224,8 @@ public partial class WorldController
             TutorialStep.Gather => "Cueille l'herbe vitale, à droite de la cour",
             TutorialStep.Dress => $"Ouvre ton sac ({InputActions.KeyOf(InputActions.Bag)}) : porte la ceinture, puis accroches-y le bandage ou le cataplasme",
             TutorialStep.Graduate => $"{InstructorName} a quelque chose pour toi",
-            _ when InHall && _guild.ActiveQuests.Any(q => _guild.IsUnsigned(q.Id)) => $"Fais valider ton papier au comptoir, à droite du tableau ({InputActions.KeyOf(InputActions.Interact)})",
-            _ when InHall && _guild.RankPoints == 0 && !_guild.ActiveQuests.Any() => $"Va au tableau, au fond de la salle, et arrache ta première quête ({InputActions.KeyOf(InputActions.Interact)})",
+            _ when InGuild && _guild.ActiveQuests.Any(q => _guild.IsUnsigned(q.Id)) => $"Fais valider ton papier au comptoir, à droite du tableau ({InputActions.KeyOf(InputActions.Interact)})",
+            _ when InGuild && _guild.RankPoints == 0 && !_guild.ActiveQuests.Any() => $"Va au tableau, au fond de la salle, et arrache ta première quête ({InputActions.KeyOf(InputActions.Interact)})",
             _ => string.Empty,
         };
         if (_tutorial.Step == TutorialStep.Gather && _gathered.Remove(HexCoord.Zero))

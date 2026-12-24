@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TavernResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/TavernResource.cs" id="TavernResource_cs"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Tavern.tscn" id="Tavern_tscn"]
+[ext_resource type="AudioStream" path="res://Assets/Music/tavern.ogg" id="tavern_ogg"]
+[ext_resource type="AudioStream" path="res://Assets/Music/tavern_feast.ogg" id="tavern_feast_ogg"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysan.tres" id="paysan_tres"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysanne.tres" id="paysanne_tres"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/bucheron.tres" id="bucheron_tres"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/fileuse.tres" id="fileuse_tres"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/ancien.tres" id="ancien_tres"]
+
+[resource]
+script = ExtResource("TavernResource_cs")
+Name = "Le Chaudron Bavard"
+Room = ExtResource("Tavern_tscn")
+DecorSeed = 7
+Repertoire = Array[AudioStream]([ExtResource("tavern_ogg"), ExtResource("tavern_feast_ogg")])
+Locals = [ExtResource("paysan_tres"), ExtResource("paysanne_tres"), ExtResource("bucheron_tres"), ExtResource("fileuse_tres"), ExtResource("ancien_tres")]

@@ -35,6 +35,7 @@ public static class VillagePlan
         (new(6f, -3f), new(18f, 0f), 1.1f),
         (new(-4f, -11f), new(-9f, -15f), 1.6f),
         (new(5f, -8f), new(11f, -9f), 1.6f),
+        (new(5f, -9f), new(11.6f, -14.6f), 1.5f),
         (new(-5f, -8f), new(-11f, -8f), 2.2f),
     };
 

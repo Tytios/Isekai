@@ -17,9 +17,6 @@ public partial class HallCrowd
     /// <summary>Temps minimal entre deux éclats de rire sonores, toutes tables confondues.</summary>
     private const double LaughEvery = 4.5;
 
-    /// <summary>Gestes qui se font chope en main.</summary>
-    private static readonly HashSet<TalkMove> WithMug = new() { TalkMove.Drink, TalkMove.Cheers, TalkMove.Raise, TalkMove.Pound, TalkMove.Sway };
-
     /// <summary>Animation de chaque geste : sur un banc, puis sur un tabouret.</summary>
     private static readonly Dictionary<TalkMove, (string Bench, string Stool)> Clips = new()
     {
@@ -27,22 +24,29 @@ public partial class HallCrowd
         [TalkMove.Explain] = ("Sit_Talk_B", "Stool_Talk_B"),
         [TalkMove.Tell] = ("Sit_Tell", "Stool_Talk_B"),
         [TalkMove.Insist] = ("Sit_Point", "Stool_Talk"),
-        [TalkMove.Whisper] = ("Sit_Whisper", "Stool_Talk"),
-        [TalkMove.Listen] = ("Sit_Listen", "Stool_Nod"),
+        [TalkMove.Whisper] = ("Sit_Whisper", "Stool_Whisper"),
+        [TalkMove.Listen] = ("Sit_Listen", "Stool_Listen"),
         [TalkMove.Nod] = ("Sit_Nod", "Stool_Nod"),
-        [TalkMove.Refuse] = ("Sit_No", "Stool_Shrug"),
+        [TalkMove.Refuse] = ("Sit_No", "Stool_No"),
         [TalkMove.Shrug] = ("Sit_Shrug", "Stool_Shrug"),
         [TalkMove.Laugh] = ("Sit_Laugh", "Stool_Laugh"),
         [TalkMove.LaughSlap] = ("Sit_Laugh_B", "Stool_Laugh"),
-        [TalkMove.LaughBack] = ("Sit_Laugh_C", "Stool_Laugh"),
+        [TalkMove.LaughBack] = ("Sit_Laugh_C", "Stool_Laugh_C"),
         [TalkMove.Cheers] = ("Sit_Cheers", "Stool_Cheers"),
-        [TalkMove.Raise] = ("Sit_Toast", "Stool_Drink"),
-        [TalkMove.Pound] = ("Sit_Pound", "Stool_Nod"),
+        [TalkMove.Raise] = ("Sit_Toast", "Stool_Toast"),
+        [TalkMove.Pound] = ("Sit_Pound", "Stool_Pound"),
         [TalkMove.Drink] = ("Sit_Drink", "Stool_Drink"),
         [TalkMove.Eat] = ("Sit_Eat", "Stool_Nod"),
-        [TalkMove.Sway] = ("Sit_Sway", "Stool_Nod"),
+        [TalkMove.Sway] = ("Sit_Sway", "Stool_Sway"),
         [TalkMove.Clap] = ("Sit_Clap", "Stool_Clap"),
-        [TalkMove.Call] = ("Sit_Wave", "Stool_Talk"),
+        [TalkMove.Call] = ("Sit_Wave", "Stool_Wave"),
+        [TalkMove.RollDice] = ("Sit_Dice", "Stool_Dice"),
+        [TalkMove.Read] = ("Sit_Read", "Stool_Read"),
+        [TalkMove.CountCoins] = ("Sit_Count", "Stool_Count"),
+        [TalkMove.Polish] = ("Sit_Polish", "Stool_Polish"),
+        [TalkMove.Pour] = ("Sit_Pour", "Stool_Pour"),
+        // Boire dans un gobelet : le même geste, avec un autre objet en main.
+        [TalkMove.Sip] = ("Sit_Drink", "Stool_Drink"),
     };
 
     /// <summary>Une conversation : une table, ou des voisins de tabouret.</summary>
@@ -80,6 +84,52 @@ public partial class HallCrowd
     /// </summary>
     public (TalkKind Kind, double FreezeAt)? Forced { get; set; }
 
+    /// <summary>Outil de développement : un seul geste, fait par tous, et l'instant où figer l'image.</summary>
+    public (TalkMove Move, double FreezeAt)? Shown { get; set; }
+
+    /// <summary>
+    /// Donne à chacun de quoi faire ce geste (assiette, bouteille, livre…) et le lui fait faire.
+    /// </summary>
+    /// <returns>Combien l'ont fait, et combien ont en main un objet qui y répond.</returns>
+    public (int Doing, int Holding) Demonstrate(TalkMove move)
+    {
+        List<Patron> doing = _patrons.Where(p => p.Seated && !p.Going && p.Kind == SeatKind.Table && p.Posture != "Sit_Doze").ToList();
+        foreach (Patron patron in doing)
+        {
+            PutBack(patron);
+            Dish dish = move switch
+            {
+                TalkMove.Eat => patron.Index % 2 == 0 ? Dish.Stew : Dish.Meal,
+                TalkMove.Pour or TalkMove.Sip => Dish.Bottle,
+                _ => Dish.Mug,
+            };
+            PutDish(patron.TableIndex, patron.Index, dish, quiet: true);
+            PutAside(patron, move switch
+            {
+                TalkMove.RollDice => Belonging.Dice,
+                TalkMove.Read => Belonging.Book,
+                TalkMove.CountCoins => Belonging.Purse,
+                TalkMove.Polish => Belonging.Helmet,
+                _ => Belonging.None,
+            });
+            Act(patron, move, null);
+        }
+
+        return (doing.Count, doing.Count(p => p.View.IsHolding));
+    }
+
+    /// <summary>
+    /// Ceux dont le geste ne va pas avec ce qu'ils ont devant eux : jouer sans dés, boire sans chope… Une chope vidée pendant qu'on la tient ne compte pas (sondes).
+    /// </summary>
+    public IEnumerable<string> Mismatches()
+        => _patrons.Where(p => p.Seated && !p.View.IsHolding && p.Doing is { } move && p.BusyUntil > _talkTime && !TableTalk.Suits(GuestOf(p), move, DiceAt(p) is not null))
+            .Select(p => $"{p.Doing} avec {p.Thing}, table {p.TableIndex}");
+
+    /// <summary>Quelqu'un d'assis et ce qui est posé devant lui.</summary>
+    private TalkGuest GuestOf(Patron p) => new(p.Id, MugOf(p) is not null, HasFood(p), On(p, "Bottle") is not null, p.Thing);
+
+    private Node3D? DiceAt(Patron patron) => _patrons.FirstOrDefault(p => p.TableIndex == patron.TableIndex && p.Thing == Belonging.Dice)?.Aside;
+
     /// <summary>Durée réelle de l'animation d'un geste, pour vérifier qu'elle suit la simulation.</summary>
     public float ClipSeconds(TalkMove move) => _patrons.FirstOrDefault()?.View.ActionLength(Clips[move].Bench) ?? 0f;
 
@@ -87,9 +137,25 @@ public partial class HallCrowd
     {
         // Les images lentes du chargement ne font pas sauter le début d'une scène.
         _talkTime += Math.Min(delta, 0.1);
+        BrawlFrame();
         if (Forced is { } forced && _talkTime >= 2 + forced.FreezeAt)
         {
             Engine.TimeScale = 0;
+        }
+
+        if (Shown is { } shown)
+        {
+            if (_talkTime >= 2 + shown.FreezeAt)
+            {
+                Engine.TimeScale = 0;
+            }
+            else if (_talkTime >= 2 && ScenesPlayed.Count == 0)
+            {
+                ScenesPlayed[TalkKind.Quiet] = 1;
+                Demonstrate(shown.Move);
+            }
+
+            return;
         }
 
         foreach (IGrouping<int, Patron> table in _patrons.Where(p => p.Seated && !p.Going && p.Posture != "Sit_Doze").GroupBy(CircleOf).ToList())
@@ -126,7 +192,7 @@ public partial class HallCrowd
         if (circle.Scene is not { } scene || _talkTime >= circle.StartedAt + scene.Seconds)
         {
             Patron first = patrons[0];
-            List<TalkGuest> guests = patrons.Select(p => new TalkGuest(p.Id, MugOf(p) is not null, HasFood(p))).ToList();
+            List<TalkGuest> guests = patrons.Select(GuestOf).ToList();
             scene = Plan(circle.Talk, guests, first);
             circle.Scene = scene;
             circle.StartedAt = _talkTime;
@@ -158,7 +224,12 @@ public partial class HallCrowd
             PutDish(patron.TableIndex, patron.Index, Dish.Mug, quiet: true);
         }
 
-        guests = guests.Select(g => g with { HasMug = true }).ToList();
+        if (forced.Kind == TalkKind.Dice)
+        {
+            PutAside(first, Belonging.Dice);
+        }
+
+        guests = guests.Select(g => new TalkGuest(g.Id, HasMug: true, Aside: g.Id == first.Id && forced.Kind == TalkKind.Dice ? Belonging.Dice : g.Aside)).ToList();
         for (int i = 0; scene.Kind != forced.Kind && i < 60; i++)
         {
             scene = talk.Next(guests, _hall.Bard.IsPlaying, first.Sombre);
@@ -169,6 +240,24 @@ public partial class HallCrowd
 
     /// <summary>A-t-il de quoi boire ?</summary>
     private Node3D? MugOf(Patron patron) => _dishes.TryGetValue((patron.TableIndex, patron.Index), out var d) && d is { Dish: Dish.Mug, Empty: false } ? d.Node : null;
+
+    /// <summary>Un des deux objets de sa bouteille : elle-même (« Bottle ») ou le gobelet (« Goblet »).</summary>
+    private Node3D? On(Patron patron, string part)
+        => _dishes.TryGetValue((patron.TableIndex, patron.Index), out var d) && d is { Dish: Dish.Bottle, Empty: false } ? d.Node.GetNodeOrNull<Node3D>(part) : null;
+
+    /// <summary>
+    /// L'objet que ce geste demande en main, et celui de la table qu'il remplace le temps du geste.
+    /// Un couvert ou un chiffon ne vient pas de la table : rien à cacher.
+    /// </summary>
+    private (string Held, Node3D? From)? ToolFor(Patron patron, TalkMove move) => move switch
+    {
+        TalkMove.Drink or TalkMove.Cheers or TalkMove.Pound or TalkMove.Sway or TalkMove.Raise when MugOf(patron) is { } mug => ("mug", mug),
+        TalkMove.Raise or TalkMove.Sip when On(patron, "Goblet") is { } goblet => ("goblet", goblet),
+        TalkMove.Pour when On(patron, "Bottle") is { } bottle => ("bottle", bottle),
+        TalkMove.Eat => (_dishes.TryGetValue((patron.TableIndex, patron.Index), out var food) && food.Dish == Dish.Stew ? "spoon" : "drumstick", null),
+        TalkMove.Polish => ("rag", null),
+        _ => null,
+    };
 
     private bool HasFood(Patron patron) => _dishes.TryGetValue((patron.TableIndex, patron.Index), out var d) && d is { Dish: Dish.Stew or Dish.Meal, Empty: false };
 
@@ -181,36 +270,95 @@ public partial class HallCrowd
         }
 
         PutBack(patron);
+        if (!TableTalk.Suits(GuestOf(patron), move, DiceAt(patron) is not null))
+        {
+            // Sa chope a été vidée, ou les dés repartis, depuis que la scène a été imaginée : il écoute, les mains vides.
+            move = TalkMove.Listen;
+        }
+
+        patron.Doing = move;
         int gesture = ++patron.Gestures;
         bool stool = patron.Kind == SeatKind.Stool;
         string clip = stool ? Clips[move].Stool : Clips[move].Bench;
         patron.View.Gaze = toward;
         patron.BusyUntil = _talkTime + TableTalk.Seconds[move];
-        if (WithMug.Contains(move) && clip != "Stool_Nod" && MugOf(patron) is { } mug)
+        if (ToolFor(patron, move) is { } tool)
         {
-            mug.Visible = false;
-            patron.Holding = true;
-            patron.View.Hold(_hall.Mug);
+            patron.Holding = tool.Held == "mug";
+            patron.Lifted = tool.From;
+            if (tool.From is not null)
+            {
+                tool.From.Visible = false;
+            }
+
+            patron.View.Hold(_hall.Ware.Held.GetValueOrDefault(tool.Held));
+        }
+        else if (move == TalkMove.RollDice)
+        {
+            Roll(patron);
         }
 
         Sound(patron, move, gesture);
         await patron.View.PlayAction(clip, 0.96f);
         if (IsInstanceValid(patron.View) && patron.Gestures == gesture)
         {
+            patron.Doing = null;
             PutBack(patron);
         }
     }
 
-    /// <summary>Repose la chope (pleine, ou vidée entre-temps).</summary>
+    /// <summary>
+    /// Les dés passent dans le poing de celui qui joue, puis roulent devant lui, au milieu de la table.
+    /// Les instants sont ceux de l'animation (<c>poses.py</c>, « Sit_Dice »).
+    /// </summary>
+    private void Roll(Patron patron)
+    {
+        if (DiceAt(patron) is not { } dice)
+        {
+            return;
+        }
+
+        double length = TableTalk.Seconds[TalkMove.RollDice];
+        HallTable table = _hall.Seating[patron.TableIndex];
+        Vector3 before = table.DishAt(patron.Index);
+        Vector3 forward = (patron.Table - patron.Seat) with { Y = 0f };
+        Later(0.10 * length, () => Show(false));
+        Later(0.57 * length, () =>
+        {
+            Show(true);
+            if (IsInstanceValid(dice))
+            {
+                dice.GlobalPosition = before + (forward.Normalized() * 0.24f) + (forward.Normalized().Cross(Vector3.Up) * 0.13f);
+                dice.Rotation = new Vector3(0f, _random.Next(0, 628) / 100f, 0f);
+                Game.Instance.Audio.PlayAt(Sfx.MugDown, before, -7f, 2.1f);
+            }
+        });
+
+        void Show(bool visible)
+        {
+            if (IsInstanceValid(dice))
+            {
+                dice.Visible = visible;
+            }
+        }
+    }
+
+    /// <summary>Repose ce qu'il a en main (la chope : pleine, ou vidée entre-temps).</summary>
     private void PutBack(Patron patron)
     {
+        patron.View.Hold(null);
+        if (patron.Lifted is { } lifted && IsInstanceValid(lifted))
+        {
+            lifted.Visible = true;
+        }
+
+        patron.Lifted = null;
         if (!patron.Holding)
         {
             return;
         }
 
         patron.Holding = false;
-        patron.View.Hold(null);
         if (_dishes.TryGetValue((patron.TableIndex, patron.Index), out var dish))
         {
             dish.Node.Visible = true;
@@ -242,8 +390,19 @@ public partial class HallCrowd
                 Hit(0.27, Sfx.MugDown, 6f, 0.75f);
                 Hit(0.55, Sfx.MugDown, 7f, 0.72f);
                 break;
-            case TalkMove.Drink:
+            case TalkMove.Drink or TalkMove.Sip:
                 Hit(0.92, Sfx.MugDown, -7f, 1.05f);
+                break;
+            case TalkMove.Pour:
+                Hit(0.40, Sfx.Drink, -12f, 1.3f);
+                Hit(0.90, Sfx.MugDown, -9f, 1.2f);
+                break;
+            case TalkMove.CountCoins:
+                foreach (double coin in new[] { 0.25, 0.465, 0.68, 0.895 })
+                {
+                    Hit(coin, Sfx.Coins, -16f, 1.35f);
+                }
+
                 break;
             case TalkMove.Insist:
                 Hit(0.54, Sfx.MugDown, -4f, 1.3f);

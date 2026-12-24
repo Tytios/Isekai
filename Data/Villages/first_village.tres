@@ -47,6 +47,11 @@
 [ext_resource type="Resource" path="res://Data/Training/long_breath.tres" id="13_breath"]
 [ext_resource type="Resource" path="res://Data/Training/reserve.tres" id="14_reserve"]
 [ext_resource type="Resource" path="res://Data/Villagers/marthe.tres" id="15_marthe"]
+[ext_resource type="Resource" path="res://Data/Villagers/hedda.tres" id="v_hedda"]
+[ext_resource type="Resource" path="res://Data/Villagers/runa.tres" id="v_runa"]
+[ext_resource type="Resource" path="res://Data/Villagers/solveig.tres" id="v_solveig"]
+[ext_resource type="Resource" path="res://Data/Villagers/isaure.tres" id="v_isaure"]
+[ext_resource type="Resource" path="res://Data/Taverns/first_village_tavern.tres" id="tavern"]
 [ext_resource type="Resource" path="res://Data/Villagers/odric.tres" id="16_odric"]
 [ext_resource type="Resource" path="res://Data/Villagers/elwen.tres" id="17_elwen"]
 [ext_resource type="Resource" path="res://Data/Items/bandage.tres" id="s_bandage"]
@@ -94,4 +99,5 @@ Stock = [ExtResource("6_ration"), ExtResource("7_potion"), ExtResource("8_kit"),
 WeaponStock = [ExtResource("s_sword"), ExtResource("9_bow"), ExtResource("10_shield"), ExtResource("n_hunter_dagger"), ExtResource("n_battle_axe"), ExtResource("n_apprentice_staff"), ExtResource("n_left_dagger"), ExtResource("n_grimoire")]
 Trainings = [ExtResource("13_breath"), ExtResource("14_reserve")]
 Counter = ExtResource("counter_talk")
-Villagers = [ExtResource("15_marthe"), ExtResource("16_odric"), ExtResource("17_elwen"), ExtResource("corvin"), ExtResource("v_lysette"), ExtResource("v_bram"), ExtResource("v_nella"), ExtResource("v_oriane"), ExtResource("v_tansy"), ExtResource("v_joslin")]
+Tavern = ExtResource("tavern")
+Villagers = [ExtResource("15_marthe"), ExtResource("16_odric"), ExtResource("17_elwen"), ExtResource("corvin"), ExtResource("v_lysette"), ExtResource("v_bram"), ExtResource("v_nella"), ExtResource("v_oriane"), ExtResource("v_tansy"), ExtResource("v_joslin"), ExtResource("v_hedda"), ExtResource("v_runa"), ExtResource("v_solveig"), ExtResource("v_isaure")]

@@ -282,7 +282,7 @@ public partial class WorldController
 
     /// <summary>Pose un marcheur sur le relief, écarté des troncs (monstres et aventuriers).</summary>
     private Vector3 SettleOnGround(Vector3 point)
-        => Town.GuildHallView.Holds(point) ? point with { Y = Town.GuildHallView.Depth } : Grid.OnGround(PushOut(point));
+        => Town.TavernView.Holds(point) ? point with { Y = Rooms.FirstOrDefault(r => r.Near(point))?.FloorAt(point) ?? Town.TavernView.Depth } : Grid.OnGround(PushOut(point));
 
     private static System.Numerics.Vector2 Flat(Vector3 point) => new(point.X, point.Z);
 

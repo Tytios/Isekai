@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BrawlLinesResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/BrawlLinesResource.cs" id="BrawlLinesResource_cs"]
+
+[resource]
+script = ExtResource("BrawlLinesResource_cs")
+Bumped = PackedStringArray("Ma chope ! Elle était PLEINE !", "Tu l’as fait exprès, avoue !", "C’était ma manche propre. Ma SEULE manche propre !", "Refais ça pour voir ? Non, ne refais pas ça !")
+Clumsy = PackedStringArray("C’est TON coude qui est entré dans MOI !", "La table a bougé ! Tout le monde l’a vue !", "Je t’ai à peine frôlé ! Tu es en beurre ?", "Ta chope était au bord. Elle voulait partir.")
+Keeper = PackedStringArray("Ça suffit ! Le premier qui casse une chaise la répare !", "On se calme ! C’est moi qui lave le plancher !", "Dehors, ou assis. Choisissez vite.")
+Sorry = PackedStringArray("Bon… C’était peut-être mon coude.", "Tu frappes bien. Pour quelqu’un qui sent la soupe.", "D’accord. La table n’a pas bougé.")
+Round = PackedStringArray("TOURNÉE GÉNÉRALE ! C’est eux qui paient !", "TOURNÉE GÉNÉRALE ! Avant que je change d’avis !")

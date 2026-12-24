@@ -276,6 +276,8 @@ def finish_surface(obj, path):
         atelier.chisel(obj, bevel=.004 if name.startswith("rock") else 0, longest=9, reach=.22, floor=.42)
     elif name == "mug.glb":
         atelier.chisel(obj, bevel=.0035, longest=9, reach=.08, floor=.5)
+    elif kind == "tavern":
+        atelier.chisel(obj, bevel=.004, longest=.6, reach=.30, floor=.5, ground=name.startswith("floor"))
     elif kind == "hall":
         atelier.chisel(obj, bevel=.012, longest=1.3, reach=.7, floor=.45, ground=name.startswith(("hall_table", "hall_bar", "hall_desk")))
     elif kind in ("gestures", "gather"):
@@ -885,6 +887,43 @@ def tavern():
     return b.finish("tavern")
 
 
+def guild_hall():
+    """Hall de la guilde : soubassement de pierre, haut toit d'ardoise, avant-corps à pignon, bannières rouges."""
+    b = Builder()
+    w, d = 1.24, 1.05
+    x0, x1, y0, y1 = -w / 2, w / 2, -d / 2, d / 2
+    box(b, x0 - 0.02, y0 - 0.02, 0, x1 + 0.02, y1 + 0.02, 0.30, "pierre")
+    box(b, x0 - 0.035, y0 - 0.035, 0.30, x1 + 0.035, y1 + 0.035, 0.335, "pierre_sombre")
+    timber_walls(b, x0, y0, x1, y1, 0.335, 0.84, 1)
+    gable_roof(b, x0, x1, d / 2, 0.84, 0.50, "ardoise")
+    # Avant-corps : la porte, sous un pignon tourné vers la place.
+    pw, py = 0.25, y1 + 0.16
+    box(b, -pw, y1 - 0.05, 0, pw, py, 0.70, "pierre")
+    porch = Builder()
+    gable_roof(porch, y1 - 0.30, py + 0.01, pw + 0.02, 0.70, 0.30, "ardoise", overhang=0.05, gable_mat="enduit")
+    turn = Matrix.Rotation(math.radians(90), 3, "Z")
+    b.merge(porch.bm, lambda f: porch.materials[f.material_index], lambda co: turn @ co)
+    porch.bm.free()
+    door(b, 0.0, py, w=0.24, h=0.36)
+    # L'emblème : un hexagone doré, une pointe vers le haut.
+    ring = [(math.sin(math.radians(60 * k)), math.cos(math.radians(60 * k))) for k in range(6)]
+    for (ax, az), (cx, cz) in zip(ring, ring[1:] + ring[:1]):
+        prism(b, [Vector((px * k, py + 0.012, 0.58 + pz * k)) for px, pz, k in ((ax, az, .062), (cx, cz, .062), (cx, cz, .080), (ax, az, .080))], Vector((0, 0.014, 0)), "or")
+    prism(b, [Vector((dx, py + 0.012, 0.58 + dz)) for dx, dz in ((-.032, -.032), (0, -.014), (.032, -.032), (0, .046))], Vector((0, 0.014, 0)), "or")
+    for x in (-0.44, 0.44):
+        window(b, x, y1, 0.50, w=0.15, h=0.20, lit=True, shutters=False)
+        # Bannière de part et d'autre, à la potence.
+        side = 1 if x > 0 else -1
+        bx = x - side * 0.135
+        box(b, bx - 0.055, y1 + 0.055, 0.775, bx + 0.055, y1 + 0.070, 0.790, "colombage")
+        box(b, bx - 0.006, y1, 0.776, bx + 0.006, y1 + 0.070, 0.788, "colombage")
+        prism(b, [Vector((bx - 0.045, y1 + 0.056, 0.775)), Vector((bx + 0.045, y1 + 0.056, 0.775)), Vector((bx + 0.045, y1 + 0.056, 0.46)), Vector((bx, y1 + 0.056, 0.41)), Vector((bx - 0.045, y1 + 0.056, 0.46))], Vector((0, 0.010, 0)), "toile_rouge")
+        prism(b, [Vector((bx + dx * .8, y1 + 0.068, 0.62 + dz * .8)) for dx, dz in ((-.032, -.032), (0, -.014), (.032, -.032), (0, .046))], Vector((0, 0.006, 0)), "or")
+    for cx in (x0 + 0.16, x1 - 0.16):
+        box(b, cx - 0.06, -0.12, 0.9, cx + 0.06, 0.02, 1.46, "pierre")
+    return b.finish("guild_hall")
+
+
 def belfry():
     """Beffroi du hameau : maison commune en enduit clair, tour carrée à flèche d'ardoise, horloge et girouette."""
     b = Builder()
@@ -1347,7 +1386,7 @@ def build_village(out, only=None):
     folder = os.path.join(out, "village")
     for build, name in ((lambda: house("home_a", 0.78, 0.8, 0.46, 0.34, "tuile_toit", seed=1), "home_a"),
                         (lambda: house("home_b", 0.86, 0.9, 0.78, 0.4, "ardoise", floors=2, lit=True, seed=2), "home_b"),
-                        (tavern, "tavern"), (belfry, "belfry"), (well, "well"), (market, "market"),
+                        (tavern, "tavern"), (guild_hall, "guild_hall"), (belfry, "belfry"), (well, "well"), (market, "market"),
                         (blacksmith, "blacksmith"), (notice_board, "notice_board"), (training_dummy, "training_dummy"), (training_hall, "training_hall"), (weapon_rack, "weapon_rack"),
                         (gate, "gate"), (fence, "fence"), (lamp_post, "lamp_post"), (torch, "torch")):
         if only and name != only:

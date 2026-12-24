@@ -30,7 +30,7 @@ Place = "home"
 script = ExtResource("3_schedule")
 FromHour = 6
 Activity = "trie les annonces des groupes"
-Place = "tavern"
+Place = "guild"
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("3_schedule")
@@ -42,13 +42,13 @@ Place = "square"
 script = ExtResource("3_schedule")
 FromHour = 13
 Activity = "écoute les rapports des groupes"
-Place = "tavern"
+Place = "guild"
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("3_schedule")
 FromHour = 21
 Activity = "rédige le registre"
-Place = "tavern"
+Place = "guild"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("4_line")
@@ -64,7 +64,7 @@ script = ExtResource("4_line")
 Text = "Le tableau est refait chaque matin. Ne traîne pas trop devant : ici, les bonnes quêtes partent vite."
 MinRank = 0
 MaxRank = 99
-Place = "tavern"
+Place = "guild"
 QuestId = ""
 When = 0
 

@@ -11,7 +11,7 @@ using Isekai.Simulation.Town;
 namespace Isekai.Presentation.Town;
 
 /// <summary>
-/// Le personnel du hall en action : les serveuses vont et viennent entre les cuisines et les tables, posent les plats, reprennent
+/// Le personnel d'une salle en action : les serveuses vont et viennent entre les cuisines et les tables, posent les plats, reprennent
 /// les chopes vides et essuient les tables quittées ; le tavernier tire la bière. Les décisions viennent
 /// de <see cref="HallService"/>, ce qu'il y a sur les tables appartient à <see cref="HallCrowd"/>.
 /// </summary>
@@ -29,6 +29,7 @@ public partial class HallStaff : Node
     private UnitView? _barkeeper;
     private TavernView _hall = null!;
     private int _session;
+    private bool _keeperAway;
 
     private HallCrowd Crowd => _hall.Crowd;
 
@@ -46,10 +47,44 @@ public partial class HallStaff : Node
 
     public int Waitresses => _waitresses.Count;
 
+    /// <summary>
+    /// Le tenancier laisse son comptoir pour séparer deux bagarreurs ; <see cref="ReleaseKeeper"/> l'y ramène.
+    /// </summary>
+    public UnitView? CallKeeper()
+    {
+        if (_barkeeper is null || _keeperAway || _barkeeper.Frozen || !_hall.InRoom(_barkeeper.GlobalPosition))
+        {
+            return null;
+        }
+
+        _keeperAway = true;
+        _barkeeper.Halt();
+        _barkeeper.Hold(null);
+        return _barkeeper;
+    }
+
+    public async void ReleaseKeeper()
+    {
+        if (_barkeeper is null || !_keeperAway)
+        {
+            return;
+        }
+
+        int session = _session;
+        Vector3 post = _hall.PlacePosition("bar");
+        await _barkeeper.MoveAlong(_hall.PathAroundBar(_barkeeper.GlobalPosition, post), WalkSpeed);
+        if (_session == session)
+        {
+            _barkeeper.FaceTowards(post + Vector3.Right);
+            _keeperAway = false;
+        }
+    }
+
     /// <summary>Le héros entre : le service reprend.</summary>
     public void Enter()
     {
         int session = ++_session;
+        _keeperAway = false;
         for (int i = 0; i < _waitresses.Count; i++)
         {
             (UnitView view, Node3D? tray) = _waitresses[i];
@@ -214,7 +249,7 @@ public partial class HallStaff : Node
 
         await Go(view, table.ServeFrom(0, view.GlobalPosition));
         view.FaceTowards(table.Middle);
-        view.Hold(_hall.Cloth);
+        view.Hold(_hall.Ware.Held.GetValueOrDefault("cloth"));
         await view.PlayAction("Carry_Wipe");
         view.Hold(null);
         if (_session != session)
@@ -259,7 +294,7 @@ public partial class HallStaff : Node
             await view.MoveAlong(new[] { barrel }, 1.0f);
             view.FaceTowards(barrel + Vector3.Left);
             await Pause(view, 0.4);
-            view.Hold(_hall.Mug);
+            view.Hold(_hall.Ware.Held.GetValueOrDefault("mug"));
             await view.PlayAction("Interact");
             await view.MoveAlong(new[] { post }, 1.0f);
             view.FaceTowards(post + Vector3.Right);
@@ -270,7 +305,7 @@ public partial class HallStaff : Node
 
     private Node3D? Load(Node3D? tray, string model, int slot)
     {
-        if (tray is null || !_hall.Dishes.TryGetValue(model, out PackedScene? scene))
+        if (tray is null || !_hall.Ware.Dishes.TryGetValue(model, out PackedScene? scene))
         {
             return null;
         }
@@ -346,6 +381,6 @@ public partial class HallStaff : Node
             await ToSignal(GetTree().CreateTimer(Math.Max(0.02, seconds)), SceneTreeTimer.SignalName.Timeout);
             seconds = 0.2;
         }
-        while (view.Frozen);
+        while (view.Frozen || (_keeperAway && view == _barkeeper));
     }
 }

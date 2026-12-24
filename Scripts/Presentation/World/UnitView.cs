@@ -602,6 +602,33 @@ public partial class UnitView : Node3D
         tween.Chain().TweenCallback(Callable.From(label.QueueFree));
     }
 
+    /// <summary>Une réplique au-dessus de sa tête, le temps de la lire.</summary>
+    public void Say(string text)
+    {
+        var label = new Label3D
+        {
+            Text = text,
+            Position = new Vector3(0f, _visual.LabelHeight - 0.1f, 0f),
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            NoDepthTest = true,
+            FontSize = 38,
+            OutlineSize = 12,
+            PixelSize = 0.005f,
+            Width = 520f,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Offset = new Vector2(0f, 40f),
+            Modulate = new Color(1f, 0.93f, 0.78f),
+            OutlineModulate = new Color(0.027f, 0.04f, 0.07f, 0.95f),
+        };
+        AddChild(label);
+        double seconds = 1.6 + (text.Length * 0.035);
+        Tween tween = label.CreateTween();
+        tween.TweenInterval(seconds);
+        tween.TweenProperty(label, "modulate:a", 0f, 0.4);
+        tween.TweenCallback(Callable.From(label.QueueFree));
+    }
+
     /// <summary>
     /// Chiffre de dégâts qui jaillit (§4.1) : il apparaît en grossissant d'un coup, part en arc de
     /// côté, rebondit puis s'efface. <paramref name="scale"/> grossit les gros coups.
@@ -697,6 +724,9 @@ public partial class UnitView : Node3D
         get => _label.Visible;
         set => _label.Visible = value;
     }
+
+    /// <summary>Un objet est dans sa main (sondes).</summary>
+    public bool IsHolding => _prop is not null;
 
     /// <summary>Tient un objet dans la main droite (chope), sans toucher à l'équipement ; <c>null</c> : le repose.</summary>
     public void Hold(PackedScene? prop)

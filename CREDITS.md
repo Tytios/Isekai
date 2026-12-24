@@ -110,7 +110,7 @@ Modèles 3D des douze nouvelles espèces, des nouvelles armes et des outils : cr
 
 ## Musique
 
-Douze morceaux de Kevin MacLeod, téléchargés sur incompetech.com les 23 et 24/12/2026, sous **CC BY 4.0** (crédit
+Treize morceaux de Kevin MacLeod, téléchargés sur incompetech.com les 23 et 24/12/2026, sous **CC BY 4.0** (crédit
 obligatoire, présent dans l'écran de crédits). Modifications à signaler : conversion en Ogg et niveau sonore ajusté.
 
 | Titre | Fichier | Usage |
@@ -123,7 +123,8 @@ obligatoire, présent dans l'écran de crédits). Modifications à signaler : co
 | Five Armies | `Assets/Music/combat.ogg` | Combat |
 | Crossing the Chasm | `Assets/Music/combat_grim.ogg` | Combat mal engagé |
 | Clash Defiant | `Assets/Music/boss.ogg` | Chef de meute, vétéran |
-| Minstrel Guild | `Assets/Music/tavern.ogg` | En réserve pour une taverne |
+| Minstrel Guild | `Assets/Music/tavern.ogg` | La barde de la taverne du village (passé en mono) |
+| Master of the Feast | `Assets/Music/tavern_feast.ogg` | La barde de la taverne du village (passé en mono) |
 | Midnight Tale | `Assets/Music/lute_midnight.ogg` | Le barde du hall de la guilde (passé en mono) |
 | Teller of the Tales | `Assets/Music/lute_teller.ogg` | Le barde du hall de la guilde (passé en mono) |
 | Suonatore di Liuto | `Assets/Music/lute_suonatore.ogg` | Le barde du hall de la guilde (passé en mono) |

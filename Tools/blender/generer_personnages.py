@@ -264,6 +264,15 @@ def waitress(cloth, hem, knot):
     return extra
 
 
+def extra_minstrel(m, body, s):
+    """Le ou la barde : tunique longue bicolore, cape courte, béret à plume."""
+    skirt(m, body, .66, .10, "sarcelle", "or", folds=10, depth=.08, slit=10)
+    shell(m, body, 1.25, 1.88, "sarcelle", .018, .9, lambda z: 7 + 26 * max(0, z - 1.6), 0, "or")
+    cloak(m, "bordeaux", 1.05, "or", width=.22, folds=6, clasp="or")
+    beret(m, "bordeaux", "or")
+    m.strand([(-.070, -.080, 2.345), (-.150, -.020, 2.430), (-.200, .080, 2.455), (-.215, .180, 2.420)], .026, .006, "creme", HEAD, lambda p: (-1, 0, .3), 6, None, lambda t: .35 + 1.3 * math.sin(min(1, t * .9 + .1) * 2.9))
+
+
 def extra_barkeeper(m, body, s):
     shell(m, body, 1.26, 1.80, "cuir_sombre", .016, 1, lambda z: 8 + 60 * max(0, z - 1.55), 0, "cuir")
     skirt(m, body, 1.02, .04, "cuir_sombre", None, folds=6, slit=20)
@@ -289,6 +298,62 @@ def hooded(cloth, lining, blades=True):
                 m.ball(p + Vector((0, 0, .014)), (.008, .008, .012), "cuir_clair", CHEST, 6, 4)
         pouch(m, body, -66, "cuir")
     return extra
+
+
+# ───────────────────────────── Gens du pays (clients des tavernes) ─────────────────────────────
+
+
+def brimmed(m, mat, band, brim=.235, crown=.124, droop=.020):
+    """Chapeau à larges bords : paille ou feutre."""
+    rows = [[Vector((math.sin(a) * r, .020 - math.cos(a) * r * 1.08, z - droop * math.cos(a * 2) * (r > .15))) for a in [i / 24 * math.tau for i in range(24)]]
+            for z, r in ((2.250, .100), (2.256, brim), (2.268, brim - .004), (2.280, crown + .012), (2.330, crown), (2.400, crown * .92), (2.436, crown * .62), (2.440, .012))]
+    ids = m.grid(rows, lambda i, j: band if i == 3 else mat, HEAD)
+    m.add(ids[-1], mat)
+
+
+def headscarf(m, mat):
+    """Fichu noué sur la nuque."""
+    rows = [[Vector((math.sin(a) * r, .022 - math.cos(a) * r * 1.12 + back, z)) for a in [i / 24 * math.tau for i in range(24)]]
+            for z, r, back in ((2.205, .118, .006), (2.240, .128, .002), (2.300, .126, .002), (2.360, .104, .004), (2.400, .062, .008), (2.414, .008, .010))]
+    ids = m.grid(rows, mat, HEAD)
+    m.add(ids[-1], mat)
+    for side in (-1, 1):
+        m.strand([Vector((side * .010, .148, 2.220)), Vector((side * .040, .172, 2.180)), Vector((side * .052, .166, 2.110))], .024, .007, mat, HEAD, lambda p: (0, 1, 0), 5, None, lambda t: 1.1 - .7 * t)
+
+
+def extra_farmer(m, body, s):
+    skirt(m, body, .98, .05, "sauge", None, folds=7)
+    shell(m, body, 1.27, 1.83, "cuir_clair", .016, .8, lambda z: 14 + 30 * max(0, z - 1.55), 0, "cuir")
+    scarf(m, body, "brique", False, 1)
+    brimmed(m, "paille", "cuir")
+    pouch(m, body, -62, "cuir")
+
+
+def extra_farmwife(m, body, s):
+    skirt(m, body, .24, .17, "sarcelle", "creme", folds=13, depth=.09)
+    shell(m, body, 1.26, 1.70, "cuir_clair", .015, 1, lambda z: 4, 0, "cuir")
+    apron(m, body, "tablier", .50, (.24, .17), 1.27)
+    headscarf(m, "moutarde")
+
+
+def extra_woodcutter(m, body, s):
+    skirt(m, body, 1.00, .05, "bordeaux", None, folds=6)
+    shell(m, body, 1.25, 1.86, "fourrure", .024, .8, lambda z: 16 + 24 * max(0, z - 1.5), 0, "fourrure_claire")
+    fur_collar(m, "fourrure", "fourrure_claire", .215, 1.890)
+    pouch(m, body, 60, "cuir_clair", 1.1)
+
+
+def extra_spinner(m, body, s):
+    skirt(m, body, .22, .19, "brique", "moutarde", folds=12, depth=.10)
+    shell(m, body, 1.25, 1.66, "vert_sombre", .016, 1, lambda z: 5, 0, "moutarde")
+    scarf(m, body, "creme", True, 1)
+
+
+def extra_elder(m, body, s):
+    skirt(m, body, .72, .07, "vert_sombre", "cuir", folds=9, slit=12)
+    shell(m, body, 1.24, 1.88, "vert_sombre", .020, .8, lambda z: 9 + 24 * max(0, z - 1.55), 0, "cuir")
+    scarf(m, body, "bordeaux", True, 2)
+    beret(m, "cuir_sombre", "cuivre")
 
 
 # Chacun a son corps, sa peau, ses traits, ses cheveux : personne ne ressemble à son voisin.
@@ -336,6 +401,25 @@ CHARACTERS = {
                             cheveux=("queue", "cheveux_blonds"), ruban="mana", iris="iris_bleu", traits=dict(sourire=.9, levres=1.2, pommettes=1.2, sourcil=.85), extra=waitress("marine", "creme", "marine")),
     "tavernier": dict(peau="peau_cuivree", carrure=1.38, muscle=1.0, gras=.62, torse="lin", manches=("lin", "peau_cuivree", None), manche_courte=.50, pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.36, ceinture="cuir", boucle="cuivre",
                       cheveux=("couronne", "cheveux_gris"), barbe="pleine", iris="iris_noisette", age=.55, anneau="cuivre", traits=dict(nez_largeur=1.4, arcade=1.3, machoire=1.08, sourcil=1.5), extra=extra_barkeeper),
+    # Celle qui tient le bar de la guilde : ancienne aventurière, plus large que la moitié de ses clients.
+    "taverniere": dict(peau="peau_ebene", femme=True, carrure=1.20, muscle=.9, gras=.42, torse="rouille", manches=("rouille", "peau_ebene", None), manche_courte=.44, pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.40, ceinture="cuir", boucle="cuivre",
+                       cheveux=("locks", "cheveux_gris"), iris="iris_brun", age=.5, anneau="or", traits=dict(nez_largeur=1.4, levres=1.5, pommettes=1.25, machoire=1.06), extra=extra_barkeeper),
+    "paysan": dict(peau="peau_cuivree", carrure=1.08, muscle=.6, gras=.30, torse="lin", manches=("lin", "peau_cuivree", None), manche_courte=.48, pantalon="cuir", bottes=("cuir_sombre", "cuir"), tige=.34, ceinture="cuir_sombre",
+                   cheveux=("ras", "cheveux_bruns"), barbe="moustache", rasage=.5, iris="iris_brun", age=.45, traits=dict(nez_largeur=1.3, arcade=1.2, sourcil=1.4), extra=extra_farmer),
+    "paysanne": dict(peau="peau_ebene", femme=True, carrure=1.08, gras=.70, muscle=.25, torse="lin", manches=("lin", "peau_ebene", None), manche_courte=.46, pantalon="cuir_sombre", bottes=("cuir", "cuir_sombre"), tige=.36, ceinture="cuir",
+                     cheveux=("ras", "cheveux_noirs"), iris="iris_brun", anneau="cuivre", age=.3, traits=dict(nez_largeur=1.45, nez_longueur=.86, levres=1.5, sourire=.8), extra=extra_farmwife),
+    "bucheron": dict(peau="peau_rosee", carrure=1.40, muscle=1.0, gras=.55, torse="brique", manches=("brique", "brique", "cuir"), pantalon="cuir_sombre", bottes=("cuir_sombre", "fourrure"), tige=.46, ceinture="cuir",
+                     cheveux=("court", "cheveux_roux"), barbe="pleine", iris="iris_vert", traits=dict(nez_largeur=1.25, arcade=1.3, machoire=1.10, sourcil=1.5), extra=extra_woodcutter),
+    "fileuse": dict(peau="peau_doree", femme=True, carrure=.92, muscle=.1, torse="creme", manches=("creme", "creme", None), ampleur=.012, pantalon="cuir_sombre", bottes=("cuir_clair", "cuir"), tige=.36, ceinture="cuir_clair",
+                    cheveux=("carre", "cheveux_noirs"), iris="iris_brun", traits=dict(bride=1, ouverture=.80, inclinaison=3, nez_longueur=.80, pommettes=1.1, sourire=.6), extra=extra_spinner),
+    "ancien": dict(peau="peau_porcelaine", carrure=.90, muscle=.0, gras=.12, torse="creme", manches=("creme", "creme", None), ampleur=.016, pantalon="cuir", bottes=("cuir_sombre", "cuir"), tige=.36, ceinture="cuir_sombre",
+                   cheveux=("couronne", "cheveux_blancs"), barbe="courte", iris="iris_bleu", age=1, traits=dict(nez_longueur=1.15, nez_largeur=1.2, sourcil=1.6), extra=extra_elder),
+    "serveuse_ebene": dict(peau="peau_ebene", femme=True, carrure=1.05, poitrine=1.70, gras=.36, torse="creme", manches=("creme", "peau_ebene", None), manche_courte=.36, bouffant=1.0, pantalon="creme", bottes=("cuir", "cuir_sombre"), tige=.36, ceinture="cuir_sombre",
+                           cheveux=("tresses", "cheveux_noirs"), iris="iris_brun", anneau="or", traits=dict(nez_largeur=1.4, nez_longueur=.88, levres=1.4, sourire=1), extra=waitress("prune", "moutarde", "prune")),
+    "serveuse_mure": dict(peau="peau_cuivree", femme=True, carrure=1.10, poitrine=1.50, gras=.60, torse="creme", manches=("creme", "peau_cuivree", None), manche_courte=.36, bouffant=1.0, pantalon="creme", bottes=("cuir_sombre", "cuir"), tige=.36, ceinture="cuir_sombre",
+                          cheveux=("carre", "cheveux_bruns"), iris="iris_vert", age=.55, traits=dict(nez_largeur=1.1, sourire=.9, pommettes=1.1), extra=waitress("vert_sombre", "creme", "brique")),
+    "menestrelle": dict(peau="peau_brune", femme=True, carrure=.94, muscle=.1, torse="creme", manches=("creme", "creme", None), ampleur=.020, ourlet="or", pantalon="bordeaux", bottes=("cuir_clair", "or"), tige=.50, ceinture="cuir_clair",
+                        cheveux=("ras", "cheveux_noirs"), iris="iris_vert", anneau="or", traits=dict(nez_largeur=1.15, levres=1.2, sourire=1), extra=extra_minstrel),
     "encapuchonne_gris": dict(peau="peau_rosee", carrure=1.02, muscle=.5, torse="nuit", manches=("nuit", "nuit", "cuir_sombre"), pantalon="nuit", bottes=("cuir_sombre", "anthracite"), tige=.58, ceinture="cuir_sombre", boucle="acier", gants="cuir_sombre",
                               cheveux=("ras", "cheveux_noirs"), rasage=.7, iris="iris_bleu", masque="nuit", traits=dict(arcade=1.2, ouverture=.80), extra=hooded("anthracite", "nuit")),
     "encapuchonne_rouge": dict(peau="peau_ebene", femme=True, carrure=.95, muscle=.4, torse="anthracite", manches=("anthracite", "anthracite", "cuir_sombre"), pantalon="nuit", bottes=("cuir_sombre", "bordeaux"), tige=.62, ceinture="cuir", boucle="acier", gants="cuir_sombre",

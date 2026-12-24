@@ -1,0 +1,354 @@
+[gd_resource type="Resource" script_class="DecorSetResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DecorSetResource.cs" id="DecorSetResource_cs"]
+[ext_resource type="Script" path="res://Scripts/Data/DecorItemResource.cs" id="DecorItemResource_cs"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_loup.glb" id="trophy_loup_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_loup_alpha.glb" id="trophy_loup_alpha_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_sanglier.glb" id="trophy_sanglier_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_ours_brume.glb" id="trophy_ours_brume_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_cerf_brume.glb" id="trophy_cerf_brume_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_chacal_failles.glb" id="trophy_chacal_failles_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_dragon_ancien.glb" id="trophy_dragon_ancien_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_legs.glb" id="trophy_legs_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_horns.glb" id="wall_horns_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_frame_wide.glb" id="wall_frame_wide_glb"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Menus/banner_village.png" id="banner_village_png"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Menus/banner_camp.png" id="banner_camp_png"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Menus/banner_trade.png" id="banner_trade_png"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Menus/banner_death.png" id="banner_death_png"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Menus/banner_pause.png" id="banner_pause_png"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Menus/banner_craft.png" id="banner_craft_png"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Menus/menu_background.png" id="menu_background_png"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_frame_tall.glb" id="wall_frame_tall_glb"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/wolf.png" id="wolf_png"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/mist_bear.png" id="mist_bear_png"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/elder_dragon.png" id="elder_dragon_png"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/werewolf.png" id="werewolf_png"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/stone_golem.png" id="stone_golem_png"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_swords.glb" id="wall_swords_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_spears.glb" id="wall_spears_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_shelf_a.glb" id="wall_shelf_a_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_shelf_b.glb" id="wall_shelf_b_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_tapestry_mug.glb" id="wall_tapestry_mug_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_tapestry_leaf.glb" id="wall_tapestry_leaf_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_tapestry_wave.glb" id="wall_tapestry_wave_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_garlands.glb" id="wall_garlands_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_net.glb" id="wall_net_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_pans.glb" id="wall_pans_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_wheel.glb" id="wall_wheel_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_sconce.glb" id="wall_sconce_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_miner.glb" id="wall_miner_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_coats.glb" id="wall_coats_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/floor_barrel.glb" id="floor_barrel_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/floor_barrels_pair.glb" id="floor_barrels_pair_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/floor_barrels_stack.glb" id="floor_barrels_stack_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/floor_crates.glb" id="floor_crates_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/floor_sacks.glb" id="floor_sacks_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/floor_firewood.glb" id="floor_firewood_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/floor_dresser.glb" id="floor_dresser_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/floor_broom.glb" id="floor_broom_glb"]
+
+[sub_resource type="Resource" id="trophy_loup"]
+script = ExtResource("DecorItemResource_cs")
+Id = "trophy_loup"
+Model = ExtResource("trophy_loup_glb")
+Theme = 0
+OnFloor = false
+Width = 0.75
+Max = 1
+
+[sub_resource type="Resource" id="trophy_loup_alpha"]
+script = ExtResource("DecorItemResource_cs")
+Id = "trophy_loup_alpha"
+Model = ExtResource("trophy_loup_alpha_glb")
+Theme = 0
+OnFloor = false
+Width = 0.75
+Max = 1
+
+[sub_resource type="Resource" id="trophy_sanglier"]
+script = ExtResource("DecorItemResource_cs")
+Id = "trophy_sanglier"
+Model = ExtResource("trophy_sanglier_glb")
+Theme = 0
+OnFloor = false
+Width = 0.75
+Max = 1
+
+[sub_resource type="Resource" id="trophy_ours_brume"]
+script = ExtResource("DecorItemResource_cs")
+Id = "trophy_ours_brume"
+Model = ExtResource("trophy_ours_brume_glb")
+Theme = 0
+OnFloor = false
+Width = 0.8
+Max = 1
+
+[sub_resource type="Resource" id="trophy_cerf_brume"]
+script = ExtResource("DecorItemResource_cs")
+Id = "trophy_cerf_brume"
+Model = ExtResource("trophy_cerf_brume_glb")
+Theme = 0
+OnFloor = false
+Width = 0.8
+Max = 1
+
+[sub_resource type="Resource" id="trophy_chacal_failles"]
+script = ExtResource("DecorItemResource_cs")
+Id = "trophy_chacal_failles"
+Model = ExtResource("trophy_chacal_failles_glb")
+Theme = 0
+OnFloor = false
+Width = 0.75
+Max = 1
+
+[sub_resource type="Resource" id="trophy_dragon_ancien"]
+script = ExtResource("DecorItemResource_cs")
+Id = "trophy_dragon_ancien"
+Model = ExtResource("trophy_dragon_ancien_glb")
+Theme = 0
+OnFloor = false
+Width = 0.85
+Max = 1
+
+[sub_resource type="Resource" id="trophy_legs"]
+script = ExtResource("DecorItemResource_cs")
+Id = "trophy_legs"
+Model = ExtResource("trophy_legs_glb")
+Theme = 0
+OnFloor = false
+Width = 1.0
+Max = 1
+
+[sub_resource type="Resource" id="wall_horns"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_horns"
+Model = ExtResource("wall_horns_glb")
+Theme = 0
+OnFloor = false
+Width = 1.0
+Max = 1
+
+[sub_resource type="Resource" id="wall_frame_wide"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_frame_wide"
+Model = ExtResource("wall_frame_wide_glb")
+Theme = 1
+OnFloor = false
+Width = 1.5
+Max = 3
+Pictures = [ExtResource("banner_village_png"), ExtResource("banner_camp_png"), ExtResource("banner_trade_png"), ExtResource("banner_death_png"), ExtResource("banner_pause_png"), ExtResource("banner_craft_png"), ExtResource("menu_background_png")]
+Opening = Vector2(1.3, 0.72)
+
+[sub_resource type="Resource" id="wall_frame_tall"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_frame_tall"
+Model = ExtResource("wall_frame_tall_glb")
+Theme = 1
+OnFloor = false
+Width = 0.85
+Max = 2
+Pictures = [ExtResource("wolf_png"), ExtResource("mist_bear_png"), ExtResource("elder_dragon_png"), ExtResource("werewolf_png"), ExtResource("stone_golem_png")]
+Opening = Vector2(0.62, 0.82)
+
+[sub_resource type="Resource" id="wall_swords"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_swords"
+Model = ExtResource("wall_swords_glb")
+Theme = 3
+OnFloor = false
+Width = 1.0
+Max = 1
+
+[sub_resource type="Resource" id="wall_spears"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_spears"
+Model = ExtResource("wall_spears_glb")
+Theme = 3
+OnFloor = false
+Width = 1.3
+Max = 1
+
+[sub_resource type="Resource" id="wall_shelf_a"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_shelf_a"
+Model = ExtResource("wall_shelf_a_glb")
+Theme = 3
+OnFloor = false
+Width = 1.3
+Max = 1
+
+[sub_resource type="Resource" id="wall_shelf_b"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_shelf_b"
+Model = ExtResource("wall_shelf_b_glb")
+Theme = 3
+OnFloor = false
+Width = 1.3
+Max = 1
+
+[sub_resource type="Resource" id="wall_tapestry_mug"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_tapestry_mug"
+Model = ExtResource("wall_tapestry_mug_glb")
+Theme = 3
+OnFloor = false
+Width = 1.4
+Max = 1
+
+[sub_resource type="Resource" id="wall_tapestry_leaf"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_tapestry_leaf"
+Model = ExtResource("wall_tapestry_leaf_glb")
+Theme = 3
+OnFloor = false
+Width = 1.4
+Max = 1
+
+[sub_resource type="Resource" id="wall_tapestry_wave"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_tapestry_wave"
+Model = ExtResource("wall_tapestry_wave_glb")
+Theme = 3
+OnFloor = false
+Width = 1.4
+Max = 1
+
+[sub_resource type="Resource" id="wall_garlands"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_garlands"
+Model = ExtResource("wall_garlands_glb")
+Theme = 3
+OnFloor = false
+Width = 1.1
+Max = 2
+
+[sub_resource type="Resource" id="wall_net"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_net"
+Model = ExtResource("wall_net_glb")
+Theme = 3
+OnFloor = false
+Width = 1.5
+Max = 1
+
+[sub_resource type="Resource" id="wall_pans"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_pans"
+Model = ExtResource("wall_pans_glb")
+Theme = 3
+OnFloor = false
+Width = 1.2
+Max = 1
+
+[sub_resource type="Resource" id="wall_wheel"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_wheel"
+Model = ExtResource("wall_wheel_glb")
+Theme = 3
+OnFloor = false
+Width = 1.0
+Max = 1
+
+[sub_resource type="Resource" id="wall_sconce"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_sconce"
+Model = ExtResource("wall_sconce_glb")
+Theme = 3
+OnFloor = false
+Width = 0.4
+Max = 3
+
+[sub_resource type="Resource" id="wall_miner"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_miner"
+Model = ExtResource("wall_miner_glb")
+Theme = 3
+OnFloor = false
+Width = 0.9
+Max = 1
+
+[sub_resource type="Resource" id="wall_coats"]
+script = ExtResource("DecorItemResource_cs")
+Id = "wall_coats"
+Model = ExtResource("wall_coats_glb")
+Theme = 3
+OnFloor = false
+Width = 1.3
+Max = 1
+
+[sub_resource type="Resource" id="floor_barrel"]
+script = ExtResource("DecorItemResource_cs")
+Id = "floor_barrel"
+Model = ExtResource("floor_barrel_glb")
+Theme = 2
+OnFloor = true
+Width = 0.7
+Max = 2
+
+[sub_resource type="Resource" id="floor_barrels_pair"]
+script = ExtResource("DecorItemResource_cs")
+Id = "floor_barrels_pair"
+Model = ExtResource("floor_barrels_pair_glb")
+Theme = 2
+OnFloor = true
+Width = 1.3
+Max = 2
+
+[sub_resource type="Resource" id="floor_barrels_stack"]
+script = ExtResource("DecorItemResource_cs")
+Id = "floor_barrels_stack"
+Model = ExtResource("floor_barrels_stack_glb")
+Theme = 2
+OnFloor = true
+Width = 1.65
+Max = 1
+
+[sub_resource type="Resource" id="floor_crates"]
+script = ExtResource("DecorItemResource_cs")
+Id = "floor_crates"
+Model = ExtResource("floor_crates_glb")
+Theme = 2
+OnFloor = true
+Width = 1.4
+Max = 1
+
+[sub_resource type="Resource" id="floor_sacks"]
+script = ExtResource("DecorItemResource_cs")
+Id = "floor_sacks"
+Model = ExtResource("floor_sacks_glb")
+Theme = 2
+OnFloor = true
+Width = 1.35
+Max = 1
+
+[sub_resource type="Resource" id="floor_firewood"]
+script = ExtResource("DecorItemResource_cs")
+Id = "floor_firewood"
+Model = ExtResource("floor_firewood_glb")
+Theme = 2
+OnFloor = true
+Width = 1.5
+Max = 1
+
+[sub_resource type="Resource" id="floor_dresser"]
+script = ExtResource("DecorItemResource_cs")
+Id = "floor_dresser"
+Model = ExtResource("floor_dresser_glb")
+Theme = 3
+OnFloor = true
+Width = 1.65
+Max = 1
+
+[sub_resource type="Resource" id="floor_broom"]
+script = ExtResource("DecorItemResource_cs")
+Id = "floor_broom"
+Model = ExtResource("floor_broom_glb")
+Theme = 3
+OnFloor = true
+Width = 0.8
+Max = 1
+
+[resource]
+script = ExtResource("DecorSetResource_cs")
+Items = [SubResource("trophy_loup"), SubResource("trophy_loup_alpha"), SubResource("trophy_sanglier"), SubResource("trophy_ours_brume"), SubResource("trophy_cerf_brume"), SubResource("trophy_chacal_failles"), SubResource("trophy_dragon_ancien"), SubResource("trophy_legs"), SubResource("wall_horns"), SubResource("wall_frame_wide"), SubResource("wall_frame_tall"), SubResource("wall_swords"), SubResource("wall_spears"), SubResource("wall_shelf_a"), SubResource("wall_shelf_b"), SubResource("wall_tapestry_mug"), SubResource("wall_tapestry_leaf"), SubResource("wall_tapestry_wave"), SubResource("wall_garlands"), SubResource("wall_net"), SubResource("wall_pans"), SubResource("wall_wheel"), SubResource("wall_sconce"), SubResource("wall_miner"), SubResource("wall_coats"), SubResource("floor_barrel"), SubResource("floor_barrels_pair"), SubResource("floor_barrels_stack"), SubResource("floor_crates"), SubResource("floor_sacks"), SubResource("floor_firewood"), SubResource("floor_dresser"), SubResource("floor_broom")]

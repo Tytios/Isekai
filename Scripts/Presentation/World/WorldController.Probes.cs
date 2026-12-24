@@ -51,9 +51,9 @@ public partial class WorldController
     {
         try
         {
-            // Deux moitiés indépendantes, qu'on peut lancer en même temps ; « --probe » seul fait tout.
+            // Trois parts indépendantes, qu'on peut lancer en même temps ; « --probe » seul fait tout.
             string[] args = OS.GetCmdlineUserArgs();
-            if (!args.Contains("--probe=2"))
+            if (args.Contains("--probe") || args.Contains("--probe=1"))
             {
                 ProbeData();
                 ProbeCatalog();
@@ -62,7 +62,7 @@ public partial class WorldController
                 await ProbeHall();
             }
 
-            if (!args.Contains("--probe=1"))
+            if (args.Contains("--probe") || args.Contains("--probe=2"))
             {
                 await ProbeMenus();
                 ProbeTrade();
@@ -72,6 +72,11 @@ public partial class WorldController
                 await ProbeWeapons();
                 await ProbeHelp();
                 await ProbeReturn();
+            }
+
+            if (args.Contains("--probe") || args.Contains("--probe=3"))
+            {
+                await ProbeTavern();
             }
         }
         catch (Exception error)
@@ -218,7 +223,6 @@ public partial class WorldController
         Probe(_tutorial.IsDone && _loadout.MainHand?.Id == "worn_sword", $"la formation ne se termine pas ({_tutorial.Step})");
     }
 
-    /// <summary>Le hall : on y arrive, il vit, on arrache une quête, d'autres se servent, on ressort.</summary>
     /// <summary>La vie de la salle : on converse, le barde fait la musique, les serveuses vont et viennent des cuisines.</summary>
     private async Task ProbeTavernLife(TavernView hall)
     {
@@ -230,7 +234,7 @@ public partial class WorldController
         Probe(hall.Bard.IsPlaying && hall.Repertoire.Count > 1, "le barde ne joue pas");
         Probe(hall.Bard.SoundAt.DistanceTo(hall.PlacePosition("stage")) < 1.5f, "la musique ne vient pas de l'estrade");
         Probe(hall.Staff.Waitresses > 1 && hall.Staff.InKitchen == hall.Staff.Waitresses, "les serveuses n'attendent pas en cuisine");
-        Probe(PeopleIn(hall: true).All(p => _villagers.First(v => v.Data.Id == p.Id).Data.Post.StartsWith("kitchen_", StringComparison.Ordinal) == false), "on parle aux serveuses à travers le mur");
+        Probe(PeopleIn(hall).All(p => _villagers.First(v => v.Data.Id == p.Id).Data.Post.StartsWith("kitchen_", StringComparison.Ordinal) == false), "on parle aux serveuses à travers le mur");
         await ToSignal(GetTree().CreateTimer(9.0), SceneTreeTimer.SignalName.Timeout);
         Probe(hall.Crowd.ScenesPlayed.Values.Sum() >= 3, "les tables ne conversent pas");
         Probe(hall.Crowd.Turned > 0, "personne ne se tourne vers celui qui parle");
@@ -240,23 +244,113 @@ public partial class WorldController
         Probe(!hall.Bard.IsPlaying, "le barde ne reprend jamais son souffle");
     }
 
+    /// <summary>La taverne du village : ses habitués, son décor, ses gestes, son escalier, et une bagarre jusqu'à la tournée.</summary>
+    private async Task ProbeTavern()
+    {
+        LeaveRoom();
+        ArriveIn(_tavern);
+        if (_tavern is null || _room != _tavern || _hall is null)
+        {
+            Probe(false, "on n'entre pas dans la taverne du village");
+            return;
+        }
+
+        TavernView tavern = _tavern;
+        await Frames(4);
+        Probe(!InGuild && TavernView.Holds(_heroView.GlobalPosition) && tavern.InRoom(_heroView.GlobalPosition), "le héros n'est pas dans la taverne");
+        foreach (string place in new[] { "door", "guest_1", "guest_2", "bar_gate", "kitchen_door", "stairs" })
+        {
+            Probe(tavern.Navigator.FindPath(tavern.Flat(_heroView.GlobalPosition), tavern.Flat(tavern.PlacePosition(place))) is not null, $"lieu de la taverne inaccessible : {place}");
+        }
+
+        foreach (TavernView room in Rooms)
+        {
+            Probe(room.Decor.Count >= 12, $"{room.Name} : décor trop maigre ({room.Decor.Count})");
+        }
+
+        Probe(!tavern.Decor.Values.OrderBy(d => d).SequenceEqual(_hall.Decor.Values.OrderBy(d => d)), "la taverne et le hall ont le même décor");
+        Probe(tavern.Staff.Waitresses == 2 && _hall.Staff.Waitresses > 1, "une salle manque de serveuses");
+        Vector3 top = tavern.PlacePosition("stairs_top");
+        Probe(tavern.FloorAt(top) > tavern.GlobalPosition.Y + 3f && tavern.FloorAt(tavern.PlacePosition("door")) < tavern.GlobalPosition.Y + 0.01f, "l'escalier des chambres ne monte pas");
+
+        tavern.Crowd.Clear();
+        tavern.Crowd.Enter(HallTime, 12);
+        Probe(tavern.Crowd.Locals > tavern.Crowd.Count / 2, $"à midi, peu de gens du pays ({tavern.Crowd.Locals} sur {tavern.Crowd.Count})");
+        tavern.Crowd.Clear();
+        tavern.Crowd.Enter(HallTime, 21);
+        Probe(tavern.Crowd.Count - tavern.Crowd.Locals >= 8, $"le soir, peu d'aventuriers ({tavern.Crowd.Count - tavern.Crowd.Locals})");
+        Probe(tavern.Rack is { Count: > 0 }, "personne n'a déposé son arme au râtelier");
+
+        foreach (TalkMove move in new[] { TalkMove.Drink, TalkMove.Eat, TalkMove.Pour, TalkMove.Sip, TalkMove.Polish })
+        {
+            (int doing, int holding) = tavern.Crowd.Demonstrate(move);
+            Probe(doing > 0 && holding == doing, $"geste {move} : {holding} objets en main pour {doing} personnes");
+        }
+
+        foreach (TalkMove move in new[] { TalkMove.RollDice, TalkMove.Read, TalkMove.CountCoins, TalkMove.Listen })
+        {
+            Probe(tavern.Crowd.Demonstrate(move).Holding == 0, $"geste {move} : un objet reste en main");
+        }
+
+        // La bagarre, en accéléré : on laisse les conversations reprendre, puis quelqu'un bouscule son voisin.
+        Engine.TimeScale = 4;
+        var wrong = new HashSet<string>();
+        await Watch(6, () => false);
+        Probe(tavern.Crowd.Provoke(), "personne ne peut se battre");
+        Vector3 bar = tavern.PlacePosition("bar");
+        UnitView? keeper = _villagers.FirstOrDefault(v => v.Data.Post == "bar" && RoomOf(v.Current?.Place) == tavern)?.View;
+        bool faced = false;
+        bool helped = false;
+        await Watch(200, () =>
+        {
+            IReadOnlyList<UnitView> two = tavern.Crowd.Fighters;
+            faced |= two.Count == 2 && two[0].GlobalPosition.DistanceTo(two[1].GlobalPosition) < 1f;
+            helped |= keeper is not null && keeper.GlobalPosition.DistanceTo(bar) > 2f;
+            return !tavern.Crowd.IsBrawling;
+        });
+        Probe(faced, "les bagarreurs ne se font pas face");
+        Probe(helped, "le tenancier ne vient pas les séparer");
+        Probe(tavern.Crowd.RoundsOffered == 1, "la bagarre ne finit pas par une tournée générale");
+        await Watch(20, () => keeper is null || keeper.GlobalPosition.DistanceTo(bar) < 0.6f);
+        Probe(keeper is not null && keeper.GlobalPosition.DistanceTo(bar) < 0.6f, "le tenancier ne retourne pas à son comptoir");
+        Probe(wrong.Count == 0, $"gestes sans l'objet qu'il faut : {string.Join(" ; ", wrong.Take(4))}");
+        Engine.TimeScale = 1;
+
+        LeaveRoom();
+        await Frames(4);
+        Probe(!Indoors && InHamlet && _heroView.GlobalPosition.DistanceTo(_hamlet!.PlacePosition("tavern_door", 0)) < 1.5f, "on ne ressort pas devant la taverne");
+        LeaveHamlet();
+
+        // Attend (secondes de jeu) en surveillant que chaque geste va avec ce qui est posé devant celui qui le fait.
+        async Task Watch(double seconds, Func<bool> over)
+        {
+            double until = _time + seconds;
+            while (_time < until && !over())
+            {
+                wrong.UnionWith(tavern.Crowd.Mismatches());
+                await Frames(1);
+            }
+        }
+    }
+
+    /// <summary>Le hall : on y arrive, il vit, on arrache une quête, d'autres se servent, on ressort.</summary>
     private async Task ProbeHall()
     {
         // La conversation finie, Hilda y mène toute seule la nouvelle recrue.
         ulong limit = Time.GetTicksMsec() + 8000;
-        while ((!InHall || _changingRoom) && Time.GetTicksMsec() < limit)
+        while ((!InGuild || _changingRoom) && Time.GetTicksMsec() < limit)
         {
             await Frames(2);
         }
 
-        if (_hall is null || !InHall)
+        if (_hall is null || !InGuild)
         {
             Probe(false, "Hilda ne mène pas la recrue au hall");
             return;
         }
 
         await Frames(4);
-        Probe(GuildHallView.Holds(_heroView.GlobalPosition), "le héros n'est pas dans la salle");
+        Probe(TavernView.Holds(_heroView.GlobalPosition), "le héros n'est pas dans la salle");
         Probe(_hall.Crowd.Count > 0, "le hall est vide");
         foreach (string place in new[] { "door", "board_1", "board_2", "board_3", "board_4", "guest_1", "guest_2", "kitchen_door", "browse_1", "browse_2", "browse_3" })
         {
@@ -306,9 +400,9 @@ public partial class WorldController
 
         Probe(!_guild.ActiveQuests.Any() && _board.Papers.Contains(taken), "une quête abandonnée ne retourne pas au tableau");
         Probe(ReadPaper(taken) is { Note.Length: > 0, OldReward.Length: > 0 }, "un papier rendu ne porte ni mot ni nouvelle prime");
-        LeaveHall();
+        LeaveRoom();
         await Frames(4);
-        Probe(!InHall && !GuildHallView.Holds(_heroView.GlobalPosition) && InHamlet, "on ne ressort pas du hall");
+        Probe(!Indoors && !TavernView.Holds(_heroView.GlobalPosition) && InHamlet, "on ne ressort pas du hall");
         // Les sondes suivantes se passent dehors, loin des murs.
         _heroView.SnapTo(_instructor!.GlobalPosition + (Vector3.Back * 1.6f));
         LeaveHamlet();

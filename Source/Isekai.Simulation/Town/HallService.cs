@@ -152,6 +152,46 @@ public sealed class HallService
         return emptied;
     }
 
+    /// <summary>Une chope renversée : vide avant l'heure, et à remplacer.</summary>
+    public void Spilled(int table, int seat, double now)
+    {
+        if (_tables.TryGetValue(table, out Table? state) && !state.Left && state.Served[seat] == Dish.Mug)
+        {
+            state.EmptyAt[seat] = double.MaxValue;
+            state.Ordered[seat] = Dish.Mug;
+            state.DueAt ??= now + 4;
+        }
+    }
+
+    /// <summary>Tournée générale : une chope pour tous ceux qui n'en ont pas une pleine devant eux.</summary>
+    /// <returns>Combien de chopes partent.</returns>
+    public int Round(double now)
+    {
+        int mugs = 0;
+        foreach (Table state in _tables.Values.Where(t => !t.Left))
+        {
+            for (int seat = 0; seat < state.Served.Length; seat++)
+            {
+                if (state.Served[seat] == Dish.Mug && state.EmptyAt[seat] < double.MaxValue)
+                {
+                    // Elle tiendra bien jusqu'au toast.
+                    state.EmptyAt[seat] = Math.Max(state.EmptyAt[seat], now + 90);
+                    continue;
+                }
+
+                state.Ordered[seat] = Dish.Mug;
+                state.DueAt = now;
+                state.TakenAt = null;
+                mugs++;
+            }
+        }
+
+        return mugs;
+    }
+
+    /// <summary>Quelqu'un attend-il encore d'être servi ?</summary>
+    public bool Pending => _tables.Values.Any(t => !t.Left && t.Ordered.Any(d => d != Dish.None));
+
     /// <summary>Une serveuse est libre : que faire ? On sert avant de nettoyer, sauf si une table attend depuis longtemps.</summary>
     public ServiceTask? Next(double now)
     {

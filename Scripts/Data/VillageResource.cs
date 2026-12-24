@@ -48,6 +48,10 @@ public partial class VillageResource : Resource
     [Export]
     public CounterTalkResource? Counter { get; set; }
 
+    /// <summary>Sa taverne (§10.5.1) : où l'on boit, où l'on dort.</summary>
+    [Export]
+    public TavernResource? Tavern { get; set; }
+
     /// <summary>Habitants (§11) : routines et répliques.</summary>
     [Export]
     public Godot.Collections.Array<VillagerResource> Villagers { get; set; } = new();

@@ -6,7 +6,7 @@ using Isekai.Simulation.Town;
 namespace Isekai.Presentation.Town;
 
 /// <summary>
-/// Une table du hall telle que la scène la décrit (métadonnées <c>seats</c> et <c>shape</c>) : où l'on
+/// Une table telle que la scène la décrit (métadonnées <c>seats</c> et <c>shape</c>) : où l'on
 /// s'assoit, où l'on pose les plats, d'où l'on sert.
 /// </summary>
 public sealed class HallTable
@@ -40,13 +40,14 @@ public sealed class HallTable
                 _dishes = new[] { new Vector3(0f, BarTop, -0.62f) };
                 _sides = _seats;
                 break;
-            case "bench":
+            case "bench" or "half":
                 // On commence par les places face à face : deux amis ne s'assoient pas côte à côte, dos à la salle.
-                float x = seats > 2 ? 0.62f : 0f;
+                // On est serrés : une épaule d'écart avec son voisin.
+                float x = seats > 2 ? 0.32f : 0f;
                 _seats = new Vector3[] { new(-x, 0f, away), new(-x, 0f, -away), new(x, 0f, away), new(x, 0f, -away) }.Take(seats).ToArray();
                 _dishes = _seats.Select(s => new Vector3(s.X, Top, Mathf.Sign(s.Z) * (edge - 0.16f))).ToArray();
-                float end = seats > 2 ? 1.72f : 1.28f;
-                _sides = new Vector3[] { new(-end, 0f, 0f), new(end, 0f, 0f) };
+                // Une demi-tablée : l'autre bout de la table est à d'autres gens, on ne sert que du sien (+X).
+                _sides = shape == "half" ? new Vector3[] { new(1.02f, 0f, 0f) } : new Vector3[] { new(-1.28f, 0f, 0f), new(1.28f, 0f, 0f) };
                 break;
             default:
                 _seats = new Vector3[] { new(0f, 0f, away), new(0f, 0f, -away), new(away, 0f, 0f), new(-away, 0f, 0f) }.Take(seats).ToArray();

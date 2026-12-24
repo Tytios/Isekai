@@ -82,6 +82,63 @@ public sealed class TableTalkTests
     }
 
     [Fact]
+    public void EveryGestureMatchesWhatLiesInFrontOfThePerson()
+    {
+        // Toutes les tablées possibles à deux et à trois, avec chaque objet : personne ne mange ses dés.
+        TalkGuest Guest(int id, int what) => new(id, HasMug: what == 1, HasFood: what == 2, HasBottle: what == 3, Aside: (Belonging)(what % 5));
+        for (int seed = 0; seed < 60; seed++)
+        {
+            TalkGuest[] guests = Enumerable.Range(0, 2 + (seed % 3)).Select(i => Guest(i, (seed + (i * 7)) % 15)).ToArray();
+            bool dice = guests.Any(g => g.Aside == Belonging.Dice);
+            foreach (TalkBeat beat in Evening(guests, seed: seed, count: 60).SelectMany(s => s.Beats))
+            {
+                Assert.True(TableTalk.Suits(guests[beat.Who], beat.Move, dice), $"{beat.Move} : {guests[beat.Who]}");
+            }
+        }
+    }
+
+    [Fact]
+    public void DiceAreRolledInTurnAndNobodyEatsThem()
+    {
+        TalkGuest[] players = { new(0, HasMug: true, Aside: Belonging.Dice), new(1, HasFood: true), new(2) };
+        List<TalkScene> games = Evening(players).Where(s => s.Kind == TalkKind.Dice).ToList();
+        Assert.NotEmpty(games);
+        Assert.All(games, g =>
+        {
+            List<TalkBeat> rolls = g.Beats.Where(b => b.Move == TalkMove.RollDice).ToList();
+            Assert.Equal(2, rolls.Count);
+            Assert.NotEqual(rolls[0].Who, rolls[1].Who);
+            Assert.True(rolls[1].At >= rolls[0].At + TableTalk.Seconds[TalkMove.RollDice]);
+        });
+        Assert.DoesNotContain(Evening(Four), s => s.Kind == TalkKind.Dice);
+    }
+
+    [Theory]
+    [InlineData(Belonging.Book, TalkMove.Read)]
+    [InlineData(Belonging.Purse, TalkMove.CountCoins)]
+    [InlineData(Belonging.Helmet, TalkMove.Polish)]
+    public void WhatIsBroughtToTheTableIsUsed(Belonging aside, TalkMove move)
+        => Assert.Contains(Evening(new TalkGuest[] { new(0, Aside: aside) }).SelectMany(s => s.Beats), b => b.Move == move);
+
+    [Fact]
+    public void ABottleIsPouredThenSipped()
+    {
+        List<TalkBeat> beats = Evening(new TalkGuest[] { new(0, HasBottle: true) }).SelectMany(s => s.Beats).ToList();
+        Assert.Contains(beats, b => b.Move == TalkMove.Pour);
+        Assert.Contains(beats, b => b.Move == TalkMove.Sip);
+        Assert.DoesNotContain(beats, b => b.Move == TalkMove.Drink);
+    }
+
+    [Fact]
+    public void NobodyPlaysDiceAloneAndOneSetIsEnough()
+    {
+        var random = new SeededRandom(3);
+        Assert.DoesNotContain(Belonging.Dice, Enumerable.Range(0, 500).Select(_ => TableTalk.Unpack(random, 1, false)));
+        Assert.DoesNotContain(Belonging.Dice, Enumerable.Range(0, 500).Select(_ => TableTalk.Unpack(random, 4, true)));
+        Assert.Contains(Belonging.Dice, Enumerable.Range(0, 500).Select(_ => TableTalk.Unpack(random, 4, false)));
+    }
+
+    [Fact]
     public void ThoseWhoLostSomeoneDoNotLaugh()
     {
         List<TalkScene> evening = Evening(Four, somber: true).ToList();

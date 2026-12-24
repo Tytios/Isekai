@@ -84,7 +84,7 @@ public partial class WorldController
     private void OpenMeditation()
     {
         StopWalking();
-        _meditationMenu.Open(_magic, () => Today, () => InHall || InHamlet || !_monsters.Any(m => m.Cell.DistanceTo(_heroCell) <= MeditationThreatRange && TemperOf(m) == Temperament.Aggressive)
+        _meditationMenu.Open(_magic, () => Today, () => Indoors || InHamlet || !_monsters.Any(m => m.Cell.DistanceTo(_heroCell) <= MeditationThreatRange && TemperOf(m) == Temperament.Aggressive)
             ? null
             : "Quelque chose rôde tout près. Ce n'est pas le moment de fermer les yeux.");
     }

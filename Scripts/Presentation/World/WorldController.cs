@@ -281,8 +281,8 @@ public partial class WorldController : Node3D
         SetUpAtmosphere();
         UnitView.Settle = SettleOnGround;
         CameraRig.FollowTarget = _heroView;
-        CameraRig.GroundHeight = point => InHall ? Town.GuildHallView.Depth : Grid.GroundHeight(point);
-        CameraRig.IsBlocked = point => InHall ? _hall!.IsWall(point) : _hamlet is not null && _hamlet.InsideBuilding(point);
+        CameraRig.GroundHeight = point => Indoors ? Town.TavernView.Depth : Grid.GroundHeight(point);
+        CameraRig.IsBlocked = point => _room is not null ? _room.IsWall(point) : _hamlet is not null && _hamlet.InsideBuilding(point);
         CameraRig.SnapTo(_heroView.GlobalPosition);
         CameraRig.ZoomTo(ExplorationZoom);
         RefreshFog(force: true);
@@ -322,9 +322,9 @@ public partial class WorldController : Node3D
             // Pendant la visite du hameau, le monde est figé ; l'heure et les habitants continuent.
             ThinkVillagers();
             TickExpeditions();
-            if (InHall)
+            if (Indoors)
             {
-                TickHall();
+                TickRoom();
             }
 
             return;
@@ -802,6 +802,16 @@ public partial class WorldController : Node3D
             }
         }
 
+        // « --tavern » : entre dans la taverne du village ; « --tavern=x,z,lacet » y place le héros.
+        if (args.FirstOrDefault(a => a == "--tavern" || a.StartsWith("--tavern=", System.StringComparison.Ordinal)) is { } tavernArg)
+        {
+            Callable.From(() =>
+            {
+                ArriveIn(_tavern);
+                StandIn(_tavern, tavernArg);
+            }).CallDeferred();
+        }
+
         // « --hall » : entre dans le hall de la guilde ; « --hall=x,z,lacet » y place le héros ;
         // « --board » : va droit au tableau de quêtes ; « --board=read », « take » ou « other » y fait un
         // geste au ralenti : lire, arracher, voir quelqu'un se servir (captures d'écran).
@@ -815,27 +825,46 @@ public partial class WorldController : Node3D
                     OpenBoard();
                     ShowBoardGesture(hallArg.Split('=').ElementAtOrDefault(1));
                 }
-                else if (_hall is not null && hallArg.Contains('='))
+                else
                 {
-                    float[] place = hallArg.Split('=')[1].Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-                    _heroView.SnapTo(_hall.ToGlobal(new Vector3(place[0], 0f, place[1])));
-                    CameraRig.RestoreYaw(Mathf.DegToRad(place.ElementAtOrDefault(2)));
-                    CameraRig.SnapTo(_heroView.GlobalPosition);
+                    StandIn(_hall, hallArg);
                 }
             }).CallDeferred();
         }
 
-        // « --talk=Toast,3.9 » (avec --hall) : toutes les tables jouent cette scène (voir TalkKind), figée au bout de 3,9 s ;
+        // « --brawl » (avec --hall ou --tavern) : une bagarre éclate tout de suite ; « --brawl=12 » fige l'image 12 s après son début.
+        if (args.FirstOrDefault(a => a == "--brawl" || a.StartsWith("--brawl=", System.StringComparison.Ordinal)) is { } brawl)
+        {
+            foreach (Town.TavernView room in Rooms)
+            {
+                room.Crowd.ForcedBrawl = brawl.Contains('=') ? double.Parse(brawl.Split('=')[1], System.Globalization.CultureInfo.InvariantCulture) : 1e6;
+            }
+        }
+
+        // « --move=Eat,1.2 » (avec --hall ou --tavern) : toute la salle fait ce geste, figé 1,2 s après son début.
+        if (args.FirstOrDefault(a => a.StartsWith("--move=", System.StringComparison.Ordinal)) is { } move)
+        {
+            string[] shown = move.Split('=')[1].Split(',');
+            foreach (Town.TavernView room in Rooms)
+            {
+                room.Crowd.Shown = (System.Enum.Parse<TalkMove>(shown[0]), shown.Length > 1 ? double.Parse(shown[1], System.Globalization.CultureInfo.InvariantCulture) : 1e6);
+            }
+        }
+
+        // « --talk=Toast,3.9 » (avec --hall ou --tavern) : toutes les tables jouent cette scène (voir TalkKind), figée au bout de 3,9 s ;
         // « --bard » : le barde vient de finir son air, la salle applaudit (captures d'écran).
-        if (args.FirstOrDefault(a => a.StartsWith("--talk=", System.StringComparison.Ordinal)) is { } talk && _hall is not null)
+        if (args.FirstOrDefault(a => a.StartsWith("--talk=", System.StringComparison.Ordinal)) is { } talk)
         {
             string[] scene = talk["--talk=".Length..].Split(',');
-            _hall.Crowd.Forced = (System.Enum.Parse<TalkKind>(scene[0]), scene.Length > 1 ? double.Parse(scene[1], System.Globalization.CultureInfo.InvariantCulture) : 1e6);
+            foreach (Town.TavernView room in Rooms)
+            {
+                room.Crowd.Forced = (System.Enum.Parse<TalkKind>(scene[0]), scene.Length > 1 ? double.Parse(scene[1], System.Globalization.CultureInfo.InvariantCulture) : 1e6);
+            }
         }
 
         if (args.Contains("--bard"))
         {
-            GetTree().CreateTimer(4.0).Timeout += () => _hall?.Bard.EndPiece();
+            GetTree().CreateTimer(4.0).Timeout += () => _room?.Bard.EndPiece();
         }
 
         // « --gesture=recette » ou « --gesture=dress » : joue ce geste au ralenti (captures d'écran).

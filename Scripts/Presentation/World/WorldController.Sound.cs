@@ -13,7 +13,7 @@ public partial class WorldController
     {
         AudioService audio = Game.Instance.Audio;
         // Dans une salle, la musique vient du barde (HallBard) : pas de musique « de nulle part ».
-        audio.PlayMusic(_combat is not null ? _fightMusic : InHall ? MusicMood.None : MusicPicker.Travelling(WorldHour, InHamlet));
+        audio.PlayMusic(_combat is not null ? _fightMusic : Indoors ? MusicMood.None : MusicPicker.Travelling(WorldHour, InHamlet));
         if (_combat is null)
         {
             // Devant le tableau, on est toujours dans la salle : la musique ne s'étouffe pas.
@@ -25,8 +25,8 @@ public partial class WorldController
     private void OnHeroFootfall(bool sprinting)
     {
         bool hard = _combat is null && (InHamlet || OnRoad);
-        Game.Instance.Audio.Play(InHall ? Sfx.StepWood : hard ? Sfx.StepStone : Sfx.StepGrass, sprinting ? 5f : 0f, sprinting ? 0.92f : 1f);
-        if (sprinting && !InHall)
+        Game.Instance.Audio.Play(Indoors ? Sfx.StepWood : hard ? Sfx.StepStone : Sfx.StepGrass, sprinting ? 5f : 0f, sprinting ? 0.92f : 1f);
+        if (sprinting && !Indoors)
         {
             _heroView.Puff();
         }

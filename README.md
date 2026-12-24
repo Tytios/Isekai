@@ -69,7 +69,10 @@ Ou à la main :
 | `--tutorial` | Développement : commence par la formation (automatique pour une nouvelle partie lancée depuis le menu) |
 | `--hall[=x,z,lacet]` | Développement : démarre dans le hall de la guilde (`--rush` : les groupes vont et viennent plus vite) |
 | `--board[=read/take/other]` | Développement : démarre devant le tableau de quêtes ; lire un papier, l'arracher, ou voir quelqu'un se servir (au ralenti) |
-| `--talk=scène[,s]` | Développement (avec `--hall`) : toutes les tables jouent la même scène (`Chat`, `Story`, `Quarrel`, `Toast`, `Secret`, `Music`, `Quiet`), figée au bout de `s` secondes |
+| `--tavern[=x,z,lacet[,distance]]` | Développement : démarre dans la taverne du village ; avec une distance (aussi pour `--hall`), la caméra regarde la salle de près, sans le héros |
+| `--brawl[=s]` | Développement (avec `--hall` ou `--tavern`) : une bagarre éclate, suivie par la caméra, figée au bout de `s` secondes |
+| `--move=geste[,s]` | Développement (avec `--hall` ou `--tavern`) : toute la salle fait le même geste (`Eat`, `Pour`, `RollDice`, `Read`…), figé au bout de `s` secondes |
+| `--talk=scène[,s]` | Développement (avec `--hall` ou `--tavern`) : toutes les tables jouent la même scène (`Chat`, `Story`, `Quarrel`, `Toast`, `Secret`, `Music`, `Quiet`), figée au bout de `s` secondes |
 | `--bard` | Développement (avec `--hall`) : le barde finit son air, la salle applaudit |
 | `--counter` | Développement (avec `--hall`) : face à la réceptionniste, deux papiers à faire valider |
 | `--map[=N]` | Développement : déplie la carte du monde (N : cases supposées déjà explorées autour du départ) |
@@ -79,7 +82,7 @@ Ou à la main :
 | `--fall` | Développement : ouvre le choix du retour après une défaite |
 | `--slots` | Développement : ouvre le choix des emplacements de sauvegarde au menu |
 | `--help-chance=N` | Développement : chance (en %) qu'un groupe voisin propose son aide |
-| `--probe` | Sondes de test : le jeu se contrôle seul (données, formation, menus à 4 formats d'écran, commerce, marche, combat, retour) et se ferme avec le code 1 en cas d'échec |
+| `--probe` | Sondes de test : le jeu se contrôle seul (données, formation, menus à 4 formats d'écran, commerce, marche, combat, retour) et se ferme avec le code 1 en cas d'échec. `--probe=1`, `2` et `3` en font chacun une part, à lancer en même temps |
 | `--credits` | Développement : ouvre l'écran de crédits du menu principal |
 
 ## Tests

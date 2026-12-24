@@ -93,19 +93,24 @@ public partial class WorldController
             };
             villager.Current = Routine.Current(villager.Schedule, DayClock.Hour(PlaySeconds));
             view.SnapTo(HamletSpot(villager, villager.Current?.Place ?? "square"));
-            if (GuildHallView.Holds(view.GlobalPosition))
+            if (RoomOf(villager.Current?.Place) is { } inside)
             {
-                view.FaceNow(view.GlobalPosition + (view.GlobalPosition.X < _hall!.GlobalPosition.X ? Vector3.Right : Vector3.Back));
+                view.FaceNow(view.GlobalPosition + (view.GlobalPosition.X < inside.GlobalPosition.X ? Vector3.Right : Vector3.Back));
             }
 
             _villagers.Add(villager);
         }
 
-        _hall?.Staff.SetUp(
-            _hall,
-            _villagers.Where(v => v.Data.Post.StartsWith("kitchen_", System.StringComparison.Ordinal)).Select(v => (v.View, v.Carried)),
-            _villagers.FirstOrDefault(v => v.Data.Post == "bar")?.View);
-        _hall?.Bard.SetUp(_hall, _villagers.FirstOrDefault(v => v.Data.Post == "stage")?.View);
+        // Chaque salle a son service et son barde : ceux dont la journée s'y passe.
+        foreach (TavernView room in Rooms)
+        {
+            List<Villager> here = _villagers.Where(v => v.Data.Post.Length > 0 && v.Schedule.Any(e => RoomOf(e.Place) == room)).ToList();
+            room.Staff.SetUp(
+                room,
+                here.Where(v => v.Data.Post.StartsWith("kitchen_", System.StringComparison.Ordinal)).Select(v => (v.View, v.Carried)),
+                here.FirstOrDefault(v => v.Data.Post == "bar")?.View);
+            room.Bard.SetUp(room, here.FirstOrDefault(v => v.Data.Post == "stage")?.View);
+        }
     }
 
     /// <summary>Toutes les quelques secondes : chacun passe à l'activité de l'heure.</summary>
@@ -154,7 +159,8 @@ public partial class WorldController
 
     private static string PlaceName(string place) => place switch
     {
-        "tavern" => "dans le hall de la guilde",
+        "guild" => "dans le hall de la guilde",
+        "tavern" => "à la taverne",
         "market" => "au marché",
         "well" => "au puits",
         "home" => "chez lui",

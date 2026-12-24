@@ -1,0 +1,444 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Presentation/Town/TavernView.cs" id="view"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/tavern_shell.glb" id="shell"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/tavern_stairs.glb" id="stairs"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_door.glb" id="hall_door"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_kitchen.glb" id="hall_kitchen"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_kitchen_leaf.glb" id="hall_kitchen_leaf"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_table_short.glb" id="hall_table_short"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_bar.glb" id="hall_bar"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_chandelier.glb" id="hall_chandelier"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_table_round.glb" id="hall_table_round"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_table_square.glb" id="hall_table_square"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_table_corner.glb" id="hall_table_corner"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_stool.glb" id="hall_stool"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_podium.glb" id="hall_podium"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/cat.glb" id="cat"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/hall_table_banquet.glb" id="hall_table_banquet"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/floor_rack.glb" id="rack"]
+[ext_resource type="Resource" path="res://Data/Taverns/ware.tres" id="ware"]
+[ext_resource type="Resource" path="res://Data/Taverns/decor.tres" id="decor"]
+
+[sub_resource type="Environment" id="air"]
+background_mode = 1
+background_color = Color(0.01, 0.01, 0.015, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.47, 0.36, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 4
+tonemap_exposure = 1.25
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.4
+ssil_enabled = true
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.02
+glow_hdr_threshold = 1.0
+
+[node name="Tavern" type="Node3D"]
+script = ExtResource("view")
+Air = SubResource("air")
+Ware = ExtResource("ware")
+DecorSet = ExtResource("decor")
+HalfSize = Vector2(8.5, 6.5)
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="Entrance" type="Node3D" parent="Doors"]
+position = Vector3(0, 0, 6.36)
+
+[node name="Left" parent="Doors/Entrance" instance=ExtResource("hall_door")]
+position = Vector3(-0.92, 0, 0)
+
+[node name="Right" parent="Doors/Entrance" instance=ExtResource("hall_door")]
+position = Vector3(0.92, 0, 0)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Kitchen" type="Node3D" parent="Doors"]
+position = Vector3(-8.6, 0, -3.6)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/swing = true
+metadata/reach = 1.15
+
+[node name="Left" parent="Doors/Kitchen" instance=ExtResource("hall_kitchen_leaf")]
+position = Vector3(-0.54, 0, 0)
+
+[node name="Right" parent="Doors/Kitchen" instance=ExtResource("hall_kitchen_leaf")]
+position = Vector3(0.54, 0, 0)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Kitchen" parent="." instance=ExtResource("hall_kitchen")]
+position = Vector3(-8.5, 0, -3.6)
+
+[node name="Hearth" type="Node3D" parent="."]
+position = Vector3(7.95, 0.24, 0)
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Bar" parent="Furniture" groups=["obstacle"] instance=ExtResource("hall_bar")]
+position = Vector3(-7.5, 0, 1)
+
+[node name="Podium" parent="Furniture" groups=["obstacle_round"] instance=ExtResource("hall_podium")]
+position = Vector3(-7.0, 0, 5.1)
+rotation_degrees = Vector3(0, 125, 0)
+
+[node name="Cat" parent="Furniture" instance=ExtResource("cat")]
+position = Vector3(6.8, 0, 1.2)
+rotation_degrees = Vector3(0, 60, 0)
+
+[node name="Banquet1" parent="Furniture" groups=["obstacle"] instance=ExtResource("hall_table_banquet")]
+position = Vector3(3.3, 0, -3.7)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Banquet2" parent="Furniture" groups=["obstacle"] instance=ExtResource("hall_table_banquet")]
+position = Vector3(3.3, 0, -0.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Banquet7" parent="Furniture" groups=["obstacle"] instance=ExtResource("hall_table_banquet")]
+position = Vector3(-3.2, 0, -2.3)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Rack" parent="Furniture" groups=["obstacle"] instance=ExtResource("rack")]
+position = Vector3(-2.5, 0, 6.42)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Stairs" parent="Furniture" groups=["obstacle"] instance=ExtResource("stairs")]
+position = Vector3(-8.3, 0, -6.5)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Rack2" parent="Furniture" groups=["obstacle"] instance=ExtResource("rack")]
+position = Vector3(2.5, 0, 6.42)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="WallN1A" type="Marker3D" parent="Decor"]
+position = Vector3(-3.35, 2.05, -6.492)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/width = 1.55
+
+[node name="WallN1B" type="Marker3D" parent="Decor"]
+position = Vector3(-1.55, 2.05, -6.492)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/width = 1.55
+
+[node name="WallN2" type="Marker3D" parent="Decor"]
+position = Vector3(0.85, 2.05, -6.492)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/width = 1.1
+
+[node name="WallN3" type="Marker3D" parent="Decor"]
+position = Vector3(3.55, 2.05, -6.492)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/width = 1.1
+
+[node name="WallN4A" type="Marker3D" parent="Decor"]
+position = Vector3(5.3, 2.05, -6.492)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/width = 1.6
+
+[node name="WallN4B" type="Marker3D" parent="Decor"]
+position = Vector3(7.15, 2.05, -6.492)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/width = 1.6
+
+[node name="WallS5" type="Marker3D" parent="Decor"]
+position = Vector3(2.7, 2.05, 6.492)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/width = 1.7
+
+[node name="WallS6" type="Marker3D" parent="Decor"]
+position = Vector3(-2.7, 2.05, 6.492)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/width = 1.7
+
+[node name="WallS7" type="Marker3D" parent="Decor"]
+position = Vector3(-5.05, 2.05, 6.492)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/width = 1
+
+[node name="WallS8" type="Marker3D" parent="Decor"]
+position = Vector3(7.75, 2.05, 6.492)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/width = 1
+
+[node name="WallE9" type="Marker3D" parent="Decor"]
+position = Vector3(8.492, 2.05, 2.87)
+rotation_degrees = Vector3(0, -90, 0)
+metadata/width = 0.9
+
+[node name="WallE10" type="Marker3D" parent="Decor"]
+position = Vector3(8.492, 2.05, -2.87)
+rotation_degrees = Vector3(0, -90, 0)
+metadata/width = 0.9
+
+[node name="WallE11" type="Marker3D" parent="Decor"]
+position = Vector3(8.492, 2.05, 5.5)
+rotation_degrees = Vector3(0, -90, 0)
+metadata/width = 1.6
+
+[node name="WallE12" type="Marker3D" parent="Decor"]
+position = Vector3(8.492, 2.05, -5.5)
+rotation_degrees = Vector3(0, -90, 0)
+metadata/width = 1.6
+
+[node name="WallW13" type="Marker3D" parent="Decor"]
+position = Vector3(-8.492, 2.05, 4.85)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/width = 1.6
+
+[node name="FloorN14" type="Marker3D" parent="Decor"]
+position = Vector3(0.9, 0, -6.425)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/width = 1.5
+metadata/floor = true
+
+[node name="FloorN15" type="Marker3D" parent="Decor"]
+position = Vector3(-2.2, 0, -6.425)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/width = 1.5
+metadata/floor = true
+
+[node name="FloorS16" type="Marker3D" parent="Decor"]
+position = Vector3(5, 0, 6.425)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/width = 1.75
+metadata/floor = true
+
+[node name="FloorE17" type="Marker3D" parent="Decor"]
+position = Vector3(8.425, 0, 2.9)
+rotation_degrees = Vector3(0, -90, 0)
+metadata/width = 0.8
+metadata/floor = true
+
+[node name="Tables" type="Node3D" parent="."]
+
+[node name="Long1A" type="Node3D" parent="Tables"]
+position = Vector3(4.02, 0, -3.7)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 4
+metadata/shape = "half"
+
+[node name="Long1B" type="Node3D" parent="Tables"]
+position = Vector3(2.58, 0, -3.7)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/seats = 4
+metadata/shape = "half"
+
+[node name="Long2A" type="Node3D" parent="Tables"]
+position = Vector3(4.02, 0, -0.8)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 4
+metadata/shape = "half"
+
+[node name="Long2B" type="Node3D" parent="Tables"]
+position = Vector3(2.58, 0, -0.8)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/seats = 4
+metadata/shape = "half"
+
+[node name="Bench3" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_short")]
+position = Vector3(2.9, 0, 2)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 4
+metadata/shape = "bench"
+
+[node name="Bench4" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_short")]
+position = Vector3(2.9, 0, 4.7)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 4
+metadata/shape = "bench"
+
+[node name="Round5" parent="Tables" groups=["obstacle_round"] instance=ExtResource("hall_table_round")]
+position = Vector3(6.3, 0, -3.5)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 4
+metadata/shape = "round"
+
+[node name="Square6" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_square")]
+position = Vector3(6.3, 0, 3.7)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 4
+metadata/shape = "square"
+
+[node name="Long7A" type="Node3D" parent="Tables"]
+position = Vector3(-2.48, 0, -2.3)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 4
+metadata/shape = "half"
+
+[node name="Long7B" type="Node3D" parent="Tables"]
+position = Vector3(-3.92, 0, -2.3)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/seats = 4
+metadata/shape = "half"
+
+[node name="Round8" parent="Tables" groups=["obstacle_round"] instance=ExtResource("hall_table_round")]
+position = Vector3(-3.2, 0, 0.7)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 4
+metadata/shape = "round"
+
+[node name="Bench9" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_short")]
+position = Vector3(-3.4, 0, 3.6)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/seats = 4
+metadata/shape = "bench"
+
+[node name="Corner10" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_corner")]
+position = Vector3(7.5, 0, 5.6)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/seats = 1
+metadata/shape = "corner"
+
+[node name="Corner11" parent="Tables" groups=["obstacle"] instance=ExtResource("hall_table_corner")]
+position = Vector3(7.5, 0, -5.6)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/seats = 1
+metadata/shape = "corner"
+
+[node name="Stool12" parent="Tables" groups=["obstacle_round"] instance=ExtResource("hall_stool")]
+position = Vector3(-5.55, 0, -0.9)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/seats = 1
+metadata/shape = "stool"
+
+[node name="Stool13" parent="Tables" groups=["obstacle_round"] instance=ExtResource("hall_stool")]
+position = Vector3(-5.55, 0, 0.1)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/seats = 1
+metadata/shape = "stool"
+
+[node name="Stool14" parent="Tables" groups=["obstacle_round"] instance=ExtResource("hall_stool")]
+position = Vector3(-5.55, 0, 2.2)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/seats = 1
+metadata/shape = "stool"
+
+[node name="Chandeliers" type="Node3D" parent="."]
+
+[node name="Chandelier1" parent="Chandeliers" instance=ExtResource("hall_chandelier")]
+position = Vector3(-3.3, 3.3, 0.2)
+
+[node name="Chandelier2" parent="Chandeliers" instance=ExtResource("hall_chandelier")]
+position = Vector3(3.3, 3.3, 0.2)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Hearth" type="OmniLight3D" parent="Lights"]
+position = Vector3(6.8, 0.95, 0)
+light_color = Color(1, 0.48, 0.18, 1)
+light_energy = 6.0
+shadow_enabled = true
+omni_range = 11
+omni_attenuation = 1.2
+metadata/flicker = 0.22
+
+[node name="ChandelierWest" type="OmniLight3D" parent="Lights"]
+position = Vector3(-3.3, 3.2, 0.2)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 4.6
+shadow_enabled = true
+omni_range = 9
+omni_attenuation = 1.2
+metadata/flicker = 0.05
+
+[node name="ChandelierEast" type="OmniLight3D" parent="Lights"]
+position = Vector3(3.3, 3.2, 0.2)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 4.6
+shadow_enabled = true
+omni_range = 9
+omni_attenuation = 1.2
+metadata/flicker = 0.05
+
+[node name="Bar" type="OmniLight3D" parent="Lights"]
+position = Vector3(-6.1, 2, 1)
+light_color = Color(1, 0.66, 0.34, 1)
+light_energy = 2.2
+shadow_enabled = false
+omni_range = 4.5
+omni_attenuation = 1.2
+metadata/flicker = 0.08
+
+[node name="Kitchen" type="OmniLight3D" parent="Lights"]
+position = Vector3(-10.7, 2.1, -3.4)
+light_color = Color(1, 0.55, 0.25, 1)
+light_energy = 3.4
+shadow_enabled = true
+omni_range = 5
+omni_attenuation = 1.1
+metadata/flicker = 0.16
+
+[node name="Stairs" type="OmniLight3D" parent="Lights"]
+position = Vector3(-6, 3.2, -5.4)
+light_color = Color(1, 0.7, 0.4, 1)
+light_energy = 1.6
+shadow_enabled = false
+omni_range = 4
+metadata/flicker = 0.06
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="door" type="Marker3D" parent="Places"]
+position = Vector3(0, 0, 5.9)
+
+[node name="hero" type="Marker3D" parent="Places"]
+position = Vector3(0, 0, 4)
+
+[node name="bar" type="Marker3D" parent="Places"]
+position = Vector3(-7.1, 0, 0.8)
+
+[node name="bar_end" type="Marker3D" parent="Places"]
+position = Vector3(-7.1, 0, 3.1)
+
+[node name="bar_gate" type="Marker3D" parent="Places"]
+position = Vector3(-6.9, 0, 3.95)
+
+[node name="barrel_1" type="Marker3D" parent="Places"]
+position = Vector3(-7.15, 0, -0.5)
+
+[node name="barrel_2" type="Marker3D" parent="Places"]
+position = Vector3(-7.15, 0, 1.9)
+
+[node name="stage" type="Marker3D" parent="Places"]
+position = Vector3(-7, 0.206, 5.1)
+
+[node name="guest_1" type="Marker3D" parent="Places"]
+position = Vector3(6.9, 0, -1.9)
+
+[node name="guest_2" type="Marker3D" parent="Places"]
+position = Vector3(5.4, 0, 1.2)
+
+[node name="kitchen_door" type="Marker3D" parent="Places"]
+position = Vector3(-7.8, 0, -3.6)
+
+[node name="kitchen_in" type="Marker3D" parent="Places"]
+position = Vector3(-9.6, 0, -3.6)
+
+[node name="kitchen_1" type="Marker3D" parent="Places"]
+position = Vector3(-10.1, 0, -2.3)
+
+[node name="kitchen_2" type="Marker3D" parent="Places"]
+position = Vector3(-10.4, 0, -5)
+
+[node name="kitchen_3" type="Marker3D" parent="Places"]
+position = Vector3(-11.1, 0, -3.9)
+
+[node name="stairs" type="Marker3D" parent="Places"]
+position = Vector3(-4.8, 0, -5.9)
+
+[node name="stairs_top" type="Marker3D" parent="Places"]
+position = Vector3(-8, 3.9, -5.9)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="Door" type="Marker3D" parent="Interactions"]
+position = Vector3(0, 0, 5.7)
+metadata/kind = "Leave"
+metadata/prompt = "sortir dans le hameau"

@@ -23,6 +23,12 @@ public partial class HallCrowd : Node3D
     private static readonly Color[] Cloth = { new(0.42f, 0.20f, 0.17f), new(0.20f, 0.29f, 0.24f), new(0.21f, 0.25f, 0.37f), new(0.41f, 0.32f, 0.19f), new(0.31f, 0.24f, 0.36f), new(0.29f, 0.28f, 0.28f) };
     private static readonly string[] ClothMaterials = { "vert_sombre", "marine", "bordeaux", "violet_sombre", "tunique", "sauge", "moutarde", "brique", "sarcelle" };
 
+    /// <summary>Carnations des gens du pays : cinq modèles, mais personne n'a deux fois la même tête.</summary>
+    private static readonly Color[] Skins = new Color[] { new(0.68f, 0.45f, 0.36f), new(0.62f, 0.36f, 0.27f), new(0.52f, 0.31f, 0.175f), new(0.40f, 0.235f, 0.130f), new(0.285f, 0.135f, 0.070f), new(0.150f, 0.066f, 0.036f), new(0.062f, 0.028f, 0.018f) }.Select(c => c.LinearToSrgb()).ToArray();
+    private static readonly Color[] Hair = new Color[] { new(0.055f, 0.030f, 0.020f), new(0.014f, 0.014f, 0.024f), new(0.30f, 0.18f, 0.065f), new(0.26f, 0.25f, 0.25f), new(0.115f, 0.055f, 0.026f), new(0.150f, 0.036f, 0.018f) }.Select(c => c.LinearToSrgb()).ToArray();
+    private static readonly string[] SkinMaterials = { "peau_porcelaine", "peau_claire", "peau_rosee", "peau_doree", "peau_olive", "peau_cuivree", "peau_brune", "peau_ebene" };
+    private static readonly string[] HairMaterials = { "cheveux_bruns", "cheveux_noirs", "cheveux_roux", "cheveux_blonds", "cheveux_chatains", "cheveux_auburn" };
+
     private readonly List<Patron> _patrons = new();
     private readonly List<(int Group, Node3D Mug)> _fullMugs = new();
 
@@ -32,6 +38,7 @@ public partial class HallCrowd : Node3D
     private HallLife? _life;
     private TavernView _hall = null!;
     private IReadOnlyList<UnitVisualResource> _looks = Array.Empty<UnitVisualResource>();
+    private IReadOnlyList<UnitVisualResource> _locals = Array.Empty<UnitVisualResource>();
 
     private sealed class Patron
     {
@@ -52,6 +59,12 @@ public partial class HallCrowd : Node3D
 
         public required HeldItemResource? Weapon { get; init; }
 
+        /// <summary>Échelle du personnage, donc de son arme.</summary>
+        public required float Scale { get; init; }
+
+        /// <summary>Quelqu'un du pays, sans arme ni aventure.</summary>
+        public required bool Local { get; init; }
+
         /// <summary>De retour d'une quête ratée : on boit en silence.</summary>
         public required bool Sombre { get; init; }
 
@@ -67,11 +80,26 @@ public partial class HallCrowd : Node3D
         /// <summary>Sa chope est dans sa main, plus sur la table.</summary>
         public bool Holding { get; set; }
 
+        /// <summary>Son geste en cours.</summary>
+        public TalkMove? Doing { get; set; }
+
+        /// <summary>L'objet de la table qu'il a en main (gobelet, bouteille), caché le temps du geste.</summary>
+        public Node3D? Lifted { get; set; }
+
         /// <summary>Posture assise choisie à l'arrivée (accoudé, assoupi…).</summary>
         public string Posture { get; set; } = "Sit_Idle";
 
         /// <summary>Ses affaires, posées à côté de lui sur la table.</summary>
         public Node3D? Aside { get; set; }
+
+        /// <summary>Ce que sont ces affaires : ses gestes en dépendent.</summary>
+        public Belonging Thing { get; set; }
+
+        /// <summary>Sa place au râtelier (−1 : son arme n'y est pas).</summary>
+        public int RackSlot { get; set; } = -1;
+
+        /// <summary>Son arme, couchée sous le banc faute de place au râtelier.</summary>
+        public Node3D? Laid { get; set; }
 
         /// <summary>Il se lève ou change d'idée : ce qu'il allait faire n'a plus cours.</summary>
         public bool Going { get; set; }
@@ -85,6 +113,9 @@ public partial class HallCrowd : Node3D
     public int Seated => _patrons.Count(p => p.Seated);
 
     public int Count => _patrons.Count;
+
+    /// <summary>Combien sont des gens du pays (sondes).</summary>
+    public int Locals => _patrons.Count(p => p.Local);
 
     /// <summary>Commandes et tables à débarrasser.</summary>
     public HallService Service { get; private set; } = null!;
@@ -100,12 +131,15 @@ public partial class HallCrowd : Node3D
 
     /// <param name="hall">La salle.</param>
     /// <param name="looks">Apparences possibles (les aventuriers du jeu).</param>
-    public void SetUp(TavernView hall, IReadOnlyList<UnitVisualResource> looks)
+    /// <param name="locals">Gens du pays ; aucun au hall de la guilde.</param>
+    public void SetUp(TavernView hall, IReadOnlyList<UnitVisualResource> looks, IReadOnlyList<UnitVisualResource> locals)
     {
         _hall = hall;
         _looks = looks;
+        _locals = locals;
+        _brawl = new TavernBrawl(_random);
         Service = new HallService(_random);
-        _life = new HallLife(hall.Seating.Select(t => new HallSeat(t.Seats, t.Kind)).ToList(), hall.BrowseSpots, _random) { IsReady = t => !Service.IsDirty(t), HasBoard = hall.BoardAt is not null };
+        _life = new HallLife(hall.Seating.Select(t => new HallSeat(t.Seats, t.Kind)).ToList(), hall.BrowseSpots, _random) { IsReady = t => !Service.IsDirty(t), HasBoard = hall.BoardAt is not null, HasRooms = hall.HasRooms, Locals = locals.Count > 0 ? HallLife.VillageLocals : _ => 0 };
     }
 
     /// <summary>La salle telle qu'on la trouve en entrant : déjà pleine de vie.</summary>
@@ -119,6 +153,7 @@ public partial class HallCrowd : Node3D
 
         Now = now;
         _life.Settle(now, hour);
+        _brawl.Settle(now);
         foreach (HallGroup group in _life.Groups)
         {
             SeatAtOnce(group, Welcome(group), now);
@@ -134,6 +169,11 @@ public partial class HallCrowd : Node3D
             patron.View.FaceNow(patron.Table);
             if (patron.TableIndex >= 0)
             {
+                if (KeepsWeapon(patron) is false && _hall.Rack?.Reserve() is >= 0 and var slot)
+                {
+                    PutOnRack(patron, slot);
+                }
+
                 Sit(patron);
             }
         }
@@ -180,10 +220,14 @@ public partial class HallCrowd : Node3D
         foreach (Patron patron in _patrons)
         {
             patron.View.QueueFree();
+            patron.Aside?.QueueFree();
+            patron.Laid?.QueueFree();
         }
 
         _patrons.Clear();
         _circles.Clear();
+        _fight = null;
+        _hall.Rack?.Clear();
         ClearMugs(_ => true);
         foreach (var dish in _dishes.Values)
         {
@@ -212,12 +256,30 @@ public partial class HallCrowd : Node3D
     public void PutDish(int table, int seat, Dish dish, bool quiet = false, bool empty = false)
     {
         TakeDish(table, seat);
-        if (dish == Dish.None || !_hall.Dishes.TryGetValue(ModelOf(dish, empty), out PackedScene? scene))
+        if (dish == Dish.None || !_hall.Ware.Dishes.TryGetValue(ModelOf(dish, empty), out PackedScene? scene))
         {
             return;
         }
 
         var node = scene.Instantiate<Node3D>();
+        if (dish == Dish.Bottle)
+        {
+            // La bouteille et son gobelet : deux objets, qui se prennent l'un sans l'autre.
+            node.Name = "Bottle";
+            node.Position = new Vector3(0.08f, 0f, -0.02f);
+            var both = new Node3D();
+            both.AddChild(node);
+            if (_hall.Ware.Dishes.TryGetValue("goblet", out PackedScene? goblet))
+            {
+                var cup = goblet.Instantiate<Node3D>();
+                cup.Name = "Goblet";
+                cup.Position = new Vector3(-0.07f, 0f, 0.05f);
+                both.AddChild(cup);
+            }
+
+            node = both;
+        }
+
         AddChild(node);
         node.GlobalPosition = _hall.Seating[table].DishAt(seat);
         node.LookAt(_hall.Seating[table].Seat(seat) with { Y = node.GlobalPosition.Y }, useModelFront: true);
@@ -250,7 +312,13 @@ public partial class HallCrowd : Node3D
             return;
         }
 
+        double passed = now - Now;
         Now = now;
+        if (BrawlTick(now, hour, passed))
+        {
+            return;
+        }
+
         foreach ((int table, int seat, Dish dish) in Service.Emptied(now))
         {
             PutDish(table, seat, dish, quiet: true, empty: true);
@@ -268,7 +336,15 @@ public partial class HallCrowd : Node3D
             foreach (Patron patron in Welcome(group))
             {
                 // En file à la porte, puis chacun gagne sa place.
-                patron.View.SnapTo(_hall.PlacePosition("door") + new Vector3((patron.Index % 2 * 0.7f) - 0.35f, 0f, 0.1f));
+                if (group.FromRooms)
+                {
+                    patron.View.SnapTo(_hall.PlacePosition("stairs_top"));
+                }
+                else
+                {
+                    patron.View.SnapTo(_hall.PlacePosition("door") + new Vector3((patron.Index % 2 * 0.7f) - 0.35f, 0f, 0.1f));
+                }
+
                 patron.View.FaceNow(_hall.GlobalPosition);
                 if (group.Table < 0)
                 {
@@ -304,7 +380,7 @@ public partial class HallCrowd : Node3D
                 }
                 else
                 {
-                    GoHome(patron);
+                    GoHome(patron, upstairs: group.Activity == HallActivity.GoingUp);
                 }
             }
         }
@@ -320,24 +396,25 @@ public partial class HallCrowd : Node3D
 
     private List<Patron> Welcome(HallGroup group)
     {
-        List<UnitVisualResource> looks = _looks.ToList();
+        bool local = group.IsLocal && _locals.Count > 0;
+        List<UnitVisualResource> looks = (local ? _locals : _looks).ToList();
         _random.Shuffle(looks);
         // Seul dans un coin, capuche baissée sur les yeux. Au bar, on en croise un de temps en temps.
-        bool hooded = _hall.Loners.Count > 0 && (group.Kind == SeatKind.Corner || (group.Size == 1 && _random.Next(0, 100) < 25));
+        bool hooded = !local && _hall.Ware.Loners.Count > 0 && (group.Kind == SeatKind.Corner || (group.Size == 1 && _random.Next(0, 100) < 25));
         var patrons = new List<Patron>();
         for (int i = 0; i < group.Size; i++)
         {
-            UnitVisualResource look = hooded ? _hall.Loners[(group.Id + i) % _hall.Loners.Count] : looks[i % looks.Count];
-            UnitView view = UnitView.Create(Dress(look, recolor: !hooded), $"Patron{group.Id}_{i}");
+            UnitVisualResource look = hooded ? _hall.Ware.Loners[(group.Id + i) % _hall.Ware.Loners.Count] : looks[i % looks.Count];
+            UnitView view = UnitView.Create(local ? DressLocal(look) : Dress(look, recolor: !hooded), $"Patron{group.Id}_{i}");
             AddChild(view);
             view.DimGlow(0.12f);
-            patrons.Add(MakePatron(view, look.Weapon, group, i));
+            patrons.Add(MakePatron(view, look.Weapon, look.Scale, group, i));
         }
 
         // Une chope pleine devant la place de ceux qui ne sont pas revenus.
         for (int i = group.Size; group.Table >= 0 && i < Math.Min(_hall.Seating[group.Table].Seats, group.Size + group.Missing); i++)
         {
-            if (_hall.Dishes.TryGetValue("mug_full", out PackedScene? full))
+            if (_hall.Ware.Dishes.TryGetValue("mug_full", out PackedScene? full))
             {
                 var mug = full.Instantiate<Node3D>();
                 AddChild(mug);
@@ -350,24 +427,26 @@ public partial class HallCrowd : Node3D
         return patrons;
     }
 
-    private Patron MakePatron(UnitView view, HeldItemResource? weapon, HallGroup group, int index)
+    private Patron MakePatron(UnitView view, HeldItemResource? weapon, float scale, HallGroup group, int index)
     {
         bool standing = group.Table < 0;
         return new Patron
         {
             View = view,
             Weapon = weapon,
+            Scale = scale,
             Sombre = group.IsSombre || group.Kind == SeatKind.Corner,
             Group = group.Id,
             Index = index,
             Kind = group.Kind,
+            Local = group.IsLocal,
             TableIndex = group.Table,
             Seat = standing ? _hall.PlacePosition($"browse_{group.Spot + 1}") : _hall.Seating[group.Table].Seat(index),
             Table = standing ? _hall.PlacePosition($"browse_{group.Spot + 1}") + Vector3.Forward : _hall.Seating[group.Table].Facing(index),
         };
     }
 
-    private Patron SeatFor(Patron patron, HallGroup group) => MakePatron(patron.View, patron.Weapon, group, patron.Index);
+    private Patron SeatFor(Patron patron, HallGroup group) => MakePatron(patron.View, patron.Weapon, patron.Scale, group, patron.Index);
 
     /// <summary>Le groupe se lève : ce qui reste sur sa table attend la serveuse, ou le tavernier au bar.</summary>
     private void LeaveTable(HallGroup group, double now)
@@ -438,11 +517,67 @@ public partial class HallCrowd : Node3D
         return dressed;
     }
 
+    /// <summary>Les gens du pays : mêmes habits de tous les jours, mais chacun ses couleurs et sa tête.</summary>
+    private UnitVisualResource DressLocal(UnitVisualResource look)
+    {
+        UnitVisualResource dressed = Dress(look, recolor: false);
+        Color main = Cloth[_random.Next(0, Cloth.Length)];
+        Color other = Cloth[_random.Next(0, Cloth.Length)];
+        Color skin = Skins[_random.Next(0, Skins.Length)];
+        Color hair = Hair[_random.Next(0, Hair.Length)];
+        var colors = new Godot.Collections.Dictionary<string, Color>();
+        for (int i = 0; i < ClothMaterials.Length; i++)
+        {
+            colors[ClothMaterials[i]] = i % 2 == 0 ? main : other;
+        }
+
+        foreach (string name in SkinMaterials)
+        {
+            colors[name] = skin;
+        }
+
+        foreach (string name in HairMaterials)
+        {
+            colors[name] = hair;
+        }
+
+        dressed.MaterialColors = colors;
+        return dressed;
+    }
+
+    // ───────────────────────────── Armes ─────────────────────────────
+
+    /// <summary>Rien à déposer, ou pas envie : celui du fond garde sa lame près de lui, et au bar on ne fait que passer.</summary>
+    private static bool KeepsWeapon(Patron patron) => patron.Weapon?.Model is null || patron.Kind != SeatKind.Table;
+
+    private void PutOnRack(Patron patron, int slot)
+    {
+        patron.RackSlot = slot;
+        patron.View.SetHeldItems(Enumerable.Empty<HeldItemResource>());
+        _hall.Rack!.Put(slot, patron.Weapon!.Model!, patron.Scale);
+    }
+
+    /// <summary>Il reprend son arme : au râtelier, ou sous son banc.</summary>
+    private void TakeBackWeapon(Patron patron)
+    {
+        _hall.Rack?.Take(patron.RackSlot);
+        patron.RackSlot = -1;
+        patron.Laid?.QueueFree();
+        patron.Laid = null;
+        patron.View.SetHeldItems(patron.Weapon is { } weapon ? new[] { weapon } : Enumerable.Empty<HeldItemResource>());
+    }
+
     private void Sit(Patron patron)
     {
         patron.Seated = true;
         // L'arme se pose avant de s'asseoir : à table, elle passerait au travers du banc.
         patron.View.SetHeldItems(Enumerable.Empty<HeldItemResource>());
+        if (patron.RackSlot < 0 && patron.Laid is null && patron.Weapon?.Model is { } blade && patron.Kind != SeatKind.Stool)
+        {
+            Vector3 under = patron.Seat.Lerp(patron.Table, 0.62f);
+            patron.Laid = WeaponRack.Lay(this, blade, patron.Scale, under, (patron.Table - patron.Seat).Cross(Vector3.Up));
+        }
+
         int mood = _random.Next(0, 100);
         patron.Posture = patron.Kind switch
         {
@@ -452,27 +587,42 @@ public partial class HallCrowd : Node3D
             _ => patron.Sombre && mood < 60 ? "Sit_Brood" : mood >= 95 ? "Sit_Doze" : "Sit_Idle",
         };
         patron.View.Posture = patron.Posture;
-        if (_hall.Belongings.Count > 0 && _random.Next(0, 100) < (patron.Kind == SeatKind.Corner ? 55 : 32))
+        List<Patron> around = _patrons.Where(p => p.Group == patron.Group).ToList();
+        Belonging thing = TableTalk.Unpack(_random, around.Count, around.Any(p => p.Thing == Belonging.Dice));
+        PutAside(patron, thing);
+    }
+
+    /// <summary>Pose ses affaires à côté de lui ; ce sont elles qui décident de ses passe-temps.</summary>
+    private void PutAside(Patron patron, Belonging thing)
+    {
+        patron.Aside?.QueueFree();
+        patron.Aside = null;
+        patron.Thing = Belonging.None;
+        if (thing != Belonging.None && _hall.Ware.Belongings.TryGetValue(thing.ToString(), out PackedScene? model))
         {
-            var aside = _hall.Belongings[_random.Next(0, _hall.Belongings.Count)].Instantiate<Node3D>();
+            var aside = model.Instantiate<Node3D>();
             AddChild(aside);
             aside.GlobalPosition = _hall.Seating[patron.TableIndex].AsideAt(patron.Index);
             aside.LookAt(patron.Seat with { Y = aside.GlobalPosition.Y }, useModelFront: true);
             patron.Aside = aside;
+            patron.Thing = thing;
         }
     }
 
-    private static void Stand(Patron patron)
+    private void Stand(Patron patron)
     {
+        PutBack(patron);
         patron.Seated = false;
-        patron.Holding = false;
         patron.Gestures++;
         patron.View.Gaze = null;
         patron.Aside?.QueueFree();
         patron.Aside = null;
-        patron.View.Hold(null);
+        patron.Thing = Belonging.None;
         patron.View.Posture = null;
-        patron.View.SetHeldItems(patron.Weapon is { } weapon ? new[] { weapon } : Enumerable.Empty<HeldItemResource>());
+        if (patron.RackSlot < 0)
+        {
+            TakeBackWeapon(patron);
+        }
     }
 
     private async void TakeSeat(Patron patron, HallGroup group)
@@ -483,7 +633,27 @@ public partial class HallCrowd : Node3D
             return;
         }
 
-        await patron.View.MoveAlong(_hall.PathBetween(patron.View.GlobalPosition, patron.Seat), WalkSpeed);
+        if (!KeepsWeapon(patron) && patron.RackSlot < 0 && _hall.Rack?.Reserve() is >= 0 and var slot)
+        {
+            patron.RackSlot = slot;
+            await patron.View.MoveAlong(FromStairs(patron, _hall.Rack.Front(slot)), WalkSpeed);
+            if (patron.Going || !_patrons.Contains(patron))
+            {
+                return;
+            }
+
+            patron.View.FaceTowards(_hall.Rack.At(slot));
+            await patron.View.PlayAction("Interact", 0.5f);
+            if (patron.Going || !_patrons.Contains(patron))
+            {
+                return;
+            }
+
+            PutOnRack(patron, slot);
+            Game.Instance.Audio.PlayAt(Sfx.Equip, _hall.Rack.At(slot), -8f, 0.9f);
+        }
+
+        await patron.View.MoveAlong(FromStairs(patron, patron.Seat), WalkSpeed);
         if (patron.Going || !_patrons.Contains(patron))
         {
             return;
@@ -521,8 +691,49 @@ public partial class HallCrowd : Node3D
         }
     }
 
-    private async void GoHome(Patron patron)
+    /// <summary>Chemin vers un point de la salle ; celui qui descend de sa chambre passe d'abord par le bas des marches.</summary>
+    private IReadOnlyList<Vector3> FromStairs(Patron patron, Vector3 to)
     {
+        Vector3 from = patron.View.GlobalPosition;
+        if (from.Y < _hall.GlobalPosition.Y + 0.5f)
+        {
+            return _hall.PathBetween(from, to);
+        }
+
+        Vector3 foot = _hall.PlacePosition("stairs");
+        return _hall.PathBetween(foot, to).Prepend(foot).ToList();
+    }
+
+    private async void GoHome(Patron patron, bool upstairs)
+    {
+        if (patron.RackSlot >= 0)
+        {
+            await patron.View.MoveAlong(_hall.PathBetween(patron.View.GlobalPosition, _hall.Rack!.Front(patron.RackSlot)), WalkSpeed);
+            if (!_patrons.Contains(patron))
+            {
+                return;
+            }
+
+            patron.View.FaceTowards(_hall.Rack.At(patron.RackSlot));
+            await patron.View.PlayAction("Interact", 0.5f);
+            if (!_patrons.Contains(patron))
+            {
+                return;
+            }
+
+            TakeBackWeapon(patron);
+        }
+
+        if (upstairs)
+        {
+            // Une chambre là-haut : on monte, une marche après l'autre.
+            Vector3 foot = _hall.PlacePosition("stairs");
+            await patron.View.MoveAlong(_hall.PathBetween(patron.View.GlobalPosition, foot), WalkSpeed);
+            await patron.View.MoveAlong(new[] { _hall.PlacePosition("stairs_top") }, WalkSpeed * 0.7f);
+            Remove(patron);
+            return;
+        }
+
         Vector3 door = _hall.PlacePosition("door") + new Vector3((patron.Index % 2 * 0.6f) - 0.3f, 0f, 0.2f);
         await patron.View.MoveAlong(_hall.PathBetween(patron.View.GlobalPosition, door), WalkSpeed);
         Remove(patron);
@@ -534,6 +745,8 @@ public partial class HallCrowd : Node3D
         {
             patron.View.QueueFree();
             patron.Aside?.QueueFree();
+            patron.Laid?.QueueFree();
+            _hall.Rack?.Take(patron.RackSlot);
             ClearMugs(id => id == patron.Group);
         }
     }

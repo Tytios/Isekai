@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UnitVisualResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource_cs"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/fileuse.glb" id="fileuse_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+
+[resource]
+script = ExtResource("UnitVisualResource_cs")
+Model = ExtResource("fileuse_glb")
+Scale = 0.66
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Idle_Calm"
+IdleVariants = PackedStringArray("Idle_Clasped")
+WalkAnimation = "Gait_Stroll"
+WalkPace = 1.26
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.15

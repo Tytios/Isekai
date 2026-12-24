@@ -15,8 +15,8 @@ using Isekai.Simulation.Town;
 namespace Isekai.Presentation.World;
 
 /// <summary>
-/// Le hall de la guilde, vu du monde (notes de conception §10.5) : entrer, sortir, le tableau de quêtes
-/// et ce que les autres aventuriers y prennent.
+/// Le hall de la guilde et la taverne, vus du monde (notes de conception §10.5) : entrer, sortir, le
+/// tableau de quêtes et ce que les autres aventuriers y prennent.
 /// </summary>
 /// <remarks>
 /// Pendant la visite, le héros est toujours « dans le hameau » pour les règles : le monde reste figé.
@@ -26,11 +26,21 @@ public partial class WorldController
 {
     private const float HallZoom = 8.5f;
 
+    /// <summary>Écart entre deux salles, sous le hameau.</summary>
+    private const float RoomSpacing = 60f;
+
     /// <summary>Le héros hésite : passé ce délai devant le tableau, quelqu'un d'autre se sert.</summary>
     private const double OtherHandDelay = 30.0;
 
     private readonly Simulation.Common.SeededRandom _boardRandom = new(System.Environment.TickCount);
     private GuildHallView? _hall;
+
+    /// <summary>La taverne du village (aucune s'il n'en a pas).</summary>
+    private TavernView? _tavern;
+
+    /// <summary>La salle où se trouve le héros (<c>null</c> : dehors).</summary>
+    private TavernView? _room;
+    private bool _tavernSeen;
     private QuestBoard _board = new();
     private QuestFates _fates = new();
     private HandMarks _marks = new();
@@ -52,8 +62,19 @@ public partial class WorldController
     [Export]
     public PackedScene? GuildHallScene { get; set; }
 
+    /// <summary>Le héros est dans une salle : hall de la guilde ou taverne.</summary>
+    private bool Indoors => _room is not null;
+
     /// <summary>Le héros est dans le hall de la guilde.</summary>
-    private bool InHall { get; set; }
+    private bool InGuild => _room is not null && _room == _hall;
+
+    private IEnumerable<TavernView> Rooms => new[] { _hall, _tavern }.OfType<TavernView>();
+
+    /// <summary>La salle d'un lieu d'emploi du temps (« guild », « tavern »), s'il est à l'intérieur.</summary>
+    private TavernView? RoomOf(string? place) => place switch { "guild" => _hall, "tavern" => _tavern ?? _hall, _ => null };
+
+    /// <summary>La porte d'une salle, vue du hameau.</summary>
+    private Vector3 DoorOf(TavernView room) => _hamlet!.PlacePosition(room == _hall ? "hall_door" : "tavern_door", 0);
 
     private void PlaceGuildHall()
     {
@@ -69,15 +90,8 @@ public partial class WorldController
             return;
         }
 
-        hall.Name = "GuildHall";
-        hall.Position = _hamlet.Position with { Y = GuildHallView.Depth };
-        // Pas sous la grille : elle est cachée pendant la visite.
-        AddChild(hall);
         _hall = hall;
-        hall.Walker.IsPaused = () => MenuOpen || _changingRoom;
-        hall.Walker.People = () => PeopleIn(hall: true);
-        hall.Walker.PersonModel = VillagerModel;
-        hall.Walker.Interacted += OnHamletInteraction;
+        PlaceRoom(hall, "GuildHall", 0f, System.Array.Empty<UnitVisualResource>());
         hall.Board.Read = ReadPaper;
         hall.Board.Take = TakeQuest;
         hall.Board.Wear = () => HeroHands;
@@ -87,9 +101,31 @@ public partial class WorldController
             Hud.Visible = true;
             RefreshObjective();
         };
-        hall.Crowd.SetUp(hall, Parties.SelectMany(p => p.Members).Concat(Catalog.Companions).Select(m => m.Visual).OfType<UnitVisualResource>().Distinct().ToList());
-        hall.Crowd.Others = () => _villagers.Where(v => v.View.Speed > 0.2f && GuildHallView.Holds(v.View.GlobalPosition)).Select(v => v.View.GlobalPosition).Append(_heroView.GlobalPosition);
         hall.Crowd.PaperTaken += size => OtherTakesPaper(size);
+
+        if (Village?.Tavern is { } data && data.Room?.Instantiate() is TavernView tavern)
+        {
+            // Le décor et les airs sont ceux de cette taverne-là, pas de la salle.
+            tavern.DecorSeed = data.DecorSeed;
+            tavern.Repertoire = data.Repertoire;
+            _tavern = tavern;
+            PlaceRoom(tavern, "Tavern", RoomSpacing, data.Locals);
+        }
+    }
+
+    /// <summary>Pose une salle loin sous le hameau, à côté des autres, et la branche au monde.</summary>
+    private void PlaceRoom(TavernView room, string name, float aside, IReadOnlyList<UnitVisualResource> locals)
+    {
+        room.Name = name;
+        room.Position = _hamlet!.Position with { Y = TavernView.Depth } + (Vector3.Right * aside);
+        // Pas sous la grille : elle est cachée pendant la visite.
+        AddChild(room);
+        room.Walker.IsPaused = () => MenuOpen || _changingRoom;
+        room.Walker.People = () => PeopleIn(room);
+        room.Walker.PersonModel = VillagerModel;
+        room.Walker.Interacted += OnHamletInteraction;
+        room.Crowd.SetUp(room, Parties.SelectMany(p => p.Members).Concat(Catalog.Companions).Select(m => m.Visual).OfType<UnitVisualResource>().Distinct().ToList(), locals);
+        room.Crowd.Others = () => _villagers.Where(v => v.View.Speed > 0.2f && room.Near(v.View.GlobalPosition)).Select(v => v.View.GlobalPosition).Append(_heroView.GlobalPosition);
     }
 
     // ───────────────────────────── Entrer et sortir ─────────────────────────────
@@ -118,9 +154,9 @@ public partial class WorldController
         return ToSignal(tween, Tween.SignalName.Finished);
     }
 
-    private void EnterHall()
+    private void EnterRoom(TavernView? room)
     {
-        if (_hall is null || _hamlet is null || InHall)
+        if (room is null || _hamlet is null || Indoors)
         {
             return;
         }
@@ -133,41 +169,54 @@ public partial class WorldController
 
         ulong started = Time.GetTicksMsec();
         _hamlet.Walker.Leave();
-        InHall = true;
+        _room = room;
         Grid.Visible = false;
         _campfire.Visible = false;
         Sun.Visible = false;
-        RefreshBoard();
-        _hall.Enter(_heroView, CameraRig, Camera, HallTime, WorldHour);
-        foreach ((Expedition trip, double at) in _backLately.Where(b => _time - b.At < 240))
+        if (InGuild)
         {
-            _hall.Crowd.Return(trip.Size, trip.Survivors, HallTime, alreadySeated: true);
+            RefreshBoard();
         }
 
-        _backLately.Clear();
+        room.Enter(_heroView, CameraRig, Camera, HallTime, WorldHour);
+        if (InGuild)
+        {
+            foreach ((Expedition trip, double at) in _backLately.Where(b => _time - b.At < 240))
+            {
+                room.Crowd.Return(trip.Size, trip.Survivors, HallTime, alreadySeated: true);
+            }
+
+            _backLately.Clear();
+        }
+        else if (!_tavernSeen)
+        {
+            _tavernSeen = true;
+            Hud.Flash(Village!.Tavern!.Name.ToUpperInvariant(), "La taverne du village. On y boit, on y mange, on y dort. Parfois dans cet ordre.", 2.8);
+        }
+
         CameraRig.FollowTarget = _heroView;
-        CameraRig.Confine = _hall.Confine;
+        CameraRig.Confine = room.Confine;
         CameraRig.ZoomTo(HallZoom);
         _atmosphere.Indoors = true;
         RefreshObjective();
-        Log.Info(LogCategory, $"Entrée dans le hall de la guilde : {_hall.Crowd.Count} aventuriers attablés, {_hall.Board.Papers.Count} papiers au tableau ({Time.GetTicksMsec() - started} ms).");
+        Log.Info(LogCategory, $"Entrée dans une salle ({room.Name}) : {room.Crowd.Count} clients, décor {room.Decor.Count} objets ({Time.GetTicksMsec() - started} ms).");
     }
 
-    private void LeaveHall()
+    private void LeaveRoom()
     {
-        if (_hall is null || _hamlet is null || !InHall)
+        if (_room is not { } room || _hamlet is null)
         {
             return;
         }
 
-        _hall.Leave(Camera);
-        InHall = false;
+        room.Leave(Camera);
+        _room = null;
         CameraRig.Confine = null;
         _atmosphere.Indoors = false;
         Grid.Visible = true;
         _campfire.Visible = true;
         Sun.Visible = true;
-        _heroView.SnapTo(_hamlet.PlacePosition("hall_door", 0));
+        _heroView.SnapTo(DoorOf(room));
         _heroView.FaceNow(_hamlet.PlacePosition("square", 0));
         CameraRig.RestoreYaw(_hamlet.Rotation.Y + Mathf.Pi);
         CameraRig.SnapTo(_heroView.GlobalPosition);
@@ -175,13 +224,15 @@ public partial class WorldController
         _hamlet.Walker.Enter(_heroView, CameraRig, Camera);
         RefreshObjective();
         SaveNow();
-        Log.Info(LogCategory, "Sortie du hall de la guilde.");
+        Log.Info(LogCategory, $"Sortie de la salle ({room.Name}).");
     }
 
     /// <summary>De n'importe où, le héros se retrouve dans le hall (fin de la formation, réveil).</summary>
-    private void ArriveInHall()
+    private void ArriveInHall() => ArriveIn(_hall);
+
+    private void ArriveIn(TavernView? room)
     {
-        if (_hall is null || _hamlet is null)
+        if (room is null || _hamlet is null)
         {
             return;
         }
@@ -189,11 +240,33 @@ public partial class WorldController
         StopWalking();
         _heroCell = _village;
         RefreshChunks();
-        _heroView.SnapTo(_hamlet.PlacePosition("hall_door", 0));
+        _heroView.SnapTo(DoorOf(room));
         RefreshFog(force: true);
-        EnterHall();
+        EnterRoom(room);
         RefreshExplorationHud();
         SaveNow();
+    }
+
+    /// <summary>Options de développement « --hall=x,z,lacet » et « --tavern=x,z,lacet ».</summary>
+    private void StandIn(TavernView? room, string option)
+    {
+        if (room is null || !option.Contains('='))
+        {
+            return;
+        }
+
+        float[] place = option.Split('=')[1].Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        _heroView.SnapTo(room.ToGlobal(new Vector3(place[0], 0f, place[1])));
+        CameraRig.RestoreYaw(Mathf.DegToRad(place.ElementAtOrDefault(2)));
+        CameraRig.SnapTo(_heroView.GlobalPosition);
+        if (place.Length > 3)
+        {
+            // Quatrième nombre : la distance de la caméra ; on regarde la salle, sans le héros.
+            _heroView.Visible = false;
+            Hud.Visible = false;
+            CameraRig.MinDistance = place[3];
+            CameraRig.ZoomTo(place[3]);
+        }
     }
 
     /// <summary>Hilda conduit la recrue à la guilde, une fois la conversation finie.</summary>
@@ -214,22 +287,33 @@ public partial class WorldController
 
     // ───────────────────────────── Vie de la salle ─────────────────────────────
 
-    private void TickHall()
+    private void TickRoom()
     {
-        if (_hall is null)
+        if (_room is null)
         {
             return;
         }
 
-        _hall.Walker.SetWalkSpeed(Mathf.Min(HeroSpeed, WalkSpeed));
-        _hall.SetHour(WorldHour, _atmosphere.Darkness);
-        _hall.Crowd.Tick(HallTime, WorldHour);
+        _room.Walker.SetWalkSpeed(Mathf.Min(HeroSpeed, WalkSpeed));
+        _room.SetHour(WorldHour, _atmosphere.Darkness);
+        _room.Crowd.Tick(HallTime, WorldHour);
+        if (_room.Crowd.ForcedBrawl is not null && _room.Crowd.Fighters.Count > 0)
+        {
+            // Outil de développement (« --brawl ») : la caméra va voir.
+            CameraRig.FollowTarget = _room.Crowd.Fighters[0];
+            CameraRig.ZoomTo(HallZoom * 0.6f);
+        }
         if (!MenuOpen)
         {
             foreach (Villager villager in _villagers)
             {
                 villager.View.Frozen = false;
             }
+        }
+
+        if (_hall is null || !InGuild)
+        {
+            return;
         }
 
         if (_board.Day != DayClock.Day(PlaySeconds) && !_hall.Board.IsBusy)
@@ -310,7 +394,7 @@ public partial class WorldController
         {
             Log.Info(LogCategory, $"« {trip.QuestId} » ratée par {GroupName(trip.Seed)} : {trip.Survivors} sur {trip.Size} sont revenus.");
             int? slot = _board.Pin(trip.QuestId) ? _board.Papers.ToList().IndexOf(trip.QuestId) : null;
-            if (!InHall)
+            if (!InGuild)
             {
                 _backLately.Add((trip, _time));
                 continue;

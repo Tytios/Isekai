@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="TavernWareResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/TavernWareResource.cs" id="TavernWareResource_cs"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/mug_full.glb" id="mug_full_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/mug_empty.glb" id="mug_empty_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/stew.glb" id="stew_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/stew_empty.glb" id="stew_empty_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/meal.glb" id="meal_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/meal_empty.glb" id="meal_empty_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/bottle.glb" id="bottle_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/goblet.glb" id="goblet_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/dice.glb" id="dice_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/book.glb" id="book_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/coin_pouch.glb" id="coin_pouch_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/helmet.glb" id="helmet_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/mug.glb" id="mug_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/goblet_held.glb" id="goblet_held_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/bottle_held.glb" id="bottle_held_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/spoon.glb" id="spoon_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/drumstick.glb" id="drumstick_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/rag.glb" id="rag_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/cloth.glb" id="cloth_glb"]
+[ext_resource type="Resource" path="res://Data/Villagers/Visuals/hooded_gray.tres" id="hooded_gray_tres"]
+[ext_resource type="Resource" path="res://Data/Villagers/Visuals/hooded_red.tres" id="hooded_red_tres"]
+[ext_resource type="Resource" path="res://Data/Villagers/Visuals/hooded_green.tres" id="hooded_green_tres"]
+[ext_resource type="Resource" path="res://Data/Taverns/brawl_lines.tres" id="brawl_lines_tres"]
+
+[resource]
+script = ExtResource("TavernWareResource_cs")
+Dishes = Dictionary[String, PackedScene]({
+"mug_full": ExtResource("mug_full_glb"),
+"mug_empty": ExtResource("mug_empty_glb"),
+"stew": ExtResource("stew_glb"),
+"stew_empty": ExtResource("stew_empty_glb"),
+"meal": ExtResource("meal_glb"),
+"meal_empty": ExtResource("meal_empty_glb"),
+"bottle": ExtResource("bottle_glb"),
+"goblet": ExtResource("goblet_glb")
+})
+Belongings = Dictionary[String, PackedScene]({
+"Dice": ExtResource("dice_glb"),
+"Book": ExtResource("book_glb"),
+"Purse": ExtResource("coin_pouch_glb"),
+"Helmet": ExtResource("helmet_glb")
+})
+Held = Dictionary[String, PackedScene]({
+"mug": ExtResource("mug_glb"),
+"goblet": ExtResource("goblet_held_glb"),
+"bottle": ExtResource("bottle_held_glb"),
+"spoon": ExtResource("spoon_glb"),
+"drumstick": ExtResource("drumstick_glb"),
+"rag": ExtResource("rag_glb"),
+"cloth": ExtResource("cloth_glb")
+})
+Loners = [ExtResource("hooded_gray_tres"), ExtResource("hooded_red_tres"), ExtResource("hooded_green_tres")]
+Brawl = ExtResource("brawl_lines_tres")

@@ -19,6 +19,9 @@ public enum HallActivity
 
     /// <summary>De passage : debout devant les annonces, sans table.</summary>
     Browsing,
+
+    /// <summary>La nuit : l'escalier, et une chambre.</summary>
+    GoingUp,
 }
 
 /// <summary>Sorte de place où l'on s'installe dans le hall.</summary>
@@ -69,6 +72,12 @@ public sealed class HallGroup
     /// <summary>De retour d'une quête ratée : on boit, on ne chante pas.</summary>
     public bool IsSombre { get; internal set; }
 
+    /// <summary>Des gens du pays, venus en voisins ; sinon, des aventuriers.</summary>
+    public bool IsLocal { get; internal set; }
+
+    /// <summary>Ils ont dormi ici : on les voit descendre l'escalier, pas pousser la porte.</summary>
+    public bool FromRooms { get; internal set; }
+
     public HallActivity Activity { get; internal set; } = HallActivity.Feasting;
 
     internal double Until { get; set; }
@@ -85,7 +94,7 @@ public sealed class HallLife
     public const double BoardSeconds = 16;
 
     /// <summary>Temps laissé pour gagner la porte ; la table n'est libre qu'ensuite.</summary>
-    public const double LeaveSeconds = 14;
+    public const double LeaveSeconds = 20;
 
     private readonly IRandom _random;
     private readonly IReadOnlyList<HallSeat> _seats;
@@ -118,7 +127,30 @@ public sealed class HallLife
     /// <summary>Y a-t-il un tableau de quêtes ? Dans une simple taverne, on se lève pour rentrer chez soi.</summary>
     public bool HasBoard { get; init; } = true;
 
+    /// <summary>Y a-t-il des chambres à l'étage ? Les aventuriers y montent la nuit.</summary>
+    public bool HasRooms { get; init; }
+
+    /// <summary>Part des gens du pays parmi les clients, selon l'heure (0 à 1). Au hall de la guilde : personne.</summary>
+    public Func<double, double> Locals { get; init; } = _ => 0;
+
     public IReadOnlyList<HallGroup> Groups => _groups;
+
+    /// <summary>
+    /// Dans une taverne de village : le jour, les voisins ; le soir, les groupes de passage arrivent,
+    /// fourbus ; au milieu de la nuit, il ne reste qu'eux.
+    /// </summary>
+    public static double VillageLocals(double hour) => hour switch
+    {
+        < 5 => 0.15,
+        < 10 => 0.55,
+        < 18 => 0.9,
+        < 20 => 0.7,
+        < 23 => 0.5,
+        _ => 0.3,
+    };
+
+    /// <summary>L'heure de monter se coucher.</summary>
+    public static bool IsBedtime(double hour) => hour is >= 20 or < 5;
 
     /// <summary>Part des tables occupées selon l'heure (0 à 1).</summary>
     public static double Crowd(double hour) => hour switch
@@ -136,7 +168,7 @@ public sealed class HallLife
         _groups.Clear();
         foreach (SeatKind kind in Enum.GetValues<SeatKind>())
         {
-            while (Count(kind) < Wanted(kind, hour) && Seat(kind) is { } group)
+            while (Count(kind) < Wanted(kind, hour) && Seat(kind, hour) is { } group)
             {
                 // Chacun en est à un moment différent de son repas.
                 group.Until = now + _random.Next(8, kind == SeatKind.Corner ? 300 : 90);
@@ -150,6 +182,17 @@ public sealed class HallLife
 
         _nextPasserby = now + _random.Next(10, 20);
         _nextArrival = now + _random.Next(6, 14);
+    }
+
+    /// <summary>La salle retient son souffle (une bagarre) : personne n'arrive ni ne part pendant ce temps.</summary>
+    public void Postpone(double seconds)
+    {
+        _nextArrival += seconds;
+        _nextPasserby += seconds;
+        foreach (HallGroup group in _groups)
+        {
+            group.Until += seconds;
+        }
     }
 
     /// <summary>Fait avancer la salle.</summary>
@@ -184,12 +227,9 @@ public sealed class HallLife
                     break;
                 // Qui boit seul repart souvent sans un regard pour le tableau.
                 case HallActivity.Feasting when group.Kind != SeatKind.Table && _random.Next(0, 100) < (group.Kind == SeatKind.Corner ? 75 : 50):
-                    group.Activity = HallActivity.Leaving;
-                    group.Until = now + LeaveSeconds;
-                    changed.Add(group);
-                    break;
                 case HallActivity.Feasting when !HasBoard:
-                    group.Activity = HallActivity.Leaving;
+                    // Le voisin rentre chez lui ; le voyageur a une chambre là-haut.
+                    group.Activity = HasRooms && !group.IsLocal && IsBedtime(hour) ? HallActivity.GoingUp : HallActivity.Leaving;
                     group.Until = now + LeaveSeconds;
                     changed.Add(group);
                     break;
@@ -218,9 +258,10 @@ public sealed class HallLife
         {
             _nextArrival = now + _random.Next(12, 28);
             List<SeatKind> wanting = Enum.GetValues<SeatKind>().Where(k => Count(k) < Wanted(k, hour) && Free(k).Count > 0).ToList();
-            if (wanting.Count > 0 && Seat(wanting[_random.Next(0, wanting.Count)]) is { } group)
+            if (wanting.Count > 0 && Seat(wanting[_random.Next(0, wanting.Count)], hour) is { } group)
             {
                 group.Until = now + Stay(group.Kind);
+                group.FromRooms = HasRooms && !group.IsLocal && hour is >= 5 and < 11;
                 arrived.Add(group);
             }
         }
@@ -279,7 +320,7 @@ public sealed class HallLife
     private List<int> Free(SeatKind kind)
         => Enumerable.Range(0, _seats.Count).Where(t => _seats[t].Kind == kind && _groups.All(g => g.Table != t) && IsReady(t)).ToList();
 
-    private HallGroup? Seat(SeatKind kind)
+    private HallGroup? Seat(SeatKind kind, double hour)
     {
         List<int> free = Free(kind);
         if (free.Count == 0)
@@ -289,7 +330,9 @@ public sealed class HallLife
 
         int table = free[_random.Next(0, free.Count)];
         int places = _seats[table].Places;
-        var group = new HallGroup(_nextId++, table, _random.Next(Math.Min(2, places), places + 1), kind);
+        // Aux heures pleines on se serre : une table de quatre n'accueille pas deux personnes.
+        int least = Math.Min(Crowd(hour) >= 1 ? Math.Max(2, places - 1) : 2, places);
+        var group = new HallGroup(_nextId++, table, _random.Next(least, places + 1), kind) { IsLocal = _random.Next(0, 100) < Locals(hour) * 100 };
         _groups.Add(group);
         return group;
     }

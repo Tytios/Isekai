@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Isekai.Core;
+using Isekai.Data;
 using Isekai.Presentation.Cameras;
 using Isekai.Presentation.World;
 using Isekai.Simulation.Town;
@@ -19,7 +20,8 @@ namespace Isekai.Presentation.Town;
 /// <remarks>
 /// Tout l'agencement vient de la scène (modèle : <c>Scenes/Town/GuildHall.tscn</c>) : mobilier, tables
 /// (métadonnées <c>seats</c> et <c>shape</c>), portes, lumières (métadonnée <c>flicker</c>), lieux,
-/// interactions, et les airs du barde. Une nouvelle taverne est une nouvelle scène, pas du nouveau code.
+/// interactions, emplacements du décor. Une nouvelle taverne est une ressource (<see cref="TavernResource"/>),
+/// au besoin une nouvelle scène, jamais du nouveau code.
 /// </remarks>
 public partial class TavernView : Node3D
 {
@@ -50,25 +52,26 @@ public partial class TavernView : Node3D
     [Export]
     public Godot.Environment Air { get; set; } = null!;
 
-    /// <summary>Chope des tablées.</summary>
+    /// <summary>Vaisselle et objets tenus en main, communs à toutes les salles.</summary>
     [Export]
-    public PackedScene Mug { get; set; } = null!;
+    public TavernWareResource Ware { get; set; } = null!;
 
-    /// <summary>Plats et chopes, pleins et vides, par nom (voir <see cref="HallCrowd.ModelOf"/>).</summary>
+    /// <summary>Ce que les murs peuvent porter.</summary>
     [Export]
-    public Godot.Collections.Dictionary<string, PackedScene> Dishes { get; set; } = new();
+    public DecorSetResource? DecorSet { get; set; }
 
-    /// <summary>Ce que les clients posent à côté d'eux.</summary>
+    /// <summary>Graine du décor : chaque taverne a le sien, et le garde.</summary>
     [Export]
-    public Godot.Collections.Array<PackedScene> Belongings { get; set; } = new();
+    public int DecorSeed { get; set; } = 1;
 
-    /// <summary>Le chiffon des serveuses.</summary>
-    [Export]
-    public PackedScene? Cloth { get; set; }
+    /// <summary>Le décor tiré : emplacement → objet.</summary>
+    public IReadOnlyDictionary<string, string> Decor { get; private set; } = new Dictionary<string, string>();
 
-    /// <summary>Apparences de ceux qui boivent seuls, encapuchonnés.</summary>
-    [Export]
-    public Godot.Collections.Array<Isekai.Data.UnitVisualResource> Loners { get; set; } = new();
+    /// <summary>Où déposer son arme en entrant, s'il y a de quoi.</summary>
+    public WeaponRack? Rack { get; private set; }
+
+    /// <summary>Un escalier mène-t-il à des chambres ?</summary>
+    public bool HasRooms => HasNode("Places/stairs");
 
     /// <summary>La marche du héros et ses interactions.</summary>
     public TownWalker Walker { get; } = new() { Name = "Walker" };
@@ -95,11 +98,34 @@ public partial class TavernView : Node3D
     /// <summary>Ce point est-il dans la salle (et non dans le monde, loin au-dessus) ?</summary>
     public static bool Holds(Vector3 world) => world.Y < Depth * 0.5f;
 
+    /// <summary>Hauteur du sol sous un marcheur : le plancher, ou les marches de l'escalier des chambres.</summary>
+    public float FloorAt(Vector3 world)
+    {
+        if (!HasRooms)
+        {
+            return GlobalPosition.Y;
+        }
+
+        Vector3 foot = PlacePosition("stairs");
+        Vector3 top = PlacePosition("stairs_top");
+        if (Mathf.Abs(world.Z - top.Z) > 0.75f)
+        {
+            return GlobalPosition.Y;
+        }
+
+        // La première marche est à un pas du point d'arrivée.
+        float climbed = Mathf.Clamp((foot.X - 0.5f - world.X) / (foot.X - 0.5f - top.X), 0f, 1f);
+        return Mathf.Lerp(foot.Y, top.Y, climbed);
+    }
+
     public override void _Ready()
     {
         Seating = GetNode("Tables").GetChildren().OfType<Node3D>().Select(t => new HallTable(t)).ToList();
         BrowseSpots = GetNode("Places").GetChildren().Count(p => p.Name.ToString().StartsWith("browse_", StringComparison.Ordinal));
         _doors = GetNode("Doors").GetChildren().OfType<Node3D>().Select(d => new SwingDoor(d)).ToList();
+        // Avant de lire les obstacles : tonneaux et râtelier en sont.
+        Decor = TavernFurnisher.Furnish(this, DecorSet, DecorSeed);
+        Rack = GetNodeOrNull("Furniture")?.GetChildren().OfType<Node3D>().Where(n => n.Name.ToString().StartsWith("Rack", StringComparison.Ordinal)).ToArray() is { Length: > 0 } racks ? new WeaponRack(racks) : null;
         // Les murs font 6 cm d'épaisseur vers l'intérieur ; on garde un peu de marge.
         var inner = new Vec2(HalfSize.X - 0.1f, HalfSize.Y - 0.1f);
         IEnumerable<TownObstacle> obstacles = TownLayout.Obstacles(this, trim: 0.02f);
@@ -113,7 +139,12 @@ public partial class TavernView : Node3D
         }
 
         Navigator = new TownNavigator(-inner, inner, obstacles, agentRadius: 0.32f, cellSize: 0.2f);
-        Walker.SetUp(this, Navigator, TownLayout.Interactions(this, GetNode("Furniture")).Select(i => i.Interaction.Kind == TownInteractionKind.Leave ? (i.Interaction, null) : i));
+        Walker.SetUp(this, Navigator, TownLayout.Interactions(this, GetNode("Furniture")).Select(i => i.Interaction.Kind switch
+        {
+            TownInteractionKind.Leave => (i.Interaction, null),
+            TownInteractionKind.ReadGroups => (i.Interaction, GetNodeOrNull<Node3D>("GroupBoard/Board")),
+            _ => i,
+        }));
         AddChild(Walker);
         Crowd = new HallCrowd { Name = "Crowd" };
         AddChild(Crowd);
@@ -209,7 +240,7 @@ public partial class TavernView : Node3D
         Air.AmbientLightEnergy = Mathf.Lerp(1.35f, 1.05f, darkness);
         if (_murmur is not null)
         {
-            float crowd = Mathf.Clamp(Crowd.Seated / 16f, 0f, 1f);
+            float crowd = Mathf.Clamp(Crowd.Seated / 28f, 0f, 1f);
             _murmur.VolumeDb = Mathf.Lerp(_murmur.VolumeDb, crowd <= 0f ? -60f : Mathf.Lerp(-30f, -17f, crowd), 0.05f);
         }
     }
@@ -237,6 +268,13 @@ public partial class TavernView : Node3D
     {
         Vector3 at = ToLocal(world);
         return Holds(world) && Mathf.Abs(at.X) < HalfSize.X && Mathf.Abs(at.Z) < HalfSize.Y;
+    }
+
+    /// <summary>Ce point est-il dans cette salle ou ses cuisines (et non dans une autre salle) ?</summary>
+    public bool Near(Vector3 world)
+    {
+        Vector3 at = ToLocal(world);
+        return Holds(world) && Mathf.Abs(at.X) < HalfSize.X + 6f && Mathf.Abs(at.Z) < HalfSize.Y + 6f;
     }
 
     /// <summary>Hors de la salle : la caméra se rapproche. La hauteur, elle, se règle dans <see cref="Confine"/>.</summary>
@@ -270,6 +308,40 @@ public partial class TavernView : Node3D
             .Select(p => ToGlobal(new Vector3(p.X, 0f, p.Y)))
             .Append(to)
             .ToList();
+
+    /// <summary>
+    /// Pareil, pour qui part de derrière le comptoir ou y retourne : on en fait le tour (lieu
+    /// <c>bar_gate</c>) au lieu de passer à travers.
+    /// </summary>
+    public IReadOnlyList<Vector3> PathAroundBar(Vector3 from, Vector3 to)
+    {
+        if (GetNodeOrNull<Node3D>("Places/bar_gate") is not { } gate)
+        {
+            return PathBetween(from, to);
+        }
+
+        bool Behind(Vector3 at) => ToLocal(at).X < gate.Position.X + 0.3f && ToLocal(at).Z < gate.Position.Z && ToLocal(at).Z > PlaceLocal("barrel_1").Z - 1f;
+        var path = new List<Vector3>();
+        if (Behind(from))
+        {
+            path.Add(gate.GlobalPosition);
+            from = gate.GlobalPosition;
+        }
+
+        if (Behind(to))
+        {
+            path.AddRange(PathBetween(from, gate.GlobalPosition));
+            path.Add(to);
+        }
+        else
+        {
+            path.AddRange(PathBetween(from, to));
+        }
+
+        return path;
+    }
+
+    private Vector3 PlaceLocal(string place) => GetNode<Node3D>($"Places/{place}").Position;
 
     /// <summary>Position au sol, dans le repère de la salle.</summary>
     public Vec2 Flat(Vector3 world)

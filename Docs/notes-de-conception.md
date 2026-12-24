@@ -507,7 +507,7 @@ Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou 
 - Le tableau se remplit de nouveau **chaque jour**.
 - **Le hall** est une salle à part (`Scenes/Town/GuildHall.tscn`), posée loin sous le monde ; on y entre par la porte de la grande maison du hameau, après un court passage au noir. Le monde reste figé pendant la visite, comme dans le hameau.
 - **Il vit** (refait le 24/12/2026, demandé par l'auteur) : c'est un lieu où l'on revient souvent, il doit donner envie. Des groupes entrent, s'attablent, boivent, rient et trinquent pendant que d'autres lisent les annonces, puis vont arracher une quête et repartent. Il y a plus de monde le soir.
-  - **Le bar** : Bram, le tavernier, et ses clients sur les tabourets ; Marthe à côté pour les chambres.
+  - **Le bar** : Hedda, ancienne aventurière, et ses clients sur les tabourets. (Bram et Marthe sont à la taverne du village depuis le 24/12/2026.)
   - **Tables** longues, carrées et rondes. Au fond, de petites tables pour une personne : des **encapuchonnés solitaires**, que personne ne rejoint. Tout le monde ne veut pas boire accompagné.
   - **Ce qu'on a devant soi** : à boire, à manger, ou ses affaires (livre, bourse, casque, dés, luth) ; certains n'ont rien.
   - **À table, on se parle** (24/12/2026, demandé par l'auteur). Chaque tablée joue de petites scènes, jamais deux fois la même de suite : une discussion où l'on se répond, une histoire qui fait rire tout le monde, une dispute qu'un troisième tranche, un secret, une tournée, un moment à écouter la musique. Les têtes se tournent vraiment vers celui qui parle.
@@ -529,14 +529,32 @@ Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou 
 
 #### 10.5.1 Faire une taverne
 
-Le hall de la guilde est une taverne (`TavernView`) avec des tableaux en plus (`GuildHallView`). Une taverne est donc **une nouvelle scène, sans nouveau code de salle** : dupliquer `Scenes/Town/GuildHall.tscn`, puis :
+Demandé par l'auteur le 24/12/2026, réalisé : **chaque village a sa taverne**, tenue et fréquentée par les gens du lieu. Première : **Le Chaudron Bavard**, au Hameau de la Croisée, à côté du hall de la guilde.
 
-1. mettre le script `TavernView.cs` à la racine, et retirer `QuestBoard`, `GroupBoard`, le comptoir de Lysette et leurs interactions. Sans tableau, les groupes se lèvent simplement pour rentrer chez eux ;
-2. donner ses **airs au barde** dans `Repertoire` : chaque taverne a les siens (fichiers mono de préférence, le son étant placé dans la salle). `Assets/Music/tavern.ogg` (« Minstrel Guild ») attend sa taverne : flûtes et violon, trop fourni pour un barde seul avec un luth ;
-3. régler `HalfSize` si les murs changent, et déplacer tables, portes, `Hearth` et lumières ;
-4. garder dans `Places` : `door`, `hero`, `bar`, `barrel_1` et `barrel_2`, `stage`, `kitchen_door` (côté salle), `kitchen_in` (côté cuisine) et un `kitchen_N` par serveuse.
+**Qui s'y trouve**
 
-Reste à écrire à la première taverne : ses habitants (serveuses, tavernier, barde) et la porte qui y mène. Aujourd'hui, `WorldController` ne connaît qu'une salle.
+- Le jour, surtout les **gens du pays** (paysans, bûcheron, fileuse, ancien), chacun avec ses couleurs et sa tête. Le soir, les **groupes d'aventuriers de passage** les rejoignent. La nuit, ils **montent se coucher** par l'escalier et redescendent le matin, quand les gens du pays, eux, rentrent chez eux.
+- Bram au bar et Marthe pour les chambres, Runa et Solveig au service, Isaure au luth. Au hall de la guilde, c'est désormais **Hedda** qui tient le bar.
+
+**Ce que font les gens va avec ce qu'ils ont devant eux** (règle : `TableTalk.Suits`). On ne joue aux dés que s'il y a des dés, on lit si l'on a un livre, on compte sa bourse, on astique son casque avec un chiffon. On mange le ragoût à la cuillère et la viande au pilon, on se sert à la bouteille et on boit au gobelet. Si l'objet a disparu entre-temps, on écoute, les mains vides.
+
+**Le décor** est tiré au sort, mais toujours le même pour une taverne donnée (`DecorSeed`) : trophées de chasse, tableaux, tentures, étagères, filets, tonneaux, caisses, sacs. Il y a toujours au moins deux trophées, un tableau et des tonneaux.
+
+**Les armes** se déposent en entrant aux deux **râteliers** près de la porte, et se reprennent en sortant. Râteliers pleins : l'arme va sous la table. Les solitaires gardent la leur.
+
+**Les tables** sont serrées : les bancs se touchent presque.
+
+**Les bagarres** (à partir de 17 h, s'il y a au moins dix personnes assises, toutes les 4 à 9 minutes environ) : l'un se lève et bouscule l'autre, la chope se renverse, le ton monte, trois à cinq coups partent, dont certains parés. La salle regarde et encourage. Le tenancier les sépare, ils se serrent la main, et c'est la **tournée générale** : les serveuses courent, et toute la salle trinque. Personne n'est blessé. Le héros regarde : il ne peut pas s'en mêler pour l'instant.
+
+**Ajouter la taverne d'un autre village** (aucun code à écrire) :
+
+1. créer un `TavernResource` dans `Data/Taverns/` : nom, salle (`Scenes/Town/Tavern.tscn` ou une copie), `DecorSeed` (un autre nombre donne un autre décor), airs du barde, habitués ;
+2. le mettre dans le champ `Tavern` du village, avec ses habitants : `Post` `bar`, `bar_end`, `kitchen_1`, `kitchen_2` ou `stage`, et lieu d'emploi du temps `tavern` (le hall de la guilde, c'est `guild`) ;
+3. dans le hameau, un repère `tavern_door` dans `Places` et une interaction `TavernDoor` devant la porte.
+
+Pour une salle d'une autre forme, copier `Tavern.tscn` et garder dans `Places` : `door`, `hero`, `bar`, `bar_gate` (par où l'on sort de derrière le bar), `barrel_1`, `barrel_2`, `stage`, `kitchen_door`, `kitchen_in`, un `kitchen_N` par serveuse, et `stairs`, `stairs_top` s'il y a des chambres. Les repères sous `Decor` disent où accrocher (métadonnées `width`, et `floor` pour ce qui se pose au sol) ; les `Furniture/Rack…` sont les râteliers. Vaisselle et objets : `Data/Taverns/ware.tres` ; décors possibles : `decor.tres` ; répliques des bagarres : `brawl_lines.tres`.
+
+Règles dans la simulation : `TavernBrawl` (déroulé des bagarres), `TavernDecor` (tirage du décor), `HallLife` (gens du pays, chambres). Affichage : `HallCrowd.Brawl`, `WeaponRack`, `TavernFurnisher`.
 
 ### 10.6 Quêtes ratées et mensonges (23/12/2026, réalisé)
 
@@ -575,8 +593,8 @@ Les lieux habités ne sont plus une simple interface : on y entre et on s'y prom
   - Les habitants suivent leur emploi du temps à pied et rentrent chez eux (trois maisons) ; la nuit, le hameau se vide.
   - Modèles : bâtiments low poly générés par `Tools/blender/generer_decor.py` (en attendant ceux de l'auteur).
   - **Révision du 23/12/2026** : le hameau fait partie du monde, sans changement de scène ni masquage ; on y entre et on en sort en marchant. Allée centrale pavée et dégagée, étals le long de l'allée, maisons en rues serrées.
-  - Premier intérieur : le hall de la guilde, qui sert aussi d'auberge (§10.5).
-  - Pas encore : autres intérieurs, plusieurs hameaux, l'invité de la partie à deux dans le hameau (le monde de l'hôte reste figé pendant sa visite).
+  - Intérieurs : le hall de la guilde (§10.5), et la taverne du village, qui sert d'auberge (§10.5.1). La guilde a son propre bâtiment, en pierre, à son emblème.
+  - Pas encore : intérieurs des maisons, plusieurs hameaux, l'invité de la partie à deux dans le hameau (le monde de l'hôte reste figé pendant sa visite).
 
 ## 12. Multijoueur et monde persistant
 

@@ -53,6 +53,34 @@ public enum TalkMove
 
     /// <summary>Lever le bras vers la serveuse.</summary>
     Call,
+
+    /// <summary>Secouer les dés dans son poing et les lancer au milieu de la table.</summary>
+    RollDice,
+
+    /// <summary>Suivre du doigt les lignes de son livre.</summary>
+    Read,
+
+    /// <summary>Tirer ses pièces de sa bourse, une par une.</summary>
+    CountCoins,
+
+    /// <summary>Faire briller son casque au chiffon.</summary>
+    Polish,
+
+    /// <summary>Se resservir à la bouteille.</summary>
+    Pour,
+
+    /// <summary>Boire dans son gobelet.</summary>
+    Sip,
+}
+
+/// <summary>Ce que quelqu'un a posé à côté de lui sur la table.</summary>
+public enum Belonging
+{
+    None,
+    Dice,
+    Book,
+    Purse,
+    Helmet,
 }
 
 /// <summary>Sorte de moment partagé à une table.</summary>
@@ -76,13 +104,18 @@ public enum TalkKind
 
     /// <summary>Chacun mange, boit, se tait.</summary>
     Quiet,
+
+    /// <summary>Une partie de dés : deux joueurs, et ceux qui regardent.</summary>
+    Dice,
 }
 
 /// <summary>Quelqu'un d'assis à cette table.</summary>
 /// <param name="Id">Sa place.</param>
 /// <param name="HasMug">Une chope pleine devant lui.</param>
 /// <param name="HasFood">Une assiette pleine devant lui.</param>
-public sealed record TalkGuest(int Id, bool HasMug = false, bool HasFood = false);
+/// <param name="HasBottle">Une bouteille et son gobelet devant lui.</param>
+/// <param name="Aside">Ce qu'il a posé à côté de lui.</param>
+public sealed record TalkGuest(int Id, bool HasMug = false, bool HasFood = false, bool HasBottle = false, Belonging Aside = Belonging.None);
 
 /// <summary>Un geste, à un moment de la scène.</summary>
 /// <param name="At">Secondes depuis le début de la scène.</param>
@@ -127,7 +160,55 @@ public sealed class TableTalk
         [TalkMove.Sway] = 6.4,
         [TalkMove.Clap] = 3.2,
         [TalkMove.Call] = 2.8,
+        [TalkMove.RollDice] = 4.0,
+        [TalkMove.Read] = 8.0,
+        [TalkMove.CountCoins] = 5.6,
+        [TalkMove.Polish] = 5.0,
+        [TalkMove.Pour] = 3.6,
+        [TalkMove.Sip] = 3.4,
     };
+
+    /// <summary>
+    /// Ce geste convient-il à ce que cette personne a devant elle ? On ne mange pas ses dés, on ne trinque
+    /// pas avec une assiette. Tout geste passe par cette règle avant d'être joué.
+    /// </summary>
+    /// <param name="guest">La personne et ce qui est posé devant elle.</param>
+    /// <param name="move">Le geste.</param>
+    /// <param name="dice">Quelqu'un à sa table a des dés : ils passent de main en main.</param>
+    public static bool Suits(TalkGuest guest, TalkMove move, bool dice = false) => move switch
+    {
+        TalkMove.Cheers or TalkMove.Pound or TalkMove.Drink or TalkMove.Sway => guest.HasMug,
+        TalkMove.Raise => guest.HasMug || guest.HasBottle,
+        TalkMove.Eat => guest.HasFood,
+        TalkMove.Pour or TalkMove.Sip => guest.HasBottle,
+        TalkMove.RollDice => dice || guest.Aside == Belonging.Dice,
+        TalkMove.Read => guest.Aside == Belonging.Book,
+        TalkMove.CountCoins => guest.Aside == Belonging.Purse,
+        TalkMove.Polish => guest.Aside == Belonging.Helmet,
+        _ => true,
+    };
+
+    /// <summary>Ce que quelqu'un sort de sa besace en s'asseyant.</summary>
+    /// <param name="random">Hasard.</param>
+    /// <param name="company">Combien ils sont à table : seul, on ne joue pas aux dés.</param>
+    /// <param name="diceOut">Des dés sont déjà sur cette table.</param>
+    public static Belonging Unpack(IRandom random, int company, bool diceOut)
+    {
+        int roll = random.Next(0, 100);
+        if (company < 2)
+        {
+            return roll switch { < 45 => Belonging.None, < 68 => Belonging.Book, < 84 => Belonging.Purse, _ => Belonging.Helmet };
+        }
+
+        return roll switch
+        {
+            < 66 => Belonging.None,
+            < 82 => diceOut ? Belonging.None : Belonging.Dice,
+            < 89 => Belonging.Purse,
+            < 95 => Belonging.Helmet,
+            _ => Belonging.Book,
+        };
+    }
 
     private readonly IRandom _random;
     private readonly List<TalkBeat> _beats = new();
@@ -155,6 +236,7 @@ public sealed class TableTalk
             TalkKind.Toast => somber ? Tribute(guests) : Toast(guests),
             TalkKind.Secret => Secret(guests),
             TalkKind.Music => Music(guests),
+            TalkKind.Dice => Dice(guests),
             _ => Quiet(guests, music),
         };
         // Un silence entre deux moments, plus long quand le cœur n'y est pas.
@@ -181,6 +263,12 @@ public sealed class TableTalk
 
             if (!somber)
             {
+                if (guests.Any(g => g.Aside == Belonging.Dice))
+                {
+                    // Qui sort des dés n'est pas venu pour les regarder.
+                    weights.Add((TalkKind.Dice, 60));
+                }
+
                 weights.Add((TalkKind.Story, 20));
                 weights.Add((TalkKind.Quarrel, 10));
                 weights.Add((TalkKind.Secret, 8));
@@ -301,11 +389,12 @@ public sealed class TableTalk
             Add(0.5 + Delay(0, 4), guest, TalkMove.Nod, host.Id);
         }
 
+        // La chope frappe la table une première fois dès 2,5 s.
         double clink = 2.5;
         foreach (TalkGuest guest in guests)
         {
             // À quelques centièmes près : les chopes frappent presque d'un seul coup, pas au métronome.
-            Add(clink + (_random.Next(0, 7) / 100.0), guest, guest.HasMug ? TalkMove.Cheers : TalkMove.Clap);
+            Add(clink + (_random.Next(0, 7) / 100.0), guest, guest.HasMug ? TalkMove.Cheers : guest.HasBottle ? TalkMove.Raise : TalkMove.Clap);
         }
 
         double end = clink + Seconds[TalkMove.Cheers];
@@ -355,7 +444,7 @@ public sealed class TableTalk
         foreach (TalkGuest guest in guests)
         {
             double at = Delay(0, 14);
-            TalkMove move = _random.Next(0, 100) < 65 ? TalkMove.Sway : guest.HasMug ? TalkMove.Drink : TalkMove.Listen;
+            TalkMove move = !guest.HasMug ? TalkMove.Listen : _random.Next(0, 100) < 65 ? TalkMove.Sway : TalkMove.Drink;
             Add(at, guest, move, Bard);
             end = Math.Max(end, at + Seconds[move]);
         }
@@ -366,7 +455,7 @@ public sealed class TableTalk
     private double Quiet(IReadOnlyList<TalkGuest> guests, bool music)
     {
         double end = 2;
-        foreach (TalkGuest guest in guests.Where(g => g.HasFood || g.HasMug || _random.Next(0, 100) < 25))
+        foreach (TalkGuest guest in guests.Where(g => g.HasFood || g.HasMug || g.HasBottle || g.Aside is not (Belonging.None or Belonging.Dice) || _random.Next(0, 100) < 25))
         {
             double at = Delay(0, 40);
             TalkMove move = Idle(guest);
@@ -376,6 +465,44 @@ public sealed class TableTalk
 
         return end;
     }
+
+    /// <summary>Chacun lance à son tour ; le perdant peste, l'autre rit, et la table avec lui.</summary>
+    private double Dice(IReadOnlyList<TalkGuest> guests)
+    {
+        TalkGuest first = guests.First(g => g.Aside == Belonging.Dice);
+        TalkGuest second = Other(guests, first);
+        // On prend les dés tour à tour : le meneur n'est pas toujours le même.
+        if (_random.Next(0, 2) == 1)
+        {
+            (first, second) = (second, first);
+        }
+
+        _lastSpeaker = first.Id;
+        double t = 0.2;
+        foreach (TalkGuest other in guests.Where(g => g != first && g != second))
+        {
+            Add(Delay(2, 10), other, TalkMove.Listen, first.Id);
+        }
+
+        foreach ((TalkGuest roller, TalkGuest rival) in new[] { (first, second), (second, first) })
+        {
+            _busyUntil.Remove(roller.Id);
+            _dice = true;
+            Add(t, roller, TalkMove.RollDice);
+            _dice = false;
+            Add(t + Seconds[TalkMove.RollDice] - 0.6, rival, TalkMove.Nod, roller.Id);
+            t += Seconds[TalkMove.RollDice] + 1.0;
+        }
+
+        bool firstWins = _random.Next(0, 2) == 0;
+        (TalkGuest winner, TalkGuest loser) = firstWins ? (first, second) : (second, first);
+        _busyUntil.Clear();
+        Add(t, loser, _random.Next(0, 2) == 0 ? TalkMove.Refuse : TalkMove.Shrug, winner.Id);
+        return LaughTogether(guests.Where(g => g != loser).ToList(), t + 0.2, null);
+    }
+
+    /// <summary>Les dés circulent : le geste est permis à qui n'a pas les siens (voir <see cref="Suits"/>).</summary>
+    private bool _dice;
 
     /// <summary>Le rire gagne la table de proche en proche ; celui qui a fait rire ne rit pas, il savoure.</summary>
     private double LaughTogether(IReadOnlyList<TalkGuest> guests, double at, TalkGuest? cause)
@@ -395,8 +522,17 @@ public sealed class TableTalk
     /// <summary>Ce que l'on fait pendant que d'autres parlent.</summary>
     private TalkMove Idle(TalkGuest guest)
     {
-        int roll = _random.Next(0, 100);
-        return guest.HasFood && roll < 55 ? TalkMove.Eat : guest.HasMug && roll < 60 ? TalkMove.Drink : TalkMove.Listen;
+        var moves = new List<(TalkMove Move, int Weight)> { (TalkMove.Listen, 40) };
+        foreach ((TalkMove move, int weight) in new[] { (TalkMove.Eat, 55), (TalkMove.Drink, 60), (TalkMove.Sip, 40), (TalkMove.Pour, 20), (TalkMove.Read, 60), (TalkMove.CountCoins, 35), (TalkMove.Polish, 35) })
+        {
+            if (Suits(guest, move))
+            {
+                moves.Add((move, weight));
+            }
+        }
+
+        int roll = _random.Next(0, moves.Sum(m => m.Weight));
+        return moves.First(m => (roll -= m.Weight) < 0).Move;
     }
 
     private TalkGuest NewSpeaker(IReadOnlyList<TalkGuest> guests)
@@ -419,6 +555,11 @@ public sealed class TableTalk
     /// </summary>
     private void Add(double at, TalkGuest guest, TalkMove move, int? toward = null)
     {
+        if (!Suits(guest, move, _dice))
+        {
+            throw new InvalidOperationException($"Geste sans son objet : {move} pour {guest}.");
+        }
+
         bool urgent = move is TalkMove.Laugh or TalkMove.LaughBack or TalkMove.LaughSlap or TalkMove.Cheers;
         if (!urgent && _busyUntil.TryGetValue(guest.Id, out double until) && at < until - 0.3)
         {
