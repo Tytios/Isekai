@@ -340,7 +340,7 @@ public partial class WorldController : Node3D
 
         await Stage(0.76f, "Les monstres comptent les leurs…");
         SetUpWorldLife();
-        WakeWorld();
+        await WakeWorld();
         await Stage(0.88f, "Les marchands chargent leurs carrioles…");
         StartGathering();
         SetUpTraining(newGame);
@@ -360,6 +360,7 @@ public partial class WorldController : Node3D
         // Deux images sous le rideau : la carte graphique y prépare ses matériaux, au lieu de saccader à l'arrivée.
         await Stage(0.98f, "Presque…");
         await Stage(1f, "Bon retour.");
+        await Game.Instance.Loading.LetRead();
         // Le monde est prêt : à partir d'ici, le service peut sauver la partie à tout moment.
         _saves.Capture = CaptureSave;
         _saves.AutoSaved += ShowAutoSaved;
@@ -566,6 +567,10 @@ public partial class WorldController : Node3D
         {
             return false;
         }
+
+        // Le monde a vécu pendant l'absence du joueur (§12) ; ce qui est au héros l'a attendu.
+        _daysAway = WorldCatchUp.Days(save.SavedAtUtc, System.DateTime.UtcNow.AddHours(HoursAwayOption()));
+        save = WorldCatchUp.Skip(save, _daysAway);
 
         _progress = SaveCodec.Restore(Progression.ToRules(), save.Hero);
         LoadEquipment(save.Hero);

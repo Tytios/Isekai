@@ -39,8 +39,6 @@ public partial class WorldController : IVillageHost
     private bool _enteringVillage;
     private double _playSecondsAtLoad;
 
-    /// <summary>Temps réel écoulé depuis la sauvegarde chargée (plafonné), rattrapé par le monde.</summary>
-    private double _catchUpSeconds;
     /// <summary>Dalles occupées par des maisons : les chemins des groupes les évitent.</summary>
     private readonly HashSet<HexCoord> _villageBuildingCells = new();
 
@@ -213,9 +211,7 @@ public partial class WorldController : IVillageHost
     /// <summary>Reprend bourse, guilde et horloge d'une sauvegarde.</summary>
     private void LoadVillageSave(SaveGame save)
     {
-        // Rattrapage (§12) : le monde a continué pendant l'absence du joueur, avec un plafond.
-        _catchUpSeconds = WorldCatchUp.Seconds(save.SavedAtUtc, System.DateTime.UtcNow);
-        _playSecondsAtLoad = save.World.PlaySeconds + _catchUpSeconds;
+        _playSecondsAtLoad = save.World.PlaySeconds;
         if (Village is null)
         {
             return;

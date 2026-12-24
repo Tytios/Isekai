@@ -91,6 +91,7 @@ Ou à la main :
 | `--settlement=N` | Développement : place le héros au village N (0 : le premier, 1 : Combegrise) ; `--hamlet`, `--hall` et `--tavern` parlent alors de celui-là |
 | `--show=scène` | Développement : ouvre une scène pour la voir (`ruin`, `roll`, `awake`, `table`, `thirteen`, `meals`, `song`, `brawl`, `fists`, `lair`, `den`, `denroom`, `denfight`, `chest`, `cart`, `caravan`, `escort`, `ambush`, `horse`, `ride`, `stable`, `carcass`) |
 | `--play=3` / `--quit=3` | Développement (depuis le menu) : clique sur « Continuer », ou quitte, au bout de ce nombre de secondes |
+| `--away=30` | Développement (avec une partie reprise) : fait comme si le joueur revenait 30 heures plus tard |
 | `--credits` | Développement : ouvre l'écran de crédits du menu principal |
 
 ## Tests

@@ -126,6 +126,9 @@ public sealed class Wilds
     /// <summary>Mémoire des alphas, par repaire.</summary>
     public Veterans Veterans { get; }
 
+    /// <summary>Territoires où rien ne bouge (l'alpha promis au héros, pendant que le joueur est absent).</summary>
+    internal Func<Herd, bool>? IsFrozen { get; set; }
+
     public IReadOnlyCollection<Herd> Herds => _herds.Values;
 
     public Herd? Of(string id) => _herds.GetValueOrDefault(id);
@@ -207,7 +210,7 @@ public sealed class Wilds
     {
         var events = new List<WildEvent>();
         double day = step / 4.0;
-        foreach (Herd herd in _herds.Values)
+        foreach (Herd herd in _herds.Values.Where(h => IsFrozen?.Invoke(h) != true))
         {
             Grow(herd, day, events);
         }
@@ -268,7 +271,7 @@ public sealed class Wilds
         }
 
         SeededRandom random = Draw.For(_seed, "raid" + herd.Land.Species, step, herd.Land.Cell.Q, herd.Land.Cell.R);
-        if (random.Next(0, 100) >= Math.Min(60, excess * Rules.RaidChance) || Neighbor(herd) is not { } target)
+        if (random.Next(0, 100) >= Math.Min(60, excess * Rules.RaidChance) || Neighbor(herd) is not { } target || IsFrozen?.Invoke(herd) == true || IsFrozen?.Invoke(target) == true)
         {
             return;
         }

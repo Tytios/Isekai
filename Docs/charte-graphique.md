@@ -87,6 +87,7 @@ Le fond animé du menu principal est `Assets/UI/menu_background.gdshader`.
 - Il répond dès le clic, sur le fond bleu nuit de l'accueil. Un sceau hexagonal se trace trait par trait et une barre de parchemin déchiré se remplit d'encre lumineuse.
 - La barre avance toujours, jamais en arrière : entre deux nouvelles du moteur, elle glisse vers la fin de l'étape en ralentissant.
 - Sous la barre : ce qui se prépare, puis une phrase du monde (`Data/loading_lines.tres`), utile ou drôle.
+- Au retour d'une longue absence, le titre dit combien de jours ont passé, le sceau tourne plus vite et chaque jour s'écrit sous la barre.
 - Le monde commence à se lire pendant que le joueur est au menu.
 
 ### 5.1 Combat et cartes (16/12/2026, voir notes de conception §4.1, §7.10 à §7.12)

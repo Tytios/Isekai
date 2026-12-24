@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Presentation.UI;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Living;
@@ -46,7 +48,7 @@ public partial class WorldController
     // ───────────────────────────── Mise en place ─────────────────────────────
 
     /// <summary>Le monde reprend là où il en était, et rattrape l'absence du joueur.</summary>
-    private void WakeWorld()
+    private async Task WakeWorld()
     {
         if (IsGuest || Catalog.Living is not { } data)
         {
@@ -71,9 +73,51 @@ public partial class WorldController
             SettleChunk(chunk);
         }
 
+        await LiveAbsence(_living);
         LiveOn();
         ShowHerds();
         Log.Info(LogCategory, $"Monde vivant : {_living.Wilds.Herds.Count} populations, {_living.Wilds.Herds.Sum(h => h.Population)} monstres, {_living.Journeys.Count} marchand(s), {(_living.Camp is null ? "pas de bandits" : $"bandits en {_living.Camp.Cell}")}.");
+    }
+
+    /// <summary>Jours du monde passés pendant que le joueur était ailleurs.</summary>
+    private int _daysAway;
+
+    /// <summary>« --away=30 » : fait comme si le joueur revenait après ce nombre d'heures.</summary>
+    private static double HoursAwayOption()
+        => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--away=", System.StringComparison.Ordinal)) is { } away ? away["--away=".Length..].ToFloat() : 0;
+
+    /// <summary>
+    /// Les jours d'absence, un par un, sous l'écran de chargement : une ligne chacun. Le reste s'apprendra à la
+    /// taverne, comme d'habitude.
+    /// </summary>
+    private async Task LiveAbsence(LivingWorld living)
+    {
+        if (_daysAway == 0)
+        {
+            return;
+        }
+
+        LoadingScreen screen = Game.Instance.Loading;
+        int days = _daysAway;
+        _daysAway = 0;
+        screen.TellAbsence(days);
+        string[] quiet = GD.Load<LoadingLinesResource>("res://Data/loading_lines.tres").QuietDays;
+        HashSet<string> hands = HeldQuests();
+        var told = new HashSet<string>();
+        for (int left = days - 1; left >= 0; left--)
+        {
+            double at = PlaySeconds - (left * DayClock.DayLengthSeconds);
+            var news = living.Sleep(at, hands).Select(n => n.Text).ToList();
+            news.ForEach(_rumors.Spread);
+            int day = DayClock.Day(at);
+            string line = news.FirstOrDefault(told.Add) ?? (quiet.Length > 0 ? quiet[day % quiet.Length] : string.Empty);
+            Log.Info(LogCategory, $"Absence, jour {day + 1} : {news.Count} nouvelle(s). {line}");
+            await screen.TellDay(day + 1, line);
+            if (!IsInstanceValid(this) || !IsInsideTree())
+            {
+                throw new System.OperationCanceledException();
+            }
+        }
     }
 
     private static Good ToGood(ItemResource item, LivingWorldResource data)

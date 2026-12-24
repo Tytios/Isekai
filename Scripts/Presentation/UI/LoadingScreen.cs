@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
@@ -17,6 +18,16 @@ public partial class LoadingScreen : CanvasLayer
     /// <summary>Part de la barre pour les fichiers ; le reste, pour la mise en place du monde.</summary>
     public const float FilesShare = 0.45f;
 
+    private const string Title = "LE MONDE S'ÉVEILLE";
+
+    /// <summary>Temps laissé à chaque jour raconté : pour le voir arriver, puis pour le lire.</summary>
+    private const float DaySeconds = 0.5f;
+    private const float ReadSeconds = 1.7f;
+
+    /// <summary>Hauteur du conseil, et des trois lignes qui le remplacent au retour.</summary>
+    private const float TipHeight = 0.945f;
+    private const float AbsenceHeight = 0.932f;
+
     private const float FadeIn = 0.16f;
     private const float FadeOut = 0.5f;
     private const float BarWidth = 680f;
@@ -33,6 +44,12 @@ public partial class LoadingScreen : CanvasLayer
     private float _shown;
     private float _clock;
     private bool _finishing;
+    private Label _title = null!;
+
+    /// <summary>Temps (s) qu'il faut encore pour lire ce qui s'est passé pendant l'absence ; une touche l'annule.</summary>
+    private float _reading;
+    private bool _daysPass;
+    private bool _skipped;
 
     /// <summary>Couvre l'écran.</summary>
     public bool IsOpen => Visible && !_finishing;
@@ -54,7 +71,7 @@ public partial class LoadingScreen : CanvasLayer
         var seal = new ColorRect { Material = _seal, MouseFilter = Control.MouseFilterEnum.Ignore };
         Place(seal, 0.40f, 500f, 500f);
 
-        _root.AddChild(Text("LE MONDE S'ÉVEILLE", "TitleLabel", 0.735f, 46, null));
+        _root.AddChild(_title = Text(Title, "TitleLabel", 0.735f, 46, null));
         _bar = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/loading_bar.gdshader") };
         _bar.SetShaderParameter("size", new Vector2(BarWidth, BarHeight));
         Place(new ColorRect { Material = _bar, MouseFilter = Control.MouseFilterEnum.Ignore }, 0.815f, BarWidth, BarHeight);
@@ -63,7 +80,7 @@ public partial class LoadingScreen : CanvasLayer
         _percent.AddThemeConstantOverride("outline_size", 6);
         _root.AddChild(_percent);
         _root.AddChild(_step = Text(string.Empty, "NoticeLabel", 0.868f, 22, new Color(0.81f, 0.94f, 1f)));
-        _root.AddChild(_tip = Text(string.Empty, "MutedLabel", 0.945f, 19, null));
+        _root.AddChild(_tip = Text(string.Empty, "MutedLabel", TipHeight, 19, null));
     }
 
     private void Place(Control control, float height, float width, float tall)
@@ -84,6 +101,7 @@ public partial class LoadingScreen : CanvasLayer
         label.AnchorTop = label.AnchorBottom = height;
         label.OffsetTop = -30f;
         label.OffsetBottom = 30f;
+        label.GrowVertical = Control.GrowDirection.Both;
         label.AddThemeFontSizeOverride("font_size", size);
         return color is { } ink ? label.Tint(ink) : label;
     }
@@ -93,6 +111,11 @@ public partial class LoadingScreen : CanvasLayer
     {
         _finishing = false;
         _target = _shown = 0f;
+        _tip.AnchorTop = _tip.AnchorBottom = TipHeight;
+        _tip.RemoveThemeColorOverride("font_color");
+        _reading = 0f;
+        _daysPass = _skipped = false;
+        _title.Text = Title;
         _step.Text = "Le parchemin se déplie…";
         string[] tips = GD.Load<LoadingLinesResource>("res://Data/loading_lines.tres")?.Tips ?? System.Array.Empty<string>();
         _tip.Text = tips.Length == 0 ? string.Empty : tips[GD.RandRange(0, tips.Length - 1)];
@@ -111,6 +134,53 @@ public partial class LoadingScreen : CanvasLayer
         if (step is not null)
         {
             _step.Text = step;
+        }
+    }
+
+    /// <summary>Le joueur revient après une longue absence : le titre le dit, et la place du conseil se libère.</summary>
+    public void TellAbsence(int days)
+    {
+        _title.Text = days switch { 1 => "UN JOUR A PASSÉ", 2 => "DEUX JOURS ONT PASSÉ", 3 => "TROIS JOURS ONT PASSÉ", _ => $"{days} JOURS ONT PASSÉ" };
+        _tip.Text = string.Empty;
+        _tip.AnchorTop = _tip.AnchorBottom = AbsenceHeight;
+        _tip.AddThemeColorOverride("font_color", new Color(0.72f, 0.82f, 0.92f));
+        _daysPass = true;
+        _skipped = false;
+    }
+
+    /// <summary>Un jour de plus, et ce qu'on en retient.</summary>
+    public async Task TellDay(int day, string line)
+    {
+        if (!Visible)
+        {
+            return;
+        }
+
+        _tip.Text += (_tip.Text.Length > 0 ? "\n" : string.Empty) + $"Jour {day}   ·   {line}";
+        _reading = _skipped ? 0f : _reading + ReadSeconds;
+        await Wait(DaySeconds);
+    }
+
+    /// <summary>Laisse finir de lire, sans retenir le joueur pressé : une touche ou un clic suffit.</summary>
+    public async Task LetRead()
+    {
+        _daysPass = false;
+        if (Visible && _reading > 0f)
+        {
+            _step.Text = "Une touche pour reprendre la route";
+            _target = 1f;
+            await Wait(_reading);
+        }
+    }
+
+    /// <summary>Attend, sauf si le joueur a déjà fait signe de passer.</summary>
+    private async Task Wait(float seconds)
+    {
+        ulong end = Time.GetTicksMsec() + (ulong)(seconds * 1000f);
+        SceneTree tree = GetTree();
+        while (Visible && _reading > 0f && Time.GetTicksMsec() < end)
+        {
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         }
     }
 
@@ -149,7 +219,8 @@ public partial class LoadingScreen : CanvasLayer
 
         // Une image d'une demi-seconde ne doit pas faire sauter le dessin.
         float step = Mathf.Min((float)delta, 0.05f);
-        _clock += step;
+        // Des jours entiers défilent : le sceau tourne plus vite.
+        _clock += _daysPass ? step * 6f : step;
         if (_shown < _target)
         {
             _shown = Mathf.MoveToward(_shown, _target, step * Mathf.Max(0.35f, (_target - _shown) * 6f));
@@ -179,6 +250,12 @@ public partial class LoadingScreen : CanvasLayer
     {
         if (IsOpen && inputEvent is InputEventKey or InputEventMouseButton or InputEventJoypadButton)
         {
+            if (inputEvent.IsPressed() && !inputEvent.IsEcho())
+            {
+                _reading = 0f;
+                _skipped = true;
+            }
+
             GetViewport().SetInputAsHandled();
         }
     }

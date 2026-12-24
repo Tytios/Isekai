@@ -256,6 +256,35 @@ public class LivingWorldTests
     private static SaveGame Wrap(LivingWorld world) => new() { World = new WorldSave { Living = world.Capture() } };
 
     [Fact]
+    public void Absent_TheWorldLives_ButWhatTheHeroPromisedWaits()
+    {
+        LivingWorld world = New();
+        double day = 0;
+        while (world.Camp is null && day < 200)
+        {
+            day++;
+            world.Advance(Day(day));
+        }
+
+        BanditCamp camp = world.Camp!;
+        Herd hunted = world.Wilds.Herds.First(h => !h.Land.Loner);
+        world.Wilds.Crown(hunted, "Loup", rival: true);
+        int left = hunted.Population;
+        var hands = new HashSet<string> { camp.QuestId, LivingWorld.AlphaPrefix + hunted.Land.Id };
+        List<int> others = world.Wilds.Herds.Where(h => h != hunted).Select(h => h.Population).ToList();
+        double flour = world.Towns[0].Market.Exact("flour");
+
+        world.Sleep(Day(day + 3), hands);
+
+        Assert.Equal(camp, world.Camp);
+        Assert.NotNull(world.Wilds.Veterans.Of(hunted.Land.LairKey));
+        Assert.Equal(left, hunted.Population);
+        Assert.Equal((int)((day + 3) * 4), world.LastStep);
+        // Ailleurs, la vie a continué.
+        Assert.True(!others.SequenceEqual(world.Wilds.Herds.Where(h => h != hunted).Select(h => h.Population)) || flour != world.Towns[0].Market.Exact("flour"));
+    }
+
+    [Fact]
     public void TheWholeState_SurvivesASave()
     {
         LivingWorld world = New();

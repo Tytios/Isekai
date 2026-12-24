@@ -227,6 +227,30 @@ public sealed class LivingWorld
         return news;
     }
 
+    /// <summary>
+    /// Le joueur était absent : le monde vit sans que rien ne se joue devant le héros, et ce qu'il a promis de
+    /// faire l'attend tel quel. L'alpha qu'il traque ne tombe pas sous d'autres griffes, le repaire ne grossit pas.
+    /// </summary>
+    /// <param name="now">Temps de jeu au retour (s).</param>
+    /// <param name="hands">Annonces du héros, et des groupes déjà partis.</param>
+    public IReadOnlyList<WorldNews> Sleep(double now, IReadOnlySet<string> hands)
+    {
+        BanditCamp? promised = Camp is { } camp && hands.Contains(camp.QuestId) ? camp : null;
+        Func<Herd, bool> near = IsNear;
+        IsNear = _ => false;
+        Wilds.IsFrozen = herd => hands.Contains(AlphaPrefix + herd.Land.Id);
+        try
+        {
+            return Advance(now, hands);
+        }
+        finally
+        {
+            IsNear = near;
+            Wilds.IsFrozen = null;
+            Camp = promised ?? Camp;
+        }
+    }
+
     private string? Tell(WildEvent e) => e.Kind switch
     {
         // Loin des villages, personne ne l'a vu, donc personne ne le raconte.

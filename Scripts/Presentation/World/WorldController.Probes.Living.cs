@@ -11,6 +11,7 @@ using Isekai.Simulation.Hex;
 using Isekai.Simulation.Living;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Town;
+using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
 
@@ -30,7 +31,7 @@ public partial class WorldController
         LivingSave now = _living!.Capture();
         var trip = new Journey { Peddler = Catalog.Living!.Peddlers[0].Id, From = 0, To = 1, Trip = 50, DepartsAt = PlaySeconds + 900, WantsEscort = true };
         _livingSave = now with { Camp = new BanditCamp(2, hideout.Q, hideout.R, strength, 60, WorldDay), Camps = 2, Journeys = new List<Journey> { trip } };
-        WakeWorld();
+        _ = WakeWorld();
         return trip;
     }
 
@@ -129,6 +130,7 @@ public partial class WorldController
         trip = StageBandits();
         await ProbeAbandon(trip);
         ProbeStables();
+        ProbeAbsence();
     }
 
     /// <summary>Le poids ralentit par paliers, puis cloue sur place ; un quartier se démantèle à la guilde.</summary>
@@ -276,6 +278,34 @@ public partial class WorldController
         caravan.AloneSince = _time - EscortGrace - 1;
         await Frames(2);
         Probe(!caravan.Escorted && _guild.ActiveQuests.All(q => q.Id != trip.EscortId), "abandonner le marchand ne coûte rien");
+    }
+
+    /// <summary>Trois jours loin du jeu : le monde a vécu, l'escorte et le repaire promis attendent toujours.</summary>
+    private void ProbeAbsence()
+    {
+        Journey trip = StageBandits();
+        BanditCamp camp = _living!.Camp!;
+        var promised = new QuestDefinition(trip.EscortId, "Escorte", string.Empty, QuestKind.Escort, trip.EscortId, 1, AdventurerRank.F, 10, 10, 1, 0);
+        var raid = promised with { Id = camp.QuestId, Kind = QuestKind.Raid, TargetId = camp.QuestId };
+        foreach (QuestDefinition quest in new[] { promised, raid })
+        {
+            _guild.Post(quest);
+            _guild.Accept(quest.Id, _inventory, PlaySeconds);
+        }
+
+        double hour = DayClock.Hour(PlaySeconds);
+        int step = _living.LastStep;
+        _daysAway = WorldCatchUp.MaxDays;
+        Simulation.Saves.SaveGame later = WorldCatchUp.Skip(CaptureSave(), _daysAway);
+        _playSecondsAtLoad += later.World.PlaySeconds - PlaySeconds;
+        _livingSave = later.World.Living;
+        _ = WakeWorld();
+        Probe(_living.LastStep >= step + (WorldCatchUp.MaxDays * 4), $"le monde n'a pas vécu pendant l'absence ({step} → {_living.LastStep})");
+        Probe(System.Math.Abs(DayClock.Hour(PlaySeconds) - hour) < 0.1, "on ne revient pas à la même heure");
+        Probe(_living.Camp == camp, "le repaire promis au héros a changé pendant l'absence");
+        Probe(new[] { promised, raid }.All(q => _guild.ActiveQuests.Any(a => a.Id == q.Id) && !IsOver(q)), "une quête du héros s'est perdue pendant l'absence");
+        _guild.Abandon(promised.Id);
+        _guild.Abandon(raid.Id);
     }
 
     private void ProbeStables()

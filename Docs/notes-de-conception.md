@@ -669,6 +669,14 @@ Le monde avance par quarts de journée, que le héros regarde ou non. Tout est d
 - **Dépeçage** : une grosse bête laisse une carcasse. On la débite sur place en quartiers de 15 kg, puis la guilde les démantèle finement, au choix pour garder ou vendre, contre 20 %. Au niveau 3 du métier, on le fait seul.
 - **Cheval** : il s'achète à l'écurie, porte 60 kg dans ses sacoches, marche plus vite et sprinte plus longtemps. Touche H pour monter ou descendre.
 
+### 11.7 Le temps passe quand on n'est pas là (24/12/2026, validé par l'auteur, réalisé)
+
+- **Un jour du monde pour huit heures réelles, trois jours au plus.** Une pause ne change rien, et quitter le jeu n'est pas un moyen de regarnir les étals. Des jours entiers : on revient à l'heure où l'on est parti.
+- **Le héros ne perd rien** : repas, bandage et carcasses l'attendent, le marchand à escorter aussi. L'alpha et le repaire de ses quêtes ne bougent pas.
+- **Ailleurs, la vie continue** : populations, prix, marchands, autres aventuriers. Une annonce qu'il n'avait pas prise a pu trouver preneur.
+- **On l'apprend sur l'écran de chargement** : « TROIS JOURS ONT PASSÉ », une ligne par jour, une touche pour passer. Le reste se raconte à la taverne.
+- Règle : `World/WorldCatchUp.cs`. Phrases des jours calmes : `Data/loading_lines.tres`.
+
 ## 12. Multijoueur et monde persistant
 
 **24/12/2026, décision de l'auteur** : « À DEUX » est grisé dans l'accueil, il reviendra. Tout nouveau système se code prêt pour le réseau (hasard à graine, état sauvegardé, règles dans la simulation).
@@ -701,7 +709,7 @@ Le monde avance par quarts de journée, que le héros regarde ou non. Tout est d
 L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-même. Choix retenus, tous réglables dans les données :
 
 - **Mort** : remplacé le 23/12/2026 par le choix du retour (§10.3).
-- **Rattrapage** : au chargement, le monde rattrape le temps réel écoulé depuis la sauvegarde (plafond 1 h) : repaires repeuplés, quêtes renouvelées.
+- **Rattrapage** : remplacé le 24/12/2026 par le temps d'absence (§11.7).
 - **Consommables et campement** : sac en exploration (touche I ou Tab). Un kit de campement déplace le camp à côté du héros (un seul camp à la fois). Se reposer au camp avec des monstres hostiles à 3 dalles ou moins risque une attaque nocturne (20 % par monstre, 60 % au plus) : repos à moitié, rôdeurs en alerte.
 - **Équipement (§7.1, §7.7)** : armes en données (`Data/Weapons/`). Avec un bouclier, l'arme ne fournit que 3 cartes au deck, au choix. Changer d'arme est permis partout, depuis le sac ; les cartes d'une arme non portée deviennent « mortes » (injouables, elles encombrent la main) jusqu'au prochain feu de camp, où le deck se recompose seul. L'arc se tient à deux mains (pas de bouclier).
 - **Cartes hybrides (§6)** : débloquées quand deux familles atteignent un niveau. Première : Charge au bouclier (épée + bouclier, niveau 2 chacune).
