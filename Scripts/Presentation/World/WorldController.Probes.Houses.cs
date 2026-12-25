@@ -1,0 +1,147 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Isekai.Data;
+using Isekai.Presentation.Town;
+using Isekai.Simulation.Town;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>Contrôles des maisons des hameaux : on y entre, on y trouve leurs gens, on n'y réveille personne.</summary>
+public partial class WorldController
+{
+    private async Task ProbeHouses()
+    {
+        LeaveRoom();
+        StepOut();
+        double? hour = _hourOverride;
+        foreach (Settlement village in _settlements.Where(s => s.Data.Houses.Count > 0))
+        {
+            StepOut();
+            StandOn(village.Cell);
+            Probe(_here == village && Houses.Count == village.Data.Houses.Count, $"{village.Data.Name} : une maison manque");
+            Probe(Villagers.Where(v => v.Schedule.Any(e => Routine.IsHome(e.Place))).All(v => HouseOf(v) is not null), $"{village.Data.Name} : un habitant dort dehors");
+            foreach (HouseView house in Houses)
+            {
+                await ProbeHouse(village, house);
+            }
+        }
+
+        await ProbeFamilyHome();
+        _hourOverride = hour;
+        Villagers.ForEach(PutInPlace);
+        RefreshVillagersVisibility();
+    }
+
+    private async Task ProbeHouse(Settlement village, HouseView house)
+    {
+        string name = $"{village.Data.Name}, {house.Title}";
+        Vector3 gate = Hamlet!.ToGlobal(new Vector3(0f, 0f, Hamlet.Plan.Edge - 0.5f));
+        Vector3 door = DoorOf(house);
+        Probe(Hamlet.CanReach(gate, door), $"{name} : porte inaccessible");
+        Probe(Hamlet.IsClear(door, 0.3f), $"{name} : quelque chose encombre le pas de la porte");
+        Node3D? knocker = Hamlet.GetNodeOrNull<Node3D>($"Interactions/{house.Place}");
+        Probe(knocker is not null && knocker.GlobalPosition.DistanceTo(door) < 2.2f, $"{name} : on ne peut pas y frapper");
+        System.Collections.Generic.List<Villager> people = ResidentsOf(house).ToList();
+        Probe(people.Count > 0, $"{name} : personne n'y vit");
+        Probe(people.All(v => v.Lines.Count(l => l.Place == Routine.Home) >= 2), $"{name} : rien à dire à un visiteur");
+
+        _hourOverride = 12;
+        Villagers.ForEach(PutInPlace);
+        RefreshVillagersVisibility();
+        ArriveIn(house);
+        await Frames(4);
+        Probe(_room == house && house.InRoom(_heroView.GlobalPosition), $"{name} : on n'y entre pas");
+        Probe(house.HiddenWalls is >= 1 and <= 2, $"{name} : {house.HiddenWalls} murs effacés");
+        foreach (Node3D marker in house.GetNode("Interactions").GetChildren().OfType<Node3D>())
+        {
+            Vector3? near = house.Navigator.FindPath(house.Flat(_heroView.GlobalPosition), house.Flat(marker.GlobalPosition)) is { Count: > 0 } path ? house.ToGlobal(new Vector3(path[^1].X, 0f, path[^1].Y)) : null;
+            Probe(near is { } at && at.DistanceTo(marker.GlobalPosition) < 1.2f, $"{name} : hors d'atteinte, {marker.Name}");
+            Probe(!marker.HasMeta("model") || house.HasNode(marker.GetMeta("model").AsString()), $"{name} : rien à souligner pour {marker.Name}");
+            Probe(marker.GetMeta("kind").AsString() != nameof(TownInteractionKind.Look) || house.Describe(marker.Name).Length > 20, $"{name} : rien à lire sur {marker.Name}");
+        }
+
+        LeaveRoom();
+        Probe(!Indoors && _heroView.GlobalPosition.DistanceTo(door) < 1.5f, $"{name} : on ne ressort pas devant la porte");
+
+        foreach (Villager one in people)
+        {
+            foreach ((string place, bool lying) in new[] { (Routine.Home, false), (Routine.Bed, true) })
+            {
+                ScheduleEntry? step = one.Schedule.FirstOrDefault(e => e.Place == place);
+                Probe(step is not null, $"{one.Data.Name} : jamais « {place} »");
+                if (step is null)
+                {
+                    continue;
+                }
+
+                _hourOverride = step.FromHour + 0.1;
+                PutInPlace(one);
+                RefreshVillagersVisibility();
+                Probe(one.View.Visible && house.InRoom(one.View.GlobalPosition) && one.View.IsLying == lying, $"{one.Data.Name} n'est pas chez lui à {step.FromHour} h");
+            }
+
+            // Couché : on frappe pour rien, sauf chez soi.
+            bool open = Routine.MayEnter(people.Select(v => v.Current?.Place), IsOwnHouse(house));
+            Probe(open == IsOwnHouse(house), $"{name} : la porte ne tient pas compte du sommeil de {one.Data.Name}");
+            Probe(IsOwnHouse(house) || house.Asleep.Length > 20, $"{name} : silence quand on frappe");
+        }
+
+        foreach ((Villager a, Villager b) in people.SelectMany((a, i) => people.Skip(i + 1).Select(b => (a, b))))
+        {
+            Probe(house.SpotOf(true, RankAtHome(a)).DistanceTo(house.SpotOf(true, RankAtHome(b))) > 0.5f, $"{name} : {a.Data.Name} et {b.Data.Name} ont le même lit");
+        }
+    }
+
+    /// <summary>Chez soi : la soupe remet debout, le lit remet à neuf, mais seulement le soir.</summary>
+    private async Task ProbeFamilyHome()
+    {
+        StepOut();
+        StandOn(_settlements[0].Cell);
+        if (Houses.FirstOrDefault(IsOwnHouse) is not { } home || ResidentsOf(home).FirstOrDefault(v => v.Data.ServesSoup) is not { } cook)
+        {
+            Probe(false, "pas de maison familiale, ou pas de soupe");
+            return;
+        }
+
+        _hourOverride = cook.Schedule.First(e => e.Place == Routine.Home).FromHour + 0.1;
+        Villagers.ForEach(PutInPlace);
+        ArriveIn(home);
+        await Frames(4);
+        Probe(PeopleIn(home).Any(i => i.Id == cook.Data.Id), "on ne peut pas parler à sa mère chez soi");
+        Probe(FamilyChoices(cook).Count() == 1, "pas de soupe à la maison");
+        _heroHp = 1;
+        EatSoup();
+        int served = _heroHp;
+        EatSoup();
+        Probe(served >= MaxHeroHp / 2 && served < MaxHeroHp && _heroHp == served, $"la soupe rend {served} PV sur {MaxHeroHp}");
+
+        _hourOverride = null;
+        PassTime((22 - DayClock.Hour(PlaySeconds) + 24) % 24);
+        Probe(FamilyHome.BedIsReady(WorldHour), "le lit n'est pas prêt à 22 h");
+        int copper = _purse.Copper;
+        _stamina.Recover(-1);
+        SleepAtHome();
+        await Frames(4);
+        Probe(_heroHp == MaxHeroHp && _stamina.Current == _stamina.Max && _purse.Copper == copper, "la nuit à la maison ne repose pas, ou se paie");
+        Probe(System.Math.Abs(WorldHour - WakeHour) < 0.2 && _room == home, $"on se réveille à {DayClock.Format(WorldHour)}");
+        Probe(ResidentsOf(home).All(v => !v.View.IsLying), "les parents dorment encore au matin");
+
+        // Chez les autres, on part quand ils se couchent.
+        HouseView other = Houses.First(h => !IsOwnHouse(h));
+        LeaveRoom();
+        ArriveIn(other);
+        _hourOverride = ResidentsOf(other).First().Schedule.First(e => e.Place == Routine.Bed).FromHour + 0.1;
+        Villagers.ForEach(PutInPlace);
+        Engine.TimeScale = 6;
+        for (double until = _time + 30; _time < until && Indoors;)
+        {
+            await Frames(1);
+        }
+
+        Engine.TimeScale = 1;
+        Probe(!Indoors, "on reste chez les gens pendant qu'ils dorment");
+        LeaveRoom();
+        StepOut();
+    }
+}

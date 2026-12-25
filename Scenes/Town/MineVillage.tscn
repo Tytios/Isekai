@@ -399,7 +399,7 @@ rotation_degrees = Vector3(0, 316, 0)
 scale = Vector3(3.2, 3.2, 3.2)
 
 [node name="Rock6" parent="Decor" groups=["obstacle_round"] instance=ExtResource("stump_b.glb")]
-position = Vector3(-4.6, 0, 20.6)
+position = Vector3(-4, 0, 22.3)
 rotation_degrees = Vector3(0, 316, 0)
 scale = Vector3(2.6, 2.6, 2.6)
 
@@ -453,11 +453,38 @@ rotation_degrees = Vector3(0, 0, 0)
 position = Vector3(15.2, 0, 13.2)
 rotation_degrees = Vector3(0, 0, 0)
 
+[node name="home_4" type="Marker3D" parent="Places"]
+position = Vector3(-15.2, 0, 16)
+
 [node name="HeroStart" type="Marker3D" parent="."]
 position = Vector3(0, 0, 18.5)
 rotation_degrees = Vector3(0, 0, 0)
 
 [node name="Interactions" type="Node3D" parent="."]
+
+[node name="home_1" type="Marker3D" parent="Interactions"]
+position = Vector3(7.1, 0, 19.4)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Garrun"
+metadata/model = "Buildings/HouseGateEast"
+
+[node name="home_2" type="Marker3D" parent="Interactions"]
+position = Vector3(-7.1, 0, 20)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Dorn"
+metadata/model = "Buildings/HouseGateWest"
+
+[node name="home_3" type="Marker3D" parent="Interactions"]
+position = Vector3(16.6, 0, 13.6)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Zélie"
+metadata/model = "Buildings/HouseEast"
+
+[node name="home_4" type="Marker3D" parent="Interactions"]
+position = Vector3(-16.6, 0, 16)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Ysolde"
+metadata/model = "Buildings/HouseWest"
 
 [node name="StableDoor" type="Marker3D" parent="Interactions"]
 position = Vector3(-5.6, 0, 11.4)

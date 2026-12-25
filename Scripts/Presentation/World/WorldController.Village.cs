@@ -104,12 +104,18 @@ public partial class WorldController : IVillageHost
             return false;
         }
 
+        WakeUpRested(hp);
+        Log.Info(LogCategory, $"Nuit à l'auberge : PV {_heroHp}, endurance {_stamina.Current}, bourse {_purse.Copper}.");
+        return true;
+    }
+
+    /// <summary>Une nuit complète, à l'auberge ou chez soi : le héros se réveille au matin, remis à neuf.</summary>
+    private void WakeUpRested(int hp)
+    {
         _heroHp = hp;
         _magic.Rest();
         _marks.Wash();
         SleepUntilMorning();
-        Log.Info(LogCategory, $"Nuit à l'auberge : PV {_heroHp}, endurance {_stamina.Current}, bourse {_purse.Copper}.");
-        return true;
     }
 
     bool IVillageHost.SleepInHayloft()

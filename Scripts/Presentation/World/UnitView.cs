@@ -307,7 +307,7 @@ public partial class UnitView : Node3D
             float push = (_speed - speedBefore) / dt;
             float lean = 1f - Mathf.Exp(-9f * dt);
             _lean = _lean.Lerp(new Vector2(Mathf.Clamp(push * 0.014f, -0.12f, 0.16f), Mathf.Clamp(-turn * _speed * 0.014f, -0.17f, 0.17f)), lean);
-            _model.Rotation = new Vector3(_lean.X, _model.Rotation.Y, _lean.Y);
+            _model.Rotation = new Vector3(_lying ? LyingTilt : _lean.X, _model.Rotation.Y, _lying ? 0f : _lean.Y);
         }
 
         if (_player is null || _isDead || !_looping)
@@ -691,6 +691,27 @@ public partial class UnitView : Node3D
         Posture = _seated ? posture : null;
     }
 
+    /// <summary>
+    /// Couché sur le dos dans un lit, les pieds là où il se tient et la tête derrière lui, à cette hauteur.
+    /// <c>null</c> : il se lève.
+    /// </summary>
+    public void LieDown(float? height)
+    {
+        _lying = height is not null;
+        // Son nom flotterait au-dessus de l'oreiller.
+        NameShown = !_lying;
+        if (_model is not null)
+        {
+            _model.Position = _modelRest + (Vector3.Up * (height ?? 0f));
+        }
+    }
+
+    public bool IsLying => _lying;
+
+    /// <summary>Presque à plat : l'oreiller relève un peu la tête.</summary>
+    private const float LyingTilt = -1.45f;
+
+    private bool _lying;
     private bool _seated;
     private bool _sneaking;
 

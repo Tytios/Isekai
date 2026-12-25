@@ -1,0 +1,197 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Presentation/Town/HouseView.cs" id="view"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/croisee_floor.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/croisee_north.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/croisee_east.glb" id="m2"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/croisee_south.glb" id="m3"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/croisee_west.glb" id="m4"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/chimney.glb" id="m5"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/wall_papers.glb" id="m6"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_pans.glb" id="m7"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/rug_green.glb" id="m8"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/table.glb" id="m9"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/bed_ochre.glb" id="m10"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/bed_blue.glb" id="m11"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/desk_reports.glb" id="m12"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/floor_dresser.glb" id="m13"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/floor_broom.glb" id="m14"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/cat.glb" id="m15"]
+
+[sub_resource type="Environment" id="air"]
+background_mode = 1
+background_color = Color(0.012, 0.014, 0.024, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.47, 0.36, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 4
+tonemap_exposure = 1.25
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 0.9
+ssao_intensity = 2.2
+ssil_enabled = true
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.02
+glow_hdr_threshold = 1.0
+
+[node name="HouseMarthe" type="Node3D"]
+script = ExtResource("view")
+Air = SubResource("air")
+HalfSize = Vector2(3.8, 3)
+Place = "home_3"
+Title = "CHEZ MARTHE ET ELWEN"
+Asleep = "Tu frappes. « C’est fermé », répond une voix qui dort encore. « La taverne aussi. Surtout la taverne. »"
+
+[node name="Shell" type="Node3D" parent="."]
+
+[node name="Floor" parent="Shell" instance=ExtResource("m0")]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="North" type="Node3D" parent="Shell"]
+
+[node name="Wall" parent="Shell/North" instance=ExtResource("m1")]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="East" type="Node3D" parent="Shell"]
+
+[node name="Wall" parent="Shell/East" instance=ExtResource("m2")]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="South" type="Node3D" parent="Shell"]
+
+[node name="Wall" parent="Shell/South" instance=ExtResource("m3")]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="West" type="Node3D" parent="Shell"]
+
+[node name="Wall" parent="Shell/West" instance=ExtResource("m4")]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Chimney" parent="Shell/East" groups=["obstacle"] instance=ExtResource("m5")]
+position = Vector3(3.8, 0, 0)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Papers" parent="Shell/North" instance=ExtResource("m6")]
+position = Vector3(-1.05, 1.65, -2.94)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Pans" parent="Shell/South" instance=ExtResource("m7")]
+position = Vector3(2.6, 1.8, 2.94)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Hearth" type="Node3D" parent="."]
+position = Vector3(3.38, 0.1, 0)
+metadata/size = 0.55
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Rug" parent="Furniture" instance=ExtResource("m8")]
+position = Vector3(0.55, 0, -0.35)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Table" parent="Furniture" groups=["obstacle"] instance=ExtResource("m9")]
+position = Vector3(0.55, 0.015, -0.35)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Bed" parent="Furniture" groups=["obstacle"] instance=ExtResource("m10")]
+position = Vector3(-3, 0, -2.94)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Bed2" parent="Furniture" groups=["obstacle"] instance=ExtResource("m11")]
+position = Vector3(-3, 0, 2.94)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Desk" parent="Furniture" groups=["obstacle"] instance=ExtResource("m12")]
+position = Vector3(-1.05, 0, -2.94)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Dresser" parent="Shell/North" groups=["obstacle"] instance=ExtResource("m13")]
+position = Vector3(2.8, 0, -2.94)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Broom" parent="Furniture" groups=["obstacle"] instance=ExtResource("m14")]
+position = Vector3(1.3, 0, 2.94)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Cat" parent="Furniture" instance=ExtResource("m15")]
+position = Vector3(2.35, 0.07, -0.95)
+rotation_degrees = Vector3(0, -60, 0)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Hearth" type="OmniLight3D" parent="Lights"]
+position = Vector3(2.75, 0.85, 0)
+light_color = Color(1, 0.48, 0.18, 1)
+light_energy = 4.2
+shadow_enabled = true
+omni_range = 8.0
+omni_attenuation = 1.2
+metadata/flicker = 0.22
+
+[node name="Table" type="OmniLight3D" parent="Lights"]
+position = Vector3(0.55, 1.55, -0.35)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 2.0
+omni_range = 5.0
+omni_attenuation = 1.2
+metadata/flicker = 0.08
+
+[node name="Room" type="OmniLight3D" parent="Lights"]
+position = Vector3(-0.6, 2.5, 0.9)
+light_color = Color(1, 0.82, 0.62, 1)
+light_energy = 1.5
+omni_range = 7.0
+omni_attenuation = 1.2
+metadata/flicker = 0.0
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="door" type="Marker3D" parent="Places"]
+position = Vector3(0, 0, 2.5)
+
+[node name="hero" type="Marker3D" parent="Places"]
+position = Vector3(0, 0, 1.9)
+
+[node name="home_1" type="Marker3D" parent="Places"]
+position = Vector3(2.1, 0, 0.95)
+metadata/yaw = 115.0
+
+[node name="home_2" type="Marker3D" parent="Places"]
+position = Vector3(-1.05, 0, -1.75)
+metadata/yaw = 180.0
+
+[node name="bed_1" type="Marker3D" parent="Places"]
+position = Vector3(-3, 0, -1.07)
+metadata/yaw = 0.0
+
+[node name="bed_2" type="Marker3D" parent="Places"]
+position = Vector3(-3, 0, 1.07)
+metadata/yaw = 180.0
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="Door" type="Marker3D" parent="Interactions"]
+position = Vector3(0, 0, 2.6)
+metadata/kind = "Leave"
+metadata/prompt = "sortir"
+
+[node name="Reports" type="Marker3D" parent="Interactions"]
+position = Vector3(-1.05, 0, -1.8)
+metadata/kind = "Look"
+metadata/prompt = "regarder les piles de rapports"
+metadata/model = "Furniture/Desk"
+metadata/text = "Trois piles. « Rentrés ». « En retard ». La troisième n’a pas d’étiquette, et on l’a posée face contre table."
+
+[node name="Plates" type="Marker3D" parent="Interactions"]
+position = Vector3(2.6, 0, -1.9)
+metadata/kind = "Look"
+metadata/prompt = "regarder le vaisselier"
+metadata/model = "Shell/North/Dresser"
+metadata/text = "Dix assiettes. Deux seulement sont ébréchées : celles qui servent. Les autres attendent une fête."

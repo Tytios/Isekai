@@ -16,7 +16,7 @@ namespace Isekai.Presentation.World;
 /// <para>
 /// Routines : chaque habitant suit son emploi du temps (<see cref="Routine"/>) selon l'heure du
 /// monde (<see cref="DayClock"/>) ; il marche jusqu'au lieu de son activité, ou rentre chez lui
-/// (invisible). Les répliques sont écrites à la main et choisies selon le contexte
+/// (voir <c>WorldController.Houses.cs</c>). Les répliques sont écrites à la main et choisies selon le contexte
 /// (<see cref="Dialogue"/>) : rang du joueur, quêtes en cours, lieu, nuit.
 /// </para>
 /// <para>
@@ -96,7 +96,7 @@ public partial class WorldController
         }
 
         // Chaque salle a son service et son barde : ceux dont la journée s'y passe.
-        foreach (TavernView room in Rooms)
+        foreach (TavernView room in Taverns)
         {
             List<Villager> here = Villagers.Where(v => v.Data.Post.Length > 0 && v.Schedule.Any(e => RoomOf(e.Place) == room)).ToList();
             room.Staff.SetUp(
@@ -110,12 +110,13 @@ public partial class WorldController
     /// <summary>Tout de suite à l'endroit où le veut son emploi du temps.</summary>
     private void PutInPlace(Villager villager)
     {
-        villager.Current = Routine.Current(villager.Schedule, DayClock.Hour(PlaySeconds));
+        villager.Current = Routine.Current(villager.Schedule, WorldHour);
         villager.HomeBound = false;
+        villager.View.LieDown(null);
         villager.View.SnapTo(HamletSpot(villager, villager.Current?.Place ?? "square"));
-        if (RoomOf(villager.Current?.Place) is { } inside)
+        if (villager.Current is { } now && InsideFor(villager, now.Place) is not null)
         {
-            villager.View.FaceNow(villager.View.GlobalPosition + (villager.View.GlobalPosition.X < inside.GlobalPosition.X ? Vector3.Right : Vector3.Back));
+            Settle(villager, now.Place);
         }
         else if (Hamlet!.FacingAt(villager.Current?.Place ?? "square") is { } facing)
         {
@@ -132,7 +133,7 @@ public partial class WorldController
         }
 
         _nextVillagersThinkAt = _time + 2.0;
-        double hour = DayClock.Hour(PlaySeconds);
+        double hour = WorldHour;
         foreach (Villager villager in Villagers)
         {
             ScheduleEntry? next = Routine.Current(villager.Schedule, hour);
@@ -153,7 +154,7 @@ public partial class WorldController
     {
         foreach (Villager villager in Villagers)
         {
-            villager.View.Visible = _combat is null && !InDen && (villager.Current?.Place != "home" || villager.HomeBound);
+            villager.View.Visible = _combat is null && !InDen && (!Routine.IsHome(villager.Current?.Place) || villager.HomeBound || HouseOf(villager) is not null);
         }
     }
 
@@ -176,14 +177,14 @@ public partial class WorldController
         "gate" => "à la porte du village",
         "family" or "bench" => "devant la maison",
         "belfry" => "au pied du beffroi",
-        "home" => "à la maison",
+        Routine.Home or Routine.Bed => "à la maison",
         _ => "sur la place",
     };
 
     /// <summary>Habitants pour l'onglet « Habitants » : nom, rôle, activité, présent ou non.</summary>
     private IReadOnlyList<(string Id, string Name, string Role, string Activity, bool Present)> VillagerList()
         => Villagers
-            .Select(v => (v.Data.Id, v.Data.Name, v.Data.Role, v.Current is { } c ? $"{c.Activity} ({PlaceName(c.Place)})" : "—", v.Current?.Place != "home"))
+            .Select(v => (v.Data.Id, v.Data.Name, v.Data.Role, v.Current is { } c ? $"{c.Activity} ({PlaceName(c.Place)})" : "—", !Routine.IsHome(v.Current?.Place)))
             .ToList();
 
     /// <summary>Parler à un habitant : une réplique choisie selon le contexte.</summary>
@@ -195,7 +196,7 @@ public partial class WorldController
             return string.Empty;
         }
 
-        double hour = DayClock.Hour(PlaySeconds);
+        double hour = WorldHour;
         var context = new DialogueContext(
             (int)_guild.Rank,
             villager.Current?.Place ?? "square",

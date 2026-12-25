@@ -372,6 +372,9 @@ rotation_degrees = Vector3(0, 0, 0)
 position = Vector3(-5.0, 0, 9.4)
 rotation_degrees = Vector3(0, 0, 0)
 
+[node name="home_4" type="Marker3D" parent="Places"]
+position = Vector3(-16, 0, 5.4)
+
 [node name="gate" type="Marker3D" parent="Places"]
 position = Vector3(-1.75, 0, 25.6)
 metadata/yaw = 12.0
@@ -393,6 +396,36 @@ position = Vector3(0, 0, 19)
 rotation_degrees = Vector3(0, 0, 0)
 
 [node name="Interactions" type="Node3D" parent="."]
+
+[node name="home_1" type="Marker3D" parent="Interactions"]
+position = Vector3(6.3, 0, 9.4)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Odric"
+metadata/model = "Buildings/HomeEast"
+
+[node name="home_2" type="Marker3D" parent="Interactions"]
+position = Vector3(17.3, 0, 4.95)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez le maire"
+metadata/model = "Buildings/HomeBackEast"
+
+[node name="home_3" type="Marker3D" parent="Interactions"]
+position = Vector3(-6.3, 0, 9.4)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Marthe et Elwen"
+metadata/model = "Buildings/HomeWest"
+
+[node name="home_4" type="Marker3D" parent="Interactions"]
+position = Vector3(-17.3, 0, 5.15)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Corvin"
+metadata/model = "Buildings/HomeBackWest"
+
+[node name="family" type="Marker3D" parent="Interactions"]
+position = Vector3(-6.3, 0, 18.6)
+metadata/kind = "Enter"
+metadata/prompt = "rentrer chez toi"
+metadata/model = "Buildings/HomeWestGate"
 
 [node name="StableDoor" type="Marker3D" parent="Interactions"]
 position = Vector3(5.2, 0, 18.6)

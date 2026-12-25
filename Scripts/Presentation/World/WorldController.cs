@@ -1021,6 +1021,19 @@ public partial class WorldController : Node3D
             }).CallDeferred();
         }
 
+        // « --house=home_1 » : entre dans cette maison ; « --house=home_1=x,z,lacet[,distance] » y place le héros ;
+        // « --settlement=1 » choisit le village.
+        if (args.FirstOrDefault(a => a.StartsWith("--house=", System.StringComparison.Ordinal)) is { } houseArg)
+        {
+            Callable.From(() =>
+            {
+                string[] where = houseArg["--house=".Length..].Split('=', 2);
+                Town.HouseView? house = Houses.FirstOrDefault(h => h.Place == where[0]);
+                ArriveIn(house);
+                StandIn(house, where.Length > 1 ? "=" + where[1] : string.Empty);
+            }).CallDeferred();
+        }
+
         // « --hall » : entre dans le hall de la guilde ; « --hall=x,z,lacet » y place le héros ;
         // « --board » : va droit au tableau de quêtes ; « --board=read », « take » ou « other » y fait un
         // geste au ralenti : lire, arracher, voir quelqu'un se servir (captures d'écran).
@@ -1044,7 +1057,7 @@ public partial class WorldController : Node3D
         // « --brawl » (avec --hall ou --tavern) : une bagarre éclate tout de suite ; « --brawl=12 » fige l'image 12 s après son début.
         if (args.FirstOrDefault(a => a == "--brawl" || a.StartsWith("--brawl=", System.StringComparison.Ordinal)) is { } brawl)
         {
-            foreach (Town.TavernView room in Rooms)
+            foreach (Town.TavernView room in Taverns)
             {
                 room.Crowd.ForcedBrawl = brawl.Contains('=') ? double.Parse(brawl.Split('=')[1], System.Globalization.CultureInfo.InvariantCulture) : 1e6;
             }
@@ -1054,7 +1067,7 @@ public partial class WorldController : Node3D
         if (args.FirstOrDefault(a => a.StartsWith("--move=", System.StringComparison.Ordinal)) is { } move)
         {
             string[] shown = move.Split('=')[1].Split(',');
-            foreach (Town.TavernView room in Rooms)
+            foreach (Town.TavernView room in Taverns)
             {
                 room.Crowd.Shown = (System.Enum.Parse<TalkMove>(shown[0]), shown.Length > 1 ? double.Parse(shown[1], System.Globalization.CultureInfo.InvariantCulture) : 1e6);
             }
@@ -1065,7 +1078,7 @@ public partial class WorldController : Node3D
         if (args.FirstOrDefault(a => a.StartsWith("--talk=", System.StringComparison.Ordinal)) is { } talk)
         {
             string[] scene = talk["--talk=".Length..].Split(',');
-            foreach (Town.TavernView room in Rooms)
+            foreach (Town.TavernView room in Taverns)
             {
                 room.Crowd.Forced = (System.Enum.Parse<TalkKind>(scene[0]), scene.Length > 1 ? double.Parse(scene[1], System.Globalization.CultureInfo.InvariantCulture) : 1e6);
             }
@@ -1073,7 +1086,7 @@ public partial class WorldController : Node3D
 
         if (args.Contains("--bard"))
         {
-            GetTree().CreateTimer(4.0).Timeout += () => _room?.Bard.EndPiece();
+            GetTree().CreateTimer(4.0).Timeout += () => (_room as Town.TavernView)?.Bard.EndPiece();
         }
 
         // « --gesture=recette » ou « --gesture=dress » : joue ce geste au ralenti (captures d'écran).

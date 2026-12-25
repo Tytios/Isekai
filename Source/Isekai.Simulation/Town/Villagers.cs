@@ -34,11 +34,28 @@ public static class DayClock
 /// <summary>Une étape de l'emploi du temps d'un habitant : à partir de telle heure, il fait ceci, à cet endroit.</summary>
 /// <param name="FromHour">Heure de début (0 à 23).</param>
 /// <param name="Activity">Ce qu'il fait (« tient son étal »).</param>
-/// <param name="Place">Où (« market », « tavern », « well », « square », « home » : chez lui, invisible).</param>
+/// <param name="Place">Où (« market », « tavern », « well », « square », « home » : chez lui, « bed » : chez lui, il dort).</param>
 public sealed record ScheduleEntry(int FromHour, string Activity, string Place);
 
 public static class Routine
 {
+    /// <summary>Chez lui, éveillé.</summary>
+    public const string Home = "home";
+
+    /// <summary>Chez lui, au lit.</summary>
+    public const string Bed = "bed";
+
+    /// <summary>Est-il chez lui, éveillé ou non ?</summary>
+    public static bool IsHome(string? place) => place is Home or Bed;
+
+    /// <summary>
+    /// Entre-t-on dans cette maison ? Au hameau, on ne ferme pas à clé : on entre même en l'absence des gens. On ne
+    /// réveille personne, en revanche, sauf chez soi.
+    /// </summary>
+    /// <param name="places">Où se trouve en ce moment chacun de ses habitants.</param>
+    /// <param name="ownHouse">C'est la maison du héros.</param>
+    public static bool MayEnter(IEnumerable<string?> places, bool ownHouse) => ownHouse || places.All(p => p != Bed);
+
     /// <summary>
     /// L'étape en cours : la dernière commencée avant <paramref name="hour"/>. Avant la première
     /// étape du jour, c'est la dernière de la veille qui continue (la nuit).

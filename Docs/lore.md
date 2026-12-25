@@ -145,9 +145,9 @@ famille. Il se referme sur la dernière phrase.
 - **Fait** : les parents prennent la couleur de peau choisie pour le héros.
 - **Fait** : Hilda, Marthe, Odric, Elwen et Corvin parlent au héros comme à un enfant du pays.
 - Le maire s'appelait Anselme : une guérisseuse et un colporteur portaient déjà ce prénom. Il devient **Firmin**. **[P]**
-- **À trancher** : la maison familiale. Y dormir gratuitement concurrencerait l'auberge payante. Proposition : une nuit
-  offerte par jour de paie du père, et une soupe toujours.
-
+- **Fait, à confirmer** : la maison familiale. Le lit du héros y est gratuit, mais seulement le soir (20 h à 5 h) ; la soupe
+  d'Ysane remet debout (la moitié des PV). L'auberge reste utile à toute heure et pour ses repas.
+- **[P]** Marthe et Elwen partagent une maison, faute de place : à confirmer. Corvin, Odric et le maire ont chacun la leur.
 ## 9. Questions pour l'auteur
 
 1. **Que veut le Témoin ?** Trois pistes :

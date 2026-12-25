@@ -97,6 +97,10 @@ public partial class VillageResource : Resource
     [Export]
     public TavernResource? Tavern { get; set; }
 
+    /// <summary>Ses maisons où l'on entre (scènes <c>HouseView</c>) ; les autres restent des façades.</summary>
+    [Export]
+    public Godot.Collections.Array<PackedScene> Houses { get; set; } = new();
+
     /// <summary>Habitants (§11) : routines et répliques.</summary>
     [Export]
     public Godot.Collections.Array<VillagerResource> Villagers { get; set; } = new();

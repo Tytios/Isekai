@@ -51,7 +51,7 @@ public partial class WorldController
     private readonly record struct Prey(Vector3 At, HexCoord Cell, HeroPace Pace, int Level, bool Safe, WorldParty? Friend);
 
     /// <summary>La salle où se tient le héros (vide : dehors) : on ne se voit que dans la même.</summary>
-    private string RoomKey => InDen ? "den" : _room is null ? string.Empty : $"{_here?.Index}:{(InGuild ? "guild" : "tavern")}";
+    private string RoomKey => InDen ? "den" : _room is null ? string.Empty : $"{_here?.Index}:{(InGuild ? "guild" : _room is Town.HouseView house ? house.Place : "tavern")}";
 
     /// <summary>Le héros de ce jeu n'est pas dehors : le monde l'attend.</summary>
     private bool HeroElsewhere => _combat is not null || InHamlet || Indoors || InDen || MenuOpen;

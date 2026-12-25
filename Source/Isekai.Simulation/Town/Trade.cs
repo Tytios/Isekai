@@ -26,6 +26,31 @@ public sealed class Purse
     }
 }
 
+/// <summary>
+/// La maison familiale : tout y est gratuit, mais à ses heures. L'auberge garde ainsi son métier : un lit à toute heure,
+/// et des repas qui rendent plus fort.
+/// </summary>
+public static class FamilyHome
+{
+    /// <summary>On se couche à partir de cette heure…</summary>
+    public const double BedFrom = 20;
+
+    /// <summary>… et jusqu'à celle-ci.</summary>
+    public const double BedUntil = 5;
+
+    /// <summary>Part des PV que rend une assiette de soupe.</summary>
+    public const float SoupHealth = 0.5f;
+
+    /// <summary>Le lit est-il prêt ? Seulement la nuit : le jour, il est fait.</summary>
+    public static bool BedIsReady(double hour) => hour is >= BedFrom or < BedUntil;
+
+    /// <summary>
+    /// Les PV après une assiette : de quoi se remettre debout, jamais mieux que la moitié. On peut donc en reprendre
+    /// autant qu'on veut sans que cela remplace une nuit ou une potion.
+    /// </summary>
+    public static int Soup(int hp, int maxHp) => Math.Max(hp, (int)MathF.Ceiling(maxHp * SoupHealth));
+}
+
 /// <summary>L'auberge : le seul repos complet (le campement n'offre qu'un répit, §7.8).</summary>
 public static class Inn
 {

@@ -60,7 +60,7 @@ public static class TownLayout
 
     /// <summary>
     /// Interactions fixes : marqueurs sous <c>Interactions</c> (métadonnées <c>kind</c>, <c>tab</c>,
-    /// <c>prompt</c>), chacune avec le modèle le plus proche, à souligner.
+    /// <c>prompt</c>), chacune avec le modèle à souligner : celui que nomme sa métadonnée <c>model</c>, sinon le plus proche.
     /// </summary>
     public static IEnumerable<(TownInteraction Interaction, Node3D? Model)> Interactions(Node3D frame, Node models)
     {
@@ -73,7 +73,8 @@ public static class TownLayout
                 marker.GetMeta("prompt", marker.Name.ToString()).AsString(),
                 Flat(marker.Position),
                 2.2f);
-            yield return (interaction, models.GetChildren().OfType<Node3D>().MinBy(b => b.Position.DistanceTo(marker.Position)));
+            Node3D? named = marker.HasMeta("model") ? frame.GetNodeOrNull<Node3D>(marker.GetMeta("model").AsString()) : null;
+            yield return (interaction, named ?? models.GetChildren().OfType<Node3D>().MinBy(b => b.Position.DistanceTo(marker.Position)));
         }
     }
 

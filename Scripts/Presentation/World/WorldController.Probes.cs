@@ -90,6 +90,7 @@ public partial class WorldController
             {
                 await ProbeRuins();
                 await ProbeSettlements();
+                await ProbeHouses();
             }
 
             // Avec le vrai Steam, lancé et connecté : à la main seulement.
@@ -293,7 +294,7 @@ public partial class WorldController
             Probe(tavern.Navigator.FindPath(tavern.Flat(_heroView.GlobalPosition), tavern.Flat(tavern.PlacePosition(place))) is not null, $"lieu de la taverne inaccessible : {place}");
         }
 
-        foreach (TavernView room in Rooms)
+        foreach (TavernView room in Taverns)
         {
             Probe(room.Decor.Count >= 12, $"{room.Name} : décor trop maigre ({room.Decor.Count})");
         }

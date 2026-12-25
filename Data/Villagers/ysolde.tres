@@ -48,7 +48,7 @@ Place = "square"
 script = ExtResource("ScheduleEntryResource")
 FromHour = 23
 Activity = "dort"
-Place = "home"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("DialogueLineResource")
@@ -71,6 +71,22 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="house_s1"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 22
+Activity = "peint une étoile de plus"
+Place = "home"
+
+[sub_resource type="Resource" id="house_l1"]
+script = ExtResource("DialogueLineResource")
+Text = "Tu peux parler normalement. Ce sont les étincelles qui m’inquiètent, pas les voix."
+Place = "home"
+
+[sub_resource type="Resource" id="house_l2"]
+script = ExtResource("DialogueLineResource")
+Text = "Au fond, il fait toujours nuit, et jamais une étoile. J’en ai ramené chez moi."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "ysolde"
@@ -80,5 +96,6 @@ ServiceLabel = ""
 ServiceTab = 0
 Post = ""
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("house_s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("house_l1"), SubResource("house_l2")]
+Home = "home_4"

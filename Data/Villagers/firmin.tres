@@ -24,7 +24,7 @@ LabelHeight = 2.2
 script = ExtResource("3_schedule")
 FromHour = 0
 Activity = "dort avec le registre sous l’oreiller"
-Place = "home"
+Place = "bed"
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("3_schedule")
@@ -60,7 +60,7 @@ Place = "square"
 script = ExtResource("3_schedule")
 FromHour = 21
 Activity = "dort avec le registre sous l’oreiller"
-Place = "home"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("4_line")
@@ -128,12 +128,28 @@ script = ExtResource("4_line")
 Text = "Trois gobelins, c’est trois signatures à prévoir. Reviens avec les trois, je déteste les dossiers ouverts."
 QuestId = "hunt_goblins"
 
+[sub_resource type="Resource" id="house_s1"]
+script = ExtResource("3_schedule")
+FromHour = 20
+Activity = "met le registre au propre"
+Place = "home"
+
+[sub_resource type="Resource" id="house_l1"]
+script = ExtResource("4_line")
+Text = "Une visite ! Je l’inscris. « Visite. » Voilà. Assieds-toi, je recompte les chaises."
+Place = "home"
+
+[sub_resource type="Resource" id="house_l2"]
+script = ExtResource("4_line")
+Text = "Ici, tout est en double. Sauf la clé de la mairie. Tu ne l’aurais pas vue ?"
+Place = "home"
+
 [resource]
 script = ExtResource("1_villager")
 Id = "firmin"
 Name = "Firmin Courtepaille"
 Role = "Maire de la Croisée"
 Visual = SubResource("visual")
-Home = ""
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7"), SubResource("house_s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14"), SubResource("house_l1"), SubResource("house_l2")]
+Home = "home_2"

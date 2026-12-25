@@ -35,7 +35,7 @@ public partial class WorldController
     private readonly Simulation.Common.SeededRandom _boardRandom = new(System.Environment.TickCount);
 
     /// <summary>La salle où se trouve le héros (<c>null</c> : dehors).</summary>
-    private TavernView? _room;
+    private RoomView? _room;
     private QuestFates _fates = new();
     private HandMarks _marks = new();
 
@@ -56,19 +56,23 @@ public partial class WorldController
     [Export]
     public PackedScene? GuildHallScene { get; set; }
 
-    /// <summary>Le héros est dans une salle : hall de la guilde ou taverne.</summary>
+    /// <summary>Le héros est dans un bâtiment : hall de la guilde, taverne ou maison.</summary>
     private bool Indoors => _room is not null;
 
     /// <summary>Le héros est dans le hall de la guilde.</summary>
     private bool InGuild => _room is not null && _room == Hall;
 
-    private IEnumerable<TavernView> Rooms => new[] { Hall, Tavern }.OfType<TavernView>();
+    /// <summary>Les salles où l'on boit.</summary>
+    private IEnumerable<TavernView> Taverns => new[] { Hall, Tavern }.OfType<TavernView>();
+
+    /// <summary>Tous les intérieurs du village.</summary>
+    private IEnumerable<RoomView> Rooms => Taverns.Concat<RoomView>(Houses);
 
     /// <summary>La salle d'un lieu d'emploi du temps (« guild », « tavern »), s'il est à l'intérieur.</summary>
     private TavernView? RoomOf(string? place) => place switch { "guild" => Hall, "tavern" => Tavern ?? Hall, _ => null };
 
     /// <summary>La porte d'une salle, vue du hameau.</summary>
-    private Vector3 DoorOf(TavernView room) => Hamlet!.PlacePosition(room == Hall ? "hall_door" : "tavern_door", 0);
+    private Vector3 DoorOf(RoomView room) => Hamlet!.PlacePosition(room == Hall ? "hall_door" : room is HouseView house ? house.Place : "tavern_door", 0);
 
     /// <summary>Le noir qui cache les changements de lieu.</summary>
     private void HangCurtain()
@@ -110,19 +114,26 @@ public partial class WorldController
             here.Tavern = tavern;
             PlaceRoom(tavern, "Tavern", RoomSpacing, data.Locals);
         }
+
+        PlaceHouses();
     }
 
-    /// <summary>Pose une salle loin sous le hameau, à côté des autres, et la branche au monde.</summary>
-    private void PlaceRoom(TavernView room, string name, float aside, IReadOnlyList<UnitVisualResource> locals)
+    /// <summary>Pose un intérieur loin sous le hameau, à côté des autres, et le branche au monde.</summary>
+    private void PlaceRoom(RoomView room, string name, float aside)
     {
         room.Name = name;
-        room.Position = Hamlet!.Position with { Y = TavernView.Depth } + (Vector3.Right * aside);
+        room.Position = Hamlet!.Position with { Y = RoomView.Depth } + (Vector3.Right * aside);
         // Pas sous la grille : elle est cachée pendant la visite.
         AddChild(room);
         room.Walker.IsPaused = () => MenuOpen || _changingRoom;
         room.Walker.People = () => PeopleIn(room);
         room.Walker.PersonModel = VillagerModel;
         room.Walker.Interacted += OnHamletInteraction;
+    }
+
+    private void PlaceRoom(TavernView room, string name, float aside, IReadOnlyList<UnitVisualResource> locals)
+    {
+        PlaceRoom(room, name, aside);
         room.Crowd.SetUp(room, Parties.SelectMany(p => p.Members).Concat(Catalog.Companions).Select(m => m.Visual).OfType<UnitVisualResource>().Distinct().ToList(), locals);
         room.Crowd.FightOver += SettleBet;
         room.Bard.Verse = Verse;
@@ -155,7 +166,7 @@ public partial class WorldController
         return ToSignal(tween, Tween.SignalName.Finished);
     }
 
-    private void EnterRoom(TavernView? room)
+    private void EnterRoom(RoomView? room)
     {
         if (room is null || Hamlet is null || Indoors)
         {
@@ -184,12 +195,12 @@ public partial class WorldController
         {
             foreach ((Expedition trip, double at) in _backLately.Where(b => _time - b.At < 240))
             {
-                room.Crowd.Return(trip.Size, trip.Survivors, HallTime, alreadySeated: true);
+                Hall!.Crowd.Return(trip.Size, trip.Survivors, HallTime, alreadySeated: true);
             }
 
             _backLately.Clear();
         }
-        else if (_here is { TavernSeen: false } here)
+        else if (room == Tavern && _here is { TavernSeen: false } here)
         {
             here.TavernSeen = true;
             Hud.Flash(Village!.Tavern!.Name.ToUpperInvariant(), Village.Tavern.Welcome, 2.8);
@@ -197,10 +208,11 @@ public partial class WorldController
 
         CameraRig.FollowTarget = _heroView;
         CameraRig.Confine = room.Confine;
-        CameraRig.ZoomTo(HallZoom);
+        CameraRig.ZoomTo(room is HouseView ? HouseZoom : HallZoom);
         _atmosphere.Indoors = true;
         RefreshObjective();
-        Log.Info(LogCategory, $"Entrée dans une salle ({room.Name}) : {room.Crowd.Count} clients, décor {room.Decor.Count} objets ({Time.GetTicksMsec() - started} ms).");
+        string crowd = room is TavernView tavern ? $" : {tavern.Crowd.Count} clients, décor {tavern.Decor.Count} objets" : string.Empty;
+        Log.Info(LogCategory, $"Entrée dans une salle ({room.Name}){crowd} ({Time.GetTicksMsec() - started} ms).");
     }
 
     private void LeaveRoom()
@@ -233,7 +245,7 @@ public partial class WorldController
     /// <summary>De n'importe où, le héros se retrouve dans le hall (fin de la formation, réveil).</summary>
     private void ArriveInHall() => ArriveIn(Hall);
 
-    private void ArriveIn(TavernView? room)
+    private void ArriveIn(RoomView? room)
     {
         if (room is null || Hamlet is null)
         {
@@ -251,7 +263,7 @@ public partial class WorldController
     }
 
     /// <summary>Options de développement « --hall=x,z,lacet » et « --tavern=x,z,lacet ».</summary>
-    private void StandIn(TavernView? room, string option)
+    private void StandIn(RoomView? room, string option)
     {
         if (room is null || !option.Contains('='))
         {
@@ -297,16 +309,24 @@ public partial class WorldController
             return;
         }
 
-        _room.Crowd.Held = MenuOpen;
         _room.Walker.SetWalkSpeed(Mathf.Min(HeroSpeed, WalkSpeed));
         _room.SetHour(WorldHour, _atmosphere.Darkness);
-        _room.Crowd.Tick(HallTime, WorldHour);
-        if (_room.Crowd.ForcedBrawl is not null && _room.Crowd.Fighters.Count > 0)
+        if (_room is TavernView tavern)
         {
-            // Outil de développement (« --brawl ») : la caméra va voir.
-            CameraRig.FollowTarget = _room.Crowd.Fighters[0];
-            CameraRig.ZoomTo(HallZoom * 0.6f);
+            tavern.Crowd.Held = MenuOpen;
+            tavern.Crowd.Tick(HallTime, WorldHour);
+            if (tavern.Crowd.ForcedBrawl is not null && tavern.Crowd.Fighters.Count > 0)
+            {
+                // Outil de développement (« --brawl ») : la caméra va voir.
+                CameraRig.FollowTarget = tavern.Crowd.Fighters[0];
+                CameraRig.ZoomTo(HallZoom * 0.6f);
+            }
         }
+        else if (_room is HouseView house)
+        {
+            TickHouse(house);
+        }
+
         if (!MenuOpen)
         {
             foreach (Villager villager in Villagers)

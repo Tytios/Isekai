@@ -84,6 +84,7 @@ Ou à la main :
 | `--hall[=x,z,lacet]` | Développement : démarre dans le hall de la guilde (`--rush` : les groupes vont et viennent plus vite) |
 | `--board[=read/take/other]` | Développement : démarre devant le tableau de quêtes ; lire un papier, l'arracher, ou voir quelqu'un se servir (au ralenti) |
 | `--tavern[=x,z,lacet[,distance]]` | Développement : démarre dans la taverne du village ; avec une distance (aussi pour `--hall`), la caméra regarde la salle de près, sans le héros |
+| `--house=lieu[=x,z,lacet[,distance]]` | Développement : démarre dans cette maison (`home_1` à `home_4`, `family`) ; avec `--hour=22`, on voit qui y est à cette heure |
 | `--brawl[=s]` | Développement (avec `--hall` ou `--tavern`) : une bagarre éclate, suivie par la caméra, figée au bout de `s` secondes |
 | `--move=geste[,s]` | Développement (avec `--hall` ou `--tavern`) : toute la salle fait le même geste (`Eat`, `Pour`, `RollDice`, `Read`…), figé au bout de `s` secondes |
 | `--talk=scène[,s]` | Développement (avec `--hall` ou `--tavern`) : toutes les tables jouent la même scène (`Chat`, `Story`, `Quarrel`, `Toast`, `Secret`, `Music`, `Quiet`), figée au bout de `s` secondes |

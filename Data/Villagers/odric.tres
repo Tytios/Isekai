@@ -48,7 +48,7 @@ Place = "tavern"
 script = ExtResource("3_schedule")
 FromHour = 22
 Activity = "dort sur sa caisse"
-Place = "home"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("4_line")
@@ -122,6 +122,22 @@ Place = ""
 QuestId = ""
 When = 1
 
+[sub_resource type="Resource" id="house_s1"]
+script = ExtResource("3_schedule")
+FromHour = 6
+Activity = "recompte sa caisse avant d’ouvrir"
+Place = "home"
+
+[sub_resource type="Resource" id="house_l1"]
+script = ExtResource("4_line")
+Text = "Entre, entre ! Regarde avec les yeux. Les mains, c’est un autre tarif."
+Place = "home"
+
+[sub_resource type="Resource" id="house_l2"]
+script = ExtResource("4_line")
+Text = "Chez moi, rien n’est à vendre. Enfin… montre voir ce que tu regardes."
+Place = "home"
+
 [resource]
 script = ExtResource("1_villager")
 Id = "odric"
@@ -130,5 +146,6 @@ Role = "Marchand"
 ServiceLabel = "VOIR SES MARCHANDISES"
 ServiceTab = 1
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("house_s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("house_l1"), SubResource("house_l2")]
+Home = "home_1"

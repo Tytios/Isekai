@@ -694,7 +694,9 @@ L'univers et l'histoire du héros sont dans `Docs/lore.md`.
 - Fiches : `Data/Villagers/garin.tres`, `ysane.tres`, `firmin.tres`. `IsKin` : l'habitant prend la peau du héros. `Home` : sa maison.
 - Un lieu du village dont le marqueur porte la métadonnée `yaw` (`gate`, `family`, `bench`, `belfry`) est un poste précis : on s'y
   tient sans décalage, tourné dans cette direction.
-- Pas encore de service (soupe, lit gratuit) : cela concurrencerait l'auberge, à trancher par l'auteur (`Docs/lore.md`, §8).
+- **La maison familiale** (25/12/2026, choix de Claude, à confirmer par l'auteur) : le lit du héros y est gratuit, mais seulement
+  de 20 h à 5 h. La soupe d'Ysane rend les PV jusqu'à la moitié, jamais plus. L'auberge garde son métier : un lit à toute
+  heure, et des repas qui rendent plus fort. Règles : `FamilyHome` (`Trade.cs`).
 
 ## 11. PNJ
 
@@ -721,7 +723,14 @@ Les lieux habités ne sont plus une simple interface : on y entre et on s'y prom
   - Modèles : bâtiments low poly générés par `Tools/blender/generer_decor.py` (en attendant ceux de l'auteur).
   - **Révision du 23/12/2026** : le hameau fait partie du monde, sans changement de scène ni masquage ; on y entre et on en sort en marchant. Allée centrale pavée et dégagée, étals le long de l'allée, maisons en rues serrées.
   - Intérieurs : le hall de la guilde (§10.5), et la taverne du village, qui sert d'auberge (§10.5.1). La guilde a son propre bâtiment, en pierre, à son emblème.
-  - Pas encore : intérieurs des maisons. À deux, on se voit dans le hameau, le hall et la taverne ; pendant qu'un joueur visite, les monstres continuent de vivre autour de l'autre (25/12/2026).
+  - **Les maisons** (25/12/2026) : on entre dans les neuf maisons habitées des deux hameaux. Une scène par maison
+    (`Scenes/Town/Houses/`, vue `HouseView`), listée dans la ressource du village ; la `Home` d'un habitant est la porte de la sienne.
+    - Une seule pièce, regardée comme une maison de poupée : pas de plafond, et les murs côté caméra s'effacent.
+    - Chacune est meublée selon celui qui y vit, avec deux objets à regarder de près.
+    - Emploi du temps : `home`, il est chez lui et on peut lui parler ; `bed`, il dort dans son lit.
+    - Le jour, rien n'est fermé à clé, même en l'absence des gens. La nuit, on frappe pour rien, et un visiteur attardé est prié de partir.
+    - Modèles : `Tools/blender/generer_maison.py`. Pas encore : les maisons de la capitale.
+  - À deux, on se voit dans le hameau, le hall et la taverne ; pendant qu'un joueur visite, les monstres continuent de vivre autour de l'autre (25/12/2026).
 
 ### 11.2 Combegrise, village de mineurs (24/12/2026, demandé par l'auteur, réalisé ; nom provisoire)
 

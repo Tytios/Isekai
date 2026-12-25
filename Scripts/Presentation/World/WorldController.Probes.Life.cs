@@ -42,7 +42,7 @@ public partial class WorldController
         foreach (VillagerResource kin in everyone.Where(v => v.IsKin))
         {
             Probe(Looks.AsKin(kin.Visual!, _look).MaterialColors[Looks.SkinMaterial] == Hero.Visual!.MaterialColors[Looks.SkinMaterial], $"{kin.Name} n'a pas la peau du héros");
-            Probe(kin.Home.Length > 0 && kin.Schedule.Any(e => e.Place == "home"), $"{kin.Name} ne rentre pas dans la maison familiale");
+            Probe(kin.Home.Length > 0 && kin.Schedule.Any(e => Routine.IsHome(e.Place)), $"{kin.Name} ne rentre pas dans la maison familiale");
         }
 
         Probe(_settlements.SelectMany(s => s.Data.Villagers).GroupBy(v => v.Id).All(g => g.Count() == 1), "un habitant vit dans deux villages");

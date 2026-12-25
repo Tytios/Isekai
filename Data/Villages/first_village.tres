@@ -1,5 +1,10 @@
 [gd_resource type="Resource" script_class="VillageResource" format=3]
 
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseOdric.tscn" id="house_odric"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseFirmin.tscn" id="house_firmin"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseMarthe.tscn" id="house_marthe"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseCorvin.tscn" id="house_corvin"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseFamily.tscn" id="house_family"]
 [ext_resource type="Resource" path="res://Data/Quests/story_mill.tres" id="story_mill"]
 [ext_resource type="Resource" path="res://Data/Quests/story_garrison.tres" id="story_garrison"]
 [ext_resource type="Resource" path="res://Data/Quests/story_forges.tres" id="story_forges"]
@@ -174,6 +179,7 @@ WeaponStock = [ExtResource("s_sword"), ExtResource("9_bow"), ExtResource("10_shi
 Trainings = [ExtResource("13_breath"), ExtResource("14_reserve")]
 Counter = ExtResource("counter_talk")
 Tavern = ExtResource("tavern")
+Houses = [ExtResource("house_odric"), ExtResource("house_firmin"), ExtResource("house_marthe"), ExtResource("house_corvin"), ExtResource("house_family")]
 Villagers = [ExtResource("15_marthe"), ExtResource("16_odric"), ExtResource("17_elwen"), ExtResource("corvin"), ExtResource("v_lysette"), ExtResource("v_bram"), ExtResource("v_nella"), ExtResource("v_oriane"), ExtResource("v_tansy"), ExtResource("v_joslin"), ExtResource("v_hedda"), ExtResource("v_runa"), ExtResource("v_solveig"), ExtResource("v_isaure"), ExtResource("v_garin"), ExtResource("v_ysane"), ExtResource("v_firmin")]
 Reserve = {
 "flour": 10.0,

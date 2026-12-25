@@ -398,6 +398,12 @@ public enum TownInteractionKind
 
     /// <summary>Voir les chevaux.</summary>
     Stable,
+
+    /// <summary>Regarder un objet de près.</summary>
+    Look,
+
+    /// <summary>Dormir dans son lit.</summary>
+    Bed,
 }
 
 /// <summary>Un point d'interaction : « E : lire le tableau de la guilde ».</summary>

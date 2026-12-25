@@ -54,7 +54,7 @@ Place = "tavern"
 script = ExtResource("3_schedule")
 FromHour = 23
 Activity = "dort les yeux ouverts"
-Place = "home"
+Place = "bed"
 
 [sub_resource type="Resource" id="l0"]
 script = ExtResource("4_line")
@@ -110,6 +110,16 @@ Place = ""
 QuestId = ""
 When = 1
 
+[sub_resource type="Resource" id="house_l1"]
+script = ExtResource("4_line")
+Text = "Tu as traversé ma porte sans la toucher ? Non ? Tant pis. Un jour, peut-être."
+Place = "home"
+
+[sub_resource type="Resource" id="house_l2"]
+script = ExtResource("4_line")
+Text = "Ne t’assieds pas là. Là non plus. Là, je ne sais plus."
+Place = "home"
+
 [resource]
 script = ExtResource("1_villager")
 Id = "corvin"
@@ -119,4 +129,5 @@ ServiceLabel = "PARLER DE MAGIE"
 ServiceTab = 4
 Visual = SubResource("visual")
 Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
-Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5")]
+Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("house_l1"), SubResource("house_l2")]
+Home = "home_4"

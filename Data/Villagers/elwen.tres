@@ -24,7 +24,7 @@ LabelHeight = 2.2
 script = ExtResource("3_schedule")
 FromHour = 0
 Activity = "dort"
-Place = "home"
+Place = "bed"
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("3_schedule")
@@ -122,6 +122,22 @@ Place = ""
 QuestId = ""
 When = 0
 
+[sub_resource type="Resource" id="house_s1"]
+script = ExtResource("3_schedule")
+FromHour = 5
+Activity = "relit les rapports de la veille"
+Place = "home"
+
+[sub_resource type="Resource" id="house_l1"]
+script = ExtResource("4_line")
+Text = "Si tu viens pour une quête, elle est au tableau. Si tu viens pour toi, il reste une chaise."
+Place = "home"
+
+[sub_resource type="Resource" id="house_l2"]
+script = ExtResource("4_line")
+Text = "La pile sans étiquette ? Laisse-la face contre table."
+Place = "home"
+
 [resource]
 script = ExtResource("1_villager")
 Id = "elwen"
@@ -131,5 +147,6 @@ ServiceLabel = "ENGAGER UN GROUPE"
 ServiceTab = 0
 Post = "office"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("house_s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("house_l1"), SubResource("house_l2")]
+Home = "home_3"

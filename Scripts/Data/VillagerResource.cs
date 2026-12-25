@@ -51,6 +51,10 @@ public partial class VillagerResource : Resource
     [Export]
     public string Home { get; set; } = string.Empty;
 
+    /// <summary>Chez lui, il y a toujours une assiette de soupe pour le héros.</summary>
+    [Export]
+    public bool ServesSoup { get; set; }
+
     /// <summary>De la famille du héros : prend la couleur de peau choisie à la création.</summary>
     [Export]
     public bool IsKin { get; set; }

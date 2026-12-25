@@ -36,6 +36,32 @@ public class VillagerTests
     }
 
     [Fact]
+    public void House_IsOpen_UnlessSomeoneSleeps_AndAlwaysToItsOwnHero()
+    {
+        Assert.True(Routine.IsHome("home") && Routine.IsHome("bed") && !Routine.IsHome("tavern") && !Routine.IsHome(null));
+        Assert.True(Routine.MayEnter(new[] { "market", null }, ownHouse: false));
+        Assert.True(Routine.MayEnter(new[] { "home", "tavern" }, ownHouse: false));
+        Assert.False(Routine.MayEnter(new[] { "home", "bed" }, ownHouse: false));
+        Assert.True(Routine.MayEnter(new[] { "bed", "bed" }, ownHouse: true));
+    }
+
+    [Theory]
+    [InlineData(19.9, false)]
+    [InlineData(20, true)]
+    [InlineData(23.5, true)]
+    [InlineData(4.9, true)]
+    [InlineData(5, false)]
+    [InlineData(12, false)]
+    public void FamilyBed_IsForTheNight(double hour, bool ready) => Assert.Equal(ready, FamilyHome.BedIsReady(hour));
+
+    [Theory]
+    [InlineData(1, 36, 18)]
+    [InlineData(18, 36, 18)]
+    [InlineData(30, 36, 30)]
+    [InlineData(1, 35, 18)]
+    public void Soup_NeverGivesMoreThanHalf(int hp, int max, int after) => Assert.Equal(after, FamilyHome.Soup(hp, max));
+
+    [Fact]
     public void Dialogue_PrefersQuestLines_ThenPlaceLines_AndRespectsRank()
     {
         var lines = new[]

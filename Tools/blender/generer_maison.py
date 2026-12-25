@@ -1,0 +1,437 @@
+"""Intérieurs des maisons des hameaux (notes de conception §11.1) : une coque en morceaux et ce qui la meuble.
+
+1 unité = 1 m, Z en haut, +Y = le fond (−Z dans Godot), la porte est en −Y. Trois familles :
+  - la coque (`croisee_*`, `mine_*`) : sol et quatre murs séparés, tous à leur place autour de l'origine. Le jeu
+    cache les murs qui sont entre la caméra et le héros : on regarde la pièce comme une maison de poupée ;
+  - au sol : dos au mur en Y = 0, l'objet avance vers −Y (les tables et tapis sont centrés) ;
+  - au mur (`wall_*`) : dos en Y = 0, l'objet avance vers −Y, son milieu est à l'origine.
+
+Usage : blender -b -P generer_maison.py -- [noms…]
+"""
+import math
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy  # noqa: E402
+import generer_decor as decor  # noqa: E402
+import generer_hall as hall  # noqa: E402  (complète la palette)
+import generer_taverne as tavern  # noqa: E402  (complète la palette)
+from generer_decor import Builder, box, cylinder, prism  # noqa: E402
+from mathutils import Vector  # noqa: E402
+
+FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Models", "Generated", "house")
+X, Y, H, T = 3.8, 3.0, 2.7, 0.22
+DOOR = 0.55  # demi-largeur du passage
+decor.PALETTE.update({
+    "chaux": ((0.430, 0.385, 0.310), 1.0), "moellon": ((0.190, 0.180, 0.172), 1.0), "moellon_b": ((0.165, 0.158, 0.156), 1.0), "moellon_c": ((0.215, 0.202, 0.188), 1.0),
+    "laine_rouge": ((0.200, 0.040, 0.036), 1.0), "drap": ((0.500, 0.460, 0.380), 1.0), "fiole": ((0.050, 0.300, 0.700), 0.2), "craie": ((0.620, 0.600, 0.540), 1.0),
+    "cuir": ((0.120, 0.062, 0.034), 0.8), "lingot": ((0.330, 0.170, 0.080), 0.4), "poudre": ((0.045, 0.045, 0.050), 1.0),
+})
+STYLES = {
+    "croisee": dict(wall="chaux", floors=("plancher", "plancher_b", "plancher_c"), stone=False),
+    "mine": dict(wall="moellon", floors=("pierre", "pierre_sombre"), stone=True),
+}
+
+
+# ───────────────────────────── Coque ─────────────────────────────
+
+def floor(style):
+    rng = random.Random(5)
+    s = STYLES[style]
+    b = Builder()
+    box(b, -X - T, -Y - T, -0.30, X + T, Y + T, -0.06, "colombage")
+    if s["stone"]:
+        # Grandes dalles, posées en quinconce.
+        rows = 5
+        for r in range(rows):
+            y0, y1 = -Y + r * 2 * Y / rows, -Y + (r + 1) * 2 * Y / rows
+            x = -X
+            while x < X - 0.01:
+                end = min(X, x + rng.uniform(1.1, 1.9))
+                end = X if X - end < 0.7 else end
+                box(b, x + 0.02, y0 + 0.02, -0.08, end - 0.02, y1 - 0.02, rng.uniform(-0.004, 0.006), rng.choice(("moellon", "moellon_b", "moellon_c")))
+                x = end
+    else:
+        width = 0.5
+        for i in range(int(2 * Y / width)):
+            y, x = -Y + i * width, -X
+            while x < X - 0.01:
+                end = min(X, x + rng.uniform(2.2, 4.2))
+                end = X if X - end < 0.9 else end
+                box(b, x + 0.01, y + 0.01, -0.06, end - 0.01, y + width - 0.01, rng.uniform(-0.003, 0.003), rng.choice(s["floors"]))
+                x = end
+    # Le pied des murs reste quand les murs s'effacent : on voit toujours où finit la pièce.
+    foot = "moellon_b" if s["stone"] else "pierre"
+    for x0, y0, x1, y1 in ((-X - T, Y, X + T, Y + T), (-X - T, -Y, -X, Y), (X, -Y, X + T, Y), (-X - T, -Y - T, -DOOR, -Y), (DOOR, -Y - T, X + T, -Y)):
+        box(b, x0, y0, -0.06, x1, y1, 0.12, foot)
+    box(b, -DOOR, -Y - T, -0.06, DOOR, -Y, 0.012, foot)
+    box(b, -0.5, -Y + 0.10, 0.0, 0.5, -Y + 0.62, 0.02, "chaume")
+    return b.finish(f"{style}_floor")
+
+
+def wall(style, side):
+    """Un mur, construit à plat (longueur en X, face vers −Y) puis tourné à sa place."""
+    s = STYLES[style]
+    rng = random.Random({"north": 3, "south": 7, "east": 11, "west": 17}[side])
+    part = Builder()
+    long = X if side in ("north", "south") else Y
+    # Ouvertures : (x0, x1, z0, z1). La fenêtre, ou la porte.
+    holes = {"north": (0.45, 1.65, 1.05, 2.05), "west": (-0.6, 0.6, 1.05, 2.05), "south": (-DOOR, DOOR, 0.0, 2.12)}
+    hole = holes.get(side)
+    end = long + (T if side in ("north", "south") else 0)
+    mat = s["wall"]
+    if hole:
+        x0, x1, z0, z1 = hole
+        box(part, -end, 0, 0.12, x0, T, H, mat)
+        box(part, x1, 0, 0.12, end, T, H, mat)
+        box(part, x0, 0, z1, x1, T, H, mat)
+        if z0 > 0:
+            box(part, x0, 0, 0.12, x1, T, z0, mat)
+    else:
+        box(part, -end, 0, 0.12, end, T, H, mat)
+    if s["stone"]:
+        # Quelques moellons en saillie, de grande taille : le mur est monté à la main.
+        for _ in range(16):
+            w, h = rng.uniform(.34, .62), rng.uniform(.20, .32)
+            cx, cz = rng.uniform(-long + .35, long - .35), rng.uniform(.3, H - .4)
+            if hole and hole[0] - w / 2 - .16 < cx < hole[1] + w / 2 + .16 and hole[2] - h - .2 < cz < hole[3] + .25:
+                continue
+            box(part, cx - w / 2, -0.035, cz, cx + w / 2, 0.02, cz + h, rng.choice(("moellon_b", "moellon_c")))
+    else:
+        # Pans de bois : poteaux, sablière basse et haute, une écharpe.
+        for x in (-long + 0.09, -long * 0.42, long * 0.52, long - 0.09):
+            if hole and hole[0] - .2 < x < hole[1] + .2:
+                x = hole[1] + .24
+            box(part, x - .08, -0.05, 0.12, x + .08, 0.02, H - .16, "colombage")
+        lo, hi = -long + 0.17, -long * 0.42 - 0.08
+        prism(part, [Vector((lo, -0.035, .24)), Vector((lo + .13, -0.035, .24)), Vector((hi, -0.035, H - .30)), Vector((hi - .13, -0.035, H - .30))], Vector((0, .05, 0)), "colombage")
+        if side != "south":
+            box(part, -long, -0.05, 0.12, long, 0.02, 0.24, "colombage")
+        else:
+            box(part, -long, -0.05, 0.12, -DOOR - .12, 0.02, 0.24, "colombage")
+            box(part, DOOR + .12, -0.05, 0.12, long, 0.02, 0.24, "colombage")
+    box(part, -end, -0.07, H - .16, end, T + 0.02, H, "colombage")
+    if side == "south":
+        for x0, x1 in ((-DOOR - .12, -DOOR), (DOOR, DOOR + .12)):
+            box(part, x0, -0.07, 0.0, x1, T + .02, 2.12, "colombage")
+        box(part, -DOOR - .2, -0.09, 2.12, DOOR + .2, T + .03, 2.30, "colombage")
+        # La porte, fermée : trois planches et deux pentures.
+        for k in range(3):
+            box(part, -DOOR + k * .367 + .004, .06, .02, -DOOR + (k + 1) * .367 - .004, .12, 2.11, ("bois", "plancher_c", "bois")[k])
+        for z in (.45, 1.65):
+            box(part, -DOOR + .02, .045, z, DOOR - .18, .07, z + .08, "metal")
+        cylinder(part, DOOR - .14, .035, 1.05, 1.17, .024, "or", segments=6)
+    elif hole:
+        x0, x1, z0, z1 = hole
+        for a, c, d, e in ((x0 - .09, x0, z0 - .06, z1 + .10), (x1, x1 + .09, z0 - .06, z1 + .10), (x0 - .14, x1 + .14, z1, z1 + .12)):
+            box(part, a, -0.07, d, c, T + .02, e, "colombage")
+        # Le rebord, assez large pour y poser un pot.
+        box(part, x0 - .16, -0.17, z0 - .08, x1 + .16, T + .03, z0, "bois")
+        mid = (x0 + x1) / 2
+        for i in (0, 1):
+            for k in (0, 1):
+                a, c = (x0 + .03, mid - .025) if i == 0 else (mid + .025, x1 - .03)
+                d, e = (z0 + .03, (z0 + z1) / 2 - .02) if k == 0 else ((z0 + z1) / 2 + .02, z1 - .03)
+                box(part, a, .09, d, c, .11, e, "vitre")
+        box(part, mid - .025, .06, z0, mid + .025, .14, z1, "bois")
+        box(part, x0, .06, (z0 + z1) / 2 - .02, x1, .14, (z0 + z1) / 2 + .02, "bois")
+        if side == "north":
+            cylinder(part, x1 - .22, -.07, z0, z0 + .13, .06, "tuile_toit_b", segments=8, top_radius=.08)
+            for k in range(5):
+                a = k * 1.26
+                tavern.rod(part, (x1 - .22, -.07, z0 + .12), (x1 - .22 + math.cos(a) * .08, -.07 + math.sin(a) * .06, z0 + .30 + (k % 2) * .05), .016, "feuillu", r1=.030, sides=5)
+    b = Builder()
+    places = {
+        "north": lambda co: Vector((co.x, Y + co.y, co.z)), "south": lambda co: Vector((-co.x, -Y - co.y, co.z)),
+        "east": lambda co: Vector((X + co.y, -co.x, co.z)), "west": lambda co: Vector((-X - co.y, co.x, co.z)),
+    }
+    b.merge(part.bm, lambda f: part.materials[f.material_index], places[side])
+    part.bm.free()
+    return b.finish(f"{style}_{side}")
+
+
+def chimney():
+    """Âtre et marmite : dos au mur en Y = 0, le feu à Y = −0,42."""
+    rng = random.Random(8)
+    b = Builder()
+    for x0, x1 in ((-.95, -.62), (.62, .95)):
+        box(b, x0, -.78, 0, x1, 0, 1.25, "pierre")
+    box(b, -1.02, -.86, 1.25, 1.02, 0, 1.42, "colombage")
+    # La hotte se resserre vers le plafond.
+    lower, upper = [(-.88, -.70), (.88, -.70), (.88, 0), (-.88, 0)], [(-.50, -.46), (.50, -.46), (.50, 0), (-.50, 0)]
+    verts = [b.bm.verts.new((x, y, 1.42)) for x, y in lower] + [b.bm.verts.new((x, y, H + .25)) for x, y in upper]
+    b.solid(verts, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], lambda k: "pierre")
+    box(b, -.62, -.08, 0, .62, 0, 1.25, "cendre")
+    box(b, -1.05, -1.05, 0, 1.05, 0, .06, "pierre_sombre")
+    for k in range(3):
+        tavern.rod(b, (-.34 + k * .05, -.32 - k * .12, .12), (.32 - k * .04, -.38 - k * .07, .13 + (k == 1) * .08), .055, "tronc", sides=6)
+    for k in range(9):
+        cylinder(b, rng.uniform(-.36, .36), -.42 + rng.uniform(-.17, .17), .05, rng.uniform(.09, .14), rng.uniform(.04, .08), "braise", segments=5, top_radius=.02)
+    # Crémaillère et marmite.
+    tavern.rod(b, (.0, -.42, 1.24), (.0, -.42, .84), .014, "metal", sides=5)
+    cylinder(b, 0, -.42, .50, .62, .13, "metal", segments=10, top_radius=.21)
+    cylinder(b, 0, -.42, .62, .80, .21, "metal", segments=10, top_radius=.18)
+    cylinder(b, 0, -.42, .80, .81, .155, "sauge_seche", segments=10)
+    # Sur le manteau : un pichet, deux bols.
+    cylinder(b, -.62, -.62, 1.42, 1.62, .07, "tuile_toit_b", segments=8, top_radius=.05)
+    for x in (.45, .66):
+        cylinder(b, x, -.64, 1.42, 1.49, .05, "bois", segments=8, top_radius=.08)
+    return b.finish("chimney")
+
+
+# ───────────────────────────── Meubles ─────────────────────────────
+
+def bed(wool, wide=False, stash=False):
+    """Lit de bois, tête au mur. La couette est bombée : on peut y glisser un dormeur."""
+    b = Builder()
+    w = .78 if wide else .50
+    long = 2.10
+    for x in (-w, w - .09):
+        box(b, x, -.10, 0, x + .09, -.01, .98, "colombage")
+        box(b, x, -long, 0, x + .09, -long + .09, .62, "colombage")
+    box(b, -w + .09, -.075, .28, w - .09, -.03, .90, "bois")
+    box(b, -w + .09, -long + .02, .24, w - .09, -long + .07, .54, "bois")
+    for x in (-w + .01, w - .07):
+        box(b, x, -long + .09, .24, x + .06, -.10, .38, "bois")
+    box(b, -w + .07, -long + .09, .28, w - .07, -.10, .46, "drap")
+    pillows = (-w / 2, w / 2) if wide else (0,)
+    for x in pillows:
+        half = .30
+        verts = [b.bm.verts.new(p) for p in ((x - half, -.52, .46), (x + half, -.52, .46), (x + half, -.12, .46), (x - half, -.12, .46), (x - half + .07, -.45, .57), (x + half - .07, -.45, .57), (x + half - .07, -.16, .60), (x - half + .07, -.16, .60))]
+        b.solid(verts, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], lambda k: "toile_creme")
+    # La couette : trois grands pans, plus haute au milieu.
+    rows = ((-.60, .70), (-.95, .80), (-1.66, .76), (-long + .10, .54))
+    ridge = [b.bm.verts.new((sx * (w - (.11 if wide else .10)), y, z)) for y, z in rows for sx in (-1, 1)]
+    hem = [b.bm.verts.new((sx * (w + .025), y, .33)) for y, _ in rows for sx in (-1, 1)]
+    faces = []
+    for r in range(3):
+        a, c = r * 2, r * 2 + 2
+        faces += [(a, a + 1, c + 1, c), (8 + a, a, c, 8 + c), (a + 1, 8 + a + 1, 8 + c + 1, c + 1)]
+    faces += [(0, 1, 9, 8), (6, 7, 15, 14), (8, 9, 11, 13, 15, 14, 12, 10)]
+    b.solid(ridge + hem, faces, lambda k: wool)
+    box(b, -w - .03, -.80, .335, -w + .10, -.60, .40, "drap")
+    box(b, w - .10, -.80, .335, w + .03, -.60, .40, "drap")
+    if stash:
+        # Le coffre-fort d'Odric, là où il peut le sentir.
+        box(b, -.30, -long - .52, 0, .30, -long - .08, .34, "bois")
+        box(b, -.33, -long - .55, .34, .33, -long - .05, .44, "colombage")
+        for x in (-.24, .18):
+            box(b, x, -long - .56, 0, x + .06, -long - .04, .45, "metal")
+        box(b, -.06, -long - .58, .24, .06, -long - .54, .38, "or")
+    return b.finish("bed")
+
+
+def chest(mat="bois"):
+    b = Builder()
+    box(b, -.48, -.52, 0, .48, -.06, .40, mat)
+    prism(b, [Vector((-.50, -.54, .40)), Vector((-.50, -.04, .40)), Vector((-.50, -.10, .55)), Vector((-.50, -.29, .61)), Vector((-.50, -.48, .55))], Vector((1.0, 0, 0)), "plancher_c")
+    for x in (-.36, .28):
+        box(b, x, -.555, .02, x + .08, -.52, .40, "metal")
+    box(b, -.06, -.565, .30, .06, -.53, .44, "cuivre")
+    return b.finish("chest")
+
+
+def bookcase():
+    rng = random.Random(12)
+    b = Builder()
+    for x in (-.60, .54):
+        box(b, x, -.34, 0, x + .06, 0, 2.0, "bois")
+    box(b, -.60, -.03, 0, .60, 0, 2.0, "colombage")
+    for z in (.10, .56, 1.02, 1.48, 1.96):
+        box(b, -.60, -.35, z, .60, 0, z + .04, "bois")
+    colors = ("laine_bleue", "toile_rouge", "laine_verte", "cuir", "laine_ocre")
+    for z in (.14, .60, 1.06, 1.52):
+        x = -.52
+        while x < .44:
+            w, h = rng.uniform(.06, .11), rng.uniform(.25, .36)
+            if rng.random() < .15:
+                x += .14
+                continue
+            box(b, x, -.28, z, x + w - .008, -.04, z + h, rng.choice(colors))
+            x += w
+    cylinder(b, .30, -.18, 2.0, 2.12, .10, "os", segments=8, top_radius=.07)
+    return b.finish("bookcase")
+
+
+def desk(kind):
+    """Table de travail contre le mur, et ce qu'on y fait."""
+    rng = random.Random(len(kind))
+    b = Builder()
+    box(b, -.75, -.72, .70, .75, -.02, .76, "bois")
+    for x in (-.70, .62):
+        for y in (-.68, -.14):
+            box(b, x, y, 0, x + .08, y + .08, .70, "colombage")
+    box(b, -.66, -.10, .30, .66, -.06, .70, "colombage")
+    z = .76
+    if kind == "ledger":
+        # Le registre du maire, et les tuiles du beffroi qu'il recompte.
+        box(b, -.30, -.56, z, .18, -.24, z + .05, "cuir")
+        for x0, x1 in ((-.28, -.07), (-.05, .16)):
+            box(b, x0, -.54, z + .05, x1, -.26, z + .075, "papier")
+            for k in range(4):
+                box(b, x0 + .03, -.33 - k * .05, z + .075, x1 - .03, -.322 - k * .05, z + .077, "encre")
+        for k in range(4):
+            box(b, .38 + rng.uniform(-.01, .01), -.44, z + k * .035, .66, -.16, z + k * .035 + .028, ("tuile_toit_b", "tuile_toit", "tuile_toit_c", "tuile_toit_b")[k])
+        cylinder(b, -.52, -.30, z, z + .09, .045, "metal", segments=8, top_radius=.03)
+        tavern.rod(b, (-.52, -.30, z + .05), (-.42, -.24, z + .30), .006, "toile_creme", r1=.016, sides=4)
+    elif kind == "vials":
+        for x, r, h, mat in ((-.52, .07, .20, "verre_vert"), (-.28, .10, .16, "fiole"), (.02, .06, .24, "verre_ambre"), (.22, .08, .15, "fiole")):
+            cylinder(b, x, -.30, z, z + h * .6, r, mat, segments=8, top_radius=r * .85)
+            cylinder(b, x, -.30, z + h * .6, z + h, r * .55, mat, segments=8, top_radius=r * .30)
+            cylinder(b, x, -.30, z + h, z + h + .035, r * .34, "liege", segments=6)
+        box(b, .36, -.62, z, .68, -.38, z + .07, "laine_bleue")
+        box(b, .365, -.625, z + .012, .67, -.385, z + .058, "papier")
+        for k in range(5):
+            box(b, -.40 + k * .11, -.60, z, -.35 + k * .11, -.56, z + .03, "os")
+    elif kind == "map":
+        # La carte d'Ysane, encore blanche sur un bord, tenue par des cailloux.
+        box(b, -.52, -.66, z, .44, -.10, z + .006, "papier")
+        for pts in (((-.44, -.20), (-.20, -.30), (.00, -.24), (.16, -.40)), ((-.20, -.30), (-.26, -.50), (-.10, -.60))):
+            for p, q in zip(pts, pts[1:]):
+                tavern.rod(b, (p[0], p[1], z + .008), (q[0], q[1], z + .008), .006, "encre", sides=4)
+        for x, y in ((-.36, -.46), (-.04, -.44)):
+            cylinder(b, x, y, z + .006, z + .03, .035, "laine_verte", segments=5, top_radius=.005)
+        for x, y in ((-.48, -.14), (.40, -.62), (.38, -.15)):
+            cylinder(b, x, y, z, z + .04, .035, "caillou", segments=6, top_radius=.02)
+        cylinder(b, .60, -.30, z, z + .09, .045, "metal", segments=8, top_radius=.03)
+        tavern.rod(b, (.60, -.30, z + .05), (.68, -.22, z + .30), .006, "toile_creme", r1=.016, sides=4)
+    elif kind == "reports":
+        for x, y, n in ((-.45, -.36, 5), (-.05, -.42, 9), (.36, -.34, 3)):
+            for k in range(n):
+                dx, dy = rng.uniform(-.015, .015), rng.uniform(-.015, .015)
+                box(b, x - .13 + dx, y - .17 + dy, z + k * .010, x + .13 + dx, y + .17 + dy, z + k * .010 + .008, "papier")
+        cylinder(b, .62, -.55, z, z + .06, .05, "toile_rouge", segments=8, top_radius=.03)
+        hall.candle(b, .62, -.20, z, .14)
+    elif kind == "fuses":
+        # Mèches en rouleaux, et un fût de poudre… loin de la cheminée.
+        for x, y, mat in ((-.48, -.34, "toile_creme"), (-.10, -.46, "chaume"), (.12, -.22, "toile_creme")):
+            for k in range(3):
+                cylinder(b, x, y, z + k * .030, z + k * .030 + .026, .13 - k * .012, mat, segments=10)
+            cylinder(b, x, y, z + .09, z + .096, .05, "poudre", segments=8)
+        cylinder(b, .50, -.36, z, z + .26, .12, "bois", segments=10, top_radius=.12)
+        for k in (.03, .20):
+            cylinder(b, .50, -.36, z + k, z + k + .025, .128, "metal", segments=10)
+        cylinder(b, .50, -.36, z + .26, z + .27, .09, "poudre", segments=10)
+    return b.finish("desk")
+
+
+def rug(mat, trim):
+    b = Builder()
+    box(b, -1.05, -.70, 0, 1.05, .70, .014, mat)
+    for y in (-.60, .50):
+        box(b, -1.05, y, .010, 1.05, y + .10, .019, trim)
+    return b.finish("rug")
+
+
+def ingots():
+    b = Builder()
+    for row, n in ((0, 4), (1, 3), (2, 2)):
+        for k in range(n):
+            x, z = -.42 + k * .28 + row * .14, row * .13
+            prism(b, [Vector((x - .12, -.50, z)), Vector((x + .12, -.50, z)), Vector((x + .08, -.50, z + .125)), Vector((x - .08, -.50, z + .125))], Vector((0, .42, 0)), "lingot" if (k + row) % 3 else "metal")
+    return b.finish("ingots")
+
+
+def bales():
+    """Les ballots de la colporteuse, jamais tout à fait défaits."""
+    b = Builder()
+    for x, y, z, w, d, h, mat in ((-.38, -.36, 0, .34, .30, .46, "laine_verte"), (.36, -.34, 0, .32, .28, .40, "laine_ocre"), (-.06, -.36, .44, .30, .26, .34, "toile_rouge")):
+        box(b, x - w, y - d, z, x + w, y + d, z + h, mat)
+        box(b, x - .035, y - d - .012, z - .0, x + .035, y + d + .012, z + h + .012, "cuir")
+        box(b, x - w - .012, y - .035, z, x + w + .012, y + .035, z + h + .012, "cuir")
+    tavern.rod(b, (.80, -.20, 0), (.72, -.06, 1.55), .022, "bois", sides=6)
+    return b.finish("bales")
+
+
+def boots():
+    b = Builder()
+    for x in (-.12, .12):
+        box(b, x - .055, -.34, 0, x + .055, -.08, .10, "cuir")
+        box(b, x - .055, -.20, .10, x + .055, -.08, .36, "cuir")
+        box(b, x - .063, -.21, .32, x + .063, -.07, .38, "plancher_c")
+    return b.finish("boots")
+
+
+# ───────────────────────────── Aux murs ─────────────────────────────
+
+def chart(kind):
+    b = Builder()
+    if kind == "tally":
+        # Ardoise de Dorn : les remontées, comptées cinq par cinq.
+        box(b, -.62, -.04, -.42, .62, 0, .42, "colombage")
+        box(b, -.56, -.052, -.36, .56, -.04, .36, "poudre")
+        for row in range(4):
+            for g in range(5 if row < 3 else 2):
+                x, z = -.48 + g * .20, .20 - row * .165
+                for k in range(4):
+                    box(b, x + k * .030, -.060, z - .05, x + k * .030 + .010, -.052, z + .06, "craie")
+                prism(b, [Vector((x - .02, -.062, z - .035)), Vector((x - .008, -.062, z - .045)), Vector((x + .122, -.062, z + .05)), Vector((x + .110, -.062, z + .06))], Vector((0, .008, 0)), "craie")
+        return b.finish("wall_tally")
+    if kind == "sky":
+        # Le ciel d'Ysolde : des points et des traits, sans un seul nom.
+        box(b, -.58, -.03, -.44, .58, 0, .44, "bois")
+        box(b, -.52, -.042, -.38, .52, -.03, .38, "laine_bleue")
+        stars = [(-.40, .22), (-.22, .28), (-.10, .10), (.10, .16), (.30, .30), (.38, .02), (.16, -.16), (-.06, -.26), (-.34, -.12)]
+        for (x, z), (x1, z1) in ((stars[0], stars[1]), (stars[1], stars[2]), (stars[2], stars[3]), (stars[3], stars[4]), (stars[5], stars[6]), (stars[6], stars[7])):
+            tavern.rod(b, (x, -.045, z), (x1, -.045, z1), .004, "etain", sides=4)
+        for k, (x, z) in enumerate(stars):
+            r = .020 + (k % 3) * .008
+            prism(b, [Vector((x - r, -.056, z)), Vector((x, -.056, z - r)), Vector((x + r, -.056, z)), Vector((x, -.056, z + r))], Vector((0, .012, 0)), "or")
+        return b.finish("wall_sky")
+    # Grande carte de la contrée : le blanc est ce qu'il reste à raconter.
+    box(b, -.80, -.025, -.52, .80, 0, .52, "colombage")
+    box(b, -.74, -.036, -.46, .74, -.025, .46, "papier")
+    for pts in (((-.62, -.20), (-.38, -.08), (-.12, -.12), (.10, .06), (.30, .04)), ((-.12, -.12), (-.06, -.34)), ((-.38, -.08), (-.46, .24))):
+        for (x, z), (x1, z1) in zip(pts, pts[1:]):
+            tavern.rod(b, (x, -.038, z), (x1, -.038, z1), .008, "toile_rouge", sides=4)
+    for x, z, s in ((-.60, .14, .09), (-.50, .20, .12), (-.24, .24, .10)):
+        prism(b, [Vector((x - s, -.044, z)), Vector((x + s, -.044, z)), Vector((x, -.044, z + s * 1.3))], Vector((0, .008, 0)), "pierre")
+    for x, z in ((-.30, -.30), (-.42, -.34), (-.20, -.36)):
+        prism(b, [Vector((x - .05, -.044, z)), Vector((x + .05, -.044, z)), Vector((x, -.044, z + .12))], Vector((0, .008, 0)), "laine_verte")
+    for x, z in ((-.74, .46), (.74, .46), (-.74, -.46), (.74, -.46)):
+        box(b, x - .02, -.05, z - .02, x + .02, -.03, z + .02, "or")
+    return b.finish("wall_map")
+
+
+def papers():
+    rng = random.Random(6)
+    b = Builder()
+    box(b, -.70, -.03, -.45, .70, 0, .45, "colombage")
+    box(b, -.65, -.04, -.40, .65, -.03, .40, "liege")
+    for x, z in ((-.45, .16), (-.10, .20), (.28, .14), (-.34, -.20), (.06, -.18), (.44, -.22)):
+        w, h = rng.uniform(.11, .15), rng.uniform(.13, .17)
+        box(b, x - w, -.050, z - h, x + w, -.040, z + h, "papier")
+        for k in range(3):
+            box(b, x - w + .03, -.054, z + h - .08 - k * .06, x + w - .04, -.050, z + h - .07 - k * .06, "encre")
+        box(b, x - .012, -.062, z + h - .035, x + .012, -.050, z + h - .011, "toile_rouge")
+    return b.finish("wall_papers")
+
+
+MODELS = {
+    **{f"{style}_floor": (lambda style=style: floor(style)) for style in STYLES},
+    **{f"{style}_{side}": (lambda style=style, side=side: wall(style, side)) for style in STYLES for side in ("north", "south", "east", "west")},
+    "chimney": chimney, "chest": chest, "bookcase": bookcase, "ingots": ingots, "bales": bales, "boots": boots,
+    "bed_blue": lambda: bed("laine_bleue"), "bed_green": lambda: bed("laine_verte"), "bed_ochre": lambda: bed("laine_ocre"), "bed_red": lambda: bed("laine_rouge"),
+    "bed_stash": lambda: bed("laine_ocre", stash=True), "bed_double": lambda: bed("laine_rouge", wide=True),
+    "table": lambda: hall.square_table(4, .48, (1, 3)), "table_alone": lambda: hall.square_table(6, .42, (0,)),
+    "rug_blue": lambda: rug("laine_bleue", "laine_ocre"), "rug_red": lambda: rug("tapis", "laine_ocre"), "rug_green": lambda: rug("laine_verte", "toile_creme"),
+    **{f"desk_{kind}": (lambda kind=kind: desk(kind)) for kind in ("ledger", "vials", "map", "reports", "fuses")},
+    **{f"wall_{kind}": (lambda kind=kind: chart(kind)) for kind in ("map", "tally", "sky")}, "wall_papers": papers,
+}
+
+
+def main():
+    only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    for name, build in MODELS.items():
+        if only and name not in only:
+            continue
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        obj = build()
+        obj.name = name
+        decor.export(obj, os.path.join(FOLDER, name + ".glb"))
+
+
+if __name__ == "__main__":
+    main()

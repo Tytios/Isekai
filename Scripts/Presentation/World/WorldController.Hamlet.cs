@@ -154,13 +154,13 @@ public partial class WorldController
     private Node3D? VillagerModel(string id) => Villagers.FirstOrDefault(v => v.Data.Id == id)?.View ?? TavernModel(id);
 
     /// <summary>Les habitants présents (dans cette salle, ou dehors), comme interactions « parler à … ».</summary>
-    private IEnumerable<TownInteraction> PeopleIn(TavernView? room)
+    private IEnumerable<TownInteraction> PeopleIn(RoomView? room)
         => Hamlet is null
             ? Enumerable.Empty<TownInteraction>()
             : Villagers
-                .Where(v => v.View.Visible && v.Current?.Place != "home" && (room is not null ? room.InRoom(v.View.GlobalPosition) : !TavernView.Holds(v.View.GlobalPosition)))
+                .Where(v => v.View.Visible && (room is not null ? !v.View.IsLying && room.InRoom(v.View.GlobalPosition) : !Routine.IsHome(v.Current?.Place) && !RoomView.Holds(v.View.GlobalPosition)))
                 .Select(v => new TownInteraction(v.Data.Id, TownInteractionKind.Talk, $"parler à {v.Data.Name}", room?.Flat(v.View.GlobalPosition) ?? Hamlet.GroundOf(v.View), 2.6f))
-                .Concat(room is null ? Enumerable.Empty<TownInteraction>() : TavernLife(room));
+                .Concat(room is TavernView tavern ? TavernLife(tavern) : Enumerable.Empty<TownInteraction>());
 
     private void OnHamletInteraction(TownInteraction interaction)
     {
@@ -194,16 +194,29 @@ public partial class WorldController
                         }
 
                         choices.AddRange(TavernChoices(villager));
+                        choices.AddRange(FamilyChoices(villager));
                         return choices;
                     }, "banner_village");
                 }
 
                 break;
             case TownInteractionKind.Enter:
+                if (Houses.FirstOrDefault(h => h.Place == interaction.Id) is { } house)
+                {
+                    KnockAt(house);
+                    break;
+                }
+
                 _ = ThroughTheDoor(() => EnterRoom(interaction.Id == "TavernDoor" ? Tavern : Hall));
                 break;
             case TownInteractionKind.Leave:
                 _ = ThroughTheDoor(LeaveRoom);
+                break;
+            case TownInteractionKind.Look when _room is HouseView visited:
+                LookAt(visited, interaction);
+                break;
+            case TownInteractionKind.Bed:
+                OpenBed();
                 break;
             case TownInteractionKind.Stable:
                 OpenStable();
@@ -227,11 +240,12 @@ public partial class WorldController
         }
     }
 
-    /// <summary>Où se tient un habitant pour telle activité : à la taverne ou à la guilde, il est à l'intérieur.</summary>
+    /// <summary>Où se tient un habitant pour telle activité : à la taverne, à la guilde ou chez lui, il est à l'intérieur.</summary>
     private Vector3 HamletSpot(Villager villager, string place)
         => RoomOf(place)?.PostOf(villager.Data.Post, villager.Index)
-            ?? Hamlet!.PlacePosition(place == "home" && villager.Data.Home.Length > 0 ? villager.Data.Home : place, villager.Index)
-                + (place == "home" || Hamlet.FacingAt(place) is not null ? Vector3.Zero : villager.Jitter * HamletJitter);
+            ?? (Routine.IsHome(place) ? HouseOf(villager)?.SpotOf(place == Routine.Bed, RankAtHome(villager)) : null)
+            ?? Hamlet!.PlacePosition(Routine.IsHome(place) ? villager.Data.Home.Length > 0 ? villager.Data.Home : Routine.Home : place, villager.Index)
+                + (Routine.IsHome(place) || Hamlet.FacingAt(place) is not null ? Vector3.Zero : villager.Jitter * HamletJitter);
 
     /// <summary>
     /// Un habitant change d'activité : il marche jusqu'au lieu (en contournant
@@ -244,24 +258,34 @@ public partial class WorldController
             return;
         }
 
-        villager.HomeBound = place == "home";
+        RoomView? room = InsideFor(villager, place);
+        villager.HomeBound = Routine.IsHome(place) && room is null;
+        villager.View.LieDown(null);
         RefreshVillagersVisibility();
         const float speed = VillagerWalkSpeed * 1.25f;
         Vector3 goal = HamletSpot(villager, place);
-        if (Rooms.FirstOrDefault(r => r.Near(villager.View.GlobalPosition)) is { } from)
+        RoomView? from = Rooms.FirstOrDefault(r => r.Near(villager.View.GlobalPosition));
+        if (from is not null && from == room)
+        {
+            // Il ne sort pas : il traverse la pièce.
+            await villager.View.MoveAlong(room.PathAroundBar(villager.View.GlobalPosition, goal), speed);
+            Settle(villager, place);
+            return;
+        }
+
+        if (from is not null)
         {
             // Il quitte son comptoir et passe la porte (dehors, on le voit sortir).
             await villager.View.MoveAlong(from.PathAroundBar(villager.View.GlobalPosition, from.PlacePosition("door")), speed);
             villager.View.SnapTo(DoorOf(from));
         }
 
-        if (RoomOf(place) is { } room)
+        if (room is not null)
         {
             await villager.View.MoveAlong(Hamlet.PathBetween(villager.View.GlobalPosition, DoorOf(room)), speed);
             villager.View.SnapTo(room.PlacePosition("door"));
             await villager.View.MoveAlong(room.PathAroundBar(villager.View.GlobalPosition, goal), speed);
-            // Il se tourne vers la salle.
-            villager.View.FaceTowards(villager.View.GlobalPosition + (goal.X < room.GlobalPosition.X ? Vector3.Right : Vector3.Back));
+            Settle(villager, place);
         }
         else
         {
@@ -276,6 +300,35 @@ public partial class WorldController
         if (Hamlet is not null)
         {
             RefreshVillagersVisibility();
+        }
+    }
+
+    /// <summary>Arrivé dans une pièce : tourné vers la salle, vers son ouvrage, ou couché.</summary>
+    private void Settle(Villager villager, string place)
+    {
+        if (villager.Current?.Place != place || InsideFor(villager, place) is not { } room)
+        {
+            // Entre-temps, l'heure l'a appelé ailleurs.
+            return;
+        }
+
+        Vector3 at = villager.View.GlobalPosition;
+        if (room is not HouseView house)
+        {
+            villager.View.FaceTowards(at + (at.X < room.GlobalPosition.X ? Vector3.Right : Vector3.Back));
+            return;
+        }
+
+        bool asleep = place == Routine.Bed;
+        Vector3 facing = house.FacingOf(asleep, RankAtHome(villager));
+        if (asleep)
+        {
+            villager.View.FaceNow(at + facing);
+            villager.View.LieDown(BedHeight);
+        }
+        else
+        {
+            villager.View.FaceTowards(at + facing);
         }
     }
 }

@@ -1,5 +1,9 @@
 [gd_resource type="Resource" script_class="VillageResource" format=3]
 
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseGarrun.tscn" id="house_garrun"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseDorn.tscn" id="house_dorn"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseZelie.tscn" id="house_zelie"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseYsolde.tscn" id="house_ysolde"]
 [ext_resource type="Script" path="res://Scripts/Data/VillageResource.cs" id="script"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/MineVillage.tscn" id="MineVillage_tscn"]
 [ext_resource type="Resource" path="res://Data/Quests/story_well.tres" id="story_well"]
@@ -130,6 +134,7 @@ WeaponStock = [ExtResource("short_sword_tres"), ExtResource("battle_axe_tres"), 
 Trainings = [ExtResource("long_breath_tres"), ExtResource("reserve_tres")]
 Counter = ExtResource("counter_talk_tres")
 Tavern = ExtResource("mine_tavern_tres")
+Houses = [ExtResource("house_garrun"), ExtResource("house_dorn"), ExtResource("house_zelie"), ExtResource("house_ysolde")]
 Villagers = [ExtResource("tibalt_tres"), ExtResource("oswin_tres"), ExtResource("perrine_tres"), ExtResource("gerda_tres"), ExtResource("milo_tres"), ExtResource("vieux_colas_tres"), ExtResource("zelie_tres"), ExtResource("garrun_tres"), ExtResource("dorn_tres"), ExtResource("ysolde_tres")]
 Reserve = {
 "salt": 10.0,

@@ -42,7 +42,7 @@ Place = "smelter"
 script = ExtResource("ScheduleEntryResource")
 FromHour = 21
 Activity = "dort. Fort."
-Place = "home"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("DialogueLineResource")
@@ -72,6 +72,22 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="house_s1"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 20
+Activity = "se réchauffe. Oui, encore"
+Place = "home"
+
+[sub_resource type="Resource" id="house_l1"]
+script = ExtResource("DialogueLineResource")
+Text = "FERME LA PORTE. Pas pour le froid. Pour le bruit. C’est moi qui le fais."
+Place = "home"
+
+[sub_resource type="Resource" id="house_l2"]
+script = ExtResource("DialogueLineResource")
+Text = "LE FEU EST PETIT, ici. Je m’ennuie."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "garrun"
@@ -81,5 +97,6 @@ ServiceLabel = "TRAVAILLER À LA FONDERIE"
 ServiceTab = 5
 Post = ""
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("house_s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("house_l1"), SubResource("house_l2")]
+Home = "home_1"

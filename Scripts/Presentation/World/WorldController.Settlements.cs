@@ -50,6 +50,9 @@ public partial class WorldController
         /// <summary>Sa taverne (aucune s'il n'en a pas).</summary>
         public TavernView? Tavern { get; set; }
 
+        /// <summary>Ses maisons où l'on entre.</summary>
+        public List<HouseView> Houses { get; } = new();
+
         public Label3D? Label { get; set; }
 
         public List<Villager> Villagers { get; } = new();

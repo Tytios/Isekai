@@ -48,7 +48,7 @@ Place = "square"
 script = ExtResource("ScheduleEntryResource")
 FromHour = 23
 Activity = "dort"
-Place = "home"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("DialogueLineResource")
@@ -85,6 +85,22 @@ MinRank = 0
 MaxRank = 99
 When = 1
 
+[sub_resource type="Resource" id="house_s1"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 22
+Activity = "recompte, au chaud"
+Place = "home"
+
+[sub_resource type="Resource" id="house_l1"]
+script = ExtResource("DialogueLineResource")
+Text = "Tu es entré, tu ressortiras. Deux traits. J’aime les visites simples."
+Place = "home"
+
+[sub_resource type="Resource" id="house_l2"]
+script = ExtResource("DialogueLineResource")
+Text = "Le casque ? Il attend quelqu’un. Moi aussi."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "dorn"
@@ -94,5 +110,6 @@ ServiceLabel = ""
 ServiceTab = 0
 Post = ""
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("house_s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("house_l1"), SubResource("house_l2")]
+Home = "home_2"

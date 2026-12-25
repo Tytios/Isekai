@@ -36,7 +36,7 @@ Place = "square"
 script = ExtResource("ScheduleEntryResource")
 FromHour = 22
 Activity = "dort"
-Place = "home"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("DialogueLineResource")
@@ -66,6 +66,22 @@ MinRank = 0
 MaxRank = 99
 When = 1
 
+[sub_resource type="Resource" id="house_s1"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 21
+Activity = "resserre les sangles de ses ballots"
+Place = "home"
+
+[sub_resource type="Resource" id="house_l1"]
+script = ExtResource("DialogueLineResource")
+Text = "Je ne vis pas ici. Je m’arrête. Ça fait onze ans que je m’arrête."
+Place = "home"
+
+[sub_resource type="Resource" id="house_l2"]
+script = ExtResource("DialogueLineResource")
+Text = "Pose-toi où tu peux. Pas sur celui-là, il est promis à la côte."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "zelie"
@@ -75,5 +91,6 @@ ServiceLabel = "VOIR SES MARCHANDISES"
 ServiceTab = 1
 Post = ""
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("house_s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("house_l1"), SubResource("house_l2")]
+Home = "home_3"

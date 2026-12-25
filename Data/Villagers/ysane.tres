@@ -24,7 +24,7 @@ LabelHeight = 2.2
 script = ExtResource("3_schedule")
 FromHour = 0
 Activity = "dort enfin"
-Place = "home"
+Place = "bed"
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("3_schedule")
@@ -42,7 +42,7 @@ Place = "market"
 script = ExtResource("3_schedule")
 FromHour = 12
 Activity = "sert la soupe"
-Place = "family"
+Place = "home"
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("3_schedule")
@@ -60,7 +60,7 @@ Place = "family"
 script = ExtResource("3_schedule")
 FromHour = 22
 Activity = "dort enfin"
-Place = "home"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("4_line")
@@ -143,13 +143,30 @@ script = ExtResource("4_line")
 Text = "Une relique… Note où tu l’as trouvée. Dans vingt ans, c’est le chemin qui aura de la valeur."
 QuestId = "gather_relic"
 
+[sub_resource type="Resource" id="house_s1"]
+script = ExtResource("3_schedule")
+FromHour = 21
+Activity = "reporte la journée sur sa carte"
+Place = "home"
+
+[sub_resource type="Resource" id="house_l1"]
+script = ExtResource("4_line")
+Text = "Assieds-toi. Mange. Raconte. Dans cet ordre-là."
+Place = "home"
+
+[sub_resource type="Resource" id="house_l2"]
+script = ExtResource("4_line")
+Text = "J’ai laissé un bord blanc sur la carte. Prends ton temps. Mais reviens le remplir."
+Place = "home"
+
 [resource]
 script = ExtResource("1_villager")
 Id = "ysane"
 Name = "Ysane"
 Role = "Ta mère, cartographe à ses heures"
 Visual = SubResource("visual")
-Home = "family"
 IsKin = true
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14"), SubResource("l15"), SubResource("l16"), SubResource("l17")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7"), SubResource("house_s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14"), SubResource("l15"), SubResource("l16"), SubResource("l17"), SubResource("house_l1"), SubResource("house_l2")]
+Home = "family"
+ServesSoup = true
