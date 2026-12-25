@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="g_PushEffectResource"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/alpha_charge.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Data/ChargeEffectResource.cs" id="s_1"]
@@ -8,18 +9,22 @@
 script = ExtResource("s_1")
 Amount = 4
 
+[sub_resource type="Resource" id="sol_1"]
+script = ExtResource("g_PushEffectResource")
+Distance = 1
+
 [resource]
 script = ExtResource("1_card")
 Illustration = ExtResource("9_art")
 Id = "alpha_charge"
 Name = "Charge"
-Description = "Fonce en ligne droite (2 à 4 cases) et frappe au contact : {dmg} dégâts, +1 par case parcourue. Un obstacle l'arrête net."
+Description = "Fonce en ligne droite (2 à 4 cases) et frappe au contact : {dmg} dégâts, +1 par case parcourue. Un obstacle l'arrête net. Repousse de {push} case."
 Kind = 0
 Targeting = 0
 Cost = 5
 MinRange = 2
 MaxRange = 4
 RequiresLineOfSight = true
-Effects = [SubResource("effect_1")]
+Effects = [SubResource("effect_1"), SubResource("sol_1")]
 AnimationName = "Gallop_Jump"
 Strike = 7

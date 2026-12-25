@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" load_steps=5 format=3]
 
+[ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="g_PushEffectResource"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/stag_kick.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="2_damage"]
@@ -8,11 +9,15 @@
 script = ExtResource("2_damage")
 Amount = 3
 
+[sub_resource type="Resource" id="sol_1"]
+script = ExtResource("g_PushEffectResource")
+Distance = 2
+
 [resource]
 script = ExtResource("1_card")
 Id = "stag_kick"
 Name = "Ruade"
-Description = "Deux sabots en plein élan.\n{dmg} dégâts au contact."
+Description = "Deux sabots en plein élan.\n{dmg} dégâts au contact. Repousse de {push} cases."
 Kind = 0
 Targeting = 0
 Cost = 4
@@ -21,7 +26,7 @@ MaxRange = 1
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false
-Effects = [SubResource("effect_1")]
+Effects = [SubResource("effect_1"), SubResource("sol_1")]
 AnimationName = "Attack"
 DelayedAnimationName = ""
 Illustration = ExtResource("9_art")

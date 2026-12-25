@@ -59,6 +59,7 @@ PluralName = "Reines fourmis"
 Portrait = ExtResource("r7")
 Lore = "Tout ce qui creuse, marche et mord sous cette colline est son enfant. Elle connaît chacun d’eux. Elle saura."
 Level = 30
+IsHeavy = true
 MaxHp = 300
 DecisionPoints = 13
 Deck = [ExtResource("r8"), ExtResource("r9"), ExtResource("r10")]

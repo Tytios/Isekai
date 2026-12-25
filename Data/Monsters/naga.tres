@@ -57,6 +57,7 @@ PluralName = "Nagas"
 Portrait = ExtResource("r7")
 Lore = "Elle réclame un droit de passage sur l’eau, la pluie et la rosée. Les reçus sont magnifiques."
 Level = 21
+IsHeavy = true
 MaxHp = 150
 DecisionPoints = 12
 Deck = [ExtResource("r8"), ExtResource("r9"), ExtResource("r10")]

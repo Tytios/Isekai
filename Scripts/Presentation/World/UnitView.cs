@@ -168,6 +168,24 @@ public partial class UnitView : Node3D
         return _arrived.Task;
     }
 
+    /// <summary>Repoussé : il glisse le long des points sans marcher ni se retourner.</summary>
+    public async Task Shove(IReadOnlyList<Vector3> points)
+    {
+        _route.Clear();
+        _shoved = true;
+        Tween tween = CreateTween();
+        for (int i = 0; i < points.Count; i++)
+        {
+            // Projeté d'un coup, puis freiné sur la dernière case.
+            tween.TweenProperty(this, "global_position", points[i], i == points.Count - 1 ? 0.2 : 0.1)
+                .SetTrans(i == points.Count - 1 ? Tween.TransitionType.Quad : Tween.TransitionType.Linear)
+                .SetEase(Tween.EaseType.Out);
+        }
+
+        await ToSignal(tween, Tween.SignalName.Finished);
+        _shoved = false;
+    }
+
     /// <summary>Arrête la marche en cours là où elle en est.</summary>
     public void Halt()
     {
@@ -177,6 +195,8 @@ public partial class UnitView : Node3D
             _arrived?.TrySetResult();
         }
     }
+
+    private bool _shoved;
 
     /// <summary>On lui parle : il s'arrête où il est et reprendra sa route ensuite.</summary>
     public bool Frozen { get; set; }
@@ -264,6 +284,11 @@ public partial class UnitView : Node3D
     /// </summary>
     private void Animate(float dt)
     {
+        if (_shoved)
+        {
+            _lastPosition = GlobalPosition;
+        }
+
         Vector3 moved = GlobalPosition - _lastPosition;
         _lastPosition = GlobalPosition;
         moved.Y = 0f;

@@ -56,6 +56,7 @@ PluralName = "Tisseuses géantes"
 Portrait = ExtResource("r7")
 Lore = "Elle tisse entre deux arbres, puis entre deux passages. Sa toile est très belle. C’est à cela qu’on la reconnaît trop tard."
 Level = 9
+WalksWebs = true
 MaxHp = 46
 DecisionPoints = 11
 Deck = [ExtResource("r8"), ExtResource("r9")]

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="g_GroundEffectResource"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/frost_veil.png" id="r0"]
 [ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="r1"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r2"]
@@ -10,18 +11,23 @@ Amount = 10
 Shape = 1
 Radius = 1
 
+[sub_resource type="Resource" id="sol_1"]
+script = ExtResource("g_GroundEffectResource")
+Kind = 2
+Radius = 1
+
 [resource]
 script = ExtResource("r2")
 Illustration = ExtResource("r0")
 Id = "frost_veil"
 Name = "Voile de givre"
-Description = "Le froid tombe sur la cible et ses voisins : {dmg} dégâts."
+Description = "Le froid tombe sur la cible et ses voisins : {dmg} dégâts. Gèle le sol et l'eau autour."
 Kind = 0
 Targeting = 0
 Cost = 6
 MinRange = 1
 MaxRange = 4
 RequiresLineOfSight = true
-Effects = [SubResource("s0")]
+Effects = [SubResource("s0"), SubResource("sol_1")]
 AnimationName = "Ranged_Magic_Spellcasting"
 Strike = 9

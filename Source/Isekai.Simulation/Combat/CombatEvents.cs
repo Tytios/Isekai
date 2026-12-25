@@ -73,3 +73,29 @@ public sealed record StatusCuredEvent(Combatant Combatant, int Count);
 
 /// <summary>Une arme vient d'être aiguisée pour le reste du combat.</summary>
 public sealed record WeaponSharpenedEvent(Combatant Combatant, int Edge);
+
+/// <summary>Ce qui a blessé, dans le décor.</summary>
+public enum TerrainHarm
+{
+    Shock,
+    Fall,
+    Fire,
+}
+
+/// <summary>Le décor a fait perdre des PV (choc, chute, feu).</summary>
+public sealed record TerrainDamageEvent(Combatant Combatant, TerrainHarm Cause, int Damage);
+
+/// <summary>Un combattant a été repoussé (chemin vide : il n'a pas reculé).</summary>
+public sealed record CombatantPushedEvent(Combatant Source, Combatant Target, IReadOnlyList<HexCoord> Path, PushEnd End, Combatant? Struck);
+
+/// <summary>Poussé à l'eau, il aura moins de PD à son prochain tour.</summary>
+public sealed record CombatantSoakedEvent(Combatant Combatant, int LostPoints);
+
+/// <summary>Le sol d'une case a changé (<see cref="GroundKind.None"/> : redevenu ordinaire).</summary>
+public sealed record GroundChangedEvent(HexCoord Cell, GroundKind Kind);
+
+/// <summary>Le héros a donné une consigne à ses alliés, ou l'a retirée.</summary>
+public sealed record AllyOrderGivenEvent(Combatant Leader, AllyOrder? Order);
+
+/// <summary>Un allié s'est interposé.</summary>
+public sealed record AllyGuardedEvent(Combatant Guard, Combatant Protected);

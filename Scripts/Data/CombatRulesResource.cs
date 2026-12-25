@@ -69,6 +69,45 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "3,12")]
     public int ArenaRadius { get; set; } = 5;
 
+    /// <summary>Choc contre un obstacle : ce minimum, ou la part des PV max qui suit.</summary>
+    [ExportGroup("Terrain comme arme")]
+    [Export(PropertyHint.Range, "0,20")]
+    public int ShockDamage { get; set; } = 3;
+
+    [Export(PropertyHint.Range, "0,0.5,0.01")]
+    public float ShockRatio { get; set; } = 0.08f;
+
+    /// <summary>Chute, par niveau de butte.</summary>
+    [Export(PropertyHint.Range, "0,20")]
+    public int FallDamage { get; set; } = 3;
+
+    [Export(PropertyHint.Range, "0,0.5,0.01")]
+    public float FallRatio { get; set; } = 0.08f;
+
+    /// <summary>Case en feu : en y entrant, et en y commençant son tour.</summary>
+    [Export(PropertyHint.Range, "0,20")]
+    public int FireDamage { get; set; } = 2;
+
+    [Export(PropertyHint.Range, "0,0.5,0.01")]
+    public float FireRatio { get; set; } = 0.05f;
+
+    [Export(PropertyHint.Range, "1,10")]
+    public int FireRounds { get; set; } = 2;
+
+    [Export(PropertyHint.Range, "1,10")]
+    public int IceRounds { get; set; } = 3;
+
+    [Export(PropertyHint.Range, "1,10")]
+    public int WebRounds { get; set; } = 4;
+
+    /// <summary>Pas que coûte l'entrée dans une toile.</summary>
+    [Export(PropertyHint.Range, "1,6")]
+    public int WebSteps { get; set; } = 3;
+
+    /// <summary>PD perdus au tour suivant par celui qu'on pousse à l'eau.</summary>
+    [Export(PropertyHint.Range, "0,10")]
+    public int SoakedDecisionPoints { get; set; } = 2;
+
     /// <summary>Phase de préparation avant le premier tour (choix de la case de départ).</summary>
     [ExportGroup("Temps")]
     [Export(PropertyHint.Range, "5,120,1,suffix:s")]
@@ -176,6 +215,17 @@ public partial class CombatRulesResource : Resource
         MoraleBreakThreshold = MoraleBreakThreshold,
         HeightRangeBonus = HeightRangeBonus,
         HeightDamageBonus = HeightDamageBonus,
+        ShockDamage = ShockDamage,
+        ShockRatio = ShockRatio,
+        FallDamage = FallDamage,
+        FallRatio = FallRatio,
+        FireDamage = FireDamage,
+        FireRatio = FireRatio,
+        FireRounds = FireRounds,
+        IceRounds = IceRounds,
+        WebRounds = WebRounds,
+        WebSteps = WebSteps,
+        SoakedDecisionPoints = SoakedDecisionPoints,
         PreparationSeconds = PreparationSeconds,
         TurnSeconds = TurnSeconds,
         MaxTurnSeconds = System.Math.Max(TurnSeconds, MaxTurnSeconds),

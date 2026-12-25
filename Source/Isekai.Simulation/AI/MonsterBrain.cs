@@ -30,6 +30,10 @@ namespace Isekai.Simulation.AI;
 /// contact sans avoir craché. Ici, un déplacement n'est retenu que s'il rapporte quelque chose.
 /// </para>
 /// <para>
+/// Un allié du héros suit la consigne reçue (<see cref="AllyOrder"/>) sans être piloté : elle change
+/// la valeur des cases et des cibles, et il compose toujours son tour lui-même.
+/// </para>
+/// <para>
 /// L'IA n'utilise que les règles publiques de la session : elle ne triche pas.
 /// </para>
 /// </remarks>
@@ -52,9 +56,22 @@ public static class MonsterBrain
             return CombatDecision.End;
         }
 
-        Dictionary<HexCoord, int> reachable = combat.ReachableCells(self);
+        AllyOrder? order = combat.OrderFor(self);
+        nearest = order switch
+        {
+            { Kind: AllyOrderKind.Focus, Target: { } marked } => marked,
+            { Kind: AllyOrderKind.Protect } => combat.EnemiesOf(self).OrderBy(e => e.Position.DistanceTo(order.Leader.Position)).ThenBy(e => e.Id).First(),
+            _ => nearest,
+        };
 
-        if (FindKill(combat, self, reachable, self.DecisionPoints) is { } kill)
+        // Un chemin de feu qui le tuerait n'est pas un chemin.
+        Dictionary<HexCoord, int> reachable = combat.ReachableCells(self);
+        if (!combat.Ground.IsEmpty)
+        {
+            reachable = reachable.Where(c => c.Key == self.Position || combat.FireOnTheWay(self, c.Key) < self.Hp).ToDictionary(c => c.Key, c => c.Value);
+        }
+
+        if (order?.Kind != AllyOrderKind.FallBack && FindKill(combat, self, reachable, self.DecisionPoints) is { } kill)
         {
             return kill;
         }
@@ -87,7 +104,7 @@ public static class MonsterBrain
 
         // Il tuera s'il le peut : l'annoncer plutôt qu'une fuite ou une esquive qui n'aura pas lieu.
         int points = combat.ExpectedDecisionPoints(self);
-        Dictionary<HexCoord, int> cells = HexPathfinder.Reachable(combat.Arena, self.Position, points * combat.StepsPerDecisionPoint(self), c => combat.IsOccupied(c, self));
+        Dictionary<HexCoord, int> cells = combat.CellsWithin(self, points * combat.StepsPerDecisionPoint(self));
         CombatDecision? kill = FindKill(combat, self, cells, points);
         if (kill is null && WantsToFlee(combat, self))
         {
@@ -278,7 +295,7 @@ public static class MonsterBrain
                 there[i] = moves ? BestOption(combat, self, hand[i].Definition, cell, moved: true) : default;
             }
 
-            int place = PlaceValue(combat, self, cell, nearest) - DangerAt(combat, self, cell) - steps;
+            int place = PlaceValue(combat, self, cell, nearest) - DangerAt(combat, self, cell) - FireCost(combat, self, cell) - steps;
             Search(0, budget, place, -1, 0);
 
             // Essaie chaque carte : gardée, jouée avant de bouger, jouée après.
@@ -359,7 +376,10 @@ public static class MonsterBrain
                 continue;
             }
 
-            int value = Score(combat, self, card, enemy) * CardWeight - patience;
+            // Une carte inutile le reste, même sur la cible désignée.
+            int score = Score(combat, self, card, enemy);
+            int called = score > 0 ? OrderBonus(combat, self, enemy) : 0;
+            int value = score * CardWeight - patience + called;
             if (value > best.Value)
             {
                 best = new CardOption(value, Score(combat, self, card, enemy, countStatus: false) * CardWeight - patience, enemy);
@@ -377,6 +397,17 @@ public static class MonsterBrain
     private static int PlaceValue(CombatSession combat, Combatant self, HexCoord cell, Combatant target)
     {
         int distance = cell.DistanceTo(target.Position);
+        switch (combat.OrderFor(self))
+        {
+            // « Recule » : chaque case d'écart compte, jusqu'à être hors d'atteinte.
+            case { Kind: AllyOrderKind.FallBack }:
+                return System.Math.Min(SafeDistance, combat.EnemiesOf(self).Min(e => e.Position.DistanceTo(cell))) * RetreatWeight;
+
+            // « Protège-moi » : d'abord à côté du héros, puis du côté d'où vient le danger.
+            case { Kind: AllyOrderKind.Protect } order:
+                return -System.Math.Max(0, cell.DistanceTo(order.Leader.Position) - 1) * GuardWeight - distance * ClosenessWeight + (distance == 1 ? ContactWeight : 0);
+        }
+
         // Inutile d'avancer plus près que la portée de ses attaques : à portée, il garde sa place.
         int value = -System.Math.Max(0, distance - ReachOf(combat, self)) * ClosenessWeight;
         if (self.Ai is { KeepsDistance: true })
@@ -412,6 +443,32 @@ public static class MonsterBrain
         }
 
         return value;
+    }
+
+    // Poids des consignes données aux alliés (même unité que ci-dessus).
+    private const int SafeDistance = 5;
+    private const int RetreatWeight = 20;
+    private const int GuardWeight = 25;
+    private const int CalledTargetBonus = 30;
+
+    /// <summary>Ce qu'ajoute la consigne en cours à l'intérêt d'une cible.</summary>
+    private static int OrderBonus(CombatSession combat, Combatant self, Combatant enemy) => combat.OrderFor(self) switch
+    {
+        { Kind: AllyOrderKind.Focus } order when order.Target == enemy => CalledTargetBonus,
+        { Kind: AllyOrderKind.Protect } order when order.Leader.Position.DistanceTo(enemy.Position) <= 1 => CalledTargetBonus / 2,
+        _ => 0,
+    };
+
+    /// <summary>Ce que coûte le feu pour finir le tour sur cette case : le chemin, puis le début du tour suivant.</summary>
+    private static int FireCost(CombatSession combat, Combatant self, HexCoord cell)
+    {
+        if (combat.Ground.IsEmpty || self.IsFireproof)
+        {
+            return 0;
+        }
+
+        int damage = combat.FireOnTheWay(self, cell) + (combat.Burns(self, cell) ? combat.FireDamage(self) : 0);
+        return damage * CardWeight * (damage >= self.Hp ? 10 : 1);
     }
 
     /// <summary>Distance à laquelle le monstre est satisfait : le contact s'il le cherche, sinon la portée de sa plus longue attaque.</summary>

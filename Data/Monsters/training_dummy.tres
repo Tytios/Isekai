@@ -18,6 +18,7 @@ Id = "training_dummy"
 Name = "Mannequin"
 PluralName = "Mannequins"
 Level = 1
+IsHeavy = true
 MaxHp = 9
 DecisionPoints = 6
 Deck = [ExtResource("card")]

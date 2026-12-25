@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="g_GroundEffectResource"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/weaver_net.png" id="r0"]
 [ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="r1"]
 [ext_resource type="Resource" path="res://Data/Cards/status_web.tres" id="r2"]
@@ -11,18 +12,23 @@ StatusCard = ExtResource("r2")
 Destination = 0
 Count = 2
 
+[sub_resource type="Resource" id="sol_1"]
+script = ExtResource("g_GroundEffectResource")
+Kind = 3
+Radius = 1
+
 [resource]
 script = ExtResource("r3")
 Illustration = ExtResource("r0")
 Id = "weaver_net"
 Name = "Grand filet"
-Description = "Deux fils collants dans la main, jusqu’à 4 cases."
+Description = "Deux fils collants dans la main, jusqu’à 4 cases. Tend des toiles au sol, autour."
 Kind = 0
 Targeting = 0
 Cost = 5
 MinRange = 1
 MaxRange = 4
 RequiresLineOfSight = true
-Effects = [SubResource("s0")]
+Effects = [SubResource("s0"), SubResource("sol_1")]
 AnimationName = "Attack"
 Strike = 11

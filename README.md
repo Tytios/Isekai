@@ -47,6 +47,7 @@ Ou à la main :
 | `--camp` | Développement : ouvre le feu de camp dès l'arrivée en exploration |
 | `--deck` | Développement : ouvre l'écran Deck (consultation) dès l'arrivée |
 | `--no-prep` | Développement : saute la préparation des combats (captures de la main) |
+| `--demo-ground` | Développement : feu, glace et toiles autour des ennemis au premier tour, pour contrôler leur dessin |
 | `--demo-plan` | Développement : compose un tour type en combat (s'approcher, frapper) pour vérifier la file et le fantôme ; `--demo-plan=play` le valide aussi à chaque tour |
 | `--card-xp=50` | Développement : donne cette XP à chaque carte (tester niveaux et évolutions) |
 | `--stamina=25` | Développement : fixe l'endurance du héros (tester les paliers de fatigue) |

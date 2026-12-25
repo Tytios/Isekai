@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="g_PushEffectResource"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/bow_strike.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="s_damage"]
@@ -8,12 +9,16 @@
 script = ExtResource("s_damage")
 Amount = 2
 
+[sub_resource type="Resource" id="sol_1"]
+script = ExtResource("g_PushEffectResource")
+Distance = 1
+
 [resource]
 script = ExtResource("1_card")
 Illustration = ExtResource("9_art")
 Id = "bow_strike"
 Name = "Coup d'arc"
-Description = "Frappe avec le bois de l'arc quand l'ennemi est trop près.\n{dmg} dégâts au contact."
+Description = "Frappe avec le bois de l'arc quand l'ennemi est trop près.\n{dmg} dégâts au contact. Repousse de {push} case."
 Kind = 0
 Family = "bow"
 Targeting = 0
@@ -23,7 +28,7 @@ MaxRange = 1
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false
-Effects = [SubResource("effect_1")]
+Effects = [SubResource("effect_1"), SubResource("sol_1")]
 AnimationName = "Melee_1H_Attack_Chop"
 Strike = 5
 DelayedAnimationName = ""

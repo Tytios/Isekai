@@ -49,6 +49,7 @@ Id = "mist_bear"
 Name = "Ours des brumes"
 Portrait = ExtResource("r5")
 Level = 5
+IsHeavy = true
 MaxHp = 40
 DecisionPoints = 11
 Deck = [ExtResource("r6"), ExtResource("r7"), ExtResource("r8")]

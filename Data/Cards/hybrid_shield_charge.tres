@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="g_PushEffectResource"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/hybrid_shield_charge.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="s_damage"]
@@ -13,12 +14,16 @@ Amount = 5
 script = ExtResource("s_block")
 Amount = 4
 
+[sub_resource type="Resource" id="sol_1"]
+script = ExtResource("g_PushEffectResource")
+Distance = 1
+
 [resource]
 script = ExtResource("1_card")
 Illustration = ExtResource("9_art")
 Id = "hybrid_shield_charge"
 Name = "Charge au bouclier"
-Description = "Épée et bouclier d'un même élan.\n{dmg} dégâts au contact, et absorbe {block} dégâts."
+Description = "Épée et bouclier d'un même élan.\n{dmg} dégâts au contact, et absorbe {block} dégâts. Repousse de {push} case."
 Kind = 0
 Family = "sword+shield"
 Targeting = 0
@@ -28,6 +33,6 @@ MaxRange = 1
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false
-Effects = [SubResource("effect_1"), SubResource("effect_2")]
+Effects = [SubResource("effect_1"), SubResource("effect_2"), SubResource("sol_1")]
 AnimationName = "Melee_Block_Attack"
 DelayedAnimationName = ""

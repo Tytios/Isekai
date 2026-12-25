@@ -26,13 +26,21 @@ public static class HexPathfinder
     /// donc le chemin trouvé est le plus court.
     /// </remarks>
     public static List<HexCoord>? FindPath(HexMap map, HexCoord start, HexCoord goal, Func<HexCoord, bool>? isBlocked = null)
+        => FindPath(map, start, goal, new HexTravel { IsBlocked = isBlocked });
+
+    // Coût d'un pas dans la recherche : bien plus lourd qu'une case à contourner, pour que le
+    // chemin reste toujours le plus court et n'évite le feu qu'à longueur égale.
+    private const int StepWeight = 64;
+
+    /// <summary>Plus court chemin selon des règles de marche particulières (glace, toiles, feu).</summary>
+    public static List<HexCoord>? FindPath(HexMap map, HexCoord start, HexCoord goal, HexTravel travel)
     {
         if (start == goal)
         {
             return new List<HexCoord>();
         }
 
-        if (!CanEnter(map, goal, isBlocked))
+        if (!travel.CanEnter(map, goal))
         {
             return null;
         }
@@ -51,12 +59,12 @@ public static class HexPathfinder
 
             foreach (HexCoord next in current.Neighbors())
             {
-                if (!CanEnter(map, next, isBlocked))
+                if (!travel.CanEnter(map, next))
                 {
                     continue;
                 }
 
-                int newCost = cost[current] + 1;
+                int newCost = cost[current] + travel.StepsInto(next) * StepWeight + (travel.IsAvoided?.Invoke(next) == true ? 1 : 0);
                 if (cost.TryGetValue(next, out int known) && known <= newCost)
                 {
                     continue;
@@ -64,7 +72,7 @@ public static class HexPathfinder
 
                 cost[next] = newCost;
                 cameFrom[next] = current;
-                frontier.Enqueue(next, newCost + next.DistanceTo(goal));
+                frontier.Enqueue(next, newCost + next.DistanceTo(goal) * StepWeight);
             }
         }
 
@@ -73,32 +81,43 @@ public static class HexPathfinder
 
     /// <summary>
     /// Toutes les cases atteignables en au plus <paramref name="maxSteps"/> pas, avec leur
-    /// nombre de pas (parcours en largeur). La case de départ est incluse, à 0 pas.
+    /// nombre de pas. La case de départ est incluse, à 0 pas.
     /// </summary>
     public static Dictionary<HexCoord, int> Reachable(HexMap map, HexCoord start, int maxSteps, Func<HexCoord, bool>? isBlocked = null)
+        => Reachable(map, start, maxSteps, new HexTravel { IsBlocked = isBlocked });
+
+    /// <summary>Cases atteignables selon des règles de marche particulières (algorithme de Dijkstra).</summary>
+    public static Dictionary<HexCoord, int> Reachable(HexMap map, HexCoord start, int maxSteps, HexTravel travel)
     {
         var steps = new Dictionary<HexCoord, int> { [start] = 0 };
-        var queue = new Queue<HexCoord>();
-        queue.Enqueue(start);
+        // À nombre de pas égal, premier arrivé, premier servi : l'ordre des cases reste le même
+        // d'une machine à l'autre (l'IA départage parfois deux cases par cet ordre).
+        var queue = new PriorityQueue<HexCoord, (int Steps, int Order)>();
+        int order = 0;
+        queue.Enqueue(start, (0, order));
 
-        while (queue.Count > 0)
+        while (queue.TryDequeue(out HexCoord current, out (int Steps, int Order) priority))
         {
-            HexCoord current = queue.Dequeue();
-            int currentSteps = steps[current];
-            if (currentSteps >= maxSteps)
+            if (priority.Steps > steps[current])
             {
                 continue;
             }
 
             foreach (HexCoord next in current.Neighbors())
             {
-                if (steps.ContainsKey(next) || !CanEnter(map, next, isBlocked))
+                if (!travel.CanEnter(map, next))
                 {
                     continue;
                 }
 
-                steps[next] = currentSteps + 1;
-                queue.Enqueue(next);
+                int total = priority.Steps + travel.StepsInto(next);
+                if (total > maxSteps || (steps.TryGetValue(next, out int known) && known <= total))
+                {
+                    continue;
+                }
+
+                steps[next] = total;
+                queue.Enqueue(next, (total, ++order));
             }
         }
 
@@ -122,9 +141,6 @@ public static class HexPathfinder
 
         return true;
     }
-
-    private static bool CanEnter(HexMap map, HexCoord coord, Func<HexCoord, bool>? isBlocked)
-        => map.IsWalkable(coord) && (isBlocked is null || !isBlocked(coord));
 
     private static List<HexCoord> Rebuild(Dictionary<HexCoord, HexCoord> cameFrom, HexCoord start, HexCoord goal)
     {

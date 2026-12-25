@@ -1331,7 +1331,7 @@ public partial class WorldController : Node3D
         foreach ((WorldMonster monster, HexCoord start) in fighters.Zip(monsterStarts))
         {
             bool isLeader = leader == id - 1;
-            var combatant = new Combatant(id++, isLeader ? $"{monster.DisplayName} (chef)" : monster.DisplayName, monster.Data.Id, Team.Monsters, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), combatRandom, _memory.Apply(monster.Data.Id, monster.Data.ToAiProfile()), monster.Hp) { IsLeader = isLeader, Power = training ? 0 : Difficulty.MonsterPower(), Armor = monster.Data.Armor, CritChance = monster.Data.CritChance };
+            var combatant = new Combatant(id++, isLeader ? $"{monster.DisplayName} (chef)" : monster.DisplayName, monster.Data.Id, Team.Monsters, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), combatRandom, _memory.Apply(monster.Data.Id, monster.Data.ToAiProfile()), monster.Hp) { IsLeader = isLeader, Power = training ? 0 : Difficulty.MonsterPower(), IsHeavy = monster.Data.IsHeavy, IsFireproof = monster.Data.IsFireproof, WalksWebs = monster.Data.WalksWebs, Armor = monster.Data.Armor, CritChance = monster.Data.CritChance };
             monster.IsMoving = false;
             views[combatant] = monster.View;
             if (monster.Data.Portrait is { } portrait)
@@ -1349,7 +1349,12 @@ public partial class WorldController : Node3D
         // Initiative : celui qui a repéré l'autre joue en premier (§8.1).
         IEnumerable<Combatant> order = heroHasInitiative ? monsters.Prepend(hero) : monsters.Append(hero);
         order = order.SelectMany(c => c == hero ? allies.Select(a => a.Combatant).Prepend(hero) : new[] { c });
-        var session = new CombatSession(arena, order, Rules.ToRules(), combatRandom);
+        var session = new CombatSession(arena, order, Rules.ToRules(), combatRandom)
+        {
+            // Sous terre, ni vent ni herbe : seules les toiles et les souches brûlent.
+            Wind = InDen ? null : (HexDirection)(int)((uint)arenaSeed % 6),
+            GrassBurns = !InDen,
+        };
         // Mémoire des monstres (§9) : un coup préparé qui touche est une leçon pour l'espèce.
         var lessons = new List<string>();
         System.IDisposable memoryWatch = _memory.Watch(session, species => lessons.Add(species));

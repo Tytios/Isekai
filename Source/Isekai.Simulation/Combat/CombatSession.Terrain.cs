@@ -1,0 +1,385 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Isekai.Simulation.Cards;
+using Isekai.Simulation.Hex;
+
+namespace Isekai.Simulation.Combat;
+
+/// <summary>
+/// Le terrain comme arme (§7.14) : poussées contre le décor, chutes, feu qui court dans l'herbe,
+/// eau gelée, toiles au sol.
+/// </summary>
+/// <remarks>
+/// Aucun hasard ici : une poussée, une brûlure ou la prochaine case en feu se lisent d'avance, et
+/// l'aperçu du tour (§7.10) reste exact. Le vent, tiré une fois au début du combat, dit où va le feu.
+/// </remarks>
+public sealed partial class CombatSession
+{
+    // Celui qui vient de réussir une parade parfaite contre la carte en cours : elle ne le repousse pas.
+    private Combatant? _unmoved;
+
+    /// <summary>État passager du sol.</summary>
+    public GroundLayer Ground { get; private init; } = new();
+
+    /// <summary>Le vent pousse le feu d'une case à chaque tour de table (<c>null</c> : pas de vent, sous terre).</summary>
+    public HexDirection? Wind { get; init; }
+
+    /// <summary>L'herbe prend-elle feu ? Non sur un sol de pierre (les toiles et les arbres, si).</summary>
+    public bool GrassBurns { get; init; } = true;
+
+    // ───────────────────────────── Marcher ─────────────────────────────
+
+    /// <summary>Peut-on se tenir sur cette case, eau gelée comprise (sans compter les occupants) ?</summary>
+    public bool CanStand(HexCoord cell) => Arena.IsWalkable(cell) || IsFrozenWater(cell);
+
+    /// <summary>Nombre de pas que coûte l'entrée sur une case.</summary>
+    public int StepsInto(Combatant combatant, HexCoord cell)
+        => Ground.KindAt(cell) == GroundKind.Web && !combatant.WalksWebs ? Rules.WebSteps : 1;
+
+    /// <summary>Nombre de pas d'un chemin.</summary>
+    public int StepsOf(Combatant combatant, IEnumerable<HexCoord> path) => path.Sum(c => StepsInto(combatant, c));
+
+    /// <summary>Cette case brûlerait-elle ce combattant ?</summary>
+    public bool Burns(Combatant combatant, HexCoord cell) => !combatant.IsFireproof && Ground.KindAt(cell) == GroundKind.Fire;
+
+    /// <summary>Dégâts que ferait le feu à ce combattant s'il marchait jusque-là (0 sans incendie).</summary>
+    public int FireOnTheWay(Combatant combatant, HexCoord destination)
+        => combatant.IsFireproof || Ground.IsEmpty || PathTo(combatant, destination) is not { } path
+            ? 0
+            : path.Count(c => Burns(combatant, c)) * FireDamage(combatant);
+
+    /// <summary>Règles de marche de ce combattant : occupants, eau gelée, toiles, et le moins de feu possible à pas égaux.</summary>
+    private HexTravel TravelOf(Combatant combatant) => new()
+    {
+        IsBlocked = c => IsOccupied(c, combatant),
+        IsOpen = Ground.IsEmpty ? null : IsFrozenWater,
+        Steps = Ground.IsEmpty ? null : c => StepsInto(combatant, c),
+        IsAvoided = Ground.IsEmpty ? null : c => Burns(combatant, c),
+    };
+
+    /// <summary>Cases à portée de <paramref name="steps"/> pas.</summary>
+    public Dictionary<HexCoord, int> CellsWithin(Combatant combatant, int steps)
+        => HexPathfinder.Reachable(Arena, combatant.Position, steps, TravelOf(combatant));
+
+    private bool IsFrozenWater(HexCoord cell)
+        => Ground.KindAt(cell) == GroundKind.Ice && Arena.TryGet(cell, out HexCell content) && content.Terrain == HexTerrain.Water;
+
+    // ───────────────────────────── Dégâts du décor ─────────────────────────────
+
+    /// <summary>Dégâts d'un choc contre le décor ou un autre combattant.</summary>
+    public int ShockDamage(Combatant combatant) => Scaled(Rules.ShockDamage, Rules.ShockRatio, combatant);
+
+    /// <summary>Dégâts d'une chute de <paramref name="levels"/> niveaux.</summary>
+    public int FallDamage(Combatant combatant, int levels) => Scaled(Rules.FallDamage, Rules.FallRatio, combatant) * levels;
+
+    /// <summary>Dégâts d'une case en feu.</summary>
+    public int FireDamage(Combatant combatant) => Scaled(Rules.FireDamage, Rules.FireRatio, combatant);
+
+    // Une part des PV : sinon le décor, redoutable au début, ne ferait plus rien aux grosses bêtes.
+    private static int Scaled(int flat, float ratio, Combatant combatant) => Math.Max(flat, (int)MathF.Round(combatant.MaxHp * ratio));
+
+    /// <summary>Le décor blesse : ni moral, ni armure, ni parade n'y changent rien.</summary>
+    private void Harm(Combatant combatant, TerrainHarm cause, int damage)
+    {
+        if (!combatant.IsActive || damage <= 0 || IsOver)
+        {
+            return;
+        }
+
+        combatant.Hp = Math.Max(0, combatant.Hp - damage);
+        Events.Publish(new TerrainDamageEvent(combatant, cause, damage));
+        AfterWound(combatant);
+    }
+
+    // ───────────────────────────── Pousser ─────────────────────────────
+
+    /// <summary>
+    /// Calcule une poussée sans l'appliquer. La cible recule tout droit, à l'opposé de
+    /// <paramref name="from"/>. Sur la glace, elle glisse sans que cela compte.
+    /// </summary>
+    public PushForecast ForecastPush(HexCoord from, Combatant target, int distance)
+    {
+        var path = new List<HexCoord>();
+        if (target.IsHeavy)
+        {
+            return new PushForecast(path, PushEnd.Held);
+        }
+
+        List<HexCoord> line = HexCoord.Line(from, target.Position);
+        if (line.Count < 2)
+        {
+            return new PushForecast(path, PushEnd.Free);
+        }
+
+        HexCoord step = line[^1] - line[^2];
+        HexCoord cell = target.Position;
+        for (int left = distance; left > 0;)
+        {
+            HexCoord next = cell + step;
+            if (!Arena.TryGet(next, out HexCell content))
+            {
+                return new PushForecast(path, PushEnd.Edge);
+            }
+
+            if (content.Terrain == HexTerrain.Water && !IsFrozenWater(next))
+            {
+                return new PushForecast(path, PushEnd.Water);
+            }
+
+            int climb = HeightDifference(next, cell);
+            if (!CanStand(next) || climb > 0)
+            {
+                return new PushForecast(path, PushEnd.Wall, ShockDamage(target));
+            }
+
+            if (_combatants.FirstOrDefault(c => c.IsActive && c != target && c.Position == next) is { } struck)
+            {
+                return new PushForecast(path, PushEnd.Fighter, ShockDamage(target), struck);
+            }
+
+            path.Add(next);
+            cell = next;
+            if (climb < 0)
+            {
+                return new PushForecast(path, PushEnd.Fall, FallDamage(target, -climb));
+            }
+
+            switch (Ground.KindAt(cell))
+            {
+                case GroundKind.Web:
+                    return new PushForecast(path, PushEnd.Free);
+                case GroundKind.Ice:
+                    break;
+                default:
+                    left--;
+                    break;
+            }
+        }
+
+        return new PushForecast(path, PushEnd.Free);
+    }
+
+    /// <summary>Repousse la cible de <paramref name="distance"/> cases ; le décor décide de la suite.</summary>
+    public void Push(Combatant source, Combatant target, int distance)
+    {
+        if (!target.IsActive || IsOver)
+        {
+            return;
+        }
+
+        // Une parade parfaite tient bon : ni dégâts, ni recul.
+        if (_unmoved == target)
+        {
+            return;
+        }
+
+        PushForecast push = ForecastPush(source.Position, target, distance);
+        List<HexCoord> path = push.Path.ToList();
+        HexCoord start = target.Position;
+        target.Position = path.Count > 0 ? path[^1] : start;
+        Events.Publish(new CombatantPushedEvent(source, target, path, push.End, push.Struck));
+
+        // Repoussé hors de la sortie, il ne peut plus s'y glisser.
+        if (target.IsFleeing && !_exitCells.Contains(target.Position))
+        {
+            target.IsFleeing = false;
+            Events.Publish(new FleeFailedEvent(target));
+        }
+
+        foreach (HexCoord cell in path.Where(c => Burns(target, c)))
+        {
+            Harm(target, TerrainHarm.Fire, FireDamage(target));
+        }
+
+        switch (push.End)
+        {
+            case PushEnd.Wall:
+            case PushEnd.Fighter:
+                Harm(target, TerrainHarm.Shock, push.Damage);
+                if (push.Struck is { } struck)
+                {
+                    Harm(struck, TerrainHarm.Shock, ShockDamage(struck));
+                }
+
+                break;
+            case PushEnd.Fall:
+                Harm(target, TerrainHarm.Fall, push.Damage);
+                break;
+            case PushEnd.Water when target.IsActive:
+                target.LostDecisionPoints = Rules.SoakedDecisionPoints;
+                Events.Publish(new CombatantSoakedEvent(target, Rules.SoakedDecisionPoints));
+                break;
+        }
+    }
+
+    // ───────────────────────────── Feu, glace, toiles ─────────────────────────────
+
+    /// <summary>Cette case peut-elle prendre feu ?</summary>
+    public bool CanBurn(HexCoord cell)
+    {
+        if (!Arena.TryGet(cell, out HexCell content) || content.Terrain == HexTerrain.Water)
+        {
+            return false;
+        }
+
+        return Ground.KindAt(cell) switch
+        {
+            GroundKind.Web => true,
+            GroundKind.None => !Ground.Burnt.Contains(cell) && (IsWood(cell) || (GrassBurns && content.Feature == HexFeature.None)),
+            _ => false,
+        };
+    }
+
+    /// <summary>Change le sol d'une case, si elle s'y prête. Renvoie vrai si quelque chose a changé.</summary>
+    public bool ChangeGround(HexCoord cell, GroundKind kind)
+    {
+        if (!Arena.TryGet(cell, out HexCell content))
+        {
+            return false;
+        }
+
+        GroundKind now = Ground.KindAt(cell);
+        switch (kind)
+        {
+            case GroundKind.Fire when now == GroundKind.Ice:
+                // Le feu fait fondre la glace, sauf sous les pieds de quelqu'un au milieu de l'eau.
+                if (IsFrozenWater(cell) && IsOccupied(cell))
+                {
+                    return false;
+                }
+
+                SetGround(cell, GroundKind.None, 0);
+                return true;
+            case GroundKind.Fire when CanBurn(cell):
+                SetGround(cell, GroundKind.Fire, Rules.FireRounds);
+                return true;
+            case GroundKind.Ice when now == GroundKind.Fire && !Arena.IsWalkable(cell):
+                SetGround(cell, GroundKind.None, 0);
+                return true;
+            case GroundKind.Ice when content.Terrain == HexTerrain.Water || Arena.IsWalkable(cell):
+                SetGround(cell, GroundKind.Ice, Rules.IceRounds);
+                return true;
+            case GroundKind.Web when now == GroundKind.None && Arena.IsWalkable(cell):
+                SetGround(cell, GroundKind.Web, Rules.WebRounds);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>
+    /// Cases que le feu gagnera au prochain tour de table : celle que le vent désigne, et tout ce
+    /// qui flambe d'un rien juste à côté (arbres, souches, toiles). Affichées d'avance au joueur.
+    /// </summary>
+    public List<HexCoord> NextFires()
+    {
+        var next = new HashSet<HexCoord>();
+        foreach (HexCoord cell in Ground.CellsOf(GroundKind.Fire))
+        {
+            foreach (HexCoord side in cell.Neighbors())
+            {
+                bool downwind = Wind is { } wind && side == cell.Neighbor(wind);
+                if (CanBurn(side) && (downwind || IsWood(side) || Ground.KindAt(side) == GroundKind.Web))
+                {
+                    next.Add(side);
+                }
+            }
+        }
+
+        return next.OrderBy(c => c.Q).ThenBy(c => c.R).ToList();
+    }
+
+    /// <summary>Un tour de table a passé : le feu court puis meurt, la glace fond, les toiles se défont.</summary>
+    private void AgeGround()
+    {
+        if (Ground.IsEmpty)
+        {
+            return;
+        }
+
+        List<HexCoord> spreading = NextFires();
+        foreach ((HexCoord cell, GroundPatch patch) in Ground.Patches.OrderBy(p => p.Key.Q).ThenBy(p => p.Key.R).ToList())
+        {
+            // La glace tient tant que quelqu'un se trouve dessus au milieu de l'eau.
+            if (patch.RoundsLeft > 1)
+            {
+                Ground.Set(cell, patch.Kind, patch.RoundsLeft - 1);
+            }
+            else if (!(IsFrozenWater(cell) && IsOccupied(cell)))
+            {
+                SetGround(cell, GroundKind.None, 0);
+            }
+        }
+
+        foreach (HexCoord cell in spreading)
+        {
+            SetGround(cell, GroundKind.Fire, Rules.FireRounds);
+        }
+    }
+
+    private bool IsWood(HexCoord cell) => Arena.TryGet(cell, out HexCell content) && content.Feature is HexFeature.Trees or HexFeature.Stump;
+
+    private void SetGround(HexCoord cell, GroundKind kind, int rounds)
+    {
+        if (kind == GroundKind.None)
+        {
+            Ground.Clear(cell);
+        }
+        else
+        {
+            Ground.Set(cell, kind, rounds);
+        }
+
+        Events.Publish(new GroundChangedEvent(cell, kind));
+    }
+
+    // ───────────────────────────── Ordres aux alliés ─────────────────────────────
+
+    /// <summary>Consigne en cours pour les alliés (<c>null</c> : ils font à leur idée).</summary>
+    public AllyOrder? Order { get; private set; }
+
+    /// <summary>
+    /// Donne une consigne aux alliés, ou la retire (<c>null</c>). Seulement pendant son propre tour :
+    /// elle vaut jusqu'à la prochaine, donc une par tour. Gratuite.
+    /// </summary>
+    public bool TryGiveOrder(Combatant leader, AllyOrderKind? kind, Combatant? target = null)
+    {
+        if (!IsTurnOf(leader) || leader.Ai is not null || !AlliesOf(leader).Any())
+        {
+            return false;
+        }
+
+        if (kind == AllyOrderKind.Focus && (target is not { IsActive: true } || target.Team == leader.Team || !_combatants.Contains(target)))
+        {
+            return false;
+        }
+
+        Order = kind is { } chosen ? new AllyOrder(chosen, leader, chosen == AllyOrderKind.Focus ? target : null) : null;
+        Events.Publish(new AllyOrderGivenEvent(leader, Order));
+        return true;
+    }
+
+    /// <summary>Compagnons encore debout.</summary>
+    public IEnumerable<Combatant> AlliesOf(Combatant combatant) => _combatants.Where(c => c != combatant && c.IsActive && c.Team == combatant.Team);
+
+    /// <summary>La consigne que doit suivre ce combattant, si elle tient toujours.</summary>
+    public AllyOrder? OrderFor(Combatant combatant)
+        => Order is { } order && combatant.Ai is not null && combatant != order.Leader && combatant.Team == order.Leader.Team
+            && order.Leader.IsActive && order.Target is null or { IsActive: true }
+            ? order
+            : null;
+
+    /// <summary>
+    /// L'allié qui s'interposera si <paramref name="attacker"/> frappe <paramref name="target"/> :
+    /// il doit avoir reçu « protège-moi », se tenir à côté, et ne pas l'avoir déjà fait ce tour.
+    /// </summary>
+    public Combatant? GuardOf(Combatant target, Combatant attacker)
+        => Order is { Kind: AllyOrderKind.Protect } order && order.Leader == target && attacker.Team != target.Team
+            ? AlliesOf(target)
+                .Where(a => a.Ai is not null && a.GuardedRound != Round && a.Position.DistanceTo(target.Position) <= 1)
+                .OrderByDescending(a => a.Hp)
+                .ThenBy(a => a.Id)
+                .FirstOrDefault()
+            : null;
+}

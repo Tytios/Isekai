@@ -560,7 +560,7 @@ public partial class CombatHud : CanvasLayer
 
     private Control BuildActions()
     {
-        var box = new VBoxContainer { CustomMinimumSize = new Vector2(220, 0) };
+        var box = new VBoxContainer { CustomMinimumSize = new Vector2(220, 0), Alignment = BoxContainer.AlignmentMode.End };
         box.SetAnchorsPreset(Control.LayoutPreset.BottomRight);
         box.OffsetLeft = -250;
         box.OffsetTop = -170;
@@ -582,6 +582,7 @@ public partial class CombatHud : CanvasLayer
             PlaySound(UiSound.Click);
             FleePressed?.Invoke();
         };
+        box.AddChild(BuildOrders());
         box.AddChild(_endTurnButton);
         box.AddChild(_fleeButton);
         _combatActions = box;

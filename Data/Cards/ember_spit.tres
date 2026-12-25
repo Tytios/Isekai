@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="g_GroundEffectResource"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/ember_spit.png" id="r0"]
 [ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r1"]
 [ext_resource type="Resource" path="res://Data/Cards/status_burn.tres" id="r2"]
@@ -16,12 +17,17 @@ StatusCard = ExtResource("r2")
 Destination = 0
 Count = 1
 
+[sub_resource type="Resource" id="sol_1"]
+script = ExtResource("g_GroundEffectResource")
+Kind = 1
+Radius = 0
+
 [resource]
 script = ExtResource("r4")
 Illustration = ExtResource("r0")
 Id = "ember_spit"
 Name = "Crachat de lave"
-Description = "{dmg} dégâts et met le feu, jusqu'à 3 cases."
+Description = "{dmg} dégâts et met le feu, jusqu'à 3 cases. L'herbe sous elle prend feu."
 Kind = 0
 Family = ""
 Targeting = 0
@@ -31,7 +37,7 @@ MaxRange = 3
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false
-Effects = [SubResource("s0"), SubResource("s1")]
+Effects = [SubResource("s0"), SubResource("s1"), SubResource("sol_1")]
 CritBonus = 0
 AnimationName = "CharacterArmature|Bite_Front"
 DelayedAnimationName = ""

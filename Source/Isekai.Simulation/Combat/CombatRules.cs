@@ -59,6 +59,38 @@ public sealed record CombatRules
     /// <summary>Dégâts en plus par niveau de surplomb (§7.5).</summary>
     public int HeightDamageBonus { get; init; } = 1;
 
+    // Dégâts du décor (§7.14) : un minimum, ou une part des PV max si elle est plus grande.
+
+    /// <summary>Choc contre un obstacle ou un autre combattant.</summary>
+    public int ShockDamage { get; init; } = 3;
+
+    public float ShockRatio { get; init; } = 0.08f;
+
+    /// <summary>Chute, par niveau de butte.</summary>
+    public int FallDamage { get; init; } = 3;
+
+    public float FallRatio { get; init; } = 0.08f;
+
+    /// <summary>Case en feu : en y entrant, et en y commençant son tour.</summary>
+    public int FireDamage { get; init; } = 2;
+
+    public float FireRatio { get; init; } = 0.05f;
+
+    /// <summary>Tours de table pendant lesquels une case brûle.</summary>
+    public int FireRounds { get; init; } = 2;
+
+    /// <summary>Tours de table avant que la glace fonde.</summary>
+    public int IceRounds { get; init; } = 3;
+
+    /// <summary>Tours de table avant qu'une toile au sol se défasse.</summary>
+    public int WebRounds { get; init; } = 4;
+
+    /// <summary>Pas que coûte l'entrée dans une toile.</summary>
+    public int WebSteps { get; init; } = 3;
+
+    /// <summary>PD perdus au tour suivant par celui qu'on pousse à l'eau.</summary>
+    public int SoakedDecisionPoints { get; init; } = 2;
+
     /// <summary>Durée de la phase de préparation (choix de la case de départ), en secondes.</summary>
     public double PreparationSeconds { get; init; } = 30;
 

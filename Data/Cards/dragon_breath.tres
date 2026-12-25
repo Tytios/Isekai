@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="g_GroundEffectResource"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/dragon_breath.png" id="r0"]
 [ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="r1"]
 [ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="r2"]
@@ -18,18 +19,23 @@ StatusCard = ExtResource("r3")
 Destination = 0
 Count = 2
 
+[sub_resource type="Resource" id="sol_1"]
+script = ExtResource("g_GroundEffectResource")
+Kind = 1
+Radius = 1
+
 [resource]
 script = ExtResource("r4")
 Illustration = ExtResource("r0")
 Id = "dragon_breath"
 Name = "Souffle du dragon"
-Description = "Le feu couvre 2 cases autour de la cible, jusqu’à 5 cases : {dmg} dégâts, et la cible brûle."
+Description = "Le feu couvre 2 cases autour de la cible, jusqu’à 5 cases : {dmg} dégâts, et la cible brûle. L'herbe s'embrase."
 Kind = 0
 Targeting = 0
 Cost = 7
 MinRange = 1
 MaxRange = 5
 RequiresLineOfSight = true
-Effects = [SubResource("s0"), SubResource("s1")]
+Effects = [SubResource("s0"), SubResource("s1"), SubResource("sol_1")]
 AnimationName = "Attack"
 Strike = 8

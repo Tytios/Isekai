@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="g_GroundEffectResource"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/spider_web.png" id="r0"]
 [ext_resource type="Resource" path="res://Data/Cards/status_web.tres" id="r1"]
 [ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="r2"]
@@ -11,12 +12,17 @@ StatusCard = ExtResource("r1")
 Destination = 0
 Count = 1
 
+[sub_resource type="Resource" id="sol_1"]
+script = ExtResource("g_GroundEffectResource")
+Kind = 3
+Radius = 1
+
 [resource]
 script = ExtResource("r3")
 Illustration = ExtResource("r0")
 Id = "spider_web"
 Name = "Toile"
-Description = "Impose le statut Toile, jusqu'à 4 cases."
+Description = "Impose le statut Toile, jusqu'à 4 cases. Tend des toiles au sol, autour."
 Kind = 0
 Family = ""
 Targeting = 0
@@ -26,7 +32,7 @@ MaxRange = 4
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false
-Effects = [SubResource("s0")]
+Effects = [SubResource("s0"), SubResource("sol_1")]
 CritBonus = 0
 AnimationName = "Attack"
 DelayedAnimationName = ""

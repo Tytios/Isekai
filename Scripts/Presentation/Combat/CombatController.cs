@@ -203,6 +203,7 @@ public partial class CombatController : Node
         _hud.CardDropped += OnCardDropped;
         _hud.EndTurnPressed += OnEndTurnPressed;
         _hud.FleePressed += OnFleePressed;
+        _hud.OrderPressed += OnOrderPressed;
         _hud.PlanSlotPressed += OnPlanSlotPressed;
         _hud.SetEndTurnText("VALIDER LE TOUR");
         CreateGhost();
@@ -331,6 +332,11 @@ public partial class CombatController : Node
                 Game.Instance.Audio.PlayUi(UiSound.Error);
             }
 
+            return true;
+        }
+
+        if (!_preparing && _plan is not null && HandleOrderKey(key.PhysicalKeycode))
+        {
             return true;
         }
 
@@ -646,6 +652,9 @@ public partial class CombatController : Node
             _ghost.Visible = false;
         }
 
+        HideFoeGhosts();
+        _pointing = false;
+        RefreshOrders();
         _hud.SetPlan(Array.Empty<CombatHud.PlanSlot>(), 0, visible: false);
         _hud.SetHint(string.Empty);
         _hud.LowerHand(true);
@@ -743,6 +752,7 @@ public partial class CombatController : Node
 
         Log.Info(LogCategory, $"À toi de jouer (t={Time.GetTicksMsec()} ms).");
         _hud.LowerHand(false);
+        DemoGround();
         // Nouveau tour : file vide, le fantôme part de la vraie position (§7.10).
         _plan = new TurnPlanner(_session, _hero);
         _awaitingPlayer = true;
@@ -877,6 +887,11 @@ public partial class CombatController : Node
             return;
         }
 
+        if (PointAt(cell))
+        {
+            return;
+        }
+
         Combatant? occupant = OccupantInView(cell);
 
         if (_selected is { } card)
@@ -955,6 +970,13 @@ public partial class CombatController : Node
     /// <summary>Clic droit / Échap : annule la carte choisie, sinon retire la dernière action.</summary>
     private void CancelSelection()
     {
+        if (_pointing)
+        {
+            _pointing = false;
+            RefreshPlayerUi();
+            return;
+        }
+
         if (_selected is not null)
         {
             _selected = null;
@@ -987,6 +1009,7 @@ public partial class CombatController : Node
         }
 
         UpdateGhost();
+        UpdateFoeGhosts();
         var slots = new List<CombatHud.PlanSlot>();
         int points = _hero.DecisionPoints;
         foreach (PlannedAction action in _plan.Actions)
@@ -1033,7 +1056,7 @@ public partial class CombatController : Node
     /// Aperçu exact d'une carte sur une cible, depuis l'état de fin de file : PV de la cible après
     /// le coup (parade comprise). <c>null</c> si la carte ne peut pas la viser.
     /// </summary>
-    private (int Hp, bool Dies)? PreviewCardOn(CardInstance card, Combatant projectedTarget)
+    private (int Hp, bool Dies, IReadOnlyList<CombatantPushedEvent> Pushes)? PreviewCardOn(CardInstance card, Combatant projectedTarget)
     {
         if (_plan is null)
         {
@@ -1043,13 +1066,15 @@ public partial class CombatController : Node
         CombatSession trial = _plan.Projected.CreatePreview();
         int actor = IndexIn(_plan.Projected, _plan.Ghost);
         int target = IndexIn(_plan.Projected, projectedTarget);
+        var pushes = new List<CombatantPushedEvent>();
+        using IDisposable watch = trial.Events.Subscribe<CombatantPushedEvent>(pushes.Add);
         if (!trial.TryPlayCard(trial.Combatants[actor], card, trial.Combatants[target]))
         {
             return null;
         }
 
         Combatant after = trial.Combatants[target];
-        return (after.Hp, !after.IsAlive);
+        return (after.Hp, !after.IsAlive, pushes);
     }
 
     private static int IndexIn(CombatSession session, Combatant combatant)
@@ -1082,9 +1107,10 @@ public partial class CombatController : Node
         RefreshHand(interactive: true);
         RefreshEnemies();
         RefreshPreviewLabels();
+        RefreshOrders();
         _hud.SetActions(canEndTurn: true, canFlee: !_plan.TurnEnds && view.ExitCells.Contains(ghost.Position));
 
-        var hints = new List<(HexCoord, Color)>();
+        var hints = new List<(HexCoord, Color)>(FireHints(view));
         // Les chemins déjà prévus restent tracés, plus vifs que les cases atteignables.
         foreach (PlannedMove move in _plan.Actions.OfType<PlannedMove>())
         {
@@ -1092,7 +1118,12 @@ public partial class CombatController : Node
         }
 
         string hint;
-        if (_selected is { } card)
+        if (_pointing)
+        {
+            hints.AddRange(view.EnemiesOf(ghost).Select(e => (e.Position, TargetColor)));
+            hint = "Désigne l'ennemi que tes alliés doivent abattre.   (clic droit : annuler)";
+        }
+        else if (_selected is { } card)
         {
             CardDefinition definition = card.Definition;
             foreach (HexCoord cell in view.Arena.Coords)
@@ -1115,6 +1146,11 @@ public partial class CombatController : Node
                 hint = result.Dies
                     ? $"{definition.Name} sur {target.Name} : PV {target.Hp} → 0   ·   VAINCU"
                     : $"{definition.Name} sur {target.Name} : PV {target.Hp} → {result.Hp}";
+                foreach (CombatantPushedEvent push in result.Pushes)
+                {
+                    hints.AddRange(push.Path.Select(c => (c, PushColor)));
+                    hint += $"   ·   {DescribePush(push)}";
+                }
             }
         }
         else
@@ -1138,7 +1174,9 @@ public partial class CombatController : Node
                     hints.AddRange(path.Select(c => (c, PathColor)));
                     int cost = view.MoveCost(ghost, steps);
                     string exit = view.ExitCells.Contains(cell) ? "   ·   case de fuite" : string.Empty;
-                    hint = $"Aller ici : {steps} case{(steps > 1 ? "s" : string.Empty)}   ·   {cost} PD{exit}";
+                    int burn = view.FireOnTheWay(ghost, cell);
+                    string fire = burn > 0 ? $"   ·   LE FEU : −{burn} PV" : string.Empty;
+                    hint = $"Aller ici : {steps} pas   ·   {cost} PD{fire}{exit}";
                 }
                 else if (view.ExitCells.Contains(cell))
                 {
@@ -1428,6 +1466,8 @@ public partial class CombatController : Node
         _hud.CardDropped -= OnCardDropped;
         _hud.EndTurnPressed -= OnEndTurnPressed;
         _hud.FleePressed -= OnFleePressed;
+        _hud.OrderPressed -= OnOrderPressed;
+        ForgetTerrain();
         _hud.PlanSlotPressed -= OnPlanSlotPressed;
         _hud.LowerHand(false);
         _ghost?.QueueFree();
@@ -1451,6 +1491,8 @@ public partial class CombatController : Node
     private void SubscribeToEvents()
     {
         void On<T>(Func<T, Task> animate) => _subscriptions.Add(_session.Events.Subscribe<T>(e => _pending.Enqueue(() => animate(e))));
+
+        SubscribeToTerrain(_subscriptions.Add);
 
         On<TurnStartedEvent>(e =>
         {
@@ -1733,6 +1775,7 @@ public partial class CombatController : Node
         => !_autoplay
             && decision.Kind == CombatDecisionKind.PlayCard
             && decision.Target == _hero
+            && _session.GuardOf(_hero, attacker) is null
             && attacker.Team != _hero.Team
             && decision.Card is { } card
             && card.Definition.Effects.Any(e => e is DamageEffect or AreaDamageEffect)

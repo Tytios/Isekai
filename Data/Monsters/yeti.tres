@@ -62,6 +62,7 @@ PluralName = "Yétis"
 Portrait = ExtResource("r8")
 Lore = "Les montagnards jurent qu’il n’existe pas. Ils le jurent très vite, en regardant derrière eux."
 Level = 15
+IsHeavy = true
 MaxHp = 112
 DecisionPoints = 11
 Deck = [ExtResource("r9"), ExtResource("r10")]

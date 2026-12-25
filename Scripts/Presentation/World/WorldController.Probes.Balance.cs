@@ -85,10 +85,10 @@ public partial class WorldController
             };
             var foes = pack.Select((p, i) => new Combatant(i + 1, p.Data.Name, p.Data.Id, Team.Monsters, p.Data.Level + p.Bonus, (int)(Veterans.ScaledHp(p.Data.MaxHp, p.Bonus) * p.Toughness), p.Data.DecisionPoints, starts[i], p.Data.Deck.Select(c => c.ToDefinition()).ToList(), random, p.Data.ToAiProfile() with { FleeHealthRatio = 0f })
             {
-                Power = power, Armor = p.Data.Armor, CritChance = p.Data.CritChance,
+                Power = power, Armor = p.Data.Armor, IsHeavy = p.Data.IsHeavy, IsFireproof = p.Data.IsFireproof, WalksWebs = p.Data.WalksWebs, CritChance = p.Data.CritChance,
             }).ToList();
             HexMap arena = CombatArenaGenerator.Generate(_map[_heroCell], new List<HexCell?>(), radius, radius, seed, starts.Prepend(heroStart).ToList()).Extract(HexCoord.Zero, radius);
-            var session = new CombatSession(arena, foes.Prepend(hero), Rules.ToRules(), random);
+            var session = new CombatSession(arena, foes.Prepend(hero), Rules.ToRules(), random) { Wind = (HexDirection)(seed % 6) };
             session.Start();
             for (int turn = 0; turn < 400 && !session.IsOver && session.Current is { } current; turn++)
             {

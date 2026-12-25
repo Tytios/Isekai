@@ -63,6 +63,7 @@ PluralName = "Ogres à deux têtes"
 Portrait = ExtResource("r9")
 Lore = "Deux têtes, deux avis, un seul gourdin. C’est quand elles tombent d’accord qu’il faut courir."
 Level = 22
+IsHeavy = true
 MaxHp = 215
 DecisionPoints = 11
 Deck = [ExtResource("r10"), ExtResource("r11")]

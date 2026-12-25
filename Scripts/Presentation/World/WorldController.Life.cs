@@ -563,7 +563,7 @@ public partial class WorldController
         foreach ((WorldMonster monster, HexCoord start) in monsters.Zip(starts))
         {
             monster.Busy = true;
-            var combatant = new Combatant(id++, monster.DisplayName, monster.Data.Id, team, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), monster.Data.ToAiProfile(), monster.Hp) { Armor = monster.Data.Armor, CritChance = monster.Data.CritChance };
+            var combatant = new Combatant(id++, monster.DisplayName, monster.Data.Id, team, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), monster.Data.ToAiProfile(), monster.Hp) { IsHeavy = monster.Data.IsHeavy, IsFireproof = monster.Data.IsFireproof, WalksWebs = monster.Data.WalksWebs, Armor = monster.Data.Armor, CritChance = monster.Data.CritChance };
             fighters.Add(new SkirmishFighter(monster.View, combatant, AttackAnimation(monster.Data.Deck), result =>
             {
                 monster.Busy = false;

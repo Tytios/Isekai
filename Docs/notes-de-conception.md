@@ -320,6 +320,16 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
 - **Fenêtre du sac** (touche I) : le héros en pied entouré de sa tenue, la ceinture dessous, le sac en icônes ; une case choisie montre son détail et ses actions.
 - **Épée usée** au départ (−1 dégât), l'épée d'entraînement (−2) reste à la formation, l'épée courte s'achète, l'épée d'acier (+1) se forge.
 
+### 7.14 Le terrain comme arme (25/12/2026, demandé par l'auteur, réalisé)
+
+- **Pousser** : certaines cartes font reculer la cible tout droit (coup de bouclier, balayage, coup de pied, charge à la hache, bois de l'arc ; ruade, ogre, géant, golem, dragon chez les monstres). Contre un arbre, un rocher, une souche ou le flanc d'une butte : choc. Contre un combattant : choc pour les deux, alliés compris. Du haut d'une butte : chute, par niveau. À l'eau : −2 PD au tour suivant. Les grosses bêtes (golem, ogre, dragon, ours…) ne reculent pas. Une parade parfaite annule le recul.
+- **Le feu** : l'herbe s'embrase sous la cible (boule de feu, crachats et souffles). Une case en feu brûle qui y entre et qui y commence son tour. À chaque tour de table, le feu avance d'une case dans le sens du vent, et saute aux arbres, souches et toiles voisins. Il dure 2 tours et ne reprend jamais sur la cendre : un incendie s'éteint toujours.
+- **Le givre** : gèle le sol et l'eau autour de la cible pendant 3 tours. L'eau gelée se traverse ; qui est poussé sur la glace glisse jusqu'au bout. La glace éteint le feu.
+- **Les toiles** : y entrer coûte 3 pas (sauf aux araignées), une poussée s'y arrête, et elles brûlent d'un rien.
+- **Dégâts** : 3 PV pour un choc ou une chute, 2 pour le feu, ou 8 % et 5 % des PV max si c'est plus : le décor compte encore contre les grosses bêtes. Ni armure, ni parade, ni moral. Réglages dans `Data/combat_rules.tres`.
+- **Aucun hasard, tout se lit d'avance** : silhouette orange là où finira l'ennemi repoussé, cases orange que le feu va gagner, PV exacts dans la file.
+- Sous terre, ni vent ni herbe : seuls le bois et les toiles brûlent.
+
 ## 8. Engagement, terrain de combat et fuite
 
 ### 8.1 Engagement et terrain (décidé)
@@ -386,6 +396,10 @@ Objectif : des monstres qui ne sont pas de simples sacs à PV qui foncent en lig
 - **Correction du 23/12/2026** : un monstre qui peut tuer le fait (coup préparé compris), mord avant de reculer, et ne bouge que si cela améliore sa position. Garder des PD vaut mieux que marcher pour rien.
 
 ### 9.0 Bestiaire (refait le 24/12/2026, demandé par l'auteur)
+
+**À trier (25/12/2026, décision de l'auteur)** : de *Solo Leveling*, on garde l'ambiance, pas les idées telles quelles. Les
+failles n'ont pas leur place ici : elles servent à faire entrer le merveilleux dans un monde ordinaire, et le nôtre est
+déjà magique. On fera des **donjons**, qui ont une place et une histoire dans le monde.
 
 Univers voisin de *Solo Leveling* : mêmes grandes familles et même échelle de puissance, de E à S (étude faite sur
 https://solo-leveling.fandom.com/wiki/Magic_Beasts). **Noms, silhouettes et textes sont à nous** : le jeu doit
@@ -480,6 +494,7 @@ Grandes lignes posées, détails à venir.
   - *Auberge* : 10 couronnes la nuit, PV et endurance au maximum (le feu de camp plafonne l'endurance).
   - Monnaie provisoire : la couronne (15 au départ). Les repaires vidés par le héros se repeuplent au bout de 4 minutes, pour que les chasses restent possibles.
   - *Ajouts du 14/12/2026* : le marchand vend rations (+25 endurance), potions (+15 PV), kits de campement, l'arc de chasse et le bouclier rond ; onglets *Habitants* (routines et dialogues, §11) et *Entraînement* (Souffle long : fatigue −25 % ; Réserve : garder 2 PD d'un tour à l'autre) ; la guilde permet d'engager un groupe d'aventuriers comme escorte (12 couronnes par membre, 10 minutes). Deux quêtes de plus : le Loup alpha (rang D) et le Limon venimeux.
+- **Ordres aux alliés (25/12/2026, demandé par l'auteur, réalisé)** : en composant son tour, le héros donne une consigne gratuite, valable jusqu'à la suivante. *Protégez-moi* (F1) : ils restent près de lui, et celui qui est à côté prend un coup à sa place, une fois par tour. *Tous sur lui* (F2) : la même cible pour tous. *Reculez* (F3) : ils s'écartent sans quitter le combat. Ils jouent toujours eux-mêmes, on ne les pilote pas.
 - Questions à traiter plus tard : comment les PNJ d'un groupe combattent-ils à nos côtés (alliés contrôlés par l'IA dans le combat au tour par tour) ? Les groupes partagent-ils le butin ? Peut-on recruter durablement des PNJ ?
 
 ### 10.1 Métiers, marchands et récolte (23/12/2026, demandé par l'auteur)
@@ -747,6 +762,8 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 - **Multijoueur à deux (§12), première version** : l'hôte fait tourner le monde, l'invité y amène son héros et sa progression (ENet, port UDP 24680 ; bouton « À deux » du menu). L'invité se joint aux combats de l'hôte à 2 dalles ou moins (joué par l'IA) ; ses propres rencontres sont résolues d'un coup. **Reste à faire** : combat au tour par tour avec deux humains (sablier partagé, §12), passage par les sockets réseau de Steam (invitations entre amis), sauvegarde du monde côté hôte seulement.
 
 ## 13. Questions ouvertes
+
+- **Idées de combat (25/12/2026)** : blesser une partie du corps d'une grosse bête (proposé : choisir la partie au moment de viser avec la carte ; à valider). Donjons (oui, à concevoir). Graver ses cartes avec les noyaux des monstres (à décider). Pièges et préparation de la chasse : **refusé**.
 
 - Pendant qu'un joueur est en combat, le monde continue-t-il de tourner pour l'autre joueur (oui a priori) ? Le joueur en combat est-il visible et vulnérable sur la carte ?
 - Le monde est-il généré de façon procédurale, fait à la main, ou un mélange ?

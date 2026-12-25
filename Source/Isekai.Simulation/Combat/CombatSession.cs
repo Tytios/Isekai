@@ -27,7 +27,7 @@ namespace Isekai.Simulation.Combat;
 /// l'initiative (celui qui a repéré l'autre, §8.1).
 /// </para>
 /// </remarks>
-public sealed class CombatSession
+public sealed partial class CombatSession
 {
     private readonly List<Combatant> _combatants;
     private readonly HashSet<HexCoord> _exitCells;
@@ -177,6 +177,9 @@ public sealed class CombatSession
             Outcome = Outcome,
             WinningTeam = WinningTeam,
             IsPreview = true,
+            Ground = Ground.Clone(),
+            Wind = Wind,
+            GrassBurns = GrassBurns,
         };
     }
 
@@ -289,7 +292,7 @@ public sealed class CombatSession
 
     /// <summary>PD que recevrait le combattant si son tour commençait maintenant (moral et réserve compris).</summary>
     public int ExpectedDecisionPoints(Combatant combatant)
-        => Math.Max(1, combatant.BaseDecisionPoints + (int)MathF.Round(combatant.BaseDecisionPoints * MoraleOf(combatant))) + combatant.CarriedDecisionPoints;
+        => Math.Max(1, combatant.BaseDecisionPoints + (int)MathF.Round(combatant.BaseDecisionPoints * MoraleOf(combatant)) + combatant.CarriedDecisionPoints - combatant.LostDecisionPoints);
 
     /// <summary>Case occupée par un autre combattant encore sur le terrain ?</summary>
     public bool IsOccupied(HexCoord cell, Combatant? except = null)
@@ -297,11 +300,11 @@ public sealed class CombatSession
 
     /// <summary>Cases atteignables ce tour, avec leur nombre de pas.</summary>
     public Dictionary<HexCoord, int> ReachableCells(Combatant combatant)
-        => HexPathfinder.Reachable(Arena, combatant.Position, MaxSteps(combatant), c => IsOccupied(c, combatant));
+        => CellsWithin(combatant, MaxSteps(combatant));
 
     /// <summary>Chemin vers la case, en contournant les autres combattants (<c>null</c> si impossible).</summary>
     public List<HexCoord>? PathTo(Combatant combatant, HexCoord destination)
-        => HexPathfinder.FindPath(Arena, combatant.Position, destination, c => IsOccupied(c, combatant));
+        => HexPathfinder.FindPath(Arena, combatant.Position, destination, TravelOf(combatant));
 
     // ───────────────────────────── Actions ─────────────────────────────
 
@@ -313,7 +316,8 @@ public sealed class CombatSession
             return false;
         }
 
-        int cost = MoveCost(combatant, path.Count);
+        int steps = StepsOf(combatant, path);
+        int cost = MoveCost(combatant, steps);
         if (cost > combatant.DecisionPoints)
         {
             return false;
@@ -322,11 +326,35 @@ public sealed class CombatSession
         // Un enchaînement dont on n'a pas joué le QTE est perdu dès l'action suivante.
         combatant.PendingCombo = null;
         combatant.DecisionPoints -= cost;
-        combatant.FreeSteps += cost * StepsPerDecisionPoint(combatant) - path.Count;
-        combatant.Position = destination;
+        combatant.FreeSteps += cost * StepsPerDecisionPoint(combatant) - steps;
+        WalkThrough(combatant, path, cost);
+        return true;
+    }
+
+    /// <summary>
+    /// Suit un chemin déjà payé. Le feu mord à chaque case qui brûle : on peut tomber en route.
+    /// </summary>
+    private void WalkThrough(Combatant combatant, List<HexCoord> path, int cost)
+    {
+        int bite = FireDamage(combatant);
+        int burns = 0;
+        for (int i = 0; i < path.Count; i++)
+        {
+            burns += Burns(combatant, path[i]) ? 1 : 0;
+            if (burns * bite >= combatant.Hp)
+            {
+                path = path.GetRange(0, i + 1);
+                break;
+            }
+        }
+
+        combatant.Position = path[^1];
         combatant.StepsMoved += path.Count;
         Events.Publish(new CombatantMovedEvent(combatant, path, cost));
-        return true;
+        for (int i = 0; i < burns; i++)
+        {
+            Harm(combatant, TerrainHarm.Fire, bite);
+        }
     }
 
     /// <summary>Joue une carte de la main sur <paramref name="target"/> (ignoré pour une carte sans cible).</summary>
@@ -356,6 +384,15 @@ public sealed class CombatSession
             target = null;
         }
 
+        // « Protège-moi » : un allié à côté du héros prend le coup à sa place, une fois par tour.
+        if (target is not null && definition.Kind == CardKind.Attack && GuardOf(target, combatant) is { } guard)
+        {
+            guard.GuardedRound = Round;
+            Events.Publish(new AllyGuardedEvent(guard, target));
+            target = guard;
+        }
+
+        _unmoved = null;
         combatant.PendingCombo = null;
         combatant.DecisionPoints -= cost;
         combatant.SpendMana(definition.ManaCost);
@@ -566,6 +603,20 @@ public sealed class CombatSession
             Events.Publish(new FleeFailedEvent(target));
         }
 
+        _unmoved = defense == DefenseOutcome.Perfect ? target : _unmoved;
+        AfterWound(target);
+
+        // Parade parfaite : le défenseur riposte aussitôt (sa réaction est déjà consommée,
+        // la riposte ne peut donc pas être parée à son tour).
+        if (defense == DefenseOutcome.Perfect && target.IsActive && source.IsActive && Rules.PerfectCounterDamage > 0)
+        {
+            DealDamage(target, source, Rules.PerfectCounterDamage);
+        }
+    }
+
+    /// <summary>Après une perte de PV : il vacille s'il est très blessé, ou il tombe.</summary>
+    private void AfterWound(Combatant target)
+    {
         if (target.IsAlive && !target.IsShaken && target.Hp <= target.MaxHp * Rules.LowHealthRatio)
         {
             target.IsShaken = true;
@@ -575,13 +626,6 @@ public sealed class CombatSession
         if (!target.IsAlive)
         {
             Kill(target);
-        }
-
-        // Parade parfaite : le défenseur riposte aussitôt (sa réaction est déjà consommée,
-        // la riposte ne peut donc pas être parée à son tour).
-        if (defense == DefenseOutcome.Perfect && target.IsActive && source.IsActive && Rules.PerfectCounterDamage > 0)
-        {
-            DealDamage(target, source, Rules.PerfectCounterDamage);
         }
     }
 
@@ -634,11 +678,10 @@ public sealed class CombatSession
         List<HexCoord> path = ChargePath(source.Position, target);
         if (path.Count > 0)
         {
-            source.Position = path[^1];
-            Events.Publish(new CombatantMovedEvent(source, path, 0));
+            WalkThrough(source, path, 0);
         }
 
-        return source.Position.DistanceTo(target.Position) <= 1;
+        return source.IsActive && source.Position.DistanceTo(target.Position) <= 1;
     }
 
     /// <summary>Cases que parcourrait une charge depuis <paramref name="from"/> (sans la case de départ).</summary>
@@ -647,7 +690,7 @@ public sealed class CombatSession
         var path = new List<HexCoord>();
         foreach (HexCoord cell in HexCoord.Line(from, target.Position).Skip(1))
         {
-            if (cell == target.Position || !Arena.IsWalkable(cell) || IsOccupied(cell))
+            if (cell == target.Position || !CanStand(cell) || IsOccupied(cell))
             {
                 break;
             }
@@ -683,6 +726,10 @@ public sealed class CombatSession
             if (_currentIndex == 0)
             {
                 Round++;
+                if (Round > 1)
+                {
+                    AgeGround();
+                }
             }
 
             Combatant next = _combatants[_currentIndex];
@@ -712,6 +759,11 @@ public sealed class CombatSession
 
         ResolvePreparedStrike(combatant);
         ApplyStatusDamage(combatant);
+        if (Burns(combatant, combatant.Position))
+        {
+            Harm(combatant, TerrainHarm.Fire, FireDamage(combatant));
+        }
+
         if (IsOver || !combatant.IsActive)
         {
             return false;
@@ -720,6 +772,7 @@ public sealed class CombatSession
         combatant.Cards.RefillHand(Rules.HandSize, _random);
         combatant.DecisionPoints = ExpectedDecisionPoints(combatant);
         combatant.CarriedDecisionPoints = 0;
+        combatant.LostDecisionPoints = 0;
         return true;
     }
 

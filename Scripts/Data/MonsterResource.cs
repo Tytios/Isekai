@@ -54,6 +54,18 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.Range, "0,60")]
     public int CritChance { get; set; }
 
+    /// <summary>Trop lourd ou trop bien planté pour qu'on le repousse.</summary>
+    [Export]
+    public bool IsHeavy { get; set; }
+
+    /// <summary>Le feu au sol ne lui fait rien.</summary>
+    [Export]
+    public bool IsFireproof { get; set; }
+
+    /// <summary>Marche sur les toiles sans s'y prendre.</summary>
+    [Export]
+    public bool WalksWebs { get; set; }
+
     [Export]
     public Godot.Collections.Array<CardResource> Deck { get; set; } = new();
 

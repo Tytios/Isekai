@@ -60,6 +60,7 @@ PluralName = "Ours de glace"
 Portrait = ExtResource("r7")
 Lore = "La glace lui pousse dans le dos comme la mousse sur les pierres. Il dort dix mois. Tu tombes toujours sur les deux autres."
 Level = 14
+IsHeavy = true
 MaxHp = 104
 DecisionPoints = 11
 Deck = [ExtResource("r8"), ExtResource("r9"), ExtResource("r10")]

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="g_GroundEffectResource"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/shaman_ember.png" id="r0"]
 [ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r1"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r2"]
@@ -8,12 +9,17 @@
 script = ExtResource("r1")
 Amount = 4
 
+[sub_resource type="Resource" id="sol_1"]
+script = ExtResource("g_GroundEffectResource")
+Kind = 1
+Radius = 0
+
 [resource]
 script = ExtResource("r2")
 Illustration = ExtResource("r0")
 Id = "shaman_ember"
 Name = "Feu follet"
-Description = "{dmg} dégâts jusqu'à 4 cases."
+Description = "{dmg} dégâts jusqu'à 4 cases. L'herbe sous elle prend feu."
 Kind = 0
 Family = ""
 Targeting = 0
@@ -23,7 +29,7 @@ MaxRange = 4
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false
-Effects = [SubResource("s0")]
+Effects = [SubResource("s0"), SubResource("sol_1")]
 CritBonus = 0
 AnimationName = "Ranged_Magic_Shoot"
 DelayedAnimationName = ""

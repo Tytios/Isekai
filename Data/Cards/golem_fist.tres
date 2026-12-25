@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="g_PushEffectResource"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/golem_fist.png" id="r0"]
 [ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r1"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r2"]
@@ -8,12 +9,16 @@
 script = ExtResource("r1")
 Amount = 7
 
+[sub_resource type="Resource" id="sol_1"]
+script = ExtResource("g_PushEffectResource")
+Distance = 1
+
 [resource]
 script = ExtResource("r2")
 Illustration = ExtResource("r0")
 Id = "golem_fist"
 Name = "Poing de pierre"
-Description = "{dmg} dégâts au contact."
+Description = "{dmg} dégâts au contact. Repousse de {push} case."
 Kind = 0
 Family = ""
 Targeting = 0
@@ -23,7 +28,7 @@ MaxRange = 1
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false
-Effects = [SubResource("s0")]
+Effects = [SubResource("s0"), SubResource("sol_1")]
 CritBonus = 0
 AnimationName = "Melee_Unarmed_Attack_Punch_A"
 DelayedAnimationName = ""

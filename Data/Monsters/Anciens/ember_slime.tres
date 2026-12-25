@@ -37,6 +37,7 @@ Id = "ember_slime"
 Name = "Limon de braise"
 Portrait = ExtResource("r4")
 Level = 4
+IsFireproof = true
 MaxHp = 22
 DecisionPoints = 10
 Deck = [ExtResource("r5"), ExtResource("r6")]

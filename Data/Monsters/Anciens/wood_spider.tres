@@ -38,6 +38,7 @@ Id = "wood_spider"
 Name = "Araignée des bois"
 Portrait = ExtResource("r4")
 Level = 3
+WalksWebs = true
 MaxHp = 15
 DecisionPoints = 10
 Deck = [ExtResource("r5"), ExtResource("r6")]

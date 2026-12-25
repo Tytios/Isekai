@@ -59,6 +59,11 @@ public sealed class Combatant
         Cards = new CardPiles(source.Cards);
         IsFleeing = source.IsFleeing;
         IsLeader = source.IsLeader;
+        IsHeavy = source.IsHeavy;
+        IsFireproof = source.IsFireproof;
+        WalksWebs = source.WalksWebs;
+        LostDecisionPoints = source.LostDecisionPoints;
+        GuardedRound = source.GuardedRound;
         MoraleShift = source.MoraleShift;
         IsShaken = source.IsShaken;
         Ai = source.Ai;
@@ -174,6 +179,21 @@ public sealed class Combatant
 
     /// <summary>Chef de meute : sa chute fait s.effondrer le moral de ses alliés (§9).</summary>
     public bool IsLeader { get; init; }
+
+    /// <summary>Trop lourd ou trop bien planté pour être repoussé (golem, ogre, dragon…).</summary>
+    public bool IsHeavy { get; init; }
+
+    /// <summary>Le feu au sol ne lui fait rien.</summary>
+    public bool IsFireproof { get; init; }
+
+    /// <summary>Marche sur les toiles sans s'y prendre (araignées).</summary>
+    public bool WalksWebs { get; init; }
+
+    /// <summary>PD qui manqueront à son prochain tour (tombé à l'eau).</summary>
+    public int LostDecisionPoints { get; internal set; }
+
+    /// <summary>Dernier tour où il s'est interposé pour le héros (0 : jamais).</summary>
+    public int GuardedRound { get; internal set; }
 
     /// <summary>Variation du moral pendant ce combat (alliés tombés, blessures, victimes), §7.9.</summary>
     public float MoraleShift { get; internal set; }
