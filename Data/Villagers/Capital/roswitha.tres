@@ -46,15 +46,21 @@ Place = "drill"
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("schedule_script")
-FromHour = 20
+FromHour = 19
 Activity = "relit les rapports"
 Place = "barracks"
 
 [sub_resource type="Resource" id="s6"]
 script = ExtResource("schedule_script")
+FromHour = 21
+Activity = "pose enfin l’épée"
+Place = "home"
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("schedule_script")
 FromHour = 23
 Activity = "dort, une oreille ouverte"
-Place = "home"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
@@ -84,6 +90,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="home_l1"]
+script = ExtResource("line_script")
+Text = "Repos. … C’est à moi que je parle."
+Place = "home"
+
+[sub_resource type="Resource" id="home_l2"]
+script = ExtResource("line_script")
+Text = "Hermeline négocie jusqu’au prix du silence. Le soir, je paie volontiers."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "roswitha"
@@ -94,5 +110,5 @@ ServiceTab = 4
 Post = ""
 Home = "home_market"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("home_l1"), SubResource("home_l2")]

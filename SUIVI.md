@@ -6,7 +6,7 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| 🔴 | **Capitale** : entrer dans les maisons, comme dans les hameaux | |
+| 🔴 | **Version à installer** : la refaire, celle de `builds/` date d’avant les maisons | |
 
 ## Ce qui t'attend
 
@@ -15,14 +15,14 @@
 | ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` à ton ami et l'essayer entre deux ordinateurs | 25/12 |
 | ⏸️ | **Maison familiale** : lit gratuit de 20 h à 5 h, soupe jusqu’à la moitié des PV, à confirmer | 25/12 |
 | ⏸️ | **Cinématique** : te reconnecter à trismega, refaire les images avec toi, confirmer leur licence | 24/12 |
-| ⏸️ | **Noms à valider** : capitale, zones, villages, habitants | 25/12 |
+| ⏸️ | **Noms à valider** : capitale, zones, villages, habitants, et qui vit avec qui | 25/12 |
 | ⏸️ | **Titre du jeu** : « Isekai » n'est qu'un nom de code | 10/12 |
 
 ## Fait
 
 | | Quoi | Quand |
 |---|---|---|
-| ✅ | **Hameaux** : entrer dans les 9 maisons, habitants chez eux ou au lit ; chez toi, un lit et de la soupe | 25/12 |
+| ✅ | **Maisons** : on entre dans 9 maisons des hameaux et 11 logis de la capitale ; chez toi, un lit et de la soupe | 25/12 |
 | ✅ | **Version à installer** (un zip à donner), **teaser** de 49 s, gravures retirées de l'introduction | 25/12 |
 | ✅ | **Partie en ligne** : inviter un ami par Steam depuis sa partie, le rejoindre depuis l'accueil | 25/12 |
 | ✅ | **Partie en ligne** : on vient avec son personnage dans le monde de son ami ; contrats, monstres et hameau à deux | 25/12 |

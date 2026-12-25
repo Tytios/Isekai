@@ -22,9 +22,21 @@ LabelHeight = 2.2
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("schedule_script")
-FromHour = 0
+FromHour = 5
 Activity = "garde la porte"
 Place = "gate_west"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("schedule_script")
+FromHour = 19
+Activity = "ôte ses bottes"
+Place = "home"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("schedule_script")
+FromHour = 21
+Activity = "dort"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
@@ -54,6 +66,16 @@ MinRank = 0
 MaxRank = 99
 When = 1
 
+[sub_resource type="Resource" id="home_l1"]
+script = ExtResource("line_script")
+Text = "Nom, métier, raison de la vi… Pardon. L’habitude. Entre."
+Place = "home"
+
+[sub_resource type="Resource" id="home_l2"]
+script = ExtResource("line_script")
+Text = "Sibylle prend la nuit. Elle dit que les gens mentent moins bien dans le noir."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "anselin"
@@ -64,5 +86,5 @@ ServiceTab = 0
 Post = ""
 Home = "home_south"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("home_l1"), SubResource("home_l2")]

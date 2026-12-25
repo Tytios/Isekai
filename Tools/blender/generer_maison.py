@@ -1,7 +1,7 @@
 """Intérieurs des maisons des hameaux (notes de conception §11.1) : une coque en morceaux et ce qui la meuble.
 
 1 unité = 1 m, Z en haut, +Y = le fond (−Z dans Godot), la porte est en −Y. Trois familles :
-  - la coque (`croisee_*`, `mine_*`) : sol et quatre murs séparés, tous à leur place autour de l'origine. Le jeu
+  - la coque (`croisee_*`, `mine_*`, `ville_*`, `manoir_*`) : sol et quatre murs séparés, tous à leur place autour de l'origine. Le jeu
     cache les murs qui sont entre la caméra et le héros : on regarde la pièce comme une maison de poupée ;
   - au sol : dos au mur en Y = 0, l'objet avance vers −Y (les tables et tapis sont centrés) ;
   - au mur (`wall_*`) : dos en Y = 0, l'objet avance vers −Y, son milieu est à l'origine.
@@ -27,11 +27,15 @@ DOOR = 0.55  # demi-largeur du passage
 decor.PALETTE.update({
     "chaux": ((0.430, 0.385, 0.310), 1.0), "moellon": ((0.190, 0.180, 0.172), 1.0), "moellon_b": ((0.165, 0.158, 0.156), 1.0), "moellon_c": ((0.215, 0.202, 0.188), 1.0),
     "laine_rouge": ((0.200, 0.040, 0.036), 1.0), "drap": ((0.500, 0.460, 0.380), 1.0), "fiole": ((0.050, 0.300, 0.700), 0.2), "craie": ((0.620, 0.600, 0.540), 1.0),
-    "cuir": ((0.120, 0.062, 0.034), 0.8), "lingot": ((0.330, 0.170, 0.080), 0.4), "poudre": ((0.045, 0.045, 0.050), 1.0),
+    "enduit_ville": ((0.300, 0.315, 0.330), 1.0), "tenture": ((0.075, 0.110, 0.190), 1.0), "lambris": ((0.098, 0.060, 0.040), 0.8), "marbre": ((0.400, 0.390, 0.370), 0.5), "marbre_sombre": ((0.085, 0.092, 0.115), 0.5),
+    "peau_peinte": ((0.420, 0.260, 0.170), 1.0), "cuir": ((0.120, 0.062, 0.034), 0.8), "lingot": ((0.330, 0.170, 0.080), 0.4), "poudre": ((0.045, 0.045, 0.050), 1.0),
 })
 STYLES = {
     "croisee": dict(wall="chaux", floors=("plancher", "plancher_b", "plancher_c"), stone=False),
     "mine": dict(wall="moellon", floors=("pierre", "pierre_sombre"), stone=True),
+    # La capitale : des murs lambrissés, enduits de gris bleu ; au quartier haut, des tentures et un damier.
+    "ville": dict(wall="enduit_ville", floors=("plancher_b", "bois", "plancher_c"), stone=False, panel="lambris"),
+    "manoir": dict(wall="tenture", floors=("marbre", "marbre_sombre"), stone=False, panel="colombage", checker=True),
 }
 
 
@@ -53,6 +57,12 @@ def floor(style):
                 end = X if X - end < 0.7 else end
                 box(b, x + 0.02, y0 + 0.02, -0.08, end - 0.02, y1 - 0.02, rng.uniform(-0.004, 0.006), rng.choice(("moellon", "moellon_b", "moellon_c")))
                 x = end
+    elif s.get("checker"):
+        side = 0.76
+        for i in range(10):
+            for k in range(8):
+                x0, y0 = -X + i * side, -Y + k * 0.75
+                box(b, x0 + .008, y0 + .008, -0.08, x0 + side - .008, y0 + .742, 0.0, s["floors"][(i + k) % 2])
     else:
         width = 0.5
         for i in range(int(2 * Y / width)):
@@ -99,6 +109,21 @@ def wall(style, side):
             if hole and hole[0] - w / 2 - .16 < cx < hole[1] + w / 2 + .16 and hole[2] - h - .2 < cz < hole[3] + .25:
                 continue
             box(part, cx - w / 2, -0.035, cz, cx + w / 2, 0.02, cz + h, rng.choice(("moellon_b", "moellon_c")))
+    elif s.get("panel"):
+        # Lambris à mi-hauteur, panneau par panneau, et deux poteaux d'angle.
+        for x in (-long + 0.07, long - 0.07):
+            box(part, x - .07, -0.05, 0.12, x + .07, 0.02, H - .16, "colombage")
+        spans = ((-long, -DOOR - .12), (DOOR + .12, long)) if side == "south" else ((-long, long),)
+        for x0, x1 in spans:
+            box(part, x0, -0.045, 0.12, x1, 0.02, 0.24, "colombage")
+            box(part, x0, -0.065, 0.84, x1, 0.02, 0.92, "colombage")
+            box(part, x0, -0.015, 0.24, x1, 0.02, 0.84, "colombage")
+            count = max(1, round((x1 - x0) / .62))
+            step = (x1 - x0) / count
+            for i in range(count):
+                left, right = x0 + i * step, x0 + (i + 1) * step
+                box(part, left + .012, -0.025, 0.24, right - .012, 0.0, .84, s["panel"])
+                box(part, left + .10, -0.040, 0.34, right - .10, 0.0, .74, s["panel"])
     else:
         # Pans de bois : poteaux, sablière basse et haute, une écharpe.
         for x in (-long + 0.09, -long * 0.42, long * 0.52, long - 0.09):
@@ -314,7 +339,155 @@ def desk(kind):
         for k in (.03, .20):
             cylinder(b, .50, -.36, z + k, z + k + .025, .128, "metal", segments=10)
         cylinder(b, .50, -.36, z + .26, z + .27, .09, "poudre", segments=10)
+    elif kind == "lamps":
+        # Les lampes de Mathurin, en convalescence.
+        for x, y, h in ((-.52, -.34, .26), (-.20, -.46, .20), (.10, -.26, .24), (.48, -.42, .28)):
+            cylinder(b, x, y, z, z + .03, .075, "metal", segments=6)
+            cylinder(b, x, y, z + .03, z + h - .05, .055, "lueur" if x > .4 else "verre_ambre", segments=6)
+            cylinder(b, x, y, z + h - .05, z + h, .075, "metal", segments=6, top_radius=.02)
+        cylinder(b, .30, -.60, z, z + .012, .06, "toile_creme", segments=8)
+    elif kind == "remedies":
+        cylinder(b, -.42, -.40, z, z + .14, .08, "pierre", segments=8, top_radius=.12)
+        tavern.rod(b, (-.42, -.40, z + .10), (-.32, -.30, z + .30), .018, "os", r1=.024, sides=6)
+        for x, mat in ((-.08, "tuile_toit_b"), (.12, "volet"), (.32, "tuile_toit_b"), (.52, "volet")):
+            cylinder(b, x, -.22, z, z + .15, .07, mat, segments=8, top_radius=.06)
+            cylinder(b, x, -.22, z + .15, z + .18, .065, "toile_creme", segments=8)
+        for k in range(3):
+            box(b, .06 + k * .17, -.60, z, .18 + k * .17, -.48, z + .05, "toile_creme")
+    elif kind == "scales":
+        # La balance d'Hermeline : elle penche toujours du même côté.
+        cylinder(b, 0, -.36, z, z + .03, .10, "or", segments=8)
+        tavern.rod(b, (0, -.36, z), (0, -.36, z + .42), .014, "or", sides=6)
+        tavern.rod(b, (-.26, -.36, z + .36), (.26, -.36, z + .44), .011, "or", sides=6)
+        for x, top in ((-.26, .36), (.26, .44)):
+            for d in (-.07, .07):
+                tavern.rod(b, (x, -.36, z + top), (x + d, -.36, z + top - .20), .004, "metal", sides=4)
+            cylinder(b, x, -.36, z + top - .225, z + top - .20, .05, "or", segments=8, top_radius=.10)
+        for k in range(4):
+            cylinder(b, .54, -.24, z + k * .016, z + k * .016 + .013, .035, "or", segments=8)
+        box(b, -.66, -.60, z, -.40, -.36, z + .03, "papier")
+    elif kind == "carving":
+        # Des copeaux, un rabot, et un berceau d'enfant pas encore fini.
+        box(b, -.60, -.52, z, -.24, -.40, z + .09, "plancher_c")
+        box(b, -.46, -.50, z + .09, -.40, -.42, z + .17, "colombage")
+        for x, y in ((-.10, -.60), (.02, -.50), (-.18, -.24), (.10, -.62)):
+            cylinder(b, x, y, z, z + .03, .035, "coupe", segments=5, top_radius=.02)
+        box(b, .14, -.46, z + .06, .62, -.20, z + .09, "coupe")
+        for x0, x1, y0, y1, top in ((.14, .17, -.46, -.20, .34), (.59, .62, -.46, -.20, .24), (.14, .62, -.46, -.435, .20)):
+            box(b, x0, y0, z + .06, x1, y1, z + top, "coupe")
+        for x in (.20, .54):
+            box(b, x, -.50, z, x + .03, -.16, z + .06, "bois")
     return b.finish("desk")
+
+
+def loom():
+    """Métier à tisser d'Odile, une étoffe bleue à moitié faite."""
+    b = Builder()
+    for x in (-.72, .64):
+        box(b, x, -.86, 0, x + .08, -.76, 1.20, "bois")
+        box(b, x, -.14, 0, x + .08, -.04, 1.62, "bois")
+        box(b, x, -.76, .34, x + .08, -.14, .42, "bois")
+    for y, z in ((-.81, .92), (-.09, 1.52), (-.09, .50)):
+        tavern.rod(b, (-.70, y, z), (.70, y, z), .045, "colombage", sides=7)
+    part = [(-.80, .965), (-.44, 1.22), (-.40, 1.25), (-.07, 1.55)]
+    for (y0, z0), (y1, z1), mat in ((part[0], part[1], "laine_bleue"), (part[2], part[3], "toile_creme")):
+        verts = [b.bm.verts.new((x, y, z + d)) for y, z in ((y0, z0), (y1, z1)) for x in (-.52, .52) for d in (0, .012)]
+        b.solid(verts, [(0, 2, 6, 4), (1, 5, 7, 3), (0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6)], lambda k, m=mat: m)
+    box(b, -.60, -.46, 1.14, .60, -.40, 1.36, "plancher_c")
+    box(b, -.50, -1.30, .38, .50, -1.04, .43, "bois")
+    for x in (-.44, .38):
+        box(b, x, -1.28, 0, x + .06, -1.06, .38, "colombage")
+    return b.finish("loom")
+
+
+def anvil():
+    b = Builder()
+    cylinder(b, 0, -.42, 0, .46, .26, "tronc", segments=9, top_radius=.24)
+    box(b, -.14, -.52, .46, .14, -.32, .56, "metal")
+    box(b, -.09, -.48, .56, .09, -.36, .68, "metal")
+    box(b, -.24, -.53, .68, .20, -.31, .82, "metal")
+    tavern.rod(b, (.20, -.42, .76), (.42, -.42, .79), .07, "metal", r1=.012, sides=7)
+    tavern.rod(b, (-.16, -.46, .85), (.16, -.36, .85), .016, "bois", sides=6)
+    box(b, -.22, -.53, .82, -.12, -.41, .90, "metal")
+    return b.finish("anvil")
+
+
+def saddle():
+    """Une selle posée sur son chevalet."""
+    b = Builder()
+    for x in (-.36, .30):
+        tavern.rod(b, (x, -.62, 0), (x, -.34, .72), .035, "bois", sides=6)
+        tavern.rod(b, (x, -.06, 0), (x, -.34, .72), .035, "bois", sides=6)
+    tavern.rod(b, (-.46, -.34, .74), (.42, -.34, .74), .05, "colombage", sides=7)
+    prism(b, [Vector((-.34, y, z)) for y, z in ((-.62, .52), (-.58, .52), (-.42, .82), (-.26, .82), (-.10, .52), (-.06, .52), (-.24, .90), (-.44, .90))], Vector((.62, 0, 0)), "cuir")
+    box(b, -.34, -.42, .88, -.24, -.26, 1.02, "cuir")
+    box(b, .20, -.44, .88, .28, -.24, 1.06, "cuir")
+    return b.finish("saddle")
+
+
+def canes():
+    b = Builder()
+    cylinder(b, 0, -.24, 0, .50, .15, "cuivre", segments=9, top_radius=.17)
+    for k, mat in enumerate(("bois", "colombage", "os", "plancher_c", "poudre")):
+        a = k * 1.25
+        x, y = math.cos(a), math.sin(a)
+        tavern.rod(b, (x * .05, -.24 + y * .05, .06), (x * .13, -.24 + y * .13, .92), .014, mat, sides=6)
+        cylinder(b, x * .13, -.24 + y * .13, .91, .97, .028, "or" if k % 2 else "etain", segments=6)
+    return b.finish("canes")
+
+
+def laundry():
+    """La corde à linge de Radegonde, tendue d'un poteau à l'autre."""
+    b = Builder()
+    for x0, x1 in ((-1.0, -.35), (-.35, .35), (.35, 1.0)):
+        tavern.rod(b, (x0, -.10, .10 if x0 < -.9 else .02), (x1, -.10, .10 if x1 > .9 else .02), .010, "filet", sides=4)
+    for x, w, h, mat in ((-.70, .24, .62, "drap"), (-.28, .13, .40, "laine_rouge"), (.06, .15, .52, "toile_creme"), (.40, .11, .30, "laine_verte"), (.74, .20, .66, "drap")):
+        box(b, x - w, -.115, .03 - h, x + w, -.090, .055, mat)
+        for d in (-w + .04, w - .06):
+            box(b, x + d, -.13, .02, x + d + .02, -.075, .09, "bois")
+    return b.finish("wall_laundry")
+
+
+def vane():
+    """Une girouette qui manque sûrement à quelqu'un."""
+    b = Builder()
+    tavern.rod(b, (0, -.05, -.48), (0, -.05, .10), .014, "metal", sides=6)
+    tavern.rod(b, (-.42, -.05, -.12), (.42, -.05, -.12), .012, "metal", sides=6)
+    prism(b, [Vector((.42, -.06, -.20)), Vector((.56, -.06, -.12)), Vector((.42, -.06, -.04))], Vector((0, .02, 0)), "metal")
+    # Le coq : quelques grands aplats.
+    prism(b, [Vector((x, -.065, z)) for x, z in ((-.22, .22), (-.10, .08), (.08, .06), (.20, .18), (.21, .32), (.06, .30), (-.10, .32))], Vector((0, .03, 0)), "or")
+    prism(b, [Vector((x, -.062, z)) for x, z in ((-.23, .20), (-.10, .32), (-.14, .50), (-.27, .58), (-.38, .50), (-.42, .34))], Vector((0, .024, 0)), "cuivre")
+    prism(b, [Vector((x, -.062, z)) for x, z in ((.06, .30), (.21, .30), (.23, .46), (.16, .53), (.08, .48))], Vector((0, .024, 0)), "or")
+    prism(b, [Vector((x, -.060, z)) for x, z in ((.08, .50), (.19, .51), (.20, .60), (.14, .57), (.10, .63))], Vector((0, .02, 0)), "toile_rouge")
+    prism(b, [Vector((x, -.060, z)) for x, z in ((.22, .45), (.31, .41), (.22, .38))], Vector((0, .02, 0)), "colombage")
+    # Deux pitons la tiennent au mur.
+    for z in (-.40, -.02):
+        box(b, -.05, -.065, z, .05, 0, z + .05, "bois")
+    return b.finish("wall_vane")
+
+
+def hammers():
+    b = Builder()
+    box(b, -.66, -.03, .24, .66, 0, .34, "colombage")
+    for k, (x, long, w, mat) in enumerate(((-.52, .62, .07, "bois"), (-.26, .54, .055, "plancher_c"), (.0, .70, .09, "bois"), (.26, .46, .045, "coupe"), (.52, .58, .065, "bois"))):
+        tavern.rod(b, (x, -.075, .36 - long), (x, -.075, .36), .014 + w * .08, mat, sides=6)
+        box(b, x - w * 1.3, -.075 - w * .6, .33, x + w * 1.3, -.075 + w * .5, .33 + w * 1.3, "metal")
+        box(b, x - .02, -.07, .27, x + .02, 0, .31, "cuivre")
+    return b.finish("wall_hammers")
+
+
+def portrait():
+    """Un ancêtre de Léopold, ou Léopold lui-même : une silhouette de profil, un grand chapeau."""
+    b = Builder()
+    box(b, -.52, -.05, -.66, .52, 0, .66, "or")
+    box(b, -.43, -.062, -.57, .43, -.05, .57, "marbre_sombre")
+    shape = lambda pts, y, mat: prism(b, [Vector((x, y, z)) for x, z in pts], Vector((0, .010, 0)), mat)
+    shape(((-.34, -.57), (.32, -.57), (.24, -.22), (.10, -.10), (-.14, -.10), (-.28, -.24)), -.074, "toile_rouge")
+    shape(((-.10, -.16), (.08, -.16), (.10, -.02), (.18, .04), (.13, .10), (.12, .24), (-.12, .24), (-.14, .02)), -.084, "peau_peinte")
+    shape(((-.30, .22), (.32, .22), (.26, .28), (-.26, .28)), -.094, "colombage")
+    shape(((-.15, .28), (.15, .28), (.10, .46), (-.12, .44)), -.094, "colombage")
+    shape(((-.14, .30), (-.10, .28), (-.34, .52), (-.40, .44)), -.104, "laine_ocre")
+    return b.finish("wall_portrait")
 
 
 def rug(mat, trim):
@@ -417,8 +590,9 @@ MODELS = {
     "bed_stash": lambda: bed("laine_ocre", stash=True), "bed_double": lambda: bed("laine_rouge", wide=True),
     "table": lambda: hall.square_table(4, .48, (1, 3)), "table_alone": lambda: hall.square_table(6, .42, (0,)),
     "rug_blue": lambda: rug("laine_bleue", "laine_ocre"), "rug_red": lambda: rug("tapis", "laine_ocre"), "rug_green": lambda: rug("laine_verte", "toile_creme"),
-    **{f"desk_{kind}": (lambda kind=kind: desk(kind)) for kind in ("ledger", "vials", "map", "reports", "fuses")},
+    **{f"desk_{kind}": (lambda kind=kind: desk(kind)) for kind in ("ledger", "vials", "map", "reports", "fuses", "lamps", "remedies", "scales", "carving")},
     **{f"wall_{kind}": (lambda kind=kind: chart(kind)) for kind in ("map", "tally", "sky")}, "wall_papers": papers,
+    "loom": loom, "anvil": anvil, "saddle": saddle, "canes": canes, "wall_laundry": laundry, "wall_vane": vane, "wall_hammers": hammers, "wall_portrait": portrait,
 }
 
 

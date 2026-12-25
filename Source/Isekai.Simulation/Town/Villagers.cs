@@ -91,7 +91,7 @@ public static class Dialogue
 {
     /// <summary>
     /// Choisit une réplique parmi celles dont les conditions sont remplies. Les répliques les plus
-    /// précises (liées à une quête, puis à un lieu) passent avant les répliques générales.
+    /// précises (liées à une quête, puis à un lieu, puis à la nuit) passent avant les répliques générales.
     /// </summary>
     public static DialogueLine? Pick(IReadOnlyList<DialogueLine> lines, DialogueContext context, IRandom random)
     {
@@ -113,5 +113,5 @@ public static class Dialogue
             && (line.QuestId.Length == 0 || context.ActiveQuests.Contains(line.QuestId))
             && (line.Night is null || line.Night == context.IsNight);
 
-    private static int Specificity(DialogueLine line) => (line.QuestId.Length > 0 ? 2 : 0) + (line.Place.Length > 0 || line.Night is not null ? 1 : 0);
+    private static int Specificity(DialogueLine line) => (line.QuestId.Length > 0 ? 4 : 0) + (line.Place.Length > 0 ? 2 : 0) + (line.Night is not null ? 1 : 0);
 }

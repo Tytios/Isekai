@@ -40,9 +40,15 @@ Place = "forge_yard"
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("schedule_script")
-FromHour = 21
-Activity = "dort"
+FromHour = 19
+Activity = "finit ses clous"
 Place = "home"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("schedule_script")
+FromHour = 22
+Activity = "dort"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
@@ -58,6 +64,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="home_l1"]
+script = ExtResource("line_script")
+Text = "Attention où tu mets les pieds. Non, vraiment. Il y en a quatre cents par terre."
+Place = "home"
+
+[sub_resource type="Resource" id="home_l2"]
+script = ExtResource("line_script")
+Text = "Une maison, c’est du bois, des gens, et des clous. On remercie toujours les deux premiers."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "jehanne"
@@ -68,5 +84,5 @@ ServiceTab = 0
 Post = ""
 Home = "home_3"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
-Lines = [SubResource("l1"), SubResource("l2")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("home_l1"), SubResource("home_l2")]

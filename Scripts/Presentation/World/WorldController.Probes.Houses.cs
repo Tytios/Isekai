@@ -64,6 +64,11 @@ public partial class WorldController
         LeaveRoom();
         Probe(!Indoors && _heroView.GlobalPosition.DistanceTo(door) < 1.5f, $"{name} : on ne ressort pas devant la porte");
 
+        // Quand les uns dorment le jour et les autres la nuit, il faut encore une heure pour leur rendre visite.
+        int visits = Enumerable.Range(6, 18).Count(h => people.Select(v => Routine.Current(v.Schedule, h + 0.5)?.Place).ToList() is var at
+            && at.Contains(Routine.Home) && Routine.MayEnter(at, IsOwnHouse(house)));
+        Probe(visits > 0, $"{name} : jamais quelqu'un d'éveillé à qui rendre visite");
+
         foreach (Villager one in people)
         {
             foreach ((string place, bool lying) in new[] { (Routine.Home, false), (Routine.Bed, true) })

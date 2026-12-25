@@ -40,9 +40,15 @@ Place = "tower"
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("schedule_script")
-FromHour = 23
-Activity = "veille, tout en haut"
+FromHour = 20
+Activity = "veille parmi ses livres"
 Place = "home"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("schedule_script")
+FromHour = 2
+Activity = "dort, un œil sur les fioles"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
@@ -65,6 +71,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="home_l1"]
+script = ExtResource("line_script")
+Text = "Ne touche à rien. Si tu as déjà touché, dis-moi quoi, et recule lentement."
+Place = "home"
+
+[sub_resource type="Resource" id="home_l2"]
+script = ExtResource("line_script")
+Text = "On imagine un escalier interminable. Je dors au rez-de-chaussée. La sagesse, c’est aussi les genoux."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "theodora"
@@ -73,7 +89,7 @@ Role = "Maîtresse de la tour"
 ServiceLabel = "PARLER DE MAGIE"
 ServiceTab = 4
 Post = ""
-Home = "home_castle"
+Home = "home_tower"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("home_l1"), SubResource("home_l2")]

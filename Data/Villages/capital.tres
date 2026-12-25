@@ -71,6 +71,17 @@
 [ext_resource type="Resource" path="res://Data/Villagers/Capital/garance.tres" id="v_garance"]
 [ext_resource type="Resource" path="res://Data/Villagers/Capital/mathurin.tres" id="v_mathurin"]
 [ext_resource type="Resource" path="res://Data/Villagers/Capital/radegonde.tres" id="v_radegonde"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseLamps.tscn" id="house_lamps"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseGarance.tscn" id="house_garance"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseJehanne.tscn" id="house_jehanne"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseWeavers.tscn" id="house_weavers"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseGuards.tscn" id="house_guards"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseMill.tscn" id="house_mill"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseFerrand.tscn" id="house_ferrand"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseCarpenter.tscn" id="house_carpenter"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseLeopold.tscn" id="house_leopold"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseMarket.tscn" id="house_market"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseTower.tscn" id="house_tower"]
 
 [resource]
 script = ExtResource("script")
@@ -107,6 +118,7 @@ Trainings = [ExtResource("t_long_breath"), ExtResource("t_reserve")]
 Counter = ExtResource("counter")
 Tavern = ExtResource("tavern")
 Villagers = [ExtResource("v_anselin"), ExtResource("v_sibylle"), ExtResource("v_roswitha"), ExtResource("v_evrard"), ExtResource("v_ludmilla"), ExtResource("v_gontran"), ExtResource("v_aurore"), ExtResource("v_bertille"), ExtResource("v_ansgar"), ExtResource("v_melisande"), ExtResource("v_baudouin"), ExtResource("v_capucine"), ExtResource("v_philibert"), ExtResource("v_hermeline"), ExtResource("v_isidore"), ExtResource("v_odile"), ExtResource("v_ferrand"), ExtResource("v_jehanne"), ExtResource("v_barnabe"), ExtResource("v_segolene"), ExtResource("v_wilfrid"), ExtResource("v_theodora"), ExtResource("v_aliette"), ExtResource("v_leopold"), ExtResource("v_garance"), ExtResource("v_mathurin"), ExtResource("v_radegonde")]
+Houses = [ExtResource("house_lamps"), ExtResource("house_garance"), ExtResource("house_jehanne"), ExtResource("house_weavers"), ExtResource("house_guards"), ExtResource("house_mill"), ExtResource("house_ferrand"), ExtResource("house_carpenter"), ExtResource("house_leopold"), ExtResource("house_market"), ExtResource("house_tower")]
 Reserve = {
 "salt": 24.0,
 "iron_ore": 20.0,

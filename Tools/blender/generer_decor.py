@@ -281,7 +281,7 @@ def finish_surface(obj, path):
     elif kind == "hall":
         atelier.chisel(obj, bevel=.012, longest=1.3, reach=.7, floor=.45, ground=name.startswith(("hall_table", "hall_bar", "hall_desk")))
     elif kind == "house":
-        atelier.chisel(obj, bevel=.007, longest=.9, reach=.4, floor=.5, ground=not name.startswith(("wall_", "croisee_", "mine_")))
+        atelier.chisel(obj, bevel=.007, longest=.9, reach=.4, floor=.5, ground=not name.startswith(("wall_", "croisee_", "mine_", "ville_", "manoir_")))
     elif kind in ("gestures", "gather"):
         atelier.chisel(obj, bevel=.0012, longest=9, reach=.04, floor=.5, ground=False)
     else:

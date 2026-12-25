@@ -28,15 +28,21 @@ Place = "stall_c"
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("schedule_script")
-FromHour = 19
+FromHour = 17
 Activity = "rentre par les ruelles"
 Place = "west_street"
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("schedule_script")
-FromHour = 21
-Activity = "dort"
+FromHour = 18
+Activity = "tisse pour elle"
 Place = "home"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("schedule_script")
+FromHour = 22
+Activity = "dort"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
@@ -52,6 +58,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="home_l1"]
+script = ExtResource("line_script")
+Text = "Le bleu des bannières m’a pris vingt ans. Celui-là, sur le métier, il est pour moi. Il n’est pas à vendre, et je ne sais pas encore ce que c’est."
+Place = "home"
+
+[sub_resource type="Resource" id="home_l2"]
+script = ExtResource("line_script")
+Text = "Radegonde lave mes étoffes avant que je les teigne. Et après. Et parfois pendant, quand elle s’ennuie."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "odile"
@@ -62,5 +78,5 @@ ServiceTab = 0
 Post = ""
 Home = "home_west"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
-Lines = [SubResource("l1"), SubResource("l2")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("home_l1"), SubResource("home_l2")]

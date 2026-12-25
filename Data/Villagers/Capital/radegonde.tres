@@ -40,9 +40,15 @@ Place = "market"
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("schedule_script")
-FromHour = 21
-Activity = "dort"
+FromHour = 19
+Activity = "cherche une chaussette"
 Place = "home"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("schedule_script")
+FromHour = 22
+Activity = "dort"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
@@ -58,6 +64,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="home_l1"]
+script = ExtResource("line_script")
+Text = "Je lave pour neuf cents personnes, et chez moi il manque une chaussette. Il y a une leçon, mais elle ne me plaît pas."
+Place = "home"
+
+[sub_resource type="Resource" id="home_l2"]
+script = ExtResource("line_script")
+Text = "Assieds-toi. Pas sur le drap. C’est un drap important."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "radegonde"
@@ -68,5 +84,5 @@ ServiceTab = 0
 Post = ""
 Home = "home_west"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
-Lines = [SubResource("l1"), SubResource("l2")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("home_l1"), SubResource("home_l2")]

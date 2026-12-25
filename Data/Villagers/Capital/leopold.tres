@@ -34,15 +34,21 @@ Place = "bench"
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("schedule_script")
-FromHour = 17
+FromHour = 15
 Activity = "promène sa canne"
 Place = "manor"
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("schedule_script")
-FromHour = 20
-Activity = "dort"
+FromHour = 18
+Activity = "reçoit, si l’on insiste"
 Place = "home"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("schedule_script")
+FromHour = 21
+Activity = "dort"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
@@ -58,6 +64,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="home_l1"]
+script = ExtResource("line_script")
+Text = "Le château me loge deux gardes au salon. On me vole mes biscuits, avec énormément de discipline."
+Place = "home"
+
+[sub_resource type="Resource" id="home_l2"]
+script = ExtResource("line_script")
+Text = "Essuie tes pieds. Ce damier a vu trois rois, et aucun n’a essuyé les siens."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "leopold"
@@ -68,5 +84,5 @@ ServiceTab = 0
 Post = ""
 Home = "home_castle"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
-Lines = [SubResource("l1"), SubResource("l2")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("home_l1"), SubResource("home_l2")]

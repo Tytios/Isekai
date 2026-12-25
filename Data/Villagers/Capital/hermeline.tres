@@ -34,9 +34,15 @@ Place = "tavern"
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("schedule_script")
+FromHour = 21
+Activity = "recompte sa caisse"
+Place = "home"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("schedule_script")
 FromHour = 23
 Activity = "dort"
-Place = "home"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
@@ -59,6 +65,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="home_l1"]
+script = ExtResource("line_script")
+Text = "Ici, rien n’est à vendre. … Enfin. Montre-moi du doigt, on verra."
+Place = "home"
+
+[sub_resource type="Resource" id="home_l2"]
+script = ExtResource("line_script")
+Text = "J’ai pris une capitaine de la garde pour colocataire. On ne m’a jamais cambriolée. C’est un placement."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "hermeline"
@@ -69,5 +85,5 @@ ServiceTab = 1
 Post = ""
 Home = "home_market"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("home_l1"), SubResource("home_l2")]

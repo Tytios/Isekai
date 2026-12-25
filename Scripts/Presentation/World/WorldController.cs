@@ -1030,6 +1030,10 @@ public partial class WorldController : Node3D
                 string[] where = houseArg["--house=".Length..].Split('=', 2);
                 Town.HouseView? house = Houses.FirstOrDefault(h => h.Place == where[0]);
                 ArriveIn(house);
+                // On vient pour une image : personne ne nous met dehors, même la nuit.
+                _wornOutWelcomeAt = double.MaxValue;
+                Villagers.ForEach(PutInPlace);
+                RefreshVillagersVisibility();
                 StandIn(house, where.Length > 1 ? "=" + where[1] : string.Empty);
             }).CallDeferred();
         }

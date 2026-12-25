@@ -36,6 +36,17 @@ public class VillagerTests
     }
 
     [Fact]
+    public void Dialogue_AtHome_PrefersHomeLines_EvenAtNight()
+    {
+        var lines = new[] { new DialogueLine("partout"), new DialogueLine("de nuit", Night: true), new DialogueLine("chez soi", Place: Routine.Home) };
+        for (int seed = 0; seed < 20; seed++)
+        {
+            Assert.Equal("chez soi", Dialogue.Pick(lines, new DialogueContext(0, Routine.Home, new HashSet<string>(), IsNight: true), new SeededRandom(seed))!.Text);
+            Assert.Equal("de nuit", Dialogue.Pick(lines, new DialogueContext(0, "square", new HashSet<string>(), IsNight: true), new SeededRandom(seed))!.Text);
+        }
+    }
+
+    [Fact]
     public void House_IsOpen_UnlessSomeoneSleeps_AndAlwaysToItsOwnHero()
     {
         Assert.True(Routine.IsHome("home") && Routine.IsHome("bed") && !Routine.IsHome("tavern") && !Routine.IsHome(null));

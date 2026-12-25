@@ -1481,7 +1481,76 @@ position = Vector3(11.02, 0, 15.37)
 [node name="HeroStart" type="Marker3D" parent="."]
 position = Vector3(0.00, 0, 70.00)
 
+[node name="home_tower" type="Marker3D" parent="Places"]
+position = Vector3(18.50, 0, -31.90)
+
 [node name="Interactions" type="Node3D" parent="."]
+
+[node name="home_1" type="Marker3D" parent="Interactions"]
+position = Vector3(-33.82, 0, 18.37)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Isidore et Mathurin"
+metadata/model = "Buildings/House15"
+
+[node name="home_2" type="Marker3D" parent="Interactions"]
+position = Vector3(-26.03, 0, 40.92)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Garance"
+metadata/model = "Buildings/House19"
+
+[node name="home_3" type="Marker3D" parent="Interactions"]
+position = Vector3(33.91, 0, 41.05)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Jehanne"
+metadata/model = "Buildings/House22"
+
+[node name="home_west" type="Marker3D" parent="Interactions"]
+position = Vector3(-64.16, 0, 4.46)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Odile et Radegonde"
+metadata/model = "Buildings/House10"
+
+[node name="home_south" type="Marker3D" parent="Interactions"]
+position = Vector3(-25.43, 0, 61.51)
+metadata/kind = "Enter"
+metadata/prompt = "entrer dans la maison de la porte"
+metadata/model = "Buildings/House39"
+
+[node name="home_mill" type="Marker3D" parent="Interactions"]
+position = Vector3(-45.81, 0, -4.46)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Aliette et Gontran"
+metadata/model = "Buildings/House8"
+
+[node name="home_trades" type="Marker3D" parent="Interactions"]
+position = Vector3(47.41, 0, 35.65)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Ferrand"
+metadata/model = "Buildings/House35"
+
+[node name="home_east" type="Marker3D" parent="Interactions"]
+position = Vector3(57.78, 0, -23.31)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Barnabé et Ségolène"
+metadata/model = "Buildings/House30"
+
+[node name="home_castle" type="Marker3D" parent="Interactions"]
+position = Vector3(-33.53, 0, -39.43)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Léopold"
+metadata/model = "Buildings/House13"
+
+[node name="home_market" type="Marker3D" parent="Interactions"]
+position = Vector3(-10.13, 0, 16.79)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez Hermeline et Roswitha"
+metadata/model = "Buildings/House2"
+
+[node name="home_tower" type="Marker3D" parent="Interactions"]
+position = Vector3(18.50, 0, -33.10)
+metadata/kind = "Enter"
+metadata/prompt = "entrer dans la tour de Théodora"
+metadata/model = "Buildings/ArcaneTower"
 
 [node name="StableDoor" type="Marker3D" parent="Interactions"]
 position = Vector3(-4.40, 0, 69.40)

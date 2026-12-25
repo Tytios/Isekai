@@ -723,13 +723,16 @@ Les lieux habités ne sont plus une simple interface : on y entre et on s'y prom
   - Modèles : bâtiments low poly générés par `Tools/blender/generer_decor.py` (en attendant ceux de l'auteur).
   - **Révision du 23/12/2026** : le hameau fait partie du monde, sans changement de scène ni masquage ; on y entre et on en sort en marchant. Allée centrale pavée et dégagée, étals le long de l'allée, maisons en rues serrées.
   - Intérieurs : le hall de la guilde (§10.5), et la taverne du village, qui sert d'auberge (§10.5.1). La guilde a son propre bâtiment, en pierre, à son emblème.
-  - **Les maisons** (25/12/2026) : on entre dans les neuf maisons habitées des deux hameaux. Une scène par maison
+  - **Les maisons** (25/12/2026) : on entre dans les neuf maisons habitées des deux hameaux, et dans onze logis de la capitale. Une scène par maison
     (`Scenes/Town/Houses/`, vue `HouseView`), listée dans la ressource du village ; la `Home` d'un habitant est la porte de la sienne.
     - Une seule pièce, regardée comme une maison de poupée : pas de plafond, et les murs côté caméra s'effacent.
     - Chacune est meublée selon celui qui y vit, avec deux objets à regarder de près.
     - Emploi du temps : `home`, il est chez lui et on peut lui parler ; `bed`, il dort dans son lit.
     - Le jour, rien n'est fermé à clé, même en l'absence des gens. La nuit, on frappe pour rien, et un visiteur attardé est prié de partir.
-    - Modèles : `Tools/blender/generer_maison.py`. Pas encore : les maisons de la capitale.
+    - Modèles : `Tools/blender/generer_maison.py`. La coque change selon le lieu : pans de bois, pierre, lambris, ou damier au quartier haut.
+    - En ville, certains travaillent la nuit (gardes, allumeur de lampes) et dorment le jour. Un contrôle vérifie que chaque maison
+      a tout de même une heure où l'on peut y rendre visite à quelqu'un d'éveillé. Les gardes se relaient donc : une seule personne à certaines heures.
+    - Les autres façades de la capitale restent fermées, le château aussi.
   - À deux, on se voit dans le hameau, le hall et la taverne ; pendant qu'un joueur visite, les monstres continuent de vivre autour de l'autre (25/12/2026).
 
 ### 11.2 Combegrise, village de mineurs (24/12/2026, demandé par l'auteur, réalisé ; nom provisoire)

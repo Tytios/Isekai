@@ -22,33 +22,51 @@ LabelHeight = 2.2
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("schedule_script")
-FromHour = 6
+FromHour = 16
 Activity = "surveille la grand-place"
 Place = "square"
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("schedule_script")
-FromHour = 12
+FromHour = 19
 Activity = "longe les entrepôts"
 Place = "warehouse"
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("schedule_script")
-FromHour = 15
-Activity = "surveille la grand-place"
-Place = "square"
-
-[sub_resource type="Resource" id="s4"]
-script = ExtResource("schedule_script")
 FromHour = 21
 Activity = "fait sa ronde de nuit"
 Place = "west_corner"
 
-[sub_resource type="Resource" id="s5"]
+[sub_resource type="Resource" id="s4"]
 script = ExtResource("schedule_script")
 FromHour = 1
 Activity = "fait sa ronde de nuit"
 Place = "mill_street"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("schedule_script")
+FromHour = 5
+Activity = "surveille la grand-place"
+Place = "square"
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("schedule_script")
+FromHour = 7
+Activity = "se déchausse"
+Place = "home"
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("schedule_script")
+FromHour = 8
+Activity = "dort"
+Place = "bed"
+
+[sub_resource type="Resource" id="s8"]
+script = ExtResource("schedule_script")
+FromHour = 14
+Activity = "cherche ses bottes"
+Place = "home"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
@@ -71,6 +89,16 @@ MinRank = 0
 MaxRank = 99
 When = 1
 
+[sub_resource type="Resource" id="home_l1"]
+script = ExtResource("line_script")
+Text = "Mes bottes sentent la lavande. Je n’ai jamais rien demandé, et je n’ai jamais rien dit."
+Place = "home"
+
+[sub_resource type="Resource" id="home_l2"]
+script = ExtResource("line_script")
+Text = "Neuf cents pavés entre la place et ici. Je les fais en silence. Eux, non."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "gontran"
@@ -81,5 +109,5 @@ ServiceTab = 0
 Post = ""
 Home = "home_mill"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7"), SubResource("s8")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("home_l1"), SubResource("home_l2")]

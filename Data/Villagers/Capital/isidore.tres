@@ -34,9 +34,15 @@ Place = "well"
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("schedule_script")
-FromHour = 22
-Activity = "dort"
+FromHour = 21
+Activity = "retourne ses pommes une à une"
 Place = "home"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("schedule_script")
+FromHour = 23
+Activity = "dort"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
@@ -52,6 +58,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="home_l1"]
+script = ExtResource("line_script")
+Text = "Mathurin se couche quand je me lève. En douze ans, on a dîné ensemble quatre fois. On s’entend très bien."
+Place = "home"
+
+[sub_resource type="Resource" id="home_l2"]
+script = ExtResource("line_script")
+Text = "Prends une pomme. Pas celle-là. Celle-là, je lui parle encore."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "isidore"
@@ -62,5 +78,5 @@ ServiceTab = 0
 Post = ""
 Home = "home_1"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
-Lines = [SubResource("l1"), SubResource("l2")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("home_l1"), SubResource("home_l2")]

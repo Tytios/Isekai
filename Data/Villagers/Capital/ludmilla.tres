@@ -22,9 +22,21 @@ LabelHeight = 2.2
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("schedule_script")
-FromHour = 0
+FromHour = 18
 Activity = "garde le château"
 Place = "castle_east"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("schedule_script")
+FromHour = 8
+Activity = "dort"
+Place = "bed"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("schedule_script")
+FromHour = 15
+Activity = "aiguise en silence"
+Place = "home"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
@@ -47,6 +59,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="home_l1"]
+script = ExtResource("line_script")
+Text = "J’ai demandé la garde de nuit. La lumière du donjon s’allume toujours à la même heure. Je préfère être là."
+Place = "home"
+
+[sub_resource type="Resource" id="home_l2"]
+script = ExtResource("line_script")
+Text = "Léopold croit que c’est Evrard, pour les biscuits. Laisse-le croire."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "ludmilla"
@@ -57,5 +79,5 @@ ServiceTab = 0
 Post = ""
 Home = "home_castle"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("home_l1"), SubResource("home_l2")]

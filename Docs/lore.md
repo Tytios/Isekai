@@ -148,6 +148,10 @@ famille. Il se referme sur la dernière phrase.
 - **Fait, à confirmer** : la maison familiale. Le lit du héros y est gratuit, mais seulement le soir (20 h à 5 h) ; la soupe
   d'Ysane remet debout (la moitié des PV). L'auberge reste utile à toute heure et pour ses repas.
 - **[P]** Marthe et Elwen partagent une maison, faute de place : à confirmer. Corvin, Odric et le maire ont chacun la leur.
+- **[P]** À la capitale : Isidore et Mathurin partagent une chambre, l'un le jour, l'autre la nuit. Odile vit avec Radegonde, Aliette
+  avec Gontran, Hermeline avec Roswitha. Barnabé et Ségolène sont en couple et attendent un enfant ; Barnabé ne le sait pas encore.
+  La mère de Garance travaille la nuit aux cuisines du château. Léopold loge de force deux gardes royaux, Evrard et Ludmilla.
+  Théodora habite le bas de sa tour ; elle garde dans une fiole un éclat du sixième cristal.
 ## 9. Questions pour l'auteur
 
 1. **Que veut le Témoin ?** Trois pistes :

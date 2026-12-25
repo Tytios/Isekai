@@ -1,0 +1,183 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Presentation/Town/HouseView.cs" id="view"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/mine_floor.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/mine_north.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/mine_east.glb" id="m2"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/mine_south.glb" id="m3"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/mine_west.glb" id="m4"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/chimney.glb" id="m5"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/wall_sky.glb" id="m6"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_tapestry_wave.glb" id="m7"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/rug_blue.glb" id="m8"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/table_alone.glb" id="m9"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/bed_blue.glb" id="m10"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/bookcase.glb" id="m11"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/desk_vials.glb" id="m12"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/desk_reports.glb" id="m13"]
+
+[sub_resource type="Environment" id="air"]
+background_mode = 1
+background_color = Color(0.012, 0.014, 0.024, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.47, 0.36, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 4
+tonemap_exposure = 1.25
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 0.9
+ssao_intensity = 2.2
+ssil_enabled = true
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.02
+glow_hdr_threshold = 1.0
+
+[node name="HouseTower" type="Node3D"]
+script = ExtResource("view")
+Air = SubResource("air")
+HalfSize = Vector2(3.8, 3)
+Place = "home_tower"
+Title = "LA TOUR DE THÉODORA"
+Asleep = "Tu frappes. Au-dessus de la porte, une petite lumière bleue s’ouvre, te regarde, et se referme."
+
+[node name="Shell" type="Node3D" parent="."]
+
+[node name="Floor" parent="Shell" instance=ExtResource("m0")]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="North" type="Node3D" parent="Shell"]
+
+[node name="Wall" parent="Shell/North" instance=ExtResource("m1")]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="East" type="Node3D" parent="Shell"]
+
+[node name="Wall" parent="Shell/East" instance=ExtResource("m2")]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="South" type="Node3D" parent="Shell"]
+
+[node name="Wall" parent="Shell/South" instance=ExtResource("m3")]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="West" type="Node3D" parent="Shell"]
+
+[node name="Wall" parent="Shell/West" instance=ExtResource("m4")]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Chimney" parent="Shell/East" groups=["obstacle"] instance=ExtResource("m5")]
+position = Vector3(3.8, 0, 0)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Sky" parent="Shell/South" instance=ExtResource("m6")]
+position = Vector3(1.55, 1.8, 2.94)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Sky2" parent="Shell/West" instance=ExtResource("m7")]
+position = Vector3(-3.74, 1.7, -1.55)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Hearth" type="Node3D" parent="."]
+position = Vector3(3.38, 0.1, 0)
+metadata/size = 0.55
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Rug" parent="Furniture" instance=ExtResource("m8")]
+position = Vector3(0.4, 0, -0.1)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Table" parent="Furniture" groups=["obstacle"] instance=ExtResource("m9")]
+position = Vector3(0.4, 0.015, -0.1)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Bed" parent="Furniture" groups=["obstacle"] instance=ExtResource("m10")]
+position = Vector3(-3, 0, -2.94)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Bookcase" parent="Shell/North" groups=["obstacle"] instance=ExtResource("m11")]
+position = Vector3(-1.2, 0, -2.94)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Bookcase2" parent="Shell/North" groups=["obstacle"] instance=ExtResource("m11")]
+position = Vector3(2.85, 0, -2.94)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Desk" parent="Furniture" groups=["obstacle"] instance=ExtResource("m12")]
+position = Vector3(-2.4, 0, 2.94)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Papers" parent="Furniture" groups=["obstacle"] instance=ExtResource("m13")]
+position = Vector3(2.4, 0, 2.94)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Hearth" type="OmniLight3D" parent="Lights"]
+position = Vector3(2.75, 0.85, 0)
+light_color = Color(1, 0.48, 0.18, 1)
+light_energy = 4.2
+shadow_enabled = true
+omni_range = 8.0
+omni_attenuation = 1.2
+metadata/flicker = 0.22
+
+[node name="Table" type="OmniLight3D" parent="Lights"]
+position = Vector3(0.4, 1.55, -0.1)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 2.0
+omni_range = 5.0
+omni_attenuation = 1.2
+metadata/flicker = 0.08
+
+[node name="Room" type="OmniLight3D" parent="Lights"]
+position = Vector3(-0.6, 2.5, 0.9)
+light_color = Color(1, 0.82, 0.62, 1)
+light_energy = 1.5
+omni_range = 7.0
+omni_attenuation = 1.2
+metadata/flicker = 0.0
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="door" type="Marker3D" parent="Places"]
+position = Vector3(0, 0, 2.5)
+
+[node name="hero" type="Marker3D" parent="Places"]
+position = Vector3(0, 0, 1.9)
+
+[node name="home_1" type="Marker3D" parent="Places"]
+position = Vector3(-2.4, 0, 1.75)
+metadata/yaw = 0.0
+
+[node name="bed_1" type="Marker3D" parent="Places"]
+position = Vector3(-3, 0, -1.07)
+metadata/yaw = 0.0
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="Door" type="Marker3D" parent="Interactions"]
+position = Vector3(0, 0, 2.6)
+metadata/kind = "Leave"
+metadata/prompt = "sortir"
+
+[node name="Books" type="Marker3D" parent="Interactions"]
+position = Vector3(-1.2, 0, -1.9)
+metadata/kind = "Look"
+metadata/prompt = "regarder les livres"
+metadata/model = "Shell/North/Bookcase"
+metadata/text = "Rangés par ordre de dégâts. Il y a un vide sur la dernière étagère, et la trace d’une brûlure exactement de cette taille."
+
+[node name="Vials" type="Marker3D" parent="Interactions"]
+position = Vector3(-2.2, 0, 1.8)
+metadata/kind = "Look"
+metadata/prompt = "regarder les fioles"
+metadata/model = "Furniture/Desk"
+metadata/text = "Un éclat de cristal flotte dans l’une d’elles. Sur l’étiquette : « Le sixième. Ne rien dire. »"

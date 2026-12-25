@@ -34,9 +34,15 @@ Place = "ramparts"
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("schedule_script")
-FromHour = 21
-Activity = "dort"
+FromHour = 20
+Activity = "finit un ouvrage"
 Place = "home"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("schedule_script")
+FromHour = 22
+Activity = "dort"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
@@ -52,6 +58,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="home_l1"]
+script = ExtResource("line_script")
+Text = "Le berceau ? Une commande. … D’accord. On n’a encore rien dit à personne. Barnabé le compterait déjà."
+Place = "home"
+
+[sub_resource type="Resource" id="home_l2"]
+script = ExtResource("line_script")
+Text = "La cuillère, c’est moi. J’avais besoin d’un gabarit pour les patins. Ne lui dis pas tout de suite."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "segolene"
@@ -62,5 +78,5 @@ ServiceTab = 0
 Post = ""
 Home = "home_east"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
-Lines = [SubResource("l1"), SubResource("l2")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("home_l1"), SubResource("home_l2")]

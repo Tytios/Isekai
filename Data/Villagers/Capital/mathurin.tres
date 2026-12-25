@@ -24,27 +24,33 @@ LabelHeight = 2.2
 script = ExtResource("schedule_script")
 FromHour = 6
 Activity = "dort enfin"
-Place = "home"
+Place = "bed"
 
 [sub_resource type="Resource" id="s2"]
+script = ExtResource("schedule_script")
+FromHour = 13
+Activity = "soigne ses lampes"
+Place = "home"
+
+[sub_resource type="Resource" id="s3"]
 script = ExtResource("schedule_script")
 FromHour = 15
 Activity = "vérifie ses mèches"
 Place = "south_street"
 
-[sub_resource type="Resource" id="s3"]
+[sub_resource type="Resource" id="s4"]
 script = ExtResource("schedule_script")
 FromHour = 18
 Activity = "allume la grand-place"
 Place = "square"
 
-[sub_resource type="Resource" id="s4"]
+[sub_resource type="Resource" id="s5"]
 script = ExtResource("schedule_script")
 FromHour = 21
 Activity = "allume les ruelles d’en bas"
 Place = "west_corner"
 
-[sub_resource type="Resource" id="s5"]
+[sub_resource type="Resource" id="s6"]
 script = ExtResource("schedule_script")
 FromHour = 2
 Activity = "éteint ce qui dépasse"
@@ -64,6 +70,16 @@ MinRank = 0
 MaxRank = 99
 When = 1
 
+[sub_resource type="Resource" id="home_l1"]
+script = ExtResource("line_script")
+Text = "Baisse la voix. Encore est en convalescence."
+Place = "home"
+
+[sub_resource type="Resource" id="home_l2"]
+script = ExtResource("line_script")
+Text = "Ici, je n’allume rien. On a le droit d’être fatigué de la lumière."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "mathurin"
@@ -74,5 +90,5 @@ ServiceTab = 0
 Post = ""
 Home = "home_1"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
-Lines = [SubResource("l1"), SubResource("l2")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("home_l1"), SubResource("home_l2")]

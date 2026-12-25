@@ -46,9 +46,15 @@ Place = "market"
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("schedule_script")
-FromHour = 22
-Activity = "rentre par les toits"
+FromHour = 20
+Activity = "dessine le plan des toits"
 Place = "home"
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("schedule_script")
+FromHour = 22
+Activity = "dort, en principe"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
@@ -64,6 +70,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="home_l1"]
+script = ExtResource("line_script")
+Text = "La girouette ? Quelle girouette ? … Elle grinçait. Je l’ai sauvée."
+Place = "home"
+
+[sub_resource type="Resource" id="home_l2"]
+script = ExtResource("line_script")
+Text = "Ma mère travaille aux cuisines du château, la nuit. On s’écrit sur la table. Elle a une plus jolie écriture que moi."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "garance"
@@ -74,5 +90,5 @@ ServiceTab = 0
 Post = ""
 Home = "home_2"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
-Lines = [SubResource("l1"), SubResource("l2")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("home_l1"), SubResource("home_l2")]

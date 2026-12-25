@@ -28,9 +28,15 @@ Place = "stable"
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("schedule_script")
-FromHour = 21
-Activity = "dort dans la paille"
+FromHour = 19
+Activity = "graisse sa selle"
 Place = "home"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("schedule_script")
+FromHour = 21
+Activity = "dort"
+Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
@@ -46,6 +52,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="home_l1"]
+script = ExtResource("line_script")
+Text = "D’habitude, je dors dans la paille. Mais celui du fond a demandé un peu d’intimité."
+Place = "home"
+
+[sub_resource type="Resource" id="home_l2"]
+script = ExtResource("line_script")
+Text = "Un lit, c’est bien. Ça manque juste de quelqu’un qui respire fort à côté. Heureusement, il y a Anselin."
+Place = "home"
+
 [resource]
 script = ExtResource("script")
 Id = "wilfrid"
@@ -56,5 +72,5 @@ ServiceTab = 0
 Post = ""
 Home = "home_south"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2")]
-Lines = [SubResource("l1"), SubResource("l2")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("home_l1"), SubResource("home_l2")]
