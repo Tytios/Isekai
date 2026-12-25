@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Living;
@@ -9,140 +8,123 @@ namespace Isekai.Simulation.Tests;
 
 public class CompaniesTests
 {
-    private sealed class Seq(int seed) : IRandom
-    {
-        private readonly Random _r = new(seed);
+    private static CompanyState Company(string name, AdventurerRank rank = AdventurerRank.F, int size = 3) => new(name, name, rank, 0, size, true);
 
-        public int Next(int minInclusive, int maxExclusive) => _r.Next(minInclusive, maxExclusive);
-    }
+    private static CrewBattle.Fighter[] Foes(int count, int level, int gear = 0) => Enumerable.Repeat(new CrewBattle.Fighter(level, gear), count).ToArray();
 
     [Fact]
-    public void Recruit_keeps_the_wanted_number_of_living_companies()
+    public void ANewWorld_HasBeginnersAndAFewKnownNames_ALoadedOneKeepsItsOwn()
     {
         var companies = new Companies();
-        companies.Recruit(new Seq(1));
-
-        Assert.Equal(Companies.Wanted, companies.All.Count(c => c.Alive));
-        Assert.All(companies.All, c => Assert.Equal(AdventurerRank.F, c.Rank));
+        companies.Found(new SeededRandom(1));
+        Assert.Equal(Companies.Wanted, companies.All.Count);
+        Assert.Contains(companies.All, c => c.Rank == AdventurerRank.F);
+        Assert.Contains(companies.All, c => c.Rank >= AdventurerRank.C);
         Assert.Equal(companies.All.Count, companies.All.Select(c => c.Name).Distinct().Count());
+
+        var loaded = new Companies(new[] { Company("Gué") });
+        loaded.Found(new SeededRandom(1));
+        Assert.Single(loaded.All);
     }
 
     [Fact]
-    public void Companies_that_keep_winning_climb_the_ranks()
+    public void Winning_ClimbsTheRanks()
     {
-        var companies = new Companies();
-        companies.Recruit(new Seq(2), 1);
-        CompanyState company = companies.All[0];
-        var easy = new[] { new CrewBattle.Fighter(1, 0) };
-        var random = new Seq(3);
-
-        bool promoted = false;
-        for (int i = 0; i < 400 && !promoted; i++)
+        var companies = new Companies(new[] { Company("Gué", size: 4) });
+        var random = new SeededRandom(3);
+        for (int i = 0; i < 30; i++)
         {
-            Engagement e = companies.Engage(companies.All[0], easy, random);
-            promoted = e.PromotedTo is not null;
+            companies.Engage(companies.All[0], Foes(1, 1), random);
         }
 
-        Assert.True(promoted);
         Assert.True(companies.All[0].Rank > AdventurerRank.F);
     }
 
     [Fact]
-    public void Hopeless_companies_die_when_they_are_defeated_outright()
+    public void AHopelessFight_IsRefused_ARiskyOneSometimesKills()
     {
-        var companies = new Companies(new[] { new CompanyState("x", "Test", AdventurerRank.F, 0, 1, true) });
-        var brutes = new[] { new CrewBattle.Fighter(30, 60), new CrewBattle.Fighter(30, 60), new CrewBattle.Fighter(30, 60) };
-        var random = new Seq(4);
-
-        // Devant une annonce désespérée, elle refuse : elle ne meurt pas pour rien.
-        Assert.True(companies.Engage(companies.All[0], brutes, random).Declined);
+        var companies = new Companies(new[] { Company("Gué") });
+        var random = new SeededRandom(4);
+        Assert.True(companies.Engage(companies.All[0], Foes(3, 30, 60), random).Declined);
         Assert.True(companies.All[0].Alive);
 
-        // Devant une annonce risquée, elle part parfois et peut tomber : sur beaucoup de compagnies neuves, quelques-unes tombent.
-        var risky = new[] { new CrewBattle.Fighter(1, 1), new CrewBattle.Fighter(1, 1) };
-        int deaths = 0;
-        for (int i = 0; i < 300; i++)
+        int deaths = Enumerable.Range(0, 300).Count(_ =>
         {
-            var fresh = new Companies(new[] { new CompanyState("x", "Test", AdventurerRank.F, 0, 1, true) });
-            deaths += fresh.Engage(fresh.All[0], risky, random).Died ? 1 : 0;
-            if (!fresh.All[0].Alive)
-            {
-                Assert.Null(fresh.Pick(random));
-            }
-        }
-
+            var fresh = new Companies(new[] { Company("Gué", size: 2) });
+            bool died = fresh.Engage(fresh.All[0], Foes(2, 2, 1), random).Died;
+            Assert.Equal(!died, fresh.All[0].Alive);
+            return died;
+        });
         Assert.InRange(deaths, 1, 299);
     }
 
     [Fact]
-    public void Helping_a_company_builds_a_bond_step_by_step()
+    public void AJob_GoesToItsRank_NeverToTheDeadNorToThoseOnTheMap()
     {
-        var companies = new Companies(new[] { new CompanyState("a", "Gués", AdventurerRank.E, 0, 2, true) });
-        Assert.Equal(Affiliation.Neutral, companies.All[0].Bond);
-
-        companies.Befriend("a", inDanger: false);
-        Assert.Equal(Affiliation.Neutral, companies.All[0].Bond);
-        companies.Befriend("a", inDanger: true);
-        Assert.Equal(Affiliation.Known, companies.All[0].Bond);
-        for (int i = 0; i < 5; i++)
+        var companies = new Companies(new[]
         {
-            companies.Befriend("a", inDanger: true);
+            Company("Morte", AdventurerRank.D) with { Alive = false }, Company("Débutants"), Company("Visibles", AdventurerRank.D),
+            Company("Justes", AdventurerRank.D), Company("Légendes", AdventurerRank.S),
+        });
+        for (int i = 0; i < 40; i++)
+        {
+            Assert.Equal("Justes", companies.Pick(AdventurerRank.D, name => name == "Visibles", new SeededRandom(i))!.Name);
         }
 
-        Assert.Equal(Affiliation.Allied, companies.All[0].Bond);
-        companies.Befriend("inconnue", inDanger: true);
-        Assert.Single(companies.All);
+        // Personne d'autre pour les très grosses affaires ; et sans légendes, elles attendent.
+        Assert.Equal("Légendes", companies.Pick(AdventurerRank.S, _ => false, new SeededRandom(1))!.Name);
+        Assert.Null(companies.Pick(AdventurerRank.S, name => name == "Légendes", new SeededRandom(1)));
     }
 
     [Fact]
-    public void Visible_parties_are_adopted_once_and_fall_with_their_company()
+    public void Time_HealsCompanies_AndReplacesTheLost_ButKeepsTheHerosFriends()
+    {
+        var companies = new Companies(new[] { Company("Seul", size: 1), Company("Oubliés") with { Alive = false }, Company("Amis") with { Alive = false, Reputation = 12 } });
+        for (int step = 0; step < 600; step++)
+        {
+            companies.Rest(new SeededRandom(step + 1));
+        }
+
+        Assert.Equal(3, companies.All.First(c => c.Name == "Seul").Size);
+        Assert.Equal(Companies.Wanted, companies.All.Count(c => c.Alive));
+        Assert.DoesNotContain(companies.All, c => c.Name == "Oubliés");
+        Assert.Contains(companies.All, c => c.Name == "Amis");
+        Assert.Equal(companies.All.Count, companies.All.Select(c => c.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void VisibleParties_AreAdoptedOnce_LearnFromRealFights_AndFall()
     {
         var companies = new Companies();
         companies.Adopt("Brann et ses gens", 3);
         companies.Adopt("Brann et ses gens", 5);
-        Assert.Single(companies.All);
-        Assert.Equal(3, companies.All[0].Size);
+        Assert.Equal(3, Assert.Single(companies.All).Size);
 
-        Assert.True(companies.Perish("Brann et ses gens"));
+        AdventurerRank? rank = null;
+        for (int i = 0; i < 10 && rank is null; i++)
+        {
+            rank = companies.Triumph("Brann et ses gens", foes: 2);
+        }
+
+        Assert.Equal(AdventurerRank.E, rank);
+        companies.Perish("Brann et ses gens");
         Assert.False(companies.All[0].Alive);
-        Assert.False(companies.Perish("Brann et ses gens"));
-        Assert.False(companies.Perish("Inconnus"));
+        Assert.Null(companies.Triumph("Inconnus", 2));
     }
 
     [Fact]
-    public void Companies_wiped_out_in_a_fight_are_reported_once()
+    public void FightingTogether_BuildsABond()
     {
-        var companies = new Companies(new[] { new CompanyState("x", "Tombés", AdventurerRank.F, 0, 1, true) });
-        var brutal = new[] { new CrewBattle.Fighter(1, 1), new CrewBattle.Fighter(1, 1) };
-        var random = new Seq(11);
-
-        for (int i = 0; i < 300 && companies.All[0].Alive; i++)
+        var companies = new Companies(new[] { Company("Gué") });
+        companies.Befriend("Gué", cameToHelp: false);
+        Assert.Equal(Affiliation.Neutral, companies.All[0].Bond);
+        companies.Befriend("Gué", cameToHelp: true);
+        Assert.Equal(Affiliation.Known, companies.All[0].Bond);
+        for (int i = 0; i < 3; i++)
         {
-            var fresh = new Companies(new[] { new CompanyState("y", "Tombés", AdventurerRank.F, 0, 1, true) });
-            fresh.Engage(fresh.All[0], brutal, random);
-            if (!fresh.All[0].Alive)
-            {
-                Assert.Equal(new[] { "Tombés" }, fresh.TakeFallen());
-                Assert.Empty(fresh.TakeFallen());
-                return;
-            }
+            companies.Befriend("Gué", cameToHelp: true);
         }
 
-        Assert.Fail("Aucune compagnie n'est tombée.");
-    }
-
-    [Fact]
-    public void Dead_companies_are_never_picked()
-    {
-        var companies = new Companies(new[]
-        {
-            new CompanyState("a", "Morte", AdventurerRank.F, 0, 2, false),
-            new CompanyState("b", "Vivante", AdventurerRank.E, 0, 2, true),
-        });
-
-        for (int i = 0; i < 20; i++)
-        {
-            Assert.Equal("b", companies.Pick(new Seq(i))!.Id);
-        }
+        Assert.Equal(Affiliation.Allied, companies.All[0].Bond);
     }
 }

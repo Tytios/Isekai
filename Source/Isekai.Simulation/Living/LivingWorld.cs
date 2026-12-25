@@ -149,7 +149,7 @@ public sealed class LivingWorld
         _campGoneOn = save?.CampGoneOn ?? 0;
         _crewsReady = save?.CrewsReady ?? 0;
         _companies = new Companies(save?.Companies);
-        _companies.Recruit(Draw.For(seed, "companies", 0));
+        _companies.Found(Draw.For(seed, "companies", 0));
         foreach ((string id, double day) in save?.Since ?? new Dictionary<string, double>())
         {
             _since[id] = day;
@@ -655,6 +655,7 @@ public sealed class LivingWorld
 
         troubles.Select(t => t.Quest.Id).ToList().ForEach(id => _since.TryAdd(id, day));
         _crewsReady = Math.Min(3, _crewsReady + (CrewsPerDay / 4.0));
+        _companies.Rest(Draw.For(_seed, "companies", LastStep + 1));
         foreach (Trouble trouble in troubles.Where(t => !hands.Contains(t.Quest.Id)))
         {
             if (_crewsReady < 1)
@@ -669,17 +670,15 @@ public sealed class LivingWorld
                 continue;
             }
 
-            _crewsReady -= 1;
             SeededRandom random = Draw.For(_seed, "crew" + trouble.Quest.Id, LastStep);
-            // Les repaires et les donjons ont plus de têtes et des chefs plus forts.
-            int extra = trouble.Kind is TroubleKind.Bandits or TroubleKind.Depths ? 1 : 0;
-            CompanyState? company = _companies.Pick(random);
-            if (company is null)
+            if (_companies.Pick(trouble.Quest.MinRank, OnMap, random) is not { } company)
             {
-                break;
+                continue;
             }
 
-            var foes = CrewBattle.FoesOf(trouble.Quest.MinRank, trouble.Quest.Count, extra, random);
+            _crewsReady -= 1;
+            (int heads, int extra) = Opposition(trouble.Kind);
+            IReadOnlyList<CrewBattle.Fighter> foes = CrewBattle.FoesOf(trouble.Quest.MinRank, heads, extra, random);
             Engagement engagement = _companies.Engage(company, foes, random);
             if (engagement.Declined)
             {
@@ -693,6 +692,19 @@ public sealed class LivingWorld
             }
         }
     }
+
+    /// <summary>
+    /// Qui se dresse en face, et de combien de niveaux au-dessus. Le nombre écrit sur l'annonce n'est pas celui des
+    /// ennemis (huit sacs de farine ne mordent pas), et une chasse se fait par petits groupes.
+    /// </summary>
+    private static (int Heads, int Extra) Opposition(TroubleKind kind) => kind switch
+    {
+        TroubleKind.Shortage => (1, 0),
+        TroubleKind.Escort => (2, 0),
+        TroubleKind.Alpha => (2, 1),
+        TroubleKind.Bandits or TroubleKind.Depths => (3, 1),
+        _ => (2, 1),
+    };
 
     /// <summary>D'autres que le héros se sont chargés d'une annonce : le monde en porte la trace.</summary>
     /// <param name="questId">L'annonce.</param>
@@ -844,16 +856,10 @@ public sealed class LivingWorld
         }
     }
 
-    /// <summary>Un groupe visible sur la carte rejoint les compagnies du monde.</summary>
-    public void AdoptParty(string name, int size) => _companies.Adopt(name, size);
+    /// <summary>Groupes visibles sur la carte (par leur nom) : leurs combats y sont joués, pas calculés.</summary>
+    public Func<string, bool> OnMap { get; set; } = _ => false;
 
-    /// <summary>Le groupe visible a péri sur la carte.</summary>
-    public bool PerishCompany(string name) => _companies.Perish(name);
-
-    /// <summary>Compagnies tombées depuis le dernier appel.</summary>
-    public IReadOnlyList<string> TakeFallenCompanies() => _companies.TakeFallen();
-
-    /// <summary>Les compagnies du monde (lecture seule pour la présentation).</summary>
+    /// <summary>Les compagnies d'aventuriers du monde.</summary>
     public Companies Companies => _companies;
 
     public LivingSave Capture() => new()

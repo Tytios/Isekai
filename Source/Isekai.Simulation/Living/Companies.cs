@@ -60,43 +60,64 @@ public sealed class Companies
     /// <summary>Compagnies vivantes que le monde entretient.</summary>
     public const int Wanted = 10;
 
+    /// <summary>Membres d'une compagnie au complet.</summary>
+    public const int FullSize = 4;
+
+    /// <summary>Un nouveau monde a déjà son histoire : beaucoup de débutants, quelques noms connus.</summary>
+    private static readonly AdventurerRank[] FirstRanks =
+    {
+        AdventurerRank.F, AdventurerRank.F, AdventurerRank.F, AdventurerRank.E, AdventurerRank.E,
+        AdventurerRank.E, AdventurerRank.D, AdventurerRank.D, AdventurerRank.C, AdventurerRank.B,
+    };
+
     private readonly List<CompanyState> _all;
-    private readonly List<string> _fallen = new();
 
     public Companies(IEnumerable<CompanyState>? saved = null)
     {
         _all = saved?.ToList() ?? new List<CompanyState>();
     }
 
-    /// <summary>Toutes les compagnies, vivantes ou tombées.</summary>
     public IReadOnlyList<CompanyState> All => _all;
 
-    /// <summary>Points d'expérience pour passer du rang suivant : plus haut, plus long.</summary>
-    public static int Threshold(AdventurerRank rank) => 3 + (2 * (int)rank);
+    /// <summary>Points d'expérience pour passer au rang suivant : chaque rang est nettement plus long que le précédent.</summary>
+    public static int Threshold(AdventurerRank rank) => 12 * (1 << (int)rank);
 
-    /// <summary>Recrute des compagnies de rang F jusqu'à en avoir assez vivantes.</summary>
-    public void Recruit(IRandom random, int wanted = Wanted)
+    /// <summary>Les premières compagnies d'un monde neuf. Sans effet sur une partie chargée.</summary>
+    public void Found(IRandom random)
     {
-        int alive = _all.Count(c => c.Alive);
-        while (alive < wanted)
+        if (_all.Count == 0)
         {
-            string name = AdventurerNames.Company(random, _all.Select(c => c.Name).ToList());
-            _all.Add(new CompanyState($"co{_all.Count}", name, AdventurerRank.F, 0, 2 + random.Next(0, 3), true));
-            alive++;
+            Array.ForEach(FirstRanks, rank => Enlist(rank, random));
         }
     }
 
     /// <summary>
-    /// Le héros a combattu à côté de cette compagnie et a gagné : sa réputation monte, plus fort si la compagnie
-    /// était en difficulté (<paramref name="inDanger"/>). Rien ne se passe si la compagnie n'existe plus.
+    /// Un quart de journée : les compagnies diminuées retrouvent du monde, et des débutants prennent la place de celles
+    /// qui ne sont pas revenues.
     /// </summary>
-    public void Befriend(string companyId, bool inDanger)
+    public void Rest(IRandom random)
     {
-        int index = _all.FindIndex(c => c.Id == companyId);
-        if (index >= 0)
+        for (int i = 0; i < _all.Count; i++)
         {
-            _all[index] = _all[index] with { Reputation = Math.Min(100, _all[index].Reputation + (inDanger ? 8 : 4)) };
+            if (_all[i] is { Alive: true, Size: < 3 } && random.Next(0, 100) < 15)
+            {
+                _all[i] = _all[i] with { Size = _all[i].Size + 1 };
+            }
         }
+
+        // On oublie les morts, sauf ceux que le héros a connus.
+        _all.RemoveAll(c => !c.Alive && c.Reputation == 0);
+        if (_all.Count(c => c.Alive) < Wanted && random.Next(0, 100) < 12)
+        {
+            Enlist(AdventurerRank.F, random);
+        }
+    }
+
+    private void Enlist(AdventurerRank rank, IRandom random)
+    {
+        string name = AdventurerNames.Company(random, _all.Select(c => c.Name).ToList());
+        int number = _all.Select(c => c.Id.StartsWith("co", StringComparison.Ordinal) && int.TryParse(c.Id[2..], out int n) ? n + 1 : 0).DefaultIfEmpty(0).Max();
+        _all.Add(new CompanyState($"co{number}", name, rank, 0, random.Next(2, FullSize + 1), true));
     }
 
     /// <summary>
@@ -105,40 +126,64 @@ public sealed class Companies
     /// </summary>
     public void Adopt(string name, int size)
     {
-        if (_all.Any(c => c.Name == name))
+        if (_all.All(c => c.Name != name))
         {
-            return;
+            _all.Add(new CompanyState($"party:{name}", name, AdventurerRank.F, 0, Math.Max(1, size), true));
         }
-
-        _all.Add(new CompanyState($"party:{name}", name, AdventurerRank.F, 0, Math.Max(1, size), true));
     }
 
-    /// <summary>Le groupe visible a péri sur la carte : sa compagnie tombe aussi. Retourne faux s'il n'y en avait pas.</summary>
-    public bool Perish(string name)
+    /// <summary>
+    /// Le héros a gagné un combat à côté de cette compagnie : sa réputation monte, davantage s'il est venu dans le leur
+    /// (<paramref name="cameToHelp"/>).
+    /// </summary>
+    public void Befriend(string name, bool cameToHelp)
+        => Change(name, c => c with { Reputation = Math.Min(100, c.Reputation + (cameToHelp ? 8 : 4)) });
+
+    /// <summary>Le groupe visible a péri sur la carte : sa compagnie tombe aussi.</summary>
+    public void Perish(string name) => Change(name, c => c with { Alive = false });
+
+    /// <summary>Le groupe visible a gagné un vrai combat sur la carte. Renvoie son nouveau rang, s'il en gagne un.</summary>
+    public AdventurerRank? Triumph(string name, int foes)
+    {
+        AdventurerRank? promoted = null;
+        Change(name, c => Learn(c, foes, out promoted));
+        return promoted;
+    }
+
+    private void Change(string name, Func<CompanyState, CompanyState> change)
     {
         int index = _all.FindIndex(c => c.Name == name && c.Alive);
-        if (index < 0)
+        if (index >= 0)
         {
-            return false;
+            _all[index] = change(_all[index]);
+        }
+    }
+
+    private static CompanyState Learn(CompanyState company, int foes, out AdventurerRank? promoted)
+    {
+        int experience = company.Experience + 2 + foes;
+        promoted = company.Rank < AdventurerRank.S && experience >= Threshold(company.Rank) ? company.Rank + 1 : null;
+        return company with { Experience = promoted is null ? experience : 0, Rank = promoted ?? company.Rank };
+    }
+
+    /// <summary>
+    /// Qui prendrait cette annonce ? Une compagnie du bon rang, ou d'un rang en dessous si elle voit grand. Les plus
+    /// fortes laissent les petites annonces aux débutants, sauf s'il n'y a personne d'autre.
+    /// </summary>
+    /// <param name="wanted">Rang de l'annonce.</param>
+    /// <param name="onMap">Groupes visibles sur la carte : ils s'y battent pour de vrai, le calcul n'y touche pas.</param>
+    /// <param name="random">Hasard à graine.</param>
+    public CompanyState? Pick(AdventurerRank wanted, Func<string, bool> onMap, IRandom random)
+    {
+        List<CompanyState> able = _all.Where(c => c.Alive && c.Rank >= wanted - 1 && !onMap(c.Name)).ToList();
+        if (able.Count == 0)
+        {
+            return null;
         }
 
-        _all[index] = _all[index] with { Alive = false };
-        return true;
-    }
-
-    /// <summary>Les compagnies tombées depuis le dernier appel, pour que la carte retire les groupes visibles.</summary>
-    public IReadOnlyList<string> TakeFallen()
-    {
-        List<string> fallen = _fallen.ToList();
-        _fallen.Clear();
-        return fallen;
-    }
-
-    /// <summary>Une compagnie vivante au hasard, ou <c>null</c> s'il n'y en a plus.</summary>
-    public CompanyState? Pick(IRandom random)
-    {
-        List<CompanyState> alive = _all.Where(c => c.Alive).ToList();
-        return alive.Count == 0 ? null : alive[random.Next(0, alive.Count)];
+        int closest = Math.Max(1, able.Min(c => c.Rank - wanted));
+        List<CompanyState> fit = able.Where(c => c.Rank - wanted <= closest).ToList();
+        return fit[random.Next(0, fit.Count)];
     }
 
     /// <summary>
@@ -155,35 +200,10 @@ public sealed class Companies
         }
 
         CrewBattle.Outcome fight = CrewBattle.Fight(crew, foes, random);
-        int index = _all.FindIndex(c => c.Id == company.Id);
-        if (index < 0)
-        {
-            return new Engagement(Declined: false, Won: fight.Won, Died: false, PromotedTo: null, Odds: odds);
-        }
-
-        CompanyState now = _all[index];
-        if (!fight.Won)
-        {
-            // Une défaite coûte des membres ; une déroute totale fait disparaître la compagnie.
-            bool died = fight.Survivors == 0;
-            _all[index] = now with { Size = Math.Max(1, fight.Survivors), Alive = !died };
-            if (died)
-            {
-                _fallen.Add(now.Name);
-            }
-
-            return new Engagement(Declined: false, Won: false, Died: died, PromotedTo: null, Odds: odds);
-        }
-
-        int experience = now.Experience + 2 + foes.Count;
         AdventurerRank? promoted = null;
-        if (now.Rank < AdventurerRank.S && experience >= Threshold(now.Rank))
-        {
-            promoted = now.Rank + 1;
-            experience = 0;
-        }
-
-        _all[index] = now with { Experience = experience, Rank = promoted ?? now.Rank };
-        return new Engagement(Declined: false, Won: true, Died: false, PromotedTo: promoted, Odds: odds);
+        Change(company.Name, c => fight.Won
+            ? Learn(c, foes.Count, out promoted) with { Size = Math.Max(1, fight.Survivors) }
+            : c with { Size = Math.Max(1, fight.Survivors), Alive = fight.Survivors > 0 });
+        return new Engagement(Declined: false, fight.Won, Died: fight.Survivors == 0, promoted, odds);
     }
 }

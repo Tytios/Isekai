@@ -62,7 +62,7 @@ l'utiliser. Images retouchées ensuite (bords rognés, redimensionnement à 384�
 | Illustrations des 17 cartes | Générées (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Modèle Apache 2.0, images libres d'usage commercial | `Assets/CardArt/<id de la carte>.png` | Facultatif (mention « images générées avec FLUX.2 [klein] » conseillée) |
 | Portraits du héros, du loup et du slime | Générés (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Idem | `Assets/Textures/Portraits/` (256×256) | Facultatif |
 | Icônes du butin (peau, croc, gelée), icône du jeu, 4 cartes d'épée refaites avec une épée en bois (12/12/2026) | Générées (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Idem | `Assets/Textures/Items/`, `icon.png`, `Assets/CardArt/sword_{straight_strike,backhand,lunge,parry}.png` | Facultatif |
-| Icônes de la relique ancienne et de la pièce ancienne, emblème des combats lointains (13/12/2026) | Générées (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Idem | `Assets/Textures/Items/{ancient_relic,old_coin}.png`, `Assets/Textures/marker_combat.png` | Facultatif |
+| Icônes de la relique ancienne et de la pièce ancienne (13/12/2026) | Générées (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Idem | `Assets/Textures/Items/{ancient_relic,old_coin}.png` | Facultatif |
 | 18 illustrations de cartes (arc, bouclier, carte hybride, Estoc plongeant, Loup alpha, Limon venimeux, statuts) et 7 icônes (consommables, crinière d'alpha, épée courte, arc, bouclier) (14/12/2026) | Générées (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Idem | `Assets/CardArt/`, `Assets/Textures/Items/` | Facultatif |
 
 Images de la page « Images et vidéos » de la plateforme Trismega (https://ia.thotcomputed.com), le 23/12/2026.

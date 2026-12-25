@@ -66,6 +66,8 @@ public partial class WorldController
         _worldPrompt.AddThemeColorOverride("font_color", UI.Inks.Gold);
         _worldPrompt.AddThemeColorOverride("font_outline_color", UI.Inks.Outline);
         _worldPrompt.AddThemeConstantOverride("outline_size", 10);
+        _fightSigns = new FightSigns { Name = "FightSigns" };
+        layer.AddChild(_fightSigns);
         layer.AddChild(_worldPrompt);
         _holdRing = new HoldRing { Name = "HoldRing" };
         layer.AddChild(_holdRing);
@@ -83,6 +85,7 @@ public partial class WorldController
         // E sert alors à interagir : la caméra ne tourne plus sur cette touche.
         CameraRig.InteractKeyTaken = _offer is not null;
         RefreshContours();
+        RefreshFightSigns();
         TickHold((float)GetProcessDeltaTime());
     }
 

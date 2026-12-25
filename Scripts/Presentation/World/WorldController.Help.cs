@@ -7,6 +7,7 @@ using Isekai.Presentation.Combat;
 using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Progression;
 using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
@@ -21,7 +22,13 @@ public partial class WorldController
     /// <summary>Distance (en dalles) d'où un groupe voit le combat du héros et peut proposer son aide.</summary>
     private const int HelpRange = 3;
 
-    /// <summary>Temps (s) laissé au héros pour rejoindre le combat d'un groupe.</summary>
+    /// <summary>
+    /// Attente d'un groupe qui vient d'attaquer : le héros a ce temps pour s'approcher et le rejoindre (demande de
+    /// l'auteur du 25/12/2026). Le groupe a ouvert le combat à une aide extérieure.
+    /// </summary>
+    private const double PartyStandby = 45;
+
+    /// <summary>Préparation dans l'arène, pour le héros et le groupe, une fois qu'il a rejoint. Pleine, pas ce qui reste.</summary>
     private const double PartyPreparation = 30;
 
     /// <summary>Distance (m) à laquelle on peut rejoindre un combat en préparation.</summary>
@@ -30,15 +37,12 @@ public partial class WorldController
     private readonly Dictionary<string, int> _partyMoods = new();
     private readonly List<PendingFight> _pendingFights = new();
 
-    /// <summary>Opportunistes engagés dans le combat en cours : ils gardent une part du butin.</summary>
-    private readonly List<WorldParty> _lootSharers = new();
-
     /// <summary>Groupe dont le héros a rejoint le combat.</summary>
     private WorldParty? _helped;
     private int _moodDay = -1;
 
     /// <summary>Un groupe et sa proie face à face, avant l'assaut.</summary>
-    private sealed record PendingFight(WorldParty Party, WorldMonster Prey, List<WorldMonster> Pack, double StartsAt, Node3D Sign, Label3D Count);
+    private sealed record PendingFight(WorldParty Party, WorldMonster Prey, List<WorldMonster> Pack, double StartsAt, Vector3 At);
 
     private int MoodOf(WorldParty party) => _partyMoods.GetValueOrDefault(party.Data.Name);
 
@@ -87,10 +91,10 @@ public partial class WorldController
         string word = party.Data.Temper switch
         {
             PartyTemper.Generous => "« On ne te laisse pas seul là-dedans ! »",
-            PartyTemper.Opportunist => "« On t'aide… et on garde la moitié du butin. »",
+            PartyTemper.Opportunist => "« On t'aide. Et au partage, chacun tente sa chance. »",
             _ => "« Pour toi, on veut bien faire une exception. »",
         };
-        return $"{who}\n{word}";
+        return $"{who}\n{word}\nExpérience et butin seront partagés.";
     }
 
     /// <summary>Fait entrer un groupe dans le combat encore en préparation.</summary>
@@ -117,34 +121,46 @@ public partial class WorldController
         }
 
         party.Busy = joined.Count > 0;
-        if (party.Data.Temper == PartyTemper.Opportunist && joined.Count > 0)
-        {
-            _lootSharers.Add(party);
-        }
 
         return joined;
     }
 
-    /// <summary>L'opportuniste se sert : une part de chaque lot quitte le sac.</summary>
-    private string? ShareLoot(IReadOnlyDictionary<string, int> loot)
+    /// <summary>
+    /// Ceux qui ont droit au butin : le héros d'abord, puis chaque allié encore debout. L'invité en ligne reçoit sa
+    /// récompense de son côté (<c>ReportToGuest</c>) : le mettre au tirage ferait disparaître des objets.
+    /// </summary>
+    private List<Combatant> Sharers(CombatSession session, Combatant hero) => Comrades(session, hero).Where(c => c.IsActive).Prepend(hero).ToList();
+
+    /// <summary>
+    /// Parts d'expérience : tous ceux qui se sont battus, même tombés. Sinon, laisser mourir un allié rapporterait plus.
+    /// </summary>
+    private int XpShares(CombatSession session, Combatant hero) => 1 + Comrades(session, hero).Count();
+
+    private IEnumerable<Combatant> Comrades(CombatSession session, Combatant hero)
     {
-        if (_lootSharers.Count == 0)
+        HashSet<string> remote = _parties.Where(p => p.RemotePeer is not null).SelectMany(p => p.Members).Select(m => m.Data.Name).ToHashSet();
+        return session.Combatants.Where(c => c != hero && c.Team == hero.Team && !remote.Contains(c.Name));
+    }
+
+    /// <summary>Le butin d'un combat, tiré objet par objet entre tous ceux qui se sont battus. Renvoie la part du héros.</summary>
+    private IReadOnlyDictionary<string, int> ShareLoot(CombatSession session, Combatant hero, IReadOnlyDictionary<string, int> loot, List<string> lines)
+    {
+        List<Combatant> sharers = Sharers(session, hero);
+        IReadOnlyList<SortedDictionary<string, int>> shares = LootSplit.Among(loot, sharers.Count, _random);
+        string List(IReadOnlyDictionary<string, int> share) => share.Count == 0 ? "rien" : string.Join(", ", share.Select(kv => $"{ItemName(kv.Key)} ×{kv.Value}"));
+        foreach ((string id, int count) in shares[0])
         {
-            return null;
+            _inventory.Add(id, count);
         }
 
-        var kept = new List<string>();
-        foreach ((string id, int count) in loot)
+        lines.Add(sharers.Count == 1 ? $"BUTIN : {List(shares[0])}" : $"TA PART DU BUTIN : {List(shares[0])}");
+        if (sharers.Count > 1)
         {
-            int share = PartyHelp.LootShare(count);
-            if (share > 0 && _inventory.TryRemove(id, share))
-            {
-                kept.Add($"{ItemName(id)} ×{share}");
-            }
+            lines.Add(string.Join("  ·  ", sharers.Zip(shares).Skip(1).Select(s => $"{s.First.Name} : {List(s.Second)}")));
         }
 
-        string who = string.Join(", ", _lootSharers.Select(p => p.Data.Name));
-        return kept.Count > 0 ? $"Part de {who} : {string.Join(", ", kept)}" : $"{who} : rien à partager cette fois.";
+        Log.Info(LogCategory, $"Butin : {string.Join(" | ", sharers.Zip(shares).Select(s => $"{s.First.Name} {string.Join(", ", s.Second.Select(kv => $"{kv.Key} x{kv.Value}"))}"))}.");
+        return shares[0];
     }
 
     /// <summary>Se battre ensemble rapproche ; perdre l'un des siens éloigne.</summary>
@@ -157,6 +173,11 @@ public partial class WorldController
             {
                 ShiftMood(party, change);
             }
+
+            if (won)
+            {
+                _living?.Companies.Befriend(party.Data.Name, cameToHelp: party == _helped);
+            }
         }
 
         _helped = null;
@@ -164,7 +185,7 @@ public partial class WorldController
 
     // ───────────────────────────── Rejoindre leur combat ─────────────────────────────
 
-    /// <summary>Le groupe se met en garde : le héros, s'il est tout près, a le temps de les rejoindre.</summary>
+    /// <summary>Le groupe se met en garde : le héros, s'il les voit, a le temps de les rejoindre. L'icône suffit à le dire.</summary>
     private void PreparePartyHunt(WorldParty party, WorldMonster prey, List<WorldMonster> pack)
     {
         party.Busy = true;
@@ -177,27 +198,7 @@ public partial class WorldController
         pack.ForEach(m => m.View.FaceTowards(party.Members[0].View.GlobalPosition));
 
         Vector3 middle = (Grid.CellToWorld(party.Cell) + Grid.CellToWorld(prey.Cell)) / 2f;
-        Node3D sign = CreateSkirmishMarker(middle) ?? new Node3D();
-        if (sign.GetParent() is null)
-        {
-            Grid.AddChild(sign);
-            sign.GlobalPosition = middle + (Vector3.Up * 3f);
-        }
-
-        var count = new Label3D
-        {
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            NoDepthTest = true,
-            FontSize = 72,
-            OutlineSize = 20,
-            PixelSize = 0.008f,
-            Modulate = new Color(1f, 0.784f, 0.341f),
-            OutlineModulate = new Color(0.02f, 0.03f, 0.07f),
-        };
-        Grid.AddChild(count);
-        count.GlobalPosition = middle + (Vector3.Up * 5f);
-        _pendingFights.Add(new PendingFight(party, prey, pack, _time + PartyPreparation, sign, count));
-        Hud.Flash("COMBAT EN PRÉPARATION", $"{party.Data.Name} contre {prey.DisplayName}{(pack.Count > 1 ? $" ×{pack.Count}" : string.Empty)}.\nApproche-toi pour les rejoindre.", 2.6);
+        _pendingFights.Add(new PendingFight(party, prey, pack, _time + PartyStandby, middle));
         Log.Info(LogCategory, $"{party.Data.Name} prépare son combat contre {prey.DisplayName} ×{pack.Count}.");
     }
 
@@ -215,44 +216,78 @@ public partial class WorldController
         _moodDay = day;
         foreach (PendingFight fight in _pendingFights.ToList())
         {
-            double left = fight.StartsAt - _time;
-            bool seen = _fog.IsVisible(fight.Party.Cell) || _fog.IsVisible(fight.Prey.Cell);
-            fight.Sign.Visible = seen;
-            fight.Count.Visible = seen;
-            fight.Count.Text = $"COMBAT DANS {System.Math.Max(0, System.Math.Ceiling(left)):0} s";
-            if (left <= 0)
+            // En quarante-cinq secondes, la région a pu se vider : on ne garde que les bêtes encore là.
+            fight.Pack.RemoveAll(m => !_monsters.Contains(m));
+            if (fight.StartsAt <= _time || !fight.Pack.Contains(fight.Prey) || !_parties.Contains(fight.Party))
             {
-                Dismiss(fight);
-                StartPartyHunt(fight.Party, fight.Prey, fight.Pack);
+                _pendingFights.Remove(fight);
+                StartPartyHunt(fight.Party, fight.Pack.FirstOrDefault() ?? fight.Prey, fight.Pack);
             }
         }
     }
 
-    private void Dismiss(PendingFight fight)
+    // ───────────────────────────── Les icônes ─────────────────────────────
+
+    /// <summary>Hauteur de l'icône au-dessus du sol, en mètres.</summary>
+    private const float SignHeight = 4.2f;
+
+    /// <summary>Mêlées en cours : on les voit, on n'y entre plus.</summary>
+    private readonly List<Brawl> _brawls = new();
+
+    private UI.FightSigns _fightSigns = null!;
+
+    /// <summary>Une mêlée déjà lancée.</summary>
+    /// <param name="At">Au sol, entre les deux camps.</param>
+    /// <param name="Beasts">Entre monstres seulement.</param>
+    private sealed record Brawl(Vector3 At, bool Beasts);
+
+    private FightAccess AccessTo(PendingFight fight, Vector3 hero)
+        => FightDoor.Of(started: false, MoodOf(fight.Party), _stamina.CanEngage, Flat2(fight.At - hero).Length(), JoinReach);
+
+    /// <summary>Une icône par combat en vue, tant que le héros se promène.</summary>
+    private void RefreshFightSigns()
     {
-        _pendingFights.Remove(fight);
-        fight.Sign.QueueFree();
-        fight.Count.QueueFree();
+        var signs = new List<UI.FightSign>();
+        if (_combat is null && !MenuOpen && !InHamlet && !InDen && !Indoors)
+        {
+            foreach (PendingFight fight in _pendingFights.Where(f => _fog.IsVisible(f.Party.Cell) || _fog.IsVisible(f.Prey.Cell)))
+            {
+                double left = System.Math.Max(0, fight.StartsAt - _time);
+                AddSign(fight.At, AccessTo(fight, _heroView.GlobalPosition), (float)(left / PartyStandby), (int)System.Math.Ceiling(left), beasts: false);
+            }
+
+            foreach (Brawl brawl in _brawls.Where(b => _fog.IsVisible(Grid.WorldToCell(b.At))))
+            {
+                AddSign(brawl.At, FightAccess.Engaged, 0f, 0, brawl.Beasts);
+            }
+        }
+
+        _fightSigns.Show(signs);
+
+        void AddSign(Vector3 ground, FightAccess access, float left, int seconds, bool beasts)
+        {
+            Vector3 at = ground + (Vector3.Up * SignHeight);
+            if (!Camera.IsPositionBehind(at))
+            {
+                signs.Add(new UI.FightSign(Camera.UnprojectPosition(at), access, left, seconds, beasts));
+            }
+        }
     }
 
     private Offer? JoinOffer(Vector3 hero)
     {
-        PendingFight? fight = _pendingFights
-            .Where(f => Flat2(f.Count.GlobalPosition - hero).Length() <= JoinReach)
-            .OrderBy(f => Flat2(f.Count.GlobalPosition - hero).Length())
-            .FirstOrDefault();
-        return fight is null || !_stamina.CanEngage ? null : new Offer($"rejoindre {fight.Party.Data.Name} contre {fight.Prey.DisplayName}", () => JoinFight(fight), ContourKind.Attack, fight.Pack.Select(m => m.View).ToArray<Node3D>());
+        PendingFight? fight = _pendingFights.Where(f => AccessTo(f, hero) == FightAccess.Open).MinBy(f => Flat2(f.At - hero).Length());
+        return fight is null ? null : new Offer($"rejoindre {fight.Party.Data.Name} contre {fight.Prey.DisplayName}  ·  gains partagés", () => JoinFight(fight), ContourKind.Attack, fight.Pack.Select(m => m.View).ToArray<Node3D>());
     }
 
-    /// <summary>Le héros entre dans le combat du groupe, pour ce qu'il reste de préparation.</summary>
+    /// <summary>Le héros entre dans le combat du groupe, avec la préparation complète de l'arène.</summary>
     private void JoinFight(PendingFight fight)
     {
-        double left = System.Math.Clamp(fight.StartsAt - _time, 10, PartyPreparation);
-        Dismiss(fight);
+        _pendingFights.Remove(fight);
         fight.Party.Busy = false;
         fight.Pack.ForEach(m => m.Busy = false);
         _helped = fight.Party;
-        if (!TryEngage(heroHasInitiative: true, fight.Prey, foes: fight.Pack, preparation: left))
+        if (!TryEngage(heroHasInitiative: true, fight.Prey, foes: fight.Pack, preparation: PartyPreparation))
         {
             _helped = null;
             StartPartyHunt(fight.Party, fight.Prey, fight.Pack);

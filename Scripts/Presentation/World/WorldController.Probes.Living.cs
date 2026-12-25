@@ -693,6 +693,35 @@ public partial class WorldController
             return true;
         }
 
+        // « fight:open », far, tired, refused ou engaged : l'icône de chaque état.
+        if (scene.Split(':') is ["fight", var state])
+        {
+            _engageAllowedAt = double.MaxValue;
+            if (StageFight(state == "far" ? 17f : 8f) is { } fight)
+            {
+                if (state == "tired")
+                {
+                    _stamina.Tire(_stamina.Max);
+                }
+                else if (state == "refused")
+                {
+                    _partyMoods[fight.Party.Data.Name] = FightDoor.GrudgeMood;
+                }
+                else if (state == "engaged")
+                {
+                    _pendingFights.Remove(fight);
+                    _brawls.Add(new Brawl(fight.At, Beasts: false));
+                }
+
+                Vector3 look = fight.At - _heroView.GlobalPosition;
+                _heroView.FaceNow(fight.At);
+                CameraRig.RestoreYaw(Mathf.Atan2(-look.X, -look.Z));
+                CameraRig.SnapTo(_heroView.GlobalPosition);
+            }
+
+            return true;
+        }
+
         if (scene.Split(':') is ["encounter", var id])
         {
             PlaceEncounter(Catalog.Encounters.First(e => e.Id == id));

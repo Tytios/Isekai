@@ -10,7 +10,7 @@ public enum PartyTemper
     /// <summary>Vient quand l'autre est en danger, sans rien demander.</summary>
     Generous,
 
-    /// <summary>Vient quand la victoire lui paraît sûre, et garde une part du butin.</summary>
+    /// <summary>Vient quand la victoire lui paraît sûre : il pense à sa part du butin.</summary>
     Opportunist,
 
     /// <summary>Reste à l'écart, sauf pour quelqu'un qu'il apprécie.</summary>
@@ -79,9 +79,6 @@ public static class PartyHelp
 
     /// <summary>Un jour passe : l'humeur revient peu à peu vers la neutralité.</summary>
     public static int Settle(int mood, int days) => mood - (Math.Sign(mood) * Math.Min(Math.Abs(mood), Math.Max(0, days) * 4));
-
-    /// <summary>Part du butin que garde un opportuniste : la moitié, arrondie en faveur du héros.</summary>
-    public static int LootShare(int count) => Math.Max(0, count) / 2;
 
     public static string Describe(PartyTemper temper) => temper switch
     {

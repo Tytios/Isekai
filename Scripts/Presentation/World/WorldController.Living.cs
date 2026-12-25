@@ -62,6 +62,7 @@ public partial class WorldController
         {
             RoadLength = (from, to) => Flat2(Grid.CellToWorld(_settlements[from].Cell) - Grid.CellToWorld(_settlements[to].Cell)).Length(),
             Hideout = FindHideout,
+            OnMap = name => _parties.Any(p => p.Data.Name == name),
             LootOf = LootOf,
             // Une arme de maître ne se perd pas chez les gobelins : seulement celles qu'on voit chez les marchands.
             Weapons = _weaponsById.Values.Where(w => w.BuyPrice > 0 && w.Look?.Model is not null).OrderBy(w => w.Id, System.StringComparer.Ordinal).Select(w => w.Id).ToList(),
@@ -71,7 +72,7 @@ public partial class WorldController
         // Chaque groupe d'origine encore en vie est une compagnie du monde, sous son nom.
         foreach (AdventurerPartyResource party in Parties.Where(p => !_deadParties.Contains(p.Name)))
         {
-            _living.AdoptParty(party.Name, party.Members.Count);
+            _living.Companies.Adopt(party.Name, party.Members.Count);
         }
 
         OpenDepths(_living);
@@ -201,16 +202,6 @@ public partial class WorldController
         {
             Log.Info(LogCategory, $"Nouvelle du pays : {news.Text}");
             _rumors.Spread(news.Text);
-        }
-
-        // Une compagnie tombée hors de la carte : son groupe visible, s'il est là, disparaît avec elle.
-        foreach (string fallen in living.TakeFallenCompanies())
-        {
-            if (_parties.FirstOrDefault(p => p.RemotePeer is null && p.Data.Name == fallen) is { } party)
-            {
-                _parties.Remove(party);
-                PartyPerished(fallen);
-            }
         }
 
         if (living.LastStep != before)

@@ -46,10 +46,9 @@ public class PartyHelpTests
     }
 
     [Fact]
-    public void Risk_compares_both_sides_and_loot_share_favours_the_hero()
+    public void Risk_compares_both_sides()
     {
         Assert.Equal(1f, PartyHelp.Risk(new[] { (2, 20) }, new[] { (2, 20) }), 3);
         Assert.Equal(2f, PartyHelp.Risk(new[] { (1, 20) }, Enumerable.Repeat((1, 20), 2)), 3);
-        Assert.Equal((0, 1, 1), (PartyHelp.LootShare(1), PartyHelp.LootShare(2), PartyHelp.LootShare(3)));
     }
 }

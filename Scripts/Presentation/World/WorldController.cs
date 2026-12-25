@@ -1309,12 +1309,6 @@ public partial class WorldController : Node3D
         bool closed = InDen || _map[_heroCell].Feature is HexFeature.Trees or HexFeature.Rock || _atmosphere.Darkness > 0.6f;
         int? opening = training ? null : fromShadow ? 1 : heroHasInitiative ? null : CombatArenaGenerator.Opening(trigger.Data.ChaseSpeed, closed);
         List<WorldParty> helpers = training ? new List<WorldParty>() : Helpers(fighters, joining);
-        _lootSharers.Clear();
-        if (_crew is { Data.Temper: PartyTemper.Opportunist } greedy && joining.Contains(greedy))
-        {
-            _lootSharers.Add(greedy);
-        }
-
         // Contre un mannequin, on se tient toujours au même endroit.
         (HexCoord dummyHero, HexCoord dummy) = CombatArenaGenerator.StartCells(direction, _heroCell.DistanceTo(trigger.Cell), radius, opening);
         ArenaStarts starts = training
@@ -1558,7 +1552,7 @@ public partial class WorldController : Node3D
         Vector3 back = InDen ? _foughtFrom : Grid.CellToWorld(_heroCell);
         RememberFight(session, byCombatant);
         LeaveCarcasses(session, byCombatant);
-        TakeCores(session, byCombatant);
+        TakeCores(session, hero, byCombatant);
         foreach ((Combatant combatant, WorldMonster monster) in byCombatant)
         {
             monster.Hp = combatant.Hp;
@@ -1769,7 +1763,7 @@ public partial class WorldController : Node3D
             return "L'expérience de ce combat est perdue.";
         }
 
-        CombatRewards rewards = CombatRewards.Compute(session, hero, _progress.Rules);
+        CombatRewards rewards = CombatRewards.Compute(session, hero, _progress.Rules, XpShares(session, hero));
         Dictionary<string, int> xpBefore = rewards.Cards.Keys.ToDictionary(id => id, id => _progress.Card(id).Xp);
         ProgressReport report = _progress.Apply(rewards);
         // Jauges animées de l'avis de fin (§7.12) : elles remplacent les lignes « carte +N XP ».
@@ -1797,22 +1791,18 @@ public partial class WorldController : Node3D
             _bestiary.RecordKill(slain.DefinitionId);
         }
 
-        IReadOnlyDictionary<string, int> loot = Loot.Roll(session, hero, _lootDrops, _inventory, _random);
+        // Un tas commun d'abord ; seule la part du héros entre dans son sac, et compte pour ses quêtes.
+        IReadOnlyDictionary<string, int> loot = Loot.Roll(session, hero, _lootDrops, new Inventory(), _random);
         if (loot.Count > 0)
         {
-            Log.Info(LogCategory, $"Butin : {string.Join(", ", loot.Select(kv => $"{kv.Key} x{kv.Value}"))}.");
-            lines.Add($"BUTIN : {string.Join(", ", loot.Select(kv => $"{ItemName(kv.Key)} ×{kv.Value}"))}");
+            loot = ShareLoot(session, hero, loot, lines);
         }
 
         lines.AddRange(AdvanceQuests(session, hero, loot));
-        if (loot.Count > 0 && ShareLoot(loot) is { } share)
-        {
-            lines.Add(share);
-        }
-
         if (rewards.CharacterXp > 0)
         {
-            lines.Add($"+{rewards.CharacterXp} XP");
+            int shares = XpShares(session, hero);
+            lines.Add($"+{rewards.CharacterXp} XP{(shares > 1 ? $"  (partagée à {shares})" : string.Empty)}");
         }
 
         if (report.LevelsGained > 0)

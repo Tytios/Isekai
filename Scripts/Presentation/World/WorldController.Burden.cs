@@ -349,7 +349,7 @@ public partial class WorldController
     /// Un chef, un alpha ou une très grande bête laisse un noyau qui vaut le voyage. On emporte le bloc entier : personne
     /// ici ne saurait l'ouvrir.
     /// </summary>
-    private void TakeCores(CombatSession session, IReadOnlyDictionary<Combatant, WorldMonster> foes)
+    private void TakeCores(CombatSession session, Combatant hero, IReadOnlyDictionary<Combatant, WorldMonster> foes)
     {
         if (session.Outcome == CombatOutcome.Defeat || _sparring)
         {
@@ -362,6 +362,15 @@ public partial class WorldController
             if (_random.Next(0, 100) >= ManaCores.DropPercent(beast.Data.IsBoss, beast.Data.GreatCore, beast.LevelBonus))
             {
                 Log.Info(LogCategory, $"Pas de noyau sur {beast.Data.Id}.");
+                continue;
+            }
+
+            // Comme le reste du butin : tiré entre tous ceux qui se sont battus.
+            List<Combatant> sharers = Sharers(session, hero);
+            if (sharers[_random.Next(0, sharers.Count)] is var lucky && lucky != hero)
+            {
+                _toasts.Show(_itemsById["mana_heart"].Icon, $"Noyau captif : pour {lucky.Name}", Inks.Faded);
+                Log.Info(LogCategory, $"Noyau de {beast.Data.Id} : pour {lucky.Name}.");
                 continue;
             }
 

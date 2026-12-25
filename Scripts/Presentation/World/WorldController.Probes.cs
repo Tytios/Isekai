@@ -11,6 +11,7 @@ using Isekai.Simulation.Combat;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Town;
+using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
 
@@ -74,6 +75,7 @@ public partial class WorldController
                 await ProbeCombat();
                 await ProbeWeapons();
                 await ProbeHelp();
+                await ProbeJoin();
                 await ProbeReturn();
             }
 
@@ -555,6 +557,97 @@ public partial class WorldController
 
         _helpChanceOverride = null;
         _probeByHand = false;
+    }
+
+    /// <summary>Un groupe attend de l'aide face à une bête ; le héros se tient à cette distance (m) d'eux.</summary>
+    private PendingFight? StageFight(float distance)
+    {
+        WorldMonster? foe = _monsters.FirstOrDefault(m => !m.Busy && !m.IsMoving && m.Data.Id != "training_dummy" && !InCampZone(m.Cell) && !InVillage(m.Cell) && CellBeside(m) is not null);
+        WorldParty? party = _parties.FirstOrDefault(p => !p.Busy && p.Members.Count > 0 && p.RemotePeer is null);
+        if (foe is null || party is null)
+        {
+            return null;
+        }
+
+        party.Cell = CellBeside(foe)!.Value;
+        foreach (PartyMember member in party.Members)
+        {
+            member.Hp = member.Data.MaxHp;
+            member.View.SnapTo(Grid.OnGround(Grid.CellToWorld(party.Cell) + member.Offset));
+        }
+
+        PreparePartyHunt(party, foe, PackOf(foe));
+        PendingFight fight = _pendingFights[^1];
+        Vector3 away = (Grid.CellToWorld(party.Cell) - Grid.CellToWorld(foe.Cell)) with { Y = 0f };
+        _heroView.SnapTo(Grid.OnGround(fight.At + (away.Normalized() * distance)));
+        _heroCell = Grid.WorldToCell(_heroView.GlobalPosition);
+        RefreshFog(force: true);
+        return fight;
+    }
+
+    /// <summary>Entrer dans le combat d'un groupe : l'icône dit vrai, la préparation est entière, les gains se partagent.</summary>
+    private async Task ProbeJoin()
+    {
+        _heroHp = MaxHeroHp;
+        _stamina.RestFully();
+        _engageAllowedAt = double.MaxValue;
+        if (StageFight(6f) is not { } fight)
+        {
+            Probe(false, "ni monstre ni groupe pour rejoindre un combat");
+            return;
+        }
+
+        Vector3 near = _heroView.GlobalPosition;
+        string name = fight.Party.Data.Name;
+        int mood = MoodOf(fight.Party);
+        Probe(fight.StartsAt - _time is > 40 and <= PartyStandby, "le groupe n'attend pas assez longtemps");
+        Probe(AccessTo(fight, near) == FightAccess.Open && JoinOffer(near) is not null, "on ne peut pas rejoindre un combat ouvert");
+        Vector3 far = near + new Vector3(60f, 0f, 0f);
+        Probe(AccessTo(fight, far) == FightAccess.TooFar && JoinOffer(far) is null, "on rejoint un combat de trop loin");
+        _partyMoods[name] = FightDoor.GrudgeMood;
+        Probe(AccessTo(fight, near) == FightAccess.Refused && JoinOffer(near) is null, "un groupe fâché accepte le héros");
+        _partyMoods[name] = mood;
+        _stamina.Tire(_stamina.Max);
+        Probe(AccessTo(fight, near) == FightAccess.Exhausted && JoinOffer(near) is null, "on se bat épuisé");
+        _stamina.RestFully();
+
+        int members = fight.Party.Members.Count;
+        _engageAllowedAt = 0;
+        _probeByHand = true;
+        JoinFight(fight);
+        Probe(_pendingFights.All(f => f != fight), "le combat rejoint attend encore");
+        if (_combat is not { } combat)
+        {
+            Probe(false, "rejoindre n'engage pas le combat");
+            _probeByHand = false;
+            return;
+        }
+
+        await Frames(3);
+        Probe(combat.PreparationSeconds is PartyPreparation, "la préparation n'est pas entière");
+        Combatant hero = combat.Session.Combatants.First(c => c.Ai is null);
+        Probe(XpShares(combat.Session, hero) == members + 1, $"{XpShares(combat.Session, hero)} parts pour {members} compagnon(s)");
+        combat.SkipPreparation();
+        await Frames(2);
+        int bond = _living?.Companies.All.FirstOrDefault(c => c.Name == name)?.Reputation ?? 0;
+        foreach (Combatant foe in combat.Session.Combatants.Where(c => c.Team == Team.Monsters).ToList())
+        {
+            combat.Session.DealDamage(hero, foe, 9999, ignoresBlock: true);
+        }
+
+        // Une victoire attend un clic sur « Continuer » : le mode automatique le fait au bout de deux secondes.
+        combat.Autoplay = true;
+        combat.Wake();
+        ulong patience = Time.GetTicksMsec() + 20000;
+        while (_combat is not null && Time.GetTicksMsec() < patience)
+        {
+            await Frames(1);
+        }
+
+        Probe(_combat is null, "le combat rejoint ne se termine pas");
+        Probe((_living?.Companies.All.FirstOrDefault(c => c.Name == name)?.Reputation ?? 0) > bond, "aider un groupe ne rapproche pas de lui");
+        _probeByHand = false;
+        _engageAllowedAt = 0;
     }
 
     /// <summary>Après une défaite, chaque lieu de retour rend la main au joueur, vivant.</summary>

@@ -55,22 +55,12 @@ public partial class WorldController
     [Export]
     public Godot.Collections.Array<LootEntryResource> RuinLoot { get; set; } = new();
 
-    /// <summary>Emblème affiché au-dessus d'un combat lointain.</summary>
-    [Export]
-    public Texture2D? SkirmishMarker { get; set; }
-
     /// <summary>Vitesse de marche des aventuriers.</summary>
     [Export(PropertyHint.Range, "0.5,10")]
     public float PartyWalkSpeed { get; set; } = 3.2f;
 
     /// <summary>Durée (s) de la mêlée montrée pour un combat lointain.</summary>
-    private const double SkirmishShowTime = 3.2;
-
-    /// <summary>
-    /// Durée d'un combat de PNJ tout près du héros : assez pour le voir, et pour décider de s'en mêler (demande de
-    /// l'auteur du 25/12/2026). Au loin, il reste bref.
-    /// </summary>
-    private const double NearSkirmishShowTime = 45.0;
+    private const double SkirmishShowTime = 6;
 
     /// <summary>Écart (unités) des membres d'un groupe autour du centre de leur dalle.</summary>
     private const float PartySpread = 1.8f;
@@ -371,7 +361,7 @@ public partial class WorldController
             if (prey.Cell.DistanceTo(party.Cell) <= 1)
             {
                 List<WorldMonster> pack = PackOf(prey);
-                if (party.Cell.DistanceTo(_heroCell) <= HelpRange && !InCampZone(_heroCell))
+                if (_fog.IsVisible(party.Cell) || party.Cell.DistanceTo(_heroCell) <= HelpRange)
                 {
                     PreparePartyHunt(party, prey, pack);
                 }
@@ -560,6 +550,11 @@ public partial class WorldController
                 return;
             }
 
+            if (pack.All(m => !_monsters.Contains(m)) && _living?.Companies.Triumph(party.Data.Name, pack.Count) is { } rank)
+            {
+                _rumors.Spread($"{party.Data.Name} ont gagné le rang {rank}. On les a vus passer, ils marchaient moins courbés.");
+            }
+
             if (party.Members.Count == 0)
             {
                 // Groupe anéanti : il a péri pour de bon ; la guilde en formera un autre (directeur).
@@ -610,7 +605,8 @@ public partial class WorldController
         Log.Info(LogCategory, $"Combat lointain terminé en {result.Rounds} tour(s) : victoire de {winner}.");
 
         Vector3 middle = (Grid.CellToWorld(cellA) + Grid.CellToWorld(cellB)) / 2f;
-        MeshInstance3D? marker = CreateSkirmishMarker(middle);
+        var brawl = new Brawl(middle, Beasts: fighters.All(f => f.Combatant.Team != Team.Adventurers));
+        _brawls.Add(brawl);
 
         // Chaque camp se tourne vers l'autre et frappe, en décalé.
         Vector3 Center(Team side) => fighters.Where(f => f.Combatant.Team == side).Select(f => f.View.GlobalPosition).Aggregate(Vector3.Zero, (a, b) => a + b)
@@ -621,9 +617,7 @@ public partial class WorldController
             fighter.View.FaceTowards(Center(foe));
         }
 
-        // Un combat près du héros dure assez pour qu'il le voie ; au loin, il reste bref.
-        bool near = _heroCell.DistanceTo(cellA) <= HelpRange + 2 || _heroCell.DistanceTo(cellB) <= HelpRange + 2;
-        double end = _time + (near ? NearSkirmishShowTime : SkirmishShowTime);
+        double end = _time + SkirmishShowTime;
         while (_time < end && IsInsideTree() && fighters.Count > 0)
         {
             SkirmishFighter striker = fighters[_lifeRandom.Next(0, fighters.Count)];
@@ -636,7 +630,7 @@ public partial class WorldController
             fighters.RemoveAll(f => !IsInstanceValid(f.View));
         }
 
-        marker?.QueueFree();
+        _brawls.Remove(brawl);
         foreach (SkirmishFighter fighter in fighters)
         {
             fighter.Apply(fighter.Combatant);
@@ -644,42 +638,6 @@ public partial class WorldController
 
         done?.Invoke();
         RefreshWorldLifeVisibility();
-    }
-
-    /// <summary>Emblème lumineux (deux épées croisées) qui flotte et pulse au-dessus d'un combat.</summary>
-    private MeshInstance3D? CreateSkirmishMarker(Vector3 position)
-    {
-        if (SkirmishMarker is null)
-        {
-            return null;
-        }
-
-        var marker = new MeshInstance3D
-        {
-            Name = "SkirmishMarker",
-            Mesh = new QuadMesh { Size = Vector2.One * 3.2f },
-            // Mélange additif : le fond noir de l'image disparaît, seule la lumière reste.
-            MaterialOverride = new StandardMaterial3D
-            {
-                AlbedoTexture = SkirmishMarker,
-                BlendMode = BaseMaterial3D.BlendModeEnum.Add,
-                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled,
-                NoDepthTest = true,
-                // Sans cela, le brouillard d'ambiance colore le fond noir et le carré devient visible.
-                DisableFog = true,
-            },
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        };
-        // Enfant de la grille : voilé et masqué avec elle (brouillard, combat du héros).
-        Grid.AddChild(marker);
-        marker.GlobalPosition = position + Vector3.Up * 3f;
-        marker.Visible = _combat is null && _fog.IsVisible(Grid.WorldToCell(position));
-
-        Tween pulse = marker.CreateTween().SetLoops();
-        pulse.TweenProperty(marker, "scale", Vector3.One * 1.2f, 0.4).SetTrans(Tween.TransitionType.Sine);
-        pulse.TweenProperty(marker, "scale", Vector3.One * 0.9f, 0.4).SetTrans(Tween.TransitionType.Sine);
-        return marker;
     }
 
     /// <summary>Animation d'attaque d'une créature : celle de la première carte qui en a une.</summary>

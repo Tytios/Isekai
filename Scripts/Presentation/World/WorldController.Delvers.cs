@@ -143,7 +143,7 @@ public partial class WorldController
             if (!_crewBeaten)
             {
                 choices.Add(new MenuChoice(_crewJoined ? "ILS DESCENDENT AVEC TOI" : "DESCENDRE ENSEMBLE", () => JoinCrew(crew), !_crewJoined,
-                    crew.Data.Temper == PartyTemper.Opportunist ? "Ils se battront à tes côtés jusqu'à la sortie, et garderont la moitié du butin." : "Ils se battront à tes côtés jusqu'à la sortie."));
+                    "Ils se battront à tes côtés jusqu'à la sortie. Le butin se tire au sort entre tous."));
             }
 
             choices.Add(new MenuChoice("DEMANDER CE QU'ILS ONT VU", CrewNews));
@@ -165,7 +165,7 @@ public partial class WorldController
         return crew.Data.Temper switch
         {
             PartyTemper.Generous => "« Avec plaisir. À partir de maintenant, on fait semblant de ne pas avoir peur. »",
-            PartyTemper.Opportunist => "« D'accord. La moitié du butin. On était là avant. »",
+            PartyTemper.Opportunist => "« D'accord. Le butin au tirage, comme tout le monde. On était là avant. »",
             _ => "« Si tu passes devant. »",
         };
     }

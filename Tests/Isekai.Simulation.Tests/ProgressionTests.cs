@@ -74,6 +74,10 @@ public class ProgressionTests
         Assert.Equal(new CardReward(10, 1), rewards.Cards["parry"]);
         Assert.Equal(new CardReward(20, 1), rewards.Cards["strike"]);
         Assert.Equal(15, rewards.CharacterXp);
+        // À trois, chacun a le tiers ; les cartes, elles, ne se partagent pas.
+        CombatRewards shared = CombatRewards.Compute(combat, heroUnit, Rules, sharers: 3);
+        Assert.Equal(5, shared.CharacterXp);
+        Assert.Equal(rewards.Cards, shared.Cards);
     }
 
     [Fact]

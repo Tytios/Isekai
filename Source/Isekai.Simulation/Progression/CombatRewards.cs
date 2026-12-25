@@ -29,7 +29,14 @@ public sealed record CardReward(int Xp, int Uses, int HighUses = 0);
 public sealed record CombatRewards(int CharacterXp, IReadOnlyDictionary<string, CardReward> Cards)
 {
     /// <summary>Calcule les gains de <paramref name="hero"/> à partir du journal du combat.</summary>
-    public static CombatRewards Compute(CombatSession combat, Combatant hero, ProgressionRules rules)
+    /// <param name="combat">Le combat terminé.</param>
+    /// <param name="hero">Celui dont on compte les gains.</param>
+    /// <param name="rules">Règles de progression.</param>
+    /// <param name="sharers">
+    /// Combattants de son camp, lui compris : l'XP des monstres se divise entre eux (demande de l'auteur du 25/12/2026,
+    /// pour qu'on ne vive pas du travail des autres). Celle des cartes reste à qui les joue.
+    /// </param>
+    public static CombatRewards Compute(CombatSession combat, Combatant hero, ProgressionRules rules, int sharers = 1)
     {
         int strongestEnemy = combat.Combatants.Where(c => c.Team != hero.Team).Select(c => c.Level).DefaultIfEmpty(hero.Level).Max();
         var cards = new Dictionary<string, (float Xp, int Uses, int HighUses)>();
@@ -44,7 +51,7 @@ public sealed record CombatRewards(int CharacterXp, IReadOnlyDictionary<string, 
 
         float characterXp = combat.Combatants
             .Where(c => c.Team != hero.Team && !c.IsAlive)
-            .Sum(m => m.Level * rules.CharacterXpPerMonsterLevel * rules.XpMultiplier(hero.Level, m.Level));
+            .Sum(m => m.Level * rules.CharacterXpPerMonsterLevel * rules.XpMultiplier(hero.Level, m.Level)) / Math.Max(1, sharers);
 
         // Arrondi au plus proche, mais au moins 1 XP pour une carte utilisée : l'effort compte.
         return new CombatRewards(
