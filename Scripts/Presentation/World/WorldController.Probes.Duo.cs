@@ -66,8 +66,10 @@ public partial class WorldController
 
         Probe(IsBelow(guest) && guest.Members[0].View.GlobalPosition.Y < -50f && guest.Members[0].View.Visible, "l'ami ne se voit pas sous terre");
         Probe(JoiningParties().Contains(guest), "l'ami ne se battra pas en bas");
+        Probe(guest.Members[0].Sheet is { Deck.Count: > 0 }, "l'ami n'a pas envoyé ses cartes");
         int before = _guards.Count;
-        _guards.ForEach(g => g.Man.Hp = 1);
+        // Assez solides pour tenir plusieurs tours, pas assez pour gagner.
+        _guards.ForEach(g => g.Man.Hp = System.Math.Min(g.Man.MaxHp, 12));
         // C'est l'ami qui frappe ; l'hôte n'a pas bougé de l'entrée.
         if (!await Until(() => _combat is not null, "le coup de l'ami n'ouvre pas de combat"))
         {
@@ -75,6 +77,7 @@ public partial class WorldController
         }
 
         Probe(_lastAllies == 1, $"{_lastAllies} allié(s) au lieu de l'ami seul");
+        Probe(_combat!.Link is { Drives: true, Other.Ai: null }, "le jeu joue le héros de l'ami à sa place");
         await PlayFight(90);
         await Frames(3);
         Probe(InDen && _guards.Count < before, "le combat à deux n'a rien changé");
@@ -88,6 +91,10 @@ public partial class WorldController
         LeaveDen();
         Probe(_delver is null && !guest.Busy && _descentHere is null, "l'ami est resté sous terre");
 
+        await ProbeLoneFights(guest);
+        StandOn(site.Cell);
+        Refreshed();
+
         // L'ami tombe : il se réveille au village, et l'hôte reste en bas.
         await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
         EnterDungeon(site);
@@ -98,7 +105,8 @@ public partial class WorldController
 
         await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
         guest.Members[0].Hp = 0;
-        ReportToGuest(guest, "Chute d'essai.", false, null, new System.Collections.Generic.Dictionary<string, int>());
+        SendReport(guest, "Chute d'essai.", false, null, new System.Collections.Generic.Dictionary<string, int>());
+        WakeGuest(guest);
         Probe(_delver is null && InDen && guest.Cell == VillageCell && guest.Members[0].Hp > 0, "l'ami tombé n'est pas rentré au village");
 
         // Il revient, et coupe sa partie en plein combat.
@@ -110,12 +118,87 @@ public partial class WorldController
         await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
         Refreshed();
         _guards.ForEach(g => g.Man.Hp = 1);
+        // Cette fois avec la préparation : chacun choisit sa case, et on commence quand les deux sont prêts.
+        _probeByHand = true;
         FightRoom(_guards[0].Man, surprise: true);
+        _probeByHand = false;
+        if (_combat is not { Link.Other: { } friend } fight)
+        {
+            Probe(false, "le dernier combat ne se partage pas");
+            return;
+        }
+
+        fight.Autoplay = true;
+        Simulation.Hex.HexCoord stood = friend.Position;
+        Probe(fight.Preparing && fight.PickAnotherStart() is not null, "l'hôte ne choisit pas sa case");
+        fight.PressReady();
+        Probe(fight.Preparing, "l'hôte commence sans attendre l'ami");
+        await Until(() => friend.Position != stood, "l'ami ne choisit pas sa case");
+        await Until(() => !fight.Preparing, "le combat ne commence pas quand les deux sont prêts");
         await PlayFight(90);
         await Until(() => Guest() is null, "l'ami parti est encore là");
         Probe(_delver is null && _goneInFight is null, "la place de l'ami parti reste prise");
         LeaveDen();
         Probe(!InDen, "l'hôte ne remonte plus après le départ de l'ami");
+    }
+
+    /// <summary>Suit un combat jusqu'au bout : les deux écrans d'accord, et ce héros joué ici.</summary>
+    private async Task FollowFight(string which, int seconds = 100)
+    {
+        if (!await Until(() => _combat is not null, $"{which} : le combat ne s'ouvre pas chez l'ami", 30))
+        {
+            return;
+        }
+
+        Combat.CombatController fight = _combat!;
+        int played = 0, turns = 0;
+        bool ended = false;
+        fight.Finished += session =>
+        {
+            Simulation.Combat.Combatant hero = fight.Link is { } link ? session.ById(link.HeroId)! : session.Combatants[0];
+            played = session.CardUses.Count(u => u.Source == hero);
+            turns = session.Round;
+            ended = session.IsOver && !fight.Abandoned;
+        };
+        await PlayFight(seconds);
+        Probe(ended, $"{which} : l'ami n'a pas vu la fin (écrans en désaccord ?)");
+        Probe(played > 0 || turns <= 1, $"{which} : l'ami n'a joué aucune carte en {turns} tour(s)");
+        GD.Print($"Sonde : {which}, l'ami a joué {played} carte(s) en {turns} tour(s).");
+    }
+
+    /// <summary>Hôte : loin de nous, l'ami est attaqué, puis il chasse ; nos monstres disparaissent quand il les tue.</summary>
+    private async Task ProbeLoneFights(WorldParty guest)
+    {
+        StandOn(VillageCell);
+        foreach (bool attacked in new[] { true, false })
+        {
+            await Until(() => guest.Cell == _dungeonSites[0].Cell && !guest.Busy && _time >= _guestSafeUntil, "l'ami n'est pas à l'entrée du donjon", 30);
+            foreach (WorldMonster near in _monsters.Where(m => m.Cell.DistanceTo(guest.Cell) <= 3 && !m.Busy).ToList())
+            {
+                _monsters.Remove(near);
+                near.View.QueueFree();
+            }
+
+            int before = _monsters.Count;
+            Simulation.Hex.HexCoord spot = guest.Cell.Neighbors().First(IsLand);
+            SpawnMonster(Species.Where(m => m.Visual is not null && (m.Temperament == Isekai.Simulation.World.Temperament.Aggressive) == attacked).MinBy(m => m.Level)!, spot);
+            if (_monsters.Count == before)
+            {
+                Probe(false, $"pas de monstre à placer ({(attacked ? "attaqué" : "en chasse")})");
+                return;
+            }
+
+            WorldMonster foe = _monsters[^1];
+            foe.Hp = 1;
+            if (!await Until(() => _guestFoes is not null, $"l'ami seul ne se bat pas ({(attacked ? "attaqué" : "en chasse")})", 30))
+            {
+                continue;
+            }
+
+            Probe(foe.Busy && guest.Busy && _brawls.Count > 0, "on ne voit pas que l'ami se bat");
+            await Until(() => _guestFoes is null && !_monsters.Contains(foe), $"le combat de l'ami seul ne finit pas ({(attacked ? "attaqué" : "en chasse")})", 90);
+            Probe(!_monsters.Contains(foe) && !guest.Busy, $"le monstre vaincu par l'ami est encore là ({(attacked ? "attaqué" : "en chasse")})");
+        }
     }
 
     private async Task ProbeDuoGuest()
@@ -135,17 +218,22 @@ public partial class WorldController
         Offer? strike = DenOffer(_heroView.GlobalPosition);
         Probe(_fightBelow || strike?.Kind == ContourKind.Attack, "on ne propose pas à l'ami de frapper");
         strike?.Open();
-        if (!await Until(() => _fightBelow, "le combat ne se voit pas chez l'ami"))
-        {
-            return;
-        }
-
+        await FollowFight("à deux");
         await Until(() => !_fightBelow, "le combat ne finit jamais chez l'ami", 120);
         Probe(_progress.Level > level || _progress.Xp > xp, "l'ami n'a pas eu sa part d'expérience");
         await Until(() => _purse.Copper == copper + LootSplit.Coins(DuoHoard, 2)[1], "l'ami n'a pas eu sa part du coffre");
         await Until(() => !InDen && !_changingRoom, "l'ami ne remonte pas avec l'hôte");
         Probe(_shades.Count == 0 && _heroView.GlobalPosition.Y > -50f && Grid.Visible, "l'ami est mal revenu en surface");
-        await Until(() => _puppets.Values.Any(p => p.View.Visible), "l'ami ne revoit personne en surface", 10);
+        StandOn(_dungeonSites[0].Cell);
+        await Until(() => _puppets.Values.Any(p => p.View.Visible), "l'ami ne revoit personne en surface", 20);
+        await FollowFight("seul, attaqué");
+        await Until(() => _combat is null && _puppets.Values.Any(p => p.Entity is { Kind: NetEntityKind.Monster, Busy: false } && p.Cell.DistanceTo(_heroCell) <= 1), "l'ami ne voit pas de gibier", 30);
+        Puppet game = _puppets.Values.Where(p => p.Entity is { Kind: NetEntityKind.Monster, Busy: false }).OrderBy(p => p.Cell.DistanceTo(_heroCell)).First();
+        _heroView.SnapTo(game.View.GlobalPosition + new Vector3(1f, 0f, 0f));
+        Offer? hunt = GuestStrikeOffer(_heroView.GlobalPosition);
+        Probe(hunt is not null, "on ne propose pas à l'ami de chasser");
+        hunt?.Open();
+        await FollowFight("seul, en chasse");
         if (!await FollowInDuo())
         {
             return;
@@ -155,7 +243,20 @@ public partial class WorldController
         Probe(_heroCell == VillageCell && _heroHp > 0, "l'ami tombé ne se réveille pas au village");
         if (await FollowInDuo())
         {
-            await Until(() => _fightBelow, "l'ami ne voit pas le dernier combat");
+            await Until(() => _combat is not null, "l'ami ne voit pas le dernier combat");
+            if (_combat is not { Link: not null } fight)
+            {
+                return;
+            }
+
+            Simulation.Combat.Combatant hero = fight.Session.ById(fight.Link.HeroId)!;
+            Simulation.Hex.HexCoord? wanted = fight.PickAnotherStart();
+            Probe(wanted is not null, "l'ami n'a pas le choix de sa case");
+            await Until(() => hero.Position == wanted, "l'ami ne se place pas où il veut");
+            fight.PressReady();
+            await Until(() => !fight.Preparing, "le combat ne commence pas chez l'ami");
+            // Il coupe tout en plein milieu : le jeu doit finir à sa place.
+            await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
         }
     }
 
@@ -179,6 +280,12 @@ public partial class WorldController
             EnterDungeon(_dungeonSites[0]);
             Crouch(true);
             _heroView.SnapTo(_den!.At(_den.Plan.Step(_den.Plan.Rooms[0].Center, new(-1.2f, 4f))));
+            if (OS.GetCmdlineUserArgs().Contains("--show=duofight") && await Until(() => _delver is not null, "l'ami ne descend pas"))
+            {
+                // Le combat s'ouvre dès que les deux sont là, joué à la main (« --demo-plan » compose les tours).
+                await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
+                FightRoom(_guards[0].Man, surprise: true);
+            }
         }
     }
 

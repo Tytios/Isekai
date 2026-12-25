@@ -25,7 +25,7 @@ public partial class CombatController
 
     /// <summary>Cette mort termine-t-elle le combat ? (le héros, ou le dernier ennemi debout)</summary>
     private bool EndsFight(Combatant fallen)
-        => fallen == _hero || (fallen.Team != _hero.Team && !_session.Combatants.Any(c => c != fallen && c.Team == fallen.Team && c.IsActive));
+        => (fallen == _hero && Partner is not { IsActive: true }) || (fallen.Team != _hero.Team && !_session.Combatants.Any(c => c != fallen && c.Team == fallen.Team && c.IsActive));
 
     private void StartFinisher(Vector3 from, Vector3 to)
     {

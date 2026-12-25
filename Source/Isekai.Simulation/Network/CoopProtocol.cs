@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Isekai.Simulation.Combat;
 using Isekai.Simulation.Heroes;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Living;
@@ -40,10 +41,21 @@ namespace Isekai.Simulation.Network;
 [JsonDerivedType(typeof(DenSnapshotMessage), "den")]
 [JsonDerivedType(typeof(StrikeMessage), "strike")]
 [JsonDerivedType(typeof(SpoilsMessage), "spoils")]
+[JsonDerivedType(typeof(FightOpenMessage), "fight")]
+[JsonDerivedType(typeof(FightJoinMessage), "fjoin")]
+[JsonDerivedType(typeof(FightStepMessage), "fstep")]
+[JsonDerivedType(typeof(FightAskMessage), "fask")]
+[JsonDerivedType(typeof(FightPlanMessage), "fplan")]
+[JsonDerivedType(typeof(FightReadyMessage), "fready")]
+[JsonDerivedType(typeof(FightThreatMessage), "fthreat")]
+[JsonDerivedType(typeof(FightLeaveMessage), "fleave")]
+[JsonDerivedType(typeof(FighterMessage), "fighter")]
+[JsonDerivedType(typeof(LoneFightMessage), "lone")]
+[JsonDerivedType(typeof(LoneFightOverMessage), "lonend")]
 public abstract record NetMessage
 {
     /// <summary>Version du protocole : l'hôte refuse un invité d'une autre version.</summary>
-    public const int Version = 4;
+    public const int Version = 5;
 
     /// <summary>Port UDP par défaut.</summary>
     public const int DefaultPort = 24680;
@@ -151,6 +163,56 @@ public sealed record StrikeMessage(int Target) : NetMessage;
 
 /// <summary>Hôte → invité : sa part d'un coffre ouvert à deux, ou un noyau que le sort lui a donné.</summary>
 public sealed record SpoilsMessage(string Title, Dictionary<string, int> Items, int Copper) : NetMessage;
+
+// ───────────────────────────── Un combat sur deux écrans ─────────────────────────────
+
+/// <summary>
+/// Hôte → invité : un combat s'ouvre, son héros y est. L'invité remonte le même combat chez lui ; ensuite, seuls les gestes
+/// voyagent (<see cref="FightStepMessage"/>).
+/// </summary>
+/// <param name="Sheet">Le combat, avant la préparation.</param>
+/// <param name="You">Identifiant de son héros.</param>
+/// <param name="Preparation">Durée de la préparation (s) ; <c>null</c> : celle des règles.</param>
+/// <param name="Starts">Cases de départ proposées à son héros (q, r, q, r…).</param>
+public sealed record FightOpenMessage(FightSheet Sheet, int You, double? Preparation, List<int> Starts) : NetMessage;
+
+/// <summary>Hôte → invité, pendant la préparation : un renfort arrive.</summary>
+public sealed record FightJoinMessage(FighterSheet Fighter, int After) : NetMessage;
+
+/// <summary>De celui qui mène le combat vers l'autre : un geste vient d'être accompli.</summary>
+/// <param name="Step">Le geste.</param>
+/// <param name="Digest">Empreinte du combat juste après : si l'autre n'a pas la même, les deux écrans ont divergé.</param>
+public sealed record FightStepMessage(CombatStep Step, int Digest) : NetMessage;
+
+/// <summary>Invité → hôte : ce que son joueur vient de décider (case de départ, consigne, parade, enchaînement).</summary>
+public sealed record FightAskMessage(CombatStep Step) : NetMessage;
+
+/// <summary>Dans les deux sens : la file d'actions que l'autre compose, à montrer. Validée, elle se jouera.</summary>
+public sealed record FightPlanMessage(int Round, List<CombatStep> Steps, bool Ready) : NetMessage;
+
+/// <summary>Dans les deux sens : prêt à commencer, sans attendre la fin de la préparation.</summary>
+public sealed record FightReadyMessage : NetMessage;
+
+/// <summary>Hôte → invité : cet ennemi va frapper son héros avec cette carte ; à lui de réagir (§7.11).</summary>
+public sealed record FightThreatMessage(CardStep Blow) : NetMessage;
+
+/// <summary>Dans les deux sens : son écran ne suit plus ce combat. Le jeu finit à la place de l'invité.</summary>
+public sealed record FightLeaveMessage : NetMessage;
+
+/// <summary>Invité → hôte : sa fiche de combat, renvoyée à chaque changement d'équipement, de deck ou de niveau.</summary>
+public sealed record FighterMessage(FighterSheet Sheet) : NetMessage;
+
+/// <summary>Un monstre que l'invité affronte sans l'hôte.</summary>
+public sealed record LoneFoe(int Id, string Type, string Name, int Hp, int LevelBonus, float Toughness);
+
+/// <summary>Hôte → invité : ces monstres sont sur lui, et l'hôte est loin. Il mène son combat seul, comme en solo.</summary>
+public sealed record LoneFightMessage(List<LoneFoe> Foes, bool HeroFirst) : NetMessage;
+
+/// <summary>Ce qu'un monstre est devenu.</summary>
+public sealed record LoneFate(int Id, int Hp, bool Gone);
+
+/// <summary>Invité → hôte : son combat est fini. Sans aucun monstre : il n'a pas pu avoir lieu.</summary>
+public sealed record LoneFightOverMessage(List<LoneFate> Fates, bool Fell) : NetMessage;
 
 /// <summary>Encodage des messages pour le transport.</summary>
 public static class NetCodec

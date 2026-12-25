@@ -48,6 +48,8 @@ public partial class WorldController
         => _parties
             .Where(p => (!p.Busy || CrewFollows(p) || IsBelow(p)) && p.Members.Count > 0)
             .Where(p => p.RemotePeer is not null ? InDen ? IsBelow(p) : p.Cell.DistanceTo(_heroCell) <= Isekai.Simulation.Network.CoopRules.JoinRange : p == _helped || CrewFollows(p) || (Escorts(p) && p.Cell.DistanceTo(_heroCell) <= EscortJoinRange))
+            // L'autre joueur juste après le héros : les deux préparent leur tour ensemble.
+            .OrderBy(p => p.RemotePeer is null)
             .ToList();
 
     /// <summary>
@@ -56,10 +58,10 @@ public partial class WorldController
     /// </summary>
     private List<(Combatant Combatant, WorldParty Party, PartyMember Member)> AddAllies(
         List<WorldParty> parties, IReadOnlyList<HexCoord> starts,
-        Dictionary<CardDefinition, CardResource> cardData, Dictionary<Combatant, UnitView> views, Dictionary<Combatant, Texture2D> portraits)
+        Dictionary<CardDefinition, CardResource> cardData, Dictionary<Combatant, UnitView> views, Dictionary<Combatant, Texture2D> portraits, bool fromShadow)
     {
         var allies = new List<(Combatant, WorldParty, PartyMember)>();
-        int id = 50;
+        int id = GuestFighterId;
         foreach (WorldParty party in parties)
         {
             party.Busy = true;
@@ -70,7 +72,9 @@ public partial class WorldController
                     break;
                 }
 
-                Combatant combatant = NewAlly(member, id++, starts[allies.Count], cardData);
+                HexCoord start = starts[allies.Count];
+                Combatant combatant = (party.RemotePeer is not null ? GuestFighter(member, id, start, cardData, fromShadow) : null) ?? NewAlly(member, id, start, cardData);
+                id++;
                 views[combatant] = member.View;
                 allies.Add((combatant, party, member));
             }
@@ -93,6 +97,37 @@ public partial class WorldController
             CritChance = member.Data.Weapon?.CritChance ?? 0,
         };
 
+    private static int RaisedHp(int maxHp) => System.Math.Max(1, Mathf.CeilToInt(maxHp * RaisedHealth));
+
+    /// <summary>Le combat est joué : l'invité apprend ce qu'il y gagne. Son corps, lui, attend la fin de l'écran de combat.</summary>
+    private void TellGuestOutcome(List<(Combatant Combatant, WorldParty Party, PartyMember Member)> allies, CombatSession session)
+    {
+        if (allies.FirstOrDefault(a => a.Party.RemotePeer is not null) is not { Combatant: { } combatant, Party: { } party, Member: { } member })
+        {
+            return;
+        }
+
+        bool lost = session.Outcome == CombatOutcome.Defeat;
+        member.Hp = lost ? 0 : combatant.IsAlive ? combatant.Hp : RaisedHp(member.Data.MaxHp);
+        member.Mana = combatant.Mana;
+        // Mêmes règles que pour tous ceux qui se battent : l'expérience se partage, le butin se tire au sort.
+        CombatRewards? gains = lost ? null : CombatRewards.Compute(session, combatant, _progress.Rules, session.Combatants.Count(c => c.Team == combatant.Team));
+        if (session.Outcome == CombatOutcome.Fled && IsBelow(party) && _den is { } below)
+        {
+            _delver!.At = below.Plan.Entrance;
+        }
+
+        string text = session.Outcome switch
+        {
+            CombatOutcome.Victory when !combatant.IsAlive => $"{Hero.Name} t'a relevé.",
+            CombatOutcome.Victory => $"Victoire aux côtés de {Hero.Name}.",
+            CombatOutcome.Fled => "Vous avez pris la fuite.",
+            _ => "Vous êtes tombés tous les deux.",
+        };
+        SendReport(party, text, session.Outcome == CombatOutcome.Victory, gains, _guestLoot, session.Outcome == CombatOutcome.Fled);
+        _guestLoot = new Dictionary<string, int>();
+    }
+
     /// <summary>Après le combat : blessures, morts, et retour des alliés sur leur dalle.</summary>
     private void ReturnAllies(List<(Combatant Combatant, WorldParty Party, PartyMember Member)> allies, CombatSession session)
     {
@@ -102,20 +137,15 @@ public partial class WorldController
             // Le héros de l'invité : on lui raconte le combat (il se réveille au village s'il est tombé).
             if (party.RemotePeer is not null)
             {
-                member.Hp = combatant.Hp;
-                member.Mana = combatant.Mana;
-                bool won = session.Outcome == CombatOutcome.Victory;
-                // Mêmes règles que pour tous ceux qui se battent : l'expérience se partage, le butin se tire au sort.
-                CombatRewards? gains = session.Outcome == CombatOutcome.Defeat ? null
-                    : CombatRewards.Compute(session, combatant, _progress.Rules, session.Combatants.Count(c => c.Team == combatant.Team));
-                if (session.Outcome == CombatOutcome.Fled && IsBelow(party) && _den is { } below)
+                if (session.Outcome == CombatOutcome.Defeat)
                 {
-                    _delver!.At = below.Plan.Entrance;
+                    WakeGuest(party);
+                }
+                else if (!combatant.IsAlive)
+                {
+                    RenewGuestView(party);
                 }
 
-                ReportToGuest(party, won ? $"Victoire aux côtés de {Hero.Name}." : session.Outcome == CombatOutcome.Fled ? $"{Hero.Name} a sonné la retraite." : $"{Hero.Name} n'a pas tenu : le combat est perdu.",
-                    won, gains, _guestLoot, session.Outcome == CombatOutcome.Fled);
-                _guestLoot = new Dictionary<string, int>();
                 member.View.Visible = true;
                 member.View.Scale = Vector3.One;
                 member.View.SnapTo(IsBelow(party) && _den is { } den ? den.At(_delver!.At) : Grid.CellToWorld(party.Cell) + member.Offset);

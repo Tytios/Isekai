@@ -8,13 +8,15 @@
 |---|---|---|
 | ⏸️ | **Cinématique** : images à refaire avec toi, gravures arrêtées (textes courts écrits) | 25/12 |
 | ⏸️ | **trismega** : reconnexion, licence des images à confirmer | 24/12 |
-| 🔴 | Partie en ligne avec un ami : qu’il joue lui-même ses cartes en combat, avant de rouvrir le bouton « À deux » | 25/12 |
+| ⏸️ | **Partie en ligne** : l'essayer entre deux vrais ordinateurs, puis rouvrir le bouton « À deux » si elle te plaît | 25/12 |
 | 🔴 | Combat : réordonner la file d'actions | 16/12 |
+| 🔴 | Combat : les monstres faibles n'attaquent plus dès que ta Parade suffit à absorber leur coup | 25/12 |
 
 ## Fait
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Partie en ligne** : ton ami joue lui-même ses cartes, vous préparez vos tours ensemble ; il combat aussi seul | 25/12 |
 | ✅ | **Capitale** : ville fortifiée lointaine, 27 habitants, 10 quêtes, 3 zones périlleuses (noms à valider) | 25/12 |
 | ✅ | **Donjons** : 4 lieux, population qui déborde, aventuriers croisés, contrats ; un ami peut y descendre et tout partager | 25/12 |
 | ✅ | **Cartes gravées avec un noyau, esquive, 6 rencontres de voyage** | 25/12 |

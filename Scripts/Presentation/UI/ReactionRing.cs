@@ -193,7 +193,8 @@ public partial class ReactionRing : Control
     private void DrawFlare()
     {
         float t = (float)(_elapsed / FlareSeconds);
-        if (t >= 1f)
+        // Au tout dernier instant, les rayons n'ont plus d'épaisseur : rien à dessiner.
+        if (t >= 0.98f)
         {
             return;
         }
@@ -214,7 +215,7 @@ public partial class ReactionRing : Control
     private void DrawVerdict(float t)
     {
         float fade = Mathf.Clamp(1f - (t / 0.6f), 0f, 1f);
-        if (fade <= 0f)
+        if (fade <= 0.03f)
         {
             return;
         }

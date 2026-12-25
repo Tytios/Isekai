@@ -190,6 +190,11 @@ public partial class WorldController
             return fight;
         }
 
+        if (GuestStrikeOffer(hero) is { } strike)
+        {
+            return strike;
+        }
+
         WorldParty? party = _parties
             .Where(p => p.RemotePeer is null && !p.Busy && p.Members.Any(m => m.View.Visible && Gap(m.View.GlobalPosition) <= TalkReach))
             .OrderBy(p => Escorts(p) ? 1 : 0)

@@ -13,6 +13,7 @@ using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Feel;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Network;
 
 namespace Isekai.Presentation.Combat;
 
@@ -197,7 +198,8 @@ public partial class CombatController : Node
         _hud = hud;
         _views = views;
         _cardData = cardData;
-        _hero = session.Combatants.First(c => c.Ai is null);
+        _hero = Link is { } link ? session.ById(link.HeroId)! : session.Combatants.First(c => c.Ai is null);
+        SetUpLink();
         _rig = camera.GetParentOrNull<TacticalCamera>();
         _baseTimeScale = Engine.TimeScale;
 
@@ -218,6 +220,13 @@ public partial class CombatController : Node
         FaceEnemies();
         RefreshLabels();
         Game.Instance.Audio.PlayUi(UiSound.Notice);
+
+        if (Follows)
+        {
+            // L'autre écran mène : lui seul dira quand le combat commence.
+            EnterPreparation(heroStartChoices);
+            return;
+        }
 
         // Le mode automatique (tests) saute la préparation, comme un choix sans alternative.
         if (_autoplay || (heroStartChoices.Count <= 1 && _comingOffers.Count == 0) || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-prep") >= 0)
@@ -431,6 +440,7 @@ public partial class CombatController : Node
     private void StartBattle()
     {
         SettleOffers(all: !_prepared);
+        _started = true;
         _session.Start();
         _hud.Flash("COMBAT", "Un ennemi te barre la route.");
         Pump();
@@ -454,21 +464,36 @@ public partial class CombatController : Node
 
     private void RefreshPreparationUi()
     {
+        if (_ready)
+        {
+            _grid.SetHintOverlay(Array.Empty<(HexCoord, Color)>());
+            _hud.SetHint(Link?.Other is { } other && !_otherReady ? $"En attente de {other.Name}…" : string.Empty);
+            return;
+        }
+
         var hints = _startChoices.Select(c => (c, c == _hero.Position ? PathColor : StartChoiceColor)).ToList();
         _grid.SetHintOverlay(hints);
         _grid.SetHighlight(_hovered);
-        _hud.SetHint($"Préparation : clique sur une case bleue pour choisir ton départ.   ·   {InputActions.KeyOf(InputActions.EndTurn)} ou PRÊT : commencer.");
+        _hud.SetHint($"Préparation : clique sur une case bleue pour choisir ton départ.   ·   {InputActions.KeyOf(InputActions.EndTurn)} ou PRÊT : commencer.{(_otherReady && Partner is { } waiting ? $"   ·   {waiting.Name} t'attend." : string.Empty)}");
         _hud.SetTimer("PRÉPARATION", _preparationLeft);
     }
 
     private void OnPreparationClick(HexCoord cell)
     {
-        if (cell == _hero.Position)
+        if (cell == _hero.Position || _ready)
         {
             return;
         }
 
-        if (_startChoices.Contains(cell) && _session.TryPlaceBeforeStart(_hero, cell))
+        if (Follows && _startChoices.Contains(cell) && _session.Combatants.All(c => c.Position != cell))
+        {
+            // Celui qui mène vérifie que la case est libre, et la réponse déplace le héros.
+            Game.Instance.Audio.PlayUi(UiSound.Select);
+            Link!.Send(new FightAskMessage(new PlaceStep(_hero.Id, cell.Q, cell.R)));
+            return;
+        }
+
+        if (!Follows && _startChoices.Contains(cell) && _session.TryPlaceBeforeStart(_hero, cell))
         {
             Game.Instance.Audio.PlayUi(UiSound.Select);
             _views[_hero].SnapTo(_grid.CellToWorld(cell));
@@ -481,18 +506,33 @@ public partial class CombatController : Node
         }
     }
 
-    private void FinishPreparation()
+    private void FinishPreparation(bool force = false)
     {
-        if (!_preparing)
+        if (!_preparing || (_ready && !force))
         {
             return;
         }
 
+        if (Follows || (!force && Partner is not null && !_otherReady))
+        {
+            // On commence ensemble : quand les deux sont prêts, ou au bout du temps.
+            _ready = true;
+            _hud.SetActions(canEndTurn: false, canFlee: false);
+            Link!.Send(new FightReadyMessage());
+            RefreshPreparationUi();
+            return;
+        }
+
+        LeavePreparation();
+        StartBattle();
+    }
+
+    private void LeavePreparation()
+    {
         _preparing = false;
         _hud.SetEndTurnText("VALIDER LE TOUR");
         _hud.SetTimer(null);
         Log.Info(LogCategory, $"Préparation terminée : départ en {_hero.Position}.");
-        StartBattle();
     }
 
     // ───────────────────────────── Temps ─────────────────────────────
@@ -505,9 +545,9 @@ public partial class CombatController : Node
             _preparationLeft -= delta;
             TickOffers(delta);
             _hud.SetTimer("PRÉPARATION", Math.Max(0, _preparationLeft));
-            if (_preparationLeft <= 0)
+            if (_preparationLeft <= 0 && !(Follows && _ready))
             {
-                FinishPreparation();
+                FinishPreparation(force: true);
             }
 
             return;
@@ -544,6 +584,7 @@ public partial class CombatController : Node
         }
 
         TickTime(delta);
+        TakeOrdersWhilePlanning();
         if (!_awaitingPlayer)
         {
             return;
@@ -675,6 +716,11 @@ public partial class CombatController : Node
             {
                 await PlayPendingEvents();
                 RefreshLabels();
+                if (_left)
+                {
+                    Close();
+                    return;
+                }
 
                 if (_runningPlan is { } running)
                 {
@@ -688,6 +734,16 @@ public partial class CombatController : Node
                     _hud.SetTimer(null);
                     ShowOutcome();
                     return;
+                }
+
+                if (Follows)
+                {
+                    if (!await Follow())
+                    {
+                        return;
+                    }
+
+                    continue;
                 }
 
                 Combatant current = _session.Current!;
@@ -704,11 +760,15 @@ public partial class CombatController : Node
                     _actionsThisTurn = 0;
                 }
 
-                if (current == _hero && !_autoplay && _clockRound != _session.Round)
+                if (Partner is not null && current.Ai is null && (_autoplay || !_session.CanAct(_hero) || _submittedRound == _session.Round))
                 {
-                    _clockRound = _session.Round;
-                    _clock.EndTurn();
-                    _clock.StartTurn();
+                    await PlayTogether();
+                    continue;
+                }
+
+                if (current == _hero && !_autoplay)
+                {
+                    StartHourglass();
                 }
 
                 if (current.Ai is null && !_autoplay)
@@ -719,9 +779,13 @@ public partial class CombatController : Node
 
                 await Wait(MonsterActionDelay);
                 CombatDecision decision = MonsterBrain.Decide(_session, current);
-                if (IsParryable(current, decision))
+                if ((!_autoplay || DemoReaction().Active) && IsParryable(current, decision, _hero))
                 {
                     _session.SetDefense(_hero, await RunDefense(current, decision.Card!.Definition));
+                }
+                else if (Partner is { } other && IsParryable(current, decision, other))
+                {
+                    _session.SetDefense(other, await AskDefense(current, decision, other));
                 }
 
                 bool done = !MonsterBrain.Execute(_session, current, decision);
@@ -738,6 +802,17 @@ public partial class CombatController : Node
         finally
         {
             _pumping = false;
+        }
+    }
+
+    /// <summary>Le sablier du tour, une fois par tour de table.</summary>
+    private void StartHourglass()
+    {
+        if (_clockRound != _session.Round)
+        {
+            _clockRound = _session.Round;
+            _clock.EndTurn();
+            _clock.StartTurn();
         }
     }
 
@@ -778,6 +853,7 @@ public partial class CombatController : Node
         }
 
         RefreshPlan();
+        RefreshOther();
     }
 
     /// <summary>
@@ -958,8 +1034,16 @@ public partial class CombatController : Node
             return;
         }
 
-        // La boucle principale joue la file action par action (QTE d'enchaînement entre deux).
-        _runningPlan = _plan;
+        if (Follows || Partner is not null)
+        {
+            Submit(_plan);
+        }
+        else
+        {
+            // La boucle principale joue la file action par action (QTE d'enchaînement entre deux).
+            _runningPlan = _plan;
+        }
+
         _plan = null;
         _selected = null;
         Pump();
@@ -1031,6 +1115,8 @@ public partial class CombatController : Node
         }
 
         _hud.SetPlan(slots, _plan.Ghost.DecisionPoints, visible: true);
+        SendPlan(_plan, ready: false);
+        FindClash();
         RefreshPlayerUi();
     }
 
@@ -1118,6 +1204,7 @@ public partial class CombatController : Node
         _hud.SetActions(canEndTurn: true, canFlee: !_plan.TurnEnds && view.ExitCells.Contains(ghost.Position));
 
         var hints = new List<(HexCoord, Color)>(FireHints(view));
+        hints.AddRange(OtherHints());
         // Les chemins déjà prévus restent tracés, plus vifs que les cases atteignables.
         foreach (PlannedMove move in _plan.Actions.OfType<PlannedMove>())
         {
@@ -1192,7 +1279,7 @@ public partial class CombatController : Node
             }
         }
 
-        _hud.SetHint(hint);
+        _hud.SetHint(_otherText + hint + _clash);
         _grid.SetHintOverlay(hints);
         _grid.SetHighlight(_hovered);
     }
@@ -1430,6 +1517,11 @@ public partial class CombatController : Node
             _ => ("DÉFAITE", "Tu t'effondres."),
         };
 
+        if (!_hero.IsAlive && _session.Outcome != CombatOutcome.Defeat)
+        {
+            text += $"\n{Link?.Other?.Name ?? "Un ami"} te relève.";
+        }
+
         if (OutcomeDetails?.Invoke(_session) is { Length: > 0 } details)
         {
             text += "\n\n" + details;
@@ -1479,6 +1571,8 @@ public partial class CombatController : Node
         _hud.LowerHand(false);
         _ghost?.QueueFree();
         _ghost = null;
+        _otherGhost?.QueueFree();
+        _otherGhost = null;
         _runningPlan = null;
         _grid.SetZoneOverlay(Array.Empty<(HexCoord, Color)>());
         _grid.SetHintOverlay(Array.Empty<(HexCoord, Color)>());
@@ -1741,7 +1835,8 @@ public partial class CombatController : Node
             if (e.Combatant == _hero)
             {
                 Game.Instance.Audio.Play(Sfx.Death);
-                Game.Instance.Audio.Muffled = true;
+                // Si l'autre héros tient encore, on continue de le regarder.
+                Game.Instance.Audio.Muffled = _session.Outcome == CombatOutcome.Defeat;
             }
 
             fallen.Burst(Vector3.Up, new Color(0.62f, 0.58f, 0.52f), 18, 2.2f);
@@ -1792,12 +1887,11 @@ public partial class CombatController : Node
     /// Les charges (le déplacement s'anime avant le coup) et les coups préparés (résolus en début
     /// de tour, déjà annoncés et contrés par la parade des cartes) ne le sont pas.
     /// </summary>
-    private bool IsParryable(Combatant attacker, CombatDecision decision)
-        => (!_autoplay || DemoReaction().Active)
-            && decision.Kind == CombatDecisionKind.PlayCard
-            && decision.Target == _hero
-            && _session.GuardOf(_hero, attacker) is null
-            && attacker.Team != _hero.Team
+    private bool IsParryable(Combatant attacker, CombatDecision decision, Combatant defender)
+        => decision.Kind == CombatDecisionKind.PlayCard
+            && decision.Target == defender
+            && _session.GuardOf(defender, attacker) is null
+            && attacker.Team != defender.Team
             && decision.Card is { } card
             && card.Definition.Effects.Any(e => e is DamageEffect or AreaDamageEffect)
             && !card.Definition.Effects.OfType<ChargeEffect>().Any();

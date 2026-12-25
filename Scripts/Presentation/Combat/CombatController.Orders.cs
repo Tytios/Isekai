@@ -3,6 +3,7 @@ using Godot;
 using Isekai.Core;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Network;
 
 namespace Isekai.Presentation.Combat;
 
@@ -17,7 +18,7 @@ public partial class CombatController
 
     private void OnOrderPressed(AllyOrderKind kind)
     {
-        if (!_awaitingPlayer || !_session.AlliesOf(_hero).Any())
+        if (!_awaitingPlayer || !Commands)
         {
             return;
         }
@@ -83,21 +84,35 @@ public partial class CombatController
 
     private void GiveOrder(AllyOrderKind? kind, Combatant? target = null)
     {
+        if (Follows)
+        {
+            Link!.Send(new FightAskMessage(new OrderStep(_hero.Id, kind, target?.Id)));
+            return;
+        }
+
         if (!_session.TryGiveOrder(_hero, kind, target))
         {
             Game.Instance.Audio.PlayUi(UiSound.Error);
             return;
         }
 
+        SayOrder(_hero, kind, target);
+        RefreshPlayerUi();
+    }
+
+    /// <summary>On n'ordonne rien à un autre joueur : seulement aux compagnons joués par le jeu.</summary>
+    private bool Commands => _session.AlliesOf(_hero).Any(a => a.Ai is not null);
+
+    private void SayOrder(Combatant leader, AllyOrderKind? kind, Combatant? target)
+    {
         Game.Instance.Audio.PlayUi(UiSound.Confirm);
-        _views[_hero].Say(kind switch
+        _views[leader].Say(kind switch
         {
             AllyOrderKind.Protect => "Protégez-moi !",
             AllyOrderKind.Focus => $"Tous sur {target!.Name} !",
             AllyOrderKind.FallBack => "Reculez !",
             _ => "Faites à votre idée.",
         });
-        RefreshPlayerUi();
     }
 
     private bool HandleOrderKey(Key key)
@@ -119,5 +134,5 @@ public partial class CombatController
     }
 
     private void RefreshOrders()
-        => _hud.SetOrders(_awaitingPlayer && _session.AlliesOf(_hero).Any(), _session.Order is { } order && order.Target is null or { IsActive: true } ? order.Kind : null, _pointing, _session.Order?.Target?.Name);
+        => _hud.SetOrders(_awaitingPlayer && Commands, _session.Order is { } order && order.Target is null or { IsActive: true } ? order.Kind : null, _pointing, _session.Order?.Target?.Name);
 }

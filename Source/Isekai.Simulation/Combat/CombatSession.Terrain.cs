@@ -344,6 +344,9 @@ public sealed partial class CombatSession
     /// elle vaut jusqu'à la prochaine, donc une par tour. Gratuite.
     /// </summary>
     public bool TryGiveOrder(Combatant leader, AllyOrderKind? kind, Combatant? target = null)
+        => Act(new OrderStep(leader.Id, kind, target?.Id), () => GiveOrder(leader, kind, target));
+
+    private bool GiveOrder(Combatant leader, AllyOrderKind? kind, Combatant? target)
     {
         if (!IsTurnOf(leader) || leader.Ai is not null || !AlliesOf(leader).Any())
         {

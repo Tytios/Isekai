@@ -202,7 +202,7 @@ public sealed class Combatant
     public bool IsShaken { get; internal set; }
 
     /// <summary>Profil d'IA ; <c>null</c> pour un personnage contrôlé par un joueur.</summary>
-    public AiProfile? Ai { get; }
+    public AiProfile? Ai { get; internal set; }
 
     /// <summary>Multiplicateur du coût de déplacement imposé par les statuts en main (ex. Crachat).</summary>
     public int MoveCostMultiplier

@@ -6,6 +6,7 @@ using Isekai.Core;
 using Isekai.Presentation.UI;
 using Isekai.Presentation.World;
 using Isekai.Simulation.Combat;
+using Isekai.Simulation.Network;
 
 namespace Isekai.Presentation.Combat;
 
@@ -37,7 +38,7 @@ public partial class CombatController
     public bool HasOffer => _offer is not null;
 
     /// <summary>Sondes : lance le combat sans attendre, comme la fin du sablier.</summary>
-    public void SkipPreparation() => FinishPreparation();
+    public void SkipPreparation() => FinishPreparation(force: true);
 
     /// <summary>Sondes : anime ce qui vient d'arriver dans le combat.</summary>
     public void Wake()
@@ -181,6 +182,8 @@ public partial class CombatController
         Game.Instance.Audio.PlayUi(UiSound.Confirm);
         foreach (Combatant newcomer in offer.Join())
         {
+            // L'autre écran les voit arriver aussi (il sait déjà après qui ils jouent : juste avant eux dans l'ordre).
+            Link?.Send(new FightJoinMessage(FighterSheet.Of(newcomer), _session.Combatants[IndexIn(_session, newcomer) - 1].Id));
             // Ils arrivent en courant depuis le bord du terrain, du côté du héros.
             UnitView view = _views[newcomer];
             Vector3 place = _grid.CellToWorld(newcomer.Position);

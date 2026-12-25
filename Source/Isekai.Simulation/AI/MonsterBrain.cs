@@ -45,7 +45,7 @@ public static class MonsterBrain
     /// <summary>Choisit la prochaine action du monstre dont c'est le tour.</summary>
     public static CombatDecision Decide(CombatSession combat, Combatant self)
     {
-        if (combat.IsOver || combat.Current != self)
+        if (!combat.CanAct(self))
         {
             return CombatDecision.End;
         }
@@ -158,7 +158,7 @@ public static class MonsterBrain
     /// <summary>Joue tout le tour du monstre (sans animation).</summary>
     public static void PlayTurn(CombatSession combat, Combatant self)
     {
-        for (int i = 0; i < MaxActionsPerTurn && combat.Current == self && !combat.IsOver; i++)
+        for (int i = 0; i < MaxActionsPerTurn && combat.CanAct(self); i++)
         {
             CombatDecision decision = Decide(combat, self);
             if (!Execute(combat, self, decision) || decision.Kind is CombatDecisionKind.EndTurn or CombatDecisionKind.Flee)
@@ -168,7 +168,7 @@ public static class MonsterBrain
         }
 
         // Si le tour n'est pas fini (garde-fou ou action refusée), on le termine proprement.
-        if (combat.Current == self && !combat.IsOver)
+        if (combat.CanAct(self))
         {
             combat.EndTurn(self);
         }

@@ -153,6 +153,12 @@ public partial class WorldController
     /// <summary>L'invité frappe : l'hôte vérifie qu'il est à portée, et le combat commence pour les deux.</summary>
     private void OnStrike(long peer, int target)
     {
+        if (_delver is null)
+        {
+            OnSurfaceStrike(peer, target);
+            return;
+        }
+
         if (_delver is not { } delver || delver.Party.RemotePeer != peer || _den is not { } den || _combat is not null || _changingRoom)
         {
             return;
@@ -328,9 +334,9 @@ public partial class WorldController
         }
 
         GetReadyToDescend();
-        foreach ((UnitView view, _) in _puppets.Values)
+        foreach (Puppet puppet in _puppets.Values)
         {
-            view.Visible = false;
+            puppet.View.Visible = false;
         }
 
         _fightBelow = false;
@@ -382,8 +388,13 @@ public partial class WorldController
                 RefreshGates();
                 // L'hôte ignore un pas pendant un combat, ou là où son monde n'est pas encore chargé : on le lui redit.
                 _sentCell = null;
-                SendGuestPosition();
+                if (_combat is null)
+                {
+                    SendGuestPosition();
+                }
             }
+
+            SendSheet();
         }
 
         if (_den is not { } den || _changingRoom)
@@ -419,7 +430,6 @@ public partial class WorldController
             if (!_fightBelow)
             {
                 StopWalking();
-                Hud.Flash("COMBAT", $"{_hostBelow?.Host} mène le combat, tu te bats à ses côtés.", 2.6);
             }
 
             _fightBelow = true;

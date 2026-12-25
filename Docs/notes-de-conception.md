@@ -103,10 +103,10 @@ Des lieux fixes du monde, chacun à sa distance du départ, avec ses murs, ses o
 - Équilibre mesuré par `--balance=dungeon`. Règles dans `Depths`.
 - **À deux (partie en ligne, 25/12/2026)** : l'ami peut rejoindre le héros en bas, dans un donjon comme dans un repaire.
   - Il marche librement et voit les mêmes salles, les mêmes gardes et leur vigilance. Chacun peut se faire repérer, chacun peut frapper dans le dos.
-  - Un combat engage toujours les deux, où que soit l'autre. Comme en surface, le jeu fait encore jouer le héros de l'ami.
+  - Un combat engage toujours les deux, où que soit l'autre. L'ami y joue lui-même son héros (§12).
   - Expérience partagée ; butin, noyaux et objets du coffre tirés au sort entre tous ; pièces du coffre à parts égales. L'objet de l'histoire et la carte du maître restent à celui qui mène la partie.
   - L'ami peut remonter seul. Quand l'hôte remonte ou tombe, l'ami remonte aussi. S'il tombe, il se réveille au village.
-  - Pas encore : le contrat de guilde de l'ami n'avance pas.
+  - Les monstres abattus ensemble comptent aussi pour les contrats de chasse de l'ami. Ses contrats de donjon, eux, n'avancent pas encore.
 
 ## 6. Progression
 
@@ -804,6 +804,13 @@ Fiches dans `Data/Encounters/` (l'auteur peut en ajouter sans code), règles dan
     - Le tour se joue quand les deux ont validé ou quand le sablier est vide.
     - La résolution alterne les actions selon l'initiative ; un aperçu indique si deux actions se gênent (même case visée, cible déjà morte).
     - Pourquoi : on n'attend jamais l'autre, et on peut se coordonner (« je l'immobilise, tu frappes »). C'est le défaut majeur du tour par tour à plusieurs qui disparaît.
+  - **Réalisé le 25/12/2026** : dans un combat partagé, chacun joue ses propres cartes.
+    - Chacun voit la file de l'autre écrite au-dessus de la sienne, son fantôme doré et son chemin ; une ligne prévient si deux actions se gênent.
+    - Chacun choisit sa case de départ ; on commence quand les deux sont prêts, ou au bout du temps. Chacun fait ses parades et ses enchaînements.
+    - Tant que l'un des deux tient, le combat continue. En cas de victoire, celui qui est tombé est relevé avec 10 % de ses PV. S'ils tombent tous les deux, l'ami se réveille au village.
+    - Si l'ami part, ou a un menu ouvert quand le combat éclate, le jeu joue son héros à sa place.
+    - Attaqué loin de l'autre, l'ami mène son combat seul, comme en solo. Il peut aussi attaquer lui-même une bête croisée.
+    - Pour le code : un seul ordinateur mène le combat et envoie chaque geste, l'autre le refait et vérifie qu'il obtient le même résultat (`CombatSession.Steps.cs`, `CombatController.Shared.cs`, `WorldController.SharedFight.cs`).
 - **Univers persistant qui vit tout seul.**
   - Sur le serveur dédié, le monde tourne en continu : PNJ, groupes d'aventuriers, économie, monstres, saisons, quêtes.
   - En solo, le monde ne tourne que quand le jeu est lancé. Solution : une simulation de rattrapage au chargement.
@@ -829,7 +836,7 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 - **Directeur du monde** (demande du 14/12/2026) : toutes les 30 s de jeu, il recense les monstres. Les meutes font des petits jusqu'à 3 par repaire (pas les solitaires territoriaux). Une espèce en surnombre (3 de plus que ses repaires) fait apparaître à la guilde une quête « Abattage », retirée à l'équilibre. Un objet qui manque au marché (prix ×1,4) fait apparaître une quête « Pénurie ». Les groupes anéantis périssent pour de bon ; la guilde en forme d'autres (3 groupes visés, noms générés).
 - **Marché** : vendre un objet fait baisser son cours (−6 % par unité), en acheter le fait monter, borné entre ×0,4 et ×2 ; retour lent à l'équilibre (demi-vie ≈ 7 min). Les aventuriers revendent aussi leur butin.
 - **Monstres vétérans** (demande du 14/12/2026) : un monstre qui tue le héros (+2 niveaux) ou un groupe (+1) gagne un titre (« tueur de… », « le Redouté », « le Fléau »), +15 % de PV par niveau, et évolue au bout de 3 niveaux (loup → loup alpha, slime → limon venimeux). Le tuer éteint la lignée. **Brevet** : le « Nemesis system » appartient à Warner Bros (pas Disney), brevet américain valable jusqu'en 2036. On reste volontairement loin de son cœur (hiérarchie de capitaines, luttes de pouvoir, souvenirs dialogués) ; à faire vérifier par un juriste avant une sortie commerciale.
-- **Multijoueur à deux (§12), première version** : l'hôte fait tourner le monde, l'invité y amène son héros et sa progression (ENet, port UDP 24680 ; bouton « À deux » du menu). L'invité se joint aux combats de l'hôte à 2 dalles ou moins (joué par l'IA) ; ses propres rencontres sont résolues d'un coup. **Reste à faire** : combat au tour par tour avec deux humains (sablier partagé, §12), passage par les sockets réseau de Steam (invitations entre amis), sauvegarde du monde côté hôte seulement.
+- **Multijoueur à deux (§12), première version** : l'hôte fait tourner le monde, l'invité y amène son héros et sa progression (ENet, port UDP 24680 ; bouton « À deux » du menu). L'invité se joint aux combats de l'hôte à 2 dalles ou moins, et y joue lui-même depuis le 25/12/2026 (§12). **Reste à faire** : passage par les sockets réseau de Steam (invitations entre amis), sauvegarde du monde côté hôte seulement.
 
 ## 13. Questions ouvertes
 
@@ -837,7 +844,6 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 
 - Pendant qu'un joueur est en combat, le monde continue-t-il de tourner pour l'autre joueur (oui a priori) ? Le joueur en combat est-il visible et vulnérable sur la carte ?
 - Le monde est-il généré de façon procédurale, fait à la main, ou un mélange ?
-- Que se passe-t-il si un joueur se déconnecte en plein combat ?
 - Fatigue : la magie consomme-t-elle la même barre ?
 - Système de cartes : voir §7.7.
 - Guilde et groupes d'aventuriers : voir §10.

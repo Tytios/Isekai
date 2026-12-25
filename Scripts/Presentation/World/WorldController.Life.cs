@@ -118,6 +118,9 @@ public partial class WorldController
 
         public int SpellPower { get; set; }
 
+        /// <summary>Héros de l'invité : sa fiche de combat, telle qu'il l'a envoyée.</summary>
+        public Isekai.Simulation.Network.FighterSheet? Sheet { get; set; }
+
         /// <summary>Sorts lancés pendant le dernier combat, à lui rapporter.</summary>
         public int Casts { get; set; }
     }
@@ -521,8 +524,7 @@ public partial class WorldController
             fighters.Add(new SkirmishFighter(member.View, combatant, AttackAnimation(member.Data.Deck), result =>
             {
                 member.Hp = result.Hp;
-                // Le héros de l'invité ne meurt pas pour de bon : il se réveillera au village.
-                if (!result.IsAlive && party.RemotePeer is null)
+                if (!result.IsAlive)
                 {
                     party.Members.Remove(member);
                     BuryView(member.View);
@@ -536,34 +538,7 @@ public partial class WorldController
             party.Busy = false;
             SheatheWeapons(party);
             party.NextThinkAt = _time + 1.5;
-            if (party.RemotePeer is null)
-            {
-                SellPartyLoot(pack);
-            }
-
-            if (party.RemotePeer is not null)
-            {
-                bool won = pack.All(m => !_monsters.Contains(m));
-                // Il s'est battu seul : tout est à lui.
-                CombatRewards? gains = won ? new CombatRewards(pack.Sum(m => m.Level * 6), new Dictionary<string, CardReward>()) : null;
-                Dictionary<string, int> loot = new();
-                if (won)
-                {
-                    foreach ((string item, int count) in pack.SelectMany(m => Loot.RollTable(_lootDrops.Where(d => d.MonsterId == m.Data.Id), new Inventory(), _lifeRandom)))
-                    {
-                        loot[item] = loot.GetValueOrDefault(item) + count;
-                    }
-                }
-
-                ReportToGuest(party, won ? $"{prey.DisplayName} est vaincu." : $"{prey.DisplayName} a eu le dessus.", won, gains, loot);
-                if (!won && party.Members[0].Hp == party.Members[0].Data.MaxHp)
-                {
-                    PromoteWinner(pack.Where(_monsters.Contains), party.Data.Name, victimIsHero: true);
-                }
-
-                return;
-            }
-
+            SellPartyLoot(pack);
             if (pack.All(m => !_monsters.Contains(m)) && _living?.Companies.Triumph(party.Data.Name, pack.Count, Today) is { } rank)
             {
                 _rumors.Spread($"{party.Data.Name} ont gagné le rang {rank}. On les a vus passer, ils marchaient moins courbés.");

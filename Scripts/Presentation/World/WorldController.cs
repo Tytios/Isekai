@@ -1296,8 +1296,9 @@ public partial class WorldController : Node3D
     /// <param name="training">Combat contre un mannequin : seul à seul, permis en lieu sûr, sans enjeu.</param>
     private bool TryEngage(bool heroHasInitiative, WorldMonster trigger, bool training = false, List<WorldMonster>? foes = null, double? preparation = null, bool fromShadow = false)
     {
-        if (IsGuest)
+        if (IsGuest && _loneFoes is null)
         {
+            // En partie à deux, c'est l'hôte qui dit quand un combat commence.
             return false;
         }
 
@@ -1351,24 +1352,10 @@ public partial class WorldController : Node3D
         var views = new Dictionary<Combatant, UnitView>();
         var combatRandom = new SeededRandom(arenaSeed);
 
-        // Fatigue moyenne : moins de PD ; fatigue forte : cartes Épuisement dans le deck (§7.8).
-        int decisionPoints = System.Math.Max(1, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(_progress.Level) + HeroStats.DecisionPoints - _stamina.DecisionPointPenalty);
+        // Le mélange des pioches a son propre hasard : celui du combat repart ainsi du même point chez l'autre joueur.
+        var shuffle = new SeededRandom(arenaSeed ^ 0x3C5A);
         List<ComboResource> combos = HeroCombos();
-        var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, decisionPoints, heroStart, HeroDeck(cardData), combatRandom, currentHp: _heroHp) 
-        {
-            KeptDecisionPoints = KeptDecisionPoints,
-            Combos = combos.Select(c => c.ToDefinition()).ToArray(),
-            Power = HeroStats.Power,
-            WeaponPower = Held.Sum(w => w.Power),
-            SpellPower = HeroSpellPower,
-            Mana = _magic.Mana,
-            // « --crit » : chaque coup est critique (captures).
-            CritChance = OS.GetCmdlineUserArgs().Contains("--crit") ? 100 : Held.Sum(w => w.CritChance),
-            Armor = HeroStats.Armor,
-            FromShadow = fromShadow && heroHasInitiative,
-        };
-        // Aux poings, on laisse aussi ses fioles à la ceinture.
-        hero.Cards.SetBelt(_fistFight ? Enumerable.Empty<CardDefinition>() : BeltCards(cardData));
+        Combatant hero = HeroFighter(heroStart, cardData, shuffle, fromShadow && heroHasInitiative);
         views[hero] = _heroView;
 
         var monsters = new List<Combatant>();
@@ -1380,7 +1367,7 @@ public partial class WorldController : Node3D
         foreach ((WorldMonster monster, HexCoord start) in fighters.Zip(monsterStarts))
         {
             bool isLeader = leader == id - 1;
-            var combatant = new Combatant(id++, isLeader ? $"{monster.DisplayName} (chef)" : monster.DisplayName, monster.Data.Id, Team.Monsters, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), combatRandom, _memory.Apply(monster.Data.Id, monster.Data.ToAiProfile()), monster.Hp) { IsLeader = isLeader, Power = training ? 0 : Difficulty.MonsterPower(), IsHeavy = monster.Data.IsHeavy, IsFireproof = monster.Data.IsFireproof, WalksWebs = monster.Data.WalksWebs, Armor = monster.Data.Armor, CritChance = monster.Data.CritChance };
+            var combatant = new Combatant(id++, isLeader ? $"{monster.DisplayName} (chef)" : monster.DisplayName, monster.Data.Id, Team.Monsters, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), shuffle, _memory.Apply(monster.Data.Id, monster.Data.ToAiProfile()), monster.Hp) { IsLeader = isLeader, Power = training ? 0 : Difficulty.MonsterPower(), IsHeavy = monster.Data.IsHeavy, IsFireproof = monster.Data.IsFireproof, WalksWebs = monster.Data.WalksWebs, Armor = monster.Data.Armor, CritChance = monster.Data.CritChance };
             monster.IsMoving = false;
             views[combatant] = monster.View;
             if (monster.Data.Portrait is { } portrait)
@@ -1393,7 +1380,7 @@ public partial class WorldController : Node3D
         }
 
         // Groupes d'aventuriers proches ou engagés : ils jouent juste après le héros (§10).
-        var allies = AddAllies(joining, starts.Allies, cardData, views, portraits);
+        var allies = AddAllies(joining, starts.Allies, cardData, views, portraits, hero.FromShadow);
         _lastAllies = allies.Count;
 
         // Initiative : celui qui a repéré l'autre joue en premier (§8.1).
@@ -1430,10 +1417,13 @@ public partial class WorldController : Node3D
         ShowArena(display, radius, place, views);
         Log.Info(LogCategory, $"Combat engagé dans la dalle {_heroCell} ({place}, rayon {radius}, {fighters.Count} monstre(s), {(heroHasInitiative ? "initiative du héros" : "embuscade")}).");
 
+        // Pris de court, on commence où l'on est.
+        bool chooses = heroHasInitiative || training;
         _combat = new CombatController
         {
             Name = "Combat",
             PreparationSeconds = preparation,
+            Link = ShareFight(session, display, radius, place, arenaSeed, preparation, chooses, monsterStarts, allies),
             HelpOffers = helpers.Select(p => new HelpOffer(p.Data.Name, OfferText(p), () => JoinPreparation(p, session, hero, monsterStart, radius, cardData, views, portraits, allies), () => { })),
         };
         if (!training)
@@ -1457,20 +1447,16 @@ public partial class WorldController : Node3D
         };
         _combat.Portraits = portraits;
         _combat.HeroPortrait = Hero.Portrait;
-        _combat.CardXp = definition => cardData.TryGetValue(definition, out CardResource? card) && _progress.Collection.Contains(card.Id)
-            ? Isekai.Simulation.Progression.XpGauge.Fill(_progress.Card(card.Id).Xp, _progress.Rules.CardLevelThresholds)
-            : null;
+        SetUpFightFeel(_combat, combos, cardData);
         _combat.CardGains = () => _lastCardGains;
-        _combat.Feel = Rules.ToImpactTuning(Game.Instance.Settings.ScreenShake);
-        _combat.Defense = Rules.ToDefenseTuning();
-        _combat.ComboData = combos.ToDictionary(c => c.ToDefinition());
-        _combat.ComboKnown = c => !c.Hidden || _progress.DiscoveredCombos.Contains(c.Id);
-        _combat.DiscoverCombo = c => c.Hidden && _progress.DiscoverCombo(c.Id);
-        _combat.AnimationSpeed = Rules.AnimationSpeed;
-        _combat.FastSpeed = Rules.FastSpeed;
-        _combat.OutcomeDetails = finished => _fistFight ? "Une bagarre : ni butin, ni expérience. Mais on en parlera." : training ? "Combat d'entraînement : ni fatigue, ni expérience." : string.Join("\n", new[] { ApplyRewards(finished, hero), string.Join("\n", GrowMagic(hero.Mana ?? 0, casts)), ApplyCombatFatigue(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
-        // Pris de court, on commence où l'on est.
-        List<HexCoord> startChoices = heroHasInitiative || training ? CombatArenaGenerator.StartChoices(arena, heroStart, monsterStarts, radius) : new List<HexCoord> { heroStart };
+        _combat.OutcomeDetails = finished =>
+        {
+            string details = _fistFight ? "Une bagarre : ni butin, ni expérience. Mais on en parlera." : training ? "Combat d'entraînement : ni fatigue, ni expérience." : string.Join("\n", new[] { ApplyRewards(finished, hero), string.Join("\n", GrowMagic(hero.Mana ?? 0, casts)), ApplyCombatFatigue(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
+            // L'autre joueur a fini en même temps : il n'attend pas qu'on ait lu.
+            TellGuestOutcome(allies, finished);
+            return details;
+        };
+        List<HexCoord> startChoices = chooses ? CombatArenaGenerator.StartChoices(arena, heroStart, monsterStarts, radius) : new List<HexCoord> { heroStart };
         _fightMusic = MusicPicker.Fighting(_progress.Level, fighters.Max(m => m.Level), fighters.Count, fighters.Any(m => m.Data.IsBoss || m.LevelBonus > 1));
         _combat.Begin(session, _arenaGrid!, Camera, Hud, views, cardData, startChoices);
         return true;
@@ -1629,7 +1615,14 @@ public partial class WorldController : Node3D
         }
         else
         {
-            _heroHp = System.Math.Min(MaxHeroHp, hero.Hp + _levelUpHeal);
+            _heroHp = System.Math.Min(MaxHeroHp, (hero.IsAlive ? hero.Hp : RaisedHp(MaxHeroHp)) + _levelUpHeal);
+            if (!hero.IsAlive)
+            {
+                // L'autre joueur a gagné : il nous relève. Un corps tombé ne se relève pas, il en faut un neuf.
+                _heroView.QueueFree();
+                _heroView = NewHeroView();
+            }
+
             BringHeroBack(back);
         }
 
@@ -1642,6 +1635,7 @@ public partial class WorldController : Node3D
             FinishHunt();
         }
 
+        EndLoneFight(session, byCombatant);
         if (session.Outcome == CombatOutcome.Defeat)
         {
             LeaveDen();

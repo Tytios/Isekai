@@ -132,10 +132,11 @@ public partial class WorldController
     }
 
     /// <summary>
-    /// Ceux qui ont droit au butin : le héros d'abord, puis chaque allié encore debout, l'autre joueur compris : sa part
-    /// lui est envoyée avec le récit du combat (<c>ReportToGuest</c>).
+    /// Ceux qui ont droit au butin : les joueurs, même tombés, et chaque allié encore debout. La part de l'autre joueur lui est
+    /// envoyée avec le récit du combat (<c>TellGuestOutcome</c>). Qui a fui un combat gagné sans lui n'a rien.
     /// </summary>
-    private static List<Combatant> Sharers(CombatSession session, Combatant hero) => Comrades(session, hero).Where(c => c.IsActive).Prepend(hero).ToList();
+    private static List<Combatant> Sharers(CombatSession session, Combatant hero)
+        => Comrades(session, hero).Where(c => c.IsActive || c.Ai is null).Prepend(hero).Where(c => session.Outcome != CombatOutcome.Victory || !c.HasFled).ToList();
 
     /// <summary>
     /// Parts d'expérience : tous ceux qui se sont battus, même tombés. Sinon, laisser mourir un allié rapporterait plus.
@@ -150,20 +151,22 @@ public partial class WorldController
         List<Combatant> sharers = Sharers(session, hero);
         IReadOnlyList<SortedDictionary<string, int>> shares = LootSplit.Among(loot, sharers.Count, _random);
         string List(IReadOnlyDictionary<string, int> share) => share.Count == 0 ? "rien" : string.Join(", ", share.Select(kv => $"{ItemName(kv.Key)} ×{kv.Value}"));
-        foreach ((string id, int count) in shares[0])
+        // Le héros est toujours le premier, sauf s'il a laissé l'autre joueur gagner seul.
+        IReadOnlyDictionary<string, int> mine = sharers[0] == hero ? shares[0] : new Dictionary<string, int>();
+        foreach ((string id, int count) in mine)
         {
             _inventory.Add(id, count);
         }
 
         _guestLoot = sharers.Zip(shares).Where(s => s.First.DefinitionId == GuestId).Select(s => new Dictionary<string, int>(s.Second)).FirstOrDefault() ?? new Dictionary<string, int>();
-        lines.Add(sharers.Count == 1 ? $"BUTIN : {List(shares[0])}" : $"TA PART DU BUTIN : {List(shares[0])}");
+        lines.Add(sharers.Count == 1 ? $"BUTIN : {List(mine)}" : $"TA PART DU BUTIN : {List(mine)}");
         if (sharers.Count > 1)
         {
-            lines.Add(string.Join("  ·  ", sharers.Zip(shares).Skip(1).Select(s => $"{s.First.Name} : {List(s.Second)}")));
+            lines.Add(string.Join("  ·  ", sharers.Zip(shares).Where(s => s.First != hero).Select(s => $"{s.First.Name} : {List(s.Second)}")));
         }
 
         Log.Info(LogCategory, $"Butin : {string.Join(" | ", sharers.Zip(shares).Select(s => $"{s.First.Name} {string.Join(", ", s.Second.Select(kv => $"{kv.Key} x{kv.Value}"))}"))}.");
-        return shares[0];
+        return mine;
     }
 
     /// <summary>Se battre ensemble rapproche ; perdre l'un des siens éloigne.</summary>

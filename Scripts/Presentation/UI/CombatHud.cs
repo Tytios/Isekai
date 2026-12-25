@@ -538,6 +538,8 @@ public partial class CombatHud : CanvasLayer
         area.OffsetTop = HandAreaTop;
         area.OffsetBottom = HandAreaBottom;
         area.GrowHorizontal = Control.GrowDirection.Both;
+        // Une ligne de plus dans la consigne monte au lieu de pousser la main hors de l'écran.
+        area.GrowVertical = Control.GrowDirection.Begin;
         area.AddThemeConstantOverride("separation", 10);
 
         _hint = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };

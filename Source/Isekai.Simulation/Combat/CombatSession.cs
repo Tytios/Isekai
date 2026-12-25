@@ -38,6 +38,10 @@ public sealed partial class CombatSession
     private CardUse? _activeUse;
     private int _currentIndex = -1;
 
+    // Ceux dont c'est le tour (deux héros voisins dans l'ordre de jeu jouent ensemble, §12), et ceux d'entre eux qui l'ont fini.
+    private readonly List<Combatant> _open = new();
+    private readonly HashSet<Combatant> _ended = new();
+
     public CombatSession(HexMap arena, IEnumerable<Combatant> combatants, CombatRules rules, IRandom random, EventBus? events = null)
     {
         Arena = arena;
@@ -67,8 +71,17 @@ public sealed partial class CombatSession
     /// <summary>Cases de fuite : le bord praticable du terrain (§8.2).</summary>
     public IReadOnlySet<HexCoord> ExitCells => _exitCells;
 
-    /// <summary>Combattant dont c'est le tour.</summary>
-    public Combatant? Current => _currentIndex >= 0 ? _combatants[_currentIndex] : null;
+    /// <summary>
+    /// Combattant dont c'est le tour. Quand deux héros jouent ensemble : le premier qui n'a pas fini
+    /// (voir <see cref="CanAct"/>).
+    /// </summary>
+    public Combatant? Current => _currentIndex < 0 ? null : _open.FirstOrDefault(c => c.IsActive && !_ended.Contains(c)) ?? _combatants[_currentIndex];
+
+    /// <summary>
+    /// Ce combattant peut-il agir maintenant ? Deux héros qui se suivent dans l'ordre de jeu ont leur tour en même temps :
+    /// chacun compose le sien sans attendre l'autre (§12).
+    /// </summary>
+    public bool CanAct(Combatant combatant) => IsTurnOf(combatant);
 
     /// <summary>Numéro du tour de table (1 au départ).</summary>
     public int Round { get; private set; }
@@ -101,8 +114,11 @@ public sealed partial class CombatSession
             return false;
         }
 
-        combatant.Position = cell;
-        return true;
+        return Act(new PlaceStep(combatant.Id, cell.Q, cell.R), () =>
+        {
+            combatant.Position = cell;
+            return true;
+        });
     }
 
     /// <summary>
@@ -130,6 +146,12 @@ public sealed partial class CombatSession
             throw new InvalidOperationException("Le combat a déjà commencé.");
         }
 
+        Begin();
+        Acted?.Invoke(new StartStep());
+    }
+
+    private void Begin()
+    {
         foreach (Combatant combatant in _combatants)
         {
             combatant.Cards.RefillHand(Rules.HandSize, _random);
@@ -151,7 +173,7 @@ public sealed partial class CombatSession
     /// (la pioche n'a lieu qu'au début d'un tour).
     /// </para>
     /// <para>
-    /// Fin de tour dans la copie : le tour ne passe pas au suivant (<see cref="PreviewTurnOver"/>),
+    /// Fin de tour dans la copie : le tour ne passe pas au suivant (<see cref="HasEndedTurn"/>),
     /// sinon l'aperçu dévoilerait le début du tour des monstres.
     /// </para>
     /// </remarks>
@@ -170,7 +192,7 @@ public sealed partial class CombatSession
             copy.PendingCombo = original.PendingCombo is { } combo ? combo with { Target = copies[combo.Target] } : null;
         }
 
-        return new CombatSession(Arena, _combatants.Select(c => copies[c]), Rules, new SeededRandom(0))
+        var preview = new CombatSession(Arena, _combatants.Select(c => copies[c]), Rules, new SeededRandom(0))
         {
             _currentIndex = _currentIndex,
             Round = Round,
@@ -181,13 +203,16 @@ public sealed partial class CombatSession
             Wind = Wind,
             GrassBurns = GrassBurns,
         };
+        preview._open.AddRange(_open.Select(c => copies[c]));
+        preview._ended.UnionWith(_ended.Select(c => copies[c]));
+        return preview;
     }
 
     /// <summary>Copie créée par <see cref="CreatePreview"/>.</summary>
     public bool IsPreview { get; private init; }
 
-    /// <summary>Dans un aperçu : le tour composé est terminé (fin de tour, fuite, carte qui finit le tour).</summary>
-    public bool PreviewTurnOver { get; private set; }
+    /// <summary>Son tour est-il terminé (fin de tour, fuite, carte qui finit le tour) ? Dans un aperçu, la main ne passe pas ensuite.</summary>
+    public bool HasEndedTurn(Combatant combatant) => _ended.Contains(combatant);
 
     // ───────────────────────────── Requêtes ─────────────────────────────
 
@@ -309,7 +334,9 @@ public sealed partial class CombatSession
     // ───────────────────────────── Actions ─────────────────────────────
 
     /// <summary>Déplace le combattant jusqu'à <paramref name="destination"/> en payant les PD.</summary>
-    public bool TryMove(Combatant combatant, HexCoord destination)
+    public bool TryMove(Combatant combatant, HexCoord destination) => Act(new MoveStep(combatant.Id, destination.Q, destination.R), () => Move(combatant, destination));
+
+    private bool Move(Combatant combatant, HexCoord destination)
     {
         if (!IsTurnOf(combatant) || PathTo(combatant, destination) is not { Count: > 0 } path)
         {
@@ -358,7 +385,9 @@ public sealed partial class CombatSession
     }
 
     /// <summary>Joue une carte de la main sur <paramref name="target"/> (ignoré pour une carte sans cible).</summary>
-    public bool TryPlayCard(Combatant combatant, CardInstance card, Combatant? target)
+    public bool TryPlayCard(Combatant combatant, CardInstance card, Combatant? target) => Act(StepOf(combatant, card, target), () => PlayCard(combatant, card, target));
+
+    private bool PlayCard(Combatant combatant, CardInstance card, Combatant? target)
     {
         if (!IsTurnOf(combatant) || !combatant.Cards.Holds(card))
         {
@@ -437,7 +466,9 @@ public sealed partial class CombatSession
     /// Déclare la fuite depuis une case de sortie. Coûte le tour ; elle réussit si le fuyard
     /// n'est pas touché avant son prochain tour (§8.2).
     /// </summary>
-    public bool TryFlee(Combatant combatant)
+    public bool TryFlee(Combatant combatant) => Act(new FleeStep(combatant.Id), () => Flee(combatant));
+
+    private bool Flee(Combatant combatant)
     {
         if (!IsTurnOf(combatant) || !_exitCells.Contains(combatant.Position))
         {
@@ -451,7 +482,9 @@ public sealed partial class CombatSession
     }
 
     /// <summary>Termine le tour : les PD non dépensés sont perdus, sauf ceux que l'entraînement permet de garder.</summary>
-    public bool EndTurn(Combatant combatant)
+    public bool EndTurn(Combatant combatant) => Act(new EndTurnStep(combatant.Id), () => FinishTurn(combatant));
+
+    private bool FinishTurn(Combatant combatant)
     {
         if (!IsTurnOf(combatant))
         {
@@ -462,13 +495,12 @@ public sealed partial class CombatSession
         ResetCombo(combatant);
         combatant.DecisionPoints = 0;
         combatant.FreeSteps = 0;
-        if (IsPreview)
+        _ended.Add(combatant);
+        if (!IsPreview && !_open.Any(IsTurnOf))
         {
-            PreviewTurnOver = true;
-            return true;
+            AdvanceTurn();
         }
 
-        AdvanceTurn();
         return true;
     }
 
@@ -477,7 +509,9 @@ public sealed partial class CombatSession
     /// par l'interface. Un raté ne coûte que le bonus.
     /// </summary>
     /// <returns><c>false</c> s'il n'y avait pas d'enchaînement à résoudre (ou plus de cible).</returns>
-    public bool ResolveCombo(Combatant combatant, ComboOutcome outcome)
+    public bool ResolveCombo(Combatant combatant, ComboOutcome outcome) => Act(new ComboStep(combatant.Id, outcome), () => Chain(combatant, outcome));
+
+    private bool Chain(Combatant combatant, ComboOutcome outcome)
     {
         if (combatant.PendingCombo is not { } pending)
         {
@@ -553,7 +587,13 @@ public sealed partial class CombatSession
     /// Réaction défensive du joueur (§7.11), décidée par l'interface juste avant l'attaque
     /// ennemie : elle s'applique au prochain coup reçu d'un adversaire, puis disparaît.
     /// </summary>
-    public void SetDefense(Combatant defender, DefenseOutcome outcome) => defender.PendingDefense = outcome;
+    public void SetDefense(Combatant defender, DefenseOutcome outcome) => Act(new DefenseStep(defender.Id, outcome), () => React(defender, outcome));
+
+    private static bool React(Combatant defender, DefenseOutcome outcome)
+    {
+        defender.PendingDefense = outcome;
+        return true;
+    }
 
     /// <summary>
     /// Case où le défenseur sauterait pour esquiver cette carte (<c>null</c> : esquive impossible). Il s'écarte de
@@ -765,11 +805,13 @@ public sealed partial class CombatSession
 
     // ───────────────────────────── Déroulement ─────────────────────────────
 
-    private bool IsTurnOf(Combatant combatant) => !IsOver && !PreviewTurnOver && Current == combatant && combatant.IsActive;
+    private bool IsTurnOf(Combatant combatant) => !IsOver && combatant.IsActive && !_ended.Contains(combatant) && _open.Contains(combatant);
 
     /// <summary>Passe au prochain combattant encore en jeu et commence son tour.</summary>
     private void AdvanceTurn()
     {
+        _open.Clear();
+        _ended.Clear();
         while (!IsOver)
         {
             _currentIndex = (_currentIndex + 1) % _combatants.Count;
@@ -783,10 +825,23 @@ public sealed partial class CombatSession
             }
 
             Combatant next = _combatants[_currentIndex];
-            if (next.IsActive && BeginTurn(next))
+            if (!next.IsActive || !BeginTurn(next))
             {
-                return;
+                continue;
             }
+
+            _open.Add(next);
+            // L'autre héros vient juste après : son tour s'ouvre en même temps.
+            while (next.Ai is null && _currentIndex + 1 < _combatants.Count && _combatants[_currentIndex + 1] is { Ai: null } other && other.Team == next.Team)
+            {
+                _currentIndex++;
+                if (other.IsActive && BeginTurn(other))
+                {
+                    _open.Add(other);
+                }
+            }
+
+            return;
         }
     }
 

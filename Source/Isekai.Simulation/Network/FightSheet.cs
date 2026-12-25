@@ -1,0 +1,138 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Isekai.Simulation.Cards;
+using Isekai.Simulation.Combat;
+using Isekai.Simulation.Common;
+using Isekai.Simulation.Hex;
+using Isekai.Simulation.World;
+
+namespace Isekai.Simulation.Network;
+
+/// <summary>Une carte, telle qu'on la retrouve d'un ordinateur à l'autre.</summary>
+public sealed record CardSheet(string Id, int Level = 1, bool Dead = false, string? Trait = null)
+{
+    public static CardSheet Of(CardDefinition card) => new(card.Id, card.Level, card.IsDead, card.Trait?.Id);
+}
+
+/// <summary>Un combattant avant le premier tour. Sa pioche est déjà mélangée : elle s'envoie dans l'ordre.</summary>
+public sealed record FighterSheet(int Id, string Name, string Type, Team Team, int Level, int MaxHp, int Hp, int DecisionPoints, int Q, int R, List<CardSheet> Deck, List<CardSheet> Belt, List<string> Combos, AiProfile? Ai)
+{
+    public int KeptDecisionPoints { get; init; }
+
+    public int Power { get; init; }
+
+    public int WeaponPower { get; init; }
+
+    public int SpellPower { get; init; }
+
+    public int? Mana { get; init; }
+
+    public int CritChance { get; init; }
+
+    public int Armor { get; init; }
+
+    public bool FromShadow { get; init; }
+
+    public bool IsLeader { get; init; }
+
+    public bool IsHeavy { get; init; }
+
+    public bool IsFireproof { get; init; }
+
+    public bool WalksWebs { get; init; }
+
+    public static FighterSheet Of(Combatant c) => new(c.Id, c.Name, c.DefinitionId, c.Team, c.Level, c.MaxHp, c.Hp, c.BaseDecisionPoints, c.Position.Q, c.Position.R,
+        c.Cards.DrawPile.Select(card => CardSheet.Of(card.Definition)).ToList(), c.Cards.Belt.Select(card => CardSheet.Of(card.Definition)).ToList(), c.Combos.Select(combo => combo.Id).ToList(), c.Ai)
+    {
+        KeptDecisionPoints = c.KeptDecisionPoints,
+        Power = c.Power,
+        WeaponPower = c.WeaponPower,
+        SpellPower = c.SpellPower,
+        Mana = c.Mana,
+        CritChance = c.CritChance,
+        Armor = c.Armor,
+        FromShadow = c.FromShadow,
+        IsLeader = c.IsLeader,
+        IsHeavy = c.IsHeavy,
+        IsFireproof = c.IsFireproof,
+        WalksWebs = c.WalksWebs,
+    };
+
+    /// <summary>Le même combattant ici, ou <c>null</c> si ce jeu ne connaît pas l'une de ses cartes.</summary>
+    /// <param name="card">Retrouve une carte.</param>
+    /// <param name="combo">Retrouve un enchaînement.</param>
+    /// <param name="shuffle">Mélange sa pioche ; sans lui, elle est prise dans l'ordre reçu.</param>
+    public Combatant? Build(Func<CardSheet, CardDefinition?> card, Func<string, ComboDefinition?> combo, IRandom? shuffle = null)
+    {
+        List<CardDefinition?> deck = Deck.Select(card).ToList(), belt = Belt.Select(card).ToList();
+        List<ComboDefinition?> combos = Combos.Select(combo).ToList();
+        if (deck.Contains(null) || belt.Contains(null) || combos.Contains(null))
+        {
+            return null;
+        }
+
+        var built = new Combatant(Id, Name, Type, Team, Level, MaxHp, DecisionPoints, new HexCoord(Q, R), deck!, shuffle ?? AsDealt.Instance, Ai, Hp)
+        {
+            KeptDecisionPoints = KeptDecisionPoints,
+            Power = Power,
+            WeaponPower = WeaponPower,
+            SpellPower = SpellPower,
+            Mana = Mana,
+            CritChance = CritChance,
+            Armor = Armor,
+            FromShadow = FromShadow,
+            IsLeader = IsLeader,
+            IsHeavy = IsHeavy,
+            IsFireproof = IsFireproof,
+            WalksWebs = WalksWebs,
+            Combos = combos!,
+        };
+        built.Cards.SetBelt(belt!);
+        return built;
+    }
+
+    /// <summary>« Mélange » qui ne change rien : la pioche arrive déjà mélangée.</summary>
+    private sealed class AsDealt : IRandom
+    {
+        public static readonly AsDealt Instance = new();
+
+        public int Next(int minInclusive, int maxExclusive) => maxExclusive - 1;
+    }
+}
+
+/// <summary>Tout ce qu'il faut pour rejouer un combat à l'identique : le terrain, les combattants dans l'ordre, la graine.</summary>
+/// <param name="Cells">Terrain affiché, décor compris : cinq nombres par case (q, r, sol, élément, hauteur).</param>
+/// <param name="Radius">Rayon où l'on se bat.</param>
+/// <param name="Place">Genre d'endroit (aspect du sol).</param>
+/// <param name="Seed">Graine du combat (pioche, critiques).</param>
+/// <param name="Fighters">Combattants, dans l'ordre de jeu.</param>
+/// <param name="Wind">Vent (<c>null</c> : aucun).</param>
+/// <param name="GrassBurns">L'herbe prend feu.</param>
+public sealed record FightSheet(List<int> Cells, int Radius, ArenaPlace Place, int Seed, List<FighterSheet> Fighters, HexDirection? Wind, bool GrassBurns)
+{
+    private const int NumbersPerCell = 5;
+
+    public static FightSheet Of(CombatSession session, HexMap display, int radius, ArenaPlace place, int seed) => new(
+        display.Cells.SelectMany(c => new[] { c.Key.Q, c.Key.R, (int)c.Value.Terrain, (int)c.Value.Feature, c.Value.Height }).ToList(),
+        radius, place, seed, session.Combatants.Select(FighterSheet.Of).ToList(), session.Wind, session.GrassBurns);
+
+    /// <summary>Le terrain affiché, décor compris.</summary>
+    public HexMap Display()
+    {
+        var map = new HexMap();
+        for (int i = 0; i + NumbersPerCell <= Cells.Count; i += NumbersPerCell)
+        {
+            map[new HexCoord(Cells[i], Cells[i + 1])] = new HexCell((HexTerrain)Cells[i + 2], (HexFeature)Cells[i + 3], Cells[i + 4]);
+        }
+
+        return map;
+    }
+
+    /// <summary>Le même combat ici, pas encore commencé ; <c>null</c> si ce jeu ne connaît pas tout ce qu'il contient.</summary>
+    public CombatSession? Build(CombatRules rules, Func<CardSheet, CardDefinition?> card, Func<string, ComboDefinition?> combo)
+    {
+        List<Combatant?> fighters = Fighters.Select(f => f.Build(card, combo)).ToList();
+        return fighters.Contains(null) || fighters.Count < 2 ? null : new CombatSession(Display().Extract(HexCoord.Zero, Radius), fighters!, rules, new SeededRandom(Seed)) { Wind = Wind, GrassBurns = GrassBurns };
+    }
+}

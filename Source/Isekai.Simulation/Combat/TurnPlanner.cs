@@ -57,12 +57,15 @@ public sealed class TurnPlanner
     /// <summary>Le combattant qui compose son tour, dans <see cref="Projected"/> (le « fantôme »).</summary>
     public Combatant Ghost { get; private set; } = null!;
 
+    /// <summary>Celui qui compose, dans le vrai combat.</summary>
+    public Combatant Actor => _actor;
+
     public IReadOnlyList<PlannedAction> Actions => _actions;
 
     public bool IsEmpty => _actions.Count == 0;
 
     /// <summary>La file finit déjà le tour (carte qui termine le tour, fuite) : plus rien ne s'ajoute.</summary>
-    public bool TurnEnds => Projected.PreviewTurnOver || Projected.IsOver;
+    public bool TurnEnds => Projected.HasEndedTurn(Ghost) || Projected.IsOver;
 
     /// <summary>PD dépensés par la file.</summary>
     public int TotalCost => _actions.Sum(a => a.Cost);
@@ -140,18 +143,27 @@ public sealed class TurnPlanner
     /// actions, l'écran joue le QTE d'un enchaînement déclenché
     /// (<see cref="CombatSession.ResolveCombo"/>), puis appelle <see cref="Finish"/> à la fin.
     /// </summary>
+    /// <param name="skipRefused">Saute les actions devenues impossibles (l'autre héros a pris la case, ou abattu la cible) au lieu de s'arrêter.</param>
     /// <returns><c>false</c> quand la file est finie, ou arrêtée par une action refusée.</returns>
-    public bool ExecuteNext()
+    public bool ExecuteNext(bool skipRefused = false)
     {
         _next = System.Math.Max(_next, 0);
-        if (_next >= _actions.Count || _session.IsOver || _session.Current != _actor || !Apply(_session, _actor, _actions[_next]))
+        while (_next < _actions.Count && _session.CanAct(_actor))
         {
-            _next = _actions.Count;
-            return false;
+            if (Apply(_session, _actor, _actions[_next++]))
+            {
+                Played++;
+                return true;
+            }
+
+            if (!skipRefused)
+            {
+                break;
+            }
         }
 
-        Played = ++_next;
-        return true;
+        _next = _actions.Count;
+        return false;
     }
 
     /// <summary>Actions jouées par l'exécution en cours.</summary>
@@ -160,7 +172,7 @@ public sealed class TurnPlanner
     /// <summary>Termine le tour après l'exécution de la file et vide celle-ci.</summary>
     public void Finish()
     {
-        if (!_session.IsOver && _session.Current == _actor)
+        if (_session.CanAct(_actor))
         {
             _session.EndTurn(_actor);
         }
@@ -169,6 +181,40 @@ public sealed class TurnPlanner
         _next = -1;
         Played = 0;
     }
+
+    /// <summary>La file sous une forme qui voyage : elle se montre à l'autre joueur, ou se joue chez lui.</summary>
+    public List<CombatStep> ToSteps() => _actions.Select(a => a switch
+    {
+        PlannedMove move => new MoveStep(_actor.Id, move.Destination.Q, move.Destination.R),
+        PlannedCard card => CombatSession.StepOf(_actor, card.Card, card.Target),
+        _ => (CombatStep)new FleeStep(_actor.Id),
+    }).ToList();
+
+    /// <summary>Recompose une file reçue. Une action impossible ici est ignorée : seule la simulation fait foi.</summary>
+    public static TurnPlanner FromSteps(CombatSession session, Combatant actor, IEnumerable<CombatStep> steps)
+    {
+        var plan = new TurnPlanner(session, actor);
+        foreach (CombatStep step in steps)
+        {
+            switch (step)
+            {
+                case MoveStep move:
+                    plan.TryAddMove(new HexCoord(move.Q, move.R));
+                    break;
+                case CardStep card when CombatSession.CardOf(actor, card) is { } held:
+                    plan.TryAddCard(held, session.ById(card.Target));
+                    break;
+                case FleeStep:
+                    plan.TryAddFlee();
+                    break;
+            }
+        }
+
+        return plan;
+    }
+
+    /// <summary>Essaie une action de cette file sur une autre copie du combat.</summary>
+    internal bool TryOn(CombatSession trial, PlannedAction action) => Apply(trial, trial.Combatants[IndexOf(_session, _actor)], action);
 
     private bool Try(PlannedAction action)
     {
