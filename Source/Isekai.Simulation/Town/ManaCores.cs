@@ -39,6 +39,13 @@ public static class ManaCores
     public static string? SpeciesOf(string itemId) => itemId.StartsWith(Prefix, StringComparison.Ordinal) ? itemId[Prefix.Length..] : null;
 
     /// <summary>Prix d'un noyau intact, en cuivre : il grandit plus vite que la bête.</summary>
+    /// <summary>
+    /// Chance (sur 100) qu'un monstre tué laisse son noyau. Rare, et pas à chaque chef : un noyau se mérite
+    /// (demande de l'auteur du 25/12/2026). Le plus gros monstre et le chef d'un repaire sont les plus sûrs.
+    /// </summary>
+    public static int DropPercent(bool isBoss, bool greatCore, int levelBonus) =>
+        isBoss ? 45 : greatCore ? 30 : levelBonus > 1 ? 12 : 0;
+
     public static int Worth(int level) => (int)Math.Round(8 * Math.Pow(Math.Max(1, level), 1.5));
 
     /// <summary>Ce que touche le héros.</summary>

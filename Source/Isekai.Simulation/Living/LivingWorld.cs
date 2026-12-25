@@ -668,8 +668,20 @@ public sealed class LivingWorld
 
             _crewsReady -= 1;
             SeededRandom random = Draw.For(_seed, "crew" + trouble.Quest.Id, LastStep);
-            bool won = random.Next(0, 100) < QuestFates.SuccessChance(trouble.Quest.MinRank) - (trouble.Kind is TroubleKind.Bandits or TroubleKind.Depths ? 20 : 0);
-            Resolve(trouble, won, lost: !won && random.Next(0, 100) < 25, PartyName(random), random, news);
+            // Un groupe regarde ses chances avant de partir : une annonce trop dangereuse reste sur le tableau.
+            // Les repaires et les donjons ont plus de têtes et des chefs plus forts.
+            int extra = trouble.Kind is TroubleKind.Bandits or TroubleKind.Depths ? 1 : 0;
+            var crew = CrewBattle.CrewOf(trouble.Quest.MinRank, Math.Max(2, trouble.Quest.Count / 2), random);
+            var foes = CrewBattle.FoesOf(trouble.Quest.MinRank, trouble.Quest.Count, extra, random);
+            int odds = CrewBattle.Odds(crew, foes, random);
+            if (!CrewBattle.Accepts(odds, random))
+            {
+                continue;
+            }
+
+            CrewBattle.Outcome fight = CrewBattle.Fight(crew, foes, random);
+            bool won = fight.Won;
+            Resolve(trouble, won, lost: !won && fight.Survivors == 0, PartyName(random), random, news, CrewBattle.Reward(odds));
         }
     }
 
@@ -692,10 +704,12 @@ public sealed class LivingWorld
         return news;
     }
 
-    private void Resolve(Trouble trouble, bool won, bool lost, string party, SeededRandom random, List<WorldNews> news)
+    private void Resolve(Trouble trouble, bool won, bool lost, string party, SeededRandom random, List<WorldNews> news, double reward = 1.0)
     {
         Township town = Towns[trouble.Town];
         double day = LastStep / 4.0;
+        // La prime du risque : une annonce tentée contre de mauvaises chances rapporte davantage de butin.
+        int Scaled(int count) => Math.Max(1, (int)Math.Round(count * reward));
         if (trouble.Kind is TroubleKind.Crowding or TroubleKind.Alpha && Wilds.Of(trouble.Subject) is { } herd)
         {
             if (won)
@@ -708,7 +722,7 @@ public sealed class LivingWorld
                     news.Add(new WorldNews($"{party} ont eu l'alpha des {Lower(herd.Land.Plural)}. Ils n'ont pas payé un verre de la soirée."));
                 }
 
-                SellLoot(town, herd.Land.Species, Math.Max(1, slain), random);
+                SellLoot(town, herd.Land.Species, Scaled(slain), random);
                 BuyGear(town, random);
             }
             else if (lost)
@@ -728,7 +742,7 @@ public sealed class LivingWorld
             case TroubleKind.Depths when Depths.Lands.FirstOrDefault(l => l.Id == trouble.Subject) is { } land && (won || lost):
                 if (won)
                 {
-                    SellLoot(town, land.Species, Math.Max(1, Depths.Thin(land, day) / 2), random);
+                    SellLoot(town, land.Species, Scaled(Math.Max(1, Depths.Thin(land, day) / 2)), random);
                     BuyGear(town, random);
                 }
 

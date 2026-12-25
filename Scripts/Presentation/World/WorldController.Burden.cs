@@ -358,6 +358,13 @@ public partial class WorldController
 
         foreach (WorldMonster beast in foes.Where(f => !f.Key.IsAlive && !f.Key.HasFled).Select(f => f.Value).Where(m => HasCore(m.Data) && (m.Data.IsBoss || m.Data.GreatCore || m.LevelBonus > 1)))
         {
+            // Un noyau ne tombe pas à chaque fois : il se mérite, et les plus gros monstres le laissent plus souvent.
+            if (_random.Next(0, 100) >= ManaCores.DropPercent(beast.Data.IsBoss, beast.Data.GreatCore, beast.LevelBonus))
+            {
+                Log.Info(LogCategory, $"Pas de noyau sur {beast.Data.Id}.");
+                continue;
+            }
+
             _inventory.Add(ManaCores.BlockOf(beast.Data.Id), 1);
             _toasts.Show(_itemsById["mana_heart"].Icon, $"Noyau captif : {beast.Data.Name.ToLowerInvariant()}", Inks.Ember);
             Log.Info(LogCategory, $"Noyau captif emporté : {beast.Data.Id}.");
