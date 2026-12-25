@@ -6,7 +6,7 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| 🟡 | **Version à installer** : la refaire avec tout ce qui précède | 25/12 |
+| ✅ | Rien : tout ce qui était prévu est fait, la suite dépend des points ci-dessous | 25/12 |
 
 ## Ce qui t'attend
 
@@ -30,7 +30,7 @@
 | ✅ | **Métiers** : du nouveau à chaque niveau, un maître pour chacun, des coups de main avant d'être admis | 25/12 |
 | ✅ | **Présentation** : animations refaites, carte bien tenue, modèles à grands plans, teaser de 49 s | 25/12 |
 | ✅ | **Maisons** : 9 dans les hameaux, 11 logis à la capitale ; chez toi, un lit et de la soupe | 25/12 |
-| ✅ | **Partie en ligne** : inviter par Steam, venir avec son personnage, jouer ses tours et descendre aux donjons à deux | 25/12 |
+| ✅ | **Partie en ligne** : inviter par Steam, venir avec son personnage, jouer ses tours et descendre aux donjons à deux ; version à installer à jour | 25/12 |
 | ✅ | **Combat** : ordre des actions, deck consultable, esquive, terrain comme arme, ordres aux alliés, IA des 31 espèces | 25/12 |
 | ✅ | **Monde** : capitale et 3 zones périlleuses, 4 donjons, compagnies, combats à rejoindre, noyaux, rencontres de voyage | 25/12 |
 | ✅ | **Bases et vie du monde** : cartes, monde infini, magie, sauvegardes, tavernes, guilde, ruines, famille, cheval, bestiaire | 10-24/12 |
