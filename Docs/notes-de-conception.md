@@ -101,7 +101,12 @@ Des lieux fixes du monde, chacun à sa distance du départ, avec ses murs, ses o
   Personne d'autre ne le prend, et il ne revient jamais (`Once`).
 - **La carte du maître** : Coup de panse, Toile de la Doyenne, Toujours pas de relève, Marteau et tenaille. Nulle part ailleurs.
 - Équilibre mesuré par `--balance=dungeon`. Règles dans `Depths`.
-- Pas encore : descente à deux (l'invité reste dehors, comme pour les repaires).
+- **À deux (partie en ligne, 25/12/2026)** : l'ami peut rejoindre le héros en bas, dans un donjon comme dans un repaire.
+  - Il marche librement et voit les mêmes salles, les mêmes gardes et leur vigilance. Chacun peut se faire repérer, chacun peut frapper dans le dos.
+  - Un combat engage toujours les deux, où que soit l'autre. Comme en surface, le jeu fait encore jouer le héros de l'ami.
+  - Expérience partagée ; butin, noyaux et objets du coffre tirés au sort entre tous ; pièces du coffre à parts égales. L'objet de l'histoire et la carte du maître restent à celui qui mène la partie.
+  - L'ami peut remonter seul. Quand l'hôte remonte ou tombe, l'ami remonte aussi. S'il tombe, il se réveille au village.
+  - Pas encore : le contrat de guilde de l'ami n'avance pas.
 
 ## 6. Progression
 

@@ -212,11 +212,12 @@ public partial class WorldController
     /// <param name="monster">Le monstre au contact.</param>
     /// <param name="first">Le héros joue le premier.</param>
     /// <param name="pack">Ses compagnons, s'ils sont déjà connus.</param>
-    private bool Clash(WorldMonster monster, bool first, List<WorldMonster>? pack = null)
+    /// <param name="pace">Allure de celui qui frappe, si ce n'est pas le héros.</param>
+    private bool Clash(WorldMonster monster, bool first, List<WorldMonster>? pack = null, HeroPace? pace = null)
     {
         // À lire avant le combat, qui efface sa vigilance et relève le héros.
         bool noticed = monster.Awareness.Alerted;
-        bool shadow = first && Stalking.IsSneakAttack(Pace, noticed);
+        bool shadow = first && Stalking.IsSneakAttack(pace ?? Pace, noticed);
         Log.Info(LogCategory, $"Contact avec {monster.DisplayName} : {(shadow ? "attaque furtive" : first ? "le héros frappe le premier" : "le héros est attaqué")}.");
         if (!TryEngage(first, monster, foes: pack, fromShadow: shadow))
         {

@@ -123,6 +123,12 @@ public partial class WorldController
     {
         await Frames(20);
         _purse.Earn(60);
+        if (scene == "duo")
+        {
+            await ShowDuo();
+            return;
+        }
+
         if (await ShowLiving(scene))
         {
             return;

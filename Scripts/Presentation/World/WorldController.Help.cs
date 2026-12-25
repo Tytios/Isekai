@@ -132,21 +132,17 @@ public partial class WorldController
     }
 
     /// <summary>
-    /// Ceux qui ont droit au butin : le héros d'abord, puis chaque allié encore debout. L'invité en ligne reçoit sa
-    /// récompense de son côté (<c>ReportToGuest</c>) : le mettre au tirage ferait disparaître des objets.
+    /// Ceux qui ont droit au butin : le héros d'abord, puis chaque allié encore debout, l'autre joueur compris : sa part
+    /// lui est envoyée avec le récit du combat (<c>ReportToGuest</c>).
     /// </summary>
-    private List<Combatant> Sharers(CombatSession session, Combatant hero) => Comrades(session, hero).Where(c => c.IsActive).Prepend(hero).ToList();
+    private static List<Combatant> Sharers(CombatSession session, Combatant hero) => Comrades(session, hero).Where(c => c.IsActive).Prepend(hero).ToList();
 
     /// <summary>
     /// Parts d'expérience : tous ceux qui se sont battus, même tombés. Sinon, laisser mourir un allié rapporterait plus.
     /// </summary>
-    private int XpShares(CombatSession session, Combatant hero) => 1 + Comrades(session, hero).Count();
+    private static int XpShares(CombatSession session, Combatant hero) => 1 + Comrades(session, hero).Count();
 
-    private IEnumerable<Combatant> Comrades(CombatSession session, Combatant hero)
-    {
-        HashSet<string> remote = _parties.Where(p => p.RemotePeer is not null).SelectMany(p => p.Members).Select(m => m.Data.Name).ToHashSet();
-        return session.Combatants.Where(c => c != hero && c.Team == hero.Team && !remote.Contains(c.Name));
-    }
+    private static IEnumerable<Combatant> Comrades(CombatSession session, Combatant hero) => session.Combatants.Where(c => c != hero && c.Team == hero.Team);
 
     /// <summary>Le butin d'un combat, tiré objet par objet entre tous ceux qui se sont battus. Renvoie la part du héros.</summary>
     private IReadOnlyDictionary<string, int> ShareLoot(CombatSession session, Combatant hero, IReadOnlyDictionary<string, int> loot, List<string> lines)
@@ -159,6 +155,7 @@ public partial class WorldController
             _inventory.Add(id, count);
         }
 
+        _guestLoot = sharers.Zip(shares).Where(s => s.First.DefinitionId == GuestId).Select(s => new Dictionary<string, int>(s.Second)).FirstOrDefault() ?? new Dictionary<string, int>();
         lines.Add(sharers.Count == 1 ? $"BUTIN : {List(shares[0])}" : $"TA PART DU BUTIN : {List(shares[0])}");
         if (sharers.Count > 1)
         {

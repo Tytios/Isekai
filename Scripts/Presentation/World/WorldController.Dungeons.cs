@@ -222,6 +222,7 @@ public partial class WorldController
         _hoard = _denCleared && !state.Looted ? Dungeons.Hoard(level, state.Times) : 0;
         SettleBelow(_den);
         RestCrew(_den, crewRoom);
+        AnnounceDescent(new DenAddress(site.Data.Id, site.Data.Style, Crowds: crowds.ToList()), site.Data.Name, site.Cell);
         Log.Info(LogCategory, $"Descente dans {site.Data.Id} : {_guards.Count} occupants, niveau {level}, passage {state.Times + 1}.");
     }
 
@@ -316,18 +317,19 @@ public partial class WorldController
         int copper = _hoard;
         _hoard = 0;
         _living?.Depths.Loot(LandOf(site));
-        _purse.Earn(copper);
         SeededRandom random = Draw.For(Seed, "chest-" + site.Data.Id, state.Times);
         var found = new SortedDictionary<string, int>(System.StringComparer.Ordinal);
         // La première fois, le coffre n'a jamais été ouvert : il est deux fois mieux garni.
         for (int i = state.Times == 0 ? 2 : 1; i > 0; i--)
         {
-            foreach ((string id, int count) in Loot.RollTable(_ruinDrops, _inventory, random))
+            foreach ((string id, int count) in Loot.RollTable(_ruinDrops, new Inventory(), random))
             {
                 found[id] = found.GetValueOrDefault(id) + count;
             }
         }
 
+        bool shared = _delver is not null;
+        (copper, found) = ShareChest(site.Data.Name.ToUpperInvariant(), copper, found, random);
         // L'objet de l'histoire attend là tant que personne ne l'a rapporté à qui le cherche.
         if (site.Data.Keepsake is { } keepsake && _inventory.Count(keepsake.Id) == 0
             && _guild.Quests.FirstOrDefault(q => q.Once && q.TargetId == keepsake.Id) is { } contract && !_guild.IsClosed(contract.Id))
@@ -341,7 +343,7 @@ public partial class WorldController
         Game.Instance.Audio.Play(Sfx.Coins);
         string loot = string.Join(", ", found.Select(f => $"{ItemName(f.Key)} ×{f.Value}").Append(Coins.Text(copper)));
         Log.Info(LogCategory, $"Coffre de {site.Data.Id} : {loot}.");
-        _choiceMenu.Open(site.Data.Name, $"{(state.Times == 0 ? site.Data.Story + "\n" : string.Empty)}Dans le coffre : {loot}.{lesson}", () => System.Array.Empty<MenuChoice>(), "banner_choice");
+        _choiceMenu.Open(site.Data.Name, $"{(state.Times == 0 ? site.Data.Story + "\n" : string.Empty)}{(shared ? "Ta part du coffre" : "Dans le coffre")} : {loot}.{lesson}", () => System.Array.Empty<MenuChoice>(), "banner_choice");
         RefreshExplorationHud();
         SaveNow();
     }

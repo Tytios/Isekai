@@ -170,6 +170,11 @@ public partial class WorldController
             return DenOffer(hero);
         }
 
+        if (DescentOffer() is { } below)
+        {
+            return below;
+        }
+
         if (InCart)
         {
             return CaravanOffer(hero);

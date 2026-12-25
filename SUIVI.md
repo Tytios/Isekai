@@ -8,8 +8,7 @@
 |---|---|---|
 | ⏸️ | **Cinématique** : images à refaire avec toi, gravures arrêtées (textes courts écrits) | 25/12 |
 | ⏸️ | **trismega** : reconnexion, licence des images à confirmer | 24/12 |
-| 🔴 | Donjons : descente à deux | 25/12 |
-| 🔴 | Mode à deux : butin tiré au sort et expérience partagée avec l’ami aussi, avant de le réactiver | 25/12 |
+| 🔴 | Partie en ligne avec un ami : qu’il joue lui-même ses cartes en combat, avant de rouvrir le bouton « À deux » | 25/12 |
 | 🔴 | Combat : réordonner la file d'actions | 16/12 |
 
 ## Fait
@@ -17,7 +16,7 @@
 | | Quoi | Quand |
 |---|---|---|
 | ✅ | **Capitale** : ville fortifiée lointaine, 27 habitants, 10 quêtes, 3 zones périlleuses (noms à valider) | 25/12 |
-| ✅ | **Donjons** : 4 lieux, population qui déborde, aventuriers croisés, contrats, cartes des maîtres, équilibre | 25/12 |
+| ✅ | **Donjons** : 4 lieux, population qui déborde, aventuriers croisés, contrats ; un ami peut y descendre et tout partager | 25/12 |
 | ✅ | **Cartes gravées avec un noyau, esquive, 6 rencontres de voyage** | 25/12 |
 | ✅ | **Compagnies** : combats simulés, rangs, réputation, page « Rencontres » du carnet ; noyaux rares | 25/12 |
 | ✅ | **Rejoindre un combat** : 45 s d'attente, icônes, expérience et butin partagés | 25/12 |

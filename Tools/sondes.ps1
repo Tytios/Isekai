@@ -1,11 +1,16 @@
-# Lance les cinq parts des sondes en meme temps (appele par verifier.bat, apres godot-path.bat).
+# Lance les cinq parts des sondes, et la partie a deux, en meme temps (appele par verifier.bat, apres godot-path.bat).
 # Sans emplacement de sauvegarde, le jeu n'ecrit rien : les parts ne se genent pas.
 $folder = Join-Path ([IO.Path]::GetTempPath()) 'isekai-sondes'
 New-Item -ItemType Directory -Force $folder | Out-Null
-$runs = foreach ($part in 1..5) {
+$parts = @(1..5 | ForEach-Object { @{ Name = "$_"; Args = @('--offline', "--probe=$_") } })
+# La partie a deux : deux jeux qui se parlent.
+$parts += @{ Name = 'hote'; Args = @('--offline', '--host', '--probe=duo') }
+$parts += @{ Name = 'ami'; Args = @('--offline', '--join=127.0.0.1', '--probe=duo') }
+$runs = foreach ($entry in $parts) {
+    $part = $entry.Name
     $log = Join-Path $folder "sonde$part.log"
     $run = Start-Process -FilePath $env:GODOT_CONSOLE -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err" `
-        -ArgumentList '--headless', '--audio-driver', 'Dummy', '--path', "`"$($env:PROJECT_DIR)`"", '--', '--start=Exploration', '--offline', "--probe=$part"
+        -ArgumentList (@('--headless', '--audio-driver', 'Dummy', '--path', "`"$($env:PROJECT_DIR)`"") + @('--', '--start=Exploration') + $entry.Args)
     # Sans lire Handle ici, PowerShell 5.1 perd le code de sortie.
     $null = $run.Handle
     [pscustomobject]@{ Part = $part; Run = $run; Log = $log }

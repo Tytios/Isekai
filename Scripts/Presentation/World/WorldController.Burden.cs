@@ -7,6 +7,7 @@ using Isekai.Presentation.UI;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Network;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Town;
 
@@ -371,6 +372,11 @@ public partial class WorldController
             {
                 _toasts.Show(_itemsById["mana_heart"].Icon, $"Noyau captif : pour {lucky.Name}", Inks.Faded);
                 Log.Info(LogCategory, $"Noyau de {beast.Data.Id} : pour {lucky.Name}.");
+                if (lucky.DefinitionId == GuestId)
+                {
+                    TellGuest(new SpoilsMessage("NOYAU CAPTIF", new Dictionary<string, int> { [ManaCores.BlockOf(beast.Data.Id)] = 1 }, 0));
+                }
+
                 continue;
             }
 

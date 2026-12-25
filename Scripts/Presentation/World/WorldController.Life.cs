@@ -106,7 +106,7 @@ public partial class WorldController
     {
         public required AdventurerResource Data { get; init; }
 
-        public required UnitView View { get; init; }
+        public required UnitView View { get; set; }
 
         /// <summary>Place du membre sur la dalle, autour du centre.</summary>
         public required Vector3 Offset { get; init; }
@@ -536,12 +536,26 @@ public partial class WorldController
             party.Busy = false;
             SheatheWeapons(party);
             party.NextThinkAt = _time + 1.5;
-            SellPartyLoot(pack);
+            if (party.RemotePeer is null)
+            {
+                SellPartyLoot(pack);
+            }
+
             if (party.RemotePeer is not null)
             {
                 bool won = pack.All(m => !_monsters.Contains(m));
-                int xp = won ? pack.Sum(m => m.Level * 6) : 0;
-                ReportToGuest(party, won ? $"{prey.DisplayName} est vaincu." : $"{prey.DisplayName} a eu le dessus.", won, xp);
+                // Il s'est battu seul : tout est à lui.
+                CombatRewards? gains = won ? new CombatRewards(pack.Sum(m => m.Level * 6), new Dictionary<string, CardReward>()) : null;
+                Dictionary<string, int> loot = new();
+                if (won)
+                {
+                    foreach ((string item, int count) in pack.SelectMany(m => Loot.RollTable(_lootDrops.Where(d => d.MonsterId == m.Data.Id), new Inventory(), _lifeRandom)))
+                    {
+                        loot[item] = loot.GetValueOrDefault(item) + count;
+                    }
+                }
+
+                ReportToGuest(party, won ? $"{prey.DisplayName} est vaincu." : $"{prey.DisplayName} a eu le dessus.", won, gains, loot);
                 if (!won && party.Members[0].Hp == party.Members[0].Data.MaxHp)
                 {
                     PromoteWinner(pack.Where(_monsters.Contains), party.Data.Name, victimIsHero: true);

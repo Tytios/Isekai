@@ -256,6 +256,7 @@ public partial class WorldController : Node3D
         }
 
         GetTree().Paused = false;
+        _worldOpen = true;
         Game.Instance.Loading.Finish();
     }
 
@@ -391,6 +392,8 @@ public partial class WorldController : Node3D
         TickMeal();
         FollowToGuild();
         WatchHamletBorder();
+        // Avant tout le reste : l'autre joueur ne doit pas se figer parce que celui-ci lit un menu.
+        ThinkCoop();
         if (InHamlet)
         {
             // Pendant la visite du hameau, le monde est figé ; l'heure et les habitants continuent.
@@ -472,7 +475,6 @@ public partial class WorldController : Node3D
             ThinkPendingFights();
         }
 
-        ThinkCoop();
         ThinkVillagers();
     }
 

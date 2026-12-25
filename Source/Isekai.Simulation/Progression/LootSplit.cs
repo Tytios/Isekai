@@ -25,4 +25,11 @@ public static class LootSplit
 
         return shares;
     }
+
+    /// <summary>Partage des pièces, à parts égales ; celles qui restent vont aux premiers.</summary>
+    public static IReadOnlyList<int> Coins(int copper, int participants)
+    {
+        int count = Math.Max(1, participants), total = Math.Max(0, copper);
+        return Enumerable.Range(0, count).Select(i => (total / count) + (i < total % count ? 1 : 0)).ToList();
+    }
 }

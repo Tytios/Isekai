@@ -144,6 +144,7 @@ public partial class WorldController
         AddChild(_den);
         _guards.ForEach(g => TakePost(g.Man, g.Post));
         SettleBelow(_den);
+        AnnounceDescent(new DenAddress(null, DenStyle.Bandits, camp.Number, camp.Strength), "Le repaire des bandits", camp.Cell);
         Log.Info(LogCategory, $"Descente dans le repaire {camp.Number} : {_guards.Count} bandits.");
     }
 
@@ -193,9 +194,11 @@ public partial class WorldController
         }
 
         _guards.Clear();
+        ClearShades();
         den.QueueFree();
         _den = null;
         BringCrewUp();
+        BringGuestUp();
         _dungeon = null;
         RefreshVillagersVisibility();
         _atmosphere.Indoors = false;
@@ -241,6 +244,14 @@ public partial class WorldController
             return;
         }
 
+        if (_fightBelow)
+        {
+            // L'invité attend l'issue du combat que mène l'hôte.
+            _heroVelocity = Vector3.Zero;
+            WalkShades(den, delta);
+            return;
+        }
+
         FollowPointer();
         Vector3 desired = DesiredVelocity();
         float change = desired.LengthSquared() >= _heroVelocity.LengthSquared() ? HeroAcceleration : HeroBraking;
@@ -264,6 +275,8 @@ public partial class WorldController
         }
 
         WalkCrew(den, delta);
+        WalkDelver(den, delta);
+        WalkShades(den, delta);
         WatchDen(den, delta);
     }
 
@@ -299,31 +312,40 @@ public partial class WorldController
             return;
         }
 
-        Vector3 hero = _heroView.GlobalPosition;
-        Vec2 at = den.On(hero);
+        List<(Vector3 At, HeroPace Pace)> intruders = Intruders(den).ToList();
         bool safe = _time < _engageAllowedAt;
         foreach ((WorldMonster man, DenRoom room, DenPost post) in _guards)
         {
-            Vector3 toHero = (hero - man.View.GlobalPosition) with { Y = 0f };
+            Vector3 toHero = (_heroView.GlobalPosition - man.View.GlobalPosition) with { Y = 0f };
             float distance = toHero.Length();
-            bool clear = den.Plan.Sees(post.At, at);
+            bool clear = den.Plan.Sees(post.At, den.On(_heroView.GlobalPosition));
             Senses senses = post.Task == DenTask.Doze ? SensesOf(man).Asleep() : SensesOf(man);
             senses = senses with { SightRange = Mathf.Min(senses.SightRange, DenSight) };
-            float angle = Mathf.RadToDeg(Mathf.Abs(Flat2(man.View.Forward).AngleTo(Flat2(toHero))));
-            // À travers un mur, on n'entend rien d'aussi loin.
-            float rate = safe || (!clear && distance > senses.HearingRange) ? 0f : Stalking.NoticeRate(senses, distance, angle, Pace, clear, DenDarkness);
+            // Descendus à deux, le plus voyant des deux donne l'éveil.
+            float rate = 0f;
+            Vector3 noticed = _heroView.GlobalPosition;
+            foreach ((Vector3 intruder, HeroPace pace) in intruders)
+            {
+                float heard = NoticeBelow(den, man, post, senses, intruder, pace);
+                if (!safe && heard > rate)
+                {
+                    rate = heard;
+                    noticed = intruder;
+                }
+            }
+
             bool spotted = man.Awareness.Tick(rate, delta, man.Data.Memory);
             ShowAwareness(man, clear ? distance : float.MaxValue, senses);
             if (spotted)
             {
-                Alarm(man, room);
+                Alarm(man, room, noticed);
                 return;
             }
 
             if (man.Awareness.Searching)
             {
                 man.View.Posture = null;
-                man.View.FaceTowards(hero);
+                man.View.FaceTowards(rate > 0f ? noticed : _heroView.GlobalPosition);
             }
             else if (!man.Awareness.Suspicious)
             {
@@ -344,8 +366,19 @@ public partial class WorldController
         }
     }
 
+    /// <summary>À quelle vitesse ce garde remarque cet intrus.</summary>
+    private static float NoticeBelow(DenView den, WorldMonster man, DenPost post, Senses senses, Vector3 intruder, HeroPace pace)
+    {
+        Vector3 way = (intruder - man.View.GlobalPosition) with { Y = 0f };
+        float distance = way.Length();
+        bool clear = den.Plan.Sees(post.At, den.On(intruder));
+        float angle = Mathf.RadToDeg(Mathf.Abs(Flat2(man.View.Forward).AngleTo(Flat2(way))));
+        // À travers un mur, on n'entend rien d'aussi loin.
+        return !clear && distance > senses.HearingRange ? 0f : Stalking.NoticeRate(senses, distance, angle, pace, clear, DenDarkness);
+    }
+
     /// <summary>Un cri, et toute la salle est debout.</summary>
-    private void Alarm(WorldMonster man, DenRoom room)
+    private void Alarm(WorldMonster man, DenRoom room, Vector3 intruder)
     {
         Log.Info(LogCategory, $"{man.DisplayName} donne l'alarme.");
         _denAlarm = man;
@@ -361,7 +394,7 @@ public partial class WorldController
 
             friend.Awareness.Alert();
             friend.View.Posture = null;
-            friend.View.FaceTowards(_heroView.GlobalPosition);
+            friend.View.FaceTowards(intruder);
             ShowAwareness(friend, 0f, SensesOf(friend));
             PopMark(friend);
         }
@@ -370,12 +403,15 @@ public partial class WorldController
     private float Gap(WorldMonster man) => Flat2(man.View.GlobalPosition - _heroView.GlobalPosition).Length();
 
     /// <summary>Toute la salle se bat ensemble.</summary>
-    private void FightRoom(WorldMonster trigger, bool surprise)
+    /// <param name="trigger">Celui par qui tout commence.</param>
+    /// <param name="surprise">Les héros frappent les premiers.</param>
+    /// <param name="pace">Allure de celui qui frappe ; sans elle, celle du héros.</param>
+    private void FightRoom(WorldMonster trigger, bool surprise, HeroPace? pace = null)
     {
         DenRoom room = _guards.First(g => g.Man == trigger).Room;
         List<WorldMonster> pack = _guards.Where(g => g.Room == room).Select(g => g.Man).OrderBy(m => m == trigger ? 0 : 1).ToList();
         pack.ForEach(m => m.View.Posture = null);
-        Clash(trigger, first: surprise, pack);
+        Clash(trigger, first: surprise, pack, pace);
         foreach (WorldMonster man in pack)
         {
             Calm(man);
@@ -409,6 +445,11 @@ public partial class WorldController
     private Offer? DenOffer(Vector3 hero)
     {
         DenView den = _den!;
+        if (IsGuest)
+        {
+            return GuestDenOffer(den, hero);
+        }
+
         if (_denAlarm is null && _guards.Where(g => Gap(g.Man) < SneakReach).OrderBy(g => Gap(g.Man)).Select(g => g.Man).FirstOrDefault() is { } prey)
         {
             return new Offer(AttackText(prey), () => FightRoom(prey, surprise: _stamina.CanEngage), ContourKind.Attack, prey.View);
@@ -437,10 +478,11 @@ public partial class WorldController
 
         int copper = _hoard;
         _hoard = 0;
-        _purse.Earn(copper);
-        IReadOnlyDictionary<string, int> found = Loot.RollTable(_ruinDrops, _inventory, Draw.For(Seed, "hoard", _lairCell.Q, _lairCell.R, copper));
+        SeededRandom random = Draw.For(Seed, "hoard", _lairCell.Q, _lairCell.R, copper);
+        bool shared = _delver is not null;
+        (copper, SortedDictionary<string, int> found) = ShareChest("LE COFFRE DU CHEF", copper, Loot.RollTable(_ruinDrops, new Inventory(), random), random);
         Game.Instance.Audio.Play(Sfx.Coins);
-        Hud.Flash("LE COFFRE DU CHEF", "Tout ce que la route a perdu : " + string.Join(", ", found.Select(f => $"{ItemName(f.Key)} ×{f.Value}").Append(Coins.Text(copper))), 3.2);
+        Hud.Flash("LE COFFRE DU CHEF", (shared ? "Ta part de ce que la route a perdu : " : "Tout ce que la route a perdu : ") + string.Join(", ", found.Select(f => $"{ItemName(f.Key)} ×{f.Value}").Append(Coins.Text(copper))), 3.2);
         RefreshExplorationHud();
         SaveNow();
     }

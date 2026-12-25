@@ -4,6 +4,10 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Isekai.Simulation.Heroes;
+using Isekai.Simulation.Hex;
+using Isekai.Simulation.Living;
+using Isekai.Simulation.Progression;
+using Isekai.Simulation.World;
 
 namespace Isekai.Simulation.Network;
 
@@ -30,10 +34,16 @@ namespace Isekai.Simulation.Network;
 [JsonDerivedType(typeof(PositionMessage), "pos")]
 [JsonDerivedType(typeof(CombatReportMessage), "report")]
 [JsonDerivedType(typeof(NoticeMessage), "notice")]
+[JsonDerivedType(typeof(DescentMessage), "descent")]
+[JsonDerivedType(typeof(FollowMessage), "follow")]
+[JsonDerivedType(typeof(DelverMessage), "delver")]
+[JsonDerivedType(typeof(DenSnapshotMessage), "den")]
+[JsonDerivedType(typeof(StrikeMessage), "strike")]
+[JsonDerivedType(typeof(SpoilsMessage), "spoils")]
 public abstract record NetMessage
 {
     /// <summary>Version du protocole : l'hôte refuse un invité d'une autre version.</summary>
-    public const int Version = 3;
+    public const int Version = 4;
 
     /// <summary>Port UDP par défaut.</summary>
     public const int DefaultPort = 24680;
@@ -79,10 +89,68 @@ public sealed record PositionMessage(int Q, int R, int Hp) : NetMessage;
 /// <param name="Fell">Le héros est tombé : il doit retourner au village.</param>
 /// <param name="Mana">Mana restant (sans effet si son noyau dort).</param>
 /// <param name="Casts">Sorts lancés : ils font grandir sa magie.</param>
-public sealed record CombatReportMessage(string Text, bool Won, int Hp, int Xp, bool Fell, int Mana = 0, int Casts = 0) : NetMessage;
+/// <param name="Loot">Sa part du butin, tirée au sort comme celle des autres.</param>
+/// <param name="Cards">Ce qu'ont gagné les cartes qu'il a jouées.</param>
+/// <param name="Retreat">Le combat a été fui : sous terre, on se retrouve à l'entrée.</param>
+public sealed record CombatReportMessage(string Text, bool Won, int Hp, int Xp, bool Fell, int Mana = 0, int Casts = 0, Dictionary<string, int>? Loot = null, Dictionary<string, CardReward>? Cards = null, bool Retreat = false) : NetMessage;
 
 /// <summary>Hôte → invité : une nouvelle à afficher (rumeur, annonce de la guilde…).</summary>
 public sealed record NoticeMessage(string Title, string Text) : NetMessage;
+
+/// <summary>
+/// Hôte → invité : il est descendu sous terre, ou il en est remonté. L'adresse suffit : l'invité creuse les mêmes salles
+/// de son côté, à partir de la même graine.
+/// </summary>
+/// <param name="Den">Le souterrain ; <c>null</c> : l'hôte est remonté, l'entrée ne mène plus nulle part.</param>
+/// <param name="Place">Nom du lieu.</param>
+/// <param name="Host">Nom du héros qui s'y trouve.</param>
+/// <param name="Q">Dalle de l'entrée (q).</param>
+/// <param name="R">Dalle de l'entrée (r).</param>
+public sealed record DescentMessage(DenAddress? Den, string Place = "", string Host = "", int Q = 0, int R = 0) : NetMessage;
+
+/// <summary>
+/// Invité → hôte : il demande à descendre le rejoindre, ou il remonte seul. L'hôte répond par le même message quand la
+/// voie est libre.
+/// </summary>
+/// <param name="Below">Il descend.</param>
+/// <param name="Q">Sa dalle (q).</param>
+/// <param name="R">Sa dalle (r).</param>
+public sealed record FollowMessage(bool Below, int Q = 0, int R = 0) : NetMessage;
+
+/// <summary>Invité → hôte, dix fois par seconde sous terre : où il est, et le bruit qu'il fait.</summary>
+/// <param name="X">Position sur le plan (x).</param>
+/// <param name="Y">Position sur le plan (z).</param>
+/// <param name="Yaw">Vers où il regarde (rad).</param>
+/// <param name="Pace">Son allure : les gardes le voient et l'entendent comme l'autre.</param>
+/// <param name="Hp">Points de vie.</param>
+public sealed record DelverMessage(float X, float Y, float Yaw, HeroPace Pace, int Hp) : NetMessage;
+
+/// <summary>Quelqu'un, dans le souterrain.</summary>
+/// <param name="Id">Identifiant réseau.</param>
+/// <param name="Kind">Le héros de l'hôte, un garde, ou un membre du groupe rencontré en bas.</param>
+/// <param name="Type">Espèce, ou modèle de l'aventurier.</param>
+/// <param name="Name">Nom affiché.</param>
+/// <param name="X">Position sur le plan (x).</param>
+/// <param name="Y">Position sur le plan (z).</param>
+/// <param name="Yaw">Vers où il regarde (rad).</param>
+/// <param name="Level">Niveau.</param>
+/// <param name="Posture">Ce qu'il fait (assis, penché…) ; <c>null</c> : debout.</param>
+/// <param name="Wary">Vigilance d'un garde, de 0 à 1.</param>
+/// <param name="Alerted">Il a donné l'alarme.</param>
+/// <param name="Asleep">Il dort : ses sens sont émoussés.</param>
+/// <param name="Sneaking">Il est accroupi.</param>
+public sealed record DenFigure(int Id, NetEntityKind Kind, string Type, string Name, float X, float Y, float Yaw, int Level, string? Posture = null, float Wary = 0, bool Alerted = false, bool Asleep = false, bool Sneaking = false);
+
+/// <summary>Hôte → invité, dix fois par seconde tant qu'il est en bas.</summary>
+/// <param name="Figures">Tous ceux qui s'y trouvent, sauf lui.</param>
+/// <param name="Fighting">Un combat est en cours : les deux héros y sont, personne ne marche.</param>
+public sealed record DenSnapshotMessage(List<DenFigure> Figures, bool Fighting) : NetMessage;
+
+/// <summary>Invité → hôte : il frappe ce garde.</summary>
+public sealed record StrikeMessage(int Target) : NetMessage;
+
+/// <summary>Hôte → invité : sa part d'un coffre ouvert à deux, ou un noyau que le sort lui a donné.</summary>
+public sealed record SpoilsMessage(string Title, Dictionary<string, int> Items, int Copper) : NetMessage;
 
 /// <summary>Encodage des messages pour le transport.</summary>
 public static class NetCodec
@@ -116,6 +184,15 @@ public static class CoopRules
 
     /// <summary>Rayon (dalles) autour de l'invité dans lequel l'hôte lui envoie les créatures.</summary>
     public const int InterestRadius = 14;
+
+    /// <summary>
+    /// Portée (m) d'un coup porté par l'invité sous terre. Un peu plus que la sienne : l'hôte le voit là où il était au
+    /// dernier message.
+    /// </summary>
+    public const float StrikeReach = 4.2f;
+
+    /// <summary>L'invité est-il assez près de l'entrée pour suivre l'hôte ?</summary>
+    public static bool CanFollow(HexCoord guest, HexCoord entrance) => guest.DistanceTo(entrance) <= JoinRange;
 
     /// <summary>Vrai si l'hôte accepte cet invité (même version, une seule place).</summary>
     public static (bool Accepted, string Reason) Admit(HelloMessage hello, int guests)

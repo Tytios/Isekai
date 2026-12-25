@@ -92,6 +92,12 @@ public partial class WorldController
                 await ProbeSettlements();
             }
 
+            // Celle-ci se lance à deux jeux (Tools/sondes.ps1) : « --probe » seul ne la fait pas.
+            if (args.Contains("--probe=duo"))
+            {
+                await ProbeDuo();
+            }
+
             if (args.Contains("--probe") || args.Contains("--probe=5"))
             {
                 await ProbeLiving();

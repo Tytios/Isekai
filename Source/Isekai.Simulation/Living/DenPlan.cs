@@ -82,6 +82,14 @@ public enum DenStyle
 /// <param name="Lair">C'est l'antre du chef.</param>
 public sealed record DenRoom(Vector2 Center, float Radius, IReadOnlyList<DenPost> Guards, bool Lair);
 
+/// <summary>De quoi creuser le même souterrain sur une autre machine, avec la graine du monde.</summary>
+/// <param name="Dungeon">Identifiant du donjon ; <c>null</c> : un repaire de bandits.</param>
+/// <param name="Style">Ses murs et ses occupants.</param>
+/// <param name="Number">Numéro du repaire.</param>
+/// <param name="Strength">Bandits qui vivent dans le repaire.</param>
+/// <param name="Crowds">Occupants de chaque salle du donjon.</param>
+public sealed record DenAddress(string? Dungeon, DenStyle Style, int Number = 0, int Strength = 0, List<int>? Crowds = null);
+
 /// <summary>
 /// Le plan d'un repaire de bandits : une entrée, deux salles, l'antre du chef, et des couloirs qui tournent.
 /// Il vient de la graine et du numéro du repaire : deux joueurs y trouvent les mêmes salles, et le même
@@ -126,6 +134,9 @@ public sealed class DenPlan
 
     /// <summary>Le coffre du chef.</summary>
     public Vector2 Chest { get; private set; }
+
+    /// <summary>Le souterrain de cette adresse.</summary>
+    public static DenPlan At(int seed, DenAddress den) => den.Dungeon is { } id ? Dungeon(seed, id, den.Style, den.Crowds ?? new List<int>()) : For(seed, den.Number, den.Strength);
 
     /// <param name="seed">Graine du monde.</param>
     /// <param name="number">Numéro du repaire.</param>

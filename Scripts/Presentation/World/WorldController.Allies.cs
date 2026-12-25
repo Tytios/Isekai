@@ -8,6 +8,7 @@ using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Living;
+using Isekai.Simulation.Progression;
 using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
@@ -45,8 +46,8 @@ public partial class WorldController
     /// </summary>
     private List<WorldParty> JoiningParties()
         => _parties
-            .Where(p => (!p.Busy || CrewFollows(p)) && p.Members.Count > 0)
-            .Where(p => p.RemotePeer is not null ? p.Cell.DistanceTo(_heroCell) <= Isekai.Simulation.Network.CoopRules.JoinRange : p == _helped || CrewFollows(p) || (Escorts(p) && p.Cell.DistanceTo(_heroCell) <= EscortJoinRange))
+            .Where(p => (!p.Busy || CrewFollows(p) || IsBelow(p)) && p.Members.Count > 0)
+            .Where(p => p.RemotePeer is not null ? InDen ? IsBelow(p) : p.Cell.DistanceTo(_heroCell) <= Isekai.Simulation.Network.CoopRules.JoinRange : p == _helped || CrewFollows(p) || (Escorts(p) && p.Cell.DistanceTo(_heroCell) <= EscortJoinRange))
             .ToList();
 
     /// <summary>
@@ -104,11 +105,20 @@ public partial class WorldController
                 member.Hp = combatant.Hp;
                 member.Mana = combatant.Mana;
                 bool won = session.Outcome == CombatOutcome.Victory;
-                int xp = won ? session.Combatants.Where(c => c.Team == Team.Monsters).Sum(c => c.Level * 6) : 0;
-                ReportToGuest(party, won ? "Victoire aux côtés de l'hôte." : "Le combat de l'hôte a mal tourné.", won, xp);
+                // Mêmes règles que pour tous ceux qui se battent : l'expérience se partage, le butin se tire au sort.
+                CombatRewards? gains = session.Outcome == CombatOutcome.Defeat ? null
+                    : CombatRewards.Compute(session, combatant, _progress.Rules, session.Combatants.Count(c => c.Team == combatant.Team));
+                if (session.Outcome == CombatOutcome.Fled && IsBelow(party) && _den is { } below)
+                {
+                    _delver!.At = below.Plan.Entrance;
+                }
+
+                ReportToGuest(party, won ? $"Victoire aux côtés de {Hero.Name}." : session.Outcome == CombatOutcome.Fled ? $"{Hero.Name} a sonné la retraite." : $"{Hero.Name} n'a pas tenu : le combat est perdu.",
+                    won, gains, _guestLoot, session.Outcome == CombatOutcome.Fled);
+                _guestLoot = new Dictionary<string, int>();
                 member.View.Visible = true;
                 member.View.Scale = Vector3.One;
-                member.View.SnapTo(Grid.CellToWorld(party.Cell) + member.Offset);
+                member.View.SnapTo(IsBelow(party) && _den is { } den ? den.At(_delver!.At) : Grid.CellToWorld(party.Cell) + member.Offset);
                 member.View.PlayIdle();
                 continue;
             }
@@ -133,9 +143,16 @@ public partial class WorldController
         foreach (WorldParty party in allies.Select(a => a.Party).Distinct())
         {
             // Un groupe rencontré sous terre y reste, tant que le héros n'est pas remonté.
-            party.Busy = party == _crew;
+            party.Busy = party == _crew || IsBelow(party);
             SheatheWeapons(party);
             party.NextThinkAt = _time + 2.0;
+            if (party.RemotePeer is { } peer && _goneInFight == peer)
+            {
+                _goneInFight = null;
+                DropGuest(party);
+                continue;
+            }
+
             if (party.Members.Count == 0)
             {
                 _parties.Remove(party);

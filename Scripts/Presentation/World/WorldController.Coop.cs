@@ -37,7 +37,17 @@ public partial class WorldController
     private int _nextNetId = 2;
     private double _nextSnapshotAt;
     private HexCoord? _sentCell;
+
+    /// <summary>Le monde est chargé : avant cela, on n'a rien à dire à l'autre, ni rien à lui répondre.</summary>
+    private bool _worldOpen;
+    private double _nextHelloAt;
     private readonly Dictionary<int, (UnitView View, HexCoord Cell)> _puppets = new();
+
+    /// <summary>Le modèle d'aventurier du héros de l'invité, chez l'hôte.</summary>
+    private const string GuestId = "guest";
+
+    /// <summary>Hôte : l'invité est parti au milieu d'un combat ; son héros le finit, puis disparaît.</summary>
+    private long? _goneInFight;
 
     /// <summary>Identifiant réseau du héros de l'hôte dans les instantanés.</summary>
     private const int HostHeroNetId = 1;
@@ -57,20 +67,13 @@ public partial class WorldController
         net.PeerLeft += OnPeerLeft;
         if (IsGuest)
         {
-            net.Connected += SendHello;
             net.ConnectionFailed += () => LeaveCoop("Impossible de rejoindre la partie.");
-            // Déjà connecté pendant le chargement du monde : on se présente dès que tout est prêt.
-            if (net.IsConnected)
-            {
-                Callable.From(SendHello).CallDeferred();
-            }
         }
 
         TreeExiting += () =>
         {
             net.MessageReceived -= OnNetMessage;
             net.PeerLeft -= OnPeerLeft;
-            net.Connected -= SendHello;
             // Quitter le monde (retour au menu) met fin à la partie à deux.
             net.Stop();
         };
@@ -79,15 +82,24 @@ public partial class WorldController
 
     private void ThinkCoop()
     {
-        if (_role == NetRole.Host && _time >= _nextSnapshotAt && _parties.FirstOrDefault(p => p.RemotePeer is not null) is { RemotePeer: { } peer } guest)
+        if (IsGuest)
+        {
+            ThinkGuest();
+        }
+        else if (_role == NetRole.Host && _time >= _nextSnapshotAt && _parties.FirstOrDefault(p => p.RemotePeer is not null) is { RemotePeer: { } peer } guest)
         {
             _nextSnapshotAt = _time + CoopRules.SnapshotInterval;
-            Game.Instance.Net.Send(peer, Snapshot(guest.Cell), reliable: false);
+            Game.Instance.Net.Send(peer, IsBelow(guest) && _den is { } den ? DenSnapshot(den) : Snapshot(guest.Cell), reliable: false);
         }
     }
 
     private void OnNetMessage(long peer, NetMessage message)
     {
+        if (!_worldOpen)
+        {
+            return;
+        }
+
         switch (message)
         {
             case HelloMessage hello when _role == NetRole.Host:
@@ -105,6 +117,28 @@ public partial class WorldController
             case CombatReportMessage report when IsGuest:
                 ApplyReport(report);
                 break;
+            case FollowMessage follow when _role == NetRole.Host:
+                OnFollow(peer, follow);
+                break;
+            case FollowMessage { Below: true } when IsGuest:
+                _wayOpen = true;
+                _ = ThroughTheDoor(FollowHost);
+                break;
+            case DelverMessage delver when _role == NetRole.Host:
+                OnDelverMoved(peer, delver);
+                break;
+            case StrikeMessage strike when _role == NetRole.Host:
+                OnStrike(peer, strike.Target);
+                break;
+            case DescentMessage descent when IsGuest:
+                OnDescent(descent);
+                break;
+            case DenSnapshotMessage den when IsGuest:
+                ApplyDenSnapshot(den);
+                break;
+            case SpoilsMessage spoils when IsGuest:
+                OnSpoils(spoils);
+                break;
             case NoticeMessage notice when IsGuest:
                 Hud.Flash(notice.Title, notice.Text, 2.6);
                 break;
@@ -115,6 +149,12 @@ public partial class WorldController
 
     private void AdmitGuest(long peer, HelloMessage hello)
     {
+        if (_parties.Any(p => p.RemotePeer == peer))
+        {
+            // Il s'est présenté deux fois avant d'avoir notre réponse.
+            return;
+        }
+
         (bool accepted, string reason) = CoopRules.Admit(hello, _parties.Count(p => p.RemotePeer is not null));
         if (!accepted)
         {
@@ -125,7 +165,7 @@ public partial class WorldController
         // Le héros de l'invité, avec son nom, son niveau et ses cartes (celles que l'hôte connaît).
         var member = new AdventurerResource
         {
-            Id = "guest",
+            Id = GuestId,
             Name = hello.Name,
             Level = hello.Level,
             MaxHp = hello.MaxHp,
@@ -149,6 +189,11 @@ public partial class WorldController
         guest.Members[0].SpellPower = hello.SpellPower;
         guest.Members[0].Hp = System.Math.Clamp(hello.Hp, 1, hello.MaxHp);
         Game.Instance.Net.Send(peer, new WelcomeMessage(Seed, guest.NetId, guest.Cell.Q, guest.Cell.R, true, Look: _look));
+        if (_descentHere is { } descent)
+        {
+            Game.Instance.Net.Send(peer, descent);
+        }
+
         RefreshWorldLifeVisibility();
         Hud.Flash("PARTIE À DEUX", $"{hello.Name} (niv. {hello.Level}) vous rejoint.", 2.6);
         Log.Info(LogCategory, $"Invité admis : {hello.Name}, niveau {hello.Level}, deck {string.Join(", ", hello.Deck)}.");
@@ -191,14 +236,27 @@ public partial class WorldController
 
         foreach (WorldParty guest in _parties.Where(p => p.RemotePeer == peer).ToList())
         {
-            _parties.Remove(guest);
-            foreach (PartyMember member in guest.Members)
+            if (guest.Members.Any(m => m.View.Armed) && (_combat is not null || guest.Busy && !IsBelow(guest)))
             {
-                member.View.QueueFree();
+                // Son corps est encore sur la carte du combat.
+                _goneInFight = peer;
+                continue;
             }
 
-            Hud.Flash("PARTIE À DEUX", $"{guest.Data.Name} est parti.", 2.2);
+            DropGuest(guest);
         }
+    }
+
+    private void DropGuest(WorldParty guest)
+    {
+        _delver = IsBelow(guest) ? null : _delver;
+        _parties.Remove(guest);
+        foreach (PartyMember member in guest.Members)
+        {
+            member.View.QueueFree();
+        }
+
+        Hud.Flash("PARTIE À DEUX", $"{guest.Data.Name} est parti.", 2.2);
     }
 
     /// <summary>Instantané du monde autour de l'invité.</summary>
@@ -215,7 +273,7 @@ public partial class WorldController
     }
 
     /// <summary>Après un combat où l'invité était engagé (le sien ou celui de l'hôte) : on le lui raconte.</summary>
-    private void ReportToGuest(WorldParty guest, string text, bool won, int xp)
+    private void ReportToGuest(WorldParty guest, string text, bool won, CombatRewards? gains, Dictionary<string, int> loot, bool retreat = false)
     {
         if (guest.RemotePeer is not { } peer || guest.Members.Count == 0)
         {
@@ -229,10 +287,17 @@ public partial class WorldController
             // Il se réveille au village, PV pleins (comme le héros de l'hôte).
             member.Hp = member.Data.MaxHp;
             guest.Cell = VillageCell;
+            _delver = IsBelow(guest) ? null : _delver;
+            guest.Busy = false;
+            // Un corps tombé ne se relève pas : il en faut un neuf.
+            member.View.QueueFree();
+            member.View = UnitView.Create(member.Data.Visual!, GuestId);
+            AddChild(member.View);
+            member.View.SetLabel(guest.Data.Name, PartyLabelColor);
             member.View.SnapTo(StandingSpot(VillageCell) + member.Offset);
         }
 
-        Game.Instance.Net.Send(peer, new CombatReportMessage(text, won, member.Hp, xp, fell, member.Mana ?? 0, member.Casts));
+        Game.Instance.Net.Send(peer, new CombatReportMessage(text, won, member.Hp, gains?.CharacterXp ?? 0, fell, member.Mana ?? 0, member.Casts, loot, gains?.Cards.ToDictionary(c => c.Key, c => c.Value), retreat));
         member.Casts = 0;
     }
 
@@ -314,7 +379,7 @@ public partial class WorldController
             }
 
             puppet.View.SetLabel(entity.Busy ? $"{entity.Name} (combat)" : entity.Name, entity.Kind == NetEntityKind.Monster ? new Color(1f, 0.72f, 0.62f) : PartyLabelColor);
-            puppet.View.Visible = _fog.IsVisible(cell) && _combat is null;
+            puppet.View.Visible = _fog.IsVisible(cell) && _combat is null && !InDen;
             _puppets[entity.Id] = (puppet.View, cell);
         }
 
@@ -344,8 +409,24 @@ public partial class WorldController
         string text = report.Text;
         if (report.Xp > 0)
         {
-            ProgressReport progress = _progress.Apply(new CombatRewards(report.Xp, _progress.Deck.ToDictionary(id => id, _ => new CardReward(report.Xp, 1))));
+            // Seules les cartes jouées progressent ; d'un combat lointain, on ne sait pas lesquelles : tout le deck en profite.
+            Dictionary<string, CardReward> cards = report.Cards is { Count: > 0 } played
+                ? played.Where(c => _progress.Deck.Contains(c.Key)).ToDictionary(c => c.Key, c => c.Value)
+                : _progress.Deck.Distinct().ToDictionary(id => id, _ => new CardReward(report.Xp, 1));
+            ProgressReport progress = _progress.Apply(new CombatRewards(report.Xp, cards));
             text += $"\n+{report.Xp} XP" + (progress.LevelsGained > 0 ? $" · niveau {_progress.Level} !" : string.Empty);
+        }
+
+        if (report.Won || report.Loot is { Count: > 0 })
+        {
+            text += $"\nTa part du butin : {Receive(report.Loot, 0)}";
+        }
+
+        if (report.Retreat && _den is { } den)
+        {
+            // On ne fuit pas à travers les murs.
+            _heroView.SnapTo(den.At(den.Plan.Entrance));
+            CameraRig.SnapTo(_heroView.GlobalPosition);
         }
 
         string magic = string.Join("\n", GrowMagic(report.Mana, report.Casts));
@@ -354,6 +435,9 @@ public partial class WorldController
         {
             int lost = Mathf.FloorToInt(_purse.Copper * Isekai.Simulation.Town.DeathReturn.HamletLoss);
             _purse.TrySpend(lost);
+            // Tombé sous terre, il en sort d'abord.
+            _wayOpen = false;
+            LeaveDen();
             _heroCell = Village is not null ? VillageCell : HexCoord.Zero;
             _heroView.SnapTo(StandingSpot(_heroCell));
             CameraRig.SnapTo(_heroView.GlobalPosition);

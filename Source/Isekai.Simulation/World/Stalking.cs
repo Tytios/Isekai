@@ -181,6 +181,14 @@ public sealed class Awareness
         return true;
     }
 
+    /// <summary>Recopie la vigilance décidée ailleurs : sous terre, c'est l'hôte qui sait ce que voient les gardes.</summary>
+    public void Mirror(float level, bool alerted)
+    {
+        Level = Math.Clamp(level, 0f, 1f);
+        Alerted = alerted;
+        _lostFor = 0f;
+    }
+
     public void Reset()
     {
         Alerted = false;

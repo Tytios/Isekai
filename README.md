@@ -66,6 +66,7 @@ Ou à la main :
 | `--goto=40,10` | Développement : place le héros sur cette dalle (monde en chunks) |
 | `--host` | Partie à deux : héberge (port UDP 24680) |
 | `--join=127.0.0.1` | Partie à deux : rejoint l'hôte à cette adresse (`adresse:port` possible) |
+| `--probe=duo` | Développement : contrôle de la partie à deux ; un jeu avec `--host`, un autre avec `--join=127.0.0.1` |
 | `--coop` | Développement : ouvre la fenêtre « À deux » du menu principal |
 | `--pause` | Développement : ouvre le menu de pause dès l'arrivée en exploration (`--pause=options` : page des options) |
 | `--react=perfect` | Développement : réagit seul en combat (`perfect`, `parry`, `dodge`, `slip` pour une esquive ratée, ou `miss`), même avec `--autoplay`, pour vérifier la parade et les QTE d'enchaînement |

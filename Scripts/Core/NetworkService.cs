@@ -121,7 +121,9 @@ public sealed class NetworkService : IGameService
     /// <param name="reliable">Faux pour les instantanés : un instantané perdu est remplacé par le suivant.</param>
     public void Send(long peer, NetMessage message, bool reliable = true)
     {
-        if (_multiplayer?.MultiplayerPeer is not { } transport || transport.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Connected)
+        if (_multiplayer?.MultiplayerPeer is not { } transport || transport.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Connected
+            // Il vient de partir : ce qu'on avait à lui dire n'a plus d'importance.
+            || Array.IndexOf(_multiplayer.GetPeers(), (int)peer) < 0)
         {
             return;
         }
