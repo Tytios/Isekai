@@ -36,6 +36,10 @@
 [ext_resource type="Resource" path="res://Data/Items/old_coin.tres" id="24_coin"]
 [ext_resource type="Resource" path="res://Data/Villages/first_village.tres" id="26_village"]
 [ext_resource type="Resource" path="res://Data/Villages/mine_village.tres" id="26_mine"]
+[ext_resource type="Resource" path="res://Data/Villages/capital.tres" id="26_capital"]
+[ext_resource type="Resource" path="res://Data/Perils/creaking_wood.tres" id="peril_creaking_wood"]
+[ext_resource type="Resource" path="res://Data/Perils/broken_teeth.tres" id="peril_broken_teeth"]
+[ext_resource type="Resource" path="res://Data/Perils/hollow_moor.tres" id="peril_hollow_moor"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/die.glb" id="die"]
 [ext_resource type="Resource" path="res://Data/atmosphere.tres" id="29_atmosphere"]
 [ext_resource type="Resource" path="res://Data/catalog.tres" id="31_catalog"]
@@ -203,7 +207,8 @@ Parties = [SubResource("party_dawn"), SubResource("party_blades")]
 RuinModels = [ExtResource("18_ruin_b"), ExtResource("18_ruin_c"), ExtResource("18_ruin_a")]
 RuinDebris = [ExtResource("20_debris_a"), ExtResource("21_debris_b")]
 RuinLoot = [SubResource("ruin_loot_recipe"), SubResource("ruin_loot_relic"), SubResource("ruin_loot_coin")]
-Villages = Array[Object]([ExtResource("26_village"), ExtResource("26_mine")])
+Villages = Array[Object]([ExtResource("26_village"), ExtResource("26_mine"), ExtResource("26_capital")])
+Perils = [ExtResource("peril_creaking_wood"), ExtResource("peril_broken_teeth"), ExtResource("peril_hollow_moor")]
 DieModel = ExtResource("die")
 GuildHallScene = ExtResource("28_hall")
 MapFont = ExtResource("map_font")

@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/menestrelle.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="schedule_script"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/lute.glb" id="carried"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("visual_script")
+Model = ExtResource("model")
+Scale = 0.67
+AnimationSources = [ExtResource("anims")]
+IdleAnimation = "Lute_Rest"
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("schedule_script")
+FromHour = 0
+Activity = "chante les retours"
+Place = "guild"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line_script")
+Text = "J’ai une chanson pour chaque nom du mur. Certaines sont courtes. Je les chante lentement."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line_script")
+Text = "On me demande toujours du joyeux. Je joue du joyeux. Regarde les vieux : ils pleurent quand même."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("script")
+Id = "melisande"
+Name = "Mélisande"
+Role = "Barde de la guilde"
+ServiceLabel = ""
+ServiceTab = 0
+Post = "stage"
+Home = ""
+Visual = SubResource("visual")
+Carried = ExtResource("carried")
+CarriedAt = Transform3D(0.9511, -0.3090, 0, 0.3090, 0.9511, 0, 0, 0, 1, -0.07, 1.36, 0.25)
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2")]

@@ -62,7 +62,9 @@ public partial class WorldController
     /// <summary>Le chemin du départ arrive droit sur le porche.</summary>
     private float YawOf(Settlement settlement)
     {
-        System.Numerics.Vector2 away = Grid.Layout.HexToWorld(HexCoord.Zero) - Grid.Layout.HexToWorld(settlement.Cell);
+        // Vers la capitale, la route vient du dernier village.
+        HexCoord from = settlement.Data.IsRemote && settlement.Index > 0 ? _settlements[settlement.Index - 1].Cell : HexCoord.Zero;
+        System.Numerics.Vector2 away = Grid.Layout.HexToWorld(from) - Grid.Layout.HexToWorld(settlement.Cell);
         return Mathf.Atan2(away.X, away.Y);
     }
 
@@ -74,7 +76,7 @@ public partial class WorldController
             System.Numerics.Vector2 center = Grid.Layout.HexToWorld(settlement.Cell);
             var toLocal = System.Numerics.Matrix3x2.CreateTranslation(-center) * System.Numerics.Matrix3x2.CreateRotation(YawOf(settlement));
             VillagePlan plan = VillagePlan.Of(settlement.Data.Layout);
-            return new Clearing(center, VillagePlan.Radius, at => plan.Worn(System.Numerics.Vector2.Transform(at, toLocal)));
+            return new Clearing(center, plan.Radius, at => plan.Worn(System.Numerics.Vector2.Transform(at, toLocal)));
         }).ToArray();
     }
 

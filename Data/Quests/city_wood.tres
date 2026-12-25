@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/giant_weaver.tres" id="target"]
+
+[resource]
+script = ExtResource("script")
+Id = "city_wood"
+Title = "Le Bois qui Grince"
+Description = "Deux tisseuses géantes ont fait leur toile entre mes plus beaux arbres. Je coupe du bois, pas de la soie. Rendez-moi ma coupe."
+Author = "Ségolène, charpentière"
+Hand = 2
+Kind = 0
+Monster = ExtResource("target")
+Count = 2
+MinRank = 3
+RewardGold = 270
+RewardXp = 250
+RankPoints = 85
+RenewSeconds = 780.0
+Advice = "Ne touchez aucun fil, même coupé. Le bois grince pour prévenir : quand il s’arrête, c’est le moment de reculer."
+Thanks = "J’ai récupéré la toile. Ça fait des cordes superbes. Ne le dites pas à Odile."

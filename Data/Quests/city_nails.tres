@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/iron_ingot.tres" id="target"]
+
+[resource]
+script = ExtResource("script")
+Id = "city_nails"
+Title = "Mille clous, dix lingots"
+Description = "Il me faut dix lingots pour finir une grille. On m’a demandé laquelle. J’ai répondu « une grille ». N’insistez pas."
+Author = "Jehanne, forgeronne"
+Hand = 0
+Kind = 1
+Item = ExtResource("target")
+Count = 10
+MinRank = 1
+RewardGold = 120
+RewardXp = 120
+RankPoints = 30
+RenewSeconds = 780.0
+Advice = "Du fer propre, sans éclats. Si vous le fondez vous-même, comptez vos doigts avant et après."
+Thanks = "Dix, tout ronds. La grille est posée. Elle ferme très bien. Un peu trop, même."

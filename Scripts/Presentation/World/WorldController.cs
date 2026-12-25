@@ -318,7 +318,7 @@ public partial class WorldController : Node3D
         LookAround();
         RefreshVillagersVisibility();
         _heroView = NewHeroView();
-        _heroView.GlobalPosition = Grid.CellToWorld(_heroCell);
+        _heroView.GlobalPosition = StandingSpot(_heroCell);
 
         foreach (MonsterSpawnResource spawn in Spawns)
         {
@@ -976,6 +976,9 @@ public partial class WorldController : Node3D
                 // « --hamlet=x,z,lacet » : la caméra regarde alors dans cette direction (degrés, repère du hameau).
                 _here!.Welcomed = true;
                 _heroView.SnapTo(Hamlet.ToGlobal(new Vector3(x, 0f, z)));
+                // Devant les murs d'une ville, on est déjà sur une autre dalle : c'est elle qui lève la brume.
+                _heroCell = Village.IsRemote ? Grid.WorldToCell(_heroView.GlobalPosition) : VillageCell;
+                RefreshChunks();
                 float look = at.Length > 2 ? float.Parse(at[2], System.Globalization.CultureInfo.InvariantCulture) : 0f;
                 CameraRig.RestoreYaw(Hamlet.Rotation.Y + Mathf.DegToRad(look));
                 _heroView.FaceTowards(Hamlet.ToGlobal(new Vector3(x, 0f, z - 5f)));
@@ -1063,6 +1066,20 @@ public partial class WorldController : Node3D
             CameraRig.RestoreYaw(Hamlet.Rotation.Y);
             CameraRig.SnapTo(_heroView.GlobalPosition);
             RefreshFog();
+        }
+
+        // « --signpost=0 » : devant le premier écriteau de la route de la capitale (captures d'écran).
+        if (args.FirstOrDefault(a => a.StartsWith("--signpost=", System.StringComparison.Ordinal)) is { } board
+            && _signposts.ElementAtOrDefault(int.Parse(board["--signpost=".Length..], System.Globalization.CultureInfo.InvariantCulture)) is { } post)
+        {
+            Vector3 before = Grid.OnGround(post.ToGlobal(new Vector3(-0.12f, 0f, -0.42f)));
+            _heroCell = Grid.WorldToCell(before);
+            RefreshChunks();
+            _heroView.SnapTo(before);
+            _heroView.FaceTowards(post.GlobalPosition);
+            CameraRig.RestoreYaw(post.Rotation.Y + Mathf.Pi);
+            CameraRig.SnapTo(before);
+            RefreshFog(force: true);
         }
 
         // « --goto=q,r » : place le héros sur cette dalle, même loin (test du monde en chunks).
@@ -1596,7 +1613,7 @@ public partial class WorldController : Node3D
             FailQuest(session, hero);
             _heroView.QueueFree();
             _heroView = NewHeroView();
-            _heroView.GlobalPosition = Grid.CellToWorld(_heroCell);
+            _heroView.GlobalPosition = StandingSpot(_heroCell);
         }
         else
         {

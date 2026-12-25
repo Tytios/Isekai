@@ -65,7 +65,8 @@ public partial class WorldController
         }
 
         var places = new List<MapPlace> { new(Ground(_camp), "Mon camp", MapSign.Camp) };
-        places.AddRange(_settlements.Where(s => s.Known).Select(s => new MapPlace(Ground(s.Cell), s.Data.Name, MapSign.Village)));
+        places.AddRange(_settlements.Where(s => s.Known).Select(s => new MapPlace(Ground(s.Cell), s.Data.Name, s.Data.IsRemote ? MapSign.City : MapSign.Village)));
+        places.AddRange(PerilsOnMap());
 
         places.AddRange(_ruins
             .Where(r => _fog.Explored.Contains(r))

@@ -229,7 +229,7 @@ public partial class WorldController
             // Il se réveille au village, PV pleins (comme le héros de l'hôte).
             member.Hp = member.Data.MaxHp;
             guest.Cell = VillageCell;
-            member.View.SnapTo(Grid.CellToWorld(VillageCell) + member.Offset);
+            member.View.SnapTo(StandingSpot(VillageCell) + member.Offset);
         }
 
         Game.Instance.Net.Send(peer, new CombatReportMessage(text, won, member.Hp, xp, fell, member.Mana ?? 0, member.Casts));
@@ -260,7 +260,7 @@ public partial class WorldController
         _hostLook = welcome.Look;
         _guestNetId = welcome.HeroNetId;
         _heroCell = new HexCoord(welcome.Q, welcome.R);
-        _heroView.GlobalPosition = Grid.CellToWorld(_heroCell);
+        _heroView.GlobalPosition = StandingSpot(_heroCell);
         CameraRig.SnapTo(_heroView.GlobalPosition);
         RefreshFog(force: true);
         Hud.Flash("PARTIE À DEUX", "Tu as rejoint la partie de l'hôte.", 2.4);
@@ -355,7 +355,7 @@ public partial class WorldController
             int lost = Mathf.FloorToInt(_purse.Copper * Isekai.Simulation.Town.DeathReturn.HamletLoss);
             _purse.TrySpend(lost);
             _heroCell = Village is not null ? VillageCell : HexCoord.Zero;
-            _heroView.SnapTo(Grid.CellToWorld(_heroCell));
+            _heroView.SnapTo(StandingSpot(_heroCell));
             CameraRig.SnapTo(_heroView.GlobalPosition);
             RefreshFog(force: true);
             text += $"\nTu te réveilles au village ({Coins.Text(lost)} en moins).";

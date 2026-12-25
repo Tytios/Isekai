@@ -42,6 +42,20 @@ public readonly record struct ChunkCoord(int X, int Y)
 public readonly record struct GeneratedLair(HexCoord Cell, int Species, int LevelBonus);
 
 /// <summary>
+/// Une zone périlleuse sur la route de la capitale (demande de l'auteur du 25/12/2026) : son propre paysage, plus de
+/// repaires qu'ailleurs, et des bêtes plus fortes.
+/// </summary>
+/// <param name="Name">Son nom, tel qu'on le lit sur la carte.</param>
+/// <param name="Center">Dalle centrale.</param>
+/// <param name="Radius">Rayon, en dalles.</param>
+/// <param name="Feature">Ce qui couvre le sol (forêt, rochers, collines).</param>
+/// <param name="ExtraLevels">Niveaux en plus de ses bêtes, au-delà de ce que vaut déjà la distance.</param>
+public sealed record PerilZone(string Name, HexCoord Center, int Radius, HexFeature Feature, int ExtraLevels)
+{
+    public bool Holds(HexCoord cell) => cell.DistanceTo(Center) <= Radius;
+}
+
+/// <summary>
 /// Monde en chunks (notes de conception §5) : infini, généré à la demande autour du héros, et
 /// identique à chaque lancement pour une même graine.
 /// </summary>
@@ -64,19 +78,25 @@ public sealed class ChunkedWorld
     private readonly HexMap _core;
     private readonly HashSet<ChunkCoord> _loaded = new();
     private readonly HashSet<HexCoord> _clearings;
+    private readonly HashSet<HexCoord> _causeways;
+    private readonly IReadOnlyList<PerilZone> _perils;
 
     /// <param name="seed">Graine du monde.</param>
     /// <param name="coreRadius">Rayon de la zone faite à la main.</param>
     /// <param name="chunkSize">Côté d'un chunk, en dalles.</param>
     /// <param name="loadRadius">Chunks chargés autour de celui du héros (1 : bloc de 3 × 3).</param>
     /// <param name="clearings">Dalles gardées en prairie, avec leurs voisines (villages, départ, camp).</param>
-    public ChunkedWorld(int seed, int coreRadius, int chunkSize, int loadRadius, IEnumerable<HexCoord> clearings)
+    /// <param name="causeways">Dalles d'une grande route : ni eau, ni obstacle, ni repaire.</param>
+    /// <param name="perils">Zones périlleuses, hors du cœur.</param>
+    public ChunkedWorld(int seed, int coreRadius, int chunkSize, int loadRadius, IEnumerable<HexCoord> clearings, IEnumerable<HexCoord>? causeways = null, IReadOnlyList<PerilZone>? perils = null)
     {
         Seed = seed;
         CoreRadius = coreRadius;
         ChunkSize = chunkSize;
         LoadRadius = loadRadius;
         _clearings = clearings.SelectMany(c => HexCoord.Range(c, 1)).ToHashSet();
+        _causeways = causeways?.ToHashSet() ?? new HashSet<HexCoord>();
+        _perils = perils ?? Array.Empty<PerilZone>();
         _core = SandboxWorldGenerator.Generate(coreRadius, seed, _clearings.ToArray());
     }
 
@@ -104,8 +124,24 @@ public sealed class ChunkedWorld
             return _core[cell];
         }
 
-        return _clearings.Contains(cell) ? new HexCell(HexTerrain.Grass) : ProceduralTerrain.CellAt(cell, Seed);
+        if (_clearings.Contains(cell))
+        {
+            return new HexCell(HexTerrain.Grass);
+        }
+
+        // La route reste dégagée d'un bout à l'autre.
+        if (_causeways.Contains(cell))
+        {
+            return new HexCell(HexTerrain.Grass);
+        }
+
+        // Plus d'une dalle sur deux prend le paysage de la zone : on la reconnaît, mais on peut encore quitter la route.
+        HexCell wild = ProceduralTerrain.CellAt(cell, Seed);
+        return wild.Terrain != HexTerrain.Water && PerilAt(cell) is { } peril && ProceduralTerrain.Hash(cell.Q, cell.R, Seed ^ 0x3D17) % 5 < 3 ? new HexCell(HexTerrain.Grass, peril.Feature) : wild;
     }
+
+    /// <summary>La zone périlleuse où se trouve cette dalle.</summary>
+    public PerilZone? PerilAt(HexCoord cell) => _perils.FirstOrDefault(p => p.Holds(cell));
 
     /// <summary>
     /// Charge les chunks autour de <paramref name="center"/> et décharge les autres.
@@ -158,8 +194,13 @@ public sealed class ChunkedWorld
 
         uint state = ProceduralTerrain.Hash(chunk.X, chunk.Y, Seed ^ 0x51A7);
         int count = (int)(state % 3);
+        if (chunk.Cells(ChunkSize).Any(c => PerilAt(c) is not null))
+        {
+            count += 2;
+        }
+
         List<HexCoord> cells = chunk.Cells(ChunkSize)
-            .Where(c => c.DistanceTo(HexCoord.Zero) > CoreRadius + 2 && !_clearings.Contains(c) && CellAt(c).Terrain != HexTerrain.Water)
+            .Where(c => c.DistanceTo(HexCoord.Zero) > CoreRadius + 2 && !_clearings.Contains(c) && !_causeways.Contains(c) && CellAt(c).Terrain != HexTerrain.Water)
             .ToList();
 
         for (int i = 0; i < count && cells.Count > 0; i++)
@@ -172,7 +213,7 @@ public sealed class ChunkedWorld
             }
 
             int species = (int)((state >> 8) % (uint)speciesCount);
-            lairs.Add(new GeneratedLair(cell, species, Math.Max(0, (cell.DistanceTo(HexCoord.Zero) - CoreRadius) / 12)));
+            lairs.Add(new GeneratedLair(cell, species, Math.Max(0, (cell.DistanceTo(HexCoord.Zero) - CoreRadius) / 12) + (PerilAt(cell)?.ExtraLevels ?? 0)));
         }
 
         return lairs;

@@ -759,6 +759,16 @@ routes, le campement vide, la silhouette « pas du tout perdue », la cueillette
 On les voit de loin et rien n'oblige à s'arrêter. Une chance sur deux par quart de journée, et la même ne revient pas avant six jours.
 Fiches dans `Data/Encounters/` (l'auteur peut en ajouter sans code), règles dans `Encounters`.
 
+### 11.9 Hautegarde, la capitale, et sa route (25/12/2026, demandé par l'auteur, réalisé ; tous les noms sont provisoires)
+
+- **La ville** : ronde, murée, 180 m de large (un hameau en fait 48 : quatorze fois sa surface). La grand-place et sa fontaine au centre, le marché et l'auberge des Trois Lanternes autour, le grand hall de la guilde, le quartier haut et la tour des arcanes au nord, les métiers à l'est (grande forge, fonderie, entrepôts, scierie), les habitations à l'ouest et au sud, la caserne et l'écurie près de la porte.
+- **Le château** se voit de partout et reste fermé : deux gardes royaux le disent, chacun à sa façon.
+- **Une seule porte**, tenue jour et nuit. Vingt-sept habitants ont leurs horaires, dix annonces sont propres à la ville (rangs 1 à 5).
+- **Les noyaux s'y ouvrent sur place** : les dépeceurs travaillent derrière le comptoir, donc ni convoi ni trois jours d'attente, pour vendre comme pour graver. C'est la raison de faire le voyage.
+- **La route** part de Combegrise : environ 570 m de plus, toujours praticable, à travers trois mauvais coins, « Le Bois qui Grince », « Les Dents Cassées » et « Les Landes Creuses ». Leurs bêtes ont un ou deux niveaux de plus et leurs repaires sont plus nombreux. Un écriteau à chaque bout prévient ; rien ne surgit à l'écran.
+- La ville s'aperçoit au-dessus de la brume avant ses portes, et ses abords sont déboisés pour qu'on voie la muraille. Les colporteurs n'y vont pas.
+- Données : `Data/Villages/capital.tres`, `Data/Villagers/Capital/`, `Data/Perils/` ; tracé des rues dans `VillagePlan`, modèles et scène par `Tools/blender/generer_capitale.py` et `batir_capitale.py`.
+
 ## 12. Multijoueur et monde persistant
 
 **24/12/2026, décision de l'auteur** : « À DEUX » est grisé dans l'accueil, il reviendra. Tout nouveau système se code prêt pour le réseau (hasard à graine, état sauvegardé, règles dans la simulation).

@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/voleuse.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="schedule_script"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("visual_script")
+Model = ExtResource("model")
+Scale = 0.66
+AnimationSources = [ExtResource("anims")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("schedule_script")
+FromHour = 8
+Activity = "traîne autour des étals"
+Place = "market"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("schedule_script")
+FromHour = 12
+Activity = "écoute l’eau"
+Place = "fountain"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("schedule_script")
+FromHour = 15
+Activity = "cherche un raccourci"
+Place = "west_street"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("schedule_script")
+FromHour = 18
+Activity = "traîne autour des étals"
+Place = "market"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("schedule_script")
+FromHour = 22
+Activity = "rentre par les toits"
+Place = "home"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line_script")
+Text = "Je connais une ruelle qui n’est sur aucun plan. Elle sent le chou. C’est comme ça que je la retrouve."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line_script")
+Text = "Je serai aventurière. Ma mère dit que je serai en retard. On peut faire les deux."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("script")
+Id = "garance"
+Name = "Garance"
+Role = "Apprentie en vadrouille"
+ServiceLabel = ""
+ServiceTab = 0
+Post = ""
+Home = "home_2"
+Visual = SubResource("visual")
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
+Lines = [SubResource("l1"), SubResource("l2")]

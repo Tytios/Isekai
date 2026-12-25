@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/rift_jackal.tres" id="target"]
+
+[resource]
+script = ExtResource("script")
+Id = "city_jackals"
+Title = "Le convoi de rires"
+Description = "Trois chacals suivent nos convois depuis les Dents Cassées. Ils ne mordent pas tout de suite. Ils rient d’abord. Mes hommes démissionnent."
+Author = "Barnabé, entrepôts"
+Hand = 1
+Kind = 0
+Monster = ExtResource("target")
+Count = 3
+MinRank = 3
+RewardGold = 240
+RewardXp = 230
+RankPoints = 80
+RenewSeconds = 780.0
+Advice = "Ils attaquent ceux qui s’éloignent. Alors personne ne s’éloigne. Même pour ça. Surtout pour ça."
+Thanks = "Le dernier convoi est arrivé en silence. C’était presque pire. Merci quand même."

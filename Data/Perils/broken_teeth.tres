@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PerilZoneResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/PerilZoneResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Name = "Les Dents Cassées"
+Warning = "On rit derrière toi. Ne te retourne pas."
+Cell = Vector2i(-13, 48)
+Radius = 6
+Feature = 2
+ExtraLevels = 2

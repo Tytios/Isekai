@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/frost_elf.tres" id="target"]
+
+[resource]
+script = ExtResource("script")
+Id = "city_elves"
+Title = "Les invités du donjon"
+Description = "Trois elfes des glaces demandent audience au château. Ils ont donné une date. Elle est passée depuis deux siècles. Ils attendent. Ils gèlent la route."
+Author = "Sceau du château"
+Hand = 1
+Kind = 0
+Monster = ExtResource("target")
+Count = 3
+MinRank = 4
+RewardGold = 2100
+RewardXp = 600
+RankPoints = 150
+RenewSeconds = 960.0
+Advice = "Ne dites jamais que l’audience est refusée. Dites qu’elle est reportée. Puis frappez les premiers."
+Thanks = "Le château vous remercie. Le château n’a pas dit de quoi. J’ai traduit de mon mieux."

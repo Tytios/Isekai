@@ -50,7 +50,15 @@ public readonly record struct TownObstacle(Vector2 Center, Vector2 HalfSize, flo
 /// </remarks>
 public sealed class TownNavigator
 {
+    /// <summary>Côté d'un carreau du répertoire d'obstacles, en mètres.</summary>
+    private const float BucketSize = 6f;
+
     private readonly List<TownObstacle> _obstacles;
+
+    /// <summary>
+    /// Obstacles par carreau : dans une ville, un pas ne regarde que les murs voisins, pas les centaines d'autres.
+    /// </summary>
+    private readonly Dictionary<(int X, int Y), List<TownObstacle>> _near = new();
     private readonly bool[,] _blocked;
     private readonly Vector2 _min;
     private readonly int _width;
@@ -76,6 +84,25 @@ public sealed class TownNavigator
         _min = min;
         _width = (int)MathF.Ceiling((max.X - min.X) / cellSize);
         _height = (int)MathF.Ceiling((max.Y - min.Y) / cellSize);
+        foreach (TownObstacle obstacle in _obstacles)
+        {
+            Vector2 half = (obstacle.Radius > 0f ? new Vector2(obstacle.Radius) : obstacle.HalfSize) + new Vector2(agentRadius);
+            (int x0, int y0) = BucketOf(obstacle.Center - half);
+            (int x1, int y1) = BucketOf(obstacle.Center + half);
+            for (int x = x0; x <= x1; x++)
+            {
+                for (int y = y0; y <= y1; y++)
+                {
+                    if (!_near.TryGetValue((x, y), out List<TownObstacle>? list))
+                    {
+                        _near[(x, y)] = list = new List<TownObstacle>();
+                    }
+
+                    list.Add(obstacle);
+                }
+            }
+        }
+
         _blocked = new bool[_width, _height];
         for (int x = 0; x < _width; x++)
         {
@@ -100,7 +127,9 @@ public sealed class TownNavigator
     public bool IsFree(Vector2 point)
         => point.X >= Min.X + AgentRadius && point.X <= Max.X - AgentRadius
             && point.Y >= Min.Y + AgentRadius && point.Y <= Max.Y - AgentRadius
-            && _obstacles.All(o => o.Distance(point) >= AgentRadius);
+            && (!_near.TryGetValue(BucketOf(point), out List<TownObstacle>? near) || near.All(o => o.Distance(point) >= AgentRadius));
+
+    private static (int X, int Y) BucketOf(Vector2 point) => ((int)MathF.Floor(point.X / BucketSize), (int)MathF.Floor(point.Y / BucketSize));
 
     /// <summary>
     /// Un pas au clavier : direct si possible, sinon on glisse le long de l'obstacle (un seul
@@ -246,15 +275,26 @@ public sealed class TownNavigator
     private List<(int X, int Y)>? AStar((int X, int Y) start, (int X, int Y) end)
     {
         var open = new PriorityQueue<(int X, int Y), float>();
-        var cost = new Dictionary<(int, int), float> { [start] = 0f };
-        var from = new Dictionary<(int, int), (int, int)>();
+        // Des tableaux plutôt que des dictionnaires : une ville compte plus de cent mille cases.
+        var cost = new float[_width, _height];
+        var from = new (int X, int Y)[_width, _height];
+        for (int x = 0; x < _width; x++)
+        {
+            for (int y = 0; y < _height; y++)
+            {
+                cost[x, y] = float.MaxValue;
+            }
+        }
+
+        cost[start.X, start.Y] = 0f;
+        from[start.X, start.Y] = (-1, -1);
         open.Enqueue(start, 0f);
         while (open.TryDequeue(out (int X, int Y) current, out _))
         {
             if (current == end)
             {
                 var path = new List<(int X, int Y)> { current };
-                while (from.TryGetValue(current, out (int, int) previous))
+                while (from[current.X, current.Y] is { X: >= 0 } previous)
                 {
                     current = previous;
                     path.Add(current);
@@ -287,11 +327,11 @@ public sealed class TownNavigator
                     }
 
                     float step = dx != 0 && dy != 0 ? 1.4142f : 1f;
-                    float newCost = cost[current] + step;
-                    if (!cost.TryGetValue(next, out float known) || newCost < known)
+                    float newCost = cost[current.X, current.Y] + step;
+                    if (newCost < cost[next.X, next.Y])
                     {
-                        cost[next] = newCost;
-                        from[next] = current;
+                        cost[next.X, next.Y] = newCost;
+                        from[next.X, next.Y] = current;
                         float heuristic = MathF.Sqrt(((next.X - end.X) * (next.X - end.X)) + ((next.Y - end.Y) * (next.Y - end.Y)));
                         open.Enqueue(next, newCost + heuristic);
                     }

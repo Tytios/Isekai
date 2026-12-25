@@ -667,7 +667,7 @@ public partial class WorldController
         foreach (Settlement village in _settlements)
         {
             StandOn(village.Cell);
-            Vector3 gate = Hamlet!.ToGlobal(new Vector3(0f, 0f, 26.5f));
+            Vector3 gate = Hamlet!.ToGlobal(new Vector3(0f, 0f, Hamlet.Plan.Edge - 0.5f));
             Marker3D? door = Hamlet.GetNodeOrNull<Marker3D>("Interactions/StableDoor");
             Probe(door is not null && Hamlet.CanReach(gate, door.GlobalPosition), $"{village.Data.Name} : l'écurie est inaccessible");
         }

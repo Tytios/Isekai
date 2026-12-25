@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/fondeur.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="schedule_script"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("visual_script")
+Model = ExtResource("model")
+Scale = 0.75
+AnimationSources = [ExtResource("anims")]
+IdleAnimation = "Idle_Crossed"
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Hips")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("schedule_script")
+FromHour = 5
+Activity = "mène la grande forge"
+Place = "forge"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("schedule_script")
+FromHour = 20
+Activity = "boit frais"
+Place = "tavern"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("schedule_script")
+FromHour = 23
+Activity = "dort"
+Place = "home"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line_script")
+Text = "Trois foyers. Le premier n’a pas été éteint depuis mon grand-père. On ne sait plus trop comment on ferait."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line_script")
+Text = "Du fer de Combegrise, du charbon d’ici, et de la patience. On manque surtout de la troisième."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line_script")
+Text = "Tape à côté si tu veux, mais tape. Le fer déteste qu’on réfléchisse."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("script")
+Id = "ferrand"
+Name = "Ferrand"
+Role = "Maître de la grande forge"
+ServiceLabel = "TRAVAILLER À LA FORGE"
+ServiceTab = 5
+Post = ""
+Home = "home_trades"
+Visual = SubResource("visual")
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]

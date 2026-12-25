@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/barbare.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="schedule_script"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("visual_script")
+Model = ExtResource("model")
+Scale = 0.75
+AnimationSources = [ExtResource("anims")]
+IdleAnimation = "Idle_Crossed"
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Hips")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("schedule_script")
+FromHour = 0
+Activity = "attend le prochain noyau"
+Place = "guild"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line_script")
+Text = "Un noyau, ça s’ouvre comme une huître. Une huître qui voudrait t’emmener avec elle."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line_script")
+Text = "Tu les donnes au comptoir, je les ouvre derrière. Pas de convoi, pas trois jours d’attente. C’est l’avantage d’habiter à côté."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line_script")
+Text = "On me dit que c’est un métier dangereux. Il me reste neuf doigts. J’en avais neuf en commençant."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("script")
+Id = "ansgar"
+Name = "Ansgar"
+Role = "Maître dépeceur"
+ServiceLabel = ""
+ServiceTab = 0
+Post = ""
+Home = "home_trades"
+Visual = SubResource("visual")
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CounterTalkResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CounterTalkResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Paper = PackedStringArray("Je note. Nom, quête, heure du départ. L’heure du retour, je laisse un blanc. Je déteste ce blanc.", "Bon choix. Enfin, bon papier. Le choix, on verra.")
+Ready = PackedStringArray("Revenu en un seul morceau. Je le consigne tel quel, c’est un compliment.", "Votre page attendait. Dictez, j’écris. Sans fioritures, je les connais toutes.")
+Hurt = PackedStringArray("Vous gouttez sur le registre dix-neuf. Il en a vu d’autres. Aliette est rue des Moulins, elle ne dort jamais.", "Asseyez-vous. Non : là. Le blanc du retour peut patienter.")
+Fallen = PackedStringArray("Ligne barrée, pas page arrachée. La différence est énorme. Demandez à ceux du mur.", "Vous êtes là, c’est donc une bonne journée. Le papier est retourné au tableau.")
+Day = PackedStringArray("Bienvenue au grand hall. Trente et un registres, un tableau, et beaucoup trop de courants d’air.", "Vous venez des villages ? Cela se voit aux bottes. C’est très bien, les bottes des villages.", "Le tableau est à votre gauche. Les ennuis sont dessus, classés.")
+Night = PackedStringArray("Je ferme quand le dernier est rentré. Je n’ai donc jamais fermé.", "La lanterne du toit est allumée. On la voit de la porte. C’est pour ça qu’on l’a mise là.")
+AskWithdraw = PackedStringArray("Lequel ? Ne vous justifiez pas, il n’y a pas de colonne pour cela.")
+Withdrawn = PackedStringArray("Rendu. J’ai écrit « remis à plus tard ». C’est souvent vrai.")
+TurnedIn = PackedStringArray("Tamponné trois fois. Une pour vous, une pour les archives, une parce que j’aime le bruit.", "Payé, signé, séché. Suivant ? … Ah, c’est encore vous. Tant mieux.")
+HuntAdvice = PackedStringArray("Ce papier est neuf, je n’ai rien de plus. Regardez avant de frapper, et comptez vos forces deux fois.", "On raconte beaucoup de choses sur ces bêtes-là. Les récits les plus courts sont les plus vrais.")
+GatherAdvice = PackedStringArray("Ne remplissez pas le sac jusqu’en haut. On court mal avec un sac plein.", "Prenez votre temps. Les plantes ne bougent pas. Le reste, si.")

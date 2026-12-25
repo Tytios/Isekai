@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/high_orc.tres" id="target"]
+
+[resource]
+script = ExtResource("script")
+Id = "city_orcs"
+Title = "Trois témoins"
+Description = "Trois grands orcs ont planté leurs lances face à la porte sud. Ils ne font rien. Ils regardent. Ils prennent des notes. Reprenez les notes."
+Author = "Roswitha, capitaine"
+Hand = 1
+Kind = 0
+Monster = ExtResource("target")
+Count = 3
+MinRank = 5
+RewardGold = 16000
+RewardXp = 1600
+RankPoints = 235
+RenewSeconds = 960.0
+Advice = "À trois, ils se couvrent. Séparez-les. Et ramenez-moi ces notes, je voudrais savoir ce qu’ils pensent de mes gardes."
+Thanks = "« Bons remparts, soupe trop salée. » … Ils sont entrés. Ils sont ENTRÉS. Laissez-moi, j’ai du travail."

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/bandage.tres" id="target"]
+
+[resource]
+script = ExtResource("script")
+Id = "city_bandages"
+Title = "La réserve d’Aliette"
+Description = "Quinze bandages propres. J’ai commencé la semaine avec quarante. Ne me demandez pas, demandez à la route du sud."
+Author = "Aliette, soigneuse"
+Hand = 2
+Kind = 1
+Item = ExtResource("target")
+Count = 15
+MinRank = 1
+RewardGold = 175
+RewardXp = 110
+RankPoints = 28
+RenewSeconds = 780.0
+Advice = "Propres, elle a dit. Elle vérifie. Elle a vérifié les miens, et je n’étais pas malade."
+Thanks = "Quinze. Je vais pouvoir dormir jusqu’à jeudi. Peut-être vendredi."

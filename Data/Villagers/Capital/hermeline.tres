@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/marchande_route.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="schedule_script"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("visual_script")
+Model = ExtResource("model")
+Scale = 0.69
+AnimationSources = [ExtResource("anims")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("schedule_script")
+FromHour = 6
+Activity = "tient son étal"
+Place = "stall_a"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("schedule_script")
+FromHour = 20
+Activity = "compte sa caisse"
+Place = "tavern"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("schedule_script")
+FromHour = 23
+Activity = "dort"
+Place = "home"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line_script")
+Text = "Tout vient de loin, tout est frais, et l’une des deux choses est vraie."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line_script")
+Text = "Combien ? … Tu as fait toute cette route pour demander combien ? Bon. Regarde d’abord."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line_script")
+Text = "Les prix montent quand la route est mauvaise. La route est toujours mauvaise. Tu vois l’idée."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("script")
+Id = "hermeline"
+Name = "Hermeline"
+Role = "Marchande de la grand-place"
+ServiceLabel = "VOIR SES MARCHANDISES"
+ServiceTab = 1
+Post = ""
+Home = "home_market"
+Visual = SubResource("visual")
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]

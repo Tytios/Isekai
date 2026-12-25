@@ -600,7 +600,7 @@ public partial class WorldController
         Vector3 near = _heroView.GlobalPosition;
         string name = fight.Party.Data.Name;
         int mood = MoodOf(fight.Party);
-        Probe(fight.StartsAt - _time is > 40 and <= PartyStandby, "le groupe n'attend pas assez longtemps");
+        Probe(fight.StartsAt - _time is > 40 and <= PartyStandby + 0.001, "le groupe n'attend pas assez longtemps");
         Probe(AccessTo(fight, near) == FightAccess.Open && JoinOffer(near) is not null, "on ne peut pas rejoindre un combat ouvert");
         Vector3 far = near + new Vector3(60f, 0f, 0f);
         Probe(AccessTo(fight, far) == FightAccess.TooFar && JoinOffer(far) is null, "on rejoint un combat de trop loin");

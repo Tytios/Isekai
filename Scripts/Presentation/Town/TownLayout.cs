@@ -13,7 +13,8 @@ public static class TownLayout
 {
     /// <summary>
     /// Obstacles au sol, déduits de l'emprise des modèles selon leur groupe : <c>obstacle</c>
-    /// (rectangle), <c>obstacle_round</c> (disque), <c>obstacle_tree</c> (le tronc seul).
+    /// (rectangle), <c>obstacle_round</c> (disque), <c>obstacle_tree</c> (le tronc seul),
+    /// <c>obstacle_wall</c> (muraille qui n'est pas dans l'axe du lieu).
     /// </summary>
     /// <param name="frame">Le lieu.</param>
     /// <param name="posts">Nœuds dont chaque enfant est un mât (lampes).</param>
@@ -34,6 +35,21 @@ public static class TownLayout
                 if (Bounds(frame, node) is { } bounds)
                 {
                     obstacles.Add(shape(bounds));
+                }
+            }
+        }
+
+        // Muraille de biais : une file de disques le long de son axe, faute de rectangle tourné.
+        foreach (Node3D wall in frame.GetTree().GetNodesInGroup("obstacle_wall").OfType<Node3D>().Where(frame.IsAncestorOf))
+        {
+            if (Bounds(wall, wall) is { } box)
+            {
+                Transform3D place = frame.GlobalTransform.AffineInverse() * wall.GlobalTransform;
+                float scale = place.Basis.Scale.Z, radius = box.Size.Z * scale / 2f;
+                int count = Mathf.CeilToInt(box.Size.X * place.Basis.Scale.X / radius);
+                for (int i = 0; i <= count; i++)
+                {
+                    obstacles.Add(TownObstacle.Circle(Flat(place * new Vector3(box.Position.X + (box.Size.X * i / count), 0f, box.GetCenter().Z)), radius));
                 }
             }
         }

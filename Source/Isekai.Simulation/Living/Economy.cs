@@ -29,7 +29,8 @@ public sealed record Workshop(string Who, string Output, int Count, IReadOnlyDic
 /// <param name="Cell">Sa place.</param>
 /// <param name="Flows">Ce qu'il fait (positif) ou consomme (négatif) chaque jour.</param>
 /// <param name="Workshops">Ses artisans.</param>
-public sealed record TownPlan(string Id, string Name, HexCoord Cell, IReadOnlyDictionary<string, double> Flows, IReadOnlyList<Workshop> Workshops);
+/// <param name="IsRemote">Trop loin pour les colporteurs (la capitale).</param>
+public sealed record TownPlan(string Id, string Name, HexCoord Cell, IReadOnlyDictionary<string, double> Flows, IReadOnlyList<Workshop> Workshops, bool IsRemote = false);
 
 /// <summary>Un village dans l'économie : son plan, et son marché.</summary>
 public sealed class Township

@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/archere.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="schedule_script"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("visual_script")
+Model = ExtResource("model")
+Scale = 0.7
+AnimationSources = [ExtResource("anims")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("schedule_script")
+FromHour = 0
+Activity = "garde la porte"
+Place = "gate_east"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line_script")
+Text = "Anselin fait la conversation. Moi, je compte ceux qui entrent. Avec toi, ça fait cent douze."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line_script")
+Text = "J’ai vu passer un marchand avec trois roues. Il a souri. On ne sourit pas avec trois roues. J’ai fouillé."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line_script")
+Text = "Tu rentres par où tu es sorti, et en entier. C’est le règlement. Enfin, c’est le mien."
+MinRank = 2
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("script")
+Id = "sibylle"
+Name = "Sibylle"
+Role = "Garde de la porte"
+ServiceLabel = ""
+ServiceTab = 0
+Post = ""
+Home = "home_south"
+Visual = SubResource("visual")
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]

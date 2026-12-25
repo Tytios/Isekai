@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/werewolf.tres" id="target"]
+
+[resource]
+script = ExtResource("script")
+Id = "city_wolfman"
+Title = "La dernière charrette du soir"
+Description = "La charrette de neuf heures arrive vide. Le cheval, lui, arrive très vite. Un hurleur marche debout dans les Landes Creuses."
+Author = "Wilfrid, écurie"
+Hand = 2
+Kind = 0
+Monster = ExtResource("target")
+Count = 1
+MinRank = 3
+RewardGold = 290
+RewardXp = 260
+RankPoints = 85
+RenewSeconds = 780.0
+Advice = "Il guérit plus vite qu’il ne saigne. Ne comptez pas l’user : gardez vos meilleurs coups et donnez-les d’affilée."
+Thanks = "Le cheval a accepté de ressortir. Il a regardé des deux côtés d’abord."

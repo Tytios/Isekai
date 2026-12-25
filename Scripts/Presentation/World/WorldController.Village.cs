@@ -155,8 +155,11 @@ public partial class WorldController : IVillageHost
     /// <summary>Temps de jeu cumulé depuis le début de la partie (horloge des quêtes).</summary>
     private double PlaySeconds => _playSecondsAtLoad + _time;
 
-    /// <summary>Case du village à garder en prairie à la génération (le village lui-même et sa couronne).</summary>
-    private HexCoord[] VillageClearings() => _settlements.Select(s => s.Cell).ToArray();
+    /// <summary>Dalles déboisées au-delà des murs de la capitale : on doit voir la muraille en arrivant.</summary>
+    private const int CityGlacis = 3;
+
+    /// <summary>Dalles à garder en prairie à la génération : les villages, la capitale et son glacis.</summary>
+    private HexCoord[] VillageClearings() => _settlements.SelectMany(s => s.Data.IsRemote ? HexCoord.Range(s.Cell, s.Data.SafeRadius + CityGlacis) : new[] { s.Cell }).ToArray();
 
     /// <summary>
     /// Crée la guilde et la bourse de départ, la fenêtre du village, et pose les bâtiments.
@@ -204,6 +207,7 @@ public partial class WorldController : IVillageHost
 
             BuildVillage();
         });
+        PlantSignposts();
     }
 
     private Guild NewGuild(GuildSave? save)
@@ -254,7 +258,7 @@ public partial class WorldController : IVillageHost
         };
         Grid.AddChild(label);
         _here!.Label = label;
-        label.Position = Grid.ToLocal(Grid.CellToWorld(VillageCell)) + new Vector3(0f, 14f, 0f);
+        label.Position = Grid.ToLocal(Grid.CellToWorld(VillageCell)) + new Vector3(0f, Village.IsRemote ? 52f : 14f, 0f);
     }
 
     /// <summary>Le point est-il hors des maisons du village et des mâts des lampadaires ?</summary>

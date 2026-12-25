@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/fallen_knight.tres" id="target"]
+
+[resource]
+script = ExtResource("script")
+Id = "city_knights"
+Title = "La vieille relève"
+Description = "Deux de nos gardes sont revenus prendre leur poste. Ils sont morts sous le règne d’avant. Le salut est impeccable. Relevez-les."
+Author = "Roswitha, capitaine"
+Hand = 0
+Kind = 0
+Monster = ExtResource("target")
+Count = 2
+MinRank = 3
+RewardGold = 500
+RewardXp = 310
+RankPoints = 95
+RenewSeconds = 780.0
+Advice = "Ils se battent comme au manuel. J’ai le manuel. Page douze : ils ouvrent toujours la garde après le coup lent."
+Thanks = "Je les ai inscrits au tableau d’honneur. À la bonne date, cette fois."

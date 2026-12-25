@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/fileuse.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="schedule_script"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("visual_script")
+Model = ExtResource("model")
+Scale = 0.68
+AnimationSources = [ExtResource("anims")]
+IdleAnimation = "Desk_Write"
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("schedule_script")
+FromHour = 0
+Activity = "tient le grand registre"
+Place = "guild"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line_script")
+Text = "Trente et un registres. Le premier est en cuir de quelque chose. Je n’ai pas demandé quoi."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line_script")
+Text = "Tout ce que les villages nous envoient finit sous ma plume. Vos exploits aussi. Votre orthographe, hélas, également."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line_script")
+Text = "Rang F, et vous avez fait la route à pied. Je l’écris en plus gros que d’habitude."
+MinRank = 0
+MaxRank = 1
+When = 0
+
+[resource]
+script = ExtResource("script")
+Id = "aurore"
+Name = "Aurore"
+Role = "Grande registre de la guilde"
+ServiceLabel = "REGISTRE ET GROUPES"
+ServiceTab = 0
+Post = "desk"
+Home = ""
+Visual = SubResource("visual")
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]

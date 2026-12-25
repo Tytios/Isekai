@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/cuisinier.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="schedule_script"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/mug.glb" id="carried"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("visual_script")
+Model = ExtResource("model")
+Scale = 0.72
+AnimationSources = [ExtResource("anims")]
+IdleAnimation = "Bar_Wipe"
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("schedule_script")
+FromHour = 0
+Activity = "tient l’auberge"
+Place = "tavern"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line_script")
+Text = "Trois lanternes : une pour ceux qui arrivent, une pour ceux qui restent, une pour ceux qui auraient dû rester."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line_script")
+Text = "Chambres propres, draps du matin. Le chat est en supplément. On ne choisit pas : c’est lui."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line_script")
+Text = "Je cuisine pour cent, il en vient quatre-vingts. Les vingt autres, je les mange. Regarde-moi, je ne mens pas."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("script")
+Id = "baudouin"
+Name = "Baudouin"
+Role = "Patron des Trois Lanternes"
+ServiceLabel = "LOUER UNE CHAMBRE"
+ServiceTab = 2
+Post = "bar"
+Home = ""
+Visual = SubResource("visual")
+Carried = ExtResource("carried")
+CarriedAt = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0.045, 1.5, 0.37)
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]

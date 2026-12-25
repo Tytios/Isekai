@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.World;
@@ -78,5 +79,25 @@ public class ChunkedWorldCoopTests
         Assert.Equal(18, world.Loaded.Count);
         Assert.True(world.Map.Contains(new HexCoord(-60, 0)));
         Assert.True(world.Map.Contains(HexCoord.Zero));
+    }
+
+    [Fact]
+    public void ThePerilousRoad_StaysDry_AndItsZonesAreWorseThanTheirSurroundings()
+    {
+        List<HexCoord> road = Enumerable.Range(10, 50).Select(q => new HexCoord(q, 0)).ToList();
+        var peril = new PerilZone("Bois", new HexCoord(30, 0), 6, HexFeature.Trees, 3);
+        var calm = new ChunkedWorld(5, 9, 10, 1, new[] { HexCoord.Zero }, road);
+        var grim = new ChunkedWorld(5, 9, 10, 1, new[] { HexCoord.Zero }, road, new[] { peril });
+
+        Assert.All(road, c => Assert.Equal(new HexCell(HexTerrain.Grass), grim.CellAt(c)));
+        List<HexCoord> land = HexCoord.Range(peril.Center, peril.Radius).Where(c => grim.CellAt(c).Terrain == HexTerrain.Grass).ToList();
+        Assert.True(land.Count(c => grim.CellAt(c).Feature == HexFeature.Trees) > land.Count * 0.5);
+
+        List<GeneratedLair> Lairs(ChunkedWorld world) => ChunkCoord.Of(peril.Center, 10).Around(1).SelectMany(c => world.LairsIn(c, 8)).ToList();
+        Assert.True(Lairs(grim).Count > Lairs(calm).Count);
+        Assert.DoesNotContain(Lairs(grim), l => road.Contains(l.Cell));
+        Assert.All(Lairs(grim).Where(l => peril.Holds(l.Cell)), l => Assert.Equal(((l.Cell.DistanceTo(HexCoord.Zero) - 9) / 12) + 3, l.LevelBonus));
+        // Loin de la route, rien n'a changé.
+        Assert.Equal(calm.CellAt(new HexCoord(0, 40)), grim.CellAt(new HexCoord(0, 40)));
     }
 }

@@ -40,6 +40,9 @@ public partial class WorldController
 
         public HexCoord Cell => new(Data.Cell.X, Data.Cell.Y);
 
+        /// <summary>Ses dalles, sur la terre ferme (gardées : la capitale en compte près de trois cents).</summary>
+        public List<HexCoord>? Cells { get; set; }
+
         public HamletView? Hamlet { get; set; }
 
         public GuildHallView? Hall { get; set; }
@@ -79,6 +82,18 @@ public partial class WorldController
     private VillageResource? Village => _here?.Data;
 
     private HexCoord VillageCell => _here?.Cell ?? HexCoord.Zero;
+
+    /// <summary>
+    /// Où poser le héros sur cette dalle : son centre, sauf si la ville y a bâti un mur ou une fontaine (on se
+    /// retrouve alors devant sa guilde).
+    /// </summary>
+    private Vector3 StandingSpot(HexCoord cell)
+    {
+        Vector3 center = Grid.CellToWorld(cell);
+        return _settlements.FirstOrDefault(s => s.Data.IsRemote && s.Hamlet?.Holds(center) == true) is { Hamlet: { } city } && !city.IsClear(center)
+            ? city.PlacePosition("hall_door", 0)
+            : center;
+    }
 
     /// <summary>Le hameau, posé dans le monde pour toute la partie.</summary>
     private HamletView? Hamlet => _here?.Hamlet;
@@ -152,6 +167,7 @@ public partial class WorldController
     /// <summary>Le héros s'est déplacé : le village d'ici est le plus proche.</summary>
     private void LookAround()
     {
+        WatchTheCity();
         if (InHamlet || Indoors || _settlements.MinBy(s => s.Cell.DistanceTo(_heroCell)) is not { } nearest || nearest == _here)
         {
             return;
@@ -176,7 +192,32 @@ public partial class WorldController
         _fog.AddAlwaysVisible(CellsOf(settlement));
     }
 
-    private IEnumerable<HexCoord> CellsOf(Settlement settlement) => HexCoord.Range(settlement.Cell, settlement.Data.SafeRadius).Where(IsLand);
+    private IEnumerable<HexCoord> CellsOf(Settlement settlement) => settlement.Cells ??= HexCoord.Range(settlement.Cell, settlement.Data.SafeRadius).Where(IsLand).ToList();
+
+    /// <summary>Tuiles en plus de son rayon d'où l'on aperçoit une grande ville.</summary>
+    private const int CitySight = 7;
+
+    /// <summary>
+    /// La grande ville : ses toits dépassent de la brume bien avant ses portes, et on ne la dessine que d'assez près.
+    /// </summary>
+    private void WatchTheCity()
+    {
+        foreach (Settlement city in _settlements)
+        {
+            if (!city.Data.IsRemote || city.Hamlet is null || _here is null)
+            {
+                continue;
+            }
+
+            int away = _heroCell.DistanceTo(city.Cell) - city.Data.SafeRadius;
+            city.Hamlet.Visible = away <= CitySight + 6 || InHamlet;
+            if (!city.Known && away <= CitySight)
+            {
+                Discover(city);
+                RefreshFog(force: true);
+            }
+        }
+    }
 
     /// <summary>Le village où une quête est affichée : celui des données, ou celui qu'un ennui du monde regarde.</summary>
     private Settlement? OwnerOf(string questId) => _settlements.FirstOrDefault(s => s.Data.Quests.Any(q => q.Id == questId))

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="TavernResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/TavernResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Tavern.tscn" id="room"]
+[ext_resource type="Resource" path="res://Data/Taverns/Meals/guard_pie.tres" id="guard_pie"]
+[ext_resource type="Resource" path="res://Data/Taverns/Meals/three_lanterns_roast.tres" id="three_lanterns_roast"]
+[ext_resource type="Resource" path="res://Data/Taverns/Meals/tower_soup.tres" id="tower_soup"]
+[ext_resource type="AudioStream" path="res://Assets/Music/lute_suonatore.ogg" id="lute_suonatore"]
+[ext_resource type="AudioStream" path="res://Assets/Music/tavern_feast.ogg" id="tavern_feast"]
+[ext_resource type="AudioStream" path="res://Assets/Music/lute_teller.ogg" id="lute_teller"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysan.tres" id="paysan"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/fileuse.tres" id="fileuse"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineur.tres" id="mineur"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysanne.tres" id="paysanne"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/ancien.tres" id="ancien"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/bucheron.tres" id="bucheron"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineuse_brune.tres" id="mineuse_brune"]
+
+[resource]
+script = ExtResource("script")
+Name = "Les Trois Lanternes"
+Welcome = "Trois lanternes, cent couverts, un seul chat. On parle ici toutes les langues de la route, et on y paie dans toutes les monnaies."
+DecorSeed = 41
+Meals = [ExtResource("guard_pie"), ExtResource("three_lanterns_roast"), ExtResource("tower_soup")]
+Room = ExtResource("room")
+Repertoire = Array[AudioStream]([ExtResource("lute_suonatore"), ExtResource("tavern_feast"), ExtResource("lute_teller")])
+Locals = [ExtResource("paysan"), ExtResource("fileuse"), ExtResource("mineur"), ExtResource("paysanne"), ExtResource("ancien"), ExtResource("bucheron"), ExtResource("mineuse_brune")]

@@ -335,15 +335,17 @@ public sealed class LivingWorld
 
     private void Travel(double now, IReadOnlySet<string> hands, List<WorldNews> news)
     {
-        if (Towns.Count < 2)
+        // La capitale est trop loin pour les colporteurs : ils font la navette entre les villages.
+        int served = Towns.Count(t => !t.Plan.IsRemote);
+        if (served < 2)
         {
             return;
         }
 
         foreach (Peddler peddler in _peddlers.Where(p => _journeys.All(j => j.Peddler != p.Id)))
         {
-            int first = _journeys.Count % Towns.Count;
-            _journeys.Add(Plan(peddler.Id, first, (first + 1) % Towns.Count, 1, now));
+            int first = _journeys.Count % served;
+            _journeys.Add(Plan(peddler.Id, first, (first + 1) % served, 1, now));
         }
 
         // Dans l'ordre où les choses arrivent : avancer d'un coup ou pas à pas donne le même monde.

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "tower_soup"
+Name = "Bouillon bleu de la tour"
+Description = "Il est vraiment bleu. Théodora assure que c’est normal. Baudouin assure que c’est bon."
+Price = 16
+MaxHp = 2
+Fatigue = 0.75
+Speed = 4

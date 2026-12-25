@@ -9,3 +9,6 @@ if not exist "%BLENDER%" (
 )
 "%BLENDER%" -b -P "%~dp0blender\generer_decor.py" -- "%~dp0..\Assets\Models\Generated"
 for %%S in (personnages creatures monstres armes hall) do "%BLENDER%" -b -P "%~dp0blender\generer_%%S.py" -- "%~dp0..\Assets\Models"
+
+rem La capitale : ses modeles, puis sa scene.
+for %%S in (generer_capitale batir_capitale) do "%BLENDER%" -b -P "%~dp0blender\%%S.py"

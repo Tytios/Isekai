@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "three_lanterns_roast"
+Name = "Rôti des Trois Lanternes"
+Description = "Onze heures au four, sous l’œil du chat. Il a goûté le premier. Il approuve."
+Price = 20
+Power = 1
+Armor = 1

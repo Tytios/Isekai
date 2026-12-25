@@ -91,7 +91,8 @@ Ou à la main :
 | `--help-chance=N` | Développement : chance (en %) qu'un groupe voisin propose son aide |
 | `--probe` | Sondes de test : le jeu se contrôle seul (données, formation, menus à 4 formats d'écran, commerce, marche, combat, retour) et se ferme avec le code 1 en cas d'échec. `--probe=1` à `5` en font chacun une part, à lancer en même temps (trois ou quatre à la fois) |
 | `--balance` | Développement : mesure les combats du début de partie (vraies données, IA des deux côtés, 60 combats par case) et les écrit dans la console. `--balance=foes` et `--balance=alpha` en font chacun une moitié, `--balance=dungeon` mesure les donjons salle par salle. `--balance=world` fait vivre le monde 400 jours et écrit populations, alphas et prix |
-| `--settlement=N` | Développement : place le héros au village N (0 : le premier, 1 : Combegrise) ; `--hamlet`, `--hall` et `--tavern` parlent alors de celui-là |
+| `--settlement=N` | Développement : place le héros au village N (0 : le premier, 1 : Combegrise, 2 : la capitale) ; `--hamlet`, `--hall` et `--tavern` parlent alors de celui-là |
+| `--signpost=N` | Développement : place le héros devant un écriteau de la route de la capitale (0 à 5) |
 | `--show=scène` | Développement : ouvre une scène pour la voir (`ruin`, `roll`, `awake`, `table`, `thirteen`, `meals`, `song`, `brawl`, `fists`, `lair`, `den`, `denroom`, `sneak`, `denfight`, `chest`, `cart`, `caravan`, `escort`, `ambush`, `horse`, `ride`, `stable`, `carcass`, et pour les donjons `gate:0`, `dungeon:0`, `dungeonfight:0`, `dungeonend:0`, `gatefull:0`, `dungeoncrew:0`, de 0 à 3 ; `encounter:cold_camp` pour une rencontre ; `fight:open`, `far`, `tired`, `refused` ou `engaged` pour l'icône d'un combat) |
 | `--play=3` / `--quit=3` | Développement (depuis le menu) : clique sur « Continuer », ou quitte, au bout de ce nombre de secondes |
 | `--away=30` | Développement (avec une partie reprise) : fait comme si le joueur revenait 30 heures plus tard |
@@ -137,7 +138,8 @@ Isekai/
 │                            generer-modeles.bat (personnages, créatures, armes, décor low poly) et
 │                            preparer-modele.bat (allège un modèle de la plateforme IA), scripts dans blender/
 │                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; illustrer_creature.py : portrait et carte d'une créature ;
-│                            generer_mains.py et generer_gestes.py : bras, marteau, enclume, bandage) ;
+│                            generer_mains.py et generer_gestes.py : bras, marteau, enclume, bandage ;
+│                            generer_capitale.py et batir_capitale.py : modèles, puis scène de la capitale) ;
 │                            generer_theme.py (thème de l'interface)
 ├─ Docs/                    Documents de conception (game design, règles techniques, production)
 └─ CREDITS.md               Registre des ressources tierces et de leurs licences

@@ -87,7 +87,7 @@ public partial class WorldController
         bool onTheSpot = terms.Place == ReturnPlace.Healer;
         _heroCell = onTheSpot || Village is null ? (onTheSpot ? fallenAt : HexCoord.Zero) : VillageCell;
         RefreshChunks();
-        Vector3 at = Grid.CellToWorld(_heroCell);
+        Vector3 at = StandingSpot(_heroCell);
         if (!onTheSpot && Hamlet is not null)
         {
             at = terms.Place switch

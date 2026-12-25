@@ -16,6 +16,12 @@ public sealed record MapPlace(Vector2 At, string Name, MapSign Kind);
 public enum MapSign
 {
     Village,
+
+    /// <summary>La capitale.</summary>
+    City,
+
+    /// <summary>Un mauvais coin, sur la route.</summary>
+    Peril,
     Camp,
     Ruin,
     SearchedRuin,
@@ -287,6 +293,38 @@ public partial class MapSheet : Control
                 foreach ((float x, float y, float s) in new[] { (-0.75f, 0.05f, 0.62f), (0.75f, 0.10f, 0.62f), (0f, -0.15f, 0.9f) })
                 {
                     House(at + (new Vector2(x, y) * size), size * s, pen);
+                }
+
+                break;
+            case MapSign.City:
+                // Une muraille crénelée, et trois flèches bleu nuit derrière.
+                var slate = new Color(0.13f, 0.20f, 0.38f);
+                foreach ((float x, float top) in new[] { (-0.55f, -0.75f), (0.55f, -0.75f), (0f, -1.25f) })
+                {
+                    var tower = new Rect2(at + (new Vector2(x - 0.17f, top + 0.45f) * size), new Vector2(0.34f, 0.25f - top) * size);
+                    _land.DrawRect(tower, Paper);
+                    _land.DrawRect(tower, Ink, false, pen);
+                    Vector2[] roof = { at + (new Vector2(x - 0.26f, top + 0.45f) * size), at + (new Vector2(x, top - 0.15f) * size), at + (new Vector2(x + 0.26f, top + 0.45f) * size) };
+                    _land.DrawColoredPolygon(roof, slate);
+                    _land.DrawPolyline(roof.Append(roof[0]).ToArray(), Ink, pen, true);
+                }
+
+                Vector2[] wall = { new(-1.05f, 0.75f), new(-1.05f, 0.05f), new(-0.75f, 0.05f), new(-0.75f, 0.20f), new(-0.45f, 0.20f), new(-0.45f, 0.05f), new(-0.15f, 0.05f), new(-0.15f, 0.20f), new(0.15f, 0.20f), new(0.15f, 0.05f), new(0.45f, 0.05f), new(0.45f, 0.20f), new(0.75f, 0.20f), new(0.75f, 0.05f), new(1.05f, 0.05f), new(1.05f, 0.75f) };
+                wall = wall.Select(p => at + (p * size)).ToArray();
+                _land.DrawColoredPolygon(wall, Paper);
+                _land.DrawPolyline(wall.Append(wall[0]).ToArray(), Ink, pen, true);
+                _land.DrawRect(new Rect2(at + (new Vector2(-0.16f, 0.36f) * size), new Vector2(0.32f, 0.39f) * size), Ink);
+                break;
+            case MapSign.Peril:
+                // Un crâne de bête à cornes, comme sur l'écriteau.
+                Vector2[] skull = { new(-0.30f, -0.20f), new(0.30f, -0.20f), new(0.24f, 0.20f), new(0.12f, 0.52f), new(-0.12f, 0.52f), new(-0.24f, 0.20f) };
+                skull = skull.Select(p => at + (p * size)).ToArray();
+                _land.DrawColoredPolygon(skull, Paper);
+                _land.DrawPolyline(skull.Append(skull[0]).ToArray(), Ink, pen, true);
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    _land.DrawPolyline(new[] { at + (new Vector2(0.28f * side, -0.14f) * size), at + (new Vector2(0.62f * side, -0.24f) * size), at + (new Vector2(0.70f * side, -0.62f) * size) }, Ink, pen * 1.5f, true);
+                    _land.DrawCircle(at + (new Vector2(0.13f * side, 0.04f) * size), size * 0.08f, Red);
                 }
 
                 break;

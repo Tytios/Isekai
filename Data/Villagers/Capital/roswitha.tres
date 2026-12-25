@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/duelliste.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="schedule_script"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("visual_script")
+Model = ExtResource("model")
+Scale = 0.72
+AnimationSources = [ExtResource("anims")]
+IdleAnimation = "Idle_Clasped"
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Hips")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("schedule_script")
+FromHour = 6
+Activity = "inspecte la relève"
+Place = "barracks"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("schedule_script")
+FromHour = 9
+Activity = "entraîne les recrues"
+Place = "drill"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("schedule_script")
+FromHour = 13
+Activity = "fait le tour des remparts"
+Place = "ramparts"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("schedule_script")
+FromHour = 17
+Activity = "entraîne les recrues"
+Place = "drill"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("schedule_script")
+FromHour = 20
+Activity = "relit les rapports"
+Place = "barracks"
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("schedule_script")
+FromHour = 23
+Activity = "dort, une oreille ouverte"
+Place = "home"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line_script")
+Text = "Quarante gardes pour neuf cents habitants. Les bons jours, je trouve ça suffisant."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line_script")
+Text = "Une muraille ne sert pas à gagner. Elle sert à dormir. C’est beaucoup plus utile."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line_script")
+Text = "Mes recrues apprennent d’abord à tenir. Frapper, ça vient tout seul, et souvent trop tôt."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("line_script")
+Text = "Tu veux passer au château ? Tout le monde veut passer au château. La réponse est derrière moi, elle fait douze mètres de haut."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("script")
+Id = "roswitha"
+Name = "Roswitha"
+Role = "Capitaine de la garde"
+ServiceLabel = "S’ENTRAÎNER AVEC LA GARDE"
+ServiceTab = 4
+Post = ""
+Home = "home_market"
+Visual = SubResource("visual")
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4")]

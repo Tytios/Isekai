@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/patronne.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="schedule_script"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/mug.glb" id="carried"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("visual_script")
+Model = ExtResource("model")
+Scale = 0.69
+AnimationSources = [ExtResource("anims")]
+IdleAnimation = "Bar_Wipe"
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+DeathAnimation = "Death_A"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("schedule_script")
+FromHour = 0
+Activity = "sert les aventuriers"
+Place = "guild"
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line_script")
+Text = "Ici, on fête les retours. Jamais les départs. Ça porte la poisse et ça vide les tonneaux."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line_script")
+Text = "Les rangs S boivent de l’eau. Je ne sais pas si c’est la cause ou l’effet."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line_script")
+Text = "Tu paies ton verre. Celui qu’on te doit, je l’ai déjà noté."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("script")
+Id = "bertille"
+Name = "Bertille"
+Role = "Tavernière de la guilde"
+ServiceLabel = ""
+ServiceTab = 0
+Post = "bar"
+Home = ""
+Visual = SubResource("visual")
+Carried = ExtResource("carried")
+CarriedAt = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0.045, 1.5, 0.37)
+Schedule = [SubResource("s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3")]

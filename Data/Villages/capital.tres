@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="VillageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillageResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Capital.tscn" id="scene"]
+[ext_resource type="Resource" path="res://Data/Villages/capital_counter_talk.tres" id="counter"]
+[ext_resource type="Resource" path="res://Data/Taverns/capital_tavern.tres" id="tavern"]
+[ext_resource type="Resource" path="res://Data/Quests/city_nails.tres" id="city_nails"]
+[ext_resource type="Resource" path="res://Data/Quests/city_blue.tres" id="city_blue"]
+[ext_resource type="Resource" path="res://Data/Quests/city_bandages.tres" id="city_bandages"]
+[ext_resource type="Resource" path="res://Data/Quests/city_jackals.tres" id="city_jackals"]
+[ext_resource type="Resource" path="res://Data/Quests/city_wood.tres" id="city_wood"]
+[ext_resource type="Resource" path="res://Data/Quests/city_knights.tres" id="city_knights"]
+[ext_resource type="Resource" path="res://Data/Quests/city_wolfman.tres" id="city_wolfman"]
+[ext_resource type="Resource" path="res://Data/Quests/city_elves.tres" id="city_elves"]
+[ext_resource type="Resource" path="res://Data/Quests/city_bears.tres" id="city_bears"]
+[ext_resource type="Resource" path="res://Data/Quests/city_orcs.tres" id="city_orcs"]
+[ext_resource type="Resource" path="res://Data/Items/travel_ration.tres" id="i_travel_ration"]
+[ext_resource type="Resource" path="res://Data/Items/bandage.tres" id="i_bandage"]
+[ext_resource type="Resource" path="res://Data/Items/healing_potion.tres" id="i_healing_potion"]
+[ext_resource type="Resource" path="res://Data/Items/poultice.tres" id="i_poultice"]
+[ext_resource type="Resource" path="res://Data/Items/antidote.tres" id="i_antidote"]
+[ext_resource type="Resource" path="res://Data/Items/acid_flask.tres" id="i_acid_flask"]
+[ext_resource type="Resource" path="res://Data/Items/camp_kit.tres" id="i_camp_kit"]
+[ext_resource type="Resource" path="res://Data/Items/whetstone.tres" id="i_whetstone"]
+[ext_resource type="Resource" path="res://Data/Items/iron_ingot.tres" id="i_iron_ingot"]
+[ext_resource type="Resource" path="res://Data/Items/cloth.tres" id="i_cloth"]
+[ext_resource type="Resource" path="res://Data/Items/leather_cap.tres" id="i_leather_cap"]
+[ext_resource type="Resource" path="res://Data/Items/leather_vest.tres" id="i_leather_vest"]
+[ext_resource type="Resource" path="res://Data/Items/leather_gloves.tres" id="i_leather_gloves"]
+[ext_resource type="Resource" path="res://Data/Items/leather_pants.tres" id="i_leather_pants"]
+[ext_resource type="Resource" path="res://Data/Items/leather_boots.tres" id="i_leather_boots"]
+[ext_resource type="Resource" path="res://Data/Items/alchemist_belt.tres" id="i_alchemist_belt"]
+[ext_resource type="Resource" path="res://Data/Items/travel_belt.tres" id="i_travel_belt"]
+[ext_resource type="Resource" path="res://Data/Items/copper_earring.tres" id="i_copper_earring"]
+[ext_resource type="Resource" path="res://Data/Items/moonstone_earring.tres" id="i_moonstone_earring"]
+[ext_resource type="Resource" path="res://Data/Items/antler_pendant.tres" id="i_antler_pendant"]
+[ext_resource type="Resource" path="res://Data/Weapons/short_sword.tres" id="w_short_sword"]
+[ext_resource type="Resource" path="res://Data/Weapons/hunting_bow.tres" id="w_hunting_bow"]
+[ext_resource type="Resource" path="res://Data/Weapons/round_shield.tres" id="w_round_shield"]
+[ext_resource type="Resource" path="res://Data/Weapons/hunter_dagger.tres" id="w_hunter_dagger"]
+[ext_resource type="Resource" path="res://Data/Weapons/battle_axe.tres" id="w_battle_axe"]
+[ext_resource type="Resource" path="res://Data/Weapons/apprentice_staff.tres" id="w_apprentice_staff"]
+[ext_resource type="Resource" path="res://Data/Weapons/left_dagger.tres" id="w_left_dagger"]
+[ext_resource type="Resource" path="res://Data/Weapons/grimoire.tres" id="w_grimoire"]
+[ext_resource type="Resource" path="res://Data/Training/long_breath.tres" id="t_long_breath"]
+[ext_resource type="Resource" path="res://Data/Training/reserve.tres" id="t_reserve"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/anselin.tres" id="v_anselin"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/sibylle.tres" id="v_sibylle"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/roswitha.tres" id="v_roswitha"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/evrard.tres" id="v_evrard"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/ludmilla.tres" id="v_ludmilla"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/gontran.tres" id="v_gontran"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/aurore.tres" id="v_aurore"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/bertille.tres" id="v_bertille"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/ansgar.tres" id="v_ansgar"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/melisande.tres" id="v_melisande"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/baudouin.tres" id="v_baudouin"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/capucine.tres" id="v_capucine"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/philibert.tres" id="v_philibert"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/hermeline.tres" id="v_hermeline"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/isidore.tres" id="v_isidore"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/odile.tres" id="v_odile"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/ferrand.tres" id="v_ferrand"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/jehanne.tres" id="v_jehanne"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/barnabe.tres" id="v_barnabe"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/segolene.tres" id="v_segolene"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/wilfrid.tres" id="v_wilfrid"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/theodora.tres" id="v_theodora"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/aliette.tres" id="v_aliette"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/leopold.tres" id="v_leopold"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/garance.tres" id="v_garance"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/mathurin.tres" id="v_mathurin"]
+[ext_resource type="Resource" path="res://Data/Villagers/Capital/radegonde.tres" id="v_radegonde"]
+
+[resource]
+script = ExtResource("script")
+Id = "hautegarde"
+Scene = ExtResource("scene")
+Layout = 2
+Name = "Hautegarde"
+Cell = Vector2i(-24, 84)
+SafeRadius = 12
+IsRemote = true
+HasKnackers = true
+InnPrice = 30
+StartingStanding = 0
+LocalPrices = {
+"iron_ingot": 1.2,
+"wood_log": 1.3,
+"vital_herb": 1.5,
+"mist_flower": 1.6,
+"wolf_pelt": 1.4,
+"shadow_fur": 1.3,
+"moonstone": 1.3,
+"mana_crystal": 1.25,
+"cloth": 0.8,
+"bandage": 0.9,
+"healing_potion": 0.9
+}
+Hearsay = "« La capitale ? {lieu}. Tu passes Combegrise et tu continues. Il y a trois mauvais coins sur la route, et chacun a son écriteau. Si tu vois des toits bleus au-dessus de la brume, c’est que tu es encore en vie. »"
+RankThresholds = PackedInt32Array(20, 60, 150, 300, 600, 1000)
+MaxActiveQuests = 3
+Quests = [ExtResource("city_nails"), ExtResource("city_blue"), ExtResource("city_bandages"), ExtResource("city_jackals"), ExtResource("city_wood"), ExtResource("city_knights"), ExtResource("city_wolfman"), ExtResource("city_elves"), ExtResource("city_bears"), ExtResource("city_orcs")]
+Stock = [ExtResource("i_travel_ration"), ExtResource("i_bandage"), ExtResource("i_healing_potion"), ExtResource("i_poultice"), ExtResource("i_antidote"), ExtResource("i_acid_flask"), ExtResource("i_camp_kit"), ExtResource("i_whetstone"), ExtResource("i_iron_ingot"), ExtResource("i_cloth"), ExtResource("i_leather_cap"), ExtResource("i_leather_vest"), ExtResource("i_leather_gloves"), ExtResource("i_leather_pants"), ExtResource("i_leather_boots"), ExtResource("i_alchemist_belt"), ExtResource("i_travel_belt"), ExtResource("i_copper_earring"), ExtResource("i_moonstone_earring"), ExtResource("i_antler_pendant")]
+WeaponStock = [ExtResource("w_short_sword"), ExtResource("w_hunting_bow"), ExtResource("w_round_shield"), ExtResource("w_hunter_dagger"), ExtResource("w_battle_axe"), ExtResource("w_apprentice_staff"), ExtResource("w_left_dagger"), ExtResource("w_grimoire")]
+Trainings = [ExtResource("t_long_breath"), ExtResource("t_reserve")]
+Counter = ExtResource("counter")
+Tavern = ExtResource("tavern")
+Villagers = [ExtResource("v_anselin"), ExtResource("v_sibylle"), ExtResource("v_roswitha"), ExtResource("v_evrard"), ExtResource("v_ludmilla"), ExtResource("v_gontran"), ExtResource("v_aurore"), ExtResource("v_bertille"), ExtResource("v_ansgar"), ExtResource("v_melisande"), ExtResource("v_baudouin"), ExtResource("v_capucine"), ExtResource("v_philibert"), ExtResource("v_hermeline"), ExtResource("v_isidore"), ExtResource("v_odile"), ExtResource("v_ferrand"), ExtResource("v_jehanne"), ExtResource("v_barnabe"), ExtResource("v_segolene"), ExtResource("v_wilfrid"), ExtResource("v_theodora"), ExtResource("v_aliette"), ExtResource("v_leopold"), ExtResource("v_garance"), ExtResource("v_mathurin"), ExtResource("v_radegonde")]
+Reserve = {
+"salt": 24.0,
+"iron_ore": 20.0,
+"iron_ingot": 18.0,
+"flour": 30.0,
+"ale": 24.0,
+"cloth": 18.0,
+"tools": 16.0,
+"wood_log": 20.0,
+"vital_herb": 10.0
+}

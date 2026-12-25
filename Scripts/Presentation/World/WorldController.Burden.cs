@@ -383,18 +383,24 @@ public partial class WorldController
     private List<(string Species, int Count)> Blocks()
         => _inventory.Items.Select(i => (Species: ManaCores.SpeciesOf(i.Key), i.Value)).Where(b => b.Species is not null).Select(b => (b.Species!, b.Value)).ToList();
 
+    /// <summary>À la capitale, les dépeceurs travaillent derrière le comptoir : rien à envoyer, rien à attendre.</summary>
+    private bool KnackersHere => Village?.HasKnackers == true;
+
+    /// <summary>Date d'envoi d'un noyau confié ici : sur place, le travail est déjà rendu (un rien de marge : un arrondi ferait attendre).</summary>
+    private double CoreSentAt => KnackersHere ? PlaySeconds - ((ManaCores.Days + 0.01) * DayClock.DayLengthSeconds) : PlaySeconds;
+
     /// <summary>Au comptoir : envoyer les noyaux, et apprendre ce qu'on en a tiré.</summary>
     private IEnumerable<MenuChoice> CoreChoices()
     {
         if (ManaCores.Back(_cores, PlaySeconds, DayClock.DayLengthSeconds).Count > 0)
         {
-            yield return new MenuChoice("DES NOUVELLES DE LA CAPITALE ?", ReceiveCores);
+            yield return new MenuChoice(KnackersHere ? "REPRENDRE CE QUI EST PRÊT" : "DES NOUVELLES DE LA CAPITALE ?", ReceiveCores);
         }
 
         if (Blocks().Sum(b => b.Count) is > 0 and var count)
         {
-            yield return new MenuChoice($"ENVOYER {count} NOYAU(X) À LA CAPITALE", SendCores, true,
-                $"Personne ici ne sait les extraire. Les dépeceurs de la capitale gardent un quart du prix. Compte {ManaCores.Days:0} jours.");
+            yield return new MenuChoice(KnackersHere ? $"CONFIER {count} NOYAU(X) AUX DÉPECEURS" : $"ENVOYER {count} NOYAU(X) À LA CAPITALE", SendCores, true,
+                KnackersHere ? "Ils travaillent juste derrière. Ils gardent un quart du prix, et c'est fait le temps d'un verre." : $"Personne ici ne sait les extraire. Les dépeceurs de la capitale gardent un quart du prix. Compte {ManaCores.Days:0} jours.");
         }
 
         if (Blocks().Count > 0 && Engravable().Any())
@@ -420,8 +426,13 @@ public partial class WorldController
         {
             int level = Species.FirstOrDefault(s => s.Id == species)?.Level ?? 1;
             _inventory.TryRemove(ManaCores.BlockOf(species), count);
-            _cores.AddRange(Enumerable.Repeat(new CoreShipment(species, level, PlaySeconds), count));
+            _cores.AddRange(Enumerable.Repeat(new CoreShipment(species, level, CoreSentAt), count));
             sent += count;
+        }
+
+        if (sent > 0 && KnackersHere)
+        {
+            return ReceiveCores();
         }
 
         AfterCounter();
@@ -465,12 +476,12 @@ public partial class WorldController
         AfterCounter();
         if (copper > 0)
         {
-            news.Add($"Extraits sans une fêlure, et vendus là-bas. Leur part déduite, voilà {Coins.Text(copper)}.");
+            news.Add(KnackersHere ? $"Ouverts devant vous, pas une fêlure. Leur part déduite, voilà {Coins.Text(copper)}." : $"Extraits sans une fêlure, et vendus là-bas. Leur part déduite, voilà {Coins.Text(copper)}.");
         }
 
         if (whole > 0)
         {
-            news.Add("Celui-là, ils vous le rendent. Aucune guilde de village n'a de quoi le payer, et j'aimerais autant qu'il ne dorme pas ici.");
+            news.Add(KnackersHere ? "Celui-là, ils vous le rendent. Même nous, nous n'avons pas de quoi le payer. Ils l'ont porté à deux mains." : "Celui-là, ils vous le rendent. Aucune guilde de village n'a de quoi le payer, et j'aimerais autant qu'il ne dorme pas ici.");
         }
 
         return $"« {string.Join(" ", news)} »";
@@ -522,7 +533,7 @@ public partial class WorldController
         }, "banner_village", aside: true);
 
     private void ChooseCard(string species, CardTraitResource trait, int fee)
-        => _choiceMenu.Open(trait.Name, $"{trait.Text}\nDans quelle carte de ton deck ? Elle reste jouable en attendant : la capitale travaille sur un double. Compte {ManaCores.Days:0} jours.", () =>
+        => _choiceMenu.Open(trait.Name, $"{trait.Text}\nDans quelle carte de ton deck ? Elle reste jouable en attendant : {(KnackersHere ? "les graveurs travaillent sur un double, juste derrière" : $"la capitale travaille sur un double. Compte {ManaCores.Days:0} jours")}.", () =>
         {
             var choices = Engravable().Select(card => new MenuChoice(card.Name.ToUpperInvariant(), () => Engrave(species, card.Id, fee), true, card.Describe(_progress.Card(card.Id).Level).Replace('\n', ' '))).ToList();
             choices.Add(new MenuChoice("CHOISIR UN AUTRE NOYAU", () =>
@@ -541,8 +552,13 @@ public partial class WorldController
         }
 
         _inventory.TryRemove(ManaCores.BlockOf(species), 1);
-        _cores.Add(new CoreShipment(species, SpeciesLevel(species), PlaySeconds, cardId));
+        _cores.Add(new CoreShipment(species, SpeciesLevel(species), CoreSentAt, cardId));
         Game.Instance.Audio.Play(Sfx.PaperTouch, 4f);
+        if (KnackersHere)
+        {
+            return ReceiveCores();
+        }
+
         AfterCounter();
         return $"« {CardName(cardId)}. C'est noté. J'écris bien lisiblement, une fois ils ont gravé la mauvaise. Revenez dans {ManaCores.Days:0} jours. »";
     }

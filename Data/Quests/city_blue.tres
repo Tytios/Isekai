@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/mist_flower.tres" id="target"]
+
+[resource]
+script = ExtResource("script")
+Id = "city_blue"
+Title = "Le bleu des bannières"
+Description = "Huit fleurs de brume pour ma cuve. Le bleu de la ville pâlit, et quand le bleu pâlit, les gens lèvent la tête et font la moue."
+Author = "Odile, tisserande"
+Hand = 1
+Kind = 1
+Item = ExtResource("target")
+Count = 8
+MinRank = 2
+RewardGold = 170
+RewardXp = 200
+RankPoints = 45
+RenewSeconds = 780.0
+Advice = "Elles poussent où personne ne marche. C’est aussi pour cela que personne n’y marche. Restez sur vos gardes."
+Thanks = "Regardez la tour de la porte. Non, plus haut. Voilà. C’est vous."

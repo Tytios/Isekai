@@ -219,7 +219,7 @@ public partial class WorldController
         StopWalking();
         _heroCell = cell;
         RefreshChunks();
-        _heroView.SnapTo(Grid.CellToWorld(cell));
+        _heroView.SnapTo(StandingSpot(cell));
         LookAround();
     }
 
@@ -371,7 +371,7 @@ public partial class WorldController
                 continue;
             }
 
-            Vector3 gate = hamlet.ToGlobal(new Vector3(0f, 0f, 26.5f));
+            Vector3 gate = hamlet.ToGlobal(new Vector3(0f, 0f, hamlet.Plan.Edge - 0.5f));
             _heroView.SnapTo(gate + Vector3.Up * 0.01f);
             village.Welcomed = false;
             EnterHamlet();
@@ -396,9 +396,54 @@ public partial class WorldController
             Probe(village.Visited && _chronicle.Deeds.Any(d => d.Kind == DeedKind.FirstVisit), $"{name} : la première visite ne compte pas");
             LeaveRoom();
             StepOut();
+            if (village.Data.HasKnackers)
+            {
+                StandOn(village.Cell);
+                string beast = Species.First(s => ManaCores.Payment(s.Level) > 0 && !s.GreatCore).Id;
+                int copper = _purse.Copper;
+                _inventory.Add(ManaCores.BlockOf(beast), 1);
+                SendCores();
+                Probe(_cores.Count == 0 && Blocks().Count == 0 && _purse.Copper > copper, $"{name} : les dépeceurs font attendre");
+            }
         }
 
+        ProbeTheLongRoad();
         StandOn(_settlements[0].Cell);
         Probe(_here == _settlements[0], "on ne revient pas au premier village");
+    }
+
+    /// <summary>La route de la capitale : longue, toujours praticable, et trois mauvais coins à traverser.</summary>
+    private void ProbeTheLongRoad()
+    {
+        if (_settlements.FirstOrDefault(s => s.Data.IsRemote) is not { } city)
+        {
+            Probe(false, "il n'y a pas de capitale");
+            return;
+        }
+
+        List<HexCoord> road = Causeway().ToList();
+        Probe(road.Count > 35 && road.All(c => _world.CellAt(c) == new HexCell(HexTerrain.Grass)), "la route de la capitale est coupée");
+        Probe(city.Cell.DistanceTo(HexCoord.Zero) >= 55, "la capitale est trop près du départ");
+        Probe(Perils.Count >= 3 && _signposts.Count == Perils.Count * 2, "un mauvais coin n'a pas ses écriteaux");
+        foreach (PerilZoneResource peril in Perils)
+        {
+            var center = new HexCoord(peril.Cell.X, peril.Cell.Y);
+            int crossed = road.Count(c => c.DistanceTo(center) <= peril.Radius);
+            int lairs = ChunkCoord.Of(center, ChunkSize).Around(1).SelectMany(WildLairs).Count(l => l.Cell.DistanceTo(center) <= peril.Radius + 2);
+            Probe(crossed >= peril.Radius, $"la route évite {peril.Name}");
+            Probe(lairs >= 1, $"{peril.Name} est désert");
+            Probe(center.DistanceTo(city.Cell) > peril.Radius + city.Data.SafeRadius, $"{peril.Name} mord sur la capitale");
+        }
+
+        // Un quart de chaque rue : son milieu peut tomber sur la fontaine.
+        Vector3 gate = city.Hamlet!.ToGlobal(new Vector3(0f, 0f, 88f));
+        foreach (Street street in city.Hamlet.Plan.Streets)
+        {
+            System.Numerics.Vector2 spot = System.Numerics.Vector2.Lerp(street.From, street.To, 0.25f);
+            Probe(city.Hamlet.CanReach(gate, city.Hamlet.ToGlobal(new Vector3(spot.X, 0f, spot.Y))), $"une rue de la capitale est murée, vers {spot}");
+        }
+
+        var outside = city.Hamlet.ToGlobal(new Vector3(88.9f, 0f, 0f));
+        Probe(!city.Hamlet.CanReach(outside, city.Hamlet.PlacePosition("west_street", 0)) || city.Hamlet.PathBetween(outside, city.Hamlet.PlacePosition("west_street", 0)).Any(p => Mathf.Abs(city.Hamlet.ToLocal(p).X) < 5f && city.Hamlet.ToLocal(p).Z > 80f), "on entre dans la capitale à travers la muraille");
     }
 }

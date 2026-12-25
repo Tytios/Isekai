@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "guard_pie"
+Name = "Tourte de la relève"
+Description = "Croûte épaisse, farce épaisse. Les gardes la mangent debout. Toi, tu as droit à une chaise."
+Price = 14
+MaxHp = 6

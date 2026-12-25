@@ -22,6 +22,10 @@ public partial class WorldController
     [Export(PropertyHint.Range, "1,3")]
     public int ChunkLoadRadius { get; set; } = 1;
 
+    /// <summary>Zones périlleuses, sur la route de la capitale.</summary>
+    [Export]
+    public Godot.Collections.Array<PerilZoneResource> Perils { get; set; } = new();
+
     private ChunkedWorld _world = null!;
     private ChunkCoord? _heroChunk;
     private string _chunkKey = string.Empty;
@@ -34,7 +38,7 @@ public partial class WorldController
 
     private void SetUpChunks()
     {
-        _world = new ChunkedWorld(Seed, WorldRadius, ChunkSize, ChunkLoadRadius, VillageClearings().Append(HexCoord.Zero).Append(_camp));
+        _world = new ChunkedWorld(Seed, WorldRadius, ChunkSize, ChunkLoadRadius, VillageClearings().Append(HexCoord.Zero).Append(_camp), Causeway(), Perils.Select(p => p.ToZone()).ToList());
         _map = _world.Map;
         var cells = new Dictionary<HexCoord, HexCell>();
         HexCell CellAt(HexCoord c)
@@ -69,6 +73,18 @@ public partial class WorldController
         roads.Add((At(HexCoord.Zero), new System.Numerics.Vector2(-60f, -190f)));
         return roads;
     }
+
+    /// <summary>
+    /// Les dalles de la grand-route, du dernier village à la capitale : elle traverse des coins dangereux, mais on
+    /// peut toujours la suivre à pied sec.
+    /// </summary>
+    private IEnumerable<HexCoord> Causeway()
+        => _settlements.Where(s => s.Data.IsRemote && s.Index > 0).SelectMany(s =>
+        {
+            System.Numerics.Vector2 a = Grid.Layout.HexToWorld(_settlements[s.Index - 1].Cell), b = Grid.Layout.HexToWorld(s.Cell);
+            int steps = _settlements[s.Index - 1].Cell.DistanceTo(s.Cell) * 3;
+            return Enumerable.Range(0, steps + 1).Select(i => Grid.Layout.WorldToHex(System.Numerics.Vector2.Lerp(a, b, (float)i / steps)));
+        }).Distinct();
 
     /// <summary>Redessine le chunk d'une dalle (le camp vient de s'y installer : plus d'arbres).</summary>
     private void RebuildChunkOf(HexCoord cell)

@@ -98,7 +98,8 @@ public partial class WorldController
         }
 
         Vec2 a = Grid.Layout.HexToWorld(_settlements[from].Cell), b = Grid.Layout.HexToWorld(_settlements[to].Cell);
-        const float ring = VillagePlan.Radius + 8f;
+        // Les colporteurs ne vont que de village en village : le même mur de part et d'autre.
+        float ring = VillagePlan.Of(_settlements[from].Data.Layout).Radius + 8f;
         var points = new List<Vec2>();
         points.AddRange(AroundVillage(from, OnTrack(from, to, ring / Vec2.Distance(a, b)), ring));
         for (float t = 0; t <= 1f; t += 0.01f)

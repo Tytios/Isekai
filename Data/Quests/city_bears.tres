@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/ice_bear.tres" id="target"]
+
+[resource]
+script = ExtResource("script")
+Id = "city_bears"
+Title = "Glace à la carte"
+Description = "Deux ours de glace dorment devant notre carrière de glace. Oui, nous avons une carrière de glace. Les gens riches aiment boire froid."
+Author = "Léopold, quartier haut"
+Hand = 0
+Kind = 0
+Monster = ExtResource("target")
+Count = 2
+MinRank = 4
+RewardGold = 1700
+RewardXp = 550
+RankPoints = 140
+RenewSeconds = 780.0
+Advice = "Du feu, si vous en avez. De la distance, sinon. Et ne glissez pas : c’est ce qu’ils attendent."
+Thanks = "J’ai bu frais. Je n’ai pas eu le courage de leur dire que l’hiver arrive."

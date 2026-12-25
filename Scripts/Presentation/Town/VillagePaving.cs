@@ -11,10 +11,10 @@ public static class VillagePaving
 {
     private static readonly Color Stone = new(0.44f, 0.42f, 0.40f);
 
-    public static MultiMeshInstance3D Build(int seed)
+    public static MultiMeshInstance3D Build(VillagePlan plan, int seed)
     {
         var random = new System.Random(seed);
-        List<Transform3D> stones = VillagePlan.Pave(seed).Select(paver =>
+        List<Transform3D> stones = plan.Pave(seed).Select(paver =>
         {
             // Chaque pierre penche un peu : la lumière accroche chacune différemment.
             Basis basis = new Basis(Vector3.Up, -paver.Angle)

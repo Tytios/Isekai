@@ -55,8 +55,16 @@ public partial class VillageResource : Resource
     public Vector2I Cell { get; set; }
 
     /// <summary>Rayon (en dalles) du village : toujours visible, interdit aux monstres.</summary>
-    [Export(PropertyHint.Range, "0,4")]
+    [Export(PropertyHint.Range, "0,12")]
     public int SafeRadius { get; set; } = 1;
+
+    /// <summary>Grande ville lointaine (la capitale) : les colporteurs n'y vont pas, et on la voit d'avant ses portes.</summary>
+    [Export]
+    public bool IsRemote { get; set; }
+
+    /// <summary>Les dépeceurs de la guilde y travaillent : un noyau s'y traite sur-le-champ (voir <c>ManaCores</c>).</summary>
+    [Export]
+    public bool HasKnackers { get; set; }
 
     /// <summary>Prix d'une nuit à l'auberge (soins et endurance complets).</summary>
     [Export(PropertyHint.Range, "0,1000000")]

@@ -20,7 +20,7 @@ namespace Isekai.Presentation.Town;
 /// habitants (nœuds sous <c>Places</c>), interactions (marqueurs sous <c>Interactions</c>, avec
 /// leurs métadonnées <c>kind</c>, <c>tab</c>, <c>prompt</c>). Les obstacles se déduisent tout
 /// seuls de l'emprise des modèles, selon leur groupe :
-/// <c>obstacle</c> (rectangle), <c>obstacle_round</c> (disque), <c>obstacle_tree</c> (le tronc seul).
+/// <c>obstacle</c> (rectangle), <c>obstacle_round</c> (disque), <c>obstacle_tree</c> (le tronc seul), <c>obstacle_wall</c> (muraille de biais).
 /// </para>
 /// <para>
 /// La marche (clavier ou clic au sol) et le choix de l'interaction proposée sont de la logique
@@ -43,10 +43,11 @@ public partial class HamletView : Node3D
     {
         if (Plan.IsPaved)
         {
-            AddChild(VillagePaving.Build(seed: 7));
+            AddChild(VillagePaving.Build(Plan, seed: 7));
         }
 
-        Navigator = new TownNavigator(new Vec2(-Bounds - 2f, -Bounds - 2f), new Vec2(Bounds + 2f, Bounds + 2f), TownLayout.Obstacles(this, GetNode("Lamps")), agentRadius: 0.45f, cellSize: 0.3f);
+        var corner = new Vec2(Plan.Edge + 2f);
+        Navigator = new TownNavigator(-corner, corner, TownLayout.Obstacles(this, GetNode("Lamps")), agentRadius: 0.45f, cellSize: Plan.WalkCell);
 
         foreach (Node3D node in GetNode("Buildings").GetChildren().OfType<Node3D>())
         {
@@ -95,15 +96,8 @@ public partial class HamletView : Node3D
         atmosphere.AdoptWindows(GetNode("Buildings"));
     }
 
-    /// <summary>Demi-côté du terrain du hameau : au-delà, le héros est de retour dans la nature.</summary>
-    private const float Bounds = 27f;
-
     /// <summary>Le point du monde est-il dans le hameau ? (une marge évite d'entrer et de sortir sans cesse)</summary>
-    public bool Holds(Vector3 world, float margin = 0f)
-    {
-        Vec2 at = Flat(ToLocal(world));
-        return Mathf.Max(Mathf.Abs(at.X), Mathf.Abs(at.Y)) < Bounds - margin;
-    }
+    public bool Holds(Vector3 world, float margin = 0f) => Plan.Holds(Flat(ToLocal(world)), margin);
 
     /// <summary>Le point du monde est-il hors des bâtiments, des étals et des troncs ?</summary>
     public bool IsClear(Vector3 world, float radius = 0f)
@@ -113,7 +107,7 @@ public partial class HamletView : Node3D
     }
 
     /// <summary>Le porche, vu de l'extérieur (position dans le monde).</summary>
-    public Vector3 GatePosition => ToGlobal(new Vector3(0f, 0f, Bounds + 1f));
+    public Vector3 GatePosition => ToGlobal(new Vector3(0f, 0f, Plan.Edge + 1f));
 
     /// <summary>Un bâtiment occupe-t-il ce point, à cette hauteur ? (bras de la caméra)</summary>
     public bool InsideBuilding(Vector3 world)
