@@ -61,6 +61,7 @@ public sealed class Companies
     public const int Wanted = 10;
 
     private readonly List<CompanyState> _all;
+    private readonly List<string> _fallen = new();
 
     public Companies(IEnumerable<CompanyState>? saved = null)
     {
@@ -98,6 +99,41 @@ public sealed class Companies
         }
     }
 
+    /// <summary>
+    /// Un groupe visible sur la carte devient une compagnie du monde, sous le même nom. Sans effet si elle existe déjà,
+    /// par exemple après une sauvegarde.
+    /// </summary>
+    public void Adopt(string name, int size)
+    {
+        if (_all.Any(c => c.Name == name))
+        {
+            return;
+        }
+
+        _all.Add(new CompanyState($"party:{name}", name, AdventurerRank.F, 0, Math.Max(1, size), true));
+    }
+
+    /// <summary>Le groupe visible a péri sur la carte : sa compagnie tombe aussi. Retourne faux s'il n'y en avait pas.</summary>
+    public bool Perish(string name)
+    {
+        int index = _all.FindIndex(c => c.Name == name && c.Alive);
+        if (index < 0)
+        {
+            return false;
+        }
+
+        _all[index] = _all[index] with { Alive = false };
+        return true;
+    }
+
+    /// <summary>Les compagnies tombées depuis le dernier appel, pour que la carte retire les groupes visibles.</summary>
+    public IReadOnlyList<string> TakeFallen()
+    {
+        List<string> fallen = _fallen.ToList();
+        _fallen.Clear();
+        return fallen;
+    }
+
     /// <summary>Une compagnie vivante au hasard, ou <c>null</c> s'il n'y en a plus.</summary>
     public CompanyState? Pick(IRandom random)
     {
@@ -131,6 +167,11 @@ public sealed class Companies
             // Une défaite coûte des membres ; une déroute totale fait disparaître la compagnie.
             bool died = fight.Survivors == 0;
             _all[index] = now with { Size = Math.Max(1, fight.Survivors), Alive = !died };
+            if (died)
+            {
+                _fallen.Add(now.Name);
+            }
+
             return new Engagement(Declined: false, Won: false, Died: died, PromotedTo: null, Odds: odds);
         }
 

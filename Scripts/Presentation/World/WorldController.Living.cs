@@ -68,6 +68,12 @@ public partial class WorldController
             IsNear = herd => !InHamlet && _combat is null && _map.Contains(herd.Land.Cell),
         };
         _livingSave = null;
+        // Chaque groupe d'origine encore en vie est une compagnie du monde, sous son nom.
+        foreach (AdventurerPartyResource party in Parties.Where(p => !_deadParties.Contains(p.Name)))
+        {
+            _living.AdoptParty(party.Name, party.Members.Count);
+        }
+
         OpenDepths(_living);
 
         foreach (ChunkCoord chunk in _settlements.Select(s => s.Cell).Append(HexCoord.Zero).SelectMany(c => ChunkCoord.Of(c, ChunkSize).Around(RegionChunks)).Concat(_world.Loaded).Distinct().ToList())
@@ -195,6 +201,16 @@ public partial class WorldController
         {
             Log.Info(LogCategory, $"Nouvelle du pays : {news.Text}");
             _rumors.Spread(news.Text);
+        }
+
+        // Une compagnie tombée hors de la carte : son groupe visible, s'il est là, disparaît avec elle.
+        foreach (string fallen in living.TakeFallenCompanies())
+        {
+            if (_parties.FirstOrDefault(p => p.RemotePeer is null && p.Data.Name == fallen) is { } party)
+            {
+                _parties.Remove(party);
+                PartyPerished(fallen);
+            }
         }
 
         if (living.LastStep != before)

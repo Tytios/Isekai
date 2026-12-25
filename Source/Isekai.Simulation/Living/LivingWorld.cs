@@ -844,6 +844,18 @@ public sealed class LivingWorld
         }
     }
 
+    /// <summary>Un groupe visible sur la carte rejoint les compagnies du monde.</summary>
+    public void AdoptParty(string name, int size) => _companies.Adopt(name, size);
+
+    /// <summary>Le groupe visible a péri sur la carte.</summary>
+    public bool PerishCompany(string name) => _companies.Perish(name);
+
+    /// <summary>Compagnies tombées depuis le dernier appel.</summary>
+    public IReadOnlyList<string> TakeFallenCompanies() => _companies.TakeFallen();
+
+    /// <summary>Les compagnies du monde (lecture seule pour la présentation).</summary>
+    public Companies Companies => _companies;
+
     public LivingSave Capture() => new()
     {
         Step = LastStep,

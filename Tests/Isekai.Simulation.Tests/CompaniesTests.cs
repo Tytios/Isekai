@@ -95,6 +95,43 @@ public class CompaniesTests
     }
 
     [Fact]
+    public void Visible_parties_are_adopted_once_and_fall_with_their_company()
+    {
+        var companies = new Companies();
+        companies.Adopt("Brann et ses gens", 3);
+        companies.Adopt("Brann et ses gens", 5);
+        Assert.Single(companies.All);
+        Assert.Equal(3, companies.All[0].Size);
+
+        Assert.True(companies.Perish("Brann et ses gens"));
+        Assert.False(companies.All[0].Alive);
+        Assert.False(companies.Perish("Brann et ses gens"));
+        Assert.False(companies.Perish("Inconnus"));
+    }
+
+    [Fact]
+    public void Companies_wiped_out_in_a_fight_are_reported_once()
+    {
+        var companies = new Companies(new[] { new CompanyState("x", "Tombés", AdventurerRank.F, 0, 1, true) });
+        var brutal = new[] { new CrewBattle.Fighter(1, 1), new CrewBattle.Fighter(1, 1) };
+        var random = new Seq(11);
+
+        for (int i = 0; i < 300 && companies.All[0].Alive; i++)
+        {
+            var fresh = new Companies(new[] { new CompanyState("y", "Tombés", AdventurerRank.F, 0, 1, true) });
+            fresh.Engage(fresh.All[0], brutal, random);
+            if (!fresh.All[0].Alive)
+            {
+                Assert.Equal(new[] { "Tombés" }, fresh.TakeFallen());
+                Assert.Empty(fresh.TakeFallen());
+                return;
+            }
+        }
+
+        Assert.Fail("Aucune compagnie n'est tombée.");
+    }
+
+    [Fact]
     public void Dead_companies_are_never_picked()
     {
         var companies = new Companies(new[]
