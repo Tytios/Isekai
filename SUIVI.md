@@ -6,14 +6,14 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| 🔴 | **Partie en ligne** : s'inviter entre amis par Steam (aujourd'hui : par adresse IP) | 14/12 |
+| 🔴 | **Version à installer** : un dossier de jeu à donner à ton ami, pour l'essai entre deux ordinateurs | 25/12 |
 | 🔴 | **Hameaux** : entrer dans les maisons | 17/12 |
 
 ## Ce qui t'attend
 
 | | Quoi | Depuis |
 |---|---|---|
-| ⏸️ | **Partie en ligne** : l'essayer entre deux vrais ordinateurs, puis me dire si je rouvre « À deux » | 25/12 |
+| ⏸️ | **Partie en ligne** : l'essayer entre deux ordinateurs et deux comptes Steam (jamais fait) | 25/12 |
 | ⏸️ | **Cinématique** : te reconnecter à trismega, refaire les images avec toi, confirmer leur licence | 24/12 |
 | ⏸️ | **Noms à valider** : capitale, zones, villages, habitants | 25/12 |
 | ⏸️ | **Titre du jeu** : « Isekai » n'est qu'un nom de code | 10/12 |
@@ -22,6 +22,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Partie en ligne** : inviter un ami par Steam depuis sa partie, le rejoindre depuis l'accueil | 25/12 |
 | ✅ | **Partie en ligne** : on vient avec son personnage dans le monde de son ami ; contrats, monstres et hameau à deux | 25/12 |
 | ✅ | **Combat** : changer l'ordre des actions prévues ; deck et enchaînements consultables en plein combat | 25/12 |
 | ✅ | **IA des monstres** : usent ta Parade, frappent en fuyant, visent les blessés, prennent les hauteurs ; 31 espèces observées | 25/12 |

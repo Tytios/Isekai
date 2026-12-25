@@ -895,6 +895,7 @@ public partial class WorldController
             ("camp", OpenCamp, _campMenu),
             ("pause", _pauseMenu.Open, _pauseMenu),
             ("options", () => _pauseMenu.OpenOptions(), _pauseMenu),
+            ("amis", _pauseMenu.OpenFriends, _pauseMenu),
             ("commandes", () => _pauseMenu.OpenOptions(keys: true), _pauseMenu),
         };
         for (int tab = 0; tab < 6; tab++)

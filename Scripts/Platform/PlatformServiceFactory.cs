@@ -19,6 +19,7 @@ public static class PlatformServiceFactory
     public static IPlatformService Create()
     {
         if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), OfflineArgument) >= 0
+            || System.Array.IndexOf(OS.GetCmdlineUserArgs(), DemoSocialService.Argument) >= 0
             || System.Array.IndexOf(OS.GetCmdlineArgs(), OfflineArgument) >= 0)
         {
             Log.Info(LogCategory, "Mode hors ligne demandé.");

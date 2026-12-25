@@ -89,7 +89,7 @@ public partial class Game : Node
         Scenes = AddService(new SceneService(GetTree(), Events, Loading));
         Saves = AddService(new SaveService());
         Flow = AddService(new GameFlow(this));
-        Net = AddService(new NetworkService(GetTree()));
+        Net = AddService(new NetworkService(GetTree(), Platform.Social));
 
         foreach (IGameService service in _services)
         {

@@ -32,8 +32,7 @@ namespace Isekai.Presentation.World;
 /// monde doit retenir de lui est gardé par l'hôte.
 /// </para>
 /// <para>
-/// Les combats sont dans WorldController.SharedFight.cs. Limite : le transport est ENet (adresse IP), en attendant les
-/// sockets de Steam.
+/// Les combats sont dans WorldController.SharedFight.cs.
 /// </para>
 /// </remarks>
 public partial class WorldController
@@ -45,6 +44,7 @@ public partial class WorldController
     private readonly Dictionary<string, VisitorSave> _visitors = new();
     private readonly Dictionary<long, string> _visitorOf = new();
     private double _nextSnapshotAt;
+    private bool _toldToFinish;
 
     /// <summary>Le monde est chargé : avant cela, on n'a rien à dire à l'autre, ni rien à lui répondre.</summary>
     private bool _worldOpen;
@@ -76,31 +76,56 @@ public partial class WorldController
     {
         NetworkService net = Game.Instance.Net;
         _role = net.Role;
-        if (_role == NetRole.Offline)
-        {
-            return;
-        }
-
         net.MessageReceived += OnNetMessage;
         net.PeerLeft += OnPeerLeft;
-        if (IsGuest)
-        {
-            net.ConnectionFailed += () => LeaveCoop("Impossible de rejoindre ton ami.");
-        }
-
+        net.RoleChanged += OnDoorChanged;
         TreeExiting += () =>
         {
             net.MessageReceived -= OnNetMessage;
             net.PeerLeft -= OnPeerLeft;
+            net.RoleChanged -= OnDoorChanged;
             // Quitter le monde (retour au menu) met fin à la partie à deux. On laisse d'abord sa trace.
             LeaveTrace();
             net.Stop();
         };
-        Log.Info(LogCategory, IsGuest ? "Partie à deux : invité." : "Partie à deux : hôte, en attente d'un invité.");
+        if (_role != NetRole.Offline)
+        {
+            Log.Info(LogCategory, IsGuest ? "Partie à deux : invité." : "Partie à deux : hôte, en attente d'un invité.");
+        }
+    }
+
+    /// <summary>On ouvre sa porte en pleine partie. Un invité, lui, reste un invité jusqu'à ce qu'il quitte ce monde.</summary>
+    private void OnDoorChanged() => _role = IsGuest ? _role : Game.Instance.Net.Role;
+
+    /// <summary>Une invitation acceptée pendant qu'on joue : la question attend un moment calme.</summary>
+    private void AnswerInvitation()
+    {
+        if (Game.Instance.Net.Invitation is not { } visit || !_worldReady || _changingRoom)
+        {
+            return;
+        }
+
+        if (_combat is not null)
+        {
+            if (!_toldToFinish)
+            {
+                _toldToFinish = true;
+                _toasts.Show(null, $"{visit.Who} t'attend : finis d'abord ce combat");
+            }
+
+            return;
+        }
+
+        if (!MenuOpen)
+        {
+            _toldToFinish = false;
+            _pauseMenu.Open();
+        }
     }
 
     private void ThinkCoop()
     {
+        AnswerInvitation();
         if (IsGuest)
         {
             ThinkGuest();
@@ -140,6 +165,9 @@ public partial class WorldController
                 break;
             case WalkerMessage walk when _role == NetRole.Host:
                 MoveGuest(peer, walk);
+                break;
+            case FarewellMessage when IsGuest:
+                LeaveCoop("Ton ami t'a raccompagné à la porte.");
                 break;
             case CreditMessage credit when IsGuest:
                 OnCredit(credit);
@@ -214,7 +242,7 @@ public partial class WorldController
             return;
         }
 
-        Game.Instance.Net.Send(peer, new WorldMessage(WorldVisit.Show(CaptureSave()), _visitors.GetValueOrDefault(knock.HeroId), _heroCell.Q, _heroCell.R));
+        Game.Instance.Net.Send(peer, new WorldMessage(WorldVisit.Show(CaptureSave()), _visitors.GetValueOrDefault(knock.HeroId), VillageCell.Q, VillageCell.R));
     }
 
     /// <summary>Invité : le monde de l'ami retient ce que ce personnage y a fait.</summary>
@@ -260,10 +288,18 @@ public partial class WorldController
             }
         }
 
-        HexCoord start = _heroCell.Neighbors().FirstOrDefault(c => _map.IsWalkable(c) && PartyAt(c) is null && _monsters.All(m => m.Cell != c), _heroCell);
+        // Au village, jamais à côté de l'hôte : il est peut-être en plein combat, ou au fond d'un donjon.
+        HexCoord start = VillageCell;
         SpawnParty(new AdventurerPartyResource { Name = hello.Name, Members = new Godot.Collections.Array<AdventurerResource> { member }, Start = new Vector2I(start.Q, start.R) });
         WorldParty guest = _parties[^1];
         guest.RemotePeer = peer;
+        guest.Cell = start;
+        foreach (PartyMember arrival in guest.Members)
+        {
+            // Il se montrera à son premier pas, là où il est vraiment.
+            arrival.View.Visible = false;
+        }
+
         if (hello.HeroId.Length > 0)
         {
             _visitorOf[peer] = hello.HeroId;
@@ -513,6 +549,8 @@ public partial class WorldController
     /// <summary>Fin de la partie à deux côté invité : retour au menu principal.</summary>
     private void LeaveCoop(string reason)
     {
+        // Avant de raccrocher : sinon ce monde oublierait ce qu'on vient d'y faire.
+        LeaveTrace();
         Log.Warning(LogCategory, reason);
         Game.Instance.Net.Farewell = $"{reason}\nTon personnage garde tout ce qu'il a gagné.";
         Game.Instance.Net.Stop();

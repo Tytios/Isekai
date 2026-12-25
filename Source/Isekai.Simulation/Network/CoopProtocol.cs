@@ -42,6 +42,7 @@ namespace Isekai.Simulation.Network;
 [JsonDerivedType(typeof(WalkerMessage), "walk")]
 [JsonDerivedType(typeof(CreditMessage), "credit")]
 [JsonDerivedType(typeof(NoticesMessage), "notices")]
+[JsonDerivedType(typeof(FarewellMessage), "farewell")]
 [JsonDerivedType(typeof(CombatReportMessage), "report")]
 [JsonDerivedType(typeof(NoticeMessage), "notice")]
 [JsonDerivedType(typeof(DescentMessage), "descent")]
@@ -162,6 +163,9 @@ public sealed record NoticesMessage(List<PostedQuest> Posted) : NetMessage;
 /// <param name="Cards">Ce qu'ont gagné les cartes qu'il a jouées.</param>
 /// <param name="Retreat">Le combat a été fui : sous terre, on se retrouve à l'entrée.</param>
 public sealed record CombatReportMessage(string Text, bool Won, int Hp, int Xp, bool Fell, int Mana = 0, int Casts = 0, Dictionary<string, int>? Loot = null, Dictionary<string, CardReward>? Cards = null, bool Retreat = false) : NetMessage;
+
+/// <summary>Hôte → invité : on le raccompagne. Il laisse sa trace et rentre chez lui.</summary>
+public sealed record FarewellMessage : NetMessage;
 
 /// <summary>Hôte → invité : une nouvelle à afficher (rumeur, annonce de la guilde…).</summary>
 public sealed record NoticeMessage(string Title, string Text) : NetMessage;

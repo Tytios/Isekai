@@ -31,7 +31,10 @@ public partial class WorldController
         }
         else
         {
-            Probe(_role == NetRole.Host, "la partie à deux n'est pas ouverte");
+            // Comme en vrai : on joue seul, puis on invite un ami en pleine partie.
+            NetworkService net = Game.Instance.Net;
+            Probe(_role == NetRole.Offline && net.Social is not null, "la partie devait commencer porte fermée");
+            Probe(net.Invite("demo1", Game.Instance.Saves.GameName) && _role == NetRole.Host && net.Social?.Door == DoorPolicy.InviteOnly, "inviter un ami n'ouvre pas la porte");
             await ProbeDuoHost();
         }
     }
@@ -81,6 +84,11 @@ public partial class WorldController
         Refreshed();
         _crewOverride = false;
         WorldParty guest = Guest()!;
+        Probe(Game.Instance.Net.Guests.Count == 1, "l'ami n'apparaît pas dans la liste");
+        _pauseMenu.OpenFriends();
+        await Frames(2);
+        Probe(!GetTree().Paused, "le menu pause fige le jeu de l'ami");
+        _pauseMenu.Close();
         ClearAround(site.Cell);
         EnterDungeon(site);
         if (!await Until(() => _delver is not null, "l'ami ne descend pas"))
@@ -163,6 +171,9 @@ public partial class WorldController
         Probe(fight.Preparing, "l'hôte commence sans attendre l'ami");
         await Until(() => friend.Position != stood, "l'ami ne choisit pas sa case");
         await Until(() => !fight.Preparing, "le combat ne commence pas quand les deux sont prêts");
+        // On le raccompagne en plein milieu : le jeu doit finir le combat à sa place.
+        await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
+        Game.Instance.Net.TurnAway(Game.Instance.Net.Guests[0].Peer);
         await PlayFight(90);
         await Until(() => Guest() is null, "l'ami parti est encore là");
         Probe(_delver is null && _goneInFight is null, "la place de l'ami parti reste prise");
@@ -304,8 +315,7 @@ public partial class WorldController
             await Until(() => hero.Position == wanted, "l'ami ne se place pas où il veut");
             fight.PressReady();
             await Until(() => !fight.Preparing, "le combat ne commence pas chez l'ami");
-            // Il coupe tout en plein milieu : le jeu doit finir à sa place.
-            await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
+            await Until(() => Game.Instance.Net.Farewell?.Contains("raccompagné") == true, "l'ami raccompagné ne rentre pas chez lui");
         }
     }
 

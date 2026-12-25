@@ -27,6 +27,17 @@ public sealed class ExplorationState : GameState
 
     public override void Enter()
     {
+        if (Game.Net.NextVisit is { } visit)
+        {
+            Game.Net.NextVisit = null;
+            if (!Game.Net.Join(visit))
+            {
+                // Différé : on ne change pas d'état au milieu d'un changement d'état.
+                Godot.Callable.From(OnFailed).CallDeferred();
+                return;
+            }
+        }
+
         if (Game.Net.Role != NetRole.Client)
         {
             Game.Scenes.ChangeScene(ScenePaths.World);

@@ -792,7 +792,14 @@ Fiches dans `Data/Encounters/` (l'auteur peut en ajouter sans code), règles dan
 
 ## 12. Multijoueur et monde persistant
 
-**24/12/2026, décision de l'auteur** : « À DEUX » est grisé dans l'accueil, il reviendra. Tout nouveau système se code prêt pour le réseau (hasard à graine, état sauvegardé, règles dans la simulation).
+**25/12/2026, validé par l'auteur : on invite, on n'héberge pas.** Chacun joue sa partie et ouvre sa porte quand il veut.
+
+- **Inviter** : menu pause, « Inviter un ami » : les amis connectés, avec leur image. Qui peut entrer : personne, sur invitation, tous mes amis. On peut raccompagner quelqu'un ; il ne revient que si on l'invite de nouveau.
+- **Rejoindre** : par l'invitation, ou depuis l'accueil (« Rejoindre un ami ») si la porte est ouverte aux amis. On choisit le personnage qu'on emmène, ou on en crée un.
+- L'ami arrive au village. Tant qu'on est deux, le menu pause n'arrête plus le jeu.
+- **Aucune dépendance à Steam** : la plateforme fournit les amis, les invitations et la liaison (`ISocialService`, `INetworkTransport`) ; l'adresse IP reste en secours. Pas encore : jouer entre deux plateformes différentes.
+
+**24/12/2026, décision de l'auteur** : « À DEUX » était grisé dans l'accueil ; remplacé le 25/12 par « Rejoindre un ami ». Tout nouveau système se code prêt pour le réseau (hasard à graine, état sauvegardé, règles dans la simulation).
 
 - Jouable à 2 sur serveur dédié.
 - Le solo lance un serveur local (modèle Minecraft, Valheim) : un seul code pour le solo et le multi.
@@ -851,7 +858,7 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 - **Directeur du monde** (demande du 14/12/2026) : toutes les 30 s de jeu, il recense les monstres. Les meutes font des petits jusqu'à 3 par repaire (pas les solitaires territoriaux). Une espèce en surnombre (3 de plus que ses repaires) fait apparaître à la guilde une quête « Abattage », retirée à l'équilibre. Un objet qui manque au marché (prix ×1,4) fait apparaître une quête « Pénurie ». Les groupes anéantis périssent pour de bon ; la guilde en forme d'autres (3 groupes visés, noms générés).
 - **Marché** : vendre un objet fait baisser son cours (−6 % par unité), en acheter le fait monter, borné entre ×0,4 et ×2 ; retour lent à l'équilibre (demi-vie ≈ 7 min). Les aventuriers revendent aussi leur butin.
 - **Monstres vétérans** (demande du 14/12/2026) : un monstre qui tue le héros (+2 niveaux) ou un groupe (+1) gagne un titre (« tueur de… », « le Redouté », « le Fléau »), +15 % de PV par niveau, et évolue au bout de 3 niveaux (loup → loup alpha, slime → limon venimeux). Le tuer éteint la lignée. **Brevet** : le « Nemesis system » appartient à Warner Bros (pas Disney), brevet américain valable jusqu'en 2036. On reste volontairement loin de son cœur (hiérarchie de capitaines, luttes de pouvoir, souvenirs dialogués) ; à faire vérifier par un juriste avant une sortie commerciale.
-- **Multijoueur à deux (§12), première version** : l'hôte fait tourner le monde, l'invité y amène son héros et sa progression (ENet, port UDP 24680 ; bouton « À deux » du menu). L'invité se joint aux combats de l'hôte à 2 dalles ou moins, et y joue lui-même depuis le 25/12/2026 (§12). **Reste à faire** : passage par les sockets réseau de Steam (invitations entre amis).
+- **Multijoueur à deux (§12), première version** : l'hôte fait tourner le monde, l'invité y amène son héros et sa progression (ENet, port UDP 24680 ; bouton « À deux » du menu). L'invité se joint aux combats de l'hôte à 2 dalles ou moins, et y joue lui-même depuis le 25/12/2026 (§12). Invitations par Steam : voir le début du §12 (25/12/2026).
 
 ## 13. Questions ouvertes
 

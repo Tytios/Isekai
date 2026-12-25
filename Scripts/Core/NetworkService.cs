@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
+using Isekai.Platform;
 using Isekai.Simulation.Network;
 
 namespace Isekai.Core;
@@ -17,51 +20,88 @@ public enum NetRole
     Client,
 }
 
+/// <summary>Une partie à rejoindre.</summary>
+/// <param name="Who">Chez qui, tel qu'on l'affiche.</param>
+/// <param name="Connect">Appelle son jeu (<c>null</c> : impossible).</param>
+public sealed record Visit(string Who, Func<INetworkTransport?> Connect);
+
 /// <summary>
-/// Transport du multijoueur à deux (§12) : ENet (UDP) de Godot, avec des paquets bruts portant les
-/// messages de <see cref="NetCodec"/>. Ce service ne connaît rien au jeu : il ouvre ou rejoint une
-/// partie, envoie et reçoit des messages, et signale arrivées et départs.
+/// La partie à deux (§12) : ouvrir sa porte, frapper à celle d'un ami, échanger des messages (<see cref="NetCodec"/>).
 /// </summary>
 /// <remarks>
-/// Pourquoi des paquets bruts plutôt que les RPC de Godot : le protocole vit dans la simulation
-/// (testé sans moteur) et pourra passer plus tard par Steam (sockets réseau Steam) sans toucher au
-/// jeu. Godot s'occupe de la connexion, de la fiabilité et du sondage du réseau.
+/// Ne connaît ni le jeu ni la plateforme. Les octets passent par un <see cref="INetworkTransport"/>, les amis et les
+/// invitations par un <see cref="ISocialService"/> : changer de plateforme, c'est en écrire deux autres.
 /// </remarks>
 public sealed class NetworkService : IGameService
 {
     private const string LogCategory = "Net";
-    private readonly SceneTree _tree;
-    private SceneMultiplayer? _multiplayer;
 
-    public NetworkService(SceneTree tree) => _tree = tree;
+    /// <summary>Temps (s) laissé à celui qu'on raccompagne pour ranger ses affaires (il envoie ce qu'il a fait ici).</summary>
+    private const double GraceSeconds = 1.5;
+
+    private readonly SceneTree _tree;
+    private INetworkTransport? _transport;
+
+    public NetworkService(SceneTree tree, ISocialService? social)
+    {
+        _tree = tree;
+        Social = social;
+    }
+
+    /// <summary>Les amis et les invitations de la plateforme (<c>null</c> : pas de plateforme).</summary>
+    public ISocialService? Social { get; }
 
     public NetRole Role { get; private set; } = NetRole.Offline;
 
     /// <summary>Vrai si la connexion (invité vers hôte) est établie.</summary>
-    public bool IsConnected => _multiplayer?.MultiplayerPeer is { } peer && peer.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Connected && Role != NetRole.Offline;
+    public bool IsConnected => Role != NetRole.Offline && _transport is { Peers.Count: > 0 };
+
+    /// <summary>Quelqu'un joue avec nous : le jeu ne peut plus se mettre en pause.</summary>
+    public bool HasCompany => IsConnected;
+
+    /// <summary>Qui est chez nous.</summary>
+    public IReadOnlyList<(long Peer, string Name)> Guests => Role == NetRole.Host && _transport is { } transport
+        ? transport.Peers.Select(p => (p, transport.PlayerOf(p) is { } id ? Social?.NameOf(id) ?? "Ton ami" : "Ton ami")).ToList()
+        : Array.Empty<(long, string)>();
 
     /// <summary>Pourquoi la partie à deux s'est arrêtée : le menu le dit une fois, puis l'oublie.</summary>
     public string? Farewell { get; set; }
 
+    /// <summary>Un ami nous attend, et on a dit oui sur la plateforme ; reste à choisir avec quel personnage.</summary>
+    public Visit? Invitation { get; set; }
+
+    /// <summary>La partie à rejoindre au prochain départ en exploration : tout est choisi.</summary>
+    public Visit? NextVisit { get; set; }
+
     /// <summary>Un message est arrivé (identifiant du pair émetteur, message).</summary>
     public event Action<long, NetMessage>? MessageReceived;
-
-    /// <summary>Un invité vient de se connecter (côté hôte).</summary>
-    public event Action<long>? PeerJoined;
 
     /// <summary>Un pair est parti (invité côté hôte, ou hôte côté invité : identifiant 1).</summary>
     public event Action<long>? PeerLeft;
 
-    /// <summary>L'invité est connecté à l'hôte.</summary>
-    public event Action? Connected;
-
     /// <summary>La connexion de l'invité a échoué.</summary>
     public event Action? ConnectionFailed;
 
+    /// <summary>On vient d'ouvrir ou de fermer sa porte.</summary>
+    public event Action? RoleChanged;
+
     public void Initialize()
     {
+        string[] arguments = OS.GetCmdlineUserArgs();
+        if (Social is { } social)
+        {
+            social.VisitAsked += id => Invitation = VisitTo(id);
+            // Invitation acceptée alors que le jeu était fermé : c'est elle qui l'a lancé.
+            if ((VisitLink.Read(string.Join(' ', arguments)) ?? social.LaunchedFor) is { } host)
+            {
+                bool straight = arguments.Any(a => a.StartsWith("--start=", StringComparison.Ordinal));
+                Invitation = straight ? null : VisitTo(host);
+                NextVisit = straight ? VisitTo(host) : null;
+            }
+        }
+
         // Options de lancement : « --host » ou « --join=adresse[:port] ».
-        foreach (string argument in OS.GetCmdlineUserArgs())
+        foreach (string argument in arguments)
         {
             if (argument == "--host")
             {
@@ -69,54 +109,98 @@ public sealed class NetworkService : IGameService
             }
             else if (argument.StartsWith("--join=", StringComparison.Ordinal))
             {
-                string target = argument["--join=".Length..];
-                string[] parts = target.Split(':');
-                Join(parts[0], parts.Length > 1 && int.TryParse(parts[1], out int port) ? port : NetMessage.DefaultPort);
+                Join(VisitTo(argument["--join=".Length..], NetMessage.DefaultPort));
             }
         }
     }
 
-    public void Update(double delta)
-    {
-    }
+    public void Update(double delta) => _transport?.Poll();
 
     public void Shutdown() => Stop();
 
-    /// <summary>Ouvre une partie à deux sur ce port.</summary>
+    // ───────────────────────────── Recevoir ─────────────────────────────
+
+    /// <summary>Choisit qui peut entrer par la plateforme ; ouvre la porte s'il le faut.</summary>
+    /// <param name="policy">Qui peut entrer.</param>
+    /// <param name="world">Le nom du monde, montré aux amis si la porte leur est ouverte.</param>
+    public bool SetDoor(DoorPolicy policy, string world)
+    {
+        if (Social is not { } social || Role == NetRole.Client)
+        {
+            return false;
+        }
+
+        if (Role == NetRole.Offline && policy != DoorPolicy.Closed && !Open(social.OpenDoor()))
+        {
+            return false;
+        }
+
+        social.SetDoor(policy, world);
+        Log.Info(LogCategory, $"Porte : {policy}.");
+        return true;
+    }
+
+    /// <summary>Invite un ami de la plateforme.</summary>
+    public bool Invite(string player, string world)
+        => Social is { } social && (social.Door != DoorPolicy.Closed && Role == NetRole.Host || SetDoor(DoorPolicy.InviteOnly, world)) && social.Invite(player);
+
+    /// <summary>Attend un ami sur ce port, sans plateforme.</summary>
     public bool Host(int port)
     {
         Stop();
-        var peer = new ENetMultiplayerPeer();
-        Error error = peer.CreateServer(port, 1);
-        if (error != Error.Ok)
-        {
-            Log.Error(LogCategory, $"Impossible d'héberger sur le port {port} ({error}).");
-            return false;
-        }
-
-        Attach(peer);
-        Role = NetRole.Host;
-        Log.Info(LogCategory, $"Partie hébergée sur le port {port}.");
-        return true;
+        return Open(EnetTransport.Host(_tree, port));
     }
 
-    /// <summary>Rejoint la partie d'un hôte.</summary>
-    public bool Join(string address, int port)
+    /// <summary>Raccompagne un visiteur. Il range ses affaires de lui-même ; s'il traîne, on ferme la porte.</summary>
+    public void TurnAway(long peer)
+    {
+        if (Role != NetRole.Host || _transport is not { } transport)
+        {
+            return;
+        }
+
+        if (transport.PlayerOf(peer) is { } player)
+        {
+            Social?.TurnAway(player);
+        }
+
+        Send(peer, new FarewellMessage());
+        _tree.CreateTimer(GraceSeconds, processAlways: true, processInPhysics: false, ignoreTimeScale: true).Timeout += () =>
+        {
+            if (_transport == transport && transport.Peers.Contains(peer))
+            {
+                transport.Disconnect(peer);
+            }
+        };
+    }
+
+    // ───────────────────────────── Rejoindre ─────────────────────────────
+
+    /// <summary>La partie d'un ami de la plateforme.</summary>
+    public Visit VisitTo(string player) => new(Social?.NameOf(player) ?? player, () => Social?.Visit(player));
+
+    /// <summary>La partie à cette adresse (« IP » ou « IP:port »).</summary>
+    public Visit VisitTo(string address, int defaultPort)
+    {
+        string[] parts = address.Trim().Split(':');
+        int port = parts.Length > 1 && int.TryParse(parts[1], out int given) ? given : defaultPort;
+        return new Visit("ton ami", () => parts[0].Length == 0 ? null : EnetTransport.Join(_tree, parts[0], port));
+    }
+
+    /// <summary>Appelle le jeu de l'ami. Faux si l'appel n'a pas pu partir.</summary>
+    public bool Join(Visit visit)
     {
         Stop();
-        var peer = new ENetMultiplayerPeer();
-        Error error = peer.CreateClient(address, port);
-        if (error != Error.Ok)
+        if (visit.Connect() is not { } transport)
         {
-            Log.Error(LogCategory, $"Impossible de joindre {address}:{port} ({error}).");
             return false;
         }
 
-        Attach(peer);
-        Role = NetRole.Client;
-        Log.Info(LogCategory, $"Connexion à {address}:{port}…");
+        Attach(transport, NetRole.Client);
         return true;
     }
+
+    // ───────────────────────────── Échanger ─────────────────────────────
 
     /// <summary>Envoie un message à un pair (côté invité : 1, l'hôte).</summary>
     /// <param name="peer">Destinataire.</param>
@@ -124,90 +208,83 @@ public sealed class NetworkService : IGameService
     /// <param name="reliable">Faux pour les instantanés : un instantané perdu est remplacé par le suivant.</param>
     public void Send(long peer, NetMessage message, bool reliable = true)
     {
-        if (_multiplayer?.MultiplayerPeer is not { } transport || transport.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Connected
-            // Il vient de partir : ce qu'on avait à lui dire n'a plus d'importance.
-            || Array.IndexOf(_multiplayer.GetPeers(), (int)peer) < 0)
+        // S'il vient de partir, ce qu'on avait à lui dire n'a plus d'importance.
+        if (_transport is { } transport && transport.Peers.Contains(peer))
         {
-            return;
+            transport.Send(peer, NetCodec.Encode(message), reliable);
         }
-
-        _multiplayer.SendBytes(NetCodec.Encode(message), (int)peer, reliable ? MultiplayerPeer.TransferModeEnum.Reliable : MultiplayerPeer.TransferModeEnum.UnreliableOrdered);
     }
 
     /// <summary>Ferme la partie à deux (retour au solo).</summary>
     public void Stop()
     {
-        if (_multiplayer is not null)
+        if (_transport is { } transport)
         {
-            _multiplayer.PeerPacket -= OnPacket;
-            _multiplayer.PeerConnected -= OnPeerConnected;
-            _multiplayer.PeerDisconnected -= OnPeerDisconnected;
-            _multiplayer.ConnectedToServer -= OnConnected;
-            _multiplayer.ConnectionFailed -= OnConnectionFailed;
-            _multiplayer.ServerDisconnected -= OnServerDisconnected;
-            _multiplayer.MultiplayerPeer?.Close();
-            _multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
-            _multiplayer = null;
+            _transport = null;
+            transport.Received -= OnReceived;
+            transport.PeerJoined -= OnPeerJoined;
+            transport.PeerLeft -= OnPeerLeft;
+            transport.Failed -= OnFailed;
+            transport.Close();
+            Social?.SetDoor(DoorPolicy.Closed, string.Empty);
         }
 
-        Role = NetRole.Offline;
+        ChangeRole(NetRole.Offline);
     }
 
-    private void Attach(ENetMultiplayerPeer peer)
+    private bool Open(INetworkTransport? transport)
     {
-        _multiplayer = (SceneMultiplayer)_tree.GetMultiplayer();
-        _multiplayer.MultiplayerPeer = peer;
-        _multiplayer.PeerPacket += OnPacket;
-        _multiplayer.PeerConnected += OnPeerConnected;
-        _multiplayer.PeerDisconnected += OnPeerDisconnected;
-        _multiplayer.ConnectedToServer += OnConnected;
-        _multiplayer.ConnectionFailed += OnConnectionFailed;
-        _multiplayer.ServerDisconnected += OnServerDisconnected;
-    }
-
-    private void OnPacket(long id, byte[] packet)
-    {
-        if (NetCodec.Decode(packet) is { } message)
+        if (transport is null)
         {
-            MessageReceived?.Invoke(id, message);
+            return false;
+        }
+
+        Attach(transport, NetRole.Host);
+        return true;
+    }
+
+    private void Attach(INetworkTransport transport, NetRole role)
+    {
+        _transport = transport;
+        transport.Received += OnReceived;
+        transport.PeerJoined += OnPeerJoined;
+        transport.PeerLeft += OnPeerLeft;
+        transport.Failed += OnFailed;
+        ChangeRole(role);
+    }
+
+    private void ChangeRole(NetRole role)
+    {
+        if (Role != role)
+        {
+            Role = role;
+            RoleChanged?.Invoke();
+        }
+    }
+
+    private void OnReceived(long peer, byte[] bytes)
+    {
+        if (NetCodec.Decode(bytes) is { } message)
+        {
+            MessageReceived?.Invoke(peer, message);
         }
         else
         {
-            Log.Warning(LogCategory, $"Paquet illisible reçu de {id} ({packet.Length} octets).");
+            Log.Warning(LogCategory, $"Paquet illisible reçu de {peer} ({bytes.Length} octets).");
         }
     }
 
-    private void OnPeerConnected(long id)
+    private void OnPeerJoined(long peer) => Log.Info(LogCategory, Role == NetRole.Host ? $"Invité connecté ({peer})." : "Connecté à l'hôte.");
+
+    private void OnPeerLeft(long peer)
     {
-        if (Role == NetRole.Host)
-        {
-            Log.Info(LogCategory, $"Invité connecté ({id}).");
-            PeerJoined?.Invoke(id);
-        }
+        Log.Info(LogCategory, Role == NetRole.Host ? $"Invité parti ({peer})." : "L'hôte a fermé la partie.");
+        PeerLeft?.Invoke(peer);
     }
 
-    private void OnPeerDisconnected(long id)
-    {
-        Log.Info(LogCategory, $"Pair parti ({id}).");
-        PeerLeft?.Invoke(id);
-    }
-
-    private void OnConnected()
-    {
-        Log.Info(LogCategory, "Connecté à l'hôte.");
-        Connected?.Invoke();
-    }
-
-    private void OnConnectionFailed()
+    private void OnFailed()
     {
         Log.Warning(LogCategory, "Connexion à l'hôte impossible.");
-        Role = NetRole.Offline;
         ConnectionFailed?.Invoke();
-    }
-
-    private void OnServerDisconnected()
-    {
-        Log.Warning(LogCategory, "L'hôte a fermé la partie.");
-        PeerLeft?.Invoke(1);
     }
 }

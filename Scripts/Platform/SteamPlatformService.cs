@@ -44,6 +44,8 @@ public sealed class SteamPlatformService : IPlatformService
 
     public string PlayerName { get; private set; } = string.Empty;
 
+    public ISocialService? Social { get; private set; }
+
     /// <summary>
     /// Tente de se connecter à Steam. Ne lève pas d'exception : renvoie faux et la raison en cas d'échec.
     /// </summary>
@@ -88,6 +90,7 @@ public sealed class SteamPlatformService : IPlatformService
         _initialized = true;
         PlayerId = SteamUser.GetSteamID().m_SteamID;
         PlayerName = SteamFriends.GetPersonaName();
+        Social = new SteamSocialService();
         failureReason = string.Empty;
         return true;
     }

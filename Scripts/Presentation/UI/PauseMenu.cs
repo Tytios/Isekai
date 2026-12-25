@@ -6,17 +6,23 @@ namespace Isekai.Presentation.UI;
 
 /// <summary>
 /// Menu de pause de l'exploration (Échap) : reprendre, options (<see cref="OptionsPanel"/>), retour au
-/// menu principal ou quitter le jeu.
+/// menu principal ou quitter le jeu. On y invite aussi un ami (<see cref="FriendsPanel"/>).
 /// </summary>
 /// <remarks>
 /// Il met l'arbre de scène en pause (<see cref="SceneTree.Paused"/>) : le monde, les monstres et
 /// les sauvegardes en marchant s'arrêtent ; lui seul continue (<see cref="Node.ProcessModeEnum.Always"/>).
+/// À deux, le jeu ne s'arrête pas : l'autre continue de jouer.
 /// Le retour au menu et la sortie passent par la sauvegarde automatique du monde (à sa fermeture).
 /// </remarks>
 public partial class PauseMenu : CanvasLayer
 {
     private Control _main = null!;
     private OptionsPanel _options = null!;
+    private FriendsPanel _friends = null!;
+    private Control _ask = null!;
+    private Label _askText = null!;
+    private Button _stay = null!;
+    private Button _invite = null!;
 
     /// <summary>Le joueur a demandé le menu principal (le monde s'occupe du changement d'état).</summary>
     public event Action? MainMenuRequested;
@@ -44,9 +50,14 @@ public partial class PauseMenu : CanvasLayer
 
         _main = BuildMain();
         _options = new OptionsPanel { Visible = false };
-        _options.Closed += () => ShowPage(options: false);
+        _options.Closed += () => ShowPage(_main);
         stack.AddChild(_main);
         stack.AddChild(_options);
+        _friends = new FriendsPanel(inviting: true) { Visible = false };
+        _friends.Closed += () => ShowPage(_main);
+        stack.AddChild(_friends);
+        _ask = BuildAsk();
+        stack.AddChild(_ask);
         WindowDressing.Dress(window);
         AddChild(new MenuFocus(window));
     }
@@ -59,6 +70,10 @@ public partial class PauseMenu : CanvasLayer
             {
                 _options.Back();
             }
+            else if (_friends.Visible)
+            {
+                _friends.Close();
+            }
             else
             {
                 Close();
@@ -68,11 +83,30 @@ public partial class PauseMenu : CanvasLayer
         }
     }
 
+    public override void _Process(double delta)
+    {
+        if (!Visible)
+        {
+            return;
+        }
+
+        // Un ami peut arriver ou partir pendant que ce menu est ouvert.
+        GetTree().Paused = !Game.Instance.Net.HasCompany;
+        if (Game.Instance.Net.Invitation is { } visit && !_ask.Visible)
+        {
+            _askText.Text = $"{visit.Who} t'attend dans son monde.\n\nTa partie sera sauvegardée, et t'attendra telle quelle.";
+            ShowPage(_ask);
+            _stay.GrabFocus();
+        }
+    }
+
     public void Open()
     {
         Visible = true;
-        ShowPage(options: false);
-        GetTree().Paused = true;
+        // On n'invite personne dans un monde qui n'est pas le sien.
+        _invite.Visible = Game.Instance.Net.Role != NetRole.Client;
+        ShowPage(_main);
+        GetTree().Paused = !Game.Instance.Net.HasCompany;
         Game.Instance.Audio.PlayUi(UiSound.Notice);
     }
 
@@ -80,8 +114,16 @@ public partial class PauseMenu : CanvasLayer
     public void OpenOptions(bool keys = false)
     {
         Open();
-        ShowPage(options: true);
+        ShowPage(_options);
         _options.ShowPage(keys);
+    }
+
+    /// <summary>Ouvre directement la page des amis (« --pause=friends »).</summary>
+    public void OpenFriends()
+    {
+        Open();
+        ShowPage(_friends);
+        _friends.Open();
     }
 
     public void Close()
@@ -91,6 +133,8 @@ public partial class PauseMenu : CanvasLayer
             return;
         }
 
+        // Fermer la question, c'est rester.
+        Game.Instance.Net.Invitation = null;
         Visible = false;
         GetTree().Paused = false;
         Game.Instance.Audio.PlayUi(UiSound.Cancel);
@@ -105,10 +149,33 @@ public partial class PauseMenu : CanvasLayer
         }
     }
 
-    private void ShowPage(bool options)
+    private void ShowPage(Control page)
     {
-        _main.Visible = !options;
-        _options.Visible = options;
+        foreach (Control other in new[] { _main, _options, _friends, _ask })
+        {
+            other.Visible = other == page;
+        }
+    }
+
+    /// <summary>On a accepté une invitation en pleine partie : partir maintenant ?</summary>
+    private Control BuildAsk()
+    {
+        var box = new VBoxContainer { Visible = false };
+        box.AddThemeConstantOverride("separation", 12);
+        box.AddChild(new MenuBanner("banner_pause", "ON T'ATTEND", 120f, 0.6f));
+        _askText = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        box.AddChild(_askText);
+        AddButton(box, "CHOISIR MON PERSONNAGE ET PARTIR", LeaveToMenu);
+        _stay = AddButton(box, "RESTER ICI", Close);
+        return box;
+    }
+
+    /// <summary>L'invitation, s'il y en a une, attend au menu principal.</summary>
+    private void LeaveToMenu()
+    {
+        GetTree().Paused = false;
+        Visible = false;
+        MainMenuRequested?.Invoke();
     }
 
     private Control BuildMain()
@@ -118,17 +185,18 @@ public partial class PauseMenu : CanvasLayer
         box.AddChild(new MenuBanner("banner_pause", "PAUSE", 150f, 0.42f));
 
         AddButton(box, "REPRENDRE", Close);
+        _invite = AddButton(box, "INVITER UN AMI", () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            ShowPage(_friends);
+            _friends.Open();
+        });
         AddButton(box, "OPTIONS", () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
-            ShowPage(options: true);
+            ShowPage(_options);
         });
-        AddButton(box, "MENU PRINCIPAL", () =>
-        {
-            GetTree().Paused = false;
-            Visible = false;
-            MainMenuRequested?.Invoke();
-        });
+        AddButton(box, "MENU PRINCIPAL", LeaveToMenu);
         AddButton(box, "QUITTER LE JEU", () =>
         {
             GetTree().Paused = false;

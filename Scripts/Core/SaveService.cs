@@ -63,6 +63,9 @@ public sealed class SaveService : IGameService
     /// <summary>Identité du personnage joué : le monde d'un ami s'en souvient d'une visite à l'autre.</summary>
     public string HeroId { get; private set; } = NewHeroId();
 
+    /// <summary>Le nom donné à cette partie.</summary>
+    public string GameName => _name;
+
     /// <summary>On joue dans le monde d'un ami.</summary>
     public bool IsVisiting => _home is not null;
 

@@ -16,6 +16,9 @@ public sealed class OfflinePlatformService : IPlatformService
 
     public string PlayerName { get; } = Environment.UserName;
 
+    /// <summary>Aucun, sauf les amis inventés des essais.</summary>
+    public ISocialService? Social { get; } = Array.IndexOf(Godot.OS.GetCmdlineUserArgs(), DemoSocialService.Argument) >= 0 ? new DemoSocialService() : null;
+
     public void Initialize()
     {
     }

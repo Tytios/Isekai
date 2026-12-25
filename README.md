@@ -67,10 +67,12 @@ Ou à la main :
 | `--goto=40,10` | Développement : place le héros sur cette dalle (monde en chunks) |
 | `--host` | Partie à deux : héberge (port UDP 24680) |
 | `--join=127.0.0.1` | Partie à deux : rejoint l'hôte à cette adresse (`adresse:port` possible) |
-| `--probe=duo` | Développement : contrôle de la partie à deux ; un jeu avec `--host`, un autre avec `--join=127.0.0.1` |
+| `--probe=duo` | Développement : contrôle de la partie à deux ; un jeu avec `--demo-friends`, un autre avec `--demo-friends --visit=demo1` |
+| `--demo-friends` | Développement : des amis inventés à la place de Steam, tous joignables sur cet ordinateur |
+| `--visit=<joueur>` | Rejoint ce joueur (c'est l'option que Steam donne au jeu quand on accepte une invitation) |
 | `--show=duofight` | Développement : avec `--host` et `--join=…`, un combat à deux joué à la main (`--demo-plan` compose les tours) |
-| `--coop` | Développement : ouvre la fenêtre « À deux » du menu principal |
-| `--pause` | Développement : ouvre le menu de pause dès l'arrivée en exploration (`--pause=options` : page des options) |
+| `--coop` | Développement : ouvre « Rejoindre un ami » dans le menu principal |
+| `--pause` | Développement : ouvre le menu de pause dès l'arrivée en exploration (`--pause=options` : options ; `--pause=friends` : inviter un ami ; `--pause=ask` : invitation reçue en pleine partie) |
 | `--react=perfect` | Développement : réagit seul en combat (`perfect`, `parry`, `dodge`, `slip` pour une esquive ratée, ou `miss`), même avec `--autoplay`, pour vérifier la parade et les QTE d'enchaînement |
 | `--hour=22` | Développement : fige l'heure du monde (nuit, aube…) |
 | `--hamlet` | Développement : démarre dans le hameau (`--hamlet=x,z,lacet` : à cet endroit) |
@@ -122,7 +124,7 @@ l'éditeur, le jeu est enfermé dans l'onglet « Jeu » : il faut y décocher l'
 Isekai/
 ├─ Scripts/                 Code C# côté Godot (services, affichage, interface)
 │  ├─ Core/                 Game (point d'entrée), services, scènes, états du jeu, entrées
-│  ├─ Platform/             Steam et mode hors ligne, derrière IPlatformService
+│  ├─ Platform/             Steam et mode hors ligne, derrière IPlatformService ; amis derrière ISocialService
 │  ├─ Data/                 Classes des ressources éditables (CardResource, MonsterResource…)
 │  └─ Presentation/         Monde, combat (animation des événements), interface, caméra
 ├─ Source/Isekai.Simulation/   Logique pure, SANS Godot : Hex/ (grille, chemins, vue),
@@ -156,6 +158,10 @@ sans aucune dépendance à Godot. Elles tournent ainsi sur le serveur dédié et
 
 - En développement, `steam_appid.txt` contient **480** (« Spacewar », l'application de test de Valve).
   Ce fichier ne doit **pas** être livré avec le jeu final.
+- **Jouer entre amis** : `SteamSocialService` (amis, invitations) et `SteamTransport` (liaison). Pour une autre plateforme,
+  écrire ses propres `ISocialService` et `INetworkTransport` : rien d'autre ne change dans le jeu.
+- Avec l'identifiant 480, le jeu doit être déjà ouvert chez les deux joueurs pour s'inviter : Steam lancerait sinon
+  « Spacewar » à sa place.
 - `steam_api64.dll` est copiée automatiquement à côté de l'assembly du jeu à la compilation.
   Pour un export, elle devra être placée à côté de l'exécutable (à automatiser lors de la mise en place des exports).
 

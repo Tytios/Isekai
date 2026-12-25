@@ -15,6 +15,9 @@ public partial class SaveSlotsPanel : ColorRect
     private VBoxContainer _rows = null!;
     private int? _toDelete;
 
+    /// <summary>On choisit le personnage qu'on emmène chez cet ami.</summary>
+    public Visit? Visit { get; init; }
+
     /// <summary>La fenêtre se ferme sans lancer de partie.</summary>
     public event Action? Closed;
 
@@ -34,13 +37,13 @@ public partial class SaveSlotsPanel : ColorRect
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 12);
         window.AddChild(box);
-        box.AddChild(new MenuBanner("menu_background", "PARTIES", 110f, 0.5f));
+        box.AddChild(new MenuBanner("menu_background", Visit is null ? "PARTIES" : "AVEC QUEL PERSONNAGE ?", 110f, 0.5f));
         _rows = new VBoxContainer();
         _rows.AddThemeConstantOverride("separation", 10);
         box.AddChild(_rows);
         box.AddChild(new Label
         {
-            Text = $"Sauvegarde automatique toutes les {SaveService.AutoSaveSeconds / 60:0} minutes, après chaque combat et en quittant.",
+            Text = Visit is { } visit ? $"{visit.Who} t'attend. Tu emmènes le personnage de la partie choisie ; le monde de cette partie attendra ton retour." : $"Sauvegarde automatique toutes les {SaveService.AutoSaveSeconds / 60:0} minutes, après chaque combat et en quittant.",
             ThemeTypeVariation = "MutedLabel",
             HorizontalAlignment = HorizontalAlignment.Center,
         });
@@ -107,7 +110,7 @@ public partial class SaveSlotsPanel : ColorRect
             }
 
             name.TextSubmitted += _ => Start();
-            row.AddChild(MakeButton("NOUVELLE PARTIE", 220, Start));
+            row.AddChild(MakeButton(Visit is null ? "NOUVELLE PARTIE" : "NOUVEAU PERSONNAGE", 240, Start));
             return panel;
         }
 
@@ -143,7 +146,7 @@ public partial class SaveSlotsPanel : ColorRect
         }
         else
         {
-            row.AddChild(MakeButton("CONTINUER", 180, () =>
+            row.AddChild(MakeButton(Visit is null ? "CONTINUER" : "EMMENER", 180, () =>
             {
                 Keep();
                 if (Game.Instance.Saves.ContinueGame(slot))

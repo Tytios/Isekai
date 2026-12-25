@@ -1196,7 +1196,7 @@ public partial class WorldController : Node3D
         // « --probe » : le jeu se contrôle lui-même puis se ferme (WorldController.Probes.cs).
         if (args.Any(a => a.StartsWith("--probe", System.StringComparison.Ordinal)))
         {
-            if (_role == NetRole.Host)
+            if (!IsGuest && args.Contains("--probe=duo"))
             {
                 MarkDuoWorld();
             }
@@ -1215,6 +1215,15 @@ public partial class WorldController : Node3D
         else if (args.Contains("--pause=keys"))
         {
             Callable.From(() => _pauseMenu.OpenOptions(keys: true)).CallDeferred();
+        }
+        else if (args.Contains("--pause=ask"))
+        {
+            // Un ami d'essai nous invite pendant qu'on joue (avec « --demo-friends »).
+            (Game.Instance.Net.Social as Isekai.Platform.DemoSocialService)?.PretendInvited("demo1");
+        }
+        else if (args.Contains("--pause=friends"))
+        {
+            Callable.From(_pauseMenu.OpenFriends).CallDeferred();
         }
         else if (args.Contains("--pause=options"))
         {

@@ -9,7 +9,7 @@ namespace Isekai.Platform;
 /// Le reste du jeu ne parle jamais directement à Steam : il passe par cette interface.
 /// On peut ainsi lancer le jeu sans Steam (tests, serveur dédié, développement hors ligne)
 /// avec <see cref="OfflinePlatformService"/>, ou changer de bibliothèque Steam sans toucher au jeu.
-/// Les fonctions (succès, lobbies, invitations, réseau) seront ajoutées ici au fur et à mesure.
+/// Les amis, les invitations et la liaison entre deux joueurs sont à part (<see cref="ISocialService"/>).
 /// </remarks>
 public interface IPlatformService : IGameService
 {
@@ -24,4 +24,7 @@ public interface IPlatformService : IGameService
 
     /// <summary>Pseudonyme du joueur.</summary>
     string PlayerName { get; }
+
+    /// <summary>Les amis et les invitations (<c>null</c> : cette plateforme n'en a pas).</summary>
+    ISocialService? Social { get; }
 }

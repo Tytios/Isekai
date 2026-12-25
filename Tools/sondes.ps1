@@ -3,9 +3,9 @@
 $folder = Join-Path ([IO.Path]::GetTempPath()) 'isekai-sondes'
 New-Item -ItemType Directory -Force $folder | Out-Null
 $parts = @(1..5 | ForEach-Object { @{ Name = "$_"; Args = @('--offline', "--probe=$_") } })
-# La partie a deux : deux jeux qui se parlent.
-$parts += @{ Name = 'hote'; Args = @('--offline', '--host', '--probe=duo') }
-$parts += @{ Name = 'ami'; Args = @('--offline', '--join=127.0.0.1', '--probe=duo') }
+# La partie a deux : deux jeux qui se parlent, par de faux amis (sans Steam). L'un invite en pleine partie, l'autre arrive.
+$parts += @{ Name = 'hote'; Args = @('--offline', '--demo-friends', '--probe=duo') }
+$parts += @{ Name = 'ami'; Args = @('--offline', '--demo-friends', '--visit=demo1', '--probe=duo') }
 $runs = foreach ($entry in $parts) {
     $part = $entry.Name
     $log = Join-Path $folder "sonde$part.log"

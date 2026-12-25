@@ -33,7 +33,7 @@ Objectif : un code professionnel, lisible et maintenable par un humain, qui peut
   - `GameFlow` : machine à états globale (Boot, MainMenu, Exploration ; à venir SafeZone, Combat).
   - `EventBus` : événements C# typés pour la communication entre systèmes.
   - Tout service implémente `IGameService` (Initialize / Update / Shutdown).
-- **Abstraire les dépendances externes.** Steam passe par `IPlatformService` ; le réseau passera par `INetworkTransport`.
+- **Abstraire les dépendances externes.** Steam passe par `IPlatformService` ; les amis et les invitations par `ISocialService`, la liaison entre deux jeux par `INetworkTransport`. Changer de plateforme, c'est écrire ces trois-là, et rien d'autre.
 - **Le serveur fait autorité sur le monde, le client fait foi en combat** (voir notes de conception §12).
 - **Pas d'optimisation prématurée**, mais des choix sains dès le départ (ex. MultiMesh pour les tuiles). On mesure avant d'optimiser.
 

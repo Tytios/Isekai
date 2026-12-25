@@ -39,6 +39,7 @@ public partial class MainMenu : Control
     private Control? _creditsLayer;
     private OptionsPanel? _options;
     private SaveSlotsPanel? _slots;
+    private ColorRect? _friendsLayer;
     private Isekai.Simulation.Saves.SaveSummary? _latest;
 
     /// <summary>Contenu de l'écran de crédits (<c>Data/credits.tres</c>).</summary>
@@ -57,16 +58,16 @@ public partial class MainMenu : Control
         _quitButton.Pressed += OnQuitPressed;
         var creditsButton = GetNode<Button>("%CreditsButton");
         creditsButton.Pressed += ShowCredits;
-        // Partie à deux (§12) : grisée en attendant que le jeu à plusieurs soit prêt (demande de l'auteur du
-        // 24/12/2026). Le code reste ; « --coop », « --host » et « --join » servent toujours aux essais.
-        var coopButton = new Button { Text = "À DEUX  ·  BIENTÔT", Disabled = true, FocusMode = Control.FocusModeEnum.None, TooltipText = "Le jeu à plusieurs arrivera plus tard.", ThemeTypeVariation = _playButton.ThemeTypeVariation, CustomMinimumSize = _playButton.CustomMinimumSize, SizeFlagsHorizontal = _playButton.SizeFlagsHorizontal };
+        // Partie à deux (§12) : ici on rejoint ; on invite depuis sa partie, dans le menu pause.
+        var coopButton = new Button { Text = "REJOINDRE UN AMI", ThemeTypeVariation = _playButton.ThemeTypeVariation, CustomMinimumSize = _playButton.CustomMinimumSize, SizeFlagsHorizontal = _playButton.SizeFlagsHorizontal };
+        coopButton.Pressed += ShowFriends;
         creditsButton.AddSibling(coopButton);
         creditsButton.GetParent().MoveChild(coopButton, creditsButton.GetIndex());
         var optionsButton = new Button { Text = "OPTIONS", ThemeTypeVariation = _playButton.ThemeTypeVariation, CustomMinimumSize = _playButton.CustomMinimumSize, SizeFlagsHorizontal = _playButton.SizeFlagsHorizontal };
         creditsButton.GetParent().AddChild(optionsButton);
         creditsButton.GetParent().MoveChild(optionsButton, creditsButton.GetIndex());
         optionsButton.Pressed += ShowOptions;
-        foreach (Button button in new[] { _continueButton, _playButton, optionsButton, creditsButton, _quitButton })
+        foreach (Button button in new[] { _continueButton, _playButton, coopButton, optionsButton, creditsButton, _quitButton })
         {
             button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         }
@@ -90,6 +91,8 @@ public partial class MainMenu : Control
             }
         }
 
+        // De retour ici : un départ chez un ami abandonné en route ne doit pas resurgir plus tard.
+        Game.Instance.Net.NextVisit = null;
         if (Game.Instance.Net.Farewell is { } farewell)
         {
             GetNode<Label>("%Notice").Text = farewell;
@@ -125,10 +128,10 @@ public partial class MainMenu : Control
             GetTree().CreateTimer(quit["--quit=".Length..].ToFloat()).Timeout += () => Game.Instance.Quit();
         }
 
-        // « --coop » : ouvre la fenêtre de la partie à deux (captures d'écran).
+        // « --coop » : ouvre la fenêtre des amis à rejoindre (captures d'écran).
         if (OS.GetCmdlineUserArgs().Contains("--coop"))
         {
-            ShowCoop();
+            ShowFriends();
         }
     }
 
@@ -185,7 +188,7 @@ public partial class MainMenu : Control
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (!inputEvent.IsActionPressed(InputActions.Cancel) || (_options is null && _slots is null))
+        if (!inputEvent.IsActionPressed(InputActions.Cancel) || (_options is null && _slots is null && _friendsLayer is null))
         {
             return;
         }
@@ -195,99 +198,51 @@ public partial class MainMenu : Control
         {
             _options.Back();
         }
+        else if (_friendsLayer is not null)
+        {
+            CloseFriends();
+        }
         else
         {
             _slots!.Close();
         }
     }
 
-    /// <summary>Fenêtre de la partie à deux : héberger, ou rejoindre l'adresse d'un ami.</summary>
-    private void ShowCoop()
+    /// <summary>Les amis dont la porte est ouverte, et l'adresse IP.</summary>
+    private void ShowFriends()
     {
-        Game.Instance.Audio.PlayUi(UiSound.Confirm);
-        var shade = new ColorRect { Color = new Color(0.01f, 0.02f, 0.05f, 0.94f) };
-        shade.SetAnchorsPreset(LayoutPreset.FullRect);
-        AddChild(shade);
-
-        var panel = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(560, 0) };
+        Game.Instance.Audio.PlayUi(UiSound.Click);
+        _friendsLayer = new ColorRect { Color = new Color(0.01f, 0.02f, 0.05f, 0.94f) };
+        _friendsLayer.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(_friendsLayer);
         var center = new CenterContainer();
         center.SetAnchorsPreset(LayoutPreset.FullRect);
-        shade.AddChild(center);
-        center.AddChild(panel);
-        var box = new VBoxContainer();
-        box.AddThemeConstantOverride("separation", 14);
-        panel.AddChild(box);
-        WindowDressing.Dress(panel);
-        shade.AddChild(new MenuFocus(panel));
-
-        box.AddChild(new MenuBanner("banner_pause", "PARTIE À DEUX", 120f, 0.7f));
-        box.AddChild(new Label
-        {
-            Text = "Rejoindre un ami, c'est entrer dans son monde avec ton personnage : niveau, rang, équipement et sac. Ce que tu y gagnes te reste, et ton propre monde t'attend. Celui qui héberge doit ouvrir le port UDP " + Isekai.Simulation.Network.NetMessage.DefaultPort + " pour jouer par Internet.",
-            AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            ThemeTypeVariation = "MutedLabel",
-        });
-        var address = new LineEdit { Text = "127.0.0.1", PlaceholderText = "Adresse de ton ami (IP[:port])" };
-        box.AddChild(address);
-
-        var status = new Label { HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = "NoticeLabel" };
-        var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        row.AddThemeConstantOverride("separation", 12);
-        box.AddChild(row);
-        box.AddChild(status);
-
-        Button Add(string text, System.Action action)
-        {
-            var button = new Button { Text = text, CustomMinimumSize = new Vector2(160, 44) };
-            button.Pressed += action;
-            button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
-            row.AddChild(button);
-            return button;
-        }
-
-        Add("HÉBERGER", () =>
-        {
-            if (!Game.Instance.Net.Host(Isekai.Simulation.Network.NetMessage.DefaultPort))
-            {
-                status.Text = "Impossible d'ouvrir la partie (port occupé ?).";
-                return;
-            }
-
-            StartCoopGame();
-        });
-        Add("REJOINDRE", () =>
-        {
-            string[] parts = address.Text.Trim().Split(':');
-            int port = parts.Length > 1 && int.TryParse(parts[1], out int p) ? p : Isekai.Simulation.Network.NetMessage.DefaultPort;
-            if (parts[0].Length == 0 || !Game.Instance.Net.Join(parts[0], port))
-            {
-                status.Text = "Adresse invalide.";
-                return;
-            }
-
-            StartCoopGame();
-        });
-        Add("RETOUR", () =>
-        {
-            Game.Instance.Audio.PlayUi(UiSound.Cancel);
-            shade.QueueFree();
-            _playButton.GrabFocus();
-        }).GrabFocus();
+        _friendsLayer.AddChild(center);
+        var window = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(700, 0) };
+        center.AddChild(window);
+        var friends = new FriendsPanel(inviting: false);
+        window.AddChild(friends);
+        WindowDressing.Dress(window);
+        _friendsLayer.AddChild(new MenuFocus(window));
+        friends.Closed += CloseFriends;
+        friends.VisitChosen += visit => Game.Instance.Net.Invitation = visit;
     }
 
-    /// <summary>Lance la partie à deux avec le héros sauvegardé (ou un nouveau).</summary>
-    private void StartCoopGame()
+    private void CloseFriends()
     {
-        Game.Instance.Audio.PlayUi(UiSound.Confirm);
-        if (_latest is not { } last || !Game.Instance.Saves.ContinueGame(last.Slot))
-        {
-            // Un ami attend déjà : on crée son héros, l'histoire se lira en solo.
-            Game.Instance.Saves.StartNewGame(0);
-            Game.Instance.Flow.ChangeState(GameStateId.HeroCreation);
-            return;
-        }
+        _friendsLayer?.QueueFree();
+        _friendsLayer = null;
+        _playButton.GrabFocus();
+    }
 
-        Game.Instance.Flow.ChangeState(GameStateId.Exploration);
+    /// <summary>Un ami nous attend (invitation acceptée, ou choisi dans la liste) : avec quel personnage y aller ?</summary>
+    public override void _Process(double delta)
+    {
+        if (Game.Instance.Net.Invitation is { } visit && _slots is null)
+        {
+            CloseFriends();
+            ShowSlots(visit);
+        }
     }
 
     private void OnContinuePressed()
@@ -306,10 +261,23 @@ public partial class MainMenu : Control
     private void OnPlayPressed()
     {
         Game.Instance.Audio.PlayUi(UiSound.Click);
-        _slots = new SaveSlotsPanel();
-        _slots.GameChosen += () => Game.Instance.Flow.ChangeState(Game.Instance.Saves.PendingLoad is null ? GameStateId.Prologue : GameStateId.Exploration);
+        ShowSlots(null);
+    }
+
+    private void ShowSlots(Visit? visit)
+    {
+        _slots = new SaveSlotsPanel { Visit = visit };
+        _slots.GameChosen += () =>
+        {
+            Game.Instance.Net.Invitation = null;
+            Game.Instance.Net.NextVisit = visit;
+            // Un ami attend déjà : on crée son héros, l'histoire se lira en solo.
+            GameStateId beginning = visit is null ? GameStateId.Prologue : GameStateId.HeroCreation;
+            Game.Instance.Flow.ChangeState(Game.Instance.Saves.PendingLoad is null ? beginning : GameStateId.Exploration);
+        };
         _slots.Closed += () =>
         {
+            Game.Instance.Net.Invitation = null;
             _slots = null;
             _latest = Game.Instance.Saves.Latest;
             _continueButton.Visible = _latest is not null;
