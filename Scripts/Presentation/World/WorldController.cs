@@ -796,7 +796,7 @@ public partial class WorldController : Node3D
     private void OpenDeck()
     {
         StopWalking();
-        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, () => null, CanAddToDeck, readOnly: true, traitOf: id => TraitOf(id)?.ToTrait());
+        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, () => null, CanAddToDeck, readOnly: true, traitOf: id => TraitOf(id)?.ToTrait(), combos: ComboLines);
     }
 
     private void OpenCamp()
@@ -804,7 +804,7 @@ public partial class WorldController : Node3D
         PruneDeck();
         StopWalking();
         _heroView.FaceTowards(Grid.CellToWorld(_camp));
-        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, RestAtCamp, CanAddToDeck, traitOf: id => TraitOf(id)?.ToTrait());
+        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, RestAtCamp, CanAddToDeck, traitOf: id => TraitOf(id)?.ToTrait(), combos: ComboLines);
     }
 
     /// <summary>

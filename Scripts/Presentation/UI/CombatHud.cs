@@ -153,7 +153,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = true;
         _hand.GetParent<Control>().Visible = true;
         _combatActions.Visible = true;
-        SetControls(() => $"CLIC OU GLISSER : CARTE VERS SA CIBLE   ·   CLIC : CASE POUR MARCHER   ·   CLIC DROIT : ANNULER LA DERNIÈRE ACTION   ·   {InputActions.MoveKeys} : CAMÉRA   ·   {K(InputActions.EndTurn)} : VALIDER LE TOUR");
+        SetControls(() => $"CLIC OU GLISSER : CARTE VERS SA CIBLE   ·   CLIC : CASE POUR MARCHER   ·   CLIC DROIT : ANNULER LA DERNIÈRE ACTION   ·   {InputActions.MoveKeys} : CAMÉRA   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.EndTurn)} : VALIDER LE TOUR");
         _dpLabel.Visible = true;
     }
 
@@ -270,7 +270,7 @@ public partial class CombatHud : CanvasLayer
     }
 
     /// <summary>Petite image carrée recadrée (portrait, vignette de carte).</summary>
-    private static TextureRect Thumbnail(Texture2D texture, Vector2 size) => new()
+    internal static TextureRect Thumbnail(Texture2D texture, Vector2 size) => new()
     {
         Texture = texture,
         ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,

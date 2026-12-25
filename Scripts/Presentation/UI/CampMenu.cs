@@ -58,6 +58,12 @@ public partial class CampMenu : CanvasLayer
     /// <summary>Cuisiner, préparer des fioles… près du feu.</summary>
     public event Action? TradesRequested;
 
+    private ScrollContainer _comboPage = null!;
+    private VBoxContainer _comboBox = null!;
+    private Button _comboButton = null!;
+    private bool _showCombos;
+    private Func<IReadOnlyList<ComboLine>> _combos = Array.Empty<ComboLine>;
+
     public bool IsOpen => Visible;
 
     public override void _Ready()
@@ -99,6 +105,14 @@ public partial class CampMenu : CanvasLayer
         _grid.AddThemeConstantOverride("v_separation", 12);
         gridCenter.AddChild(_grid);
         box.AddChild(gridCenter);
+        // Les enchaînements prennent la place des cartes quand on les demande : les deux ensemble débordaient.
+        _comboPage = new ScrollContainer { CustomMinimumSize = new Vector2(0, 470), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false };
+        var comboCenter = new CenterContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        _comboBox = new VBoxContainer();
+        _comboBox.AddThemeConstantOverride("separation", 8);
+        comboCenter.AddChild(_comboBox);
+        _comboPage.AddChild(comboCenter);
+        box.AddChild(_comboPage);
 
         _evolutionBox = new VBoxContainer { Visible = false };
         _evolutionBox.AddThemeConstantOverride("separation", 10);
@@ -126,6 +140,15 @@ public partial class CampMenu : CanvasLayer
         _leaveButton.Pressed += Close;
         actions.AddChild(_restButton);
         actions.AddChild(_tradesButton);
+        _comboButton = new Button { CustomMinimumSize = new Vector2(240, 0) };
+        _comboButton.Pressed += () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            _showCombos = !_showCombos;
+            _evolutionBox.Visible = false;
+            Refresh();
+        };
+        actions.AddChild(_comboButton);
         actions.AddChild(_leaveButton);
         box.AddChild(actions);
         WindowDressing.Dress(window);
@@ -148,9 +171,12 @@ public partial class CampMenu : CanvasLayer
     /// <param name="rest">Action de repos (soigne le héros et récupère de la fatigue) ; renvoie un message éventuel (attaque nocturne).</param>
     /// <param name="canAdd">Motif du refus d'ajouter une carte au deck (équipement), ou <c>null</c>.</param>
     /// <param name="readOnly">Écran Deck : consultation seule, hors du feu de camp.</param>
+    /// <param name="combos">Enchaînements des armes portées (relus à chaque changement du deck).</param>
     /// <param name="traitOf">Trait gravé dans une carte (par identifiant).</param>
-    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Func<string?> rest, Func<string, string?>? canAdd = null, bool readOnly = false, Func<string, Simulation.Cards.CardTrait?>? traitOf = null)
+    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Func<string?> rest, Func<string, string?>? canAdd = null, bool readOnly = false, Func<string, Simulation.Cards.CardTrait?>? traitOf = null, Func<IReadOnlyList<ComboLine>>? combos = null)
     {
+        _combos = combos ?? Array.Empty<ComboLine>;
+        _showCombos = Array.IndexOf(OS.GetCmdlineUserArgs(), "--combos") >= 0;
         _traitOf = traitOf ?? (_ => null);
         _readOnly = readOnly;
         _title.Title = readOnly ? "DECK" : "FEU DE CAMP";
@@ -208,6 +234,13 @@ public partial class CampMenu : CanvasLayer
                 _grid.AddChild(BuildCardEntry(card));
             }
         }
+
+        IReadOnlyList<ComboLine> combos = _combos();
+        ComboList.Fill(_comboBox, combos, 700f);
+        _comboButton.Visible = combos.Count > 0;
+        _comboButton.Text = _showCombos ? "CARTES" : "ENCHAÎNEMENTS";
+        _comboPage.Visible = _showCombos && combos.Count > 0;
+        _grid.GetParent<Control>().Visible = !_comboPage.Visible;
     }
 
     private Control BuildCardEntry(CardResource card)

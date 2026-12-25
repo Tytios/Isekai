@@ -274,6 +274,7 @@ public partial class WorldController
         fight.Defense = Rules.ToDefenseTuning();
         fight.ComboData = combos.ToDictionary(c => c.ToDefinition());
         fight.ComboKnown = c => !c.Hidden || _progress.DiscoveredCombos.Contains(c.Id);
+        fight.ComboLines = ComboLines;
         fight.DiscoverCombo = c => c.Hidden && _progress.DiscoverCombo(c.Id);
         fight.AnimationSpeed = Rules.AnimationSpeed;
         fight.FastSpeed = Rules.FastSpeed;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Godot;
 using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.UI;
@@ -176,6 +177,22 @@ public partial class WorldController
         .Where(c => c.ToDefinition().IsUnlocked(_progress.CardLevel))
         .Distinct()
         .ToList();
+
+    /// <summary>Tous les enchaînements des armes en main, y compris ceux qui demandent encore quelque chose.</summary>
+    private IReadOnlyList<ComboLine> ComboLines()
+    {
+        var lines = new List<ComboLine>();
+        foreach (ComboResource combo in new[] { _loadout.MainHand, _loadout.OffHand }.OfType<WeaponDefinition>().Where(w => _weaponsById.ContainsKey(w.Id)).SelectMany(w => _weaponsById[w.Id].Combos).Distinct())
+        {
+            List<string> absent = combo.Sequence.Where(c => !_progress.Deck.Contains(c.Id)).Select(c => c.Name).Distinct().ToList();
+            string? missing = !combo.ToDefinition().IsUnlocked(_progress.CardLevel)
+                ? $"Se débloque avec « {combo.UnlockCard?.Name} » au niveau {System.Math.Max(1, combo.UnlockLevel)}."
+                : absent.Count > 0 ? $"Pas dans ton deck : {string.Join(", ", absent)}." : null;
+            lines.Add(new ComboLine(combo.Name, combo.Description, combo.Sequence.Select(c => (c.Name, (Texture2D?)c.Illustration)).ToList(), combo.Damage, combo.PerfectDamage, missing, combo.Hidden && !_progress.DiscoveredCombos.Contains(combo.Id)));
+        }
+
+        return lines;
+    }
 
     /// <summary>Accroche aux mains du héros les modèles de l'équipement porté.</summary>
     private void ShowHeldItems()

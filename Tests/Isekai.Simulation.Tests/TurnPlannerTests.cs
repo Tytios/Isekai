@@ -1,5 +1,6 @@
 using System.Linq;
 using Isekai.Simulation.Combat;
+using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
 using Xunit;
 
@@ -163,5 +164,60 @@ public class TurnPlannerTests
         Assert.True(planner.TryAddFlee());
         Assert.True(planner.TurnEnds);
         Assert.False(hero.IsFleeing);
+    }
+
+    [Fact]
+    public void Reordering_PlaysTheActionsInTheNewOrder()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero);
+        Combatant monster = TestCards.Monster(new HexCoord(1, 0));
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, monster);
+        var planner = new TurnPlanner(combat, hero);
+        planner.TryAddCard(TestCards.InHand(hero, TestCards.Strike), monster);
+        planner.TryAddCard(TestCards.InHand(hero, TestCards.Parry), null);
+        planner.TryAddMove(new HexCoord(0, 1));
+
+        Assert.Null(planner.Reorder(2, 0));
+
+        Assert.Equal(new HexCoord(0, 1), Assert.IsType<PlannedMove>(planner.Actions[0]).Destination);
+        Assert.Equal(TestCards.Strike, Assert.IsType<PlannedCard>(planner.Actions[1]).Card.Definition);
+        Assert.Equal(3, planner.Execute());
+        Assert.Equal(8, monster.Hp);
+    }
+
+    [Fact]
+    public void Reordering_IsRefused_WhenAnActionNoLongerHolds()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero);
+        Combatant monster = TestCards.Monster(new HexCoord(3, 0));
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, monster);
+        var planner = new TurnPlanner(combat, hero);
+        planner.TryAddMove(new HexCoord(2, 0));
+        planner.TryAddCard(TestCards.InHand(hero, TestCards.Strike), monster);
+
+        // Frapper avant d'avancer : l'ennemi est trop loin. La file reste intacte, et on sait pourquoi.
+        PlannedAction? blocked = planner.Reorder(0, 1);
+
+        Assert.Equal(TestCards.Strike, Assert.IsType<PlannedCard>(blocked).Card.Definition);
+        Assert.IsType<PlannedMove>(planner.Actions[0]);
+        Assert.IsType<PlannedCard>(planner.Actions[1]);
+        Assert.Equal(8, planner.Project(monster).Hp);
+    }
+
+    [Fact]
+    public void Reordering_CanCompleteACombo()
+    {
+        var combo = new ComboDefinition { Id = "riposte", Name = "Riposte", Sequence = new[] { "parry", "strike" }, Damage = 2, PerfectDamage = 4 };
+        var hero = new Combatant(1, "Héros", "hero", Team.Players, 1, 30, 10, HexCoord.Zero, new[] { TestCards.Strike, TestCards.Parry }, new SeededRandom(1)) { Combos = new[] { combo } };
+        Combatant monster = TestCards.Monster(new HexCoord(1, 0));
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, monster);
+        var planner = new TurnPlanner(combat, hero);
+        planner.TryAddCard(TestCards.InHand(hero, TestCards.Strike), monster);
+        planner.TryAddCard(TestCards.InHand(hero, TestCards.Parry), null);
+        Assert.DoesNotContain(planner.Actions, a => a is PlannedCard { Combo: not null });
+
+        Assert.Null(planner.Reorder(1, 0));
+
+        Assert.Equal(combo, Assert.IsType<PlannedCard>(planner.Actions[1]).Combo);
     }
 }

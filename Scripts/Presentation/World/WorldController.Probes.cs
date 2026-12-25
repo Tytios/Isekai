@@ -566,6 +566,64 @@ public partial class WorldController
         _probeByHand = false;
     }
 
+    /// <summary>La file se réordonne à la souris et au clavier, et le deck se relit en plein tour.</summary>
+    private async Task ProbeQueue(Combat.CombatController combat)
+    {
+        ulong patience = Time.GetTicksMsec() + 15000;
+        while ((!combat.IsComposing || _deathScreen.Visible) && Time.GetTicksMsec() < patience)
+        {
+            await Frames(1);
+        }
+
+        if (combat.ComposeTrial() is not { } trial || trial.Actions.Count < 2)
+        {
+            Probe(false, "pas assez d'actions dans la file pour en changer l'ordre");
+            return;
+        }
+
+        // La dernière action, saisie et lâchée devant la première. Un ordre impossible doit laisser la file telle quelle.
+        int last = trial.Actions.Count - 1;
+        // La main remonte au début du tour : on attend que les tuiles soient en place pour les viser.
+        await ToSignal(GetTree().CreateTimer(0.6), SceneTreeTimer.SignalName.Timeout);
+        Vector2 from = Hud.PlanTiles[last].GetGlobalRect().GetCenter();
+        Vector2 to = Hud.PlanTiles[0].GetGlobalRect().Position + new Vector2(4f, 20f);
+        Mouse(from, down: true);
+        for (int i = 1; i <= 6; i++)
+        {
+            Glide(from.Lerp(to, i / 6f), (to - from) / 6f);
+            await Frames(1);
+        }
+
+        Mouse(to, down: false);
+        await Frames(2);
+        bool dragged = trial.Reorder(last, 0) is null;
+        Probe(SameQueue(), $"glisser une action {(dragged ? "ne change pas" : "abîme")} la file ({string.Join(" › ", combat.Queued.Select(Label))} au lieu de {string.Join(" › ", trial.Actions.Select(Label))})");
+
+        // Maj + 2 : la deuxième passe devant.
+        GetViewport().PushInput(new InputEventKey { PhysicalKeycode = Key.Key2, Keycode = Key.Key2, ShiftPressed = true, Pressed = true });
+        await Frames(2);
+        bool swapped = trial.Reorder(1, 0) is null;
+        Probe(SameQueue(), "Maj + 2 ne fait pas passer la deuxième action devant");
+        Probe(dragged || swapped, "aucun changement d'ordre n'était possible : rien n'est prouvé");
+
+        combat.OpenDeck();
+        await Frames(2);
+        Probe(combat.DeckOpen && ComboLines().Count > 0, "le deck ne s'ouvre pas en combat, ou sans enchaînement");
+        GetViewport().PushInput(new InputEventAction { Action = InputActions.Cancel, Pressed = true });
+        await Frames(2);
+        Probe(!combat.DeckOpen && combat.Queued.Count == trial.Actions.Count, "Échap ne referme pas que le deck");
+
+        bool SameQueue() => combat.Queued.Select(Label).SequenceEqual(trial.Actions.Select(Label));
+        static string Label(PlannedAction action) => action switch
+        {
+            PlannedMove move => move.Destination.ToString(),
+            PlannedCard card => card.Card.Definition.Id,
+            _ => "fuite",
+        };
+        void Mouse(Vector2 at, bool down) => GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = down, Position = at, GlobalPosition = at, ButtonMask = down ? MouseButtonMask.Left : 0 }, inLocalCoords: true);
+        void Glide(Vector2 at, Vector2 step) => GetViewport().PushInput(new InputEventMouseMotion { Position = at, GlobalPosition = at, Relative = step, ButtonMask = MouseButtonMask.Left }, inLocalCoords: true);
+    }
+
     /// <summary>Un groupe attend de l'aide face à une bête ; le héros se tient à cette distance (m) d'eux.</summary>
     private PendingFight? StageFight(float distance)
     {
@@ -636,6 +694,7 @@ public partial class WorldController
         Probe(XpShares(combat.Session, hero) == members + 1, $"{XpShares(combat.Session, hero)} parts pour {members} compagnon(s)");
         combat.SkipPreparation();
         await Frames(2);
+        await ProbeQueue(combat);
         int bond = _living?.Companies.All.FirstOrDefault(c => c.Name == name)?.Reputation ?? 0;
         foreach (Combatant foe in combat.Session.Combatants.Where(c => c.Team == Team.Monsters).ToList())
         {

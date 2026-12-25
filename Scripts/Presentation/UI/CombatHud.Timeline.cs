@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Isekai.Core;
 
@@ -31,10 +32,83 @@ public partial class CombatHud
     /// <summary>Clic sur une action de la file : le joueur veut la retirer.</summary>
     public event Action<int>? PlanSlotPressed;
 
+    /// <summary>Une action glissée à une autre place de la file : ancien rang, nouveau rang.</summary>
+    public event Action<int, int>? PlanSlotMoved;
+
+    private readonly List<Button> _planTiles = new();
+    private ColorRect _planMark = null!;
+    private int _draggedSlot = -1;
+
+    /// <summary>Tuiles de la file, dans l'ordre (sondes).</summary>
+    public IReadOnlyList<Control> PlanTiles => _planTiles;
+
+    public override void _Notification(int what)
+    {
+        // Lâché, où que ce soit : la file redevient transparente aux clics vers le terrain.
+        if (what == Node.NotificationDragEnd && _draggedSlot >= 0)
+        {
+            _draggedSlot = -1;
+            _planMark.Visible = false;
+            _planBar.MouseFilter = Control.MouseFilterEnum.Ignore;
+        }
+    }
+
+    /// <summary>On saisit une tuile : elle suit la souris, et toute la file peut la recevoir.</summary>
+    private Variant GrabSlot(Button tile, PlanSlot slot, int index)
+    {
+        if (_planTiles.Count < 2)
+        {
+            return default;
+        }
+
+        _draggedSlot = index;
+        _planBar.MouseFilter = Control.MouseFilterEnum.Stop;
+        var preview = new Label { Text = slot.Title, ThemeTypeVariation = "NoticeLabel" };
+        AddOutline(preview, 6);
+        tile.SetDragPreview(preview);
+        tile.Modulate = new Color(1f, 1f, 1f, 0.35f);
+        PlaySound(UiSound.Hover);
+        return index;
+    }
+
+    /// <summary>Le rang qu'aurait l'action si on la lâchait ici, avec un trait doré à cet endroit.</summary>
+    private bool ShowDropSpot(Control under, Vector2 at)
+    {
+        if (_draggedSlot < 0 || _draggedSlot >= _planTiles.Count)
+        {
+            return false;
+        }
+
+        int spot = DropRank(under, at);
+        List<Button> others = _planTiles.Where((_, i) => i != _draggedSlot).ToList();
+        float x = spot < others.Count ? others[spot].GlobalPosition.X - 9f : others[^1].GetGlobalRect().End.X + 5f;
+        _planMark.Visible = true;
+        _planMark.GlobalPosition = new Vector2(x, others[0].GlobalPosition.Y - 4f);
+        _planMark.Size = new Vector2(4f, others[0].Size.Y + 8f);
+        return true;
+    }
+
+    private int DropRank(Control under, Vector2 at)
+    {
+        float x = (under.GetGlobalTransform() * at).X;
+        return _planTiles.Where((tile, i) => i != _draggedSlot && tile.GetGlobalRect().GetCenter().X < x).Count();
+    }
+
+    private void DropSlot(int from, Control under, Vector2 at)
+    {
+        int to = DropRank(under, at);
+        if (from != to)
+        {
+            PlanSlotMoved?.Invoke(from, to);
+        }
+    }
+
     /// <summary>Affiche la file d'actions (vide : la barre affiche juste l'invitation à composer).</summary>
     public void SetPlan(IReadOnlyList<PlanSlot> slots, int pointsLeft, bool visible)
     {
         _planBar.Visible = visible;
+        _planTiles.Clear();
+        _planMark.Visible = false;
         foreach (Node child in _planBar.GetChildren())
         {
             _planBar.RemoveChild(child);
@@ -58,7 +132,9 @@ public partial class CombatHud
                 _planBar.AddChild(arrow);
             }
 
-            _planBar.AddChild(MakePlanSlot(slots[i], i));
+            Button tile = MakePlanSlot(slots[i], i);
+            _planTiles.Add(tile);
+            _planBar.AddChild(tile);
         }
 
         var points = new Label { Text = $"   {pointsLeft} PD RESTANTS", SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
@@ -90,7 +166,7 @@ public partial class CombatHud
         {
             FocusMode = Control.FocusModeEnum.None,
             CustomMinimumSize = new Vector2(112, 54),
-            TooltipText = "Clic : retirer cette action (et celles qui en dépendent).",
+            TooltipText = $"Clic : retirer cette action (et celles qui en dépendent).\nGlisser, ou Maj + {index + 1} : changer l'ordre.",
             MouseDefaultCursorShape = Control.CursorShape.PointingHand,
         };
         // Carte qui termine un enchaînement (§7.11) : cadre doré épais et nom du coup offert.
@@ -138,6 +214,11 @@ public partial class CombatHud
             PlaySound(UiSound.Cancel);
             PlanSlotPressed?.Invoke(index);
         };
+
+        button.SetDragForwarding(
+            Callable.From((Vector2 _) => GrabSlot(button, slot, index)),
+            Callable.From((Vector2 at, Variant _) => ShowDropSpot(button, at)),
+            Callable.From((Vector2 at, Variant from) => DropSlot(from.AsInt32(), button, at)));
 
         // Apparition : la tuile arrive par le haut, comme posée dans la file.
         button.Modulate = new Color(1, 1, 1, 0);
@@ -237,6 +318,12 @@ public partial class CombatHud
     {
         _planBar = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false, Alignment = BoxContainer.AlignmentMode.Center, CustomMinimumSize = new Vector2(0, 54) };
         _planBar.AddThemeConstantOverride("separation", 6);
+        _planBar.SetDragForwarding(
+            Callable.From((Vector2 _) => default(Variant)),
+            Callable.From((Vector2 at, Variant _) => ShowDropSpot(_planBar, at)),
+            Callable.From((Vector2 at, Variant from) => DropSlot(from.AsInt32(), _planBar, at)));
+        _planMark = new ColorRect { Color = GoldFlash, Visible = false, TopLevel = true, ZIndex = 5, MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddChild(_planMark);
         return _planBar;
     }
 

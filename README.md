@@ -49,6 +49,7 @@ Ou à la main :
 | `--no-prep` | Développement : saute la préparation des combats (captures de la main) |
 | `--place=lieu` | Développement : impose le terrain des combats (`Plain`, `Forest`, `Rocks`, `Hill`, `Shore`, `Road`, `Ruins`, `Cave`, `Vault`) |
 | `--demo-ground` | Développement : feu, glace et toiles autour des ennemis au premier tour, pour contrôler leur dessin |
+| `--fight-deck` | Développement (avec `--fight`) : ouvre le deck dès le premier tour ; `--combos` (avec `--deck`) montre les enchaînements |
 | `--demo-plan` | Développement : compose un tour type en combat (s'approcher, frapper) pour vérifier la file et le fantôme ; `--demo-plan=play` le valide aussi à chaque tour |
 | `--card-xp=50` | Développement : donne cette XP à chaque carte (tester niveaux et évolutions) |
 | `--stamina=25` | Développement : fixe l'endurance du héros (tester les paliers de fatigue) |

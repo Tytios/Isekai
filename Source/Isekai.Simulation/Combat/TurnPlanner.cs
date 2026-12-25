@@ -107,6 +107,45 @@ public sealed class TurnPlanner
         Rebuild();
     }
 
+    /// <summary>
+    /// Change l'ordre : l'action <paramref name="from"/> passe à la place <paramref name="to"/>. Tout ou rien : si une
+    /// action ne peut plus se jouer dans cet ordre, la file reste comme elle était et on dit laquelle.
+    /// </summary>
+    /// <returns>L'action qui empêche ce nouvel ordre, ou <c>null</c> si tout tient.</returns>
+    public PlannedAction? Reorder(int from, int to)
+    {
+        if (_next >= 0 || from == to || from < 0 || to < 0 || from >= _actions.Count || to >= _actions.Count)
+        {
+            return null;
+        }
+
+        List<PlannedAction> before = _actions.ToList();
+        PlannedAction moved = _actions[from];
+        _actions.RemoveAt(from);
+        _actions.Insert(to, moved);
+        List<PlannedAction> wanted = _actions.ToList();
+        Rebuild();
+        if (_actions.Count == wanted.Count)
+        {
+            return null;
+        }
+
+        // Rejouer la file laisse tomber ce qui ne tient plus : la première absente est la coupable.
+        PlannedAction blocked = wanted.Where((action, i) => i >= _actions.Count || !IsSame(action, _actions[i])).First();
+        _actions.Clear();
+        _actions.AddRange(before);
+        Rebuild();
+        return blocked;
+    }
+
+    private static bool IsSame(PlannedAction a, PlannedAction b) => (a, b) switch
+    {
+        (PlannedMove x, PlannedMove y) => x.Destination == y.Destination,
+        (PlannedCard x, PlannedCard y) => x.Card == y.Card,
+        (PlannedFlee, PlannedFlee) => true,
+        _ => false,
+    };
+
     public void RemoveLast() => RemoveAt(_actions.Count - 1);
 
     public void Clear()

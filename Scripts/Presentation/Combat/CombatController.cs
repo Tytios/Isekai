@@ -211,6 +211,7 @@ public partial class CombatController : Node
         _hud.FleePressed += OnFleePressed;
         _hud.OrderPressed += OnOrderPressed;
         _hud.PlanSlotPressed += OnPlanSlotPressed;
+        _hud.PlanSlotMoved += OnPlanSlotMoved;
         _hud.SetEndTurnText("VALIDER LE TOUR");
         CreateGhost();
         _hud.ShowCombat();
@@ -331,6 +332,13 @@ public partial class CombatController : Node
         if (!_preparing && _plan is { } plan && key.PhysicalKeycode is >= Key.Key1 and <= Key.Key9)
         {
             int index = (int)(key.PhysicalKeycode - Key.Key1);
+            if (key.ShiftPressed)
+            {
+                // Maj + numéro : cette action de la file passe un cran plus tôt.
+                OnPlanSlotMoved(index, index - 1);
+                return true;
+            }
+
             IReadOnlyList<CardInstance> hand = plan.Ghost.Cards.Hand.Concat(plan.Ghost.Cards.Belt).ToList();
             if (index < hand.Count && View.CanPlay(plan.Ghost, hand[index]))
             {
@@ -345,6 +353,12 @@ public partial class CombatController : Node
                 Game.Instance.Audio.PlayUi(UiSound.Error);
             }
 
+            return true;
+        }
+
+        if (inputEvent.IsActionPressed(InputActions.Deck))
+        {
+            OpenDeck();
             return true;
         }
 
@@ -694,6 +708,7 @@ public partial class CombatController : Node
 
         _pumping = true;
         _awaitingPlayer = false;
+        ShutDeck();
         _grid.SetHintOverlay(Array.Empty<(HexCoord, Color)>());
         if (_ghost is not null)
         {
@@ -854,6 +869,11 @@ public partial class CombatController : Node
 
         RefreshPlan();
         RefreshOther();
+        // « --fight-deck » (développement, captures) : le deck s'ouvre dès le premier tour.
+        if (System.Array.IndexOf(args, "--fight-deck") >= 0)
+        {
+            OpenDeck();
+        }
     }
 
     /// <summary>
@@ -1254,7 +1274,7 @@ public partial class CombatController : Node
                 ? $"Tour composé.   {InputActions.KeyOf(InputActions.EndTurn)} ou VALIDER : jouer la file.   (clic droit : retirer la dernière action)"
                 : _plan.IsEmpty
                     ? $"Compose ton tour : cartes (1 à 9) et déplacements s'ajoutent à la file.   {InputActions.KeyOf(InputActions.EndTurn)} : valider."
-                    : $"Ajoute d'autres actions, ou {InputActions.KeyOf(InputActions.EndTurn)} pour valider.   (clic droit : retirer la dernière)";
+                    : $"Ajoute d'autres actions, ou {InputActions.KeyOf(InputActions.EndTurn)} pour valider.   (glisse une action pour changer l'ordre ; clic droit : retirer la dernière)";
 
             if (_hovered is { } cell && cell != ghost.Position)
             {
@@ -1279,7 +1299,7 @@ public partial class CombatController : Node
             }
         }
 
-        _hud.SetHint(_otherText + hint + _clash);
+        _hud.SetHint(_otherText + HintOr(hint) + _clash);
         _grid.SetHintOverlay(hints);
         _grid.SetHighlight(_hovered);
     }
@@ -1568,6 +1588,7 @@ public partial class CombatController : Node
         _hud.OrderPressed -= OnOrderPressed;
         ForgetTerrain();
         _hud.PlanSlotPressed -= OnPlanSlotPressed;
+        _hud.PlanSlotMoved -= OnPlanSlotMoved;
         _hud.LowerHand(false);
         _ghost?.QueueFree();
         _ghost = null;
