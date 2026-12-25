@@ -7,7 +7,6 @@
 | | Quoi | Depuis |
 |---|---|---|
 | ⏸️ | **Cinématique** : images à refaire avec toi, gravures arrêtées (textes courts écrits) | 25/12 |
-| ⏸️ | **Envoi sur GitHub** : ton accord | 25/12 |
 | ⏸️ | **trismega** : reconnexion, licence des images à confirmer | 24/12 |
 | 🔴 | Donjons : quêtes de guilde, descente à deux | 25/12 |
 | 🔴 | Graver ses cartes avec les noyaux (à décider) | 25/12 |
