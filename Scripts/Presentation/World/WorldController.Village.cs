@@ -67,10 +67,6 @@ public partial class WorldController : IVillageHost
 
     double IVillageHost.Hour => Isekai.Simulation.Town.DayClock.Hour(PlaySeconds);
 
-    IReadOnlyList<(string Id, string Name, string Role, string Activity, bool Present)> IVillageHost.Villagers => VillagerList();
-
-    string IVillageHost.Talk(string villagerId) => Talk(villagerId);
-
     IReadOnlyList<(TrainingResource Data, bool Learned, bool RankOk)> IVillageHost.Trainings => TrainingList();
 
     string? IVillageHost.Learn(string trainingId) => Learn(trainingId);
@@ -178,6 +174,7 @@ public partial class WorldController : IVillageHost
         AddChild(_villageMenu);
         _villageMenu.Closed += () =>
         {
+            Store.Settle();
             RefreshExplorationHud();
             SaveNow();
         };
@@ -280,11 +277,6 @@ public partial class WorldController : IVillageHost
     {
         _enteringVillage = true;
         WalkTo(Hamlet!.GatePosition, EnterHamlet);
-    }
-
-    private void OpenVillage()
-    {
-        _villageMenu.Open(this);
     }
 
     // ───────────────────────────── Quêtes ─────────────────────────────

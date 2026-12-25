@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GatherNodeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/fallen_logs.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/hache.glb" id="tool"]
+
+[resource]
+script = ExtResource("script")
+Id = "heartwood"
+Prompt = "fendre une vieille souche"
+UnknownPrompt = "ramasser du bois"
+Profession = 0
+MinLevel = 3
+ItemId = "heartwood"
+UnknownItemId = "wood_log"
+Min = 1
+Max = 2
+Xp = 9
+Feature = 1
+Rarity = 22
+RegrowSeconds = 1800
+Model = ExtResource("model")
+Scale = 1.15
+Sound = 31
+Tool = ExtResource("tool")

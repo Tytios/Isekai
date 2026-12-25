@@ -21,7 +21,8 @@ public partial class ItemSlot : Button
     /// <param name="selected">Case choisie.</param>
     /// <param name="emptyText">Nom de l'emplacement, écrit quand la case est vide.</param>
     /// <param name="size">Côté.</param>
-    public ItemSlot(Texture2D? icon, string hint, string corner = "", bool selected = false, string emptyText = "", float size = 76f)
+    /// <param name="badge">Marque en haut à gauche (demandé par une quête).</param>
+    public ItemSlot(Texture2D? icon, string hint, string corner = "", bool selected = false, string emptyText = "", float size = 76f, string badge = "")
     {
         ThemeTypeVariation = "SlotButton";
         CustomMinimumSize = new Vector2(size, size);
@@ -52,6 +53,16 @@ public partial class ItemSlot : Button
             label.AddThemeConstantOverride("outline_size", 8);
             label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 5);
             AddChild(label);
+        }
+
+        if (badge.Length > 0)
+        {
+            var mark = new Label { Text = badge, MouseFilter = MouseFilterEnum.Ignore };
+            mark.AddThemeFontSizeOverride("font_size", 26);
+            mark.Tint(Inks.Gold).AddThemeColorOverride("font_outline_color", Inks.Outline);
+            mark.AddThemeConstantOverride("outline_size", 10);
+            mark.SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft, LayoutPresetMode.Minsize, 6);
+            AddChild(mark);
         }
 
         MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
@@ -129,6 +140,17 @@ public static class ItemText
         Simulation.Town.Profession.Butcher => "BOUCHER",
         Simulation.Town.Profession.Cook => "CUISINIER",
         _ => "TANNEUR",
+    };
+
+    /// <summary>Titre dans un métier.</summary>
+    public static string Rank(CraftRank rank) => rank switch
+    {
+        CraftRank.Curious => "CURIEUX",
+        CraftRank.Novice => "NOVICE",
+        CraftRank.Apprentice => "APPRENTI",
+        CraftRank.Journeyman => "COMPAGNON",
+        CraftRank.Artisan => "ARTISAN",
+        _ => "MAÎTRE",
     };
 
     public static Label Muted(string text, float width = 0f) => new()

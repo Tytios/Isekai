@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/banded_vest.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "banded_vest"
+Name = "Broigne de fer"
+Description = "Des bandes de fer sur du cuir. On t’entend arriver ; tant mieux, tu n’auras pas à frapper à la porte."
+Icon = ExtResource("art")
+Weight = 8.0
+Price = 140
+Gear = 4
+DailyStock = 1
+MaxHp = 9
+Armor = 2

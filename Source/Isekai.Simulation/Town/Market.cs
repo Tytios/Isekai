@@ -91,8 +91,15 @@ public sealed class Market
     /// Ce que le marchand paie pour <paramref name="count"/> exemplaires. Chacun est payé au prix qu'il aura une
     /// fois sur l'étal, et fait baisser celui du suivant : racheter ce qu'on vient de vendre coûte toujours plus.
     /// </summary>
-    public int SaleValue(string itemId, int basePrice, int count)
-        => Enumerable.Range(0, Math.Max(0, count)).Sum(i => PriceAt(itemId, basePrice, _surplus.GetValueOrDefault(itemId) + i + 1));
+    /// <param name="itemId">Objet vendu.</param>
+    /// <param name="basePrice">Sa valeur.</param>
+    /// <param name="count">Quantité.</param>
+    /// <param name="bonus">
+    /// Ce qu'un spécialiste paie en plus (<see cref="Trader.ExpertBonus"/>), arrondi en dessous pour chaque
+    /// exemplaire : sur la petite monnaie, il n'y a rien à gagner à faire l'aller-retour.
+    /// </param>
+    public int SaleValue(string itemId, int basePrice, int count, double bonus = 1.0)
+        => Enumerable.Range(0, Math.Max(0, count)).Sum(i => (int)Math.Floor((PriceAt(itemId, basePrice, _surplus.GetValueOrDefault(itemId) + i + 1) * bonus) + 1e-9));
 
     /// <summary>Prix courant (au moins 1 si le prix de base est positif).</summary>
     public int Price(string itemId, int basePrice) => PriceAt(itemId, basePrice, _surplus.GetValueOrDefault(itemId));

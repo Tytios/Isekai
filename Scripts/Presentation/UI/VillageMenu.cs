@@ -48,11 +48,8 @@ public interface IVillageHost : ICraftHost
     /// <summary>Heure du monde (0 à 24).</summary>
     double Hour { get; }
 
-    /// <summary>Habitants : identifiant, nom, rôle, activité, présent (pas chez lui).</summary>
-    IReadOnlyList<(string Id, string Name, string Role, string Activity, bool Present)> Villagers { get; }
-
-    /// <summary>Parler à un habitant : sa réplique.</summary>
-    string Talk(string villagerId);
+    /// <summary>Tous ceux qui vendent quelque chose dans ce village.</summary>
+    IReadOnlyList<Trader> Traders { get; }
 
     /// <summary>Entraînements : données, déjà suivi, rang suffisant.</summary>
     IReadOnlyList<(TrainingResource Data, bool Learned, bool RankOk)> Trainings { get; }
@@ -83,9 +80,9 @@ public interface IVillageHost : ICraftHost
 }
 
 /// <summary>
-/// Fenêtre du village (notes de conception §10) : l'auberge (repos complet, payant), le marchand
-/// (son étal et le sac, en icônes), l'atelier (métiers) et la guilde d'aventuriers (quêtes en cours, rang ; on les prend au tableau du hall). Construite en code,
-/// aux couleurs de la charte, comme le feu de camp.
+/// Un service du village, rendu par quelqu'un (notes de conception §10) : le registre de la guilde, un marchand et ses
+/// marchandises à lui, l'aubergiste, un entraînement, l'atelier. On n'y passe pas de l'un à l'autre : on va voir la
+/// personne suivante. Construite en code, aux couleurs de la charte.
 /// </summary>
 /// <remarks>
 /// Comme <see cref="CampMenu"/>, la fenêtre ne garde aucun état : elle relit l'hôte et se
@@ -93,14 +90,14 @@ public interface IVillageHost : ICraftHost
 /// </remarks>
 public partial class VillageMenu : CanvasLayer
 {
+    /// <summary>Les services ; leurs numéros sont ceux des données (<see cref="VillagerResource.ServiceTab"/>).</summary>
     private enum Tab
     {
-        Guild,
-        Merchant,
-        Inn,
-        People,
-        Training,
-        Workshop,
+        Guild = 0,
+        Merchant = 1,
+        Inn = 2,
+        Training = 4,
+        Workshop = 5,
     }
 
     private static readonly Color GoldColor = Inks.Gold;
@@ -115,10 +112,17 @@ public partial class VillageMenu : CanvasLayer
     private Label _message = null!;
     private VBoxContainer _content = null!;
     private VBoxContainer _footer = null!;
-    private readonly Dictionary<Tab, Button> _tabButtons = new();
+    /// <summary>Qui l'on a en face (<c>null</c> : personne, on est à l'atelier ou devant le mannequin).</summary>
+    private VillagerResource? _person;
 
     /// <summary>Objet choisi chez le marchand : « buy:id », « sell:id » ou « weapon:id ».</summary>
     private string _traded = string.Empty;
+
+    /// <summary>Objet sous la souris : son détail passe devant celui de l'objet choisi.</summary>
+    private string? _hovered;
+
+    private ScrollContainer? _stall;
+    private ScrollContainer? _bag;
 
     /// <summary>Le joueur quitte le village.</summary>
     public event Action? Closed;
@@ -152,28 +156,8 @@ public partial class VillageMenu : CanvasLayer
         _coins = new PurseView();
         box.AddChild(_coins);
 
-        var tabs = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        tabs.AddThemeConstantOverride("separation", 10);
-        var group = new ButtonGroup();
-        foreach ((Tab tab, string text) in new[] { (Tab.Guild, "GUILDE"), (Tab.Merchant, "MARCHAND"), (Tab.Inn, "AUBERGE"), (Tab.People, "HABITANTS"), (Tab.Training, "ENTRAÎNEMENT"), (Tab.Workshop, "ATELIER") })
-        {
-            var button = new Button { Text = text, ToggleMode = true, ButtonGroup = group, CustomMinimumSize = new Vector2(172, 0) };
-            button.Pressed += () =>
-            {
-                Game.Instance.Audio.PlayUi(UiSound.Click);
-                _tab = tab;
-                _message.Text = string.Empty;
-                Refresh();
-            };
-            button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
-            _tabButtons[tab] = button;
-            tabs.AddChild(button);
-        }
-
-        box.AddChild(tabs);
-
         var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
-        _content = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        _content = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         _content.AddThemeConstantOverride("separation", 10);
         scroll.AddChild(_content);
         box.AddChild(scroll);
@@ -201,13 +185,17 @@ public partial class VillageMenu : CanvasLayer
     }
 
     /// <param name="host">Le contrôleur du monde.</param>
-    /// <param name="tab">Onglet à montrer (0 guilde, 1 marchand, 2 auberge, 3 habitants, 4 entraînement, 5 atelier) ; sinon le dernier ouvert.</param>
-    public void Open(IVillageHost host, int? tab = null)
+    /// <param name="tab">Service (0 guilde, 1 marchand, 2 auberge, 4 entraînement, 5 atelier).</param>
+    /// <param name="person">Qui le rend.</param>
+    public void Open(IVillageHost host, int tab, VillagerResource? person = null)
     {
         _host = host;
-        _tab = tab is { } index ? (Tab)Math.Clamp(index, 0, 5) : _tab;
+        _tab = Enum.IsDefined((Tab)tab) ? (Tab)tab : Tab.Guild;
+        _person = person;
+        _traded = string.Empty;
+        _hovered = null;
+        _stall = _bag = null;
         _message.Text = string.Empty;
-        _tabButtons[_tab].ButtonPressed = true;
         Visible = true;
         Game.Instance.Audio.PlayUi(UiSound.Notice);
         Refresh();
@@ -243,16 +231,18 @@ public partial class VillageMenu : CanvasLayer
         Guild guild = _host.Guild;
         (int hp, int maxHp) = _host.Health;
         string next = guild.NextRankPoints is { } points ? $"{guild.RankPoints} / {points} pts" : $"{guild.RankPoints} pts";
-        _title.Title = _host.Village.Name;
+        _title.Title = _person is { } who ? $"{who.Name} · {who.Role}" : _tab switch { Tab.Workshop => "L'atelier", Tab.Training => "L'entraînement", _ => _host.Village.Name };
         _title.Show(_tab switch { Tab.Merchant => "banner_trade", Tab.Training => "banner_training", Tab.Workshop => "banner_craft", _ => "banner_village" }, 0.55f);
         _coins.Copper = _host.Purse.Copper;
+        // Devant un étal, seule la bourse compte : la place va aux marchandises.
+        _summary.Visible = _tab != Tab.Merchant;
         _summary.Text = $"RANG {guild.Rank} ({next})  ·  PV {hp} / {maxHp}  ·  ENDURANCE {_host.Stamina.Current} / {_host.Stamina.Max}  ·  {Isekai.Simulation.Town.DayClock.Format(_host.Hour)}";
 
+        // La liste reste où elle était : on achète trois choses de suite sans la redérouler.
+        int stall = _stall?.ScrollVertical ?? 0, bag = _bag?.ScrollVertical ?? 0;
+        _stall = _bag = null;
         ItemText.Clear(_footer);
-        foreach (Node child in _content.GetChildren())
-        {
-            child.QueueFree();
-        }
+        ItemText.Clear(_content);
 
         switch (_tab)
         {
@@ -261,9 +251,6 @@ public partial class VillageMenu : CanvasLayer
                 break;
             case Tab.Merchant:
                 BuildMerchant();
-                break;
-            case Tab.People:
-                BuildPeople();
                 break;
             case Tab.Training:
                 BuildTraining();
@@ -274,6 +261,18 @@ public partial class VillageMenu : CanvasLayer
             default:
                 BuildInn();
                 break;
+        }
+
+        if (_stall is { } left && _bag is { } right)
+        {
+            Callable.From(() =>
+            {
+                if (IsInstanceValid(left) && IsInstanceValid(right))
+                {
+                    left.ScrollVertical = stall;
+                    right.ScrollVertical = bag;
+                }
+            }).CallDeferred();
         }
     }
 
@@ -351,105 +350,231 @@ public partial class VillageMenu : CanvasLayer
 
     // ───────────────────────────── Marchand ─────────────────────────────
 
+    private const int SlotColumns = 6;
+    private const int BulkCount = 5;
+
+    /// <summary>Le marchand d'en face. Sans personne (captures) : un bazar qui vend tout.</summary>
+    private Trader Keeper => _person is { IsTrader: true } person ? person.ToTrader() : new Trader(string.Empty, Array.Empty<string>(), true, Array.Empty<string>());
+
     /// <summary>
-    /// L'étal à gauche, le sac à droite, en icônes : on choisit un objet, son détail et son prix
-    /// s'affichent dessous. Ce qu'on vend rejoint l'étal, et peut se racheter.
+    /// Ses marchandises à gauche, le sac à droite. À la souris, tout se fait d'un clic : gauche sur l'étal pour
+    /// acheter, Alt + gauche (ou droit) dans le sac pour vendre, Maj pour plusieurs. Au clavier, on choisit une case
+    /// puis un bouton. Le survol montre le détail et le prix, et le dernier échange peut se reprendre.
     /// </summary>
     private void BuildMerchant()
     {
-        var columns = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        columns.AddThemeConstantOverride("separation", 30);
+        var columns = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        columns.AddThemeConstantOverride("separation", 26);
         _content.AddChild(columns);
 
+        Trader keeper = Keeper;
+        IReadOnlyList<Trader> town = _host.Traders;
         IEnumerable<ItemSlot> weapons = _host.Weapons.Values
-            .Where(w => w.BuyPrice > 0 && !_host.OwnsWeapon(w.Id) && _host.Market.Stock($"w:{w.Id}") > 0)
+            .Where(w => w.BuyPrice > 0 && !_host.OwnsWeapon(w.Id) && _host.Market.Stock($"w:{w.Id}") > 0 && keeper.Carries($"w:{w.Id}", town))
             .OrderBy(w => w.BuyPrice)
-            .Select(w => TradeSlot($"weapon:{w.Id}", w.Icon, w.Name, Coins.Short(WeaponPrice(w)), WeaponPrice(w) <= _host.Purse.Copper));
+            .Select(w => TradeSlot($"weapon:{w.Id}", w.Icon, Coins.Short(WeaponPrice(w)), WeaponPrice(w) <= _host.Purse.Copper));
         IEnumerable<ItemSlot> stall = _host.Store.Items.Items
-            .Where(kv => _host.Items.ContainsKey(kv.Key))
+            .Where(kv => _host.Items.ContainsKey(kv.Key) && keeper.Carries(kv.Key, town))
             .OrderBy(kv => _host.Items[kv.Key].Gear == GearKind.None ? 0 : 1)
             .ThenBy(kv => BuyPrice(_host.Items[kv.Key]))
-            .Select(kv => TradeSlot($"buy:{kv.Key}", _host.Items[kv.Key].Icon, $"{_host.Items[kv.Key].Name} ×{kv.Value}", Coins.Short(BuyPrice(_host.Items[kv.Key])), BuyPrice(_host.Items[kv.Key]) <= _host.Purse.Copper));
-        columns.AddChild(TradeColumn("L'ÉTAL  ·  c CUIVRE, a ARGENT, o OR", weapons.Concat(stall)));
+            .Select(kv => TradeSlot($"buy:{kv.Key}", _host.Items[kv.Key].Icon, Coins.Short(BuyPrice(_host.Items[kv.Key])), BuyPrice(_host.Items[kv.Key]) <= _host.Purse.Copper));
+        columns.AddChild(TradeColumn($"{(_person?.Name ?? "L'étal").ToUpperInvariant()}  ·  CLIC : ACHETER", weapons.Concat(stall), out _stall));
 
         IEnumerable<ItemSlot> mine = _host.Inventory.Items
-            .Select(kv => TradeSlot($"sell:{kv.Key}", _host.Items.GetValueOrDefault(kv.Key)?.Icon, ItemName(kv.Key), $"×{kv.Value}", SellPrice(kv.Key) > 0));
-        columns.AddChild(TradeColumn("TON SAC", mine));
+            .OrderBy(kv => SellPrice(kv.Key) > 0 ? 0 : 1)
+            .Select(kv => TradeSlot($"sell:{kv.Key}", _host.Items.GetValueOrDefault(kv.Key)?.Icon, $"×{kv.Value}", SellPrice(kv.Key) > 0, Wanted(kv.Key) ? "!" : string.Empty));
+        columns.AddChild(TradeColumn("TON SAC  ·  ALT + CLIC : VENDRE", mine, out _bag));
 
-        var panel = new PanelContainer { ThemeTypeVariation = "Row", CustomMinimumSize = new Vector2(0, 130) };
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 14);
-        panel.AddChild(row);
+        var panel = new PanelContainer { ThemeTypeVariation = "Row", CustomMinimumSize = new Vector2(0, 150) };
+        _detail = new HBoxContainer();
+        _detail.AddThemeConstantOverride("separation", 14);
+        panel.AddChild(_detail);
         _footer.AddChild(panel);
-        BuildTradeDetail(row);
+        BuildTradeDetail(_traded);
     }
 
-    private static Control TradeColumn(string title, IEnumerable<ItemSlot> slots)
+    private HBoxContainer _detail = null!;
+
+    private static Control TradeColumn(string title, IEnumerable<ItemSlot> slots, out ScrollContainer scroll)
     {
-        var column = new VBoxContainer();
+        var column = new VBoxContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         column.AddThemeConstantOverride("separation", 8);
         column.AddChild(new SectionTitle(title));
-        column.AddChild(ItemSlot.Grid(slots, columns: 6, minimum: 18));
+        scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true, CustomMinimumSize = new Vector2(530, 250) };
+        GridContainer grid = ItemSlot.Grid(slots, SlotColumns, minimum: SlotColumns * 4);
+        scroll.AddChild(grid);
+        column.AddChild(scroll);
         return column;
     }
 
-    private ItemSlot TradeSlot(string key, Texture2D? icon, string name, string corner, bool possible)
+    private ItemSlot TradeSlot(string key, Texture2D? icon, string corner, bool possible, string badge = "")
     {
-        var slot = new ItemSlot(icon, name, corner, _traded == key) { Modulate = possible ? Colors.White : new Color(0.62f, 0.58f, 0.54f) };
-        slot.Pressed += () =>
+        var slot = new ItemSlot(icon, string.Empty, corner, _traded == key, badge: badge) { Modulate = possible ? Colors.White : new Color(0.62f, 0.58f, 0.54f) };
+        slot.MouseEntered += () => Hover(key);
+        slot.MouseExited += () =>
         {
-            Game.Instance.Audio.PlayUi(UiSound.Click);
-            _traded = key;
-            _message.Text = string.Empty;
-            Refresh();
+            if (_hovered == key)
+            {
+                Hover(null);
+            }
         };
+        slot.GuiInput += input =>
+        {
+            if (input is not InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } click)
+            {
+                return;
+            }
+
+            // Le clic est à nous, appui et relâché : le bouton ne réagit plus qu'au clavier.
+            slot.AcceptEvent();
+            if (click.Pressed)
+            {
+                // Plus tard dans l'image : la case cliquée va disparaître avec la reconstruction.
+                Callable.From(() => Click(key, click.ButtonIndex == MouseButton.Right || click.AltPressed, click.ShiftPressed)).CallDeferred();
+            }
+        };
+        slot.Pressed += () => Choose(key);
         return slot;
     }
 
-    private void BuildTradeDetail(HBoxContainer row)
+    private void Hover(string? key)
     {
-        string[] key = _traded.Split(':');
-        string id = key.ElementAtOrDefault(1) ?? string.Empty;
-        if (key[0] == "weapon" && _host.Weapons.TryGetValue(id, out WeaponResource? weapon) && !_host.OwnsWeapon(id))
-        {
-            row.AddChild(Facts(weapon.Name, ItemText.Weapon(weapon), $"{weapon.Description}\nCartes : {string.Join(", ", weapon.Cards.Where(c => !c.IsMagic).Select(c => c.Name))}."));
-            row.AddChild(ItemText.Action($"ACHETER ({Coins.Short(WeaponPrice(weapon))})", () =>
-            {
-                string? text = _host.BuyWeapon(weapon.Id);
-                Pay(text is not null, text ?? "Ta bourse est trop légère.");
-            }, _host.Purse.Copper >= WeaponPrice(weapon)));
-        }
-        else if (key[0] == "buy" && _host.Items.TryGetValue(id, out ItemResource? item) && _host.Store.Items.Count(id) > 0)
-        {
-            int cost = BuyPrice(item);
-            row.AddChild(Facts(item.Name, ItemText.Kind(item), item.Description));
-            row.AddChild(ItemText.Action($"ACHETER ({Coins.Short(cost)})", () =>
-            {
-                bool done = _host.Store.Buy(_host.Inventory, _host.Purse, id, cost);
-                if (done)
-                {
-                    _host.Market.Bought(id, 1);
-                }
+        _hovered = key;
+        BuildTradeDetail(key ?? _traded);
+    }
 
-                Pay(done, done ? $"Acheté : {item.Name} pour {Coins.Text(cost)}." : "Ta bourse est trop légère.");
-            }, _host.Purse.Copper >= cost));
+    private void Choose(string key)
+    {
+        Game.Instance.Audio.PlayUi(UiSound.Click);
+        _traded = key;
+        _message.Text = string.Empty;
+        Refresh();
+    }
+
+    /// <summary>Un clic sur une case : l'étal vend, le sac se choisit, et se vend avec Alt ou le bouton droit.</summary>
+    private void Click(string key, bool sells, bool many)
+    {
+        if (!Visible || _tab != Tab.Merchant)
+        {
+            return;
         }
-        else if (key[0] == "sell" && _host.Items.TryGetValue(id, out ItemResource? mine) && _host.Inventory.Count(id) is > 0 and int count)
+
+        string id = key[(key.IndexOf(':') + 1)..];
+        bool mine = key.StartsWith("sell:", StringComparison.Ordinal);
+        if (mine && !sells)
+        {
+            Choose(key);
+        }
+        else if (mine)
+        {
+            Sell(id, many ? _host.Inventory.Count(id) : 1);
+        }
+        else if (!sells)
+        {
+            _traded = key;
+            if (key.StartsWith("weapon:", StringComparison.Ordinal))
+            {
+                BuyWeapon(id);
+            }
+            else
+            {
+                Buy(id, many ? BulkCount : 1);
+            }
+        }
+    }
+
+    /// <summary>Même effet qu'un clic sur cette case (contrôles automatiques). Faux si elle n'est pas là.</summary>
+    public bool TryClick(string key, bool sells, bool many)
+    {
+        string id = key[(key.IndexOf(':') + 1)..];
+        bool there = key.StartsWith("sell:", StringComparison.Ordinal) ? _host.Inventory.Count(id) > 0 : Keeper.Carries(id, _host.Traders);
+        if (there)
+        {
+            Click(key, sells, many);
+        }
+
+        return there;
+    }
+
+    private bool Wanted(string id) => _host.Guild.ActiveQuests.Any(q => q.Kind == QuestKind.Gather && q.TargetId == id);
+
+    private void BuildTradeDetail(string shown)
+    {
+        ItemText.Clear(_detail);
+        int cut = shown.IndexOf(':');
+        string kind = cut < 0 ? string.Empty : shown[..cut];
+        string id = shown[(cut + 1)..];
+        if (kind == "weapon" && _host.Weapons.TryGetValue(id, out WeaponResource? weapon) && !_host.OwnsWeapon(id))
+        {
+            _detail.AddChild(Facts(weapon.Name, ItemText.Weapon(weapon), $"{weapon.Description}\nCartes : {string.Join(", ", weapon.Cards.Where(c => !c.IsMagic).Select(c => c.Name))}."));
+            _detail.AddChild(ItemText.Action($"ACHETER ({Coins.Short(WeaponPrice(weapon))})", () => BuyWeapon(id), _host.Purse.Copper >= WeaponPrice(weapon)));
+        }
+        else if (kind == "buy" && _host.Items.TryGetValue(id, out ItemResource? item) && _host.Store.Items.Count(id) is > 0 and int left)
+        {
+            _detail.AddChild(Facts($"{item.Name}  ·  il en reste {left}", ItemText.Kind(item), $"{item.Description}\nMaj + clic : {BulkCount} d'un coup."));
+            _detail.AddChild(ItemText.Action($"ACHETER ({Coins.Short(BuyPrice(item))})", () => Buy(id, 1), _host.Purse.Copper >= BuyPrice(item)));
+        }
+        else if (kind == "sell" && _host.Items.TryGetValue(id, out ItemResource? mine) && _host.Inventory.Count(id) is > 0 and int count)
         {
             // Objet réservé par une collecte en cours : signalé, pas bloqué.
-            bool wanted = _host.Guild.ActiveQuests.Any(q => q.Kind == QuestKind.Gather && q.TargetId == id);
             int price = SellPrice(id);
-            row.AddChild(Facts(mine.Name, ItemText.Kind(mine) + (wanted ? "  ·  DEMANDÉ PAR UNE QUÊTE" : string.Empty), price > 0 ? $"{mine.Description}\nIl en offre {Coins.Text(price)}{(count > 1 ? " pour le premier ; les suivants valent un peu moins" : string.Empty)}{Trend(id)}." : $"{mine.Description}\nLe marchand n'en veut pas."));
+            string expert = Keeper.BonusFor(id) > 1.0 ? ", et c'est sa partie : il paie mieux que le bazar" : string.Empty;
+            _detail.AddChild(Facts(mine.Name, ItemText.Kind(mine) + (Wanted(id) ? "  ·  DEMANDÉ PAR UNE QUÊTE" : string.Empty), price > 0
+                ? $"{mine.Description}\nOn t'en offre {Coins.Text(price)}{(count > 1 ? " pour le premier ; les suivants valent un peu moins" : string.Empty)}{expert}{Trend(id)}."
+                : $"{mine.Description}\n{(Keeper.Buys(id) ? "Ça ne vaut rien, même en souriant." : $"{_person?.Name ?? "Le marchand"} n'en fait pas commerce.")}"));
             if (price > 0)
             {
-                row.AddChild(ItemText.Action("VENDRE 1", () => Sell(id, 1)));
-                row.AddChild(ItemText.Action($"TOUT ({Coins.Short(SaleValue(id, count))})", () => Sell(id, count)));
+                _detail.AddChild(ItemText.Action("VENDRE 1", () => Sell(id, 1)));
+                _detail.AddChild(ItemText.Action($"TOUT ({Coins.Short(SaleValue(id, count))})", () => Sell(id, count)));
             }
         }
         else
         {
-            row.AddChild(ItemText.Muted("Choisis un objet de l'étal pour l'acheter, ou de ton sac pour le vendre. L'étal suit la vie du village : ce qu'on y fabrique, ce que les autres vendent, ce que les marchands apportent.", 600f));
+            _detail.AddChild(ItemText.Muted("Clic gauche sur l'étal : acheter un exemplaire (avec Maj : cinq). Alt + clic gauche, ou clic droit, dans ton sac : vendre (avec Maj : tout). Passe la souris sur un objet pour le voir de près. « ! » : une quête le demande.", 1000f));
         }
+
+        if (_host.Store.Last is { } deal)
+        {
+            _detail.AddChild(ItemText.Action($"REPRENDRE ({ItemName(deal.ItemId)} ×{deal.Count})", TakeBack));
+        }
+    }
+
+    private void BuyWeapon(string id)
+    {
+        string? text = _host.BuyWeapon(id);
+        _host.Store.Settle();
+        Pay(text is not null, text ?? "Ta bourse est trop légère.");
+    }
+
+    private void Buy(string id, int wanted)
+    {
+        if (!_host.Items.TryGetValue(id, out ItemResource? item))
+        {
+            return;
+        }
+
+        int bought = 0, paid = 0;
+        while (bought < wanted && BuyPrice(item) is int cost && _host.Store.Buy(_host.Inventory, _host.Purse, id, cost))
+        {
+            _host.Market.Bought(id, 1);
+            bought++;
+            paid += cost;
+        }
+
+        if (bought > 0)
+        {
+            _host.Store.Remember(new Deal(id, bought, paid, Sold: false));
+        }
+
+        Pay(bought > 0, bought > 0 ? $"Acheté : {item.Name} ×{bought} pour {Coins.Text(paid)}." : _host.Store.Items.Count(id) == 0 ? "Il n'en reste plus." : "Ta bourse est trop légère.");
+    }
+
+    /// <summary>Le dernier échange est défait, au même prix.</summary>
+    private void TakeBack()
+    {
+        string name = _host.Store.Last is { } deal ? ItemName(deal.ItemId) : string.Empty;
+        bool done = _host.Store.Undo(_host.Inventory, _host.Purse, _host.Market);
+        Pay(done, done ? $"« Bon. On va dire que ça n'a pas eu lieu. » ({name})" : "Trop tard pour revenir là-dessus.");
     }
 
     private static Control Facts(string name, string kind, string text)
@@ -468,7 +593,7 @@ public partial class VillageMenu : CanvasLayer
     private int SellPrice(string id) => SaleValue(id, 1);
 
     /// <summary>Ce qu'il paie pour le tout : chaque exemplaire fait baisser le prix du suivant.</summary>
-    private int SaleValue(string id, int count) => _host.Items.TryGetValue(id, out ItemResource? item) ? _host.Market.SaleValue(id, item.Price, count) : 0;
+    private int SaleValue(string id, int count) => _host.Items.TryGetValue(id, out ItemResource? item) && Keeper.Buys(id) ? _host.Market.SaleValue(id, item.Price, count, Keeper.BonusFor(id)) : 0;
 
     private int WeaponPrice(WeaponResource weapon) => _host.Market.Price($"w:{weapon.Id}", weapon.BuyPrice);
 
@@ -490,7 +615,7 @@ public partial class VillageMenu : CanvasLayer
             _host.Market.Sold(itemId, count);
         }
 
-        Pay(gold > 0, gold > 0 ? $"Vendu : {ItemName(itemId)} ×{count} pour {Coins.Text(gold)}." : "Le marchand refuse.");
+        Pay(gold > 0, gold > 0 ? $"Vendu : {ItemName(itemId)} ×{count} pour {Coins.Text(gold)}." : $"{_person?.Name ?? "Le marchand"} n'en veut pas.");
     }
 
     // ───────────────────────────── Atelier ─────────────────────────────
@@ -535,7 +660,7 @@ public partial class VillageMenu : CanvasLayer
         });
 
         _content.AddChild(new HSeparator());
-        _content.AddChild(Muted("Sans le sou ? Marthe a toujours une pile d'écuelles qui traîne. Lave-les, et le foin au-dessus des chevaux est à toi pour quelques heures. Assez pour repartir, pas pour être en forme."));
+        _content.AddChild(Muted($"Sans le sou ? {_person?.Name ?? "La cuisine"} a toujours une pile d'écuelles qui traîne. Lave-les, et le foin au-dessus des chevaux est à toi pour quelques heures. Assez pour repartir, pas pour être en forme."));
         bool useful = _host.Stamina.Current < _host.Stamina.Max * Inn.HayloftStamina;
         AddInnChoice(useful ? "FAIRE LA PLONGE  ·  GRATUIT" : "PAS ASSEZ FATIGUÉ POUR LE FOIN", useful, () =>
         {
@@ -553,39 +678,17 @@ public partial class VillageMenu : CanvasLayer
         _content.AddChild(button);
     }
 
-    // ───────────────────────────── Habitants ─────────────────────────────
-
-    /// <summary>Les habitants (§11) : où ils sont à cette heure, et ce qu'ils ont à dire.</summary>
-    private void BuildPeople()
-    {
-        _content.AddChild(Muted($"Il est {DayClock.Format(_host.Hour)}. Chacun vaque à ses occupations ; la nuit, la plupart rentrent chez eux."));
-        foreach ((string id, string name, string role, string activity, bool present) in _host.Villagers)
-        {
-            var panel = new PanelContainer { ThemeTypeVariation = "Row" };
-            var row = new HBoxContainer();
-            row.AddThemeConstantOverride("separation", 16);
-            panel.AddChild(row);
-            var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-            text.AddChild(new Label { Text = $"{name.ToUpperInvariant()}   ·   {role}", ThemeTypeVariation = "NoticeLabel" }.Tint(present ? Inks.Text : LockedColor));
-            text.AddChild(Muted(activity));
-            row.AddChild(text);
-            Button talk = ActionButton("PARLER", () =>
-            {
-                Game.Instance.Audio.PlayUi(UiSound.Click);
-                _message.Text = _host.Talk(id);
-            });
-            talk.Disabled = !present;
-            row.AddChild(talk);
-            _content.AddChild(panel);
-        }
-    }
-
     // ───────────────────────────── Entraînement ─────────────────────────────
 
     /// <summary>Leçons payantes qui changent une règle de base pour toujours (§4).</summary>
     private void BuildTraining()
     {
-        BuildMaster();
+        if (_person?.TeachesMagic == true)
+        {
+            BuildMaster();
+            return;
+        }
+
         _content.AddChild(Muted("Les miliciens et la guilde entraînent les aventuriers qui en ont les moyens. Un entraînement suivi l'est pour toujours."));
         foreach ((TrainingResource training, bool learned, bool rankOk) in _host.Trainings)
         {
@@ -620,14 +723,13 @@ public partial class VillageMenu : CanvasLayer
     {
         MagicPath magic = _host.Magic;
         MagicRulesResource rules = _host.MagicRules;
-        _content.AddChild(new SectionTitle($"{rules.MasterName.ToUpperInvariant()}, ARCANES"));
+        _content.AddChild(new SectionTitle($"{(_person?.Name ?? rules.MasterName).ToUpperInvariant()}, ARCANES"));
         if (!magic.WorthyOfMaster)
         {
             string answer = magic.Awakened
                 ? $"« Un noyau ? Chez vous ? … Montrez. Hm. Il tremble. Revenez quand il tiendra debout. » (magie de niveau {rules.MasterLevel} demandée, la tienne est au niveau {magic.Level})"
                 : "« On naît mage, ou on ne l'est pas. Vous ne l'êtes pas. La porte est derrière vous, elle grince, ne vous en faites pas. »";
             _content.AddChild(Muted(answer));
-            _content.AddChild(new HSeparator());
             return;
         }
 
@@ -659,8 +761,6 @@ public partial class VillageMenu : CanvasLayer
 
             _content.AddChild(panel);
         }
-
-        _content.AddChild(new HSeparator());
     }
 
     // ───────────────────────────── Outils ─────────────────────────────

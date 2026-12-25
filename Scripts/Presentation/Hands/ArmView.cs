@@ -14,6 +14,7 @@ public enum HandPose
     Pince,
     Poing,
     Plat,
+    Feuille,
 }
 
 /// <summary>Traces visibles sur une main.</summary>
@@ -44,6 +45,9 @@ public partial class ArmView : Node3D
     /// <summary>Bout de l'index dans la pose « Montre », et point de pincement dans la pose « Pince ».</summary>
     public static readonly Vector3 IndexTip = new(-0.043f, 0.180f, -0.015f);
     public static readonly Vector3 PinchPoint = new(-0.012f, 0.082f, -0.083f);
+
+    /// <summary>Dans la pose « Feuille », un point de la feuille, entre le pouce et les doigts.</summary>
+    public static readonly Vector3 SheetPoint = new(0f, 0.130f, -0.0205f);
 
     /// <summary>Centre du poing fermé : ce qu'on y tient passe par là.</summary>
     public static readonly Vector3 GripPoint = new(-0.004f, 0.078f, -0.040f);

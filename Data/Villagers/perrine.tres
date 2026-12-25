@@ -58,3 +58,5 @@ Carried = ExtResource("tray_glb")
 CarriedAt = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.505, 0.44)
 Schedule = [SubResource("s1")]
 Lines = [SubResource("l1"), SubResource("l2")]
+Wares = PackedStringArray("bandage", "healing_potion", "poultice")
+TradeHint = "Bandages et potions, à toute heure : ici, on descend au travail."

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/root_soup.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "root_soup"
+Name = "Soupe de racines"
+Description = "Amère au début, amère à la fin. Au milieu, on se sent mieux. Rend 20 d’endurance et 8 PV."
+Icon = ExtResource("art")
+Weight = 0.8
+Price = 7
+HealHp = 8
+RestoreStamina = 20

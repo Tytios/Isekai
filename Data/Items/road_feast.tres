@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/road_feast.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "road_feast"
+Name = "Festin de route"
+Description = "Tout un repas roulé dans une toile. On s’arrête, on s’assied, on oublie la pluie. Rend 45 d’endurance et 20 PV."
+Icon = ExtResource("art")
+Weight = 1.4
+Price = 24
+HealHp = 20
+RestoreStamina = 45

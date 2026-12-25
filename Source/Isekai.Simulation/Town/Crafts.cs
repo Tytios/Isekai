@@ -55,7 +55,28 @@ public sealed record Recipe(string Id, Profession Profession, int MinLevel, IRea
 /// Ce qu'un maître demande avant d'ouvrir son atelier : un niveau atteint seul, et une pièce faite
 /// de ses mains (il la garde).
 /// </summary>
-public sealed record MasterTrial(Profession Profession, int MinLevel, string ItemId, int Count = 1);
+/// <param name="Profession">Métier qu'il enseigne.</param>
+/// <param name="MinLevel">Niveau à atteindre avant d'aller le voir.</param>
+/// <param name="ItemId">Pièce à lui présenter.</param>
+/// <param name="Count">Combien.</param>
+/// <param name="Chores">Coups de main qu'il demande, un par jour, à tour de rôle : objet et quantité.</param>
+public sealed record MasterTrial(Profession Profession, int MinLevel, string ItemId, int Count = 1, IReadOnlyList<(string ItemId, int Count)>? Chores = null)
+{
+    /// <summary>Ce qu'il lui faut aujourd'hui (<c>null</c> : il n'a jamais besoin de personne).</summary>
+    public (string ItemId, int Count)? ChoreOf(int day) => Chores is { Count: > 0 } ? Chores[((day % Chores.Count) + Chores.Count) % Chores.Count] : null;
+}
+
+/// <summary>Où en est le héros dans un métier. On n'est « novice » que le jour où un maître le dit.</summary>
+public enum CraftRank
+{
+    /// <summary>Il apprend seul, en regardant et en ratant.</summary>
+    Curious,
+    Novice,
+    Apprentice,
+    Journeyman,
+    Artisan,
+    Master,
+}
 
 /// <summary>Pourquoi une recette est possible ou non.</summary>
 public enum CraftStatus
@@ -71,33 +92,44 @@ public enum CraftStatus
 }
 
 /// <summary>Progression du héros dans ses métiers, et recettes secrètes apprises.</summary>
+/// <remarks>
+/// Trois façons d'avancer avant d'avoir un maître : essayer (la première fois qu'on fait une chose, on apprend le
+/// double), donner un coup de main (un par jour et par métier), et pratiquer. Refaire toujours la même pièce facile
+/// n'apprend presque plus rien : c'est en essayant plus difficile qu'on progresse.
+/// </remarks>
 public sealed class Crafts
 {
     /// <summary>XP cumulée pour atteindre les niveaux 2, 3, 4…</summary>
-    private static readonly int[] Thresholds = { 12, 36, 80, 150, 260 };
+    public static readonly int[] LevelThresholds = { 12, 40, 100, 220, 420 };
 
     private readonly Dictionary<Profession, int> _xp;
     private readonly HashSet<string> _learned;
 
-    public Crafts(IReadOnlyDictionary<string, int>? xp = null, IEnumerable<string>? learned = null)
+    /// <summary>Dernier jour où l'on a donné un coup de main, par métier.</summary>
+    private readonly Dictionary<Profession, int> _helped;
+
+    public Crafts(IReadOnlyDictionary<string, int>? xp = null, IEnumerable<string>? learned = null, IReadOnlyDictionary<string, int>? helped = null)
     {
+        _helped = (helped ?? new Dictionary<string, int>())
+            .Where(kv => Enum.TryParse<Profession>(kv.Key, out _))
+            .ToDictionary(kv => Enum.Parse<Profession>(kv.Key), kv => kv.Value);
         _xp = (xp ?? new Dictionary<string, int>())
             .Where(kv => Enum.TryParse<Profession>(kv.Key, out _))
             .ToDictionary(kv => Enum.Parse<Profession>(kv.Key), kv => Math.Max(0, kv.Value));
         _learned = new HashSet<string>(learned ?? Enumerable.Empty<string>(), StringComparer.Ordinal);
     }
 
-    public static int MaxLevel => Thresholds.Length + 1;
+    public static int MaxLevel => LevelThresholds.Length + 1;
 
     /// <summary>Recettes secrètes apprises.</summary>
     public IReadOnlyCollection<string> Learned => _learned;
 
     public int Xp(Profession profession) => _xp.GetValueOrDefault(profession);
 
-    public int Level(Profession profession) => 1 + Thresholds.Count(t => Xp(profession) >= t);
+    public int Level(Profession profession) => 1 + LevelThresholds.Count(t => Xp(profession) >= t);
 
     /// <summary>XP cumulée du prochain niveau (<c>null</c> au maximum).</summary>
-    public int? NextLevelXp(Profession profession) => Level(profession) <= Thresholds.Length ? Thresholds[Level(profession) - 1] : null;
+    public int? NextLevelXp(Profession profession) => Level(profession) <= LevelThresholds.Length ? LevelThresholds[Level(profession) - 1] : null;
 
     /// <summary>Ajoute de l'XP ; vrai si un niveau est gagné.</summary>
     public bool Gain(Profession profession, int xp)
@@ -105,6 +137,45 @@ public sealed class Crafts
         int before = Level(profession);
         _xp[profession] = Xp(profession) + Math.Max(0, xp);
         return Level(profession) > before;
+    }
+
+    /// <summary>Où il en est. Un métier à maître ne donne aucun titre tant qu'on n'a pas été admis.</summary>
+    /// <param name="profession">Métier.</param>
+    /// <param name="hasMaster">Ce métier s'apprend auprès d'un maître.</param>
+    public CraftRank Rank(Profession profession, bool hasMaster)
+        => hasMaster && !IsAdmitted(profession) ? CraftRank.Curious
+            : hasMaster && Level(profession) == 1 ? CraftRank.Novice
+            : (CraftRank)(Level(profession) - 1);
+
+    /// <summary>XP que rapporterait cette recette aujourd'hui : double la première fois, puis de moins en moins quand elle devient trop facile.</summary>
+    public int XpFor(Recipe recipe)
+    {
+        int over = Level(recipe.Profession) - recipe.MinLevel;
+        int xp = over switch { <= 1 => recipe.Xp, 2 => (recipe.Xp + 1) / 2, _ => Math.Max(1, recipe.Xp / 4) };
+        return IsFirst(recipe.Id) ? recipe.Xp * 2 : xp;
+    }
+
+    /// <summary>Jamais fabriqué, ou jamais cueilli.</summary>
+    public bool IsFirst(string id) => !_learned.Contains(FirstMark(id));
+
+    /// <summary>Le maître a-t-il encore besoin d'un coup de main aujourd'hui ?</summary>
+    public bool CanHelp(MasterTrial trial, int day) => trial.ChoreOf(day) is not null && _helped.GetValueOrDefault(trial.Profession, int.MinValue) != day;
+
+    /// <summary>Ce qu'on apprend à l'aider : beaucoup au début, un peu plus ensuite.</summary>
+    public int ChoreXp(Profession profession) => 6 + (2 * Level(profession));
+
+    /// <summary>Apporte au maître ce qui lui manque. Renvoie l'XP gagnée (0 : refusé).</summary>
+    public int TryHelp(MasterTrial trial, int day, Inventory inventory)
+    {
+        if (!CanHelp(trial, day) || trial.ChoreOf(day) is not { } chore || !inventory.TryRemove(chore.ItemId, chore.Count))
+        {
+            return 0;
+        }
+
+        _helped[trial.Profession] = day;
+        int xp = ChoreXp(trial.Profession);
+        Gain(trial.Profession, xp);
+        return xp;
     }
 
     /// <summary>Apprend une recette secrète (recette rare, maître). Faux si elle était déjà connue.</summary>
@@ -137,6 +208,12 @@ public sealed class Crafts
             _learned.Add(AdmissionMark(profession));
         }
     }
+
+    /// <summary>Rangé lui aussi avec les savoirs : ce qu'on a déjà fait une fois.</summary>
+    private static string FirstMark(string id) => $"first:{id}";
+
+    /// <summary>Compte une récolte ; la première de chaque sorte apprend le double.</summary>
+    internal bool Practice(Profession profession, string id, int xp) => Gain(profession, _learned.Add(FirstMark(id)) ? xp * 2 : xp);
 
     private static string AdmissionMark(Profession profession) => $"master:{profession}";
 
@@ -172,9 +249,13 @@ public sealed class Crafts
             inventory.Add(recipe.ResultId, recipe.Count);
         }
 
-        Gain(recipe.Profession, recipe.Xp);
+        Gain(recipe.Profession, XpFor(recipe));
+        _learned.Add(FirstMark(recipe.Id));
         return true;
     }
+
+    /// <summary>Coups de main donnés, pour la sauvegarde.</summary>
+    public Dictionary<string, int> CaptureHelp() => _helped.ToDictionary(kv => kv.Key.ToString(), kv => kv.Value);
 
     /// <summary>État des métiers pour la sauvegarde.</summary>
     public Dictionary<string, int> Capture() => _xp.Where(kv => kv.Value > 0).ToDictionary(kv => kv.Key.ToString(), kv => kv.Value);
@@ -199,6 +280,12 @@ public sealed record GatherResult(string ItemId, int Count, bool Recognized, boo
 /// <summary>Où poussent les ressources, et ce qu'on en tire.</summary>
 public static class Gathering
 {
+    /// <summary>Chance (sur 100) d'un exemplaire de plus, par niveau au-dessus de celui qu'il fallait.</summary>
+    public const int BonusPerLevel = 20;
+
+    /// <summary>Chance (sur 100) d'en tirer un de plus : c'est ce que gagne un bon bûcheron à être bon.</summary>
+    public static int BonusChance(int level, int minLevel) => Math.Clamp((level - minLevel) * BonusPerLevel, 0, 100);
+
     /// <summary>
     /// Ressource d'une dalle : toujours la même pour une graine donnée, sans rien stocker (le monde
     /// est fabriqué par morceaux). La première de la liste qui convient l'emporte.
@@ -233,8 +320,14 @@ public static class Gathering
 
         string item = known ? node.ItemId : node.UnknownItemId;
         int count = random.Next(node.Min, Math.Max(node.Min, node.Max) + 1);
+        int bonus = known ? BonusChance(crafts.Level(node.Profession), node.MinLevel) : 0;
+        if (bonus > 0 && random.Next(0, 100) < bonus)
+        {
+            count++;
+        }
+
         inventory.Add(item, count);
-        return new GatherResult(item, count, known, crafts.Gain(node.Profession, node.Xp));
+        return new GatherResult(item, count, known, crafts.Practice(node.Profession, node.Id, node.Xp));
     }
 
     /// <summary>Une plante pousse partout ; du bois mort se trouve au pied des arbres, un filon contre la roche.</summary>

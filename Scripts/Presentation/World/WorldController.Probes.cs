@@ -474,7 +474,9 @@ public partial class WorldController
         Probe(host.Store.Items.Count("bandage") > 0, "l'étal du marchand est vide");
         Probe(host.Store.Buy(_inventory, purse, "bandage", 6) && purse.Copper == gold - 6, "l'achat échoue");
         Probe(host.Store.Sell(_inventory, purse, "bandage", 1, 2) == 2, "la vente échoue");
-        _villageMenu.Open(this, 5);
+        ProbeTraders();
+        ProbeTrades();
+        _villageMenu.Open(this, WorkshopTab);
         RecipeResource recipe = Catalog.Recipes.First(r => !r.IsWeapon && !r.Secret && r.MinLevel == 1);
         foreach ((string id, int count) in recipe.Ingredients)
         {
@@ -485,6 +487,91 @@ public partial class WorldController
         int before = _inventory.Count(recipe.ResultId);
         Probe(Craft(recipe) is not null && _inventory.Count(recipe.ResultId) > before, $"la recette {recipe.Id} échoue");
         _villageMenu.Close();
+    }
+
+    /// <summary>
+    /// Chez chacun, ses marchandises et rien d'autre ; ensemble, tout l'étal du village ; la nuit, presque personne ;
+    /// et un clic achète, vend ou se reprend.
+    /// </summary>
+    private void ProbeTraders()
+    {
+        foreach (Settlement town in _settlements)
+        {
+            List<Trader> traders = Traders(town);
+            foreach (string good in town.Data.Stock.Select(i => i.Id).Concat(town.Data.WeaponStock.Select(w => WeaponGood(w.Id))))
+            {
+                Probe(traders.Any(t => t.Carries(good, traders)), $"{town.Data.Name} : personne ne vend {good}");
+            }
+
+            foreach (VillagerResource data in town.Data.Villagers.Where(v => v.IsTrader))
+            {
+                ScheduleEntry[] day = data.ToSchedule();
+                Probe(Enumerable.Range(0, 24).Any(h => data.ToTrader().Serves(Routine.Current(day, h))), $"{data.Name} ne travaille jamais");
+                Probe(data.WorkPlaces().All(p => day.Any(e => e.Place == p)), $"{data.Name} travaille dans un lieu où il ne va pas");
+                Probe(data.Wares.All(w => w.StartsWith("w:", System.StringComparison.Ordinal) ? _weaponsById.ContainsKey(w[2..]) : _itemsById.ContainsKey(w)), $"{data.Name} vend un objet inconnu");
+                Probe(data.Post.Length > 0 || !data.ToTrader().Serves(Routine.Current(day, 3)), $"{data.Name} tient boutique à 3 h du matin");
+            }
+        }
+
+        VillagerResource keeper = Village!.Villagers.First(v => v.SellsEverythingElse);
+        _villageMenu.Open(this, MerchantTab, keeper);
+        int copper = _purse.Copper, had = _inventory.Count("travel_ration");
+        Probe(_villageMenu.TryClick("buy:travel_ration", sells: false, many: false) && _inventory.Count("travel_ration") == had + 1 && _purse.Copper < copper, "un clic sur l'étal n'achète pas");
+        Probe(_villageMenu.TryClick("sell:travel_ration", sells: true, many: false) && _inventory.Count("travel_ration") == had, "Alt + clic dans le sac ne vend pas");
+        int after = _purse.Copper;
+        Probe(Store.Undo(_inventory, _purse, Market) && _inventory.Count("travel_ration") == had + 1 && _purse.Copper < after, "la dernière vente ne se reprend pas");
+        Probe(_villageMenu.TryClick("sell:travel_ration", sells: false, many: false) && _inventory.Count("travel_ration") == had + 1, "un simple clic dans le sac vend l'objet");
+        _villageMenu.Close();
+    }
+
+    /// <summary>Chaque métier a de quoi s'occuper : du travail dès le début, un maître à rencontrer, et du nouveau à chaque niveau.</summary>
+    private void ProbeTrades()
+    {
+        foreach (IGrouping<Profession, RecipeResource> trade in Catalog.Recipes.GroupBy(r => r.Profession))
+        {
+            string name = ItemText.Profession(trade.Key);
+            for (int level = 1; level <= 5; level++)
+            {
+                Probe(trade.Any(r => r.MinLevel == level || r.MeritLevel == level), $"{name} : rien de neuf au niveau {level}");
+            }
+
+            MasterTrialResource? trial = Catalog.Trials.FirstOrDefault(t => t.Profession == trade.Key);
+            Probe(trial is not null && _settlements.Any(s => s.Data.Villagers.Any(v => v.Teaches.Contains(trade.Key))), $"{name} : aucun maître à rencontrer");
+            if (trial is null)
+            {
+                continue;
+            }
+
+            Probe(trial.ChoreItems.Length == trial.ChoreCounts.Length && trial.ChoreItems.Length > 0 && trial.ChoreItems.All(_itemsById.ContainsKey) && trial.Thanks.Length > 0, $"{name} : coups de main mal décrits");
+            Probe(trade.Count(r => r.MinLevel <= trial.MinLevel && !r.NeedsMaster && !r.Secret) >= 1, $"{name} : rien à pratiquer avant d'avoir un maître");
+
+            // Combien de pièces pour passer chaque niveau, en faisant toujours la meilleure ?
+            for (int level = 1; level <= 5; level++)
+            {
+                int gap = Crafts.LevelThresholds[level - 1] - (level > 1 ? Crafts.LevelThresholds[level - 2] : 0);
+                int best = trade.Where(r => r.MinLevel <= level && !r.Secret).Max(r => r.Xp);
+                Probe(gap / best <= 12, $"{name} : {gap / best} pièces pour quitter le niveau {level}, c'est trop");
+            }
+        }
+
+        foreach (RecipeResource recipe in Catalog.Recipes)
+        {
+            Probe(recipe.Ingredients.Keys.All(_itemsById.ContainsKey) && (recipe.IsWeapon ? _weaponsById.ContainsKey(recipe.ResultId) : _itemsById.ContainsKey(recipe.ResultId)), $"recette {recipe.Id} : objet inconnu");
+            if (!recipe.IsWeapon)
+            {
+                // Un savoir-faire se paie, et les cours baissent à chaque vente : on veut seulement éviter la planche à billets.
+                int spent = recipe.Ingredients.Sum(i => MerchantStore.PriceOf(_itemsById[i.Key].BuyPrice, _itemsById[i.Key].Price) * i.Value);
+                Probe(_itemsById[recipe.ResultId].Price * recipe.Count * Trader.ExpertBonus <= spent * 4, $"recette {recipe.Id} : on s'enrichit trop vite en achetant tout à l'étal");
+            }
+        }
+
+        // Le coup de main du jour : une fois, pas deux.
+        MasterTrial cook = Catalog.Trials.First(t => t.Profession == Profession.Cook).ToTrial();
+        int day = DayClock.Day(PlaySeconds);
+        (string item, int count) = cook.ChoreOf(day)!.Value;
+        _inventory.Add(item, count * 2);
+        int xp = _crafts.Xp(Profession.Cook);
+        Probe(HelpMaster(Catalog.Trials.First(t => t.Profession == Profession.Cook), cook, day, (item, count)).Length > 0 && _crafts.Xp(Profession.Cook) > xp && !_crafts.CanHelp(cook, day), "le coup de main ne compte pas, ou compte deux fois");
     }
 
     /// <summary>La forge : du travail à froid d'abord, puis le maître, puis le feu.</summary>
@@ -936,10 +1023,20 @@ public partial class WorldController
             ("amis", _pauseMenu.OpenFriends, _pauseMenu),
             ("commandes", () => _pauseMenu.OpenOptions(keys: true), _pauseMenu),
         };
-        for (int tab = 0; tab < 6; tab++)
+        foreach (int tab in new[] { 0, 2, 4, WorkshopTab })
         {
-            int index = tab;
-            menus.Add(($"village {tab}", () => _villageMenu.Open(this, index), _villageMenu));
+            menus.Add(($"service {tab}", () => _villageMenu.Open(this, tab), _villageMenu));
+        }
+
+        foreach (VillagerResource trader in Village!.Villagers.Where(v => v.IsTrader))
+        {
+            menus.Add(($"étal de {trader.Name}", () => _villageMenu.Open(this, MerchantTab, trader), _villageMenu));
+        }
+
+        foreach (Villager master in Villagers.Where(v => v.Data.Teaches.Count > 0))
+        {
+            MasterTrialResource trial = Catalog.Trials.First(t => t.Profession == master.Data.Teaches[0]);
+            menus.Add(($"maître {master.Data.Name}", () => OpenMaster(master, trial), _choiceMenu));
         }
 
         foreach (string id in _itemsById.Keys)

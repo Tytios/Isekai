@@ -52,7 +52,7 @@ Place = "tavern"
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("3_schedule")
 FromHour = 22
-Activity = "dort sur sa caisse"
+Activity = "dort, sa caisse sous le lit"
 Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
@@ -154,3 +154,8 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("house_s1")]
 Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("house_l1"), SubResource("house_l2")]
 Home = "home_1"
+Wares = PackedStringArray("travel_ration", "leather", "cloth", "wolf_pelt")
+SellsEverythingElse = true
+TradeHint = "Vêtements, cuir, armes et tout ce que les autres ne vendent pas. Il rachète n’importe quoi."
+WorkingPlaces = PackedStringArray("market")
+Teaches = Array[int]([7])

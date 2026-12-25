@@ -664,6 +664,7 @@ public partial class WorldController : Node3D
             Belt = _outfit.Belt.ToList(),
             Professions = _crafts.Capture(),
             Recipes = _crafts.Learned.Order().ToList(),
+            Helped = _crafts.CaptureHelp(),
             Tutorial = _tutorial.Step,
             Hands = _marks.Capture(),
             Magic = _magic.Capture(),
@@ -982,11 +983,12 @@ public partial class WorldController : Node3D
             Callable.From(() => ShowScene(showArg["--show=".Length..])).CallDeferred();
         }
 
-        // « --village=1 » ouvre directement l'onglet du marchand (2 : l'auberge).
+        // « --village=1 » ouvre directement la fenêtre du marchand (2 : l'auberge…) ; « --who=corvin » : chez cette personne.
         if (args.FirstOrDefault(a => a == "--village" || a.StartsWith("--village=", System.StringComparison.Ordinal)) is { } villageArg && Village is not null)
         {
-            int? tab = int.TryParse(villageArg.Split('=').ElementAtOrDefault(1), out int index) ? index : null;
-            Callable.From(() => _villageMenu.Open(this, tab)).CallDeferred();
+            int tab = int.TryParse(villageArg.Split('=').ElementAtOrDefault(1), out int index) ? index : 0;
+            string? who = args.FirstOrDefault(a => a.StartsWith("--who=", System.StringComparison.Ordinal))?["--who=".Length..];
+            Callable.From(() => _villageMenu.Open(this, tab, Village?.Villagers.FirstOrDefault(v => who is null ? v.ServiceLabel.Length > 0 && v.ServiceTab == tab : v.Id == who))).CallDeferred();
         }
 
         // « --hamlet » : entre directement dans le hameau visitable ; « --hamlet=x,z » y place le

@@ -92,3 +92,7 @@ Home = "home_market"
 Visual = SubResource("visual")
 Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
 Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("home_l1"), SubResource("home_l2")]
+Wares = PackedStringArray("leather", "salt")
+SellsEverythingElse = true
+TradeHint = "Vêtements, ceintures, bijoux, et tout ce que les autres ne vendent pas."
+WorkingPlaces = PackedStringArray("stall_a")

@@ -6,7 +6,10 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| 🔴 | **Version à installer** : la refaire, celle de `builds/` date d’avant les maisons et les animations | |
+| 🟡 | **Réglages graphiques** : que le jeu tourne aussi sur un ordinateur modeste | 25/12 |
+| 🔴 | **Manette** : jouer tout le jeu sans clavier | 25/12 |
+| 🔴 | **Coffre à la maison** : y laisser ce qu'on ne veut ni porter ni vendre | 25/12 |
+| 🔴 | **Version à installer** : la refaire avec tout ce qui précède | 25/12 |
 
 ## Ce qui t'attend
 
@@ -15,34 +18,20 @@
 | ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` à ton ami et l'essayer entre deux ordinateurs | 25/12 |
 | ⏸️ | **Maison familiale** : lit gratuit de 20 h à 5 h, soupe jusqu’à la moitié des PV, à confirmer | 25/12 |
 | ⏸️ | **Cinématique** : te reconnecter à trismega, refaire les images avec toi, confirmer leur licence | 24/12 |
-| ⏸️ | **Noms à valider** : capitale, zones, villages, habitants, et qui vit avec qui | 25/12 |
+| ⏸️ | **Noms à valider** : capitale, zones, villages, habitants, qui vit avec qui, qui vend quoi et qui est maître de quel métier | 25/12 |
 | ⏸️ | **Titre du jeu** : « Isekai » n'est qu'un nom de code | 10/12 |
 
 ## Fait
 
 | | Quoi | Quand |
 |---|---|---|
-| ✅ | **Animations** refaites : combat, coups reçus, morts, monstres par famille, cheval et cavalier | 25/12 |
-| ✅ | **Maisons** : on entre dans 9 maisons des hameaux et 11 logis de la capitale ; chez toi, un lit et de la soupe | 25/12 |
-| ✅ | **Version à installer** (un zip à donner), **teaser** de 49 s, gravures retirées de l'introduction | 25/12 |
-| ✅ | **Partie en ligne** : inviter un ami par Steam depuis sa partie, le rejoindre depuis l'accueil | 25/12 |
-| ✅ | **Partie en ligne** : on vient avec son personnage dans le monde de son ami ; contrats, monstres et hameau à deux | 25/12 |
-| ✅ | **Combat** : changer l'ordre des actions prévues ; deck et enchaînements consultables en plein combat | 25/12 |
-| ✅ | **IA des monstres** : usent ta Parade, frappent en fuyant, visent les blessés, prennent les hauteurs ; 31 espèces observées | 25/12 |
-| ✅ | **Partie en ligne** : ton ami joue lui-même ses cartes, vous préparez vos tours ensemble ; il combat aussi seul | 25/12 |
-| ✅ | **Capitale** : ville fortifiée lointaine, 27 habitants, 10 quêtes, 3 zones périlleuses (noms à valider) | 25/12 |
-| ✅ | **Donjons** : 4 lieux, population qui déborde, aventuriers croisés, contrats ; un ami peut y descendre et tout partager | 25/12 |
-| ✅ | **Cartes gravées avec un noyau, esquive, 6 rencontres de voyage** | 25/12 |
-| ✅ | **Compagnies** : combats simulés, rangs, réputation, page « Rencontres » du carnet ; noyaux rares | 25/12 |
-| ✅ | **Rejoindre un combat** : 45 s d'attente, icônes, expérience et butin partagés | 25/12 |
-| ✅ | Combats selon le lieu (taille, départs, obstacles), noyaux de monstres extraits par la capitale | 25/12 |
-| ✅ | Objets posés au sec et à plat ; terrain comme arme, ordres aux alliés | 25/12 |
-| ✅ | Tous les modèles 3D à grands plans francs | 24/12 |
-| ✅ | Monde vivant : alphas, marché, bandits, escortes, cheval, dépeçage, absence du joueur | 24/12 |
-| ✅ | Tavernes, hall de guilde, ruines aux dés, second village, famille du héros | 24/12 |
-| ✅ | Création du personnage, discrétion, bestiaire de 28 espèces | 24/12 |
-| ✅ | Métiers, forge, armes, formation, magie, monnaie, sauvegardes, interface parchemin | 23/12 |
-| ✅ | Son, animations, jour et nuit, sprint | 23/12 |
-| ✅ | Hameau visitable, parade, enchaînements, file d'actions | 16-17/12 |
-| ✅ | Monde infini, multijoueur à deux, premier village, guilde | 12-14/12 |
-| ✅ | Base : combat aux cartes, exploration, brouillard, menus | 10-11/12 |
+| ✅ | **Marchands** : on traite avec une personne, à son étal et à ses heures ; achat et vente d'un clic | 25/12 |
+| ✅ | **Métiers** : du nouveau à chaque niveau, un maître pour chacun, des coups de main avant d'être admis | 25/12 |
+| ✅ | **Animations** refaites, et la carte tenue sans que les doigts la traversent | 25/12 |
+| ✅ | **Maisons** : 9 dans les hameaux, 11 logis à la capitale ; chez toi, un lit et de la soupe | 25/12 |
+| ✅ | **Partie en ligne** : inviter par Steam, venir avec son personnage, jouer ses tours et descendre aux donjons à deux | 25/12 |
+| ✅ | **Combat** : ordre des actions, deck consultable, esquive, terrain comme arme, ordres aux alliés, IA des 31 espèces | 25/12 |
+| ✅ | **Monde** : capitale et 3 zones périlleuses, 4 donjons, compagnies, combats à rejoindre, noyaux, rencontres de voyage | 25/12 |
+| ✅ | **Présentation** : modèles à grands plans, teaser de 49 s, version à installer, gravures retirées | 24-25/12 |
+| ✅ | **Vie du monde** : tavernes, hall de guilde, ruines, second village, famille, alphas, cheval, bestiaire | 24/12 |
+| ✅ | **Bases** : combat aux cartes, exploration, monde infini, hameau, métiers, magie, sauvegardes, son, jour et nuit | 10-23/12 |

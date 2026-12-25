@@ -151,7 +151,7 @@ public partial class WorldController
 
         if (gained > 0)
         {
-            yield return $"MAGIE DE NIVEAU {_magic.Level}." + (_magic.Level >= _magic.Rules.MasterLevel && _magic.Level - gained < _magic.Rules.MasterLevel ? $" {Magic.MasterName} pourrait accepter de te recevoir (entraînement, au hameau)." : string.Empty);
+            yield return $"MAGIE DE NIVEAU {_magic.Level}." + (_magic.Level >= _magic.Rules.MasterLevel && _magic.Level - gained < _magic.Rules.MasterLevel ? $" {Magic.MasterName} pourrait accepter de te recevoir : va lui parler, à la Croisée." : string.Empty);
         }
     }
 

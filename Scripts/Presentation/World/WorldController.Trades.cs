@@ -92,10 +92,6 @@ public partial class WorldController : IBagHost, ICraftHost
 
     IReadOnlyList<MasterTrialResource> ICraftHost.Trials => Catalog.Trials;
 
-    string? ICraftHost.Join(MasterTrialResource trial) => Join(trial);
-
-    string? ICraftHost.Apprentice(RecipeResource recipe) => Apprentice(recipe);
-
     MerchantStore IVillageHost.Store
     {
         get
@@ -172,14 +168,11 @@ public partial class WorldController : IBagHost, ICraftHost
 
     private void LoadTrades(SaveGame save)
     {
-        _crafts = new Crafts(save.Hero.Professions, save.Hero.Recipes);
-        if (save.Version < 2)
+        _crafts = new Crafts(save.Hero.Professions, save.Hero.Recipes, save.Hero.Helped);
+        // Format 1 : la forge était ouverte à tous ; format 2 : les autres ateliers. Qui pratiquait déjà garde ses outils.
+        foreach (MasterTrialResource trial in Catalog.Trials.Where(t => save.Version < (t.Profession == Profession.Blacksmith ? 2 : 3)))
         {
-            // Format 1 : la forge était ouverte à tous. Un forgeron déjà lancé garde son feu.
-            foreach (MasterTrialResource trial in Catalog.Trials)
-            {
-                _crafts.AdmitVeteran(trial.Profession);
-            }
+            _crafts.AdmitVeteran(trial.Profession);
         }
 
         foreach ((string cell, double until) in save.World.Gathered)
@@ -479,7 +472,14 @@ public partial class WorldController : IBagHost, ICraftHost
         if (levelUp)
         {
             Game.Instance.Audio.Play(Sfx.LevelUp);
-            _toasts.Show(null, $"{ItemText.Profession(profession)}  ·  NIVEAU {_crafts.Level(profession)} !", GainColor);
+            bool hasMaster = Catalog.Trials.Any(t => t.Profession == profession);
+            _toasts.Show(null, $"{ItemText.Profession(profession)}  ·  NIVEAU {_crafts.Level(profession)}  ·  {ItemText.Rank(_crafts.Rank(profession, hasMaster))}", GainColor);
+            // Le niveau suffit : on dit une fois où aller, le reste se passe avec le maître.
+            if (Catalog.Trials.FirstOrDefault(t => t.Profession == profession) is { } trial && !_crafts.IsAdmitted(profession) && _crafts.Level(profession) == trial.MinLevel
+                && ((ICraftHost)this).MastersOf(profession) is { Length: > 0 } masters)
+            {
+                _toasts.Show(null, $"DE QUOI TE PRÉSENTER À UN MAÎTRE  ·  {masters}", GainColor);
+            }
         }
     }
 
@@ -564,7 +564,7 @@ public partial class WorldController : IBagHost, ICraftHost
     /// <summary>Présente sa pièce au maître : s'il l'accepte, l'atelier s'ouvre.</summary>
     private string? Join(MasterTrialResource trial)
     {
-        if (Station != CraftStation.Workshop || !_crafts.TryJoin(trial.ToTrial(), _inventory))
+        if (!_crafts.TryJoin(trial.ToTrial(), _inventory))
         {
             return null;
         }
@@ -572,7 +572,7 @@ public partial class WorldController : IBagHost, ICraftHost
         Game.Instance.Audio.Play(Sfx.LevelUp);
         Log.Info(LogCategory, $"Maître : admis ({trial.Profession}).");
         SaveIfDue();
-        return trial.Welcome;
+        return $"{trial.Welcome}\n{ItemText.Profession(trial.Profession)}  ·  {ItemText.Rank(_crafts.Rank(trial.Profession, hasMaster: true))}";
     }
 
     private string? Apprentice(RecipeResource data)

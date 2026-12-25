@@ -11,3 +11,4 @@ Ingredients = Dictionary[String, int]({"leather": 4, "iron_ingot": 1})
 ResultId = "leather_vest"
 Xp = 18
 Station = 2
+NeedsMaster = true

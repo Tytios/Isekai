@@ -558,7 +558,10 @@ Grandes lignes posées, détails à venir.
 - **Cataplasme** (alchimiste niveau 1) : retire des cartes de statut en combat.
 - **Recettes secrètes, à mériter** : potion de soin, boucle de pierre de lune, pendentif en bois de cerf, ceinture d'alchimiste. Trois voies : un bon niveau de métier, une recette rare trouvée dans les ruines, ou devenir apprenti d'un maître (niveau minimum et couronnes).
 - **Aucun choix définitif** : on peut pratiquer tous les métiers, comme on peut mêler les armes.
-- **Marchand** : il a son propre inventaire en icônes. Ce qu'on lui vend y reste et peut se racheter ; ses marchandises courantes reviennent chaque matin.
+- **Marchands (revu le 25/12/2026, demandé par l'auteur)** : on traite avec **une personne, devant elle**, pour ce qu'elle vend ; on ne voit jamais les marchandises des autres. Le bazar (Odric, Zélie, Hermeline) rachète tout et vend ce que personne d'autre ne vend ; un spécialiste (Corvin et ses fioles, Marthe et ses rations, Garrun et son fer…) ne s'intéresse qu'à son domaine et le paie un peu mieux.
+- **Horaires** : chacun vend à son poste, aux heures de son emploi du temps. À table il refuse, la nuit il dort : l'étal est bâché, et on apprend où il est et quand il revient. Seules la guilde (bandages à l'infirmerie) et les tavernes servent à toute heure. L'atelier et le mannequin restent à disposition.
+- **À la souris** : clic gauche sur l'étal = acheter (Maj : cinq) ; Alt + clic gauche, ou clic droit, dans le sac = vendre (Maj : tout). Le survol montre le détail. Le dernier échange se reprend au même prix tant qu'on n'est pas parti. « ! » : une quête demande cet objet. Le clavier choisit une case, puis un bouton.
+- **Règles et données** : `Trader`, `MerchantStore`, `Market` ; `Wares`, `SellsEverythingElse`, `WorkingPlaces` et `Teaches` dans `Data/Villagers/*.tres`.
 - **Idées pour la suite** : pêcheur, chasseur (pièges), enchanteur (gravure de runes sur les cartes), cartographe, éleveur.
 
 ### 10.2 Centre de formation (23/12/2026, demandé par l'auteur)
@@ -584,6 +587,10 @@ Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou 
 - **Maîtres** : un maître n'accepte un élève qu'à partir d'un niveau minimum de métier.
 - **Travail à froid (réalisé)** : le forgeron débute sans feu et n'importe où : tailler une pierre à aiguiser, redresser une lame tordue (trouvée sur les gobelins, bandits et squelettes), marteler une boucle de cuivre.
 - **Le maître ouvre la forge (réalisé)** : les armes et l'acier demandent l'accord d'un maître, qui exige un niveau minimum et une pièce de sa main. Les anciennes parties gardent leur accès. Règles : `MasterTrial` et `Crafts`, données dans `Data/catalog.tres`.
+- **Un maître pour chaque métier de fabrication (25/12/2026, demandé par l'auteur, réalisé)** : forge (Garrun, Ferrand), cuir (Odric, Zélie, Odile), bois (Garin, Ségolène), fioles (Corvin, Aliette), cuisine (Marthe, Gerda, Baudouin). On va lui parler ; il veut le niveau 2 et une pièce. Noms et rôles à valider par l'auteur.
+- **Avant le maître** : trois façons d'avancer. *Essayer* : la première fabrication ou cueillette de chaque sorte apprend le double. *Rendre service* : un coup de main par jour et par métier, payé en savoir et en pièces ; deux jours suffisent pour oser se présenter. *Pratiquer* : mais une pièce devenue trop facile apprend de moins en moins.
+- **Titres** : curieux (sans maître), novice (admis), apprenti (niveau 3), compagnon (4), artisan (5), maître (6). Paliers : 12, 40, 100, 220 et 420 XP.
+- **Du nouveau à chaque niveau** : aucun métier de fabrication n'a de niveau vide jusqu'au cinquième (contrôlé automatiquement, comme le nombre de pièces à faire par niveau : douze au plus). Récolte : chaque niveau au-dessus du nécessaire donne 20 % de chances d'un exemplaire de plus ; le bûcheron trouve le bois de cœur au niveau 3.
 - **Pierre à aiguiser** : aiguise l'arme pour le prochain combat.
 - **Gestes à la première personne (réalisé)** : marteler et panser se voient dans les mains du héros (`HandsStage`) ; ÉCHAP passe le geste.
 

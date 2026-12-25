@@ -129,6 +129,26 @@ public partial class WorldController
             return;
         }
 
+        if (scene is "master" or "stall")
+        {
+            // Devant l'étal : le marchand, maître tanneur, ou la bâche s'il dort (« --hour=23 »).
+            Villager keeper = Villagers.First(v => v.Data.SellsEverythingElse);
+            _heroView.SnapTo(Hamlet!.PlacePosition(keeper.Data.WorkPlaces()[0], keeper.Index) + new Vector3(0.6f, 0f, 1.6f));
+            CameraRig.SnapTo(_heroView.GlobalPosition);
+            await Frames(30);
+            if (scene == "master")
+            {
+                _inventory.Add("plant_fiber", 6);
+                OpenMaster(keeper, Catalog.Trials.First(t => t.Profession == keeper.Data.Teaches[0]));
+            }
+            else
+            {
+                VisitStall(new TownInteraction("1", TownInteractionKind.OpenMenu, string.Empty, default));
+            }
+
+            return;
+        }
+
         if (await ShowLiving(scene))
         {
             return;

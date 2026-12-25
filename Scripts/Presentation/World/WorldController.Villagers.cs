@@ -177,15 +177,19 @@ public partial class WorldController
         "gate" => "à la porte du village",
         "family" or "bench" => "devant la maison",
         "belfry" => "au pied du beffroi",
+        "forge" or "forge_yard" => "à la grande forge",
+        "smelter" => "à la fonderie",
+        "shed" => "au hangar",
+        "mine" => "au fond de la mine",
+        "tower" => "au pied de la tour",
+        "lumber" => "au chantier de bois",
+        "warehouse" => "aux entrepôts",
+        "ramparts" => "le long des remparts",
+        "stall_a" or "stall_b" or "stall_c" or "stall_d" => "à son étal",
+        "mill_street" or "south_street" or "west_street" or "west_corner" => "dans les ruelles",
         Routine.Home or Routine.Bed => "à la maison",
         _ => "sur la place",
     };
-
-    /// <summary>Habitants pour l'onglet « Habitants » : nom, rôle, activité, présent ou non.</summary>
-    private IReadOnlyList<(string Id, string Name, string Role, string Activity, bool Present)> VillagerList()
-        => Villagers
-            .Select(v => (v.Data.Id, v.Data.Name, v.Data.Role, v.Current is { } c ? $"{c.Activity} ({PlaceName(c.Place)})" : "—", !Routine.IsHome(v.Current?.Place)))
-            .ToList();
 
     /// <summary>Parler à un habitant : une réplique choisie selon le contexte.</summary>
     private string Talk(string villagerId)

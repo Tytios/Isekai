@@ -98,3 +98,7 @@ Home = "home_tower"
 Visual = SubResource("visual")
 Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
 Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("home_l1"), SubResource("home_l2")]
+Wares = PackedStringArray("w:grimoire", "w:apprentice_staff", "mana_shard", "mana_crystal", "moonstone", "moonstone_earring", "moon_charm")
+TradeHint = "Bâtons, grimoires, pierres. Rien pour les curieux."
+WorkingPlaces = PackedStringArray("tower", "home")
+TeachesMagic = true

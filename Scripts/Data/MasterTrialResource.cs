@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using Isekai.Simulation.Town;
 
@@ -28,5 +29,17 @@ public partial class MasterTrialResource : Resource
     [Export(PropertyHint.MultilineText)]
     public string Welcome { get; set; } = string.Empty;
 
-    public MasterTrial ToTrial() => new(Profession, MinLevel, ItemId, Count);
+    /// <summary>Ce qui lui manque, un jour après l'autre (objets), pour les coups de main.</summary>
+    [Export]
+    public string[] ChoreItems { get; set; } = System.Array.Empty<string>();
+
+    /// <summary>Combien, dans le même ordre.</summary>
+    [Export]
+    public int[] ChoreCounts { get; set; } = System.Array.Empty<int>();
+
+    /// <summary>Ce qu'il dit quand on l'a aidé.</summary>
+    [Export]
+    public string[] Thanks { get; set; } = System.Array.Empty<string>();
+
+    public MasterTrial ToTrial() => new(Profession, MinLevel, ItemId, Count, ChoreItems.Zip(ChoreCounts).Select(c => (c.First, c.Second)).ToArray());
 }

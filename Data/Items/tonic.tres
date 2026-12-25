@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/tonic.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "tonic"
+Name = "Tonique de brume"
+Description = "Pétille un peu trop. Rend 20 d’endurance, et l’envie de courir."
+Icon = ExtResource("art")
+Weight = 0.4
+Price = 14
+RestoreStamina = 20

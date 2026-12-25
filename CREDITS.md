@@ -98,7 +98,9 @@ servi qu'à classer les puissances : aucun nom propre, image ni personnage n'en 
 
 Le 25/12/2026 : icônes de l'ardoise du meunier, des casques de mineurs, du registre et de la petite lame
 (`Assets/Textures/Items/{mill_tally,miner_helmets,garrison_register,small_blade}.png`), création originale
-(`Tools/blender/illustrer_objets.py`), sans IA générative.
+(`Tools/blender/illustrer_objets.py`), sans IA générative. De même pour la soupe, le pain, le festin, les trois fioles, la
+broigne, l'amulette, le manteau et le bois de cœur
+(`{root_soup,ale_bread,road_feast,tonic,strong_potion,vigor_elixir,banded_vest,moon_charm,shadow_cloak,heartwood}.png`).
 
 Le 24/12/2026 toujours, mêmes conditions (**modèle et licence à confirmer**) : portraits de l'archère et du chef des bandits
 (`Assets/Textures/Portraits/bandit_*.png`), icônes de bière, tissu, farine, sel, outils, carcasse et cheval

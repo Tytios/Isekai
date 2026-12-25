@@ -169,34 +169,7 @@ public partial class WorldController
             case TownInteractionKind.Talk:
                 if (Villagers.FirstOrDefault(v => v.Data.Id == interaction.Id) is { } villager)
                 {
-                    villager.View.Frozen = Indoors;
-                    villager.View.FaceTowards(_heroView.GlobalPosition);
-                    _heroView.FaceTowards(villager.View.GlobalPosition);
-                    if (villager.Data.Post == "desk")
-                    {
-                        OpenCounter(villager);
-                        break;
-                    }
-
-                    string Line() => Talk(villager.Data.Id).Replace($"{villager.Data.Name} : ", string.Empty);
-                    // D'abord ce qu'il a entendu dire du héros ; ensuite, la conversation ordinaire.
-                    string hello = Remark(villager) is { } remark ? $"« {remark} »" : Line();
-                    _choiceMenu.Open($"{villager.Data.Name} · {villager.Data.Role}", hello, () =>
-                    {
-                        var choices = new List<MenuChoice> { new("DISCUTER", Line) };
-                        if (villager.Data.ServiceLabel.Length > 0)
-                        {
-                            choices.Add(new MenuChoice(villager.Data.ServiceLabel, () =>
-                            {
-                                _villageMenu.Open(this, villager.Data.ServiceTab);
-                                return null;
-                            }));
-                        }
-
-                        choices.AddRange(TavernChoices(villager));
-                        choices.AddRange(FamilyChoices(villager));
-                        return choices;
-                    }, "banner_village");
+                    TalkTo(villager);
                 }
 
                 break;
@@ -235,9 +208,42 @@ public partial class WorldController
                 break;
             default:
                 _heroView.PlayIdle();
-                _villageMenu.Open(this, int.TryParse(interaction.Id, out int tab) ? tab : null);
+                int tab = int.TryParse(interaction.Id, out int asked) ? asked : 0;
+                if (tab == MerchantTab)
+                {
+                    VisitStall(interaction);
+                    break;
+                }
+
+                // L'atelier et le mannequin restent à disposition : le maître, lui, se rencontre.
+                _villageMenu.Open(this, tab);
                 break;
         }
+    }
+
+    /// <summary>Le héros s'adresse à quelqu'un : ce qu'il dit, puis ce qu'il peut faire pour lui.</summary>
+    private void TalkTo(Villager villager)
+    {
+        villager.View.Frozen = Indoors;
+        villager.View.FaceTowards(_heroView.GlobalPosition);
+        _heroView.FaceTowards(villager.View.GlobalPosition);
+        if (villager.Data.Post == "desk")
+        {
+            OpenCounter(villager);
+            return;
+        }
+
+        string Line() => Talk(villager.Data.Id).Replace($"{villager.Data.Name} : ", string.Empty);
+        // D'abord ce qu'il a entendu dire du héros ; ensuite, la conversation ordinaire.
+        string hello = Remark(villager) is { } remark ? $"« {remark} »" : Line();
+        _choiceMenu.Open($"{villager.Data.Name} · {villager.Data.Role}", hello, () =>
+        {
+            var choices = new List<MenuChoice> { new("DISCUTER", Line) };
+            choices.AddRange(TradeChoices(villager));
+            choices.AddRange(TavernChoices(villager));
+            choices.AddRange(FamilyChoices(villager));
+            return choices;
+        }, "banner_village");
     }
 
     /// <summary>Où se tient un habitant pour telle activité : à la taverne, à la guilde ou chez lui, il est à l'intérieur.</summary>

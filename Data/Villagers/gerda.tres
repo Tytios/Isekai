@@ -72,3 +72,6 @@ Carried = ExtResource("mug_glb")
 CarriedAt = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0.045, 1.5, 0.37)
 Schedule = [SubResource("s1")]
 Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4")]
+Wares = PackedStringArray("travel_ration", "hearty_stew", "root_soup", "ale_bread", "road_feast", "flour", "ale")
+TradeHint = "Des rations qui tiennent au corps, et de la bière."
+Teaches = Array[int]([6])

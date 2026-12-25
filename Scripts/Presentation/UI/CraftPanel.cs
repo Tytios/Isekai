@@ -33,11 +33,8 @@ public interface ICraftHost
     /// <summary>Réalise une recette, geste compris, puis rend le message (null si refusé).</summary>
     void Craft(RecipeResource recipe, Action<string?> done);
 
-    /// <summary>Devient apprenti d'un maître pour cette recette ; renvoie le message (null si refusé).</summary>
-    string? Apprentice(RecipeResource recipe);
-
-    /// <summary>Présente sa pièce au maître ; renvoie sa réponse (null si refusé).</summary>
-    string? Join(MasterTrialResource trial);
+    /// <summary>Qui enseigne ce métier, et où (vide : personne de connu).</summary>
+    string MastersOf(Profession profession);
 }
 
 /// <summary>
@@ -84,22 +81,23 @@ public partial class CraftPanel : VBoxContainer
         AddChild(trades);
         int xp = _host.Crafts.Xp(_profession);
         string progress = _host.Crafts.NextLevelXp(_profession) is { } next ? $"XP {xp} / {next}" : "MAÎTRE DU MÉTIER";
-        AddChild(new SectionTitle($"{ItemText.Profession(_profession)}  ·  NIVEAU {_host.Crafts.Level(_profession)}  ·  {progress}"));
+        MasterTrialResource? trial = _host.Trials.FirstOrDefault(t => t.Profession == _profession);
+        AddChild(new SectionTitle($"{ItemText.Profession(_profession)}  ·  {ItemText.Rank(_host.Crafts.Rank(_profession, trial is not null))}, NIVEAU {_host.Crafts.Level(_profession)}  ·  {progress}"));
 
         List<RecipeResource> recipes = _host.Recipes.Where(r => r.Profession == _profession).OrderBy(r => r.MinLevel).ToList();
         if (recipes.Count == 0)
         {
             AddChild(ItemText.Muted(_profession switch
             {
-                Profession.Woodcutter => "Métier de récolte. Le bois mort se ramasse au pied des arbres ; il sert au sculpteur et au forgeron.",
+                Profession.Woodcutter => "Métier de récolte. Le bois mort se ramasse au pied des arbres. Chaque niveau donne plus de chances d'en rapporter une bûche de plus ; au niveau 3, tu sais trouver le bois de cœur, celui des arcs.",
                 Profession.Butcher => "Métier de chasse. Les grosses bêtes se débitent là où elles tombent ; la guilde démantèle les quartiers et garde un cinquième. Au niveau 3, tu commences à t'en passer.",
-                Profession.Miner => "Métier de récolte. Les filons affleurent contre les rochers et les collines. Un mineur averti y distingue la pierre de lune.",
-                _ => "Métier de récolte. Au début, tu ne reconnais que l'herbe vitale. Cueille même ce que tu ne connais pas : c'est ainsi que l'on apprend. Niveau 2 : racine amère. Niveau 3 : fleur de brume.",
+                Profession.Miner => "Métier de récolte. Les filons affleurent contre les rochers et les collines. Chaque niveau donne plus de chances d'en tirer un morceau de plus ; au niveau 3, tu y distingues la pierre de lune.",
+                _ => "Métier de récolte. Au début, tu ne reconnais que l'herbe vitale. Cueille même ce que tu ne connais pas : c'est ainsi que l'on apprend. Niveau 2 : racine amère. Niveau 3 : fleur de brume. Au-delà, ta main fait mieux le tri, et la cueillette est plus belle.",
             }));
             return;
         }
 
-        if (_host.Trials.FirstOrDefault(t => t.Profession == _profession) is { } trial && !_host.Crafts.IsAdmitted(_profession))
+        if (trial is not null && !_host.Crafts.IsAdmitted(_profession))
         {
             AddChild(MasterRow(trial));
         }
@@ -114,7 +112,7 @@ public partial class CraftPanel : VBoxContainer
     private Control MasterRow(MasterTrialResource data)
     {
         bool ready = _host.Crafts.CanJoin(data.ToTrial(), _host.Inventory);
-        bool here = _host.Station == CraftStation.Workshop;
+        string masters = _host.MastersOf(data.Profession);
         ItemResource? piece = _host.Items.GetValueOrDefault(data.ItemId);
         int owned = _host.Inventory.Count(data.ItemId);
         var panel = new PanelContainer { ThemeTypeVariation = ready ? "ActiveRow" : "Row" };
@@ -122,18 +120,17 @@ public partial class CraftPanel : VBoxContainer
         row.AddThemeConstantOverride("separation", 12);
         panel.AddChild(row);
         var texts = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = AlignmentMode.Center };
-        texts.AddChild(new Label { Text = "LE MAÎTRE DE LA FORGE", ThemeTypeVariation = "NoticeLabel" });
+        texts.AddChild(new Label { Text = masters.Length > 0 ? $"UN MAÎTRE  ·  {masters.ToUpperInvariant()}" : "UN MAÎTRE, QUELQUE PART", ThemeTypeVariation = "NoticeLabel" });
         Label words = ItemText.Muted($"« {data.Refusal} »");
         words.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         texts.AddChild(words);
         string demand = $"Il demande : niveau {data.MinLevel} du métier et {data.Count} × {piece?.Name ?? data.ItemId}";
-        Label state = ItemText.Muted(ready && !here ? $"{demand}. Va le voir à l'atelier du hameau." : demand);
+        Label state = ItemText.Muted(ready ? $"{demand}. Tu as tout : va lui parler." : $"{demand}. En attendant : essaie du nouveau (la première fois apprend le double), et va lui donner un coup de main, un par jour.");
         state.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         state.Tint(ready ? ReadyColor : Inks.Faded);
         texts.AddChild(state);
         row.AddChild(texts);
         row.AddChild(new ItemSlot(piece?.Icon, $"{piece?.Name ?? data.ItemId} : {owned} / {data.Count}", $"{owned}/{data.Count}", size: 60f) { FocusMode = FocusModeEnum.None, Modulate = owned >= data.Count ? Colors.White : MissingColor });
-        row.AddChild(ItemText.Action("MONTRER", () => Finish(_host.Join(data)), ready && here));
         return panel;
     }
 
@@ -166,27 +163,18 @@ public partial class CraftPanel : VBoxContainer
             row.AddChild(new ItemSlot(needed?.Icon, $"{needed?.Name ?? id} : {owned} / {count}", $"{owned}/{count}", size: 60f) { FocusMode = FocusModeEnum.None, Modulate = owned >= count ? Colors.White : MissingColor });
         }
 
-        if (!known && _host.Station == CraftStation.Workshop && data.ApprenticeLevel > 0)
-        {
-            bool accepted = _host.Crafts.CanApprentice(recipe, data.ApprenticeLevel) && _host.Purse.Copper >= data.ApprenticePrice;
-            row.AddChild(ItemText.Action($"APPRENDRE ({Coins.Short(data.ApprenticePrice)})", () => Finish(_host.Apprentice(data)), accepted));
-        }
-        else
-        {
-            row.AddChild(ItemText.Action("FABRIQUER", () => _host.Craft(data, Finish), status == CraftStatus.Ready));
-        }
-
+        row.AddChild(ItemText.Action("FABRIQUER", () => _host.Craft(data, Finish), status == CraftStatus.Ready));
         return panel;
     }
 
-    private static string StateText(RecipeResource data, CraftStatus status) => status switch
+    private string StateText(RecipeResource data, CraftStatus status) => status switch
     {
-        CraftStatus.Ready => $"Prêt à fabriquer  ·  +{data.Xp} XP de métier",
-        CraftStatus.NeedsMaster => "Au feu de la forge : il faut l'accord du maître",
+        CraftStatus.Ready => $"Prêt à fabriquer  ·  +{_host.Crafts.XpFor(data.ToRecipe())} XP de métier{(_host.Crafts.IsFirst(data.Id) ? "  ·  PREMIÈRE FOIS !" : _host.Crafts.XpFor(data.ToRecipe()) < data.Xp ? "  ·  trop facile pour toi" : string.Empty)}",
+        CraftStatus.NeedsMaster => "Travail d'atelier : il faut l'accord d'un maître",
         CraftStatus.LevelTooLow => $"Demande le niveau {data.MinLevel} du métier",
         CraftStatus.WrongPlace => data.Station == CraftStation.Camp ? "À faire près d'un feu de camp ou à l'atelier" : "À faire à l'atelier du hameau",
         CraftStatus.MissingIngredients => "Il manque des ingrédients",
-        _ => $"À découvrir : niveau {data.MeritLevel} du métier, recette rare des ruines, ou un maître de l'atelier (niveau {data.ApprenticeLevel})",
+        _ => $"À découvrir : niveau {data.MeritLevel} du métier, recette rare des ruines, ou un maître du métier (niveau {data.ApprenticeLevel})",
     };
 
     private void Finish(string? message)

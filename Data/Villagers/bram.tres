@@ -79,3 +79,5 @@ Carried = ExtResource("7_carried")
 CarriedAt = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0.045, 1.5, 0.37)
 Schedule = [SubResource("s1")]
 Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5")]
+Wares = PackedStringArray("ale", "ale_bread")
+TradeHint = "De la bière, par tonnelet."

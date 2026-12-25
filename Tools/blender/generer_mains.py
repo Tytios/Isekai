@@ -43,6 +43,9 @@ POSES = {
     "Pince": {"index": (62, 48, 14, 0), "majeur": (66, 52, 20, -2), "annulaire": (44, 52, 28, -4), "auriculaire": (40, 52, 30, -9), "pouce": (52, 20, 6, 8)},
     "Poing": {"index": (72, 86, 44, 2), "majeur": (74, 88, 46, 0), "annulaire": (76, 88, 46, -4), "auriculaire": (76, 84, 44, -10), "pouce": (62, 34, 44, 10)},
     "Plat": {"index": (2, 5, 3, 0), "majeur": (3, 6, 4, 0), "annulaire": (4, 7, 5, 0), "auriculaire": (6, 9, 6, 0), "pouce": (-6, 4, 6, 0)},
+    # Tenir une feuille par le côté : quatre doigts à plat derrière, le pouce passe devant (dernier nombre : il pivote
+    # sur lui-même). La feuille est le plan y = 0,0205 ; angles calculés pour que rien ne la traverse.
+    "Feuille": {"index": (3.9, 6.4, 4.1, 0), "majeur": (4.8, 6.2, 1.9, 0), "annulaire": (4.0, 7.8, 3.1, 0), "auriculaire": (4.8, 6.7, 5.1, 0), "pouce": (-40.2, 22.2, 24.8, 38.7, -119.5)},
 }
 
 
@@ -246,13 +249,13 @@ def add_poses(rig):
         action = bpy.data.actions.new(pose)
         action.use_fake_user = True
         data.action = action
-        for name, (a, b, c, spread) in fingers.items():
+        for name, (a, b, c, spread, *twist) in fingers.items():
             for k, bend in enumerate((a, b, c)):
                 bone = rig.pose.bones[f"{name}_{k + 1}"]
                 bone.rotation_mode = "QUATERNION"
                 turn = Quaternion((1, 0, 0), math.radians(bend))
                 if k == 0:
-                    turn = Quaternion((0, 0, 1), math.radians(spread)) @ turn
+                    turn = Quaternion((0, 0, 1), math.radians(spread)) @ Quaternion((0, 1, 0), math.radians(twist[0] if twist else 0)) @ turn
                 bone.rotation_quaternion = turn
                 for frame in (0, 10):
                     bone.keyframe_insert("rotation_quaternion", frame=frame)

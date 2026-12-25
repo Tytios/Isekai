@@ -5,6 +5,13 @@ using Isekai.Simulation.Progression;
 
 namespace Isekai.Simulation.Town;
 
+/// <summary>Le dernier échange avec un marchand, qu'il accepte de défaire tant qu'on est devant lui.</summary>
+/// <param name="ItemId">Objet.</param>
+/// <param name="Count">Quantité.</param>
+/// <param name="Total">Ce qui a été payé, d'un côté ou de l'autre.</param>
+/// <param name="Sold">Le héros vendait.</param>
+public sealed record Deal(string ItemId, int Count, int Total, bool Sold);
+
 /// <summary>
 /// L'étal d'un marchand : ce qui reste vraiment en stock au village (<see cref="Market.Stock"/>). Ce qu'on lui
 /// vend y reste, jusqu'à ce que quelqu'un l'achète.
@@ -12,6 +19,45 @@ namespace Isekai.Simulation.Town;
 public sealed class MerchantStore
 {
     public Inventory Items { get; } = new();
+
+    /// <summary>Le dernier échange, tant qu'on peut le défaire.</summary>
+    public Deal? Last { get; private set; }
+
+    /// <summary>Plusieurs exemplaires d'un coup ne font qu'un échange, et se reprennent ensemble.</summary>
+    public void Remember(Deal deal) => Last = deal;
+
+    /// <summary>On s'en va : ce qui est fait est fait.</summary>
+    public void Settle() => Last = null;
+
+    /// <summary>Défait le dernier échange, au même prix : un clic malheureux ne coûte rien.</summary>
+    public bool Undo(Inventory hero, Purse purse, Market market)
+    {
+        if (Last is not { } deal)
+        {
+            return false;
+        }
+
+        (Inventory from, Inventory to) = deal.Sold ? (Items, hero) : (hero, Items);
+        if (from.Count(deal.ItemId) < deal.Count || (deal.Sold && !purse.TrySpend(deal.Total)))
+        {
+            return false;
+        }
+
+        from.TryRemove(deal.ItemId, deal.Count);
+        to.Add(deal.ItemId, deal.Count);
+        if (deal.Sold)
+        {
+            market.Bought(deal.ItemId, deal.Count);
+        }
+        else
+        {
+            purse.Earn(deal.Total);
+            market.Sold(deal.ItemId, deal.Count);
+        }
+
+        Last = null;
+        return true;
+    }
 
     /// <summary>Remet l'étal en accord avec le stock du village : des artisans ont livré, d'autres clients sont passés.</summary>
     public void Fill(Market market)
@@ -46,6 +92,7 @@ public sealed class MerchantStore
 
         Items.TryRemove(itemId, 1);
         hero.Add(itemId, 1);
+        Last = new Deal(itemId, 1, price, Sold: false);
         return true;
     }
 
@@ -64,6 +111,7 @@ public sealed class MerchantStore
 
         Items.Add(itemId, count);
         purse.Earn(total);
+        Last = new Deal(itemId, count, total, Sold: true);
         return total;
     }
 }

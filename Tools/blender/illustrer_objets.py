@@ -19,6 +19,9 @@ rod = taverne.rod
 decor.PALETTE.update({
     "acier_i": ((.46, .52, .62), .35), "acier_sombre": ((.17, .20, .27), .5), "cuir_i": ((.20, .085, .042), .8), "cuir_clair": ((.34, .17, .085), .8),
     "bois_i": ((.27, .155, .082), .9), "pierre_i": ((.052, .062, .085), .9), "craie": ((.74, .75, .72), 1.0), "page": ((.62, .53, .38), 1.0), "encre": ((.035, .035, .06), 1.0),
+    "mie": ((.62, .40, .19), 1.0), "croute": ((.33, .14, .045), .9), "bouillon": ((.42, .16, .035), .5), "herbe_i": ((.10, .26, .07), .9), "racine": ((.55, .36, .20), .9),
+    "fromage": ((.80, .56, .16), .8), "verre_vert": ((.10, .42, .24), .55), "verre_rouge": ((.55, .035, .045), .55), "verre_bleu": ((.07, .22, .62), .55), "liege": ((.44, .28, .15), 1.0),
+    "etiquette": ((.68, .58, .42), 1.0), "lune": ((.70, .78, .92), .35), "ombre_i": ((.050, .040, .095), .95), "ombre_claire": ((.105, .085, .19), .95), "coeur": ((.60, .23, .055), .8), "coeur_clair": ((.80, .42, .13), .8),
     "laiton_i": ((.55, .34, .10), .45), "flamme_i": ((1.0, .55, .16), 1.0), "ruban": ((.30, .040, .045), .9),
 })
 decor.EMISSIVE["flamme_i"] = 4.0
@@ -98,12 +101,188 @@ def small_blade():
     return b.finish("small_blade")
 
 
+def bowl(b, z=0.0):
+    cylinder(b, 0, 0, z, z + .10, .42, "bois_i", segments=10)
+    cylinder(b, 0, 0, z + .08, z + .62, .46, "bois_i", segments=12, top_radius=1.0)
+    cylinder(b, 0, 0, z + .62, z + .70, 1.05, "cuir_clair", segments=12)
+
+
+def root_soup():
+    b = Builder()
+    bowl(b)
+    cylinder(b, 0, 0, .66, .73, .88, "bouillon", segments=12)
+    rng = random.Random(3)
+    for k in range(9):
+        a, r = k * 2.4, .18 + .07 * k
+        x, y = math.cos(a) * r, math.sin(a) * r
+        if k % 3 == 2:
+            prism(b, [Vector((x - .16, y, .74)), Vector((x, y - .07, .76)), Vector((x + .17, y, .74)), Vector((x, y + .07, .76))], Vector((0, 0, .03)), "herbe_i")
+        else:
+            cylinder(b, x, y, .68, .80 + rng.uniform(0, .05), .13, "racine", segments=6, top_radius=.10)
+    rod(b, (.30, .25, .74), (1.18, .62, 1.36), .055, "cuir_clair", sides=6)
+    return b.finish("root_soup")
+
+
+def loaf(b, x, y, z, length, r):
+    """Une miche à pans : ventre rond, entailles claires sur le dos."""
+    ring = [Vector((0, math.cos(a) * r, max(-.55 * r, math.sin(a) * r * .86))) for a in (math.tau * k / 10 + .31 for k in range(10))]
+    cuts = [(-.5, .45), (-.40, .82), (-.22, 1.0), (.22, 1.0), (.40, .82), (.5, .45)]
+    for (u0, k0), (u1, k1) in zip(cuts, cuts[1:]):
+        for k in range(10):
+            p, q = ring[k], ring[(k + 1) % 10]
+            face = [Vector((x + u0 * length, y + p.y * k0, z + p.z * k0)), Vector((x + u0 * length, y + q.y * k0, z + q.z * k0)), Vector((x + u1 * length, y + q.y * k1, z + q.z * k1)), Vector((x + u1 * length, y + p.y * k1, z + p.z * k1))]
+            prism(b, face, Vector((x + (u0 + u1) / 2 * length, y, z)) * .02 - face[0] * .02, "croute")
+    for s in (-1, 1):
+        cylinder(b, x + s * .47 * length, y, z - .3 * r, z + .30 * r, .36 * r, "croute", segments=8)
+    for k in (-.27, 0, .27):
+        rod(b, (x + k * length - .10, y - .52 * r, z + .76 * r), (x + k * length + .10, y + .34 * r, z + .88 * r), .062 * r / .5, "mie", sides=5)
+
+
+def ale_bread():
+    b = Builder()
+    loaf(b, 0, .10, .42, 2.1, .62)
+    # Une tranche coupée, posée devant.
+    cylinder(b, -.34, -.92, -.04, .10, .44, "croute", segments=11)
+    cylinder(b, -.34, -.92, .06, .13, .37, "mie", segments=11)
+    return b.finish("ale_bread")
+
+
+def road_feast():
+    b = Builder()
+    box(b, -1.30, -.72, -.10, 1.30, .74, .02, "bois_i")
+    loaf(b, -.46, .32, .36, 1.35, .40)
+    prism(b, [Vector((.35, -.42, .02)), Vector((1.02, -.18, .02)), Vector((.98, -.58, .02))], Vector((0, 0, .40)), "fromage")
+    cylinder(b, .80, .36, .02, .62, .30, "cuir_clair", segments=9, top_radius=.27)
+    cylinder(b, .80, .36, .56, .66, .24, "page", segments=9)
+    for z in (.14, .46):
+        cylinder(b, .80, .36, z, z + .06, .315, "acier_sombre", segments=9)
+    rod(b, (-1.05, -.40, .16), (-.52, -.32, .20), .060, "page", sides=6)
+    rod(b, (-.62, -.34, .20), (-.16, -.28, .24), .13, "bouillon", r1=.25, sides=8)
+    rod(b, (-.18, -.28, .24), (.10, -.26, .24), .25, "bouillon", r1=.12, sides=8)
+    return b.finish("road_feast")
+
+
+def flask(b, glass, belly, height, neck, label=False, sides=9):
+    """Fiole : ventre à pans, col, bouchon."""
+    steps = [(0, .62), (.22, 1.0), (.58, .96), (.86, .52), (1.0, neck / belly)]
+    for (h0, r0), (h1, r1) in zip(steps, steps[1:]):
+        cylinder(b, 0, 0, h0 * height, h1 * height, r0 * belly, glass, segments=sides, top_radius=r1 * belly)
+    cylinder(b, 0, 0, height, height + .34, neck, glass, segments=sides)
+    cylinder(b, 0, 0, height + .28, height + .38, neck * 1.35, glass, segments=sides)
+    cylinder(b, 0, 0, height + .36, height + .60, neck * .92, "liege", segments=7, top_radius=neck * 1.05)
+    if label:
+        box(b, -.34, -belly * 1.02, height * .24, .34, -belly * .86, height * .58, "etiquette")
+
+
+def tonic():
+    b = Builder()
+    flask(b, "verre_vert", .50, 1.25, .17, sides=7)
+    rod(b, (-.22, -.02, 1.36), (.24, -.16, 1.36), .045, "ruban", sides=5)
+    rod(b, (.20, -.16, 1.36), (.38, -.20, 1.02), .035, "ruban", sides=5)
+    return b.finish("tonic")
+
+
+def strong_potion():
+    b = Builder()
+    flask(b, "verre_rouge", .88, 1.20, .22, label=True, sides=10)
+    # Une goutte sur l'étiquette. (Jamais de croix : aucun signe réel.)
+    prism(b, [Vector((0, -.93, .67)), Vector((-.11, -.93, .47)), Vector((-.07, -.93, .36)), Vector((.07, -.93, .36)), Vector((.11, -.93, .47))], Vector((0, .04, 0)), "ruban")
+    return b.finish("strong_potion")
+
+
+def vigor_elixir():
+    b = Builder()
+    for (z0, r0), (z1, r1) in zip([(0, .20), (.55, .50), (1.15, .42)], [(.55, .50), (1.15, .42), (1.62, .15)]):
+        cylinder(b, 0, 0, z0, z1, r0, "verre_bleu", segments=6, top_radius=r1)
+    for z, r in ((.50, .535), (1.12, .455), (1.60, .20)):
+        cylinder(b, 0, 0, z, z + .08, r, "laiton_i", segments=6)
+    cylinder(b, 0, 0, 1.66, 1.92, .12, "liege", segments=6, top_radius=.15)
+    cylinder(b, 0, 0, -.12, .06, .34, "laiton_i", segments=6, top_radius=.24)
+    return b.finish("vigor_elixir")
+
+
+def banded_vest():
+    """Broigne : un buste de cuir, des bandes de fer qui se recouvrent, des épaules."""
+    b = Builder()
+    half = [(.52, -.95), (.62, -.30), (.74, .30), (.80, .72), (.50, .98), (.22, .86)]
+    outline = [Vector((x, 0, z)) for x, z in half] + [Vector((-x, 0, z)) for x, z in reversed(half)]
+    prism(b, outline, Vector((0, .34, 0)), "cuir_i")
+    for k in range(5):
+        z = -.88 + k * .30
+        w = .56 + .045 * k
+        prism(b, [Vector((-w, -.02, z)), Vector((0, -.20, z - .05)), Vector((w, -.02, z)), Vector((w, -.02, z + .24)), Vector((0, -.20, z + .19)), Vector((-w, -.02, z + .24))][:3] + [Vector((w, -.02, z + .24)), Vector((0, -.20, z + .19)), Vector((-w, -.02, z + .24))], Vector((0, .07, 0)), "acier_i" if k % 2 else "acier_sombre")
+        for s in (-1, 1):
+            rod(b, (s * (w - .10), -.10, z + .11), (s * (w - .10), .02, z + .11), .035, "laiton_i", sides=6)
+    for s in (-1, 1):
+        prism(b, [Vector((s * .46, -.12, 1.00)), Vector((s * 1.02, -.10, .78)), Vector((s * 1.08, -.10, .46)), Vector((s * .78, -.12, .52))], Vector((0, .46, 0)), "acier_i")
+        rod(b, (s * .30, -.10, .92), (s * .22, -.12, .60), .055, "cuir_clair", sides=5)
+    return b.finish("banded_vest")
+
+
+def moon_charm():
+    b = Builder()
+    # Une pleine lune, ses mers et ses cratères. (Ni croissant ni étoile : aucun signe réel.)
+    rod(b, (0, -.02, 0), (0, .16, 0), .68, "lune", sides=14)
+    rod(b, (0, -.10, 0), (0, -.02, 0), .52, "lune", r1=.68, sides=14)
+    for x, z, r in ((-.22, .20, .17), (.20, .02, .12), (-.06, -.28, .14), (.26, .32, .07), (-.36, -.10, .07)):
+        rod(b, (x, -.115, z), (x, -.09, z), r, "acier_i", sides=8)
+    ring = [Vector((math.cos(math.tau * k / 16) * .95, .10, math.sin(math.tau * k / 16) * .95)) for k in range(17)]
+    for p, q in zip(ring, ring[1:]):
+        rod(b, p, q, .085, "coeur", sides=6)
+    rod(b, (0, .10, .95), (0, .10, 1.18), .09, "laiton_i", sides=6)
+    for s in (-1, 1):
+        rod(b, (0, .10, 1.16), (s * .62, .12, 1.78), .035, "cuir_clair", sides=5)
+    return b.finish("moon_charm")
+
+
+def shadow_cloak():
+    """Un manteau pendu : plis en éventail, col de fourrure, agrafe."""
+    b = Builder()
+    n = 9
+    for k in range(n):
+        u0, u1 = -1 + 2 * k / n, -1 + 2 * (k + 1) / n
+        d0, d1 = (.16 if k % 2 else -.10), (-.10 if k % 2 else .16)
+        foot = -1.10 + .10 * (k % 3)
+        prism(b, [Vector((u0 * .40, d0 * .4, .80)), Vector((u1 * .40, d1 * .4, .80)), Vector((u1 * 1.02, d1, foot)), Vector((u0 * 1.02, d0, foot))], Vector((0, .06, 0)), "ombre_i" if k % 2 else "ombre_claire")
+    rng = random.Random(9)
+    for k in range(13):
+        a = math.pi * (k / 12)
+        x, z = math.cos(a) * .58, .74 + math.sin(a) * .26
+        rod(b, (x, -.10, z), (x * 1.22, -.26, z - .24 - rng.uniform(0, .10)), .15, "ombre_claire" if k % 2 else "ombre_i", r1=.02, sides=5)
+    cylinder(b, 0, -.24, .60, .74, .12, "laiton_i", segments=6)
+    rod(b, (-.30, -.22, .72), (.30, -.22, .72), .035, "laiton_i", sides=5)
+    return b.finish("shadow_cloak")
+
+
+def heartwood():
+    """Un tronc fendu : l'écorce sombre, et au milieu le bois ambré."""
+    b = Builder()
+    rod(b, (-1.0, .30, 0), (.86, -.40, 0), .62, "bois_i", sides=10)
+    d = Vector((1.86, -.70, 0)).normalized()
+    end = Vector((.86, -.40, 0))
+    for r, t, mat in ((.55, .03, "coeur"), (.42, .05, "coeur_clair"), (.30, .07, "coeur"), (.17, .09, "coeur_clair")):
+        rod(b, end - d * .02, end + d * t, r, mat, sides=10)
+    rod(b, (-.30, .02, .50), (-.52, .02, .98), .13, "bois_i", r1=.09, sides=7)
+    rod(b, (-.52, .02, .97), (-.53, .02, 1.0), .075, "coeur_clair", sides=7)
+    return b.finish("heartwood")
+
+
 # Nom : (modèle, inclinaison en degrés, cadrage).
 ITEMS = {
     "mill_tally": (tally, (-6, 8, 24), 3.6),
     "miner_helmets": (helmets, (-14, 0, 16), 3.7),
     "garrison_register": (register, (-46, 0, 14), 3.6),
     "small_blade": (small_blade, (0, 24, 10), 3.1),
+    "root_soup": (root_soup, (-34, 0, 12), 2.9),
+    "ale_bread": (ale_bread, (-34, 0, 22), 3.1),
+    "road_feast": (road_feast, (-36, 0, 14), 3.4),
+    "tonic": (tonic, (-10, 10, 16), 2.7),
+    "strong_potion": (strong_potion, (-10, -8, 10), 2.9),
+    "vigor_elixir": (vigor_elixir, (-8, 12, 20), 3.0),
+    "banded_vest": (banded_vest, (-4, 0, 16), 2.9),
+    "moon_charm": (moon_charm, (-4, 6, 14), 3.6),
+    "shadow_cloak": (shadow_cloak, (-4, 0, 14), 3.0),
+    "heartwood": (heartwood, (-20, 0, 4), 3.1),
 }
 
 

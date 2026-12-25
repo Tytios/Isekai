@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/vigor_elixir.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "vigor_elixir"
+Name = "Élixir de vigueur"
+Description = "Une nuit de sommeil en flacon. Ne pas en faire une habitude. Rend 40 PV et 40 d’endurance."
+Icon = ExtResource("art")
+Weight = 0.4
+Price = 70
+HealHp = 40
+RestoreStamina = 40

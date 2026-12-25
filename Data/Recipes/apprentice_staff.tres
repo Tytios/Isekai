@@ -12,3 +12,4 @@ ResultId = "apprentice_staff"
 Xp = 24
 Station = 1
 IsWeapon = true
+NeedsMaster = true

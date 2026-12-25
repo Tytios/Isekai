@@ -150,11 +150,7 @@ public partial class WorldController
         }
 
         choices.Add(new MenuChoice("DISCUTER", () => Talk(clerk.Data.Id).Replace($"{clerk.Data.Name} : ", string.Empty)));
-        choices.Add(new MenuChoice(clerk.Data.ServiceLabel, () =>
-        {
-            _villageMenu.Open(this, clerk.Data.ServiceTab);
-            return null;
-        }));
+        choices.AddRange(TradeChoices(clerk));
         return choices;
     }
 

@@ -67,6 +67,140 @@ public class CraftAndTradeTests
     }
 
     [Fact]
+    public void Practice_PaysDoubleTheFirstTime_ThenLessAndLess()
+    {
+        var easy = new Recipe("easy", Profession.Tanner, 1, new Dictionary<string, int>(), "easy", Xp: 8);
+        var crafts = new Crafts();
+        Assert.Equal(16, crafts.XpFor(easy));
+        Assert.True(crafts.TryCraft(easy, new Inventory(), CraftStation.Anywhere));
+        Assert.Equal(16, crafts.Xp(Profession.Tanner));
+        Assert.Equal(8, crafts.XpFor(easy));
+
+        // On se lasse d'une pièce trop facile, mais elle apprend toujours un peu.
+        crafts.Gain(Profession.Tanner, 30);
+        Assert.Equal((3, 4), (crafts.Level(Profession.Tanner), crafts.XpFor(easy)));
+        crafts.Gain(Profession.Tanner, 60);
+        Assert.Equal((4, 2), (crafts.Level(Profession.Tanner), crafts.XpFor(easy)));
+
+        // Une première fois le reste après une sauvegarde.
+        Assert.False(new Crafts(crafts.Capture(), crafts.Learned).IsFirst("easy"));
+    }
+
+    [Fact]
+    public void Master_TakesHelpOnceADay_AndGivesTheFirstTitle()
+    {
+        var trial = new MasterTrial(Profession.Sculptor, 2, "figurine", 1, new[] { ("wood", 3), ("fiber", 2) });
+        var crafts = new Crafts();
+        var bag = new Inventory(new Dictionary<string, int> { ["wood"] = 6, ["fiber"] = 2, ["figurine"] = 1 });
+
+        Assert.Equal(CraftRank.Curious, crafts.Rank(Profession.Sculptor, hasMaster: true));
+        Assert.Equal(8, crafts.TryHelp(trial, 4, bag));
+        Assert.Equal(3, bag.Count("wood"));
+        Assert.Equal(0, crafts.TryHelp(trial, 4, bag));
+
+        var later = new Crafts(crafts.Capture(), crafts.Learned, crafts.CaptureHelp());
+        Assert.False(later.CanHelp(trial, 4));
+        Assert.Equal(8, later.TryHelp(trial, 5, bag));
+        Assert.Equal(0, bag.Count("fiber"));
+
+        // Deux jours à rendre service : assez pour oser montrer son travail.
+        Assert.Equal((2, CraftRank.Curious), (later.Level(Profession.Sculptor), later.Rank(Profession.Sculptor, hasMaster: true)));
+        Assert.True(later.TryJoin(trial, bag));
+        Assert.Equal(CraftRank.Novice, later.Rank(Profession.Sculptor, hasMaster: true));
+    }
+
+    [Fact]
+    public void GoodGatherer_BringsBackMore()
+    {
+        var node = new GatherNode("wood", Profession.Woodcutter, 1, "log", "", 1, 1, 1, HexFeature.None, 1);
+        int Total(int xp)
+        {
+            var bag = new Inventory();
+            var crafts = new Crafts(new Dictionary<string, int> { ["Woodcutter"] = xp });
+            var random = new SeededRandom(3);
+            for (int i = 0; i < 100; i++)
+            {
+                Gathering.Collect(node, crafts, bag, random);
+            }
+
+            return bag.Count("log");
+        }
+
+        Assert.Equal(0, Gathering.BonusChance(1, 1));
+        Assert.Equal(100, Gathering.BonusChance(6, 1));
+        Assert.Equal(200, Total(420));
+        Assert.True(Total(0) < Total(100));
+    }
+
+    [Fact]
+    public void Trader_SellsOnlyItsWares_WhereItServes()
+    {
+        var bazaar = new Trader("odric", System.Array.Empty<string>(), General: true, new[] { "market" });
+        var mage = new Trader("corvin", new[] { "potion" }, General: false, new[] { "market", "home" });
+        Trader[] town = { bazaar, mage };
+
+        Assert.True(mage.Carries("potion", town));
+        Assert.False(mage.Carries("rope", town));
+        Assert.False(bazaar.Carries("potion", town));
+        Assert.True(bazaar.Carries("rope", town));
+        Assert.True(bazaar.Buys("potion"));
+        Assert.False(mage.Buys("rope"));
+
+        ScheduleEntry[] day = { new(7, "ouvre", "market"), new(12, "mange", "tavern"), new(13, "vend", "market"), new(22, "dort", Routine.Bed) };
+        Assert.True(bazaar.Serves(Routine.Current(day, 8)));
+        Assert.False(bazaar.Serves(Routine.Current(day, 12.5)));
+        Assert.False(bazaar.Serves(Routine.Current(day, 3)));
+        Assert.Equal(13, bazaar.NextOpening(day, 12.5));
+        Assert.Equal(7, bazaar.NextOpening(day, 23));
+        Assert.Null(new Trader("x", town[0].Wares, true, new[] { "forge" }).NextOpening(day, 3));
+    }
+
+    [Fact]
+    public void Deal_CanBeUndone_WhileStandingThere()
+    {
+        var market = new Market(normal: new Dictionary<string, double> { ["rope"] = 3 });
+        var store = new MerchantStore();
+        store.Fill(market);
+        var bag = new Inventory(new Dictionary<string, int> { ["pelt"] = 4 });
+        var purse = new Purse(50);
+
+        Assert.Equal(12, store.Sell(bag, purse, "pelt", 4, 12));
+        market.Sold("pelt", 4);
+        Assert.True(store.Undo(bag, purse, market));
+        Assert.Equal((4, 50, 0), (bag.Count("pelt"), purse.Copper, market.Stock("pelt")));
+        Assert.False(store.Undo(bag, purse, market));
+
+        Assert.True(store.Buy(bag, purse, "rope", 5));
+        market.Bought("rope", 1);
+        Assert.True(store.Undo(bag, purse, market));
+        Assert.Equal((0, 50, 3), (bag.Count("rope"), purse.Copper, market.Stock("rope")));
+
+        store.Buy(bag, purse, "rope", 5);
+        store.Settle();
+        Assert.False(store.Undo(bag, purse, market));
+    }
+
+    [Fact]
+    public void Expert_PaysBetter_ButNeverMoreThanItSells()
+    {
+        for (int value = 1; value < 60; value++)
+        {
+            var market = new Market();
+            int paid = market.SaleValue("x", value, 10, Trader.ExpertBonus);
+            Assert.True(paid >= market.SaleValue("x", value, 10));
+            market.Sold("x", 10);
+            int back = 0;
+            for (int i = 0; i < 10; i++)
+            {
+                back += market.Price("x", MerchantStore.PriceOf(0, value));
+                market.Bought("x", 1);
+            }
+
+            Assert.True(back >= paid, $"valeur {value} : vendu {paid}, racheté {back}");
+        }
+    }
+
+    [Fact]
     public void SecretRecipe_ComesFromAMaster_ARareRecipe_OrMerit()
     {
         var bag = new Inventory(new Dictionary<string, int> { ["herb"] = 9 });

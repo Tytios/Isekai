@@ -57,7 +57,7 @@ Ou à la main :
 | `--hold=move_back` | Développement : maintient une touche d'action (tester le déplacement au clavier) |
 | `--save-slot=essai` | Développement : sauvegarde et reprise dans un emplacement de test (sans toucher la vraie partie) |
 | `--give-loot` | Développement : un exemplaire de chaque objet de butin dans le sac |
-| `--at-village` / `--village=0..5` | Développement : démarre au village, sur l'onglet indiqué (guilde, marchand, auberge, habitants, entraînement, atelier) |
+| `--at-village` / `--village=1 --who=corvin` | Développement : démarre au village, devant ce service (0 guilde, 1 marchand, 2 auberge, 4 entraînement, 5 atelier) rendu par cette personne ; `--show=master` et `--show=stall` : un maître, un étal (bâché la nuit) |
 | `--gold=200` | Développement : fixe la bourse du héros |
 | `--bag` | Développement : ouvre le sac dès l'arrivée |
 | `--equip=hunting_bow,round_shield` | Développement : donne et équipe ces armes |

@@ -91,3 +91,5 @@ Post = "desk"
 Visual = SubResource("visual")
 Schedule = [SubResource("s1")]
 Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7")]
+Wares = PackedStringArray("bandage", "poultice")
+TradeHint = "L’infirmerie de la guilde : des bandages, jour et nuit."

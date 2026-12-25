@@ -26,7 +26,7 @@ namespace Isekai.Simulation.Saves;
 public sealed record SaveGame
 {
     /// <summary>Version actuelle du format.</summary>
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     public int Version { get; init; } = CurrentVersion;
 
@@ -100,6 +100,9 @@ public sealed record HeroSave
 
     /// <summary>XP des métiers. Absent des anciennes sauvegardes : aucun.</summary>
     public Dictionary<string, int> Professions { get; init; } = new();
+
+    /// <summary>Dernier coup de main donné à un maître, par métier (jour du monde). Absent des anciennes sauvegardes : aucun.</summary>
+    public Dictionary<string, int> Helped { get; init; } = new();
 
     /// <summary>Recettes secrètes apprises.</summary>
     public List<string> Recipes { get; init; } = new();

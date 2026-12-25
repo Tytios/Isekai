@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RecipeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/RecipeResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "road_feast"
+Profession = 6
+MinLevel = 5
+Ingredients = Dictionary[String, int]({"hearty_stew": 1, "ale_bread": 1, "mist_flower": 1})
+ResultId = "road_feast"
+Xp = 30
+Station = 1
+NeedsMaster = true

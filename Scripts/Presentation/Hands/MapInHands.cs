@@ -20,6 +20,10 @@ public partial class MapInHands : CanvasLayer
     private const float Height = Width * 2f / 3f;
     private const float Rise = 0.42f;
 
+    /// <summary>Où les mains tiennent la feuille : à cette distance du bord, un peu sous le milieu.</summary>
+    private const float GripInset = 0.062f;
+    private const float GripHeight = 0.35f;
+
     private static readonly Vector3 Center = new(0f, 0.005f, -0.73f);
 
     private readonly HandsResource _hands;
@@ -238,10 +242,16 @@ public partial class MapInHands : CanvasLayer
                 continue;
             }
 
-            // Pouce devant, doigts derrière la feuille, au milieu des petits côtés.
+            // Doigts à plat derrière la feuille, pouce devant : la main suit la pente du papier là où elle le tient.
             float side = arm.IsLeft ? -1f : 1f;
-            Vector3 edge = _held.Transform * new Vector3(side * ((Width * 0.5f) - 0.040f), -Height * 0.22f, CurveAt(1f) + 0.004f);
-            arm.Reach(edge, ArmView.PinchPoint, new Vector3(-side * 0.55f, 0.80f, -0.25f), new Vector3(side * 0.75f, 0.30f, -0.60f), new Vector3(side * 0.30f, -0.42f - (0.2f * (1f - lift)), 0.10f));
+            const float step = 0.05f;
+            float u = side * (1f - (GripInset / (Width * 0.5f)));
+            Vector3 at = SheetAt(u, GripHeight);
+            Vector3 inward = (SheetAt(u - (side * step), GripHeight) - at).Normalized();
+            Vector3 up = (SheetAt(u, GripHeight - step) - at).Normalized();
+            Vector3 front = (up.Cross(inward) * side).Normalized();
+            Basis turn = _held.Basis;
+            arm.Reach(_held.Transform * at, ArmView.SheetPoint, turn * ((inward * 0.93f) + (up * 0.37f)), turn * -front, new Vector3(side * 0.34f, -0.42f - (0.2f * (1f - lift)), 0.10f));
         }
     }
 
@@ -249,7 +259,7 @@ public partial class MapInHands : CanvasLayer
     {
         ArmView arm = ArmView.Create(_hands, left, 0.92f);
         arm.Pole = new Vector3(left ? -0.9f : 0.9f, -1f, 0.1f);
-        arm.Pose(HandPose.Pince, 0);
+        arm.Pose(HandPose.Feuille, 0);
         _view.AddChild(arm);
         return arm;
     }
@@ -257,6 +267,11 @@ public partial class MapInHands : CanvasLayer
     /// <summary>Le parchemin se creuse un peu au milieu, comme toute feuille tenue par les côtés.</summary>
     /// <param name="u">−1 au bord gauche, 1 au bord droit.</param>
     private static float CurveAt(float u) => 0.045f * u * u;
+
+    /// <summary>Un point de la feuille.</summary>
+    /// <param name="u">−1 au bord gauche, 1 au bord droit.</param>
+    /// <param name="v">−1 en haut, 1 en bas.</param>
+    private static Vector3 SheetAt(float u, float v) => new(u * Width * 0.5f, -v * Height * 0.5f, CurveAt(u) - (0.012f * v * v));
 
     private static ArrayMesh Curved()
     {

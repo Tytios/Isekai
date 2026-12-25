@@ -29,13 +29,42 @@ public partial class VillagerResource : Resource
     public string ServiceLabel { get; set; } = string.Empty;
 
     /// <summary>Onglet du village que ce service ouvre (0 guilde, 1 marchand, 2 auberge…).</summary>
-    [Export(PropertyHint.Range, "0,4")]
+    [Export(PropertyHint.Range, "0,5")]
     public int ServiceTab { get; set; }
+
+    /// <summary>
+    /// Ce dont il fait commerce (identifiants d'objets, « w:… » pour une arme). Personne d'autre dans le village n'en
+    /// vend, sauf un autre qui l'a aussi dans sa liste.
+    /// </summary>
+    [ExportGroup("Commerce et métier")]
+    [Export]
+    public string[] Wares { get; set; } = System.Array.Empty<string>();
+
+    /// <summary>Il tient le bazar : il rachète tout et vend ce que les autres ne vendent pas.</summary>
+    [Export]
+    public bool SellsEverythingElse { get; set; }
+
+    /// <summary>Ce qu'on trouve chez lui, en quelques mots.</summary>
+    [Export]
+    public string TradeHint { get; set; } = string.Empty;
+
+    /// <summary>Lieux de son emploi du temps où il travaille (vide : partout, sauf chez lui).</summary>
+    [Export]
+    public string[] WorkingPlaces { get; set; } = System.Array.Empty<string>();
+
+    /// <summary>Métiers dont il est maître.</summary>
+    [Export]
+    public Godot.Collections.Array<Profession> Teaches { get; set; } = new();
+
+    /// <summary>Il enseigne la magie, à qui en a déjà.</summary>
+    [Export]
+    public bool TeachesMagic { get; set; }
 
     /// <summary>
     /// Sa place dans la salle où il passe sa journée, taverne ou hall de la guilde (nœud de <c>Places</c>) ; vide : avec les clients, près de
     /// l'âtre. Au poste « desk » se tient la réceptionniste, qui valide et reçoit les quêtes.
     /// </summary>
+    [ExportGroup("Vie quotidienne")]
     [Export]
     public string Post { get; set; } = string.Empty;
 
@@ -64,6 +93,15 @@ public partial class VillagerResource : Resource
 
     [Export]
     public Godot.Collections.Array<DialogueLineResource> Lines { get; set; } = new();
+
+    public bool IsTrader => SellsEverythingElse || Wares.Length > 0;
+
+    /// <summary>Où il travaille.</summary>
+    public string[] WorkPlaces() => WorkingPlaces.Length > 0 ? WorkingPlaces : Schedule.Select(e => e.Place).Where(p => !Routine.IsHome(p)).Distinct().ToArray();
+
+    public bool WorksAt(string? place) => place is not null && WorkPlaces().Contains(place);
+
+    public Trader ToTrader() => new(Id, Wares, SellsEverythingElse, WorkPlaces());
 
     public ScheduleEntry[] ToSchedule() => Schedule.Select(e => e.ToEntry()).ToArray();
 

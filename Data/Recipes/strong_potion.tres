@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RecipeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/RecipeResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "strong_potion"
+Profession = 5
+MinLevel = 4
+Ingredients = Dictionary[String, int]({"healing_potion": 1, "mist_flower": 1, "vital_herb": 3})
+ResultId = "strong_potion"
+Xp = 24
+Station = 1
+NeedsMaster = true
