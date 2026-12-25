@@ -29,5 +29,5 @@ MinRange = 0
 MaxRange = 0
 RequiresLineOfSight = false
 Effects = [SubResource("s0"), SubResource("sol_1")]
-AnimationName = "Attack"
+AnimationName = "Burst"
 Strike = 1

@@ -26,5 +26,5 @@ ExhaustOnPlay = false
 Effects = [SubResource("s0")]
 CritBonus = 0
 AnimationName = "Idle_2_HeadLow"
-DelayedAnimationName = "Attack"
+DelayedAnimationName = "Maul"
 Strike = 7

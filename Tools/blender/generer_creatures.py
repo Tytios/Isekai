@@ -16,6 +16,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 from atelier import Mesh, export, monotone, portrait_sheet
+from quatre_pattes import animate
 
 
 def load(source):
@@ -355,9 +356,9 @@ def stag():
 
     def legs():
         fu, fl, fp = {"FrontUpperLeg.L": 1}, {"FrontLowerLeg.L": 1}, {"IKFrontLeg.L": 1}
-        m.loft([(1.86, .08, .20, .17, -.86, b("FrontShoulder.L", "Torso2")), (1.50, .085, .145, .23, -.89, fu), (1.12, .062, .080, .27, -.86, b("FrontUpperLeg.L", "FrontLowerLeg.L")),
-                (.95, .058, .068, .28, -.90, fl), (.60, .042, .048, .30, -.96, fl), (.24, .046, .052, .32, -1.03, b("FrontLowerLeg.L", "IKFrontLeg.L")), (.13, .044, .050, .32, -1.05, fp)], fur, sides=6)
-        m.loft([(.14, .050, .058, .32, -1.06, fp), (.07, .056, .078, .32, -1.10, fp), (.0, .060, .090, .32, -1.12, {"FF.L": 1})], "nuit", sides=6)
+        m.loft([(1.86, .08, .20, .17, -.86, b("FrontShoulder.L", "Torso2")), (1.50, .085, .145, .23, -.89, fu), (1.15, .064, .084, .27, -.925, fu),
+                (.80, .054, .062, .30, -.957, b("FrontUpperLeg.L", "FrontLowerLeg.L")), (.60, .042, .048, .305, -.962, fl), (.24, .046, .052, .32, -.98, b("FrontLowerLeg.L", "IKFrontLeg.L")), (.13, .044, .050, .32, -.99, fp)], fur, sides=6)
+        m.loft([(.14, .050, .058, .32, -1.00, fp), (.07, .056, .078, .32, -1.04, fp), (.0, .060, .090, .32, -1.06, {"FF.L": 1})], "nuit", sides=6)
         bu, bm, bl, bp = {"BackLeg.L": 1}, {"BackUpperLeg.L": 1}, {"BackLowerLeg.L": 1}, {"IKBackLeg.L": 1}
         m.loft([(2.02, .08, .20, .15, .62, b("BackShoulder.L", "Back")), (1.68, .125, .235, .23, .56, bu), (1.36, .090, .150, .28, .48, b("BackLeg.L", "BackUpperLeg.L")),
                 (1.10, .066, .100, .30, .80, bm), (.86, .050, .066, .32, 1.16, b("BackUpperLeg.L", "BackLowerLeg.L")), (.52, .042, .050, .33, 1.11, bl),
@@ -436,10 +437,10 @@ def horse():
 
     def legs():
         fu, fl, fp = {"FrontUpperLeg.L": 1}, {"FrontLowerLeg.L": 1}, {"IKFrontLeg.L": 1}
-        m.loft([(1.90, 0.110, 0.293, .20, -.86, B("FrontShoulder.L", "Torso2")), (1.55, 0.144, 0.244, .25, -.89, fu), (1.14, 0.095, 0.127, .28, -.86, B("FrontUpperLeg.L", "FrontLowerLeg.L")),
-                (.95, 0.090, 0.107, .29, -.90, fl)], coat, sides=9)
-        m.loft([(.98, 0.088, 0.105, .29, -.90, fl), (.60, 0.061, 0.071, .305, -.96, fl), (.26, 0.068, 0.078, .32, -1.03, B("FrontLowerLeg.L", "IKFrontLeg.L")), (.13, 0.063, 0.073, .32, -1.05, fp)], dark, sides=9)
-        m.loft([(.15, 0.071, 0.081, .32, -1.06, fp), (.07, 0.090, 0.117, .32, -1.10, fp), (.0, 0.100, 0.134, .32, -1.12, {"FF.L": 1})], "nuit", sides=9)
+        m.loft([(1.90, 0.110, 0.293, .20, -.86, B("FrontShoulder.L", "Torso2")), (1.55, 0.144, 0.244, .25, -.89, fu), (1.22, 0.108, 0.140, .275, -.92, fu),
+                (.95, 0.086, 0.100, .29, -.94, fu)], coat, sides=9)
+        m.loft([(.98, 0.086, 0.100, .29, -.94, fu), (.80, 0.078, 0.090, .30, -.957, B("FrontUpperLeg.L", "FrontLowerLeg.L")), (.60, 0.058, 0.066, .305, -.962, fl), (.26, 0.068, 0.078, .32, -.98, B("FrontLowerLeg.L", "IKFrontLeg.L")), (.13, 0.063, 0.073, .32, -.99, fp)], dark, sides=9)
+        m.loft([(.15, 0.071, 0.081, .32, -1.00, fp), (.07, 0.090, 0.117, .32, -1.04, fp), (.0, 0.100, 0.134, .32, -1.06, {"FF.L": 1})], "nuit", sides=9)
         bu, bm, bl, bp = {"BackLeg.L": 1}, {"BackUpperLeg.L": 1}, {"BackLowerLeg.L": 1}, {"IKBackLeg.L": 1}
         m.loft([(2.02, 0.122, 0.317, .17, .62, B("BackShoulder.L", "Back")), (1.70, 0.201, 0.366, .24, .56, bu), (1.36, 0.146, 0.244, .29, .48, B("BackLeg.L", "BackUpperLeg.L")),
                 (1.10, 0.102, 0.159, .31, .80, bm), (.86, 0.078, 0.107, .325, 1.16, B("BackUpperLeg.L", "BackLowerLeg.L"))], coat, sides=9)
@@ -570,6 +571,8 @@ def main():
         if args[2:] and name not in args[2:]:
             continue
         armature = load(source)
+        if source == "loup.glb":
+            animate(armature, name)
         mesh = body()
         obj = dress(armature, mesh, name.capitalize())
         export(os.path.join(out, name + ".glb"), [armature, obj], True)

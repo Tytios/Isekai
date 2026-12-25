@@ -321,8 +321,16 @@ public partial class UnitView : Node3D
 
         if (_seated)
         {
-            // Il suit le pas de sa monture.
-            _model!.Rotation = _model.Rotation with { X = Mathf.Sin((float)Time.GetTicksMsec() * 0.012f) * Mathf.Min(0.05f, _speed * 0.006f) };
+            if (_mount is { } mount && IsInstanceValid(mount))
+            {
+                FollowMount(mount);
+            }
+            else
+            {
+                // Sur un banc de charrette : il ballotte un peu.
+                _model!.Rotation = _model.Rotation with { X = Mathf.Sin((float)Time.GetTicksMsec() * 0.012f) * Mathf.Min(0.05f, _speed * 0.006f) };
+            }
+
             return;
         }
 
@@ -430,15 +438,48 @@ public partial class UnitView : Node3D
     /// <summary>Apparence en données (couleur des éclats, sons…).</summary>
     public UnitVisualResource Visual => _visual;
 
-    public void PlayHit()
+    public void PlayHit() => PlayHit(_visual.HitAnimation);
+
+    private void PlayHit(string animation)
     {
-        if (_player is not null && !_isDead && _player.HasAnimation(_visual.HitAnimation))
+        animation = Knows(animation) ? animation : _visual.HitAnimation;
+        if (!_isDead && Knows(animation))
         {
             _looping = false;
-            _player.SpeedScale = 1f;
-            _player.Play(_visual.HitAnimation, customBlend: 0.08);
-            ReturnToIdleAfter(_visual.HitAnimation, _player.GetAnimation(_visual.HitAnimation).Length);
+            _player!.SpeedScale = 1f;
+            _player.Play(animation, customBlend: 0.06);
+            // Deux coups semblables de suite : le geste repart du début.
+            _player.Seek(0);
+            ReturnToIdleAfter(animation, _player.GetAnimation(animation).Length);
         }
+    }
+
+    private bool Knows(string animation) => _player is not null && animation.Length > 0 && _player.HasAnimation(animation);
+
+    /// <summary>À partir de cette violence, un coup ébranle tout le corps, et le dernier l'emporte.</summary>
+    private const float HeavyBlow = 0.6f;
+
+    private float _lastBlow;
+
+    /// <summary>
+    /// Le geste dépend du côté d'où vient le coup. De face, on varie : sinon trois coups de suite donnent
+    /// trois fois le même hochement.
+    /// </summary>
+    private string HitFrom(Vector3 from, float severity)
+    {
+        if (severity >= HeavyBlow && _visual.HitHeavyAnimation.Length > 0)
+        {
+            return _visual.HitHeavyAnimation;
+        }
+
+        Vector3 local = GlobalTransform.Basis.Inverse() * (from - GlobalPosition);
+        bool aside = Mathf.Abs(local.X) > Mathf.Abs(local.Z) * 0.6f;
+        if (!aside && GD.Randf() < 0.45f)
+        {
+            return _visual.HitAnimation;
+        }
+
+        return (aside ? local.X > 0f : GD.Randf() < 0.5f) ? _visual.HitLeftAnimation : _visual.HitRightAnimation;
     }
 
     /// <summary>
@@ -447,7 +488,8 @@ public partial class UnitView : Node3D
     /// </summary>
     public void PlayImpact(Vector3 from, float severity)
     {
-        PlayHit();
+        _lastBlow = severity;
+        PlayHit(HitFrom(from, severity));
         Flash(new Color(1f, 1f, 1f, 0.55f + 0.35f * severity), 0.16 + 0.1 * severity);
 
         Vector3 away = GlobalPosition - from;
@@ -678,9 +720,14 @@ public partial class UnitView : Node3D
     }
 
     /// <summary>En selle : assis à cette hauteur, sans marcher. <c>null</c> : il remet pied à terre.</summary>
-    public void Ride(float? height, string posture = "Ride_Idle")
+    /// <param name="height">De combien le corps est soulevé.</param>
+    /// <param name="posture">Pose tenue tant que rien ne bouge.</param>
+    /// <param name="mount">La monture, dont il suivra le dos et l'allure (absente : un banc, une charrette).</param>
+    public void Ride(float? height, string posture = "Ride_Idle", UnitView? mount = null)
     {
         _seated = height is not null;
+        _mount = _seated ? mount : null;
+        _saddle = height ?? 0f;
         _silhouette?.SetShaderParameter("slack", _seated ? 3.6f : 0.7f);
         if (_model is not null)
         {
@@ -690,6 +737,44 @@ public partial class UnitView : Node3D
         _gait = Gait.Idle;
         Posture = _seated ? posture : null;
     }
+
+    private UnitView? _mount;
+    private float _saddle;
+
+    /// <summary>
+    /// Le corps du cavalier répond à l'allure du cheval : bassin souple au pas, enlevé au trot, penché au galop.
+    /// Même instant de la foulée que lui, et le dos le porte réellement.
+    /// </summary>
+    private void FollowMount(UnitView mount)
+    {
+        string wanted = mount._gait switch { Gait.Sprint => "Ride_Gallop", Gait.Run => "Ride_Trot", Gait.Walk => "Ride_Walk", _ => "Ride_Idle" };
+        if (Posture != wanted)
+        {
+            Posture = wanted;
+        }
+
+        if (mount._gait != Gait.Idle && mount._player is { CurrentAnimationLength: > 0 } steps && _player!.CurrentAnimation == wanted)
+        {
+            _player.Seek(steps.CurrentAnimationPosition / steps.CurrentAnimationLength * _player.CurrentAnimationLength);
+        }
+
+        _model!.Position = _modelRest + (Vector3.Up * (_saddle + mount.BackLift()));
+    }
+
+    /// <summary>De combien le dos est monté par rapport au repos, en mètres (quadrupèdes).</summary>
+    private float BackLift()
+    {
+        if (_back < 0)
+        {
+            _backbone = _model?.FindChildren("*", nameof(Skeleton3D), true, false).OfType<Skeleton3D>().FirstOrDefault();
+            _back = Mathf.Max(0, _backbone?.FindBone("Torso") ?? 0);
+        }
+
+        return _backbone is null || _back < 0 ? 0f : (_backbone.GetBoneGlobalPose(_back).Origin.Y - _backbone.GetBoneGlobalRest(_back).Origin.Y) * _visual.Scale;
+    }
+
+    private Skeleton3D? _backbone;
+    private int _back = -1;
 
     /// <summary>
     /// Couché sur le dos dans un lit, les pieds là où il se tient et la tête derrière lui, à cette hauteur.
@@ -738,17 +823,19 @@ public partial class UnitView : Node3D
     {
         _isDead = true;
         _label.Text = string.Empty;
-        if (_player is null || !_player.HasAnimation(_visual.DeathAnimation))
+        if (!Knows(_visual.DeathAnimation))
         {
             await FadeOut();
             return;
         }
 
-        Animation clip = _player.GetAnimation(_visual.DeathAnimation);
+        string[] falls = _visual.DeathVariants.Append(_visual.DeathAnimation).Where(Knows).ToArray();
+        string fall = _lastBlow >= HeavyBlow && Knows(_visual.DeathHeavyAnimation) ? _visual.DeathHeavyAnimation : falls[GD.Randi() % falls.Length];
+        Animation clip = _player!.GetAnimation(fall);
         clip.LoopMode = Animation.LoopModeEnum.None;
         _looping = false;
         _player.SpeedScale = 1f;
-        _player.Play(_visual.DeathAnimation, customBlend: 0.1);
+        _player.Play(fall, customBlend: 0.12);
         await Wait(clip.Length);
     }
 
@@ -940,7 +1027,7 @@ public partial class UnitView : Node3D
     private void PlayRest(string? variant = null, double blend = 0.34)
     {
         _restFor = 7f + GD.Randf() * 9f;
-        string guard = Armed ? _items.Select(i => i.GuardAnimation).FirstOrDefault(g => g.Length > 0) ?? string.Empty : string.Empty;
+        string guard = Armed ? _items.Select(i => i.GuardAnimation).Prepend(_visual.GuardAnimation).FirstOrDefault(g => g.Length > 0) ?? string.Empty : string.Empty;
         PlayLoop(_posture ?? (guard.Length > 0 ? guard : variant ?? _visual.IdleAnimation), blend);
     }
 

@@ -26,7 +26,12 @@ WalkPace = 1.29
 RunPace = 5.35
 SprintPace = 7.73
 HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
 DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
 Weapon = ExtResource("7_weapon")
 LabelHeight = 2.5
 

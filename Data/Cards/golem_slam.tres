@@ -33,6 +33,6 @@ EndsTurn = false
 ExhaustOnPlay = false
 Effects = [SubResource("s0"), SubResource("sol_1")]
 CritBonus = 0
-AnimationName = "Melee_2H_Attack_Chop"
+AnimationName = "Brute_Slam"
 DelayedAnimationName = ""
 Strike = 1

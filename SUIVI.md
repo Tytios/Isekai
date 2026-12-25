@@ -6,7 +6,7 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| 🔴 | **Version à installer** : la refaire, celle de `builds/` date d’avant les maisons | |
+| 🔴 | **Version à installer** : la refaire, celle de `builds/` date d’avant les maisons et les animations | |
 
 ## Ce qui t'attend
 
@@ -22,6 +22,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Animations** refaites : combat, coups reçus, morts, monstres par famille, cheval et cavalier | 25/12 |
 | ✅ | **Maisons** : on entre dans 9 maisons des hameaux et 11 logis de la capitale ; chez toi, un lit et de la soupe | 25/12 |
 | ✅ | **Version à installer** (un zip à donner), **teaser** de 49 s, gravures retirées de l'introduction | 25/12 |
 | ✅ | **Partie en ligne** : inviter un ami par Steam depuis sa partie, le rejoindre depuis l'accueil | 25/12 |

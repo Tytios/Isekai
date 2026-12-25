@@ -23,5 +23,5 @@ MinRange = 1
 MaxRange = 1
 RequiresLineOfSight = true
 Effects = [SubResource("s0")]
-AnimationName = "Melee_1H_Attack_Slice_Horizontal"
+AnimationName = "Claw_Rend"
 Strike = 7

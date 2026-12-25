@@ -34,6 +34,6 @@ MinRange = 1
 MaxRange = 3
 RequiresLineOfSight = true
 Effects = [SubResource("e0"), SubResource("e1"), SubResource("e2")]
-AnimationName = "Melee_1H_Attack_Slice_Horizontal"
+AnimationName = "Throw"
 Strike = 11
 Illustration = ExtResource("art")

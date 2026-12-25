@@ -651,12 +651,12 @@ public partial class WorldController
         AddChild(_horse);
         _horse.GlobalPosition = _heroView.GlobalPosition - (_heroView.Forward * 0.2f);
         _horse.FaceNow(_heroView.GlobalPosition + _heroView.Forward);
-        _heroView.Ride(SaddleHeight);
+        _heroView.Ride(SaddleHeight, mount: _horse);
         Game.Instance.Audio.Play(Sfx.Rustle, -4f);
     }
 
-    /// <summary>Hauteur où se pose le bassin du cavalier, pour un héros de taille ordinaire.</summary>
-    private const float SaddleHeight = 1.62f;
+    /// <summary>De combien le cavalier est soulevé pour que son bassin touche la selle.</summary>
+    private const float SaddleHeight = 0.93f;
 
     private void Dismount()
     {

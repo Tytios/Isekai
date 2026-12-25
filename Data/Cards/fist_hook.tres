@@ -22,6 +22,6 @@ MinRange = 1
 MaxRange = 1
 RequiresLineOfSight = true
 Effects = [SubResource("f0")]
-AnimationName = "Melee_Unarmed_Attack_Punch_A"
+AnimationName = "Punch_Hook"
 Strike = 1
 Illustration = ExtResource("golem_fist_png")

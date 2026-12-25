@@ -20,7 +20,8 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 from allures import add_gaits  # noqa: E402
-from poses import POSES, SEATED_CLIPS, add_gather, add_idles, add_seated, add_service, SERVICE_CLIPS, STOOL_CLIPS  # noqa: E402
+from combats import add_combats  # noqa: E402
+from poses import POSES, RIDE_CLIPS, SEATED_CLIPS, add_gather, add_idles, add_seated, add_service, SERVICE_CLIPS, STOOL_CLIPS  # noqa: E402
 from atelier import Mesh, export, follow, portrait_sheet, render_sheet  # noqa: E402
 from corps import (CHEST, HAIR, HEAD, HIPS, SPINE, Face, Hair, apron, arm, beard, place_head, breastplate, buttons, cloak, fur_collar, head, hood_down, hood_up, leg, pouch,  # noqa: E402
                    quiver, sash, scarf, shell, skirt, tassets, torso)
@@ -846,13 +847,14 @@ def attach_animations(armature, actions, ratio):
     for clip, action in list(actions):
         if clip in RELAXED:
             lower_arms(armature, fcurves(action), RELAXED[clip])
-    made = set(POSES) | set(SEATED_CLIPS) | {"Gather", "Carry_Walk"} | set(SERVICE_CLIPS) | {n.replace("Sit", "Stool") for n in STOOL_CLIPS} | add_gaits(armature, actions, SOURCES)
+    made = set(POSES) | set(SEATED_CLIPS) | set(RIDE_CLIPS) | {"Gather", "Carry_Walk"} | set(SERVICE_CLIPS) | {n.replace("Sit", "Stool") for n in STOOL_CLIPS} | add_gaits(armature, actions, SOURCES)
+    made |= add_combats(armature, actions, SOURCES)
     add_idles(armature, actions)
     add_gather(armature, actions)
     add_seated(armature, actions)
     add_service(armature, actions)
     for clip, action in actions:
-        if clip.startswith("Death_A"):
+        if clip.startswith("Death_A") and clip not in made:
             lay_flat(armature, [c for l in action.layers for t in l.strips for b in t.channelbags for c in b.fcurves], LIE)
         for layer in action.layers:
             for strip in layer.strips:

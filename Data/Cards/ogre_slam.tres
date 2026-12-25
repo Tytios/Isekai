@@ -29,5 +29,5 @@ MinRange = 0
 MaxRange = 0
 RequiresLineOfSight = false
 Effects = [SubResource("s0"), SubResource("sol_1")]
-AnimationName = "Melee_2H_Attack_Chop"
+AnimationName = "Brute_Slam"
 Strike = 1

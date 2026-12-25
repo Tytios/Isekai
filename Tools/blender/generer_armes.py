@@ -86,14 +86,14 @@ def staff():
 
 def hunting_bow():
     m = Mesh()
-    # Courbe des branches : poignée en avant, pointes ramenées vers la corde (x = -0,33).
-    curve = [(0, .010, .034, .026), (.14, .030, .030, .024), (.38, .055, .028, .020), (.62, -.045, .022, .016), (.80, -.205, .016, .013), (.90, -.330, .010, .009), (.96, -.345, .006, .006)]
+    # Courbe des branches : poignée en avant, pointes ramenées vers la corde (x = +0,33, du côté de l'archer).
+    curve = [(0, -.010, .034, .026), (.14, -.030, .030, .024), (.38, -.055, .028, .020), (.62, .045, .022, .016), (.80, .205, .016, .013), (.90, .330, .010, .009), (.96, .345, .006, .006)]
     points = [(-y, x, a, b) for y, x, a, b in reversed(curve[1:])] + list(curve)
     m.loft([(y, a, b, x, 0, {}) for y, x, a, b in points], "bois_clair", axis="y", sides=6)
-    m.loft([(-.11, .042, .034, .016, 0, {}), (0, .044, .036, .012, 0, {}), (.11, .042, .034, .016, 0, {})], "cuir_sombre", axis="y", sides=6)
+    m.loft([(-.11, -.042, .034, .016, 0, {}), (0, -.044, .036, .012, 0, {}), (.11, -.042, .034, .016, 0, {})], "cuir_sombre", axis="y", sides=6)
     for s in (-1, 1):
-        m.loft([(s * .56, .031, .025, -.012, 0, {}), (s * .60, .030, .024, -.032, 0, {})], "mana", axis="y", sides=6)
-    m.box((-.334, -.900, -.004), (-.326, .900, .004), "corde")
+        m.loft([(s * .56, .031, .025, .012, 0, {}), (s * .60, .030, .024, .032, 0, {})], "mana", axis="y", sides=6)
+    m.box((.326, -.900, -.004), (.334, .900, .004), "corde")
     return m
 
 

@@ -63,11 +63,34 @@ public partial class UnitVisualResource : Resource
     [Export]
     public float SneakPace { get; set; }
 
+    /// <summary>Garde au combat (facultatif) : passe avant celle de l'arme. Un gobelin ne se tient pas comme un soldat.</summary>
+    [Export]
+    public string GuardAnimation { get; set; } = string.Empty;
+
+    /// <summary>Coup reçu de face, ou par défaut.</summary>
     [Export]
     public string HitAnimation { get; set; } = string.Empty;
 
+    /// <summary>Coup venu de sa gauche, de sa droite, et coup qui l'ébranle (facultatifs).</summary>
+    [Export]
+    public string HitLeftAnimation { get; set; } = string.Empty;
+
+    [Export]
+    public string HitRightAnimation { get; set; } = string.Empty;
+
+    [Export]
+    public string HitHeavyAnimation { get; set; } = string.Empty;
+
     [Export]
     public string DeathAnimation { get; set; } = string.Empty;
+
+    /// <summary>Autres façons de tomber : deux ennemis ne meurent pas du même geste.</summary>
+    [Export]
+    public string[] DeathVariants { get; set; } = System.Array.Empty<string>();
+
+    /// <summary>Emporté par un coup très violent (facultatif).</summary>
+    [Export]
+    public string DeathHeavyAnimation { get; set; } = string.Empty;
 
     /// <summary>
     /// Recoloration de matériaux du modèle, par nom de matériau (ex. « Green_Main » → vert gelée).

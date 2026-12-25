@@ -281,8 +281,16 @@ public partial class StoryPlayer : Control
         NextPanel();
     }
 
+    /// <summary>Reste sur la dernière page au lieu de passer à la suite : le contrôle de la mise en page ne doit pas changer d'écran.</summary>
+    public bool Holds { get; set; }
+
     private void Finish()
     {
+        if (Holds)
+        {
+            return;
+        }
+
         _finished = true;
         Game.Instance.Audio.PlayUi(UiSound.Confirm);
         Tween tween = CreateTween();

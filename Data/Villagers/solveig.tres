@@ -17,7 +17,12 @@ IdleAnimation = "Carry_Idle"
 WalkAnimation = "Carry_Walk"
 WalkPace = 1.29
 HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
 DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
 LabelHeight = 2.2
 
 [sub_resource type="Resource" id="s1"]

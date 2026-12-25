@@ -31,5 +31,5 @@ MinRange = 1
 MaxRange = 5
 RequiresLineOfSight = true
 Effects = [SubResource("s0"), SubResource("s1")]
-AnimationName = "Attack"
+AnimationName = "Spit"
 Strike = 11

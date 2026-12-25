@@ -28,6 +28,6 @@ EndsTurn = false
 ExhaustOnPlay = false
 Effects = [SubResource("s0")]
 CritBonus = 0
-AnimationName = "Ranged_Magic_Raise"
+AnimationName = "Brute_Roar"
 DelayedAnimationName = ""
 Strike = 5

@@ -25,6 +25,6 @@ EndsTurn = false
 ExhaustOnPlay = false
 Effects = [SubResource("s0")]
 CritBonus = 0
-AnimationName = "Jump_Full_Short"
+AnimationName = "Dodge_Roll"
 DelayedAnimationName = ""
 Strike = 0

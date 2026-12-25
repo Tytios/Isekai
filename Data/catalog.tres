@@ -217,7 +217,12 @@ IdleAnimation = "Idle_Crossed"
 IdleVariants = PackedStringArray("Idle_Hips", "Idle_Thinking")
 WalkAnimation = "Gait_Walk"
 HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
 DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
 LabelHeight = 2.35
 
 [resource]

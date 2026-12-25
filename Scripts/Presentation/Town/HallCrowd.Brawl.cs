@@ -249,10 +249,10 @@ public partial class HallCrowd
                 Strike(actor!, other!, "Brawl_Shove", 0.44, blocked: false, Sfx.BodySlime);
                 break;
             case BrawlMove.Punch:
-                Strike(actor!, other!, "Melee_Unarmed_Attack_Punch_A", 0.42, beat.Blocked, Sfx.Hit);
+                Strike(actor!, other!, _random.Next(0, 2) == 0 ? "Melee_Unarmed_Attack_Punch_A" : "Punch_Hook", 0.5, beat.Blocked, Sfx.Hit);
                 break;
             case BrawlMove.Kick:
-                Strike(actor!, other!, "Melee_Unarmed_Attack_Kick", 0.45, beat.Blocked, Sfx.Heavy);
+                Strike(actor!, other!, "Melee_Unarmed_Attack_Kick", 0.5, beat.Blocked, Sfx.Heavy);
                 break;
             case BrawlMove.Part:
                 if (fight.Keeper is { } keeper)
@@ -320,7 +320,7 @@ public partial class HallCrowd
             Game.Instance.Audio.PlayAt(blocked ? Sfx.Block : sound, to.View.GlobalPosition + Vector3.Up, blocked ? -8f : -2f, 0.95f);
             if (!blocked)
             {
-                _ = to.View.PlayAction(_random.Next(0, 2) == 0 ? "Hit_A" : "Hit_B", 0.96f);
+                _ = to.View.PlayAction(_random.Next(0, 3) switch { 0 => "Hit_A", 1 => "Hit_B", _ => "Hit_C" }, 0.96f);
             }
         });
     }

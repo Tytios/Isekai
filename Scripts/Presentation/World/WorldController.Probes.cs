@@ -806,6 +806,37 @@ public partial class WorldController
         ShowHeldItems();
     }
 
+    /// <summary>Contrôle à l'image d'une espèce (« --parade=… --perform ») : allures, garde, gestes de son jeu, coups reçus, mort.</summary>
+    private async void Perform(UnitView view, MonsterResource species)
+    {
+        async Task Rest(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+
+        Vector3 at = view.GlobalPosition;
+        await Rest(3);
+        foreach (float speed in new[] { 1.6f, 4.5f })
+        {
+            await view.MoveAlong(new[] { at + new Vector3(0f, 0f, speed * 1.4f) }, speed);
+            await view.MoveAlong(new[] { at }, speed);
+        }
+
+        view.FaceTowards(at + new Vector3(0.6f, 0f, 2f));
+        view.Armed = true;
+        await Rest(1.2);
+        foreach (string gesture in species.Deck.OfType<CardResource>().SelectMany(c => new[] { c.AnimationName, c.DelayedAnimationName }).Where(g => g.Length > 0).Distinct())
+        {
+            await view.PlayAction(gesture);
+            await Rest(0.25);
+        }
+
+        foreach ((float side, float severity) in new[] { (0f, 0.2f), (3f, 0.3f), (-3f, 0.3f), (0f, 0.8f) })
+        {
+            view.PlayImpact(view.ToGlobal(new Vector3(side, 0f, 1f)), severity);
+            await Rest(1);
+        }
+
+        await view.Die();
+    }
+
     /// <summary>Chaque geste nommé par les données existe dans le modèle qui doit le faire.</summary>
     private void ProbeGestures()
     {

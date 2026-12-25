@@ -37,5 +37,5 @@ MinRange = 1
 MaxRange = 3
 RequiresLineOfSight = true
 Effects = [SubResource("s0"), SubResource("s1"), SubResource("sol_1")]
-AnimationName = "Attack"
+AnimationName = "Breath"
 Strike = 8

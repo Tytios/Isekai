@@ -25,6 +25,6 @@ EndsTurn = false
 ExhaustOnPlay = false
 Effects = [SubResource("s0")]
 CritBonus = 0
-AnimationName = "Attack"
+AnimationName = "Gore"
 DelayedAnimationName = ""
 Strike = 7

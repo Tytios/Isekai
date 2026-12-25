@@ -1168,7 +1168,8 @@ public partial class WorldController : Node3D
             Crouch(true);
         }
 
-        // « --parade=monstre,monstre… » : ces espèces, immobiles, alignées devant la caméra (contrôle des modèles).
+        // « --parade=monstre,monstre… » : ces espèces, immobiles, alignées devant la caméra (contrôle des modèles) ;
+        // « --perform » : elles marchent, courent, jouent tous leurs gestes, encaissent et tombent (contrôle des animations).
         if (args.FirstOrDefault(a => a.StartsWith("--parade=", System.StringComparison.Ordinal)) is { } parade)
         {
             string[] names = parade["--parade=".Length..].Split(',');
@@ -1187,6 +1188,10 @@ public partial class WorldController : Node3D
                 shown.View.SnapTo(at);
                 shown.View.FaceNow(at + new Vector3(0.6f, 0f, 2f));
                 _monsters.Remove(shown); // une statue : elle ne pense pas et ne se bat pas
+                if (args.Contains("--perform"))
+                {
+                    Perform(shown.View, species);
+                }
             }
 
             CameraRig.RestoreYaw(0f);

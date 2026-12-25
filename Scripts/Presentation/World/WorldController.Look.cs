@@ -135,7 +135,13 @@ public partial class WorldController
         {
             var layer = new CanvasLayer { Layer = 90 };
             AddChild(layer);
-            layer.AddChild(GD.Load<PackedScene>(path).Instantiate());
+            Node screenRoot = GD.Load<PackedScene>(path).Instantiate();
+            foreach (StoryPlayer player in screenRoot.FindChildren("*", owned: false).Prepend(screenRoot).OfType<StoryPlayer>())
+            {
+                player.Holds = true;
+            }
+
+            layer.AddChild(screenRoot);
             foreach ((string screen, Vector2I size) in ProbeScreens)
             {
                 window.Size = size;

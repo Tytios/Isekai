@@ -27,6 +27,6 @@ RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false
 Effects = [SubResource("effect_1"), SubResource("sol_1")]
-AnimationName = "Attack"
+AnimationName = "Kick"
 DelayedAnimationName = ""
 Illustration = ExtResource("9_art")

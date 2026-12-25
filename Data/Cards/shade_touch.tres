@@ -26,6 +26,6 @@ EndsTurn = false
 ExhaustOnPlay = false
 Effects = [SubResource("s0")]
 CritBonus = 0
-AnimationName = "Melee_1H_Attack_Slice_Horizontal"
+AnimationName = "Shade_Touch"
 DelayedAnimationName = ""
 Strike = 10

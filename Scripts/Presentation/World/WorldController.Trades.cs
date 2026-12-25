@@ -400,7 +400,7 @@ public partial class WorldController : IBagHost, ICraftHost
             for (int blow = 0; blow < 2; blow++)
             {
                 _ = _heroView.PlayToolAction(ToolSwing, spot.Data.Tool, "handslot.r");
-                await ToSignal(GetTree().CreateTimer(_heroView.ActionLength(ToolSwing) * 0.45f), SceneTreeTimer.SignalName.Timeout);
+                await ToSignal(GetTree().CreateTimer(_heroView.ActionLength(ToolSwing) * 0.5f), SceneTreeTimer.SignalName.Timeout);
                 Game.Instance.Audio.Play(spot.Data.Sound);
                 _heroView.Burst(_heroView.Forward, spot.Data.ChipColor, 8, 2f);
                 if (blow == 0)

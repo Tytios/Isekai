@@ -404,6 +404,7 @@ def facet(obj, solid=(), ratio=FACETS, keep=("oeil", "nuit", "iris", "cicatrice"
     group = obj.vertex_groups.new(name="_garde")
     group.add([v.index for v in data.vertices if v.index not in kept and v.index not in joints], 1, "REPLACE")
     group.add([i for i in joints if i not in kept], .12, "REPLACE")
+    skin = BVHTree.FromPolygons([v.co.copy() for v in data.vertices], [tuple(p.vertices) for p in data.polygons])
     modifier = obj.modifiers.new("Facettes", "DECIMATE")
     modifier.ratio, modifier.vertex_group, modifier.use_symmetry = ratio, "_garde", True
     modifier.symmetry_axis = "X"
@@ -411,6 +412,10 @@ def facet(obj, solid=(), ratio=FACETS, keep=("oeil", "nuit", "iris", "cicatrice"
     bpy.ops.object.modifier_move_to_index(modifier="Facettes", index=0)
     bpy.ops.object.modifier_apply(modifier="Facettes")
     obj.vertex_groups.remove(obj.vertex_groups["_garde"])
+    for v in obj.data.vertices:  # la réduction envoie parfois un point très loin de la forme : on l'y ramène
+        near, _, _, gap = skin.find_nearest(v.co)
+        if near is not None and gap > .07:
+            v.co = near
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")

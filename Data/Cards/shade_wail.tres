@@ -33,6 +33,6 @@ EndsTurn = false
 ExhaustOnPlay = false
 Effects = [SubResource("s0"), SubResource("s1")]
 CritBonus = 0
-AnimationName = "Ranged_Magic_Spellcasting"
+AnimationName = "Shade_Wail"
 DelayedAnimationName = ""
 Strike = 10

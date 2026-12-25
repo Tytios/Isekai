@@ -75,6 +75,7 @@ Ou à la main :
 | `--show=duofight` | Développement : avec `--host` et `--join=…`, un combat à deux joué à la main (`--demo-plan` compose les tours) |
 | `--coop` | Développement : ouvre « Rejoindre un ami » dans le menu principal |
 | `--pause` | Développement : ouvre le menu de pause dès l'arrivée en exploration (`--pause=options` : options ; `--pause=friends` : inviter un ami ; `--pause=ask` : invitation reçue en pleine partie) |
+| `--parade=goblin_raider,yeti --perform` | Développement : ces monstres marchent, courent, jouent tous leurs gestes, encaissent et tombent, devant la caméra |
 | `--react=perfect` | Développement : réagit seul en combat (`perfect`, `parry`, `dodge`, `slip` pour une esquive ratée, ou `miss`), même avec `--autoplay`, pour vérifier la parade et les QTE d'enchaînement |
 | `--hour=22` | Développement : fige l'heure du monde (nuit, aube…) |
 | `--hamlet` | Développement : démarre dans le hameau (`--hamlet=x,z,lacet` : à cet endroit) |
@@ -145,7 +146,7 @@ Isekai/
 ├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier ;
 │                            generer-modeles.bat (personnages, créatures, armes, décor low poly) et
 │                            preparer-modele.bat (allège un modèle de la plateforme IA), scripts dans blender/
-│                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; illustrer_creature.py : portrait et carte d'une créature ;
+│                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; combats.py : gestes de combat ; quatre_pattes.py : quadrupèdes ; illustrer_creature.py : portrait et carte d'une créature ;
 │                            generer_mains.py et generer_gestes.py : bras, marteau, enclume, bandage ;
 │                            generer_capitale.py et batir_capitale.py : modèles, puis scène de la capitale) ;
 │                            generer_theme.py (thème de l'interface)

@@ -22,6 +22,7 @@ from betes_a_part import ant, ant_rig, centipede, centipede_rig, naga, naga_rig,
 from corps import (CHEST, HEAD, HIPS, SPINE, Body, Face, arm, belt, blend, breastplate, cloak, fur_collar, gauss, head, hood_up, leg, pauldron, place_head, pouch,  # noqa: E402
                    quiver, sash, shell, skirt, tassets, torso)
 from generer_creatures import beast_legs, boar, canine, canine_head, dress, ember, load  # noqa: E402
+from quatre_pattes import animate  # noqa: E402
 
 UPPER, LOWER = {"upperarm.l": 1}, {"lowerarm.l": 1}
 
@@ -886,8 +887,7 @@ def dragon():
     beast_legs(m, fur, "os_sombre", 1.62, True)
 
     def wing():
-        w = B("Torso2", "FrontShoulder.L")
-        w = B("Torso2")
+        w = B("Wing.L")
         root, elbow, wrist = Vector((.42, -.52, 2.18)), Vector((1.02, .22, 2.72)), Vector((1.22, -.62, 3.52))
         for a, b, r in ((root, elbow, .105), (elbow, wrist, .080)):
             m.strand([a, a.lerp(b, .5), b], r, r, fur, w, None, 9, None, lambda t: 1.1 - .25 * t)
@@ -963,6 +963,8 @@ def main():
         if not wanted(name):
             continue
         armature = load(rig + ".glb") if isinstance(rig, str) else rig()
+        if rig == "loup":
+            animate(armature, name)
         mesh = body()
         obj = dress(armature, mesh, name.capitalize())
         export(os.path.join(creatures, name + ".glb"), [armature, obj], True)

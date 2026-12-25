@@ -1,6 +1,6 @@
 """Bêtes sans squelette tout prêt : araignée, fourmis, serpent, scolopendre et naga.
 
-Chacune a son armature et ses clips (Idle, Walk, Attack, Hit, Death), décrits par des rotations
+Chacune a son armature et ses clips (Idle, Walk, Attack, Hit, Death et ses gestes à elle), décrits par des rotations
 dans le repère de la bête, en degrés : aucune animation extérieure ici.
 """
 import math
@@ -111,7 +111,13 @@ def insect_rig(name, legs):
                               lambda t: ((0, 0, abs(wave(t)) * .03), wave(t * 2) * 1.5, wave(t) * 2, wave(t) * 4, 0)))
     # Attaque : elle se cabre, pattes avant levées, puis plonge crochets en avant.
     rig.clip("Attack", 24, pose(lambda t, i, s: ((22 if i < 2 else -4) * bump(t, 0, .35, .6), (48 if i == 0 else 26 if i == 1 else -4) * bump(t, 0, .35, .6) - (10 if i < 2 else 0) * bump(t, .45, .6, 1), 12 * bump(t, 0, .35, .6)),
-                                lambda t: ((0, .12 * bump(t, 0, .35, .55) - .55 * bump(t, .4, .58, 1), .14 * bump(t, 0, .35, .6)), -20 * bump(t, 0, .35, .55) + 12 * bump(t, .45, .6, 1), 0, 14 * bump(t, 0, .4, 1), -45 * bump(t, .1, .45, .8))))
+                                lambda t: ((0, .12 * bump(t, 0, .35, .55) - .55 * bump(t, .38, .50, 1), .14 * bump(t, 0, .35, .6)), -20 * bump(t, 0, .35, .50) + 12 * bump(t, .40, .52, 1), 0, 14 * bump(t, 0, .4, 1), -45 * bump(t, .1, .45, .8))))
+    # Jet : le corps se lève haut sur ses pattes, l'abdomen passe dessous et tire vers l'avant.
+    rig.clip("Spit", 28, pose(lambda t, i, s: (-6 * bump(t, 0, .4, 1), -16 * bump(t, 0, .40, .8) + 6 * bump(t, .42, .5, .7), -14 * bump(t, 0, .40, .8)),
+                              lambda t: ((0, .16 * bump(t, 0, .4, .52) - .14 * bump(t, .42, .5, .9), .26 * bump(t, 0, .40, .9)), 16 * bump(t, 0, .4, .9), 0, -62 * bump(t, .05, .42, .9) - 16 * bump(t, .42, .5, .64), -20 * bump(t, .3, .5, .8))))
+    # Cri : dressé, les quatre pattes avant battent l'air.
+    rig.clip("Shriek", 36, pose(lambda t, i, s: (((26 if i < 2 else -6) + (12 * wave(t * 5, phase(i, s)) if i < 2 else 0)) * bump(t, 0, .35, 1), ((60 if i == 0 else 42) + 10 * wave(t * 5, phase(i, s)) if i < 2 else -10) * bump(t, 0, .35, 1), 14 * bump(t, 0, .35, 1)),
+                                lambda t: ((0, .10 * bump(t, 0, .35, 1), .22 * bump(t, 0, .35, 1)), -34 * bump(t, 0, .35, 1), 3 * wave(t * 6) * bump(t, .2, .5, .9), 22 * bump(t, 0, .35, 1), -50 * bump(t, .1, .4, .95) + 10 * wave(t * 8) * bump(t, .2, .5, .9))))
     rig.clip("Hit", 14, pose(lambda t, i, s: (-8 * bump(t, 0, .3, 1), (12 if s == ".L" else -4) * bump(t, 0, .3, 1), 8 * bump(t, 0, .3, 1)),
                              lambda t: ((0, .22 * bump(t, 0, .3, 1), -.06 * bump(t, 0, .3, 1)), -8 * bump(t, 0, .3, 1), 7 * bump(t, 0, .3, 1), 0, -20 * bump(t, 0, .3, 1))))
     fall = lambda t: min(1, t / .55) ** 2
@@ -302,9 +308,21 @@ def serpent_rig():
         return out
 
     def attack(t):  # recul en S, puis détente
-        back, go = bump(t, 0, .40, .52), bump(t, .44, .58, 1)
+        back, go = bump(t, 0, .38, .48), bump(t, .40, .50, 1)
         out = coil(0, 34 + 8 * back, 0)
         out.update(body=([], (0, .10 * back - .34 * go, 0)), n0=[(X, -10 * back + 24 * go)], n1=[(X, -20 * back + 30 * go)], n2=[(X, -14 * back + 20 * go)], n3=[(X, 20 * back - 10 * go)], skull=[(X, 24 * back - 40 * go)], jaw=[(X, 46 * bump(t, .25, .50, .75))])
+        return out
+
+    def spit(t):  # la tête monte et recule, la gueule s'ouvre, le jet part d'un coup de nuque
+        back, go = bump(t, 0, .42, .50), bump(t, .43, .50, .85)
+        out = coil(0, 34 + 4 * back, 0)
+        out.update(n0=[(X, -14 * back + 6 * go)], n1=[(X, -16 * back + 12 * go)], n2=[(X, -22 * back + 16 * go)], n3=[(X, -8 * back + 14 * go)], skull=[(X, 10 * back - 20 * go)], jaw=[(X, 14 * back + 52 * go)])
+        return out
+
+    def wrap(t):  # il se jette en rond : l'avant fauche à plat, la queue suit
+        back, k = bump(t, 0, .36, .46), ease(t, .36, .54) * (1 - ease(t, .66, 1))
+        out = coil(0, 34 + 26 * k, 0)
+        out.update(body=([(Z, -26 * back + 34 * k)], (0, -.20 * k, 0)), n0=[(X, 30 * k), (Z, -14 * back + 10 * k)], n1=[(X, 34 * k), (Z, -16 * back + 14 * k)], n2=[(X, 10 * k), (Z, -12 * back + 18 * k)], n3=[(X, -34 * k), (Z, 14 * k)], skull=[(X, -20 * k), (Z, 4 * k)], jaw=[(X, 30 * k)])
         return out
 
     def hit(t):
@@ -318,7 +336,7 @@ def serpent_rig():
         out = coil(0, 34 - 10 * k, 0)
         out.update(body=[(Y, 0)], n0=[(Y, 30 * w), (X, 8 * k)], n1=[(X, 52 * k - 20 * w), (Z, 26 * k)], n2=[(X, 30 * k - 14 * w), (Z, 24 * k)], n3=[(X, -26 * k), (Z, 14 * k)], skull=[(X, -58 * k), (Y, 24 * k)], jaw=[(X, 22 * k)])
         return out
-    for name, length, pose, step in (("Idle", 72, idle, 6), ("Walk", 30, walk, 3), ("Attack", 26, attack, 2), ("Hit", 14, hit, 2), ("Death", 36, death, 2)):
+    for name, length, pose, step in (("Idle", 72, idle, 6), ("Walk", 30, walk, 3), ("Attack", 26, attack, 2), ("Spit", 28, spit, 2), ("Coil", 30, wrap, 2), ("Hit", 14, hit, 2), ("Death", 36, death, 2)):
         rig.clip(name, length, pose, step)
     return rig.armature
 
@@ -450,8 +468,11 @@ def centipede_rig():
     step = lambda t, i, s: (22 * wave(t, i * .16 + (.5 if s == ".R" else 0)), 14 * max(0, wave(t, i * .16 + .25 + (.5 if s == ".R" else 0))))
     rig.clip("Idle", 60, pose(lambda t, i: 9 * math.sin(i * .9) + 2 * wave(t, i * .1), lambda t: 9 + 2 * wave(t), lambda t, i, s: (3 * wave(t, i * .3), 3 * max(0, wave(t * 2, i * .23)) + (18 if i < 3 else 0)), lambda t: 6 * wave(t * 2)), 5)
     rig.clip("Walk", 18, pose(lambda t, i: 11 * wave(-t, i * .13), lambda t: 3, step, lambda t: 4 * wave(t)))
-    rig.clip("Attack", 26, pose(lambda t, i: 9 * math.sin(i * .9), lambda t: 9 + 11 * bump(t, 0, .40, .56) - 9 * bump(t, .46, .60, 1), lambda t, i, s: (10 * bump(t, 0, .4, 1) if i < 4 else 0, (18 + 30 * bump(t, 0, .4, .62)) if i < 4 else 0), lambda t: -30 * bump(t, .1, .45, .62),
-                                lambda t, out: dict(root=([], (0, .10 * bump(t, 0, .4, .54) - .42 * bump(t, .46, .60, 1), 0)))))
+    rig.clip("Attack", 26, pose(lambda t, i: 9 * math.sin(i * .9), lambda t: 9 + 11 * bump(t, 0, .38, .48) - 9 * bump(t, .40, .50, 1), lambda t, i, s: (10 * bump(t, 0, .4, 1) if i < 4 else 0, (18 + 30 * bump(t, 0, .4, .62)) if i < 4 else 0), lambda t: -30 * bump(t, .1, .45, .62),
+                                lambda t, out: dict(root=([], (0, .10 * bump(t, 0, .38, .46) - .42 * bump(t, .40, .50, 1), 0)))))
+    # Jaillissement : tout l'avant se dresse, pattes ouvertes, et retombe de son poids.
+    rig.clip("Burst", 32, pose(lambda t, i: 9 * math.sin(i * .9) * (1 - bump(t, 0, .4, 1)), lambda t: 9 + 19 * bump(t, 0, .42, .50) - 9 * bump(t, .44, .50, .9), lambda t, i, s: (8 * wave(t * 4, i * .2) * bump(t, .1, .35, .5), 18 + 34 * bump(t, 0, .4, .52) if i < 5 else 0), lambda t: -36 * bump(t, .1, .42, .6),
+                               lambda t, out: dict(root=([], (0, .20 * bump(t, 0, .42, .48) - .34 * bump(t, .43, .50, 1), .10 * bump(t, .1, .42, .5))))))
     rig.clip("Hit", 14, pose(lambda t, i: 9 * math.sin(i * .9) + 9 * bump(t, 0, .3, 1) * (1 if i % 2 else -1), lambda t: 9 + 6 * bump(t, 0, .3, 1), lambda t, i, s: (0, 20 * bump(t, 0, .3, 1)), lambda t: -20 * bump(t, 0, .3, 1)))
     rig.clip("Death", 34, pose(lambda t, i: 9 * math.sin(i * .9) + 16 * ease(t, .3, 1), lambda t: 9 * (1 - ease(t, .1, .6)), lambda t, i, s: (0, -40 * ease(t, .35, 1)), lambda t: -16 * ease(t, 0, 1),
                                lambda t, out: dict(root=([(Y, 180 * ease(t, .1, .6))], (0, 0, .62 * ease(t, .1, .6) + .35 * bump(t, .05, .35, .65))))))
@@ -528,9 +549,23 @@ def naga_rig():
         return out
 
     def attack(t):  # le trident part en arrière puis d'estoc
-        back, go = bump(t, 0, .40, .54), bump(t, .44, .60, 1)
+        back, go = bump(t, 0, .38, .47), bump(t, .40, .50, 1)
         out = {**coil(.6, 40), **arms(60, 40 + 20 * back, 60 - 20 * back - 30 * go, 86 + 20 * back - 70 * go, 30 * back, -46 * back + 66 * go)}
         out.update(hips=([(X, -8 * back + 14 * go)], (0, .10 * back - .34 * go, 0)), spine=[(Z, 24 * back - 26 * go), (X, 8 * go)], chest=[(Z, 14 * back - 16 * go), (X, 8 * go)], head=[(Z, -30 * back + 30 * go), (X, -12 * go)])
+        return out
+
+    def spit(t):  # la gorge se gonfle, le buste part en arrière, puis tout le venin sort
+        back, go = bump(t, 0, .42, .50), bump(t, .43, .50, .85)
+        out = {**coil(.6, 40), **arms(66 - 16 * back - 6 * go, 34, 60 - 14 * back, 86, -26 * back + 10 * go, -20 * back)}
+        out.update(hips=([(X, -10 * back + 12 * go)], (0, .12 * back - .14 * go, 0)), spine=[(X, -12 * back + 14 * go)], chest=[(X, -10 * back + 14 * go)], head=[(X, -24 * back + 6 * go)])
+        return out
+
+    def wrap(t):  # la queue passe devant dans un grand cercle, le buste s'enroule et la suit
+        back, k = bump(t, 0, .36, .46), ease(t, .36, .54) * (1 - ease(t, .66, 1))
+        out = {**coil(.6, 40 - 22 * k), **arms(56 - 20 * k, 30, 50 - 20 * k, 70, 20 * k, 20 * k)}
+        out.update(hips=([(Z, -30 * back + 40 * k), (X, 10 * k)], (0, 0, -.14 * k)), spine=[(Z, -14 * back - 16 * k)], chest=[(Z, -10 * back - 12 * k)], head=[(Z, 30 * back - 12 * k)], d2=[(Z, -20 * back + 96 * k)])
+        for i in range(3):
+            out[f"t{i}"][0] = (Z, out[f"t{i}"][0][1] + 24 * k)
         return out
 
     def hit(t):
@@ -544,7 +579,7 @@ def naga_rig():
         out = {**coil(.6, 40 + 6 * k), **arms(66 - 30 * k, 34, 60 - 40 * k, 86 - 60 * k)}
         out.update(hips=([(X, 82 * k)], (0, -.52 * k, -.86 * k)), spine=[(X, 6 * k - 14 * bump(t, 0, .2, .5)), (Z, 14 * k)], chest=[(X, 4 * k)], head=[(X, -20 * k), (Z, 30 * k)], d0=[(X, -74 * k)], d1=[(X, -10 * k)])
         return out
-    for name, length, pose, step in (("Idle", 72, idle, 6), ("Walk", 30, walk, 3), ("Attack", 28, attack, 2), ("Hit", 14, hit, 2), ("Death", 40, death, 2)):
+    for name, length, pose, step in (("Idle", 72, idle, 6), ("Walk", 30, walk, 3), ("Attack", 28, attack, 2), ("Spit", 28, spit, 2), ("Coil", 32, wrap, 2), ("Hit", 14, hit, 2), ("Death", 40, death, 2)):
         rig.clip(name, length, pose, step)
     return rig.armature
 

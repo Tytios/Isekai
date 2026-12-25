@@ -8,3 +8,8 @@ Licence vérifiée sur la page de chaque modèle : « Public Domain (CC0) ».
 Universal_Locomotion.glb : extrait (squelette et 5 animations, sans modèle) de « Universal Animation Library [Standard] »
 https://quaternius.itch.io/universal-animation-library, téléchargé le 23/12/2026.
 Licence CC0 1.0, vérifiée sur la page et dans le License.txt du pack.
+
+Universal_Combat_A.glb, Universal_Combat_B.glb : extraits (squelette et gestes, sans modèle) des « Universal Animation Library »
+1 et 2 [Standard], téléchargés le 25/12/2026. Licence CC0 1.0, lue dans le License.txt de chaque pack.
+cheval.glb, cerf.glb, taureau.glb : squelette et animations seuls, téléchargés le 25/12/2026 depuis Poly Pizza (CC0) :
+« Horse » https://poly.pizza/m/qvTrSG9pZF, « Stag » https://poly.pizza/m/tQdzbZ1Cmw, « Bull » https://poly.pizza/m/a8PIIYwF7r

@@ -134,6 +134,10 @@ tout de suite.
 - **Animations des humains (23/12/2026)** : tout le corps doit vivre. En marche et en course, bassin et épaules
   tournent en sens opposés ; jamais un buste figé sur des jambes qui bougent. Trois allures (marche, course,
   sprint), transférées par `Tools/blender/allures.py`.
+- **Gestes de combat** (`Tools/blender/combats.py`, `quatre_pattes.py`, `betes_a_part.py`) : on arme lentement, le coup part vite,
+  on revient en garde. **Il porte toujours à la moitié du clip** (le jeu cale dessus dégâts et parade). Chaque famille a sa
+  façon de se tenir : gobelins ramassés, brutes pesantes, loup-garou courbé, spectre et liche qui glissent, morts-vivants traînants.
+  Le coup reçu dépend du côté d'où il vient et de sa force ; il y a plusieurs façons de tomber.
 
 ### 6.1 Contour des objets interactifs (23/12/2026, demandé par l'auteur)
 

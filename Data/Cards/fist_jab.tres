@@ -22,6 +22,6 @@ MinRange = 1
 MaxRange = 1
 RequiresLineOfSight = true
 Effects = [SubResource("f0")]
-AnimationName = "Melee_Unarmed_Attack_Punch_A"
+AnimationName = "Punch_Jab"
 Strike = 1
 Illustration = ExtResource("giant_fist_png")

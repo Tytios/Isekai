@@ -30,6 +30,6 @@ EndsTurn = false
 ExhaustOnPlay = false
 Effects = [SubResource("s0"), SubResource("sol_1")]
 CritBonus = 0
-AnimationName = "Melee_Unarmed_Attack_Punch_A"
+AnimationName = "Brute_Swing"
 DelayedAnimationName = ""
 Strike = 1

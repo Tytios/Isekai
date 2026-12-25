@@ -29,5 +29,5 @@ MinRange = 1
 MaxRange = 1
 RequiresLineOfSight = true
 Effects = [SubResource("effect_1"), SubResource("effect_2")]
-AnimationName = "Attack"
+AnimationName = "Bite"
 Strike = 7

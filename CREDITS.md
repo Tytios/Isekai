@@ -45,7 +45,8 @@ Fichiers sources, sans modèle : `Tools/blender/animations/` (non distribués av
 |---|---|---|---|---|---|
 | KayKit Character Animations 1.1, adaptées à des proportions adultes | Kay Lousberg (www.kaylousberg.com) | https://kaylousberg.itch.io/kaykit-character-animations | CC0 1.0 | `Assets/Models/Generated/characters/personnages_animations.glb` | Facultatif (souhaité par l'auteur) |
 | Universal Animation Library [Standard] : marche, course, sprint, garde à l'épée, transférées sur notre squelette (23/12/2026) | Quaternius | https://quaternius.itch.io/universal-animation-library | CC0 1.0 (page et `License.txt`) | incluses dans `characters/personnages_animations.glb` | Facultatif |
-| Animations du loup et du cerf de brume (Animated Animal Pack) | Quaternius (quaternius.com) | https://poly.pizza/m/P1gU3Qkr9r | CC0 1.0 | incluses dans `creatures/{loup,loup_alpha,cerf_brume}.glb` | Facultatif |
+| Universal Animation Library 1 et 2 [Standard] : coups d'épée et de poing, jet, roulade, chutes, morts-vivants, transférés sur notre squelette (25/12/2026) ; les autres gestes sont originaux (`Tools/blender/combats.py`) | Quaternius | https://quaternius.itch.io/universal-animation-library et https://quaternius.itch.io/universal-animation-library-2 | CC0 1.0 (`License.txt` de chaque pack) | incluses dans `characters/personnages_animations.glb` | Facultatif |
+| Allures des quadrupèdes, retravaillées et complétées par nos gestes (`Tools/blender/quatre_pattes.py`) | Quaternius (quaternius.com) | loup https://poly.pizza/m/P1gU3Qkr9r, cheval https://poly.pizza/m/qvTrSG9pZF, cerf https://poly.pizza/m/tQdzbZ1Cmw, taureau https://poly.pizza/m/a8PIIYwF7r | CC0 1.0 | incluses dans les quadrupèdes de `creatures/` | Facultatif |
 | Animations des slimes (Ultimate Monsters) | Quaternius | https://poly.pizza/m/y4kJh8EeYS | CC0 1.0 | incluses dans `creatures/{slime,limon_venimeux}.glb` | Facultatif |
 
 ## Images générées

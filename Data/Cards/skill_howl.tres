@@ -32,6 +32,6 @@ RequiresLineOfSight = false
 EndsTurn = false
 ExhaustOnPlay = false
 Effects = [SubResource("effect_1"), SubResource("effect_2")]
-AnimationName = "Melee_2H_Idle"
+AnimationName = "Brute_Roar"
 DelayedAnimationName = ""
 Illustration = ExtResource("9_art")

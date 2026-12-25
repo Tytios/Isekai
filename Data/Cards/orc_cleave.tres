@@ -23,5 +23,5 @@ MinRange = 1
 MaxRange = 1
 RequiresLineOfSight = true
 Effects = [SubResource("s0")]
-AnimationName = "Melee_2H_Attack_Slice"
+AnimationName = "Brute_Swing"
 Strike = 4
