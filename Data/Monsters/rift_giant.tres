@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r3"]
 [ext_resource type="Resource" path="res://Data/Items/giant_heart.tres" id="r4"]
 [ext_resource type="Resource" path="res://Data/Items/moonstone.tres" id="r5"]
-[ext_resource type="Resource" path="res://Data/Items/mana_heart.tres" id="r6"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r7"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/rift_giant.png" id="r8"]
 [ext_resource type="Resource" path="res://Data/Cards/giant_fist.tres" id="r9"]
@@ -47,21 +46,15 @@ Chance = 1.0
 Min = 4
 Max = 8
 
-[sub_resource type="Resource" id="s3"]
-script = ExtResource("r3")
-Item = ExtResource("r6")
-Chance = 0.8
-Min = 1
-Max = 1
-
 [resource]
 script = ExtResource("r7")
 Id = "rift_giant"
-Name = "Géant de la faille"
-PluralName = "Géants de la faille"
+Name = "Géant des gouffres"
+PluralName = "Géants des gouffres"
 Portrait = ExtResource("r8")
 Lore = "Des oiseaux nichent entre ses cornes. Il marche doucement pour ne pas les réveiller. C’est tout ce qu’il épargne."
 Level = 34
+GreatCore = true
 IsHeavy = true
 MaxHp = 420
 DecisionPoints = 12
@@ -80,4 +73,4 @@ WanderRadius = 0
 WildDistance = 260
 TerritoryRadius = 5
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2")]

@@ -89,7 +89,7 @@ Place = "family"
 
 [sub_resource type="Resource" id="l7"]
 script = ExtResource("4_line")
-Text = "Le blanc sur ta carte, ce n’est pas du vide. C’est de la brume qui attend que tu regardes ailleurs."
+Text = "Le blanc sur ta carte, ce n’est pas du vide. C’est tout ce qu’il te reste à me raconter."
 Place = "family"
 
 [sub_resource type="Resource" id="l8"]

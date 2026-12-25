@@ -261,7 +261,7 @@ public partial class WorldController : IBagHost, ICraftHost
             // 0, +30°, -30°, +60°… : le plus près possible de l'endroit voulu.
             float turn = angle + ((step + 1) / 2 * (step % 2 == 0 ? -1 : 1) * Mathf.Pi / 6f);
             Vector3 at = center + (new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * distance);
-            if (CanGrow(at))
+            if (CanGrow(at) && Grid.FootingAt(at, 0.6f, 0f).IsDry)
             {
                 return SettleOnGround(at);
             }

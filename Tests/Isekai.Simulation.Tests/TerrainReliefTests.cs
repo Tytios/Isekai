@@ -63,4 +63,36 @@ public class TerrainReliefTests
             Assert.True(meadow.Sample(meadow.RoadPoint(new Vector2(-40, 0), new Vector2(40, 0), t)).Road > 0.8f);
         }
     }
+
+    /// <summary>Un objet voulu au bord d'un lac est reculé jusqu'au sec, sans bord au-dessus de l'eau.</summary>
+    [Fact]
+    public void WhatIsSetDown_NeverHangsOverWater()
+    {
+        for (int seed = 0; seed < 40; seed++)
+        {
+            var shore = new TerrainRelief(c => new HexCell(c.Q < 0 ? HexTerrain.Water : HexTerrain.Grass), Layout, seed);
+            // Au milieu de la rive, l'emprise déborde ; on a de quoi reculer.
+            Footing spot = shore.FindFooting(Vector2.Zero, 2.5f, 8f);
+            Assert.True(spot.IsDry, $"graine {seed}");
+            for (int i = 0; i < 36; i++)
+            {
+                float angle = MathF.Tau * i / 36f;
+                float edge = shore.HeightAt(spot.Point + (new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * 2.5f));
+                Assert.True(edge > TerrainRelief.WaterLevel);
+                // Posé au plus bas du sol, aucun bord ne flotte à vue d'œil.
+                Assert.True(spot.Height <= edge + 0.15f, $"graine {seed} : flotte de {spot.Height - edge} m");
+            }
+        }
+    }
+
+    [Fact]
+    public void ASteepSlope_IsLeftForFlatterGround()
+    {
+        var hill = new TerrainRelief(c => new HexCell(HexTerrain.Grass, c == HexCoord.Zero ? HexFeature.Hill : HexFeature.None), Layout, 3);
+        Vector2 slope = new(4.5f, 0f);
+        Footing here = hill.FindFooting(slope, 2f, 0f), better = hill.FindFooting(slope, 2f, 8f);
+        Assert.Equal(slope, here.Point);
+        Assert.True(better.Drop < here.Drop * 0.6f);
+        Assert.True(Vector2.Distance(better.Point, slope) <= 8.01f);
+    }
 }

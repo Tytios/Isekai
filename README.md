@@ -47,6 +47,7 @@ Ou à la main :
 | `--camp` | Développement : ouvre le feu de camp dès l'arrivée en exploration |
 | `--deck` | Développement : ouvre l'écran Deck (consultation) dès l'arrivée |
 | `--no-prep` | Développement : saute la préparation des combats (captures de la main) |
+| `--place=lieu` | Développement : impose le terrain des combats (`Plain`, `Forest`, `Rocks`, `Hill`, `Shore`, `Road`, `Ruins`, `Cave`, `Vault`) |
 | `--demo-ground` | Développement : feu, glace et toiles autour des ennemis au premier tour, pour contrôler leur dessin |
 | `--demo-plan` | Développement : compose un tour type en combat (s'approcher, frapper) pour vérifier la file et le fantôme ; `--demo-plan=play` le valide aussi à chaque tour |
 | `--card-xp=50` | Développement : donne cette XP à chaque carte (tester niveaux et évolutions) |
@@ -91,7 +92,7 @@ Ou à la main :
 | `--probe` | Sondes de test : le jeu se contrôle seul (données, formation, menus à 4 formats d'écran, commerce, marche, combat, retour) et se ferme avec le code 1 en cas d'échec. `--probe=1` à `5` en font chacun une part, à lancer en même temps (trois ou quatre à la fois) |
 | `--balance` | Développement : mesure les combats du début de partie (vraies données, IA des deux côtés, 60 combats par case) et les écrit dans la console. `--balance=foes` et `--balance=alpha` en font chacun une moitié. `--balance=world` fait vivre le monde 400 jours et écrit populations, alphas et prix |
 | `--settlement=N` | Développement : place le héros au village N (0 : le premier, 1 : Combegrise) ; `--hamlet`, `--hall` et `--tavern` parlent alors de celui-là |
-| `--show=scène` | Développement : ouvre une scène pour la voir (`ruin`, `roll`, `awake`, `table`, `thirteen`, `meals`, `song`, `brawl`, `fists`, `lair`, `den`, `denroom`, `sneak`, `denfight`, `chest`, `cart`, `caravan`, `escort`, `ambush`, `horse`, `ride`, `stable`, `carcass`) |
+| `--show=scène` | Développement : ouvre une scène pour la voir (`ruin`, `roll`, `awake`, `table`, `thirteen`, `meals`, `song`, `brawl`, `fists`, `lair`, `den`, `denroom`, `sneak`, `denfight`, `chest`, `cart`, `caravan`, `escort`, `ambush`, `horse`, `ride`, `stable`, `carcass`, et pour les donjons `gate:0`, `dungeon:0`, `dungeonfight:0`, `dungeonend:0`, de 0 à 3) |
 | `--play=3` / `--quit=3` | Développement (depuis le menu) : clique sur « Continuer », ou quitte, au bout de ce nombre de secondes |
 | `--away=30` | Développement (avec une partie reprise) : fait comme si le joueur revenait 30 heures plus tard |
 | `--crouch` / `--crit` / `--hold-ring=0.6` | Développement : héros accroupi ; tous ses coups critiques ; cercle de maintien figé à cette part |

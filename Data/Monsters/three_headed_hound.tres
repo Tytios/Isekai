@@ -5,7 +5,6 @@
 [ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r2"]
 [ext_resource type="Resource" path="res://Data/Items/shadow_fur.tres" id="r3"]
 [ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r4"]
-[ext_resource type="Resource" path="res://Data/Items/mana_heart.tres" id="r5"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r6"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/three_headed_hound.png" id="r7"]
 [ext_resource type="Resource" path="res://Data/Cards/triple_bite.tres" id="r8"]
@@ -44,13 +43,6 @@ Chance = 1.0
 Min = 1
 Max = 3
 
-[sub_resource type="Resource" id="s3"]
-script = ExtResource("r2")
-Item = ExtResource("r5")
-Chance = 0.03
-Min = 1
-Max = 1
-
 [resource]
 script = ExtResource("r6")
 Id = "three_headed_hound"
@@ -60,6 +52,7 @@ PluralName = "Molosses à trois têtes"
 Portrait = ExtResource("r7")
 Lore = "La première tête mord, la deuxième brûle, la troisième te regarde comme si elle s’excusait des deux autres."
 Level = 20
+GreatCore = true
 IsHeavy = true
 IsFireproof = true
 MaxHp = 176
@@ -81,4 +74,4 @@ WanderRadius = 1
 WildDistance = 110
 TerritoryRadius = 4
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2")]

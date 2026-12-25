@@ -29,6 +29,9 @@ public enum MapSign
 
     /// <summary>Un repaire de bandits.</summary>
     Bandits,
+
+    /// <summary>L'entrée d'un donjon.</summary>
+    Dungeon,
 }
 
 /// <summary>Ce que le héros a mis sur sa carte.</summary>
@@ -292,6 +295,19 @@ public partial class MapSheet : Control
                 _land.DrawColoredPolygon(tent, new Color(0.70f, 0.42f, 0.22f));
                 _land.DrawPolyline(tent.Append(tent[0]).ToArray(), Ink, pen, true);
                 _land.DrawPolyline(new[] { at + (new Vector2(-0.16f, 0.5f) * size), at + (new Vector2(0f, -0.1f) * size), at + (new Vector2(0.16f, 0.5f) * size) }, Ink, pen, true);
+                break;
+            case MapSign.Dungeon:
+                // Un porche noir, et des marches devant.
+                Vector2[] porch = Enumerable.Range(0, 9).Select(i => at + (new Vector2(Mathf.Cos(Mathf.Pi + (i * Mathf.Pi / 8f)) * 0.48f, -0.1f + (Mathf.Sin(Mathf.Pi + (i * Mathf.Pi / 8f)) * 0.55f)) * size))
+                    .Prepend(at + (new Vector2(-0.48f, 0.42f) * size)).Append(at + (new Vector2(0.48f, 0.42f) * size)).ToArray();
+                _land.DrawColoredPolygon(porch, Ink with { A = 0.92f });
+                _land.DrawPolyline(porch.Select(p => at + ((p - at) * 1.32f)).ToArray(), Ink, pen, true);
+                for (int i = 0; i < 3; i++)
+                {
+                    float w = 0.52f + (i * 0.14f);
+                    _land.DrawLine(at + (new Vector2(-w, 0.56f + (i * 0.15f)) * size), at + (new Vector2(w, 0.56f + (i * 0.15f)) * size), Ink, pen * 0.8f, true);
+                }
+
                 break;
             case MapSign.Friend:
                 _land.DrawCircle(at, size * 0.3f, new Color(0.16f, 0.36f, 0.56f));

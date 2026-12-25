@@ -76,9 +76,11 @@ public partial class WorldController
         for (int seed = 0; seed < BalanceFights; seed++)
         {
             var random = new SeededRandom((seed * 7919) + 13);
-            int radius = Rules.ArenaRadius;
-            (HexCoord heroStart, HexCoord foeStart) = CombatArenaGenerator.StartCells(HexDirection.East, 2, radius);
-            List<HexCoord> starts = CombatArenaGenerator.GroupCells(foeStart, heroStart, pack.Count, radius);
+            // On mesure sur tous les terrains du jeu, tour à tour : une moyenne de plaine ne dirait rien des grottes.
+            var place = (ArenaPlace)(seed % System.Enum.GetValues<ArenaPlace>().Length);
+            int radius = ArenaPlaces.Radius(place, pack.Count + 1, random);
+            ArenaStarts spots = ArenaPlaces.Scatter(HexDirection.East, 2, radius, pack.Count, 0, null, false, random);
+            (HexCoord heroStart, IReadOnlyList<HexCoord> starts) = (spots.Hero, spots.Monsters);
             var hero = new Combatant(0, "Héros", "hero", Team.Players, level, maxHp, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(level) + HeroStats.DecisionPoints, heroStart, cards, random, new AiProfile())
             {
                 Power = HeroStats.Power, WeaponPower = Held.Sum(w => w.Power), Armor = HeroStats.Armor, CritChance = Held.Sum(w => w.CritChance), Mana = 0,
@@ -87,7 +89,7 @@ public partial class WorldController
             {
                 Power = power, Armor = p.Data.Armor, IsHeavy = p.Data.IsHeavy, IsFireproof = p.Data.IsFireproof, WalksWebs = p.Data.WalksWebs, CritChance = p.Data.CritChance,
             }).ToList();
-            HexMap arena = CombatArenaGenerator.Generate(_map[_heroCell], new List<HexCell?>(), radius, radius, seed, starts.Prepend(heroStart).ToList()).Extract(HexCoord.Zero, radius);
+            HexMap arena = CombatArenaGenerator.Generate(new HexCell(HexTerrain.Grass, place == ArenaPlace.Forest ? HexFeature.Trees : HexFeature.None), new List<HexCell?>(), radius, radius, seed, spots.All.ToList(), place).Extract(HexCoord.Zero, radius);
             var session = new CombatSession(arena, foes.Prepend(hero), Rules.ToRules(), random) { Wind = (HexDirection)(seed % 6) };
             session.Start();
             for (int turn = 0; turn < 400 && !session.IsOver && session.Current is { } current; turn++)

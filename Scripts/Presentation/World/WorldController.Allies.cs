@@ -50,12 +50,10 @@ public partial class WorldController
     /// le résultat à chacun.
     /// </summary>
     private List<(Combatant Combatant, WorldParty Party, PartyMember Member)> AddAllies(
-        List<WorldParty> parties, HexCoord heroStart, HexCoord monsterStart, int radius,
+        List<WorldParty> parties, IReadOnlyList<HexCoord> starts,
         Dictionary<CardDefinition, CardResource> cardData, Dictionary<Combatant, UnitView> views, Dictionary<Combatant, Texture2D> portraits)
     {
         var allies = new List<(Combatant, WorldParty, PartyMember)>();
-        List<PartyMember> members = parties.SelectMany(p => p.Members).ToList();
-        List<HexCoord> starts = CombatArenaGenerator.GroupCells(heroStart, monsterStart, members.Count + 1, radius).Skip(1).ToList();
         int id = 50;
         foreach (WorldParty party in parties)
         {

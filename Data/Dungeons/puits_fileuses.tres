@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/giant_weaver.tres" id="giant_weaver"]
+[ext_resource type="Resource" path="res://Data/Monsters/shadow_hound.tres" id="shadow_hound"]
+
+[resource]
+script = ExtResource("script")
+Id = "puits_fileuses"
+Name = "Le Puits des Fileuses"
+Distance = 9
+Level = 9
+Rooms = 4
+Crowd = 2
+Style = 2
+Dwellers = [ExtResource("giant_weaver"), ExtResource("shadow_hound")]
+Master = ExtResource("giant_weaver")
+MasterName = "La Doyenne"
+Threshold = "Un porche à demi pris dans des fils plus épais que le doigt. Ils tremblent un peu. Il n’y a pas de vent."
+Hearsay = "« {lieu}, il y a un puits de mine qui n’a jamais rien donné. Rien de bon, en tout cas. Les moutons qui s’en approchent, on retrouve la clochette. Bien emballée. »"
+Story = "Au fond, une rangée de casques de mineurs, posés bien droit. Quelqu’un les a rangés par taille. Ce n’était pas un mineur."

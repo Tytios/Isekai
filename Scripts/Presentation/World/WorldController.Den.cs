@@ -65,7 +65,7 @@ public partial class WorldController
             _lairView = GD.Load<PackedScene>("res://Assets/Models/Generated/village/lair_entrance.glb").Instantiate<Node3D>();
             _lairView.Name = "LairEntrance";
             Grid.AddChild(_lairView);
-            _lairView.GlobalPosition = Grid.CellToWorld(_lairCell);
+            _lairView.GlobalPosition = LairSpot;
             _lairView.Scale = Vector3.One * LairScale;
             // La bouche regarde le premier village : c'est de là que viennent les carrioles.
             Vector3 way = Grid.CellToWorld(_settlements[0].Cell) - _lairView.GlobalPosition;
@@ -79,13 +79,16 @@ public partial class WorldController
         }
     }
 
+    /// <summary>Un coin plat de la dalle : le trou ne doit pas dépasser d'un talus.</summary>
+    private Vector3 LairSpot => Grid.SetDown(Grid.CellToWorld(_lairCell), 4f, 3.5f);
+
     private (Vector2 Center, float Radius) LairObstacle
     {
         get
         {
             // Le rocher est derrière la gueule, elle-même au centre de la dalle.
-            Vector3 way = Grid.CellToWorld(_settlements[0].Cell) - Grid.CellToWorld(_lairCell);
-            Vector3 at = Grid.CellToWorld(_lairCell) - ((way with { Y = 0f }).Normalized() * 2.2f);
+            Vector3 way = Grid.CellToWorld(_settlements[0].Cell) - LairSpot;
+            Vector3 at = LairSpot - ((way with { Y = 0f }).Normalized() * 2.2f);
             return (new Vector2(at.X, at.Z), 2.6f);
         }
     }
@@ -124,14 +127,8 @@ public partial class WorldController
             return;
         }
 
-        StopWalking();
-        LeaveHorse();
-        HideGroundMark();
-        _denBack = _heroView.GlobalPosition;
-        _denCleared = false;
-        _hoard = 0;
+        GetReadyToDescend();
         _den = DenView.Create(DenPlan.For(Seed, camp.Number, camp.Strength), Grid.CellToWorld(camp.Cell));
-        AddChild(_den);
         int index = 0;
         foreach (DenRoom room in _den.Plan.Rooms)
         {
@@ -141,23 +138,40 @@ public partial class WorldController
                 MonsterResource who = boss ? chief : index++ % 3 == 2 && data.Archer is { } archer ? archer : thug;
                 WorldMonster man = Outlaw(who, camp, alone: false);
                 _guards.Add((man, room, room.Guards[i]));
-                TakePost(man, room.Guards[i]);
             }
         }
 
+        AddChild(_den);
+        _guards.ForEach(g => TakePost(g.Man, g.Post));
+        SettleBelow(_den);
+        Log.Info(LogCategory, $"Descente dans le repaire {camp.Number} : {_guards.Count} bandits.");
+    }
+
+    private void GetReadyToDescend()
+    {
+        StopWalking();
+        LeaveHorse();
+        HideGroundMark();
+        _denBack = _heroView.GlobalPosition;
+        _denCleared = false;
+        _hoard = 0;
+    }
+
+    /// <summary>Le monde d'en haut s'éteint, le héros est au pied des marches.</summary>
+    private void SettleBelow(DenView den)
+    {
         _denAlarm = null;
         RefreshVillagersVisibility();
         Sun.Visible = false;
         Grid.Visible = false;
         _campfire.Visible = false;
-        Camera.Environment = _den.Air;
+        Camera.Environment = den.Air;
         _atmosphere.Indoors = true;
-        _heroView.SnapTo(_den.At(_den.Plan.Entrance));
-        _heroView.FaceNow(_den.At(Vec2.Zero));
+        _heroView.SnapTo(den.At(den.Plan.Entrance));
+        _heroView.FaceNow(den.At(Vec2.Zero));
         CameraRig.RestoreYaw(0f);
         CameraRig.SnapTo(_heroView.GlobalPosition);
         CameraRig.ZoomTo(HallZoom);
-        Log.Info(LogCategory, $"Descente dans le repaire {camp.Number} : {_guards.Count} bandits.");
     }
 
     private void LeaveDen()
@@ -181,6 +195,7 @@ public partial class WorldController
         _guards.Clear();
         den.QueueFree();
         _den = null;
+        _dungeon = null;
         RefreshVillagersVisibility();
         _atmosphere.Indoors = false;
         Camera.Environment = null;
@@ -399,7 +414,7 @@ public partial class WorldController
 
         if (_denCleared && _hoard > 0 && den.Chest is { } chest && Flat2(chest.GlobalPosition - hero).Length() < 2.6f)
         {
-            return new Offer("ouvrir le coffre du chef", OpenHoard, ContourKind.Collect, chest);
+            return new Offer(_dungeon is null ? "ouvrir le coffre du chef" : "ouvrir le coffre", OpenHoard, ContourKind.Collect, chest);
         }
 
         return Vec2.Distance(den.On(hero), den.Plan.Entrance) < 1.9f ? new Offer("remonter à l'air libre", () => _ = ThroughTheDoor(LeaveDen), ContourKind.Use) : null;
@@ -407,6 +422,12 @@ public partial class WorldController
 
     private void OpenHoard()
     {
+        if (_dungeon is { } dungeon)
+        {
+            OpenDungeonChest(dungeon);
+            return;
+        }
+
         int copper = _hoard;
         _hoard = 0;
         _purse.Earn(copper);
@@ -420,6 +441,12 @@ public partial class WorldController
     /// <summary>Un combat du repaire est fini : les morts restent morts tant qu'on ne remonte pas.</summary>
     private void SettleDen(CombatSession session, IReadOnlyDictionary<Combatant, WorldMonster> foes)
     {
+        if (_dungeon is not null)
+        {
+            SettleDungeon(session, foes);
+            return;
+        }
+
         if (_den is not { } den || _living is not { } living)
         {
             return;
@@ -473,18 +500,5 @@ public partial class WorldController
             _heroView.SnapTo(den.At(den.Plan.Entrance));
             CameraRig.SnapTo(_heroView.GlobalPosition);
         }
-    }
-
-    /// <summary>Une carte de combat de pierre : ni arbre ni souche sous la terre.</summary>
-    private static HexMap CaveArena(HexMap map)
-    {
-        var cave = new HexMap();
-        foreach (HexCoord cell in map.Coords)
-        {
-            HexCell content = map[cell];
-            cave[cell] = new HexCell(HexTerrain.Grass, content.Feature == HexFeature.None ? HexFeature.None : HexFeature.Rock, content.Height);
-        }
-
-        return cave;
     }
 }

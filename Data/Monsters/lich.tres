@@ -7,7 +7,6 @@
 [ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r4"]
 [ext_resource type="Resource" path="res://Data/Items/soul_urn.tres" id="r5"]
 [ext_resource type="Resource" path="res://Data/Items/bone_shard.tres" id="r6"]
-[ext_resource type="Resource" path="res://Data/Items/mana_heart.tres" id="r7"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r8"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/lich.png" id="r9"]
 [ext_resource type="Resource" path="res://Data/Cards/soul_bolt.tres" id="r10"]
@@ -50,13 +49,6 @@ Chance = 1.0
 Min = 5
 Max = 9
 
-[sub_resource type="Resource" id="s3"]
-script = ExtResource("r4")
-Item = ExtResource("r7")
-Chance = 0.7
-Min = 1
-Max = 1
-
 [resource]
 script = ExtResource("r8")
 Id = "lich"
@@ -66,6 +58,7 @@ PluralName = "Liches"
 Portrait = ExtResource("r9")
 Lore = "Il a refusé de mourir par curiosité, puis par habitude. Il corrige encore ses notes de l’an trois cent."
 Level = 32
+GreatCore = true
 MaxHp = 270
 DecisionPoints = 14
 Deck = [ExtResource("r10"), ExtResource("r11"), ExtResource("r12")]
@@ -86,4 +79,4 @@ TerritoryRadius = 4
 Companion = ExtResource("r13")
 CompanionCount = 3
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2")]

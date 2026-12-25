@@ -607,6 +607,12 @@ public partial class WorldController : Node3D
         _livingSave = save.World.Living;
         _spoils.AddRange(save.World.Spoils);
         _carcasses.AddRange(save.World.Carcasses);
+        _cores.AddRange(save.World.Cores);
+        foreach (DungeonState dungeon in save.World.Dungeons)
+        {
+            _dungeonStates[dungeon.Id] = dungeon;
+        }
+
         _lapsed.AddRange(save.World.Lapsed);
         _ownsHorse = save.Hero.Horse;
         _fog.Remember(CellRuns.Decode(save.World.Explored));
@@ -620,7 +626,7 @@ public partial class WorldController : Node3D
         if (save.World.CampQ is { } campQ && save.World.CampR is { } campR && IsLand(new HexCoord(campQ, campR)))
         {
             _camp = new HexCoord(campQ, campR);
-            _campfire.GlobalPosition = Grid.CellToWorld(_camp);
+            _campfire.GlobalPosition = Grid.SetDown(Grid.CellToWorld(_camp), 1.6f, 0f);
         }
         Log.Info(LogCategory, $"Partie reprise : niveau {_progress.Level}, {_progress.Collection.Count} cartes.");
         return true;
@@ -661,6 +667,8 @@ public partial class WorldController : Node3D
             Living = _living?.Capture() ?? _livingSave,
             Spoils = _spoils.ToList(),
             Carcasses = _carcasses.ToList(),
+            Cores = _cores.ToList(),
+            Dungeons = _dungeonStates.Values.OrderBy(d => d.Id, System.StringComparer.Ordinal).ToList(),
             Lapsed = _lapsed.ToList(),
             ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
             Explored = CellRuns.Encode(_fog.Explored),
@@ -741,7 +749,7 @@ public partial class WorldController : Node3D
         _campfire = CampfireView.Create();
         _campfire.Scale *= 2f;
         AddChild(_campfire);
-        _campfire.GlobalPosition = Grid.CellToWorld(_camp);
+        _campfire.GlobalPosition = Grid.SetDown(Grid.CellToWorld(_camp), 1.6f, 0f);
 
         // Menu de pause (Échap en exploration).
         _pauseMenu = new PauseMenu { Name = "PauseMenu" };
@@ -1278,24 +1286,29 @@ public partial class WorldController : Node3D
             .ThenBy(m => m.Cell.DistanceTo(trigger.Cell))
             .ToList();
 
-        // Carte du combat : face à face dans la direction où se trouvait le monstre.
-        int radius = Rules.ArenaRadius;
+        // L'endroit décide du terrain (ArenaPlaces) ; la rencontre, de l'écart et du côté d'où vient l'ennemi.
+        int arenaSeed = Seed ^ (_heroCell.Q * 7919) ^ (_heroCell.R * 104729) ^ (int)(_time * 1000);
+        var layout = new SeededRandom(arenaSeed ^ 0x5EED);
+        List<WorldParty> joining = training ? new List<WorldParty>() : JoiningParties();
+        int companions = joining.Sum(p => p.Members.Count);
+        var neighbors = Enumerable.Range(0, 6)
+            .Select(i => _map.TryGet(_heroCell.Neighbor((HexDirection)i), out HexCell cell) ? cell : (HexCell?)null)
+            .ToList();
+        ArenaPlace place = training ? ArenaPlace.Plain : FightPlace(neighbors);
+        int radius = training ? Rules.ArenaRadius : ArenaPlaces.Radius(place, fighters.Count + companions + 1, layout);
         HexDirection direction = CombatArenaGenerator.DirectionBetween(_heroCell, trigger.Cell);
         // Attaqué, on n'a pas le temps de prendre ses distances : une bête rapide est déjà là. Et qui frappe dans le dos y est.
         bool closed = InDen || _map[_heroCell].Feature is HexFeature.Trees or HexFeature.Rock || _atmosphere.Darkness > 0.6f;
         int? opening = training ? null : fromShadow ? 1 : heroHasInitiative ? null : CombatArenaGenerator.Opening(trigger.Data.ChaseSpeed, closed);
-        (HexCoord heroStart, HexCoord monsterStart) = CombatArenaGenerator.StartCells(direction, _heroCell.DistanceTo(trigger.Cell), radius, opening);
-        List<HexCoord> monsterStarts = CombatArenaGenerator.GroupCells(monsterStart, heroStart, fighters.Count, radius);
-        List<WorldParty> joining = training ? new List<WorldParty>() : JoiningParties();
         List<WorldParty> helpers = training ? new List<WorldParty>() : Helpers(fighters, joining);
         _lootSharers.Clear();
-        List<HexCoord> allyStarts = CombatArenaGenerator.GroupCells(heroStart, monsterStart, joining.Concat(helpers).Sum(p => p.Members.Count) + 1, radius).Skip(1).ToList();
-        var neighbors = Enumerable.Range(0, 6)
-            .Select(i => _map.TryGet(_heroCell.Neighbor((HexDirection)i), out HexCell cell) ? cell : (HexCell?)null)
-            .ToList();
-        int arenaSeed = Seed ^ (_heroCell.Q * 7919) ^ (_heroCell.R * 104729) ^ (int)(_time * 1000);
-        HexMap display = CombatArenaGenerator.Generate(_map[_heroCell], neighbors, radius, radius + ArenaDressing, arenaSeed, monsterStarts.Prepend(heroStart).Concat(allyStarts).ToList());
-        display = InDen ? CaveArena(display) : display;
+        // Contre un mannequin, on se tient toujours au même endroit.
+        (HexCoord dummyHero, HexCoord dummy) = CombatArenaGenerator.StartCells(direction, _heroCell.DistanceTo(trigger.Cell), radius, opening);
+        ArenaStarts starts = training
+            ? new ArenaStarts(dummyHero, new[] { dummy }, System.Array.Empty<HexCoord>())
+            : ArenaPlaces.Scatter(direction, _heroCell.DistanceTo(trigger.Cell), radius, fighters.Count, companions + helpers.Sum(p => p.Members.Count), opening, !heroHasInitiative && trigger.Data.ToAiProfile().PackTactics, layout);
+        (HexCoord heroStart, HexCoord monsterStart, IReadOnlyList<HexCoord> monsterStarts) = (starts.Hero, starts.Monsters[0], starts.Monsters);
+        HexMap display = CombatArenaGenerator.Generate(_map[_heroCell], neighbors, radius, radius + ArenaDressing, arenaSeed, starts.All.ToList(), place);
         HexMap arena = display.Extract(HexCoord.Zero, radius);
 
         var cardData = new Dictionary<CardDefinition, CardResource>();
@@ -1344,7 +1357,7 @@ public partial class WorldController : Node3D
         }
 
         // Groupes d'aventuriers proches ou engagés : ils jouent juste après le héros (§10).
-        var allies = AddAllies(joining, heroStart, monsterStart, radius, cardData, views, portraits);
+        var allies = AddAllies(joining, starts.Allies, cardData, views, portraits);
 
         // Initiative : celui qui a repéré l'autre joue en premier (§8.1).
         IEnumerable<Combatant> order = heroHasInitiative ? monsters.Prepend(hero) : monsters.Append(hero);
@@ -1377,8 +1390,8 @@ public partial class WorldController : Node3D
         LeaveHorse();
         _foughtFrom = _heroView.GlobalPosition;
 
-        ShowArena(display, radius, views);
-        Log.Info(LogCategory, $"Combat engagé dans la dalle {_heroCell} ({_map[_heroCell].Feature}, {fighters.Count} monstre(s), {(heroHasInitiative ? "initiative du héros" : "embuscade")}).");
+        ShowArena(display, radius, place, views);
+        Log.Info(LogCategory, $"Combat engagé dans la dalle {_heroCell} ({place}, rayon {radius}, {fighters.Count} monstre(s), {(heroHasInitiative ? "initiative du héros" : "embuscade")}).");
 
         _combat = new CombatController
         {
@@ -1426,17 +1439,37 @@ public partial class WorldController : Node3D
         return true;
     }
 
+    /// <summary>Où le combat éclate : sous terre, sur la route, dans des ruines, ou ce que dit la dalle.</summary>
+    private ArenaPlace FightPlace(IReadOnlyList<HexCell?> neighbors)
+    {
+        // « --place=Ruins » : voir un terrain sans le chercher dans le monde (captures).
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--place=", System.StringComparison.Ordinal)) is { } wanted
+            && System.Enum.TryParse(wanted["--place=".Length..], out ArenaPlace forced))
+        {
+            return forced;
+        }
+
+        if (_den is not null)
+        {
+            return _dungeon?.Data.Style == DenStyle.Garrison ? ArenaPlace.Vault : ArenaPlace.Cave;
+        }
+
+        Vector3 at = Grid.ToLocal(_heroView.GlobalPosition);
+        bool road = Grid.Terrain is { } ground && ground.Relief.Sample(new System.Numerics.Vector2(at.X, at.Z)).Road > 0.35f;
+        return ArenaPlaces.Of(_map[_heroCell], neighbors, road, _guardedRuin is not null || _ruins.Contains(_heroCell));
+    }
+
     /// <summary>
     /// Remplace le monde par la carte du combat, posée à l'endroit du héros : le monde, le camp
     /// et les monstres qui ne combattent pas sont masqués ; les combattants rejoignent leurs cases.
     /// La couronne de décor autour de la zone de combat est voilée par le brouillard.
     /// </summary>
-    private void ShowArena(HexMap display, int combatRadius, Dictionary<Combatant, UnitView> views)
+    private void ShowArena(HexMap display, int combatRadius, ArenaPlace place, Dictionary<Combatant, UnitView> views)
     {
         // Sur la carte de combat, le sol est plat : plus de relief à suivre.
         UnitView.Settle = null;
         HideGroundMark();
-        _arenaGrid = new HexGridView { Name = "Arena", TileScale = 1f, Cave = InDen };
+        _arenaGrid = new HexGridView { Name = "Arena", TileScale = 1f, Cave = InDen, Paved = place is ArenaPlace.Ruins or ArenaPlace.Vault };
         AddChild(_arenaGrid);
         _arenaGrid.GlobalPosition = _den?.Arena ?? Grid.CellToWorld(_heroCell);
         _arenaGrid.Build(display);
@@ -1490,7 +1523,8 @@ public partial class WorldController : Node3D
         CameraRig.ScreenLift = 0.1f;
         CameraRig.Tilt = 13f;
         CameraRig.IgnoreHeldKeys();
-        CameraRig.ZoomTo(CombatZoom);
+        // Un grand terrain se regarde d'un peu plus haut.
+        CameraRig.ZoomTo(CombatZoom * (0.6f + (0.08f * combatRadius)));
     }
 
     /// <summary>Applique le résultat du combat au monde, puis y revient.</summary>
@@ -1510,6 +1544,7 @@ public partial class WorldController : Node3D
         Vector3 back = InDen ? _foughtFrom : Grid.CellToWorld(_heroCell);
         RememberFight(session, byCombatant);
         LeaveCarcasses(session, byCombatant);
+        TakeCores(session, byCombatant);
         foreach ((Combatant combatant, WorldMonster monster) in byCombatant)
         {
             monster.Hp = combatant.Hp;

@@ -226,7 +226,7 @@ public sealed partial class CombatSession
         return Ground.KindAt(cell) switch
         {
             GroundKind.Web => true,
-            GroundKind.None => !Ground.Burnt.Contains(cell) && (IsWood(cell) || (GrassBurns && content.Feature == HexFeature.None)),
+            GroundKind.None => !Ground.Burnt.Contains(cell) && (IsWood(cell) || (GrassBurns && content is { Feature: HexFeature.None, Terrain: HexTerrain.Grass })),
             _ => false,
         };
     }
@@ -318,7 +318,7 @@ public sealed partial class CombatSession
         }
     }
 
-    private bool IsWood(HexCoord cell) => Arena.TryGet(cell, out HexCell content) && content.Feature is HexFeature.Trees or HexFeature.Stump;
+    private bool IsWood(HexCoord cell) => Arena.TryGet(cell, out HexCell content) && content.Feature is HexFeature.Trees or HexFeature.Stump or HexFeature.Crate;
 
     private void SetGround(HexCoord cell, GroundKind kind, int rounds)
     {

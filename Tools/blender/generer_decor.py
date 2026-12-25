@@ -961,12 +961,11 @@ def belfry():
     for y in (-0.3, 0.0):
         for s in (-1, 1):
             box(b, s * w / 2 - 0.01, y - 0.05, 0.3, s * w / 2 + 0.01, y + 0.05, 0.5, "vitre")
-    # Girouette : une flèche et sa plume, sur une pointe de cristal (aucun signe religieux réel dans le jeu).
+    # Un fanion à deux pointes, tout d'un côté du mât : une girouette barrait la hampe et faisait une croix de loin
+    # (aucun signe religieux réel dans le jeu).
     top, y = 1.06 + 0.6, ty0 + t / 2
     box(b, -0.008, y - 0.008, top - 0.03, 0.008, y + 0.008, top + 0.13, "metal")
-    box(b, -0.075, y - 0.005, top + 0.075, 0.075, y + 0.005, top + 0.087, "or")
-    prism(b, [Vector((0.070, y - 0.005, top + 0.055)), Vector((0.120, y - 0.005, top + 0.081)), Vector((0.070, y - 0.005, top + 0.107))], Vector((0, 0.010, 0)), "or")
-    prism(b, [Vector((-0.110, y - 0.005, top + 0.050)), Vector((-0.060, y - 0.005, top + 0.081)), Vector((-0.110, y - 0.005, top + 0.112)), Vector((-0.090, y - 0.005, top + 0.081))], Vector((0, 0.010, 0)), "or")
+    prism(b, [Vector((0.006, y - 0.004, top + 0.045)), Vector((0.165, y - 0.004, top + 0.030)), Vector((0.120, y - 0.004, top + 0.080)), Vector((0.165, y - 0.004, top + 0.125)), Vector((0.006, y - 0.004, top + 0.120))], Vector((0, 0.008, 0)), "mana")
     crystal(b, 0, y, top + 0.13, 0.014, 0.05)
     return b.finish("belfry")
 

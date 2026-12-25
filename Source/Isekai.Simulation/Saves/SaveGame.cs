@@ -204,6 +204,12 @@ public sealed record WorldSave
     /// <summary>Grosses bêtes tuées, pas encore débitées.</summary>
     public List<Town.Carcass> Carcasses { get; init; } = new();
 
+    /// <summary>Donjons où le héros a déjà fait du vide.</summary>
+    public List<Living.DungeonState> Dungeons { get; init; } = new();
+
+    /// <summary>Noyaux partis pour la capitale.</summary>
+    public List<Town.CoreShipment> Cores { get; init; } = new();
+
     /// <summary>Quêtes réglées par d'autres, dont la guilde doit encore parler au héros.</summary>
     public List<string> Lapsed { get; init; } = new();
 

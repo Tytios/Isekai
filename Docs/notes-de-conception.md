@@ -67,12 +67,32 @@ Constat de l'auteur : le jeu est trop mou. Il manque de réponse immédiate, sur
 
 - **Exploration sans dalles visibles** : un seul terrain continu, avec le brouillard de guerre. Les hexagones restent en coulisse (chunks, brouillard, repaires) et n'apparaissent qu'en combat.
 - **Caméra** plus basse et tournante, derrière l'épaule du groupe. Le héros caché derrière un mur ou un arbre se voit en silhouette bleue.
+- **Rien ne flotte (25/12/2026, demandé par l'auteur)** : tout ce qu'on pose au sol (entrées, ruines, carcasses, feu de camp, plantes) cherche une place au sec et à plat sous toute son emprise (`TerrainRelief.FindFooting`, via `Grid.SetDown`). Tout nouvel objet du monde doit passer par là.
 - **Cycle jour-nuit** : ambiances dans `Data/atmosphere.tres` (lumière, brume, étalonnage). À la tombée du jour, lampadaires, fenêtres et lanterne du héros s'allument, feux follets et lucioles apparaissent.
 - **Commandes** : déplacement au clavier (désactivable) ou au clic ; chaque touche se change dans les options ; AZERTY ou QWERTY détecté, et modifiable.
 - **Carte du monde** (touche M, 24/12/2026, demandé par l'auteur) : la vue passe dans les yeux du héros, qui déplie un parchemin à deux mains. On y voit ce qu'il a exploré (forêts, collines, eaux, chemins, ruines, camp, hameau) ; tout le reste est sous une brume d'encre. Glisser ou ZQSD pour déplacer, molette pour approcher. Ce qui a été exploré est gardé dans la sauvegarde (`CellRuns`).
 - **Rien ne pousse dans les bâtiments** : ni sur le sol du centre de formation, ni dans le hameau.
 - **Cueillir prend un instant** : le héros s'agenouille, fouille les feuilles, tire, regarde et range. Il ne peut rien faire d'autre pendant ce temps.
 - **L'équipement porté se voit** sur le personnage : rangé (fourreau, dos, carquois) en exploration, en main au combat, et en aperçu dans le sac.
+
+### 5.2 Donjons (25/12/2026, demandé par l'auteur, réalisé)
+
+Des lieux fixes du monde, chacun à sa distance du départ, avec ses murs, ses occupants, son maître et son histoire. Fiches dans
+`Data/Dungeons/`, règles dans `Dungeons`, plan dans `DenPlan`.
+
+| Donjon | Distance | Niveau | Salles | Occupants |
+|---|---|---|---|---|
+| Les Caves du Vieux-Moulin | 5 | 3 | 3 | Gobelins, Grand-Panse |
+| Le Puits des Fileuses | 9 | 9 | 4 | Tisseuses et molosses, la Doyenne |
+| La Garnison oubliée | 12 | 12 | 5 | Soldats déchus, le Capitaine de garde |
+| Les Forges d'en bas | 16 | 19 | 5 | Hauts orcs, Tenaille-et-Marteau |
+
+- On y marche, on s'y cache et on s'y bat comme dans un repaire. On remonte quand on veut.
+- **Une salle vidée le reste**, même en sortant et en quittant le jeu. Huit jours après la dernière, d'autres s'installent, un peu
+  plus forts à chaque fois (quatre niveaux au plus).
+- Au fond : le maître et un coffre, deux fois mieux garni la première fois, et ce que le lieu a à raconter.
+- On les trouve en marchant ou par les tavernes ; l'entrée est alors sur la carte. Aucune bannière.
+- Pas encore : quêtes de guilde vers un donjon, descente à deux (l'invité reste dehors, comme pour les repaires).
 
 ## 6. Progression
 
@@ -338,6 +358,7 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
 - Pas de map générique : le décor de la carte de combat vient de la dalle. Une dalle de forêt donne beaucoup d'arbres qui coupent la ligne de vue et le passage ; une prairie, presque rien ; une colline, des reliefs. Le bord de la carte reprend les dalles voisines (lisière de forêt, rive d'un lac).
 - Le motif du terrain dépend donc du lieu : forêt dense, falaise, gué, ruines…
 - Prototype : dalles d'exploration de 10 m (petites cases de 2 m en combat), zone de combat de rayon 5 entourée d'une couronne de décor voilée ; les combattants partent face à face, dans la direction où le monstre se trouvait, plus écartés s'il venait de loin.
+- **Chaque endroit a son terrain (25/12/2026, demandé par l'auteur, réalisé)** : plaine, forêt, rochers, colline, rive, route, ruines, grotte, salle bâtie (`ArenaPlace`). La taille change (rayon 4 à 7), plus grande quand on est nombreux. Obstacles du lieu : pans de mur et caisses dans les ruines, caisses renversées sur la route, stalagmites en grotte. Départs tirés au sort mais logiques : chacun arrive de son côté, une bête surprise peut être de flanc. On vérifie toujours que tout le monde peut se rejoindre et fuir.
 - Positions de départ variables, selon la direction d'où vient chacun au moment du contact.
 - Attirer un monstre (aggro) vers un endroit favorable (hauteur, goulet, obstacle, proximité d'une sortie) et choisir son angle d'approche.
 - Réciproque : un monstre qui tend une embuscade choisit lui-même le terrain et l'orientation. La discrétion et la perception prennent tout leur sens.
@@ -399,7 +420,7 @@ Objectif : des monstres qui ne sont pas de simples sacs à PV qui foncent en lig
 
 **À trier (25/12/2026, décision de l'auteur)** : de *Solo Leveling*, on garde l'ambiance, pas les idées telles quelles. Les
 failles n'ont pas leur place ici : elles servent à faire entrer le merveilleux dans un monde ordinaire, et le nôtre est
-déjà magique. On fera des **donjons**, qui ont une place et une histoire dans le monde.
+déjà magique. À la place, des **donjons** (§5.2), qui ont une place et une histoire dans le monde.
 
 Univers voisin de *Solo Leveling* : mêmes grandes familles et même échelle de puissance, de E à S (étude faite sur
 https://solo-leveling.fandom.com/wiki/Magic_Beasts). **Noms, silhouettes et textes sont à nous** : le jeu doit
@@ -415,7 +436,7 @@ pouvoir se vendre, on ne reprend donc aucun nom propre ni aucun personnage du ma
 | D | Hobgobelin | 6 | 40 | 18 |
 | D | Molosse d’ombre | 6 | 32 | 14 |
 | D | Golem de pierre | 7 | 62 | 22 |
-| C | Chacal des failles | 8 | 38 | 26 |
+| C | Chacal des ravines | 8 | 38 | 26 |
 | C | Serpent bleu-venin | 9 | 48 | 30 |
 | C | Tisseuse géante | 9 | 46 | 30 |
 | C | Archer déchu | 10 | 44 | 36 |
@@ -433,11 +454,12 @@ pouvoir se vendre, on ne reprend donc aucun nom propre ni aucun personnage du ma
 | A | Chevalier de la mort | 24 | 190 | 160 |
 | S | Reine fourmi | 30 | 300 | 200 |
 | S | Liche | 32 | 270 | 230 |
-| S | Géant de la faille | 34 | 420 | 260 |
+| S | Géant des gouffres | 34 | 420 | 260 |
 | S | Dragon ancien | 40 | 520 | 320 |
 
 - Le rang se déduit du niveau (`MonsterRanks.OfLevel`) : E ≤ 3, D ≤ 7, C ≤ 12, B ≤ 18, A ≤ 28, S au-delà.
-- **Aucun équipement ni argent sur les monstres** : seulement des ressources à transformer ou à vendre. Éclats, cristaux et cœurs de mana servent d'étalon entre les rangs.
+- **Aucun équipement ni argent sur les monstres** : seulement des ressources à transformer ou à vendre. Éclats et cristaux de mana servent d'étalon entre les rangs.
+- **Noyaux de monstres (25/12/2026, décision de l'auteur)** (à ne pas confondre avec le noyau de mana du héros) : les alphas, les chefs et les très grandes bêtes en portent un, pris dans la carcasse. Le héros ne sait pas l'extraire : seuls les dépeceurs de la guilde de la capitale le peuvent. Depuis n'importe quel comptoir, on l'expédie ; trois jours plus tard, la guilde verse sa valeur moins un quart pour le travail, ou rend le noyau intact des sept plus grandes espèces. Règles dans `ManaCores`.
 - Escorte de la même espèce : `CompanionCount` sans `Companion`.
 - L'expérience du héros va maintenant jusqu'au niveau 40, avec des PD en plus aux niveaux 14, 20, 26 et 32.
 - **Anciennes espèces mises de côté**, prêtes à revenir : `Data/Monsters/Anciens/`, leurs modèles et leurs portraits. Leurs noms restent dans certains exemples plus anciens de ce document.
@@ -623,7 +645,7 @@ Elles gardent les traces de ce qu'il vit : cicatrices après les défaites, suie
 L'univers et l'histoire du héros sont dans `Docs/lore.md`.
 
 - **Nouvelle partie → introduction dessinée → création du personnage → centre de formation.** Une partie reprise va droit au monde.
-- **Introduction** : cinq planches de BD, quatorze cases, environ une minute et demie. Elle avance seule ; clic ou Espace : la suite ;
+- **Introduction** : quatre planches de BD, dix cases, moins d'une minute (dessins provisoires, à refaire avec l'auteur). Elle avance seule ; clic ou Espace : la suite ;
   Échap gardée appuyée : passer. Tout est dans `Data/Story/prologue.tres` (dessin, texte, place de la case, mouvement, lueur) :
   ajouter une planche ne demande pas de code, et `StoryPlayer` pourra raconter d'autres moments de l'histoire.
 - **Création** : un seul écran, tout est visible d'un coup, on peut commencer sans rien toucher. Nom, corps « type 1 » ou « type 2 »
@@ -763,7 +785,7 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 
 ## 13. Questions ouvertes
 
-- **Idées de combat (25/12/2026)** : blesser une partie du corps d'une grosse bête (proposé : choisir la partie au moment de viser avec la carte ; à valider). Donjons (oui, à concevoir). Graver ses cartes avec les noyaux des monstres (à décider). Pièges et préparation de la chasse : **refusé**.
+- **Idées de combat (25/12/2026)** : graver ses cartes avec les noyaux des monstres (à décider). Refusé par l'auteur : viser une partie du corps (« trop faciliter les combats »), les pièges et la chasse préparée.
 
 - Pendant qu'un joueur est en combat, le monde continue-t-il de tourner pour l'autre joueur (oui a priori) ? Le joueur en combat est-il visible et vulnérable sur la carte ?
 - Le monde est-il généré de façon procédurale, fait à la main, ou un mélange ?

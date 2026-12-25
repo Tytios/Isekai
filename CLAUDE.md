@@ -11,6 +11,13 @@ L'auteur s'occupe du lore et des modèles 3D ; Claude écrit tout le code.
   Copies du projet Claude « Futur Jeu » : si l'un manque ou semble périmé, le signaler à l'auteur.
 - Respecter `README.md` (structure) et `.editorconfig` (style).
 
+## Tableau de suivi (automatique)
+
+`SUIVI.md` est le pense-bête de l'auteur. Sans qu'il le demande, **à chaque fois qu'on attaque quelque chose** : ajouter ou
+passer la ligne en 🟡 avec la date ; **à la fin** : la passer en ✅ dans « Fait ». Ce qui reste à faire est toujours en haut,
+le plus important d'abord. Une ligne courte par sujet, sans détail technique ; regrouper les points proches, y compris les
+anciens « Fait », pour que chaque tableau tienne en une dizaine de lignes.
+
 ## Règles essentielles
 
 - **C# uniquement.** Noms de code en anglais, commentaires en français.

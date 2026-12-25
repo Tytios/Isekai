@@ -504,7 +504,7 @@ public partial class WorldController
         System.Numerics.Vector2 a = Grid.Layout.HexToWorld(from), b = Grid.Layout.HexToWorld(to);
         List<HexCoord> spots = HexCoord.Range(from, from.DistanceTo(to))
             .Where(c => IsLand(c) && !InVillage(c) && c.DistanceTo(_camp) > 3 && c.DistanceTo(HexCoord.Zero) > 5
-                && _settlements.All(s => s.Cell.DistanceTo(c) >= 5) && !_ruins.Any(r => r.DistanceTo(c) <= 2) && !_activeLairs.ContainsKey(c)
+                && _settlements.All(s => s.Cell.DistanceTo(c) >= 5) && !_ruins.Concat(_dungeonSites.Select(d => d.Cell)).Any(r => r.DistanceTo(c) <= 2) && !_activeLairs.ContainsKey(c)
                 && c.Neighbors().All(IsLand) && c != _heroCell && _world.CellAt(c).Feature == HexFeature.None)
             .Where(c =>
             {

@@ -9,21 +9,25 @@ Document vivant, ouvert le 24/12/2026. Il fixe l'histoire, le ton et ce que les 
 
 ## 1. L'histoire en une minute
 
-Quelqu'un meurt dans notre monde. **[A]** Une entité le ramène à la vie dans un monde de monstres et d'épées. **[A]**
-Il y naît enfant, de parents anciens aventuriers. **[A]** Il grandit aimé et reçoit leur enseignement jusqu'à ses seize
-ans. **[A]** Son père est devenu garde du village, au service du maire. **[A]** Le matin où le jeu commence, il part se
-former pour devenir aventurier à son tour. Mais avant, il doit se changer. **[A]**
+Quelqu'un a vécu dans notre monde, une vie ordinaire et plutôt heureuse, et l'a perdue trop tôt en sauvant quelqu'un.
+**[A]** Une entité le ramène à la vie dans un monde de monstres et d'épées. **[A]** Il y naît enfant, de parents anciens
+aventuriers. **[A]** Il grandit aimé et reçoit leur enseignement jusqu'à ses seize ans. **[A]** Son père est devenu garde
+du village, au service du maire. **[A]** Le matin où le jeu commence, il part se former pour devenir aventurier à son
+tour. Mais avant, il doit se changer. **[A]**
+
+**Il n'y a pas d'ennemi du monde, pas de menace à repousser. Le moteur, c'est l'envie d'aventure, simple et basique.** **[A, 25/12/2026]**
 
 L'entité, elle, n'a jamais dit pourquoi elle l'avait choisi. **[P]**
 
 ## 2. La première vie
 
 - Le héros vient de notre monde et il y est mort. **[A]**
-- On ne sait de cette vie que des bribes : la pluie, le dernier bus, un parapluie. **Ni nom, ni métier, ni visage, ni
-  genre** : c'est au joueur de s'y mettre. **[P]**
+- **Il a vécu, et il est mort prématurément, dans une situation héroïque.** **[A]** Un soir d'orage, un enfant tombe dans le
+  fleuve ; il saute. L'enfant s'en sort. **[P : les circonstances]**
+- On ne sait de cette vie que des bribes. **Ni nom, ni métier, ni visage, ni genre** : c'est au joueur de s'y mettre. **[P]**
 - **Il s'en souvient, mais mal**, comme d'un rêve. Il en garde des réflexes, une ironie, le mot juste au mauvais
   moment. Il ne sait ni fabriquer un moteur ni réciter une encyclopédie : ce n'est pas un héros omniscient. **[P]**
-- Il n'en parle à personne. Ses parents ont remarqué qu'il faisait, petit, des cauchemars de pluie. **[P]**
+- Il n'en parle à personne. Ses parents ont remarqué qu'il faisait, petit, des cauchemars d'eau noire. **[P]**
 
 ## 3. L'entité
 
@@ -41,7 +45,7 @@ Nom provisoire : **le Témoin**. **[P]**
 
 ### Le marché
 
-« Ton histoire est courte. Veux-tu une autre page ? » Le héros a dit oui. Il n'a pas demandé le prix. **[P]**
+« Ton histoire s'arrête trop tôt. En veux-tu une autre ? » Le héros a dit oui. **[P]**
 
 ## 4. La seconde vie
 
@@ -82,10 +86,14 @@ bases, pas le métier. Et la guilde **n'inscrit personne sans la formation**, m�
 
 ## 6. Le monde
 
-- **La brume** recouvre ce que personne n'a parcouru. Elle recule quand on marche et revient là où on ne va plus. Au-delà
-  des villages, les cartes sont blanches. **[P, d'après la carte du jeu]**
-- **Les monstres** viennent de la brume. On les classe de E à S, comme les quêtes. Ils ont des territoires, des
-  querelles et de la mémoire.
+- **Ce que personne n'a parcouru est blanc sur les cartes.** Le voile de l'écran n'est que cela : l'inconnu. Il n'est pas
+  vivant, ne menace personne et ne cache aucun mal ancien. **[A, 25/12/2026]**
+- **Les monstres** sont des bêtes et des peuples de ce monde. On les classe de E à S, comme les quêtes. Ils ont des
+  territoires, des querelles et de la mémoire.
+- **Les noyaux de monstres** : toute grande bête en porte un. L'extraire sans le briser demande une expertise que seuls ont les
+  dépeceurs de la guilde de la capitale. **[A]**
+- **Les donjons** sont des lieux, chacun avec son histoire et ses occupants : des caves, un puits de mine, une garnison, des
+  forges. Pas de failles. **[A ; P : les quatre premiers]**
 - **Les ruines** sont plus vieilles que les royaumes. On y trouve des recettes que plus personne ne sait écrire. **[P]**
 - **La magie est rare**, s'apprend par la méditation, et reste mal vue des gens pressés.
 - **Les aventuriers** sont un métier, pas une légende : on les paie au cuivre, ils boivent, ils se trompent, certains ne
@@ -93,16 +101,15 @@ bases, pas le métier. Et la guilde **n'inscrit personne sans la formation**, m�
 
 ## 7. L'introduction dessinée
 
+**En pause depuis le 25/12/2026 [A]** : les dessins actuels (`Assets/Story/`) sont provisoires, en attendant de les refaire
+avec trismega. Les textes et la durée, eux, sont ceux du jeu.
+
 ### Le style
 
-La cinématique d'ouverture d'*Enshrouded* sert de référence : une peinture à l'encre presque sans couleur, une seule teinte
-vive pour la magie, une voix sobre, une image qui respire. On en reprend **le principe**, pas les images, ni les
-personnages, ni la main d'un artiste précis. Ce qui nous est propre :
-
-- des **formes taillées en facettes**, comme les modèles du jeu ;
-- des **planches de BD** à plusieurs cases, aux bords de papier déchiré, sur fond bleu nuit ;
-- **la couleur raconte** : aucune dans la première vie, le bleu pour l'entité, l'ambre pour la famille. À la dernière
-  case, le bleu revient dans la chambre.
+- Des **planches de BD** à plusieurs cases, aux bords de papier déchiré, sur fond bleu nuit.
+- Notre propre dessin : on ne reprend l'ouverture d'aucun jeu existant. **[A]**
+- **Pas de « patte IA »** : chaque image est contrôlée plusieurs fois (regards, mains, armes tenues comme il faut). **[A]**
+- **Moins d'une minute en tout.** **[A]**
 
 ### Trois règles
 
@@ -113,22 +120,18 @@ personnages, ni la main d'un artiste précis. Ce qui nous est propre :
 
 ### Les planches
 
-| Planche | Case | Image | Texte |
-|---|---|---|---|
-| 1. La pluie | 1 | Une rue de ville, la nuit, sous la pluie. Une silhouette de dos | De ma première vie, il me reste surtout des bruits. La pluie. Le dernier bus. |
-| | 2 | Un parapluie renversé sur le pavé mouillé | Et puis, un soir, plus rien. |
-| 2. Le marché | 1 | Une silhouette minuscule face à un être de lumière | Dans le noir, quelque chose me regardait. |
-| | 2 | Une main tendue vers une feuille qui luit | « Ton histoire est courte. Veux-tu une autre page ? » |
-| | 3 | Une étoile bleue tombe vers des montagnes | J'ai dit oui. Je n'ai pas demandé le prix. |
-| 3. Le berceau | 1 | Deux parents penchés, vus du berceau. Deux épées au mur | J'ai ouvert les yeux chez deux inconnus, épuisés et heureux. |
-| | 2 | Un enfant sur les épaules d'un garde, à la porte du village | Mon père gardait la porte du village, pour le compte du maire. |
-| | 3 | Une mère, un enfant, une carte à la lueur d'une lampe | Ma mère m'apprenait les cartes, les plantes, et les gens. |
-| 4. Seize ans | 1 | Un enfant et son père, épées de bois, dans un pré | Ils avaient été aventuriers. Ils m'ont d'abord appris à tomber. |
-| | 2 | Un repas à trois, au coin du feu | Seize ans de soupe, de bleus et de rires. J'en avais presque oublié la pluie. |
-| | 3 | Une silhouette à la fenêtre, une lueur bleue au loin | Mais certaines nuits, la lumière revenait. Elle prenait des notes. |
-| 5. Le matin | 1 | Une silhouette sur la colline ; la brume, et des formes dedans | Au-delà de la palissade, il y a la brume. Et ce qui marche dedans. |
-| | 2 | Les parents sur le seuil, un sac de voyage dans les bras | « La formation commence ce matin. — Et on n'y va pas en chemise de nuit. » |
-| | 3 | Une chambre, un miroir où tremble un reflet bleu | Bon. Voyons à quoi je ressemble. |
+| Planche | Image | Texte |
+|---|---|---|
+| 1. La première vie | Une rue de ville, la nuit | J'ai eu une première vie. Ordinaire, et plutôt heureuse. |
+| | Un parapet, un enfant dans l'eau, un saut | Un soir d'orage, un enfant est tombé dans le fleuve. J'ai sauté. |
+| | L'enfant hissé sur la berge | L'enfant s'en est sorti. Pas moi. |
+| 2. Le marché | Une silhouette minuscule face à un être de lumière | « Ton histoire s'arrête trop tôt. En veux-tu une autre ? » |
+| | Une étoile bleue tombe vers un village | J'ai dit oui. |
+| 3. La famille | Deux parents penchés, qui regardent l'enfant tous les deux | J'ai rouvert les yeux dans un autre monde, devant deux anciens aventuriers. Mes parents. |
+| | Un père, un enfant, des épées de bois | Mon père m'a appris à tenir une épée. |
+| | Une mère, un enfant, une carte | Ma mère, à toujours retrouver mon chemin. |
+| 4. Seize ans | Une route qui part au loin | J'ai seize ans. Au bout de cette route, il y a tout ce que je n'ai jamais vu. |
+| | Une chambre, un miroir | Mais d'abord, il faut s'habiller. |
 
 **Le miroir ouvre la création du personnage.** Se changer devient le geste qui lance le jeu.
 
@@ -149,8 +152,8 @@ personnages, ni la main d'un artiste précis. Ce qui nous est propre :
 1. **Que veut le Témoin ?** Trois pistes :
    - **il collectionne les histoires** et ne sait pas comment finit celle du monde. Le héros est son lecteur envoyé
      dedans ;
-   - **il recrute** : la brume efface ce que personne ne regarde plus. Il lui faut des yeux. *(Ma préférée : elle explique
-     la carte qui se couvre, l'exploration et le nom de Témoin.)*
+   - **il recrute** des yeux : il ne peut pas aller partout, et veut voir le monde entier. *(Ma préférée : elle explique la
+     carte à remplir et le nom de Témoin, sans danger à la clé.)*
    - **il a une dette** : c'est lui qui a causé la mort du héros.
 2. **Le héros est-il le seul ?** Un second venu de notre monde ferait un rival, ou expliquerait le deuxième joueur.
 3. **Ses parents savent-ils ?** Une mère qui « voit tout » pourrait avoir compris depuis longtemps.
@@ -169,10 +172,11 @@ personnages, ni la main d'un artiste précis. Ce qui nous est propre :
 
 - **« Je meurs, une entité me réincarne » est l'ouverture la plus vue du genre.** On ne la sauvera pas par l'originalité
   de l'événement, mais par une question : pourquoi moi, et à quel prix ? D'où le marché sans prix annoncé.
-- **La mort elle-même** : pas de camion, c'est devenu une plaisanterie. On ne montre pas la cause, seulement ce qui
-  reste. La question peut resservir plus tard.
+- **La mort elle-même** : pas de camion, c'est devenu une plaisanterie. Un geste héroïque, montré en deux cases, sans
+  s'attarder. **[A]**
 - **Le pouvoir du héros** : un réincarné élevé par deux vétérans devrait être très fort. Il commence pourtant au
   niveau 1. D'où la règle des seize ans et les souvenirs flous.
-- **Il manquait un enjeu** : rien ne disait ce qui menace le monde. La brume, déjà dans le jeu, peut le porter (§9).
+- **L'enjeu** : j'avais voulu une menace générale ; l'auteur n'en veut pas. Partir pour voir ce qu'il y a au bout de la
+  route suffit. **[A]**
 - **Seize ans** : c'est l'âge de l'apprentissage dans ce monde. Le héros est donc **mineur** : ni romance, ni tenue
   légère, ni plaisanterie de ce genre à son sujet. Pour une histoire de cœur un jour, passer à dix-huit ans.

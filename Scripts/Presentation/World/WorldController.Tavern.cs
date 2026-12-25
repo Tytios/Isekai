@@ -144,6 +144,11 @@ public partial class WorldController
             yield return new Rumor(RumorKind.Ruin, $"{ruin.Q},{ruin.R}", Tell(talk.Ruin, ruin), ruin.Q, ruin.R);
         }
 
+        foreach (DungeonSite site in _dungeonSites.Where(d => !_fog.Explored.Contains(d.Cell)))
+        {
+            yield return new Rumor(RumorKind.Dungeon, site.Data.Id, Tell(new[] { site.Data.Hearsay }, site.Cell), site.Cell.Q, site.Cell.R);
+        }
+
         // Les bêtes qui sortent du lot : vétérans et chefs de zone.
         foreach (WorldMonster monster in _monsters.Where(m => m.IsAlpha || (m.Herd is not null && m.Data.IsBoss)).OrderBy(m => m.Home.DistanceTo(VillageCell)).Take(4))
         {
@@ -169,6 +174,7 @@ public partial class WorldController
     private void PruneRumors() => _rumors.Prune(Today, r => r.Kind switch
     {
         RumorKind.Ruin => r.Cell is { } cell && _exploredRuins.Contains(cell),
+        RumorKind.Dungeon => r.Cell is { } gate && _fog.Explored.Contains(gate),
         RumorKind.Village => _settlements.Any(s => s.Data.Id == r.Subject && s.Visited),
         RumorKind.Party => _parties.FirstOrDefault(p => p.Data.Name == r.Subject) is not { } party || !IsHurt(party),
         _ => false,
@@ -180,12 +186,13 @@ public partial class WorldController
         PruneRumors();
         foreach (Rumor rumor in _rumors.Known)
         {
-            if (rumor.Cell is { } cell && rumor.Kind is RumorKind.Ruin or RumorKind.Monster or RumorKind.Party)
+            if (rumor.Cell is { } cell && rumor.Kind is RumorKind.Ruin or RumorKind.Monster or RumorKind.Party or RumorKind.Dungeon)
             {
                 yield return rumor.Kind switch
                 {
                     RumorKind.Monster => (rumor.Cell!.Value, "on y a vu une bête", MapSign.Beast),
                     RumorKind.Party => (rumor.Cell!.Value, rumor.Subject, MapSign.Wounded),
+                    RumorKind.Dungeon => (rumor.Cell!.Value, _dungeonSites.FirstOrDefault(d => d.Data.Id == rumor.Subject)?.Data.Name ?? string.Empty, MapSign.Dungeon),
                     _ => (rumor.Cell!.Value, "ruines, dit-on", MapSign.Ruin),
                 };
             }

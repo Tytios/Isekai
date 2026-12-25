@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_raider.tres" id="goblin_raider"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_archer.tres" id="goblin_archer"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_shaman.tres" id="goblin_shaman"]
+[ext_resource type="Resource" path="res://Data/Monsters/hobgoblin.tres" id="hobgoblin"]
+
+[resource]
+script = ExtResource("script")
+Id = "vieux_moulin"
+Name = "Les Caves du Vieux-Moulin"
+Distance = 5
+Level = 3
+Rooms = 3
+Crowd = 2
+Style = 1
+Dwellers = [ExtResource("goblin_raider"), ExtResource("goblin_archer"), ExtResource("goblin_shaman")]
+Master = ExtResource("hobgoblin")
+MasterName = "Grand-Panse"
+Threshold = "Une porte basse sous un porche de pierre. Ça sent la farine rance et le feu de bois. En bas, quelqu’un rit, puis quelqu’un prend une gifle."
+Hearsay = "« Le vieux moulin, {lieu}. Il n’en reste que les caves. Les gobelins y vont pour la farine. Il n’y a plus de farine depuis trente ans. Personne n’ose leur dire. »"
+Story = "Sur le mur du fond, des traits de craie : un par sac livré, vingt ans de sacs. Le dernier trait s’arrête au milieu."

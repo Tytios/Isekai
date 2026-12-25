@@ -7,7 +7,6 @@
 [ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r4"]
 [ext_resource type="Resource" path="res://Data/Items/cursed_plate.tres" id="r5"]
 [ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r6"]
-[ext_resource type="Resource" path="res://Data/Items/mana_heart.tres" id="r7"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r8"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/death_knight.png" id="r9"]
 [ext_resource type="Resource" path="res://Data/Cards/death_cleave.tres" id="r10"]
@@ -50,13 +49,6 @@ Chance = 1.0
 Min = 2
 Max = 3
 
-[sub_resource type="Resource" id="s3"]
-script = ExtResource("r4")
-Item = ExtResource("r7")
-Chance = 0.06
-Min = 1
-Max = 1
-
 [resource]
 script = ExtResource("r8")
 Id = "death_knight"
@@ -66,6 +58,7 @@ PluralName = "Chevaliers de la mort"
 Portrait = ExtResource("r9")
 Lore = "Il salue avant de frapper. Ceux qui ont rendu le salut ont eu le temps de finir leur phrase."
 Level = 24
+GreatCore = true
 MaxHp = 190
 DecisionPoints = 13
 Deck = [ExtResource("r10"), ExtResource("r11"), ExtResource("r12")]
@@ -85,4 +78,4 @@ TerritoryRadius = 4
 Companion = ExtResource("r13")
 CompanionCount = 2
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2")]

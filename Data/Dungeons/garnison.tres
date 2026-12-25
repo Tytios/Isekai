@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/fallen_knight.tres" id="fallen_knight"]
+[ext_resource type="Resource" path="res://Data/Monsters/fallen_archer.tres" id="fallen_archer"]
+
+[resource]
+script = ExtResource("script")
+Id = "garnison"
+Name = "La Garnison oubliée"
+Distance = 12
+Level = 12
+Rooms = 5
+Crowd = 2
+Style = 3
+Dwellers = [ExtResource("fallen_knight"), ExtResource("fallen_archer")]
+Master = ExtResource("fallen_knight")
+MasterName = "Le Capitaine de garde"
+Threshold = "Des marches nettes, un porche droit. En bas, des pas : dix, un arrêt, dix encore. La relève, à l’heure, depuis très longtemps."
+Hearsay = "« On a retrouvé un fort, {lieu}, mais vers le bas. Les soldats y sont encore. On leur avait dit de tenir jusqu’à la relève. »"
+Story = "Un registre, ouvert à la dernière page. « Toujours pas de relève. Rien à signaler. » La même ligne, page après page, d’une écriture qui tremble de moins en moins."

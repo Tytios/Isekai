@@ -40,6 +40,10 @@ public partial class MonsterResource : Resource
     [Export]
     public bool IsBoss { get; set; }
 
+    /// <summary>Très grande bête : la capitale en rend le noyau entier, un trésor (voir <c>ManaCores</c>).</summary>
+    [Export]
+    public bool GreatCore { get; set; }
+
     [Export(PropertyHint.Range, "1,999")]
     public int MaxHp { get; set; } = 12;
 

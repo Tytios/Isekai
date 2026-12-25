@@ -25,6 +25,7 @@ rod, barrel = taverne.rod, taverne.barrel
 decor.PALETTE.update({
     "paroi": ((0.105, 0.100, 0.112), 1.0), "paroi_sombre": ((0.072, 0.070, 0.084), 1.0), "sol_grotte": ((0.092, 0.076, 0.062), 1.0), "sol_grotte_b": ((0.074, 0.062, 0.054), 1.0),
     "noir_galerie": ((0.004, 0.004, 0.007), 1.0), "couverture": ((0.150, 0.040, 0.036), 1.0), "couverture_b": ((0.045, 0.062, 0.092), 1.0), "corde": ((0.36, 0.29, 0.18), 1.0), "paille_seche": ((0.30, 0.225, 0.105), 1.0),
+    "sol_dalle": ((0.120, 0.128, 0.150), 1.0), "sol_dalle_b": ((0.094, 0.100, 0.122), 1.0), "paroi_taillee": ((0.128, 0.138, 0.168), 1.0), "paroi_taillee_b": ((0.092, 0.100, 0.128), 1.0), "soie": ((0.46, 0.47, 0.50), 1.0),
     "fourrure": ((0.095, 0.068, 0.050), 1.0),
 })
 
@@ -181,8 +182,14 @@ def lair_entrance():
 HALF = 1.5  # demi-largeur des ouvertures
 
 
-def cave(name, outline, middle, seed, dressing=None, openings=()):
-    """Sol à facettes et parois tournées vers l'intérieur, le long d'un ou plusieurs tracés ouverts."""
+def cave(name, outline, middle, seed, dressing=None, openings=(), built=False):
+    """
+    Sol à facettes et parois tournées vers l'intérieur, le long d'un ou plusieurs tracés ouverts.
+    Bâtie (`built`) : des murs droits en grandes assises, un dallage plat, pas d'éboulis.
+    """
+    ground, ground_b = ("sol_dalle", "sol_dalle_b") if built else ("sol_grotte", "sol_grotte_b")
+    face, face_b = ("paroi_taillee", "paroi_taillee_b") if built else ("paroi", "paroi_sombre")
+    profile = ((-.02, 0), (.30, .0), (.34, .10), (1.35, .10), (2.45, .10), (2.50, -.04), (2.80, -.04), (3.7, -.55)) if built else ((-.02, 0), (.95, .16), (1.95, .10), (3.0, -.22), (3.7, -.75))
     b = Builder()
     rng = random.Random(seed)
     floor = [p for line in outline for p in line]
@@ -193,28 +200,28 @@ def cave(name, outline, middle, seed, dressing=None, openings=()):
     else:
         rings = [[hub.lerp(p, t) for p in floor] for t in (.34, .68, 1)]
         for k, ring in enumerate(rings[:-1]):
-            rings[k] = [Vector((p.x + rng.uniform(-.10, .10), p.y + rng.uniform(-.10, .10), rng.uniform(-.035, .035))) for p in ring]
+            rings[k] = ring if built else [Vector((p.x + rng.uniform(-.10, .10), p.y + rng.uniform(-.10, .10), rng.uniform(-.035, .035))) for p in ring]
         n = len(floor)
         for i in range(n):
             j = (i + 1) % n
-            b.face([hub, rings[0][i], rings[0][j]], "sol_grotte" if (i * 5) % 3 else "sol_grotte_b")
+            b.face([hub, rings[0][i], rings[0][j]], ground if (i * 5) % 3 else ground_b)
             for low, high in zip(rings, rings[1:]):
-                b.face([low[i], high[i], high[j]], "sol_grotte" if (i * 7) % 3 else "sol_grotte_b")
-                b.face([low[i], high[j], low[j]], "sol_grotte" if (i * 11) % 4 else "sol_grotte_b")
+                b.face([low[i], high[i], high[j]], ground if (i * 7) % 3 else ground_b)
+                b.face([low[i], high[j], low[j]], ground if (i * 11) % 4 else ground_b)
     for line in outline:
         rows = []
-        for h, out in ((-.02, 0), (.95, .16), (1.95, .10), (3.0, -.22), (3.7, -.75)):
+        for h, out in profile:
             row = []
             for i, p in enumerate(line):
                 away = (p - middle(p)).normalized()
-                end = i in (0, len(line) - 1)
+                end = built or i in (0, len(line) - 1)
                 j = 0 if h < 0 or end else rng.uniform(-.24, .24)
                 q = p + away * (out + j)
                 row.append(Vector((q.x, q.y, h + (0 if h < 0 or end else rng.uniform(-.22, .22)))))
             rows.append(row)
         for r, (low, high) in enumerate(zip(rows, rows[1:])):
             for i in range(len(line) - 1):
-                mat = "paroi" if (i * 3 + r) % 4 else "paroi_sombre"
+                mat = face if (i * 3 + r * (2 if built else 1)) % 4 else face_b
                 if (i + r) % 2:
                     b.face([low[i], low[i + 1], high[i + 1]], mat)
                     b.face([low[i], high[i + 1], high[i]], mat)
@@ -222,7 +229,7 @@ def cave(name, outline, middle, seed, dressing=None, openings=()):
                     b.face([low[i], low[i + 1], high[i]], mat)
                     b.face([low[i + 1], high[i + 1], high[i]], mat)
         for i, p in enumerate(line):  # éboulis au pied des parois
-            if 0 < i < len(line) - 1 and rng.random() < .55:
+            if not built and 0 < i < len(line) - 1 and rng.random() < .55:
                 away = (p - middle(p)).normalized()
                 add_rock(b, p - away * rng.uniform(.02, .25), rng.uniform(.18, .46), rng, "roche_sombre" if i % 2 else "roche", .75)
     if dressing:
@@ -242,8 +249,8 @@ def cave(name, outline, middle, seed, dressing=None, openings=()):
     return obj
 
 
-def round_room(name, radius, seed, dressing=None, exits=(True, True)):
-    """Salle ronde et bosselée, ouverte en bas et (sauf la dernière) en haut."""
+def round_room(name, radius, seed, dressing=None, exits=(True, True), built=False):
+    """Salle ronde et bosselée (à huit pans si elle est bâtie), ouverte en bas et (sauf la dernière) en haut."""
     gap = math.asin(HALF / radius)
     south, north = -math.pi / 2, math.pi / 2
     y = radius * math.cos(gap)
@@ -252,19 +259,25 @@ def round_room(name, radius, seed, dressing=None, exits=(True, True)):
         pts = []
         for k in range(n + 1):
             a = a0 + (a1 - a0) * k / n
+            if built:
+                # Un octogone dont un pan porte la porte : la distance au mur suit l'angle.
+                off = (a - south + math.pi / 8) % (math.pi / 4) - math.pi / 8
+                r = y / math.cos(off)
+                pts.append(Vector((math.cos(a) * r, math.sin(a) * r, 0)))
+                continue
             bump = 0 if k in (0, n) else noise.noise(Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, seed))) * .75
             pts.append(Vector((math.cos(a) * (radius + bump), math.sin(a) * (radius + bump), 0)))
         return pts
-    n = round(radius * 2.4)
+    n = round(radius * 2.4) if not built else 22
     if exits[1]:
         lines = [side(south + gap, north - gap, n), side(north + gap, south + math.tau - gap, n)]
     else:
         lines = [side(south + gap, south + math.tau - gap, n * 2)]
     print(f"SALLE : {name}, ouvertures à {y:.3f} m du centre")
-    return cave(name, lines, lambda p: Vector((0, 0, 0)), seed, dressing)
+    return cave(name, lines, lambda p: Vector((0, 0, 0)), seed, dressing, built=built)
 
 
-def corridor(name, bend, seed, length=6.0):
+def corridor(name, bend, seed, length=6.0, built=False):
     """Boyau de 3 m de large ; part de l'origine vers +Y et tourne de `bend` degrés."""
     steps = 8
     at, heading, path = Vector((0, 0, 0)), math.pi / 2, [Vector((0, 0, 0))]
@@ -281,14 +294,14 @@ def corridor(name, bend, seed, length=6.0):
         mids = [Vector((p.x, p.y, 0 if k in (0, steps) else rng.uniform(-.03, .03))) for k, p in enumerate(path)]
         for k in range(steps):
             for a, c in ((left, mids), (mids, right)):
-                mat = "sol_grotte" if k % 3 else "sol_grotte_b"
+                mat = ("sol_dalle" if k % 2 else "sol_dalle_b") if built else "sol_grotte" if k % 3 else "sol_grotte_b"
                 b.face([a[k], c[k], c[k + 1]], mat)
                 b.face([a[k], c[k + 1], a[k + 1]], mat)
 
     def middle(p):
         return floor if p is None else min(path, key=lambda q: (q - Vector((p.x, p.y, 0))).length)
     print(f"BOYAU : {name}, sortie ({path[-1].x:.4f}, {path[-1].y:.4f}), {bend} degrés")
-    return cave(name, [left, right], middle, seed)
+    return cave(name, [left, right], middle, seed, built=built)
 
 
 def stalagmites(b, spots, rng):
@@ -329,6 +342,138 @@ def den_room_b():
 
 def den_lair():
     return round_room("den_lair", 7.0, 21, lambda b, rng: stalagmites(b, [(5.2, 3.0, 1.8), (-5.3, 2.8, 1.5), (5.4, -2.4, 1.0)], rng), (True, False))
+
+
+# ------------------------------------------------ les salles bâties des donjons
+
+def pilasters(b, radius, count=8):
+    """Des piliers engagés dans les angles, avec leur socle et leur chapiteau."""
+    for k in range(count):
+        a = math.tau * (k + .5) / count
+        x, y = math.cos(a) * radius, math.sin(a) * radius
+        for z0, z1, w in ((0, .32, .34), (.32, 2.55, .24), (2.55, 2.85, .34)):
+            ring = [Vector((x + math.cos(a + math.pi / 4 + i * math.pi / 2) * w, y + math.sin(a + math.pi / 4 + i * math.pi / 2) * w, z0)) for i in range(4)]
+            prism(b, ring, Vector((0, 0, z1 - z0)), "pierre" if w > .3 else "pierre_sombre")
+
+
+def column(b, x, y, broken=None):
+    for z0, z1, r in ((0, .28, .66), (.28, broken or 3.0, .44)):
+        cylinder(b, x, y, z0, z1, r, "pierre" if r > .5 else "pierre_sombre", segments=8, top_radius=r * .94)
+    if not broken:
+        cylinder(b, x, y, 3.0, 3.3, .46, "pierre", segments=8, top_radius=.68)
+
+
+def vault_entry():
+    def dress(b, rng):
+        pilasters(b, 4.35)
+        # L'escalier par où l'on descend.
+        for k in range(7):
+            box(b, -1.1, 3.0 + k * .28, 0, 1.1, 3.28 + k * .28, .22 + k * .26, "pierre" if k % 2 else "pierre_sombre")
+    return round_room("vault_entry", 4.5, 3, dress, built=True)
+
+
+def vault_room_a():
+    return round_room("vault_room_a", 5.5, 7, lambda b, rng: pilasters(b, 5.45), built=True)
+
+
+def vault_room_b():
+    def dress(b, rng):
+        pilasters(b, 6.2)
+        column(b, -2.4, .9)
+        column(b, 2.3, -.7, broken=1.35)
+        # Un bassin à sec depuis longtemps.
+        for k in range(12):
+            a0, a1 = math.tau * k / 12, math.tau * (k + 1) / 12
+            rim = [Vector((-2.6 + math.cos(a) * r, -2.9 + math.sin(a) * r, 0)) for a, r in ((a0, 1.0), (a0, 1.32), (a1, 1.32), (a1, 1.0))]
+            prism(b, rim, Vector((0, 0, .42)), "pierre" if k % 3 else "pierre_sombre")
+    return round_room("vault_room_b", 6.2, 13, dress, built=True)
+
+
+def vault_lair():
+    def dress(b, rng):
+        pilasters(b, 7.0)
+        for x in (-4.0, 4.0):
+            column(b, x, 3.6)
+        box(b, -2.0, 4.2, 0, 2.0, 6.3, .05, "pierre_sombre")
+    return round_room("vault_lair", 7.0, 21, dress, (True, False), built=True)
+
+
+def vault_statue():
+    """Un garde de pierre, appuyé sur son épée. Le visage est usé ; il manque un bras à personne, pour une fois."""
+    b = Builder()
+    box(b, -.42, -.42, 0, .42, .42, .42, "pierre_sombre")
+    box(b, -.34, -.34, .42, .34, .34, .52, "pierre")
+    for x in (-.14, .14):
+        rod(b, (x, .02, .50), (x * .9, 0, 1.12), .12, "pierre", r1=.13, sides=6)
+    rod(b, (0, 0, 1.05), (0, -.02, 1.72), .24, "pierre", r1=.32, sides=8)
+    for x in (-1, 1):
+        rod(b, (x * .33, -.02, 1.66), (x * .30, -.22, 1.30), .10, "pierre", r1=.08, sides=6)
+        rod(b, (x * .30, -.22, 1.30), (0, -.38, 1.32), .08, "pierre", r1=.07, sides=6)
+        add_rock(b, Vector((x * .34, -.02, 1.70)), .17, random.Random(3 + x), "pierre_sombre", .8)
+    rod(b, (0, -.02, 1.72), (0, -.02, 1.86), .10, "pierre", sides=6)
+    cylinder(b, 0, -.02, 1.84, 2.16, .15, "pierre", segments=7, top_radius=.10)
+    # L'épée, pointe en bas : une garde courbe, pas une barre droite.
+    prism(b, [Vector((-.055, -.40, .52)), Vector((.055, -.40, .52)), Vector((.065, -.40, 1.20)), Vector((-.065, -.40, 1.20))], Vector((0, .035, 0)), "pierre_sombre")
+    rod(b, (0, -.385, 1.20), (-.17, -.385, 1.13), .035, "pierre_sombre", sides=5)
+    rod(b, (0, -.385, 1.20), (.17, -.385, 1.13), .035, "pierre_sombre", sides=5)
+    rod(b, (0, -.385, 1.18), (0, -.385, 1.42), .035, "pierre_sombre", sides=5)
+    return b.finish("vault_statue")
+
+
+def vault_seat():
+    """Un siège de commandant, taillé dans un seul bloc."""
+    b = Builder()
+    box(b, -.75, -.55, 0, .75, .60, .16, "pierre_sombre")
+    box(b, -.52, -.40, .16, .52, .36, .58, "pierre")
+    box(b, -.58, -.55, .16, .58, -.38, 1.95, "pierre")
+    prism(b, [Vector((-.58, -.55, 1.95)), Vector((.58, -.55, 1.95)), Vector((0, -.55, 2.35))], Vector((0, .17, 0)), "pierre_sombre")
+    for x in (-.52, .52):
+        box(b, x - .09, -.38, .58, x + .09, .36, .88, "pierre_sombre")
+    box(b, -.40, -.34, .58, .40, .32, .64, "couverture_b")
+    return b.finish("vault_seat")
+
+
+def den_cocoon():
+    """Des proies emballées, tenues au sol par des fils."""
+    b = Builder()
+    rng = random.Random(6)
+    for x, y, h, r, lean in ((0, 0, 1.45, .34, .10), (.52, .22, .85, .25, -.16), (-.42, .34, .62, .22, .20)):
+        previous, n = None, 8
+        for t, w in ((0, .55), (.18, .92), (.45, 1.0), (.72, .78), (.92, .38), (1.0, .10)):
+            ring = [Vector((x + lean * t + math.cos(i / n * math.tau + t * 1.3) * r * w * rng.uniform(.93, 1.07), y + math.sin(i / n * math.tau + t * 1.3) * r * w * rng.uniform(.93, 1.07), t * h)) for i in range(n)]
+            if previous:
+                for i in range(n):
+                    b.face([previous[i], previous[(i + 1) % n], ring[(i + 1) % n], ring[i]], "soie" if (i + int(t * 10)) % 4 else "toile_creme")
+            previous = ring
+        b.face(previous, "soie")
+    for k in range(9):
+        a = k / 9 * math.tau
+        rod(b, (math.cos(a) * .18, math.sin(a) * .18, rng.uniform(.6, 1.2)), (math.cos(a) * rng.uniform(.75, 1.0), math.sin(a) * rng.uniform(.75, 1.0), 0), .012, "soie", sides=4)
+    return b.finish("den_cocoon")
+
+
+def dungeon_gate():
+    """L'entrée d'un donjon : un porche taillé dans le rocher, des marches qui plongent dans le noir. Ouvert vers -Y."""
+    b = Builder()
+    rng = random.Random(17)
+    for x, y, z, r in ((0, 2.3, .5, 2.3), (-2.3, 1.5, .1, 1.7), (2.4, 1.6, .2, 1.8), (-1.2, 2.6, 1.9, 1.4), (1.5, 2.7, 1.8, 1.3), (-3.3, .5, -.1, .9), (3.4, .6, -.1, .8)):
+        add_rock(b, Vector((x, y, z)), r, rng, "roche" if x < 1 else "roche_sombre", .85)
+    for side in (-1, 1):
+        for k in range(5):
+            w = .40 + (.05 if k % 2 else 0)
+            box(b, side * 1.45 - w, -.30, k * .56, side * 1.45 + w, .75, k * .56 + .54, "pierre" if (k + side) % 3 else "pierre_sombre")
+    # Un arc brisé en cinq claveaux.
+    arc = [Vector((math.cos(a) * 1.45, 0, 2.80 + math.sin(a) * 1.10)) for a in [math.pi * i / 6 for i in range(7)]]
+    outer = [Vector((math.cos(a) * 2.05, 0, 2.80 + math.sin(a) * 1.70)) for a in [math.pi * i / 6 for i in range(7)]]
+    for i in range(6):
+        prism(b, [p + Vector((0, -.34, 0)) for p in (arc[i], outer[i], outer[i + 1], arc[i + 1])], Vector((0, 1.05, 0)), "pierre" if i % 2 else "pierre_sombre")
+    dark = [Vector((-1.2, .55, -.4)), Vector((1.2, .55, -.4)), Vector((1.4, .55, 2.8))] + [p + Vector((0, .55, 0)) for p in arc[1:-1]] + [Vector((-1.4, .55, 2.8))]
+    prism(b, dark, Vector((0, .1, 0)), "noir_galerie")
+    for k in range(3):
+        box(b, -1.25 - k * .22, -.55 - k * .42, 0, 1.25 + k * .22, -.13 - k * .42, .30 - k * .10, "pierre" if k % 2 else "pierre_sombre")
+    for x, y, s in ((-2.4, -1.0, .34), (2.6, -.8, .40), (1.9, -1.7, .26)):
+        decor.add_block(b, (x, y, 0), (s * 1.5, s, s), rng)
+    return b.finish("dungeon_gate")
 
 
 def den_bedroll():
@@ -390,6 +535,120 @@ def hex_cave(name, seed):
     return obj
 
 
+# ------------------------------------------------ obstacles et sols des combats (1 unité = 1 m, une case = 2 m)
+
+def arena_wall(name, seed, corner=False):
+    """Pan de mur taillé, brisé en escalier : plus haut qu'un combattant à un bout, à genou à l'autre."""
+    rng, b = random.Random(seed), Builder()
+
+    def side(length, turn, tall):
+        rot = Matrix.Rotation(turn, 3, "Z")
+        for row in range(7):
+            z, x = row * .235, -length / 2 + (.16 if row % 2 else 0)
+            while x < length / 2 - .08:
+                w = min(rng.uniform(.30, .52), length / 2 - x)
+                # La brèche : chaque rangée s'arrête plus tôt que celle du dessous.
+                crest = tall * (1 - .72 * ((x + w / 2 + length / 2) / length) ** 1.4) + rng.uniform(-.10, .10)
+                if z + .12 < crest:
+                    d = rng.uniform(.155, .19)
+                    cube = bmesh.new()
+                    bmesh.ops.create_cube(cube, size=1.0)
+                    mat = rng.choice(("pierre", "pierre", "pierre_sombre"))
+                    c = Vector((x + w / 2, 0, z + .115))
+                    b.merge(cube, lambda f, mat=mat: mat, lambda co, c=c, w=w, d=d: rot @ (c + Vector((co.x * (w - .015), co.y * d * 2, co.z * .225))))
+                    cube.free()
+                x += w
+
+    side(1.62, 0, 1.62)
+    if corner:
+        side(1.0, math.radians(60), .95)
+    for _ in range(4):
+        a, r = rng.uniform(0, math.tau), rng.uniform(.42, .70)
+        decor.add_block(b, (math.cos(a) * r, math.sin(a) * r, 0), (rng.uniform(.16, .30), .17, .14), rng)
+    return b.finish(name)
+
+
+def arena_crates(name, seed):
+    """Caisses tombées d'une carriole, un sac éventré contre elles."""
+    rng, b = random.Random(seed), Builder()
+
+    def crate(x, y, z, s, turn):
+        rot = Matrix.Rotation(math.radians(turn), 3, "Z")
+        def slab(x0, y0, z0, x1, y1, z1, mat):
+            cube = bmesh.new()
+            bmesh.ops.create_cube(cube, size=1.0)
+            c, d = Vector(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)), (x1 - x0, y1 - y0, z1 - z0)
+            b.merge(cube, lambda f: mat, lambda co: Vector((x, y, z)) + rot @ (c + Vector((co.x * d[0], co.y * d[1], co.z * d[2]))) * s)
+            cube.free()
+        slab(-.46, -.46, .03, .46, .46, .97, "bois")
+        for low in (0, .86):
+            for k in (-1, 1):
+                slab(-.5, k * .43 - .07, low, .5, k * .43 + .07, low + .14, "colombage")
+                slab(k * .43 - .07, -.36, low, k * .43 + .07, .36, low + .14, "colombage")
+        for i in (-1, 1):
+            for j in (-1, 1):
+                slab(i * .43 - .07, j * .43 - .07, .14, i * .43 + .07, j * .43 + .07, .86, "colombage")
+
+    crate(-.30, .12, 0, .74, 8 + rng.uniform(-6, 6))
+    crate(.42, .24, 0, .58, -21)
+    crate(-.22, .10, .74, .48, 31)
+    add_rock(b, Vector((.20, -.42, .14)), .30, rng, "toile_creme", .75)
+    return b.finish(name)
+
+
+def arena_stalagmite(name, seed):
+    """Concrétions : une grande lame de pierre et ses petites."""
+    rng, b = random.Random(seed), Builder()
+    for k in range(5):
+        a, r = rng.uniform(0, math.tau), 0 if k == 0 else rng.uniform(.34, .62)
+        high, wide = (1.35, .36) if k == 0 else (rng.uniform(.35, .85), rng.uniform(.15, .24))
+        base = Vector((math.cos(a) * r, math.sin(a) * r, -.03))
+        top = base + Vector((rng.uniform(-.10, .10), rng.uniform(-.10, .10), high))
+        rings, n = [], 6
+        for t, w in ((0, 1.0), (.22, .74), (.58, .40), (.86, .17)):
+            c = base.lerp(top, t)
+            rings.append([c + Vector((math.cos(i / n * math.tau + t) * wide * w * rng.uniform(.85, 1.15), math.sin(i / n * math.tau + t) * wide * w * rng.uniform(.85, 1.15), 0)) for i in range(n)])
+        for low, up in zip(rings, rings[1:]):
+            for i in range(n):
+                b.face([low[i], low[(i + 1) % n], up[(i + 1) % n], up[i]], "roche_sombre" if (i + k) % 3 else "roche")
+        for i in range(n):
+            b.face([rings[-1][i], rings[-1][(i + 1) % n], top], "roche")
+    return b.finish(name)
+
+
+def hex_paved(name, seed):
+    """Dallage usé : des plaques irrégulières, quelques-unes affaissées."""
+    rng = random.Random(seed)
+    tints = {}
+    def paint(c):
+        key = (round(c.x * 1.7 + seed), round(c.y * 1.7 - seed))
+        return tints.setdefault(key, rng.choice(("pierre", "pierre", "pierre_sombre")))
+    obj = decor.tile(name, "pierre", jitter=.018, rim_material="pierre_sombre", body_material="roche_sombre", top_paint=paint, seed=seed).finish(name)
+    skyward(obj)
+    return obj
+
+
+def hex_dirt(name, seed):
+    """Terre battue d'une route : rien n'y pousse, quelques cailloux roulés sur les bords."""
+    rng = random.Random(seed)
+    b = decor.tile(name, "chemin", jitter=.02, rim_material="terre", body_material="terre", top_paint=lambda c: "chemin" if noise.noise(c * 1.6 + Vector((seed, 0, 0))) > -.22 else "terre", seed=seed)
+    for _ in range(5):
+        a, r = rng.uniform(0, math.tau), rng.uniform(.35, .85)
+        add_rock(b, Vector((math.cos(a) * r, math.sin(a) * r, 0)), rng.uniform(.025, .055), rng)
+    obj = b.finish(name)
+    skyward(obj)
+    return obj
+
+
+def skyward(obj):
+    """Le dessus d'une dalle n'est pas un volume fermé : on tourne ses facettes vers le ciel, une par une."""
+    outward(obj)
+    for p in obj.data.polygons:
+        if p.center.z > -.02 and abs(p.normal.z) > .7 and p.normal.z < 0:
+            p.flip()
+    obj.data.update()
+
+
 def outward(obj):
     """Tourne vers l'extérieur chaque morceau fermé d'un modèle (volume signé positif)."""
     bm = bmesh.new()
@@ -414,6 +673,13 @@ MODELS = {
     "den_entry": ("den", den_entry), "den_room_a": ("den", den_room_a), "den_room_b": ("den", den_room_b), "den_lair": ("den", den_lair),
     "den_bend_left": ("den", lambda: corridor("den_bend_left", 38, 5)), "den_bend_right": ("den", lambda: corridor("den_bend_right", -38, 6)), "den_straight": ("den", lambda: corridor("den_straight", 0, 8)),
     "den_bedroll": ("den", den_bedroll), "den_chest": ("den", den_chest), "den_throne": ("den", den_throne),
+    "vault_entry": ("den", vault_entry), "vault_room_a": ("den", vault_room_a), "vault_room_b": ("den", vault_room_b), "vault_lair": ("den", vault_lair),
+    "vault_bend_left": ("den", lambda: corridor("vault_bend_left", 38, 5, built=True)), "vault_bend_right": ("den", lambda: corridor("vault_bend_right", -38, 6, built=True)), "vault_straight": ("den", lambda: corridor("vault_straight", 0, 8, built=True)),
+    "vault_statue": ("den", vault_statue), "vault_seat": ("den", vault_seat), "den_cocoon": ("den", den_cocoon), "dungeon_gate": ("village", dungeon_gate),
+    "wall_a": ("arena", lambda: arena_wall("wall_a", 11)), "wall_b": ("arena", lambda: arena_wall("wall_b", 12)), "wall_c": ("arena", lambda: arena_wall("wall_c", 13, True)),
+    "crates": ("arena", lambda: arena_crates("crates", 4)), "stalagmite_a": ("arena", lambda: arena_stalagmite("stalagmite_a", 3)), "stalagmite_b": ("arena", lambda: arena_stalagmite("stalagmite_b", 8)),
+    "hex_paved_a": ("tiles", lambda: hex_paved("hex_paved_a", 3)), "hex_paved_b": ("tiles", lambda: hex_paved("hex_paved_b", 9)),
+    "hex_dirt_a": ("tiles", lambda: hex_dirt("hex_dirt_a", 5)), "hex_dirt_b": ("tiles", lambda: hex_dirt("hex_dirt_b", 6)),
     "hex_cave_a": ("tiles", lambda: hex_cave("hex_cave_a", 2)), "hex_cave_b": ("tiles", lambda: hex_cave("hex_cave_b", 5)),
 }
 

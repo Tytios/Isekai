@@ -33,6 +33,20 @@ public static class CombatArenaGenerator
     /// <summary>Part (sur 100) des arbres remplacés par une souche.</summary>
     private const int StumpShare = 45;
 
+    /// <summary>Ce qui pousse ou traîne au hasard, avant que l'endroit ne pose ses propres obstacles.</summary>
+    private static Density DensityOf(ArenaPlace place, HexCell center) => place switch
+    {
+        ArenaPlace.Forest => new Density(Trees: 30, Rocks: 4, Hills: 0),
+        ArenaPlace.Rocks => new Density(Trees: 3, Rocks: 7, Hills: 0),
+        ArenaPlace.Hill => new Density(Trees: 9, Rocks: 5, Hills: 0),
+        ArenaPlace.Shore => new Density(Trees: 6, Rocks: 6, Hills: 0),
+        ArenaPlace.Road => new Density(Trees: 8, Rocks: 3, Hills: 0),
+        ArenaPlace.Ruins => new Density(Trees: 5, Rocks: 5, Hills: 0),
+        ArenaPlace.Cave => new Density(Trees: 0, Rocks: 5, Hills: 0),
+        ArenaPlace.Vault => new Density(Trees: 0, Rocks: 2, Hills: 0),
+        _ => DensityOf(center),
+    };
+
     private static Density DensityOf(HexCell worldCell) => worldCell.Feature switch
     {
         HexFeature.Trees => new Density(Trees: 30, Rocks: 4, Hills: 0),
@@ -47,8 +61,11 @@ public static class CombatArenaGenerator
     /// <param name="dressingRadius">Rayon total affiché : au-delà de la zone de combat, simple décor.</param>
     /// <param name="seed">Graine : même graine, même carte.</param>
     /// <param name="keepClear">Cases de départ des combattants, à garder libres et reliées.</param>
-    public static HexMap Generate(HexCell center, IReadOnlyList<HexCell?> neighbors, int combatRadius, int dressingRadius, int seed, IReadOnlyCollection<HexCoord> keepClear)
+    /// <param name="place">Où l'on se bat ; par défaut, ce que dit la dalle.</param>
+    public static HexMap Generate(HexCell center, IReadOnlyList<HexCell?> neighbors, int combatRadius, int dressingRadius, int seed, IReadOnlyCollection<HexCoord> keepClear, ArenaPlace? place = null)
     {
+        ArenaPlace where = place ?? ArenaPlaces.Of(center, neighbors, road: false, ruins: false);
+        bool under = where is ArenaPlace.Cave or ArenaPlace.Vault;
         var random = new SeededRandom(seed);
         var map = new HexMap();
         int edge = Math.Max(1, combatRadius - 1);
@@ -56,26 +73,34 @@ public static class CombatArenaGenerator
         foreach (HexCoord cell in HexCoord.Range(HexCoord.Zero, Math.Max(combatRadius, dressingRadius)))
         {
             int distance = cell.DistanceTo(HexCoord.Zero);
-            HexCell biome = center;
+            HexCell? biome = null;
 
             // En bordure, la dalle voisine de ce côté prend le relais une case sur deux.
-            if (distance >= edge && SectorOf(cell) is { } side && side < neighbors.Count && neighbors[side] is { } neighbor && random.Next(0, 100) < 55)
+            if (!under && distance >= edge && SectorOf(cell) is { } side && side < neighbors.Count && neighbors[side] is { } neighbor && random.Next(0, 100) < 55)
             {
                 biome = neighbor;
             }
 
-            map[cell] = biome.Terrain == HexTerrain.Water
+            map[cell] = biome is { Terrain: HexTerrain.Water }
                 ? new HexCell(HexTerrain.Water)
-                : new HexCell(HexTerrain.Grass, Roll(DensityOf(biome), random));
+                : new HexCell(where == ArenaPlace.Vault ? HexTerrain.Path : HexTerrain.Grass, Roll(biome is { } bordering ? DensityOf(bordering) : DensityOf(where, center), random));
         }
+
+        Shape(map, where, neighbors, combatRadius, random);
 
         foreach (HexCoord cell in keepClear)
         {
-            map[cell] = new HexCell(HexTerrain.Grass);
+            Clear(map, cell);
         }
 
         ConnectStarts(map, keepClear, combatRadius);
-        AddMounds(map, keepClear, combatRadius, random);
+        OpenAWayOut(map, keepClear, combatRadius);
+        // Un versant a déjà son relief ; un dallage n'en a pas.
+        if (where is not (ArenaPlace.Hill or ArenaPlace.Vault))
+        {
+            AddMounds(map, keepClear, combatRadius, random);
+        }
+
         return map;
     }
 
@@ -170,10 +195,161 @@ public static class CombatArenaGenerator
 
             foreach (HexCoord cell in HexCoord.Line(origin, target))
             {
-                map[cell] = new HexCell(HexTerrain.Grass);
+                Clear(map, cell);
             }
         }
     }
+
+    /// <summary>On peut toujours fuir (§8.2) : au moins un chemin mène au bord.</summary>
+    private static void OpenAWayOut(HexMap map, IReadOnlyCollection<HexCoord> starts, int combatRadius)
+    {
+        if (starts.Count == 0)
+        {
+            return;
+        }
+
+        HexCoord origin = starts.First();
+        HexMap zone = map.Extract(HexCoord.Zero, combatRadius);
+        if (zone.BorderCells().Any(c => c == origin || HexPathfinder.FindPath(zone, origin, c) is not null))
+        {
+            return;
+        }
+
+        HexCoord way = HexCoord.Range(HexCoord.Zero, combatRadius).Where(c => c.DistanceTo(HexCoord.Zero) == combatRadius)
+            .OrderBy(c => c.DistanceTo(origin)).ThenBy(c => c.Q).ThenBy(c => c.R).First();
+        foreach (HexCoord cell in HexCoord.Line(origin, way))
+        {
+            Clear(map, cell);
+        }
+    }
+
+    /// <summary>Retire ce qui encombre une case. L'eau redevient de la terre ; un chemin et une pente restent ce qu'ils sont.</summary>
+    private static void Clear(HexMap map, HexCoord cell)
+        => map[cell] = map.TryGet(cell, out HexCell was) && was.Terrain != HexTerrain.Water ? was with { Feature = HexFeature.None } : new HexCell(HexTerrain.Grass);
+
+    // ───────────────────────────── Ce que chaque endroit a de particulier ─────────────────────────────
+
+    private static void Shape(HexMap map, ArenaPlace place, IReadOnlyList<HexCell?> neighbors, int radius, IRandom random)
+    {
+        HexCoord way = HexCoord.Direction((HexDirection)random.Next(0, 6));
+        HexCoord Near(int far)
+        {
+            List<HexCoord> cells = HexCoord.Range(HexCoord.Zero, Math.Max(1, far)).ToList();
+            return cells[random.Next(0, cells.Count)];
+        }
+
+        void Put(HexCoord cell, HexFeature feature)
+        {
+            if (map.TryGet(cell, out HexCell was) && was.Terrain != HexTerrain.Water)
+            {
+                map[cell] = was with { Feature = feature };
+            }
+        }
+
+        // Un tas : une case et quelques voisines.
+        void Heap(HexCoord at, HexFeature feature, int more)
+        {
+            Put(at, feature);
+            for (int i = 0; i < more; i++)
+            {
+                Put(at.Neighbor((HexDirection)random.Next(0, 6)), feature);
+            }
+        }
+
+        switch (place)
+        {
+            case ArenaPlace.Forest:
+                // Une clairière : de quoi manœuvrer, que l'on y commence ou qu'il faille la gagner.
+                HexCoord glade = Near(radius - 2);
+                foreach (HexCoord cell in HexCoord.Range(glade, 1 + random.Next(0, 2)))
+                {
+                    Put(cell, HexFeature.None);
+                }
+
+                break;
+            case ArenaPlace.Rocks:
+                for (int i = 0; i < radius - 1; i++)
+                {
+                    Heap(Near(radius), HexFeature.Rock, random.Next(1, 4));
+                }
+
+                break;
+            case ArenaPlace.Hill:
+                foreach (HexCoord cell in map.Coords.ToList())
+                {
+                    int up = Along(cell, way);
+                    int height = up >= radius ? 2 : up >= 1 ? 1 : 0;
+                    map[cell] = map[cell].Terrain == HexTerrain.Water ? map[cell] : map[cell] with { Height = height };
+                }
+
+                break;
+            case ArenaPlace.Shore:
+                List<int> wet = Enumerable.Range(0, Math.Min(6, neighbors.Count)).Where(i => neighbors[i] is { Terrain: HexTerrain.Water }).ToList();
+                foreach (HexCoord cell in map.Coords.ToList())
+                {
+                    // La rive avance et recule : l'eau prend au plus les deux dernières rangées de son côté.
+                    if (wet.Any(i => Along(cell, HexCoord.Direction((HexDirection)i)) >= (2 * radius) - 4 + (2 * random.Next(0, 3))))
+                    {
+                        map[cell] = new HexCell(HexTerrain.Water);
+                    }
+                }
+
+                break;
+            case ArenaPlace.Road:
+                int shift = random.Next(-1, 2);
+                HexCoord side = HexCoord.Direction((HexDirection)(((int)CombatArenaGenerator.DirectionBetween(HexCoord.Zero, way) + 1) % 6));
+                foreach (HexCoord cell in HexCoord.Line((side * shift) - (way * (radius + 8)), (side * shift) + (way * (radius + 8))).SelectMany(c => new[] { c, c + side }))
+                {
+                    if (map.Contains(cell))
+                    {
+                        map[cell] = new HexCell(HexTerrain.Path);
+                    }
+                }
+
+                // Une carriole y a perdu une partie de son chargement.
+                HexCoord spill = (side * (shift + (random.Next(0, 2) == 0 ? -1 : 2))) + (way * random.Next(-2, 3));
+                Heap(spill, HexFeature.Crate, random.Next(0, 2));
+                break;
+            case ArenaPlace.Ruins:
+            case ArenaPlace.Vault:
+                Walls(map, place == ArenaPlace.Vault ? HexCoord.Zero : Near(1), place == ArenaPlace.Vault ? radius - 1 : random.Next(2, 4), place == ArenaPlace.Vault ? 35 : 55, random);
+                Heap(Near(radius - 1), place == ArenaPlace.Vault ? HexFeature.Crate : HexFeature.Rock, random.Next(0, 3));
+                break;
+            case ArenaPlace.Cave:
+                // Des éboulis au pied des parois ; le milieu reste praticable.
+                foreach (HexCoord cell in map.Coords.Where(c => c.DistanceTo(HexCoord.Zero) >= radius - 1).ToList())
+                {
+                    if (random.Next(0, 100) < (cell.DistanceTo(HexCoord.Zero) >= radius ? 45 : 15))
+                    {
+                        Put(cell, HexFeature.Rock);
+                    }
+                }
+
+                Heap(Near(radius - 2), HexFeature.Rock, random.Next(0, 2));
+                break;
+        }
+    }
+
+    /// <summary>Les restes d'une salle à six côtés : des pans de mur, jamais d'un seul tenant.</summary>
+    private static void Walls(HexMap map, HexCoord center, int size, int share, IRandom random)
+    {
+        foreach (HexCoord cell in map.Coords.Where(c => c.DistanceTo(center) == size).ToList())
+        {
+            HexCell was = map[cell];
+            if (was.Terrain != HexTerrain.Water)
+            {
+                map[cell] = new HexCell(was.Terrain, random.Next(0, 100) < share ? HexFeature.Wall : HexFeature.None);
+            }
+        }
+
+        foreach (HexCoord cell in map.Coords.Where(c => c.DistanceTo(center) < size && map[c].Terrain != HexTerrain.Water).ToList())
+        {
+            // Dedans, le dallage tient encore.
+            map[cell] = new HexCell(HexTerrain.Path, map[cell].Feature is HexFeature.Trees ? HexFeature.None : map[cell].Feature);
+        }
+    }
+
+    private static int Along(HexCoord cell, HexCoord way) => (cell.Q * way.Q) + (cell.R * way.R) + (cell.S * way.S);
 
     /// <summary>Plus rapide que cela à la charge (m/s), une créature a déjà bondi quand le combat commence.</summary>
     public const float PounceSpeed = 5.8f;

@@ -51,9 +51,18 @@ public partial class DenView : Node3D
     /// <summary>Le sol de la carte de combat.</summary>
     public Vector3 Arena => GlobalPosition + Pit;
 
-    public static DenView Create(DenPlan plan, Vector3 under)
+    /// <summary>Lumière : le feu des vivants, ou les lampes froides de ceux qui n'en ont plus besoin.</summary>
+    private Color _glow = new(1f, 0.66f, 0.36f);
+
+    public static DenView Create(DenPlan plan, Vector3 under, DenStyle style = DenStyle.Bandits)
     {
         var view = new DenView { Name = "Den", Plan = plan };
+        view._glow = style switch
+        {
+            DenStyle.Garrison => new Color(0.45f, 0.72f, 1f),
+            DenStyle.Nest => new Color(0.72f, 0.86f, 0.62f),
+            _ => view._glow,
+        };
         view.Position = new Vector3(under.X, TavernView.Depth, under.Z);
         foreach (DenPiece piece in plan.Pieces)
         {
@@ -62,7 +71,7 @@ public partial class DenView : Node3D
 
         foreach (DenProp prop in plan.Props)
         {
-            if (prop.Model.Length > 0 && view.Put((prop.Model.StartsWith("den_", System.StringComparison.Ordinal) ? Modules : prop.Model.StartsWith("hall_", System.StringComparison.Ordinal) ? Furniture : Goods) + prop.Model + ".glb", prop.At, prop.Yaw) is { } node && prop.Model == "den_chest")
+            if (prop.Model.Length > 0 && view.Put((prop.Model.StartsWith("den_", System.StringComparison.Ordinal) || prop.Model.StartsWith("vault_", System.StringComparison.Ordinal) ? Modules : prop.Model.StartsWith("hall_", System.StringComparison.Ordinal) ? Furniture : Goods) + prop.Model + ".glb", prop.At, prop.Yaw) is { } node && prop.Model == "den_chest")
             {
                 view.Chest = node;
             }
@@ -102,7 +111,7 @@ public partial class DenView : Node3D
         var torch = new OmniLight3D
         {
             Position = new Vector3(at.X, height, at.Y),
-            LightColor = new Color(1f, 0.66f, 0.36f),
+            LightColor = _glow,
             LightEnergy = energy,
             OmniRange = range,
             OmniAttenuation = 0.9f,

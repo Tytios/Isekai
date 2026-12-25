@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/dragon_ancien.glb" id="r1"]
 [ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r2"]
 [ext_resource type="Resource" path="res://Data/Items/dragon_scale.tres" id="r3"]
-[ext_resource type="Resource" path="res://Data/Items/mana_heart.tres" id="r4"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r5"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/elder_dragon.png" id="r6"]
 [ext_resource type="Resource" path="res://Data/Cards/dragon_bite.tres" id="r7"]
@@ -37,13 +36,6 @@ Chance = 1.0
 Min = 2
 Max = 4
 
-[sub_resource type="Resource" id="s2"]
-script = ExtResource("r2")
-Item = ExtResource("r4")
-Chance = 1.0
-Min = 1
-Max = 3
-
 [resource]
 script = ExtResource("r5")
 Id = "elder_dragon"
@@ -53,6 +45,7 @@ PluralName = "Dragons anciens"
 Portrait = ExtResource("r6")
 Lore = "Il était là avant les cartes, et il a laissé faire les cartes. On ne le chasse pas. On lui demande audience, l’épée au clair."
 Level = 40
+GreatCore = true
 IsHeavy = true
 IsFireproof = true
 MaxHp = 520
@@ -74,4 +67,4 @@ WanderRadius = 0
 WildDistance = 320
 TerritoryRadius = 6
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2")]
+Loot = [SubResource("s1")]

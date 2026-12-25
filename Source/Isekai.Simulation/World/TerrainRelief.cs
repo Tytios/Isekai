@@ -14,6 +14,19 @@ namespace Isekai.Simulation.World;
 /// <param name="Road">Présence d'un chemin de terre.</param>
 public readonly record struct GroundSample(float Height, float Water, float Forest, float Rock, float Hill, float Road);
 
+/// <summary>Un endroit où poser quelque chose.</summary>
+/// <param name="Point">Où.</param>
+/// <param name="Height">Hauteur à laquelle le poser : le point le plus bas sous l'objet, pour qu'aucun bord ne flotte.</param>
+/// <param name="Drop">Dénivelé sous l'objet, en mètres.</param>
+/// <param name="IsDry">Rien ne dépasse sur l'eau ni sur une berge.</param>
+public readonly record struct Footing(Vector2 Point, float Height, float Drop, bool IsDry)
+{
+    /// <summary>Dénivelé qu'un objet supporte sans avoir l'air de tomber.</summary>
+    public const float MaxDrop = 0.8f;
+
+    public bool IsSound => IsDry && Drop <= MaxDrop;
+}
+
 /// <summary>
 /// Relief continu du monde (notes de conception §5) : l'exploration montre un paysage d'un seul
 /// tenant, sans dalles. Les dalles restent la donnée (terrain, monstres, brouillard, sauvegarde) ;
@@ -124,6 +137,55 @@ public sealed class TerrainRelief
         }
 
         return ground;
+    }
+
+    /// <summary>
+    /// Le meilleur endroit où poser un objet près d'un point : au sec, à plat, puis au plus près. Le sol est jugé sous
+    /// toute l'emprise de l'objet, pas seulement en son centre : c'est ce qui le ferait dépasser d'une berge.
+    /// </summary>
+    /// <param name="wanted">Où l'on voudrait le poser.</param>
+    /// <param name="footprint">Rayon de l'objet au sol, en mètres.</param>
+    /// <param name="reach">Jusqu'où on peut le décaler (0 : seulement juger cet endroit).</param>
+    public Footing FindFooting(Vector2 wanted, float footprint, float reach)
+    {
+        Footing best = Judge(wanted, footprint);
+        float bestScore = Score(best, wanted);
+        for (int ring = 1; ring <= 3 && reach > 0f; ring++)
+        {
+            for (int i = 0; i < ring * 6; i++)
+            {
+                float angle = MathF.Tau * i / (ring * 6);
+                Footing other = Judge(wanted + (new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * reach * ring / 3f), footprint);
+                float score = Score(other, wanted);
+                if (score < bestScore)
+                {
+                    (best, bestScore) = (other, score);
+                }
+            }
+        }
+
+        return best;
+
+        // Un peu de pente vaut mieux qu'un grand détour ; l'eau, jamais.
+        static float Score(Footing f, Vector2 from) => (f.IsDry ? 0f : 100f) + f.Drop + (Vector2.Distance(f.Point, from) * 0.03f);
+    }
+
+    private Footing Judge(Vector2 point, float footprint)
+    {
+        GroundSample center = Sample(point);
+        float low = center.Height, high = center.Height, water = center.Water;
+        // Deux couronnes : le bord, et à mi-chemin pour ne pas manquer un creux sous un grand objet.
+        for (int i = 0; i < 12; i++)
+        {
+            float angle = MathF.Tau * i / 12f;
+            GroundSample edge = Sample(point + (new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * footprint * (i % 3 == 0 ? 0.5f : 1f)));
+            low = MathF.Min(low, edge.Height);
+            high = MathF.Max(high, edge.Height);
+            water = MathF.Max(water, edge.Water);
+        }
+
+        // La berge descend dès 0,1 d'eau alentour (voir Sample).
+        return new Footing(point, low, high - low, water < 0.2f && low > WaterLevel + 0.15f);
     }
 
     /// <summary>Point du chemin réel (avec ses méandres) à la fraction <paramref name="t"/> d'un tronçon.</summary>

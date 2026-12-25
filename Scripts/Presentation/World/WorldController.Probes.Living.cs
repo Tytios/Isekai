@@ -121,9 +121,12 @@ public partial class WorldController
         }
 
         Probe(_monsters.All(m => m.Herd is not null || m.IsGuardian || _sentinels.Contains(m)), "un monstre n'appartient à aucune population");
+        // Demande de l'auteur : l'introduction tient en moins d'une minute.
+        Probe(UI.StoryPlayer.DurationOf(GD.Load<Isekai.Data.StoryResource>("res://Data/Story/prologue.tres")) < 60f, "l'introduction dure plus d'une minute");
         Journey trip = StageBandits();
         await ProbeSack();
         await ProbeLair();
+        await ProbeDungeon();
         Refreshed();
         trip = StageBandits();
         await ProbeEscort(trip);
@@ -163,6 +166,24 @@ public partial class WorldController
         Probe(_purse.Copper > copper && _inventory.Count(Butchery.QuarterOf(beast.Species)) == 0, "la guilde n'achète pas les quartiers");
         _carcasses.Clear();
         RefreshCarcasses();
+
+        // Un noyau ne s'ouvre pas ici : on l'envoie, et la capitale répond trois jours plus tard.
+        Data.MonsterResource chief = Species.First(m => HasCore(m) && m.IsBoss && !m.GreatCore);
+        Data.MonsterResource giant = Species.First(m => m.GreatCore);
+        _inventory.Add(ManaCores.BlockOf(chief.Id), 1);
+        _inventory.Add(ManaCores.BlockOf(giant.Id), 1);
+        SendCores();
+        Probe(_cores.Count == 2 && Blocks().Count == 0 && CoreChoices().Count() == 1, "les noyaux ne partent pas pour la capitale");
+        for (int i = 0; i < _cores.Count; i++)
+        {
+            _cores[i] = _cores[i] with { SentAt = PlaySeconds - (ManaCores.Days * DayClock.DayLengthSeconds) - 1 };
+        }
+
+        copper = _purse.Copper;
+        int whole = _inventory.Count("mana_heart");
+        ReceiveCores();
+        Probe(_cores.Count == 0 && _purse.Copper == copper + ManaCores.Payment(chief.Level) && _inventory.Count("mana_heart") == whole + 1, "la capitale ne rend pas les noyaux");
+        _inventory.TryRemove("mana_heart", 1);
     }
 
     private async Task ProbeLair()
@@ -222,6 +243,93 @@ public partial class WorldController
         }
 
         Probe(!InDen && Grid.Visible && Flat2(_heroView.GlobalPosition - Grid.CellToWorld(camp.Cell)).Length() < 12f, "on ne ressort pas devant le repaire");
+    }
+
+    /// <summary>Un donjon : on y entre, une salle vidée le reste, le fond rend son coffre, puis d'autres s'installent.</summary>
+    private async Task ProbeDungeon()
+    {
+        Probe(_dungeonSites.Count == Catalog.Dungeons.Count && Catalog.Dungeons.Count >= 3, "les donjons ne sont pas placés");
+        Probe(_dungeonSites.All(d => d.Data.Dwellers.Count > 0 && d.Data.Master is not null), "un donjon est sans occupants");
+        Probe(_dungeonSites.All(d => Grid.FootingAt(d.At, GateFootprint, 0f).IsSound), "une entrée de donjon dépasse sur l'eau ou dans le vide");
+        foreach (DungeonSite each in _dungeonSites)
+        {
+            StandOn(each.Cell);
+            _heroView.SnapTo(Grid.OnGround(each.At + (new Vector3(Mathf.Sin(GateYaw(each)), 0f, Mathf.Cos(GateYaw(each))) * 3f)));
+            RefreshGates();
+            await Frames(2);
+            RefreshFog(force: true);
+            RefreshGates();
+            Probe(GateOffer(_heroView.GlobalPosition) is not null, $"on ne propose pas de descendre : {each.Data.Id}");
+            EnterDungeon(each);
+            Probe(InDen && _guards.Count >= each.Data.Rooms, $"{each.Data.Id} est vide");
+            Probe(_guards.All(g => g.Man.Level >= each.Data.Level), $"{each.Data.Id} : un occupant est trop faible");
+            await Frames(2);
+            LeaveDen();
+        }
+
+        Refreshed();
+        DungeonSite site = _dungeonSites[0];
+        StandOn(site.Cell);
+        EnterDungeon(site);
+        for (int i = 0; i < site.Data.Rooms && InDen; i++)
+        {
+            DenRoom room = _den!.Plan.Rooms[i];
+            Refreshed();
+            _heroView.SnapTo(_den.At(room.Center));
+            _guards.ForEach(g => g.Man.Hp = 1);
+            if (_guards.All(g => g.Room != room))
+            {
+                continue;
+            }
+
+            FightRoom(_guards.First(g => g.Room == room).Man, surprise: true);
+            await PlayFight(60);
+            await Frames(2);
+            if (i == 0 && InDen)
+            {
+                Probe(StateOf(site).IsCleared(0), "la première salle n'est pas acquise");
+                LeaveDen();
+                EnterDungeon(site);
+                Probe(_guards.Count > 0 && _guards.All(g => g.Room != _den!.Plan.Rooms[0]), "une salle vidée s'est repeuplée aussitôt");
+            }
+        }
+
+        Probe(InDen && _denCleared && _hoard > 0 && StateOf(site).EmptyAt is not null, "le donjon n'est pas vidé");
+        int copper = _purse.Copper;
+        LeaveDen();
+        Probe(_purse.Copper > copper && StateOf(site).Looted, "le coffre du donjon est resté en bas");
+        _choiceMenu.Close();
+        _dungeonStates[site.Data.Id] = StateOf(site) with { EmptyAt = PlaySeconds - (Dungeons.ReturnDays * DayClock.DayLengthSeconds) - 1 };
+        EnterDungeon(site);
+        Probe(_guards.Count > 0 && StateOf(site).Times == 1, "personne ne s'est réinstallé dans le donjon");
+        LeaveDen();
+    }
+
+    /// <summary>Capture d'un donjon : son porche, sa première salle, un combat, le fond.</summary>
+    private void ShowDungeon(string what, DungeonSite site)
+    {
+        StandOn(site.Cell);
+        _engageAllowedAt = double.MaxValue;
+        if (what == "gate")
+        {
+            RefreshGates();
+            float yaw = GateYaw(site);
+            _heroView.SnapTo(Grid.OnGround(site.At + (new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw)) * 4f)));
+            CameraRig.RestoreYaw(yaw);
+            CameraRig.SnapTo(_heroView.GlobalPosition);
+            RefreshFog(force: true);
+            RefreshGates();
+            return;
+        }
+
+        EnterDungeon(site);
+        DenRoom room = what == "dungeonend" ? _den!.Plan.Rooms[^1] : _den!.Plan.Rooms[what == "dungeonfight" ? 0 : 1];
+        _heroView.SnapTo(_den.At(room.Center));
+        CameraRig.SnapTo(_heroView.GlobalPosition);
+        if (what == "dungeonfight")
+        {
+            FightRoom(_guards[0].Man, surprise: true);
+        }
     }
 
     /// <summary>Au fond du repaire : personne ne nous attend, on peut frapper dans le dos, et se montrer donne l'alarme.</summary>
@@ -379,6 +487,12 @@ public partial class WorldController
     /// <summary>Scènes de capture du monde vivant ; faux si ce n'en est pas une.</summary>
     private async Task<bool> ShowLiving(string scene)
     {
+        if (scene.Split(':') is [("gate" or "dungeon" or "dungeonfight" or "dungeonend") and var what, var number])
+        {
+            ShowDungeon(what, _dungeonSites[int.Parse(number, System.Globalization.CultureInfo.InvariantCulture)]);
+            return true;
+        }
+
         if (scene is not ("lair" or "den" or "denroom" or "sneak" or "denfight" or "chest" or "cart" or "ride" or "escort" or "ambush" or "horse" or "stable" or "carcass" or "caravan"))
         {
             return false;

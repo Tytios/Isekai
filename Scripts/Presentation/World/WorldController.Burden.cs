@@ -90,6 +90,19 @@ public partial class WorldController
     /// <summary>Un quartier par espèce qu'on peut débiter : des objets comme les autres, tirés du bestiaire.</summary>
     private void SetUpQuarters()
     {
+        foreach (MonsterResource beast in Species.Where(HasCore))
+        {
+            string id = ManaCores.BlockOf(beast.Id);
+            _itemsById[id] = new ItemResource
+            {
+                Id = id,
+                Name = $"Noyau captif : {beast.Name.ToLowerInvariant()}",
+                Description = "Un noyau de monstre, encore pris dans l'os. Un coup de lame de travers et il n'en reste que des éclats : seuls les dépeceurs de la capitale savent le sortir. Un comptoir de la guilde l'enverra.",
+                Icon = _itemsById.GetValueOrDefault("mana_heart")?.Icon,
+                Weight = (float)ManaCores.BlockKilos,
+            };
+        }
+
         foreach (MonsterResource beast in Species.Where(m => m.CarcassKilos > 0))
         {
             string id = Butchery.QuarterOf(beast.Id);
@@ -144,7 +157,7 @@ public partial class WorldController
                 view = UnitView.Create(look, $"Carcass_{carcass.Species}");
                 AddChild(view);
                 // Un peu à côté du centre : le héros s'y tient déjà.
-                view.GlobalPosition = SettleOnGround(Grid.CellToWorld(cell) + new Vector3(1.9f, 0f, 1.2f));
+                view.GlobalPosition = Grid.SetDown(Grid.CellToWorld(cell) + new Vector3(1.9f, 0f, 1.2f), footprint: 1.2f, reach: 2.5f);
                 view.LieDead();
                 _carcassViews[carcass] = view;
             }
@@ -323,6 +336,112 @@ public partial class WorldController
 
         AfterCounter();
         return text;
+    }
+
+    // ───────────────────────────── Les noyaux ─────────────────────────────
+
+    private readonly List<CoreShipment> _cores = new();
+
+    /// <summary>Une bête de mana, pas un homme.</summary>
+    private bool HasCore(MonsterResource data) => data != Catalog.Living?.Thug && data != Catalog.Living?.Archer && data != Catalog.Living?.Chief;
+
+    /// <summary>
+    /// Un chef, un alpha ou une très grande bête laisse un noyau qui vaut le voyage. On emporte le bloc entier : personne
+    /// ici ne saurait l'ouvrir.
+    /// </summary>
+    private void TakeCores(CombatSession session, IReadOnlyDictionary<Combatant, WorldMonster> foes)
+    {
+        if (session.Outcome == CombatOutcome.Defeat || _sparring)
+        {
+            return;
+        }
+
+        foreach (WorldMonster beast in foes.Where(f => !f.Key.IsAlive && !f.Key.HasFled).Select(f => f.Value).Where(m => HasCore(m.Data) && (m.Data.IsBoss || m.Data.GreatCore || m.LevelBonus > 1)))
+        {
+            _inventory.Add(ManaCores.BlockOf(beast.Data.Id), 1);
+            _toasts.Show(_itemsById["mana_heart"].Icon, $"Noyau captif : {beast.Data.Name.ToLowerInvariant()}", Inks.Ember);
+            Log.Info(LogCategory, $"Noyau captif emporté : {beast.Data.Id}.");
+        }
+    }
+
+    private List<(string Species, int Count)> Blocks()
+        => _inventory.Items.Select(i => (Species: ManaCores.SpeciesOf(i.Key), i.Value)).Where(b => b.Species is not null).Select(b => (b.Species!, b.Value)).ToList();
+
+    /// <summary>Au comptoir : envoyer les noyaux, et apprendre ce qu'on en a tiré.</summary>
+    private IEnumerable<MenuChoice> CoreChoices()
+    {
+        if (ManaCores.Back(_cores, PlaySeconds, DayClock.DayLengthSeconds).Count > 0)
+        {
+            yield return new MenuChoice("DES NOUVELLES DE LA CAPITALE ?", ReceiveCores);
+        }
+
+        if (Blocks().Sum(b => b.Count) is > 0 and var count)
+        {
+            yield return new MenuChoice($"ENVOYER {count} NOYAU(X) À LA CAPITALE", SendCores, true,
+                $"Personne ici ne sait les extraire. Les dépeceurs de la capitale gardent un quart du prix. Compte {ManaCores.Days:0} jours.");
+        }
+        else if (_cores.Count > 0 && ManaCores.Back(_cores, PlaySeconds, DayClock.DayLengthSeconds).Count == 0)
+        {
+            int days = _cores.Min(c => ManaCores.DaysLeft(c, PlaySeconds, DayClock.DayLengthSeconds));
+            yield return new MenuChoice("OÙ EN SONT MES NOYAUX ?", () => $"« Toujours à la capitale. On n'ouvre pas ces choses-là en vitesse. Revenez dans {(days <= 1 ? "la journée" : $"{days} jours")}. »");
+        }
+    }
+
+    private string SendCores()
+    {
+        int sent = 0;
+        foreach ((string species, int count) in Blocks())
+        {
+            int level = Species.FirstOrDefault(s => s.Id == species)?.Level ?? 1;
+            _inventory.TryRemove(ManaCores.BlockOf(species), count);
+            _cores.AddRange(Enumerable.Repeat(new CoreShipment(species, level, PlaySeconds), count));
+            sent += count;
+        }
+
+        AfterCounter();
+        return sent == 0 ? "Tu n'as rien à envoyer."
+            : $"« Emballé, scellé, et surtout pas secoué. J'ai vu un boucher d'ici essayer, une fois. On retrouve encore des éclats dans le plafond. Revenez dans {ManaCores.Days:0} jours. »";
+    }
+
+    private string ReceiveCores()
+    {
+        List<CoreShipment> back = ManaCores.Back(_cores, PlaySeconds, DayClock.DayLengthSeconds);
+        int copper = 0;
+        int whole = 0;
+        foreach (CoreShipment core in back)
+        {
+            _cores.Remove(core);
+            if (Species.FirstOrDefault(s => s.Id == core.Species) is { GreatCore: true })
+            {
+                // Un noyau pareil ne se paie pas au comptoir d'un village : la capitale le rend, taillé et entier.
+                _inventory.Add("mana_heart", 1);
+                whole++;
+            }
+            else
+            {
+                copper += ManaCores.Payment(core.Level);
+            }
+        }
+
+        if (copper > 0)
+        {
+            _purse.Earn(copper);
+            Game.Instance.Audio.Play(Sfx.Coins);
+        }
+
+        AfterCounter();
+        var news = new List<string>();
+        if (copper > 0)
+        {
+            news.Add($"Extraits sans une fêlure, et vendus là-bas. Leur part déduite, voilà {Coins.Text(copper)}.");
+        }
+
+        if (whole > 0)
+        {
+            news.Add("Celui-là, ils vous le rendent. Aucune guilde de village n'a de quoi le payer, et j'aimerais autant qu'il ne dorme pas ici.");
+        }
+
+        return $"« {string.Join(" ", news)} »";
     }
 
     // ───────────────────────────── Le cheval ─────────────────────────────

@@ -178,6 +178,7 @@ public partial class WorldController
             _nextRoadAt = _time + 0.5;
             RefreshCaravans(living);
             RefreshLair();
+            RefreshGates();
             PostSentinels(living);
         }
 

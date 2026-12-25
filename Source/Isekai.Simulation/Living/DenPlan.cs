@@ -59,6 +59,22 @@ public sealed record DenPost(Vector2 At, float Yaw, DenTask Task, float Other = 
     public float LooksAt(double time) => Task == DenTask.Watch && time % (AwaySeconds + WatchSeconds) >= AwaySeconds ? Other : Yaw;
 }
 
+/// <summary>Qui occupe un souterrain : ses murs et son mobilier en dépendent.</summary>
+public enum DenStyle
+{
+    /// <summary>Un repaire de bandits.</summary>
+    Bandits,
+
+    /// <summary>Des grottes où des créatures ont fait leur camp.</summary>
+    Camp,
+
+    /// <summary>Un nid : des cocons, rien d'humain.</summary>
+    Nest,
+
+    /// <summary>Des salles bâties, avec des statues et des lampes froides.</summary>
+    Garrison,
+}
+
 /// <summary>Une salle gardée.</summary>
 /// <param name="Center">Centre.</param>
 /// <param name="Radius">Rayon praticable.</param>
@@ -91,6 +107,9 @@ public sealed class DenPlan
     private readonly List<DenProp> _props = new();
     private readonly List<DenRoom> _rooms = new();
 
+    /// <summary>Jeu de modèles : grotte ou murs bâtis.</summary>
+    private string _set = "den_";
+
     private DenPlan()
     {
     }
@@ -115,19 +134,46 @@ public sealed class DenPlan
     {
         SeededRandom random = Draw.For(seed, "den", number);
         var plan = new DenPlan();
-        plan._pieces.Add(new DenPiece("den_entry", Vector2.Zero, 0));
-        plan._floors.Add((Vector2.Zero, 4.5f - Skin));
+        plan.Open();
 
         int men = Math.Max(2, strength - 1);
         int inLair = men >= 6 ? 2 : men >= 4 ? 1 : 0;
         int first = (men - inLair + 1) / 2;
         int[] guards = { first, men - inLair - first, inLair + 1 };
-        string[] rooms = random.Next(0, 2) == 0 ? new[] { "den_room_a", "den_room_b", "den_lair" } : new[] { "den_room_b", "den_room_a", "den_lair" };
+        string[] rooms = random.Next(0, 2) == 0 ? new[] { "room_a", "room_b", "lair" } : new[] { "room_b", "room_a", "lair" };
+        plan.Dig(rooms, guards, DenStyle.Bandits, random);
+        return plan;
+    }
 
+    /// <summary>Le plan d'un donjon : plus long, et meublé pour ceux qui l'occupent.</summary>
+    /// <param name="seed">Graine du monde.</param>
+    /// <param name="id">Le donjon.</param>
+    /// <param name="style">Ses murs et ses occupants.</param>
+    /// <param name="dwellers">Occupants de chaque salle, de l'entrée vers le fond.</param>
+    public static DenPlan Dungeon(int seed, string id, DenStyle style, IReadOnlyList<int> dwellers)
+    {
+        SeededRandom random = Draw.For(seed, "dungeon-plan-" + id);
+        var plan = new DenPlan { _set = style == DenStyle.Garrison ? "vault_" : "den_" };
+        plan.Open();
+        int first = random.Next(0, 2);
+        string[] rooms = Enumerable.Range(0, dwellers.Count).Select(i => i == dwellers.Count - 1 ? "lair" : (i + first) % 2 == 0 ? "room_a" : "room_b").ToArray();
+        plan.Dig(rooms, dwellers, style, random);
+        return plan;
+    }
+
+    private void Open()
+    {
+        _pieces.Add(new DenPiece(_set + "entry", Vector2.Zero, 0));
+        _floors.Add((Vector2.Zero, 4.5f - Skin));
+    }
+
+    /// <summary>Enfile couloirs et salles à partir de l'entrée.</summary>
+    private void Dig(string[] rooms, IReadOnlyList<int> guards, DenStyle style, IRandom random)
+    {
         // Le bout du souterrain : où l'on en est, et vers où l'on regarde.
         Vector2 at = Forward(0) * 4.243f;
         float yaw = 0;
-        plan._halls.Add((Vector2.Zero, at));
+        _halls.Add((Vector2.Zero, at));
         for (int i = 0; i < rooms.Length; i++)
         {
             // Un couloir qui tourne, sans jamais revenir sur ses pas : le souterrain ne se recoupe pas.
@@ -137,11 +183,11 @@ public sealed class DenPlan
                 way = 0;
             }
 
-            plan._pieces.Add(new DenPiece(way switch { 1 => "den_bend_left", -1 => "den_bend_right", _ => "den_straight" }, at, yaw));
+            _pieces.Add(new DenPiece(_set + (way switch { 1 => "bend_left", -1 => "bend_right", _ => "straight" }), at, yaw));
             if (way == 0)
             {
                 Vector2 end = at + (Forward(yaw) * 6f);
-                plan._halls.Add((at, end));
+                _halls.Add((at, end));
                 at = end;
             }
             else
@@ -153,7 +199,7 @@ public sealed class DenPlan
                     float a = Turn * k / 3f;
                     float r = 5.5713f / MathF.Sin(Turn);
                     Vector2 point = at + Rotate(new Vector2(-way * r * (1 - MathF.Cos(a)), -r * MathF.Sin(a)), yaw);
-                    plan._halls.Add((before, point));
+                    _halls.Add((before, point));
                     before = point;
                 }
 
@@ -161,32 +207,38 @@ public sealed class DenPlan
                 yaw += way * Turn;
             }
 
-            (float radius, float door) = rooms[i] switch { "den_room_a" => (5.5f, 5.292f), "den_room_b" => (6.2f, 6.016f), _ => (7f, 6.837f) };
+            (float radius, float door) = rooms[i] switch { "room_a" => (5.5f, 5.292f), "room_b" => (6.2f, 6.016f), _ => (7f, 6.837f) };
             Vector2 center = at + (Forward(yaw) * door);
-            plan._pieces.Add(new DenPiece(rooms[i], center, yaw));
-            plan._floors.Add((center, radius - Skin));
-            plan._halls.Add((at, center));
+            _pieces.Add(new DenPiece(_set + rooms[i], center, yaw));
+            _floors.Add((center, radius - Skin));
+            _halls.Add((at, center));
             Vector2 exit = center + (Forward(yaw) * door);
             bool lair = i == rooms.Length - 1;
             if (!lair)
             {
-                plan._halls.Add((center, exit));
+                _halls.Add((center, exit));
             }
 
-            plan.Furnish(rooms[i], center, radius, yaw, random);
+            if (style == DenStyle.Bandits)
+            {
+                Furnish(rooms[i], center, radius, yaw, random);
+            }
+            else
+            {
+                Dress(rooms[i], style, center, radius, yaw, random);
+            }
+
             var posts = new List<DenPost>();
-            foreach (DenPost post in Posts(rooms[i], radius, random).Take(guards[i]))
+            foreach (DenPost post in (style == DenStyle.Bandits ? Posts(rooms[i], radius, random) : Haunts(lair, radius, random)).Take(guards[i]))
             {
                 Vector2 spot = center + Rotate(post.At, yaw);
                 bool seated = post.Task is DenTask.Dice or DenTask.Drink or DenTask.Doze;
-                posts.Add(post with { At = seated ? spot : plan.Settle(spot, center), Yaw = post.Yaw + yaw, Other = post.Other + yaw });
+                posts.Add(post with { At = seated ? spot : Settle(spot, center), Yaw = post.Yaw + yaw, Other = post.Other + yaw });
             }
 
-            plan._rooms.Add(new DenRoom(center, radius, posts, lair));
+            _rooms.Add(new DenRoom(center, radius, posts, lair));
             at = exit;
         }
-
-        return plan;
     }
 
     /// <summary>Vers où l'on avance avec cette orientation.</summary>
@@ -210,7 +262,7 @@ public sealed class DenPlan
         Vector2 At(float x, float z) => new(x, z);
         return room switch
         {
-            "den_room_a" => new DenPost[]
+            "room_a" => new DenPost[]
             {
                 new(TableAt + At(0.84f, 0), left, DenTask.Dice),
                 new(TableAt + At(-0.84f, 0), right, DenTask.Dice),
@@ -218,7 +270,7 @@ public sealed class DenPlan
                 new(TableAt + At(0, 0.84f), 0, DenTask.Drink),
                 new(At(-1.4f, -3.4f), 0.3f, DenTask.Watch, door + 0.4f),
             },
-            "den_room_b" => new DenPost[]
+            "room_b" => new DenPost[]
             {
                 new(At(3.3f, -1.5f), right - 0.2f, DenTask.Rummage),
                 new(At(-0.7f, -3.4f), 0.4f, DenTask.Watch, door - 0.1f),
@@ -238,6 +290,65 @@ public sealed class DenPlan
         };
     }
 
+    /// <summary>Au plus tant d'occupants par salle de donjon.</summary>
+    public const int MaxPosts = 5;
+
+    /// <summary>
+    /// Où se tiennent les occupants d'un donjon : dispersés dans le fond de la salle, presque tous tournés ailleurs. Ce ne
+    /// sont pas des bandits qui jouent aux dés, mais eux non plus n'attendent personne.
+    /// </summary>
+    private static IEnumerable<DenPost> Haunts(bool lair, float radius, IRandom random)
+    {
+        float Any() => (random.Next(0, 200) - 100) / 100f;
+        var posts = new List<DenPost>
+        {
+            // Le maître des lieux garde le coffre ; ailleurs, celui du fond fait le guet.
+            new(new Vector2(0, -radius + (lair ? 3.4f : 2.1f)), Any(), DenTask.Watch, MathF.PI),
+            new(new Vector2(3.0f, -1.9f), 0.6f + (Any() * 0.5f), DenTask.Idle),
+            new(new Vector2(-3.4f, -2.4f), -0.5f + (Any() * 0.5f), DenTask.Idle),
+            new(new Vector2(3.4f, 1.2f), -MathF.PI / 2, DenTask.Idle),
+            new(new Vector2(-0.4f, -0.8f), Any(), DenTask.Watch, MathF.PI + 0.5f),
+        };
+        return posts;
+    }
+
+    /// <summary>Le mobilier d'un donjon. La mare et les piliers de la deuxième salle font partie de son modèle.</summary>
+    private void Dress(string room, DenStyle style, Vector2 center, float radius, float yaw, IRandom random)
+    {
+        void Put(string model, float x, float z, float turn, float size) => _props.Add(new DenProp(model, center + Rotate(new Vector2(x, z), yaw), yaw + turn, size));
+        string litter = style switch { DenStyle.Nest => "den_cocoon", DenStyle.Garrison => "vault_statue", _ => "crate" };
+        switch (room)
+        {
+            case "room_a":
+                Put(litter, -4.0f, 0.4f, 1.4f, 0.6f);
+                Put(litter, 4.1f, -0.6f, -1.5f, 0.6f);
+                if (style == DenStyle.Camp)
+                {
+                    Put("den_bedroll", -3.4f, -1.4f, 1.9f, 0);
+                    Put("sack", 3.4f, 2.3f, random.Next(0, 6), 0.45f);
+                }
+
+                break;
+            case "room_b":
+                Put(string.Empty, -2.6f, 2.9f, 0, 1.5f);
+                Put(string.Empty, -2.4f, -0.9f, 0, 0.75f);
+                Put(string.Empty, 2.3f, 0.7f, 0, 0.75f);
+                Put(litter, 4.6f, -1.6f, -1.3f, 0.6f);
+                break;
+            default:
+                if (style != DenStyle.Nest)
+                {
+                    Put(style == DenStyle.Garrison ? "vault_seat" : "den_throne", 0, -radius + 1.7f, MathF.PI, 0.8f);
+                }
+
+                Put("den_chest", 2.4f, -radius + 2.4f, MathF.PI + 0.5f, 0.6f);
+                Chest = _props[^1].At;
+                Put(litter, -4.9f, -1.2f, 1.2f, 0.6f);
+                Put(litter, 5.0f, 0.4f, -1.4f, 0.6f);
+                break;
+        }
+    }
+
     /// <summary>La table du dortoir, dans sa salle.</summary>
     private static readonly Vector2 TableAt = new(1.7f, -1.7f);
 
@@ -246,7 +357,7 @@ public sealed class DenPlan
         void Put(string model, float x, float z, float turn, float size) => _props.Add(new DenProp(model, center + Rotate(new Vector2(x, z), yaw), yaw + turn, size));
         switch (room)
         {
-            case "den_room_a":
+            case "room_a":
                 // Le dortoir : des paillasses le long du mur, de quoi manger au milieu du désordre.
                 Put("den_bedroll", -3.6f, 0.9f, 1.3f, 0);
                 Put("den_bedroll", -3.7f, -1.5f, 1.8f, 0);
@@ -256,7 +367,7 @@ public sealed class DenPlan
                 Put("hall_table_square", TableAt.X, TableAt.Y, 0, 0.45f);
                 Put("sack", -3.2f, -2.2f, 2, 0.4f);
                 break;
-            case "den_room_b":
+            case "room_b":
                 // La réserve : la mare et les piliers font partie de la salle.
                 Put(string.Empty, -2.6f, 2.9f, 0, 1.5f);
                 Put(string.Empty, -2.4f, -0.9f, 0, 0.75f);

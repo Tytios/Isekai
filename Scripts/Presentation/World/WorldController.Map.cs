@@ -70,6 +70,7 @@ public partial class WorldController
         places.AddRange(_ruins
             .Where(r => _fog.Explored.Contains(r))
             .Select(r => new MapPlace(Ground(r), string.Empty, _exploredRuins.Contains(r) ? MapSign.SearchedRuin : MapSign.Ruin)));
+        places.AddRange(_dungeonSites.Where(d => _fog.Explored.Contains(d.Cell)).Select(d => new MapPlace(Ground(d.Cell), d.Data.Name, MapSign.Dungeon)));
         // Ce qu'on lui a raconté : marqué même sous la brume.
         places.AddRange(RumorsOnMap().Where(r => r.Sign != MapSign.Ruin || !_fog.Explored.Contains(r.Cell)).Select(r => new MapPlace(Ground(r.Cell), r.Name, r.Sign)));
         // La croix de la réceptionniste, pour chaque quête validée dont on connaît l'endroit.

@@ -1,0 +1,294 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Isekai.Core;
+using Isekai.Data;
+using Isekai.Presentation.UI;
+using Isekai.Simulation.Combat;
+using Isekai.Simulation.Common;
+using Isekai.Simulation.Hex;
+using Isekai.Simulation.Living;
+using Isekai.Simulation.Progression;
+using Isekai.Simulation.Town;
+using Isekai.Simulation.World;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>
+/// Les donjons (demande de l'auteur du 25/12/2026) : des lieux fixes, avec leur histoire et leurs occupants. On y marche,
+/// on s'y cache et on s'y bat comme dans un repaire (<c>WorldController.Den.cs</c>) ; ici, seulement ce qui leur est
+/// propre : où ils s'ouvrent, qui les occupe, ce qui reste vidé. Les règles sont dans <see cref="Dungeons"/>.
+/// </summary>
+public partial class WorldController
+{
+    private const float GateReach = 5.5f;
+
+    /// <summary>Rayon du porche et de ses rochers.</summary>
+    private const float GateFootprint = 4.4f;
+
+    /// <summary>Décalage permis dans sa dalle.</summary>
+    private const float GateShift = 3.5f;
+
+    /// <summary>Un donjon posé dans le monde.</summary>
+    /// <param name="Data">Lequel.</param>
+    /// <param name="Cell">Sa dalle.</param>
+    /// <param name="At">Le coin plat de la dalle où se dresse le porche.</param>
+    private sealed record DungeonSite(DungeonResource Data, HexCoord Cell, Vector3 At)
+    {
+        public Node3D? View { get; set; }
+    }
+
+    private readonly List<DungeonSite> _dungeonSites = new();
+    private readonly Dictionary<string, DungeonState> _dungeonStates = new();
+
+    /// <summary>Le donjon où se trouve le héros.</summary>
+    private DungeonSite? _dungeon;
+
+    private DungeonState StateOf(DungeonSite site) => _dungeonStates.GetValueOrDefault(site.Data.Id) ?? new DungeonState(site.Data.Id);
+
+    // ───────────────────────────── Dans le monde ─────────────────────────────
+
+    private void PlaceDungeons(IReadOnlyCollection<HexCoord> avoid)
+    {
+        List<DungeonResource> all = Catalog.Dungeons.OrderBy(d => d.Distance).ToList();
+        IReadOnlyList<HexCoord> cells = Dungeons.Place(_world.CellAt, all.Select(d => d.Distance).ToList(), Seed,
+            c => avoid.All(a => a.DistanceTo(c) > 1) && _ruins.All(r => r.DistanceTo(c) > 1) && !InVillage(c) && !OnAnyRoad(c)
+                && Grid.FootingAt(Grid.CellToWorld(c), GateFootprint, GateShift).IsSound);
+        _dungeonSites.AddRange(all.Zip(cells, (data, cell) => new DungeonSite(data, cell, Grid.SetDown(Grid.CellToWorld(cell), GateFootprint, GateShift))));
+        // Aucun arbre contre un porche : les morceaux de monde déjà dessinés le sont à nouveau.
+        foreach (HexCoord cell in _dungeonSites.Select(d => d.Cell).Where(_map.Contains).DistinctBy(c => ChunkCoord.Of(c, ChunkSize)))
+        {
+            RebuildChunkOf(cell);
+        }
+
+        Log.Info(LogCategory, $"Donjons : {string.Join(", ", _dungeonSites.Select(d => $"{d.Data.Id} {d.Cell}"))}.");
+    }
+
+    /// <summary>Un porche au milieu de la route arrêterait les carrioles.</summary>
+    private bool OnAnyRoad(HexCoord cell)
+    {
+        System.Numerics.Vector2 at = Grid.Layout.HexToWorld(cell);
+        return Grid.Terrain is { } ground && cell.Neighbors().Select(n => (Grid.Layout.HexToWorld(n) + at) / 2).Append(at).Any(p => ground.Relief.Sample(p).Road > 0.05f);
+    }
+
+    /// <summary>Les porches des environs : ils n'existent que là où le monde est chargé.</summary>
+    private void RefreshGates()
+    {
+        foreach (DungeonSite site in _dungeonSites)
+        {
+            if (site.View is { } gone && !_map.Contains(site.Cell))
+            {
+                _obstacles.Remove(GateObstacle(site));
+                gone.QueueFree();
+                site.View = null;
+            }
+
+            if (site.View is null && _map.Contains(site.Cell))
+            {
+                Node3D gate = GD.Load<PackedScene>("res://Assets/Models/Generated/village/dungeon_gate.glb").Instantiate<Node3D>();
+                gate.Name = "Dungeon_" + site.Data.Id;
+                Grid.AddChild(gate);
+                gate.GlobalPosition = site.At;
+                gate.Rotation = new Vector3(0f, GateYaw(site), 0f);
+                site.View = gate;
+                _obstacles.Add(GateObstacle(site));
+            }
+
+            if (site.View is { } view)
+            {
+                view.Visible = _fog.IsVisible(site.Cell) || _fog.Explored.Contains(site.Cell);
+            }
+        }
+    }
+
+    /// <summary>Le porche regarde vers le départ : c'est de là qu'on arrive.</summary>
+    private float GateYaw(DungeonSite site)
+    {
+        Vector3 way = Grid.CellToWorld(HexCoord.Zero) - site.At;
+        return Mathf.Atan2(way.X, way.Z);
+    }
+
+    private (Vector2 Center, float Radius) GateObstacle(DungeonSite site)
+    {
+        float yaw = GateYaw(site);
+        Vector3 at = site.At - (new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw)) * 1.9f);
+        return (new Vector2(at.X, at.Z), 2.9f);
+    }
+
+    private Offer? GateOffer(Vector3 hero)
+        => !IsGuest && _dungeonSites.FirstOrDefault(d => d.View is { Visible: true } gate && Flat2(gate.GlobalPosition - hero).Length() <= GateReach) is { } site
+            ? new Offer($"descendre : {site.Data.Name}", () => OpenGate(site), ContourKind.Attack, site.View!)
+            : null;
+
+    private void OpenGate(DungeonSite site)
+    {
+        StopWalking();
+        DungeonState state = Dungeons.Refill(StateOf(site), PlaySeconds, DayClock.DayLengthSeconds);
+        _dungeonStates[site.Data.Id] = state;
+        int cleared = Enumerable.Range(0, site.Data.Rooms).Count(state.IsCleared);
+        int level = site.Data.Level + Dungeons.Hardening(state.Times);
+        string where = state.EmptyAt is not null ? "Plus un bruit. Tu connais chaque marche, maintenant."
+            : cleared > 0 ? "Tu reconnais l'odeur. Ce que tu as vidé l'est resté. Le reste t'attend."
+            : state.Times > 0 ? "C'était vide. Ça ne l'est plus : d'autres ont trouvé la porte."
+            : site.Data.Threshold;
+        string gauge = level - _progress.Level is var gap && gap >= 5 ? "À vue de nez, ce qui vit là te mangerait sans s'asseoir."
+            : gap >= 2 ? "C'est plus fort que toi. Pas de beaucoup, mais c'est chez eux."
+            : gap >= -2 ? "Tu devrais t'en sortir, si tu ne fais pas le malin."
+            : "Rien là-dedans ne devrait te faire peur.";
+        _choiceMenu.Open(site.Data.Name, state.EmptyAt is null ? $"{where}\n{gauge}" : where, () => new List<MenuChoice>
+        {
+            new("DESCENDRE", () =>
+            {
+                _ = ThroughTheDoor(() => EnterDungeon(site));
+                return null;
+            }, _stamina.CanEngage, "On peut remonter à tout moment. Les salles vidées le restent, quelques jours."),
+        }, "banner_choice");
+    }
+
+    // ───────────────────────────── Dedans ─────────────────────────────
+
+    private void EnterDungeon(DungeonSite site)
+    {
+        if (InDen || IsGuest || site.Data.Dwellers.Count == 0 || site.Data.Master is not { } master)
+        {
+            return;
+        }
+
+        DungeonState state = Dungeons.Refill(StateOf(site), PlaySeconds, DayClock.DayLengthSeconds);
+        _dungeonStates[site.Data.Id] = state;
+        GetReadyToDescend();
+        _dungeon = site;
+        // Mêmes occupants à chaque visite, tant que d'autres ne s'y sont pas installés.
+        SeededRandom random = Draw.For(Seed, "dwellers-" + site.Data.Id, state.Times);
+        List<int> crowds = Enumerable.Range(0, site.Data.Rooms).Select(i => Dungeons.Dwellers(i, site.Data.Rooms, site.Data.Crowd, random)).ToList();
+        _den = DenView.Create(DenPlan.Dungeon(Seed, site.Data.Id, site.Data.Style, crowds), Grid.CellToWorld(site.Cell), site.Data.Style);
+        AddChild(_den);
+        int level = site.Data.Level + Dungeons.Hardening(state.Times);
+        for (int i = 0; i < _den.Plan.Rooms.Count; i++)
+        {
+            DenRoom room = _den.Plan.Rooms[i];
+            for (int k = 0; k < room.Guards.Count; k++)
+            {
+                bool boss = room.Lair && k == 0;
+                MonsterResource who = boss ? master : site.Data.Dwellers[random.Next(0, site.Data.Dwellers.Count)];
+                if (state.IsCleared(i))
+                {
+                    continue;
+                }
+
+                WorldMonster dweller = Dweller(who, boss ? level + 2 : level);
+                if (boss)
+                {
+                    dweller.DisplayName = site.Data.MasterName;
+                    dweller.Toughness = MasterToughness;
+                    dweller.Hp = dweller.MaxHp;
+                }
+
+                _guards.Add((dweller, room, room.Guards[k]));
+                TakePost(dweller, room.Guards[k]);
+            }
+        }
+
+        _denCleared = state.EmptyAt is not null;
+        _hoard = _denCleared && !state.Looted ? Dungeons.Hoard(level, state.Times) : 0;
+        SettleBelow(_den);
+        Log.Info(LogCategory, $"Descente dans {site.Data.Id} : {_guards.Count} occupants, niveau {level}, passage {state.Times + 1}.");
+    }
+
+    /// <summary>PV du maître des lieux, comparés à ceux de son espèce au même niveau.</summary>
+    private const float MasterToughness = 1.3f;
+
+    /// <summary>Une créature qui n'existe que dans ce donjon. Née plus forte que lui, elle garde son niveau.</summary>
+    private WorldMonster Dweller(MonsterResource data, int level)
+    {
+        SpawnMonster(data, _heroCell);
+        WorldMonster monster = _monsters[^1];
+        _monsters.Remove(monster);
+        monster.LevelBonus = System.Math.Max(0, level - data.Level);
+        monster.Hp = monster.MaxHp;
+        monster.View.Visible = true;
+        return monster;
+    }
+
+    /// <summary>Un combat du donjon est fini. Une salle vidée est acquise ; une salle entamée se regroupe si l'on remonte.</summary>
+    private void SettleDungeon(CombatSession session, IReadOnlyDictionary<Combatant, WorldMonster> foes)
+    {
+        if (_dungeon is not { } site || _den is not { } den)
+        {
+            return;
+        }
+
+        foreach ((Combatant combatant, WorldMonster monster) in foes)
+        {
+            int at = _guards.FindIndex(g => g.Man == monster);
+            if (at < 0)
+            {
+                continue;
+            }
+
+            if (combatant.IsAlive && !combatant.HasFled)
+            {
+                TakePost(monster, _guards[at].Post);
+                monster.View.Visible = true;
+                continue;
+            }
+
+            DenRoom room = _guards[at].Room;
+            _guards.RemoveAt(at);
+            if (_guards.All(g => g.Room != room))
+            {
+                RoomEmptied(site, den.Plan.Rooms.ToList().IndexOf(room));
+            }
+        }
+
+        if (session.Outcome == CombatOutcome.Fled)
+        {
+            _heroView.SnapTo(den.At(den.Plan.Entrance));
+            CameraRig.SnapTo(_heroView.GlobalPosition);
+        }
+
+        SaveNow();
+    }
+
+    private void RoomEmptied(DungeonSite site, int room)
+    {
+        DungeonState state = StateOf(site).Clear(room, site.Data.Rooms, PlaySeconds);
+        _dungeonStates[site.Data.Id] = state;
+        Log.Info(LogCategory, $"{site.Data.Id} : salle {room + 1}/{site.Data.Rooms} vidée.");
+        if (state.EmptyAt is null)
+        {
+            return;
+        }
+
+        _denCleared = true;
+        _hoard = state.Looted ? 0 : Dungeons.Hoard(site.Data.Level + Dungeons.Hardening(state.Times), state.Times);
+        RememberDeed(DeedKind.ClearedLair, site.Data.Name);
+    }
+
+    /// <summary>Le coffre du fond, et ce que le lieu raconte à qui est allé jusque-là.</summary>
+    private void OpenDungeonChest(DungeonSite site)
+    {
+        DungeonState state = StateOf(site);
+        int copper = _hoard;
+        _hoard = 0;
+        _dungeonStates[site.Data.Id] = state with { Looted = true };
+        _purse.Earn(copper);
+        SeededRandom random = Draw.For(Seed, "chest-" + site.Data.Id, state.Times);
+        var found = new SortedDictionary<string, int>(System.StringComparer.Ordinal);
+        // La première fois, le coffre n'a jamais été ouvert : il est deux fois mieux garni.
+        for (int i = state.Times == 0 ? 2 : 1; i > 0; i--)
+        {
+            foreach ((string id, int count) in Loot.RollTable(_ruinDrops, _inventory, random))
+            {
+                found[id] = found.GetValueOrDefault(id) + count;
+            }
+        }
+
+        Game.Instance.Audio.Play(Sfx.Coins);
+        string loot = string.Join(", ", found.Select(f => $"{ItemName(f.Key)} ×{f.Value}").Append(Coins.Text(copper)));
+        Log.Info(LogCategory, $"Coffre de {site.Data.Id} : {loot}.");
+        _choiceMenu.Open(site.Data.Name, $"{(state.Times == 0 ? site.Data.Story + "\n" : string.Empty)}Dans le coffre : {loot}.", () => System.Array.Empty<MenuChoice>(), "banner_choice");
+        RefreshExplorationHud();
+        SaveNow();
+    }
+}

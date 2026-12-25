@@ -18,6 +18,9 @@ public enum RumorKind
 
     /// <summary>Ce qui s'est passé dernièrement : rien à marquer sur la carte.</summary>
     News,
+
+    /// <summary>L'entrée d'un donjon.</summary>
+    Dungeon,
 }
 
 /// <summary>Une rumeur : toujours vraie au moment où on la raconte.</summary>

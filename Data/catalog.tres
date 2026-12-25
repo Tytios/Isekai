@@ -166,6 +166,10 @@
 [ext_resource type="Resource" path="res://Data/Items/cloth.tres" id="lw_cloth"]
 [ext_resource type="Resource" path="res://Data/Items/ale.tres" id="lw_ale"]
 [ext_resource type="Resource" path="res://Data/Items/tools.tres" id="lw_tools"]
+[ext_resource type="Resource" path="res://Data/Dungeons/vieux_moulin.tres" id="dj_vieux_moulin"]
+[ext_resource type="Resource" path="res://Data/Dungeons/puits_fileuses.tres" id="dj_puits_fileuses"]
+[ext_resource type="Resource" path="res://Data/Dungeons/garnison.tres" id="dj_garnison"]
+[ext_resource type="Resource" path="res://Data/Dungeons/forges.tres" id="dj_forges"]
 [ext_resource type="Resource" path="res://Data/living_world.tres" id="living_world"]
 [ext_resource type="Script" path="res://Scripts/Data/MasterTrialResource.cs" id="trial_script"]
 
@@ -219,3 +223,4 @@ Instructor = SubResource("instructor")
 Monsters = [ExtResource("nm_goblin_raider"), ExtResource("nm_goblin_archer"), ExtResource("nm_goblin_shaman"), ExtResource("nm_iron_fang_wolf"), ExtResource("nm_blade_claw_stalker"), ExtResource("nm_shadow_hound"), ExtResource("nm_hobgoblin"), ExtResource("nm_stone_golem"), ExtResource("nm_rift_jackal"), ExtResource("nm_blue_venom_serpent"), ExtResource("nm_giant_weaver"), ExtResource("nm_werewolf"), ExtResource("nm_fallen_archer"), ExtResource("nm_fallen_knight"), ExtResource("nm_dune_centipede"), ExtResource("nm_frost_elf"), ExtResource("nm_ice_bear"), ExtResource("nm_yeti"), ExtResource("nm_ant_soldier"), ExtResource("nm_high_orc"), ExtResource("nm_three_headed_hound"), ExtResource("nm_naga"), ExtResource("nm_two_headed_ogre"), ExtResource("nm_death_knight"), ExtResource("nm_ant_queen"), ExtResource("nm_lich"), ExtResource("nm_rift_giant"), ExtResource("nm_elder_dragon")]
 Companions = [ExtResource("co_guardian"), ExtResource("co_healer"), ExtResource("co_archer"), ExtResource("co_duelist"), ExtResource("co_novice"), ExtResource("co_cook")]
 Living = ExtResource("living_world")
+Dungeons = [ExtResource("dj_vieux_moulin"), ExtResource("dj_puits_fileuses"), ExtResource("dj_garnison"), ExtResource("dj_forges")]

@@ -28,8 +28,8 @@ public partial class StoryPlayer : Control
     private const float SkipTime = 0.9f;
 
     /// <summary>Temps laissé à chaque case : une base, plus la lecture du texte.</summary>
-    private const float BaseHold = 3.2f;
-    private const float HoldPerCharacter = 0.055f;
+    private const float BaseHold = 2.6f;
+    private const float HoldPerCharacter = 0.05f;
 
     private static readonly Rect2 PageArea = new(0.04f, 0.045f, 0.92f, 0.755f);
 
@@ -52,6 +52,13 @@ public partial class StoryPlayer : Control
     /// <summary>Ce qui suit l'histoire.</summary>
     [Export]
     public GameStateId Next { get; set; } = GameStateId.HeroCreation;
+
+    /// <summary>Temps qu'une case reste à l'écran.</summary>
+    private static float HoldFor(string text) => BaseHold + (HoldPerCharacter * text.Length);
+
+    /// <summary>Durée d'une histoire qu'on laisse avancer seule, en secondes.</summary>
+    public static float DurationOf(StoryResource story)
+        => story.Pages.Sum(p => p.Panels.Sum(c => HoldFor(c.Text))) + ((story.Pages.Count - 1) * (PageFade + 0.15f));
 
     public override void _Ready()
     {
@@ -137,7 +144,7 @@ public partial class StoryPlayer : Control
         }
 
         _text.Modulate = Colors.White with { A = Mathf.Clamp((_time - 0.35f) / 0.7f, 0f, 1f) };
-        if (!_posed && _time > (_rush ? 0.1f : BaseHold + (HoldPerCharacter * _text.Text.Length)))
+        if (!_posed && _time > (_rush ? 0.1f : HoldFor(_text.Text)))
         {
             Forward();
         }

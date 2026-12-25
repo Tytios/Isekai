@@ -139,6 +139,7 @@ public partial class WorldController
 
         choices.AddRange(SpoilChoices(clerk));
         choices.AddRange(ButcherChoices());
+        choices.AddRange(CoreChoices());
         if (_guild.ActiveQuests.Any())
         {
             choices.Add(new MenuChoice("ME DÉSISTER D'UNE QUÊTE", () =>

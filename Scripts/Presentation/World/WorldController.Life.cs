@@ -155,6 +155,8 @@ public partial class WorldController
             BuildRuin(_ruins[i], i);
         }
 
+        PlaceDungeons(avoid);
+
         // Les groupes d'origine qui ont péri ne reviennent pas ; ceux formés depuis par la guilde, si.
         foreach (AdventurerPartyResource party in Parties.Where(p => !_deadParties.Contains(p.Name)))
         {
@@ -264,7 +266,7 @@ public partial class WorldController
     {
         if (RuinModels.Count > 0)
         {
-            Grid.AddProp(RuinModels[index % RuinModels.Count], cell, Vector3.Zero, 60f * (index % 6), Grid.TileScale * 0.75f);
+            Grid.AddProp(RuinModels[index % RuinModels.Count], cell, Vector3.Zero, 60f * (index % 6), Grid.TileScale * 0.75f, footprint: 3.2f, reach: 3f);
         }
 
         for (int i = 0; i < 3 && RuinDebris.Count > 0; i++)

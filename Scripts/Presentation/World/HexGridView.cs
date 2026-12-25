@@ -49,6 +49,12 @@ public partial class HexGridView : Node3D
     private static readonly string[] CaveTiles = { Generated + "hex_cave_a.glb", Generated + "hex_cave_a.glb", Generated + "hex_cave_b.glb" };
 
     // Arbres et rochers low poly générés par Tools/blender/generer_decor.py (même palette que les tuiles).
+    private static readonly string[] PavedTiles = { Generated + "hex_paved_a.glb", Generated + "hex_paved_b.glb" };
+    private static readonly string[] DirtTiles = { Generated + "hex_dirt_a.glb", Generated + "hex_dirt_b.glb" };
+
+    /// <summary>Sous terre, les rochers sont des concrétions.</summary>
+    private static readonly (string Path, float Scale)[] CaveRocks = { ("res://Assets/Models/Generated/arena/stalagmite_a.glb", 1f), ("res://Assets/Models/Generated/arena/stalagmite_b.glb", 1f) };
+
     private const string Flora = "res://Assets/Models/Generated/nature/";
 
     // Variantes de modèle par type de décor, avec leur échelle (les petits rochers sont agrandis
@@ -74,6 +80,16 @@ public partial class HexGridView : Node3D
             (Flora + "rock_b.glb", 5f),
             (Flora + "rock_c.glb", 5f),
             (Flora + "rock_d.glb", 5f),
+        },
+        [HexFeature.Wall] = new[]
+        {
+            ("res://Assets/Models/Generated/arena/wall_a.glb", 1f),
+            ("res://Assets/Models/Generated/arena/wall_b.glb", 1f),
+            ("res://Assets/Models/Generated/arena/wall_c.glb", 1f),
+        },
+        [HexFeature.Crate] = new[]
+        {
+            ("res://Assets/Models/Generated/arena/crates.glb", 1f),
         },
         [HexFeature.Hill] = new[]
         {
@@ -112,6 +128,9 @@ public partial class HexGridView : Node3D
 
     /// <summary>Combat sous terre : sol de pierre. À régler avant <see cref="Build"/>.</summary>
     public bool Cave { get; set; }
+
+    /// <summary>Les chemins sont dallés (ruines, salles bâties) plutôt que de terre battue. À régler avant <see cref="Build"/>.</summary>
+    public bool Paved { get; set; }
 
     /// <summary>Disposition utilisée pour convertir cases et positions.</summary>
     public HexLayout Layout => _layout;
@@ -173,6 +192,31 @@ public partial class HexGridView : Node3D
 
     /// <summary>Le même point, posé sur le sol.</summary>
     public Vector3 OnGround(Vector3 world) => new(world.X, GroundHeight(world), world.Z);
+
+    /// <summary>
+    /// Le meilleur endroit, près de ce point, où poser un objet : au sec, à plat, sans bord qui flotte
+    /// (<see cref="TerrainRelief.FindFooting"/>). Tout ce qu'on dépose dans le monde passe par ici.
+    /// </summary>
+    /// <param name="world">Où l'on voudrait le poser.</param>
+    /// <param name="footprint">Rayon de l'objet au sol, en mètres.</param>
+    /// <param name="reach">Jusqu'où on peut le décaler.</param>
+    public Vector3 SetDown(Vector3 world, float footprint, float reach)
+    {
+        if (Terrain is null)
+        {
+            return OnGround(world);
+        }
+
+        Footing spot = FootingAt(world, footprint, reach);
+        return ToGlobal(new Vector3(spot.Point.X, spot.Height, spot.Point.Y));
+    }
+
+    public Footing FootingAt(Vector3 world, float footprint, float reach)
+    {
+        Vector3 local = ToLocal(world);
+        var at = new System.Numerics.Vector2(local.X, local.Z);
+        return Terrain?.Relief.FindFooting(at, footprint, reach) ?? new Footing(at, TopY, 0f, true);
+    }
 
     /// <summary>Point du sol sous la souris, relief compris (<c>null</c> si on vise le ciel).</summary>
     public Vector3? PickGround(Camera3D camera, Vector2 screenPosition)
@@ -295,11 +339,12 @@ public partial class HexGridView : Node3D
             }
 
             // Rotation par pas de 60° : le motif hexagonal reste aligné, mais le décor varie.
-            string[] ground = Cave ? CaveTiles : GrassTiles;
+            string[] ground = content.Terrain == HexTerrain.Path ? (Paved ? PavedTiles : DirtTiles) : Cave ? CaveTiles : GrassTiles;
             Place(ground[(hash >> 16) % (uint)ground.Length], center, 60f * rotation, Vector3.One);
 
             if (FeatureModels.TryGetValue(content.Feature, out (string Path, float Scale)[]? variants))
             {
+                variants = Cave && content.Feature == HexFeature.Rock ? CaveRocks : variants;
                 (string path, float scale) = variants[(int)(hash % (uint)variants.Length)];
                 Place(path, center, 60f * rotation, Vector3.One * scale);
             }
@@ -340,7 +385,9 @@ public partial class HexGridView : Node3D
     /// <param name="offset">Décalage depuis le centre de la case (unités locales).</param>
     /// <param name="yawDegrees">Rotation autour de l'axe vertical.</param>
     /// <param name="scale">Échelle uniforme.</param>
-    public void AddProp(PackedScene scene, HexCoord cell, Vector3 offset, float yawDegrees, float scale)
+    /// <param name="footprint">Rayon au sol, en mètres.</param>
+    /// <param name="reach">Jusqu'où le décaler pour trouver du plat.</param>
+    public void AddProp(PackedScene scene, HexCoord cell, Vector3 offset, float yawDegrees, float scale, float footprint = 1f, float reach = 1.5f)
     {
         if (scene.Instantiate() is not Node3D prop)
         {
@@ -350,8 +397,9 @@ public partial class HexGridView : Node3D
         prop.Position = CellToLocal(cell) + offset;
         if (Terrain is not null)
         {
-            // Posé sur le relief, un peu enfoncé pour que les fondations ne flottent pas sur une pente.
-            prop.Position = prop.Position with { Y = Terrain.HeightAt(new System.Numerics.Vector2(prop.Position.X, prop.Position.Z)) - 0.08f };
+            // Posé à plat et au sec, un peu enfoncé pour que les fondations ne flottent pas.
+            Footing spot = Terrain.Relief.FindFooting(new System.Numerics.Vector2(prop.Position.X, prop.Position.Z), footprint, reach);
+            prop.Position = new Vector3(spot.Point.X, spot.Height - 0.08f, spot.Point.Y);
         }
 
         prop.RotationDegrees = new Vector3(0f, yawDegrees, 0f);

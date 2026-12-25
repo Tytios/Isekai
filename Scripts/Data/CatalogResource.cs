@@ -29,6 +29,10 @@ public partial class CatalogResource : Resource
     [Export]
     public LivingWorldResource? Living { get; set; }
 
+    /// <summary>Les donjons, du plus proche au plus lointain.</summary>
+    [Export]
+    public Godot.Collections.Array<DungeonResource> Dungeons { get; set; } = new();
+
     /// <summary>Gestes vus à la première personne (forge, pansement).</summary>
     [Export]
     public GesturesResource? Gestures { get; set; }

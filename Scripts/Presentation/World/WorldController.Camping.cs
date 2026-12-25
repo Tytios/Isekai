@@ -102,7 +102,11 @@ public partial class WorldController
         return _heroCell.Neighbors()
             .Where(c => _map.IsWalkable(c) && c != _camp && !InVillage(c) && !_ruins.Contains(c) && PartyAt(c) is null)
             .Where(c => _monsters.All(m => m.Cell.DistanceTo(c) > 1))
-            .OrderBy(c => c.Q).ThenBy(c => c.R)
+            // Un feu, une tente : il leur faut du plat, pas une berge.
+            .Select(c => (Cell: c, Ground: Grid.FootingAt(Grid.CellToWorld(c), CampObstacleRadius, 0f)))
+            .Where(c => c.Ground.IsDry)
+            .OrderBy(c => c.Ground.Drop).ThenBy(c => c.Cell.Q).ThenBy(c => c.Cell.R)
+            .Select(c => c.Cell)
             .Cast<HexCoord?>()
             .FirstOrDefault();
     }
@@ -111,7 +115,7 @@ public partial class WorldController
     private void MoveCamp(HexCoord cell)
     {
         _camp = cell;
-        _campfire.GlobalPosition = Grid.CellToWorld(cell);
+        _campfire.GlobalPosition = Grid.SetDown(Grid.CellToWorld(cell), 1.6f, 0f);
         RebuildChunkOf(cell);
         Log.Info(LogCategory, $"Campement établi en {cell}.");
         RefreshFog();
