@@ -11,6 +11,7 @@ using Isekai.Simulation.Combat;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Town;
+using Isekai.Simulation.Living;
 using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
@@ -599,12 +600,12 @@ public partial class WorldController
 
         Vector3 near = _heroView.GlobalPosition;
         string name = fight.Party.Data.Name;
-        int mood = MoodOf(fight.Party);
+        int mood = _partyMoods.GetValueOrDefault(name);
         Probe(fight.StartsAt - _time is > 40 and <= PartyStandby + 0.001, "le groupe n'attend pas assez longtemps");
         Probe(AccessTo(fight, near) == FightAccess.Open && JoinOffer(near) is not null, "on ne peut pas rejoindre un combat ouvert");
         Vector3 far = near + new Vector3(60f, 0f, 0f);
         Probe(AccessTo(fight, far) == FightAccess.TooFar && JoinOffer(far) is null, "on rejoint un combat de trop loin");
-        _partyMoods[name] = FightDoor.GrudgeMood;
+        _partyMoods[name] = -PartyHelp.MoodLimit;
         Probe(AccessTo(fight, near) == FightAccess.Refused && JoinOffer(near) is null, "un groupe fâché accepte le héros");
         _partyMoods[name] = mood;
         _stamina.Tire(_stamina.Max);
@@ -646,8 +647,43 @@ public partial class WorldController
 
         Probe(_combat is null, "le combat rejoint ne se termine pas");
         Probe((_living?.Companies.All.FirstOrDefault(c => c.Name == name)?.Reputation ?? 0) > bond, "aider un groupe ne rapproche pas de lui");
+        ProbeBonds(name);
         _probeByHand = false;
         _engageAllowedAt = 0;
+    }
+
+    /// <summary>Le lien avec une compagnie : il se dégrade, change ce qu'elle accepte, et se lit dans le carnet.</summary>
+    private void ProbeBonds(string name)
+    {
+        if (_living?.Companies is not { } companies || _parties.FirstOrDefault(p => p.Data.Name == name) is not { } party)
+        {
+            Probe(false, "la compagnie aidée n'existe plus");
+            return;
+        }
+
+        Probe(companies.All.First(c => c.Name == name) is { Memories.Count: > 0 } state && state.Memories[^1].Kind == CompanyDeed.CameToHelp && state.Memories[^1].Day == Today, "la compagnie ne se souvient pas de l'aide reçue");
+        Probe(ReadCompanies().All(e => e.State.Bond != Affiliation.Neutral), "le carnet montre une compagnie neutre");
+        int full = EscortPrice(party);
+        for (int i = 0; i < 6; i++)
+        {
+            companies.Live(name, CompanyDeed.CameToHelp, Today);
+        }
+
+        Probe(ReadCompanies().Any(e => e.State.Name == name) && EscortPrice(party) <= full && EscortPrice(party) == party.Members.Count * EscortPricePerMember / 2, "une compagnie alliée ne fait pas de prix");
+        int trust = MoodOf(party);
+        RememberFight(new[] { party }, System.Array.Empty<(WorldParty, string)>(), CombatOutcome.Fled, "Essai");
+        Probe(MoodOf(party) == trust, "fuir son propre combat fâche les autres");
+        while (BondWith(name) != Affiliation.Rival)
+        {
+            _helped = party;
+            RememberFight(new[] { party }, System.Array.Empty<(WorldParty, string)>(), CombatOutcome.Fled, "Essai");
+        }
+
+        int purse = _purse.Copper;
+        Probe(MoodOf(party) < trust && HireParty(name) is null && _purse.Copper == purse && HireableParties().All(p => p.Name != name), "une compagnie fâchée voyage encore avec le héros");
+        OpenJournal(companies: true);
+        Probe(_journalMenu.IsOpen, "la page des rencontres ne s'ouvre pas");
+        _journalMenu.Close();
     }
 
     /// <summary>Après une défaite, chaque lieu de retour rend la main au joueur, vivant.</summary>

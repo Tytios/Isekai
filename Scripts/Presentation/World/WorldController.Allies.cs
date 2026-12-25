@@ -7,6 +7,7 @@ using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Living;
 using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
@@ -94,7 +95,7 @@ public partial class WorldController
     /// <summary>Après le combat : blessures, morts, et retour des alliés sur leur dalle.</summary>
     private void ReturnAllies(List<(Combatant Combatant, WorldParty Party, PartyMember Member)> allies, CombatSession session)
     {
-        var grieving = new HashSet<WorldParty>();
+        var dead = new List<(WorldParty Party, string Name)>();
         foreach ((Combatant combatant, WorldParty party, PartyMember member) in allies)
         {
             // Le héros de l'invité : on lui raconte le combat (il se réveille au village s'il est tombé).
@@ -116,7 +117,7 @@ public partial class WorldController
             if (!combatant.IsAlive)
             {
                 party.Members.Remove(member);
-                grieving.Add(party);
+                dead.Add((party, member.Data.Name));
                 member.View.QueueFree();
                 Log.Info(LogCategory, $"{member.Data.Name} est tombé aux côtés du héros.");
                 continue;
@@ -128,7 +129,7 @@ public partial class WorldController
             member.View.PlayIdle();
         }
 
-        RememberFight(allies.Select(a => a.Party).Distinct().ToList(), grieving, session.Outcome == CombatOutcome.Victory);
+        RememberFight(allies.Select(a => a.Party).Distinct().ToList(), dead, session.Outcome, session.Combatants.Where(c => c.Team == Team.Monsters).MaxBy(c => c.Level)?.Name ?? string.Empty);
         foreach (WorldParty party in allies.Select(a => a.Party).Distinct())
         {
             // Un groupe rencontré sous terre y reste, tant que le héros n'est pas remonté.
@@ -168,15 +169,18 @@ public partial class WorldController
     /// <summary>Groupes qu'on peut engager à la guilde : nom, membres, prix, escorte en cours.</summary>
     private IReadOnlyList<(string Name, string Members, int Price, bool Escorting)> HireableParties()
         => _parties
-            .Where(p => p.Members.Count > 0 && p.RemotePeer is null)
-            .Select(p => (p.Data.Name, string.Join(", ", p.Members.Select(m => $"{m.Data.Name} (niv. {m.Data.Level})")), p.Members.Count * EscortPricePerMember, Escorts(p)))
+            .Where(p => p.Members.Count > 0 && p.RemotePeer is null && BondWith(p.Data.Name) != Affiliation.Rival)
+            .Select(p => (p.Data.Name, string.Join(", ", p.Members.Select(m => $"{m.Data.Name} (niv. {m.Data.Level})")), EscortPrice(p), Escorts(p)))
             .ToList();
+
+    /// <summary>Prix d'un voyage ensemble : des alliés ne demandent que leurs frais.</summary>
+    private int EscortPrice(WorldParty party) => party.Members.Count * EscortPricePerMember / (BondWith(party.Data.Name) == Affiliation.Allied ? 2 : 1);
 
     /// <summary>Engage un groupe : il rejoint le héros et l'escorte pendant <see cref="EscortDuration"/> s.</summary>
     private string? HireParty(string partyName)
     {
         WorldParty? party = _parties.FirstOrDefault(p => p.Data.Name == partyName && p.Members.Count > 0);
-        if (party is null || Escorts(party) || !_purse.TrySpend(party.Members.Count * EscortPricePerMember))
+        if (party is null || Escorts(party) || BondWith(partyName) == Affiliation.Rival || !_purse.TrySpend(EscortPrice(party)))
         {
             return null;
         }

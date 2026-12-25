@@ -705,7 +705,7 @@ public partial class WorldController
                 }
                 else if (state == "refused")
                 {
-                    _partyMoods[fight.Party.Data.Name] = FightDoor.GrudgeMood;
+                    _partyMoods[fight.Party.Data.Name] = -PartyHelp.MoodLimit;
                 }
                 else if (state == "engaged")
                 {

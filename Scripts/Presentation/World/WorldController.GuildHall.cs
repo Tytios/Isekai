@@ -523,10 +523,12 @@ public partial class WorldController
     }
 
     /// <summary>Le carnet (touche J) : les papiers qu'on a sur soi.</summary>
-    private void OpenJournal()
+    private void OpenJournal() => OpenJournal(companies: false);
+
+    private void OpenJournal(bool companies)
     {
         StopWalking();
-        _journalMenu.Open(Hall?.Board.Press, ReadJournal);
+        _journalMenu.Open(Hall?.Board.Press, ReadJournal, () => (ReadCompanies(), Today), companies);
     }
 
     private IReadOnlyList<JournalEntry> ReadJournal()

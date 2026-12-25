@@ -17,10 +17,13 @@ namespace Isekai.Simulation.Living;
 /// <param name="Reputation">Ce que le héros a gagné à leurs côtés (il peut être négatif).</param>
 public sealed record CompanyState(string Id, string Name, AdventurerRank Rank, int Experience, int Size, bool Alive, int Reputation = 0)
 {
+    /// <summary>Ce que le héros et elle ont vécu, du plus ancien au plus récent.</summary>
+    public IReadOnlyList<CompanyMemory> Memories { get; init; } = Array.Empty<CompanyMemory>();
+
     /// <summary>Affiliation qui découle de la réputation : une compagnie qu'on a aidée n'est plus une inconnue.</summary>
     public Affiliation Bond => Reputation switch
     {
-        >= 30 => Affiliation.Allied,
+        >= Companies.AlliedFrom => Affiliation.Allied,
         >= 10 => Affiliation.Known,
         <= -10 => Affiliation.Rival,
         _ => Affiliation.Neutral,
@@ -39,9 +42,40 @@ public enum Affiliation
     /// <summary>Ils comptent sur nous ; ils nous appellent en premier.</summary>
     Allied,
 
-    /// <summary>On les a laissés tomber, ou on leur a pris une annonce.</summary>
+    /// <summary>On les a abandonnés, ou trop des leurs sont morts à nos côtés.</summary>
     Rival,
 }
+
+/// <summary>Ce qui rapproche ou éloigne une compagnie du héros.</summary>
+public enum CompanyDeed
+{
+    /// <summary>Ils sont venus dans le combat du héros, et ils ont gagné.</summary>
+    FoughtTogether,
+
+    /// <summary>Le héros est entré dans le leur, et ils ont gagné.</summary>
+    CameToHelp,
+
+    /// <summary>Le héros a pansé leurs blessés.</summary>
+    Tended,
+
+    /// <summary>L'un des leurs est mort à ses côtés.</summary>
+    LostOne,
+
+    /// <summary>Le héros est entré dans leur combat, puis il s'est enfui.</summary>
+    Abandoned,
+
+    /// <summary>Ils ont gagné un rang.</summary>
+    Promoted,
+
+    /// <summary>Ils sont tombés.</summary>
+    Fell,
+}
+
+/// <summary>Un souvenir partagé.</summary>
+/// <param name="Day">Jour du monde.</param>
+/// <param name="Kind">Ce qui s'est passé.</param>
+/// <param name="Subject">Contre qui, qui est tombé, ou quel rang (vide si cela ne se dit pas).</param>
+public sealed record CompanyMemory(int Day, CompanyDeed Kind, string Subject);
 
 /// <summary>Ce qu'une compagnie a fait d'une annonce qu'elle a prise.</summary>
 /// <param name="Declined">Elle a jugé le risque trop grand et n'est pas partie.</param>
@@ -70,6 +104,12 @@ public sealed class Companies
         AdventurerRank.E, AdventurerRank.D, AdventurerRank.D, AdventurerRank.C, AdventurerRank.B,
     };
 
+    /// <summary>Souvenirs gardés par compagnie : au-delà, le plus ancien s'efface.</summary>
+    public const int MaxMemories = 5;
+
+    /// <summary>Réputation à partir de laquelle une compagnie devient une alliée.</summary>
+    public const int AlliedFrom = 30;
+
     private readonly List<CompanyState> _all;
 
     public Companies(IEnumerable<CompanyState>? saved = null)
@@ -78,6 +118,18 @@ public sealed class Companies
     }
 
     public IReadOnlyList<CompanyState> All => _all;
+
+    /// <summary>
+    /// Celles qui comptent pour le héros, les plus proches d'abord, les disparues à la fin. Les neutres n'y sont pas :
+    /// le joueur n'a pas à lire la liste de tout le monde.
+    /// </summary>
+    public IReadOnlyList<CompanyState> Bonded
+        => _all.Where(c => c.Bond != Affiliation.Neutral).OrderByDescending(c => c.Alive).ThenByDescending(c => c.Reputation).ThenBy(c => c.Name, StringComparer.Ordinal).ToList();
+
+    /// <summary>Ce que le héros a gagné, ou perdu, auprès de cette compagnie.</summary>
+    public int ReputationOf(string name) => _all.LastOrDefault(c => c.Name == name)?.Reputation ?? 0;
+
+    public Affiliation BondWith(string name) => _all.LastOrDefault(c => c.Name == name)?.Bond ?? Affiliation.Neutral;
 
     /// <summary>Points d'expérience pour passer au rang suivant : chaque rang est nettement plus long que le précédent.</summary>
     public static int Threshold(AdventurerRank rank) => 12 * (1 << (int)rank);
@@ -105,8 +157,8 @@ public sealed class Companies
             }
         }
 
-        // On oublie les morts, sauf ceux que le héros a connus.
-        _all.RemoveAll(c => !c.Alive && c.Reputation == 0);
+        // On oublie les morts, sauf ceux qui comptaient pour le héros.
+        _all.RemoveAll(c => !c.Alive && c.Bond == Affiliation.Neutral);
         if (_all.Count(c => c.Alive) < Wanted && random.Next(0, 100) < 12)
         {
             Enlist(AdventurerRank.F, random);
@@ -132,23 +184,48 @@ public sealed class Companies
         }
     }
 
-    /// <summary>
-    /// Le héros a gagné un combat à côté de cette compagnie : sa réputation monte, davantage s'il est venu dans le leur
-    /// (<paramref name="cameToHelp"/>).
-    /// </summary>
-    public void Befriend(string name, bool cameToHelp)
-        => Change(name, c => c with { Reputation = Math.Min(100, c.Reputation + (cameToHelp ? 8 : 4)) });
+    /// <summary>Points de réputation de chaque chose vécue. Abandonner les gens coûte plus que les aider ne rapporte.</summary>
+    public static int Weight(CompanyDeed deed) => deed switch
+    {
+        CompanyDeed.CameToHelp => 8,
+        CompanyDeed.FoughtTogether => 4,
+        CompanyDeed.Tended => 3,
+        CompanyDeed.LostOne => -6,
+        CompanyDeed.Abandoned => -12,
+        _ => 0,
+    };
+
+    /// <summary>Le héros et cette compagnie ont vécu quelque chose : la réputation bouge, et on s'en souvient.</summary>
+    /// <param name="name">La compagnie.</param>
+    /// <param name="deed">Ce qui s'est passé.</param>
+    /// <param name="day">Jour du monde.</param>
+    /// <param name="subject">Contre qui, ou qui est tombé.</param>
+    public void Live(string name, CompanyDeed deed, int day, string subject = "")
+        => Change(name, c => Remember(c with { Reputation = Math.Clamp(c.Reputation + Weight(deed), -100, 100) }, new CompanyMemory(day, deed, subject)));
 
     /// <summary>Le groupe visible a péri sur la carte : sa compagnie tombe aussi.</summary>
-    public void Perish(string name) => Change(name, c => c with { Alive = false });
+    public void Perish(string name, int day) => Change(name, c => Fall(c, day));
+
+    /// <summary>Membres encore debout du groupe visible : sa compagnie suit.</summary>
+    public void Count(string name, int size) => Change(name, c => c with { Size = Math.Max(1, size) });
 
     /// <summary>Le groupe visible a gagné un vrai combat sur la carte. Renvoie son nouveau rang, s'il en gagne un.</summary>
-    public AdventurerRank? Triumph(string name, int foes)
+    public AdventurerRank? Triumph(string name, int foes, int day)
     {
         AdventurerRank? promoted = null;
-        Change(name, c => Learn(c, foes, out promoted));
+        Change(name, c => Learn(c, foes, day, out promoted));
         return promoted;
     }
+
+    private static CompanyState Remember(CompanyState company, CompanyMemory memory)
+        => company with { Memories = company.Memories.Append(memory).TakeLast(MaxMemories).ToList() };
+
+    /// <summary>Ce qu'une compagnie vit sans le héros ne l'intéresse que s'ils ont déjà partagé quelque chose.</summary>
+    private static CompanyState Hear(CompanyState company, CompanyMemory memory)
+        => company.Memories.Count > 0 ? Remember(company, memory) : company;
+
+    private static CompanyState Fall(CompanyState company, int day)
+        => Hear(company with { Alive = false }, new CompanyMemory(day, CompanyDeed.Fell, string.Empty));
 
     private void Change(string name, Func<CompanyState, CompanyState> change)
     {
@@ -159,11 +236,13 @@ public sealed class Companies
         }
     }
 
-    private static CompanyState Learn(CompanyState company, int foes, out AdventurerRank? promoted)
+    private static CompanyState Learn(CompanyState company, int foes, int day, out AdventurerRank? promoted)
     {
         int experience = company.Experience + 2 + foes;
         promoted = company.Rank < AdventurerRank.S && experience >= Threshold(company.Rank) ? company.Rank + 1 : null;
-        return company with { Experience = promoted is null ? experience : 0, Rank = promoted ?? company.Rank };
+        return promoted is { } rank
+            ? Hear(company with { Experience = 0, Rank = rank }, new CompanyMemory(day, CompanyDeed.Promoted, rank.ToString()))
+            : company with { Experience = experience };
     }
 
     /// <summary>
@@ -190,7 +269,7 @@ public sealed class Companies
     /// Une compagnie affronte une annonce. Elle regarde d'abord ses chances : si elle refuse, rien ne change. Sinon
     /// elle se bat, puis gagne de l'expérience, monte de rang, ou perd des membres, voire toute la compagnie.
     /// </summary>
-    public Engagement Engage(CompanyState company, IReadOnlyList<CrewBattle.Fighter> foes, IRandom random)
+    public Engagement Engage(CompanyState company, IReadOnlyList<CrewBattle.Fighter> foes, IRandom random, int day)
     {
         IReadOnlyList<CrewBattle.Fighter> crew = CrewBattle.CrewOf(company.Rank, company.Size, random);
         int odds = CrewBattle.Odds(crew, foes, random);
@@ -202,8 +281,8 @@ public sealed class Companies
         CrewBattle.Outcome fight = CrewBattle.Fight(crew, foes, random);
         AdventurerRank? promoted = null;
         Change(company.Name, c => fight.Won
-            ? Learn(c, foes.Count, out promoted) with { Size = Math.Max(1, fight.Survivors) }
-            : c with { Size = Math.Max(1, fight.Survivors), Alive = fight.Survivors > 0 });
+            ? Learn(c, foes.Count, day, out promoted) with { Size = Math.Max(1, fight.Survivors) }
+            : fight.Survivors > 0 ? c with { Size = fight.Survivors } : Fall(c, day));
         return new Engagement(Declined: false, fight.Won, Died: fight.Survivors == 0, promoted, odds);
     }
 }

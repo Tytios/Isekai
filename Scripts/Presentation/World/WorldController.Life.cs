@@ -550,7 +550,7 @@ public partial class WorldController
                 return;
             }
 
-            if (pack.All(m => !_monsters.Contains(m)) && _living?.Companies.Triumph(party.Data.Name, pack.Count) is { } rank)
+            if (pack.All(m => !_monsters.Contains(m)) && _living?.Companies.Triumph(party.Data.Name, pack.Count, Today) is { } rank)
             {
                 _rumors.Spread($"{party.Data.Name} ont gagné le rang {rank}. On les a vus passer, ils marchaient moins courbés.");
             }

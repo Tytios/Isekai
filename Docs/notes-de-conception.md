@@ -769,6 +769,14 @@ Fiches dans `Data/Encounters/` (l'auteur peut en ajouter sans code), règles dan
 - La ville s'aperçoit au-dessus de la brume avant ses portes, et ses abords sont déboisés pour qu'on voie la muraille. Les colporteurs n'y vont pas.
 - Données : `Data/Villages/capital.tres`, `Data/Villagers/Capital/`, `Data/Perils/` ; tracé des rues dans `VillagePlan`, modèles et scène par `Tools/blender/generer_capitale.py` et `batir_capitale.py`.
 
+### 11.10 Compagnies qui comptent (25/12/2026, demandé par l'auteur, réalisé)
+
+- Le carnet (J) a deux pages : **Quêtes** et **Rencontres**. La seconde ne montre que les compagnies dont le lien n'est plus neutre : alliées, amies, fâchées, et celles de ces compagnies qui sont tombées. Chacune a son blason, tiré de son nom.
+- **Ce qui rapproche** : rejoindre leur combat et gagner (+8), gagner avec leur aide (+4), panser leurs blessés (+3). **Ce qui éloigne** : un des leurs qui meurt à nos côtés (−6), fuir un combat qu'on avait rejoint (−12). Fuir son propre combat ne fâche personne.
+- Amis à 10, alliés à 30, fâchés à −10. Le lien reste, alors que l'humeur du moment s'efface en quelques jours ; les deux s'additionnent quand une compagnie décide d'aider ou d'ouvrir son combat.
+- **Effets** : des alliés aident plus souvent et voyagent à moitié prix ; des gens fâchés aident à contrecœur et refusent de voyager.
+- Chaque compagnie garde cinq souvenirs partagés. Règles dans `Companies`, page dans `CompaniesPage`.
+
 ## 12. Multijoueur et monde persistant
 
 **24/12/2026, décision de l'auteur** : « À DEUX » est grisé dans l'accueil, il reviendra. Tout nouveau système se code prêt pour le réseau (hasard à graine, état sauvegardé, règles dans la simulation).

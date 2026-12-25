@@ -18,13 +18,19 @@ public sealed record JournalEntry(string Id, PaperText Paper, int Done, int Coun
 
 /// <summary>
 /// Carnet de quêtes (touche J) : les papiers arrachés au tableau, glissés entre les pages, avec leurs
-/// taches et leurs annotations. L'avancée se compte en bâtons, comme on le ferait à la main.
+/// taches et leurs annotations. L'avancée se compte en bâtons, comme on le ferait à la main. La seconde page
+/// (<see cref="CompaniesPage"/>) garde les compagnies qui comptent pour le héros.
 /// </summary>
 public partial class JournalMenu : CanvasLayer
 {
-    private static readonly Vector2 PaperSize = new(330f, 474f);
+    private static readonly Vector2 PaperSize = new(306f, 440f);
 
     private HBoxContainer _papers = null!;
+    private CompaniesPage _companies = null!;
+    private Button _questsTab = null!;
+    private Button _companiesTab = null!;
+    private Func<(IReadOnlyList<CompanyEntry> Entries, int Today)> _meet = () => (Array.Empty<CompanyEntry>(), 0);
+    private bool _onCompanies;
     private Label _facts = null!;
     private Func<IReadOnlyList<JournalEntry>> _read = () => Array.Empty<JournalEntry>();
     private PaperPress? _press;
@@ -48,17 +54,38 @@ public partial class JournalMenu : CanvasLayer
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 8);
         window.AddChild(box);
-        box.AddChild(new MenuBanner("banner_village", "CARNET DE QUÊTES", 84f, 0.6f));
+        box.AddChild(new MenuBanner("banner_village", "CARNET", 84f, 0.6f));
+        var tabs = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        tabs.AddThemeConstantOverride("separation", 12);
+        box.AddChild(tabs);
+        var group = new ButtonGroup();
+        _questsTab = Tab("QUÊTES", false);
+        _companiesTab = Tab("RENCONTRES", true);
         _facts = new Label { ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center };
         box.AddChild(_facts);
         _papers = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         _papers.AddThemeConstantOverride("separation", 46);
         box.AddChild(_papers);
+        _companies = new CompaniesPage { Visible = false };
+        box.AddChild(_companies);
         var close = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         close.Pressed += Close;
         box.AddChild(close);
         WindowDressing.Dress(window);
         AddChild(new MenuFocus(window));
+
+        Button Tab(string text, bool companies)
+        {
+            var tab = new Button { Text = text, ToggleMode = true, ButtonGroup = group, CustomMinimumSize = new Vector2(220, 0) };
+            tab.Pressed += () =>
+            {
+                Game.Instance.Audio.Play(Sfx.Page);
+                _onCompanies = companies;
+                Build();
+            };
+            tabs.AddChild(tab);
+            return tab;
+        }
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -72,16 +99,20 @@ public partial class JournalMenu : CanvasLayer
 
     /// <param name="press">Presse qui écrit les papiers (celle du tableau : mêmes écritures, mêmes images).</param>
     /// <param name="read">Quêtes en cours.</param>
-    public void Open(PaperPress? press, Func<IReadOnlyList<JournalEntry>> read)
+    /// <param name="meet">Compagnies qui comptent, et le jour d'aujourd'hui.</param>
+    /// <param name="companies">S'ouvre sur la page des rencontres.</param>
+    public void Open(PaperPress? press, Func<IReadOnlyList<JournalEntry>> read, Func<(IReadOnlyList<CompanyEntry> Entries, int Today)> meet, bool companies = false)
     {
         _press = press;
         _read = read;
+        _meet = meet;
+        _onCompanies = companies;
         Build();
         Visible = true;
         Game.Instance.Audio.Play(Sfx.PaperTouch, 6f);
     }
 
-    private void Close()
+    public void Close()
     {
         if (Visible)
         {
@@ -95,17 +126,33 @@ public partial class JournalMenu : CanvasLayer
     private void Build()
     {
         ItemText.Clear(_papers);
+        (_onCompanies ? _companiesTab : _questsTab).SetPressedNoSignal(true);
+        (_onCompanies ? _questsTab : _companiesTab).SetPressedNoSignal(false);
+        (IReadOnlyList<CompanyEntry> met, int today) = _onCompanies ? _meet() : (Array.Empty<CompanyEntry>(), 0);
+        _companies.Visible = met.Count > 0;
+        _papers.Visible = met.Count == 0;
+        if (_onCompanies)
+        {
+            _facts.Text = met.Count > 0 ? "Ceux qui se souviennent de toi, en bien ou en mal. Les autres ne sont que des noms croisés." : string.Empty;
+            if (met.Count > 0)
+            {
+                _companies.Show(met, today);
+            }
+            else
+            {
+                Blank("Personne encore.\nBats-toi aux côtés d'une compagnie, ou panse ses blessés : elle finira par avoir une page ici.");
+            }
+
+            return;
+        }
+
         IReadOnlyList<JournalEntry> entries = _read();
         _facts.Text = entries.Count > 0
             ? "Les papiers arrachés au tableau. Au comptoir de la guilde, on les fait valider, on les rend, ou on s'en désiste."
             : string.Empty;
         if (entries.Count == 0)
         {
-            Label empty = ItemText.Muted("Rien entre ces pages, sinon des miettes.\nLe tableau du hall de la guilde ne demande qu'à être dégarni.", 640f);
-            empty.HorizontalAlignment = HorizontalAlignment.Center;
-            empty.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-            empty.AddThemeFontSizeOverride("font_size", 24);
-            _papers.AddChild(empty);
+            Blank("Rien entre ces pages, sinon des miettes.\nLe tableau du hall de la guilde ne demande qu'à être dégarni.");
             return;
         }
 
@@ -113,6 +160,15 @@ public partial class JournalMenu : CanvasLayer
         {
             _papers.AddChild(MakeColumn(entry));
         }
+    }
+
+    private void Blank(string text)
+    {
+        Label empty = ItemText.Muted(text, 640f);
+        empty.HorizontalAlignment = HorizontalAlignment.Center;
+        empty.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        empty.AddThemeFontSizeOverride("font_size", 24);
+        _papers.AddChild(empty);
     }
 
     private VBoxContainer MakeColumn(JournalEntry entry)

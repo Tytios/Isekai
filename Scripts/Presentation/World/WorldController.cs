@@ -901,10 +901,20 @@ public partial class WorldController : Node3D
             GetTree().CreateTimer(1.2).Timeout += DemoCounter;
         }
 
-        // « --journal[=empty] » : ouvre le carnet, avec trois quêtes prises au tableau (captures d'écran).
+        // « --journal[=empty|met] » : ouvre le carnet, avec trois quêtes prises au tableau, vide, ou à la page des rencontres (captures d'écran).
         if (args.Any(a => a.StartsWith("--journal", System.StringComparison.Ordinal)))
         {
-            Callable.From(() => DemoJournal(args.Contains("--journal=empty"))).CallDeferred();
+            Callable.From(() =>
+            {
+                if (args.Contains("--journal=met"))
+                {
+                    DemoCompanies();
+                    OpenJournal(companies: true);
+                    return;
+                }
+
+                DemoJournal(args.Contains("--journal=empty"));
+            }).CallDeferred();
         }
 
         // « --fall » : ouvre le choix du retour après une défaite (captures d'écran).

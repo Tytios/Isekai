@@ -8,6 +8,7 @@ using Isekai.Presentation.UI;
 using Isekai.Simulation.AI;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
+using Isekai.Simulation.Living;
 using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
@@ -278,16 +279,17 @@ public partial class WorldController
         string members = string.Join(", ", party.Members.Select(m => $"{m.Data.Name} (niv. {m.Data.Level})"));
         _choiceMenu.Open(party.Data.Name, $"{members}\nDes gens {PartyHelp.Describe(party.Data.Temper)} : {PartyHelp.DescribeMood(MoodOf(party))}.\n{Greeting(party)}", () =>
         {
-            int price = party.Members.Count * EscortPricePerMember;
+            int price = EscortPrice(party);
+            bool cross = BondWith(party.Data.Name) == Affiliation.Rival;
             bool escorting = Escorts(party);
             var choices = new List<MenuChoice>
             {
                 new MenuChoice("DEMANDER DES NOUVELLES", () => PartyNews(party)),
                 new MenuChoice(
-                    escorting ? "ILS VOYAGENT DÉJÀ AVEC TOI" : $"VOYAGER ENSEMBLE  ·  {Coins.Text(price).ToUpperInvariant()}",
+                    escorting ? "ILS VOYAGENT DÉJÀ AVEC TOI" : cross ? "ILS NE VOYAGERONT PAS AVEC TOI" : $"VOYAGER ENSEMBLE  ·  {Coins.Text(price).ToUpperInvariant()}",
                     () => HireParty(party.Data.Name) ?? "« Reviens quand ta bourse sera plus lourde. »",
-                    !escorting && !party.Busy && !IsGuest && _purse.Copper >= price,
-                    "Le groupe marche derrière toi et combat à tes côtés pendant dix minutes."),
+                    !escorting && !cross && !party.Busy && !IsGuest && _purse.Copper >= price,
+                    cross ? "Ils n'ont pas oublié. Panser leurs blessés serait un début." : "Le groupe marche derrière toi et combat à tes côtés pendant dix minutes."),
             };
             if (IsHurt(party) && !party.Busy)
             {

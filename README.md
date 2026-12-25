@@ -83,7 +83,7 @@ Ou à la main :
 | `--bard` | Développement (avec `--hall`) : le barde finit son air, la salle applaudit |
 | `--counter` | Développement (avec `--hall`) : face à la réceptionniste, deux papiers à faire valider |
 | `--map[=N]` | Développement : déplie la carte du monde (N : cases supposées déjà explorées autour du départ) |
-| `--journal[=empty]` | Développement : ouvre le carnet de quêtes, garni ou vide |
+| `--journal[=empty\|met]` | Développement : ouvre le carnet, garni, vide, ou à la page des rencontres |
 | `--gesture=copper_earring` | Développement : joue un geste à la première personne (une recette, ou `dress` pour panser), ou la cueillette au ralenti (`gather`) |
 | `--rack[=arme]` | Développement : ouvre le râtelier d'essai de la formation, ou essaie tout de suite une arme (`battle_axe`…) |
 | `--fall` | Développement : ouvre le choix du retour après une défaite |

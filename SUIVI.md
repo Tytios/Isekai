@@ -8,8 +8,8 @@
 |---|---|---|
 | ⏸️ | **Cinématique** : images à refaire avec toi, gravures arrêtées (textes courts écrits) | 25/12 |
 | ⏸️ | **trismega** : reconnexion, licence des images à confirmer | 24/12 |
-| 🔴 | Écran des groupes rencontrés et de leur affiliation | 25/12 |
 | 🔴 | Donjons : descente à deux | 25/12 |
+| 🔴 | Mode à deux : butin tiré au sort et expérience partagée avec l’ami aussi, avant de le réactiver | 25/12 |
 | 🔴 | Combat : réordonner la file d'actions | 16/12 |
 
 ## Fait
@@ -19,7 +19,7 @@
 | ✅ | **Capitale** : ville fortifiée lointaine, 27 habitants, 10 quêtes, 3 zones périlleuses (noms à valider) | 25/12 |
 | ✅ | **Donjons** : 4 lieux, population qui déborde, aventuriers croisés, contrats, cartes des maîtres, équilibre | 25/12 |
 | ✅ | **Cartes gravées avec un noyau, esquive, 6 rencontres de voyage** | 25/12 |
-| ✅ | **Compagnies** : combats simulés, rangs, déroutes, réputation ; noyaux rares | 25/12 |
+| ✅ | **Compagnies** : combats simulés, rangs, réputation, page « Rencontres » du carnet ; noyaux rares | 25/12 |
 | ✅ | **Rejoindre un combat** : 45 s d'attente, icônes, expérience et butin partagés | 25/12 |
 | ✅ | Combats selon le lieu (taille, départs, obstacles), noyaux de monstres extraits par la capitale | 25/12 |
 | ✅ | Objets posés au sec et à plat ; terrain comme arme, ordres aux alliés | 25/12 |

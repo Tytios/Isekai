@@ -214,6 +214,7 @@ public partial class WorldController
 
         Game.Instance.Audio.Play(Sfx.Equip);
         ShiftMood(party, 2);
+        _living?.Companies.Live(party.Data.Name, Isekai.Simulation.Living.CompanyDeed.Tended, Today);
         RememberDeed(DeedKind.HelpedParty, party.Data.Name);
         SaveNow();
         return "« On ne l'oubliera pas. Vraiment. »";

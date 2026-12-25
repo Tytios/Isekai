@@ -8,6 +8,7 @@ using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
+using Isekai.Simulation.Living;
 using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
@@ -44,11 +45,16 @@ public partial class WorldController
     /// <summary>Un groupe et sa proie face à face, avant l'assaut.</summary>
     private sealed record PendingFight(WorldParty Party, WorldMonster Prey, List<WorldMonster> Pack, double StartsAt, Vector3 At);
 
-    private int MoodOf(WorldParty party) => _partyMoods.GetValueOrDefault(party.Data.Name);
+    /// <summary>
+    /// Ce qu'ils pensent du héros en ce moment : l'humeur, qui passe en quelques jours, posée sur la réputation, qui reste.
+    /// </summary>
+    private int MoodOf(WorldParty party) => PartyHelp.Shift(_partyMoods.GetValueOrDefault(party.Data.Name), _living?.Companies.ReputationOf(party.Data.Name) ?? 0);
+
+    private Affiliation BondWith(string company) => _living?.Companies.BondWith(company) ?? Affiliation.Neutral;
 
     private void ShiftMood(WorldParty party, int change)
     {
-        _partyMoods[party.Data.Name] = PartyHelp.Shift(MoodOf(party), change);
+        _partyMoods[party.Data.Name] = PartyHelp.Shift(_partyMoods.GetValueOrDefault(party.Data.Name), change);
         Log.Info(LogCategory, $"Humeur de {party.Data.Name} : {_partyMoods[party.Data.Name]:+0;-0;0}.");
     }
 
@@ -164,23 +170,77 @@ public partial class WorldController
     }
 
     /// <summary>Se battre ensemble rapproche ; perdre l'un des siens éloigne.</summary>
-    private void RememberFight(IEnumerable<WorldParty> parties, HashSet<WorldParty> grieving, bool won)
+    private void RememberFight(IEnumerable<WorldParty> parties, IReadOnlyCollection<(WorldParty Party, string Name)> dead, CombatOutcome outcome, string foe)
     {
+        bool won = outcome == CombatOutcome.Victory;
         foreach (WorldParty party in parties.Where(p => p.RemotePeer is null))
         {
-            int change = (won ? party == _helped ? PartyHelp.HeroCameToHelp : PartyHelp.WonTogether : 0) + (grieving.Contains(party) ? PartyHelp.LostSomeone : 0);
+            int change = (won ? party == _helped ? PartyHelp.HeroCameToHelp : PartyHelp.WonTogether : 0) + (dead.Any(d => d.Party == party) ? PartyHelp.LostSomeone : 0);
             if (change != 0)
             {
                 ShiftMood(party, change);
             }
 
+            if (_living?.Companies is not { } companies)
+            {
+                continue;
+            }
+
+            string name = party.Data.Name;
+            companies.Count(name, party.Members.Count);
+            foreach ((WorldParty _, string fallen) in dead.Where(d => d.Party == party))
+            {
+                companies.Live(name, CompanyDeed.LostOne, Today, fallen);
+            }
+
             if (won)
             {
-                _living?.Companies.Befriend(party.Data.Name, cameToHelp: party == _helped);
+                companies.Live(name, party == _helped ? CompanyDeed.CameToHelp : CompanyDeed.FoughtTogether, Today, foe);
+            }
+            else if (outcome == CombatOutcome.Fled && party == _helped)
+            {
+                companies.Live(name, CompanyDeed.Abandoned, Today, foe);
             }
         }
 
         _helped = null;
+    }
+
+    /// <summary>Page « Rencontres » du carnet : seulement les compagnies qui comptent.</summary>
+    private IReadOnlyList<UI.CompanyEntry> ReadCompanies()
+        => (_living?.Companies.Bonded ?? System.Array.Empty<CompanyState>()).Select(c =>
+        {
+            WorldParty? party = _parties.FirstOrDefault(p => p.Data.Name == c.Name && p.RemotePeer is null && p.Members.Count > 0);
+            return new UI.CompanyEntry(
+                c,
+                party?.Members.Select(m => $"{m.Data.Name} (niv. {m.Data.Level})").ToList() ?? new List<string>(),
+                party is null ? string.Empty : PartyHelp.Describe(party.Data.Temper),
+                party is not null && Escorts(party));
+        }).ToList();
+
+    /// <summary>Outil de développement (« --journal=met ») : un carnet où chaque lien a son exemple.</summary>
+    private void DemoCompanies()
+    {
+        if (_living?.Companies is not { } companies)
+        {
+            return;
+        }
+
+        int now = Today;
+        List<string> names = _parties.Select(p => p.Data.Name).Concat(companies.All.Select(c => c.Name)).Distinct().ToList();
+        Tell(names[0], (CompanyDeed.CameToHelp, "Loup alpha"), (CompanyDeed.LostOne, "Brann"), (CompanyDeed.CameToHelp, "Tisseuse géante"), (CompanyDeed.CameToHelp, "Gobelins"), (CompanyDeed.CameToHelp, "Hobgobelin"), (CompanyDeed.CameToHelp, "Loup"), (CompanyDeed.CameToHelp, "Molosse d'ombre"));
+        Tell(names[1], (CompanyDeed.CameToHelp, "Hobgobelin"), (CompanyDeed.Tended, string.Empty));
+        Tell(names[2], (CompanyDeed.LostOne, "Ysa la Rôdeuse"), (CompanyDeed.Abandoned, "Chevalier déchu"));
+        Tell(names[3], (CompanyDeed.CameToHelp, "Loup alpha"), (CompanyDeed.CameToHelp, "Yéti"));
+        companies.Perish(names[3], now);
+
+        void Tell(string name, params (CompanyDeed Deed, string Subject)[] deeds)
+        {
+            foreach (((CompanyDeed deed, string subject), int i) in deeds.Select((d, i) => (d, i)))
+            {
+                companies.Live(name, deed, now - deeds.Length + i, subject);
+            }
+        }
     }
 
     // ───────────────────────────── Rejoindre leur combat ─────────────────────────────

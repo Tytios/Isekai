@@ -45,7 +45,7 @@ public partial class WorldController
     {
         _deadParties.Add(name);
         _recruited.RemoveAll(p => p.Name == name);
-        _living?.Companies.Perish(name);
+        _living?.Companies.Perish(name, Today);
         _nextPartyAt = System.Math.Max(_nextPartyAt, _time + PartyFormingDelay);
         Log.Info(LogCategory, $"{name} a péri. La guilde cherchera de nouvelles recrues.");
         _rumors.Spread($"{name} n'est jamais revenu de la chasse. On a gardé leur table, au cas où.");

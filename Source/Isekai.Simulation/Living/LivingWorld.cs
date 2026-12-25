@@ -681,7 +681,7 @@ public sealed class LivingWorld
             _crewsReady -= 1;
             (int heads, int extra) = Opposition(trouble.Kind);
             IReadOnlyList<CrewBattle.Fighter> foes = CrewBattle.FoesOf(trouble.Quest.MinRank, heads, extra, random);
-            Engagement engagement = _companies.Engage(company, foes, random);
+            Engagement engagement = _companies.Engage(company, foes, random, DayClock.Day(LastStep * StepSeconds));
             if (engagement.Declined)
             {
                 continue;
