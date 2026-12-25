@@ -8,6 +8,7 @@ using Isekai.Presentation.UI;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Living;
+using Isekai.Simulation.Network;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Town;
 using Isekai.Simulation.World;
@@ -266,6 +267,8 @@ public partial class WorldController
             _lapsed.Add(quest.Title);
             Log.Info(LogCategory, $"Quête sans objet : {quest.Title}.");
         }
+
+        TellNotices();
     }
 
     /// <summary>L'ennui s'est réglé sans le héros : sa quête n'a plus de but.</summary>
@@ -282,6 +285,7 @@ public partial class WorldController
     /// <summary>Où aller pour une quête née du monde.</summary>
     private HexCoord? PlaceOf(QuestDefinition quest) => quest.Kind switch
     {
+        _ when IsGuest && _told.TryGetValue(quest.Id, out PostedQuest? told) => told is { Q: { } q, R: { } r } ? new HexCoord(q, r) : null,
         QuestKind.Hunt when quest.Village.Length > 0 => _living?.Wilds.Herds.Where(h => h.Land.Species == quest.TargetId).MaxBy(h => _living.Wilds.Excess(h))?.Land.Cell,
         QuestKind.Alpha => _living?.Wilds.Of(quest.TargetId)?.Land.Cell,
         QuestKind.Gather => _dungeonSites.FirstOrDefault(d => d.Data.Keepsake?.Id == quest.TargetId)?.Cell,
@@ -366,7 +370,7 @@ public partial class WorldController
 
     /// <summary>Un monstre est mort : sa population le perd, et s'il était l'alpha, son trophée tombe.</summary>
     /// <returns>Ce qu'il y a à en dire, si c'était un alpha.</returns>
-    private string Bury(WorldMonster monster, bool byHero = true)
+    private string Bury(WorldMonster monster, bool byHero = true, bool withFriend = false)
     {
         if (monster.Herd is not { } herd)
         {
@@ -382,12 +386,18 @@ public partial class WorldController
         string text = $"{monster.DisplayName} est tombé.";
         if (byHero)
         {
-            _guild.Record(QuestKind.Alpha, herd.Land.Id);
+            Credit(QuestKind.Alpha, herd.Land.Id, 1, withFriend);
             if (record.Spoil is { } spoil)
             {
                 _spoils.Add(spoil);
                 text += $" Dans son cuir : {WeaponName(spoil.WeaponId)}, qui était à {spoil.Party}. La guilde saura quoi en faire.";
             }
+        }
+
+        else if (withFriend)
+        {
+            // L'ami l'a eu seul : le contrat et l'arme sont à lui.
+            TellGuest(new CreditMessage(QuestKind.Alpha, herd.Land.Id, 1, record.Spoil));
         }
 
         return text;

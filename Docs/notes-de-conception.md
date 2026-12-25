@@ -502,7 +502,7 @@ Inspiration Wartales : l'exploration devient un jeu d'approche. **Le combat s'en
 - **Semer un poursuivant** : le distancer jusqu'à ce qu'il perde la trace, ou rejoindre un camp ou un village.
 - **Initiative** : voir §9.1 bis.
 - **Cerf de brume** (`mist_stag`) : première proie craintive. Seule une marche dans son angle mort permet de l'attraper. Il lâche du bois de brume, bien payé, et cherche à fuir pendant le combat.
-- Règles : `World/Stalking.cs` et `Progression/Breath.cs`. Pas encore : l'invité d'une partie à deux n'est pas traqué ainsi.
+- Règles : `World/Stalking.cs` et `Progression/Breath.cs`. À deux, les monstres traquent de la même façon le plus proche des deux joueurs (25/12/2026).
 
 ### 9.1 bis Discrétion, surprise et maintien (24/12/2026, demandé par l'auteur, réalisé)
 
@@ -721,7 +721,7 @@ Les lieux habités ne sont plus une simple interface : on y entre et on s'y prom
   - Modèles : bâtiments low poly générés par `Tools/blender/generer_decor.py` (en attendant ceux de l'auteur).
   - **Révision du 23/12/2026** : le hameau fait partie du monde, sans changement de scène ni masquage ; on y entre et on en sort en marchant. Allée centrale pavée et dégagée, étals le long de l'allée, maisons en rues serrées.
   - Intérieurs : le hall de la guilde (§10.5), et la taverne du village, qui sert d'auberge (§10.5.1). La guilde a son propre bâtiment, en pierre, à son emblème.
-  - Pas encore : intérieurs des maisons, plusieurs hameaux, l'invité de la partie à deux dans le hameau (le monde de l'hôte reste figé pendant sa visite).
+  - Pas encore : intérieurs des maisons. À deux, on se voit dans le hameau, le hall et la taverne ; pendant qu'un joueur visite, les monstres continuent de vivre autour de l'autre (25/12/2026).
 
 ### 11.2 Combegrise, village de mineurs (24/12/2026, demandé par l'auteur, réalisé ; nom provisoire)
 
@@ -819,6 +819,13 @@ Fiches dans `Data/Encounters/` (l'auteur peut en ajouter sans code), règles dan
     - Si l'ami part, ou a un menu ouvert quand le combat éclate, le jeu joue son héros à sa place.
     - Attaqué loin de l'autre, l'ami mène son combat seul, comme en solo. Il peut aussi attaquer lui-même une bête croisée.
     - Pour le code : un seul ordinateur mène le combat et envoie chaque geste, l'autre le refait et vérifie qu'il obtient le même résultat (`CombatSession.Steps.cs`, `CombatController.Shared.cs`, `WorldController.SharedFight.cs`).
+- **Personnage et monde séparés (décidé par l'auteur le 25/12/2026, comme Enshrouded)** : on rejoint le monde de son ami, avec son propre personnage.
+  - **Voyagent avec le joueur** : niveau, cartes, équipement, inventaire, bourse, métiers, bestiaire, carte d'aventurier et rang.
+  - **Reste chez celui qui reçoit** : l'état du monde, ses compagnies, ses donjons, ses annonces, son heure.
+  - **Le monde se souvient de chaque visiteur** : contrats en cours, réputation, cueillette, lieux explorés. Un contrat pris chez un ami y reste, on le retrouve en revenant.
+  - Pendant la visite, le monde du visiteur ne bouge pas. Un personnage tout neuf peut commencer chez un ami.
+  - Un seul fichier par partie, en deux parts distinctes : personnage et monde ne peuvent pas se désaccorder (`Saves/WorldVisit.cs`).
+  - **Contrats** : chacun prend et rend les siens. Un exploit fait ensemble (salle vidée, alpha, repaire) avance ceux des deux. Pas encore : l'ami ne peut pas escorter un marchand.
 - **Univers persistant qui vit tout seul.**
   - Sur le serveur dédié, le monde tourne en continu : PNJ, groupes d'aventuriers, économie, monstres, saisons, quêtes.
   - En solo, le monde ne tourne que quand le jeu est lancé. Solution : une simulation de rattrapage au chargement.
@@ -844,7 +851,7 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 - **Directeur du monde** (demande du 14/12/2026) : toutes les 30 s de jeu, il recense les monstres. Les meutes font des petits jusqu'à 3 par repaire (pas les solitaires territoriaux). Une espèce en surnombre (3 de plus que ses repaires) fait apparaître à la guilde une quête « Abattage », retirée à l'équilibre. Un objet qui manque au marché (prix ×1,4) fait apparaître une quête « Pénurie ». Les groupes anéantis périssent pour de bon ; la guilde en forme d'autres (3 groupes visés, noms générés).
 - **Marché** : vendre un objet fait baisser son cours (−6 % par unité), en acheter le fait monter, borné entre ×0,4 et ×2 ; retour lent à l'équilibre (demi-vie ≈ 7 min). Les aventuriers revendent aussi leur butin.
 - **Monstres vétérans** (demande du 14/12/2026) : un monstre qui tue le héros (+2 niveaux) ou un groupe (+1) gagne un titre (« tueur de… », « le Redouté », « le Fléau »), +15 % de PV par niveau, et évolue au bout de 3 niveaux (loup → loup alpha, slime → limon venimeux). Le tuer éteint la lignée. **Brevet** : le « Nemesis system » appartient à Warner Bros (pas Disney), brevet américain valable jusqu'en 2036. On reste volontairement loin de son cœur (hiérarchie de capitaines, luttes de pouvoir, souvenirs dialogués) ; à faire vérifier par un juriste avant une sortie commerciale.
-- **Multijoueur à deux (§12), première version** : l'hôte fait tourner le monde, l'invité y amène son héros et sa progression (ENet, port UDP 24680 ; bouton « À deux » du menu). L'invité se joint aux combats de l'hôte à 2 dalles ou moins, et y joue lui-même depuis le 25/12/2026 (§12). **Reste à faire** : passage par les sockets réseau de Steam (invitations entre amis), sauvegarde du monde côté hôte seulement.
+- **Multijoueur à deux (§12), première version** : l'hôte fait tourner le monde, l'invité y amène son héros et sa progression (ENet, port UDP 24680 ; bouton « À deux » du menu). L'invité se joint aux combats de l'hôte à 2 dalles ou moins, et y joue lui-même depuis le 25/12/2026 (§12). **Reste à faire** : passage par les sockets réseau de Steam (invitations entre amis).
 
 ## 13. Questions ouvertes
 

@@ -286,14 +286,14 @@ public partial class WorldController
     private Dictionary<string, int> _guestLoot = new();
 
     /// <summary>Un coffre ouvert à deux : les pièces se partagent, les objets se tirent au sort. Renvoie la part du héros.</summary>
-    private (int Copper, SortedDictionary<string, int> Items) ShareChest(string place, int copper, IReadOnlyDictionary<string, int> items, IRandom random)
+    private (int Copper, SortedDictionary<string, int> Items) ShareChest(string place, int copper, IReadOnlyDictionary<string, int> items, IRandom random, string den = "")
     {
         int sharers = _delver is null ? 1 : 2;
         IReadOnlyList<SortedDictionary<string, int>> shares = LootSplit.Among(items, sharers, random);
         IReadOnlyList<int> coins = LootSplit.Coins(copper, sharers);
         if (sharers > 1)
         {
-            TellGuest(new SpoilsMessage(place, new Dictionary<string, int>(shares[1]), coins[1]));
+            TellGuest(new SpoilsMessage(place, new Dictionary<string, int>(shares[1]), coins[1], den));
         }
 
         foreach ((string id, int count) in shares[0])
@@ -386,16 +386,14 @@ public partial class WorldController
             if (!InDen)
             {
                 RefreshGates();
-                // L'hôte ignore un pas pendant un combat, ou là où son monde n'est pas encore chargé : on le lui redit.
-                _sentCell = null;
-                if (_combat is null)
-                {
-                    SendGuestPosition();
-                }
             }
 
             SendSheet();
+            ReadNotices();
         }
+
+        SendWalk();
+        WalkPuppets((float)GetProcessDeltaTime());
 
         if (_den is not { } den || _changingRoom)
         {
@@ -465,14 +463,7 @@ public partial class WorldController
 
             if (shade.Guard is { } guard)
             {
-                bool cry = figure.Alerted && !guard.Awareness.Alerted;
-                guard.Awareness.Mirror(figure.Wary, figure.Alerted);
-                if (cry)
-                {
-                    Game.Instance.Audio.PlayUi(UiSound.Notice);
-                    ShowAwareness(guard, 0f, SensesOf(guard));
-                    PopMark(guard);
-                }
+                MirrorAwareness(guard, figure.Wary, figure.Alerted);
             }
         }
 
@@ -588,6 +579,12 @@ public partial class WorldController
     private void OnSpoils(SpoilsMessage spoils)
     {
         string loot = Receive(spoils.Items, spoils.Copper);
+        if (spoils.Den.Length > 0 && SiteOf(spoils.Den) is { } site)
+        {
+            loot += TakeKeepsake(site) ? $", {ItemName(site.Data.Keepsake!.Id)} ×1" : string.Empty;
+            loot += LearnFromMaster(site);
+        }
+
         Log.Info(LogCategory, $"{spoils.Title} : {loot}.");
         Game.Instance.Audio.Play(Sfx.Coins);
         Hud.Flash(spoils.Title, $"Pour toi : {loot}", 3.2);

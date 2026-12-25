@@ -371,6 +371,7 @@ public partial class WorldController : Node3D
         }
 
         ApplyDevOptions();
+        _worldReady = true;
     }
 
     private void ShowAutoSaved() => _toasts.Show(null, "Partie sauvegardée");
@@ -573,7 +574,7 @@ public partial class WorldController : Node3D
     // ───────────────────────────── Sauvegarde ─────────────────────────────
 
     /// <summary>Reprend la partie choisie au menu (sinon : nouvelle partie, rien à faire).</summary>
-    /// <returns>Vrai si une partie a été reprise.</returns>
+    /// <returns>Vrai si le héros reprend sa route ; faux s'il commence, même dans un monde qui existe déjà.</returns>
     private bool LoadSave()
     {
         if (_saves.TakePendingLoad() is not { } save)
@@ -585,14 +586,16 @@ public partial class WorldController : Node3D
         _daysAway = WorldCatchUp.Days(save.SavedAtUtc, System.DateTime.UtcNow.AddHours(HoursAwayOption()));
         save = WorldCatchUp.Skip(save, _daysAway);
 
-        _progress = SaveCodec.Restore(Progression.ToRules(), save.Hero);
+        // Un personnage tout neuf peut commencer chez un ami : le monde existe déjà, lui n'a encore rien.
+        bool fresh = save.Hero.IsNew;
+        _progress = fresh ? _progress : SaveCodec.Restore(Progression.ToRules(), save.Hero);
         LoadEquipment(save.Hero);
         LoadMagic(save);
         LoadCareer(save);
         _tutorial = new Tutorial(save.Hero.Tutorial ?? TutorialStep.Done);
         _inventory = new Inventory(save.Hero.Items);
         LoadTrades(save);
-        _stamina = new Stamina(Fatigue.ToRules(), save.Hero.Stamina);
+        _stamina = fresh ? _stamina : new Stamina(Fatigue.ToRules(), save.Hero.Stamina);
         _training = new Training(save.Hero.Training);
         _memory = new MonsterMemory(save.World.MonsterLessons);
         _veterans = new Veterans(save.World.Veterans);
@@ -600,6 +603,11 @@ public partial class WorldController : Node3D
         foreach ((string party, int mood) in save.World.PartyMoods)
         {
             _partyMoods[party] = mood;
+        }
+
+        foreach ((string id, VisitorSave visitor) in save.World.Visitors)
+        {
+            _visitors[id] = visitor;
         }
 
         _recruited.AddRange(save.World.RecruitedParties);
@@ -632,7 +640,7 @@ public partial class WorldController : Node3D
             _campfire.GlobalPosition = Grid.SetDown(Grid.CellToWorld(_camp), 1.6f, 0f);
         }
         Log.Info(LogCategory, $"Partie reprise : niveau {_progress.Level}, {_progress.Collection.Count} cartes.");
-        return true;
+        return !fresh;
     }
 
     /// <summary>
@@ -643,6 +651,7 @@ public partial class WorldController : Node3D
     {
         _nextAutoSaveAt = _time + WalkAutoSaveInterval;
         _saves.SaveNow();
+        LeaveTrace();
     }
 
     /// <summary>Photographie de la partie, que le service de sauvegarde demande quand il en a besoin.</summary>
@@ -690,6 +699,7 @@ public partial class WorldController : Node3D
             DeadParties = _deadParties.Order().ToList(),
             PartyMoods = _partyMoods.Where(m => m.Value != 0).ToDictionary(m => m.Key, m => m.Value),
             RecruitedParties = _recruited.ToList(),
+            Visitors = _visitors.ToDictionary(v => v.Key, v => v.Value),
             CampQ = _camp.Q,
             CampR = _camp.R,
             Gathered = _gathered.ToDictionary(kv => $"{kv.Key.Q},{kv.Key.R}", kv => kv.Value),
@@ -1186,6 +1196,11 @@ public partial class WorldController : Node3D
         // « --probe » : le jeu se contrôle lui-même puis se ferme (WorldController.Probes.cs).
         if (args.Any(a => a.StartsWith("--probe", System.StringComparison.Ordinal)))
         {
+            if (_role == NetRole.Host)
+            {
+                MarkDuoWorld();
+            }
+
             Callable.From(RunProbes).CallDeferred();
         }
 
@@ -1235,7 +1250,7 @@ public partial class WorldController : Node3D
     {
         monster.IsMoving = true;
         // Visible pendant le pas si le héros voit la case de départ ou d'arrivée.
-        monster.View.Visible = _fog.IsVisible(monster.Cell) || _fog.IsVisible(cell);
+        monster.View.Visible = _combat is null && (_fog.IsVisible(monster.Cell) || _fog.IsVisible(cell));
         monster.Cell = cell; // la case est réservée dès le départ
         await monster.View.MoveAlong(new[] { Grid.CellToWorld(cell) }, MonsterWalkSpeed);
         monster.IsMoving = false;
@@ -1265,7 +1280,6 @@ public partial class WorldController : Node3D
         RefreshWorldLifeVisibility();
         RefreshGathering();
         RefreshCarcasses();
-        SendGuestPosition();
     }
 
     private HashSet<HexCoord> OccupiedCells(WorldMonster except)
@@ -1426,6 +1440,7 @@ public partial class WorldController : Node3D
             Link = ShareFight(session, display, radius, place, arenaSeed, preparation, chooses, monsterStarts, allies),
             HelpOffers = helpers.Select(p => new HelpOffer(p.Data.Name, OfferText(p), () => JoinPreparation(p, session, hero, monsterStart, radius, cardData, views, portraits, allies), () => { })),
         };
+        _friendFought = _combat.Link?.Other is not null;
         if (!training)
         {
             _combat.HeroFell += killer => _deathScreen.Begin(killer.Length > 0 ? $"Vaincu par {killer}" : "Tes blessures ont eu raison de toi");
@@ -1574,7 +1589,7 @@ public partial class WorldController : Node3D
             if (!combatant.IsAlive || combatant.HasFled)
             {
                 // Un mort de moins dans sa population ; un fuyard reviendra quand le héros aura le dos tourné.
-                if (!combatant.IsAlive && Bury(monster) is { Length: > 0 } fall)
+                if (!combatant.IsAlive && Bury(monster, withFriend: _friendFought) is { Length: > 0 } fall)
                 {
                     Hud.Flash("ALPHA ABATTU", fall, 3.2);
                 }

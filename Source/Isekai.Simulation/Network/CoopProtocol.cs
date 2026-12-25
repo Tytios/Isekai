@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -8,6 +10,8 @@ using Isekai.Simulation.Heroes;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Living;
 using Isekai.Simulation.Progression;
+using Isekai.Simulation.Saves;
+using Isekai.Simulation.Town;
 using Isekai.Simulation.World;
 
 namespace Isekai.Simulation.Network;
@@ -20,7 +24,7 @@ namespace Isekai.Simulation.Network;
 /// <para>
 /// Modèle « hôte autoritaire, invité maître de sa marche » : l'invité génère le même terrain que
 /// l'hôte (même graine, monde en chunks déterministe) et déplace son héros lui-même ; il envoie sa
-/// position à chaque pas (<see cref="PositionMessage"/>). L'hôte simule monstres, groupes,
+/// position dix fois par seconde (<see cref="WalkerMessage"/>). L'hôte simule monstres, groupes,
 /// directeur et combats, et diffuse dix fois par seconde un instantané (<see cref="SnapshotMessage"/>).
 /// </para>
 /// <para>
@@ -29,10 +33,15 @@ namespace Isekai.Simulation.Network;
 /// </para>
 /// </remarks>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "k")]
+[JsonDerivedType(typeof(KnockMessage), "knock")]
+[JsonDerivedType(typeof(WorldMessage), "world")]
+[JsonDerivedType(typeof(TraceMessage), "trace")]
 [JsonDerivedType(typeof(HelloMessage), "hello")]
 [JsonDerivedType(typeof(WelcomeMessage), "welcome")]
 [JsonDerivedType(typeof(SnapshotMessage), "snap")]
-[JsonDerivedType(typeof(PositionMessage), "pos")]
+[JsonDerivedType(typeof(WalkerMessage), "walk")]
+[JsonDerivedType(typeof(CreditMessage), "credit")]
+[JsonDerivedType(typeof(NoticesMessage), "notices")]
 [JsonDerivedType(typeof(CombatReportMessage), "report")]
 [JsonDerivedType(typeof(NoticeMessage), "notice")]
 [JsonDerivedType(typeof(DescentMessage), "descent")]
@@ -55,14 +64,29 @@ namespace Isekai.Simulation.Network;
 public abstract record NetMessage
 {
     /// <summary>Version du protocole : l'hôte refuse un invité d'une autre version.</summary>
-    public const int Version = 5;
+    public const int Version = 6;
 
     /// <summary>Port UDP par défaut.</summary>
     public const int DefaultPort = 24680;
 }
 
-/// <summary>Invité → hôte, à la connexion : qui il est, et ce qu'il emporte au combat.</summary>
-public sealed record HelloMessage(int ProtocolVersion, string Name, int Level, int MaxHp, int Hp, int DecisionPoints, List<string> Deck, int Mana = 0, int SpellPower = 0, HeroLook? Look = null) : NetMessage;
+/// <summary>Invité → hôte, avant de charger quoi que ce soit : il demande à voir le monde.</summary>
+/// <param name="ProtocolVersion">Sa version.</param>
+/// <param name="HeroId">Son personnage, que ce monde connaît peut-être déjà.</param>
+public sealed record KnockMessage(int ProtocolVersion, string HeroId) : NetMessage;
+
+/// <summary>Hôte → invité : son monde, tel qu'il est maintenant (<see cref="WorldVisit.Show"/>).</summary>
+/// <param name="World">Le monde.</param>
+/// <param name="Memory">Ce que ce monde se rappelle de l'invité ; <c>null</c> : première visite.</param>
+/// <param name="Q">Où il arrive (q).</param>
+/// <param name="R">Où il arrive (r).</param>
+public sealed record WorldMessage(SaveGame World, VisitorSave? Memory, int Q, int R) : NetMessage;
+
+/// <summary>Invité → hôte, à chaque sauvegarde : ce que le monde de l'hôte doit retenir de lui.</summary>
+public sealed record TraceMessage(VisitorSave Trace) : NetMessage;
+
+/// <summary>Invité → hôte, une fois dans le monde : qui il est, et ce qu'il emporte au combat.</summary>
+public sealed record HelloMessage(int ProtocolVersion, string Name, int Level, int MaxHp, int Hp, int DecisionPoints, List<string> Deck, int Mana = 0, int SpellPower = 0, HeroLook? Look = null, string HeroId = "") : NetMessage;
 
 /// <summary>Hôte → invité : la graine du monde (vérification), l'identifiant réseau de son héros, sa dalle de départ.</summary>
 public sealed record WelcomeMessage(int Seed, int HeroNetId, int Q, int R, bool Accepted, string Reason = "", HeroLook? Look = null) : NetMessage;
@@ -85,13 +109,46 @@ public enum NetEntityKind
 /// <param name="Hp">Points de vie.</param>
 /// <param name="Level">Niveau.</param>
 /// <param name="Busy">Pris dans un combat.</param>
-public sealed record NetEntity(int Id, NetEntityKind Kind, string Type, string Name, int Q, int R, int Hp, int Level, bool Busy);
+/// <param name="X">Position exacte (x).</param>
+/// <param name="Y">Hauteur.</param>
+/// <param name="Z">Position exacte (z).</param>
+/// <param name="Yaw">Vers où il regarde (rad).</param>
+/// <param name="Wary">Vigilance d'un monstre, de 0 à 1.</param>
+/// <param name="Alerted">Il a repéré quelqu'un.</param>
+/// <param name="Sneaking">Il est accroupi.</param>
+/// <param name="Room">La salle où il se tient ; vide : dehors.</param>
+public sealed record NetEntity(int Id, NetEntityKind Kind, string Type, string Name, int Q, int R, int Hp, int Level, bool Busy, float X = 0, float Y = 0, float Z = 0, float Yaw = 0, float Wary = 0, bool Alerted = false, bool Sneaking = false, string Room = "");
 
-/// <summary>Hôte → invité, dix fois par seconde : l'état du monde autour.</summary>
-public sealed record SnapshotMessage(double Time, double Hour, List<NetEntity> Entities) : NetMessage;
+/// <summary>Hôte → invité, dix fois par seconde : l'état du monde autour, et son horloge (elle saute quand l'hôte dort).</summary>
+public sealed record SnapshotMessage(double PlaySeconds, List<NetEntity> Entities) : NetMessage;
 
-/// <summary>Invité → hôte, à chaque pas : la dalle où se trouve son héros.</summary>
-public sealed record PositionMessage(int Q, int R, int Hp) : NetMessage;
+/// <summary>Invité → hôte, dix fois par seconde en surface : où est son héros, et le bruit qu'il fait.</summary>
+/// <param name="X">Position (x).</param>
+/// <param name="Y">Hauteur.</param>
+/// <param name="Z">Position (z).</param>
+/// <param name="Yaw">Vers où il regarde (rad).</param>
+/// <param name="Pace">Son allure : les monstres le voient et l'entendent comme l'autre.</param>
+/// <param name="Hp">Points de vie.</param>
+/// <param name="Room">La salle où il se tient ; vide : dehors.</param>
+/// <param name="Away">Au village, dans un menu… : on ne l'attaque pas.</param>
+public sealed record WalkerMessage(float X, float Y, float Z, float Yaw, HeroPace Pace, int Hp, string Room = "", bool Away = false) : NetMessage;
+
+/// <summary>Hôte → invité : un exploit fait à deux avance aussi ses contrats.</summary>
+/// <param name="Kind">Genre de contrat.</param>
+/// <param name="Target">Sa cible.</param>
+/// <param name="Times">Combien de fois.</param>
+/// <param name="Spoil">L'arme reprise à un alpha que l'invité a tué seul.</param>
+public sealed record CreditMessage(QuestKind Kind, string Target, int Times, Spoil? Spoil = null) : NetMessage;
+
+/// <summary>Une annonce née du monde de l'hôte.</summary>
+/// <param name="Quest">Le contrat.</param>
+/// <param name="Goal">Ce qu'il demande, écrit par l'hôte : l'invité ne connaît pas ses populations.</param>
+/// <param name="Q">Où aller (q), si on le sait.</param>
+/// <param name="R">Où aller (r).</param>
+public sealed record PostedQuest(QuestDefinition Quest, string Goal, int? Q = null, int? R = null);
+
+/// <summary>Hôte → invité, quand elles changent : toutes les annonces nées du monde.</summary>
+public sealed record NoticesMessage(List<PostedQuest> Posted) : NetMessage;
 
 /// <summary>Hôte → invité : l'issue d'un combat où son héros était engagé.</summary>
 /// <param name="Text">Récit court.</param>
@@ -162,7 +219,7 @@ public sealed record DenSnapshotMessage(List<DenFigure> Figures, bool Fighting) 
 public sealed record StrikeMessage(int Target) : NetMessage;
 
 /// <summary>Hôte → invité : sa part d'un coffre ouvert à deux, ou un noyau que le sort lui a donné.</summary>
-public sealed record SpoilsMessage(string Title, Dictionary<string, int> Items, int Copper) : NetMessage;
+public sealed record SpoilsMessage(string Title, Dictionary<string, int> Items, int Copper, string Den = "") : NetMessage;
 
 // ───────────────────────────── Un combat sur deux écrans ─────────────────────────────
 
@@ -206,7 +263,7 @@ public sealed record FighterMessage(FighterSheet Sheet) : NetMessage;
 public sealed record LoneFoe(int Id, string Type, string Name, int Hp, int LevelBonus, float Toughness);
 
 /// <summary>Hôte → invité : ces monstres sont sur lui, et l'hôte est loin. Il mène son combat seul, comme en solo.</summary>
-public sealed record LoneFightMessage(List<LoneFoe> Foes, bool HeroFirst) : NetMessage;
+public sealed record LoneFightMessage(List<LoneFoe> Foes, bool HeroFirst, bool Shadow = false) : NetMessage;
 
 /// <summary>Ce qu'un monstre est devenu.</summary>
 public sealed record LoneFate(int Id, int Hp, bool Gone);
@@ -219,16 +276,61 @@ public static class NetCodec
 {
     private static readonly JsonSerializerOptions Options = new() { DefaultIgnoreCondition = JsonIgnoreCondition.Never };
 
-    public static byte[] Encode(NetMessage message) => Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message, Options));
+    /// <summary>
+    /// Au-delà, on compresse : un paquet plus gros que 1 392 octets voyage en morceaux, et un seul morceau perdu perd tout.
+    /// </summary>
+    private const int CompressFrom = 900;
+
+    /// <summary>Un message compressé commence par cet octet ; un message en clair, par une accolade.</summary>
+    private const byte Compressed = 1;
+
+    /// <summary>Taille maximale d'un message décompressé : au-delà, il ne vient pas de notre jeu.</summary>
+    private const int MaxBytes = 16 * 1024 * 1024;
+
+    public static byte[] Encode(NetMessage message)
+    {
+        byte[] json = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message, Options));
+        if (json.Length < CompressFrom)
+        {
+            return json;
+        }
+
+        using var packed = new MemoryStream();
+        packed.WriteByte(Compressed);
+        using (var deflate = new DeflateStream(packed, CompressionLevel.Optimal, leaveOpen: true))
+        {
+            deflate.Write(json);
+        }
+
+        return packed.ToArray();
+    }
+
+    private static byte[] Inflate(byte[] bytes)
+    {
+        using var deflate = new DeflateStream(new MemoryStream(bytes, 1, bytes.Length - 1), CompressionMode.Decompress);
+        using var json = new MemoryStream();
+        var buffer = new byte[8192];
+        for (int read; (read = deflate.Read(buffer)) > 0;)
+        {
+            if (json.Length + read > MaxBytes)
+            {
+                throw new InvalidDataException("Message trop gros.");
+            }
+
+            json.Write(buffer, 0, read);
+        }
+
+        return json.ToArray();
+    }
 
     /// <summary>Message décodé, ou <c>null</c> s'il est illisible.</summary>
     public static NetMessage? Decode(byte[] bytes)
     {
         try
         {
-            return JsonSerializer.Deserialize<NetMessage>(bytes, Options);
+            return JsonSerializer.Deserialize<NetMessage>(bytes.Length > 0 && bytes[0] == Compressed ? Inflate(bytes) : bytes, Options);
         }
-        catch (Exception exception) when (exception is JsonException or NotSupportedException or ArgumentException)
+        catch (Exception exception) when (exception is JsonException or NotSupportedException or ArgumentException or InvalidDataException)
         {
             return null;
         }
@@ -245,7 +347,7 @@ public static class CoopRules
     public const double SnapshotInterval = 0.1;
 
     /// <summary>Rayon (dalles) autour de l'invité dans lequel l'hôte lui envoie les créatures.</summary>
-    public const int InterestRadius = 14;
+    public const int InterestRadius = 10;
 
     /// <summary>
     /// Portée (m) d'un coup porté par l'invité sous terre. Un peu plus que la sienne : l'hôte le voit là où il était au

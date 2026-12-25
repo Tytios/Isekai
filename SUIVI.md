@@ -6,7 +6,6 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| 🔴 | **Partie en ligne** : contrats de donjon de ton ami, monstres qui le poursuivent, hameau visité à deux | 25/12 |
 | 🔴 | **Partie en ligne** : s'inviter entre amis par Steam (aujourd'hui : par adresse IP) | 14/12 |
 | 🔴 | **Hameaux** : entrer dans les maisons | 17/12 |
 
@@ -23,6 +22,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Partie en ligne** : on vient avec son personnage dans le monde de son ami ; contrats, monstres et hameau à deux | 25/12 |
 | ✅ | **Combat** : changer l'ordre des actions prévues ; deck et enchaînements consultables en plein combat | 25/12 |
 | ✅ | **IA des monstres** : usent ta Parade, frappent en fuyant, visent les blessés, prennent les hauteurs ; 31 espèces observées | 25/12 |
 | ✅ | **Partie en ligne** : ton ami joue lui-même ses cartes, vous préparez vos tours ensemble ; il combat aussi seul | 25/12 |

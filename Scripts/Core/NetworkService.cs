@@ -40,6 +40,9 @@ public sealed class NetworkService : IGameService
     /// <summary>Vrai si la connexion (invité vers hôte) est établie.</summary>
     public bool IsConnected => _multiplayer?.MultiplayerPeer is { } peer && peer.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Connected && Role != NetRole.Offline;
 
+    /// <summary>Pourquoi la partie à deux s'est arrêtée : le menu le dit une fois, puis l'oublie.</summary>
+    public string? Farewell { get; set; }
+
     /// <summary>Un message est arrivé (identifiant du pair émetteur, message).</summary>
     public event Action<long, NetMessage>? MessageReceived;
 

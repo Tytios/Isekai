@@ -367,7 +367,7 @@ public partial class WorldController
     // ───────────────────────────── Seul, en surface ─────────────────────────────
 
     /// <summary>Hôte : l'invité rencontre ces monstres sans nous. On les lui confie jusqu'à la fin du combat.</summary>
-    private void SendGuestToFight(WorldParty guest, WorldMonster foe, bool heroFirst)
+    private void SendGuestToFight(WorldParty guest, WorldMonster foe, bool heroFirst, bool shadow = false)
     {
         if (guest.RemotePeer is not { } peer || _guestFoes is not null)
         {
@@ -386,7 +386,7 @@ public partial class WorldController
 
         _guestBrawl = new Brawl((guest.Members[0].View.GlobalPosition + foe.View.GlobalPosition) / 2f, Beasts: false);
         _brawls.Add(_guestBrawl);
-        Game.Instance.Net.Send(peer, new LoneFightMessage(_guestFoes.Select(m => new LoneFoe(m.NetId, m.Data.Id, m.DisplayName, m.Hp, m.LevelBonus, m.Toughness)).ToList(), heroFirst));
+        Game.Instance.Net.Send(peer, new LoneFightMessage(_guestFoes.Select(m => new LoneFoe(m.NetId, m.Data.Id, m.DisplayName, m.Hp, m.LevelBonus, m.Toughness)).ToList(), heroFirst, shadow));
         Log.Info(LogCategory, $"{guest.Data.Name} affronte seul {foe.DisplayName} ×{_guestFoes.Count}.");
     }
 
@@ -399,6 +399,7 @@ public partial class WorldController
         }
 
         _guestFoes = null;
+        _friendWalk = null;
         _guestSafeUntil = _time + GuestRespite;
         if (_guestBrawl is not null)
         {
@@ -423,7 +424,7 @@ public partial class WorldController
                 continue;
             }
 
-            if (monster.Hp <= 0 && Bury(monster, byHero: false) is { Length: > 0 } fall)
+            if (monster.Hp <= 0 && Bury(monster, byHero: false, withFriend: true) is { Length: > 0 } fall)
             {
                 Log.Info(LogCategory, fall);
             }
@@ -464,7 +465,7 @@ public partial class WorldController
 
         _loneFoes = foes;
         Log.Info(LogCategory, $"Combat en solitaire : {message.Foes.Count} monstre(s), menu {MenuOpen}, porte {_changingRoom}, hameau {InHamlet}.");
-        if (foes.Count == 0 || !TryEngage(message.HeroFirst, foes[0], foes: foes))
+        if (foes.Count == 0 || !TryEngage(message.HeroFirst, foes[0], foes: foes, fromShadow: message.Shadow))
         {
             EndLoneFight(null, null);
             return;
@@ -474,6 +475,10 @@ public partial class WorldController
         if (!message.HeroFirst)
         {
             Hud.Flash("ATTAQUÉ", $"{foes[0].DisplayName} s'est jeté sur toi : l'ennemi joue le premier.", 1.6);
+        }
+        else if (message.Shadow)
+        {
+            Hud.Flash("ATTAQUE FURTIVE", $"Tu joues le premier, et tes coups font {Rules.SneakDamage * 100:0} % de dégâts en plus à ce tour.", 1.8);
         }
     }
 
@@ -516,7 +521,10 @@ public partial class WorldController
             && _monsters.FirstOrDefault(m => m.NetId == target && !m.Busy) is { } monster
             && monster.Cell.DistanceTo(guest.Cell) <= CoopRules.JoinRange)
         {
-            SendGuestToFight(guest, monster, heroFirst: true);
+            // Comme en solo : qui a repéré l'autre en premier commence, et frapper accroupi sans être vu paie.
+            bool hunted = monster.Awareness.Alerted && TemperOf(monster, guest.Members[0].Data.Level) == Temperament.Aggressive;
+            bool first = Stalking.HeroStrikesFirst(hunted, false);
+            SendGuestToFight(guest, monster, first, first && _friendWalk is { } walk && Stalking.IsSneakAttack(walk.Pace, monster.Awareness.Alerted));
         }
     }
 }

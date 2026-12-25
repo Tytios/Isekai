@@ -6,6 +6,7 @@ using Isekai.Data;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Network;
 using Isekai.Simulation.Progression;
+using Isekai.Simulation.Saves;
 using Isekai.Simulation.Town;
 using Isekai.Simulation.World;
 
@@ -23,7 +24,12 @@ namespace Isekai.Presentation.World;
 /// <para>
 /// <b>Invité</b> : même graine, donc même terrain ; il ne simule ni monstres, ni groupes, ni
 /// directeur. Il affiche des « marionnettes » d'après les instantanés, marche librement et envoie
-/// sa dalle à chaque pas. Il garde sa propre progression (sa sauvegarde).
+/// sa dalle à chaque pas.
+/// </para>
+/// <para>
+/// <b>Personnage et monde</b> (<see cref="WorldVisit"/>) : l'invité reçoit le monde de l'hôte avant de charger la scène
+/// (<see cref="Core.States.ExplorationState"/>). Il y joue son propre personnage, seul sauvegardé chez lui ; ce que ce
+/// monde doit retenir de lui est gardé par l'hôte.
 /// </para>
 /// <para>
 /// Les combats sont dans WorldController.SharedFight.cs. Limite : le transport est ENet (adresse IP), en attendant les
@@ -34,16 +40,26 @@ public partial class WorldController
 {
     private NetRole _role = NetRole.Offline;
     private int _nextNetId = 2;
+
+    /// <summary>Ce que ce monde retient des amis de passage, par personnage ; et, chez l'hôte, qui est derrière chaque connexion.</summary>
+    private readonly Dictionary<string, VisitorSave> _visitors = new();
+    private readonly Dictionary<long, string> _visitorOf = new();
     private double _nextSnapshotAt;
-    private HexCoord? _sentCell;
 
     /// <summary>Le monde est chargé : avant cela, on n'a rien à dire à l'autre, ni rien à lui répondre.</summary>
     private bool _worldOpen;
     private double _nextHelloAt;
     private readonly Dictionary<int, Puppet> _puppets = new();
 
+    /// <summary>Le monde est entièrement chargé. Avant, on n'ouvre pas à l'ami : il en recevrait une copie inachevée (il refrappe chaque seconde).</summary>
+    private bool _worldReady;
+
     /// <summary>Invité : la silhouette d'une créature du monde de l'hôte.</summary>
-    private sealed record Puppet(UnitView View, HexCoord Cell, NetEntity Entity);
+    private sealed record Puppet(UnitView View, HexCoord Cell, NetEntity Entity)
+    {
+        /// <summary>Un monstre : ce qu'il a remarqué se voit au-dessus de lui.</summary>
+        public WorldMonster? Beast { get; init; }
+    }
 
     /// <summary>Le modèle d'aventurier du héros de l'invité, chez l'hôte.</summary>
     private const string GuestId = "guest";
@@ -69,14 +85,15 @@ public partial class WorldController
         net.PeerLeft += OnPeerLeft;
         if (IsGuest)
         {
-            net.ConnectionFailed += () => LeaveCoop("Impossible de rejoindre la partie.");
+            net.ConnectionFailed += () => LeaveCoop("Impossible de rejoindre ton ami.");
         }
 
         TreeExiting += () =>
         {
             net.MessageReceived -= OnNetMessage;
             net.PeerLeft -= OnPeerLeft;
-            // Quitter le monde (retour au menu) met fin à la partie à deux.
+            // Quitter le monde (retour au menu) met fin à la partie à deux. On laisse d'abord sa trace.
+            LeaveTrace();
             net.Stop();
         };
         Log.Info(LogCategory, IsGuest ? "Partie à deux : invité." : "Partie à deux : hôte, en attente d'un invité.");
@@ -88,8 +105,16 @@ public partial class WorldController
         {
             ThinkGuest();
         }
-        else if (_role == NetRole.Host && _time >= _nextSnapshotAt && _parties.FirstOrDefault(p => p.RemotePeer is not null) is { RemotePeer: { } peer } guest)
+        else if (_role == NetRole.Host && _parties.FirstOrDefault(p => p.RemotePeer is not null) is { RemotePeer: { } peer } guest)
         {
+            float delta = (float)GetProcessDeltaTime();
+            WalkFriend(guest, delta);
+            KeepWorldTurning(delta);
+            if (_time < _nextSnapshotAt)
+            {
+                return;
+            }
+
             _nextSnapshotAt = _time + CoopRules.SnapshotInterval;
             Game.Instance.Net.Send(peer, IsBelow(guest) && _den is { } den ? DenSnapshot(den) : Snapshot(guest.Cell), reliable: false);
         }
@@ -104,11 +129,23 @@ public partial class WorldController
 
         switch (message)
         {
+            case KnockMessage knock when _role == NetRole.Host && _worldReady:
+                ShowWorld(peer, knock);
+                break;
+            case TraceMessage trace when _role == NetRole.Host && _visitorOf.TryGetValue(peer, out string? visitor):
+                _visitors[visitor] = trace.Trace;
+                break;
             case HelloMessage hello when _role == NetRole.Host:
                 AdmitGuest(peer, hello);
                 break;
-            case PositionMessage position when _role == NetRole.Host:
-                MoveGuest(peer, new HexCoord(position.Q, position.R), position.Hp);
+            case WalkerMessage walk when _role == NetRole.Host:
+                MoveGuest(peer, walk);
+                break;
+            case CreditMessage credit when IsGuest:
+                OnCredit(credit);
+                break;
+            case NoticesMessage notices when IsGuest:
+                _noticesToRead = notices;
                 break;
             case WelcomeMessage welcome when IsGuest:
                 OnWelcome(welcome);
@@ -168,6 +205,27 @@ public partial class WorldController
 
     // ───────────────────────────── Hôte ─────────────────────────────
 
+    /// <summary>Un ami frappe à la porte : on lui montre notre monde, et ce qu'il s'y rappelle.</summary>
+    private void ShowWorld(long peer, KnockMessage knock)
+    {
+        if (knock.ProtocolVersion != NetMessage.Version)
+        {
+            Game.Instance.Net.Send(peer, new WelcomeMessage(Seed, 0, 0, 0, false, "Vos deux jeux n'ont pas la même version."));
+            return;
+        }
+
+        Game.Instance.Net.Send(peer, new WorldMessage(WorldVisit.Show(CaptureSave()), _visitors.GetValueOrDefault(knock.HeroId), _heroCell.Q, _heroCell.R));
+    }
+
+    /// <summary>Invité : le monde de l'ami retient ce que ce personnage y a fait.</summary>
+    private void LeaveTrace()
+    {
+        if (IsGuest && _guestNetId != 0)
+        {
+            Game.Instance.Net.Send(1, new TraceMessage(WorldVisit.Remember(CaptureSave(), Hero.Name)));
+        }
+    }
+
     private void AdmitGuest(long peer, HelloMessage hello)
     {
         if (_parties.Any(p => p.RemotePeer == peer))
@@ -206,6 +264,11 @@ public partial class WorldController
         SpawnParty(new AdventurerPartyResource { Name = hello.Name, Members = new Godot.Collections.Array<AdventurerResource> { member }, Start = new Vector2I(start.Q, start.R) });
         WorldParty guest = _parties[^1];
         guest.RemotePeer = peer;
+        if (hello.HeroId.Length > 0)
+        {
+            _visitorOf[peer] = hello.HeroId;
+        }
+
         guest.Members[0].Mana = hello.Mana;
         guest.Members[0].SpellPower = hello.SpellPower;
         guest.Members[0].Hp = System.Math.Clamp(hello.Hp, 1, hello.MaxHp);
@@ -215,60 +278,17 @@ public partial class WorldController
             Game.Instance.Net.Send(peer, descent);
         }
 
+        TellNotices();
         RefreshWorldLifeVisibility();
         Hud.Flash("PARTIE À DEUX", $"{hello.Name} (niv. {hello.Level}) vous rejoint.", 2.6);
         Log.Info(LogCategory, $"Invité admis : {hello.Name}, niveau {hello.Level}, deck {string.Join(", ", hello.Deck)}.");
-    }
-
-    /// <summary>L'invité a fait un pas : son héros suit, et les monstres hostiles voisins l'attaquent.</summary>
-    private void MoveGuest(long peer, HexCoord cell, int hp)
-    {
-        if (_parties.FirstOrDefault(p => p.RemotePeer == peer) is not { } guest || guest.Busy || !IsLand(cell))
-        {
-            return;
-        }
-
-        guest.Members[0].Hp = System.Math.Clamp(hp, 1, guest.Members[0].Data.MaxHp);
-        if (guest.Cell != cell)
-        {
-            if (guest.Cell.DistanceTo(cell) > 3)
-            {
-                // Il s'est réveillé ailleurs.
-                guest.Cell = cell;
-                guest.Members[0].View.SnapTo(Grid.CellToWorld(cell) + guest.Members[0].Offset);
-                RefreshWorldLifeVisibility();
-            }
-            else
-            {
-                MoveParty(guest, cell);
-            }
-
-            RefreshChunks();
-        }
-
-        if (_time < _guestSafeUntil || InVillage(cell))
-        {
-            return;
-        }
-
-        // Les bêtes paisibles le laissent passer : à lui de les chasser s'il veut (StrikeMessage).
-        WorldMonster? foe = _monsters
-            .Where(m => !m.Busy && m.Cell.DistanceTo(cell) <= 1 && m.Data.Temperament == Temperament.Aggressive)
-            .Where(m => !Isekai.Simulation.World.ExplorationAi.Avoids(m.Level, guest.Members[0].Data.Level, m.Data.AvoidLevelGap))
-            .OrderBy(m => m.Cell.DistanceTo(cell))
-            .FirstOrDefault();
-        if (foe is not null)
-        {
-            Log.Info(LogCategory, $"{guest.Data.Name} croise {foe.DisplayName}.");
-            SendGuestToFight(guest, foe, heroFirst: false);
-        }
     }
 
     private void OnPeerLeft(long peer)
     {
         if (IsGuest)
         {
-            LeaveCoop("L'hôte a fermé la partie.");
+            LeaveCoop("Ton ami a fermé sa partie.");
             return;
         }
 
@@ -291,6 +311,7 @@ public partial class WorldController
     private void DropGuest(WorldParty guest)
     {
         _delver = IsBelow(guest) ? null : _delver;
+        _friendWalk = null;
         _parties.Remove(guest);
         foreach (PartyMember member in guest.Members)
         {
@@ -303,14 +324,18 @@ public partial class WorldController
     /// <summary>Instantané du monde autour de l'invité.</summary>
     private SnapshotMessage Snapshot(HexCoord around)
     {
-        var entities = new List<NetEntity> { new(HostHeroNetId, NetEntityKind.Hero, "hero", Hero.Name, _heroCell.Q, _heroCell.R, _heroHp, _progress.Level, _combat is not null) };
+        bool fighting = _combat is not null;
+        var entities = new List<NetEntity>
+        {
+            Placed(new(HostHeroNetId, NetEntityKind.Hero, "hero", Hero.Name, _heroCell.Q, _heroCell.R, _heroHp, _progress.Level, fighting, Sneaking: _crouching, Room: fighting ? string.Empty : RoomKey), _heroView, _heroCell, fighting),
+        };
         entities.AddRange(_monsters
             .Where(m => m.Cell.DistanceTo(around) <= CoopRules.InterestRadius)
-            .Select(m => new NetEntity(m.NetId, NetEntityKind.Monster, m.Data.Id, m.DisplayName, m.Cell.Q, m.Cell.R, m.Hp, m.Level, m.Busy)));
+            .Select(m => Placed(new NetEntity(m.NetId, NetEntityKind.Monster, m.Data.Id, m.DisplayName, m.Cell.Q, m.Cell.R, m.Hp, m.Level, m.Busy, Wary: m.Awareness.Level, Alerted: m.Awareness.Alerted), m.View, m.Cell, m.Busy)));
         entities.AddRange(_parties
             .Where(p => p.RemotePeer is null && p.Cell.DistanceTo(around) <= CoopRules.InterestRadius && p.Members.Count > 0)
-            .Select(p => new NetEntity(p.NetId, NetEntityKind.Party, string.Join(",", p.Members.Select(m => m.Data.Id)), p.Data.Name, p.Cell.Q, p.Cell.R, p.Members.Sum(m => m.Hp), p.Members.Max(m => m.Data.Level), p.Busy)));
-        return new SnapshotMessage(_time, DayClock.Hour(PlaySeconds), entities);
+            .Select(p => Placed(new NetEntity(p.NetId, NetEntityKind.Party, string.Join(",", p.Members.Select(m => m.Data.Id)), p.Data.Name, p.Cell.Q, p.Cell.R, p.Members.Sum(m => m.Hp), p.Members.Max(m => m.Data.Level), p.Busy), p.Members[0].View, p.Cell, p.Busy)));
+        return new SnapshotMessage(PlaySeconds, entities);
     }
 
     /// <summary>Après un combat où l'invité était engagé : on lui raconte ce qu'il y a gagné, ou perdu (PV à zéro).</summary>
@@ -333,6 +358,7 @@ public partial class WorldController
     {
         guest.Members[0].Hp = guest.Members[0].Data.MaxHp;
         guest.Cell = VillageCell;
+        _friendWalk = null;
         _delver = IsBelow(guest) ? null : _delver;
         guest.Busy = false;
         RenewGuestView(guest);
@@ -354,14 +380,14 @@ public partial class WorldController
     private void SendHello()
     {
         int decisionPoints = System.Math.Max(1, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(_progress.Level));
-        Game.Instance.Net.Send(1, new HelloMessage(NetMessage.Version, Hero.Name, _progress.Level, MaxHeroHp, _heroHp, decisionPoints, _progress.Deck.ToList(), _magic.Mana, HeroSpellPower, _look));
+        Game.Instance.Net.Send(1, new HelloMessage(NetMessage.Version, Hero.Name, _progress.Level, MaxHeroHp, _heroHp, decisionPoints, _progress.Deck.ToList(), _magic.Mana, HeroSpellPower, _look, _saves.HeroId));
     }
 
     private void OnWelcome(WelcomeMessage welcome)
     {
         if (!welcome.Accepted)
         {
-            LeaveCoop($"Refusé par l'hôte : {welcome.Reason}");
+            LeaveCoop(welcome.Reason);
             return;
         }
 
@@ -376,26 +402,19 @@ public partial class WorldController
         _heroView.GlobalPosition = StandingSpot(_heroCell);
         CameraRig.SnapTo(_heroView.GlobalPosition);
         RefreshFog(force: true);
-        Hud.Flash("PARTIE À DEUX", "Tu as rejoint la partie de l'hôte.", 2.4);
+        Hud.Flash("PARTIE À DEUX", "Tu es dans le monde de ton ami, avec ton personnage.", 2.4);
     }
 
     private int _guestNetId;
 
-    /// <summary>L'invité envoie sa dalle à l'hôte quand il en change.</summary>
-    private void SendGuestPosition()
-    {
-        if (!IsGuest || _guestNetId == 0 || _sentCell == _heroCell)
-        {
-            return;
-        }
-
-        _sentCell = _heroCell;
-        Game.Instance.Net.Send(1, new PositionMessage(_heroCell.Q, _heroCell.R, _heroHp));
-    }
-
     /// <summary>Met les marionnettes à jour d'après l'instantané de l'hôte.</summary>
     private void ApplySnapshot(SnapshotMessage snapshot)
     {
+        if (System.Math.Abs(snapshot.PlaySeconds - PlaySeconds) > 2)
+        {
+            _playSecondsAtLoad += snapshot.PlaySeconds - PlaySeconds;
+        }
+
         var seen = new HashSet<int>();
         foreach (NetEntity entity in snapshot.Entities.Where(e => e.Id != _guestNetId))
         {
@@ -410,25 +429,12 @@ public partial class WorldController
 
                 UnitView view = UnitView.Create(visual, $"Net{entity.Id}");
                 AddChild(view);
-                view.GlobalPosition = Grid.CellToWorld(cell);
-                puppet = new Puppet(view, cell, entity);
-            }
-
-            if (puppet.Cell != cell)
-            {
-                if (puppet.Cell.DistanceTo(cell) > 2)
-                {
-                    puppet.View.SnapTo(Grid.CellToWorld(cell));
-                }
-                else
-                {
-                    _ = puppet.View.MoveAlong(new[] { Grid.CellToWorld(cell) }, MonsterWalkSpeed * 1.4f);
-                }
+                view.GlobalPosition = new Vector3(entity.X, entity.Y, entity.Z);
+                puppet = new Puppet(view, cell, entity) { Beast = BeastOf(entity, view, cell) };
             }
 
             puppet.View.SetLabel(entity.Busy ? $"{entity.Name} (combat)" : entity.Name, entity.Kind == NetEntityKind.Monster ? new Color(1f, 0.72f, 0.62f) : PartyLabelColor);
-            puppet.View.Visible = _fog.IsVisible(cell) && _combat is null && !InDen;
-            _puppets[entity.Id] = new Puppet(puppet.View, cell, entity);
+            _puppets[entity.Id] = puppet with { Cell = cell, Entity = entity };
         }
 
         foreach (int gone in _puppets.Keys.Where(id => !seen.Contains(id)).ToList())
@@ -437,6 +443,11 @@ public partial class WorldController
             _puppets.Remove(gone);
         }
     }
+
+    private WorldMonster? BeastOf(NetEntity entity, UnitView view, HexCoord cell)
+        => entity.Kind == NetEntityKind.Monster && AllSpecies().FirstOrDefault(m => m.Id == entity.Type) is { } species
+            ? new WorldMonster { NetId = entity.Id, Data = species, View = view, Home = cell, Cell = cell, LevelBonus = entity.Level - species.Level, DisplayName = entity.Name }
+            : null;
 
     private UnitVisualResource? PuppetVisual(NetEntity entity) => entity.Kind switch
     {
@@ -503,6 +514,7 @@ public partial class WorldController
     private void LeaveCoop(string reason)
     {
         Log.Warning(LogCategory, reason);
+        Game.Instance.Net.Farewell = $"{reason}\nTon personnage garde tout ce qu'il a gagné.";
         Game.Instance.Net.Stop();
         Game.Instance.Flow.ChangeState(GameStateId.MainMenu);
     }

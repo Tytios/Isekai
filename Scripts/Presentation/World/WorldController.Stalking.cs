@@ -84,31 +84,43 @@ public partial class WorldController
 
     // ───────────────────────────── Traque ─────────────────────────────
 
+    /// <summary>Chaque monstre s'occupe du plus proche : le héros, ou l'ami qui joue avec lui.</summary>
     private void Stalk(float delta)
     {
-        Vector3 hero = _heroView.GlobalPosition;
-        bool safe = InCampZone(_heroCell) || _time < _engageAllowedAt;
+        List<Prey> preys = SurfacePreys();
+        bool shown = _combat is null && !InDen;
         foreach (WorldMonster monster in _monsters.ToList())
         {
-            Vector3 toHero = hero - monster.View.GlobalPosition;
-            toHero.Y = 0f;
-            float distance = toHero.Length();
-            if (monster.Busy || distance > StalkRange)
+            if (monster.Busy || preys.Count == 0)
             {
                 Calm(monster);
                 continue;
             }
 
-            Temperament temper = TemperOf(monster);
-            bool spotted = monster.Awareness.Tick(safe ? 0f : NoticeRate(monster, toHero, distance), delta, monster.Data.Memory);
-            if (spotted)
+            Prey prey = preys.Count == 1 ? preys[0] : preys.MinBy(p => Flat2(p.At - monster.View.GlobalPosition).LengthSquared());
+            Vector3 toHero = prey.At - monster.View.GlobalPosition;
+            toHero.Y = 0f;
+            float distance = toHero.Length();
+            if (distance > StalkRange)
             {
-                Spot(monster, temper);
+                Calm(monster);
+                continue;
             }
 
-            if (distance < ContactReach && !safe && Touch(monster, temper, toHero))
+            bool safe = prey.Safe;
+            Temperament temper = TemperOf(monster, prey.Level);
+            bool spotted = monster.Awareness.Tick(safe ? 0f : NoticeRate(monster, prey, toHero, distance), delta, monster.Data.Memory);
+            if (spotted)
             {
-                return;
+                Spot(monster, temper, prey.Friend is null);
+            }
+
+            if (distance < ContactReach && !safe)
+            {
+                if (prey.Friend is null ? Touch(monster, temper, toHero) : TouchFriend(monster, temper, prey.Friend))
+                {
+                    return;
+                }
             }
 
             if (monster.Awareness.Alerted && temper != Temperament.Placid && !(safe && temper == Temperament.Aggressive))
@@ -128,45 +140,65 @@ public partial class WorldController
                 monster.View.Halt();
                 if (monster.Awareness.Searching)
                 {
-                    monster.View.FaceTowards(hero);
+                    monster.View.FaceTowards(prey.At);
                 }
 
                 monster.NextThinkAt = _time + 1.0;
             }
 
-            ShowAwareness(monster, distance, SensesOf(monster));
+            if (shown)
+            {
+                ShowAwareness(monster, prey.Friend is null ? distance : Flat2(_heroView.GlobalPosition - monster.View.GlobalPosition).Length(), SensesOf(monster));
+            }
         }
     }
 
-    /// <summary>Un monstre bien plus faible que le héros craint tout, quel que soit son caractère.</summary>
-    private Temperament TemperOf(WorldMonster monster)
-        => ExplorationAi.Avoids(monster.Level, _progress.Level, monster.Data.AvoidLevelGap) ? Temperament.Timid : monster.Data.Temperament;
+    /// <summary>Un monstre a rattrapé l'ami : le combat est à lui.</summary>
+    private bool TouchFriend(WorldMonster monster, Temperament temper, WorldParty friend)
+    {
+        if (!monster.Awareness.Alerted || temper != Temperament.Aggressive)
+        {
+            return false;
+        }
 
-    private float NoticeRate(WorldMonster monster, Vector3 toHero, float distance)
+        Log.Info(LogCategory, $"{monster.DisplayName} a rattrapé {friend.Data.Name}.");
+        SendGuestToFight(friend, monster, heroFirst: false);
+        return true;
+    }
+
+    /// <summary>Un monstre bien plus faible que le héros craint tout, quel que soit son caractère.</summary>
+    private Temperament TemperOf(WorldMonster monster, int? level = null)
+        => ExplorationAi.Avoids(monster.Level, level ?? _progress.Level, monster.Data.AvoidLevelGap) ? Temperament.Timid : monster.Data.Temperament;
+
+    private float NoticeRate(WorldMonster monster, Prey prey, Vector3 toHero, float distance)
     {
         // Le héros vient de le fuir (§8.2) : il sait où il est.
-        if (_time < monster.AlertUntil)
+        if (prey.Friend is null && _time < monster.AlertUntil)
         {
             return 2f;
         }
 
         // Chez lui, un monstre territorial (§9) sent venir l'intrus de tous côtés, sauf s'il se fait tout petit.
-        bool intruder = !_crouching && ExplorationAi.Defends(monster.Home, _heroCell, monster.Data.TerritoryRadius);
+        bool intruder = prey.Pace is not (HeroPace.Crouching or HeroPace.Hiding) && ExplorationAi.Defends(monster.Home, prey.Cell, monster.Data.TerritoryRadius);
         float angle = intruder ? 0f : Mathf.RadToDeg(Flat2(monster.View.Forward).AngleTo(Flat2(toHero)));
-        bool clear = HexPathfinder.HasLineOfSight(_map, monster.Cell, _heroCell);
-        return Stalking.NoticeRate(SensesOf(monster), distance, Mathf.Abs(angle), Pace, clear, _atmosphere.Darkness);
+        bool clear = HexPathfinder.HasLineOfSight(_map, monster.Cell, prey.Cell);
+        return Stalking.NoticeRate(SensesOf(monster), distance, Mathf.Abs(angle), prey.Pace, clear, _atmosphere.Darkness);
     }
 
     /// <summary>Elle vient de repérer le héros : un cri, et toute la meute le sait.</summary>
-    private void Spot(WorldMonster monster, Temperament temper)
+    private void Spot(WorldMonster monster, Temperament temper, bool onHero)
     {
-        Log.Info(LogCategory, $"{monster.DisplayName} repère le héros ({temper}).");
+        Log.Info(LogCategory, $"{monster.DisplayName} repère {(onHero ? "le héros" : "l'ami")} ({temper}).");
         if (temper == Temperament.Placid)
         {
             return;
         }
 
-        Game.Instance.Audio.PlayUi(UiSound.Notice);
+        if (onHero)
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Notice);
+        }
+
         Game.Instance.Audio.PlayVoice(monster.Data.Visual!.Voice, VoiceCue.Alert, 0f, monster.Data.Visual.SoundPitch);
         PopMark(monster);
         foreach (WorldMonster friend in _monsters.Where(m => m != monster && !m.Busy && m.Data.Id == monster.Data.Id
@@ -280,7 +312,7 @@ public partial class WorldController
             if (cell != monster.Cell)
             {
                 monster.Cell = cell;
-                monster.View.Visible = _fog.IsVisible(cell);
+                monster.View.Visible = _combat is null && _fog.IsVisible(cell);
             }
 
             return;

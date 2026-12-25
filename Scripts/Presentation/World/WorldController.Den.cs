@@ -534,7 +534,7 @@ public partial class WorldController
             _guards.Clear();
             _denCleared = true;
             _hoard = 25 + living.DestroyCamp();
-            _guild.Record(QuestKind.Raid, camp.QuestId);
+            Credit(QuestKind.Raid, camp.QuestId, 1, withFriend: _delver is not null);
             RememberDeed(DeedKind.ClearedLair, "Le repaire des bandits");
             Log.Info(LogCategory, $"Repaire {camp.Number} vidé, {_hoard} cuivre au coffre.");
         }

@@ -47,6 +47,13 @@ public sealed record SaveGame
 /// <summary>État du héros.</summary>
 public sealed record HeroSave
 {
+    /// <summary>Identité du personnage : le monde d'un ami le reconnaît à sa prochaine visite. Vide : ancienne sauvegarde.</summary>
+    public string Id { get; init; } = string.Empty;
+
+    /// <summary>Il sort de la création et n'a encore rien vécu : il reçoit l'équipement de départ.</summary>
+    [JsonIgnore]
+    public bool IsNew => Collection.Count == 0;
+
     public int Level { get; init; } = 1;
 
     public int Xp { get; init; }
@@ -219,6 +226,9 @@ public sealed record WorldSave
 
     /// <summary>Populations, marchands en route, bandits. Absent des anciennes sauvegardes : <c>null</c>, un monde neuf.</summary>
     public Living.LivingSave? Living { get; init; }
+
+    /// <summary>Ce que ce monde retient des amis de passage, par personnage (<see cref="HeroSave.Id"/>).</summary>
+    public Dictionary<string, VisitorSave> Visitors { get; init; } = new();
 
     public int? CampQ { get; init; }
 

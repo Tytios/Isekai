@@ -294,10 +294,7 @@ public partial class WorldController
 
         DungeonState state = living.Depths.Clear(LandOf(site), room, PlaySeconds);
         // Le fond vidé, il ne reste rien à demander : la guilde est satisfaite, même s'il restait moins de salles que prévu.
-        for (int i = state.EmptyAt is null ? 1 : site.Data.Rooms; i > 0; i--)
-        {
-            _guild.Record(QuestKind.Delve, site.Data.Id);
-        }
+        Credit(QuestKind.Delve, site.Data.Id, state.EmptyAt is null ? 1 : site.Data.Rooms, withFriend: _delver is not null);
 
         Log.Info(LogCategory, $"{site.Data.Id} : salle {room + 1}/{site.Data.Rooms} vidée.");
         if (state.EmptyAt is null)
@@ -329,17 +326,14 @@ public partial class WorldController
         }
 
         bool shared = _delver is not null;
-        (copper, found) = ShareChest(site.Data.Name.ToUpperInvariant(), copper, found, random);
+        (copper, found) = ShareChest(site.Data.Name.ToUpperInvariant(), copper, found, random, site.Data.Id);
         // L'objet de l'histoire attend là tant que personne ne l'a rapporté à qui le cherche.
-        if (site.Data.Keepsake is { } keepsake && _inventory.Count(keepsake.Id) == 0
-            && _guild.Quests.FirstOrDefault(q => q.Once && q.TargetId == keepsake.Id) is { } contract && !_guild.IsClosed(contract.Id))
+        if (TakeKeepsake(site))
         {
-            _inventory.Add(keepsake.Id, 1);
-            found[keepsake.Id] = 1;
+            found[site.Data.Keepsake!.Id] = 1;
         }
 
-        string lesson = site.Data.MasterCard is { } gift && _progress.TryAddToCollection(gift.Id)
-            ? $"\n[ SYSTÈME ]  Compétence acquise : {gift.Name.ToUpperInvariant()}. À placer dans le deck au feu de camp." : string.Empty;
+        string lesson = LearnFromMaster(site);
         Game.Instance.Audio.Play(Sfx.Coins);
         string loot = string.Join(", ", found.Select(f => $"{ItemName(f.Key)} ×{f.Value}").Append(Coins.Text(copper)));
         Log.Info(LogCategory, $"Coffre de {site.Data.Id} : {loot}.");

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Isekai.Simulation.Heroes;
+using Isekai.Simulation.Hex;
 using Isekai.Simulation.Saves;
 
 namespace Isekai.Core;
@@ -28,6 +29,10 @@ namespace Isekai.Core;
 /// Un fichier témoin, effacé à la sortie normale, permet de prévenir le joueur après un arrêt brutal.
 /// </para>
 /// <para>
+/// Chez un ami (<see cref="Visit"/>), on ne garde que le personnage : le monde de cette partie reste tel qu'on l'a
+/// laissé (<see cref="WorldVisit"/>).
+/// </para>
+/// <para>
 /// Un lancement direct de développement (<c>--start=Exploration</c>) ne touche jamais aux vraies
 /// parties, sauf avec <c>--save-slot=nom</c>, qui utilise un fichier de test.
 /// </para>
@@ -49,8 +54,17 @@ public sealed class SaveService : IGameService
     private string _name = SaveSlots.DefaultName(0);
     private ulong _lastWriteAt;
 
+    /// <summary>Pendant une visite : ma partie telle que je l'ai laissée.</summary>
+    private SaveGame? _home;
+
     /// <summary>Vrai quand la partie en cours doit être sauvegardée (choisie depuis le menu).</summary>
     public bool IsActive { get; private set; }
+
+    /// <summary>Identité du personnage joué : le monde d'un ami s'en souvient d'une visite à l'autre.</summary>
+    public string HeroId { get; private set; } = NewHeroId();
+
+    /// <summary>On joue dans le monde d'un ami.</summary>
+    public bool IsVisiting => _home is not null;
 
     /// <summary>Sauvegarde à reprendre au prochain chargement du monde (null : nouvelle partie).</summary>
     public SaveGame? PendingLoad { get; private set; }
@@ -75,6 +89,7 @@ public sealed class SaveService : IGameService
             _testFile = arg[SlotArgumentPrefix.Length..];
             IsActive = true;
             PendingLoad = Read(PathOf(0));
+            Recognize(PendingLoad);
             Log.Info(LogCategory, $"Emplacement de test « {_testFile} » ({(PendingLoad is null ? "nouvelle partie" : "reprise")}).");
         }
 
@@ -114,6 +129,21 @@ public sealed class SaveService : IGameService
         Activate(slot, SaveSlots.CleanName(name, slot));
         PendingLoad = null;
         PendingLook = null;
+        HeroId = NewHeroId();
+    }
+
+    /// <summary>
+    /// Part chez un ami avec le personnage choisi : le prochain monde chargé sera le sien. Un personnage tout neuf convient.
+    /// </summary>
+    /// <param name="world">Son monde.</param>
+    /// <param name="memory">Ce qu'il se rappelle de ce personnage.</param>
+    /// <param name="at">Où l'on arrive.</param>
+    public void Visit(SaveGame world, VisitorSave? memory, HexCoord at)
+    {
+        _home = PendingLoad ?? new SaveGame { Hero = new HeroSave { Look = PendingLook } };
+        PendingLook = null;
+        PendingLoad = WorldVisit.Enter(_home, world, memory, at);
+        Log.Info(LogCategory, $"Visite chez un ami ({(memory is null ? "première fois" : "déjà venu")}) : seul le personnage sera sauvegardé.");
     }
 
     /// <summary>Reprend la partie de cet emplacement. Faux si elle est absente ou illisible.</summary>
@@ -126,6 +156,7 @@ public sealed class SaveService : IGameService
 
         Activate(slot, SaveSlots.CleanName(save.Name, slot));
         PendingLoad = save;
+        Recognize(save);
         return true;
     }
 
@@ -154,6 +185,7 @@ public sealed class SaveService : IGameService
         _slot = slot;
         _name = name;
         IsActive = true;
+        _home = null;
         _lastWriteAt = Time.GetTicksMsec();
         if (_testFile is null)
         {
@@ -162,6 +194,11 @@ public sealed class SaveService : IGameService
             mark?.StoreString(name);
         }
     }
+
+    private static string NewHeroId() => Guid.NewGuid().ToString("N");
+
+    /// <summary>Une partie d'avant n'a pas d'identité : elle garde celle qu'on vient de lui tirer.</summary>
+    private void Recognize(SaveGame? save) => HeroId = save?.Hero.Id is { Length: > 0 } known ? known : NewHeroId();
 
     // ───────────────────────────── Lecture et écriture ─────────────────────────────
 
@@ -186,7 +223,9 @@ public sealed class SaveService : IGameService
         }
 
         _lastWriteAt = Time.GetTicksMsec();
-        return Store(PathOf(_slot), Capture() with { Name = _name, SavedAtUtc = DateTime.UtcNow });
+        SaveGame save = Capture();
+        save = _home is { } home ? WorldVisit.Return(home, save) : save;
+        return Store(PathOf(_slot), save with { Hero = save.Hero with { Id = HeroId }, Name = _name, SavedAtUtc = DateTime.UtcNow });
     }
 
     private void OnFatalError(object sender, UnhandledExceptionEventArgs error)

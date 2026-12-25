@@ -190,7 +190,11 @@ public partial class WorldController : IBagHost, ICraftHost
             }
         }
 
-        if (save.Hero.Worn is null)
+        if (save.Hero.IsNew)
+        {
+            // Il s'équipe plus tard, comme pour toute nouvelle partie.
+        }
+        else if (save.Hero.Worn is null)
         {
             GiveStartingGear(wear: true);
         }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -6,6 +7,7 @@ using Isekai.Core;
 using Isekai.Presentation.UI;
 using Isekai.Simulation.Network;
 using Isekai.Simulation.Progression;
+using Isekai.Simulation.Town;
 
 namespace Isekai.Presentation.World;
 
@@ -16,6 +18,9 @@ namespace Isekai.Presentation.World;
 public partial class WorldController
 {
     private const int DuoHoard = 25;
+
+    /// <summary>Une compagnie inventée, morte seulement dans le monde de l'hôte.</summary>
+    private const string DuoMark = "Compagnie de la sonde";
 
     private async Task ProbeDuo()
     {
@@ -28,6 +33,24 @@ public partial class WorldController
         {
             Probe(_role == NetRole.Host, "la partie à deux n'est pas ouverte");
             await ProbeDuoHost();
+        }
+    }
+
+    /// <summary>Avant qu'on frappe à la porte : de quoi reconnaître ce monde, et ce qui n'est qu'à celui qui l'héberge.</summary>
+    private void MarkDuoWorld()
+    {
+        _deadParties.Add(DuoMark);
+        _partyMoods[DuoMark] = 12;
+        _playSecondsAtLoad += 5000;
+    }
+
+    /// <summary>Personne ne doit attaquer l'ami avant l'heure.</summary>
+    private void ClearAround(Simulation.Hex.HexCoord cell)
+    {
+        foreach (WorldMonster near in _monsters.Where(m => m.Cell.DistanceTo(cell) <= 3 && !m.Busy).ToList())
+        {
+            _monsters.Remove(near);
+            near.View.QueueFree();
         }
     }
 
@@ -58,6 +81,7 @@ public partial class WorldController
         Refreshed();
         _crewOverride = false;
         WorldParty guest = Guest()!;
+        ClearAround(site.Cell);
         EnterDungeon(site);
         if (!await Until(() => _delver is not null, "l'ami ne descend pas"))
         {
@@ -66,7 +90,8 @@ public partial class WorldController
 
         Probe(IsBelow(guest) && guest.Members[0].View.GlobalPosition.Y < -50f && guest.Members[0].View.Visible, "l'ami ne se voit pas sous terre");
         Probe(JoiningParties().Contains(guest), "l'ami ne se battra pas en bas");
-        Probe(guest.Members[0].Sheet is { Deck.Count: > 0 }, "l'ami n'a pas envoyé ses cartes");
+        await Until(() => _visitors.Values.Any(v => v.PartyMoods.GetValueOrDefault("Aube d'essai") == 7), "ce monde ne retient rien de l'ami");
+        await Until(() => guest.Members[0].Sheet is { Deck.Count: > 0 }, "l'ami n'a pas envoyé ses cartes");
         int before = _guards.Count;
         // Assez solides pour tenir plusieurs tours, pas assez pour gagner.
         _guards.ForEach(g => g.Man.Hp = System.Math.Min(g.Man.MaxHp, 12));
@@ -92,11 +117,14 @@ public partial class WorldController
         Probe(_delver is null && !guest.Busy && _descentHere is null, "l'ami est resté sous terre");
 
         await ProbeLoneFights(guest);
+        await Until(() => InHamlet && guest.Members[0].View is { Visible: true } friendView && Flat2(friendView.GlobalPosition - _heroView.GlobalPosition).Length() < 40f, "on ne voit pas l'ami au village");
+        await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
         StandOn(site.Cell);
         Refreshed();
 
         // L'ami tombe : il se réveille au village, et l'hôte reste en bas.
         await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+        ClearAround(site.Cell);
         EnterDungeon(site);
         if (!await Until(() => _delver is not null, "l'ami ne redescend pas"))
         {
@@ -173,15 +201,13 @@ public partial class WorldController
         foreach (bool attacked in new[] { true, false })
         {
             await Until(() => guest.Cell == _dungeonSites[0].Cell && !guest.Busy && _time >= _guestSafeUntil, "l'ami n'est pas à l'entrée du donjon", 30);
-            foreach (WorldMonster near in _monsters.Where(m => m.Cell.DistanceTo(guest.Cell) <= 3 && !m.Busy).ToList())
-            {
-                _monsters.Remove(near);
-                near.View.QueueFree();
-            }
+            ClearAround(guest.Cell);
 
             int before = _monsters.Count;
             Simulation.Hex.HexCoord spot = guest.Cell.Neighbors().First(IsLand);
-            SpawnMonster(Species.Where(m => m.Visual is not null && (m.Temperament == Isekai.Simulation.World.Temperament.Aggressive) == attacked).MinBy(m => m.Level)!, spot);
+            SpawnMonster(Species.Where(m => m.Visual is not null && (m.Temperament == Isekai.Simulation.World.Temperament.Aggressive) == attacked
+                // Un monstre trop faible pour l'ami le fuirait.
+                && (!attacked || !Isekai.Simulation.World.ExplorationAi.Avoids(m.Level, guest.Members[0].Data.Level, m.AvoidLevelGap))).MinBy(m => m.Level)!, spot);
             if (_monsters.Count == before)
             {
                 Probe(false, $"pas de monstre à placer ({(attacked ? "attaqué" : "en chasse")})");
@@ -190,8 +216,13 @@ public partial class WorldController
 
             WorldMonster foe = _monsters[^1];
             foe.Hp = 1;
+            // Un héros immobile ne se remarque que de près et de face, surtout la nuit.
+            Vector3 friendAt = guest.Members[0].View.GlobalPosition;
+            foe.View.SnapTo(Grid.OnGround(friendAt.Lerp(foe.View.GlobalPosition, attacked ? 0.35f : 1f)));
+            foe.View.FaceNow(friendAt);
             if (!await Until(() => _guestFoes is not null, $"l'ami seul ne se bat pas ({(attacked ? "attaqué" : "en chasse")})", 30))
             {
+                Log.Info(LogCategory, $"{foe.DisplayName} niv. {foe.Level} contre {guest.Members[0].Data.Level}, {TemperOf(foe, guest.Members[0].Data.Level)}, vigilance {foe.Awareness.Level:0.00}, à {Flat2(foe.View.GlobalPosition - guest.Members[0].View.GlobalPosition).Length():0.0} m, dalles {foe.Cell} et {guest.Cell}, présent {_monsters.Contains(foe)}, occupé {foe.Busy}, chasse {foe.Hunting}, proies {string.Join(" ; ", SurfacePreys())}, marche {_friendWalk}.");
                 continue;
             }
 
@@ -203,6 +234,12 @@ public partial class WorldController
 
     private async Task ProbeDuoGuest()
     {
+        Probe(_saves.IsVisiting && _deadParties.Contains(DuoMark) && PlaySeconds >= 4999, $"l'ami n'est pas dans le monde de l'hôte (visite {_saves.IsVisiting}, marque {_deadParties.Contains(DuoMark)}, horloge {PlaySeconds:0})");
+        Probe(!_partyMoods.ContainsKey(DuoMark), "l'ami a hérité des relations de l'hôte");
+        Probe(_loadout.Owned.Count > 0 && _progress.Deck.Count > 0 && _heroHp == MaxHeroHp, "l'ami est arrivé sans son équipement");
+        await Until(() => _guestNetId != 0, "l'hôte ne reconnaît pas l'ami");
+        _partyMoods["Aube d'essai"] = 7;
+        SaveNow();
         if (!await FollowInDuo())
         {
             return;
@@ -214,6 +251,10 @@ public partial class WorldController
         Crouch(true);
         _heroView.SnapTo(_den.At(_den.Plan.Step(new(guard.Figure.X, guard.Figure.Y), new(-1.3f * Mathf.Sin(guard.Figure.Yaw), -1.3f * Mathf.Cos(guard.Figure.Yaw)))));
         await ToSignal(GetTree().CreateTimer(0.35), SceneTreeTimer.SignalName.Timeout);
+        // Un contrat d'essai sur ce donjon ; les vrais naissent du monde, quand il déborde.
+        _guild.ActiveQuests.ToList().ForEach(q => _guild.Abandon(q.Id));
+        var contract = new QuestDefinition("probe_delve", "Contrat d'essai", string.Empty, QuestKind.Delve, _dungeonSites[0].Data.Id, 1, AdventurerRank.F, 10, 10, 1, 0);
+        Probe(_guild.Post(contract) && _guild.Accept(contract.Id, _inventory, PlaySeconds), "l'ami ne peut pas prendre le contrat du donjon");
         int xp = _progress.Xp, level = _progress.Level, copper = _purse.Copper;
         Offer? strike = DenOffer(_heroView.GlobalPosition);
         Probe(_fightBelow || strike?.Kind == ContourKind.Attack, "on ne propose pas à l'ami de frapper");
@@ -221,6 +262,9 @@ public partial class WorldController
         await FollowFight("à deux");
         await Until(() => !_fightBelow, "le combat ne finit jamais chez l'ami", 120);
         Probe(_progress.Level > level || _progress.Xp > xp, "l'ami n'a pas eu sa part d'expérience");
+        await Until(() => _guild.Progress(contract, _inventory) > 0, "la salle vidée ne compte pas pour le contrat de l'ami");
+        _guild.Abandon(contract.Id);
+        _guild.Withdraw(contract.Id);
         await Until(() => _purse.Copper == copper + LootSplit.Coins(DuoHoard, 2)[1], "l'ami n'a pas eu sa part du coffre");
         await Until(() => !InDen && !_changingRoom, "l'ami ne remonte pas avec l'hôte");
         Probe(_shades.Count == 0 && _heroView.GlobalPosition.Y > -50f && Grid.Visible, "l'ami est mal revenu en surface");
@@ -234,6 +278,9 @@ public partial class WorldController
         Probe(hunt is not null, "on ne propose pas à l'ami de chasser");
         hunt?.Open();
         await FollowFight("seul, en chasse");
+        StandOn(VillageCell);
+        await Until(() => InHamlet && _puppets.TryGetValue(HostHeroNetId, out Puppet? host) && host.View.Visible && Flat2(host.View.GlobalPosition - _heroView.GlobalPosition).Length() < 40f, "l'ami ne voit pas l'hôte au village");
+        await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
         if (!await FollowInDuo())
         {
             return;
@@ -250,6 +297,8 @@ public partial class WorldController
             }
 
             Simulation.Combat.Combatant hero = fight.Session.ById(fight.Link.HeroId)!;
+            // L'hôte choisit la sienne d'abord : la même case, au même instant, ne va qu'à un seul.
+            await ToSignal(GetTree().CreateTimer(0.6), SceneTreeTimer.SignalName.Timeout);
             Simulation.Hex.HexCoord? wanted = fight.PickAnotherStart();
             Probe(wanted is not null, "l'ami n'a pas le choix de sa case");
             await Until(() => hero.Position == wanted, "l'ami ne se place pas où il veut");

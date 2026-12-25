@@ -90,6 +90,12 @@ public partial class MainMenu : Control
             }
         }
 
+        if (Game.Instance.Net.Farewell is { } farewell)
+        {
+            GetNode<Label>("%Notice").Text = farewell;
+            Game.Instance.Net.Farewell = null;
+        }
+
         WindowDressing.Dress(GetNode<PanelContainer>("%Window"));
         PlayOpeningAnimation();
         // Clavier et souris : la fenêtre garde toujours un bouton sélectionné, sauf sous une autre fenêtre.
@@ -217,11 +223,11 @@ public partial class MainMenu : Control
         box.AddChild(new MenuBanner("banner_pause", "PARTIE À DEUX", 120f, 0.7f));
         box.AddChild(new Label
         {
-            Text = "L'hôte fait vivre le monde ; l'invité y amène son propre héros. Ouvrir le port UDP " + Isekai.Simulation.Network.NetMessage.DefaultPort + " pour jouer par Internet.",
+            Text = "Rejoindre un ami, c'est entrer dans son monde avec ton personnage : niveau, rang, équipement et sac. Ce que tu y gagnes te reste, et ton propre monde t'attend. Celui qui héberge doit ouvrir le port UDP " + Isekai.Simulation.Network.NetMessage.DefaultPort + " pour jouer par Internet.",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             ThemeTypeVariation = "MutedLabel",
         });
-        var address = new LineEdit { Text = "127.0.0.1", PlaceholderText = "Adresse de l'hôte (IP[:port])" };
+        var address = new LineEdit { Text = "127.0.0.1", PlaceholderText = "Adresse de ton ami (IP[:port])" };
         box.AddChild(address);
 
         var status = new Label { HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = "NoticeLabel" };

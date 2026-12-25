@@ -5,6 +5,7 @@ using Isekai.Simulation.Hex;
 using Isekai.Simulation.Living;
 using Isekai.Simulation.Network;
 using Isekai.Simulation.Progression;
+using Isekai.Simulation.Town;
 using Isekai.Simulation.World;
 using Xunit;
 
@@ -18,7 +19,7 @@ public class CoopProtocolTests
     [Fact]
     public void Messages_RoundTrip_WithTheirType()
     {
-        var snapshot = new SnapshotMessage(12.5, 9.25, new List<NetEntity>
+        var snapshot = new SnapshotMessage(12.5, new List<NetEntity>
         {
             new(1, NetEntityKind.Hero, "hero", "Héros", 0, 0, 30, 2, false),
             new(7, NetEntityKind.Monster, "wolf", "Loup le Redouté", 3, -2, 18, 4, true),
@@ -29,8 +30,31 @@ public class CoopProtocolTests
         Assert.Equal(Hello with { Deck = hello.Deck }, hello);
         var decoded = Assert.IsType<SnapshotMessage>(NetCodec.Decode(NetCodec.Encode(snapshot)));
         Assert.Equal(snapshot.Entities, decoded.Entities);
-        Assert.Equal(new PositionMessage(4, 5, 20), NetCodec.Decode(NetCodec.Encode(new PositionMessage(4, 5, 20))));
+        var walk = new WalkerMessage(4.5f, 1f, -5f, 0.3f, HeroPace.Crouching, 20, "0:guild", true);
+        Assert.Equal(walk, NetCodec.Decode(NetCodec.Encode(walk)));
         Assert.IsType<CombatReportMessage>(NetCodec.Decode(NetCodec.Encode(new CombatReportMessage("Victoire", true, 12, 30, false))));
+    }
+
+    [Fact]
+    public void Big_Messages_AreCompressed_AndBrokenOnesIgnored()
+    {
+        var crowd = new SnapshotMessage(1, Enumerable.Range(0, 40).Select(i => new NetEntity(i, NetEntityKind.Monster, "wolf", $"Loup {i}", i, -i, 20, 3, false, i * 1.5f, 0.2f, i, 0.7f)).ToList());
+        byte[] sent = NetCodec.Encode(crowd);
+        Assert.InRange(sent.Length, 10, 1392);
+        Assert.Equal(crowd.Entities, Assert.IsType<SnapshotMessage>(NetCodec.Decode(sent)).Entities);
+        Assert.Null(NetCodec.Decode(sent[..(sent.Length / 2)]));
+        Assert.Null(NetCodec.Decode(new byte[] { 1, 2, 3 }));
+        Assert.Null(NetCodec.Decode(System.Array.Empty<byte>()));
+    }
+
+    [Fact]
+    public void Contracts_Travel_WithWhereToGo()
+    {
+        var quest = new QuestDefinition("alpha_1", "Le Balafré", "Un alpha.", QuestKind.Alpha, "land_3", 1, AdventurerRank.E, 40, 60, 8, 0) { Village = "bourg" };
+        var notices = Assert.IsType<NoticesMessage>(NetCodec.Decode(NetCodec.Encode(new NoticesMessage(new List<PostedQuest> { new(quest, "L'alpha : Bois Noir", 4, -7) }))));
+        Assert.Equal(new PostedQuest(quest, "L'alpha : Bois Noir", 4, -7), Assert.Single(notices.Posted));
+        var credit = new CreditMessage(QuestKind.Delve, "old_mine", 2, new Spoil("axe", "Lames grises"));
+        Assert.Equal(credit, NetCodec.Decode(NetCodec.Encode(credit)));
     }
 
     [Fact]

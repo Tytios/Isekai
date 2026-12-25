@@ -85,6 +85,7 @@ public partial class WorldController : IVillageHost
     /// <summary>Ce qui est écrit sur le papier, sous le texte.</summary>
     private string TargetText(QuestDefinition quest) => quest.Kind switch
     {
+        _ when IsGuest && _told.TryGetValue(quest.Id, out Simulation.Network.PostedQuest? told) => told.Goal,
         QuestKind.Hunt => $"{quest.Count} × {MonsterDisplayName(quest.TargetId)}",
         QuestKind.Gather => $"{quest.Count} × {ItemName(quest.TargetId)}",
         QuestKind.Alpha => $"L'alpha : {_living?.Wilds.Of(quest.TargetId)?.Land.Name ?? "disparu"}",
