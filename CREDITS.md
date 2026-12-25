@@ -98,6 +98,10 @@ servi qu'à classer les puissances : aucun nom propre, image ni personnage n'en 
 Le 25/12/2026 : les dix dessins de l'introduction (`Assets/Story/`, provisoires) sont des créations originales, tirées des
 modèles du jeu par nos scripts (`Tools/blender/dessiner_histoire.py`, `gravure.py`), sans IA générative.
 
+Le 25/12/2026 encore : icônes de l'ardoise du meunier, des casques de mineurs, du registre et de la petite lame
+(`Assets/Textures/Items/{mill_tally,miner_helmets,garrison_register,small_blade}.png`), création originale
+(`Tools/blender/illustrer_objets.py`), sans IA générative.
+
 Le 24/12/2026 toujours, mêmes conditions (**modèle et licence à confirmer**) : portraits de l'archère et du chef des bandits
 (`Assets/Textures/Portraits/bandit_*.png`), icônes de bière, tissu, farine, sel, outils, carcasse et cheval
 (`Assets/Textures/Items/`).

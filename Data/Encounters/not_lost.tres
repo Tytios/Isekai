@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="EncounterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="s"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterChoiceResource.cs" id="c"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_c.glb" id="p0"]
+[ext_resource type="Resource" path="res://Data/Villagers/Visuals/hooded_green.tres" id="w0"]
+[ext_resource type="Resource" path="res://Data/Items/travel_ration.tres" id="i0"]
+[ext_resource type="Resource" path="res://Data/Items/mana_shard.tres" id="i1"]
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("c")
+Label = "RETOURNER LA CARTE, SANS UN MOT"
+Reply = "Long silence. « … C’était voulu. » La silhouette te tend quelque chose, sans te regarder. « Pour le dérangement. Et pour la discrétion. »"
+Copper = 25
+
+[sub_resource type="Resource" id="o1"]
+script = ExtResource("c")
+Label = "PARTAGER UNE RATION"
+Hint = "Il t’en faut une."
+Reply = "« Vous n’étiez pas obligé. » La ration disparaît en quatre bouchées. On n’était pas perdu, mais on l’était depuis deux jours. « À force de tourner, j’en ai vu, des choses. »"
+Gives = ExtResource("i0")
+Gets = ExtResource("i1")
+Rumor = true
+
+[sub_resource type="Resource" id="o2"]
+script = ExtResource("c")
+Label = "INDIQUER LE FEU DE TON CAMP"
+Hint = "C’est de la lumière, au moins."
+Reply = "« Une lumière. Ça, je sais suivre. » La silhouette s’en va d’un pas sûr. Pas tout à fait dans la bonne direction, mais presque."
+Stamina = 5
+
+[resource]
+script = ExtResource("s")
+Id = "not_lost"
+Title = "Pas du tout perdu"
+Prompt = "parler à la silhouette qui tourne en rond"
+Text = "Une silhouette tient une carte. À l’envers.\n« Je ne suis pas perdu. Je vérifie. Ça fait trois fois que je vérifie ce rocher, il est très bien. »"
+FromHour = 16.0
+ToHour = 5.0
+ByRoad = false
+Props = [ExtResource("p0")]
+PropSpots = Array[Vector3]([Vector3(-1.6, -0.8, 0)])
+People = [ExtResource("w0")]
+PeopleSpots = Array[Vector3]([Vector3(0.6, 0.7, 20)])
+Choices = [SubResource("o0"), SubResource("o1"), SubResource("o2")]

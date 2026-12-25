@@ -44,7 +44,28 @@ public partial class WorldController
     /// <summary>Le donjon où se trouve le héros.</summary>
     private DungeonSite? _dungeon;
 
-    private DungeonState StateOf(DungeonSite site) => _dungeonStates.GetValueOrDefault(site.Data.Id) ?? new DungeonState(site.Data.Id);
+    /// <summary>Le monde vivant tient les comptes ; avant son réveil, il n'y a que la sauvegarde.</summary>
+    private DungeonState StateOf(DungeonSite site) => _living?.Depths.StateOf(site.Data.Id) ?? _dungeonStates.GetValueOrDefault(site.Data.Id) ?? new DungeonState(site.Data.Id);
+
+    private static Delve LandOf(DungeonSite site)
+    {
+        MonsterResource kin = site.Data.Dwellers[0];
+        return new Delve(site.Data.Id, site.Data.Name, kin.Id, kin.Name, kin.Plural, site.Cell, site.Data.Level, site.Data.Rooms, site.Data.Crowd);
+    }
+
+    /// <summary>Les donjons entrent dans le monde vivant : ils s'y remplissent, et ceux qui en sortent rôdent autour du porche.</summary>
+    private void OpenDepths(LivingWorld living)
+    {
+        foreach (DungeonSite site in _dungeonSites.Where(s => s.Data.Dwellers.Count > 0))
+        {
+            Delve land = LandOf(site);
+            List<HexCoord> around = site.Cell.Neighbors().Where(c => IsLand(c) && !InVillage(c)).ToList();
+            _lairsOf[land.StrayId] = (site.Data.Dwellers[0], around.Count > 0 ? around : new List<HexCoord> { site.Cell });
+            living.Depths.Open(land, _dungeonStates.GetValueOrDefault(site.Data.Id));
+        }
+
+        living.Depths.IsHeld = id => _dungeon?.Data.Id == id;
+    }
 
     // ───────────────────────────── Dans le monde ─────────────────────────────
 
@@ -123,12 +144,19 @@ public partial class WorldController
     private void OpenGate(DungeonSite site)
     {
         StopWalking();
-        DungeonState state = Dungeons.Refill(StateOf(site), PlaySeconds, DayClock.DayLengthSeconds);
-        _dungeonStates[site.Data.Id] = state;
+        if (_living is not { } living)
+        {
+            return;
+        }
+
+        DungeonState state = StateOf(site);
+        Delve land = LandOf(site);
         int cleared = Enumerable.Range(0, site.Data.Rooms).Count(state.IsCleared);
         int level = site.Data.Level + Dungeons.Hardening(state.Times);
         string where = state.EmptyAt is not null ? "Plus un bruit. Tu connais chaque marche, maintenant."
             : cleared > 0 ? "Tu reconnais l'odeur. Ce que tu as vidé l'est resté. Le reste t'attend."
+            : living.Depths.Outside(land) > 0 ? "La terre est piétinée devant le porche. Des pas en sortent. Aucun n'y retourne."
+            : living.Depths.IsWorrying(land) ? "Ça remue, en bas. Beaucoup. On dirait qu'ils se marchent dessus."
             : state.Times > 0 ? "C'était vide. Ça ne l'est plus : d'autres ont trouvé la porte."
             : site.Data.Threshold;
         string gauge = level - _progress.Level is var gap && gap >= 5 ? "À vue de nez, ce qui vit là te mangerait sans s'asseoir."
@@ -149,18 +177,17 @@ public partial class WorldController
 
     private void EnterDungeon(DungeonSite site)
     {
-        if (InDen || IsGuest || site.Data.Dwellers.Count == 0 || site.Data.Master is not { } master)
+        if (InDen || IsGuest || site.Data.Dwellers.Count == 0 || site.Data.Master is not { } master || _living is not { } living)
         {
             return;
         }
 
-        DungeonState state = Dungeons.Refill(StateOf(site), PlaySeconds, DayClock.DayLengthSeconds);
-        _dungeonStates[site.Data.Id] = state;
         GetReadyToDescend();
         _dungeon = site;
-        // Mêmes occupants à chaque visite, tant que d'autres ne s'y sont pas installés.
-        SeededRandom random = Draw.For(Seed, "dwellers-" + site.Data.Id, state.Times);
-        List<int> crowds = Enumerable.Range(0, site.Data.Rooms).Select(i => Dungeons.Dwellers(i, site.Data.Rooms, site.Data.Crowd, random)).ToList();
+        Delve land = LandOf(site);
+        int crewRoom = SendCrewAhead(site, land, living.Depths);
+        DungeonState state = StateOf(site);
+        IReadOnlyList<int> crowds = living.Depths.Crowds(land);
         _den = DenView.Create(DenPlan.Dungeon(Seed, site.Data.Id, site.Data.Style, crowds), Grid.CellToWorld(site.Cell), site.Data.Style);
         AddChild(_den);
         int level = site.Data.Level + Dungeons.Hardening(state.Times);
@@ -170,17 +197,19 @@ public partial class WorldController
             for (int k = 0; k < room.Guards.Count; k++)
             {
                 bool boss = room.Lair && k == 0;
-                MonsterResource who = boss ? master : site.Data.Dwellers[random.Next(0, site.Data.Dwellers.Count)];
-                if (state.IsCleared(i))
-                {
-                    continue;
-                }
-
+                // À la même place, le même : seul un nouveau peuplement change les têtes.
+                MonsterResource who = boss ? master : site.Data.Dwellers[Draw.For(Seed, "dweller-" + site.Data.Id, state.Times, i, k).Next(0, site.Data.Dwellers.Count)];
                 WorldMonster dweller = Dweller(who, boss ? level + 2 : level);
                 if (boss)
                 {
                     dweller.DisplayName = site.Data.MasterName;
-                    dweller.Toughness = MasterToughness;
+                    dweller.Toughness = site.Data.MasterToughness;
+                    dweller.Hp = dweller.MaxHp;
+                }
+
+                else
+                {
+                    dweller.Toughness = DwellerToughness(site.Data, k);
                     dweller.Hp = dweller.MaxHp;
                 }
 
@@ -192,11 +221,15 @@ public partial class WorldController
         _denCleared = state.EmptyAt is not null;
         _hoard = _denCleared && !state.Looted ? Dungeons.Hoard(level, state.Times) : 0;
         SettleBelow(_den);
+        RestCrew(_den, crewRoom);
         Log.Info(LogCategory, $"Descente dans {site.Data.Id} : {_guards.Count} occupants, niveau {level}, passage {state.Times + 1}.");
     }
 
-    /// <summary>PV du maître des lieux, comparés à ceux de son espèce au même niveau.</summary>
-    private const float MasterToughness = 1.3f;
+    /// <summary>
+    /// Quand la place manque, le manger aussi : les derniers venus sont les plus maigres. Une salle bondée est plus dangereuse,
+    /// pas imbattable (mesuré par « --balance=dungeon »).
+    /// </summary>
+    private static float DwellerToughness(DungeonResource data, int rank) => data.DwellerToughness * (rank < data.Crowd ? 1f : 0.55f);
 
     /// <summary>Une créature qui n'existe que dans ce donjon. Née plus forte que lui, elle garde son niveau.</summary>
     private WorldMonster Dweller(MonsterResource data, int level)
@@ -235,6 +268,7 @@ public partial class WorldController
 
             DenRoom room = _guards[at].Room;
             _guards.RemoveAt(at);
+            _living?.Depths.Fell(LandOf(site), 1);
             if (_guards.All(g => g.Room != room))
             {
                 RoomEmptied(site, den.Plan.Rooms.ToList().IndexOf(room));
@@ -252,8 +286,18 @@ public partial class WorldController
 
     private void RoomEmptied(DungeonSite site, int room)
     {
-        DungeonState state = StateOf(site).Clear(room, site.Data.Rooms, PlaySeconds);
-        _dungeonStates[site.Data.Id] = state;
+        if (_living is not { } living)
+        {
+            return;
+        }
+
+        DungeonState state = living.Depths.Clear(LandOf(site), room, PlaySeconds);
+        // Le fond vidé, il ne reste rien à demander : la guilde est satisfaite, même s'il restait moins de salles que prévu.
+        for (int i = state.EmptyAt is null ? 1 : site.Data.Rooms; i > 0; i--)
+        {
+            _guild.Record(QuestKind.Delve, site.Data.Id);
+        }
+
         Log.Info(LogCategory, $"{site.Data.Id} : salle {room + 1}/{site.Data.Rooms} vidée.");
         if (state.EmptyAt is null)
         {
@@ -271,7 +315,7 @@ public partial class WorldController
         DungeonState state = StateOf(site);
         int copper = _hoard;
         _hoard = 0;
-        _dungeonStates[site.Data.Id] = state with { Looted = true };
+        _living?.Depths.Loot(LandOf(site));
         _purse.Earn(copper);
         SeededRandom random = Draw.For(Seed, "chest-" + site.Data.Id, state.Times);
         var found = new SortedDictionary<string, int>(System.StringComparer.Ordinal);
@@ -284,10 +328,20 @@ public partial class WorldController
             }
         }
 
+        // L'objet de l'histoire attend là tant que personne ne l'a rapporté à qui le cherche.
+        if (site.Data.Keepsake is { } keepsake && _inventory.Count(keepsake.Id) == 0
+            && _guild.Quests.FirstOrDefault(q => q.Once && q.TargetId == keepsake.Id) is { } contract && !_guild.IsClosed(contract.Id))
+        {
+            _inventory.Add(keepsake.Id, 1);
+            found[keepsake.Id] = 1;
+        }
+
+        string lesson = site.Data.MasterCard is { } gift && _progress.TryAddToCollection(gift.Id)
+            ? $"\n[ SYSTÈME ]  Compétence acquise : {gift.Name.ToUpperInvariant()}. À placer dans le deck au feu de camp." : string.Empty;
         Game.Instance.Audio.Play(Sfx.Coins);
         string loot = string.Join(", ", found.Select(f => $"{ItemName(f.Key)} ×{f.Value}").Append(Coins.Text(copper)));
         Log.Info(LogCategory, $"Coffre de {site.Data.Id} : {loot}.");
-        _choiceMenu.Open(site.Data.Name, $"{(state.Times == 0 ? site.Data.Story + "\n" : string.Empty)}Dans le coffre : {loot}.", () => System.Array.Empty<MenuChoice>(), "banner_choice");
+        _choiceMenu.Open(site.Data.Name, $"{(state.Times == 0 ? site.Data.Story + "\n" : string.Empty)}Dans le coffre : {loot}.{lesson}", () => System.Array.Empty<MenuChoice>(), "banner_choice");
         RefreshExplorationHud();
         SaveNow();
     }

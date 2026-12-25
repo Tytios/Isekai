@@ -35,6 +35,9 @@ public enum QuestKind
 
     /// <summary>Mener un marchand à bon port.</summary>
     Escort,
+
+    /// <summary>Vider des salles d'un donjon.</summary>
+    Delve,
 }
 
 /// <summary>Une quête du tableau de la guilde (données, éditées en <c>.tres</c>).</summary>
@@ -70,6 +73,9 @@ public sealed record QuestDefinition(
 
     /// <summary>Quête urgente, lancée par la guilde quand le monde l'exige : mieux payée, elle disparaît quand le danger passe.</summary>
     public bool Urgent { get; init; }
+
+    /// <summary>Contrat unique : une fois rendu, il ne revient jamais, et personne d'autre que le héros ne le prend.</summary>
+    public bool Once { get; init; }
 
     /// <summary>Village où elle est affichée, pour une quête née en cours de partie.</summary>
     public string Village { get; init; } = string.Empty;
@@ -251,6 +257,9 @@ public sealed class Guild
     /// <summary>Secondes avant le retour d'une quête au tableau (0 si elle y est).</summary>
     public double RenewsIn(QuestDefinition quest, double now) => _renewAt.TryGetValue(quest.Id, out double at) ? Math.Max(0, at - now) : 0;
 
+    /// <summary>Ce contrat unique est rempli.</summary>
+    public bool IsClosed(string questId) => _renewAt.GetValueOrDefault(questId) == double.MaxValue;
+
     /// <summary>Le papier est arraché, mais la guilde ne l'a pas encore validé.</summary>
     public bool IsUnsigned(string questId) => _unsigned.Contains(questId);
 
@@ -342,7 +351,7 @@ public sealed class Guild
         }
         else
         {
-            _renewAt[questId] = now + Math.Max(0, quest.RenewSeconds);
+            _renewAt[questId] = quest.Once ? double.MaxValue : now + Math.Max(0, quest.RenewSeconds);
         }
 
         return new QuestReward(gold, quest.RewardXp, quest.RankPoints, AddRankPoints(quest.RankPoints));

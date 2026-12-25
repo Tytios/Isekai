@@ -68,7 +68,7 @@ Ou à la main :
 | `--join=127.0.0.1` | Partie à deux : rejoint l'hôte à cette adresse (`adresse:port` possible) |
 | `--coop` | Développement : ouvre la fenêtre « À deux » du menu principal |
 | `--pause` | Développement : ouvre le menu de pause dès l'arrivée en exploration (`--pause=options` : page des options) |
-| `--react=perfect` | Développement : réagit seul en combat (`perfect`, `parry` ou `miss`) pour vérifier la parade et les QTE d'enchaînement |
+| `--react=perfect` | Développement : réagit seul en combat (`perfect`, `parry`, `dodge`, `slip` pour une esquive ratée, ou `miss`), même avec `--autoplay`, pour vérifier la parade et les QTE d'enchaînement |
 | `--hour=22` | Développement : fige l'heure du monde (nuit, aube…) |
 | `--hamlet` | Développement : démarre dans le hameau (`--hamlet=x,z,lacet` : à cet endroit) |
 | `--stalk=mist_stag,12,back` | Développement : pose ce monstre à 12 m devant le héros, de dos (`back`) ou de face (`front`) |
@@ -90,9 +90,9 @@ Ou à la main :
 | `--slots` | Développement : ouvre le choix des emplacements de sauvegarde au menu |
 | `--help-chance=N` | Développement : chance (en %) qu'un groupe voisin propose son aide |
 | `--probe` | Sondes de test : le jeu se contrôle seul (données, formation, menus à 4 formats d'écran, commerce, marche, combat, retour) et se ferme avec le code 1 en cas d'échec. `--probe=1` à `5` en font chacun une part, à lancer en même temps (trois ou quatre à la fois) |
-| `--balance` | Développement : mesure les combats du début de partie (vraies données, IA des deux côtés, 60 combats par case) et les écrit dans la console. `--balance=foes` et `--balance=alpha` en font chacun une moitié. `--balance=world` fait vivre le monde 400 jours et écrit populations, alphas et prix |
+| `--balance` | Développement : mesure les combats du début de partie (vraies données, IA des deux côtés, 60 combats par case) et les écrit dans la console. `--balance=foes` et `--balance=alpha` en font chacun une moitié, `--balance=dungeon` mesure les donjons salle par salle. `--balance=world` fait vivre le monde 400 jours et écrit populations, alphas et prix |
 | `--settlement=N` | Développement : place le héros au village N (0 : le premier, 1 : Combegrise) ; `--hamlet`, `--hall` et `--tavern` parlent alors de celui-là |
-| `--show=scène` | Développement : ouvre une scène pour la voir (`ruin`, `roll`, `awake`, `table`, `thirteen`, `meals`, `song`, `brawl`, `fists`, `lair`, `den`, `denroom`, `sneak`, `denfight`, `chest`, `cart`, `caravan`, `escort`, `ambush`, `horse`, `ride`, `stable`, `carcass`, et pour les donjons `gate:0`, `dungeon:0`, `dungeonfight:0`, `dungeonend:0`, de 0 à 3) |
+| `--show=scène` | Développement : ouvre une scène pour la voir (`ruin`, `roll`, `awake`, `table`, `thirteen`, `meals`, `song`, `brawl`, `fists`, `lair`, `den`, `denroom`, `sneak`, `denfight`, `chest`, `cart`, `caravan`, `escort`, `ambush`, `horse`, `ride`, `stable`, `carcass`, et pour les donjons `gate:0`, `dungeon:0`, `dungeonfight:0`, `dungeonend:0`, `gatefull:0`, `dungeoncrew:0`, de 0 à 3 ; `encounter:cold_camp` pour une rencontre) |
 | `--play=3` / `--quit=3` | Développement (depuis le menu) : clique sur « Continuer », ou quitte, au bout de ce nombre de secondes |
 | `--away=30` | Développement (avec une partie reprise) : fait comme si le joueur revenait 30 heures plus tard |
 | `--crouch` / `--crit` / `--hold-ring=0.6` | Développement : héros accroupi ; tous ses coups critiques ; cercle de maintien figé à cette part |

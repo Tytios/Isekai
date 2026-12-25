@@ -75,7 +75,7 @@ public sealed class QuestBoard
         List<QuestDefinition> near = pool
             .Where(q => IsNear(guild.Rank, q.MinRank))
             .GroupBy(q => q.MinRank)
-            .SelectMany(rank => rank.OrderBy(q => fates?.MarkOf(q.Id) is null).Take(PerNearRank))
+            .SelectMany(rank => rank.OrderBy(q => !q.Once).ThenBy(q => fates?.MarkOf(q.Id) is null).Take(PerNearRank))
             .ToList();
         // Ce dont le pays a besoin ces jours-ci passe avant les annonces de toujours.
         List<QuestDefinition> pressing = pool.Where(q => guild.IsPosted(q.Id)).ToList();
@@ -179,6 +179,7 @@ public sealed class QuestBoard
             .Select(p => (p.Slot, Quest: p.Quest!))
             .ToList();
         var free = papers
+            .Where(p => !p.Quest.Once)
             .Where(p => !IsNear(guild.Rank, p.Quest.MinRank) || papers.Count(o => o.Quest.MinRank == p.Quest.MinRank) > 1)
             .ToList();
         if (free.Count == 0)

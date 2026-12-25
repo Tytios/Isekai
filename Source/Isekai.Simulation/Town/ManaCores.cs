@@ -8,7 +8,8 @@ namespace Isekai.Simulation.Town;
 /// <param name="Species">Bête dont il vient.</param>
 /// <param name="Level">Niveau de cette bête.</param>
 /// <param name="SentAt">Temps de jeu du départ.</param>
-public sealed record CoreShipment(string Species, int Level, double SentAt);
+/// <param name="CardId">Carte à graver avec ce noyau (<c>null</c> : il est vendu).</param>
+public sealed record CoreShipment(string Species, int Level, double SentAt, string? CardId = null);
 
 /// <summary>
 /// Les noyaux de monstres (demande de l'auteur du 25/12/2026). Toute bête de mana vit autour d'un noyau. Le sortir sans le
@@ -42,6 +43,12 @@ public static class ManaCores
 
     /// <summary>Ce que touche le héros.</summary>
     public static int Payment(int level) => Math.Max(1, (int)Math.Floor(Worth(level) * (1 - Fee)));
+
+    /// <summary>
+    /// Ce que coûte une gravure. C'est la part que les dépeceurs auraient gardée sur la vente : le noyau, lui, disparaît
+    /// dans la carte. Graver, c'est donc renoncer à son prix.
+    /// </summary>
+    public static int EngravingFee(int level) => Math.Max(1, Worth(level) - Payment(level));
 
     /// <summary>Les noyaux dont on a des nouvelles.</summary>
     /// <param name="sent">Tout ce qui est parti.</param>

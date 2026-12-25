@@ -121,6 +121,9 @@ public partial class DenView : Node3D
         _torches.Add((torch, energy));
     }
 
+    /// <summary>De quoi s'asseoir, pour qui se repose là.</summary>
+    public void Seat(Vec2 at) => Put(Furniture + "hall_stool.glb", at, 0f);
+
     /// <summary>Un point du plan, dans le monde.</summary>
     public Vector3 At(Vec2 point) => GlobalPosition + new Vector3(point.X, 0f, point.Y);
 

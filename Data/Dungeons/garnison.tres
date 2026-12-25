@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
 [ext_resource type="Resource" path="res://Data/Monsters/fallen_knight.tres" id="fallen_knight"]
 [ext_resource type="Resource" path="res://Data/Monsters/fallen_archer.tres" id="fallen_archer"]
+[ext_resource type="Resource" path="res://Data/Cards/skill_no_relief.tres" id="gift"]
+[ext_resource type="Resource" path="res://Data/Items/garrison_register.tres" id="keepsake"]
 
 [resource]
 script = ExtResource("script")
@@ -16,6 +18,10 @@ Style = 3
 Dwellers = [ExtResource("fallen_knight"), ExtResource("fallen_archer")]
 Master = ExtResource("fallen_knight")
 MasterName = "Le Capitaine de garde"
+DwellerToughness = 0.7
+MasterToughness = 1.0
+MasterCard = ExtResource("gift")
+Keepsake = ExtResource("keepsake")
 Threshold = "Des marches nettes, un porche droit. En bas, des pas : dix, un arrêt, dix encore. La relève, à l’heure, depuis très longtemps."
 Hearsay = "« On a retrouvé un fort, {lieu}, mais vers le bas. Les soldats y sont encore. On leur avait dit de tenir jusqu’à la relève. »"
 Story = "Un registre, ouvert à la dernière page. « Toujours pas de relève. Rien à signaler. » La même ligne, page après page, d’une écriture qui tremble de moins en moins."

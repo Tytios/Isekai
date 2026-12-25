@@ -47,6 +47,25 @@ public class GuildHallTests
     }
 
     [Fact]
+    public void UniqueContract_IsNeverTakenByOthers_AndNeverComesBack()
+    {
+        var once = new QuestDefinition("story", "Le registre", "", QuestKind.Gather, "register", 1, AdventurerRank.F, 10, 10, 10, 60) { Once = true };
+        var guild = new Guild(new[] { once }, Thresholds, save: new GuildSave());
+        QuestBoard board = Filled(guild);
+        Assert.Contains("story", board.Papers);
+        Assert.Null(board.TakenByOther(guild, new SeededRandom(1)));
+
+        var bag = new Inventory();
+        Assert.True(guild.Accept("story", bag, 0));
+        bag.Add("register", 1);
+        Assert.False(guild.IsClosed("story"));
+        Assert.NotNull(guild.TurnIn("story", bag, 100));
+        Assert.True(guild.IsClosed("story"));
+        Assert.Equal(QuestStatus.Renewing, guild.StatusOf(once, bag, 1e12));
+        Assert.DoesNotContain("story", Filled(guild, 3).Papers);
+    }
+
+    [Fact]
     public void Board_IsFilledOncePerDay()
     {
         Guild guild = NewGuild();

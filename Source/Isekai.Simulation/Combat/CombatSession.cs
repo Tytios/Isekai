@@ -405,7 +405,7 @@ public sealed partial class CombatSession
         _activeUse = use;
         try
         {
-            foreach (ICardEffect effect in definition.Effects)
+            foreach (ICardEffect effect in Dodges(combatant, target, definition) ? System.Array.Empty<ICardEffect>() : definition.Effects)
             {
                 effect.Apply(this, combatant, target, definition);
                 if (IsOver)
@@ -555,6 +555,55 @@ public sealed partial class CombatSession
     /// </summary>
     public void SetDefense(Combatant defender, DefenseOutcome outcome) => defender.PendingDefense = outcome;
 
+    /// <summary>
+    /// Case où le défenseur sauterait pour esquiver cette carte (<c>null</c> : esquive impossible). Il s'écarte de
+    /// l'attaquant, sans sauter dans le feu, ni dans une toile, ni monter une marche.
+    /// </summary>
+    /// <remarks>
+    /// On n'esquive ni un souffle ou un balayage (il couvre aussi la case d'à côté), ni les pieds pris dans une toile.
+    /// </remarks>
+    public HexCoord? DodgeCell(Combatant attacker, Combatant defender, CardDefinition card)
+    {
+        if (defender.IsHeavy || card.Effects.Any(e => e is AreaDamageEffect) || StepsInto(defender, defender.Position) > 1
+            || defender.Cards.Hand.Any(c => c.Definition.InHandMoveCostMultiplier > 1))
+        {
+            return null;
+        }
+
+        return defender.Position.Neighbors()
+            .Where(c => CanStand(c) && !IsOccupied(c) && !Burns(defender, c) && StepsInto(defender, c) == 1 && HeightDifference(c, defender.Position) <= 0)
+            .OrderByDescending(c => c.DistanceTo(attacker.Position))
+            .ThenBy(c => c.Q).ThenBy(c => c.R)
+            .Select(c => (HexCoord?)c)
+            .FirstOrDefault();
+    }
+
+    /// <summary>Joue l'esquive prévue : vrai si la carte part dans le vide.</summary>
+    private bool Dodges(Combatant attacker, Combatant? defender, CardDefinition card)
+    {
+        if (defender is not { PendingDefense: DefenseOutcome.Dodged } || attacker.Team == defender.Team)
+        {
+            return false;
+        }
+
+        // Réussie ou non, la réaction est consommée ; sans place où aller, le coup porte normalement.
+        defender.PendingDefense = DefenseOutcome.None;
+        if (DodgeCell(attacker, defender, card) is not { } cell)
+        {
+            return false;
+        }
+
+        defender.Position = cell;
+        Events.Publish(new DodgedEvent(defender, attacker, cell));
+        if (defender.IsFleeing && !_exitCells.Contains(cell))
+        {
+            defender.IsFleeing = false;
+            Events.Publish(new FleeFailedEvent(defender));
+        }
+
+        return true;
+    }
+
     /// <summary>Chance de coup critique de cette carte, sur 100.</summary>
     public static int CritChance(Combatant source, CardDefinition? card) => Math.Clamp(source.CritChance + (card?.CritBonus ?? 0), 0, 100);
 
@@ -584,9 +633,10 @@ public sealed partial class CombatSession
             {
                 DefenseOutcome.Perfect => 0,
                 DefenseOutcome.Parried => (int)MathF.Round(damage * Rules.ParryDamageFactor),
+                DefenseOutcome.DodgeFailed => (int)MathF.Ceiling(damage * Rules.FailedDodgeFactor),
                 _ => damage,
             };
-            Events.Publish(new DefenseResolvedEvent(target, source, defense, damage - kept));
+            Events.Publish(new DefenseResolvedEvent(target, source, defense, Math.Max(0, damage - kept)));
             damage = kept;
         }
 

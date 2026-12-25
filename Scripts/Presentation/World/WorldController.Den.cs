@@ -195,6 +195,7 @@ public partial class WorldController
         _guards.Clear();
         den.QueueFree();
         _den = null;
+        BringCrewUp();
         _dungeon = null;
         RefreshVillagersVisibility();
         _atmosphere.Indoors = false;
@@ -262,6 +263,7 @@ public partial class WorldController
             }
         }
 
+        WalkCrew(den, delta);
         WatchDen(den, delta);
     }
 
@@ -415,6 +417,11 @@ public partial class WorldController
         if (_denCleared && _hoard > 0 && den.Chest is { } chest && Flat2(chest.GlobalPosition - hero).Length() < 2.6f)
         {
             return new Offer(_dungeon is null ? "ouvrir le coffre du chef" : "ouvrir le coffre", OpenHoard, ContourKind.Collect, chest);
+        }
+
+        if (CrewOffer(hero) is { } crew)
+        {
+            return crew;
         }
 
         return Vec2.Distance(den.On(hero), den.Plan.Entrance) < 1.9f ? new Offer("remonter à l'air libre", () => _ = ThroughTheDoor(LeaveDen), ContourKind.Use) : null;

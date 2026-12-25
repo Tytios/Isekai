@@ -39,6 +39,7 @@ public static class InputActions
     public const string WorldMap = "world_map";
     public const string Meditate = "meditate";
     public const string React = "react";
+    public const string Dodge = "dodge";
     public const string Interact = "interact";
     public const string Sprint = "sprint";
     public const string Crouch = "crouch";
@@ -67,6 +68,7 @@ public static class InputActions
         (Meditate, "MÉDITER", Key.N),
         (EndTurn, "VALIDER LE TOUR", Key.Space),
         (React, "PARER", Key.Space),
+        (Dodge, "ESQUIVER", Key.Shift),
         (CombatSpeed, "COMBAT RAPIDE", Key.V),
     };
 

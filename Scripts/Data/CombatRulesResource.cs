@@ -173,6 +173,14 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "0.01,0.2,0.005,suffix:s")]
     public double PerfectWindow { get; set; } = 0.06;
 
+    /// <summary>Tolérance d'une esquive autour de l'impact.</summary>
+    [Export(PropertyHint.Range, "0.01,0.3,0.005,suffix:s")]
+    public double DodgeWindow { get; set; } = 0.09;
+
+    /// <summary>Dégâts reçus après une esquive ratée.</summary>
+    [Export(PropertyHint.Range, "1,3,0.05")]
+    public float FailedDodgeFactor { get; set; } = 1.5f;
+
     /// <summary>Multiplicateur des fenêtres avec l'option « fenêtres larges ».</summary>
     [Export(PropertyHint.Range, "1,4,0.1")]
     public double WideWindowMultiplier { get; set; } = 2;
@@ -183,6 +191,7 @@ public partial class CombatRulesResource : Resource
         LeadTime = DefenseLeadTime,
         ParryWindow = System.Math.Max(PerfectWindow, ParryWindow),
         PerfectWindow = PerfectWindow,
+        DodgeWindow = DodgeWindow,
         WideMultiplier = WideWindowMultiplier,
     };
 
@@ -231,5 +240,6 @@ public partial class CombatRulesResource : Resource
         MaxTurnSeconds = System.Math.Max(TurnSeconds, MaxTurnSeconds),
         ParryDamageFactor = ParryDamageFactor,
         PerfectCounterDamage = PerfectCounterDamage,
+        FailedDodgeFactor = FailedDodgeFactor,
     };
 }

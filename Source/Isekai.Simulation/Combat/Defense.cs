@@ -16,6 +16,12 @@ public enum DefenseOutcome
 
     /// <summary>Parfait : dégâts annulés, et petite contre-attaque.</summary>
     Perfect,
+
+    /// <summary>Esquivé : la carte entière part dans le vide, et le défenseur change de case.</summary>
+    Dodged,
+
+    /// <summary>Esquive ratée : pris en plein mouvement, il encaisse davantage.</summary>
+    DodgeFailed,
 }
 
 /// <summary>Fenêtres de temps de la parade, en secondes autour de l'instant de l'impact.</summary>
@@ -30,11 +36,14 @@ public sealed record DefenseTuning
     /// <summary>Écart toléré pour une parade parfaite.</summary>
     public double PerfectWindow { get; init; } = 0.06;
 
-    /// <summary>Option d'accessibilité « fenêtres larges » : multiplie les deux fenêtres.</summary>
+    /// <summary>Écart toléré pour une esquive : plus serré que la parade, plus large que la parade parfaite.</summary>
+    public double DodgeWindow { get; init; } = 0.09;
+
+    /// <summary>Option d'accessibilité « fenêtres larges » : multiplie toutes les fenêtres.</summary>
     public double WideMultiplier { get; init; } = 2;
 
     /// <summary>Les mêmes fenêtres, plus larges (au-dessus de 1) ou plus étroites : c'est la difficulté du geste.</summary>
-    public DefenseTuning Eased(double ease) => this with { ParryWindow = ParryWindow * ease, PerfectWindow = PerfectWindow * ease };
+    public DefenseTuning Eased(double ease) => this with { ParryWindow = ParryWindow * ease, PerfectWindow = PerfectWindow * ease, DodgeWindow = DodgeWindow * ease };
 }
 
 /// <summary>
@@ -79,6 +88,12 @@ public static class DefenseTiming
 
         return distance <= tuning.ParryWindow * scale ? DefenseOutcome.Parried : DefenseOutcome.Missed;
     }
+
+    /// <summary>
+    /// Résultat d'une esquive. Pas de demi-réussite : ou bien on n'est plus là, ou bien on est pris en plein mouvement.
+    /// </summary>
+    public static DefenseOutcome GradeDodge(double offset, DefenseTuning tuning, bool wide = false)
+        => Math.Abs(offset) <= tuning.DodgeWindow * (wide ? tuning.WideMultiplier : 1) ? DefenseOutcome.Dodged : DefenseOutcome.DodgeFailed;
 
     /// <summary>
     /// L'appui n'est plus possible : la fenêtre de parade est passée. Un appui trop tôt est aussi

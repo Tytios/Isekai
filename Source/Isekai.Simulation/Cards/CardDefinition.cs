@@ -63,6 +63,9 @@ public sealed class CardDefinition
     /// <summary>Effets appliqués, dans l'ordre, quand la carte est jouée.</summary>
     public IReadOnlyList<ICardEffect> Effects { get; init; } = Array.Empty<ICardEffect>();
 
+    /// <summary>Le trait gravé dans la carte, s'il y en a un (ses effets sont déjà dans <see cref="Effects"/>).</summary>
+    public CardTrait? Trait { get; init; }
+
     /// <summary>
     /// Carte « morte » : son arme n'est plus portée (§7.1). Elle encombre la main sans pouvoir
     /// être jouée, jusqu'à la prochaine composition du deck en lieu sûr.

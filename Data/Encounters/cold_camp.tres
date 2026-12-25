@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EncounterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="s"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterChoiceResource.cs" id="c"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/tent.glb" id="p0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/campfire.glb" id="p1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/sack.glb" id="p2"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/fallen_logs.glb" id="p3"]
+[ext_resource type="Resource" path="res://Data/Items/cloth.tres" id="i0"]
+[ext_resource type="Resource" path="res://Data/Items/salt.tres" id="i1"]
+[ext_resource type="Resource" path="res://Data/Items/old_coin.tres" id="i2"]
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("c")
+Label = "PRENDRE CE QUI TRAÎNE"
+Hint = "Ils ne reviendront peut-être pas."
+Reply = "Un peu de tissu, propre, bien plié. Quelqu’un avait prévu de rester. Tu ne touches pas au bol."
+Gets = ExtResource("i0")
+GetsCount = 2
+
+[sub_resource type="Resource" id="o1"]
+script = ExtResource("c")
+Label = "LAISSER DU SEL SOUS LA PIERRE"
+Hint = "Il t’en faut."
+Reply = "Tu poses le sel sur le mot. À côté, une vieille pièce, posée là exprès : « pour qui aura attendu avec toi ». Elle est pour toi, il faut croire."
+Gives = ExtResource("i1")
+Gets = ExtResource("i2")
+
+[sub_resource type="Resource" id="o2"]
+script = ExtResource("c")
+Label = "S’ASSEOIR UN MOMENT"
+Hint = "Il n’y a pas de mal à ça."
+Reply = "Tu t’assieds du côté du bol vide. L’autre place reste libre. On est bien, ici. C’est sûrement pour ça qu’ils s’étaient arrêtés."
+Stamina = 15
+
+[resource]
+script = ExtResource("s")
+Id = "cold_camp"
+Title = "Un campement vide"
+Prompt = "fouiller le campement abandonné"
+Text = "Une tente, un feu presque éteint, deux bols. L’un est vide, l’autre est encore plein. Personne ne laisse un bol plein.\nSous une pierre, un mot : « Parti chercher du sel. Ne mange pas sans moi. »"
+FromHour = 0.0
+ToHour = 24.0
+ByRoad = false
+Props = [ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3")]
+PropSpots = Array[Vector3]([Vector3(-1.5, -0.6, 30), Vector3(1.1, 0.6, 0), Vector3(-0.2, 1.9, 70), Vector3(2.6, 1.6, 110)])
+Choices = [SubResource("o0"), SubResource("o1"), SubResource("o2")]

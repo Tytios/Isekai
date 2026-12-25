@@ -92,7 +92,16 @@ Des lieux fixes du monde, chacun à sa distance du départ, avec ses murs, ses o
   plus forts à chaque fois (quatre niveaux au plus).
 - Au fond : le maître et un coffre, deux fois mieux garni la première fois, et ce que le lieu a à raconter.
 - On les trouve en marchant ou par les tavernes ; l'entrée est alors sur la carte. Aucune bannière.
-- Pas encore : quêtes de guilde vers un donjon, descente à deux (l'invité reste dehors, comme pour les repaires).
+- **Ils se remplissent (idée de l'auteur, 25/12/2026)** : un donjon laissé tranquille se peuple peu à peu, jusqu'à un plafond. On
+  l'entend au porche avant que cela n'arrive ; ensuite, ils sortent par petits groupes et rôdent autour (six dehors au plus, jamais
+  dans un village). Pas d'explosion soudaine. Les derniers venus sont maigres : une salle bondée est plus dure, pas imbattable.
+- **Le monde corrige** : la guilde affiche un contrat pour éclaircir, et des groupes y descendent sans nous. On peut les croiser en
+  bas, discuter, les rejoindre ou les laisser. Ils vident des salles, mais laissent le maître et le coffre au héros.
+- **Un contrat unique par histoire** : quelqu'un attend l'objet au fond du coffre (l'ardoise, les trois casques, le registre, la lame).
+  Personne d'autre ne le prend, et il ne revient jamais (`Once`).
+- **La carte du maître** : Coup de panse, Toile de la Doyenne, Toujours pas de relève, Marteau et tenaille. Nulle part ailleurs.
+- Équilibre mesuré par `--balance=dungeon`. Règles dans `Depths`.
+- Pas encore : descente à deux (l'invité reste dehors, comme pour les repaires).
 
 ## 6. Progression
 
@@ -302,7 +311,8 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
     - quelques enchaînements cachés se découvrent en jouant, comme Estoc plongeant.
 - **Accessibilité** : option « fenêtres larges », ou « réactions automatiques » (réussite simple assurée, jamais parfaite).
 - **Défense : choix de réalisation (16/12/2026, à valider)** :
-  - Une seule touche (Espace ou F) : « parade » et « esquive » ne font qu'un pour l'instant. Une esquive distincte (autre touche, déplacement d'une case) pourra venir avec les armes légères.
+  - Espace ou F : parer.
+  - **Esquive (25/12/2026, validée par l'auteur, réalisée)** : Maj, pendant le même anneau, entre les deux traits bleus (±0,09 s, deux fois plus serré que la parade). Réussie : la carte entière part dans le vide, statuts et recul compris, et le héros saute sur une case libre. Ratée : la moitié de dégâts en plus. Impossible les pieds pris (toile, crachat), sans case libre, ou contre un coup de zone. Les « réactions automatiques » parent toujours, elles n'esquivent pas.
   - **Refait le 24/12/2026 (demandé par l'auteur : trop fin, trop rapide, on ne comprenait pas quoi faire)**. Un éclat doré annonce le geste. Une large **bande dorée** reste fixe ; un **anneau bleu** se resserre à vitesse constante pendant 1,15 s. On appuie quand il est dans la bande ; son cœur clair donne le geste parfait. La touche est écrite au centre, la consigne dessous. Réussi : une onde et des étincelles.
   - **La bande dit la vérité** : sa largeur est exactement la tolérance (±0,18 s parade, ±0,06 s parfaite, doublées avec « fenêtres larges »). Elle s'élargit ou s'amincit selon la **difficulté** : un adversaire de plus haut niveau frappe plus sec, une carte chère se voit venir, un long enchaînement est plus serré (`ReactionEase`, de 0,65 à 1,5). Appuyer trop tôt est définitif : on ne peut pas marteler.
   - Parade : moitié des dégâts. Parfaite : aucun dégât et riposte de 2. Tout est réglable dans `Data/combat_rules.tres` (groupe « Réactions »).
@@ -460,6 +470,7 @@ pouvoir se vendre, on ne reprend donc aucun nom propre ni aucun personnage du ma
 - Le rang se déduit du niveau (`MonsterRanks.OfLevel`) : E ≤ 3, D ≤ 7, C ≤ 12, B ≤ 18, A ≤ 28, S au-delà.
 - **Aucun équipement ni argent sur les monstres** : seulement des ressources à transformer ou à vendre. Éclats et cristaux de mana servent d'étalon entre les rangs.
 - **Noyaux de monstres (25/12/2026, décision de l'auteur)** (à ne pas confondre avec le noyau de mana du héros) : les alphas, les chefs et les très grandes bêtes en portent un, pris dans la carcasse. Le héros ne sait pas l'extraire : seuls les dépeceurs de la guilde de la capitale le peuvent. Depuis n'importe quel comptoir, on l'expédie ; trois jours plus tard, la guilde verse sa valeur moins un quart pour le travail, ou rend le noyau intact des sept plus grandes espèces. Règles dans `ManaCores`.
+- **Graver une carte (25/12/2026, validé par l'auteur, réalisé)** : au comptoir, au lieu de vendre un noyau, on l'envoie avec une carte d'attaque du deck. Trois jours plus tard, elle garde un trait de la bête : second coup, critique, toile, venin, froid, braise, effroi, blocage ou soin. Le noyau disparaît, on paie le quart que la capitale aurait gardé. Un seul trait par carte, définitif ; il la suit quand elle évolue. Traits dans `Data/CardTraits/`, règles dans `CardTrait`.
 - Escorte de la même espèce : `CompanionCount` sans `Companion`.
 - L'expérience du héros va maintenant jusqu'au niveau 40, avec des PD en plus aux niveaux 14, 20, 26 et 32.
 - **Anciennes espèces mises de côté**, prêtes à revenir : `Data/Monsters/Anciens/`, leurs modèles et leurs portraits. Leurs noms restent dans certains exemples plus anciens de ce document.
@@ -734,6 +745,13 @@ Le monde avance par quarts de journée, que le héros regarde ou non. Tout est d
 - **On l'apprend sur l'écran de chargement** : « TROIS JOURS ONT PASSÉ », une ligne par jour, une touche pour passer. Le reste se raconte à la taverne.
 - Règle : `World/WorldCatchUp.cs`. Phrases des jours calmes : `Data/loading_lines.tres`.
 
+### 11.8 Rencontres de voyage (25/12/2026, validé par l'auteur, réalisé)
+
+Six petites scènes sans combat, posées dans le monde selon l'heure et l'endroit : la carriole embourbée et le courrier au bord des
+routes, le campement vide, la silhouette « pas du tout perdue », la cueillette de l'aube et le guetteur d'étoiles dans les clairières.
+On les voit de loin et rien n'oblige à s'arrêter. Une chance sur deux par quart de journée, et la même ne revient pas avant six jours.
+Fiches dans `Data/Encounters/` (l'auteur peut en ajouter sans code), règles dans `Encounters`.
+
 ## 12. Multijoueur et monde persistant
 
 **24/12/2026, décision de l'auteur** : « À DEUX » est grisé dans l'accueil, il reviendra. Tout nouveau système se code prêt pour le réseau (hasard à graine, état sauvegardé, règles dans la simulation).
@@ -785,7 +803,7 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 
 ## 13. Questions ouvertes
 
-- **Idées de combat (25/12/2026)** : graver ses cartes avec les noyaux des monstres (à décider). Refusé par l'auteur : viser une partie du corps (« trop faciliter les combats »), les pièges et la chasse préparée.
+- **Idées de combat (25/12/2026)** : refusé par l'auteur : viser une partie du corps (« trop faciliter les combats »), les pièges et la chasse préparée.
 
 - Pendant qu'un joueur est en combat, le monde continue-t-il de tourner pour l'autre joueur (oui a priori) ? Le joueur en combat est-il visible et vulnérable sur la carte ?
 - Le monde est-il généré de façon procédurale, fait à la main, ou un mélange ?

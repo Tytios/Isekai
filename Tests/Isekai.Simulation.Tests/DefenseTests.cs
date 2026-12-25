@@ -32,6 +32,64 @@ public class DefenseTests
     }
 
     [Fact]
+    public void Dodge_AvoidsTheWholeCard_AndStepsAway()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero);
+        Combatant monster = TestCards.Monster(new HexCoord(1, 0), deck: TestCards.Spit);
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, monster);
+        var events = TestCards.Record<DodgedEvent>(combat);
+        combat.EndTurn(hero);
+
+        combat.SetDefense(hero, DefenseOutcome.Dodged);
+        Assert.True(combat.TryPlayCard(monster, TestCards.InHand(monster, TestCards.Spit), hero));
+
+        // Même le crachat, que la parade n'arrête pas, passe à côté.
+        Assert.False(hero.Cards.HandContains(TestCards.SpitStatus.Id));
+        Assert.Equal(30, hero.Hp);
+        Assert.Equal(2, hero.Position.DistanceTo(monster.Position));
+        Assert.Equal(hero.Position, Assert.Single(events).Cell);
+        Assert.Equal(DefenseOutcome.None, hero.PendingDefense);
+    }
+
+    [Fact]
+    public void FailedDodge_HurtsMore()
+    {
+        (CombatSession combat, Combatant hero, Combatant monster) = Duel();
+        combat.SetDefense(hero, DefenseOutcome.DodgeFailed);
+        combat.TryPlayCard(monster, TestCards.InHand(monster, TestCards.Bite), hero);
+        Assert.Equal(25, hero.Hp);
+        Assert.Equal(HexCoord.Zero, hero.Position);
+    }
+
+    [Fact]
+    public void Dodge_NeedsRoom_AndFreeFeet_AndACardThatMissesTheNextCell()
+    {
+        (CombatSession combat, Combatant hero, Combatant monster) = Duel();
+        Assert.NotNull(combat.DodgeCell(monster, hero, TestCards.Bite));
+
+        var sweep = new Cards.CardDefinition { Id = "sweep", Name = "Fauchage", Effects = new Cards.ICardEffect[] { new Cards.AreaDamageEffect(4, Cards.AreaShape.Arc) } };
+        Assert.Null(combat.DodgeCell(monster, hero, sweep));
+
+        combat.AddStatusCard(hero, TestCards.SpitStatus, Cards.PileDestination.Hand);
+        Assert.Null(combat.DodgeCell(monster, hero, TestCards.Bite));
+
+        // Sans place où aller, le coup porte comme si de rien n'était.
+        combat.SetDefense(hero, DefenseOutcome.Dodged);
+        combat.TryPlayCard(monster, TestCards.InHand(monster, TestCards.Bite), hero);
+        Assert.Equal(27, hero.Hp);
+    }
+
+    [Fact]
+    public void DodgeWindow_IsTighterThanTheParry()
+    {
+        var tuning = new DefenseTuning();
+        Assert.Equal(DefenseOutcome.Dodged, DefenseTiming.GradeDodge(-0.08, tuning));
+        Assert.Equal(DefenseOutcome.DodgeFailed, DefenseTiming.GradeDodge(0.12, tuning));
+        Assert.Equal(DefenseOutcome.Parried, DefenseTiming.Grade(0.12, tuning));
+        Assert.Equal(DefenseOutcome.Dodged, DefenseTiming.GradeDodge(0.12, tuning, wide: true));
+    }
+
+    [Fact]
     public void PerfectDefense_CountersTheAttacker()
     {
         (CombatSession combat, Combatant hero, Combatant monster) = Duel();

@@ -13,7 +13,7 @@ namespace Isekai.Data;
 public partial class CardResource : Resource
 {
     // Une définition par niveau, créée à la demande et partagée (voir ToDefinition).
-    private readonly Dictionary<(int Level, bool Dead), CardDefinition> _definitions = new();
+    private readonly Dictionary<(int Level, bool Dead, string? Trait), CardDefinition> _definitions = new();
 
     [ExportGroup("Identité")]
     [Export]
@@ -178,13 +178,14 @@ public partial class CardResource : Resource
     /// </summary>
     /// <param name="level">Niveau de la carte.</param>
     /// <param name="dead">Carte « morte » : son arme n'est pas portée (§7.1).</param>
-    public CardDefinition ToDefinition(int level = 1, bool dead = false)
+    /// <param name="trait">Trait gravé dans la carte.</param>
+    public CardDefinition ToDefinition(int level = 1, bool dead = false, CardTrait? trait = null)
     {
         level = System.Math.Max(1, level);
-        if (!_definitions.TryGetValue((level, dead), out CardDefinition? definition))
+        if (!_definitions.TryGetValue((level, dead, trait?.Id), out CardDefinition? definition))
         {
-            definition = Build(level, dead);
-            _definitions[(level, dead)] = definition;
+            definition = Build(level, dead, trait);
+            _definitions[(level, dead, trait?.Id)] = definition;
         }
 
         return definition;
@@ -194,12 +195,15 @@ public partial class CardResource : Resource
     public IEnumerable<CardResource> WithEvolutions()
         => EvolutionCards.SelectMany(e => e.WithEvolutions()).Prepend(this);
 
-    private CardDefinition Build(int level, bool dead) => new()
+    /// <summary>La ligne qu'un trait ajoute au bas de la carte.</summary>
+    public static string Engraving(CardTrait? trait) => trait is null ? string.Empty : $"\n◆ {trait.Text}";
+
+    private CardDefinition Build(int level, bool dead, CardTrait? trait) => new()
     {
         Id = Id,
         Name = Name,
         Level = level,
-        Description = dead ? "ARME NON PORTÉE : injouable.\n" + Describe(level) : Describe(level),
+        Description = (dead ? "ARME NON PORTÉE : injouable.\n" : string.Empty) + Describe(level) + Engraving(trait),
         IsDead = dead,
         ItemId = ItemId.Length > 0 ? ItemId : null,
         Kind = Kind,
@@ -212,8 +216,9 @@ public partial class CardResource : Resource
         ExhaustOnPlay = ExhaustOnPlay,
         IsMagic = IsMagic,
         ManaCost = ManaCost,
-        CritBonus = CritBonus,
-        Effects = Effects.Select(e => e.ToEffect(level)).ToArray(),
+        CritBonus = CritBonus + (trait?.CritBonus ?? 0),
+        Trait = trait,
+        Effects = trait?.Engrave(Effects.Select(e => e.ToEffect(level)).ToArray()) ?? Effects.Select(e => e.ToEffect(level)).ToArray(),
         InHandMoveCostMultiplier = InHandMoveCostMultiplier,
         InHandAttackCostBonus = InHandAttackCostBonus,
         InHandDamagePerTurn = InHandDamagePerTurn,

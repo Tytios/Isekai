@@ -129,6 +129,10 @@ public partial class CombatController : Node
     private double _defenseElapsed;
     private ulong _defenseFrameTicks;
     private double? _defensePress;
+
+    // Esquive : possible contre ce coup ? et est-ce elle qu'on a choisie ?
+    private bool _canDodge;
+    private bool _dodgePressed;
     private Combatant? _skipAttackAnimationOf;
 
     /// <summary>Réglages du ressenti des coups (arrêt sur image, secousse), à donner avant <see cref="Begin"/>.</summary>
@@ -558,8 +562,11 @@ public partial class CombatController : Node
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (_defenseActive && inputEvent.IsActionPressed(InputActions.React))
+        bool dodge = _canDodge && inputEvent.IsActionPressed(InputActions.Dodge);
+        if (_defenseActive && (dodge || inputEvent.IsActionPressed(InputActions.React)))
         {
+            // Un seul geste compte : le premier.
+            _dodgePressed = _defensePress is null ? dodge : _dodgePressed;
             // Instant exact de l'appui : temps de la dernière image + ce qui s'est écoulé depuis.
             _defensePress ??= _defenseElapsed + (Time.GetTicksUsec() - _defenseFrameTicks) / 1_000_000.0 * Engine.TimeScale;
             GetViewport().SetInputAsHandled();
@@ -1275,7 +1282,7 @@ public partial class CombatController : Node
     /// <summary>Texte de la carte en main, avec l'apport de l'arme : le bâton se lit sur chaque sort.</summary>
     private string? HandText(CardDefinition definition)
         => _cardData.TryGetValue(definition, out CardResource? data) && !definition.IsDead
-            ? data.Describe(definition.Level, _session.Fury + _hero.Power + (definition.IsMagic ? _hero.SpellPower : _hero.WeaponPower + _hero.Edge)) + EdgeText(definition)
+            ? data.Describe(definition.Level, _session.Fury + _hero.Power + (definition.IsMagic ? _hero.SpellPower : _hero.WeaponPower + _hero.Edge)) + CardResource.Engraving(definition.Trait) + EdgeText(definition)
             : null;
 
     /// <summary>Ce que le hasard et la surprise ajoutent à une attaque.</summary>
@@ -1632,9 +1639,23 @@ public partial class CombatController : Node
 
                     Game.Instance.Audio.Play(Sfx.Block);
                     break;
+                case DefenseOutcome.DodgeFailed:
+                    defender.ShowFloatingText("EN PLEIN MOUVEMENT", DamageColor);
+                    break;
             }
 
             return Task.CompletedTask;
+        });
+
+        // Il n'est plus là quand le coup tombe : un bond de côté, et la lame passe.
+        On<DodgedEvent>(async e =>
+        {
+            UnitView defender = _views[e.Defender];
+            defender.Puff();
+            defender.ShowFloatingText("ESQUIVÉ", Inks.Awakening);
+            Game.Instance.Audio.PlaySwing(_strike, -4f, 1.2f);
+            await defender.Shove(new[] { _grid.CellToWorld(e.Cell) });
+            defender.FaceTowards(_views[e.Attacker].GlobalPosition);
         });
 
         On<BlockGainedEvent>(e =>
@@ -1772,7 +1793,7 @@ public partial class CombatController : Node
     /// de tour, déjà annoncés et contrés par la parade des cartes) ne le sont pas.
     /// </summary>
     private bool IsParryable(Combatant attacker, CombatDecision decision)
-        => !_autoplay
+        => (!_autoplay || DemoReaction().Active)
             && decision.Kind == CombatDecisionKind.PlayCard
             && decision.Target == _hero
             && _session.GuardOf(_hero, attacker) is null
@@ -1809,10 +1830,11 @@ public partial class CombatController : Node
         DefenseTuning timing = Defense.Eased(ReactionEase.Parry(attacker.Level - _hero.Level, card.Cost));
         await RunReactionRing(view, AnimationOf(card, delayed: false), StrikeOf(card), _views[_hero], attacker, timing, "PARE", offset =>
         {
-            outcome = DefenseTiming.Grade(offset, timing, Game.Instance.Settings.WideReactionWindows);
-            Log.Info(LogCategory, $"Parade contre {attacker.Name} : {outcome} (écart {FormatOffset(offset)}, t={Time.GetTicksMsec()} ms).");
+            bool wide = Game.Instance.Settings.WideReactionWindows;
+            outcome = _dodgePressed && offset is { } at ? DefenseTiming.GradeDodge(at, timing, wide) : DefenseTiming.Grade(offset, timing, wide);
+            Log.Info(LogCategory, $"{(_dodgePressed ? "Esquive" : "Parade")} contre {attacker.Name} : {outcome} (écart {FormatOffset(offset)}, t={Time.GetTicksMsec()} ms).");
             ShowDefenseVerdict(_hud.Reaction, outcome, offset);
-        });
+        }, canDodge: _session.DodgeCell(attacker, _hero, card) is not null);
         return outcome;
     }
 
@@ -1829,8 +1851,9 @@ public partial class CombatController : Node
     /// <param name="timing">Fenêtres de ce geste, selon sa difficulté.</param>
     /// <param name="action">Ce qu'on fait en appuyant (« PARE », « ENCHAÎNE »).</param>
     /// <param name="verdict">Appelé dès l'appui, ou dès que la fenêtre est passée, avec l'écart à l'impact (<c>null</c> : pas d'appui).</param>
+    /// <param name="canDodge">La seconde touche, l'esquive, est proposée.</param>
     /// <returns>Quand le coup tombe, pour que les dégâts suivent l'animation.</returns>
-    private async Task RunReactionRing(UnitView striker, string animation, StrikeSound strike, UnitView ringOn, Combatant? skipCardAnimationOf, DefenseTuning timing, string action, Action<double?> verdict)
+    private async Task RunReactionRing(UnitView striker, string animation, StrikeSound strike, UnitView ringOn, Combatant? skipCardAnimationOf, DefenseTuning timing, string action, Action<double?> verdict, bool canDodge = false)
     {
         double impactInAnimation = striker.ActionLength(animation) * 0.5;
         double lead = Math.Max(timing.LeadTime, impactInAnimation);
@@ -1840,8 +1863,10 @@ public partial class CombatController : Node
         ReactionRing ring = _hud.Reaction;
         double scale = wide ? timing.WideMultiplier : 1;
         ring.Position = _camera.UnprojectPosition(ringOn.GlobalPosition + (Vector3.Up * 1.1f));
-        ring.Begin(action, lead, timing.ParryWindow * scale, timing.PerfectWindow * scale);
+        ring.Begin(action, lead, timing.ParryWindow * scale, timing.PerfectWindow * scale, canDodge ? timing.DodgeWindow * scale : 0);
         _defensePress = null;
+        _canDodge = canDodge;
+        _dodgePressed = false;
         _defenseElapsed = 0;
         _defenseFrameTicks = Time.GetTicksUsec();
         _defenseActive = true;
@@ -1869,6 +1894,7 @@ public partial class CombatController : Node
                 if (demo && _defensePress is null && demoOffset is { } offset && _defenseElapsed >= lead + offset)
                 {
                     _defensePress = _defenseElapsed;
+                    _dodgePressed = canDodge && OS.GetCmdlineUserArgs().Any(a => a is "--react=dodge" or "--react=slip");
                 }
 
                 ring.Position = _camera.UnprojectPosition(ringOn.GlobalPosition + Vector3.Up * 1.1f);
@@ -1890,6 +1916,7 @@ public partial class CombatController : Node
         finally
         {
             _defenseActive = false;
+            _canDodge = false;
             if (!attackStarted)
             {
                 _skipAttackAnimationOf = null;
@@ -1988,6 +2015,12 @@ public partial class CombatController : Node
             case DefenseOutcome.Parried:
                 ring.ShowResult("PARÉ", BlockColor, sparks: 1);
                 break;
+            case DefenseOutcome.Dodged:
+                ring.ShowResult("ESQUIVÉ !", Inks.Awakening, sparks: 2);
+                break;
+            case DefenseOutcome.DodgeFailed:
+                ring.ShowResult(offset < 0 ? "PARTI TROP TÔT" : "PARTI TROP TARD", DamageColor);
+                break;
             default:
                 ring.ShowResult(offset is null ? "RATÉ" : offset < 0 ? "TROP TÔT" : "TROP TARD", InfoColor);
                 break;
@@ -1995,8 +2028,8 @@ public partial class CombatController : Node
     }
 
     /// <summary>
-    /// Option de développement « --react=perfect|parry|miss » : appuie seul, pile à l'impact,
-    /// un peu après, ou jamais (captures et vérification sans clavier).
+    /// Option de développement « --react=perfect|parry|dodge|slip|miss » : appuie seul, pile à l'impact,
+    /// un peu après, ou jamais ; dodge et slip esquivent, juste ou trop tard (captures et vérification sans clavier).
     /// </summary>
     private static (double? Offset, bool Active) DemoReaction()
     {
@@ -2008,6 +2041,10 @@ public partial class CombatController : Node
                     return (0.0, true);
                 case "--react=parry":
                     return (0.1, true);
+                case "--react=dodge":
+                    return (0.0, true);
+                case "--react=slip":
+                    return (Game.Instance.Settings.WideReactionWindows ? 0.3 : 0.15, true);
                 case "--react=miss":
                     return (null, true);
             }

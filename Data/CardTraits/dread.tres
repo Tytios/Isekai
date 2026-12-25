@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardTraitResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardTraitResource.cs" id="t"]
+[ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="s_status"]
+[ext_resource type="Resource" path="res://Data/Cards/status_fear.tres" id="st"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_status")
+StatusCard = ExtResource("st")
+Destination = 1
+Count = 1
+
+[resource]
+script = ExtResource("t")
+Id = "dread"
+Name = "Effroi"
+Text = "Glisse une Peur dans sa pioche."
+Species = Array[String](["fallen_knight", "fallen_archer", "death_knight", "lich"])
+Effects = [SubResource("e0")]

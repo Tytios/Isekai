@@ -28,6 +28,9 @@ public partial class CampMenu : CanvasLayer
 
     private HeroProgress _progress = null!;
     private IReadOnlyDictionary<string, CardResource> _cards = null!;
+
+    /// <summary>Le trait gravé dans une carte.</summary>
+    private Func<string, Simulation.Cards.CardTrait?> _traitOf = _ => null;
     private Func<(int Hp, int MaxHp)> _health = null!;
     private Stamina _stamina = null!;
     private Func<string?> _rest = null!;
@@ -145,8 +148,10 @@ public partial class CampMenu : CanvasLayer
     /// <param name="rest">Action de repos (soigne le héros et récupère de la fatigue) ; renvoie un message éventuel (attaque nocturne).</param>
     /// <param name="canAdd">Motif du refus d'ajouter une carte au deck (équipement), ou <c>null</c>.</param>
     /// <param name="readOnly">Écran Deck : consultation seule, hors du feu de camp.</param>
-    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Func<string?> rest, Func<string, string?>? canAdd = null, bool readOnly = false)
+    /// <param name="traitOf">Trait gravé dans une carte (par identifiant).</param>
+    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Func<string?> rest, Func<string, string?>? canAdd = null, bool readOnly = false, Func<string, Simulation.Cards.CardTrait?>? traitOf = null)
     {
+        _traitOf = traitOf ?? (_ => null);
         _readOnly = readOnly;
         _title.Title = readOnly ? "DECK" : "FEU DE CAMP";
         _title.Show(readOnly ? "banner_deck" : "banner_camp", readOnly ? 0.2f : 0.66f);
@@ -209,7 +214,7 @@ public partial class CampMenu : CanvasLayer
     {
         CardProgress progress = _progress.Card(card.Id);
         bool inDeck = _progress.Deck.Contains(card.Id);
-        var definition = card.ToDefinition(progress.Level);
+        var definition = card.ToDefinition(progress.Level, trait: _traitOf(card.Id));
 
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 4);

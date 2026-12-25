@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/death_guard.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="s_block"]
+[ext_resource type="Script" path="res://Scripts/Data/CureStatusEffectResource.cs" id="s_cure"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_block")
+Amount = 10
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("s_cure")
+Count = 1
+
+[resource]
+script = ExtResource("card")
+Id = "skill_no_relief"
+Name = "Toujours pas de relève"
+Description = "Ce que le Capitaine a fait chaque jour, depuis très longtemps : tenir. Absorbe {block} dégâts et retire {cure} carte de statut."
+Kind = 1
+Targeting = 1
+Cost = 4
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+Effects = [SubResource("e0"), SubResource("e1")]
+AnimationName = "Melee_Blocking"
+Strike = 0
+Illustration = ExtResource("art")

@@ -55,6 +55,7 @@ public partial class WorldController
             return;
         }
 
+        _living?.Depths.Capture().ForEach(d => _dungeonStates[d.Id] = d);
         List<Good> goods = _itemsById.Values.Where(i => i.Price > 0 || i.BuyPrice > 0).Select(i => ToGood(i, data)).ToList();
         goods.AddRange(_weaponsById.Values.Where(w => w.BuyPrice > 0).Select(w => new Good(WeaponGood(w.Id), w.Name, w.BuyPrice, Gear: true)));
         _living = new LivingWorld(Seed, data.ToRules(), _veterans, _settlements.Select(ToTownship), goods, data.Peddlers.Select(p => p.ToPeddler()).ToList(), _livingSave)
@@ -67,6 +68,7 @@ public partial class WorldController
             IsNear = herd => !InHamlet && _combat is null && _map.Contains(herd.Land.Cell),
         };
         _livingSave = null;
+        OpenDepths(_living);
 
         foreach (ChunkCoord chunk in _settlements.Select(s => s.Cell).Append(HexCoord.Zero).SelectMany(c => ChunkCoord.Of(c, ChunkSize).Around(RegionChunks)).Concat(_world.Loaded).Distinct().ToList())
         {
@@ -268,12 +270,16 @@ public partial class WorldController
         _ => false,
     };
 
+    private DungeonSite? SiteOf(string dungeonId) => _dungeonSites.FirstOrDefault(d => d.Data.Id == dungeonId);
+
     /// <summary>Où aller pour une quête née du monde.</summary>
     private HexCoord? PlaceOf(QuestDefinition quest) => quest.Kind switch
     {
         QuestKind.Hunt when quest.Village.Length > 0 => _living?.Wilds.Herds.Where(h => h.Land.Species == quest.TargetId).MaxBy(h => _living.Wilds.Excess(h))?.Land.Cell,
         QuestKind.Alpha => _living?.Wilds.Of(quest.TargetId)?.Land.Cell,
+        QuestKind.Gather => _dungeonSites.FirstOrDefault(d => d.Data.Keepsake?.Id == quest.TargetId)?.Cell,
         QuestKind.Raid => _living?.Camp?.Cell,
+        QuestKind.Delve => SiteOf(quest.TargetId)?.Cell,
         _ => null,
     };
 
@@ -349,7 +355,7 @@ public partial class WorldController
     }
 
     /// <summary>Un gibier qu'un groupe peut chasser : on laisse toujours les derniers d'une population.</summary>
-    private bool IsGame(WorldMonster monster) => monster.Herd is not { } herd || herd.Land.Loner || herd.Population > (_living?.Rules.Wild.Survivors ?? 0);
+    private bool IsGame(WorldMonster monster) => monster.Herd is not { } herd || herd.Land.Loner || herd.Land.Stray || herd.Population > (_living?.Rules.Wild.Survivors ?? 0);
 
     /// <summary>Un monstre est mort : sa population le perd, et s'il était l'alpha, son trophée tombe.</summary>
     /// <returns>Ce qu'il y a à en dire, si c'était un alpha.</returns>

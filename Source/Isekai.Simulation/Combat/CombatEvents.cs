@@ -59,6 +59,9 @@ public readonly record struct MoraleChangedEvent(Combatant Combatant, float Chan
 /// <summary>Une réaction défensive en temps réel a joué (§7.11) : <paramref name="Prevented"/> dégâts évités.</summary>
 public readonly record struct DefenseResolvedEvent(Combatant Defender, Combatant Attacker, DefenseOutcome Outcome, int Prevented);
 
+/// <summary>Le défenseur a esquivé : la carte n'a eu aucun effet, et il est maintenant en <paramref name="Cell"/>.</summary>
+public readonly record struct DodgedEvent(Combatant Defender, Combatant Attacker, HexCoord Cell);
+
 /// <summary>Une suite de cartes vient de déclencher un enchaînement (§7.11) : son QTE va s'ouvrir.</summary>
 public readonly record struct ComboTriggeredEvent(Combatant Source, Combatant Target, ComboDefinition Combo);
 

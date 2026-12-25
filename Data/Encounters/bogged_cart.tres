@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EncounterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="s"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterChoiceResource.cs" id="c"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/cart.glb" id="p0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/sack.glb" id="p1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/crate.glb" id="p2"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysan.tres" id="w0"]
+[ext_resource type="Resource" path="res://Data/Items/flour.tres" id="i0"]
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("c")
+Label = "POUSSER"
+Hint = "Fatigant."
+Reply = "Au troisième essai, la boue rend la roue avec un bruit très impoli. « Tenez. Et si on vous demande, il n’y avait pas de panneau. »"
+Stamina = -12
+Copper = 18
+
+[sub_resource type="Resource" id="o1"]
+script = ExtResource("c")
+Label = "PROPOSER DE VIDER LA CARRIOLE D’ABORD"
+Hint = "Plus long, mais personne ne se fait mal."
+Reply = "Vous déchargez, la roue sort toute seule, vous rechargez. Il reste un sac qui ne rentre plus. Il rentrait, avant. « Gardez-le, il se moque de moi. »"
+Stamina = -6
+Gets = ExtResource("i0")
+
+[sub_resource type="Resource" id="o2"]
+script = ExtResource("c")
+Label = "DEMANDER DES NOUVELLES DE LA ROUTE"
+Reply = "« Des nouvelles ? D’ici, j’en vois surtout le fond. Mais hier, avant la boue… »"
+Rumor = true
+
+[resource]
+script = ExtResource("s")
+Id = "bogged_cart"
+Title = "La carriole embourbée"
+Prompt = "aider la carriole embourbée"
+Text = "Une roue a disparu dans la boue jusqu’au moyeu. Le cheval, dételé, est parti brouter plus loin. Il a l’air de n’avoir jamais vu cette carriole de sa vie.\n« Ne dites rien. Il y avait un panneau. »"
+FromHour = 7.0
+ToHour = 20.0
+ByRoad = true
+Props = [ExtResource("p0"), ExtResource("p1"), ExtResource("p2")]
+PropSpots = Array[Vector3]([Vector3(0, 0, 20), Vector3(1.9, 1.2, 40), Vector3(2.3, 0.2, 10)])
+Lean = 9.0
+People = [ExtResource("w0")]
+PeopleSpots = Array[Vector3]([Vector3(1.4, 2.3, 200)])
+Choices = [SubResource("o0"), SubResource("o1"), SubResource("o2")]

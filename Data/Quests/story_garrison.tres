@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Items/garrison_register.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "story_garrison"
+Title = "La relève"
+Description = "On a retrouvé le nom d’un fort dans nos archives. Il demandait sa relève. La demande était bien arrivée. Elle était tombée derrière le meuble. Descendez dire au Capitaine de garde que c’est fini. Et rapportez le registre, s’il veut bien le lâcher."
+Author = "La guilde, qui n’est pas fière"
+Hand = 0
+Kind = 1
+Item = ExtResource("2_target")
+Count = 1
+MinRank = 3
+RewardGold = 950
+RewardXp = 600
+RankPoints = 150
+Once = true
+Advice = "Il ne vous croira pas. À sa place, moi non plus. Il faudra sans doute le relever de force. Soyez polis, après."
+Thanks = "J’ai écrit à la dernière page : « Relève effectuée. » Avec la date. J’ai cherché quoi ajouter pendant un moment. Il n’y avait rien à ajouter."

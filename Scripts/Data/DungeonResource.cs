@@ -39,9 +39,25 @@ public partial class DungeonResource : Resource
     [Export]
     public MonsterResource? Master { get; set; }
 
+    /// <summary>PV des occupants, comparés à ceux de leur espèce au même niveau.</summary>
+    [Export(PropertyHint.Range, "0.4,2,0.05")]
+    public float DwellerToughness { get; set; } = 1f;
+
+    /// <summary>PV du maître, comparés à ceux de son espèce au même niveau.</summary>
+    [Export(PropertyHint.Range, "0.4,3,0.05")]
+    public float MasterToughness { get; set; } = 1.3f;
+
     /// <summary>Son titre.</summary>
     [Export]
     public string MasterName { get; set; } = string.Empty;
+
+    /// <summary>Son coup, que nul autre n'enseigne : on l'emporte la première fois qu'on ouvre le coffre.</summary>
+    [Export]
+    public CardResource? MasterCard { get; set; }
+
+    /// <summary>L'objet dont parle son histoire : quelqu'un, quelque part, l'attend (quête à rapporter).</summary>
+    [Export]
+    public ItemResource? Keepsake { get; set; }
 
     /// <summary>Ce qu'on voit depuis le seuil.</summary>
     [ExportGroup("Récit")]

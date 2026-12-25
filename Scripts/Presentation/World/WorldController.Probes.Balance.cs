@@ -30,6 +30,13 @@ public partial class WorldController
     {
         // « --balance=alpha » ou « --balance=foes » : une moitié seulement, pour lancer les deux de front.
         string only = OS.GetCmdlineUserArgs().First(a => a.StartsWith("--balance", System.StringComparison.Ordinal))["--balance".Length..].TrimStart('=');
+        if (only == "dungeon")
+        {
+            MeasureDungeons();
+            Game.Instance.Quit(0);
+            return;
+        }
+
         string[][] foes = only == "alpha" ? System.Array.Empty<string[]>() : new[]
         {
             new[] { "goblin_raider" }, new[] { "goblin_archer" }, new[] { "goblin_raider", "goblin_raider" }, new[] { "goblin_raider", "goblin_archer" },
@@ -66,13 +73,44 @@ public partial class WorldController
         }
     }
 
-    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power)
+    /// <summary>
+    /// « --balance=dungeon » : une salle ordinaire, une salle bondée et le maître, pour un héros équipé comme on l'est à
+    /// ce niveau (cartes montées, épée d'acier, cuir). Chaque salle est prise à pleine santé : on peut remonter se soigner.
+    /// </summary>
+    private void MeasureDungeons()
+    {
+        foreach (DungeonResource site in Catalog.Dungeons.OrderBy(d => d.Level))
+        {
+            List<(MonsterResource, int, float)> Room(int count, bool master)
+            {
+                var pack = Enumerable.Range(0, count).Select(i => site.Dwellers[i % site.Dwellers.Count]).Select((d, i) => (d, System.Math.Max(0, site.Level - d.Level), DwellerToughness(site, i))).ToList();
+                if (master)
+                {
+                    pack[0] = (site.Master!, System.Math.Max(0, site.Level + 2 - site.Master!.Level), site.MasterToughness);
+                }
+
+                return pack;
+            }
+
+            foreach ((string name, List<(MonsterResource, int, float)> pack) in new[] { ("salle", Room(site.Crowd, false)), ("bondée", Room(site.Crowd + 2, false)), ("maître", Room(site.Crowd, true)) })
+            {
+                GD.Print($"[Mesure] {site.Id + " " + name,-24}" + string.Join("", Enumerable.Range(site.Level - 1, 6).Select(level =>
+                {
+                    Tally tally = Fight(level, pack, 0, geared: true);
+                    return $"  n{level} {tally.Won * 100 / BalanceFights,3}% {tally.HpLeft,3:0}PV {tally.Rounds,2:0}t";
+                })));
+            }
+        }
+    }
+
+    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false)
     {
         int won = 0;
         double hp = 0;
         double rounds = 0;
-        var cards = Hero.Weapons[0].Cards.Take(_progress.Rules.DeckSlots(level)).Select(c => c.ToDefinition()).ToList();
-        int maxHp = MaxHeroHp + ((level - _progress.Level) * _progress.Rules.HpPerLevel);
+        var cards = Hero.Weapons[0].Cards.Take(_progress.Rules.DeckSlots(level)).Select(c => c.ToDefinition(geared ? System.Math.Min(5, 1 + (level / 3)) : 1)).ToList();
+        int gear = geared && level >= 5 ? 1 : 0;
+        int maxHp = MaxHeroHp + (gear * 10) + ((level - _progress.Level) * _progress.Rules.HpPerLevel);
         for (int seed = 0; seed < BalanceFights; seed++)
         {
             var random = new SeededRandom((seed * 7919) + 13);
@@ -83,7 +121,7 @@ public partial class WorldController
             (HexCoord heroStart, IReadOnlyList<HexCoord> starts) = (spots.Hero, spots.Monsters);
             var hero = new Combatant(0, "Héros", "hero", Team.Players, level, maxHp, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(level) + HeroStats.DecisionPoints, heroStart, cards, random, new AiProfile())
             {
-                Power = HeroStats.Power, WeaponPower = Held.Sum(w => w.Power), Armor = HeroStats.Armor, CritChance = Held.Sum(w => w.CritChance), Mana = 0,
+                Power = HeroStats.Power + gear, WeaponPower = geared ? gear : Held.Sum(w => w.Power), Armor = HeroStats.Armor + gear, CritChance = Held.Sum(w => w.CritChance), Mana = 0,
             };
             var foes = pack.Select((p, i) => new Combatant(i + 1, p.Data.Name, p.Data.Id, Team.Monsters, p.Data.Level + p.Bonus, (int)(Veterans.ScaledHp(p.Data.MaxHp, p.Bonus) * p.Toughness), p.Data.DecisionPoints, starts[i], p.Data.Deck.Select(c => c.ToDefinition()).ToList(), random, p.Data.ToAiProfile() with { FleeHealthRatio = 0f })
             {

@@ -44,7 +44,8 @@ public sealed record WildRules
 /// <param name="Level">Niveau, éloignement compris.</param>
 /// <param name="Lairs">Nombre de repaires.</param>
 /// <param name="Loner">Solitaire : il ne fait pas de petits.</param>
-public sealed record Territory(string Id, string Species, string Name, string Plural, HexCoord Cell, int Level, int Lairs, bool Loner = false)
+/// <param name="Stray">Sortis d'un donjon : ils ne sont pas chez eux. Tous en trop, sans petits, et sans retour une fois abattus.</param>
+public sealed record Territory(string Id, string Species, string Name, string Plural, HexCoord Cell, int Level, int Lairs, bool Loner = false, bool Stray = false)
 {
     /// <summary>Clé du repaire, celle des <see cref="Veterans"/>.</summary>
     public string LairKey => $"{Cell.Q},{Cell.R}";
@@ -146,6 +147,10 @@ public sealed class Wilds
         {
             herd = new Herd(land, Math.Clamp(saved.Population, 0, Limit(land))) { Growth = saved.Growth, ReturnsOn = saved.ReturnsOn };
         }
+        else if (land.Stray)
+        {
+            herd = new Herd(land, 0);
+        }
         else
         {
             // Au départ, chaque repaire est habité, avec un peu de marge avant de déborder.
@@ -161,10 +166,10 @@ public sealed class Wilds
     public int Capacity(Territory land) => land.Loner ? land.Lairs : Math.Max(Rules.Survivors, land.Lairs * Rules.PerLair);
 
     /// <summary>Le plus grand nombre qu'on y verra jamais.</summary>
-    public int Limit(Territory land) => land.Loner ? land.Lairs : (int)Math.Round(Capacity(land) * Rules.MaxCrowding);
+    public int Limit(Territory land) => land.Stray ? Depths.MaxOutside : land.Loner ? land.Lairs : (int)Math.Round(Capacity(land) * Rules.MaxCrowding);
 
     /// <summary>Têtes en trop.</summary>
-    public int Excess(Herd herd) => Math.Max(0, herd.Population - Capacity(herd.Land));
+    public int Excess(Herd herd) => herd.Land.Stray ? herd.Population : Math.Max(0, herd.Population - Capacity(herd.Land));
 
     /// <summary>Le niveau de l'alpha s'il y en a un, sinon celui du territoire.</summary>
     public int LevelOf(Herd herd) => herd.Land.Level + Veterans.LevelsOf(herd.Land.LairKey);
@@ -178,10 +183,19 @@ public sealed class Wilds
         }
 
         herd.Population = Math.Max(0, herd.Population - count);
-        if (herd.Population == 0 && herd.ReturnsOn < 0)
+        if (herd.Population == 0 && herd.ReturnsOn < 0 && !herd.Land.Stray)
         {
             double wait = herd.Land.Loner ? Rules.LonerReturnDays : Rules.ReturnDays;
             herd.ReturnsOn = day + (wait * (1.0 + (Draw.For(_seed, "return", herd.Land.Cell.Q, herd.Land.Cell.R, (int)(day * 4)).Next(0, 101) / 100.0)));
+        }
+    }
+
+    /// <summary>Des bêtes venues d'ailleurs grossissent cette population.</summary>
+    public void Join(string id, int count)
+    {
+        if (Of(id) is { } herd)
+        {
+            herd.Population = Math.Min(Limit(herd.Land), herd.Population + count);
         }
     }
 
@@ -189,7 +203,7 @@ public sealed class Wilds
     /// <returns>Le nombre de bêtes abattues.</returns>
     public int Hunt(Herd herd, int count, double day)
     {
-        int floor = herd.Land.Loner ? 0 : Rules.Survivors;
+        int floor = herd.Land.Loner || herd.Land.Stray ? 0 : Rules.Survivors;
         int slain = Math.Clamp(count, 0, Math.Max(0, herd.Population - floor));
         Fell(herd.Land.Id, day, slain);
         return slain;
@@ -227,6 +241,11 @@ public sealed class Wilds
     private void Grow(Herd herd, double day, List<WildEvent> events)
     {
         Territory land = herd.Land;
+        if (land.Stray)
+        {
+            return;
+        }
+
         if (herd.Population == 0)
         {
             if (herd.ReturnsOn < 0)
@@ -282,7 +301,7 @@ public sealed class Wilds
             return;
         }
 
-        int raiders = Math.Max(1, Math.Min(excess + 1, herd.Population - Rules.Survivors));
+        int raiders = Math.Max(1, Math.Min(excess + 1, herd.Population - (herd.Land.Stray ? 0 : Rules.Survivors)));
         int defenders = Math.Max(1, Math.Min(target.Population, 1 + (target.Population / 2)));
         double attack = Strength(raiders, LevelOf(herd));
         double defense = Strength(defenders, LevelOf(target));

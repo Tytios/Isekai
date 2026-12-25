@@ -73,10 +73,23 @@ public static class RuinVisit
 
     public static int AlphaLevel(Difficulty difficulty, int heroLevel, int danger) => Math.Max(2, heroLevel + difficulty.AlphaLead() + (danger > 1 ? 1 : 0));
 
-    /// <summary>PV de l'alpha, comparés à ceux de son espèce au même niveau.</summary>
-    public const float AlphaToughness = 1.5f;
+    /// <summary>
+    /// PV de l'alpha, comparés à ceux de son espèce au même niveau. Une espèce à peine plus faible que le héros est déjà
+    /// un combat difficile : son alpha n'a pas besoin d'être aussi coriace que celui d'une petite bête.
+    /// </summary>
+    /// <param name="ahead">Niveaux de l'alpha au-dessus de son espèce.</param>
+    /// <param name="company">Quelqu'un dort à ses pieds.</param>
+    public static float AlphaToughness(int ahead, bool company) => Math.Clamp(1f + (0.08f * ahead), 1.1f, 1.5f) * (company ? 0.8f : 1f);
 
-    /// <summary>Combien des siens se battent avec l'alpha.</summary>
+    /// <summary>Combien des siens se battent avec l'alpha. Une grosse bête garde sa ruine seule ; une petite, non.</summary>
     public static int Underlings(Difficulty difficulty, int alphaLevel, int speciesLevel)
-        => alphaLevel - speciesLevel >= (difficulty == Difficulty.Harsh ? 3 : 4) ? 1 : 0;
+        => alphaLevel - speciesLevel >= FirstCompany(difficulty) && speciesLevel * 2 <= alphaLevel ? 1 : 0;
+
+    /// <summary>
+    /// PV de celui qui accompagne l'alpha. Un adversaire de plus frappe d'emblée comme un grand : il arrive donc chétif, et
+    /// s'étoffe niveau après niveau, sinon un seul niveau gagné rendait l'alpha imbattable (mesuré par « --balance=alpha »).
+    /// </summary>
+    public static float UnderlingToughness(Difficulty difficulty, int ahead) => Math.Clamp(0.4f + (0.15f * (ahead - FirstCompany(difficulty))), 0.4f, 1f);
+
+    private static int FirstCompany(Difficulty difficulty) => difficulty == Difficulty.Harsh ? 3 : 4;
 }

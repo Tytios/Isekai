@@ -608,6 +608,7 @@ public partial class WorldController : Node3D
         _spoils.AddRange(save.World.Spoils);
         _carcasses.AddRange(save.World.Carcasses);
         _cores.AddRange(save.World.Cores);
+        _encounters = save.World.Encounters;
         foreach (DungeonState dungeon in save.World.Dungeons)
         {
             _dungeonStates[dungeon.Id] = dungeon;
@@ -668,7 +669,8 @@ public partial class WorldController : Node3D
             Spoils = _spoils.ToList(),
             Carcasses = _carcasses.ToList(),
             Cores = _cores.ToList(),
-            Dungeons = _dungeonStates.Values.OrderBy(d => d.Id, System.StringComparer.Ordinal).ToList(),
+            Encounters = _encounters,
+            Dungeons = _living?.Depths.Capture() ?? _dungeonStates.Values.OrderBy(d => d.Id, System.StringComparer.Ordinal).ToList(),
             Lapsed = _lapsed.ToList(),
             ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
             Explored = CellRuns.Encode(_fog.Explored),
@@ -715,6 +717,12 @@ public partial class WorldController : Node3D
     {
         SetUpEquipment();
         _progress = new HeroProgress(Progression.ToRules(), Hero.Level, Hero.Weapons.SelectMany(w => w.Cards).Select(c => c.Id), Hero.Deck.Select(c => c.Id));
+
+        // Le coup de chaque maître de donjon.
+        foreach (CardResource card in Catalog.Dungeons.Select(d => d.MasterCard).OfType<CardResource>().SelectMany(c => c.WithEvolutions()))
+        {
+            _cardsById[card.Id] = card;
+        }
 
         // Cartes de compétence rares que lâchent les monstres de la zone (§7.1).
         foreach (MonsterResource monster in Species)
@@ -786,7 +794,7 @@ public partial class WorldController : Node3D
     private void OpenDeck()
     {
         StopWalking();
-        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, () => null, CanAddToDeck, readOnly: true);
+        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, () => null, CanAddToDeck, readOnly: true, traitOf: id => TraitOf(id)?.ToTrait());
     }
 
     private void OpenCamp()
@@ -794,7 +802,7 @@ public partial class WorldController : Node3D
         PruneDeck();
         StopWalking();
         _heroView.FaceTowards(Grid.CellToWorld(_camp));
-        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, RestAtCamp, CanAddToDeck);
+        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, RestAtCamp, CanAddToDeck, traitOf: id => TraitOf(id)?.ToTrait());
     }
 
     /// <summary>
@@ -1302,6 +1310,11 @@ public partial class WorldController : Node3D
         int? opening = training ? null : fromShadow ? 1 : heroHasInitiative ? null : CombatArenaGenerator.Opening(trigger.Data.ChaseSpeed, closed);
         List<WorldParty> helpers = training ? new List<WorldParty>() : Helpers(fighters, joining);
         _lootSharers.Clear();
+        if (_crew is { Data.Temper: PartyTemper.Opportunist } greedy && joining.Contains(greedy))
+        {
+            _lootSharers.Add(greedy);
+        }
+
         // Contre un mannequin, on se tient toujours au même endroit.
         (HexCoord dummyHero, HexCoord dummy) = CombatArenaGenerator.StartCells(direction, _heroCell.DistanceTo(trigger.Cell), radius, opening);
         ArenaStarts starts = training
@@ -1358,6 +1371,7 @@ public partial class WorldController : Node3D
 
         // Groupes d'aventuriers proches ou engagés : ils jouent juste après le héros (§10).
         var allies = AddAllies(joining, starts.Allies, cardData, views, portraits);
+        _lastAllies = allies.Count;
 
         // Initiative : celui qui a repéré l'autre joue en premier (§8.1).
         IEnumerable<Combatant> order = heroHasInitiative ? monsters.Prepend(hero) : monsters.Append(hero);
@@ -1722,8 +1736,9 @@ public partial class WorldController : Node3D
             if (_cardsById.TryGetValue(id, out CardResource? card))
             {
                 // Carte d'une arme non portée : « morte », elle encombre la main (§7.1).
-                CardDefinition definition = card.ToDefinition(_progress.Card(id).Level, _loadout.IsDead(card.Family));
+                CardDefinition definition = card.ToDefinition(_progress.Card(id).Level, _loadout.IsDead(card.Family), TraitOf(id)?.ToTrait());
                 Register(card, cardData);
+                RegisterStatuses(TraitOf(id)?.Effects, cardData);
                 cardData[definition] = card;
                 deck.Add(definition);
             }
@@ -1861,7 +1876,13 @@ public partial class WorldController : Node3D
     private static void Register(CardResource card, Dictionary<CardDefinition, CardResource> cardData)
     {
         cardData[card.ToDefinition()] = card;
-        foreach (CardEffectResource effect in card.Effects)
+        RegisterStatuses(card.Effects, cardData);
+    }
+
+    /// <summary>Les cartes de statut que ces effets peuvent mettre dans une main : il faudra savoir les dessiner.</summary>
+    private static void RegisterStatuses(IEnumerable<CardEffectResource>? effects, Dictionary<CardDefinition, CardResource> cardData)
+    {
+        foreach (CardEffectResource effect in effects ?? Enumerable.Empty<CardEffectResource>())
         {
             if (effect is AddStatusCardEffectResource { StatusCard: { } status })
             {

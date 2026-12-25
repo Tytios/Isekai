@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Items/miner_helmets.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "story_well"
+Title = "Le grand, le moyen, le petit"
+Description = "Trois sont descendus au Puits des Fileuses, un matin, et ne sont pas remontés pour la soupe. Mon mari et mes deux garçons. Je ne demande pas de miracle, ça fait onze ans. Juste leurs casques. Ils ont chacun le leur, je les reconnaîtrai."
+Author = "Imane, rue des Boiseurs"
+Hand = 1
+Kind = 1
+Item = ExtResource("2_target")
+Count = 1
+MinRank = 2
+RewardGold = 160
+RewardXp = 280
+RankPoints = 80
+Once = true
+Advice = "Imane laisse trois bols sur la table tous les soirs. Ne lui dites pas que je vous l’ai dit. Et là-bas, coupez les fils avant d’y toucher."
+Thanks = "Le grand. Le moyen. Le petit. … Quelqu’un les avait bien rangés ? C’est idiot, mais ça m’aide. Ce soir, je ne mettrai qu’un bol."

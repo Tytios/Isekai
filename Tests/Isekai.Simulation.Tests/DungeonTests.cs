@@ -72,7 +72,8 @@ public class DungeonTests
         for (int seed = 0; seed < 25; seed++)
         {
             var random = new SeededRandom(seed);
-            List<int> crowds = Enumerable.Range(0, count).Select(i => Dungeons.Dwellers(i, count, 3, random)).ToList();
+            List<int> crowds = Enumerable.Range(0, count).Select(_ => random.Next(0, DenPlan.MaxPosts + 1)).ToList();
+            crowds[^1] = Math.Max(1, crowds[^1]);
             DenPlan plan = DenPlan.Dungeon(seed, "a", style, crowds);
             Assert.Equal(count, plan.Rooms.Count);
             Assert.Equal(crowds, plan.Rooms.Select(r => r.Guards.Count));

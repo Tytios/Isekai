@@ -200,6 +200,11 @@ public partial class WorldController
             return lair;
         }
 
+        if (EncounterOffer(hero) is { } encounter)
+        {
+            return encounter;
+        }
+
         if (GateOffer(hero) is { } gate)
         {
             return gate;

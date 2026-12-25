@@ -179,6 +179,7 @@ public partial class WorldController
             RefreshCaravans(living);
             RefreshLair();
             RefreshGates();
+            TickEncounters();
             PostSentinels(living);
         }
 

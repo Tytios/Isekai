@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardTraitResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardTraitResource.cs" id="t"]
+
+[resource]
+script = ExtResource("t")
+Id = "keen_eye"
+Name = "L’œil du pillard"
+Text = "Critique +15 %."
+Species = Array[String](["goblin_raider", "goblin_archer", "goblin_shaman", "blade_claw_stalker"])
+CritBonus = 15

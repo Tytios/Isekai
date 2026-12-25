@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EncounterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="s"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterChoiceResource.cs" id="c"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/sack.glb" id="p0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/stump_b.glb" id="p1"]
+[ext_resource type="Resource" path="res://Data/Villagers/Visuals/hooded_gray.tres" id="w0"]
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("c")
+Label = "COMPTER L’AUTRE MOITIÉ"
+Reply = "Tu prends le côté gauche du ciel. Vers trois cents, tu perds le fil. En face aussi. Personne ne le dit. Vous restez là, à regarder ce qui reste."
+Stamina = 20
+
+[sub_resource type="Resource" id="o1"]
+script = ExtResource("c")
+Label = "DEMANDER POURQUOI"
+Reply = "« Mon père les comptait. Il disait qu’il en manquait toujours une. J’aimerais bien trouver laquelle, pour lui dire. … Et voilà. Un. Deux. Trois. »"
+Rumor = true
+
+[resource]
+script = ExtResource("s")
+Id = "star_counter"
+Title = "Quelqu’un compte les étoiles"
+Prompt = "s’asseoir près du guetteur d’étoiles"
+Text = "Le nez en l’air, le doigt pointé, une silhouette compte à voix basse.\n« … quatre cent douze, quatre cent treize. Chut. Si vous me parlez, je recommence. J’ai déjà recommencé six fois. »"
+FromHour = 21.0
+ToHour = 4.0
+ByRoad = false
+Props = [ExtResource("p0"), ExtResource("p1")]
+PropSpots = Array[Vector3]([Vector3(-1.0, 0.2, 0), Vector3(1.4, -0.9, 0)])
+People = [ExtResource("w0")]
+PeopleSpots = Array[Vector3]([Vector3(0.1, 0.8, 90)])
+Choices = [SubResource("o0"), SubResource("o1")]

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardTraitResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardTraitResource.cs" id="t"]
+[ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="s_status"]
+[ext_resource type="Resource" path="res://Data/Cards/status_chill.tres" id="st"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_status")
+StatusCard = ExtResource("st")
+Destination = 1
+Count = 1
+
+[resource]
+script = ExtResource("t")
+Id = "frostbite"
+Name = "Morsure du froid"
+Text = "Glisse un Engourdissement dans sa pioche."
+Species = Array[String](["ice_bear", "yeti", "frost_elf"])
+Effects = [SubResource("e0")]

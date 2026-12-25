@@ -82,6 +82,9 @@ public enum TroubleKind
 
     /// <summary>Un marchand ne veut pas partir seul.</summary>
     Escort,
+
+    /// <summary>Un donjon se remplit, ou a débordé.</summary>
+    Depths,
 }
 
 /// <summary>Quelque chose ne va pas, et quelqu'un paierait pour que cela s'arrange.</summary>
@@ -116,6 +119,7 @@ public sealed class LivingWorld
     public const string CullPrefix = "cull_";
     public const string AlphaPrefix = "alpha_";
     public const string NeedPrefix = "need_";
+    public const string DelvePrefix = "delve_";
 
     /// <summary>Durée d'un pas : un quart de journée.</summary>
     public const double StepSeconds = DayClock.DayLengthSeconds / 4.0;
@@ -137,6 +141,7 @@ public sealed class LivingWorld
         _goods = goods.ToDictionary(g => g.Id, StringComparer.Ordinal);
         _peddlers = peddlers;
         Wilds = new Wilds(seed, rules.Wild, veterans, save?.Herds);
+        Depths = new Depths(seed, Wilds);
         LastStep = save?.Step ?? -1;
         Camp = save?.Camp;
         _camps = save?.Camps ?? 0;
@@ -157,6 +162,9 @@ public sealed class LivingWorld
     public LivingRules Rules { get; }
 
     public Wilds Wilds { get; }
+
+    /// <summary>Les donjons et ceux qui y vivent.</summary>
+    public Depths Depths { get; }
 
     public IReadOnlyList<Township> Towns { get; }
 
@@ -214,6 +222,11 @@ public sealed class LivingWorld
                 }
             }
 
+            foreach (DepthEvent e in Depths.Step(LastStep, StepSeconds))
+            {
+                news.Add(new WorldNews(Notices.Tell(e)));
+            }
+
             foreach (Township town in Towns)
             {
                 town.Step();
@@ -239,6 +252,8 @@ public sealed class LivingWorld
         Func<Herd, bool> near = IsNear;
         IsNear = _ => false;
         Wilds.IsFrozen = herd => hands.Contains(AlphaPrefix + herd.Land.Id);
+        Func<string, bool> held = Depths.IsHeld;
+        Depths.IsHeld = id => held(id) || hands.Contains(DelvePrefix + id);
         try
         {
             return Advance(now, hands);
@@ -247,6 +262,7 @@ public sealed class LivingWorld
         {
             IsNear = near;
             Wilds.IsFrozen = null;
+            Depths.IsHeld = held;
             Camp = promised ?? Camp;
         }
     }
@@ -567,6 +583,13 @@ public sealed class LivingWorld
             }
         }
 
+        foreach (Delve land in Depths.Lands.Where(Depths.IsWorrying))
+        {
+            // Même lointain, un donjon qui déborde regarde quelqu'un : le village le plus proche.
+            int town = Enumerable.Range(0, Towns.Count).MinBy(i => Towns[i].Plan.Cell.DistanceTo(land.Cell));
+            found.Add(new Trouble(TroubleKind.Depths, town, land.Id, 3 + (4 * Math.Max(0, Depths.Crowding(land) - 1)) + (0.6 * Depths.Outside(land)), Notices.Delve(land, Depths)));
+        }
+
         if (Camp is { } camp && TownNear(camp.Cell) is { } near)
         {
             found.Add(new Trouble(TroubleKind.Bandits, near, camp.QuestId, 4 + (camp.Strength * 0.6), Notices.Lair(camp)));
@@ -637,7 +660,7 @@ public sealed class LivingWorld
             }
 
             // Une escorte n'attend pas ; le reste laisse au héros le temps de lire le tableau.
-            double patience = trouble.Kind switch { TroubleKind.Escort => 0.7, TroubleKind.Bandits => Rules.HeroFirstDays * 3, _ => Rules.HeroFirstDays };
+            double patience = trouble.Kind switch { TroubleKind.Escort => 0.7, TroubleKind.Bandits => Rules.HeroFirstDays * 3, TroubleKind.Depths => Rules.HeroFirstDays * 2.5, _ => Rules.HeroFirstDays };
             if (day - _since[trouble.Quest.Id] < patience)
             {
                 continue;
@@ -645,7 +668,7 @@ public sealed class LivingWorld
 
             _crewsReady -= 1;
             SeededRandom random = Draw.For(_seed, "crew" + trouble.Quest.Id, LastStep);
-            bool won = random.Next(0, 100) < QuestFates.SuccessChance(trouble.Quest.MinRank) - (trouble.Kind == TroubleKind.Bandits ? 20 : 0);
+            bool won = random.Next(0, 100) < QuestFates.SuccessChance(trouble.Quest.MinRank) - (trouble.Kind is TroubleKind.Bandits or TroubleKind.Depths ? 20 : 0);
             Resolve(trouble, won, lost: !won && random.Next(0, 100) < 25, PartyName(random), random, news);
         }
     }
@@ -701,6 +724,17 @@ public sealed class LivingWorld
         {
             case TroubleKind.Shortage when won:
                 town.Market.Flow(trouble.Subject, trouble.Quest.Count);
+                break;
+            case TroubleKind.Depths when Depths.Lands.FirstOrDefault(l => l.Id == trouble.Subject) is { } land && (won || lost):
+                if (won)
+                {
+                    SellLoot(town, land.Species, Math.Max(1, Depths.Thin(land, day) / 2), random);
+                    BuyGear(town, random);
+                }
+
+                news.Add(new WorldNews(won
+                    ? $"{party} sont remontés de {land.Name}. Ils ont fait de la place. Au fond, il y a une porte qu'ils n'ont pas ouverte. Ils ont préféré."
+                    : $"{party} sont descendus dans {land.Name}. On attend toujours."));
                 break;
             case TroubleKind.Bandits when won:
                 DestroyCamp();

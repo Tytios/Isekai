@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="EncounterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="s"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterChoiceResource.cs" id="c"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/stump_a.glb" id="p0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/sack.glb" id="p1"]
+[ext_resource type="Resource" path="res://Data/Villagers/Visuals/hooded_red.tres" id="w0"]
+[ext_resource type="Resource" path="res://Data/Items/bandage.tres" id="i0"]
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("c")
+Label = "BANDER LA CHEVILLE"
+Hint = "Il te faut un bandage."
+Reply = "Tu serres, on grimace, ça tient. « La guilde vous doit une demande en mariage. Pas la vôtre. Enfin, je ne lis pas les lettres. » On repart en boitant, assez vite."
+Gives = ExtResource("i0")
+Copper = 35
+Rumor = true
+
+[sub_resource type="Resource" id="o1"]
+script = ExtResource("c")
+Label = "TROUVER UNE BRANCHE POUR S’APPUYER"
+Hint = "Il faut chercher un peu."
+Reply = "La troisième branche est la bonne. « Avec ça, j’arrive ce soir. Le mariage tiendra bien jusqu’à ce soir. »"
+Stamina = -5
+Copper = 12
+
+[resource]
+script = ExtResource("s")
+Id = "letter_bearer"
+Title = "Le courrier"
+Prompt = "s’arrêter près du courrier"
+Text = "Une borne, une sacoche, une cheville grosse comme un melon.\n« Quarante lettres. Il y a au moins une demande en mariage, là-dedans, je les reconnais au poids. Et moi, je tiens sur une jambe. »"
+FromHour = 9.0
+ToHour = 18.0
+ByRoad = true
+Props = [ExtResource("p0"), ExtResource("p1")]
+PropSpots = Array[Vector3]([Vector3(0, 0, 0), Vector3(0.9, -0.6, 30)])
+People = [ExtResource("w0")]
+PeopleSpots = Array[Vector3]([Vector3(1.0, 0.9, 10)])
+Choices = [SubResource("o0"), SubResource("o1")]

@@ -176,6 +176,7 @@ public partial class WorldController
         return quest.Kind switch
         {
             QuestKind.Raid => $"« Ils sont sous terre, {where}. Mangez avant, et gardez de quoi vous panser entre deux salles. Je vous fais une croix sur la carte. »",
+            QuestKind.Delve => $"« C'est {where}. Deux salles, pas plus : personne ne vous demande d'aller saluer le maître des lieux. Si vous croisez un groupe en bas, soyez polis, ils ont le même papier que vous, ou presque. »",
             QuestKind.Escort => "« On vous attend au portail, avec la carriole. Ne traînez pas : le marché n'attend personne, et les marchands encore moins. »",
             _ => GeneralAdvice(quest) + known,
         };

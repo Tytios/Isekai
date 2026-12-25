@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Items/mill_tally.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "story_mill"
+Title = "Combien de sacs ?"
+Description = "Mon grand-père notait tout à la craie, dans les caves du Vieux-Moulin. On me réclame encore un sac de farine qu’il aurait oublié de livrer. Trente ans après. Rapportez-moi son ardoise. Je veux savoir s’il était malhonnête, ou seulement fatigué."
+Author = "Adèle, du moulin"
+Hand = 2
+Kind = 1
+Item = ExtResource("2_target")
+Count = 1
+MinRank = 0
+RewardGold = 40
+RewardXp = 70
+RankPoints = 25
+Once = true
+Advice = "L’ardoise était au fond, derrière la réserve. Les gobelins ne savent pas compter, mais ils ont l’air de trouver ça joli. Ils ne l’auront pas jetée."
+Thanks = "Il s’est arrêté au milieu d’un trait. … Il n’a rien oublié du tout. Il est mort en comptant. Je vais le payer, ce sac."

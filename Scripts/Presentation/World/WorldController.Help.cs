@@ -53,6 +53,12 @@ public partial class WorldController
     /// <summary>Groupes voisins qui décident de proposer leur aide pour ce combat.</summary>
     private List<WorldParty> Helpers(IReadOnlyList<WorldMonster> foes, IReadOnlyList<WorldParty> already)
     {
+        if (InDen)
+        {
+            // Personne n'entend un combat à travers dix pieds de terre.
+            return new List<WorldParty>();
+        }
+
         IEnumerable<(int, int)> side = already.SelectMany(p => p.Members).Select(m => (m.Data.Level, m.Hp)).Append((_progress.Level, _heroHp));
         float risk = PartyHelp.Risk(side, foes.Select(f => (f.Level, f.Hp)));
         var helpers = new List<WorldParty>();

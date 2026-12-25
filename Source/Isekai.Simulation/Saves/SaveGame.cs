@@ -133,7 +133,8 @@ public sealed record HeroSave
 /// <param name="Level">Niveau.</param>
 /// <param name="Uses">Utilisations.</param>
 /// <param name="HighUses">Utilisations depuis une hauteur (absent des anciennes sauvegardes : 0).</param>
-public sealed record CardSave(string Id, int Xp, int Level, int Uses, int HighUses = 0);
+/// <param name="Trait">Trait gravé (absent des anciennes sauvegardes : aucun).</param>
+public sealed record CardSave(string Id, int Xp, int Level, int Uses, int HighUses = 0, string? Trait = null);
 
 /// <summary>État du monde.</summary>
 public sealed record WorldSave
@@ -146,6 +147,9 @@ public sealed record WorldSave
 
     /// <summary>Cases déjà vues (carte du monde), voir <see cref="World.CellRuns"/>. Vide dans les anciennes sauvegardes.</summary>
     public List<string> Explored { get; init; } = new();
+
+    /// <summary>Rencontres de voyage.</summary>
+    public World.EncounterState Encounters { get; init; } = new();
 
     /// <summary>Temps de jeu cumulé (s), horloge des quêtes qui se renouvellent.</summary>
     public double PlaySeconds { get; init; }
@@ -310,8 +314,8 @@ public static class SaveCodec
         Deck = progress.Deck.ToList(),
         Cards = progress.Collection
             .Select(id => progress.Card(id))
-            .Where(c => c.Xp > 0 || c.Uses > 0)
-            .Select(c => new CardSave(c.CardId, c.Xp, c.Level, c.Uses, c.HighUses))
+            .Where(c => c.Xp > 0 || c.Uses > 0 || c.Trait is not null)
+            .Select(c => new CardSave(c.CardId, c.Xp, c.Level, c.Uses, c.HighUses, c.Trait))
             .ToList(),
         Items = inventory?.Items.ToDictionary(kv => kv.Key, kv => kv.Value) ?? new Dictionary<string, int>(),
         Gold = gold,

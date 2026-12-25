@@ -89,6 +89,7 @@ public partial class WorldController : IVillageHost
         QuestKind.Gather => $"{quest.Count} × {ItemName(quest.TargetId)}",
         QuestKind.Alpha => $"L'alpha : {_living?.Wilds.Of(quest.TargetId)?.Land.Name ?? "disparu"}",
         QuestKind.Raid => "Le chef des bandits",
+        QuestKind.Delve => $"{SiteOf(quest.TargetId)?.Data.Name ?? "Le donjon"} : {quest.Count} salles",
         _ => $"{(_living?.JourneyFor(quest.TargetId) is { } trip ? _living.PeddlerOf(trip)?.Name : null) ?? "Le marchand"}, à bon port",
     };
 

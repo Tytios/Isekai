@@ -20,4 +20,7 @@ public sealed class CardProgress
 
     /// <summary>Utilisations depuis une hauteur, sur une cible en contrebas (Estoc plongeant, §7.2).</summary>
     public int HighUses { get; internal set; }
+
+    /// <summary>Trait gravé par la capitale (<c>null</c> : aucun). Un seul par carte, et pour toujours.</summary>
+    public string? Trait { get; internal set; }
 }

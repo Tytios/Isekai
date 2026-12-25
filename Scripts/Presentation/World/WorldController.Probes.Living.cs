@@ -126,7 +126,11 @@ public partial class WorldController
         Journey trip = StageBandits();
         await ProbeSack();
         await ProbeLair();
+        _crewOverride = false;
         await ProbeDungeon();
+        await ProbeDepths();
+        await ProbeEncounters();
+        _crewOverride = null;
         Refreshed();
         trip = StageBandits();
         await ProbeEscort(trip);
@@ -184,6 +188,27 @@ public partial class WorldController
         ReceiveCores();
         Probe(_cores.Count == 0 && _purse.Copper == copper + ManaCores.Payment(chief.Level) && _inventory.Count("mana_heart") == whole + 1, "la capitale ne rend pas les noyaux");
         _inventory.TryRemove("mana_heart", 1);
+
+        // Graver une carte : un noyau, une carte, et un trait pour toujours.
+        foreach (Data.MonsterResource beast_ in Catalog.Monsters.Where(HasCore))
+        {
+            Probe(Catalog.CardTraits.Count(t => t.Species.Contains(beast_.Id)) == 1, $"le noyau de {beast_.Id} doit porter un trait et un seul");
+        }
+
+        _inventory.Add(ManaCores.BlockOf(chief.Id), 1);
+        int fee = ManaCores.EngravingFee(chief.Level);
+        _purse.Earn(fee);
+        copper = _purse.Copper;
+        string engraved = Engravable().First().Id;
+        ChooseCore();
+        ChooseCard(chief.Id, TraitIn(chief.Id)!, fee);
+        Engrave(chief.Id, engraved, fee);
+        Probe(_purse.Copper == copper - fee && Blocks().Count == 0 && _cores.Count == 1 && Engravable().All(c => c.Id != engraved), "la carte ne part pas se faire graver");
+        _cores[0] = _cores[0] with { SentAt = PlaySeconds - (ManaCores.Days * DayClock.DayLengthSeconds) - 1 };
+        ReceiveCores();
+        Probe(_cores.Count == 0 && TraitOf(engraved) == TraitIn(chief.Id), "la carte ne revient pas gravée");
+        Probe(HeroDeck(new Dictionary<Simulation.Cards.CardDefinition, Data.CardResource>()).Any(c => c.Id == engraved && c.Trait is not null && c.Description.Contains(TraitIn(chief.Id)!.Text)), "la gravure ne se voit pas en combat");
+        _choiceMenu.Close();
     }
 
     private async Task ProbeLair()
@@ -249,6 +274,7 @@ public partial class WorldController
     private async Task ProbeDungeon()
     {
         Probe(_dungeonSites.Count == Catalog.Dungeons.Count && Catalog.Dungeons.Count >= 3, "les donjons ne sont pas placés");
+        Probe(_dungeonSites.All(d => d.Data.MasterCard is not null && _guild.Quests.Any(q => q.Once && q.TargetId == d.Data.Keepsake?.Id && PlaceOf(q) == d.Cell)), "un donjon n'a ni carte ni contrat à lui");
         Probe(_dungeonSites.All(d => d.Data.Dwellers.Count > 0 && d.Data.Master is not null), "un donjon est sans occupants");
         Probe(_dungeonSites.All(d => Grid.FootingAt(d.At, GateFootprint, 0f).IsSound), "une entrée de donjon dépasse sur l'eau ou dans le vide");
         foreach (DungeonSite each in _dungeonSites)
@@ -298,11 +324,162 @@ public partial class WorldController
         int copper = _purse.Copper;
         LeaveDen();
         Probe(_purse.Copper > copper && StateOf(site).Looted, "le coffre du donjon est resté en bas");
+        Probe(site.Data.MasterCard is { } gift && _progress.Collection.Contains(gift.Id) && _cardsById.ContainsKey(gift.Id), "le maître du donjon n'a pas laissé sa carte");
+        Probe(site.Data.Keepsake is { } keepsake && _inventory.Count(keepsake.Id) == 1, "l'objet de l'histoire n'était pas dans le coffre");
         _choiceMenu.Close();
-        _dungeonStates[site.Data.Id] = StateOf(site) with { EmptyAt = PlaySeconds - (Dungeons.ReturnDays * DayClock.DayLengthSeconds) - 1 };
+        _living!.Depths.Open(LandOf(site), StateOf(site) with { EmptyAt = PlaySeconds - (Dungeons.ReturnDays * DayClock.DayLengthSeconds) - LivingWorld.StepSeconds });
+        _living.Depths.Step(LivingStep, LivingWorld.StepSeconds);
         EnterDungeon(site);
         Probe(_guards.Count > 0 && StateOf(site).Times == 1, "personne ne s'est réinstallé dans le donjon");
         LeaveDen();
+    }
+
+    /// <summary>Un donjon oublié déborde, la guilde s'en émeut, et l'on y croise des gens.</summary>
+    /// <summary>Pose cette rencontre près du héros, là où elle a le droit d'être.</summary>
+    private bool PlaceEncounter(Data.EncounterResource encounter)
+    {
+        ClearEncounter();
+        HexCoord from = _settlements[0].Cell;
+        foreach (HexCoord cell in HexCoord.Range(from, 18).Where(c => c.DistanceTo(from) > 5).OrderBy(c => c.DistanceTo(from)).ThenBy(c => c.Q).ThenBy(c => c.R))
+        {
+            if (!IsLand(cell) || cell.Neighbors().Any(OnAnyRoad) != encounter.ByRoad)
+            {
+                continue;
+            }
+
+            StandOn(cell);
+            if (EncounterGround(cell) == encounter.ByRoad)
+            {
+                _encounters = new EncounterState { Slot = Encounters.SlotOf(Today, WorldHour), Id = encounter.Id, CellQ = cell.Q, CellR = cell.R };
+                StageEncounter(encounter, cell);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Chaque rencontre se pose, se propose, se conclut, et s'en va quand on s'éloigne.</summary>
+    private async Task ProbeEncounters()
+    {
+        _tutorial.Skip();
+        foreach (Data.EncounterResource encounter in Catalog.Encounters)
+        {
+            Probe(encounter.Props.Count == encounter.PropSpots.Count && encounter.People.Count == encounter.PeopleSpots.Count, $"{encounter.Id} : quelqu'un n'a pas de place");
+            Probe(encounter.Choices.Any(c => c.Gives is null && c.Copper >= 0), $"{encounter.Id} : rien à faire les mains vides");
+            for (int i = 0; i < encounter.Choices.Count; i++)
+            {
+                Data.EncounterChoiceResource choice = encounter.Choices[i];
+                Probe(PlaceEncounter(encounter), $"{encounter.Id} ne trouve pas de place");
+                await Frames(1);
+                RefreshFog(force: true);
+                TickEncounters();
+                _stamina.RestFully();
+                Vector3 at = _encounterView!.GlobalPosition;
+                Probe(EncounterOffer(at) is not null, $"{encounter.Id} ne propose rien");
+                if (choice.Gives is { } gift)
+                {
+                    _inventory.Add(gift.Id, 1);
+                }
+
+                int before = choice.Gets is { } item ? _inventory.Count(item.Id) : 0;
+                int copper = _purse.Copper;
+                OpenEncounter(encounter);
+                Probe(Answer(choice) is { Length: > 0 }, $"{encounter.Id} : « {choice.Label} » ne marche pas");
+                _choiceMenu.Close();
+                Probe(_purse.Copper == copper + choice.Copper && (choice.Gets is not { } got || _inventory.Count(got.Id) == before + choice.GetsCount), $"{encounter.Id} : la récompense manque");
+                Probe(Answer(choice) is null && EncounterOffer(at) is null && _encounters.Id is null, $"{encounter.Id} se répète");
+                _heroCell = _encounterCell + new HexCoord(Encounters.Farthest + 4, 0);
+                TickEncounters();
+                Probe(_encounter != encounter || !_encounterOver, $"{encounter.Id} reste plantée là");
+            }
+        }
+
+        ClearEncounter();
+        StandOn(HexCoord.Zero);
+    }
+
+    private async Task ProbeDepths()
+    {
+        LivingWorld living = _living!;
+        DungeonSite site = _dungeonSites[0];
+        Delve land = LandOf(site);
+        Overflow(site);
+        Probe(living.Depths.Outside(land) == Depths.MaxOutside && living.Depths.IsWorrying(land), "un donjon oublié ne déborde pas");
+        Trouble? trouble = living.Troubles().FirstOrDefault(t => t.Kind == TroubleKind.Depths && t.Subject == land.Id);
+        Probe(trouble is not null, "personne ne s'inquiète d'un donjon qui déborde");
+        StandOn(site.Cell);
+        ShowHerds();
+        await Frames(2);
+        // Le héros regarde le porche : ceux qui manquent n'arrivent que hors de sa vue.
+        _heroCell = site.Cell;
+        Probe(_monsters.Any(m => m.Herd?.Land.Id == land.StrayId) || HomeFor(living.Wilds.Of(land.StrayId)!) is null, "ceux qui sont sortis ne se voient pas");
+
+        if (trouble is not null)
+        {
+            _guild.Post(trouble.Quest);
+            Probe(_guild.Accept(trouble.Quest.Id, _inventory, PlaySeconds), "on ne peut pas prendre le papier du donjon");
+            Probe(PlaceOf(trouble.Quest) == site.Cell && TargetText(trouble.Quest).Contains(site.Data.Name, StringComparison.Ordinal), "le papier du donjon ne dit pas où aller");
+        }
+
+        Refreshed();
+        WorldParty? free = _parties.FirstOrDefault(p => !p.Busy && p.Members.Count > 0 && p.RemotePeer is null);
+        Probe(free is not null, "aucun groupe dans le monde");
+        _crewOverride = true;
+        foreach (WorldParty party in _parties)
+        {
+            party.Cell = _dungeonSites[1].Cell;
+            party.IsMoving = false;
+            party.Busy = false;
+        }
+
+        RefreshFog(force: true);
+        EnterDungeon(site);
+        await Frames(2);
+        Probe(_crew is not null && _crew.Members.All(m => m.View.Visible), "le groupe n'est pas dans le donjon");
+        if (_crew is { } crew)
+        {
+            Probe(_crewBeaten || StateOf(site).IsCleared(0), "le groupe n'a pas vidé la première salle");
+            _heroView.SnapTo(crew.Members[0].View.GlobalPosition + new Vector3(1.2f, 0f, 0f));
+            Probe(DenOffer(_heroView.GlobalPosition) is { } offer && offer.Text.Contains(crew.Data.Name, StringComparison.Ordinal), "on ne peut pas parler au groupe");
+            OpenCrewMenu(crew);
+            _choiceMenu.Close();
+            JoinCrew(crew);
+            int fighters = crew.Members.Count;
+            _guards.ForEach(g => g.Man.Hp = 1);
+            _engageAllowedAt = 0;
+            FightRoom(_guards[0].Man, surprise: true);
+            Probe(_lastAllies == fighters, "le groupe ne se bat pas avec le héros");
+            await PlayFight(90);
+            await Frames(2);
+            Probe(!InDen || _crew is null || _crew.Members.All(m => m.View.Visible && Flat2(m.View.GlobalPosition - _heroView.GlobalPosition).Length() < 20f), "le groupe s'est perdu après le combat");
+            if (trouble is not null && InDen)
+            {
+                Probe(_guild.Progress(trouble.Quest, _inventory) >= 1, "une salle vidée ne compte pas pour la guilde");
+            }
+
+            LeaveDen();
+            Probe(_crew is null && !crew.Busy, "le groupe reste sous terre");
+        }
+
+        if (trouble is not null)
+        {
+            _guild.Abandon(trouble.Quest.Id);
+            _guild.Withdraw(trouble.Quest.Id);
+        }
+
+        _crewOverride = false;
+    }
+
+    /// <summary>Des semaines sans personne pour y descendre.</summary>
+    private void Overflow(DungeonSite site)
+    {
+        for (int i = 0; i < 160; i++)
+        {
+            _living!.Depths.Step(LivingStep + i, LivingWorld.StepSeconds);
+        }
+
+        Log.Info(LogCategory, $"{site.Data.Id} : {StateOf(site).Population} dedans, {_living!.Depths.Outside(LandOf(site))} dehors.");
     }
 
     /// <summary>Capture d'un donjon : son porche, sa première salle, un combat, le fond.</summary>
@@ -310,8 +487,13 @@ public partial class WorldController
     {
         StandOn(site.Cell);
         _engageAllowedAt = double.MaxValue;
-        if (what == "gate")
+        if (what is "gate" or "gatefull")
         {
+            if (what == "gatefull")
+            {
+                Overflow(site);
+            }
+
             RefreshGates();
             float yaw = GateYaw(site);
             _heroView.SnapTo(Grid.OnGround(site.At + (new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw)) * 4f)));
@@ -319,10 +501,28 @@ public partial class WorldController
             CameraRig.SnapTo(_heroView.GlobalPosition);
             RefreshFog(force: true);
             RefreshGates();
+            if (what == "gatefull")
+            {
+                // Pour la photo : ils sont là, au lieu d'arriver dans le dos du héros.
+                Herd strays = _living!.Wilds.Of(LandOf(site).StrayId)!;
+                foreach (HexCoord cell in _lairsOf[strays.Land.Id].Lairs.Take(strays.Population))
+                {
+                    SpawnMonster(site.Data.Dwellers[0], cell, strays);
+                }
+            }
+
             return;
         }
 
+        _crewOverride = what == "dungeoncrew";
         EnterDungeon(site);
+        if (_crew is not null)
+        {
+            _heroView.SnapTo(_den!.At(_den.Plan.Rooms[0].Center + new Vec2(0f, 0.6f)));
+            CameraRig.SnapTo(_heroView.GlobalPosition);
+            return;
+        }
+
         DenRoom room = what == "dungeonend" ? _den!.Plan.Rooms[^1] : _den!.Plan.Rooms[what == "dungeonfight" ? 0 : 1];
         _heroView.SnapTo(_den.At(room.Center));
         CameraRig.SnapTo(_heroView.GlobalPosition);
@@ -487,9 +687,22 @@ public partial class WorldController
     /// <summary>Scènes de capture du monde vivant ; faux si ce n'en est pas une.</summary>
     private async Task<bool> ShowLiving(string scene)
     {
-        if (scene.Split(':') is [("gate" or "dungeon" or "dungeonfight" or "dungeonend") and var what, var number])
+        if (scene.Split(':') is [("gate" or "gatefull" or "dungeoncrew" or "dungeon" or "dungeonfight" or "dungeonend") and var what, var number])
         {
             ShowDungeon(what, _dungeonSites[int.Parse(number, System.Globalization.CultureInfo.InvariantCulture)]);
+            return true;
+        }
+
+        if (scene.Split(':') is ["encounter", var id])
+        {
+            PlaceEncounter(Catalog.Encounters.First(e => e.Id == id));
+            Vector3 at = _encounterView!.GlobalPosition;
+            _heroView.SnapTo(Grid.OnGround(at + new Vector3(2.5f, 0f, 3.6f)));
+            _heroView.FaceNow(at);
+            _engageAllowedAt = double.MaxValue;
+            CameraRig.SnapTo(_heroView.GlobalPosition);
+            RefreshFog(force: true);
+            _encounterView.Visible = true;
             return true;
         }
 

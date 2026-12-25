@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/miner_helmets.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="r1"]
+
+[resource]
+script = ExtResource("r1")
+Id = "miner_helmets"
+Weight = 2.5
+Name = "Trois casques de mineurs"
+Description = "Un grand, un moyen, un petit. Quelqu’un les a rangés dans cet ordre."
+Icon = ExtResource("r0")

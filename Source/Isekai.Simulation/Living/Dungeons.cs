@@ -12,7 +12,10 @@ namespace Isekai.Simulation.Living;
 /// <param name="Looted">Le coffre du fond est ouvert.</param>
 /// <param name="EmptyAt">Temps de jeu où la dernière salle est tombée.</param>
 /// <param name="Times">Combien de fois d'autres s'y sont réinstallés.</param>
-public sealed record DungeonState(string Id, int Rooms = 0, bool Looted = false, double? EmptyAt = null, int Times = 0)
+/// <param name="Population">Occupants, maître compris (−1 : personne n'a encore compté).</param>
+/// <param name="Growth">Part du prochain occupant déjà « faite ».</param>
+/// <param name="CrewDay">Dernier jour où le héros y a croisé un groupe.</param>
+public sealed record DungeonState(string Id, int Rooms = 0, bool Looted = false, double? EmptyAt = null, int Times = 0, int Population = -1, double Growth = 0, int CrewDay = -1)
 {
     public bool IsCleared(int room) => (Rooms & (1 << room)) != 0;
 
@@ -23,7 +26,7 @@ public sealed record DungeonState(string Id, int Rooms = 0, bool Looted = false,
     public DungeonState Clear(int room, int count, double now)
     {
         int rooms = Rooms | (1 << room);
-        return this with { Rooms = rooms, EmptyAt = rooms == (1 << count) - 1 ? EmptyAt ?? now : null };
+        return this with { Rooms = rooms, EmptyAt = rooms == (1 << count) - 1 ? EmptyAt ?? now : null, Population = rooms == (1 << count) - 1 ? 0 : Population };
     }
 }
 
@@ -84,14 +87,6 @@ public static class Dungeons
         => state.EmptyAt is { } empty && now >= empty + (ReturnDays * dayLength) ? new DungeonState(state.Id, Times: state.Times + 1) : state;
 
     public static int Hardening(int times) => Math.Clamp(times, 0, MaxHardening);
-
-    /// <summary>Occupants d'une salle : ils sont plus nombreux vers le fond ; dans la dernière, le maître compte.</summary>
-    /// <param name="room">Rang de la salle.</param>
-    /// <param name="rooms">Nombre de salles.</param>
-    /// <param name="crowd">Taille ordinaire d'un groupe de cette espèce.</param>
-    /// <param name="random">Tirage.</param>
-    public static int Dwellers(int room, int rooms, int crowd, IRandom random)
-        => Math.Clamp(room == rooms - 1 ? crowd : crowd - (room == 0 ? 1 : 0) + random.Next(0, 2), 1, DenPlan.MaxPosts);
 
     /// <summary>Le coffre du fond, en cuivre.</summary>
     public static int Hoard(int level, int times) => (int)Math.Round((30 + (14 * level)) * (times == 0 ? 1 : 0.5));

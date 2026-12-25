@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/weaver_net.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="s_dmg"]
+[ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="s_status"]
+[ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="s_ground"]
+[ext_resource type="Resource" path="res://Data/Cards/status_web.tres" id="web"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_dmg")
+Amount = 2
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("s_status")
+StatusCard = ExtResource("web")
+Destination = 0
+Count = 1
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("s_ground")
+Kind = 3
+Radius = 1
+
+[resource]
+script = ExtResource("card")
+Id = "skill_elder_web"
+Name = "Toile de la Doyenne"
+Description = "Un fil qu’elle t’a laissé, ou que tu as gardé. À 3 cases ou moins : {dmg} dégâts, un fil collant dans la main, et des toiles au sol tout autour."
+Kind = 0
+Targeting = 0
+Cost = 4
+MinRange = 1
+MaxRange = 3
+RequiresLineOfSight = true
+Effects = [SubResource("e0"), SubResource("e1"), SubResource("e2")]
+AnimationName = "Melee_1H_Attack_Slice_Horizontal"
+Strike = 11
+Illustration = ExtResource("art")

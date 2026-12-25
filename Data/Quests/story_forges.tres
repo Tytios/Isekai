@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Items/small_blade.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "story_forges"
+Title = "À la bonne taille"
+Description = "Des géants forgent sous la neige. J’ai vu passer un de leurs ratés : il vaut mieux que mon chef-d’œuvre. On raconte qu’ils n’ont gardé qu’une seule lame. Une. Je veux voir ce qu’ils appellent réussir. Après, je déciderai si je continue ce métier."
+Author = "Un forgeron, vexé"
+Hand = 2
+Kind = 1
+Item = ExtResource("2_target")
+Count = 1
+MinRank = 5
+RewardGold = 30000
+RewardXp = 3000
+RankPoints = 350
+Once = true
+Advice = "Ils sont deux dans un seul corps, et ils ne sont jamais d’accord. Attendez qu’ils se disputent. Et mangez chaud avant de partir."
+Thanks = "… C’est pour une main d’enfant. Tous ces siècles à taper, et c’est pour un enfant. Je ne vous demande pas si vous l’avez vu. Non. Ne me le dites pas."

@@ -157,7 +157,7 @@ public sealed class DenPlan
         plan.Open();
         int first = random.Next(0, 2);
         string[] rooms = Enumerable.Range(0, dwellers.Count).Select(i => i == dwellers.Count - 1 ? "lair" : (i + first) % 2 == 0 ? "room_a" : "room_b").ToArray();
-        plan.Dig(rooms, dwellers, style, random);
+        plan.Dig(rooms, dwellers, style, random, room => Draw.For(seed, "dungeon-room-" + id, room));
         return plan;
     }
 
@@ -168,7 +168,12 @@ public sealed class DenPlan
     }
 
     /// <summary>Enfile couloirs et salles à partir de l'entrée.</summary>
-    private void Dig(string[] rooms, IReadOnlyList<int> guards, DenStyle style, IRandom random)
+    /// <param name="rooms">Forme de chaque salle.</param>
+    /// <param name="guards">Occupants de chaque salle.</param>
+    /// <param name="style">Ses murs et ses occupants.</param>
+    /// <param name="random">Tirage du tracé.</param>
+    /// <param name="inside">Tirage propre à chaque salle : les murs d'un donjon ne bougent pas quand ses occupants changent.</param>
+    private void Dig(string[] rooms, IReadOnlyList<int> guards, DenStyle style, IRandom random, Func<int, IRandom>? inside = null)
     {
         // Le bout du souterrain : où l'on en est, et vers où l'on regarde.
         Vector2 at = Forward(0) * 4.243f;
@@ -219,17 +224,18 @@ public sealed class DenPlan
                 _halls.Add((center, exit));
             }
 
+            IRandom own = inside?.Invoke(i) ?? random;
             if (style == DenStyle.Bandits)
             {
                 Furnish(rooms[i], center, radius, yaw, random);
             }
             else
             {
-                Dress(rooms[i], style, center, radius, yaw, random);
+                Dress(rooms[i], style, center, radius, yaw, own);
             }
 
             var posts = new List<DenPost>();
-            foreach (DenPost post in (style == DenStyle.Bandits ? Posts(rooms[i], radius, random) : Haunts(lair, radius, random)).Take(guards[i]))
+            foreach (DenPost post in (style == DenStyle.Bandits ? Posts(rooms[i], radius, random) : Haunts(lair, radius, own)).Take(guards[i]))
             {
                 Vector2 spot = center + Rotate(post.At, yaw);
                 bool seated = post.Task is DenTask.Dice or DenTask.Drink or DenTask.Doze;

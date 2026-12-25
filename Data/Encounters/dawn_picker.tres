@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EncounterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="s"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterChoiceResource.cs" id="c"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/herb_plant.glb" id="p0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/herb_plant.glb" id="p1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/herb_plant.glb" id="p2"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysanne.tres" id="w0"]
+[ext_resource type="Resource" path="res://Data/Items/vital_herb.tres" id="i0"]
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("c")
+Label = "CUEILLIR AVEC ELLE"
+Hint = "Il faut se baisser souvent."
+Reply = "Elle corrige ta main deux fois, la troisième elle te laisse faire. « Voilà. Un tiers pour toi, un tiers pour moi, un tiers pour elles. Elles comptent, vous savez. »"
+Stamina = -5
+Gets = ExtResource("i0")
+GetsCount = 2
+
+[sub_resource type="Resource" id="o1"]
+script = ExtResource("c")
+Label = "LUI DEMANDER CE QU’ELLE A VU"
+Reply = "« À cette heure-ci, tout le monde est encore où il a dormi. C’est là qu’on apprend des choses. »"
+Rumor = true
+
+[resource]
+script = ExtResource("s")
+Id = "dawn_picker"
+Title = "La cueillette de l’aube"
+Prompt = "saluer la cueilleuse"
+Text = "Elle cueille sans se presser, et parle aux plantes. Pas gentiment.\n« Toi, tu étais plus grosse hier. Ne mens pas. »"
+FromHour = 5.0
+ToHour = 10.0
+ByRoad = false
+Props = [ExtResource("p0"), ExtResource("p1"), ExtResource("p2")]
+PropSpots = Array[Vector3]([Vector3(-1.0, 0.5, 0), Vector3(-1.7, -0.7, 80), Vector3(0.3, -1.3, 150)])
+People = [ExtResource("w0")]
+PeopleSpots = Array[Vector3]([Vector3(0.7, 1.0, 220)])
+Choices = [SubResource("o0"), SubResource("o1")]

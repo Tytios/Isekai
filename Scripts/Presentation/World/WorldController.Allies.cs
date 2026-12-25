@@ -32,6 +32,9 @@ public partial class WorldController
     /// <summary>Prix d'une escorte, par membre du groupe.</summary>
     private const int EscortPricePerMember = 60;
 
+    /// <summary>Alliés au début du dernier combat.</summary>
+    private int _lastAllies;
+
     /// <summary>Le groupe escorte le héros (engagé à la guilde) ?</summary>
     private bool Escorts(WorldParty party) => _time < party.EscortUntil;
 
@@ -41,8 +44,8 @@ public partial class WorldController
     /// </summary>
     private List<WorldParty> JoiningParties()
         => _parties
-            .Where(p => !p.Busy && p.Members.Count > 0)
-            .Where(p => p.RemotePeer is not null ? p.Cell.DistanceTo(_heroCell) <= Isekai.Simulation.Network.CoopRules.JoinRange : p == _helped || (Escorts(p) && p.Cell.DistanceTo(_heroCell) <= EscortJoinRange))
+            .Where(p => (!p.Busy || CrewFollows(p)) && p.Members.Count > 0)
+            .Where(p => p.RemotePeer is not null ? p.Cell.DistanceTo(_heroCell) <= Isekai.Simulation.Network.CoopRules.JoinRange : p == _helped || CrewFollows(p) || (Escorts(p) && p.Cell.DistanceTo(_heroCell) <= EscortJoinRange))
             .ToList();
 
     /// <summary>
@@ -121,19 +124,21 @@ public partial class WorldController
 
             member.View.Visible = true;
             member.View.Scale = Vector3.One;
-            member.View.SnapTo(Grid.CellToWorld(party.Cell) + member.Offset);
+            member.View.SnapTo(CrewSpot(party, member) ?? Grid.CellToWorld(party.Cell) + member.Offset);
             member.View.PlayIdle();
         }
 
         RememberFight(allies.Select(a => a.Party).Distinct().ToList(), grieving, session.Outcome == CombatOutcome.Victory);
         foreach (WorldParty party in allies.Select(a => a.Party).Distinct())
         {
-            party.Busy = false;
+            // Un groupe rencontré sous terre y reste, tant que le héros n'est pas remonté.
+            party.Busy = party == _crew;
             SheatheWeapons(party);
             party.NextThinkAt = _time + 2.0;
             if (party.Members.Count == 0)
             {
                 _parties.Remove(party);
+                _crew = party == _crew ? null : _crew;
                 _partyRespawns.Add((party.Data, _time + party.Data.RespawnDelay));
                 Log.Info(LogCategory, $"{party.Data.Name} a été anéanti.");
             }

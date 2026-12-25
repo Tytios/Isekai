@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/Data/VillageResource.cs" id="script"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/MineVillage.tscn" id="MineVillage_tscn"]
+[ext_resource type="Resource" path="res://Data/Quests/story_well.tres" id="story_well"]
 [ext_resource type="Resource" path="res://Data/Quests/mine_props.tres" id="mine_props_tres"]
 [ext_resource type="Resource" path="res://Data/Quests/mine_bread.tres" id="mine_bread_tres"]
 [ext_resource type="Resource" path="res://Data/Quests/mine_bandages.tres" id="mine_bandages_tres"]
@@ -123,7 +124,7 @@ LocalPrices = {
 Hearsay = "« Tu ne connais que la Croisée ? {lieu}, au bout du chemin, il y a Combegrise. Un village de mineurs. On y paie bien le pain, et on y vend le fer pour trois fois rien. »"
 RankThresholds = PackedInt32Array(20, 60, 150, 300, 600, 1000)
 MaxActiveQuests = 3
-Quests = [ExtResource("mine_props_tres"), ExtResource("mine_bread_tres"), ExtResource("mine_bandages_tres"), ExtResource("mine_thieves_tres"), ExtResource("mine_ore_tres"), ExtResource("mine_wolves_tres"), ExtResource("mine_stalkers_tres"), ExtResource("mine_golems_tres"), ExtResource("mine_weavers_tres"), ExtResource("mine_ants_tres")]
+Quests = [ExtResource("story_well"), ExtResource("mine_props_tres"), ExtResource("mine_bread_tres"), ExtResource("mine_bandages_tres"), ExtResource("mine_thieves_tres"), ExtResource("mine_ore_tres"), ExtResource("mine_wolves_tres"), ExtResource("mine_stalkers_tres"), ExtResource("mine_golems_tres"), ExtResource("mine_weavers_tres"), ExtResource("mine_ants_tres")]
 Stock = [ExtResource("travel_ration_tres"), ExtResource("bandage_tres"), ExtResource("healing_potion_tres"), ExtResource("iron_ingot_tres"), ExtResource("whetstone_tres"), ExtResource("camp_kit_tres"), ExtResource("leather_cap_tres"), ExtResource("leather_vest_tres"), ExtResource("leather_pants_tres"), ExtResource("leather_boots_tres"), ExtResource("leather_gloves_tres"), ExtResource("alchemist_belt_tres")]
 WeaponStock = [ExtResource("short_sword_tres"), ExtResource("battle_axe_tres"), ExtResource("round_shield_tres"), ExtResource("hunter_dagger_tres")]
 Trainings = [ExtResource("long_breath_tres"), ExtResource("reserve_tres")]

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardTraitResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardTraitResource.cs" id="t"]
+[ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="s_status"]
+[ext_resource type="Resource" path="res://Data/Cards/status_burn.tres" id="st"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_status")
+StatusCard = ExtResource("st")
+Destination = 1
+Count = 1
+
+[resource]
+script = ExtResource("t")
+Id = "ember"
+Name = "Braise"
+Text = "Glisse une Brûlure dans sa pioche."
+Species = Array[String](["elder_dragon"])
+Effects = [SubResource("e0")]

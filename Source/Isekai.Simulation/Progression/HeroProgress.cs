@@ -52,6 +52,7 @@ public sealed class HeroProgress
             state.Xp = Math.Max(0, card.Xp);
             state.Uses = Math.Max(0, card.Uses);
             state.HighUses = Math.Max(0, card.HighUses);
+            state.Trait = card.Trait;
             state.Level = ProgressionRules.LevelFor(state.Xp, rules.CardLevelThresholds);
         }
 
@@ -168,12 +169,26 @@ public sealed class HeroProgress
         }
 
         _collection[index] = evolutionId;
+        // La gravure est dans la carte : elle la suit quand la carte change.
+        Card(evolutionId).Trait = Card(cardId).Trait;
         int deckIndex = _deck.IndexOf(cardId);
         if (deckIndex >= 0)
         {
             _deck[deckIndex] = evolutionId;
         }
 
+        return true;
+    }
+
+    /// <summary>Grave un trait dans une carte possédée. Refusé si elle en porte déjà un.</summary>
+    public bool TryEngrave(string cardId, string trait)
+    {
+        if (!_collection.Contains(cardId) || Card(cardId).Trait is not null)
+        {
+            return false;
+        }
+
+        Card(cardId).Trait = trait;
         return true;
     }
 

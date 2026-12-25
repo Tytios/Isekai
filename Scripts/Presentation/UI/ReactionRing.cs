@@ -35,11 +35,13 @@ public partial class ReactionRing : Control
     private readonly RandomNumberGenerator _random = new();
     private Label _key = null!;
     private Label _hint = null!;
+    private Label _dodgeHint = null!;
     private Label _result = null!;
     private double _elapsed;
     private double _lead = 1;
     private double _window;
     private double _perfect;
+    private double _dodge;
     private double _verdictAt = -1;
     private Color _verdictColor;
     private Tween? _fade;
@@ -67,6 +69,7 @@ public partial class ReactionRing : Control
         _key = Text(22, new Vector2(-70f, -20f), new Vector2(140f, 40f));
         _key.VerticalAlignment = VerticalAlignment.Center;
         _hint = Text(20, new Vector2(-260f, TargetRadius + 58f), new Vector2(520f, 30f));
+        _dodgeHint = Text(18, new Vector2(-320f, TargetRadius + 88f), new Vector2(640f, 28f));
         _result = Text(36, new Vector2(-260f, -TargetRadius - 108f), new Vector2(520f, 50f));
     }
 
@@ -85,10 +88,11 @@ public partial class ReactionRing : Control
     /// <param name="lead">Secondes jusqu'à l'impact.</param>
     /// <param name="window">Écart toléré autour de l'impact.</param>
     /// <param name="perfect">Écart toléré pour un geste parfait.</param>
-    public void Begin(string action, double lead, double window, double perfect)
+    /// <param name="dodge">Écart toléré pour esquiver (0 : on ne peut pas).</param>
+    public void Begin(string action, double lead, double window, double perfect, double dodge = 0)
     {
         _fade?.Kill();
-        (_lead, _window, _perfect) = (lead, window, perfect);
+        (_lead, _window, _perfect, _dodge) = (lead, window, perfect, dodge);
         _verdictAt = -1;
         _sparks.Clear();
         Modulate = Colors.White;
@@ -97,6 +101,9 @@ public partial class ReactionRing : Control
         _key.Tint(Bright);
         _hint.Text = $"{action} QUAND L'ANNEAU ENTRE DANS LE CERCLE DORÉ";
         _hint.Tint(Gold);
+        _dodgeHint.Text = $"{InputActions.KeyOf(InputActions.Dodge)} : ESQUIVE, ENTRE LES TRAITS BLEUS. RATÉE, ELLE FAIT PLUS MAL";
+        _dodgeHint.Tint(Inks.Halo);
+        _dodgeHint.Visible = dodge > 0;
         _key.Visible = _hint.Visible = true;
         _result.Visible = false;
         Elapsed = 0;
@@ -109,7 +116,7 @@ public partial class ReactionRing : Control
     /// <param name="sparks">0 : raté ; 1 : réussi ; 2 : parfait.</param>
     public void ShowResult(string text, Color color, int sparks = 0)
     {
-        _key.Visible = _hint.Visible = false;
+        _key.Visible = _hint.Visible = _dodgeHint.Visible = false;
         _result.Text = text;
         _result.Tint(color);
         _result.Visible = true;
@@ -158,6 +165,14 @@ public partial class ReactionRing : Control
         DrawArc(Vector2.Zero, TargetRadius, 0f, Mathf.Tau, 72, new Color(Bright, hot ? 1f : 0.80f), core * 2f, true);
         DrawArc(Vector2.Zero, TargetRadius - half, 0f, Mathf.Tau, 72, Gold, 2.5f, true);
         DrawArc(Vector2.Zero, TargetRadius + half, 0f, Mathf.Tau, 72, Gold, 2.5f, true);
+
+        // L'esquive : deux traits bleus, plus serrés que la bande.
+        if (_dodge > 0)
+        {
+            float slip = (float)_dodge * Speed;
+            DrawArc(Vector2.Zero, TargetRadius - slip, 0f, Mathf.Tau, 72, Inks.Awakening, 3f, true);
+            DrawArc(Vector2.Zero, TargetRadius + slip, 0f, Mathf.Tau, 72, Inks.Awakening, 3f, true);
+        }
 
         if (playing)
         {

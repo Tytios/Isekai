@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
 [ext_resource type="Resource" path="res://Data/Monsters/giant_weaver.tres" id="giant_weaver"]
 [ext_resource type="Resource" path="res://Data/Monsters/shadow_hound.tres" id="shadow_hound"]
+[ext_resource type="Resource" path="res://Data/Cards/skill_elder_web.tres" id="gift"]
+[ext_resource type="Resource" path="res://Data/Items/miner_helmets.tres" id="keepsake"]
 
 [resource]
 script = ExtResource("script")
@@ -16,6 +18,10 @@ Style = 2
 Dwellers = [ExtResource("giant_weaver"), ExtResource("shadow_hound")]
 Master = ExtResource("giant_weaver")
 MasterName = "La Doyenne"
+DwellerToughness = 0.6
+MasterToughness = 0.75
+MasterCard = ExtResource("gift")
+Keepsake = ExtResource("keepsake")
 Threshold = "Un porche à demi pris dans des fils plus épais que le doigt. Ils tremblent un peu. Il n’y a pas de vent."
 Hearsay = "« {lieu}, il y a un puits de mine qui n’a jamais rien donné. Rien de bon, en tout cas. Les moutons qui s’en approchent, on retrouve la clochette. Bien emballée. »"
 Story = "Au fond, une rangée de casques de mineurs, posés bien droit. Quelqu’un les a rangés par taille. Ce n’était pas un mineur."

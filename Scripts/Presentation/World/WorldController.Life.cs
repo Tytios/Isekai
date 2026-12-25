@@ -498,6 +498,14 @@ public partial class WorldController
 
     private void StartPartyHunt(WorldParty party, WorldMonster prey, List<WorldMonster> pack)
     {
+        // Le temps qu'ils se préparent, la proie a pu partir avec sa région, ou tomber sous un autre coup.
+        pack.RemoveAll(m => !_monsters.Contains(m));
+        if (pack.Count == 0 || party.Members.Count == 0)
+        {
+            party.Busy = false;
+            return;
+        }
+
         Log.Info(LogCategory, $"{party.Data.Name} attaque : {prey.Data.Name} ×{pack.Count}.");
 
         var cardData = new Dictionary<CardDefinition, CardResource>();
@@ -695,7 +703,7 @@ public partial class WorldController
 
         foreach (WorldParty party in _parties)
         {
-            bool visible = _fog.IsVisible(party.Cell);
+            bool visible = party == _crew || _fog.IsVisible(party.Cell);
             foreach (PartyMember member in party.Members)
             {
                 member.View.Visible = visible;

@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
 [ext_resource type="Resource" path="res://Data/Monsters/high_orc.tres" id="high_orc"]
 [ext_resource type="Resource" path="res://Data/Monsters/two_headed_ogre.tres" id="two_headed_ogre"]
+[ext_resource type="Resource" path="res://Data/Cards/skill_hammer_tongs.tres" id="gift"]
+[ext_resource type="Resource" path="res://Data/Items/small_blade.tres" id="keepsake"]
 
 [resource]
 script = ExtResource("script")
@@ -11,11 +13,15 @@ Name = "Les Forges d’en bas"
 Distance = 16
 Level = 19
 Rooms = 5
-Crowd = 2
+Crowd = 1
 Style = 3
 Dwellers = [ExtResource("high_orc")]
 Master = ExtResource("two_headed_ogre")
 MasterName = "Tenaille-et-Marteau"
+DwellerToughness = 0.45
+MasterToughness = 0.5
+MasterCard = ExtResource("gift")
+Keepsake = ExtResource("keepsake")
 Threshold = "La pierre du porche est tiède. Un marteau frappe, régulier, puis un autre lui répond. Ils ne sont pas d’accord sur le rythme."
 Hearsay = "« {lieu}, la neige ne tient pas par terre. Il y a des forges dessous. On ne sait pas pour qui ils forgent. On sait que c’est grand. »"
 Story = "Contre le mur, des centaines de lames, toutes ratées, toutes gardées. Une seule est réussie. Elle est à la taille d’un enfant."

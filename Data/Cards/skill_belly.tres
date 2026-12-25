@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/chief_smash.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="s_dmg"]
+[ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="s_push"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_dmg")
+Amount = 5
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("s_push")
+Distance = 2
+
+[resource]
+script = ExtResource("card")
+Id = "skill_belly"
+Name = "Coup de panse"
+Description = "L’art de Grand-Panse : on n’esquive pas un ventre. {dmg} dégâts, et repousse de {push} cases."
+Kind = 0
+Targeting = 0
+Cost = 4
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+Effects = [SubResource("e0"), SubResource("e1")]
+AnimationName = "Melee_1H_Attack_Slice_Horizontal"
+Strike = 5
+Illustration = ExtResource("art")

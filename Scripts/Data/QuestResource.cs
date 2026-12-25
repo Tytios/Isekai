@@ -59,6 +59,10 @@ public partial class QuestResource : Resource
     [Export(PropertyHint.Range, "0,36000")]
     public float RenewSeconds { get; set; } = 180f;
 
+    /// <summary>Contrat unique : une fois rendu, il ne revient jamais, et personne d'autre ne le prend.</summary>
+    [Export]
+    public bool Once { get; set; }
+
     /// <summary>Combien il y en a vraiment, quand l'annonce ment ou compte mal (0 : elle dit vrai).</summary>
     [ExportGroup("Mensonge")]
     [Export(PropertyHint.Range, "0,50")]
@@ -80,5 +84,5 @@ public partial class QuestResource : Resource
     /// <summary>Identifiant de la cible : espèce de monstre ou objet.</summary>
     public string TargetId => Kind == QuestKind.Hunt ? Monster?.Id ?? string.Empty : Item?.Id ?? string.Empty;
 
-    public QuestDefinition ToDefinition() => new(Id, Title, Description, Kind, TargetId, Count, MinRank, RewardGold, RewardXp, RankPoints, RenewSeconds) { TrueCount = TrueCount, Reveal = Reveal };
+    public QuestDefinition ToDefinition() => new(Id, Title, Description, Kind, TargetId, Count, MinRank, RewardGold, RewardXp, RankPoints, RenewSeconds) { Once = Once, TrueCount = TrueCount, Reveal = Reveal };
 }

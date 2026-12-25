@@ -5,6 +5,8 @@
 [ext_resource type="Resource" path="res://Data/Monsters/goblin_archer.tres" id="goblin_archer"]
 [ext_resource type="Resource" path="res://Data/Monsters/goblin_shaman.tres" id="goblin_shaman"]
 [ext_resource type="Resource" path="res://Data/Monsters/hobgoblin.tres" id="hobgoblin"]
+[ext_resource type="Resource" path="res://Data/Cards/skill_belly.tres" id="gift"]
+[ext_resource type="Resource" path="res://Data/Items/mill_tally.tres" id="keepsake"]
 
 [resource]
 script = ExtResource("script")
@@ -18,6 +20,9 @@ Style = 1
 Dwellers = [ExtResource("goblin_raider"), ExtResource("goblin_archer"), ExtResource("goblin_shaman")]
 Master = ExtResource("hobgoblin")
 MasterName = "Grand-Panse"
+MasterToughness = 0.65
+MasterCard = ExtResource("gift")
+Keepsake = ExtResource("keepsake")
 Threshold = "Une porte basse sous un porche de pierre. Ça sent la farine rance et le feu de bois. En bas, quelqu’un rit, puis quelqu’un prend une gifle."
 Hearsay = "« Le vieux moulin, {lieu}. Il n’en reste que les caves. Les gobelins y vont pour la farine. Il n’y a plus de farine depuis trente ans. Personne n’ose leur dire. »"
 Story = "Sur le mur du fond, des traits de craie : un par sac livré, vingt ans de sacs. Le dernier trait s’arrête au milieu."

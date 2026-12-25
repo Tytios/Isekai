@@ -380,7 +380,17 @@ public partial class WorldController
             yield return new MenuChoice($"ENVOYER {count} NOYAU(X) À LA CAPITALE", SendCores, true,
                 $"Personne ici ne sait les extraire. Les dépeceurs de la capitale gardent un quart du prix. Compte {ManaCores.Days:0} jours.");
         }
-        else if (_cores.Count > 0 && ManaCores.Back(_cores, PlaySeconds, DayClock.DayLengthSeconds).Count == 0)
+
+        if (Blocks().Count > 0 && Engravable().Any())
+        {
+            yield return new MenuChoice("FAIRE GRAVER UNE CARTE", () =>
+            {
+                ChooseCore();
+                return null;
+            }, true, "La capitale sait coucher un noyau dans une carte. Le noyau disparaît, la carte garde un trait de la bête. Une seule fois par carte.");
+        }
+
+        if (Blocks().Count == 0 && _cores.Count > 0 && ManaCores.Back(_cores, PlaySeconds, DayClock.DayLengthSeconds).Count == 0)
         {
             int days = _cores.Min(c => ManaCores.DaysLeft(c, PlaySeconds, DayClock.DayLengthSeconds));
             yield return new MenuChoice("OÙ EN SONT MES NOYAUX ?", () => $"« Toujours à la capitale. On n'ouvre pas ces choses-là en vitesse. Revenez dans {(days <= 1 ? "la journée" : $"{days} jours")}. »");
@@ -408,9 +418,16 @@ public partial class WorldController
         List<CoreShipment> back = ManaCores.Back(_cores, PlaySeconds, DayClock.DayLengthSeconds);
         int copper = 0;
         int whole = 0;
+        var news = new List<string>();
         foreach (CoreShipment core in back)
         {
             _cores.Remove(core);
+            if (core.CardId is { } cardId)
+            {
+                news.Add(ReceiveEngraving(core, cardId));
+                continue;
+            }
+
             if (Species.FirstOrDefault(s => s.Id == core.Species) is { GreatCore: true })
             {
                 // Un noyau pareil ne se paie pas au comptoir d'un village : la capitale le rend, taillé et entier.
@@ -430,7 +447,6 @@ public partial class WorldController
         }
 
         AfterCounter();
-        var news = new List<string>();
         if (copper > 0)
         {
             news.Add($"Extraits sans une fêlure, et vendus là-bas. Leur part déduite, voilà {Coins.Text(copper)}.");
@@ -442,6 +458,93 @@ public partial class WorldController
         }
 
         return $"« {string.Join(" ", news)} »";
+    }
+
+    // ───────────────────────────── Graver une carte ─────────────────────────────
+
+    /// <summary>Le trait gravé dans une carte du héros.</summary>
+    private CardTraitResource? TraitOf(string cardId) => _progress.Card(cardId).Trait is { } id ? Catalog.CardTraits.FirstOrDefault(t => t.Id == id) : null;
+
+    /// <summary>Le trait que porte le noyau d'une espèce.</summary>
+    private CardTraitResource? TraitIn(string species) => Catalog.CardTraits.FirstOrDefault(t => t.Species.Contains(species));
+
+    /// <summary>Les cartes du deck qu'on peut encore graver, et qui ne sont pas déjà parties pour la capitale.</summary>
+    private IEnumerable<CardResource> Engravable()
+        => _progress.Deck.Where(id => _progress.Card(id).Trait is null && _cores.All(c => c.CardId != id))
+            .Select(id => _cardsById.GetValueOrDefault(id)).OfType<CardResource>()
+            .Where(c => Simulation.Cards.CardTrait.CanHold(c.ToDefinition()));
+
+    private int SpeciesLevel(string species) => Species.FirstOrDefault(s => s.Id == species)?.Level ?? 1;
+
+    /// <summary>Au comptoir : quel noyau coucher dans une carte ? On voit le trait et le prix avant de choisir.</summary>
+    private void ChooseCore()
+        => _choiceMenu.Open("Faire graver une carte", "« Choisissez le noyau. Je vous préviens, c'est comme un tatouage : on ne revient pas en arrière, et ce n'est pas moi qui tiens l'aiguille. »", () =>
+        {
+            var choices = new List<MenuChoice>();
+            foreach ((string species, int _) in Blocks())
+            {
+                if (TraitIn(species) is not { } trait)
+                {
+                    continue;
+                }
+
+                int fee = ManaCores.EngravingFee(SpeciesLevel(species));
+                string beast = Species.First(s => s.Id == species).Name;
+                choices.Add(new MenuChoice($"{beast.ToUpperInvariant()}  ·  {trait.Name.ToUpperInvariant()}  ·  {Coins.Text(fee).ToUpperInvariant()}", () =>
+                {
+                    ChooseCard(species, trait, fee);
+                    return null;
+                }, _purse.Copper >= fee, trait.Text));
+            }
+
+            choices.Add(new MenuChoice("PAS AUJOURD'HUI", () =>
+            {
+                _choiceMenu.Close();
+                return null;
+            }));
+            return choices;
+        }, "banner_village", aside: true);
+
+    private void ChooseCard(string species, CardTraitResource trait, int fee)
+        => _choiceMenu.Open(trait.Name, $"{trait.Text}\nDans quelle carte de ton deck ? Elle reste jouable en attendant : la capitale travaille sur un double. Compte {ManaCores.Days:0} jours.", () =>
+        {
+            var choices = Engravable().Select(card => new MenuChoice(card.Name.ToUpperInvariant(), () => Engrave(species, card.Id, fee), true, card.Describe(_progress.Card(card.Id).Level).Replace('\n', ' '))).ToList();
+            choices.Add(new MenuChoice("CHOISIR UN AUTRE NOYAU", () =>
+            {
+                ChooseCore();
+                return null;
+            }));
+            return choices;
+        }, "banner_village", aside: true);
+
+    private string? Engrave(string species, string cardId, int fee)
+    {
+        if (_inventory.Count(ManaCores.BlockOf(species)) == 0 || Engravable().All(c => c.Id != cardId) || !_purse.TrySpend(fee))
+        {
+            return null;
+        }
+
+        _inventory.TryRemove(ManaCores.BlockOf(species), 1);
+        _cores.Add(new CoreShipment(species, SpeciesLevel(species), PlaySeconds, cardId));
+        Game.Instance.Audio.Play(Sfx.PaperTouch, 4f);
+        AfterCounter();
+        return $"« {CardName(cardId)}. C'est noté. J'écris bien lisiblement, une fois ils ont gravé la mauvaise. Revenez dans {ManaCores.Days:0} jours. »";
+    }
+
+    /// <summary>La carte revient gravée. Si elle a évolué entre-temps, c'est sa nouvelle forme qui reçoit le trait.</summary>
+    private string ReceiveEngraving(CoreShipment core, string cardId)
+    {
+        string? target = _cardsById.GetValueOrDefault(cardId)?.WithEvolutions().Select(c => c.Id).FirstOrDefault(_progress.Collection.Contains);
+        if (target is null || TraitIn(core.Species) is not { } trait || !_progress.TryEngrave(target, trait.Id))
+        {
+            // Rien à graver : le noyau et l'argent reviennent.
+            _inventory.Add(ManaCores.BlockOf(core.Species), 1);
+            _purse.Earn(ManaCores.EngravingFee(core.Level));
+            return "Ils vous rendent un noyau : ils n'ont pas trouvé la carte. L'argent est avec.";
+        }
+
+        Game.Instance.Audio.PlayUi(UiSound.Victory);
+        return $"Votre carte est revenue. {CardName(target)} : {trait.Name.ToLowerInvariant()}. Posez la main dessus. C'est tiède, n'est-ce pas ?";
     }
 
     // ───────────────────────────── Le cheval ─────────────────────────────

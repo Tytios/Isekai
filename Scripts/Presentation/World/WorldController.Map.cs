@@ -78,7 +78,8 @@ public partial class WorldController
             .Where(q => !_guild.IsUnsigned(q.Id))
             .Select(q => (Quest: q, Place: PlaceOf(q)))
             .Where(q => q.Place is not null)
-            .Select(q => new MapPlace(Ground(q.Place!.Value), q.Quest.Kind == Simulation.Town.QuestKind.Raid ? "Repaire" : _living?.Wilds.Herds.FirstOrDefault(h => h.Land.Cell == q.Place)?.Land.Plural ?? string.Empty, q.Quest.Kind == Simulation.Town.QuestKind.Raid ? MapSign.Bandits : MapSign.Beast)));
+            .Where(q => q.Quest.Kind is not (Simulation.Town.QuestKind.Delve or Simulation.Town.QuestKind.Gather) || !_fog.Explored.Contains(q.Place!.Value))
+            .Select(q => q.Quest.Kind is Simulation.Town.QuestKind.Delve or Simulation.Town.QuestKind.Gather ? new MapPlace(Ground(q.Place!.Value), _dungeonSites.FirstOrDefault(d => d.Cell == q.Place)?.Data.Name ?? string.Empty, MapSign.Dungeon) : new MapPlace(Ground(q.Place!.Value), q.Quest.Kind == Simulation.Town.QuestKind.Raid ? "Repaire" : _living?.Wilds.Herds.FirstOrDefault(h => h.Land.Cell == q.Place)?.Land.Plural ?? string.Empty, q.Quest.Kind == Simulation.Town.QuestKind.Raid ? MapSign.Bandits : MapSign.Beast)));
         // Dans le hall, le héros est loin sous le hameau : même endroit sur la carte.
         Vector3 hero = _heroView.GlobalPosition;
         return new MapFacts(

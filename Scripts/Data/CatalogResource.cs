@@ -33,6 +33,14 @@ public partial class CatalogResource : Resource
     [Export]
     public Godot.Collections.Array<DungeonResource> Dungeons { get; set; } = new();
 
+    /// <summary>Ce que les noyaux de monstres peuvent graver dans une carte.</summary>
+    [Export]
+    public Godot.Collections.Array<CardTraitResource> CardTraits { get; set; } = new();
+
+    /// <summary>Rencontres de voyage.</summary>
+    [Export]
+    public Godot.Collections.Array<EncounterResource> Encounters { get; set; } = new();
+
     /// <summary>Gestes vus à la première personne (forge, pansement).</summary>
     [Export]
     public GesturesResource? Gestures { get; set; }

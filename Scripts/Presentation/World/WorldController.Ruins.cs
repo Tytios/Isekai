@@ -187,10 +187,11 @@ public partial class WorldController
     /// <summary>L'alpha, plus coriace que ceux de son niveau, et ceux qui dorment à ses pieds.</summary>
     private static List<(MonsterResource Data, int Bonus, float Toughness)> GuardianPack(MonsterResource species, int level, Difficulty difficulty)
     {
-        var pack = new List<(MonsterResource, int, float)> { (species, System.Math.Max(1, level - species.Level), RuinVisit.AlphaToughness) };
         // Une petite bête ne garde pas des ruines toute seule ; une grosse, si.
         int others = RuinVisit.Underlings(difficulty, level, species.Level);
-        pack.AddRange(Enumerable.Repeat((species, 0, 1f), others));
+        int ahead = System.Math.Max(1, level - species.Level);
+        var pack = new List<(MonsterResource, int, float)> { (species, ahead, RuinVisit.AlphaToughness(ahead, others > 0)) };
+        pack.AddRange(Enumerable.Repeat((species, 0, RuinVisit.UnderlingToughness(difficulty, ahead)), others));
         return pack;
     }
 

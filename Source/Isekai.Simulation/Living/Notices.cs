@@ -16,8 +16,8 @@ public static class Notices
         double crowding = herd.Population / (double)wilds.Capacity(land);
         return new QuestDefinition(
             LivingWorld.CullPrefix + land.Species,
-            $"{land.Plural} : ils débordent",
-            $"On en compte {herd.Population} là où il en vivait {wilds.Capacity(land)}. Ils n'ont plus de quoi manger chez eux, alors ils sortent. Fais de la place, avant qu'ils ne la prennent.",
+            land.Stray ? $"{land.Plural} : ils sont dehors" : $"{land.Plural} : ils débordent",
+            land.Stray ? $"Ils sont {herd.Population}, sortis d'en bas, et personne ne les attendait. Ils ne sont pas chez eux ici. Aidez-les à le comprendre." : $"On en compte {herd.Population} là où il en vivait {wilds.Capacity(land)}. Ils n'ont plus de quoi manger chez eux, alors ils sortent. Fais de la place, avant qu'ils ne la prennent.",
             QuestKind.Hunt,
             land.Species,
             count,
@@ -27,6 +27,33 @@ public static class Notices
             2 + count,
             0);
     }
+
+    /// <summary>Un donjon se remplit : il suffit d'y vider deux salles pour que les autres respirent.</summary>
+    public static QuestDefinition Delve(Delve land, Depths depths)
+    {
+        int outside = depths.Outside(land);
+        int count = Math.Min(2, land.Rooms);
+        string text = outside > 0
+            ? $"Ils n'ont plus la place en bas, alors ils sont montés. On en a compté {outside} dehors. Descendez, faites du vide, et fermez en partant. Il n'y a pas de porte. Débrouillez-vous."
+            : "On entend du bruit sous la terre, et de plus en plus. S'ils continuent à arriver, ils finiront par sortir. Deux salles vidées suffiraient à calmer tout le monde.";
+        return new QuestDefinition(
+            LivingWorld.DelvePrefix + land.Id,
+            outside > 0 ? $"{land.Name} : ils sortent" : $"{land.Name} : trop de monde en bas",
+            text,
+            QuestKind.Delve,
+            land.Id,
+            count,
+            MonsterRanks.HunterFor(MonsterRanks.OfLevel(land.Level)),
+            Math.Max(8, count * land.Crowd * MonsterRanks.Bounty(land.Level) * (outside > 0 ? 3 : 2)),
+            count * land.Crowd * (3 + land.Level),
+            8,
+            0);
+    }
+
+    /// <summary>Ce qu'on raconte d'un donjon qui déborde, ou qu'on croyait vide.</summary>
+    public static string Tell(DepthEvent e) => e.Out == 0
+        ? $"{e.Land.Name} : on disait que c'était vide. Il y a de nouveau de la lumière en bas."
+        : $"{e.Land.Name} : ils étaient trop, en bas. Il en est sorti {e.Out}. Ils n'ont pas l'air de savoir où aller. C'est ça le pire.";
 
     /// <summary>Un alpha qui a fait des victimes. S'il garde l'arme de quelqu'un, c'est écrit.</summary>
     public static QuestDefinition Alpha(Herd herd, VeteranRecord alpha, Wilds wilds)
