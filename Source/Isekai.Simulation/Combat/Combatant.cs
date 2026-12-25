@@ -51,6 +51,7 @@ public sealed class Combatant
         FromShadow = source.FromShadow;
         Armor = source.Armor;
         FreeSteps = source.FreeSteps;
+        MovesThisTurn = source.MovesThisTurn;
         KeptDecisionPoints = source.KeptDecisionPoints;
         CarriedDecisionPoints = source.CarriedDecisionPoints;
         Block = source.Block;
@@ -137,6 +138,9 @@ public sealed class Combatant
     /// seul pas laisse un pas « en réserve » pour ce tour au lieu de le perdre.
     /// </summary>
     public int FreeSteps { get; internal set; }
+
+    /// <summary>Déplacements déjà faits ce tour : l'IA évite de danser d'une case à l'autre.</summary>
+    public int MovesThisTurn { get; internal set; }
 
     /// <summary>PD non dépensés que le combattant peut garder pour son prochain tour (entraînement « Réserve »).</summary>
     public int KeptDecisionPoints { get; init; }

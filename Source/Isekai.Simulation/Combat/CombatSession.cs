@@ -354,6 +354,7 @@ public sealed partial class CombatSession
         combatant.PendingCombo = null;
         combatant.DecisionPoints -= cost;
         combatant.FreeSteps += cost * StepsPerDecisionPoint(combatant) - steps;
+        combatant.MovesThisTurn++;
         WalkThrough(combatant, path, cost);
         return true;
     }
@@ -495,6 +496,7 @@ public sealed partial class CombatSession
         ResetCombo(combatant);
         combatant.DecisionPoints = 0;
         combatant.FreeSteps = 0;
+        combatant.MovesThisTurn = 0;
         _ended.Add(combatant);
         if (!IsPreview && !_open.Any(IsTurnOf))
         {
@@ -860,6 +862,7 @@ public sealed partial class CombatSession
 
         combatant.Block = 0;
         combatant.FreeSteps = 0;
+        combatant.MovesThisTurn = 0;
         Events.Publish(new TurnStartedEvent(combatant, Round));
 
         ResolvePreparedStrike(combatant);

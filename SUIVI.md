@@ -2,20 +2,29 @@
 
 *Mis à jour le 25/12/2026.* 🔴 à faire · 🟡 en cours · ⏸️ t'attend · ✅ fait
 
-## À faire
+## En cours et à faire (le plus important en haut)
 
 | | Quoi | Depuis |
 |---|---|---|
-| ⏸️ | **Cinématique** : images à refaire avec toi, gravures arrêtées (textes courts écrits) | 25/12 |
-| ⏸️ | **trismega** : reconnexion, licence des images à confirmer | 24/12 |
-| ⏸️ | **Partie en ligne** : l'essayer entre deux vrais ordinateurs, puis rouvrir le bouton « À deux » si elle te plaît | 25/12 |
-| 🔴 | Combat : réordonner la file d'actions | 16/12 |
-| 🔴 | Combat : les monstres faibles n'attaquent plus dès que ta Parade suffit à absorber leur coup | 25/12 |
+| 🔴 | **Combat** : changer l'ordre des actions prévues ; voir son deck et ses enchaînements | 16/12 |
+| 🔴 | **Partie en ligne** : contrats de donjon de ton ami, monstres qui le poursuivent, hameau visité à deux | 25/12 |
+| 🔴 | **Partie en ligne** : s'inviter entre amis par Steam (aujourd'hui : par adresse IP) | 14/12 |
+| 🔴 | **Hameaux** : entrer dans les maisons | 17/12 |
+
+## Ce qui t'attend
+
+| | Quoi | Depuis |
+|---|---|---|
+| ⏸️ | **Partie en ligne** : l'essayer entre deux vrais ordinateurs, puis me dire si je rouvre « À deux » | 25/12 |
+| ⏸️ | **Cinématique** : te reconnecter à trismega, refaire les images avec toi, confirmer leur licence | 24/12 |
+| ⏸️ | **Noms à valider** : capitale, zones, villages, habitants | 25/12 |
+| ⏸️ | **Titre du jeu** : « Isekai » n'est qu'un nom de code | 10/12 |
 
 ## Fait
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **IA des monstres** : usent ta Parade, frappent en fuyant, visent les blessés, prennent les hauteurs ; 31 espèces observées | 25/12 |
 | ✅ | **Partie en ligne** : ton ami joue lui-même ses cartes, vous préparez vos tours ensemble ; il combat aussi seul | 25/12 |
 | ✅ | **Capitale** : ville fortifiée lointaine, 27 habitants, 10 quêtes, 3 zones périlleuses (noms à valider) | 25/12 |
 | ✅ | **Donjons** : 4 lieux, population qui déborde, aventuriers croisés, contrats ; un ami peut y descendre et tout partager | 25/12 |

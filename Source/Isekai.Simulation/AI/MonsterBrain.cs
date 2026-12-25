@@ -19,7 +19,8 @@ namespace Isekai.Simulation.AI;
 /// <para>
 /// Priorités, dans l'ordre :
 /// 1. un ennemi peut mourir ce tour-ci → le tuer (<see cref="FindKill"/>), avant toute prudence ;
-/// 2. blessé selon son profil → fuir (rejoindre une sortie, sinon s'éloigner) ;
+/// 2. blessé selon son profil → fuir (rejoindre une sortie, sinon s'éloigner), en portant un dernier coup s'il a
+///    de quoi le payer et sortir quand même (<see cref="PartingShot"/>) ;
 /// 3. sinon, composer le meilleur tour possible (<see cref="PlanTurn"/>) : des cartes d'où il est,
 ///    un déplacement, puis des cartes depuis la case d'arrivée. L'instinct (loup seul) y compte le
 ///    coup préparé qui le vise comme un danger : il mord d'abord s'il en a les moyens, puis recule.
@@ -255,9 +256,15 @@ public static class MonsterBrain
     private const int ClosenessWeight = 3;
     private const int ContactWeight = 15;
     private const int FlankWeight = 10;
+    private const int CutOffWeight = 5;
+    private const int RestlessWeight = 30;
+    private const int WoundedPreyWeight = 10;
 
-    /// <summary>Une carte envisagée : sa valeur et sa cible depuis une case donnée.</summary>
-    private readonly record struct CardOption(int Value, int RepeatValue, Combatant? Target);
+    /// <summary>
+    /// Une carte envisagée : sa valeur et sa cible depuis une case donnée. <c>Plain</c> : les dégâts que la parade de la
+    /// cible peut absorber (0 pour une attaque perçante, ou si ce n'est pas une attaque).
+    /// </summary>
+    private readonly record struct CardOption(int Value, int RepeatValue, Combatant? Target, int Plain = 0);
 
     /// <summary>
     /// Compose le meilleur tour (cartes d'ici, déplacement, cartes de là-bas) et en renvoie la
@@ -273,6 +280,7 @@ public static class MonsterBrain
         int[] costs = hand.Select(c => combat.CardCost(self, c)).ToArray();
         CardOption[] here = hand.Select(c => BestOption(combat, self, c.Definition, self.Position, moved: false)).ToArray();
         var there = new CardOption[hand.Count];
+        List<Combatant> guarded = combat.EnemiesOf(self).Where(e => e.Block > 0).ToList();
 
         // Rester sur place est le premier plan examiné : à valeur égale, on ne bouge pas.
         (int Value, HexCoord Cell, int FirstCard) best = (int.MinValue, self.Position, -1);
@@ -296,13 +304,16 @@ public static class MonsterBrain
             }
 
             int place = PlaceValue(combat, self, cell, nearest) - DangerAt(combat, self, cell) - FireCost(combat, self, cell) - steps;
-            Search(0, budget, place, -1, 0);
+            // Il a déjà bougé ce tour : repartir doit en valoir la peine, sinon il danse autour de sa proie.
+            place -= moves && self.MovesThisTurn > 0 ? RestlessWeight : 0;
+            Search(0, budget, place, -1, 0, 0);
 
             // Essaie chaque carte : gardée, jouée avant de bouger, jouée après.
-            void Search(int index, int left, int value, int first, int used)
+            void Search(int index, int left, int value, int first, int used, int late)
             {
                 if (index == hand.Count)
                 {
+                    value += Breakthrough(used, late);
                     if (value > best.Value)
                     {
                         best = (value, cell, first);
@@ -311,7 +322,7 @@ public static class MonsterBrain
                     return;
                 }
 
-                Search(index + 1, left, value, first, used);
+                Search(index + 1, left, value, first, used, late);
                 if (costs[index] > left)
                 {
                     return;
@@ -329,14 +340,39 @@ public static class MonsterBrain
                 {
                     // Première action du plan : la carte la plus utile parmi celles jouées d'ici.
                     bool leads = first < 0 || here[index].Value > here[first].Value;
-                    Search(index + 1, left - costs[index], value + now, leads ? index : first, used | (1 << index));
+                    Search(index + 1, left - costs[index], value + now, leads ? index : first, used | (1 << index), late);
                 }
 
                 int later = repeated ? there[index].RepeatValue : there[index].Value;
                 if (later > 0)
                 {
-                    Search(index + 1, left - costs[index], value + later, first, used | (1 << index));
+                    Search(index + 1, left - costs[index], value + later, first, used | (1 << index), late | (1 << index));
                 }
+            }
+
+            // Chaque carte a été jugée seule, comme si elle butait sur toute la parade. Or la parade ne sert qu'une
+            // fois : le deuxième coup passe là où le premier l'a usée.
+            int Breakthrough(int used, int late)
+            {
+                int gain = 0;
+                foreach (Combatant enemy in guarded)
+                {
+                    int total = 0;
+                    int stopped = 0;
+                    for (int i = 0; i < hand.Count; i++)
+                    {
+                        CardOption option = (late & (1 << i)) != 0 ? there[i] : here[i];
+                        if ((used & (1 << i)) != 0 && option.Target == enemy)
+                        {
+                            total += option.Plain;
+                            stopped += System.Math.Min(enemy.Block, option.Plain);
+                        }
+                    }
+
+                    gain += (stopped - System.Math.Min(enemy.Block, total)) * (CardWeight - (CardWeight / DamageEffect.BlockWear));
+                }
+
+                return gain;
             }
         }
 
@@ -378,11 +414,15 @@ public static class MonsterBrain
 
             // Une carte inutile le reste, même sur la cible désignée.
             int score = Score(combat, self, card, enemy);
-            int called = score > 0 ? OrderBonus(combat, self, enemy) : 0;
-            int value = score * CardWeight - patience + called;
+            int hits = card.Effects.Sum(e => e is DamageEffect hit ? hit.Hits : e is AreaDamageEffect ? 1 : 0);
+            int called = score > 0 ? OrderBonus(combat, self, enemy) + PreyBonus(self, enemy) : 0;
+            // Les dégâts sont calculés d'ici ; depuis une butte, il frapperait plus fort.
+            int climb = hits * (combat.HeightBonus(from, enemy.Position) - combat.HeightBonus(self.Position, enemy.Position)) * CardWeight;
+            int value = score * CardWeight - patience + called + (score > 0 ? climb : 0);
             if (value > best.Value)
             {
-                best = new CardOption(value, Score(combat, self, card, enemy, countStatus: false) * CardWeight - patience, enemy);
+                best = new CardOption(value, Score(combat, self, card, enemy, countStatus: false) * CardWeight - patience, enemy,
+                    card.Effects.OfType<DamageEffect>().Where(e => !e.IgnoresBlock).Sum(e => combat.PreviewDamage(self, enemy, e.Amount) * e.Hits));
             }
         }
 
@@ -436,6 +476,13 @@ public static class MonsterBrain
 
                 value -= ally.Position.DistanceTo(cell) <= 1 ? ClosenessWeight : 0;
             }
+
+            // Une proie affaiblie voudra s'enfuir : on se place entre elle et la sortie.
+            if (target.Hp * 2 <= target.MaxHp && combat.ExitCells.Count > 0
+                && combat.ExitCells.Min(e => e.DistanceTo(cell)) < combat.ExitCells.Min(e => e.DistanceTo(target.Position)))
+            {
+                value += CutOffWeight;
+            }
         }
         else if (inPack)
         {
@@ -450,6 +497,15 @@ public static class MonsterBrain
     private const int RetreatWeight = 20;
     private const int GuardWeight = 25;
     private const int CalledTargetBonus = 30;
+
+    /// <summary>
+    /// Les rusés (instinct, meute, tireurs) s'acharnent sur le plus blessé de ceux qu'ils peuvent atteindre ; les brutes
+    /// cognent sans choisir. Ne départage que des coups à peu près équivalents.
+    /// </summary>
+    private static int PreyBonus(Combatant self, Combatant enemy)
+        => self.Ai is { Instinct: true } or { PackTactics: true } or { KeepsDistance: true }
+            ? WoundedPreyWeight * (enemy.MaxHp - enemy.Hp) / System.Math.Max(1, enemy.MaxHp)
+            : 0;
 
     /// <summary>Ce qu'ajoute la consigne en cours à l'intérêt d'une cible.</summary>
     private static int OrderBonus(CombatSession combat, Combatant self, Combatant enemy) => combat.OrderFor(self) switch
@@ -494,13 +550,13 @@ public static class MonsterBrain
     {
         if (combat.ExitCells.Contains(self.Position))
         {
-            return CombatDecision.Flee;
+            return PartingShot(combat, self, self.DecisionPoints) ?? CombatDecision.Flee;
         }
 
         HexCoord? exit = reachable.Keys.Where(combat.ExitCells.Contains).OrderBy(c => reachable[c]).Cast<HexCoord?>().FirstOrDefault();
         if (exit is { } exitCell)
         {
-            return CombatDecision.MoveTo(exitCell);
+            return PartingShot(combat, self, self.DecisionPoints - combat.MoveCost(self, reachable[exitCell])) ?? CombatDecision.MoveTo(exitCell);
         }
 
         // Aucune sortie à portée : s'éloigner le plus possible de l'ennemi le plus proche.
@@ -508,6 +564,29 @@ public static class MonsterBrain
         int current = DistanceToEnemies(self.Position);
         HexCoord best = reachable.Keys.OrderByDescending(DistanceToEnemies).First();
         return DistanceToEnemies(best) > current ? CombatDecision.MoveTo(best) : null;
+    }
+
+    /// <summary>Le coup d'adieu : sa meilleure attaque portée d'ici, sans entamer les points qu'il faut pour sortir.</summary>
+    private static CombatDecision? PartingShot(CombatSession combat, Combatant self, int spare)
+    {
+        CombatDecision? best = null;
+        int bestValue = 0;
+        foreach (CardInstance card in self.Cards.Hand)
+        {
+            // Une carte qui finit le tour le laisserait sur place.
+            if (card.Definition.Kind != CardKind.Attack || card.Definition.EndsTurn || combat.CardCost(self, card) > spare)
+            {
+                continue;
+            }
+
+            CardOption option = BestOption(combat, self, card.Definition, self.Position, moved: false);
+            if (option.Value > bestValue)
+            {
+                (bestValue, best) = (option.Value, CombatDecision.Play(card, option.Target));
+            }
+        }
+
+        return best;
     }
 
     /// <summary>Le loup seul esquive d'instinct ; le slime et la meute, non, sauf si l'espèce a appris.</summary>

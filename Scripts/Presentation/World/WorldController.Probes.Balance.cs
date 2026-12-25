@@ -37,6 +37,14 @@ public partial class WorldController
             return;
         }
 
+        if (only.StartsWith("habits", System.StringComparison.Ordinal))
+        {
+            // « habits1 » à « habits4 » : un quart des espèces, pour les observer toutes de front.
+            MeasureHabits(only["habits".Length..].ToInt());
+            Game.Instance.Quit(0);
+            return;
+        }
+
         string[][] foes = only == "alpha" ? System.Array.Empty<string[]>() : new[]
         {
             new[] { "goblin_raider" }, new[] { "goblin_archer" }, new[] { "goblin_raider", "goblin_raider" }, new[] { "goblin_raider", "goblin_archer" },
@@ -103,7 +111,82 @@ public partial class WorldController
         }
     }
 
-    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false)
+    /// <summary>
+    /// « --balance=habits » : le comportement de chaque espèce, seule, à trois, puis à trois contre un petit groupe. On
+    /// cherche ce qui sonne faux : ne rien faire à côté de sa proie, garder un coup qu'on pouvait porter, une carte jamais jouée.
+    /// </summary>
+    private void MeasureHabits(int part)
+    {
+        foreach (MonsterResource species in Species.OrderBy(s => s.Level).ThenBy(s => s.Id).Where((_, i) => part == 0 || i % 4 == part - 1))
+        {
+            foreach ((int count, int friends) in new[] { (1, 0), (3, 0), (3, 2) })
+            {
+                var watch = new Habits();
+                int level = System.Math.Max(2, species.Level + (count > 1 && friends == 0 ? 3 : 0));
+                Tally tally = Fight(level, Enumerable.Repeat((species, 0, 1f), count).ToList(), 0, geared: true, watch, friends);
+                GD.Print($"[Mesure] {species.Id + " ×" + count + (friends > 0 ? " groupe" : ""),-30} n{level,-2} {tally.Won * 100 / BalanceFights,3}% {tally.Rounds,2:0}t  {watch.Report(species.Deck.Select(c => c.ToDefinition()))}");
+            }
+        }
+    }
+
+    /// <summary>Ce qu'une espèce fait de ses tours.</summary>
+    private sealed class Habits
+    {
+        private readonly Dictionary<string, int> _played = new();
+        private int _turns;
+        private int _held;
+        private int _idle;
+        private int _restless;
+        private int _fled;
+
+        /// <summary>Joue le tour comme <see cref="MonsterBrain.PlayTurn"/>, en notant ce qui s'y passe.</summary>
+        public void PlayTurn(CombatSession combat, Combatant self)
+        {
+            _turns++;
+            int moves = 0;
+            int cards = 0;
+            for (int i = 0; i < MonsterBrain.MaxActionsPerTurn && combat.CanAct(self); i++)
+            {
+                CombatDecision decision = MonsterBrain.Decide(combat, self);
+                if (decision.Kind == CombatDecisionKind.EndTurn)
+                {
+                    // Il s'arrête : lui restait-il un coup à porter, avec les points pour le faire ?
+                    bool could = self.Cards.Hand.Any(c => c.Definition.Targeting == CardTargeting.Enemy && c.Definition.Effects.Any(e => e is DamageEffect)
+                        && combat.CardCost(self, c) <= self.DecisionPoints && combat.EnemiesOf(self).Any(e => combat.CanTargetFrom(c.Definition, self.Position, e)));
+                    _held += could ? 1 : 0;
+                    _idle += cards == 0 && moves == 0 ? 1 : 0;
+                }
+
+                string? name = decision.Card?.Definition.Id;
+                if (!MonsterBrain.Execute(combat, self, decision) || decision.Kind == CombatDecisionKind.EndTurn)
+                {
+                    break;
+                }
+
+                moves += decision.Kind == CombatDecisionKind.Move ? 1 : 0;
+                _fled += decision.Kind == CombatDecisionKind.Flee ? 1 : 0;
+                if (name is not null)
+                {
+                    cards++;
+                    _played[name] = _played.GetValueOrDefault(name) + 1;
+                }
+            }
+
+            _restless += moves > 1 ? 1 : 0;
+            if (combat.CanAct(self))
+            {
+                combat.EndTurn(self);
+            }
+        }
+
+        public string Report(IEnumerable<CardDefinition> deck)
+            => $"coup gardé {Share(_held)}  rien fait {Share(_idle)}  va-et-vient {Share(_restless)}  fuites {_fled,3}  | "
+                + string.Join(" ", deck.Select(c => c.Id).Distinct().Select(id => $"{id}:{(100 * _played.GetValueOrDefault(id)) / System.Math.Max(1, _turns)}"));
+
+        private string Share(int count) => $"{100 * count / System.Math.Max(1, _turns),3}%";
+    }
+
+    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false, Habits? watch = null, int friends = 0)
     {
         int won = 0;
         double hp = 0;
@@ -117,22 +200,29 @@ public partial class WorldController
             // On mesure sur tous les terrains du jeu, tour à tour : une moyenne de plaine ne dirait rien des grottes.
             var place = (ArenaPlace)(seed % System.Enum.GetValues<ArenaPlace>().Length);
             int radius = ArenaPlaces.Radius(place, pack.Count + 1, random);
-            ArenaStarts spots = ArenaPlaces.Scatter(HexDirection.East, 2, radius, pack.Count, 0, null, false, random);
+            ArenaStarts spots = ArenaPlaces.Scatter(HexDirection.East, 2, radius, pack.Count, friends, null, false, random);
             (HexCoord heroStart, IReadOnlyList<HexCoord> starts) = (spots.Hero, spots.Monsters);
             var hero = new Combatant(0, "Héros", "hero", Team.Players, level, maxHp, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(level) + HeroStats.DecisionPoints, heroStart, cards, random, new AiProfile())
             {
                 Power = HeroStats.Power + gear, WeaponPower = geared ? gear : Held.Sum(w => w.Power), Armor = HeroStats.Armor + gear, CritChance = Held.Sum(w => w.CritChance), Mana = 0,
             };
-            var foes = pack.Select((p, i) => new Combatant(i + 1, p.Data.Name, p.Data.Id, Team.Monsters, p.Data.Level + p.Bonus, (int)(Veterans.ScaledHp(p.Data.MaxHp, p.Bonus) * p.Toughness), p.Data.DecisionPoints, starts[i], p.Data.Deck.Select(c => c.ToDefinition()).ToList(), random, p.Data.ToAiProfile() with { FleeHealthRatio = 0f })
+            var foes = pack.Select((p, i) => new Combatant(i + 1, p.Data.Name, p.Data.Id, Team.Monsters, p.Data.Level + p.Bonus, (int)(Veterans.ScaledHp(p.Data.MaxHp, p.Bonus) * p.Toughness), p.Data.DecisionPoints, starts[i], p.Data.Deck.Select(c => c.ToDefinition()).ToList(), random, watch is null ? p.Data.ToAiProfile() with { FleeHealthRatio = 0f } : p.Data.ToAiProfile())
             {
                 Power = power, Armor = p.Data.Armor, IsHeavy = p.Data.IsHeavy, IsFireproof = p.Data.IsFireproof, WalksWebs = p.Data.WalksWebs, CritChance = p.Data.CritChance,
             }).ToList();
             HexMap arena = CombatArenaGenerator.Generate(new HexCell(HexTerrain.Grass, place == ArenaPlace.Forest ? HexFeature.Trees : HexFeature.None), new List<HexCell?>(), radius, radius, seed, spots.All.ToList(), place).Extract(HexCoord.Zero, radius);
-            var session = new CombatSession(arena, foes.Prepend(hero), Rules.ToRules(), random) { Wind = (HexDirection)(seed % 6) };
+            var session = new CombatSession(arena, foes.Prepend(hero).Concat(spots.Allies.Select((cell, i) => new Combatant(100 + i, "Compagnon", "friend", Team.Players, level, maxHp * 3 / 4, Hero.DecisionPoints, cell, cards, random, new AiProfile()) { Armor = gear })), Rules.ToRules(), random) { Wind = (HexDirection)(seed % 6) };
             session.Start();
             for (int turn = 0; turn < 400 && !session.IsOver && session.Current is { } current; turn++)
             {
-                MonsterBrain.PlayTurn(session, current);
+                if (watch is not null && current.Team == Team.Monsters)
+                {
+                    watch.PlayTurn(session, current);
+                }
+                else
+                {
+                    MonsterBrain.PlayTurn(session, current);
+                }
             }
 
             won += session.Outcome == CombatOutcome.Victory ? 1 : 0;

@@ -27,10 +27,21 @@ public sealed record DamageEffect(int Amount, bool IgnoresBlock = false, int Hit
         return Worth(combat.PreviewDamage(source, target, Amount) * Hits, target, IgnoresBlock);
     }
 
+    /// <summary>Points de parade usés qui valent, pour l'IA, un point de dégâts.</summary>
+    internal const int BlockWear = 3;
+
     /// <summary>Intérêt de ces dégâts pour l'IA : achever la cible vaut beaucoup plus que la blesser.</summary>
     internal static int Worth(int damage, Combatant target, bool ignoresBlock)
     {
         int expected = ignoresBlock ? damage : System.Math.Max(0, damage - target.Block);
-        return expected >= target.Hp ? expected + 20 : expected;
+        if (expected >= target.Hp)
+        {
+            return expected + 20;
+        }
+
+        // Un coup absorbé n'est pas perdu : il use la parade, et le suivant (le sien ou celui d'un allié) passera.
+        // Il vaut nettement moins qu'une blessure : à choisir, on frappe celui qui ne se protège pas.
+        int absorbed = damage - expected;
+        return expected + ((absorbed + BlockWear - 1) / BlockWear);
     }
 }

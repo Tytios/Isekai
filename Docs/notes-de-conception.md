@@ -430,6 +430,13 @@ Objectif : des monstres qui ne sont pas de simples sacs à PV qui foncent en lig
 - Hors combat : écologie du monde (prédateurs et proies, migrations, nids, territoires), simulée par le serveur. Perception (vue, ouïe) pour l'aggro et l'embuscade. Les monstres trop faibles évitent les joueurs trop forts ; un monstre dont le joueur a fui reste en alerte et peut le poursuivre.
 
 - **Correction du 23/12/2026** : un monstre qui peut tuer le fait (coup préparé compris), mord avant de reculer, et ne bouge que si cela améliore sa position. Garder des PD vaut mieux que marcher pour rien.
+- **IA affinée le 25/12/2026** (demandé par l'auteur ; 60 combats par espèce et par situation, avec `--balance=habits`) :
+  - **Parade** : un coup absorbé use la parade, et le suivant passe. Les monstres frappent donc toujours, mais préfèrent une cible découverte. Avant, ils s'arrêtaient dès que la parade dépassait un seul de leurs coups.
+  - **Coup d'adieu** : celui qui s'enfuit frappe avant de partir, s'il lui reste de quoi rejoindre la sortie.
+  - **Pas de danse** : un second déplacement dans le même tour doit vraiment rapporter. Le yéti cogne, recule, lance son rocher, et reste là.
+  - **Hauteur** : ils savent qu'ils frappent plus fort depuis une butte et vont s'y placer.
+  - **Proie blessée** : les rusés (instinct, meute, tireurs) visent le plus mal en point ; les brutes cognent sans choisir. Une meute se place entre une proie affaiblie et la sortie.
+  - Effet mesuré : débuts de partie inchangés, donjons un peu plus durs, yéti et tisseuses en bande nettement plus dangereux.
 
 ### 9.0 Bestiaire (refait le 24/12/2026, demandé par l'auteur)
 
