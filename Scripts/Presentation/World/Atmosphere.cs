@@ -133,11 +133,9 @@ public partial class Atmosphere : Node3D
         // AgX garde des couleurs crédibles dans les fortes lumières (torches, magie) au lieu de les délaver.
         _environment.TonemapMode = Environment.ToneMapper.Agx;
         _environment.TonemapWhite = 6f;
-        _environment.SsaoEnabled = true;
         _environment.SsaoRadius = 1.6f;
         _environment.SsaoIntensity = 2.6f;
         _environment.SsaoLightAffect = 0.15f;
-        _environment.SsilEnabled = true;
         _environment.SsilIntensity = 0.7f;
         _environment.GlowEnabled = true;
         _environment.GlowIntensity = 0.55f;
@@ -147,18 +145,18 @@ public partial class Atmosphere : Node3D
         _environment.GlowBlendMode = Environment.GlowBlendModeEnum.Screen;
         _environment.FogEnabled = true;
         _environment.FogSunScatter = 0.12f;
-        _environment.VolumetricFogEnabled = true;
         _environment.VolumetricFogLength = 70f;
         _environment.VolumetricFogAnisotropy = 0.45f;
         _environment.VolumetricFogAmbientInject = 0.25f;
         _environment.AdjustmentEnabled = false;
+        ApplyQuality();
+        Game.Instance.Settings.QualityChanged += ApplyQuality;
 
         _sun.ShadowEnabled = true;
         _sun.ShadowBlur = 1.3f;
         // Pénombre fixe : l'ombre à taille variable (angle du soleil) crénelait sous les avant-toits.
         _sun.LightAngularDistance = 0f;
         _sun.ShadowNormalBias = 1.2f;
-        _sun.DirectionalShadowMaxDistance = 70f;
         _sun.DirectionalShadowBlendSplits = true;
 
         // Étalonnage : une couche entre la 3D et l'interface, qui reste nette et fidèle à la charte.
@@ -172,6 +170,16 @@ public partial class Atmosphere : Node3D
         _heroLight = new OmniLight3D { Name = "HeroLantern", LightColor = _data.LampColor, OmniRange = 9f, OmniAttenuation = 1.4f, ShadowEnabled = false, LightVolumetricFogEnergy = 0.4f };
         AddChild(_heroLight);
         BuildFireflies();
+    }
+
+    public override void _ExitTree() => Game.Instance.Settings.QualityChanged -= ApplyQuality;
+
+    private void ApplyQuality()
+    {
+        GraphicsQuality quality = Game.Instance.Settings.Quality;
+        GraphicsProfile.Apply(_environment, quality, bounce: true, mist: true);
+        // Des ombres moins loin restent nettes de près, même dans une image d'ombres plus petite.
+        _sun.DirectionalShadowMaxDistance = quality == GraphicsQuality.Light ? 45f : 70f;
     }
 
     private void BuildFireflies()

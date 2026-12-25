@@ -4,15 +4,16 @@ using Godot;
 using Isekai.Core;
 using Isekai.Presentation.Town;
 using Isekai.Presentation.UI;
+using Isekai.Simulation.Progression;
 using Isekai.Simulation.Town;
 
 namespace Isekai.Presentation.World;
 
 /// <summary>
 /// Les maisons des hameaux (notes de conception §11.1) : on y entre comme dans la taverne, on y trouve ceux qui y
-/// vivent quand leur journée les y ramène, et on n'y réveille personne. Chez soi, il y a un lit et de la soupe.
+/// vivent quand leur journée les y ramène, et on n'y réveille personne. Chez soi, il y a un lit, un coffre et de la soupe.
 /// </summary>
-public partial class WorldController
+public partial class WorldController : IChestHost
 {
     private const float HouseZoom = 7f;
 
@@ -109,6 +110,39 @@ public partial class WorldController
                 return null;
             }, ready, "Une vraie nuit : tous les PV, toute l'endurance et le noyau de mana."),
         }, "banner_village");
+    }
+
+    private Stash _chest = new();
+    private ChestMenu? _chestMenu;
+
+    Stash IChestHost.Chest => _chest;
+
+    void IChestHost.ChestChanged(string itemId)
+    {
+        if (_inventory.Count(itemId) == 0)
+        {
+            // La dernière paire de bottes est au coffre : on ne l'a plus aux pieds.
+            _outfit.DetachAll(itemId);
+            _heroHp = System.Math.Min(_heroHp, MaxHeroHp);
+        }
+    }
+
+    private void OpenChest()
+    {
+        _heroView.PlayIdle();
+        if (_chestMenu is null)
+        {
+            _chestMenu = new ChestMenu { Name = "ChestMenu" };
+            AddChild(_chestMenu);
+            _chestMenu.Closed += () =>
+            {
+                _heroView.SetHeldItems(WornItems());
+                RefreshExplorationHud();
+                SaveNow();
+            };
+        }
+
+        _chestMenu.Open(this);
     }
 
     private void SleepAtHome()

@@ -80,6 +80,11 @@ Ou à la main :
 | `--hour=22` | Développement : fige l'heure du monde (nuit, aube…) |
 | `--hamlet` | Développement : démarre dans le hameau (`--hamlet=x,z,lacet` : à cet endroit) |
 | `--stalk=mist_stag,12,back` | Développement : pose ce monstre à 12 m devant le héros, de dos (`back`) ou de face (`front`) |
+| `--quality=light` `--upscaling=fsr2quality` `--smoothing=taa` | Développement : finesse, définition et anticrénelage, sans rien enregistrer |
+| `--show=quality` / `--show=slow` | Développement (avec `--disable-vsync`) : mesure les finesses, ou ce que coûte chaque sorte d'objet |
+| `--show=stash` | Développement (avec `--house=family --give-loot`) : le coffre de la maison |
+| `--show=sell` / `--show=split` | Développement : « combien ? » chez le marchand, ou pour séparer une pile du sac |
+| `--pad` | Développement : montre les aides de la manette, sans manette |
 | `--press=E,Down` | Développement : appuie sur ces touches l'une après l'autre |
 | `--tutorial` | Développement : commence par la formation (automatique pour une nouvelle partie lancée depuis le menu) |
 | `--hall[=x,z,lacet]` | Développement : démarre dans le hall de la guilde (`--rush` : les groupes vont et viennent plus vite) |
@@ -118,6 +123,11 @@ dotnet test
 ```
 
 Le jeu lui-même est contrôlé par des sondes (`--probe`, dernière étape de `Tools/verifier.bat`).
+
+**Manette** (Xbox, PlayStation, Switch) : branchée, elle marche tout de suite, et l'aide à l'écran nomme ses boutons. En marchant :
+sticks pour avancer et regarder, A interagir, B s'accroupir, X deck, Y sac, LB quêtes, RB métiers, LT cheval, RT sprinter, stick
+droit enfoncé pour le zoom, croix pour rang, bestiaire et méditation. En combat : LB et RB passent les cartes, RT la cible, A joue
+ou marche, B annule, Y valide le tour, LT + croix commande les alliés. Dans une fenêtre : A valide, B ferme. Rôles : `PadMap`.
 
 Plein écran : dans les options seulement (aucune touche, pour ne pas basculer par mégarde). Lancé depuis
 l'éditeur, le jeu est enfermé dans l'onglet « Jeu » : il faut y décocher l'intégration de la fenêtre.

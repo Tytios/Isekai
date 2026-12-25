@@ -1,5 +1,6 @@
 using Godot;
 using Isekai.Core;
+using Isekai.Simulation.Controls;
 using Isekai.Simulation.Feel;
 
 namespace Isekai.Presentation.Cameras;
@@ -132,7 +133,11 @@ public partial class TacticalCamera : Node3D
     public void ZoomTo(float distance) => _targetDistance = Mathf.Clamp(distance, MinDistance, MaxDistance);
 
     /// <summary>Secoue la caméra (0 à 1, s'additionne aux secousses en cours).</summary>
-    public void AddTrauma(float amount) => _trauma.Add(amount);
+    public void AddTrauma(float amount)
+    {
+        _trauma.Add(amount);
+        Game.Instance.Pad.Rumble(amount, 0.08f + (amount * 0.35f));
+    }
 
     private float _punch;
 
@@ -214,6 +219,11 @@ public partial class TacticalCamera : Node3D
                 _lookPitch = Mathf.Clamp(_lookPitch + motion.Relative.Y * 0.2f, MinLookPitch, MaxLookPitch);
             }
         }
+        else if (inputEvent is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Home })
+        {
+            // Près, moyen, loin, puis près de nouveau.
+            _targetDistance = _targetDistance < 12f ? 18f : _targetDistance < 24f ? Mathf.Min(MaxDistance, 30f) : Mathf.Max(MinDistance, 9f);
+        }
         else if (inputEvent is InputEventMouseButton { Pressed: true } mouse)
         {
             if (mouse.ButtonIndex == MouseButton.WheelUp)
@@ -231,6 +241,17 @@ public partial class TacticalCamera : Node3D
     {
         // Au ralenti du coup fatal, la caméra garde sa vitesse : c'est elle qui donne l'élan.
         float dt = (float)(_closeUp is null ? delta : System.Math.Min(delta / System.Math.Max(Engine.TimeScale, 0.02), 0.05));
+
+        // Stick droit : on tourne autour du héros, et on lève ou baisse les yeux.
+        Vector2 turn = AllowRotation || FreeLook ? Game.Instance.Pad.Look : Vector2.Zero;
+        if (turn != Vector2.Zero && Game.Instance.Pad.Context != PadContext.Menu)
+        {
+            _targetYaw -= turn.X * 2.6f * dt;
+            if (FreeLook)
+            {
+                _lookPitch = Mathf.Clamp(_lookPitch + (turn.Y * 60f * dt), MinLookPitch, MaxLookPitch);
+            }
+        }
 
         // Déplacement relatif à l'orientation de la caméra : « avant » suit la direction regardée.
         Vector2 input = PanWithArrows ? Input.GetVector(InputActions.CameraLeft, InputActions.CameraRight, InputActions.CameraForward, InputActions.CameraBack) : Vector2.Zero;

@@ -188,7 +188,7 @@ public partial class WorldController
         // Fatigue moyenne : la marche ralentit (§7.8) ; le sprint la presse.
         float speed = HeroSpeed;
         Vector2 input = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
-        if (input != Vector2.Zero && Game.Instance.Settings.KeyboardMovement)
+        if (input != Vector2.Zero && WalksWithKeys)
         {
             StopWalking(halt: false);
             CameraRig.FollowTarget = _heroView;

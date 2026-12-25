@@ -32,6 +32,21 @@ public sealed class SettingsService : IGameService
 
     public bool Fullscreen { get; private set; }
 
+    /// <summary>Finesse de l'image. Au premier lancement, d'après la carte graphique.</summary>
+    public GraphicsQuality Quality { get; private set; }
+
+    /// <summary>Lissage des bords.</summary>
+    public Smoothing Smoothing { get; private set; }
+
+    /// <summary>Définition de l'image calculée.</summary>
+    public Upscaling Upscaling { get; private set; }
+
+    /// <summary>Images par seconde au plus ; 0 : autant que l'écran en montre.</summary>
+    public int FrameLimit { get; private set; }
+
+    /// <summary>La finesse a changé : le lieu affiché se règle aussi.</summary>
+    public event System.Action? QualityChanged;
+
     /// <summary>Intensité des tremblements de caméra (0 = aucun, confort ; 1 = normal).</summary>
     public float ScreenShake { get; private set; } = 1f;
 
@@ -61,9 +76,16 @@ public sealed class SettingsService : IGameService
 
     public void Initialize()
     {
+        Quality = GraphicsProfile.Suggested;
+        Smoothing = GraphicsProfile.SmoothingOf(Quality);
+        Upscaling = GraphicsProfile.UpscalingOf(Quality);
         var file = new ConfigFile();
         if (file.Load(FilePath) == Error.Ok)
         {
+            Quality = (GraphicsQuality)Mathf.Clamp((int)file.GetValue(Section, "quality", (int)Quality), 0, 2);
+            Smoothing = (Smoothing)Mathf.Clamp((int)file.GetValue(Section, "smoothing", (int)GraphicsProfile.SmoothingOf(Quality)), 0, (int)Smoothing.Taa);
+            Upscaling = (Upscaling)Mathf.Clamp((int)file.GetValue(Section, "upscaling", (int)GraphicsProfile.UpscalingOf(Quality)), 0, (int)Upscaling.Fsr2Performance);
+            FrameLimit = Mathf.Clamp((int)file.GetValue(Section, "frame_limit", 0), 0, 240);
             MasterVolume = Mathf.Clamp((float)file.GetValue(Section, "master_volume", MasterVolume), 0f, 1f);
             MusicVolume = Mathf.Clamp((float)file.GetValue(Section, "music_volume", MusicVolume), 0f, 1f);
             EffectsVolume = Mathf.Clamp((float)file.GetValue(Section, "effects_volume", EffectsVolume), 0f, 1f);
@@ -85,6 +107,9 @@ public sealed class SettingsService : IGameService
             InputActions.Apply();
         }
 
+        ForceQualityForCaptures();
+        ApplyGraphics();
+        Engine.MaxFps = FrameLimit;
         ApplyVolume();
         // Le mode fenêtré est celui du projet : on n'y touche que pour passer en plein écran
         // (et jamais sans fenêtre, en lancement de vérification).
@@ -131,6 +156,73 @@ public sealed class SettingsService : IGameService
         ApplyWindowMode();
         FullscreenChanged?.Invoke(fullscreen);
         Save();
+    }
+
+    public void SetQuality(GraphicsQuality quality)
+    {
+        TryQuality(quality);
+        Save();
+    }
+
+    /// <summary>Applique une finesse, avec le lissage et la définition qui vont avec, sans l'enregistrer (mesures).</summary>
+    public void TryQuality(GraphicsQuality quality)
+    {
+        Quality = quality;
+        Smoothing = GraphicsProfile.SmoothingOf(quality);
+        Upscaling = GraphicsProfile.UpscalingOf(quality);
+        ApplyGraphics();
+        QualityChanged?.Invoke();
+    }
+
+    public void SetSmoothing(Smoothing smoothing)
+    {
+        Smoothing = smoothing;
+        ApplyGraphics();
+        Save();
+    }
+
+    public void SetUpscaling(Upscaling upscaling)
+    {
+        Upscaling = upscaling;
+        ApplyGraphics();
+        Save();
+    }
+
+    private void ApplyGraphics() => GraphicsProfile.Apply(Game.Instance.GetWindow(), Quality, Smoothing, Upscaling);
+
+    public void SetFrameLimit(int limit)
+    {
+        FrameLimit = limit;
+        Engine.MaxFps = limit;
+        Save();
+    }
+
+    /// <summary>Développement : « --quality=light », « --smoothing=taa », « --upscaling=fsr2quality », sans rien enregistrer.</summary>
+    private void ForceQualityForCaptures()
+    {
+        if (Forced<GraphicsQuality>("--quality=") is { } quality)
+        {
+            Quality = quality;
+            Smoothing = GraphicsProfile.SmoothingOf(quality);
+            Upscaling = GraphicsProfile.UpscalingOf(quality);
+        }
+
+        Smoothing = Forced<Smoothing>("--smoothing=") ?? Smoothing;
+        Upscaling = Forced<Upscaling>("--upscaling=") ?? Upscaling;
+    }
+
+    private static T? Forced<T>(string prefix)
+        where T : struct, System.Enum
+    {
+        foreach (string argument in OS.GetCmdlineUserArgs())
+        {
+            if (argument.StartsWith(prefix, System.StringComparison.Ordinal) && System.Enum.TryParse(argument[prefix.Length..], ignoreCase: true, out T forced))
+            {
+                return forced;
+            }
+        }
+
+        return null;
     }
 
     public void SetScreenShake(float scale)
@@ -234,6 +326,10 @@ public sealed class SettingsService : IGameService
         file.SetValue(Section, "effects_volume", EffectsVolume);
         file.SetValue(Section, "interface_volume", InterfaceVolume);
         file.SetValue(Section, "fullscreen", Fullscreen);
+        file.SetValue(Section, "quality", (int)Quality);
+        file.SetValue(Section, "smoothing", (int)Smoothing);
+        file.SetValue(Section, "upscaling", (int)Upscaling);
+        file.SetValue(Section, "frame_limit", FrameLimit);
         file.SetValue(Section, "screen_shake", ScreenShake);
         file.SetValue(Section, "fast_combat", FastCombat);
         file.SetValue(Section, "finishers", Finishers);

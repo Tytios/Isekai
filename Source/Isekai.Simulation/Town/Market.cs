@@ -101,6 +101,10 @@ public sealed class Market
     public int SaleValue(string itemId, int basePrice, int count, double bonus = 1.0)
         => Enumerable.Range(0, Math.Max(0, count)).Sum(i => (int)Math.Floor((PriceAt(itemId, basePrice, _surplus.GetValueOrDefault(itemId) + i + 1) * bonus) + 1e-9));
 
+    /// <summary>Ce que coûtent <paramref name="count"/> exemplaires : chacun, en partant, fait monter le prix du suivant.</summary>
+    public int PurchaseValue(string itemId, int basePrice, int count)
+        => Enumerable.Range(0, Math.Max(0, count)).Sum(i => PriceAt(itemId, basePrice, _surplus.GetValueOrDefault(itemId) - i));
+
     /// <summary>Prix courant (au moins 1 si le prix de base est positif).</summary>
     public int Price(string itemId, int basePrice) => PriceAt(itemId, basePrice, _surplus.GetValueOrDefault(itemId));
 

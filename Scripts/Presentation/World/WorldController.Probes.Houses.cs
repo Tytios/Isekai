@@ -2,7 +2,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Isekai.Data;
+using Isekai.Core;
 using Isekai.Presentation.Town;
+using Isekai.Presentation.UI;
+using Isekai.Simulation.Progression;
 using Isekai.Simulation.Town;
 
 namespace Isekai.Presentation.World;
@@ -120,6 +123,30 @@ public partial class WorldController
         int served = _heroHp;
         EatSoup();
         Probe(served >= MaxHeroHp / 2 && served < MaxHeroHp && _heroHp == served, $"la soupe rend {served} PV sur {MaxHeroHp}");
+
+        _inventory.Add("vital_herb", 6);
+        _inventory.Add("iron_ore", 7);
+        (int herbs, int ore, double kilos) = (_inventory.Count("vital_herb"), _inventory.Count("iron_ore"), SackKilos);
+        OpenChest();
+        Probe(_chestMenu!.IsOpen && MenuOpen, "le coffre ne s'ouvre pas");
+        int oreAt = _bagLayout.Piles(_inventory).ToList().FindIndex(p => p.ItemId == "iron_ore");
+        Probe(_chestMenu.Move($"in:iron_ore#{oreAt}", 3) && _chest.Items.Count("iron_ore") == 3 && SackKilos < kilos, "le coffre ne prend pas le nombre voulu, ou pèse encore");
+        _chestMenu.StoreMaterials();
+        Probe(_inventory.Count("iron_ore") == 0 && _chest.Items.Count("iron_ore") == ore, "les matériaux ne partent pas au coffre");
+        Stash again = new(CaptureSave().Hero.Chest, CaptureSave().Hero.ChestPiles, CaptureSave().Hero.ChestWeapons);
+        Probe(again.Items.Count("iron_ore") == ore, "le coffre n'est pas sauvegardé");
+        string? held = _loadout.MainHand?.Id;
+        Probe(held is null || (!_chestMenu.Move($"inw:{held}") && _loadout.MainHand?.Id == held), "l'arme en main part au coffre");
+        for (int i = 0; i < 40 && !_chest.IsEmpty && _chest.Items.Items.Count > 0; i++)
+        {
+            _chestMenu.Move($"out:{ItemText.PileKey(_chest.Layout.Piles(_chest.Items)[0].ItemId, 0)}");
+        }
+
+        Probe(_chest.IsEmpty && _inventory.Count("iron_ore") == ore && _inventory.Count("vital_herb") == herbs, "on ne reprend pas tout ce qu'on a déposé");
+        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Cancel, Pressed = true });
+        Input.FlushBufferedEvents();
+        await Frames(2);
+        Probe(!_chestMenu.IsOpen, "le coffre ne se ferme pas");
 
         _hourOverride = null;
         PassTime((22 - DayClock.Hour(PlaySeconds) + 24) % 24);

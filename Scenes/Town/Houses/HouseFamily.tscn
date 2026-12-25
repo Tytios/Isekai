@@ -201,6 +201,12 @@ metadata/prompt = "regarder les bottes"
 metadata/model = "Furniture/Boots"
 metadata/text = "Les bottes de ton père. Cirées. Le chiffon est encore tiède."
 
+[node name="Chest" type="Marker3D" parent="Interactions"]
+position = Vector3(-3, 0, 0)
+metadata/kind = "Chest"
+metadata/prompt = "ouvrir ton coffre"
+metadata/model = "Furniture/Chest"
+
 [node name="Bed" type="Marker3D" parent="Interactions"]
 position = Vector3(-2, 0, 1.75)
 metadata/kind = "Bed"

@@ -3,6 +3,7 @@ using Godot;
 using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.UI;
+using Isekai.Simulation.Controls;
 
 namespace Isekai.Presentation.Hands;
 
@@ -131,7 +132,9 @@ public partial class MapInHands : CanvasLayer
         _left.Wear(wear);
         _right.Wear(wear);
         _sheet.Show(facts);
-        GetNode<Label>("Hint").Text = $"GLISSER OU {InputActions.MoveKeys} : DÉPLACER   ·   MOLETTE : APPROCHER   ·   {InputActions.KeyOf(InputActions.WorldMap)} OU ÉCHAP : RANGER LA CARTE";
+        GetNode<Label>("Hint").Text = InputActions.OnPad
+            ? $"{InputActions.MoveKeys} : DÉPLACER   ·   {Game.Instance.Pad.NameOf(PadContext.Menu, PadOrder.PagePrevious)} ET {Game.Instance.Pad.NameOf(PadContext.Menu, PadOrder.PageNext)} : RECULER, APPROCHER   ·   {InputActions.KeyOf(InputActions.Cancel)} : RANGER LA CARTE"
+            : $"GLISSER OU {InputActions.MoveKeys} : DÉPLACER   ·   MOLETTE : APPROCHER   ·   {InputActions.KeyOf(InputActions.WorldMap)} OU ÉCHAP : RANGER LA CARTE";
         _world = world;
         _from = world.GlobalTransform;
         _fromFov = world.Fov;
@@ -174,7 +177,8 @@ public partial class MapInHands : CanvasLayer
         if (_wanted)
         {
             Vector2 push = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack)
-                + Input.GetVector(InputActions.CameraLeft, InputActions.CameraRight, InputActions.CameraForward, InputActions.CameraBack);
+                + Input.GetVector(InputActions.CameraLeft, InputActions.CameraRight, InputActions.CameraForward, InputActions.CameraBack)
+                + Game.Instance.Pad.Slide;
             if (push != Vector2.Zero)
             {
                 _sheet.Pan(-push * 620f * dt);
@@ -202,6 +206,10 @@ public partial class MapInHands : CanvasLayer
         if (inputEvent.IsActionPressed(InputActions.Cancel) || inputEvent.IsActionPressed(InputActions.WorldMap))
         {
             Close();
+        }
+        else if (inputEvent is InputEventKey { Pressed: true, PhysicalKeycode: Key.Pageup or Key.Pagedown } page)
+        {
+            _sheet.Zoom(page.PhysicalKeycode == Key.Pagedown ? 1.35f : 1f / 1.35f);
         }
         else if (inputEvent is InputEventMouseButton button)
         {

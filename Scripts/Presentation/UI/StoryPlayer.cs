@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Simulation.Controls;
 
 namespace Isekai.Presentation.UI;
 
@@ -93,7 +94,9 @@ public partial class StoryPlayer : Control
             Name = "Hint",
             ThemeTypeVariation = "MutedLabel",
             HorizontalAlignment = HorizontalAlignment.Right,
-            Text = "Clic ou Espace : la suite   ·   Garder Échap : passer",
+            Text = InputActions.OnPad
+                ? $"{Game.Instance.Pad.NameOf(PadContext.Menu, PadOrder.Confirm)} : la suite   ·   Garder {Game.Instance.Pad.NameOf(PadContext.Menu, PadOrder.Back)} : passer"
+                : "Clic ou Espace : la suite   ·   Garder Échap : passer",
             MouseFilter = MouseFilterEnum.Ignore,
             AnchorLeft = 0.5f,
             AnchorRight = 0.96f,

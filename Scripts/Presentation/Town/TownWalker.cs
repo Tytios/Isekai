@@ -191,7 +191,7 @@ public partial class TownWalker : Node
     private bool MoveWithKeyboard(float delta)
     {
         Vector2 input = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
-        if (input == Vector2.Zero || !Game.Instance.Settings.KeyboardMovement)
+        if (input == Vector2.Zero || !(Game.Instance.Settings.KeyboardMovement || InputActions.OnPad))
         {
             return false;
         }

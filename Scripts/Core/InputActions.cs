@@ -44,6 +44,9 @@ public static class InputActions
     public const string Sprint = "sprint";
     public const string Crouch = "crouch";
     public const string Mount = "mount";
+    public const string SortBag = "bag_sort";
+    public const string StackPiles = "bag_stack";
+    public const string SplitPile = "bag_split";
 
     /// <summary>Commandes que le joueur peut changer : action, nom affiché, touche d'origine.</summary>
     public static readonly IReadOnlyList<(string Action, string Label, Key Default)> Rebindable = new[]
@@ -70,6 +73,9 @@ public static class InputActions
         (React, "PARER", Key.Space),
         (Dodge, "ESQUIVER", Key.Shift),
         (CombatSpeed, "COMBAT RAPIDE", Key.V),
+        (SortBag, "SAC : RANGER PAR TYPE", Key.R),
+        (StackPiles, "SAC : RÉUNIR LES PILES", Key.T),
+        (SplitPile, "SAC : SÉPARER UNE PILE", Key.X),
     };
 
     // Seconde touche d'une commande, tant qu'elle ne sert pas à autre chose. La carte s'ouvre avec la
@@ -127,8 +133,20 @@ public static class InputActions
     public static KeyboardLayout DetectLayout()
         => DisplayServer.GetName() == "headless" ? KeyboardLayout.Qwerty : KeyBindings.Detect((char)DisplayServer.KeyboardGetKeycodeFromPhysical(Key.Q));
 
+    /// <summary>Le joueur est passé du clavier à la manette, ou l'inverse : les aides se réécrivent.</summary>
+    public static void Refresh() => Changed?.Invoke();
+
+    /// <summary>Joue-t-on à la manette en ce moment ?</summary>
+    public static bool OnPad => Game.Instance.Pad?.Active == true;
+
+    /// <summary>Touche « interagir » que la manette enfonce : Entrée, sauf si le joueur l'a donnée à autre chose.</summary>
+    public static Key InteractKey => Rebindable.All(r => (Key)Bindings[r.Action] != Key.Enter) ? Key.Enter : (Key)Bindings[Interact];
+
+    /// <summary>Le bouton de la manette si on joue avec, sinon le nom de la touche.</summary>
+    public static string KeyOf(string action) => (OnPad ? Game.Instance.Pad.NameOf(action) : null) ?? KeyboardKeyOf(action);
+
     /// <summary>Nom de la touche d'une commande, tel qu'imprimé sur le clavier du joueur.</summary>
-    public static string KeyOf(string action)
+    public static string KeyboardKeyOf(string action)
         => action == WorldMap && (Key)Bindings[action] == Key.M && Bindings.Actions.All(a => (Key)Bindings[a] != Key.Semicolon) ? "M" : KeyName(Fixed.TryGetValue(action, out Key key) ? key : (Key)Bindings[action]);
 
     /// <summary>Les quatre touches de déplacement : « ZQSD », « WASD » ou celles choisies par le joueur.</summary>
@@ -136,6 +154,11 @@ public static class InputActions
     {
         get
         {
+            if (OnPad)
+            {
+                return "STICK GAUCHE";
+            }
+
             string[] keys = { KeyOf(MoveForward), KeyOf(MoveLeft), KeyOf(MoveBack), KeyOf(MoveRight) };
             return string.Join(keys.All(k => k.Length == 1) ? string.Empty : " ", keys);
         }

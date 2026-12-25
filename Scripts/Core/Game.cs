@@ -59,6 +59,9 @@ public partial class Game : Node
     /// <summary>Multijoueur à deux (§12).</summary>
     public NetworkService Net { get; private set; } = null!;
 
+    /// <summary>Manette : elle appuie sur les touches que le jeu connaît.</summary>
+    public GamepadService Pad { get; private set; } = null!;
+
     public override void _EnterTree()
     {
         if (_instance is not null && _instance != this)
@@ -75,10 +78,29 @@ public partial class Game : Node
 
     private bool _quitting;
 
+    // Gardées ici : une police relâchée serait relue sans ses pièces.
+    private readonly List<FontFile> _fonts = new();
+
+    /// <summary>
+    /// Les pièces sont des caractères : chaque police du jeu va les chercher dans coins.ttf quand elle en
+    /// rencontre un. Une somme s'affiche ainsi partout de la même façon, sans mise en page.
+    /// </summary>
+    private void TeachCoinsToFonts()
+    {
+        var coins = GD.Load<FontFile>("res://Assets/Fonts/coins.ttf");
+        foreach (string name in new[] { "PatrickHand-Regular/PatrickHand-Regular", "CaveatBrush-Regular/CaveatBrush-Regular", "MarckScript-Regular/MarckScript-Regular", "Exo2/Exo2-Variable" })
+        {
+            var font = GD.Load<FontFile>($"res://Assets/Fonts/{name}.ttf");
+            font.Fallbacks = new Godot.Collections.Array<Font>(font.Fallbacks) { coins };
+            _fonts.Add(font);
+        }
+    }
+
     public override void _Ready()
     {
         Log.Info(LogCategory, $"Démarrage d'Isekai (Godot {Engine.GetVersionInfo()["string"]}).");
         InputActions.Apply();
+        TeachCoinsToFonts();
         GetTree().AutoAcceptQuit = false;
 
         Platform = AddService(PlatformServiceFactory.Create());
@@ -90,6 +112,8 @@ public partial class Game : Node
         Saves = AddService(new SaveService());
         Flow = AddService(new GameFlow(this));
         Net = AddService(new NetworkService(GetTree(), Platform.Social));
+
+        Pad = AddService(new GamepadService(GetWindow()));
 
         foreach (IGameService service in _services)
         {

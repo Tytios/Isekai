@@ -69,14 +69,16 @@ public partial class WorldController
 
     double IBagHost.WeightOf(string itemId) => _itemsById.GetValueOrDefault(itemId)?.Weight ?? 0.5;
 
-    string? IBagHost.DropItem(string itemId, int count)
+    string? IBagHost.DropItem(string itemId, int count, int pile)
     {
         int dropped = System.Math.Min(count, _inventory.Count(itemId));
+        _bagLayout.Piles(_inventory);
         if (!_inventory.TryRemove(itemId, dropped))
         {
             return null;
         }
 
+        _bagLayout.TakeFrom(pile, dropped);
         if (_inventory.Count(itemId) == 0)
         {
             _outfit.DetachAll(itemId);

@@ -191,6 +191,9 @@ public partial class WorldController
             case TownInteractionKind.Bed:
                 OpenBed();
                 break;
+            case TownInteractionKind.Chest:
+                OpenChest();
+                break;
             case TownInteractionKind.Stable:
                 OpenStable();
                 break;

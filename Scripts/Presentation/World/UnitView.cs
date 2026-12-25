@@ -234,6 +234,52 @@ public partial class UnitView : Node3D
 
         Advance(dt);
         Animate(dt);
+        _untilLook -= dt;
+        if (_untilLook <= 0f)
+        {
+            // Chacun son tour : tous ensemble, l'image où ils regardent durerait plus que les autres.
+            _untilLook = 0.1f + (GD.Randf() * 0.05f);
+            Doze();
+        }
+    }
+
+    /// <summary>Au-delà, un personnage ne fait plus que quelques pixels.</summary>
+    private const float AnimatedWithin = 55f;
+
+    private float _untilLook;
+
+    /// <summary>
+    /// Une centaine de personnages vivent dans le monde, presque tous loin ou chez eux : celui que personne ne
+    /// voit garde sa pose. Il marche, vieillit et travaille quand même. Un geste commencé va toujours à son terme.
+    /// </summary>
+    private void Doze()
+    {
+        if (_player is null || _isDead)
+        {
+            return;
+        }
+
+        bool awake = !_looping;
+        if (!awake && IsVisibleInTree() && GetViewport().GetCamera3D() is { } eye)
+        {
+            float away = eye.GlobalPosition.DistanceTo(GlobalPosition);
+            // Tout près, on l'anime même dans le dos : son ombre peut entrer dans l'image avant lui.
+            awake = away < 14f || (away < AnimatedWithin && eye.IsPositionInFrustum(GlobalPosition + Vector3.Up));
+        }
+
+        if (_player.Active != awake)
+        {
+            _player.Active = awake;
+        }
+    }
+
+    /// <summary>Réveille l'animation tout de suite : un geste ne doit pas attendre le prochain coup d'œil.</summary>
+    private void Wake()
+    {
+        if (_player is not null)
+        {
+            _player.Active = true;
+        }
     }
 
     /// <summary>Avance le long de la route de <see cref="MoveAlong"/>.</summary>
@@ -422,6 +468,7 @@ public partial class UnitView : Node3D
             return;
         }
 
+        Wake();
         Animation clip = _player.GetAnimation(animation);
         clip.LoopMode = Animation.LoopModeEnum.None;
         _looping = false;
@@ -446,6 +493,7 @@ public partial class UnitView : Node3D
         if (!_isDead && Knows(animation))
         {
             _looping = false;
+            Wake();
             _player!.SpeedScale = 1f;
             _player.Play(animation, customBlend: 0.06);
             // Deux coups semblables de suite : le geste repart du début.
@@ -713,6 +761,7 @@ public partial class UnitView : Node3D
         _label.Text = string.Empty;
         if (_player?.HasAnimation(_visual.DeathAnimation) == true)
         {
+            Wake();
             _player.Play(_visual.DeathAnimation, customBlend: 0);
             _player.Seek(_player.CurrentAnimationLength - 0.02, update: true);
             _player.Pause();
@@ -831,6 +880,7 @@ public partial class UnitView : Node3D
 
         string[] falls = _visual.DeathVariants.Append(_visual.DeathAnimation).Where(Knows).ToArray();
         string fall = _lastBlow >= HeavyBlow && Knows(_visual.DeathHeavyAnimation) ? _visual.DeathHeavyAnimation : falls[GD.Randi() % falls.Length];
+        Wake();
         Animation clip = _player!.GetAnimation(fall);
         clip.LoopMode = Animation.LoopModeEnum.None;
         _looping = false;

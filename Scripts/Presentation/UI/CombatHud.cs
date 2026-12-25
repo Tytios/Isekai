@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Isekai.Core;
 using Isekai.Simulation.Cards;
+using Isekai.Simulation.Controls;
 using Isekai.Simulation.Progression;
 
 namespace Isekai.Presentation.UI;
@@ -112,7 +113,9 @@ public partial class CombatHud : CanvasLayer
 
     private static string K(string action) => InputActions.KeyOf(action);
 
-    private static string Walk => Game.Instance.Settings.KeyboardMovement ? $"{InputActions.MoveKeys} OU CLIC" : "CLIC";
+    private static string Pad(PadContext context, PadOrder order) => Game.Instance.Pad.NameOf(context, order);
+
+    private static string Walk => InputActions.OnPad ? InputActions.MoveKeys : Game.Instance.Settings.KeyboardMovement ? $"{InputActions.MoveKeys} OU CLIC" : "CLIC";
 
     private void SetControls(Func<string> text)
     {
@@ -134,7 +137,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
         _combatActions.Visible = false;
-        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Crouch)} : S'ACCROUPIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Bestiary)} : BESTIAIRE   ·   CLIC DROIT : REGARDER   ·   ÉCHAP : PAUSE");
+        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Crouch)} : S'ACCROUPIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Bestiary)} : BESTIAIRE   ·   {(InputActions.OnPad ? "STICK DROIT" : "CLIC DROIT")} : REGARDER   ·   {(InputActions.OnPad ? Pad(PadContext.Walk, PadOrder.Back) : "ÉCHAP")} : PAUSE");
         _controls.Visible = true;
         _dpLabel.Visible = false;
     }
@@ -143,7 +146,7 @@ public partial class CombatHud : CanvasLayer
     public void ShowHamlet()
     {
         ShowExploration();
-        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Interact)} : PARLER / INTERAGIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Career)} : RANG   ·   {K(InputActions.Bestiary)} : BESTIAIRE   ·   {K(InputActions.Meditate)} : MÉDITER   ·   ÉCHAP : PAUSE");
+        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Interact)} : PARLER / INTERAGIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Career)} : RANG   ·   {K(InputActions.Bestiary)} : BESTIAIRE   ·   {K(InputActions.Meditate)} : MÉDITER   ·   {(InputActions.OnPad ? Pad(PadContext.Walk, PadOrder.Back) : "ÉCHAP")} : PAUSE");
     }
 
     /// <summary>Mode combat : main, ennemis, actions.</summary>
@@ -153,7 +156,9 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = true;
         _hand.GetParent<Control>().Visible = true;
         _combatActions.Visible = true;
-        SetControls(() => $"CLIC OU GLISSER : CARTE VERS SA CIBLE   ·   CLIC : CASE POUR MARCHER   ·   CLIC DROIT : ANNULER LA DERNIÈRE ACTION   ·   {InputActions.MoveKeys} : CAMÉRA   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.EndTurn)} : VALIDER LE TOUR");
+        SetControls(() => InputActions.OnPad
+            ? $"{Pad(PadContext.Fight, PadOrder.PagePrevious)} ET {Pad(PadContext.Fight, PadOrder.PageNext)} : CARTES   ·   {Pad(PadContext.Fight, PadOrder.NextTarget)} : CIBLE SUIVANTE   ·   STICK GAUCHE : CASE   ·   {Pad(PadContext.Fight, PadOrder.Aim)} : JOUER OU MARCHER   ·   {Pad(PadContext.Fight, PadOrder.Undo)} : ANNULER   ·   {Pad(PadContext.Fight, PadOrder.EndTurn)} : VALIDER LE TOUR"
+            : $"CLIC OU GLISSER : CARTE VERS SA CIBLE   ·   CLIC : CASE POUR MARCHER   ·   CLIC DROIT : ANNULER LA DERNIÈRE ACTION   ·   {InputActions.MoveKeys} : CAMÉRA   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.EndTurn)} : VALIDER LE TOUR");
         _dpLabel.Visible = true;
     }
 

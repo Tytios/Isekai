@@ -11,6 +11,7 @@ using Isekai.Simulation.AI;
 using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
+using Isekai.Simulation.Controls;
 using Isekai.Simulation.Feel;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Living;
@@ -379,6 +380,7 @@ public partial class WorldController : Node3D
     public override void _Process(double delta)
     {
         _time += delta;
+        AnnounceToPad();
         TickAtmosphere((float)delta);
         TickMusic();
         foreach (Settlement settlement in _settlements)
@@ -388,7 +390,7 @@ public partial class WorldController : Node3D
 
         // Sans déplacement au clavier, les touches de marche servent à regarder autour.
         CameraRig.FreeLook = _combat is null;
-        CameraRig.PanWithMoveKeys = _combat is not null || (!InHamlet && !Game.Instance.Settings.KeyboardMovement);
+        CameraRig.PanWithMoveKeys = _combat is not null || (!InHamlet && !WalksWithKeys);
         TickSprint((float)delta);
         TickMeal();
         FollowToGuild();
@@ -477,6 +479,30 @@ public partial class WorldController : Node3D
         }
 
         ThinkVillagers();
+    }
+
+    /// <summary>Marcher au clavier peut se couper dans les options ; le stick d'une manette, jamais.</summary>
+    private static bool WalksWithKeys => Game.Instance.Settings.KeyboardMovement || InputActions.OnPad;
+
+    /// <summary>Dit à la manette ce que fait le joueur. Dans une fenêtre, elle n'a besoin de rien.</summary>
+    private void AnnounceToPad()
+    {
+        if (MenuOpen)
+        {
+            return;
+        }
+
+        if (_combat is not null)
+        {
+            if (_combat.PadContext is { } fight)
+            {
+                Game.Instance.Pad.Announce(fight);
+            }
+        }
+        else if (_worldReady)
+        {
+            Game.Instance.Pad.Announce(PadContext.Walk);
+        }
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -594,6 +620,8 @@ public partial class WorldController : Node3D
         LoadCareer(save);
         _tutorial = new Tutorial(save.Hero.Tutorial ?? TutorialStep.Done);
         _inventory = new Inventory(save.Hero.Items);
+        _bagLayout = new BagLayout(save.Hero.Piles);
+        _chest = new Stash(save.Hero.Chest, save.Hero.ChestPiles, save.Hero.ChestWeapons);
         LoadTrades(save);
         _stamina = fresh ? _stamina : new Stamina(Fatigue.ToRules(), save.Hero.Stamina);
         _training = new Training(save.Hero.Training);
@@ -665,6 +693,10 @@ public partial class WorldController : Node3D
             Professions = _crafts.Capture(),
             Recipes = _crafts.Learned.Order().ToList(),
             Helped = _crafts.CaptureHelp(),
+            Piles = _bagLayout.Capture(_inventory),
+            Chest = _chest.Items.Items.ToDictionary(i => i.Key, i => i.Value),
+            ChestPiles = _chest.Layout.Capture(_chest.Items),
+            ChestWeapons = _chest.Weapons.ToList(),
             Tutorial = _tutorial.Step,
             Hands = _marks.Capture(),
             Magic = _magic.Capture(),
@@ -1240,7 +1272,7 @@ public partial class WorldController : Node3D
         }
         else if (args.Contains("--pause=keys"))
         {
-            Callable.From(() => _pauseMenu.OpenOptions(keys: true)).CallDeferred();
+            Callable.From(() => _pauseMenu.OpenOptions(OptionsPage.Keys)).CallDeferred();
         }
         else if (args.Contains("--pause=ask"))
         {
@@ -1254,6 +1286,10 @@ public partial class WorldController : Node3D
         else if (args.Contains("--pause=options"))
         {
             Callable.From(() => _pauseMenu.OpenOptions()).CallDeferred();
+        }
+        else if (args.Contains("--pause=display"))
+        {
+            Callable.From(() => _pauseMenu.OpenOptions(OptionsPage.Display)).CallDeferred();
         }
     }
 

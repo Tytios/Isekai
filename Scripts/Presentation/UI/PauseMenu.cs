@@ -110,12 +110,12 @@ public partial class PauseMenu : CanvasLayer
         Game.Instance.Audio.PlayUi(UiSound.Notice);
     }
 
-    /// <summary>Ouvre directement la page des options (outil de capture « --pause=options », « --pause=keys »).</summary>
-    public void OpenOptions(bool keys = false)
+    /// <summary>Ouvre directement la page des options (outil de capture « --pause=options », « --pause=display », « --pause=keys »).</summary>
+    public void OpenOptions(OptionsPage page = OptionsPage.General)
     {
         Open();
         ShowPage(_options);
-        _options.ShowPage(keys);
+        _options.ShowPage(page);
     }
 
     /// <summary>Ouvre directement la page des amis (« --pause=friends »).</summary>

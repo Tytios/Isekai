@@ -58,6 +58,11 @@ public partial class WorldController : IBagHost, ICraftHost
 
     Loadout IBagHost.Loadout => _loadout;
 
+    /// <summary>L'ordre des piles dans le sac, tel que le joueur l'a voulu.</summary>
+    private BagLayout _bagLayout = new();
+
+    public BagLayout Layout => _bagLayout;
+
     UnitVisualResource IBagHost.HeroVisual => Hero.Visual!;
 
     IEnumerable<HeldItemResource> IBagHost.HeldItems => WornItems();

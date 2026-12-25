@@ -13,6 +13,9 @@ public interface IBagHost
 {
     Inventory Inventory { get; }
 
+    /// <summary>Rangement des piles du sac.</summary>
+    BagLayout Layout { get; }
+
     IReadOnlyDictionary<string, ItemResource> Items { get; }
 
     IReadOnlyDictionary<string, WeaponResource> Weapons { get; }
@@ -42,7 +45,7 @@ public interface IBagHost
     double WeightOf(string itemId);
 
     /// <summary>Laisse des objets sur place ; renvoie le message (null si refusé).</summary>
-    string? DropItem(string itemId, int count);
+    string? DropItem(string itemId, int count, int pile = -1);
 
     /// <summary>Le héros sait démanteler un quartier lui-même.</summary>
     bool CanDismantle { get; }
@@ -72,12 +75,16 @@ public partial class BagMenu : CanvasLayer
     private HBoxContainer _hands = null!;
     private Label _stats = null!;
     private VBoxContainer _bag = null!;
+    private HBoxContainer _tools = null!;
     private VBoxContainer _detail = null!;
     private Label _header = null!;
     private PurseView _coins = null!;
     private Label _message = null!;
 
-    /// <summary>Case choisie : « item:id », « weapon:id », « worn:emplacement » ou « belt:n ».</summary>
+    /// <summary>« Combien ? », tant que le joueur n'a pas répondu.</summary>
+    private AmountPicker? _asking;
+
+    /// <summary>Case choisie : « item:id#pile », « weapon:id », « worn:emplacement » ou « belt:n ».</summary>
     private string _selected = string.Empty;
 
     public event Action? Closed;
@@ -140,6 +147,9 @@ public partial class BagMenu : CanvasLayer
         _bag.AddThemeConstantOverride("separation", 8);
         scroll.AddChild(_bag);
         side.AddChild(scroll);
+        _tools = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        _tools.AddThemeConstantOverride("separation", 10);
+        side.AddChild(_tools);
 
         var panel = new PanelContainer { ThemeTypeVariation = "Row", CustomMinimumSize = new Vector2(0, 150) };
         _detail = new VBoxContainer();
@@ -165,11 +175,39 @@ public partial class BagMenu : CanvasLayer
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (Visible && (inputEvent.IsActionPressed(InputActions.Cancel) || inputEvent.IsActionPressed(InputActions.Bag)))
+        if (!Visible)
+        {
+            return;
+        }
+
+        bool leave = inputEvent.IsActionPressed(InputActions.Cancel);
+        if (leave && _asking is not null)
+        {
+            // Échap ne fait d'abord qu'oublier la question.
+            Refresh();
+        }
+        else if (leave || inputEvent.IsActionPressed(InputActions.Bag))
         {
             Close();
-            GetViewport().SetInputAsHandled();
         }
+        else if (inputEvent.IsActionPressed(InputActions.SortBag))
+        {
+            Sort();
+        }
+        else if (inputEvent.IsActionPressed(InputActions.StackPiles))
+        {
+            Stack();
+        }
+        else if (inputEvent.IsActionPressed(InputActions.SplitPile))
+        {
+            AskSplit(_selected);
+        }
+        else
+        {
+            return;
+        }
+
+        GetViewport().SetInputAsHandled();
     }
 
     public void Open(IBagHost host)
@@ -232,8 +270,86 @@ public partial class BagMenu : CanvasLayer
         return slot;
     }
 
+    /// <summary>Range par type, puis par nom.</summary>
+    public void Sort()
+    {
+        _host.Layout.Piles(_host.Inventory);
+        _host.Layout.Sort(id => ItemText.SortKind(_host.Items.GetValueOrDefault(id)), ItemName);
+        _selected = string.Empty;
+        After("Sac rangé : tenue, consommables, matériaux.", Sfx.Stow);
+    }
+
+    /// <summary>Réunit les piles de l'objet choisi, ou toutes si rien n'est choisi.</summary>
+    public void Stack()
+    {
+        string? id = _selected.StartsWith("item:", StringComparison.Ordinal) ? ItemText.ReadPile(_selected[5..]).Id : null;
+        _host.Layout.Piles(_host.Inventory);
+        int gone = _host.Layout.Stack(id);
+        _selected = id is null ? string.Empty : SlotKey(id);
+        After(gone > 0 ? id is null ? "Piles réunies." : $"{ItemName(id)} : une seule pile." : "Rien à réunir.", Sfx.Stow);
+    }
+
+    /// <summary>Demande combien d'exemplaires mettre à part.</summary>
+    private void AskSplit(string key)
+    {
+        if (!key.StartsWith("item:", StringComparison.Ordinal))
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Error);
+            _message.Text = "Choisis d'abord une pile.";
+            return;
+        }
+
+        (string id, int pile) = ItemText.ReadPile(key[5..]);
+        int count = _host.Layout.Piles(_host.Inventory).ElementAtOrDefault(pile)?.Count ?? 0;
+        if (count < 2)
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Error);
+            _message.Text = "Il n'y a rien à séparer.";
+            return;
+        }
+
+        _selected = key;
+        Refresh();
+        Ask(new AmountPicker("METTRE À PART", $"{ItemName(id)}  ·  séparer la pile", count - 1, count / 2, null, n =>
+        {
+            _host.Layout.Split(pile, n);
+            After($"{ItemName(id)} : {n} mis à part.", Sfx.Stow);
+        }, Refresh));
+    }
+
+    private void Ask(AmountPicker picker)
+    {
+        ItemText.Clear(_detail);
+        _asking = picker;
+        _detail.AddChild(picker);
+    }
+
+    /// <summary>Répond à la question posée (contrôles automatiques).</summary>
+    public bool Answer(int count)
+    {
+        _asking?.Take(count);
+        return _asking is null;
+    }
+
+    /// <summary>Case de la première pile de cet objet.</summary>
+    private string SlotKey(string id) => $"item:{ItemText.PileKey(id, _host.Layout.Piles(_host.Inventory).ToList().FindIndex(p => p.ItemId == id))}";
+
+    /// <summary>Choisit la première pile d'un objet, et la sépare si on le demande (contrôles automatiques).</summary>
+    public void Pick(string id, bool split)
+    {
+        _selected = SlotKey(id);
+        Refresh();
+        if (split)
+        {
+            AskSplit(_selected);
+        }
+    }
+
+    private string ItemName(string id) => _host.Items.GetValueOrDefault(id)?.Name ?? id;
+
     private void Refresh()
     {
+        _asking = null;
         _header.Text = _host.BagSummary;
         _coins.Copper = _host.Copper;
         _preview?.Wear(_host.HeldItems);
@@ -286,17 +402,77 @@ public partial class BagMenu : CanvasLayer
     private void BuildBag()
     {
         _bag.AddChild(new SectionTitle("SAC"));
-        IEnumerable<ItemSlot> items = _host.Inventory.Items
-            .Select(kv => (Item: _host.Items.GetValueOrDefault(kv.Key), Id: kv.Key, Count: kv.Value))
-            .OrderBy(e => e.Item is null ? 9 : e.Item.Gear != GearKind.None ? 0 : e.Item.CombatCard is not null || e.Item.ToUse().IsUsable ? 1 : 2)
-            .Select(e => Slot($"item:{e.Id}", e.Item?.Icon, e.Item?.Name ?? e.Id, e.Count > 1 ? $"×{e.Count}" : string.Empty));
+        IEnumerable<ItemSlot> items = _host.Layout.Piles(_host.Inventory).Select((pile, i) => PileSlot(pile, i));
         IEnumerable<ItemSlot> weapons = _host.Loadout.OwnedWeapons
             .Where(w => w != _host.Loadout.MainHand && w != _host.Loadout.OffHand)
             .Select(w => _host.Weapons.GetValueOrDefault(w.Id))
             .OfType<WeaponResource>()
             .Select(w => Slot($"weapon:{w.Id}", w.Icon, w.Name));
-        _bag.AddChild(ItemSlot.Grid(weapons.Concat(items), columns: 8, minimum: 32));
+        _bag.AddChild(ItemSlot.Grid(weapons.Concat(items), columns: 8, minimum: 24, empty: slot => AcceptPile(slot, int.MaxValue)));
+
+        ItemText.Clear(_tools);
+        foreach ((string text, string action, Action pressed) in new (string, string, Action)[]
+        {
+            ("RANGER PAR TYPE", InputActions.SortBag, Sort),
+            ("RÉUNIR LES PILES", InputActions.StackPiles, Stack),
+            ("SÉPARER", InputActions.SplitPile, () => AskSplit(_selected)),
+        })
+        {
+            _tools.AddChild(ItemText.Action($"{text}  ({InputActions.KeyOf(action)})", pressed));
+        }
     }
+
+    private ItemSlot PileSlot(BagPile pile, int index)
+    {
+        ItemResource? item = _host.Items.GetValueOrDefault(pile.ItemId);
+        string key = $"item:{ItemText.PileKey(pile.ItemId, index)}";
+        ItemSlot slot = Slot(key, item?.Icon, item?.Name ?? pile.ItemId, pile.Count > 1 ? $"×{pile.Count}" : string.Empty);
+        slot.GuiInput += input =>
+        {
+            // Maj + clic : couper la pile.
+            if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, ShiftPressed: true } click)
+            {
+                slot.AcceptEvent();
+                if (click.Pressed)
+                {
+                    Callable.From(() => AskSplit(key)).CallDeferred();
+                }
+            }
+        };
+        AcceptPile(slot, index, item?.Icon);
+        return slot;
+    }
+
+    /// <summary>
+    /// Glisser-déposer : une pile sur la même la rejoint, sur une autre échange leur place, sur une case vide va au bout.
+    /// </summary>
+    private void AcceptPile(ItemSlot slot, int index, Texture2D? icon = null)
+        => slot.SetDragForwarding(
+            Callable.From((Vector2 _) =>
+            {
+                if (icon is null)
+                {
+                    return default(Variant);
+                }
+
+                var held = new TextureRect { Texture = icon, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, Size = new Vector2(64, 64), Position = new Vector2(-32, -32), Modulate = new Color(1f, 1f, 1f, 0.85f) };
+                var hand = new Control();
+                hand.AddChild(held);
+                slot.SetDragPreview(hand);
+                return Variant.From(index);
+            }),
+            Callable.From((Vector2 _, Variant data) => data.VariantType == Variant.Type.Int && data.AsInt32() != index),
+            Callable.From((Vector2 _, Variant data) =>
+            {
+                int from = data.AsInt32();
+                // Différé : la case qui reçoit va être remplacée.
+                Callable.From(() =>
+                {
+                    bool merged = _host.Layout.Drop(from, index);
+                    _selected = string.Empty;
+                    After(merged ? "Piles réunies." : string.Empty, Sfx.Stow);
+                }).CallDeferred();
+            }));
 
     private void BuildDetail()
     {
@@ -330,18 +506,19 @@ public partial class BagMenu : CanvasLayer
                         : off ? ItemText.Action("RANGER", () => After(_host.UnequipOffHand()))
                         : ItemText.Action("PORTER", () => After(_host.EquipWeapon(id))));
                 return;
-            case "item" when _host.Items.TryGetValue(id, out ItemResource? item) && _host.Inventory.Count(id) > 0:
+            case "item" when ItemText.ReadPile(id) is var chosen && _host.Items.TryGetValue(chosen.Id, out ItemResource? item) && _host.Inventory.Count(chosen.Id) > 0:
+                id = chosen.Id;
                 double each = _host.WeightOf(id);
                 int held = _host.Inventory.Count(id);
-                Describe(item.Name, $"{ItemText.Kind(item)}  ·  {each:0.##} KG{(held > 1 ? $", {each * held:0.#} EN TOUT" : string.Empty)}", item.Description, ItemActions(item).ToArray());
+                Describe(item.Name, $"{ItemText.Kind(item)}  ·  {each:0.##} KG{(held > 1 ? $", {each * held:0.#} EN TOUT" : string.Empty)}", item.Description, ItemActions(item, chosen.Pile).ToArray());
                 return;
             default:
-                _detail.AddChild(ItemText.Muted("Choisis une case pour voir l'objet et ce que tu peux en faire. Les utilitaires accrochés à la ceinture deviennent des cartes en combat : leur nombre dépend de ta ceinture."));
+                _detail.AddChild(ItemText.Muted("Choisis une case pour voir l'objet et ce que tu peux en faire. Glisse une pile pour la déplacer ou la réunir à une autre ; Maj + clic pour la séparer. Les utilitaires accrochés à la ceinture deviennent des cartes en combat : leur nombre dépend de ta ceinture."));
                 return;
         }
     }
 
-    private IEnumerable<Control> ItemActions(ItemResource item)
+    private IEnumerable<Control> ItemActions(ItemResource item, int pile)
     {
         if (item.Gear != GearKind.None)
         {
@@ -368,11 +545,25 @@ public partial class BagMenu : CanvasLayer
             yield return ItemText.Action("DÉMANTELER", () => After(_host.Dismantle(item.Id), Sfx.HitDagger), _host.CanDismantle);
         }
 
-        yield return ItemText.Action("JETER", () => After(_host.DropItem(item.Id, 1), Sfx.Stow));
-        if (_host.Inventory.Count(item.Id) > 1)
+        yield return ItemText.Action("JETER", () =>
         {
-            yield return ItemText.Action("TOUT JETER", () => After(_host.DropItem(item.Id, int.MaxValue), Sfx.Stow));
-        }
+            int count = _host.Layout.Piles(_host.Inventory).ElementAtOrDefault(pile)?.Count ?? 1;
+            if (count > 1)
+            {
+                Ask(new AmountPicker("JETER", item.Name, count, count, null, n => Drop(item.Id, pile, n), Refresh));
+            }
+            else
+            {
+                Drop(item.Id, pile, 1);
+            }
+        });
+    }
+
+    private void Drop(string id, int pile, int count)
+    {
+        // Ce qu'on ne peut pas jeter ici reste dans sa pile : on ne l'entame qu'après.
+        string? said = _host.DropItem(id, count, pile);
+        After(said, Sfx.Stow);
     }
 
     private void Describe(string name, string kind, string text, params Control[] actions)

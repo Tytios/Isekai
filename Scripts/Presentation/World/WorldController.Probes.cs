@@ -72,6 +72,7 @@ public partial class WorldController
                 await ProbeCreation();
                 ProbeTrade();
                 await ProbeWalk();
+                await ProbePad();
                 await ProbeMap();
                 await ProbeCombat();
                 await ProbeWeapons();
@@ -476,6 +477,7 @@ public partial class WorldController
         Probe(host.Store.Sell(_inventory, purse, "bandage", 1, 2) == 2, "la vente échoue");
         ProbeTraders();
         ProbeTrades();
+        ProbePiles();
         _villageMenu.Open(this, WorkshopTab);
         RecipeResource recipe = Catalog.Recipes.First(r => !r.IsWeapon && !r.Secret && r.MinLevel == 1);
         foreach ((string id, int count) in recipe.Ingredients)
@@ -517,11 +519,32 @@ public partial class WorldController
         _villageMenu.Open(this, MerchantTab, keeper);
         int copper = _purse.Copper, had = _inventory.Count("travel_ration");
         Probe(_villageMenu.TryClick("buy:travel_ration", sells: false, many: false) && _inventory.Count("travel_ration") == had + 1 && _purse.Copper < copper, "un clic sur l'étal n'achète pas");
-        Probe(_villageMenu.TryClick("sell:travel_ration", sells: true, many: false) && _inventory.Count("travel_ration") == had, "Alt + clic dans le sac ne vend pas");
+        _inventory.Add("travel_ration", 3);
+        had += 3;
+        Probe(_villageMenu.TryClick("sell:travel_ration", sells: true, many: false) && _inventory.Count("travel_ration") == had + 1, "une pile se vend sans demander combien");
+        Probe(_villageMenu.Answer(1) && _inventory.Count("travel_ration") == had, "Alt + clic dans le sac ne vend pas");
         int after = _purse.Copper;
         Probe(Store.Undo(_inventory, _purse, Market) && _inventory.Count("travel_ration") == had + 1 && _purse.Copper < after, "la dernière vente ne se reprend pas");
         Probe(_villageMenu.TryClick("sell:travel_ration", sells: false, many: false) && _inventory.Count("travel_ration") == had + 1, "un simple clic dans le sac vend l'objet");
         _villageMenu.Close();
+    }
+
+    /// <summary>Le sac se coupe, se réunit et se range sans jamais rien perdre.</summary>
+    private void ProbePiles()
+    {
+        _inventory.Add("vital_herb", 9);
+        _bagMenu.Open(this);
+        int herbs = _inventory.Count("vital_herb");
+        int Piles() => _bagLayout.Piles(_inventory).Count(p => p.ItemId == "vital_herb");
+        _bagMenu.Pick("vital_herb", split: true);
+        Probe(_bagMenu.Answer(4) && Piles() == 2, "une pile ne se sépare pas");
+        _bagMenu.Sort();
+        Probe(Piles() == 2 && _bagLayout.Piles(_inventory).Select(p => ItemText.SortKind(_itemsById[p.ItemId])).ToList() is var kinds && kinds.SequenceEqual(kinds.Order()), "le sac n'est pas rangé par type");
+        _bagMenu.Stack();
+        Probe(Piles() == 1 && _inventory.Count("vital_herb") == herbs, "les piles ne se réunissent pas");
+        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Cancel, Pressed = true });
+        Input.FlushBufferedEvents();
+        Probe(!_bagMenu.IsOpen, "le sac ne se ferme pas après un rangement");
     }
 
     /// <summary>Chaque métier a de quoi s'occuper : du travail dès le début, un maître à rencontrer, et du nouveau à chaque niveau.</summary>
@@ -706,6 +729,7 @@ public partial class WorldController
         GetViewport().PushInput(new InputEventAction { Action = InputActions.Cancel, Pressed = true });
         await Frames(2);
         Probe(!combat.DeckOpen && combat.Queued.Count == trial.Actions.Count, "Échap ne referme pas que le deck");
+        await ProbePadFight(combat);
 
         bool SameQueue() => combat.Queued.Select(Label).SequenceEqual(trial.Actions.Select(Label));
         static string Label(PlannedAction action) => action switch
@@ -1021,7 +1045,8 @@ public partial class WorldController
             ("pause", _pauseMenu.Open, _pauseMenu),
             ("options", () => _pauseMenu.OpenOptions(), _pauseMenu),
             ("amis", _pauseMenu.OpenFriends, _pauseMenu),
-            ("commandes", () => _pauseMenu.OpenOptions(keys: true), _pauseMenu),
+            ("affichage", () => _pauseMenu.OpenOptions(OptionsPage.Display), _pauseMenu),
+            ("commandes", () => _pauseMenu.OpenOptions(OptionsPage.Keys), _pauseMenu),
         };
         foreach (int tab in new[] { 0, 2, 4, WorkshopTab })
         {
@@ -1115,6 +1140,106 @@ public partial class WorldController
         await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
         Input.ActionRelease(InputActions.MoveBack);
         Probe(_heroView.GlobalPosition.DistanceTo(from) > 1.5f, "le héros n'avance pas au clavier");
+    }
+
+    /// <summary>Appuie sur un bouton de manette, comme un doigt : enfoncé trois images, puis relâché.</summary>
+    private async Task Tap(JoyButton button)
+    {
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = button, Pressed = true });
+        await Frames(3);
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = button, Pressed = false });
+        await Frames(3);
+    }
+
+    private static void Tilt(JoyAxis axis, float value) => Input.ParseInputEvent(new InputEventJoypadMotion { Axis = axis, AxisValue = value });
+
+    /// <summary>Le jeu s'ouvre, se marche et se referme à la manette, et les aides nomment ses boutons.</summary>
+    private async Task ProbePad()
+    {
+        string keyboard = InputActions.KeyOf(InputActions.Bag);
+        Vector3 from = _heroView.GlobalPosition;
+        float yaw = CameraRig.Yaw;
+        Tilt(JoyAxis.LeftY, -1f);
+        Tilt(JoyAxis.RightX, 1f);
+        await ToSignal(GetTree().CreateTimer(1.2), SceneTreeTimer.SignalName.Timeout);
+        Tilt(JoyAxis.LeftY, 0f);
+        Tilt(JoyAxis.RightX, 0f);
+        await Frames(3);
+        Probe(_heroView.GlobalPosition.DistanceTo(from) > 1.2f, "le stick gauche ne fait pas marcher le héros");
+        Probe(Mathf.Abs(Mathf.AngleDifference(yaw, CameraRig.Yaw)) > 0.5f, "le stick droit ne tourne pas la vue");
+        Probe(!Input.IsActionPressed(InputActions.MoveForward), "le héros continue seul quand on lâche le stick");
+        Probe(InputActions.OnPad && InputActions.KeyOf(InputActions.Bag) == "Y" && keyboard != "Y", "les aides ne nomment pas les boutons de la manette");
+
+        // Chaque fenêtre s'ouvre par son bouton et se ferme par B.
+        foreach ((JoyButton button, System.Func<bool> open, string name) in new (JoyButton, System.Func<bool>, string)[]
+        {
+            (JoyButton.Y, () => _bagMenu.IsOpen, "le sac"),
+            (JoyButton.LeftShoulder, () => _journalMenu.IsOpen, "le carnet"),
+            (JoyButton.RightShoulder, () => _craftMenu.IsOpen, "les métiers"),
+            (JoyButton.DpadLeft, () => _bestiaryMenu.IsOpen, "le bestiaire"),
+            (JoyButton.Back, () => _worldMap?.IsOpen == true, "la carte"),
+            (JoyButton.Start, () => _pauseMenu.IsOpen, "la pause"),
+        })
+        {
+            await Tap(button);
+            Probe(open(), $"la manette n'ouvre pas {name}");
+            await Tap(JoyButton.B);
+            for (int i = 0; i < 90 && MenuOpen; i++)
+            {
+                await Frames(1);
+            }
+
+            Probe(!MenuOpen, $"B ne referme pas {name}");
+        }
+
+        // Dans une fenêtre, la croix choisit et A valide.
+        await Tap(JoyButton.Start);
+        Control? first = GetViewport().GuiGetFocusOwner();
+        await Tap(JoyButton.DpadDown);
+        Control? second = GetViewport().GuiGetFocusOwner();
+        Probe(first is not null && second is not null && second != first, "la croix ne descend pas dans la fenêtre");
+        await Tap(JoyButton.DpadUp);
+        Probe(GetViewport().GuiGetFocusOwner() == first, "la croix ne remonte pas dans la fenêtre");
+        await Tap(JoyButton.A);
+        Probe(!_pauseMenu.IsOpen, "A ne valide pas « reprendre »");
+
+        // Une touche du clavier, et les aides reviennent au clavier.
+        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.F9, Keycode = Key.F9, Pressed = true });
+        await Frames(2);
+        Probe(!InputActions.OnPad && InputActions.KeyOf(InputActions.Bag) == keyboard, "les aides restent à la manette quand on reprend le clavier");
+    }
+
+    /// <summary>Un tour composé à la manette : une carte, sa cible, puis la dernière action retirée.</summary>
+    private async Task ProbePadFight(Combat.CombatController combat)
+    {
+        if (!combat.IsComposing)
+        {
+            Probe(false, "le tour n'attend pas la manette");
+            return;
+        }
+
+        while (combat.Queued.Count > 0)
+        {
+            int before = combat.Queued.Count;
+            await Tap(JoyButton.B);
+            if (combat.Queued.Count >= before)
+            {
+                break;
+            }
+        }
+
+        Probe(combat.Queued.Count == 0, "B ne retire pas les actions de la file");
+        for (int i = 0; i < 8 && combat.Queued.Count == 0; i++)
+        {
+            await Tap(JoyButton.RightShoulder);
+            await Tap(JoyButton.A);
+        }
+
+        Probe(combat.Queued.Count > 0, "aucune carte ne se joue à la manette");
+        await Tap(JoyButton.X);
+        Probe(combat.DeckOpen, "X n'ouvre pas le deck en combat");
+        await Tap(JoyButton.B);
+        Probe(!combat.DeckOpen, "B ne referme pas le deck en combat");
     }
 
     /// <summary>Un combat mené par l'IA des deux côtés : il finit, et aucun monstre ne tourne en rond.</summary>

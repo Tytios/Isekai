@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Simulation.Controls;
 
 namespace Isekai.Presentation.Hands;
 
@@ -202,7 +203,7 @@ public partial class HandsStage : CanvasLayer
 
         Hold(0f);
         Swing(0.42f, 0f);
-        _hint.Text = "CLIC : FRAPPER   ·   ÉCHAP : PASSER";
+        _hint.Text = $"{(InputActions.OnPad ? Game.Instance.Pad.NameOf(PadContext.Menu, PadOrder.Confirm) : "CLIC")} : FRAPPER   ·   {InputActions.KeyOf(InputActions.Cancel)} : PASSER";
         await FadeIn();
         for (int blow = 0; blow < Blows && !_skipped; blow++)
         {
@@ -343,7 +344,7 @@ public partial class HandsStage : CanvasLayer
         // La paume, doigts vers la droite : le linge tourne autour, dans le plan YZ.
         var palm = new Vector3(0.02f, 0.13f, 0.02f);
         left.Reach(palm, new Vector3(0f, 0.055f, 0f), new Vector3(1f, 0.10f, -0.28f), new Vector3(0f, 0.55f, 1f), LeftShoulder);
-        _hint.Text = "ÉCHAP : PASSER";
+        _hint.Text = $"{InputActions.KeyOf(InputActions.Cancel)} : PASSER";
         void Wind(float turns)
         {
             float a = (turns * Mathf.Tau) + 0.6f;

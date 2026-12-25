@@ -7,14 +7,23 @@ using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.UI;
 
+/// <summary>Pages des options.</summary>
+public enum OptionsPage
+{
+    General,
+    Display,
+    Keys,
+}
+
 /// <summary>
-/// Les options, partagées par le menu principal et le menu de pause : une page générale et une page
-/// de commandes (déplacement au clavier, disposition, touches).
+/// Les options, partagées par le menu principal et le menu de pause : une page générale, une
+/// d'affichage et une de commandes (déplacement au clavier, disposition, touches).
 /// </summary>
 public partial class OptionsPanel : VBoxContainer
 {
     private readonly Dictionary<string, Button> _keyButtons = new();
     private VBoxContainer _general = null!;
+    private VBoxContainer _display = null!;
     private VBoxContainer _keys = null!;
     private Button _layout = null!;
     private CheckButton _fast = null!;
@@ -28,19 +37,20 @@ public partial class OptionsPanel : VBoxContainer
     {
         CustomMinimumSize = new Vector2(620, 0);
         AddChild(_general = BuildGeneral());
+        AddChild(_display = BuildDisplay());
         AddChild(_keys = BuildKeys());
-        ShowPage(keys: false);
+        ShowPage(OptionsPage.General);
         InputActions.Changed += RefreshKeys;
         RefreshKeys();
     }
 
     public override void _ExitTree() => InputActions.Changed -= RefreshKeys;
 
-    /// <summary>Page des commandes ou page générale.</summary>
-    public void ShowPage(bool keys)
+    public void ShowPage(OptionsPage page)
     {
-        _general.Visible = !keys;
-        _keys.Visible = keys;
+        _general.Visible = page == OptionsPage.General;
+        _display.Visible = page == OptionsPage.Display;
+        _keys.Visible = page == OptionsPage.Keys;
         StopCapture();
     }
 
@@ -48,9 +58,9 @@ public partial class OptionsPanel : VBoxContainer
     public void Back()
     {
         Game.Instance.Audio.PlayUi(UiSound.Cancel);
-        if (_keys.Visible)
+        if (!_general.Visible)
         {
-            ShowPage(keys: false);
+            ShowPage(OptionsPage.General);
         }
         else
         {
@@ -94,7 +104,37 @@ public partial class OptionsPanel : VBoxContainer
         AddVolume(box, "BRUITAGES", settings.EffectsVolume, settings.SetEffectsVolume, () => Game.Instance.Audio.Play(Sfx.Hit));
         AddVolume(box, "INTERFACE", settings.InterfaceVolume, settings.SetInterfaceVolume, () => Game.Instance.Audio.PlayUi(UiSound.Select));
 
-        box.AddChild(new SectionTitle("AFFICHAGE"));
+        box.AddChild(new SectionTitle("COMBAT"));
+        Button difficulty = null!;
+        difficulty = AddButton(box, DifficultyText(settings.Difficulty), () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            settings.SetDifficulty((Difficulty)(((int)settings.Difficulty + 1) % 3));
+            difficulty.Text = DifficultyText(settings.Difficulty);
+        });
+        difficulty.TooltipText = "Force des coups des monstres, score à battre dans les ruines, niveau des alphas qui les gardent. Se change à tout moment.";
+        _fast = AddSwitch(box, "COMBAT RAPIDE", settings.FastCombat, settings.SetFastCombat);
+        AddSwitch(box, "PARADE : FENÊTRES LARGES", settings.WideReactionWindows, settings.SetWideReactionWindows);
+        AddSwitch(box, "PARADE AUTOMATIQUE (JAMAIS PARFAITE)", settings.AutoReactions, settings.SetAutoReactions);
+        box.AddChild(new SectionTitle("AUTRES RÉGLAGES"));
+        AddButton(box, "AFFICHAGE", () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            ShowPage(OptionsPage.Display);
+        });
+        AddButton(box, "COMMANDES", () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            ShowPage(OptionsPage.Keys);
+        });
+        AddButton(box, "RETOUR", Back);
+        return box;
+    }
+
+    private VBoxContainer BuildDisplay()
+    {
+        VBoxContainer box = Page("AFFICHAGE");
+        SettingsService settings = Game.Instance.Settings;
         CheckButton fullscreen = AddSwitch(box, "PLEIN ÉCRAN", settings.Fullscreen, settings.SetFullscreen);
         void Follow(bool on) => fullscreen.SetPressedNoSignal(on);
         settings.FullscreenChanged += Follow;
@@ -113,26 +153,82 @@ public partial class OptionsPanel : VBoxContainer
 
         AddSwitch(box, "RALENTI SUR LE COUP FATAL", settings.Finishers, settings.SetFinishers);
         AddSwitch(box, "TREMBLEMENTS DE L'ÉCRAN", settings.ScreenShake > 0f, on => settings.SetScreenShake(on ? 1f : 0f));
-        box.AddChild(new SectionTitle("COMBAT"));
-        Button difficulty = null!;
-        difficulty = AddButton(box, DifficultyText(settings.Difficulty), () =>
+        box.AddChild(new SectionTitle("IMAGE"));
+        Button quality = null!, smoothing = null!, upscaling = null!;
+        void Show()
+        {
+            quality.Text = QualityText(settings.Quality);
+            upscaling.Text = UpscalingText(settings.Upscaling);
+            bool rebuilt = GraphicsProfile.IsTemporal(settings.Upscaling);
+            smoothing.Text = rebuilt ? "ANTICRÉNELAGE  ·  CELUI DE FSR 2" : SmoothingText(settings.Smoothing);
+            smoothing.Disabled = rebuilt;
+        }
+
+        quality = AddButton(box, string.Empty, () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
-            settings.SetDifficulty((Difficulty)(((int)settings.Difficulty + 1) % 3));
-            difficulty.Text = DifficultyText(settings.Difficulty);
+            settings.SetQuality((GraphicsQuality)(((int)settings.Quality + 2) % 3));
+            Show();
         });
-        difficulty.TooltipText = "Force des coups des monstres, score à battre dans les ruines, niveau des alphas qui les gardent. Se change à tout moment.";
-        _fast = AddSwitch(box, "COMBAT RAPIDE", settings.FastCombat, settings.SetFastCombat);
-        AddSwitch(box, "PARADE : FENÊTRES LARGES", settings.WideReactionWindows, settings.SetWideReactionWindows);
-        AddSwitch(box, "PARADE AUTOMATIQUE (JAMAIS PARFAITE)", settings.AutoReactions, settings.SetAutoReactions);
-        AddButton(box, "COMMANDES ET CLAVIER", () =>
+        quality.TooltipText = "Ombres, brume et lumière. Choisit aussi la définition et l'anticrénelage conseillés, que tu peux changer ensuite.";
+        upscaling = AddButton(box, string.Empty, () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
-            ShowPage(keys: true);
+            settings.SetUpscaling((Upscaling)(((int)settings.Upscaling + 1) % 5));
+            Show();
+        });
+        upscaling.TooltipText = "FSR calcule une image plus petite puis l'agrandit. FSR 2 la reconstruit à partir des précédentes : plus net, un peu plus lourd. Marche sur toutes les cartes graphiques.";
+        smoothing = AddButton(box, string.Empty, () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            settings.SetSmoothing((Smoothing)(((int)settings.Smoothing + 1) % 5));
+            Show();
+        });
+        smoothing.TooltipText = "Adoucit les bords en escalier. MSAA est le plus net ; FXAA le plus léger ; TAA le plus lisse, avec un léger flou en mouvement.";
+        Show();
+        Button limit = null!;
+        limit = AddButton(box, LimitText(settings.FrameLimit), () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            settings.SetFrameLimit(settings.FrameLimit switch { 0 => 60, 60 => 30, _ => 0 });
+            limit.Text = LimitText(settings.FrameLimit);
+        });
+        box.AddChild(new Label
+        {
+            ThemeTypeVariation = "MutedLabel",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            Text = "Si le jeu rame : finesse légère, ou FSR. Limiter les images par seconde fait moins chauffer un ordinateur portable.",
         });
         AddButton(box, "RETOUR", Back);
         return box;
     }
+
+    private static string QualityText(GraphicsQuality quality) => "FINESSE  ·  " + quality switch
+    {
+        GraphicsQuality.Light => "LÉGÈRE",
+        GraphicsQuality.Balanced => "ÉQUILIBRÉE",
+        _ => "FINE",
+    };
+
+    private static string UpscalingText(Upscaling upscaling) => "DÉFINITION  ·  " + upscaling switch
+    {
+        Upscaling.Fsr1 => "FSR 1",
+        Upscaling.Fsr2Quality => "FSR 2, QUALITÉ",
+        Upscaling.Fsr2Balanced => "FSR 2, ÉQUILIBRÉ",
+        Upscaling.Fsr2Performance => "FSR 2, PERFORMANCE",
+        _ => "ENTIÈRE",
+    };
+
+    private static string SmoothingText(Smoothing smoothing) => "ANTICRÉNELAGE  ·  " + smoothing switch
+    {
+        Smoothing.Fxaa => "FXAA",
+        Smoothing.Smaa => "SMAA",
+        Smoothing.Msaa => "MSAA ×4",
+        Smoothing.Taa => "TAA",
+        _ => "AUCUN",
+    };
+
+    private static string LimitText(int limit) => "IMAGES PAR SECONDE  ·  " + (limit == 0 ? "CELLES DE L'ÉCRAN" : $"{limit} AU PLUS");
 
     private static string DifficultyText(Difficulty difficulty) => "DIFFICULTÉ : " + difficulty switch
     {
@@ -166,7 +262,11 @@ public partial class OptionsPanel : VBoxContainer
             _keyButtons[action] = button;
         }
 
-        box.AddChild(grid);
+        // La liste s'allonge avec le jeu : elle défile, et la fenêtre garde sa taille.
+        grid.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 470), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
+        scroll.AddChild(grid);
+        box.AddChild(scroll);
         _message = new Label { ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(0, 18) };
         box.AddChild(_message);
         var bottom = new HBoxContainer();

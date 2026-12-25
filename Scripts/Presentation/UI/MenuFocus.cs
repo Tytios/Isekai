@@ -44,13 +44,20 @@ public partial class MenuFocus : Node
             return;
         }
 
+        // Rien n'a bougé depuis l'image d'avant : relever tous les éléments de la fenêtre soixante fois par
+        // seconde remplissait la mémoire, et chaque nettoyage se voyait comme un à-coup.
+        Control? owner = GetViewport().GuiGetFocusOwner();
+        if (_wasOpen && owner is not null && owner == _current && owner.IsVisibleInTree() && !owner.IsQueuedForDeletion() && GetViewport().GetMousePosition().IsEqualApprox(_mouse))
+        {
+            return;
+        }
+
         List<Control> items = Focusable();
         if (items.Count == 0)
         {
             return;
         }
 
-        Control? owner = GetViewport().GuiGetFocusOwner();
         int rank = owner is null || owner.IsQueuedForDeletion() ? -1 : items.IndexOf(owner);
         if (!_wasOpen)
         {

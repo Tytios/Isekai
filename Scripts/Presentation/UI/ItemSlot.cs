@@ -22,7 +22,8 @@ public partial class ItemSlot : Button
     /// <param name="emptyText">Nom de l'emplacement, écrit quand la case est vide.</param>
     /// <param name="size">Côté.</param>
     /// <param name="badge">Marque en haut à gauche (demandé par une quête).</param>
-    public ItemSlot(Texture2D? icon, string hint, string corner = "", bool selected = false, string emptyText = "", float size = 76f, string badge = "")
+    /// <param name="top">Texte en haut à droite (quantité, quand le bas porte un prix).</param>
+    public ItemSlot(Texture2D? icon, string hint, string corner = "", bool selected = false, string emptyText = "", float size = 76f, string badge = "", string top = "")
     {
         ThemeTypeVariation = "SlotButton";
         CustomMinimumSize = new Vector2(size, size);
@@ -48,10 +49,21 @@ public partial class ItemSlot : Button
         if (corner.Length > 0)
         {
             var label = new Label { Text = corner, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, MouseFilter = MouseFilterEnum.Ignore };
-            label.AddThemeFontSizeOverride("font_size", 20);
+            // Une somme en trois métaux tient encore dans la case.
+            label.AddThemeFontSizeOverride("font_size", corner.Length > 6 ? 16 : 20);
             label.Tint(Inks.Text).AddThemeColorOverride("font_outline_color", Inks.Outline);
             label.AddThemeConstantOverride("outline_size", 8);
             label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 5);
+            AddChild(label);
+        }
+
+        if (top.Length > 0)
+        {
+            var label = new Label { Text = top, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, MouseFilter = MouseFilterEnum.Ignore };
+            label.AddThemeFontSizeOverride("font_size", 17);
+            label.Tint(Inks.Text).AddThemeColorOverride("font_outline_color", Inks.Outline);
+            label.AddThemeConstantOverride("outline_size", 8);
+            label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 4);
             AddChild(label);
         }
 
@@ -68,8 +80,9 @@ public partial class ItemSlot : Button
         MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
     }
 
-    /// <summary>Remplit une grille : une case par élément, et des cases vides pour garder l'allure d'un sac.</summary>
-    public static GridContainer Grid(IEnumerable<ItemSlot> slots, int columns, int minimum, float size = 76f)
+    /// <summary>Remplit une grille : une case par élément, et des cases vides pour garder l'allure d'un sac.
+    /// <paramref name="empty"/> prépare chaque case vide (y déposer une pile).</summary>
+    public static GridContainer Grid(IEnumerable<ItemSlot> slots, int columns, int minimum, float size = 76f, Action<ItemSlot>? empty = null)
     {
         var grid = new GridContainer { Columns = columns, SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
         grid.AddThemeConstantOverride("h_separation", 8);
@@ -83,7 +96,9 @@ public partial class ItemSlot : Button
 
         for (int total = Math.Max(minimum, (count + columns - 1) / columns * columns); count < total; count++)
         {
-            grid.AddChild(new ItemSlot(null, string.Empty, size: size) { Disabled = true, FocusMode = FocusModeEnum.None });
+            var blank = new ItemSlot(null, string.Empty, size: size) { Disabled = true, FocusMode = FocusModeEnum.None };
+            empty?.Invoke(blank);
+            grid.AddChild(blank);
         }
 
         return grid;
@@ -105,6 +120,32 @@ public static class ItemText
         GearKind.Boots => "CHAUSSURES",
         _ => string.Empty,
     };
+
+    /// <summary>À partir de ce rang, un objet se travaille ou se vend, et ne sert à rien en route.</summary>
+    public const int MaterialKind = 30;
+
+    /// <summary>
+    /// Rang de rangement : ce qui se porte, ce qui s'utilise, ce qui se mange, puis ce qu'on travaille ou vend. Les
+    /// quartiers et les noyaux, qui attendent quelqu'un d'autre, ferment la marche.
+    /// </summary>
+    public static int SortKind(ItemResource? item)
+        => item is null ? 99
+            : item.Gear != GearKind.None ? (int)item.Gear
+            : item.CombatCard is not null ? 20
+            : item.TeachesRecipe ? 22
+            : item.ToUse().IsUsable ? 21
+            : Butchery.SpeciesOf(item.Id) is not null || ManaCores.SpeciesOf(item.Id) is not null ? 40
+            : MaterialKind;
+
+    /// <summary>« herb#2 » : tel objet, dans telle pile du sac.</summary>
+    public static string PileKey(string id, int pile) => $"{id}#{pile}";
+
+    /// <summary>L'objet et le rang de sa pile ; −1 si la clé ne le dit pas.</summary>
+    public static (string Id, int Pile) ReadPile(string key)
+    {
+        int cut = key.IndexOf('#');
+        return cut < 0 ? (key, -1) : (key[..cut], int.Parse(key[(cut + 1)..], System.Globalization.CultureInfo.InvariantCulture));
+    }
 
     public static string Stats(GearStats s) => string.Join("  ·  ", new[]
     {

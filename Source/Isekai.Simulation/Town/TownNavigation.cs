@@ -404,6 +404,9 @@ public enum TownInteractionKind
 
     /// <summary>Dormir dans son lit.</summary>
     Bed,
+
+    /// <summary>Ouvrir son coffre.</summary>
+    Chest,
 }
 
 /// <summary>Un point d'interaction : « E : lire le tableau de la guilde ».</summary>

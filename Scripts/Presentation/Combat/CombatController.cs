@@ -11,6 +11,7 @@ using Isekai.Presentation.World;
 using Isekai.Simulation.AI;
 using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
+using Isekai.Simulation.Controls;
 using Isekai.Simulation.Feel;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Network;
@@ -319,7 +320,7 @@ public partial class CombatController : Node
     }
 
     /// <summary>
-    /// Combat au clavier : 1 à 9 choisit une carte, Tab passe d'ennemi en ennemi, les flèches
+    /// Combat au clavier : 1 à 9 choisit une carte, Page précédente et suivante passent de carte en carte, Tab d'ennemi en ennemi, les flèches
     /// déplacent le curseur de case, Entrée valide, Retour arrière retire la dernière action.
     /// </summary>
     private bool HandleKeyboard(InputEvent inputEvent)
@@ -379,6 +380,12 @@ public partial class CombatController : Node
             return true;
         }
 
+        if (!_preparing && key.PhysicalKeycode is Key.Pageup or Key.Pagedown)
+        {
+            TurnCards(key.PhysicalKeycode == Key.Pageup ? -1 : 1);
+            return true;
+        }
+
         if (key.PhysicalKeycode is Key.Enter or Key.KpEnter)
         {
             if (_hovered is { } cell)
@@ -425,6 +432,47 @@ public partial class CombatController : Node
         AimAt(next);
         return true;
     }
+
+    /// <summary>Ce que les boutons d'une manette veulent dire en ce moment ; <c>null</c> : une fenêtre est ouverte.</summary>
+    public PadContext? PadContext => DeckOpen ? null
+        : _defenseActive ? Isekai.Simulation.Controls.PadContext.Defend
+        : _preparing && HasOffer ? Isekai.Simulation.Controls.PadContext.Offer
+        : _preparing || _awaitingPlayer ? Isekai.Simulation.Controls.PadContext.Fight
+        : null;
+
+    /// <summary>
+    /// Page précédente ou suivante : passe d'une carte jouable à l'autre. Une carte sur soi est seulement choisie,
+    /// et vise le héros : c'est la validation qui la joue.
+    /// </summary>
+    private void TurnCards(int by)
+    {
+        if (_plan is not { } plan)
+        {
+            return;
+        }
+
+        List<CardInstance> cards = plan.Ghost.Cards.Hand.Concat(plan.Ghost.Cards.Belt).Where(c => View.CanPlay(plan.Ghost, c)).ToList();
+        if (cards.Count == 0)
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Error);
+            return;
+        }
+
+        int now = _selected is null ? -1 : cards.IndexOf(_selected);
+        CardInstance card = cards[now < 0 ? (by > 0 ? 0 : cards.Count - 1) : Mathf.PosMod(now + by, cards.Count)];
+        _selected = card;
+        Combatant? target = card.Definition.Targeting == CardTargeting.Self ? plan.Ghost
+            : View.ValidTargets(plan.Ghost, card).OrderBy(t => t.Position.DistanceTo(plan.Ghost.Position)).FirstOrDefault();
+        if (target is not null)
+        {
+            AimAt(target.Position);
+        }
+
+        Game.Instance.Audio.PlayUi(UiSound.Hover);
+        RefreshPlayerUi();
+    }
+
+    private static string ConfirmHint => InputActions.OnPad ? Game.Instance.Pad.NameOf(Isekai.Simulation.Controls.PadContext.Fight, PadOrder.Aim) : InputActions.KeyName(Key.Enter);
 
     private void AimAt(HexCoord cell)
     {
@@ -1000,6 +1048,12 @@ public partial class CombatController : Node
         if (_selected is { } card)
         {
             _selected = null;
+            if (card.Definition.Targeting == CardTargeting.Self)
+            {
+                Queue(occupant == _plan.Ghost && _plan.TryAddCard(card, null));
+                return;
+            }
+
             if (occupant is not null && occupant != _plan.Ghost && _plan.TryAddCard(card, _plan.Real(occupant)))
             {
                 Queue(true);
@@ -1251,7 +1305,9 @@ public partial class CombatController : Node
 
             List<Combatant> targets = view.ValidTargets(ghost, card).ToList();
             hints.AddRange(targets.Select(t => (t.Position, TargetColor)));
-            hint = targets.Count > 0
+            hint = definition.Targeting == CardTargeting.Self ? $"{definition.Name} : sur toi.   ({ConfirmHint} : jouer)"
+                : targets.Count > 0 && InputActions.OnPad ? $"{definition.Name}   ({ConfirmHint} : jouer sur la cible)"
+                : targets.Count > 0
                 ? $"{definition.Name} : clique sur une cible en rouge.   (clic droit : annuler)"
                 : $"{definition.Name} : aucune cible à portée.";
 
@@ -1273,7 +1329,7 @@ public partial class CombatController : Node
             hint = _plan.TurnEnds
                 ? $"Tour composé.   {InputActions.KeyOf(InputActions.EndTurn)} ou VALIDER : jouer la file.   (clic droit : retirer la dernière action)"
                 : _plan.IsEmpty
-                    ? $"Compose ton tour : cartes (1 à 9) et déplacements s'ajoutent à la file.   {InputActions.KeyOf(InputActions.EndTurn)} : valider."
+                    ? $"Compose ton tour : cartes{(InputActions.OnPad ? string.Empty : " (1 à 9)")} et déplacements s'ajoutent à la file.   {InputActions.KeyOf(InputActions.EndTurn)} : valider."
                     : $"Ajoute d'autres actions, ou {InputActions.KeyOf(InputActions.EndTurn)} pour valider.   (glisse une action pour changer l'ordre ; clic droit : retirer la dernière)";
 
             if (_hovered is { } cell && cell != ghost.Position)

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.Town;
 using Isekai.Simulation.Common;
@@ -119,6 +120,34 @@ public partial class WorldController
     }
 
     /// <summary>Option de développement « --show » : une scène, prête pour une capture.</summary>
+    /// <summary>Images par seconde de chaque finesse, au même endroit et dans la même partie (avec « --disable-vsync »).</summary>
+    private async Task MeasureQualities()
+    {
+        await ToSignal(GetTree().CreateTimer(5.0), SceneTreeTimer.SignalName.Timeout);
+        Rid window = GetViewport().GetViewportRid();
+        RenderingServer.ViewportSetMeasureRenderTime(window, true);
+        foreach (GraphicsQuality quality in System.Enum.GetValues<GraphicsQuality>())
+        {
+            Game.Instance.Settings.TryQuality(quality);
+            await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
+            int frames = Engine.GetFramesDrawn();
+            ulong start = Time.GetTicksUsec();
+            double process = 0, draw = 0, card = 0;
+            int seen = 0;
+            while (Time.GetTicksUsec() - start < 3_000_000)
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                process += Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000;
+                draw += RenderingServer.ViewportGetMeasuredRenderTimeCpu(window) + RenderingServer.GetFrameSetupTimeCpu();
+                card += RenderingServer.ViewportGetMeasuredRenderTimeGpu(window);
+                seen++;
+            }
+
+            double seconds = (Time.GetTicksUsec() - start) / 1_000_000.0;
+            Log.Info(LogCategory, $"Finesse {quality} : {(Engine.GetFramesDrawn() - frames) / seconds:0} images par seconde (jeu {process / seen:0.0} ms, préparation {draw / seen:0.0} ms, carte graphique {card / seen:0.0} ms, {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)} tracés, {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)} nœuds).");
+        }
+    }
+
     private async void ShowScene(string scene)
     {
         await Frames(20);
@@ -126,6 +155,39 @@ public partial class WorldController
         if (scene is "duo" or "duofight")
         {
             await ShowDuo();
+            return;
+        }
+
+        if (scene == "stash")
+        {
+            // Avec « --house=family --give-loot ».
+            OpenChest();
+            _chestMenu!.StoreMaterials();
+            return;
+        }
+
+        if (scene is "sell" or "split")
+        {
+            // « Combien ? », chez le marchand ou dans le sac.
+            foreach ((string id, int count) in new[] { ("vital_herb", 14), ("wolf_pelt", 6), ("iron_ore", 9), ("travel_ration", 3), ("bandage", 4) })
+            {
+                _inventory.Add(id, count);
+            }
+
+            _purse.Earn(30_250);
+            if (scene == "sell")
+            {
+                _villageMenu.Open(this, MerchantTab, Village!.Villagers.First(v => v.SellsEverythingElse));
+                _villageMenu.TryClick("sell:wolf_pelt", sells: true, many: false);
+            }
+            else
+            {
+                _bagMenu.Open(this);
+                _bagMenu.Pick("vital_herb", split: true);
+                _bagMenu.Answer(5);
+                _bagMenu.Pick("iron_ore", split: true);
+            }
+
             return;
         }
 
@@ -146,6 +208,18 @@ public partial class WorldController
                 VisitStall(new TownInteraction("1", TownInteractionKind.OpenMenu, string.Empty, default));
             }
 
+            return;
+        }
+
+        if (scene == "quality")
+        {
+            await MeasureQualities();
+            return;
+        }
+
+        if (scene == "slow")
+        {
+            await MeasureParts();
             return;
         }
 
@@ -471,5 +545,70 @@ public partial class WorldController
 
         var outside = city.Hamlet.ToGlobal(new Vector3(88.9f, 0f, 0f));
         Probe(!city.Hamlet.CanReach(outside, city.Hamlet.PlacePosition("west_street", 0)) || city.Hamlet.PathBetween(outside, city.Hamlet.PlacePosition("west_street", 0)).Any(p => Mathf.Abs(city.Hamlet.ToLocal(p).X) < 5f && city.Hamlet.ToLocal(p).Z > 80f), "on entre dans la capitale à travers la muraille");
+    }
+
+    /// <summary>
+    /// Développement : ce que chaque sorte d'objet coûte en calcul. On les endort une à une, de façon cumulée ;
+    /// ce que l'image gagne est leur part. À lancer avec « --disable-vsync ».
+    /// </summary>
+    private async Task MeasureParts()
+    {
+        await ToSignal(GetTree().CreateTimer(4.0), SceneTreeTimer.SignalName.Timeout);
+        await MeasureFrames("tout");
+        var kinds = new Dictionary<string, List<Node>>();
+        void Walk(Node node)
+        {
+            string kind = node is AnimationMixer ? "AnimationMixer" : node.GetType().Name;
+            if (node is AnimationMixer or Skeleton3D || node.IsProcessing())
+            {
+                (kinds.TryGetValue(kind, out List<Node>? list) ? list : kinds[kind] = new List<Node>()).Add(node);
+            }
+
+            foreach (Node child in node.GetChildren(includeInternal: true))
+            {
+                Walk(child);
+            }
+        }
+
+        Walk(GetTree().Root);
+        foreach ((string kind, List<Node> nodes) in kinds.Where(k => k.Key != nameof(WorldController)).OrderByDescending(k => k.Key == nameof(AnimationMixer) ? 1000 : k.Value.Count).Take(5))
+        {
+            nodes.Where(IsInstanceValid).ToList().ForEach(n => n.ProcessMode = ProcessModeEnum.Disabled);
+            await MeasureFrames($"sans {kind} ({nodes.Count})");
+        }
+
+        foreach (CanvasLayer layer in FindChildren("*", nameof(CanvasLayer), owned: false).Cast<CanvasLayer>())
+        {
+            layer.Visible = false;
+        }
+
+        await MeasureFrames("sans affichage");
+        SetProcess(false);
+        await MeasureFrames("sans le monde");
+        GetTree().Quit();
+    }
+
+    private async Task MeasureFrames(string name)
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+
+        var times = new List<double>();
+        int collections = System.GC.CollectionCount(0);
+        long allocated = System.GC.GetAllocatedBytesForCurrentThread();
+        System.TimeSpan paused = System.GC.GetTotalPauseDuration();
+        ulong start = Time.GetTicksUsec(), last = start;
+        while (last - start < 2_500_000)
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            ulong now = Time.GetTicksUsec();
+            times.Add((now - last) / 1000.0);
+            last = now;
+        }
+
+        times.Sort();
+        Log.Info(LogCategory, $"PART {name} : médiane {times[times.Count / 2]:0.0} ms, 95 % sous {times[times.Count * 95 / 100]:0.0}, pire {times[^1]:0.0}, mémoire {(System.GC.GetAllocatedBytesForCurrentThread() - allocated) / 1024.0 / times.Count:0.0} Ko par image, {System.GC.CollectionCount(0) - collections} nettoyages pour {(System.GC.GetTotalPauseDuration() - paused).TotalMilliseconds:0} ms");
     }
 }

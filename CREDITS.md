@@ -116,6 +116,8 @@ Parents du héros, maire et lance du garde : création originale (`generer_perso
 
 ## Polices
 
+`Assets/Fonts/coins.ttf` (les quatre pièces) est une création du projet : `Tools/fabriquer_police_pieces.py`.
+
 | Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
 |---|---|---|---|---|---|
 | Exo 2 (police variable) | Natanael Gama, The Exo 2 Project Authors | https://github.com/google/fonts/tree/main/ofl/exo2 (Google Fonts) | SIL OFL 1.1 | `Assets/Fonts/Exo2/Exo2-Variable.ttf`, `OFL.txt` | Oui : joindre le texte de l'OFL (`OFL.txt`) au jeu |

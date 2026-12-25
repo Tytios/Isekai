@@ -6,6 +6,7 @@ using Isekai.Core;
 using Isekai.Presentation.UI;
 using Isekai.Presentation.World;
 using Isekai.Simulation.Combat;
+using Isekai.Simulation.Controls;
 using Isekai.Simulation.Network;
 
 namespace Isekai.Presentation.Combat;
@@ -86,12 +87,25 @@ public partial class CombatController
         }
 
         _offerTitle.Text = $"{offer.Party.ToUpperInvariant()} PROPOSE SON AIDE";
+        NameOfferButtons();
         _offerText.Text = offer.Text;
         _offerPanel!.Visible = true;
         _offerPanel.Modulate = Colors.White with { A = 0f };
         _offerPanel.CreateTween().TweenProperty(_offerPanel, "modulate:a", 1f, 0.2);
         Game.Instance.Audio.PlayUi(UiSound.Notice);
         Log.Info(LogCategory, $"{offer.Party} propose son aide.");
+    }
+
+    private readonly List<(Button Button, bool Accept)> _offerButtons = new();
+
+    /// <summary>Les deux réponses, avec la touche ou le bouton qui les donne.</summary>
+    private void NameOfferButtons()
+    {
+        foreach ((Button button, bool accept) in _offerButtons)
+        {
+            string key = InputActions.OnPad ? Game.Instance.Pad.NameOf(Isekai.Simulation.Controls.PadContext.Offer, accept ? PadOrder.Accept : PadOrder.Refuse) : accept ? "1" : "2";
+            button.Text = $"{key} : {(accept ? "ACCEPTER" : "REFUSER")}";
+        }
     }
 
     private void BuildOfferPanel()
@@ -122,6 +136,7 @@ public partial class CombatController
         row.AddThemeConstantOverride("separation", 14);
         box.AddChild(row);
         box.AddChild(_offerDefault);
+        _offerButtons.Clear();
         foreach ((string text, bool accept) in new[] { ("1 : ACCEPTER", true), ("2 : REFUSER", false) })
         {
             // Sans focus : Entrée et Espace gardent leur rôle dans le combat.
@@ -129,6 +144,7 @@ public partial class CombatController
             button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
             button.Pressed += () => AnswerOffer(accept);
             row.AddChild(button);
+            _offerButtons.Add((button, accept));
         }
 
         WindowDressing.Dress(_offerPanel, WindowDressing.Look.Note);

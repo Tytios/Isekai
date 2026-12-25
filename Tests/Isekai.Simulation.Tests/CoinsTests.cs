@@ -7,13 +7,13 @@ namespace Isekai.Simulation.Tests;
 public class CoinsTests
 {
     [Theory]
-    [InlineData(0, "0 cuivre", "0c")]
-    [InlineData(99, "99 cuivre", "99c")]
-    [InlineData(100, "1 argent", "1a")]
-    [InlineData(340, "3 argent 40 cuivre", "3a 40c")]
-    [InlineData(10_000, "1 or", "1o")]
-    [InlineData(10_000_000, "1 platine", "1p")]
-    [InlineData(12_050_607, "1 platine 205 or 6 argent 7 cuivre", "1p 205o 6a 7c")]
+    [InlineData(0, "0\uE000", "0\uE000")]
+    [InlineData(99, "99\uE000", "99\uE000")]
+    [InlineData(100, "1\uE001", "1\uE001")]
+    [InlineData(340, "3\uE001 40\uE000", "3\uE00140\uE000")]
+    [InlineData(10_000, "1\uE002", "1\uE002")]
+    [InlineData(10_000_000, "1\uE003", "1\uE003")]
+    [InlineData(12_050_607, "1\uE003 205\uE002 6\uE001 7\uE000", "1\uE003205\uE0026\uE0017\uE000")]
     public void Copper_is_changed_into_the_fewest_coins(int copper, string text, string brief)
     {
         Assert.Equal(text, Coins.Text(copper));

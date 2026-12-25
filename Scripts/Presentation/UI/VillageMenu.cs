@@ -22,6 +22,9 @@ public interface IVillageHost : ICraftHost
     /// <summary>Étal du marchand : son propre inventaire.</summary>
     MerchantStore Store { get; }
 
+    /// <summary>Rangement des piles du sac.</summary>
+    BagLayout Layout { get; }
+
     /// <summary>Marché du village : prix selon l'offre et la demande.</summary>
     Market Market { get; }
 
@@ -115,11 +118,14 @@ public partial class VillageMenu : CanvasLayer
     /// <summary>Qui l'on a en face (<c>null</c> : personne, on est à l'atelier ou devant le mannequin).</summary>
     private VillagerResource? _person;
 
-    /// <summary>Objet choisi chez le marchand : « buy:id », « sell:id » ou « weapon:id ».</summary>
+    /// <summary>Objet choisi chez le marchand : « buy:id », « sell:id#pile » ou « weapon:id ».</summary>
     private string _traded = string.Empty;
 
     /// <summary>Objet sous la souris : son détail passe devant celui de l'objet choisi.</summary>
     private string? _hovered;
+
+    /// <summary>« Combien ? », tant que le joueur n'a pas répondu.</summary>
+    private AmountPicker? _asking;
 
     private ScrollContainer? _stall;
     private ScrollContainer? _bag;
@@ -177,11 +183,40 @@ public partial class VillageMenu : CanvasLayer
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (Visible && inputEvent.IsActionPressed(InputActions.Cancel))
+        if (!Visible)
         {
-            Close();
-            GetViewport().SetInputAsHandled();
+            return;
         }
+
+        if (inputEvent.IsActionPressed(InputActions.Cancel))
+        {
+            if (_asking is not null)
+            {
+                // Échap ne fait d'abord qu'oublier la question.
+                Refresh();
+            }
+            else
+            {
+                Close();
+            }
+        }
+        else if (_tab == Tab.Merchant && inputEvent.IsActionPressed(InputActions.SortBag))
+        {
+            _host.Layout.Piles(_host.Inventory);
+            _host.Layout.Sort(id => ItemText.SortKind(_host.Items.GetValueOrDefault(id)), ItemName);
+            Rearranged("Sac rangé par type.");
+        }
+        else if (_tab == Tab.Merchant && inputEvent.IsActionPressed(InputActions.StackPiles))
+        {
+            _host.Layout.Piles(_host.Inventory);
+            Rearranged(_host.Layout.Stack() > 0 ? "Piles réunies." : "Rien à réunir.");
+        }
+        else
+        {
+            return;
+        }
+
+        GetViewport().SetInputAsHandled();
     }
 
     /// <param name="host">Le contrôleur du monde.</param>
@@ -213,6 +248,13 @@ public partial class VillageMenu : CanvasLayer
         Closed?.Invoke();
     }
 
+    private void Rearranged(string message)
+    {
+        // Le rang des piles a changé : la case choisie ne désigne plus la même.
+        _traded = string.Empty;
+        After(true, message);
+    }
+
     /// <summary>Après une action : message, son, sauvegarde, et la fenêtre se reconstruit.</summary>
     private void After(bool done, string message)
     {
@@ -228,6 +270,7 @@ public partial class VillageMenu : CanvasLayer
 
     private void Refresh()
     {
+        _asking = null;
         Guild guild = _host.Guild;
         (int hp, int maxHp) = _host.Health;
         string next = guild.NextRankPoints is { } points ? $"{guild.RankPoints} / {points} pts" : $"{guild.RankPoints} pts";
@@ -307,7 +350,7 @@ public partial class VillageMenu : CanvasLayer
                 row.AddChild(text);
                 if (!escorting)
                 {
-                    Button hire = ActionButton($"ENGAGER ({Coins.Short(price)})", () =>
+                    Button hire = ActionButton($"ENGAGER  ·  {Coins.Text(price)}", () =>
                     {
                         string? result = _host.HireParty(name);
                         After(result is not null, result ?? "Ta bourse est trop légère.");
@@ -351,15 +394,14 @@ public partial class VillageMenu : CanvasLayer
     // ───────────────────────────── Marchand ─────────────────────────────
 
     private const int SlotColumns = 6;
-    private const int BulkCount = 5;
 
     /// <summary>Le marchand d'en face. Sans personne (captures) : un bazar qui vend tout.</summary>
     private Trader Keeper => _person is { IsTrader: true } person ? person.ToTrader() : new Trader(string.Empty, Array.Empty<string>(), true, Array.Empty<string>());
 
     /// <summary>
     /// Ses marchandises à gauche, le sac à droite. À la souris, tout se fait d'un clic : gauche sur l'étal pour
-    /// acheter, Alt + gauche (ou droit) dans le sac pour vendre, Maj pour plusieurs. Au clavier, on choisit une case
-    /// puis un bouton. Le survol montre le détail et le prix, et le dernier échange peut se reprendre.
+    /// acheter, Alt + gauche (ou droit) dans le sac pour vendre. Dès qu'il y en a plusieurs, on choisit combien et on
+    /// confirme. Au clavier, Entrée choisit une case, puis traite. Le survol montre le détail et le prix, et le dernier échange peut se reprendre.
     /// </summary>
     private void BuildMerchant()
     {
@@ -378,12 +420,20 @@ public partial class VillageMenu : CanvasLayer
             .OrderBy(kv => _host.Items[kv.Key].Gear == GearKind.None ? 0 : 1)
             .ThenBy(kv => BuyPrice(_host.Items[kv.Key]))
             .Select(kv => TradeSlot($"buy:{kv.Key}", _host.Items[kv.Key].Icon, Coins.Short(BuyPrice(_host.Items[kv.Key])), BuyPrice(_host.Items[kv.Key]) <= _host.Purse.Copper));
-        columns.AddChild(TradeColumn($"{(_person?.Name ?? "L'étal").ToUpperInvariant()}  ·  CLIC : ACHETER", weapons.Concat(stall), out _stall));
+        columns.AddChild(TradeColumn($"{(_person?.Name ?? "L'étal").ToUpperInvariant()}  ·  {(InputActions.OnPad ? "DEUX APPUIS" : "CLIC")} : ACHETER", weapons.Concat(stall), out _stall));
 
-        IEnumerable<ItemSlot> mine = _host.Inventory.Items
-            .OrderBy(kv => SellPrice(kv.Key) > 0 ? 0 : 1)
-            .Select(kv => TradeSlot($"sell:{kv.Key}", _host.Items.GetValueOrDefault(kv.Key)?.Icon, $"×{kv.Value}", SellPrice(kv.Key) > 0, Wanted(kv.Key) ? "!" : string.Empty));
-        columns.AddChild(TradeColumn("TON SAC  ·  ALT + CLIC : VENDRE", mine, out _bag));
+        // Ce qu'il reprend d'abord, chaque pile avec ce qu'elle rapporte ; le reste, terni, garde l'ordre du sac.
+        IEnumerable<ItemSlot> mine = _host.Layout.Piles(_host.Inventory)
+            .Select((pile, index) => (Pile: pile, Index: index, Price: SaleValue(pile.ItemId, pile.Count)))
+            .OrderBy(e => e.Price > 0 ? 0 : 1)
+            .Select(e => TradeSlot(
+                $"sell:{ItemText.PileKey(e.Pile.ItemId, e.Index)}",
+                _host.Items.GetValueOrDefault(e.Pile.ItemId)?.Icon,
+                e.Price > 0 ? Coins.Short(e.Price) : string.Empty,
+                e.Price > 0,
+                Wanted(e.Pile.ItemId) ? "!" : string.Empty,
+                e.Pile.Count > 1 ? $"×{e.Pile.Count}" : string.Empty));
+        columns.AddChild(TradeColumn($"TON SAC  ·  {(InputActions.OnPad ? "DEUX APPUIS" : "ALT + CLIC")} : VENDRE", mine, out _bag));
 
         var panel = new PanelContainer { ThemeTypeVariation = "Row", CustomMinimumSize = new Vector2(0, 150) };
         _detail = new HBoxContainer();
@@ -407,9 +457,9 @@ public partial class VillageMenu : CanvasLayer
         return column;
     }
 
-    private ItemSlot TradeSlot(string key, Texture2D? icon, string corner, bool possible, string badge = "")
+    private ItemSlot TradeSlot(string key, Texture2D? icon, string corner, bool possible, string badge = "", string top = "")
     {
-        var slot = new ItemSlot(icon, string.Empty, corner, _traded == key, badge: badge) { Modulate = possible ? Colors.White : new Color(0.62f, 0.58f, 0.54f) };
+        var slot = new ItemSlot(icon, string.Empty, corner, _traded == key, badge: badge, top: top) { Modulate = possible ? Colors.White : new Color(0.62f, 0.58f, 0.54f) };
         slot.MouseEntered += () => Hover(key);
         slot.MouseExited += () =>
         {
@@ -433,14 +483,18 @@ public partial class VillageMenu : CanvasLayer
                 Callable.From(() => Click(key, click.ButtonIndex == MouseButton.Right || click.AltPressed, click.ShiftPressed)).CallDeferred();
             }
         };
-        slot.Pressed += () => Choose(key);
+        slot.Pressed += () => Press(key);
         return slot;
     }
 
     private void Hover(string? key)
     {
         _hovered = key;
-        BuildTradeDetail(key ?? _traded);
+        if (_asking is null)
+        {
+            // Une question posée ne s'efface pas parce que la souris passe ailleurs.
+            BuildTradeDetail(key ?? _traded);
+        }
     }
 
     private void Choose(string key)
@@ -449,6 +503,19 @@ public partial class VillageMenu : CanvasLayer
         _traded = key;
         _message.Text = string.Empty;
         Refresh();
+    }
+
+    /// <summary>Au clavier et à la manette : un premier appui choisit la case, un second traite.</summary>
+    private void Press(string key)
+    {
+        if (_traded == key)
+        {
+            Click(key, sells: key.StartsWith("sell:", StringComparison.Ordinal), many: true);
+        }
+        else
+        {
+            Choose(key);
+        }
     }
 
     /// <summary>Un clic sur une case : l'étal vend, le sac se choisit, et se vend avec Alt ou le bouton droit.</summary>
@@ -467,7 +534,8 @@ public partial class VillageMenu : CanvasLayer
         }
         else if (mine)
         {
-            Sell(id, many ? _host.Inventory.Count(id) : 1);
+            (string item, int pile) = ItemText.ReadPile(id);
+            AskSale(item, pile);
         }
         else if (!sells)
         {
@@ -476,18 +544,79 @@ public partial class VillageMenu : CanvasLayer
             {
                 BuyWeapon(id);
             }
+            else if (many)
+            {
+                AskPurchase(id);
+            }
             else
             {
-                Buy(id, many ? BulkCount : 1);
+                Buy(id, 1);
             }
         }
+    }
+
+    /// <summary>Un seul exemplaire se vend aussitôt ; une pile demande combien, et confirme.</summary>
+    private void AskSale(string id, int pile)
+    {
+        IReadOnlyList<BagPile> piles = _host.Layout.Piles(_host.Inventory);
+        int at = pile >= 0 ? pile : piles.ToList().FindIndex(p => p.ItemId == id);
+        int count = piles.ElementAtOrDefault(at)?.Count ?? 0;
+        if (count <= 1 || SellPrice(id) <= 0)
+        {
+            Sell(id, 1, at);
+            return;
+        }
+
+        _traded = $"sell:{ItemText.PileKey(id, at)}";
+        Refresh();
+        Ask(new AmountPicker("VENDRE", ItemName(id), count, count, n => SaleValue(id, n), n => Sell(id, n, at), Refresh));
+    }
+
+    /// <summary>Combien en acheter : ce qu'il en reste, dans la limite de la bourse.</summary>
+    private void AskPurchase(string id)
+    {
+        if (!_host.Items.TryGetValue(id, out ItemResource? item))
+        {
+            return;
+        }
+
+        int most = 0;
+        while (most < _host.Store.Items.Count(id) && PurchaseValue(item, most + 1) <= _host.Purse.Copper)
+        {
+            most++;
+        }
+
+        if (most <= 1)
+        {
+            Buy(id, 1);
+            return;
+        }
+
+        Refresh();
+        Ask(new AmountPicker("ACHETER", item.Name, most, 1, n => PurchaseValue(item, n), n => Buy(id, n), Refresh));
+    }
+
+    private void Ask(AmountPicker picker)
+    {
+        ItemText.Clear(_detail);
+        _asking = picker;
+        _detail.AddChild(picker);
+        _message.Text = string.Empty;
+    }
+
+    /// <summary>Répond à la question posée (contrôles automatiques). Faux s'il n'y en avait pas.</summary>
+    public bool Answer(int count)
+    {
+        bool asked = _asking is not null;
+        _asking?.Take(count);
+        return asked;
     }
 
     /// <summary>Même effet qu'un clic sur cette case (contrôles automatiques). Faux si elle n'est pas là.</summary>
     public bool TryClick(string key, bool sells, bool many)
     {
         string id = key[(key.IndexOf(':') + 1)..];
-        bool there = key.StartsWith("sell:", StringComparison.Ordinal) ? _host.Inventory.Count(id) > 0 : Keeper.Carries(id, _host.Traders);
+        bool there = key.StartsWith("sell:", StringComparison.Ordinal) ? _host.Inventory.Count(ItemText.ReadPile(id).Id) > 0 : Keeper.Carries(id, _host.Traders);
         if (there)
         {
             Click(key, sells, many);
@@ -507,15 +636,16 @@ public partial class VillageMenu : CanvasLayer
         if (kind == "weapon" && _host.Weapons.TryGetValue(id, out WeaponResource? weapon) && !_host.OwnsWeapon(id))
         {
             _detail.AddChild(Facts(weapon.Name, ItemText.Weapon(weapon), $"{weapon.Description}\nCartes : {string.Join(", ", weapon.Cards.Where(c => !c.IsMagic).Select(c => c.Name))}."));
-            _detail.AddChild(ItemText.Action($"ACHETER ({Coins.Short(WeaponPrice(weapon))})", () => BuyWeapon(id), _host.Purse.Copper >= WeaponPrice(weapon)));
+            _detail.AddChild(ItemText.Action($"ACHETER  ·  {Coins.Text(WeaponPrice(weapon))}", () => BuyWeapon(id), _host.Purse.Copper >= WeaponPrice(weapon)));
         }
         else if (kind == "buy" && _host.Items.TryGetValue(id, out ItemResource? item) && _host.Store.Items.Count(id) is > 0 and int left)
         {
-            _detail.AddChild(Facts($"{item.Name}  ·  il en reste {left}", ItemText.Kind(item), $"{item.Description}\nMaj + clic : {BulkCount} d'un coup."));
-            _detail.AddChild(ItemText.Action($"ACHETER ({Coins.Short(BuyPrice(item))})", () => Buy(id, 1), _host.Purse.Copper >= BuyPrice(item)));
+            _detail.AddChild(Facts($"{item.Name}  ·  il en reste {left}", ItemText.Kind(item), $"{item.Description}\nMaj + clic : en choisir plusieurs."));
+            _detail.AddChild(ItemText.Action($"ACHETER  ·  {Coins.Text(BuyPrice(item))}", () => Buy(id, 1), _host.Purse.Copper >= BuyPrice(item)));
         }
-        else if (kind == "sell" && _host.Items.TryGetValue(id, out ItemResource? mine) && _host.Inventory.Count(id) is > 0 and int count)
+        else if (kind == "sell" && ItemText.ReadPile(id) is var chosen && _host.Items.TryGetValue(chosen.Id, out ItemResource? mine) && _host.Layout.Piles(_host.Inventory).ElementAtOrDefault(chosen.Pile) is { Count: var count })
         {
+            id = chosen.Id;
             // Objet réservé par une collecte en cours : signalé, pas bloqué.
             int price = SellPrice(id);
             string expert = Keeper.BonusFor(id) > 1.0 ? ", et c'est sa partie : il paie mieux que le bazar" : string.Empty;
@@ -524,13 +654,13 @@ public partial class VillageMenu : CanvasLayer
                 : $"{mine.Description}\n{(Keeper.Buys(id) ? "Ça ne vaut rien, même en souriant." : $"{_person?.Name ?? "Le marchand"} n'en fait pas commerce.")}"));
             if (price > 0)
             {
-                _detail.AddChild(ItemText.Action("VENDRE 1", () => Sell(id, 1)));
-                _detail.AddChild(ItemText.Action($"TOUT ({Coins.Short(SaleValue(id, count))})", () => Sell(id, count)));
+                _detail.AddChild(ItemText.Action(count > 1 ? "VENDRE…" : $"VENDRE  ·  {Coins.Text(price)}", () => AskSale(id, chosen.Pile)));
             }
         }
         else
         {
-            _detail.AddChild(ItemText.Muted("Clic gauche sur l'étal : acheter un exemplaire (avec Maj : cinq). Alt + clic gauche, ou clic droit, dans ton sac : vendre (avec Maj : tout). Passe la souris sur un objet pour le voir de près. « ! » : une quête le demande.", 1000f));
+            _detail.AddChild(ItemText.Muted("Clic gauche sur l'étal : acheter un exemplaire (avec Maj : en choisir plusieurs). Alt + clic gauche, ou clic droit, dans ton sac : vendre ; pour une pile, tu choisis combien. Passe la souris sur un objet pour le voir de près. « ! » : une quête le demande. "
+                + $"{InputActions.KeyOf(InputActions.SortBag)} : ranger le sac. {InputActions.KeyOf(InputActions.StackPiles)} : réunir les piles.", 1000f));
         }
 
         if (_host.Store.Last is { } deal)
@@ -590,6 +720,8 @@ public partial class VillageMenu : CanvasLayer
 
     private int BuyPrice(ItemResource item) => _host.Market.Price(item.Id, MerchantStore.PriceOf(item.BuyPrice, item.Price));
 
+    private int PurchaseValue(ItemResource item, int count) => _host.Market.PurchaseValue(item.Id, MerchantStore.PriceOf(item.BuyPrice, item.Price), count);
+
     private int SellPrice(string id) => SaleValue(id, 1);
 
     /// <summary>Ce qu'il paie pour le tout : chaque exemplaire fait baisser le prix du suivant.</summary>
@@ -607,12 +739,15 @@ public partial class VillageMenu : CanvasLayer
         After(done, message);
     }
 
-    private void Sell(string itemId, int count)
+    private void Sell(string itemId, int count, int pile)
     {
+        _host.Layout.Piles(_host.Inventory);
         int gold = _host.Store.Sell(_host.Inventory, _host.Purse, itemId, count, SaleValue(itemId, count));
         if (gold > 0)
         {
             _host.Market.Sold(itemId, count);
+            _host.Layout.TakeFrom(pile, count);
+            _traded = string.Empty;
         }
 
         Pay(gold > 0, gold > 0 ? $"Vendu : {ItemName(itemId)} ×{count} pour {Coins.Text(gold)}." : $"{_person?.Name ?? "Le marchand"} n'en veut pas.");
@@ -703,7 +838,7 @@ public partial class VillageMenu : CanvasLayer
             row.AddChild(text);
             if (!learned)
             {
-                Button learn = ActionButton($"SUIVRE ({Coins.Short(training.Price)})", () =>
+                Button learn = ActionButton($"SUIVRE  ·  {Coins.Text(training.Price)}", () =>
                 {
                     string? result = _host.Learn(training.Id);
                     After(result is not null, result ?? "Impossible : rang ou bourse insuffisants.");
@@ -750,7 +885,7 @@ public partial class VillageMenu : CanvasLayer
             row.AddChild(text);
             if (!learned)
             {
-                Button learn = ActionButton($"APPRENDRE ({Coins.Short(lesson.Price)})", () =>
+                Button learn = ActionButton($"APPRENDRE  ·  {Coins.Text(lesson.Price)}", () =>
                 {
                     string? result = _host.LearnSpell(card.Id);
                     Pay(result is not null, result ?? "Impossible : magie ou bourse insuffisante.");

@@ -41,17 +41,15 @@ public static class Coins
         return coins.Count > 0 ? coins : new List<(CoinMetal, int)> { (CoinMetal.Copper, 0) };
     }
 
-    /// <summary>« 3 argent 40 cuivre » : pour les phrases.</summary>
-    public static string Text(int copper) => string.Join(" ", Change(copper).Select(c => $"{c.Count} {Name(c.Metal)}"));
+    /// <summary>
+    /// Le caractère qui dessine une pièce. Ces quatre signes n'existent que dans la police du jeu
+    /// (<c>Assets/Fonts/coins.ttf</c>, rangés dans le même ordre que <see cref="CoinMetal"/>).
+    /// </summary>
+    public static char Sign(CoinMetal metal) => (char)(0xE000 + (int)metal);
 
-    /// <summary>« 3a 40c » : pour les coins de case et les boutons.</summary>
-    public static string Short(int copper) => string.Join(" ", Change(copper).Select(c => $"{c.Count}{Name(c.Metal)[0]}"));
+    /// <summary>« 3 (pièce d'argent) 40 (pièce de cuivre) » : pour les phrases. Jamais le nom des métaux.</summary>
+    public static string Text(int copper) => string.Join(" ", Change(copper).Select(c => $"{c.Count}{Sign(c.Metal)}"));
 
-    public static string Name(CoinMetal metal) => metal switch
-    {
-        CoinMetal.Platinum => "platine",
-        CoinMetal.Gold => "or",
-        CoinMetal.Silver => "argent",
-        _ => "cuivre",
-    };
+    /// <summary>La même somme sans espaces : pour les coins de case.</summary>
+    public static string Short(int copper) => string.Concat(Change(copper).Select(c => $"{c.Count}{Sign(c.Metal)}"));
 }

@@ -305,4 +305,19 @@ public class CraftAndTradeTests
         Assert.Equal(TutorialStep.Gather, copy.Tutorial);
         Assert.Null(SaveCodec.FromJson("{}")!.Hero.Worn);
     }
+
+    [Fact]
+    public void BuyingSeveralCostsWhatBuyingThemOneByOneWould()
+    {
+        var market = new Market(new Dictionary<string, double> { ["herb"] = 2 }, normal: new Dictionary<string, double> { ["herb"] = 8 });
+        int asked = market.PurchaseValue("herb", 20, 6), paid = 0;
+        for (int i = 0; i < 6; i++)
+        {
+            paid += market.Price("herb", 20);
+            market.Bought("herb", 1);
+        }
+
+        Assert.Equal(paid, asked);
+        Assert.Equal(0, market.PurchaseValue("herb", 20, 0));
+    }
 }

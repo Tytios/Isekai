@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Isekai.Core;
 using Isekai.Presentation.Town;
 using Isekai.Simulation.Living;
 using Vec2 = System.Numerics.Vector2;
@@ -54,6 +55,10 @@ public partial class DenView : Node3D
     /// <summary>Lumière : le feu des vivants, ou les lampes froides de ceux qui n'en ont plus besoin.</summary>
     private Color _glow = new(1f, 0.66f, 0.36f);
 
+    public override void _ExitTree() => Game.Instance.Settings.QualityChanged -= ApplyQuality;
+
+    private void ApplyQuality() => GraphicsProfile.Apply(Air, Game.Instance.Settings.Quality, bounce: false, mist: false);
+
     public static DenView Create(DenPlan plan, Vector3 under, DenStyle style = DenStyle.Bandits)
     {
         var view = new DenView { Name = "Den", Plan = plan };
@@ -64,6 +69,8 @@ public partial class DenView : Node3D
             _ => view._glow,
         };
         view.Position = new Vector3(under.X, TavernView.Depth, under.Z);
+        view.ApplyQuality();
+        Game.Instance.Settings.QualityChanged += view.ApplyQuality;
         foreach (DenPiece piece in plan.Pieces)
         {
             view.Put(Modules + piece.Model + ".glb", piece.At, piece.Yaw);

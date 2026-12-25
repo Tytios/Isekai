@@ -76,6 +76,16 @@ public sealed record HeroSave
     /// <summary>Contenu du sac (identifiant de l'objet → quantité). Absent des anciennes sauvegardes : sac vide.</summary>
     public Dictionary<string, int> Items { get; init; } = new();
 
+    /// <summary>Rangement du sac. Absent des anciennes sauvegardes : une pile par objet.</summary>
+    public List<BagPile> Piles { get; init; } = new();
+
+    /// <summary>Coffre de la maison : objets, rangement, armes. Il appartient au personnage, pas au monde.</summary>
+    public Dictionary<string, int> Chest { get; init; } = new();
+
+    public List<BagPile> ChestPiles { get; init; } = new();
+
+    public List<string> ChestWeapons { get; init; } = new();
+
     /// <summary>Contenu de la bourse (en cuivre). Absent des anciennes sauvegardes : <c>null</c>, la bourse de départ.</summary>
     public int? Gold { get; init; }
 
