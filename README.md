@@ -68,6 +68,7 @@ Ou à la main :
 | `--host` | Partie à deux : héberge (port UDP 24680) |
 | `--join=127.0.0.1` | Partie à deux : rejoint l'hôte à cette adresse (`adresse:port` possible) |
 | `--probe=duo` | Développement : contrôle de la partie à deux ; un jeu avec `--demo-friends`, un autre avec `--demo-friends --visit=demo1` |
+| `--probe=steam` | Développement : contrôle du module Steam avec le vrai Steam (lancé et connecté) ; n'envoie rien à personne |
 | `--demo-friends` | Développement : des amis inventés à la place de Steam, tous joignables sur cet ordinateur |
 | `--visit=<joueur>` | Rejoint ce joueur (c'est l'option que Steam donne au jeu quand on accepte une invitation) |
 | `--show=duofight` | Développement : avec `--host` et `--join=…`, un combat à deux joué à la main (`--demo-plan` compose les tours) |

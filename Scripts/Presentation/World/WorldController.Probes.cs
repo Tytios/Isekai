@@ -92,6 +92,12 @@ public partial class WorldController
                 await ProbeSettlements();
             }
 
+            // Avec le vrai Steam, lancé et connecté : à la main seulement.
+            if (args.Contains("--probe=steam"))
+            {
+                await Isekai.Platform.SteamSelfCheck.Run(Game.Instance.Net.Social, Probe, () => Frames(1));
+            }
+
             // Celle-ci se lance à deux jeux (Tools/sondes.ps1) : « --probe » seul ne la fait pas.
             if (args.Contains("--probe=duo"))
             {
