@@ -66,6 +66,12 @@ public partial class WorldController
     /// <summary>Durée (s) de la mêlée montrée pour un combat lointain.</summary>
     private const double SkirmishShowTime = 3.2;
 
+    /// <summary>
+    /// Durée d'un combat de PNJ tout près du héros : assez pour le voir, et pour décider de s'en mêler (demande de
+    /// l'auteur du 25/12/2026). Au loin, il reste bref.
+    /// </summary>
+    private const double NearSkirmishShowTime = 45.0;
+
     /// <summary>Écart (unités) des membres d'un groupe autour du centre de leur dalle.</summary>
     private const float PartySpread = 1.8f;
 
@@ -615,7 +621,9 @@ public partial class WorldController
             fighter.View.FaceTowards(Center(foe));
         }
 
-        double end = _time + SkirmishShowTime;
+        // Un combat près du héros dure assez pour qu'il le voie ; au loin, il reste bref.
+        bool near = _heroCell.DistanceTo(cellA) <= HelpRange + 2 || _heroCell.DistanceTo(cellB) <= HelpRange + 2;
+        double end = _time + (near ? NearSkirmishShowTime : SkirmishShowTime);
         while (_time < end && IsInsideTree() && fighters.Count > 0)
         {
             SkirmishFighter striker = fighters[_lifeRandom.Next(0, fighters.Count)];
