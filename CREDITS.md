@@ -95,10 +95,7 @@ Le 24/12/2026, mêmes conditions (trismega, **modèle et licence à confirmer**)
 bestiaire, 17 icônes de butin, cartes Balayage et Garde du bâton. Les univers de référence (wiki de *Solo Leveling*) n'ont
 servi qu'à classer les puissances : aucun nom propre, image ni personnage n'en est repris.
 
-Le 25/12/2026 : les dix dessins de l'introduction (`Assets/Story/`, provisoires) sont des créations originales, tirées des
-modèles du jeu par nos scripts (`Tools/blender/dessiner_histoire.py`, `gravure.py`), sans IA générative.
-
-Le 25/12/2026 encore : icônes de l'ardoise du meunier, des casques de mineurs, du registre et de la petite lame
+Le 25/12/2026 : icônes de l'ardoise du meunier, des casques de mineurs, du registre et de la petite lame
 (`Assets/Textures/Items/{mill_tally,miner_helmets,garrison_register,small_blade}.png`), création originale
 (`Tools/blender/illustrer_objets.py`), sans IA générative.
 

@@ -77,7 +77,7 @@ Isekai/
 - Bibliothèque : Steamworks.NET 2025.165.0 (MIT), compilée depuis les sources officielles pour Windows x64, + `steam_api64.dll` (Steamworks SDK 1.65). Pas de NuGet ni de version spéciale de Godot.
 - Option de lancement `--offline` pour forcer le mode hors ligne (serveur dédié, tests).
 - Pendant le développement : AppID de test 480 (« Spacewar ») dans `steam_appid.txt`. L'AppID définitif s'obtient via Steam Direct (frais de publication par jeu). `steam_appid.txt` ne doit pas être livré.
-- À faire lors de la mise en place des exports : copier `steam_api64.dll` à côté de l'exécutable.
+- `Tools\version-a-installer.bat` fabrique la version à donner et y joint `steam_api64.dll` ; `steam_appid.txt` n'y est que pour les essais.
 
 ## 6. Ressources tierces et licences
 

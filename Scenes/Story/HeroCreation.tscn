@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Scripts/Presentation/UI/HeroCreator.cs" id="1"]
 [ext_resource type="Resource" path="res://Data/Heroes/hero.tres" id="2"]
 [ext_resource type="Resource" path="res://Data/Heroes/looks.tres" id="3"]
-[ext_resource type="Texture2D" path="res://Assets/Story/4_mirror.png" id="4"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Menus/menu_background.png" id="4"]
 
 [node name="HeroCreation" type="Control"]
 layout_mode = 3

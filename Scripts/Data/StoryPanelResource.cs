@@ -2,10 +2,11 @@ using Godot;
 
 namespace Isekai.Data;
 
-/// <summary>Une case d'une planche de l'histoire : son dessin, sa place dans la page et ce qui s'y raconte.</summary>
+/// <summary>Un moment de l'histoire : son dessin s'il en a un, sa place dans la page et ce qui s'y raconte.</summary>
 [GlobalClass]
 public partial class StoryPanelResource : Resource
 {
+    /// <summary>Dessin de la case ; sans dessin, le sceau de lumière accompagne la phrase.</summary>
     [Export]
     public Texture2D? Image { get; set; }
 

@@ -8,8 +8,8 @@ using Isekai.Data;
 namespace Isekai.Presentation.UI;
 
 /// <summary>
-/// Raconte une histoire en planches dessinées : les cases d'une page apparaissent l'une après l'autre, chacune
-/// avec sa phrase, puis la page laisse la place à la suivante.
+/// Raconte une histoire phrase après phrase, page après page. Un sceau de lumière se trace à mesure qu'elle avance ;
+/// une case qui a son dessin le montre à la place.
 /// </summary>
 /// <remarks>
 /// L'histoire avance seule, au rythme de la lecture. Clic, Espace ou Entrée : la case suivante tout de suite.
@@ -35,6 +35,11 @@ public partial class StoryPlayer : Control
 
     private readonly List<Panel> _panels = new();
     private Control _page = null!;
+    private ColorRect _seal = null!;
+    private ShaderMaterial _light = null!;
+    private float _told;
+    private float _clock;
+    private Color _ink = new(0.45f, 0.5f, 0.58f);
     private Label _text = null!;
     private Label _hint = null!;
     private int _pageIndex = -1;
@@ -63,6 +68,9 @@ public partial class StoryPlayer : Control
     public override void _Ready()
     {
         _rush = OS.GetCmdlineUserArgs().Contains(RushArgument);
+        _light = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/loading_seal.gdshader") };
+        _seal = new ColorRect { Name = "Seal", Material = _light, MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(_seal);
         AddChild(_page = new Control { Name = "Page", MouseFilter = MouseFilterEnum.Ignore });
         _page.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _text = new Label
@@ -130,6 +138,7 @@ public partial class StoryPlayer : Control
             _panels[i].Advance(dt, visible: i <= _current, current: i == _current, _page.Size);
         }
 
+        DrawSeal(dt);
         if (_leaving >= 0f)
         {
             _leaving += dt;
@@ -183,6 +192,26 @@ public partial class StoryPlayer : Control
             DrawArc(at, 12f, 0f, Mathf.Tau, 32, Inks.Hollow, 4f, true);
             DrawArc(at, 12f, -Mathf.Pi / 2f, (-Mathf.Pi / 2f) + (Mathf.Tau * Mathf.Min(1f, _skip / SkipTime)), 32, Inks.Halo, 4f, true);
         }
+    }
+
+    /// <summary>Le sceau se referme quand la dernière phrase est dite ; sa couleur suit celle du moment raconté.</summary>
+    private void DrawSeal(float dt)
+    {
+        StoryPanelResource? now = _current >= 0 ? _panels[_current].Data : null;
+        _seal.Visible = now is { Image: null };
+        float side = Size.Y * 0.66f;
+        _seal.Size = new Vector2(side, side);
+        _seal.Position = new Vector2((Size.X - side) / 2f, (Size.Y * 0.42f) - (side / 2f));
+        int before = Story.Pages.Take(_pageIndex).Sum(p => p.Panels.Count);
+        float target = (before + _current + 1f) / Story.Pages.Sum(p => p.Panels.Count);
+        float t = 1f - Mathf.Exp(-dt * 1.3f);
+        _clock += dt;
+        _told = Mathf.Lerp(_told, target, t);
+        _ink = _ink.Lerp(now?.Accent ?? _ink, t);
+        _light.SetShaderParameter("progress", _told);
+        _light.SetShaderParameter("clock", _clock);
+        _light.SetShaderParameter("awakening", _ink);
+        _light.SetShaderParameter("frost", _ink.Lerp(Colors.White, 0.7f));
     }
 
     private void FollowSkip(float dt)
@@ -283,6 +312,7 @@ public partial class StoryPlayer : Control
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.Scale,
                 MouseFilter = MouseFilterEnum.Ignore,
+                Visible = data.Image is not null,
             };
         }
 

@@ -126,7 +126,7 @@ public partial class WorldController
         Probe(story.Pages.Count > 0, "introduction vide");
         foreach (StoryPanelResource panel in story.Pages.SelectMany(p => p.Panels))
         {
-            Probe(panel.Image is not null && panel.Text.Length > 0, $"case sans dessin ou sans texte : « {panel.Text} »");
+            Probe(panel.Text.Length > 0, "un moment de l'introduction sans texte");
             Probe(new Rect2(-0.001f, -0.001f, 1.002f, 1.002f).Encloses(panel.Frame), $"case hors de la page : « {panel.Text} »");
         }
 

@@ -100,6 +100,15 @@ public partial class MainMenu : Control
         }
 
         WindowDressing.Dress(GetNode<PanelContainer>("%Window"));
+        if (Cameras.FilmCamera.HidesInterface)
+        {
+            // Carte de titre d'une vidéo : le nom du jeu et le décor, rien d'autre.
+            foreach (string name in new[] { "Center/Layout/Window", "Center/Layout/Tagline", "PlayerLabel", "VersionLabel" })
+            {
+                GetNode<Control>(name).Visible = false;
+            }
+        }
+
         PlayOpeningAnimation();
         // Clavier et souris : la fenêtre garde toujours un bouton sélectionné, sauf sous une autre fenêtre.
         (_continueButton.Visible ? _continueButton : _playButton).GrabFocus();

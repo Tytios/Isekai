@@ -974,6 +974,8 @@ public partial class WorldController : Node3D
             Callable.From(MeasureBalance).CallDeferred();
         }
 
+        FilmCamera.Install(this, _heroView);
+
         // « --show=ruin » (roll, awake, table, thirteen, brawl, fists, meals, song) : va à cette scène et l'ouvre.
         if (args.FirstOrDefault(a => a.StartsWith("--show=", System.StringComparison.Ordinal)) is { } showArg)
         {

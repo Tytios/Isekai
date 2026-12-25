@@ -99,14 +99,15 @@ bases, pas le métier. Et la guilde **n'inscrit personne sans la formation**, m�
 - **Les aventuriers** sont un métier, pas une légende : on les paie au cuivre, ils boivent, ils se trompent, certains ne
   rentrent pas.
 
-## 7. L'introduction dessinée
+## 7. L'introduction
 
-**En pause depuis le 25/12/2026 [A]** : les dessins actuels (`Assets/Story/`) sont provisoires, en attendant de les refaire
-avec trismega. Les textes et la durée, eux, sont ceux du jeu.
+**Les gravures sont retirées depuis le 25/12/2026 [A]** : l'auteur ne les aime pas. En attendant de nouveaux dessins, un
+sceau de lumière se trace à mesure que l'histoire est dite : gris dans la première vie, bleu pour le Témoin, ambre pour la
+famille. Il se referme sur la dernière phrase.
 
-### Le style
+### Le style des futurs dessins
 
-- Des **planches de BD** à plusieurs cases, aux bords de papier déchiré, sur fond bleu nuit.
+- **Ni gravure sur bois, ni hachures.** **[A]**
 - Notre propre dessin : on ne reprend l'ouverture d'aucun jeu existant. **[A]**
 - **Pas de « patte IA »** : chaque image est contrôlée plusieurs fois (regards, mains, armes tenues comme il faut). **[A]**
 - **Moins d'une minute en tout.** **[A]**

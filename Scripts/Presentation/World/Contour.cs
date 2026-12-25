@@ -37,6 +37,11 @@ public sealed class Contour
     /// <summary>Remplace tous les contours affichés par ceux-ci.</summary>
     public void Show(Dictionary<Node3D, (ContourKind Kind, bool Strong)> wanted)
     {
+        if (Cameras.FilmCamera.HidesInterface)
+        {
+            return;
+        }
+
         foreach (Node3D gone in _shown.Keys.Where(n => !wanted.ContainsKey(n)))
         {
             // L'objet a pu disparaître entre-temps (cueilli, vaincu).

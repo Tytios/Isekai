@@ -69,6 +69,7 @@ Ou à la main :
 | `--join=127.0.0.1` | Partie à deux : rejoint l'hôte à cette adresse (`adresse:port` possible) |
 | `--probe=duo` | Développement : contrôle de la partie à deux ; un jeu avec `--demo-friends`, un autre avec `--demo-friends --visit=demo1` |
 | `--probe=steam` | Développement : contrôle du module Steam avec le vrai Steam (lancé et connecté) ; n'envoie rien à personne |
+| `--film=200,180,30,17,24,12,3` | Tournage (avec `--write-movie x.avi --fixed-fps 30` de Godot) : la caméra tourne autour du héros sans interface (lacet, recul et plongée, du début à la fin, puis hauteur) ; `--film-from=3 --film-for=5` : quand ; `--film=hud` : vue du jeu ; `--film=title` : carte de titre |
 | `--demo-friends` | Développement : des amis inventés à la place de Steam, tous joignables sur cet ordinateur |
 | `--visit=<joueur>` | Rejoint ce joueur (c'est l'option que Steam donne au jeu quand on accepte une invitation) |
 | `--show=duofight` | Développement : avec `--host` et `--join=…`, un combat à deux joué à la main (`--demo-plan` compose les tours) |
@@ -164,7 +165,12 @@ sans aucune dépendance à Godot. Elles tournent ainsi sur le serveur dédié et
 - Avec l'identifiant 480, le jeu doit être déjà ouvert chez les deux joueurs pour s'inviter : Steam lancerait sinon
   « Spacewar » à sa place.
 - `steam_api64.dll` est copiée automatiquement à côté de l'assembly du jeu à la compilation.
-  Pour un export, elle devra être placée à côté de l'exécutable (à automatiser lors de la mise en place des exports).
+
+## Version à donner
+
+`Tools\version-a-installer.bat` fabrique `builds/Isekai/` et `builds/Isekai.zip` : le jeu complet, sans Godot ni .NET à
+installer. Les modèles d'export officiels de Godot 4.7.2 .NET sont dans `Documents/GODOT/modeles-export-4.7.2/` (chemin
+dans `export_presets.cfg`). `steam_appid.txt` (480) y est joint tant que le jeu n'a pas son propre numéro Steam.
 
 ## MCP pour Claude Code (Beckett)
 

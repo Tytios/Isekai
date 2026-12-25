@@ -1,0 +1,18 @@
+ISEKAI (nom de code), prototype
+
+POUR JOUER
+1. Extraire tout le dossier (clic droit sur le fichier zip, « Extraire tout »).
+2. Lancer Steam et se connecter.
+3. Ouvrir Isekai.exe.
+
+Windows peut afficher « Windows a protégé votre ordinateur » : le jeu n'est pas encore signé.
+Cliquer sur « Informations complémentaires », puis « Exécuter quand même », seulement si ce dossier vient bien de l'auteur.
+
+JOUER À DEUX
+- Le jeu doit être déjà ouvert chez les deux joueurs, qui doivent être amis sur Steam, avec la même version du jeu.
+- Celui qui invite : dans sa partie, touche Échap, « Inviter un ami ».
+- Celui qui rejoint : accepter l'invitation, ou « Rejoindre un ami » dans l'accueil.
+- Pendant les essais, Steam affiche « Spacewar » : c'est le nom de test prêté par Valve, c'est normal.
+
+Les sauvegardes restent sur l'ordinateur de chacun.
+Musique : Kevin MacLeod (incompetech.com), licence CC BY 4.0. Crédits complets dans l'accueil et dans le dossier Licences.
