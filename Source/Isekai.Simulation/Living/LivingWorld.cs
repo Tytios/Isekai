@@ -130,6 +130,7 @@ public sealed class LivingWorld
     private readonly Dictionary<string, Good> _goods;
     private readonly Dictionary<string, double> _since = new(StringComparer.Ordinal);
     private double _crewsReady;
+    private readonly Companies _companies;
     private int _camps;
     private double _campGoneOn;
 
@@ -147,6 +148,8 @@ public sealed class LivingWorld
         _camps = save?.Camps ?? 0;
         _campGoneOn = save?.CampGoneOn ?? 0;
         _crewsReady = save?.CrewsReady ?? 0;
+        _companies = new Companies(save?.Companies);
+        _companies.Recruit(Draw.For(seed, "companies", 0));
         foreach ((string id, double day) in save?.Since ?? new Dictionary<string, double>())
         {
             _since[id] = day;
@@ -668,24 +671,28 @@ public sealed class LivingWorld
 
             _crewsReady -= 1;
             SeededRandom random = Draw.For(_seed, "crew" + trouble.Quest.Id, LastStep);
-            // Un groupe regarde ses chances avant de partir : une annonce trop dangereuse reste sur le tableau.
             // Les repaires et les donjons ont plus de têtes et des chefs plus forts.
             int extra = trouble.Kind is TroubleKind.Bandits or TroubleKind.Depths ? 1 : 0;
-            var crew = CrewBattle.CrewOf(trouble.Quest.MinRank, Math.Max(2, trouble.Quest.Count / 2), random);
+            CompanyState? company = _companies.Pick(random);
+            if (company is null)
+            {
+                break;
+            }
+
             var foes = CrewBattle.FoesOf(trouble.Quest.MinRank, trouble.Quest.Count, extra, random);
-            int odds = CrewBattle.Odds(crew, foes, random);
-            if (!CrewBattle.Accepts(odds, random))
+            Engagement engagement = _companies.Engage(company, foes, random);
+            if (engagement.Declined)
             {
                 continue;
             }
 
-            CrewBattle.Outcome fight = CrewBattle.Fight(crew, foes, random);
-            bool won = fight.Won;
-            Resolve(trouble, won, lost: !won && fight.Survivors == 0, PartyName(random), random, news, CrewBattle.Reward(odds));
+            Resolve(trouble, engagement.Won, lost: engagement.Died, company.Name, random, news, CrewBattle.Reward(engagement.Odds));
+            if (engagement.PromotedTo is { } rank)
+            {
+                news.Add(new WorldNews($"{company.Name} ont gagné le rang {rank}. Le tableau de la guilde les a remarqués."));
+            }
         }
     }
-
-    private static string PartyName(IRandom random) => AdventurerNames.Company(random, Array.Empty<string>());
 
     /// <summary>D'autres que le héros se sont chargés d'une annonce : le monde en porte la trace.</summary>
     /// <param name="questId">L'annonce.</param>
@@ -846,6 +853,7 @@ public sealed class LivingWorld
         Camps = _camps,
         CampGoneOn = _campGoneOn,
         CrewsReady = Math.Round(_crewsReady, 3),
+        Companies = _companies.All.ToList(),
         Since = _since.OrderBy(s => s.Key, StringComparer.Ordinal).ToDictionary(s => s.Key, s => s.Value),
     };
 }
@@ -866,6 +874,9 @@ public sealed record LivingSave
     public double CampGoneOn { get; init; }
 
     public double CrewsReady { get; init; }
+
+    /// <summary>Les compagnies du monde, vivantes ou tombées.</summary>
+    public List<CompanyState> Companies { get; init; } = new();
 
     /// <summary>Jour où chaque ennui a commencé.</summary>
     public Dictionary<string, double> Since { get; init; } = new();

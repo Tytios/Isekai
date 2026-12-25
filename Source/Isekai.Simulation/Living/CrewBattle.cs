@@ -59,7 +59,7 @@ public static class CrewBattle
         var foes = new List<Fighter>();
         for (int i = 0; i < Math.Clamp(count, 1, 6); i++)
         {
-            foes.Add(new Fighter(Level: 2 + (2 * r) + extraLevel + random.Next(0, 2), Gear: (2 * r) + random.Next(0, 3)));
+            foes.Add(new Fighter(Level: 1 + (2 * r) + extraLevel + random.Next(0, 2), Gear: (2 * r) + random.Next(0, 3)));
         }
 
         return foes;

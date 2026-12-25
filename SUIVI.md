@@ -8,6 +8,8 @@
 |---|---|---|
 | ⏸️ | **Cinématique** : images à refaire avec toi, gravures arrêtées (textes courts écrits) | 25/12 |
 | ⏸️ | **trismega** : reconnexion, licence des images à confirmer | 24/12 |
+| 🟡 | **Monde des PNJ** : groupes qui combattent sans le joueur, rangs, appels à l'aide, affiliations ; capitale lointaine | 25/12 |
+| 🟡 | Combats de PNJ à proximité : temps pour les voir et les rejoindre | 25/12 |
 | 🔴 | Donjons : descente à deux | 25/12 |
 | 🔴 | Combat : réordonner la file d'actions | 16/12 |
 
@@ -17,6 +19,7 @@
 |---|---|---|
 | ✅ | **Donjons** : 4 lieux, population qui déborde, aventuriers croisés, contrats, cartes des maîtres, équilibre | 25/12 |
 | ✅ | **Cartes gravées avec un noyau, esquive, 6 rencontres de voyage** | 25/12 |
+| ✅ | **Compagnies** : combats simulés, rangs, déroutes, réputation et affiliation | 25/12 |
 | ✅ | Combats selon le lieu (taille, départs, obstacles), noyaux de monstres extraits par la capitale | 25/12 |
 | ✅ | Objets posés au sec et à plat ; terrain comme arme, ordres aux alliés | 25/12 |
 | ✅ | Tous les modèles 3D à grands plans francs | 24/12 |
