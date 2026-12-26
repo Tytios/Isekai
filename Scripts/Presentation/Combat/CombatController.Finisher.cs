@@ -40,6 +40,24 @@ public partial class CombatController
         UpdateTimeScale();
     }
 
+    /// <summary>Le maître lève son arme : un bref regard sur lui, puis la vue rend les cases à lire.</summary>
+    private void StageBlow(Vector3 master)
+    {
+        if (!Game.Instance.Settings.Finishers || _rig is not { } rig)
+        {
+            return;
+        }
+
+        rig.CloseUp(master + (Vector3.Up * 1.2f), 11f);
+        GetTree().CreateTimer(0.75).Timeout += () =>
+        {
+            if (_finisherAt == 0)
+            {
+                rig.EndCloseUp();
+            }
+        };
+    }
+
     /// <summary>Vitesse imposée par le coup fatal (null : pas de coup fatal en cours).</summary>
     private double? FinisherScale()
     {

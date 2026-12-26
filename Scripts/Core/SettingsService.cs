@@ -80,6 +80,12 @@ public sealed class SettingsService : IGameService
     /// <summary>Tenir le journal de partie, sur cet ordinateur (temps, combats, cartes).</summary>
     public bool Journal { get; private set; } = true;
 
+    /// <summary>La lumière rebondit sur le décor (gourmand).</summary>
+    public bool GlobalLight { get; private set; }
+
+    /// <summary>L'arrière-plan devient flou en dialogue et en gros plan.</summary>
+    public bool SoftBackdrop { get; private set; } = true;
+
     /// <summary>Difficulté du monde. À plusieurs, c'est celle de l'hôte.</summary>
     public Difficulty Difficulty { get; private set; } = Difficulty.Normal;
 
@@ -117,6 +123,8 @@ public sealed class SettingsService : IGameService
             HeroPanelOpen = (bool)file.GetValue(Section, "hero_panel_open", HeroPanelOpen);
             Compass = (bool)file.GetValue(Section, "compass", Compass);
             Journal = (bool)file.GetValue(Section, "journal", Journal);
+            GlobalLight = (bool)file.GetValue(Section, "global_light", GlobalLight);
+            SoftBackdrop = (bool)file.GetValue(Section, "soft_backdrop", SoftBackdrop);
             KeyboardMovement = (bool)file.GetValue(Section, "keyboard_movement", KeyboardMovement);
             InputActions.Layout = (KeyboardLayout)Mathf.Clamp((int)file.GetValue(Section, "keyboard_layout", 0), 0, 2);
             foreach ((string action, _, _) in InputActions.Rebindable)
@@ -222,6 +230,11 @@ public sealed class SettingsService : IGameService
     /// <summary>Développement : « --quality=light », « --smoothing=taa », « --upscaling=fsr2quality », « --text=120 », « --colors=green », sans rien enregistrer.</summary>
     private void ForceQualityForCaptures()
     {
+        if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--global-light") >= 0)
+        {
+            GlobalLight = true;
+        }
+
         if (Forced<GraphicsQuality>("--quality=") is { } quality)
         {
             Quality = quality;
@@ -300,6 +313,25 @@ public sealed class SettingsService : IGameService
     public void SetHeroPanelOpen(bool open)
     {
         HeroPanelOpen = open;
+        Save();
+    }
+
+    public void SetGlobalLight(bool on)
+    {
+        TryGlobalLight(on);
+        Save();
+    }
+
+    /// <summary>Essaie sans enregistrer (mesures, captures).</summary>
+    public void TryGlobalLight(bool on)
+    {
+        GlobalLight = on;
+        QualityChanged?.Invoke();
+    }
+
+    public void SetSoftBackdrop(bool on)
+    {
+        SoftBackdrop = on;
         Save();
     }
 
@@ -400,6 +432,8 @@ public sealed class SettingsService : IGameService
         file.SetValue(Section, "hero_panel_open", HeroPanelOpen);
         file.SetValue(Section, "compass", Compass);
         file.SetValue(Section, "journal", Journal);
+        file.SetValue(Section, "global_light", GlobalLight);
+        file.SetValue(Section, "soft_backdrop", SoftBackdrop);
         file.SetValue(Section, "keyboard_movement", KeyboardMovement);
         file.SetValue(Section, "difficulty", (int)Difficulty);
         file.SetValue(Section, "keyboard_layout", (int)InputActions.Layout);

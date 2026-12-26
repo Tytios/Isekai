@@ -31,10 +31,10 @@ public partial class DenView : Node3D
     public Godot.Environment Air { get; } = new()
     {
         BackgroundMode = Godot.Environment.BGMode.Color,
-        BackgroundColor = new Color(0.008f, 0.010f, 0.018f),
+        BackgroundColor = Dark,
         AmbientLightSource = Godot.Environment.AmbientSource.Color,
         AmbientLightColor = new Color(0.36f, 0.44f, 0.66f),
-        AmbientLightEnergy = 0.8f,
+        AmbientLightEnergy = 1.1f,
         TonemapMode = Godot.Environment.ToneMapper.Agx,
         TonemapExposure = 1.25f,
         TonemapWhite = 6f,
@@ -45,7 +45,19 @@ public partial class DenView : Node3D
         GlowIntensity = 0.6f,
         GlowBloom = 0.02f,
         GlowHdrThreshold = 1f,
+        // Au-dessus des murs, la roche se perd dans le noir au lieu de s'arrêter net.
+        FogEnabled = true,
+        FogLightColor = Dark,
+        FogDensity = 0.004f,
+        FogHeight = 2.2f,
+        FogHeightDensity = -0.55f,
+        VolumetricFogLength = 48f,
+        VolumetricFogDensity = 0.006f,
+        VolumetricFogAnisotropy = 0.35f,
+        VolumetricFogAmbientInject = 0.03f,
     };
+
+    private static readonly Color Dark = new(0.010f, 0.013f, 0.024f);
 
     private static readonly Color Embers = new(1f, 0.58f, 0.30f);
 
@@ -64,7 +76,7 @@ public partial class DenView : Node3D
 
     public override void _ExitTree() => Game.Instance.Settings.QualityChanged -= ApplyQuality;
 
-    private void ApplyQuality() => GraphicsProfile.Apply(Air, Game.Instance.Settings.Quality, bounce: false, mist: false);
+    private void ApplyQuality() => GraphicsProfile.Apply(Air, Game.Instance.Settings.Quality, bounce: true, mist: true);
 
     public static DenView Create(DenPlan plan, Vector3 under, DenStyle style = DenStyle.Bandits)
     {
@@ -76,6 +88,9 @@ public partial class DenView : Node3D
             _ => view._glow,
         };
         view.Position = new Vector3(under.X, TavernView.Depth, under.Z);
+        // Le peu de jour qui tombe est froid ; le sol, lui, renvoie la couleur des feux.
+        GraphicsProfile.Hemisphere(view.Air, new Color(0.44f, 0.52f, 0.76f), view._glow.Lerp(new Color(0.18f, 0.16f, 0.20f), 0.72f), 0.55f);
+        view.Air.VolumetricFogAlbedo = view._glow.Lerp(new Color(0.75f, 0.80f, 0.95f), 0.6f);
         view.ApplyQuality();
         Game.Instance.Settings.QualityChanged += view.ApplyQuality;
         foreach (DenPiece piece in plan.Pieces)
@@ -111,7 +126,7 @@ public partial class DenView : Node3D
         // La fosse de combat a ses propres feux.
         foreach ((float x, float z) in new[] { (-5f, -4f), (5f, -3f), (0f, 6f) })
         {
-            view.Light(new Vec2(Pit.X + x, Pit.Z + z), 13f, 2.3f, 4.2f);
+            view.Light(new Vec2(Pit.X + x, Pit.Z + z), 13f, 3.1f, 4.2f);
         }
 
         return view;
@@ -140,6 +155,7 @@ public partial class DenView : Node3D
             LightEnergy = energy,
             OmniRange = range,
             OmniAttenuation = 0.9f,
+            LightVolumetricFogEnergy = 0.8f,
             ShadowEnabled = _torches.Count is > 0 and < 5,
         };
         AddChild(torch);

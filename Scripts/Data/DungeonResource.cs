@@ -32,6 +32,10 @@ public partial class DungeonResource : Resource
     [Export]
     public DenStyle Style { get; set; } = DenStyle.Camp;
 
+    /// <summary>Ambiance de l'image (voir <see cref="PlaceLookResource"/>).</summary>
+    [Export]
+    public string Look { get; set; } = string.Empty;
+
     /// <summary>Ceux qu'on y croise.</summary>
     [Export]
     public Godot.Collections.Array<MonsterResource> Dwellers { get; set; } = new();

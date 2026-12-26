@@ -194,6 +194,10 @@ public partial class OptionsPanel : VBoxContainer
         });
         smoothing.TooltipText = "Adoucit les bords en escalier. MSAA est le plus net ; FXAA le plus léger ; TAA le plus lisse, avec un léger flou en mouvement.";
         Show();
+        AddSwitch(box, "LUMIÈRE GLOBALE (GOURMANDE)", settings.GlobalLight, settings.SetGlobalLight)
+            .TooltipText = "La lumière rebondit sur le décor et en prend la couleur. Pour une carte graphique solide : à couper si le jeu ralentit.";
+        AddSwitch(box, "FLOU D'ARRIÈRE-PLAN", settings.SoftBackdrop, settings.SetSoftBackdrop)
+            .TooltipText = "Quand tu parles à quelqu'un, et sur les grands coups. Éteint en finesse légère.";
         Button limit = null!;
         limit = AddButton(box, LimitText(settings.FrameLimit), () =>
         {

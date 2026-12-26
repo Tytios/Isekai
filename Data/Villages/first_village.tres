@@ -164,6 +164,7 @@ PerDay = 0.5
 
 [resource]
 script = ExtResource("1_village")
+Look = "village"
 Id = "croisee"
 StartingStanding = 2
 Scene = ExtResource("scene_hamlet")

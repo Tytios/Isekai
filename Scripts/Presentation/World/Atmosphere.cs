@@ -23,6 +23,8 @@ public partial class Atmosphere : Node3D
     private ShaderMaterial _grade = null!;
     private GpuParticles3D _fireflies = null!;
     private OmniLight3D _heroLight = null!;
+    private DirectionalLight3D _rim = null!;
+    private PlaceLookResource _look = new();
     private float _combat;
 
     /// <summary>En combat, la nuit reste lisible : lumière d'ambiance relevée.</summary>
@@ -139,10 +141,12 @@ public partial class Atmosphere : Node3D
         _sky.SkyTopColor = Mood.SkyTop;
         _sky.SkyHorizonColor = Mood.SkyHorizon;
         _sky.GroundHorizonColor = Mood.SkyHorizon;
-        _sky.GroundBottomColor = Mood.MistColor;
+        // Le sol renvoie un peu de ce qu'il reçoit, en plus chaud : c'est ce qui sépare le dessous des choses de leur dessus.
+        Color ground = new Color(0.62f, 0.47f, 0.33f) * Mathf.Lerp(1.15f, 0.42f, Mood.Lamps);
+        _sky.GroundBottomColor = ground.Lerp(Mood.SkyHorizon, 0.25f);
+        _sky.SkyCoverModulate = new Color(1f, 1f, 1f, Mathf.Clamp((Mood.Lamps - 0.55f) * 2f, 0f, 1f) * (1f - _weather.Strength));
         Overcast();
-        _grade.SetShaderParameter("shadow_tint", new Vector3(Mood.ShadowTint.R, Mood.ShadowTint.G, Mood.ShadowTint.B));
-        _grade.SetShaderParameter("highlight_tint", new Vector3(Mood.HighlightTint.R, Mood.HighlightTint.G, Mood.HighlightTint.B));
+        Grade(delta);
 
         foreach (LampView lamp in _lamps)
         {
@@ -166,11 +170,74 @@ public partial class Atmosphere : Node3D
         }
     }
 
+    /// <summary>Un ciel étoilé, semé une fois pour toutes : beaucoup de petites, quelques grosses, et une bande plus dense.</summary>
+    private static ImageTexture Stars()
+    {
+        const int width = 2048, height = 1024;
+        var image = Image.CreateEmpty(width, height, false, Image.Format.Rgba8);
+        image.Fill(new Color(0f, 0f, 0f, 0f));
+        var random = new RandomNumberGenerator { Seed = 7 };
+        for (int i = 0; i < 2600; i++)
+        {
+            float u = random.Randf(), v = random.Randf() * 0.5f;
+            if (i % 2 == 0)
+            {
+                v = Mathf.Clamp(0.24f + (0.14f * Mathf.Sin(u * Mathf.Tau)) + random.Randfn(0f, 0.03f), 0f, 0.49f);
+            }
+
+            float light = Mathf.Pow(random.Randf(), 5f);
+            Color color = new Color(0.72f, 0.82f, 1f).Lerp(new Color(1f, 0.86f, 0.7f), random.Randf()) * (0.35f + (0.65f * light));
+            int x = (int)(u * (width - 2)), y = (int)(v * height);
+            image.SetPixel(x, y, color with { A = 1f });
+            if (light > 0.35f)
+            {
+                image.SetPixel(x + 1, y, color with { A = 0.7f });
+                image.SetPixel(x, y + 1, color with { A = 0.7f });
+                image.SetPixel(x + 1, y + 1, color with { A = 0.5f });
+            }
+        }
+
+        return ImageTexture.CreateFromImage(image);
+    }
+
+    /// <summary>Le lieu où l'on est (nom d'ambiance de sa fiche) ; inconnu ou vide : la nature.</summary>
+    public string Place { get; set; } = string.Empty;
+
+    /// <summary>Couleurs de l'image, selon l'heure et le lieu, et contre-jour des personnages.</summary>
+    private void Grade(float delta)
+    {
+        if (_data.Looks.Count > 0)
+        {
+            PlaceLookResource next = _data.Looks.FirstOrDefault(l => l.Id == Place) ?? _data.Looks[0];
+            _look = _look.Toward(next, _look.Id.Length == 0 ? 1f : 1f - Mathf.Exp(-1.6f * delta));
+        }
+
+        static Vector3 Sum(Color hour, Color place) => new(hour.R + place.R - 0.5f, hour.G + place.G - 0.5f, hour.B + place.B - 0.5f);
+        _grade.SetShaderParameter("shadow_tint", Sum(Mood.ShadowTint, _look.ShadowTint));
+        _grade.SetShaderParameter("highlight_tint", Sum(Mood.HighlightTint, _look.HighlightTint));
+        _grade.SetShaderParameter("saturation", 0.92f * _look.Saturation);
+        _grade.SetShaderParameter("contrast", 0.32f * _look.Contrast);
+        _grade.SetShaderParameter("vignette", (Indoors ? 0.42f : Mathf.Lerp(0.30f, 0.42f, Mood.Lamps)) * _look.Vignette);
+
+        if (GetViewport()?.GetCamera3D() is { } eye)
+        {
+            Vector3 back = eye.GlobalBasis.Z with { Y = 0f };
+            Vector3 ray = (back.Normalized() * 0.8f) + (eye.GlobalBasis.X * -0.75f) + (Vector3.Down * 0.6f);
+            _rim.LookAtFromPosition(Vector3.Zero, ray, Vector3.Up);
+        }
+
+        // En plein soleil on ne le remarque pas ; la nuit et sous terre, c'est lui qui dessine la silhouette.
+        _rim.LightColor = _look.RimColor;
+        _rim.LightEnergy = _look.RimEnergy * (Indoors ? 1.7f : Mathf.Lerp(1.1f, 1.7f, Mood.Lamps));
+    }
+
     private void SetUpEnvironment()
     {
         _sky = (ProceduralSkyMaterial)_environment.Sky.SkyMaterial;
         _sky.SunAngleMax = 6f;
-        _environment.AmbientLightSource = Environment.AmbientSource.Color;
+        // Le ciel éclaire d'en haut, le sol par en dessous ; une part de couleur unie garde les ombres lisibles.
+        _environment.AmbientLightSource = Environment.AmbientSource.Sky;
+        _environment.AmbientLightSkyContribution = 0.6f;
         _environment.ReflectedLightSource = Environment.ReflectionSource.Sky;
         // AgX garde des couleurs crédibles dans les fortes lumières (torches, magie) au lieu de les délaver.
         _environment.TonemapMode = Environment.ToneMapper.Agx;
@@ -187,6 +254,11 @@ public partial class Atmosphere : Node3D
         _environment.GlowBlendMode = Environment.GlowBlendModeEnum.Screen;
         _environment.FogEnabled = true;
         _environment.FogSunScatter = 0.12f;
+        // La brume couvre la terre, pas le ciel ; au loin, elle prend sa couleur.
+        _environment.FogSkyAffect = 0.25f;
+        _environment.FogAerialPerspective = 0.45f;
+        _environment.VolumetricFogSkyAffect = 0.2f;
+        _sky.SkyCover = Stars();
         _environment.VolumetricFogLength = 70f;
         _environment.VolumetricFogAnisotropy = 0.45f;
         _environment.VolumetricFogAmbientInject = 0.25f;
@@ -200,6 +272,19 @@ public partial class Atmosphere : Node3D
         _sun.LightAngularDistance = 0f;
         _sun.ShadowNormalBias = 1.2f;
         _sun.DirectionalShadowBlendSplits = true;
+
+        // Le contre-jour : il suit la caméra et n'éclaire que les personnages, par-derrière.
+        _rim = new DirectionalLight3D
+        {
+            Name = "Rim",
+            LightCullMask = UnitView.RimLayer,
+            SkyMode = DirectionalLight3D.SkyModeEnum.LightOnly,
+            LightVolumetricFogEnergy = 0f,
+            LightIndirectEnergy = 0f,
+            LightSpecular = 0.2f,
+            ShadowEnabled = false,
+        };
+        AddChild(_rim);
 
         // Étalonnage : une couche entre la 3D et l'interface, qui reste nette et fidèle à la charte.
         var layer = new CanvasLayer { Name = "Grade", Layer = -1 };
@@ -219,7 +304,7 @@ public partial class Atmosphere : Node3D
     private void ApplyQuality()
     {
         GraphicsQuality quality = Game.Instance.Settings.Quality;
-        GraphicsProfile.Apply(_environment, quality, bounce: true, mist: true);
+        GraphicsProfile.Apply(_environment, quality, bounce: true, mist: true, open: true);
         // Des ombres moins loin restent nettes de près, même dans une image d'ombres plus petite.
         _sun.DirectionalShadowMaxDistance = quality == GraphicsQuality.Light ? 45f : 70f;
     }

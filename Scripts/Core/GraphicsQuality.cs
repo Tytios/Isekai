@@ -98,11 +98,44 @@ public static class GraphicsProfile
     /// <summary>FSR 2 travaille sur plusieurs images de suite, et lisse les bords lui-même.</summary>
     public static bool IsTemporal(Upscaling upscaling) => upscaling >= Upscaling.Fsr2Quality;
 
-    /// <summary>Réglages d'un lieu. Ce que le lieu n'allume pas (rebonds, brume) reste éteint.</summary>
-    public static void Apply(Environment air, GraphicsQuality quality, bool bounce, bool mist)
+    /// <summary>Réglages d'un lieu. Ce que le lieu n'allume pas (rebonds, brume) reste éteint. « open » : à ciel ouvert.</summary>
+    public static void Apply(Environment air, GraphicsQuality quality, bool bounce, bool mist, bool open = false)
     {
         air.SsaoEnabled = quality != GraphicsQuality.Light;
         air.SsilEnabled = bounce && quality == GraphicsQuality.Fine;
         air.VolumetricFogEnabled = mist && quality != GraphicsQuality.Light;
+        // Sous un toit ou sous terre, elle remplace la lumière ambiante par presque rien : les visages disparaissent. Dehors seulement.
+        air.SdfgiEnabled = open && Game.Instance.Settings.GlobalLight;
+        if (air.SdfgiEnabled)
+        {
+            // Lumière globale : fine de près (une facette compte), sur la distance où l'on regarde vraiment.
+            air.SdfgiCascades = 4;
+            air.SdfgiMinCellSize = 0.2f;
+            air.SdfgiUseOcclusion = true;
+            air.SdfgiBounceFeedback = 0.5f;
+            air.SdfgiReadSkyLight = true;
+            air.SdfgiEnergy = 1.6f;
+        }
+    }
+
+    /// <summary>
+    /// Une lumière ambiante qui a un haut et un bas : froide d'en haut, chaude du sol. Chaque facette prend alors son propre
+    /// ton, même à l'ombre. Pour les lieux sans ciel ; dehors, c'est le vrai ciel qui éclaire.
+    /// </summary>
+    /// <param name="air">L'air du lieu.</param>
+    /// <param name="above">Ce qui tombe d'en haut.</param>
+    /// <param name="below">Ce que le sol renvoie.</param>
+    /// <param name="share">Part de l'ambiance qui vient de là (le reste garde sa couleur unie).</param>
+    public static void Hemisphere(Environment air, Color above, Color below, float share)
+    {
+        Color middle = above.Lerp(below, 0.5f);
+        air.Sky = new Sky
+        {
+            RadianceSize = Sky.RadianceSizeEnum.Size64,
+            ProcessMode = Sky.ProcessModeEnum.Incremental,
+            SkyMaterial = new ProceduralSkyMaterial { SkyTopColor = above, SkyHorizonColor = middle, GroundHorizonColor = middle, GroundBottomColor = below, SkyCurve = 0.6f, GroundCurve = 0.6f, SunAngleMax = 0f },
+        };
+        air.AmbientLightSource = Environment.AmbientSource.Sky;
+        air.AmbientLightSkyContribution = share;
     }
 }

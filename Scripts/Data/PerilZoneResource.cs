@@ -31,5 +31,9 @@ public partial class PerilZoneResource : Resource
     [Export(PropertyHint.Range, "0,10")]
     public int ExtraLevels { get; set; } = 1;
 
+    /// <summary>Ambiance de l'image (voir <see cref="PlaceLookResource"/>).</summary>
+    [Export]
+    public string Look { get; set; } = string.Empty;
+
     public PerilZone ToZone() => new(Name, new HexCoord(Cell.X, Cell.Y), Radius, Feature, ExtraLevels);
 }

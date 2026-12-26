@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("script")
+Look = "moor"
 Name = "Les Landes Creuses"
 Warning = "N’y dors pas."
 Cell = Vector2i(-17, 63)

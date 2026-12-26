@@ -62,6 +62,7 @@ public partial class CombatController
             _views[e.Master].Flash(new Godot.Color(DamageColor, 0.5f), 0.5);
             Game.Instance.Audio.PlayUi(UiSound.Notice);
             RefreshGoal();
+            StageBlow(_views[e.Master].GlobalPosition);
             // « --hold-blow » : le temps d'une photo.
             return Wait(System.Array.IndexOf(Godot.OS.GetCmdlineUserArgs(), "--hold-blow") >= 0 ? 60 : 0.8);
         });

@@ -43,7 +43,7 @@ void season_apply(float up, vec2 spot, inout vec3 albedo) {
 	albedo *= 1.0 - 0.28 * wetness;
 	float patches = fog_noise(spot * 0.45) * 0.6 + fog_noise(spot * 1.9) * 0.4;
 	float snow = smoothstep(0.35, 0.75, up) * smoothstep(1.0 - snow_cover * 1.25, 1.15 - snow_cover * 1.1, patches + 0.12);
-	albedo = mix(albedo, vec3(0.60, 0.66, 0.76), snow * step(0.01, snow_cover));
+	albedo = mix(albedo, vec3(0.35, 0.42, 0.55), snow * step(0.01, snow_cover));
 }
 
 float fog_read(vec2 xz) {

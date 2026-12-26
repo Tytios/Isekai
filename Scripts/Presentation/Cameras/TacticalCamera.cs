@@ -127,6 +127,7 @@ public partial class TacticalCamera : Node3D
         _targetPosition = Position;
         _targetYaw = Rotation.Y;
         ApplyZoom(1f);
+        Camera.Attributes = _lens;
     }
 
     /// <summary>Change la distance de la caméra en douceur (vue large en exploration, serrée en combat).</summary>
@@ -293,6 +294,24 @@ public partial class TacticalCamera : Node3D
         _lift = Mathf.Lerp(_lift, FreeLook ? 1.7f : 0f, t);
         ApplyZoom(t);
         ApplyShake();
+        ApplyBackdrop(dt);
+    }
+
+    /// <summary>On parle à quelqu'un, on choisit : ce qui est loin derrière le héros s'efface dans le flou.</summary>
+    public bool Backdrop { get; set; }
+
+    private readonly CameraAttributesPractical _lens = new();
+    private float _blur;
+
+    private void ApplyBackdrop(float dt)
+    {
+        SettingsService settings = Game.Instance.Settings;
+        bool wanted = (Backdrop || _closeUp is not null) && settings.SoftBackdrop && settings.Quality != GraphicsQuality.Light;
+        _blur = Mathf.MoveToward(_blur, wanted ? 1f : 0f, dt * 3f);
+        _lens.DofBlurFarEnabled = _blur > 0.01f;
+        _lens.DofBlurAmount = 0.09f * _blur;
+        _lens.DofBlurFarDistance = Camera.Position.Length() + 2.5f;
+        _lens.DofBlurFarTransition = 7f;
     }
 
     /// <summary>Décale la vue selon la secousse en cours (décalages de l'objectif et roulis).</summary>

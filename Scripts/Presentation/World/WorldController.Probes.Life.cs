@@ -126,9 +126,10 @@ public partial class WorldController
         await ToSignal(GetTree().CreateTimer(5.0), SceneTreeTimer.SignalName.Timeout);
         Rid window = GetViewport().GetViewportRid();
         RenderingServer.ViewportSetMeasureRenderTime(window, true);
-        foreach (GraphicsQuality quality in System.Enum.GetValues<GraphicsQuality>())
+        foreach ((GraphicsQuality quality, bool global) in System.Enum.GetValues<GraphicsQuality>().Select(q => (q, false)).Append((GraphicsQuality.Fine, true)))
         {
             Game.Instance.Settings.TryQuality(quality);
+            Game.Instance.Settings.TryGlobalLight(global);
             await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
             int frames = Engine.GetFramesDrawn();
             ulong start = Time.GetTicksUsec();
@@ -144,7 +145,7 @@ public partial class WorldController
             }
 
             double seconds = (Time.GetTicksUsec() - start) / 1_000_000.0;
-            Log.Info(LogCategory, $"Finesse {quality} : {(Engine.GetFramesDrawn() - frames) / seconds:0} images par seconde (jeu {process / seen:0.0} ms, préparation {draw / seen:0.0} ms, carte graphique {card / seen:0.0} ms, {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)} tracés, {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)} nœuds).");
+            Log.Info(LogCategory, $"Finesse {quality}{(global ? " et lumière globale" : string.Empty)} : {(Engine.GetFramesDrawn() - frames) / seconds:0} images par seconde (jeu {process / seen:0.0} ms, préparation {draw / seen:0.0} ms, carte graphique {card / seen:0.0} ms, {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)} tracés, {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)} nœuds).");
         }
     }
 
@@ -589,6 +590,12 @@ public partial class WorldController
         List<HexCoord> road = Causeway().ToList();
         Probe(road.Count > 35 && road.All(c => _world.CellAt(c) == new HexCell(HexTerrain.Grass)), "la route de la capitale est coupée");
         Probe(city.Cell.DistanceTo(HexCoord.Zero) >= 55, "la capitale est trop près du départ");
+        HashSet<string> looks = AtmosphereData.Looks.Select(l => l.Id).ToHashSet();
+        foreach (string look in Perils.Select(p => p.Look).Concat(_settlements.Select(s => s.Data.Look)).Concat(_dungeonSites.Select(d => d.Data.Look)).Concat(new[] { "woods", "room", "den" }))
+        {
+            Probe(looks.Contains(look), $"l'ambiance « {look} » n'existe pas");
+        }
+
         Probe(Perils.Count >= 3 && _signposts.Count == Perils.Count * 2, "un mauvais coin n'a pas ses écriteaux");
         foreach (PerilZoneResource peril in Perils)
         {

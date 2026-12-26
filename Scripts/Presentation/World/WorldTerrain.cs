@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Isekai.Core;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.World;
 using Vec2 = System.Numerics.Vector2;
@@ -484,6 +485,13 @@ public sealed class WorldTerrain
         material.SetShaderParameter("sway", tree ? 0.012f : 0f);
         _converted[source] = material;
         return material;
+    }
+
+    /// <summary>L'eau reflète ce qu'on voit à l'écran (plus finement selon la finesse choisie), et le ciel ailleurs.</summary>
+    public void Reflect(GraphicsQuality quality, Color sky)
+    {
+        _waterMaterial.SetShaderParameter("reflect_steps", quality switch { GraphicsQuality.Light => 0, GraphicsQuality.Balanced => 14, _ => 28 });
+        _waterMaterial.SetShaderParameter("sky_color", sky);
     }
 
     private ShaderMaterial NewMaterial(string shader)

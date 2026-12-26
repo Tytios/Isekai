@@ -93,6 +93,7 @@ Ou à la main :
 | `--hamlet` | Développement : démarre dans le hameau (`--hamlet=x,z,lacet` : à cet endroit) |
 | `--stalk=mist_stag,12,back` | Développement : pose ce monstre à 12 m devant le héros, de dos (`back`) ou de face (`front`) |
 | `--quality=light` `--upscaling=fsr2quality` `--smoothing=taa` | Développement : finesse, définition et anticrénelage, sans rien enregistrer |
+| `--water=70` / `--global-light` | Développement : au bord de l'eau, vue tournée d'autant ; allume la lumière globale |
 | `--show=quality` / `--show=slow` | Développement (avec `--disable-vsync`) : mesure les finesses, ou ce que coûte chaque sorte d'objet |
 | `--show=stash` | Développement (avec `--house=family --give-loot`) : le coffre de la maison |
 | `--weather=rain` / `--season=autumn` | Développement : fige le temps (`clear`, `rain`, `fog`, `storm`, `snow`) ou la saison |

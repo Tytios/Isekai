@@ -104,6 +104,7 @@ PerDay = 0.5
 
 [resource]
 script = ExtResource("script")
+Look = "village"
 Id = "combegrise"
 Scene = ExtResource("MineVillage_tscn")
 Layout = 1

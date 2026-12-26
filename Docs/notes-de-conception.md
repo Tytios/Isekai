@@ -133,6 +133,26 @@ Des lieux fixes du monde, chacun à sa distance du départ, avec ses murs, ses o
 - Les habitants annoncent le temps qui vient, et ils ne se trompent jamais : on peut attendre la pluie pour chasser.
 - Essais : `--weather=rain|fog|storm|snow`, `--season=winter`…
 
+### 5.4 Lumière et image (26/12/2026, demandé par l'auteur, réalisé)
+
+Embellir sans ajouter un polygone ni refaire une texture : dans un style à facettes, c'est la lumière qui fait le modelé.
+
+- **Une ambiance qui a un haut et un bas** : le ciel éclaire d'en haut, le sol renvoie un ton chaud. Même à l'ombre, chaque facette a le sien.
+- **Le ciel se voit** : la brume couvre la terre, plus le ciel. Cimes en silhouette, couchers de soleil, étoiles. Le plein jour est
+  franchement lumineux ; la nuit et les donjons n'en paraissent que plus sombres.
+- **Contre-jour** : une lumière qui suit la caméra et n'éclaire que les personnages et les monstres, par-derrière. Discret de jour.
+- **Donjons** : air léger, halos autour des feux, haut des murs qui se perd dans le noir. Les cases restent lisibles en combat.
+- **L'eau reflète** ce qu'on voit à l'écran, et le ciel ailleurs.
+- **Une ambiance par lieu** (`PlaceLookResource`, dans `Data/atmosphere.tres`) : bois, village, capitale, intérieurs, chaque donjon, chaque
+  mauvais coin. Teintes, contraste, coins sombres et couleur du contre-jour ; on passe de l'une à l'autre en douceur.
+- **Flou d'arrière-plan** : en dialogue, dans les fenêtres, sur le coup fatal, et un bref regard sur le maître qui annonce son grand coup.
+  Jamais en marchant ni pendant qu'on lit les cases. Se coupe dans les options.
+- **Lumière globale (SDFGI), en option, éteinte par défaut** : la lumière rebondit sur le décor. Dehors seulement : sous un toit ou sous
+  terre, elle noircissait les personnages.
+- **Pas de ray tracing** : Godot 4.7 n'en donne que les briques, il faudrait écrire tout l'éclairage, pour un gain faible sur des surfaces
+  mates. À revoir si Godot le propose un jour tout fait.
+- Chaque effet suit la finesse choisie. Mesure : `--show=quality`.
+
 ## 6. Progression
 
 - Sans classe : toutes les compétences sont accessibles à tous.

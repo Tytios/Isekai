@@ -73,6 +73,17 @@ public partial class UnitView : Node3D
         return view;
     }
 
+    /// <summary>Couche d'affichage des personnages : le contre-jour n'éclaire qu'elle (voir <see cref="Atmosphere"/>).</summary>
+    public const uint RimLayer = 1 << 1;
+
+    private static void CatchRim(Node model)
+    {
+        foreach (MeshInstance3D mesh in model.FindChildren("*", nameof(MeshInstance3D), true, false).Append(model).OfType<MeshInstance3D>())
+        {
+            mesh.Layers |= RimLayer;
+        }
+    }
+
     private void Setup(UnitVisualResource visual)
     {
         _visual = visual;
@@ -93,6 +104,7 @@ public partial class UnitView : Node3D
                 ApplyMaterialColors(visual, model);
             }
 
+            CatchRim(model);
             SetHeldItems(visual.Weapon is { } weapon ? new[] { weapon } : System.Array.Empty<HeldItemResource>());
         }
         else
@@ -1405,6 +1417,7 @@ public partial class UnitView : Node3D
         }
 
         attachment.AddChild(shown);
+        CatchRim(shown);
         _held.Add(attachment);
     }
 }

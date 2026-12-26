@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Isekai.Core;
 using Isekai.Data;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Town;
@@ -97,11 +98,36 @@ public partial class WorldController
         }
     }
 
+    /// <summary>L'ambiance du lieu où est le héros, du plus précis au plus large.</summary>
+    private string LookOfPlace()
+    {
+        if (InDen)
+        {
+            return _dungeon?.Data.Look is { Length: > 0 } below ? below : "den";
+        }
+
+        if (Indoors)
+        {
+            return "room";
+        }
+
+        if (InHamlet)
+        {
+            return Village?.Look ?? string.Empty;
+        }
+
+        return Perils.FirstOrDefault(p => new HexCoord(p.Cell.X, p.Cell.Y).DistanceTo(_heroCell) <= p.Radius)?.Look
+            ?? (_map.TryGet(_heroCell, out HexCell cell) && cell.Feature == HexFeature.Trees ? "woods" : string.Empty);
+    }
+
     private void TickAtmosphere(float delta)
     {
         TickWeather(delta);
         _atmosphere.InCombat = _combat is not null;
         _atmosphere.Focus = _heroView;
+        _atmosphere.Place = LookOfPlace();
+        CameraRig.Backdrop = MenuOpen && _combat is null;
+        Grid.Terrain?.Reflect(Game.Instance.Settings.Quality, _atmosphere.Mood.SkyHorizon.Lerp(_atmosphere.Mist, 0.45f));
         _atmosphere.SetHour(WorldHour, delta);
         Grid.SetMistColor(_atmosphere.Mist);
         _arenaGrid?.SetMistColor(InDen ? new Color(0.012f, 0.014f, 0.024f) : _atmosphere.Mist);

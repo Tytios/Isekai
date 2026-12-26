@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("script")
+Look = "broken_rocks"
 Name = "Les Dents Cassées"
 Warning = "On rit derrière toi. Ne te retourne pas."
 Cell = Vector2i(-13, 48)

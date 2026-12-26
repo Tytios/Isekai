@@ -85,6 +85,7 @@
 
 [resource]
 script = ExtResource("script")
+Look = "capital"
 Id = "hautegarde"
 Scene = ExtResource("scene")
 Layout = 2

@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("script")
+Look = "cursed_woods"
 Name = "Le Bois qui Grince"
 Warning = "Tant qu’il grince, avance."
 Cell = Vector2i(-7, 32)

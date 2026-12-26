@@ -18,6 +18,10 @@ public partial class VillageResource : Resource
     [Export]
     public PackedScene? Scene { get; set; }
 
+    /// <summary>Ambiance de l'image (voir <see cref="PlaceLookResource"/>).</summary>
+    [Export]
+    public string Look { get; set; } = string.Empty;
+
     /// <summary>Le tracé de ses rues.</summary>
     [Export]
     public VillageLayout Layout { get; set; }

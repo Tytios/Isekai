@@ -90,10 +90,17 @@ public abstract partial class RoomView : Node3D
             }
         }
 
+        GraphicsProfile.Hemisphere(Air, new Color(0.46f, 0.46f, 0.54f), new Color(0.66f, 0.44f, 0.28f), 0.55f);
+        ApplyQuality();
+        Game.Instance.Settings.QualityChanged += ApplyQuality;
         _fire = Loop("hall_fire_1", -26f);
         Visible = false;
         ProcessMode = ProcessModeEnum.Disabled;
     }
+
+    private void ApplyQuality() => GraphicsProfile.Apply(Air, Game.Instance.Settings.Quality, bounce: true, mist: false);
+
+    public override void _ExitTree() => Game.Instance.Settings.QualityChanged -= ApplyQuality;
 
     /// <summary>Ce qui gêne la marche.</summary>
     protected virtual IEnumerable<TownObstacle> Obstacles() => TownLayout.Obstacles(this, trim: 0.02f);

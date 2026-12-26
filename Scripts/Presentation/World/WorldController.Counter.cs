@@ -50,7 +50,7 @@ public partial class WorldController
         }
 
         _counterView.Environment = Camera.Environment;
-        _counterView.Attributes = Camera.Attributes;
+        _counterView.Attributes = Game.Instance.Settings is { SoftBackdrop: true, Quality: not GraphicsQuality.Light } ? new CameraAttributesPractical { DofBlurFarEnabled = true, DofBlurFarDistance = 2.4f, DofBlurFarTransition = 1.2f, DofBlurAmount = 0.12f } : null;
         _counterView.CullMask = Camera.CullMask;
         Vector3 face = clerk.View.GlobalPosition + (Vector3.Up * 1.27f);
         _counterView.LookAtFromPosition(face + new Vector3(0.05f, 0.12f, 2.05f), face);

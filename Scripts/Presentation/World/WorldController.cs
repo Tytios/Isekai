@@ -1124,6 +1124,24 @@ public partial class WorldController : Node3D
 
         // « --hamlet » : entre directement dans le hameau visitable ; « --hamlet=x,z » y place le
         // héros à ce point du hameau (captures d'écran).
+        if (args.FirstOrDefault(a => a.StartsWith("--water", System.StringComparison.Ordinal)) is { } waterArg)
+        {
+            // Au bord de l'eau la plus proche, en la regardant ; « --water=60 » tourne la vue d'autant (captures).
+            Callable.From(() =>
+            {
+                bool Wet(HexCoord c) => _world.CellAt(c).Terrain == HexTerrain.Water;
+                (HexCoord lake, HexCoord bank) = HexCoord.Range(HexCoord.Zero, 24).Where(Wet)
+                    .SelectMany(w => HexCoord.Ring(w, 1).Where(n => !Wet(n) && _world.CellAt(n).Feature == HexFeature.None && !InAnyHamlet(Grid.CellToWorld(n))).Select(n => (w, n)))
+                    .OrderByDescending(p => HexCoord.Range(p.w, 2).Count(Wet) - (0.4 * p.n.DistanceTo(HexCoord.Zero))).First();
+                StandOn(bank);
+                Vector3 shore = Grid.CellToWorld(bank), deep = Grid.CellToWorld(lake);
+                _heroView.SnapTo(Grid.OnGround(shore.Lerp(deep, 0.2f)));
+                CameraRig.RestoreYaw(Mathf.Atan2(shore.X - deep.X, shore.Z - deep.Z) + Mathf.DegToRad((waterArg.Split('=').ElementAtOrDefault(1) ?? "0").ToFloat()));
+                CameraRig.SnapTo(_heroView.GlobalPosition);
+                RefreshFog(force: true);
+            }).CallDeferred();
+        }
+
         if (args.FirstOrDefault(a => a == "--hamlet" || a.StartsWith("--hamlet=", System.StringComparison.Ordinal)) is { } hamletArg && Village is not null)
         {
             string[] at = hamletArg.Split('=').ElementAtOrDefault(1)?.Split(',') ?? new[] { "0", "19" };

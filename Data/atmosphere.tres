@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/Data/AtmosphereResource.cs" id="1_atm"]
 [ext_resource type="Script" path="res://Scripts/Data/SkyMoodResource.cs" id="2_mood"]
+[ext_resource type="Script" path="res://Scripts/Data/PlaceLookResource.cs" id="3_look"]
 
 [sub_resource type="Resource" id="m0"]
 script = ExtResource("2_mood")
@@ -57,15 +58,15 @@ HighlightTint = Color(0.58, 0.52, 0.43, 1)
 [sub_resource type="Resource" id="m3"]
 script = ExtResource("2_mood")
 Hour = 8.5
-LightColor = Color(1.0, 0.86, 0.7, 1)
-LightEnergy = 1.9
+LightColor = Color(1.0, 0.86, 0.68, 1)
+LightEnergy = 2.7
 AmbientColor = Color(0.46, 0.52, 0.6, 1)
-AmbientEnergy = 0.85
-SkyTop = Color(0.2, 0.32, 0.48, 1)
-SkyHorizon = Color(0.58, 0.58, 0.56, 1)
-MistColor = Color(0.17, 0.19, 0.22, 1)
-MistDensity = 0.011
-Exposure = 1.12
+AmbientEnergy = 1.0
+SkyTop = Color(0.16, 0.34, 0.62, 1)
+SkyHorizon = Color(0.66, 0.70, 0.72, 1)
+MistColor = Color(0.31, 0.37, 0.45, 1)
+MistDensity = 0.006
+Exposure = 1.2
 Lamps = 0.0
 Fireflies = 0.0
 ShadowTint = Color(0.45, 0.49, 0.55, 1)
@@ -74,15 +75,15 @@ HighlightTint = Color(0.55, 0.52, 0.46, 1)
 [sub_resource type="Resource" id="m4"]
 script = ExtResource("2_mood")
 Hour = 13.0
-LightColor = Color(1.0, 0.94, 0.84, 1)
-LightEnergy = 2.1
+LightColor = Color(1.0, 0.94, 0.82, 1)
+LightEnergy = 3.0
 AmbientColor = Color(0.48, 0.55, 0.64, 1)
-AmbientEnergy = 0.85
-SkyTop = Color(0.22, 0.36, 0.54, 1)
-SkyHorizon = Color(0.56, 0.62, 0.66, 1)
-MistColor = Color(0.17, 0.2, 0.24, 1)
-MistDensity = 0.009
-Exposure = 1.08
+AmbientEnergy = 1.0
+SkyTop = Color(0.15, 0.37, 0.70, 1)
+SkyHorizon = Color(0.58, 0.72, 0.84, 1)
+MistColor = Color(0.33, 0.42, 0.53, 1)
+MistDensity = 0.0045
+Exposure = 1.2
 Lamps = 0.0
 Fireflies = 0.0
 ShadowTint = Color(0.46, 0.5, 0.54, 1)
@@ -92,14 +93,14 @@ HighlightTint = Color(0.54, 0.52, 0.47, 1)
 script = ExtResource("2_mood")
 Hour = 17.0
 LightColor = Color(1.0, 0.82, 0.6, 1)
-LightEnergy = 1.95
+LightEnergy = 2.8
 AmbientColor = Color(0.46, 0.49, 0.58, 1)
-AmbientEnergy = 0.85
-SkyTop = Color(0.2, 0.3, 0.46, 1)
-SkyHorizon = Color(0.7, 0.56, 0.42, 1)
-MistColor = Color(0.18, 0.175, 0.2, 1)
-MistDensity = 0.011
-Exposure = 1.12
+AmbientEnergy = 1.0
+SkyTop = Color(0.17, 0.32, 0.56, 1)
+SkyHorizon = Color(0.80, 0.62, 0.45, 1)
+MistColor = Color(0.32, 0.31, 0.35, 1)
+MistDensity = 0.006
+Exposure = 1.2
 Lamps = 0.0
 Fireflies = 0.0
 ShadowTint = Color(0.45, 0.48, 0.56, 1)
@@ -112,10 +113,10 @@ LightColor = Color(1.0, 0.7, 0.48, 1)
 LightEnergy = 1.55
 AmbientColor = Color(0.4, 0.44, 0.56, 1)
 AmbientEnergy = 1.05
-SkyTop = Color(0.1, 0.13, 0.25, 1)
-SkyHorizon = Color(0.62, 0.4, 0.29, 1)
+SkyTop = Color(0.11, 0.13, 0.30, 1)
+SkyHorizon = Color(0.85, 0.46, 0.28, 1)
 MistColor = Color(0.125, 0.105, 0.14, 1)
-MistDensity = 0.014
+MistDensity = 0.009
 Exposure = 1.25
 Lamps = 0.7
 Fireflies = 0.3
@@ -139,6 +140,139 @@ Fireflies = 0.9
 ShadowTint = Color(0.43, 0.48, 0.6, 1)
 HighlightTint = Color(0.55, 0.52, 0.45, 1)
 
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("3_look")
+Id = "wild"
+ShadowTint = Color(0.48, 0.5, 0.53, 1)
+HighlightTint = Color(0.52, 0.51, 0.47, 1)
+Saturation = 1.16
+Contrast = 1.3
+Vignette = 1
+RimColor = Color(0.86, 0.92, 1.0, 1)
+RimEnergy = 1.0
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("3_look")
+Id = "woods"
+ShadowTint = Color(0.46, 0.52, 0.49, 1)
+HighlightTint = Color(0.51, 0.52, 0.46, 1)
+Saturation = 1.08
+Contrast = 1.05
+Vignette = 1.1
+RimColor = Color(0.8, 0.95, 0.82, 1)
+RimEnergy = 1.1
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("3_look")
+Id = "village"
+ShadowTint = Color(0.51, 0.49, 0.5, 1)
+HighlightTint = Color(0.54, 0.51, 0.46, 1)
+Saturation = 1.16
+Contrast = 1.3
+Vignette = 0.9
+RimColor = Color(1.0, 0.9, 0.76, 1)
+RimEnergy = 1.0
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("3_look")
+Id = "capital"
+ShadowTint = Color(0.5, 0.49, 0.53, 1)
+HighlightTint = Color(0.55, 0.52, 0.44, 1)
+Saturation = 1.12
+Contrast = 1.08
+Vignette = 0.9
+RimColor = Color(1.0, 0.92, 0.78, 1)
+RimEnergy = 1.0
+
+[sub_resource type="Resource" id="l4"]
+script = ExtResource("3_look")
+Id = "room"
+ShadowTint = Color(0.52, 0.49, 0.49, 1)
+HighlightTint = Color(0.53, 0.51, 0.47, 1)
+Saturation = 1.04
+Contrast = 1.0
+Vignette = 1.0
+RimColor = Color(1.0, 0.82, 0.6, 1)
+RimEnergy = 0.8
+
+[sub_resource type="Resource" id="l5"]
+script = ExtResource("3_look")
+Id = "den"
+ShadowTint = Color(0.48, 0.49, 0.54, 1)
+HighlightTint = Color(0.55, 0.5, 0.45, 1)
+Saturation = 1.08
+Contrast = 1.1
+Vignette = 1.15
+RimColor = Color(0.55, 0.7, 1.0, 1)
+RimEnergy = 1.0
+
+[sub_resource type="Resource" id="l6"]
+script = ExtResource("3_look")
+Id = "nest"
+ShadowTint = Color(0.47, 0.53, 0.49, 1)
+HighlightTint = Color(0.52, 0.54, 0.44, 1)
+Saturation = 1.0
+Contrast = 1.12
+Vignette = 1.25
+RimColor = Color(0.66, 1.0, 0.74, 1)
+RimEnergy = 1.0
+
+[sub_resource type="Resource" id="l7"]
+script = ExtResource("3_look")
+Id = "garrison"
+ShadowTint = Color(0.44, 0.5, 0.58, 1)
+HighlightTint = Color(0.5, 0.52, 0.53, 1)
+Saturation = 0.96
+Contrast = 1.15
+Vignette = 1.2
+RimColor = Color(0.55, 0.8, 1.0, 1)
+RimEnergy = 1.1
+
+[sub_resource type="Resource" id="l8"]
+script = ExtResource("3_look")
+Id = "forge"
+ShadowTint = Color(0.54, 0.47, 0.47, 1)
+HighlightTint = Color(0.58, 0.49, 0.41, 1)
+Saturation = 1.1
+Contrast = 1.15
+Vignette = 1.15
+RimColor = Color(1.0, 0.6, 0.32, 1)
+RimEnergy = 1.2
+
+[sub_resource type="Resource" id="l9"]
+script = ExtResource("3_look")
+Id = "cursed_woods"
+ShadowTint = Color(0.47, 0.52, 0.52, 1)
+HighlightTint = Color(0.5, 0.53, 0.45, 1)
+Saturation = 0.86
+Contrast = 1.12
+Vignette = 1.25
+RimColor = Color(0.72, 0.96, 0.88, 1)
+RimEnergy = 1.1
+
+[sub_resource type="Resource" id="l10"]
+script = ExtResource("3_look")
+Id = "broken_rocks"
+ShadowTint = Color(0.52, 0.48, 0.53, 1)
+HighlightTint = Color(0.55, 0.5, 0.45, 1)
+Saturation = 0.94
+Contrast = 1.15
+Vignette = 1.15
+RimColor = Color(1.0, 0.84, 0.72, 1)
+RimEnergy = 1.0
+
+[sub_resource type="Resource" id="l11"]
+script = ExtResource("3_look")
+Id = "moor"
+ShadowTint = Color(0.49, 0.51, 0.55, 1)
+HighlightTint = Color(0.5, 0.51, 0.51, 1)
+Saturation = 0.78
+Contrast = 1.0
+Vignette = 1.2
+RimColor = Color(0.8, 0.9, 1.0, 1)
+RimEnergy = 1.0
+
 [resource]
 script = ExtResource("1_atm")
 Moods = [SubResource("m0"), SubResource("m1"), SubResource("m2"), SubResource("m3"), SubResource("m4"), SubResource("m5"), SubResource("m6"), SubResource("m7")]
+Looks = [SubResource("l0"), SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11")]

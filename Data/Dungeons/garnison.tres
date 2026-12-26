@@ -10,6 +10,7 @@
 
 [resource]
 script = ExtResource("script")
+Look = "garrison"
 RarePiece = ExtResource("rare")
 Memento = ExtResource("memento")
 Id = "garnison"

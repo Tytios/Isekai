@@ -12,6 +12,7 @@
 
 [resource]
 script = ExtResource("script")
+Look = "den"
 RarePiece = ExtResource("rare")
 Memento = ExtResource("memento")
 Id = "vieux_moulin"

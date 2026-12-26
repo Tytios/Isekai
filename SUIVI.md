@@ -25,6 +25,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Image plus belle** : vrai ciel, contre-jour, reflets, couleurs par lieu, flou en dialogue ; lumière globale en option | 26/12 |
 | ✅ | **Journal de partie** : temps, combats et cartes notés sur ton ordinateur, rien n'est envoyé | 26/12 |
 | ✅ | **Première heure** : sept pas après la formation, chacun amené par quelqu'un, avec une petite récompense | 26/12 |
 | ✅ | **Donjons** : passages de côté au choix (coffre gardé, blessé, braises, fissure) ; chefs à grand coup annoncé en rouge | 26/12 |
