@@ -6,7 +6,7 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| 🔴 | **Débuts à essayer par toi**, puis me donner le journal (Options → Confort de lecture → Ouvrir le dossier du journal) : je règle le rythme dessus | 26/12 |
+| 🔴 | **Débuts à essayer par toi**, puis me donner le journal (Options → Jeu → Ouvrir le dossier du journal) : je règle le rythme dessus | 26/12 |
 | ⏸️ | **Une maison à toi** : gardée pour plus tard, à ta demande | 26/12 |
 
 ## Ce qui t'attend
@@ -19,15 +19,17 @@
 | ⏸️ | **Maison familiale** : lit gratuit de 20 h à 5 h, soupe jusqu’à la moitié des PV, à confirmer | 25/12 |
 | ⏸️ | **Cinématique** : te reconnecter à trismega, refaire les images avec toi, confirmer leur licence | 24/12 |
 | ⏸️ | **Noms à valider** : capitale, zones, villages, habitants, qui vit avec qui, qui vend quoi et qui est maître de quel métier | 25/12 |
+| ⏸️ | **Anglais à relire** : surtout les noms traduits (Old Colas, Big-Belly, Tongs-and-Hammer…) | 26/12 |
 | ⏸️ | **Titre du jeu** : « Isekai » n'est qu'un nom de code | 10/12 |
 
 ## Fait
 
 | | Quoi | Quand |
 |---|---|---|
-| ✅ | **Image plus belle** : vrai ciel, contre-jour, reflets, couleurs par lieu, flou en dialogue ; lumière globale en option | 26/12 |
-| ✅ | **Journal de partie** : temps, combats et cartes notés sur ton ordinateur, rien n'est envoyé | 26/12 |
-| ✅ | **Première heure** : sept pas après la formation, chacun amené par quelqu'un, avec une petite récompense | 26/12 |
+| ✅ | **Anglais** : tout le jeu traduit, la langue se choisit dans les options | 26/12 |
+| ✅ | **Options** : classées en cinq onglets ; upscaling au choix, plus beau réglage posé sur ton PC | 26/12 |
+| ✅ | **Image plus belle** : vrai ciel, contre-jour, reflets, couleurs par lieu, flou en dialogue ; luminosité réglable, lumière globale en option | 26/12 |
+| ✅ | **Première heure et journal** : sept pas après la formation, chacun amené par quelqu'un ; ta partie notée sur ton ordinateur, rien n'est envoyé | 26/12 |
 | ✅ | **Donjons** : passages de côté au choix (coffre gardé, blessé, braises, fissure) ; chefs à grand coup annoncé en rouge | 26/12 |
 | ✅ | **Huit pièces rares** : de la tenue qui change ta façon de jouer, à trouver dans les donjons | 26/12 |
 | ✅ | **Cartes et compétences** : 36 cartes à deux versions, au feu de camp ; arbre de 24 compétences (T) | 26/12 |

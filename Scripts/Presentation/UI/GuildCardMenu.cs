@@ -184,7 +184,7 @@ public partial class CareerChart : Control
             Vector2 at = center + (Way(i) * (reach + 40f));
             foreach ((string text, int size, float drop, Color ink) in new[]
             {
-                (Career.Name(roles[i]).ToUpperInvariant(), 22, 0f, _career.Dominant == roles[i] ? color : color.Lerp(Inks.Text, 0.5f)),
+                (GameTranslation.Say(Career.Name(roles[i]).ToUpperInvariant()), 22, 0f, _career.Dominant == roles[i] ? color : color.Lerp(Inks.Text, 0.5f)),
                 ($"{_career.Share(roles[i]) * 100f:0} %", 19, 23f, _career.LeansTo(roles[i]) ? Inks.Gold : Inks.Faded),
             })
             {

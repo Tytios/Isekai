@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Isekai.Core;
 using Isekai.Simulation.Hex;
 
 namespace Isekai.Presentation.UI;
@@ -398,10 +399,11 @@ public partial class MapSheet : Control
         if (place.Name.Length > 0)
         {
             const int letters = 34;
-            float width = _font.GetStringSize(place.Name, HorizontalAlignment.Left, -1, letters).X;
+            string name = GameTranslation.Say(place.Name);
+            float width = _font.GetStringSize(name, HorizontalAlignment.Left, -1, letters).X;
             Vector2 start = at + new Vector2(-width * 0.5f, (size * 0.7f) + letters);
-            _land.DrawStringOutline(_font, start, place.Name, HorizontalAlignment.Left, -1, letters, 9, Paper);
-            _land.DrawString(_font, start, place.Name, HorizontalAlignment.Left, -1, letters, Ink);
+            _land.DrawStringOutline(_font, start, name, HorizontalAlignment.Left, -1, letters, 9, Paper);
+            _land.DrawString(_font, start, name, HorizontalAlignment.Left, -1, letters, Ink);
         }
     }
 

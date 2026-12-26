@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Godot;
+using Isekai.Core;
 using Isekai.Simulation.Town;
 
 namespace Isekai.Presentation.Town;
@@ -59,6 +60,7 @@ public partial class PaperPress : SubViewport
     private static readonly Color StampInk = new(0.72f, 0.06f, 0.05f, 0.88f);
 
     private readonly Dictionary<PaperText, Texture2D> _printed = new();
+    private string _language = string.Empty;
     private readonly Turnstile _turn = new();
     private IReadOnlyList<Font> _hands = System.Array.Empty<Font>();
     private Control _page = null!;
@@ -93,6 +95,13 @@ public partial class PaperPress : SubViewport
         await _turn.Enter();
         try
         {
+            // Écrits dans l'autre langue, ces papiers ne servent plus.
+            if (_language != TranslationServer.GetLocale())
+            {
+                _language = TranslationServer.GetLocale();
+                _printed.Clear();
+            }
+
             if (_printed.TryGetValue(text, out Texture2D? ready))
             {
                 return ready;
@@ -157,7 +166,7 @@ public partial class PaperPress : SubViewport
         {
             int small = (int)(34 * size);
             Write(font, text.OldReward, small, Margin, reward, 0f, HorizontalAlignment.Left, Ink with { A = 0.7f });
-            float length = font.GetStringSize(text.OldReward, fontSize: small).X;
+            float length = font.GetStringSize(GameTranslation.Say(text.OldReward), fontSize: small).X;
             _page.AddChild(new Line2D { Points = new[] { new Vector2(Margin - 6f, reward + 26f), new Vector2(Margin + (length * 0.5f), reward + 21f), new Vector2(Margin + length + 8f, reward + 25f) }, Width = 4f, DefaultColor = RedInk });
             Write(font, text.Reward, (int)(43 * size), Margin, reward + 34f, 0f, HorizontalAlignment.Left, RedInk);
             reward += 40f;
@@ -251,7 +260,7 @@ public partial class PaperPress : SubViewport
 
     private static float HeightOf(Font font, string text, int size, float width)
     {
-        Vector2 block = font.GetMultilineStringSize(text, HorizontalAlignment.Left, width > 0f ? width : -1f, size);
+        Vector2 block = font.GetMultilineStringSize(GameTranslation.Say(text), HorizontalAlignment.Left, width > 0f ? width : -1f, size);
         int lines = Mathf.Max(1, Mathf.RoundToInt(block.Y / font.GetHeight(size)));
         return block.Y - ((lines - 1) * 6f);
     }

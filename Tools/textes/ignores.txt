@@ -1,0 +1,47 @@
+═══ Godot Engine ═══
+%ContinueButton
+%CreditsButton
+%Notice
+%PlayButton
+%PlayerLabel
+%QuitButton
+%Tagline
+%Title
+%Window
+Barnabé
+CaveatBrush-Regular/CaveatBrush-Regular
+Chunks : +{0} −{1} autour du chunk ({2}, {3}), {4} monstres.
+Exo2/Exo2-Variable
+Head*
+Joy-Con
+Léane
+Léopold
+MarckScript-Regular/MarckScript-Regular
+Maëlle
+Memento?
+Modèle introuvable ou sans maillage : {0}
+Modèle manquant : {0}
+Mélisande
+PatrickHand-Regular/PatrickHand-Regular
+Steam n'est pas là
+Steam n'ouvre pas la liaison
+Ségolène
+Sélène
+Théodora
+Ysé
+Zélie
+aucun appui
+aucune image d'ami
+l'appel n'aboutit pas
+l'hôte ne sait pas qui est entré
+le visiteur raccompagné ne l'apprend pas
+les messages arrivent abîmés
+les messages n'arrivent pas
+personne ne se bat
+porte fermée : le visiteur n'est pas refusé
+stray@
+temps {0}, étape {1}/{2}, tournée {3}, assis {4}, service {5}
+un ami sans nom, ou au lien illisible
+un faux joueur passe pour un vrai
+un message rapide périmé est passé
+{0} avec {1}, table {2}

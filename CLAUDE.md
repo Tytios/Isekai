@@ -32,6 +32,8 @@ anciens « Fait », pour que chaque tableau tienne en une dizaine de lignes.
   adaptés (`Tools/blender/facettes_trismega.py` pour la 3D). Pas de packs d'images ou de modèles des autres :
   le jeu doit paraître original. Si trismega ne convient pas (bâtiments), script Blender maison.
 - **Musique : Kevin MacLeod** (crédit obligatoire). **Bruitages : autre source CC0** (Kenney, OpenGameArt).
+- **Deux langues** : tout nouveau texte affiché s'écrit en français et reçoit son anglais dans `Locale/en.po`
+  (voir README, « Traduction »). Un texte dessiné à la main passe par `GameTranslation.Say`.
 - Toute ressource tierce : licence compatible usage commercial, inscrite dans `CREDITS.md`.
 
 ## Commandes

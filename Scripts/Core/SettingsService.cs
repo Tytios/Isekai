@@ -86,6 +86,19 @@ public sealed class SettingsService : IGameService
     /// <summary>L'arrière-plan devient flou en dialogue et en gros plan.</summary>
     public bool SoftBackdrop { get; private set; } = true;
 
+    /// <summary>Langue des textes. Au premier lancement, d'après l'ordinateur.</summary>
+    public GameLanguage Language { get; private set; }
+
+    /// <summary>Luminosité du monde (gamma) : 1 = telle quelle ; plus haut, les ombres s'éclaircissent.</summary>
+    public float Brightness { get; private set; } = 1f;
+
+    public const float MinBrightness = 0.7f;
+
+    public const float MaxBrightness = 1.6f;
+
+    /// <summary>La luminosité a changé : l'image du monde suit aussitôt, même en pause.</summary>
+    public event System.Action? BrightnessChanged;
+
     /// <summary>Difficulté du monde. À plusieurs, c'est celle de l'hôte.</summary>
     public Difficulty Difficulty { get; private set; } = Difficulty.Normal;
 
@@ -99,13 +112,13 @@ public sealed class SettingsService : IGameService
     {
         Quality = GraphicsProfile.Suggested;
         Smoothing = GraphicsProfile.SmoothingOf(Quality);
-        Upscaling = GraphicsProfile.UpscalingOf(Quality);
+        Language = GameTranslation.Suggested;
         var file = new ConfigFile();
         if (file.Load(FilePath) == Error.Ok)
         {
             Quality = (GraphicsQuality)Mathf.Clamp((int)file.GetValue(Section, "quality", (int)Quality), 0, 2);
             Smoothing = (Smoothing)Mathf.Clamp((int)file.GetValue(Section, "smoothing", (int)GraphicsProfile.SmoothingOf(Quality)), 0, (int)Smoothing.Taa);
-            Upscaling = (Upscaling)Mathf.Clamp((int)file.GetValue(Section, "upscaling", (int)GraphicsProfile.UpscalingOf(Quality)), 0, (int)Upscaling.Fsr2Performance);
+            Upscaling = (Upscaling)Mathf.Clamp((int)file.GetValue(Section, "upscaling", (int)Upscaling.Native), 0, (int)Upscaling.Super);
             FrameLimit = Mathf.Clamp((int)file.GetValue(Section, "frame_limit", 0), 0, 240);
             MasterVolume = Mathf.Clamp((float)file.GetValue(Section, "master_volume", MasterVolume), 0f, 1f);
             MusicVolume = Mathf.Clamp((float)file.GetValue(Section, "music_volume", MusicVolume), 0f, 1f);
@@ -125,6 +138,8 @@ public sealed class SettingsService : IGameService
             Journal = (bool)file.GetValue(Section, "journal", Journal);
             GlobalLight = (bool)file.GetValue(Section, "global_light", GlobalLight);
             SoftBackdrop = (bool)file.GetValue(Section, "soft_backdrop", SoftBackdrop);
+            Language = (GameLanguage)Mathf.Clamp((int)file.GetValue(Section, "language", (int)Language), 0, (int)GameLanguage.English);
+            Brightness = Mathf.Clamp((float)file.GetValue(Section, "brightness", Brightness), MinBrightness, MaxBrightness);
             KeyboardMovement = (bool)file.GetValue(Section, "keyboard_movement", KeyboardMovement);
             InputActions.Layout = (KeyboardLayout)Mathf.Clamp((int)file.GetValue(Section, "keyboard_layout", 0), 0, 2);
             foreach ((string action, _, _) in InputActions.Rebindable)
@@ -136,6 +151,7 @@ public sealed class SettingsService : IGameService
         }
 
         ForceQualityForCaptures();
+        GameTranslation.Apply(Language);
         ApplyGraphics();
         Readability.ApplyTextSize(Game.Instance.GetWindow(), TextSize);
         Readability.ApplyColors(Game.Instance, Colors);
@@ -190,18 +206,27 @@ public sealed class SettingsService : IGameService
 
     public void SetQuality(GraphicsQuality quality)
     {
-        TryQuality(quality);
+        // Seulement la finesse : la définition et l'anticrénelage restent ceux que le joueur a choisis.
+        Quality = quality;
+        ApplyGraphics();
+        QualityChanged?.Invoke();
         Save();
     }
 
-    /// <summary>Applique une finesse, avec le lissage et la définition qui vont avec, sans l'enregistrer (mesures).</summary>
+    /// <summary>Applique une finesse, avec le lissage qui va avec, sans l'enregistrer (mesures).</summary>
     public void TryQuality(GraphicsQuality quality)
     {
         Quality = quality;
         Smoothing = GraphicsProfile.SmoothingOf(quality);
-        Upscaling = GraphicsProfile.UpscalingOf(quality);
         ApplyGraphics();
         QualityChanged?.Invoke();
+    }
+
+    /// <summary>Essaie une définition et un lissage sans les enregistrer (mesures).</summary>
+    public void TryRender(Upscaling upscaling, Smoothing smoothing)
+    {
+        (Upscaling, Smoothing) = (upscaling, smoothing);
+        ApplyGraphics();
     }
 
     public void SetSmoothing(Smoothing smoothing)
@@ -239,17 +264,18 @@ public sealed class SettingsService : IGameService
         {
             Quality = quality;
             Smoothing = GraphicsProfile.SmoothingOf(quality);
-            Upscaling = GraphicsProfile.UpscalingOf(quality);
         }
 
         Smoothing = Forced<Smoothing>("--smoothing=") ?? Smoothing;
         Upscaling = Forced<Upscaling>("--upscaling=") ?? Upscaling;
         foreach (string argument in OS.GetCmdlineUserArgs())
         {
+            Brightness = argument.StartsWith("--brightness=", System.StringComparison.Ordinal) ? Mathf.Clamp(argument["--brightness=".Length..].ToFloat(), MinBrightness, MaxBrightness) : Brightness;
             TextSize = argument.StartsWith("--text=", System.StringComparison.Ordinal) ? argument["--text=".Length..].ToInt() : TextSize;
         }
 
         Colors = Forced<ColorAid>("--colors=") ?? Colors;
+        Language = Forced<GameLanguage>("--language=") ?? Language;
     }
 
     private static T? Forced<T>(string prefix)
@@ -335,6 +361,20 @@ public sealed class SettingsService : IGameService
         Save();
     }
 
+    public void SetLanguage(GameLanguage language)
+    {
+        Language = language;
+        GameTranslation.Apply(language);
+        Save();
+    }
+
+    public void SetBrightness(float brightness)
+    {
+        Brightness = Mathf.Clamp(brightness, MinBrightness, MaxBrightness);
+        BrightnessChanged?.Invoke();
+        Save();
+    }
+
     public void SetJournal(bool on)
     {
         Journal = on;
@@ -384,9 +424,7 @@ public sealed class SettingsService : IGameService
     {
     }
 
-    public void Shutdown()
-    {
-    }
+    public void Shutdown() => GameTranslation.Release();
 
     private void ApplyVolume()
     {
@@ -410,8 +448,18 @@ public sealed class SettingsService : IGameService
         }
     }
 
+    /// <summary>Un essai (réglage imposé, capture, contrôle) ne doit jamais rester dans les réglages du joueur.</summary>
+    private static readonly string[] Trials = { "--probe=", "--screenshot=", "--show=", "--quality=", "--smoothing=", "--upscaling=", "--global-light", "--brightness=", "--text=", "--colors=", "--language=" };
+
+    private static bool IsTrial => System.Array.Exists(OS.GetCmdlineUserArgs(), a => System.Array.Exists(Trials, t => a.StartsWith(t, System.StringComparison.Ordinal)));
+
     private void Save()
     {
+        if (IsTrial)
+        {
+            return;
+        }
+
         var file = new ConfigFile();
         file.SetValue(Section, "master_volume", MasterVolume);
         file.SetValue(Section, "music_volume", MusicVolume);
@@ -434,6 +482,8 @@ public sealed class SettingsService : IGameService
         file.SetValue(Section, "journal", Journal);
         file.SetValue(Section, "global_light", GlobalLight);
         file.SetValue(Section, "soft_backdrop", SoftBackdrop);
+        file.SetValue(Section, "language", (int)Language);
+        file.SetValue(Section, "brightness", Brightness);
         file.SetValue(Section, "keyboard_movement", KeyboardMovement);
         file.SetValue(Section, "difficulty", (int)Difficulty);
         file.SetValue(Section, "keyboard_layout", (int)InputActions.Layout);

@@ -18,6 +18,7 @@
   <ItemGroup>
     <Compile Remove="Source/**" />
     <Compile Remove="Tests/**" />
+    <Compile Remove="Tools/**" />
     <Compile Remove="Libraries/**" />
   </ItemGroup>
 

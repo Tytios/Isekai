@@ -12,6 +12,10 @@ uniform float saturation = 0.92;
 uniform float vignette = 0.42;
 uniform float grain = 0.022;
 uniform float sharpness = 0.22;
+// Réglage du joueur : 1 = tel quel, plus haut = les ombres s'ouvrent (le noir et le blanc ne bougent pas).
+// L'image d'origine ouvre déjà un peu les ombres (OPEN), choisi en images sur les sous-bois, la nuit et les donjons.
+const float OPEN = 1.2;
+uniform float brightness = 1.0;
 
 float luma(vec3 c) {
 	return dot(c, vec3(0.2126, 0.7152, 0.0722));
@@ -34,6 +38,7 @@ void fragment() {
 
 	vec2 from_center = (SCREEN_UV - 0.5) * vec2(1.0, 0.85);
 	color *= 1.0 - vignette * smoothstep(0.18, 0.85, dot(from_center, from_center) * 2.2);
+	color = pow(max(color, 0.0), vec3(1.0 / (brightness * OPEN)));
 	float noise = fract(sin(dot(floor(FRAGCOORD.xy) + fract(TIME) * 97.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
 	color += noise * grain * (1.0 - 0.6 * light);
 	COLOR = vec4(color, 1.0);

@@ -7,26 +7,29 @@ using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.UI;
 
-/// <summary>Pages des options.</summary>
+/// <summary>Onglets des options, dans l'ordre où ils se présentent.</summary>
 public enum OptionsPage
 {
     General,
     Display,
+    Sound,
     Comfort,
     Keys,
 }
 
 /// <summary>
-/// Les options, partagées par le menu principal et le menu de pause : une page générale, une
-/// d'affichage et une de commandes (déplacement au clavier, disposition, touches).
+/// Les options, partagées par le menu principal et le menu de pause : un onglet par sujet, dans une
+/// fenêtre qui garde sa taille. LB et RB (ou Page haut et Page bas) passent d'un onglet à l'autre.
 /// </summary>
 public partial class OptionsPanel : VBoxContainer
 {
     private readonly Dictionary<string, Button> _keyButtons = new();
-    private VBoxContainer _general = null!;
-    private VBoxContainer _display = null!;
-    private VBoxContainer _comfort = null!;
-    private VBoxContainer _keys = null!;
+
+    /// <summary>Hauteur d'un onglet : la fenêtre tient à l'écran même avec les plus grands textes.</summary>
+    private const float PageHeight = 372f;
+
+    private readonly Dictionary<OptionsPage, (Button Tab, Control Page)> _pages = new();
+    private OptionsPage _shown;
     private Button _layout = null!;
     private CheckButton _fast = null!;
     private Label _message = null!;
@@ -37,39 +40,78 @@ public partial class OptionsPanel : VBoxContainer
 
     public override void _Ready()
     {
-        CustomMinimumSize = new Vector2(620, 0);
-        AddChild(_general = BuildGeneral());
-        AddChild(_display = BuildDisplay());
-        AddChild(_comfort = BuildComfort());
-        AddChild(_keys = BuildKeys());
+        CustomMinimumSize = new Vector2(720, 0);
+        AddThemeConstantOverride("separation", 8);
+        AddChild(new MenuBanner("banner_options", "OPTIONS", 76f, 0.5f));
+        var tabs = new HBoxContainer();
+        tabs.AddThemeConstantOverride("separation", 6);
+        AddChild(tabs);
+        var frame = new MarginContainer { CustomMinimumSize = new Vector2(0, PageHeight) };
+        AddChild(frame);
+        AddPage(OptionsPage.General, "JEU", BuildGeneral());
+        AddPage(OptionsPage.Display, "IMAGE", BuildDisplay());
+        AddPage(OptionsPage.Sound, "SON", BuildSound());
+        AddPage(OptionsPage.Comfort, "LECTURE", BuildComfort());
+        AddPage(OptionsPage.Keys, "COMMANDES", BuildKeys());
+        AddButton(this, "RETOUR", Back);
         ShowPage(OptionsPage.General);
         InputActions.Changed += RefreshKeys;
         RefreshKeys();
+
+        void AddPage(OptionsPage page, string name, Control content)
+        {
+            Button tab = AddButton(tabs, name, () =>
+            {
+                Game.Instance.Audio.PlayUi(UiSound.Click);
+                ShowPage(page);
+            });
+            tab.ToggleMode = true;
+            tab.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            _pages[page] = (tab, content);
+            frame.AddChild(content);
+        }
     }
 
     public override void _ExitTree() => InputActions.Changed -= RefreshKeys;
 
     public void ShowPage(OptionsPage page)
     {
-        _general.Visible = page == OptionsPage.General;
-        _display.Visible = page == OptionsPage.Display;
-        _comfort.Visible = page == OptionsPage.Comfort;
-        _keys.Visible = page == OptionsPage.Keys;
+        _shown = page;
+        foreach ((OptionsPage other, (Button tab, Control content)) in _pages)
+        {
+            tab.SetPressedNoSignal(other == page);
+            content.Visible = other == page;
+        }
+
         StopCapture();
     }
 
-    /// <summary>Retour d'une page (Échap) : des commandes aux options, puis hors des options.</summary>
+    /// <summary>Hors des options (Échap, RETOUR).</summary>
     public void Back()
     {
         Game.Instance.Audio.PlayUi(UiSound.Cancel);
-        if (!_general.Visible)
+        StopCapture();
+        Closed?.Invoke();
+    }
+
+    /// <summary>D'un onglet à l'autre sans la souris ; le choix se place sur le nouvel onglet.</summary>
+    public override void _UnhandledInput(InputEvent inputEvent)
+    {
+        int step = inputEvent switch
         {
-            ShowPage(OptionsPage.General);
-        }
-        else
+            InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.LeftShoulder } or InputEventKey { Pressed: true, Keycode: Key.Pageup } => -1,
+            InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.RightShoulder } or InputEventKey { Pressed: true, Keycode: Key.Pagedown } => 1,
+            _ => 0,
+        };
+        if (step == 0 || !IsVisibleInTree())
         {
-            Closed?.Invoke();
+            return;
         }
+
+        Game.Instance.Audio.PlayUi(UiSound.Click);
+        ShowPage((OptionsPage)Mathf.PosMod((int)_shown + step, _pages.Count));
+        _pages[_shown].Tab.GrabFocus();
+        GetViewport().SetInputAsHandled();
     }
 
     /// <summary>En attente d'une touche : on la prend avant tout le monde, même si elle sert ailleurs.</summary>
@@ -100,49 +142,61 @@ public partial class OptionsPanel : VBoxContainer
 
     private VBoxContainer BuildGeneral()
     {
-        VBoxContainer box = Page("OPTIONS");
+        VBoxContainer box = Page();
         SettingsService settings = Game.Instance.Settings;
-        box.AddChild(new SectionTitle("SON"));
-        AddVolume(box, "GÉNÉRAL", settings.MasterVolume, settings.SetMasterVolume, () => Game.Instance.Audio.PlayUi(UiSound.Select));
-        AddVolume(box, "MUSIQUE", settings.MusicVolume, settings.SetMusicVolume, () => { });
-        AddVolume(box, "BRUITAGES", settings.EffectsVolume, settings.SetEffectsVolume, () => Game.Instance.Audio.Play(Sfx.Hit));
-        AddVolume(box, "INTERFACE", settings.InterfaceVolume, settings.SetInterfaceVolume, () => Game.Instance.Audio.PlayUi(UiSound.Select));
-
+        Button language = null!;
+        language = AddButton(box, LanguageText(settings.Language), () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            settings.SetLanguage(settings.Language == GameLanguage.French ? GameLanguage.English : GameLanguage.French);
+            language.Text = LanguageText(settings.Language);
+        });
+        // Écrit dans les deux langues : c'est celui qui ne lit pas l'autre qui le cherche.
+        language.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
         box.AddChild(new SectionTitle("COMBAT"));
         Button difficulty = null!;
-        difficulty = AddButton(box, DifficultyText(settings.Difficulty), () =>
+        HBoxContainer fight = Pair(box);
+        difficulty = AddButton(fight, DifficultyText(settings.Difficulty), () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
             settings.SetDifficulty((Difficulty)(((int)settings.Difficulty + 1) % 3));
             difficulty.Text = DifficultyText(settings.Difficulty);
         });
         difficulty.TooltipText = "Force des coups des monstres, score à battre dans les ruines, niveau des alphas qui les gardent. Se change à tout moment.";
-        _fast = AddSwitch(box, "COMBAT RAPIDE", settings.FastCombat, settings.SetFastCombat);
-        AddSwitch(box, "PARADE : FENÊTRES LARGES", settings.WideReactionWindows, settings.SetWideReactionWindows);
-        AddSwitch(box, "PARADE AUTOMATIQUE (JAMAIS PARFAITE)", settings.AutoReactions, settings.SetAutoReactions);
-        box.AddChild(new SectionTitle("AUTRES RÉGLAGES"));
-        AddButton(box, "AFFICHAGE", () =>
+        _fast = AddSwitch(fight, "COMBAT RAPIDE", settings.FastCombat, settings.SetFastCombat);
+        HBoxContainer parry = Pair(box);
+        AddSwitch(parry, "PARADE FACILE", settings.WideReactionWindows, settings.SetWideReactionWindows)
+            .TooltipText = "Plus de temps pour parer.";
+        AddSwitch(parry, "PARADE AUTOMATIQUE", settings.AutoReactions, settings.SetAutoReactions)
+            .TooltipText = "Le héros pare tout seul, mais jamais parfaitement.";
+        AddSwitch(box, "RALENTI AU COUP FATAL", settings.Finishers, settings.SetFinishers);
+        box.AddChild(new SectionTitle("JOURNAL DE PARTIE"));
+        AddSwitch(box, "NOTER MA PARTIE", settings.Journal, settings.SetJournal)
+            .TooltipText = "Le jeu note le temps de chaque étape, tes combats et tes cartes, dans un fichier de cet ordinateur. Rien n'est envoyé.";
+        AddButton(box, "OUVRIR LE DOSSIER DU JOURNAL", () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
-            ShowPage(OptionsPage.Display);
+            string folder = World.WorldController.JournalFolder;
+            System.IO.Directory.CreateDirectory(folder);
+            OS.ShellOpen(folder);
         });
-        AddButton(box, "CONFORT DE LECTURE", () =>
-        {
-            Game.Instance.Audio.PlayUi(UiSound.Click);
-            ShowPage(OptionsPage.Comfort);
-        });
-        AddButton(box, "COMMANDES", () =>
-        {
-            Game.Instance.Audio.PlayUi(UiSound.Click);
-            ShowPage(OptionsPage.Keys);
-        });
-        AddButton(box, "RETOUR", Back);
+        return box;
+    }
+
+    private VBoxContainer BuildSound()
+    {
+        VBoxContainer box = Page();
+        SettingsService settings = Game.Instance.Settings;
+        AddVolume(box, "GÉNÉRAL", settings.MasterVolume, settings.SetMasterVolume, () => Game.Instance.Audio.PlayUi(UiSound.Select));
+        AddVolume(box, "MUSIQUE", settings.MusicVolume, settings.SetMusicVolume, () => { });
+        AddVolume(box, "BRUITAGES", settings.EffectsVolume, settings.SetEffectsVolume, () => Game.Instance.Audio.Play(Sfx.Hit));
+        AddVolume(box, "INTERFACE", settings.InterfaceVolume, settings.SetInterfaceVolume, () => Game.Instance.Audio.PlayUi(UiSound.Select));
         return box;
     }
 
     private VBoxContainer BuildDisplay()
     {
-        VBoxContainer box = Page("AFFICHAGE");
+        VBoxContainer box = Page();
         SettingsService settings = Game.Instance.Settings;
         CheckButton fullscreen = AddSwitch(box, "PLEIN ÉCRAN", settings.Fullscreen, settings.SetFullscreen);
         void Follow(bool on) => fullscreen.SetPressedNoSignal(on);
@@ -160,8 +214,8 @@ public partial class OptionsPanel : VBoxContainer
             });
         }
 
-        AddSwitch(box, "RALENTI SUR LE COUP FATAL", settings.Finishers, settings.SetFinishers);
-        box.AddChild(new SectionTitle("IMAGE"));
+        AddVolume(box, "LUMINOSITÉ", settings.Brightness, settings.SetBrightness, () => { }, SettingsService.MinBrightness, SettingsService.MaxBrightness)
+            .TooltipText = "Éclaircit ou assombrit le monde, surtout les ombres ; les textes et les fenêtres ne changent pas. 100 % : l'image d'origine.";
         Button quality = null!, smoothing = null!, upscaling = null!;
         void Show()
         {
@@ -178,25 +232,26 @@ public partial class OptionsPanel : VBoxContainer
             settings.SetQuality((GraphicsQuality)(((int)settings.Quality + 2) % 3));
             Show();
         });
-        quality.TooltipText = "Ombres, brume et lumière. Choisit aussi la définition et l'anticrénelage conseillés, que tu peux changer ensuite.";
+        quality.TooltipText = "Ombres, brume et lumière. Ne touche pas à tes autres réglages.";
         upscaling = AddButton(box, string.Empty, () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
-            settings.SetUpscaling((Upscaling)(((int)settings.Upscaling + 1) % 5));
+            settings.SetUpscaling((Upscaling)(((int)settings.Upscaling + 1) % 4));
             Show();
         });
-        upscaling.TooltipText = "FSR calcule une image plus petite puis l'agrandit. FSR 2 la reconstruit à partir des précédentes : plus net, un peu plus lourd. Marche sur toutes les cartes graphiques.";
+        upscaling.TooltipText = "FSR 2 calcule une image plus petite puis la reconstruit à partir des précédentes : pour une carte graphique qui peine. Supérieure fait l'inverse : une image plus grande, puis réduite. C'est la plus belle, et la plus lourde.";
         smoothing = AddButton(box, string.Empty, () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
             settings.SetSmoothing((Smoothing)(((int)settings.Smoothing + 1) % 5));
             Show();
         });
-        smoothing.TooltipText = "Adoucit les bords en escalier. MSAA est le plus net ; FXAA le plus léger ; TAA le plus lisse, avec un léger flou en mouvement.";
+        smoothing.TooltipText = "Adoucit les bords en escalier. MSAA est le plus net ; FXAA le plus léger ; TAA le plus lisse, mais plus flou.";
         Show();
-        AddSwitch(box, "LUMIÈRE GLOBALE (GOURMANDE)", settings.GlobalLight, settings.SetGlobalLight)
+        HBoxContainer second = Pair(box);
+        AddSwitch(second, "LUMIÈRE GLOBALE", settings.GlobalLight, settings.SetGlobalLight)
             .TooltipText = "La lumière rebondit sur le décor et en prend la couleur. Pour une carte graphique solide : à couper si le jeu ralentit.";
-        AddSwitch(box, "FLOU D'ARRIÈRE-PLAN", settings.SoftBackdrop, settings.SetSoftBackdrop)
+        AddSwitch(second, "FLOU D'ARRIÈRE-PLAN", settings.SoftBackdrop, settings.SetSoftBackdrop)
             .TooltipText = "Quand tu parles à quelqu'un, et sur les grands coups. Éteint en finesse légère.";
         Button limit = null!;
         limit = AddButton(box, LimitText(settings.FrameLimit), () =>
@@ -205,19 +260,13 @@ public partial class OptionsPanel : VBoxContainer
             settings.SetFrameLimit(settings.FrameLimit switch { 0 => 60, 60 => 30, _ => 0 });
             limit.Text = LimitText(settings.FrameLimit);
         });
-        box.AddChild(new Label
-        {
-            ThemeTypeVariation = "MutedLabel",
-            AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            Text = "Si le jeu rame : finesse légère, ou FSR. Limiter les images par seconde fait moins chauffer un ordinateur portable.",
-        });
-        AddButton(box, "RETOUR", Back);
+        limit.TooltipText = "Si le jeu rame : finesse légère, ou FSR 2. Limiter les images par seconde fait moins chauffer un ordinateur portable.";
         return box;
     }
 
     private VBoxContainer BuildComfort()
     {
-        VBoxContainer box = Page("CONFORT DE LECTURE");
+        VBoxContainer box = Page();
         SettingsService settings = Game.Instance.Settings;
         Button size = null!, colors = null!;
         string Size() => $"TAILLE DES TEXTES  ·  {(settings.TextSize == 100 ? "NORMALE" : $"{settings.TextSize} %")}";
@@ -248,19 +297,10 @@ public partial class OptionsPanel : VBoxContainer
         }
 
         box.AddChild(samples);
-        box.AddChild(new SectionTitle("JOURNAL DE PARTIE"));
-        AddSwitch(box, "NOTER MA PARTIE", settings.Journal, settings.SetJournal)
-            .TooltipText = "Le jeu note le temps de chaque étape, tes combats et tes cartes, dans un fichier de cet ordinateur. Rien n'est envoyé.";
-        AddButton(box, "OUVRIR LE DOSSIER DU JOURNAL", () =>
-        {
-            Game.Instance.Audio.PlayUi(UiSound.Click);
-            string folder = World.WorldController.JournalFolder;
-            System.IO.Directory.CreateDirectory(folder);
-            OS.ShellOpen(folder);
-        });
-        AddButton(box, "RETOUR", Back);
         return box;
     }
+
+    private static string LanguageText(GameLanguage language) => "LANGUE / LANGUAGE  ·  " + (language == GameLanguage.English ? "ENGLISH" : "FRANÇAIS");
 
     private static string ColorsText(ColorAid aid) => "COULEURS  ·  " + aid switch
     {
@@ -279,10 +319,9 @@ public partial class OptionsPanel : VBoxContainer
 
     private static string UpscalingText(Upscaling upscaling) => "DÉFINITION  ·  " + upscaling switch
     {
-        Upscaling.Fsr1 => "FSR 1",
         Upscaling.Fsr2Quality => "FSR 2, QUALITÉ",
-        Upscaling.Fsr2Balanced => "FSR 2, ÉQUILIBRÉ",
         Upscaling.Fsr2Performance => "FSR 2, PERFORMANCE",
+        Upscaling.Super => "SUPÉRIEURE ×1,5",
         _ => "ENTIÈRE",
     };
 
@@ -306,7 +345,7 @@ public partial class OptionsPanel : VBoxContainer
 
     private VBoxContainer BuildKeys()
     {
-        VBoxContainer box = Page("COMMANDES");
+        VBoxContainer box = Page();
         SettingsService settings = Game.Instance.Settings;
         AddSwitch(box, "DÉPLACEMENT AU CLAVIER", settings.KeyboardMovement, settings.SetKeyboardMovement)
             .TooltipText = "Désactivé : le héros se déplace à la souris seulement, et ces touches bougent la caméra.";
@@ -331,21 +370,17 @@ public partial class OptionsPanel : VBoxContainer
 
         // La liste s'allonge avec le jeu : elle défile, et la fenêtre garde sa taille.
         grid.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 470), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 196), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
         scroll.AddChild(grid);
         box.AddChild(scroll);
         _message = new Label { ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(0, 18) };
         box.AddChild(_message);
-        var bottom = new HBoxContainer();
-        bottom.AddThemeConstantOverride("separation", 10);
-        box.AddChild(bottom);
-        AddButton(bottom, "RÉTABLIR LES TOUCHES", () =>
+        AddButton(box, "RÉTABLIR LES TOUCHES", () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
             settings.ResetKeys();
             _message.Text = "Touches d'origine rétablies.";
-        }).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        AddButton(bottom, "RETOUR", Back).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        });
         return box;
     }
 
@@ -382,22 +417,31 @@ public partial class OptionsPanel : VBoxContainer
         _fast.Text = $"COMBAT RAPIDE  ({InputActions.KeyOf(InputActions.CombatSpeed)})";
     }
 
-    private static VBoxContainer Page(string title)
+    private static VBoxContainer Page()
     {
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 6);
-        box.AddChild(new MenuBanner("banner_options", title, 76f, 0.5f));
         return box;
     }
 
-    /// <summary>Curseur de volume sur une ligne, avec un son d'essai au lâcher.</summary>
-    private static void AddVolume(VBoxContainer box, string name, float value, Action<float> set, Action sample)
+    /// <summary>Deux interrupteurs côte à côte : la page tient à l'écran, même en grands textes.</summary>
+    private static HBoxContainer Pair(VBoxContainer box)
+    {
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 10);
+        row.ChildEnteredTree += child => ((Control)child).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        box.AddChild(row);
+        return row;
+    }
+
+    /// <summary>Curseur en pour cent sur une ligne (volume, luminosité), avec un son d'essai au lâcher.</summary>
+    private static HSlider AddVolume(VBoxContainer box, string name, float value, Action<float> set, Action sample, float min = 0f, float max = 1f)
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 14);
         var label = new Label { ThemeTypeVariation = "NoticeLabel", CustomMinimumSize = new Vector2(210, 0) };
         void Show(double v) => label.Text = $"{name}  ·  {Math.Round(v * 100)} %";
-        var slider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = value, CustomMinimumSize = new Vector2(240, 24), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        var slider = new HSlider { MinValue = min, MaxValue = max, Step = 0.05, Value = value, CustomMinimumSize = new Vector2(240, 24), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
         Show(value);
         slider.ValueChanged += v =>
         {
@@ -408,6 +452,7 @@ public partial class OptionsPanel : VBoxContainer
         row.AddChild(label);
         row.AddChild(slider);
         box.AddChild(row);
+        return slider;
     }
 
     private static CheckButton AddSwitch(Container parent, string text, bool on, Action<bool> changed)

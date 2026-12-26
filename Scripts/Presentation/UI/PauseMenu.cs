@@ -16,6 +16,8 @@ namespace Isekai.Presentation.UI;
 /// </remarks>
 public partial class PauseMenu : CanvasLayer
 {
+    private ColorRect _dim = null!;
+    private Tween? _clearing;
     private Control _main = null!;
     private OptionsPanel _options = null!;
     private FriendsPanel _friends = null!;
@@ -38,9 +40,10 @@ public partial class PauseMenu : CanvasLayer
         Visible = false;
         ProcessMode = ProcessModeEnum.Always;
 
-        var dim = new ColorRect { Color = new Color(0.02f, 0.03f, 0.08f, 0.75f) };
-        dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        AddChild(dim);
+        _dim = new ColorRect { Color = new Color(0.02f, 0.03f, 0.08f, 0.75f) };
+        _dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        AddChild(_dim);
+        Game.Instance.Settings.BrightnessChanged += ShowWorld;
 
         var center = new CenterContainer();
         center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -145,11 +148,21 @@ public partial class PauseMenu : CanvasLayer
 
     public override void _ExitTree()
     {
+        Game.Instance.Settings.BrightnessChanged -= ShowWorld;
         // Ne jamais laisser le jeu en pause derrière soi (changement de scène depuis le menu).
         if (Visible && IsInsideTree())
         {
             GetTree().Paused = false;
         }
+    }
+
+    /// <summary>On règle la luminosité : le voile s'efface un moment, pour juger sur le monde lui-même.</summary>
+    private void ShowWorld()
+    {
+        _clearing?.Kill();
+        _dim.Modulate = Colors.Transparent;
+        _clearing = CreateTween();
+        _clearing.TweenProperty(_dim, "modulate", Colors.White, 0.6).SetDelay(3.0);
     }
 
     private void ShowPage(Control page)

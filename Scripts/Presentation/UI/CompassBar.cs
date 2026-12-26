@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Isekai.Core;
 using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.UI;
@@ -153,6 +154,7 @@ public partial class CompassBar : Control
 
     private void Write(string text, Vector2 at, int size, Color color)
     {
+        text = GameTranslation.Say(text);
         Font font = GetThemeDefaultFont();
         at.X -= font.GetStringSize(text, HorizontalAlignment.Left, -1f, size).X / 2f;
         DrawStringOutline(font, at, text, HorizontalAlignment.Left, -1f, size, 5, Inks.Outline with { A = color.A });

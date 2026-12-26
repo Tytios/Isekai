@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.UI;
 using Isekai.Simulation.Hex;
@@ -69,6 +70,7 @@ public partial class WorldController
     private void Carve(Node3D post, string text, float height, int size, float width)
     {
         const float pixel = 0.0009f;
+        text = GameTranslation.Say(text);
         float wide = (MapFont ?? ThemeDB.FallbackFont).GetStringSize(text, fontSize: size).X * pixel;
         post.AddChild(new Label3D
         {

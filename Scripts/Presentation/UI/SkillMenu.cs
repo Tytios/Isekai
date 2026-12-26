@@ -386,6 +386,7 @@ public partial class SkillSky : Control
 
     private void Write(string text, Vector2 at, int size, Color ink)
     {
+        text = GameTranslation.Say(text);
         Font font = GetThemeDefaultFont();
         Vector2 room = font.GetStringSize(text, fontSize: size);
         DrawStringOutline(font, at - new Vector2(room.X / 2f, 0f), text, fontSize: size, size: 6, modulate: Inks.Outline);

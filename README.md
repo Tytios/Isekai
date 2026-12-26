@@ -93,6 +93,9 @@ Ou à la main :
 | `--hamlet` | Développement : démarre dans le hameau (`--hamlet=x,z,lacet` : à cet endroit) |
 | `--stalk=mist_stag,12,back` | Développement : pose ce monstre à 12 m devant le héros, de dos (`back`) ou de face (`front`) |
 | `--quality=light` `--upscaling=fsr2quality` `--smoothing=taa` | Développement : finesse, définition et anticrénelage, sans rien enregistrer |
+| `--brightness=1.3` | Développement : luminosité du monde, sans rien enregistrer |
+| `--language=english` | Développement : langue du jeu (`french`, `english`), sans rien enregistrer |
+| `--missing-texts=oublis.txt` | Développement (en anglais) : écrit en quittant les textes affichés sans traduction |
 | `--water=70` / `--global-light` | Développement : au bord de l'eau, vue tournée d'autant ; allume la lumière globale |
 | `--show=quality` / `--show=slow` | Développement (avec `--disable-vsync`) : mesure les finesses, ou ce que coûte chaque sorte d'objet |
 | `--show=stash` | Développement (avec `--house=family --give-loot`) : le coffre de la maison |
@@ -147,6 +150,12 @@ ou marche, B annule, Y valide le tour, LT + croix commande les alliés. Dans une
 
 Plein écran : dans les options seulement (aucune touche, pour ne pas basculer par mégarde). Lancé depuis
 l'éditeur, le jeu est enfermé dans l'onglet « Jeu » : il faut y décocher l'intégration de la fenêtre.
+
+## Traduction
+
+Les textes s'écrivent en français dans le code et les données ; l'anglais est dans `Locale/en.po`.
+`dotnet run --project Tools/textes` liste ceux qui n'ont pas encore d'anglais (contrôlé par `Tools\verifier.bat`) ;
+avec `-- ajouter`, il les met à la fin de la table, à compléter. Un texte technique va dans `Tools/textes/ignores.txt`.
 
 ## Structure
 

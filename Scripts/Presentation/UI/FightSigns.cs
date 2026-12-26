@@ -144,6 +144,7 @@ public partial class FightSigns : Control
     private void DrawCaption(string text, Color color)
     {
         const int Size = 19;
+        text = GameTranslation.Say(text);
         Font font = GetThemeDefaultFont();
         float width = font.GetStringSize(text, HorizontalAlignment.Left, -1f, Size).X;
         // Au-dessus : en dessous, le cercle de la touche à maintenir le recouvrirait.

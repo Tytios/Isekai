@@ -149,6 +149,16 @@ Embellir sans ajouter un polygone ni refaire une texture : dans un style à face
   Jamais en marchant ni pendant qu'on lit les cases. Se coupe dans les options.
 - **Lumière globale (SDFGI), en option, éteinte par défaut** : la lumière rebondit sur le décor. Dehors seulement : sous un toit ou sous
   terre, elle noircissait les personnages.
+- **Luminosité au choix** (gamma, 70 à 160 %) : ouvre surtout les ombres, sur le monde seulement ; l'interface ne bouge pas. En pause, le
+  voile du menu s'efface pendant qu'on règle.
+- **Définition au choix, jamais imposée** : entière par défaut ; FSR 2 (deux niveaux) pour une carte qui peine ; supérieure (×1,5, puis
+  réduite) pour les bords les plus propres. Avec MSAA ×4, c'est le plus beau réglage. MSAA ×8 n'apportait rien de visible, TAA floute.
+  À 2K sur une RX 9070 XT, village : entière 226 images par seconde, FSR 2 267, supérieure 135, tout au maximum 112.
+  Ni DLSS, ni FSR 3 ou 4, ni génération d'images dans le moteur.
+- **Options en onglets** : jeu, image, son, lecture, commandes ; LB et RB, ou Page haut et Page bas, passent de l'un à l'autre.
+- **Langues** : français et anglais, au choix dans les options ; la première fois, celle de l'ordinateur. Le jeu s'écrit en français, la
+  traduction se fait à l'affichage (`Phrasebook`, table `Locale/en.po`) : textes, affiches et cartes changent aussitôt. Les noms propres
+  restent, sauf ceux qui veulent dire quelque chose. Le texte ne dit jamais le genre du héros, dans les deux langues.
 - **Pas de ray tracing** : Godot 4.7 n'en donne que les briques, il faudrait écrire tout l'éclairage, pour un gain faible sur des surfaces
   mates. À revoir si Godot le propose un jour tout fait.
 - Chaque effet suit la finesse choisie. Mesure : `--show=quality`.

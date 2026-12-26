@@ -126,10 +126,26 @@ public partial class WorldController
         await ToSignal(GetTree().CreateTimer(5.0), SceneTreeTimer.SignalName.Timeout);
         Rid window = GetViewport().GetViewportRid();
         RenderingServer.ViewportSetMeasureRenderTime(window, true);
+        if (OS.GetCmdlineUserArgs().Contains("--show=scaling"))
+        {
+            foreach ((Upscaling upscaling, Smoothing smoothing) in System.Enum.GetValues<Upscaling>().Select(u => (u, Smoothing.Msaa)).Concat(new[] { (Upscaling.Native, Smoothing.None), (Upscaling.Super, Smoothing.Smaa) }))
+            {
+                Game.Instance.Settings.TryRender(upscaling, smoothing);
+                await Measure($"Définition {upscaling}, {smoothing}");
+            }
+
+            return;
+        }
+
         foreach ((GraphicsQuality quality, bool global) in System.Enum.GetValues<GraphicsQuality>().Select(q => (q, false)).Append((GraphicsQuality.Fine, true)))
         {
             Game.Instance.Settings.TryQuality(quality);
             Game.Instance.Settings.TryGlobalLight(global);
+            await Measure($"Finesse {quality}{(global ? " et lumière globale" : string.Empty)}");
+        }
+
+        async Task Measure(string what)
+        {
             await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
             int frames = Engine.GetFramesDrawn();
             ulong start = Time.GetTicksUsec();
@@ -145,7 +161,7 @@ public partial class WorldController
             }
 
             double seconds = (Time.GetTicksUsec() - start) / 1_000_000.0;
-            Log.Info(LogCategory, $"Finesse {quality}{(global ? " et lumière globale" : string.Empty)} : {(Engine.GetFramesDrawn() - frames) / seconds:0} images par seconde (jeu {process / seen:0.0} ms, préparation {draw / seen:0.0} ms, carte graphique {card / seen:0.0} ms, {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)} tracés, {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)} nœuds).");
+            Log.Info(LogCategory, $"{what} : {(Engine.GetFramesDrawn() - frames) / seconds:0} images par seconde (jeu {process / seen:0.0} ms, préparation {draw / seen:0.0} ms, carte graphique {card / seen:0.0} ms, {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame)} tracés, {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)} nœuds).");
         }
     }
 
@@ -277,7 +293,7 @@ public partial class WorldController
             return;
         }
 
-        if (scene == "quality")
+        if (scene is "quality" or "scaling")
         {
             await MeasureQualities();
             return;

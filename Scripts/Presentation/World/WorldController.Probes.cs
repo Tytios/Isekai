@@ -340,9 +340,16 @@ public partial class WorldController
         tavern.Crowd.Clear();
         tavern.Crowd.Enter(HallTime, 12);
         Probe(tavern.Crowd.Locals > tavern.Crowd.Count / 2, $"à midi, peu de gens du pays ({tavern.Crowd.Locals} sur {tavern.Crowd.Count})");
-        tavern.Crowd.Clear();
-        tavern.Crowd.Enter(HallTime, 21);
-        Probe(tavern.Crowd.Count - tavern.Crowd.Locals >= 8, $"le soir, peu d'aventuriers ({tavern.Crowd.Count - tavern.Crowd.Locals})");
+        // Une soirée peut être creuse : on en compte trois.
+        int regulars = 0;
+        for (int evening = 0; evening < 3; evening++)
+        {
+            tavern.Crowd.Clear();
+            tavern.Crowd.Enter(HallTime, 21);
+            regulars += tavern.Crowd.Count - tavern.Crowd.Locals;
+        }
+
+        Probe(regulars >= 24, $"le soir, peu d'aventuriers ({regulars} en trois soirées)");
         Probe(tavern.Rack is { Count: > 0 }, "personne n'a déposé son arme au râtelier");
 
         foreach (TalkMove move in new[] { TalkMove.Drink, TalkMove.Eat, TalkMove.Pour, TalkMove.Sip, TalkMove.Polish })
@@ -440,8 +447,10 @@ public partial class WorldController
         Probe(view.Papers.Count == before - 1, "personne d'autre ne prend de quête");
         Probe(CaptureSave().World.Villages[Village!.Id].Board?.Papers.Count(p => p is not null) == view.Papers.Count, "le tableau n'est pas sauvegardé");
         await ToSignal(GetTree().CreateTimer(3.4), SceneTreeTimer.SignalName.Timeout);
-        Probe(view.Scraps == 2, "les bouts déchirés ne restent pas sous leur punaise");
-        Probe(_fates.Away.Count == 1 && CaptureSave().Guild.Fates?.Away.Count == 1, "le groupe qui a pris un papier n'est pas parti");
+        // Le hall vit pendant l'attente : un client peut aussi se servir. Un bout déchiré par papier parti, ni plus ni moins.
+        int gone = ranks.Count - view.Papers.Count;
+        Probe(gone >= 2 && view.Scraps == gone, "les bouts déchirés ne restent pas sous leur punaise");
+        Probe(_fates.Away.Count == gone - 1 && CaptureSave().Guild.Fates?.Away.Count == gone - 1, "le groupe qui a pris un papier n'est pas parti");
         Probe(!view.IsBusy, "la main reste occupée après avoir arraché un papier");
         view.Close();
         Probe(!MenuOpen && _heroView.Visible, "on ne revient pas du tableau");
@@ -908,6 +917,14 @@ public partial class WorldController
             member.View.SnapTo(Grid.OnGround(Grid.CellToWorld(party.Cell) + member.Offset));
         }
 
+        // Le monde vit : un autre combat ouvert à côté répondrait à la place de celui-ci.
+        foreach (PendingFight other in _pendingFights)
+        {
+            other.Party.Busy = false;
+            other.Pack.ForEach(m => m.Busy = false);
+        }
+
+        _pendingFights.Clear();
         PreparePartyHunt(party, foe, PackOf(foe));
         PendingFight fight = _pendingFights[^1];
         Vector3 away = (Grid.CellToWorld(party.Cell) - Grid.CellToWorld(foe.Cell)) with { Y = 0f };
@@ -1262,6 +1279,7 @@ public partial class WorldController
             ("pause", _pauseMenu.Open, _pauseMenu),
             ("options", () => _pauseMenu.OpenOptions(), _pauseMenu),
             ("amis", _pauseMenu.OpenFriends, _pauseMenu),
+            ("sons", () => _pauseMenu.OpenOptions(OptionsPage.Sound), _pauseMenu),
             ("affichage", () => _pauseMenu.OpenOptions(OptionsPage.Display), _pauseMenu),
             ("confort", () => _pauseMenu.OpenOptions(OptionsPage.Comfort), _pauseMenu),
             ("commandes", () => _pauseMenu.OpenOptions(OptionsPage.Keys), _pauseMenu),

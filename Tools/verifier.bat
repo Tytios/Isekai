@@ -16,6 +16,7 @@ dotnet build Isekai.sln -nologo -v q || goto :erreur
 
 echo === 3/5 Tests ===
 dotnet test Tests\Isekai.Simulation.Tests\Isekai.Simulation.Tests.csproj -nologo -v q || goto :erreur
+dotnet run --project Tools\textes || goto :erreur
 
 echo === 4/5 Lancement court (exploration, puis debut de partie complet, sans fenetre) ===
 "%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" --quit-after 1500 -- --start=Exploration || goto :erreur

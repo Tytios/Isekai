@@ -293,13 +293,21 @@ public partial class Atmosphere : Node3D
         var screen = new ColorRect { Material = _grade, MouseFilter = Control.MouseFilterEnum.Ignore };
         screen.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         layer.AddChild(screen);
+        ApplyBrightness();
+        Game.Instance.Settings.BrightnessChanged += ApplyBrightness;
 
         _heroLight = new OmniLight3D { Name = "HeroLantern", LightColor = _data.LampColor, OmniRange = 9f, OmniAttenuation = 1.4f, ShadowEnabled = false, LightVolumetricFogEnergy = 0.4f };
         AddChild(_heroLight);
         BuildFireflies();
     }
 
-    public override void _ExitTree() => Game.Instance.Settings.QualityChanged -= ApplyQuality;
+    public override void _ExitTree()
+    {
+        Game.Instance.Settings.QualityChanged -= ApplyQuality;
+        Game.Instance.Settings.BrightnessChanged -= ApplyBrightness;
+    }
+
+    private void ApplyBrightness() => _grade.SetShaderParameter("brightness", Game.Instance.Settings.Brightness);
 
     private void ApplyQuality()
     {

@@ -24,14 +24,15 @@ public enum Smoothing
     Taa,
 }
 
-/// <summary>Définition de l'image calculée : entière, ou plus petite puis agrandie.</summary>
+/// <summary>Définition de l'image calculée : entière, plus petite puis agrandie, ou plus grande puis réduite.</summary>
 public enum Upscaling
 {
     Native,
-    Fsr1,
     Fsr2Quality,
-    Fsr2Balanced,
     Fsr2Performance,
+
+    /// <summary>Une fois et demie l'écran, puis réduite : les bords les plus nets, pour une carte solide.</summary>
+    Super,
 }
 
 /// <summary>
@@ -55,13 +56,6 @@ public static class GraphicsProfile
         _ => Smoothing.Msaa,
     };
 
-    /// <summary>Définition que chaque finesse propose.</summary>
-    public static Upscaling UpscalingOf(GraphicsQuality quality) => quality switch
-    {
-        GraphicsQuality.Light => Upscaling.Fsr1,
-        _ => Upscaling.Native,
-    };
-
     /// <summary>Réglages de la fenêtre : taille de l'image calculée, bords lissés, grain des ombres.</summary>
     /// <remarks>
     /// FSR 2 reconstruit l'image à partir des précédentes et lisse déjà les bords : un second lissage ne
@@ -70,12 +64,12 @@ public static class GraphicsProfile
     public static void Apply(Viewport window, GraphicsQuality quality, Smoothing smoothing, Upscaling upscaling)
     {
         bool rebuilt = IsTemporal(upscaling);
-        window.Scaling3DMode = rebuilt ? Viewport.Scaling3DModeEnum.Fsr2 : upscaling == Upscaling.Fsr1 ? Viewport.Scaling3DModeEnum.Fsr : Viewport.Scaling3DModeEnum.Bilinear;
+        window.Scaling3DMode = rebuilt ? Viewport.Scaling3DModeEnum.Fsr2 : Viewport.Scaling3DModeEnum.Bilinear;
         window.Scaling3DScale = upscaling switch
         {
-            Upscaling.Fsr1 or Upscaling.Fsr2Quality => 0.67f,
-            Upscaling.Fsr2Balanced => 0.59f,
+            Upscaling.Fsr2Quality => 0.67f,
             Upscaling.Fsr2Performance => 0.5f,
+            Upscaling.Super => 1.5f,
             _ => 1f,
         };
         window.UseTaa = !rebuilt && smoothing == Smoothing.Taa;
@@ -96,7 +90,7 @@ public static class GraphicsProfile
     }
 
     /// <summary>FSR 2 travaille sur plusieurs images de suite, et lisse les bords lui-même.</summary>
-    public static bool IsTemporal(Upscaling upscaling) => upscaling >= Upscaling.Fsr2Quality;
+    public static bool IsTemporal(Upscaling upscaling) => upscaling is Upscaling.Fsr2Quality or Upscaling.Fsr2Performance;
 
     /// <summary>Réglages d'un lieu. Ce que le lieu n'allume pas (rebonds, brume) reste éteint. « open » : à ciel ouvert.</summary>
     public static void Apply(Environment air, GraphicsQuality quality, bool bounce, bool mist, bool open = false)

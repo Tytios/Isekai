@@ -265,8 +265,9 @@ public partial class MeditationCircle : Control
         {
             float fade = Mathf.Min(1f, Mathf.Min(_thoughtAge * 3f, (2.6f - _thoughtAge) * 1.6f));
             Font font = GetThemeDefaultFont();
-            Vector2 size = font.GetStringSize(_thought, fontSize: 26);
-            DrawString(font, center + new Vector2(-size.X * 0.5f, (-reach * 0.55f) - (_thoughtAge * 14f)), _thought, fontSize: 26, modulate: Inks.Text with { A = fade });
+            string thought = GameTranslation.Say(_thought);
+            Vector2 size = font.GetStringSize(thought, fontSize: 26);
+            DrawString(font, center + new Vector2(-size.X * 0.5f, (-reach * 0.55f) - (_thoughtAge * 14f)), thought, fontSize: 26, modulate: Inks.Text with { A = fade });
         }
     }
 

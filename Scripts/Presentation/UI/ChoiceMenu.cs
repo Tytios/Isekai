@@ -82,7 +82,7 @@ public partial class ChoiceMenu : CanvasLayer
         _window.SizeFlagsHorizontal = aside ? Control.SizeFlags.ShrinkEnd : Control.SizeFlags.ShrinkCenter;
         _window.SizeFlagsVertical = aside ? Control.SizeFlags.ShrinkCenter : Control.SizeFlags.ShrinkEnd;
         _mustChoose = mustChoose;
-        _keys.Text = (InputActions.OnPad ? $"{Game.Instance.Pad.NameOf(PadContext.Menu, PadOrder.Confirm)} : VALIDER" : "FLÈCHES OU ZS : CHOISIR   ·   ENTRÉE OU E : VALIDER") + (mustChoose ? string.Empty : $"   ·   {InputActions.KeyOf(InputActions.Cancel)} : FERMER");
+        _keys.Text = (InputActions.OnPad ? $"{Game.Instance.Pad.NameOf(PadContext.Menu, PadOrder.Confirm)} : VALIDER" : $"FLÈCHES OU {InputActions.KeyOf(InputActions.MoveForward)}{InputActions.KeyOf(InputActions.MoveBack)} : CHOISIR   ·   ENTRÉE OU E : VALIDER") + (mustChoose ? string.Empty : $"   ·   {InputActions.KeyOf(InputActions.Cancel)} : FERMER");
         _title.Title = title;
         _title.Show(art, 0.55f);
         _text.Text = text;

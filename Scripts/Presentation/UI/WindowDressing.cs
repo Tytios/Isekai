@@ -366,7 +366,7 @@ public partial class SectionTitle : Label
         Color gold = GetThemeColor("font_color");
         float y = Size.Y * 0.5f;
         DrawColoredPolygon(new[] { new Vector2(8f, y - 5f), new Vector2(13f, y), new Vector2(8f, y + 5f), new Vector2(3f, y) }, gold);
-        float start = GetThemeFont("font").GetStringSize(Text, fontSize: GetThemeFontSize("font_size")).X + 38f;
+        float start = GetThemeFont("font").GetStringSize(GameTranslation.Say(Text), fontSize: GetThemeFontSize("font_size")).X + 38f;
         if (start < Size.X - 20f)
         {
             DrawPolylineColors(new[] { new Vector2(start, y), new Vector2(Size.X, y) }, new[] { gold with { A = 0.55f }, gold with { A = 0f } }, 1f, true);
