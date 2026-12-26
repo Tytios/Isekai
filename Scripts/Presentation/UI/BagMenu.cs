@@ -47,6 +47,14 @@ public interface IBagHost
     /// <summary>Met une arme dans le dos, ou l'en retire.</summary>
     string StowWeapon(string weaponId);
 
+    /// <summary>Ce qu'il manque à une arme de fortune pour passer à l'étape suivante ; vide si elle n'en a pas.</summary>
+    string StageText(string weaponId);
+
+    bool CanImprove(string weaponId);
+
+    /// <summary>Améliore une arme de fortune ; renvoie le message (null si refusé).</summary>
+    string? Improve(string weaponId);
+
     /// <summary>Solidité restante et solidité neuve d'une arme ou d'une pièce de tenue (0 : ne s'use pas).</summary>
     (int Left, int Full) SolidityOf(string id);
 
@@ -549,10 +557,20 @@ public partial class BagMenu : CanvasLayer
                     actions.Add(ItemText.Action(back ? "RETIRER DU DOS" : "METTRE DANS LE DOS", () => After(_host.StowWeapon(id), Sfx.Stow), back || _host.Loadout.MainHand is not null));
                 }
 
+                string stage = _host.StageText(id);
+                if (stage.Length > 0)
+                {
+                    actions.Add(ItemText.Action("AMÉLIORER", () =>
+                    {
+                        _selected = $"weapon:{weapon.NextStage!.Id}";
+                        After(_host.Improve(id), Sfx.Craft);
+                    }, _host.CanImprove(id)));
+                }
+
                 Describe(
                     weapon.Name,
                     ItemText.Weapon(weapon) + SolidityText(id),
-                    $"{weapon.Description} Chaque arme garde son propre jeu de cartes.",
+                    $"{weapon.Description} {(stage.Length > 0 ? stage : "Chaque arme garde son propre jeu de cartes.")}",
                     actions.ToArray());
                 return;
             case "item" when ItemText.ReadPile(id) is var chosen && _host.Items.TryGetValue(chosen.Id, out ItemResource? item) && _host.Inventory.Count(chosen.Id) > 0:

@@ -50,6 +50,12 @@ public partial class WorldController
         var changed = new List<string>();
         void Use(string id)
         {
+            // Qui soigne ses affaires s'épargne une partie des coups d'usure.
+            if (_random.Next(0, 100) < Skilled(SkillEffect.WearCare))
+            {
+                return;
+            }
+
             if (_upkeep.Use(id, SolidityOf(id), 1))
             {
                 changed.Add(id);
@@ -63,6 +69,11 @@ public partial class WorldController
             Loadout? arms = use.FromReserve ? back : _loadout;
             foreach (WeaponDefinition held in new[] { arms?.MainHand, arms?.OffHand }.OfType<WeaponDefinition>().Where(w => families.Contains(w.Family)).Take(families.Length))
             {
+                if (_weaponsById[held.Id].NextStage is not null)
+                {
+                    _upkeep.Handle(held.Id);
+                }
+
                 Use(held.Id);
             }
         }
@@ -183,6 +194,54 @@ public partial class WorldController
         return $"{NameOfGear(id)} : solidité {_upkeep.Left(id, solidity)} sur {solidity}.";
     }
 
+    // ───────────────────────────── Améliorer une arme de fortune ─────────────────────────────
+
+    /// <summary>« Prochaine étape : Arc raidi. 3 / 3 Fibre végétale, 0 / 1 Cuir tanné. Encore 8 cartes à jouer avec. »</summary>
+    string IBagHost.StageText(string weaponId)
+    {
+        if (!_weaponsById.TryGetValue(weaponId, out WeaponResource? weapon) || weapon.NextStage is not { } next)
+        {
+            return string.Empty;
+        }
+
+        int left = System.Math.Max(0, weapon.StageUses - _upkeep.Handled.GetValueOrDefault(weaponId));
+        string needs = string.Join(", ", weapon.StageNeeds.Select(n => $"{System.Math.Min(n.Value, _inventory.Count(n.Key))}/{n.Value} {ItemName(n.Key)}"));
+        string known = left > 0 ? $"Encore {left} carte(s) à jouer avec, le temps de comprendre où elle pèche." : "Tu sais exactement quoi changer.";
+        return $"Prochaine étape : {next.Name} ({needs}). {known}";
+    }
+
+    bool IBagHost.CanImprove(string weaponId)
+        => _weaponsById.TryGetValue(weaponId, out WeaponResource? weapon) && weapon.NextStage is { } next && !Has(next.Id) && _combat is null && _ownLoadout is null
+            && _upkeep.Handled.GetValueOrDefault(weaponId) >= weapon.StageUses && weapon.StageNeeds.All(n => _inventory.Count(n.Key) >= n.Value);
+
+    /// <summary>Refait l'arme : elle change de nom et d'allure, garde sa place, et repart comme neuve.</summary>
+    string? IBagHost.Improve(string weaponId)
+    {
+        if (!((IBagHost)this).CanImprove(weaponId))
+        {
+            return null;
+        }
+
+        WeaponResource weapon = _weaponsById[weaponId];
+        WeaponResource next = weapon.NextStage!;
+        foreach ((string item, int count) in weapon.StageNeeds)
+        {
+            _inventory.TryRemove(item, count);
+        }
+
+        Rearm(l => l.Transform(weaponId, next.Id));
+        _upkeep.Forget(weaponId);
+        foreach (CardResource card in next.Cards.Where(c => !c.IsMagic))
+        {
+            _progress.TryAddToCollection(card.Id);
+        }
+
+        _toasts.Show(next.Icon, next.Name);
+        Log.Info(LogCategory, $"Arme améliorée : {weaponId} devient {next.Id}.");
+        SaveNow();
+        return $"{weapon.Name} devient : {next.Name}.";
+    }
+
     // ───────────────────────────── Armes des vaincus ─────────────────────────────
 
     /// <summary>
@@ -228,10 +287,14 @@ public partial class WorldController
             return;
         }
 
-        CardResource card = here[new SeededRandom(seed ^ 0x71D5 ^ fighter.Id).Next(0, here.Count)];
-        Register(card, cardData);
-        CardDefinition definition = card.ToDefinition();
-        cardData[definition] = card;
-        fighter.Cards.AddToBelt(definition);
+        var dice = new SeededRandom(seed ^ 0x71D5 ^ fighter.Id);
+        for (int i = 0; i <= (fighter.Id == 0 ? Skilled(SkillEffect.Finds) : 0); i++)
+        {
+            CardResource card = here[dice.Next(0, here.Count)];
+            Register(card, cardData);
+            CardDefinition definition = card.ToDefinition();
+            cardData[definition] = card;
+            fighter.Cards.AddToBelt(definition);
+        }
     }
 }

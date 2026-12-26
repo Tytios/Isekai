@@ -76,7 +76,7 @@ public partial class WorldController
     }
 
     /// <summary>Une fenêtre est ouverte : le monde attend.</summary>
-    private bool MenuOpen => _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _chestMenu?.IsOpen == true || _pauseMenu.IsOpen || _choiceMenu.IsOpen || _craftMenu.IsOpen || _journalMenu.IsOpen || _meditationMenu.IsOpen || _bestiaryMenu.IsOpen || _cardMenu.IsOpen || _requestsMenu.IsOpen || _deathScreen.IsOpen || _diceMenu?.IsOpen == true || Hall?.Board.IsOpen == true || _stage?.IsOpen == true || _worldMap?.IsOpen == true;
+    private bool MenuOpen => _campMenu.IsOpen || _villageMenu.IsOpen || _bagMenu.IsOpen || _chestMenu?.IsOpen == true || _pauseMenu.IsOpen || _choiceMenu.IsOpen || _craftMenu.IsOpen || _journalMenu.IsOpen || _meditationMenu.IsOpen || _bestiaryMenu.IsOpen || _skillMenu.IsOpen || _cardMenu.IsOpen || _requestsMenu.IsOpen || _deathScreen.IsOpen || _diceMenu?.IsOpen == true || Hall?.Board.IsOpen == true || _stage?.IsOpen == true || _worldMap?.IsOpen == true;
 
     /// <summary>Met à jour l'invite selon ce qui est à portée.</summary>
     private void RefreshOffer()

@@ -127,6 +127,17 @@ public partial class LivingWorldResource : Resource
     [Export(PropertyHint.Range, "0,500")]
     public float SaddleKilos { get; set; } = 60f;
 
+    /// <summary>Noms des bandits qui reviennent.</summary>
+    [Export]
+    public string[] BanditNames { get; set; } = System.Array.Empty<string>();
+
+    [Export]
+    public string[] GoblinNames { get; set; } = System.Array.Empty<string>();
+
+    /// <summary>Surnom et marque de ceux qui reviennent : « le Boiteux|avec une jambe qui traîne ».</summary>
+    [Export]
+    public string[] Marks { get; set; } = System.Array.Empty<string>();
+
     [Export]
     public Texture2D? CarcassIcon { get; set; }
 

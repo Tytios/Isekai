@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="WeaponResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Weapons/braced_bow.tres" id="next"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Items/crude_bow.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="1_weapon"]
 [ext_resource type="Resource" path="res://Data/Combos/bow_double_shot.tres" id="k1"]
@@ -27,3 +28,6 @@ Look = ExtResource("2_look")
 CritChance = 4
 Durability = 45
 FullRepairPrice = 10
+NextStage = ExtResource("next")
+StageNeeds = Dictionary[String, int]({"plant_fiber": 3, "leather": 1})
+StageUses = 20

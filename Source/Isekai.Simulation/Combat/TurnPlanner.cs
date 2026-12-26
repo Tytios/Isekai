@@ -96,7 +96,7 @@ public sealed class TurnPlanner
         => Ghost.Cards.Holds(card) && Try(new PlannedCard(card, target, Projected.CardCost(Ghost, card)));
 
     /// <summary>Ajoute un changement d'arme : les cartes de l'autre arme deviennent jouables dans la suite de la file.</summary>
-    public bool TryAddSwap() => Try(new PlannedSwap(_session.Rules.SwapCost));
+    public bool TryAddSwap() => Try(new PlannedSwap(_session.SwapCostOf(Ghost)));
 
     /// <summary>Ajoute la fuite (le fantôme doit finir sur une case de sortie).</summary>
     public bool TryAddFlee() => Try(new PlannedFlee());

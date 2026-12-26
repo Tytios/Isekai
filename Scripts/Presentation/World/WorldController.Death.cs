@@ -37,6 +37,12 @@ public partial class WorldController
             _failedQuest = null;
         }
 
+        if (_robbed is { } theft)
+        {
+            text += $"\n{theft}";
+            _robbed = null;
+        }
+
         IReadOnlyList<ReturnTerms> options = DeathReturn.Options(_purse.Copper, _progress.Level, Village?.InnPrice ?? 0, helps);
         _deathScreen.Ask(text, options.Select(o => Choice(o, fallenAt)).ToList());
     }

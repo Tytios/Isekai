@@ -61,6 +61,7 @@ public partial class WorldController
             RefreshExplorationHud();
             SaveNow();
         };
+        SetUpSkills();
         _bestiaryMenu = new BestiaryMenu { Name = "BestiaryMenu" };
         AddChild(_bestiaryMenu);
     }

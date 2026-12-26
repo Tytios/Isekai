@@ -27,6 +27,9 @@ public partial class PauseMenu : CanvasLayer
     /// <summary>Le joueur a demandé le menu principal (le monde s'occupe du changement d'état).</summary>
     public event Action? MainMenuRequested;
 
+    /// <summary>Le joueur veut voir son arbre de compétences (la manette n'a plus de bouton libre en marchant).</summary>
+    public event Action? SkillsRequested;
+
     public bool IsOpen => Visible;
 
     public override void _Ready()
@@ -185,6 +188,11 @@ public partial class PauseMenu : CanvasLayer
         box.AddChild(new MenuBanner("banner_pause", "PAUSE", 150f, 0.42f));
 
         AddButton(box, "REPRENDRE", Close);
+        AddButton(box, "COMPÉTENCES", () =>
+        {
+            Close();
+            SkillsRequested?.Invoke();
+        });
         _invite = AddButton(box, "INVITER UN AMI", () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);

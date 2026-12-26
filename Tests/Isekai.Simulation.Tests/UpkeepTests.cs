@@ -102,4 +102,29 @@ public class UpkeepTests
         Assert.InRange(guard.Count(c => Family(c) == "sword"), 1, Loadout.MainHandCardsWithOffHand);
         Assert.Equal(4, guard.Count);
     }
+
+    [Fact]
+    public void AnImprovedWeapon_TakesThePlaceOfTheOldOne()
+    {
+        Loadout hands = Hands();
+        Assert.True(hands.PutOnBack("bow"));
+        hands.Remove("dagger");
+
+        Assert.True(hands.Transform("bow", "dagger"));
+        Assert.Equal("dagger", hands.BackMain?.Id);
+        Assert.Equal("sword", hands.MainHand?.Id);
+        Assert.DoesNotContain("bow", hands.Owned);
+        Assert.False(hands.Transform("bow", "dagger"));
+        Assert.False(hands.Transform("dagger", "sword"));
+    }
+
+    [Fact]
+    public void Handling_IsCounted_Saved_AndForgottenWithTheWeapon()
+    {
+        var upkeep = new Upkeep(handled: new Dictionary<string, int> { ["bow"] = 4 });
+        upkeep.Handle("bow");
+        Assert.Equal(5, upkeep.Handled["bow"]);
+        upkeep.Forget("bow");
+        Assert.Empty(upkeep.Handled);
+    }
 }

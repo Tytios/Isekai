@@ -79,6 +79,10 @@ public sealed class Combatant
         UsesReserve = source.UsesReserve;
         SwappedThisTurn = source.SwappedThisTurn;
         HasMomentum = source.HasMomentum;
+        Perks = source.Perks;
+        TookHeart = source.TookHeart;
+        StatusWards = source.StatusWards;
+        LastChances = source.LastChances;
     }
 
     /// <summary>Copie indépendante de l'état (sans le coup préparé).</summary>
@@ -219,6 +223,18 @@ public sealed class Combatant
 
     /// <summary>Il vient de changer d'arme : sa prochaine attaque surprend, et frappe plus fort.</summary>
     public bool HasMomentum { get; internal set; }
+
+    /// <summary>Ce que ses compétences apprises changent.</summary>
+    public Perks Perks { get; init; } = Perks.None;
+
+    /// <summary>Un ennemi tombé lui a déjà rendu des PD ce tour-ci.</summary>
+    public bool TookHeart { get; internal set; }
+
+    /// <summary>Cartes de statut qu'il peut encore écarter.</summary>
+    public int StatusWards { get; internal set; }
+
+    /// <summary>Coups mortels auxquels il peut encore survivre.</summary>
+    public int LastChances { get; internal set; }
 
     /// <summary>
     /// Ce que l'arme tenue et son fil ajoutent à une carte. Rien pour ce qu'on sort de sa ceinture ou qu'on ramasse : une

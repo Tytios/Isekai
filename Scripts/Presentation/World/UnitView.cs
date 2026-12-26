@@ -899,6 +899,14 @@ public partial class UnitView : Node3D
         Visible = false;
     }
 
+    /// <summary>Arrivée en plein combat : il grandit du sol jusqu'à sa taille.</summary>
+    public void FadeIn()
+    {
+        Vector3 full = Scale;
+        Scale = full * 0.05f;
+        CreateTween().TweenProperty(this, "scale", full, 0.4).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Back);
+    }
+
     /// <summary>Texte qui monte et s'efface au-dessus de l'unité (dégâts, « PARADE »…).</summary>
     public void ShowFloatingText(string text, Color color)
     {

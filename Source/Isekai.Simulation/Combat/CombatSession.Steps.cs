@@ -118,6 +118,7 @@ public sealed partial class CombatSession
         Mix(Round);
         Mix(_currentIndex);
         Mix((int)Outcome);
+        Mix((int)GoalState + (RitualStep * 8) + (_nextWave * 64));
         foreach (Combatant c in _combatants)
         {
             Mix(c.Id);
@@ -128,7 +129,8 @@ public sealed partial class CombatSession
             Mix(c.Mana ?? -1);
             Mix(c.Position.Q);
             Mix(c.Position.R);
-            Mix((c.HasFled ? 1 : 0) + (c.IsFleeing ? 2 : 0) + (c.Prepared is null ? 0 : 4) + (_ended.Contains(c) ? 8 : 0) + (c.Ai is null ? 16 : 0) + (c.UsesReserve ? 32 : 0) + (c.HasMomentum ? 64 : 0));
+            Mix((c.HasFled ? 1 : 0) + (c.IsFleeing ? 2 : 0) + (c.Prepared is null ? 0 : 4) + (_ended.Contains(c) ? 8 : 0) + (c.Ai is null ? 16 : 0) + (c.UsesReserve ? 32 : 0) + (c.HasMomentum ? 64 : 0) + (c.TookHeart ? 128 : 0));
+            Mix(c.LastChances * 8 + c.StatusWards);
             Mix(c.Cards.DrawPile.Count);
             foreach (CardInstance card in c.Cards.Hand.Concat(c.Cards.Belt))
             {

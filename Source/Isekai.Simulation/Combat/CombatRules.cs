@@ -26,6 +26,9 @@ public sealed record CombatRules
     /// <summary>PD que coûte un changement d'arme, une fois par tour.</summary>
     public int SwapCost { get; init; } = 2;
 
+    /// <summary>Part des PV max rendue à un héros qui a fait place nette avant la vague suivante.</summary>
+    public float WaveRelief { get; init; } = 0.12f;
+
     /// <summary>Dégâts en plus pour la première attaque qui suit un changement d'arme, dans le même tour.</summary>
     public int MomentumDamage { get; init; } = 2;
 

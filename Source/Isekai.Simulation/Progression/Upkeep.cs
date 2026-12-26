@@ -34,10 +34,17 @@ public sealed class Upkeep
     public const int SpentPenalty = 2;
 
     private readonly SortedDictionary<string, int> _wear = new(StringComparer.Ordinal);
+    private readonly SortedDictionary<string, int> _handled = new(StringComparer.Ordinal);
 
     /// <param name="wear">Usure sauvegardée, par objet.</param>
-    public Upkeep(IEnumerable<KeyValuePair<string, int>>? wear = null)
+    /// <param name="handled">Cartes jouées avec chaque arme de fortune.</param>
+    public Upkeep(IEnumerable<KeyValuePair<string, int>>? wear = null, IEnumerable<KeyValuePair<string, int>>? handled = null)
     {
+        foreach ((string id, int times) in handled ?? Enumerable.Empty<KeyValuePair<string, int>>())
+        {
+            _handled[id] = Math.Max(0, times);
+        }
+
         foreach ((string id, int points) in wear ?? Enumerable.Empty<KeyValuePair<string, int>>())
         {
             if (points > 0)
@@ -49,6 +56,11 @@ public sealed class Upkeep
 
     /// <summary>Points d'usure, par objet (rien : comme neuf).</summary>
     public IReadOnlyDictionary<string, int> Wear => _wear;
+
+    /// <summary>Cartes jouées avec chaque arme qu'on apprend à améliorer : à force de s'en servir, on sait où elle pèche.</summary>
+    public IReadOnlyDictionary<string, int> Handled => _handled;
+
+    public void Handle(string id) => _handled[id] = _handled.GetValueOrDefault(id) + 1;
 
     /// <summary>Solidité restante. Un objet de solidité nulle ne s'use pas.</summary>
     public int Left(string id, int durability) => Math.Max(0, durability - _wear.GetValueOrDefault(id));
@@ -106,7 +118,11 @@ public sealed class Upkeep
     }
 
     /// <summary>L'objet n'est plus à nous : le prochain sera neuf.</summary>
-    public void Forget(string id) => _wear.Remove(id);
+    public void Forget(string id)
+    {
+        _wear.Remove(id);
+        _handled.Remove(id);
+    }
 
     /// <summary>Prix de la réparation, selon ce qu'elle rend (0 : rien à y gagner).</summary>
     /// <param name="id">L'objet.</param>

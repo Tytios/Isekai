@@ -168,7 +168,10 @@ public partial class WorldController
 
     /// <summary>Un monstre bien plus faible que le héros craint tout, quel que soit son caractère.</summary>
     private Temperament TemperOf(WorldMonster monster, int? level = null)
-        => ExplorationAi.Avoids(monster.Level, level ?? _progress.Level, monster.Data.AvoidLevelGap) ? Temperament.Timid : monster.Data.Temperament;
+        => _time < monster.WaryUntil || ExplorationAi.Avoids(monster.Level, level ?? _progress.Level, monster.Data.AvoidLevelGap) ? Temperament.Timid : monster.Data.Temperament;
+
+    /// <summary>Secondes pendant lesquelles ceux qui ont hésité (<see cref="Muster"/>) préfèrent s'éloigner.</summary>
+    private const double WaryTime = 45;
 
     private float NoticeRate(WorldMonster monster, Prey prey, Vector3 toHero, float distance)
     {

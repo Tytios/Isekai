@@ -155,6 +155,11 @@ public partial class WorldController
             yield return new Rumor(RumorKind.Monster, monster.LairKey, Tell(talk.Monster, monster.Home).Replace("{nom}", monster.DisplayName).Replace("{niveau}", $"{monster.Level}"), monster.Home.Q, monster.Home.R);
         }
 
+        foreach (Rumor name in FugitiveFacts(talk))
+        {
+            yield return name;
+        }
+
         foreach (WorldParty party in _parties.Where(p => p.RemotePeer is null && !p.Busy && IsHurt(p)))
         {
             yield return new Rumor(RumorKind.Party, party.Data.Name, Tell(talk.Party, party.Cell).Replace("{nom}", party.Data.Name), party.Cell.Q, party.Cell.R);
@@ -176,6 +181,7 @@ public partial class WorldController
         RumorKind.Ruin => r.Cell is { } cell && _exploredRuins.Contains(cell),
         RumorKind.Dungeon => r.Cell is { } gate && _fog.Explored.Contains(gate),
         RumorKind.Village => _settlements.Any(s => s.Data.Id == r.Subject && s.Visited),
+        RumorKind.Monster => r.Subject.StartsWith("evade-", System.StringComparison.Ordinal) && _fugitives.Find(r.Subject) is null,
         RumorKind.Party => _parties.FirstOrDefault(p => p.Data.Name == r.Subject) is not { } party || !IsHurt(party),
         _ => false,
     });

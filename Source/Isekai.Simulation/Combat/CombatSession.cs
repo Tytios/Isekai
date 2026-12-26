@@ -87,7 +87,7 @@ public sealed partial class CombatSession
     public int Round { get; private set; }
 
     /// <summary>Dégâts ajoutés à toutes les attaques quand le combat s'éternise (0 avant).</summary>
-    public int Fury => Math.Max(0, Round - Rules.FuryAfterRound) * Rules.FuryPerRound;
+    public int Fury => Math.Max(0, Round - _freshSince - Rules.FuryAfterRound) * Rules.FuryPerRound;
 
     public CombatOutcome Outcome { get; private set; } = CombatOutcome.Ongoing;
 
@@ -156,6 +156,8 @@ public sealed partial class CombatSession
         {
             combatant.Cards.RefillHand(Rules.HandSize, _random);
             combatant.Reserve?.Cards.RefillHand(Rules.HandSize, _random);
+            combatant.StatusWards = combatant.Perks.StatusWard;
+            combatant.LastChances = combatant.Perks.Survive;
         }
 
         AdvanceTurn();
@@ -204,6 +206,13 @@ public sealed partial class CombatSession
             Wind = Wind,
             GrassBurns = GrassBurns,
             Damp = Damp,
+            Goal = Goal,
+            GoalState = GoalState,
+            Waves = _waves,
+            _nextWave = _nextWave,
+            _freshSince = _freshSince,
+            _casterHp = _casterHp,
+            RitualStep = RitualStep,
         };
         preview._open.AddRange(_open.Select(c => copies[c]));
         preview._ended.UnionWith(_ended.Select(c => copies[c]));
@@ -240,11 +249,21 @@ public sealed partial class CombatSession
     /// <remarks>La carte jouée compte : la magie suit la puissance magique, le reste celle de l'arme.</remarks>
     public int PreviewDamage(Combatant source, Combatant target, int amount, CardDefinition? card = null)
     {
-        int force = source.Mastered(amount) + Fury + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.ArmsPower(card)) + (source.HasMomentum && card is not null ? Rules.MomentumDamage : 0) + HeightBonus(source.Position, target.Position);
+        int force = source.Mastered(amount) + Fury + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.ArmsPower(card)) + (card is null ? 0 : PerkDamage(source, target)) + HeightBonus(source.Position, target.Position);
         int damage = (int)MathF.Round(force * (1f + MoraleOf(source)));
         // Arrondi au-dessus : sinon la surprise ne changerait rien aux petits coups du début.
         return Math.Max(1, (StrikesFromShadow(source) ? (int)MathF.Ceiling(damage * (1f + Rules.SneakDamage)) : damage) - target.Armor);
     }
+
+    /// <summary>Ce que l'élan et les compétences apprises ajoutent aux dégâts d'une carte.</summary>
+    public int PerkDamage(Combatant source, Combatant target)
+        => PerkDamage(source) + (HeightDifference(source.Position, target.Position) > 0 ? source.Perks.Heights : 0);
+
+    /// <summary>La même chose, sans savoir encore qui sera visé (texte des cartes).</summary>
+    public int PerkDamage(Combatant source)
+        => (source.HasMomentum ? Rules.MomentumDamage + source.Perks.Momentum : 0)
+            + (Round <= 1 ? source.Perks.Opening : 0)
+            + (source.Hp <= source.MaxHp * Rules.LowHealthRatio ? source.Perks.LastStand : 0);
 
     /// <summary>Ce combattant profite-t-il encore de sa surprise ? Seulement au premier tour.</summary>
     public bool StrikesFromShadow(Combatant source) => source.FromShadow && Round <= 1;
@@ -469,7 +488,10 @@ public sealed partial class CombatSession
 
     /// <summary>Peut-il sortir l'arme de son dos maintenant ?</summary>
     public bool CanSwapWeapon(Combatant combatant)
-        => IsTurnOf(combatant) && combatant.Reserve is not null && !combatant.SwappedThisTurn && combatant.DecisionPoints >= Rules.SwapCost;
+        => IsTurnOf(combatant) && combatant.Reserve is not null && !combatant.SwappedThisTurn && combatant.DecisionPoints >= SwapCostOf(combatant);
+
+    /// <summary>Prix d'un changement d'arme pour ce combattant.</summary>
+    public int SwapCostOf(Combatant combatant) => Math.Max(0, Rules.SwapCost - combatant.Perks.SwapDiscount);
 
     /// <summary>
     /// Change d'arme : les cartes de l'autre arme remplacent celles qu'il a en main, et sa prochaine attaque de ce tour
@@ -485,7 +507,7 @@ public sealed partial class CombatSession
         }
 
         ResetCombo(combatant);
-        combatant.DecisionPoints -= Rules.SwapCost;
+        combatant.DecisionPoints -= SwapCostOf(combatant);
         combatant.ExchangeWeapons(reserve);
         combatant.SwappedThisTurn = true;
         combatant.HasMomentum = true;
@@ -529,6 +551,7 @@ public sealed partial class CombatSession
         combatant.MovesThisTurn = 0;
         combatant.SwappedThisTurn = false;
         combatant.HasMomentum = false;
+        combatant.TookHeart = false;
         _ended.Add(combatant);
         if (!IsPreview && !_open.Any(IsTurnOf))
         {
@@ -567,7 +590,7 @@ public sealed partial class CombatSession
         Events.Publish(new ComboResolvedEvent(combatant, pending.Target, pending.Combo, outcome));
         if (amount > 0)
         {
-            DealDamage(combatant, pending.Target, amount);
+            DealDamage(combatant, pending.Target, amount + combatant.Perks.Combo);
         }
 
         return true;
@@ -717,8 +740,14 @@ public sealed partial class CombatSession
         int blocked = ignoresBlock ? 0 : Math.Min(target.Block, damage);
         target.Block -= blocked;
         damage -= blocked;
-        target.Hp = Math.Max(0, target.Hp - damage);
+        bool saved = damage >= target.Hp && target.LastChances > 0;
+        target.Hp = saved ? 1 : Math.Max(0, target.Hp - damage);
         Events.Publish(new DamageDealtEvent(source, target, damage, blocked, critical && damage > 0));
+        if (saved)
+        {
+            target.LastChances--;
+            Events.Publish(new SurvivedEvent(target));
+        }
 
         // Une parade qui absorbe tout couvre la fuite : seul un vrai coup la fait échouer.
         if (damage > 0 && target.IsFleeing)
@@ -734,7 +763,7 @@ public sealed partial class CombatSession
         // la riposte ne peut donc pas être parée à son tour).
         if (defense == DefenseOutcome.Perfect && target.IsActive && source.IsActive && Rules.PerfectCounterDamage > 0)
         {
-            DealDamage(target, source, Rules.PerfectCounterDamage);
+            DealDamage(target, source, Rules.PerfectCounterDamage + target.Perks.Counter);
         }
     }
 
@@ -769,6 +798,11 @@ public sealed partial class CombatSession
     /// <summary>Rend des PV, sans dépasser le maximum.</summary>
     public void Heal(Combatant combatant, int amount)
     {
+        if (_activeUse?.Card.ItemId is not null)
+        {
+            amount += (int)MathF.Round(amount * combatant.Perks.Remedies / 100f);
+        }
+
         int healed = Math.Min(amount, combatant.MaxHp - combatant.Hp);
         combatant.Hp += healed;
         Events.Publish(new HealedEvent(combatant, healed));
@@ -787,6 +821,7 @@ public sealed partial class CombatSession
 
     public void AddBlock(Combatant combatant, int amount)
     {
+        amount += amount > 0 ? combatant.Perks.Block : 0;
         combatant.Block += amount;
         Events.Publish(new BlockGainedEvent(combatant, amount));
     }
@@ -833,6 +868,13 @@ public sealed partial class CombatSession
 
     public void AddStatusCard(Combatant target, CardDefinition statusCard, PileDestination destination)
     {
+        if (target.StatusWards > 0)
+        {
+            target.StatusWards--;
+            Events.Publish(new StatusWardedEvent(target));
+            return;
+        }
+
         PileDestination actual = target.Cards.Add(new CardInstance(statusCard), destination, Rules.HandSize, _random);
         Events.Publish(new StatusCardAddedEvent(target, statusCard, actual));
     }
@@ -855,6 +897,12 @@ public sealed partial class CombatSession
                 if (Round > 1)
                 {
                     AgeGround();
+                }
+
+                KeepGoal();
+                if (IsOver)
+                {
+                    return;
                 }
             }
 
@@ -888,12 +936,13 @@ public sealed partial class CombatSession
             combatant.IsFleeing = false;
             combatant.HasFled = true;
             Events.Publish(new CombatantFledEvent(combatant));
+            TrackGoal(combatant);
             UpdateOutcome();
             return false;
         }
 
-        combatant.Block = 0;
-        combatant.FreeSteps = 0;
+        combatant.Block = Round <= 1 ? combatant.Perks.Guard : 0;
+        combatant.FreeSteps = combatant.Perks.FreeSteps;
         combatant.MovesThisTurn = 0;
         Events.Publish(new TurnStartedEvent(combatant, Round));
 
@@ -909,6 +958,7 @@ public sealed partial class CombatSession
             return false;
         }
 
+        Chant(combatant);
         combatant.Cards.RefillHand(Rules.HandSize, _random);
         // L'arme du dos reste prête : en la sortant, on ne découvre rien que l'aperçu n'ait montré.
         combatant.Reserve?.Cards.RefillHand(Rules.HandSize, _random);
@@ -961,11 +1011,17 @@ public sealed partial class CombatSession
         if (_activeUse is not null && _activeUse.Source != combatant)
         {
             _activeUse.Killed = true;
+            if (_activeUse.Source is { TookHeart: false, Perks.KillPoints: > 0 } slayer && _activeUse.Source.Team != combatant.Team && IsTurnOf(slayer))
+            {
+                slayer.TookHeart = true;
+                slayer.DecisionPoints += slayer.Perks.KillPoints;
+            }
         }
 
         combatant.Prepared = null;
         combatant.IsFleeing = false;
         Events.Publish(new CombatantDiedEvent(combatant));
+        TrackGoal(combatant);
 
         // Moral dynamique (§7.9) : ses alliés vacillent (beaucoup plus si c'était le chef),
         // ses adversaires reprennent courage.
@@ -1014,7 +1070,7 @@ public sealed partial class CombatSession
         // le combat est perdu ou fui, même si ses alliés tiennent encore.
         List<Combatant> humans = _combatants.Where(c => c.Team == Team.Players && c.Ai is null).ToList();
         bool playersLeft = humans.Count > 0 ? humans.Any(c => c.IsActive) : activeTeams.Contains(Team.Players);
-        bool monstersLeft = activeTeams.Any(t => t != Team.Players);
+        bool monstersLeft = activeTeams.Any(t => t != Team.Players) || MoreToCome;
 
         if (!playersLeft)
         {
@@ -1031,6 +1087,7 @@ public sealed partial class CombatSession
             return;
         }
 
+        SettleGoal(Outcome == CombatOutcome.Victory ? FightGoalState.Reached : FightGoalState.Missed);
         Events.Publish(new CombatEndedEvent(Outcome));
     }
 }

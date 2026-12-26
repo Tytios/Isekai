@@ -75,7 +75,7 @@ public partial class WorldController
             _loadout.PutOnBack(id);
         }
 
-        _upkeep = new Upkeep(save.Wear);
+        _upkeep = new Upkeep(save.Wear, save.Handled);
         // Une ancienne partie pouvait garder les cartes d'une arme rangée.
         if (!save.IsNew && _progress.Deck.Any(id => _loadout.IsDead(FamilyOf(id))))
         {
@@ -152,10 +152,10 @@ public partial class WorldController
 
     private const string HeldJoin = " et ";
 
-    /// <summary>L'arme du dos et ses cartes, prêtes pour un combat ; aucune à l'essai d'une arme ou aux poings.</summary>
+    /// <summary>L'arme du dos et ses cartes, prêtes pour un combat ; aucune aux poings.</summary>
     private WeaponSet? BackSet(Dictionary<CardDefinition, CardResource> cardData, IRandom shuffle)
     {
-        if (_trialWeapon is not null || _loadout.Back is not { } back || DeckOf(back) is not { Count: > 0 } deck)
+        if (_loadout.Back is not { } back || DeckOf(back) is not { Count: > 0 } deck)
         {
             return null;
         }

@@ -6,7 +6,7 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| 🔴 | **Débuts à essayer par toi** : dire si les premiers combats sont assez vifs, si l'usure est trop forte ou trop faible | 26/12 |
+| 🔴 | **Débuts à essayer par toi** : premiers combats, buts et vagues, usure, arbre de compétences : dire ce qui est trop dur, trop facile ou trop long | 26/12 |
 
 ## Ce qui t'attend
 
@@ -24,7 +24,9 @@
 
 | | Quoi | Quand |
 |---|---|---|
-| ✅ | **Débuts plus vifs** : seconde arme dans le dos (R), un jeu de cartes par arme, armes de fortune sans atelier, armes amochées sur les bandits, usure et réparations | 26/12 |
+| ✅ | **Combats** : des buts (vagues, voleur, tenir, protéger, rituel), terrain d'essai chez Hilda, ennemis qui reviennent avec ton arme, débuts sans mur | 26/12 |
+| ✅ | **Arbre de compétences** : un point par niveau, 24 compétences en quatre branches (T) | 26/12 |
+| ✅ | **Armes** : seconde arme dans le dos (R), un jeu de cartes par arme, armes de fortune qui s'améliorent en deux étapes, usure et réparations | 26/12 |
 | ✅ | **Histoires** : trois récits à étapes, avec des choix dont le pays se souvient ; une page dans le carnet | 26/12 |
 | ✅ | **Météo et saisons** : pluie, orage, brouillard et neige changent la chasse, le feu et la fatigue | 26/12 |
 | ✅ | **Rangs et trophées** : une épreuve pour chaque rang ; têtes et souvenirs de donjon chez tes parents | 26/12 |

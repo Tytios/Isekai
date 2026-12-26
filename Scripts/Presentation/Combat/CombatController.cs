@@ -222,6 +222,7 @@ public partial class CombatController : Node
         Log.Info(LogCategory, $"Début du combat : {string.Join(", ", session.Combatants)}");
         FaceEnemies();
         RefreshLabels();
+        RefreshGoal();
         Game.Instance.Audio.PlayUi(UiSound.Notice);
 
         if (Follows)
@@ -1176,8 +1177,8 @@ public partial class CombatController : Node
         bool planned = _plan.Actions.Any(a => a is PlannedSwap);
         string cards = string.Join(", ", reserve.Cards.Hand.Select(c => c.Definition.Name));
         return new CombatHud.SwapButton(
-            planned ? "GARDER SON ARME" : $"{reserve.Name.ToUpperInvariant()}  ·  {_session.Rules.SwapCost} PD",
-            planned ? "Renonce au changement d'arme." : $"Sort l'arme de ton dos ({InputActions.KeyOf(InputActions.SwapWeapon)}), une fois par tour. Ta prochaine attaque de ce tour fait {_session.Rules.MomentumDamage} dégâts de plus.\nSes cartes : {cards}.",
+            planned ? "GARDER SON ARME" : $"{reserve.Name.ToUpperInvariant()}  ·  {_session.SwapCostOf(Shown)} PD",
+            planned ? "Renonce au changement d'arme." : $"Sort l'arme de ton dos ({InputActions.KeyOf(InputActions.SwapWeapon)}), une fois par tour. Ta prochaine attaque de ce tour fait {_session.Rules.MomentumDamage + _hero.Perks.Momentum} dégâts de plus.\nSes cartes : {cards}.",
             planned || View.CanSwapWeapon(Shown));
     }
 
@@ -1496,7 +1497,7 @@ public partial class CombatController : Node
     /// <summary>Texte de la carte en main, avec l'apport de l'arme : le bâton se lit sur chaque sort.</summary>
     private string? HandText(CardDefinition definition)
         => _cardData.TryGetValue(definition, out CardResource? data) && !definition.IsDead
-            ? data.Describe(definition.Level, _session.Fury + Shown.Power + (definition.IsMagic ? Shown.SpellPower : Shown.ArmsPower(definition)) + (Shown.HasMomentum && definition.Kind == CardKind.Attack ? _session.Rules.MomentumDamage : 0), Shown.Mastered) + CardResource.Engraving(definition.Trait) + EdgeText(definition)
+            ? data.Describe(definition.Level, _session.Fury + Shown.Power + (definition.IsMagic ? Shown.SpellPower : Shown.ArmsPower(definition)) + (definition.Kind == CardKind.Attack ? _session.PerkDamage(Shown) : 0), Shown.Mastered) + CardResource.Engraving(definition.Trait) + EdgeText(definition)
             : null;
 
     /// <summary>Ce que le hasard et la surprise ajoutent à une attaque.</summary>
@@ -1587,7 +1588,8 @@ public partial class CombatController : Node
             MonsterIntentKind.Prepared => ($"COUP PRÉPARÉ : {name}{damageText}", art, IntentAttackColor),
             MonsterIntentKind.Skill => ($"VA JOUER : {name}", art, IntentOtherColor),
             MonsterIntentKind.Dodge => ("VA ESQUIVER TON COUP PRÉPARÉ", null, IntentOtherColor),
-            MonsterIntentKind.Flee => ("CHERCHE À FUIR", null, IntentOtherColor),
+            MonsterIntentKind.Chant => ("POURSUIT SON RITUEL", null, IntentStatusColor),
+            MonsterIntentKind.Flee => (_session.IsMakingOff(enemy) ? "FILE AVEC LA BOURSE" : "CHERCHE À FUIR", null, IntentOtherColor),
             _ => ("S'APPROCHE", null, IntentOtherColor),
         };
     }
@@ -1610,7 +1612,7 @@ public partial class CombatController : Node
     private void SetUnitLabel(Combatant combatant, int hp)
     {
         string block = combatant.Block > 0 ? $"   ◆{combatant.Block}" : string.Empty;
-        Color color = combatant.Team == Team.Players ? new Color(0.812f, 0.937f, 1f) : new Color(1f, 0.75f, 0.75f);
+        Color color = _session.Goal?.Who == combatant.Id && _session.GoalState == FightGoalState.Open ? GoldColor : combatant.Team == Team.Players ? new Color(0.812f, 0.937f, 1f) : new Color(1f, 0.75f, 0.75f);
         _views[combatant].SetLabel($"{combatant.Name}   {hp}/{combatant.MaxHp}{block}", color);
     }
 
@@ -1723,6 +1725,7 @@ public partial class CombatController : Node
         void On<T>(Func<T, Task> animate) => _subscriptions.Add(_session.Events.Subscribe<T>(e => _pending.Enqueue(() => animate(e))));
 
         SubscribeToTerrain(_subscriptions.Add);
+        SubscribeToGoals(_subscriptions.Add);
 
         On<TurnStartedEvent>(e =>
         {
@@ -1733,6 +1736,7 @@ public partial class CombatController : Node
                 _hud.Flash("ACHARNEMENT", "Le combat s'éternise : à chaque tour, tous les coups font plus mal.", 2.2);
             }
 
+            RefreshGoal();
             RefreshInitiative(e.Combatant);
             return Task.CompletedTask;
         });

@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Simulation.Progression;
 using Isekai.Simulation.AI;
 using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
@@ -62,20 +63,23 @@ public partial class WorldController
 
         string[][] foes = only == "alpha" ? System.Array.Empty<string[]>() : new[]
         {
-            new[] { "goblin_raider" }, new[] { "goblin_archer" }, new[] { "goblin_raider", "goblin_raider" }, new[] { "goblin_raider", "goblin_archer" },
-            new[] { "iron_fang_wolf" }, new[] { "goblin_shaman", "goblin_raider", "goblin_raider" }, new[] { "iron_fang_wolf", "iron_fang_wolf" }, new[] { "blade_claw_stalker" }, new[] { "shadow_hound" }, new[] { "hobgoblin" },
+            new[] { "goblin_raider" }, new[] { "goblin_archer" }, new[] { "lean_wolf" }, new[] { "marauder" }, new[] { "goblin_raider", "goblin_archer" }, new[] { "lean_wolf", "lean_wolf" },
+            new[] { "goblin_raider", "goblin_raider", "goblin_raider" }, new[] { "goblin_raider", "goblin_raider", "goblin_archer" }, new[] { "marauder", "goblin_raider" }, new[] { "iron_fang_wolf" }, new[] { "iron_fang_wolf", "lean_wolf" }, new[] { "lean_wolf", "lean_wolf", "lean_wolf" },
+            new[] { "goblin_shaman", "goblin_raider" }, new[] { "goblin_shaman", "goblin_raider", "goblin_raider" }, new[] { "iron_fang_wolf", "iron_fang_wolf" }, new[] { "blade_claw_stalker" }, new[] { "shadow_hound" }, new[] { "hobgoblin" }, new[] { "goblin_raider", "goblin_archer", "goblin_archer" }, new[] { "goblin_raider", "goblin_archer", "goblin_archer", "goblin_shaman" },
         };
-        foreach (string[] group in foes)
+        // « foes1 » à « foes4 » : un quart des rencontres, pour les mesurer de front.
+        int part = only.StartsWith("foes", System.StringComparison.Ordinal) ? only["foes".Length..].ToInt() : 0;
+        foreach (string[] group in foes.Where((_, i) => part == 0 || i % 4 == part - 1))
         {
-            GD.Print($"[Mesure] {string.Join(" + ", group),-48}" + string.Join("", new[] { 2, 3, 4, 5, 6 }.Select(level => Cell(level, group.Select(id => (Species.First(s => s.Id == id), 0, 1f)).ToList(), 0))));
+            GD.Print($"[Mesure] {string.Join(" + ", group),-48}" + string.Join("", new[] { 1, 2, 3, 4, 5, 6 }.Select(level => Cell(level, group.Select(id => (Species.First(s => s.Id == id), 0, 1f)).ToList(), 0))));
         }
 
-        foreach (string[] group in foes.Take(5))
+        foreach (string[] group in foes.Take(part == 0 ? 5 : 0))
         {
             GD.Print($"[Mesure] {"Harsh " + string.Join(" + ", group),-48}" + string.Join("", new[] { 2, 3, 4, 5, 6 }.Select(level => Cell(level, group.Select(id => (Species.First(s => s.Id == id), 0, 1f)).ToList(), Difficulty.Harsh.MonsterPower()))));
         }
 
-        foreach (Difficulty difficulty in only == "foes" ? System.Array.Empty<Difficulty>() : System.Enum.GetValues<Difficulty>())
+        foreach (Difficulty difficulty in only.StartsWith("foes", System.StringComparison.Ordinal) ? System.Array.Empty<Difficulty>() : System.Enum.GetValues<Difficulty>())
         {
             foreach (string id in new[] { "goblin_raider", "goblin_archer", "iron_fang_wolf", "blade_claw_stalker" })
             {
@@ -268,7 +272,9 @@ public partial class WorldController
             var hero = new Combatant(0, "Héros", "hero", Team.Players, level, maxHp, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(level) + HeroStats.DecisionPoints, heroStart, cards, random, new AiProfile())
             {
                 Mastery = _progress.Rules.Mastery(level), Power = HeroStats.Power + (kit?.Power ?? gear), WeaponPower = weapon?.Power ?? (kit is not null ? (level >= 5 ? 1 : 0) : geared ? gear : Held.Sum(w => w.Power)),
-                Armor = HeroStats.Armor + (kit?.Armor ?? gear), CritChance = weapon?.CritChance ?? Held.Sum(w => w.CritChance), Mana = 0,
+                Armor = HeroStats.Armor + (kit?.Armor ?? gear), CritChance = (weapon?.CritChance ?? Held.Sum(w => w.CritChance)) + Skilled(SkillEffect.Critical), Mana = 0,
+                // « --level=13 --skills=… » : mesure ce que l'arbre de compétences change.
+                Perks = _skillTree.PerksOf(_progress.Skills), KeptDecisionPoints = KeptDecisionPoints,
             };
             var foes = pack.Select((p, i) => new Combatant(i + 1, p.Data.Name, p.Data.Id, Team.Monsters, p.Data.Level + p.Bonus, (int)(Veterans.ScaledHp(p.Data.MaxHp, p.Bonus) * p.Toughness), p.Data.DecisionPoints, starts[i], p.Data.Deck.Select(c => c.ToDefinition()).ToList(), random, watch is null ? p.Data.ToAiProfile() with { FleeHealthRatio = 0f } : p.Data.ToAiProfile())
             {

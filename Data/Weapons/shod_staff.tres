@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Weapons/wayfarer_staff.tres" id="next"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/shod_staff.png" id="r0"]
+[ext_resource type="Resource" path="res://Data/Cards/staff_sweep.tres" id="r1"]
+[ext_resource type="Resource" path="res://Data/Cards/staff_strike.tres" id="r2"]
+[ext_resource type="Resource" path="res://Data/Cards/staff_guard.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Combos/magic_shatter.tres" id="r7"]
+[ext_resource type="Resource" path="res://Data/Combos/magic_backfire.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Held/shod_staff.tres" id="r9"]
+[ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="r10"]
+
+[resource]
+script = ExtResource("r10")
+Icon = ExtResource("r0")
+Id = "shod_staff"
+Name = "Bâton lesté"
+Description = "Une pierre à chaque bout, du cuir au milieu. Ce n'est plus une canne, et ça se sent à l'arrivée."
+Family = "staff"
+Slot = 0
+TwoHanded = true
+Cards = [ExtResource("r2"), ExtResource("r1"), ExtResource("r3")]
+Combos = [ExtResource("r7"), ExtResource("r8")]
+BuyPrice = 0
+Look = ExtResource("r9")
+Durability = 120
+FullRepairPrice = 20
+CritChance = 4
+NextStage = ExtResource("next")
+StageNeeds = Dictionary[String, int]({"iron_ingot": 1, "leather": 1, "wood_log": 2})
+StageUses = 45

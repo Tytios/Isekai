@@ -77,6 +77,8 @@ public partial class WorldController
                 await ProbeCombat();
                 await ProbeWeapons();
                 await ProbeHelp();
+                ProbeFugitives();
+                ProbeStages();
                 await ProbeJoin();
                 await ProbeReturn();
             }
@@ -89,6 +91,7 @@ public partial class WorldController
 
             if (args.Contains("--probe") || args.Contains("--probe=4"))
             {
+                await ProbePractice();
                 await ProbeRuins();
                 await ProbeSettlements();
                 await ProbeHouses();
@@ -472,6 +475,81 @@ public partial class WorldController
         }
 
         Probe(_combat is null, $"le combat ne se termine pas en {seconds} secondes");
+    }
+
+    /// <summary>Le terrain d'essai de Hilda : de vrais combats, dont il ne reste rien.</summary>
+    private async Task ProbePractice()
+    {
+        _bestiary.Meet("goblin_raider");
+        string? held = _loadout.MainHand?.Id;
+        (int xp, int copper) = (_progress.Xp, _purse.Copper);
+        OpenPractice();
+        Probe(_choiceMenu.IsOpen && PracticeFoes().Count > 0, "le terrain d'essai ne propose personne");
+        _choiceMenu.Close();
+        _practiceWeapon = Catalog.TrialWeapons[1];
+        BeginPractice(new List<WorldMonster> { Extra(PracticeFoes()[0], _heroCell), Extra(PracticeFoes()[0], _heroCell) }, new FightPlan());
+        Probe(_combat is not null && _loadout.MainHand?.Id == Catalog.TrialWeapons[1].Id && _loadout.BackMain?.Id == held, "l'arme prêtée ne va pas en main, ou la sienne dans le dos");
+        await PlayFight(40);
+        await Frames(3);
+        _choiceMenu.Close();
+        _practiceWeapon = null;
+        BeginSeries();
+        Probe(_combat is not null, "la série de vagues ne commence pas");
+        await PlayFight(60);
+        await Frames(3);
+        _choiceMenu.Close();
+        BeginSwapLesson();
+        Probe(_combat is not null && _loadout.Back is not null, "la leçon des deux armes n'a qu'une arme");
+        await PlayFight(30);
+        await Frames(3);
+        _choiceMenu.Close();
+        Probe(_loadout.MainHand?.Id == held && _progress.Xp == xp && _purse.Copper == copper && _trialPlan is null && _ownLoadout is null, "le terrain d'essai laisse des traces");
+        Probe(_monsters.All(m => m.View.IsInsideTree()), "le terrain d'essai dérange le monde");
+    }
+
+    /// <summary>Un bandit gagne, prend l'arme de rechange, revient avec, et la rend.</summary>
+    private void ProbeFugitives()
+    {
+        // Un combat précédent a pu laisser filer du monde.
+        _fugitives = new Fugitives();
+        _loadout.Acquire("hunter_dagger");
+        MonsterResource bandit = Species.First(s => s.Id == "marauder");
+        WorldMonster winner = Extra(bandit, _heroCell);
+        int owned = _loadout.Owned.Count;
+        Probe(RobHero(new List<WorldMonster> { winner }) && _fugitives.All.Count == 1 && _robbed is not null, "le bandit vainqueur reste un inconnu");
+        Fugitive man = _fugitives.All[0];
+        Probe(man.WeaponId is not null && _loadout.Owned.Count == owned - 1, "il n'emporte rien");
+        Probe(Facts().Any(f => f.Subject == man.Id && f.Text.Contains(man.Name) && !f.Text.Contains('{')), "personne ne parle de lui à la taverne");
+        Probe(_saves is not null && CaptureSave().World.Fugitives.Count == 1, "il n'est pas sauvegardé");
+        WorldMonster? back = BringBack(man, MeetingCell());
+        Probe(back is not null && back.DisplayName == man.Name && back.Level == bandit.Level + man.Levels && back.View.GetNodeOrNull("Spoil") is not null, "il ne revient pas avec l'arme");
+        Fell(man, back!);
+        Probe(_loadout.Owned.Contains(man.WeaponId!) && _fugitives.All.Count == 0, "l'arme ne revient pas");
+        _monsters.Remove(back!);
+        back!.View.QueueFree();
+        _robbed = null;
+    }
+
+    /// <summary>L'arc dégrossi, étape après étape, jusqu'au bon arc.</summary>
+    private void ProbeStages()
+    {
+        IBagHost bag = this;
+        foreach (WeaponResource first in Catalog.Weapons.Where(w => w.NextStage is not null && Catalog.Weapons.All(o => o.NextStage != w)).ToList())
+        {
+            _loadout.Acquire(first.Id);
+            WeaponResource weapon = first;
+            while (weapon.NextStage is { } next)
+            {
+                Probe(!bag.CanImprove(weapon.Id) && bag.Improve(weapon.Id) is null && bag.StageText(weapon.Id).Contains(next.Name), $"{weapon.Id} s'améliore sans rien");
+                Enumerable.Range(0, weapon.StageUses).ToList().ForEach(_ => _upkeep.Handle(weapon.Id));
+                weapon.StageNeeds.ToList().ForEach(n => _inventory.Add(n.Key, n.Value));
+                Probe(bag.Improve(weapon.Id) is not null && _loadout.Owned.Contains(next.Id) && !_loadout.Owned.Contains(weapon.Id), $"{weapon.Id} ne devient pas {next.Id}");
+                Probe(next.Look?.Model is not null && next.Icon is not null && next.Durability > weapon.Durability && next.CritChance > weapon.CritChance, $"{next.Id} ne vaut pas mieux que {weapon.Id}");
+                weapon = next;
+            }
+
+            _loadout.Remove(weapon.Id);
+        }
     }
 
     private void ProbeTrade()

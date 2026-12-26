@@ -59,6 +59,19 @@ public partial class WeaponResource : Resource
     [Export(PropertyHint.Range, "0,100000000,or_greater")]
     public int BuyPrice { get; set; }
 
+    /// <summary>Ce que devient cette arme de fortune quand on la reprend (vide : elle ne s'améliore pas).</summary>
+    [ExportGroup("Étape suivante")]
+    [Export]
+    public WeaponResource? NextStage { get; set; }
+
+    /// <summary>Ce qu'il faut pour y arriver (identifiant de l'objet → quantité).</summary>
+    [Export]
+    public Godot.Collections.Dictionary<string, int> StageNeeds { get; set; } = new();
+
+    /// <summary>Cartes à jouer avec elle avant de savoir quoi changer.</summary>
+    [Export(PropertyHint.Range, "0,500")]
+    public int StageUses { get; set; }
+
     [ExportGroup("Affichage")]
     [Export]
     public Texture2D? Icon { get; set; }

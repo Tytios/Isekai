@@ -52,7 +52,7 @@ public static class MonsterBrain
         }
 
         Combatant? nearest = combat.EnemiesOf(self).OrderBy(e => e.Position.DistanceTo(self.Position)).FirstOrDefault();
-        if (nearest is null)
+        if (nearest is null || self.Ai is { IsHelpless: true } || combat.IsChanting(self))
         {
             return CombatDecision.End;
         }
@@ -99,7 +99,7 @@ public static class MonsterBrain
         bool Hits(CardInstance card, int points) => card.Definition.Kind == CardKind.Attack && card.Definition.Targeting == CardTargeting.Enemy && !card.Definition.IsDead
             && combat.CardCost(self, card) <= points && MagicHasMana(self, card) && combat.EnemiesOf(self).Any(e => combat.CanTargetFrom(card.Definition, self.Position, e));
 
-        return !self.Cards.Hand.Any(c => Hits(c, self.DecisionPoints)) && reserve.Cards.Hand.Any(c => Hits(c, self.DecisionPoints - combat.Rules.SwapCost));
+        return !self.Cards.Hand.Any(c => Hits(c, self.DecisionPoints)) && reserve.Cards.Hand.Any(c => Hits(c, self.DecisionPoints - combat.SwapCostOf(self)));
     }
 
     private static bool MagicHasMana(Combatant self, CardInstance card) => CombatSession.HasManaFor(self, card.Definition);
@@ -120,6 +120,11 @@ public static class MonsterBrain
         if (self.Prepared is { } strike)
         {
             return new MonsterIntent(MonsterIntentKind.Prepared, strike.Card, strike.Target);
+        }
+
+        if (combat.IsChanting(self))
+        {
+            return new MonsterIntent(MonsterIntentKind.Chant);
         }
 
         // Il tuera s'il le peut : l'annoncer plutôt qu'une fuite ou une esquive qui n'aura pas lieu.
@@ -563,8 +568,8 @@ public static class MonsterBrain
     /// un slime affamé ne recule jamais.
     /// </summary>
     private static bool WantsToFlee(CombatSession combat, Combatant self)
-        => self.Ai is { FleeHealthRatio: > 0f } profile
-            && (self.Hp <= self.MaxHp * profile.FleeHealthRatio || combat.MoraleBroken(self));
+        => combat.IsMakingOff(self) || (self.Ai is { FleeHealthRatio: > 0f } profile
+            && (self.Hp <= self.MaxHp * profile.FleeHealthRatio || combat.MoraleBroken(self)));
 
     private static CombatDecision? DecideFlight(CombatSession combat, Combatant self, Dictionary<HexCoord, int> reachable)
     {
@@ -678,6 +683,7 @@ public static class MonsterBrain
             score /= 2;
         }
 
-        return score;
+        // Qui ne se défend pas ne presse pas : on garde ses coups pour celui qui en rend.
+        return target?.Ai is { IsHelpless: true } ? score / 2 : score;
     }
 }

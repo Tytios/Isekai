@@ -46,6 +46,7 @@ public static class InputActions
     public const string Crouch = "crouch";
     public const string Mount = "mount";
     public const string SwapWeapon = "swap_weapon";
+    public const string Skills = "skills";
     public const string SortBag = "bag_sort";
     public const string StackPiles = "bag_stack";
     public const string SplitPile = "bag_split";
@@ -70,6 +71,7 @@ public static class InputActions
         (WorldMap, "CARTE DU MONDE", Key.M),
         (Career, "CARTE D'AVENTURIER", Key.G),
         (Bestiary, "BESTIAIRE", Key.B),
+        (Skills, "ARBRE DE COMPÉTENCES", Key.T),
         (Meditate, "MÉDITER", Key.N),
         (HeroPanel, "CADRE DU HÉROS : DÉTAIL", Key.P),
         (SwapWeapon, "CHANGER D'ARME", Key.R),

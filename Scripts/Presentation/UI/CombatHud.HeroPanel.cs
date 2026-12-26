@@ -19,6 +19,7 @@ public partial class CombatHud
     private bool _heroOpen;
     private bool _heroFighting;
     private bool _hasPoints;
+    private int _skillPoints;
     private int _maxMana;
 
     /// <summary>Bord droit du cadre du héros, en pixels d'interface.</summary>
@@ -26,6 +27,17 @@ public partial class CombatHud
 
     /// <summary>Bas du cadre du héros, en pixels d'interface.</summary>
     public float HeroPanelBottom => _heroPanel.Position.Y + _heroPanel.Size.Y;
+
+    /// <summary>Des points de compétence attendent : un petit hexagone d'or sous la flèche, sans un mot.</summary>
+    public void ShowSkillPoints(int points)
+    {
+        _heroArrow.TooltipText = points > 0 ? $"{points} point(s) de compétence à placer ({K(InputActions.Skills)})" : _heroOpen ? "Replier" : "Voir le détail";
+        if (_skillPoints != points)
+        {
+            _skillPoints = points;
+            _heroArrow.QueueRedraw();
+        }
+    }
 
     /// <summary>Le détail est-il montré ?</summary>
     public bool IsHeroPanelOpen => _heroOpen;
@@ -137,5 +149,11 @@ public partial class CombatHud
         float way = _heroOpen ? -1f : 1f;
         Color color = _heroArrow.IsHovered() ? Inks.Gold : Inks.Halo;
         _heroArrow.DrawPolyline(new[] { middle + new Vector2(-8f, -4f * way), middle + new Vector2(0f, 4f * way), middle + new Vector2(8f, -4f * way) }, color, 3f, true);
+        if (_skillPoints > 0)
+        {
+            Vector2 at = middle + new Vector2(0f, 24f);
+            _heroArrow.DrawColoredPolygon(SkillHex.Corners(at, 9f), Inks.Gold with { A = 0.22f });
+            _heroArrow.DrawColoredPolygon(SkillHex.Corners(at, 5.5f), Inks.Gold);
+        }
     }
 }

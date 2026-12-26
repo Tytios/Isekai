@@ -110,11 +110,17 @@ public sealed record HeroSave
     /// <summary>Usure, par arme ou pièce de tenue. Absente des anciennes sauvegardes : tout est neuf.</summary>
     public Dictionary<string, int> Wear { get; init; } = new();
 
+    /// <summary>Cartes jouées avec les armes de fortune, pour leur prochaine étape.</summary>
+    public Dictionary<string, int> Handled { get; init; } = new();
+
     /// <summary>Entraînements suivis au village. Absent des anciennes sauvegardes : aucun.</summary>
     public List<string> Training { get; init; } = new();
 
     /// <summary>Enchaînements cachés déjà réussis (§7.11). Absent des anciennes sauvegardes : aucun.</summary>
     public List<string> DiscoveredCombos { get; init; } = new();
+
+    /// <summary>Compétences apprises dans l'arbre. Absentes des anciennes sauvegardes : tous les points sont à placer.</summary>
+    public List<string> Skills { get; init; } = new();
 
     /// <summary>Pièces portées, par emplacement. Absent des anciennes sauvegardes : <c>null</c>, la tenue de débutant.</summary>
     public Dictionary<WornSlot, string>? Worn { get; init; }
@@ -153,6 +159,9 @@ public sealed record HeroSave
 
     /// <summary>Il a acheté un cheval.</summary>
     public bool Horse { get; init; }
+
+    /// <summary>Plus longue série de vagues tenue au terrain d'essai de Hilda.</summary>
+    public int PracticeRecord { get; init; }
 
     /// <summary>Apparence et nom choisis à la création. Absent des anciennes sauvegardes : <c>null</c>, le héros par défaut.</summary>
     public HeroLook? Look { get; init; }
@@ -229,6 +238,12 @@ public sealed record WorldSave
     public List<Town.Rumor> Rumors { get; init; } = new();
 
     public List<string> News { get; init; } = new();
+
+    /// <summary>Bandits et gobelins échappés, qui reviendront. Absents des anciennes sauvegardes : personne.</summary>
+    public List<World.Fugitive> Fugitives { get; init; } = new();
+
+    /// <summary>Combien il y en a eu en tout (pour ne pas reprendre les mêmes noms).</summary>
+    public int FugitiveCount { get; init; }
 
     /// <summary>Ce que le monde retient du héros.</summary>
     public Town.ChronicleSave Chronicle { get; init; } = new();
@@ -372,6 +387,7 @@ public static class SaveCodec
         BackOff = loadout?.BackOff?.Id,
         Decks = progress.Decks.ToDictionary(kv => kv.Key, kv => kv.Value.ToList()),
         DiscoveredCombos = progress.DiscoveredCombos.Order(StringComparer.Ordinal).ToList(),
+        Skills = progress.Skills.ToList(),
     };
 
     /// <summary>

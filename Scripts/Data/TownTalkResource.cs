@@ -15,6 +15,18 @@ public partial class TownTalkResource : Resource
     [Export]
     public string[] Monster { get; set; } = System.Array.Empty<string>();
 
+    /// <summary>Quelqu'un qui a échappé au héros. {nom}, {marque}, {lieu}.</summary>
+    [Export]
+    public string[] Fugitive { get; set; } = System.Array.Empty<string>();
+
+    /// <summary>Quelqu'un qui l'a mis à terre. {nom}, {marque}, {lieu}.</summary>
+    [Export]
+    public string[] Winner { get; set; } = System.Array.Empty<string>();
+
+    /// <summary>Et qui lui a pris une arme. {nom}, {marque}, {lieu}, {arme}.</summary>
+    [Export]
+    public string[] Robber { get; set; } = System.Array.Empty<string>();
+
     /// <summary>Un groupe blessé. {nom}, {lieu}.</summary>
     [Export]
     public string[] Party { get; set; } = System.Array.Empty<string>();

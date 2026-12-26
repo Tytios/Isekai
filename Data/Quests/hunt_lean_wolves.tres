@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/lean_wolf.tres" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "hunt_lean_wolves"
+Title = "Il a mangé la gamelle"
+Description = "Un loup tout maigre rôde derrière la ferme. Il n’a pas pris de poule : il a mangé la gamelle du chien. En fer. Le chien s’est caché. Il y en a au moins deux."
+Author = "La ferme du pré bas"
+Hand = 1
+Kind = 0
+Monster = ExtResource("r1")
+Count = 2
+MinRank = 0
+RewardGold = 9
+RewardXp = 26
+RankPoints = 10
+RenewSeconds = 480.0
+Advice = "Un loup maigre a peur, et un loup qui a peur se sauve dès qu’il saigne. Coupez-lui la route."
+Thanks = "Le chien vous remercie. Enfin, il est sorti de sous le lit."

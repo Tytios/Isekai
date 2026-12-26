@@ -51,6 +51,7 @@ public partial class CombatHud : CanvasLayer
     private string _heroDetail = string.Empty;
     private string _staminaText = string.Empty;
     private Label _banner = null!;
+    private Label _goal = null!;
     private Label _timer = null!;
     private PanelContainer _enemyPanel = null!;
     private VBoxContainer _enemyList = null!;
@@ -101,6 +102,7 @@ public partial class CombatHud : CanvasLayer
         root.AddChild(BuildWound());
         root.AddChild(BuildHeroPanel());
         root.AddChild(BuildBanner());
+        root.AddChild(BuildGoal());
         root.AddChild(BuildTimer());
         root.AddChild(BuildInitiativeBar());
         root.AddChild(BuildEnemyPanel());
@@ -138,13 +140,14 @@ public partial class CombatHud : CanvasLayer
     public void ShowExploration()
     {
         _banner.Visible = false;
+        _goal.Visible = false;
         _initiativeBar.Visible = false;
         _planBar.Visible = false;
         _timer.Visible = false;
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
         _combatActions.Visible = false;
-        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Crouch)} : S'ACCROUPIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Bestiary)} : BESTIAIRE   ·   {(InputActions.OnPad ? "STICK DROIT" : "CLIC DROIT")} : REGARDER   ·   {(InputActions.OnPad ? Pad(PadContext.Walk, PadOrder.Back) : "ÉCHAP")} : PAUSE");
+        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Crouch)} : S'ACCROUPIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Bestiary)} : BESTIAIRE   ·   {K(InputActions.Skills)} : COMPÉTENCES   ·   {(InputActions.OnPad ? "STICK DROIT" : "CLIC DROIT")} : REGARDER   ·   {(InputActions.OnPad ? Pad(PadContext.Walk, PadOrder.Back) : "ÉCHAP")} : PAUSE");
         _controls.Visible = true;
         _heroFighting = false;
         RefreshHeroLines();
@@ -154,13 +157,14 @@ public partial class CombatHud : CanvasLayer
     public void ShowHamlet()
     {
         ShowExploration();
-        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Interact)} : PARLER / INTERAGIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Career)} : RANG   ·   {K(InputActions.Bestiary)} : BESTIAIRE   ·   {K(InputActions.Meditate)} : MÉDITER   ·   {(InputActions.OnPad ? Pad(PadContext.Walk, PadOrder.Back) : "ÉCHAP")} : PAUSE");
+        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Interact)} : PARLER / INTERAGIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Career)} : RANG   ·   {K(InputActions.Bestiary)} : BESTIAIRE   ·   {K(InputActions.Skills)} : COMPÉTENCES   ·   {K(InputActions.Meditate)} : MÉDITER   ·   {(InputActions.OnPad ? Pad(PadContext.Walk, PadOrder.Back) : "ÉCHAP")} : PAUSE");
     }
 
     /// <summary>Mode combat : main, ennemis, actions.</summary>
     public void ShowCombat()
     {
         _banner.Visible = true;
+        _goal.Visible = true;
         _enemyPanel.Visible = true;
         _hand.GetParent<Control>().Visible = true;
         _combatActions.Visible = true;
@@ -220,6 +224,18 @@ public partial class CombatHud : CanvasLayer
     }
 
     public void SetBanner(string text) => _banner.Text = text;
+
+    /// <summary>But du combat, sous le numéro du tour (vide : rien à dire).</summary>
+    public void SetGoal(string text, Isekai.Simulation.Combat.FightGoalState state)
+    {
+        _goal.Text = text;
+        _goal.Modulate = state switch
+        {
+            Isekai.Simulation.Combat.FightGoalState.Reached => new Color(0.66f, 0.95f, 0.72f),
+            Isekai.Simulation.Combat.FightGoalState.Missed => new Color(0.72f, 0.72f, 0.76f),
+            _ => new Color(1f, 0.87f, 0.55f),
+        };
+    }
 
     /// <summary>
     /// Sablier sous le bandeau : « null » le cache. En rouge sous 10 s, pour prévenir que le tour
@@ -491,6 +507,17 @@ public partial class CombatHud : CanvasLayer
         _banner.OffsetTop = 28;
         _banner.GrowHorizontal = Control.GrowDirection.Both;
         return _banner;
+    }
+
+    private Control BuildGoal()
+    {
+        _goal = new Label { HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
+        _goal.AddThemeFontSizeOverride("font_size", 19);
+        AddOutline(_goal);
+        _goal.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
+        _goal.OffsetTop = 168;
+        _goal.GrowHorizontal = Control.GrowDirection.Both;
+        return _goal;
     }
 
     private Control BuildEnemyPanel()

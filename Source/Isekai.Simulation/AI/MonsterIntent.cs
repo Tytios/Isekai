@@ -24,6 +24,9 @@ public enum MonsterIntentKind
     /// <summary>Il cherchera à fuir le combat.</summary>
     Flee,
 
+    /// <summary>Il officie : son rituel avance si rien ne le blesse.</summary>
+    Chant,
+
     /// <summary>Aucune carte utile : il se rapprochera.</summary>
     Approach,
 }

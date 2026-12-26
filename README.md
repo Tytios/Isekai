@@ -63,6 +63,10 @@ Ou à la main :
 | `--equip=hunting_bow,round_shield` | Développement : donne et équipe ces armes |
 | `--worn=0.8` | Développement : l'équipement a déjà perdu cette part de sa solidité (avec `--show=repair` : chez le fondeur) |
 | `--demo-swap` | Développement : le tour type de `--demo-plan` sort aussi l'arme du dos |
+| `--level=13` / `--skills=premier_sang,oeil_vif` | Développement : niveau du héros, compétences apprises (l'arbre s'ouvre avec `--press=T`) |
+| `--goal=Waves` / `--with=goblin_archer` | Développement (avec `--near=… --fight`) : impose un but au combat (`Waves`, `Thief`, `Hold`, `Protect`, `Ritual`), ajoute des ennemis |
+| `--show=practice` / `waves` / `swap` | Développement : le terrain d'essai de Hilda, la série de vagues, la leçon des deux armes |
+| `--show=fugitive` / `--show=stage --bag` | Développement : un bandit revenu avec une arme volée ; une arme de fortune prête à être améliorée |
 | `--near=alpha_wolf` | Développement : place le héros à 3 cases du repaire de ce monstre |
 | `--fight` | Développement (avec `--near`) : engage aussitôt le combat contre ce monstre |
 | `--escort` | Développement : un groupe d'aventuriers escorte le héros |
@@ -109,7 +113,7 @@ Ou à la main :
 | `--slots` | Développement : ouvre le choix des emplacements de sauvegarde au menu |
 | `--help-chance=N` | Développement : chance (en %) qu'un groupe voisin propose son aide |
 | `--probe` | Sondes de test : le jeu se contrôle seul (données, formation, menus à 4 formats d'écran, commerce, marche, combat, retour) et se ferme avec le code 1 en cas d'échec. `--probe=1` à `6` en font chacun une part, à lancer en même temps (trois ou quatre à la fois) |
-| `--balance` | Développement : mesure les combats du début de partie (vraies données, IA des deux côtés, 60 combats par case) et les écrit dans la console. `--balance=habits` (ou `habits1` à `habits4`, un quart chacun) observe le comportement de chaque espèce. `--balance=foes` et `--balance=alpha` en font chacun une moitié, `--balance=dungeon` mesure les donjons salle par salle. `--balance=ladder` (ou `ladder1` à `ladder4`) mesure tous les niveaux jusqu'au dragon, `--balance=weapons` compare les armes. `--balance=world` fait vivre le monde 400 jours et écrit populations, alphas et prix |
+| `--balance` | Développement : mesure les combats du début de partie (vraies données, IA des deux côtés, 60 combats par case) et les écrit dans la console. `--balance=habits` (ou `habits1` à `habits4`, un quart chacun) observe le comportement de chaque espèce. `--balance=foes` (ou `foes1` à `foes4`) et `--balance=alpha` en font chacun une moitié, `--balance=dungeon` mesure les donjons salle par salle. `--balance=ladder` (ou `ladder1` à `ladder4`) mesure tous les niveaux jusqu'au dragon, `--balance=weapons` compare les armes. `--balance=world` fait vivre le monde 400 jours et écrit populations, alphas et prix |
 | `--settlement=N` | Développement : place le héros au village N (0 : le premier, 1 : Combegrise, 2 : la capitale) ; `--hamlet`, `--hall` et `--tavern` parlent alors de celui-là |
 | `--signpost=N` | Développement : place le héros devant un écriteau de la route de la capitale (0 à 5) |
 | `--show=scène` | Développement : ouvre une scène pour la voir (`ruin`, `roll`, `awake`, `table`, `thirteen`, `meals`, `song`, `brawl`, `fists`, `lair`, `den`, `denroom`, `sneak`, `denfight`, `chest`, `cart`, `caravan`, `escort`, `ambush`, `horse`, `ride`, `stable`, `carcass`, et pour les donjons `gate:0`, `dungeon:0`, `dungeonfight:0`, `dungeonend:0`, `gatefull:0`, `dungeoncrew:0`, de 0 à 3 ; `encounter:cold_camp` pour une rencontre ; `fight:open`, `far`, `tired`, `refused` ou `engaged` pour l'icône d'un combat) |
@@ -164,7 +168,7 @@ Isekai/
 │                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; combats.py : gestes de combat ; quatre_pattes.py : quadrupèdes ; illustrer_creature.py : portrait et carte d'une créature ; portrait_personnage.py : portrait d'un personnage ;
 │                            generer_mains.py et generer_gestes.py : bras, marteau, enclume, bandage ;
 │                            generer_capitale.py et batir_capitale.py : modèles, puis scène de la capitale) ;
-│                            generer_theme.py (thème de l'interface)
+│                            generer_theme.py (thème de l'interface) ; generer_competences.py (arbre de compétences et ses icônes)
 ├─ Docs/                    Documents de conception (game design, règles techniques, production)
 └─ CREDITS.md               Registre des ressources tierces et de leurs licences
 ```

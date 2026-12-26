@@ -44,7 +44,7 @@ public partial class WorldController
     private double SackKilos => _inventory.Items.Sum(i => (_itemsById.GetValueOrDefault(i.Key)?.Weight ?? 0.5) * i.Value);
 
     /// <summary>Les sacoches comptent dès qu'on a le cheval : il attend à l'écurie, ou il suit.</summary>
-    private double SackCapacity => Burden.Capacity(_progress.Level, _ownsHorse ? Catalog.Living?.SaddleKilos ?? 0 : 0);
+    private double SackCapacity => Burden.Capacity(_progress.Level, _ownsHorse ? Catalog.Living?.SaddleKilos ?? 0 : 0) + Skilled(SkillEffect.Carry);
 
     private string BurdenText => $"SAC {SackKilos:0.#} / {SackCapacity:0} KG  ·  {Burden.Describe(SackKilos / SackCapacity).ToUpperInvariant()}";
 

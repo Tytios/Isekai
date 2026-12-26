@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="WeaponResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Weapons/hide_shield.tres" id="next"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Items/bark_shield.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="1_weapon"]
 [ext_resource type="Resource" path="res://Data/Combos/shield_counter_bash.tres" id="k1"]
@@ -23,3 +24,6 @@ BuyPrice = 0
 Look = ExtResource("2_look")
 Durability = 40
 FullRepairPrice = 8
+NextStage = ExtResource("next")
+StageNeeds = Dictionary[String, int]({"leather": 2, "plant_fiber": 2})
+StageUses = 15

@@ -4,6 +4,7 @@ using Godot;
 using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.Combat;
+using Isekai.Simulation.Progression;
 using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
@@ -67,7 +68,7 @@ public partial class WorldController
     {
         // Fatigue moyenne : moins de PD ; fatigue forte : cartes Épuisement dans le deck (§7.8).
         int decisionPoints = System.Math.Max(1, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(_progress.Level) + HeroStats.DecisionPoints - _stamina.DecisionPointPenalty);
-        var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, decisionPoints, start, HeroDeck(cardData), shuffle, currentHp: _heroHp)
+        var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, decisionPoints, start, HeroDeck(cardData), shuffle, currentHp: _trialPlan is null ? _heroHp : MaxHeroHp)
         {
             KeptDecisionPoints = KeptDecisionPoints,
             Combos = HeroCombos(_loadout).Select(c => c.ToDefinition()).ToArray(),
@@ -77,7 +78,8 @@ public partial class WorldController
             SpellPower = HeroSpellPower,
             Mana = _magic.Mana,
             // « --crit » : chaque coup est critique (captures).
-            CritChance = OS.GetCmdlineUserArgs().Contains("--crit") ? 100 : Held.Sum(w => w.CritChance),
+            CritChance = OS.GetCmdlineUserArgs().Contains("--crit") ? 100 : Held.Sum(w => w.CritChance) + Skilled(SkillEffect.Critical),
+            Perks = _skillTree.PerksOf(_progress.Skills),
             Armor = HeroStats.Armor,
             FromShadow = fromShadow,
             HeldName = HeldName(_loadout),
@@ -195,7 +197,7 @@ public partial class WorldController
         var cardData = new Dictionary<CardDefinition, CardResource>();
         System.Func<CardSheet, CardDefinition?> cards = CardFinder(cardData);
         CombatSession? session = _combat is null && !MenuOpen && !_changingRoom ? open.Sheet.Build(Rules.ToRules(), cards, ComboById) : null;
-        if (session?.ById(open.You) is not { } hero || session.Combatants.Any(c => c != hero && FighterVisual(c) is null))
+        if (session?.ById(open.You) is not { } hero || session.Combatants.Concat(session.Waves.SelectMany(w => w)).Any(c => c != hero && FighterVisual(c) is null))
         {
             Log.Info(LogCategory, "Combat de l'hôte impossible à suivre maintenant : le jeu joue ce héros.");
             Game.Instance.Net.Send(1, new FightLeaveMessage());
@@ -209,7 +211,7 @@ public partial class WorldController
         _foughtFrom = _heroView.GlobalPosition;
         var views = new Dictionary<Combatant, UnitView>();
         var portraits = new Dictionary<Combatant, Texture2D>();
-        foreach (Combatant combatant in session.Combatants)
+        foreach (Combatant combatant in session.Combatants.Concat(session.Waves.SelectMany(w => w)))
         {
             AddFighterView(combatant, combatant == hero, views, portraits);
         }
@@ -228,7 +230,7 @@ public partial class WorldController
             _bestiary.Meet(species);
         }
 
-        ShowArena(open.Sheet.Display(), open.Sheet.Radius, open.Sheet.Place, views);
+        ShowArena(open.Sheet.Display(), open.Sheet.Radius, open.Sheet.Place, views, session);
         _combat = new CombatController
         {
             Name = "Combat",
@@ -370,7 +372,7 @@ public partial class WorldController
     private UnitVisualResource? FighterVisual(Combatant combatant)
         => combatant.Team == Team.Monsters ? DenSpecies().FirstOrDefault(m => m.Id == combatant.DefinitionId)?.Visual
             : combatant.Ai is null ? VisualOf(_hostLook)
-            : Parties.SelectMany(p => p.Members).FirstOrDefault(m => m.Id == combatant.DefinitionId)?.Visual;
+            : Parties.SelectMany(p => p.Members).FirstOrDefault(m => m.Id == combatant.DefinitionId)?.Visual ?? Catalog.Living?.Peddlers.FirstOrDefault(p => p.Id == combatant.DefinitionId)?.Visual;
 
     // ───────────────────────────── Seul, en surface ─────────────────────────────
 

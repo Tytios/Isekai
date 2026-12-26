@@ -7,5 +7,5 @@ script = ExtResource("t")
 Id = "second_bite"
 Name = "Second coup"
 Text = "Frappe une seconde fois, plus faiblement."
-Species = Array[String](["iron_fang_wolf", "shadow_hound", "rift_jackal", "werewolf", "three_headed_hound", "two_headed_ogre"])
+Species = Array[String](["lean_wolf", "iron_fang_wolf", "shadow_hound", "rift_jackal", "werewolf", "three_headed_hound", "two_headed_ogre"])
 Echo = 0.35

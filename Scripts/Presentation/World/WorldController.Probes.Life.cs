@@ -152,6 +152,28 @@ public partial class WorldController
     {
         await Frames(20);
         _purse.Earn(60);
+        if (scene == "fugitive")
+        {
+            // Un bandit a gagné : il revient avec l'arme de rechange dans le dos.
+            _loadout.Acquire("notched_axe");
+            RobHero(new List<WorldMonster> { Extra(Species.First(m => m.Id == "marauder"), _heroCell) });
+            WorldMonster back = BringBack(_fugitives.All[0], HexCoord.Ring(_heroCell, 1).First(_map.IsWalkable))!;
+            back.WaryUntil = back.NextThinkAt = _time + 600;
+            back.View.GlobalPosition = _heroView.GlobalPosition + new Vector3(2.2f, 0f, 1.2f);
+            back.View.Rotation = new Vector3(0f, Mathf.DegToRad(20f), 0f);
+            return;
+        }
+
+        if (scene == "stage")
+        {
+            // Une arme de fortune prête à être améliorée.
+            _loadout.Acquire("crude_bow");
+            WeaponResource rough = _weaponsById["crude_bow"];
+            Enumerable.Range(0, rough.StageUses).ToList().ForEach(_ => _upkeep.Handle(rough.Id));
+            rough.StageNeeds.ToList().ForEach(n => _inventory.Add(n.Key, n.Value));
+            return;
+        }
+
         if (scene is "duo" or "duofight")
         {
             await ShowDuo();
@@ -163,6 +185,14 @@ public partial class WorldController
             // Avec « --house=family --give-loot ».
             OpenChest();
             _chestMenu!.StoreMaterials();
+            return;
+        }
+
+        if (scene is "practice" or "waves" or "swap")
+        {
+            // Le terrain d'essai de Hilda : la fenêtre, une série de vagues, ou la leçon des deux armes.
+            Species.Take(12).ToList().ForEach(s => _bestiary.Meet(s.Id));
+            (scene switch { "practice" => () => OpenPractice(), "waves" => BeginSeries, _ => (System.Action)BeginSwapLesson })();
             return;
         }
 

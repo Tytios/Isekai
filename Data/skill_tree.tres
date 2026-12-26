@@ -1,0 +1,422 @@
+[gd_resource type="Resource" script_class="SkillTreeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/SkillTreeResource.cs" id="tree"]
+[ext_resource type="Script" path="res://Scripts/Data/SkillBranchResource.cs" id="branch"]
+[ext_resource type="Script" path="res://Scripts/Data/SkillNodeResource.cs" id="node"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/premier_sang.svg" id="i_premier_sang"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/oeil_vif.svg" id="i_oeil_vif"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/enchainement.svg" id="i_enchainement"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/curee.svg" id="i_curee"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/dos_au_mur.svg" id="i_dos_au_mur"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/ouverture.svg" id="i_ouverture"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/garde_haute.svg" id="i_garde_haute"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/peau_dure.svg" id="i_peau_dure"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/riposte.svg" id="i_riposte"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/bras_lourd.svg" id="i_bras_lourd"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/tete_froide.svg" id="i_tete_froide"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/encore_debout.svg" id="i_encore_debout"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/main_leste.svg" id="i_main_leste"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/pied_sur.svg" id="i_pied_sur"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/elan.svg" id="i_elan"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/pas_de_cote.svg" id="i_pas_de_cote"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/souffle_garde.svg" id="i_souffle_garde"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/deux_armes.svg" id="i_deux_armes"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/fouineur.svg" id="i_fouineur"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/bon_marcheur.svg" id="i_bon_marcheur"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/soigneux.svg" id="i_soigneux"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/herboriste.svg" id="i_herboriste"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/dos_solide.svg" id="i_dos_solide"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/nez_creux.svg" id="i_nez_creux"]
+
+[sub_resource type="Resource" id="b0"]
+script = ExtResource("branch")
+Name = "Lame"
+Motto = "Frapper le premier, et le dernier."
+Ink = Color(1.0, 0.45, 0.42, 1)
+Way = Vector2(1, -1)
+
+[sub_resource type="Resource" id="premier_sang"]
+script = ExtResource("node")
+Id = "premier_sang"
+Name = "Premier sang"
+Branch = 0
+Cost = 1
+Requires = PackedStringArray()
+Effect = 0
+Amount = 1
+Text = "+1 dégât à toutes tes cartes pendant le premier tour."
+Word = "Le combat commence quand tu le décides."
+Icon = ExtResource("i_premier_sang")
+Spot = Vector2(104, -62)
+IsCrown = false
+
+[sub_resource type="Resource" id="oeil_vif"]
+script = ExtResource("node")
+Id = "oeil_vif"
+Name = "Œil vif"
+Branch = 0
+Cost = 1
+Requires = PackedStringArray("premier_sang")
+Effect = 1
+Amount = 3
+Text = "+3 % de chance de coup critique."
+Word = "Il y a toujours un endroit où l'armure ferme mal."
+Icon = ExtResource("i_oeil_vif")
+Spot = Vector2(164, -168)
+IsCrown = false
+
+[sub_resource type="Resource" id="enchainement"]
+script = ExtResource("node")
+Id = "enchainement"
+Name = "Enchaînement net"
+Branch = 0
+Cost = 1
+Requires = PackedStringArray("premier_sang")
+Effect = 4
+Amount = 2
+Text = "+2 dégâts au coup offert par un enchaînement réussi."
+Word = "Un geste en appelle un autre."
+Icon = ExtResource("i_enchainement")
+Spot = Vector2(222, -66)
+IsCrown = false
+
+[sub_resource type="Resource" id="curee"]
+script = ExtResource("node")
+Id = "curee"
+Name = "Curée"
+Branch = 0
+Cost = 2
+Requires = PackedStringArray("oeil_vif", "enchainement")
+Effect = 2
+Amount = 2
+Text = "Un ennemi tombe sous tes coups : 2 PD te reviennent, une fois par tour."
+Word = "Au suivant."
+Icon = ExtResource("i_curee")
+Spot = Vector2(276, -178)
+IsCrown = false
+
+[sub_resource type="Resource" id="dos_au_mur"]
+script = ExtResource("node")
+Id = "dos_au_mur"
+Name = "Dos au mur"
+Branch = 0
+Cost = 2
+Requires = PackedStringArray("enchainement", "curee")
+Effect = 3
+Amount = 2
+Text = "+2 dégâts à toutes tes cartes quand il te reste moins de 30 % de tes PV."
+Word = "C'est justement là qu'il ne fallait pas te coincer."
+Icon = ExtResource("i_dos_au_mur")
+Spot = Vector2(346, -84)
+IsCrown = false
+
+[sub_resource type="Resource" id="ouverture"]
+script = ExtResource("node")
+Id = "ouverture"
+Name = "Ouverture parfaite"
+Branch = 0
+Cost = 3
+Requires = PackedStringArray("curee", "dos_au_mur")
+Effect = 0
+Amount = 3
+Text = "+3 dégâts de plus à toutes tes cartes pendant le premier tour."
+Word = "Certains combats ne durent que le temps d'y entrer."
+Icon = ExtResource("i_ouverture")
+Spot = Vector2(388, -222)
+IsCrown = true
+
+[sub_resource type="Resource" id="b1"]
+script = ExtResource("branch")
+Name = "Rempart"
+Motto = "Être encore là quand ils fatiguent."
+Ink = Color(0.5, 0.82, 1.0, 1)
+Way = Vector2(-1, -1)
+
+[sub_resource type="Resource" id="garde_haute"]
+script = ExtResource("node")
+Id = "garde_haute"
+Name = "Garde haute"
+Branch = 1
+Cost = 1
+Requires = PackedStringArray()
+Effect = 6
+Amount = 3
+Text = "Tu commences chaque combat avec 3 de parade."
+Word = "Le bouclier d'abord. Les politesses ensuite."
+Icon = ExtResource("i_garde_haute")
+Spot = Vector2(-104, -62)
+IsCrown = false
+
+[sub_resource type="Resource" id="peau_dure"]
+script = ExtResource("node")
+Id = "peau_dure"
+Name = "Peau dure"
+Branch = 1
+Cost = 1
+Requires = PackedStringArray("garde_haute")
+Effect = 16
+Amount = 5
+Text = "+5 PV maximum."
+Word = "À force de prendre des coups, on les connaît."
+Icon = ExtResource("i_peau_dure")
+Spot = Vector2(-164, -168)
+IsCrown = false
+
+[sub_resource type="Resource" id="riposte"]
+script = ExtResource("node")
+Id = "riposte"
+Name = "Riposte"
+Branch = 1
+Cost = 1
+Requires = PackedStringArray("garde_haute")
+Effect = 7
+Amount = 2
+Text = "+2 dégâts quand tu contres après une parade parfaite."
+Word = "Rendre la monnaie, avec un pourboire."
+Icon = ExtResource("i_riposte")
+Spot = Vector2(-222, -66)
+IsCrown = false
+
+[sub_resource type="Resource" id="bras_lourd"]
+script = ExtResource("node")
+Id = "bras_lourd"
+Name = "Bras lourd"
+Branch = 1
+Cost = 2
+Requires = PackedStringArray("peau_dure", "riposte")
+Effect = 5
+Amount = 1
+Text = "+1 de parade à chaque carte qui en donne."
+Word = "On ne pare pas avec les poignets. On pare avec le dos."
+Icon = ExtResource("i_bras_lourd")
+Spot = Vector2(-276, -178)
+IsCrown = false
+
+[sub_resource type="Resource" id="tete_froide"]
+script = ExtResource("node")
+Id = "tete_froide"
+Name = "Tête froide"
+Branch = 1
+Cost = 2
+Requires = PackedStringArray("riposte", "bras_lourd")
+Effect = 8
+Amount = 1
+Text = "La première carte de statut de chaque combat ne prend pas sur toi."
+Word = "Peur, venin, crachat : tu as déjà vu tout ça."
+Icon = ExtResource("i_tete_froide")
+Spot = Vector2(-346, -84)
+IsCrown = false
+
+[sub_resource type="Resource" id="encore_debout"]
+script = ExtResource("node")
+Id = "encore_debout"
+Name = "Encore debout"
+Branch = 1
+Cost = 3
+Requires = PackedStringArray("bras_lourd", "tete_froide")
+Effect = 9
+Amount = 1
+Text = "Une fois par combat, un coup qui devait te tuer te laisse 1 PV."
+Word = "Pas aujourd'hui."
+Icon = ExtResource("i_encore_debout")
+Spot = Vector2(-388, -222)
+IsCrown = true
+
+[sub_resource type="Resource" id="b2"]
+script = ExtResource("branch")
+Name = "Vent"
+Motto = "Ne jamais être où on t'attend."
+Ink = Color(0.45, 0.92, 0.72, 1)
+Way = Vector2(1, 1)
+
+[sub_resource type="Resource" id="main_leste"]
+script = ExtResource("node")
+Id = "main_leste"
+Name = "Main leste"
+Branch = 2
+Cost = 1
+Requires = PackedStringArray()
+Effect = 11
+Amount = 1
+Text = "Changer d'arme en combat coûte 1 PD de moins."
+Word = "La main sait où est la poignée."
+Icon = ExtResource("i_main_leste")
+Spot = Vector2(104, 62)
+IsCrown = false
+
+[sub_resource type="Resource" id="pied_sur"]
+script = ExtResource("node")
+Id = "pied_sur"
+Name = "Pied sûr"
+Branch = 2
+Cost = 1
+Requires = PackedStringArray("main_leste")
+Effect = 13
+Amount = 1
+Text = "+1 dégât à tes cartes quand tu frappes de plus haut."
+Word = "Monter fatigue. Tomber sur quelqu'un, beaucoup moins."
+Icon = ExtResource("i_pied_sur")
+Spot = Vector2(164, 168)
+IsCrown = false
+
+[sub_resource type="Resource" id="elan"]
+script = ExtResource("node")
+Id = "elan"
+Name = "Élan"
+Branch = 2
+Cost = 1
+Requires = PackedStringArray("main_leste")
+Effect = 12
+Amount = 1
+Text = "+1 dégât au coup qui suit un changement d'arme."
+Word = "Le poids de l'une lance l'autre."
+Icon = ExtResource("i_elan")
+Spot = Vector2(222, 66)
+IsCrown = false
+
+[sub_resource type="Resource" id="pas_de_cote"]
+script = ExtResource("node")
+Id = "pas_de_cote"
+Name = "Pas de côté"
+Branch = 2
+Cost = 2
+Requires = PackedStringArray("pied_sur", "elan")
+Effect = 10
+Amount = 1
+Text = "Ton premier pas de chaque tour ne coûte rien."
+Word = "Il suffit souvent d'un pas."
+Icon = ExtResource("i_pas_de_cote")
+Spot = Vector2(276, 178)
+IsCrown = false
+
+[sub_resource type="Resource" id="souffle_garde"]
+script = ExtResource("node")
+Id = "souffle_garde"
+Name = "Souffle gardé"
+Branch = 2
+Cost = 2
+Requires = PackedStringArray("elan", "pas_de_cote")
+Effect = 14
+Amount = 1
+Text = "Tu gardes 1 PD de plus d'un tour à l'autre."
+Word = "Celui qui attend n'est pas en retard."
+Icon = ExtResource("i_souffle_garde")
+Spot = Vector2(346, 84)
+IsCrown = false
+
+[sub_resource type="Resource" id="deux_armes"]
+script = ExtResource("node")
+Id = "deux_armes"
+Name = "Deux armes, un geste"
+Branch = 2
+Cost = 3
+Requires = PackedStringArray("pas_de_cote", "souffle_garde")
+Effect = 11
+Amount = 1
+Text = "Changer d'arme en combat coûte encore 1 PD de moins."
+Word = "On ne voit plus laquelle a frappé."
+Icon = ExtResource("i_deux_armes")
+Spot = Vector2(388, 222)
+IsCrown = true
+
+[sub_resource type="Resource" id="b3"]
+script = ExtResource("branch")
+Name = "Débrouille"
+Motto = "Faire beaucoup avec pas grand-chose."
+Ink = Color(1.0, 0.8, 0.38, 1)
+Way = Vector2(-1, 1)
+
+[sub_resource type="Resource" id="fouineur"]
+script = ExtResource("node")
+Id = "fouineur"
+Name = "Fouineur"
+Branch = 3
+Cost = 1
+Requires = PackedStringArray()
+Effect = 17
+Amount = 1
+Text = "Tu ramasses une chose de plus par terre au début de chaque combat."
+Word = "Une pierre, un bâton, du sable. Tout sert."
+Icon = ExtResource("i_fouineur")
+Spot = Vector2(-104, 62)
+IsCrown = false
+
+[sub_resource type="Resource" id="bon_marcheur"]
+script = ExtResource("node")
+Id = "bon_marcheur"
+Name = "Bon marcheur"
+Branch = 3
+Cost = 1
+Requires = PackedStringArray("fouineur")
+Effect = 19
+Amount = 20
+Text = "Marcher et te battre te fatiguent 20 % de moins."
+Word = "Ce n'est pas la route qui est longue."
+Icon = ExtResource("i_bon_marcheur")
+Spot = Vector2(-164, 168)
+IsCrown = false
+
+[sub_resource type="Resource" id="soigneux"]
+script = ExtResource("node")
+Id = "soigneux"
+Name = "Soigneux"
+Branch = 3
+Cost = 1
+Requires = PackedStringArray("fouineur")
+Effect = 18
+Amount = 30
+Text = "Tes armes et tes habits s'usent 30 % moins vite."
+Word = "Un coup de chiffon tous les soirs."
+Icon = ExtResource("i_soigneux")
+Spot = Vector2(-222, 66)
+IsCrown = false
+
+[sub_resource type="Resource" id="herboriste"]
+script = ExtResource("node")
+Id = "herboriste"
+Name = "Main verte"
+Branch = 3
+Cost = 2
+Requires = PackedStringArray("bon_marcheur", "soigneux")
+Effect = 15
+Amount = 25
+Text = "Ce que tu prends à ta ceinture soigne 25 % de plus."
+Word = "Moins de poudre, plus de feuille."
+Icon = ExtResource("i_herboriste")
+Spot = Vector2(-276, 178)
+IsCrown = false
+
+[sub_resource type="Resource" id="dos_solide"]
+script = ExtResource("node")
+Id = "dos_solide"
+Name = "Dos solide"
+Branch = 3
+Cost = 2
+Requires = PackedStringArray("soigneux", "herboriste")
+Effect = 20
+Amount = 8
+Text = "Ton sac porte 8 kg de plus."
+Word = "Tu ne laisses plus rien derrière. C'est un problème."
+Icon = ExtResource("i_dos_solide")
+Spot = Vector2(-346, 84)
+IsCrown = false
+
+[sub_resource type="Resource" id="nez_creux"]
+script = ExtResource("node")
+Id = "nez_creux"
+Name = "Nez creux"
+Branch = 3
+Cost = 3
+Requires = PackedStringArray("herboriste", "dos_solide")
+Effect = 21
+Amount = 20
+Text = "20 % de chance en plus de trouver chaque butin."
+Word = "Regarder deux fois là où les autres regardent une."
+Icon = ExtResource("i_nez_creux")
+Spot = Vector2(-388, 222)
+IsCrown = true
+
+[resource]
+script = ExtResource("tree")
+Branches = [SubResource("b0"), SubResource("b1"), SubResource("b2"), SubResource("b3")]
+Nodes = [SubResource("premier_sang"), SubResource("oeil_vif"), SubResource("enchainement"), SubResource("curee"), SubResource("dos_au_mur"), SubResource("ouverture"), SubResource("garde_haute"), SubResource("peau_dure"), SubResource("riposte"), SubResource("bras_lourd"), SubResource("tete_froide"), SubResource("encore_debout"), SubResource("main_leste"), SubResource("pied_sur"), SubResource("elan"), SubResource("pas_de_cote"), SubResource("souffle_garde"), SubResource("deux_armes"), SubResource("fouineur"), SubResource("bon_marcheur"), SubResource("soigneux"), SubResource("herboriste"), SubResource("dos_solide"), SubResource("nez_creux")]

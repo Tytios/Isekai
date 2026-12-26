@@ -225,6 +225,12 @@ public partial class WorldController : Node3D
         /// <summary>La bête désignée pour une épreuve de rang.</summary>
         public bool IsExamBeast { get; set; }
 
+        /// <summary>Il a vu les siens se battre et n'ose pas encore s'en mêler.</summary>
+        public double WaryUntil { get; set; }
+
+        /// <summary>C'est quelqu'un que le héros a déjà croisé (<see cref="Fugitives"/>).</summary>
+        public string? FugitiveId { get; set; }
+
         /// <summary>Dégâts en plus, en pour cent (examinateurs de la guilde).</summary>
         public int Mastery { get; init; }
 
@@ -594,6 +600,11 @@ public partial class WorldController : Node3D
             OpenBestiary();
             GetViewport().SetInputAsHandled();
         }
+        else if (inputEvent.IsActionPressed(InputActions.Skills))
+        {
+            OpenSkills();
+            GetViewport().SetInputAsHandled();
+        }
         else if (inputEvent.IsActionPressed(InputActions.Meditate))
         {
             OpenMeditation();
@@ -608,7 +619,7 @@ public partial class WorldController : Node3D
 
     // ───────────────────────────── Feu de camp ─────────────────────────────
 
-    private int MaxHeroHp => Hero.MaxHp + _progress.BonusHp + HeroStats.MaxHp;
+    private int MaxHeroHp => Hero.MaxHp + _progress.BonusHp + HeroStats.MaxHp + Skilled(SkillEffect.MaxHp);
 
     // ───────────────────────────── Sauvegarde ─────────────────────────────
 
@@ -628,6 +639,7 @@ public partial class WorldController : Node3D
         // Un personnage tout neuf peut commencer chez un ami : le monde existe déjà, lui n'a encore rien.
         bool fresh = save.Hero.IsNew;
         _progress = fresh ? _progress : SaveCodec.Restore(Progression.ToRules(), save.Hero);
+        _progress.RepairSkills(_skillTree);
         LoadEquipment(save.Hero);
         LoadMagic(save);
         LoadCareer(save);
@@ -669,9 +681,11 @@ public partial class WorldController : Node3D
 
         _lapsed.AddRange(save.World.Lapsed);
         _ownsHorse = save.Hero.Horse;
+        _practiceRecord = save.Hero.PracticeRecord;
         _fog.Remember(CellRuns.Decode(save.World.Explored));
         _exploredRuins.UnionWith(save.World.ExploredRuins.Select(ParseCell).OfType<HexCoord>());
         _wokenRuins.UnionWith(save.World.WokenRuins.Select(ParseCell).OfType<HexCoord>());
+        _fugitives = new Fugitives(save.World.Fugitives, save.World.FugitiveCount);
         _rumors = new RumorBook(save.World.Rumors, save.World.News);
         _chronicle = new Chronicle(save.World.Chronicle);
         LoadVillageSave(save);
@@ -722,6 +736,8 @@ public partial class WorldController : Node3D
             Look = _look,
             Meal = _meal,
             Horse = _ownsHorse,
+            PracticeRecord = _practiceRecord,
+            Handled = _upkeep.Handled.ToDictionary(kv => kv.Key, kv => kv.Value),
             Wear = _upkeep.Wear.ToDictionary(kv => kv.Key, kv => kv.Value),
         },
         World = new WorldSave
@@ -734,6 +750,8 @@ public partial class WorldController : Node3D
             Stories = _stories.Capture(),
             Dungeons = _living?.Depths.Capture() ?? _dungeonStates.Values.OrderBy(d => d.Id, System.StringComparer.Ordinal).ToList(),
             Lapsed = _lapsed.ToList(),
+            Fugitives = _fugitives.All.ToList(),
+            FugitiveCount = _fugitives.Count,
             ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
             Explored = CellRuns.Encode(_fog.Explored),
             PlaySeconds = PlaySeconds,
@@ -779,7 +797,9 @@ public partial class WorldController : Node3D
     private void SetUpProgression()
     {
         SetUpEquipment();
-        _progress = new HeroProgress(Progression.ToRules(), Hero.Level, Hero.Weapons.SelectMany(w => w.Cards).Select(c => c.Id), Hero.Deck.Select(c => c.Id));
+        // « --level=N » : un héros déjà avancé (arbre de compétences, équilibre).
+        int level = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level=", System.StringComparison.Ordinal)) is { } asked && int.TryParse(asked["--level=".Length..], out int wanted) ? wanted : Hero.Level;
+        _progress = new HeroProgress(Progression.ToRules(), level, Hero.Weapons.SelectMany(w => w.Cards).Select(c => c.Id), Hero.Deck.Select(c => c.Id));
 
         // Le coup de chaque maître de donjon.
         foreach (CardResource card in Catalog.Dungeons.Select(d => d.MasterCard).OfType<CardResource>().SelectMany(c => c.WithEvolutions()))
@@ -825,6 +845,7 @@ public partial class WorldController : Node3D
         // Menu de pause (Échap en exploration).
         _pauseMenu = new PauseMenu { Name = "PauseMenu" };
         AddChild(_pauseMenu);
+        _pauseMenu.SkillsRequested += OpenSkills;
         _pauseMenu.MainMenuRequested += () => Game.Instance.Flow.ChangeState(GameStateId.MainMenu);
 
         _campMenu = new CampMenu { Name = "CampMenu" };
@@ -923,6 +944,13 @@ public partial class WorldController : Node3D
             {
                 _inventory.Add(itemId, 1);
             }
+        }
+
+        // « --skills=id1,id2 » : compétences déjà apprises (l'arbre s'ouvre avec « --press=T »).
+        if (args.FirstOrDefault(a => a.StartsWith("--skills=", System.StringComparison.Ordinal)) is { } known)
+        {
+            known["--skills=".Length..].Split(',').ToList().ForEach(_progress.LearnSkill);
+            _progress.RepairSkills(_skillTree);
         }
 
         // « --worn=part » : tout l'équipement a déjà servi (jauges d'usure, réparations).
@@ -1281,7 +1309,11 @@ public partial class WorldController : Node3D
             && _monsters.FirstOrDefault(m => m.Data.Id == prey["--near=".Length..]) is { } foe)
         {
             bool attacked = args.Contains("--attacked");
-            Callable.From(() => Clash(foe, first: !attacked)).CallDeferred();
+            // « --with=goblin_raider,goblin_archer » : avec ceux-là, pour voir un vrai groupe.
+            List<WorldMonster>? pack = args.FirstOrDefault(a => a.StartsWith("--with=", System.StringComparison.Ordinal)) is { } with
+                ? with["--with=".Length..].Split(',').Select(id => Extra(Species.First(m => m.Id == id), foe.Cell)).Prepend(foe).ToList()
+                : null;
+            Callable.From(() => Clash(foe, first: !attacked, pack)).CallDeferred();
         }
 
         // « --probe » : le jeu se contrôle lui-même puis se ferme (WorldController.Probes.cs).
@@ -1440,11 +1472,21 @@ public partial class WorldController : Node3D
         }
 
         // Le déclencheur, et les monstres hostiles collés à lui ou au héros (une meute chasse ensemble).
-        List<WorldMonster> fighters = training ? new List<WorldMonster> { trigger } : foes ?? _monsters
+        List<WorldMonster> fighters = foes ?? (training ? new List<WorldMonster> { trigger } : _monsters
             .Where(m => m == trigger || (Hostile(m) && (m.Cell.DistanceTo(trigger.Cell) <= 1 || m.Cell.DistanceTo(_heroCell) <= 1)))
             .OrderBy(m => m == trigger ? 0 : 1)
             .ThenBy(m => m.Cell.DistanceTo(trigger.Cell))
-            .ToList();
+            .ToList());
+        if (foes is null && !training)
+        {
+            // Plusieurs bandes au même endroit : face à un débutant, les dernières hésitent et restent à l'écart.
+            int stay = Muster.Size(fighters.Select(m => m.Level).ToList(), _progress.Level, JoiningParties().Sum(p => p.Members.Count));
+            fighters.Skip(stay).ToList().ForEach(m => m.WaryUntil = _time + WaryTime);
+            fighters.RemoveRange(stay, fighters.Count - stay);
+        }
+
+        // Contre un mannequin, tout est réglé d'avance ; le terrain d'essai de Hilda, lui, joue de vrais combats.
+        bool dummyFight = training && foes is null;
 
         // L'endroit décide du terrain (ArenaPlaces) ; la rencontre, de l'écart et du côté d'où vient l'ennemi.
         int arenaSeed = Seed ^ (_heroCell.Q * 7919) ^ (_heroCell.R * 104729) ^ (int)(_time * 1000);
@@ -1455,17 +1497,19 @@ public partial class WorldController : Node3D
             .Select(i => _map.TryGet(_heroCell.Neighbor((HexDirection)i), out HexCell cell) ? cell : (HexCell?)null)
             .ToList();
         ArenaPlace place = training ? ArenaPlace.Plain : FightPlace(neighbors);
-        int radius = training ? Rules.ArenaRadius : ArenaPlaces.Radius(place, fighters.Count + companions + 1, layout);
+        int radius = dummyFight ? Rules.ArenaRadius : ArenaPlaces.Radius(place, fighters.Count + companions + 1, layout);
         HexDirection direction = CombatArenaGenerator.DirectionBetween(_heroCell, trigger.Cell);
         // Attaqué, on n'a pas le temps de prendre ses distances : une bête rapide est déjà là. Et qui frappe dans le dos y est.
         bool closed = InDen || _map[_heroCell].Feature is HexFeature.Trees or HexFeature.Rock || _atmosphere.Darkness > 0.6f;
         int? opening = training ? null : fromShadow ? 1 : heroHasInitiative ? null : CombatArenaGenerator.Opening(trigger.Data.ChaseSpeed, closed);
         List<WorldParty> helpers = training ? new List<WorldParty>() : Helpers(fighters, joining);
+        FightPlan plan = training ? _trialPlan ?? new FightPlan() : PlanFight(fighters, trigger, arenaSeed);
+        int wards = plan.Ward is null ? 0 : 1;
         // Contre un mannequin, on se tient toujours au même endroit.
         (HexCoord dummyHero, HexCoord dummy) = CombatArenaGenerator.StartCells(direction, _heroCell.DistanceTo(trigger.Cell), radius, opening);
-        ArenaStarts starts = training
+        ArenaStarts starts = dummyFight
             ? new ArenaStarts(dummyHero, new[] { dummy }, System.Array.Empty<HexCoord>())
-            : ArenaPlaces.Scatter(direction, _heroCell.DistanceTo(trigger.Cell), radius, fighters.Count, companions + helpers.Sum(p => p.Members.Count), opening, !heroHasInitiative && trigger.Data.ToAiProfile().PackTactics, layout);
+            : ArenaPlaces.Scatter(direction, _heroCell.DistanceTo(trigger.Cell), radius, fighters.Count, companions + wards + helpers.Sum(p => p.Members.Count), opening, !heroHasInitiative && trigger.Data.ToAiProfile().PackTactics, layout);
         (HexCoord heroStart, HexCoord monsterStart, IReadOnlyList<HexCoord> monsterStarts) = (starts.Hero, starts.Monsters[0], starts.Monsters);
         HexMap display = CombatArenaGenerator.Generate(_map[_heroCell], neighbors, radius, radius + ArenaDressing, arenaSeed, starts.All.ToList(), place);
         HexMap arena = display.Extract(HexCoord.Zero, radius);
@@ -1485,10 +1529,9 @@ public partial class WorldController : Node3D
         // Une meute a un chef : s'il tombe, le moral des autres s'effondre (§9).
         int? leader = PackLeader.Pick(fighters.Select(m => (m.Data.Id, m.Level, m.MaxHp, m.Data.ToAiProfile().PackTactics)).ToList());
         int id = 1;
-        foreach ((WorldMonster monster, HexCoord start) in fighters.Zip(monsterStarts))
+        Combatant Enlist(WorldMonster monster, int number, HexCoord start, bool isLeader)
         {
-            bool isLeader = leader == id - 1;
-            var combatant = new Combatant(id++, isLeader ? $"{monster.DisplayName} (chef)" : monster.DisplayName, monster.Data.Id, Team.Monsters, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), shuffle, _memory.Apply(monster.Data.Id, monster.Data.ToAiProfile()), monster.Hp) { IsLeader = isLeader, Power = training ? 0 : Difficulty.MonsterPower(), IsHeavy = monster.Data.IsHeavy, IsFireproof = monster.Data.IsFireproof, WalksWebs = monster.Data.WalksWebs, Armor = monster.Data.Armor, CritChance = monster.Data.CritChance, Mastery = monster.Mastery };
+            var combatant = new Combatant(number, isLeader ? $"{monster.DisplayName} (chef)" : monster.DisplayName, monster.Data.Id, Team.Monsters, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), shuffle, _memory.Apply(monster.Data.Id, monster.Data.ToAiProfile()), monster.Hp) { IsLeader = isLeader, Power = dummyFight ? 0 : Difficulty.MonsterPower(), IsHeavy = monster.Data.IsHeavy, IsFireproof = monster.Data.IsFireproof, WalksWebs = monster.Data.WalksWebs, Armor = monster.Data.Armor, CritChance = monster.Data.CritChance, Mastery = monster.Mastery };
             monster.IsMoving = false;
             views[combatant] = monster.View;
             if (monster.Data.Portrait is { } portrait)
@@ -1496,14 +1539,31 @@ public partial class WorldController : Node3D
                 portraits[combatant] = portrait;
             }
 
-            monsters.Add(combatant);
             byCombatant[combatant] = monster;
+            return combatant;
         }
+
+        foreach ((WorldMonster monster, HexCoord start) in fighters.Zip(monsterStarts))
+        {
+            monsters.Add(Enlist(monster, id, start, leader == id - 1));
+            id++;
+        }
+
+        int late = WaveId;
+        List<IReadOnlyList<Combatant>> waves = plan.Waves.Select(w => (IReadOnlyList<Combatant>)w.Select(m => Enlist(m, late++, HexCoord.Zero, isLeader: false)).ToList()).ToList();
 
         // Groupes d'aventuriers proches ou engagés : ils jouent juste après le héros (§10).
         var allies = AddAllies(joining, starts.Allies, cardData, views, portraits, hero.FromShadow);
         _lastAllies = allies.Count;
-        if (!training)
+        Combatant? ward = null;
+        if (plan.Ward is { Visual: { } wardLook } inDanger && allies.Count < starts.Allies.Count)
+        {
+            ward = WardFighter(inDanger, starts.Allies[allies.Count]);
+            views[ward] = UnitView.Create(wardLook, "Ward");
+            AddChild(views[ward]);
+        }
+
+        if (!dummyFight)
         {
             PickUpFind(hero, place, arenaSeed, cardData);
             foreach (Combatant friend in allies.Select(a => a.Combatant).Where(c => c.Ai is null))
@@ -1514,18 +1574,20 @@ public partial class WorldController : Node3D
 
         // Initiative : celui qui a repéré l'autre joue en premier (§8.1).
         IEnumerable<Combatant> order = heroHasInitiative ? monsters.Prepend(hero) : monsters.Append(hero);
-        order = order.SelectMany(c => c == hero ? allies.Select(a => a.Combatant).Prepend(hero) : new[] { c });
+        order = order.SelectMany(c => c == hero ? allies.Select(a => a.Combatant).Prepend(hero).Concat(ward is null ? System.Array.Empty<Combatant>() : new[] { ward }) : new[] { c });
         var session = new CombatSession(arena, order, Rules.ToRules(), combatRandom)
         {
             // Sous terre, ni vent ni herbe : seules les toiles et les souches brûlent.
             Wind = InDen ? null : (HexDirection)(int)((uint)arenaSeed % 6),
             GrassBurns = !InDen,
             Damp = Weather.DampsFire,
+            Goal = plan.Ward is null || ward is not null ? plan.Goal : null,
+            Waves = waves,
         };
         // Mémoire des monstres (§9) : un coup préparé qui touche est une leçon pour l'espèce.
         var lessons = new List<string>();
         CountHits(session, hero);
-        System.IDisposable memoryWatch = _memory.Watch(session, species => lessons.Add(species));
+        System.IDisposable memoryWatch = (training ? new MonsterMemory() : _memory).Watch(session, species => lessons.Add(species));
 
         // Chaque carte jouée compte pour la carrière ; les sorts, pour la magie.
         int casts = 0;
@@ -1541,12 +1603,12 @@ public partial class WorldController : Node3D
                 guest.Casts++;
             }
         });
-        MeetSpecies(fighters);
+        MeetSpecies(fighters.Concat(plan.Waves.SelectMany(w => w)));
         LeaveHorse();
         _foughtFrom = _heroView.GlobalPosition;
 
-        ShowArena(display, radius, place, views);
-        Log.Info(LogCategory, $"Combat engagé dans la dalle {_heroCell} ({place}, rayon {radius}, {fighters.Count} monstre(s), {(heroHasInitiative ? "initiative du héros" : "embuscade")}).");
+        ShowArena(display, radius, place, views, session);
+        Log.Info(LogCategory, $"Combat engagé dans la dalle {_heroCell} ({place}, rayon {radius}, {fighters.Count} monstre(s){(session.Goal is { } wanted ? $", but {wanted.Kind}" : string.Empty)}, {(heroHasInitiative ? "initiative du héros" : "embuscade")}).");
 
         // Pris de court, on commence où l'on est.
         bool chooses = heroHasInitiative || training;
@@ -1575,6 +1637,12 @@ public partial class WorldController : Node3D
             careerWatch.Dispose();
             UnitView.Settle = SettleOnGround;
             ReturnAllies(allies, finished);
+            if (ward is not null)
+            {
+                views[ward].QueueFree();
+            }
+
+            ForgetWaves(finished, byCombatant);
             EndCombat(finished, hero, byCombatant);
         };
         _combat.Portraits = portraits;
@@ -1583,7 +1651,7 @@ public partial class WorldController : Node3D
         _combat.CardGains = () => _lastCardGains;
         _combat.OutcomeDetails = finished =>
         {
-            string details = _duel is not null ? "Une épreuve : ni butin, ni expérience. Juste ton nom, et ce qu'on en dira." : _fistFight ? "Une bagarre : ni butin, ni expérience. Mais on en parlera." : training ? "Combat d'entraînement : ni fatigue, ni expérience." : string.Join("\n", new[] { ApplyRewards(finished, hero), string.Join("\n", GrowMagic(hero.Mana ?? 0, casts)), ApplyCombatFatigue(finished, hero), SettleWear(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
+            string details = _duel is not null ? "Une épreuve : ni butin, ni expérience. Juste ton nom, et ce qu'on en dira." : _fistFight ? "Une bagarre : ni butin, ni expérience. Mais on en parlera." : training ? "Combat d'entraînement : ni fatigue, ni usure, ni expérience." : string.Join("\n", new[] { SettleGoal(finished), SettleFugitives(finished, byCombatant), ApplyRewards(finished, hero), string.Join("\n", GrowMagic(hero.Mana ?? 0, casts)), ApplyCombatFatigue(finished, hero), SettleWear(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
             // L'autre joueur a fini en même temps : il n'attend pas qu'on ait lu.
             TellGuestOutcome(allies, finished);
             return details;
@@ -1619,7 +1687,7 @@ public partial class WorldController : Node3D
     /// et les monstres qui ne combattent pas sont masqués ; les combattants rejoignent leurs cases.
     /// La couronne de décor autour de la zone de combat est voilée par le brouillard.
     /// </summary>
-    private void ShowArena(HexMap display, int combatRadius, ArenaPlace place, Dictionary<Combatant, UnitView> views)
+    private void ShowArena(HexMap display, int combatRadius, ArenaPlace place, Dictionary<Combatant, UnitView> views, CombatSession session)
     {
         // Sur la carte de combat, le sol est plat : plus de relief à suivre.
         UnitView.Settle = null;
@@ -1663,15 +1731,16 @@ public partial class WorldController : Node3D
 
         foreach ((Combatant combatant, UnitView view) in views)
         {
-            view.Visible = true;
-            view.Armed = true;
+            // Ceux des vagues suivantes attendent leur tour, cachés.
+            view.Visible = session.Combatants.Contains(combatant);
+            view.Armed = view.Visible;
             view.SnapTo(_arenaGrid.CellToWorld(combatant.Position));
         }
 
         CameraRig.FollowTarget = null;
         _yawBeforeCombat = CameraRig.Yaw;
         List<Vector3> heroes = views.Where(v => v.Key.Team == Team.Players).Select(v => v.Value.GlobalPosition).ToList();
-        List<Vector3> foes = views.Where(v => v.Key.Team != Team.Players).Select(v => v.Value.GlobalPosition).ToList();
+        List<Vector3> foes = views.Where(v => v.Key.Team != Team.Players && v.Value.Visible).Select(v => v.Value.GlobalPosition).ToList();
         CameraRig.Frame(heroes.Aggregate((a, b) => a + b) / heroes.Count, foes.Aggregate((a, b) => a + b) / foes.Count);
         CameraRig.PanWithMoveKeys = true;
         CameraRig.PanWithArrows = false;
@@ -1688,7 +1757,11 @@ public partial class WorldController : Node3D
         _combat = null;
         Game.Instance.Audio.Muffled = false;
         _engageAllowedAt = _time + EngageCooldown;
-        SpendBelt(session, hero);
+        if (_trialPlan is null)
+        {
+            SpendBelt(session, hero);
+        }
+
         if (_sparring)
         {
             EndSparring(session, hero, byCombatant);
@@ -1715,6 +1788,11 @@ public partial class WorldController : Node3D
                 _monsters.Remove(monster);
                 monster.View.QueueFree();
             }
+            else if (!_monsters.Contains(monster) && _loneFoes is null)
+            {
+                // Venu pour ce combat seulement : il repart.
+                monster.View.QueueFree();
+            }
             else
             {
                 // Le survivant reste sur sa dalle du monde.
@@ -1731,7 +1809,11 @@ public partial class WorldController : Node3D
         // Les monstres qui ont tué le héros prennent du galon (vétérans).
         if (session.Outcome == CombatOutcome.Defeat)
         {
-            PromoteWinner(byCombatant.Where(p => p.Key.IsAlive && !p.Key.HasFled).Select(p => p.Value), "héros", victimIsHero: true);
+            List<WorldMonster> winners = byCombatant.Where(p => p.Key.IsAlive && !p.Key.HasFled).Select(p => p.Value).ToList();
+            if (!RobHero(winners))
+            {
+                PromoteWinner(winners, "héros", victimIsHero: true);
+            }
         }
 
         if (session.Outcome == CombatOutcome.Defeat)
@@ -1838,6 +1920,7 @@ public partial class WorldController : Node3D
     {
         string xp = _progress.NextLevelXp is { } next ? $"XP {_progress.Xp} / {next}" : "XP MAX";
         Hud.SetHeroPortrait(Hero.Portrait);
+        Hud.ShowSkillPoints(SkillPoints);
         string village = VillageHudText();
         string mana = _magic.Awakened ? $"   ·   MANA {_magic.Mana} / {_magic.MaxMana}" : string.Empty;
         Hud.UpdateHero(Hero.Name, _progress.Level, _heroHp, MaxHeroHp, 0, 0, xp + mana + (village.Length > 0 ? $"\n{village}" : string.Empty));
@@ -1956,7 +2039,7 @@ public partial class WorldController : Node3D
         }
 
         // Un tas commun d'abord ; seule la part du héros entre dans son sac, et compte pour ses quêtes.
-        IReadOnlyDictionary<string, int> loot = Loot.Roll(session, hero, _lootDrops, new Inventory(), _random);
+        IReadOnlyDictionary<string, int> loot = Loot.Roll(session, hero, _lootDrops.Select(WithNose), new Inventory(), _random);
         if (loot.Count > 0)
         {
             loot = ShareLoot(session, hero, loot, lines);
@@ -1975,6 +2058,7 @@ public partial class WorldController : Node3D
             // Les PV gagnés avec le niveau s'ajoutent aussi aux PV actuels (appliqué dans EndCombat).
             _levelUpHeal += report.HpGained;
             lines.Add($"NIVEAU {_progress.Level} ATTEINT. PV max +{report.HpGained}.");
+            lines.Add($"{(SkillPoints > 1 ? $"{SkillPoints} points" : "1 point")} à placer dans l'arbre de compétences ({InputActions.KeyOf(InputActions.Skills)}).");
             int dpGained = _progress.Rules.BonusDecisionPoints(_progress.Level) - _progress.Rules.BonusDecisionPoints(_progress.Level - report.LevelsGained);
             if (dpGained > 0)
             {

@@ -4,6 +4,7 @@ using Godot;
 using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.Town;
+using Isekai.Simulation.Progression;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Town;
 
@@ -61,9 +62,9 @@ public partial class WorldController
         => _settlements.SelectMany(s => s.Data.Trainings).DistinctBy(t => t.Id).Select(t => t.ToDefinition());
 
     /// <summary>Applique les entraînements suivis et le repas à l'endurance du héros.</summary>
-    private void ApplyTraining() => _stamina.FatigueMultiplier = _training.FatigueMultiplier(TrainingDefinitions) * (ActiveMeal?.Fatigue ?? 1f);
+    private void ApplyTraining() => _stamina.FatigueMultiplier = _training.FatigueMultiplier(TrainingDefinitions) * (ActiveMeal?.Fatigue ?? 1f) * (1f - (Skilled(SkillEffect.Stamina) / 100f));
 
-    private int KeptDecisionPoints => _training.KeptDecisionPoints(TrainingDefinitions);
+    private int KeptDecisionPoints => _training.KeptDecisionPoints(TrainingDefinitions) + Skilled(SkillEffect.KeptPoints);
 
     private void SetUpVillagers()
     {

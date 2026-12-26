@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="WeaponResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Weapons/bound_flint.tres" id="next"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Items/flint_knife.png" id="r0"]
 [ext_resource type="Resource" path="res://Data/Cards/dagger_stab.tres" id="r1"]
 [ext_resource type="Resource" path="res://Data/Cards/dagger_flurry.tres" id="r2"]
@@ -28,3 +29,6 @@ Look = ExtResource("r9")
 CritChance = 8
 Durability = 45
 FullRepairPrice = 10
+NextStage = ExtResource("next")
+StageNeeds = Dictionary[String, int]({"flat_stone": 2, "leather": 1})
+StageUses = 20

@@ -26,6 +26,7 @@ public sealed class HeroProgress
     private readonly Dictionary<string, CardProgress> _cards = new();
     private readonly SortedDictionary<string, List<string>> _decks = new(StringComparer.Ordinal);
     private readonly HashSet<string> _discoveredCombos = new(StringComparer.Ordinal);
+    private readonly List<string> _skills = new();
 
     public HeroProgress(ProgressionRules rules, int startingLevel, IEnumerable<string> collection, IEnumerable<string> deck)
     {
@@ -58,6 +59,7 @@ public sealed class HeroProgress
         }
 
         progress._discoveredCombos.UnionWith(save.DiscoveredCombos);
+        progress._skills.AddRange(save.Skills.Distinct());
 
         foreach ((string key, List<string> deck) in save.Decks)
         {
@@ -115,6 +117,27 @@ public sealed class HeroProgress
 
     /// <summary>Note un enchaînement réussi ; vrai s'il est découvert à l'instant.</summary>
     public bool DiscoverCombo(string comboId) => _discoveredCombos.Add(comboId);
+
+    /// <summary>Compétences apprises dans l'arbre (<see cref="SkillTree"/>), dans l'ordre. Les règles sont dans l'arbre.</summary>
+    public IReadOnlyList<string> Skills => _skills;
+
+    public void LearnSkill(string id)
+    {
+        if (!_skills.Contains(id))
+        {
+            _skills.Add(id);
+        }
+    }
+
+    public void ForgetSkills() => _skills.Clear();
+
+    /// <summary>Rend les points des compétences qui ne tiennent plus (l'arbre a changé entre deux versions).</summary>
+    public void RepairSkills(SkillTree tree)
+    {
+        List<string> kept = tree.Repair(_skills, Level);
+        _skills.Clear();
+        _skills.AddRange(kept);
+    }
 
     /// <summary>Niveau d'une carte de la collection (0 : carte non possédée), pour les déblocages.</summary>
     public int CardLevel(string cardId) => _collection.Contains(cardId) ? Card(cardId).Level : 0;

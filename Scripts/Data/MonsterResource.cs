@@ -160,6 +160,10 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.Range, "0,4")]
     public int CompanionCount { get; set; }
 
+    /// <summary>Ce que son rituel appelle, s'il est accompagné et qu'on le laisse finir (une autre espèce).</summary>
+    [Export]
+    public Resource? Calls { get; set; }
+
     /// <summary>Carte de compétence rare que le monstre peut lâcher en mourant (§7.1).</summary>
     [ExportGroup("Butin")]
     [Export]

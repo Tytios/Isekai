@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://Data/Cards/frost_veil.tres" id="r11"]
 [ext_resource type="Resource" path="res://Data/Cards/cursed_slash.tres" id="r12"]
 
+[ext_resource type="Resource" path="res://Data/Monsters/ice_bear.tres" id="calls_ice_bear"]
+
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
 Model = ExtResource("r1")
@@ -86,3 +88,4 @@ WildDistance = 62
 CompanionCount = 1
 Visual = SubResource("s0")
 Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Calls = ExtResource("calls_ice_bear")

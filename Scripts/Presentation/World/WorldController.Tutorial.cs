@@ -38,6 +38,9 @@ public partial class WorldController
     /// <summary>L'arme du râtelier à l'essai, le temps d'un combat contre un mannequin.</summary>
     private WeaponResource? _trialWeapon;
 
+    /// <summary>Le combat en cours est celui du terrain d'essai de Hilda, avec ou sans vagues.</summary>
+    private FightPlan? _trialPlan;
+
     /// <summary>L'équipement du joueur, mis de côté pendant un essai (c'est lui que l'on sauvegarde).</summary>
     private Loadout? _ownLoadout;
 
@@ -314,7 +317,7 @@ public partial class WorldController
                 Hud.Flash("FORMATION TERMINÉE", "Tu es un aventurier de rang F.", 2.6);
                 break;
             default:
-                text = "« De retour ? Les mannequins sont toujours là si tu veux te dérouiller. »";
+                text = "« De retour ? Les mannequins sont toujours là. Et j'ai mieux, maintenant : un parchemin qui rejoue ce que tu as croisé dehors. »";
                 break;
         }
 
@@ -332,6 +335,12 @@ public partial class WorldController
                 }, true, "Tu reçois tout de suite l'épée et la tenue de départ."));
             }
 
+            else if (!IsGuest)
+            {
+                choices.Add(new MenuChoice("LE TERRAIN D'ESSAI", () => Turn(() => OpenPractice()), true, "Choisir une arme et un adversaire déjà croisé, sans rien risquer."));
+                choices.Add(new MenuChoice("MONTRE-MOI COMMENT CHANGER D'ARME EN PLEIN COMBAT", () => Turn(BeginSwapLesson), _loadout.MainHand is not null, "Contre un mannequin, avec une arme prêtée."));
+            }
+
             return choices;
         }, "banner_training");
     }
@@ -346,6 +355,8 @@ public partial class WorldController
             "« Un coup préparé fait mal, mais l'ennemi peut s'écarter. Garde-le pour une proie acculée. »",
             $"« Tes métiers se consultent avec {InputActions.KeyOf(InputActions.Trades)}. Près d'un feu, tu peux cuisiner et préparer des fioles. »",
             "« La recette de la potion de soin se mérite : deviens bon alchimiste, trouve un maître à l'atelier, ou fouille les ruines. »",
+            $"« Une arme en main, une autre dans le dos : {InputActions.KeyOf(InputActions.SwapWeapon)} les échange, même en plein combat. Le coup qui suit porte plus fort. »",
+            "« Une pierre, une branche, une poignée de sable : on trouve toujours quelque chose par terre. Ça ne sert qu'une fois, mais ça sert. »",
             "« Le feu de camp te soigne, mais seule l'auberge efface toute la fatigue. »",
         };
         return advice[_advice++ % advice.Length];
@@ -495,6 +506,15 @@ public partial class WorldController
         if (_duel is { } exam)
         {
             EndDuel(session, exam);
+            return;
+        }
+
+        if (_trialPlan is not null)
+        {
+            BringHeroBack(Grid.OnGround(Grid.CellToWorld(HexCoord.Zero) + InstructorOffset + new Vector3(0f, 0f, 2f)));
+            ReturnToWorld();
+            RefreshObjective();
+            EndPractice(session);
             return;
         }
 

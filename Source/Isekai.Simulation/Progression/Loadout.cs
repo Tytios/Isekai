@@ -120,6 +120,23 @@ public sealed class Loadout
         LeaveBack(weaponId);
     }
 
+    /// <summary>Une arme en devient une autre (améliorée) : la nouvelle prend sa place, en main, dans le dos ou au sac.</summary>
+    public bool Transform(string from, string into)
+    {
+        if (!_owned.Contains(from) || _owned.Contains(into) || Find(into) is not { } next)
+        {
+            return false;
+        }
+
+        _owned.Remove(from);
+        _owned.Add(into);
+        MainHand = MainHand?.Id == from ? next : MainHand;
+        OffHand = OffHand?.Id == from ? next : OffHand;
+        BackMain = BackMain?.Id == from ? next : BackMain;
+        BackOff = BackOff?.Id == from ? next : BackOff;
+        return true;
+    }
+
     /// <summary>Échange l'arme en main et celle du dos.</summary>
     public bool Swap()
     {

@@ -49,13 +49,30 @@ public sealed record CombatRewards(int CharacterXp, IReadOnlyDictionary<string, 
             cards[use.Card.Id] = (total + xp, uses + 1, high + (use.FromAbove ? 1 : 0));
         }
 
+        float Worth(Combatant m) => m.Level * rules.CharacterXpPerMonsterLevel * rules.XpMultiplier(hero.Level, m.Level);
         float characterXp = combat.Combatants
             .Where(c => c.Team != hero.Team && !c.IsAlive)
-            .Sum(m => m.Level * rules.CharacterXpPerMonsterLevel * rules.XpMultiplier(hero.Level, m.Level)) / Math.Max(1, sharers);
+            .Sum(Worth) / Math.Max(1, sharers);
+        characterXp += GoalXp(combat, hero, Worth) / Math.Max(1, sharers);
 
         // Arrondi au plus proche, mais au moins 1 XP pour une carte utilisée : l'effort compte.
         return new CombatRewards(
             (int)MathF.Round(characterXp),
             cards.ToDictionary(kv => kv.Key, kv => new CardReward(Math.Max(1, (int)MathF.Round(kv.Value.Xp)), kv.Value.Uses, kv.Value.HighUses)));
+    }
+
+    /// <summary>
+    /// Un but atteint vaut la moitié du plus fort des ennemis ; tenir bon, la moitié de tous ceux qui sont repartis. Les
+    /// vagues n'ajoutent rien : chaque ennemi de plus est déjà payé.
+    /// </summary>
+    private static float GoalXp(CombatSession combat, Combatant hero, Func<Combatant, float> worth)
+    {
+        if (combat.GoalState != FightGoalState.Reached || combat.Goal is not { Kind: not FightGoalKind.Waves } goal)
+        {
+            return 0f;
+        }
+
+        IEnumerable<Combatant> foes = combat.Combatants.Where(c => c.Team != hero.Team);
+        return (goal.Kind == FightGoalKind.Hold ? foes.Where(c => c.IsAlive && c.HasFled).Sum(worth) : foes.Select(worth).DefaultIfEmpty(0f).Max()) / 2f;
     }
 }

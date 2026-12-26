@@ -317,6 +317,144 @@ def bark_shield():
     return m
 
 
+# ───────────── Armes de fortune, améliorées par étapes ─────────────
+
+def limbs(m, curve, mat, sides=6):
+    """Les deux branches d'un arc, l'une à l'image de l'autre."""
+    m.loft([(-y, a, b, x, 0, {}) for y, x, a, b in reversed(curve[1:])] + [(y, a, b, x, 0, {}) for y, x, a, b in curve], mat, axis="y", sides=sides)
+
+
+def braced_bow():
+    """Le même arc, écorcé, redressé, et tenu par des liens là où il pliait mal."""
+    m = Mesh()
+    curve = [(0, -.014, .036, .030), (.14, -.036, .032, .027), (.34, -.050, .029, .025), (.54, .000, .024, .021), (.74, .145, .018, .016), (.88, .310, .012, .011), (.95, .345, .007, .007)]
+    limbs(m, curve, "bois")
+    m.loft([(-.11, .040, .036, -.026, 0, {}), (0, .044, .038, -.014, 0, {}), (.11, .040, .036, -.026, 0, {})], "cuir", axis="y", sides=6)
+    for side in (-1, 1):
+        for y, x in ((.30, -.052), (.36, -.046), (.58, .020), (.63, .054)):
+            m.loft([(side * y - .016, .037, .032, x, 0, {}), (side * y + .016, .037, .032, x, 0, {})], "corde", axis="y", sides=6)
+        wrap(m, [(side * .885, .312), (side * .860, .282)], .019, axis="y")
+    m.box((.322, -.895, -.005), (.332, .895, .005), "corde")
+    return m
+
+
+def ash_bow():
+    """Un vrai arc : frêne poli, poignée gainée, poupées de corne recourbées vers l'avant."""
+    m = Mesh()
+    curve = [(0, -.004, .040, .032), (.10, -.024, .034, .027), (.30, -.070, .034, .021), (.52, -.030, .030, .019), (.72, .110, .024, .017), (.86, .260, .017, .014), (.94, .315, .013, .012)]
+    limbs(m, curve, "bois_clair")
+    m.loft([(-.13, .037, .032, -.034, 0, {}), (-.06, .044, .036, -.016, 0, {}), (.06, .044, .036, -.016, 0, {}), (.13, .037, .032, -.034, 0, {})], "cuir_sombre", axis="y", sides=6)
+    for side in (-1, 1):
+        # Les poupées : une corne claire qui repart vers l'avant, au-delà de la corde.
+        m.spike((.312, side * .92, 0), (.250, side * 1.06, 0), .020, "os", sides=6)
+        m.loft([(side * .145 - .014, .042, .035, -.036, 0, {}), (side * .145 + .014, .042, .035, -.036, 0, {})], "cuivre", axis="y", sides=6)
+        m.loft([(side * .52 - .012, .035, .024, -.030, 0, {}), (side * .52 + .012, .035, .024, -.028, 0, {})], "bordeaux", axis="y", sides=6)
+    m.box((.306, -.925, -.004), (.314, .925, .004), "corde")
+    return m
+
+
+def flint_blade(m, outline, z0, thick):
+    """Une lame de pierre à deux faces taillées : le même contour, une arête au milieu."""
+    n = len(outline)
+    front = [(x, 0, z) for x, z in outline]
+    for y in (-1, 1):
+        inner = [(x * .35, y * thick, z0 + (z - z0) * .88) for x, z in outline]
+        faces = [((i + 1) % n, i, i + n, (i + 1) % n + n) if y > 0 else (i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)]
+        m.solid(front + inner, faces + [tuple(range(n, 2 * n)) if y < 0 else tuple(reversed(range(n, 2 * n)))], "ardoise" if y < 0 else "pierre")
+
+
+def bound_flint():
+    """L'éclat retaillé en feuille, enfoncé dans un manche gainé."""
+    m = Mesh()
+    m.loft([(-.14, .030, .027, 0, 0, {}), (-.10, .025, .022, 0, 0, {}), (0, .029, .025, 0, 0, {}), (.10, .034, .029, 0, 0, {})], "cuir", sides=6)
+    m.gem((0, 0, -.150), .030, .027, .022, "bois", sides=6)
+    flint_blade(m, [(-.040, .07), (-.056, .20), (-.054, .33), (-.034, .46), (0, .60), (.034, .46), (.054, .33), (.056, .20), (.040, .07)], .07, .024)
+    wrap(m, [(.060, 0), (.090, 0), (.120, 0)], .037)
+    return m
+
+
+def huntsman_knife():
+    """Couteau de veneur : lame de fer large, dos droit, manche de corne."""
+    m = Mesh()
+    m.loft([(-.13, .031, .024, .008, 0, {}), (-.06, .026, .021, .002, 0, {}), (.02, .029, .023, 0, 0, {}), (.09, .027, .022, 0, 0, {})], "os", sides=6)
+    m.gem((.010, 0, -.142), .034, .027, .020, "acier_sombre", sides=6)
+    m.box((-.062, -.021, .088), (.050, .021, .114), "acier_sombre")
+    chipped(m, [(-.044, .11), (-.052, .28), (-.050, .42), (-.026, .55), (.022, .64), (.034, .52), (.034, .11)], .012, "acier")
+    m.box((.004, -.016, .13), (.022, .016, .46), "acier_sombre")
+    for z in (-.05, .03):
+        m.gem((0, -.024, z), .010, .006, .010, "cuivre", sides=5)
+        m.gem((0, .024, z), .010, .006, .010, "cuivre", sides=5)
+    return m
+
+
+def shod_staff():
+    """La racine écorcée : talon de pierre, tête cerclée de liens, prise de cuir."""
+    m = Mesh()
+    m.loft([(-.84, .024, .023, .012, .004, {}), (-.50, .028, .026, -.010, 0, {}), (-.10, .029, .028, .008, 0, {}), (.30, .031, .029, -.006, 0, {}), (.62, .035, .033, .002, .002, {}), (.86, .044, .041, .006, 0, {})], "bois", sides=7)
+    m.gem((.013, .004, -.86), .040, .038, .060, "pierre", sides=6)
+    m.spike((.006, 0, .82), (.085, .008, 1.04), .034, "bois", sides=6)
+    m.spike((.004, 0, .82), (-.075, -.010, 1.04), .034, "bois", sides=6)
+    m.gem((.004, 0, .955), .050, .046, .062, "pierre", sides=6)
+    wrap(m, [(.86, .006), (.83, .006), (.80, .005)], .050)
+    m.loft([(-.10, .036, .034, .008, 0, {}), (.18, .036, .034, -.002, 0, {})], "cuir", sides=6)
+    return m
+
+
+def wayfarer_staff():
+    """Le bâton du marcheur : hampe droite et claire, viroles de fer, une tête refermée sur une pierre pâle."""
+    m = Mesh()
+    m.loft([(-.84, .024, .023, 0, 0, {}), (-.40, .028, .027, 0, 0, {}), (.20, .029, .028, 0, 0, {}), (.80, .034, .032, 0, 0, {})], "bois_clair", sides=7)
+    m.loft([(-.94, .010, .010, 0, 0, {}), (-.86, .031, .030, 0, 0, {}), (-.76, .031, .030, 0, 0, {})], "acier_sombre", sides=7)
+    m.loft([(.72, .040, .038, 0, 0, {}), (.80, .042, .040, 0, 0, {})], "acier_sombre", sides=7)
+    for x in (-1, 1):
+        m.loft([(.80, .024, .026, x * .018, 0, {}), (.92, .022, .024, x * .078, 0, {}), (1.03, .018, .020, x * .070, 0, {}), (1.12, .006, .007, x * .020, 0, {})], "bois", sides=5)
+    m.gem((0, 0, .960), .040, .038, .062, "mana", sides=6)
+    m.loft([(-.12, .036, .034, 0, 0, {}), (.20, .036, .034, 0, 0, {})], "cuir_sombre", sides=6)
+    for z in (-.13, .21):
+        m.loft([(z - .012, .038, .036, 0, 0, {}), (z + .012, .038, .036, 0, 0, {})], "cuivre", sides=6)
+    return m
+
+
+def heater(m, scale, y0, y1, mat, bulge=.10):
+    """Un écu : haut droit, flancs qui se rejoignent en pointe, à peine bombé."""
+    outline = [(-.34, .34), (-.17, .37), (0, .38), (.17, .37), (.34, .34), (.345, .10), (.28, -.14), (.15, -.32), (0, -.43), (-.15, -.32), (-.28, -.14), (-.345, .10)]
+    points = [(x * scale, z * scale) for x, z in outline]
+    n = len(points)
+    front = [(x, y0 - bulge * (.16 - x * x), z) for x, z in points]
+    back = [(x, y1 - bulge * (.16 - x * x), z) for x, z in points]
+    # L'arête du milieu est poussée en avant : la lumière coupe l'écu en deux.
+    ridge = [(0, y0 - .050, .30 * scale), (0, y0 - .050, -.30 * scale)]
+    v = front + back + ridge
+    a, b = 2 * n, 2 * n + 1
+    faces = [(2, 1, a), (1, 0, a), (0, 11, a), (11, 10, a), (10, b, a), (10, 9, b), (9, 8, b), (8, 7, b), (7, 6, b), (6, a, b), (6, 5, a), (5, 4, a), (4, 3, a), (3, 2, a)]
+    m.solid(v, faces + [tuple(reversed(range(n, 2 * n)))] + [((i + 1) % n, i, i + n, (i + 1) % n + n) for i in range(n)], mat)
+
+
+def hide_shield():
+    """Les planches retaillées en écu, sous une peau tendue et lacée."""
+    m = Mesh()
+    heater(m, 1.0, -.050, -.010, "bois")
+    heater(m, .88, -.066, -.045, "cuir")
+    for x, z in ((-.305, .27), (.305, .27), (-.315, .07), (.315, .07), (-.245, -.14), (.245, -.14), (-.115, -.30), (.115, -.30), (0, .335)):
+        y = -.066 - .10 * (.16 - x * x)
+        m.box((x - .022, y - .012, z - .012), (x + .022, y + .012, z + .012), "corde")
+    m.box((-.030, .000, -.16), (.030, .050, .16), "cuir_sombre")
+    return m
+
+
+def traveller_shield():
+    """Écu du voyageur : bois peint, bord ferré, une bosse au milieu et une bande claire."""
+    m = Mesh()
+    heater(m, 1.0, -.052, -.008, "acier_sombre")
+    heater(m, .90, -.072, -.045, "marine")
+    m.solid([(-.035, -.126, .300), (.035, -.126, .300), (.035, -.126, -.285), (0, -.126, -.345), (-.035, -.126, -.285)], [(0, 1, 2, 3, 4), (4, 3, 2, 1, 0)], "os")
+    m.loft([(-.100, .095, .095, 0, .02, {}), (-.150, .078, .078, 0, .02, {}), (-.178, .030, .030, 0, .02, {})], "acier", axis="y", sides=8)
+    for x, z in ((-.275, .285), (.275, .285), (-.280, .05), (.280, .05), (-.16, -.24), (.16, -.24)):
+        m.gem((x, -.080 - .10 * (.16 - x * x), z), .018, .012, .018, "cuivre", sides=5)
+    m.box((-.030, .000, -.16), (.030, .050, .16), "cuir_sombre")
+    return m
+
+
 # ───────────── Armes ramassées sur les vaincus ─────────────
 
 def chipped(m, outline, thick, mat):
@@ -374,7 +512,9 @@ def dented_shield():
 WEAPONS = {"fourreau": scabbard, "carquois": quiver, "epee_courte": short_sword, "dague": dagger, "hache": axe, "baton": staff, "arc_chasse": hunting_bow, "bouclier_rond": round_shield,
            "dague_gauche": left_dagger, "grimoire": grimoire, "massue": club, "epee_rouillee": rusty_sword, "baton_os": bone_staff, "pioche": pickaxe, "lance": spear,
            "arc_degrossi": rough_bow, "arc_rapiece": patched_bow, "baton_noueux": gnarled_staff, "couteau_silex": flint_knife, "ecu_ecorce": bark_shield,
-           "dague_rouillee": rusty_dagger, "hache_ebrechee": notched_axe, "bouclier_cabosse": dented_shield}
+           "dague_rouillee": rusty_dagger, "hache_ebrechee": notched_axe, "bouclier_cabosse": dented_shield,
+           "arc_raidi": braced_bow, "arc_frene": ash_bow, "silex_emmanche": bound_flint, "couteau_veneur": huntsman_knife, "baton_ferre": shod_staff,
+           "baton_marcheur": wayfarer_staff, "ecu_peau": hide_shield, "ecu_voyageur": traveller_shield}
 
 
 def main():

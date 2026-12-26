@@ -29,6 +29,10 @@ public partial class CatalogResource : Resource
     [Export]
     public LivingWorldResource? Living { get; set; }
 
+    /// <summary>L'arbre de compétences.</summary>
+    [Export]
+    public SkillTreeResource? Skills { get; set; }
+
     /// <summary>Les donjons, du plus proche au plus lointain.</summary>
     [Export]
     public Godot.Collections.Array<DungeonResource> Dungeons { get; set; } = new();

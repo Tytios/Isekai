@@ -141,6 +141,16 @@ Des lieux fixes du monde, chacun à sa distance du départ, avec ses murs, ses o
 - Les cartes montent jusqu'au niveau 10 (5 auparavant). Quelques bêtes trop dures et cartes trop fortes ont été retouchées.
 - À remesurer après chaque nouvelle arme ou espèce : `--balance=ladder1` à `ladder4`, et `--balance=weapons`.
 
+### 6.2 Arbre de compétences (26/12/2026, demandé par l'auteur, réalisé)
+
+- Un point par niveau, à dépenser dans un ciel de 24 étoiles (touche T, ou « COMPÉTENCES » dans la pause). Quatre branches,
+  sans classe : **Lame** (frapper), **Rempart** (tenir), **Vent** (bouger, garder ses points), **Débrouille** (porter, trouver, entretenir).
+- Coûts de 1 à 3 points, 40 en tout : on ne prend pas tout avant longtemps. Une compétence ouvre la suivante.
+- On oublie tout gratuitement dans un lieu sûr : essayer ne doit pas punir.
+- Aucune annonce : une petite étoile dorée sous le cadre du héros tant qu'il reste un point.
+- Mesuré : neuf compétences font passer un combat serré à un combat confortable, jamais un combat perdu à un combat gagné d'avance.
+- Règles : `SkillTree`, `Perks` ; données et icônes : `Tools/generer_competences.py`, puis `Data/skill_tree.tres`.
+
 ## 7. Système de cartes et règles de combat
 
 ### 7.1 Cartes d'action et deck de combat
@@ -427,6 +437,10 @@ But : ne pas s'ennuyer au début avec trois cartes, et pouvoir changer de façon
   remonter jusqu'à la moitié ; la trousse d'entretien rend un tiers, n'importe où.
 - **À portée de main** : chaque combat met une carte trouvée sur place à côté de la ceinture, à usage unique : pierre,
   branche morte ou poignée de sable selon le terrain. Elle ne dépend pas de l'arme tenue.
+- **Améliorer une arme de fortune** : à force de jouer ses cartes, on sait quoi y changer. Avec quelques matériaux, elle passe
+  deux étapes depuis le sac, sans atelier : arc dégrossi → arc raidi → arc de frêne ; couteau de silex → silex emmanché →
+  couteau de veneur ; bâton noueux → bâton lesté → bâton du marcheur ; écu d'écorce → écu de peau → écu du voyageur.
+  La dernière étape vaut un peu mieux que l'arme du marchand : c'est la récompense de qui garde la sienne.
 - Règles : `WeaponSet`, `Upkeep`, `Loadout` ; prix et chances dans `Data/`.
 
 ## 8. Engagement, terrain de combat et fuite
@@ -446,6 +460,9 @@ But : ne pas s'ennuyer au début avec trois cartes, et pouvoir changer de façon
   - La carte de combat est générée à partir des données de la dalle, donc rien à créer en plus côté assets.
   - Les monstres proches peuvent rejoindre le combat (appel à l'aide). Prototype : ceux qui sont sur une dalle voisine du déclencheur ou du joueur (une meute chasse ensemble).
 
+- **Face à un débutant, toute la bande ne vient pas (26/12/2026, mesuré)** : jusqu'au niveau 4, deux à trois ennemis entrent dans
+  le combat selon leur niveau ; les autres hésitent et s'éloignent un moment. Seul contre quatre gobelins, on perdait toujours. `Muster`.
+
 ### 8.2 Fuite (décidé)
 
 - On ne peut fuir que depuis une case de sortie :
@@ -462,6 +479,19 @@ But : ne pas s'ennuyer au début avec trois cartes, et pouvoir changer de façon
   - il reste en alerte un moment et peut poursuivre le joueur en exploration ;
   - la fuite coûte de la fatigue.
 - À deux joueurs : chacun fuit pour soi ; si l'un fuit, l'autre continue seul.
+
+### 8.3 Des combats avec un but (26/12/2026, demandé par l'auteur, réalisé)
+
+Un combat simple reste le plus courant. Le but vient de la situation, jamais d'un tirage qu'on remarque ; il tient en une ligne sous le tour.
+
+- **Vagues** : au milieu d'un territoire ou d'un camp, le bruit attire les autres. Ils entrent par le bord, deux par deux.
+- **Voleur** : l'un d'eux a une bourse et file au troisième tour. S'il s'échappe, on peut le recroiser (§9.5).
+- **Tenir** : une meute trop forte lâche prise si l'on tient quatre tours.
+- **Protéger** : un marchand attaqué sur la route est sur le terrain, et les ennemis le visent aussi.
+- **Rituel** : un gobelin sorcier appelle une bête ; le blesser le retarde.
+- **Chez Hilda, le terrain d'essai** : n'importe quelle arme contre un monstre déjà rencontré, seul ou à plusieurs, ou une série de dix
+  vagues avec un record. Ni usure, ni risque, ni butin. Elle montre aussi comment changer d'arme en plein combat.
+- Règles : `FightGoal`, `CombatSession.Goals`.
 
 ## 9. IA des monstres
 
@@ -587,6 +617,16 @@ Inspiration Wartales : l'exploration devient un jeu d'approche. **Le combat s'en
 - Le tirage dépend de la graine du monde et du lieu : recharger la partie ne change rien.
 - **Difficulté** (Options) : douce, normale, rude. Elle change le score à battre, les dégâts des monstres et l'alpha. Réglée avec `--balance`.
 - **Droits** : lancer des dés contre un score est une mécanique, et une mécanique n'est en principe pas protégée. Les noms, logos et textes le sont (« Donjons & Dragons », « d20 System »…) : on n'en reprend aucun. (Ce n'est pas un avis de juriste.)
+
+### 9.5 Ceux qui reviennent (26/12/2026, validé par l'auteur, réalisé)
+
+- Un bandit ou un gobelin qui s'échappe, ou qui nous met à terre, devient quelqu'un : un nom, une marque, un ou deux niveaux de plus.
+- S'il a gagné, il emporte une arme de rechange (jamais celle en main) et la porte sur lui. On la reprend en le battant.
+- On n'en est pas averti : on en entend parler à la taverne, qui marque l'endroit sur la carte, ou on tombe dessus deux jours plus tard.
+- Deux à la fois au plus, quatre niveaux de plus au plus.
+- **Volontairement simple** : pas de hiérarchie entre eux, pas de promotions, pas de souvenirs récités. Warner Bros. détient un brevet
+  sur un tel système (« Nemesis ») ; on reste loin de ce qu'il décrit.
+- Règles : `Fugitives`.
 
 ## 10. Guilde d'aventuriers (premier prototype en place)
 

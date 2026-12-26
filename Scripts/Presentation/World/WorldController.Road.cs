@@ -627,7 +627,11 @@ public partial class WorldController
         if (!caravan.Escorted)
         {
             EndAttack(caravan, saved);
-            if (saved)
+            if (saved && session.GoalState == FightGoalState.Missed)
+            {
+                caravan.View.Driver.Say("« Ça va… ça va. Rien de cassé, je crois. La bourse, par contre, ils l'ont eue. »");
+            }
+            else if (saved)
             {
                 int thanks = 18 + (fallen * 6);
                 _purse.Earn(thanks);
@@ -643,7 +647,11 @@ public partial class WorldController
         }
 
         caravan.Attackers.Clear();
-        if (saved)
+        if (saved && session.GoalState == FightGoalState.Missed)
+        {
+            FailEscort(caravan, $"{caravan.Who.Name} est blessé(e). La carriole rentre au pas se faire soigner, et l'escorte s'arrête là.");
+        }
+        else if (saved)
         {
             _living?.SettleAmbush(caravan.Id, saved: true);
             caravan.View.Driver.Say("« … On repart. Vite. Et tu manges à ma table, ce soir. »");

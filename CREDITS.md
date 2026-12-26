@@ -32,6 +32,7 @@ GPL, mais ce qu'il produit appartient à qui le crée : aucune restriction sur l
 | 28 monstres du bestiaire du 24/12/2026 | `generer_monstres.py`, `betes_a_part.py` | Création originale | `Assets/Models/Generated/{characters,creatures}/` | Non requis |
 | Loup, loup alpha, cerf de brume, slime, limon venimeux | `generer_creatures.py` | Création originale | `Assets/Models/Generated/creatures/` | Non requis |
 | Épée courte, dague, hache, bâton, arc, bouclier, fourreau, carquois | `generer_armes.py` | Création originale | `Assets/Models/Generated/weapons/` | Non requis |
+| Icônes des 24 compétences (26/12/2026) | `Tools/generer_competences.py` | Création originale | `Assets/Textures/Skills/` | Non requis |
 | Tuiles, arbres, rochers, collines, village, camp, ruines | `generer_decor.py` | Création originale | `Assets/Models/Generated/{tiles,nature,village,props}/` | Non requis |
 | Hall de la guilde : salle, mobilier, tableau, mains, chope | `generer_hall.py` | Création originale | `Assets/Models/Generated/hall/` | Non requis |
 

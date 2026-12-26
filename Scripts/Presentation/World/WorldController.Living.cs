@@ -184,6 +184,7 @@ public partial class WorldController
         if (!InHamlet)
         {
             ShowHerds();
+            ShowFugitives();
             FormParty();
         }
     }

@@ -29,6 +29,9 @@ public sealed record AiProfile
     /// </summary>
     public bool PackTactics { get; init; }
 
+    /// <summary>Ne sait pas se battre : il se terre et attend qu'on le tire de là.</summary>
+    public bool IsHelpless { get; init; }
+
     /// <summary>Tireur ou mage : frappe de loin et s'écarte de ceux qui viennent au contact.</summary>
     public bool KeepsDistance { get; init; }
 

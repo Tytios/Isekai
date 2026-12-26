@@ -789,6 +789,11 @@ def iron_wolf():
     return canine(dict(fur="loup", light="loup_clair", glow="mana", bulk=1.06, ruff=1.0, tail="fluffy", fangs="acier"))
 
 
+def lean_wolf():
+    """Loup maigre : chassé de la meute, le poil roux terni, les côtes sous la peau et des crocs ordinaires."""
+    return canine(dict(fur="loup_brun", light="loup_brun_clair", glow="croc", bulk=.84, ruff=.45, tail="fluffy", ears=1.12, scars=True, seed=11))
+
+
 def blade_stalker():
     """Traqueur griffe-lame : maigre, bas sur pattes, deux faux d'os aux avant-bras."""
     m = canine(dict(fur="traqueur", light="traqueur_clair", glow="lave_claire", bulk=.90, ruff=.35, tail="whip", ears=.55, stripes="molosse", fangs="croc"))
@@ -926,7 +931,7 @@ def monotone_z(y):
 
 
 BEASTS = {  # nom : (squelette, maillage, clips repos / marche / attaque / mort, largeur du rendu, hauteur visée)
-    "loup_croc_de_fer": ("loup", iron_wolf, 5.8, 1.4), "traqueur_griffe_lame": ("loup", blade_stalker, 5.8, 1.3), "molosse_ombre": ("loup", shadow_hound, 5.8, 1.4), "chacal_failles": ("loup", rift_jackal, 5.8, 1.5),
+    "loup_croc_de_fer": ("loup", iron_wolf, 5.8, 1.4), "loup_maigre": ("loup", lean_wolf, 5.8, 1.4), "traqueur_griffe_lame": ("loup", blade_stalker, 5.8, 1.3), "molosse_ombre": ("loup", shadow_hound, 5.8, 1.4), "chacal_failles": ("loup", rift_jackal, 5.8, 1.5),
     "molosse_trois_tetes": ("loup", three_heads, 6.4, 1.5), "ours_glace": ("loup", ice_bear, 6.0, 1.4), "dragon_ancien": ("loup", dragon, 7.6, 2.1),
     "sanglier": ("loup", boar, 5.4, 1.3), "limon_braise": ("slime", ember, 3.4, .9), "araignee": (spider_rig, lambda: spider(True), 4.6, .7),
     "tisseuse": (spider_rig, spider, 4.6, .7), "fourmi_soldat": (ant_rig, lambda: ant(False), 4.8, .8), "reine_fourmi": (ant_rig, lambda: ant(True), 6.4, 1.2),

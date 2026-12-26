@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/traveller_shield.png" id="9_art"]
+[ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="1_weapon"]
+[ext_resource type="Resource" path="res://Data/Combos/shield_counter_bash.tres" id="k1"]
+[ext_resource type="Resource" path="res://Data/Held/traveller_shield.tres" id="2_look"]
+[ext_resource type="Resource" path="res://Data/Cards/shield_bash.tres" id="c10"]
+[ext_resource type="Resource" path="res://Data/Cards/shield_wall.tres" id="c11"]
+[ext_resource type="Resource" path="res://Data/Cards/shield_raise.tres" id="c12"]
+
+[resource]
+script = ExtResource("1_weapon")
+Icon = ExtResource("9_art")
+Id = "traveller_shield"
+Name = "Écu du voyageur"
+Description = "Un bord ferré, une bosse d'acier, et une bande claire peinte un soir où il pleuvait. Il a l'air d'avoir toujours été là."
+Family = "shield"
+Slot = 1
+TwoHanded = false
+Cards = [ExtResource("c10"), ExtResource("c11"), ExtResource("c12")]
+Combos = [ExtResource("k1")]
+BuyPrice = 0
+Look = ExtResource("2_look")
+Durability = 280
+FullRepairPrice = 45
+CritChance = 5

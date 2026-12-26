@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://Data/Cards/shaman_ember.tres" id="r11"]
 [ext_resource type="Resource" path="res://Data/Monsters/goblin_raider.tres" id="r12"]
 
+[ext_resource type="Resource" path="res://Data/Monsters/hobgoblin.tres" id="calls_hobgoblin"]
+
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
 Model = ExtResource("r1")
@@ -89,3 +91,4 @@ Companion = ExtResource("r12")
 CompanionCount = 2
 Visual = SubResource("s0")
 Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Calls = ExtResource("calls_hobgoblin")

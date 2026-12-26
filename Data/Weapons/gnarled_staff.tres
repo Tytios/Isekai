@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="WeaponResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Weapons/shod_staff.tres" id="next"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Items/gnarled_staff.png" id="r0"]
 [ext_resource type="Resource" path="res://Data/Cards/staff_sweep.tres" id="r1"]
 [ext_resource type="Resource" path="res://Data/Cards/staff_strike.tres" id="r2"]
@@ -24,3 +25,6 @@ BuyPrice = 0
 Look = ExtResource("r9")
 Durability = 45
 FullRepairPrice = 10
+NextStage = ExtResource("next")
+StageNeeds = Dictionary[String, int]({"flat_stone": 2, "leather": 1})
+StageUses = 20
