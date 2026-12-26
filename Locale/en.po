@@ -95,10 +95,6 @@ msgid "FINESSE"
 msgstr "DETAIL"
 
 #: 
-msgid "FLÈCHES OU ZS"
-msgstr "ARROWS OR W/S"
-
-#: 
 msgid "FLÈCHES OU {0}{1}"
 msgstr "ARROWS OR {0}{1}"
 
@@ -2829,10 +2825,6 @@ msgstr "·  CLICK: STORE"
 #: ChestMenu
 msgid "·  CLIC : REPRENDRE"
 msgstr "·  CLICK: TAKE BACK"
-
-#: ChoiceMenu
-msgid "FLÈCHES OU ZS : CHOISIR   ·   ENTRÉE OU E : VALIDER"
-msgstr "ARROWS OR W/S: CHOOSE   ·   ENTER OR E: CONFIRM"
 
 #: ChoiceMenu
 msgid "{0} : VALIDER"
