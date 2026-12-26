@@ -391,6 +391,13 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
   daltonisme, tremblements de l'écran désactivables.
 - Une fenêtre trop grande pour l'écran se réduit d'elle-même.
 
+### 7.16 Boussole (26/12/2026, demandé par l'auteur, réalisé)
+
+- Une rose des vents déroulée en barre, en haut de l'écran : ce qui est au milieu est droit devant.
+- En bleu, le camp, les villages connus et les donjons proches ; en or, les buts (quêtes validées, histoires, épreuve, chasse).
+  Le nom et la distance s'écrivent quand on regarde vers le repère. Un but hors du champ reste au bord, du côté où tourner.
+- Discrète : ni cadre ni fond, petite et à demi transparente. Rien que la carte ne sache déjà. Absente en combat, sous un toit et sous terre. Se coupe dans « Confort de lecture ».
+
 ## 8. Engagement, terrain de combat et fuite
 
 ### 8.1 Engagement et terrain (décidé)

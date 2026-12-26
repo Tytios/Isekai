@@ -63,10 +63,10 @@ public partial class WorldController
         Weather now = Weather;
         return !now.IsFelt ? now.Effort > 1f ? "FROID : l'effort fatigue davantage" : string.Empty : now.Kind switch
         {
-            WeatherKind.Rain => "PLUIE : on t'entend et te flaire moins, le feu ne court pas",
-            WeatherKind.Storm => "ORAGE : le tonnerre couvre tes pas, le feu ne court pas",
+            WeatherKind.Rain => "PLUIE : on t'entend et te flaire moins,\nle feu ne court pas",
+            WeatherKind.Storm => "ORAGE : le tonnerre couvre tes pas,\nle feu ne court pas",
             WeatherKind.Fog => "BROUILLARD : on te voit de deux fois moins loin",
-            _ => "NEIGE : le froid te fatigue bien plus vite, le feu ne court pas",
+            _ => "NEIGE : le froid te fatigue bien plus vite,\nle feu ne court pas",
         };
     }
 

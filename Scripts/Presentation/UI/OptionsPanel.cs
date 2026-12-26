@@ -232,6 +232,7 @@ public partial class OptionsPanel : VBoxContainer
             colors.Text = ColorsText(settings.Colors);
         });
         colors.TooltipText = "Pour les daltoniens : décale les teintes que tu confonds vers d'autres que tu distingues.";
+        AddSwitch(box, "BOUSSOLE EN HAUT DE L'ÉCRAN", settings.Compass, settings.SetCompass);
         AddSwitch(box, "TREMBLEMENTS DE L'ÉCRAN", settings.ScreenShake > 0f, on => settings.SetScreenShake(on ? 1f : 0f));
 
         // De quoi juger sur pièce : les couleurs dont le jeu se sert pour dire quelque chose.

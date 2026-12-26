@@ -388,6 +388,7 @@ public partial class WorldController : Node3D
         _time += delta;
         AnnounceToPad();
         TickAtmosphere((float)delta);
+        TickCompass();
         TickMusic();
         foreach (Settlement settlement in _settlements)
         {

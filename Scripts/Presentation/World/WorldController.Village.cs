@@ -327,7 +327,7 @@ public partial class WorldController : IVillageHost
         return $"{Coins.Text(_purse.Copper).ToUpperInvariant()}   ·   RANG {_guild.Rank}" + (quests.Length > 0 ? $"\nQUÊTES : {quests}" : string.Empty)
             + (weather.Length > 0 ? $"\n{weather}" : string.Empty)
             + (ActiveMeal is { } meal ? $"\nREPAS : {meal.Name}" : string.Empty)
-            + (_hunt is not null ? $"\nCHASSE EN GROUPE : {HuntText()}" : string.Empty)
+            + (_hunt is not null ? $"\nCHASSE : {HuntText().Replace(" : ", ",\n", System.StringComparison.Ordinal)}" : string.Empty)
             + (_guild.Exam is { } exam ? $"\nÉPREUVE DU RANG {exam.Rank} : {ExamText()}" : string.Empty);
     }
 }

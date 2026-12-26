@@ -99,6 +99,7 @@ public partial class WorldController
                 await ProbeExams();
                 await ProbeStories();
                 await ProbeWeather();
+                ProbeCompass();
             }
 
             // Avec le vrai Steam, lancé et connecté : à la main seulement.

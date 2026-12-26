@@ -441,9 +441,14 @@ public partial class CombatHud : CanvasLayer
 
     // ───────────────────────────── Construction ─────────────────────────────
 
+    private PanelContainer _heroPanel = null!;
+
+    /// <summary>Bord droit du cadre du héros, en pixels d'interface.</summary>
+    public float HeroPanelEnd => _heroPanel.Position.X + _heroPanel.Size.X;
+
     private Control BuildHeroPanel()
     {
-        var panel = new PanelContainer { ThemeTypeVariation = "SystemWindow", Position = new Vector2(24, 20) };
+        PanelContainer panel = _heroPanel = new PanelContainer { ThemeTypeVariation = "SystemWindow", Position = new Vector2(24, 20) };
         // Portrait à gauche (masqué tant qu'aucun n'est fourni), jauges à droite.
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 14);

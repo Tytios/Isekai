@@ -1,0 +1,128 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Isekai.Core;
+using Isekai.Presentation.UI;
+using Isekai.Simulation.Hex;
+using Isekai.Simulation.Town;
+using Isekai.Simulation.World;
+
+namespace Isekai.Presentation.World;
+
+/// <summary>
+/// La boussole en haut de l'écran (demande de l'auteur du 26/12/2026) : le nord, les lieux connus proches, et ce que le
+/// héros cherche. Elle ne montre rien que la carte ne sache déjà.
+/// </summary>
+public partial class WorldController
+{
+    /// <summary>Au-delà (dalles), un donjon connu n'encombre plus la barre.</summary>
+    private const int CompassNearby = 12;
+
+    private CompassBar? _compass;
+    private double _nextCompassAt;
+
+    private void SetUpCompass()
+    {
+        var layer = new CanvasLayer { Name = "Compass", Layer = 3 };
+        AddChild(layer);
+        _compass = new CompassBar { Name = "Bar", Visible = false };
+        layer.AddChild(_compass);
+    }
+
+    private void TickCompass()
+    {
+        if (_compass is null)
+        {
+            // Le monde se construit encore.
+            return;
+        }
+
+        // Sous un toit ou sous terre, on ne voit pas le ciel ; en combat, le haut de l'écran sert à autre chose.
+        _compass.Visible = Game.Instance.Settings.Compass && _combat is null && !Indoors && !InDen && !MenuOpen && Hud.Visible;
+        if (!_compass.Visible)
+        {
+            _nextCompassAt = 0;
+            return;
+        }
+
+        if (_time >= _nextCompassAt)
+        {
+            _nextCompassAt = _time + 0.5;
+            _compass.SetMarks(CompassMarks());
+        }
+
+        Vector3 ahead = CameraRig.GlobalBasis * Vector3.Forward;
+        _compass.Turn(Compass.Bearing(ahead.X, ahead.Z), Flat2(_heroView.GlobalPosition), Grid.Layout.TileWidth, Hud.HeroPanelEnd);
+    }
+
+    private List<CompassMark> CompassMarks()
+    {
+        Vector2 Ground(HexCoord cell) => Flat2(Grid.CellToWorld(cell));
+        var marks = new List<CompassMark>();
+        void Add(HexCoord cell, string name, MapSign kind, bool goal = false)
+        {
+            // On y est : plus rien à indiquer. Un but l'emporte sur le lieu où il se trouve.
+            if (cell.DistanceTo(_heroCell) > 1 && marks.All(m => m.At != Ground(cell)))
+            {
+                marks.Add(new CompassMark(Ground(cell), name, kind, goal));
+            }
+        }
+
+        foreach (QuestDefinition quest in _guild.ActiveQuests.Where(q => !_guild.IsUnsigned(q.Id)))
+        {
+            if (PlaceOf(quest) is { } place)
+            {
+                Add(place, quest.Title, MapSign.Beast, goal: true);
+            }
+        }
+
+        foreach ((HexCoord cell, string name) in StoriesOnMap())
+        {
+            Add(cell, name, MapSign.Friend, goal: true);
+        }
+
+        if (ExamPlace is { } exam)
+        {
+            Add(exam, "Ton épreuve", MapSign.Beast, goal: true);
+        }
+
+        if (_hunt is { } hunt)
+        {
+            Add(new HexCoord(hunt.Q, hunt.R), $"{hunt.Request.QuarryName} alpha", MapSign.Beast, goal: true);
+        }
+
+        Add(_camp, "Mon camp", MapSign.Camp);
+        foreach (Settlement settlement in _settlements.Where(s => s.Known && s.Cell.DistanceTo(_heroCell) > s.Data.SafeRadius))
+        {
+            Add(settlement.Cell, settlement.Data.Name, settlement.Data.IsRemote ? MapSign.City : MapSign.Village);
+        }
+
+        foreach (DungeonSite site in _dungeonSites.Where(d => _fog.Explored.Contains(d.Cell) && d.Cell.DistanceTo(_heroCell) <= CompassNearby))
+        {
+            Add(site.Cell, site.Data.Name, MapSign.Dungeon);
+        }
+
+        return marks;
+    }
+
+    private void ProbeCompass()
+    {
+        LeaveRoom();
+        StandOn(HexCoord.Zero);
+        Settlement village = _settlements[0];
+        CompassMark? mark = CompassMarks().FirstOrDefault(m => m.Name == village.Data.Name);
+        Probe(mark is { IsGoal: false } && CompassMarks().Any(m => m.Kind == MapSign.Camp), "la boussole ne montre ni le camp ni le hameau");
+        StandOn(village.Cell);
+        Probe(CompassMarks().All(m => m.Name != village.Data.Name), "la boussole indique le hameau où l'on se trouve");
+        StandOn(HexCoord.Zero);
+        // Le réglage du joueur est remis tel quel à la fin.
+        bool wanted = Game.Instance.Settings.Compass;
+        Game.Instance.Settings.SetCompass(false);
+        TickCompass();
+        Probe(!_compass!.Visible, "la boussole ne s'éteint pas");
+        Game.Instance.Settings.SetCompass(true);
+        TickCompass();
+        Probe(_compass.Visible && _compass.Marks.Count > 0, "la boussole ne se rallume pas");
+        Game.Instance.Settings.SetCompass(wanted);
+    }
+}

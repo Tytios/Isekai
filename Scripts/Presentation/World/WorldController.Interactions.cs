@@ -72,6 +72,7 @@ public partial class WorldController
         layer.AddChild(_worldPrompt);
         _holdRing = new HoldRing { Name = "HoldRing" };
         layer.AddChild(_holdRing);
+        SetUpCompass();
     }
 
     /// <summary>Une fenêtre est ouverte : le monde attend.</summary>
