@@ -36,7 +36,7 @@ public partial class WorldController
     {
         string[] args = OS.GetCmdlineUserArgs();
         // Les vérifications et les captures ne sont pas de vraies parties.
-        bool rehearsal = args.Any(a => a.StartsWith("--probe", System.StringComparison.Ordinal) || a.StartsWith("--balance", System.StringComparison.Ordinal) || a.StartsWith("--screenshot", System.StringComparison.Ordinal));
+        bool rehearsal = DisplayServer.GetName() == "headless" || args.Any(a => a.StartsWith("--probe", System.StringComparison.Ordinal) || a.StartsWith("--balance", System.StringComparison.Ordinal) || a.StartsWith("--screenshot", System.StringComparison.Ordinal));
         if (rehearsal && !args.Contains("--play-journal"))
         {
             return;
