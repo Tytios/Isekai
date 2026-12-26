@@ -49,10 +49,9 @@ public partial class DenView : Node3D
         FogEnabled = true,
         FogLightColor = Dark,
         FogDensity = 0.004f,
-        FogHeight = 2.2f,
-        FogHeightDensity = -0.55f,
+        FogHeightDensity = -0.42f,
         VolumetricFogLength = 48f,
-        VolumetricFogDensity = 0.006f,
+        VolumetricFogDensity = 0.010f,
         VolumetricFogAnisotropy = 0.35f,
         VolumetricFogAmbientInject = 0.03f,
     };
@@ -91,6 +90,8 @@ public partial class DenView : Node3D
         // Le peu de jour qui tombe est froid ; le sol, lui, renvoie la couleur des feux.
         GraphicsProfile.Hemisphere(view.Air, new Color(0.44f, 0.52f, 0.76f), view._glow.Lerp(new Color(0.18f, 0.16f, 0.20f), 0.72f), 0.55f);
         view.Air.VolumetricFogAlbedo = view._glow.Lerp(new Color(0.75f, 0.80f, 0.95f), 0.6f);
+        // L'altitude de la brume se compte dans le monde, et l'on est loin dessous.
+        view.Air.FogHeight = view.Position.Y + 2f;
         view.ApplyQuality();
         Game.Instance.Settings.QualityChanged += view.ApplyQuality;
         foreach (DenPiece piece in plan.Pieces)
