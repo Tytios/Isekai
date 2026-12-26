@@ -45,6 +45,21 @@ public partial class WorldController
             return;
         }
 
+        if (only.StartsWith("ladder", System.StringComparison.Ordinal))
+        {
+            // « ladder1 » à « ladder4 » : un quart des espèces, à lancer de front.
+            MeasureLadder(only["ladder".Length..].ToInt());
+            Game.Instance.Quit(0);
+            return;
+        }
+
+        if (only == "weapons")
+        {
+            MeasureWeapons();
+            Game.Instance.Quit(0);
+            return;
+        }
+
         string[][] foes = only == "alpha" ? System.Array.Empty<string[]>() : new[]
         {
             new[] { "goblin_raider" }, new[] { "goblin_archer" }, new[] { "goblin_raider", "goblin_raider" }, new[] { "goblin_raider", "goblin_archer" },
@@ -109,6 +124,53 @@ public partial class WorldController
                 })));
             }
         }
+    }
+
+    /// <summary>
+    /// « --balance=ladder » : chaque espèce seule contre un héros équipé comme on l'est à son niveau, puis un peu et
+    /// beaucoup plus haut. C'est la courbe de tout le jeu : elle montre où l'on piétine et où l'on s'ennuie.
+    /// </summary>
+    private void MeasureLadder(int part)
+    {
+        foreach (MonsterResource species in Species.Where(s => s.Id != "training_dummy").OrderBy(s => s.Level).ThenBy(s => s.Id).Where((_, i) => part == 0 || i % 4 == part - 1))
+        {
+            GD.Print($"[Mesure] {species.Level,2} {species.Id,-22}" + string.Join("", new[] { 0, 2, 5 }.Select(ahead =>
+            {
+                int level = System.Math.Max(2, species.Level + ahead);
+                Tally tally = Fight(level, new() { (species, 0, 1f) }, 0, kit: Kit.At(level));
+                return $"  n{level,-2} {tally.Won * 100 / BalanceFights,3}% {tally.HpLeft,3:0}PV {tally.Rounds,2:0}t";
+            })) + string.Join("", new[] { 2, 3 }.Select(count =>
+            {
+                Tally tally = Fight(System.Math.Max(2, species.Level + 1), Enumerable.Repeat((species, 0, 1f), count).ToList(), 0, kit: Kit.At(species.Level + 1));
+                return $"  ×{count} {tally.Won * 100 / BalanceFights,3}% {tally.HpLeft,3:0}PV";
+            })));
+        }
+    }
+
+    /// <summary>« --balance=weapons » : les familles d'armes entre elles, contre les mêmes bêtes, à quatre moments du jeu.</summary>
+    private void MeasureWeapons()
+    {
+        foreach (WeaponResource weapon in Catalog.Weapons.Where(w => w.Slot == 0 && w.Cards.Count >= 3))
+        {
+            GD.Print($"[Mesure] {weapon.Id,-18}" + string.Join("", new[] { 4, 9, 15, 22 }.Select(level =>
+            {
+                // Les trois espèces les plus proches de ce niveau : une seule favoriserait la portée ou la mêlée.
+                List<Tally> tallies = Species.Where(s => s.Id != "training_dummy").OrderBy(s => System.Math.Abs(s.Level - level)).ThenBy(s => s.Id).Take(3)
+                    .Select(s => Fight(level + 1, new() { (s, 0, 1f) }, 0, kit: Kit.At(level + 1), weapon: weapon)).ToList();
+                return $"  n{level + 1,-2} {tallies.Average(t => t.Won * 100 / BalanceFights),3:0}% {tallies.Average(t => t.Rounds),2:0}t";
+            })));
+        }
+    }
+
+    /// <summary>L'équipement qu'on a d'ordinaire à ce niveau : cuir, puis plates et bijoux de lune.</summary>
+    private sealed record Kit(int CardLevel, int MaxHp, int Armor, int Power)
+    {
+        public static Kit At(int level) => level switch
+        {
+            < 5 => new Kit(1 + (level / 3), 5, 0, 0),
+            < 10 => new Kit(1 + (level / 3), 14, 1, 1),
+            _ => new Kit(1 + (level / 3), 28, 2, 4),
+        };
     }
 
     /// <summary>
@@ -186,14 +248,15 @@ public partial class WorldController
         private string Share(int count) => $"{100 * count / System.Math.Max(1, _turns),3}%";
     }
 
-    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false, Habits? watch = null, int friends = 0)
+    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false, Habits? watch = null, int friends = 0, Kit? kit = null, WeaponResource? weapon = null)
     {
         int won = 0;
         double hp = 0;
         double rounds = 0;
-        var cards = Hero.Weapons[0].Cards.Take(_progress.Rules.DeckSlots(level)).Select(c => c.ToDefinition(geared ? System.Math.Min(5, 1 + (level / 3)) : 1)).ToList();
+        int cardLevel = System.Math.Min(_progress.Rules.CardLevelThresholds.Count + 1, kit?.CardLevel ?? (geared ? 1 + (level / 3) : 1));
+        var cards = (weapon ?? Hero.Weapons[0]).Cards.Take(_progress.Rules.DeckSlots(level)).Select(c => c.ToDefinition(cardLevel)).ToList();
         int gear = geared && level >= 5 ? 1 : 0;
-        int maxHp = MaxHeroHp + (gear * 10) + ((level - _progress.Level) * _progress.Rules.HpPerLevel);
+        int maxHp = MaxHeroHp + (kit?.MaxHp ?? gear * 10) + _progress.Rules.BonusHp(level) - _progress.BonusHp;
         for (int seed = 0; seed < BalanceFights; seed++)
         {
             var random = new SeededRandom((seed * 7919) + 13);
@@ -204,7 +267,8 @@ public partial class WorldController
             (HexCoord heroStart, IReadOnlyList<HexCoord> starts) = (spots.Hero, spots.Monsters);
             var hero = new Combatant(0, "Héros", "hero", Team.Players, level, maxHp, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(level) + HeroStats.DecisionPoints, heroStart, cards, random, new AiProfile())
             {
-                Power = HeroStats.Power + gear, WeaponPower = geared ? gear : Held.Sum(w => w.Power), Armor = HeroStats.Armor + gear, CritChance = Held.Sum(w => w.CritChance), Mana = 0,
+                Mastery = _progress.Rules.Mastery(level), Power = HeroStats.Power + (kit?.Power ?? gear), WeaponPower = weapon?.Power ?? (kit is not null ? (level >= 5 ? 1 : 0) : geared ? gear : Held.Sum(w => w.Power)),
+                Armor = HeroStats.Armor + (kit?.Armor ?? gear), CritChance = weapon?.CritChance ?? Held.Sum(w => w.CritChance), Mana = 0,
             };
             var foes = pack.Select((p, i) => new Combatant(i + 1, p.Data.Name, p.Data.Id, Team.Monsters, p.Data.Level + p.Bonus, (int)(Veterans.ScaledHp(p.Data.MaxHp, p.Bonus) * p.Toughness), p.Data.DecisionPoints, starts[i], p.Data.Deck.Select(c => c.ToDefinition()).ToList(), random, watch is null ? p.Data.ToAiProfile() with { FleeHealthRatio = 0f } : p.Data.ToAiProfile())
             {

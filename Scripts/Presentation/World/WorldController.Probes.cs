@@ -53,7 +53,7 @@ public partial class WorldController
     {
         try
         {
-            // Quatre parts indépendantes, qu'on peut lancer en même temps ; « --probe » seul fait tout.
+            // Des parts indépendantes, qu'on peut lancer en même temps ; « --probe » seul fait tout.
             string[] args = OS.GetCmdlineUserArgs();
             if (args.Contains("--probe") || args.Contains("--probe=1"))
             {
@@ -92,6 +92,13 @@ public partial class WorldController
                 await ProbeRuins();
                 await ProbeSettlements();
                 await ProbeHouses();
+            }
+
+            if (args.Contains("--probe") || args.Contains("--probe=6"))
+            {
+                await ProbeExams();
+                await ProbeStories();
+                await ProbeWeather();
             }
 
             // Avec le vrai Steam, lancé et connecté : à la main seulement.
@@ -864,7 +871,7 @@ public partial class WorldController
 
         int purse = _purse.Copper;
         Probe(MoodOf(party) < trust && HireParty(name) is null && _purse.Copper == purse && HireableParties().All(p => p.Name != name), "une compagnie fâchée voyage encore avec le héros");
-        OpenJournal(companies: true);
+        OpenJournal(JournalPage.Companies);
         Probe(_journalMenu.IsOpen, "la page des rencontres ne s'ouvre pas");
         _journalMenu.Close();
     }
@@ -1046,6 +1053,7 @@ public partial class WorldController
             ("options", () => _pauseMenu.OpenOptions(), _pauseMenu),
             ("amis", _pauseMenu.OpenFriends, _pauseMenu),
             ("affichage", () => _pauseMenu.OpenOptions(OptionsPage.Display), _pauseMenu),
+            ("confort", () => _pauseMenu.OpenOptions(OptionsPage.Comfort), _pauseMenu),
             ("commandes", () => _pauseMenu.OpenOptions(OptionsPage.Keys), _pauseMenu),
         };
         foreach (int tab in new[] { 0, 2, 4, WorkshopTab })
@@ -1071,9 +1079,12 @@ public partial class WorldController
 
         Window window = GetWindow();
         Window.ContentScaleModeEnum mode = window.ContentScaleMode;
-        foreach ((string screen, Vector2I size) in ProbeScreens)
+        float textSize = window.ContentScaleFactor;
+        // Les plus grands textes sont aussi essayés : tout doit rester à l'écran (réglage non enregistré).
+        foreach ((string screen, Vector2I size, int text) in ProbeScreens.Select(p => (p.Item1, p.Item2, 100)).Concat(Readability.TextSizes.Skip(1).Select(t => ($"textes à {t} %", new Vector2I(1600, 900), t))))
         {
             window.Size = size;
+            Readability.ApplyTextSize(window, text);
             await Frames(2);
             foreach ((string name, Action open, CanvasLayer layer) in menus)
             {
@@ -1098,6 +1109,7 @@ public partial class WorldController
         }
 
         window.ContentScaleMode = mode;
+        window.ContentScaleFactor = textSize;
     }
 
     private static IEnumerable<Control> Shown(Node root)

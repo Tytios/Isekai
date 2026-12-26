@@ -99,7 +99,18 @@ public class TownTests
         guild.Accept("pelts", bag, 0);
         QuestReward? reward = guild.TurnIn("pelts", bag, 0);
 
-        Assert.Equal(AdventurerRank.E, reward?.NewRank);
+        // Les points n'ouvrent que l'épreuve : c'est elle qui fait monter.
+        Assert.Equal(AdventurerRank.E, reward?.Exam);
+        Assert.Equal((AdventurerRank.F, QuestStatus.Locked), (guild.Rank, guild.StatusOf(WolfHunt, bag, 0)));
+        Assert.True(guild.BeginExam(new Isekai.Simulation.Hex.HexCoord(3, -1)));
+        Assert.False(guild.BeginExam(default));
+        Assert.Null(guild.Promote());
+        guild = NewGuild(guild.Capture());
+        Assert.Equal((3, -1), (guild.Exam!.Q, guild.Exam.R));
+        Assert.True(guild.PassExam());
+        Assert.Equal(AdventurerRank.E, guild.Promote());
+        Assert.Null(guild.OpenExam);
+        Assert.Null(guild.Exam);
         Assert.Equal(QuestStatus.Available, guild.StatusOf(WolfHunt, bag, 0));
     }
 
@@ -127,6 +138,8 @@ public class TownTests
         {
             Active = guild.Capture().Active.Append(new QuestProgressSave("removed_quest", 4)).ToList(),
             RankPoints = 25,
+            // Partie d'avant les épreuves : le rang gagné aux points reste acquis.
+            Rank = null,
         };
         SaveGame? restored = SaveCodec.FromJson(SaveCodec.ToJson(new SaveGame { Guild = save }));
         var copy = NewGuild(restored!.Guild);

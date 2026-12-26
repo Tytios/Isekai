@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="script"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/maitresse_guilde.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+[ext_resource type="Resource" path="res://Data/Held/short_sword.tres" id="weapon"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_backhand.tres" id="sword_backhand"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_lunge.tres" id="sword_lunge"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_parry.tres" id="sword_parry"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_straight_strike.tres" id="sword_straight_strike"]
+[ext_resource type="Resource" path="res://Data/Cards/sword_thrust.tres" id="sword_thrust"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("visual_script")
+Model = ExtResource("model")
+Scale = 0.75
+AnimationSources = [ExtResource("anims")]
+IdleAnimation = "Idle_Crossed"
+WalkAnimation = "Gait_Walk"
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathHeavyAnimation = "Death_B"
+Weapon = ExtResource("weapon")
+LabelHeight = 2.35
+
+[resource]
+script = ExtResource("script")
+Id = "examiner_hilda"
+Name = "Hilda"
+PluralName = "Hilda"
+Lore = "Maîtresse d’armes du Hameau. Elle retient ses coups. C’est elle qui le dit."
+Level = 4
+MaxHp = 30
+DecisionPoints = 9
+Armor = 0
+CritChance = 5
+Deck = [ExtResource("sword_straight_strike"), ExtResource("sword_lunge"), ExtResource("sword_parry"), ExtResource("sword_backhand"), ExtResource("sword_thrust")]
+SeeksContact = true
+Visual = SubResource("visual")

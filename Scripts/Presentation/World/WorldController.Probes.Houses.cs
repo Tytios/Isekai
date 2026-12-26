@@ -61,7 +61,7 @@ public partial class WorldController
             Vector3? near = house.Navigator.FindPath(house.Flat(_heroView.GlobalPosition), house.Flat(marker.GlobalPosition)) is { Count: > 0 } path ? house.ToGlobal(new Vector3(path[^1].X, 0f, path[^1].Y)) : null;
             Probe(near is { } at && at.DistanceTo(marker.GlobalPosition) < 1.2f, $"{name} : hors d'atteinte, {marker.Name}");
             Probe(!marker.HasMeta("model") || house.HasNode(marker.GetMeta("model").AsString()), $"{name} : rien à souligner pour {marker.Name}");
-            Probe(marker.GetMeta("kind").AsString() != nameof(TownInteractionKind.Look) || house.Describe(marker.Name).Length > 20, $"{name} : rien à lire sur {marker.Name}");
+            Probe(marker.GetMeta("kind").AsString() != nameof(TownInteractionKind.Look) || (marker.Name == "Trophies" ? TrophyText() : house.Describe(marker.Name)).Length > 20, $"{name} : rien à lire sur {marker.Name}");
         }
 
         LeaveRoom();
@@ -123,6 +123,20 @@ public partial class WorldController
         int served = _heroHp;
         EatSoup();
         Probe(served >= MaxHeroHp / 2 && served < MaxHeroHp && _heroHp == served, $"la soupe rend {served} PV sur {MaxHeroHp}");
+
+        // Les trophées : une tête par espèce, un souvenir par donjon, et ils se gardent.
+        LeaveRoom();
+        foreach (MonsterResource beast in Species.Where(s => s.Trophy is not null).Take(7))
+        {
+            HangTrophy(beast, beast.Name, beast.Level);
+        }
+
+        _dungeonSites.ForEach(KeepMemento);
+        ArriveIn(home);
+        await Frames(4);
+        int hung = home.FindChildren(TrophyNode, "", true, false).Count;
+        Probe(hung == 6 + _dungeonSites.Count && _dungeonSites.All(s => s.Data.Memento is not null), $"{hung} trophées au mur et sur l'étagère");
+        Probe(TrophyText().Contains("autre", System.StringComparison.Ordinal) && new TrophyRoom(CaptureSave().Hero.Trophies).Heads.Count == 7, "les trophées ne sont pas sauvegardés");
 
         _inventory.Add("vital_herb", 6);
         _inventory.Add("iron_ore", 7);

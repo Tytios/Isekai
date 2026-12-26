@@ -202,6 +202,7 @@ public sealed partial class CombatSession
             Ground = Ground.Clone(),
             Wind = Wind,
             GrassBurns = GrassBurns,
+            Damp = Damp,
         };
         preview._open.AddRange(_open.Select(c => copies[c]));
         preview._ended.UnionWith(_ended.Select(c => copies[c]));
@@ -238,7 +239,7 @@ public sealed partial class CombatSession
     /// <remarks>La carte jouée compte : la magie suit la puissance magique, le reste celle de l'arme.</remarks>
     public int PreviewDamage(Combatant source, Combatant target, int amount, CardDefinition? card = null)
     {
-        int force = amount + Fury + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.WeaponPower + source.Edge) + HeightBonus(source.Position, target.Position);
+        int force = source.Mastered(amount) + Fury + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.WeaponPower + source.Edge) + HeightBonus(source.Position, target.Position);
         int damage = (int)MathF.Round(force * (1f + MoraleOf(source)));
         // Arrondi au-dessus : sinon la surprise ne changerait rien aux petits coups du début.
         return Math.Max(1, (StrikesFromShadow(source) ? (int)MathF.Ceiling(damage * (1f + Rules.SneakDamage)) : damage) - target.Armor);

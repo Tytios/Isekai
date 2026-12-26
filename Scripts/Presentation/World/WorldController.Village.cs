@@ -292,6 +292,7 @@ public partial class WorldController : IVillageHost
         foreach (Combatant monster in session.Combatants.Where(c => c.Team == Team.Monsters && c.Team != hero.Team && !c.IsAlive))
         {
             _guild.RecordKill(monster.DefinitionId);
+            _stories.Slay(Stories.Select(s => s.Plan), monster.DefinitionId);
             touched.Add(monster.DefinitionId);
         }
 
@@ -321,9 +322,12 @@ public partial class WorldController : IVillageHost
             return string.Empty;
         }
 
+        string weather = WeatherText();
         string quests = string.Join(", ", _guild.ActiveQuests.OrderByDescending(q => q.Urgent).Select(q => _guild.IsUnsigned(q.Id) ? $"{q.Title} (à valider au comptoir)" : $"{q.Title} {_guild.Progress(q, _inventory)}/{_guild.CountOf(q)}"));
         return $"{Coins.Text(_purse.Copper).ToUpperInvariant()}   ·   RANG {_guild.Rank}" + (quests.Length > 0 ? $"\nQUÊTES : {quests}" : string.Empty)
+            + (weather.Length > 0 ? $"\n{weather}" : string.Empty)
             + (ActiveMeal is { } meal ? $"\nREPAS : {meal.Name}" : string.Empty)
-            + (_hunt is not null ? $"\nCHASSE EN GROUPE : {HuntText()}" : string.Empty);
+            + (_hunt is not null ? $"\nCHASSE EN GROUPE : {HuntText()}" : string.Empty)
+            + (_guild.Exam is { } exam ? $"\nÉPREUVE DU RANG {exam.Rank} : {ExamText()}" : string.Empty);
     }
 }

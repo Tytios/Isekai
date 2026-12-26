@@ -600,8 +600,11 @@ public partial class CombatHud : CanvasLayer
     {
         _controls = new Label { ThemeTypeVariation = "MutedLabel", MouseFilter = Control.MouseFilterEnum.Ignore };
         AddOutline(_controls, 4);
-        _controls.SetAnchorsPreset(Control.LayoutPreset.BottomLeft);
+        // Avec de grands textes, elle passe à la ligne au lieu de sortir de l'écran.
+        _controls.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _controls.SetAnchorsPreset(Control.LayoutPreset.BottomWide);
         _controls.OffsetLeft = 28;
+        _controls.OffsetRight = -28;
         _controls.OffsetTop = -36;
         _controls.GrowVertical = Control.GrowDirection.Begin;
         return _controls;

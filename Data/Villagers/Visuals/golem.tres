@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="UnitVisualResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="s"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/golem_pierre.glb" id="m"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="a"]
+
+[resource]
+script = ExtResource("s")
+Model = ExtResource("m")
+Scale = 1.12
+AnimationSources = [ExtResource("a")]
+IdleAnimation = "Brute_Idle"
+GuardAnimation = "Brute_Guard"
+WalkAnimation = "Brute_Walk"
+RunAnimation = "Brute_Run"
+SprintAnimation = ""
+WalkPace = 1.13
+RunPace = 4.82
+SprintPace = 0.0
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+LabelHeight = 3.2
+Voice = "golem"
+ImpactColor = Color(0.55, 0.8, 1, 1)
+Body = 3
+SoundPitch = 0.8

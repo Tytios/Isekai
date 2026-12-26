@@ -105,6 +105,11 @@ public partial class WorldController
             return Say(talk.Fallen);
         }
 
+        if (_guild.Exam is null && ExamFor(_guild.OpenExam) is { } exam)
+        {
+            return $"« Votre dossier est plein. Il me manque une seule chose pour le rang {exam.Rank} : vous voir le mériter. L'épreuve est ouverte, quand vous voudrez. »";
+        }
+
         List<QuestStatus> held = _guild.ActiveQuests.Select(StatusNow).ToList();
         return Say(held.Contains(QuestStatus.Ready) ? talk.Ready
             : held.Contains(QuestStatus.Unsigned) ? talk.Paper
@@ -137,6 +142,7 @@ public partial class WorldController
             }
         }
 
+        choices.InsertRange(0, ExamChoices(clerk));
         choices.AddRange(SpoilChoices(clerk));
         choices.AddRange(ButcherChoices());
         choices.AddRange(CoreChoices());
@@ -288,7 +294,7 @@ public partial class WorldController
         _purse.Earn(reward.Gold);
         ProgressReport report = _progress.Apply(new CombatRewards(reward.Xp, new Dictionary<string, CardReward>()));
         // Les PV gagnés avec un niveau s'ajoutent aussi aux PV actuels, comme après un combat.
-        _heroHp = System.Math.Min(MaxHeroHp, _heroHp + report.LevelsGained * _progress.Rules.HpPerLevel);
+        _heroHp = System.Math.Min(MaxHeroHp, _heroHp + report.HpGained);
         Log.Info(LogCategory, $"Quête rendue : {questId} (+{reward.Gold} cuivre, +{reward.Xp} XP, +{reward.RankPoints} pts).");
 
         var lines = new List<string>();
@@ -298,9 +304,9 @@ public partial class WorldController
         }
 
         lines.Add($"Quête rendue : +{Coins.Text(reward.Gold)}, +{reward.Xp} XP, +{reward.RankPoints} points de rang.");
-        if (reward.NewRank is { } rank)
+        if (reward.Exam is { } rank)
         {
-            lines.Add($"[ SYSTÈME ]  Rang d'aventurier {rank} atteint ! De nouvelles quêtes sont ouvertes.");
+            lines.Add($"[ SYSTÈME ]  Assez de points pour le rang {rank} : l'épreuve est ouverte, ici, au comptoir.");
         }
 
         if (report.LevelsGained > 0)

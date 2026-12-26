@@ -492,6 +492,12 @@ public partial class WorldController
             return;
         }
 
+        if (_duel is { } exam)
+        {
+            EndDuel(session, exam);
+            return;
+        }
+
         BringHeroBack(Grid.OnGround(Grid.CellToWorld(HexCoord.Zero) + new Vector3(-3f, 0f, 0.5f)));
         ReturnToWorld();
         if (session.Outcome == CombatOutcome.Victory)

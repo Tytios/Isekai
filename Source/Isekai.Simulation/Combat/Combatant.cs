@@ -43,6 +43,7 @@ public sealed class Combatant
         BaseDecisionPoints = source.BaseDecisionPoints;
         DecisionPoints = source.DecisionPoints;
         Power = source.Power;
+        Mastery = source.Mastery;
         WeaponPower = source.WeaponPower;
         Edge = source.Edge;
         SpellPower = source.SpellPower;
@@ -103,6 +104,12 @@ public sealed class Combatant
 
     /// <summary>Dégâts ajoutés à chaque attaque, magie comprise (tenue).</summary>
     public int Power { get; init; }
+
+    /// <summary>Dégâts en plus, en pour cent de ce que vaut la carte seule (expérience du héros).</summary>
+    public int Mastery { get; init; }
+
+    /// <summary>Ce que vaut une attaque de base une fois la maîtrise comptée.</summary>
+    public int Mastered(int amount) => (int)System.MathF.Round(amount * (1f + (Mastery / 100f)));
 
     /// <summary>Dégâts ajoutés aux attaques d'arme (négatif pour une mauvaise lame).</summary>
     public int WeaponPower { get; init; }

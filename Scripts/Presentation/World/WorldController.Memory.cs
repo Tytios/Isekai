@@ -29,6 +29,11 @@ public partial class WorldController
         foreach ((Combatant combatant, WorldMonster monster) in foes.Where(f => !f.Key.IsAlive && !f.Key.HasFled))
         {
             _rumors.Prune(Today, r => r.Kind == RumorKind.Monster && r.Subject == monster.LairKey);
+            if (monster.Data.IsBoss || monster.IsQuarry || monster.IsAlpha || monster.IsExamBeast)
+            {
+                HangTrophy(monster.Data, monster.DisplayName, monster.Level);
+            }
+
             if (monster.Data.IsBoss)
             {
                 RememberDeed(DeedKind.SlewBoss, monster.DisplayName);

@@ -86,6 +86,9 @@ public sealed record HeroSave
 
     public List<string> ChestWeapons { get; init; } = new();
 
+    /// <summary>Têtes et souvenirs de la maison familiale. Absents des anciennes sauvegardes : murs nus.</summary>
+    public Progression.TrophySave? Trophies { get; init; }
+
     /// <summary>Contenu de la bourse (en cuivre). Absent des anciennes sauvegardes : <c>null</c>, la bourse de départ.</summary>
     public int? Gold { get; init; }
 
@@ -167,6 +170,9 @@ public sealed record WorldSave
 
     /// <summary>Cases déjà vues (carte du monde), voir <see cref="World.CellRuns"/>. Vide dans les anciennes sauvegardes.</summary>
     public List<string> Explored { get; init; } = new();
+
+    /// <summary>Histoires commencées, et les choix faits.</summary>
+    public Dictionary<string, Town.StorySave> Stories { get; init; } = new();
 
     /// <summary>Rencontres de voyage.</summary>
     public World.EncounterState Encounters { get; init; } = new();
@@ -274,6 +280,12 @@ public sealed record VillageSave
 public sealed record GuildSave
 {
     public int RankPoints { get; init; }
+
+    /// <summary>Rang acquis (<c>null</c> : partie d'avant les épreuves, il se déduit des points).</summary>
+    public Town.AdventurerRank? Rank { get; init; }
+
+    /// <summary>Épreuve de rang commencée.</summary>
+    public Town.ExamSave? Exam { get; init; }
 
     public List<QuestProgressSave> Active { get; init; } = new();
 

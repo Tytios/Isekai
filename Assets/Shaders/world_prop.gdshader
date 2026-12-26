@@ -54,6 +54,8 @@ void fragment() {
 	}
 	// Ombre de contact peinte dans les sommets par Blender (blanc quand le modèle n'en a pas).
 	vec3 albedo = tint * shade * COLOR.rgb;
+	vec3 up = (INV_VIEW_MATRIX * vec4(FRONT_FACING || ground_lit ? NORMAL : -NORMAL, 0.0)).xyz;
+	season_apply(up.y * (ground_lit ? 0.62 : 1.0), world_position.xz, albedo);
 	vec3 emission = glow * glow_energy;
 	fog_apply(fog_seen(world_position), albedo, emission);
 	ALBEDO = albedo;

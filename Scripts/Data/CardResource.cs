@@ -147,9 +147,10 @@ public partial class CardResource : Resource
 
     /// <summary>
     /// Description au niveau donné, valeurs comprises. <paramref name="power"/> : ce qu'ajoutent le
-    /// porteur et son arme aux dégâts (en combat, la carte annonce ce qu'elle fera vraiment).
+    /// porteur et son arme aux dégâts ; <paramref name="mastered"/> : ce que son
+    /// expérience fait d'un coup de base (en combat, la carte annonce ce qu'elle fera vraiment).
     /// </summary>
-    public string Describe(int level = 1, int power = 0)
+    public string Describe(int level = 1, int power = 0, System.Func<int, int>? mastered = null)
     {
         var values = new Dictionary<string, int>();
         foreach (CardEffectResource effect in Effects)
@@ -159,7 +160,7 @@ public partial class CardResource : Resource
 
         if (values.TryGetValue("dmg", out int damage))
         {
-            values["dmg"] = damage + power;
+            values["dmg"] = (mastered?.Invoke(damage) ?? damage) + power;
         }
 
         string text = Description;

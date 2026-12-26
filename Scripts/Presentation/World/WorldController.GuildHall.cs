@@ -190,6 +190,12 @@ public partial class WorldController
             RefreshBoard();
         }
 
+        if (room is HouseView home && IsOwnHouse(home))
+        {
+            RecallMementos();
+            DressHome(home);
+        }
+
         room.Enter(_heroView, CameraRig, Camera, HallTime, WorldHour);
         if (InGuild)
         {
@@ -543,12 +549,12 @@ public partial class WorldController
     }
 
     /// <summary>Le carnet (touche J) : les papiers qu'on a sur soi.</summary>
-    private void OpenJournal() => OpenJournal(companies: false);
+    private void OpenJournal() => OpenJournal(JournalPage.Quests);
 
-    private void OpenJournal(bool companies)
+    private void OpenJournal(JournalPage page)
     {
         StopWalking();
-        _journalMenu.Open(Hall?.Board.Press, ReadJournal, () => (ReadCompanies(), Today), companies);
+        _journalMenu.Open(Hall?.Board.Press, ReadJournal, () => (ReadCompanies(), Today), ReadStories, page);
     }
 
     private IReadOnlyList<JournalEntry> ReadJournal()

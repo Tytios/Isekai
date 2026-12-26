@@ -222,6 +222,12 @@ public partial class WorldController : Node3D
         /// <summary>L'alpha de la chasse en groupe.</summary>
         public bool IsQuarry { get; set; }
 
+        /// <summary>La bête désignée pour une épreuve de rang.</summary>
+        public bool IsExamBeast { get; set; }
+
+        /// <summary>Dégâts en plus, en pour cent (examinateurs de la guilde).</summary>
+        public int Mastery { get; init; }
+
         /// <summary>L'alpha réveillé dans une ruine, le temps du combat.</summary>
         public bool IsGuardian { get; set; }
     }
@@ -453,6 +459,7 @@ public partial class WorldController : Node3D
 
         WalkEscort((float)delta);
         KeepHuntAlive();
+        KeepExamAlive();
         RefreshOffer();
         Grid.Terrain!.SetFocus(_heroView.GlobalPosition);
 
@@ -621,6 +628,7 @@ public partial class WorldController : Node3D
         _tutorial = new Tutorial(save.Hero.Tutorial ?? TutorialStep.Done);
         _inventory = new Inventory(save.Hero.Items);
         _bagLayout = new BagLayout(save.Hero.Piles);
+        _trophies = new TrophyRoom(save.Hero.Trophies);
         _chest = new Stash(save.Hero.Chest, save.Hero.ChestPiles, save.Hero.ChestWeapons);
         LoadTrades(save);
         _stamina = fresh ? _stamina : new Stamina(Fatigue.ToRules(), save.Hero.Stamina);
@@ -647,6 +655,7 @@ public partial class WorldController : Node3D
         _carcasses.AddRange(save.World.Carcasses);
         _cores.AddRange(save.World.Cores);
         _encounters = save.World.Encounters;
+        _stories = new StoryLog(save.World.Stories);
         foreach (DungeonState dungeon in save.World.Dungeons)
         {
             _dungeonStates[dungeon.Id] = dungeon;
@@ -697,6 +706,7 @@ public partial class WorldController : Node3D
             Chest = _chest.Items.Items.ToDictionary(i => i.Key, i => i.Value),
             ChestPiles = _chest.Layout.Capture(_chest.Items),
             ChestWeapons = _chest.Weapons.ToList(),
+            Trophies = _trophies.Capture(),
             Tutorial = _tutorial.Step,
             Hands = _marks.Capture(),
             Magic = _magic.Capture(),
@@ -714,6 +724,7 @@ public partial class WorldController : Node3D
             Carcasses = _carcasses.ToList(),
             Cores = _cores.ToList(),
             Encounters = _encounters,
+            Stories = _stories.Capture(),
             Dungeons = _living?.Depths.Capture() ?? _dungeonStates.Values.OrderBy(d => d.Id, System.StringComparer.Ordinal).ToList(),
             Lapsed = _lapsed.ToList(),
             ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
@@ -954,12 +965,18 @@ public partial class WorldController : Node3D
                 if (args.Contains("--journal=met"))
                 {
                     DemoCompanies();
-                    OpenJournal(companies: true);
+                    OpenJournal(JournalPage.Companies);
                     return;
                 }
 
                 DemoJournal(args.Contains("--journal=empty"));
             }).CallDeferred();
+        }
+
+        // « --story=five_cups:who,where[:open|:journal] » : rejoue ces choix et se place devant la scène qui suit (captures d'écran).
+        if (args.FirstOrDefault(a => a.StartsWith("--story=", System.StringComparison.Ordinal)) is { } storyArg)
+        {
+            GetTree().CreateTimer(1.0).Timeout += () => DemoStory(storyArg["--story=".Length..].Split(':'));
         }
 
         // « --fall » : ouvre le choix du retour après une défaite (captures d'écran).
@@ -1291,6 +1308,10 @@ public partial class WorldController : Node3D
         {
             Callable.From(() => _pauseMenu.OpenOptions(OptionsPage.Display)).CallDeferred();
         }
+        else if (args.Contains("--pause=comfort"))
+        {
+            Callable.From(() => _pauseMenu.OpenOptions(OptionsPage.Comfort)).CallDeferred();
+        }
     }
 
     /// <summary>Le héros est dans un lieu sûr, camp, centre de formation ou village (§7.1 : hors de portée des monstres).</summary>
@@ -1452,7 +1473,7 @@ public partial class WorldController : Node3D
         foreach ((WorldMonster monster, HexCoord start) in fighters.Zip(monsterStarts))
         {
             bool isLeader = leader == id - 1;
-            var combatant = new Combatant(id++, isLeader ? $"{monster.DisplayName} (chef)" : monster.DisplayName, monster.Data.Id, Team.Monsters, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), shuffle, _memory.Apply(monster.Data.Id, monster.Data.ToAiProfile()), monster.Hp) { IsLeader = isLeader, Power = training ? 0 : Difficulty.MonsterPower(), IsHeavy = monster.Data.IsHeavy, IsFireproof = monster.Data.IsFireproof, WalksWebs = monster.Data.WalksWebs, Armor = monster.Data.Armor, CritChance = monster.Data.CritChance };
+            var combatant = new Combatant(id++, isLeader ? $"{monster.DisplayName} (chef)" : monster.DisplayName, monster.Data.Id, Team.Monsters, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), shuffle, _memory.Apply(monster.Data.Id, monster.Data.ToAiProfile()), monster.Hp) { IsLeader = isLeader, Power = training ? 0 : Difficulty.MonsterPower(), IsHeavy = monster.Data.IsHeavy, IsFireproof = monster.Data.IsFireproof, WalksWebs = monster.Data.WalksWebs, Armor = monster.Data.Armor, CritChance = monster.Data.CritChance, Mastery = monster.Mastery };
             monster.IsMoving = false;
             views[combatant] = monster.View;
             if (monster.Data.Portrait is { } portrait)
@@ -1476,6 +1497,7 @@ public partial class WorldController : Node3D
             // Sous terre, ni vent ni herbe : seules les toiles et les souches brûlent.
             Wind = InDen ? null : (HexDirection)(int)((uint)arenaSeed % 6),
             GrassBurns = !InDen,
+            Damp = Weather.DampsFire,
         };
         // Mémoire des monstres (§9) : un coup préparé qui touche est une leçon pour l'espèce.
         var lessons = new List<string>();
@@ -1537,7 +1559,7 @@ public partial class WorldController : Node3D
         _combat.CardGains = () => _lastCardGains;
         _combat.OutcomeDetails = finished =>
         {
-            string details = _fistFight ? "Une bagarre : ni butin, ni expérience. Mais on en parlera." : training ? "Combat d'entraînement : ni fatigue, ni expérience." : string.Join("\n", new[] { ApplyRewards(finished, hero), string.Join("\n", GrowMagic(hero.Mana ?? 0, casts)), ApplyCombatFatigue(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
+            string details = _duel is not null ? "Une épreuve : ni butin, ni expérience. Juste ton nom, et ce qu'on en dira." : _fistFight ? "Une bagarre : ni butin, ni expérience. Mais on en parlera." : training ? "Combat d'entraînement : ni fatigue, ni expérience." : string.Join("\n", new[] { ApplyRewards(finished, hero), string.Join("\n", GrowMagic(hero.Mana ?? 0, casts)), ApplyCombatFatigue(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
             // L'autre joueur a fini en même temps : il n'attend pas qu'on ait lu.
             TellGuestOutcome(allies, finished);
             return details;
@@ -1721,6 +1743,7 @@ public partial class WorldController : Node3D
             FinishHunt();
         }
 
+        SettleExam(session, byCombatant);
         EndLoneFight(session, byCombatant);
         if (session.Outcome == CombatOutcome.Defeat)
         {
@@ -1810,7 +1833,7 @@ public partial class WorldController : Node3D
     {
         FatigueStage before = _stamina.Stage;
         int staminaBefore = _stamina.Current;
-        FatigueStage after = _stamina.Tire(_stamina.Rules.CombatFatigue(session, hero));
+        FatigueStage after = _stamina.Tire(Mathf.RoundToInt(_stamina.Rules.CombatFatigue(session, hero) * Weather.Effort));
         int cost = staminaBefore - _stamina.Current;
         Log.Info(LogCategory, $"Fatigue du combat : −{cost}, endurance {_stamina.Current} / {_stamina.Max} ({after}).");
 
@@ -1917,12 +1940,17 @@ public partial class WorldController : Node3D
         if (report.LevelsGained > 0)
         {
             // Les PV gagnés avec le niveau s'ajoutent aussi aux PV actuels (appliqué dans EndCombat).
-            _levelUpHeal += report.LevelsGained * _progress.Rules.HpPerLevel;
-            lines.Add($"NIVEAU {_progress.Level} ATTEINT. PV max +{report.LevelsGained * _progress.Rules.HpPerLevel}.");
+            _levelUpHeal += report.HpGained;
+            lines.Add($"NIVEAU {_progress.Level} ATTEINT. PV max +{report.HpGained}.");
             int dpGained = _progress.Rules.BonusDecisionPoints(_progress.Level) - _progress.Rules.BonusDecisionPoints(_progress.Level - report.LevelsGained);
             if (dpGained > 0)
             {
                 lines.Add($"+{dpGained} PD par tour !");
+            }
+
+            if (report.MasteryGained > 0)
+            {
+                lines.Add($"+{report.MasteryGained} % de dégâts à chaque coup !");
             }
         }
 

@@ -230,6 +230,11 @@ public partial class WorldController
             Log.Info(LogCategory, $"Contrat avancé avec l'hôte : {quest.Id} {done}/{count}.");
         }
 
+        if (credit.Kind == QuestKind.Alpha && _lairsOf.TryGetValue(credit.Target, out (MonsterResource Data, List<HexCoord> Lairs) lair))
+        {
+            HangTrophy(lair.Data, lair.Data.Name, lair.Data.Level);
+        }
+
         if (credit.Spoil is { } spoil && _weaponsById.ContainsKey(spoil.WeaponId))
         {
             _spoils.Add(spoil);

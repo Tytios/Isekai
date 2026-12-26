@@ -179,6 +179,7 @@ Format de crédit pour Kevin MacLeod (CC BY 4.0) :
 | Applause in a large hall or church | eXpl0it3r | https://opengameart.org/content/applause-in-a-large-hall-or-church | CC0 1.0 (page, 24/12/2026) | `Assets/Sfx/Field/applause_1.ogg` et `applause_2.ogg` (découpés) | Facultatif |
 | Fire Crackling | AntumDeluge | https://opengameart.org/content/fire-crackling | CC0 1.0 (page, 23/12/2026) | `Assets/Sfx/Field/hall_fire_1.ogg` | Facultatif |
 | Various Paper Sound Effects | Luckius | https://opengameart.org/content/various-paper-sound-effects | CC0 1.0 (page, 23/12/2026) | `Assets/Sfx/Field/paper_*.ogg` | Facultatif |
+| Pluie, vent de neige et tonnerre | Fabriqués pour le jeu (`Tools/blender/generer_sons_meteo.py`) | aucune | Création originale | `rain_loop`, `snow_wind_loop`, `thunder_1` et `thunder_2` dans `Assets/Sfx/Field/` | Sans objet |
 
 ## Outils de développement (non distribués avec le jeu)
 

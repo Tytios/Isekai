@@ -79,7 +79,11 @@ public partial class GuildCardMenu : MenuWindow
         inside.AddChild(new HSeparator());
 
         int points = facts.Guild.RankPoints;
-        if (facts.Guild.NextRankPoints is { } next)
+        if (facts.Guild.OpenExam is { } exam)
+        {
+            inside.AddChild(ItemText.Muted($"Épreuve du rang {exam} ouverte : au comptoir").Tint(Inks.Gold));
+        }
+        else if (facts.Guild.NextRankPoints is { } next)
         {
             inside.AddChild(ItemText.Muted($"Rang suivant : {points} / {next} points"));
             inside.AddChild(new ProgressBar { MaxValue = next, Value = points, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 14) });

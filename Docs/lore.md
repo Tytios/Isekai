@@ -162,8 +162,23 @@ famille. Il se referme sur la dernière phrase.
    - **il a une dette** : c'est lui qui a causé la mort du héros.
 2. **Le héros est-il le seul ?** Un second venu de notre monde ferait un rival, ou expliquerait le deuxième joueur.
 3. **Ses parents savent-ils ?** Une mère qui « voit tout » pourrait avoir compris depuis longtemps.
-4. **Que sont devenus les autres membres de leur groupe ?** Voilà une quête d'enfance toute trouvée.
+4. **Que sont devenus les autres membres de leur groupe ?** Une réponse provisoire est dans le jeu, voir §9 bis.
 5. **Le nom de l'entité, des parents et du maire** vous conviennent-ils ?
+
+## 9 bis. Les trois premières histoires **[P : tout, à corriger ou à jeter]**
+
+**L'impôt sur la pluie** (la Croisée, rang F). Le maire paie depuis onze ans un impôt sur la pluie à une « naga » : Lubin, des
+écailles de pin collées sur les joues. L'argent sert à Berthe, qui répare la nuit la digue sans laquelle le bas du hameau
+serait un étang ; le conseil lui avait voté une étude. Fins : dire la vérité, mentir au maire, ou rendre la bourse reprise.
+
+**Cinq tasses** (la Croisée, rang E). Ysane garde cinq tasses pour trois personnes. Le groupe des parents : Garin, Ysane, Maude
+(qui frappait), Tancrède (qui parlait) et Aubin (qui voyait venir). Garin croit qu'Aubin est parti une nuit avec la caisse.
+En vérité, il cherchait de l'eau pour Maude, les loups lui ont broyé la jambe, puis la honte et le temps ont fait le reste.
+Fins : il revient souper, la mère reçoit son mot, ou l'on se tait. Maude et Tancrède restent à inventer.
+
+**La galerie qui frappe** (Combegrise, rang E). Trois coups, un coup, chaque nuit, derrière une galerie murée : le signal de la
+soupe. C'est un golem qui travaillait avec les mineurs sans qu'on le remarque, coincé par l'éboulement. On le libère, on lui
+frappe la fin du service, ou l'on prend son cristal ; puis on dit la vérité à Ysolde, ou non.
 
 ## 10. Critique
 

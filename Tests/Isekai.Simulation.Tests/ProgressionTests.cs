@@ -188,4 +188,19 @@ public class ProgressionTests
         Assert.Equal(1, rules.BonusDecisionPoints(4));
         Assert.Equal(2, rules.BonusDecisionPoints(9));
     }
+
+    [Fact]
+    public void PastTheSeasonedLevel_ExperienceTakesOverFromEquipment()
+    {
+        var rules = new ProgressionRules { HpPerLevel = 3, SeasonedLevel = 15, SeasonedHpPerLevel = 7, MasteryPerLevel = 5 };
+        Assert.Equal((0, 42, 49, 56), (rules.BonusHp(1), rules.BonusHp(15), rules.BonusHp(16), rules.BonusHp(17)));
+        Assert.Equal((0, 5, 25), (rules.Mastery(15), rules.Mastery(16), rules.Mastery(20)));
+    }
+
+    [Fact]
+    public void Mastery_ScalesTheCard_NotTheFlatBonuses()
+    {
+        var fighter = new Isekai.Simulation.Combat.Combatant(0, "Héros", "hero", Isekai.Simulation.Combat.Team.Players, 25, 100, 10, default, System.Array.Empty<Isekai.Simulation.Cards.CardDefinition>(), new Isekai.Simulation.Common.SeededRandom(1)) { Mastery = 50, Power = 4 };
+        Assert.Equal((3, 15), (fighter.Mastered(2), fighter.Mastered(10)));
+    }
 }

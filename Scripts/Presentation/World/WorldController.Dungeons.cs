@@ -325,6 +325,7 @@ public partial class WorldController
             }
         }
 
+        KeepMemento(site);
         bool shared = _delver is not null;
         (copper, found) = ShareChest(site.Data.Name.ToUpperInvariant(), copper, found, random, site.Data.Id);
         // L'objet de l'histoire attend là tant que personne ne l'a rapporté à qui le cherche.

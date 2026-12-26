@@ -30,7 +30,7 @@ public partial class WorldController
             Probe(talk.Deeds.Any(d => d.Kind == kind && d.Lines.Length > 0), $"personne ne sait parler de {kind}");
         }
 
-        foreach ((string name, string[] lines) in new[] { ("ruine", talk.Ruin), ("monstre", talk.Monster), ("groupe", talk.Party), ("nouvelle", talk.News), ("rien", talk.Nothing), ("vers", talk.Verses), ("chanson", talk.Ballads) })
+        foreach ((string name, string[] lines) in new[] { ("ruine", talk.Ruin), ("monstre", talk.Monster), ("groupe", talk.Party), ("nouvelle", talk.News), ("rien", talk.Nothing), ("pluie", talk.RainComing), ("orage", talk.StormComing), ("brouillard", talk.FogComing), ("neige", talk.SnowComing), ("éclaircie", talk.ClearComing), ("vers", talk.Verses), ("chanson", talk.Ballads) })
         {
             Probe(lines.Length > 1, $"rumeurs « {name} » : trop peu de tournures");
         }
@@ -163,6 +163,21 @@ public partial class WorldController
             // Avec « --house=family --give-loot ».
             OpenChest();
             _chestMenu!.StoreMaterials();
+            return;
+        }
+
+        if (scene == "trophies")
+        {
+            // Avec « --house=family ».
+            LeaveRoom();
+            foreach (string id in new[] { "elder_dragon", "ice_bear", "shadow_hound", "blade_claw_stalker", "iron_fang_wolf", "naga" })
+            {
+                HangTrophy(Species.First(s => s.Id == id), id, 10);
+            }
+
+            _dungeonSites.ForEach(KeepMemento);
+            ArriveIn(Houses.First(IsOwnHouse));
+            StandIn(Houses.First(IsOwnHouse), "=1.0,0.3,90,3.6");
             return;
         }
 
@@ -610,5 +625,89 @@ public partial class WorldController
 
         times.Sort();
         Log.Info(LogCategory, $"PART {name} : médiane {times[times.Count / 2]:0.0} ms, 95 % sous {times[times.Count * 95 / 100]:0.0}, pire {times[^1]:0.0}, mémoire {(System.GC.GetAllocatedBytesForCurrentThread() - allocated) / 1024.0 / times.Count:0.0} Ko par image, {System.GC.CollectionCount(0) - collections} nettoyages pour {(System.GC.GetTotalPauseDuration() - paused).TotalMilliseconds:0} ms");
+    }
+
+    /// <summary>Les épreuves de rang : les points ouvrent la porte, le duel la fait passer, et une bête attend dehors.</summary>
+    private async Task ProbeExams()
+    {
+        await Frames(6);
+        LeaveRoom();
+        StepOut();
+        foreach (AdventurerRank rank in Enum.GetValues<AdventurerRank>().Where(r => r != AdventurerRank.F))
+        {
+            RankExamResource? exam = ExamFor(rank);
+            Probe(exam is { Title.Length: > 0, Brief.Length: > 0, Won.Length: > 0 }, $"pas d'épreuve pour le rang {rank}");
+            Probe(exam?.Kind switch
+            {
+                ExamKind.Duel => exam.Examiner is { Visual: not null, Deck.Count: > 3 } && exam.Lost.Length > 0,
+                ExamKind.LoneHunt => Species.Any(s => s.Id == exam.TargetId),
+                ExamKind.Depths => SiteOf(exam.TargetId) is not null,
+                _ => false,
+            }, $"l'épreuve du rang {rank} n'a pas de cible");
+        }
+
+        if (_guild.Rank != AdventurerRank.F || ExamFor(AdventurerRank.E) is not { } first)
+        {
+            Probe(false, "la sonde des épreuves attend un débutant");
+            return;
+        }
+
+        _guild.AddRankPoints(_guild.RankThresholds[0]);
+        Probe(_guild.Rank == AdventurerRank.F && _guild.OpenExam == AdventurerRank.E, "les points font encore monter de rang tout seuls");
+        ArriveInHall();
+        await Frames(3);
+        Villager clerk = Villagers.First(v => v.Data.Post == "desk");
+        OpenCounter(clerk);
+        Probe(CounterChoices(clerk)[0].Label.StartsWith("PASSER L'ÉPREUVE", StringComparison.Ordinal), "la réceptionniste ne propose pas l'épreuve");
+        _choiceMenu.Close();
+        await Frames(2);
+        for (int attempt = 0; attempt < 4 && _guild.Rank == AdventurerRank.F; attempt++)
+        {
+            _heroHp = MaxHeroHp;
+            BeginDuel(first);
+            Probe(_combat?.Session is { } fight && fight.Combatants.Count == 2 && !Indoors, "le duel ne commence pas");
+            await PlayFight(60);
+            await Frames(3);
+            Probe(_duel is null && !MenuOpen && _combat is null && _heroHp > 0, "on ne revient pas du duel");
+        }
+
+        Log.Info(LogCategory, $"[Sonde] duel : rang {_guild.Rank}.");
+        // Selon les cartes tirées, Hilda peut gagner quatre fois : la suite n'en dépend pas.
+        if (_guild.Rank == AdventurerRank.F)
+        {
+            _guild.BeginExam(HexCoord.Zero);
+            _guild.PassExam();
+            Promote();
+        }
+
+        _guild.AddRankPoints(_guild.RankThresholds[1]);
+        BeginExam(ExamFor(AdventurerRank.D)!);
+        Probe(_guild.Exam is { Passed: false } && ExamPlace is { } place && place.DistanceTo(VillageCell) is > 4 and < 16 && VillageHudText().Contains("ÉPREUVE", StringComparison.Ordinal), "la bête de l'épreuve n'est nulle part");
+        Probe(CaptureSave().Guild.Exam == _guild.Exam && CaptureSave().Guild.Rank == AdventurerRank.E, "l'épreuve n'est pas sauvegardée");
+        StandOn(ExamPlace!.Value.Neighbors().First(c => _world.CellAt(c).IsWalkable));
+        for (int wait = 0; wait < 400 && _combat is null && !_monsters.Any(m => m.IsExamBeast); wait++)
+        {
+            await Frames(1);
+        }
+
+        WorldMonster? beast = _monsters.FirstOrDefault(m => m.IsExamBeast);
+        Probe(beast is not null, "la bête désignée n'est pas au rendez-vous");
+        if (beast is null)
+        {
+            return;
+        }
+
+        if (_combat is null)
+        {
+            beast.Hp = 1;
+            TryEngage(heroHasInitiative: true, beast, foes: new List<WorldMonster> { beast });
+        }
+
+        await PlayFight(60);
+        await Frames(3);
+        Log.Info(LogCategory, $"[Sonde] chasse seul : {_guild.Exam}.");
+        Probe(_awaitingReturn || _guild.Exam is { Passed: true }, "abattre la bête seul ne valide pas l'épreuve");
+        _deathScreen.Close();
+        _awaitingReturn = false;
     }
 }

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_traqueur_griffe_lame.glb" id="trophy"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/traqueur_griffe_lame.glb" id="r1"]
 [ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r2"]
@@ -57,6 +58,7 @@ Max = 1
 
 [resource]
 script = ExtResource("r6")
+Trophy = ExtResource("trophy")
 Id = "blade_claw_stalker"
 CarcassKilos = 34.0
 Name = "Traqueur griffe-lame"

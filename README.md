@@ -83,6 +83,9 @@ Ou à la main :
 | `--quality=light` `--upscaling=fsr2quality` `--smoothing=taa` | Développement : finesse, définition et anticrénelage, sans rien enregistrer |
 | `--show=quality` / `--show=slow` | Développement (avec `--disable-vsync`) : mesure les finesses, ou ce que coûte chaque sorte d'objet |
 | `--show=stash` | Développement (avec `--house=family --give-loot`) : le coffre de la maison |
+| `--weather=rain` / `--season=autumn` | Développement : fige le temps (`clear`, `rain`, `fog`, `storm`, `snow`) ou la saison |
+| `--story=histoire:choix,choix[:open]` | Développement : rejoue ces choix et place le héros devant la scène suivante (`:journal` ouvre le carnet) |
+| `--text=120` / `--colors=green` | Développement : taille des textes, correction des couleurs |
 | `--show=sell` / `--show=split` | Développement : « combien ? » chez le marchand, ou pour séparer une pile du sac |
 | `--pad` | Développement : montre les aides de la manette, sans manette |
 | `--press=E,Down` | Développement : appuie sur ces touches l'une après l'autre |
@@ -103,8 +106,8 @@ Ou à la main :
 | `--fall` | Développement : ouvre le choix du retour après une défaite |
 | `--slots` | Développement : ouvre le choix des emplacements de sauvegarde au menu |
 | `--help-chance=N` | Développement : chance (en %) qu'un groupe voisin propose son aide |
-| `--probe` | Sondes de test : le jeu se contrôle seul (données, formation, menus à 4 formats d'écran, commerce, marche, combat, retour) et se ferme avec le code 1 en cas d'échec. `--probe=1` à `5` en font chacun une part, à lancer en même temps (trois ou quatre à la fois) |
-| `--balance` | Développement : mesure les combats du début de partie (vraies données, IA des deux côtés, 60 combats par case) et les écrit dans la console. `--balance=habits` (ou `habits1` à `habits4`, un quart chacun) observe le comportement de chaque espèce. `--balance=foes` et `--balance=alpha` en font chacun une moitié, `--balance=dungeon` mesure les donjons salle par salle. `--balance=world` fait vivre le monde 400 jours et écrit populations, alphas et prix |
+| `--probe` | Sondes de test : le jeu se contrôle seul (données, formation, menus à 4 formats d'écran, commerce, marche, combat, retour) et se ferme avec le code 1 en cas d'échec. `--probe=1` à `6` en font chacun une part, à lancer en même temps (trois ou quatre à la fois) |
+| `--balance` | Développement : mesure les combats du début de partie (vraies données, IA des deux côtés, 60 combats par case) et les écrit dans la console. `--balance=habits` (ou `habits1` à `habits4`, un quart chacun) observe le comportement de chaque espèce. `--balance=foes` et `--balance=alpha` en font chacun une moitié, `--balance=dungeon` mesure les donjons salle par salle. `--balance=ladder` (ou `ladder1` à `ladder4`) mesure tous les niveaux jusqu'au dragon, `--balance=weapons` compare les armes. `--balance=world` fait vivre le monde 400 jours et écrit populations, alphas et prix |
 | `--settlement=N` | Développement : place le héros au village N (0 : le premier, 1 : Combegrise, 2 : la capitale) ; `--hamlet`, `--hall` et `--tavern` parlent alors de celui-là |
 | `--signpost=N` | Développement : place le héros devant un écriteau de la route de la capitale (0 à 5) |
 | `--show=scène` | Développement : ouvre une scène pour la voir (`ruin`, `roll`, `awake`, `table`, `thirteen`, `meals`, `song`, `brawl`, `fists`, `lair`, `den`, `denroom`, `sneak`, `denfight`, `chest`, `cart`, `caravan`, `escort`, `ambush`, `horse`, `ride`, `stable`, `carcass`, et pour les donjons `gate:0`, `dungeon:0`, `dungeonfight:0`, `dungeonend:0`, `gatefull:0`, `dungeoncrew:0`, de 0 à 3 ; `encounter:cold_camp` pour une rencontre ; `fight:open`, `far`, `tired`, `refused` ou `engaged` pour l'icône d'un combat) |

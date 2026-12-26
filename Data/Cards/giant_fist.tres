@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r1")
-Amount = 38
+Amount = 35
 
 [sub_resource type="Resource" id="sol_1"]
 script = ExtResource("g_PushEffectResource")

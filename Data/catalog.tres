@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CatalogResource" format=3]
 
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_swords.glb" id="default_trophy"]
 [ext_resource type="Resource" path="res://Data/Items/heartwood.tres" id="ti_heartwood"]
 [ext_resource type="Resource" path="res://Data/Items/root_soup.tres" id="ti_root_soup"]
 [ext_resource type="Resource" path="res://Data/Items/ale_bread.tres" id="ti_ale_bread"]
@@ -207,6 +208,9 @@
 [ext_resource type="Resource" path="res://Data/CardTraits/dread.tres" id="tr_dread"]
 [ext_resource type="Resource" path="res://Data/CardTraits/stone_skin.tres" id="tr_stone_skin"]
 [ext_resource type="Resource" path="res://Data/CardTraits/thick_blood.tres" id="tr_thick_blood"]
+[ext_resource type="Resource" path="res://Data/Story/rain_tax.tres" id="st_rain_tax"]
+[ext_resource type="Resource" path="res://Data/Story/five_cups.tres" id="st_five_cups"]
+[ext_resource type="Resource" path="res://Data/Story/knocking.tres" id="st_knocking"]
 [ext_resource type="Resource" path="res://Data/Encounters/bogged_cart.tres" id="en_bogged_cart"]
 [ext_resource type="Resource" path="res://Data/Encounters/cold_camp.tres" id="en_cold_camp"]
 [ext_resource type="Resource" path="res://Data/Encounters/not_lost.tres" id="en_not_lost"]
@@ -215,6 +219,9 @@
 [ext_resource type="Resource" path="res://Data/Encounters/star_counter.tres" id="en_star_counter"]
 [ext_resource type="Resource" path="res://Data/living_world.tres" id="living_world"]
 [ext_resource type="Script" path="res://Scripts/Data/MasterTrialResource.cs" id="trial_script"]
+[ext_resource type="Script" path="res://Scripts/Data/RankExamResource.cs" id="exam_script"]
+[ext_resource type="Resource" path="res://Data/Monsters/examiner_hilda.tres" id="ex_hilda"]
+[ext_resource type="Resource" path="res://Data/Monsters/examiner_ludmilla.tres" id="ex_ludmilla"]
 
 [ext_resource type="Resource" path="res://Data/Adventurers/guardian.tres" id="co_guardian"]
 [ext_resource type="Resource" path="res://Data/Adventurers/healer.tres" id="co_healer"]
@@ -283,6 +290,72 @@ ChoreItems = PackedStringArray("wood_log", "vital_herb", "flour")
 ChoreCounts = PackedInt32Array(3, 3, 1)
 Thanks = PackedStringArray("Épluche. Non, ça, c’est mon torchon.", "On goûte avant, pendant, et après. Surtout pendant.", "Une bonne marmite, c’est comme une bonne histoire : on n’enlève pas le couvercle toutes les deux minutes.")
 
+[sub_resource type="Resource" id="exam_1"]
+script = ExtResource("exam_script")
+Rank = 1
+Kind = 0
+Title = "Contre Hilda"
+Brief = "« Pour le rang E, c’est Hilda qui juge. Elle vous attend derrière la halle, avec une vraie lame cette fois. Elle ne vous tuera pas. Elle m’a demandé de le préciser. »"
+Won = "Hilda rengaine. « La dernière fois, tu tenais une épée de bois et tu regardais tes pieds. File, avant que je devienne sentimentale. »"
+Lost = "« Tu frappes bien. Tu te protèges mal. Reviens quand ce sera l’inverse, ou les deux. » Tu peux retenter l’épreuve quand tu veux."
+TargetId = ""
+Examiner = ExtResource("ex_hilda")
+ExaminerMastery = 0
+ExaminerLevel = 4
+
+[sub_resource type="Resource" id="exam_2"]
+script = ExtResource("exam_script")
+Rank = 2
+Kind = 1
+Title = "Le gros des gobelins"
+Brief = "« Un hobgoblin, un seul, et vous, sans personne. On l’a repéré, on ne l’a pas touché : il est à vous. N’emmenez personne, même pour porter le sac. »"
+Won = "« Il était grand ? » Tu montres avec la main. Elle tamponne sans lever les yeux. « Ils disent tous plus haut. »"
+Lost = ""
+TargetId = "hobgoblin"
+
+[sub_resource type="Resource" id="exam_3"]
+script = ExtResource("exam_script")
+Rank = 3
+Kind = 2
+Title = "Au fond du puits"
+Brief = "« Le Puits des Fileuses, jusqu’en bas, sans compagnie. Mangez avant, prenez de quoi vous panser, et ne regardez pas trop les murs. »"
+Won = "Lysette retire un fil de soie de ton épaule, le regarde, et le pose très loin d’elle. « Rang C. Allez vous laver. »"
+Lost = ""
+TargetId = "puits_fileuses"
+
+[sub_resource type="Resource" id="exam_4"]
+script = ExtResource("exam_script")
+Rank = 4
+Kind = 0
+Title = "L’envoyée de la capitale"
+Brief = "« Pour le rang B, la capitale envoie quelqu’un. Elle est arrivée ce matin, elle a refusé la chaise, le thé et la conversation. Elle vous attend dehors. »"
+Won = "Ludmilla salue, lame basse. « Je rentrerai en disant que ça valait le voyage. C’est plus que je n’ai dit des neuf derniers. »"
+Lost = "« Je repasserai. » Elle n’a pas l’air essoufflée. Tu peux retenter l’épreuve quand tu veux."
+TargetId = ""
+Examiner = ExtResource("ex_ludmilla")
+ExaminerMastery = 110
+ExaminerLevel = 13
+
+[sub_resource type="Resource" id="exam_5"]
+script = ExtResource("exam_script")
+Rank = 5
+Kind = 2
+Title = "Les Forges, seul"
+Brief = "« Les Forges d’en bas. Jusqu’à celui qui a deux têtes et deux avis. Des groupes entiers y ont laissé leurs casques. Je n’ai pas le droit de vous dire de ne pas y aller. »"
+Won = "Personne ne parle dans la salle. Puis quelqu’un tape une chope sur la table, et tous les autres suivent. « Rang A », dit Lysette, et sa voix ne tremble presque pas."
+Lost = ""
+TargetId = "forges"
+
+[sub_resource type="Resource" id="exam_6"]
+script = ExtResource("exam_script")
+Rank = 6
+Kind = 1
+Title = "Le chevalier qui ne dort pas"
+Brief = "« Le dernier papier. Un chevalier de la mort, seul à seul. Celle qui l’a écrit n’a jamais pensé qu’on viendrait le prendre. Moi non plus. »"
+Won = "Elle tamponne, puis regarde le tampon, puis te regarde. « Je ne savais même pas qu’il fonctionnait, celui-là. »"
+Lost = ""
+TargetId = "death_knight"
+
 [sub_resource type="Resource" id="instructor"]
 script = ExtResource("visual")
 Model = ExtResource("model")
@@ -308,6 +381,8 @@ Recipes = [ExtResource("r0"), ExtResource("r1"), ExtResource("r2"), ExtResource(
 Gathering = [ExtResource("g1"), ExtResource("g5"), ExtResource("g3"), ExtResource("g2"), ExtResource("g4"), ExtResource("g0"), ExtResource("g6"), ExtResource("cg_flat_stones"), ExtResource("tg_heartwood")]
 Gestures = ExtResource("gestures")
 Trials = [SubResource("forge_trial"), SubResource("tan_trial"), SubResource("carve_trial"), SubResource("brew_trial"), SubResource("cook_trial")]
+DefaultTrophy = ExtResource("default_trophy")
+RankExams = [SubResource("exam_1"), SubResource("exam_2"), SubResource("exam_3"), SubResource("exam_4"), SubResource("exam_5"), SubResource("exam_6")]
 StartingGear = [ExtResource("i26"), ExtResource("i28"), ExtResource("i27"), ExtResource("i24"), ExtResource("i25"), ExtResource("i33")]
 StartingItems = [ExtResource("i6")]
 TrainingWeapon = ExtResource("w4")
@@ -324,4 +399,5 @@ Companions = [ExtResource("co_guardian"), ExtResource("co_healer"), ExtResource(
 Living = ExtResource("living_world")
 Dungeons = [ExtResource("dj_vieux_moulin"), ExtResource("dj_puits_fileuses"), ExtResource("dj_garnison"), ExtResource("dj_forges")]
 CardTraits = [ExtResource("tr_second_bite"), ExtResource("tr_keen_eye"), ExtResource("tr_sticky"), ExtResource("tr_venomous"), ExtResource("tr_frostbite"), ExtResource("tr_ember"), ExtResource("tr_dread"), ExtResource("tr_stone_skin"), ExtResource("tr_thick_blood")]
+Stories = [ExtResource("st_rain_tax"), ExtResource("st_five_cups"), ExtResource("st_knocking")]
 Encounters = [ExtResource("en_bogged_cart"), ExtResource("en_cold_camp"), ExtResource("en_not_lost"), ExtResource("en_dawn_picker"), ExtResource("en_letter_bearer"), ExtResource("en_star_counter")]

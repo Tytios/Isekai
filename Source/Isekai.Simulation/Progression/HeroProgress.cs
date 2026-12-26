@@ -81,7 +81,10 @@ public sealed class HeroProgress
     public int DeckSlots => Rules.DeckSlots(Level);
 
     /// <summary>PV maximum gagnés grâce aux niveaux.</summary>
-    public int BonusHp => (Level - 1) * Rules.HpPerLevel;
+    public int BonusHp => Rules.BonusHp(Level);
+
+    /// <summary>Dégâts gagnés grâce aux niveaux, en pour cent.</summary>
+    public int Mastery => Rules.Mastery(Level);
 
     /// <summary>Toutes les cartes disponibles (arme portée, compétences, évolutions).</summary>
     public IReadOnlyList<string> Collection => _collection;
@@ -215,9 +218,20 @@ public sealed class HeroProgress
         Xp += rewards.CharacterXp;
         Level = Math.Max(Level, ProgressionRules.LevelFor(Xp, Rules.CharacterLevelThresholds));
 
-        return new ProgressReport(rewards.CharacterXp, Level - levelBefore, DeckSlots - slotsBefore, cardLevelUps);
+        return new ProgressReport(rewards.CharacterXp, Level - levelBefore, DeckSlots - slotsBefore, cardLevelUps)
+        {
+            HpGained = Rules.BonusHp(Level) - Rules.BonusHp(levelBefore),
+            MasteryGained = Rules.Mastery(Level) - Rules.Mastery(levelBefore),
+        };
     }
 }
 
 /// <summary>Ce qui a progressé après un combat (pour les avis du « système »).</summary>
-public sealed record ProgressReport(int CharacterXpGained, int LevelsGained, int DeckSlotsGained, IReadOnlyList<(string CardId, int Level)> CardLevelUps);
+public sealed record ProgressReport(int CharacterXpGained, int LevelsGained, int DeckSlotsGained, IReadOnlyList<(string CardId, int Level)> CardLevelUps)
+{
+    /// <summary>PV maximum gagnés avec les niveaux.</summary>
+    public int HpGained { get; init; }
+
+    /// <summary>Dégâts gagnés avec les niveaux, en pour cent.</summary>
+    public int MasteryGained { get; init; }
+}

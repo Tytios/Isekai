@@ -1,0 +1,248 @@
+[gd_resource type="Resource" script_class="TaleResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/StoryChoiceResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryStepResource.cs" id="e1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_a.glb" id="e2"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/sack.glb" id="e3"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/crate.glb" id="e4"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="e5"]
+[ext_resource type="Resource" path="res://Data/Villagers/Visuals/hooded_green.tres" id="e6"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="e7"]
+[ext_resource type="Script" path="res://Scripts/Data/StorySceneResource.cs" id="e8"]
+[ext_resource type="Resource" path="res://Data/Items/wood_log.tres" id="e9"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/fallen_log.glb" id="e10"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_b.glb" id="e11"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/stump_b.glb" id="e12"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysanne.tres" id="e13"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryEchoResource.cs" id="e14"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/fence.glb" id="e15"]
+[ext_resource type="Script" path="res://Scripts/Data/TaleResource.cs" id="e16"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("e0")
+Id = "carry"
+Label = "PORTER LA BOURSE"
+Reply = "« Merci ! Il attend à l’ouest, près des rochers. Il est très ponctuel. C’est rare, chez les nagas. »"
+Note = "Le maire m’a confié sa bourse. L’impôt sur la pluie. Je n’invente rien."
+Next = "collector"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("e0")
+Id = "doubt"
+Label = "ET SI VOUS NE PAYIEZ PAS ?"
+Reply = "Il baisse la voix. « Une année, je n’ai pas payé. Il n’a pas plu. J’ai eu très peur. » Il te tend la bourse, et le registre de l’an dernier. « Tiens. Compare. »"
+Note = "Le maire paie depuis onze ans. Il m’a laissé son registre. Les sommes montent, la pluie non."
+Next = "collector"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("e1")
+Id = "mayor"
+Goal = "Voir le maire"
+Text = "« Ah ! Tu tombes bien. Le percepteur des Eaux est revenu. C’est pour l’impôt sur la pluie. D’ordinaire, j’y vais moi-même, mais il a plu, et mes chaussures… Bref. Tu veux bien ? »"
+Villager = "firmin"
+Topic = "L’IMPÔT SUR LA PLUIE"
+Choices = Array[ExtResource("e0")]([SubResource("s1"), SubResource("s2")])
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("e0")
+Id = "pay"
+Label = "DONNER LA BOURSE, ET LE SUIVRE DE LOIN"
+Reply = "« Au nom des Eaux, reçu. » Il compte deux fois, soupire, et part vers le bas des champs. Pas vers la rivière. Tu lui laisses cent pas d’avance."
+Note = "J’ai payé, puis je l’ai suivi. Une naga qui évite les flaques, ça se remarque."
+Next = "dyke"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("e0")
+Id = "unmask"
+Label = "TES ÉCAILLES SONT DES ÉCAILLES DE PIN"
+Reply = "Il en perd une. Puis deux. « …C’est la colle. Elle ne tient pas la pluie. » Un silence. « Viens. Je préfère montrer qu’expliquer. »"
+Note = "Le percepteur est un homme avec des écailles de pin collées sur les joues. Il s’appelle Lubin."
+Next = "dyke"
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("e0")
+Id = "ledger"
+Label = "LUI MONTRER LE REGISTRE"
+Reply = "Il le lit longtemps. « Onze ans. Il a tout gardé. » Il sort le sien, d’une poche intérieure. Les colonnes sont les mêmes. Au bout de chaque ligne : pierres, pieux, corde. « Viens voir où ça va. »"
+Note = "Le percepteur tient des comptes, lui aussi. Au sou près. Pierres, pieux, corde."
+Next = "dyke"
+After = PackedStringArray("doubt")
+Xp = 15
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("e7")
+Id = "story"
+Title = "Le percepteur des Eaux"
+Prompt = "s’adresser au percepteur"
+Text = ""
+Props = Array[PackedScene]([ExtResource("e2"), ExtResource("e3"), ExtResource("e4")])
+PropSpots = Array[Vector3]([Vector3(0, 0, 0), Vector3(1.1, -0.5, 20), Vector3(-1.4, 0.6, 12)])
+People = Array[ExtResource("e5")]([ExtResource("e6")])
+PeopleSpots = Array[Vector3]([Vector3(0.6, 1.2, 10)])
+
+[sub_resource type="Resource" id="s8"]
+script = ExtResource("e8")
+Stage = SubResource("s7")
+Bearing = 200
+Distance = 8
+
+[sub_resource type="Resource" id="s9"]
+script = ExtResource("e1")
+Id = "collector"
+Goal = "Porter la bourse au percepteur des Eaux"
+Text = "Une cape, des écailles vertes sur les joues, une voix qui se force à siffler. « Sss. Le tribut des Eaux. En pièces, s’il te plaît. Pas de billets à ordre. »"
+Scene = SubResource("s8")
+Choices = Array[ExtResource("e0")]([SubResource("s4"), SubResource("s5"), SubResource("s6")])
+
+[sub_resource type="Resource" id="s10"]
+script = ExtResource("e0")
+Id = "mend"
+Label = "DONNER TROIS BÛCHES ET AIDER"
+Reply = "À trois, il faut l’après-midi. Berthe tape, Lubin tient, toi tu portes. À la fin, l’eau contourne. « Onze ans qu’on la répare la nuit, dit-elle. C’est mieux avec de la lumière. »"
+Note = "J’ai aidé à relever la digue. Mes bras s’en souviennent."
+Hint = "Trois bûches, et un après-midi de travail."
+Next = "report"
+Gives = ExtResource("e9")
+GivesCount = 3
+Effort = 12
+Xp = 60
+Standing = 2
+
+[sub_resource type="Resource" id="s11"]
+script = ExtResource("e0")
+Id = "look"
+Label = "REGARDER, ET REPARTIR"
+Reply = "« Tu vas lui dire ? » demande Berthe. Elle n’a pas l’air inquiète. Elle a l’air fatiguée."
+Note = "Pas de nagas. Une digue. Sans elle, le bas du hameau serait un étang."
+Next = "report"
+Xp = 25
+
+[sub_resource type="Resource" id="s12"]
+script = ExtResource("e0")
+Id = "seize"
+Label = "REPRENDRE LA BOURSE DU MAIRE"
+Reply = "Lubin la pose dans ta main sans discuter. Berthe regarde le trou dans la digue, puis le ciel. « Il pleuvra bien assez tôt. »"
+Note = "J’ai repris l’argent. Ils ont menti, après tout. L’eau passait déjà sous les pierres."
+Next = "report"
+Copper = 60
+
+[sub_resource type="Resource" id="s13"]
+script = ExtResource("e7")
+Id = "story"
+Title = "La digue"
+Prompt = "aller voir la digue"
+Text = ""
+Props = Array[PackedScene]([ExtResource("e10"), ExtResource("e10"), ExtResource("e11"), ExtResource("e12")])
+PropSpots = Array[Vector3]([Vector3(0, 0, 0), Vector3(0.2, 1.1, 8), Vector3(-1.5, 0.3, 40), Vector3(1.6, -0.8, 0)])
+People = Array[ExtResource("e5")]([ExtResource("e13"), ExtResource("e6")])
+PeopleSpots = Array[Vector3]([Vector3(0.9, -1.7, 200), Vector3(-1.2, 1.9, 30)])
+
+[sub_resource type="Resource" id="s14"]
+script = ExtResource("e8")
+Stage = SubResource("s13")
+Bearing = 222
+Distance = 11
+
+[sub_resource type="Resource" id="s15"]
+script = ExtResource("e1")
+Id = "dyke"
+Goal = "Descendre voir la digue, au bas des champs"
+Text = "Un mur de pierres et de troncs, dans l’herbe haute. Derrière, beaucoup d’eau. Une femme y enfonce un pieu. « Berthe. Quand j’ai demandé de quoi réparer, le conseil a voté une étude. Quand une naga a demandé, on a payé dans l’heure. »"
+Scene = SubResource("s14")
+Choices = Array[ExtResource("e0")]([SubResource("s10"), SubResource("s11"), SubResource("s12")])
+
+[sub_resource type="Resource" id="s16"]
+script = ExtResource("e0")
+Id = "truth"
+Label = "TOUT LUI DIRE"
+Reply = "Il s’assied. « Donc je suis un imbécile. » Il réfléchit. « Donc nous avons une digue. » Il réfléchit encore. « C’est la meilleure dépense de mon mandat ! » Il court chercher une plume."
+Note = "J’ai dit la vérité au maire. La digue est désormais inscrite au registre. Berthe a un titre. Elle l’a mis sur la porte des poules."
+Copper = 40
+Xp = 40
+Standing = 1
+
+[sub_resource type="Resource" id="s17"]
+script = ExtResource("e0")
+Id = "lie"
+Label = "LES NAGAS SONT CONTENTES"
+Reply = "« Ah ! Bien. Bien, bien. » Il se redresse de deux tuiles. « On a beau dire, la diplomatie, ça s’apprend. »"
+Note = "Je n’ai rien dit au maire. Il est fier de ses nagas. La digue tient. Tout le monde a menti à tout le monde, et personne n’est mouillé."
+Copper = 20
+Xp = 30
+
+[sub_resource type="Resource" id="s18"]
+script = ExtResource("e0")
+Id = "refund"
+Label = "RENDRE LA BOURSE ET EXPLIQUER"
+Reply = "Il la prend, l’ouvre, la referme, te la rend, puis la reprend. « Je vais la leur porter moi-même. Sans chaussures. »"
+Note = "J’ai rendu la bourse. Le maire est parti pieds nus vers la digue, avec une pelle à l’envers."
+After = PackedStringArray("seize")
+Copper = -60
+Xp = 60
+Standing = 2
+
+[sub_resource type="Resource" id="s19"]
+script = ExtResource("e1")
+Id = "report"
+Goal = "Retourner voir le maire"
+Text = "« Alors ? Il était satisfait ? Il a dit quelque chose sur l’automne ? »"
+Villager = "firmin"
+Topic = "LE PERCEPTEUR DES EAUX"
+Choices = Array[ExtResource("e0")]([SubResource("s16"), SubResource("s17"), SubResource("s18")])
+
+[sub_resource type="Resource" id="s20"]
+script = ExtResource("e14")
+Choice = "truth"
+Villager = "firmin"
+Lines = PackedStringArray("« Ligne quarante-deux : digue. Je la relis tous les matins. C’est la seule ligne du registre qui serve à quelque chose. »", "« J’ai voulu garder l’impôt sur la pluie. Pour le nom. Berthe a dit non. Berthe a du caractère. »")
+
+[sub_resource type="Resource" id="s21"]
+script = ExtResource("e14")
+Choice = "lie"
+Villager = "firmin"
+Lines = PackedStringArray("« Vois-tu, il a plu juste ce qu’il fallait. Un impôt qui marche, c’est rare. Je songe à en créer un sur le vent. »")
+
+[sub_resource type="Resource" id="s22"]
+script = ExtResource("e14")
+Choice = "refund"
+Villager = "firmin"
+Lines = PackedStringArray("« J’ai porté des pierres. Trois ! J’en ai reposé une. Mais trois, au départ. »")
+
+[sub_resource type="Resource" id="s23"]
+script = ExtResource("e14")
+Choice = "seize"
+Villager = "odric"
+Lines = PackedStringArray("« Le bas des champs a pris l’eau, cette nuit. Les navets flottent. C’est joli. C’est ruineux, mais c’est joli. »")
+
+[sub_resource type="Resource" id="s24"]
+script = ExtResource("e7")
+Id = "story"
+Title = "La digue relevée"
+Prompt = "saluer Berthe"
+Text = "Les pierres sont droites, les troncs aussi. Quelqu’un a planté un piquet avec ton nom, mal écrit.
+« Elle tient, dit Berthe. Assieds-toi dessus, si tu veux. Tu as payé ta place. »"
+Props = Array[PackedScene]([ExtResource("e10"), ExtResource("e10"), ExtResource("e11"), ExtResource("e15")])
+PropSpots = Array[Vector3]([Vector3(0, 0, 0), Vector3(0.2, 1.1, 8), Vector3(-1.5, 0.3, 40), Vector3(2.1, 0.6, 90)])
+People = Array[ExtResource("e5")]([ExtResource("e13")])
+PeopleSpots = Array[Vector3]([Vector3(0.9, -1.7, 200)])
+
+[sub_resource type="Resource" id="s25"]
+script = ExtResource("e8")
+Stage = SubResource("s24")
+Bearing = 222
+Distance = 11
+
+[sub_resource type="Resource" id="s26"]
+script = ExtResource("e14")
+Choice = "mend"
+Scene = SubResource("s25")
+
+[resource]
+script = ExtResource("e16")
+Id = "rain_tax"
+Title = "L’impôt sur la pluie"
+MinRank = 0
+Village = "croisee"
+Whispers = PackedStringArray("« Le maire cherche quelqu’un pour une affaire de pluie. Il a dit “d’État”. Il a surtout dit “chaussures”. »", "« Si tu vois Firmin, il a une bourse à porter. Il fait semblant de ne pas avoir peur. Il le fait mal. »")
+Steps = Array[ExtResource("e1")]([SubResource("s3"), SubResource("s9"), SubResource("s15"), SubResource("s19")])
+Echoes = Array[ExtResource("e14")]([SubResource("s20"), SubResource("s21"), SubResource("s22"), SubResource("s23"), SubResource("s26")])

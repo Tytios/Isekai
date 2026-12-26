@@ -72,6 +72,7 @@ public partial class WorldController
             KeptDecisionPoints = KeptDecisionPoints,
             Combos = HeroCombos().Select(c => c.ToDefinition()).ToArray(),
             Power = HeroStats.Power,
+            Mastery = _progress.Mastery,
             WeaponPower = Held.Sum(w => w.Power),
             SpellPower = HeroSpellPower,
             Mana = _magic.Mana,

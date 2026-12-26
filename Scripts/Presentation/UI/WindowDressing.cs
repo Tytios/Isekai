@@ -34,7 +34,10 @@ public partial class WindowDressing : Control
     private static readonly Color Steel = new(0.27f, 0.36f, 0.52f);
     private static readonly Color SteelShade = new(0.07f, 0.10f, 0.18f);
 
+    private const float ScreenMargin = 24f;
+
     private readonly PanelContainer _window;
+    private Vector2 _wished;
     private readonly bool _cursor;
     private readonly Look _look;
     private ColorRect? _backdrop;
@@ -78,6 +81,40 @@ public partial class WindowDressing : Control
         window.AddChild(behind);
         window.MoveChild(behind, 0);
         window.AddChild(dressing);
+    }
+
+    public override void _Ready()
+    {
+        _wished = _window.CustomMinimumSize;
+        // Avec de grands textes, une fenêtre pensée pour l'écran entier n'y tient plus.
+        GetViewport().SizeChanged += FitScreen;
+        FitScreen();
+        if (_window.GetParent() is CenterContainer center)
+        {
+            center.SortChildren += ShrinkToScreen;
+        }
+    }
+
+    public override void _ExitTree() => GetViewport().SizeChanged -= FitScreen;
+
+    /// <summary>D'abord, la fenêtre rend la place qu'elle avait en trop : ses listes défilent davantage.</summary>
+    private void FitScreen()
+    {
+        Vector2 room = GetViewportRect().Size - (Vector2.One * ScreenMargin);
+        _window.CustomMinimumSize = _wished.Min(room);
+        (_window.GetParent() as Container)?.QueueSort();
+    }
+
+    /// <summary>Si son contenu dépasse encore, elle rapetisse juste assez (le conteneur vient de la placer).</summary>
+    private void ShrinkToScreen()
+    {
+        Vector2 room = GetViewportRect().Size;
+        float scale = Mathf.Min(1f, Mathf.Min(room.X / _window.Size.X, room.Y / _window.Size.Y));
+        if (scale < 1f && _look == Look.Page)
+        {
+            _window.Scale = Vector2.One * scale;
+            _window.Position = ((room - (_window.Size * scale)) * 0.5f).Max(Vector2.Zero);
+        }
     }
 
     public override void _Process(double delta)
@@ -144,7 +181,8 @@ public partial class WindowDressing : Control
             return;
         }
 
-        var target = new Rect2(owner!.GlobalPosition - GlobalPosition, owner.Size);
+        Transform2D toHere = GetGlobalTransform().AffineInverse();
+        var target = new Rect2(toHere * owner!.GlobalPosition, owner.Size);
         float follow = _focusAlpha < 0.15f ? 1f : 1f - Mathf.Exp(-22f * dt);
         _focus = new Rect2(_focus.Position.Lerp(target.Position, follow), _focus.Size.Lerp(target.Size, follow));
     }
@@ -152,10 +190,10 @@ public partial class WindowDressing : Control
     public override void _Draw()
     {
         // Rectangle de la fenêtre entière, dans notre repère (nous n'occupons que ses marges intérieures).
-        var frame = new Rect2(_window.GlobalPosition - GlobalPosition, _window.Size);
+        var frame = new Rect2(-Position, _window.Size);
         if (_backdrop is not null)
         {
-            _backdrop.GlobalPosition = _window.GlobalPosition - (Vector2.One * Bleed);
+            _backdrop.Position = -_backdrop.GetParent<Control>().Position - (Vector2.One * Bleed);
             _backdrop.Size = _window.Size + (Vector2.One * Bleed * 2f);
             ((ShaderMaterial)_backdrop.Material).SetShaderParameter("size_px", _window.Size);
         }

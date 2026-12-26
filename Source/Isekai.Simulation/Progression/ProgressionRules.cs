@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Isekai.Simulation.Progression;
 
@@ -43,6 +44,21 @@ public sealed record ProgressionRules
     /// <summary>PV maximum gagnés à chaque niveau de personnage.</summary>
     public int HpPerLevel { get; init; } = 3;
 
+    /// <summary>
+    /// Dernier niveau « d'apprentissage ». Au-delà, l'équipement ne progresse presque plus alors que les bêtes, elles,
+    /// doublent de taille : c'est l'expérience du héros qui prend le relais (mesuré par « --balance=ladder »).
+    /// </summary>
+    public int SeasonedLevel { get; init; } = int.MaxValue;
+
+    /// <summary>PV maximum gagnés à chaque niveau au-delà de <see cref="SeasonedLevel"/>.</summary>
+    public int SeasonedHpPerLevel { get; init; } = 3;
+
+    /// <summary>
+    /// Dégâts gagnés à chaque niveau au-delà de <see cref="SeasonedLevel"/>, en pour cent de la carte jouée. Un bonus
+    /// fixe ferait la part trop belle aux petites cartes, qu'on joue trois fois quand on n'en joue qu'une grosse.
+    /// </summary>
+    public int MasteryPerLevel { get; init; }
+
     /// <summary>Variation de l'XP par niveau d'écart avec le monstre (0,25 = ±25 % par niveau).</summary>
     public float XpPerLevelGap { get; init; } = 0.25f;
 
@@ -78,19 +94,19 @@ public sealed record ProgressionRules
         => level - 1 < thresholds.Count ? thresholds[level - 1] : null;
 
     /// <summary>PD gagnés par tour grâce aux paliers de niveau du personnage.</summary>
-    public int BonusDecisionPoints(int characterLevel)
-    {
-        int bonus = 0;
-        foreach (int level in DecisionPointLevels)
-        {
-            if (characterLevel >= level)
-            {
-                bonus++;
-            }
-        }
+    public int BonusDecisionPoints(int characterLevel) => Reached(DecisionPointLevels, characterLevel);
 
-        return bonus;
+    /// <summary>Dégâts gagnés grâce au niveau du personnage, en pour cent.</summary>
+    public int Mastery(int characterLevel) => Math.Max(0, characterLevel - SeasonedLevel) * MasteryPerLevel;
+
+    /// <summary>PV maximum gagnés depuis le niveau 1.</summary>
+    public int BonusHp(int characterLevel)
+    {
+        int seasoned = Math.Max(0, characterLevel - SeasonedLevel);
+        return ((characterLevel - 1 - seasoned) * HpPerLevel) + (seasoned * SeasonedHpPerLevel);
     }
+
+    private static int Reached(IReadOnlyList<int> milestones, int characterLevel) => milestones.Count(level => characterLevel >= level);
 
     /// <summary>Nombre d'emplacements de deck au niveau de personnage donné.</summary>
     public int DeckSlots(int characterLevel)

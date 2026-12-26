@@ -91,7 +91,7 @@ public partial class WorldController : IChestHost
     private void LookAt(HouseView house, TownInteraction interaction)
     {
         _heroView.PlayIdle();
-        _choiceMenu.Open(house.Title, house.Describe(interaction.Id), () => System.Array.Empty<MenuChoice>(), "banner_village");
+        _choiceMenu.Open(house.Title, interaction.Id == "Trophies" ? TrophyText() : house.Describe(interaction.Id), () => System.Array.Empty<MenuChoice>(), "banner_village");
     }
 
     // ───────────────────────────── Chez soi ─────────────────────────────
@@ -161,14 +161,14 @@ public partial class WorldController : IChestHost
     {
         if (villager.Data.ServesSoup && _room is HouseView house && HouseOf(villager) == house)
         {
-            yield return new MenuChoice("UNE ASSIETTE DE SOUPE", EatSoup, true, "De quoi se remettre debout : la moitié des PV, jamais plus.");
+            yield return new MenuChoice("UNE ASSIETTE DE SOUPE", EatSoup, true, HasPerk(Data.StoryPerk.WarmHome) ? "Depuis qu'Aubin vient souper, elle en fait pour cinq : tous les PV." : "De quoi se remettre debout : la moitié des PV, jamais plus.");
         }
     }
 
     private string EatSoup()
     {
         int before = _heroHp;
-        _heroHp = FamilyHome.Soup(_heroHp, MaxHeroHp);
+        _heroHp = HasPerk(Data.StoryPerk.WarmHome) ? MaxHeroHp : FamilyHome.Soup(_heroHp, MaxHeroHp);
         Game.Instance.Audio.Play(Sfx.MugDown, 4f, 0.9f);
         RefreshExplorationHud();
         if (_heroHp == before)

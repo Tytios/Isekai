@@ -50,6 +50,12 @@ public sealed class SettingsService : IGameService
     /// <summary>Intensité des tremblements de caméra (0 = aucun, confort ; 1 = normal).</summary>
     public float ScreenShake { get; private set; } = 1f;
 
+    /// <summary>Taille des textes et de l'interface, en pour cent.</summary>
+    public int TextSize { get; private set; } = 100;
+
+    /// <summary>Couleurs renforcées pour les daltoniens.</summary>
+    public ColorAid Colors { get; private set; }
+
     /// <summary>Combat rapide : animations accélérées (touche V en combat).</summary>
     public bool FastCombat { get; private set; }
 
@@ -92,6 +98,8 @@ public sealed class SettingsService : IGameService
             InterfaceVolume = Mathf.Clamp((float)file.GetValue(Section, "interface_volume", InterfaceVolume), 0f, 1f);
             Fullscreen = (bool)file.GetValue(Section, "fullscreen", Fullscreen);
             ScreenShake = Mathf.Clamp((float)file.GetValue(Section, "screen_shake", ScreenShake), 0f, 1f);
+            TextSize = Mathf.Clamp((int)file.GetValue(Section, "text_size", TextSize), Readability.TextSizes[0], Readability.TextSizes[^1]);
+            Colors = (ColorAid)Mathf.Clamp((int)file.GetValue(Section, "color_aid", 0), 0, (int)ColorAid.Blue);
             FastCombat = (bool)file.GetValue(Section, "fast_combat", FastCombat);
             Finishers = (bool)file.GetValue(Section, "finishers", Finishers);
             WideReactionWindows = (bool)file.GetValue(Section, "wide_reaction_windows", WideReactionWindows);
@@ -109,6 +117,8 @@ public sealed class SettingsService : IGameService
 
         ForceQualityForCaptures();
         ApplyGraphics();
+        Readability.ApplyTextSize(Game.Instance.GetWindow(), TextSize);
+        Readability.ApplyColors(Game.Instance, Colors);
         Engine.MaxFps = FrameLimit;
         ApplyVolume();
         // Le mode fenêtré est celui du projet : on n'y touche que pour passer en plein écran
@@ -197,7 +207,7 @@ public sealed class SettingsService : IGameService
         Save();
     }
 
-    /// <summary>Développement : « --quality=light », « --smoothing=taa », « --upscaling=fsr2quality », sans rien enregistrer.</summary>
+    /// <summary>Développement : « --quality=light », « --smoothing=taa », « --upscaling=fsr2quality », « --text=120 », « --colors=green », sans rien enregistrer.</summary>
     private void ForceQualityForCaptures()
     {
         if (Forced<GraphicsQuality>("--quality=") is { } quality)
@@ -209,6 +219,12 @@ public sealed class SettingsService : IGameService
 
         Smoothing = Forced<Smoothing>("--smoothing=") ?? Smoothing;
         Upscaling = Forced<Upscaling>("--upscaling=") ?? Upscaling;
+        foreach (string argument in OS.GetCmdlineUserArgs())
+        {
+            TextSize = argument.StartsWith("--text=", System.StringComparison.Ordinal) ? argument["--text=".Length..].ToInt() : TextSize;
+        }
+
+        Colors = Forced<ColorAid>("--colors=") ?? Colors;
     }
 
     private static T? Forced<T>(string prefix)
@@ -228,6 +244,20 @@ public sealed class SettingsService : IGameService
     public void SetScreenShake(float scale)
     {
         ScreenShake = Mathf.Clamp(scale, 0f, 1f);
+        Save();
+    }
+
+    public void SetTextSize(int percent)
+    {
+        TextSize = percent;
+        Readability.ApplyTextSize(Game.Instance.GetWindow(), percent);
+        Save();
+    }
+
+    public void SetColors(ColorAid aid)
+    {
+        Colors = aid;
+        Readability.ApplyColors(Game.Instance, aid);
         Save();
     }
 
@@ -331,6 +361,8 @@ public sealed class SettingsService : IGameService
         file.SetValue(Section, "upscaling", (int)Upscaling);
         file.SetValue(Section, "frame_limit", FrameLimit);
         file.SetValue(Section, "screen_shake", ScreenShake);
+        file.SetValue(Section, "text_size", TextSize);
+        file.SetValue(Section, "color_aid", (int)Colors);
         file.SetValue(Section, "fast_combat", FastCombat);
         file.SetValue(Section, "finishers", Finishers);
         file.SetValue(Section, "wide_reaction_windows", WideReactionWindows);

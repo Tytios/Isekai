@@ -41,6 +41,17 @@ public partial class ProgressionRulesResource : Resource
     [Export(PropertyHint.Range, "0,20")]
     public int HpPerLevel { get; set; } = 3;
 
+    /// <summary>Au-delà de ce niveau, chaque niveau donne <see cref="SeasonedHpPerLevel"/> PV.</summary>
+    [Export(PropertyHint.Range, "1,100")]
+    public int SeasonedLevel { get; set; } = 100;
+
+    [Export(PropertyHint.Range, "0,30")]
+    public int SeasonedHpPerLevel { get; set; } = 3;
+
+    /// <summary>Dégâts en plus par niveau au-delà de <see cref="SeasonedLevel"/>, en pour cent de la carte.</summary>
+    [Export(PropertyHint.Range, "0,20")]
+    public int MasteryPerLevel { get; set; }
+
     [ExportGroup("Écart de niveau")]
     [Export(PropertyHint.Range, "0,1,0.05")]
     public float XpPerLevelGap { get; set; } = 0.25f;
@@ -62,6 +73,9 @@ public partial class ProgressionRulesResource : Resource
         DeckSlotLevels = DeckSlotLevels.ToArray(),
         DecisionPointLevels = DecisionPointLevels.ToArray(),
         HpPerLevel = HpPerLevel,
+        SeasonedLevel = SeasonedLevel,
+        SeasonedHpPerLevel = SeasonedHpPerLevel,
+        MasteryPerLevel = MasteryPerLevel,
         XpPerLevelGap = XpPerLevelGap,
         MinXpMultiplier = MinXpMultiplier,
         MaxXpMultiplier = MaxXpMultiplier,

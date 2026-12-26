@@ -182,7 +182,7 @@ public partial class WorldController
         bool intruder = prey.Pace is not (HeroPace.Crouching or HeroPace.Hiding) && ExplorationAi.Defends(monster.Home, prey.Cell, monster.Data.TerritoryRadius);
         float angle = intruder ? 0f : Mathf.RadToDeg(Flat2(monster.View.Forward).AngleTo(Flat2(toHero)));
         bool clear = HexPathfinder.HasLineOfSight(_map, monster.Cell, prey.Cell);
-        return Stalking.NoticeRate(SensesOf(monster), distance, Mathf.Abs(angle), prey.Pace, clear, _atmosphere.Darkness);
+        return Stalking.NoticeRate(Weather.Dull(SensesOf(monster)), distance, Mathf.Abs(angle), prey.Pace, clear, _atmosphere.Darkness);
     }
 
     /// <summary>Elle vient de repérer le héros : un cri, et toute la meute le sait.</summary>
@@ -343,7 +343,7 @@ public partial class WorldController
     private void ShowAwareness(WorldMonster monster, float distance, Senses senses)
     {
         // Accroupi, on n'est vu que de plus près : le cône rétrécit, et c'est lui qu'on contourne.
-        float sight = senses.SightRange * Mathf.Lerp(1f, Stalking.NightSight, InDen ? DenDarkness : _atmosphere.Darkness) * (_crouching ? Stalking.CrouchSight : 1f);
+        float sight = senses.SightRange * Weather.Sight * Mathf.Lerp(1f, Stalking.NightSight, InDen ? DenDarkness : _atmosphere.Darkness) * (_crouching ? Stalking.CrouchSight : 1f);
         if (!monster.Awareness.Alerted && !monster.Hunting)
         {
             monster.RunSpeed = 0f;

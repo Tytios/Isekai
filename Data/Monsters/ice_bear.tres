@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_ours_glace.glb" id="trophy"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/ours_glace.glb" id="r1"]
 [ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r2"]
@@ -58,6 +59,7 @@ Max = 1
 
 [resource]
 script = ExtResource("r6")
+Trophy = ExtResource("trophy")
 Id = "ice_bear"
 CarcassKilos = 240.0
 Name = "Ours de glace"

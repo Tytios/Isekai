@@ -125,7 +125,7 @@ public partial class WorldController
             return "Le groupe est déjà parti.";
         }
 
-        HexCoord spot = HuntSpot(request);
+        HexCoord spot = HuntSpot(request.Bearing, request.Distance);
         _hunt = new GroupHunt(request, spot.Q, spot.R);
         _lastHunt = request.Id;
         GatherHuntParty();
@@ -149,10 +149,10 @@ public partial class WorldController
     // ───────────────────────────── La chasse ─────────────────────────────
 
     /// <summary>Terre ferme la plus proche du point annoncé, hors des lieux sûrs.</summary>
-    private HexCoord HuntSpot(PartyRequest request)
+    private HexCoord HuntSpot(int bearing, int distance)
     {
-        Vector2 way = Vector2.Right.Rotated(Mathf.DegToRad(request.Bearing));
-        HexCoord aim = Grid.WorldToCell(Grid.CellToWorld(VillageCell) + (new Vector3(way.X, 0f, way.Y) * request.Distance * (Grid.CellToWorld(HexCoord.Zero) - Grid.CellToWorld(HexCoord.Zero.Neighbors().First())).Length()));
+        Vector2 way = Vector2.Right.Rotated(Mathf.DegToRad(bearing));
+        HexCoord aim = Grid.WorldToCell(Grid.CellToWorld(VillageCell) + (new Vector3(way.X, 0f, way.Y) * distance * (Grid.CellToWorld(HexCoord.Zero) - Grid.CellToWorld(HexCoord.Zero.Neighbors().First())).Length()));
         return HexCoord.Range(aim, 5)
             .Where(c => _world.CellAt(c).IsWalkable && !InCampZone(c) && c.DistanceTo(VillageCell) > 4 && !_ruins.Contains(c))
             .OrderBy(c => c.DistanceTo(aim)).ThenBy(c => c.Q).ThenBy(c => c.R)
@@ -168,12 +168,17 @@ public partial class WorldController
             return string.Empty;
         }
 
-        var spot = new HexCoord(hunt.Q, hunt.R);
+        return $"{hunt.Request.QuarryName} alpha : {WayTo(new HexCoord(hunt.Q, hunt.R))}";
+    }
+
+    /// <summary>« au nord-est, à 6 dalles ».</summary>
+    private string WayTo(HexCoord spot)
+    {
         Vector3 way = Grid.CellToWorld(spot) - Grid.CellToWorld(_heroCell);
         string[] winds = { "à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest", "au nord", "au nord-est" };
         string wind = winds[Mathf.PosMod(Mathf.RoundToInt(Mathf.Atan2(way.Z, way.X) / (Mathf.Tau / 8f)), 8)];
         int distance = spot.DistanceTo(_heroCell);
-        return $"{hunt.Request.QuarryName} alpha : " + (distance <= 1 ? "tout près d'ici" : $"{wind}, à {distance} dalles");
+        return distance <= 1 ? "tout près d'ici" : $"{wind}, à {distance} dalles";
     }
 
     /// <summary>Le groupe se rassemble : des compagnons des classes annoncées, au niveau de la chasse.</summary>
@@ -255,11 +260,11 @@ public partial class WorldController
         _purse.Earn(request.Copper);
         _groupHunts++;
         ProgressReport report = _progress.Apply(new CombatRewards(request.Xp, new Dictionary<string, CardReward>()));
-        _heroHp = Math.Min(MaxHeroHp, _heroHp + (report.LevelsGained * _progress.Rules.HpPerLevel));
+        _heroHp = Math.Min(MaxHeroHp, _heroHp + report.HpGained);
         AdventurerRank? rank = _guild.AddRankPoints(request.RankPoints);
         Log.Info(LogCategory, $"Chasse en groupe réussie : +{request.Copper} cuivre, +{request.Xp} XP, +{request.RankPoints} pts.");
         Hud.Flash("CHASSE RÉUSSIE", $"Ta part : {Coins.Text(request.Copper)}, {request.Xp} XP, {request.RankPoints} points de rang."
-            + (rank is { } reached ? $"\nRANG D'AVENTURIER {reached} ATTEINT !" : string.Empty)
+            + (rank is { } reached ? $"\nL'ÉPREUVE DU RANG {reached} EST OUVERTE : au comptoir de la guilde." : string.Empty)
             + (report.LevelsGained > 0 ? $"\nNIVEAU {_progress.Level} ATTEINT." : string.Empty)
             + "\n« On remettra ça. »", 4.0);
         DisbandHunt();

@@ -1,0 +1,230 @@
+[gd_resource type="Resource" script_class="TaleResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/StoryChoiceResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryStepResource.cs" id="e1"]
+[ext_resource type="Resource" path="res://Data/Items/golem_core.tres" id="e2"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/rubble.glb" id="e3"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_c.glb" id="e4"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/broken_wall.glb" id="e5"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="e6"]
+[ext_resource type="Resource" path="res://Data/Villagers/Visuals/golem.tres" id="e7"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="e8"]
+[ext_resource type="Script" path="res://Scripts/Data/StorySceneResource.cs" id="e9"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryEchoResource.cs" id="e10"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/ore_pile.glb" id="e11"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/mine_cart.glb" id="e12"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/crate.glb" id="e13"]
+[ext_resource type="Script" path="res://Scripts/Data/TaleResource.cs" id="e14"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("e0")
+Id = "listen"
+Label = "ÉCOUTER AVEC ELLE"
+Reply = "Vous collez l’oreille à la roche. Toc, toc, toc. Une pause. Toc. Elle ne respire plus. « Ça fait quarante nuits. Personne d’autre n’entend. Enfin : personne d’autre ne le dit. »"
+Note = "J’ai entendu les coups. Trois, une pause, un. Ysolde n’est pas folle. Je ne sais pas si ça la rassure."
+Next = "foreman"
+Xp = 10
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("e0")
+Id = "wind"
+Label = "CE N’EST PAS LE VENT ?"
+Reply = "« Le vent ne compte pas jusqu’à trois. » Elle rallume sa mèche, qui n’en avait pas besoin. « Va demander à Dorn. C’est lui qui a fermé la quatre. »"
+Note = "Ysolde entend frapper derrière la galerie quatre. J’ai proposé le vent. Elle m’a lancé le regard qu’on garde pour le vent."
+Next = "foreman"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("e1")
+Id = "knock"
+Goal = "Parler des coups avec Ysolde"
+Text = "« Tu as de bonnes oreilles ? Alors viens le soir, près de la galerie quatre. Elle est murée depuis l’automne. Et quelque chose y frappe. »"
+Villager = "ysolde"
+Topic = "LA GALERIE QUATRE"
+Choices = Array[ExtResource("e0")]([SubResource("s1"), SubResource("s2")])
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("e0")
+Id = "signal"
+Label = "QUI CONNAÎT CE SIGNAL ?"
+Reply = "Il pâlit sous la poussière. « Trois, un. C’est la soupe. C’est nous. On frappe trois, un, quand la soupe est prête. » Il ôte son casque. « Et deux, deux, quand le service est fini. Mais tout le monde est remonté. J’ai compté. J’ai compté deux fois. »"
+Note = "Trois coups, un coup : c’est le signal de la soupe. Deux et deux : la fin du service. Dorn jure que tout le monde est remonté."
+Next = "shaft"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("e0")
+Id = "key"
+Label = "PAR OÙ PEUT-ON ENTRER ?"
+Reply = "« Il y a le puits d’aération, à l’est. Personne n’y passe. » Il hésite. « Si c’est quelqu’un, ramène-le. Si ce n’est personne… ne me le dis pas tout de suite. »"
+Note = "Dorn m’a indiqué le puits d’aération. Il a compté ses hommes deux fois, cet automne-là. Il les recompte depuis."
+Next = "shaft"
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("e1")
+Id = "foreman"
+Goal = "Interroger Dorn sur la galerie murée"
+Text = "« La quatre ? Fermée. Elle s’effritait. Tout le monde est remonté, si c’est ce que tu demandes. » Il n’a pas attendu que tu le demandes."
+Villager = "dorn"
+Topic = "LES COUPS DANS LA QUATRE"
+Choices = Array[ExtResource("e0")]([SubResource("s4"), SubResource("s5")])
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("e0")
+Id = "free"
+Label = "DÉGAGER LES PIERRES"
+Reply = "Il faut du temps, et tes deux bras. La dernière pierre, c’est lui qui la pousse. Il se déplie, très grand, regarde le ciel, puis toi. Il frappe trois coups sur sa poitrine. Un quatrième. Il attend la soupe."
+Note = "C’était un golem. Il cassait la roche avec les mineurs sans que personne le remarque, et il a appris le signal de la soupe. Je l’ai sorti de là."
+Hint = "Un long travail : garde des forces."
+Next = "tell"
+Effort = 20
+Xp = 90
+
+[sub_resource type="Resource" id="s8"]
+script = ExtResource("e0")
+Id = "rest"
+Label = "FRAPPER DEUX COUPS, PUIS DEUX"
+Reply = "Toc, toc. Toc, toc. La fin du service. La main s’arrête. Tu l’entends s’asseoir, loin dessous, avec un bruit de colline. Puis plus rien. Il attendait qu’on le lui dise."
+Note = "C’était un golem, coincé sous l’éboulement. Il attendait la fin du service. Je l’ai frappée pour lui."
+Next = "tell"
+After = PackedStringArray("signal")
+Xp = 90
+
+[sub_resource type="Resource" id="s9"]
+script = ExtResource("e0")
+Id = "core"
+Label = "PRENDRE LE CRISTAL"
+Reply = "Il ne se défend pas. Il te regarde faire, et frappe encore, trois, puis… Il ne frappe pas le dernier."
+Note = "C’était un golem. J’ai pris son cristal. Il vaut cher. Je n’ai pas compté tout de suite."
+Hint = "Cela vaut une petite fortune."
+Next = "tell"
+Gets = ExtResource("e2")
+GetsCount = 1
+Xp = 30
+Standing = -1
+
+[sub_resource type="Resource" id="s10"]
+script = ExtResource("e8")
+Id = "story"
+Title = "Le puits d’aération"
+Prompt = "se pencher sur le puits"
+Text = ""
+Props = Array[PackedScene]([ExtResource("e3"), ExtResource("e4"), ExtResource("e5")])
+PropSpots = Array[Vector3]([Vector3(0, 0, 0), Vector3(1.9, -0.7, 30), Vector3(-0.4, -2.0, 0)])
+People = Array[ExtResource("e6")]([ExtResource("e7")])
+PeopleSpots = Array[Vector3]([Vector3(0.5, -0.5, 0)])
+Sunk = 1.2
+
+[sub_resource type="Resource" id="s11"]
+script = ExtResource("e9")
+Stage = SubResource("s10")
+Bearing = 95
+Distance = 8
+
+[sub_resource type="Resource" id="s12"]
+script = ExtResource("e1")
+Id = "shaft"
+Goal = "Trouver le puits d’aération de la galerie quatre"
+Text = "Un trou, des gravats, et une silhouette de pierre prise jusqu’à la poitrine. Une main est restée libre. Elle frappe la roche. Trois coups. Un. Entre deux séries, elle reste ouverte, paume en l’air. Comme on tend un bol."
+Scene = SubResource("s11")
+Choices = Array[ExtResource("e0")]([SubResource("s7"), SubResource("s8"), SubResource("s9")])
+
+[sub_resource type="Resource" id="s13"]
+script = ExtResource("e0")
+Id = "hire"
+Label = "IL CHERCHE DU TRAVAIL"
+Reply = "« Il… quoi ? » Elle va voir. Elle revient. « Il m’a tenu ma mèche. Personne ne me tient jamais ma mèche. » Le soir même, on ajoute un bol. Il ne mange pas. Il aime qu’on le pose devant lui."
+Note = "Le golem travaille à la mine, désormais. On lui met un bol, à midi. Il le regarde avec beaucoup de soin."
+After = PackedStringArray("free")
+Copper = 60
+Xp = 80
+Standing = 3
+
+[sub_resource type="Resource" id="s14"]
+script = ExtResource("e0")
+Id = "honest"
+Label = "LUI DIRE LA VÉRITÉ"
+Reply = "Elle écoute jusqu’au bout. « Il attendait la soupe. » Elle tourne la tête. « Quarante nuits. Et moi, j’avais peur. »"
+Note = "J’ai tout raconté à Ysolde. Elle est retournée au mur de la quatre, ce soir-là. Elle avait emporté un bol."
+Copper = 40
+Xp = 60
+Standing = 1
+
+[sub_resource type="Resource" id="s15"]
+script = ExtResource("e0")
+Id = "hush"
+Label = "C’ÉTAIT LE VENT"
+Reply = "« Le vent. » Elle hoche la tête, longtemps. « D’accord. » Elle ne te croit pas. Elle te remercie quand même."
+Note = "J’ai dit que c’était le vent. C’est plus simple. Pour moi."
+Copper = 20
+Xp = 20
+
+[sub_resource type="Resource" id="s16"]
+script = ExtResource("e1")
+Id = "tell"
+Goal = "Raconter à Ysolde ce qui frappait"
+Text = "« Alors ? Je n’ai pas dormi. Je dormais déjà mal, mais là, je l’ai fait exprès. »"
+Villager = "ysolde"
+Topic = "CE QUI FRAPPAIT"
+Choices = Array[ExtResource("e0")]([SubResource("s13"), SubResource("s14"), SubResource("s15")])
+
+[sub_resource type="Resource" id="s17"]
+script = ExtResource("e10")
+Choice = "hire"
+Villager = "dorn"
+Lines = PackedStringArray("« Il porte six wagonnets, il ne se plaint pas et il ne boit pas. Je me méfie des gens parfaits. Mais bon. »", "« Je compte mes hommes, le soir. Ça en fait un de plus. Je préfère dans ce sens-là. »")
+
+[sub_resource type="Resource" id="s18"]
+script = ExtResource("e10")
+Choice = "hire"
+Villager = "ysolde"
+Lines = PackedStringArray("« Il frappe trois, un, à midi pile. C’est lui qui nous appelle, maintenant. »")
+
+[sub_resource type="Resource" id="s19"]
+script = ExtResource("e10")
+Choice = "honest"
+Villager = "ysolde"
+Lines = PackedStringArray("« Je lui laisse un bol devant le mur. C’est idiot. Il est toujours plein, le lendemain. C’est idiot, hein ? »")
+
+[sub_resource type="Resource" id="s20"]
+script = ExtResource("e10")
+Choice = "hush"
+Villager = "ysolde"
+Lines = PackedStringArray("« Plus de vent, depuis. C’est curieux, le vent. Ça s’arrête quand on y va. »")
+
+[sub_resource type="Resource" id="s21"]
+script = ExtResource("e10")
+Choice = "core"
+Villager = "dorn"
+Lines = PackedStringArray("« Plus un bruit dans la quatre. » Il ne te regarde pas. « Je préférais presque avant. »")
+
+[sub_resource type="Resource" id="s22"]
+script = ExtResource("e8")
+Id = "story"
+Title = "Le puits d’aération"
+Prompt = "saluer le golem"
+Text = "Il trie des pierres : les belles d’un côté, les autres de l’autre. Tu ne vois pas la différence. Lui, si.
+Il te reconnaît, et te tend une belle."
+Props = Array[PackedScene]([ExtResource("e11"), ExtResource("e12"), ExtResource("e13")])
+PropSpots = Array[Vector3]([Vector3(0, 0, 0), Vector3(2.1, 0.4, 20), Vector3(-1.7, 0.7, 10)])
+People = Array[ExtResource("e6")]([ExtResource("e7")])
+PeopleSpots = Array[Vector3]([Vector3(0.7, -1.7, 180)])
+
+[sub_resource type="Resource" id="s23"]
+script = ExtResource("e9")
+Stage = SubResource("s22")
+Bearing = 95
+Distance = 8
+
+[sub_resource type="Resource" id="s24"]
+script = ExtResource("e10")
+Choice = "hire"
+Scene = SubResource("s23")
+
+[resource]
+script = ExtResource("e14")
+Id = "knocking"
+Title = "La galerie qui frappe"
+MinRank = 1
+Village = "combegrise"
+Whispers = PackedStringArray("« Ysolde dort mal. Elle dit que la galerie quatre frappe. Moi, je n’ai rien entendu. Je n’ai pas écouté, note bien. »", "« Va voir Ysolde, si tu as du temps. Et de bonnes oreilles. Et pas trop peur. »")
+Steps = Array[ExtResource("e1")]([SubResource("s3"), SubResource("s6"), SubResource("s12"), SubResource("s16")])
+Echoes = Array[ExtResource("e10")]([SubResource("s17"), SubResource("s18"), SubResource("s19"), SubResource("s20"), SubResource("s21"), SubResource("s24")])

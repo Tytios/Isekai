@@ -108,6 +108,18 @@ Des lieux fixes du monde, chacun à sa distance du départ, avec ses murs, ses o
   - L'ami peut remonter seul. Quand l'hôte remonte ou tombe, l'ami remonte aussi. S'il tombe, il se réveille au village.
   - Les monstres abattus ensemble comptent aussi pour les contrats de chasse de l'ami. Ses contrats de donjon, eux, n'avancent pas encore.
 
+### 5.3 Météo et saisons (26/12/2026, validé par l'auteur, réalisé)
+
+- Le temps se déduit de la graine et de l'heure : rien à sauvegarder, et le même ciel chez l'ami qui joue avec nous. Il
+  change toutes les six heures de jeu ; une saison dure sept jours. La première journée et demie est toujours belle.
+- **Pluie** : on entend et on flaire moins le héros ; le feu ne court pas et meurt dans le tour.
+- **Orage** : le tonnerre couvre les pas ; éclairs doux, un à la fois, jamais de clignotement.
+- **Brouillard** (nuit et matin) : on voit le héros de deux fois moins loin. C'est de l'eau en suspens, sans menace.
+- **Neige** : l'effort fatigue moitié plus vite ; en hiver, un cinquième de plus même par beau temps.
+- Sous un toit ou sous terre, rien ne change. L'écran dit en une ligne ce que le temps change, et se tait quand il fait beau.
+- Les habitants annoncent le temps qui vient, et ils ne se trompent jamais : on peut attendre la pluie pour chasser.
+- Essais : `--weather=rain|fog|storm|snow`, `--season=winter`…
+
 ## 6. Progression
 
 - Sans classe : toutes les compétences sont accessibles à tous.
@@ -121,6 +133,13 @@ Des lieux fixes du monde, chacun à sa distance du départ, avec ses murs, ses o
 - **Spécialisation par l'usage (décidé)** : le personnage se spécialise par les cartes qu'il emporte et utilise, et par les branches d'évolution qu'il choisit (§7.2), ainsi que par des compétences spéciales ou un entraînement qui modifient les règles de base (ex. conserver des PD d'un tour à l'autre, fatigue plus lente).
 - **Synergies** : combiner des familles de cartes pourra débloquer des cartes hybrides.
 - À définir : courbe d'XP du personnage, paliers exacts (ex. +1 PD tous les 10 niveaux ?), plafond de niveau.
+
+### 6.1 Équilibre de la fin du jeu (26/12/2026, mesuré, réalisé)
+
+- Après le niveau 15, l'équipement ne progresse presque plus alors que les bêtes doublent de taille. L'expérience prend le
+  relais : +7 PV par niveau (au lieu de 3) et +5 % des dégâts de la carte jouée.
+- Les cartes montent jusqu'au niveau 10 (5 auparavant). Quelques bêtes trop dures et cartes trop fortes ont été retouchées.
+- À remesurer après chaque nouvelle arme ou espèce : `--balance=ladder1` à `ladder4`, et `--balance=weapons`.
 
 ## 7. Système de cartes et règles de combat
 
@@ -365,6 +384,12 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
 - **Dégâts** : 3 PV pour un choc ou une chute, 2 pour le feu, ou 8 % et 5 % des PV max si c'est plus : le décor compte encore contre les grosses bêtes. Ni armure, ni parade, ni moral. Réglages dans `Data/combat_rules.tres`.
 - **Aucun hasard, tout se lit d'avance** : silhouette orange là où finira l'ennemi repoussé, cases orange que le feu va gagner, PV exacts dans la file.
 - Sous terre, ni vent ni herbe : seuls le bois et les toiles brûlent.
+
+### 7.15 Confort de lecture (26/12/2026, validé par l'auteur, réalisé)
+
+- Page « Confort de lecture » des options : taille des textes de 100 à 130 %, couleurs corrigées pour trois formes de
+  daltonisme, tremblements de l'écran désactivables.
+- Une fenêtre trop grande pour l'écran se réduit d'elle-même.
 
 ## 8. Engagement, terrain de combat et fuite
 
@@ -707,6 +732,28 @@ L'univers et l'histoire du héros sont dans `Docs/lore.md`.
 - **La maison familiale** (25/12/2026, choix de Claude, à confirmer par l'auteur) : le lit du héros y est gratuit, mais seulement
   de 20 h à 5 h. La soupe d'Ysane rend les PV jusqu'à la moitié, jamais plus. L'auberge garde son métier : un lit à toute
   heure, et des repas qui rendent plus fort. Règles : `FamilyHome` (`Trade.cs`).
+
+### 10.10 Épreuves de rang (26/12/2026, validé par l'auteur, réalisé ; textes et examinateurs provisoires)
+
+- Les points de rang ouvrent la porte, l'épreuve la fait passer. Une épreuve perdue se retente quand on veut.
+- E : duel contre Hilda. D : un hobgobelin, seul. C : le Puits des Fileuses, seul. B : duel contre Ludmilla. A : les Forges
+  d'en bas, seul. S : le chevalier de la mort, seul.
+
+### 10.11 Histoires à étapes (26/12/2026, validé par l'auteur, réalisé ; scénarios provisoires)
+
+- Une histoire se confie de vive voix : un voisin glisse à qui parler, puis un sujet s'ajoute à la conversation. Aucune
+  bannière. Le carnet (page « Histoires ») note chaque choix, la carte montre où aller.
+- Un choix ne se reprend pas. Il ouvre ou ferme ceux d'après, et laisse une trace : des phrases d'habitants, un lieu qui a
+  changé, l'estime du village, parfois un avantage pour de bon.
+- On ne peut jamais rester bloqué : chaque étape a au moins un choix gratuit. Tous les chemins sont rejoués par les contrôles.
+- Les histoires appartiennent au monde : chez un ami, ce sont les siennes, et le visiteur ne les joue pas encore.
+- Trois pour commencer (`Data/Story/`) : l'impôt sur la pluie (rang F), Cinq tasses (rang E), la galerie qui frappe (rang E,
+  Combegrise). Résumés dans `lore.md` §9 bis.
+
+### 10.12 Trophées à la maison (26/12/2026, validé par l'auteur, réalisé)
+
+- La tête des grandes bêtes vaincues va au mur chez les parents (six places, les plus belles), et un souvenir de chaque
+  donjon vidé sur l'étagère. Rien à ramasser : on les trouve en rentrant.
 
 ## 11. PNJ
 

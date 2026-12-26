@@ -298,7 +298,7 @@ public partial class WorldController
         LookAround();
         RefreshFog();
         SaveIfDue();
-        if (_stamina.WalkStep())
+        if (_stamina.WalkStep(Weather.Effort))
         {
             RefreshExplorationHud();
         }

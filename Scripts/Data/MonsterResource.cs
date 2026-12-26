@@ -32,6 +32,10 @@ public partial class MonsterResource : Resource
     /// <summary>Rang de puissance, du niveau de l'espèce.</summary>
     public MonsterRank Rank => MonsterRanks.OfLevel(Level);
 
+    /// <summary>Ce qu'on en accroche au mur (<c>null</c> : le trophée passe-partout du catalogue).</summary>
+    [Export]
+    public PackedScene? Trophy { get; set; }
+
     [ExportGroup("Combat")]
     [Export(PropertyHint.Range, "1,100")]
     public int Level { get; set; } = 1;

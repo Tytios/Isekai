@@ -10,7 +10,7 @@ namespace Isekai.Simulation.Progression;
 public sealed class Stamina
 {
     // Cases parcourues en exploration depuis le dernier point d'endurance perdu.
-    private int _explorationSteps;
+    private double _explorationSteps;
 
     public Stamina(FatigueRules rules, int? current = null)
     {
@@ -67,10 +67,11 @@ public sealed class Stamina
     /// Compte une case parcourue en exploration. Toutes les
     /// <see cref="FatigueRules.ExplorationStepsPerPoint"/> cases, l'endurance baisse de 1.
     /// </summary>
+    /// <param name="effort">Ce que coûte ce pas (1 : comme d'habitude ; davantage dans le froid).</param>
     /// <returns>Vrai si l'endurance a baissé.</returns>
-    public bool WalkStep()
+    public bool WalkStep(double effort = 1)
     {
-        _explorationSteps++;
+        _explorationSteps += effort;
         // L'entraînement allonge la marche avant chaque point de fatigue.
         if (_explorationSteps < Math.Max(1, (int)MathF.Round(Rules.ExplorationStepsPerPoint / Math.Max(0.1f, FatigueMultiplier))))
         {

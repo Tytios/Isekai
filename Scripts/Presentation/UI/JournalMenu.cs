@@ -16,10 +16,18 @@ namespace Isekai.Presentation.UI;
 /// <param name="Reveal">Ce qu'on a découvert, si l'auteur a menti.</param>
 public sealed record JournalEntry(string Id, PaperText Paper, int Done, int Count, bool Ready, bool Unsigned, string Reveal);
 
+/// <summary>Pages du carnet.</summary>
+public enum JournalPage
+{
+    Quests,
+    Stories,
+    Companies,
+}
+
 /// <summary>
 /// Carnet de quêtes (touche J) : les papiers arrachés au tableau, glissés entre les pages, avec leurs
-/// taches et leurs annotations. L'avancée se compte en bâtons, comme on le ferait à la main. La seconde page
-/// (<see cref="CompaniesPage"/>) garde les compagnies qui comptent pour le héros.
+/// taches et leurs annotations. L'avancée se compte en bâtons, comme on le ferait à la main. Les autres pages
+/// racontent ses histoires (<see cref="StoriesPage"/>) et les compagnies qui comptent (<see cref="CompaniesPage"/>).
 /// </summary>
 public partial class JournalMenu : CanvasLayer
 {
@@ -30,7 +38,10 @@ public partial class JournalMenu : CanvasLayer
     private Button _questsTab = null!;
     private Button _companiesTab = null!;
     private Func<(IReadOnlyList<CompanyEntry> Entries, int Today)> _meet = () => (Array.Empty<CompanyEntry>(), 0);
-    private bool _onCompanies;
+    private StoriesPage _stories = null!;
+    private Button _storiesTab = null!;
+    private Func<IReadOnlyList<StoryEntry>> _tell = () => Array.Empty<StoryEntry>();
+    private JournalPage _page;
     private Label _facts = null!;
     private Func<IReadOnlyList<JournalEntry>> _read = () => Array.Empty<JournalEntry>();
     private PaperPress? _press;
@@ -59,8 +70,9 @@ public partial class JournalMenu : CanvasLayer
         tabs.AddThemeConstantOverride("separation", 12);
         box.AddChild(tabs);
         var group = new ButtonGroup();
-        _questsTab = Tab("QUÊTES", false);
-        _companiesTab = Tab("RENCONTRES", true);
+        _questsTab = Tab("QUÊTES", JournalPage.Quests);
+        _storiesTab = Tab("HISTOIRES", JournalPage.Stories);
+        _companiesTab = Tab("RENCONTRES", JournalPage.Companies);
         _facts = new Label { ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center };
         box.AddChild(_facts);
         _papers = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
@@ -68,19 +80,21 @@ public partial class JournalMenu : CanvasLayer
         box.AddChild(_papers);
         _companies = new CompaniesPage { Visible = false };
         box.AddChild(_companies);
+        _stories = new StoriesPage { Visible = false };
+        box.AddChild(_stories);
         var close = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         close.Pressed += Close;
         box.AddChild(close);
         WindowDressing.Dress(window);
         AddChild(new MenuFocus(window));
 
-        Button Tab(string text, bool companies)
+        Button Tab(string text, JournalPage page)
         {
             var tab = new Button { Text = text, ToggleMode = true, ButtonGroup = group, CustomMinimumSize = new Vector2(220, 0) };
             tab.Pressed += () =>
             {
                 Game.Instance.Audio.Play(Sfx.Page);
-                _onCompanies = companies;
+                _page = page;
                 Build();
             };
             tabs.AddChild(tab);
@@ -100,13 +114,15 @@ public partial class JournalMenu : CanvasLayer
     /// <param name="press">Presse qui écrit les papiers (celle du tableau : mêmes écritures, mêmes images).</param>
     /// <param name="read">Quêtes en cours.</param>
     /// <param name="meet">Compagnies qui comptent, et le jour d'aujourd'hui.</param>
-    /// <param name="companies">S'ouvre sur la page des rencontres.</param>
-    public void Open(PaperPress? press, Func<IReadOnlyList<JournalEntry>> read, Func<(IReadOnlyList<CompanyEntry> Entries, int Today)> meet, bool companies = false)
+    /// <param name="tell">Histoires commencées.</param>
+    /// <param name="page">Page à montrer d'abord.</param>
+    public void Open(PaperPress? press, Func<IReadOnlyList<JournalEntry>> read, Func<(IReadOnlyList<CompanyEntry> Entries, int Today)> meet, Func<IReadOnlyList<StoryEntry>> tell, JournalPage page = JournalPage.Quests)
     {
         _press = press;
         _read = read;
         _meet = meet;
-        _onCompanies = companies;
+        _tell = tell;
+        _page = page;
         Build();
         Visible = true;
         Game.Instance.Audio.Play(Sfx.PaperTouch, 6f);
@@ -126,12 +142,30 @@ public partial class JournalMenu : CanvasLayer
     private void Build()
     {
         ItemText.Clear(_papers);
-        (_onCompanies ? _companiesTab : _questsTab).SetPressedNoSignal(true);
-        (_onCompanies ? _questsTab : _companiesTab).SetPressedNoSignal(false);
-        (IReadOnlyList<CompanyEntry> met, int today) = _onCompanies ? _meet() : (Array.Empty<CompanyEntry>(), 0);
+        _questsTab.SetPressedNoSignal(_page == JournalPage.Quests);
+        _storiesTab.SetPressedNoSignal(_page == JournalPage.Stories);
+        _companiesTab.SetPressedNoSignal(_page == JournalPage.Companies);
+        (IReadOnlyList<CompanyEntry> met, int today) = _page == JournalPage.Companies ? _meet() : (Array.Empty<CompanyEntry>(), 0);
+        IReadOnlyList<StoryEntry> told = _page == JournalPage.Stories ? _tell() : Array.Empty<StoryEntry>();
         _companies.Visible = met.Count > 0;
-        _papers.Visible = met.Count == 0;
-        if (_onCompanies)
+        _stories.Visible = told.Count > 0;
+        _papers.Visible = met.Count == 0 && told.Count == 0;
+        if (_page == JournalPage.Stories)
+        {
+            _facts.Text = told.Count > 0 ? "Ce que tu as choisi ne s'efface pas. Le pays s'en souvient aussi." : string.Empty;
+            if (told.Count > 0)
+            {
+                _stories.Show(told);
+            }
+            else
+            {
+                Blank("Pas encore d'histoire à toi.\nLes gens en ont. Parle-leur : certains cherchent quelqu'un à qui la confier.");
+            }
+
+            return;
+        }
+
+        if (_page == JournalPage.Companies)
         {
             _facts.Text = met.Count > 0 ? "Ceux qui se souviennent de toi, en bien ou en mal. Les autres ne sont que des noms croisés." : string.Empty;
             if (met.Count > 0)

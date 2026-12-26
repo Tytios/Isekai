@@ -27,6 +27,23 @@ public partial class TownTalkResource : Resource
     [Export]
     public string[] Nothing { get; set; } = System.Array.Empty<string>();
 
+    /// <summary>Le temps qui vient. {quand} : « d'ici quelques heures ».</summary>
+    [ExportGroup("Météo")]
+    [Export]
+    public string[] RainComing { get; set; } = System.Array.Empty<string>();
+
+    [Export]
+    public string[] StormComing { get; set; } = System.Array.Empty<string>();
+
+    [Export]
+    public string[] FogComing { get; set; } = System.Array.Empty<string>();
+
+    [Export]
+    public string[] SnowComing { get; set; } = System.Array.Empty<string>();
+
+    [Export]
+    public string[] ClearComing { get; set; } = System.Array.Empty<string>();
+
     [ExportGroup("Mémoire")]
     [Export]
     public Godot.Collections.Array<DeedLinesResource> Deeds { get; set; } = new();

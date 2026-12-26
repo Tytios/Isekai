@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_dragon_ancien.glb" id="trophy"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/dragon_ancien.glb" id="r1"]
 [ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r2"]
@@ -43,6 +44,7 @@ Max = 4
 
 [resource]
 script = ExtResource("r5")
+Trophy = ExtResource("trophy")
 Id = "elder_dragon"
 CarcassKilos = 720.0
 Name = "Dragon ancien"
@@ -53,10 +55,10 @@ Level = 40
 GreatCore = true
 IsHeavy = true
 IsFireproof = true
-MaxHp = 520
+MaxHp = 420
 DecisionPoints = 14
 Deck = [ExtResource("r7"), ExtResource("r8"), ExtResource("r9"), ExtResource("r10")]
-Armor = 9
+Armor = 8
 CritChance = 10
 IsBoss = true
 SeeksContact = true

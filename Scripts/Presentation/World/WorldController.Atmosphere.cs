@@ -36,6 +36,7 @@ public partial class WorldController
         _atmosphere = Atmosphere.Create(AtmosphereData, WorldEnvironment, Sun);
         AddChild(_atmosphere);
         _atmosphere.Focus = _heroView;
+        SetUpWeather();
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--hour=", System.StringComparison.Ordinal)) is { } arg
             && double.TryParse(arg["--hour=".Length..], System.Globalization.CultureInfo.InvariantCulture, out double hour))
         {
@@ -98,11 +99,12 @@ public partial class WorldController
 
     private void TickAtmosphere(float delta)
     {
+        TickWeather(delta);
         _atmosphere.InCombat = _combat is not null;
         _atmosphere.Focus = _heroView;
         _atmosphere.SetHour(WorldHour, delta);
-        Grid.SetMistColor(_atmosphere.Mood.MistColor);
-        _arenaGrid?.SetMistColor(InDen ? new Color(0.012f, 0.014f, 0.024f) : _atmosphere.Mood.MistColor);
+        Grid.SetMistColor(_atmosphere.Mist);
+        _arenaGrid?.SetMistColor(InDen ? new Color(0.012f, 0.014f, 0.024f) : _atmosphere.Mist);
         // Une lampe sur une terre inconnue ne trahit pas ce qui s'y trouve.
         foreach (LampView lamp in _worldLamps)
         {

@@ -85,11 +85,17 @@ public partial class WorldController
         }
 
         (_encounter, _encounterCell, _encounterOver) = (encounter, cell, false);
+        _encounterView = BuildScene(encounter, cell);
+        Log.Info(LogCategory, $"Rencontre : {encounter.Id} en {cell}.");
+    }
+
+    /// <summary>Pose un décor et ses gens sur une dalle (rencontre de voyage, étape d'histoire).</summary>
+    private Node3D BuildScene(EncounterResource encounter, HexCoord cell)
+    {
         Vector3 at = Grid.SetDown(Grid.CellToWorld(cell), EncounterFootprint, 2f);
         var scene = new Node3D { Name = "Encounter_" + encounter.Id };
         AddChild(scene);
         scene.GlobalPosition = at;
-        _encounterView = scene;
         float turn = Draw.For(Seed, "encounter-turn", cell.Q, cell.R).Next(0, 360);
         Vector3 Spot(Vector3 spot) => at + new Vector3(spot.X, 0f, spot.Y).Rotated(Vector3.Up, Mathf.DegToRad(turn));
 
@@ -106,6 +112,7 @@ public partial class WorldController
             UnitView who = UnitView.Create(encounter.People[i], $"Passant{i}");
             scene.AddChild(who);
             who.SnapTo(Grid.OnGround(Spot(encounter.PeopleSpots[i])));
+            who.GlobalPosition += Vector3.Down * encounter.Sunk;
             who.FaceNow(who.GlobalPosition + new Vector3(0f, 0f, 1f).Rotated(Vector3.Up, Mathf.DegToRad(turn + encounter.PeopleSpots[i].Z)));
             who.PlayIdle();
         }
@@ -114,7 +121,7 @@ public partial class WorldController
         _obstacles.Add(EncounterObstacle(at));
         // Aucun arbre au travers de la scène.
         RebuildChunkOf(cell);
-        Log.Info(LogCategory, $"Rencontre : {encounter.Id} en {cell}.");
+        return scene;
     }
 
     private static (Vector2 Center, float Radius) EncounterObstacle(Vector3 at) => (new Vector2(at.X, at.Z), 1.5f);
@@ -140,17 +147,22 @@ public partial class WorldController
         StopWalking();
         if (_encounterView is { } view)
         {
-            _heroView.FaceTowards(view.GlobalPosition);
-            foreach (UnitView who in view.GetChildren().OfType<UnitView>())
-            {
-                who.FaceTowards(_heroView.GlobalPosition);
-            }
+            FaceScene(view);
         }
 
         // « Partir » reste toujours possible : la scène attend, tant que l'heure n'a pas tourné.
         _choiceMenu.Open(encounter.Title, encounter.Text, () => _encounterOver
             ? new List<MenuChoice>()
             : encounter.Choices.Select(c => new MenuChoice(c.Label, () => Answer(c), CanAnswer(c), c.Hint)).ToList());
+    }
+
+    private void FaceScene(Node3D view)
+    {
+        _heroView.FaceTowards(view.GlobalPosition);
+        foreach (UnitView who in view.GetChildren().OfType<UnitView>())
+        {
+            who.FaceTowards(_heroView.GlobalPosition);
+        }
     }
 
     private bool CanAnswer(EncounterChoiceResource choice)

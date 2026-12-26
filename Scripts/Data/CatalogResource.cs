@@ -41,6 +41,10 @@ public partial class CatalogResource : Resource
     [Export]
     public Godot.Collections.Array<EncounterResource> Encounters { get; set; } = new();
 
+    /// <summary>Histoires en plusieurs étapes.</summary>
+    [Export]
+    public Godot.Collections.Array<TaleResource> Stories { get; set; } = new();
+
     /// <summary>Gestes vus à la première personne (forge, pansement).</summary>
     [Export]
     public GesturesResource? Gestures { get; set; }
@@ -48,6 +52,14 @@ public partial class CatalogResource : Resource
     /// <summary>Ce que les maîtres demandent avant d'ouvrir leur atelier.</summary>
     [Export]
     public Godot.Collections.Array<MasterTrialResource> Trials { get; set; } = new();
+
+    /// <summary>Trophée des espèces qui n'ont pas le leur.</summary>
+    [Export]
+    public PackedScene? DefaultTrophy { get; set; }
+
+    /// <summary>Les épreuves de la guilde, une par rang.</summary>
+    [Export]
+    public Godot.Collections.Array<RankExamResource> RankExams { get; set; } = new();
 
     /// <summary>Tenue de départ, portée d'office.</summary>
     [Export]

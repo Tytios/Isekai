@@ -1,17 +1,18 @@
 # Suivi : pense-bête
 
-*Mis à jour le 25/12/2026.* 🔴 à faire · 🟡 en cours · ⏸️ t'attend · ✅ fait
+*Mis à jour le 26/12/2026.* 🔴 à faire · 🟡 en cours · ⏸️ t'attend · ✅ fait
 
 ## En cours et à faire (le plus important en haut)
 
 | | Quoi | Depuis |
 |---|---|---|
-| ✅ | Rien : tout ce qui était prévu est fait, la suite dépend des points ci-dessous | 25/12 |
+| ✅ | Rien : tout ce qui était prévu est fait, la suite dépend des points ci-dessous | 26/12 |
 
 ## Ce qui t'attend
 
 | | Quoi | Depuis |
 |---|---|---|
+| ⏸️ | **Trois histoires et six épreuves de rang** : scénarios et textes provisoires de ma main, à corriger (résumés dans `Docs/lore.md`, §9 bis) | 26/12 |
 | ⏸️ | **Manette** : l'essayer avec une vraie, je n'ai pu que simuler ses boutons | 25/12 |
 | ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` à ton ami et l'essayer entre deux ordinateurs | 25/12 |
 | ⏸️ | **Maison familiale** : lit gratuit de 20 h à 5 h, soupe jusqu’à la moitié des PV, à confirmer | 25/12 |
@@ -23,10 +24,12 @@
 
 | | Quoi | Quand |
 |---|---|---|
-| ✅ | **Marchands** : on traite avec une personne, à son étal et à ses heures ; prix en pièces dessinées, vente au nombre voulu | 25/12 |
-| ✅ | **Sac et coffre** : ranger par type, réunir et séparer les piles ; un coffre à la maison familiale | 25/12 |
-| ✅ | **Manette** : tout le jeu se joue sans clavier, et l'aide à l'écran nomme ses boutons | 25/12 |
-| ✅ | **Affichage et fluidité** : trois finesses d'image, FSR 1 et 2, cinq anticrénelages ; saccades supprimées | 25/12 |
+| ✅ | **Histoires** : trois récits à étapes, avec des choix dont le pays se souvient ; une page dans le carnet | 26/12 |
+| ✅ | **Météo et saisons** : pluie, orage, brouillard et neige changent la chasse, le feu et la fatigue | 26/12 |
+| ✅ | **Rangs et trophées** : une épreuve pour chaque rang ; têtes et souvenirs de donjon chez tes parents | 26/12 |
+| ✅ | **Équilibre et confort** : fin du jeu rééquilibrée ; taille des textes et couleurs pour daltoniens | 26/12 |
+| ✅ | **Marchands, sac et coffre** : on traite avec une personne, à ses heures ; prix en pièces, tri du sac, coffre chez toi | 25/12 |
+| ✅ | **Manette et affichage** : tout se joue sans clavier ; finesse d'image, FSR, saccades supprimées | 25/12 |
 | ✅ | **Métiers** : du nouveau à chaque niveau, un maître pour chacun, des coups de main avant d'être admis | 25/12 |
 | ✅ | **Présentation** : animations refaites, carte bien tenue, modèles à grands plans, teaser de 49 s | 25/12 |
 | ✅ | **Maisons** : 9 dans les hameaux, 11 logis à la capitale ; chez toi, un lit et de la soupe | 25/12 |

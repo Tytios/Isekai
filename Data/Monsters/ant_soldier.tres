@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_legs.glb" id="trophy"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/fourmi_soldat.glb" id="r1"]
 [ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r2"]
@@ -42,6 +43,7 @@ Max = 1
 
 [resource]
 script = ExtResource("r5")
+Trophy = ExtResource("trophy")
 Id = "ant_soldier"
 Clan = "ants"
 CarcassKilos = 90.0

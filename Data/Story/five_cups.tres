@@ -1,0 +1,315 @@
+[gd_resource type="Resource" script_class="TaleResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/StoryChoiceResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryStepResource.cs" id="e1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/tent.glb" id="e2"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/campfire.glb" id="e3"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_d.glb" id="e4"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/fallen_logs.glb" id="e5"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="e6"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="e7"]
+[ext_resource type="Script" path="res://Scripts/Data/StorySceneResource.cs" id="e8"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/fallen_log.glb" id="e9"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/crate.glb" id="e10"]
+[ext_resource type="Resource" path="res://Data/Villagers/Visuals/hooded_gray.tres" id="e11"]
+[ext_resource type="Resource" path="res://Data/Monsters/iron_fang_wolf.tres" id="e12"]
+[ext_resource type="Resource" path="res://Data/Items/wooden_charm.tres" id="e13"]
+[ext_resource type="Script" path="res://Scripts/Data/StoryEchoResource.cs" id="e14"]
+[ext_resource type="Script" path="res://Scripts/Data/TaleResource.cs" id="e15"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("e0")
+Id = "who"
+Label = "QUI ÉTAIENT LES AUTRES ?"
+Reply = "« Maude, qui frappait. Tancrède, qui parlait. Aubin, qui voyait venir. Et puis nous deux, qui réparions. » Elle range une tasse déjà rangée. « Demande à ton père pour Aubin. Il raconte faux, mais il raconte bien. »"
+Note = "Cinq tasses. Garin, Ysane, Maude, Tancrède, Aubin. Je n’avais jamais entendu les trois derniers noms."
+Next = "father"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("e0")
+Id = "kept"
+Label = "TU AS GARDÉ LEURS TASSES"
+Reply = "Elle s’arrête. « On ne jette pas la tasse de quelqu’un qui n’a pas dit au revoir. » Elle te montre celle au bord ébréché. « Aubin. Il mordait dedans quand il réfléchissait. »"
+Note = "Ma mère garde la tasse d’Aubin. Ébréchée. Elle la lave quand même."
+Next = "father"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("e1")
+Id = "cups"
+Goal = "Demander à ta mère pourquoi il y a cinq tasses"
+Text = "« Tu regardes les tasses. Tu les as toujours regardées. Cinq, pour trois personnes. » Elle s’essuie les mains. « Tu as un rang, maintenant. Tu as le droit de demander. »"
+Villager = "ysane"
+Topic = "LES CINQ TASSES"
+Choices = Array[ExtResource("e0")]([SubResource("s1"), SubResource("s2")])
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("e0")
+Id = "where"
+Label = "OÙ L’AS-TU VU POUR LA DERNIÈRE FOIS ?"
+Reply = "« Le camp du nord-est. On dormait. Au matin, plus d’Aubin, plus de caisse. » Il regarde la route. « Dix-sept ans. On n’est jamais retournés voir. On aurait dû. Ne le dis pas à ta mère. Elle le sait. »"
+Note = "D’après mon père, Aubin est parti une nuit avec la caisse du groupe. Personne n’est retourné au camp. Il l’a dit en regardant ailleurs."
+Next = "camp"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("e0")
+Id = "grudge"
+Label = "TU LUI EN VEUX ENCORE ?"
+Reply = "Long silence. L’épaule grince. « La caisse, non. » Encore un silence. « Il aurait pu me réveiller. » Il te montre le nord-est, du menton."
+Note = "Mon père n’en veut pas à Aubin pour l’argent. Il lui en veut de ne pas l’avoir réveillé."
+Next = "camp"
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("e1")
+Id = "father"
+Goal = "Demander à Garin ce qu’est devenu Aubin"
+Text = "Tu dis le nom. Il ne bouge pas. Il ne bouge jamais, mais là, il le fait exprès. « Aubin. » Il laisse passer une charrette. « Il a pris la caisse, et il est parti. Voilà. Tu sais tout. »"
+Villager = "garin"
+Topic = "AUBIN"
+Choices = Array[ExtResource("e0")]([SubResource("s4"), SubResource("s5")])
+
+[sub_resource type="Resource" id="s7"]
+script = ExtResource("e0")
+Id = "purse"
+Label = "PRENDRE LA CAISSE ET LE MOT"
+Reply = "Elle est lourde. Dix-sept ans, et il ne manque pas une pièce. Tu l’attaches à ta ceinture. Les traces d’un vieux sentier montent encore vers le nord."
+Note = "La caisse n’a jamais quitté le camp. Aubin non plus n’a rien volé. J’ai tout pris avec moi, pour le lui rendre."
+Next = "hut"
+Xp = 20
+
+[sub_resource type="Resource" id="s8"]
+script = ExtResource("e0")
+Id = "note"
+Label = "NE PRENDRE QUE LE MOT"
+Reply = "Tu remets la pierre comme elle était. L’argent peut attendre : il sait faire. Le mot, non."
+Note = "J’ai trouvé un mot d’Aubin sous une pierre. Il partait chercher de l’eau. J’ai laissé la caisse. Ce n’était pas elle qui manquait."
+Next = "hut"
+Xp = 20
+
+[sub_resource type="Resource" id="s9"]
+script = ExtResource("e7")
+Id = "story"
+Title = "Le vieux camp"
+Prompt = "fouiller le vieux camp"
+Text = ""
+Props = Array[PackedScene]([ExtResource("e2"), ExtResource("e3"), ExtResource("e4"), ExtResource("e5")])
+PropSpots = Array[Vector3]([Vector3(0, 0, 0), Vector3(1.9, 0.8, 0), Vector3(2.6, -0.9, 15), Vector3(-0.4, 2.1, 20)])
+People = Array[ExtResource("e6")]([])
+PeopleSpots = Array[Vector3]([])
+Lean = 6
+
+[sub_resource type="Resource" id="s10"]
+script = ExtResource("e8")
+Stage = SubResource("s9")
+Bearing = 325
+Distance = 12
+
+[sub_resource type="Resource" id="s11"]
+script = ExtResource("e1")
+Id = "camp"
+Goal = "Retrouver le vieux camp du groupe"
+Text = "Une toile pourrie, un cercle de pierres noires. Sous la plus grosse, une caisse de fer, pleine. Et un mot, écrit vite :
+« Maude a de la fièvre. Je vais chercher de l’eau à la source. J’ai entendu des loups, je mets la caisse à l’abri. Ne réveillez pas Garin, il a veillé deux nuits. A. »"
+Scene = SubResource("s10")
+Choices = Array[ExtResource("e0")]([SubResource("s7"), SubResource("s8")])
+
+[sub_resource type="Resource" id="s12"]
+script = ExtResource("e0")
+Id = "cup"
+Label = "ELLE A GARDÉ TA TASSE"
+Reply = "Il ouvre la bouche, la referme. « L’ébréchée ? » Il s’assied sur le tronc, très doucement. « Elle l’a gardée. » Il regarde sa jambe. « C’est loin, avec ça. Mais ce n’est pas si loin. »"
+Note = "Aubin est vivant. La jambe broyée par les loups, il s’est caché, puis il a eu honte, puis le temps a passé. Je lui ai parlé de la tasse."
+Next = "home"
+After = PackedStringArray("kept")
+Xp = 60
+
+[sub_resource type="Resource" id="s13"]
+script = ExtResource("e0")
+Id = "return"
+Label = "LUI RENDRE LA CAISSE"
+Reply = "Il l’ouvre, compte, rit, s’arrête de rire. « Ils ont cru… » Il repousse la caisse vers toi. « Bien sûr qu’ils ont cru. J’aurais cru aussi. Garde ma part. Rends-leur le reste. »"
+Note = "Aubin est vivant. Il ne savait pas qu’on le prenait pour un voleur. J’aurais préféré qu’il l’apprenne de quelqu’un d’autre."
+Next = "home"
+After = PackedStringArray("purse")
+Copper = 90
+Xp = 40
+
+[sub_resource type="Resource" id="s14"]
+script = ExtResource("e0")
+Id = "why"
+Label = "POURQUOI TU N’AS PAS ÉCRIT ?"
+Reply = "« La première année, je ne pouvais pas marcher. La deuxième, je n’osais pas. Après, on ne sait plus par quel mot commencer. » Il hausse les épaules. « Et toi ? Tu sais, toi ? »"
+Note = "Aubin est vivant. Il n’a pas écrit parce qu’il ne savait plus par quel mot commencer. Ça se comprend. C’est agaçant, mais ça se comprend."
+Next = "home"
+Xp = 40
+
+[sub_resource type="Resource" id="s15"]
+script = ExtResource("e7")
+Id = "story"
+Title = "La cabane au nord"
+Prompt = "approcher de la cabane"
+Text = ""
+Props = Array[PackedScene]([ExtResource("e2"), ExtResource("e3"), ExtResource("e9"), ExtResource("e10")])
+PropSpots = Array[Vector3]([Vector3(0, 0, 0), Vector3(1.8, 1.0, 0), Vector3(2.4, 2.2, 70), Vector3(-1.7, 0.8, 15)])
+People = Array[ExtResource("e6")]([ExtResource("e11")])
+PeopleSpots = Array[Vector3]([Vector3(0.7, 1.9, 20)])
+
+[sub_resource type="Resource" id="s16"]
+script = ExtResource("e8")
+Stage = SubResource("s15")
+Bearing = 338
+Distance = 15
+
+[sub_resource type="Resource" id="s17"]
+script = ExtResource("e1")
+Id = "hut"
+Goal = "Suivre le sentier d’Aubin, au nord du vieux camp"
+Text = "Il baisse son arc. Un homme sec, une jambe raide, des yeux qui voient venir. « Tu as la façon de te tenir de Garin. Et tu regardes comme Ysane. » Il compte sur ses doigts. « Seize ans. Évidemment. »"
+Scene = SubResource("s16")
+Prey = ExtResource("e12")
+PreyCount = 2
+Waiting = "Une voix, derrière la toile : « N’approche pas ! Les loups tournent. Ils m’ont eu une fois. » Une flèche se plante à deux pas de tes bottes, poliment. « Fais-en tomber deux. Les autres comprendront. »"
+Choices = Array[ExtResource("e0")]([SubResource("s12"), SubResource("s13"), SubResource("s14")])
+
+[sub_resource type="Resource" id="s18"]
+script = ExtResource("e0")
+Id = "invite"
+Label = "IL VIENT SOUPER DEMAIN"
+Reply = "Elle ne dit rien. Elle sort une tasse, la rince, la pose sur la table. Puis elle va chercher ton père à la porte, en courant. Tu ne l’avais jamais vue courir."
+Note = "Aubin est venu souper. Mon père a dit : « Tu aurais pu me réveiller. » Aubin a dit : « Tu dormais bien. » Ils n’ont plus reparlé de rien, toute la nuit."
+After = PackedStringArray("cup", "return")
+Gets = ExtResource("e13")
+GetsCount = 1
+Xp = 120
+Perk = 1
+
+[sub_resource type="Resource" id="s19"]
+script = ExtResource("e0")
+Id = "letter"
+Label = "LUI DONNER LE MOT, RIEN D’AUTRE"
+Reply = "Elle le lit debout. « “Ne réveillez pas Garin.” » Elle le plie en quatre. « Il est en vie ? » Tu hoches la tête. « Bon. » Elle le glisse sous la tasse ébréchée. « Alors on a le temps. »"
+Note = "J’ai donné le mot à ma mère. Elle ne m’a pas demandé où il vit. Elle a demandé s’il vivait."
+Xp = 80
+
+[sub_resource type="Resource" id="s20"]
+script = ExtResource("e0")
+Id = "silence"
+Label = "NE RIEN DIRE"
+Reply = "« Tu n’as rien trouvé ? » Elle te regarde un peu trop longtemps. « Ce n’est pas grave. » Elle remet la cinquième tasse à sa place. Au même endroit. Au doigt près."
+Note = "Je n’ai rien dit. Aubin ne me l’a pas demandé. Ma mère non plus. Tout le monde a été très poli."
+Xp = 40
+
+[sub_resource type="Resource" id="s21"]
+script = ExtResource("e1")
+Id = "home"
+Goal = "Rentrer voir ta mère"
+Text = "Elle voit tes bottes avant de te voir. « Tu reviens du nord. » La cuillère s’arrête dans la soupe."
+Villager = "ysane"
+Topic = "CE QUE TU AS TROUVÉ"
+Choices = Array[ExtResource("e0")]([SubResource("s18"), SubResource("s19"), SubResource("s20")])
+
+[sub_resource type="Resource" id="s22"]
+script = ExtResource("e14")
+Choice = "invite"
+Villager = "ysane"
+Lines = PackedStringArray("« Quatre tasses sales. Je n’ai jamais été aussi contente de faire la vaisselle. »", "« Aubin mord toujours sa tasse. Je lui en ai proposé une neuve. Il a eu l’air trahi. »")
+
+[sub_resource type="Resource" id="s23"]
+script = ExtResource("e14")
+Choice = "invite"
+Villager = "garin"
+Lines = PackedStringArray("« Aubin triche encore aux dés. » Quelque chose, dans son visage, bouge. Chez un autre, ce serait un éclat de rire.", "« Il est venu. Il est resté tard. C’est bien. » Pour lui, c’est un discours.")
+
+[sub_resource type="Resource" id="s24"]
+script = ExtResource("e14")
+Choice = "letter"
+Villager = "ysane"
+Lines = PackedStringArray("« Je lui ai écrit. Trois lignes. J’en suis à la quatrième version. »")
+
+[sub_resource type="Resource" id="s25"]
+script = ExtResource("e14")
+Choice = "letter"
+Villager = "garin"
+Lines = PackedStringArray("« Ta mère m’a fait lire le mot. » Il fixe la route. « Je dormais. Il a voulu que je dorme. »")
+
+[sub_resource type="Resource" id="s26"]
+script = ExtResource("e14")
+Choice = "silence"
+Villager = "ysane"
+Lines = PackedStringArray("« Tu as quelque chose à me dire. Ça ne presse pas. Je suis très forte pour attendre. J’ai dix-sept ans d’avance. »")
+
+[sub_resource type="Resource" id="s27"]
+script = ExtResource("e7")
+Id = "story"
+Title = "La cabane au nord"
+Prompt = "regarder la cabane"
+Text = "Le feu est couvert, la toile bien tendue. Un écriteau pend à la corde :
+« Parti souper. Si vous êtes un loup, revenez demain. »"
+Props = Array[PackedScene]([ExtResource("e2"), ExtResource("e3"), ExtResource("e9")])
+PropSpots = Array[Vector3]([Vector3(0, 0, 0), Vector3(1.8, 1.0, 0), Vector3(2.4, 2.2, 70)])
+People = Array[ExtResource("e6")]([])
+PeopleSpots = Array[Vector3]([])
+
+[sub_resource type="Resource" id="s28"]
+script = ExtResource("e8")
+Stage = SubResource("s27")
+Bearing = 338
+Distance = 15
+
+[sub_resource type="Resource" id="s29"]
+script = ExtResource("e14")
+Choice = "invite"
+Scene = SubResource("s28")
+
+[sub_resource type="Resource" id="s30"]
+script = ExtResource("e7")
+Id = "story"
+Title = "La cabane au nord"
+Prompt = "saluer Aubin"
+Text = "« J’ai reçu une lettre. Trois lignes, et beaucoup de ratures. » Il la tient à deux mains. « Je réponds. J’ai le premier mot. C’est “Bonjour”. »"
+Props = Array[PackedScene]([ExtResource("e2"), ExtResource("e3"), ExtResource("e9")])
+PropSpots = Array[Vector3]([Vector3(0, 0, 0), Vector3(1.8, 1.0, 0), Vector3(2.4, 2.2, 70)])
+People = Array[ExtResource("e6")]([ExtResource("e11")])
+PeopleSpots = Array[Vector3]([Vector3(0.7, 1.9, 20)])
+
+[sub_resource type="Resource" id="s31"]
+script = ExtResource("e8")
+Stage = SubResource("s30")
+Bearing = 338
+Distance = 15
+
+[sub_resource type="Resource" id="s32"]
+script = ExtResource("e14")
+Choice = "letter"
+Scene = SubResource("s31")
+
+[sub_resource type="Resource" id="s33"]
+script = ExtResource("e7")
+Id = "story"
+Title = "La cabane au nord"
+Prompt = "saluer Aubin"
+Text = "« Tu ne leur as rien dit. » Ce n’est pas un reproche. « Moi non plus, remarque. On est deux. » Il pousse une bûche dans le feu."
+Props = Array[PackedScene]([ExtResource("e2"), ExtResource("e3"), ExtResource("e9")])
+PropSpots = Array[Vector3]([Vector3(0, 0, 0), Vector3(1.8, 1.0, 0), Vector3(2.4, 2.2, 70)])
+People = Array[ExtResource("e6")]([ExtResource("e11")])
+PeopleSpots = Array[Vector3]([Vector3(0.7, 1.9, 20)])
+
+[sub_resource type="Resource" id="s34"]
+script = ExtResource("e8")
+Stage = SubResource("s33")
+Bearing = 338
+Distance = 15
+
+[sub_resource type="Resource" id="s35"]
+script = ExtResource("e14")
+Choice = "silence"
+Scene = SubResource("s34")
+
+[resource]
+script = ExtResource("e15")
+Id = "five_cups"
+Title = "Cinq tasses"
+MinRank = 1
+Village = "croisee"
+Whispers = PackedStringArray("« Ta mère a encore sorti cinq tasses, ce matin. Vous êtes trois. Je ne demande rien. Je compte, c’est tout. »", "« Tes parents, avant toi, ils étaient cinq. Demande à Ysane. Pas à Garin. Enfin, si. Mais après. »")
+Steps = Array[ExtResource("e1")]([SubResource("s3"), SubResource("s6"), SubResource("s11"), SubResource("s17"), SubResource("s21")])
+Echoes = Array[ExtResource("e14")]([SubResource("s22"), SubResource("s23"), SubResource("s24"), SubResource("s25"), SubResource("s26"), SubResource("s29"), SubResource("s32"), SubResource("s35")])

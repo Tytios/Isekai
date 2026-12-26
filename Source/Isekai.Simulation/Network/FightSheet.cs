@@ -22,6 +22,8 @@ public sealed record FighterSheet(int Id, string Name, string Type, Team Team, i
 
     public int Power { get; init; }
 
+    public int Mastery { get; init; }
+
     public int WeaponPower { get; init; }
 
     public int SpellPower { get; init; }
@@ -47,6 +49,7 @@ public sealed record FighterSheet(int Id, string Name, string Type, Team Team, i
     {
         KeptDecisionPoints = c.KeptDecisionPoints,
         Power = c.Power,
+        Mastery = c.Mastery,
         WeaponPower = c.WeaponPower,
         SpellPower = c.SpellPower,
         Mana = c.Mana,
@@ -76,6 +79,7 @@ public sealed record FighterSheet(int Id, string Name, string Type, Team Team, i
         {
             KeptDecisionPoints = KeptDecisionPoints,
             Power = Power,
+            Mastery = Mastery,
             WeaponPower = WeaponPower,
             SpellPower = SpellPower,
             Mana = Mana,
@@ -109,13 +113,14 @@ public sealed record FighterSheet(int Id, string Name, string Type, Team Team, i
 /// <param name="Fighters">Combattants, dans l'ordre de jeu.</param>
 /// <param name="Wind">Vent (<c>null</c> : aucun).</param>
 /// <param name="GrassBurns">L'herbe prend feu.</param>
-public sealed record FightSheet(List<int> Cells, int Radius, ArenaPlace Place, int Seed, List<FighterSheet> Fighters, HexDirection? Wind, bool GrassBurns)
+/// <param name="Damp">Il pleut ou il neige : le feu ne court pas.</param>
+public sealed record FightSheet(List<int> Cells, int Radius, ArenaPlace Place, int Seed, List<FighterSheet> Fighters, HexDirection? Wind, bool GrassBurns, bool Damp = false)
 {
     private const int NumbersPerCell = 5;
 
     public static FightSheet Of(CombatSession session, HexMap display, int radius, ArenaPlace place, int seed) => new(
         display.Cells.SelectMany(c => new[] { c.Key.Q, c.Key.R, (int)c.Value.Terrain, (int)c.Value.Feature, c.Value.Height }).ToList(),
-        radius, place, seed, session.Combatants.Select(FighterSheet.Of).ToList(), session.Wind, session.GrassBurns);
+        radius, place, seed, session.Combatants.Select(FighterSheet.Of).ToList(), session.Wind, session.GrassBurns, session.Damp);
 
     /// <summary>Le terrain affiché, décor compris.</summary>
     public HexMap Display()
@@ -133,6 +138,6 @@ public sealed record FightSheet(List<int> Cells, int Radius, ArenaPlace Place, i
     public CombatSession? Build(CombatRules rules, Func<CardSheet, CardDefinition?> card, Func<string, ComboDefinition?> combo)
     {
         List<Combatant?> fighters = Fighters.Select(f => f.Build(card, combo)).ToList();
-        return fighters.Contains(null) || fighters.Count < 2 ? null : new CombatSession(Display().Extract(HexCoord.Zero, Radius), fighters!, rules, new SeededRandom(Seed)) { Wind = Wind, GrassBurns = GrassBurns };
+        return fighters.Contains(null) || fighters.Count < 2 ? null : new CombatSession(Display().Extract(HexCoord.Zero, Radius), fighters!, rules, new SeededRandom(Seed)) { Wind = Wind, GrassBurns = GrassBurns, Damp = Damp };
     }
 }

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/wall_fangs.glb" id="trophy"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/yeti.glb" id="r1"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
@@ -60,6 +61,7 @@ Max = 1
 
 [resource]
 script = ExtResource("r7")
+Trophy = ExtResource("trophy")
 Id = "yeti"
 CarcassKilos = 170.0
 Name = "Yéti"

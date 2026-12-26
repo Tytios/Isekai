@@ -55,6 +55,10 @@ public partial class DungeonResource : Resource
     [Export]
     public CardResource? MasterCard { get; set; }
 
+    /// <summary>Le souvenir qu'on en garde, sur l'étagère de la maison familiale.</summary>
+    [Export]
+    public PackedScene? Memento { get; set; }
+
     /// <summary>L'objet dont parle son histoire : quelqu'un, quelque part, l'attend (quête à rapporter).</summary>
     [Export]
     public ItemResource? Keepsake { get; set; }

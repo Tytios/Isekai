@@ -214,6 +214,11 @@ public partial class WorldController
             return lair;
         }
 
+        if (StoryOffer(hero) is { } story)
+        {
+            return story;
+        }
+
         if (EncounterOffer(hero) is { } encounter)
         {
             return encounter;

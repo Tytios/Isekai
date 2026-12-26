@@ -527,6 +527,77 @@ def boots():
     return b.finish("boots")
 
 
+# ───────────────────────────── Souvenirs du héros (notes de conception §11.2) ─────────────────────────────
+
+def mementos():
+    """L'étagère vide qui les attend, au-dessus du coffre : dessus en Z = 0."""
+    b = Builder()
+    box(b, -.95, -.27, -.05, .95, 0, 0, "bois")
+    box(b, -.98, -.29, -.065, .98, -.25, .012, "colombage")
+    for x in (-.70, .70):
+        prism(b, [Vector((x - .03, 0, -.05)), Vector((x - .03, -.22, -.05)), Vector((x - .03, 0, -.28))], Vector((.06, 0, 0)), "colombage")
+    return b.finish("wall_mementos")
+
+
+def memento_mill():
+    """Une petite meule, et la craie qui n'a pas fini son trait."""
+    b = Builder()
+    cylinder(b, 0, -.13, 0, .055, .125, "moellon_b", segments=12)
+    cylinder(b, 0, -.13, .060, .115, .115, "moellon_c", segments=12)
+    cylinder(b, 0, -.13, .115, .135, .034, "colombage", segments=8)
+    tavern.rod(b, (.080, -.13, .110), (.080, -.13, .215), .011, "bois", sides=6)
+    box(b, -.17, -.235, 0, -.115, -.215, .016, "craie")
+    return b.finish("memento_mill")
+
+
+def memento_well():
+    """Une bobine de fil de Fileuse : le bois plie presque sous la soie."""
+    b = Builder()
+    for z in (0, .20):
+        cylinder(b, 0, -.13, z, z + .028, .085, "bois", segments=10)
+    cylinder(b, 0, -.13, .028, .115, .040, "drap", segments=10, top_radius=.074)
+    cylinder(b, 0, -.13, .115, .200, .074, "drap", segments=10, top_radius=.040)
+    tavern.rod(b, (.060, -.18, .10), (.150, -.225, .006), .004, "drap", sides=4)
+    return b.finish("memento_well")
+
+
+def memento_garrison():
+    """Le casque de quelqu'un qui attendait la relève."""
+    b = Builder()
+    cylinder(b, 0, -.13, 0, .035, .118, "metal", segments=10)
+    cylinder(b, 0, -.13, .035, .130, .108, "etain", segments=10, top_radius=.096)
+    cylinder(b, 0, -.13, .130, .195, .096, "etain", segments=10, top_radius=.026)
+    box(b, -.013, -.252, .010, .013, -.222, .135, "metal")
+    box(b, -.075, -.243, .075, -.018, -.225, .098, "nuit")
+    box(b, .018, -.243, .075, .075, -.225, .098, "nuit")
+    return b.finish("memento_garrison")
+
+
+def memento_forge():
+    """La seule lame réussie, à la taille d'un enfant, sur deux tasseaux."""
+    b = Builder()
+    for x in (-.13, .13):
+        box(b, x - .018, -.17, 0, x + .018, -.09, .075, "colombage")
+    prism(b, [Vector((x, -.142, z)) for x, z in ((-.10, .080), (.21, .080), (.265, .100), (.21, .120), (-.10, .120))], Vector((0, .022, 0)), "etain")
+    box(b, -.125, -.155, .055, -.100, -.107, .145, "or")
+    tavern.rod(b, (-.125, -.131, .100), (-.225, -.131, .100), .014, "cuir", sides=6)
+    cylinder(b, -.235, -.131, .085, .115, .018, "or", segments=7)
+    return b.finish("memento_forge")
+
+
+def fangs():
+    """Deux crocs et une peau tannée sur un écusson, pour ce qui n'a pas de tête à accrocher."""
+    b = Builder()
+    prism(b, [Vector((x * .30, 0, z * .36)) for x, z in ((-1, .72), (-.55, .92), (0, 1), (.55, .92), (1, .72), (.92, -.15), (.55, -.72), (0, -1.12), (-.55, -.72), (-.92, -.15))], Vector((0, -.03, 0)), "colombage")
+    prism(b, [Vector((x * .25, -.03, z * .30)) for x, z in ((-1, .6), (0, .9), (1, .6), (.8, -.2), (0, -1), (-.8, -.2))], Vector((0, -.018, 0)), "cuir")
+    for d in (-1, 1):
+        points = [Vector((d * .085, -.06, .15)), Vector((d * .115, -.11, .02)), Vector((d * .095, -.12, -.12)), Vector((d * .055, -.09, -.23))]
+        for i, (p, q) in enumerate(zip(points, points[1:])):
+            tavern.rod(b, p, q, .034 - i * .010, "os", .024 - i * .010, 7)
+        cylinder(b, d * .085, -.06, .13, .18, .040, "cuivre", segments=8)
+    return b.finish("wall_fangs")
+
+
 # ───────────────────────────── Aux murs ─────────────────────────────
 
 def chart(kind):
@@ -593,6 +664,7 @@ MODELS = {
     **{f"desk_{kind}": (lambda kind=kind: desk(kind)) for kind in ("ledger", "vials", "map", "reports", "fuses", "lamps", "remedies", "scales", "carving")},
     **{f"wall_{kind}": (lambda kind=kind: chart(kind)) for kind in ("map", "tally", "sky")}, "wall_papers": papers,
     "loom": loom, "anvil": anvil, "saddle": saddle, "canes": canes, "wall_laundry": laundry, "wall_vane": vane, "wall_hammers": hammers, "wall_portrait": portrait,
+    "wall_mementos": mementos, "memento_mill": memento_mill, "memento_well": memento_well, "memento_garrison": memento_garrison, "memento_forge": memento_forge, "wall_fangs": fangs,
 }
 
 

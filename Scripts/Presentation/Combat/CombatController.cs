@@ -1445,7 +1445,7 @@ public partial class CombatController : Node
     /// <summary>Texte de la carte en main, avec l'apport de l'arme : le bâton se lit sur chaque sort.</summary>
     private string? HandText(CardDefinition definition)
         => _cardData.TryGetValue(definition, out CardResource? data) && !definition.IsDead
-            ? data.Describe(definition.Level, _session.Fury + _hero.Power + (definition.IsMagic ? _hero.SpellPower : _hero.WeaponPower + _hero.Edge)) + CardResource.Engraving(definition.Trait) + EdgeText(definition)
+            ? data.Describe(definition.Level, _session.Fury + _hero.Power + (definition.IsMagic ? _hero.SpellPower : _hero.WeaponPower + _hero.Edge), _hero.Mastered) + CardResource.Engraving(definition.Trait) + EdgeText(definition)
             : null;
 
     /// <summary>Ce que le hasard et la surprise ajoutent à une attaque.</summary>

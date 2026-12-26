@@ -19,6 +19,8 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/chest.glb" id="m15"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/boots.glb" id="m16"]
 
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/wall_mementos.glb" id="m17"]
+
 [sub_resource type="Environment" id="air"]
 background_mode = 1
 background_color = Color(0.012, 0.014, 0.024, 1)
@@ -90,6 +92,54 @@ rotation_degrees = Vector3(0, 180, 0)
 [node name="Herbs" parent="Shell/East" instance=ExtResource("m8")]
 position = Vector3(3.74, 2.1, -2)
 rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Mementos" parent="Shell/West" instance=ExtResource("m17")]
+position = Vector3(-3.74, 1.5, 0)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Head1" type="Marker3D" parent="Shell/East"]
+position = Vector3(3.74, 1.8, 1.95)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Head2" type="Marker3D" parent="Shell/South"]
+position = Vector3(-1.35, 1.8, 2.94)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Head3" type="Marker3D" parent="Shell/West"]
+position = Vector3(-3.74, 1.85, -1.75)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Head4" type="Marker3D" parent="Shell/West"]
+position = Vector3(-3.74, 1.85, 1.75)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Head5" type="Marker3D" parent="Shell/South"]
+position = Vector3(1.35, 1.85, 2.94)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Head6" type="Marker3D" parent="Shell/South"]
+position = Vector3(-2.95, 1.85, 2.94)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Memento1" type="Marker3D" parent="Shell/West"]
+position = Vector3(-3.74, 1.5, 0.66)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/dungeon = "vieux_moulin"
+
+[node name="Memento2" type="Marker3D" parent="Shell/West"]
+position = Vector3(-3.74, 1.5, 0.24)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/dungeon = "puits_fileuses"
+
+[node name="Memento3" type="Marker3D" parent="Shell/West"]
+position = Vector3(-3.74, 1.5, -0.2)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/dungeon = "garnison"
+
+[node name="Memento4" type="Marker3D" parent="Shell/West"]
+position = Vector3(-3.74, 1.5, -0.64)
+rotation_degrees = Vector3(0, 90, 0)
+metadata/dungeon = "forges"
 
 [node name="Hearth" type="Node3D" parent="."]
 position = Vector3(3.38, 0.1, 0)
@@ -212,3 +262,9 @@ position = Vector3(-2, 0, 1.75)
 metadata/kind = "Bed"
 metadata/prompt = "te coucher"
 metadata/model = "Furniture/HeroBed"
+
+[node name="Trophies" type="Marker3D" parent="Interactions"]
+position = Vector3(-2.7, 0, 0.95)
+metadata/kind = "Look"
+metadata/prompt = "regarder tes souvenirs"
+metadata/model = "Shell/West/Mementos"

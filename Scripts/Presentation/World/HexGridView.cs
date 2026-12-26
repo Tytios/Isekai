@@ -569,8 +569,40 @@ public partial class HexGridView : Node3D
         material.SetShaderParameter("map_offset", new Vector2(-_fogOrigin.Q, -_fogOrigin.R));
         material.SetShaderParameter("map_size", (float)_fogSize);
         material.SetShaderParameter("mist_color", _mistColor);
+        DressForSeason(material);
         material.SetShaderParameter("softness", TileScale > 1f ? 1f : 0f);
     }
+
+    /// <summary>Habille le sol et la végétation : teinte de la saison, neige posée, sol mouillé.</summary>
+    public void SetSeason(Season season, float snow, float wet)
+    {
+        // Au pas de deux centièmes : inutile de tout régler à chaque image.
+        (snow, wet) = (Mathf.Snapped(snow, 0.02f), Mathf.Snapped(wet, 0.02f));
+        if ((season, snow, wet) == (_season, _snow, _wet))
+        {
+            return;
+        }
+
+        (_season, _snow, _wet) = (season, snow, wet);
+        _fogReaders.ForEach(DressForSeason);
+    }
+
+    private void DressForSeason(ShaderMaterial material)
+    {
+        material.SetShaderParameter("snow_cover", _snow);
+        material.SetShaderParameter("wetness", _wet);
+        material.SetShaderParameter("season_tint", _season switch
+        {
+            Season.Summer => new Vector4(0.92f, 0.96f, 0.36f, 0.35f),
+            Season.Autumn => new Vector4(1.15f, 0.58f, 0.18f, 0.8f),
+            Season.Winter => new Vector4(0.80f, 0.74f, 0.60f, 0.6f),
+            _ => new Vector4(1f, 1f, 1f, 0f),
+        });
+    }
+
+    private Season _season;
+    private float _snow;
+    private float _wet;
 
     /// <summary>Couleur de la brume (terres inconnues), selon l'heure du jour.</summary>
     public void SetMistColor(Color color)

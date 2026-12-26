@@ -69,6 +69,7 @@ def lying_barrel(b, x, z, r=0.25, length=0.62):
 TROPHIES = {
     "loup": (-1.02, 38, .62), "loup_alpha": (-1.02, 38, .76), "sanglier": (-1.10, 12, .62), "ours_brume": (-1.12, 18, .74),
     "cerf_brume": (-.92, 48, 1.05), "chacal_failles": (-1.02, 38, .66), "dragon_ancien": (-1.10, 40, 1.15),
+    "ours_glace": (-1.12, 18, .78), "molosse_ombre": (-1.02, 38, .70), "traqueur_griffe_lame": (-1.02, 38, .68),
 }
 
 
@@ -132,8 +133,8 @@ def trophy(creature):
 
 
 # Les ailes du dragon et les épaules de l'ours débordent devant le plan de coupe.
-WIDTH = {"dragon_ancien": .55, "ours_brume": .52, "chacal_failles": .50}
-CHEST = {"sanglier": .30, "ours_brume": .36, "cerf_brume": .44, "dragon_ancien": .45}
+WIDTH = {"dragon_ancien": .55, "ours_brume": .52, "ours_glace": .52, "chacal_failles": .50}
+CHEST = {"sanglier": .30, "ours_brume": .36, "ours_glace": .36, "cerf_brume": .44, "dragon_ancien": .45}
 
 
 def unify_colors(plate, head):

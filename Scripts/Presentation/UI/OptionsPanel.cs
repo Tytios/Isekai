@@ -12,6 +12,7 @@ public enum OptionsPage
 {
     General,
     Display,
+    Comfort,
     Keys,
 }
 
@@ -24,6 +25,7 @@ public partial class OptionsPanel : VBoxContainer
     private readonly Dictionary<string, Button> _keyButtons = new();
     private VBoxContainer _general = null!;
     private VBoxContainer _display = null!;
+    private VBoxContainer _comfort = null!;
     private VBoxContainer _keys = null!;
     private Button _layout = null!;
     private CheckButton _fast = null!;
@@ -38,6 +40,7 @@ public partial class OptionsPanel : VBoxContainer
         CustomMinimumSize = new Vector2(620, 0);
         AddChild(_general = BuildGeneral());
         AddChild(_display = BuildDisplay());
+        AddChild(_comfort = BuildComfort());
         AddChild(_keys = BuildKeys());
         ShowPage(OptionsPage.General);
         InputActions.Changed += RefreshKeys;
@@ -50,6 +53,7 @@ public partial class OptionsPanel : VBoxContainer
     {
         _general.Visible = page == OptionsPage.General;
         _display.Visible = page == OptionsPage.Display;
+        _comfort.Visible = page == OptionsPage.Comfort;
         _keys.Visible = page == OptionsPage.Keys;
         StopCapture();
     }
@@ -122,6 +126,11 @@ public partial class OptionsPanel : VBoxContainer
             Game.Instance.Audio.PlayUi(UiSound.Click);
             ShowPage(OptionsPage.Display);
         });
+        AddButton(box, "CONFORT DE LECTURE", () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            ShowPage(OptionsPage.Comfort);
+        });
         AddButton(box, "COMMANDES", () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
@@ -152,7 +161,6 @@ public partial class OptionsPanel : VBoxContainer
         }
 
         AddSwitch(box, "RALENTI SUR LE COUP FATAL", settings.Finishers, settings.SetFinishers);
-        AddSwitch(box, "TREMBLEMENTS DE L'ÉCRAN", settings.ScreenShake > 0f, on => settings.SetScreenShake(on ? 1f : 0f));
         box.AddChild(new SectionTitle("IMAGE"));
         Button quality = null!, smoothing = null!, upscaling = null!;
         void Show()
@@ -202,6 +210,50 @@ public partial class OptionsPanel : VBoxContainer
         AddButton(box, "RETOUR", Back);
         return box;
     }
+
+    private VBoxContainer BuildComfort()
+    {
+        VBoxContainer box = Page("CONFORT DE LECTURE");
+        SettingsService settings = Game.Instance.Settings;
+        Button size = null!, colors = null!;
+        string Size() => $"TAILLE DES TEXTES  ·  {(settings.TextSize == 100 ? "NORMALE" : $"{settings.TextSize} %")}";
+        size = AddButton(box, Size(), () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            int at = System.Array.IndexOf(Readability.TextSizes, settings.TextSize);
+            settings.SetTextSize(Readability.TextSizes[(at + 1) % Readability.TextSizes.Length]);
+            size.Text = Size();
+        });
+        size.TooltipText = "Agrandit toute l'interface : textes, cartes et boutons.";
+        colors = AddButton(box, ColorsText(settings.Colors), () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            settings.SetColors((ColorAid)(((int)settings.Colors + 1) % 4));
+            colors.Text = ColorsText(settings.Colors);
+        });
+        colors.TooltipText = "Pour les daltoniens : décale les teintes que tu confonds vers d'autres que tu distingues.";
+        AddSwitch(box, "TREMBLEMENTS DE L'ÉCRAN", settings.ScreenShake > 0f, on => settings.SetScreenShake(on ? 1f : 0f));
+
+        // De quoi juger sur pièce : les couleurs dont le jeu se sert pour dire quelque chose.
+        var samples = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        samples.AddThemeConstantOverride("separation", 10);
+        foreach ((string text, Color color) in new[] { ("TOI", new Color(0.42f, 0.75f, 1f)), ("ENNEMI", new Color(0.95f, 0.32f, 0.3f)), ("SOIN", new Color(0.4f, 0.85f, 0.45f)), ("OR", new Color(1f, 0.8f, 0.35f)) })
+        {
+            samples.AddChild(new Label { Text = text }.Tint(color));
+        }
+
+        box.AddChild(samples);
+        AddButton(box, "RETOUR", Back);
+        return box;
+    }
+
+    private static string ColorsText(ColorAid aid) => "COULEURS  ·  " + aid switch
+    {
+        ColorAid.Red => "ROUGE RENFORCÉ",
+        ColorAid.Green => "VERT RENFORCÉ",
+        ColorAid.Blue => "BLEU RENFORCÉ",
+        _ => "NORMALES",
+    };
 
     private static string QualityText(GraphicsQuality quality) => "FINESSE  ·  " + quality switch
     {

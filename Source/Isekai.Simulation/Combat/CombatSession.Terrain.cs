@@ -28,6 +28,9 @@ public sealed partial class CombatSession
     /// <summary>L'herbe prend-elle feu ? Non sur un sol de pierre (les toiles et les arbres, si).</summary>
     public bool GrassBurns { get; init; } = true;
 
+    /// <summary>Il pleut ou il neige : le feu prend encore où on le pose, mais il ne court pas et meurt dans le tour.</summary>
+    public bool Damp { get; init; }
+
     // ───────────────────────────── Marcher ─────────────────────────────
 
     /// <summary>Peut-on se tenir sur cette case, eau gelée comprise (sans compter les occupants) ?</summary>
@@ -252,7 +255,7 @@ public sealed partial class CombatSession
                 SetGround(cell, GroundKind.None, 0);
                 return true;
             case GroundKind.Fire when CanBurn(cell):
-                SetGround(cell, GroundKind.Fire, Rules.FireRounds);
+                SetGround(cell, GroundKind.Fire, Damp ? 1 : Rules.FireRounds);
                 return true;
             case GroundKind.Ice when now == GroundKind.Fire && !Arena.IsWalkable(cell):
                 SetGround(cell, GroundKind.None, 0);
@@ -275,6 +278,11 @@ public sealed partial class CombatSession
     public List<HexCoord> NextFires()
     {
         var next = new HashSet<HexCoord>();
+        if (Damp)
+        {
+            return new List<HexCoord>();
+        }
+
         foreach (HexCoord cell in Ground.CellsOf(GroundKind.Fire))
         {
             foreach (HexCoord side in cell.Neighbors())

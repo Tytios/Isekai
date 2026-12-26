@@ -107,7 +107,8 @@ public enum QuestStatus
 }
 
 /// <summary>Ce que rapporte une quête rendue.</summary>
-public sealed record QuestReward(int Gold, int Xp, int RankPoints, AdventurerRank? NewRank);
+/// <remarks><c>Exam</c> : rang dont l'épreuve vient de s'ouvrir.</remarks>
+public sealed record QuestReward(int Gold, int Xp, int RankPoints, AdventurerRank? Exam);
 
 /// <summary>
 /// La guilde d'aventuriers du village (notes de conception §10) : tableau de quêtes, quêtes en
@@ -150,6 +151,9 @@ public sealed class Guild
         }
 
         RankPoints = Math.Max(0, save.RankPoints);
+        // Avant les épreuves, les points suffisaient : un rang acquis le reste.
+        Rank = save.Rank ?? RankFor(RankPoints, rankThresholds);
+        Exam = save.Exam is { } exam && exam.Rank == Rank + 1 ? exam : null;
         foreach (QuestDefinition posted in save.Posted)
         {
             Post(posted);
@@ -186,7 +190,14 @@ public sealed class Guild
 
     public int RankPoints { get; private set; }
 
-    public AdventurerRank Rank => RankFor(RankPoints, RankThresholds);
+    /// <summary>Rang acquis. Les points n'ouvrent que l'épreuve du suivant : c'est elle qui fait monter.</summary>
+    public AdventurerRank Rank { get; private set; }
+
+    /// <summary>Rang dont l'épreuve est ouverte (<c>null</c> : pas assez de points, ou rang maximal).</summary>
+    public AdventurerRank? OpenExam => RankFor(RankPoints, RankThresholds) > Rank ? Rank + 1 : null;
+
+    /// <summary>Épreuve commencée hors du village (<c>null</c> : aucune).</summary>
+    public ExamSave? Exam { get; private set; }
 
     /// <summary>Points à atteindre pour le rang suivant (<c>null</c> au rang maximal).</summary>
     public int? NextRankPoints => (int)Rank < RankThresholds.Count && Rank < AdventurerRank.S ? RankThresholds[(int)Rank] : null;
@@ -357,12 +368,49 @@ public sealed class Guild
         return new QuestReward(gold, quest.RewardXp, quest.RankPoints, AddRankPoints(quest.RankPoints));
     }
 
-    /// <summary>Points de rang gagnés, à la guilde ou en groupe ; renvoie le nouveau rang s'il a changé.</summary>
+    /// <summary>Points de rang gagnés, à la guilde ou en groupe ; renvoie le rang dont l'épreuve vient de s'ouvrir.</summary>
     public AdventurerRank? AddRankPoints(int points)
     {
-        AdventurerRank before = Rank;
+        bool open = OpenExam is not null;
         RankPoints += Math.Max(0, points);
-        return Rank > before ? Rank : null;
+        return open ? null : OpenExam;
+    }
+
+    /// <summary>Commence l'épreuve ouverte.</summary>
+    /// <param name="spot">Où attend la bête, pour une chasse.</param>
+    public bool BeginExam(Hex.HexCoord spot)
+    {
+        if (OpenExam is not { } rank || Exam is not null)
+        {
+            return false;
+        }
+
+        Exam = new ExamSave(rank, spot.Q, spot.R);
+        return true;
+    }
+
+    /// <summary>L'épreuve est réussie ; il reste à la faire valider (<see cref="Promote"/>).</summary>
+    public bool PassExam()
+    {
+        if (Exam is not { Passed: false } exam)
+        {
+            return false;
+        }
+
+        Exam = exam with { Passed = true };
+        return true;
+    }
+
+    /// <summary>La carte est tamponnée : un rang de plus, un seul à la fois.</summary>
+    public AdventurerRank? Promote()
+    {
+        if (Exam is not { Passed: true } exam)
+        {
+            return null;
+        }
+
+        (Rank, Exam) = (exam.Rank, null);
+        return Rank;
     }
 
     /// <summary>
@@ -404,6 +452,8 @@ public sealed class Guild
     {
         Posted = _list.Where(q => !_fixed.Contains(q.Id)).ToList(),
         RankPoints = RankPoints,
+        Rank = Rank,
+        Exam = Exam,
         Active = ActiveQuests.Select(q => new QuestProgressSave(q.Id, _active[q.Id], _revealed.Contains(q.Id), _unsigned.Contains(q.Id))).ToList(),
         RenewAt = _renewAt.OrderBy(kv => kv.Key, StringComparer.Ordinal).ToDictionary(kv => kv.Key, kv => kv.Value),
     };

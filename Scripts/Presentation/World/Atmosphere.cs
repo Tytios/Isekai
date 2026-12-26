@@ -69,6 +69,47 @@ public partial class Atmosphere : Node3D
         }
     }
 
+    private Weather _weather;
+    private float _flash;
+
+    /// <summary>Le temps qu'il fait dehors, et la lueur d'un éclair.</summary>
+    public void SetWeather(Weather weather, float flash) => (_weather, _flash) = (weather, flash);
+
+    /// <summary>Couleur de la brume, éclaircie par le temps gris.</summary>
+    public Color Mist { get; private set; }
+
+    /// <summary>Le ciel se couvre : moins de soleil, un gris uni, un air plus épais.</summary>
+    private void Overcast()
+    {
+        float amount = _weather.Strength;
+        (float shade, float gray, float air) = _weather.Kind switch
+        {
+            WeatherKind.Rain => (0.55f, 0.6f, 1.6f),
+            WeatherKind.Storm => (0.75f, 0.8f, 2.0f),
+            WeatherKind.Snow => (0.45f, 0.75f, 2.2f),
+            WeatherKind.Fog => (0.6f, 1f, 5.5f),
+            _ => (0f, 0f, 1f),
+        };
+        _sun.LightEnergy *= 1f - (shade * amount);
+        _sun.LightEnergy += _flash * 1.6f;
+        _environment.AmbientLightEnergy *= 1f + (_flash * 0.8f);
+        float light = Mood.SkyHorizon.Luminance;
+        var cloud = new Color(light * 0.92f, light * 0.97f, light * 1.05f);
+        _sky.SkyTopColor = _sky.SkyTopColor.Lerp(cloud * 0.8f, gray * amount);
+        _sky.SkyHorizonColor = _sky.SkyHorizonColor.Lerp(cloud, gray * amount);
+        // De jour, la lumière vient de partout : pas d'ombres franches, mais jamais la nuit en plein midi.
+        float day = 1f - Mood.Lamps;
+        _environment.AmbientLightEnergy *= 1f + (0.75f * gray * amount * day);
+        var haze = new Color(0.44f, 0.48f, 0.54f) * (_weather.Kind == WeatherKind.Fog ? 1f : 0.55f);
+        Mist = Mood.MistColor.Lerp(haze * Mathf.Lerp(0.16f, 1f, day), gray * amount);
+        _environment.FogLightColor = Mist;
+        _environment.VolumetricFogAlbedo = Mist.Lerp(Colors.White, 0.25f);
+        // En combat, on doit voir les cases du bout.
+        float thick = Mathf.Lerp(1f, Mathf.Lerp(1f + ((air - 1f) * 0.45f), air, day), amount * (1f - (0.7f * _combat)));
+        _environment.FogDensity *= thick;
+        _environment.VolumetricFogDensity *= Mathf.Lerp(1f, thick, 0.6f);
+    }
+
     /// <summary>Met le monde à l'heure (0 à 24).</summary>
     public void SetHour(double hour, float delta)
     {
@@ -99,6 +140,7 @@ public partial class Atmosphere : Node3D
         _sky.SkyHorizonColor = Mood.SkyHorizon;
         _sky.GroundHorizonColor = Mood.SkyHorizon;
         _sky.GroundBottomColor = Mood.MistColor;
+        Overcast();
         _grade.SetShaderParameter("shadow_tint", new Vector3(Mood.ShadowTint.R, Mood.ShadowTint.G, Mood.ShadowTint.B));
         _grade.SetShaderParameter("highlight_tint", new Vector3(Mood.HighlightTint.R, Mood.HighlightTint.G, Mood.HighlightTint.B));
 
@@ -113,7 +155,7 @@ public partial class Atmosphere : Node3D
         }
 
         bool outside = !InCombat && !Indoors && Focus is not null;
-        _fireflies.Emitting = outside && Mood.Fireflies > 0.1f;
+        _fireflies.Emitting = outside && !_weather.IsFelt && Mood.Fireflies > 0.1f;
         _fireflies.AmountRatio = Mathf.Clamp(Mood.Fireflies, 0.05f, 1f);
         _heroLight.Visible = outside && Mood.Lamps > 0.02f;
         _heroLight.LightEnergy = 1.7f * Mood.Lamps;

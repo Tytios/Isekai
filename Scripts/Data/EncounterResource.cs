@@ -53,6 +53,10 @@ public partial class EncounterResource : Resource
     [Export]
     public Godot.Collections.Array<Vector3> PeopleSpots { get; set; } = new();
 
+    /// <summary>De combien ils sont enfoncés dans le sol, en mètres (pris sous un éboulement).</summary>
+    [Export(PropertyHint.Range, "0,2")]
+    public float Sunk { get; set; }
+
     [ExportGroup("Choix")]
     [Export]
     public Godot.Collections.Array<EncounterChoiceResource> Choices { get; set; } = new();
