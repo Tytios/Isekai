@@ -21,6 +21,8 @@ public enum DeedKind
     ClearedLair,
     SpoilReturned,
     Escorted,
+    RobbedWounded,
+    TendedWounded,
 }
 
 /// <summary>Un fait d'armes, ou une déconvenue.</summary>

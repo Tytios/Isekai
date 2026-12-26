@@ -65,7 +65,7 @@ namespace Isekai.Simulation.Network;
 public abstract record NetMessage
 {
     /// <summary>Version du protocole : l'hôte refuse un invité d'une autre version.</summary>
-    public const int Version = 10;
+    public const int Version = 11;
 
     /// <summary>Port UDP par défaut.</summary>
     public const int DefaultPort = 24680;

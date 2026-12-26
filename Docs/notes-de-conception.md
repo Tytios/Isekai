@@ -106,6 +106,14 @@ Des lieux fixes du monde, chacun à sa distance du départ, avec ses murs, ses o
 - **À la moitié de ses PV, il se fâche** : le sol change (gravats, toiles, feu), le coup prend une autre forme et revient plus souvent.
   Poids de Grand-Panse, soie de la Doyenne, ligne du Capitaine, enclume de Tenaille-et-Marteau. Un maître ne fuit jamais.
 - Équilibre mesuré par `--balance=dungeon`. Règles dans `Depths` et `CombatSession.Masters`.
+- **Des passages de côté (26/12/2026, validé par l'auteur, réalisé)** : à deux ou trois fourches, on choisit d'aller voir ou de
+  continuer. Leur place ne change pas ; ce qu'on y trouve, si, chaque fois que d'autres s'installent. Règles dans `Dungeons.Sides`.
+  - **Un coffre gardé**, toujours un par donjon : un gardien coriace, souvent à deux. Entre une salle ordinaire et une salle
+    bondée. Des pièces, et une chance sur deux d'une pièce rare qu'on n'a pas (§7.19).
+  - **Quelqu'un de blessé** : le soigner, passer son chemin ou lui prendre sa bourse. Le village en parlera, dans les deux cas.
+  - **Des braises** : souffler un peu. Une fois sur quatre, celui qui avait fait le feu revient.
+  - **Une fissure** : elle débouche plus loin et évite une salle. Elle ne contourne jamais le maître.
+  - Le coffre du fond s'ouvre dès que le maître est tombé, même si l'on a évité une salle.
 - **À deux (partie en ligne, 25/12/2026)** : l'ami peut rejoindre le héros en bas, dans un donjon comme dans un repaire.
   - Il marche librement et voit les mêmes salles, les mêmes gardes et leur vigilance. Chacun peut se faire repérer, chacun peut frapper dans le dos.
   - Un combat engage toujours les deux, où que soit l'autre. L'ami y joue lui-même son héros (§12).
@@ -452,6 +460,33 @@ But : ne pas s'ennuyer au début avec trois cartes, et pouvoir changer de façon
   couteau de veneur ; bâton noueux → bâton lesté → bâton du marcheur ; écu d'écorce → écu de peau → écu du voyageur.
   La dernière étape vaut un peu mieux que l'arme du marchand : c'est la récompense de qui garde la sienne.
 - Règles : `WeaponSet`, `Upkeep`, `Loadout` ; prix et chances dans `Data/`.
+
+### 7.19 Pièces rares (26/12/2026, validé par l'auteur, réalisé)
+
+Huit pièces de tenue qui changent la façon de jouer plutôt que d'ajouter des chiffres.
+
+| Pièce | Effet |
+|---|---|
+| Bottes du messager | Après 3 cases parcourues dans le tour, les attaques font 3 dégâts de plus |
+| Ceinture à deux boucles | La première attaque après un changement d'arme coûte 2 PD de moins |
+| Gilet du veilleur | En fin de tour, chaque PD gardé donne 2 de parade (3 PD au plus) |
+| Collier de rancunes | 2 dégâts de plus par carte de statut en main |
+| Gants d'épines | Qui frappe au contact prend 2 dégâts |
+| Chapeau d'affût | Après un tour sans attaquer, la première attaque fait 5 dégâts de plus |
+| Boucle sangsue | 1 PD de plus par tour, contre 2 PV |
+| Braies de poursuite | Abattre un ennemi rend 3 cases de déplacement |
+
+- Quatre attendent chacune au fond d'un donjon, la première fois. Les autres se trouvent dans les coffres à l'écart ; jamais en double.
+- Effets dans `Perks`, nature de la pièce dans `GearKnack`. Mesure : `--balance=rare`.
+
+### 7.20 Journal de partie (26/12/2026, validé par l'auteur, réalisé)
+
+Pour régler le rythme sur une vraie partie plutôt que sur des combats joués par l'ordinateur.
+
+- Le jeu note le temps passé devant l'écran à chaque étape, les combats (issue, durée, PV perdus), les cartes jouées et celles
+  qu'on emporte sans jamais les jouer, les niveaux, les donjons et les détours.
+- **Rien n'est envoyé.** Un fichier par héros, sur l'ordinateur ; ni nom de héros, ni nom d'ami dedans. Il se coupe dans les options.
+- Un résumé lisible (`.txt`), et la même chose ligne à ligne. Règles dans `PlayJournal`.
 
 ## 8. Engagement, terrain de combat et fuite
 

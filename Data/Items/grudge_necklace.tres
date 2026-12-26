@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/grudge_necklace.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "grudge_necklace"
+Name = "Collier de rancunes"
+Description = "Un clou, une dent, un bouton. Chacun sait très bien pourquoi il est là."
+Icon = ExtResource("art")
+Weight = 0.5
+Price = 800
+Gear = 2
+Knack = 4
+KnackAmount = 2
+DailyStock = 1
+MaxHp = 3

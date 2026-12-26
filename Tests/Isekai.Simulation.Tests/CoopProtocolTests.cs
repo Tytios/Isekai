@@ -62,7 +62,7 @@ public class CoopProtocolTests
     {
         var dens = new[]
         {
-            new DenAddress("old_mine", DenStyle.Garrison, Crowds: new List<int> { 2, 0, 3, 1 }),
+            new DenAddress("old_mine", DenStyle.Garrison, Crowds: new List<int> { 2, 0, 3, 1 }, Sides: new List<DenSide> { new(1, DenSideKind.Crawl), new(3, DenSideKind.Cache, 2) }),
             new DenAddress(null, DenStyle.Bandits, Number: 3, Strength: 7),
         };
         foreach (DenAddress den in dens)

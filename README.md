@@ -67,6 +67,10 @@ Ou à la main :
 | `--goal=Waves` / `--with=goblin_archer` | Développement (avec `--near=… --fight`) : impose un but au combat (`Waves`, `Thief`, `Hold`, `Protect`, `Ritual`), ajoute des ennemis |
 | `--show=practice` / `waves` / `swap` | Développement : le terrain d'essai de Hilda, la série de vagues, la leçon des deux armes |
 | `--show=fugitive` / `--show=stage --bag` | Développement : un bandit revenu avec une arme volée ; une arme de fortune prête à être améliorée |
+| `--rares` / `--equip=stalker_hat` | Développement : les huit pièces rares dans le sac ; `--equip=` met aussi les pièces de tenue |
+| `--show=cache:0` / `wounded:0` / `rest:1` / `crawl:0` / `farcrawl:0` / `fork:2` | Développement : devant un passage de côté du donjon n° 0 à 3 |
+| `--play-journal` | Développement : tient le journal de partie même pendant une vérification ou une capture (il est dans `user://journal`) |
+| `--balance=rare` | Développement : ce que chaque pièce rare change aux chances de gagner |
 | `--show=versions` / `--show=dungeonmaster:0` | Développement : le choix entre deux versions d'une carte ; le combat contre le maître d'un donjon (0 à 3), arrêté sur son grand coup avec `--hold-blow` |
 | `--first-day=swap` (`:done`, `:talk`) | Développement : un pas des premiers jours, à faire, déjà fait ou en train d'être raconté |
 | `--near=alpha_wolf` | Développement : place le héros à 3 cases du repaire de ce monstre |

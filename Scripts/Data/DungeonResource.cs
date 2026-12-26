@@ -101,6 +101,10 @@ public partial class DungeonResource : Resource
     [Export]
     public ItemResource? Keepsake { get; set; }
 
+    /// <summary>La pièce rare qui attend dans son coffre la première fois.</summary>
+    [Export]
+    public ItemResource? RarePiece { get; set; }
+
     /// <summary>Ce qu'on voit depuis le seuil.</summary>
     [ExportGroup("Récit")]
     [Export(PropertyHint.MultilineText)]

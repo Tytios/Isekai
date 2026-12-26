@@ -100,7 +100,17 @@ public partial class ItemResource : Resource
     [Export(PropertyHint.Range, "0,100000")]
     public int FullRepairPrice { get; set; }
 
-    public GearDefinition ToGear() => new(Id, Gear, new GearStats(MaxHp, Armor, Power, DecisionPoints, Speed, BeltSlots));
+    /// <summary>Pièce rare : ce qu'elle change à la façon de se battre (§7.19).</summary>
+    [Export]
+    public GearKnack Knack { get; set; }
+
+    /// <summary>De combien.</summary>
+    [Export(PropertyHint.Range, "0,20")]
+    public int KnackAmount { get; set; }
+
+    public bool IsRare => Knack != GearKnack.None;
+
+    public GearDefinition ToGear() => new(Id, Gear, new GearStats(MaxHp, Armor, Power, DecisionPoints, Speed, BeltSlots), Knack, KnackAmount);
 
     public ItemUse ToUse() => new(HealHp, RestoreStamina, EstablishesCamp);
 }

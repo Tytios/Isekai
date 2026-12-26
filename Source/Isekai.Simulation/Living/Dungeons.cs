@@ -15,9 +15,20 @@ namespace Isekai.Simulation.Living;
 /// <param name="Population">Occupants, maître compris (−1 : personne n'a encore compté).</param>
 /// <param name="Growth">Part du prochain occupant déjà « faite ».</param>
 /// <param name="CrewDay">Dernier jour où le héros y a croisé un groupe.</param>
-public sealed record DungeonState(string Id, int Rooms = 0, bool Looted = false, double? EmptyAt = null, int Times = 0, int Population = -1, double Growth = 0, int CrewDay = -1)
+/// <param name="Sides">Passages de côté : un bit par recoin déjà visité, et huit rangs plus haut un bit par recoin sans gardien.</param>
+public sealed record DungeonState(string Id, int Rooms = 0, bool Looted = false, double? EmptyAt = null, int Times = 0, int Population = -1, double Growth = 0, int CrewDay = -1, int Sides = 0)
 {
     public bool IsCleared(int room) => (Rooms & (1 << room)) != 0;
+
+    /// <summary>Ce recoin a-t-il déjà donné ce qu'il avait ?</summary>
+    public bool IsSpent(int side) => (Sides & (1 << side)) != 0;
+
+    /// <summary>Plus personne ne garde ce recoin.</summary>
+    public bool IsUnguarded(int side) => (Sides & (256 << side)) != 0;
+
+    public DungeonState Spend(int side) => this with { Sides = Sides | (1 << side) };
+
+    public DungeonState Unguard(int side) => this with { Sides = Sides | (256 << side) };
 
     /// <summary>Une salle de moins.</summary>
     /// <param name="room">Son rang depuis l'entrée.</param>
@@ -85,6 +96,42 @@ public static class Dungeons
     /// <summary>Le donjon tel qu'on le trouve en arrivant : vidé depuis longtemps, il s'est repeuplé.</summary>
     public static DungeonState Refill(DungeonState state, double now, double dayLength)
         => state.EmptyAt is { } empty && now >= empty + (ReturnDays * dayLength) ? new DungeonState(state.Id, Times: state.Times + 1) : state;
+
+    /// <summary>Une fois sur tant, on n'est pas seul près du feu.</summary>
+    public const int RestDanger = 4;
+
+    /// <summary>Chances sur cent qu'un coffre de côté cache une pièce rare.</summary>
+    public const int RareChance = 50;
+
+    /// <summary>
+    /// Les passages de côté d'un donjon. Leur place ne change pas ; ce qu'on y trouve, si, à chaque fois que d'autres s'y
+    /// installent. Il y a toujours un coffre gardé, et jamais deux fois la même chose dans une descente.
+    /// </summary>
+    /// <param name="seed">Graine du monde.</param>
+    /// <param name="rooms">Salles du donjon.</param>
+    /// <param name="state">Où il en est : un recoin sans gardien le reste.</param>
+    /// <param name="crowd">Occupants d'une salle ordinaire : là où chacun compte pour deux, un seul garde le coffre.</param>
+    public static List<DenSide> Sides(int seed, int rooms, DungeonState state, int crowd = 2)
+    {
+        int[] forks = rooms switch { < 3 => Array.Empty<int>(), 3 => new[] { 1, 2 }, 4 => new[] { 1, 3 }, _ => new[] { 1, 3, rooms - 1 } };
+        SeededRandom random = Draw.For(seed, "sides-" + state.Id, state.Times);
+        int cache = forks.Length == 0 ? 0 : random.Next(0, forks.Length);
+        var left = new List<DenSideKind> { DenSideKind.Wounded, DenSideKind.Rest, DenSideKind.Crawl };
+        var sides = new List<DenSide>();
+        for (int i = 0; i < forks.Length; i++)
+        {
+            // On ne contourne pas le maître des lieux.
+            List<DenSideKind> fit = left.Where(k => k != DenSideKind.Crawl || forks[i] < rooms - 1).ToList();
+            DenSideKind kind = i == cache ? DenSideKind.Cache : fit[random.Next(0, fit.Count)];
+            left.Remove(kind);
+            sides.Add(new DenSide(forks[i], kind, kind == DenSideKind.Cache && !state.IsUnguarded(i) ? Math.Clamp(crowd, 1, 2) : 0));
+        }
+
+        return sides;
+    }
+
+    /// <summary>Le coffre d'un recoin, en cuivre : mieux que rien, moins que celui du fond.</summary>
+    public static int Cache(int level) => 20 + (8 * level);
 
     public static int Hardening(int times) => Math.Clamp(times, 0, MaxHardening);
 

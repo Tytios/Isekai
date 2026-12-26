@@ -172,12 +172,11 @@ public partial class WorldController
 
     private string CrewNews()
     {
-        if (_guards.Count == 0 || _dungeon is not { } site || _den is not { } den)
+        if (_dungeon is not { } site || _den is not { } den || den.Plan.Rooms.FirstOrDefault(r => _guards.Any(g => g.Room == r)) is not { } next)
         {
             return "« Rien. C'est ça qui est bizarre. »";
         }
 
-        DenRoom next = den.Plan.Rooms.First(r => _guards.Any(g => g.Room == r));
         return next.Lair
             ? $"« Il n'y a plus que le fond. On a entendu quelqu'un l'appeler {site.Data.MasterName}. On n'a pas insisté. »"
             : $"« Dans la salle d'après, on en a compté {_guards.Count(g => g.Room == next)}. En tout, une {(_guards.Count > 9 ? "bonne douzaine, facile" : "poignée")}. Au fond, il y a {site.Data.MasterName}. On n'est pas allés vérifier. »";

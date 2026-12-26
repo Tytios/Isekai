@@ -275,6 +275,11 @@ public partial class WorldController
             {
                 figures.AddRange(crew.Members.Select((m, i) => Figure(CrewNetIds + i, NetEntityKind.Party, m.Data.Id, m.Data.Name, m.Data.Level, m.View)));
             }
+
+            if (_stray is { } stray)
+            {
+                figures.Add(Figure(StrayNetId, NetEntityKind.Party, stray.Data.Id, "Quelqu'un de blessé", 1, stray.View));
+            }
         }
 
         return new DenSnapshotMessage(figures, _combat is not null);
@@ -548,6 +553,11 @@ public partial class WorldController
         if (_shades.Values.Select(s => s.Guard).OfType<WorldMonster>().Where(g => Gap(g) < SneakReach).OrderBy(Gap).FirstOrDefault() is { } prey)
         {
             return new Offer(AttackText(prey), () => Game.Instance.Net.Send(1, new StrikeMessage(prey.NetId)), ContourKind.Attack, prey.View);
+        }
+
+        if (CrawlOffer(den, hero) is { } crawl)
+        {
+            return crawl;
         }
 
         return Vec2.Distance(den.On(hero), den.Plan.Entrance) < 1.9f ? new Offer("remonter à l'air libre", () => _ = ThroughTheDoor(LeaveHostBelow), ContourKind.Use) : null;

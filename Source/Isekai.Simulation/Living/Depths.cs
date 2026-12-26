@@ -135,6 +135,12 @@ public sealed class Depths
         _states[land.Id] = state with { Population = Math.Max(state.EmptyAt is null ? 1 : 0, state.Population - count) };
     }
 
+    /// <summary>Un recoin a donné ce qu'il avait.</summary>
+    public void Spend(Delve land, int side) => _states[land.Id] = StateOf(land.Id).Spend(side);
+
+    /// <summary>Le gardien d'un recoin est tombé.</summary>
+    public void Unguard(Delve land, int side) => _states[land.Id] = StateOf(land.Id).Unguard(side);
+
     public void Loot(Delve land) => _states[land.Id] = StateOf(land.Id) with { Looted = true };
 
     /// <summary>Le héros croise un groupe en bas ; une seule fois par jour, ou l'on viderait un donjon en remontant les marches.</summary>

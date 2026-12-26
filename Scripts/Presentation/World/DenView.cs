@@ -47,7 +47,14 @@ public partial class DenView : Node3D
         GlowHdrThreshold = 1f,
     };
 
+    private static readonly Color Embers = new(1f, 0.58f, 0.30f);
+
+    private readonly List<(Vec2 At, Node3D Node)> _placed = new();
+
     public Node3D? Chest { get; private set; }
+
+    /// <summary>L'objet posé à cet endroit du plan.</summary>
+    public Node3D? PropAt(Vec2 at) => _placed.Find(p => Vec2.Distance(p.At, at) < 0.05f).Node;
 
     /// <summary>Le sol de la carte de combat.</summary>
     public Vector3 Arena => GlobalPosition + Pit;
@@ -78,9 +85,13 @@ public partial class DenView : Node3D
 
         foreach (DenProp prop in plan.Props)
         {
-            if (prop.Model.Length > 0 && view.Put((prop.Model.StartsWith("den_", System.StringComparison.Ordinal) || prop.Model.StartsWith("vault_", System.StringComparison.Ordinal) ? Modules : prop.Model.StartsWith("hall_", System.StringComparison.Ordinal) ? Furniture : Goods) + prop.Model + ".glb", prop.At, prop.Yaw) is { } node && prop.Model == "den_chest")
+            if (prop.Model.Length > 0 && view.Put((prop.Model.StartsWith("den_", System.StringComparison.Ordinal) || prop.Model.StartsWith("vault_", System.StringComparison.Ordinal) ? Modules : prop.Model.StartsWith("hall_", System.StringComparison.Ordinal) ? Furniture : Goods) + prop.Model + ".glb", prop.At, prop.Yaw) is { } node)
             {
-                view.Chest = node;
+                view._placed.Add((prop.At, node));
+                if (prop.Model == "den_chest" && prop.At == plan.Chest)
+                {
+                    view.Chest = node;
+                }
             }
         }
 
@@ -88,6 +99,13 @@ public partial class DenView : Node3D
         foreach (DenRoom room in plan.Rooms)
         {
             view.Light(room.Center, room.Radius + 3.5f, room.Lair ? 3.4f : 2.9f);
+        }
+
+        foreach (DenNook nook in plan.Nooks)
+        {
+            // De loin, la lueur dit s'il y a quelqu'un : chaude près des braises, faible ailleurs.
+            bool embers = nook.Side.Kind == DenSideKind.Rest;
+            view.Light(embers ? nook.Spot : nook.Room.Center, 5.5f, embers ? 2.4f : 1.5f, embers ? 0.8f : 2.4f, embers ? Embers : null);
         }
 
         // La fosse de combat a ses propres feux.
@@ -113,12 +131,12 @@ public partial class DenView : Node3D
         return node;
     }
 
-    private void Light(Vec2 at, float range, float energy, float height = 2.7f)
+    private void Light(Vec2 at, float range, float energy, float height = 2.7f, Color? color = null)
     {
         var torch = new OmniLight3D
         {
             Position = new Vector3(at.X, height, at.Y),
-            LightColor = _glow,
+            LightColor = color ?? _glow,
             LightEnergy = energy,
             OmniRange = range,
             OmniAttenuation = 0.9f,

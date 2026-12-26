@@ -77,6 +77,9 @@ public sealed class SettingsService : IGameService
     /// <summary>Boussole en haut de l'écran.</summary>
     public bool Compass { get; private set; } = true;
 
+    /// <summary>Tenir le journal de partie, sur cet ordinateur (temps, combats, cartes).</summary>
+    public bool Journal { get; private set; } = true;
+
     /// <summary>Difficulté du monde. À plusieurs, c'est celle de l'hôte.</summary>
     public Difficulty Difficulty { get; private set; } = Difficulty.Normal;
 
@@ -113,6 +116,7 @@ public sealed class SettingsService : IGameService
             Difficulty = (Difficulty)Mathf.Clamp((int)file.GetValue(Section, "difficulty", (int)Difficulty), 0, 2);
             HeroPanelOpen = (bool)file.GetValue(Section, "hero_panel_open", HeroPanelOpen);
             Compass = (bool)file.GetValue(Section, "compass", Compass);
+            Journal = (bool)file.GetValue(Section, "journal", Journal);
             KeyboardMovement = (bool)file.GetValue(Section, "keyboard_movement", KeyboardMovement);
             InputActions.Layout = (KeyboardLayout)Mathf.Clamp((int)file.GetValue(Section, "keyboard_layout", 0), 0, 2);
             foreach ((string action, _, _) in InputActions.Rebindable)
@@ -299,6 +303,12 @@ public sealed class SettingsService : IGameService
         Save();
     }
 
+    public void SetJournal(bool on)
+    {
+        Journal = on;
+        Save();
+    }
+
     public void SetCompass(bool on)
     {
         Compass = on;
@@ -389,6 +399,7 @@ public sealed class SettingsService : IGameService
         file.SetValue(Section, "auto_reactions", AutoReactions);
         file.SetValue(Section, "hero_panel_open", HeroPanelOpen);
         file.SetValue(Section, "compass", Compass);
+        file.SetValue(Section, "journal", Journal);
         file.SetValue(Section, "keyboard_movement", KeyboardMovement);
         file.SetValue(Section, "difficulty", (int)Difficulty);
         file.SetValue(Section, "keyboard_layout", (int)InputActions.Layout);

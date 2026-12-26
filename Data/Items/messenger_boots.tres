@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/messenger_boots.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "messenger_boots"
+Name = "Bottes du messager"
+Description = "Il avait trois jours d’avance sur tout le monde. On n’a jamais su sur quoi."
+Icon = ExtResource("art")
+Weight = 1.4
+Price = 900
+Gear = 8
+Knack = 1
+KnackAmount = 3
+DailyStock = 1
+Speed = 10
+Solidity = 200
+FullRepairPrice = 260

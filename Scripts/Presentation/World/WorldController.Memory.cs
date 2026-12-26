@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Simulation.Journal;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
@@ -20,6 +21,7 @@ public partial class WorldController
     private void RememberDeed(DeedKind kind, string subject)
     {
         _chronicle.Record(kind, subject, Today);
+        Note(NoteKind.Deed, $"{InFrench(kind)} : {subject}");
         Log.Info(LogCategory, $"On en parlera : {kind}, {subject}.");
     }
 

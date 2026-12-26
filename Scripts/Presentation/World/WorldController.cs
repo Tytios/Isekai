@@ -14,6 +14,7 @@ using Isekai.Simulation.Common;
 using Isekai.Simulation.Controls;
 using Isekai.Simulation.Feel;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Journal;
 using Isekai.Simulation.Living;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Saves;
@@ -713,6 +714,7 @@ public partial class WorldController : Node3D
         _nextAutoSaveAt = _time + WalkAutoSaveInterval;
         _saves.SaveNow();
         LeaveTrace();
+        WriteJournalReport();
     }
 
     /// <summary>Photographie de la partie, que le service de sauvegarde demande quand il en a besoin.</summary>
@@ -794,6 +796,7 @@ public partial class WorldController : Node3D
     public override void _ExitTree()
     {
         UnitView.Settle = null;
+        Note(NoteKind.Session, "Fin de séance");
         SaveNow();
         _saves.Capture = null;
         _saves.AutoSaved -= ShowAutoSaved;
@@ -945,6 +948,12 @@ public partial class WorldController : Node3D
         }
 
         // « --give-loot » : un exemplaire de chaque objet de butin de la zone (tester le sac).
+        if (args.Contains("--rares"))
+        {
+            // Les pièces rares, pour les voir et les essayer.
+            Catalog.Items.Where(i => i.IsRare).ToList().ForEach(i => _inventory.Add(i.Id, 1));
+        }
+
         if (args.Contains("--give-loot"))
         {
             foreach (string itemId in _itemsById.Keys)
@@ -1358,6 +1367,7 @@ public partial class WorldController : Node3D
 
         ApplyMagicOptions(args);
         ApplyCareerOptions(args);
+        StartJournal();
 
         // « --pause » : ouvre le menu de pause (captures d'écran).
         if (args.Contains("--pause"))
@@ -1619,6 +1629,7 @@ public partial class WorldController : Node3D
         CountHits(session, hero);
         System.IDisposable memoryWatch = (training ? new MonsterMemory() : _memory).Watch(session, species => lessons.Add(species));
 
+        System.Action<CombatSession>? noteFight = training || _trialPlan is not null ? null : NoteFight(session, hero, fighters, place);
         // Chaque carte jouée compte pour la carrière ; les sorts, pour la magie.
         int casts = 0;
         System.IDisposable careerWatch = session.Events.Subscribe<CardPlayedEvent>(e =>
@@ -1672,6 +1683,7 @@ public partial class WorldController : Node3D
         {
             memoryWatch.Dispose();
             careerWatch.Dispose();
+            noteFight?.Invoke(finished);
             UnitView.Settle = SettleOnGround;
             ReturnAllies(allies, finished);
             if (ward is not null)

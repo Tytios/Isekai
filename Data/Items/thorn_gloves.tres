@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/thorn_gloves.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "thorn_gloves"
+Name = "Gants d’épines"
+Description = "Serrer la main de quelqu’un devient une déclaration."
+Icon = ExtResource("art")
+Weight = 0.5
+Price = 800
+Gear = 5
+Knack = 5
+KnackAmount = 2
+DailyStock = 1
+Solidity = 200
+FullRepairPrice = 260

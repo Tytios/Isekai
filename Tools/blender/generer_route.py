@@ -304,6 +304,91 @@ def corridor(name, bend, seed, length=6.0, built=False):
     return cave(name, [left, right], middle, seed, built=built)
 
 
+def fork(name, side, seed, built=False):
+    """Boyau droit de 6 m, percé d'un côté (`side` : -1 à gauche, 1 à droite) d'une ouverture de 3 m, de 1,5 à 4,5 m."""
+    x, neck = side * HALF, side * (HALF + .5)
+    lines = [
+        [Vector((-x, y, 0)) for y in (0, .75, 1.5, 2.25, 3, 3.75, 4.5, 5.25, 6)],
+        [Vector((x, 0, 0)), Vector((x, .75, 0)), Vector((x, 1.5, 0)), Vector((neck, 1.5, 0))],
+        [Vector((neck, 4.5, 0)), Vector((x, 4.5, 0)), Vector((x, 5.25, 0)), Vector((x, 6, 0))],
+    ]
+
+    def floor(b, rng):
+        ys = [k * .75 for k in range(9)]
+        rows = [[Vector((cx, y, 0 if cx or y in (0, 6) else rng.uniform(-.03, .03))) for y in ys] for cx in (-HALF, 0, HALF)]
+        for a, c in zip(rows, rows[1:]):
+            for k in range(8):
+                mat = ("sol_dalle" if k % 2 else "sol_dalle_b") if built else "sol_grotte" if k % 3 else "sol_grotte_b"
+                b.face([a[k], c[k], c[k + 1]], mat)
+                b.face([a[k], c[k + 1], a[k + 1]], mat)
+        for k in range(2, 6):
+            b.face([Vector((x, ys[k], 0)), Vector((neck, ys[k], 0)), Vector((neck, ys[k + 1], 0)), Vector((x, ys[k + 1], 0))], "sol_dalle_b" if built else "sol_grotte")
+
+    def middle(p):
+        if p is None:
+            return floor
+        # Aux angles, la roche est en biais ; dans le passage, elle est au-dessus et au-dessous de l'ouverture.
+        for y, way in ((1.5, -1), (4.5, 1)):
+            if abs(p.y - y) < 1e-4 and abs(p.x - x) < 1e-4:
+                return p - Vector((side, way, 0))
+        if p.x * side > 1.2 and 1.3 < p.y < 4.7:
+            return Vector((p.x, 3, 0))
+        return Vector((0, p.y, 0))
+    return cave(name, lines, middle, seed, built=built)
+
+
+def nook(name, seed, built=False):
+    """Le recoin où mène un embranchement : une petite salle sans issue, l'ouverture à 2,598 m du centre."""
+    if not built:
+        return round_room(name, 3.0, seed, lambda b, rng: stalagmites(b, [(2.3, 1.3, .9)], rng), (True, False))
+    d = 2.598
+    line = [Vector(p) for p in ((HALF, -d, 0), (d, -d, 0), (d, -.9, 0), (d, .9, 0), (d, d, 0), (.9, d, 0), (-.9, d, 0), (-d, d, 0), (-d, .9, 0), (-d, -.9, 0), (-d, -d, 0), (-HALF, -d, 0))]
+
+    def middle(p):
+        if p is None:
+            return Vector((0, 0, 0))
+        # Une pièce carrée : chaque mur est droit, les angles sont en biais.
+        edge = lambda v: math.copysign(1, v) if abs(v) > d - .7 else 0
+        ex, ey = edge(p.x), edge(p.y)
+        return p - Vector((ex, ey, 0)) if ex or ey else Vector((0, 0, 0))
+
+    def dress(b, rng):
+        for px in (-d + .1, d - .1):
+            box(b, px - .22, d - .32, 0, px + .22, d + .12, 2.6, "pierre_sombre")
+    return cave(name, [line], middle, seed, dress, built=True)
+
+
+def den_crawl():
+    """Une fissure au ras du sol, assez large pour qui rentre le ventre. L'ouverture regarde -Y."""
+    b = Builder()
+    rng = random.Random(8)
+    hole = [Vector((math.cos(a) * .56, -.06, max(.02, .52 + math.sin(a) * .56))) for a in [math.tau * k / 9 for k in range(9)]]
+    prism(b, hole, Vector((0, .10, 0)), "noir_galerie")
+    for k in range(9):
+        a = math.pi * (k - .5) / 7
+        add_rock(b, Vector((math.cos(a) * .80, .02, .42 + math.sin(a) * .74)), rng.uniform(.24, .34), rng, "roche" if k % 2 else "roche_sombre", .9)
+    for px, r in ((-.95, .30), (1.0, .26), (.62, .15)):
+        add_rock(b, Vector((px, -.18, .05)), r, rng, "roche_sombre", .7)
+    return b.finish("den_crawl")
+
+
+def den_embers():
+    """Un feu presque mort entre des pierres, et de quoi s'asseoir : quelqu'un était là hier."""
+    b = Builder()
+    rng = random.Random(12)
+    cylinder(b, 0, 0, 0, .05, .46, "cendre", segments=10)
+    for k in range(10):
+        a = k / 10 * math.tau
+        add_rock(b, Vector((math.cos(a) * .54, math.sin(a) * .54, .06)), rng.uniform(.10, .15), rng, "roche" if k % 2 else "roche_sombre", .8)
+    for k in range(9):
+        a, r = rng.uniform(0, math.tau), rng.uniform(.03, .28)
+        add_rock(b, Vector((math.cos(a) * r, math.sin(a) * r, .08)), rng.uniform(.05, .10), rng, "braise" if k % 3 else "tronc", .8)
+    for a in (.4, 2.3):
+        rod(b, (math.cos(a) * .42, math.sin(a) * .42, .08), (-math.cos(a) * .16, -math.sin(a) * .16, .20), .055, "tronc", r1=.045, sides=6)
+    rod(b, (-.75, 1.05, .20), (.80, .95, .20), .20, "tronc", r1=.18, sides=8)
+    return b.finish("den_embers")
+
+
 def stalagmites(b, spots, rng):
     for x, y, h in spots:
         rod(b, (x, y, -.05), (x + rng.uniform(-.12, .12), y + rng.uniform(-.12, .12), h), h * .20, "roche", r1=.03, sides=7)
@@ -672,6 +757,9 @@ MODELS = {
     "cart": ("village", cart), "cart_wheel": ("village", cart_wheel), "stable": ("village", stable), "lair_entrance": ("village", lair_entrance),
     "den_entry": ("den", den_entry), "den_room_a": ("den", den_room_a), "den_room_b": ("den", den_room_b), "den_lair": ("den", den_lair),
     "den_bend_left": ("den", lambda: corridor("den_bend_left", 38, 5)), "den_bend_right": ("den", lambda: corridor("den_bend_right", -38, 6)), "den_straight": ("den", lambda: corridor("den_straight", 0, 8)),
+    "den_fork_left": ("den", lambda: fork("den_fork_left", -1, 15)), "den_fork_right": ("den", lambda: fork("den_fork_right", 1, 16)), "den_nook": ("den", lambda: nook("den_nook", 17)),
+    "vault_fork_left": ("den", lambda: fork("vault_fork_left", -1, 15, True)), "vault_fork_right": ("den", lambda: fork("vault_fork_right", 1, 16, True)), "vault_nook": ("den", lambda: nook("vault_nook", 17, True)),
+    "den_crawl": ("den", den_crawl), "den_embers": ("den", den_embers),
     "den_bedroll": ("den", den_bedroll), "den_chest": ("den", den_chest), "den_throne": ("den", den_throne),
     "vault_entry": ("den", vault_entry), "vault_room_a": ("den", vault_room_a), "vault_room_b": ("den", vault_room_b), "vault_lair": ("den", vault_lair),
     "vault_bend_left": ("den", lambda: corridor("vault_bend_left", 38, 5, built=True)), "vault_bend_right": ("den", lambda: corridor("vault_bend_right", -38, 6, built=True)), "vault_straight": ("den", lambda: corridor("vault_straight", 0, 8, built=True)),

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="DungeonResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Items/leech_earring.tres" id="rare"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/memento_forge.glb" id="memento"]
 [ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
 [ext_resource type="Resource" path="res://Data/Monsters/high_orc.tres" id="high_orc"]
@@ -9,6 +10,7 @@
 
 [resource]
 script = ExtResource("script")
+RarePiece = ExtResource("rare")
 Memento = ExtResource("memento")
 Id = "forges"
 Name = "Les Forges d’en bas"

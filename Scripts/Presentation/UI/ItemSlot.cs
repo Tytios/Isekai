@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Simulation.Combat;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Town;
 
@@ -172,9 +173,23 @@ public static class ItemText
         s.BeltSlots != 0 ? $"Utilitaires {s.BeltSlots}" : null,
     }.OfType<string>());
 
+    /// <summary>Ce qu'une pièce rare change au combat, en une phrase.</summary>
+    public static string Knack(ItemResource item) => item.Knack switch
+    {
+        GearKnack.Stride => $"Après {Perks.StrideSteps} cases parcourues dans le tour, tes attaques font {item.KnackAmount} dégâts de plus",
+        GearKnack.Ease => $"La première attaque après un changement d'arme coûte {item.KnackAmount} PD de moins",
+        GearKnack.Spare => $"En fin de tour, chaque PD gardé donne {item.KnackAmount} de parade ({Perks.SpareLimit} PD au plus)",
+        GearKnack.Grudge => $"Chaque carte de statut dans ta main ajoute {item.KnackAmount} dégâts à tes attaques",
+        GearKnack.Thorns => $"Qui te blesse au corps à corps perd {item.KnackAmount} PV",
+        GearKnack.Patience => $"Après un tour sans attaquer, ta première attaque fait {item.KnackAmount} dégâts de plus",
+        GearKnack.Pact => $"1 PD de plus par tour, contre {item.KnackAmount} PV à chaque fois",
+        GearKnack.Chase => $"Abattre un ennemi t'offre {item.KnackAmount} pas",
+        _ => string.Empty,
+    };
+
     /// <summary>Nature de l'objet et ses effets chiffrés.</summary>
     public static string Kind(ItemResource item)
-        => item.Gear != GearKind.None ? $"{GearName(item.Gear)}  ·  {Stats(item.ToGear().Stats)}"
+        => item.Gear != GearKind.None ? string.Join("  ·  ", new[] { item.IsRare ? $"{GearName(item.Gear)} RARE" : GearName(item.Gear), Knack(item), Stats(item.ToGear().Stats) }.Where(t => t.Length > 0))
             : item.CombatCard is { } card ? $"UTILITAIRE DE CEINTURE  ·  {card.Cost} PD  ·  {card.Describe()}"
             : item.Mends > 0f ? $"ENTRETIEN  ·  Solidité +{item.Mends * 100:0} %"
             : item.ToUse().IsUsable ? "CONSOMMABLE"

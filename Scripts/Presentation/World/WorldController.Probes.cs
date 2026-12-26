@@ -1100,6 +1100,13 @@ public partial class WorldController
     {
         foreach (string weaponId in weaponIds)
         {
+            if (_itemsById.ContainsKey(weaponId))
+            {
+                _inventory.Add(weaponId, 1);
+                _outfit.Equip(weaponId, _inventory);
+                continue;
+            }
+
             if (_weaponsById.TryGetValue(weaponId, out WeaponResource? weapon) && _loadout.Acquire(weaponId))
             {
                 foreach (CardResource card in weapon.Cards)

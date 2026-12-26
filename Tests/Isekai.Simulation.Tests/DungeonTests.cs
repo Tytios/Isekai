@@ -64,6 +64,76 @@ public class DungeonTests
 
     public static IEnumerable<object[]> Styles() => new[] { DenStyle.Camp, DenStyle.Nest, DenStyle.Garrison }.SelectMany(s => Enumerable.Range(Dungeons.MinRooms, Dungeons.MaxRooms - Dungeons.MinRooms + 1).Select(n => new object[] { s, n }));
 
+    /// <summary>Remplit le sol de proche en proche : peut-on aller de l'un à l'autre à pied ?</summary>
+    private static bool Reaches(DenPlan plan, Vector2 from, Vector2 to, float reach)
+    {
+        const float cell = 0.4f;
+        var seen = new HashSet<(int, int)> { (0, 0) };
+        var next = new Queue<(int X, int Y)>(seen);
+        while (next.TryDequeue(out (int X, int Y) at))
+        {
+            if (Vector2.Distance(from + (new Vector2(at.X, at.Y) * cell), to) <= reach)
+            {
+                return true;
+            }
+
+            foreach ((int x, int y) in new[] { (at.X + 1, at.Y), (at.X - 1, at.Y), (at.X, at.Y + 1), (at.X, at.Y - 1) })
+            {
+                if (plan.IsWalkable(from + (new Vector2(x, y) * cell)) && seen.Add((x, y)))
+                {
+                    next.Enqueue((x, y));
+                }
+            }
+        }
+
+        return false;
+    }
+
+    [Fact]
+    public void Sides_AlwaysHideAChest_NeverTwiceTheSame_AndChangeWithTheTenants()
+    {
+        for (int seed = 0; seed < 60; seed++)
+        {
+            foreach (int rooms in new[] { 3, 4, 5, 6 })
+            {
+                List<DenSide> sides = Dungeons.Sides(seed, rooms, new DungeonState("a"));
+                Assert.Single(sides, s => s.Kind == DenSideKind.Cache);
+                Assert.Equal(sides.Count, sides.Select(s => s.Kind).Distinct().Count());
+                Assert.DoesNotContain(sides, s => s.Kind == DenSideKind.Crawl && s.Before == rooms - 1);
+                Assert.Equal(sides, Dungeons.Sides(seed, rooms, new DungeonState("a")));
+            }
+        }
+
+        Assert.Contains(Enumerable.Range(1, 6), t => !Dungeons.Sides(3, 5, new DungeonState("a", Times: t)).SequenceEqual(Dungeons.Sides(3, 5, new DungeonState("a"))));
+    }
+
+    /// <summary>Au fil des descentes, on croise de tout : aucune sorte de recoin n'est oubliée par le hasard.</summary>
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    public void Sides_ShowEveryKind_OverTime(int rooms)
+    {
+        foreach (int seed in new[] { 1, 1234, 987654 })
+        {
+            Dictionary<DenSideKind, int> met = Enumerable.Range(0, 200).SelectMany(t => Dungeons.Sides(seed, rooms, new DungeonState("puits_fileuses", Times: t))).GroupBy(s => s.Kind).ToDictionary(g => g.Key, g => g.Count());
+            Assert.True(met.Count == 4 && met.Values.All(n => n > 15), $"graine {seed} : {string.Join(", ", met)}");
+        }
+    }
+
+    [Fact]
+    public void Sides_RememberWhatWasDone_UntilOthersMoveIn()
+    {
+        var fresh = new DungeonState("a");
+        int cache = Dungeons.Sides(1, 4, fresh).FindIndex(s => s.Kind == DenSideKind.Cache);
+        DungeonState state = fresh.Unguard(cache);
+        Assert.Equal((true, false), (state.IsUnguarded(cache), state.IsSpent(cache)));
+        Assert.Equal(0, Dungeons.Sides(1, 4, state)[cache].Guards);
+        state = state.Spend(cache) with { EmptyAt = 0 };
+        Assert.True(state.IsSpent(cache));
+        Assert.Equal(0, Dungeons.Refill(state, 1e9, 100).Sides);
+    }
+
     /// <summary>Quelle que soit la graine : rien ne se recoupe, on va au fond à pied, chacun tient sur un sol libre.</summary>
     [Theory]
     [MemberData(nameof(Styles))]
@@ -74,7 +144,8 @@ public class DungeonTests
             var random = new SeededRandom(seed);
             List<int> crowds = Enumerable.Range(0, count).Select(_ => random.Next(0, DenPlan.MaxPosts + 1)).ToList();
             crowds[^1] = Math.Max(1, crowds[^1]);
-            DenPlan plan = DenPlan.Dungeon(seed, "a", style, crowds);
+            List<DenSide> sides = Dungeons.Sides(seed, count, new DungeonState("a"));
+            DenPlan plan = DenPlan.Dungeon(seed, "a", style, crowds, sides);
             Assert.Equal(count, plan.Rooms.Count);
             Assert.Equal(crowds, plan.Rooms.Select(r => r.Guards.Count));
             Assert.True(plan.Rooms[^1].Lair);
@@ -82,7 +153,7 @@ public class DungeonTests
             Assert.All(plan.Rooms.SelectMany(r => r.Guards), g => Assert.True(plan.IsWalkable(g.At), $"graine {seed} : un occupant dans un mur, {g.At}"));
             Assert.All(plan.Rooms.SelectMany(r => r.Guards), g => Assert.Contains(g.Task, new[] { DenTask.Idle, DenTask.Watch }));
 
-            var rooms = plan.Rooms.Select(r => (r.Center, r.Radius)).Prepend((Vector2.Zero, 4.5f)).ToList();
+            var rooms = plan.Rooms.Concat(plan.Nooks.Select(n => n.Room)).Select(r => (r.Center, r.Radius)).Prepend((Vector2.Zero, 4.5f)).ToList();
             for (int i = 0; i < rooms.Count; i++)
             {
                 for (int j = i + 1; j < rooms.Count; j++)
@@ -92,7 +163,7 @@ public class DungeonTests
             }
 
             Vector2 at = plan.Entrance;
-            foreach (DenPiece piece in plan.Pieces.Skip(1).Append(new DenPiece("fin", plan.Rooms[^1].Center, 0)))
+            foreach (DenPiece piece in plan.Pieces.Skip(1).Where(p => !p.Model.EndsWith("nook", StringComparison.Ordinal)).Append(new DenPiece("fin", plan.Rooms[^1].Center, 0)))
             {
                 for (int i = 0; i < 400 && Vector2.Distance(at, piece.At) > 1.2f; i++)
                 {
@@ -100,6 +171,18 @@ public class DungeonTests
                 }
 
                 Assert.True(Vector2.Distance(at, piece.At) <= 1.2f, $"graine {seed} : bloqué avant {piece.Model}");
+            }
+
+            Assert.Equal(sides, plan.Nooks.Select(n => n.Side));
+            foreach (DenNook nook in plan.Nooks)
+            {
+                Assert.All(nook.Room.Guards, g => Assert.True(plan.IsWalkable(g.At), $"graine {seed} : un gardien dans un mur"));
+                Assert.True(Reaches(plan, plan.Rooms[nook.Side.Before - 1].Center, nook.Spot, 1.8f), $"graine {seed} : on n'atteint pas {nook.Side.Kind}");
+                if (nook.Side.Kind == DenSideKind.Crawl)
+                {
+                    Assert.True(plan.IsWalkable(nook.FarSpot), $"graine {seed} : la fissure débouche dans un mur");
+                    Assert.True(Vector2.Distance(nook.FarSpot, plan.Rooms[nook.Side.Before].Center) < Vector2.Distance(nook.FarSpot, plan.Rooms[nook.Side.Before - 1].Center));
+                }
             }
 
             Assert.Contains(Enumerable.Range(0, 24), i => plan.IsWalkable(plan.Chest + (new Vector2(MathF.Cos(i * 0.26f), MathF.Sin(i * 0.26f)) * 1.3f)));

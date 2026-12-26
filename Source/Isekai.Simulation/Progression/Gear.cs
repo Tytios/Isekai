@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Isekai.Simulation.Combat;
 
 namespace Isekai.Simulation.Progression;
 
@@ -45,8 +46,28 @@ public sealed record GearStats(int MaxHp = 0, int Armor = 0, int Power = 0, int 
         => new(a.MaxHp + b.MaxHp, a.Armor + b.Armor, a.Power + b.Power, a.DecisionPoints + b.DecisionPoints, a.Speed + b.Speed, a.BeltSlots + b.BeltSlots);
 }
 
+/// <summary>Ce qu'une pièce rare change à la façon de se battre (§7.19) ; les règles sont dans <see cref="Perks"/>.</summary>
+/// <remarks>Le numéro est écrit dans les données : une valeur nouvelle s'ajoute à la fin.</remarks>
+public enum GearKnack
+{
+    None,
+    Stride,
+    Ease,
+    Spare,
+    Grudge,
+    Thorns,
+    Patience,
+    Pact,
+    Chase,
+}
+
 /// <summary>Une pièce d'équipement (données de l'objet du même identifiant).</summary>
-public sealed record GearDefinition(string ItemId, GearKind Kind, GearStats Stats);
+/// <param name="ItemId">L'objet.</param>
+/// <param name="Kind">Où elle se porte.</param>
+/// <param name="Stats">Ce qu'elle apporte en chiffres.</param>
+/// <param name="Knack">Ce qu'elle change au combat (pièces rares).</param>
+/// <param name="Amount">De combien.</param>
+public sealed record GearDefinition(string ItemId, GearKind Kind, GearStats Stats, GearKnack Knack = GearKnack.None, int Amount = 0);
 
 /// <summary>
 /// La tenue du héros et ce qu'il accroche à sa ceinture. Une pièce portée quitte le sac ; un
@@ -85,6 +106,32 @@ public sealed class Outfit
     public Func<GearDefinition, GearStats> Effective { get; set; } = piece => piece.Stats;
 
     public GearStats Stats => _worn.Values.Select(id => Effective(_known[id])).Aggregate(new GearStats(), (a, b) => a + b);
+
+    /// <summary>Une pièce est-elle en état de servir ? Au bout du rouleau, elle perd son tour particulier.</summary>
+    public Func<GearDefinition, bool> Works { get; set; } = _ => true;
+
+    /// <summary>Ajoute aux compétences apprises ce que les pièces rares portées permettent.</summary>
+    public Perks PerksWith(Perks learned)
+    {
+        foreach (GearDefinition piece in _worn.Values.Select(id => _known[id]).Where(p => p.Knack != GearKnack.None && Works(p)))
+        {
+            int more = piece.Amount;
+            learned = piece.Knack switch
+            {
+                GearKnack.Stride => learned with { Stride = learned.Stride + more },
+                GearKnack.Ease => learned with { Ease = learned.Ease + more },
+                GearKnack.Spare => learned with { Spare = learned.Spare + more },
+                GearKnack.Grudge => learned with { Grudge = learned.Grudge + more },
+                GearKnack.Thorns => learned with { Thorns = learned.Thorns + more },
+                GearKnack.Patience => learned with { Patience = learned.Patience + more },
+                GearKnack.Pact => learned with { Pact = learned.Pact + more },
+                GearKnack.Chase => learned with { Chase = learned.Chase + more },
+                _ => learned,
+            };
+        }
+
+        return learned;
+    }
 
     public static IReadOnlyList<WornSlot> SlotsFor(GearKind kind) => kind switch
     {

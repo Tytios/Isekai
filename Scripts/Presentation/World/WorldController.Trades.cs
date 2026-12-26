@@ -5,6 +5,7 @@ using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.Hands;
 using Isekai.Presentation.UI;
+using Isekai.Simulation.Journal;
 using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
@@ -149,7 +150,7 @@ public partial class WorldController : IBagHost, ICraftHost
     }
 
     private Outfit NewOutfit(IReadOnlyDictionary<WornSlot, string>? worn, IEnumerable<string?>? belt)
-        => new(Catalog.Items.Where(i => i.Gear != GearKind.None).ToDictionary(i => i.Id, i => i.ToGear()), worn, belt) { Effective = piece => _upkeep.Effective(piece, SolidityOf(piece.ItemId)) };
+        => new(Catalog.Items.Where(i => i.Gear != GearKind.None).ToDictionary(i => i.Id, i => i.ToGear()), worn, belt) { Effective = piece => _upkeep.Effective(piece, SolidityOf(piece.ItemId)), Works = piece => _upkeep.ConditionOf(piece.ItemId, SolidityOf(piece.ItemId)) != Condition.Spent };
 
     /// <summary>Tenue de recrue et premier bandage : nouvelle partie sans formation, ou ancienne sauvegarde.</summary>
     private void GiveStartingGear(bool wear)
@@ -549,6 +550,7 @@ public partial class WorldController : IBagHost, ICraftHost
             return null;
         }
 
+        Note(NoteKind.Craft, _itemsById.TryGetValue(data.ResultId, out ItemResource? made) ? made.Name : _weaponsById.TryGetValue(data.ResultId, out WeaponResource? forged) ? forged.Name : data.ResultId);
         string name = data.ResultId;
         if (data.IsWeapon && _weaponsById.TryGetValue(data.ResultId, out WeaponResource? weapon))
         {

@@ -84,6 +84,9 @@ public sealed class Combatant
         StatusWards = source.StatusWards;
         LastChances = source.LastChances;
         Whiffs = source.Whiffs;
+        TurnSteps = source.TurnSteps;
+        HasAttacked = source.HasAttacked;
+        IsPatient = source.IsPatient;
     }
 
     /// <summary>Copie indépendante de l'état (sans le coup préparé).</summary>
@@ -233,6 +236,15 @@ public sealed class Combatant
 
     /// <summary>Un ennemi tombé lui a déjà rendu des PD ce tour-ci.</summary>
     public bool TookHeart { get; internal set; }
+
+    /// <summary>Pas faits depuis le début de son tour.</summary>
+    public int TurnSteps { get; internal set; }
+
+    /// <summary>Il a déjà attaqué ce tour-ci.</summary>
+    public bool HasAttacked { get; internal set; }
+
+    /// <summary>Il a laissé passer un tour sans attaquer : le prochain coup s'en souvient.</summary>
+    public bool IsPatient { get; internal set; }
 
     /// <summary>Cartes de statut qu'il peut encore écarter.</summary>
     public int StatusWards { get; internal set; }

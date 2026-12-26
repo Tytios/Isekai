@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/twin_belt.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "twin_belt"
+Name = "Ceinture à deux boucles"
+Description = "Une boucle par arme. Celui qui l’a cousue n’aimait pas choisir."
+Icon = ExtResource("art")
+Weight = 0.5
+Price = 900
+Gear = 6
+Knack = 2
+KnackAmount = 2
+DailyStock = 1
+BeltSlots = 2
+Solidity = 200
+FullRepairPrice = 260

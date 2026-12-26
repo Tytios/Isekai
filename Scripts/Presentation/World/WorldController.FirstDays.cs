@@ -4,6 +4,7 @@ using Godot;
 using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.UI;
+using Isekai.Simulation.Journal;
 using Isekai.Simulation.Town;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
@@ -30,6 +31,7 @@ public partial class WorldController
     private void BeginFirstDays()
     {
         _firstDays = new FirstDays(Days(), Catalog.FirstDays.FirstOrDefault()?.Id);
+        Note(NoteKind.Step, "Formation finie");
         RefreshObjective();
     }
 
@@ -41,6 +43,7 @@ public partial class WorldController
         if (!IsGuest && _tutorial.IsDone && _firstDays.Record(deed))
         {
             Game.Instance.Audio.PlayUi(UiSound.Confirm);
+            Note(NoteKind.Step, $"Premiers jours, fait : {FirstStep?.Id ?? deed.ToString()}");
             RefreshObjective();
         }
     }
@@ -107,6 +110,7 @@ public partial class WorldController
         }
 
         Log.Info(LogCategory, $"Premiers jours : {day.Id} raconté à {person}.");
+        Note(NoteKind.Step, $"Premiers jours, raconté : {day.Id}");
         RefreshObjective();
         RefreshExplorationHud();
         SaveNow();
@@ -116,6 +120,7 @@ public partial class WorldController
     private MenuChoice GoAlone() => new("JE CONNAIS LE CHEMIN, MERCI", () =>
     {
         _firstDays.Skip();
+        Note(NoteKind.Step, "Premiers jours refusés");
         RefreshObjective();
         SaveNow();
         return "« Voilà qui me fera des vacances. Tu sais où me trouver. »";

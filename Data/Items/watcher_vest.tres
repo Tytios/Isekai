@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/watcher_vest.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "watcher_vest"
+Name = "Gilet du veilleur"
+Description = "Il a passé quarante ans à attendre que rien n’arrive. Il était très fort pour ça."
+Icon = ExtResource("art")
+Weight = 3.0
+Price = 1200
+Gear = 4
+Knack = 3
+KnackAmount = 2
+DailyStock = 1
+MaxHp = 6
+Armor = 1
+Solidity = 200
+FullRepairPrice = 260

@@ -83,6 +83,12 @@ public enum TerrainHarm
     Shock,
     Fall,
     Fire,
+
+    /// <summary>Le prix d'une boucle qui donne un PD de plus.</summary>
+    Pact,
+
+    /// <summary>Il s'est blessé sur ce qu'il frappait.</summary>
+    Thorns,
 }
 
 /// <summary>Le décor a fait perdre des PV (choc, chute, feu).</summary>

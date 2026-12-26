@@ -89,6 +89,8 @@ public partial class CombatController
                 {
                     TerrainHarm.Shock => ("CHOC", GoldColor, Sfx.Heavy),
                     TerrainHarm.Fall => ("CHUTE", GoldColor, Sfx.Fall),
+                    TerrainHarm.Pact => ("TRIBUT", FireColor, Sfx.Hit),
+                    TerrainHarm.Thorns => ("ÉPINES", GoldColor, Sfx.Hit),
                     _ => ("BRÛLURE", FireColor, Sfx.HitFire),
                 };
                 view.PopNumber(e.Damage.ToString(System.Globalization.CultureInfo.InvariantCulture), color);

@@ -8,6 +8,7 @@ using Isekai.Presentation.Town;
 using Isekai.Presentation.UI;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Journal;
 using Isekai.Simulation.Living;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Town;
@@ -293,6 +294,8 @@ public partial class WorldController
             LeaveDen();
         }
 
+        ProbeJournal();
+        await ProbeSides();
         Refreshed();
         DungeonSite site = _dungeonSites[0];
         StandOn(site.Cell);
@@ -515,7 +518,27 @@ public partial class WorldController
         }
 
         _crewOverride = what == "dungeoncrew";
+        DenSideKind? wanted = what switch { "cache" => DenSideKind.Cache, "wounded" => DenSideKind.Wounded, "rest" => DenSideKind.Rest, "crawl" or "farcrawl" => DenSideKind.Crawl, "fork" => DenSideKind.Rest, _ => null };
+        if (wanted is { } side)
+        {
+            // Des occupants qui ont ce recoin-là chez eux.
+            int times = Enumerable.Range(0, 200).First(t => Dungeons.Sides(Seed, site.Data.Rooms, new DungeonState(site.Data.Id, Times: t)).Any(s => s.Kind == side));
+            _living!.Depths.Open(LandOf(site), new DungeonState(site.Data.Id, Times: times));
+        }
+
         EnterDungeon(site);
+        if (wanted is { } kind)
+        {
+            DenView den = _den!;
+            DenNook nook = den.Plan.Nooks.First(n => n.Side.Kind == kind);
+            Vec2 into = Vec2.Normalize(nook.Room.Center - nook.Spot);
+            _heroView.SnapTo(den.At(what switch { "fork" => nook.Room.Center + (DenPlan.Forward(nook.Yaw) * -4.6f), "farcrawl" => nook.FarSpot, _ => den.Plan.Step(nook.Spot + (into * 1.6f), into * 0.01f) }));
+            _heroView.FaceNow(den.At(what == "farcrawl" ? nook.FarHole : nook.Spot));
+            CameraRig.SnapTo(_heroView.GlobalPosition);
+            CameraRig.RestoreYaw(what == "farcrawl" ? nook.Yaw + Mathf.Pi : nook.Yaw);
+            return;
+        }
+
         if (_crew is not null)
         {
             _heroView.SnapTo(_den!.At(_den.Plan.Rooms[0].Center + new Vec2(0f, 0.6f)));
@@ -534,6 +557,107 @@ public partial class WorldController
         {
             FightRoom(_guards.First(g => g.Man.IsMaster).Man, surprise: true);
         }
+    }
+
+    /// <summary>Les passages de côté : chaque sorte de recoin se trouve, se visite une fois, et le donjon s'en souvient.</summary>
+    /// <summary>Le journal de partie s'écrit ligne à ligne et se relit : dans un fichier à part, jeté ensuite.</summary>
+    private void ProbeJournal()
+    {
+        if (_journalFile is not null || !Game.Instance.Settings.Journal)
+        {
+            return;
+        }
+
+        string file = System.IO.Path.Combine(OS.GetUserDataDir(), "journal_probe");
+        _journalFile = file;
+        Note(NoteKind.Session, PlayJournal.Opened);
+        Note(NoteKind.Rare, "Essai");
+        WriteJournalReport();
+        _journalFile = null;
+        List<JournalNote> read = PlayJournal.Read(System.IO.File.ReadLines(file + ".jsonl")).ToList();
+        Probe(read.Count >= 2 && read[1].What == "Essai", "le journal de partie ne se relit pas");
+        Probe(System.IO.File.ReadAllText(file + ".txt").Contains("Essai"), "le résumé du journal est vide");
+        System.IO.File.Delete(file + ".jsonl");
+        System.IO.File.Delete(file + ".txt");
+        _journal.Clear();
+        _journalDirty = false;
+    }
+
+    private async Task ProbeSides()
+    {
+        var met = new HashSet<DenSideKind>();
+        DungeonSite site = _dungeonSites.First(d => d.Data.Rooms == 4);
+        Delve land = LandOf(site);
+        DungeonState before = StateOf(site);
+        _crewOverride = false;
+        foreach (int times in Enumerable.Range(0, 200).Where(t => Dungeons.Sides(Seed, 4, new DungeonState(land.Id, Times: t)).Any(s => !met.Contains(s.Kind))).ToList())
+        {
+            if (Dungeons.Sides(Seed, 4, new DungeonState(land.Id, Times: times)).All(s => met.Contains(s.Kind)))
+            {
+                continue;
+            }
+
+            _living!.Depths.Open(land, before with { Times = times, Sides = 0 });
+            Refreshed();
+            StandOn(site.Cell);
+            EnterDungeon(site);
+            await Frames(2);
+            foreach (DenNook nook in _den!.Plan.Nooks.Where(n => met.Add(n.Side.Kind)))
+            {
+                DenView den = _den;
+                _engageAllowedAt = double.MaxValue;
+                Vec2 stand = nook.Side.Kind == DenSideKind.Crawl ? nook.Spot + (Vec2.Normalize(nook.Room.Center - nook.Spot) * 1.2f) : nook.Room.Center;
+                _heroView.SnapTo(den.At(stand));
+                await Frames(2);
+                switch (nook.Side.Kind)
+                {
+                    case DenSideKind.Cache:
+                        Probe(NookOffer(den, _heroView.GlobalPosition) is null, "on ouvre le coffre sous le nez de ses gardiens");
+                        int population = StateOf(site).Population;
+                        _guards.ForEach(g => g.Man.Hp = 1);
+                        FightRoom(_guards.First(g => g.Room == nook.Room).Man, surprise: true);
+                        await PlayFight(60);
+                        await Frames(2);
+                        Probe(StateOf(site).IsUnguarded(nook.Index) && StateOf(site).Population == population, "les gardiens d'un recoin comptent comme une salle");
+                        _heroView.SnapTo(den.At(nook.Room.Center));
+                        int copper = _purse.Copper;
+                        NookOffer(den, _heroView.GlobalPosition)?.Open();
+                        Probe(_purse.Copper > copper, "le coffre à l'écart est vide");
+                        _choiceMenu.Close();
+                        break;
+                    case DenSideKind.Wounded:
+                        Probe(_stray is not null && NookOffer(den, _heroView.GlobalPosition) is not null, "personne à secourir dans le recoin");
+                        _inventory.Add(_itemsById.Values.First(i => i.IsDressing).Id, 1);
+                        int points = _guild.RankPoints;
+                        Tend(site, nook, 5);
+                        Probe(_guild.RankPoints > points && _chronicle.Deeds.Any(d => d.Kind == DeedKind.TendedWounded), "un blessé secouru, et personne ne le sait");
+                        break;
+                    case DenSideKind.Rest:
+                        Probe(NookOffer(den, _heroView.GlobalPosition) is not null, "on ne peut pas s'approcher des braises");
+                        _heroHp = 1;
+                        _emberOverride = false;
+                        Rest(site, nook);
+                        Probe(_heroHp > 1 && _combat is null, "les braises ne reposent pas");
+                        _emberOverride = null;
+                        break;
+                    default:
+                        Probe(CrawlOffer(den, _heroView.GlobalPosition) is not null, "la fissure ne se voit pas");
+                        Squeeze(den, nook.FarSpot, nook);
+                        Probe(CrawlOffer(den, _heroView.GlobalPosition) is not null && den.PropAt(nook.FarHole) is not null, "on ne peut pas revenir par la fissure");
+                        break;
+                }
+
+                _choiceMenu.Close();
+                Probe(nook.Side.Kind == DenSideKind.Crawl || (StateOf(site).IsSpent(nook.Index) && NookOffer(den, den.At(nook.Room.Center)) is null), $"le recoin {nook.Side.Kind} sert deux fois");
+            }
+
+            LeaveDen();
+            _choiceMenu.Close();
+        }
+
+        Probe(met.Count == 4, $"on n'a croisé que {met.Count} sortes de recoins");
+        _crewOverride = null;
+        _living!.Depths.Open(land, before);
     }
 
     /// <summary>Au fond du repaire : personne ne nous attend, on peut frapper dans le dos, et se montrer donne l'alarme.</summary>
@@ -691,7 +815,7 @@ public partial class WorldController
     /// <summary>Scènes de capture du monde vivant ; faux si ce n'en est pas une.</summary>
     private async Task<bool> ShowLiving(string scene)
     {
-        if (scene.Split(':') is [("gate" or "gatefull" or "dungeoncrew" or "dungeon" or "dungeonfight" or "dungeonend" or "dungeonmaster") and var what, var number])
+        if (scene.Split(':') is [("gate" or "gatefull" or "dungeoncrew" or "dungeon" or "dungeonfight" or "dungeonend" or "dungeonmaster" or "cache" or "wounded" or "rest" or "crawl" or "fork" or "farcrawl") and var what, var number])
         {
             ShowDungeon(what, _dungeonSites[int.Parse(number, System.Globalization.CultureInfo.InvariantCulture)]);
             return true;

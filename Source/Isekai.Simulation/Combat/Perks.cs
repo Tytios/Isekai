@@ -49,4 +49,36 @@ public sealed record Perks
 
     /// <summary>Soin ajouté à ce qu'il prend à sa ceinture, en pour cent.</summary>
     public int Remedies { get; init; }
+
+    // Ce que seules des pièces rares apportent (§7.19) : une façon de jouer, plus qu'un chiffre.
+
+    /// <summary>Pas à faire dans le tour pour que <see cref="Stride"/> compte.</summary>
+    public const int StrideSteps = 3;
+
+    /// <summary>PD gardés au plus que <see cref="Spare"/> change en parade.</summary>
+    public const int SpareLimit = 3;
+
+    /// <summary>Dégâts ajoutés à ses cartes une fois qu'il a assez marché dans le tour.</summary>
+    public int Stride { get; init; }
+
+    /// <summary>PD en moins sur la première attaque après un changement d'arme.</summary>
+    public int Ease { get; init; }
+
+    /// <summary>Parade gagnée en fin de tour pour chaque PD qu'il n'a pas dépensé.</summary>
+    public int Spare { get; init; }
+
+    /// <summary>Dégâts ajoutés à ses cartes pour chaque carte de statut dans sa main.</summary>
+    public int Grudge { get; init; }
+
+    /// <summary>PV que perd celui qui le blesse au corps à corps.</summary>
+    public int Thorns { get; init; }
+
+    /// <summary>Dégâts ajoutés à sa première attaque après un tour passé sans attaquer.</summary>
+    public int Patience { get; init; }
+
+    /// <summary>PV perdus au début de chaque tour, contre un PD de plus.</summary>
+    public int Pact { get; init; }
+
+    /// <summary>Pas offerts quand un ennemi tombe sous ses coups.</summary>
+    public int Chase { get; init; }
 }

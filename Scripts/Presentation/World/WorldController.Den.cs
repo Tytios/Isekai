@@ -5,6 +5,7 @@ using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.Town;
 using Isekai.Presentation.UI;
+using Isekai.Simulation.Journal;
 using Isekai.Simulation.World;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
@@ -145,6 +146,7 @@ public partial class WorldController
         _guards.ForEach(g => TakePost(g.Man, g.Post));
         SettleBelow(_den);
         AnnounceDescent(new DenAddress(null, DenStyle.Bandits, camp.Number, camp.Strength), "Le repaire des bandits", camp.Cell);
+        Note(NoteKind.Dungeon, $"Descente : repaire de bandits {camp.Number}");
         Log.Info(LogCategory, $"Descente dans le repaire {camp.Number} : {_guards.Count} bandits.");
     }
 
@@ -197,6 +199,7 @@ public partial class WorldController
         ClearShades();
         den.QueueFree();
         _den = null;
+        ClearStray();
         BringCrewUp();
         BringGuestUp();
         _dungeon = null;
@@ -214,6 +217,7 @@ public partial class WorldController
         RefreshFog(force: true);
         RefreshLair();
         SaveNow();
+        Note(NoteKind.Dungeon, "Retour à la surface");
         Log.Info(LogCategory, "Retour à la surface.");
     }
 
@@ -458,6 +462,11 @@ public partial class WorldController
         if (_denCleared && _hoard > 0 && den.Chest is { } chest && Flat2(chest.GlobalPosition - hero).Length() < 2.6f)
         {
             return new Offer(_dungeon is null ? "ouvrir le coffre du chef" : "ouvrir le coffre", OpenHoard, ContourKind.Collect, chest);
+        }
+
+        if (NookOffer(den, hero) is { } nook)
+        {
+            return nook;
         }
 
         if (CrewOffer(hero) is { } crew)

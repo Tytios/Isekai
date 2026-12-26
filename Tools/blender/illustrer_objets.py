@@ -328,7 +328,192 @@ def sand():
     return m.finish("sand")
 
 
+# Les pièces rares (§7.19) : chacune se reconnaît à sa silhouette.
+
+def hull(b, rings, mat, sides=10, other=None, caps=True):
+    """Une forme en anneaux : (centre, demi-largeur, demi-épaisseur, axe des x, axe des y) ; une facette sur trois change de teinte."""
+    loops = []
+    for center, rx, ry, ax, ay in rings:
+        loops.append([Vector(center) + Vector(ax) * math.cos(math.tau * k / sides) * rx + Vector(ay) * math.sin(math.tau * k / sides) * ry for k in range(sides)])
+    for r, (low, high) in enumerate(zip(loops, loops[1:])):
+        for k in range(sides):
+            j = (k + 1) % sides
+            b.face([low[k], low[j], high[j], high[k]], other if other and (k + r) % 3 == 0 else mat)
+    if caps:
+        b.face(list(reversed(loops[0])), mat)
+        b.face(loops[-1], mat)
+
+
+X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
+
+
+def ring_band(b, z, rx, ry, height, mat, at=(0, 0), sides=12, thick=.05):
+    hull(b, [((at[0], at[1], z - height / 2), rx + thick, ry + thick, X, Y), ((at[0], at[1], z + height / 2), rx + thick, ry + thick, X, Y)], mat, sides)
+
+
+def buckle(b, x, y, z, w, h, mat="laiton_i"):
+    for x0, z0, x1, z1 in ((-w, -h, w, -h * .6), (-w, h * .6, w, h), (-w, -h, -w * .7, h), (w * .7, -h, w, h)):
+        box(b, x + x0, y - .05, z + z0, x + x1, y + .03, z + z1, mat)
+
+
+def messenger_boots():
+    b = Builder()
+    for dx, dy, dz in ((.52, .45, .10), (-.42, -.10, -.10)):
+        hull(b, [((dx, dy, dz - .62), .27, .29, X, Y), ((dx, dy, dz - .10), .29, .30, X, Y), ((dx + .02, dy, dz + .50), .35, .36, X, Y), ((dx + .03, dy, dz + .82), .42, .42, X, Y)], "cuir_i", 9, "cuir_clair")
+        ring_band(b, dz + .80, .42, .42, .20, "cuir_clair", (dx + .03, dy), 9, .04)
+        # Le pied, pointé vers la gauche, sa semelle et son talon.
+        hull(b, [((dx + .28, dy, dz - .66), .27, .24, Y, Z), ((dx - .18, dy, dz - .64), .29, .28, Y, Z), ((dx - .55, dy, dz - .74), .26, .18, Y, Z), ((dx - .82, dy, dz - .78), .14, .10, Y, Z)], "cuir_i", 8, "cuir_clair")
+        box(b, dx - .80, dy - .25, dz - .98, dx + .30, dy + .25, dz - .88, "encre")
+        box(b, dx + .02, dy - .25, dz - 1.08, dx + .30, dy + .25, dz - .96, "encre")
+        for z in (-.28, .18):
+            ring_band(b, dz + z, .31 + z * .05, .32 + z * .05, .09, "acier_sombre", (dx + .01, dy), 9, .03)
+            buckle(b, dx - .10, dy - .36, dz + z, .09, .10)
+        # Une plume passée dans la sangle : le métier de son ancien porteur.
+        hull(b, [((dx + .34, dy - .34, dz + .16), .02, .02, X, Y), ((dx + .46, dy - .34, dz + .42), .11, .02, X, Y), ((dx + .60, dy - .34, dz + .80), .12, .02, X, Y), ((dx + .74, dy - .34, dz + 1.10), .01, .01, X, Y)], "lune", 6)
+        rod(b, (dx + .30, dy - .38, dz + .04), (dx + .70, dy - .38, dz + 1.02), .018, "acier_sombre", sides=4)
+    return b.finish("messenger_boots")
+
+
+def twin_belt():
+    """Une ceinture enroulée, deux boucles, deux passants d'arme."""
+    b = Builder()
+    n = 22
+    for k in range(n):
+        a0, a1 = math.tau * k / n, math.tau * (k + 1) / n
+        p, q = Vector((math.cos(a0) * 1.12, math.sin(a0) * .66, 0)), Vector((math.cos(a1) * 1.12, math.sin(a1) * .66, 0))
+        prism(b, [p + Vector((0, 0, -.20)), q + Vector((0, 0, -.20)), q + Vector((0, 0, .20)), p + Vector((0, 0, .20))], (p + q).normalized() * .09, "cuir_i" if k % 3 else "cuir_clair")
+    for s in (-1, 1):
+        buckle(b, s * .30, -.76, 0, .22, .30, "laiton_i" if s < 0 else "acier_i")
+        rod(b, (s * .30, -.82, 0), (s * .10, -.80, 0), .03, "acier_sombre", sides=5)
+        hull(b, [((s * .92, -.62, -.62), .13, .09, X, Y), ((s * .92, -.62, -.10), .20, .13, X, Y), ((s * .92, -.60, .26), .21, .14, X, Y)], "cuir_clair", 7, "cuir_i")
+        rod(b, (s * .92, -.60, .24), (s * .96, -.58, .74), .065, "bois_i", sides=6)
+        rod(b, (s * .96, -.58, .74), (s * .97, -.58, .86), .10, "laiton_i" if s < 0 else "acier_i", sides=6)
+    return b.finish("twin_belt")
+
+
+def watcher_vest():
+    """Le gilet du veilleur : matelassé en losanges, col haut, une lanterne éteinte à l'épaule."""
+    b = Builder()
+    rows = [(-.95, .56), (-.55, .60), (-.15, .66), (.25, .74), (.62, .78), (.90, .56)]
+    for r, ((z0, w0), (z1, w1)) in enumerate(zip(rows, rows[1:])):
+        for k in range(6):
+            u0, u1 = -1 + k / 3, -1 + (k + 1) / 3
+            def at(u, z, w, puff=0):
+                return Vector((u * w, -.34 * math.cos(u * 1.35) - puff, z))
+            corners = [at(u0, z0, w0), at(u1, z0, w0), at(u1, z1, w1), at(u0, z1, w1)]
+            top = at((u0 + u1) / 2, (z0 + z1) / 2, (w0 + w1) / 2, .10)
+            for i in range(4):
+                b.face([corners[i], corners[(i + 1) % 4], top], "ombre_claire" if (i + r) % 2 else "encre")
+    prism(b, [Vector((x, 0, z)) for x, z in [(-.56, -.95), (.56, -.95), (.78, .62), (.56, .90), (-.56, .90), (-.78, .62)]], Vector((0, .30, 0)), "ombre_i")
+    for s in (-1, 1):
+        hull(b, [((s * .66, .05, .84), .16, .30, X, Y), ((s * .96, .05, .58), .18, .28, X, Y), ((s * 1.06, .05, .30), .16, .24, X, Y)], "cuir_i", 8, "cuir_clair")
+        prism(b, [Vector((s * .10, -.36, .86)), Vector((s * .50, -.26, .90)), Vector((s * .40, -.14, 1.24)), Vector((s * .16, -.24, 1.20))], Vector((0, .08, 0)), "cuir_clair")
+    for z in (-.72, -.32, .08, .48):
+        rod(b, (0, -.50, z), (0, -.38, z), .06, "laiton_i", sides=6)
+    cylinder(b, -.62, -.46, .28, .60, .12, "laiton_i", segments=6)
+    cylinder(b, -.62, -.47, .33, .53, .135, "flamme_i", segments=6)
+    return b.finish("watcher_vest")
+
+
+def grudge_necklace():
+    """Des petits objets rancuniers enfilés sur un cordon : clou tordu, dent, bouton, éclat."""
+    b = Builder()
+    n = 26
+    cord = [Vector((math.sin(math.tau * k / n) * .98, 0, .30 + math.cos(math.tau * k / n) * (.92 if math.cos(math.tau * k / n) > 0 else 1.05))) for k in range(n + 1)]
+    for p, q in zip(cord, cord[1:]):
+        rod(b, p, q, .045, "cuir_clair", sides=5)
+    def bead(angle, mat, r=.10):
+        x, z = math.sin(angle) * .98, .30 + math.cos(angle) * 1.05
+        hull(b, [((x, 0, z - r), r * .5, r * .5, X, Y), ((x, 0, z), r, r, X, Y), ((x, 0, z + r), r * .5, r * .5, X, Y)], mat, 7)
+    for a in (1.95, 2.25, 2.88, 3.40, 4.03, 4.33):
+        bead(a, "coeur" if a in (2.25, 4.03) else "bois_i")
+    hull(b, [((-.42, -.06, -.62), .10, .08, X, Y), ((-.46, -.06, -.90), .09, .07, X, Y), ((-.38, -.06, -1.22), .02, .02, X, Y)], "craie", 6)
+    rod(b, (.42, -.06, -.60), (.44, -.06, -.98), .055, "acier_sombre", sides=5)
+    rod(b, (.44, -.06, -.98), (.60, -.06, -1.16), .05, "acier_sombre", r1=.01, sides=5)
+    rod(b, (.42, -.12, -.58), (.42, -.0, -.58), .12, "acier_i", sides=6)
+    hull(b, [((0, -.08, -.70), .05, .04, X, Y), ((0, -.10, -.92), .22, .13, X, Y), ((0, -.10, -1.12), .20, .12, X, Y), ((0, -.08, -1.46), .02, .02, X, Y)], "verre_rouge", 6, "hexagone")
+    ring_band(b, -.72, .06, .05, .08, "laiton_i", (0, -.08), 6, .03)
+    return b.finish("grudge_necklace")
+
+
+def thorn_gloves():
+    """Une paire de gants renforcés, des épines sur le dos de la main."""
+    b = Builder()
+    for s in (-1, 1):
+        dx, dz, dy = s * .55, .05 * s, .12 * s
+        hull(b, [((dx, dy, dz - 1.05), .36, .24, X, Y), ((dx, dy, dz - .55), .27, .19, X, Y), ((dx, dy, dz - .40), .26, .17, X, Y), ((dx, dy, dz - .05), .37, .18, X, Y), ((dx, dy, dz + .20), .36, .16, X, Y)], "cuir_i", 9, "cuir_clair")
+        ring_band(b, dz - .92, .345, .23, .14, "acier_sombre", (dx, dy), 9, .035)
+        ring_band(b, dz - .47, .265, .18, .08, "acier_i", (dx, dy), 9, .03)
+        for k in range(4):
+            x = dx + (k - 1.5) * .18
+            top = dz + (.66, .78, .76, .58)[k if s > 0 else 3 - k]
+            rod(b, (x, dy, dz + .14), (x + (k - 1.5) * .03, dy - .02, top), .092, "cuir_clair" if k % 2 else "cuir_i", r1=.07, sides=6)
+        rod(b, (dx - s * .30, dy - .04, dz - .16), (dx - s * .56, dy - .10, dz + .26), .10, "cuir_clair", r1=.07, sides=6)
+        for x, z, l in ((-.18, .12, .30), (.0, .16, .36), (.18, .12, .30), (-.10, -.12, .26), (.12, -.12, .26), (0, -.72, .28)):
+            rod(b, (dx + x, dy - .13, dz + z), (dx + x * 1.5, dy - .13 - l, dz + z + .16), .065, "acier_i", r1=.004, sides=5)
+    return b.finish("thorn_gloves")
+
+
+def stalker_hat():
+    """Un chapeau à large bord rabattu, des brins d'herbe dans le ruban."""
+    b = Builder()
+    n = 14
+    inner = [Vector((math.cos(math.tau * k / n) * .56, math.sin(math.tau * k / n) * .52, 0)) for k in range(n)]
+    outer = [Vector((math.cos(math.tau * k / n) * 1.30, math.sin(math.tau * k / n) * 1.05, -.16 + .20 * math.cos(2 * math.tau * k / n) + (.05 if k % 2 else -.04))) for k in range(n)]
+    for k in range(n):
+        j = (k + 1) % n
+        prism(b, [inner[k], inner[j], outer[j], outer[k]], Vector((0, 0, .06)), "cuir_clair" if k % 3 == 0 else "cuir_i")
+    hull(b, [((0, 0, 0), .58, .54, X, Y), ((.02, 0, .34), .53, .49, X, Y), ((.07, 0, .70), .44, .40, X, Y), ((.16, 0, .90), .24, .20, X, Y)], "cuir_i", 11, "cuir_clair")
+    ring_band(b, .15, .55, .51, .18, "ruban", (0, 0), 11, .05)
+    for k, (x, l, lean) in enumerate(((.30, .95, .34), (.38, .78, .50), (.24, .70, .16), (.42, .60, .70))):
+        rod(b, (x, -.52, .12), (x + lean, -.56, .12 + l), .035, "herbe_i" if k % 2 else "racine", r1=.012, sides=4)
+        hull(b, [((x + lean * .8, -.55, .12 + l * .8), .03, .03, X, Y), ((x + lean, -.56, .12 + l), .07, .05, X, Y), ((x + lean * 1.2, -.57, .12 + l * 1.2), .01, .01, X, Y)], "fromage", 5)
+    return b.finish("stalker_hat")
+
+
+def leech_earring():
+    """Une boucle d'argent dont la goutte rouge a l'air de boire."""
+    b = Builder()
+    n = 20
+    ring = [Vector((math.sin(math.tau * k / n) * .52, 0, .78 + math.cos(math.tau * k / n) * .52)) for k in range(1, n)]
+    for p, q in zip(ring, ring[1:]):
+        rod(b, p, q, .06, "acier_i", sides=6)
+    hull(b, [((0, 0, .20), .07, .07, X, Y), ((0, 0, .06), .17, .17, X, Y), ((0, 0, -.04), .10, .10, X, Y)], "acier_i", 8)
+    hull(b, [((0, 0, -.02), .06, .06, X, Y), ((0, 0, -.34), .30, .26, X, Y), ((0, 0, -.70), .46, .38, X, Y), ((0, 0, -1.00), .38, .32, X, Y), ((0, 0, -1.20), .10, .08, X, Y)], "verre_rouge", 9, "hexagone")
+    for k in range(4):
+        a = math.tau * (k + .5) / 4
+        rod(b, (math.cos(a) * .10, math.sin(a) * .10, .02), (math.cos(a) * .36, math.sin(a) * .32, -.42), .045, "acier_i", r1=.03, sides=5)
+        rod(b, (math.cos(a) * .36, math.sin(a) * .32, -.42), (math.cos(a) * .44, math.sin(a) * .38, -.66), .03, "acier_i", r1=.004, sides=5)
+    return b.finish("leech_earring")
+
+
+def chase_breeches():
+    """Des braies serrées au mollet, genoux renforcés, une corde de rappel à la taille."""
+    b = Builder()
+    hull(b, [((0, 0, .98), .58, .34, X, Y), ((0, 0, .70), .62, .36, X, Y), ((0, 0, .40), .66, .38, X, Y)], "ombre_claire", 10, "encre")
+    ring_band(b, .92, .58, .34, .14, "cuir_i", (0, 0), 10, .04)
+    buckle(b, 0, -.42, .92, .13, .11)
+    for s in (-1, 1):
+        hull(b, [((s * .33, 0, .50), .34, .35, X, Y), ((s * .40, -.03, .05), .31, .31, X, Y), ((s * .46, -.05, -.32), .24, .25, X, Y), ((s * .48, .02, -.72), .22, .23, X, Y), ((s * .50, .03, -1.08), .16, .17, X, Y)], "ombre_claire", 9, "encre")
+        hull(b, [((s * .45, -.24, -.10), .13, .05, X, Y), ((s * .455, -.31, -.28), .20, .07, X, Y), ((s * .47, -.25, -.50), .12, .05, X, Y)], "cuir_clair", 7, "cuir_i")
+        for z in (-.62, -.76, -.90):
+            ring_band(b, z, .225 + (z + .72) * .12, .235 + (z + .72) * .12, .06, "cuir_clair", (s * .49, .02), 9, .025)
+    for k in range(3):
+        a = [Vector((.62 + math.cos(math.tau * i / 10) * .15, -.32 - k * .03, .52 - k * .05 + math.sin(math.tau * i / 10) * .24)) for i in range(11)]
+        for p, q in zip(a, a[1:]):
+            rod(b, p, q, .035, "sable_clair", sides=4)
+    return b.finish("chase_breeches")
+
+
 ITEMS = {
+    "messenger_boots": (messenger_boots, (-12, 0, 16), 3.0),
+    "twin_belt": (twin_belt, (-30, 0, 10), 3.0),
+    "watcher_vest": (watcher_vest, (-4, 0, 16), 3.0),
+    "grudge_necklace": (grudge_necklace, (-4, 0, 10), 3.3),
+    "thorn_gloves": (thorn_gloves, (-6, 0, 12), 2.9),
+    "stalker_hat": (stalker_hat, (-24, 0, 14), 3.2),
+    "leech_earring": (leech_earring, (-6, 0, 20), 3.1),
+    "chase_breeches": (chase_breeches, (-6, 0, 18), 2.8),
     "crude_bow": (weapon(armes.rough_bow), (-90, -38, 0), 1.85),
     "patched_bow": (weapon(armes.patched_bow), (-90, -38, 0), 1.85),
     "gnarled_staff": (weapon(armes.gnarled_staff), (0, -40, 0), 1.95),

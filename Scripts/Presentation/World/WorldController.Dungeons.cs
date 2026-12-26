@@ -4,6 +4,7 @@ using Godot;
 using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.UI;
+using Isekai.Simulation.Journal;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
@@ -188,7 +189,8 @@ public partial class WorldController
         int crewRoom = SendCrewAhead(site, land, living.Depths);
         DungeonState state = StateOf(site);
         IReadOnlyList<int> crowds = living.Depths.Crowds(land);
-        _den = DenView.Create(DenPlan.Dungeon(Seed, site.Data.Id, site.Data.Style, crowds), Grid.CellToWorld(site.Cell), site.Data.Style);
+        List<DenSide> sides = Dungeons.Sides(Seed, site.Data.Rooms, state, site.Data.Crowd);
+        _den = DenView.Create(DenPlan.Dungeon(Seed, site.Data.Id, site.Data.Style, crowds, sides), Grid.CellToWorld(site.Cell), site.Data.Style);
         AddChild(_den);
         int level = site.Data.Level + Dungeons.Hardening(state.Times);
         for (int i = 0; i < _den.Plan.Rooms.Count; i++)
@@ -219,11 +221,14 @@ public partial class WorldController
             }
         }
 
-        _denCleared = state.EmptyAt is not null;
+        FillNooks(site, _den, level);
+        // Le coffre est à qui a eu le maître des lieux, même s'il a contourné du monde pour l'atteindre.
+        _denCleared = state.IsCleared(site.Data.Rooms - 1);
         _hoard = _denCleared && !state.Looted ? Dungeons.Hoard(level, state.Times) : 0;
         SettleBelow(_den);
         RestCrew(_den, crewRoom);
-        AnnounceDescent(new DenAddress(site.Data.Id, site.Data.Style, Crowds: crowds.ToList()), site.Data.Name, site.Cell);
+        AnnounceDescent(new DenAddress(site.Data.Id, site.Data.Style, Crowds: crowds.ToList(), Sides: sides), site.Data.Name, site.Cell);
+        Note(NoteKind.Dungeon, $"Descente : {site.Data.Name}, niv. {level}, {_guards.Count} occupants, détours : {string.Join(", ", sides.Select(s => InFrench(s.Kind)))}");
         Log.Info(LogCategory, $"Descente dans {site.Data.Id} : {_guards.Count} occupants, niveau {level}, passage {state.Times + 1}.");
     }
 
@@ -270,8 +275,19 @@ public partial class WorldController
 
             DenRoom room = _guards[at].Room;
             _guards.RemoveAt(at);
+            bool last = _guards.All(g => g.Room != room);
+            if (IsNook(den, room))
+            {
+                if (last)
+                {
+                    NookEmptied(site, den, room);
+                }
+
+                continue;
+            }
+
             _living?.Depths.Fell(LandOf(site), 1);
-            if (_guards.All(g => g.Room != room))
+            if (last)
             {
                 RoomEmptied(site, den.Plan.Rooms.ToList().IndexOf(room));
             }
@@ -297,14 +313,19 @@ public partial class WorldController
         // Le fond vidé, il ne reste rien à demander : la guilde est satisfaite, même s'il restait moins de salles que prévu.
         Credit(QuestKind.Delve, site.Data.Id, state.EmptyAt is null ? 1 : site.Data.Rooms, withFriend: _delver is not null);
 
+        Note(NoteKind.Dungeon, $"Salle {room + 1}/{site.Data.Rooms} vidée");
         Log.Info(LogCategory, $"{site.Data.Id} : salle {room + 1}/{site.Data.Rooms} vidée.");
+        if (room == site.Data.Rooms - 1)
+        {
+            _denCleared = true;
+            _hoard = state.Looted ? 0 : Dungeons.Hoard(site.Data.Level + Dungeons.Hardening(state.Times), state.Times);
+        }
+
         if (state.EmptyAt is null)
         {
             return;
         }
 
-        _denCleared = true;
-        _hoard = state.Looted ? 0 : Dungeons.Hoard(site.Data.Level + Dungeons.Hardening(state.Times), state.Times);
         RememberDeed(DeedKind.ClearedLair, site.Data.Name);
     }
 
@@ -326,6 +347,11 @@ public partial class WorldController
             }
         }
 
+        if (state.Times == 0 && site.Data.RarePiece is { } rare && !OwnsItem(rare.Id))
+        {
+            found[rare.Id] = 1;
+        }
+
         KeepMemento(site);
         bool shared = _delver is not null;
         (copper, found) = ShareChest(site.Data.Name.ToUpperInvariant(), copper, found, random, site.Data.Id);
@@ -339,7 +365,8 @@ public partial class WorldController
         Game.Instance.Audio.Play(Sfx.Coins);
         string loot = string.Join(", ", found.Select(f => $"{ItemName(f.Key)} ×{f.Value}").Append(Coins.Text(copper)));
         Log.Info(LogCategory, $"Coffre de {site.Data.Id} : {loot}.");
-        _choiceMenu.Open(site.Data.Name, $"{(state.Times == 0 ? site.Data.Story + "\n" : string.Empty)}{(shared ? "Ta part du coffre" : "Dans le coffre")} : {loot}.{lesson}", () => System.Array.Empty<MenuChoice>(), "banner_choice");
+        NoteRares(found.Keys);
+        _choiceMenu.Open(site.Data.Name, $"{(state.Times == 0 ? site.Data.Story + "\n" : string.Empty)}{(shared ? "Ta part du coffre" : "Dans le coffre")} : {loot}.{RareText(found.Keys)}{lesson}", () => System.Array.Empty<MenuChoice>(), "banner_choice");
         RefreshExplorationHud();
         SaveNow();
     }

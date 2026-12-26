@@ -54,6 +54,13 @@ public partial class WorldController
             return;
         }
 
+        if (only == "rare")
+        {
+            MeasureRares();
+            Game.Instance.Quit(0);
+            return;
+        }
+
         if (only == "weapons")
         {
             MeasureWeapons();
@@ -119,7 +126,7 @@ public partial class WorldController
                 return pack;
             }
 
-            foreach ((string name, List<(MonsterResource, int, float)> pack) in new[] { ("salle", Room(site.Crowd, false)), ("bondée", Room(site.Crowd + 2, false)), ("maître", Room(site.Crowd, true)) })
+            foreach ((string name, List<(MonsterResource, int, float)> pack) in new[] { ("salle", Room(site.Crowd, false)), ("bondée", Room(site.Crowd + 2, false)), ("maître", Room(site.Crowd, true)), ("recoin", Room(System.Math.Min(2, site.Crowd), false).Select((f, i) => (f.Item1, f.Item2 + (i == 0 ? 1 : 0), site.DwellerToughness * KeeperToughness(i))).ToList()) })
             {
                 GD.Print($"[Mesure] {site.Id + " " + name,-24}" + string.Join("", Enumerable.Range(site.Level - 1, 6).Select(level =>
                 {
@@ -162,6 +169,24 @@ public partial class WorldController
                 List<Tally> tallies = Species.Where(s => s.Id != "training_dummy").OrderBy(s => System.Math.Abs(s.Level - level)).ThenBy(s => s.Id).Take(3)
                     .Select(s => Fight(level + 1, new() { (s, 0, 1f) }, 0, kit: Kit.At(level + 1), weapon: weapon)).ToList();
                 return $"  n{level + 1,-2} {tallies.Average(t => t.Won * 100 / BalanceFights),3:0}% {tallies.Average(t => t.Rounds),2:0}t";
+            })));
+        }
+    }
+
+    /// <summary>
+    /// « --balance=rare » : ce que chaque pièce rare change, seule, à quatre moments du jeu. Le joueur automatique ne joue pas
+    /// autour d'elles : c'est un plancher, il dit surtout si l'une est trop forte sans rien faire pour.
+    /// </summary>
+    private void MeasureRares()
+    {
+        foreach (ItemResource? piece in Catalog.Items.Where(i => i.IsRare).Prepend(null))
+        {
+            Perks perks = piece is null ? Perks.None : new Outfit(new Dictionary<string, GearDefinition> { [piece.Id] = piece.ToGear() }, new Dictionary<WornSlot, string> { [Outfit.SlotsFor(piece.Gear)[0]] = piece.Id }).PerksWith(Perks.None);
+            GD.Print($"[Mesure] {piece?.Id ?? "sans rien",-18}" + string.Join("", new[] { 4, 9, 15, 22 }.Select(level =>
+            {
+                List<Tally> tallies = Species.Where(s => s.Id != "training_dummy").OrderBy(s => System.Math.Abs(s.Level - level)).ThenBy(s => s.Id).Take(3)
+                    .Select(s => Fight(level + 1, new() { (s, 0, 1f), (s, 0, 1f) }, 0, kit: Kit.At(level + 1), perks: perks)).ToList();
+                return $"  n{level + 1,-2} {tallies.Average(t => t.Won * 100 / BalanceFights),3:0}% {tallies.Average(t => t.HpLeft),3:0}PV {tallies.Average(t => t.Rounds),4:0.0}t";
             })));
         }
     }
@@ -262,7 +287,7 @@ public partial class WorldController
         private string Share(int count) => $"{100 * count / System.Math.Max(1, _turns),3}%";
     }
 
-    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false, Habits? watch = null, int friends = 0, Kit? kit = null, WeaponResource? weapon = null, MasterPlan? master = null)
+    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false, Habits? watch = null, int friends = 0, Kit? kit = null, WeaponResource? weapon = null, MasterPlan? master = null, Perks? perks = null)
     {
         int won = 0;
         double hp = 0;
@@ -284,7 +309,7 @@ public partial class WorldController
                 Mastery = _progress.Rules.Mastery(level), Power = HeroStats.Power + (kit?.Power ?? gear), WeaponPower = weapon?.Power ?? (kit is not null ? (level >= 5 ? 1 : 0) : geared ? gear : Held.Sum(w => w.Power)),
                 Armor = HeroStats.Armor + (kit?.Armor ?? gear), CritChance = (weapon?.CritChance ?? Held.Sum(w => w.CritChance)) + Skilled(SkillEffect.Critical), Mana = 0,
                 // « --level=13 --skills=… » : mesure ce que l'arbre de compétences change.
-                Perks = _skillTree.PerksOf(_progress.Skills), KeptDecisionPoints = KeptDecisionPoints,
+                Perks = perks ?? _outfit.PerksWith(_skillTree.PerksOf(_progress.Skills)), KeptDecisionPoints = KeptDecisionPoints,
             };
             var foes = pack.Select((p, i) => new Combatant(i + 1, p.Data.Name, p.Data.Id, Team.Monsters, p.Data.Level + p.Bonus, (int)(Veterans.ScaledHp(p.Data.MaxHp, p.Bonus) * p.Toughness), p.Data.DecisionPoints, starts[i], p.Data.Deck.Select(c => c.ToDefinition()).ToList(), random, watch is null ? p.Data.ToAiProfile() with { FleeHealthRatio = 0f } : p.Data.ToAiProfile())
             {

@@ -265,7 +265,10 @@ public sealed partial class CombatSession
     public int PerkDamage(Combatant source)
         => (source.HasMomentum ? Rules.MomentumDamage + source.Perks.Momentum : 0)
             + (Round <= 1 ? source.Perks.Opening : 0)
-            + (source.Hp <= source.MaxHp * Rules.LowHealthRatio ? source.Perks.LastStand : 0);
+            + (source.Hp <= source.MaxHp * Rules.LowHealthRatio ? source.Perks.LastStand : 0)
+            + (source.TurnSteps >= Perks.StrideSteps ? source.Perks.Stride : 0)
+            + (source.IsPatient ? source.Perks.Patience : 0)
+            + (source.Perks.Grudge > 0 ? source.Perks.Grudge * source.Cards.Hand.Count(c => c.Definition.Kind == CardKind.Status) : 0);
 
     /// <summary>Ce combattant profite-t-il encore de sa surprise ? Seulement au premier tour.</summary>
     public bool StrikesFromShadow(Combatant source) => source.FromShadow && Round <= 1;
@@ -288,7 +291,8 @@ public sealed partial class CombatSession
 
     /// <summary>Coût réel d'une carte pour ce combattant (statuts compris).</summary>
     public int CardCost(Combatant combatant, CardInstance card)
-        => card.Definition.Cost + (card.Definition.Kind == CardKind.Attack ? combatant.AttackCostBonus : 0);
+        => card.Definition.Kind != CardKind.Attack ? card.Definition.Cost
+            : Math.Max(0, card.Definition.Cost + combatant.AttackCostBonus - (combatant.HasMomentum ? combatant.Perks.Ease : 0));
 
     /// <summary>Une carte jouée depuis <paramref name="from"/> peut-elle atteindre <paramref name="target"/> ?</summary>
     public bool CanTargetFrom(CardDefinition card, HexCoord from, Combatant target)
@@ -340,7 +344,7 @@ public sealed partial class CombatSession
 
     /// <summary>PD que recevrait le combattant si son tour commençait maintenant (moral et réserve compris).</summary>
     public int ExpectedDecisionPoints(Combatant combatant)
-        => Math.Max(1, combatant.BaseDecisionPoints + (int)MathF.Round(combatant.BaseDecisionPoints * MoraleOf(combatant)) + combatant.CarriedDecisionPoints - combatant.LostDecisionPoints);
+        => Math.Max(1, combatant.BaseDecisionPoints + (int)MathF.Round(combatant.BaseDecisionPoints * MoraleOf(combatant)) + combatant.CarriedDecisionPoints - combatant.LostDecisionPoints + (combatant.Perks.Pact > 0 ? 1 : 0));
 
     /// <summary>Case occupée par un autre combattant encore sur le terrain ?</summary>
     public bool IsOccupied(HexCoord cell, Combatant? except = null)
@@ -405,6 +409,7 @@ public sealed partial class CombatSession
 
         combatant.Position = path[^1];
         combatant.StepsMoved += path.Count;
+        combatant.TurnSteps += path.Count;
         Events.Publish(new CombatantMovedEvent(combatant, path, cost));
         for (int i = 0; i < burns; i++)
         {
@@ -483,6 +488,8 @@ public sealed partial class CombatSession
 
         // L'élan d'un changement d'arme sert à une seule carte, tous ses coups compris.
         combatant.HasMomentum &= definition.Kind != CardKind.Attack;
+        combatant.IsPatient &= definition.Kind != CardKind.Attack;
+        combatant.HasAttacked |= definition.Kind == CardKind.Attack;
         TrackCombo(combatant, definition, target);
         if (definition.EndsTurn)
         {
@@ -550,6 +557,13 @@ public sealed partial class CombatSession
             return false;
         }
 
+        if (combatant.Perks.Spare > 0 && Math.Min(combatant.DecisionPoints, Perks.SpareLimit) is > 0 and var spared)
+        {
+            combatant.Block += spared * combatant.Perks.Spare;
+            Events.Publish(new BlockGainedEvent(combatant, spared * combatant.Perks.Spare));
+        }
+
+        combatant.IsPatient = !combatant.HasAttacked;
         combatant.CarriedDecisionPoints = Math.Min(Math.Max(0, combatant.DecisionPoints), combatant.KeptDecisionPoints);
         ResetCombo(combatant);
         combatant.DecisionPoints = 0;
@@ -764,6 +778,10 @@ public sealed partial class CombatSession
 
         _unmoved = defense == DefenseOutcome.Perfect ? target : _unmoved;
         AfterWound(target);
+        if (damage > 0 && target.Perks.Thorns > 0 && source.Team != target.Team && source.Position.DistanceTo(target.Position) <= 1)
+        {
+            Harm(source, TerrainHarm.Thorns, target.Perks.Thorns);
+        }
 
         // Parade parfaite : le défenseur riposte aussitôt (sa réaction est déjà consommée,
         // la riposte ne peut donc pas être parée à son tour).
@@ -950,6 +968,8 @@ public sealed partial class CombatSession
         combatant.Block = Round <= 1 ? combatant.Perks.Guard : 0;
         combatant.FreeSteps = combatant.Perks.FreeSteps;
         combatant.MovesThisTurn = 0;
+        combatant.TurnSteps = 0;
+        combatant.HasAttacked = false;
         Events.Publish(new TurnStartedEvent(combatant, Round));
 
         ResolvePreparedStrike(combatant);
@@ -964,6 +984,8 @@ public sealed partial class CombatSession
             return false;
         }
 
+        // Le pacte prend toujours son dû, mais jamais la dernière goutte.
+        Harm(combatant, TerrainHarm.Pact, Math.Min(combatant.Perks.Pact, combatant.Hp - 1));
         Chant(combatant);
         PlayMaster(combatant);
         if (IsOver || !combatant.IsActive)
@@ -1024,6 +1046,11 @@ public sealed partial class CombatSession
         if (_activeUse is not null && _activeUse.Source != combatant)
         {
             _activeUse.Killed = true;
+            if (_activeUse.Source is { Perks.Chase: > 0 } runner && runner.Team != combatant.Team && IsTurnOf(runner))
+            {
+                runner.FreeSteps += runner.Perks.Chase;
+            }
+
             if (_activeUse.Source is { TookHeart: false, Perks.KillPoints: > 0 } slayer && _activeUse.Source.Team != combatant.Team && IsTurnOf(slayer))
             {
                 slayer.TookHeart = true;

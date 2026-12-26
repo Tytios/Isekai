@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/leech_earring.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "leech_earring"
+Name = "Boucle sangsue"
+Description = "Elle est tiède. Elle l’était déjà dans le coffre."
+Icon = ExtResource("art")
+Weight = 0.5
+Price = 1000
+Gear = 3
+Knack = 7
+KnackAmount = 2
+DailyStock = 1

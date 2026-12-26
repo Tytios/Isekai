@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="DungeonResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Items/watcher_vest.tres" id="rare"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/memento_garrison.glb" id="memento"]
 [ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
 [ext_resource type="Resource" path="res://Data/Monsters/fallen_knight.tres" id="fallen_knight"]
@@ -9,6 +10,7 @@
 
 [resource]
 script = ExtResource("script")
+RarePiece = ExtResource("rare")
 Memento = ExtResource("memento")
 Id = "garnison"
 Name = "La Garnison oubliée"

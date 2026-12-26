@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/chase_breeches.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "chase_breeches"
+Name = "Braies de poursuite"
+Description = "Renforcées aux genoux. Son propriétaire tombait souvent, mais toujours vers l’avant."
+Icon = ExtResource("art")
+Weight = 1.6
+Price = 900
+Gear = 7
+Knack = 8
+KnackAmount = 3
+DailyStock = 1
+Armor = 1
+Solidity = 200
+FullRepairPrice = 260

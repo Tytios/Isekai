@@ -6,7 +6,7 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| 🔴 | **Débuts à essayer par toi** : les sept premiers pas, combats, chefs, versions de cartes : dire ce qui est trop dur, trop facile ou trop long | 26/12 |
+| 🔴 | **Débuts à essayer par toi**, puis me donner le journal (Options → Confort de lecture → Ouvrir le dossier du journal) : je règle le rythme dessus | 26/12 |
 | ⏸️ | **Une maison à toi** : gardée pour plus tard, à ta demande | 26/12 |
 
 ## Ce qui t'attend
@@ -25,12 +25,12 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Journal de partie** : temps, combats et cartes notés sur ton ordinateur, rien n'est envoyé | 26/12 |
 | ✅ | **Première heure** : sept pas après la formation, chacun amené par quelqu'un, avec une petite récompense | 26/12 |
-| ✅ | **Chefs de donjon** : grand coup annoncé en rouge, colère à mi-vie, terrain qui change | 26/12 |
-| ✅ | **Cartes à deux versions** : 36 cartes se transforment, au choix, au feu de camp | 26/12 |
-| ✅ | **Combats plus vifs** : bien moins de coups dans le vide, garder V accélère les tours des autres | 26/12 |
-| ✅ | **Combats** : des buts (vagues, voleur, tenir, protéger, rituel), terrain d'essai chez Hilda, ennemis qui reviennent avec ton arme, débuts sans mur | 26/12 |
-| ✅ | **Arbre de compétences** : un point par niveau, 24 compétences en quatre branches (T) | 26/12 |
+| ✅ | **Donjons** : passages de côté au choix (coffre gardé, blessé, braises, fissure) ; chefs à grand coup annoncé en rouge | 26/12 |
+| ✅ | **Huit pièces rares** : de la tenue qui change ta façon de jouer, à trouver dans les donjons | 26/12 |
+| ✅ | **Cartes et compétences** : 36 cartes à deux versions, au feu de camp ; arbre de 24 compétences (T) | 26/12 |
+| ✅ | **Combats** : plus vifs (garder V accélère les autres), des buts (vagues, voleur, tenir, protéger, rituel), terrain d'essai chez Hilda, ennemis qui reviennent avec ton arme, débuts sans mur | 26/12 |
 | ✅ | **Armes** : seconde arme dans le dos (R), un jeu de cartes par arme, armes de fortune qui s'améliorent en deux étapes, usure et réparations | 26/12 |
 | ✅ | **Histoires, météo et saisons** : trois récits à choix ; pluie, orage, brouillard et neige changent la chasse | 26/12 |
 | ✅ | **Rangs et trophées** : une épreuve pour chaque rang ; têtes et souvenirs de donjon chez tes parents | 26/12 |

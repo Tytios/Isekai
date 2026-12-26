@@ -244,6 +244,16 @@ public partial class OptionsPanel : VBoxContainer
         }
 
         box.AddChild(samples);
+        box.AddChild(new SectionTitle("JOURNAL DE PARTIE"));
+        AddSwitch(box, "NOTER MA PARTIE", settings.Journal, settings.SetJournal)
+            .TooltipText = "Le jeu note le temps de chaque étape, tes combats et tes cartes, dans un fichier de cet ordinateur. Rien n'est envoyé.";
+        AddButton(box, "OUVRIR LE DOSSIER DU JOURNAL", () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            string folder = World.WorldController.JournalFolder;
+            System.IO.Directory.CreateDirectory(folder);
+            OS.ShellOpen(folder);
+        });
         AddButton(box, "RETOUR", Back);
         return box;
     }
