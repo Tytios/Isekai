@@ -27,7 +27,13 @@ L'entité, elle, n'a jamais dit pourquoi elle l'avait choisi. **[P]**
 - **La mort a un coût caché.** « Je n'ai pas demandé le prix. » Lequel : à trouver.
 - **On ne sait pas si l'entité est bonne ou mauvaise**, et rien ne doit pencher d'un côté.
 - **La première vie compte peu** : le prix ne repose pas sur elle.
+- **Le héros a pris la place du vrai enfant de ses parents**, sans le savoir. Personne ne s'en est aperçu. C'est le prix de la première mort.
+- **Titre : « Ponderis »**, du latin *pondus, ponderis*, « du poids » : ce qui pèse, et ce qui compte.
 - La trame principale reste à écrire par l'auteur.
+
+Pistes de l'auteur, pas encore tranchées **[P]** : un monde qui s'équilibre sans cesse, jusqu'à ce que le héros casse cet équilibre ;
+des gens effacés et remplacés sans qu'on s'en rende compte ; une entité qui sait quand le joueur meurt et recommence.
+Le but du héros reste à trouver.
 
 ## 2. La première vie
 

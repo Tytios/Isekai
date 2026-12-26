@@ -13,7 +13,7 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| ⏸️ | **Trame principale** : à toi ; retenu, la mort a un coût caché et on ignore si l'entité est bonne (`Docs/lore.md`, §1) | 26/12 |
+| ⏸️ | **Trame principale** : à toi ; retenu, le héros a pris la place du vrai enfant ; son but reste à trouver (`Docs/lore.md`, §1) | 26/12 |
 | ⏸️ | **Trois histoires et six épreuves de rang** : textes provisoires de ma main (et ceux des premiers jours), à corriger (résumés dans `Docs/lore.md`, §9 bis) | 26/12 |
 | ⏸️ | **Manette** : l'essayer avec une vraie, je n'ai pu que simuler ses boutons | 25/12 |
 | ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` à ton ami et l'essayer entre deux ordinateurs | 25/12 |
@@ -21,7 +21,7 @@
 | ⏸️ | **Cinématique** : te reconnecter à trismega, refaire les images avec toi, confirmer leur licence | 24/12 |
 | ⏸️ | **Noms à valider** : capitale, zones, villages, habitants, qui vit avec qui, qui vend quoi et qui est maître de quel métier | 25/12 |
 | ⏸️ | **Anglais à relire** : surtout les noms traduits (Old Colas, Big-Belly, Tongs-and-Hammer…) | 26/12 |
-| ⏸️ | **Titre du jeu** : « Isekai » n'est qu'un nom de code | 10/12 |
+| ⏸️ | **Titre du jeu** : « Ponderis », choisi ; pas encore affiché dans le jeu, marque à vérifier avant de publier | 26/12 |
 
 ## Fait
 
