@@ -32,8 +32,14 @@ L'entité, elle, n'a jamais dit pourquoi elle l'avait choisi. **[P]**
 - La trame principale reste à écrire par l'auteur.
 
 Pistes de l'auteur, pas encore tranchées **[P]** : un monde qui s'équilibre sans cesse, jusqu'à ce que le héros casse cet équilibre ;
-des gens effacés et remplacés sans qu'on s'en rende compte ; une entité qui sait quand le joueur meurt et recommence.
-Le but du héros reste à trouver.
+une entité qui sait quand le joueur meurt et recommence.
+
+**La trame, dans ses grandes lignes [A, 26/12/2026]** (à étoffer ensemble) :
+
+- **Le vrai but du héros : retrouver l'enfant effacé**, un petit garçon dont il a pris la place.
+- **À chaque mort du joueur, quelqu'un est effacé et remplacé.** Les indices sont discrets d'abord, puis de plus en plus évidents.
+- **L'enquête mène à la porte du miroir.** Derrière, l'autre côté de la balance : les effacés y sont en stase, en attente.
+- **Là, un gardien explique son rôle.** On l'affronte, ou on le laisse.
 
 ## 2. La première vie
 

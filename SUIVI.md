@@ -13,7 +13,7 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| ⏸️ | **Trame principale** : à toi ; retenu, le héros a pris la place du vrai enfant ; son but reste à trouver (`Docs/lore.md`, §1) | 26/12 |
+| ⏸️ | **Trame principale** : à toi ; retenu, le héros a pris la place du vrai enfant ; son but est de le retrouver, derrière la porte du miroir ; à étoffer (`Docs/lore.md`, §1) | 26/12 |
 | ⏸️ | **Trois histoires et six épreuves de rang** : textes provisoires de ma main (et ceux des premiers jours), à corriger (résumés dans `Docs/lore.md`, §9 bis) | 26/12 |
 | ⏸️ | **Manette** : l'essayer avec une vraie, je n'ai pu que simuler ses boutons | 25/12 |
 | ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` à ton ami et l'essayer entre deux ordinateurs | 25/12 |
