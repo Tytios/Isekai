@@ -18041,3 +18041,27 @@ msgstr "at the fair, on the square"
 #: Cards/lance_skewer:Name
 msgid "Embrochage"
 msgstr "Skewer"
+
+#: Villagers/ysane
+msgid "Tu avais cinq ans. Une nuit de fièvre, une seule, la plus longue de ma vie. Au matin, tu m’as regardée comme si c’était la première fois. J’étais si heureuse que je n’ai rien demandé."
+msgstr "You were five. One night of fever, just one, the longest of my life. In the morning you looked at me as if it were the first time. I was so happy that I didn't ask."
+
+#: Villagers/garin
+msgid "Tout petit, tu tenais ta cuillère de la main gauche. Et puis un matin, de la droite. J’ai vérifié la cuillère. Elle n’avait rien."
+msgstr "When you were little, you held your spoon in your left hand. Then one morning, in your right. I checked the spoon. Nothing wrong with it."
+
+#: HouseFamily
+msgid "regarder le dessin"
+msgstr "look at the drawing"
+
+#: HouseFamily
+msgid "regarder les jouets"
+msgstr "look at the toys"
+
+#: HouseFamily
+msgid "Une maison, deux grands, et un petit au milieu. Au dos, l'écriture de ta mère : « Cinq ans, juste avant la fièvre. » Le fusain a bavé, comme sous une main gauche. Tu ne te rappelles pas l'avoir dessiné."
+msgstr "A house, two tall people, and a little one in the middle. On the back, in your mother's hand: “Five years old, just before the fever.” The charcoal is smudged, as if by a left hand. You don't remember drawing it."
+
+#: HouseFamily
+msgid "Ta première épée. En bois, à la taille de quelqu'un qui n'existe plus. La poignée est creusée par un petit pouce. Tu la prends. Le creux est du mauvais côté."
+msgstr "Your first sword. Wooden, sized for someone who no longer exists. The grip is worn hollow by a small thumb. You pick it up. The hollow is on the wrong side."

@@ -27,6 +27,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Premiers indices de la trame** : fièvre, cuillère, dessin et épée de bois, chez tes parents ; lore en pause à ta demande | 26/12 |
 | ✅ | **Village vivant** : quatre chantiers à financer qui changent La Croisée, une fête par saison avec jeu et marchande | 26/12 |
 | ✅ | **La lance et les sons du monde** : une arme de distance qui arrête net ; nature, lieux, nuit et saisons s'entendent | 26/12 |
 | ✅ | **Anglais et options** : tout le jeu traduit ; options en cinq onglets, upscaling au choix | 26/12 |

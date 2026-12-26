@@ -164,6 +164,11 @@ script = ExtResource("4_line")
 Text = "J’ai laissé un bord blanc sur la carte. Prends ton temps. Mais reviens le remplir."
 Place = "home"
 
+[sub_resource type="Resource" id="house_l3"]
+script = ExtResource("4_line")
+Text = "Tu avais cinq ans. Une nuit de fièvre, une seule, la plus longue de ma vie. Au matin, tu m’as regardée comme si c’était la première fois. J’étais si heureuse que je n’ai rien demandé."
+Place = "home"
+
 [resource]
 script = ExtResource("1_villager")
 Id = "ysane"
@@ -172,6 +177,6 @@ Role = "Ta mère, cartographe à ses heures"
 Visual = SubResource("visual")
 IsKin = true
 Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7"), SubResource("house_s1")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14"), SubResource("l15"), SubResource("l16"), SubResource("l17"), SubResource("house_l1"), SubResource("house_l2")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14"), SubResource("l15"), SubResource("l16"), SubResource("l17"), SubResource("house_l1"), SubResource("house_l2"), SubResource("house_l3")]
 Home = "family"
 ServesSoup = true

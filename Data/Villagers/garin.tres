@@ -165,6 +165,11 @@ Place = "home"
 script = ExtResource("4_line")
 Text = "Deux branches mortes et de la fibre, et tu as un arc. Un mauvais. Garde-le dans ton dos : le jour où ça vole, tu seras content de l'avoir."
 
+[sub_resource type="Resource" id="house_l3"]
+script = ExtResource("4_line")
+Text = "Tout petit, tu tenais ta cuillère de la main gauche. Et puis un matin, de la droite. J’ai vérifié la cuillère. Elle n’avait rien."
+Place = "home"
+
 [resource]
 script = ExtResource("1_villager")
 Id = "garin"
@@ -173,7 +178,7 @@ Role = "Garde du village, ton père"
 Visual = SubResource("visual")
 IsKin = true
 Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("house_s1")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14"), SubResource("l15"), SubResource("l16"), SubResource("l17"), SubResource("l18"), SubResource("house_l1"), SubResource("house_l2")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14"), SubResource("l15"), SubResource("l16"), SubResource("l17"), SubResource("l18"), SubResource("house_l1"), SubResource("house_l2"), SubResource("house_l3")]
 Home = "family"
 Teaches = Array[int]([4])
 Mends = 0.5

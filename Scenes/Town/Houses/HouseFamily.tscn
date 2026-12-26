@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/boots.glb" id="m16"]
 
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/wall_mementos.glb" id="m17"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/wall_child_drawing.glb" id="m18"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/toy_box.glb" id="m19"]
 
 [sub_resource type="Environment" id="air"]
 background_mode = 1
@@ -84,6 +86,10 @@ rotation_degrees = Vector3(0, -90, 0)
 [node name="Map" parent="Shell/North" instance=ExtResource("m6")]
 position = Vector3(-1.05, 1.75, -2.94)
 rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Drawing" parent="Shell/North" instance=ExtResource("m18")]
+position = Vector3(1.0, 0.72, -2.94)
+rotation_degrees = Vector3(0, 0, -2.5)
 
 [node name="Spears" parent="Shell/South" instance=ExtResource("m7")]
 position = Vector3(2.5, 1.7, 2.94)
@@ -179,6 +185,10 @@ rotation_degrees = Vector3(0, 90, 0)
 position = Vector3(0.95, 0, 2.94)
 rotation_degrees = Vector3(0, 180, 0)
 
+[node name="Toys" parent="Furniture" groups=["obstacle"] instance=ExtResource("m19")]
+position = Vector3(-1.7, 0, 2.94)
+rotation_degrees = Vector3(0, 180, 0)
+
 [node name="Lights" type="Node3D" parent="."]
 
 [node name="Hearth" type="OmniLight3D" parent="Lights"]
@@ -268,3 +278,17 @@ position = Vector3(-2.7, 0, 0.95)
 metadata/kind = "Look"
 metadata/prompt = "regarder tes souvenirs"
 metadata/model = "Shell/West/Mementos"
+
+[node name="Drawing" type="Marker3D" parent="Interactions"]
+position = Vector3(0.95, 0, -2.1)
+metadata/kind = "Look"
+metadata/prompt = "regarder le dessin"
+metadata/model = "Shell/North/Drawing"
+metadata/text = "Une maison, deux grands, et un petit au milieu. Au dos, l'écriture de ta mère : « Cinq ans, juste avant la fièvre. » Le fusain a bavé, comme sous une main gauche. Tu ne te rappelles pas l'avoir dessiné."
+
+[node name="Toys" type="Marker3D" parent="Interactions"]
+position = Vector3(-1.45, 0, 2.05)
+metadata/kind = "Look"
+metadata/prompt = "regarder les jouets"
+metadata/model = "Furniture/Toys"
+metadata/text = "Ta première épée. En bois, à la taille de quelqu'un qui n'existe plus. La poignée est creusée par un petit pouce. Tu la prends. Le creux est du mauvais côté."

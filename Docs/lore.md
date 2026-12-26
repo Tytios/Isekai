@@ -46,6 +46,9 @@ Propositions qui vont avec **[P]** : la porte est le miroir de la chambre, celui
 l'original (main, cicatrice de l'autre côté) ; pour faire sortir un effacé, son remplaçant doit entrer ; le carnet du héros garde les
 anciens noms ; jamais un personnage clé remplacé.
 
+**Déjà dans le jeu** (26/12/2026) : Ysane parle de la nuit de fièvre, Garin de la cuillère (chez eux, le soir) ; dans la maison, un dessin
+au fusain qui a bavé, et une épée de bois usée du mauvais côté. Rien d'autre : ni remplacements, ni porte.
+
 L'introduction n'a pas à changer : « j'ai rouvert les yeux », et « en veux-tu une autre ? » se relisent autrement une fois qu'on sait.
 Garin parle du « jour de ta naissance » sans se tromper : il parle de l'enfant d'avant.
 

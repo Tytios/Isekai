@@ -527,6 +527,66 @@ def boots():
     return b.finish("boots")
 
 
+def child_drawing():
+    """Un dessin d'enfant au fusain : une maison, deux grands, un petit. Le trait a bavé (Docs/lore.md, §1)."""
+    b = Builder()
+    box(b, -.30, -.008, -.21, .30, 0, .21, "drap")
+    for x, z in ((-.27, .18), (.27, .18)):
+        box(b, x - .012, -.018, z - .012, x + .012, -.006, z + .012, "cuir")
+
+    def line(points, mat="poudre", r=.0055):
+        for (x, z), (x1, z1) in zip(points, points[1:]):
+            tavern.rod(b, (x, -.010, z), (x1, -.010, z1), r, mat, sides=4)
+
+    line([(-.20, -.12), (-.205, .03), (-.10, .125), (-.01, .02), (-.02, -.125), (-.20, -.12)])
+    line([(-.13, -.12), (-.13, -.04), (-.085, -.035), (-.08, -.12)])
+    # Trois bonshommes qui se tiennent la main, le petit au milieu.
+    for x, foot, size, mat in ((.06, -.13, 1.0, "laine_bleue"), (.135, -.13, .62, "poudre"), (.21, -.13, .94, "laine_rouge")):
+        hip, neck = foot + .075 * size, foot + .165 * size
+        line([(x - .022, foot), (x, hip), (x + .022, foot)], mat)
+        line([(x, hip), (x, neck)], mat)
+        ring = [(x + math.sin(a) * .026, neck + .026 + math.cos(a) * .026) for a in (k / 8 * math.tau for k in range(9))]
+        line(ring, mat)
+    line([(.06, -.02), (.10, -.055), (.135, -.045), (.17, -.055), (.21, -.025)])
+    # La main qui dessinait est repassée sur le fusain encore frais.
+    for z, x0, x1 in ((.045, -.02, .10), (-.005, -.01, .055), (.085, -.06, .03)):
+        prism(b, [Vector((x0, -.0095, z - .010)), Vector((x1, -.0095, z - .003)), Vector((x1, -.0095, z + .003)), Vector((x0, -.0095, z + .010))], Vector((0, .002, 0)), "moellon")
+    return b.finish("wall_child_drawing")
+
+
+def toy_box():
+    """La caisse à jouets : une balle, un cheval de bois, et une petite épée usée du mauvais côté."""
+    b = Builder()
+    box(b, -.30, -.40, .02, .30, -.04, .06, "bois")
+    for y0, y1 in ((-.42, -.385), (-.055, -.02)):
+        for z in (.03, .155):
+            box(b, -.32, y0, z, .32, y1, z + .115, "plancher")
+    for x0, x1 in ((-.32, -.285), (.285, .32)):
+        for z in (.03, .155):
+            box(b, x0, -.385, z, x1, -.055, z + .115, "plancher_b")
+    for x in (-.30, .30):
+        for y in (-.40, -.04):
+            box(b, x - .03, y - .03, 0, x + .03, y + .03, .30, "colombage")
+    # La balle de chiffon.
+    for (z0, r0), (z1, r1) in zip([(.16, .05), (.20, .095), (.27, .105)], [(.20, .095), (.27, .105), (.33, .05)]):
+        cylinder(b, -.16, -.25, z0, z1, r0, "laine_rouge" if z0 != .20 else "laine_ocre", segments=9, top_radius=r1)
+    # Le cheval, le nez par-dessus bord.
+    prism(b, [Vector((x, -.33, z)) for x, z in ((-.02, .12), (.10, .12), (.13, .30), (.22, .335), (.20, .395), (.08, .43), (.02, .33))], Vector((0, .05, 0)), "plancher_c")
+    # L'épée de bois : appuyée au coin, la garde en l'air.
+    low, high = Vector((.10, -.12, .07)), Vector((.21, -.07, .80))
+    way = (high - low).normalized()
+    side = Vector((way.z, 0, -way.x))
+    flat = Vector((0, .024, 0))
+    blade_end = low + way * .52
+    prism(b, [low, low + way * .06 + side * .032, blade_end + side * .032, blade_end - side * .032, low + way * .06 - side * .032], flat, "bois")
+    guard = blade_end + way * .02
+    prism(b, [guard - side * .10 - way * .018, guard + side * .075 - way * .018, guard + side * .062 + way * .018, guard - side * .10 + way * .018], flat * 1.5, "colombage")
+    middle = flat * .5
+    tavern.rod(b, tuple(guard + middle), tuple(guard + middle + way * .15), .019, "cuir", sides=6)
+    tavern.rod(b, tuple(guard + middle + way * .15), tuple(guard + middle + way * .185), .028, "bois", sides=7)
+    return b.finish("toy_box")
+
+
 # ───────────────────────────── Souvenirs du héros (notes de conception §11.2) ─────────────────────────────
 
 def mementos():
@@ -665,6 +725,7 @@ MODELS = {
     **{f"wall_{kind}": (lambda kind=kind: chart(kind)) for kind in ("map", "tally", "sky")}, "wall_papers": papers,
     "loom": loom, "anvil": anvil, "saddle": saddle, "canes": canes, "wall_laundry": laundry, "wall_vane": vane, "wall_hammers": hammers, "wall_portrait": portrait,
     "wall_mementos": mementos, "memento_mill": memento_mill, "memento_well": memento_well, "memento_garrison": memento_garrison, "memento_forge": memento_forge, "wall_fangs": fangs,
+    "wall_child_drawing": child_drawing, "toy_box": toy_box,
 }
 
 
