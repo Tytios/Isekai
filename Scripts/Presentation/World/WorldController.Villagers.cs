@@ -66,6 +66,30 @@ public partial class WorldController
 
     private int KeptDecisionPoints => _training.KeptDecisionPoints(TrainingDefinitions) + Skilled(SkillEffect.KeptPoints);
 
+    /// <summary>Quelqu'un s'installe ou arrive au village : le voilà à la place que veut son emploi du temps.</summary>
+    /// <param name="data">Qui.</param>
+    /// <param name="index">Rang parmi les habitants : sa maison, sa place à une fête.</param>
+    private void Settle(VillagerResource data, int index)
+    {
+        UnitView view = UnitView.Create(data.IsKin ? Looks.AsKin(data.Visual!, _look) : data.Visual!, data.Id);
+        AddChild(view);
+        view.SetLabel(data.Name, new Color(1f, 0.86f, 0.55f));
+        Node3D? carried = data.Carried is { } item ? view.Carry(item, data.CarriedAt) : null;
+        float angle = index * 2.1f;
+        var villager = new Villager
+        {
+            Data = data,
+            View = view,
+            Schedule = data.ToSchedule(),
+            Lines = data.ToLines(),
+            Jitter = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 0.35f,
+            Index = index,
+            Carried = carried,
+        };
+        PutInPlace(villager);
+        Villagers.Add(villager);
+    }
+
     private void SetUpVillagers()
     {
         if (Village is null || Hamlet is null)
@@ -73,27 +97,17 @@ public partial class WorldController
             return;
         }
 
+        TickVillageLife();
         int index = 0;
         foreach (VillagerResource data in Village.Villagers.Where(v => v.Visual is not null))
         {
-            UnitView view = UnitView.Create(data.IsKin ? Looks.AsKin(data.Visual!, _look) : data.Visual!, data.Id);
-            AddChild(view);
-            view.SetLabel(data.Name, new Color(1f, 0.86f, 0.55f));
-            Node3D? carried = data.Carried is { } item ? view.Carry(item, data.CarriedAt) : null;
-            float angle = index++ * 2.1f;
-            var villager = new Villager
+            // Son rang ne dépend pas de ceux qui manquent encore : chacun garde sa maison.
+            if (LivesHere(data))
             {
-                Data = data,
-                View = view,
-                Schedule = data.ToSchedule(),
-                Lines = data.ToLines(),
-                Jitter = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 0.35f,
-                Index = index - 1,
-                Carried = carried,
-            };
-            PutInPlace(villager);
+                Settle(data, index);
+            }
 
-            Villagers.Add(villager);
+            index++;
         }
 
         // Chaque salle a son service et son barde : ceux dont la journée s'y passe.
@@ -111,7 +125,7 @@ public partial class WorldController
     /// <summary>Tout de suite à l'endroit où le veut son emploi du temps.</summary>
     private void PutInPlace(Villager villager)
     {
-        villager.Current = Routine.Current(villager.Schedule, WorldHour);
+        villager.Current = EntryOf(villager, WorldHour);
         villager.HomeBound = false;
         villager.View.LieDown(null);
         villager.View.SnapTo(HamletSpot(villager, villager.Current?.Place ?? "square"));
@@ -119,7 +133,7 @@ public partial class WorldController
         {
             Settle(villager, now.Place);
         }
-        else if (Hamlet!.FacingAt(villager.Current?.Place ?? "square") is { } facing)
+        else if (Hamlet!.FacingAt(villager.Current?.Place ?? "square", villager.Index) is { } facing)
         {
             villager.View.FaceNow(villager.View.GlobalPosition + facing);
         }
@@ -134,10 +148,11 @@ public partial class WorldController
         }
 
         _nextVillagersThinkAt = _time + 2.0;
+        TickVillageLife();
         double hour = WorldHour;
         foreach (Villager villager in Villagers)
         {
-            ScheduleEntry? next = Routine.Current(villager.Schedule, hour);
+            ScheduleEntry? next = EntryOf(villager, hour);
             if (next is null || next == villager.Current)
             {
                 continue;
@@ -153,6 +168,7 @@ public partial class WorldController
     /// <summary>Visibles si le village l'est, sauf chez eux ; un repaire est creusé à la même profondeur que les salles du village.</summary>
     private void RefreshVillagersVisibility()
     {
+        RefreshCrowd();
         foreach (Villager villager in Villagers)
         {
             villager.View.Visible = _combat is null && !InDen && (!Routine.IsHome(villager.Current?.Place) || villager.HomeBound || HouseOf(villager) is not null);
@@ -161,6 +177,7 @@ public partial class WorldController
 
     private void HideVillagers()
     {
+        _feastCrowd.ForEach(c => c.Visible = false);
         foreach (Villager villager in Villagers)
         {
             villager.View.Visible = false;
@@ -177,6 +194,8 @@ public partial class WorldController
         "well" => "au puits",
         "gate" => "à la porte du village",
         "family" or "bench" => "devant la maison",
+        FestivalClock.Place or "feast_stage" or "feast_stall" => "à la fête, sur la place",
+        "stall_new" => "à son étal",
         "belfry" => "au pied du beffroi",
         "forge" or "forge_yard" => "à la grande forge",
         "smelter" => "à la fonderie",

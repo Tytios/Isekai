@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="FestivalResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FestivalResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/feast_winter.tscn" id="scene"]
+[ext_resource type="Resource" path="res://Data/Villagers/feast_merchant.tres" id="merchant"]
+[ext_resource type="Resource" path="res://Data/Villagers/feast_musician.tres" id="musician"]
+[ext_resource type="Resource" path="res://Data/Festivals/feast_onion_roast.tres" id="feast_onion_roast"]
+[ext_resource type="Resource" path="res://Data/Festivals/feast_spiced_milk.tres" id="feast_spiced_milk"]
+[ext_resource type="AudioStream" path="res://Assets/Music/lute_midnight.ogg" id="lute_midnight"]
+[ext_resource type="AudioStream" path="res://Assets/Music/lute_teller.ogg" id="lute_teller"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/ancien.tres" id="c_ancien"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/bucheron.tres" id="c_bucheron"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/fileuse.tres" id="c_fileuse"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineur.tres" id="c_mineur"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineur_roux.tres" id="c_mineur_roux"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineuse.tres" id="c_mineuse"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineuse_brune.tres" id="c_mineuse_brune"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysan.tres" id="c_paysan"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysanne.tres" id="c_paysanne"]
+
+[resource]
+script = ExtResource("script")
+Scene = ExtResource("scene")
+Merchant = ExtResource("merchant")
+Musician = ExtResource("musician")
+Season = 3
+Name = "La veillée des Neiges"
+Coming = PackedStringArray("{quand}, c’est la veillée des Neiges. C’est la nuit la plus longue, alors on la partage. Chacun en prend un morceau.", "On sort les bancs dans la neige, {quand}. Oui, dehors. Non, on n’est pas fous. On a de la soupe.")
+Hello = PackedStringArray("Le bonhomme a un meilleur chapeau que moi. Je l’ai mis là exprès, il fallait que ça se sache.", "Approche-toi du feu. Pas pour toi, pour moi : tu coupes le vent.", "Cette nuit-là, on laisse une bougie à la fenêtre. Pour ceux qui sont encore sur la route.", "Si tu ne sens plus tes pieds, danse. Si tu ne sens plus rien, mange.")
+Dishes = [ExtResource("feast_onion_roast"), ExtResource("feast_spiced_milk")]
+MerchantHello = "J’ai traversé la neige pour toi. Pour tout le monde, mais là, c’est toi qui es devant."
+Goods = {
+"frost_crystal": 1,
+"mana_crystal": 1,
+"road_feast": 3,
+"vigor_elixir": 1
+}
+Tunes = [ExtResource("lute_midnight"), ExtResource("lute_teller")]
+GameName = "La boule de neige"
+GameText = "Cinq boules de neige sur une cible. Les règles interdisent d’y mettre un caillou depuis l’année où quelqu’un y a mis un caillou."
+GameVerb = "LANCER"
+GameSpeed = 1.3
+GameAcross = 3
+GameDown = 2
+Prize = "moon_charm"
+Champion = "Corvin"
+Crowd = [ExtResource("c_ancien"), ExtResource("c_bucheron"), ExtResource("c_fileuse"), ExtResource("c_mineur"), ExtResource("c_mineur_roux"), ExtResource("c_mineuse"), ExtResource("c_mineuse_brune"), ExtResource("c_paysan"), ExtResource("c_paysanne")]

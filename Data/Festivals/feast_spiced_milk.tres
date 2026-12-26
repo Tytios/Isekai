@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "feast_spiced_milk"
+Name = "Lait chaud aux épices"
+Description = "Il réchauffe d’abord les mains, ensuite le reste."
+Price = 7
+Fatigue = 0.75

@@ -153,7 +153,7 @@ public partial class WorldController
         DenSideKind.Cache => "coffre gardé", DenSideKind.Wounded => "blessé", DenSideKind.Rest => "braises", DenSideKind.Crawl => "fissure",
         DeedKind.QuestDone => "Quête rendue", DeedKind.QuestDropped => "Quête abandonnée", DeedKind.RuinSearched => "Ruine fouillée", DeedKind.FirstVisit => "Première visite", DeedKind.WonBrawl => "Bagarre gagnée",
         DeedKind.Fell => "Tombé face à", DeedKind.HelpedParty => "Groupe soigné", DeedKind.SlewAlpha => "Alpha abattu", DeedKind.SlewVeteran => "Vétéran abattu", DeedKind.SlewBoss => "Grande bête abattue",
-        DeedKind.ClearedLair => "Lieu vidé", DeedKind.SpoilReturned => "Arme rendue", DeedKind.Escorted => "Escorte", DeedKind.RobbedWounded => "Blessé dépouillé", DeedKind.TendedWounded => "Blessé secouru",
+        DeedKind.ClearedLair => "Lieu vidé", DeedKind.SpoilReturned => "Arme rendue", DeedKind.Escorted => "Escorte", DeedKind.RobbedWounded => "Blessé dépouillé", DeedKind.TendedWounded => "Blessé secouru", DeedKind.WorkDone => "Bâti au village", DeedKind.FairWon => "Jeu gagné",
         _ => what.ToString(),
     };
 

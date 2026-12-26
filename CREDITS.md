@@ -181,6 +181,12 @@ Format de crédit pour Kevin MacLeod (CC BY 4.0) :
 | Fire Crackling | AntumDeluge | https://opengameart.org/content/fire-crackling | CC0 1.0 (page, 23/12/2026) | `Assets/Sfx/Field/hall_fire_1.ogg` | Facultatif |
 | Various Paper Sound Effects | Luckius | https://opengameart.org/content/various-paper-sound-effects | CC0 1.0 (page, 23/12/2026) | `Assets/Sfx/Field/paper_*.ogg` | Facultatif |
 | Pluie, vent de neige et tonnerre | Fabriqués pour le jeu (`Tools/blender/generer_sons_meteo.py`) | aucune | Création originale | `rain_loop`, `snow_wind_loop`, `thunder_1` et `thunder_2` dans `Assets/Sfx/Field/` | Sans objet |
+| Ambient Bird Sounds | isaiah658 | https://opengameart.org/content/ambient-bird-sounds | CC0 1.0 (page, 26/12/2026) | extraits découpés dans `Assets/Sfx/Nature/` | Facultatif |
+| Crickets Ambient Noise | Wolfgang_ | https://opengameart.org/content/crickets-ambient-noise-loopable | CC0 1.0 (page, 26/12/2026) | extraits découpés dans `Assets/Sfx/Nature/` | Facultatif |
+| Park Ambiences (rivière) | Thimras | https://opengameart.org/content/park-ambiences | CC0 1.0 (page, 26/12/2026) | extraits découpés dans `Assets/Sfx/Nature/` | Facultatif |
+| Loopable Dungeon Ambience | JaggedStone | https://opengameart.org/content/loopable-dungeon-ambience | CC0 1.0 (page, 26/12/2026) | extraits découpés dans `Assets/Sfx/Nature/` | Facultatif |
+| Blacksmith's Hammer | VishwaJai | https://opengameart.org/content/blacksmiths-hammer | CC0 1.0 (page, 26/12/2026) | extraits découpés dans `Assets/Sfx/Nature/` | Facultatif |
+| Feuillages, cigales, chouettes, gouttes et cloche | Fabriqués pour le jeu (`Tools/blender/generer_sons_nature.py`) | aucune | Création originale | `Assets/Sfx/Nature/` | Sans objet |
 
 ## Outils de développement (non distribués avec le jeu)
 

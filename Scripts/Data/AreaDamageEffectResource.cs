@@ -15,11 +15,11 @@ public partial class AreaDamageEffectResource : CardEffectResource
     [Export(PropertyHint.Range, "0,10")]
     public int AmountPerLevel { get; set; } = 1;
 
-    /// <summary>Autour du lanceur (tourbillon), autour de la cible (boule de feu) ou en arc (fauchage).</summary>
+    /// <summary>Autour du lanceur (tourbillon), autour de la cible (boule de feu), en arc (fauchage) ou en ligne (embrochage).</summary>
     [Export]
     public AreaShape Shape { get; set; }
 
-    /// <summary>Rayon, en cases (sans effet pour l'arc).</summary>
+    /// <summary>Rayon, en cases (sans effet pour l'arc ; longueur de la ligne).</summary>
     [Export(PropertyHint.Range, "1,5")]
     public int Radius { get; set; } = 1;
 

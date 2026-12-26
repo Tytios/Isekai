@@ -181,6 +181,12 @@ public partial class WorldController
             return;
         }
 
+        if (scene.StartsWith("works", StringComparison.Ordinal) || scene.StartsWith("feast", StringComparison.Ordinal))
+        {
+            await ShowVillageLife(scene);
+            return;
+        }
+
         if (scene == "stage")
         {
             // Une arme de fortune prête à être améliorée.

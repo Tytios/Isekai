@@ -189,6 +189,7 @@ public partial class OptionsPanel : VBoxContainer
         SettingsService settings = Game.Instance.Settings;
         AddVolume(box, "GÉNÉRAL", settings.MasterVolume, settings.SetMasterVolume, () => Game.Instance.Audio.PlayUi(UiSound.Select));
         AddVolume(box, "MUSIQUE", settings.MusicVolume, settings.SetMusicVolume, () => { });
+        AddVolume(box, "NATURE ET LIEUX", settings.AmbienceVolume, settings.SetAmbienceVolume, () => { });
         AddVolume(box, "BRUITAGES", settings.EffectsVolume, settings.SetEffectsVolume, () => Game.Instance.Audio.Play(Sfx.Hit));
         AddVolume(box, "INTERFACE", settings.InterfaceVolume, settings.SetInterfaceVolume, () => Game.Instance.Audio.PlayUi(UiSound.Select));
         return box;

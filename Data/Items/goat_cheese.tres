@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/goat_cheese.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "goat_cheese"
+Name = "Fromage de chèvre"
+Description = "Il sent plus fort qu’il ne mord. Rend 30 d’endurance."
+Icon = ExtResource("art")
+Weight = 0.5
+Price = 11
+RestoreStamina = 30

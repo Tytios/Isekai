@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="VillageWorkResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillageWorkResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/square_open.tscn" id="open"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/square_building.tscn" id="building"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/square_done.tscn" id="done"]
+
+[resource]
+script = ExtResource("script")
+Id = "square"
+Name = "La place fleurie"
+Copper = 150
+Materials = {
+"wood_log": 4
+}
+Days = 1
+Standing = 1
+DailyStamina = 20
+Pitch = "Des bancs. Des fleurs. Rien d’utile, c’est tout l’intérêt. Un village où l’on peut s’asseoir, c’est un village où l’on reste. J’ai lu ça quelque part. Je crois que c’est moi qui l’ai écrit."
+Before = "Quatre piquets et une ficelle, au bord de la place. Quelqu’un a écrit « BANCS » sur une planchette. Quelqu’un d’autre a ajouté « un jour »."
+During = "On scelle les pieds des bancs. Trois personnes travaillent, neuf donnent leur avis."
+Thanks = "Je me suis assis sur le banc hier soir. Je n’avais rien à y faire. C’était merveilleux."
+DailyText = "Tu t’assieds. Personne ne te demande rien. Les fleurs non plus."
+DailyDone = "Tu as déjà pris ta part de repos ici aujourd’hui. Le banc est à Solveig, maintenant."
+OpenScene = ExtResource("open")
+BuildingScene = ExtResource("building")
+DoneScene = ExtResource("done")

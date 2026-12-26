@@ -25,10 +25,11 @@ decor.PALETTE.update({
     "fromage": ((.80, .56, .16), .8), "verre_vert": ((.10, .42, .24), .55), "verre_rouge": ((.55, .035, .045), .55), "verre_bleu": ((.07, .22, .62), .55), "liege": ((.44, .28, .15), 1.0),
     "etiquette": ((.68, .58, .42), 1.0), "lune": ((.70, .78, .92), .35), "ombre_i": ((.050, .040, .095), .95), "ombre_claire": ((.105, .085, .19), .95), "coeur": ((.60, .23, .055), .8), "coeur_clair": ((.80, .42, .13), .8),
     "laiton_i": ((.55, .34, .10), .45), "flamme_i": ((1.0, .55, .16), 1.0), "ruban": ((.30, .040, .045), .9),
-    "sable_i": ((.50, .32, .14), 1.0), "sable_clair": ((.72, .52, .28), 1.0), "hexagone": ((.62, .07, .10), 1.0),
+    "sable_i": ((.50, .32, .14), 1.0), "sable_clair": ((.72, .52, .28), 1.0), "hexagone": ((.62, .07, .10), 1.0), "hexagone_garde": ((.05, .42, .62), 1.0), "trace": ((.35, .62, 1.0), 1.0),
 })
 decor.EMISSIVE["flamme_i"] = 4.0
-decor.EMISSIVE["hexagone"] = 1.1
+decor.EMISSIVE["hexagone"] = decor.EMISSIVE["hexagone_garde"] = 1.1
+decor.EMISSIVE["trace"] = 1.6
 
 
 def tally():
@@ -281,6 +282,17 @@ def weapon(build):
     return make
 
 
+def stout(build):
+    """Une arme d'hast, épaissie : à la taille d'une icône, sa hampe serait un fil."""
+    def make():
+        obj = weapon(build)()
+        for vertex in obj.data.vertices:
+            vertex.co.x *= 2.0
+            vertex.co.y *= 2.0
+        return obj
+    return make
+
+
 def mending_kit():
     """Un rouleau de cuir ouvert : pierre à affûter, petit marteau, bobine de fil poissé."""
     b = Builder()
@@ -326,6 +338,88 @@ def sand():
         r = (.050 - .022 * t) * rng.uniform(.35, 1.25)
         m.gem((x, rng.uniform(-.35, .35), z), r, r, r * rng.uniform(.8, 1.3), "paille" if k % 4 else "bois_clair", sides=4)
     return m.finish("sand")
+
+
+# Les cartes de la lance : l'arme elle-même, posée dans une petite scène.
+
+STOUT = (2.3, 2.3, 1)  # en vraies proportions, une lance n'est qu'un trait sur l'image
+
+
+def staged(name, *parts, trail=None):
+    """Réunit des armes déjà modelées, chacune avec sa place : (modèle, position, angles, échelle)."""
+    from mathutils import Matrix
+    made = []
+    for build, spot, angles, scale in parts:
+        obj = build().finish(name)
+        chisel(obj, bevel=.005, longest=.6, reach=.12, floor=.5, ground=False)
+        obj.data.transform(Matrix.LocRotScale(Vector(spot), Euler([math.radians(a) for a in angles]), Vector(scale if isinstance(scale, tuple) else (scale,) * 3)))
+        made.append(obj)
+    if trail:
+        b = Builder()
+        trail(b)
+        made.append(b.finish(name))
+    for obj in made:
+        if obj.name not in bpy.context.scene.collection.objects:
+            bpy.context.scene.collection.objects.link(obj)
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = made[0]
+    bpy.ops.object.join()
+    return made[0]
+
+
+def streaks(lines, r=.012):
+    """Traits de vitesse, effilés aux deux bouts."""
+    def draw_them(b):
+        for a, c in lines:
+            rod(b, Vector(a), Vector(c), r, "trace", sides=4)
+    return draw_them
+
+
+def card_thrust():
+    return staged("lance_thrust", (armes.spear, (0, 0, 0), (0, 0, 0), STOUT),
+                  trail=streaks([((-.20, .1, -.2), (-.20, .1, .95)), ((.20, .1, -.5), (.20, .1, .75)), ((-.36, .1, -.7), (-.36, .1, .10)), ((.36, .1, -.95), (.36, .1, -.10))]))
+
+
+def card_shaft():
+    rng = random.Random(4)
+    burst = [((math.cos(a) * .22, -.1, -1.32 + math.sin(a) * .22), (math.cos(a) * r, -.1, -1.32 + math.sin(a) * r)) for a, r in ((math.tau * i / 11 + rng.uniform(-.1, .1), rng.uniform(.36, .60)) for i in range(11))]
+    return staged("lance_shaft", (armes.spear, (0, 0, 0), (0, 0, 0), STOUT), trail=streaks(burst, .016))
+
+
+def card_skewer():
+    return staged("lance_skewer", (armes.spear, (0, 0, 0), (0, 0, 0), STOUT), (armes.round_shield, (0, 0, .16), (-62, 0, 0), .95), (armes.dented_shield, (0, 0, .92), (-62, 0, 0), .80))
+
+
+def card_brace():
+    def stones(m):
+        rng = random.Random(9)
+        for i in range(46):
+            x = rng.uniform(-1.30, 1.30)
+            near = max(0, 1 - abs(x + .95) / .55)
+            size = rng.uniform(.09, .20)
+            m.gem((x, rng.uniform(-.45, .35), -1.55 + near * rng.uniform(0, .30)), size * 1.3, size, size * rng.uniform(.6, .9), "acier_sombre" if i % 4 else "bois", sides=7)
+
+    def earth():
+        m = Mesh()
+        stones(m)
+        return m
+    return staged("lance_brace", (armes.spear, (.02, 0, -.45), (0, 42, 0), (2.4, 2.4, 1.1)), (earth, (0, 0, 0), (0, 0, 0), 1))
+
+
+def card_ring():
+    def ring(b):
+        for r, start, sweep in ((1.34, 20, 120), (1.34, 200, 120), (1.12, 34, 84), (1.12, 214, 84)):
+            points = [Vector((math.cos(math.radians(start + sweep * i / 14)) * r, .1, math.sin(math.radians(start + sweep * i / 14)) * r)) for i in range(15)]
+            for a, c in zip(points, points[1:]):
+                rod(b, a, c, .018, "trace", sides=4)
+    return staged("lance_ring", (armes.spear, (0, 0, -.10), (0, 0, 0), (2.2, 2.2, .92)), trail=ring)
+
+
+def card_prepared():
+    def sight(b):
+        for i in range(5):
+            rod(b, (0, 0, 1.62 + i * .22), (0, 0, 1.72 + i * .22), .014, "trace", sides=4)
+    return staged("lance_prepared", (armes.spear, (0, 0, 0), (0, 0, 0), STOUT), trail=sight)
 
 
 # Les pièces rares (§7.19) : chacune se reconnaît à sa silhouette.
@@ -505,7 +599,56 @@ def chase_breeches():
     return b.finish("chase_breeches")
 
 
+def goat_cheese():
+    b = Builder()
+    box(b, -1.15, -.80, -.14, 1.15, .80, 0, "bois_i")
+    # Une petite tomme entamée, sa part posée devant.
+    ring = [Vector((math.cos(a) * .72 - .15, math.sin(a) * .60 + .14, 0)) for a in (.15 + k / 12 * (math.tau - 1.0) for k in range(13))]
+    prism(b, ring + [Vector((-.15, .14, 0))], Vector((0, 0, .58)), "craie")
+    prism(b, [Vector((p.x * .97, p.y * .97, .58)) for p in ring] + [Vector((-.15, .14, .58))], Vector((0, 0, .03)), "mie")
+    prism(b, [Vector((.30, -.62, 0)), Vector((1.0, -.42, 0)), Vector((.92, -.02, 0))], Vector((0, 0, .54)), "fromage")
+    for x, y in ((-.75, -.55), (-.55, -.62), (-.35, -.58)):
+        rod(b, (x, y, .02), (x + .16, y + .12, .10), .045, "herbe_i", r1=.01, sides=5)
+    return b.finish("goat_cheese")
+
+
+def honey_jar():
+    b = Builder()
+    for (z0, r0), (z1, r1) in zip([(0, .52), (.18, .66), (.86, .62)], [(.18, .66), (.86, .62), (1.05, .46)]):
+        cylinder(b, 0, 0, z0, z1, r0, "coeur_clair", segments=10, top_radius=r1)
+    cylinder(b, 0, 0, 1.05, 1.22, .48, "coeur", segments=10)
+    cylinder(b, 0, 0, 1.20, 1.34, .58, "page", segments=12, top_radius=.52)
+    cylinder(b, 0, 0, 1.10, 1.21, .70, "page", segments=12, top_radius=.56)
+    cylinder(b, 0, 0, 1.19, 1.25, .545, "ruban", segments=12)
+    box(b, -.32, -.70, .34, .32, -.58, .72, "etiquette")
+    # La cuillère à miel, posée contre.
+    rod(b, (.62, -.62, .10), (1.02, -.30, 1.25), .045, "bois_i", sides=6)
+    for k in range(4):
+        t = k * .075
+        cylinder(b, .62 + t * .35, -.62 + t * .28, .02 + k * .085, .075 + k * .085, .15 - abs(k - 1.5) * .02, "bois_i", segments=8)
+    return b.finish("honey_jar")
+
+
+def apple_basket():
+    b = Builder()
+    for (z0, r0), (z1, r1) in zip([(0, .62), (.24, .72), (.48, .82)], [(.24, .74), (.48, .84), (.70, .92)]):
+        cylinder(b, 0, 0, z0, z1, r0, "bois_i", segments=14, top_radius=r1)
+        cylinder(b, 0, 0, z1 - .04, z1 + .02, r1 + .035, "liege", segments=14)
+    arc = [Vector((math.cos(a) * .90, 0, .66 + math.sin(a) * .92)) for a in (k / 10 * math.pi for k in range(11))]
+    for p, q in zip(arc, arc[1:]):
+        rod(b, p, q, .055, "liege", sides=6)
+    for k, (x, y, z) in enumerate(((-.42, -.40, .80), (.05, -.50, .82), (.48, -.32, .80), (-.55, .10, .80), (.55, .16, .80), (-.12, -.06, 1.02), (.32, .06, 1.0), (-.2, .45, .82), (.25, .48, .82))):
+        mat = "herbe_i" if k % 3 == 1 else "verre_rouge"
+        cylinder(b, x, y, z - .20, z, .15, mat, segments=9, top_radius=.25)
+        cylinder(b, x, y, z, z + .19, .25, mat, segments=9, top_radius=.11)
+        rod(b, (x, y, z + .15), (x + .03, y, z + .30), .018, "cuir_i", sides=5)
+    return b.finish("apple_basket")
+
+
 ITEMS = {
+    "goat_cheese": (goat_cheese, (-32, 0, 16), 2.9),
+    "honey_jar": (honey_jar, (-14, 0, 14), 2.9),
+    "apple_basket": (apple_basket, (-22, 0, 12), 3.1),
     "messenger_boots": (messenger_boots, (-12, 0, 16), 3.0),
     "twin_belt": (twin_belt, (-30, 0, 10), 3.0),
     "watcher_vest": (watcher_vest, (-4, 0, 16), 3.0),
@@ -530,6 +673,10 @@ ITEMS = {
     "rusty_dagger": (weapon(armes.rusty_dagger), (0, -34, 0), .95),
     "notched_axe": (weapon(armes.notched_axe), (0, -32, 0), 1.6),
     "dented_shield": (weapon(armes.dented_shield), (6, 0, 26), 1.2),
+    "guard_spear": (stout(armes.spear), (0, -40, 0), 2.35),
+    "hardened_stake": (stout(armes.hardened_stake), (0, -40, 0), 2.2),
+    "flint_spear": (stout(armes.flint_spear), (0, -40, 0), 2.25),
+    "boar_spear": (stout(armes.boar_spear), (0, -40, 0), 2.35),
     "mending_kit": (mending_kit, (-8, 0, 14), 2.9),
     "mill_tally": (tally, (-6, 8, 24), 3.6),
     "miner_helmets": (helmets, (-14, 0, 16), 3.7),
@@ -549,17 +696,19 @@ ITEMS = {
 
 
 # Ce qu'on ramasse au combat : ces images-là vont sur des cartes, plus hautes que larges et cerclées de l'hexagone.
-CARDS = {"find_branch": (branch, (0, -38, 0), 3.9), "find_sand": (sand, (0, 0, 0), 4.0)}
+CARDS = {"find_branch": (branch, (0, -38, 0), 3.9), "find_sand": (sand, (0, 0, 0), 4.0),
+         "lance_thrust": (card_thrust, (0, -32, 0), 3.5), "lance_shaft": (card_shaft, (0, 146, 0), 3.7), "lance_skewer": (card_skewer, (0, -30, 0), 3.7),
+         "lance_brace": (card_brace, (0, 0, 0), 4.0), "lance_ring": (card_ring, (0, -58, 0), 4.0), "lance_prepared": (card_prepared, (0, -36, 0), 4.2)}
 CARD_ART = os.path.join(OUT, "..", "..", "CardArt")
 
 
-def hexagon(scene, size):
-    """L'hexagone rougeoyant des cartes d'attaque, derrière l'objet."""
+def hexagon(scene, size, ink="hexagone"):
+    """L'hexagone des cartes, derrière l'objet : rougeoyant pour une attaque, bleu pour une garde."""
     r = size * .30
     corners = [Vector((r * math.sin(k * math.pi / 3), 1.2, r * 1.17 * math.cos(k * math.pi / 3))) for k in range(6)]
     b = Builder()
     for a, c in zip(corners, corners[1:] + corners[:1]):
-        rod(b, a, c, size * .0045, "hexagone", sides=5)
+        rod(b, a, c, size * .0045, ink, sides=5)
     b.finish("hexagon")
 
 
@@ -598,7 +747,7 @@ def draw(name):
     obj.matrix_world = turn @ obj.matrix_world.copy() @ __import__("mathutils").Matrix.Translation(-center)
     backdrop(scene)
     if name in CARDS:
-        hexagon(scene, size)
+        hexagon(scene, size, "hexagone_garde" if name == "lance_brace" else "hexagone")
     for lamp_name, power, angle, tint in (("Soleil", 4.2, (50, 0, -36), (1, .93, .84)), ("Contre", 5.0, (118, 0, 150), (.35, .62, 1)), ("Face", 1.1, (78, 0, 20), (.7, .8, 1))):
         lamp = bpy.data.lights.new(lamp_name, "SUN")
         lamp.energy, lamp.color, lamp.angle = power, tint, .08

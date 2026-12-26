@@ -391,10 +391,13 @@ public sealed partial class CombatSession
     }
 
     /// <summary>
-    /// Suit un chemin déjà payé. Le feu mord à chaque case qui brûle : on peut tomber en route.
+    /// Suit un chemin déjà payé. Le feu mord à chaque case qui brûle : on peut tomber en route. Une lance en arrêt
+    /// coupe la marche au premier pas qui s'en approche.
     /// </summary>
     private void WalkThrough(Combatant combatant, List<HexCoord> path, int cost)
     {
+        (int stop, Combatant? spear) = MeetBrace(combatant, path);
+        path = spear is null ? path : path.GetRange(0, stop + 1);
         int bite = FireDamage(combatant);
         int burns = 0;
         for (int i = 0; i < path.Count; i++)
@@ -403,6 +406,7 @@ public sealed partial class CombatSession
             if (burns * bite >= combatant.Hp)
             {
                 path = path.GetRange(0, i + 1);
+                spear = null;
                 break;
             }
         }
@@ -415,7 +419,42 @@ public sealed partial class CombatSession
         {
             Harm(combatant, TerrainHarm.Fire, bite);
         }
+
+        if (spear?.Brace is { } brace && combatant.IsActive && !IsOver)
+        {
+            spear.Brace = null;
+            Events.Publish(new BraceStruckEvent(spear, combatant, brace.Card));
+            // Le coup de grâce éventuel revient à la carte qui a mis la lance en arrêt.
+            (CardUse? before, _activeUse) = (_activeUse, brace.Use);
+            DealDamage(spear, combatant, brace.Amount, card: brace.Card);
+            _activeUse = before;
+        }
     }
+
+    /// <summary>Premier pas de ce chemin qui s'approche d'une lance ennemie en arrêt, et qui la tient.</summary>
+    private (int Step, Combatant? Spear) MeetBrace(Combatant walker, List<HexCoord> path)
+    {
+        List<Combatant> spears = EnemiesOf(walker).Where(e => e.Brace is not null).OrderBy(e => e.Id).ToList();
+        HexCoord last = walker.Position;
+        for (int i = 0; spears.Count > 0 && i < path.Count; i++)
+        {
+            if (spears.FirstOrDefault(s => WalksInto(s, last, path[i])) is { } spear)
+            {
+                return (i, spear);
+            }
+
+            last = path[i];
+        }
+
+        return (path.Count, null);
+    }
+
+    private bool WalksInto(Combatant spear, HexCoord from, HexCoord to)
+        => to.DistanceTo(spear.Position) is var left && left <= Brace.Reach && left < from.DistanceTo(spear.Position) && HexPathfinder.HasLineOfSight(Arena, spear.Position, to);
+
+    /// <summary>Ce que coûterait d'aller sur cette case, lances en arrêt comprises (l'IA y regarde à deux fois).</summary>
+    public int BraceToll(Combatant walker, HexCoord cell)
+        => EnemiesOf(walker).Where(e => e.Brace is not null && WalksInto(e, walker.Position, cell)).Sum(e => PreviewDamage(e, walker, e.Brace!.Amount, e.Brace.Card));
 
     /// <summary>Joue une carte de la main sur <paramref name="target"/> (ignoré pour une carte sans cible).</summary>
     public bool TryPlayCard(Combatant combatant, CardInstance card, Combatant? target) => Act(StepOf(combatant, card, target), () => PlayCard(combatant, card, target));
@@ -890,6 +929,13 @@ public sealed partial class CombatSession
         Events.Publish(new StrikePreparedEvent(source, target, card));
     }
 
+    /// <summary>Met la lance en arrêt jusqu'au prochain tour du porteur ; la nouvelle garde remplace l'ancienne.</summary>
+    public void RaiseBrace(Combatant source, int amount, CardDefinition card)
+    {
+        source.Brace = new Brace(amount, card, _activeUse);
+        Events.Publish(new BraceRaisedEvent(source, card));
+    }
+
     public void AddStatusCard(Combatant target, CardDefinition statusCard, PileDestination destination)
     {
         if (target.StatusWards > 0)
@@ -966,6 +1012,7 @@ public sealed partial class CombatSession
         }
 
         combatant.Block = Round <= 1 ? combatant.Perks.Guard : 0;
+        combatant.Brace = null;
         combatant.FreeSteps = combatant.Perks.FreeSteps;
         combatant.MovesThisTurn = 0;
         combatant.TurnSteps = 0;
@@ -1059,6 +1106,7 @@ public sealed partial class CombatSession
         }
 
         combatant.Prepared = null;
+        combatant.Brace = null;
         combatant.IsFleeing = false;
         Events.Publish(new CombatantDiedEvent(combatant));
         TrackGoal(combatant);

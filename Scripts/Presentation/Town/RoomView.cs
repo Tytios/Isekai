@@ -239,7 +239,7 @@ public abstract partial class RoomView : Node3D
         }
 
         stream.Loop = true;
-        var player = new AudioStreamPlayer { Stream = stream, VolumeDb = volumeDb, Bus = AudioService.EffectsBus };
+        var player = new AudioStreamPlayer { Stream = stream, VolumeDb = volumeDb, Bus = AudioService.AmbienceBus };
         AddChild(player);
         return player;
     }

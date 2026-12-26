@@ -46,6 +46,8 @@ public partial class WorldController
         _weatherView.Show(sky, Camera, outside, InDen, delta);
         _atmosphere.SetWeather(outside ? sky : default, _weatherView.Flash);
         float snow = _weatherOverride is { } fixedSky ? (fixedSky.Kind == WeatherKind.Snow ? 1f : 0f) : WeatherClock.SnowOnGround(Seed, PlaySeconds);
+        // La veillée des Neiges sans neige, personne ne la comprendrait.
+        snow = FeastToday is { Season: Season.Winter } ? Mathf.Max(snow, 0.8f) : snow;
         float wet = sky.Kind is WeatherKind.Rain or WeatherKind.Storm ? sky.Strength : 0f;
         Grid.SetSeason(sky.Season, snow, wet);
         _arenaGrid?.SetSeason(InDen ? Season.Spring : sky.Season, InDen ? 0f : snow, InDen ? 0f : wet);

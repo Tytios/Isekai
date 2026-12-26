@@ -1947,6 +1947,24 @@ public partial class CombatController : Node
             return Wait(0.5);
         });
 
+        On<BraceRaisedEvent>(e =>
+        {
+            _views[e.Source].ShowFloatingText("LANCE EN ARRÊT", BlockColor);
+            return Wait(0.3);
+        });
+
+        // Il a marché sur la pointe : le porteur ne fait que tenir bon, d'où un geste bref et un choc lourd.
+        On<BraceStruckEvent>(e =>
+        {
+            UnitView view = _views[e.Source];
+            view.FaceTowards(_views[e.Target].GlobalPosition);
+            _views[e.Target].ShowFloatingText("ARRÊTÉ NET", StatusColor);
+            _nextHitHeavy = true;
+            _strike = StrikeOf(e.Card);
+            PlayStrike(e.Card, view, 2f, 0.9f);
+            return view.PlayAction(AnimationOf(e.Card, delayed: true), 0.35f);
+        });
+
         On<PreparedStrikeResolvedEvent>(e =>
         {
             UnitView view = _views[e.Source];

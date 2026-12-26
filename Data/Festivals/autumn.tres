@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="FestivalResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FestivalResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/feast_autumn.tscn" id="scene"]
+[ext_resource type="Resource" path="res://Data/Villagers/feast_merchant.tres" id="merchant"]
+[ext_resource type="Resource" path="res://Data/Villagers/feast_musician.tres" id="musician"]
+[ext_resource type="Resource" path="res://Data/Festivals/feast_squash_soup.tres" id="feast_squash_soup"]
+[ext_resource type="Resource" path="res://Data/Festivals/feast_harvest_loaf.tres" id="feast_harvest_loaf"]
+[ext_resource type="AudioStream" path="res://Assets/Music/lute_teller.ogg" id="lute_teller"]
+[ext_resource type="AudioStream" path="res://Assets/Music/tavern.ogg" id="tavern"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/ancien.tres" id="c_ancien"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/bucheron.tres" id="c_bucheron"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/fileuse.tres" id="c_fileuse"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineur.tres" id="c_mineur"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineur_roux.tres" id="c_mineur_roux"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineuse.tres" id="c_mineuse"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineuse_brune.tres" id="c_mineuse_brune"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysan.tres" id="c_paysan"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysanne.tres" id="c_paysanne"]
+
+[resource]
+script = ExtResource("script")
+Scene = ExtResource("scene")
+Merchant = ExtResource("merchant")
+Musician = ExtResource("musician")
+Season = 2
+Name = "La fête des Gerbes"
+Coming = PackedStringArray("{quand}, c’est la fête des Gerbes. Les greniers sont pleins, alors on fait semblant de ne pas avoir peur de l’hiver. On fait ça très bien.", "Cache tes courges, c’est les Gerbes {quand}. Tout ce qui est rond finit en soupe.")
+Hello = PackedStringArray("La plus grosse courge est à Odric. Il lui parle. Ne lui dis pas que je te l’ai dit.", "On a rentré la dernière gerbe ce matin. Celle-là, on ne la bat pas. On danse autour.", "Bonne année pour les pommes. Mauvaise année pour les échelles.", "Mange. Ça compte comme du travail, aujourd’hui.")
+Dishes = [ExtResource("feast_squash_soup"), ExtResource("feast_harvest_loaf")]
+MerchantHello = "Les Gerbes ! Tout le monde a de quoi payer, pour une fois. Je suis d’une humeur délicieuse."
+Goods = {
+"heartwood": 2,
+"leather": 3,
+"strong_potion": 1,
+"rare_recipe": 1
+}
+Tunes = [ExtResource("lute_teller"), ExtResource("tavern")]
+GameName = "Le lancer de navets"
+GameText = "Cinq navets, une cible. Les navets sont vieux, la cible aussi. On ne vise pas Firmin, même s’il passe devant."
+GameVerb = "LANCER"
+GameSpeed = 1.15
+GameAcross = 2
+GameDown = 3
+Prize = "wooden_charm"
+Champion = "Marthe"
+Crowd = [ExtResource("c_ancien"), ExtResource("c_bucheron"), ExtResource("c_fileuse"), ExtResource("c_mineur"), ExtResource("c_mineur_roux"), ExtResource("c_mineuse"), ExtResource("c_mineuse_brune"), ExtResource("c_paysan"), ExtResource("c_paysanne")]

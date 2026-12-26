@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Cards/lance_thrust_a.tres" id="v0"]
+[ext_resource type="Resource" path="res://Data/Cards/lance_thrust_b.tres" id="v1"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/lance_thrust.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("e0")
+Amount = 5
+
+[resource]
+script = ExtResource("card")
+Illustration = ExtResource("art")
+Id = "lance_thrust"
+Name = "Coup de pointe"
+Description = "Le bras, la hampe, puis le fer.\n{dmg} dégâts à 2 cases exactement : de trop près, la pointe est déjà passée."
+Kind = 0
+Family = "lance"
+Targeting = 0
+Cost = 4
+MinRange = 2
+MaxRange = 2
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+Effects = [SubResource("s0")]
+CritBonus = 0
+AnimationName = "Melee_2H_Attack_Stab"
+DelayedAnimationName = ""
+Strike = 0
+EvolutionLevel = 3
+Evolutions = [ExtResource("v0"), ExtResource("v1")]

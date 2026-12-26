@@ -46,26 +46,90 @@ public partial class HamletView : Node3D
             AddChild(VillagePaving.Build(Plan, seed: 7));
         }
 
+        Survey();
+        Walker.SetUp(this, Navigator, TownLayout.Interactions(this, GetNode("Buildings")));
+        AddChild(Walker);
+        FadeNearCamera();
+    }
+
+    /// <summary>Relève les obstacles, et les murs où la caméra n'entre pas.</summary>
+    private void Survey()
+    {
         var corner = new Vec2(Plan.Edge + 2f);
         Navigator = new TownNavigator(-corner, corner, TownLayout.Obstacles(this, GetNode("Lamps")), agentRadius: 0.45f, cellSize: Plan.WalkCell);
-
-        foreach (Node3D node in GetNode("Buildings").GetChildren().OfType<Node3D>())
+        _buildings.Clear();
+        foreach (Node3D node in GetNode("Buildings").GetChildren().Concat(_pieces.Values.SelectMany(p => p.GetChildren())).OfType<Node3D>())
         {
             if (node.IsInGroup("obstacle") && TownLayout.Bounds(this, node) is { Size.Y: > 4f } tall)
             {
                 _buildings.Add(tall.Grow(0.4f));
             }
         }
-
-        Walker.SetUp(this, Navigator, TownLayout.Interactions(this, GetNode("Buildings")));
-        AddChild(Walker);
-        FadeNearCamera();
     }
 
-    /// <summary>Un mur ou un arbre collé à la caméra se dissout : on ne regarde jamais l'intérieur d'un modèle.</summary>
-    private void FadeNearCamera()
+    // ───────────────────────────── Décors qui changent ─────────────────────────────
+
+    /// <summary>Chantiers et décors de fête, par emplacement.</summary>
+    private readonly Dictionary<string, Node3D> _pieces = new();
+
+    /// <summary>Le décor posé à cet emplacement (<c>null</c> : rien).</summary>
+    public Node3D? PieceAt(string key) => _pieces.GetValueOrDefault(key);
+
+    /// <summary>
+    /// Pose un décor à la place de celui qui s'y trouvait (<c>null</c> : l'enlève). Il s'exprime dans le repère du village,
+    /// et apporte ses obstacles, ses lieux, ses interactions et ses lampes.
+    /// </summary>
+    /// <param name="key">Emplacement.</param>
+    /// <param name="scene">Décor.</param>
+    /// <param name="atmosphere"><c>null</c> : le monde se construit encore, <see cref="SetUpLamps"/> l'allumera avec le reste.</param>
+    public void SetPiece(string key, PackedScene? scene, Atmosphere? atmosphere)
     {
-        foreach (MeshInstance3D mesh in FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+        if (_pieces.Remove(key, out Node3D? old))
+        {
+            RemoveChild(old);
+            old.QueueFree();
+        }
+
+        if (scene?.Instantiate<Node3D>() is { } piece)
+        {
+            piece.Name = "Piece_" + key;
+            AddChild(piece);
+            _pieces[key] = piece;
+            FadeNearCamera(piece);
+            if (atmosphere is not null)
+            {
+                Light(piece, atmosphere, _pieces.Count * 5);
+                atmosphere.AdoptWindows(piece);
+            }
+        }
+
+        Survey();
+        Walker.Refresh(Navigator, _pieces.Values.Where(p => p.HasNode("Interactions")).SelectMany(p => TownLayout.Interactions(p, p)));
+    }
+
+    /// <summary>Le marqueur d'un lieu : ceux du village, puis ceux des décors du moment.</summary>
+    private Node3D? Marker(string place) => GetNode("Places").GetNodeOrNull<Node3D>(place)
+        ?? _pieces.Values.Select(p => p.GetNodeOrNull<Node3D>("Places/" + place)).FirstOrDefault(m => m is not null);
+
+    /// <summary>Le lieu exact d'un habitant : à une fête, chacun a sa place.</summary>
+    private string SpotName(string place, int index)
+    {
+        if (place != FestivalClock.Place)
+        {
+            return place;
+        }
+
+        int seats = FeastSeats;
+        return seats == 0 ? "square" : $"feast_{index % seats}";
+    }
+
+    /// <summary>Places prévues par le décor de fête (0 : pas de fête).</summary>
+    public int FeastSeats => _pieces.Values.Select(p => p.GetNodeOrNull("Places")).Where(p => p is not null).Sum(p => p!.GetChildren().Count(c => c.HasMeta("seat")));
+
+    /// <summary>Un mur ou un arbre collé à la caméra se dissout : on ne regarde jamais l'intérieur d'un modèle.</summary>
+    private void FadeNearCamera(Node? root = null)
+    {
+        foreach (MeshInstance3D mesh in (root ?? this).FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
         {
             for (int i = 0; i < (mesh.Mesh?.GetSurfaceCount() ?? 0); i++)
             {
@@ -85,15 +149,23 @@ public partial class HamletView : Node3D
     /// </summary>
     public void SetUpLamps(Atmosphere atmosphere)
     {
-        int seed = 0;
-        foreach (Node3D marker in GetNode("Lamps").GetChildren().OfType<Node3D>())
+        Light(this, atmosphere, 0);
+        atmosphere.AdoptWindows(GetNode("Buildings"));
+        foreach (Node3D piece in _pieces.Values)
+        {
+            Light(piece, atmosphere, 40);
+            atmosphere.AdoptWindows(piece);
+        }
+    }
+
+    private static void Light(Node3D place, Atmosphere atmosphere, int seed)
+    {
+        foreach (Node3D marker in place.GetNodeOrNull("Lamps")?.GetChildren().OfType<Node3D>() ?? Enumerable.Empty<Node3D>())
         {
             LampView lamp = LampView.Create(Enum.Parse<LampKind>(marker.GetMeta("kind").AsString()), seed++);
             marker.AddChild(lamp);
             atmosphere.AddLamp(lamp);
         }
-
-        atmosphere.AdoptWindows(GetNode("Buildings"));
     }
 
     /// <summary>Le point du monde est-il dans le hameau ? (une marge évite d'entrer et de sortir sans cesse)</summary>
@@ -108,6 +180,9 @@ public partial class HamletView : Node3D
 
     /// <summary>Le porche, vu de l'extérieur (position dans le monde).</summary>
     public Vector3 GatePosition => ToGlobal(new Vector3(0f, 0f, Plan.Edge + 1f));
+
+    /// <summary>Le beffroi, d'où sonne la cloche (<c>null</c> : ce lieu n'en a pas).</summary>
+    public Vector3? BelfryPosition => GetNodeOrNull<Node3D>("Buildings/Belfry")?.GlobalPosition;
 
     /// <summary>Un bâtiment occupe-t-il ce point, à cette hauteur ? (bras de la caméra)</summary>
     public bool InsideBuilding(Vector3 world)
@@ -124,8 +199,8 @@ public partial class HamletView : Node3D
     /// <summary>Position (dans le monde) d'un lieu des habitants ; « home » : la porte de la maison n°.</summary>
     public Vector3 PlacePosition(string place, int homeIndex)
     {
-        string name = place == "home" ? $"home_{(homeIndex % 3) + 1}" : place;
-        Node3D? marker = GetNode("Places").GetNodeOrNull<Node3D>(name) ?? GetNode("Places").GetNodeOrNull<Node3D>("square");
+        string name = place == "home" ? $"home_{(homeIndex % 3) + 1}" : SpotName(place, homeIndex);
+        Node3D? marker = Marker(name) ?? Marker("square");
         return ToGlobal(marker!.Position);
     }
 
@@ -133,8 +208,10 @@ public partial class HamletView : Node3D
     /// Direction (dans le monde) où regarder en ce lieu, si le marqueur la fixe (métadonnée <c>yaw</c>, en degrés ;
     /// 0 : vers la route). Un tel lieu est un poste précis, tenu par une seule personne.
     /// </summary>
-    public Vector3? FacingAt(string place)
-        => GetNode("Places").GetNodeOrNull<Node3D>(place) is { } marker && marker.HasMeta("yaw")
+    /// <param name="place">Lieu.</param>
+    /// <param name="index">Rang de l'habitant (sa place à une fête).</param>
+    public Vector3? FacingAt(string place, int index = 0)
+        => Marker(SpotName(place, index)) is { } marker && marker.HasMeta("yaw")
             ? GlobalBasis * Vector3.Back.Rotated(Vector3.Up, Mathf.DegToRad(marker.GetMeta("yaw").AsSingle()))
             : null;
 

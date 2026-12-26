@@ -19,6 +19,16 @@ tour. Mais avant, il doit se changer. **[A]**
 
 L'entité, elle, n'a jamais dit pourquoi elle l'avait choisi. **[P]**
 
+### Ce que l'auteur a tranché le 26/12/2026 **[A]**
+
+- **Aucune histoire de brume.** C'est l'élément principal d'Enshrouded, dont seul le *style* d'introduction plaisait. La brume
+  n'est ni une menace, ni un oubli, ni un mystère : un temps qu'il fait, rien de plus.
+- **Les cartes de combat n'existent que pour le joueur.** Personne dans le monde n'en a conscience ni n'en parle.
+- **La mort a un coût caché.** « Je n'ai pas demandé le prix. » Lequel : à trouver.
+- **On ne sait pas si l'entité est bonne ou mauvaise**, et rien ne doit pencher d'un côté.
+- **La première vie compte peu** : le prix ne repose pas sur elle.
+- La trame principale reste à écrire par l'auteur.
+
 ## 2. La première vie
 
 - Le héros vient de notre monde et il y est mort. **[A]**
@@ -36,8 +46,8 @@ Nom provisoire : **le Témoin**. **[P]**
 - Elle n'a pas de visage : une présence faite d'éclats de lumière bleue, à six côtés. **[P]**
 - **Ce n'est ni un dieu, ni un ange, ni un démon.** Personne ne la prie, elle n'a ni temple ni symbole sacré. (Règle du
   projet : aucun signe religieux réel.)
-- **C'est elle qui écrit le parchemin bleu.** Les fenêtres du jeu, les cartes, les niveaux, les avis de récompense :
-  tout ce qui luit est sa main. Elle regarde, elle note, elle récompense. L'interface fait donc partie de l'histoire, et
+- **C'est elle qui écrit le parchemin bleu.** Les fenêtres du jeu, les niveaux, les avis de récompense : tout ce qui luit est sa
+  main. (Les cartes n'en font pas partie : elles sont pour le joueur seul. **[A]**) Elle regarde, elle note, elle récompense. L'interface fait donc partie de l'histoire, et
   personne d'autre que le héros ne la voit. **[P]**
 - Le papier beige, lui, est écrit par des gens (quêtes, affiches).
 - Elle ne ment pas. Elle omet. **[P]**

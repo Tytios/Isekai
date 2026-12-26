@@ -13,7 +13,7 @@ public partial class WorldController
     {
         AudioService audio = Game.Instance.Audio;
         // Dans une salle, la musique vient du barde (HallBard) : pas de musique « de nulle part ».
-        audio.PlayMusic(_combat is not null ? _fightMusic : Indoors ? MusicMood.None : MusicPicker.Travelling(WorldHour, InHamlet));
+        audio.PlayMusic(_combat is not null ? _fightMusic : Indoors || NearTheBand ? MusicMood.None : MusicPicker.Travelling(WorldHour, InHamlet));
         if (_combat is null)
         {
             // Devant le tableau, on est toujours dans la salle : la musique ne s'étouffe pas.

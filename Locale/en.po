@@ -17189,3 +17189,855 @@ msgstr "“{lieu}, there's {nom}, {marque}. Lately he's been walking down the mi
 #: town_talk:Winner
 msgid "« {nom} raconte partout qu’il a couché un aventurier. {lieu}, {marque}. Il ne dit pas qui. Il regarde vers ici en le disant. »"
 msgstr "“{nom} is telling everyone he laid out an adventurer. {lieu}, {marque}. He doesn't say who. He looks this way when he says it.”"
+
+#: WorldController.Festivals
+msgid "Ton meilleur score : {0}."
+msgstr "Your best score: {0}."
+
+#: WorldController.Works
+msgid "+{0} d'endurance"
+msgstr "+{0} stamina"
+
+#: CombatController
+msgid "ARRÊTÉ NET"
+msgstr "STOPPED COLD"
+
+#: Festivals/winter:Hello
+msgid "Approche-toi du feu. Pas pour toi, pour moi : tu coupes le vent."
+msgstr "Come closer to the fire. Not for your sake, for mine: you block the wind."
+
+#: FairMenu
+msgid "Attends que le viseur passe au milieu."
+msgstr "Wait for the sight to cross the middle."
+
+#: Festivals/spring:Hello
+msgid "Attention au ruban vert, il est à moi depuis trois ans. Je ne le lâche pas."
+msgstr "Mind the green ribbon, it's been mine for three years. I'm not letting go."
+
+#: Cards/lance_prepared_b:Description
+msgid "Au début de ton prochain tour, porte un coup de {dmg} dégâts si la cible est encore à 2 ou 3 cases."
+msgstr "At the start of your next turn, deal {dmg} damage if the target is still at range 2 or 3."
+
+#: Cards/lance_prepared_a:Description
+msgid "Au début de ton prochain tour, porte un coup de {dmg} dégâts si la cible est encore à 3 cases ou moins : difficile d'y échapper."
+msgstr "At the start of your next turn, deal {dmg} damage if the target is still within range 3: hard to get away from."
+
+#: WorldController.Works
+msgid "Au village, on a trouvé ce qui manquait : « {0} », le chantier commence."
+msgstr "In the village, they found what was missing: “{0}” is under way."
+
+#: Villagers/aubree:Name
+msgid "Aubrée"
+msgstr "Aubrée"
+
+#: Festivals/autumn:Hello
+msgid "Bonne année pour les pommes. Mauvaise année pour les échelles."
+msgstr "Good year for apples. Bad year for ladders."
+
+#: WorldController.Journal
+msgid "Bâti au village"
+msgstr "Built in the village"
+
+#: WorldController.Works
+msgid "C'EST FAIT"
+msgstr "DONE"
+
+#: WorldController.Works
+msgid "C'est noté dans le cahier, avec ton nom à côté.\n{0}"
+msgstr "It's written in the ledger, with your name next to it.\n{0}"
+
+#: FairMenu
+msgid "COUP {0} SUR {1}   ·   {2} POINTS   ·   À BATTRE : {3}\n{4}"
+msgstr "THROW {0} OF {1}   ·   {2} POINTS   ·   TO BEAT: {3}\n{4}"
+
+#: Festivals/autumn:Coming
+msgid "Cache tes courges, c’est les Gerbes {quand}. Tout ce qui est rond finit en soupe."
+msgstr "Hide your pumpkins, it's the Sheaves {quand}. Anything round ends up in soup."
+
+#: WorldController.Works
+msgid "Ce qu'on aimerait bâtir, et ce qui manque pour le faire."
+msgstr "What we'd like to build, and what we're missing to do it."
+
+#: Festivals/winter:Hello
+msgid "Cette nuit-là, on laisse une bougie à la fenêtre. Pour ceux qui sont encore sur la route."
+msgstr "On that night, we leave a candle in the window. For those still on the road."
+
+#: Festivals/summer:Hello
+msgid "Chaque année, je dis que je me couche tôt. Chaque année, je vois le matin."
+msgstr "Every year I say I'll go to bed early. Every year I see the morning."
+
+#: Festivals/winter:GameText
+msgid "Cinq boules de neige sur une cible. Les règles interdisent d’y mettre un caillou depuis l’année où quelqu’un y a mis un caillou."
+msgstr "Five snowballs at a target. The rules have forbidden putting a stone inside ever since the year someone put a stone inside."
+
+#: WorldController.Festivals
+msgid "Cinq coups. Essai {0} sur {1}. Le prix : {2}."
+msgstr "Five throws. Try {0} of {1}. The prize: {2}."
+
+#: Festivals/autumn:GameText
+msgid "Cinq navets, une cible. Les navets sont vieux, la cible aussi. On ne vise pas Firmin, même s’il passe devant."
+msgstr "Five turnips, one target. The turnips are old, and so is the target. No aiming at Firmin, even if he walks past."
+
+#: Combos/lance_nail:Name
+msgid "Clouer sur place"
+msgstr "Pinned Down"
+
+#: Cards/lance_ring_b:Name
+msgid "Coup de balai"
+msgstr "Clean Sweep"
+
+#: Cards/lance_shaft:Name
+msgid "Coup de hampe"
+msgstr "Shaft Blow"
+
+#: Combos/lance_clear:Description
+msgid "Coup de hampe puis Coup de pointe : on repousse, et la pointe suit."
+msgstr "Shaft Blow, then Point Thrust: push them back, and the point follows."
+
+#: Combos/lance_nail:Description
+msgid "Coup de pointe puis Embrochage : le second coup passe par le même trou. Se débloque au niveau 2 du Coup de pointe."
+msgstr "Point Thrust, then Skewer: the second blow goes through the same hole. Unlocked at level 2 of Point Thrust."
+
+#: Cards/lance_prepared_b:Name
+msgid "Coup de rempart"
+msgstr "Rampart Strike"
+
+#: town_talk:Lines
+msgid "C’est toi qui as gagné à la fête, {quand} ! Les enfants s’entraînent derrière le puits. Évite le puits."
+msgstr "You're the one who won at the fair, {quand}! The children are practising behind the well. Avoid the well."
+
+#: Villagers/aubree:Text
+msgid "C’est toi qui as payé les planches ? Alors c’est un peu ton étal. Ne touche pas aux pommes quand même."
+msgstr "You paid for the planks? Then it's a bit your stall too. Don't touch the apples all the same."
+
+#: WorldController.Works
+msgid "D'abord : {0}."
+msgstr "First: {0}."
+
+#: WorldController.Works
+msgid "DONNER  ·  {0}"
+msgstr "GIVE  ·  {0}"
+
+#: WorldController.Works
+msgid "DONNER  ·  {0} × {1}"
+msgstr "GIVE  ·  {0} × {1}"
+
+#: WorldController.Works
+msgid "DONNER TOUT CE QUI MANQUE  ·  {0}"
+msgstr "GIVE ALL THAT'S MISSING  ·  {0}"
+
+#: Villagers/feast_musician:Text
+msgid "Demande-moi n’importe quel air. J’en connais trois."
+msgstr "Ask me for any tune you like. I know three."
+
+#: Works/square:Pitch
+msgid "Des bancs. Des fleurs. Rien d’utile, c’est tout l’intérêt. Un village où l’on peut s’asseoir, c’est un village où l’on reste. J’ai lu ça quelque part. Je crois que c’est moi qui l’ai écrit."
+msgstr "Benches. Flowers. Nothing useful, that's the whole point. A village where people can sit is a village where people stay. I read that somewhere. I think I'm the one who wrote it."
+
+#: WorldController.Festivals
+msgid "Des choses qu'on ne trouve pas ici d'habitude. Demain, la carriole sera loin."
+msgstr "Things you don't usually find around here. Tomorrow the cart will be far away."
+
+#: Works/house:Before
+msgid "Des murs à hauteur de genou, des poutres noires, une cheminée qui tient encore debout par habitude. L’herbe pousse dans la cuisine."
+msgstr "Knee-high walls, black beams, a chimney still standing out of habit. Grass is growing in the kitchen."
+
+#: Works/dyke:During
+msgid "Des pieux dans la brèche, des pierres en tas, un passage de planches sur la boue. Les gens se passent les pierres de main en main et comptent à voix haute, chacun à sa façon."
+msgstr "Stakes in the breach, stones in piles, a plank walk over the mud. People pass the stones from hand to hand and count out loud, each in their own way."
+
+#: Works/dyke:Before
+msgid "Deux bouts de talus, et entre les deux, plus rien. L’eau s’est installée. Les joncs aussi. Une grenouille te regarde comme si c’était chez elle, et c’est chez elle."
+msgstr "Two stretches of bank, and nothing left in between. The water has moved in. So have the reeds. A frog looks at you as if this were its home, and it is its home."
+
+#: WorldController.Works
+msgid "Du coup, des gens sont allés donner un coup de main : « {0} » avance."
+msgstr "So some people went to lend a hand: “{0}” is moving forward."
+
+#: WorldController.Works
+msgid "EN CHANTIER, {0}"
+msgstr "UNDER WAY, {0}"
+
+#: WorldController.Works
+msgid "ENCORE UN JOUR"
+msgstr "ONE MORE DAY"
+
+#: WorldController.Works
+msgid "ENCORE {0} JOURS"
+msgstr "{0} MORE DAYS"
+
+#: Festivals/feast_herb_omelette:Description
+msgid "Elle est verte. C’est normal. C’est même le but."
+msgstr "It's green. That's normal. That's the whole idea."
+
+#: Works/stall:Thanks
+msgid "Elle s’appelle Aubrée. Elle a refait mes comptes en me rendant la monnaie. Elle avait raison, en plus."
+msgstr "Her name is Aubrée. She corrected my sums while giving me my change. She was right, too."
+
+#: Festivals/feast_berry_pie:Description
+msgid "Elle tache les dents. Toute la place sourit en violet."
+msgstr "It stains your teeth. The whole square smiles in purple."
+
+#: WorldController.Festivals
+msgid "Encore mieux que l'autre fois. Le prix, lui, est déjà dans ton sac."
+msgstr "Even better than last time. As for the prize, it's already in your bag."
+
+#: Festivals/feast_harvest_loaf:Description
+msgid "Fait avec la première farine de l’année. On le casse, on ne le coupe pas."
+msgstr "Made with the year's first flour. You break it, you don't cut it."
+
+#: Cards/lance_prepared_a:Name
+msgid "Fer patient"
+msgstr "Patient Iron"
+
+#: Villagers/aubree:Role
+msgid "Fermière des collines"
+msgstr "Hill farmer"
+
+#: town_talk:Lines
+msgid "Firmin montre le cahier des travaux à tout le monde. Il a barré une ligne, {quand}. Il a repassé trois fois sur le trait."
+msgstr "Firmin shows everyone the works ledger. He crossed out a line, {quand}. He went over the stroke three times."
+
+#: Items/goat_cheese:Name
+msgid "Fromage de chèvre"
+msgstr "Goat Cheese"
+
+#: Villagers/aubree:TradeHint
+msgid "Fromage, miel et pommes."
+msgstr "Cheese, honey and apples."
+
+#: Festivals/feast_ribbon_cake:Name
+msgid "Gâteau des rubans"
+msgstr "Ribbon Cake"
+
+#: Cards/lance_shaft_b:Name
+msgid "Hampe dans les jambes"
+msgstr "Shaft to the Shins"
+
+#: Villagers/feast_musician:Name
+msgid "Hyacinthe Belair"
+msgstr "Hyacinthe Belair"
+
+#: Works/dyke:Thanks
+msgid "Il a plu, avant-hier. Je suis descendu voir avec une lanterne. Sec. J’ai touché la terre pour être sûr. Je crois que j’ai pleuré, mais il pleuvait."
+msgstr "It rained the other night. I went down to look, with a lantern. Dry. I touched the soil to be sure. I think I cried, but it was raining."
+
+#: WorldController.Works
+msgid "Il en manque {0}. Tu en as {1}."
+msgstr "{0} still needed. You have {1}."
+
+#: Festivals/summer:MerchantHello
+msgid "Il fait chaud, les gens ont soif, et je ne vends rien à boire. Je suis une très mauvaise marchande."
+msgstr "It's hot, people are thirsty, and I sell nothing to drink. I'm a very bad merchant."
+
+#: WorldController.Works
+msgid "Il manque : {0}.\nChaque quête rendue ici donne aussi du cœur à l'ouvrage."
+msgstr "Still needed: {0}.\nEvery quest completed here also puts heart into the work."
+
+#: Festivals/feast_spiced_milk:Description
+msgid "Il réchauffe d’abord les mains, ensuite le reste."
+msgstr "It warms your hands first, then the rest."
+
+#: Items/goat_cheese:Description
+msgid "Il sent plus fort qu’il ne mord. Rend 30 d’endurance."
+msgstr "Its smell is worse than its bite. Restores 30 stamina."
+
+#: Works/house:Thanks
+msgid "Il y a de la lumière à la fenêtre, le soir. Dix ans que j’évitais ce chemin. Je fais le détour exprès, maintenant."
+msgstr "There's a light in the window at night. Ten years I'd been avoiding that path. Now I take the long way round on purpose."
+
+#: WorldController.Festivals
+msgid "JOUER  ·  {0}"
+msgstr "PLAY  ·  {0}"
+
+#: Villagers/feast_merchant:Text
+msgid "Je fais quatre fêtes par an dans ce village. C’est plus que ma famille."
+msgstr "I come to four fairs a year in this village. That's more than I see my family."
+
+#: Works/square:Thanks
+msgid "Je me suis assis sur le banc hier soir. Je n’avais rien à y faire. C’était merveilleux."
+msgstr "I sat on the bench last night. I had no business being there. It was wonderful."
+
+#: WorldController.Journal
+msgid "Jeu gagné"
+msgstr "Game won"
+
+#: Villagers/feast_musician:Role
+msgid "Joueur de luth"
+msgstr "Lute player"
+
+#: Villagers/aubree:Text
+msgid "J’ai six chèvres. Elles ont toutes un nom, et elles répondent toutes au même."
+msgstr "I have six goats. They each have a name, and they all answer to the same one."
+
+#: Festivals/winter:MerchantHello
+msgid "J’ai traversé la neige pour toi. Pour tout le monde, mais là, c’est toi qui es devant."
+msgstr "I crossed the snow for you. For everyone, but right now you're the one in front."
+
+#: CombatController
+msgid "LANCE EN ARRÊT"
+msgstr "SPEAR BRACED"
+
+#: FestivalResource
+msgid "LANCER"
+msgstr "THROW"
+
+#: WorldController.Works
+msgid "LES TRAVAUX DU VILLAGE"
+msgstr "VILLAGE WORKS"
+
+#: Festivals/winter:GameName
+msgid "La boule de neige"
+msgstr "The Snowball Throw"
+
+#: WorldController.Festivals
+msgid "La cible"
+msgstr "The target"
+
+#: Festivals/feast_squash_soup:Description
+msgid "La cuillère tient debout. Ici, c’est un compliment."
+msgstr "The spoon stands up in it. Around here, that's a compliment."
+
+#: Festivals/summer:GameName
+msgid "La flèche d’osier"
+msgstr "The Wicker Arrow"
+
+#: Festivals/autumn:Name
+msgid "La fête des Gerbes"
+msgstr "The Feast of Sheaves"
+
+#: Festivals/spring:Name
+msgid "La fête des Rubans"
+msgstr "The Feast of Ribbons"
+
+#: Works/dyke:Name
+msgid "La grande digue"
+msgstr "The Great Dyke"
+
+#: WorldController.Festivals
+msgid "La grande table"
+msgstr "The long table"
+
+#: Cards/lance_ring_a:Description
+msgid "La hampe tenue par le bout.\n{dmg} dégâts à tous les ennemis à 2 cases et moins."
+msgstr "Hold the shaft by its end.\nDeal {dmg} damage to all enemies within range 2."
+
+#: Cards/lance_ring:Description
+msgid "La hampe tourne, on recule ou on tombe.\n{dmg} dégâts à tous les ennemis au contact. Les repousse de {push} case."
+msgstr "The shaft spins: step back or fall down.\nDeal {dmg} damage to all adjacent enemies. Push them back {push} tile."
+
+#: Cards/lance_thrust_a:Description
+msgid "La main au bout de la hampe.\n{dmg} dégâts à 2 ou 3 cases."
+msgstr "Hand at the end of the shaft.\nDeal {dmg} damage at range 2 or 3."
+
+#: Works/house:Name
+msgid "La maison brûlée"
+msgstr "The Burnt House"
+
+#: Festivals/summer:Name
+msgid "La nuit du Grand Feu"
+msgstr "The Night of the Great Fire"
+
+#: Works/square:Name
+msgid "La place fleurie"
+msgstr "The Flowered Square"
+
+#: Festivals/autumn:Hello
+msgid "La plus grosse courge est à Odric. Il lui parle. Ne lui dis pas que je te l’ai dit."
+msgstr "The biggest pumpkin belongs to Odric. He talks to it. Don't tell him I told you."
+
+#: Weapons/flint_spear:Description
+msgid "La pointe brûlée a cédé la place à une feuille de pierre, liée serré. On vise mieux avec un vrai bout."
+msgstr "The charred tip has given way to a leaf of stone, bound tight. Aim is better with a real point."
+
+#: Festivals/winter:Name
+msgid "La veillée des Neiges"
+msgstr "The Vigil of Snows"
+
+#: Festivals/feast_spiced_milk:Name
+msgid "Lait chaud aux épices"
+msgstr "Spiced Hot Milk"
+
+#: Weapons/guard_spear:Name
+msgid "Lance de garde"
+msgstr "Guard's Spear"
+
+#: Weapons/flint_spear:Name
+msgid "Lance de silex"
+msgstr "Flint Spear"
+
+#: Cards/lance_brace:Name
+msgid "Lance en arrêt"
+msgstr "Braced Spear"
+
+#: Cards/lance_shaft:Description
+msgid "Le bois dans les côtes, pour reprendre ses distances.\n{dmg} dégâts au contact. Repousse de {push} case."
+msgstr "Wood to the ribs, to win back some distance.\nDeal {dmg} damage to an adjacent target. Push the target back {push} tile."
+
+#: Festivals/winter:Hello
+msgid "Le bonhomme a un meilleur chapeau que moi. Je l’ai mis là exprès, il fallait que ça se sache."
+msgstr "The snowman has a better hat than me. I put it there on purpose, people had to know."
+
+#: Cards/lance_thrust:Description
+msgid "Le bras, la hampe, puis le fer.\n{dmg} dégâts à 2 cases exactement : de trop près, la pointe est déjà passée."
+msgstr "The arm, the shaft, then the iron.\nDeal {dmg} damage at exactly range 2: any closer and the point is already past."
+
+#: Works/dyke:Pitch
+msgid "Le coin des chênes, en bas, à droite. La digue a lâché une année de grosse pluie, et depuis, on y élève surtout des grenouilles. Avec de la pierre et du bois, on y ferait un potager. Pour tout le monde."
+msgstr "The oak corner, at the bottom, on the right. The dyke gave way one year of heavy rain, and since then we've mostly been raising frogs there. With stone and wood, it could be a vegetable garden. For everyone."
+
+#: Cards/lance_brace_a:Description
+msgid "Le corps bien à l'abri derrière la pointe. Absorbe {block} dégâts.\nJusqu'à ton prochain tour, le premier ennemi qui approche à 2 cases reçoit {dmg} dégâts et s'arrête net."
+msgstr "Your body safe behind the point. Gain {block} guard.\nUntil your next turn, the first enemy to come within range 2 takes {dmg} damage and stops dead."
+
+#: Villagers/aubree:Text
+msgid "Le fromage n’est pas cher, il est fatigué. Goûte."
+msgstr "The cheese isn't expensive, it's tired. Taste it."
+
+#: Festivals/spring:GameName
+msgid "Le lancer de couronnes"
+msgstr "The Wreath Toss"
+
+#: Festivals/autumn:GameName
+msgid "Le lancer de navets"
+msgstr "The Turnip Throw"
+
+#: Festivals/summer:Hello
+msgid "Le poisson est meilleur côté braise. Le côté flamme, c’est pour les gens pressés."
+msgstr "The fish is better on the ember side. The flame side is for people in a hurry."
+
+#: Works/dyke:DailyText
+msgid "Le potager est à tout le monde, donc un peu à toi. Tu prends ce qui est mûr, et tu laisses le reste."
+msgstr "The garden belongs to everyone, so it's a little bit yours. You take what's ripe and leave the rest."
+
+#: Works/house:DailyDone
+msgid "Le seuil est vide : tu as déjà eu ton panier aujourd’hui."
+msgstr "The doorstep is empty: you've already had your basket today."
+
+#: Cards/lance_brace:Description
+msgid "Le talon calé dans la terre, la pointe à hauteur d'homme.\nJusqu'à ton prochain tour, le premier ennemi qui approche à 2 cases reçoit {dmg} dégâts et s'arrête net."
+msgstr "The butt set in the earth, the point at chest height.\nUntil your next turn, the first enemy to come within range 2 takes {dmg} damage and stops dead."
+
+#: Festivals/summer:Coming
+msgid "Le tas de bois sur la place, ce n’est pas pour l’hiver. C’est pour {quand}. Garin a compté les seaux. Deux fois."
+msgstr "The woodpile on the square isn't for winter. It's for {quand}. Garin counted the buckets. Twice."
+
+#: Works/stall:Name
+msgid "Le troisième étal"
+msgstr "The Third Stall"
+
+#: Festivals/autumn:MerchantHello
+msgid "Les Gerbes ! Tout le monde a de quoi payer, pour une fois. Je suis d’une humeur délicieuse."
+msgstr "The Sheaves! Everyone can pay, for once. I'm in a delightful mood."
+
+#: Festivals/spring:MerchantHello
+msgid "Les Rubans, c’est ma préférée. Les gens ont passé l’hiver enfermés, ils achèteraient une porte."
+msgstr "The Ribbons are my favourite. People have been shut in all winter, they'd buy a door."
+
+#: Items/honey_jar:Description
+msgid "Les abeilles d’Aubrée ne piquent que les menteurs, dit-elle. Rend 10 PV et 15 d’endurance."
+msgstr "Aubrée's bees only sting liars, she says. Restores 10 HP and 15 stamina."
+
+#: WorldController.Festivals
+msgid "Les bancs sont encore humides, les nappes pliées. Il est trop tôt, ou trop tard."
+msgstr "The benches are still damp, the tablecloths folded. It's too early, or too late."
+
+#: Works/house:During
+msgid "Les murs remontent autour de la vieille cheminée. On a décidé de la garder. Elle avait attendu tout ce temps."
+msgstr "The walls are rising again around the old chimney. They decided to keep it. It had waited all that time."
+
+#: Works/stall:During
+msgid "Les poteaux sont debout, la toile attend son heure. Ça sent le bois frais."
+msgstr "The posts are up, the canvas awaits its hour. It smells of fresh wood."
+
+#: Cards/lance_thrust_a:Name
+msgid "Longue pointe"
+msgstr "Long Point"
+
+#: Festivals/spring:Hello
+msgid "L’hiver est fini. Ce n’est pas moi qui le dis, c’est le mât."
+msgstr "Winter is over. I'm not the one saying it, the maypole is."
+
+#: Festivals/spring:Hello
+msgid "Mange du gâteau avant que Bram ne le trouve."
+msgstr "Have some cake before Bram finds it."
+
+#: Festivals/autumn:Hello
+msgid "Mange. Ça compte comme du travail, aujourd’hui."
+msgstr "Eat. It counts as work today."
+
+#: Villagers/feast_merchant:Role
+msgid "Marchande de passage"
+msgstr "Travelling merchant"
+
+#: Cards/lance_ring_a:Name
+msgid "Moulinet large"
+msgstr "Wide Whirl"
+
+#: OptionsPanel
+msgid "NATURE ET LIEUX"
+msgstr "NATURE AND PLACES"
+
+#: Festivals/feast_herb_omelette:Name
+msgid "Omelette aux premières herbes"
+msgstr "First-Herb Omelette"
+
+#: Festivals/autumn:Hello
+msgid "On a rentré la dernière gerbe ce matin. Celle-là, on ne la bat pas. On danse autour."
+msgstr "We brought in the last sheaf this morning. That one we don't thresh. We dance around it."
+
+#: Festivals/spring:GameText
+msgid "On lance des couronnes de fleurs sur une cible d’osier. C’est plus difficile que ça en a l’air, et ça en a déjà l’air."
+msgstr "You toss flower wreaths at a wicker target. It's harder than it looks, and it already looks hard."
+
+#: Festivals/feast_grilled_fish:Description
+msgid "On le mange avec les doigts, en soufflant dessus. Les conversations s’arrêtent un moment."
+msgstr "You eat it with your fingers, blowing on it. Conversations stop for a while."
+
+#: Villagers/aubree:Text
+msgid "On m’avait dit : « La Croisée, ils te regarderont de travers pendant dix ans. » Ça a duré jusqu’à midi."
+msgstr "I was told: “The Crossing? They'll look at you sideways for ten years.” It lasted until noon."
+
+#: Festivals/summer:Hello
+msgid "On raconte des histoires jusqu’à ce que le feu s’ennuie."
+msgstr "We tell stories until the fire gets bored."
+
+#: Works/square:During
+msgid "On scelle les pieds des bancs. Trois personnes travaillent, neuf donnent leur avis."
+msgstr "They're setting the feet of the benches. Three people work, nine give their opinion."
+
+#: Festivals/winter:Coming
+msgid "On sort les bancs dans la neige, {quand}. Oui, dehors. Non, on n’est pas fous. On a de la soupe."
+msgstr "We're taking the benches out into the snow, {quand}. Yes, outside. No, we're not mad. We have soup."
+
+#: Festivals/spring:Hello
+msgid "On tourne dans un sens, puis dans l’autre. Personne ne se rappelle lequel vient en premier."
+msgstr "You go round one way, then the other. Nobody remembers which comes first."
+
+#: WorldController.Festivals
+msgid "PLUS D'ESSAI AUJOURD'HUI"
+msgstr "NO TRIES LEFT TODAY"
+
+#: Festivals/feast_harvest_loaf:Name
+msgid "Pain des gerbes"
+msgstr "Sheaf Bread"
+
+#: Items/apple_basket:Name
+msgid "Panier de pommes"
+msgstr "Basket of Apples"
+
+#: Cards/lance_skewer_b:Name
+msgid "Percée"
+msgstr "Breakthrough"
+
+#: WorldController.Festivals
+msgid "Personne pour tenir les comptes. La cible attend, elle a l'habitude."
+msgstr "No one to keep score. The target waits, it's used to it."
+
+#: Villagers/feast_merchant:Name
+msgid "Philomène Tournebride"
+msgstr "Philomène Tournebride"
+
+#: Cards/lance_brace_b:Name
+msgid "Pied ferme"
+msgstr "Firm Footing"
+
+#: Combos/lance_clear:Name
+msgid "Place nette"
+msgstr "Clear the Floor"
+
+#: FairMenu
+msgid "Plein centre !"
+msgstr "Dead centre!"
+
+#: Cards/lance_thrust_b:Name
+msgid "Pointe d'aiguille"
+msgstr "Needle Point"
+
+#: Festivals/feast_grilled_fish:Name
+msgid "Poisson grillé sur la braise"
+msgstr "Ember-Grilled Fish"
+
+#: Items/honey_jar:Name
+msgid "Pot de miel"
+msgstr "Jar of Honey"
+
+#: Works/square:Before
+msgid "Quatre piquets et une ficelle, au bord de la place. Quelqu’un a écrit « BANCS » sur une planchette. Quelqu’un d’autre a ajouté « un jour »."
+msgstr "Four stakes and some string at the edge of the square. Someone wrote “BENCHES” on a little board. Someone else added “one day”."
+
+#: WorldController.Festivals
+msgid "Quelqu'un se pousse pour te faire une place. Personne ne demande qui tu es, tout le monde le sait."
+msgstr "Someone shuffles over to make room for you. Nobody asks who you are, everybody knows."
+
+#: Cards/lance_shaft_b:Description
+msgid "Qui tombe ne suit plus.\n{dmg} dégâts au contact et impose le statut Entrave. Repousse de {push} case."
+msgstr "Whoever falls can't follow.\nDeal {dmg} damage to an adjacent target and inflict Hobble. Push the target back {push} tile."
+
+#: Festivals/summer:Hello
+msgid "Recule d’un pas. Encore un. Voilà, là tu gardes tes sourcils."
+msgstr "Take a step back. One more. There, now you get to keep your eyebrows."
+
+#: Items/apple_basket:Description
+msgid "Rouges d’un côté, vertes de l’autre. Rend 20 d’endurance."
+msgstr "Red on one side, green on the other. Restores 20 stamina."
+
+#: Festivals/feast_onion_roast:Name
+msgid "Rôti aux oignons confits"
+msgstr "Roast with Candied Onions"
+
+#: Villagers/feast_musician:Text
+msgid "Si les gens dansent mal, c’est la faute du sol. Si les gens dansent bien, c’est grâce à moi."
+msgstr "If people dance badly, it's the ground's fault. If people dance well, it's thanks to me."
+
+#: Festivals/winter:Hello
+msgid "Si tu ne sens plus tes pieds, danse. Si tu ne sens plus rien, mange."
+msgstr "If you can't feel your feet, dance. If you can't feel anything, eat."
+
+#: Festivals/feast_onion_roast:Description
+msgid "Six heures sur le feu. Marthe a dormi à côté, pour lui tenir compagnie."
+msgstr "Six hours on the fire. Marthe slept next to it, to keep it company."
+
+#: Festivals/feast_squash_soup:Name
+msgid "Soupe de courge au lard"
+msgstr "Pumpkin and Bacon Soup"
+
+#: Festivals/summer:GameVerb
+msgid "TIRER"
+msgstr "SHOOT"
+
+#: Festivals/feast_berry_pie:Name
+msgid "Tarte aux baies noires"
+msgstr "Black Berry Pie"
+
+#: Villagers/feast_merchant:Text
+msgid "Tout ce que je vends a une histoire. Les plus chères ont une histoire vraie."
+msgstr "Everything I sell has a story. The most expensive ones have a true story."
+
+#: WorldController.Works
+msgid "Tout est là. On cherche déjà les pelles.\nLe chantier commence : {0}."
+msgstr "Everything's here. They're already looking for the shovels.\nThe work begins: {0}."
+
+#: Cards/lance_shaft_a:Description
+msgid "Tout le corps derrière le bois.\n{dmg} dégâts au contact. Repousse de {push} cases."
+msgstr "Your whole body behind the wood.\nDeal {dmg} damage to an adjacent target. Push the target back {push} tiles."
+
+#: Works/house:Pitch
+msgid "Tout le monde passe devant sans la regarder. Un feu de cheminée, il y a dix hivers ; tout le monde en est sorti, personne n’est revenu. Aubrée dort dans sa carriole. Tu vois où je veux en venir."
+msgstr "Everyone walks past without looking. A chimney fire, ten winters ago; everyone got out, no one came back. Aubrée sleeps in her cart. You see where I'm going with this."
+
+#: Works/square:DailyDone
+msgid "Tu as déjà pris ta part de repos ici aujourd’hui. Le banc est à Solveig, maintenant."
+msgstr "You've already had your share of rest here today. The bench is Solveig's now."
+
+#: town_talk:Lines
+msgid "Tu as vu ? {sujet}, c’est fini depuis {quand}. On disait que ça ne se ferait jamais. On le disait même très bien."
+msgstr "Have you seen? {sujet}, finished, {quand}. People used to say it would never happen. They said it very well, too."
+
+#: WorldController.Festivals
+msgid "Tu bats {0}. On applaudit, et tu repars avec : {1}."
+msgstr "You beat {0}. People clap, and you leave with: {1}."
+
+#: Cards/lance_brace_b:Description
+msgid "Tu ne bougeras pas. Lui non plus.\nJusqu'à ton prochain tour, le premier ennemi qui approche à 2 cases reçoit {dmg} dégâts et s'arrête net."
+msgstr "You won't budge. Neither will they.\nUntil your next turn, the first enemy to come within range 2 takes {dmg} damage and stops dead."
+
+#: Festivals/spring:Coming
+msgid "Tu sens ? Ça sent la peinture et la pâte. C’est les Rubans, {quand}. Mets quelque chose que tu peux salir."
+msgstr "Smell that? Paint and dough. It's the Ribbons, {quand}. Wear something you can get dirty."
+
+#: Works/square:DailyText
+msgid "Tu t’assieds. Personne ne te demande rien. Les fleurs non plus."
+msgstr "You sit down. Nobody asks you for anything. Neither do the flowers."
+
+#: Works/dyke:DailyDone
+msgid "Tu t’es déjà servi au potager aujourd’hui. L’épouvantail tient les comptes."
+msgstr "You've already helped yourself in the garden today. The scarecrow keeps count."
+
+#: Works/stall:Before
+msgid "Un carré d’herbe entre quatre piquets, côté forge. La ficelle a cédé d’un côté. On devine la place d’un étal, avec beaucoup de bonne volonté."
+msgstr "A square of grass between four stakes, over by the forge. The string has given way on one side. You can picture a stall there, with a great deal of goodwill."
+
+#: Cards/lance_thrust_b:Description
+msgid "Un fer étroit trouve toujours le jour d'une garde.\n{dmg} dégâts à 2 cases, ignore la parade."
+msgstr "A narrow blade always finds the gap in a guard.\nDeal {dmg} damage at range 2. Ignores guard."
+
+#: Weapons/boar_spear:Description
+msgid "Un large fer, et deux oreilles recourbées en dessous : ce qui charge s'arrête là, et pas sur toi."
+msgstr "A broad blade with two lugs curving out below: whatever charges stops there, and not on you."
+
+#: Works/house:DailyText
+msgid "Un panier sur le seuil, avec ton nom dessus. Aubrée dit que ce n’est rien. Elle a mis les plus belles."
+msgstr "A basket on the doorstep, with your name on it. Aubrée says it's nothing. She put in the finest ones."
+
+#: Festivals/summer:GameText
+msgid "Un petit arc, des flèches sans pointe, et la chaleur du feu qui fait danser la cible. C’est la chaleur, hein. Pas l’arc."
+msgstr "A small bow, arrows with no tip, and the heat of the fire making the target dance. It's the heat, mind you. Not the bow."
+
+#: Festivals/feast_ribbon_cake:Description
+msgid "Un ruban de pâte pour chaque enfant du village. Il y en a un pour toi, depuis toujours."
+msgstr "One ribbon of dough for every child in the village. There's one for you, there always has been."
+
+#: Works/stall:Pitch
+msgid "Une fermière des collines voudrait s’installer. Fromage, miel, pommes. Elle demande un étal, je lui ai montré un carré d’herbe. Elle a été polie."
+msgstr "A farmer from the hills would like to settle here. Cheese, honey, apples. She asked for a stall, I showed her a patch of grass. She was polite about it."
+
+#: Weapons/hardened_stake:Description
+msgid "Une longue branche droite, la pointe passée au feu. Les sangliers la respectent, d'habitude."
+msgstr "A long straight branch, its tip hardened in the fire. Boars respect it, usually."
+
+#: WorldController.Festivals
+msgid "VOIR CE QU'IL Y A DANS LA CARRIOLE"
+msgstr "SEE WHAT'S IN THE CART"
+
+#: Villagers/feast_musician:Activity
+msgid "accorde son luth"
+msgstr "is tuning the lute"
+
+#: WorldController.Festivals
+msgid "après-demain"
+msgstr "the day after tomorrow"
+
+#: Villagers/aubree:Activity
+msgid "boit quelque chose de chaud"
+msgstr "is having something hot to drink"
+
+#: Villagers/feast_merchant:Activity
+msgid "déballe sa carriole"
+msgstr "is unpacking her cart"
+
+#: Festivals
+msgid "fait la fête"
+msgstr "is enjoying the fair"
+
+#: Villagers/aubree:Activity
+msgid "mange sur le pouce"
+msgstr "is having a quick bite"
+
+#: Villagers/feast_musician:Activity
+msgid "range son luth et s’en va"
+msgstr "is packing up the lute and leaving"
+
+#: Villagers/aubree:Activity
+msgid "rentre avant la nuit"
+msgstr "is heading home before dark"
+
+#: Villagers/feast_merchant:Activity
+msgid "reprend la route"
+msgstr "is back on the road"
+
+#: WorldController.Festivals
+msgid "{0}\nÀ battre : {1}, {2} points.{3}"
+msgstr "{0}\nTo beat: {1}, {2} points.{3}"
+
+#: WorldController.Festivals
+msgid "{0}  ·  VENDU"
+msgstr "{0}  ·  SOLD"
+
+#: FairMenu
+msgid "{0} POINTS\n{1}"
+msgstr "{0} POINTS\n{1}"
+
+#: WorldController.Festivals
+msgid "{0} garde sa place. Pour l'instant."
+msgstr "{0} keeps the title. For now."
+
+#: WorldController.Festivals
+msgid "{0} · la grande table"
+msgstr "{0} · the long table"
+
+#: WorldController.Works
+msgid "{0} · les travaux"
+msgstr "{0} · village works"
+
+#: Cards/lance_skewer_b:Description
+msgid "{dmg} dégâts qui traversent la parade, à la cible et à qui se tient sur la même ligne, à 1 ou 2 cases."
+msgstr "Deal {dmg} damage to the target and to anyone in the same line, at range 1 or 2. Ignores guard."
+
+#: Cards/lance_skewer:Description
+msgid "{dmg} dégâts à la cible et à qui se tient sur la même ligne, à 1 ou 2 cases."
+msgstr "Deal {dmg} damage to the target and to anyone in the same line, at range 1 or 2."
+
+#: Cards/lance_skewer_a:Description
+msgid "{dmg} dégâts à tous ceux qui se tiennent sur la ligne, jusqu'à 3 cases."
+msgstr "Deal {dmg} damage to everyone in the line, up to range 3."
+
+#: Cards/lance_ring_b:Description
+msgid "{dmg} dégâts à tous les ennemis au contact. Les repousse de {push} cases."
+msgstr "Deal {dmg} damage to all adjacent enemies. Push them back {push} tiles."
+
+#: Festivals/autumn:Coming
+msgid "{quand}, c’est la fête des Gerbes. Les greniers sont pleins, alors on fait semblant de ne pas avoir peur de l’hiver. On fait ça très bien."
+msgstr "The Feast of Sheaves is {quand}. The granaries are full, so we pretend we're not afraid of winter. We're very good at it."
+
+#: Festivals/spring:Coming
+msgid "{quand}, c’est la fête des Rubans. On plante le mât, on s’emmêle, on recommence. Viens, il manque toujours quelqu’un pour tenir un bout."
+msgstr "The Feast of Ribbons is {quand}. We raise the maypole, get tangled up, start again. Come along, we're always one short to hold an end."
+
+#: Festivals/winter:Coming
+msgid "{quand}, c’est la veillée des Neiges. C’est la nuit la plus longue, alors on la partage. Chacun en prend un morceau."
+msgstr "The Vigil of Snows is {quand}. It's the longest night, so we share it out. Everyone takes a piece."
+
+#: Festivals/summer:Coming
+msgid "{quand}, on allume le Grand Feu. Apporte une bûche et une mauvaise pensée. Les deux brûlent bien."
+msgstr "We're lighting the Great Fire {quand}. Bring a log and a bad thought. Both burn well."
+
+#: town_talk:Lines
+msgid "{quand}, à la fête, tu as battu tout le monde. On a tous dit qu’il y avait du vent."
+msgstr "At the fair, {quand}, you beat everyone. We all said it was the wind."
+
+#: town_talk:Lines
+msgid "{sujet}. On dit « on l’a fait », mais tout le monde sait qui a commencé."
+msgstr "{sujet}. People say “we did it”, but everyone knows who started it."
+
+#: town_talk:Lines
+msgid "{sujet}… Je suis passé voir {quand}, juste pour regarder. Et puis j’y suis retourné."
+msgstr "{sujet}… I dropped by {quand}, just to look. And then I went back."
+
+#: WorldController.Festivals
+msgid "« Et voilà. Pas d'échange, pas de retour, et pas de pluie, j'espère. » {0} dans le sac. {1}"
+msgstr "“There you go. No exchanges, no refunds, and no rain, I hope.” {0} goes in the bag. {1}"
+
+#: WorldController.Festivals
+msgid "« Regarde avec les yeux. Les mains, c'est après avoir payé. »"
+msgstr "“Look with your eyes. Hands come after you've paid.”"
+
+#: WorldController.Works
+msgid "« Tout est dans ce cahier. La colonne de gauche, c'est ce qu'on voudrait. La colonne de droite, c'est ce qu'on a. J'ai acheté un cahier avec une grande colonne de gauche. »"
+msgstr "“It's all in this ledger. The left column is what we'd like. The right column is what we have. I bought a ledger with a big left column.”"
+
+#: WorldController.Works
+msgid "À FINANCER"
+msgstr "NEEDS FUNDING"
+
+#: FairMenu
+msgid "À côté."
+msgstr "Missed."
+
+#: Weapons/guard_spear:Description
+msgid "À deux mains. Elle touche à deux cases, repousse, et attend de pied ferme qui voudrait approcher. De tout près, elle encombre."
+msgstr "Two-handed. It reaches two tiles away, pushes back, and stands firm against anyone trying to come closer. Up close, it gets in the way."
+
+#: WorldController.Festivals
+msgid "Égalité avec {0}. Au village, l'égalité va à la maison."
+msgstr "A tie with {0}. In this village, ties go to the house."
+
+#: Cards/lance_prepared:Name
+msgid "Élan retenu"
+msgstr "Held Momentum"
+
+#: Weapons/boar_spear:Name
+msgid "Épieu de veneur"
+msgstr "Hunter's Boar Spear"
+
+#: Weapons/hardened_stake:Name
+msgid "Épieu durci"
+msgstr "Hardened Stake"
+
+#: WorldController.Villagers
+msgid "à la fête, sur la place"
+msgstr "at the fair, on the square"
+
+#: Cards/lance_skewer:Name
+msgid "Embrochage"
+msgstr "Skewer"

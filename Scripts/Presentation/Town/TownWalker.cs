@@ -24,6 +24,9 @@ public partial class TownWalker : Node
     private readonly Contour _contour = new();
     private readonly List<TownInteraction> _fixed = new();
 
+    /// <summary>Celles des décors qui changent (chantiers, fêtes).</summary>
+    private readonly List<TownInteraction> _passing = new();
+
     /// <summary>Le modèle à souligner pour chaque interaction fixe (étal, tableau, enclume…).</summary>
     private readonly Dictionary<TownInteraction, Node3D> _models = new();
     private Node3D _frame = null!;
@@ -69,6 +72,24 @@ public partial class TownWalker : Node
             if (model is not null)
             {
                 _models.TryAdd(interaction, model);
+            }
+        }
+    }
+
+    /// <summary>Le lieu a changé : nouveaux obstacles, et ce que les décors du moment proposent.</summary>
+    public void Refresh(TownNavigator navigator, IEnumerable<(TownInteraction Interaction, Node3D? Model)> passing)
+    {
+        Navigator = navigator;
+        _path.Clear();
+        _pending = null;
+        _passing.ForEach(i => _models.Remove(i));
+        _passing.Clear();
+        foreach ((TownInteraction interaction, Node3D? model) in passing)
+        {
+            _passing.Add(interaction);
+            if (model is not null)
+            {
+                _models[interaction] = model;
             }
         }
     }
@@ -186,7 +207,7 @@ public partial class TownWalker : Node
 
     private Vec2 HeroGround => Flat(_frame.ToLocal(_hero.GlobalPosition));
 
-    private IEnumerable<TownInteraction> AllInteractions() => _fixed.Concat(People());
+    private IEnumerable<TownInteraction> AllInteractions() => _fixed.Concat(_passing).Concat(People());
 
     private bool MoveWithKeyboard(float delta)
     {

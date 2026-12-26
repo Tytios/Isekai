@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ComboResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Cards/lance_thrust.tres" id="r0"]
+[ext_resource type="Resource" path="res://Data/Cards/lance_skewer.tres" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/ComboResource.cs" id="s"]
+
+[resource]
+script = ExtResource("s")
+Id = "lance_nail"
+Name = "Clouer sur place"
+Description = "Coup de pointe puis Embrochage : le second coup passe par le même trou. Se débloque au niveau 2 du Coup de pointe."
+Sequence = [ExtResource("r0"), ExtResource("r1")]
+Damage = 4
+PerfectDamage = 7
+UnlockCard = ExtResource("r0")
+UnlockLevel = 2
+Hidden = false
+AnimationName = "Melee_2H_Attack_Stab"

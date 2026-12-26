@@ -159,7 +159,7 @@ public partial class Atmosphere : Node3D
         }
 
         bool outside = !InCombat && !Indoors && Focus is not null;
-        _fireflies.Emitting = outside && !_weather.IsFelt && Mood.Fireflies > 0.1f;
+        _fireflies.Emitting = outside && !_weather.IsFelt && _weather.Season != Season.Winter && Mood.Fireflies > 0.1f;
         _fireflies.AmountRatio = Mathf.Clamp(Mood.Fireflies, 0.05f, 1f);
         _heroLight.Visible = outside && Mood.Lamps > 0.02f;
         _heroLight.LightEnergy = 1.7f * Mood.Lamps;

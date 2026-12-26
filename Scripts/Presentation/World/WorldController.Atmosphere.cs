@@ -38,6 +38,7 @@ public partial class WorldController
         AddChild(_atmosphere);
         _atmosphere.Focus = _heroView;
         SetUpWeather();
+        SetUpNature();
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--hour=", System.StringComparison.Ordinal)) is { } arg
             && double.TryParse(arg["--hour=".Length..], System.Globalization.CultureInfo.InvariantCulture, out double hour))
         {

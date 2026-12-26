@@ -98,6 +98,7 @@ public partial class CardResource : Resource
         "sword" => Isekai.Core.StrikeSound.Blade,
         "dagger" => Isekai.Core.StrikeSound.Dagger,
         "axe" => Isekai.Core.StrikeSound.Axe,
+        "lance" => Isekai.Core.StrikeSound.Dagger,
         "staff" => Isekai.Core.StrikeSound.Staff,
         "bow" => Isekai.Core.StrikeSound.Arrow,
         "magic" => Isekai.Core.StrikeSound.Arcane,

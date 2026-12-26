@@ -163,6 +163,13 @@ Embellir sans ajouter un polygone ni refaire une texture : dans un style à face
   mates. À revoir si Godot le propose un jour tout fait.
 - Chaque effet suit la finesse choisie. Mesure : `--show=quality`.
 
+### 5.5 Les sons du monde (26/12/2026, validé par l'auteur, réalisé)
+
+- On entend où l'on est : oiseaux le jour, grillons et chouettes la nuit, cigales l'été, feuillages selon les arbres et le vent,
+  rivière quand on s'en approche, gouttes et souffle sous terre, marteau du forgeron à ses heures, cloche du beffroi.
+- Ce qui joue se calcule (`Soundscape`) d'après l'heure, la saison, le temps et ce qui entoure le héros. Un combat baisse tout.
+- Volume à part dans les options, « NATURE ET LIEUX ».
+
 ## 6. Progression
 
 - Sans classe : toutes les compétences sont accessibles à tous.
@@ -257,6 +264,10 @@ Ce sont les attaques, sorts et techniques utilisables en combat.
 - **Acharnement** : après le tour 8, toutes les attaques gagnent 2 dégâts de plus à chaque tour, dans les deux camps. Deux combattants qui parent plus qu'ils ne frappent finissent donc par se départager (`FuryAfterRound`, `FuryPerRound`).
 - En combat, la carte affiche les dégâts réels, arme comprise.
 - Les nouvelles armes s'achètent au hameau ou se forgent avec le butin des nouvelles espèces.
+
+**La lance** (26/12/2026, validée par l'auteur, réalisée) : l'arme de la bonne distance. Elle touche à deux cases, repousse, traverse
+une ligne, et se met **en arrêt** : le premier ennemi qui approche reçoit le coup et s'arrête net. De tout près, elle encombre.
+Deux chemins : l'arme de fortune (épieu durci, lance de silex, épieu de veneur) et la lance de garde, chez les armuriers.
 
 ### 7.2 Expérience et évolution des cartes (décidé)
 
@@ -1032,6 +1043,25 @@ Fiches dans `Data/Encounters/` (l'auteur peut en ajouter sans code), règles dan
 - Amis à 10, alliés à 30, fâchés à −10. Le lien reste, alors que l'humeur du moment s'efface en quelques jours ; les deux s'additionnent quand une compagnie décide d'aider ou d'ouvrir son combat.
 - **Effets** : des alliés aident plus souvent et voyagent à moitié prix ; des gens fâchés aident à contrecœur et refusent de voyager.
 - Chaque compagnie garde cinq souvenirs partagés. Règles dans `Companies`, page dans `CompaniesPage`.
+
+### 11.11 Un village qui change grâce au héros (26/12/2026, validé par l'auteur, réalisé ; noms et textes provisoires)
+
+- La Croisée a **quatre chantiers** : la place fleurie, le troisième étal, la grande digue, la maison brûlée (après l'étal).
+- On en parle avec Firmin, qui tient le cahier, ou sur place. On donne du cuivre et des matériaux, en autant de fois qu'on veut.
+  Chaque quête rendue au village avance aussi l'ouvrage choisi : sept quêtes suffisent à en bâtir un sans rien payer.
+- Tout réuni, le chantier dure un à quatre jours. **Trois états visibles** : l'abandon, le chantier, l'ouvrage fini.
+- Chacun change la vie : un banc où souffler, une fermière (Aubrée) et ses marchandises, un potager où se servir une fois par jour,
+  une maison qui se rallume et un panier sur le seuil. Les gens en parlent ; aucune bannière ne l'annonce.
+- Données : `Data/Works/*.tres` ; un autre village peut avoir les siens.
+
+### 11.12 Fêtes de saison (26/12/2026, validé par l'auteur, réalisé ; noms et textes provisoires)
+
+- Une par saison, le troisième jour, de 10 h à 23 h : fête des Rubans, nuit du Grand Feu, fête des Gerbes, veillée des Neiges.
+  Les habitants l'annoncent les jours d'avant. Ceux qui travaillent rejoignent la place à 17 h.
+- Sur place : un joueur de luth, une marchande de passage et ses raretés, deux plats qu'on ne mange que ce jour-là,
+  et un **jeu d'adresse** (cinq lancers, trois essais) contre le meilleur du village, avec un prix.
+- Rien n'est perdu si on la manque : elle revient l'année suivante.
+- Données : `Data/Festivals/*.tres`.
 
 ## 12. Multijoueur et monde persistant
 

@@ -11,7 +11,7 @@ namespace Isekai.Core;
 /// (Kenney). Accès : <c>Game.Instance.Audio.PlayUi(UiSound.Click)</c>.
 /// </summary>
 /// <remarks>
-/// Trois bus séparés, réglables dans les options. Les lecteurs sont créés une fois et réutilisés à
+/// Quatre bus séparés, réglables dans les options. Les lecteurs sont créés une fois et réutilisés à
 /// tour de rôle : plusieurs sons se chevauchent sans créer de nœud à chaque fois. La musique passe
 /// d'un morceau à l'autre en fondu ; un morceau d'exploration reprend là où le combat l'a coupé.
 /// </remarks>
@@ -20,6 +20,9 @@ public sealed class AudioService : IGameService
     public const string MusicBus = "Music";
     public const string EffectsBus = "Effects";
     public const string InterfaceBus = "Interface";
+
+    /// <summary>La nature, la météo et la rumeur des lieux.</summary>
+    public const string AmbienceBus = "Ambience";
 
     private const string LogCategory = "Audio";
     private const string InterfaceFolder = "res://Assets/Sfx/Kenney_InterfaceSounds/";
@@ -125,6 +128,7 @@ public sealed class AudioService : IGameService
     private readonly Dictionary<MusicMood, float> _resumeAt = new();
     private readonly RandomNumberGenerator _random = new();
     private readonly AudioEffectLowPassFilter _filter = new() { CutoffHz = OpenCutoff };
+    private readonly AudioEffectReverb _echo = new() { RoomSize = 0.72f, Damping = 0.55f, Spread = 0.8f, Hipass = 0.12f, Dry = 1f, Wet = 0f };
     private int _nextUi;
     private int _nextField;
     private int _nextPlaced;
@@ -134,18 +138,22 @@ public sealed class AudioService : IGameService
     /// <summary>La musique s'étouffe (menu ouvert, héros à terre).</summary>
     public bool Muffled { get; set; }
 
+    /// <summary>Force de l'écho, de 0 (dehors) à 1 (grande salle de pierre).</summary>
+    public float Echo { get; set; }
+
     /// <param name="host">Nœud sous lequel placer les lecteurs (le <see cref="Game"/>).</param>
     public AudioService(Node host) => _host = host;
 
     public void Initialize()
     {
-        foreach (string bus in new[] { MusicBus, EffectsBus, InterfaceBus })
+        foreach (string bus in new[] { MusicBus, EffectsBus, InterfaceBus, AmbienceBus })
         {
             AudioServer.AddBus();
             AudioServer.SetBusName(AudioServer.BusCount - 1, bus);
         }
 
         AudioServer.AddBusEffect(AudioServer.GetBusIndex(MusicBus), _filter);
+        AudioServer.AddBusEffect(AudioServer.GetBusIndex(EffectsBus), _echo);
 
         foreach ((UiSound sound, (string file, float volume)) in Sounds)
         {
@@ -388,6 +396,7 @@ public sealed class AudioService : IGameService
             }
         }
 
+        _echo.Wet = Mathf.MoveToward(_echo.Wet, Echo * 0.3f, dt * 0.4f);
         _filter.CutoffHz = Mathf.Lerp(_filter.CutoffHz, Muffled ? MuffledCutoff : OpenCutoff, 1f - Mathf.Exp(-(Muffled ? 7f : 3f) * dt));
     }
 

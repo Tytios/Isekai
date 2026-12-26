@@ -306,6 +306,12 @@ public sealed record VillageSave
     public int DiceDay { get; init; } = -1;
 
     public int DiceGames { get; init; }
+
+    /// <summary>Ses chantiers (absent des anciennes sauvegardes : rien n'est commencé).</summary>
+    public Town.VillageWorksSave? Works { get; init; }
+
+    /// <summary>Ce que le héros a fait à la dernière fête.</summary>
+    public Town.FestivalSave? Festival { get; init; }
 }
 
 /// <summary>État de la guilde d'aventuriers.</summary>

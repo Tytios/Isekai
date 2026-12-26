@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/market.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/crate.glb" id="m1"]
+
+[node name="stall_done" type="Node3D"]
+
+[node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(-13.6, 0, 1.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(3.8, 3.8, 3.8)
+
+[node name="M1" parent="." groups=["obstacle"] instance=ExtResource("m1")]
+position = Vector3(-11.2, 0, 2.4)
+rotation_degrees = Vector3(0, 20, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="stall_new" type="Marker3D" parent="Places"]
+position = Vector3(-11.00, 0, -0.40)
+metadata/yaw = 200.0
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="stall_shop" type="Marker3D" parent="Interactions"]
+position = Vector3(-13.6, 0, -1.1)
+metadata/tab = 1
+metadata/prompt = "voir l'étal d'Aubrée"
+metadata/model = "M0"

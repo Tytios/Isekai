@@ -102,6 +102,10 @@ public partial class VillagerResource : Resource
     [Export]
     public Godot.Collections.Array<DialogueLineResource> Lines { get; set; } = new();
 
+    /// <summary>Il ne s'installe qu'une fois ce chantier du village fini (vide : il est d'ici).</summary>
+    [Export]
+    public string NeedsWork { get; set; } = string.Empty;
+
     public bool IsTrader => SellsEverythingElse || Wares.Length > 0;
 
     /// <summary>Où il travaille.</summary>

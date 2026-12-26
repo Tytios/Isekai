@@ -42,7 +42,7 @@ public partial class WorldController
     /// <summary>Tenue et repas : ce qui s'ajoute au héros en combat.</summary>
     private GearStats HeroStats => ActiveMeal is { } meal ? _outfit.Stats + meal.ToMeal().Stats : _outfit.Stats;
 
-    private MealResource? ActiveMeal => _meal is { } eaten && eaten.Lasts(PlaySeconds) ? _settlements.SelectMany(s => s.Data.Tavern?.Meals ?? new()).FirstOrDefault(m => m.Id == eaten.Id) : null;
+    private MealResource? ActiveMeal => _meal is { } eaten && eaten.Lasts(PlaySeconds) ? _settlements.SelectMany(s => (s.Data.Tavern?.Meals ?? new()).Concat(s.Data.Festivals.SelectMany(f => f.Dishes))).FirstOrDefault(m => m.Id == eaten.Id) : null;
 
     // ───────────────────────────── Aux tables ─────────────────────────────
 

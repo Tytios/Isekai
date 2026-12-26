@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Cards/lance_skewer_a.tres" id="v0"]
+[ext_resource type="Resource" path="res://Data/Cards/lance_skewer_b.tres" id="v1"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/lance_skewer.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("e0")
+Amount = 5
+Shape = 3
+Radius = 2
+
+[resource]
+script = ExtResource("card")
+Illustration = ExtResource("art")
+Id = "lance_skewer"
+Name = "Embrochage"
+Description = "{dmg} dégâts à la cible et à qui se tient sur la même ligne, à 1 ou 2 cases."
+Kind = 0
+Family = "lance"
+Targeting = 0
+Cost = 6
+MinRange = 1
+MaxRange = 2
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+Effects = [SubResource("s0")]
+CritBonus = 0
+AnimationName = "Melee_2H_Attack_Stab"
+DelayedAnimationName = ""
+Strike = 0
+EvolutionLevel = 3
+Evolutions = [ExtResource("v0"), ExtResource("v1")]

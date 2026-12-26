@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/living/dyke_site.glb" id="m0"]
+
+[node name="dyke_building" type="Node3D"]
+
+[node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(19.0, 0, 21.2)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="dyke" type="Marker3D" parent="Interactions"]
+position = Vector3(16.4, 0, 14.9)
+metadata/kind = "Work"
+metadata/prompt = "regarder le chantier"
+metadata/model = "M0"

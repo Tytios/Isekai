@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="VillageWorkResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillageWorkResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/dyke_open.tscn" id="open"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/dyke_building.tscn" id="building"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/dyke_done.tscn" id="done"]
+
+[resource]
+script = ExtResource("script")
+Id = "dyke"
+Name = "La grande digue"
+Copper = 500
+Materials = {
+"flat_stone": 12,
+"wood_log": 8
+}
+Days = 3
+Standing = 2
+DailyItems = {
+"vital_herb": 2,
+"plant_fiber": 2
+}
+Pitch = "Le coin des chênes, en bas, à droite. La digue a lâché une année de grosse pluie, et depuis, on y élève surtout des grenouilles. Avec de la pierre et du bois, on y ferait un potager. Pour tout le monde."
+Before = "Deux bouts de talus, et entre les deux, plus rien. L’eau s’est installée. Les joncs aussi. Une grenouille te regarde comme si c’était chez elle, et c’est chez elle."
+During = "Des pieux dans la brèche, des pierres en tas, un passage de planches sur la boue. Les gens se passent les pierres de main en main et comptent à voix haute, chacun à sa façon."
+Thanks = "Il a plu, avant-hier. Je suis descendu voir avec une lanterne. Sec. J’ai touché la terre pour être sûr. Je crois que j’ai pleuré, mais il pleuvait."
+DailyText = "Le potager est à tout le monde, donc un peu à toi. Tu prends ce qui est mûr, et tu laisses le reste."
+DailyDone = "Tu t’es déjà servi au potager aujourd’hui. L’épouvantail tient les comptes."
+OpenScene = ExtResource("open")
+BuildingScene = ExtResource("building")
+DoneScene = ExtResource("done")

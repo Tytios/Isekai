@@ -158,10 +158,12 @@ public partial class WorldController
         }
     }
 
-    /// <summary>« --balance=weapons » : les familles d'armes entre elles, contre les mêmes bêtes, à quatre moments du jeu.</summary>
+    /// <summary>« --balance=weapons » : les familles d'armes entre elles, contre les mêmes bêtes, à quatre moments du jeu.
+    /// « --balance=weapons --only=guard_spear,battle_axe » : celles-là seulement, pour lancer plusieurs mesures de front.</summary>
     private void MeasureWeapons()
     {
-        foreach (WeaponResource weapon in Catalog.Weapons.Where(w => w.Slot == 0 && w.Cards.Count >= 3))
+        string[] asked = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--only=", System.StringComparison.Ordinal))?["--only=".Length..].Split(',') ?? System.Array.Empty<string>();
+        foreach (WeaponResource weapon in Catalog.Weapons.Where(w => w.Slot == 0 && w.Cards.Count >= 3 && (asked.Length == 0 || asked.Contains(w.Id))))
         {
             GD.Print($"[Mesure] {weapon.Id,-18}" + string.Join("", new[] { 4, 9, 15, 22 }.Select(level =>
             {

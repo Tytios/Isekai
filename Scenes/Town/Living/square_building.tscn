@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/living/square_site.glb" id="m0"]
+
+[node name="square_building" type="Node3D"]
+
+[node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(-6.8, 0, -12.2)
+rotation_degrees = Vector3(0, 40, 0)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="square" type="Marker3D" parent="Interactions"]
+position = Vector3(-5.0, 0, -10.8)
+metadata/kind = "Work"
+metadata/prompt = "regarder le chantier"
+metadata/model = "M0"

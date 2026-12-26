@@ -27,7 +27,7 @@ public partial class WeatherView : Node3D
         _snow = Falling("Snow", 900, 6f, new Vector2(0.075f, 0.075f), new Color(0.92f, 0.95f, 1f, 0.9f), 2.1f, 0.7f);
         _rainSound = Loop("rain_loop");
         _windSound = Loop("snow_wind_loop");
-        _thunder = new AudioStreamPlayer { Bus = AudioService.EffectsBus };
+        _thunder = new AudioStreamPlayer { Bus = AudioService.AmbienceBus };
         AddChild(_thunder);
         _claps = new[] { GD.Load<AudioStream>("res://Assets/Sfx/Field/thunder_1.ogg"), GD.Load<AudioStream>("res://Assets/Sfx/Field/thunder_2.ogg") };
     }
@@ -99,7 +99,7 @@ public partial class WeatherView : Node3D
     {
         var stream = GD.Load<AudioStreamOggVorbis>($"res://Assets/Sfx/Field/{file}.ogg");
         stream.Loop = true;
-        var player = new AudioStreamPlayer { Stream = stream, VolumeDb = -60f, Bus = AudioService.EffectsBus };
+        var player = new AudioStreamPlayer { Stream = stream, VolumeDb = -60f, Bus = AudioService.AmbienceBus };
         AddChild(player);
         return player;
     }

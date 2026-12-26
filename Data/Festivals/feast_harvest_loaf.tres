@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "feast_harvest_loaf"
+Name = "Pain des gerbes"
+Description = "Fait avec la première farine de l’année. On le casse, on ne le coupe pas."
+Price = 12
+Armor = 1
+Fatigue = 0.9

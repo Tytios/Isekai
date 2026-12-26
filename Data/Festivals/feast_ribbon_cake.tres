@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "feast_ribbon_cake"
+Name = "Gâteau des rubans"
+Description = "Un ruban de pâte pour chaque enfant du village. Il y en a un pour toi, depuis toujours."
+Price = 12
+MaxHp = 4
+Fatigue = 0.8

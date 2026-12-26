@@ -407,6 +407,15 @@ public enum TownInteractionKind
 
     /// <summary>Ouvrir son coffre.</summary>
     Chest,
+
+    /// <summary>Un chantier du village (identifiant : le chantier).</summary>
+    Work,
+
+    /// <summary>Le jeu d'adresse d'une fête.</summary>
+    Fair,
+
+    /// <summary>La table du banquet, un jour de fête.</summary>
+    Banquet,
 }
 
 /// <summary>Un point d'interaction : « E : lire le tableau de la guilde ».</summary>

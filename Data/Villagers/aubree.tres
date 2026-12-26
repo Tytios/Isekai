@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="schedule_script"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/paysanne.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("visual_script")
+Model = ExtResource("model")
+Scale = 0.69
+AnimationSources = [ExtResource("anims")]
+IdleAnimation = "Idle_Hips"
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+MaterialColors = {
+"sarcelle": Color(0.16, 0.075, 0.11, 1),
+"moutarde": Color(0.33, 0.36, 0.28, 1),
+"cheveux_noirs": Color(0.1, 0.045, 0.02, 1),
+"peau_ebene": Color(0.3, 0.155, 0.085, 1)
+}
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("schedule_script")
+FromHour = 7
+Activity = "ouvre son étal"
+Place = "stall_new"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("schedule_script")
+FromHour = 12
+Activity = "mange sur le pouce"
+Place = "well"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("schedule_script")
+FromHour = 13
+Activity = "tient son étal"
+Place = "stall_new"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("schedule_script")
+FromHour = 18
+Activity = "boit quelque chose de chaud"
+Place = "tavern"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("schedule_script")
+FromHour = 20
+Activity = "rentre avant la nuit"
+Place = "home"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("schedule_script")
+FromHour = 22
+Activity = "dort"
+Place = "bed"
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("line_script")
+Text = "Le fromage n’est pas cher, il est fatigué. Goûte."
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line_script")
+Text = "J’ai six chèvres. Elles ont toutes un nom, et elles répondent toutes au même."
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("line_script")
+Text = "On m’avait dit : « La Croisée, ils te regarderont de travers pendant dix ans. » Ça a duré jusqu’à midi."
+
+[sub_resource type="Resource" id="l3"]
+script = ExtResource("line_script")
+Text = "C’est toi qui as payé les planches ? Alors c’est un peu ton étal. Ne touche pas aux pommes quand même."
+
+[resource]
+script = ExtResource("script")
+Id = "aubree"
+Name = "Aubrée"
+Role = "Fermière des collines"
+Visual = SubResource("visual")
+Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
+Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2"), SubResource("l3")]
+NeedsWork = "stall"
+Home = "home_new"
+ServiceLabel = "VOIR SES MARCHANDISES"
+ServiceTab = 1
+Wares = PackedStringArray("goat_cheese", "honey_jar", "apple_basket")
+TradeHint = "Fromage, miel et pommes."
+WorkingPlaces = PackedStringArray("stall_new")

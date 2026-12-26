@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Cards/lance_shaft_a.tres" id="v0"]
+[ext_resource type="Resource" path="res://Data/Cards/lance_shaft_b.tres" id="v1"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/lance_shaft.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="e1"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("e0")
+Amount = 2
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("e1")
+Distance = 1
+
+[resource]
+script = ExtResource("card")
+Illustration = ExtResource("art")
+Id = "lance_shaft"
+Name = "Coup de hampe"
+Description = "Le bois dans les côtes, pour reprendre ses distances.\n{dmg} dégâts au contact. Repousse de {push} case."
+Kind = 0
+Family = "lance"
+Targeting = 0
+Cost = 3
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+Effects = [SubResource("s0"), SubResource("s1")]
+CritBonus = 0
+AnimationName = "Melee_2H_Attack_Slice"
+DelayedAnimationName = ""
+Strike = 0
+EvolutionLevel = 3
+Evolutions = [ExtResource("v0"), ExtResource("v1")]

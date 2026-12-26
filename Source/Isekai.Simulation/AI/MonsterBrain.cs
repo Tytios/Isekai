@@ -335,6 +335,8 @@ public static class MonsterBrain
             }
 
             int place = PlaceValue(combat, self, cell, nearest) - DangerAt(combat, self, cell) - FireCost(combat, self, cell) - steps;
+            // Une lance en arrêt fait hésiter, sans clouer sur place : il faudra bien passer.
+            place -= moves ? combat.BraceToll(self, cell) * CardWeight / 2 : 0;
             // Il a déjà bougé ce tour : repartir doit en valoir la peine, sinon il danse autour de sa proie.
             place -= moves && self.MovesThisTurn > 0 ? RestlessWeight : 0;
             Search(0, budget, place, -1, 0, 0);

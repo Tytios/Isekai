@@ -194,6 +194,15 @@ public partial class WorldController
             case TownInteractionKind.Chest:
                 OpenChest();
                 break;
+            case TownInteractionKind.Work:
+                VisitWork(interaction.Id);
+                break;
+            case TownInteractionKind.Fair:
+                OpenFair();
+                break;
+            case TownInteractionKind.Banquet:
+                OpenBanquet();
+                break;
             case TownInteractionKind.Stable:
                 OpenStable();
                 break;
@@ -238,11 +247,13 @@ public partial class WorldController
 
         string Line() => Talk(villager.Data.Id).Replace($"{villager.Data.Name} : ", string.Empty);
         // D'abord ce qu'il a entendu dire du héros ; ensuite, la conversation ordinaire.
-        string hello = FirstDayTalk(villager.Data.Id) ?? (Remark(villager) is { } remark ? $"« {remark} »" : StoryTalk(villager) ?? WeatherTalk(villager) ?? Line());
+        string hello = FirstDayTalk(villager.Data.Id) ?? FeastTalk(villager) ?? (Remark(villager) is { } remark ? $"« {remark} »" : StoryTalk(villager) ?? WeatherTalk(villager) ?? Line());
         _choiceMenu.Open($"{villager.Data.Name} · {villager.Data.Role}", hello, () =>
         {
             var choices = new List<MenuChoice> { new("DISCUTER", Line) };
             choices.InsertRange(0, StoryChoices(villager));
+            choices.AddRange(WorksChoices(villager));
+            choices.AddRange(FeastChoices(villager));
             choices.AddRange(TradeChoices(villager));
             choices.AddRange(TavernChoices(villager));
             choices.AddRange(FamilyChoices(villager));
@@ -255,7 +266,7 @@ public partial class WorldController
         => RoomOf(place)?.PostOf(villager.Data.Post, villager.Index)
             ?? (Routine.IsHome(place) ? HouseOf(villager)?.SpotOf(place == Routine.Bed, RankAtHome(villager)) : null)
             ?? Hamlet!.PlacePosition(Routine.IsHome(place) ? villager.Data.Home.Length > 0 ? villager.Data.Home : Routine.Home : place, villager.Index)
-                + (Routine.IsHome(place) || Hamlet.FacingAt(place) is not null ? Vector3.Zero : villager.Jitter * HamletJitter);
+                + (Routine.IsHome(place) || Hamlet.FacingAt(place, villager.Index) is not null ? Vector3.Zero : villager.Jitter * HamletJitter);
 
     /// <summary>
     /// Un habitant change d'activité : il marche jusqu'au lieu (en contournant
@@ -300,7 +311,7 @@ public partial class WorldController
         else
         {
             await villager.View.MoveAlong(Hamlet.PathBetween(villager.View.GlobalPosition, goal), speed);
-            if (Hamlet?.FacingAt(place) is { } facing && villager.Current?.Place == place)
+            if (Hamlet?.FacingAt(place, villager.Index) is { } facing && villager.Current?.Place == place)
             {
                 villager.View.FaceTowards(villager.View.GlobalPosition + facing);
             }

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ComboResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Cards/lance_shaft.tres" id="r0"]
+[ext_resource type="Resource" path="res://Data/Cards/lance_thrust.tres" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/ComboResource.cs" id="s"]
+
+[resource]
+script = ExtResource("s")
+Id = "lance_clear"
+Name = "Place nette"
+Description = "Coup de hampe puis Coup de pointe : on repousse, et la pointe suit."
+Sequence = [ExtResource("r0"), ExtResource("r1")]
+Damage = 4
+PerfectDamage = 7
+UnlockLevel = 0
+Hidden = false
+AnimationName = "Melee_2H_Attack_Stab"

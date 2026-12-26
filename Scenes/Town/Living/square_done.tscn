@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/living/square_planter.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/living/square_bench.glb" id="m1"]
+
+[node name="square_done" type="Node3D"]
+
+[node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(-3.6, 0, -13.6)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="M1" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(3.6, 0, -13.6)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="M2" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(-8.4, 0, -4.0)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="M3" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(8.2, 0, -4.0)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="M4" parent="." groups=["obstacle"] instance=ExtResource("m1")]
+position = Vector3(-8.6, 0, -1.4)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="M5" parent="." groups=["obstacle"] instance=ExtResource("m1")]
+position = Vector3(8.4, 0, -6.7)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="M6" parent="." groups=["obstacle"] instance=ExtResource("m1")]
+position = Vector3(-5.9, 0, -13.4)
+rotation_degrees = Vector3(0, -35, 0)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="square" type="Marker3D" parent="Interactions"]
+position = Vector3(-7.0, 0, -1.6)
+metadata/kind = "Work"
+metadata/prompt = "souffler sur le banc"
+metadata/model = "M4"

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="VillageWorkResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillageWorkResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/house_open.tscn" id="open"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/house_building.tscn" id="building"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/house_done.tscn" id="done"]
+
+[resource]
+script = ExtResource("script")
+Id = "house"
+Name = "La maison brûlée"
+Copper = 900
+Materials = {
+"wood_log": 16,
+"iron_ingot": 4
+}
+Days = 4
+Standing = 2
+After = "stall"
+DailyItems = {
+"apple_basket": 1
+}
+Pitch = "Tout le monde passe devant sans la regarder. Un feu de cheminée, il y a dix hivers ; tout le monde en est sorti, personne n’est revenu. Aubrée dort dans sa carriole. Tu vois où je veux en venir."
+Before = "Des murs à hauteur de genou, des poutres noires, une cheminée qui tient encore debout par habitude. L’herbe pousse dans la cuisine."
+During = "Les murs remontent autour de la vieille cheminée. On a décidé de la garder. Elle avait attendu tout ce temps."
+Thanks = "Il y a de la lumière à la fenêtre, le soir. Dix ans que j’évitais ce chemin. Je fais le détour exprès, maintenant."
+DailyText = "Un panier sur le seuil, avec ton nom dessus. Aubrée dit que ce n’est rien. Elle a mis les plus belles."
+DailyDone = "Le seuil est vide : tu as déjà eu ton panier aujourd’hui."
+OpenScene = ExtResource("open")
+BuildingScene = ExtResource("building")
+DoneScene = ExtResource("done")

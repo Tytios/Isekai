@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "feast_squash_soup"
+Name = "Soupe de courge au lard"
+Description = "La cuillère tient debout. Ici, c’est un compliment."
+Price = 9
+MaxHp = 8

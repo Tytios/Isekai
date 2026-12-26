@@ -16,6 +16,9 @@ public enum AreaShape
 
     /// <summary>Un large arc : la cible, et ses voisins qui sont aussi au contact du lanceur (fauchage).</summary>
     Arc,
+
+    /// <summary>Tout ce qui se tient sur la ligne, de la main à la pointe : la cible et qui est devant ou derrière elle (embrochage).</summary>
+    Line,
 }
 
 /// <summary>Dégâts de zone : chaque ennemi de la zone reçoit le coup. Les alliés sont épargnés.</summary>
@@ -29,16 +32,31 @@ public sealed record AreaDamageEffect(int Amount, AreaShape Shape, int Radius = 
             return System.Array.Empty<Combatant>();
         }
 
+        HashSet<HexCoord> line = Shape == AreaShape.Line ? Thrust(from, target!.Position) : new HashSet<HexCoord>();
         return combat.EnemiesOf(source)
             .Where(e => Shape switch
             {
                 AreaShape.AroundSelf => e.Position.DistanceTo(from) <= Radius,
                 AreaShape.AroundTarget => e.Position.DistanceTo(target!.Position) <= Radius,
+                AreaShape.Line => e == target || line.Contains(e.Position),
                 _ => e == target || (e.Position.DistanceTo(target!.Position) <= 1 && e.Position.DistanceTo(from) <= 1),
             })
             .OrderBy(e => e == target ? 0 : 1)
             .ThenBy(e => e.Id)
             .ToList();
+    }
+
+    /// <summary>Cases traversées jusqu'à <see cref="Radius"/> cases de la main, dans la direction de la cible.</summary>
+    private HashSet<HexCoord> Thrust(HexCoord from, HexCoord target)
+    {
+        HexCoord way = target - from;
+        HexCoord far = from;
+        for (int i = 0; i < Radius; i++)
+        {
+            far += way;
+        }
+
+        return HexCoord.Line(from, far).Where(c => c.DistanceTo(from) is var d && d >= 1 && d <= Radius).Concat(HexCoord.Line(from, target).Skip(1)).ToHashSet();
     }
 
     public void Apply(CombatSession combat, Combatant source, Combatant? target, CardDefinition card)

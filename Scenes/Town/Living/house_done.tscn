@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/home_b.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/living/square_planter.glb" id="m1"]
+
+[node name="house_done" type="Node3D"]
+
+[node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(-18.6, 0, 18.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(7.4, 7.4, 7.4)
+
+[node name="M1" parent="." groups=["obstacle"] instance=ExtResource("m1")]
+position = Vector3(-15.200000000000001, 0, 13.9)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="home_new" type="Marker3D" parent="Places"]
+position = Vector3(-19.00, 0, 13.40)
+metadata/yaw = 180.0
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="house" type="Marker3D" parent="Interactions"]
+position = Vector3(-17.400000000000002, 0, 14.0)
+metadata/kind = "Work"
+metadata/prompt = "regarder ce qu’on a laissé sur le seuil"
+metadata/model = "M0"
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp0" type="Marker3D" parent="Lamps"]
+position = Vector3(-22.0, 0, 13.4)
+metadata/kind = "Post"

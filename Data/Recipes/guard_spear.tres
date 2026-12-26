@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/RecipeResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/piece_dagger.glb" id="piece"]
+
+[resource]
+script = ExtResource("r0")
+Id = "guard_spear"
+Profession = 3
+MinLevel = 3
+Ingredients = Dictionary[String, int]({"iron_ingot": 3, "wood_log": 3, "leather": 1})
+ResultId = "guard_spear"
+Xp = 26
+Station = 2
+IsWeapon = true
+NeedsMaster = true
+Piece = ExtResource("piece")
+Bend = 0

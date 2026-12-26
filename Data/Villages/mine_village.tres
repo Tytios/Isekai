@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="VillageResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Weapons/guard_spear.tres" id="lance_w"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseGarrun.tscn" id="house_garrun"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseDorn.tscn" id="house_dorn"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseZelie.tscn" id="house_zelie"]
@@ -131,7 +132,7 @@ RankThresholds = PackedInt32Array(20, 60, 150, 300, 600, 1000)
 MaxActiveQuests = 3
 Quests = [ExtResource("story_well"), ExtResource("mine_props_tres"), ExtResource("mine_bread_tres"), ExtResource("mine_bandages_tres"), ExtResource("mine_thieves_tres"), ExtResource("mine_ore_tres"), ExtResource("mine_wolves_tres"), ExtResource("mine_stalkers_tres"), ExtResource("mine_golems_tres"), ExtResource("mine_weavers_tres"), ExtResource("mine_ants_tres")]
 Stock = [ExtResource("travel_ration_tres"), ExtResource("bandage_tres"), ExtResource("healing_potion_tres"), ExtResource("iron_ingot_tres"), ExtResource("whetstone_tres"), ExtResource("camp_kit_tres"), ExtResource("leather_cap_tres"), ExtResource("leather_vest_tres"), ExtResource("leather_pants_tres"), ExtResource("leather_boots_tres"), ExtResource("leather_gloves_tres"), ExtResource("alchemist_belt_tres")]
-WeaponStock = [ExtResource("short_sword_tres"), ExtResource("battle_axe_tres"), ExtResource("round_shield_tres"), ExtResource("hunter_dagger_tres")]
+WeaponStock = [ExtResource("short_sword_tres"), ExtResource("battle_axe_tres"), ExtResource("round_shield_tres"), ExtResource("hunter_dagger_tres"), ExtResource("lance_w")]
 Trainings = [ExtResource("long_breath_tres"), ExtResource("reserve_tres")]
 Counter = ExtResource("counter_talk_tres")
 Tavern = ExtResource("mine_tavern_tres")

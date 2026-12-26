@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/apple_basket.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "apple_basket"
+Name = "Panier de pommes"
+Description = "Rouges d’un côté, vertes de l’autre. Rend 20 d’endurance."
+Icon = ExtResource("art")
+Weight = 1.0
+Price = 7
+RestoreStamina = 20

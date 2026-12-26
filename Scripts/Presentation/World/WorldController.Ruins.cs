@@ -45,6 +45,9 @@ public partial class WorldController
             _diceMenu = new DiceMenu(die) { Name = "DiceMenu" };
             AddChild(_diceMenu);
         }
+
+        _fairMenu = new FairMenu { Name = "FairMenu" };
+        AddChild(_fairMenu);
     }
 
     /// <summary>Sur une ruine qui a encore quelque chose à donner : on propose d'y entrer.</summary>

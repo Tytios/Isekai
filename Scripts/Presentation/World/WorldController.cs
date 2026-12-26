@@ -400,6 +400,7 @@ public partial class WorldController : Node3D
         TickAtmosphere((float)delta);
         TickCompass();
         TickMusic();
+        TickNature((float)delta);
         foreach (Settlement settlement in _settlements)
         {
             settlement.Label!.Visible = settlement.Known && !(InHamlet && settlement == _here);

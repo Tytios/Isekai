@@ -24,7 +24,7 @@ echo === 4/5 Lancement court (exploration, puis debut de partie complet, sans fe
 "%GODOT_CONSOLE%" --headless --path "%PROJECT_DIR%" --quit-after 3000 -- --start=Prologue --offline --rush || goto :erreur
 
 echo === 5/5 Sondes (le jeu se controle lui-meme) ===
-rem Cinq parts independantes, lancees ensemble ; --probe=1 a --probe=5 pour en refaire une seule a la main.
+rem Parts independantes, lancees ensemble ; --probe=1 a --probe=7 pour en refaire une seule a la main.
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0sondes.ps1" || goto :erreur
 
 echo.

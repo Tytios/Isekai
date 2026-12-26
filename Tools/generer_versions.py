@@ -20,11 +20,12 @@ def area(amount, shape, step=1, radius=1, pierce=False):
     return ("AreaDamageEffectResource", {"Amount": amount, "AmountPerLevel": step, "Shape": shape, "Radius": radius, "IgnoresBlock": pierce})
 
 
-AROUND_ME, AROUND_TARGET, ARC = 0, 1, 2
+AROUND_ME, AROUND_TARGET, ARC, LINE = 0, 1, 2, 3
 FIRE, ICE = 1, 2
 block = lambda amount, step=1: ("BlockEffectResource", {"Amount": amount, "AmountPerLevel": step})
 later = lambda amount: ("PrepareStrikeEffectResource", {"Amount": amount})
 push = lambda cells=1: ("PushEffectResource", {"Distance": cells})
+brace = lambda amount: ("BraceEffectResource", {"Amount": amount})
 charge = lambda amount, bonus: ("ChargeEffectResource", {"Amount": amount, "BonusPerCell": bonus})
 ground = lambda kind, radius: ("GroundEffectResource", {"Kind": kind, "Radius": radius})
 status = lambda card, count=1: ("AddStatusCardEffectResource", {"StatusCard": card, "Destination": 0, "Count": count})
@@ -69,6 +70,24 @@ VERSIONS = {
     "axe_charge": [
         ("Longue ruée", "Fonce en ligne droite sur une cible à 2 à 6 cases : {dmg} dégâts, plus 1 par case d'élan. Repousse de {push} case.", [charge(5, 1), push()], {"MaxRange": 6}),
         ("Ruée du taureau", "Fonce en ligne droite sur une cible à 2 à 4 cases : {dmg} dégâts, plus 2 par case d'élan. Repousse de {push} cases.", [charge(4, 2), push(2)], {})],
+    "lance_thrust": [
+        ("Longue pointe", "La main au bout de la hampe.\n{dmg} dégâts à 2 ou 3 cases.", [hit(6)], {"MaxRange": 3}),
+        ("Pointe d'aiguille", "Un fer étroit trouve toujours le jour d'une garde.\n{dmg} dégâts à 2 cases, ignore la parade.", [hit(7, pierce=True)], {})],
+    "lance_shaft": [
+        ("Bourrade", "Tout le corps derrière le bois.\n{dmg} dégâts au contact. Repousse de {push} cases.", [hit(3), push(2)], {}),
+        ("Hampe dans les jambes", "Qui tombe ne suit plus.\n{dmg} dégâts au contact et impose le statut Entrave. Repousse de {push} case.", [hit(3), status("status_hobble"), push()], {})],
+    "lance_skewer": [
+        ("Enfilade", "{dmg} dégâts à tous ceux qui se tiennent sur la ligne, jusqu'à 3 cases.", [area(6, LINE, radius=3)], {"MaxRange": 3}),
+        ("Percée", "{dmg} dégâts qui traversent la parade, à la cible et à qui se tient sur la même ligne, à 1 ou 2 cases.", [area(7, LINE, radius=2, pierce=True)], {})],
+    "lance_brace": [
+        ("Herse", "Le corps bien à l'abri derrière la pointe. Absorbe {block} dégâts.\nJusqu'à ton prochain tour, le premier ennemi qui approche à 2 cases reçoit {dmg} dégâts et s'arrête net.", [brace(8), block(3)], {}),
+        ("Pied ferme", "Tu ne bougeras pas. Lui non plus.\nJusqu'à ton prochain tour, le premier ennemi qui approche à 2 cases reçoit {dmg} dégâts et s'arrête net.", [brace(13)], {"Cost": 4})],
+    "lance_ring": [
+        ("Moulinet large", "La hampe tenue par le bout.\n{dmg} dégâts à tous les ennemis à 2 cases et moins.", [area(5, AROUND_ME, radius=2)], {}),
+        ("Coup de balai", "{dmg} dégâts à tous les ennemis au contact. Les repousse de {push} cases.", [area(4, AROUND_ME), push(2)], {})],
+    "lance_prepared": [
+        ("Fer patient", "Au début de ton prochain tour, porte un coup de {dmg} dégâts si la cible est encore à 3 cases ou moins : difficile d'y échapper.", [later(12)], {"MinRange": 1}),
+        ("Coup de rempart", "Au début de ton prochain tour, porte un coup de {dmg} dégâts si la cible est encore à 2 ou 3 cases.", [later(18)], {"Cost": 7})],
     "bow_shot": [
         ("Tir perçant", "Une pointe étroite, une corde bien tendue.\n{dmg} dégâts, portée 2 à 4, ignore la parade.", [hit(5, pierce=True)], {}),
         ("Tir lointain", "Le temps de voir venir.\n{dmg} dégâts, portée 2 à 6.", [hit(5)], {"MaxRange": 6})],

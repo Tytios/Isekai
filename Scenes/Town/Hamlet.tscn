@@ -242,7 +242,7 @@ rotation_degrees = Vector3(0, 293, 0)
 scale = Vector3(11.49, 11.49, 11.49)
 
 [node name="Tree9" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("broadleaf_b.glb")]
-position = Vector3(-16.8, 0, 13.2)
+position = Vector3(-26, 0, 14)
 rotation_degrees = Vector3(0, 110, 0)
 scale = Vector3(10.13, 10.13, 10.13)
 
@@ -257,12 +257,12 @@ rotation_degrees = Vector3(0, 199, 0)
 scale = Vector3(10.31, 10.31, 10.31)
 
 [node name="Tree12" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("pine_b.glb")]
-position = Vector3(17.5, 0, 22)
+position = Vector3(25.8, 0, 21)
 rotation_degrees = Vector3(0, 36, 0)
 scale = Vector3(11.11, 11.11, 11.11)
 
 [node name="Tree13" parent="Decor" groups=["obstacle_tree"] instance=ExtResource("pine_a.glb")]
-position = Vector3(-17.5, 0, 22.5)
+position = Vector3(-24.6, 0, 21.8)
 rotation_degrees = Vector3(0, 316, 0)
 scale = Vector3(12.16, 12.16, 12.16)
 

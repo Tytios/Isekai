@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "feast_grilled_fish"
+Name = "Poisson grillé sur la braise"
+Description = "On le mange avec les doigts, en soufflant dessus. Les conversations s’arrêtent un moment."
+Price = 9
+Power = 1

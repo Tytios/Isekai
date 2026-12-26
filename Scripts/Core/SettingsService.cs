@@ -26,6 +26,9 @@ public sealed class SettingsService : IGameService
     /// <summary>Volumes séparés (0 à 1) : musique, bruitages, interface.</summary>
     public float MusicVolume { get; private set; } = 0.6f;
 
+    /// <summary>Nature, météo et rumeur des lieux.</summary>
+    public float AmbienceVolume { get; private set; } = 0.8f;
+
     public float EffectsVolume { get; private set; } = 0.9f;
 
     public float InterfaceVolume { get; private set; } = 0.7f;
@@ -122,6 +125,7 @@ public sealed class SettingsService : IGameService
             FrameLimit = Mathf.Clamp((int)file.GetValue(Section, "frame_limit", 0), 0, 240);
             MasterVolume = Mathf.Clamp((float)file.GetValue(Section, "master_volume", MasterVolume), 0f, 1f);
             MusicVolume = Mathf.Clamp((float)file.GetValue(Section, "music_volume", MusicVolume), 0f, 1f);
+            AmbienceVolume = Mathf.Clamp((float)file.GetValue(Section, "ambience_volume", AmbienceVolume), 0f, 1f);
             EffectsVolume = Mathf.Clamp((float)file.GetValue(Section, "effects_volume", EffectsVolume), 0f, 1f);
             InterfaceVolume = Mathf.Clamp((float)file.GetValue(Section, "interface_volume", InterfaceVolume), 0f, 1f);
             Fullscreen = (bool)file.GetValue(Section, "fullscreen", Fullscreen);
@@ -175,6 +179,13 @@ public sealed class SettingsService : IGameService
     public void SetMusicVolume(float volume)
     {
         MusicVolume = Mathf.Clamp(volume, 0f, 1f);
+        ApplyVolume();
+        Save();
+    }
+
+    public void SetAmbienceVolume(float volume)
+    {
+        AmbienceVolume = Mathf.Clamp(volume, 0f, 1f);
         ApplyVolume();
         Save();
     }
@@ -431,6 +442,7 @@ public sealed class SettingsService : IGameService
         AudioService.SetVolume("Master", MasterVolume);
         AudioService.SetVolume(AudioService.MusicBus, MusicVolume);
         AudioService.SetVolume(AudioService.EffectsBus, EffectsVolume);
+        AudioService.SetVolume(AudioService.AmbienceBus, AmbienceVolume);
         AudioService.SetVolume(AudioService.InterfaceBus, InterfaceVolume);
     }
 
@@ -464,6 +476,7 @@ public sealed class SettingsService : IGameService
         file.SetValue(Section, "master_volume", MasterVolume);
         file.SetValue(Section, "music_volume", MusicVolume);
         file.SetValue(Section, "effects_volume", EffectsVolume);
+        file.SetValue(Section, "ambience_volume", AmbienceVolume);
         file.SetValue(Section, "interface_volume", InterfaceVolume);
         file.SetValue(Section, "fullscreen", Fullscreen);
         file.SetValue(Section, "quality", (int)Quality);

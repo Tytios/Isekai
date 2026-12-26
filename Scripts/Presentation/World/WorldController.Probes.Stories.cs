@@ -36,6 +36,43 @@ public partial class WorldController
         }
     }
 
+    /// <summary>Les sons du monde suivent le lieu et l'heure, et un silence prévient d'une bête.</summary>
+    private async Task ProbeNature()
+    {
+        double? kept = _hourOverride;
+        _weatherOverride = new Weather(WeatherKind.Clear, 0f, Season.Spring);
+        _hourOverride = 7;
+        TickNature(0.1f);
+        await Frames(2);
+        Probe(_nature.Heard.Birds > 0.2f || HushAround(_heroView.GlobalPosition) > 0f, "aucun oiseau à sept heures du matin");
+        _hourOverride = 0;
+        TickNature(0.1f);
+        Probe(_nature.Heard is { Birds: 0f, Crickets: > 0.1f } || HushAround(_heroView.GlobalPosition) > 0f, "la nuit n'a pas ses grillons");
+        if (_monsters.FirstOrDefault(m => m.Data.Temperament == Isekai.Simulation.World.Temperament.Aggressive) is { } beast)
+        {
+            Probe(HushAround(beast.View.GlobalPosition) == 1f, $"les oiseaux chantent à côté de : {beast.Data.Name}");
+        }
+
+        HexCoord? shore = HexCoord.Range(HexCoord.Zero, 30).Where(c => _world.CellAt(c).IsWalkable && c.Neighbors().Any(n => _world.CellAt(n).Terrain == HexTerrain.Water)).Select(c => (HexCoord?)c).FirstOrDefault();
+        if (shore is { } bank)
+        {
+            StandOn(bank);
+            TickNature(0.1f);
+            Probe(_nature.Heard.Water > 0.5f, "on n'entend pas l'eau depuis la rive");
+        }
+
+        int before = _nature.Calls;
+        for (int i = 0; i < 1200; i++)
+        {
+            TickNature(0.1f);
+        }
+
+        Probe(_nature.Calls > before, "aucune voix isolée en deux minutes");
+        _hourOverride = kept;
+        _weatherOverride = null;
+        StandOn(HexCoord.Zero);
+    }
+
     private async Task ProbeStories()
     {
         _tutorial.Skip();

@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="script"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="visual_script"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="schedule_script"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="line_script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/conteur.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="anims"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/hall/lute.glb" id="carried"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("visual_script")
+Model = ExtResource("model")
+Scale = 0.68
+AnimationSources = [ExtResource("anims")]
+IdleAnimation = "Lute_Rest"
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+MaterialColors = {
+"brique": Color(0.05, 0.12, 0.24, 1),
+"ardoise": Color(0.3, 0.2, 0.07, 1)
+}
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("schedule_script")
+FromHour = 9
+Activity = "accorde son luth"
+Place = "feast_stage"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("schedule_script")
+FromHour = 23
+Activity = "range son luth et s’en va"
+Place = "home"
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("line_script")
+Text = "Demande-moi n’importe quel air. J’en connais trois."
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("line_script")
+Text = "Si les gens dansent mal, c’est la faute du sol. Si les gens dansent bien, c’est grâce à moi."
+
+[resource]
+script = ExtResource("script")
+Id = "feast_musician"
+Name = "Hyacinthe Belair"
+Role = "Joueur de luth"
+Visual = SubResource("visual")
+Carried = ExtResource("carried")
+CarriedAt = Transform3D(0.9511, -0.3090, 0, 0.3090, 0.9511, 0, 0, 0, 1, -0.07, 1.36, 0.25)
+Schedule = [SubResource("s0"), SubResource("s1")]
+Lines = [SubResource("l0"), SubResource("l1")]
+Home = "gate"

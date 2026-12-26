@@ -79,6 +79,12 @@ public partial class WorldController
         public int DiceDay { get; set; } = -1;
 
         public int DiceGames { get; set; }
+
+        /// <summary>Ses chantiers (vide : il n'en a pas).</summary>
+        public VillageWorks Works { get; set; } = new(System.Array.Empty<WorkPlan>());
+
+        /// <summary>Ce que le héros a fait à sa dernière fête.</summary>
+        public FestivalSave Festival { get; set; } = new();
     }
 
     // Raccourcis vers le village d'ici.
@@ -130,6 +136,7 @@ public partial class WorldController
         foreach (Settlement settlement in _settlements)
         {
             settlement.Market = NewMarket(settlement, null);
+            settlement.Works = new VillageWorks(settlement.Data.Works.Select(w => w.ToPlan()));
         }
     }
 
@@ -178,6 +185,7 @@ public partial class WorldController
 
         HideVillagers();
         _here = nearest;
+        TickVillageLife();
         // Pendant notre absence, chacun a suivi sa journée : on les retrouve à leur place.
         foreach (Villager villager in Villagers)
         {
@@ -188,7 +196,7 @@ public partial class WorldController
         Log.Info(LogCategory, $"Village le plus proche : {nearest.Data.Name}.");
     }
 
-    /// <summary>On sait désormais où est ce village : la brume s'en écarte, il est sur la carte.</summary>
+    /// <summary>On sait désormais où est ce village : le voile s'en écarte, il est sur la carte.</summary>
     private void Discover(Settlement settlement)
     {
         settlement.Known = true;
@@ -201,7 +209,7 @@ public partial class WorldController
     private const int CitySight = 7;
 
     /// <summary>
-    /// La grande ville : ses toits dépassent de la brume bien avant ses portes, et on ne la dessine que d'assez près.
+    /// La grande ville : ses toits se voient de loin, bien avant ses portes, et on ne la dessine que d'assez près.
     /// </summary>
     private void WatchTheCity()
     {
@@ -243,6 +251,8 @@ public partial class WorldController
         Board = s.Board.Capture(),
         DiceDay = s.DiceDay,
         DiceGames = s.DiceGames,
+        Works = s.Works.Capture(),
+        Festival = s.Festival,
     });
 
     private void LoadVillages(SaveGame save)
@@ -262,6 +272,8 @@ public partial class WorldController
             settlement.Board = new QuestBoard(state.Board);
             settlement.DiceDay = state.DiceDay;
             settlement.DiceGames = state.DiceGames;
+            settlement.Works = new VillageWorks(settlement.Data.Works.Select(w => w.ToPlan()), state.Works);
+            settlement.Festival = state.Festival ?? new FestivalSave();
             if (state.Known && !first)
             {
                 Discover(settlement);

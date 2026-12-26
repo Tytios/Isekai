@@ -109,6 +109,18 @@ public partial class VillageResource : Resource
     [Export]
     public Godot.Collections.Array<VillagerResource> Villagers { get; set; } = new();
 
+    /// <summary>Ce que le village aimerait bâtir, avec l'aide du héros.</summary>
+    [Export]
+    public Godot.Collections.Array<VillageWorkResource> Works { get; set; } = new();
+
+    /// <summary>L'habitant qui tient les comptes des travaux.</summary>
+    [Export]
+    public string WorksKeeper { get; set; } = string.Empty;
+
+    /// <summary>Ses fêtes, une par saison.</summary>
+    [Export]
+    public Godot.Collections.Array<FestivalResource> Festivals { get; set; } = new();
+
     /// <summary>Armes et boucliers que vend le marchand (au prix de chacun).</summary>
     [Export]
     public Godot.Collections.Array<WeaponResource> WeaponStock { get; set; } = new();

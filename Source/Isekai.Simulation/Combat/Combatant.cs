@@ -87,6 +87,8 @@ public sealed class Combatant
         TurnSteps = source.TurnSteps;
         HasAttacked = source.HasAttacked;
         IsPatient = source.IsPatient;
+        // Le journal des cartes du vrai combat ne doit pas être touché par l'aperçu.
+        Brace = source.Brace is { } brace ? brace with { Use = null } : null;
     }
 
     /// <summary>Copie indépendante de l'état (sans le coup préparé).</summary>
@@ -183,6 +185,9 @@ public sealed class Combatant
 
     /// <summary>Coup préparé qui partira au début de son prochain tour.</summary>
     public PreparedStrike? Prepared { get; internal set; }
+
+    /// <summary>Lance en arrêt, prête pour le premier qui approche.</summary>
+    public Brace? Brace { get; internal set; }
 
     /// <summary>Coups préparés d'affilée partis dans le vide : l'IA finit par en tirer la leçon.</summary>
     public int Whiffs { get; internal set; }

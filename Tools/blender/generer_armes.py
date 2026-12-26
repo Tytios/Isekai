@@ -220,14 +220,55 @@ def pickaxe():
     return m
 
 
+def leaf(m, z0, z1, width, thick, mat="acier"):
+    """Fer de lance en feuille : étroit à la douille, large au tiers, effilé jusqu'à la pointe."""
+    m.loft([(z0 + (z1 - z0) * k, width * w, thick * max(.25, w) ** .5, 0, 0, {}) for k, w in ((0, .36), (.16, .80), (.34, 1), (.62, .72), (1, .04))], mat, sides=4, phase=0)
+
+
 def spear():
     """Lance du garde : hampe de frêne, fer en feuille, un lien de cuir."""
     m = Mesh()
     m.loft([(-1.10, .020, .020, 0, 0, {}), (-.30, .024, .024, 0, 0, {}), (.60, .023, .023, 0, 0, {}), (1.10, .019, .019, 0, 0, {})], "bois_clair", sides=8)
     m.spike((0, 0, -1.08), (0, 0, -1.20), .024, "acier_sombre", sides=6)
-    grip(m, -.16, .14)
+    m.loft([(-.16, .031, .031, 0, 0, {}), (.14, .031, .031, 0, 0, {})], "cuir_sombre", sides=8)
     m.loft([(1.02, .030, .030, 0, 0, {}), (1.16, .022, .022, 0, 0, {})], "acier_sombre", sides=8)
-    blade(m, 1.14, 1.52, .052, .016, point=.24)
+    leaf(m, 1.13, 1.54, .058, .018)
+    return m
+
+
+def hardened_stake():
+    """Une perche écorcée à moitié, la pointe noircie au feu."""
+    m = Mesh()
+    m.loft([(-1.05, .024, .022, .020, 0, {}), (-.55, .027, .025, -.010, .006, {}), (-.05, .026, .025, .008, 0, {}), (.40, .028, .026, -.012, -.004, {}), (.86, .027, .025, .004, 0, {})], "bois", sides=6)
+    m.loft([(.86, .027, .025, .004, 0, {}), (1.12, .026, .024, .002, 0, {})], "bois_clair", sides=6)
+    m.spike((.002, 0, 1.12), (0, 0, 1.42), .028, "cuir_sombre", sides=6)
+    m.loft([(-.16, .032, .030, 0, 0, {}), (.0, .034, .031, .004, 0, {}), (.14, .032, .030, .002, 0, {})], "lin", sides=6)
+    m.spike((.012, .010, .44), (.062, .014, .53), .016, "bois_clair", sides=5)
+    return m
+
+
+def flint_spear():
+    """La même perche, redressée, avec une feuille de silex dans la fente et trois tours de lien."""
+    m = Mesh()
+    m.loft([(-1.08, .023, .022, 0, 0, {}), (-.30, .026, .025, -.006, 0, {}), (.45, .026, .025, .006, 0, {}), (1.10, .025, .024, 0, 0, {})], "bois", sides=6)
+    m.loft([(-.17, .032, .030, -.004, 0, {}), (.15, .032, .030, .002, 0, {})], "cuir", sides=6)
+    m.solid([(-.020, -.012, 1.02), (.020, -.012, 1.02), (.074, -.016, 1.19), (.058, -.014, 1.32), (.006, -.004, 1.50), (-.062, -.014, 1.30), (-.070, -.016, 1.18)]
+            + [(-.020, .012, 1.02), (.020, .012, 1.02), (.074, .016, 1.19), (.058, .014, 1.32), (.006, .004, 1.50), (-.062, .014, 1.30), (-.070, .016, 1.18)],
+            [tuple(range(7)), tuple(reversed(range(7, 14)))] + [((i + 1) % 7, i, i + 7, (i + 1) % 7 + 7) for i in range(7)], "acier_sombre")
+    wrap(m, [(1.00, 0), (1.05, 0), (1.10, 0)], .034)
+    return m
+
+
+def boar_spear():
+    """Épieu de veneur : large fer en feuille et deux oreilles recourbées vers l'avant, en V."""
+    m = Mesh()
+    m.loft([(-1.08, .022, .022, 0, 0, {}), (0, .027, .026, 0, 0, {}), (1.02, .024, .024, 0, 0, {})], "bois", sides=8)
+    m.spike((0, 0, -1.06), (0, 0, -1.17), .026, "acier_sombre", sides=6)
+    m.loft([(-.18, .034, .033, 0, 0, {}), (.16, .034, .033, 0, 0, {})], "cuir_sombre", sides=8)
+    m.loft([(.96, .034, .034, 0, 0, {}), (1.14, .026, .026, 0, 0, {})], "acier_sombre", sides=8)
+    for s in (-1, 1):
+        m.spike((s * .020, 0, 1.03), (s * .135, 0, 1.17), .024, "acier_sombre", sides=5)
+    leaf(m, 1.11, 1.60, .080, .020)
     return m
 
 
@@ -510,7 +551,7 @@ def dented_shield():
 
 
 WEAPONS = {"fourreau": scabbard, "carquois": quiver, "epee_courte": short_sword, "dague": dagger, "hache": axe, "baton": staff, "arc_chasse": hunting_bow, "bouclier_rond": round_shield,
-           "dague_gauche": left_dagger, "grimoire": grimoire, "massue": club, "epee_rouillee": rusty_sword, "baton_os": bone_staff, "pioche": pickaxe, "lance": spear,
+           "dague_gauche": left_dagger, "grimoire": grimoire, "massue": club, "epee_rouillee": rusty_sword, "baton_os": bone_staff, "pioche": pickaxe, "lance": spear, "epieu_durci": hardened_stake, "lance_silex": flint_spear, "epieu_veneur": boar_spear,
            "arc_degrossi": rough_bow, "arc_rapiece": patched_bow, "baton_noueux": gnarled_staff, "couteau_silex": flint_knife, "ecu_ecorce": bark_shield,
            "dague_rouillee": rusty_dagger, "hache_ebrechee": notched_axe, "bouclier_cabosse": dented_shield,
            "arc_raidi": braced_bow, "arc_frene": ash_bow, "silex_emmanche": bound_flint, "couteau_veneur": huntsman_knife, "baton_ferre": shod_staff,

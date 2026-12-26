@@ -102,7 +102,14 @@ public partial class WorldController
                 await ProbeExams();
                 await ProbeStories();
                 await ProbeWeather();
+                await ProbeNature();
                 ProbeCompass();
+            }
+
+            if (args.Contains("--probe") || args.Contains("--probe=7"))
+            {
+                await ProbeVillageWorks();
+                await ProbeFestivals();
             }
 
             // Avec le vrai Steam, lancé et connecté : à la main seulement.
@@ -1219,6 +1226,7 @@ public partial class WorldController
         {
             (new[] { "apprentice_staff" }, "goblin_archer"),
             (new[] { "battle_axe" }, "goblin_raider"),
+            (new[] { "guard_spear" }, "lean_wolf"),
             (new[] { "hunter_dagger", "left_dagger" }, "blade_claw_stalker"),
             (new[] { "worn_sword", "grimoire" }, "goblin_shaman"),
         })

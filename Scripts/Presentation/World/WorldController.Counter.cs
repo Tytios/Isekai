@@ -305,6 +305,11 @@ public partial class WorldController
         }
 
         lines.Add($"Quête rendue : +{Coins.Text(reward.Gold)}, +{reward.Xp} XP, +{reward.RankPoints} points de rang.");
+        if (HelpTheVillage(questId) is { } help)
+        {
+            lines.Add(help);
+        }
+
         if (reward.Exam is { } rank)
         {
             lines.Add($"[ SYSTÈME ]  Assez de points pour le rang {rank} : l'épreuve est ouverte, ici, au comptoir.");

@@ -23,6 +23,8 @@ public enum DeedKind
     Escorted,
     RobbedWounded,
     TendedWounded,
+    WorkDone,
+    FairWon,
 }
 
 /// <summary>Un fait d'armes, ou une déconvenue.</summary>

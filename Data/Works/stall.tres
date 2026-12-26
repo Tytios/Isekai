@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VillageWorkResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillageWorkResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/stall_open.tscn" id="open"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/stall_building.tscn" id="building"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/stall_done.tscn" id="done"]
+
+[resource]
+script = ExtResource("script")
+Id = "stall"
+Name = "Le troisième étal"
+Copper = 400
+Materials = {
+"wood_log": 10
+}
+Days = 2
+Standing = 1
+Pitch = "Une fermière des collines voudrait s’installer. Fromage, miel, pommes. Elle demande un étal, je lui ai montré un carré d’herbe. Elle a été polie."
+Before = "Un carré d’herbe entre quatre piquets, côté forge. La ficelle a cédé d’un côté. On devine la place d’un étal, avec beaucoup de bonne volonté."
+During = "Les poteaux sont debout, la toile attend son heure. Ça sent le bois frais."
+Thanks = "Elle s’appelle Aubrée. Elle a refait mes comptes en me rendant la monnaie. Elle avait raison, en plus."
+OpenScene = ExtResource("open")
+BuildingScene = ExtResource("building")
+DoneScene = ExtResource("done")

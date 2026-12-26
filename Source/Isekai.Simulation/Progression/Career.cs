@@ -125,11 +125,11 @@ public sealed class Career
                 case "magic":
                     weights.Add((AdventurerRole.Mage, part));
                     break;
-                case "sword" or "axe" or "staff" when guards:
+                case "sword" or "axe" or "staff" or "lance" when guards:
                     weights.Add((AdventurerRole.Guardian, part * 0.6f));
                     weights.Add((AdventurerRole.Warrior, part * 0.4f));
                     break;
-                case "sword" or "axe" or "staff":
+                case "sword" or "axe" or "staff" or "lance":
                     weights.Add((AdventurerRole.Warrior, part));
                     break;
             }
