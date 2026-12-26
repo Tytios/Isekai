@@ -15,3 +15,5 @@ BuyPrice = 320
 Gear = 5
 DailyStock = 1
 Power = 1
+Solidity = 120
+FullRepairPrice = 25

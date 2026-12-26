@@ -155,6 +155,7 @@ public sealed partial class CombatSession
         foreach (Combatant combatant in _combatants)
         {
             combatant.Cards.RefillHand(Rules.HandSize, _random);
+            combatant.Reserve?.Cards.RefillHand(Rules.HandSize, _random);
         }
 
         AdvanceTurn();
@@ -239,7 +240,7 @@ public sealed partial class CombatSession
     /// <remarks>La carte jouée compte : la magie suit la puissance magique, le reste celle de l'arme.</remarks>
     public int PreviewDamage(Combatant source, Combatant target, int amount, CardDefinition? card = null)
     {
-        int force = source.Mastered(amount) + Fury + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.WeaponPower + source.Edge) + HeightBonus(source.Position, target.Position);
+        int force = source.Mastered(amount) + Fury + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.ArmsPower(card)) + (source.HasMomentum && card is not null ? Rules.MomentumDamage : 0) + HeightBonus(source.Position, target.Position);
         int damage = (int)MathF.Round(force * (1f + MoraleOf(source)));
         // Arrondi au-dessus : sinon la surprise ne changerait rien aux petits coups du début.
         return Math.Max(1, (StrikesFromShadow(source) ? (int)MathF.Ceiling(damage * (1f + Rules.SneakDamage)) : damage) - target.Armor);
@@ -431,7 +432,7 @@ public sealed partial class CombatSession
         combatant.Cards.RemovePlayed(card);
         Events.Publish(new CardPlayedEvent(combatant, definition, target));
 
-        var use = new CardUse(combatant, definition, target) { FromAbove = target is not null && HeightDifference(combatant.Position, target.Position) > 0 };
+        var use = new CardUse(combatant, definition, target) { FromReserve = combatant.UsesReserve, FromAbove = target is not null && HeightDifference(combatant.Position, target.Position) > 0 };
         _cardUses.Add(use);
         _activeUse = use;
         try
@@ -455,12 +456,40 @@ public sealed partial class CombatSession
             }
         }
 
+        // L'élan d'un changement d'arme sert à une seule carte, tous ses coups compris.
+        combatant.HasMomentum &= definition.Kind != CardKind.Attack;
         TrackCombo(combatant, definition, target);
         if (definition.EndsTurn)
         {
             EndTurn(combatant);
         }
 
+        return true;
+    }
+
+    /// <summary>Peut-il sortir l'arme de son dos maintenant ?</summary>
+    public bool CanSwapWeapon(Combatant combatant)
+        => IsTurnOf(combatant) && combatant.Reserve is not null && !combatant.SwappedThisTurn && combatant.DecisionPoints >= Rules.SwapCost;
+
+    /// <summary>
+    /// Change d'arme : les cartes de l'autre arme remplacent celles qu'il a en main, et sa prochaine attaque de ce tour
+    /// gagne <see cref="CombatRules.MomentumDamage"/> dégâts.
+    /// </summary>
+    public bool TrySwapWeapon(Combatant combatant) => Act(new SwapStep(combatant.Id), () => SwapWeapon(combatant));
+
+    private bool SwapWeapon(Combatant combatant)
+    {
+        if (!CanSwapWeapon(combatant) || combatant.Reserve is not { } reserve)
+        {
+            return false;
+        }
+
+        ResetCombo(combatant);
+        combatant.DecisionPoints -= Rules.SwapCost;
+        combatant.ExchangeWeapons(reserve);
+        combatant.SwappedThisTurn = true;
+        combatant.HasMomentum = true;
+        Events.Publish(new WeaponSwappedEvent(combatant));
         return true;
     }
 
@@ -498,6 +527,8 @@ public sealed partial class CombatSession
         combatant.DecisionPoints = 0;
         combatant.FreeSteps = 0;
         combatant.MovesThisTurn = 0;
+        combatant.SwappedThisTurn = false;
+        combatant.HasMomentum = false;
         _ended.Add(combatant);
         if (!IsPreview && !_open.Any(IsTurnOf))
         {
@@ -879,6 +910,8 @@ public sealed partial class CombatSession
         }
 
         combatant.Cards.RefillHand(Rules.HandSize, _random);
+        // L'arme du dos reste prête : en la sortant, on ne découvre rien que l'aperçu n'ait montré.
+        combatant.Reserve?.Cards.RefillHand(Rules.HandSize, _random);
         combatant.DecisionPoints = ExpectedDecisionPoints(combatant);
         combatant.CarriedDecisionPoints = 0;
         combatant.LostDecisionPoints = 0;

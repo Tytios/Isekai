@@ -15,3 +15,5 @@ BuyPrice = 20
 Gear = 7
 DailyStock = 1
 MaxHp = 1
+Solidity = 40
+FullRepairPrice = 8

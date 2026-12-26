@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Isekai.Simulation.Common;
 
 namespace Isekai.Simulation.Cards;
@@ -61,6 +62,25 @@ public sealed class CardPiles
         foreach (CardDefinition card in cards)
         {
             _belt.Add(new CardInstance(card));
+        }
+    }
+
+    /// <summary>Une chose ramassée sur place : jouable une fois, comme un objet de la ceinture.</summary>
+    public void AddToBelt(CardDefinition card) => _belt.Add(new CardInstance(card));
+
+    /// <summary>
+    /// Change d'arme : ses cartes prennent la place des nôtres, pile par pile. Les cartes de statut nous restent (on
+    /// n'essuie pas un crachat en changeant d'arme), la ceinture et les cartes épuisées aussi.
+    /// </summary>
+    internal void ExchangeWith(CardPiles other)
+    {
+        foreach ((List<CardInstance> mine, List<CardInstance> theirs) in new[] { (_hand, other._hand), (_drawPile, other._drawPile), (_discard, other._discard) })
+        {
+            List<CardInstance> stowed = mine.Where(c => c.Definition.Kind != CardKind.Status).ToList();
+            mine.RemoveAll(c => c.Definition.Kind != CardKind.Status);
+            mine.AddRange(theirs);
+            theirs.Clear();
+            theirs.AddRange(stowed);
         }
     }
 

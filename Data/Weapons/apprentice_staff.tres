@@ -25,3 +25,5 @@ SpellPower = 2
 CritChance = 5
 BuyPrice = 500
 Look = ExtResource("r9")
+Durability = 240
+FullRepairPrice = 55

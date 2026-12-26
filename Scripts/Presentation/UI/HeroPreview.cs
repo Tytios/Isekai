@@ -83,7 +83,7 @@ public partial class HeroPreview : SubViewportContainer
     }
 
     /// <summary>Habille le modèle comme le héros.</summary>
-    public void Wear(IEnumerable<HeldItemResource> items) => _view.SetHeldItems(items);
+    public void Wear(IEnumerable<HeldItemResource> items, IEnumerable<HeldItemResource>? stowed = null) => _view.SetHeldItems(items, stowed);
 
     public override void _GuiInput(InputEvent inputEvent)
     {

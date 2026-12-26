@@ -57,6 +57,10 @@ public partial class ItemResource : Resource
     [Export]
     public bool TeachesRecipe { get; set; }
 
+    /// <summary>Trousse d'entretien : part de solidité rendue à la pièce la plus abîmée (0 : ne répare rien).</summary>
+    [Export(PropertyHint.Range, "0,1,0.05")]
+    public float Mends { get; set; }
+
     /// <summary>Quantité remise chaque jour à l'étal du marchand qui en vend.</summary>
     [Export(PropertyHint.Range, "1,20")]
     public int DailyStock { get; set; } = 3;
@@ -87,6 +91,14 @@ public partial class ItemResource : Resource
     /// <summary>Emplacements d'utilitaires (ceinture) : autant de cartes de consommables en combat.</summary>
     [Export(PropertyHint.Range, "0,6")]
     public int BeltSlots { get; set; }
+
+    /// <summary>Solidité : coups qu'elle encaisse avant de ne plus protéger qu'à moitié (0 : ne s'use pas).</summary>
+    [Export(PropertyHint.Range, "0,2000")]
+    public int Solidity { get; set; }
+
+    /// <summary>Prix d'une remise à neuf quand elle est au bout du rouleau, en cuivre.</summary>
+    [Export(PropertyHint.Range, "0,100000")]
+    public int FullRepairPrice { get; set; }
 
     public GearDefinition ToGear() => new(Id, Gear, new GearStats(MaxHp, Armor, Power, DecisionPoints, Speed, BeltSlots));
 

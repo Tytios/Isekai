@@ -167,7 +167,7 @@ Ce sont les attaques, sorts et techniques utilisables en combat.
 - **Le campement** : à établir en exploration (objet consommable, kit de camp, ou compétence de survie), hors de portée des monstres, peut-être interrompu par une attaque nocturne. Il sert aussi à se reposer (fatigue, §7.8) et se soigner. Il récupère moins bien que l'auberge.
 - **Changer d'arme en exploration** : permis n'importe où.
   - Même type d'arme (ex. épée à une main droppée plus puissante) : aucune carte bloquée.
-  - Type différent : les cartes génériques liées à l'ancien type deviennent injouables (cartes « mortes » en main) jusqu'à la prochaine modification du deck en lieu sûr.
+  - Type différent : le deck composé pour cette arme revient avec elle (depuis le 26/12/2026 ; plus de cartes « mortes »). Une arme jamais portée reçoit un deck de départ. Voir §7.18.
 - **Taille du deck** : 3 cartes au départ, puis +1 emplacement par palier de niveau du personnage, jusqu'à 20 cartes maximum. Le deck est un panel de compétences qui s'agrandit avec le personnage.
   - Au départ, on choisit donc 3 cartes parmi les 6 de l'arme.
 - **Main de 6 cartes**, complétée jusqu'à 6 à chaque tour (dans la limite des cartes disponibles).
@@ -373,6 +373,7 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
 - **Un consommable est une carte de ceinture** : potion, bandage, cataplasme, antidote, fiole acide. Elle s'ajoute à la main sans compter dans sa limite, coûte des PD, et chaque exemplaire joué quitte le sac, même en cas de défaite. Une seule fois par combat et par emplacement.
 - **La ceinture fixe leur nombre** : 1 avec la ceinture de recrue, plus avec les suivantes. C'est le frein qui garde les combats tendus.
 - **Fenêtre du sac** (touche I) : le héros en pied entouré de sa tenue, la ceinture dessous, le sac en icônes ; une case choisie montre son détail et ses actions.
+- **La tenue s'use** aux coups reçus et se répare (§7.18).
 - **Épée usée** au départ (−1 dégât), l'épée d'entraînement (−2) reste à la formation, l'épée courte s'achète, l'épée d'acier (+1) se forge.
 
 ### 7.14 Le terrain comme arme (25/12/2026, demandé par l'auteur, réalisé)
@@ -405,6 +406,28 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
   Les chiffres s'écrivent au survol.
 - Sa flèche (ou P, ou la croix à droite) ouvre le détail : nom, chiffres, XP, bourse, rang, quêtes, météo, repas, effets en
   combat. Le choix est retenu.
+
+### 7.18 Seconde arme, armes de fortune et usure (26/12/2026, demandé par l'auteur, réalisé)
+
+But : ne pas s'ennuyer au début avec trois cartes, et pouvoir changer de façon de jouer sans menu.
+
+- **Une seconde arme dans le dos**, visible sur le personnage. Une touche (R, ou le stick gauche) l'échange avec celle qu'on
+  tient, partout et en plein combat. Au début, cela fait 3 + 3 cartes.
+- **En combat** : 2 PD, une fois par tour, dans la file d'actions comme le reste. La prochaine attaque du tour gagne
+  2 dégâts (l'élan). Les cartes de statut suivent le combattant, pas l'arme. L'enchaînement en cours est perdu.
+- **Un deck par équipement** : l'épée, l'arc, l'épée et le bouclier ont chacun le leur. Composer un deck demande toujours
+  un lieu sûr ; en changer, non.
+- **Armes de fortune**, sans atelier ni maître, avec du bois mort, de la fibre et une pierre : arc dégrossi, bâton noueux,
+  couteau de silex, écu d'écorce. Elles frappent presque comme les vraies mais s'usent cinq fois plus vite.
+- **Armes amochées** ramassées sur les maraudeurs, bandits et gobelins : dague rouillée, hache ébréchée, arc rapiécé,
+  bouclier cabossé. Le jeu donne d'abord ce qu'on n'a pas ; un double remet à moitié en état celle qu'on possède.
+- **Usure** : un point par carte jouée avec l'arme, un point à une pièce de tenue par coup reçu. Sous un quart : −1 dégât.
+  À zéro : −2 dégâts, ou une tenue qui protège à moitié. **Rien ne casse jamais.** La jauge n'apparaît que sur ce qui a servi.
+- **Réparer** : Garrun et Ferrand remettent à neuf contre des pièces (environ 12 % du prix d'achat) ; Garin, le père, sait
+  remonter jusqu'à la moitié ; la trousse d'entretien rend un tiers, n'importe où.
+- **À portée de main** : chaque combat met une carte trouvée sur place à côté de la ceinture, à usage unique : pierre,
+  branche morte ou poignée de sable selon le terrain. Elle ne dépend pas de l'arme tenue.
+- Règles : `WeaponSet`, `Upkeep`, `Loadout` ; prix et chances dans `Data/`.
 
 ## 8. Engagement, terrain de combat et fuite
 
@@ -626,7 +649,7 @@ Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou 
 
 ### 10.4 Débuts des métiers, forge et maîtres (23/12/2026, demandé par l'auteur, réalisé)
 
-- **Règle** : la plupart des premières recettes d'un métier se font **sans établi** ; les suivantes en demandent un. On ne forge pas une arme sans forge.
+- **Règle** : la plupart des premières recettes d'un métier se font **sans établi** ; les suivantes en demandent un. On ne forge pas une arme de fer sans forge ; une arme de fortune, si (§7.18).
 - **Maîtres** : un maître n'accepte un élève qu'à partir d'un niveau minimum de métier.
 - **Travail à froid (réalisé)** : le forgeron débute sans feu et n'importe où : tailler une pierre à aiguiser, redresser une lame tordue (trouvée sur les gobelins, bandits et squelettes), marteler une boucle de cuivre.
 - **Le maître ouvre la forge (réalisé)** : les armes et l'acier demandent l'accord d'un maître, qui exige un niveau minimum et une pièce de sa main. Les anciennes parties gardent leur accès. Règles : `MasterTrial` et `Crafts`, données dans `Data/catalog.tres`.
@@ -834,6 +857,7 @@ Le monde avance par quarts de journée, que le héros regarde ou non. Tout est d
 
 - **Maude Treize-Essieux et Anselme** vont d'un village à l'autre en carriole. On peut les arrêter, acheter, vendre et demander où tel objet se vend bien.
 - **Bandits** : un repaire s'installe parfois près de la route. Il grossit, attaque les carrioles et entasse ce qu'il vole. Il se visite : salles, sentinelles, chef, coffre. Le vider rend la route sûre pour un temps.
+- **Maraudeurs** (niveau 2, 26/12/2026) : des paysans qui ont mal tourné. Ils montent la garde des premiers repaires et accompagnent les embuscades tant que le héros est sous le niveau 4.
 - **Escorte** (rang moyen) : à cheval, on suit la carriole ; sans monture, on peut monter à côté du marchand. S'éloigner donne d'abord un avertissement, puis un délai pour revenir, puis l'échec.
 
 ### 11.6 Poids, dépeçage et montures (24/12/2026, demandé par l'auteur, réalisé)
@@ -930,7 +954,7 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 - **Mort** : remplacé le 23/12/2026 par le choix du retour (§10.3).
 - **Rattrapage** : remplacé le 24/12/2026 par le temps d'absence (§11.7).
 - **Consommables et campement** : sac en exploration (touche I ou Tab). Un kit de campement déplace le camp à côté du héros (un seul camp à la fois). Se reposer au camp avec des monstres hostiles à 3 dalles ou moins risque une attaque nocturne (20 % par monstre, 60 % au plus) : repos à moitié, rôdeurs en alerte.
-- **Équipement (§7.1, §7.7)** : armes en données (`Data/Weapons/`). Avec un bouclier, l'arme ne fournit que 3 cartes au deck, au choix. Changer d'arme est permis partout, depuis le sac ; les cartes d'une arme non portée deviennent « mortes » (injouables, elles encombrent la main) jusqu'au prochain feu de camp, où le deck se recompose seul. L'arc se tient à deux mains (pas de bouclier).
+- **Équipement (§7.1, §7.7)** : armes en données (`Data/Weapons/`). Avec un bouclier, l'arme ne fournit que 3 cartes au deck, au choix. Changer d'arme est permis partout, depuis le sac ; chaque équipement garde son propre deck (§7.18, qui a remplacé les cartes « mortes » le 26/12/2026). L'arc se tient à deux mains (pas de bouclier).
 - **Cartes hybrides (§6)** : débloquées quand deux familles atteignent un niveau. Première : Charge au bouclier (épée + bouclier, niveau 2 chacune).
 - **Gros monstre solitaire (§9)** : le Loup alpha (niveau 6, 55 PV) défend un territoire de 3 dalles : il attaque tout intrus vu, quel que soit son niveau. Carte Charge : fonce en ligne droite, +1 dégât par case, un obstacle l'arrête.
 - **Statuts (§7.3)** : Venin (−2 PV par tour en main), Entrave (marcher coûte 3×), Toile (attaques +2 PD, marche 2×). Ils diffèrent un peu des idées d'origine (Entrave « déplacement impossible », Toile « se défausse seule ») : à trancher.

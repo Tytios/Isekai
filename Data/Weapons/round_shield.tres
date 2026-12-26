@@ -21,3 +21,5 @@ Cards = [ExtResource("c10"), ExtResource("c11"), ExtResource("c12")]
 Combos = [ExtResource("k1")]
 BuyPrice = 300
 Look = ExtResource("2_look")
+Durability = 240
+FullRepairPrice = 40

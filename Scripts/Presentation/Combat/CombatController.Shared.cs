@@ -377,6 +377,8 @@ public partial class CombatController
             more = false;
             foreach (TurnPlanner plan in plans)
             {
+                // Avant de jouer, pas après : l'autre peut répondre à l'enchaînement pendant que l'animation tourne encore ici.
+                _reply = null;
                 if (!plan.ExecuteNext(skipRefused: true))
                 {
                     continue;
@@ -412,7 +414,6 @@ public partial class CombatController
 
     private async Task<ComboOutcome> AskCombo(Combatant other)
     {
-        _reply = null;
         return await Until(() => _reply is ComboStep, ReplySeconds) ? ((ComboStep)_reply!).Outcome : ComboOutcome.Missed;
     }
 

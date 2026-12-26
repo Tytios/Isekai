@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/crude_bow.png" id="9_art"]
+[ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="1_weapon"]
+[ext_resource type="Resource" path="res://Data/Combos/bow_double_shot.tres" id="k1"]
+[ext_resource type="Resource" path="res://Data/Held/crude_bow.tres" id="2_look"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_shot.tres" id="c10"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_quick_shot.tres" id="c11"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_aimed_shot.tres" id="c12"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_volley.tres" id="c13"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_strike.tres" id="c14"]
+[ext_resource type="Resource" path="res://Data/Cards/bow_dodge.tres" id="c15"]
+
+[resource]
+script = ExtResource("1_weapon")
+Icon = ExtResource("9_art")
+Id = "crude_bow"
+Name = "Arc dégrossi"
+Description = "Une branche, une corde de fibres, et beaucoup d'optimisme. Il tire."
+Family = "bow"
+Slot = 0
+TwoHanded = true
+Cards = [ExtResource("c10"), ExtResource("c11"), ExtResource("c12"), ExtResource("c13"), ExtResource("c14"), ExtResource("c15")]
+Combos = [ExtResource("k1")]
+BuyPrice = 0
+Look = ExtResource("2_look")
+CritChance = 4
+Durability = 45
+FullRepairPrice = 10

@@ -7,6 +7,14 @@ namespace Isekai.Data;
 [GlobalClass]
 public partial class CombatRulesResource : Resource
 {
+    /// <summary>PD que coûte un changement d'arme, une fois par tour.</summary>
+    [Export(PropertyHint.Range, "0,10")]
+    public int SwapCost { get; set; } = 2;
+
+    /// <summary>Dégâts en plus pour la première attaque après un changement d'arme.</summary>
+    [Export(PropertyHint.Range, "0,10")]
+    public int MomentumDamage { get; set; } = 2;
+
     [Export(PropertyHint.Range, "1,12")]
     public int HandSize { get; set; } = 6;
 
@@ -209,6 +217,8 @@ public partial class CombatRulesResource : Resource
     public CombatRules ToRules() => new()
     {
         HandSize = HandSize,
+        SwapCost = SwapCost,
+        MomentumDamage = MomentumDamage,
         CritMultiplier = CritMultiplier,
         SneakDamage = SneakDamage,
         FuryAfterRound = FuryAfterRound,

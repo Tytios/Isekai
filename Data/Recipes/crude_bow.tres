@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RecipeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/RecipeResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "crude_bow"
+Profession = 4
+MinLevel = 1
+Ingredients = Dictionary[String, int]({"wood_log": 2, "plant_fiber": 2})
+ResultId = "crude_bow"
+Xp = 8
+Station = 0
+IsWeapon = true

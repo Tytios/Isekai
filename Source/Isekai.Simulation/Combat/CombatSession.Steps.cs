@@ -50,6 +50,7 @@ public sealed partial class CombatSession
                 MoveStep move => TryMove(actor, new HexCoord(move.Q, move.R)),
                 CardStep card => CardOf(actor, card) is { } played && (card.Target is null || ById(card.Target) is not null) && TryPlayCard(actor, played, ById(card.Target)),
                 FleeStep => TryFlee(actor),
+                SwapStep => TrySwapWeapon(actor),
                 EndTurnStep => EndTurn(actor),
                 ComboStep combo => ResolveCombo(actor, combo.Outcome),
                 DefenseStep defense => React(actor, defense.Outcome),
@@ -127,7 +128,7 @@ public sealed partial class CombatSession
             Mix(c.Mana ?? -1);
             Mix(c.Position.Q);
             Mix(c.Position.R);
-            Mix((c.HasFled ? 1 : 0) + (c.IsFleeing ? 2 : 0) + (c.Prepared is null ? 0 : 4) + (_ended.Contains(c) ? 8 : 0) + (c.Ai is null ? 16 : 0));
+            Mix((c.HasFled ? 1 : 0) + (c.IsFleeing ? 2 : 0) + (c.Prepared is null ? 0 : 4) + (_ended.Contains(c) ? 8 : 0) + (c.Ai is null ? 16 : 0) + (c.UsesReserve ? 32 : 0) + (c.HasMomentum ? 64 : 0));
             Mix(c.Cards.DrawPile.Count);
             foreach (CardInstance card in c.Cards.Hand.Concat(c.Cards.Belt))
             {

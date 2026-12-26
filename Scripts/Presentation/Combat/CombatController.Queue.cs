@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Isekai.Core;
 using Isekai.Presentation.UI;
+using Isekai.Presentation.World;
 using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Hex;
@@ -21,13 +22,24 @@ public partial class CombatController
     private ulong _refusalUntil;
 
     /// <summary>Enchaînements des armes du héros, prêts ou non, tels que le deck les montre.</summary>
-    public Func<IReadOnlyList<ComboLine>> ComboLines { get; set; } = Array.Empty<ComboLine>;
+    /// <remarks>Vrai : ceux de l'arme qu'il avait dans le dos au début du combat.</remarks>
+    public Func<bool, IReadOnlyList<ComboLine>> ComboLines { get; set; } = _ => Array.Empty<ComboLine>();
+
+    /// <summary>Montre sur le personnage l'arme qu'il vient de sortir (fourni par le monde).</summary>
+    public Action<UnitView, Combatant>? ShowWeapon { get; set; }
 
     /// <summary>La file en cours (sondes).</summary>
     public IReadOnlyList<PlannedAction> Queued => _plan?.Actions ?? Array.Empty<PlannedAction>();
 
     /// <summary>Le joueur a-t-il la main ? (sondes)</summary>
     public bool IsComposing => _awaitingPlayer && _plan is not null;
+
+    /// <summary>Vide la file (sondes).</summary>
+    public void ClearQueue()
+    {
+        _plan?.Clear();
+        RefreshPlan();
+    }
 
     /// <summary>
     /// Compose un tour qu'on peut jouer dans tous les sens (un pas, une parade, ou deux pas voisins), et renvoie sa copie
@@ -77,6 +89,7 @@ public partial class CombatController
             _refusal = blocked switch
             {
                 PlannedCard card => $"Impossible dans cet ordre : « {card.Card.Definition.Name} » ne pourrait plus se jouer.",
+                PlannedSwap => "Impossible dans cet ordre : il ne resterait pas de quoi changer d'arme.",
                 PlannedMove => "Impossible dans cet ordre : un déplacement ne pourrait plus se faire.",
                 _ => "La fuite termine le tour : elle reste en dernier.",
             };
@@ -108,11 +121,12 @@ public partial class CombatController
         // La pioche se lit par ordre alphabétique : son ordre réel reste une surprise.
         Add("PRÉVUES CE TOUR", Queued.OfType<PlannedCard>().Select(c => c.Card));
         Add("EN MAIN", shown.Cards.Hand);
-        Add("À LA CEINTURE", shown.Cards.Belt);
+        Add("À PORTÉE DE MAIN", shown.Cards.Belt);
+        Add($"DANS LE DOS : {shown.Reserve?.Name.ToUpperInvariant()}", shown.Reserve?.Cards.Hand ?? Enumerable.Empty<CardInstance>());
         Add("DANS LA PIOCHE", shown.Cards.DrawPile.OrderBy(c => c.Definition.Name, StringComparer.CurrentCulture));
         Add("DÉFAUSSÉES", shown.Cards.Discard.Where(c => !queued.Contains(c)));
         Add("ÉPUISÉES", shown.Cards.Exhausted.Where(c => !queued.Contains(c)));
-        _deckMenu.Open(entries, ComboLines(), () => _preparing ? _preparationLeft : _clock.Remaining);
+        _deckMenu.Open(entries, ComboLines(shown.UsesReserve), () => _preparing ? _preparationLeft : _clock.Remaining);
     }
 
     private void ShutDeck() => _deckMenu?.Shut();

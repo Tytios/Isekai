@@ -102,3 +102,6 @@ public sealed record AllyOrderGivenEvent(Combatant Leader, AllyOrder? Order);
 
 /// <summary>Un allié s'est interposé.</summary>
 public sealed record AllyGuardedEvent(Combatant Guard, Combatant Protected);
+
+/// <summary>Il a sorti l'arme de son dos.</summary>
+public sealed record WeaponSwappedEvent(Combatant Combatant);

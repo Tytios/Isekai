@@ -16,3 +16,5 @@ DailyStock = 1
 MaxHp = 6
 Armor = 1
 Speed = 8
+Solidity = 160
+FullRepairPrice = 90

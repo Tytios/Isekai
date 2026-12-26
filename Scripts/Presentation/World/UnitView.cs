@@ -56,6 +56,7 @@ public partial class UnitView : Node3D
     private bool _isDead;
     private readonly System.Collections.Generic.List<BoneAttachment3D> _held = new();
     private readonly List<HeldItemResource> _items = new();
+    private readonly List<HeldItemResource> _stowed = new();
     private bool _armed;
     private Node3D? _model;
     private Vector3 _modelRest;
@@ -1211,10 +1212,14 @@ public partial class UnitView : Node3D
     }
 
     /// <summary>Change l'équipement visible : armes, bouclier, fourreau, carquois.</summary>
-    public void SetHeldItems(IEnumerable<HeldItemResource> items)
+    /// <param name="items">Ce qu'il tient, ou range hors combat.</param>
+    /// <param name="stowed">Ce qu'il garde dans le dos même en combat (seconde arme).</param>
+    public void SetHeldItems(IEnumerable<HeldItemResource> items, IEnumerable<HeldItemResource>? stowed = null)
     {
         _items.Clear();
         _items.AddRange(items);
+        _stowed.Clear();
+        _stowed.AddRange(stowed ?? Enumerable.Empty<HeldItemResource>());
         WearItems();
     }
 
@@ -1253,7 +1258,61 @@ public partial class UnitView : Node3D
             Attach(item.Sheath, item.StowBone, Placement(item.SheathPosition, item.SheathRotation));
         }
 
+        foreach (HeldItemResource item in _stowed)
+        {
+            // La place est déjà prise (deux armes à la ceinture, deux dans le dos) : l'autre côté.
+            List<HeldItemResource> beside = _items.Where(i => i.StowBone == item.StowBone).ToList();
+            Attach(item.Model, item.StowBone, Beside(item, beside));
+            if (!_items.Any(i => i.Sheath == item.Sheath))
+            {
+                Transform3D sheath = Placement(item.SheathPosition, item.SheathRotation);
+                Attach(item.Sheath, item.StowBone, beside.Count > 0 && item.StowBone == "hips" ? Mirror(sheath) : sheath);
+            }
+        }
+
         ApplySilhouette();
+    }
+
+    /// <summary>
+    /// Où ranger la seconde arme à côté de la première : à la ceinture, de l'autre côté ; dans le dos, par-dessus, et
+    /// penchée dans l'autre sens pour que les deux se croisent.
+    /// </summary>
+    private static Transform3D Beside(HeldItemResource item, IReadOnlyList<HeldItemResource> beside)
+    {
+        Transform3D place = Placement(item.StowPosition, item.StowRotation);
+        if (beside.Count == 0)
+        {
+            return place;
+        }
+
+        if (item.StowBone == "hips")
+        {
+            return Mirror(place);
+        }
+
+        float lean = Lean(item);
+        Transform3D crossed = lean != 0f && beside.Any(b => Mathf.Sign(Lean(b)) == Mathf.Sign(lean)) ? Mirror(place) : place;
+        // Par-dessus une arme, un doigt suffit ; par-dessus un bouclier, qui est bombé, il faut plus de place.
+        return crossed.Translated(new Vector3(0f, 0f, beside.Any(b => Lean(b) == 0f) ? -0.27f : -0.13f));
+    }
+
+    /// <summary>De quel côté penche le haut d'un objet long rangé dans le dos (0 : il est rond, ou droit).</summary>
+    private static float Lean(HeldItemResource item)
+    {
+        // Un arc se range de profil : sa longueur suit l'axe Y du modèle ; toutes les autres armes suivent Z.
+        bool sideways = Mathf.IsEqualApprox(Mathf.Abs(item.StowRotation.Y), 90f);
+        Basis basis = Placement(item.StowPosition, item.StowRotation).Basis;
+        // Les modèles sortent de Blender : leur longueur (Z là-bas) est Y ici, et la branche d'un arc (Y) est Z.
+        Vector3 along = sideways ? basis.Z : basis.Y;
+        float lean = along.X * along.Y;
+        return Mathf.Abs(lean) < 0.05f ? 0f : lean;
+    }
+
+    /// <summary>Le même rangement de l'autre côté du corps ; le second retournement garde le modèle à l'endroit.</summary>
+    private static Transform3D Mirror(Transform3D place)
+    {
+        Basis flip = Basis.FromScale(new Vector3(-1f, 1f, 1f));
+        return new Transform3D(flip * place.Basis * flip, place.Origin with { X = -place.Origin.X });
     }
 
     private static Transform3D Placement(Vector3 position, Vector3 degrees)

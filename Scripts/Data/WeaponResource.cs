@@ -47,6 +47,14 @@ public partial class WeaponResource : Resource
     [Export(PropertyHint.Range, "0,60")]
     public int CritChance { get; set; }
 
+    /// <summary>Solidité : cartes qu'on peut jouer avec avant qu'elle ne vaille plus grand-chose (0 : ne s'use pas).</summary>
+    [Export(PropertyHint.Range, "0,2000")]
+    public int Durability { get; set; }
+
+    /// <summary>Prix d'une remise à neuf quand elle est au bout du rouleau, en cuivre.</summary>
+    [Export(PropertyHint.Range, "0,100000")]
+    public int FullRepairPrice { get; set; }
+
     /// <summary>Prix chez le marchand (0 : il n'en vend pas).</summary>
     [Export(PropertyHint.Range, "0,100000000,or_greater")]
     public int BuyPrice { get; set; }

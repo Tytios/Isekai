@@ -574,6 +574,11 @@ public partial class WorldController : Node3D
             OpenGuildCard();
             GetViewport().SetInputAsHandled();
         }
+        else if (inputEvent.IsActionPressed(InputActions.SwapWeapon))
+        {
+            SwapWeapons();
+            GetViewport().SetInputAsHandled();
+        }
         else if (inputEvent.IsActionPressed(InputActions.Crouch) && CanCrouch)
         {
             Crouch(!_crouching);
@@ -717,6 +722,7 @@ public partial class WorldController : Node3D
             Look = _look,
             Meal = _meal,
             Horse = _ownsHorse,
+            Wear = _upkeep.Wear.ToDictionary(kv => kv.Key, kv => kv.Value),
         },
         World = new WorldSave
         {
@@ -916,6 +922,15 @@ public partial class WorldController : Node3D
             foreach (string itemId in _itemsById.Keys)
             {
                 _inventory.Add(itemId, 1);
+            }
+        }
+
+        // « --worn=part » : tout l'équipement a déjà servi (jauges d'usure, réparations).
+        if (args.FirstOrDefault(a => a.StartsWith("--worn=", System.StringComparison.Ordinal)) is { } used && float.TryParse(used["--worn=".Length..], System.Globalization.CultureInfo.InvariantCulture, out float share))
+        {
+            foreach (string id in _loadout.Owned.Concat(_outfit.Worn.Values).ToList())
+            {
+                _upkeep.Use(id, SolidityOf(id), (int)(SolidityOf(id) * share));
             }
         }
 
@@ -1461,7 +1476,6 @@ public partial class WorldController : Node3D
 
         // Le mélange des pioches a son propre hasard : celui du combat repart ainsi du même point chez l'autre joueur.
         var shuffle = new SeededRandom(arenaSeed ^ 0x3C5A);
-        List<ComboResource> combos = HeroCombos();
         Combatant hero = HeroFighter(heroStart, cardData, shuffle, fromShadow && heroHasInitiative);
         views[hero] = _heroView;
 
@@ -1489,6 +1503,14 @@ public partial class WorldController : Node3D
         // Groupes d'aventuriers proches ou engagés : ils jouent juste après le héros (§10).
         var allies = AddAllies(joining, starts.Allies, cardData, views, portraits, hero.FromShadow);
         _lastAllies = allies.Count;
+        if (!training)
+        {
+            PickUpFind(hero, place, arenaSeed, cardData);
+            foreach (Combatant friend in allies.Select(a => a.Combatant).Where(c => c.Ai is null))
+            {
+                PickUpFind(friend, place, arenaSeed, cardData);
+            }
+        }
 
         // Initiative : celui qui a repéré l'autre joue en premier (§8.1).
         IEnumerable<Combatant> order = heroHasInitiative ? monsters.Prepend(hero) : monsters.Append(hero);
@@ -1502,6 +1524,7 @@ public partial class WorldController : Node3D
         };
         // Mémoire des monstres (§9) : un coup préparé qui touche est une leçon pour l'espèce.
         var lessons = new List<string>();
+        CountHits(session, hero);
         System.IDisposable memoryWatch = _memory.Watch(session, species => lessons.Add(species));
 
         // Chaque carte jouée compte pour la carrière ; les sorts, pour la magie.
@@ -1556,11 +1579,11 @@ public partial class WorldController : Node3D
         };
         _combat.Portraits = portraits;
         _combat.HeroPortrait = Hero.Portrait;
-        SetUpFightFeel(_combat, combos, cardData);
+        SetUpFightFeel(_combat, cardData);
         _combat.CardGains = () => _lastCardGains;
         _combat.OutcomeDetails = finished =>
         {
-            string details = _duel is not null ? "Une épreuve : ni butin, ni expérience. Juste ton nom, et ce qu'on en dira." : _fistFight ? "Une bagarre : ni butin, ni expérience. Mais on en parlera." : training ? "Combat d'entraînement : ni fatigue, ni expérience." : string.Join("\n", new[] { ApplyRewards(finished, hero), string.Join("\n", GrowMagic(hero.Mana ?? 0, casts)), ApplyCombatFatigue(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
+            string details = _duel is not null ? "Une épreuve : ni butin, ni expérience. Juste ton nom, et ce qu'on en dira." : _fistFight ? "Une bagarre : ni butin, ni expérience. Mais on en parlera." : training ? "Combat d'entraînement : ni fatigue, ni expérience." : string.Join("\n", new[] { ApplyRewards(finished, hero), string.Join("\n", GrowMagic(hero.Mana ?? 0, casts)), ApplyCombatFatigue(finished, hero), SettleWear(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
             // L'autre joueur a fini en même temps : il n'attend pas qu'on ait lu.
             TellGuestOutcome(allies, finished);
             return details;
@@ -1672,6 +1695,7 @@ public partial class WorldController : Node3D
             return;
         }
 
+        KeepDrawn(hero);
         HexCoord fallenAt = _heroCell;
         Vector3 back = InDen ? _foughtFrom : Grid.CellToWorld(_heroCell);
         RememberFight(session, byCombatant);
@@ -1762,7 +1786,7 @@ public partial class WorldController : Node3D
         view.Footfall += OnHeroFootfall;
         view.ShowThroughWalls(new Color(0.5f, 0.82f, 1f));
         AddChild(view);
-        view.SetHeldItems(WornItems());
+        view.SetHeldItems(WornItems(), StowedItems());
         return view;
     }
 
@@ -1853,18 +1877,16 @@ public partial class WorldController : Node3D
         return line;
     }
 
-    /// <summary>Le deck du héros, chaque carte à son niveau.</summary>
-    private List<CardDefinition> HeroDeck(Dictionary<CardDefinition, CardResource> cardData)
+    /// <summary>Ces cartes du héros, chacune à son niveau, jouées avec cet équipement.</summary>
+    private List<CardDefinition> CardsOf(IEnumerable<string> ids, Loadout loadout, Dictionary<CardDefinition, CardResource> cardData)
     {
         var deck = new List<CardDefinition>();
-        // À l'essai, une arme se joue avec toutes ses cartes, sans toucher au deck du joueur.
-        IEnumerable<string> ids = _trialWeapon?.Cards.Select(c => c.Id) ?? _progress.Deck;
         foreach (string id in ids)
         {
             if (_cardsById.TryGetValue(id, out CardResource? card))
             {
                 // Carte d'une arme non portée : « morte », elle encombre la main (§7.1).
-                CardDefinition definition = card.ToDefinition(_progress.Card(id).Level, _loadout.IsDead(card.Family), TraitOf(id)?.ToTrait());
+                CardDefinition definition = card.ToDefinition(_progress.Card(id).Level, loadout.IsDead(card.Family), TraitOf(id)?.ToTrait());
                 Register(card, cardData);
                 RegisterStatuses(TraitOf(id)?.Effects, cardData);
                 cardData[definition] = card;
@@ -1872,6 +1894,14 @@ public partial class WorldController : Node3D
             }
         }
 
+        return deck;
+    }
+
+    /// <summary>Le deck du héros, avec ce que la fatigue y ajoute.</summary>
+    private List<CardDefinition> HeroDeck(Dictionary<CardDefinition, CardResource> cardData)
+    {
+        // À l'essai, une arme se joue avec toutes ses cartes, sans toucher au deck du joueur.
+        List<CardDefinition> deck = CardsOf(_trialWeapon?.Cards.Select(c => c.Id) ?? _progress.Deck, _loadout, cardData);
         if (Fatigue.ExhaustionCard is { } exhaustion)
         {
             for (int i = 0; i < _stamina.ExhaustionCards; i++)
@@ -1932,6 +1962,7 @@ public partial class WorldController : Node3D
             loot = ShareLoot(session, hero, loot, lines);
         }
 
+        lines.AddRange(LootWeapons(session, hero));
         lines.AddRange(AdvanceQuests(session, hero, loot));
         if (rewards.CharacterXp > 0)
         {

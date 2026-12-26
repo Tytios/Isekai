@@ -90,7 +90,11 @@ public partial class LivingWorldResource : Resource
     [Export(PropertyHint.Range, "2,12")]
     public int BanditMax { get; set; } = 8;
 
+    /// <summary>Le débutant : on le croise dehors, quand la région est encore calme ou le héros encore neuf.</summary>
     [ExportSubgroup("Les bandits eux-mêmes")]
+    [Export]
+    public MonsterResource? Rookie { get; set; }
+
     [Export]
     public MonsterResource? Thug { get; set; }
 

@@ -9,9 +9,11 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
+import generer_armes as armes  # noqa: E402
 import generer_decor as decor  # noqa: E402
 import generer_taverne as taverne  # noqa: E402
 from generer_decor import Builder, box, cylinder, prism  # noqa: E402
+from atelier import Mesh, chisel  # noqa: E402
 from mathutils import Euler, Vector  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Textures", "Items")
@@ -23,8 +25,10 @@ decor.PALETTE.update({
     "fromage": ((.80, .56, .16), .8), "verre_vert": ((.10, .42, .24), .55), "verre_rouge": ((.55, .035, .045), .55), "verre_bleu": ((.07, .22, .62), .55), "liege": ((.44, .28, .15), 1.0),
     "etiquette": ((.68, .58, .42), 1.0), "lune": ((.70, .78, .92), .35), "ombre_i": ((.050, .040, .095), .95), "ombre_claire": ((.105, .085, .19), .95), "coeur": ((.60, .23, .055), .8), "coeur_clair": ((.80, .42, .13), .8),
     "laiton_i": ((.55, .34, .10), .45), "flamme_i": ((1.0, .55, .16), 1.0), "ruban": ((.30, .040, .045), .9),
+    "sable_i": ((.50, .32, .14), 1.0), "sable_clair": ((.72, .52, .28), 1.0), "hexagone": ((.62, .07, .10), 1.0),
 })
 decor.EMISSIVE["flamme_i"] = 4.0
+decor.EMISSIVE["hexagone"] = 1.1
 
 
 def tally():
@@ -268,7 +272,72 @@ def heartwood():
 
 
 # Nom : (modèle, inclinaison en degrés, cadrage).
+def weapon(build):
+    """Une arme du jeu, telle qu'on la tient."""
+    def make():
+        obj = build().finish(build.__name__)
+        chisel(obj, bevel=.005, longest=.6, reach=.12, floor=.5, ground=False)
+        return obj
+    return make
+
+
+def mending_kit():
+    """Un rouleau de cuir ouvert : pierre à affûter, petit marteau, bobine de fil poissé."""
+    b = Builder()
+    box(b, -1.05, .02, -.72, 1.05, .12, .62, "cuir_i")
+    rod(b, (-1.10, -.02, -.74), (1.10, -.02, -.74), .19, "cuir_clair", sides=8)
+    for x in (-.55, .20, .72):
+        box(b, x - .035, -.05, -.60, x + .035, .03, .10, "cuir_clair")
+    # La pierre, le marteau, la bobine.
+    box(b, -.94, -.17, -.48, -.62, .01, .42, "pierre_i")
+    rod(b, (-.18, -.10, -.55), (-.06, -.10, .52), .055, "bois_i", sides=7)
+    box(b, -.34, -.22, .40, .22, .02, .66, "acier_i")
+    cylinder(b, .52, -.12, -.36, -.28, .20, "bois_i", segments=9)
+    cylinder(b, .52, -.12, -.28, .12, .15, "etiquette", segments=9)
+    cylinder(b, .52, -.12, .12, .20, .20, "bois_i", segments=9)
+    rod(b, (.90, -.06, -.50), (.90, -.06, .40), .022, "acier_i", sides=5)
+    return b.finish("mending_kit")
+
+
+def branch():
+    """Une branche morte, ramassée au pied d'un arbre : tordue, un gros bout, deux rameaux cassés."""
+    m = Mesh()
+    m.loft([(-1.62, .13, .12, -.16, 0, {}), (-1.30, .16, .15, -.06, .02, {}), (-.86, .135, .13, .07, 0, {}), (-.50, .15, .14, .04, -.02, {}), (-.12, .115, .11, -.07, 0, {}), (.30, .125, .115, -.03, .02, {}), (.62, .095, .09, .08, 0, {}), (1.02, .080, .075, .03, 0, {}), (1.36, .055, .05, -.05, 0, {})], "bois", sides=8)
+    m.spike((.05, -.02, .26), (.62, -.10, 1.02), .085, "bois", sides=6)
+    m.spike((.05, -.02, -.52), (-.44, -.10, -.02), .075, "bois", sides=6)
+    m.spike((-.05, 0, 1.30), (-.12, 0, 1.62), .050, "bois_clair", sides=6)
+    m.gem((-.15, -.05, -1.28), .06, .06, .09, "bois_clair", sides=6)
+    m.gem((.13, -.08, .32), .05, .05, .08, "bois_clair", sides=6)
+    obj = m.finish("branch")
+    chisel(obj, bevel=.008, longest=.6, reach=.2, floor=.5, ground=False)
+    return obj
+
+
+def sand():
+    """Une poignée de sable lancée : serrée en bas à gauche, elle s'ouvre en éventail."""
+    m = Mesh()
+    rng = random.Random(11)
+    for k in range(1500):
+        t = rng.random() ** .62
+        wide = .05 + .62 * t ** 1.4
+        side = max(-2.2, min(2.2, rng.gauss(0, .55))) * wide
+        # Le long de la diagonale, avec un voile qui retombe un peu.
+        x, z = -1.15 + 2.15 * t - side * .72, -1.35 + 2.75 * t + side * .70 - .30 * t * t
+        r = (.050 - .022 * t) * rng.uniform(.35, 1.25)
+        m.gem((x, rng.uniform(-.35, .35), z), r, r, r * rng.uniform(.8, 1.3), "paille" if k % 4 else "bois_clair", sides=4)
+    return m.finish("sand")
+
+
 ITEMS = {
+    "crude_bow": (weapon(armes.rough_bow), (-90, -38, 0), 1.85),
+    "patched_bow": (weapon(armes.patched_bow), (-90, -38, 0), 1.85),
+    "gnarled_staff": (weapon(armes.gnarled_staff), (0, -40, 0), 1.95),
+    "flint_knife": (weapon(armes.flint_knife), (0, -34, 0), .95),
+    "bark_shield": (weapon(armes.bark_shield), (6, 0, 26), 1.15),
+    "rusty_dagger": (weapon(armes.rusty_dagger), (0, -34, 0), .95),
+    "notched_axe": (weapon(armes.notched_axe), (0, -32, 0), 1.6),
+    "dented_shield": (weapon(armes.dented_shield), (6, 0, 26), 1.2),
+    "mending_kit": (mending_kit, (-8, 0, 14), 2.9),
     "mill_tally": (tally, (-6, 8, 24), 3.6),
     "miner_helmets": (helmets, (-14, 0, 16), 3.7),
     "garrison_register": (register, (-46, 0, 14), 3.6),
@@ -284,6 +353,21 @@ ITEMS = {
     "shadow_cloak": (shadow_cloak, (-4, 0, 14), 3.0),
     "heartwood": (heartwood, (-20, 0, 4), 3.1),
 }
+
+
+# Ce qu'on ramasse au combat : ces images-là vont sur des cartes, plus hautes que larges et cerclées de l'hexagone.
+CARDS = {"find_branch": (branch, (0, -38, 0), 3.9), "find_sand": (sand, (0, 0, 0), 4.0)}
+CARD_ART = os.path.join(OUT, "..", "..", "CardArt")
+
+
+def hexagon(scene, size):
+    """L'hexagone rougeoyant des cartes d'attaque, derrière l'objet."""
+    r = size * .30
+    corners = [Vector((r * math.sin(k * math.pi / 3), 1.2, r * 1.17 * math.cos(k * math.pi / 3))) for k in range(6)]
+    b = Builder()
+    for a, c in zip(corners, corners[1:] + corners[:1]):
+        rod(b, a, c, size * .0045, "hexagone", sides=5)
+    b.finish("hexagon")
 
 
 def backdrop(scene, distance=6):
@@ -310,7 +394,7 @@ def backdrop(scene, distance=6):
 
 
 def draw(name):
-    build, tilt, size = ITEMS[name]
+    build, tilt, size = ITEMS.get(name) or CARDS[name]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     obj = build()
@@ -320,6 +404,8 @@ def draw(name):
     turn = Euler([math.radians(-a) for a in tilt]).to_matrix().to_4x4()
     obj.matrix_world = turn @ obj.matrix_world.copy() @ __import__("mathutils").Matrix.Translation(-center)
     backdrop(scene)
+    if name in CARDS:
+        hexagon(scene, size)
     for lamp_name, power, angle, tint in (("Soleil", 4.2, (50, 0, -36), (1, .93, .84)), ("Contre", 5.0, (118, 0, 150), (.35, .62, 1)), ("Face", 1.1, (78, 0, 20), (.7, .8, 1))):
         lamp = bpy.data.lights.new(lamp_name, "SUN")
         lamp.energy, lamp.color, lamp.angle = power, tint, .08
@@ -335,7 +421,9 @@ def draw(name):
     scene.eevee.taa_render_samples = 64
     scene.render.resolution_x = scene.render.resolution_y = 512
     scene.view_settings.view_transform = "Standard"
-    scene.render.filepath = os.path.abspath(os.path.join(OUT, name + ".png"))
+    if name in CARDS:
+        scene.render.resolution_x, scene.render.resolution_y = 832, 1216
+    scene.render.filepath = os.path.abspath(os.path.join(CARD_ART if name in CARDS else OUT, name + ".png"))
     bpy.ops.render.render(write_still=True)
 
 

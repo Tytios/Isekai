@@ -136,7 +136,7 @@ public partial class WorldController : IChestHost
             AddChild(_chestMenu);
             _chestMenu.Closed += () =>
             {
-                _heroView.SetHeldItems(WornItems());
+                _heroView.SetHeldItems(WornItems(), StowedItems());
                 RefreshExplorationHud();
                 SaveNow();
             };

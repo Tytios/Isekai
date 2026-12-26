@@ -177,6 +177,14 @@ public partial class MonsterResource : Resource
     [Export]
     public Godot.Collections.Array<LootEntryResource> Loot { get; set; } = new();
 
+    /// <summary>Armes que porte l'espèce : l'une d'elles survit parfois à son propriétaire, en piteux état.</summary>
+    [Export]
+    public Godot.Collections.Array<WeaponResource> WeaponDrops { get; set; } = new();
+
+    /// <summary>Chance de ramasser l'une de ces armes sur chaque vaincu.</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")]
+    public float WeaponDropChance { get; set; }
+
     /// <summary>
     /// Rayon du territoire défendu autour du repaire (0 : aucun). Un monstre territorial attaque
     /// tout intrus qu'il voit dans son domaine, sans jamais l'éviter (gros monstre solitaire, §9).

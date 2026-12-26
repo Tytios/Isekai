@@ -28,6 +28,9 @@ public interface IBagHost
 
     IEnumerable<HeldItemResource> HeldItems { get; }
 
+    /// <summary>La seconde arme, dans le dos.</summary>
+    IEnumerable<HeldItemResource> StowedItems { get; }
+
     /// <summary>Ligne d'état (PV, endurance, bourse).</summary>
     string BagSummary { get; }
 
@@ -40,6 +43,14 @@ public interface IBagHost
     string EquipWeapon(string weaponId);
 
     string UnequipOffHand();
+
+    /// <summary>Met une arme dans le dos, ou l'en retire.</summary>
+    string StowWeapon(string weaponId);
+
+    /// <summary>Solidité restante et solidité neuve d'une arme ou d'une pièce de tenue (0 : ne s'use pas).</summary>
+    (int Left, int Full) SolidityOf(string id);
+
+    Condition ConditionOf(string id);
 
     /// <summary>Poids d'un exemplaire, en kilos.</summary>
     double WeightOf(string itemId);
@@ -257,9 +268,9 @@ public partial class BagMenu : CanvasLayer
         Refresh();
     }
 
-    private ItemSlot Slot(string key, Texture2D? icon, string hint, string corner = "", string empty = "")
+    private ItemSlot Slot(string key, Texture2D? icon, string hint, string corner = "", string empty = "", string top = "")
     {
-        var slot = new ItemSlot(icon, hint, corner, _selected == key, empty);
+        var slot = new ItemSlot(icon, hint, corner, _selected == key, empty, top: top);
         slot.Pressed += () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
@@ -352,7 +363,7 @@ public partial class BagMenu : CanvasLayer
         _asking = null;
         _header.Text = _host.BagSummary;
         _coins.Copper = _host.Copper;
-        _preview?.Wear(_host.HeldItems);
+        _preview?.Wear(_host.HeldItems, _host.StowedItems);
         ItemText.Clear(_left);
         ItemText.Clear(_right);
         ItemText.Clear(_hands);
@@ -378,7 +389,7 @@ public partial class BagMenu : CanvasLayer
     {
         GearKind kind = Enum.GetValues<GearKind>().First(k => Outfit.SlotsFor(k).Contains(worn));
         ItemResource? item = _host.Outfit.Worn.TryGetValue(worn, out string? id) ? _host.Items.GetValueOrDefault(id) : null;
-        return Slot($"worn:{worn}", item?.Icon, item?.Name ?? ItemText.GearName(kind), empty: ItemText.GearName(kind));
+        return Worn(Slot($"worn:{worn}", item?.Icon, item?.Name ?? ItemText.GearName(kind), empty: ItemText.GearName(kind)), id);
     }
 
     /// <summary>Armes en main, ceinture, et un emplacement d'utilitaire par sacoche.</summary>
@@ -387,8 +398,15 @@ public partial class BagMenu : CanvasLayer
         WeaponResource? Held(WeaponDefinition? weapon) => weapon is null ? null : _host.Weapons.GetValueOrDefault(weapon.Id);
         WeaponResource? main = Held(_host.Loadout.MainHand);
         WeaponResource? off = Held(_host.Loadout.OffHand);
-        _hands.AddChild(Slot(main is null ? "main" : $"weapon:{main.Id}", main?.Icon, main?.Name ?? "Main droite", empty: "ARME"));
-        _hands.AddChild(Slot(off is null ? "off" : $"weapon:{off.Id}", off?.Icon, off?.Name ?? "Main gauche", empty: "MAIN GAUCHE"));
+        _hands.AddChild(Worn(Slot(main is null ? "main" : $"weapon:{main.Id}", main?.Icon, main?.Name ?? "Main droite", empty: "ARME"), main?.Id));
+        _hands.AddChild(Worn(Slot(off is null ? "off" : $"weapon:{off.Id}", off?.Icon, off?.Name ?? "Main gauche", empty: "MAIN GAUCHE"), off?.Id));
+        WeaponResource? back = Held(_host.Loadout.BackMain);
+        _hands.AddChild(Worn(Slot(back is null ? "back" : $"weapon:{back.Id}", back?.Icon, back is null ? "Dans le dos : une seconde arme, qu'on sort d'une touche" : $"{back.Name} (dans le dos)", empty: "DANS LE DOS", top: back is null ? "" : "DOS"), back?.Id));
+        if (Held(_host.Loadout.BackOff) is { } backOff)
+        {
+            _hands.AddChild(Worn(Slot($"weapon:{backOff.Id}", backOff.Icon, $"{backOff.Name} (dans le dos)", top: "DOS"), backOff.Id));
+        }
+
         _hands.AddChild(new VSeparator());
         _hands.AddChild(WornSlotView(WornSlot.Belt));
         for (int i = 0; i < _host.Outfit.Belt.Count; i++)
@@ -399,15 +417,32 @@ public partial class BagMenu : CanvasLayer
         }
     }
 
+    /// <summary>
+    /// Une jauge fine au bas de la case, seulement quand la pièce a déjà souffert : un sac en bon état reste net.
+    /// </summary>
+    private ItemSlot Worn(ItemSlot slot, string? id)
+    {
+        if (id is not null && _host.SolidityOf(id) is { Full: > 0 } solidity && solidity.Left < solidity.Full)
+        {
+            slot.ShowCondition((float)solidity.Left / solidity.Full, _host.ConditionOf(id));
+        }
+
+        return slot;
+    }
+
+    private string SolidityText(string id) => _host.SolidityOf(id) is { Full: > 0 } solidity
+        ? $"  ·  Solidité {solidity.Left}/{solidity.Full}{(_host.ConditionOf(id) switch { Condition.Spent => ", hors d'usage", Condition.Worn => ", usée", _ => string.Empty })}"
+        : string.Empty;
+
     private void BuildBag()
     {
         _bag.AddChild(new SectionTitle("SAC"));
         IEnumerable<ItemSlot> items = _host.Layout.Piles(_host.Inventory).Select((pile, i) => PileSlot(pile, i));
         IEnumerable<ItemSlot> weapons = _host.Loadout.OwnedWeapons
-            .Where(w => w != _host.Loadout.MainHand && w != _host.Loadout.OffHand)
+            .Where(w => w != _host.Loadout.MainHand && w != _host.Loadout.OffHand && w != _host.Loadout.BackMain && w != _host.Loadout.BackOff)
             .Select(w => _host.Weapons.GetValueOrDefault(w.Id))
             .OfType<WeaponResource>()
-            .Select(w => Slot($"weapon:{w.Id}", w.Icon, w.Name));
+            .Select(w => Worn(Slot($"weapon:{w.Id}", w.Icon, w.Name), w.Id));
         _bag.AddChild(ItemSlot.Grid(weapons.Concat(items), columns: 8, minimum: 24, empty: slot => AcceptPile(slot, int.MaxValue)));
 
         ItemText.Clear(_tools);
@@ -481,7 +516,7 @@ public partial class BagMenu : CanvasLayer
         switch (key[0])
         {
             case "worn" when Enum.TryParse(id, out WornSlot worn) && _host.Outfit.Worn.TryGetValue(worn, out string? wornId) && _host.Items.TryGetValue(wornId, out ItemResource? piece):
-                Describe(piece.Name, ItemText.Kind(piece), piece.Description, ItemText.Action("RETIRER", () =>
+                Describe(piece.Name, ItemText.Kind(piece) + SolidityText(wornId), piece.Description, ItemText.Action("RETIRER", () =>
                 {
                     _host.Outfit.Unequip(worn, _host.Inventory);
                     _host.OutfitChanged();
@@ -498,13 +533,27 @@ public partial class BagMenu : CanvasLayer
             case "weapon" when _host.Weapons.TryGetValue(id, out WeaponResource? weapon):
                 bool main = _host.Loadout.MainHand?.Id == id;
                 bool off = _host.Loadout.OffHand?.Id == id;
+                bool back = _host.Loadout.BackMain?.Id == id || _host.Loadout.BackOff?.Id == id;
+                var actions = new List<Control>();
+                if (main)
+                {
+                    actions.Add(new Label { Text = "EN MAIN", ThemeTypeVariation = "MutedLabel" });
+                }
+                else if (off)
+                {
+                    actions.Add(ItemText.Action("RANGER", () => After(_host.UnequipOffHand())));
+                }
+                else
+                {
+                    actions.Add(ItemText.Action("PRENDRE EN MAIN", () => After(_host.EquipWeapon(id), Sfx.Equip)));
+                    actions.Add(ItemText.Action(back ? "RETIRER DU DOS" : "METTRE DANS LE DOS", () => After(_host.StowWeapon(id), Sfx.Stow), back || _host.Loadout.MainHand is not null));
+                }
+
                 Describe(
                     weapon.Name,
-                    ItemText.Weapon(weapon),
-                    $"{weapon.Description} Changer d'arme rend « mortes » les cartes de l'autre jusqu'au prochain feu de camp.",
-                    main ? new Label { Text = "EN MAIN", ThemeTypeVariation = "MutedLabel" }
-                        : off ? ItemText.Action("RANGER", () => After(_host.UnequipOffHand()))
-                        : ItemText.Action("PORTER", () => After(_host.EquipWeapon(id))));
+                    ItemText.Weapon(weapon) + SolidityText(id),
+                    $"{weapon.Description} Chaque arme garde son propre jeu de cartes.",
+                    actions.ToArray());
                 return;
             case "item" when ItemText.ReadPile(id) is var chosen && _host.Items.TryGetValue(chosen.Id, out ItemResource? item) && _host.Inventory.Count(chosen.Id) > 0:
                 id = chosen.Id;
@@ -513,7 +562,7 @@ public partial class BagMenu : CanvasLayer
                 Describe(item.Name, $"{ItemText.Kind(item)}  ·  {each:0.##} KG{(held > 1 ? $", {each * held:0.#} EN TOUT" : string.Empty)}", item.Description, ItemActions(item, chosen.Pile).ToArray());
                 return;
             default:
-                _detail.AddChild(ItemText.Muted("Choisis une case pour voir l'objet et ce que tu peux en faire. Glisse une pile pour la déplacer ou la réunir à une autre ; Maj + clic pour la séparer. Les utilitaires accrochés à la ceinture deviennent des cartes en combat : leur nombre dépend de ta ceinture."));
+                _detail.AddChild(ItemText.Muted("Choisis une case pour voir l'objet et ce que tu peux en faire. Glisse une pile pour la déplacer ou la réunir à une autre ; Maj + clic pour la séparer. Les utilitaires accrochés à la ceinture deviennent des cartes en combat. L'arme mise dans ton dos se sort d'une touche, même en plein combat."));
                 return;
         }
     }
@@ -535,9 +584,9 @@ public partial class BagMenu : CanvasLayer
             yield return ItemText.Action("ACCROCHER", () => After(_host.Outfit.Attach(item.Id) ? $"{item.Name} : accroché à la ceinture." : null), _host.Outfit.Belt.Count > 0);
         }
 
-        if (item.ToUse().IsUsable || item.TeachesRecipe)
+        if (item.ToUse().IsUsable || item.TeachesRecipe || item.Mends > 0f)
         {
-            yield return ItemText.Action(item.TeachesRecipe ? "ÉTUDIER" : "UTILISER", () => After(_host.UseItem(item.Id), item.TeachesRecipe ? Sfx.Page : Sfx.Drink));
+            yield return ItemText.Action(item.TeachesRecipe ? "ÉTUDIER" : "UTILISER", () => After(_host.UseItem(item.Id), item.TeachesRecipe ? Sfx.Page : item.Mends > 0f ? Sfx.Craft : Sfx.Drink));
         }
 
         if (Isekai.Simulation.Town.Butchery.SpeciesOf(item.Id) is not null)

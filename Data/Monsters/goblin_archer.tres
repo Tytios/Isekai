@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Weapons/patched_bow.tres" id="wd_patched_bow"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/gobelin_archer.glb" id="r1"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
@@ -85,3 +86,5 @@ WanderRadius = 1
 WildDistance = 0
 Visual = SubResource("s0")
 Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+WeaponDrops = [ExtResource("wd_patched_bow")]
+WeaponDropChance = 0.18

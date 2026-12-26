@@ -206,7 +206,7 @@ public partial class WorldController
 
     /// <summary>Les bandits : des gens, donc sans territoire ni petits.</summary>
     private IEnumerable<MonsterResource> Outlaws
-        => new[] { Catalog.Living?.Thug, Catalog.Living?.Archer, Catalog.Living?.Chief }.OfType<MonsterResource>();
+        => new[] { Catalog.Living?.Rookie, Catalog.Living?.Thug, Catalog.Living?.Archer, Catalog.Living?.Chief }.OfType<MonsterResource>();
 
     private static string ChunkName(ChunkCoord chunk) => $"Chunk_{chunk.X}_{chunk.Y}".Replace('-', 'm');
 }

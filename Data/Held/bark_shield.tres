@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HeldItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/HeldItemResource.cs" id="1_held"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/ecu_ecorce.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_held")
+Model = ExtResource("2_model")
+Bone = "handslot.l"
+GuardAnimation = ""
+StowBone = "chest"
+StowPosition = Vector3(0, 1.6, -0.23)
+StowRotation = Vector3(0, 180, 0)

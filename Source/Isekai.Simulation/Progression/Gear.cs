@@ -81,7 +81,10 @@ public sealed class Outfit
     /// <summary>Un élément par emplacement de la ceinture portée (<c>null</c> : libre).</summary>
     public IReadOnlyList<string?> Belt => _belt;
 
-    public GearStats Stats => _worn.Values.Select(id => _known[id].Stats).Aggregate(new GearStats(), (a, b) => a + b);
+    /// <summary>Ce qu'une pièce apporte vraiment, selon son état (par défaut : tout).</summary>
+    public Func<GearDefinition, GearStats> Effective { get; set; } = piece => piece.Stats;
+
+    public GearStats Stats => _worn.Values.Select(id => Effective(_known[id])).Aggregate(new GearStats(), (a, b) => a + b);
 
     public static IReadOnlyList<WornSlot> SlotsFor(GearKind kind) => kind switch
     {

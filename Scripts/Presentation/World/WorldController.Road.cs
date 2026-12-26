@@ -285,7 +285,7 @@ public partial class WorldController
     {
         for (int i = 0; i < count && Catalog.Living is { Thug: { } thug } data; i++)
         {
-            WorldMonster man = Outlaw(i == 1 && data.Archer is { } archer ? archer : thug, camp, alone: false);
+            WorldMonster man = Outlaw(i == 1 && data.Archer is { } archer ? archer : i == 0 && _progress.Level < 4 ? data.Rookie ?? thug : thug, camp, alone: false);
             Vector3 side = caravan.View.Forward.Cross(Vector3.Up) * (i % 2 == 0 ? 2.6f : -2.6f);
             Vector3 at = SettleOnGround(caravan.View.GlobalPosition + side + (caravan.View.Forward * (4.4f - (1.6f * (i / 2)))));
             man.View.SnapTo(at);
@@ -329,7 +329,9 @@ public partial class WorldController
         _sentinelStep = LivingStep;
         foreach (HexCoord cell in HexCoord.Ring(camp.Cell, 2).Where(c => _map.IsWalkable(c) && !_fog.IsVisible(c) && _monsters.All(m => m.Cell != c) && PartyAt(c) is null).Take(9).Where((_, i) => i % 4 == 0).Take(2))
         {
-            _sentinels.Add(Outlaw(thug, camp, alone: true, cell));
+            // Un premier repaire recrute ce qu'il trouve : des débutants montent la garde.
+            bool rookie = camp.Number == 1 || _sentinels.Count == 0;
+            _sentinels.Add(Outlaw(rookie ? Catalog.Living.Rookie ?? thug : thug, camp, alone: true, cell));
         }
     }
 

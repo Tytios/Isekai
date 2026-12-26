@@ -57,6 +57,11 @@ public partial class WorldController
             }, working, working ? string.Empty : $"Pas maintenant. {BackAt(villager)}");
         }
 
+        foreach (MenuChoice repair in RepairChoices(villager))
+        {
+            yield return repair;
+        }
+
         foreach (Profession profession in villager.Data.Teaches)
         {
             if (Catalog.Trials.FirstOrDefault(t => t.Profession == profession) is { } trial)

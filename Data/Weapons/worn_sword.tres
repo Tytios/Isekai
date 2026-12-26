@@ -29,3 +29,5 @@ BuyPrice = 0
 Power = -1
 Look = ExtResource("2_look")
 CritChance = 8
+Durability = 140
+FullRepairPrice = 30

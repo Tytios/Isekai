@@ -25,3 +25,5 @@ Combos = [ExtResource("k1")]
 BuyPrice = 450
 Look = ExtResource("2_look")
 CritChance = 10
+Durability = 240
+FullRepairPrice = 55

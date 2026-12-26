@@ -99,6 +99,17 @@ public sealed record HeroSave
 
     public string? OffHand { get; init; }
 
+    /// <summary>Arme dans le dos, et ce qui va avec dans la main gauche. Absents des anciennes sauvegardes : rien.</summary>
+    public string? BackMain { get; init; }
+
+    public string? BackOff { get; init; }
+
+    /// <summary>Deck de chaque équipement qu'on ne tient pas. Absent des anciennes sauvegardes : aucun.</summary>
+    public Dictionary<string, List<string>> Decks { get; init; } = new();
+
+    /// <summary>Usure, par arme ou pièce de tenue. Absente des anciennes sauvegardes : tout est neuf.</summary>
+    public Dictionary<string, int> Wear { get; init; } = new();
+
     /// <summary>Entraînements suivis au village. Absent des anciennes sauvegardes : aucun.</summary>
     public List<string> Training { get; init; } = new();
 
@@ -357,6 +368,9 @@ public static class SaveCodec
         Weapons = loadout?.Owned.Order(StringComparer.Ordinal).ToList(),
         MainHand = loadout?.MainHand?.Id,
         OffHand = loadout?.OffHand?.Id,
+        BackMain = loadout?.BackMain?.Id,
+        BackOff = loadout?.BackOff?.Id,
+        Decks = progress.Decks.ToDictionary(kv => kv.Key, kv => kv.Value.ToList()),
         DiscoveredCombos = progress.DiscoveredCombos.Order(StringComparer.Ordinal).ToList(),
     };
 

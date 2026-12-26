@@ -231,8 +231,150 @@ def spear():
     return m
 
 
+# ───────────── Armes de fortune : du bois, de la pierre, de la fibre. Rien n'y luit. ─────────────
+
+def wrap(m, points, r, mat="corde", axis="z", sides=6):
+    """Quelques tours de lien : (position le long de l'axe, décalage)."""
+    for z, dx in points:
+        m.loft([(z - .012, r, r * .92, dx, 0, {}), (z, r * 1.12, r * 1.04, dx, 0, {}), (z + .012, r, r * .92, dx, 0, {})], mat, axis=axis, sides=sides)
+
+
+def rough_bow():
+    """Une branche courbée au genou, à peine écorcée, et une corde de fibres."""
+    m = Mesh()
+    top = [(0, -.012, .034, .031), (.13, -.034, .031, .028), (.30, -.040, .034, .031), (.44, -.058, .025, .023), (.62, .030, .024, .021), (.78, .180, .016, .015), (.89, .325, .012, .011), (.95, .350, .007, .007)]
+    low = [(.15, -.022, .032, .030), (.36, -.066, .028, .025), (.52, -.012, .029, .027), (.66, .066, .020, .019), (.80, .215, .017, .015), (.90, .330, .012, .011), (.95, .345, .008, .008)]
+    m.loft([(-y, a, b, x, 0, {}) for y, x, a, b in reversed(low)] + [(y, a, b, x, 0, {}) for y, x, a, b in top], "bois", axis="y", sides=6)
+    m.loft([(-.10, .038, .036, -.020, 0, {}), (0, .041, .037, -.013, 0, {}), (.10, .038, .036, -.028, 0, {})], "lin", axis="y", sides=6)
+    # Deux nœuds et un moignon de rameau oubliés.
+    m.spike((-.045, .30, .010), (-.115, .34, .035), .020, "bois_clair", sides=5)
+    m.gem((-.050, -.37, .010), .026, .034, .026, "bois_clair", sides=5)
+    wrap(m, [(.875, .305), (.850, .270)], .018, axis="y")
+    wrap(m, [(-.875, .300), (-.850, .268)], .018, axis="y")
+    m.box((.320, -.890, -.006), (.332, .890, .006), "corde")
+    return m
+
+
+def patched_bow():
+    """Arc de maraudeur : une branche cassée, éclissée d'os et de chiffon."""
+    m = Mesh()
+    curve = [(0, -.010, .034, .026), (.14, -.030, .030, .024), (.38, -.055, .028, .020), (.62, .045, .022, .016), (.80, .205, .016, .013), (.90, .330, .010, .009), (.96, .345, .006, .006)]
+    m.loft([(-y, a, b, x, 0, {}) for y, x, a, b in reversed(curve[1:])] + [(y, a, b, x, 0, {}) for y, x, a, b in curve], "cuir_sombre", axis="y", sides=6)
+    m.loft([(.26, .020, .030, -.076, 0, {}), (.50, .018, .028, -.052, 0, {})], "os", axis="y", sides=5)
+    for y, x in ((.28, -.050), (.33, -.053), (.46, -.036), (.50, -.018)):
+        m.loft([(y - .020, .044, .034, x, 0, {}), (y + .018, .042, .035, x, 0, {})], "lin", axis="y", sides=6)
+    m.loft([(-.09, .036, .030, -.030, 0, {}), (.09, .036, .030, -.022, 0, {})], "rouille", axis="y", sides=6)
+    m.solid([(-.036, -.10, -.010), (-.036, -.06, -.010), (-.060, -.05, -.150), (-.070, -.10, -.190)], [(0, 1, 2, 3), (3, 2, 1, 0)], "bordeaux")
+    m.box((.326, -.900, -.004), (.334, .900, .004), "corde")
+    return m
+
+
+def gnarled_staff():
+    """Une racine redressée au feu, plus grosse en haut, qui se fourche."""
+    m = Mesh()
+    m.loft([(-.86, .020, .019, .020, .006, {}), (-.52, .027, .025, -.018, 0, {}), (-.34, .036, .033, -.010, .006, {}), (-.10, .027, .026, .014, 0, {}), (.22, .028, .027, -.006, -.006, {}), (.40, .040, .037, -.020, 0, {}), (.62, .032, .030, .004, .004, {}), (.80, .044, .042, .012, 0, {}), (.88, .038, .036, .010, 0, {})], "bois", sides=7)
+    m.spike((.010, 0, .84), (.105, .010, 1.08), .034, "bois", sides=6)
+    m.spike((.004, 0, .84), (-.090, -.012, 1.01), .030, "bois", sides=6)
+    m.spike((-.030, 0, .40), (-.100, .010, .47), .018, "bois_clair", sides=5)
+    m.gem((-.036, .010, -.33), .020, .022, .034, "bois_clair", sides=5)
+    m.loft([(-.06, .034, .032, .010, 0, {}), (.14, .034, .032, -.002, 0, {})], "lin", sides=6)
+    wrap(m, [(-.06, .011), (.14, -.002)], .035)
+    return m
+
+
+def flint_knife():
+    """Un éclat de silex dans une branche fendue."""
+    m = Mesh()
+    m.loft([(-.13, .026, .024, .004, 0, {}), (-.02, .029, .026, 0, 0, {}), (.10, .032, .028, 0, 0, {})], "bois", sides=6)
+    outline = [(-.036, .06), (-.058, .20), (-.046, .29), (-.052, .36), (-.018, .50), (.010, .56), (.030, .44), (.046, .36), (.040, .27), (.052, .20), (.034, .06)]
+    n = len(outline)
+    ridge = [(x * .35, z) for x, z in outline]
+    front = [(x, 0, z) for x, z in outline]
+    for y in (-1, 1):
+        inner = [(x, y * .022, .06 + (z - .06) * .88) for x, z in ridge]
+        faces = [((i + 1) % n, i, i + n, (i + 1) % n + n) if y > 0 else (i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)]
+        m.solid(front + inner, faces + [tuple(range(n, 2 * n)) if y < 0 else tuple(reversed(range(n, 2 * n)))], "ardoise" if y < 0 else "pierre")
+    wrap(m, [(.045, 0), (.075, 0), (.105, 0)], .034)
+    return m
+
+
+def bark_shield():
+    """Trois planches d'écorce liées sur deux traverses."""
+    m = Mesh()
+    for x0, x1, z0, z1, mat in ((-.350, -.125, -.300, .270, "bois"), (-.115, .115, -.390, .380, "bois"), (.125, .345, -.260, .320, "bois")):
+        mid = (x0 + x1) / 2
+        outline = [(x0, z0 + .05), (x0 + .02, z1 - .06), (mid - .02, z1), (x1 - .01, z1 - .04), (x1, z0 + .03), (mid + .03, z0)]
+        n = len(outline)
+        m.solid([(x, -.050 - .10 * (.16 - x * x), z) for x, z in outline] + [(x, -.004 - .10 * (.16 - x * x), z) for x, z in outline], [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [((i + 1) % n, i, i + n, (i + 1) % n + n) for i in range(n)], mat)
+        # Une bande d'écorce arrachée laisse voir le bois clair.
+        y = -.053 - .10 * (.16 - mid * mid)
+        m.solid([(mid - .045, y, z0 + .16), (mid + .030, y, z0 + .13), (mid + .045, y, z1 - .20), (mid - .020, y, z1 - .16)], [(0, 1, 2, 3)], "bois_clair")
+    for z in (-.170, .190):
+        m.box((-.330, -.086, z - .022), (.330, -.066, z + .022), "corde")
+        for x in (-.240, 0, .240):
+            m.box((x - .018, -.096, z - .040), (x + .018, -.080, z + .040), "corde")
+    m.box((-.030, .000, -.16), (.030, .050, .16), "cuir_sombre")
+    return m
+
+
+# ───────────── Armes ramassées sur les vaincus ─────────────
+
+def chipped(m, outline, thick, mat):
+    n = len(outline)
+    m.solid([(x, -thick, z) for x, z in outline] + [(x, thick, z) for x, z in outline], [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [((i + 1) % n, i, i + n, (i + 1) % n + n) for i in range(n)], mat)
+
+
+def rusty_dagger():
+    m = Mesh()
+    m.loft([(-.11, .025, .022, 0, 0, {}), (-.02, .029, .025, 0, 0, {}), (.09, .025, .022, 0, 0, {})], "lin", sides=6)
+    m.gem((0, 0, -.130), .026, .024, .026, "rouille", sides=5)
+    m.box((-.072, -.020, .086), (.050, .020, .108), "rouille")
+    chipped(m, [(-.040, .11), (-.041, .26), (-.020, .29), (-.038, .33), (-.032, .46), (-.006, .58), (.020, .50), (.036, .38), (.018, .35), (.038, .31), (.040, .11)], .010, "rouille")
+    m.box((-.010, -.015, .12), (.012, .015, .44), "acier_sombre")
+    return m
+
+
+def notched_axe():
+    m = Mesh()
+    m.loft([(-.24, .025, .023, .006, 0, {}), (.10, .026, .024, -.004, 0, {}), (.50, .027, .025, .006, 0, {}), (.93, .025, .023, 0, 0, {})], "bois", sides=6)
+    m.loft([(-.12, .031, .029, 0, 0, {}), (.08, .031, .029, 0, 0, {})], "lin", sides=6)
+    m.box((-.056, -.040, .66), (.050, .040, .85), "rouille")
+    outline = [(-.05, .83), (-.18, .90), (-.32, .97), (-.350, .86), (-.300, .81), (-.365, .76), (-.355, .66), (-.290, .64), (-.330, .57), (-.300, .50), (-.18, .63), (-.05, .67)]
+    n = len(outline)
+    depth = [.021 if x > -.28 else .006 for x, _ in outline]
+    m.solid([(x, -d, z) for (x, z), d in zip(outline, depth)] + [(x, d, z) for (x, z), d in zip(outline, depth)], [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [((i + 1) % n, i, i + n, (i + 1) % n + n) for i in range(n)], "acier_sombre")
+    # Le manche a fendu : une ligature le tient.
+    wrap(m, [(.42, .004), (.46, .005), (.50, .006)], .033)
+    m.spike((0, 0, .90), (.010, 0, .99), .026, "bois_clair")
+    return m
+
+
+def dented_shield():
+    """Bouclier rond de bandit : planches nues, cerclage tordu, un quartier manquant."""
+    m = Mesh()
+    k = 14
+    gone = {3, 4}
+    rim = [(math.cos((i + .5) / k * math.tau) * (.255 if i in gone else .405), math.sin((i + .5) / k * math.tau) * (.250 if i in gone else .405)) for i in range(k)]
+    m.solid([(x, -.050, z) for x, z in rim] + [(x, .012, z) for x, z in rim] + [(0, -.085, 0)], [(i, (i + 1) % k, 2 * k) for i in range(k)] + [tuple(reversed(range(k, 2 * k)))] + [((i + 1) % k, i, i + k, (i + 1) % k + k) for i in range(k)], "bois")
+    for i in range(k):
+        j = (i + 1) % k
+        if {i, j} & gone:
+            continue
+        a, b = rim[i], rim[j]
+        grow = 1.09
+        ring = [(a[0] * .97, a[1] * .97), (b[0] * .97, b[1] * .97), (b[0] * grow, b[1] * grow), (a[0] * grow, a[1] * grow)]
+        m.solid([(x, -.064, z) for x, z in ring] + [(x, .024, z) for x, z in ring], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], "rouille")
+    for x in (-.135, .135):
+        m.solid([(x - .008, -.084 + abs(x) * .22, -.33), (x + .008, -.084 + abs(x) * .22, -.33), (x + .008, -.084 + abs(x) * .22, .22), (x - .008, -.084 + abs(x) * .22, .22)], [(0, 1, 2, 3)], "cuir_sombre")
+    m.loft([(-.070, .115, .110, 0, 0, {}), (-.125, .095, .090, .008, .006, {}), (-.150, .040, .040, .016, .010, {})], "acier_sombre", axis="y", sides=8)
+    m.box((-.030, .010, -.16), (.030, .055, .16), "cuir_sombre")
+    return m
+
+
 WEAPONS = {"fourreau": scabbard, "carquois": quiver, "epee_courte": short_sword, "dague": dagger, "hache": axe, "baton": staff, "arc_chasse": hunting_bow, "bouclier_rond": round_shield,
-           "dague_gauche": left_dagger, "grimoire": grimoire, "massue": club, "epee_rouillee": rusty_sword, "baton_os": bone_staff, "pioche": pickaxe, "lance": spear}
+           "dague_gauche": left_dagger, "grimoire": grimoire, "massue": club, "epee_rouillee": rusty_sword, "baton_os": bone_staff, "pioche": pickaxe, "lance": spear,
+           "arc_degrossi": rough_bow, "arc_rapiece": patched_bow, "baton_noueux": gnarled_staff, "couteau_silex": flint_knife, "ecu_ecorce": bark_shield,
+           "dague_rouillee": rusty_dagger, "hache_ebrechee": notched_axe, "bouclier_cabosse": dented_shield}
 
 
 def main():
@@ -250,4 +392,5 @@ def main():
         print(f"ARME : {name}.glb ({mesh.triangles} triangles)")
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Weapons/rusty_dagger.tres" id="wd_rusty_dagger"]
+[ext_resource type="Resource" path="res://Data/Weapons/dented_shield.tres" id="wd_dented_shield"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/gobelin_pillard.glb" id="r1"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
@@ -95,3 +97,5 @@ WildDistance = 0
 EvolvesInto = ExtResource("r13")
 Visual = SubResource("s0")
 Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
+WeaponDrops = [ExtResource("wd_rusty_dagger"), ExtResource("wd_dented_shield")]
+WeaponDropChance = 0.18

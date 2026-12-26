@@ -85,6 +85,10 @@ public partial class CatalogResource : Resource
     [Export]
     public WeaponResource? Fists { get; set; }
 
+    /// <summary>Ce qui traîne sur un champ de bataille, selon le terrain.</summary>
+    [Export]
+    public Godot.Collections.Array<FindResource> Finds { get; set; } = new();
+
     /// <summary>L'adversaire d'une bagarre ; il prend l'apparence du client qu'on défie.</summary>
     [Export]
     public MonsterResource? Brawler { get; set; }

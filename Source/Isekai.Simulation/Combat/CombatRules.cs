@@ -23,6 +23,12 @@ public sealed record CombatRules
     /// <summary>Dégâts gagnés à chaque tour d'acharnement.</summary>
     public int FuryPerRound { get; init; } = 2;
 
+    /// <summary>PD que coûte un changement d'arme, une fois par tour.</summary>
+    public int SwapCost { get; init; } = 2;
+
+    /// <summary>Dégâts en plus pour la première attaque qui suit un changement d'arme, dans le même tour.</summary>
+    public int MomentumDamage { get; init; } = 2;
+
     /// <summary>Taille de la main (§7.1).</summary>
     public int HandSize { get; init; } = 6;
 

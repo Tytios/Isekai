@@ -63,6 +63,21 @@ public class SaveTests
     }
 
     [Fact]
+    public void EachEquipment_FindsItsDeckAgain_AfterReloading()
+    {
+        HeroProgress hero = NewHero();
+        hero.KeepDeck("sword");
+        hero.TrySetDeck(new[] { "thrust", "parry" });
+        hero.KeepDeck("bow");
+        HeroSave captured = SaveCodec.Capture(hero, 20, 60, HexCoord.Zero) with { Wear = new() { ["sword"] = 12 } };
+        SaveGame loaded = SaveCodec.FromJson(SaveCodec.ToJson(new SaveGame { Hero = captured }))!;
+        HeroProgress restored = SaveCodec.Restore(Rules, loaded.Hero);
+        Assert.Equal(new[] { "strike", "parry", "prepared" }, restored.Decks["sword"]);
+        Assert.Equal(new[] { "thrust", "parry" }, restored.Decks["bow"]);
+        Assert.Equal(12, loaded.Hero.Wear["sword"]);
+    }
+
+    [Fact]
     public void BrokenOrFutureSave_IsRejected()
     {
         Assert.Null(SaveCodec.FromJson("{ pas du json"));

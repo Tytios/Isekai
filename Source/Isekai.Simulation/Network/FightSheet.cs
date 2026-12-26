@@ -15,10 +15,27 @@ public sealed record CardSheet(string Id, int Level = 1, bool Dead = false, stri
     public static CardSheet Of(CardDefinition card) => new(card.Id, card.Level, card.IsDead, card.Trait?.Id);
 }
 
+/// <summary>L'arme dans le dos d'un combattant, avec ses cartes dans l'ordre de la pioche.</summary>
+public sealed record ReserveSheet(string Name, List<CardSheet> Deck, int Power, int SpellPower, int CritChance, List<string> Combos)
+{
+    public static ReserveSheet Of(WeaponSet set) => new(set.Name, set.Cards.DrawPile.Select(card => CardSheet.Of(card.Definition)).ToList(), set.Power, set.SpellPower, set.CritChance, set.Combos.Select(c => c.Id).ToList());
+
+    public WeaponSet? Build(Func<CardSheet, CardDefinition?> card, Func<string, ComboDefinition?> combo, IRandom shuffle)
+    {
+        List<CardDefinition?> deck = Deck.Select(card).ToList();
+        List<ComboDefinition?> combos = Combos.Select(combo).ToList();
+        return deck.Contains(null) || combos.Contains(null) ? null : new WeaponSet(Name, new CardPiles(deck!, shuffle)) { Power = Power, SpellPower = SpellPower, CritChance = CritChance, Combos = combos! };
+    }
+}
+
 /// <summary>Un combattant avant le premier tour. Sa pioche est déjà mélangée : elle s'envoie dans l'ordre.</summary>
 public sealed record FighterSheet(int Id, string Name, string Type, Team Team, int Level, int MaxHp, int Hp, int DecisionPoints, int Q, int R, List<CardSheet> Deck, List<CardSheet> Belt, List<string> Combos, AiProfile? Ai)
 {
     public int KeptDecisionPoints { get; init; }
+
+    public string HeldName { get; init; } = string.Empty;
+
+    public ReserveSheet? Reserve { get; init; }
 
     public int Power { get; init; }
 
@@ -48,6 +65,8 @@ public sealed record FighterSheet(int Id, string Name, string Type, Team Team, i
         c.Cards.DrawPile.Select(card => CardSheet.Of(card.Definition)).ToList(), c.Cards.Belt.Select(card => CardSheet.Of(card.Definition)).ToList(), c.Combos.Select(combo => combo.Id).ToList(), c.Ai)
     {
         KeptDecisionPoints = c.KeptDecisionPoints,
+        HeldName = c.HeldName,
+        Reserve = c.Reserve is { } reserve ? ReserveSheet.Of(reserve) : null,
         Power = c.Power,
         Mastery = c.Mastery,
         WeaponPower = c.WeaponPower,
@@ -91,7 +110,14 @@ public sealed record FighterSheet(int Id, string Name, string Type, Team Team, i
             IsFireproof = IsFireproof,
             WalksWebs = WalksWebs,
             Combos = combos!,
+            HeldName = HeldName,
         };
+        built.Reserve = Reserve?.Build(card, combo, shuffle ?? AsDealt.Instance);
+        if (Reserve is not null && built.Reserve is null)
+        {
+            return null;
+        }
+
         built.Cards.SetBelt(belt!);
         return built;
     }

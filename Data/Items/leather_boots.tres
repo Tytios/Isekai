@@ -16,3 +16,5 @@ Gear = 8
 DailyStock = 1
 MaxHp = 1
 Speed = 8
+Solidity = 120
+FullRepairPrice = 25

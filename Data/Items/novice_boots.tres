@@ -15,3 +15,5 @@ BuyPrice = 20
 Gear = 8
 DailyStock = 1
 Speed = 3
+Solidity = 40
+FullRepairPrice = 8

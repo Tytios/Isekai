@@ -82,8 +82,27 @@ public static class MonsterBrain
             return flight;
         }
 
-        return PlanTurn(combat, self, reachable, nearest);
+        return WantsOtherWeapon(combat, self) ? CombatDecision.Swap : PlanTurn(combat, self, reachable, nearest);
     }
+
+    /// <summary>
+    /// Changer d'arme quand celle du dos atteint quelqu'un d'ici et que celle qu'on tient n'y peut rien (une lame trop
+    /// courte, un arc sous le nez). Simple à dessein : seuls les héros joués par le jeu ont deux armes.
+    /// </summary>
+    private static bool WantsOtherWeapon(CombatSession combat, Combatant self)
+    {
+        if (self.Reserve is not { } reserve || !combat.CanSwapWeapon(self))
+        {
+            return false;
+        }
+
+        bool Hits(CardInstance card, int points) => card.Definition.Kind == CardKind.Attack && card.Definition.Targeting == CardTargeting.Enemy && !card.Definition.IsDead
+            && combat.CardCost(self, card) <= points && MagicHasMana(self, card) && combat.EnemiesOf(self).Any(e => combat.CanTargetFrom(card.Definition, self.Position, e));
+
+        return !self.Cards.Hand.Any(c => Hits(c, self.DecisionPoints)) && reserve.Cards.Hand.Any(c => Hits(c, self.DecisionPoints - combat.Rules.SwapCost));
+    }
+
+    private static bool MagicHasMana(Combatant self, CardInstance card) => CombatSession.HasManaFor(self, card.Definition);
 
     /// <summary>
     /// Annonce ce que le monstre fera à son prochain tour, pour l'afficher au joueur (l'idée
@@ -153,6 +172,7 @@ public static class MonsterBrain
         CombatDecisionKind.Move => combat.TryMove(self, decision.Destination),
         CombatDecisionKind.PlayCard => decision.Card is not null && combat.TryPlayCard(self, decision.Card, decision.Target),
         CombatDecisionKind.Flee => combat.TryFlee(self),
+        CombatDecisionKind.SwapWeapon => combat.TrySwapWeapon(self),
         _ => combat.EndTurn(self),
     };
 

@@ -346,7 +346,7 @@ public partial class WorldController
     private readonly List<CoreShipment> _cores = new();
 
     /// <summary>Une bête de mana, pas un homme.</summary>
-    private bool HasCore(MonsterResource data) => data != Catalog.Living?.Thug && data != Catalog.Living?.Archer && data != Catalog.Living?.Chief;
+    private bool HasCore(MonsterResource data) => !Outlaws.Contains(data);
 
     /// <summary>
     /// Un chef, un alpha ou une très grande bête laisse un noyau qui vaut le voyage. On emporte le bloc entier : personne

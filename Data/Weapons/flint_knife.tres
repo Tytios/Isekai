@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/flint_knife.png" id="r0"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_stab.tres" id="r1"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_flurry.tres" id="r2"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_dodge.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_backstab.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_poison.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_throw.tres" id="r6"]
+[ext_resource type="Resource" path="res://Data/Combos/dagger_frenzy.tres" id="r7"]
+[ext_resource type="Resource" path="res://Data/Combos/dagger_execution.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Held/flint_knife.tres" id="r9"]
+[ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="r10"]
+
+[resource]
+script = ExtResource("r10")
+Icon = ExtResource("r0")
+Id = "flint_knife"
+Name = "Couteau de silex"
+Description = "Un éclat de pierre dans une branche fendue. Il coupe mieux qu'il n'en a l'air."
+Family = "dagger"
+Slot = 0
+TwoHanded = false
+Cards = [ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6")]
+Combos = [ExtResource("r7"), ExtResource("r8")]
+BuyPrice = 0
+Look = ExtResource("r9")
+CritChance = 8
+Durability = 45
+FullRepairPrice = 10

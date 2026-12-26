@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/find_branch.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="e1"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("e0")
+Amount = 4
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("e1")
+Distance = 1
+
+[resource]
+script = ExtResource("card")
+Illustration = ExtResource("art")
+Id = "find_branch"
+ItemId = "find"
+Name = "Branche morte"
+Description = "{dmg} dégâts au contact, repousse de {push} case. Puis elle casse."
+Kind = 0
+Targeting = 0
+Cost = 3
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+ExhaustOnPlay = true
+Effects = [SubResource("s0"), SubResource("s1")]
+AnimationName = "Melee_2H_Attack_Slice"
+Strike = 4

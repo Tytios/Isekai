@@ -89,6 +89,9 @@ public partial class CombatHud : CanvasLayer
 
     public event Action? FleePressed;
 
+    /// <summary>Le joueur sort l'arme de son dos, ou y renonce.</summary>
+    public event Action? SwapPressed;
+
     public override void _Ready()
     {
         var root = new Control { Name = "Root", MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -315,13 +318,20 @@ public partial class CombatHud : CanvasLayer
             button,
             entry.Art,
             $"{definition.Name.ToUpperInvariant()}{(definition.Level > 1 ? $" · NIV. {definition.Level}" : string.Empty)}",
-            $"{entry.Cost} PD{(definition.ManaCost > 0 ? $"  ·  {definition.ManaCost} MANA" : string.Empty)}{entry.Details}{(definition.ItemId is null ? string.Empty : "  ·  CEINTURE")}\n{entry.Text ?? definition.Description}",
+            $"{entry.Cost} PD{(definition.ManaCost > 0 ? $"  ·  {definition.ManaCost} MANA" : string.Empty)}{entry.Details}{(definition.ItemId switch { null => string.Empty, "find" => "  ·  RAMASSÉE", _ => "  ·  CEINTURE" })}\n{entry.Text ?? definition.Description}",
             entry.Xp,
             accent: definition.ItemId is not null ? Inks.Gold : definition.Kind == CardKind.Status ? Inks.Amethyst : null);
     }
 
-    public void SetActions(bool canEndTurn, bool canFlee)
+    /// <param name="canEndTurn">Le tour peut se valider.</param>
+    /// <param name="canFlee">Le héros est sur une case de sortie.</param>
+    /// <param name="swap">L'arme du dos ; aucune : pas de bouton.</param>
+    public void SetActions(bool canEndTurn, bool canFlee, SwapButton? swap = null)
     {
+        _swapButton.Visible = swap is not null;
+        _swapButton.Text = swap?.Text ?? string.Empty;
+        _swapButton.TooltipText = swap?.Tip ?? string.Empty;
+        _swapButton.Disabled = swap is not { Enabled: true };
         _endTurnButton.Disabled = !canEndTurn;
         _fleeButton.Disabled = !canFlee;
     }
@@ -530,6 +540,11 @@ public partial class CombatHud : CanvasLayer
         return area;
     }
 
+    /// <summary>Le bouton « changer d'arme ».</summary>
+    public sealed record SwapButton(string Text, string Tip, bool Enabled);
+
+    private Button _swapButton = null!;
+
     private Control BuildActions()
     {
         var box = new VBoxContainer { CustomMinimumSize = new Vector2(220, 0), Alignment = BoxContainer.AlignmentMode.End };
@@ -555,6 +570,14 @@ public partial class CombatHud : CanvasLayer
             FleePressed?.Invoke();
         };
         box.AddChild(BuildOrders());
+        _swapButton = new Button { FocusMode = Control.FocusModeEnum.None, Visible = false };
+        _swapButton.AddThemeFontSizeOverride("font_size", 18);
+        _swapButton.Pressed += () =>
+        {
+            PlaySound(UiSound.Click);
+            SwapPressed?.Invoke();
+        };
+        box.AddChild(_swapButton);
         box.AddChild(_endTurnButton);
         box.AddChild(_fleeButton);
         _combatActions = box;

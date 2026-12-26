@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/notched_axe.png" id="r0"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_chop.tres" id="r1"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_cleave.tres" id="r2"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_guard.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_split.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_charge.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_prepared.tres" id="r6"]
+[ext_resource type="Resource" path="res://Data/Combos/axe_reaper.tres" id="r7"]
+[ext_resource type="Resource" path="res://Data/Combos/axe_breach.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Held/notched_axe.tres" id="r9"]
+[ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="r10"]
+
+[resource]
+script = ExtResource("r10")
+Icon = ExtResource("r0")
+Id = "notched_axe"
+Name = "Hache ébréchée"
+Description = "Le manche a fendu, quelqu'un l'a ficelé. Le fer, lui, n'a rien demandé."
+Family = "axe"
+Slot = 0
+TwoHanded = true
+Cards = [ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6")]
+Combos = [ExtResource("r7"), ExtResource("r8")]
+BuyPrice = 0
+Look = ExtResource("r9")
+Power = -1
+Durability = 50
+FullRepairPrice = 18

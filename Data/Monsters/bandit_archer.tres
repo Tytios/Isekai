@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Weapons/patched_bow.tres" id="wd_patched_bow"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="script"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/bandite_archere.glb" id="bandite_archere_glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
@@ -78,3 +79,5 @@ Visual = SubResource("visual")
 Loot = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
 KeepsDistance = true
 FleeHealthRatio = 0.2
+WeaponDrops = [ExtResource("wd_patched_bow")]
+WeaponDropChance = 0.35

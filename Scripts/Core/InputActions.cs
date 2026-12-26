@@ -45,6 +45,7 @@ public static class InputActions
     public const string Sprint = "sprint";
     public const string Crouch = "crouch";
     public const string Mount = "mount";
+    public const string SwapWeapon = "swap_weapon";
     public const string SortBag = "bag_sort";
     public const string StackPiles = "bag_stack";
     public const string SplitPile = "bag_split";
@@ -71,6 +72,7 @@ public static class InputActions
         (Bestiary, "BESTIAIRE", Key.B),
         (Meditate, "MÉDITER", Key.N),
         (HeroPanel, "CADRE DU HÉROS : DÉTAIL", Key.P),
+        (SwapWeapon, "CHANGER D'ARME", Key.R),
         (EndTurn, "VALIDER LE TOUR", Key.Space),
         (React, "PARER", Key.Space),
         (Dodge, "ESQUIVER", Key.Shift),

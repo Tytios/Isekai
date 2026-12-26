@@ -18,6 +18,9 @@ public sealed record PlannedCard(CardInstance Card, Combatant? Target, int Cost)
     public ComboDefinition? Combo { get; init; }
 }
 
+/// <summary>Changement d'arme prévu.</summary>
+public sealed record PlannedSwap(int Cost) : PlannedAction(Cost);
+
 /// <summary>Tentative de fuite prévue (dernière action possible du tour).</summary>
 public sealed record PlannedFlee() : PlannedAction(0);
 
@@ -92,6 +95,9 @@ public sealed class TurnPlanner
     public bool TryAddCard(CardInstance card, Combatant? target)
         => Ghost.Cards.Holds(card) && Try(new PlannedCard(card, target, Projected.CardCost(Ghost, card)));
 
+    /// <summary>Ajoute un changement d'arme : les cartes de l'autre arme deviennent jouables dans la suite de la file.</summary>
+    public bool TryAddSwap() => Try(new PlannedSwap(_session.Rules.SwapCost));
+
     /// <summary>Ajoute la fuite (le fantôme doit finir sur une case de sortie).</summary>
     public bool TryAddFlee() => Try(new PlannedFlee());
 
@@ -143,6 +149,7 @@ public sealed class TurnPlanner
         (PlannedMove x, PlannedMove y) => x.Destination == y.Destination,
         (PlannedCard x, PlannedCard y) => x.Card == y.Card,
         (PlannedFlee, PlannedFlee) => true,
+        (PlannedSwap, PlannedSwap) => true,
         _ => false,
     };
 
@@ -226,6 +233,7 @@ public sealed class TurnPlanner
     {
         PlannedMove move => new MoveStep(_actor.Id, move.Destination.Q, move.Destination.R),
         PlannedCard card => CombatSession.StepOf(_actor, card.Card, card.Target),
+        PlannedSwap => new SwapStep(_actor.Id),
         _ => (CombatStep)new FleeStep(_actor.Id),
     }).ToList();
 
@@ -242,6 +250,9 @@ public sealed class TurnPlanner
                     break;
                 case CardStep card when CombatSession.CardOf(actor, card) is { } held:
                     plan.TryAddCard(held, session.ById(card.Target));
+                    break;
+                case SwapStep:
+                    plan.TryAddSwap();
                     break;
                 case FleeStep:
                     plan.TryAddFlee();
@@ -277,6 +288,7 @@ public sealed class TurnPlanner
     {
         PlannedMove move => session.TryMove(actor, move.Destination),
         PlannedCard card => session.TryPlayCard(actor, card.Card, card.Target is null ? null : session.Combatants[IndexOf(_session, card.Target)]),
+        PlannedSwap => session.TrySwapWeapon(actor),
         PlannedFlee => session.TryFlee(actor),
         _ => false,
     };
@@ -298,6 +310,9 @@ public sealed class TurnPlanner
                     break;
                 case PlannedCard card:
                     TryAddCard(card.Card, card.Target);
+                    break;
+                case PlannedSwap:
+                    TryAddSwap();
                     break;
                 default:
                     TryAddFlee();

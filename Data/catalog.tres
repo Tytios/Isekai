@@ -1,5 +1,23 @@
 [gd_resource type="Resource" script_class="CatalogResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Weapons/crude_bow.tres" id="fw_crude_bow"]
+[ext_resource type="Resource" path="res://Data/Weapons/gnarled_staff.tres" id="fw_gnarled_staff"]
+[ext_resource type="Resource" path="res://Data/Weapons/flint_knife.tres" id="fw_flint_knife"]
+[ext_resource type="Resource" path="res://Data/Weapons/bark_shield.tres" id="fw_bark_shield"]
+[ext_resource type="Resource" path="res://Data/Weapons/rusty_dagger.tres" id="fw_rusty_dagger"]
+[ext_resource type="Resource" path="res://Data/Weapons/notched_axe.tres" id="fw_notched_axe"]
+[ext_resource type="Resource" path="res://Data/Weapons/patched_bow.tres" id="fw_patched_bow"]
+[ext_resource type="Resource" path="res://Data/Weapons/dented_shield.tres" id="fw_dented_shield"]
+[ext_resource type="Resource" path="res://Data/Recipes/crude_bow.tres" id="fr_crude_bow"]
+[ext_resource type="Resource" path="res://Data/Recipes/gnarled_staff.tres" id="fr_gnarled_staff"]
+[ext_resource type="Resource" path="res://Data/Recipes/flint_knife.tres" id="fr_flint_knife"]
+[ext_resource type="Resource" path="res://Data/Recipes/bark_shield.tres" id="fr_bark_shield"]
+[ext_resource type="Resource" path="res://Data/Recipes/mending_kit.tres" id="fr_mending_kit"]
+[ext_resource type="Resource" path="res://Data/Items/mending_kit.tres" id="fi_mending_kit"]
+[ext_resource type="Script" path="res://Scripts/Data/FindResource.cs" id="find_script"]
+[ext_resource type="Resource" path="res://Data/Cards/find_stone.tres" id="find_stone"]
+[ext_resource type="Resource" path="res://Data/Cards/find_branch.tres" id="find_branch"]
+[ext_resource type="Resource" path="res://Data/Cards/find_sand.tres" id="find_sand"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_swords.glb" id="default_trophy"]
 [ext_resource type="Resource" path="res://Data/Items/heartwood.tres" id="ti_heartwood"]
 [ext_resource type="Resource" path="res://Data/Items/root_soup.tres" id="ti_root_soup"]
@@ -373,11 +391,26 @@ DeathVariants = PackedStringArray("Death_C")
 DeathHeavyAnimation = "Death_B"
 LabelHeight = 2.35
 
+[sub_resource type="Resource" id="f_find_stone"]
+script = ExtResource("find_script")
+Card = ExtResource("find_stone")
+Places = Array[int]([0, 2, 3, 5, 6, 7])
+
+[sub_resource type="Resource" id="f_find_branch"]
+script = ExtResource("find_script")
+Card = ExtResource("find_branch")
+Places = Array[int]([1, 0, 4])
+
+[sub_resource type="Resource" id="f_find_sand"]
+script = ExtResource("find_script")
+Card = ExtResource("find_sand")
+Places = Array[int]([4, 5, 6, 7, 8])
+
 [resource]
 script = ExtResource("script")
-Items = [ExtResource("i0"), ExtResource("i1"), ExtResource("i2"), ExtResource("i3"), ExtResource("i4"), ExtResource("i5"), ExtResource("i6"), ExtResource("i7"), ExtResource("i8"), ExtResource("i9"), ExtResource("i10"), ExtResource("i11"), ExtResource("i12"), ExtResource("i13"), ExtResource("i14"), ExtResource("i15"), ExtResource("i16"), ExtResource("i17"), ExtResource("i18"), ExtResource("i19"), ExtResource("i20"), ExtResource("i21"), ExtResource("i22"), ExtResource("i23"), ExtResource("i24"), ExtResource("i25"), ExtResource("i26"), ExtResource("i27"), ExtResource("i28"), ExtResource("i29"), ExtResource("i30"), ExtResource("i31"), ExtResource("i32"), ExtResource("i33"), ExtResource("i34"), ExtResource("i35"), ExtResource("i36"), ExtResource("i37"), ExtResource("i38"), ExtResource("i39"), ExtResource("i40"), ExtResource("i41"), ExtResource("i42"), ExtResource("i43"), ExtResource("ni_boar_tusk"), ExtResource("ni_bear_claw"), ExtResource("ni_spider_silk"), ExtResource("ni_bone_shard"), ExtResource("ni_golem_core"), ExtResource("ni_shade_essence"), ExtResource("ni_ember_jelly"), ExtResource("ni_stolen_trinket"), ExtResource("ci_flat_stone"), ExtResource("ci_bent_blade"), ExtResource("ci_mended_blade"), ExtResource("ci_whetstone"), ExtResource("ni_goblin_tooth"), ExtResource("ni_mana_shard"), ExtResource("ni_mana_crystal"), ExtResource("ni_mana_heart"), ExtResource("ni_iron_fang"), ExtResource("ni_shadow_fur"), ExtResource("ni_venom_gland"), ExtResource("ni_chitin_plate"), ExtResource("ni_frost_crystal"), ExtResource("ni_orc_tusk"), ExtResource("ni_naga_scale"), ExtResource("ni_ogre_bone"), ExtResource("ni_cursed_plate"), ExtResource("ni_soul_urn"), ExtResource("ni_royal_jelly"), ExtResource("ni_giant_heart"), ExtResource("ni_dragon_scale"), ExtResource("lw_flour"), ExtResource("lw_salt"), ExtResource("lw_cloth"), ExtResource("lw_ale"), ExtResource("lw_tools"), ExtResource("ks_mill_tally"), ExtResource("ks_miner_helmets"), ExtResource("ks_garrison_register"), ExtResource("ks_small_blade"), ExtResource("ti_heartwood"), ExtResource("ti_root_soup"), ExtResource("ti_ale_bread"), ExtResource("ti_road_feast"), ExtResource("ti_tonic"), ExtResource("ti_strong_potion"), ExtResource("ti_vigor_elixir"), ExtResource("ti_banded_vest"), ExtResource("ti_moon_charm"), ExtResource("ti_shadow_cloak")]
-Weapons = [ExtResource("w0"), ExtResource("w1"), ExtResource("w2"), ExtResource("w3"), ExtResource("w4"), ExtResource("w5"), ExtResource("nw_apprentice_staff"), ExtResource("nw_hunter_dagger"), ExtResource("nw_battle_axe"), ExtResource("nw_left_dagger"), ExtResource("nw_grimoire")]
-Recipes = [ExtResource("r0"), ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9"), ExtResource("r10"), ExtResource("r11"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19"), ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("nr_hunter_dagger"), ExtResource("nr_left_dagger"), ExtResource("nr_battle_axe"), ExtResource("nr_apprentice_staff"), ExtResource("cr_whetstone"), ExtResource("cr_mended_blade"), ExtResource("tr_travel_ration"), ExtResource("tr_root_soup"), ExtResource("tr_ale_bread"), ExtResource("tr_road_feast"), ExtResource("tr_tools"), ExtResource("tr_banded_vest"), ExtResource("tr_round_shield"), ExtResource("tr_hunting_bow"), ExtResource("tr_moon_charm"), ExtResource("tr_tonic"), ExtResource("tr_strong_potion"), ExtResource("tr_vigor_elixir"), ExtResource("tr_shadow_cloak")]
+Items = [ExtResource("i0"), ExtResource("i1"), ExtResource("i2"), ExtResource("i3"), ExtResource("i4"), ExtResource("i5"), ExtResource("i6"), ExtResource("i7"), ExtResource("i8"), ExtResource("i9"), ExtResource("i10"), ExtResource("i11"), ExtResource("i12"), ExtResource("i13"), ExtResource("i14"), ExtResource("i15"), ExtResource("i16"), ExtResource("i17"), ExtResource("i18"), ExtResource("i19"), ExtResource("i20"), ExtResource("i21"), ExtResource("i22"), ExtResource("i23"), ExtResource("i24"), ExtResource("i25"), ExtResource("i26"), ExtResource("i27"), ExtResource("i28"), ExtResource("i29"), ExtResource("i30"), ExtResource("i31"), ExtResource("i32"), ExtResource("i33"), ExtResource("i34"), ExtResource("i35"), ExtResource("i36"), ExtResource("i37"), ExtResource("i38"), ExtResource("i39"), ExtResource("i40"), ExtResource("i41"), ExtResource("i42"), ExtResource("i43"), ExtResource("ni_boar_tusk"), ExtResource("ni_bear_claw"), ExtResource("ni_spider_silk"), ExtResource("ni_bone_shard"), ExtResource("ni_golem_core"), ExtResource("ni_shade_essence"), ExtResource("ni_ember_jelly"), ExtResource("ni_stolen_trinket"), ExtResource("ci_flat_stone"), ExtResource("ci_bent_blade"), ExtResource("ci_mended_blade"), ExtResource("ci_whetstone"), ExtResource("ni_goblin_tooth"), ExtResource("ni_mana_shard"), ExtResource("ni_mana_crystal"), ExtResource("ni_mana_heart"), ExtResource("ni_iron_fang"), ExtResource("ni_shadow_fur"), ExtResource("ni_venom_gland"), ExtResource("ni_chitin_plate"), ExtResource("ni_frost_crystal"), ExtResource("ni_orc_tusk"), ExtResource("ni_naga_scale"), ExtResource("ni_ogre_bone"), ExtResource("ni_cursed_plate"), ExtResource("ni_soul_urn"), ExtResource("ni_royal_jelly"), ExtResource("ni_giant_heart"), ExtResource("ni_dragon_scale"), ExtResource("lw_flour"), ExtResource("lw_salt"), ExtResource("lw_cloth"), ExtResource("lw_ale"), ExtResource("lw_tools"), ExtResource("ks_mill_tally"), ExtResource("ks_miner_helmets"), ExtResource("ks_garrison_register"), ExtResource("ks_small_blade"), ExtResource("ti_heartwood"), ExtResource("ti_root_soup"), ExtResource("ti_ale_bread"), ExtResource("ti_road_feast"), ExtResource("ti_tonic"), ExtResource("ti_strong_potion"), ExtResource("ti_vigor_elixir"), ExtResource("ti_banded_vest"), ExtResource("ti_moon_charm"), ExtResource("ti_shadow_cloak"), ExtResource("fi_mending_kit")]
+Weapons = [ExtResource("w0"), ExtResource("w1"), ExtResource("w2"), ExtResource("w3"), ExtResource("w4"), ExtResource("w5"), ExtResource("nw_apprentice_staff"), ExtResource("nw_hunter_dagger"), ExtResource("nw_battle_axe"), ExtResource("nw_left_dagger"), ExtResource("nw_grimoire"), ExtResource("fw_crude_bow"), ExtResource("fw_gnarled_staff"), ExtResource("fw_flint_knife"), ExtResource("fw_bark_shield"), ExtResource("fw_rusty_dagger"), ExtResource("fw_notched_axe"), ExtResource("fw_patched_bow"), ExtResource("fw_dented_shield")]
+Recipes = [ExtResource("r0"), ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9"), ExtResource("r10"), ExtResource("r11"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19"), ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("nr_hunter_dagger"), ExtResource("nr_left_dagger"), ExtResource("nr_battle_axe"), ExtResource("nr_apprentice_staff"), ExtResource("cr_whetstone"), ExtResource("cr_mended_blade"), ExtResource("tr_travel_ration"), ExtResource("tr_root_soup"), ExtResource("tr_ale_bread"), ExtResource("tr_road_feast"), ExtResource("tr_tools"), ExtResource("tr_banded_vest"), ExtResource("tr_round_shield"), ExtResource("tr_hunting_bow"), ExtResource("tr_moon_charm"), ExtResource("tr_tonic"), ExtResource("tr_strong_potion"), ExtResource("tr_vigor_elixir"), ExtResource("tr_shadow_cloak"), ExtResource("fr_crude_bow"), ExtResource("fr_gnarled_staff"), ExtResource("fr_flint_knife"), ExtResource("fr_bark_shield"), ExtResource("fr_mending_kit")]
 Gathering = [ExtResource("g1"), ExtResource("g5"), ExtResource("g3"), ExtResource("g2"), ExtResource("g4"), ExtResource("g0"), ExtResource("g6"), ExtResource("cg_flat_stones"), ExtResource("tg_heartwood")]
 Gestures = ExtResource("gestures")
 Trials = [SubResource("forge_trial"), SubResource("tan_trial"), SubResource("carve_trial"), SubResource("brew_trial"), SubResource("cook_trial")]
@@ -401,3 +434,4 @@ Dungeons = [ExtResource("dj_vieux_moulin"), ExtResource("dj_puits_fileuses"), Ex
 CardTraits = [ExtResource("tr_second_bite"), ExtResource("tr_keen_eye"), ExtResource("tr_sticky"), ExtResource("tr_venomous"), ExtResource("tr_frostbite"), ExtResource("tr_ember"), ExtResource("tr_dread"), ExtResource("tr_stone_skin"), ExtResource("tr_thick_blood")]
 Stories = [ExtResource("st_rain_tax"), ExtResource("st_five_cups"), ExtResource("st_knocking")]
 Encounters = [ExtResource("en_bogged_cart"), ExtResource("en_cold_camp"), ExtResource("en_not_lost"), ExtResource("en_dawn_picker"), ExtResource("en_letter_bearer"), ExtResource("en_star_counter")]
+Finds = [SubResource("f_find_stone"), SubResource("f_find_branch"), SubResource("f_find_sand")]

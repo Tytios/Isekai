@@ -12,6 +12,9 @@ namespace Isekai.Simulation.Combat;
 public sealed class Combatant
 {
     private int? _mana;
+    private int _weaponPower;
+    private int _spellPower;
+    private int _critChance;
 
     public Combatant(int id, string name, string definitionId, Team team, int level, int maxHp, int decisionPoints, HexCoord position, IEnumerable<CardDefinition> deck, IRandom random, AiProfile? ai = null, int? currentHp = null)
     {
@@ -70,7 +73,12 @@ public sealed class Combatant
         IsShaken = source.IsShaken;
         Ai = source.Ai;
         Combos = source.Combos;
+        HeldName = source.HeldName;
         ComboChainList.AddRange(source.ComboChainList);
+        Reserve = source.Reserve?.Copy();
+        UsesReserve = source.UsesReserve;
+        SwappedThisTurn = source.SwappedThisTurn;
+        HasMomentum = source.HasMomentum;
     }
 
     /// <summary>Copie indépendante de l'état (sans le coup préparé).</summary>
@@ -112,13 +120,13 @@ public sealed class Combatant
     public int Mastered(int amount) => (int)System.MathF.Round(amount * (1f + (Mastery / 100f)));
 
     /// <summary>Dégâts ajoutés aux attaques d'arme (négatif pour une mauvaise lame).</summary>
-    public int WeaponPower { get; init; }
+    public int WeaponPower { get => _weaponPower; init => _weaponPower = value; }
 
     /// <summary>Dégâts d'arme gagnés à la pierre à aiguiser, le temps du combat.</summary>
     public int Edge { get; internal set; }
 
     /// <summary>Dégâts ajoutés à la magie : le bâton la canalise ; sans lui, elle reste possible mais plus faible.</summary>
-    public int SpellPower { get; init; }
+    public int SpellPower { get => _spellPower; init => _spellPower = value; }
 
     /// <summary>
     /// Mana restant. <c>null</c> : on ne le compte pas (monstres, et aventuriers nés avec le don). Pour le
@@ -129,7 +137,7 @@ public sealed class Combatant
     internal void SpendMana(int amount) => _mana -= amount;
 
     /// <summary>Chance de coup critique, sur 100 (elle dépend de l'arme : élevée à la dague).</summary>
-    public int CritChance { get; init; }
+    public int CritChance { get => _critChance; init => _critChance = value; }
 
     /// <summary>Il a engagé le combat sans être vu : ses coups portent plus pendant le premier tour.</summary>
     public bool FromShadow { get; init; }
@@ -199,6 +207,42 @@ public sealed class Combatant
 
     /// <summary>Marche sur les toiles sans s'y prendre (araignées).</summary>
     public bool WalksWebs { get; init; }
+
+    /// <summary>L'arme dans son dos, qu'il peut sortir pendant le combat (<c>null</c> : il n'en a qu'une).</summary>
+    public WeaponSet? Reserve { get; set; }
+
+    /// <summary>Il se bat avec l'arme qu'il avait dans le dos au début du combat.</summary>
+    public bool UsesReserve { get; private set; }
+
+    /// <summary>On ne change d'arme qu'une fois par tour.</summary>
+    public bool SwappedThisTurn { get; internal set; }
+
+    /// <summary>Il vient de changer d'arme : sa prochaine attaque surprend, et frappe plus fort.</summary>
+    public bool HasMomentum { get; internal set; }
+
+    /// <summary>
+    /// Ce que l'arme tenue et son fil ajoutent à une carte. Rien pour ce qu'on sort de sa ceinture ou qu'on ramasse : une
+    /// pierre se lance pareil, qu'on ait une épée ou un arc.
+    /// </summary>
+    public int ArmsPower(CardDefinition? card) => card?.ItemId is null ? WeaponPower + Edge : 0;
+
+    /// <summary>Échange l'arme en main et celle du dos, avec leurs cartes et leurs enchaînements.</summary>
+    internal void ExchangeWeapons(WeaponSet reserve)
+    {
+        Cards.ExchangeWith(reserve.Cards);
+        Reserve = reserve with { Name = HeldName, Power = _weaponPower, SpellPower = _spellPower, CritChance = _critChance, Combos = Combos };
+        HeldName = reserve.Name;
+        _weaponPower = reserve.Power;
+        _spellPower = reserve.SpellPower;
+        _critChance = reserve.CritChance;
+        Combos = reserve.Combos;
+        UsesReserve = !UsesReserve;
+        // Le fil donné à la pierre est resté sur l'autre lame.
+        Edge = 0;
+    }
+
+    /// <summary>Nom de l'arme en main (vide : on ne le dit pas).</summary>
+    public string HeldName { get; set; } = string.Empty;
 
     /// <summary>PD qui manqueront à son prochain tour (tombé à l'eau).</summary>
     public int LostDecisionPoints { get; internal set; }

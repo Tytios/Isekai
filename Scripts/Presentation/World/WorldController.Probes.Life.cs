@@ -166,6 +166,15 @@ public partial class WorldController
             return;
         }
 
+        if (scene == "repair")
+        {
+            // Avec « --worn=0.8 » : le fondeur regarde ce qu'on lui apporte.
+            _purse.Earn(150);
+            VillagerResource smith = VillagerData("garrun")!;
+            _choiceMenu.Open($"{smith.Name} · {smith.Role}", smith.MendsLine, () => RepairLines(smith.Mends).ToList(), "banner_craft", aside: true);
+            return;
+        }
+
         if (scene == "trophies")
         {
             // Avec « --house=family ».

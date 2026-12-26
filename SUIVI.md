@@ -6,7 +6,7 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| ✅ | Rien : tout ce qui était prévu est fait, la suite dépend des points ci-dessous | 26/12 |
+| 🔴 | **Débuts à essayer par toi** : dire si les premiers combats sont assez vifs, si l'usure est trop forte ou trop faible | 26/12 |
 
 ## Ce qui t'attend
 
@@ -24,11 +24,11 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Débuts plus vifs** : seconde arme dans le dos (R), un jeu de cartes par arme, armes de fortune sans atelier, armes amochées sur les bandits, usure et réparations | 26/12 |
 | ✅ | **Histoires** : trois récits à étapes, avec des choix dont le pays se souvient ; une page dans le carnet | 26/12 |
 | ✅ | **Météo et saisons** : pluie, orage, brouillard et neige changent la chasse, le feu et la fatigue | 26/12 |
 | ✅ | **Rangs et trophées** : une épreuve pour chaque rang ; têtes et souvenirs de donjon chez tes parents | 26/12 |
-| ✅ | **Écran allégé** : boussole discrète en haut (nord, lieux connus, buts) et cadre du héros replié, la flèche ouvre le détail ; portrait pris sur le vrai personnage | 26/12 |
-| ✅ | **Équilibre et confort** : fin du jeu rééquilibrée ; taille des textes et couleurs pour daltoniens | 26/12 |
+| ✅ | **Écran et confort** : boussole discrète, cadre du héros replié, vrai portrait ; taille des textes, couleurs pour daltoniens, fin du jeu rééquilibrée | 26/12 |
 | ✅ | **Marchands, sac et coffre** : on traite avec une personne, à ses heures ; prix en pièces, tri du sac, coffre chez toi | 25/12 |
 | ✅ | **Manette et affichage** : tout se joue sans clavier ; finesse d'image, FSR, saccades supprimées | 25/12 |
 | ✅ | **Métiers** : du nouveau à chaque niveau, un maître pour chacun, des coups de main avant d'être admis | 25/12 |

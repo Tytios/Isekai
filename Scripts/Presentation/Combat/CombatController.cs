@@ -210,6 +210,7 @@ public partial class CombatController : Node
         _hud.CardDropped += OnCardDropped;
         _hud.EndTurnPressed += OnEndTurnPressed;
         _hud.FleePressed += OnFleePressed;
+        _hud.SwapPressed += OnSwapPressed;
         _hud.OrderPressed += OnOrderPressed;
         _hud.PlanSlotPressed += OnPlanSlotPressed;
         _hud.PlanSlotMoved += OnPlanSlotMoved;
@@ -360,6 +361,12 @@ public partial class CombatController : Node
         if (inputEvent.IsActionPressed(InputActions.Deck))
         {
             OpenDeck();
+            return true;
+        }
+
+        if (!_preparing && _plan is not null && inputEvent.IsActionPressed(InputActions.SwapWeapon))
+        {
+            OnSwapPressed();
             return true;
         }
 
@@ -946,6 +953,12 @@ public partial class CombatController : Node
             plan.TryAddMove(cell);
         }
 
+        // « --demo-swap » : le tour type passe aussi par l'arme du dos (captures).
+        if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--demo-swap") >= 0)
+        {
+            plan.TryAddSwap();
+        }
+
         // Un enchaînement connu d'abord, si la main le permet (pour voir son QTE).
         foreach (ComboDefinition combo in _hero.Combos)
         {
@@ -1132,6 +1145,42 @@ public partial class CombatController : Node
         }
     }
 
+    /// <summary>Change d'arme dans la file ; appuyer encore y renonce.</summary>
+    private void OnSwapPressed()
+    {
+        if (!_awaitingPlayer || _plan is null)
+        {
+            return;
+        }
+
+        _selected = null;
+        int planned = _plan.Actions.ToList().FindIndex(a => a is PlannedSwap);
+        if (planned >= 0)
+        {
+            _plan.RemoveAt(planned);
+            Queue(true);
+            return;
+        }
+
+        Queue(_plan.TryAddSwap());
+    }
+
+    /// <summary>Le bouton « changer d'arme » : l'arme du dos, son prix, et ce qu'on aurait en main.</summary>
+    private CombatHud.SwapButton? SwapOffer()
+    {
+        if (_plan is null || Shown.Reserve is not { } reserve)
+        {
+            return null;
+        }
+
+        bool planned = _plan.Actions.Any(a => a is PlannedSwap);
+        string cards = string.Join(", ", reserve.Cards.Hand.Select(c => c.Definition.Name));
+        return new CombatHud.SwapButton(
+            planned ? "GARDER SON ARME" : $"{reserve.Name.ToUpperInvariant()}  ·  {_session.Rules.SwapCost} PD",
+            planned ? "Renonce au changement d'arme." : $"Sort l'arme de ton dos ({InputActions.KeyOf(InputActions.SwapWeapon)}), une fois par tour. Ta prochaine attaque de ce tour fait {_session.Rules.MomentumDamage} dégâts de plus.\nSes cartes : {cards}.",
+            planned || View.CanSwapWeapon(Shown));
+    }
+
     /// <summary>Clic droit / Échap : annule la carte choisie, sinon retire la dernière action.</summary>
     private void CancelSelection()
     {
@@ -1184,6 +1233,7 @@ public partial class CombatController : Node
             {
                 PlannedMove move => new CombatHud.PlanSlot($"MARCHE · {move.Path.Count}", null, move.Cost, points, true),
                 PlannedCard card => new CombatHud.PlanSlot(card.Card.Definition.Name.ToUpperInvariant(), ArtOf(card.Card.Definition), card.Cost, points, false, card.Combo is { } combo && ComboKnown(combo) ? combo.Name.ToUpperInvariant() : null),
+                PlannedSwap => new CombatHud.PlanSlot(Shown.HeldName.ToUpperInvariant(), null, action.Cost, points, true),
                 _ => new CombatHud.PlanSlot("FUITE", null, 0, points, true),
             });
         }
@@ -1275,7 +1325,7 @@ public partial class CombatController : Node
         RefreshEnemies();
         RefreshPreviewLabels();
         RefreshOrders();
-        _hud.SetActions(canEndTurn: true, canFlee: !_plan.TurnEnds && view.ExitCells.Contains(ghost.Position));
+        _hud.SetActions(canEndTurn: true, canFlee: !_plan.TurnEnds && view.ExitCells.Contains(ghost.Position), SwapOffer());
 
         var hints = new List<(HexCoord, Color)>(FireHints(view));
         hints.AddRange(OtherHints());
@@ -1446,7 +1496,7 @@ public partial class CombatController : Node
     /// <summary>Texte de la carte en main, avec l'apport de l'arme : le bâton se lit sur chaque sort.</summary>
     private string? HandText(CardDefinition definition)
         => _cardData.TryGetValue(definition, out CardResource? data) && !definition.IsDead
-            ? data.Describe(definition.Level, _session.Fury + _hero.Power + (definition.IsMagic ? _hero.SpellPower : _hero.WeaponPower + _hero.Edge), _hero.Mastered) + CardResource.Engraving(definition.Trait) + EdgeText(definition)
+            ? data.Describe(definition.Level, _session.Fury + Shown.Power + (definition.IsMagic ? Shown.SpellPower : Shown.ArmsPower(definition)) + (Shown.HasMomentum && definition.Kind == CardKind.Attack ? _session.Rules.MomentumDamage : 0), Shown.Mastered) + CardResource.Engraving(definition.Trait) + EdgeText(definition)
             : null;
 
     /// <summary>Ce que le hasard et la surprise ajoutent à une attaque.</summary>
@@ -1457,7 +1507,7 @@ public partial class CombatController : Node
             return string.Empty;
         }
 
-        int chance = CombatSession.CritChance(_hero, definition);
+        int chance = CombatSession.CritChance(Shown, definition);
         return (chance > 0 ? $"\nCritique {chance} %" : string.Empty) + (_session.StrikesFromShadow(_hero) ? $"\nSurprise +{_session.Rules.SneakDamage * 100:0} %" : string.Empty);
     }
 
@@ -1642,6 +1692,7 @@ public partial class CombatController : Node
         _hud.CardDropped -= OnCardDropped;
         _hud.EndTurnPressed -= OnEndTurnPressed;
         _hud.FleePressed -= OnFleePressed;
+        _hud.SwapPressed -= OnSwapPressed;
         _hud.OrderPressed -= OnOrderPressed;
         ForgetTerrain();
         _hud.PlanSlotPressed -= OnPlanSlotPressed;
@@ -1850,6 +1901,16 @@ public partial class CombatController : Node
             _views[e.Combatant].ShowFloatingText(e.Count > 0 ? $"− {e.Count} STATUT{(e.Count > 1 ? "S" : string.Empty)}" : "AUCUN STATUT", HealColor);
             _views[e.Combatant].Flash(new Color(HealColor, 0.45f), 0.3);
             return Wait(0.4);
+        });
+
+        On<WeaponSwappedEvent>(e =>
+        {
+            UnitView view = _views[e.Combatant];
+            ShowWeapon?.Invoke(view, e.Combatant);
+            view.ShowFloatingText(e.Combatant.HeldName.ToUpperInvariant(), GoldColor);
+            view.Flash(new Color(GoldColor, 0.4f), 0.25);
+            Game.Instance.Audio.Play(Sfx.Equip);
+            return Wait(0.35);
         });
 
         On<WeaponSharpenedEvent>(e =>

@@ -16,3 +16,5 @@ Gear = 4
 DailyStock = 1
 MaxHp = 5
 Armor = 1
+Solidity = 120
+FullRepairPrice = 45

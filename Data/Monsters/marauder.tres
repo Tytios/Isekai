@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Weapons/notched_axe.tres" id="wd_notched_axe"]
+[ext_resource type="Resource" path="res://Data/Weapons/dented_shield.tres" id="wd_dented_shield"]
+[ext_resource type="Resource" path="res://Data/Weapons/rusty_dagger.tres" id="wd_rusty_dagger"]
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/paysan.glb" id="bandit_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+[ext_resource type="Resource" path="res://Data/Held/notched_axe.tres" id="short_sword_tres"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+[ext_resource type="Resource" path="res://Data/Items/stolen_trinket.tres" id="stolen_trinket_tres"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="LootEntryResource"]
+[ext_resource type="Resource" path="res://Data/Items/old_coin.tres" id="old_coin_tres"]
+[ext_resource type="Resource" path="res://Data/Items/bent_blade.tres" id="bent_blade_tres"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/marauder.png" id="bandit_png"]
+[ext_resource type="Resource" path="res://Data/Cards/fist_hook.tres" id="sword_straight_strike_tres"]
+[ext_resource type="Resource" path="res://Data/Cards/goblin_stones.tres" id="dagger_throw_tres"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_chop.tres" id="sword_parry_tres"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("bandit_glb")
+Scale = 0.76
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Idle_Hips"
+WalkAnimation = "Gait_Walk"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.29
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.35
+Weapon = ExtResource("short_sword_tres")
+Voice = "brute"
+ImpactColor = Color(1, 0.72, 0.62, 1)
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("stolen_trinket_tres")
+Chance = 0.5
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("old_coin_tres")
+Chance = 1.0
+Min = 2
+Max = 5
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("bent_blade_tres")
+Chance = 0.4
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("script")
+Id = "marauder"
+Clan = "bandits"
+Name = "Maraudeur"
+PluralName = "Maraudeurs"
+Portrait = ExtResource("bandit_png")
+Lore = "Il avait un champ, avant. Il tient sa hache comme une bêche, et il s'excuse presque."
+Level = 2
+MaxHp = 15
+DecisionPoints = 8
+Deck = [ExtResource("sword_straight_strike_tres"), ExtResource("dagger_throw_tres"), ExtResource("sword_parry_tres")]
+AvoidLevelGap = 12
+CritChance = 4
+Visual = SubResource("visual")
+Loot = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
+FleeHealthRatio = 0.35
+PackTactics = true
+WeaponDrops = [ExtResource("wd_notched_axe"), ExtResource("wd_dented_shield"), ExtResource("wd_rusty_dagger")]
+WeaponDropChance = 0.4

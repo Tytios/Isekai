@@ -21,6 +21,7 @@ namespace Isekai.Simulation.Combat;
 [JsonDerivedType(typeof(ComboStep), "combo")]
 [JsonDerivedType(typeof(DefenseStep), "defense")]
 [JsonDerivedType(typeof(OrderStep), "order")]
+[JsonDerivedType(typeof(SwapStep), "swap")]
 [JsonDerivedType(typeof(HandOverStep), "ai")]
 public abstract record CombatStep(int Actor);
 
@@ -51,6 +52,9 @@ public sealed record DefenseStep(int Actor, DefenseOutcome Outcome) : CombatStep
 
 /// <summary>Consigne aux alliés (§10) ; sans consigne : il retire la précédente.</summary>
 public sealed record OrderStep(int Actor, AllyOrderKind? Order, int? Target) : CombatStep(Actor);
+
+/// <summary>Il sort l'arme de son dos.</summary>
+public sealed record SwapStep(int Actor) : CombatStep(Actor);
 
 /// <summary>Son joueur est parti : son héros finit le combat tout seul.</summary>
 public sealed record HandOverStep(int Actor, AiProfile Profile) : CombatStep(Actor);

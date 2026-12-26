@@ -80,6 +80,21 @@ public partial class ItemSlot : Button
         MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
     }
 
+    /// <summary>Jauge d'usure, au bas de la case.</summary>
+    public void ShowCondition(float left, Condition condition)
+    {
+        Color color = condition switch { Condition.Spent => new Color(0.86f, 0.27f, 0.24f), Condition.Worn => new Color(0.93f, 0.6f, 0.22f), _ => new Color(0.55f, 0.68f, 0.82f) };
+        var gauge = new ColorRect { Color = new Color(0.02f, 0.03f, 0.06f, 0.85f), MouseFilter = MouseFilterEnum.Ignore };
+        gauge.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
+        gauge.OffsetLeft = 7f;
+        gauge.OffsetRight = -7f;
+        gauge.OffsetTop = -11f;
+        gauge.OffsetBottom = -7f;
+        var fill = new ColorRect { Color = color, AnchorRight = Mathf.Max(0.04f, left), AnchorBottom = 1f, MouseFilter = MouseFilterEnum.Ignore };
+        gauge.AddChild(fill);
+        AddChild(gauge);
+    }
+
     /// <summary>Remplit une grille : une case par élément, et des cases vides pour garder l'allure d'un sac.
     /// <paramref name="empty"/> prépare chaque case vide (y déposer une pile).</summary>
     public static GridContainer Grid(IEnumerable<ItemSlot> slots, int columns, int minimum, float size = 76f, Action<ItemSlot>? empty = null)
@@ -161,6 +176,7 @@ public static class ItemText
     public static string Kind(ItemResource item)
         => item.Gear != GearKind.None ? $"{GearName(item.Gear)}  ·  {Stats(item.ToGear().Stats)}"
             : item.CombatCard is { } card ? $"UTILITAIRE DE CEINTURE  ·  {card.Cost} PD  ·  {card.Describe()}"
+            : item.Mends > 0f ? $"ENTRETIEN  ·  Solidité +{item.Mends * 100:0} %"
             : item.ToUse().IsUsable ? "CONSOMMABLE"
             : "MATÉRIAU";
 

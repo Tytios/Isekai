@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Isekai.Simulation.Progression;
+
+/// <summary>État d'une arme ou d'une pièce de tenue.</summary>
+public enum Condition
+{
+    /// <summary>Rien à signaler.</summary>
+    Good,
+
+    /// <summary>Moins d'un quart de sa solidité : elle commence à le faire sentir.</summary>
+    Worn,
+
+    /// <summary>Au bout du rouleau. Elle ne casse jamais, mais elle ne vaut presque plus rien.</summary>
+    Spent,
+}
+
+/// <summary>
+/// L'usure de l'équipement. Elle se compte par identifiant : le héros ne possède qu'une arme de chaque sorte.
+/// </summary>
+/// <remarks>
+/// L'usure ne détruit jamais rien : perdre une arme au milieu d'un donjon punirait sans rien apporter. Elle donne une
+/// raison de passer chez le forgeron et de ramasser l'arme d'un vaincu.
+/// </remarks>
+public sealed class Upkeep
+{
+    /// <summary>Part de solidité sous laquelle l'objet est usé.</summary>
+    public const float WornBelow = 0.25f;
+
+    /// <summary>Dégâts perdus par une arme usée, puis par une arme au bout du rouleau.</summary>
+    public const int WornPenalty = 1;
+    public const int SpentPenalty = 2;
+
+    private readonly SortedDictionary<string, int> _wear = new(StringComparer.Ordinal);
+
+    /// <param name="wear">Usure sauvegardée, par objet.</param>
+    public Upkeep(IEnumerable<KeyValuePair<string, int>>? wear = null)
+    {
+        foreach ((string id, int points) in wear ?? Enumerable.Empty<KeyValuePair<string, int>>())
+        {
+            if (points > 0)
+            {
+                _wear[id] = points;
+            }
+        }
+    }
+
+    /// <summary>Points d'usure, par objet (rien : comme neuf).</summary>
+    public IReadOnlyDictionary<string, int> Wear => _wear;
+
+    /// <summary>Solidité restante. Un objet de solidité nulle ne s'use pas.</summary>
+    public int Left(string id, int durability) => Math.Max(0, durability - _wear.GetValueOrDefault(id));
+
+    /// <summary>Part de solidité restante, de 0 à 1.</summary>
+    public float Ratio(string id, int durability) => durability <= 0 ? 1f : (float)Left(id, durability) / durability;
+
+    public Condition ConditionOf(string id, int durability) => Ratio(id, durability) switch
+    {
+        <= 0f => Condition.Spent,
+        < WornBelow => Condition.Worn,
+        _ => Condition.Good,
+    };
+
+    /// <summary>Dégâts que l'usure retire à une arme.</summary>
+    public int PowerPenalty(string id, int durability) => ConditionOf(id, durability) switch
+    {
+        Condition.Spent => SpentPenalty,
+        Condition.Worn => WornPenalty,
+        _ => 0,
+    };
+
+    /// <summary>Use un objet ; dit s'il vient de changer d'état.</summary>
+    public bool Use(string id, int durability, int points)
+    {
+        if (durability <= 0 || points <= 0)
+        {
+            return false;
+        }
+
+        Condition before = ConditionOf(id, durability);
+        _wear[id] = Math.Min(durability, _wear.GetValueOrDefault(id) + points);
+        return ConditionOf(id, durability) != before;
+    }
+
+    /// <summary>Rend une part de sa solidité à un objet (1 : tout). Faux s'il n'en avait pas besoin.</summary>
+    public bool Mend(string id, int durability, float share = 1f)
+    {
+        if (!_wear.TryGetValue(id, out int wear))
+        {
+            return false;
+        }
+
+        int left = share >= 1f ? 0 : wear - Math.Max(1, (int)MathF.Ceiling(durability * share));
+        if (left > 0)
+        {
+            _wear[id] = left;
+        }
+        else
+        {
+            _wear.Remove(id);
+        }
+
+        return true;
+    }
+
+    /// <summary>L'objet n'est plus à nous : le prochain sera neuf.</summary>
+    public void Forget(string id) => _wear.Remove(id);
+
+    /// <summary>Prix de la réparation, selon ce qu'elle rend (0 : rien à y gagner).</summary>
+    /// <param name="id">L'objet.</param>
+    /// <param name="durability">Sa solidité neuve.</param>
+    /// <param name="fullPrice">Prix d'une remise à neuf depuis le bout du rouleau.</param>
+    /// <param name="upTo">Jusqu'où l'artisan sait aller : 1, comme neuf.</param>
+    public int RepairPrice(string id, int durability, int fullPrice, float upTo = 1f)
+    {
+        float gain = durability <= 0 || !_wear.ContainsKey(id) ? 0f : upTo - Ratio(id, durability);
+        return gain <= 0.001f ? 0 : Math.Max(1, (int)MathF.Ceiling((fullPrice * gain) - 0.01f));
+    }
+
+    /// <summary>Ce qu'une pièce de tenue apporte encore : au bout du rouleau, la moitié.</summary>
+    /// <remarks>Les poches d'une ceinture restent des poches.</remarks>
+    public GearStats Effective(GearDefinition piece, int durability)
+        => ConditionOf(piece.ItemId, durability) != Condition.Spent ? piece.Stats : piece.Stats with
+        {
+            MaxHp = piece.Stats.MaxHp / 2,
+            Armor = piece.Stats.Armor / 2,
+            Power = piece.Stats.Power / 2,
+            DecisionPoints = piece.Stats.DecisionPoints / 2,
+            Speed = piece.Stats.Speed / 2,
+        };
+}

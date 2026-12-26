@@ -61,6 +61,8 @@ Ou à la main :
 | `--gold=200` | Développement : fixe la bourse du héros |
 | `--bag` | Développement : ouvre le sac dès l'arrivée |
 | `--equip=hunting_bow,round_shield` | Développement : donne et équipe ces armes |
+| `--worn=0.8` | Développement : l'équipement a déjà perdu cette part de sa solidité (avec `--show=repair` : chez le fondeur) |
+| `--demo-swap` | Développement : le tour type de `--demo-plan` sort aussi l'arme du dos |
 | `--near=alpha_wolf` | Développement : place le héros à 3 cases du repaire de ce monstre |
 | `--fight` | Développement (avec `--near`) : engage aussitôt le combat contre ce monstre |
 | `--escort` | Développement : un groupe d'aventuriers escorte le héros |
@@ -159,7 +161,7 @@ Isekai/
 ├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier ;
 │                            generer-modeles.bat (personnages, créatures, armes, décor low poly) et
 │                            preparer-modele.bat (allège un modèle de la plateforme IA), scripts dans blender/
-│                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; combats.py : gestes de combat ; quatre_pattes.py : quadrupèdes ; illustrer_creature.py : portrait et carte d'une créature ;
+│                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; combats.py : gestes de combat ; quatre_pattes.py : quadrupèdes ; illustrer_creature.py : portrait et carte d'une créature ; portrait_personnage.py : portrait d'un personnage ;
 │                            generer_mains.py et generer_gestes.py : bras, marteau, enclume, bandage ;
 │                            generer_capitale.py et batir_capitale.py : modèles, puis scène de la capitale) ;
 │                            generer_theme.py (thème de l'interface)

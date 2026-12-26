@@ -67,6 +67,8 @@ public partial class WorldController : IBagHost, ICraftHost
 
     IEnumerable<HeldItemResource> IBagHost.HeldItems => WornItems();
 
+    IEnumerable<HeldItemResource> IBagHost.StowedItems => StowedItems();
+
     string IBagHost.BagSummary => $"PV {_heroHp} / {MaxHeroHp}   ·   ENDURANCE {_stamina.Current} / {_stamina.Max}   ·   {BurdenText}";
 
     int IBagHost.Copper => _purse.Copper;
@@ -76,6 +78,8 @@ public partial class WorldController : IBagHost, ICraftHost
     string IBagHost.EquipWeapon(string weaponId) => EquipWeapon(weaponId);
 
     string IBagHost.UnequipOffHand() => UnequipOffHand();
+
+    string IBagHost.StowWeapon(string weaponId) => StowWeapon(weaponId);
 
     void IBagHost.OutfitChanged() => _heroHp = System.Math.Min(_heroHp, MaxHeroHp);
 
@@ -145,7 +149,7 @@ public partial class WorldController : IBagHost, ICraftHost
     }
 
     private Outfit NewOutfit(IReadOnlyDictionary<WornSlot, string>? worn, IEnumerable<string?>? belt)
-        => new(Catalog.Items.Where(i => i.Gear != GearKind.None).ToDictionary(i => i.Id, i => i.ToGear()), worn, belt);
+        => new(Catalog.Items.Where(i => i.Gear != GearKind.None).ToDictionary(i => i.Id, i => i.ToGear()), worn, belt) { Effective = piece => _upkeep.Effective(piece, SolidityOf(piece.ItemId)) };
 
     /// <summary>Tenue de recrue et premier bandage : nouvelle partie sans formation, ou ancienne sauvegarde.</summary>
     private void GiveStartingGear(bool wear)

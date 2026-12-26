@@ -23,6 +23,9 @@ public sealed class CardUse
     /// <summary>Cette carte a achevé un adversaire (directement ou par son coup préparé).</summary>
     public bool Killed { get; internal set; }
 
+    /// <summary>Jouée avec l'arme qui était dans le dos au début du combat (sert à l'usure).</summary>
+    public bool FromReserve { get; init; }
+
     /// <summary>Jouée d'en haut sur une cible en contrebas (sert aux évolutions conditionnelles, §7.2).</summary>
     public bool FromAbove { get; init; }
 }

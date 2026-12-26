@@ -161,6 +161,10 @@ script = ExtResource("4_line")
 Text = "Ton lit est toujours là. Moi aussi. Un des deux grince, on n’a jamais su lequel."
 Place = "home"
 
+[sub_resource type="Resource" id="l18"]
+script = ExtResource("4_line")
+Text = "Deux branches mortes et de la fibre, et tu as un arc. Un mauvais. Garde-le dans ton dos : le jour où ça vole, tu seras content de l'avoir."
+
 [resource]
 script = ExtResource("1_villager")
 Id = "garin"
@@ -169,6 +173,8 @@ Role = "Garde du village, ton père"
 Visual = SubResource("visual")
 IsKin = true
 Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("house_s1")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14"), SubResource("l15"), SubResource("l16"), SubResource("l17"), SubResource("house_l1"), SubResource("house_l2")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14"), SubResource("l15"), SubResource("l16"), SubResource("l17"), SubResource("l18"), SubResource("house_l1"), SubResource("house_l2")]
 Home = "family"
 Teaches = Array[int]([4])
+Mends = 0.5
+MendsLine = "Donne. Je ne suis pas forgeron, mais j'ai gardé cette porte vingt ans avec la même lance. On va lui refaire un fil."

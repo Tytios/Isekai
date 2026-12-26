@@ -70,17 +70,19 @@ public partial class WorldController
         var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, decisionPoints, start, HeroDeck(cardData), shuffle, currentHp: _heroHp)
         {
             KeptDecisionPoints = KeptDecisionPoints,
-            Combos = HeroCombos().Select(c => c.ToDefinition()).ToArray(),
+            Combos = HeroCombos(_loadout).Select(c => c.ToDefinition()).ToArray(),
             Power = HeroStats.Power,
             Mastery = _progress.Mastery,
-            WeaponPower = Held.Sum(w => w.Power),
+            WeaponPower = Held.Sum(PowerOf),
             SpellPower = HeroSpellPower,
             Mana = _magic.Mana,
             // « --crit » : chaque coup est critique (captures).
             CritChance = OS.GetCmdlineUserArgs().Contains("--crit") ? 100 : Held.Sum(w => w.CritChance),
             Armor = HeroStats.Armor,
             FromShadow = fromShadow,
+            HeldName = HeldName(_loadout),
         };
+        hero.Reserve = BackSet(cardData, shuffle);
         // Aux poings, on laisse aussi ses fioles à la ceinture.
         hero.Cards.SetBelt(_fistFight ? Enumerable.Empty<CardDefinition>() : BeltCards(cardData));
         return hero;
@@ -138,6 +140,7 @@ public partial class WorldController
             .Concat(DenSpecies().Where(m => m is not null).SelectMany(m => m.Deck))
             .Concat(Parties.SelectMany(p => p.Members).SelectMany(m => m.Deck))
             .Concat(Catalog.Items.Select(i => i.CombatCard)!)
+            .Concat(Catalog.Finds.Select(f => f.Card)!)
             .Append(Fatigue.ExhaustionCard!);
         foreach (CardResource card in all.OfType<CardResource>())
         {
@@ -212,7 +215,7 @@ public partial class WorldController
         }
 
         HideStandIns();
-        List<ComboResource> combos = HeroCombos();
+        CountHits(session, hero);
         System.IDisposable careerWatch = session.Events.Subscribe<CardPlayedEvent>(e =>
         {
             if (e.Source == hero)
@@ -257,7 +260,7 @@ public partial class WorldController
         };
         _combat.Portraits = portraits;
         _combat.HeroPortrait = Hero.Portrait;
-        SetUpFightFeel(_combat, combos, cardData);
+        SetUpFightFeel(_combat, cardData);
         _combat.OutcomeDetails = finished => string.Join("\n", SharedOutcome(finished, hero).Where(line => line.Length > 0));
         List<HexCoord> starts = Enumerable.Range(0, open.Starts.Count / 2).Select(i => new HexCoord(open.Starts[2 * i], open.Starts[(2 * i) + 1])).ToList();
         List<Combatant> foes = session.Combatants.Where(c => c.Team == Team.Monsters).ToList();
@@ -266,16 +269,18 @@ public partial class WorldController
         _combat.Begin(session, _arenaGrid!, Camera, Hud, views, cardData, starts);
     }
 
-    private void SetUpFightFeel(CombatController fight, List<ComboResource> combos, Dictionary<CardDefinition, CardResource> cardData)
+    private void SetUpFightFeel(CombatController fight, Dictionary<CardDefinition, CardResource> cardData)
     {
         fight.CardXp = definition => cardData.TryGetValue(definition, out CardResource? card) && _progress.Collection.Contains(card.Id)
             ? Isekai.Simulation.Progression.XpGauge.Fill(_progress.Card(card.Id).Xp, _progress.Rules.CardLevelThresholds)
             : null;
         fight.Feel = Rules.ToImpactTuning(Game.Instance.Settings.ScreenShake);
         fight.Defense = Rules.ToDefenseTuning();
-        fight.ComboData = combos.ToDictionary(c => c.ToDefinition());
+        Isekai.Simulation.Progression.Loadout? back = _loadout.Back;
+        fight.ComboData = HeroCombos(_loadout).Concat(back is null ? Enumerable.Empty<ComboResource>() : HeroCombos(back)).Distinct().ToDictionary(c => c.ToDefinition());
         fight.ComboKnown = c => !c.Hidden || _progress.DiscoveredCombos.Contains(c.Id);
-        fight.ComboLines = ComboLines;
+        fight.ComboLines = fromBack => fromBack && back is not null ? ComboLines(back, DeckOf(back)) : ComboLines();
+        fight.ShowWeapon = ShowSwap;
         fight.DiscoverCombo = c => c.Hidden && _progress.DiscoverCombo(c.Id);
         fight.AnimationSpeed = Rules.AnimationSpeed;
         fight.FastSpeed = Rules.FastSpeed;
@@ -298,6 +303,7 @@ public partial class WorldController
         }
 
         yield return ApplyCombatFatigue(session, hero);
+        yield return SettleWear(session, hero);
     }
 
     private void CloseSharedFight(CombatSession session, Combatant hero, Dictionary<Combatant, UnitView> views)
@@ -307,6 +313,7 @@ public partial class WorldController
         UnitView.Settle = SettleOnGround;
         _engageAllowedAt = _time + EngageCooldown;
         SpendBelt(session, hero);
+        KeepDrawn(hero);
         foreach (UnitView view in views.Values.Where(v => v != _heroView && IsInstanceValid(v)))
         {
             view.QueueFree();

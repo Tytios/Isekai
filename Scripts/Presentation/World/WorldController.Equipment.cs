@@ -4,6 +4,9 @@ using Godot;
 using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.UI;
+using Isekai.Simulation.Cards;
+using Isekai.Simulation.Combat;
+using Isekai.Simulation.Common;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Saves;
 
@@ -11,7 +14,7 @@ namespace Isekai.Presentation.World;
 
 /// <summary>
 /// L'équipement du héros (notes de conception §7.1) : armes possédées, arme portée, bouclier,
-/// cartes « mortes » d'une arme rangée, et cartes hybrides (§6). Les règles sont dans
+/// arme dans le dos, deck de chaque équipement, et cartes hybrides (§6). Les règles sont dans
 /// <see cref="Loadout"/> et <see cref="Hybrids"/>.
 /// </summary>
 public partial class WorldController
@@ -66,7 +69,113 @@ public partial class WorldController
         {
             _loadout = NewLoadout(owned, save.MainHand ?? Hero.MainHand?.Id, save.OffHand);
         }
+
+        foreach (string id in new[] { save.BackMain, save.BackOff }.OfType<string>())
+        {
+            _loadout.PutOnBack(id);
+        }
+
+        _upkeep = new Upkeep(save.Wear);
+        // Une ancienne partie pouvait garder les cartes d'une arme rangée.
+        if (!save.IsNew && _progress.Deck.Any(id => _loadout.IsDead(FamilyOf(id))))
+        {
+            DrawDeck();
+        }
     }
+
+    // ───────────────────────────── Un deck par équipement ─────────────────────────────
+
+    private bool IsAttack(string cardId) => _cardsById.TryGetValue(cardId, out CardResource? card) && card.Kind == CardKind.Attack;
+
+    /// <summary>
+    /// Le deck de cet équipement : celui qu'on lui a composé. La première fois, un deck de départ, avec les
+    /// compétences et la magie du deck actuel, qui ne dépendent d'aucune arme.
+    /// </summary>
+    private IReadOnlyList<string> DeckOf(Loadout loadout)
+    {
+        IEnumerable<string> remembered = _progress.Decks.TryGetValue(loadout.DeckKey, out List<string>? kept)
+            ? kept
+            : _progress.Deck.Where(id => FamilyOf(id) is "" or Loadout.MagicFamily);
+        return loadout.DeckFor(remembered, _progress.Collection.ToList(), _progress.DeckSlots, FamilyOf, IsAttack);
+    }
+
+    private void DrawDeck()
+    {
+        if (DeckOf(_loadout) is { Count: > 0 } deck && _progress.TrySetDeck(deck.ToList()))
+        {
+            Log.Info(LogCategory, $"Deck de l'équipement « {_loadout.DeckKey} » : {string.Join(", ", deck)}.");
+        }
+    }
+
+    /// <summary>Change ce que tient le héros : le deck qu'on pose est noté, celui de la nouvelle arme revient.</summary>
+    private bool Rearm(System.Func<Loadout, bool> change)
+    {
+        string before = _loadout.DeckKey;
+        _progress.KeepDeck(before);
+        if (!change(_loadout))
+        {
+            return false;
+        }
+
+        if (_loadout.DeckKey != before)
+        {
+            DrawDeck();
+        }
+
+        ShowHeldItems();
+        return true;
+    }
+
+    /// <summary>Échange l'arme en main et celle du dos (touche dédiée, partout et sans menu).</summary>
+    private void SwapWeapons()
+    {
+        if (_ownLoadout is not null || _combat is not null)
+        {
+            return;
+        }
+
+        if (!Rearm(l => l.Swap()))
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Error);
+            _toasts.Show(null, $"Rien dans ton dos : choisis une seconde arme dans le sac ({InputActions.KeyOf(InputActions.Bag)})");
+            return;
+        }
+
+        Game.Instance.Audio.Play(Sfx.Equip);
+        _toasts.Show(Held.FirstOrDefault()?.Icon, HeldName(_loadout));
+        RefreshExplorationHud();
+        SaveIfDue();
+    }
+
+    /// <summary>« Arc de chasse », « Épée courte et Bouclier rond ».</summary>
+    private static string HeldName(Loadout loadout) => string.Join(HeldJoin, new[] { loadout.MainHand?.Name, loadout.OffHand?.Name }.OfType<string>());
+
+    private const string HeldJoin = " et ";
+
+    /// <summary>L'arme du dos et ses cartes, prêtes pour un combat ; aucune à l'essai d'une arme ou aux poings.</summary>
+    private WeaponSet? BackSet(Dictionary<CardDefinition, CardResource> cardData, IRandom shuffle)
+    {
+        if (_trialWeapon is not null || _loadout.Back is not { } back || DeckOf(back) is not { Count: > 0 } deck)
+        {
+            return null;
+        }
+
+        List<WeaponResource> held = HeldBy(back).ToList();
+        return new WeaponSet(HeldName(back), new CardPiles(CardsOf(deck, back, cardData), shuffle))
+        {
+            Power = held.Sum(PowerOf),
+            SpellPower = held.Sum(w => w.SpellPower) + _magic.Power,
+            CritChance = held.Sum(w => w.CritChance),
+            Combos = HeroCombos(back).Select(c => c.ToDefinition()).ToArray(),
+        };
+    }
+
+    /// <summary>Met dans les mains d'un combattant l'arme qu'il vient de sortir ; l'autre passe dans son dos.</summary>
+    private void ShowSwap(UnitView view, Combatant fighter)
+        => view.SetHeldItems(LooksNamed(fighter.HeldName), LooksNamed(fighter.Reserve?.Name ?? string.Empty));
+
+    private List<HeldItemResource> LooksNamed(string held)
+        => held.Split(HeldJoin).Select(name => _weaponsById.Values.FirstOrDefault(w => w.Name == name)?.Look).OfType<HeldItemResource>().ToList();
 
     private string FamilyOf(string cardId) => _cardsById.TryGetValue(cardId, out CardResource? card) ? card.Family : string.Empty;
 
@@ -97,29 +206,42 @@ public partial class WorldController
     /// <summary>Porte une arme possédée ; renvoie le message à afficher.</summary>
     private string EquipWeapon(string weaponId)
     {
-        if (_combat is not null || !_loadout.Equip(weaponId))
+        if (_combat is not null || !Rearm(l => l.Equip(weaponId)))
         {
             return "Impossible de porter cela maintenant (l'arme portée se tient à deux mains).";
         }
 
+        SaveNow();
+        return $"Tu portes : {_weaponsById[weaponId].Name}. Ses cartes sont prêtes{(_loadout.BackMain is { } back ? $", et « {back.Name} » passe dans ton dos" : string.Empty)}.";
+    }
+
+    /// <summary>Met une arme dans le dos, ou l'en retire si elle y est.</summary>
+    private string StowWeapon(string weaponId)
+    {
+        WeaponResource weapon = _weaponsById[weaponId];
+        bool there = _loadout.BackMain?.Id == weaponId || _loadout.BackOff?.Id == weaponId;
+        if (there)
+        {
+            _loadout.LeaveBack(weaponId);
+        }
+        else if (_combat is not null || !_loadout.PutOnBack(weaponId))
+        {
+            return "Il faut d'abord une arme à une main dans le dos pour y joindre cela.";
+        }
+
         ShowHeldItems();
         SaveNow();
-        WeaponResource weapon = _weaponsById[weaponId];
-        int dead = _progress.Deck.Count(id => _loadout.IsDead(FamilyOf(id)));
-        return dead > 0
-            ? $"Tu portes : {weapon.Name}. {dead} carte(s) du deck sont mortes jusqu'à ta prochaine halte au feu de camp."
-            : $"Tu portes : {weapon.Name}.";
+        return there ? $"{weapon.Name} : au fond du sac." : $"{weapon.Name} : dans ton dos. {InputActions.KeyOf(InputActions.SwapWeapon)} pour en changer, même en plein combat.";
     }
 
     /// <summary>Range l'objet de la main gauche.</summary>
     private string UnequipOffHand()
     {
-        if (!_loadout.Unequip(EquipSlot.OffHand))
+        if (!Rearm(l => l.Unequip(EquipSlot.OffHand)))
         {
             return "Rien à ranger.";
         }
 
-        ShowHeldItems();
         SaveNow();
         return "Main gauche libérée.";
     }
@@ -137,7 +259,7 @@ public partial class WorldController
         GainWeapon(weapon);
         Log.Info(LogCategory, $"Arme achetée : {weaponId}.");
         SaveNow();
-        return $"{weapon.Name} acheté(e). Porte-le depuis le sac (touche {InputActions.KeyOf(InputActions.Bag)}), puis compose ton deck au feu de camp.";
+        return $"{weapon.Name} : c'est à toi. {ReadyText(weapon.Id)}";
     }
 
     /// <summary>L'arme et ses cartes rejoignent ce que possède le héros.</summary>
@@ -149,10 +271,22 @@ public partial class WorldController
         {
             _progress.TryAddToCollection(card.Id);
         }
+
+        // Le dos est libre : elle y va, prête à servir. Sinon, on ne touche pas à ce que le joueur a choisi.
+        if (_loadout.BackMain is null && weapon.Slot == EquipSlot.MainHand && _loadout.PutOnBack(weapon.Id) && _combat is null)
+        {
+            ShowHeldItems();
+        }
     }
 
+    private string ReadyText(string weaponId) => _loadout.BackMain?.Id == weaponId
+        ? $"Dans ton dos, prêt à servir : {InputActions.KeyOf(InputActions.SwapWeapon)} pour changer d'arme, même en plein combat."
+        : $"À prendre en main ou à mettre dans ton dos depuis le sac ({InputActions.KeyOf(InputActions.Bag)}).";
+
     /// <summary>Ce que le héros tient : puissance, magie et critiques des deux mains s'ajoutent.</summary>
-    private IEnumerable<WeaponResource> Held => new[] { _loadout.MainHand, _loadout.OffHand }
+    private IEnumerable<WeaponResource> Held => HeldBy(_loadout);
+
+    private IEnumerable<WeaponResource> HeldBy(Loadout loadout) => new[] { loadout.MainHand, loadout.OffHand }
         .OfType<WeaponDefinition>()
         .Where(w => _weaponsById.ContainsKey(w.Id))
         .Select(w => _weaponsById[w.Id]);
@@ -169,22 +303,22 @@ public partial class WorldController
         }
     }
 
-    /// <summary>Enchaînements connus en combat : ceux des armes en main, débloqués (§7.11).</summary>
-    private List<ComboResource> HeroCombos() => new[] { _loadout.MainHand, _loadout.OffHand }
-        .OfType<WeaponDefinition>()
-        .Where(w => _weaponsById.ContainsKey(w.Id))
-        .SelectMany(w => _weaponsById[w.Id].Combos)
+    /// <summary>Enchaînements connus en combat : ceux des armes tenues, débloqués (§7.11).</summary>
+    private List<ComboResource> HeroCombos(Loadout loadout) => HeldBy(loadout)
+        .SelectMany(w => w.Combos)
         .Where(c => c.ToDefinition().IsUnlocked(_progress.CardLevel))
         .Distinct()
         .ToList();
 
     /// <summary>Tous les enchaînements des armes en main, y compris ceux qui demandent encore quelque chose.</summary>
-    private IReadOnlyList<ComboLine> ComboLines()
+    private IReadOnlyList<ComboLine> ComboLines() => ComboLines(_loadout, _progress.Deck);
+
+    private IReadOnlyList<ComboLine> ComboLines(Loadout loadout, IReadOnlyList<string> deck)
     {
         var lines = new List<ComboLine>();
-        foreach (ComboResource combo in new[] { _loadout.MainHand, _loadout.OffHand }.OfType<WeaponDefinition>().Where(w => _weaponsById.ContainsKey(w.Id)).SelectMany(w => _weaponsById[w.Id].Combos).Distinct())
+        foreach (ComboResource combo in HeldBy(loadout).SelectMany(w => w.Combos).Distinct())
         {
-            List<string> absent = combo.Sequence.Where(c => !_progress.Deck.Contains(c.Id)).Select(c => c.Name).Distinct().ToList();
+            List<string> absent = combo.Sequence.Where(c => !deck.Contains(c.Id)).Select(c => c.Name).Distinct().ToList();
             string? missing = !combo.ToDefinition().IsUnlocked(_progress.CardLevel)
                 ? $"Se débloque avec « {combo.UnlockCard?.Name} » au niveau {System.Math.Max(1, combo.UnlockLevel)}."
                 : absent.Count > 0 ? $"Pas dans ton deck : {string.Join(", ", absent)}." : null;
@@ -197,12 +331,12 @@ public partial class WorldController
     /// <summary>Accroche aux mains du héros les modèles de l'équipement porté.</summary>
     private void ShowHeldItems()
     {
-        _heroView.SetHeldItems(WornItems());
+        _heroView.SetHeldItems(WornItems(), StowedItems());
         _ = TakePortrait();
     }
 
-    private IEnumerable<HeldItemResource> WornItems()
-        => new[] { _loadout.MainHand, _loadout.OffHand }
-            .Select(w => w is not null && _weaponsById.TryGetValue(w.Id, out WeaponResource? data) ? data.Look : null)
-            .OfType<HeldItemResource>();
+    private IEnumerable<HeldItemResource> WornItems() => Held.Select(w => w.Look).OfType<HeldItemResource>();
+
+    /// <summary>Ce qui se porte dans le dos, en plus de ce qu'on tient.</summary>
+    private IEnumerable<HeldItemResource> StowedItems() => _loadout.Back is { } back ? HeldBy(back).Select(w => w.Look).OfType<HeldItemResource>() : Enumerable.Empty<HeldItemResource>();
 }

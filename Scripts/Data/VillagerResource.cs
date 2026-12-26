@@ -56,6 +56,14 @@ public partial class VillagerResource : Resource
     [Export]
     public Godot.Collections.Array<Profession> Teaches { get; set; } = new();
 
+    /// <summary>Jusqu'où il sait réparer armes et tenues : 1, comme neuf ; 0, il ne répare rien.</summary>
+    [Export(PropertyHint.Range, "0,1,0.05")]
+    public float Mends { get; set; }
+
+    /// <summary>Ce qu'il dit en regardant l'équipement.</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string MendsLine { get; set; } = string.Empty;
+
     /// <summary>Il enseigne la magie, à qui en a déjà.</summary>
     [Export]
     public bool TeachesMagic { get; set; }

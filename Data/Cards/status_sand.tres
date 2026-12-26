@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/find_sand.png" id="9_art"]
+
+[resource]
+script = ExtResource("1_card")
+Id = "status_sand"
+Name = "Sable dans les yeux"
+Description = "Statut. Tant qu'elle est en main, attaquer coûte 1 PD de plus. La jouer la retire du combat."
+Kind = 2
+Targeting = 1
+Cost = 1
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+ExhaustOnPlay = true
+InHandAttackCostBonus = 1
+AnimationName = "Use_Item"
+Illustration = ExtResource("9_art")

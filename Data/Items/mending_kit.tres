@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/mending_kit.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "mending_kit"
+Weight = 0.6
+Name = "Trousse d'entretien"
+Description = "Une pierre, du fil poissé, un petit marteau. Remet en état l'arme ou la pièce de tenue la plus abîmée, n'importe où."
+Icon = ExtResource("art")
+Price = 6
+BuyPrice = 24
+Mends = 0.35

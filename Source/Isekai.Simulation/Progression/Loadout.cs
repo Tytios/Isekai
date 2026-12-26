@@ -38,9 +38,10 @@ public sealed record WeaponDefinition(string Id, string Name, string Family, Equ
 /// <item>Avec un objet en main secondaire (bouclier), le deck ne garde que
 /// <see cref="MainHandCardsWithOffHand"/> cartes de l'arme principale, <b>au choix du joueur</b> :
 /// les 3 autres places reviennent aux cartes du bouclier.</item>
-/// <item>Changer d'arme est permis partout. Une carte d'une famille qui n'est plus portée devient
-/// « morte » : elle encombre la main sans pouvoir être jouée, jusqu'à la prochaine composition
-/// du deck en lieu sûr.</item>
+/// <item>Changer d'arme est permis partout : chaque arme retrouve le deck qu'on lui a composé
+/// (<see cref="DeckFor"/>). Composer un deck, lui, demande toujours un lieu sûr. Une carte d'une famille qu'on ne porte
+/// plus serait « morte » : elle encombrerait la main sans pouvoir être jouée.</item>
+/// <item>L'arme qu'on quitte passe dans le dos (<see cref="BackMain"/>) : on y revient d'un geste, même en combat.</item>
 /// <item>Les cartes sans famille (compétences rares, cartes de statut) ne dépendent d'aucune arme.</item>
 /// </list>
 /// </remarks>
@@ -87,6 +88,18 @@ public sealed class Loadout
 
     public WeaponDefinition? OffHand { get; private set; }
 
+    /// <summary>L'arme dans le dos, prête à reprendre du service.</summary>
+    public WeaponDefinition? BackMain { get; private set; }
+
+    /// <summary>Ce qui allait dans la main gauche avec elle (bouclier…).</summary>
+    public WeaponDefinition? BackOff { get; private set; }
+
+    /// <summary>L'équipement tel qu'il serait en sortant l'arme du dos (<c>null</c> : rien dans le dos).</summary>
+    public Loadout? Back => BackMain is null ? null : new Loadout(_known.Values, _owned, BackMain.Id, BackOff?.Id);
+
+    /// <summary>Nom du deck de cet équipement : les familles tenues. Deux épées partagent le même.</summary>
+    public string DeckKey => string.Join('+', new[] { MainHand?.Family, OffHand?.Family }.OfType<string>().Distinct());
+
     public IEnumerable<WeaponDefinition> OwnedWeapons => _known.Values.Where(w => _owned.Contains(w.Id)).OrderBy(w => w.Slot).ThenBy(w => w.Name, StringComparer.Ordinal);
 
     /// <summary>Familles de cartes actuellement portées.</summary>
@@ -104,10 +117,65 @@ public sealed class Loadout
         _owned.Remove(weaponId);
         MainHand = MainHand?.Id == weaponId ? null : MainHand;
         OffHand = OffHand?.Id == weaponId ? null : OffHand;
+        LeaveBack(weaponId);
+    }
+
+    /// <summary>Échange l'arme en main et celle du dos.</summary>
+    public bool Swap()
+    {
+        if (BackMain is null)
+        {
+            return false;
+        }
+
+        (MainHand, BackMain) = (BackMain, MainHand);
+        (OffHand, BackOff) = (BackOff, OffHand);
+        return true;
     }
 
     /// <summary>
-    /// Porte une arme possédée. Une arme à deux mains libère la main secondaire ; un objet de
+    /// Met une arme possédée dans le dos, sans toucher à celle qu'on tient. Un objet de main gauche y rejoint une arme à
+    /// une main.
+    /// </summary>
+    public bool PutOnBack(string weaponId)
+    {
+        if (!_owned.Contains(weaponId) || Find(weaponId) is not { } weapon || MainHand is null || MainHand == weapon || OffHand == weapon)
+        {
+            return false;
+        }
+
+        if (weapon.Slot == EquipSlot.MainHand)
+        {
+            BackMain = weapon;
+            BackOff = weapon.TwoHanded ? null : BackOff;
+            return true;
+        }
+
+        if (BackMain is null or { TwoHanded: true })
+        {
+            return false;
+        }
+
+        BackOff = weapon;
+        return true;
+    }
+
+    /// <summary>Range au sac ce qui est dans le dos (l'arme emmène son bouclier).</summary>
+    public void LeaveBack(string weaponId)
+    {
+        if (BackMain?.Id == weaponId)
+        {
+            BackMain = null;
+            BackOff = null;
+        }
+        else if (BackOff?.Id == weaponId)
+        {
+            BackOff = null;
+        }
+    }
+
+    /// <summary>
+    /// Porte une arme possédée ; celle qu'elle remplace passe dans le dos. Une arme à deux mains libère la main secondaire ; un objet de
     /// main secondaire est refusé tant qu'une arme à deux mains est portée.
     /// </summary>
     public bool Equip(string weaponId)
@@ -119,6 +187,23 @@ public sealed class Loadout
 
         if (weapon.Slot == EquipSlot.MainHand)
         {
+            if (MainHand == weapon)
+            {
+                return true;
+            }
+
+            if (BackMain == weapon)
+            {
+                return Swap();
+            }
+
+            if (MainHand is not null)
+            {
+                // Le bouclier suit l'ancienne arme si la nouvelle prend les deux mains ; sinon il reste au bras.
+                BackMain = MainHand;
+                BackOff = weapon.TwoHanded ? OffHand : null;
+            }
+
             MainHand = weapon;
             if (weapon.TwoHanded)
             {
@@ -133,6 +218,7 @@ public sealed class Loadout
             return false;
         }
 
+        LeaveBack(weaponId);
         OffHand = weapon;
         return true;
     }
@@ -183,6 +269,52 @@ public sealed class Loadout
         }
 
         return kept.Count == 0 ? deck : kept;
+    }
+
+    /// <summary>
+    /// Le deck de cet équipement : celui qu'on lui a composé, sinon un deck de départ équilibré. Les places encore vides
+    /// (niveau gagné depuis, carte disparue) se remplissent avec ce que l'arme sait faire.
+    /// </summary>
+    /// <param name="remembered">Dernier deck joué avec cet équipement (vide : jamais porté).</param>
+    /// <param name="collection">Cartes possédées.</param>
+    /// <param name="slots">Places du deck.</param>
+    /// <param name="familyOf">Famille de chaque carte.</param>
+    /// <param name="isAttack">Est-ce une attaque ? Un deck de départ garde une place pour autre chose.</param>
+    public IReadOnlyList<string> DeckFor(IEnumerable<string> remembered, IReadOnlyList<string> collection, int slots, Func<string, string> familyOf, Func<string, bool> isAttack)
+    {
+        var deck = new List<string>();
+        void Add(string id)
+        {
+            if (deck.Count < slots && !deck.Contains(id) && collection.Contains(id) && CanAddToDeck(familyOf(id), deck.Select(familyOf)))
+            {
+                deck.Add(id);
+            }
+        }
+
+        foreach (string id in remembered)
+        {
+            Add(id);
+        }
+
+        // Une carte de main gauche d'abord : sans elle, on porterait un bouclier pour rien.
+        List<string> arms = collection.Where(id => familyOf(id).Length > 0 && !IsDead(familyOf(id)) && !familyOf(id).Contains(MagicFamily)).ToList();
+        if (OffHand is { } off && MainHand is { } main && off.Family != main.Family && !deck.Any(id => familyOf(id) == off.Family) && arms.FirstOrDefault(id => familyOf(id) == off.Family) is { } guard)
+        {
+            Add(guard);
+        }
+
+        if (!deck.Any(isAttack))
+        {
+            arms.Where(isAttack).Take(2).ToList().ForEach(Add);
+        }
+
+        if (deck.All(isAttack) && arms.FirstOrDefault(id => !isAttack(id)) is { } other)
+        {
+            Add(other);
+        }
+
+        arms.ForEach(Add);
+        return deck;
     }
 
     /// <summary>

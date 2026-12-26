@@ -24,6 +24,7 @@ public sealed class HeroProgress
     private readonly List<string> _collection;
     private readonly List<string> _deck;
     private readonly Dictionary<string, CardProgress> _cards = new();
+    private readonly SortedDictionary<string, List<string>> _decks = new(StringComparer.Ordinal);
     private readonly HashSet<string> _discoveredCombos = new(StringComparer.Ordinal);
 
     public HeroProgress(ProgressionRules rules, int startingLevel, IEnumerable<string> collection, IEnumerable<string> deck)
@@ -58,6 +59,11 @@ public sealed class HeroProgress
 
         progress._discoveredCombos.UnionWith(save.DiscoveredCombos);
 
+        foreach ((string key, List<string> deck) in save.Decks)
+        {
+            progress._decks[key] = deck.ToList();
+        }
+
         // Deck invalide (cartes disparues des données, trop de cartes) : on garde ce qui est valable.
         if (!progress.TrySetDeck(save.Deck))
         {
@@ -91,6 +97,18 @@ public sealed class HeroProgress
 
     /// <summary>Le deck emporté en exploration.</summary>
     public IReadOnlyList<string> Deck => _deck;
+
+    /// <summary>Deck gardé pour chaque équipement (voir <see cref="Loadout.DeckKey"/>), hors celui qu'on tient.</summary>
+    public IReadOnlyDictionary<string, List<string>> Decks => _decks;
+
+    /// <summary>Note le deck actuel pour l'équipement qu'on quitte.</summary>
+    public void KeepDeck(string key)
+    {
+        if (key.Length > 0 && _deck.Count > 0)
+        {
+            _decks[key] = _deck.ToList();
+        }
+    }
 
     /// <summary>Enchaînements cachés déjà réussis une fois (§7.11).</summary>
     public IReadOnlyCollection<string> DiscoveredCombos => _discoveredCombos;
@@ -174,6 +192,11 @@ public sealed class HeroProgress
         _collection[index] = evolutionId;
         // La gravure est dans la carte : elle la suit quand la carte change.
         Card(evolutionId).Trait = Card(cardId).Trait;
+        foreach (List<string> deck in _decks.Values.Where(d => d.Contains(cardId)))
+        {
+            deck[deck.IndexOf(cardId)] = evolutionId;
+        }
+
         int deckIndex = _deck.IndexOf(cardId);
         if (deckIndex >= 0)
         {

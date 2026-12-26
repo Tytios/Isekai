@@ -57,6 +57,11 @@ public partial class WorldController
             return StudyRareRecipe(itemId);
         }
 
+        if (item.Mends > 0f)
+        {
+            return UseMendingKit(item) ?? "Rien à remettre en état : tout tient encore debout.";
+        }
+
         HexCoord? campSpot = CampSpotNearHero();
         if (Consumables.Use(itemId, item.ToUse(), _inventory, _heroHp, MaxHeroHp, _stamina, campSpot is not null) is not { } result)
         {

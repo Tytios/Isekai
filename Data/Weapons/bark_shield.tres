@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/bark_shield.png" id="9_art"]
+[ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="1_weapon"]
+[ext_resource type="Resource" path="res://Data/Combos/shield_counter_bash.tres" id="k1"]
+[ext_resource type="Resource" path="res://Data/Held/bark_shield.tres" id="2_look"]
+[ext_resource type="Resource" path="res://Data/Cards/shield_bash.tres" id="c10"]
+[ext_resource type="Resource" path="res://Data/Cards/shield_wall.tres" id="c11"]
+[ext_resource type="Resource" path="res://Data/Cards/shield_raise.tres" id="c12"]
+
+[resource]
+script = ExtResource("1_weapon")
+Icon = ExtResource("9_art")
+Id = "bark_shield"
+Name = "Écu d'écorce"
+Description = "Trois planches et de la ficelle. Il arrête les coups, dans l'ordre où ils arrivent."
+Family = "shield"
+Slot = 1
+TwoHanded = false
+Cards = [ExtResource("c10"), ExtResource("c11"), ExtResource("c12")]
+Combos = [ExtResource("k1")]
+BuyPrice = 0
+Look = ExtResource("2_look")
+Durability = 40
+FullRepairPrice = 8

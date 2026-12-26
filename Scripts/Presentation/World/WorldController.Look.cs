@@ -63,7 +63,7 @@ public partial class WorldController
     private async Task TakePortrait()
     {
         List<HeldItemResource> worn = WornItems().ToList();
-        string gear = string.Join('|', worn.Select(i => i.ResourcePath));
+        string gear = string.Join('|', worn.Concat(StowedItems()).Select(i => i.ResourcePath));
         if (gear == _portraitGear || DisplayServer.GetName() == "headless")
         {
             return;
@@ -93,7 +93,7 @@ public partial class WorldController
         view.SetLabel(string.Empty);
         viewport.AddChild(view);
         AddChild(viewport);
-        view.SetHeldItems(worn);
+        view.SetHeldItems(worn, StowedItems());
         view.FaceNow(view.GlobalPosition + Vector3.Back);
         await Frames(4);
         if (take != _portraitTake)

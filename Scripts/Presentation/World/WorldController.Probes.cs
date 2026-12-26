@@ -494,6 +494,7 @@ public partial class WorldController
         }
 
         ProbeForge();
+        ProbeSecondWeapon();
         int before = _inventory.Count(recipe.ResultId);
         Probe(Craft(recipe) is not null && _inventory.Count(recipe.ResultId) > before, $"la recette {recipe.Id} échoue");
         _villageMenu.Close();
@@ -611,7 +612,7 @@ public partial class WorldController
         RecipeResource Find(string id) => Catalog.Recipes.First(r => r.Id == id);
         MasterTrialResource trial = Catalog.Trials.First(t => t.Profession == Profession.Blacksmith);
         Probe(Catalog.Recipes.Any(r => r.Profession == Profession.Blacksmith && r.MinLevel == 1 && !r.NeedsMaster && r.Station == CraftStation.Anywhere), "rien à forger à froid pour débuter");
-        Probe(Catalog.Recipes.Where(r => r.Profession == Profession.Blacksmith && r.IsWeapon).All(r => r.NeedsMaster && r.Station == CraftStation.Workshop), "une arme se forge sans forge");
+        Probe(Catalog.Recipes.Where(r => r.IsWeapon && r.Ingredients.ContainsKey("iron_ingot")).All(r => r.NeedsMaster && r.Station == CraftStation.Workshop), "une arme de fer se forge sans forge");
         _inventory.Add("iron_ore", 2);
         Probe(_crafts.Check(Find("iron_ingot").ToRecipe(), _inventory, CraftStation.Workshop) == CraftStatus.NeedsMaster, "la forge est ouverte sans l'accord du maître");
         for (int i = 0; i < 3; i++)
@@ -733,10 +734,28 @@ public partial class WorldController
 
         combat.OpenDeck();
         await Frames(2);
-        Probe(combat.DeckOpen && ComboLines().Count > 0, "le deck ne s'ouvre pas en combat, ou sans enchaînement");
+        Probe(combat.DeckOpen && ComboLines(_loadout, _progress.Deck).Count > 0, "le deck ne s'ouvre pas en combat, ou sans enchaînement");
         GetViewport().PushInput(new InputEventAction { Action = InputActions.Cancel, Pressed = true });
         await Frames(2);
         Probe(!combat.DeckOpen && combat.Queued.Count == trial.Actions.Count, "Échap ne referme pas que le deck");
+        // L'arme du dos passe par la file comme le reste, et on y renonce en appuyant encore.
+        if (combat.Session.Combatants.FirstOrDefault(c => c.Reserve is not null && c.Ai is null) is not null)
+        {
+            int queued = combat.Queued.Count;
+            combat.ClearQueue();
+            GetViewport().PushInput(new InputEventKey { PhysicalKeycode = Key.R, Keycode = Key.R, Pressed = true });
+            await Frames(2);
+            Probe(queued > 0 && combat.Queued is [PlannedSwap], "la touche ne prévoit pas le changement d'arme");
+            GetViewport().PushInput(new InputEventKey { PhysicalKeycode = Key.R, Keycode = Key.R, Pressed = true });
+            await Frames(2);
+            Probe(combat.Queued.Count == 0, "la même touche n'y renonce pas");
+            combat.ComposeTrial();
+        }
+        else
+        {
+            Probe(false, "le héros n'a rien dans le dos pour ce combat");
+        }
+
         await ProbePadFight(combat);
 
         bool SameQueue() => combat.Queued.Select(Label).SequenceEqual(trial.Actions.Select(Label));
@@ -744,6 +763,7 @@ public partial class WorldController
         {
             PlannedMove move => move.Destination.ToString(),
             PlannedCard card => card.Card.Definition.Id,
+            PlannedSwap => "arme",
             _ => "fuite",
         };
         void Mouse(Vector2 at, bool down) => GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = down, Position = at, GlobalPosition = at, ButtonMask = down ? MouseButtonMask.Left : 0 }, inLocalCoords: true);
@@ -779,6 +799,7 @@ public partial class WorldController
     /// <summary>Entrer dans le combat d'un groupe : l'icône dit vrai, la préparation est entière, les gains se partagent.</summary>
     private async Task ProbeJoin()
     {
+        WearForTest("hunting_bow", "worn_sword");
         _heroHp = MaxHeroHp;
         _stamina.RestFully();
         _engageAllowedAt = double.MaxValue;
@@ -892,6 +913,66 @@ public partial class WorldController
             Probe(_heroHp > 0 && !MenuOpen, $"retour impossible : {terms.Place}");
         }
     }
+
+    /// <summary>Une arme de fortune sur la route : elle va dans le dos, sort d'une touche avec son deck, s'use et se répare.</summary>
+    private void ProbeSecondWeapon()
+    {
+        void Give(RecipeResource recipe)
+        {
+            foreach ((string item, int count) in recipe.Ingredients)
+            {
+                _inventory.Add(item, count);
+            }
+        }
+
+        // « Aux poings » n'a pas de dos : on part de l'épée usée.
+        _loadout = NewLoadout(new[] { "worn_sword" }, "worn_sword", null);
+        DrawDeck();
+        foreach (RecipeResource recipe in Catalog.Recipes.Where(r => r.IsWeapon && r.Station == CraftStation.Anywhere))
+        {
+            Give(recipe);
+            Probe(_crafts.Check(recipe.ToRecipe(), _inventory, CraftStation.Anywhere) == CraftStatus.Ready, $"{recipe.Id} ne se fabrique pas sur la route");
+            Probe(Craft(recipe) is not null && _loadout.Owned.Contains(recipe.ResultId), $"{recipe.Id} : fabriqué, mais pas reçu");
+        }
+
+        foreach (string weapon in _loadout.Owned.Where(id => _weaponsById[id].Slot == EquipSlot.MainHand && id != _loadout.MainHand!.Id).ToList())
+        {
+            if (_loadout.BackMain?.Id != weapon)
+            {
+                StowWeapon(weapon);
+            }
+
+            List<string> before = _progress.Deck.ToList();
+            SwapWeapons();
+            Probe(_loadout.MainHand!.Id == weapon && _progress.Deck.Count > 0, $"{weapon} ne sort pas du dos");
+            Probe(_progress.Deck.All(id => !_loadout.IsDead(FamilyOf(id))), $"{weapon} : le deck garde des cartes d'une autre arme");
+            Probe(_progress.Deck.Any(IsAttack), $"{weapon} : un deck sans attaque");
+            SwapWeapons();
+            Probe(before.SequenceEqual(_progress.Deck), $"{weapon} : le deck de la première arme n'est pas revenu");
+            StowWeapon(weapon);
+        }
+
+        foreach (WeaponResource weapon in Catalog.Weapons.Where(w => w.Durability > 0))
+        {
+            Probe(weapon.FullRepairPrice > 0, $"{weapon.Id} s'use et ne se répare pas");
+            Probe(weapon.BuyPrice == 0 || weapon.FullRepairPrice * 4 <= weapon.BuyPrice, $"{weapon.Id} : réparer coûte presque un achat");
+        }
+
+        string worn = _loadout.MainHand!.Id;
+        int full = SolidityOf(worn);
+        _upkeep.Use(worn, full, full);
+        Probe(PowerOf(_weaponsById[worn]) == _weaponsById[worn].Power - Upkeep.SpentPenalty, "une arme hors d'usage frappe comme une neuve");
+        _inventory.Add("mending_kit", 1);
+        int kits = _inventory.Count("mending_kit");
+        Probe(UseItem("mending_kit") is not null && _upkeep.Left(worn, full) > 0 && _inventory.Count("mending_kit") == kits - 1, "la trousse d'entretien ne répare rien");
+        _purse.Earn(1000);
+        int purse = _purse.Copper;
+        Probe(RepairLines(1f).FirstOrDefault(l => l.Label.StartsWith(NameOfGear(worn).ToUpperInvariant(), System.StringComparison.Ordinal)) is { } line && line.Action() is not null
+            && _upkeep.Left(worn, full) == full && _purse.Copper < purse, "le forgeron ne remet pas l'arme à neuf, ou travaille pour rien");
+        Probe(new[] { "garrun", "ferrand", "garin" }.All(id => Catalog.Living is null || VillagerData(id) is { Mends: > 0f, MendsLine.Length: > 0 }), "personne ne répare là où il le faudrait");
+    }
+
+    private VillagerResource? VillagerData(string id) => Villages.SelectMany(v => v.Villagers).FirstOrDefault(v => v.Id == id);
 
     /// <summary>Donne et porte ces armes, avec un deck fait de leurs cartes (essais, « --equip »).</summary>
     private void WearForTest(params string[] weaponIds)
