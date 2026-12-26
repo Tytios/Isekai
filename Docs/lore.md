@@ -10,8 +10,8 @@ Document vivant, ouvert le 24/12/2026. Il fixe l'histoire, le ton et ce que les 
 ## 1. L'histoire en une minute
 
 Quelqu'un a vécu dans notre monde, une vie ordinaire et plutôt heureuse, et l'a perdue trop tôt en sauvant quelqu'un.
-**[A]** Une entité le ramène à la vie dans un monde de monstres et d'épées. **[A]** Il y naît enfant, de parents anciens
-aventuriers. **[A]** Il grandit aimé et reçoit leur enseignement jusqu'à ses seize ans. **[A]** Son père est devenu garde
+**[A]** Une entité le ramène à la vie dans un monde de monstres et d'épées. **[A]** Il y ouvre les yeux à cinq ans,
+au matin d'une nuit de fièvre, à la place du fils de deux anciens aventuriers. **[A]** Il grandit aimé et reçoit leur enseignement jusqu'à ses seize ans. **[A]** Son père est devenu garde
 du village, au service du maire. **[A]** Le matin où le jeu commence, il part se former pour devenir aventurier à son
 tour. Mais avant, il doit se changer. **[A]**
 
@@ -28,6 +28,7 @@ L'entité, elle, n'a jamais dit pourquoi elle l'avait choisi. **[P]**
 - **On ne sait pas si l'entité est bonne ou mauvaise**, et rien ne doit pencher d'un côté.
 - **La première vie compte peu** : le prix ne repose pas sur elle.
 - **Le héros a pris la place du vrai enfant de ses parents**, sans le savoir. Personne ne s'en est aperçu. C'est le prix de la première mort.
+  Le petit garçon avait **cinq ans** ; c'était pendant une **nuit de fièvre**. Au matin, l'enfant qui se réveille n'est plus le même.
 - **Titre : « Ponderis »**, du latin *pondus, ponderis*, « du poids » : ce qui pèse, et ce qui compte.
 - La trame principale reste à écrire par l'auteur.
 
@@ -40,6 +41,13 @@ une entité qui sait quand le joueur meurt et recommence.
 - **À chaque mort du joueur, quelqu'un est effacé et remplacé.** Les indices sont discrets d'abord, puis de plus en plus évidents.
 - **L'enquête mène à la porte du miroir.** Derrière, l'autre côté de la balance : les effacés y sont en stase, en attente.
 - **Là, un gardien explique son rôle.** On l'affronte, ou on le laisse.
+
+Propositions qui vont avec **[P]** : la porte est le miroir de la chambre, celui du premier matin ; un remplaçant est le reflet de
+l'original (main, cicatrice de l'autre côté) ; pour faire sortir un effacé, son remplaçant doit entrer ; le carnet du héros garde les
+anciens noms ; jamais un personnage clé remplacé.
+
+L'introduction n'a pas à changer : « j'ai rouvert les yeux », et « en veux-tu une autre ? » se relisent autrement une fois qu'on sait.
+Garin parle du « jour de ta naissance » sans se tromper : il parle de l'enfant d'avant.
 
 ## 2. La première vie
 
