@@ -9,7 +9,7 @@ public partial class HeroResource : Resource
     [Export]
     public string Name { get; set; } = "Héros";
 
-    /// <summary>Portrait carré (<c>Assets/Textures/Portraits/</c>), affiché dans le panneau du héros.</summary>
+    /// <summary>Photo du personnage, prise en jeu ; affichée dans le panneau du héros.</summary>
     [Export]
     public Texture2D? Portrait { get; set; }
 

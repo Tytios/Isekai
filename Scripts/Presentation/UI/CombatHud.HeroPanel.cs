@@ -1,0 +1,141 @@
+using Godot;
+using Isekai.Core;
+
+namespace Isekai.Presentation.UI;
+
+/// <summary>
+/// Le cadre du héros, en haut à gauche (demande de l'auteur du 26/12/2026) : replié, il ne montre que des jauges
+/// graduées, sans un mot ;
+/// sa flèche, ou une touche, ouvre le détail. Le choix est retenu d'une partie à l'autre.
+/// </summary>
+public partial class CombatHud
+{
+    private const float OpenWidth = 270f;
+    private const float FoldedWidth = 150f;
+
+    private PanelContainer _heroPanel = null!;
+    private VBoxContainer _heroBox = null!;
+    private Button _heroArrow = null!;
+    private bool _heroOpen;
+    private bool _heroFighting;
+    private bool _hasPoints;
+    private int _maxMana;
+
+    /// <summary>Bord droit du cadre du héros, en pixels d'interface.</summary>
+    public float HeroPanelEnd => _heroPanel.Position.X + _heroPanel.Size.X;
+
+    /// <summary>Bas du cadre du héros, en pixels d'interface.</summary>
+    public float HeroPanelBottom => _heroPanel.Position.Y + _heroPanel.Size.Y;
+
+    /// <summary>Le détail est-il montré ?</summary>
+    public bool IsHeroPanelOpen => _heroOpen;
+
+    /// <summary>Ouvre ou replie le détail, et s'en souvient.</summary>
+    public void ToggleHeroPanel()
+    {
+        Game.Instance.Audio.PlayUi(UiSound.Click);
+        Game.Instance.Settings.SetHeroPanelOpen(!_heroOpen);
+        FoldHero(!_heroOpen);
+    }
+
+    public override void _UnhandledInput(InputEvent inputEvent)
+    {
+        if (_heroPanel.IsVisibleInTree() && inputEvent.IsActionPressed(InputActions.HeroPanel))
+        {
+            ToggleHeroPanel();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    private void FoldHero(bool open)
+    {
+        _heroOpen = open;
+        _heroPortrait.CustomMinimumSize = Vector2.One * (open ? 76f : 48f);
+        _heroBox.CustomMinimumSize = new Vector2(open ? OpenWidth : FoldedWidth, 0f);
+        _heroArrow.TooltipText = open ? "Replier" : "Voir le détail";
+        _heroArrow.QueueRedraw();
+        RefreshHeroLines();
+    }
+
+    /// <summary>Replié : des jauges seulement, même en combat. Ouvert : les mêmes, avec leurs chiffres et tout le détail.</summary>
+    private void RefreshHeroLines()
+    {
+        _heroName.Visible = _heroOpen;
+        _hpLabel.Visible = _heroOpen;
+        _staminaLabel.Visible = _heroOpen;
+        _staminaLabel.Text = _staminaText;
+        _dpBar.Visible = _heroFighting && _hasPoints;
+        _dpLabel.Visible = _heroOpen && _dpBar.Visible;
+        _heroExtra.Text = _heroDetail;
+        _heroExtra.Visible = _heroOpen && _heroDetail.Length > 0;
+    }
+
+    private Control BuildHeroPanel()
+    {
+        PanelContainer panel = _heroPanel = new PanelContainer { ThemeTypeVariation = "SystemWindow", Position = new Vector2(24, 20) };
+        // Un panneau grandit avec son contenu, mais ne rétrécit pas tout seul.
+        panel.MinimumSizeChanged += () => panel.CallDeferred(Control.MethodName.ResetSize);
+        // Portrait à gauche (masqué tant qu'aucun n'est fourni), jauges au milieu, flèche à droite.
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 14);
+        panel.AddChild(row);
+        _heroPortrait = new TextureRect
+        {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            SizeFlagsVertical = Control.SizeFlags.ShrinkBegin,
+            ClipContents = true,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Visible = false,
+        };
+        row.AddChild(_heroPortrait);
+
+        VBoxContainer box = _heroBox = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 4);
+        row.AddChild(box);
+
+        _heroName = new Label { ThemeTypeVariation = "HeaderLabel" };
+        _hpBar = new Gauge("Vie", HpColor, 11f);
+        _staminaBar = new Gauge("Endurance", StaminaColor, 8f);
+        _dpBar = new Gauge("Points de décision", DpColor, 8f);
+        _manaBar = new Gauge("Mana", Inks.Amethyst, 8f) { Visible = false };
+        _hpLabel = new Label { ThemeTypeVariation = "NoticeLabel" };
+        _dpLabel = new Label { ThemeTypeVariation = "NoticeLabel" }.Tint(DpColor);
+        _heroExtra = new Label { ThemeTypeVariation = "MutedLabel" };
+        _staminaLabel = new Label { ThemeTypeVariation = "MutedLabel" };
+        _breathBar = new ProgressBar { ShowPercentage = false, MaxValue = 1.0, Step = 0.001, CustomMinimumSize = new Vector2(0, 5) };
+        _breathBar.AddThemeStyleboxOverride("background", Flat(Inks.Hollow));
+        _breathBar.AddThemeStyleboxOverride("fill", Flat(Inks.Halo));
+
+        box.AddChild(_heroName);
+        box.AddChild(_hpBar);
+        box.AddChild(_hpLabel);
+        box.AddChild(_staminaBar);
+        box.AddChild(_staminaLabel);
+        box.AddChild(_dpBar);
+        box.AddChild(_dpLabel);
+        box.AddChild(_manaBar);
+        box.AddChild(_breathBar);
+        box.AddChild(_heroExtra);
+
+        _heroArrow = new Button { Flat = true, FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(30, 30), SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
+        _heroArrow.Pressed += ToggleHeroPanel;
+        _heroArrow.MouseEntered += _heroArrow.QueueRedraw;
+        _heroArrow.MouseExited += _heroArrow.QueueRedraw;
+        _heroArrow.Draw += DrawHeroArrow;
+        row.AddChild(_heroArrow);
+
+        WindowDressing.Dress(panel, WindowDressing.Look.Panel);
+        FoldHero(Game.Instance.Settings.HeroPanelOpen);
+        return panel;
+    }
+
+    /// <summary>Vers le bas pour déplier, vers le haut pour replier.</summary>
+    private void DrawHeroArrow()
+    {
+        Vector2 middle = _heroArrow.Size / 2f;
+        float way = _heroOpen ? -1f : 1f;
+        Color color = _heroArrow.IsHovered() ? Inks.Gold : Inks.Halo;
+        _heroArrow.DrawPolyline(new[] { middle + new Vector2(-8f, -4f * way), middle + new Vector2(0f, 4f * way), middle + new Vector2(8f, -4f * way) }, color, 3f, true);
+    }
+}

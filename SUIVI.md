@@ -27,7 +27,7 @@
 | ✅ | **Histoires** : trois récits à étapes, avec des choix dont le pays se souvient ; une page dans le carnet | 26/12 |
 | ✅ | **Météo et saisons** : pluie, orage, brouillard et neige changent la chasse, le feu et la fatigue | 26/12 |
 | ✅ | **Rangs et trophées** : une épreuve pour chaque rang ; têtes et souvenirs de donjon chez tes parents | 26/12 |
-| ✅ | **Boussole** : une barre discrète en haut de l'écran, avec le nord, les lieux connus et tes buts ; se coupe dans les options | 26/12 |
+| ✅ | **Écran allégé** : boussole discrète en haut (nord, lieux connus, buts) et cadre du héros replié, la flèche ouvre le détail ; portrait pris sur le vrai personnage | 26/12 |
 | ✅ | **Équilibre et confort** : fin du jeu rééquilibrée ; taille des textes et couleurs pour daltoniens | 26/12 |
 | ✅ | **Marchands, sac et coffre** : on traite avec une personne, à ses heures ; prix en pièces, tri du sac, coffre chez toi | 25/12 |
 | ✅ | **Manette et affichage** : tout se joue sans clavier ; finesse d'image, FSR, saccades supprimées | 25/12 |

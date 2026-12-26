@@ -71,6 +71,9 @@ public sealed class SettingsService : IGameService
     /// <summary>Le héros se déplace aussi avec les touches (sinon : à la souris seulement).</summary>
     public bool KeyboardMovement { get; private set; } = true;
 
+    /// <summary>Cadre du héros déplié (replié par défaut).</summary>
+    public bool HeroPanelOpen { get; private set; }
+
     /// <summary>Boussole en haut de l'écran.</summary>
     public bool Compass { get; private set; } = true;
 
@@ -108,6 +111,7 @@ public sealed class SettingsService : IGameService
             WideReactionWindows = (bool)file.GetValue(Section, "wide_reaction_windows", WideReactionWindows);
             AutoReactions = (bool)file.GetValue(Section, "auto_reactions", AutoReactions);
             Difficulty = (Difficulty)Mathf.Clamp((int)file.GetValue(Section, "difficulty", (int)Difficulty), 0, 2);
+            HeroPanelOpen = (bool)file.GetValue(Section, "hero_panel_open", HeroPanelOpen);
             Compass = (bool)file.GetValue(Section, "compass", Compass);
             KeyboardMovement = (bool)file.GetValue(Section, "keyboard_movement", KeyboardMovement);
             InputActions.Layout = (KeyboardLayout)Mathf.Clamp((int)file.GetValue(Section, "keyboard_layout", 0), 0, 2);
@@ -289,6 +293,12 @@ public sealed class SettingsService : IGameService
         Save();
     }
 
+    public void SetHeroPanelOpen(bool open)
+    {
+        HeroPanelOpen = open;
+        Save();
+    }
+
     public void SetCompass(bool on)
     {
         Compass = on;
@@ -377,6 +387,7 @@ public sealed class SettingsService : IGameService
         file.SetValue(Section, "finishers", Finishers);
         file.SetValue(Section, "wide_reaction_windows", WideReactionWindows);
         file.SetValue(Section, "auto_reactions", AutoReactions);
+        file.SetValue(Section, "hero_panel_open", HeroPanelOpen);
         file.SetValue(Section, "compass", Compass);
         file.SetValue(Section, "keyboard_movement", KeyboardMovement);
         file.SetValue(Section, "difficulty", (int)Difficulty);

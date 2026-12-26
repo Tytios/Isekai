@@ -129,7 +129,7 @@ Le jeu lui-même est contrôlé par des sondes (`--probe`, dernière étape de `
 
 **Manette** (Xbox, PlayStation, Switch) : branchée, elle marche tout de suite, et l'aide à l'écran nomme ses boutons. En marchant :
 sticks pour avancer et regarder, A interagir, B s'accroupir, X deck, Y sac, LB quêtes, RB métiers, LT cheval, RT sprinter, stick
-droit enfoncé pour le zoom, croix pour rang, bestiaire et méditation. En combat : LB et RB passent les cartes, RT la cible, A joue
+droit enfoncé pour le zoom, croix pour rang, bestiaire, méditation et cadre du héros. En combat : LB et RB passent les cartes, RT la cible, A joue
 ou marche, B annule, Y valide le tour, LT + croix commande les alliés. Dans une fenêtre : A valide, B ferme. Rôles : `PadMap`.
 
 Plein écran : dans les options seulement (aucune touche, pour ne pas basculer par mégarde). Lancé depuis

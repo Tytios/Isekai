@@ -37,6 +37,9 @@ public partial class WorldController
             return;
         }
 
+        // L'objectif suit le cadre du héros, qu'il soit replié ou ouvert.
+        _objective.Position = _objective.Position with { Y = Hud.HeroPanelBottom + 14f };
+
         // Sous un toit ou sous terre, on ne voit pas le ciel ; en combat, le haut de l'écran sert à autre chose.
         _compass.Visible = Game.Instance.Settings.Compass && _combat is null && !Indoors && !InDen && !MenuOpen && Hud.Visible;
         if (!_compass.Visible)
@@ -124,5 +127,12 @@ public partial class WorldController
         TickCompass();
         Probe(_compass.Visible && _compass.Marks.Count > 0, "la boussole ne se rallume pas");
         Game.Instance.Settings.SetCompass(wanted);
+
+        // Le cadre du héros : la même commande l'ouvre et le replie.
+        bool open = Hud.IsHeroPanelOpen;
+        Hud.ToggleHeroPanel();
+        Probe(Hud.IsHeroPanelOpen != open && Game.Instance.Settings.HeroPanelOpen != open, "le cadre du héros ne change pas d'état, ou l'oublie");
+        Hud.ToggleHeroPanel();
+        Probe(Hud.IsHeroPanelOpen == open, "le cadre du héros ne revient pas");
     }
 }

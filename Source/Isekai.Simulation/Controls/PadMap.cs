@@ -69,6 +69,7 @@ public enum PadOrder
     Career,
     Bestiary,
     Meditate,
+    HeroPanel,
     Zoom,
     Aim,
     NextTarget,
@@ -136,6 +137,7 @@ public static class PadMap
             [PadButton.Up] = PadOrder.Career,
             [PadButton.Left] = PadOrder.Bestiary,
             [PadButton.Down] = PadOrder.Meditate,
+            [PadButton.Right] = PadOrder.HeroPanel,
         },
         [PadContext.Fight] = new(Common)
         {

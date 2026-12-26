@@ -38,6 +38,7 @@ public static class InputActions
     public const string Bestiary = "bestiary";
     public const string WorldMap = "world_map";
     public const string Meditate = "meditate";
+    public const string HeroPanel = "hero_panel";
     public const string React = "react";
     public const string Dodge = "dodge";
     public const string Interact = "interact";
@@ -69,6 +70,7 @@ public static class InputActions
         (Career, "CARTE D'AVENTURIER", Key.G),
         (Bestiary, "BESTIAIRE", Key.B),
         (Meditate, "MÉDITER", Key.N),
+        (HeroPanel, "CADRE DU HÉROS : DÉTAIL", Key.P),
         (EndTurn, "VALIDER LE TOUR", Key.Space),
         (React, "PARER", Key.Space),
         (Dodge, "ESQUIVER", Key.Shift),

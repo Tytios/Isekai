@@ -198,6 +198,7 @@ public partial class WorldController
     private void ShowHeldItems()
     {
         _heroView.SetHeldItems(WornItems());
+        _ = TakePortrait();
     }
 
     private IEnumerable<HeldItemResource> WornItems()

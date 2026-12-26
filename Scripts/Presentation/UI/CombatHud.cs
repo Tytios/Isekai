@@ -39,13 +39,17 @@ public partial class CombatHud : CanvasLayer
 
     private Label _heroName = null!;
     private TextureRect _heroPortrait = null!;
-    private ProgressBar _hpBar = null!;
+    private Gauge _hpBar = null!;
+    private Gauge _dpBar = null!;
+    private Gauge _manaBar = null!;
     private Label _hpLabel = null!;
     private Label _dpLabel = null!;
-    private ProgressBar _staminaBar = null!;
+    private Gauge _staminaBar = null!;
     private ProgressBar _breathBar = null!;
     private Label _staminaLabel = null!;
     private Label _heroExtra = null!;
+    private string _heroDetail = string.Empty;
+    private string _staminaText = string.Empty;
     private Label _banner = null!;
     private Label _timer = null!;
     private PanelContainer _enemyPanel = null!;
@@ -139,7 +143,8 @@ public partial class CombatHud : CanvasLayer
         _combatActions.Visible = false;
         SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Crouch)} : S'ACCROUPIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Bestiary)} : BESTIAIRE   ·   {(InputActions.OnPad ? "STICK DROIT" : "CLIC DROIT")} : REGARDER   ·   {(InputActions.OnPad ? Pad(PadContext.Walk, PadOrder.Back) : "ÉCHAP")} : PAUSE");
         _controls.Visible = true;
-        _dpLabel.Visible = false;
+        _heroFighting = false;
+        RefreshHeroLines();
     }
 
     /// <summary>Mode hameau (§11.1) : comme l'exploration, avec l'aide des commandes du hameau.</summary>
@@ -159,7 +164,8 @@ public partial class CombatHud : CanvasLayer
         SetControls(() => InputActions.OnPad
             ? $"{Pad(PadContext.Fight, PadOrder.PagePrevious)} ET {Pad(PadContext.Fight, PadOrder.PageNext)} : CARTES   ·   {Pad(PadContext.Fight, PadOrder.NextTarget)} : CIBLE SUIVANTE   ·   STICK GAUCHE : CASE   ·   {Pad(PadContext.Fight, PadOrder.Aim)} : JOUER OU MARCHER   ·   {Pad(PadContext.Fight, PadOrder.Undo)} : ANNULER   ·   {Pad(PadContext.Fight, PadOrder.EndTurn)} : VALIDER LE TOUR"
             : $"CLIC OU GLISSER : CARTE VERS SA CIBLE   ·   CLIC : CASE POUR MARCHER   ·   CLIC DROIT : ANNULER LA DERNIÈRE ACTION   ·   {InputActions.MoveKeys} : CAMÉRA   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.EndTurn)} : VALIDER LE TOUR");
-        _dpLabel.Visible = true;
+        _heroFighting = true;
+        RefreshHeroLines();
     }
 
     /// <summary>État du héros (PV toujours ; PD et extras en combat).</summary>
@@ -167,12 +173,21 @@ public partial class CombatHud : CanvasLayer
     {
         _heroName.Text = $"{name.ToUpperInvariant()}   ·   NIV. {level}";
         _danger = maxHp > 0 && hp > 0 ? Mathf.Clamp(1f - (hp / (maxHp * 0.3f)), 0f, 1f) : 0f;
-        _hpBar.MaxValue = maxHp;
-        _hpBar.Value = hp;
+        _hpBar.Set(hp, maxHp);
+        _dpBar.Set(decisionPoints, maxDecisionPoints);
+        _hasPoints = maxDecisionPoints > 0;
         _hpLabel.Text = $"PV  {hp} / {maxHp}";
         _dpLabel.Text = $"PD  {decisionPoints} / {maxDecisionPoints}";
-        _heroExtra.Text = extra;
-        _heroExtra.Visible = !string.IsNullOrEmpty(extra);
+        _heroDetail = extra;
+        RefreshHeroLines();
+    }
+
+    /// <summary>Mana du héros. En combat, le maximum reste celui d'avant le combat ; sans éveil, pas de jauge.</summary>
+    public void UpdateMana(int mana, int? maxMana = null)
+    {
+        _maxMana = maxMana ?? _maxMana;
+        _manaBar.Set(mana, _maxMana);
+        _manaBar.Visible = _maxMana > 0;
     }
 
     /// <summary>Barre d'endurance (fatigue, §7.8) et palier atteint, avec ses effets.</summary>
@@ -182,15 +197,15 @@ public partial class CombatHud : CanvasLayer
     /// <param name="severity">0 = reposé … 3 = épuisé : la barre vire au rouge.</param>
     public void UpdateStamina(int stamina, int maxStamina, string stage, int severity)
     {
-        _staminaBar.MaxValue = maxStamina;
-        _staminaBar.Value = stamina;
+        _staminaBar.Set(stamina, maxStamina);
         _staminaBar.Modulate = severity switch
         {
             0 => Colors.White,
             1 => new Color(1.6f, 1.25f, 0.4f),
             _ => new Color(2.2f, 0.6f, 0.6f),
         };
-        _staminaLabel.Text = $"ENDURANCE  {stamina} / {maxStamina}   ·   {stage}";
+        _staminaText = $"ENDURANCE  {stamina} / {maxStamina}   ·   {stage}";
+        RefreshHeroLines();
     }
 
     /// <summary>Souffle du sprint : fine barre claire, qui s'efface une fois pleine ; braise à bout de souffle.</summary>
@@ -440,61 +455,6 @@ public partial class CombatHud : CanvasLayer
     }
 
     // ───────────────────────────── Construction ─────────────────────────────
-
-    private PanelContainer _heroPanel = null!;
-
-    /// <summary>Bord droit du cadre du héros, en pixels d'interface.</summary>
-    public float HeroPanelEnd => _heroPanel.Position.X + _heroPanel.Size.X;
-
-    private Control BuildHeroPanel()
-    {
-        PanelContainer panel = _heroPanel = new PanelContainer { ThemeTypeVariation = "SystemWindow", Position = new Vector2(24, 20) };
-        // Portrait à gauche (masqué tant qu'aucun n'est fourni), jauges à droite.
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 14);
-        panel.AddChild(row);
-        _heroPortrait = new TextureRect
-        {
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-            CustomMinimumSize = new Vector2(76, 76),
-            SizeFlagsVertical = Control.SizeFlags.ShrinkBegin,
-            ClipContents = true,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            Visible = false,
-        };
-        row.AddChild(_heroPortrait);
-
-        var box = new VBoxContainer { CustomMinimumSize = new Vector2(270, 0) };
-        box.AddThemeConstantOverride("separation", 4);
-        row.AddChild(box);
-
-        _heroName = new Label { ThemeTypeVariation = "HeaderLabel" };
-        _hpBar = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(0, 10) };
-        _hpBar.AddThemeStyleboxOverride("background", Flat(Inks.Hollow));
-        _hpBar.AddThemeStyleboxOverride("fill", Flat(HpColor));
-        _hpLabel = new Label { ThemeTypeVariation = "NoticeLabel" };
-        _dpLabel = new Label { ThemeTypeVariation = "NoticeLabel" }.Tint(DpColor);
-        _heroExtra = new Label { ThemeTypeVariation = "MutedLabel" };
-        _staminaBar = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(0, 6) };
-        _staminaBar.AddThemeStyleboxOverride("background", Flat(Inks.Hollow));
-        _staminaBar.AddThemeStyleboxOverride("fill", Flat(StaminaColor));
-        _staminaLabel = new Label { ThemeTypeVariation = "MutedLabel" };
-
-        box.AddChild(_heroName);
-        box.AddChild(_hpBar);
-        box.AddChild(_hpLabel);
-        box.AddChild(_staminaBar);
-        box.AddChild(_staminaLabel);
-        _breathBar = new ProgressBar { ShowPercentage = false, MaxValue = 1.0, Step = 0.001, CustomMinimumSize = new Vector2(0, 5) };
-        _breathBar.AddThemeStyleboxOverride("background", Flat(Inks.Hollow));
-        _breathBar.AddThemeStyleboxOverride("fill", Flat(Inks.Halo));
-        box.AddChild(_breathBar);
-        box.AddChild(_dpLabel);
-        box.AddChild(_heroExtra);
-        WindowDressing.Dress(panel, WindowDressing.Look.Panel);
-        return panel;
-    }
 
     private Control BuildTimer()
     {

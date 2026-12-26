@@ -398,6 +398,14 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
   Le nom et la distance s'écrivent quand on regarde vers le repère. Un but hors du champ reste au bord, du côté où tourner.
 - Discrète : ni cadre ni fond, petite et à demi transparente. Rien que la carte ne sache déjà. Absente en combat, sous un toit et sous terre. Se coupe dans « Confort de lecture ».
 
+### 7.17 Cadre du héros replié (26/12/2026, demandé par l'auteur, réalisé)
+
+- Replié par défaut : le portrait et des jauges graduées, sans texte, même en combat. Rouge : vie ; vert : endurance (elle
+  vire à l'orange puis au rouge avec la fatigue) ; bleu : points de décision, en combat ; violet : mana, une fois éveillé.
+  Les chiffres s'écrivent au survol.
+- Sa flèche (ou P, ou la croix à droite) ouvre le détail : nom, chiffres, XP, bourse, rang, quêtes, météo, repas, effets en
+  combat. Le choix est retenu.
+
 ## 8. Engagement, terrain de combat et fuite
 
 ### 8.1 Engagement et terrain (décidé)
@@ -728,7 +736,8 @@ L'univers et l'histoire du héros sont dans `Docs/lore.md`.
 - Les choix sont dans `Data/Heroes/looks.tres`. Les deux modèles (`heros_1.glb`, `heros_2.glb`) contiennent toutes les pièces ; les
   curseurs dosent des formes fabriquées par `generer_personnages.py` (`HERO_SHAPES`). À l'import, ni niveaux de détail ni tangentes :
   les versions allégées se trouent quand une forme est dosée.
-- L'apparence est dans la sauvegarde (`HeroLook`), visible par l'autre joueur, et le portrait du panneau est une photo du modèle.
+- L'apparence est dans la sauvegarde (`HeroLook`), visible par l'autre joueur, et le portrait est une photo de face du modèle, avec
+  ce qu'il porte, refaite quand son équipement change (jamais une image dessinée).
   Une ancienne sauvegarde garde le héros d'origine.
 
 ### 10.9 La famille et le maire (24/12/2026, demandé par l'auteur, réalisé)

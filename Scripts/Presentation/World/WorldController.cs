@@ -1817,8 +1817,9 @@ public partial class WorldController : Node3D
         string village = VillageHudText();
         string mana = _magic.Awakened ? $"   ·   MANA {_magic.Mana} / {_magic.MaxMana}" : string.Empty;
         Hud.UpdateHero(Hero.Name, _progress.Level, _heroHp, MaxHeroHp, 0, 0, xp + mana + (village.Length > 0 ? $"\n{village}" : string.Empty));
-        string sack = _load >= Burden.Crushed ? "  ·  ÉCRASÉ" : _load > 1 ? "  ·  SAC LOURD" : string.Empty;
-        Hud.UpdateStamina(_stamina.Current, _stamina.Max, StageText(_stamina.Stage) + sack, (int)_stamina.Stage);
+        string sack = _load >= Burden.Crushed ? "ÉCRASÉ" : _load > 1 ? "SAC LOURD" : string.Empty;
+        Hud.UpdateMana(_magic.Mana, _magic.MaxMana);
+        Hud.UpdateStamina(_stamina.Current, _stamina.Max, StageText(_stamina.Stage) + (sack.Length > 0 ? $"  ·  {sack}" : string.Empty), (int)_stamina.Stage);
     }
 
     private static string StageText(FatigueStage stage) => stage switch

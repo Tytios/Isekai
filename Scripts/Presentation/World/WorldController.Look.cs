@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -16,6 +17,7 @@ namespace Isekai.Presentation.World;
 public partial class WorldController
 {
     private const int PortraitSize = 256;
+    private static readonly Color PortraitNight = new(0.03f, 0.08f, 0.20f);
 
     private HeroLook _look = new();
     private HeroLook? _hostLook;
@@ -35,28 +37,40 @@ public partial class WorldController
         _plainVisual = Hero.Visual!;
         Hero = (HeroResource)Hero.Duplicate();
         Hero.Visual = Looks.Compose(_plainVisual, _look);
+        var blank = Image.CreateEmpty(PortraitSize, PortraitSize, false, Image.Format.Rgba8);
+        blank.Fill(PortraitNight);
+        Hero.Portrait = _portrait = ImageTexture.CreateFromImage(blank);
         if (_look.Name.Length > 0)
         {
             Hero.Name = _look.Name;
-        }
-
-        // Le portrait peint d'origine reste celui du héros par défaut ; un héros créé a le sien.
-        if (chosen is not null)
-        {
-            _ = TakePortrait();
         }
     }
 
     /// <summary>Apparence d'un autre joueur (absente : héros par défaut).</summary>
     private UnitVisualResource VisualOf(HeroLook? look) => Looks.Compose(_plainVisual, look ?? Looks.Options.Default);
 
-    /// <summary>Photographie le visage du héros dans une petite scène à part, puis la range.</summary>
+    // Ce que porte le héros sur sa dernière photo, et le numéro de celle-ci.
+    private string? _portraitGear;
+    private int _portraitTake;
+
+    // Une seule texture, redessinée à chaque photo : le cadre, le combat et la carte d'aventurier changent ensemble.
+    private ImageTexture _portrait = null!;
+
+    /// <summary>
+    /// Photographie le héros de face, tel qu'il est : son visage et ce qu'il porte. Refaite quand son équipement change
+    /// (demande de l'auteur du 26/12/2026 : jamais d'image dessinée à la place du vrai personnage).
+    /// </summary>
     private async Task TakePortrait()
     {
-        if (DisplayServer.GetName() == "headless")
+        List<HeldItemResource> worn = WornItems().ToList();
+        string gear = string.Join('|', worn.Select(i => i.ResourcePath));
+        if (gear == _portraitGear || DisplayServer.GetName() == "headless")
         {
             return;
         }
+
+        _portraitGear = gear;
+        int take = ++_portraitTake;
 
         var viewport = new SubViewport { OwnWorld3D = true, Size = new Vector2I(PortraitSize, PortraitSize), Msaa3D = Viewport.Msaa.Msaa4X, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         viewport.AddChild(new WorldEnvironment
@@ -64,7 +78,7 @@ public partial class WorldController
             Environment = new Godot.Environment
             {
                 BackgroundMode = Godot.Environment.BGMode.Color,
-                BackgroundColor = new Color(0.03f, 0.08f, 0.20f),
+                BackgroundColor = PortraitNight,
                 AmbientLightSource = Godot.Environment.AmbientSource.Color,
                 AmbientLightColor = new Color(0.45f, 0.55f, 0.8f),
                 AmbientLightEnergy = 0.8f,
@@ -74,19 +88,23 @@ public partial class WorldController
         viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-30f, 40f, 0f), LightEnergy = 2.2f, LightColor = new Color(1f, 0.9f, 0.78f) });
         viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-15f, -150f, 0f), LightEnergy = 4f, LightColor = new Color(0.25f, 0.66f, 1f) });
         float eyes = 2.185f * Hero.Visual!.Scale;
-        viewport.AddChild(new Camera3D { Position = new Vector3(0f, eyes + 0.01f, 1.15f), Fov = 24f });
+        viewport.AddChild(new Camera3D { Position = new Vector3(0f, eyes - 0.06f, 1.4f), Fov = 24f });
         UnitView view = UnitView.Create(Hero.Visual, "Portrait");
         view.SetLabel(string.Empty);
         viewport.AddChild(view);
         AddChild(viewport);
-        view.FaceNow(view.GlobalPosition + new Vector3(0.32f, 0f, 1f));
+        view.SetHeldItems(worn);
+        view.FaceNow(view.GlobalPosition + Vector3.Back);
         await Frames(4);
-        Hero.Portrait = ImageTexture.CreateFromImage(viewport.GetTexture().GetImage());
-        viewport.QueueFree();
-        if (_combat is null)
+        if (take != _portraitTake)
         {
-            RefreshExplorationHud();
+            // Il s'est changé entre-temps : la photo suivante est la bonne.
+            viewport.QueueFree();
+            return;
         }
+
+        _portrait.SetImage(viewport.GetTexture().GetImage());
+        viewport.QueueFree();
     }
 
     // ───────────────────────────── Sonde ─────────────────────────────
