@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FirstDayResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FirstDayResource.cs" id="s"]
+[ext_resource type="Resource" path="res://Data/Items/road_feast.tres" id="i0"]
+[ext_resource type="Resource" path="res://Data/Items/vital_herb.tres" id="i1"]
+[ext_resource type="Resource" path="res://Data/Items/plant_fiber.tres" id="i2"]
+
+[resource]
+script = ExtResource("s")
+Id = "skill"
+Deed = 3
+Goal = "Au niveau 2, choisis ta première compétence ({skills})"
+Person = "ysane"
+Errand = "Va le dire à ta mère, à la maison"
+Speech = "Alors tu as choisi. Non, ne me dis pas, je vais deviner. … Je n'aurais pas trouvé. Tu sais, on peut revenir sur presque tout, sauf sur la soupe froide. Apprends aussi à faire de tes mains : un feu, deux herbes, et tu mangeras ailleurs que chez les autres. La touche {trades}, si tu ne sais pas par où commencer."
+Coins = 0
+Items = [ExtResource("i0"), ExtResource("i1"), ExtResource("i2")]

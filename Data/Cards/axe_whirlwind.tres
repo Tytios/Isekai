@@ -30,3 +30,5 @@ CritBonus = 0
 AnimationName = "Melee_2H_Attack_Spin"
 DelayedAnimationName = ""
 Strike = 4
+Origin = "axe_cleave"
+Path = 1

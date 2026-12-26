@@ -264,6 +264,27 @@ public partial class WorldController
         CheckDressed();
         await Talk();
         Probe(_tutorial.IsDone && _loadout.MainHand?.Id == "worn_sword", $"la formation ne se termine pas ({_tutorial.Step})");
+        ProbeFirstDays();
+    }
+
+    /// <summary>Les premiers jours, d'un bout à l'autre : chaque pas s'affiche, se raconte à la bonne personne et mène au suivant.</summary>
+    private void ProbeFirstDays()
+    {
+        foreach (FirstDayResource day in Catalog.FirstDays)
+        {
+            Probe(FirstStep == day && !_firstDays.IsReady, $"premiers jours : on attendait « {day.Id} »");
+            Probe(_objective.Visible && !_objective.Text.Contains('{'), $"premiers jours : l'objectif de « {day.Id} » ne s'affiche pas ({_objective.Text})");
+            Probe(day.Person == HildaId || Villagers.Any(v => v.Data.Id == day.Person), $"premiers jours : {day.Person} n'habite pas le hameau");
+            Probe(FirstDayTalk(day.Person) is null, $"premiers jours : « {day.Id} » se raconte avant d'être fait");
+            FirstTime(day.Deed);
+            Probe(_firstDays.IsReady && FirstDayPlace() is not null, $"premiers jours : « {day.Id} » n'a pas compté");
+            Probe((day.Person == HildaId ? _instructorMark is not null : _firstDayMark is not null), $"premiers jours : pas de signe au-dessus de {day.Person}");
+            Probe(CaptureSave().Hero is { } saved && saved.FirstDay == day.Id && saved.FirstDeeds?.Contains(day.Deed) == true, "premiers jours : la sauvegarde les oublie");
+            Probe(FirstDayTalk(day.Person) is { } said && !said.Contains('{'), $"premiers jours : {day.Person} n'a rien à dire");
+        }
+
+        Probe(FirstStep is null && _firstDayMark is null, "premiers jours : ils ne finissent pas");
+        Probe(_loadout.Owned.Contains("crude_bow"), "premiers jours : l'arc de Hilda n'est pas donné");
     }
 
     /// <summary>La vie de la salle : on converse, le barde fait la musique, les serveuses vont et viennent des cuisines.</summary>
@@ -477,6 +498,27 @@ public partial class WorldController
         Probe(_combat is null, $"le combat ne se termine pas en {seconds} secondes");
     }
 
+    /// <summary>La touche « combat rapide » gardée appuyée accélère ce que font les autres, sans toucher au réglage du joueur.</summary>
+    private async Task ProbeRush()
+    {
+        static void Key(bool pressed) => Input.ParseInputEvent(new InputEventAction { Action = InputActions.CombatSpeed, Pressed = pressed });
+        bool fast = Game.Instance.Settings.FastCombat;
+        Key(true);
+        bool rushed = false;
+        ulong limit = Time.GetTicksMsec() + 15000;
+        while (!rushed && _combat is not null && Time.GetTicksMsec() < limit)
+        {
+            await Frames(1);
+            rushed = _combat?.Rushing == true;
+        }
+
+        Key(false);
+        await Frames(2);
+        Probe(rushed, "garder la touche n'accélère pas le combat");
+        Probe(_combat?.Rushing != true, "le combat reste accéléré une fois la touche lâchée");
+        Probe(Game.Instance.Settings.FastCombat == fast, "garder la touche change le réglage du joueur");
+    }
+
     /// <summary>Le terrain d'essai de Hilda : de vrais combats, dont il ne reste rien.</summary>
     private async Task ProbePractice()
     {
@@ -489,6 +531,7 @@ public partial class WorldController
         _practiceWeapon = Catalog.TrialWeapons[1];
         BeginPractice(new List<WorldMonster> { Extra(PracticeFoes()[0], _heroCell), Extra(PracticeFoes()[0], _heroCell) }, new FightPlan());
         Probe(_combat is not null && _loadout.MainHand?.Id == Catalog.TrialWeapons[1].Id && _loadout.BackMain?.Id == held, "l'arme prêtée ne va pas en main, ou la sienne dans le dos");
+        await ProbeRush();
         await PlayFight(40);
         await Frames(3);
         _choiceMenu.Close();

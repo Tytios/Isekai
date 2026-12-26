@@ -54,7 +54,7 @@ public partial class WorldController
 
         // Une bête d'épreuve, un gardien ou une proie de contrat se règlent d'homme à bête. L'ami d'une partie en ligne qui
         // se bat seul n'a reçu que ses propres monstres : personne ne peut arriver.
-        if (IsGuest || fighters.Any(m => m.IsExamBeast || m.IsGuardian || m.IsQuarry || m.Data.IsBoss)
+        if (IsGuest || fighters.Any(m => m.IsExamBeast || m.IsGuardian || m.IsMaster || m.IsQuarry || m.Data.IsBoss)
             || (forced is null && OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--probe", System.StringComparison.Ordinal))))
         {
             return new FightPlan();

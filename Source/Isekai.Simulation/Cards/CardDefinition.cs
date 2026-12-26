@@ -24,6 +24,12 @@ public sealed class CardDefinition
 
     public required string Name { get; init; }
 
+    /// <summary>Carte dont celle-ci est une version (vide : elle-même). Les enchaînements ne font pas la différence.</summary>
+    public string Origin { get; init; } = string.Empty;
+
+    /// <summary>Le geste reconnu par les enchaînements : celui de la carte d'origine.</summary>
+    public string Gesture => Origin.Length > 0 ? Origin : Id;
+
     /// <summary>Niveau de la carte (§7.2) : ses effets sont déjà calculés pour ce niveau.</summary>
     public int Level { get; init; } = 1;
 

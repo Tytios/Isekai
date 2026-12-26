@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/axe_split.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 7
+AmountPerLevel = 2
+Shape = 2
+Radius = 1
+IgnoresBlock = true
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "axe_split_a"
+Name = "Fend-la-ligne"
+Description = "{dmg} dégâts qui traversent la parade, à la cible et à ceux qui se tiennent à côté d'elle."
+Kind = 0
+Family = "axe"
+Targeting = 0
+Cost = 6
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+CritBonus = 0
+AnimationName = "Melee_1H_Attack_Jump_Chop"
+DelayedAnimationName = ""
+Strike = 4
+Effects = [SubResource("s0")]
+Origin = "axe_split"
+Path = 1

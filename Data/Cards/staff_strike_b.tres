@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/staff_strike.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 4
+AmountPerLevel = 1
+Shape = 2
+Radius = 1
+IgnoresBlock = false
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "staff_strike_b"
+Name = "Moulinet"
+Description = "{dmg} dégâts à la cible et à ceux qui se tiennent à côté d'elle."
+Kind = 0
+Family = "staff"
+Targeting = 0
+Cost = 3
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+CritBonus = 0
+AnimationName = "Melee_2H_Attack_Slice"
+DelayedAnimationName = ""
+Strike = 5
+Effects = [SubResource("s0")]
+Origin = "staff_strike"
+Path = 2

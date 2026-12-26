@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/bow_shot.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 5
+AmountPerLevel = 1
+IgnoresBlock = false
+Hits = 1
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "bow_shot_b"
+Name = "Tir lointain"
+Description = "Le temps de voir venir.\n{dmg} dégâts, portée 2 à 6."
+Kind = 0
+Family = "bow"
+Targeting = 0
+Cost = 4
+MinRange = 2
+MaxRange = 6
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+AnimationName = "Ranged_Bow_Release"
+DelayedAnimationName = ""
+Effects = [SubResource("s0")]
+Origin = "bow_shot"
+Path = 2

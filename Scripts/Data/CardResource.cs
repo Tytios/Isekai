@@ -133,6 +133,17 @@ public partial class CardResource : Resource
     [Export]
     public Godot.Collections.Array<Resource> Evolutions { get; set; } = new();
 
+    /// <summary>Carte dont celle-ci est une version : les enchaînements la reconnaissent toujours.</summary>
+    [Export]
+    public string Origin { get; set; } = string.Empty;
+
+    /// <summary>La voie choisie (0 : carte d'origine) : elle teinte l'illustration et la lueur du parchemin.</summary>
+    [Export(PropertyHint.Range, "0,3")]
+    public int Path { get; set; }
+
+    /// <summary>Cette carte, ou une de ses versions, est-elle dans la liste ?</summary>
+    public bool IsAmong(IReadOnlyCollection<string> ids) => WithEvolutions().Any(c => ids.Contains(c.Id));
+
     /// <summary>Un sort : il demande du mana, et un noyau éveillé.</summary>
     public bool IsMagic => Family.Split('+').Contains(Isekai.Simulation.Progression.Loadout.MagicFamily);
 
@@ -202,6 +213,7 @@ public partial class CardResource : Resource
     private CardDefinition Build(int level, bool dead, CardTrait? trait) => new()
     {
         Id = Id,
+        Origin = Origin,
         Name = Name,
         Level = level,
         Description = (dead ? "ARME NON PORTÉE : injouable.\n" : string.Empty) + Describe(level) + Engraving(trait),

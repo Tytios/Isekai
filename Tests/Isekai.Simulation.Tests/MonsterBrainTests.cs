@@ -255,4 +255,37 @@ public class MonsterBrainTests
 
         Assert.Equal(knoll, wolf.Position);
     }
+
+    /// <summary>Un coup préparé qui ne touche jamais finit par ne plus tenter personne.</summary>
+    [Fact]
+    public void PreparedStrike_LosesItsAppeal_AfterHittingNothing()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero, TestCards.PreparedBlow, TestCards.PreparedBlow);
+        Combatant foe = TestCards.Monster(new HexCoord(1, 0), hp: 60);
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, foe);
+        var effect = new PrepareStrikeEffect(10);
+        int before = effect.Score(combat, hero, foe);
+        Assert.True(combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.PreparedBlow), foe));
+        combat.EndTurn(hero);
+        Assert.True(combat.TryMove(foe, new HexCoord(3, 0)));
+        combat.EndTurn(foe);
+        Assert.True(effect.Score(combat, hero, foe) < before);
+    }
+
+    [Fact]
+    public void PreparedStrike_IsWorthMore_AgainstACorneredPrey()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero);
+        Combatant foe = TestCards.Monster(new HexCoord(1, 0), hp: 60);
+        HexMap field = TestCards.OpenField();
+        foreach (HexCoord cell in foe.Position.Neighbors().Where(c => c != HexCoord.Zero))
+        {
+            field[cell] = new HexCell(HexTerrain.Grass, HexFeature.Rock);
+        }
+
+        var effect = new PrepareStrikeEffect(10);
+        CombatSession combat = TestCards.Start(field, hero, foe);
+        Assert.True(combat.IsCornered(foe));
+        Assert.True(effect.Score(combat, hero, foe) >= 9);
+    }
 }

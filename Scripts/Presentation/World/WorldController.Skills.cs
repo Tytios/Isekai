@@ -33,6 +33,7 @@ public partial class WorldController
         };
         _skillMenu.Closed += () =>
         {
+            NoticeDeeds();
             RefreshExplorationHud();
             SaveNow();
         };

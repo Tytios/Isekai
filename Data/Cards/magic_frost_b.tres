@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/magic_frost.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="r3"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 7
+AmountPerLevel = 2
+IgnoresBlock = true
+Hits = 1
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r3")
+Kind = 2
+Radius = 0
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "magic_frost_b"
+Name = "Pieu de glace"
+Description = "{dmg} dégâts jusqu'à 5 cases, ignore la parade. Gèle le sol sous la cible."
+Kind = 0
+Family = "magic"
+Targeting = 0
+Cost = 4
+ManaCost = 2
+MinRange = 1
+MaxRange = 5
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+CritBonus = 0
+AnimationName = "Ranged_Magic_Shoot"
+DelayedAnimationName = ""
+Strike = 9
+Effects = [SubResource("s0"), SubResource("s1")]
+Origin = "magic_frost"
+Path = 2

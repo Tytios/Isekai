@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/sword_prepared_strike.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/PrepareStrikeEffectResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 18
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "sword_prepared_strike_b"
+Name = "Coup magistral"
+Description = "Au début de ton prochain tour, frappe pour {dmg} dégâts si la cible est encore au contact."
+Kind = 0
+Family = "sword"
+Targeting = 0
+Cost = 7
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+AnimationName = "Melee_2H_Idle"
+DelayedAnimationName = "Melee_1H_Attack_Jump_Chop"
+Effects = [SubResource("s0")]
+Origin = "sword_prepared_strike"
+Path = 2

@@ -73,6 +73,10 @@ public partial class CatalogResource : Resource
     [Export]
     public Godot.Collections.Array<ItemResource> StartingItems { get; set; } = new();
 
+    /// <summary>Les premiers jours après la formation, pas à pas.</summary>
+    [Export]
+    public Godot.Collections.Array<FirstDayResource> FirstDays { get; set; } = new();
+
     /// <summary>Lame d'entraînement, prêtée pendant la formation.</summary>
     [Export]
     public WeaponResource? TrainingWeapon { get; set; }

@@ -18,6 +18,9 @@ public enum GroundKind
 
     /// <summary>Toile : s'y engager coûte trois pas ; elle brûle d'un coup.</summary>
     Web,
+
+    /// <summary>Gravats : on les enjambe, deux pas au lieu d'un. Ils restent jusqu'au bout.</summary>
+    Rubble,
 }
 
 /// <summary>État passager d'une case.</summary>

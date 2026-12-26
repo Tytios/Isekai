@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/shield_wall_a.tres" id="v0"]
+[ext_resource type="Resource" path="res://Data/Cards/shield_wall_b.tres" id="v1"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/shield_wall.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="s_block"]
@@ -26,3 +28,5 @@ ExhaustOnPlay = false
 Effects = [SubResource("effect_1")]
 AnimationName = "Melee_Blocking"
 DelayedAnimationName = ""
+EvolutionLevel = 3
+Evolutions = [ExtResource("v0"), ExtResource("v1")]

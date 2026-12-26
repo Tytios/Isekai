@@ -207,6 +207,7 @@ public sealed partial class CombatSession
             GrassBurns = GrassBurns,
             Damp = Damp,
             Goal = Goal,
+            Master = Master,
             GoalState = GoalState,
             Waves = _waves,
             _nextWave = _nextWave,
@@ -214,6 +215,7 @@ public sealed partial class CombatSession
             _casterHp = _casterHp,
             RitualStep = RitualStep,
         };
+        preview.CopyMaster(this);
         preview._open.AddRange(_open.Select(c => copies[c]));
         preview._ended.UnionWith(_ended.Select(c => copies[c]));
         return preview;
@@ -343,6 +345,10 @@ public sealed partial class CombatSession
     /// <summary>Case occupée par un autre combattant encore sur le terrain ?</summary>
     public bool IsOccupied(HexCoord cell, Combatant? except = null)
         => _combatants.Any(c => c != except && c.IsActive && c.Position == cell);
+
+    /// <summary>Acculé : plus une seule case libre autour de lui. Il encaissera ce qu'on lui prépare.</summary>
+    public bool IsCornered(Combatant combatant)
+        => CellsWithin(combatant, StepsPerDecisionPoint(combatant)).Count <= 1;
 
     /// <summary>Cases atteignables ce tour, avec leur nombre de pas.</summary>
     public Dictionary<HexCoord, int> ReachableCells(Combatant combatant)
@@ -618,7 +624,7 @@ public sealed partial class CombatSession
             combatant.ComboTarget = target;
         }
 
-        combatant.ComboChainList.Add(card.Id);
+        combatant.ComboChainList.Add(card.Gesture);
         if (target is null || !target.IsActive || ComboDefinition.Match(combatant.Combos, combatant.ComboChainList) is not { } combo)
         {
             return;
@@ -959,6 +965,12 @@ public sealed partial class CombatSession
         }
 
         Chant(combatant);
+        PlayMaster(combatant);
+        if (IsOver || !combatant.IsActive)
+        {
+            return false;
+        }
+
         combatant.Cards.RefillHand(Rules.HandSize, _random);
         // L'arme du dos reste prête : en la sortant, on ne découvre rien que l'aperçu n'ait montré.
         combatant.Reserve?.Cards.RefillHand(Rules.HandSize, _random);
@@ -977,6 +989,7 @@ public sealed partial class CombatSession
 
         combatant.Prepared = null;
         bool hit = strike.Target.IsActive && CanTargetFrom(strike.Card, combatant.Position, strike.Target);
+        combatant.Whiffs = hit ? 0 : combatant.Whiffs + (strike.Target.IsActive ? 1 : 0);
         Events.Publish(new PreparedStrikeResolvedEvent(combatant, strike.Target, strike.Card, hit));
         if (hit)
         {

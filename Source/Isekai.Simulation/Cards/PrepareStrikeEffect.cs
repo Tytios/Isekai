@@ -16,7 +16,20 @@ public sealed record PrepareStrikeEffect(int Amount) : ICardEffect
         }
     }
 
-    // Pari sur l'avenir : moins sûr qu'un coup immédiat, donc compté à moitié.
+    /// <summary>
+    /// Pari sur l'avenir : moins sûr qu'un coup immédiat, donc compté à moitié. Presque plein contre une proie coincée ;
+    /// de moins en moins contre qui s'est déjà écarté : à force de frapper dans le vide, on change d'idée.
+    /// </summary>
     public int Score(CombatSession combat, Combatant source, Combatant? target)
-        => target is null ? 0 : combat.PreviewDamage(source, target, Amount) / 2;
+    {
+        if (target is null)
+        {
+            return 0;
+        }
+
+        int damage = combat.PreviewDamage(source, target, Amount);
+        // Les prudents reculent dès qu'ils voient le geste : autant ne pas leur en laisser le temps.
+        bool wary = target.Ai is { Instinct: true } or { KeepsDistance: true } or { WaryOfPreparedStrikes: true };
+        return combat.IsCornered(target) ? damage * 9 / 10 : damage / (2 << System.Math.Min(3, source.Whiffs + (wary ? 1 : 0)));
+    }
 }

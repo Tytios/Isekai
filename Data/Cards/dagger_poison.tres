@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/dagger_poison_a.tres" id="v0"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_poison_b.tres" id="v1"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/dagger_poison.png" id="r0"]
 [ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r1"]
 [ext_resource type="Resource" path="res://Data/Cards/status_venom.tres" id="r2"]
@@ -36,3 +38,5 @@ CritBonus = 0
 AnimationName = "Melee_1H_Attack_Slice_Diagonal"
 DelayedAnimationName = ""
 Strike = 11
+EvolutionLevel = 3
+Evolutions = [ExtResource("v0"), ExtResource("v1")]

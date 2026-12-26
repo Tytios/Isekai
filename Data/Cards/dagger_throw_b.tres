@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/dagger_throw.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 3
+AmountPerLevel = 1
+Shape = 1
+Radius = 1
+IgnoresBlock = false
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "dagger_throw_b"
+Name = "Éventail de lames"
+Description = "Une poignée d'un coup : {dmg} dégâts à la cible et à tous les ennemis autour d'elle, de 2 à 3 cases."
+Kind = 0
+Family = "dagger"
+Targeting = 0
+Cost = 4
+MinRange = 2
+MaxRange = 3
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+CritBonus = 0
+AnimationName = "Throw"
+DelayedAnimationName = ""
+Strike = 3
+Effects = [SubResource("s0")]
+Origin = "dagger_throw"
+Path = 2

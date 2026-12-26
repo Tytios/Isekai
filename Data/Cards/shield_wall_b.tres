@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/shield_wall.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 9
+AmountPerLevel = 1
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "shield_wall_b"
+Name = "Rempart prompt"
+Description = "Derrière ton bouclier avant même d'y penser.\nAbsorbe {block} dégâts jusqu'à ton prochain tour."
+Kind = 1
+Family = "shield"
+Targeting = 1
+Cost = 3
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+EndsTurn = false
+ExhaustOnPlay = false
+AnimationName = "Melee_Blocking"
+DelayedAnimationName = ""
+Effects = [SubResource("s0")]
+Origin = "shield_wall"
+Path = 2

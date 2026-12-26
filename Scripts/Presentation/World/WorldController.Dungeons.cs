@@ -202,6 +202,7 @@ public partial class WorldController
                 WorldMonster dweller = Dweller(who, boss ? level + 2 : level);
                 if (boss)
                 {
+                    dweller.IsMaster = true;
                     dweller.DisplayName = site.Data.MasterName;
                     dweller.Toughness = site.Data.MasterToughness;
                     dweller.Hp = dweller.MaxHp;

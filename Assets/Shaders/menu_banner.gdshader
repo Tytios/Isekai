@@ -13,6 +13,9 @@ uniform float focus = 0.5;
 uniform float soft = 64.0;
 // Part de la hauteur où l'image commence à s'effacer vers le bas (1 : jamais).
 uniform float foot = 0.42;
+// Encre d'une version de carte (alpha : sa force) et image retournée.
+uniform vec4 dye : source_color = vec4(1.0, 1.0, 1.0, 0.0);
+uniform bool mirrored = false;
 
 void fragment() {
 	float shown = (size_px.y / size_px.x) * (image_px.x / image_px.y);
@@ -21,7 +24,8 @@ void fragment() {
 		span.x /= shown;
 	}
 	vec2 origin = vec2(0.5 - span.x * 0.5, clamp(focus - span.y * 0.5, 0.0, 1.0 - span.y));
-	vec3 art = texture(TEXTURE, origin + UV * span).rgb;
+	vec3 art = texture(TEXTURE, origin + vec2(mirrored ? 1.0 - UV.x : UV.x, UV.y) * span).rgb;
+	art = mix(art, dot(art, vec3(0.35, 0.5, 0.15)) * dye.rgb * 1.35, dye.a);
 	vec2 px = UV * size_px;
 	float brush = cloud(px * (2.3 / soft));
 	float wobble = (brush - 0.5) * soft;

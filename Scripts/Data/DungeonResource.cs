@@ -1,4 +1,5 @@
 using Godot;
+using Isekai.Simulation.Combat;
 using Isekai.Simulation.Living;
 
 namespace Isekai.Data;
@@ -51,7 +52,44 @@ public partial class DungeonResource : Resource
     [Export]
     public string MasterName { get; set; } = string.Empty;
 
+    /// <summary>Son grand coup, annoncé au sol un tour d'avance (vide : il n'en a pas).</summary>
+    [ExportGroup("Grand coup")]
+    [Export]
+    public string BlowName { get; set; } = string.Empty;
+
+    [Export(PropertyHint.Range, "0,99")]
+    public int BlowDamage { get; set; } = 10;
+
+    /// <summary>Ce qu'il laisse au sol, et ce dont la salle se couvre à mi-vie.</summary>
+    [Export]
+    public GroundKind BlowGround { get; set; } = GroundKind.Rubble;
+
+    [Export]
+    public BlowShape BlowShape { get; set; }
+
+    [Export(PropertyHint.Range, "0,3")]
+    public int BlowReach { get; set; } = 1;
+
+    /// <summary>Forme et ampleur, une fois le maître en colère.</summary>
+    [Export]
+    public BlowShape AngryShape { get; set; }
+
+    [Export(PropertyHint.Range, "0,3")]
+    public int AngryReach { get; set; } = 1;
+
+    /// <summary>Dégâts que la colère ajoute à ses attaques ordinaires.</summary>
+    [Export(PropertyHint.Range, "0,20")]
+    public int Rage { get; set; } = 1;
+
+    /// <summary>Ce qu'il dit à mi-vie.</summary>
+    [Export]
+    public string AngryCry { get; set; } = string.Empty;
+
+    /// <summary>Le plan du maître pour un combat où il porte cet identifiant.</summary>
+    public MasterPlan? PlanFor(int who) => BlowName.Length == 0 ? null : new MasterPlan(who, BlowName, BlowDamage, BlowGround, BlowShape, BlowReach, AngryShape, AngryReach, Rage, AngryCry);
+
     /// <summary>Son coup, que nul autre n'enseigne : on l'emporte la première fois qu'on ouvre le coffre.</summary>
+    [ExportGroup("Trésors")]
     [Export]
     public CardResource? MasterCard { get; set; }
 

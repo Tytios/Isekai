@@ -1,5 +1,12 @@
 [gd_resource type="Resource" script_class="CatalogResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/FirstDays/1_hunt.tres" id="fday0"]
+[ext_resource type="Resource" path="res://Data/FirstDays/2_swap.tres" id="fday1"]
+[ext_resource type="Resource" path="res://Data/FirstDays/3_quest.tres" id="fday2"]
+[ext_resource type="Resource" path="res://Data/FirstDays/4_skill.tres" id="fday3"]
+[ext_resource type="Resource" path="res://Data/FirstDays/5_craft.tres" id="fday4"]
+[ext_resource type="Resource" path="res://Data/FirstDays/6_evolve.tres" id="fday5"]
+[ext_resource type="Resource" path="res://Data/FirstDays/7_dungeon.tres" id="fday6"]
 [ext_resource type="Resource" path="res://Data/Weapons/braced_bow.tres" id="sw_braced_bow"]
 [ext_resource type="Resource" path="res://Data/Weapons/ash_bow.tres" id="sw_ash_bow"]
 [ext_resource type="Resource" path="res://Data/Weapons/bound_flint.tres" id="sw_bound_flint"]
@@ -427,6 +434,7 @@ Trials = [SubResource("forge_trial"), SubResource("tan_trial"), SubResource("car
 DefaultTrophy = ExtResource("default_trophy")
 RankExams = [SubResource("exam_1"), SubResource("exam_2"), SubResource("exam_3"), SubResource("exam_4"), SubResource("exam_5"), SubResource("exam_6")]
 StartingGear = [ExtResource("i26"), ExtResource("i28"), ExtResource("i27"), ExtResource("i24"), ExtResource("i25"), ExtResource("i33")]
+FirstDays = [ExtResource("fday0"), ExtResource("fday1"), ExtResource("fday2"), ExtResource("fday3"), ExtResource("fday4"), ExtResource("fday5"), ExtResource("fday6")]
 StartingItems = [ExtResource("i6")]
 TrainingWeapon = ExtResource("w4")
 TrainingDummy = ExtResource("dummy")

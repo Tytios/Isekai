@@ -58,7 +58,7 @@ public partial class CombatController : Node
     private static readonly Color InfoColor = new(0.863f, 0.902f, 0.949f);
     private static readonly Color GoldColor = new(1f, 0.784f, 0.341f);
     private static readonly Color OutsideColor = new(0.01f, 0.015f, 0.03f, 0.62f);
-    private static readonly Color ExitColor = new(1f, 0.302f, 0.369f, 0.3f);
+    private static readonly Color ExitColor = new(0.86f, 0.90f, 0.96f, 0.2f);
     private static readonly Color ReachColor = new(0.247f, 0.663f, 1f, 0.12f);
     private static readonly Color PathColor = new(0.498f, 0.816f, 1f, 0.5f);
     private static readonly Color PlannedPathColor = new(0.247f, 0.663f, 1f, 0.55f);
@@ -686,7 +686,20 @@ public partial class CombatController : Node
 
         if (inputEvent.IsActionPressed(InputActions.CombatSpeed))
         {
-            ToggleFastCombat();
+            // Le geste se juge au relâché : bref, il change le réglage ; tenu, il a déjà fait accélérer.
+            _rushSince = inputEvent.IsEcho() ? _rushSince : Time.GetTicksMsec();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
+        if (inputEvent.IsActionReleased(InputActions.CombatSpeed) && _rushSince is { } since)
+        {
+            _rushSince = null;
+            if (Time.GetTicksMsec() - since < RushHoldMs)
+            {
+                ToggleFastCombat();
+            }
+
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -963,7 +976,7 @@ public partial class CombatController : Node
         // Un enchaînement connu d'abord, si la main le permet (pour voir son QTE).
         foreach (ComboDefinition combo in _hero.Combos)
         {
-            List<CardInstance?> sequence = combo.Sequence.Select(id => plan.Ghost.Cards.Hand.FirstOrDefault(c => c.Definition.Id == id)).ToList();
+            List<CardInstance?> sequence = combo.Sequence.Select(id => plan.Ghost.Cards.Hand.FirstOrDefault(c => c.Definition.Gesture == id)).ToList();
             if (sequence.All(c => c is not null) && sequence.Distinct().Count() == sequence.Count)
             {
                 foreach (CardInstance card in sequence.OfType<CardInstance>())
@@ -1308,6 +1321,8 @@ public partial class CombatController : Node
         return -1;
     }
 
+    private int PathOf(CardDefinition definition) => _cardData.TryGetValue(definition, out CardResource? data) ? data.Path : 0;
+
     private Texture2D? ArtOf(CardDefinition definition) => _cardData.TryGetValue(definition, out CardResource? data) ? data.Illustration : null;
 
     // ───────────────────────────── Interface ─────────────────────────────
@@ -1487,7 +1502,7 @@ public partial class CombatController : Node
                 : definition.MinRange == definition.MaxRange
                     ? $"  ·  portée {definition.MaxRange}"
                     : $"  ·  portée {definition.MinRange}-{definition.MaxRange}";
-            return new CombatHud.HandCard(card, view.CardCost(shown, card), interactive && view.CanPlay(shown, card), card == _selected, details, ArtOf(definition), CardXp(definition), HandText(definition));
+            return new CombatHud.HandCard(card, view.CardCost(shown, card), interactive && view.CanPlay(shown, card), card == _selected, details, ArtOf(definition), CardXp(definition), HandText(definition), PathOf(definition));
         });
         _hud.SetHand(cards, interactive);
     }
@@ -1588,6 +1603,7 @@ public partial class CombatController : Node
             MonsterIntentKind.Prepared => ($"COUP PRÉPARÉ : {name}{damageText}", art, IntentAttackColor),
             MonsterIntentKind.Skill => ($"VA JOUER : {name}", art, IntentOtherColor),
             MonsterIntentKind.Dodge => ("VA ESQUIVER TON COUP PRÉPARÉ", null, IntentOtherColor),
+            MonsterIntentKind.GreatBlow => ($"GRAND COUP : {_session.Master!.Name.ToUpperInvariant()} · {_session.PreviewDamage(enemy, _hero, _session.Master.Damage)} DÉGÂTS", null, IntentAttackColor),
             MonsterIntentKind.Chant => ("POURSUIT SON RITUEL", null, IntentStatusColor),
             MonsterIntentKind.Flee => (_session.IsMakingOff(enemy) ? "FILE AVEC LA BOURSE" : "CHERCHE À FUIR", null, IntentOtherColor),
             _ => ("S'APPROCHE", null, IntentOtherColor),
@@ -2315,7 +2331,11 @@ public partial class CombatController : Node
     private void UpdateTimeScale()
     {
         double scale = _baseTimeScale;
-        if (Time.GetTicksUsec() < _hitstopUntil)
+        if (Rushing && FinisherScale() is null)
+        {
+            scale *= AnimationSpeed * RushSpeed;
+        }
+        else if (Time.GetTicksUsec() < _hitstopUntil)
         {
             scale *= HitstopTimeScale;
         }
@@ -2331,12 +2351,24 @@ public partial class CombatController : Node
         Engine.TimeScale = scale;
     }
 
+    /// <summary>Combien le jeu accélère tant que la touche est tenue, et au bout de combien de temps elle compte comme tenue.</summary>
+    private const double RushSpeed = 4.5;
+    private const ulong RushHoldMs = 220;
+
+    private ulong? _rushSince;
+
+    /// <summary>
+    /// Touche « combat rapide » gardée appuyée : on regarde passer ce que font les autres. Jamais quand le joueur a la main,
+    /// ni pendant une parade : le bon moment doit rester jouable.
+    /// </summary>
+    internal bool Rushing => _rushSince is { } since && Time.GetTicksMsec() - since >= RushHoldMs && Input.IsActionPressed(InputActions.CombatSpeed) && !_awaitingPlayer && !_preparing && !_defenseActive;
+
     private void ToggleFastCombat()
     {
         bool fast = !Game.Instance.Settings.FastCombat;
         Game.Instance.Settings.SetFastCombat(fast);
         Game.Instance.Audio.PlayUi(UiSound.Click);
-        _hud.Flash(fast ? "COMBAT RAPIDE" : "VITESSE NORMALE", fast ? "Animations accélérées. V pour revenir." : "V pour accélérer.", 1.2);
+        _hud.Flash(fast ? "COMBAT RAPIDE" : "VITESSE NORMALE", fast ? $"{InputActions.KeyOf(InputActions.CombatSpeed)} pour revenir, ou garde-la appuyée pour aller encore plus vite." : $"{InputActions.KeyOf(InputActions.CombatSpeed)} pour accélérer, ou garde-la appuyée.", 1.2);
     }
 
     private async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);

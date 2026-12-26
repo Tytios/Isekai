@@ -38,7 +38,12 @@ public sealed partial class CombatSession
 
     /// <summary>Nombre de pas que coûte l'entrée sur une case.</summary>
     public int StepsInto(Combatant combatant, HexCoord cell)
-        => Ground.KindAt(cell) == GroundKind.Web && !combatant.WalksWebs ? Rules.WebSteps : 1;
+        => Ground.KindAt(cell) switch
+        {
+            GroundKind.Web when !combatant.WalksWebs => Rules.WebSteps,
+            GroundKind.Rubble when !IsMaster(combatant) => 2,
+            _ => 1,
+        };
 
     /// <summary>Nombre de pas d'un chemin.</summary>
     public int StepsOf(Combatant combatant, IEnumerable<HexCoord> path) => path.Sum(c => StepsInto(combatant, c));

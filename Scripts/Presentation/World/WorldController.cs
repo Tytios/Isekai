@@ -236,6 +236,9 @@ public partial class WorldController : Node3D
 
         /// <summary>L'alpha réveillé dans une ruine, le temps du combat.</summary>
         public bool IsGuardian { get; set; }
+
+        /// <summary>Le maître d'un donjon : grand coup annoncé, colère à mi-vie.</summary>
+        public bool IsMaster { get; set; }
     }
 
     public override void _Ready()
@@ -644,6 +647,7 @@ public partial class WorldController : Node3D
         LoadMagic(save);
         LoadCareer(save);
         _tutorial = new Tutorial(save.Hero.Tutorial ?? TutorialStep.Done);
+        LoadFirstDays(save.Hero);
         _inventory = new Inventory(save.Hero.Items);
         _bagLayout = new BagLayout(save.Hero.Piles);
         _trophies = new TrophyRoom(save.Hero.Trophies);
@@ -728,6 +732,8 @@ public partial class WorldController : Node3D
             ChestWeapons = _chest.Weapons.ToList(),
             Trophies = _trophies.Capture(),
             Tutorial = _tutorial.Step,
+            FirstDay = _firstDays.Current?.Id,
+            FirstDeeds = _firstDays.Deeds.OrderBy(d => d).ToList(),
             Hands = _marks.Capture(),
             Magic = _magic.Capture(),
             Career = _career.Capture(),
@@ -854,6 +860,7 @@ public partial class WorldController : Node3D
         _campMenu.Closed += () =>
         {
             Log.Info(LogCategory, $"Départ du camp, deck : {string.Join(", ", _progress.Deck)}.");
+            NoticeDeeds();
             RefreshExplorationHud();
             SaveNow();
         };
@@ -1027,6 +1034,28 @@ public partial class WorldController : Node3D
         if (args.Contains("--fall"))
         {
             Callable.From(() => ChooseReturn(_heroCell)).CallDeferred();
+        }
+
+        // « --first-day=swap[:done|:talk] » : un pas des premiers jours, à faire, déjà fait ou en train d'être raconté (captures d'écran).
+        if (args.FirstOrDefault(a => a.StartsWith("--first-day=", System.StringComparison.Ordinal)) is { } dayArg)
+        {
+            string[] wanted = dayArg["--first-day=".Length..].Split(':');
+            _firstDays = new FirstDays(Days(), wanted[0], wanted.Length > 1 ? Days().Where(d => d.Id == wanted[0]).Select(d => d.Deed) : null);
+            RefreshObjective();
+            if (wanted.Contains("talk") && FirstStep is { } telling)
+            {
+                Callable.From(() =>
+                {
+                    if (telling.Person == HildaId)
+                    {
+                        TalkToInstructor();
+                    }
+                    else if (Villagers.FirstOrDefault(v => v.Data.Id == telling.Person) is { } listener)
+                    {
+                        TalkTo(listener);
+                    }
+                }).CallDeferred();
+            }
         }
 
         if (args.Contains("--camp"))
@@ -1583,6 +1612,7 @@ public partial class WorldController : Node3D
             Damp = Weather.DampsFire,
             Goal = plan.Ward is null || ward is not null ? plan.Goal : null,
             Waves = waves,
+            Master = byCombatant.Where(f => f.Value.IsMaster).Select(f => _dungeon?.Data.PlanFor(f.Key.Id)).FirstOrDefault(),
         };
         // Mémoire des monstres (§9) : un coup préparé qui touche est une leçon pour l'espèce.
         var lessons = new List<string>();
@@ -1601,6 +1631,13 @@ public partial class WorldController : Node3D
             else if (e.Card.ManaCost > 0 && allies.FirstOrDefault(a => a.Combatant == e.Source).Member is { Mana: not null } guest)
             {
                 guest.Casts++;
+            }
+        });
+        _ = session.Events.Subscribe<WeaponSwappedEvent>(e =>
+        {
+            if (e.Combatant == hero)
+            {
+                FirstTime(FirstDeed.Swap);
             }
         });
         MeetSpecies(fighters.Concat(plan.Waves.SelectMany(w => w)));
@@ -1841,7 +1878,17 @@ public partial class WorldController : Node3D
             BringHeroBack(back);
         }
 
+        if (session.Outcome == CombatOutcome.Victory)
+        {
+            FirstTime(FirstDeed.Hunt);
+            if (_dungeon is not null)
+            {
+                FirstTime(FirstDeed.Dungeon);
+            }
+        }
+
         ReturnToWorld();
+        RefreshObjective();
         SettleGuardian(session);
         SettleDen(session, byCombatant);
         SettleRoad(session, byCombatant);

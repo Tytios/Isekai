@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/magic_mend.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/HealEffectResource.cs" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/CureStatusEffectResource.cs" id="r3"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 7
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r3")
+Count = 2
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "magic_mend_b"
+Name = "Souffle clair"
+Description = "Rend {heal} PV et retire {cure} statuts de ta main. Une seule fois par combat."
+Kind = 1
+Family = "magic"
+Targeting = 1
+Cost = 5
+ManaCost = 3
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+EndsTurn = false
+ExhaustOnPlay = true
+CritBonus = 0
+AnimationName = "Ranged_Magic_Summon"
+DelayedAnimationName = ""
+Strike = 10
+Effects = [SubResource("s0"), SubResource("s1")]
+Origin = "magic_mend"
+Path = 2

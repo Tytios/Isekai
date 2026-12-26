@@ -1,8 +1,9 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/axe_whirlwind.tres" id="v0"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_cleave_b.tres" id="v1"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/axe_cleave.png" id="r0"]
 [ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="r1"]
-[ext_resource type="Resource" path="res://Data/Cards/axe_whirlwind.tres" id="r2"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r3"]
 
 [sub_resource type="Resource" id="s0"]
@@ -15,7 +16,7 @@ script = ExtResource("r3")
 Illustration = ExtResource("r0")
 Id = "axe_cleave"
 Name = "Fauchage"
-Description = "Un large arc : {dmg} dégâts à la cible et à ceux qui se tiennent à côté d'elle.\nÉvolue en Tourbillon au niveau 3."
+Description = "Un large arc : {dmg} dégâts à la cible et à ceux qui se tiennent à côté d'elle."
 Kind = 0
 Family = "axe"
 Targeting = 0
@@ -31,4 +32,4 @@ AnimationName = "Melee_2H_Attack_Slice"
 DelayedAnimationName = ""
 Strike = 4
 EvolutionLevel = 3
-Evolutions = [ExtResource("r2")]
+Evolutions = [ExtResource("v0"), ExtResource("v1")]

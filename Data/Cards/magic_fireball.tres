@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/magic_fireball_a.tres" id="v0"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_fireball_b.tres" id="v1"]
 [ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="g_GroundEffectResource"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/magic_fireball.png" id="r0"]
 [ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="r1"]
@@ -45,3 +47,5 @@ CritBonus = 0
 AnimationName = "Ranged_Magic_Spellcasting"
 DelayedAnimationName = ""
 Strike = 8
+EvolutionLevel = 3
+Evolutions = [ExtResource("v0"), ExtResource("v1")]

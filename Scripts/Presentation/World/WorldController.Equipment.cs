@@ -318,7 +318,7 @@ public partial class WorldController
         var lines = new List<ComboLine>();
         foreach (ComboResource combo in HeldBy(loadout).SelectMany(w => w.Combos).Distinct())
         {
-            List<string> absent = combo.Sequence.Where(c => !deck.Contains(c.Id)).Select(c => c.Name).Distinct().ToList();
+            List<string> absent = combo.Sequence.Where(c => !c.IsAmong(deck)).Select(c => c.Name).Distinct().ToList();
             string? missing = !combo.ToDefinition().IsUnlocked(_progress.CardLevel)
                 ? $"Se débloque avec « {combo.UnlockCard?.Name} » au niveau {System.Math.Max(1, combo.UnlockLevel)}."
                 : absent.Count > 0 ? $"Pas dans ton deck : {string.Join(", ", absent)}." : null;

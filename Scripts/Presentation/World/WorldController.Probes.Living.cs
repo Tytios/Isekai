@@ -523,12 +523,16 @@ public partial class WorldController
             return;
         }
 
-        DenRoom room = what == "dungeonend" ? _den!.Plan.Rooms[^1] : _den!.Plan.Rooms[what == "dungeonfight" ? 0 : 1];
+        DenRoom room = what is "dungeonend" or "dungeonmaster" ? _den!.Plan.Rooms[^1] : _den!.Plan.Rooms[what == "dungeonfight" ? 0 : 1];
         _heroView.SnapTo(_den.At(room.Center));
         CameraRig.SnapTo(_heroView.GlobalPosition);
         if (what == "dungeonfight")
         {
             FightRoom(_guards[0].Man, surprise: true);
+        }
+        else if (what == "dungeonmaster")
+        {
+            FightRoom(_guards.First(g => g.Man.IsMaster).Man, surprise: true);
         }
     }
 
@@ -687,7 +691,7 @@ public partial class WorldController
     /// <summary>Scènes de capture du monde vivant ; faux si ce n'en est pas une.</summary>
     private async Task<bool> ShowLiving(string scene)
     {
-        if (scene.Split(':') is [("gate" or "gatefull" or "dungeoncrew" or "dungeon" or "dungeonfight" or "dungeonend") and var what, var number])
+        if (scene.Split(':') is [("gate" or "gatefull" or "dungeoncrew" or "dungeon" or "dungeonfight" or "dungeonend" or "dungeonmaster") and var what, var number])
         {
             ShowDungeon(what, _dungeonSites[int.Parse(number, System.Globalization.CultureInfo.InvariantCulture)]);
             return true;

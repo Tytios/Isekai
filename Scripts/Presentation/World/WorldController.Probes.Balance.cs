@@ -123,7 +123,7 @@ public partial class WorldController
             {
                 GD.Print($"[Mesure] {site.Id + " " + name,-24}" + string.Join("", Enumerable.Range(site.Level - 1, 6).Select(level =>
                 {
-                    Tally tally = Fight(level, pack, 0, geared: true);
+                    Tally tally = Fight(level, pack, 0, geared: true, master: name == "maître" ? site.PlanFor(1) : null);
                     return $"  n{level} {tally.Won * 100 / BalanceFights,3}% {tally.HpLeft,3:0}PV {tally.Rounds,2:0}t";
                 })));
             }
@@ -204,6 +204,16 @@ public partial class WorldController
         private int _idle;
         private int _restless;
         private int _fled;
+        private readonly int[] _struck = new int[2];
+        private readonly int[] _missed = new int[2];
+
+        /// <summary>Coups préparés partis dans le vide, d'un côté et de l'autre.</summary>
+        public void Watch(CombatSession combat) => combat.Events.Subscribe<PreparedStrikeResolvedEvent>(e =>
+        {
+            int side = e.Source.Team == Team.Monsters ? 0 : 1;
+            _struck[side]++;
+            _missed[side] += e.Hit ? 0 : 1;
+        });
 
         /// <summary>Joue le tour comme <see cref="MonsterBrain.PlayTurn"/>, en notant ce qui s'y passe.</summary>
         public void PlayTurn(CombatSession combat, Combatant self)
@@ -246,13 +256,13 @@ public partial class WorldController
         }
 
         public string Report(IEnumerable<CardDefinition> deck)
-            => $"coup gardé {Share(_held)}  rien fait {Share(_idle)}  va-et-vient {Share(_restless)}  fuites {_fled,3}  | "
+            => $"coup gardé {Share(_held)}  rien fait {Share(_idle)}  va-et-vient {Share(_restless)}  fuites {_fled,3}  préparés dans le vide {_missed[0]}/{_struck[0]} (héros {_missed[1]}/{_struck[1]})  | "
                 + string.Join(" ", deck.Select(c => c.Id).Distinct().Select(id => $"{id}:{(100 * _played.GetValueOrDefault(id)) / System.Math.Max(1, _turns)}"));
 
         private string Share(int count) => $"{100 * count / System.Math.Max(1, _turns),3}%";
     }
 
-    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false, Habits? watch = null, int friends = 0, Kit? kit = null, WeaponResource? weapon = null)
+    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false, Habits? watch = null, int friends = 0, Kit? kit = null, WeaponResource? weapon = null, MasterPlan? master = null)
     {
         int won = 0;
         double hp = 0;
@@ -281,7 +291,8 @@ public partial class WorldController
                 Power = power, Armor = p.Data.Armor, IsHeavy = p.Data.IsHeavy, IsFireproof = p.Data.IsFireproof, WalksWebs = p.Data.WalksWebs, CritChance = p.Data.CritChance,
             }).ToList();
             HexMap arena = CombatArenaGenerator.Generate(new HexCell(HexTerrain.Grass, place == ArenaPlace.Forest ? HexFeature.Trees : HexFeature.None), new List<HexCell?>(), radius, radius, seed, spots.All.ToList(), place).Extract(HexCoord.Zero, radius);
-            var session = new CombatSession(arena, foes.Prepend(hero).Concat(spots.Allies.Select((cell, i) => new Combatant(100 + i, "Compagnon", "friend", Team.Players, level, maxHp * 3 / 4, Hero.DecisionPoints, cell, cards, random, new AiProfile()) { Armor = gear })), Rules.ToRules(), random) { Wind = (HexDirection)(seed % 6) };
+            var session = new CombatSession(arena, foes.Prepend(hero).Concat(spots.Allies.Select((cell, i) => new Combatant(100 + i, "Compagnon", "friend", Team.Players, level, maxHp * 3 / 4, Hero.DecisionPoints, cell, cards, random, new AiProfile()) { Armor = gear })), Rules.ToRules(), random) { Wind = (HexDirection)(seed % 6), Master = master, GrassBurns = master is null };
+            watch?.Watch(session);
             session.Start();
             for (int turn = 0; turn < 400 && !session.IsOver && session.Current is { } current; turn++)
             {

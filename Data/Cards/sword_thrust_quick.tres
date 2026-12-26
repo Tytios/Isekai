@@ -27,3 +27,5 @@ Effects = [SubResource("effect_1")]
 AnimationName = "Melee_1H_Attack_Stab"
 DelayedAnimationName = ""
 Illustration = ExtResource("9_art")
+Origin = "sword_thrust"
+Path = 2

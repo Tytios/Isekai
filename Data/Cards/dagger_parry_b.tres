@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/dagger_parry.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 12
+AmountPerLevel = 2
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "dagger_parry_b"
+Name = "Garde croisée"
+Description = "Les deux lames en croix.\nAbsorbe {block} dégâts."
+Kind = 1
+Family = "dagger"
+Targeting = 1
+Cost = 4
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+EndsTurn = false
+ExhaustOnPlay = false
+CritBonus = 0
+AnimationName = "Melee_Block"
+DelayedAnimationName = ""
+Strike = 0
+Effects = [SubResource("s0")]
+Origin = "dagger_parry"
+Path = 2

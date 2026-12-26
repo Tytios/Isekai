@@ -84,6 +84,11 @@ public partial class WorldController
             Add(cell, name, MapSign.Friend, goal: true);
         }
 
+        if (FirstDayPlace() is { } telling)
+        {
+            Add(telling.Cell, telling.Name, MapSign.Friend, goal: true);
+        }
+
         if (ExamPlace is { } exam)
         {
             Add(exam, "Ton épreuve", MapSign.Beast, goal: true);

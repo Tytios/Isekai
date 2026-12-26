@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/axe_split_a.tres" id="v0"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_split_b.tres" id="v1"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/axe_split.png" id="r0"]
 [ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r1"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r2"]
@@ -30,3 +32,5 @@ CritBonus = 0
 AnimationName = "Melee_1H_Attack_Jump_Chop"
 DelayedAnimationName = ""
 Strike = 4
+EvolutionLevel = 3
+Evolutions = [ExtResource("v0"), ExtResource("v1")]

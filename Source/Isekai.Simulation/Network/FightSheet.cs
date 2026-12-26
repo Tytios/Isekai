@@ -146,13 +146,14 @@ public sealed record FighterSheet(int Id, string Name, string Type, Team Team, i
 /// <param name="Damp">Il pleut ou il neige : le feu ne court pas.</param>
 /// <param name="Goal">But du combat, s'il en a un.</param>
 /// <param name="Waves">Ceux qui attendent hors du terrain, vague par vague.</param>
-public sealed record FightSheet(List<int> Cells, int Radius, ArenaPlace Place, int Seed, List<FighterSheet> Fighters, HexDirection? Wind, bool GrassBurns, bool Damp = false, FightGoal? Goal = null, List<List<FighterSheet>>? Waves = null)
+/// <param name="Master">Le maître du donjon, si c'est à lui qu'on a affaire.</param>
+public sealed record FightSheet(List<int> Cells, int Radius, ArenaPlace Place, int Seed, List<FighterSheet> Fighters, HexDirection? Wind, bool GrassBurns, bool Damp = false, FightGoal? Goal = null, List<List<FighterSheet>>? Waves = null, MasterPlan? Master = null)
 {
     private const int NumbersPerCell = 5;
 
     public static FightSheet Of(CombatSession session, HexMap display, int radius, ArenaPlace place, int seed) => new(
         display.Cells.SelectMany(c => new[] { c.Key.Q, c.Key.R, (int)c.Value.Terrain, (int)c.Value.Feature, c.Value.Height }).ToList(),
-        radius, place, seed, session.Combatants.Select(FighterSheet.Of).ToList(), session.Wind, session.GrassBurns, session.Damp, session.Goal, session.Waves.Count == 0 ? null : session.Waves.Select(w => w.Select(FighterSheet.Of).ToList()).ToList());
+        radius, place, seed, session.Combatants.Select(FighterSheet.Of).ToList(), session.Wind, session.GrassBurns, session.Damp, session.Goal, session.Waves.Count == 0 ? null : session.Waves.Select(w => w.Select(FighterSheet.Of).ToList()).ToList(), session.Master);
 
     /// <summary>Le terrain affiché, décor compris.</summary>
     public HexMap Display()
@@ -173,7 +174,7 @@ public sealed record FightSheet(List<int> Cells, int Radius, ArenaPlace Place, i
         List<List<Combatant?>> waves = (Waves ?? new()).Select(w => w.Select(f => f.Build(card, combo)).ToList()).ToList();
         return fighters.Contains(null) || fighters.Count < 2 || waves.Any(w => w.Contains(null)) ? null : new CombatSession(Display().Extract(HexCoord.Zero, Radius), fighters!, rules, new SeededRandom(Seed))
         {
-            Wind = Wind, GrassBurns = GrassBurns, Damp = Damp, Goal = Goal, Waves = waves.Select(w => (IReadOnlyList<Combatant>)w.OfType<Combatant>().ToList()).ToList(),
+            Wind = Wind, GrassBurns = GrassBurns, Damp = Damp, Goal = Goal, Master = Master, Waves = waves.Select(w => (IReadOnlyList<Combatant>)w.OfType<Combatant>().ToList()).ToList(),
         };
     }
 }

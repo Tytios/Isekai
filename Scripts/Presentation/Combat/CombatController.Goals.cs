@@ -54,6 +54,44 @@ public partial class CombatController
             return Wait(0.3);
         });
 
+        On<BlowAnnouncedEvent>(e =>
+        {
+            Log.Info(LogCategory, $"{e.Master} prépare « {e.Name} » sur {e.Cells.Count} cases.");
+            _ground?.Threaten(e.Cells);
+            _views[e.Master].ShowFloatingText(e.Name.ToUpperInvariant(), DamageColor);
+            _views[e.Master].Flash(new Godot.Color(DamageColor, 0.5f), 0.5);
+            Game.Instance.Audio.PlayUi(UiSound.Notice);
+            RefreshGoal();
+            // « --hold-blow » : le temps d'une photo.
+            return Wait(System.Array.IndexOf(Godot.OS.GetCmdlineUserArgs(), "--hold-blow") >= 0 ? 60 : 0.8);
+        });
+
+        On<BlowFellEvent>(e =>
+        {
+            _ground?.Threaten(System.Array.Empty<Isekai.Simulation.Hex.HexCoord>());
+            _rig?.AddTrauma(0.75f * Feel.ShakeScale);
+            Game.Instance.Audio.Play(Sfx.Heavy, 2f);
+            foreach (Isekai.Simulation.Hex.HexCoord cell in e.Cells)
+            {
+                _ground?.Burst(cell);
+            }
+
+            _views[e.Master].ShowFloatingText(e.Hit ? e.Name.ToUpperInvariant() : "DANS LE VIDE", e.Hit ? DamageColor : GoldColor);
+            RefreshGoal();
+            return Wait(0.45);
+        });
+
+        On<MasterEnragedEvent>(e =>
+        {
+            Log.Info(LogCategory, $"{e.Master} est en colère.");
+            UnitView view = _views[e.Master];
+            view.ShowFloatingText(e.Cry, GoldColor);
+            view.Flash(new Godot.Color(DamageColor, 0.7f), 0.8);
+            view.Puff();
+            _rig?.AddTrauma(0.5f * Feel.ShakeScale);
+            return Wait(1.3);
+        });
+
         On<SurvivedEvent>(e =>
         {
             _views[e.Combatant].ShowFloatingText("TIENT DEBOUT !", GoldColor);
@@ -74,7 +112,8 @@ public partial class CombatController
     {
         if (_session.Goal is not { } goal)
         {
-            return string.Empty;
+            // Un maître n'a pas de but à part : la ligne ne sert que tant que ses cases rougeoient.
+            return _session.Blow.Count > 0 ? $"{_session.Master!.Name} : quitte les cases rouges" : string.Empty;
         }
 
         string who = _session.ById(goal.Who)?.Name ?? string.Empty;

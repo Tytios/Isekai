@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/sword_parry.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 11
+AmountPerLevel = 2
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "sword_parry_b"
+Name = "Haute garde"
+Description = "Bien campé sur tes jambes.\nAbsorbe {block} dégâts jusqu'à ton prochain tour."
+Kind = 1
+Family = "sword"
+Targeting = 1
+Cost = 4
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+EndsTurn = false
+ExhaustOnPlay = false
+AnimationName = "Melee_Block"
+DelayedAnimationName = ""
+Effects = [SubResource("s0")]
+Origin = "sword_parry"
+Path = 2

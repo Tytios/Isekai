@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/bow_dodge.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 9
+AmountPerLevel = 1
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "bow_dodge_b"
+Name = "Repli"
+Description = "Tu ne laisses que ta poussière.\nAbsorbe {block} dégâts jusqu'à ton prochain tour."
+Kind = 1
+Family = "bow"
+Targeting = 1
+Cost = 3
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+EndsTurn = false
+ExhaustOnPlay = false
+AnimationName = "Back_Step"
+DelayedAnimationName = ""
+Effects = [SubResource("s0")]
+Origin = "bow_dodge"
+Path = 2

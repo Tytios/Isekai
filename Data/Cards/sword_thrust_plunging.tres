@@ -28,3 +28,5 @@ Effects = [SubResource("effect_1")]
 AnimationName = "Melee_1H_Attack_Jump_Chop"
 DelayedAnimationName = ""
 RequiredHighUses = 5
+Origin = "sword_thrust"
+Path = 3

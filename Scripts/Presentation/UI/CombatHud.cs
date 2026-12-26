@@ -72,7 +72,7 @@ public partial class CombatHud : CanvasLayer
     public sealed record CardGain(string Name, Texture2D? Art, int Gained, IReadOnlyList<XpSegment> Segments);
 
     /// <summary>Une carte de la main, déjà évaluée par le contrôleur.</summary>
-    public sealed record HandCard(CardInstance Card, int Cost, bool Playable, bool Selected, string Details, Texture2D? Art, float? Xp = null, string? Text = null);
+    public sealed record HandCard(CardInstance Card, int Cost, bool Playable, bool Selected, string Details, Texture2D? Art, float? Xp = null, string? Text = null, int Path = 0);
 
     /// <summary>Un ennemi dans la liste : en-tête (nom, PV), intention, et leurs images.</summary>
     public sealed record EnemyRow(Texture2D? Portrait, string Header, string Intent, Texture2D? IntentArt, Color IntentColor);
@@ -170,7 +170,7 @@ public partial class CombatHud : CanvasLayer
         _combatActions.Visible = true;
         SetControls(() => InputActions.OnPad
             ? $"{Pad(PadContext.Fight, PadOrder.PagePrevious)} ET {Pad(PadContext.Fight, PadOrder.PageNext)} : CARTES   ·   {Pad(PadContext.Fight, PadOrder.NextTarget)} : CIBLE SUIVANTE   ·   STICK GAUCHE : CASE   ·   {Pad(PadContext.Fight, PadOrder.Aim)} : JOUER OU MARCHER   ·   {Pad(PadContext.Fight, PadOrder.Undo)} : ANNULER   ·   {Pad(PadContext.Fight, PadOrder.EndTurn)} : VALIDER LE TOUR"
-            : $"CLIC OU GLISSER : CARTE VERS SA CIBLE   ·   CLIC : CASE POUR MARCHER   ·   CLIC DROIT : ANNULER LA DERNIÈRE ACTION   ·   {InputActions.MoveKeys} : CAMÉRA   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.EndTurn)} : VALIDER LE TOUR");
+            : $"CLIC OU GLISSER : CARTE VERS SA CIBLE   ·   CLIC : CASE POUR MARCHER   ·   CLIC DROIT : ANNULER LA DERNIÈRE ACTION   ·   {InputActions.MoveKeys} : CAMÉRA   ·   {K(InputActions.Deck)} : DECK   ·   GARDER {K(InputActions.CombatSpeed)} : ACCÉLÉRER   ·   {K(InputActions.EndTurn)} : VALIDER LE TOUR");
         _heroFighting = true;
         RefreshHeroLines();
     }
@@ -336,7 +336,8 @@ public partial class CombatHud : CanvasLayer
             $"{definition.Name.ToUpperInvariant()}{(definition.Level > 1 ? $" · NIV. {definition.Level}" : string.Empty)}",
             $"{entry.Cost} PD{(definition.ManaCost > 0 ? $"  ·  {definition.ManaCost} MANA" : string.Empty)}{entry.Details}{(definition.ItemId switch { null => string.Empty, "find" => "  ·  RAMASSÉE", _ => "  ·  CEINTURE" })}\n{entry.Text ?? definition.Description}",
             entry.Xp,
-            accent: definition.ItemId is not null ? Inks.Gold : definition.Kind == CardKind.Status ? Inks.Amethyst : null);
+            accent: definition.ItemId is not null ? Inks.Gold : definition.Kind == CardKind.Status ? Inks.Amethyst : null,
+            path: entry.Path);
     }
 
     /// <param name="canEndTurn">Le tour peut se valider.</param>
@@ -396,8 +397,12 @@ public partial class CombatHud : CanvasLayer
     /// <param name="xpFill">Progression dans le niveau (0 à 1) pour la jauge d'XP, ou <c>null</c> sans jauge.</param>
     /// <param name="dimmed">Carte grisée (non disponible).</param>
     /// <param name="accent">Couleur de la lueur du parchemin (sans précision : bleu d'éveil).</param>
-    internal static void DecorateCard(Button button, Texture2D? art, string title, string body, float? xpFill = null, bool dimmed = false, Color? accent = null)
+    /// <param name="path">Version choisie de la carte (0 : carte d'origine).</param>
+    internal static void DecorateCard(Button button, Texture2D? art, string title, string body, float? xpFill = null, bool dimmed = false, Color? accent = null, int path = 0)
     {
+        // Une version choisie se reconnaît d'un coup d'œil : braise, écume ou mauve, sur la lueur comme sur l'image.
+        Color? dye = path switch { 1 => new Color(1f, 0.62f, 0.30f), 2 => new Color(0.36f, 0.92f, 0.80f), 3 => new Color(0.80f, 0.62f, 1f), _ => null };
+        accent ??= dye;
         button.Text = string.Empty;
         button.AddChild(new CardSheet(button, title, accent ?? Inks.Awakening));
         var margin = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -413,10 +418,17 @@ public partial class CombatHud : CanvasLayer
 
         if (art is not null)
         {
+            ShaderMaterial paint = MenuBanner.Paint(new Vector2(CardWidth, CardArtHeight), art.GetSize(), 0.42f, 13f, 1f);
+            if (dye is { } ink)
+            {
+                paint.SetShaderParameter("dye", new Color(ink, 0.6f));
+                paint.SetShaderParameter("mirrored", path == 2);
+            }
+
             box.AddChild(new TextureRect
             {
                 Texture = art,
-                Material = MenuBanner.Paint(new Vector2(CardWidth, CardArtHeight), art.GetSize(), 0.42f, 13f, 1f),
+                Material = paint,
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.Scale,
                 CustomMinimumSize = new Vector2(0, CardArtHeight),
@@ -585,7 +597,7 @@ public partial class CombatHud : CanvasLayer
         box.AddThemeConstantOverride("separation", 12);
 
         _endTurnButton = new Button { Text = "FIN DU TOUR", FocusMode = Control.FocusModeEnum.None };
-        _fleeButton = new Button { Text = "FUIR", FocusMode = Control.FocusModeEnum.None, TooltipText = "Possible depuis une case de sortie (bord rouge). Coûte le tour ; échoue si tu es touché." };
+        _fleeButton = new Button { Text = "FUIR", FocusMode = Control.FocusModeEnum.None, TooltipText = "Possible depuis une case de sortie (bord clair). Coûte le tour ; échoue si tu es touché." };
         _endTurnButton.Pressed += () =>
         {
             PlaySound(UiSound.Click);

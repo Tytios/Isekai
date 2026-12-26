@@ -48,6 +48,22 @@ public class ComboTests
         Assert.Single(triggered);
     }
 
+    /// <summary>Une carte qui a pris une de ses deux voies reste le même geste pour les enchaînements.</summary>
+    [Fact]
+    public void ChosenVersion_StillCountsInTheCombo()
+    {
+        var wide = new CardDefinition { Id = "strike_a", Origin = "strike", Name = "Taille large", Cost = 4, Effects = new ICardEffect[] { new DamageEffect(4) } };
+        Combatant hero = TestCards.Hero(HexCoord.Zero, wide, Backhand, TestCards.Parry);
+        hero.Combos = new[] { FinalCut };
+        Combatant monster = TestCards.Monster(new HexCoord(1, 0));
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, monster);
+
+        Play(combat, hero, wide, monster);
+        Play(combat, hero, Backhand, monster);
+
+        Assert.Equal(FinalCut, hero.PendingCombo?.Combo);
+    }
+
     [Fact]
     public void WrongOrder_DoesNotTrigger()
     {

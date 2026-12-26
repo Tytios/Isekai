@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/bow_volley.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 6
+AmountPerLevel = 1
+Shape = 1
+Radius = 1
+IgnoresBlock = false
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "bow_volley_a"
+Name = "Averse"
+Description = "Le ciel se couvre de traits.\n{dmg} dégâts à la cible et à tous les ennemis autour d'elle, portée 3 à 6."
+Kind = 0
+Family = "bow"
+Targeting = 0
+Cost = 7
+MinRange = 3
+MaxRange = 6
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+AnimationName = "Ranged_Bow_Release_Up"
+DelayedAnimationName = ""
+Effects = [SubResource("s0")]
+Origin = "bow_volley"
+Path = 1

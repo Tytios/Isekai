@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/dagger_stab.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 4
+AmountPerLevel = 1
+IgnoresBlock = false
+Hits = 1
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "dagger_stab_a"
+Name = "Piqûre fine"
+Description = "Juste là où il faut.\n{dmg} dégâts au contact. Plus de chances de coup critique."
+Kind = 0
+Family = "dagger"
+Targeting = 0
+Cost = 2
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+CritBonus = 20
+AnimationName = "Melee_1H_Attack_Stab"
+DelayedAnimationName = ""
+Strike = 3
+Effects = [SubResource("s0")]
+Origin = "dagger_stab"
+Path = 1

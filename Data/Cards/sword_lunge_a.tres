@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/sword_lunge.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 6
+AmountPerLevel = 1
+IgnoresBlock = false
+Hits = 1
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "sword_lunge_a"
+Name = "Longue fente"
+Description = "Un pas de plus, le bras de plus.\n{dmg} dégâts à 2 ou 3 cases."
+Kind = 0
+Family = "sword"
+Targeting = 0
+Cost = 5
+MinRange = 2
+MaxRange = 3
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+AnimationName = "Melee_1H_Attack_Stab"
+DelayedAnimationName = ""
+Effects = [SubResource("s0")]
+Origin = "sword_lunge"
+Path = 1

@@ -196,6 +196,17 @@ public partial class WorldController
             return;
         }
 
+        if (scene == "versions")
+        {
+            // Une carte mûre et ses deux voies, au feu de camp ; et une autre déjà choisie.
+            _progress.Apply(new Simulation.Progression.CombatRewards(0, new Dictionary<string, Simulation.Progression.CardReward> { ["sword_straight_strike"] = new(9999, 1, 0), ["sword_backhand"] = new(9999, 1, 0), ["sword_lunge"] = new(9999, 1, 0) }));
+            _progress.TryEvolve("sword_backhand", "sword_backhand_a", 3);
+            _progress.TryEvolve("sword_lunge", "sword_lunge_b", 3);
+            OpenCamp();
+            _campMenu.ShowEvolutions(_cardsById["sword_straight_strike"]);
+            return;
+        }
+
         if (scene == "repair")
         {
             // Avec « --worn=0.8 » : le fondeur regarde ce qu'on lui apporte.

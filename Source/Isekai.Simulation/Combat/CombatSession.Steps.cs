@@ -119,6 +119,7 @@ public sealed partial class CombatSession
         Mix(_currentIndex);
         Mix((int)Outcome);
         Mix((int)GoalState + (RitualStep * 8) + (_nextWave * 64));
+        Mix((MasterEnraged ? 1 : 0) + (_masterTurns * 2) + (Blow.Count * 64));
         foreach (Combatant c in _combatants)
         {
             Mix(c.Id);

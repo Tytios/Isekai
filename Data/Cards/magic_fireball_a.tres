@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/magic_fireball.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="r3"]
+[ext_resource type="Resource" path="res://Data/Cards/status_burn.tres" id="r4"]
+[ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="r5"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 6
+AmountPerLevel = 2
+Shape = 1
+Radius = 1
+IgnoresBlock = false
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r3")
+StatusCard = ExtResource("r4")
+Destination = 0
+Count = 1
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r5")
+Kind = 1
+Radius = 1
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "magic_fireball_a"
+Name = "Brasier"
+Description = "{dmg} dégâts à la cible et à tous les ennemis autour d'elle. La cible prend feu, et l'herbe tout autour."
+Kind = 0
+Family = "magic"
+Targeting = 0
+Cost = 6
+ManaCost = 4
+MinRange = 2
+MaxRange = 4
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+CritBonus = 0
+AnimationName = "Ranged_Magic_Spellcasting"
+DelayedAnimationName = ""
+Strike = 8
+Effects = [SubResource("s0"), SubResource("s1"), SubResource("s2")]
+Origin = "magic_fireball"
+Path = 1

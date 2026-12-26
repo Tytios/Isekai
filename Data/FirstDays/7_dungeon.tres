@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FirstDayResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FirstDayResource.cs" id="s"]
+[ext_resource type="Resource" path="res://Data/Items/travel_ration.tres" id="i0"]
+
+[resource]
+script = ExtResource("s")
+Id = "dungeon"
+Deed = 6
+Goal = "Gagne un combat dans les Caves du Vieux-Moulin"
+Person = "garin"
+Errand = "Va rassurer ton père, à la porte du village (le soir, il est à la maison)"
+Speech = "Ta mère n'a pas dormi. Moi non plus, mais j'étais de garde, j'ai une excuse. … Les caves du moulin. À ton âge, je n'avais pas dépassé la porte. Je n'ai plus rien à t'apprendre qui tienne dans une phrase. Prends ça. Et reviens manger, de temps en temps. C'est ta mère qui le dit."
+Coins = 80
+Items = [ExtResource("i0")]

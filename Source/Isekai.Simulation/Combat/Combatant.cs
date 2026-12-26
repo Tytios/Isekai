@@ -83,6 +83,7 @@ public sealed class Combatant
         TookHeart = source.TookHeart;
         StatusWards = source.StatusWards;
         LastChances = source.LastChances;
+        Whiffs = source.Whiffs;
     }
 
     /// <summary>Copie indépendante de l'état (sans le coup préparé).</summary>
@@ -179,6 +180,9 @@ public sealed class Combatant
 
     /// <summary>Coup préparé qui partira au début de son prochain tour.</summary>
     public PreparedStrike? Prepared { get; internal set; }
+
+    /// <summary>Coups préparés d'affilée partis dans le vide : l'IA finit par en tirer la leçon.</summary>
+    public int Whiffs { get; internal set; }
 
     /// <summary>Réaction du joueur à l'attaque qui arrive (§7.11), consommée par le premier coup ennemi.</summary>
     public DefenseOutcome PendingDefense { get; internal set; }

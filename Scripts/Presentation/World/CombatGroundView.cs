@@ -14,11 +14,14 @@ public partial class CombatGroundView : Node3D
     private static readonly Color Ash = new(0.09f, 0.075f, 0.07f);
     private static readonly Color Ember = new(1f, 0.36f, 0.08f);
     private static readonly Color Frost = new(0.42f, 0.74f, 1f);
+    private static readonly Color Danger = new(1f, 0.16f, 0.10f);
+    private static readonly Color Stone = new(0.42f, 0.40f, 0.40f);
     private static readonly Color Silk = new(0.93f, 0.95f, 1f, 0.85f);
 
     private readonly HexGridView _grid;
     private readonly Dictionary<HexCoord, Node3D> _patches = new();
     private readonly HashSet<HexCoord> _burnt = new();
+    private readonly List<Node3D> _threats = new();
     private readonly float _radius;
 
     public CombatGroundView(HexGridView grid)
@@ -52,6 +55,7 @@ public partial class CombatGroundView : Node3D
         {
             GroundKind.Fire => Fire(),
             GroundKind.Ice => Ice(cell),
+            GroundKind.Rubble => Rubble(cell),
             _ => Web(),
         };
         Place(cell, patch);
@@ -59,6 +63,51 @@ public partial class CombatGroundView : Node3D
         // La case se transforme sous les yeux : elle grandit depuis son centre.
         patch.Scale = new Vector3(0.2f, 1f, 0.2f);
         patch.CreateTween().TweenProperty(patch, "scale", Vector3.One, 0.28).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+    }
+
+    /// <summary>De la poussière et des éclats là où le coup vient de tomber.</summary>
+    public void Burst(HexCoord cell)
+    {
+        var dust = new CpuParticles3D
+        {
+            Emitting = true, OneShot = true, Explosiveness = 0.95f, Amount = 14, Lifetime = 0.7, Direction = Vector3.Up, Spread = 55f,
+            InitialVelocityMin = 1.4f, InitialVelocityMax = 3.4f, Gravity = Vector3.Down * 7f, ScaleAmountMin = 0.5f, ScaleAmountMax = 1.3f,
+            EmissionShape = CpuParticles3D.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(_radius * 0.6f, 0.02f, _radius * 0.6f),
+            Mesh = new BoxMesh { Size = Vector3.One * 0.09f, Material = Matte(Stone.Lightened(0.2f), 1f) },
+        };
+        Place(cell, dust);
+        dust.Finished += dust.QueueFree;
+    }
+
+    /// <summary>Les cases d'un grand coup annoncé : elles rougeoient jusqu'à ce qu'il tombe (liste vide : plus rien).</summary>
+    public void Threaten(IEnumerable<HexCoord> cells)
+    {
+        foreach (Node3D plate in _threats)
+        {
+            Fade(plate);
+        }
+
+        _threats.Clear();
+        foreach (HexCoord cell in cells)
+        {
+            var node = new Node3D();
+            StandardMaterial3D glow = Matte(Danger, 0.18f);
+            glow.EmissionEnabled = true;
+            glow.Emission = Danger;
+            glow.EmissionEnergyMultiplier = 0.9f;
+            node.AddChild(new MeshInstance3D
+            {
+                Mesh = new CylinderMesh { TopRadius = _radius * 0.95f, BottomRadius = _radius * 0.95f, Height = 0.02f, RadialSegments = 6, Rings = 1, Material = glow },
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+            Place(cell, node);
+            node.Position += Vector3.Up * 0.03f;
+            // Un souffle lent : on le remarque sans qu'il clignote.
+            Tween pulse = node.CreateTween().SetLoops();
+            pulse.TweenProperty(glow, "albedo_color:a", 0.62f, 0.7).SetTrans(Tween.TransitionType.Sine);
+            pulse.TweenProperty(glow, "albedo_color:a", 0.24f, 0.7).SetTrans(Tween.TransitionType.Sine);
+            _threats.Add(node);
+        }
     }
 
     private void Place(HexCoord cell, Node3D node)
@@ -115,6 +164,26 @@ public partial class CombatGroundView : Node3D
                 Position = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * _radius * 0.7f + (Vector3.Up * height * 0.45f),
                 RotationDegrees = new Vector3(14f * (i % 2 == 0 ? 1 : -1), i * 40f, 10f),
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+        }
+
+        return node;
+    }
+
+    /// <summary>Gravats : une poignée de pierres taillées, jamais deux fois le même tas.</summary>
+    private Node3D Rubble(HexCoord cell)
+    {
+        var node = new Node3D();
+        int seed = Mathf.Abs((cell.Q * 31) + (cell.R * 17));
+        for (int i = 0; i < 7; i++)
+        {
+            float angle = (i * 2.4f) + seed;
+            float size = 0.13f + (((seed + (i * 5)) % 7) * 0.028f);
+            node.AddChild(new MeshInstance3D
+            {
+                Mesh = new SphereMesh { Radius = size, Height = size * 1.5f, RadialSegments = 5, Rings = 2, Material = Matte(Stone.Lightened((i % 3) * 0.08f), 1f) },
+                Position = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * _radius * (0.18f + (i * 0.095f)) + (Vector3.Up * size * 0.35f),
+                RotationDegrees = new Vector3(i * 37f, i * 71f, seed % 90),
             });
         }
 

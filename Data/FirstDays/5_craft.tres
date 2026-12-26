@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FirstDayResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FirstDayResource.cs" id="s"]
+[ext_resource type="Resource" path="res://Data/Items/camp_kit.tres" id="i0"]
+
+[resource]
+script = ExtResource("s")
+Id = "craft"
+Deed = 4
+Goal = "Fabrique ou cuisine quelque chose ({trades})"
+Person = "marthe"
+Errand = "Fais-le savoir à Marthe, à l'auberge"
+Speech = "C'est toi qui as fait ça ? Donne. … Eh bien, je n'ai pas dit que c'était bon, j'ai dit que je finissais. Continue, il y a toujours quelqu'un pour acheter. Et tes gestes au combat, c'est pareil : à force de refaire le même, il devient le tien. Au feu de camp, regarde tes cartes. Celles que tu uses le plus finissent par te demander ce que tu veux en faire."
+Coins = 25
+Items = [ExtResource("i0")]

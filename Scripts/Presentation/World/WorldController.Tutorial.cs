@@ -141,10 +141,14 @@ public partial class WorldController
             _instructor.SetLabel(InstructorName, VillageLabelColor);
             _instructor.FaceNow(start);
             _obstacles.Add((new Vector2(_instructor.GlobalPosition.X, _instructor.GlobalPosition.Z), 0.6f));
-            _instructorMark = new Label3D { Text = "!", FontSize = 110, OutlineSize = 22, PixelSize = 0.008f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true, Modulate = GainColor, Position = new Vector3(0f, 3f, 0f) };
+            _instructorMark = NoticeMark();
             _instructor.AddChild(_instructorMark);
         }
     }
+
+    /// <summary>« ! » au-dessus de quelqu'un qui attend le héros.</summary>
+    private static Label3D NoticeMark()
+        => new() { Text = "!", FontSize = 110, OutlineSize = 22, PixelSize = 0.008f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true, Modulate = GainColor, Position = new Vector3(0f, 3f, 0f) };
 
     /// <summary>Pose sur le râtelier le modèle de chaque arme à essayer, debout et à intervalles réguliers.</summary>
     private void ArrangeRack()
@@ -229,7 +233,7 @@ public partial class WorldController
             TutorialStep.Graduate => $"{InstructorName} a quelque chose pour toi",
             _ when InGuild && _guild.ActiveQuests.Any(q => _guild.IsUnsigned(q.Id)) => $"Fais valider ton papier au comptoir, à droite du tableau ({InputActions.KeyOf(InputActions.Interact)})",
             _ when InGuild && _guild.RankPoints == 0 && !_guild.ActiveQuests.Any() => $"Va au tableau, au fond de la salle, et arrache ta première quête ({InputActions.KeyOf(InputActions.Interact)})",
-            _ => string.Empty,
+            _ => FirstDayText(),
         };
         if (_tutorial.Step == TutorialStep.Gather && _gathered.Remove(HexCoord.Zero))
         {
@@ -241,8 +245,10 @@ public partial class WorldController
         _objective.Visible = text.Length > 0 && Hall?.Board.IsOpen != true && _counterView?.Current != true;
         if (_instructorMark is not null)
         {
-            _instructorMark.Visible = _tutorial.Step is TutorialStep.Meet or TutorialStep.Report or TutorialStep.Graduate;
+            _instructorMark.Visible = _tutorial.Step is TutorialStep.Meet or TutorialStep.Report or TutorialStep.Graduate || (FirstStep?.Person == HildaId && _firstDays.IsReady);
         }
+
+        RefreshFirstDayMark();
     }
 
     /// <summary>Le sac se ferme : la leçon d'équipement est-elle acquise ?</summary>
@@ -314,10 +320,11 @@ public partial class WorldController
                 text = $"« Rends-moi ce bout de bois. Celle-ci est en acier : ébréchée, mal équilibrée, mais elle est à toi. Viens, je te mène au hall de la guilde : c'est là qu'on trouve du travail. Dehors, une bête cernée de rouge est à ta portée : {InputActions.KeyOf(InputActions.Interact)} pour l'attaquer, et de dos tu frapperas en premier. Et si tu tombes, quelqu'un te ramassera. En général. »";
                 TutorialDid(TutorialAction.Talked);
                 _headToGuild = true;
+                BeginFirstDays();
                 Hud.Flash("FORMATION TERMINÉE", "Tu es un aventurier de rang F.", 2.6);
                 break;
             default:
-                text = "« De retour ? Les mannequins sont toujours là. Et j'ai mieux, maintenant : un parchemin qui rejoue ce que tu as croisé dehors. »";
+                text = FirstDayTalk(HildaId) ?? "« De retour ? Les mannequins sont toujours là. Et j'ai mieux, maintenant : un parchemin qui rejoue ce que tu as croisé dehors. »";
                 break;
         }
 
@@ -334,11 +341,14 @@ public partial class WorldController
                     return "« Comme tu voudras. Voilà ton équipement. Je te dépose au hall de la guilde ; ne me fais pas honte. »";
                 }, true, "Tu reçois tout de suite l'épée et la tenue de départ."));
             }
-
             else if (!IsGuest)
             {
                 choices.Add(new MenuChoice("LE TERRAIN D'ESSAI", () => Turn(() => OpenPractice()), true, "Choisir une arme et un adversaire déjà croisé, sans rien risquer."));
                 choices.Add(new MenuChoice("MONTRE-MOI COMMENT CHANGER D'ARME EN PLEIN COMBAT", () => Turn(BeginSwapLesson), _loadout.MainHand is not null, "Contre un mannequin, avec une arme prêtée."));
+                if (FirstStep is not null)
+                {
+                    choices.Add(GoAlone());
+                }
             }
 
             return choices;

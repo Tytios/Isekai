@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/staff_strike.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="r3"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 5
+AmountPerLevel = 1
+IgnoresBlock = false
+Hits = 1
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r3")
+Distance = 2
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "staff_strike_a"
+Name = "Coup de pointe"
+Description = "Le bout ferré dans le ventre.\n{dmg} dégâts au contact. Repousse de {push} cases."
+Kind = 0
+Family = "staff"
+Targeting = 0
+Cost = 3
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+CritBonus = 0
+AnimationName = "Melee_2H_Attack_Slice"
+DelayedAnimationName = ""
+Strike = 5
+Effects = [SubResource("s0"), SubResource("s1")]
+Origin = "staff_strike"
+Path = 1

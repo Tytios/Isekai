@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/dagger_dodge_a.tres" id="v0"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_dodge_b.tres" id="v1"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/dagger_dodge.png" id="r0"]
 [ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="r1"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r2"]
@@ -28,3 +30,5 @@ CritBonus = 0
 AnimationName = "Dodge_Roll"
 DelayedAnimationName = ""
 Strike = 0
+EvolutionLevel = 3
+Evolutions = [ExtResource("v0"), ExtResource("v1")]

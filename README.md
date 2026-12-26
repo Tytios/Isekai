@@ -67,6 +67,8 @@ Ou à la main :
 | `--goal=Waves` / `--with=goblin_archer` | Développement (avec `--near=… --fight`) : impose un but au combat (`Waves`, `Thief`, `Hold`, `Protect`, `Ritual`), ajoute des ennemis |
 | `--show=practice` / `waves` / `swap` | Développement : le terrain d'essai de Hilda, la série de vagues, la leçon des deux armes |
 | `--show=fugitive` / `--show=stage --bag` | Développement : un bandit revenu avec une arme volée ; une arme de fortune prête à être améliorée |
+| `--show=versions` / `--show=dungeonmaster:0` | Développement : le choix entre deux versions d'une carte ; le combat contre le maître d'un donjon (0 à 3), arrêté sur son grand coup avec `--hold-blow` |
+| `--first-day=swap` (`:done`, `:talk`) | Développement : un pas des premiers jours, à faire, déjà fait ou en train d'être raconté |
 | `--near=alpha_wolf` | Développement : place le héros à 3 cases du repaire de ce monstre |
 | `--fight` | Développement (avec `--near`) : engage aussitôt le combat contre ce monstre |
 | `--escort` | Développement : un groupe d'aventuriers escorte le héros |
@@ -168,7 +170,7 @@ Isekai/
 │                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; combats.py : gestes de combat ; quatre_pattes.py : quadrupèdes ; illustrer_creature.py : portrait et carte d'une créature ; portrait_personnage.py : portrait d'un personnage ;
 │                            generer_mains.py et generer_gestes.py : bras, marteau, enclume, bandage ;
 │                            generer_capitale.py et batir_capitale.py : modèles, puis scène de la capitale) ;
-│                            generer_theme.py (thème de l'interface) ; generer_competences.py (arbre de compétences et ses icônes)
+│                            generer_theme.py (thème de l'interface) ; generer_competences.py (arbre de compétences et ses icônes) ; generer_versions.py (deux versions par carte)
 ├─ Docs/                    Documents de conception (game design, règles techniques, production)
 └─ CREDITS.md               Registre des ressources tierces et de leurs licences
 ```

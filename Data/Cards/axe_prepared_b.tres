@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/axe_prepared.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/PrepareStrikeEffectResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 23
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "axe_prepared_b"
+Name = "Dernier mot"
+Description = "Au début de ton prochain tour, abats la hache pour {dmg} dégâts si la cible est encore au contact."
+Kind = 0
+Family = "axe"
+Targeting = 0
+Cost = 8
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+CritBonus = 0
+AnimationName = "Melee_2H_Idle"
+DelayedAnimationName = "Melee_2H_Attack_Chop"
+Strike = 4
+Effects = [SubResource("s0")]
+Origin = "axe_prepared"
+Path = 2

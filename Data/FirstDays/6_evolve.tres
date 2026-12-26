@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FirstDayResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FirstDayResource.cs" id="s"]
+[ext_resource type="Resource" path="res://Data/Items/healing_potion.tres" id="i0"]
+[ext_resource type="Resource" path="res://Data/Items/bandage.tres" id="i1"]
+
+[resource]
+script = ExtResource("s")
+Id = "evolve"
+Deed = 5
+Goal = "Amène une carte au niveau 3, puis choisis sa voie au feu de camp"
+Person = "hilda"
+Errand = "Va montrer ton nouveau geste à Hilda"
+Speech = "Refais-le. … Ce n'est pas moi qui t'ai appris ça. Bien. Alors écoute. Sous le vieux moulin, il y a des caves, et dans les caves, un gros qui se croit chez lui. Ceux-là ne se battent pas comme les autres : quand le sol rougeoie, tu bouges. S'il frappe dans le vide, il souffle, et c'est ton tour. Et quand il se fâche, regarde où tu mets les pieds. N'y va pas à jeun."
+Coins = 0
+Items = [ExtResource("i0"), ExtResource("i1")]

@@ -566,6 +566,7 @@ public partial class WorldController : IBagHost, ICraftHost
         AnnounceXp(data.Profession, _crafts.Xp(data.Profession) - xp);
         AnnounceTrade(data.Profession, _crafts.Level(data.Profession) > before);
         Log.Info(LogCategory, $"Fabriqué : {data.ResultId} x{data.Count}.");
+        FirstTime(FirstDeed.Craft);
         TutorialDid(TutorialAction.Crafted);
         return $"Fabriqué : {name}.";
     }

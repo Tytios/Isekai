@@ -122,6 +122,11 @@ public static class MonsterBrain
             return new MonsterIntent(MonsterIntentKind.Prepared, strike.Card, strike.Target);
         }
 
+        if (combat.IsMaster(self) && combat.Blow.Count > 0)
+        {
+            return new MonsterIntent(MonsterIntentKind.GreatBlow);
+        }
+
         if (combat.IsChanting(self))
         {
             return new MonsterIntent(MonsterIntentKind.Chant);
@@ -282,6 +287,7 @@ public static class MonsterBrain
     private const int ContactWeight = 15;
     private const int FlankWeight = 10;
     private const int CutOffWeight = 5;
+    private const int WallWeight = 6;
     private const int RestlessWeight = 30;
     private const int WoundedPreyWeight = 10;
 
@@ -489,6 +495,13 @@ public static class MonsterBrain
         }
 
         value += ContactWeight;
+        // Dos au mur : du côté où la proie n'a plus de case derrière elle, elle ne reculera pas.
+        if (self.Ai is { Instinct: true } or { PackTactics: true } && self.Position.DistanceTo(target.Position) > 1)
+        {
+            HexCoord behind = target.Position * 2 - cell;
+            value += !combat.Arena.IsWalkable(behind) || combat.IsOccupied(behind, self) ? WallWeight : 0;
+        }
+
         if (inPack && self.Position.DistanceTo(target.Position) > 1)
         {
             // Seulement à l'arrivée au contact : les loups ne dansent pas autour de leur proie.
@@ -568,7 +581,7 @@ public static class MonsterBrain
     /// un slime affamé ne recule jamais.
     /// </summary>
     private static bool WantsToFlee(CombatSession combat, Combatant self)
-        => combat.IsMakingOff(self) || (self.Ai is { FleeHealthRatio: > 0f } profile
+        => combat.IsMakingOff(self) || (!combat.IsMaster(self) && self.Ai is { FleeHealthRatio: > 0f } profile
             && (self.Hp <= self.MaxHp * profile.FleeHealthRatio || combat.MoraleBroken(self)));
 
     private static CombatDecision? DecideFlight(CombatSession combat, Combatant self, Dictionary<HexCoord, int> reachable)
@@ -625,12 +638,13 @@ public static class MonsterBrain
     /// </remarks>
     private static int DangerAt(CombatSession combat, Combatant self, HexCoord cell)
     {
+        // Les cases rouges, tout le monde les voit.
+        int danger = combat.BlowDamage(self, cell) * CardWeight;
         if (!FearsPreparedStrikes(combat, self))
         {
-            return 0;
+            return danger;
         }
 
-        int danger = 0;
         foreach (Combatant enemy in combat.EnemiesOf(self))
         {
             if (enemy.Prepared is not { } strike || strike.Target != self)

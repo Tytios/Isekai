@@ -27,6 +27,9 @@ public enum MonsterIntentKind
     /// <summary>Il officie : son rituel avance si rien ne le blesse.</summary>
     Chant,
 
+    /// <summary>Un grand coup annoncé au sol tombera au début de son tour.</summary>
+    GreatBlow,
+
     /// <summary>Aucune carte utile : il se rapprochera.</summary>
     Approach,
 }

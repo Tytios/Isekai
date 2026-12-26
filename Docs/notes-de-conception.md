@@ -100,7 +100,12 @@ Des lieux fixes du monde, chacun à sa distance du départ, avec ses murs, ses o
 - **Un contrat unique par histoire** : quelqu'un attend l'objet au fond du coffre (l'ardoise, les trois casques, le registre, la lame).
   Personne d'autre ne le prend, et il ne revient jamais (`Once`).
 - **La carte du maître** : Coup de panse, Toile de la Doyenne, Toujours pas de relève, Marteau et tenaille. Nulle part ailleurs.
-- Équilibre mesuré par `--balance=dungeon`. Règles dans `Depths`.
+- **Le maître a son grand coup (26/12/2026, validé par l'auteur, réalisé)** : dès le deuxième tour, des cases rougissent, avec le nom
+  du coup. Il tombe au tour suivant du maître, sur qui s'y trouve encore. Dans le vide, le maître perd son souffle : la moitié de ses
+  PD au tour d'après. C'est le moment de frapper.
+- **À la moitié de ses PV, il se fâche** : le sol change (gravats, toiles, feu), le coup prend une autre forme et revient plus souvent.
+  Poids de Grand-Panse, soie de la Doyenne, ligne du Capitaine, enclume de Tenaille-et-Marteau. Un maître ne fuit jamais.
+- Équilibre mesuré par `--balance=dungeon`. Règles dans `Depths` et `CombatSession.Masters`.
 - **À deux (partie en ligne, 25/12/2026)** : l'ami peut rejoindre le héros en bas, dans un donjon comme dans un repaire.
   - Il marche librement et voit les mêmes salles, les mêmes gardes et leur vigilance. Chacun peut se faire repérer, chacun peut frapper dans le dos.
   - Un combat engage toujours les deux, où que soit l'autre. L'ami y joue lui-même son héros (§12).
@@ -226,6 +231,8 @@ Ce sont les attaques, sorts et techniques utilisables en combat.
 - Seules les cartes emportées progressent : choisir ses 3 premières cartes, c'est déjà choisir sa spécialisation.
 - Montée de niveau : la carte s'améliore (dégâts, coût en PD, portée, effet secondaire).
 - Évolution à embranchements : au bout d'un certain niveau, la carte évolue, et le joueur choisit entre plusieurs branches. Exemple : Estoc → Estoc perforant ou Estoc rapide.
+- **Deux versions par carte (26/12/2026, validé par l'auteur, réalisé)** : 36 cartes ont chacune deux voies au niveau 3, l'une tournée vers la force,
+  l'autre vers la ruse. La couleur de la carte dit la voie choisie, et les enchaînements marchent toujours. Tableau : `Tools/generer_versions.py`.
 - Le choix de branche se fait en lieu sûr : la carte est « prête à évoluer » en exploration, et on choisit sa voie au retour.
 - Certaines branches ne se débloquent que selon la façon dont la carte a été utilisée (ex. Estoc utilisé souvent depuis une hauteur → Estoc plongeant).
 - À décider : l'évolution remplace-t-elle la carte d'origine, ou celle-ci reste-t-elle disponible ? (Prototype : elle la remplace et repart du niveau 1. À confirmer.)
@@ -396,6 +403,9 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
 - **Aucun hasard, tout se lit d'avance** : silhouette orange là où finira l'ennemi repoussé, cases orange que le feu va gagner, PV exacts dans la file.
 - Sous terre, ni vent ni herbe : seuls le bois et les toiles brûlent.
 
+**Accélérer (26/12/2026, validé par l'auteur, réalisé)** : garder V appuyée fait défiler les actions des autres, jamais les siennes ni les parades. Un appui bref
+règle toujours la vitesse générale. Passer un combat trop facile a été refusé par l'auteur.
+
 ### 7.15 Confort de lecture (26/12/2026, validé par l'auteur, réalisé)
 
 - Page « Confort de lecture » des options : taille des textes de 100 à 130 %, couleurs corrigées pour trois formes de
@@ -466,7 +476,7 @@ But : ne pas s'ennuyer au début avec trois cartes, et pouvoir changer de façon
 ### 8.2 Fuite (décidé)
 
 - On ne peut fuir que depuis une case de sortie :
-  - les cases du bord de la map de combat, signalées en rouge pâle ;
+  - les cases du bord de la map de combat, signalées par un bord clair (le rouge est réservé au danger, §5.2) ;
   - ou des sorties particulières du terrain (entrée de grotte, pont, passage).
 - Fuir est une action qui coûte le tour (action Fuite).
 - Validation : la fuite réussit si le joueur n'est pas touché pendant le tour ennemi suivant. S'il est touché, la fuite échoue et le combat continue.
@@ -530,6 +540,8 @@ Objectif : des monstres qui ne sont pas de simples sacs à PV qui foncent en lig
   - **Pas de danse** : un second déplacement dans le même tour doit vraiment rapporter. Le yéti cogne, recule, lance son rocher, et reste là.
   - **Hauteur** : ils savent qu'ils frappent plus fort depuis une butte et vont s'y placer.
   - **Proie blessée** : les rusés (instinct, meute, tireurs) visent le plus mal en point ; les brutes cognent sans choisir. Une meute se place entre une proie affaiblie et la sortie.
+  - **Coups préparés (26/12/2026)** : on n'en lance presque plus dans le vide. On les garde pour une proie coincée, on s'en méfie après un
+    raté, et l'on se place pour acculer l'autre contre un obstacle. Mesuré : de 43 % à 28 % de coups dans le vide.
   - Effet mesuré : débuts de partie inchangés, donjons un peu plus durs, yéti et tisseuses en bande nettement plus dangereux.
 
 ### 9.0 Bestiaire (refait le 24/12/2026, demandé par l'auteur)
@@ -673,6 +685,23 @@ Grandes lignes posées, détails à venir.
 ### 10.2 Centre de formation (23/12/2026, demandé par l'auteur)
 
 Une nouvelle partie commence devant la halle de formation. Hilda, maîtresse d'armes, enseigne en huit étapes : parler, combattre un mannequin avec une épée de bois, entendre qu'aucune voie n'est imposée, essayer une arme du râtelier (bâton, hache, dague ou arc, prêtée le temps d'un combat avec toutes ses cartes), cueillir une herbe, en fabriquer un cataplasme (Hilda complète les ingrédients), porter la ceinture et y accrocher un bandage, recevoir une vraie épée. On peut passer la formation. Le râtelier reste ouvert après la formation : on peut y essayer une arme avant de l'acheter. Le combat d'entraînement ne fatigue pas et ne rapporte rien.
+
+**Les premiers jours (26/12/2026, validé par l'auteur, réalisé).** Après la formation, sept pas, un seul à la fois : on fait la chose, on va la raconter,
+la personne donne un petit quelque chose et présente la nouveauté suivante. Une ligne sous le cadre du héros, un « ! » au-dessus de la
+personne, un repère sur la boussole ; aucune bannière.
+
+| Pas | On le raconte à | Ce qu'on y gagne | Ce qui est présenté |
+|---|---|---|---|
+| Première bête | Hilda | un arc de fortune | changer d'arme en combat |
+| Changer d'arme | Garin | trousse et pierre à aiguiser | usure, puis la guilde |
+| Premier contrat rendu | Elwen | potion, pièces | combats à but, compétences |
+| Première compétence | Ysane | un repas, deux plantes | métiers |
+| Première fabrication | Marthe | kit de camp, pièces | versions des cartes |
+| Première carte transformée | Hilda | potion et bandage | grand coup des maîtres |
+| Un combat gagné en donjon | Garin | pièces, ration | le reste du monde |
+
+Ce qui a été fait en avance compte. On peut dire à Hilda qu'on connaît le chemin : plus aucun rappel. Ni ceux qui passent la formation, ni les
+anciennes parties ne les voient. Fiches dans `Data/FirstDays/`, règles dans `FirstDays`. Textes provisoires.
 
 ### 10.3 La mort (23/12/2026, demandé par l'auteur)
 

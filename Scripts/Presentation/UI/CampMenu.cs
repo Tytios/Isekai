@@ -267,7 +267,7 @@ public partial class CampMenu : CanvasLayer
             button.TooltipText = why;
         }
 
-        CombatHud.DecorateCard(button, card.Illustration, card.Name.ToUpperInvariant(), $"NIV. {progress.Level}  ·  {card.CostText(definition.Cost)}\n{definition.Description}", XpGauge.Fill(progress.Xp, _progress.Rules.CardLevelThresholds));
+        CombatHud.DecorateCard(button, card.Illustration, card.Name.ToUpperInvariant(), $"NIV. {progress.Level}  ·  {card.CostText(definition.Cost)}\n{definition.Description}", XpGauge.Fill(progress.Xp, _progress.Rules.CardLevelThresholds), path: card.Path);
         button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         button.Pressed += () =>
         {
@@ -334,7 +334,7 @@ public partial class CampMenu : CanvasLayer
     }
 
     /// <summary>Affiche les branches d'évolution d'une carte : le choix est définitif.</summary>
-    private void ShowEvolutions(CardResource card)
+    internal void ShowEvolutions(CardResource card)
     {
         foreach (Node child in _evolutionBox.GetChildren())
         {
@@ -360,7 +360,7 @@ public partial class CampMenu : CanvasLayer
                 CustomMinimumSize = new Vector2(CardWidth * 1.25f, CardHeight),
                 ThemeTypeVariation = "CardButton",
             };
-            CombatHud.DecorateCard(choice, evolution.Illustration, evolution.Name.ToUpperInvariant(), $"{evolution.CostText(definition.Cost)}\n{definition.Description}");
+            CombatHud.DecorateCard(choice, evolution.Illustration, evolution.Name.ToUpperInvariant(), $"{evolution.CostText(definition.Cost)}\n{definition.Description}", path: evolution.Path);
             // Branche conditionnelle : verrouillée tant que la condition d'usage n'est pas remplie.
             int high = _progress.Card(card.Id).HighUses;
             if (evolution.RequiredHighUses > high)

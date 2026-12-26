@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/bow_aimed_shot.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/PrepareStrikeEffectResource.cs" id="r2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 12
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "bow_aimed_shot_a"
+Name = "Œil de faucon"
+Description = "Au début de ton prochain tour, la flèche part pour {dmg} dégâts si la cible est encore à portée (2 à 8) : elle n'ira pas loin."
+Kind = 0
+Family = "bow"
+Targeting = 0
+Cost = 5
+MinRange = 2
+MaxRange = 8
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+AnimationName = "Ranged_Bow_Draw"
+DelayedAnimationName = "Ranged_Bow_Release"
+Effects = [SubResource("s0")]
+Origin = "bow_aimed_shot"
+Path = 1

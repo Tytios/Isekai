@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FirstDayResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FirstDayResource.cs" id="s"]
+[ext_resource type="Resource" path="res://Data/Items/healing_potion.tres" id="i0"]
+
+[resource]
+script = ExtResource("s")
+Id = "quest"
+Deed = 2
+Goal = "Prends un contrat au tableau de la guilde, puis rends-le au comptoir"
+Person = "elwen"
+Errand = "Va te présenter à Elwen, la maîtresse de guilde"
+Speech = "Un premier contrat, rendu et lisible. Asseyez-vous. Tous les combats ne se gagnent pas en tapant : un voleur veut filer, un sorcier veut finir sa phrase, une bande veut seulement que vous fatiguiez. Quand il y a mieux à faire que cogner, c'est écrit en haut. Voici une avance. Et réfléchissez à ce que vous voulez devenir (touche {skills})."
+Coins = 40
+Items = [ExtResource("i0")]

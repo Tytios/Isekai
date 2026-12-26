@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FirstDayResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FirstDayResource.cs" id="s"]
+[ext_resource type="Resource" path="res://Data/Weapons/crude_bow.tres" id="w"]
+
+[resource]
+script = ExtResource("s")
+Id = "hunt"
+Deed = 0
+Goal = "Bats ta première bête, hors du hameau"
+Person = "hilda"
+Errand = "Va raconter ta première prise à Hilda, au centre de formation"
+Speech = "En un seul morceau. Avec tous tes doigts. Ton père me doit une bière. Tiens, prends cet arc : il est moche, il tire droit, et je n'en veux plus. Une arme en main, une autre dans le dos. En plein combat, la touche {swap} les échange, et le coup qui suit porte plus fort. Essaie. Et va montrer ça à ton père, il est de garde à la porte."
+Coins = 15
+Weapon = ExtResource("w")

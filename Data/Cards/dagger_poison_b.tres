@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/dagger_poison.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/AddStatusCardEffectResource.cs" id="r3"]
+[ext_resource type="Resource" path="res://Data/Cards/status_venom.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Cards/status_chill.tres" id="r5"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 3
+AmountPerLevel = 1
+IgnoresBlock = false
+Hits = 1
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r3")
+StatusCard = ExtResource("r4")
+Destination = 0
+Count = 1
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r3")
+StatusCard = ExtResource("r5")
+Destination = 0
+Count = 1
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "dagger_poison_b"
+Name = "Venin engourdissant"
+Description = "{dmg} dégâts et impose les statuts Venin et Engourdissement."
+Kind = 0
+Family = "dagger"
+Targeting = 0
+Cost = 5
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+CritBonus = 0
+AnimationName = "Melee_1H_Attack_Slice_Diagonal"
+DelayedAnimationName = ""
+Strike = 11
+Effects = [SubResource("s0"), SubResource("s1"), SubResource("s2")]
+Origin = "dagger_poison"
+Path = 2

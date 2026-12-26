@@ -291,6 +291,7 @@ public partial class WorldController
 
         _questsDone++;
         RememberDeed(DeedKind.QuestDone, quest.Title);
+        FirstTime(FirstDeed.Quest);
         _purse.Earn(reward.Gold);
         ProgressReport report = _progress.Apply(new CombatRewards(reward.Xp, new Dictionary<string, CardReward>()));
         // Les PV gagnés avec un niveau s'ajoutent aussi aux PV actuels, comme après un combat.

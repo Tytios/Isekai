@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/axe_charge.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/ChargeEffectResource.cs" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="r3"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 5
+BonusPerCell = 1
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r3")
+Distance = 1
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "axe_charge_a"
+Name = "Longue ruée"
+Description = "Fonce en ligne droite sur une cible à 2 à 6 cases : {dmg} dégâts, plus 1 par case d'élan. Repousse de {push} case."
+Kind = 0
+Family = "axe"
+Targeting = 0
+Cost = 5
+MinRange = 2
+MaxRange = 6
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+CritBonus = 0
+AnimationName = "Melee_2H_Attack_Stab"
+DelayedAnimationName = ""
+Strike = 4
+Effects = [SubResource("s0"), SubResource("s1")]
+Origin = "axe_charge"
+Path = 1
