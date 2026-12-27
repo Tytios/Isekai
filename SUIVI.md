@@ -7,6 +7,7 @@
 | | Quoi | Depuis |
 |---|---|---|
 | 🔴 | **Débuts à essayer par toi**, puis me donner le journal (Options → Jeu → Ouvrir le dossier du journal) : je règle le rythme dessus | 26/12 |
+| 🟡 | **Miniatures 3D** à la place des dessins : essai fait sur six images, à toi de dire lesquelles on remplace (cinématique non touchée) | 27/12 |
 | ⏸️ | **Une maison à toi, un compagnon** : gardés pour plus tard, à ta demande | 26/12 |
 
 ## Ce qui t'attend
