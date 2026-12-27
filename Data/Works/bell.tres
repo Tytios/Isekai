@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="VillageWorkResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillageWorkResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/bell_open.tscn" id="open"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/bell_building.tscn" id="building"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/bell_done.tscn" id="done"]
+
+[resource]
+script = ExtResource("script")
+Id = "bell"
+Name = "La cloche de Combegrise"
+Copper = 180
+Materials = {
+"wood_log": 6,
+"iron_ingot": 2
+}
+Days = 1
+Standing = 1
+Pitch = "Quand une galerie craque, il faut que ça s’entende d’ici au fond. La vieille est fêlée. Elle fait « toc ». Personne n’a jamais couru pour un « toc »."
+Before = "Deux poteaux, et une cloche par terre, dans l’herbe, avec une fente où l’on passerait la main. Quelqu’un y a planté des fleurs. Elles ont fané."
+During = "La charpente est debout. La cloche neuve attend dans la paille. Tout le monde a envie de la faire sonner, et Dorn a caché le battant."
+Thanks = "On l’a essayée une fois, pour voir. Toute la mine est remontée en courant. Je leur ai offert à boire. Jamais dépensé d’argent avec autant de plaisir."
+DailyText = "Tu tires un petit coup, pour rire. Une fenêtre s’ouvre. Tu dis pardon. On te répond bonjour."
+DailyDone = "Une fois par jour, c’est déjà une de trop. Dorn te regarde de loin."
+OpenScene = ExtResource("open")
+BuildingScene = ExtResource("building")
+DoneScene = ExtResource("done")

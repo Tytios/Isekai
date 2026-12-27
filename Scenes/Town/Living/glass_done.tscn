@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/living/glass_done.glb" id="m0"]
+
+[node name="glass_done" type="Node3D"]
+
+[node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(10.8, 0, 12.6)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="glass" type="Marker3D" parent="Interactions"]
+position = Vector3(10.8, 0, 9.9)
+metadata/kind = "Work"
+metadata/prompt = "cueillir au jardin sous verre"
+metadata/model = "M0"

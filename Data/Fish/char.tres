@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FishResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FishResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/char.tres" id="item"]
+
+[resource]
+script = ExtResource("script")
+Item = ExtResource("item")
+Weight = 7
+Seasons = Array[int]([3])
+From = 0.0
+To = 24.0
+Strength = 0.65
+MinSize = 20
+MaxSize = 45
+FirstWords = "Il est plus chaud que l’eau. À peine."

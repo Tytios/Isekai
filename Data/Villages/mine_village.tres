@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://Scripts/Data/VillageResource.cs" id="script"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/MineVillage.tscn" id="MineVillage_tscn"]
 [ext_resource type="Resource" path="res://Data/Quests/story_well.tres" id="story_well"]
+[ext_resource type="Resource" path="res://Data/Quests/story_quarry.tres" id="story_quarry"]
 [ext_resource type="Resource" path="res://Data/Quests/mine_props.tres" id="mine_props_tres"]
 [ext_resource type="Resource" path="res://Data/Quests/mine_bread.tres" id="mine_bread_tres"]
 [ext_resource type="Resource" path="res://Data/Quests/mine_bandages.tres" id="mine_bandages_tres"]
@@ -49,6 +50,15 @@
 [ext_resource type="Resource" path="res://Data/Villagers/dorn.tres" id="dorn_tres"]
 [ext_resource type="Resource" path="res://Data/Villagers/ysolde.tres" id="ysolde_tres"]
 [ext_resource type="Script" path="res://Scripts/Data/WorkshopResource.cs" id="shop_script"]
+
+[ext_resource type="Resource" path="res://Data/Works/bell.tres" id="work_bell"]
+[ext_resource type="Resource" path="res://Data/Works/winch.tres" id="work_winch"]
+[ext_resource type="Resource" path="res://Data/Works/bath.tres" id="work_bath"]
+[ext_resource type="Resource" path="res://Data/Works/glass.tres" id="work_glass"]
+[ext_resource type="Resource" path="res://Data/Festivals/mine_spring.tres" id="fest_spring"]
+[ext_resource type="Resource" path="res://Data/Festivals/mine_summer.tres" id="fest_summer"]
+[ext_resource type="Resource" path="res://Data/Festivals/mine_autumn.tres" id="fest_autumn"]
+[ext_resource type="Resource" path="res://Data/Festivals/mine_winter.tres" id="fest_winter"]
 
 [sub_resource type="Resource" id="shop0"]
 script = ExtResource("shop_script")
@@ -130,7 +140,7 @@ LocalPrices = {
 Hearsay = "« Tu ne connais que la Croisée ? {lieu}, au bout du chemin, il y a Combegrise. Un village de mineurs. On y paie bien le pain, et on y vend le fer pour trois fois rien. »"
 RankThresholds = PackedInt32Array(20, 60, 150, 300, 600, 1000)
 MaxActiveQuests = 3
-Quests = [ExtResource("story_well"), ExtResource("mine_props_tres"), ExtResource("mine_bread_tres"), ExtResource("mine_bandages_tres"), ExtResource("mine_thieves_tres"), ExtResource("mine_ore_tres"), ExtResource("mine_wolves_tres"), ExtResource("mine_stalkers_tres"), ExtResource("mine_golems_tres"), ExtResource("mine_weavers_tres"), ExtResource("mine_ants_tres")]
+Quests = [ExtResource("story_well"), ExtResource("story_quarry"), ExtResource("mine_props_tres"), ExtResource("mine_bread_tres"), ExtResource("mine_bandages_tres"), ExtResource("mine_thieves_tres"), ExtResource("mine_ore_tres"), ExtResource("mine_wolves_tres"), ExtResource("mine_stalkers_tres"), ExtResource("mine_golems_tres"), ExtResource("mine_weavers_tres"), ExtResource("mine_ants_tres")]
 Stock = [ExtResource("travel_ration_tres"), ExtResource("bandage_tres"), ExtResource("healing_potion_tres"), ExtResource("iron_ingot_tres"), ExtResource("whetstone_tres"), ExtResource("camp_kit_tres"), ExtResource("leather_cap_tres"), ExtResource("leather_vest_tres"), ExtResource("leather_pants_tres"), ExtResource("leather_boots_tres"), ExtResource("leather_gloves_tres"), ExtResource("alchemist_belt_tres")]
 WeaponStock = [ExtResource("short_sword_tres"), ExtResource("battle_axe_tres"), ExtResource("round_shield_tres"), ExtResource("hunter_dagger_tres"), ExtResource("lance_w")]
 Trainings = [ExtResource("long_breath_tres"), ExtResource("reserve_tres")]
@@ -138,6 +148,11 @@ Counter = ExtResource("counter_talk_tres")
 Tavern = ExtResource("mine_tavern_tres")
 Houses = [ExtResource("house_garrun"), ExtResource("house_dorn"), ExtResource("house_zelie"), ExtResource("house_ysolde")]
 Villagers = [ExtResource("tibalt_tres"), ExtResource("oswin_tres"), ExtResource("perrine_tres"), ExtResource("gerda_tres"), ExtResource("milo_tres"), ExtResource("vieux_colas_tres"), ExtResource("zelie_tres"), ExtResource("garrun_tres"), ExtResource("dorn_tres"), ExtResource("ysolde_tres")]
+WorksKeeper = "dorn"
+WorksHello = "« Je ne sais pas écrire, alors j’ai fait des tas. Un caillou, une pièce qui manque. Ne donne pas de coup de pied dedans : c’est toute la comptabilité. »"
+Works = [ExtResource("work_bell"), ExtResource("work_winch"), ExtResource("work_bath"), ExtResource("work_glass")]
+Festivals = [ExtResource("fest_spring"), ExtResource("fest_summer"), ExtResource("fest_autumn"), ExtResource("fest_winter")]
+FeastDay = 5
 Reserve = {
 "salt": 10.0,
 "iron_ore": 12.0,

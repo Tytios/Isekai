@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FishResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FishResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/carp.tres" id="item"]
+
+[resource]
+script = ExtResource("script")
+Item = ExtResource("item")
+Weight = 6
+Seasons = Array[int]([1, 2])
+From = 16.5
+To = 22.0
+Strength = 0.8
+MinSize = 40
+MaxSize = 90
+FirstWords = "Elle t’a regardé comme on regarde un enfant qui court."

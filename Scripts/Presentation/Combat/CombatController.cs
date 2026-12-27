@@ -221,6 +221,7 @@ public partial class CombatController : Node
 
         Log.Info(LogCategory, $"Début du combat : {string.Join(", ", session.Combatants)}");
         FaceEnemies();
+        RefreshSight(reveal: false);
         RefreshLabels();
         RefreshGoal();
         Game.Instance.Audio.PlayUi(UiSound.Notice);
@@ -275,7 +276,7 @@ public partial class CombatController : Node
     {
         HexCoord? best = null;
         float bestDistance = float.MaxValue;
-        foreach (Combatant unit in View.Combatants.Where(c => c.IsActive))
+        foreach (Combatant unit in View.Combatants.Where(c => c.IsActive && Knows(c)))
         {
             // Une carte offensive en main : les ennemis attirent davantage la visée, le héros plus du tout.
             bool enemy = unit.Team != _hero.Team;
@@ -318,7 +319,7 @@ public partial class CombatController : Node
         }
 
         (Vector2 feet, Vector2 head, _) = ScreenBody(target);
-        return (feet.Lerp(head, 0.55f), View.ValidTargets(_plan.Ghost, card).Contains(target));
+        return (feet.Lerp(head, 0.55f), TargetsOf(card).Contains(target));
     }
 
     /// <summary>
@@ -346,7 +347,7 @@ public partial class CombatController : Node
             if (index < hand.Count && View.CanPlay(plan.Ghost, hand[index]))
             {
                 OnCardPressed(hand[index]);
-                if (_selected is { } card && View.ValidTargets(plan.Ghost, card).OrderBy(t => t.Position.DistanceTo(plan.Ghost.Position)).FirstOrDefault() is { } first)
+                if (_selected is { } card && TargetsOf(card).OrderBy(t => t.Position.DistanceTo(plan.Ghost.Position)).FirstOrDefault() is { } first)
                 {
                     AimAt(first.Position);
                 }
@@ -378,7 +379,7 @@ public partial class CombatController : Node
 
         if (!_preparing && _plan is not null && key.PhysicalKeycode == Key.Tab)
         {
-            List<Combatant> targets = (_selected is { } card ? View.ValidTargets(_plan.Ghost, card) : View.EnemiesOf(_plan.Ghost)).OrderBy(t => t.Id).ToList();
+            List<Combatant> targets = (_selected is { } card ? TargetsOf(card) : KnownFoes(View, _plan.Ghost)).OrderBy(t => t.Id).ToList();
             if (targets.Count > 0)
             {
                 int current = targets.FindIndex(t => t.Position == _hovered);
@@ -470,7 +471,7 @@ public partial class CombatController : Node
         CardInstance card = cards[now < 0 ? (by > 0 ? 0 : cards.Count - 1) : Mathf.PosMod(now + by, cards.Count)];
         _selected = card;
         Combatant? target = card.Definition.Targeting == CardTargeting.Self ? plan.Ghost
-            : View.ValidTargets(plan.Ghost, card).OrderBy(t => t.Position.DistanceTo(plan.Ghost.Position)).FirstOrDefault();
+            : TargetsOf(card).OrderBy(t => t.Position.DistanceTo(plan.Ghost.Position)).FirstOrDefault();
         if (target is not null)
         {
             AimAt(target.Position);
@@ -512,7 +513,7 @@ public partial class CombatController : Node
         SettleOffers(all: !_prepared);
         _started = true;
         _session.Start();
-        _hud.Flash("COMBAT", "Un ennemi te barre la route.");
+        _hud.Flash("COMBAT", RoomNotice(), _session.Rule == RoomRule.None ? 1.4 : 3.2);
         Pump();
     }
 
@@ -902,10 +903,13 @@ public partial class CombatController : Node
 
     private async Task PlayPendingEvents()
     {
+        RefreshSight(reveal: true);
         while (_pending.Count > 0)
         {
             await _pending.Dequeue()();
         }
+
+        RefreshSight(reveal: false);
     }
 
     private void EnterPlayerInput()
@@ -1220,7 +1224,7 @@ public partial class CombatController : Node
         }
     }
 
-    private Combatant? OccupantInView(HexCoord cell) => View.Combatants.FirstOrDefault(c => c.IsActive && c.Position == cell);
+    private Combatant? OccupantInView(HexCoord cell) => View.Combatants.FirstOrDefault(c => c.IsActive && c.Position == cell && Knows(c));
 
     /// <summary>La file a changé : fantôme, cases atteignables, barre d'actions et aperçus.</summary>
     private void RefreshPlan()
@@ -1276,7 +1280,7 @@ public partial class CombatController : Node
         _ghost.SnapTo(_grid.CellToWorld(_plan!.Ghost.Position));
         // Il regarde la cible de sa dernière carte, sinon l'ennemi le plus proche.
         Combatant? focus = _plan.Actions.OfType<PlannedCard>().LastOrDefault(a => a.Target is not null)?.Target
-            ?? _session.EnemiesOf(_hero).OrderBy(e => e.Position.DistanceTo(_plan.Ghost.Position)).FirstOrDefault();
+            ?? KnownFoes(_session, _hero).OrderBy(e => e.Position.DistanceTo(_plan.Ghost.Position)).FirstOrDefault();
         if (focus is not null)
         {
             _ghost.FaceTowards(_grid.CellToWorld(focus.Position));
@@ -1344,6 +1348,7 @@ public partial class CombatController : Node
         _hud.SetActions(canEndTurn: true, canFlee: !_plan.TurnEnds && view.ExitCells.Contains(ghost.Position), SwapOffer());
 
         var hints = new List<(HexCoord, Color)>(FireHints(view));
+        hints.AddRange(FloodHints(view));
         hints.AddRange(OtherHints());
         // Les chemins déjà prévus restent tracés, plus vifs que les cases atteignables.
         foreach (PlannedMove move in _plan.Actions.OfType<PlannedMove>())
@@ -1354,7 +1359,7 @@ public partial class CombatController : Node
         string hint;
         if (_pointing)
         {
-            hints.AddRange(view.EnemiesOf(ghost).Select(e => (e.Position, TargetColor)));
+            hints.AddRange(KnownFoes(view, ghost).Select(e => (e.Position, TargetColor)));
             hint = "Désigne l'ennemi que tes alliés doivent abattre.   (clic droit : annuler)";
         }
         else if (_selected is { } card)
@@ -1369,7 +1374,7 @@ public partial class CombatController : Node
                 }
             }
 
-            List<Combatant> targets = view.ValidTargets(ghost, card).ToList();
+            List<Combatant> targets = TargetsOf(card).ToList();
             hints.AddRange(targets.Select(t => (t.Position, TargetColor)));
             hint = definition.Targeting == CardTargeting.Self ? $"{definition.Name} : sur toi.   ({ConfirmHint} : jouer)"
                 : targets.Count > 0 && InputActions.OnPad ? $"{definition.Name}   ({ConfirmHint} : jouer sur la cible)"
@@ -1401,7 +1406,11 @@ public partial class CombatController : Node
             if (_hovered is { } cell && cell != ghost.Position)
             {
                 Combatant? occupant = OccupantInView(cell);
-                if (occupant is not null)
+                if (RoomHint(view, cell) is { } peculiar)
+                {
+                    hint = peculiar;
+                }
+                else if (occupant is not null)
                 {
                     hint = $"{occupant.Name}   ·   niv. {occupant.Level}   ·   PV {occupant.Hp} / {occupant.MaxHp}";
                 }
@@ -1412,7 +1421,8 @@ public partial class CombatController : Node
                     string exit = view.ExitCells.Contains(cell) ? "   ·   case de fuite" : string.Empty;
                     int burn = view.FireOnTheWay(ghost, cell);
                     string fire = burn > 0 ? $"   ·   LE FEU : −{burn} PV" : string.Empty;
-                    hint = $"Aller ici : {steps} pas   ·   {cost} PD{fire}{exit}";
+                    string tide = view.NextFlood().Contains(cell) ? "   ·   L'EAU VA MONTER ICI" : string.Empty;
+                    hint = $"Aller ici : {steps} pas   ·   {cost} PD{fire}{tide}{exit}";
                 }
                 else if (view.ExitCells.Contains(cell))
                 {
@@ -1529,7 +1539,9 @@ public partial class CombatController : Node
 
     private void RefreshEnemies()
     {
-        _hud.SetEnemies(_session.EnemiesOf(_hero).Select(e =>
+        int hidden = _session.EnemiesOf(_hero).Count(e => !Knows(e));
+        IEnumerable<CombatHud.EnemyRow> unseen = hidden == 0 ? Array.Empty<CombatHud.EnemyRow>() : new[] { new CombatHud.EnemyRow(null, $"Dans le noir : {hidden}", "ON NE SAIT PAS", null, IntentOtherColor) };
+        _hud.SetEnemies(KnownFoes(_session, _hero).Select(e =>
         {
             Portraits.TryGetValue(e, out Texture2D? portrait);
             (string intent, Texture2D? art, Color color) = DescribeIntent(e);
@@ -1541,7 +1553,7 @@ public partial class CombatController : Node
             }
 
             return new CombatHud.EnemyRow(portrait, $"{e.Name}  niv. {e.Level}   PV {e.Hp}/{e.MaxHp}{preview}", intent, art, color);
-        }));
+        }).Concat(unseen));
     }
 
     /// <summary>Barre d'initiative : l'ordre de jeu à partir de <paramref name="current"/>, sur un tour de table.</summary>
@@ -1555,6 +1567,12 @@ public partial class CombatController : Node
             Combatant combatant = all[(start + i) % all.Count];
             if (!combatant.IsActive)
             {
+                continue;
+            }
+
+            if (!Knows(combatant))
+            {
+                entries.Add(new CombatHud.InitiativeEntry(null, "?", false, combatant == current, 1, 1));
                 continue;
             }
 
@@ -1699,6 +1717,11 @@ public partial class CombatController : Node
     {
         Engine.TimeScale = _baseTimeScale;
         _rig?.EndCloseUp();
+        foreach (Combatant bearer in _session.Combatants.Where(c => c.Team == _hero.Team))
+        {
+            _views[bearer].CarriesLantern = false;
+        }
+
         foreach (IDisposable subscription in _subscriptions)
         {
             subscription.Dispose();
@@ -1741,11 +1764,12 @@ public partial class CombatController : Node
         void On<T>(Func<T, Task> animate) => _subscriptions.Add(_session.Events.Subscribe<T>(e => _pending.Enqueue(() => animate(e))));
 
         SubscribeToTerrain(_subscriptions.Add);
+        SubscribeToRooms(_subscriptions.Add);
         SubscribeToGoals(_subscriptions.Add);
 
         On<TurnStartedEvent>(e =>
         {
-            _hud.SetBanner($"TOUR {e.Round}   ·   {e.Combatant.Name.ToUpperInvariant()}{(_session.Fury > 0 ? $"   ·   ACHARNEMENT +{_session.Fury}" : string.Empty)}");
+            _hud.SetBanner($"TOUR {e.Round}   ·   {(Knows(e.Combatant) ? e.Combatant.Name.ToUpperInvariant() : "DANS LE NOIR")}{(_session.Fury > 0 ? $"   ·   ACHARNEMENT +{_session.Fury}" : string.Empty)}");
             if (_session.Fury > 0 && !_furyAnnounced)
             {
                 _furyAnnounced = true;
@@ -2085,6 +2109,8 @@ public partial class CombatController : Node
         RefreshLabels();
 
         UnitView view = _views[attacker];
+        // Qui frappe sort de l'ombre.
+        view.Visible = true;
         view.FaceTowards(_views[_hero].GlobalPosition);
 
         // Option d'accessibilité : parade réussie d'office, jamais parfaite.

@@ -114,6 +114,13 @@ Des lieux fixes du monde, chacun à sa distance du départ, avec ses murs, ses o
   - **Des braises** : souffler un peu. Une fois sur quatre, celui qui avait fait le feu revient.
   - **Une fissure** : elle débouche plus loin et évite une salle. Elle ne contourne jamais le maître.
   - Le coffre du fond s'ouvre dès que le maître est tombé, même si l'on a évité une salle.
+- **Deux donjons à règle propre (27/12/2026, validé par l'auteur, réalisé ; noms et textes provisoires)** :
+  - **La Citerne du Péage** (niveau 17) : à partir du troisième tour, l'eau gagne une couronne de cases par tour, du bord vers le
+    milieu. Les cases menacées se voient un tour avant. Qui s'y trouve est repoussé au sec et perd des PD. Le milieu, surélevé, reste sec.
+  - **La Carrière éteinte** (niveau 6) : on ne voit qu'à deux cases. Un ennemi hors de la lumière **n'est pas dessiné du tout** :
+    monter la luminosité n'y change rien. On entend seulement que quelqu'un est là. Pas de torche à chercher : une lanterne pend au
+    porche, on la prend en descendant. Passer à côté d'un brasero l'allume.
+  - Chaque salle de combat suit sa règle (`RoomRule`, `CombatSession.Rooms`), aussi pour les ennemis et pour la partie à deux.
 - **À deux (partie en ligne, 25/12/2026)** : l'ami peut rejoindre le héros en bas, dans un donjon comme dans un repaire.
   - Il marche librement et voit les mêmes salles, les mêmes gardes et leur vigilance. Chacun peut se faire repérer, chacun peut frapper dans le dos.
   - Un combat engage toujours les deux, où que soit l'autre. L'ami y joue lui-même son héros (§12).
@@ -756,7 +763,7 @@ Grandes lignes posées, détails à venir.
 - **Le sac se range** : R par type (tenue, consommables, matériaux), T réunit les piles, X (ou Maj + clic) en sépare une ; on les déplace aussi à la souris. L'ordre voulu est sauvegardé (`BagLayout`). Une pile séparée n'est qu'un rangement : quêtes et recettes comptent toujours le total.
 - **Coffre à la maison familiale** : on y dépose objets et armes, sans limite et sans poids. En échange, ce qui y dort ne sert ni aux recettes ni aux quêtes : il faut repasser le prendre. Il suit le personnage, pas le monde (`Stash`, `HeroSave.Chest`).
 - **Règles et données** : `Trader`, `MerchantStore`, `Market` ; `Wares`, `SellsEverythingElse`, `WorkingPlaces` et `Teaches` dans `Data/Villagers/*.tres`.
-- **Idées pour la suite** : pêcheur, chasseur (pièges), enchanteur (gravure de runes sur les cartes), cartographe, éleveur.
+- **Idées pour la suite** : chasseur (pièges), enchanteur (gravure de runes sur les cartes), cartographe, éleveur.
 
 ### 10.2 Centre de formation (23/12/2026, demandé par l'auteur)
 
@@ -1052,16 +1059,30 @@ Fiches dans `Data/Encounters/` (l'auteur peut en ajouter sans code), règles dan
 - Tout réuni, le chantier dure un à quatre jours. **Trois états visibles** : l'abandon, le chantier, l'ouvrage fini.
 - Chacun change la vie : un banc où souffler, une fermière (Aubrée) et ses marchandises, un potager où se servir une fois par jour,
   une maison qui se rallume et un panier sur le seuil. Les gens en parlent ; aucune bannière ne l'annonce.
-- Données : `Data/Works/*.tres` ; un autre village peut avoir les siens.
+- **Combegrise a les siens (27/12/2026, validé par l'auteur, réalisé)** : la cloche, le treuil neuf (du minerai chaque jour), le bain
+  des mineurs (du repos), le jardin sous verre (des herbes, après le treuil). C'est Dorn qui tient les comptes, en tas de cailloux.
+- Données : `Data/Works/*.tres`, décors dans `Scenes/Town/Living/`.
 
 ### 11.12 Fêtes de saison (26/12/2026, validé par l'auteur, réalisé ; noms et textes provisoires)
 
-- Une par saison, le troisième jour, de 10 h à 23 h : fête des Rubans, nuit du Grand Feu, fête des Gerbes, veillée des Neiges.
+- À La Croisée, une par saison, le quatrième jour, de 10 h à 23 h : fête des Rubans, nuit du Grand Feu, fête des Gerbes, veillée des Neiges.
   Les habitants l'annoncent les jours d'avant. Ceux qui travaillent rejoignent la place à 17 h.
 - Sur place : un joueur de luth, une marchande de passage et ses raretés, deux plats qu'on ne mange que ce jour-là,
   et un **jeu d'adresse** (cinq lancers, trois essais) contre le meilleur du village, avec un prix.
 - Rien n'est perdu si on la manque : elle revient l'année suivante.
-- Données : `Data/Festivals/*.tres`.
+- **Combegrise fête deux jours plus tard** (27/12/2026, validé par l'auteur, réalisé) : la marchande et le luth ont fait la route.
+  La Remontée, le Jour sans pioche, la Grande Pesée, la nuit des Lampes, autour de l'arbre où chacun accroche la sienne.
+- Données : `Data/Festivals/*.tres` ; le jour est dans le village (`FeastDay`).
+
+### 11.13 Pêche (27/12/2026, validé par l'auteur, réalisé ; noms et textes provisoires)
+
+- Un bon coin se voit de loin : des ronds dans l'eau, un poisson qui saute. On y propose « pêcher ici ». Pas de canne à acheter.
+- **Quatre temps** : attendre (il goûte avant de mordre), ferrer quand le bouchon plonge, tenir la touche pour ramener, la relâcher
+  quand il tire. Un cercle dit la tension du fil. Trop tendu, il casse ; relâcher quand il tire suffit pour les ramener tous.
+- Aucune fenêtre : tout se passe dans le monde, et marcher suffit à renoncer.
+- **Huit poissons** selon l'heure, la saison et la pluie, dont un que l'on ne voit que les nuits de pluie. Trois plats à cuisiner.
+  Le jeu retient la plus belle prise de chaque sorte. Un coin se vide après quatre prises, puis se repeuple.
+- Règles dans `Fishing` et `FishingLine`, données dans `Data/Fish/*.tres`.
 
 ## 12. Multijoueur et monde persistant
 

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/living/winch_open.glb" id="m0"]
+
+[node name="winch_open" type="Node3D"]
+
+[node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(-2.6, 0, -15.0)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="winch" type="Marker3D" parent="Interactions"]
+position = Vector3(-2.6, 0, -12.7)
+metadata/kind = "Work"
+metadata/prompt = "regarder le vieux treuil"
+metadata/model = "M0"

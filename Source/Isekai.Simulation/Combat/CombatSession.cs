@@ -160,6 +160,7 @@ public sealed partial class CombatSession
             combatant.LastChances = combatant.Perks.Survive;
         }
 
+        _combatants.ForEach(KindleAround);
         AdvanceTurn();
     }
 
@@ -206,6 +207,7 @@ public sealed partial class CombatSession
             Wind = Wind,
             GrassBurns = GrassBurns,
             Damp = Damp,
+            Rule = Rule,
             Goal = Goal,
             Master = Master,
             GoalState = GoalState,
@@ -215,6 +217,7 @@ public sealed partial class CombatSession
             _casterHp = _casterHp,
             RitualStep = RitualStep,
         };
+        preview._lit.UnionWith(_lit);
         preview.CopyMaster(this);
         preview._open.AddRange(_open.Select(c => copies[c]));
         preview._ended.UnionWith(_ended.Select(c => copies[c]));
@@ -300,7 +303,8 @@ public sealed partial class CombatSession
         int distance = from.DistanceTo(target.Position);
         return distance >= card.MinRange
             && distance <= EffectiveMaxRange(card, from, target.Position)
-            && (!card.RequiresLineOfSight || HexPathfinder.HasLineOfSight(Arena, from, target.Position));
+            && (!card.RequiresLineOfSight || HexPathfinder.HasLineOfSight(Arena, from, target.Position))
+            && SeesFrom(from, target);
     }
 
     /// <summary>Cibles légales de la carte, depuis la position actuelle du combattant.</summary>
@@ -415,6 +419,7 @@ public sealed partial class CombatSession
         combatant.StepsMoved += path.Count;
         combatant.TurnSteps += path.Count;
         Events.Publish(new CombatantMovedEvent(combatant, path, cost));
+        KindleAround(combatant);
         for (int i = 0; i < burns; i++)
         {
             Harm(combatant, TerrainHarm.Fire, bite);
@@ -529,6 +534,7 @@ public sealed partial class CombatSession
         combatant.HasMomentum &= definition.Kind != CardKind.Attack;
         combatant.IsPatient &= definition.Kind != CardKind.Attack;
         combatant.HasAttacked |= definition.Kind == CardKind.Attack;
+        combatant.GaveItselfAway |= definition.Kind == CardKind.Attack;
         TrackCombo(combatant, definition, target);
         if (definition.EndsTurn)
         {
@@ -963,10 +969,12 @@ public sealed partial class CombatSession
             _currentIndex = (_currentIndex + 1) % _combatants.Count;
             if (_currentIndex == 0)
             {
+                IReadOnlyList<HexCoord> rising = NextFlood();
                 Round++;
                 if (Round > 1)
                 {
                     AgeGround();
+                    RaiseWater(rising);
                 }
 
                 KeepGoal();
@@ -1017,6 +1025,7 @@ public sealed partial class CombatSession
         combatant.MovesThisTurn = 0;
         combatant.TurnSteps = 0;
         combatant.HasAttacked = false;
+        combatant.GaveItselfAway = false;
         Events.Publish(new TurnStartedEvent(combatant, Round));
 
         ResolvePreparedStrike(combatant);

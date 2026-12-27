@@ -32,6 +32,9 @@ public enum HexFeature
 
     /// <summary>Caisse : bloque le passage, pas la vue, et brûle. Seulement sur les cartes de combat.</summary>
     Crate,
+
+    /// <summary>Brasero : bloque le passage, pas la vue ; un héros l'allume en passant. Seulement dans les salles sans lumière.</summary>
+    Brazier,
 }
 
 /// <summary>Contenu d'une case de la carte : son sol et ce qui est posé dessus.</summary>

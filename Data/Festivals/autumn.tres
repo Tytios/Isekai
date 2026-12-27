@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://Data/Villagers/feast_musician.tres" id="musician"]
 [ext_resource type="Resource" path="res://Data/Festivals/feast_squash_soup.tres" id="feast_squash_soup"]
 [ext_resource type="Resource" path="res://Data/Festivals/feast_harvest_loaf.tres" id="feast_harvest_loaf"]
+[ext_resource type="AudioStream" path="res://Assets/Music/feast_britons.ogg" id="feast_britons"]
 [ext_resource type="AudioStream" path="res://Assets/Music/lute_teller.ogg" id="lute_teller"]
 [ext_resource type="AudioStream" path="res://Assets/Music/tavern.ogg" id="tavern"]
 [ext_resource type="Resource" path="res://Data/Taverns/Locals/ancien.tres" id="c_ancien"]
@@ -35,7 +36,7 @@ Goods = {
 "strong_potion": 1,
 "rare_recipe": 1
 }
-Tunes = [ExtResource("lute_teller"), ExtResource("tavern")]
+Tunes = [ExtResource("feast_britons"), ExtResource("lute_teller"), ExtResource("tavern")]
 GameName = "Le lancer de navets"
 GameText = "Cinq navets, une cible. Les navets sont vieux, la cible aussi. On ne vise pas Firmin, même s’il passe devant."
 GameVerb = "LANCER"

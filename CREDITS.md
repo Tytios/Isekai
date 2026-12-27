@@ -128,7 +128,7 @@ Parents du héros, maire et lance du garde : création originale (`generer_perso
 
 ## Musique
 
-Treize morceaux de Kevin MacLeod, téléchargés sur incompetech.com les 23 et 24/12/2026, sous **CC BY 4.0** (crédit
+Vingt morceaux de Kevin MacLeod, téléchargés sur incompetech.com les 23, 24 et 27/12/2026, sous **CC BY 4.0** (crédit
 obligatoire, présent dans l'écran de crédits). Modifications à signaler : conversion en Ogg et niveau sonore ajusté.
 
 | Titre | Fichier | Usage |
@@ -145,6 +145,13 @@ obligatoire, présent dans l'écran de crédits). Modifications à signaler : co
 | Master of the Feast | `Assets/Music/tavern_feast.ogg` | La barde de la taverne du village (passé en mono) |
 | Midnight Tale | `Assets/Music/lute_midnight.ogg` | Le barde du hall de la guilde (passé en mono) |
 | Teller of the Tales | `Assets/Music/lute_teller.ogg` | Le barde du hall de la guilde (passé en mono) |
+| Angevin | `Assets/Music/dungeon.ogg` | Donjons |
+| Ossuary 1 - A Beginning | `Assets/Music/deep.ogg` | La carrière éteinte et la citerne |
+| Court of the Queen | `Assets/Music/capital.ogg` | La capitale |
+| Frozen Star | `Assets/Music/snow.ogg` | Exploration sous la neige |
+| The Britons | `Assets/Music/feast_britons.ogg` | Fêtes d'été et d'automne (passé en mono) |
+| Fiddles McGinty | `Assets/Music/feast_fiddles.ogg` | Fêtes de printemps et d'été (passé en mono) |
+| Folk Round | `Assets/Music/feast_round.ogg` | Fêtes d'hiver (passé en mono) |
 | Suonatore di Liuto | `Assets/Music/lute_suonatore.ogg` | Le barde du hall de la guilde (passé en mono) |
 
 Format de crédit pour Kevin MacLeod (CC BY 4.0) :
@@ -186,6 +193,7 @@ Format de crédit pour Kevin MacLeod (CC BY 4.0) :
 | Park Ambiences (rivière) | Thimras | https://opengameart.org/content/park-ambiences | CC0 1.0 (page, 26/12/2026) | extraits découpés dans `Assets/Sfx/Nature/` | Facultatif |
 | Loopable Dungeon Ambience | JaggedStone | https://opengameart.org/content/loopable-dungeon-ambience | CC0 1.0 (page, 26/12/2026) | extraits découpés dans `Assets/Sfx/Nature/` | Facultatif |
 | Blacksmith's Hammer | VishwaJai | https://opengameart.org/content/blacksmiths-hammer | CC0 1.0 (page, 26/12/2026) | extraits découpés dans `Assets/Sfx/Nature/` | Facultatif |
+| Eau, bouchon, moulinet et poisson qui tire | Fabriqués pour le jeu (`Tools/blender/generer_sons_eau.py`) | aucune | Création originale | `splash_*`, `plop_*`, `fish_pull_*` et `reel_*` dans `Assets/Sfx/Field/` | Sans objet |
 | Feuillages, cigales, chouettes, gouttes et cloche | Fabriqués pour le jeu (`Tools/blender/generer_sons_nature.py`) | aucune | Création originale | `Assets/Sfx/Nature/` | Sans objet |
 
 ## Outils de développement (non distribués avec le jeu)

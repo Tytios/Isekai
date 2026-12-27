@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Items/grudge_necklace.tres" id="rare"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/memento_cistern.glb" id="memento"]
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/blue_venom_serpent.tres" id="blue_venom_serpent"]
+[ext_resource type="Resource" path="res://Data/Monsters/frost_elf.tres" id="frost_elf"]
+[ext_resource type="Resource" path="res://Data/Monsters/naga.tres" id="naga"]
+[ext_resource type="Resource" path="res://Data/Cards/skill_undertow.tres" id="gift"]
+[ext_resource type="Resource" path="res://Data/Items/rain_receipt.tres" id="keepsake"]
+
+[resource]
+script = ExtResource("script")
+RarePiece = ExtResource("rare")
+Memento = ExtResource("memento")
+Dwellers = [ExtResource("blue_venom_serpent"), ExtResource("frost_elf")]
+Master = ExtResource("naga")
+MasterCard = ExtResource("gift")
+Keepsake = ExtResource("keepsake")
+Look = "cistern"
+Id = "citerne"
+Name = "La Citerne du Péage"
+Distance = 14
+Level = 17
+Rooms = 5
+Crowd = 1
+Style = 4
+MasterName = "La Perceptrice"
+DwellerToughness = 0.9
+MasterToughness = 0.6
+BlowName = "Droit de passage"
+BlowDamage = 20
+BlowGround = 2
+BlowShape = 1
+BlowReach = 0
+AngryShape = 1
+AngryReach = 1
+Rage = 3
+AngryCry = "« Majoration de retard. »"
+Threshold = "Des marches mouillées. En bas, une goutte tombe, puis une autre, et une voix les compte. Une lanterne pend au porche. Dessous, un écriteau : « La lumière est offerte. L’eau, non. »"
+Hearsay = "« {lieu}, il y a une citerne plus vieille que la route. L’eau y monte quand on se dispute. Alors les gens d’avant réglaient leurs comptes en bas. Ça allait vite. »"
+Story = "Des milliers de reçus sèchent sur des fils. Un par averse, depuis toujours, tous payés. Le dernier est daté de demain. L’encre coule encore."

@@ -148,7 +148,7 @@ public partial class WorldController
     private static string InFrench(System.Enum what) => what switch
     {
         ArenaPlace.Plain => "plaine", ArenaPlace.Forest => "forêt", ArenaPlace.Rocks => "rochers", ArenaPlace.Hill => "versant", ArenaPlace.Shore => "rive",
-        ArenaPlace.Road => "route", ArenaPlace.Ruins => "ruines", ArenaPlace.Cave => "grotte", ArenaPlace.Vault => "salle bâtie",
+        ArenaPlace.Road => "route", ArenaPlace.Ruins => "ruines", ArenaPlace.Cave => "grotte", ArenaPlace.Vault => "salle bâtie", ArenaPlace.Cistern => "citerne", ArenaPlace.Mine => "carrière sans lumière",
         FightGoalKind.Waves => "plusieurs vagues", FightGoalKind.Thief => "rattraper la bourse", FightGoalKind.Hold => "tenir", FightGoalKind.Protect => "protéger quelqu'un", FightGoalKind.Ritual => "empêcher le rituel",
         DenSideKind.Cache => "coffre gardé", DenSideKind.Wounded => "blessé", DenSideKind.Rest => "braises", DenSideKind.Crawl => "fissure",
         DeedKind.QuestDone => "Quête rendue", DeedKind.QuestDropped => "Quête abandonnée", DeedKind.RuinSearched => "Ruine fouillée", DeedKind.FirstVisit => "Première visite", DeedKind.WonBrawl => "Bagarre gagnée",

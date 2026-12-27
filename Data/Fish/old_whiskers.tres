@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FishResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FishResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/old_whiskers.tres" id="item"]
+
+[resource]
+script = ExtResource("script")
+Item = ExtResource("item")
+Weight = 1
+From = 21.0
+To = 5.0
+LikesRain = true
+Strength = 1.25
+MinSize = 140
+MaxSize = 200
+FirstWords = "Alors c’était vrai."

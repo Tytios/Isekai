@@ -186,7 +186,7 @@ public sealed partial class CombatSession
     {
         if (kind is GroundKind.Fire or GroundKind.Rubble)
         {
-            if (Arena.IsWalkable(cell) && Ground.KindAt(cell) is GroundKind.None or GroundKind.Web)
+            if (CanStand(cell) && Ground.KindAt(cell) is GroundKind.None or GroundKind.Web)
             {
                 SetGround(cell, kind, kind == GroundKind.Fire ? Rules.FireRounds : int.MaxValue);
             }

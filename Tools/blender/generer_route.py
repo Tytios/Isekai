@@ -26,6 +26,7 @@ decor.PALETTE.update({
     "paroi": ((0.105, 0.100, 0.112), 1.0), "paroi_sombre": ((0.072, 0.070, 0.084), 1.0), "sol_grotte": ((0.092, 0.076, 0.062), 1.0), "sol_grotte_b": ((0.074, 0.062, 0.054), 1.0),
     "noir_galerie": ((0.004, 0.004, 0.007), 1.0), "couverture": ((0.150, 0.040, 0.036), 1.0), "couverture_b": ((0.045, 0.062, 0.092), 1.0), "corde": ((0.36, 0.29, 0.18), 1.0), "paille_seche": ((0.30, 0.225, 0.105), 1.0),
     "sol_dalle": ((0.120, 0.128, 0.150), 1.0), "sol_dalle_b": ((0.094, 0.100, 0.122), 1.0), "paroi_taillee": ((0.128, 0.138, 0.168), 1.0), "paroi_taillee_b": ((0.092, 0.100, 0.128), 1.0), "soie": ((0.46, 0.47, 0.50), 1.0),
+    "poisson": ((.50, .57, .66), .3), "poisson_dos": ((.14, .23, .32), .4), "terre_cuite": ((0.215, 0.105, 0.062), 1.0), "terre_cuite_b": ((0.165, 0.080, 0.050), 1.0),
     "fourrure": ((0.095, 0.068, 0.050), 1.0),
 })
 
@@ -608,6 +609,74 @@ def den_throne():
     return b.finish("den_throne")
 
 
+def den_brazier():
+    """Un brasero à trois pieds, froid : du charbon, et une braise qui n'a pas renoncé."""
+    b = Builder()
+    rng = random.Random(4)
+    for k in range(3):
+        a = math.tau * k / 3 + .4
+        rod(b, (math.cos(a) * .44, math.sin(a) * .44, 0), (math.cos(a) * .20, math.sin(a) * .20, .62), .040, "metal", r1=.034, sides=6)
+        rod(b, (math.cos(a) * .20, math.sin(a) * .20, .62), (math.cos(a) * .40, math.sin(a) * .40, .94), .034, "metal", r1=.026, sides=6)
+    cylinder(b, 0, 0, .26, .30, .30, "metal", segments=9)
+    for (z0, r0), (z1, r1) in zip([(.58, .16), (.66, .32), (.86, .46)], [(.66, .32), (.86, .46), (.93, .50)]):
+        cylinder(b, 0, 0, z0, z1, r0, "metal", segments=9, top_radius=r1)
+    cylinder(b, 0, 0, .92, .935, .44, "cendre", segments=9)
+    for k in range(13):
+        a, r = rng.uniform(0, math.tau), math.sqrt(rng.random()) * .34
+        add_rock(b, Vector((math.cos(a) * r, math.sin(a) * r, .95 + rng.uniform(0, .07))), rng.uniform(.07, .12), rng, "braise" if k in (3, 8) else "tronc" if k % 3 else "roche_sombre", .8)
+    return b.finish("den_brazier")
+
+
+def den_lantern():
+    """La lanterne qui pend au porche : on la décroche en descendant. Origine à l'anneau."""
+    b = Builder()
+    n = 7
+    ring = [Vector((math.cos(math.tau * k / n) * .035, 0, -.035 + math.sin(math.tau * k / n) * .035)) for k in range(n + 1)]
+    for p, q in zip(ring, ring[1:]):
+        rod(b, p, q, .008, "metal", sides=5)
+    cylinder(b, 0, 0, -.13, -.065, .085, "metal", segments=6, top_radius=.02)
+    cylinder(b, 0, 0, -.28, -.13, .058, "lueur", segments=6)
+    for k in range(6):
+        a = math.tau * (k + .5) / 6
+        rod(b, (math.cos(a) * .072, math.sin(a) * .072, -.285), (math.cos(a) * .072, math.sin(a) * .072, -.125), .008, "metal", sides=4)
+    cylinder(b, 0, 0, -.315, -.28, .088, "metal", segments=6)
+    return b.finish("den_lantern")
+
+
+def den_urns():
+    """Trois jarres de la citerne : une debout, une couchée, une fendue."""
+    b = Builder()
+    rng = random.Random(9)
+    profile = [(0, .13), (.12, .25), (.38, .32), (.62, .26), (.74, .13), (.84, .13), (.88, .18)]
+    for x, y, s in ((0, 0, 1.0), (.58, .22, .74)):
+        for (z0, r0), (z1, r1) in zip(profile, profile[1:]):
+            cylinder(b, x, y, z0 * s, z1 * s, r0 * s, "terre_cuite" if z0 not in (.38,) else "terre_cuite_b", segments=9, top_radius=r1 * s)
+        cylinder(b, x, y, .86 * s, .885 * s, .13 * s, "noir_galerie", segments=9)
+    # La troisième est couchée : son ventre, son col vers l'allée.
+    for (z0, r0), (z1, r1) in zip(profile, profile[1:]):
+        rod(b, (-.30 - z0 * .8, -.36 - z0 * .25, .26), (-.30 - z1 * .8, -.36 - z1 * .25, .26), max(r0, .01) * .82, "terre_cuite_b", r1=r1 * .82, sides=9)
+    for k in range(6):
+        add_rock(b, Vector((rng.uniform(-.2, .7), rng.uniform(-.75, -.4), .02)), rng.uniform(.05, .10), rng, "terre_cuite", .35)
+    return b.finish("den_urns")
+
+
+def river_fish():
+    """Le poisson qu'on voit sauter, ou finir dans la main : un gardon à grands plans, 1 m de long (le jeu le met à sa taille)."""
+    b = Builder()
+    rings = [(-.50, .035), (-.40, .10), (-.20, .17), (.05, .165), (.28, .08), (.38, .045)]
+    loops = [[Vector((x, math.cos(math.tau * (k + .5) / 6) * r * .52, math.sin(math.tau * (k + .5) / 6) * r)) for k in range(6)] for x, r in rings]
+    for low, high in zip(loops, loops[1:]):
+        for k in range(6):
+            j = (k + 1) % 6
+            b.face([low[k], high[k], high[j], low[j]], "poisson_dos" if k in (1,) else "poisson")
+    b.face(loops[0], "poisson")
+    b.face(list(reversed(loops[-1])), "poisson")
+    for s in (-1, 1):
+        decor.prism(b, [Vector((.35, -.012, 0)), Vector((.35, -.012, s * .04)), Vector((.52, -.012, s * .17)), Vector((.46, -.012, 0))], Vector((0, .024, 0)), "poisson_dos")
+    decor.prism(b, [Vector((-.14, -.012, .14)), Vector((-.04, -.012, .27)), Vector((.16, -.012, .12))], Vector((0, .024, 0)), "poisson_dos")
+    return b.finish("river_fish")
+
+
 def hex_cave(name, seed):
     rng = random.Random(seed)
     b = decor.tile(name, "sol_grotte", jitter=.03, rim_material="sol_grotte_b", body_material="paroi_sombre", top_paint=lambda c: "sol_grotte" if noise.noise(c * 1.3 + Vector((seed, 0, 0))) > -.12 else "sol_grotte_b", seed=seed)
@@ -759,7 +828,7 @@ MODELS = {
     "den_bend_left": ("den", lambda: corridor("den_bend_left", 38, 5)), "den_bend_right": ("den", lambda: corridor("den_bend_right", -38, 6)), "den_straight": ("den", lambda: corridor("den_straight", 0, 8)),
     "den_fork_left": ("den", lambda: fork("den_fork_left", -1, 15)), "den_fork_right": ("den", lambda: fork("den_fork_right", 1, 16)), "den_nook": ("den", lambda: nook("den_nook", 17)),
     "vault_fork_left": ("den", lambda: fork("vault_fork_left", -1, 15, True)), "vault_fork_right": ("den", lambda: fork("vault_fork_right", 1, 16, True)), "vault_nook": ("den", lambda: nook("vault_nook", 17, True)),
-    "den_crawl": ("den", den_crawl), "den_embers": ("den", den_embers),
+    "den_brazier": ("den", den_brazier), "den_lantern": ("den", den_lantern), "den_urns": ("den", den_urns), "river_fish": ("gather", river_fish), "den_crawl": ("den", den_crawl), "den_embers": ("den", den_embers),
     "den_bedroll": ("den", den_bedroll), "den_chest": ("den", den_chest), "den_throne": ("den", den_throne),
     "vault_entry": ("den", vault_entry), "vault_room_a": ("den", vault_room_a), "vault_room_b": ("den", vault_room_b), "vault_lair": ("den", vault_lair),
     "vault_bend_left": ("den", lambda: corridor("vault_bend_left", 38, 5, built=True)), "vault_bend_right": ("den", lambda: corridor("vault_bend_right", -38, 6, built=True)), "vault_straight": ("den", lambda: corridor("vault_straight", 0, 8, built=True)),

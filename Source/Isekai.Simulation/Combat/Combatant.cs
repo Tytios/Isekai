@@ -245,6 +245,9 @@ public sealed class Combatant
     /// <summary>Pas faits depuis le début de son tour.</summary>
     public int TurnSteps { get; internal set; }
 
+    /// <summary>Dans une salle sans lumière : il a frappé, on sait où il est jusqu'à son prochain tour.</summary>
+    public bool GaveItselfAway { get; internal set; }
+
     /// <summary>Il a déjà attaqué ce tour-ci.</summary>
     public bool HasAttacked { get; internal set; }
 

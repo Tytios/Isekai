@@ -34,7 +34,7 @@ public sealed partial class CombatSession
     // ───────────────────────────── Marcher ─────────────────────────────
 
     /// <summary>Peut-on se tenir sur cette case, eau gelée comprise (sans compter les occupants) ?</summary>
-    public bool CanStand(HexCoord cell) => Arena.IsWalkable(cell) || IsFrozenWater(cell);
+    public bool CanStand(HexCoord cell) => (Arena.IsWalkable(cell) && !Ground.Flooded.Contains(cell)) || IsFrozenWater(cell);
 
     /// <summary>Nombre de pas que coûte l'entrée sur une case.</summary>
     public int StepsInto(Combatant combatant, HexCoord cell)
@@ -60,7 +60,7 @@ public sealed partial class CombatSession
     /// <summary>Règles de marche de ce combattant : occupants, eau gelée, toiles, et le moins de feu possible à pas égaux.</summary>
     private HexTravel TravelOf(Combatant combatant) => new()
     {
-        IsBlocked = c => IsOccupied(c, combatant),
+        IsBlocked = c => IsOccupied(c, combatant) || (Ground.Flooded.Contains(c) && !IsFrozenWater(c)),
         IsOpen = Ground.IsEmpty ? null : IsFrozenWater,
         Steps = Ground.IsEmpty ? null : c => StepsInto(combatant, c),
         IsAvoided = Ground.IsEmpty ? null : c => Burns(combatant, c),
@@ -71,7 +71,7 @@ public sealed partial class CombatSession
         => HexPathfinder.Reachable(Arena, combatant.Position, steps, TravelOf(combatant));
 
     private bool IsFrozenWater(HexCoord cell)
-        => Ground.KindAt(cell) == GroundKind.Ice && Arena.TryGet(cell, out HexCell content) && content.Terrain == HexTerrain.Water;
+        => Ground.KindAt(cell) == GroundKind.Ice && IsWater(cell);
 
     // ───────────────────────────── Dégâts du décor ─────────────────────────────
 
@@ -125,12 +125,12 @@ public sealed partial class CombatSession
         for (int left = distance; left > 0;)
         {
             HexCoord next = cell + step;
-            if (!Arena.TryGet(next, out HexCell content))
+            if (!Arena.Contains(next))
             {
                 return new PushForecast(path, PushEnd.Edge);
             }
 
-            if (content.Terrain == HexTerrain.Water && !IsFrozenWater(next))
+            if (IsWater(next) && !IsFrozenWater(next))
             {
                 return new PushForecast(path, PushEnd.Water);
             }
@@ -226,7 +226,7 @@ public sealed partial class CombatSession
     /// <summary>Cette case peut-elle prendre feu ?</summary>
     public bool CanBurn(HexCoord cell)
     {
-        if (!Arena.TryGet(cell, out HexCell content) || content.Terrain == HexTerrain.Water)
+        if (!Arena.TryGet(cell, out HexCell content) || IsWater(cell))
         {
             return false;
         }
@@ -242,7 +242,7 @@ public sealed partial class CombatSession
     /// <summary>Change le sol d'une case, si elle s'y prête. Renvoie vrai si quelque chose a changé.</summary>
     public bool ChangeGround(HexCoord cell, GroundKind kind)
     {
-        if (!Arena.TryGet(cell, out HexCell content))
+        if (!Arena.Contains(cell))
         {
             return false;
         }
@@ -265,10 +265,10 @@ public sealed partial class CombatSession
             case GroundKind.Ice when now == GroundKind.Fire && !Arena.IsWalkable(cell):
                 SetGround(cell, GroundKind.None, 0);
                 return true;
-            case GroundKind.Ice when content.Terrain == HexTerrain.Water || Arena.IsWalkable(cell):
+            case GroundKind.Ice when IsWater(cell) || Arena.IsWalkable(cell):
                 SetGround(cell, GroundKind.Ice, Rules.IceRounds);
                 return true;
-            case GroundKind.Web when now == GroundKind.None && Arena.IsWalkable(cell):
+            case GroundKind.Web when now == GroundKind.None && CanStand(cell):
                 SetGround(cell, GroundKind.Web, Rules.WebRounds);
                 return true;
             default:

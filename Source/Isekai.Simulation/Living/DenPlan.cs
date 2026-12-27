@@ -60,6 +60,7 @@ public sealed record DenPost(Vector2 At, float Yaw, DenTask Task, float Other = 
 }
 
 /// <summary>Qui occupe un souterrain : ses murs et son mobilier en dépendent.</summary>
+/// <remarks>Le numéro est écrit dans les données et part chez l'autre joueur : une valeur nouvelle s'ajoute à la fin.</remarks>
 public enum DenStyle
 {
     /// <summary>Un repaire de bandits.</summary>
@@ -73,6 +74,12 @@ public enum DenStyle
 
     /// <summary>Des salles bâties, avec des statues et des lampes froides.</summary>
     Garrison,
+
+    /// <summary>Une citerne : des salles bâties où l'eau stagne, et monte quand on s'y bat.</summary>
+    Cistern,
+
+    /// <summary>Une carrière dont on a éteint toutes les lampes.</summary>
+    Quarry,
 }
 
 /// <summary>Une salle gardée.</summary>
@@ -207,7 +214,7 @@ public sealed class DenPlan
     public static DenPlan Dungeon(int seed, string id, DenStyle style, IReadOnlyList<int> dwellers, IReadOnlyList<DenSide>? sides = null)
     {
         SeededRandom random = Draw.For(seed, "dungeon-plan-" + id);
-        var plan = new DenPlan { _set = style == DenStyle.Garrison ? "vault_" : "den_", _sides = sides ?? Array.Empty<DenSide>(), _leans = Draw.For(seed, "dungeon-side-" + id) };
+        var plan = new DenPlan { _set = style is DenStyle.Garrison or DenStyle.Cistern ? "vault_" : "den_", _sides = sides ?? Array.Empty<DenSide>(), _leans = Draw.For(seed, "dungeon-side-" + id) };
         plan.Open();
         int first = random.Next(0, 2);
         string[] rooms = Enumerable.Range(0, dwellers.Count).Select(i => i == dwellers.Count - 1 ? "lair" : (i + first) % 2 == 0 ? "room_a" : "room_b").ToArray();
@@ -353,7 +360,7 @@ public sealed class DenPlan
         Vector2 On(float x, float z) => center + Rotate(new Vector2(x, z), turned);
         void Put(string model, float x, float z, float turn, float size) => _props.Add(new DenProp(model, On(x, z), turned + turn, size));
         Vector2 spot = side.Kind switch { DenSideKind.Cache => On(0, -1.8f), DenSideKind.Wounded => On(-0.3f, -1.5f), DenSideKind.Rest => On(0, -0.6f), _ => On(0, -2.4f) };
-        string litter = style switch { DenStyle.Nest => "den_cocoon", DenStyle.Garrison => "vault_statue", _ => "crate" };
+        string litter = Litter(style);
         switch (side.Kind)
         {
             case DenSideKind.Cache:
@@ -466,7 +473,7 @@ public sealed class DenPlan
     private void Dress(string room, DenStyle style, Vector2 center, float radius, float yaw, IRandom random)
     {
         void Put(string model, float x, float z, float turn, float size) => _props.Add(new DenProp(model, center + Rotate(new Vector2(x, z), yaw), yaw + turn, size));
-        string litter = style switch { DenStyle.Nest => "den_cocoon", DenStyle.Garrison => "vault_statue", _ => "crate" };
+        string litter = Litter(style);
         switch (room)
         {
             case "room_a":
@@ -486,7 +493,7 @@ public sealed class DenPlan
                 Put(litter, 4.6f, -1.6f, -1.3f, 0.6f);
                 break;
             default:
-                if (style != DenStyle.Nest)
+                if (style is DenStyle.Camp or DenStyle.Garrison)
                 {
                     Put(style == DenStyle.Garrison ? "vault_seat" : "den_throne", 0, -radius + 1.7f, MathF.PI, 0.8f);
                 }
@@ -497,7 +504,26 @@ public sealed class DenPlan
                 Put(litter, 5.0f, 0.4f, -1.4f, 0.6f);
                 break;
         }
+
+        if (style == DenStyle.Quarry)
+        {
+            // Près de l'ouverture, un peu à l'écart du chemin : on l'allume en entrant, et toute la salle apparaît.
+            Put(Brazier, 2.4f, radius - 2.6f, 0, 0.5f);
+        }
     }
+
+    /// <summary>Le modèle des braseros : l'affichage les retrouve à ce nom.</summary>
+    public const string Brazier = "den_brazier";
+
+    /// <summary>Ce qui traîne contre les murs.</summary>
+    private static string Litter(DenStyle style) => style switch
+    {
+        DenStyle.Nest => "den_cocoon",
+        DenStyle.Garrison => "vault_statue",
+        DenStyle.Cistern => "den_urns",
+        DenStyle.Quarry => "ore_pile",
+        _ => "crate",
+    };
 
     /// <summary>La table du dortoir, dans sa salle.</summary>
     private static readonly Vector2 TableAt = new(1.7f, -1.7f);

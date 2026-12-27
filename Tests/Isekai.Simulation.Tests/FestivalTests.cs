@@ -10,10 +10,12 @@ public class FestivalTests
     [Fact]
     public void Each_season_has_exactly_one_festival()
     {
-        var days = Enumerable.Range(0, 28).Where(FestivalClock.IsFeastDay).ToList();
+        var days = Enumerable.Range(0, 28).Where(d => FestivalClock.IsFeastDay(d)).ToList();
         Assert.Equal(4, days.Count);
         Assert.Equal(4, days.Select(WeatherClock.SeasonOf).Distinct().Count());
         Assert.All(Enumerable.Range(0, 28), d => Assert.True(FestivalClock.IsFeastDay(d + FestivalClock.DaysUntil(d))));
+        // Un autre village fête un autre jour : on peut faire les deux.
+        Assert.All(Enumerable.Range(0, 28), d => Assert.True(FestivalClock.IsFeastDay(d + FestivalClock.DaysUntil(d, 5), 5) && !FestivalClock.IsFeastDay(d + FestivalClock.DaysUntil(d, 5))));
     }
 
     [Fact]

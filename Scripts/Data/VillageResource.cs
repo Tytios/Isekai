@@ -117,6 +117,14 @@ public partial class VillageResource : Resource
     [Export]
     public string WorksKeeper { get; set; } = string.Empty;
 
+    /// <summary>Ce qu'il dit en ouvrant ses comptes.</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string WorksHello { get; set; } = string.Empty;
+
+    /// <summary>Jour de ses fêtes dans la saison (0 : le premier). La marchande et la musique vont d'un village à l'autre.</summary>
+    [Export(PropertyHint.Range, "0,6")]
+    public int FeastDay { get; set; } = Simulation.Town.FestivalClock.FeastDay;
+
     /// <summary>Ses fêtes, une par saison.</summary>
     [Export]
     public Godot.Collections.Array<FestivalResource> Festivals { get; set; } = new();

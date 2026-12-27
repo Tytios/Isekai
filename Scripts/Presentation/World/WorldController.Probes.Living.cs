@@ -821,6 +821,13 @@ public partial class WorldController
             return true;
         }
 
+        // « fish » : une ligne à l'eau ; « fish:bite », « fish:fight » : l'instant voulu, qui dure.
+        if (scene.Split(':')[0] == "fish")
+        {
+            ShowFishing(scene.Split(':').ElementAtOrDefault(1) ?? string.Empty);
+            return true;
+        }
+
         // « fight:open », far, tired, refused ou engaged : l'icône de chaque état.
         if (scene.Split(':') is ["fight", var state])
         {

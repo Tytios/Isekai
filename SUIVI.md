@@ -1,6 +1,6 @@
 # Suivi : pense-bête
 
-*Mis à jour le 26/12/2026.* 🔴 à faire · 🟡 en cours · ⏸️ t'attend · ✅ fait
+*Mis à jour le 27/12/2026.* 🔴 à faire · 🟡 en cours · ⏸️ t'attend · ✅ fait
 
 ## En cours et à faire (le plus important en haut)
 
@@ -15,18 +15,22 @@
 |---|---|---|
 | ⏸️ | **Trame principale** : à toi ; retenu, le héros a pris la place du vrai enfant ; son but est de le retrouver, derrière la porte du miroir ; à étoffer (`Docs/lore.md`, §1) | 26/12 |
 | ⏸️ | **Trois histoires et six épreuves de rang** : textes provisoires de ma main (et ceux des premiers jours), à corriger (résumés dans `Docs/lore.md`, §9 bis) | 26/12 |
+| ⏸️ | **Sept nouvelles musiques** : je ne peux pas les entendre ; me dire lesquelles changer (donjons, donjons profonds, capitale, neige, trois airs de fête) | 27/12 |
 | ⏸️ | **Manette** : l'essayer avec une vraie, je n'ai pu que simuler ses boutons | 25/12 |
 | ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` à ton ami et l'essayer entre deux ordinateurs | 25/12 |
 | ⏸️ | **Maison familiale** : lit gratuit de 20 h à 5 h, soupe jusqu’à la moitié des PV, à confirmer | 25/12 |
 | ⏸️ | **Cinématique** : te reconnecter à trismega, refaire les images avec toi, confirmer leur licence | 24/12 |
 | ⏸️ | **Noms à valider** : capitale, zones, villages, habitants, qui vit avec qui, qui vend quoi et qui est maître de quel métier | 25/12 |
 | ⏸️ | **Anglais à relire** : surtout les noms traduits (Old Colas, Big-Belly, Tongs-and-Hammer…) | 26/12 |
-| ⏸️ | **Titre du jeu** : « Ponderis », choisi ; pas encore affiché dans le jeu, marque à vérifier avant de publier | 26/12 |
+| ⏸️ | **Titre du jeu** : « Ponderis », affiché dans le jeu ; marque à vérifier avant de publier | 26/12 |
 
 ## Fait
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Combegrise vivante** : quatre chantiers et une fête par saison, deux jours après celles de La Croisée | 27/12 |
+| ✅ | **Pêche** : huit poissons selon l'heure, la saison et la pluie, trois plats | 27/12 |
+| ✅ | **Deux donjons à règle propre** : la citerne où l'eau monte, la carrière sans lumière ; titre Ponderis et sa balance | 27/12 |
 | ✅ | **Premiers indices de la trame** : fièvre, cuillère, dessin et épée de bois, chez tes parents ; lore en pause à ta demande | 26/12 |
 | ✅ | **Village vivant** : quatre chantiers à financer qui changent La Croisée, une fête par saison avec jeu et marchande | 26/12 |
 | ✅ | **La lance et les sons du monde** : une arme de distance qui arrête net ; nature, lieux, nuit et saisons s'entendent | 26/12 |

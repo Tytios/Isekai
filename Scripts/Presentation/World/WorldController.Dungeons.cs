@@ -72,7 +72,8 @@ public partial class WorldController
 
     private void PlaceDungeons(IReadOnlyCollection<HexCoord> avoid)
     {
-        List<DungeonResource> all = Catalog.Dungeons.OrderBy(d => d.Distance).ToList();
+        // Les derniers venus se placent après les autres : dans une partie commencée, aucun porche ne change de place.
+        List<DungeonResource> all = Catalog.Dungeons.OrderBy(d => d.Style >= DenStyle.Cistern).ThenBy(d => d.Distance).ToList();
         IReadOnlyList<HexCoord> cells = Dungeons.Place(_world.CellAt, all.Select(d => d.Distance).ToList(), Seed,
             c => avoid.All(a => a.DistanceTo(c) > 1) && _ruins.All(r => r.DistanceTo(c) > 1) && !InVillage(c) && !OnAnyRoad(c)
                 && Grid.FootingAt(Grid.CellToWorld(c), GateFootprint, GateShift).IsSound);
@@ -113,6 +114,11 @@ public partial class WorldController
                 gate.GlobalPosition = site.At;
                 gate.Rotation = new Vector3(0f, GateYaw(site), 0f);
                 site.View = gate;
+                if (site.Data.Style is DenStyle.Cistern or DenStyle.Quarry)
+                {
+                    HangLantern(gate);
+                }
+
                 _obstacles.Add(GateObstacle(site));
             }
 
@@ -121,6 +127,19 @@ public partial class WorldController
                 view.Visible = _fog.IsVisible(site.Cell) || _fog.Explored.Contains(site.Cell);
             }
         }
+    }
+
+    /// <summary>La lanterne qu'on prend en descendant là où l'on n'y voit rien : elle se voit du dehors.</summary>
+    private static void HangLantern(Node3D gate)
+    {
+        var hook = new Node3D { Name = "Lantern", Position = new Vector3(0.62f, 2.1f, 0.12f) };
+        var iron = new StandardMaterial3D { AlbedoColor = new Color(0.13f, 0.12f, 0.12f), Roughness = 0.8f };
+        hook.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.014f, BottomRadius = 0.014f, Height = 1.45f, RadialSegments = 5, Rings = 1, Material = iron }, Position = Vector3.Up * 1.05f });
+        var lamp = GD.Load<PackedScene>("res://Assets/Models/Generated/den/den_lantern.glb").Instantiate<Node3D>();
+        lamp.Scale = Vector3.One * 1.6f;
+        hook.AddChild(lamp);
+        hook.AddChild(new OmniLight3D { LightColor = new Color(1f, 0.74f, 0.44f), LightEnergy = 1.6f, OmniRange = 5f, OmniAttenuation = 1.2f, Position = new Vector3(0f, 0.1f, 0.6f) });
+        gate.AddChild(hook);
     }
 
     /// <summary>Le porche regarde vers le départ : c'est de là qu'on arrive.</summary>

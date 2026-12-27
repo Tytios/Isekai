@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/fish_skewer.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "fish_skewer"
+Weight = 0.5
+Name = "Brochette du bord de l’eau"
+Description = "Deux gardons, une branche, un feu. Rend 18 d’endurance et 4 PV."
+Icon = ExtResource("art")
+Price = 6
+HealHp = 4
+RestoreStamina = 18

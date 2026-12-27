@@ -6399,10 +6399,6 @@ msgid "HORS LIGNE"
 msgstr "OFFLINE"
 
 #: MainMenu
-msgid "ISEKAI"
-msgstr "ISEKAI"
-
-#: MainMenu
 msgid "Le jeu s'est fermé brutalement la dernière fois.\n« {0} » a été retrouvée, telle qu'à {1}."
 msgstr "The game closed abruptly last time.\n“{0}” has been recovered, as it was at {1}."
 
@@ -6421,10 +6417,6 @@ msgstr "OPTIONS"
 #: MainMenu
 msgid "PARTIES"
 msgstr "SAVES"
-
-#: MainMenu
-msgid "PROTOTYPE  ·  NOM DE CODE"
-msgstr "PROTOTYPE  ·  CODE NAME"
 
 #: MainMenu
 msgid "QUITTER"
@@ -18065,3 +18057,603 @@ msgstr "A house, two tall people, and a little one in the middle. On the back, i
 #: HouseFamily
 msgid "Ta première épée. En bois, à la taille de quelqu'un qui n'existe plus. La poignée est creusée par un petit pouce. Tu la prends. Le creux est du mauvais côté."
 msgstr "Your first sword. Wooden, sized for someone who no longer exists. The grip is worn hollow by a small thumb. You pick it up. The hollow is on the wrong side."
+
+#: CombatController
+msgid "·   L'EAU VA MONTER ICI"
+msgstr "·   THE WATER WILL RISE HERE"
+
+#: WorldController.Fishing
+msgid "·  ta plus belle prise"
+msgstr "·  your best catch"
+
+#: WorldController.Fishing
+msgid "ATTENDS QUE LE BOUCHON PLONGE"
+msgstr "WAIT FOR THE FLOAT TO GO UNDER"
+
+#: CombatController
+msgid "Aller ici : {0} pas   ·   {1} PD{2}{3}{4}"
+msgstr "Go here: {0} steps   ·   {1} AP{2}{3}{4}"
+
+#: Fish/old_whiskers:FirstWords
+msgid "Alors c’était vrai."
+msgstr "So it was true."
+
+#: Festivals/mine_winter:Coming
+msgid "Apporte un manteau {quand}. C’est la nuit des Lampes : on reste dehors jusqu’à la dernière."
+msgstr "Bring a coat {quand}. It’s the Night of Lamps: we stay out until the last one."
+
+#: Festivals/mine_autumn:Hello
+msgid "Après la Pesée, on range les échelles d’été. L’hiver, on travaille plus bas : il y fait meilleur."
+msgstr "After the Weighing, we put the summer ladders away. In winter we work deeper: it’s warmer down there."
+
+#: Festivals/mine_winter:Hello
+msgid "Au fond, quand ta lampe s’éteint, tu t’assois et tu attends qu’on vienne. Ici, on vient toujours. C’est ça qu’on fête."
+msgstr "Down there, when your lamp goes out, you sit and wait for someone to come. Here, someone always comes. That’s what we’re celebrating."
+
+#: Dungeons/carriere:Story
+msgid "Au mur du fond, un tableau de crochets, et une lampe à chacun. Toutes éteintes, toutes remplies. Il manque la douze. Par terre, il y a son jeton."
+msgstr "On the far wall, a board of hooks, with a lamp on each. All out, all filled. Number twelve is missing. On the floor lies its token."
+
+#: Festivals/mine_spring:Hello
+msgid "Aujourd’hui, le premier qui dit « filon » paie sa tournée."
+msgstr "Today, the first one to say “seam” buys a round."
+
+#: Works/winch:Pitch
+msgid "Aujourd’hui, on remonte le minerai à dos. J’ai quarante-deux ans, mon dos en a soixante. Un treuil, un vrai, et on remonte trois fois plus avec trois fois moins de jurons."
+msgstr "Right now we haul the ore up on our backs. I’m forty-two, my back is sixty. A winch, a real one, and we’d bring up three times more with three times less swearing."
+
+#: Fish/perch:FirstWords
+msgid "Aïe. Elle pique."
+msgstr "Ouch. It stings."
+
+#: Items/pike:Description
+msgid "Beaucoup de dents pour un seul poisson."
+msgstr "A lot of teeth for just one fish."
+
+#: CombatController.Rooms
+msgid "Brasero éteint : passe à côté pour l'allumer."
+msgstr "Cold brazier: walk past it to light it."
+
+#: Items/fish_skewer:Name
+msgid "Brochette du bord de l’eau"
+msgstr "Waterside Skewer"
+
+#: Items/carp:Name
+msgid "Carpe dorée"
+msgstr "Golden Carp"
+
+#: Festivals/mine_winter:Hello
+msgid "Celui dont la lampe tient jusqu’au matin a de la chance toute l’année. Ou de la bonne huile."
+msgstr "If your lamp lasts till morning, you’re lucky all year. Or you bought good oil."
+
+#: Items/carp:Description
+msgid "Certaines ont l’âge du village. On leur dit bonsoir."
+msgstr "Some are as old as the village. People wish them good evening."
+
+#: Festivals/mine_spring:Hello
+msgid "Chaque lampe est à quelqu’un. Celle du haut est à ceux qui ne sont pas remontés."
+msgstr "Every lamp belongs to someone. The one at the top belongs to those who never came back up."
+
+#: Festivals/mine_winter:Hello
+msgid "Chut. Écoute. Voilà. C’est ça, le bruit du village quand personne ne creuse."
+msgstr "Shh. Listen. There. That’s what the village sounds like when nobody’s digging."
+
+#: Festivals/mine_winter:GameText
+msgid "Cinq boules de neige. Ici, la neige est grise, elle se voit bien sur la cible. C’est le seul avantage."
+msgstr "Five snowballs. The snow is grey here, so it shows up nicely on the target. That’s the only advantage."
+
+#: Festivals/mine_autumn:GameText
+msgid "Cinq cailloux à placer au milieu de la cible, ni trop à gauche, ni trop bas. Tibalt compte les points. Tibalt compte tout."
+msgstr "Five pebbles to land in the middle of the target, not too far left, not too low. Tibalt keeps score. Tibalt keeps everything."
+
+#: Festivals/mine_summer:GameText
+msgid "Cinq galets, une cible couchée puis redressée, parce que couchée on ne voyait rien. Garrun a un bras long comme une charrette."
+msgstr "Five round stones, and a target that was lying flat until we stood it up, because nobody could see it. Garrun has an arm as long as a cart."
+
+#: Festivals/mine_spring:GameText
+msgid "Cinq pioches émoussées, une cible en paille. Tout le monde recule de dix pas. Ysolde recule de vingt, et ce n’est pas elle qui lance."
+msgstr "Five blunt pickaxes, one straw target. Everybody takes ten steps back. Ysolde takes twenty, and Ysolde isn’t even the one throwing."
+
+#: CombatController
+msgid "DANS LE NOIR"
+msgstr "IN THE DARK"
+
+#: CombatController
+msgid "Dans le noir : {0}"
+msgstr "In the dark: {0}"
+
+#: Dungeons/citerne:Threshold
+msgid "Des marches mouillées. En bas, une goutte tombe, puis une autre, et une voix les compte. Une lanterne pend au porche. Dessous, un écriteau : « La lumière est offerte. L’eau, non. »"
+msgstr "Wet steps. Below, a drop falls, then another, and a voice counts them. A lantern hangs from the porch. Under it, a sign: “The light is free. The water is not.”"
+
+#: Dungeons/citerne:Story
+msgid "Des milliers de reçus sèchent sur des fils. Un par averse, depuis toujours, tous payés. Le dernier est daté de demain. L’encre coule encore."
+msgstr "Thousands of receipts are drying on strings. One per shower, since forever, all paid. The last one is dated tomorrow. The ink is still running."
+
+#: Items/fish_skewer:Description
+msgid "Deux gardons, une branche, un feu. Rend 18 d’endurance et 4 PV."
+msgstr "Two roach, one branch, one fire. Restores 18 stamina and 4 HP."
+
+#: Festivals/mine_winter:MerchantHello
+msgid "Deux jours de neige pour arriver jusqu’ici. Et vous éteignez tout quand j’arrive. Je ne le prends pas mal."
+msgstr "Two days of snow to get here. And you put everything out the moment I arrive. I’m not taking it personally."
+
+#: Festivals/mine_spring:MerchantHello
+msgid "Deux jours de route depuis la Croisée, et tout ce monde qui cligne des yeux. On dirait qu’on m’attendait. On m’attendait ?"
+msgstr "Two days on the road from the Crossing, and all these people blinking. You’d think you were waiting for me. Were you waiting for me?"
+
+#: Works/bell:Before
+msgid "Deux poteaux, et une cloche par terre, dans l’herbe, avec une fente où l’on passerait la main. Quelqu’un y a planté des fleurs. Elles ont fané."
+msgstr "Two posts, and a bell on the ground, in the grass, with a crack you could fit a hand through. Someone planted flowers in it. They wilted."
+
+#: Quests/story_quarry:Thanks
+msgid "Douze. … C’était une petite, elle chantait en descendant. Alors elle est remontée sans sa lampe, ou pas. Je le raccroche au tableau. Comme ça, le compte y est."
+msgstr "Twelve. … She was a tiny thing, she used to sing on the way down. So she came back up without her lamp, or she didn’t. I’ll hang it back on the board. That way, the count is right."
+
+#: Items/trout:Description
+msgid "Elle ne mord qu’à la fraîche, et seulement si on a l’air de s’en moquer."
+msgstr "It only bites in the cool of the morning, and only if you look as if you don’t care."
+
+#: Items/smoked_fish:Description
+msgid "Elle se garde, elle se coupe en deux, elle fait des amis. Rend 22 d’endurance et 6 PV."
+msgstr "It keeps, it splits in two, it makes friends. Restores 22 stamina and 6 HP."
+
+#: Fish/carp:FirstWords
+msgid "Elle t’a regardé comme on regarde un enfant qui court."
+msgstr "It looked at you the way you’d look at a child running."
+
+#: Cards/skill_day_done:Name
+msgid "Fin de poste"
+msgstr "End of Shift"
+
+#: Festivals/mine_autumn:Coming
+msgid "Garde tes sous pour {quand} : c’est la Pesée. Celui qui devine juste ne paie rien de la soirée."
+msgstr "Save your coins for {quand}: it’s the Weighing. Whoever guesses right pays for nothing all evening."
+
+#: Festivals/mine_summer:Hello
+msgid "Garrun a allumé le feu. Forcément, avec lui, on le voit de la Croisée."
+msgstr "Garrun lit the fire. So of course you can see it from the Crossing."
+
+#: WorldController.Fishing
+msgid "IL TIRE : RELÂCHE"
+msgstr "IT'S PULLING: LET GO"
+
+#: Fish/eel:FirstWords
+msgid "Il a fallu s’y reprendre à trois fois. Pas pour la pêcher : pour la tenir."
+msgstr "It took three tries. Not to catch it: to hold it."
+
+#: Dungeons/carriere:AngryCry
+msgid "Il compte les lampes. Il y en a une de trop."
+msgstr "He counts the lamps. There’s one too many."
+
+#: Quests/story_quarry:Title
+msgid "Il en manque une"
+msgstr "One Is Missing"
+
+#: Items/roach:Description
+msgid "Il est partout, il mange tout, il n’en veut à personne. Bon grillé."
+msgstr "It’s everywhere, it eats everything, it holds no grudge. Good grilled."
+
+#: Fish/char:FirstWords
+msgid "Il est plus chaud que l’eau. À peine."
+msgstr "It’s warmer than the water. Barely."
+
+#: Works/glass:DailyText
+msgid "Il fait doux, là-dedans, et ça sent la pluie. Tu cueilles ce qui dépasse."
+msgstr "It’s mild in there, and it smells of rain. You pick whatever sticks out."
+
+#: WorldController.Fishing
+msgid "Il s'est décroché."
+msgstr "It slipped the hook."
+
+#: Festivals/mine_autumn:Hello
+msgid "J’ai dit deux cent douze. Zélie a dit deux cent treize. On ne se parle plus jusqu’à demain."
+msgstr "I said two hundred and twelve. Zélie said two hundred and thirteen. We’re not speaking until tomorrow."
+
+#: Festivals/mine_summer:Hello
+msgid "J’ai passé la matinée assis. J’ai mal partout. Le corps ne comprend pas."
+msgstr "I spent the morning sitting down. Everything hurts. My body doesn’t understand."
+
+#: Festivals/mine_spring:Hello
+msgid "J’ai pris le soleil sur le nez. Ça fait mal. C’est très bien."
+msgstr "I caught the sun on my nose. It hurts. It’s wonderful."
+
+#: Quests/story_quarry:Description
+msgid "J’ai tenu la lampisterie de la carrière pendant vingt-six ans. Trente jetons le matin, trente le soir. Le dernier jour, j’en ai compté vingt-neuf, et on m’a dit de rentrer chez moi. Je suis rentré. Je n’aurais pas dû. Le douze, s’il vous plaît."
+msgstr "I ran the quarry’s lamp room for twenty-six years. Thirty tokens in the morning, thirty at night. On the last day I counted twenty-nine, and they told me to go home. I went home. I shouldn’t have. Number twelve, please."
+
+#: CombatController.Rooms
+msgid "L'eau monte. Le dallage du milieu reste sec."
+msgstr "The water is rising. The paving in the middle stays dry."
+
+#: Dungeons/carriere:Name
+msgid "La Carrière éteinte"
+msgstr "The Unlit Quarry"
+
+#: Dungeons/citerne:Name
+msgid "La Citerne du Péage"
+msgstr "The Toll Cistern"
+
+#: Festivals/mine_autumn:Name
+msgid "La Grande Pesée"
+msgstr "The Great Weighing"
+
+#: Dungeons/citerne:MasterName
+msgid "La Perceptrice"
+msgstr "The Collector"
+
+#: Cards/skill_undertow:Description
+msgid "La Perceptrice la présentait comme un service. À 3 cases ou moins : {dmg} dégâts, et la case de la cible gèle, avec celles d’à côté."
+msgstr "The Collector called it a service. Within 3 cells: {dmg} damage, and the target’s cell freezes, along with those around it."
+
+#: Festivals/mine_spring:Name
+msgid "La Remontée"
+msgstr "The Climb"
+
+#: Works/winch:DailyText
+msgid "La benne du pied est pour ceux qui ont aidé. Tu prends ce qu’on t’a mis de côté."
+msgstr "The skip at the foot is for those who helped. You take what was set aside for you."
+
+#: Festivals/mine_winter:GameName
+msgid "La boule de neige noire"
+msgstr "Black Snowball"
+
+#: Works/bell:During
+msgid "La charpente est debout. La cloche neuve attend dans la paille. Tout le monde a envie de la faire sonner, et Dorn a caché le battant."
+msgstr "The frame is up. The new bell waits in its straw. Everyone wants to ring it, and Dorn has hidden the clapper."
+
+#: Works/glass:During
+msgid "La charpente est montée, on pose les vitres une à une. Il est interdit de siffler, d’éternuer et de courir. Quelqu’un l’a écrit sur une pancarte."
+msgstr "The frame is built, the panes go in one by one. Whistling, sneezing and running are forbidden. Someone wrote it on a sign."
+
+#: Works/bell:Name
+msgid "La cloche de Combegrise"
+msgstr "The Combegrise Bell"
+
+#: Works/bath:Pitch
+msgid "La fonderie jette son eau chaude dans le fossé. Tous les jours. Pendant ce temps-là, on se lave au puits. En hiver. Tu vois où je veux en venir ?"
+msgstr "The smeltery throws its hot water in the ditch. Every day. Meanwhile, we wash at the well. In winter. See where I’m going with this?"
+
+#: Festivals/mine_winter:Hello
+msgid "La mienne, c’est la troisième, en partant du bas. Elle fume. Moi aussi, à son âge."
+msgstr "Mine’s the third one from the bottom. It smokes. So did I, at its age."
+
+#: Festivals/mine_winter:Name
+msgid "La nuit des Lampes"
+msgstr "The Night of Lamps"
+
+#: Festivals/mine_summer:GameName
+msgid "La pierre qui roule"
+msgstr "The Rolling Stone"
+
+#: Festivals/mine_autumn:Hello
+msgid "La plus grosse pierre, c’est Milo qui l’a trouvée. En trébuchant dessus."
+msgstr "Milo found the biggest rock. By tripping over it."
+
+#: Works/glass:DailyDone
+msgid "Laisse-leur le temps de repousser. Les plantes aussi ont des journées."
+msgstr "Give them time to grow back. Plants work shifts too."
+
+#: Cards/skill_undertow:Name
+msgid "Lame de fond"
+msgstr "Ground Swell"
+
+#: Dungeons/carriere:MasterName
+msgid "Le Contremaître"
+msgstr "The Foreman"
+
+#: Festivals/mine_summer:Name
+msgid "Le Jour sans pioche"
+msgstr "No-Pickaxe Day"
+
+#: Items/old_whiskers:Name
+msgid "Le Vieux Moustachu"
+msgstr "Old Whiskers"
+
+#: Works/bath:Name
+msgid "Le bain des mineurs"
+msgstr "The Miners’ Bath"
+
+#: Works/winch:During
+msgid "Le bâti est scellé, les flasques sont taillées. On discute du sens de la manivelle. On en discute depuis ce matin."
+msgstr "The base is set, the flanges are cut. They’re arguing about which way the crank should turn. They’ve been at it since this morning."
+
+#: WorldController.Fishing
+msgid "Le fil a cassé. Quand il tire, laisse-lui du fil."
+msgstr "The line snapped. When it pulls, give it some slack."
+
+#: Cards/skill_day_done:Description
+msgid "Le geste du Contremaître : on pose le poing, et la journée est finie. {dmg} dégâts, sans se soucier de la parade."
+msgstr "The Foreman’s gesture: a fist comes down, and the day is over. {dmg} damage, ignoring any parry."
+
+#: Works/glass:Name
+msgid "Le jardin sous verre"
+msgstr "The Glass Garden"
+
+#: Items/lamp_token:Name
+msgid "Le jeton numéro douze"
+msgstr "Token Number Twelve"
+
+#: Festivals/mine_spring:GameName
+msgid "Le lancer de pioche"
+msgstr "Pickaxe Toss"
+
+#: Fish/trout:FirstWords
+msgid "Le plus dur, c’était d’avoir l’air de s’en moquer."
+msgstr "The hardest part was looking as if you didn’t care."
+
+#: Festivals/mine_autumn:GameName
+msgid "Le poids juste"
+msgstr "The Right Weight"
+
+#: Works/winch:Thanks
+msgid "Le premier jour, on a remonté tellement de pierre qu’on ne savait plus où la mettre. Sers-toi, tiens. La benne du pied, c’est pour ceux qui ont aidé."
+msgstr "On the first day we brought up so much rock we ran out of places to put it. Here, help yourself. The skip at the foot is for those who helped."
+
+#: Quests/story_cistern:Thanks
+msgid "Le tampon, la date, tout y est ! Je vais l’encadrer. … Dites, il y a écrit « et suivants », en tout petit. Suivants quoi ?"
+msgstr "The stamp, the date, it’s all there! I’m going to frame it. … Say, it reads “and following”, in tiny letters. Following what?"
+
+#: Works/winch:Name
+msgid "Le treuil neuf"
+msgstr "The New Winch"
+
+#: Quests/story_quarry:Author
+msgid "Le vieux lampiste"
+msgstr "The Old Lamp-Keeper"
+
+#: Festivals/mine_autumn:GameVerb
+msgid "LÂCHER"
+msgstr "DROP"
+
+#: Quests/story_cistern:Advice
+msgid "L’eau monte, en bas, quand on se bat. Restez vers le milieu, c’est surélevé. Je n’ai pas dit que c’était prudent, j’ai dit que c’était sec."
+msgstr "The water rises down there when you fight. Stay near the middle, it’s raised. I didn’t say it was safe, I said it was dry."
+
+#: Quests/story_cistern:Title
+msgid "L’orage d’avril"
+msgstr "The April Storm"
+
+#: WorldController.Fishing
+msgid "MAINTENIR {0} : RAMENER"
+msgstr "HOLD {0}: REEL IN"
+
+#: Items/eel_stew:Name
+msgid "Matelote d’anguille"
+msgstr "Eel Stew"
+
+#: Items/eel_stew:Description
+msgid "Noire, chaude, et meilleure le lendemain. Personne n’a jamais attendu le lendemain. Rend 32 d’endurance et 12 PV."
+msgstr "Black, hot, and better the next day. Nobody has ever waited for the next day. Restores 32 stamina and 12 HP."
+
+#: CombatController
+msgid "ON NE SAIT PAS"
+msgstr "NO TELLING"
+
+#: Items/char:Name
+msgid "Omble des glaces"
+msgstr "Ice Char"
+
+#: Festivals/mine_spring:Hello
+msgid "On compte les lampes, on compte les gens. Quand ça tombe juste, on boit."
+msgstr "We count the lamps, we count the people. When it comes out even, we drink."
+
+#: Festivals/mine_summer:Hello
+msgid "On danse mal, ici. Mais on danse lourd. Le sol s’en souvient."
+msgstr "We dance badly here. But we dance heavy. The ground remembers."
+
+#: Items/old_whiskers:Description
+msgid "On en parle depuis trois générations. Il ne sort que les nuits de pluie. Il a l’air vexé."
+msgstr "People have talked about it for three generations. It only comes out on rainy nights. It looks offended."
+
+#: Items/lamp_token:Description
+msgid "On le laisse en prenant sa lampe, on le reprend en la rendant. Celui-ci attend toujours."
+msgstr "You leave it when you take your lamp, and take it back when you return it. This one is still waiting."
+
+#: Works/bell:Thanks
+msgid "On l’a essayée une fois, pour voir. Toute la mine est remontée en courant. Je leur ai offert à boire. Jamais dépensé d’argent avec autant de plaisir."
+msgstr "We tried it once, just to see. The whole mine came running up. I bought them all a drink. Never enjoyed spending money so much."
+
+#: Festivals/mine_autumn:MerchantHello
+msgid "On m’a demandé de peser ma carriole. J’ai refusé. Une carriole a sa pudeur."
+msgstr "They asked to weigh my wagon. I refused. A wagon has its modesty."
+
+#: Works/bath:During
+msgid "On taille la margelle, pierre après pierre. Le chat surveille l’avancée des travaux."
+msgstr "They’re cutting the rim, stone by stone. The cat is supervising."
+
+#: GameTitle
+msgid "PONDERIS"
+msgstr "PONDERIS"
+
+#: Items/perch:Name
+msgid "Perche à rayures"
+msgstr "Striped Perch"
+
+#: Works/glass:Thanks
+msgid "Perrine y va tous les matins avant le service. Elle dit que c’est pour arroser. Elle s’assoit au milieu, et elle regarde le vert."
+msgstr "Perrine goes there every morning before work. To water it, supposedly. Perrine sits down in the middle and looks at the green."
+
+#: Items/eel:Description
+msgid "Personne ne sait où elle va quand elle s’en va. Elle non plus ne le dit pas."
+msgstr "Nobody knows where eels go when they leave. The eels won’t say either."
+
+#: Quests/story_quarry:Advice
+msgid "Prenez la lanterne du porche, elle est là pour ça. Et longez les braseros : il reste du charbon. Le Contremaître n’aime pas qu’on gaspille. C’est bon signe, s’il s’énerve."
+msgstr "Take the lantern from the porch, that’s what it’s for. And keep close to the braziers: there’s coal left. The Foreman hates waste. If he gets angry, that’s a good sign."
+
+#: WorldController.Fishing
+msgid "Pêche : {0}, {1} cm"
+msgstr "Fishing: {0}, {1} cm"
+
+#: Works/bell:Pitch
+msgid "Quand une galerie craque, il faut que ça s’entende d’ici au fond. La vieille est fêlée. Elle fait « toc ». Personne n’a jamais couru pour un « toc »."
+msgstr "When a gallery cracks, you need to hear it from here to the bottom. The old one is split. It goes “tock”. Nobody ever ran for a “tock”."
+
+#: CombatController.Rooms
+msgid "Quelqu'un respire, là, dans le noir."
+msgstr "Someone is breathing, there, in the dark."
+
+#: Festivals/mine_autumn:Hello
+msgid "Regarde-la. Trois mois de travail dans une benne. Et des rubans, parce qu’on n’est pas des bêtes."
+msgstr "Look at it. Three months of work in one skip. And ribbons, because we’re not animals."
+
+#: Items/rain_receipt:Name
+msgid "Reçu pour une averse"
+msgstr "Receipt for a Shower"
+
+#: Works/glass:Pitch
+msgid "Rien ne pousse ici, la terre est grise jusqu’en dessous. Perrine soigne tout le monde avec des herbes qui viennent de la Croisée, quand elles viennent. On a des vitres. On a de la terre, la bonne, en sacs. Il manque le reste."
+msgstr "Nothing grows here, the soil is grey all the way down. Perrine treats everyone with herbs from the Crossing, when they come. We’ve got glass. We’ve got soil, the good kind, in sacks. We’re missing the rest."
+
+#: Festivals/mine_summer:MerchantHello
+msgid "Rien ne se vend mieux qu’un éventail à des gens qui vivent sous terre. J’ai oublié les éventails. Regarde le reste."
+msgstr "Nothing sells better than a fan to people who live underground. I forgot the fans. Look at the rest."
+
+#: Dungeons/carriere:Threshold
+msgid "Rien. Pas une lueur, pas un bruit. Une lanterne pend au porche, allumée, à hauteur de main. Quelqu’un a pensé à toi. Tu la décroches."
+msgstr "Nothing. Not a glimmer, not a sound. A lantern hangs from the porch, lit, at arm’s height. Someone thought of you. You take it down."
+
+#: Items/char:Description
+msgid "Rose comme une braise, froid comme le reste. Il ne vient qu’avec la neige."
+msgstr "Pink as an ember, cold as everything else. It only comes with the snow."
+
+#: Items/perch:Description
+msgid "Sa nageoire pique. Elle le sait, elle s’en sert."
+msgstr "Its fin stings. It knows, and it uses it."
+
+#: Festivals/mine_spring:Coming
+msgid "Si tu vois quelqu’un cligner des yeux {quand}, ne te moque pas. C’est la Remontée. Le soleil, ça se réapprend."
+msgstr "If you see someone blinking {quand}, don’t laugh. It’s the Climb. Sunlight takes some relearning."
+
+#: CombatController.Rooms
+msgid "Ta lanterne éclaire à deux cases. Longe un brasero pour l'allumer."
+msgstr "Your lantern lights two cells around you. Walk past a brazier to light it."
+
+#: Works/bath:DailyDone
+msgid "Tes doigts sont encore fripés de tout à l’heure. Laisse la place."
+msgstr "Your fingers are still wrinkled from last time. Let someone else in."
+
+#: Fish/roach:FirstWords
+msgid "Tout petit, très fâché."
+msgstr "Very small, very angry."
+
+#: WorldController.Fishing
+msgid "Trop tard. Il a mangé, il dit merci."
+msgstr "Too late. It ate, and says thank you."
+
+#: WorldController.Fishing
+msgid "Trop tôt. Il goûtait."
+msgstr "Too soon. It was only tasting."
+
+#: Items/trout:Name
+msgid "Truite de l’aube"
+msgstr "Dawn Trout"
+
+#: Items/smoked_fish:Name
+msgid "Truite fumée"
+msgstr "Smoked Trout"
+
+#: Fish/pike:FirstWords
+msgid "Tu as compté tes doigts. Dix."
+msgstr "You counted your fingers. Ten."
+
+#: Works/winch:DailyDone
+msgid "Tu as déjà pris ta part aujourd’hui. Le treuil, lui, n’a pas fini sa journée."
+msgstr "You’ve had your share for today. The winch, though, is still on shift."
+
+#: Works/bath:DailyText
+msgid "Tu enlèves tes bottes, puis dix ans de fatigue. L’eau sent un peu le fer. Personne ne parle. C’est la règle, et elle est bonne."
+msgstr "You take off your boots, then ten years of weariness. The water smells faintly of iron. Nobody speaks. That’s the rule, and it’s a good one."
+
+#: Works/bath:Thanks
+msgid "Tu sais ce que j’ai appris ? Garrun chante. Sous l’eau, ça va. C’est quand il remonte."
+msgstr "You know what I learned? Garrun sings. Underwater it’s fine. It’s when he comes up."
+
+#: Works/bell:DailyText
+msgid "Tu tires un petit coup, pour rire. Une fenêtre s’ouvre. Tu dis pardon. On te répond bonjour."
+msgstr "You give it a little tug, for fun. A window opens. You say sorry. They say good morning."
+
+#: Works/glass:Before
+msgid "Un carré de terre grise, trois tiges sèches, et des caisses de vitres sous une bâche. Une pelle est plantée là. Elle a l’air de réfléchir."
+msgstr "A square of grey soil, three dry stalks, and crates of glass under a tarp. A shovel is stuck there. It seems to be thinking."
+
+#: Quests/story_cistern:Author
+msgid "Un maraîcher honnête"
+msgstr "An Honest Market Gardener"
+
+#: Works/winch:Before
+msgid "Un tambour de guingois, une flasque à moitié mangée, et le câble en tas comme un nid. Sur le bois, on a gravé des bâtons. Ce sont des jours sans."
+msgstr "A crooked drum, a half-eaten flange, and the cable in a heap like a nest. Someone carved tally marks in the wood. Those are the days without."
+
+#: Works/bath:Before
+msgid "Un tuyau goutte dans un creux de terre nue. L’eau est chaude. Un chat y trempe la patte, te voit, et fait comme s’il était tombé."
+msgstr "A pipe drips into a hollow of bare earth. The water is warm. A cat dips a paw in, sees you, and pretends to have fallen."
+
+#: Quests/story_cistern:Description
+msgid "Une dame très polie est sortie de mon puits pour me réclamer l’orage d’avril. J’ai payé. Je le jure, j’ai payé, avec les intérêts. Elle revient en avril prochain et je ne retrouve pas le reçu. Elle garde les doubles."
+msgstr "A very polite lady came out of my well to charge me for the April storm. I paid. I swear I paid, with interest. She’s coming back next April and I can’t find the receipt. She keeps the copies."
+
+#: Works/bell:DailyDone
+msgid "Une fois par jour, c’est déjà une de trop. Dorn te regarde de loin."
+msgstr "Once a day is already once too many. Dorn is watching you from afar."
+
+#: Festivals/mine_summer:Hello
+msgid "Vieux Colas a déjà raconté trois fois l’éboulement. À chaque fois, il est plus gros."
+msgstr "Old Colas has told the cave-in story three times already. It gets bigger every time."
+
+#: WorldController.Journal
+msgid "carrière sans lumière"
+msgstr "unlit quarry"
+
+#: WorldController.Fishing
+msgid "pêcher ici"
+msgstr "fish here"
+
+#: WorldController.Fishing
+msgid "{0} : FERRER"
+msgstr "{0}: STRIKE"
+
+#: WorldController.Fishing
+msgid "{0}, {1} cm{2}{3}"
+msgstr "{0}, {1} cm{2}{3}"
+
+#: Festivals/mine_autumn:Coming
+msgid "{quand}, c’est la Grande Pesée. On sort la plus belle benne de l’année et on devine son poids. Tibalt gagne toujours. Tibalt a la balance."
+msgstr "{quand}, it’s the Great Weighing. We bring out the finest skip of the year and guess its weight. Tibalt always wins. Tibalt owns the scales."
+
+#: Festivals/mine_spring:Coming
+msgid "{quand}, c’est la Remontée. Ceux du fond laissent leur lampe sur l’arbre et prennent une journée de soleil. Certains ne savent plus quoi en faire."
+msgstr "{quand}, it’s the Climb. Those from below leave their lamp on the tree and take a day of sun. Some no longer know what to do with it."
+
+#: Festivals/mine_winter:Coming
+msgid "{quand}, c’est la nuit des Lampes. On éteint tout le village, et on ne laisse que l’arbre. Ne t’inquiète pas : personne ne tombe. Enfin, si. Milo."
+msgstr "{quand}, it’s the Night of Lamps. We put out the whole village and leave only the tree. Don’t worry: nobody falls. Well, yes. Milo."
+
+#: Festivals/mine_summer:Coming
+msgid "{quand}, personne ne descend. C’est le Jour sans pioche. On ne sait pas trop quoi faire de nos mains, alors on fait à manger."
+msgstr "{quand}, nobody goes down. It’s No-Pickaxe Day. We’re not sure what to do with our hands, so we cook."
+
+#: Festivals/mine_summer:Coming
+msgid "{quand}, si tu entends creuser, dénonce. C’est le Jour sans pioche."
+msgstr "{quand}, if you hear digging, report it. It’s No-Pickaxe Day."
+
+#: Villages/mine_village:WorksHello
+msgid "« Je ne sais pas écrire, alors j’ai fait des tas. Un caillou, une pièce qui manque. Ne donne pas de coup de pied dedans : c’est toute la comptabilité. »"
+msgstr "“I can’t write, so I made piles. One pebble, one missing coin. Don’t kick them: that’s all the bookkeeping there is.”"
+
+#: Dungeons/citerne:AngryCry
+msgid "« Majoration de retard. »"
+msgstr "“Late payment surcharge.”"
+
+#: Items/rain_receipt:Description
+msgid "« Orage d’avril, une heure et quart. Réglé. » Le tampon est magnifique."
+msgstr "“April storm, an hour and a quarter. Paid.” The stamp is magnificent."
+
+#: Dungeons/citerne:Hearsay
+msgid "« {lieu}, il y a une citerne plus vieille que la route. L’eau y monte quand on se dispute. Alors les gens d’avant réglaient leurs comptes en bas. Ça allait vite. »"
+msgstr "“{lieu}, there’s a cistern older than the road. The water rises when people quarrel. So folk used to settle their scores down there. It went quickly.”"
+
+#: Dungeons/carriere:Hearsay
+msgid "« {lieu}, la carrière. On l’a fermée parce que l’huile coûtait trop cher. Le contremaître a dit qu’il éteindrait en partant. Il n’est pas parti. »"
+msgstr "“{lieu}, the quarry. They closed it because oil cost too much. The foreman said he’d put out the lights on his way out. He never left.”"

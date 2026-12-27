@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FishResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FishResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/perch.tres" id="item"]
+
+[resource]
+script = ExtResource("script")
+Item = ExtResource("item")
+Weight = 7
+Seasons = Array[int]([0, 1])
+From = 6.0
+To = 20.0
+Strength = 0.5
+MinSize = 15
+MaxSize = 38
+FirstWords = "Aïe. Elle pique."

@@ -98,7 +98,9 @@ public partial class Game : Node
 
     public override void _Ready()
     {
-        Log.Info(LogCategory, $"Démarrage d'Isekai (Godot {Engine.GetVersionInfo()["string"]}).");
+        Log.Info(LogCategory, $"Démarrage de Ponderis (Godot {Engine.GetVersionInfo()["string"]}).");
+        // Ici plutôt que dans le projet, dont le nom de code sert aussi au dossier des sauvegardes.
+        DisplayServer.WindowSetTitle("Ponderis");
         InputActions.Apply();
         TeachCoinsToFonts();
         GetTree().AutoAcceptQuit = false;

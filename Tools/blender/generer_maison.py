@@ -645,6 +645,32 @@ def memento_forge():
     return b.finish("memento_forge")
 
 
+def memento_quarry():
+    """La lampe numéro douze, éteinte, pleine."""
+    b = Builder()
+    cylinder(b, 0, -.13, 0, .030, .075, "metal", segments=8)
+    cylinder(b, 0, -.13, .030, .125, .050, "etain", segments=8)
+    for k in range(4):
+        a = math.tau * (k + .5) / 4
+        tavern.rod(b, (math.cos(a) * .062, -.13 + math.sin(a) * .062, .028), (math.cos(a) * .062, -.13 + math.sin(a) * .062, .130), .006, "metal", sides=4)
+    cylinder(b, 0, -.13, .125, .175, .078, "metal", segments=8, top_radius=.020)
+    ring = [Vector((math.cos(math.pi * k / 6) * .045, -.13, .170 + math.sin(math.pi * k / 6) * .055)) for k in range(7)]
+    for p, q in zip(ring, ring[1:]):
+        tavern.rod(b, p, q, .006, "metal", sides=4)
+    return b.finish("memento_quarry")
+
+
+def memento_cistern():
+    """Un flacon de pluie, bouché, avec son étiquette de péage."""
+    b = Builder()
+    cylinder(b, 0, -.13, 0, .110, .066, "laine_bleue", segments=8, top_radius=.074)
+    cylinder(b, 0, -.13, .110, .145, .074, "laine_bleue", segments=8, top_radius=.026)
+    cylinder(b, 0, -.13, .145, .175, .026, "laine_bleue", segments=8)
+    cylinder(b, 0, -.13, .172, .200, .021, "bois", segments=7)
+    box(b, -.034, -.214, .035, .034, -.196, .090, "papier")
+    return b.finish("memento_cistern")
+
+
 def fangs():
     """Deux crocs et une peau tannée sur un écusson, pour ce qui n'a pas de tête à accrocher."""
     b = Builder()
@@ -724,7 +750,7 @@ MODELS = {
     **{f"desk_{kind}": (lambda kind=kind: desk(kind)) for kind in ("ledger", "vials", "map", "reports", "fuses", "lamps", "remedies", "scales", "carving")},
     **{f"wall_{kind}": (lambda kind=kind: chart(kind)) for kind in ("map", "tally", "sky")}, "wall_papers": papers,
     "loom": loom, "anvil": anvil, "saddle": saddle, "canes": canes, "wall_laundry": laundry, "wall_vane": vane, "wall_hammers": hammers, "wall_portrait": portrait,
-    "wall_mementos": mementos, "memento_mill": memento_mill, "memento_well": memento_well, "memento_garrison": memento_garrison, "memento_forge": memento_forge, "wall_fangs": fangs,
+    "wall_mementos": mementos, "memento_mill": memento_mill, "memento_well": memento_well, "memento_garrison": memento_garrison, "memento_forge": memento_forge, "memento_quarry": memento_quarry, "memento_cistern": memento_cistern, "wall_fangs": fangs,
     "wall_child_drawing": child_drawing, "toy_box": toy_box,
 }
 

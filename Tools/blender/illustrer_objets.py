@@ -91,6 +91,164 @@ def register():
     return b.finish("register")
 
 
+def lamp_token():
+    """Le jeton de laiton : un trou pour le crochet, douze encoches au bord."""
+    b = Builder()
+    n = 24
+    rim = [Vector((math.sin(math.tau * k / n) * (1.0 if k % 2 else .955), 0, math.cos(math.tau * k / n) * (1.0 if k % 2 else .955))) for k in range(n)]
+    prism(b, rim, Vector((0, .12, 0)), "laiton_i")
+    for k in range(n):
+        a, c = math.tau * k / n, math.tau * (k + 1) / n
+        rod(b, (math.sin(a) * .82, -.02, math.cos(a) * .82), (math.sin(c) * .82, -.02, math.cos(c) * .82), .028, "coeur_clair", sides=4)
+    cylinder_at = [Vector((math.sin(math.tau * k / 10) * .11, -.012, .60 + math.cos(math.tau * k / 10) * .11)) for k in range(10)]
+    prism(b, cylinder_at, Vector((0, .01, 0)), "encre")
+    # Le douze, à coups de poinçon.
+    for x0, z0, x1, z1 in ((-.36, .22, -.20, .32), (-.20, .32, -.20, -.36), (-.34, -.36, -.06, -.36), (.10, .20, .24, .32), (.24, .32, .40, .22), (.40, .22, .38, .02), (.38, .02, .10, -.36), (.10, -.36, .44, -.36)):
+        rod(b, (x0, -.02, z0), (x1, -.02, z1), .045, "encre", sides=5)
+    return b.finish("lamp_token")
+
+
+def rain_receipt():
+    """Un reçu à sécher, son tampon, et la goutte qui en tombe."""
+    b = Builder()
+    prev = None
+    for k in range(9):
+        z = 1.05 - k * .25
+        y = math.sin(k * .8) * .07
+        if prev:
+            z0, y0 = prev
+            prism(b, [Vector((-.70, y0, z0)), Vector((.70, y0, z0)), Vector((.70, y, z)), Vector((-.70, y, z))], Vector((0, .03, 0)), "page" if k % 2 else "etiquette")
+        prev = (z, y)
+    for i in range(5):
+        z = .72 - i * .22
+        rod(b, (-.52, -.10, z), (.10 + (i * 37 % 5) * .09, -.10, z), .020, "encre", sides=4)
+    n = 14
+    for r in (.30, .21):
+        ring = [Vector((.26 + math.sin(math.tau * k / n) * r, -.12, -.52 + math.cos(math.tau * k / n) * r)) for k in range(n + 1)]
+        for p, q in zip(ring, ring[1:]):
+            rod(b, p, q, .022, "verre_bleu", sides=4)
+    hull(b, [((.26, -.12, -.40), .012, .012, X, Y), ((.26, -.12, -.52), .075, .03, X, Y), ((.26, -.12, -.60), .055, .03, X, Y), ((.26, -.12, -.64), .012, .012, X, Y)], "verre_bleu", 8)
+    rod(b, (-1.15, .02, 1.05), (1.15, .02, 1.12), .025, "sable_clair", sides=5)
+    for x in (-.45, .45):
+        box(b, x - .055, -.10, .90, x + .055, .10, 1.22, "bois_i")
+    hull(b, [((-.40, -.04, -1.08), .015, .015, X, Y), ((-.40, -.04, -1.30), .11, .11, X, Y), ((-.40, -.04, -1.40), .08, .08, X, Y), ((-.40, -.04, -1.45), .02, .02, X, Y)], "lune", 8)
+    return b.finish("rain_receipt")
+
+
+decor.PALETTE.update({
+    "gardon": ((.46, .52, .60), .35), "gardon_dos": ((.16, .24, .30), .45), "nageoire": ((.62, .13, .06), .6), "perche": ((.42, .46, .14), .45), "perche_dos": ((.10, .16, .07), .5),
+    "truite": ((.60, .44, .30), .4), "truite_dos": ((.24, .22, .13), .45), "carpe": ((.62, .36, .09), .4), "carpe_dos": ((.28, .13, .04), .5), "anguille": ((.13, .13, .10), .95), "anguille_v": ((.46, .42, .22), .9),
+    "brochet": ((.44, .50, .24), .4), "brochet_dos": ((.09, .17, .09), .45), "omble": ((.68, .26, .13), .4), "omble_dos": ((.11, .20, .34), .4), "moustachu": ((.20, .17, .17), .45), "moustachu_v": ((.52, .46, .40), .6),
+})
+
+
+def fish(name, skin, back, fin, length=2.5, height=.46, bars=0, dots=0, snout=.10, whiskers=0, snake=0.0):
+    """Un poisson à pans : ventre clair, dos sombre, une seule couleur de nageoires. La tête est à gauche."""
+    b = Builder()
+    n, sides = 11, 8
+    def spine(u):
+        return Vector(((u - .5) * length, 0, math.sin(u * math.tau * 1.05) * snake))
+    def thick(u):
+        if snake:
+            return height * (.62 + .38 * math.sin(min(1, u * 5) * math.pi / 2)) * (1 if u < .55 else max(.12, 1 - (u - .55) * 1.9))
+        return max(.02, height * (snout / height + (1 - snout / height) * math.sin(min(1, u / .36) * math.pi / 2)) * (1 if u < .36 else .20 + .80 * math.cos((u - .36) / .64 * math.pi / 2)))
+    loops = []
+    for i in range(n):
+        u = i / (n - 1) * .90
+        r, c = thick(u), spine(u)
+        loops.append([c + Vector((0, math.cos(math.tau * (k + .5) / sides) * r * .55, math.sin(math.tau * (k + .5) / sides) * r)) for k in range(sides)])
+    for i, (low, high) in enumerate(zip(loops, loops[1:])):
+        for k in range(sides):
+            j = (k + 1) % sides
+            top = k in (0, 1, 2, 3)
+            mat = back if k in (1, 2) or (bars and top and i % 2 == 1 and 2 <= i <= 1 + bars * 2) else skin
+            b.face([low[k], high[k], high[j], low[j]], mat)
+    b.face(loops[0], skin)
+    b.face(list(reversed(loops[-1])), skin)
+    tail, tip = spine(.90), length * .5
+    r = thick(.90)
+    h = height * (.55 if snake else 1.05)
+    for s in (-1, 1):
+        prism(b, [tail + Vector((-.04, -.02, s * r * .3)), tail + Vector((length * .16, -.02, s * h)), tail + Vector((length * .09, -.02, 0)), tail + Vector((-.04, -.02, 0))], Vector((0, .04, 0)), fin)
+    if not snake:
+        c = spine(.40); t = thick(.40)
+        prism(b, [c + Vector((-.24, -.02, t * .90)), c + Vector((-.06, -.02, t + height * .62)), c + Vector((.42, -.02, t * .92)), c + Vector((.36, -.02, t * .60))], Vector((0, .04, 0)), fin)
+        c = spine(.62); t = thick(.62)
+        prism(b, [c + Vector((-.14, -.02, -t * .85)), c + Vector((.12, -.02, -t - height * .46)), c + Vector((.24, -.02, -t * .70))], Vector((0, .04, 0)), fin)
+    else:
+        for i in range(3, n - 1):
+            p, q = spine(i / (n - 1) * .90), spine((i + 1) / (n - 1) * .90)
+            t0, t1 = thick(i / (n - 1) * .90), thick((i + 1) / (n - 1) * .90)
+            prism(b, [p + Vector((0, -.015, t0 * .8)), p + Vector((0, -.015, t0 + .10)), q + Vector((0, -.015, t1 + .10)), q + Vector((0, -.015, t1 * .8))], Vector((0, .03, 0)), fin)
+    c = spine(.24); t = thick(.24)
+    prism(b, [c + Vector((-.02, -t * .56, -t * .25)), c + Vector((.34, -t * .74, -t * .72)), c + Vector((.30, -t * .66, -t * .20))], Vector((0, -.035, 0)), fin)
+    # L'ouïe et l'oeil.
+    c = spine(.17); t = thick(.17)
+    rod(b, c + Vector((0, -t * .55, t * .45)), c + Vector((.04, -t * .57, -t * .45)), .016, back, sides=4)
+    c = spine(.075); t = thick(.075)
+    e = c + Vector((0, -t * .50, t * .30))
+    for radius, mat, y in ((.062, "lune", 0), (.034, "encre", -.02)):
+        ring = [e + Vector((math.cos(math.tau * k / 8) * radius, y - .02, math.sin(math.tau * k / 8) * radius)) for k in range(8)]
+        prism(b, ring, Vector((0, .05, 0)), mat)
+    rng = random.Random(4)
+    for k in range(dots):
+        u = rng.uniform(.24, .74)
+        c, t = spine(u), thick(u)
+        a = rng.uniform(-.1, .75)
+        p = c + Vector((0, -math.cos(a) * t * .60, math.sin(a) * t * .92))
+        rod(b, p, p + Vector((0, -.02, 0)), .030, "nageoire", sides=6)
+    for k in range(whiskers):
+        s, c = (-1 if k % 2 else 1), spine(.02)
+        a = c + Vector((.04, -.10, -.06 * (k + 1)))
+        m = a + Vector((-.26 - .10 * k, -.10, -.10 - .14 * k))
+        rod(b, a, m, .020, back, sides=5)
+        rod(b, m, m + Vector((-.10 + .22 * (k % 2), -.02, -.26)), .015, back, sides=5)
+    return b.finish(name)
+
+
+def skewer():
+    """Deux gardons sur une branche, passés au feu."""
+    b = Builder()
+    box(b, -1.25, -.50, -.40, 1.25, .50, -.28, "bois_i")
+    rod(b, (-1.35, -.22, -.12), (1.35, -.22, .10), .030, "bois_i", sides=5)
+    for x in (-.52, .52):
+        hull(b, [((x - .46, -.22, -.03 + x * .08), .06, .05, Y, Z), ((x - .24, -.22, x * .08), .15, .24, Y, Z), ((x + .05, -.22, x * .08), .16, .25, Y, Z), ((x + .32, -.22, .02 + x * .08), .07, .08, Y, Z)], "coeur", 8, "croute")
+        prism(b, [Vector((x + .28, -.24, x * .08)), Vector((x + .50, -.24, .20 + x * .08)), Vector((x + .46, -.24, -.18 + x * .08))], Vector((0, .04, 0)), "croute")
+        for k in range(3):
+            rod(b, (x - .22 + k * .18, -.39, -.12), (x - .14 + k * .18, -.39, .14), .016, "ombre_i", sides=4)
+    for k, x in enumerate((-.9, .1, .95)):
+        prism(b, [Vector((x - .16, .20, -.48)), Vector((x, .10, -.40)), Vector((x + .18, .20, -.48)), Vector((x, .30, -.46))], Vector((0, 0, .03)), "herbe_i")
+    return b.finish("fish_skewer")
+
+
+def eel_stew():
+    b = Builder()
+    bowl(b)
+    cylinder(b, 0, 0, .66, .73, .88, "ruban", segments=12)
+    for x, y, r in ((-.34, -.10, .20), (.22, -.34, .18), (.30, .30, .20), (-.10, .42, .16)):
+        cylinder(b, x, y, .70, .84, r, "anguille", segments=9)
+        cylinder(b, x, y, .84, .86, r * .82, "mie", segments=9)
+        cylinder(b, x, y, .86, .875, r * .22, "racine", segments=6)
+    for x, y in ((-.02, -.06), (.56, .02), (-.56, .30)):
+        prism(b, [Vector((x - .14, y, .76)), Vector((x, y - .07, .78)), Vector((x + .15, y, .76)), Vector((x, y + .07, .78))], Vector((0, 0, .03)), "herbe_i")
+    return b.finish("eel_stew")
+
+
+def smoked_fish():
+    """Deux filets fumés, liés d'une ficelle."""
+    b = Builder()
+    box(b, -1.25, -.62, -.16, 1.25, .62, -.04, "bois_i")
+    for k, (y, z, turn) in enumerate(((.12, .02, .10), (-.16, .16, -.12))):
+        pts = [(-1.0, -.10), (-.72, .20), (.30, .26), (.92, .07), (.92, -.07), (.30, -.26), (-.72, -.22)]
+        prism(b, [Vector((x * math.cos(turn) - v * math.sin(turn), y + x * math.sin(turn) + v * math.cos(turn), z)) for x, v in pts], Vector((0, 0, .13)), "coeur_clair" if k else "coeur")
+        for i in range(5):
+            x = -.60 + i * .30
+            rod(b, (x * math.cos(turn), y + x * math.sin(turn) - .15, z + .135), (x * math.cos(turn) + .08, y + x * math.sin(turn) + .15, z + .135), .014, "croute", sides=4)
+    for x in (-.30, .34):
+        rod(b, (x, -.46, .30), (x, .46, .22), .026, "page", sides=5)
+    return b.finish("smoked_fish")
+
+
 def small_blade():
     """La seule lame réussie. À la taille d'un enfant."""
     b = Builder()
@@ -681,6 +839,19 @@ ITEMS = {
     "mill_tally": (tally, (-6, 8, 24), 3.6),
     "miner_helmets": (helmets, (-14, 0, 16), 3.7),
     "garrison_register": (register, (-46, 0, 14), 3.6),
+    "lamp_token": (lamp_token, (-10, 0, 24), 2.9),
+    "rain_receipt": (rain_receipt, (-6, 0, 16), 3.5),
+    "roach": (lambda: fish("roach", "gardon", "gardon_dos", "nageoire", 2.3, .44), (-8, 0, 14), 3.1),
+    "perch": (lambda: fish("perch", "perche", "perche_dos", "nageoire", 2.3, .52, bars=3), (-8, 0, 14), 3.1),
+    "trout": (lambda: fish("trout", "truite", "truite_dos", "truite_dos", 2.6, .42, dots=16), (-8, 0, 14), 3.2),
+    "carp": (lambda: fish("carp", "carpe", "carpe_dos", "carpe_dos", 2.4, .68, whiskers=1), (-8, 0, 14), 3.2),
+    "eel": (lambda: fish("eel", "anguille_v", "anguille", "anguille", 2.9, .20, snake=.34), (-8, 0, 14), 3.3),
+    "pike": (lambda: fish("pike", "brochet", "brochet_dos", "nageoire", 2.9, .36, bars=3, snout=.06), (-8, 0, 14), 3.4),
+    "char": (lambda: fish("char", "omble", "omble_dos", "lune", 2.5, .42), (-8, 0, 14), 3.2),
+    "old_whiskers": (lambda: fish("old_whiskers", "moustachu_v", "moustachu", "moustachu", 2.7, .60, snout=.30, whiskers=2), (-8, 0, 14), 3.5),
+    "fish_skewer": (skewer, (-22, 0, 16), 3.3),
+    "eel_stew": (eel_stew, (-34, 0, 12), 2.7),
+    "smoked_fish": (smoked_fish, (-46, 0, 18), 3.1),
     "small_blade": (small_blade, (0, 24, 10), 3.1),
     "root_soup": (root_soup, (-34, 0, 12), 2.9),
     "ale_bread": (ale_bread, (-34, 0, 22), 3.1),

@@ -44,6 +44,8 @@ public static class CombatArenaGenerator
         ArenaPlace.Ruins => new Density(Trees: 5, Rocks: 5, Hills: 0),
         ArenaPlace.Cave => new Density(Trees: 0, Rocks: 5, Hills: 0),
         ArenaPlace.Vault => new Density(Trees: 0, Rocks: 2, Hills: 0),
+        ArenaPlace.Cistern => new Density(Trees: 0, Rocks: 3, Hills: 0),
+        ArenaPlace.Mine => new Density(Trees: 0, Rocks: 6, Hills: 0),
         _ => DensityOf(center),
     };
 
@@ -65,7 +67,7 @@ public static class CombatArenaGenerator
     public static HexMap Generate(HexCell center, IReadOnlyList<HexCell?> neighbors, int combatRadius, int dressingRadius, int seed, IReadOnlyCollection<HexCoord> keepClear, ArenaPlace? place = null)
     {
         ArenaPlace where = place ?? ArenaPlaces.Of(center, neighbors, road: false, ruins: false);
-        bool under = where is ArenaPlace.Cave or ArenaPlace.Vault;
+        bool under = where is ArenaPlace.Cave or ArenaPlace.Vault or ArenaPlace.Cistern or ArenaPlace.Mine;
         var random = new SeededRandom(seed);
         var map = new HexMap();
         int edge = Math.Max(1, combatRadius - 1);
@@ -83,7 +85,7 @@ public static class CombatArenaGenerator
 
             map[cell] = biome is { Terrain: HexTerrain.Water }
                 ? new HexCell(HexTerrain.Water)
-                : new HexCell(where == ArenaPlace.Vault ? HexTerrain.Path : HexTerrain.Grass, Roll(biome is { } bordering ? DensityOf(bordering) : DensityOf(where, center), random));
+                : new HexCell(where is ArenaPlace.Vault or ArenaPlace.Cistern ? HexTerrain.Path : HexTerrain.Grass, Roll(biome is { } bordering ? DensityOf(bordering) : DensityOf(where, center), random));
         }
 
         Shape(map, where, neighbors, combatRadius, random);
@@ -95,8 +97,18 @@ public static class CombatArenaGenerator
 
         ConnectStarts(map, keepClear, combatRadius);
         OpenAWayOut(map, keepClear, combatRadius);
+        if (where == ArenaPlace.Cistern)
+        {
+            RaiseIsland(map, combatRadius, random);
+        }
+
+        if (where == ArenaPlace.Mine)
+        {
+            SetBraziers(map, keepClear, combatRadius, random);
+        }
+
         // Un versant a déjà son relief ; un dallage n'en a pas.
-        if (where is not (ArenaPlace.Hill or ArenaPlace.Vault))
+        if (where is not (ArenaPlace.Hill or ArenaPlace.Vault or ArenaPlace.Cistern or ArenaPlace.Mine))
         {
             AddMounds(map, keepClear, combatRadius, random);
         }
@@ -223,6 +235,36 @@ public static class CombatArenaGenerator
         }
     }
 
+    /// <summary>
+    /// Le socle de la citerne et ses deux chaussées, qui mènent aux sorties : tout cela reste au sec, et l'on peut donc
+    /// toujours fuir, même quand l'eau a pris le reste.
+    /// </summary>
+    private static void RaiseIsland(HexMap map, int radius, IRandom random)
+    {
+        HexCoord way = HexCoord.Direction((HexDirection)random.Next(0, 6));
+        foreach (HexCoord cell in HexCoord.Range(HexCoord.Zero, 2).Concat(HexCoord.Line(way * -radius, way * radius)).Distinct())
+        {
+            map[cell] = map[cell] with { Feature = HexFeature.None, Height = 1 };
+        }
+    }
+
+    /// <summary>Trois braseros en triangle : allumés tous les trois, il ne reste presque plus d'ombre.</summary>
+    private static void SetBraziers(HexMap map, IReadOnlyCollection<HexCoord> keepClear, int radius, IRandom random)
+    {
+        int turn = random.Next(0, 2);
+        for (int i = 0; i < 3; i++)
+        {
+            HexCoord wanted = HexCoord.Direction((HexDirection)((turn + (i * 2)) % 6)) * (radius - 2);
+            // Une case au large : un brasero ne doit couper personne des autres.
+            HexCoord? spot = HexCoord.Range(wanted, 2).Where(c => !keepClear.Contains(c) && map.IsWalkable(c) && c.DistanceTo(HexCoord.Zero) < radius && c.Neighbors().Count(map.IsWalkable) >= 5)
+                .OrderBy(c => c.DistanceTo(wanted)).ThenBy(c => c.Q).ThenBy(c => c.R).Cast<HexCoord?>().FirstOrDefault();
+            if (spot is { } cell)
+            {
+                map[cell] = map[cell] with { Feature = HexFeature.Brazier };
+            }
+        }
+    }
+
     /// <summary>Retire ce qui encombre une case. L'eau redevient de la terre ; un chemin et une pente restent ce qu'ils sont.</summary>
     private static void Clear(HexMap map, HexCoord cell)
         => map[cell] = map.TryGet(cell, out HexCell was) && was.Terrain != HexTerrain.Water ? was with { Feature = HexFeature.None } : new HexCell(HexTerrain.Grass);
@@ -314,6 +356,14 @@ public static class CombatArenaGenerator
             case ArenaPlace.Vault:
                 Walls(map, place == ArenaPlace.Vault ? HexCoord.Zero : Near(1), place == ArenaPlace.Vault ? radius - 1 : random.Next(2, 4), place == ArenaPlace.Vault ? 35 : 55, random);
                 Heap(Near(radius - 1), place == ArenaPlace.Vault ? HexFeature.Crate : HexFeature.Rock, random.Next(0, 3));
+                break;
+            case ArenaPlace.Mine:
+                // Des étais qui coupent la vue, des caisses de minerai.
+                for (int i = 0; i < radius - 1; i++)
+                {
+                    Put(Near(radius - 1), i % 2 == 0 ? HexFeature.Wall : HexFeature.Crate);
+                }
+
                 break;
             case ArenaPlace.Cave:
                 // Des éboulis au pied des parois ; le milieu reste praticable.

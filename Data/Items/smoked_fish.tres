@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/smoked_fish.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "smoked_fish"
+Weight = 0.4
+Name = "Truite fumée"
+Description = "Elle se garde, elle se coupe en deux, elle fait des amis. Rend 22 d’endurance et 6 PV."
+Icon = ExtResource("art")
+Price = 9
+HealHp = 6
+RestoreStamina = 22

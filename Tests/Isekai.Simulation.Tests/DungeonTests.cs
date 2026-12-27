@@ -62,7 +62,7 @@ public class DungeonTests
         Assert.True(Dungeons.Hoard(12, 0) > Dungeons.Hoard(5, 0));
     }
 
-    public static IEnumerable<object[]> Styles() => new[] { DenStyle.Camp, DenStyle.Nest, DenStyle.Garrison }.SelectMany(s => Enumerable.Range(Dungeons.MinRooms, Dungeons.MaxRooms - Dungeons.MinRooms + 1).Select(n => new object[] { s, n }));
+    public static IEnumerable<object[]> Styles() => new[] { DenStyle.Camp, DenStyle.Nest, DenStyle.Garrison, DenStyle.Cistern, DenStyle.Quarry }.SelectMany(s => Enumerable.Range(Dungeons.MinRooms, Dungeons.MaxRooms - Dungeons.MinRooms + 1).Select(n => new object[] { s, n }));
 
     /// <summary>Remplit le sol de proche en proche : peut-on aller de l'un à l'autre à pied ?</summary>
     private static bool Reaches(DenPlan plan, Vector2 from, Vector2 to, float reach)
@@ -149,7 +149,9 @@ public class DungeonTests
             Assert.Equal(count, plan.Rooms.Count);
             Assert.Equal(crowds, plan.Rooms.Select(r => r.Guards.Count));
             Assert.True(plan.Rooms[^1].Lair);
-            Assert.All(plan.Pieces, p => Assert.StartsWith(style == DenStyle.Garrison ? "vault_" : "den_", p.Model));
+            // Une salle qu'on ne pourrait pas éclairer resterait noire pour toujours.
+            Assert.Equal(style == DenStyle.Quarry ? count : 0, plan.Props.Count(p => p.Model == DenPlan.Brazier));
+            Assert.All(plan.Pieces, p => Assert.StartsWith(style is DenStyle.Garrison or DenStyle.Cistern ? "vault_" : "den_", p.Model));
             Assert.All(plan.Rooms.SelectMany(r => r.Guards), g => Assert.True(plan.IsWalkable(g.At), $"graine {seed} : un occupant dans un mur, {g.At}"));
             Assert.All(plan.Rooms.SelectMany(r => r.Guards), g => Assert.Contains(g.Task, new[] { DenTask.Idle, DenTask.Watch }));
 

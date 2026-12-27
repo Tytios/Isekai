@@ -47,9 +47,11 @@ public partial class WorldController
                 _feastOverride = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--festival=", StringComparison.Ordinal)) is { } arg && Enum.TryParse(arg["--festival=".Length..], ignoreCase: true, out Season season) ? season : null;
             }
 
-            return _feastOverride is null && !FestivalClock.IsFeastDay(Today) ? null : FeastOf(_feastOverride ?? WeatherClock.SeasonOf(Today));
+            return _feastOverride is null && !FestivalClock.IsFeastDay(Today, FeastDay) ? null : FeastOf(_feastOverride ?? WeatherClock.SeasonOf(Today));
         }
     }
+
+    private int FeastDay => Village?.FeastDay ?? FestivalClock.FeastDay;
 
     private FestivalResource? FeastOf(Season season) => Village?.Festivals.FirstOrDefault(f => f.Season == season);
 
@@ -170,7 +172,7 @@ public partial class WorldController
                 : $"« {feast.Hello[villager.Index % feast.Hello.Length]} »";
         }
 
-        int wait = FestivalClock.DaysUntil(Today);
+        int wait = FestivalClock.DaysUntil(Today, FeastDay);
         if (wait is not (1 or 2) || _feastOverride is not null || FeastOf(WeatherClock.SeasonOf(Today + wait)) is not { Coming.Length: > 0 } next || Draw.For(Seed, "feast-" + villager.Data.Id, Today).Next(0, 2) != 0)
         {
             return null;

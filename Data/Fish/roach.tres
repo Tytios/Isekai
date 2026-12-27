@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FishResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FishResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/roach.tres" id="item"]
+
+[resource]
+script = ExtResource("script")
+Item = ExtResource("item")
+Weight = 12
+From = 5.0
+To = 21.0
+Strength = 0.35
+MinSize = 12
+MaxSize = 28
+FirstWords = "Tout petit, très fâché."

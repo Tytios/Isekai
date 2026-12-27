@@ -7,7 +7,7 @@ using Isekai.Simulation.World;
 
 namespace Isekai.Simulation.Town;
 
-/// <summary>Une fête par saison, le quatrième jour : elle se déduit de l'heure, comme le temps qu'il fait.</summary>
+/// <summary>Une fête par saison et par village, chacun son jour (le quatrième, d'ordinaire) : elle se déduit de l'heure, comme le temps qu'il fait.</summary>
 public static class FestivalClock
 {
     /// <summary>Jour de la fête dans la saison (0 : le premier).</summary>
@@ -23,12 +23,10 @@ public static class FestivalClock
     /// <summary>Lieu où l'on se retrouve.</summary>
     public const string Place = "feast";
 
-    public static bool IsFeastDay(int day) => day >= 0 && day % WeatherClock.SeasonDays == FeastDay;
-
-    public static bool IsOn(int day, double hour) => IsFeastDay(day) && hour >= From && hour < To;
+    public static bool IsFeastDay(int day, int feastDay = FeastDay) => day >= 0 && day % WeatherClock.SeasonDays == feastDay;
 
     /// <summary>Jours avant la prochaine fête (0 : aujourd'hui).</summary>
-    public static int DaysUntil(int day) => (FeastDay - (day % WeatherClock.SeasonDays) + WeatherClock.SeasonDays) % WeatherClock.SeasonDays;
+    public static int DaysUntil(int day, int feastDay = FeastDay) => (feastDay - (day % WeatherClock.SeasonDays) + WeatherClock.SeasonDays) % WeatherClock.SeasonDays;
 
     /// <summary>
     /// Ce que fait un habitant pendant la fête : il rejoint la place, sauf s'il dort, s'il garde la porte ou s'il

@@ -633,6 +633,9 @@ public static class MonsterBrain
     private static bool FearsPreparedStrikes(CombatSession combat, Combatant self)
         => (self.Ai is { Instinct: true } && !InPack(combat, self)) || self.Ai is { WaryOfPreparedStrikes: true };
 
+    /// <summary>Finir son tour là où l'eau arrive coûte des PD : compté comme autant de dégâts.</summary>
+    private const int TideWorry = 5;
+
     /// <summary>Ce que coûterait de finir le tour sur cette case, à portée d'un coup préparé (0 : à l'abri).</summary>
     /// <remarks>
     /// Compté dans le plan, et non traité avant lui : sinon le monstre esquivait, revenait au
@@ -641,7 +644,7 @@ public static class MonsterBrain
     private static int DangerAt(CombatSession combat, Combatant self, HexCoord cell)
     {
         // Les cases rouges, tout le monde les voit.
-        int danger = combat.BlowDamage(self, cell) * CardWeight;
+        int danger = (combat.BlowDamage(self, cell) + (combat.NextFlood().Contains(cell) ? TideWorry : 0)) * CardWeight;
         if (!FearsPreparedStrikes(combat, self))
         {
             return danger;

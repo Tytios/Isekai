@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://Data/Villagers/feast_musician.tres" id="musician"]
 [ext_resource type="Resource" path="res://Data/Festivals/feast_herb_omelette.tres" id="feast_herb_omelette"]
 [ext_resource type="Resource" path="res://Data/Festivals/feast_ribbon_cake.tres" id="feast_ribbon_cake"]
+[ext_resource type="AudioStream" path="res://Assets/Music/feast_fiddles.ogg" id="feast_fiddles"]
 [ext_resource type="AudioStream" path="res://Assets/Music/lute_suonatore.ogg" id="lute_suonatore"]
 [ext_resource type="AudioStream" path="res://Assets/Music/lute_teller.ogg" id="lute_teller"]
 [ext_resource type="Resource" path="res://Data/Taverns/Locals/ancien.tres" id="c_ancien"]
@@ -35,7 +36,7 @@ Goods = {
 "strong_potion": 1,
 "rare_recipe": 1
 }
-Tunes = [ExtResource("lute_suonatore"), ExtResource("lute_teller")]
+Tunes = [ExtResource("feast_fiddles"), ExtResource("lute_suonatore"), ExtResource("lute_teller")]
 GameName = "Le lancer de couronnes"
 GameText = "On lance des couronnes de fleurs sur une cible d’osier. C’est plus difficile que ça en a l’air, et ça en a déjà l’air."
 GameVerb = "LANCER"

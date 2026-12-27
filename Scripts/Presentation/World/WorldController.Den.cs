@@ -32,6 +32,9 @@ public partial class WorldController
     /// <summary>Une salle, un couloir : personne ne voit plus loin que cela sous terre.</summary>
     private const float DenSight = 11f;
 
+    /// <summary>Sans lampes, on doit pouvoir les surprendre aussi : ils ne voient pas arriver une lanterne de plus loin.</summary>
+    private const float DimSight = 7f;
+
     /// <summary>L'alarme donnée, ils sont sur le héros après ce temps.</summary>
     private const double AlarmSeconds = 0.9;
 
@@ -199,6 +202,7 @@ public partial class WorldController
         ClearShades();
         den.QueueFree();
         _den = null;
+        _heroView.CarriesLantern = false;
         ClearStray();
         BringCrewUp();
         BringGuestUp();
@@ -282,6 +286,37 @@ public partial class WorldController
         WalkDelver(den, delta);
         WalkShades(den, delta);
         WatchDen(den, delta);
+        CarryLight(den);
+    }
+
+    /// <summary>
+    /// Dans un souterrain sans lampes, ceux qui descendent portent la lanterne du porche : ils allument les braseros en
+    /// passant, et l'on ne dessine que ceux qu'ils éclairent.
+    /// </summary>
+    private void CarryLight(DenView den)
+    {
+        if (!den.Dim)
+        {
+            return;
+        }
+
+        List<UnitView> bearers = _shades.Values.Where(s => s.Guard is null).Select(s => s.View).Append(_heroView).ToList();
+        if (_delver is { Party.Members: { Count: > 0 } members })
+        {
+            bearers.Add(members[0].View);
+        }
+
+        bearers.ForEach(b => b.CarriesLantern = true);
+        List<Vec2> lights = bearers.Select(b => den.On(b.GlobalPosition)).ToList();
+        foreach (Vector3 fire in den.Kindle(lights))
+        {
+            Game.Instance.Audio.PlayAt(Sfx.CastFire, fire, -2f, 0.8f);
+        }
+
+        foreach (UnitView dweller in _guards.Select(g => g.Man.View).Concat(_shades.Values.Where(s => s.Guard is not null).Select(s => s.View)))
+        {
+            dweller.Visible = den.Shows(den.On(dweller.GlobalPosition), lights);
+        }
     }
 
     /// <summary>Un bandit reprend ce qu'il faisait.</summary>
@@ -324,7 +359,7 @@ public partial class WorldController
             float distance = toHero.Length();
             bool clear = den.Plan.Sees(post.At, den.On(_heroView.GlobalPosition));
             Senses senses = post.Task == DenTask.Doze ? SensesOf(man).Asleep() : SensesOf(man);
-            senses = senses with { SightRange = Mathf.Min(senses.SightRange, DenSight) };
+            senses = senses with { SightRange = Mathf.Min(senses.SightRange, den.Dim ? DimSight : DenSight) };
             // Descendus à deux, le plus voyant des deux donne l'éveil.
             float rate = 0f;
             Vector3 noticed = _heroView.GlobalPosition;
@@ -339,7 +374,7 @@ public partial class WorldController
             }
 
             bool spotted = man.Awareness.Tick(rate, delta, man.Data.Memory);
-            ShowAwareness(man, clear ? distance : float.MaxValue, senses);
+            ShowAwareness(man, clear && man.View.Visible ? distance : float.MaxValue, senses);
             if (spotted)
             {
                 Alarm(man, room, noticed);

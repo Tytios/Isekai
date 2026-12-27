@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Items/stalker_hat.tres" id="rare"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/memento_quarry.glb" id="memento"]
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/blade_claw_stalker.tres" id="blade_claw_stalker"]
+[ext_resource type="Resource" path="res://Data/Monsters/shadow_hound.tres" id="shadow_hound"]
+[ext_resource type="Resource" path="res://Data/Monsters/stone_golem.tres" id="stone_golem"]
+[ext_resource type="Resource" path="res://Data/Cards/skill_day_done.tres" id="gift"]
+[ext_resource type="Resource" path="res://Data/Items/lamp_token.tres" id="keepsake"]
+
+[resource]
+script = ExtResource("script")
+RarePiece = ExtResource("rare")
+Memento = ExtResource("memento")
+Dwellers = [ExtResource("blade_claw_stalker"), ExtResource("shadow_hound")]
+Master = ExtResource("stone_golem")
+MasterCard = ExtResource("gift")
+Keepsake = ExtResource("keepsake")
+Look = "quarry"
+Id = "carriere"
+Name = "La Carrière éteinte"
+Distance = 7
+Level = 6
+Rooms = 4
+Crowd = 2
+Style = 5
+MasterName = "Le Contremaître"
+DwellerToughness = 0.95
+MasterToughness = 1.1
+BlowName = "Fin de poste"
+BlowDamage = 15
+BlowGround = 4
+BlowShape = 0
+BlowReach = 1
+AngryShape = 2
+AngryReach = 1
+Rage = 3
+AngryCry = "Il compte les lampes. Il y en a une de trop."
+Threshold = "Rien. Pas une lueur, pas un bruit. Une lanterne pend au porche, allumée, à hauteur de main. Quelqu’un a pensé à toi. Tu la décroches."
+Hearsay = "« {lieu}, la carrière. On l’a fermée parce que l’huile coûtait trop cher. Le contremaître a dit qu’il éteindrait en partant. Il n’est pas parti. »"
+Story = "Au mur du fond, un tableau de crochets, et une lampe à chacun. Toutes éteintes, toutes remplies. Il manque la douze. Par terre, il y a son jeton."

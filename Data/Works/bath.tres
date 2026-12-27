@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="VillageWorkResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillageWorkResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/bath_open.tscn" id="open"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/bath_building.tscn" id="building"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/bath_done.tscn" id="done"]
+
+[resource]
+script = ExtResource("script")
+Id = "bath"
+Name = "Le bain des mineurs"
+Copper = 450
+Materials = {
+"flat_stone": 14,
+"wood_log": 4
+}
+Days = 3
+Standing = 2
+DailyStamina = 35
+Pitch = "La fonderie jette son eau chaude dans le fossé. Tous les jours. Pendant ce temps-là, on se lave au puits. En hiver. Tu vois où je veux en venir ?"
+Before = "Un tuyau goutte dans un creux de terre nue. L’eau est chaude. Un chat y trempe la patte, te voit, et fait comme s’il était tombé."
+During = "On taille la margelle, pierre après pierre. Le chat surveille l’avancée des travaux."
+Thanks = "Tu sais ce que j’ai appris ? Garrun chante. Sous l’eau, ça va. C’est quand il remonte."
+DailyText = "Tu enlèves tes bottes, puis dix ans de fatigue. L’eau sent un peu le fer. Personne ne parle. C’est la règle, et elle est bonne."
+DailyDone = "Tes doigts sont encore fripés de tout à l’heure. Laisse la place."
+OpenScene = ExtResource("open")
+BuildingScene = ExtResource("building")
+DoneScene = ExtResource("done")

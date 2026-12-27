@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="FestivalResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FestivalResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/mine_feast_autumn.tscn" id="scene"]
+[ext_resource type="Resource" path="res://Data/Villagers/feast_merchant.tres" id="merchant"]
+[ext_resource type="Resource" path="res://Data/Villagers/feast_musician.tres" id="musician"]
+[ext_resource type="Resource" path="res://Data/Festivals/feast_squash_soup.tres" id="feast_squash_soup"]
+[ext_resource type="Resource" path="res://Data/Festivals/feast_harvest_loaf.tres" id="feast_harvest_loaf"]
+[ext_resource type="AudioStream" path="res://Assets/Music/feast_britons.ogg" id="feast_britons"]
+[ext_resource type="AudioStream" path="res://Assets/Music/tavern.ogg" id="tavern"]
+[ext_resource type="AudioStream" path="res://Assets/Music/lute_teller.ogg" id="lute_teller"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/ancien.tres" id="c_ancien"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/bucheron.tres" id="c_bucheron"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/fileuse.tres" id="c_fileuse"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineur.tres" id="c_mineur"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineur_roux.tres" id="c_mineur_roux"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineuse.tres" id="c_mineuse"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineuse_brune.tres" id="c_mineuse_brune"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysan.tres" id="c_paysan"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysanne.tres" id="c_paysanne"]
+
+[resource]
+script = ExtResource("script")
+Scene = ExtResource("scene")
+Merchant = ExtResource("merchant")
+Musician = ExtResource("musician")
+Season = 2
+Name = "La Grande Pesée"
+Coming = PackedStringArray("{quand}, c’est la Grande Pesée. On sort la plus belle benne de l’année et on devine son poids. Tibalt gagne toujours. Tibalt a la balance.", "Garde tes sous pour {quand} : c’est la Pesée. Celui qui devine juste ne paie rien de la soirée.")
+Hello = PackedStringArray("Regarde-la. Trois mois de travail dans une benne. Et des rubans, parce qu’on n’est pas des bêtes.", "J’ai dit deux cent douze. Zélie a dit deux cent treize. On ne se parle plus jusqu’à demain.", "La plus grosse pierre, c’est Milo qui l’a trouvée. En trébuchant dessus.", "Après la Pesée, on range les échelles d’été. L’hiver, on travaille plus bas : il y fait meilleur.")
+Dishes = [ExtResource("feast_squash_soup"), ExtResource("feast_harvest_loaf")]
+MerchantHello = "On m’a demandé de peser ma carriole. J’ai refusé. Une carriole a sa pudeur."
+Goods = {
+"leather": 3,
+"heartwood": 2,
+"rare_recipe": 1,
+"smoked_fish": 2
+}
+Tunes = [ExtResource("feast_britons"), ExtResource("tavern"), ExtResource("lute_teller")]
+GameName = "Le poids juste"
+GameText = "Cinq cailloux à placer au milieu de la cible, ni trop à gauche, ni trop bas. Tibalt compte les points. Tibalt compte tout."
+GameVerb = "LÂCHER"
+GameSpeed = 1.2
+GameAcross = 3
+GameDown = 2
+Prize = "wooden_charm"
+Champion = "Tibalt"
+Crowd = [ExtResource("c_ancien"), ExtResource("c_bucheron"), ExtResource("c_fileuse"), ExtResource("c_mineur"), ExtResource("c_mineur_roux"), ExtResource("c_mineuse"), ExtResource("c_mineuse_brune"), ExtResource("c_paysan"), ExtResource("c_paysanne")]

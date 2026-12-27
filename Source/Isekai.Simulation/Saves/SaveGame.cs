@@ -89,6 +89,9 @@ public sealed record HeroSave
     /// <summary>Têtes et souvenirs de la maison familiale. Absents des anciennes sauvegardes : murs nus.</summary>
     public Progression.TrophySave? Trophies { get; init; }
 
+    /// <summary>Carnet de pêche. Absent des anciennes sauvegardes : vide.</summary>
+    public World.FishingSave? Fishing { get; init; }
+
     /// <summary>Contenu de la bourse (en cuivre). Absent des anciennes sauvegardes : <c>null</c>, la bourse de départ.</summary>
     public int? Gold { get; init; }
 

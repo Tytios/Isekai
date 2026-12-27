@@ -103,7 +103,7 @@ public partial class MainMenu : Control
         if (Cameras.FilmCamera.HidesInterface)
         {
             // Carte de titre d'une vidéo : le nom du jeu et le décor, rien d'autre.
-            foreach (string name in new[] { "Center/Layout/Window", "Center/Layout/Tagline", "PlayerLabel", "VersionLabel" })
+            foreach (string name in new[] { "Center/Layout/Window", "PlayerLabel", "VersionLabel" })
             {
                 GetNode<Control>(name).Visible = false;
             }
@@ -148,19 +148,13 @@ public partial class MainMenu : Control
     private void PlayOpeningAnimation()
     {
         var title = GetNode<Control>("%Title");
-        var tagline = GetNode<Control>("%Tagline");
         var notice = GetNode<Label>("%Notice");
 
-        foreach (Control control in new[] { title, tagline })
-        {
-            control.Modulate = new Color(1, 1, 1, 0);
-        }
-
+        title.Modulate = new Color(1, 1, 1, 0);
         notice.VisibleRatio = 0;
 
         Tween tween = CreateTween().SetParallel();
         tween.TweenProperty(title, "modulate:a", 1.0, FadeDuration * 2);
-        tween.TweenProperty(tagline, "modulate:a", 1.0, FadeDuration * 2).SetDelay(FadeDuration * 0.5);
 
         // Le paysage avance très lentement : l'écran n'est jamais tout à fait immobile.
         var art = GetNode<Control>("Illustration");

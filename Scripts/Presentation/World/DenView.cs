@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Isekai.Core;
 using Isekai.Presentation.Town;
@@ -16,6 +17,7 @@ public partial class DenView : Node3D
 {
     private const string Modules = "res://Assets/Models/Generated/den/";
     private const string Furniture = "res://Assets/Models/Generated/hall/";
+    private const string Village = "res://Assets/Models/Generated/village/";
     private const string Goods = "res://Assets/Models/Generated/props/";
 
     /// <summary>Où se jouent les combats : assez loin pour qu'on ne voie pas les salles.</summary>
@@ -62,6 +64,19 @@ public partial class DenView : Node3D
 
     private readonly List<(Vec2 At, Node3D Node)> _placed = new();
 
+    /// <summary>Les braseros froids, chacun avec la salle qu'il éclairera.</summary>
+    private readonly List<(Vec2 At, DenRoom Room)> _cold = new();
+    private readonly List<DenRoom> _lit = new();
+
+    /// <summary>D'aussi près, une lanterne montre qui est là.</summary>
+    private const float LanternSight = 4.6f;
+
+    /// <summary>On allume un brasero en passant à cette distance.</summary>
+    private const float KindleReach = 2.8f;
+
+    /// <summary>Personne n'a laissé de lampe : on ne voit que ce qu'on éclaire.</summary>
+    public bool Dim { get; private set; }
+
     public Node3D? Chest { get; private set; }
 
     /// <summary>L'objet posé à cet endroit du plan.</summary>
@@ -84,8 +99,16 @@ public partial class DenView : Node3D
         {
             DenStyle.Garrison => new Color(0.45f, 0.72f, 1f),
             DenStyle.Nest => new Color(0.72f, 0.86f, 0.62f),
+            DenStyle.Cistern => new Color(0.42f, 0.86f, 0.92f),
             _ => view._glow,
         };
+        view.Dim = style == DenStyle.Quarry;
+        if (view.Dim)
+        {
+            // Les occupants, eux, ne sont pas dessinés du tout hors de la lumière : la luminosité de l'écran n'y peut rien.
+            view.Air.AmbientLightEnergy = 0.28f;
+        }
+
         view.Position = new Vector3(under.X, TavernView.Depth, under.Z);
         // Le peu de jour qui tombe est froid ; le sol, lui, renvoie la couleur des feux.
         GraphicsProfile.Hemisphere(view.Air, new Color(0.44f, 0.52f, 0.76f), view._glow.Lerp(new Color(0.18f, 0.16f, 0.20f), 0.72f), 0.55f);
@@ -101,9 +124,14 @@ public partial class DenView : Node3D
 
         foreach (DenProp prop in plan.Props)
         {
-            if (prop.Model.Length > 0 && view.Put((prop.Model.StartsWith("den_", System.StringComparison.Ordinal) || prop.Model.StartsWith("vault_", System.StringComparison.Ordinal) ? Modules : prop.Model.StartsWith("hall_", System.StringComparison.Ordinal) ? Furniture : Goods) + prop.Model + ".glb", prop.At, prop.Yaw) is { } node)
+            if (prop.Model.Length > 0 && view.Put((prop.Model.StartsWith("den_", System.StringComparison.Ordinal) || prop.Model.StartsWith("vault_", System.StringComparison.Ordinal) ? Modules : prop.Model.StartsWith("hall_", System.StringComparison.Ordinal) ? Furniture : prop.Model == "ore_pile" ? Village : Goods) + prop.Model + ".glb", prop.At, prop.Yaw) is { } node)
             {
                 view._placed.Add((prop.At, node));
+                if (prop.Model == DenPlan.Brazier && plan.RoomAt(prop.At) is { } dark)
+                {
+                    view._cold.Add((prop.At, dark));
+                }
+
                 if (prop.Model == "den_chest" && prop.At == plan.Chest)
                 {
                     view.Chest = node;
@@ -114,20 +142,33 @@ public partial class DenView : Node3D
         view.Light(Vec2.Zero, 7.5f, 2.2f);
         foreach (DenRoom room in plan.Rooms)
         {
-            view.Light(room.Center, room.Radius + 3.5f, room.Lair ? 3.4f : 2.9f);
+            if (!view.Dim)
+            {
+                view.Light(room.Center, room.Radius + 3.5f, room.Lair ? 3.4f : 2.9f);
+            }
+
+            if (style == DenStyle.Cistern)
+            {
+                view.Fill(room);
+            }
         }
 
         foreach (DenNook nook in plan.Nooks)
         {
             // De loin, la lueur dit s'il y a quelqu'un : chaude près des braises, faible ailleurs.
             bool embers = nook.Side.Kind == DenSideKind.Rest;
+            if (view.Dim && !embers)
+            {
+                continue;
+            }
+
             view.Light(embers ? nook.Spot : nook.Room.Center, 5.5f, embers ? 2.4f : 1.5f, embers ? 0.8f : 2.4f, embers ? Embers : null);
         }
 
         // La fosse de combat a ses propres feux.
         foreach ((float x, float z) in new[] { (-5f, -4f), (5f, -3f), (0f, 6f) })
         {
-            view.Light(new Vec2(Pit.X + x, Pit.Z + z), 13f, 3.1f, 4.2f);
+            view.Light(new Vec2(Pit.X + x, Pit.Z + z), 13f, view.Dim ? 0.55f : 3.1f, 4.2f, view.Dim ? new Color(0.45f, 0.55f, 0.85f) : null);
         }
 
         return view;
@@ -162,6 +203,55 @@ public partial class DenView : Node3D
         AddChild(torch);
         _torches.Add((torch, energy));
     }
+
+    /// <summary>De l'eau aux chevilles, d'un mur à l'autre.</summary>
+    private void Fill(DenRoom room)
+    {
+        var water = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/world_water.gdshader") };
+        // Cette eau est partagée avec le monde, qui la voile de brume : ici, tout est vu.
+        Image clear = Image.CreateEmpty(1, 1, false, Image.Format.R8);
+        clear.Fill(Colors.White);
+        water.SetShaderParameter("fog_map", ImageTexture.CreateFromImage(clear));
+        water.SetShaderParameter("sky_color", new Color(0.03f, 0.08f, 0.10f));
+        water.SetShaderParameter("shallow", new Color(0.05f, 0.20f, 0.22f));
+        water.SetShaderParameter("reflect_steps", 14);
+        AddChild(new MeshInstance3D
+        {
+            Name = "Water",
+            Mesh = new CylinderMesh { TopRadius = room.Radius + 0.1f, BottomRadius = room.Radius + 0.1f, Height = 0.02f, RadialSegments = 24, Rings = 1, CapBottom = false, Material = water },
+            Position = new Vector3(room.Center.X, 0.15f, room.Center.Y),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        });
+    }
+
+    /// <summary>Allume les braseros que ces porteurs de lanterne longent.</summary>
+    /// <returns>Où un feu vient de prendre.</returns>
+    public IReadOnlyList<Vector3> Kindle(IReadOnlyList<Vec2> bearers)
+    {
+        var caught = new List<Vector3>();
+        for (int i = _cold.Count - 1; i >= 0; i--)
+        {
+            (Vec2 at, DenRoom room) = _cold[i];
+            if (!bearers.Any(b => Vec2.Distance(b, at) < KindleReach))
+            {
+                continue;
+            }
+
+            _cold.RemoveAt(i);
+            _lit.Add(room);
+            Node3D fire = CombatGroundView.BrazierFire();
+            fire.Position = new Vector3(at.X, 0f, at.Y);
+            AddChild(fire);
+            Light(room.Center, room.Radius + 3.5f, room.Lair ? 2.9f : 2.4f);
+            caught.Add(At(at));
+        }
+
+        return caught;
+    }
+
+    /// <summary>Voit-on qui se tient là ?</summary>
+    public bool Shows(Vec2 at, IReadOnlyList<Vec2> bearers)
+        => !Dim || _lit.Any(r => Vec2.Distance(r.Center, at) <= r.Radius + 0.5f) || bearers.Any(b => Vec2.Distance(b, at) <= LanternSight);
 
     /// <summary>De quoi s'asseoir, pour qui se repose là.</summary>
     public void Seat(Vec2 at) => Put(Furniture + "hall_stool.glb", at, 0f);

@@ -1,5 +1,6 @@
 [gd_scene load_steps=6 format=3]
 
+[ext_resource type="Script" path="res://Scripts/Presentation/UI/GameTitle.cs" id="title"]
 [ext_resource type="Script" path="res://Scripts/Presentation/UI/MainMenu.cs" id="1_menu"]
 [ext_resource type="Shader" path="res://Assets/UI/menu_background.gdshader" id="2_bg"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Menus/menu_background.png" id="3_art"]
@@ -55,19 +56,12 @@ custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="Center/Layout"]
+[node name="Title" type="Control" parent="Center/Layout"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(780, 172)
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "ISEKAI"
-horizontal_alignment = 1
-
-[node name="Tagline" type="Label" parent="Center/Layout"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-text = "PROTOTYPE  ·  NOM DE CODE"
-horizontal_alignment = 1
+mouse_filter = 2
+script = ExtResource("title")
 
 [node name="Gap" type="Control" parent="Center/Layout"]
 custom_minimum_size = Vector2(0, 8)
@@ -75,7 +69,9 @@ layout_mode = 2
 
 [node name="Window" type="PanelContainer" parent="Center/Layout"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
+size_flags_horizontal = 4
 theme_type_variation = &"SystemWindow"
 
 [node name="Content" type="VBoxContainer" parent="Center/Layout/Window"]

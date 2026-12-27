@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/carp.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "carp"
+Weight = 1.6
+Name = "Carpe dorée"
+Description = "Certaines ont l’âge du village. On leur dit bonsoir."
+Icon = ExtResource("art")
+Price = 9

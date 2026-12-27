@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="FestivalResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FestivalResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/mine_feast_winter.tscn" id="scene"]
+[ext_resource type="Resource" path="res://Data/Villagers/feast_merchant.tres" id="merchant"]
+[ext_resource type="Resource" path="res://Data/Villagers/feast_musician.tres" id="musician"]
+[ext_resource type="Resource" path="res://Data/Festivals/feast_onion_roast.tres" id="feast_onion_roast"]
+[ext_resource type="Resource" path="res://Data/Festivals/feast_spiced_milk.tres" id="feast_spiced_milk"]
+[ext_resource type="AudioStream" path="res://Assets/Music/feast_round.ogg" id="feast_round"]
+[ext_resource type="AudioStream" path="res://Assets/Music/lute_midnight.ogg" id="lute_midnight"]
+[ext_resource type="AudioStream" path="res://Assets/Music/lute_teller.ogg" id="lute_teller"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/ancien.tres" id="c_ancien"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/bucheron.tres" id="c_bucheron"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/fileuse.tres" id="c_fileuse"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineur.tres" id="c_mineur"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineur_roux.tres" id="c_mineur_roux"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineuse.tres" id="c_mineuse"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineuse_brune.tres" id="c_mineuse_brune"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysan.tres" id="c_paysan"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysanne.tres" id="c_paysanne"]
+
+[resource]
+script = ExtResource("script")
+Scene = ExtResource("scene")
+Merchant = ExtResource("merchant")
+Musician = ExtResource("musician")
+Season = 3
+Name = "La nuit des Lampes"
+Coming = PackedStringArray("{quand}, c’est la nuit des Lampes. On éteint tout le village, et on ne laisse que l’arbre. Ne t’inquiète pas : personne ne tombe. Enfin, si. Milo.", "Apporte un manteau {quand}. C’est la nuit des Lampes : on reste dehors jusqu’à la dernière.")
+Hello = PackedStringArray("Au fond, quand ta lampe s’éteint, tu t’assois et tu attends qu’on vienne. Ici, on vient toujours. C’est ça qu’on fête.", "La mienne, c’est la troisième, en partant du bas. Elle fume. Moi aussi, à son âge.", "Chut. Écoute. Voilà. C’est ça, le bruit du village quand personne ne creuse.", "Celui dont la lampe tient jusqu’au matin a de la chance toute l’année. Ou de la bonne huile.")
+Dishes = [ExtResource("feast_onion_roast"), ExtResource("feast_spiced_milk")]
+MerchantHello = "Deux jours de neige pour arriver jusqu’ici. Et vous éteignez tout quand j’arrive. Je ne le prends pas mal."
+Goods = {
+"road_feast": 3,
+"vigor_elixir": 1,
+"mana_crystal": 1,
+"smoked_fish": 2
+}
+Tunes = [ExtResource("feast_round"), ExtResource("lute_midnight"), ExtResource("lute_teller")]
+GameName = "La boule de neige noire"
+GameText = "Cinq boules de neige. Ici, la neige est grise, elle se voit bien sur la cible. C’est le seul avantage."
+GameVerb = "LANCER"
+GameSpeed = 1.35
+GameAcross = 2
+GameDown = 3
+Prize = "moon_charm"
+Champion = "Milo"
+Crowd = [ExtResource("c_ancien"), ExtResource("c_bucheron"), ExtResource("c_fileuse"), ExtResource("c_mineur"), ExtResource("c_mineur_roux"), ExtResource("c_mineuse"), ExtResource("c_mineuse_brune"), ExtResource("c_paysan"), ExtResource("c_paysanne")]

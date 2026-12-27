@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://Data/Villagers/feast_musician.tres" id="musician"]
 [ext_resource type="Resource" path="res://Data/Festivals/feast_grilled_fish.tres" id="feast_grilled_fish"]
 [ext_resource type="Resource" path="res://Data/Festivals/feast_berry_pie.tres" id="feast_berry_pie"]
+[ext_resource type="AudioStream" path="res://Assets/Music/feast_britons.ogg" id="feast_britons"]
+[ext_resource type="AudioStream" path="res://Assets/Music/feast_fiddles.ogg" id="feast_fiddles"]
 [ext_resource type="AudioStream" path="res://Assets/Music/tavern_feast.ogg" id="tavern_feast"]
 [ext_resource type="AudioStream" path="res://Assets/Music/lute_suonatore.ogg" id="lute_suonatore"]
 [ext_resource type="Resource" path="res://Data/Taverns/Locals/ancien.tres" id="c_ancien"]
@@ -35,7 +37,7 @@ Goods = {
 "strong_potion": 2,
 "salt": 3
 }
-Tunes = [ExtResource("tavern_feast"), ExtResource("lute_suonatore")]
+Tunes = [ExtResource("feast_britons"), ExtResource("feast_fiddles"), ExtResource("tavern_feast"), ExtResource("lute_suonatore")]
 GameName = "La flèche d’osier"
 GameText = "Un petit arc, des flèches sans pointe, et la chaleur du feu qui fait danser la cible. C’est la chaleur, hein. Pas l’arc."
 GameVerb = "TIRER"

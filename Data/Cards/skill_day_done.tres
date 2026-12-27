@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/golem_fist.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="s0"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s0")
+Amount = 5
+IgnoresBlock = true
+
+[resource]
+script = ExtResource("card")
+Id = "skill_day_done"
+Name = "Fin de poste"
+Description = "Le geste du Contremaître : on pose le poing, et la journée est finie. {dmg} dégâts, sans se soucier de la parade."
+Kind = 0
+Targeting = 0
+Cost = 4
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+Effects = [SubResource("e0")]
+AnimationName = "Melee_1H_Attack_Slice_Horizontal"
+Strike = 5
+Illustration = ExtResource("art")

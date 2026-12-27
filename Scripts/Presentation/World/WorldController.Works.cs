@@ -120,7 +120,7 @@ public partial class WorldController
     }
 
     private void OpenWorks(Villager keeper)
-        => _choiceMenu.Open($"{keeper.Data.Name} · les travaux", "« Tout est dans ce cahier. La colonne de gauche, c'est ce qu'on voudrait. La colonne de droite, c'est ce qu'on a. J'ai acheté un cahier avec une grande colonne de gauche. »", () => Village!.Works.Select(work =>
+        => _choiceMenu.Open($"{keeper.Data.Name} · les travaux", Village!.WorksHello, () => Village!.Works.Select(work =>
         {
             WorkStage stage = Works.StageOf(work.Id, Today);
             string state = stage switch

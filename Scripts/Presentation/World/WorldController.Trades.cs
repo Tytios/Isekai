@@ -224,6 +224,7 @@ public partial class WorldController : IBagHost, ICraftHost
             return;
         }
 
+        StockChunk(chunk);
         List<GatherNode> nodes = Catalog.Gathering.Select(n => n.ToNode()).ToList();
         foreach (HexCoord cell in chunk.Cells(ChunkSize))
         {
@@ -309,6 +310,7 @@ public partial class WorldController : IBagHost, ICraftHost
     private void UprootChunk(ChunkCoord chunk)
     {
         _gatherChunks.Remove(chunk);
+        DrainChunk(chunk);
         foreach (HexCoord cell in _gatherSpots.Keys.Where(c => ChunkCoord.Of(c, ChunkSize) == chunk).ToList())
         {
             _gatherSpots[cell].View.QueueFree();
@@ -340,6 +342,8 @@ public partial class WorldController : IBagHost, ICraftHost
         {
             spot.View.Visible = _combat is null && _fog.IsVisible(cell) && !_gathered.ContainsKey(cell);
         }
+
+        RefreshFishSpots();
     }
 
     private Offer? GatherOffer(Vector3 hero)

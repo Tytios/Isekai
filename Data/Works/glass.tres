@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="VillageWorkResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillageWorkResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/glass_open.tscn" id="open"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/glass_building.tscn" id="building"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/glass_done.tscn" id="done"]
+
+[resource]
+script = ExtResource("script")
+Id = "glass"
+Name = "Le jardin sous verre"
+Copper = 650
+Materials = {
+"wood_log": 10,
+"iron_ingot": 5
+}
+Days = 3
+After = "winch"
+Standing = 2
+DailyItems = {
+"vital_herb": 2,
+"bitter_root": 1
+}
+Pitch = "Rien ne pousse ici, la terre est grise jusqu’en dessous. Perrine soigne tout le monde avec des herbes qui viennent de la Croisée, quand elles viennent. On a des vitres. On a de la terre, la bonne, en sacs. Il manque le reste."
+Before = "Un carré de terre grise, trois tiges sèches, et des caisses de vitres sous une bâche. Une pelle est plantée là. Elle a l’air de réfléchir."
+During = "La charpente est montée, on pose les vitres une à une. Il est interdit de siffler, d’éternuer et de courir. Quelqu’un l’a écrit sur une pancarte."
+Thanks = "Perrine y va tous les matins avant le service. Elle dit que c’est pour arroser. Elle s’assoit au milieu, et elle regarde le vert."
+DailyText = "Il fait doux, là-dedans, et ça sent la pluie. Tu cueilles ce qui dépasse."
+DailyDone = "Laisse-leur le temps de repousser. Les plantes aussi ont des journées."
+OpenScene = ExtResource("open")
+BuildingScene = ExtResource("building")
+DoneScene = ExtResource("done")

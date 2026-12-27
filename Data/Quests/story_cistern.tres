@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/QuestResource.cs" id="1_quest"]
+[ext_resource type="Resource" path="res://Data/Items/rain_receipt.tres" id="2_target"]
+
+[resource]
+script = ExtResource("1_quest")
+Id = "story_cistern"
+Title = "L’orage d’avril"
+Description = "Une dame très polie est sortie de mon puits pour me réclamer l’orage d’avril. J’ai payé. Je le jure, j’ai payé, avec les intérêts. Elle revient en avril prochain et je ne retrouve pas le reçu. Elle garde les doubles."
+Author = "Un maraîcher honnête"
+Hand = 1
+Kind = 1
+Item = ExtResource("2_target")
+Count = 1
+MinRank = 4
+RewardGold = 2600
+RewardXp = 1100
+RankPoints = 220
+Once = true
+Advice = "L’eau monte, en bas, quand on se bat. Restez vers le milieu, c’est surélevé. Je n’ai pas dit que c’était prudent, j’ai dit que c’était sec."
+Thanks = "Le tampon, la date, tout y est ! Je vais l’encadrer. … Dites, il y a écrit « et suivants », en tout petit. Suivants quoi ?"

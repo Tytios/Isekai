@@ -81,6 +81,11 @@ public partial class WorldController
     /// <summary>Met à jour l'invite selon ce qui est à portée.</summary>
     private void RefreshOffer()
     {
+        if (IsFishing && (_combat is not null || InHamlet || InDen || _riding))
+        {
+            StopFishing();
+        }
+
         _offer = MenuOpen || _gathering || _combat is not null || InHamlet ? null : FindOffer();
         _worldPrompt.Visible = _offer is not null;
         _worldPrompt.Text = _offer is { } offer ? $"{(offer.Hold > 0f ? "MAINTENIR " : string.Empty)}{InputActions.KeyOf(InputActions.Interact)} : {offer.Text.ToUpperInvariant()}" : string.Empty;
@@ -89,6 +94,7 @@ public partial class WorldController
         RefreshContours();
         RefreshFightSigns();
         TickHold((float)GetProcessDeltaTime());
+        ShowFishingPrompt();
     }
 
     /// <summary>Option de développement « --hold-ring=0.6 » : le cercle reste rempli jusque-là (captures).</summary>
@@ -248,6 +254,11 @@ public partial class WorldController
         if (GatherOffer(hero) is { } harvest)
         {
             return harvest;
+        }
+
+        if (FishOffer(hero) is { } catchable)
+        {
+            return catchable;
         }
 
         WorldMonster? prey = _monsters

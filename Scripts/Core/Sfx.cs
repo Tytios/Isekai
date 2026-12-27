@@ -68,6 +68,12 @@ public enum Sfx
     Applause,
     DiceShake,
     DiceThrow,
+
+    // L'eau : ce qui y tombe, le bouchon qui s'y pose, le poisson qui tire, le fil qu'on ramène.
+    Splash,
+    Plop,
+    FishPull,
+    Reel,
 }
 
 /// <summary>Ce qui frappe : décide du bruit du geste et de celui de l'impact.</summary>

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/eel_stew.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "eel_stew"
+Weight = 0.9
+Name = "Matelote d’anguille"
+Description = "Noire, chaude, et meilleure le lendemain. Personne n’a jamais attendu le lendemain. Rend 32 d’endurance et 12 PV."
+Icon = ExtResource("art")
+Price = 16
+HealHp = 12
+RestoreStamina = 32

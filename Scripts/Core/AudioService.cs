@@ -101,6 +101,10 @@ public sealed class AudioService : IGameService
         [Sfx.Applause] = ("applause", -8f),
         [Sfx.DiceShake] = ("dice_shake", -8f),
         [Sfx.DiceThrow] = ("dice_throw", -6f),
+        [Sfx.Splash] = ("splash", -10f),
+        [Sfx.Plop] = ("plop", -12f),
+        [Sfx.FishPull] = ("fish_pull", -12f),
+        [Sfx.Reel] = ("reel", -20f),
     };
 
     private static readonly Dictionary<MusicMood, string> Tracks = new()
@@ -113,6 +117,10 @@ public sealed class AudioService : IGameService
         [MusicMood.Combat] = "combat",
         [MusicMood.GrimCombat] = "combat_grim",
         [MusicMood.Boss] = "boss",
+        [MusicMood.Snow] = "snow",
+        [MusicMood.Capital] = "capital",
+        [MusicMood.Dungeon] = "dungeon",
+        [MusicMood.Deep] = "deep",
     };
 
     private readonly Node _host;

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/living/bell_open.glb" id="m0"]
+
+[node name="bell_open" type="Node3D"]
+
+[node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(-5.6, 0, 16.4)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="bell" type="Marker3D" parent="Interactions"]
+position = Vector3(-3.3, 0, 16.4)
+metadata/kind = "Work"
+metadata/prompt = "regarder la vieille cloche"
+metadata/model = "M0"

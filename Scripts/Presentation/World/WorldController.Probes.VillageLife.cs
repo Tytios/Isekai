@@ -6,6 +6,7 @@ using Godot;
 using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.Town;
+using Isekai.Simulation.Hex;
 using Isekai.Simulation.Town;
 using Isekai.Simulation.World;
 
@@ -18,6 +19,12 @@ public partial class WorldController
     private async Task ShowVillageLife(string scene)
     {
         string[] parts = scene.Split('_');
+        // « --town=combegrise » : ailleurs qu'à la Croisée.
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--town=", StringComparison.Ordinal)) is { } asked && _settlements.FirstOrDefault(s => s.Data.Id == asked["--town=".Length..]) is { } town)
+        {
+            StandOn(town.Cell);
+        }
+
         if (parts[0] == "works" && parts.Length > 1 && _here is { } here)
         {
             int? start = parts[1] switch { "done" => Today - 20, "building" => Today, _ => null };
@@ -34,7 +41,7 @@ public partial class WorldController
             "house" => new Vector3(-17f, 0f, 11.5f),
             "stage" => new Vector3(1.6f, 0f, -7.6f),
             "fair" => new Vector3(-7f, 0f, -9f),
-            _ => new Vector3(-0.6f, 0f, -2.8f),
+            _ => Hamlet!.PieceAt(parts.Last())?.GetNodeOrNull("Interactions")?.GetChild(0) is Node3D seen ? seen.Position : new Vector3(-0.6f, 0f, -2.8f),
         };
         _heroCell = VillageCell;
         RefreshChunks();
@@ -42,8 +49,15 @@ public partial class WorldController
         EnterHamlet();
         _heroView.SnapTo(Hamlet!.ToGlobal(at));
         CameraRig.RestoreYaw(Hamlet.Rotation.Y + (parts.Last() is "dyke" or "house" or "stall" ? Mathf.Pi * 0.92f : 0f));
+        if (_here!.Data.Works.Any(w => w.Id == parts.Last()) && Hamlet.PieceAt(parts.Last()) is { } piece && piece.GetChild(0) is Node3D built && parts.Last() is not ("square" or "stall" or "dyke" or "house"))
+        {
+            // On regarde le chantier en face, un peu de biais.
+            Vector3 to = Hamlet.ToGlobal(built.Position) - Hamlet.ToGlobal(at);
+            CameraRig.RestoreYaw(Mathf.Atan2(-to.X, -to.Z) - 0.5f);
+        }
+
         CameraRig.SnapTo(Hamlet.ToGlobal(at));
-        CameraRig.ZoomTo(parts[0] == "feast" && parts.Length == 1 ? 21f : 14f);
+        CameraRig.ZoomTo(parts[0] == "feast" && parts.Length == 1 ? 21f : _here!.Data.Id == "combegrise" && parts[0] == "works" ? 8f : 14f);
         await Frames(4);
         if (parts.Last() == "game" && FeastNow is { } feast)
         {
@@ -52,7 +66,7 @@ public partial class WorldController
         }
         else if (parts.Last() == "ledger")
         {
-            OpenWork(WorkData("dyke"), $"« {WorkData("dyke").Pitch} »");
+            OpenWork(Village!.Works[2], $"« {Village.Works[2].Pitch} »");
         }
     }
 
@@ -61,12 +75,15 @@ public partial class WorldController
     {
         LeaveRoom();
         StepOut();
-        if (_settlements.FirstOrDefault(s => s.Data.Works.Count > 0) is not { } town)
+        Probe(_settlements.Count(s => s.Data.Works.Count > 0) >= 2, "un seul village a des chantiers");
+        foreach (Settlement town in _settlements.Where(s => s.Data.Works.Count > 0))
         {
-            Probe(false, "aucun village n'a de chantier");
-            return;
+            await ProbeWorksOf(town);
         }
+    }
 
+    private async Task ProbeWorksOf(Settlement town)
+    {
         StandOn(town.Cell);
         HamletView hamlet = town.Hamlet!;
         VillageWorks before = town.Works;
@@ -95,34 +112,36 @@ public partial class WorldController
             ProbeWays(hamlet, $"travaux {stage}");
         }
 
-        Probe(town.Villagers.Any(v => v.Data.Id == "aubree") && _chronicle.Deeds.Any(d => d.Kind == DeedKind.WorkDone), "le troisième étal est fini, et la fermière ne vient pas");
-        VillageWorkResource dyke = town.Data.Works.First(w => w.Id == "dyke");
-        int herbs = _inventory.Count("vital_herb");
-        VisitWork("dyke");
+        Probe(town.Data.WorksHello.Length > 20, $"{town.Data.Name} : rien à dire en ouvrant les comptes");
+        Probe(town.Data.Villagers.All(v => town.Villagers.Any(t => t.Data.Id == v.Id)) && _chronicle.Deeds.Any(d => d.Kind == DeedKind.WorkDone), $"{town.Data.Name} : tout est bâti, et quelqu'un ne vient pas s'installer");
+        VillageWorkResource giving = town.Data.Works.First(w => w.DailyItems.Count > 0);
+        (string gift, int each) = giving.DailyItems.First();
+        int had = _inventory.Count(gift);
+        VisitWork(giving.Id);
         _choiceMenu.Close();
-        VisitWork("dyke");
+        VisitWork(giving.Id);
         _choiceMenu.Close();
-        Probe(_inventory.Count("vital_herb") == herbs + dyke.DailyItems["vital_herb"], "le potager ne donne pas une fois par jour, et une seule");
+        Probe(_inventory.Count(gift) == had + each, $"{giving.Name} : ne donne pas une fois par jour, et une seule");
 
         // Payer pour de vrai, du premier cuivre au début du chantier.
         town.Works = new VillageWorks(town.Data.Works.Select(w => w.ToPlan()));
-        _purse.Earn(dyke.Copper);
-        foreach ((string item, int count) in dyke.Materials)
+        _purse.Earn(giving.Copper);
+        foreach ((string item, int count) in giving.Materials)
         {
             _inventory.Add(item, count);
         }
 
         int copper = _purse.Copper;
-        GiveCopper(dyke, dyke.Copper);
-        foreach ((string item, int count) in dyke.Materials)
+        GiveCopper(giving, giving.Copper);
+        foreach ((string item, int count) in giving.Materials)
         {
-            GiveMaterial(dyke, item, count);
+            GiveMaterial(giving, item, count);
         }
 
-        Probe(_purse.Copper == copper - dyke.Copper && town.Works.StageOf("dyke", Today) == WorkStage.Building, "la digue payée, le chantier ne commence pas");
-        Probe(CaptureVillages()[town.Data.Id].Works!.Works["dyke"].StartedDay == Today, "la sauvegarde oublie le chantier");
+        Probe(_purse.Copper == copper - giving.Copper && town.Works.StageOf(giving.Id, Today) == WorkStage.Building, $"{giving.Name} : payé, le chantier ne commence pas");
+        Probe(CaptureVillages()[town.Data.Id].Works!.Works[giving.Id].StartedDay == Today, "la sauvegarde oublie le chantier");
         Probe(HelpTheVillage(town.Data.Quests[0].Id) is not null, "une quête rendue n'aide personne");
-        Log.Info(LogCategory, $"Village : {town.Data.Works.Count} chantiers, vus à chaque étape.");
+        Log.Info(LogCategory, $"{town.Data.Name} : {town.Data.Works.Count} chantiers, vus à chaque étape.");
         (town.Works, town.Standing) = (before, standing);
         StandAway(hamlet);
         foreach (Villager newcomer in town.Villagers.Where(v => v.Data.NeedsWork.Length > 0).ToList())
@@ -132,6 +151,105 @@ public partial class WorldController
         }
 
         TickVillageLife();
+    }
+
+    /// <summary>Amène le héros au bon coin le plus proche de la maison.</summary>
+    private FishingSpot? StandByFish()
+    {
+        foreach (HexCoord cell in HexCoord.Range(HexCoord.Zero, 40).OrderBy(c => c.DistanceTo(HexCoord.Zero)))
+        {
+            if (Simulation.World.Fishing.BankOf(cell, _world.CellAt, Seed) is not { } bank || InVillage(cell) || InCampZone(bank))
+            {
+                continue;
+            }
+
+            StandOn(bank);
+            _gathered.Remove(cell);
+            RefreshFog(force: true);
+            RefreshFishSpots();
+            if (_fishSpots.GetValueOrDefault(cell) is not { } spot)
+            {
+                continue;
+            }
+
+            // Au bord : le dernier endroit sec en marchant vers le coin.
+            Vector3 dry = Grid.CellToWorld(bank);
+            for (float t = 0f; t < 1f; t += 0.03f)
+            {
+                Vector3 at = Grid.CellToWorld(bank).Lerp(spot.GlobalPosition, t);
+                if (!Grid.FootingAt(at, 0.4f, 0f).IsDry)
+                {
+                    break;
+                }
+
+                dry = at;
+            }
+
+            _heroView.SnapTo(Grid.OnGround(dry));
+            CameraRig.SnapTo(_heroView.GlobalPosition);
+            if (Flat2(dry - spot.GlobalPosition).Length() < CastReach)
+            {
+                return spot;
+            }
+        }
+
+        return null;
+    }
+
+    private void ShowFishing(string stage)
+    {
+        if (StandByFish() is not { } spot)
+        {
+            return;
+        }
+
+        Vector3 to = spot.GlobalPosition - _heroView.GlobalPosition;
+        CameraRig.RestoreYaw(Mathf.Atan2(-to.X, -to.Z) + 0.7f);
+        CameraRig.ZoomTo(9f);
+        // Le temps s'arrête à l'instant qu'on veut photographier.
+        _angler = line => (stage == "fight" && line.Stage == Simulation.World.FishingStage.Bite, line.Stage == Simulation.World.FishingStage.Fight && !line.Pulling && line.Distance > 0.45);
+        FishOffer(_heroView.GlobalPosition)?.Open();
+    }
+
+    /// <summary>Une prise de bout en bout, une ligne abandonnée, et le carnet dans la sauvegarde.</summary>
+    private async Task ProbeFishing()
+    {
+        LeaveRoom();
+        StepOut();
+        foreach (FishResource fish in Catalog.Fish)
+        {
+            Probe(fish.Item is not null && fish.FirstWords.Length > 0 && fish.MaxSize > fish.MinSize, "un poisson est incomplet");
+        }
+
+        foreach (Season season in Enum.GetValues<Season>())
+        {
+            Probe(Enumerable.Range(0, 24).All(h => FishKinds().Any(k => k.Bites(season, h, false))), $"rien ne mord à une heure du jour ou de la nuit en {season}");
+        }
+
+        if (StandByFish() is not { } spot)
+        {
+            Probe(false, "aucun coin de pêche près de la maison");
+            return;
+        }
+
+        Probe(FishOffer(_heroView.GlobalPosition) is not null, "on ne propose pas de pêcher");
+        int bag = Catalog.Fish.Sum(f => _inventory.Count(f.Item.Id)), casts = _fishLog.Casts;
+        double hour = WorldHour;
+        _angler = line => (line.Stage == Simulation.World.FishingStage.Bite, line.Stage == Simulation.World.FishingStage.Fight && !line.Pulling && line.Tension < 0.8);
+        FishOffer(_heroView.GlobalPosition)?.Open();
+        if (IsFishing)
+        {
+            Probe(_gathering, "on peut marcher la canne à la main");
+            await Until(() => !IsFishing, "la partie de pêche ne finit pas", 40);
+            Probe(Catalog.Fish.Sum(f => _inventory.Count(f.Item.Id)) == bag + 1, $"le poisson n'est pas dans le sac ({hour:0} h)");
+            Probe(CaptureSave().Hero.Fishing is { } saved && saved.Casts == casts + 1 && saved.Best.Count > 0, "la sauvegarde oublie le carnet de pêche");
+            FishOffer(_heroView.GlobalPosition)?.Open();
+            StopFishing();
+            Probe(!_gathering && !spot.Calm && _heroView.Posture is null, "ranger la canne laisse le héros sur place");
+        }
+
+        _angler = null;
+        await Frames(2);
     }
 
     /// <summary>Loin du hameau : les décors peuvent changer.</summary>
@@ -161,12 +279,15 @@ public partial class WorldController
     {
         LeaveRoom();
         StepOut();
-        if (_settlements.FirstOrDefault(s => s.Data.Festivals.Count > 0) is not { } town)
+        Probe(_settlements.Where(s => s.Data.Festivals.Count > 0).Select(s => s.Data.FeastDay).Distinct().Count() >= 2, "les fêtes tombent toutes le même jour");
+        foreach (Settlement town in _settlements.Where(s => s.Data.Festivals.Count > 0))
         {
-            Probe(false, "aucun village n'a de fête");
-            return;
+            await ProbeFestivalsOf(town);
         }
+    }
 
+    private async Task ProbeFestivalsOf(Settlement town)
+    {
         StandOn(town.Cell);
         HamletView hamlet = town.Hamlet!;
         _ = FeastToday;
@@ -218,7 +339,7 @@ public partial class WorldController
             Probe(!MenuOpen, $"{feast.Name} : le jeu ne se referme pas");
         }
 
-        Log.Info(LogCategory, $"Fêtes : {town.Data.Festivals.Count}, décors, gens et jeux contrôlés.");
+        Log.Info(LogCategory, $"{town.Data.Name}, fêtes : {town.Data.Festivals.Count}, décors, gens et jeux contrôlés.");
         (_feastOverride, _hourOverride, town.Festival) = (asked, hour, page);
         _meal = null;
         ApplyTraining();

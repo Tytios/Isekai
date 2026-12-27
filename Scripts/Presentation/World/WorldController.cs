@@ -456,6 +456,7 @@ public partial class WorldController : Node3D
 
         if (_gathering || InCart)
         {
+            TickFishing((float)delta);
             _heroVelocity = Vector3.Zero;
         }
         else
@@ -653,6 +654,7 @@ public partial class WorldController : Node3D
         _inventory = new Inventory(save.Hero.Items);
         _bagLayout = new BagLayout(save.Hero.Piles);
         _trophies = new TrophyRoom(save.Hero.Trophies);
+        _fishLog = save.Hero.Fishing ?? new FishingSave();
         _chest = new Stash(save.Hero.Chest, save.Hero.ChestPiles, save.Hero.ChestWeapons);
         LoadTrades(save);
         _stamina = fresh ? _stamina : new Stamina(Fatigue.ToRules(), save.Hero.Stamina);
@@ -734,6 +736,7 @@ public partial class WorldController : Node3D
             ChestPiles = _chest.Layout.Capture(_chest.Items),
             ChestWeapons = _chest.Weapons.ToList(),
             Trophies = _trophies.Capture(),
+            Fishing = _fishLog,
             Tutorial = _tutorial.Step,
             FirstDay = _firstDays.Current?.Id,
             FirstDeeds = _firstDays.Deeds.OrderBy(d => d).ToList(),
@@ -1639,6 +1642,7 @@ public partial class WorldController : Node3D
             Wind = InDen ? null : (HexDirection)(int)((uint)arenaSeed % 6),
             GrassBurns = !InDen,
             Damp = Weather.DampsFire,
+            Rule = ArenaPlaces.RuleOf(place),
             Goal = plan.Ward is null || ward is not null ? plan.Goal : null,
             Waves = waves,
             Master = byCombatant.Where(f => f.Value.IsMaster).Select(f => _dungeon?.Data.PlanFor(f.Key.Id)).FirstOrDefault(),
@@ -1742,7 +1746,13 @@ public partial class WorldController : Node3D
 
         if (_den is not null)
         {
-            return _dungeon?.Data.Style == DenStyle.Garrison ? ArenaPlace.Vault : ArenaPlace.Cave;
+            return _dungeon?.Data.Style switch
+            {
+                DenStyle.Garrison => ArenaPlace.Vault,
+                DenStyle.Cistern => ArenaPlace.Cistern,
+                DenStyle.Quarry => ArenaPlace.Mine,
+                _ => ArenaPlace.Cave,
+            };
         }
 
         Vector3 at = Grid.ToLocal(_heroView.GlobalPosition);
@@ -1760,7 +1770,7 @@ public partial class WorldController : Node3D
         // Sur la carte de combat, le sol est plat : plus de relief à suivre.
         UnitView.Settle = null;
         HideGroundMark();
-        _arenaGrid = new HexGridView { Name = "Arena", TileScale = 1f, Cave = InDen, Paved = place is ArenaPlace.Ruins or ArenaPlace.Vault };
+        _arenaGrid = new HexGridView { Name = "Arena", TileScale = 1f, Cave = InDen, Paved = place is ArenaPlace.Ruins or ArenaPlace.Vault or ArenaPlace.Cistern };
         AddChild(_arenaGrid);
         _arenaGrid.GlobalPosition = _den?.Arena ?? Grid.CellToWorld(_heroCell);
         _arenaGrid.Build(display);

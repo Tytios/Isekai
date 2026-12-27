@@ -23,6 +23,10 @@ public partial class CombatGroundView : Node3D
     private readonly HashSet<HexCoord> _burnt = new();
     private readonly List<Node3D> _threats = new();
     private readonly float _radius;
+    private ShaderMaterial? _water;
+
+    /// <summary>De l'eau jusqu'aux mollets.</summary>
+    private const float FloodDepth = 0.24f;
 
     public CombatGroundView(HexGridView grid)
     {
@@ -63,6 +67,51 @@ public partial class CombatGroundView : Node3D
         // La case se transforme sous les yeux : elle grandit depuis son centre.
         patch.Scale = new Vector3(0.2f, 1f, 0.2f);
         patch.CreateTween().TweenProperty(patch, "scale", Vector3.One, 0.28).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+    }
+
+    /// <summary>L'eau recouvre la case : une nappe qui monte et se confond avec ses voisines.</summary>
+    public void Flood(HexCoord cell)
+    {
+        if (_water is null)
+        {
+            _water = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/world_water.gdshader") };
+            _water.SetShaderParameter("sky_color", new Color(0.10f, 0.20f, 0.36f));
+            // Plus bleue et plus profonde que le sol de la citerne : on doit voir d'un coup d'œil où l'on ne va plus.
+            _water.SetShaderParameter("shallow", new Color(0.03f, 0.16f, 0.40f));
+            _water.SetShaderParameter("deep", new Color(0.01f, 0.07f, 0.22f));
+            _water.SetShaderParameter("reflect_steps", 12);
+            _grid.RegisterFog(_water);
+        }
+
+        var sheet = new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { TopRadius = _radius, BottomRadius = _radius, Height = 0.02f, RadialSegments = 6, Rings = 1, CapBottom = false, Material = _water },
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        };
+        Place(cell, sheet);
+        float ground = sheet.Position.Y;
+        sheet.Position += Vector3.Down * 0.15f;
+        sheet.CreateTween().TweenProperty(sheet, "position:y", ground + FloodDepth, 0.9).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
+    }
+
+    /// <summary>Le brasero de cette case prend feu.</summary>
+    public void Kindle(HexCoord cell)
+    {
+        Node3D fire = BrazierFire();
+        Place(cell, fire);
+    }
+
+    /// <summary>Le feu d'un brasero et sa lumière, posés à son pied.</summary>
+    public static Node3D BrazierFire()
+    {
+        var node = new Node3D { Name = "BrazierFire" };
+        CpuParticles3D flames = LampView.Flames(0.26f, 1.5f);
+        flames.Position = Vector3.Up * 1.0f;
+        node.AddChild(flames);
+        var glow = new OmniLight3D { LightColor = new Color(1f, 0.60f, 0.28f), LightEnergy = 0f, OmniRange = 8f, OmniAttenuation = 0.9f, Position = Vector3.Up * 1.9f, LightVolumetricFogEnergy = 1f };
+        node.AddChild(glow);
+        node.TreeEntered += () => glow.CreateTween().TweenProperty(glow, "light_energy", 3.2f, 0.7).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        return node;
     }
 
     /// <summary>De la poussière et des éclats là où le coup vient de tomber.</summary>

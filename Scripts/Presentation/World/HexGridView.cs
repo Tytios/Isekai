@@ -91,6 +91,10 @@ public partial class HexGridView : Node3D
         {
             ("res://Assets/Models/Generated/arena/crates.glb", 1f),
         },
+        [HexFeature.Brazier] = new[]
+        {
+            ("res://Assets/Models/Generated/den/den_brazier.glb", 1f),
+        },
         [HexFeature.Hill] = new[]
         {
             (Flora + "hill_a.glb", 1f),

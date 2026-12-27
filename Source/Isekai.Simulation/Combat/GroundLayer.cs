@@ -40,12 +40,16 @@ public sealed class GroundLayer
 {
     private readonly Dictionary<HexCoord, GroundPatch> _patches = new();
     private readonly HashSet<HexCoord> _burnt = new();
+    private readonly HashSet<HexCoord> _flooded = new();
 
     /// <summary>Cases transformées, avec leur état.</summary>
     public IReadOnlyDictionary<HexCoord, GroundPatch> Patches => _patches;
 
     /// <summary>Cases déjà brûlées : la cendre ne reprend pas feu, un incendie finit donc toujours par s'éteindre.</summary>
     public IReadOnlySet<HexCoord> Burnt => _burnt;
+
+    /// <summary>Cases que l'eau montante a prises. À part des autres états : la glace peut s'y poser, puis fondre.</summary>
+    public IReadOnlySet<HexCoord> Flooded => _flooded;
 
     public bool IsEmpty => _patches.Count == 0;
 
@@ -56,6 +60,10 @@ public sealed class GroundLayer
         => _patches.Where(p => p.Value.Kind == kind).Select(p => p.Key).OrderBy(c => c.Q).ThenBy(c => c.R).ToList();
 
     internal void Set(HexCoord cell, GroundKind kind, int rounds) => _patches[cell] = new GroundPatch(kind, Math.Max(1, rounds));
+
+    internal void Flood(HexCoord cell) => _flooded.Add(cell);
+
+    internal void Drain(HexCoord cell) => _flooded.Remove(cell);
 
     internal void Clear(HexCoord cell)
     {
@@ -74,6 +82,7 @@ public sealed class GroundLayer
         }
 
         copy._burnt.UnionWith(_burnt);
+        copy._flooded.UnionWith(_flooded);
         return copy;
     }
 }

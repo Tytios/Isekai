@@ -31,6 +31,14 @@ public partial class CombatController
         void On<T>(Func<T, Task> animate) => keep(_session.Events.Subscribe<T>(e => _pending.Enqueue(() => animate(e))));
 
         _ground = new CombatGroundView(_grid);
+        if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--flooded") >= 0)
+        {
+            // Pour une photo : deux couronnes déjà sous l'eau, sans rien changer au combat.
+            CombatGroundView shown = _ground;
+            int edge = _session.Arena.Coords.Max(c => c.DistanceTo(HexCoord.Zero));
+            Callable.From(() => _session.Arena.Coords.Where(c => _session.HeightOf(c) == 0 && c.DistanceTo(HexCoord.Zero) >= edge - 1).ToList().ForEach(shown.Flood)).CallDeferred();
+        }
+
         _grid.AddChild(_ground);
 
         On<GroundChangedEvent>(e =>
@@ -140,7 +148,7 @@ public partial class CombatController
         foreach (Combatant foe in _session.Combatants.Where(c => c != _hero && c.IsActive))
         {
             HexCoord end = _plan?.Project(foe).Position ?? foe.Position;
-            bool moved = end != foe.Position && _plan!.Project(foe).IsActive;
+            bool moved = Knows(foe) && end != foe.Position && _plan!.Project(foe).IsActive;
             if (!moved)
             {
                 if (_foeGhosts.TryGetValue(foe, out UnitView? idle))

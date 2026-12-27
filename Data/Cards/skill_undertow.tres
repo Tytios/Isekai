@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/tidal_coil.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="s0"]
+[ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="s1"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s0")
+Amount = 6
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("s1")
+Kind = 2
+Radius = 1
+
+[resource]
+script = ExtResource("card")
+Id = "skill_undertow"
+Name = "Lame de fond"
+Description = "La Perceptrice la présentait comme un service. À 3 cases ou moins : {dmg} dégâts, et la case de la cible gèle, avec celles d’à côté."
+Kind = 0
+Targeting = 0
+Cost = 5
+MinRange = 1
+MaxRange = 3
+RequiresLineOfSight = true
+Effects = [SubResource("e0"), SubResource("e1")]
+AnimationName = "Throw"
+Strike = 11
+Illustration = ExtResource("art")

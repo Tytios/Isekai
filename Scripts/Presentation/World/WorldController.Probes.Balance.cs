@@ -9,6 +9,7 @@ using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Living;
 using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
@@ -113,8 +114,11 @@ public partial class WorldController
     /// </summary>
     private void MeasureDungeons()
     {
-        foreach (DungeonResource site in Catalog.Dungeons.OrderBy(d => d.Level))
+        // « --balance=dungeon --only=citerne,forges » : ceux-là seulement, pour lancer plusieurs mesures de front.
+        string[]? only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--only=", System.StringComparison.Ordinal))?["--only=".Length..].Split(',');
+        foreach (DungeonResource site in Catalog.Dungeons.Where(d => only is null || only.Contains(d.Id)).OrderBy(d => d.Level))
         {
+            ArenaPlace? ground = site.Style switch { DenStyle.Cistern => ArenaPlace.Cistern, DenStyle.Quarry => ArenaPlace.Mine, _ => null };
             List<(MonsterResource, int, float)> Room(int count, bool master)
             {
                 var pack = Enumerable.Range(0, count).Select(i => site.Dwellers[i % site.Dwellers.Count]).Select((d, i) => (d, System.Math.Max(0, site.Level - d.Level), DwellerToughness(site, i))).ToList();
@@ -130,7 +134,7 @@ public partial class WorldController
             {
                 GD.Print($"[Mesure] {site.Id + " " + name,-24}" + string.Join("", Enumerable.Range(site.Level - 1, 6).Select(level =>
                 {
-                    Tally tally = Fight(level, pack, 0, geared: true, master: name == "maître" ? site.PlanFor(1) : null);
+                    Tally tally = Fight(level, pack, 0, geared: true, master: name == "maître" ? site.PlanFor(1) : null, ground: ground);
                     return $"  n{level} {tally.Won * 100 / BalanceFights,3}% {tally.HpLeft,3:0}PV {tally.Rounds,2:0}t";
                 })));
             }
@@ -289,7 +293,7 @@ public partial class WorldController
         private string Share(int count) => $"{100 * count / System.Math.Max(1, _turns),3}%";
     }
 
-    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false, Habits? watch = null, int friends = 0, Kit? kit = null, WeaponResource? weapon = null, MasterPlan? master = null, Perks? perks = null)
+    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false, Habits? watch = null, int friends = 0, Kit? kit = null, WeaponResource? weapon = null, MasterPlan? master = null, Perks? perks = null, ArenaPlace? ground = null)
     {
         int won = 0;
         double hp = 0;
@@ -302,7 +306,7 @@ public partial class WorldController
         {
             var random = new SeededRandom((seed * 7919) + 13);
             // On mesure sur tous les terrains du jeu, tour à tour : une moyenne de plaine ne dirait rien des grottes.
-            var place = (ArenaPlace)(seed % System.Enum.GetValues<ArenaPlace>().Length);
+            ArenaPlace place = ground ?? (ArenaPlace)(seed % System.Enum.GetValues<ArenaPlace>().Length);
             int radius = ArenaPlaces.Radius(place, pack.Count + 1, random);
             ArenaStarts spots = ArenaPlaces.Scatter(HexDirection.East, 2, radius, pack.Count, friends, null, false, random);
             (HexCoord heroStart, IReadOnlyList<HexCoord> starts) = (spots.Hero, spots.Monsters);
@@ -318,7 +322,7 @@ public partial class WorldController
                 Power = power, Armor = p.Data.Armor, IsHeavy = p.Data.IsHeavy, IsFireproof = p.Data.IsFireproof, WalksWebs = p.Data.WalksWebs, CritChance = p.Data.CritChance,
             }).ToList();
             HexMap arena = CombatArenaGenerator.Generate(new HexCell(HexTerrain.Grass, place == ArenaPlace.Forest ? HexFeature.Trees : HexFeature.None), new List<HexCell?>(), radius, radius, seed, spots.All.ToList(), place).Extract(HexCoord.Zero, radius);
-            var session = new CombatSession(arena, foes.Prepend(hero).Concat(spots.Allies.Select((cell, i) => new Combatant(100 + i, "Compagnon", "friend", Team.Players, level, maxHp * 3 / 4, Hero.DecisionPoints, cell, cards, random, new AiProfile()) { Armor = gear })), Rules.ToRules(), random) { Wind = (HexDirection)(seed % 6), Master = master, GrassBurns = master is null };
+            var session = new CombatSession(arena, foes.Prepend(hero).Concat(spots.Allies.Select((cell, i) => new Combatant(100 + i, "Compagnon", "friend", Team.Players, level, maxHp * 3 / 4, Hero.DecisionPoints, cell, cards, random, new AiProfile()) { Armor = gear })), Rules.ToRules(), random) { Rule = ArenaPlaces.RuleOf(place), Wind = (HexDirection)(seed % 6), Master = master, GrassBurns = master is null };
             watch?.Watch(session);
             session.Start();
             for (int turn = 0; turn < 400 && !session.IsOver && session.Current is { } current; turn++)

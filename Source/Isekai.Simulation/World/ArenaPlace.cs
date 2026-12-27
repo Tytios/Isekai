@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
 
@@ -34,6 +35,12 @@ public enum ArenaPlace
 
     /// <summary>Une salle bâtie, sous terre : des murs, des angles.</summary>
     Vault,
+
+    /// <summary>Une citerne : un dallage bas que l'eau gagnera, et au milieu un socle qui reste sec.</summary>
+    Cistern,
+
+    /// <summary>Une galerie de mine sans lumière : des étais, des braseros froids.</summary>
+    Mine,
 }
 
 /// <summary>Les cases de départ d'un combat.</summary>
@@ -48,6 +55,14 @@ public sealed record ArenaStarts(HexCoord Hero, IReadOnlyList<HexCoord> Monsters
 /// <summary>Taille du terrain et placement des combattants, selon l'endroit et la façon dont on s'est rencontrés.</summary>
 public static class ArenaPlaces
 {
+    /// <summary>Ce que l'endroit impose à ceux qui s'y battent.</summary>
+    public static RoomRule RuleOf(ArenaPlace place) => place switch
+    {
+        ArenaPlace.Cistern => RoomRule.Tide,
+        ArenaPlace.Mine => RoomRule.Dark,
+        _ => RoomRule.None,
+    };
+
     public const int MinRadius = 4;
     public const int MaxRadius = 7;
 
@@ -76,7 +91,7 @@ public static class ArenaPlaces
         {
             ArenaPlace.Cave => (4, 4),
             ArenaPlace.Forest or ArenaPlace.Rocks or ArenaPlace.Vault => (4, 5),
-            ArenaPlace.Ruins or ArenaPlace.Shore => (5, 5),
+            ArenaPlace.Ruins or ArenaPlace.Shore or ArenaPlace.Cistern or ArenaPlace.Mine => (5, 5),
             _ => (5, 6),
         };
         int crowd = fighters >= 10 ? 2 : fighters >= 6 ? 1 : 0;

@@ -1389,6 +1389,58 @@ public partial class UnitView : Node3D
         }
     }
 
+    /// <summary>La lanterne du porche, à la ceinture : on y voit à quelques pas.</summary>
+    public bool CarriesLantern
+    {
+        get => _lantern is not null;
+        set
+        {
+            if (value == CarriesLantern)
+            {
+                return;
+            }
+
+            _lantern?.QueueFree();
+            _lantern = null;
+            _lanternHook?.QueueFree();
+            _lanternHook = null;
+            if (!value)
+            {
+                return;
+            }
+
+            _lantern = new OmniLight3D { Name = "Lantern", LightColor = new Color(1f, 0.74f, 0.44f), LightEnergy = 1.9f, OmniRange = 7f, OmniAttenuation = 1.1f, Position = new Vector3(0.35f, 1.5f, 0.35f), LightVolumetricFogEnergy = 0.6f };
+            AddChild(_lantern);
+            int before = _held.Count;
+            Attach(GD.Load<PackedScene>("res://Assets/Models/Generated/den/den_lantern.glb"), "hips", new Transform3D(Basis.Identity, new Vector3(-0.21f, 0.98f, 0.06f)));
+            if (_held.Count > before)
+            {
+                // Elle ne se range pas avec les armes.
+                _lanternHook = _held[^1];
+                _held.RemoveAt(_held.Count - 1);
+            }
+        }
+    }
+
+    /// <summary>Où est sa main droite, dans le monde.</summary>
+    public Vector3 HandAt
+    {
+        get
+        {
+            if (!IsInstanceValid(_handbone))
+            {
+                _handbone = _model?.FindChildren("*", nameof(Skeleton3D), true, false).OfType<Skeleton3D>().FirstOrDefault();
+            }
+
+            int bone = _handbone?.FindBone("handslot.r") ?? -1;
+            return bone < 0 ? GlobalPosition + Vector3.Up : _handbone!.GlobalTransform * _handbone.GetBoneGlobalPose(bone).Origin;
+        }
+    }
+
+    private Skeleton3D? _handbone;
+    private OmniLight3D? _lantern;
+    private BoneAttachment3D? _lanternHook;
+
     /// <summary>
     /// Accroche un objet à un os, qu'il suivra. <paramref name="placement"/> : où il se trouve sur le
     /// personnage au repos (nul : dans la main, prise à l'origine du modèle).
