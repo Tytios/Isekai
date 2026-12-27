@@ -190,7 +190,7 @@ Isekai/
 ├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier ;
 │                            generer-modeles.bat (personnages, créatures, armes, décor low poly) et
 │                            preparer-modele.bat (allège un modèle de la plateforme IA), scripts dans blender/
-│                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; combats.py : gestes de combat ; quatre_pattes.py : quadrupèdes ; illustrer_creature.py : portrait et carte d'une créature ; portrait_personnage.py : portrait d'un personnage ;
+│                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; combats.py : gestes de combat ; quatre_pattes.py : quadrupèdes ; studio_miniatures.py : images des armes, cartes d'armes et portraits des bêtes de région, photographiés sur les modèles du jeu ; illustrer_creature.py : portrait et carte d'une créature ; portrait_personnage.py : portrait d'un personnage ;
 │                            generer_mains.py et generer_gestes.py : bras, marteau, enclume, bandage ;
 │                            generer_capitale.py et batir_capitale.py : modèles, puis scène de la capitale) ;
 │                            generer_theme.py (thème de l'interface) ; generer_competences.py (arbre de compétences et ses icônes) ; generer_versions.py (deux versions par carte)

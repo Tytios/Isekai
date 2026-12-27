@@ -550,12 +550,65 @@ def dented_shield():
     return m
 
 
+def wooden_sword():
+    """L'épée d'entraînement : une planche taillée, un manche ficelé."""
+    m = Mesh()
+    grip(m, -.13, .11, "lin")
+    m.box((-.028, -.026, -.190), (.028, .026, -.130), "bois")
+    m.box((-.135, -.030, .110), (.135, .030, .160), "bois")
+    m.loft([(.16, .060, .024, 0, 0, {}), (.70, .060, .024, 0, 0, {}), (1.02, .054, .022, 0, 0, {}), (1.14, .020, .014, 0, 0, {})], "bois_clair", sides=4, phase=0)
+    wrap(m, [(.20, 0), (.235, 0)], .064)
+    return m
+
+
+def worn_sword():
+    """L'épée usée : du vrai acier, terni, le fil entamé."""
+    m = Mesh()
+    grip(m, -.13, .11, "cuir")
+    m.gem((0, 0, -.160), .032, .030, .038, "acier_sombre", sides=5)
+    m.box((-.140, -.026, .110), (.125, .026, .145), "acier_sombre")
+    chipped(m, [(-.058, .145), (-.058, .36), (-.036, .40), (-.057, .45), (-.053, .70), (-.028, .75), (-.050, .80), (-.044, .98), (-.004, 1.13), (.040, 1.00), (.050, .62), (.034, .58), (.053, .53), (.058, .145)], .011, "acier")
+    m.box((-.012, -.017, .16), (.012, .017, .88), "acier_sombre")
+    wrap(m, [(.02, 0), (.055, 0)], .032)
+    return m
+
+
+def steel_sword():
+    """L'épée d'acier : lame large et droite, garde aux bras relevés, poignée bleue."""
+    m = Mesh()
+    grip(m, -.15, .11, "marine")
+    m.gem((0, 0, -.190), .042, .036, .050, "acier", sides=6)
+    m.gem((0, -.034, -.190), .016, .010, .020, "mana", sides=5)
+    for s in (-1, 1):
+        m.loft([(0, .036, .032, 0, .136, {}), (.11, .026, .026, 0, .140, {}), (.185, .012, .016, 0, .185, {})] if s > 0 else [(-.185, .012, .016, 0, .185, {}), (-.11, .026, .026, 0, .140, {}), (0, .036, .032, 0, .136, {})], "acier", axis="x", sides=6)
+    m.gem((0, 0, .140), .050, .044, .050, "acier_sombre", sides=6)
+    m.gem((0, -.040, .140), .022, .014, .026, "mana", sides=5)
+    m.gem((0, .040, .140), .022, .014, .026, "mana", sides=5)
+    blade(m, .17, 1.20, .074, .019, point=.16, fuller="acier_sombre")
+    return m
+
+
+def arrow():
+    m = Mesh()
+    m.loft([(-.46, .011, .011, 0, 0, {}), (.40, .011, .011, 0, 0, {})], "bois_clair", sides=6)
+    m.loft([(.36, .017, .016, 0, 0, {}), (.40, .052, .014, 0, 0, {}), (.56, .002, .002, 0, 0, {})], "acier", sides=4, phase=0)
+    for k in range(3):
+        a = k * math.tau / 3 + .4
+        dx, dy = math.cos(a), math.sin(a)
+        n = (-dy * .003, dx * .003)
+        flat = [(.010, -.24), (.058, -.31), (.058, -.46), (.010, -.42)]
+        points = [(dx * r + s * n[0], dy * r + s * n[1], z) for s in (-1, 1) for r, z in flat]
+        m.solid(points, [(0, 1, 2, 3), (7, 6, 5, 4)] + [((i + 1) % 4, i, i + 4, (i + 1) % 4 + 4) for i in range(4)], "mana" if k == 0 else "lin")
+    return m
+
+
 WEAPONS = {"fourreau": scabbard, "carquois": quiver, "epee_courte": short_sword, "dague": dagger, "hache": axe, "baton": staff, "arc_chasse": hunting_bow, "bouclier_rond": round_shield,
            "dague_gauche": left_dagger, "grimoire": grimoire, "massue": club, "epee_rouillee": rusty_sword, "baton_os": bone_staff, "pioche": pickaxe, "lance": spear, "epieu_durci": hardened_stake, "lance_silex": flint_spear, "epieu_veneur": boar_spear,
            "arc_degrossi": rough_bow, "arc_rapiece": patched_bow, "baton_noueux": gnarled_staff, "couteau_silex": flint_knife, "ecu_ecorce": bark_shield,
            "dague_rouillee": rusty_dagger, "hache_ebrechee": notched_axe, "bouclier_cabosse": dented_shield,
            "arc_raidi": braced_bow, "arc_frene": ash_bow, "silex_emmanche": bound_flint, "couteau_veneur": huntsman_knife, "baton_ferre": shod_staff,
-           "baton_marcheur": wayfarer_staff, "ecu_peau": hide_shield, "ecu_voyageur": traveller_shield}
+           "baton_marcheur": wayfarer_staff, "ecu_peau": hide_shield, "ecu_voyageur": traveller_shield,
+           "epee_bois": wooden_sword, "epee_usee": worn_sword, "epee_acier": steel_sword, "fleche": arrow}
 
 
 def main():

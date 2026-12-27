@@ -7,7 +7,6 @@
 | | Quoi | Depuis |
 |---|---|---|
 | 🔴 | **Débuts à essayer par toi**, puis me donner le journal (Options → Jeu → Ouvrir le dossier du journal) : je règle le rythme dessus | 26/12 |
-| 🟡 | **Miniatures 3D** à la place des dessins : essai fait sur six images, à toi de dire lesquelles on remplace (cinématique non touchée) | 27/12 |
 | ⏸️ | **Une maison à toi, un compagnon** : gardés pour plus tard, à ta demande | 26/12 |
 
 ## Ce qui t'attend
@@ -21,6 +20,7 @@
 | ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` à ton ami et l'essayer entre deux ordinateurs | 25/12 |
 | ⏸️ | **Maison familiale** : lit gratuit de 20 h à 5 h, soupe jusqu’à la moitié des PV, à confirmer | 25/12 |
 | ⏸️ | **Cinématique** : te reconnecter à trismega, refaire les images avec toi, confirmer leur licence | 24/12 |
+| ⏸️ | **Gueules des bêtes (portraits et cartes de morsure)** : à refaire avec trismega une fois reconnecté, en partant d’une photo du modèle 3D pour que le dessin lui ressemble au maximum | 27/12 |
 | ⏸️ | **Noms à valider** : capitale, zones, villages, habitants, qui vit avec qui, qui vend quoi et qui est maître de quel métier | 25/12 |
 | ⏸️ | **Nouveautés du 27/12 à essayer** : noms et textes provisoires des neuf bêtes, des services et de la collection ; argent du rang A et S très réduit, à confirmer | 27/12 |
 | ⏸️ | **Anglais à relire** : surtout les noms traduits (Old Colas, Big-Belly, Tongs-and-Hammer…) | 26/12 |
@@ -30,6 +30,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Miniatures 3D** : 31 armes, 43 cartes d’armes et 11 bêtes photographiées sur les modèles du jeu ; une épée de bois, une usée et une d’acier enfin différentes en main | 27/12 |
 | ✅ | **Villages relevés reliés au monde** : carriole, colporteurs, produits et fêtes ; habitants qui se souviennent, six suites de services | 27/12 |
 | ✅ | **Six bêtes de région et trois grandes bêtes rares** : à suivre par leurs traces, une pièce unique chacune | 27/12 |
 | ✅ | **Collection** (B) : bêtes, poissons, plantes ; quinze pages à montrer à ta mère contre une récompense | 27/12 |
