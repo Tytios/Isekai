@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/aubergiste.glb" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r3"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="r4"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="r5"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("r3")
+Model = ExtResource("r1")
+Scale = 0.68
+AnimationSources = [ExtResource("r2")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r4")
+FromHour = 0
+Activity = "dort"
+Place = "bed"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r4")
+FromHour = 6
+Activity = "balaie devant l’auberge"
+Place = "by_valronce_inn"
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("r5")
+Text = "J’ai rêvé de ce sol pendant tout ce temps. Il était moins grand dans mon rêve."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("r5")
+Text = "Une chambre, un bain, un bol. Dans cet ordre, s’il te plaît."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("r5")
+Text = "Quelqu’un a marché dans mon entrée. Je ne regarde personne."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("r0")
+Id = "rosalie"
+Name = "Rosalie"
+Role = "Aubergiste"
+ServiceLabel = "PRENDRE UNE CHAMBRE"
+ServiceTab = 2
+Post = ""
+Visual = SubResource("visual")
+Schedule = [SubResource("s0"), SubResource("s1")]
+Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
+NeedsWork = "valronce_inn"

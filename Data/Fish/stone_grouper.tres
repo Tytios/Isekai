@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FishResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/stone_grouper.tres" id="item"]
+
+[resource]
+script = ExtResource("script")
+Item = ExtResource("item")
+Weight = 7
+From = 0.0
+To = 24.0
+Strength = 1.15
+Length = 10
+Near = 26
+MinSize = 40
+MaxSize = 95
+FirstWords = "Tu as pêché un caillou. Le caillou est vexé."

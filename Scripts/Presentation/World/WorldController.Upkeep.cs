@@ -112,8 +112,8 @@ public partial class WorldController
 
     // ───────────────────────────── Réparer ─────────────────────────────
 
-    /// <summary>Tout ce qui se répare : les armes possédées, puis ce qu'on porte, le plus abîmé d'abord.</summary>
-    private List<string> Damaged() => _loadout.Owned.Concat(_outfit.Worn.Values).Distinct()
+    /// <summary>Tout ce qui se répare : les armes possédées, ce qu'on porte, et les cannes à pêche, le plus abîmé d'abord.</summary>
+    private List<string> Damaged() => _loadout.Owned.Concat(_outfit.Worn.Values).Concat(Catalog.Items.Where(i => i.RodReach > 0f && _inventory.Count(i.Id) > 0).Select(i => i.Id)).Distinct()
         .Where(id => SolidityOf(id) > 0 && _upkeep.Wear.ContainsKey(id))
         .OrderBy(id => _upkeep.Ratio(id, SolidityOf(id))).ThenBy(id => id, System.StringComparer.Ordinal).ToList();
 

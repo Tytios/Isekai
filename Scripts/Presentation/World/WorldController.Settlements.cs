@@ -183,6 +183,13 @@ public partial class WorldController
             return;
         }
 
+        GoLiveIn(nearest);
+        Log.Info(LogCategory, $"Village le plus proche : {nearest.Data.Name}.");
+    }
+
+    /// <summary>Le village d'ici est désormais celui-là.</summary>
+    private void GoLiveIn(Settlement nearest)
+    {
         HideVillagers();
         _here = nearest;
         TickVillageLife();
@@ -193,7 +200,6 @@ public partial class WorldController
         }
 
         RefreshVillagersVisibility();
-        Log.Info(LogCategory, $"Village le plus proche : {nearest.Data.Name}.");
     }
 
     /// <summary>On sait désormais où est ce village : le voile s'en écarte, il est sur la carte.</summary>

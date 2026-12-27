@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GatherNodeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/geranium_tuft.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "geranium"
+Prompt = "couper du géranium rosat"
+UnknownPrompt = "cueillir une plante inconnue"
+Profession = 2
+MinLevel = 2
+ItemId = "geranium"
+UnknownItemId = "unknown_plant"
+Min = 2
+Max = 4
+Xp = 4
+Feature = 0
+Rarity = 18
+RegrowSeconds = 600
+Model = ExtResource("model")
+Scale = 1.25
+Sound = 33

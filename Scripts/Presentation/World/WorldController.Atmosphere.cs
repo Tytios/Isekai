@@ -114,7 +114,7 @@ public partial class WorldController
 
         if (InHamlet)
         {
-            return Village?.Look ?? string.Empty;
+            return _here is { } here ? LookOfVillage(here) : string.Empty;
         }
 
         return Perils.FirstOrDefault(p => new HexCoord(p.Cell.X, p.Cell.Y).DistanceTo(_heroCell) <= p.Radius)?.Look

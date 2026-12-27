@@ -11,6 +11,7 @@ Seasons = Array[int]([0, 2])
 From = 4.5
 To = 10.0
 Strength = 0.6
+Length = 5
 MinSize = 22
 MaxSize = 55
 FirstWords = "Le plus dur, c’était d’avoir l’air de s’en moquer."

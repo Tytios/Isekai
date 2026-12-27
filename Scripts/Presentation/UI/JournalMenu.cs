@@ -14,7 +14,11 @@ namespace Isekai.Presentation.UI;
 /// <param name="Ready">Remplie : à rendre à la guilde.</param>
 /// <param name="Unsigned">Arrachée, mais pas encore validée au comptoir.</param>
 /// <param name="Reveal">Ce qu'on a découvert, si l'auteur a menti.</param>
-public sealed record JournalEntry(string Id, PaperText Paper, int Done, int Count, bool Ready, bool Unsigned, string Reveal);
+public sealed record JournalEntry(string Id, PaperText Paper, int Done, int Count, bool Ready, bool Unsigned, string Reveal)
+{
+    /// <summary>Ce qu'on lit une fois la quête remplie : où la rendre.</summary>
+    public string Return { get; init; } = "REMPLIE : À RENDRE AU COMPTOIR";
+}
 
 /// <summary>Pages du carnet.</summary>
 public enum JournalPage
@@ -211,7 +215,7 @@ public partial class JournalMenu : CanvasLayer
         column.AddThemeConstantOverride("separation", 4);
         column.AddChild(new PaperSheet(entry.Paper, _press, PaperSize));
         column.AddChild(new TallyMarks(entry.Done, entry.Count, entry.Paper.Seed));
-        string state = entry.Unsigned ? "À FAIRE VALIDER AU COMPTOIR" : entry.Ready ? "REMPLIE : À RENDRE AU COMPTOIR" : entry.Reveal.Length > 0 ? $"On t'a menti. {entry.Reveal}" : $"{entry.Done} sur {entry.Count}";
+        string state = entry.Unsigned ? "À FAIRE VALIDER AU COMPTOIR" : entry.Ready ? entry.Return : entry.Reveal.Length > 0 ? $"On t'a menti. {entry.Reveal}" : $"{entry.Done} sur {entry.Count}";
         Label label = ItemText.Muted(state, PaperSize.X).Tint(entry.Ready ? Inks.Good : entry.Unsigned || entry.Reveal.Length > 0 ? Inks.Ember : Inks.Faded);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         column.AddChild(label);

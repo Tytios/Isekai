@@ -73,6 +73,7 @@ Ou à la main :
 | `--balance=rare` | Développement : ce que chaque pièce rare change aux chances de gagner |
 | `--show=versions` / `--show=dungeonmaster:0` | Développement : le choix entre deux versions d'une carte ; le combat contre le maître d'un donjon (0 à 5), arrêté sur son grand coup avec `--hold-blow` |
 | `--show=fish` / `fish:bite` / `fish:fight` | Développement : au bord de l'eau, une ligne lancée, à l'instant voulu |
+| `--town=essarts --show=ruins_3` | Développement : un village à relever, trois lieux rebâtis (0 à 9 ; `_notice` les demandes, `_forge`, `_well`… devant ce lieu) |
 | `--town=combegrise` | Développement : avec `--show=works_…` ou `--show=feast`, dans un autre village (`_bell`, `_winch`, `_bath`, `_glass`) |
 | `--flooded` | Développement : avec `--show=dungeonfight:5`, l'eau de la citerne déjà montée |
 | `--first-day=swap` (`:done`, `:talk`) | Développement : un pas des premiers jours, à faire, déjà fait ou en train d'être raconté |

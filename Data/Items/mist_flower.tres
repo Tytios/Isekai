@@ -7,8 +7,8 @@
 script = ExtResource("script")
 Id = "mist_flower"
 Weight = 0.1
-Name = "Fleur de brume"
-Description = "Elle ne s’ouvre qu’au bord des lieux habités par la brume."
+Name = "Faham"
+Description = "Une orchidée blanche, accrochée aux vieux arbres. Séchée, elle sent l’amande et le foin coupé."
 Icon = ExtResource("art")
 Price = 6
 BuyPrice = 0

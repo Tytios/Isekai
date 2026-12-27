@@ -16,6 +16,9 @@ public partial class FishingSpot : Node3D
     /// <summary>Quelqu'un y pêche : plus personne ne saute.</summary>
     public bool Calm { get; set; }
 
+    /// <summary>Une espèce rare vit ici : de temps en temps, un rond doré.</summary>
+    public bool IsRare { get; set; }
+
     /// <summary>Appelé quand un poisson retombe (le bruit).</summary>
     public System.Action<Vector3>? Splashed { get; set; }
 
@@ -33,7 +36,7 @@ public partial class FishingSpot : Node3D
         }
 
         _next = 1.6 + (GD.Randf() * 2.4);
-        Ring(this, new Vector3((float)GD.RandRange(-1.1, 1.1), 0f, (float)GD.RandRange(-1.1, 1.1)), 0.5f, 1.7f);
+        Ring(this, new Vector3((float)GD.RandRange(-1.1, 1.1), 0f, (float)GD.RandRange(-1.1, 1.1)), 0.5f, 1.7f, IsRare && GD.Randf() < 0.35f);
         if (!Calm && GD.Randf() < 0.22f)
         {
             Leap();
@@ -41,9 +44,9 @@ public partial class FishingSpot : Node3D
     }
 
     /// <summary>Un rond qui s'élargit et s'efface.</summary>
-    public static void Ring(Node3D parent, Vector3 at, float radius, float seconds)
+    public static void Ring(Node3D parent, Vector3 at, float radius, float seconds, bool golden = false)
     {
-        var material = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, AlbedoColor = new Color(0.75f, 0.9f, 1f, 0.42f) };
+        var material = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, AlbedoColor = golden ? new Color(1f, 0.82f, 0.4f, 0.6f) : new Color(0.75f, 0.9f, 1f, 0.42f) };
         var ring = new MeshInstance3D
         {
             Mesh = new TorusMesh { InnerRadius = 0.93f, OuterRadius = 1f, Rings = 18, RingSegments = 3, Material = material },
@@ -123,6 +126,13 @@ public partial class FishingRig : Node3D
     {
         get => _float.Visible;
         set => _float.Visible = value;
+    }
+
+    /// <summary>Couleur du bois.</summary>
+    public Color Wood
+    {
+        get => _wood.AlbedoColor;
+        set => _wood.AlbedoColor = value;
     }
 
     public Vector3 FloatAt => _float.GlobalPosition;

@@ -63,26 +63,26 @@ public partial class WorldController
         var roads = new List<(System.Numerics.Vector2, System.Numerics.Vector2)> { (At(HexCoord.Zero), At(_camp)) };
         // Du départ au premier village, puis de village en village.
         HexCoord from = HexCoord.Zero;
-        foreach (Settlement settlement in _settlements)
+        foreach (Settlement settlement in _settlements.Where(s => !s.Data.IsFallen))
         {
             roads.Add((At(from), At(settlement.Cell)));
             from = settlement.Cell;
         }
 
-        roads.Add((At(HexCoord.Zero), new System.Numerics.Vector2(180f, 60f)));
-        roads.Add((At(HexCoord.Zero), new System.Numerics.Vector2(-60f, -190f)));
+        // Les vieux chemins, à demi effacés, mènent aux villages morts.
+        roads.AddRange(_settlements.Where(s => s.Data.IsFallen).Select(s => (At(RoadOrigin(s)), At(s.Cell))));
         return roads;
     }
 
     /// <summary>
-    /// Les dalles de la grand-route, du dernier village à la capitale : elle traverse des coins dangereux, mais on
+    /// Les dalles de la grand-route, du dernier village à la capitale, et celles des chemins vers les villages morts : elle traverse des coins dangereux, mais on
     /// peut toujours la suivre à pied sec.
     /// </summary>
     private IEnumerable<HexCoord> Causeway()
-        => _settlements.Where(s => s.Data.IsRemote && s.Index > 0).SelectMany(s =>
+        => _settlements.Where(s => (s.Data.IsRemote && s.Index > 0) || s.Data.IsFallen).SelectMany(s =>
         {
-            System.Numerics.Vector2 a = Grid.Layout.HexToWorld(_settlements[s.Index - 1].Cell), b = Grid.Layout.HexToWorld(s.Cell);
-            int steps = _settlements[s.Index - 1].Cell.DistanceTo(s.Cell) * 3;
+            System.Numerics.Vector2 a = Grid.Layout.HexToWorld(RoadOrigin(s)), b = Grid.Layout.HexToWorld(s.Cell);
+            int steps = RoadOrigin(s).DistanceTo(s.Cell) * 3;
             return Enumerable.Range(0, steps + 1).Select(i => Grid.Layout.WorldToHex(System.Numerics.Vector2.Lerp(a, b, (float)i / steps)));
         }).Distinct();
 

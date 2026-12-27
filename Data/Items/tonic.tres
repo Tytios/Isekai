@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("script")
 Id = "tonic"
-Name = "Tonique de brume"
+Name = "Tonique de faham"
 Description = "Pétille un peu trop. Rend 20 d’endurance, et l’envie de courir."
 Icon = ExtResource("art")
 Weight = 0.4

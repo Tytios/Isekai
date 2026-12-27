@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/letchi.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "letchi"
+Name = "Letchis"
+Description = "Rouges et rugueux dehors, blancs dedans. On en promet deux, on en mange vingt. Rend 15 d’endurance."
+Icon = ExtResource("art")
+Weight = 0.3
+Price = 4
+RestoreStamina = 15

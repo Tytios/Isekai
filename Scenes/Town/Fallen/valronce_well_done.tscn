@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/well.glb" id="m0"]
+
+[node name="valronce_well_done" type="Node3D"]
+
+[node name="M0" parent="." groups=["obstacle_round"] instance=ExtResource("m0")]
+position = Vector3(0.00, 0, -6.00)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="valronce_well" type="Marker3D" parent="Interactions"]
+position = Vector3(0.00, 0, -3.00)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Work"
+metadata/prompt = "boire une gorgée"
+metadata/model = "M0"
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="by_valronce_well" type="Marker3D" parent="Places"]
+position = Vector3(2.20, 0, -9.08)
+rotation_degrees = Vector3(0, -180, 0)

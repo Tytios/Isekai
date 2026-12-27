@@ -89,10 +89,10 @@ public partial class CraftPanel : VBoxContainer
         {
             AddChild(ItemText.Muted(_profession switch
             {
-                Profession.Woodcutter => "Métier de récolte. Le bois mort se ramasse au pied des arbres. Chaque niveau donne plus de chances d'en rapporter une bûche de plus ; au niveau 3, tu sais trouver le bois de cœur, celui des arcs.",
+                Profession.Woodcutter => "Métier de récolte. Le bois mort se ramasse au pied des arbres. Chaque niveau donne plus de chances d'en rapporter une bûche de plus ; au niveau 3, tu sais trouver le cœur de tamarin, celui des arcs et des bonnes cannes à pêche.",
                 Profession.Butcher => "Métier de chasse. Les grosses bêtes se débitent là où elles tombent ; la guilde démantèle les quartiers et garde un cinquième. Au niveau 3, tu commences à t'en passer.",
                 Profession.Miner => "Métier de récolte. Les filons affleurent contre les rochers et les collines. Chaque niveau donne plus de chances d'en tirer un morceau de plus ; au niveau 3, tu y distingues la pierre de lune.",
-                _ => "Métier de récolte. Au début, tu ne reconnais que l'herbe vitale. Cueille même ce que tu ne connais pas : c'est ainsi que l'on apprend. Niveau 2 : racine amère. Niveau 3 : fleur de brume. Au-delà, ta main fait mieux le tri, et la cueillette est plus belle.",
+                _ => "Métier de récolte. Au début, tu ne reconnais que l'ayapana et le goyavier. Cueille même ce que tu ne connais pas : c'est ainsi que l'on apprend. Niveau 2 : curcuma, géranium rosat, combava. Niveau 3 : faham. Au-delà, ta main fait mieux le tri, et la cueillette est plus belle.",
             }));
             return;
         }

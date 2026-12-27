@@ -162,7 +162,7 @@ public partial class WorldController : IVillageHost
     private const int CityGlacis = 3;
 
     /// <summary>Dalles à garder en prairie à la génération : les villages, la capitale et son glacis.</summary>
-    private HexCoord[] VillageClearings() => _settlements.SelectMany(s => s.Data.IsRemote ? HexCoord.Range(s.Cell, s.Data.SafeRadius + CityGlacis) : new[] { s.Cell }).ToArray();
+    private HexCoord[] VillageClearings() => _settlements.SelectMany(s => s.Data.IsRemote ? HexCoord.Range(s.Cell, s.Data.SafeRadius + CityGlacis) : s.Data.IsFallen ? HexCoord.Range(s.Cell, s.Data.SafeRadius) : new[] { s.Cell }).ToArray();
 
     /// <summary>
     /// Crée la guilde et la bourse de départ, la fenêtre du village, et pose les bâtiments.
@@ -241,7 +241,11 @@ public partial class WorldController : IVillageHost
     private void BuildVillage()
     {
         PlaceHamlet();
-        PlaceGuildHall();
+        if (!Village!.IsFallen)
+        {
+            PlaceGuildHall();
+        }
+
         if (Hamlet is not null)
         {
             _villageBuildingCells.UnionWith(CellsOf(_here!).Where(c => c != VillageCell && !Hamlet.IsClear(Grid.CellToWorld(c))));
@@ -311,6 +315,7 @@ public partial class WorldController : IVillageHost
                 : $"Quête « {quest.Title} » : {done} / {_guild.CountOf(quest)}.");
         }
 
+        lines.AddRange(AdvanceRuins(session.Combatants.Where(c => c.Team == Team.Monsters && c.Team != hero.Team && !c.IsAlive).Select(c => c.DefinitionId)));
         return lines;
     }
 
@@ -323,7 +328,8 @@ public partial class WorldController : IVillageHost
         }
 
         string weather = WeatherText();
-        string quests = string.Join(", ", _guild.ActiveQuests.OrderByDescending(q => q.Urgent).Select(q => _guild.IsUnsigned(q.Id) ? $"{q.Title} (à valider au comptoir)" : $"{q.Title} {_guild.Progress(q, _inventory)}/{_guild.CountOf(q)}"));
+        string quests = string.Join(", ", _guild.ActiveQuests.OrderByDescending(q => q.Urgent).Select(q => _guild.IsUnsigned(q.Id) ? $"{q.Title} (à valider au comptoir)" : $"{q.Title} {_guild.Progress(q, _inventory)}/{_guild.CountOf(q)}")
+            .Concat(RuinRequests(nearOnly: true).Take(3).Select(r => $"{r.Work.Name} {Advance(r.Town, r.Work).Done}/{Advance(r.Town, r.Work).Count}")));
         return $"{Coins.Text(_purse.Copper).ToUpperInvariant()}   ·   RANG {_guild.Rank}" + (quests.Length > 0 ? $"\nQUÊTES : {quests}" : string.Empty)
             + (weather.Length > 0 ? $"\n{weather}" : string.Empty)
             + (ActiveMeal is { } meal ? $"\nREPAS : {meal.Name}" : string.Empty)

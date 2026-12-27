@@ -79,6 +79,14 @@ public partial class WorldController
             }
         }
 
+        foreach ((Settlement town, Isekai.Data.VillageWorkResource work) in RuinRequests().Where(r => r.Town.Works.KillsLeft(r.Work.Id) > 0))
+        {
+            if (_preyLairs.TryGetValue((town.Data.Id, work.Prey!.Id), out HexCoord lair))
+            {
+                Add(lair, work.Name, MapSign.Beast, goal: true);
+            }
+        }
+
         foreach ((HexCoord cell, string name) in StoriesOnMap())
         {
             Add(cell, name, MapSign.Friend, goal: true);

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FishResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FishResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/moon_trout.tres" id="item"]
+
+[resource]
+script = ExtResource("script")
+Item = ExtResource("item")
+Weight = 3
+From = 20.0
+To = 5.0
+Strength = 0.95
+Length = 8
+Near = 8
+IsRare = true
+MinSize = 30
+MaxSize = 70
+FirstWords = "Elle brille encore, même dans tes mains."

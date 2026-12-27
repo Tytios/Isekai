@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FishResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FishResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/black_toothfish.tres" id="item"]
+
+[resource]
+script = ExtResource("script")
+Item = ExtResource("item")
+Weight = 5
+Seasons = Array[int]([0, 2, 3])
+From = 16.0
+To = 9.0
+Strength = 1.35
+Length = 13
+Near = 34
+MinSize = 60
+MaxSize = 150
+FirstWords = "Tes bras tremblent. Les siens trembleraient aussi, si elle en avait."

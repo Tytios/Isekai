@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/still.glb" id="m0"]
+
+[node name="valronce_still_done" type="Node3D"]
+
+[node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(-12.40, 0, 14.00)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="valronce_still" type="Marker3D" parent="Interactions"]
+position = Vector3(-8.53, 0, 14.00)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Work"
+metadata/prompt = "regarder couler l’alambic"
+metadata/model = "M0"
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="by_valronce_still" type="Marker3D" parent="Places"]
+position = Vector3(-8.33, 0, 16.20)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp0" type="Marker3D" parent="Lamps"]
+position = Vector3(-8.73, 0, 10.60)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Post"

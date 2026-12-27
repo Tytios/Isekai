@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("script")
 Id = "heartwood"
-Name = "Bois de cœur"
-Description = "Le centre d’un vieux tronc : dense, souple, presque tiède. Les arbres n’en donnent qu’en mourant."
+Name = "Cœur de tamarin"
+Description = "Le cœur ambré d’un vieux tamarin des hauts. Souple, têtu, il se souvient du vent."
 Icon = ExtResource("art")
 Weight = 2.0
 Price = 8

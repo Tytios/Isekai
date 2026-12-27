@@ -28,8 +28,10 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Trois villages à relever** : Les Essarts, Valronce, Hauteclame ; neuf lieux chacun, matériaux ou chasses, et les gens reviennent | 27/12 |
+| ✅ | **Pêche refaite** : vers à ramasser, trois cannes qui s’usent, gestes au bon moment, treize poissons dont des rares | 27/12 |
+| ✅ | **Plantes de La Réunion** : ayapana, faham, géranium, combava, vacoa, tamarin… noms, formes et images | 27/12 |
 | ✅ | **Combegrise vivante** : quatre chantiers et une fête par saison, deux jours après celles de La Croisée | 27/12 |
-| ✅ | **Pêche** : huit poissons selon l'heure, la saison et la pluie, trois plats | 27/12 |
 | ✅ | **Deux donjons à règle propre** : la citerne où l'eau monte, la carrière sans lumière ; titre Ponderis et sa balance | 27/12 |
 | ✅ | **Premiers indices de la trame** : fièvre, cuillère, dessin et épée de bois, chez tes parents ; lore en pause à ta demande | 26/12 |
 | ✅ | **Village vivant** : quatre chantiers à financer qui changent La Croisée, une fête par saison avec jeu et marchande | 26/12 |

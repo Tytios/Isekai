@@ -329,6 +329,7 @@ public partial class WorldController : Node3D
         }
 
         ApplyTraining();
+        InEachVillage(RaiseGuild);
         InEachVillage(_ => SetUpVillagers());
         // Un seul village vit à la fois : celui du héros.
         InEachVillage(_ => HideVillagers());
@@ -338,6 +339,7 @@ public partial class WorldController : Node3D
         _heroView = NewHeroView();
         _heroView.GlobalPosition = StandingSpot(_heroCell);
 
+        PlacePreys();
         foreach (MonsterSpawnResource spawn in Spawns)
         {
             if (spawn.Monster?.Visual is null)

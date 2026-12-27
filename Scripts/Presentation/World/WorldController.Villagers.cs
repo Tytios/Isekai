@@ -110,7 +110,12 @@ public partial class WorldController
             index++;
         }
 
-        // Chaque salle a son service et son barde : ceux dont la journée s'y passe.
+        ServeRooms();
+    }
+
+    /// <summary>Chaque salle a son service et son barde : ceux dont la journée s'y passe.</summary>
+    private void ServeRooms()
+    {
         foreach (TavernView room in Taverns)
         {
             List<Villager> here = Villagers.Where(v => v.Data.Post.Length > 0 && v.Schedule.Any(e => RoomOf(e.Place) == room)).ToList();
@@ -169,6 +174,7 @@ public partial class WorldController
     private void RefreshVillagersVisibility()
     {
         RefreshCrowd();
+        RefreshFolk();
         foreach (Villager villager in Villagers)
         {
             villager.View.Visible = _combat is null && !InDen && (!Routine.IsHome(villager.Current?.Place) || villager.HomeBound || HouseOf(villager) is not null);
@@ -178,6 +184,7 @@ public partial class WorldController
     private void HideVillagers()
     {
         _feastCrowd.ForEach(c => c.Visible = false);
+        _folk.ForEach(f => f.Visible = false);
         foreach (Villager villager in Villagers)
         {
             villager.View.Visible = false;

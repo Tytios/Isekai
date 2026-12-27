@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/receptionniste.glb" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r3"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="r4"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="r5"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("r3")
+Model = ExtResource("r1")
+Scale = 0.66
+AnimationSources = [ExtResource("r2")]
+IdleAnimation = "Desk_Write"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r4")
+FromHour = 0
+Activity = "tient le comptoir de la guilde"
+Place = "guild"
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("r5")
+Text = "Premier registre des Essarts. Première page. J’ai fait une tache. Personne n’a rien vu."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("r5")
+Text = "Les annonces viennent de la Croisée. Avec un jour de retard, et parfois une trace de sabot."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("r0")
+Id = "edmee"
+Name = "Edmée"
+Role = "Greffière de la guilde"
+ServiceLabel = ""
+ServiceTab = 0
+Post = "desk"
+Visual = SubResource("visual")
+Schedule = [SubResource("s0")]
+Lines = [SubResource("l0"), SubResource("l1")]
+NeedsWork = "essarts_guild"

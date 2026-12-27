@@ -59,7 +59,7 @@ public partial class WorldController
         _living?.Depths.Capture().ForEach(d => _dungeonStates[d.Id] = d);
         List<Good> goods = _itemsById.Values.Where(i => i.Price > 0 || i.BuyPrice > 0).Select(i => ToGood(i, data)).ToList();
         goods.AddRange(_weaponsById.Values.Where(w => w.BuyPrice > 0).Select(w => new Good(WeaponGood(w.Id), w.Name, w.BuyPrice, Gear: true)));
-        _living = new LivingWorld(Seed, data.ToRules(), _veterans, _settlements.Select(ToTownship), goods, data.Peddlers.Select(p => p.ToPeddler()).ToList(), _livingSave)
+        _living = new LivingWorld(Seed, data.ToRules(), _veterans, _settlements.Where(s => !s.Data.IsFallen).Select(ToTownship), goods, data.Peddlers.Select(p => p.ToPeddler()).ToList(), _livingSave)
         {
             RoadLength = (from, to) => Flat2(Grid.CellToWorld(_settlements[from].Cell) - Grid.CellToWorld(_settlements[to].Cell)).Length(),
             Hideout = FindHideout,

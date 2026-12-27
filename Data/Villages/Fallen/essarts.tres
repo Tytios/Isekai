@@ -1,0 +1,452 @@
+[gd_resource type="Resource" script_class="VillageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillageResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_entry_open.tscn" id="r1"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_entry_done.tscn" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/VillageWorkResource.cs" id="r3"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_well_open.tscn" id="r4"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_well_done.tscn" id="r5"]
+[ext_resource type="Resource" path="res://Data/Monsters/lean_wolf.tres" id="r6"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_sawmill_open.tscn" id="r7"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_sawmill_done.tscn" id="r8"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_vanilla_open.tscn" id="r9"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_vanilla_done.tscn" id="r10"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_raider.tres" id="r11"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_forge_open.tscn" id="r12"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_forge_done.tscn" id="r13"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_inn_open.tscn" id="r14"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_inn_done.tscn" id="r15"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_weaving_open.tscn" id="r16"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_weaving_done.tscn" id="r17"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_tower_open.tscn" id="r18"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_tower_done.tscn" id="r19"]
+[ext_resource type="Resource" path="res://Data/Monsters/iron_fang_wolf.tres" id="r20"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_guild_open.tscn" id="r21"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_guild_done.tscn" id="r22"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/berthe.tres" id="r23"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/anselme.tres" id="r24"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/godefroy.tres" id="r25"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/fantine.tres" id="r26"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/ulric.tres" id="r27"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/clarisse.tres" id="r28"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/maelle.tres" id="r29"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/edmee.tres" id="r30"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/paysanne.glb" id="r31"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r32"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r33"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/bucheron.glb" id="r34"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/conteur.glb" id="r35"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/serveuse_brune.glb" id="r36"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/mineur_roux.glb" id="r37"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/patronne.glb" id="r38"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/colporteuse.glb" id="r39"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/paysan.glb" id="r40"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/soigneuse.glb" id="r41"]
+[ext_resource type="Resource" path="res://Data/Items/wood_log.tres" id="r42"]
+[ext_resource type="Resource" path="res://Data/Items/heartwood.tres" id="r43"]
+[ext_resource type="Resource" path="res://Data/Items/iron_ingot.tres" id="r44"]
+[ext_resource type="Resource" path="res://Data/Items/whetstone.tres" id="r45"]
+[ext_resource type="Resource" path="res://Data/Items/mending_kit.tres" id="r46"]
+[ext_resource type="Resource" path="res://Data/Items/plant_fiber.tres" id="r47"]
+[ext_resource type="Resource" path="res://Data/Items/cloth.tres" id="r48"]
+[ext_resource type="Resource" path="res://Data/Items/simple_belt.tres" id="r49"]
+[ext_resource type="Resource" path="res://Data/Items/travel_ration.tres" id="r50"]
+[ext_resource type="Resource" path="res://Data/Items/bandage.tres" id="r51"]
+[ext_resource type="Resource" path="res://Data/Weapons/hunter_dagger.tres" id="r52"]
+[ext_resource type="Resource" path="res://Data/Weapons/round_shield.tres" id="r53"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_life_0.tscn" id="r54"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_life_1.tscn" id="r55"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_life_2.tscn" id="r56"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_life_3.tscn" id="r57"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_life_4.tscn" id="r58"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts.tscn" id="r59"]
+[ext_resource type="Resource" path="res://Data/Villages/counter_talk.tres" id="r60"]
+
+[sub_resource type="Resource" id="work_essarts_entry"]
+script = ExtResource("r3")
+Id = "essarts_entry"
+Name = "L’entrée des Essarts"
+Pitch = "Il faudrait quatre bûches pour refaire les poteaux. Le tronc, on s’en charge : à deux, en s’énervant, ça roule."
+Before = "Un tronc couché en travers du chemin, et l’enseigne par terre, face contre la boue."
+During = "Le chemin est libre, et l’enseigne se lit de loin. On a repeint les lettres deux fois : la première fois, il manquait un S."
+Thanks = "Un chemin où l’on passe, c’est un chemin où l’on revient. Je vais laisser la lanterne allumée, pour voir."
+Author = "Berthe"
+Materials = {
+"wood_log": 4
+}
+Days = 0
+NeedsDone = 0
+RewardXp = 60
+OpenScene = ExtResource("r1")
+DoneScene = ExtResource("r2")
+
+[sub_resource type="Resource" id="work_essarts_well"]
+script = ExtResource("r3")
+Id = "essarts_well"
+Name = "Le puits bouché"
+Pitch = "Six pierres plates pour la margelle. Et deux loups de moins, parce qu’ils me regardent quand je descends le seau."
+Before = "La margelle est tombée dans le puits. Des loups viennent boire dans la flaque d’à côté."
+During = "L’eau est claire et glacée. Le seau remonte plein, et personne ne te regarde de travers."
+Thanks = "J’ai bu trois seaux. Je ne peux plus bouger, mais je suis très content."
+Author = "Gaspard"
+Materials = {
+"flat_stone": 6
+}
+Days = 0
+NeedsDone = 0
+RewardXp = 80
+OpenScene = ExtResource("r4")
+DoneScene = ExtResource("r5")
+Prey = ExtResource("r6")
+Kills = 2
+DailyStamina = 10
+DailyText = "Un grand bol d’eau fraîche. On se sent tout de suite moins vieux."
+DailyDone = "Tu as assez bu pour aujourd’hui : ça clapote."
+
+[sub_resource type="Resource" id="work_essarts_sawmill"]
+script = ExtResource("r3")
+Id = "essarts_sawmill"
+Name = "La scierie"
+Pitch = "Deux lingots pour les dents de la lame, six bûches pour la charpente. Et j’écris à Godefroy : s’il entend que la scie tourne, il viendra se plaindre du réglage."
+Before = "La grande lame est rouillée, la moitié du toit est au sol. Une bille de bois attend encore sur le chariot."
+During = "La scie chante du matin au soir. Les planches sentent bon, et la sciure entre partout."
+Thanks = "Qui a réglé cette lame ? Personne ? Ça se voit. Bon. Je reste."
+Author = "Gaspard"
+Materials = {
+"iron_ingot": 2,
+"wood_log": 6
+}
+Days = 0
+NeedsDone = 0
+RewardXp = 110
+OpenScene = ExtResource("r7")
+DoneScene = ExtResource("r8")
+Gifts = {
+"wood_log": 4
+}
+
+[sub_resource type="Resource" id="work_essarts_vanilla"]
+script = ExtResource("r3")
+Id = "essarts_vanilla"
+Name = "L’ombrière à vanille"
+Pitch = "Les gobelins mâchent les lianes, les imbéciles, ça n’a aucun goût vert. Chasses-en quatre, et apporte huit bottes de vacoa pour attacher les plants. Fantine a gardé des boutures chez sa sœur."
+Before = "Des tuteurs vides sous un treillis crevé. Des traces de petits pieds, et des lianes arrachées par poignées."
+During = "Les lianes grimpent. Chaque fleur ne s’ouvre qu’un matin, et Fantine les connaît toutes."
+Thanks = "Une fleur, un matin, une main qui passe. Si on se lève tard, pas de vanille. C’est pour ça que je suis toujours fatiguée."
+Author = "Berthe"
+Materials = {
+"plant_fiber": 8
+}
+Days = 0
+NeedsDone = 0
+RewardXp = 130
+OpenScene = ExtResource("r9")
+DoneScene = ExtResource("r10")
+Prey = ExtResource("r11")
+Kills = 4
+Gifts = {
+"vanilla_pod": 2
+}
+DailyItems = {
+"vanilla_pod": 1
+}
+DailyText = "Fantine te tend une gousse bien noire, encore luisante."
+DailyDone = "Les autres gousses sèchent encore. Reviens demain."
+
+[sub_resource type="Resource" id="work_essarts_forge"]
+script = ExtResource("r3")
+Id = "essarts_forge"
+Name = "La forge"
+Pitch = "Huit pierres, trois lingots. Ma lame s’use, et je refuse d’aller à la Croisée pour trois dents. Ulric reviendra si on lui rend son enclume. Il lui avait donné un nom."
+Before = "La cheminée s’est écroulée dans le foyer. L’enclume, elle, n’a pas bougé d’un doigt."
+During = "Le foyer est rouge, et l’enclume sonne clair. Ulric lui parle à voix basse quand il croit être seul."
+Thanks = "Elle est là. Pas une bosse. Tu as une lame à redresser ? Aujourd’hui, je suis de bonne humeur."
+Author = "Godefroy"
+Materials = {
+"flat_stone": 8,
+"iron_ingot": 3
+}
+Days = 0
+NeedsDone = 3
+RewardXp = 150
+OpenScene = ExtResource("r12")
+DoneScene = ExtResource("r13")
+Gifts = {
+"whetstone": 1
+}
+
+[sub_resource type="Resource" id="work_essarts_inn"]
+script = ExtResource("r3")
+Id = "essarts_inn"
+Name = "L’auberge du Copeau"
+Pitch = "Douze bûches, deux pièces de tissu pour les draps. Un village sans lit d’ami, c’est une halte. Clarisse a gardé la clé, elle n’a jamais dit pourquoi."
+Before = "Deux étages, plus de vitres, et un nid dans la cheminée. L’enseigne pend par un seul clou."
+During = "Ça sent la soupe et le bois neuf. On a déplacé le nid avec beaucoup de précautions."
+Thanks = "J’ai rouvert les volets un par un. Il y a des draps, il y a de la soupe. Assieds-toi, tu as l’air d’avoir porté douze bûches."
+Author = "Berthe"
+Materials = {
+"wood_log": 12,
+"cloth": 2
+}
+Days = 0
+NeedsDone = 3
+RewardXp = 160
+OpenScene = ExtResource("r14")
+DoneScene = ExtResource("r15")
+Gifts = {
+"hearty_stew": 1
+}
+
+[sub_resource type="Resource" id="work_essarts_weaving"]
+script = ExtResource("r3")
+Id = "essarts_weaving"
+Name = "La vannerie"
+Pitch = "Dix bottes de vacoa, quatre bûches. Mes gousses sèchent dans mes chaussures, ça ne peut pas durer. Maëlle tresse mieux que moi, et elle le dit."
+Before = "Un hangar à demi tombé. Au sol, un fond de panier commencé, jamais fini."
+During = "Les feuilles de vacoa sèchent en rideau. Le vieux panier a été fini : il est bien plus joli d’un côté que de l’autre."
+Thanks = "J’ai fini le panier qui traînait. On voit où l’autre s’est arrêté. J’ai laissé la marque."
+Author = "Fantine"
+Materials = {
+"plant_fiber": 10,
+"wood_log": 4
+}
+Days = 0
+NeedsDone = 3
+RewardXp = 140
+OpenScene = ExtResource("r16")
+DoneScene = ExtResource("r17")
+Gifts = {
+"simple_belt": 1
+}
+
+[sub_resource type="Resource" id="work_essarts_tower"]
+script = ExtResource("r3")
+Id = "essarts_tower"
+Name = "La tour de guet"
+Pitch = "Huit bûches pour le plancher. Et trois crocs-de-fer à chasser : ils ont pris goût au pied de la tour, et personne ne veut monter dessus en courant."
+Before = "Une échelle qui ne mène plus nulle part, et des planches qui claquent là-haut."
+During = "De là-haut, on voit la route, les bois, et l’heure à laquelle Gaspard se lève vraiment."
+Thanks = "La lanterne se voit de loin, maintenant. Hier, une famille est arrivée en la suivant. Ils pensaient que c’était une étoile basse."
+Author = "Ulric"
+Materials = {
+"wood_log": 8
+}
+Days = 0
+NeedsDone = 6
+RewardXp = 220
+OpenScene = ExtResource("r18")
+DoneScene = ExtResource("r19")
+Prey = ExtResource("r20")
+Kills = 3
+Gifts = {
+"healing_potion": 2
+}
+
+[sub_resource type="Resource" id="work_essarts_guild"]
+script = ExtResource("r3")
+Id = "essarts_guild"
+Name = "La maison de la guilde"
+Pitch = "Quinze bûches, trois lingots, trois pièces de tissu. On a tout le reste. Il ne manque qu’un endroit où venir demander de l’aide, pour les prochains."
+Before = "La plus grande maison du village, et la plus abîmée. Au-dessus de la porte, on devine encore deux épées."
+During = "Le hall est ouvert. La bannière est neuve."
+Thanks = "Edmée, bureau des Essarts. Oui, il y a un bureau aux Essarts. J’ai relu l’adresse quatre fois avant de partir. Le tableau est au fond."
+Author = "Berthe"
+Materials = {
+"wood_log": 15,
+"iron_ingot": 3,
+"cloth": 3
+}
+Days = 0
+NeedsDone = 8
+RewardXp = 320
+OpenScene = ExtResource("r21")
+DoneScene = ExtResource("r22")
+Gifts = {
+"strong_potion": 1,
+"travel_belt": 1
+}
+OpensGuild = true
+
+[sub_resource type="Resource" id="folk0"]
+script = ExtResource("r33")
+Model = ExtResource("r31")
+Scale = 0.69
+AnimationSources = [ExtResource("r32")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk1"]
+script = ExtResource("r33")
+Model = ExtResource("r34")
+Scale = 0.705
+AnimationSources = [ExtResource("r32")]
+IdleAnimation = "Idle_Calm"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk2"]
+script = ExtResource("r33")
+Model = ExtResource("r35")
+Scale = 0.72
+AnimationSources = [ExtResource("r32")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk3"]
+script = ExtResource("r33")
+Model = ExtResource("r36")
+Scale = 0.69
+AnimationSources = [ExtResource("r32")]
+IdleAnimation = "Idle_Calm"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk4"]
+script = ExtResource("r33")
+Model = ExtResource("r37")
+Scale = 0.705
+AnimationSources = [ExtResource("r32")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk5"]
+script = ExtResource("r33")
+Model = ExtResource("r38")
+Scale = 0.72
+AnimationSources = [ExtResource("r32")]
+IdleAnimation = "Idle_Calm"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk6"]
+script = ExtResource("r33")
+Model = ExtResource("r39")
+Scale = 0.69
+AnimationSources = [ExtResource("r32")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk7"]
+script = ExtResource("r33")
+Model = ExtResource("r40")
+Scale = 0.705
+AnimationSources = [ExtResource("r32")]
+IdleAnimation = "Idle_Calm"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk8"]
+script = ExtResource("r33")
+Model = ExtResource("r41")
+Scale = 0.72
+AnimationSources = [ExtResource("r32")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[resource]
+script = ExtResource("r0")
+Look = "village"
+Id = "essarts"
+Scene = ExtResource("r59")
+Layout = 3
+Name = "Les Essarts"
+Cell = Vector2i(14, 6)
+SafeRadius = 2
+InnPrice = 9
+IsFallen = true
+RoadFrom = ""
+Hearsay = "« {lieu}, le vieux chemin mène aux Essarts. Il y avait une scierie qu’on entendait d’ici. On ne l’entend plus. Il reste deux personnes, et elles ne demandent rien. Va donc leur demander. »"
+Stock = [ExtResource("r42"), ExtResource("r43"), ExtResource("r44"), ExtResource("r45"), ExtResource("r46"), ExtResource("r47"), ExtResource("r48"), ExtResource("r49"), ExtResource("r50"), ExtResource("r51")]
+WeaponStock = [ExtResource("r52"), ExtResource("r53")]
+Counter = ExtResource("r60")
+Villagers = [ExtResource("r23"), ExtResource("r24"), ExtResource("r25"), ExtResource("r26"), ExtResource("r27"), ExtResource("r28"), ExtResource("r29"), ExtResource("r30")]
+WorksHello = "Une porte sortie de ses gonds, plantée droit dans la terre. On y a cloué des papiers, un par lieu à relever."
+Works = [SubResource("work_essarts_entry"), SubResource("work_essarts_well"), SubResource("work_essarts_sawmill"), SubResource("work_essarts_vanilla"), SubResource("work_essarts_forge"), SubResource("work_essarts_inn"), SubResource("work_essarts_weaving"), SubResource("work_essarts_tower"), SubResource("work_essarts_guild")]
+LifeScenes = [ExtResource("r54"), ExtResource("r55"), ExtResource("r56"), ExtResource("r57"), ExtResource("r58")]
+Folk = [SubResource("folk0"), SubResource("folk1"), SubResource("folk2"), SubResource("folk3"), SubResource("folk4"), SubResource("folk5"), SubResource("folk6"), SubResource("folk7"), SubResource("folk8")]

@@ -181,7 +181,7 @@ public partial class WorldController
             return;
         }
 
-        if (scene.StartsWith("works", StringComparison.Ordinal) || scene.StartsWith("feast", StringComparison.Ordinal))
+        if (scene.StartsWith("works", StringComparison.Ordinal) || scene.StartsWith("ruins", StringComparison.Ordinal) || scene.StartsWith("feast", StringComparison.Ordinal))
         {
             await ShowVillageLife(scene);
             return;
@@ -546,7 +546,7 @@ public partial class WorldController
         LeaveRoom();
         StepOut();
         Probe(_settlements.Count >= 2, "il n'y a qu'un village");
-        foreach (Settlement village in _settlements.Skip(1))
+        foreach (Settlement village in _settlements.Skip(1).Where(s => !s.Data.IsFallen))
         {
             string name = village.Data.Name;
             Probe(CellsOf(village).Count() == HexCoord.Range(village.Cell, village.Data.SafeRadius).Count(), $"{name} est au bord de l'eau");
@@ -610,10 +610,11 @@ public partial class WorldController
         }
 
         List<HexCoord> road = Causeway().ToList();
-        Probe(road.Count > 35 && road.All(c => _world.CellAt(c) == new HexCell(HexTerrain.Grass)), "la route de la capitale est coupée");
+        Probe(road.Count > 35 && road.All(c => c.DistanceTo(HexCoord.Zero) <= WorldRadius || _world.CellAt(c) == new HexCell(HexTerrain.Grass)), "une grande route est coupée");
+        Probe(road.All(IsLand), $"une route passe dans l'eau ({string.Join(", ", road.Where(c => !IsLand(c)))})");
         Probe(city.Cell.DistanceTo(HexCoord.Zero) >= 55, "la capitale est trop près du départ");
         HashSet<string> looks = AtmosphereData.Looks.Select(l => l.Id).ToHashSet();
-        foreach (string look in Perils.Select(p => p.Look).Concat(_settlements.Select(s => s.Data.Look)).Concat(_dungeonSites.Select(d => d.Data.Look)).Concat(new[] { "woods", "room", "den" }))
+        foreach (string look in Perils.Select(p => p.Look).Concat(_settlements.Select(s => s.Data.Look)).Concat(_dungeonSites.Select(d => d.Data.Look)).Concat(new[] { "woods", "room", "den", "fallen" }))
         {
             Probe(looks.Contains(look), $"l'ambiance « {look} » n'existe pas");
         }

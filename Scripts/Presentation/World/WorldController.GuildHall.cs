@@ -364,7 +364,7 @@ public partial class WorldController
     {
         int day = DayClock.Day(PlaySeconds);
         // Le tirage dépend du jour : recharger une partie ne change pas les quêtes affichées.
-        if (Board.Refresh(_guild, _inventory, day, PlaySeconds, new Simulation.Common.SeededRandom((Seed * 31) + day + ((_here?.Index ?? 0) * 7919)), _fates, q => OwnerOf(q.Id) == _here))
+        if (Board.Refresh(_guild, _inventory, day, PlaySeconds, new Simulation.Common.SeededRandom((Seed * 31) + day + ((_here?.Index ?? 0) * 7919)), _fates, q => IsPostedHere(q.Id)))
         {
             Hall?.Board.Sweep();
             Log.Info(LogCategory, $"Tableau de quêtes regarni (jour {day}) : {string.Join(", ", Board.Papers.OfType<string>())}.");
@@ -554,7 +554,7 @@ public partial class WorldController
     private void OpenJournal(JournalPage page)
     {
         StopWalking();
-        _journalMenu.Open(Hall?.Board.Press, ReadJournal, () => (ReadCompanies(), Today), ReadStories, page);
+        _journalMenu.Open((Hall ?? _settlements.FirstOrDefault()?.Hall)?.Board.Press, ReadJournal, () => (ReadCompanies(), Today), ReadStories, page);
     }
 
     private IReadOnlyList<JournalEntry> ReadJournal()
@@ -569,6 +569,7 @@ public partial class WorldController
                 _guild.StatusOf(e.Quest, _inventory, PlaySeconds) == QuestStatus.Ready,
                 _guild.IsUnsigned(e.Quest.Id),
                 _guild.CountOf(e.Quest) > e.Quest.Count ? e.Quest.Reveal : string.Empty))
+            .Concat(RuinEntries())
             .ToList();
 
     /// <summary>Outil de développement : un carnet garni (une quête neuve, une ratée par d'autres, un mensonge éventé).</summary>

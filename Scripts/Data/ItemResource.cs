@@ -54,6 +54,14 @@ public partial class ItemResource : Resource
     public CardResource? CombatCard { get; set; }
 
     /// <summary>Recette rare : l'étudier apprend une recette secrète.</summary>
+    /// <summary>Canne à pêche : largeur de la bande à viser (1 : la canne de base ; 0 : ce n'en est pas une).</summary>
+    [Export(PropertyHint.Range, "0,3,0.05")]
+    public float RodReach { get; set; }
+
+    /// <summary>Appât : sans lui, rien ne mord.</summary>
+    [Export]
+    public bool IsBait { get; set; }
+
     [Export]
     public bool TeachesRecipe { get; set; }
 

@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Isekai.Simulation.Combat;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Progression;
 
 namespace Isekai.Simulation.World;
 
@@ -12,18 +14,39 @@ namespace Isekai.Simulation.World;
 /// <param name="Seasons">Saisons où on la trouve (aucune : toute l'année).</param>
 /// <param name="From">Heure où elle commence à mordre.</param>
 /// <param name="To">Heure où elle s'arrête ; plus petite que <paramref name="From"/> : elle mord la nuit.</param>
-/// <param name="Strength">Sa force : 0,3 un gardon, 1 un brochet.</param>
+/// <param name="Strength">Sa force : 0,3 un gardon, 1 un brochet. Plus elle est grande, plus la bande est mince et l'anneau rapide.</param>
 /// <param name="MinSize">Longueur, en centimètres.</param>
 /// <param name="MaxSize">Longueur des plus belles.</param>
 /// <param name="LikesRain">Elle ne sort que quand il pleut.</param>
-public sealed record FishKind(string Id, int Weight, IReadOnlyList<Season> Seasons, double From, double To, double Strength, int MinSize, int MaxSize, bool LikesRain = false)
+/// <param name="Length">Bons gestes qu'il faut pour en ramener une de taille moyenne : la longueur de la barre.</param>
+/// <param name="Near">Distance du point de départ, en cases, à partir de laquelle on en trouve.</param>
+/// <param name="Far">Distance au-delà de laquelle on n'en trouve plus (0 : partout).</param>
+/// <param name="IsRare">Elle ne vit que dans quelques coins, toujours les mêmes.</param>
+public sealed record FishKind(string Id, int Weight, IReadOnlyList<Season> Seasons, double From, double To, double Strength, int MinSize, int MaxSize, bool LikesRain = false, int Length = 4, int Near = 0, int Far = 0, bool IsRare = false)
 {
+    /// <summary>Trouve-t-on cette sorte aussi loin du point de départ ?</summary>
+    public bool LivesAt(int distance) => distance >= Near && (Far <= 0 || distance <= Far);
+
     public bool Bites(Season season, double hour, bool rain)
         => (Seasons.Count == 0 || Seasons.Contains(season)) && (!LikesRain || rain) && (From <= To ? hour >= From && hour < To : hour >= From || hour < To);
 }
 
 /// <summary>Ce qui est au bout du fil.</summary>
 public sealed record Catch(FishKind Kind, int Size);
+
+/// <summary>Une canne : plus elle est bonne, plus elle pardonne.</summary>
+/// <param name="Id">L'objet.</param>
+/// <param name="Reach">Largeur de la bande à viser (1 : la canne de base).</param>
+public sealed record FishingRod(string Id, double Reach)
+{
+    /// <summary>Usure d'une partie, puis de chaque geste raté, puis d'un fil cassé.</summary>
+    public const int CastWear = 1;
+    public const int MissWear = 1;
+    public const int SnapWear = 3;
+
+    /// <summary>Usée, elle répond moins bien. Au bout du rouleau, elle pêche encore, mais il faut une main de maître.</summary>
+    public double ReachWhen(Condition condition) => Reach * condition switch { Condition.Spent => 0.55, Condition.Worn => 0.85, _ => 1 };
+}
 
 /// <summary>Carnet de pêche du héros.</summary>
 public sealed record FishingSave
@@ -54,6 +77,24 @@ public static class Fishing
 
         List<HexCoord> banks = water.Neighbors().Where(n => world(n).IsWalkable).ToList();
         return banks.Count == 0 ? null : banks[Draw.For(seed, "fish-bank", water.Q, water.R).Next(0, banks.Count)];
+    }
+
+    /// <summary>Un coin sur tant abrite une espèce rare.</summary>
+    private const int RareSpots = 3;
+
+    /// <summary>L'espèce rare de ce coin, toujours la même ; rien pour la plupart.</summary>
+    public static FishKind? RareOf(HexCoord water, IReadOnlyList<FishKind> kinds, int seed)
+    {
+        List<FishKind> rares = kinds.Where(k => k.IsRare && k.LivesAt(water.DistanceTo(HexCoord.Zero))).ToList();
+        SeededRandom random = Draw.For(seed, "fish-rare", water.Q, water.R);
+        return rares.Count == 0 || random.Next(0, RareSpots) != 0 ? null : rares[random.Next(0, rares.Count)];
+    }
+
+    /// <summary>Ce qu'on trouve dans ce coin : les espèces de la région, et sa rareté s'il en a une.</summary>
+    public static IReadOnlyList<FishKind> KindsAt(HexCoord water, IReadOnlyList<FishKind> kinds, int seed)
+    {
+        FishKind? rare = RareOf(water, kinds, seed);
+        return kinds.Where(k => k.IsRare ? k == rare : k.LivesAt(water.DistanceTo(HexCoord.Zero))).ToList();
     }
 
     /// <summary>Le poisson de ce lancer ; rien si rien ne mord à cette heure.</summary>
@@ -95,7 +136,7 @@ public enum FishingStage
 
     Landed,
 
-    /// <summary>Raté : trop tôt, trop tard, fil cassé ou poisson parti.</summary>
+    /// <summary>Raté : trop tôt, trop tard, ou fil cassé.</summary>
     Lost,
 }
 
@@ -106,12 +147,18 @@ public enum FishingEnd
     TooSoon,
     TooLate,
     Snapped,
-    GotAway,
 }
 
+/// <summary>Un geste à réussir : l'anneau se resserre pendant <paramref name="Lead"/> secondes, on appuie quand il est dans la bande.</summary>
+/// <param name="Number">Rang du geste, à partir de 1.</param>
+/// <param name="Lead">Secondes jusqu'au bon moment.</param>
+/// <param name="Window">Écart toléré autour du bon moment.</param>
+/// <param name="Perfect">Écart pour un geste parfait.</param>
+public sealed record FishingStroke(int Number, double Lead, double Window, double Perfect);
+
 /// <summary>
-/// Une ligne à l'eau. On attend que le bouchon plonge, on ferre, puis on ramène en gardant la touche appuyée et en
-/// relâchant quand le poisson tire : la ligne se tend, et casse si l'on s'entête.
+/// Une ligne à l'eau. On attend que le bouchon plonge, on ferre, puis chaque geste réussi ramène le poisson d'un cran.
+/// Trois ratés, et le fil casse (demande de l'auteur : comme les coups dynamiques des combats).
 /// </summary>
 /// <remarks>Tout est écrit d'avance par la graine du lancer ; le temps passe seulement par <see cref="Tick"/>.</remarks>
 public sealed class FishingLine
@@ -119,16 +166,32 @@ public sealed class FishingLine
     /// <summary>Temps pour ferrer, en secondes.</summary>
     public const double BiteWindow = 1.25;
 
-    /// <summary>Distance, au-delà de laquelle le poisson s'est décroché (1 : là où il a mordu).</summary>
-    private const double Escape = 1.35;
+    /// <summary>Gestes ratés avant que le fil ne casse.</summary>
+    public const int MaxMisses = 3;
+
+    /// <summary>Un geste parfait ramène le poisson de tant de crans.</summary>
+    private const double PerfectPull = 1.6;
+
+    /// <summary>Raté, le poisson reprend un peu de fil.</summary>
+    private const double Slack = 0.5;
+
+    private const double BaseWindow = 0.2;
+    private const double TightestWindow = 0.045;
 
     private readonly SeededRandom _random;
     private readonly List<double> _nibbles = new();
     private readonly double _biteAt;
+    private readonly double _window;
     private double _time;
-    private double _phase;
+    private double _rest;
+    private double _pulled;
 
-    public FishingLine(Catch fish, int seed, int cast)
+    /// <param name="fish">Ce qui va mordre.</param>
+    /// <param name="seed">Graine du monde.</param>
+    /// <param name="cast">Numéro du lancer.</param>
+    /// <param name="reach">Largeur de bande que donne la canne.</param>
+    /// <param name="isWide">Option « fenêtres larges ».</param>
+    public FishingLine(Catch fish, int seed, int cast, double reach = 1, bool isWide = false)
     {
         Fish = fish;
         _random = Draw.For(seed, "fish-line", cast);
@@ -139,7 +202,11 @@ public sealed class FishingLine
             _nibbles.Add(at);
         }
 
-        _phase = Between(8, 14);
+        double strength = fish.Kind.Strength;
+        _window = Math.Max(TightestWindow, BaseWindow * (1.2 - (0.72 * strength)) * reach) * (isWide ? 2 : 1);
+        double share = fish.Kind.MaxSize <= fish.Kind.MinSize ? 0.5 : (fish.Size - fish.Kind.MinSize) / (double)(fish.Kind.MaxSize - fish.Kind.MinSize);
+        Length = Math.Max(2, (int)Math.Round(fish.Kind.Length * (0.85 + (0.4 * share))));
+        Stroke = NextStroke();
     }
 
     public Catch Fish { get; }
@@ -148,14 +215,25 @@ public sealed class FishingLine
 
     public FishingEnd End { get; private set; }
 
-    /// <summary>Ce qui reste à ramener : 1 au départ, 0 à nos pieds.</summary>
-    public double Distance { get; private set; } = 1;
+    /// <summary>Crans de la barre : plus l'espèce est coriace et la bête grosse, plus elle est longue.</summary>
+    public int Length { get; }
 
-    /// <summary>Tension du fil, de 0 à 1 (il casse).</summary>
-    public double Tension { get; private set; }
+    /// <summary>Ce qui est déjà ramené, de 0 à 1.</summary>
+    public double Progress => Math.Clamp(_pulled / Length, 0, 1);
 
-    /// <summary>Le poisson tire : on lui laisse du fil.</summary>
-    public bool Pulling { get; private set; }
+    public int Misses { get; private set; }
+
+    /// <summary>Le geste en cours ou, pendant le répit, celui qui vient.</summary>
+    public FishingStroke Stroke { get; private set; }
+
+    /// <summary>Secondes depuis que l'anneau de ce geste est parti ; négatif : on souffle.</summary>
+    public double Elapsed => -_rest;
+
+    /// <summary>Résultat du geste qui vient de finir (seulement pendant le pas où il finit).</summary>
+    public DefenseOutcome Verdict { get; private set; }
+
+    /// <summary>Écart de l'appui avec le bon moment, pour dire « trop tôt » ou « trop tard » ; rien si on n'a pas appuyé.</summary>
+    public double? Offset { get; private set; }
 
     /// <summary>Le bouchon vient de trembler (vrai le temps d'un pas).</summary>
     public bool Nibbled { get; private set; }
@@ -164,10 +242,9 @@ public sealed class FishingLine
 
     /// <param name="delta">Secondes écoulées.</param>
     /// <param name="pressed">La touche vient d'être enfoncée.</param>
-    /// <param name="held">Elle est tenue.</param>
-    public void Tick(double delta, bool pressed, bool held)
+    public void Tick(double delta, bool pressed)
     {
-        Nibbled = false;
+        (Nibbled, Verdict) = (false, DefenseOutcome.None);
         if (IsOver)
         {
             return;
@@ -193,7 +270,7 @@ public sealed class FishingLine
                 if (pressed)
                 {
                     Stage = FishingStage.Fight;
-                    Tension = 0.2;
+                    _rest = 0.7;
                 }
                 else if (_time >= _biteAt + BiteWindow)
                 {
@@ -202,50 +279,52 @@ public sealed class FishingLine
 
                 break;
             default:
-                Pull(delta, held);
+                Pull(delta, pressed);
                 break;
         }
     }
 
-    private void Pull(double delta, bool held)
+    private void Pull(double delta, bool pressed)
     {
-        double strength = Fish.Kind.Strength;
-        _phase -= delta;
-        if (_phase <= 0)
+        _rest -= delta;
+        // Pendant le répit, appuyer ne coûte rien : le doigt peut traîner du geste d'avant.
+        if (Elapsed < 0 || (!pressed && Elapsed <= Stroke.Lead + Stroke.Window))
         {
-            Pulling = !Pulling;
-            // Plus il est fort, plus il tire longtemps ; il reprend toujours son souffle.
-            _phase = Pulling ? Between(6, 11) * (0.7 + (0.5 * strength)) : Between(11, 20);
+            return;
         }
 
-        if (held)
+        Offset = pressed ? Elapsed - Stroke.Lead : null;
+        double gap = Math.Abs(Offset ?? double.MaxValue);
+        Verdict = gap <= Stroke.Perfect ? DefenseOutcome.Perfect : gap <= Stroke.Window ? DefenseOutcome.Parried : DefenseOutcome.Missed;
+        if (Verdict == DefenseOutcome.Missed)
         {
-            Distance -= delta * (Pulling ? 0.05 : 0.24 - (0.07 * strength));
-            Tension += delta * (Pulling ? 0.25 + (1.05 * strength) : (0.35 * strength) - 0.25);
+            _pulled = Math.Max(0, _pulled - Slack);
+            if (++Misses >= MaxMisses)
+            {
+                Lose(FishingEnd.Snapped);
+                return;
+            }
         }
         else
         {
-            Distance += Pulling ? delta * 0.09 * strength : 0;
-            Tension -= delta * 0.75;
+            _pulled += Verdict == DefenseOutcome.Perfect ? PerfectPull : 1;
+            if (Progress >= 1)
+            {
+                Stage = FishingStage.Landed;
+                return;
+            }
         }
 
-        Tension = Math.Max(0, Tension);
-        if (Tension >= 1)
-        {
-            Lose(FishingEnd.Snapped);
-        }
-        else if (Distance >= Escape)
-        {
-            Lose(FishingEnd.GotAway);
-        }
-        else if (Distance <= 0)
-        {
-            (Distance, Stage) = (0, FishingStage.Landed);
-        }
+        Stroke = NextStroke();
+    }
+
+    /// <summary>Le rythme change à chaque geste : on regarde l'anneau, on ne compte pas dans sa tête.</summary>
+    private FishingStroke NextStroke()
+    {
+        double pace = 1.35 - (0.42 * Fish.Kind.Strength), sway = _random.Next(82, 119) / 100.0;
+        _rest = _random.Next(45, 95) / 100.0;
+        return new FishingStroke((Stroke?.Number ?? 0) + 1, Math.Max(0.62, pace * sway), _window, _window / 3);
     }
 
     private void Lose(FishingEnd why) => (Stage, End) = (FishingStage.Lost, why);
-
-    /// <summary>Une durée en secondes, donnée en dixièmes.</summary>
-    private double Between(int low, int high) => _random.Next(low, high + 1) / 10.0;
 }

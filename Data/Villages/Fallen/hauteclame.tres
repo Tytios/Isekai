@@ -1,0 +1,467 @@
+[gd_resource type="Resource" script_class="VillageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillageResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_entry_open.tscn" id="r1"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_entry_done.tscn" id="r2"]
+[ext_resource type="Resource" path="res://Data/Monsters/shadow_hound.tres" id="r3"]
+[ext_resource type="Script" path="res://Scripts/Data/VillageWorkResource.cs" id="r4"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_well_open.tscn" id="r5"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_well_done.tscn" id="r6"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_quarry_open.tscn" id="r7"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_quarry_done.tscn" id="r8"]
+[ext_resource type="Resource" path="res://Data/Monsters/stone_golem.tres" id="r9"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_terrace_open.tscn" id="r10"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_terrace_done.tscn" id="r11"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_forge_open.tscn" id="r12"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_forge_done.tscn" id="r13"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_inn_open.tscn" id="r14"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_inn_done.tscn" id="r15"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_market_open.tscn" id="r16"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_market_done.tscn" id="r17"]
+[ext_resource type="Resource" path="res://Data/Monsters/werewolf.tres" id="r18"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_tower_open.tscn" id="r19"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_tower_done.tscn" id="r20"]
+[ext_resource type="Resource" path="res://Data/Monsters/fallen_archer.tres" id="r21"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_guild_open.tscn" id="r22"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_guild_done.tscn" id="r23"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/aldric.tres" id="r24"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/nine.tres" id="r25"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/brune.tres" id="r26"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/agathe.tres" id="r27"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/severin.tres" id="r28"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/ombeline.tres" id="r29"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/faustin.tres" id="r30"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/romaric.tres" id="r31"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/mineur.glb" id="r32"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r33"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r34"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/mineuse.glb" id="r35"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/patronne.glb" id="r36"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/conteur.glb" id="r37"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/barman.glb" id="r38"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/colporteuse.glb" id="r39"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/bucheron.glb" id="r40"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/serveuse_rousse.glb" id="r41"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/ancien.glb" id="r42"]
+[ext_resource type="Resource" path="res://Data/Items/travel_ration.tres" id="r43"]
+[ext_resource type="Resource" path="res://Data/Items/bandage.tres" id="r44"]
+[ext_resource type="Resource" path="res://Data/Items/healing_potion.tres" id="r45"]
+[ext_resource type="Resource" path="res://Data/Items/camp_kit.tres" id="r46"]
+[ext_resource type="Resource" path="res://Data/Items/iron_ingot.tres" id="r47"]
+[ext_resource type="Resource" path="res://Data/Items/whetstone.tres" id="r48"]
+[ext_resource type="Resource" path="res://Data/Items/mending_kit.tres" id="r49"]
+[ext_resource type="Resource" path="res://Data/Items/leather_gloves.tres" id="r50"]
+[ext_resource type="Resource" path="res://Data/Items/leather_cap.tres" id="r51"]
+[ext_resource type="Resource" path="res://Data/Items/alchemist_belt.tres" id="r52"]
+[ext_resource type="Resource" path="res://Data/Weapons/battle_axe.tres" id="r53"]
+[ext_resource type="Resource" path="res://Data/Weapons/short_sword.tres" id="r54"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_life_0.tscn" id="r55"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_life_1.tscn" id="r56"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_life_2.tscn" id="r57"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_life_3.tscn" id="r58"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_life_4.tscn" id="r59"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame.tscn" id="r60"]
+[ext_resource type="Resource" path="res://Data/Villages/counter_talk.tres" id="r61"]
+
+[sub_resource type="Resource" id="work_hauteclame_entry"]
+script = ExtResource("r4")
+Id = "hauteclame_entry"
+Name = "La porte du vent"
+Pitch = "Trois molosses d’ombre dorment sous l’arbre tombé. Une fois partis, huit bûches et deux lingots, et la porte tiendra au vent. Elle doit tenir au vent. C’est tout ce qu’elle fait, ici."
+Before = "Un poteau debout, un poteau penché, un arbre en travers. La nuit, des yeux passent entre les deux."
+During = "La porte ne ferme rien, mais elle est droite. Le vent s’y arrête une seconde, comme pour frapper."
+Thanks = "J’ai poussé dessus, très fort. Rien. C’est la plus belle chose que j’aie poussée depuis longtemps."
+Author = "Aldric"
+Materials = {
+"wood_log": 8,
+"iron_ingot": 2
+}
+Days = 0
+NeedsDone = 0
+RewardXp = 260
+OpenScene = ExtResource("r1")
+DoneScene = ExtResource("r2")
+Prey = ExtResource("r3")
+Kills = 3
+Gifts = {
+"bandage": 3
+}
+
+[sub_resource type="Resource" id="work_hauteclame_well"]
+script = ExtResource("r4")
+Id = "hauteclame_well"
+Name = "La citerne de pluie"
+Pitch = "Quatorze pierres plates. Ici l’eau ne vient pas d’en bas, elle vient d’en haut. Il faut juste être poli et lui ouvrir la bouche."
+Before = "Une margelle effondrée. Au fond, trois doigts d’eau de pluie et un reflet de ciel."
+During = "La citerne se remplit à chaque averse. Nine vérifie le niveau avec une ficelle et un nœud."
+Thanks = "Il a plu cette nuit. Je suis sortie écouter. C’est bête, écouter un trou se remplir. Je recommencerai demain."
+Author = "Nine"
+Materials = {
+"flat_stone": 14
+}
+Days = 0
+NeedsDone = 0
+RewardXp = 220
+OpenScene = ExtResource("r5")
+DoneScene = ExtResource("r6")
+DailyStamina = 20
+DailyText = "L’eau de pluie est douce, presque sucrée, avec un arrière-goût de nuage."
+DailyDone = "Nine a mis un couvercle. « Demain. »"
+
+[sub_resource type="Resource" id="work_hauteclame_quarry"]
+script = ExtResource("r4")
+Id = "hauteclame_quarry"
+Name = "La carrière d’orgues"
+Pitch = "Deux golems dorment dans l’éboulis, et ils se retournent. Ensuite huit bûches pour la chèvre et deux jeux d’outils. Brune disait que cette pierre se fend toute seule si on lui parle bien. Elle parle mal, mais elle a de gros bras."
+Before = "Des colonnes de pierre à six côtés, serrées comme des tuyaux d’orgue. À leur pied, des éboulis. Certains respirent."
+During = "Les blocs montent, tournent, se posent. On taille en rythme, et le vent fait le refrain."
+Thanks = "La pierre est bonne. Six côtés, comme si quelqu’un l’avait voulu. Je tape dessus depuis l’aube, je me sens légère."
+Author = "Aldric"
+Materials = {
+"tools": 2,
+"wood_log": 8
+}
+Days = 0
+NeedsDone = 0
+RewardXp = 330
+OpenScene = ExtResource("r7")
+DoneScene = ExtResource("r8")
+Prey = ExtResource("r9")
+Kills = 2
+Gifts = {
+"flat_stone": 8
+}
+DailyItems = {
+"flat_stone": 4
+}
+DailyText = "Brune pousse du pied quelques belles chutes. « Prends. Ça m’évite de les ranger. »"
+DailyDone = "« J’ai tout rangé. Ça m’a énervée. Demain. »"
+
+[sub_resource type="Resource" id="work_hauteclame_terrace"]
+script = ExtResource("r4")
+Id = "hauteclame_terrace"
+Name = "Les murets"
+Pitch = "Seize pierres plates pour tenir la terre, et six pieds d’ayapana à replanter. Agathe dit que sans murets, son jardin descend au village à chaque pluie. Elle ne dit pas ça gentiment."
+Before = "Trois marches de terre qui coulent les unes dans les autres. Les murets se sont couchés."
+During = "Tout est droit, tout est vert, tout reste en haut. Chaque plante a son mur contre le vent."
+Thanks = "La terre reste où je la mets. Tu n’imagines pas le repos. Tiens, c’est de l’ayapana : en tisane, quand on a trop parlé."
+Author = "Nine"
+Materials = {
+"flat_stone": 16,
+"vital_herb": 6
+}
+Days = 0
+NeedsDone = 0
+RewardXp = 280
+OpenScene = ExtResource("r10")
+DoneScene = ExtResource("r11")
+Gifts = {
+"vital_herb": 6
+}
+DailyItems = {
+"vital_herb": 3
+}
+DailyText = "Agathe coupe trois tiges, ni plus ni moins, et recoupe celle qui dépasse."
+DailyDone = "« Ça repousse. Ne reste pas dans la lumière. »"
+
+[sub_resource type="Resource" id="work_hauteclame_forge"]
+script = ExtResource("r4")
+Id = "hauteclame_forge"
+Name = "La forge haute"
+Pitch = "Dix pierres, six lingots. Mes ciseaux sont usés jusqu’au manche. Séverin les refaisait en sifflant. Faux, mais en sifflant."
+Before = "Le mur du fond s’est ouvert. Le vent entre, fait le tour du foyer et ressort, déçu."
+During = "Le vent souffle dans le foyer comme dans un soufflet : il travaille, maintenant, lui aussi."
+Thanks = "Regarde ce tirage ! Une forge qui respire seule ! Pose ton arme là, je vais lui refaire une jeunesse. Tu aimes la musique ?"
+Author = "Brune"
+Materials = {
+"iron_ingot": 6,
+"flat_stone": 10
+}
+Days = 0
+NeedsDone = 3
+RewardXp = 340
+OpenScene = ExtResource("r12")
+DoneScene = ExtResource("r13")
+Gifts = {
+"mending_kit": 1
+}
+
+[sub_resource type="Resource" id="work_hauteclame_inn"]
+script = ExtResource("r4")
+Id = "hauteclame_inn"
+Name = "L’auberge du Dernier Virage"
+Pitch = "Seize bûches, cinq pièces de tissu. Ceux qui montent jusqu’ici ont froid et ne le disent pas. Ombeline le voyait tout de suite. Elle mettait un bol devant eux sans rien demander."
+Before = "Des murs épais, un toit d’ardoise crevé. Sur le comptoir, un bol, une cuillère, et de la poussière dans le bol."
+During = "Le feu ne s’éteint jamais tout à fait. Il y a toujours un bol de trop sur la table."
+Thanks = "Tu as froid. Si, si. Assieds-toi, mange, et après seulement tu me raconteras."
+Author = "Aldric"
+Materials = {
+"wood_log": 16,
+"cloth": 5
+}
+Days = 0
+NeedsDone = 3
+RewardXp = 340
+OpenScene = ExtResource("r14")
+DoneScene = ExtResource("r15")
+Gifts = {
+"hearty_stew": 3
+}
+
+[sub_resource type="Resource" id="work_hauteclame_market"]
+script = ExtResource("r4")
+Id = "hauteclame_market"
+Name = "Le marché couvert"
+Pitch = "Il y a un loup-garou qui vient la nuit s’asseoir sous la halle. Il n’achète rien. Débarrasse-nous de lui, puis il faudra quatorze bûches et six pièces de tissu. Faustin a juré de revenir si on lui rend sa botte."
+Before = "Une charpente griffée jusqu’à deux mètres de haut. Au milieu, une botte. Une seule."
+During = "Les bâches claquent, les marchands crient plus fort. On s’entend très mal, on se comprend très bien."
+Thanks = "Ma botte ! Je l’ai cherchée sur trois marchés. Tu sais ce que ça coûte, une botte seule ? Le prix de deux."
+Author = "Séverin"
+Materials = {
+"wood_log": 14,
+"cloth": 6
+}
+Days = 0
+NeedsDone = 3
+RewardXp = 420
+OpenScene = ExtResource("r16")
+DoneScene = ExtResource("r17")
+Prey = ExtResource("r18")
+Kills = 1
+Gifts = {
+"strong_potion": 1
+}
+
+[sub_resource type="Resource" id="work_hauteclame_tower"]
+script = ExtResource("r4")
+Id = "hauteclame_tower"
+Name = "La tour des vents"
+Pitch = "Trois archers déchus se servent de la tour comme cible. Ils visent bien, c’est pénible. Après eux, douze bûches et quatre lingots. Je veux revoir l’autre bout du pays."
+Before = "Une carcasse de poutres sur le rebord du plateau. Des flèches sont plantées dans le bois, toutes neuves."
+During = "Par temps clair, on voit jusqu’aux toits bleus de Hautegarde. Par temps gris, on voit Nine, qui attend le temps clair."
+Thanks = "J’ai vu une charrette, tout en bas, qui montait. Puis une autre. J’ai compté jusqu’à six et j’ai dû m’asseoir."
+Author = "Nine"
+Materials = {
+"wood_log": 12,
+"iron_ingot": 4
+}
+Days = 0
+NeedsDone = 6
+RewardXp = 460
+OpenScene = ExtResource("r19")
+DoneScene = ExtResource("r20")
+Prey = ExtResource("r21")
+Kills = 3
+Gifts = {
+"healing_potion": 3
+}
+
+[sub_resource type="Resource" id="work_hauteclame_guild"]
+script = ExtResource("r4")
+Id = "hauteclame_guild"
+Name = "La maison de la guilde"
+Pitch = "Vingt bûches, huit lingots, six pièces de tissu, douze pierres. C’est beaucoup. C’est le dernier papier. Je l’ai gravé lentement."
+Before = "La tour a perdu son toit, le hall a perdu sa porte. Les murs, eux, n’ont pas remarqué."
+During = "Le hall est ouvert. De la fenêtre de la tour, on surveille la route, et le temps qu’il fera."
+Thanks = "Romaric. J’ai demandé le poste le plus loin possible. On m’a dit qu’il n’existait plus. J’ai attendu. Merci."
+Author = "Aldric"
+Materials = {
+"wood_log": 20,
+"iron_ingot": 8,
+"cloth": 6,
+"flat_stone": 12
+}
+Days = 0
+NeedsDone = 8
+RewardXp = 600
+OpenScene = ExtResource("r22")
+DoneScene = ExtResource("r23")
+Gifts = {
+"strong_potion": 3,
+"vigor_elixir": 2
+}
+OpensGuild = true
+
+[sub_resource type="Resource" id="folk0"]
+script = ExtResource("r34")
+Model = ExtResource("r32")
+Scale = 0.69
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk1"]
+script = ExtResource("r34")
+Model = ExtResource("r35")
+Scale = 0.705
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Calm"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk2"]
+script = ExtResource("r34")
+Model = ExtResource("r36")
+Scale = 0.72
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk3"]
+script = ExtResource("r34")
+Model = ExtResource("r37")
+Scale = 0.69
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Calm"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk4"]
+script = ExtResource("r34")
+Model = ExtResource("r38")
+Scale = 0.705
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk5"]
+script = ExtResource("r34")
+Model = ExtResource("r39")
+Scale = 0.72
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Calm"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk6"]
+script = ExtResource("r34")
+Model = ExtResource("r40")
+Scale = 0.69
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk7"]
+script = ExtResource("r34")
+Model = ExtResource("r41")
+Scale = 0.705
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Calm"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk8"]
+script = ExtResource("r34")
+Model = ExtResource("r42")
+Scale = 0.72
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[resource]
+script = ExtResource("r0")
+Look = "village"
+Id = "hauteclame"
+Scene = ExtResource("r60")
+Layout = 5
+Name = "Hauteclame"
+Cell = Vector2i(-44, 10)
+SafeRadius = 2
+InnPrice = 24
+IsFallen = true
+RoadFrom = "combegrise"
+Hearsay = "« {lieu}, au bout du plateau, il y a Hauteclame. La moitié des ponts du pays sont faits de sa pierre. Là-haut, le vent parle plus que les gens. Il faut avoir l’habitude des deux. »"
+Stock = [ExtResource("r43"), ExtResource("r44"), ExtResource("r45"), ExtResource("r46"), ExtResource("r47"), ExtResource("r48"), ExtResource("r49"), ExtResource("r50"), ExtResource("r51"), ExtResource("r52")]
+WeaponStock = [ExtResource("r53"), ExtResource("r54")]
+Counter = ExtResource("r61")
+Villagers = [ExtResource("r24"), ExtResource("r25"), ExtResource("r26"), ExtResource("r27"), ExtResource("r28"), ExtResource("r29"), ExtResource("r30"), ExtResource("r31")]
+WorksHello = "Une porte dressée contre le vent, calée par quatre pierres. Les papiers sont gravés plus qu’écrits, pour qu’ils ne s’envolent pas."
+Works = [SubResource("work_hauteclame_entry"), SubResource("work_hauteclame_well"), SubResource("work_hauteclame_quarry"), SubResource("work_hauteclame_terrace"), SubResource("work_hauteclame_forge"), SubResource("work_hauteclame_inn"), SubResource("work_hauteclame_market"), SubResource("work_hauteclame_tower"), SubResource("work_hauteclame_guild")]
+LifeScenes = [ExtResource("r55"), ExtResource("r56"), ExtResource("r57"), ExtResource("r58"), ExtResource("r59")]
+Folk = [SubResource("folk0"), SubResource("folk1"), SubResource("folk2"), SubResource("folk3"), SubResource("folk4"), SubResource("folk5"), SubResource("folk6"), SubResource("folk7"), SubResource("folk8")]

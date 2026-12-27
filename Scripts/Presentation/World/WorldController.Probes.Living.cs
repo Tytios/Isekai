@@ -792,7 +792,7 @@ public partial class WorldController
 
     private void ProbeStables()
     {
-        foreach (Settlement village in _settlements)
+        foreach (Settlement village in _settlements.Where(s => !s.Data.IsFallen))
         {
             StandOn(village.Cell);
             Vector3 gate = Hamlet!.ToGlobal(new Vector3(0f, 0f, Hamlet.Plan.Edge - 0.5f));

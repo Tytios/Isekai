@@ -7,7 +7,7 @@
 script = ExtResource("script")
 Id = "moon_charm"
 Name = "Amulette de lune"
-Description = "Une lune sculptée dans le bois de cœur. Elle est froide quand il faudrait avoir peur."
+Description = "Une lune sculptée dans le cœur d’un tamarin. Elle est froide quand il faudrait avoir peur."
 Icon = ExtResource("art")
 Weight = 0.2
 Price = 95

@@ -7,8 +7,8 @@
 script = ExtResource("script")
 Id = "bitter_root"
 Weight = 0.2
-Name = "Racine amère"
-Description = "Elle purge les poisons, et l’envie de dîner."
+Name = "Curcuma"
+Description = "Une racine orange qui tache les doigts, le riz et les bonnes intentions. Elle referme les plaies et chasse les poisons."
 Icon = ExtResource("art")
 Price = 2
 BuyPrice = 0

@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/tower.glb" id="m0"]
+
+[node name="hauteclame_tower_done" type="Node3D"]
+
+[node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(16.00, 0, -12.00)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="hauteclame_tower" type="Marker3D" parent="Interactions"]
+position = Vector3(12.36, 0, -12.00)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Work"
+metadata/prompt = "regarder"
+metadata/model = "M0"
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="by_hauteclame_tower" type="Marker3D" parent="Places"]
+position = Vector3(12.16, 0, -14.20)
+rotation_degrees = Vector3(0, -90, 0)

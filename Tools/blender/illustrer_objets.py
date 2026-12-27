@@ -803,6 +803,57 @@ def apple_basket():
     return b.finish("apple_basket")
 
 
+import generer_flore as flore  # noqa: E402
+
+
+def plant(name, build):
+    return lambda: build().finish(name)
+
+
+def fishing_rod(name, wood, ring, joints, reel=False):
+    """Une canne, en travers de l'image : poignée liée, anneaux, fil et bouchon."""
+    b = Builder()
+    pts = [Vector((-1.25 + k * 2.5 / joints, 0, -1.15 + (k / joints) ** 1.25 * 2.35)) for k in range(joints + 1)]
+    for k, (p, q) in enumerate(zip(pts, pts[1:])):
+        rod(b, p, q, .085 - .060 * k / joints, wood, r1=.085 - .060 * (k + 1) / joints, sides=7)
+        if k:
+            rod(b, p - (q - p) * .06, p + (q - p) * .06, .110 - .062 * k / joints, ring, sides=7)
+    d = (pts[1] - pts[0]).normalized()
+    rod(b, pts[0] - d * .10, pts[0] + d * .52, .118, "cuir_i", sides=8)
+    if reel:
+        at = pts[0] + d * .72
+        rod(b, at + Vector((.05, -.10, -.20)), at + Vector((.05, .12, -.20)), .20, ring, sides=10)
+        rod(b, at + Vector((.05, -.16, -.20)), at + Vector((.17, -.16, -.32)), .030, "acier_i", sides=5)
+    tip = pts[-1]
+    rod(b, tip, (.92, 0, -.55), .012, "craie", sides=4)
+    cylinder(b, .92, 0, -.80, -.62, .10, "craie", segments=8, top_radius=.13)
+    cylinder(b, .92, 0, -.62, -.44, .13, "ruban", segments=8, top_radius=.03)
+    rod(b, (.92, 0, -.80), (.92, 0, -1.02), .012, "acier_i", sides=4)
+    return b.finish(name)
+
+
+def combava_fish():
+    """Le poisson au combava : un filet grillé, du riz jaune, un quartier vert."""
+    b = Builder()
+    cylinder(b, 0, 0, 0, .12, .95, "bois_i", segments=16, top_radius=1.25)
+    cylinder(b, 0, 0, .10, .14, 1.12, "cuir_clair", segments=16)
+    rng = random.Random(8)
+    for k in range(16):
+        a, r = k * 2.4, .085 * k ** .75
+        flore.crown(b, Vector((-.45 + math.cos(a) * r, .28 + math.sin(a) * r, .24)), .17, ("huile", "coeur_clair"), rng, .7)
+    pts = [(-.80, -.10), (-.50, .20), (.35, .24), (.95, .06), (.95, -.08), (.35, -.26), (-.50, -.24)]
+    prism(b, [Vector((x + .05, y - .42, .15)) for x, y in pts], Vector((0, 0, .20)), "coeur")
+    for i in range(5):
+        rod(b, (-.42 + i * .28, -.62, .355), (-.30 + i * .28, -.24, .355), .022, "croute", sides=4)
+    flore.knobbly(b, Vector((.62, .42, .30)), .24, rng)
+    return b.finish("combava_fish")
+
+
+decor.PALETTE.update({
+    "legine": ((.13, .15, .20), .4), "legine_v": ((.52, .56, .62), .35), "doree": ((.80, .48, .08), .3), "doree_dos": ((.46, .17, .03), .4),
+    "lune_p": ((.72, .80, .92), .25), "lune_dos": ((.18, .28, .52), .35), "chitte": ((.36, .37, .22), .45), "chitte_dos": ((.10, .13, .09), .5), "roc": ((.24, .20, .22), .8), "roc_dos": ((.11, .10, .13), .9),
+})
+
 ITEMS = {
     "goat_cheese": (goat_cheese, (-32, 0, 16), 2.9),
     "honey_jar": (honey_jar, (-14, 0, 14), 2.9),
@@ -863,6 +914,26 @@ ITEMS = {
     "moon_charm": (moon_charm, (-4, 6, 14), 3.6),
     "shadow_cloak": (shadow_cloak, (-4, 0, 14), 3.0),
     "heartwood": (heartwood, (-20, 0, 4), 3.1),
+    "vital_herb": (plant("vital_herb", lambda: flore.bunch(("ayapana", "ayapana_clair"), "ayapana_fleur")), (-6, 0, 0), 3.0),
+    "geranium": (plant("geranium", flore.geranium_sprig), (-4, 0, 0), 2.9),
+    "bitter_root": (plant("bitter_root", flore.curcuma_root), (-8, 0, 8), 2.9),
+    "mist_flower": (plant("mist_flower", flore.faham_sprig), (-4, 0, 0), 2.9),
+    "plant_fiber": (plant("plant_fiber", flore.vacoa_bundle), (-26, 0, 26), 2.7),
+    "goyavier": (plant("goyavier", lambda: flore.berries(6, "goyavier", .34)), (-6, 0, 0), 3.1),
+    "letchi": (plant("letchi", flore.letchis), (-6, 0, 0), 3.2),
+    "combava": (plant("combava", flore.combavas), (-10, 0, 0), 2.8),
+    "vanilla_pod": (plant("vanilla_pod", flore.vanilla), (-8, 34, 14), 3.4),
+    "geranium_oil": (plant("geranium_oil", flore.essence), (-10, 8, 0), 2.4),
+    "earthworm": (plant("earthworm", flore.worms), (-24, 0, 0), 3.0),
+    "combava_fish": (combava_fish, (-40, 0, 10), 3.1),
+    "rod_bamboo": (lambda: fishing_rod("rod_bamboo", "racine", "herbe_i", 6), (-6, 0, 16), 3.3),
+    "rod_tamarin": (lambda: fishing_rod("rod_tamarin", "coeur", "laiton_i", 7), (-6, 0, 16), 3.3),
+    "rod_master": (lambda: fishing_rod("rod_master", "ombre_claire", "lune", 8, reel=True), (-6, 0, 16), 3.3),
+    "golden_goby": (lambda: fish("golden_goby", "doree", "doree_dos", "coeur_clair", 2.1, .50, snout=.24), (-8, 0, 14), 2.9),
+    "moon_trout": (lambda: fish("moon_trout", "lune_p", "lune_dos", "lune_p", 2.6, .46, dots=9), (-8, 0, 14), 3.3),
+    "chitte": (lambda: fish("chitte", "chitte", "chitte_dos", "perche", 2.4, .44, bars=1), (-8, 0, 14), 3.1),
+    "stone_grouper": (lambda: fish("stone_grouper", "roc", "roc_dos", "gardon_dos", 2.4, .80, bars=2, snout=.32), (-8, 0, 14), 3.2),
+    "black_toothfish": (lambda: fish("black_toothfish", "legine_v", "legine", "legine", 2.8, .52, snout=.26), (-8, 0, 14), 3.6),
 }
 
 

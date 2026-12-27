@@ -62,11 +62,15 @@ public partial class WorldController
     /// <summary>Le chemin du départ arrive droit sur le porche.</summary>
     private float YawOf(Settlement settlement)
     {
-        // Vers la capitale, la route vient du dernier village.
-        HexCoord from = settlement.Data.IsRemote && settlement.Index > 0 ? _settlements[settlement.Index - 1].Cell : HexCoord.Zero;
+        HexCoord from = RoadOrigin(settlement);
         System.Numerics.Vector2 away = Grid.Layout.HexToWorld(from) - Grid.Layout.HexToWorld(settlement.Cell);
         return Mathf.Atan2(away.X, away.Y);
     }
+
+    /// <summary>D'où vient le chemin : vers la capitale, du dernier village ; vers un village mort, de celui que disent ses données.</summary>
+    private HexCoord RoadOrigin(Settlement settlement)
+        => settlement.Data.IsFallen ? _settlements.FirstOrDefault(s => s.Data.Id == settlement.Data.RoadFrom)?.Cell ?? HexCoord.Zero
+            : settlement.Data.IsRemote && settlement.Index > 0 ? _settlements[settlement.Index - 1].Cell : HexCoord.Zero;
 
     /// <summary>Terrain aplani sous le hameau, et usure de ses sentes, pour le relief du monde.</summary>
     private Clearing[] VillageGrounds()

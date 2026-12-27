@@ -39,7 +39,7 @@ public partial class VillageWorkResource : Resource
     [Export]
     public Godot.Collections.Dictionary<string, int> Materials { get; set; } = new();
 
-    [Export(PropertyHint.Range, "1,10")]
+    [Export(PropertyHint.Range, "0,10")]
     public int Days { get; set; } = 2;
 
     /// <summary>Chantier à finir d'abord (vide : aucun).</summary>
@@ -49,6 +49,33 @@ public partial class VillageWorkResource : Resource
     /// <summary>Points d'estime gagnés au village quand il est fini.</summary>
     [Export]
     public int Standing { get; set; } = 1;
+
+    /// <summary>Espèce à chasser d'abord (villages morts).</summary>
+    [ExportGroup("Quête")]
+    [Export]
+    public MonsterResource? Prey { get; set; }
+
+    [Export(PropertyHint.Range, "0,20")]
+    public int Kills { get; set; }
+
+    /// <summary>Nombre d'autres lieux à relever avant celui-ci.</summary>
+    [Export(PropertyHint.Range, "0,20")]
+    public int NeedsDone { get; set; }
+
+    /// <summary>Qui le demande (signature du papier).</summary>
+    [Export]
+    public string Author { get; set; } = string.Empty;
+
+    /// <summary>Une fois relevé, c'est la maison de la guilde : son hall s'ouvre.</summary>
+    [Export]
+    public bool OpensGuild { get; set; }
+
+    [Export]
+    public int RewardXp { get; set; }
+
+    /// <summary>Ce qu'on glisse dans le sac du héros en remerciement.</summary>
+    [Export]
+    public Godot.Collections.Dictionary<string, int> Gifts { get; set; } = new();
 
     /// <summary>
     /// Décors, dans le repère du village (leurs modèles peuvent être des obstacles ; nœuds <c>Places</c>,
@@ -81,5 +108,5 @@ public partial class VillageWorkResource : Resource
 
     public PackedScene? SceneFor(WorkStage stage) => stage switch { WorkStage.Done => DoneScene, WorkStage.Building => BuildingScene, _ => OpenScene };
 
-    public WorkPlan ToPlan() => new(Id, Copper, Materials.ToDictionary(m => m.Key, m => m.Value), Days, After);
+    public WorkPlan ToPlan() => new(Id, Copper, Materials.ToDictionary(m => m.Key, m => m.Value), Days, After, Prey?.Id ?? string.Empty, Kills, NeedsDone);
 }

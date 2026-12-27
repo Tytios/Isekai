@@ -103,6 +103,29 @@ public partial class HamletView : Node3D
             }
         }
 
+        if (!_dressing)
+        {
+            Resurvey();
+        }
+    }
+
+    private bool _dressing;
+
+    /// <summary>Pose plusieurs décors d'un coup : les obstacles ne sont relevés qu'à la fin.</summary>
+    public void Dress(Action place)
+    {
+        var before = new Dictionary<string, Node3D>(_pieces);
+        _dressing = true;
+        place();
+        _dressing = false;
+        if (before.Count != _pieces.Count || _pieces.Any(p => before.GetValueOrDefault(p.Key) != p.Value))
+        {
+            Resurvey();
+        }
+    }
+
+    private void Resurvey()
+    {
         Survey();
         Walker.Refresh(Navigator, _pieces.Values.Where(p => p.HasNode("Interactions")).SelectMany(p => TownLayout.Interactions(p, p)));
     }

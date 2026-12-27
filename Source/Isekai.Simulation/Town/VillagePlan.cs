@@ -14,6 +14,15 @@ public enum VillageLayout
     Crossroads,
     Mine,
     Capital,
+
+    /// <summary>Un village à relever, en terre battue.</summary>
+    Clearing,
+
+    /// <summary>Un village à relever : une place pavée, une allée de terre.</summary>
+    Orchard,
+
+    /// <summary>Un village à relever, tout en pierre.</summary>
+    Heights,
 }
 
 /// <summary>Une rue pavée : son axe, et sa demi-largeur.</summary>
@@ -64,6 +73,44 @@ public sealed class VillagePlan
             (new(-3f, 13f), new(-14f, 15f), 1.4f),
             (new(3f, 13f), new(14f, 14f), 1.4f),
         },
+    };
+
+    /// <summary>Les sentes des villages à relever : une par emplacement de <c>Tools/generer_villages_morts.py</c>.</summary>
+    private static readonly (Vector2, Vector2, float)[] RevivalPaths =
+    {
+        (new(-3f, 14f), new(-8.5f, 14f), 1.8f),
+        (new(3f, 14f), new(8.5f, 14f), 1.8f),
+        (new(-3f, 2f), new(-11f, 1f), 1.8f),
+        (new(3f, 2f), new(10.5f, 1f), 1.8f),
+        (new(-6f, -9f), new(-11f, -12f), 1.8f),
+        (new(6f, -9f), new(11f, -12f), 1.8f),
+        (new(0f, -12f), new(0f, -16.5f), 3.2f),
+        (new(-8.5f, 14f), new(-18f, 21.5f), 1f),
+        (new(8.5f, 14f), new(18f, 21.5f), 1f),
+        (new(-5f, -13f), new(-13f, -19f), 1f),
+        (new(5f, -13f), new(11.5f, -19f), 1f),
+    };
+
+    private static readonly VillagePlan Clearing = new()
+    {
+        IsPaved = false,
+        Streets = new Street[] { new(new(0f, 28f), new(0f, -6f), 2.6f) },
+        Plazas = new Plaza[] { new(new(0f, -6f), 7.4f) },
+        Paths = RevivalPaths,
+    };
+
+    private static readonly VillagePlan Orchard = new()
+    {
+        Plazas = new Plaza[] { new(new(0f, -6f), 7.4f) },
+        Paths = RevivalPaths.Append((new(0f, 28f), new(0f, 0f), 4.4f)).ToArray(),
+    };
+
+    private static readonly VillagePlan Heights = new()
+    {
+        PaverSize = new(1.05f, 0.7f),
+        Streets = new Street[] { new(new(0f, 28f), new(0f, -6f), 2.6f), new(new(-11f, 1f), new(11f, 1f), 1.6f) },
+        Plazas = new Plaza[] { new(new(0f, -6f), 7.8f) },
+        Paths = RevivalPaths,
     };
 
     /// <summary>
@@ -131,6 +178,9 @@ public sealed class VillagePlan
     {
         VillageLayout.Mine => Mine,
         VillageLayout.Capital => Capital,
+        VillageLayout.Clearing => Clearing,
+        VillageLayout.Orchard => Orchard,
+        VillageLayout.Heights => Heights,
         _ => Crossroads,
     };
 

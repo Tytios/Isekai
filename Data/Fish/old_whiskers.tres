@@ -11,6 +11,7 @@ From = 21.0
 To = 5.0
 LikesRain = true
 Strength = 1.25
+Length = 12
 MinSize = 140
 MaxSize = 200
 FirstWords = "Alors c’était vrai."

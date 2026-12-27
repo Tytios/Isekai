@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GatherNodeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/goyavier.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "goyavier"
+Prompt = "cueillir des goyaviers"
+UnknownPrompt = ""
+Profession = 2
+MinLevel = 1
+ItemId = "goyavier"
+UnknownItemId = ""
+Min = 2
+Max = 4
+Xp = 3
+Feature = 1
+Rarity = 16
+RegrowSeconds = 900
+Model = ExtResource("model")
+Scale = 1.0
+Sound = 33

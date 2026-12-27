@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/stone_guild_ruin.glb" id="m0"]
+
+[node name="hauteclame_guild_open" type="Node3D"]
+
+[node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(-2.00, 0, -21.00)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="hauteclame_guild" type="Marker3D" parent="Interactions"]
+position = Vector3(-2.00, 0, -15.71)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Work"
+metadata/prompt = "voir ce qu’il faudrait"
+metadata/model = "M0"

@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/entry.glb" id="m0"]
+
+[node name="hauteclame_entry_done" type="Node3D"]
+
+[node name="M0" parent="." instance=ExtResource("m0")]
+position = Vector3(0.00, 0, 25.00)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="hauteclame_entry" type="Marker3D" parent="Interactions"]
+position = Vector3(3.20, 0, 21.60)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Work"
+metadata/prompt = "regarder"
+metadata/model = "M0"
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="by_hauteclame_entry" type="Marker3D" parent="Places"]
+position = Vector3(-2.20, 0, 28.27)
+rotation_degrees = Vector3(0, -7.01671e-15, 0)

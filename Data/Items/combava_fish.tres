@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/combava_fish.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "combava_fish"
+Name = "Poisson au combava"
+Description = "Grillé, un nuage de riz jaune, et le zeste râpé au dernier moment. On ferme les yeux. Rend 24 PV et 35 d’endurance."
+Icon = ExtResource("art")
+Weight = 0.6
+Price = 18
+HealHp = 24
+RestoreStamina = 35

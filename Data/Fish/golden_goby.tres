@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FishResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FishResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/golden_goby.tres" id="item"]
+
+[resource]
+script = ExtResource("script")
+Item = ExtResource("item")
+Weight = 2
+From = 5.0
+To = 21.0
+Strength = 0.7
+Length = 6
+Far = 22
+IsRare = true
+MinSize = 8
+MaxSize = 16
+FirstWords = "Toute petite. Tout en or. Tu retiens ton souffle."

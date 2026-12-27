@@ -22,7 +22,15 @@ public partial class WorldController
         // « --town=combegrise » : ailleurs qu'à la Croisée.
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--town=", StringComparison.Ordinal)) is { } asked && _settlements.FirstOrDefault(s => s.Data.Id == asked["--town=".Length..]) is { } town)
         {
+            LeaveRoom();
+            StepOut();
             StandOn(town.Cell);
+        }
+
+        if (parts[0] == "ruins")
+        {
+            await ShowRuins(parts);
+            return;
         }
 
         if (parts[0] == "works" && parts.Length > 1 && _here is { } here)
@@ -75,8 +83,8 @@ public partial class WorldController
     {
         LeaveRoom();
         StepOut();
-        Probe(_settlements.Count(s => s.Data.Works.Count > 0) >= 2, "un seul village a des chantiers");
-        foreach (Settlement town in _settlements.Where(s => s.Data.Works.Count > 0))
+        Probe(_settlements.Count(s => s.Data.Works.Count > 0 && !s.Data.IsFallen) >= 2, "un seul village a des chantiers");
+        foreach (Settlement town in _settlements.Where(s => s.Data.Works.Count > 0 && !s.Data.IsFallen))
         {
             await ProbeWorksOf(town);
         }
@@ -196,6 +204,17 @@ public partial class WorldController
         return null;
     }
 
+    /// <summary>De quoi pêcher, dans le sac.</summary>
+    private void PackTackle()
+    {
+        _inventory.Add("rod_bamboo", 1);
+        _inventory.Add("earthworm", 5);
+    }
+
+    /// <summary>Un pêcheur correct : ni parfait, ni maladroit.</summary>
+    private static bool PullsWell(Simulation.World.FishingLine line)
+        => line.Stage == Simulation.World.FishingStage.Fight && line.Elapsed >= line.Stroke.Lead + (line.Stroke.Window * 0.3);
+
     private void ShowFishing(string stage)
     {
         if (StandByFish() is not { } spot)
@@ -207,7 +226,8 @@ public partial class WorldController
         CameraRig.RestoreYaw(Mathf.Atan2(-to.X, -to.Z) + 0.7f);
         CameraRig.ZoomTo(9f);
         // Le temps s'arrête à l'instant qu'on veut photographier.
-        _angler = line => (stage == "fight" && line.Stage == Simulation.World.FishingStage.Bite, line.Stage == Simulation.World.FishingStage.Fight && !line.Pulling && line.Distance > 0.45);
+        PackTackle();
+        _angler = line => (stage == "fight" && line.Stage == Simulation.World.FishingStage.Bite) || PullsWell(line);
         FishOffer(_heroView.GlobalPosition)?.Open();
     }
 
@@ -223,7 +243,7 @@ public partial class WorldController
 
         foreach (Season season in Enum.GetValues<Season>())
         {
-            Probe(Enumerable.Range(0, 24).All(h => FishKinds().Any(k => k.Bites(season, h, false))), $"rien ne mord à une heure du jour ou de la nuit en {season}");
+            Probe(Enumerable.Range(0, 24).All(h => FishKinds().Any(k => !k.IsRare && k.LivesAt(5) && k.Bites(season, h, false))), $"rien ne mord à une heure du jour ou de la nuit en {season}");
         }
 
         if (StandByFish() is not { } spot)
@@ -235,13 +255,27 @@ public partial class WorldController
         Probe(FishOffer(_heroView.GlobalPosition) is not null, "on ne propose pas de pêcher");
         int bag = Catalog.Fish.Sum(f => _inventory.Count(f.Item.Id)), casts = _fishLog.Casts;
         double hour = WorldHour;
-        _angler = line => (line.Stage == Simulation.World.FishingStage.Bite, line.Stage == Simulation.World.FishingStage.Fight && !line.Pulling && line.Tension < 0.8);
+        foreach (string id in Catalog.Items.Where(i => i.RodReach > 0f || i.IsBait).Select(i => i.Id))
+        {
+            _inventory.TryRemove(id, _inventory.Count(id));
+        }
+
+        FishOffer(_heroView.GlobalPosition)?.Open();
+        Probe(!IsFishing, "on pêche sans canne");
+        _inventory.Add("rod_bamboo", 1);
+        FishOffer(_heroView.GlobalPosition)?.Open();
+        Probe(!IsFishing, "on pêche sans appât");
+        PackTackle();
+        int worms = _inventory.Count("earthworm");
+        _angler = line => line.Stage == Simulation.World.FishingStage.Bite || PullsWell(line);
         FishOffer(_heroView.GlobalPosition)?.Open();
         if (IsFishing)
         {
             Probe(_gathering, "on peut marcher la canne à la main");
             await Until(() => !IsFishing, "la partie de pêche ne finit pas", 40);
             Probe(Catalog.Fish.Sum(f => _inventory.Count(f.Item.Id)) == bag + 1, $"le poisson n'est pas dans le sac ({hour:0} h)");
+            Probe(_inventory.Count("earthworm") == worms - 1, "le lancer ne prend pas un ver");
+            Probe(_upkeep.Wear.GetValueOrDefault("rod_bamboo") > 0, "la canne ne s'use pas");
             Probe(CaptureSave().Hero.Fishing is { } saved && saved.Casts == casts + 1 && saved.Best.Count > 0, "la sauvegarde oublie le carnet de pêche");
             FishOffer(_heroView.GlobalPosition)?.Open();
             StopFishing();

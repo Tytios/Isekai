@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/vale_a.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/vale_b_ruin.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/vale_a_ruin.glb" id="m2"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/fence_broken.glb" id="m3"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/cart_broken.glb" id="m4"]
+
+[node name="valronce_life_1" type="Node3D"]
+
+[node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(22.00, 0, 18.50)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="M1" parent="." groups=["obstacle"] instance=ExtResource("m1")]
+position = Vector3(-22.00, 0, 18.50)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="M2" parent="." groups=["obstacle"] instance=ExtResource("m1")]
+position = Vector3(14.00, 0, -22.60)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="M3" parent="." groups=["obstacle"] instance=ExtResource("m2")]
+position = Vector3(-11.60, 0, -22.60)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="M4" parent="." groups=["obstacle"] instance=ExtResource("m3")]
+position = Vector3(-7.50, 0, 21.40)
+rotation_degrees = Vector3(0, 8, 0)
+
+[node name="M5" parent="." groups=["obstacle"] instance=ExtResource("m3")]
+position = Vector3(7.80, 0, 21.00)
+rotation_degrees = Vector3(0, -6, 0)
+
+[node name="M6" parent="." groups=["obstacle"] instance=ExtResource("m3")]
+position = Vector3(-7.60, 0, 7.20)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="M7" parent="." groups=["obstacle"] instance=ExtResource("m3")]
+position = Vector3(8.20, 0, 7.00)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="M8" parent="." groups=["obstacle"] instance=ExtResource("m4")]
+position = Vector3(6.60, 0, 10.60)
+rotation_degrees = Vector3(0, 35, 0)
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp0" type="Marker3D" parent="Lamps"]
+position = Vector3(4.30, 0, 0.80)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Post"
+
+[node name="Lamp1" type="Marker3D" parent="Lamps"]
+position = Vector3(-4.50, 0, 20.00)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Post"

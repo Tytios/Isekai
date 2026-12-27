@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/rod_master.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "rod_master"
+Name = "Canne à moulinet"
+Description = "Des anneaux de pierre de lune, un moulinet qui chuchote. Le poisson a une chance. Une petite."
+Icon = ExtResource("art")
+Weight = 1.0
+Price = 90
+BuyPrice = 0
+RodReach = 1.75
+Solidity = 90
+FullRepairPrice = 60

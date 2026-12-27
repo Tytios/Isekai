@@ -15,7 +15,7 @@ public partial class WorldController
     {
         AudioService audio = Game.Instance.Audio;
         // Dans une salle, la musique vient du barde (HallBard) : pas de musique « de nulle part ».
-        audio.PlayMusic(_combat is not null ? _fightMusic : Indoors || NearTheBand ? MusicMood.None : MusicPicker.Travelling(WorldHour, MusicHere, Sky.Season == Season.Winter && WeatherClock.SnowOnGround(Seed, PlaySeconds) > 0.3f || Weather.Kind == WeatherKind.Snow));
+        audio.PlayMusic(_combat is not null ? _fightMusic : Indoors || NearTheBand || IsHushed ? MusicMood.None : MusicPicker.Travelling(WorldHour, MusicHere, Sky.Season == Season.Winter && WeatherClock.SnowOnGround(Seed, PlaySeconds) > 0.3f || Weather.Kind == WeatherKind.Snow));
         if (_combat is null)
         {
             // Devant le tableau, on est toujours dans la salle : la musique ne s'étouffe pas.

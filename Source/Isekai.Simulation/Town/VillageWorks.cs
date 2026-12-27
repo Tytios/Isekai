@@ -10,7 +10,10 @@ namespace Isekai.Simulation.Town;
 /// <param name="Materials">Les matériaux qu'il demande.</param>
 /// <param name="Days">Jours de travail, une fois tout réuni.</param>
 /// <param name="After">Chantier à finir d'abord (vide : aucun).</param>
-public sealed record WorkPlan(string Id, int Copper, IReadOnlyDictionary<string, int> Materials, int Days, string After = "");
+/// <param name="Prey">Espèce à chasser pour qu'on puisse s'y mettre (vide : aucune).</param>
+/// <param name="Kills">Combien il faut en abattre.</param>
+/// <param name="NeedsDone">Nombre d'autres chantiers à finir d'abord.</param>
+public sealed record WorkPlan(string Id, int Copper, IReadOnlyDictionary<string, int> Materials, int Days, string After = "", string Prey = "", int Kills = 0, int NeedsDone = 0);
 
 /// <summary>Où en est un chantier.</summary>
 public enum WorkStage
@@ -33,6 +36,12 @@ public sealed record WorkSave
     public int Copper { get; init; }
 
     public Dictionary<string, int> Materials { get; init; } = new();
+
+    /// <summary>Bêtes abattues pour lui.</summary>
+    public int Kills { get; init; }
+
+    /// <summary>Le héros a lu ce qu'on y demande : c'est dans son carnet, et ses chasses comptent.</summary>
+    public bool Noted { get; init; }
 
     /// <summary>Coups de main du village, un par quête rendue.</summary>
     public int Helps { get; init; }
@@ -91,8 +100,43 @@ public sealed class VillageWorks
             return day >= started + plan.Days ? WorkStage.Done : WorkStage.Building;
         }
 
-        return plan.After.Length > 0 && StageOf(plan.After, day) != WorkStage.Done ? WorkStage.Waiting : WorkStage.Open;
+        return (plan.After.Length > 0 && StageOf(plan.After, day) != WorkStage.Done) || DoneCount(day) < plan.NeedsDone ? WorkStage.Waiting : WorkStage.Open;
     }
+
+    /// <summary>Chantiers finis.</summary>
+    public int DoneCount(int day) => _plans.Count(p => _works[p.Id].StartedDay is { } started && day >= started + p.Days);
+
+    // ───────────────────────────── Quêtes ─────────────────────────────
+
+    public bool IsNoted(string id) => _works[id].Noted;
+
+    /// <summary>Le héros prend note de ce qu'on demande ici.</summary>
+    public void Note(string id) => _works[id] = _works[id] with { Noted = true };
+
+    /// <summary>Bêtes qu'il reste à abattre.</summary>
+    public int KillsLeft(string id) => Math.Max(0, PlanOf(id).Kills - _works[id].Kills);
+
+    /// <summary>Une bête de moins : elle compte pour tous les lieux notés qui l'attendaient. Renvoie lesquels.</summary>
+    public IReadOnlyList<string> RecordKill(string species, int day)
+    {
+        List<string> helped = _plans.Where(p => p.Prey == species && _works[p.Id].Noted && KillsLeft(p.Id) > 0 && StageOf(p.Id, day) == WorkStage.Open).Select(p => p.Id).ToList();
+        helped.ForEach(id => _works[id] = _works[id] with { Kills = _works[id].Kills + 1 });
+        return helped;
+    }
+
+    /// <summary>Tout est réuni et le héros est sur place : on s'y met. Faux s'il manque encore quelque chose.</summary>
+    public bool Finish(string id, int day)
+    {
+        if (StageOf(id, day) != WorkStage.Open || !IsFunded(id))
+        {
+            return false;
+        }
+
+        Start(id, day);
+        return true;
+    }
+
+    // ───────────────────────────── Dons ─────────────────────────────
 
     /// <summary>Jours de travail qui restent.</summary>
     public int DaysLeft(string id, int day) => _works[id].StartedDay is { } started ? Math.Max(0, started + PlanOf(id).Days - day) : PlanOf(id).Days;
@@ -102,7 +146,7 @@ public sealed class VillageWorks
     public int MaterialLeft(string id, string item) => Left(PlanOf(id).Materials.GetValueOrDefault(item), _works[id].Materials.GetValueOrDefault(item), _works[id].Helps);
 
     /// <summary>Tout est-il réuni ?</summary>
-    public bool IsFunded(string id) => CopperLeft(id) == 0 && PlanOf(id).Materials.Keys.All(m => MaterialLeft(id, m) == 0);
+    public bool IsFunded(string id) => CopperLeft(id) == 0 && KillsLeft(id) == 0 && PlanOf(id).Materials.Keys.All(m => MaterialLeft(id, m) == 0);
 
     /// <summary>Donne du cuivre ; renvoie ce qui est vraiment pris (jamais plus qu'il n'en faut).</summary>
     public int GiveCopper(string id, int copper, int day)

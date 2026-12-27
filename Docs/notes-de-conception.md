@@ -750,7 +750,10 @@ Grandes lignes posées, détails à venir.
 
 ### 10.1 Métiers, marchands et récolte (23/12/2026, demandé par l'auteur)
 
-- **Récolte** : bûcheron, mineur, herboriste. Les ressources poussent au bord des arbres, des rochers et des collines, se cueillent avec E et repoussent avec le temps. Au début, l'herboriste ne reconnaît que l'herbe vitale ; une plante inconnue se cueille quand même et fait apprendre (niveau 2 : racine amère ; niveau 3 : fleur de brume).
+- **Récolte** : bûcheron, mineur, herboriste. Les ressources poussent au bord des arbres, des rochers et des collines, se cueillent avec E et repoussent avec le temps. Au début, l'herboriste ne reconnaît que l'ayapana et le goyavier ; une plante inconnue se cueille quand même et fait apprendre (niveau 2 : curcuma, géranium rosat, combava ; niveau 3 : faham).
+- **Les plantes viennent de La Réunion** (27/12/2026, demande de l'auteur), noms et formes, chacune dans son rôle : médicinales (ayapana,
+  curcuma, faham), à parfum (géranium rosat, vanille), à fruits (goyavier, combava, letchi), à tresser (vacoa), à bois (tamarin des hauts,
+  calumet). Modèles : `Tools/blender/generer_flore.py`.
 - **Pratiquer fait progresser** : chaque récolte et chaque fabrication donne de l'XP au métier, affichée à l'écran. Le bois et le minerai se prennent à la hache et à la pioche, les plantes un genou au sol.
 - **Production** : forgeron, sculpteur, alchimiste, cuisinier, tanneur. Certaines recettes se font partout, d'autres près d'un feu, les autres à l'atelier du hameau (touche K : métiers).
 - **Cataplasme** (alchimiste niveau 1) : retire des cartes de statut en combat.
@@ -1074,15 +1077,34 @@ Fiches dans `Data/Encounters/` (l'auteur peut en ajouter sans code), règles dan
   La Remontée, le Jour sans pioche, la Grande Pesée, la nuit des Lampes, autour de l'arbre où chacun accroche la sienne.
 - Données : `Data/Festivals/*.tres` ; le jour est dans le village (`FeastDay`).
 
-### 11.13 Pêche (27/12/2026, validé par l'auteur, réalisé ; noms et textes provisoires)
+### 11.13 Pêche (27/12/2026, demandée puis refondue par l'auteur, réalisée ; noms et textes provisoires)
 
-- Un bon coin se voit de loin : des ronds dans l'eau, un poisson qui saute. On y propose « pêcher ici ». Pas de canne à acheter.
-- **Quatre temps** : attendre (il goûte avant de mordre), ferrer quand le bouchon plonge, tenir la touche pour ramener, la relâcher
-  quand il tire. Un cercle dit la tension du fil. Trop tendu, il casse ; relâcher quand il tire suffit pour les ramener tous.
-- Aucune fenêtre : tout se passe dans le monde, et marcher suffit à renoncer.
-- **Huit poissons** selon l'heure, la saison et la pluie, dont un que l'on ne voit que les nuits de pluie. Trois plats à cuisiner.
-  Le jeu retient la plus belle prise de chaque sorte. Un coin se vide après quatre prises, puis se repeuple.
-- Règles dans `Fishing` et `FishingLine`, données dans `Data/Fish/*.tres`.
+- Un bon coin se voit de loin : des ronds dans l'eau, un poisson qui saute. Des ronds **dorés** : un poisson rare vit là, toujours au même endroit.
+- **Il faut une canne et un appât.** Les vers de terre se ramassent dans la terre grasse (trois à cinq d'un coup), un par lancer.
+  D'autres appâts viendront avec les cultures de la maison (demande de l'auteur).
+- **Trois cannes** : calumet (deux bûches et du vacoa, ou au marché), tamarin, moulinet. Une bonne canne élargit la zone à viser.
+  Elles s'usent à chaque lancer, un peu plus à chaque raté ; usées, la zone rétrécit. Elles se réparent comme les armes.
+- **Le geste** : ferrer quand le bouchon plonge, puis l'anneau des coups dynamiques, en petit. Chaque réussite remplit la barre, un geste
+  parfait compte double. La barre est plus longue pour une grosse bête. Au troisième raté, le fil casse et la canne souffre.
+- Les options « gestes automatiques » et « fenêtres larges » du combat valent aussi ici.
+- **Treize poissons** selon l'heure, la saison, la pluie, le lieu et la distance du départ. Près de la maison, des poissons faciles et
+  parfois une bouche-ronde dorée ; au loin, la grosse loche et la légine demandent une main très sûre, ou une bonne canne.
+- Aucune fenêtre : tout se passe dans le monde, et marcher suffit à renoncer. Un coin se vide après quatre prises, puis se repeuple.
+- Règles dans `Fishing`, `FishingLine` et `FishingRod`, données dans `Data/Fish/*.tres` ; appâts et cannes sont des objets (`IsBait`, `RodReach`).
+
+### 11.14 Villages à relever (27/12/2026, demandés par l'auteur, réalisés ; noms et textes provisoires, aucun lore)
+
+- **Trois villages presque morts**, loin les uns des autres : Les Essarts (bois), Valronce (vergers), Hauteclame (pierre, le plus loin).
+  Deux habitants y restent, et une porte sortie de ses gonds où sont cloués des papiers.
+- **Neuf lieux chacun**. Devant chaque ruine, on lit ce qu'il faut : des matériaux, une chasse, ou les deux. On apporte en plusieurs fois.
+  Plusieurs demandes sont ouvertes à la fois ; l'ordre est au joueur, sauf la tour et la guilde, à la fin.
+- **Relevé tout de suite**, sous les yeux : le lieu est rebâti, quelqu'un revient y vivre, et rend service (forge, chambre, étal, don du jour).
+- **Cinq étapes** : désert, quelques feux, hameau, village, bourg. Les couleurs, la musique, les passants, les lampes, les maisons suivent.
+  À la dernière, la guilde ouvre un comptoir et le village a son tableau.
+- **Aucune contrainte** (demande de l'auteur) : rien à escorter ni à défendre, rien ne se dégrade en son absence.
+- La cause des ruines n'est dite nulle part : elle attend la trame de l'auteur. Ceux qui sont morts ne reviennent pas.
+- L'architecture est médiévale, propre à chaque lieu ; seules les plantes viennent de La Réunion.
+- Règles dans `VillageRevival` et `VillageWorks`. Textes et chiffres dans `Tools/villages_morts_textes.py`, posés par `Tools/generer_villages_morts.py`.
 
 ## 12. Multijoueur et monde persistant
 

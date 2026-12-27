@@ -7,7 +7,7 @@
 script = ExtResource("1_quest")
 Id = "gather_herbs"
 Title = "Pour les genoux de ma mère"
-Description = "Il me faut cinq brins d’herbe vitale. Elle ne se plaint jamais, c’est bien ce qui m’inquiète."
+Description = "Il me faut cinq brins d’ayapana. Elle ne se plaint jamais, c’est bien ce qui m’inquiète."
 Author = "Lise"
 Hand = 1
 Kind = 1
@@ -18,5 +18,5 @@ RewardGold = 6
 RewardXp = 15
 RankPoints = 10
 RenewSeconds = 420.0
-Advice = "L’herbe vitale aime les prairies, au pied des arbres. Prenez-en un brin pour vous, aussi. Personne ne vérifiera."
+Advice = "L’ayapana aime les prairies, au pied des arbres. Prenez-en un brin pour vous, aussi. Personne ne vérifiera."
 Thanks = "Elle a remonté l’escalier ce matin, exprès pour me dire que je m’inquiète trop."

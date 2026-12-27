@@ -89,7 +89,8 @@ public partial class ReactionRing : Control
     /// <param name="window">Écart toléré autour de l'impact.</param>
     /// <param name="perfect">Écart toléré pour un geste parfait.</param>
     /// <param name="dodge">Écart toléré pour esquiver (0 : on ne peut pas).</param>
-    public void Begin(string action, double lead, double window, double perfect, double dodge = 0)
+    /// <param name="key">Touche à appuyer, si ce n'est pas celle de la parade.</param>
+    public void Begin(string action, double lead, double window, double perfect, double dodge = 0, string? key = null)
     {
         _fade?.Kill();
         (_lead, _window, _perfect, _dodge) = (lead, window, perfect, dodge);
@@ -97,14 +98,15 @@ public partial class ReactionRing : Control
         _sparks.Clear();
         Modulate = Colors.White;
         Scale = Vector2.One;
-        _key.Text = InputActions.KeyOf(InputActions.React);
+        _key.Text = key ?? InputActions.KeyOf(InputActions.React);
         _key.Tint(Bright);
+        _hint.Visible = action.Length > 0;
         _hint.Text = $"{action} QUAND L'ANNEAU ENTRE DANS LE CERCLE DORÉ";
         _hint.Tint(Gold);
         _dodgeHint.Text = $"{InputActions.KeyOf(InputActions.Dodge)} : ESQUIVE, ENTRE LES TRAITS BLEUS. RATÉE, ELLE FAIT PLUS MAL";
         _dodgeHint.Tint(Inks.Halo);
         _dodgeHint.Visible = dodge > 0;
-        _key.Visible = _hint.Visible = true;
+        _key.Visible = true;
         _result.Visible = false;
         Elapsed = 0;
         Visible = true;

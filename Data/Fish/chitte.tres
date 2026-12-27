@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FishResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Items/chitte.tres" id="item"]
+
+[resource]
+script = ExtResource("script")
+Item = ExtResource("item")
+Weight = 9
+From = 4.0
+To = 22.0
+Strength = 0.95
+Length = 7
+Near = 16
+MinSize = 20
+MaxSize = 48
+FirstWords = "Elle a sauté par-dessus ta canne. Deux fois."

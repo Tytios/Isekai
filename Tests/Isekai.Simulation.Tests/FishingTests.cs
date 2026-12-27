@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Progression;
 using Isekai.Simulation.World;
 using Xunit;
 
@@ -48,41 +49,73 @@ public class FishingTests
         Assert.Equal(spots, HexCoord.Range(HexCoord.Zero, 12).Select(c => (c, Fishing.BankOf(c, World, 3))).Where(s => s.Item2 is not null).ToList());
     }
 
-    /// <summary>Qui lâche quand ça tire ramène tout, même le plus fort ; qui s'entête casse son fil sur les gros.</summary>
+    /// <summary>Qui tape juste ramène tout ; la barre est plus longue pour une bête coriace, et un geste parfait l'abrège.</summary>
     [Theory]
-    [InlineData(0.35)]
-    [InlineData(0.7)]
-    [InlineData(1.0)]
-    [InlineData(1.25)]
-    public void LaPatienceSuffit(double strength)
+    [InlineData(0.35, 4)]
+    [InlineData(0.7, 6)]
+    [InlineData(1.0, 8)]
+    [InlineData(1.25, 12)]
+    public void QuiTapeJusteRameneTout(double strength, int length)
     {
-        var fish = new Catch(Roach with { Strength = strength }, 20);
-        for (int cast = 0; cast < 80; cast++)
+        var fish = new Catch(Roach with { Strength = strength, Length = length }, 20);
+        for (int cast = 0; cast < 40; cast++)
         {
-            FishingLine calm = Play(fish, cast, l => !l.Pulling && l.Tension < 0.8, out double seconds);
-            Assert.Equal(FishingStage.Landed, calm.Stage);
-            Assert.InRange(seconds, 5, 45);
+            FishingLine good = Play(fish, cast, l => l.Stroke.Window * 0.6, out double seconds);
+            Assert.Equal((FishingStage.Landed, 0, good.Length), (good.Stage, good.Misses, good.Stroke.Number));
+            Assert.InRange(seconds, 5, 40);
+            Assert.True(Play(fish, cast, _ => 0, out _).Stroke.Number < good.Stroke.Number);
         }
+    }
 
-        int snapped = Enumerable.Range(0, 80).Count(c => Play(fish, c, _ => true, out _).End == FishingEnd.Snapped);
-        Assert.True(strength >= 0.7 ? snapped == 80 : snapped < 80, $"{snapped} fils cassés sur 80");
+    [Fact]
+    public void TroisRatesCassentLeFil()
+    {
+        FishingLine line = Play(new Catch(Roach, 20), 3, _ => null, out _);
+        Assert.Equal((FishingStage.Lost, FishingEnd.Snapped, FishingLine.MaxMisses), (line.Stage, line.End, line.Misses));
+        Assert.Equal(FishingEnd.Snapped, Play(new Catch(Roach, 20), 3, l => -l.Stroke.Window * 1.5, out _).End);
+    }
+
+    /// <summary>Une bonne canne élargit la bande, une canne usée la rétrécit, et l'option d'accessibilité la double.</summary>
+    [Fact]
+    public void LaCanneFaitLaBande()
+    {
+        double Window(double strength, double reach, bool wide = false) => new FishingLine(new Catch(Roach with { Strength = strength }, 20), 1, 1, reach, wide).Stroke.Window;
+        var rod = new FishingRod("rod", 1.4);
+        Assert.True(Window(0.35, rod.Reach) > Window(0.35, 1));
+        Assert.True(Window(1.25, 1) < Window(0.35, 1) * 0.45, "les gros doivent demander une main sûre");
+        Assert.True(Window(0.35, 1) > 0.17, "le premier poisson doit rester facile");
+        Assert.Equal(Window(1, 1) * 2, Window(1, 1, wide: true), 6);
+        Assert.True(rod.ReachWhen(Condition.Spent) < rod.ReachWhen(Condition.Worn) && rod.ReachWhen(Condition.Worn) < rod.ReachWhen(Condition.Good));
+    }
+
+    /// <summary>Les eaux lointaines ont leurs espèces, et une rareté tient toujours au même coin.</summary>
+    [Fact]
+    public void ChaqueCoinASesPoissons()
+    {
+        FishKind gold = Roach with { Id = "gold", IsRare = true, Far = 20 }, deep = Roach with { Id = "deep", Near = 30 };
+        FishKind[] kinds = { Roach, gold, deep };
+        List<HexCoord> close = HexCoord.Range(HexCoord.Zero, 12).ToList();
+        int rare = close.Count(c => Fishing.RareOf(c, kinds, 4) == gold);
+        Assert.InRange(rare, close.Count / 5, close.Count / 2);
+        Assert.All(close, c => Assert.Equal(Fishing.RareOf(c, kinds, 4), Fishing.RareOf(c, kinds, 4)));
+        Assert.All(close, c => Assert.DoesNotContain(deep, Fishing.KindsAt(c, kinds, 4)));
+        Assert.All(close, c => Assert.Equal(Fishing.RareOf(c, kinds, 4) is not null, Fishing.KindsAt(c, kinds, 4).Contains(gold)));
+        Assert.Equal(new[] { Roach, deep }, Fishing.KindsAt(new HexCoord(35, 0), kinds, 4));
     }
 
     [Fact]
     public void TropTotOuTropTardIlSEnVa()
     {
         var soon = new FishingLine(new Catch(Roach, 20), 1, 1);
-        soon.Tick(0.1, true, true);
+        soon.Tick(0.1, true);
         Assert.Equal(FishingEnd.TooSoon, soon.End);
         var late = new FishingLine(new Catch(Roach, 20), 1, 1);
         for (int i = 0; i < 200 && !late.IsOver; i++)
         {
-            late.Tick(0.1, false, false);
+            late.Tick(0.1, false);
         }
 
         Assert.Equal(FishingEnd.TooLate, late.End);
-        FishingLine dropped = Play(new Catch(Old, 150), 2, _ => false, out _);
-        Assert.Equal(FishingEnd.GotAway, dropped.End);
     }
 
     [Fact]
@@ -97,14 +130,16 @@ public class FishingTests
         Assert.Equal(25, log.Best["roach"]);
     }
 
-    private static FishingLine Play(Catch fish, int cast, Func<FishingLine, bool> hold, out double seconds)
+    /// <param name="offset">Écart de l'appui avec le bon moment ; rien : on n'appuie pas.</param>
+    private static FishingLine Play(Catch fish, int cast, Func<FishingLine, double?> offset, out double seconds)
     {
         var line = new FishingLine(fish, 7, cast);
         seconds = 0;
         while (!line.IsOver && seconds < 300)
         {
-            line.Tick(1 / 60.0, line.Stage == FishingStage.Bite, line.Stage == FishingStage.Fight && hold(line));
-            seconds += 1 / 60.0;
+            bool press = line.Stage == FishingStage.Bite || (line.Stage == FishingStage.Fight && offset(line) is { } at && line.Elapsed >= line.Stroke.Lead + at - 0.0005);
+            line.Tick(1 / 1000.0, press);
+            seconds += 1 / 1000.0;
         }
 
         return line;

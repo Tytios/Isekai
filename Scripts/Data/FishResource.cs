@@ -33,6 +33,22 @@ public partial class FishResource : Resource
     [Export(PropertyHint.Range, "0.1,1.5,0.05")]
     public float Strength { get; set; } = 0.5f;
 
+    /// <summary>Longueur de la barre à remplir : bons gestes pour une bête de taille moyenne.</summary>
+    [Export(PropertyHint.Range, "2,16")]
+    public int Length { get; set; } = 4;
+
+    /// <summary>Distance du point de départ, en cases, à partir de laquelle on en trouve.</summary>
+    [Export]
+    public int Near { get; set; }
+
+    /// <summary>Distance au-delà de laquelle on n'en trouve plus (0 : partout).</summary>
+    [Export]
+    public int Far { get; set; }
+
+    /// <summary>Elle ne vit que dans quelques coins, toujours les mêmes.</summary>
+    [Export]
+    public bool IsRare { get; set; }
+
     /// <summary>Longueur, en centimètres.</summary>
     [Export]
     public int MinSize { get; set; } = 15;
@@ -44,5 +60,5 @@ public partial class FishResource : Resource
     [Export(PropertyHint.MultilineText)]
     public string FirstWords { get; set; } = string.Empty;
 
-    public FishKind ToKind() => new(Item.Id, Weight, Seasons.ToArray(), From, To, Strength, MinSize, MaxSize, LikesRain);
+    public FishKind ToKind() => new(Item.Id, Weight, Seasons.ToArray(), From, To, Strength, MinSize, MaxSize, LikesRain, Length, Near, Far, IsRare);
 }

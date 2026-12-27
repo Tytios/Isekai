@@ -11,6 +11,7 @@ Seasons = Array[int]([0, 1])
 From = 6.0
 To = 20.0
 Strength = 0.5
+Length = 4
 MinSize = 15
 MaxSize = 38
 FirstWords = "Aïe. Elle pique."

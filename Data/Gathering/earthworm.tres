@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GatherNodeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/worm_soil.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "earthworm"
+Prompt = "ramasser des vers"
+UnknownPrompt = ""
+Profession = 2
+MinLevel = 1
+ItemId = "earthworm"
+UnknownItemId = ""
+Min = 3
+Max = 5
+Xp = 2
+Feature = 0
+Rarity = 13
+RegrowSeconds = 420
+Model = ExtResource("model")
+Scale = 1.0
+Sound = 33

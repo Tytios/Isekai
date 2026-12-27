@@ -11,6 +11,7 @@ Seasons = Array[int]([0, 1, 2])
 From = 20.0
 To = 5.0
 Strength = 0.7
+Length = 6
 MinSize = 35
 MaxSize = 90
 FirstWords = "Il a fallu s’y reprendre à trois fois. Pas pour la pêcher : pour la tenir."

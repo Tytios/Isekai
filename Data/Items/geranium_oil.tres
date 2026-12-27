@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/geranium_oil.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "geranium_oil"
+Name = "Huile de géranium"
+Description = "Une charrette de feuilles pour une fiole. Trois gouttes sur les tempes, et la fatigue s’excuse. Rend 40 d’endurance."
+Icon = ExtResource("art")
+Weight = 0.2
+Price = 16
+RestoreStamina = 40

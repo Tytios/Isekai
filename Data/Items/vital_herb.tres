@@ -7,8 +7,8 @@
 script = ExtResource("script")
 Id = "vital_herb"
 Weight = 0.1
-Name = "Herbe vitale"
-Description = "La première plante que tout apprenti sait reconnaître. Elle calme la douleur."
+Name = "Ayapana"
+Description = "Tiges rouges, feuilles étroites. En tisane, elle calme le ventre, la douleur et les conversations."
 Icon = ExtResource("art")
 Price = 1
 BuyPrice = 0

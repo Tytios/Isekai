@@ -294,7 +294,18 @@ Vignette = 1.2
 RimColor = Color(0.45, 0.95, 1.0, 1)
 RimEnergy = 1.15
 
+[sub_resource type="Resource" id="l14"]
+script = ExtResource("3_look")
+Id = "fallen"
+ShadowTint = Color(0.49, 0.51, 0.55, 1)
+HighlightTint = Color(0.5, 0.5, 0.49, 1)
+Saturation = 0.72
+Contrast = 1.12
+Vignette = 1.15
+RimColor = Color(0.72, 0.82, 0.95, 1)
+RimEnergy = 0.9
+
 [resource]
 script = ExtResource("1_atm")
 Moods = [SubResource("m0"), SubResource("m1"), SubResource("m2"), SubResource("m3"), SubResource("m4"), SubResource("m5"), SubResource("m6"), SubResource("m7")]
-Looks = [SubResource("l0"), SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13")]
+Looks = [SubResource("l0"), SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14")]

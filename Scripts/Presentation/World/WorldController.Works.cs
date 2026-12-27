@@ -46,11 +46,20 @@ public partial class WorldController
             RememberDeed(DeedKind.WorkDone, done.Name);
         }
 
-        foreach (VillageWorkResource work in here.Data.Works)
+        hamlet.Dress(() =>
         {
-            Show(here, hamlet, work.Id, work.SceneFor(here.Works.StageOf(work.Id, Today)));
-        }
+            foreach (VillageWorkResource work in here.Data.Works)
+            {
+                Show(here, hamlet, work.Id, work.SceneFor(here.Works.StageOf(work.Id, Today)));
+            }
 
+            if (here.Data.LifeScenes.Count > 0)
+            {
+                Show(here, hamlet, "life", here.Data.LifeScenes[(int)LifeOf(here)]);
+            }
+        });
+
+        TickFolk();
         TickFestival(here, hamlet);
         if (here.Villagers.Count == 0)
         {
@@ -78,13 +87,18 @@ public partial class WorldController
             return true;
         }
 
-        if (InHamlet && !Indoors && _heroView is not null && (Near(hamlet.PieceAt(key)) || Near(scene?.Instantiate<Node3D>(), orphan: true)))
+        if (!_rebuilding && InHamlet && !Indoors && _heroView is not null && (Near(hamlet.PieceAt(key)) || Near(scene?.Instantiate<Node3D>(), orphan: true)))
         {
             return false;
         }
 
         hamlet.SetPiece(key, scene, _atmosphere);
         _shownPieces[(town.Data.Id, key)] = scene;
+        if (town.Data.IsFallen && key == $"{town.Data.Id}_entry" && scene == WorkIn(town, key).DoneScene && hamlet.PieceAt(key)?.GetNodeOrNull<Node3D>("M0") is { } gate)
+        {
+            PaintName(gate, town.Data.Name);
+        }
+
         return true;
 
         bool Near(Node3D? piece, bool orphan = false)
@@ -109,7 +123,7 @@ public partial class WorldController
 
     private IEnumerable<MenuChoice> WorksChoices(Villager villager)
     {
-        if (Village is { Works.Count: > 0 } village && villager.Data.Id == village.WorksKeeper)
+        if (Village is { Works.Count: > 0, IsFallen: false } village && villager.Data.Id == village.WorksKeeper)
         {
             yield return new MenuChoice("LES TRAVAUX DU VILLAGE", () =>
             {
@@ -150,6 +164,12 @@ public partial class WorldController
     /// <summary>Devant le chantier : ce qu'on voit, et la caisse où l'on peut donner.</summary>
     private void VisitWork(string id)
     {
+        if (InFallenVillage)
+        {
+            VisitRuin(id);
+            return;
+        }
+
         VillageWorkResource work = WorkData(id);
         _heroView.PlayIdle();
         switch (Works.StageOf(id, Today))

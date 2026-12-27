@@ -10,6 +10,7 @@ Weight = 12
 From = 5.0
 To = 21.0
 Strength = 0.35
+Length = 3
 MinSize = 12
 MaxSize = 28
 FirstWords = "Tout petit, très fâché."

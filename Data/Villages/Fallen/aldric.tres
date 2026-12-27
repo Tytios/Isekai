@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="VillagerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillagerResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/gardien.glb" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r3"]
+[ext_resource type="Script" path="res://Scripts/Data/ScheduleEntryResource.cs" id="r4"]
+[ext_resource type="Script" path="res://Scripts/Data/DialogueLineResource.cs" id="r5"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("r3")
+Model = ExtResource("r1")
+Scale = 0.75
+AnimationSources = [ExtResource("r2")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r4")
+FromHour = 0
+Activity = "dort"
+Place = "bed"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r4")
+FromHour = 7
+Activity = "grave une demande de plus"
+Place = "notice"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r4")
+FromHour = 12
+Activity = "prend l’air sur la place"
+Place = "square"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r4")
+FromHour = 14
+Activity = "grave une demande de plus"
+Place = "notice"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("r4")
+FromHour = 21
+Activity = "dort"
+Place = "bed"
+
+[sub_resource type="Resource" id="l0"]
+script = ExtResource("r5")
+Text = "J’ai fait la moitié des ponts que tu as pris pour venir. Tu n’es pas tombé dans l’eau, donc ça va."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("r5")
+Text = "Une pierre, ça ne se décourage pas. J’essaie d’apprendre."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("r5")
+Text = "Parle plus fort. C’est le vent. C’est toujours le vent."
+MinRank = 0
+MaxRank = 99
+When = 0
+
+[resource]
+script = ExtResource("r0")
+Id = "aldric"
+Name = "Aldric"
+Role = "Maître tailleur de pierre"
+ServiceLabel = ""
+ServiceTab = 0
+Post = ""
+Visual = SubResource("visual")
+Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
+Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
+NeedsWork = ""

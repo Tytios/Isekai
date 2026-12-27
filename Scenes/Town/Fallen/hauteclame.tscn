@@ -1,0 +1,195 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Presentation/Town/HamletView.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/notice.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/tamarin_tree_b.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/calumet.glb" id="m2"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/fanjan_b.glb" id="m3"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_a.glb" id="m4"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_c.glb" id="m5"]
+
+[node name="hauteclame" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Notice" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("m0")]
+position = Vector3(4.70, 0, 3.40)
+rotation_degrees = Vector3(0, 135, 0)
+
+[node name="M1" parent="Buildings" groups=["obstacle_tree"] instance=ExtResource("m1")]
+position = Vector3(-23.57, 0, -18.86)
+rotation_degrees = Vector3(0, 116.614, 0)
+scale = Vector3(1.00604, 1.00604, 1.00604)
+
+[node name="M2" parent="Buildings" groups=["obstacle_tree"] instance=ExtResource("m1")]
+position = Vector3(17.66, 0, 25.03)
+rotation_degrees = Vector3(0, 170.05, 0)
+scale = Vector3(1.10812, 1.10812, 1.10812)
+
+[node name="M3" parent="Buildings" groups=["obstacle_tree"] instance=ExtResource("m1")]
+position = Vector3(23.81, 0, 1.47)
+rotation_degrees = Vector3(0, 311.883, 0)
+scale = Vector3(1.00313, 1.00313, 1.00313)
+
+[node name="M4" parent="Buildings" groups=["obstacle_tree"] instance=ExtResource("m1")]
+position = Vector3(-25.57, 0, -25.38)
+rotation_degrees = Vector3(0, 238.531, 0)
+scale = Vector3(0.948192, 0.948192, 0.948192)
+
+[node name="M5" parent="Buildings" groups=["obstacle_tree"] instance=ExtResource("m2")]
+position = Vector3(-22.69, 0, 2.20)
+rotation_degrees = Vector3(0, 76.6376, 0)
+scale = Vector3(0.960246, 0.960246, 0.960246)
+
+[node name="M6" parent="Buildings" groups=["obstacle_tree"] instance=ExtResource("m2")]
+position = Vector3(-25.94, 0, -17.32)
+rotation_degrees = Vector3(0, 134.709, 0)
+scale = Vector3(0.951346, 0.951346, 0.951346)
+
+[node name="M7" parent="Buildings" groups=["obstacle_tree"] instance=ExtResource("m2")]
+position = Vector3(-23.32, 0, -4.46)
+rotation_degrees = Vector3(0, 296.949, 0)
+scale = Vector3(0.938804, 0.938804, 0.938804)
+
+[node name="M8" parent="Buildings" groups=["obstacle_tree"] instance=ExtResource("m2")]
+position = Vector3(-22.06, 0, -21.96)
+rotation_degrees = Vector3(0, 340.723, 0)
+scale = Vector3(0.939821, 0.939821, 0.939821)
+
+[node name="M9" parent="Buildings" groups=["obstacle_tree"] instance=ExtResource("m2")]
+position = Vector3(20.41, 0, -10.06)
+rotation_degrees = Vector3(0, 186.07, 0)
+scale = Vector3(0.813194, 0.813194, 0.813194)
+
+[node name="M10" parent="Buildings" groups=["obstacle_tree"] instance=ExtResource("m2")]
+position = Vector3(5.38, 0, -18.49)
+rotation_degrees = Vector3(0, 321.064, 0)
+scale = Vector3(0.888441, 0.888441, 0.888441)
+
+[node name="M11" parent="Buildings" groups=["obstacle_tree"] instance=ExtResource("m3")]
+position = Vector3(-24.65, 0, -11.32)
+rotation_degrees = Vector3(0, 124.794, 0)
+scale = Vector3(0.840462, 0.840462, 0.840462)
+
+[node name="M12" parent="Buildings" groups=["obstacle_tree"] instance=ExtResource("m3")]
+position = Vector3(22.53, 0, -15.02)
+rotation_degrees = Vector3(0, 25.5172, 0)
+scale = Vector3(0.939878, 0.939878, 0.939878)
+
+[node name="M13" parent="Buildings" groups=["obstacle_tree"] instance=ExtResource("m3")]
+position = Vector3(12.85, 0, 21.89)
+rotation_degrees = Vector3(0, 202.846, 0)
+scale = Vector3(0.945777, 0.945777, 0.945777)
+
+[node name="M14" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("m4")]
+position = Vector3(5.02, 0, -23.79)
+rotation_degrees = Vector3(0, 44.8676, 0)
+scale = Vector3(1.96178, 1.96178, 1.96178)
+
+[node name="M15" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("m4")]
+position = Vector3(-22.35, 0, 10.79)
+rotation_degrees = Vector3(0, 321.472, 0)
+scale = Vector3(2.43307, 2.43307, 2.43307)
+
+[node name="M16" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("m4")]
+position = Vector3(25.86, 0, -11.89)
+rotation_degrees = Vector3(0, 152.626, 0)
+scale = Vector3(2.40383, 2.40383, 2.40383)
+
+[node name="M17" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("m4")]
+position = Vector3(-21.16, 0, -15.95)
+rotation_degrees = Vector3(0, 11.818, 0)
+scale = Vector3(2.43209, 2.43209, 2.43209)
+
+[node name="M18" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("m5")]
+position = Vector3(14.67, 0, 24.37)
+rotation_degrees = Vector3(0, 159.503, 0)
+scale = Vector3(1.99322, 1.99322, 1.99322)
+
+[node name="M19" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("m5")]
+position = Vector3(23.24, 0, 12.13)
+rotation_degrees = Vector3(0, 54.8548, 0)
+scale = Vector3(2.18472, 2.18472, 2.18472)
+
+[node name="M20" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("m5")]
+position = Vector3(-21.24, 0, -9.20)
+rotation_degrees = Vector3(0, 235.024, 0)
+scale = Vector3(2.04333, 2.04333, 2.04333)
+
+[node name="M21" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("m5")]
+position = Vector3(21.22, 0, -21.70)
+rotation_degrees = Vector3(0, 204.269, 0)
+scale = Vector3(2.17863, 2.17863, 2.17863)
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="square" type="Marker3D" parent="Places"]
+position = Vector3(-3.40, 0, -3.20)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="notice" type="Marker3D" parent="Places"]
+position = Vector3(3.40, 0, 5.20)
+rotation_degrees = Vector3(0, 150, 0)
+
+[node name="home_1" type="Marker3D" parent="Places"]
+position = Vector3(-17.60, 0, 14.80)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="home_2" type="Marker3D" parent="Places"]
+position = Vector3(17.60, 0, 14.80)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="home_3" type="Marker3D" parent="Places"]
+position = Vector3(-11.20, 0, -18.08)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="folk_1" type="Marker3D" parent="Places"]
+position = Vector3(-3.40, 0, -10.20)
+rotation_degrees = Vector3(0, 60, 0)
+
+[node name="folk_2" type="Marker3D" parent="Places"]
+position = Vector3(-1.60, 0, -9.60)
+rotation_degrees = Vector3(0, -110, 0)
+
+[node name="folk_3" type="Marker3D" parent="Places"]
+position = Vector3(6.40, 0, -2.40)
+rotation_degrees = Vector3(0, -60, 0)
+
+[node name="folk_4" type="Marker3D" parent="Places"]
+position = Vector3(-6.20, 0, -1.60)
+rotation_degrees = Vector3(0, 100, 0)
+
+[node name="folk_5" type="Marker3D" parent="Places"]
+position = Vector3(-2.60, 0, 10.00)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="folk_6" type="Marker3D" parent="Places"]
+position = Vector3(-0.90, 0, 10.30)
+rotation_degrees = Vector3(0, -100, 0)
+
+[node name="folk_7" type="Marker3D" parent="Places"]
+position = Vector3(2.30, 0, 17.60)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="folk_8" type="Marker3D" parent="Places"]
+position = Vector3(-5.40, 0, 6.40)
+rotation_degrees = Vector3(0, 140, 0)
+
+[node name="folk_9" type="Marker3D" parent="Places"]
+position = Vector3(6.00, 0, 8.40)
+rotation_degrees = Vector3(0, -130, 0)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="notice" type="Marker3D" parent="Interactions"]
+position = Vector3(3.60, 0, 4.50)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Work"
+metadata/prompt = "lire les demandes clouées"
+metadata/model = "Buildings/Notice"
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="HeroStart" type="Marker3D" parent="."]
+position = Vector3(0, 0, 18.5)

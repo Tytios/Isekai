@@ -20,6 +20,7 @@ public partial class WorldController
     /// <summary>« Le héros vient de tomber ici » : le menu de retour attend un choix.</summary>
     private void ChooseReturn(HexCoord fallenAt)
     {
+        FindRefuge();
         (string Name, string Party)? healer = _parties
             .Where(p => p.RemotePeer is null && !p.Busy && p.Cell.DistanceTo(fallenAt) <= DeathReturn.HealerReach)
             .OrderBy(p => p.Cell.DistanceTo(fallenAt))

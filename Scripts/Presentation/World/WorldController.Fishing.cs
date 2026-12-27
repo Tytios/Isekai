@@ -4,17 +4,19 @@ using Godot;
 using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.UI;
+using Isekai.Simulation.Combat;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Journal;
+using Isekai.Simulation.Progression;
 using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
 
 /// <summary>
-/// La pêche (notes de conception §11) : un bon coin se voit à ses ronds dans l'eau. On coupe une branche, on lance, on
-/// attend que le bouchon plonge, on ferre, on ramène. Tout se passe dans le monde, sans fenêtre ; marcher, c'est renoncer.
+/// La pêche (notes de conception §11.13) : un bon coin se voit à ses ronds dans l'eau. Il faut une canne et un appât ; on
+/// lance, on attend que le bouchon plonge, on ferre, puis on ramène par des gestes au bon moment. Tout se passe dans le monde, sans fenêtre ; marcher, c'est renoncer.
 /// </summary>
-/// <remarks>Ce qui mord et comment il tire : <see cref="Fishing"/> et <see cref="FishingLine"/>.</remarks>
+/// <remarks>Ce qui mord et comment il tire : <see cref="Fishing"/>, <see cref="FishingLine"/> et <see cref="FishingRod"/>.</remarks>
 public partial class WorldController
 {
     /// <summary>D'aussi loin sur la berge, on peut lancer.</summary>
@@ -30,9 +32,15 @@ public partial class WorldController
     private FishingSpot? _fishedSpot;
     private HexCoord _fishedCell;
     private float _bob;
+    private FishingGauge _gauge = null!;
+    private int _shownStroke;
+    private float _jerk;
 
-    /// <summary>Qui tient la touche à la place du joueur (sondes, captures).</summary>
-    private System.Func<FishingLine, (bool Pressed, bool Held)>? _angler;
+    /// <summary>La canne de cette partie.</summary>
+    private FishingRod _rodUsed = new(string.Empty, 1);
+
+    /// <summary>Qui appuie à la place du joueur (option « gestes automatiques », sondes, captures).</summary>
+    private System.Func<FishingLine, bool>? _angler;
 
     /// <summary>Une ligne est à l'eau, ou en train d'y aller.</summary>
     private bool IsFishing => _rig is not null;
@@ -66,6 +74,7 @@ public partial class WorldController
 
             var spot = new FishingSpot { Name = $"fish_{cell.Q}_{cell.R}", Visible = false, Splashed = where => Game.Instance.Audio.PlayAt(Sfx.Plop, where, -6f, 0.9f + (GD.Randf() * 0.2f)) };
             AddChild(spot);
+            spot.IsRare = Fishing.RareOf(cell, FishKinds(), Seed) is not null;
             spot.GlobalPosition = at with { Y = TerrainRelief.WaterLevel };
             _fishSpots[cell] = spot;
             return;
@@ -102,23 +111,64 @@ public partial class WorldController
         return near.Value is null || _riding ? null : new Offer("pêcher ici", () => Cast(near.Key, near.Value), ContourKind.Use, near.Value);
     }
 
+    // ───────────────────────────── La canne et l'appât ─────────────────────────────
+
+    /// <summary>La canne qui pêche le mieux, dans son état du moment.</summary>
+    private FishingRod? BestRod()
+    {
+        foreach (ItemResource item in Catalog.Items.Where(i => i.RodReach > 0f && _inventory.Count(i.Id) == 0))
+        {
+            // Vendue ou donnée : la prochaine sera neuve.
+            _upkeep.Forget(item.Id);
+        }
+
+        return Catalog.Items.Where(i => i.RodReach > 0f && _inventory.Count(i.Id) > 0).Select(i => new FishingRod(i.Id, i.RodReach))
+            .OrderByDescending(ReachOf).FirstOrDefault();
+    }
+
+    private double ReachOf(FishingRod rod) => rod.ReachWhen(_upkeep.ConditionOf(rod.Id, SolidityOf(rod.Id)));
+
+    private ItemResource? Bait() => Catalog.Items.FirstOrDefault(i => i.IsBait && _inventory.Count(i.Id) > 0);
+
+    private void WearRod(int points)
+    {
+        if (_upkeep.Use(_rodUsed.Id, SolidityOf(_rodUsed.Id), points))
+        {
+            _toasts.Show(_itemsById[_rodUsed.Id].Icon, _upkeep.ConditionOf(_rodUsed.Id, SolidityOf(_rodUsed.Id)) == Condition.Spent
+                ? $"{ItemName(_rodUsed.Id)} : au bout du rouleau. Elle ne pardonne plus rien." : $"{ItemName(_rodUsed.Id)} : usée. Un forgeron ou une trousse d'entretien lui ferait du bien.", Inks.Faded);
+        }
+    }
+
     // ───────────────────────────── La partie ─────────────────────────────
 
     private List<FishKind> FishKinds() => Catalog.Fish.Select(f => f.ToKind()).ToList();
 
     private async void Cast(HexCoord cell, FishingSpot spot)
     {
-        if (IsFishing || Fishing.Pick(FishKinds(), Sky.Season, WorldHour, Raining, Seed, _fishLog.Casts) is not { } fish)
+        if (IsFishing || Fishing.Pick(Fishing.KindsAt(cell, FishKinds(), Seed), Sky.Season, WorldHour, Raining, Seed, _fishLog.Casts) is not { } fish)
         {
             return;
         }
 
+        if (BestRod() is not { } best)
+        {
+            _toasts.Show(null, "Il te faut une canne. Deux bûches et une botte de vacoa suffisent à en fabriquer une.", Inks.Faded);
+            return;
+        }
+
+        if (Bait() is not { } bait)
+        {
+            _toasts.Show(null, "Il te faut un appât. Les vers aiment la terre grasse, sous les feuilles mortes.", Inks.Faded);
+            return;
+        }
+
+        _rodUsed = best;
         StopWalking();
         _gathering = true;
         (_fishedCell, _fishedSpot) = (cell, spot);
         spot.Calm = true;
         _heroView.FaceTowards(spot.GlobalPosition);
-        var rig = new FishingRig { Name = "FishingRig", Bearer = _heroView, Water = spot.GlobalPosition, Lift = 1.25f };
+        var rig = new FishingRig { Name = "FishingRig", Bearer = _heroView, Water = spot.GlobalPosition, Lift = 1.25f, Wood = RodTint(best.Id) };
         _rig = rig;
         AddChild(rig);
         rig.FloatShown = false;
@@ -141,7 +191,10 @@ public partial class WorldController
         rig.FloatShown = true;
         Game.Instance.Audio.PlayAt(Sfx.Plop, rig.Water, 0f);
         FishingSpot.Ring(spot, Vector3.Zero, 0.8f, 1.2f);
-        _line = new FishingLine(fish, Seed, _fishLog.Casts);
+        _inventory.TryRemove(bait.Id, 1);
+        WearRod(FishingRod.CastWear);
+        _line = new FishingLine(fish, Seed, _fishLog.Casts, ReachOf(best), Game.Instance.Settings.WideReactionWindows);
+        _shownStroke = 0;
         _fishLog = _fishLog with { Casts = _fishLog.Casts + 1 };
     }
 
@@ -160,17 +213,25 @@ public partial class WorldController
         }
 
         FishingStage before = line.Stage;
-        bool wasPulling = line.Pulling;
-        (bool pressed, bool held) = _angler?.Invoke(line) ?? (Input.IsActionJustPressed(InputActions.Interact), Input.IsActionPressed(InputActions.Interact));
-        line.Tick(delta, pressed, held);
-        ShowLine(rig, line, before, wasPulling, held, delta);
+        bool pressed = _angler?.Invoke(line) ?? (Input.IsActionJustPressed(InputActions.Interact) || Input.IsActionJustPressed(InputActions.React)
+            || (Game.Instance.Settings.AutoReactions && line.Stage == FishingStage.Fight && line.Elapsed >= line.Stroke.Lead + (line.Stroke.Window * 0.5)));
+        line.Tick(delta, pressed);
+        ShowLine(rig, line, before, delta);
+        ShowStroke(rig, line);
         if (line.IsOver)
         {
             EndCast(line);
         }
     }
 
-    private void ShowLine(FishingRig rig, FishingLine line, FishingStage before, bool wasPulling, bool reeling, float delta)
+    private static Color RodTint(string id) => id switch
+    {
+        "rod_tamarin" => new Color(0.46f, 0.21f, 0.08f),
+        "rod_master" => new Color(0.17f, 0.15f, 0.27f),
+        _ => new Color(0.52f, 0.42f, 0.20f),
+    };
+
+    private void ShowLine(FishingRig rig, FishingLine line, FishingStage before, float delta)
     {
         _bob = Mathf.MoveToward(_bob, 0f, delta * 0.45f);
         if (line.Nibbled)
@@ -192,69 +253,97 @@ public partial class WorldController
             Game.Instance.Audio.PlayAt(Sfx.Splash, rig.Water, -5f);
         }
 
-        if (line.Stage != FishingStage.Fight)
+        if (before != FishingStage.Fight)
         {
             (rig.Lift, rig.Bend, rig.Dip) = (0.5f, line.Stage == FishingStage.Bite ? 0.28f : 0.04f, line.Stage == FishingStage.Bite ? 0.34f : _bob);
             return;
         }
 
-        if (line.Pulling && !wasPulling)
-        {
-            Game.Instance.Audio.PlayAt(Sfx.FishPull, rig.Water, 0f, 0.95f + (GD.Randf() * 0.15f));
-        }
-
-        if (reeling && !line.Pulling && GD.Randf() < delta * 5f)
-        {
-            Game.Instance.Audio.Play(Sfx.Reel, -4f);
-        }
-
-        // Il se rapproche en zigzag : on voit le fil couper l'eau.
+        // Il se rapproche en zigzag : on voit le fil couper l'eau. Un bon geste donne un coup de rein, un raté le laisse filer.
+        _jerk = Mathf.MoveToward(_jerk, 0f, delta * 1.8f);
         Vector3 spot = _fishedSpot!.GlobalPosition, foot = _heroView.GlobalPosition;
         Vector3 away = (spot - foot) with { Y = 0f }, side = away.Normalized().Cross(Vector3.Up);
-        float weave = Mathf.Sin(Time.GetTicksMsec() * 0.0024f) * (line.Pulling ? 0.9f : 0.35f);
-        rig.Water = (foot + (away * Mathf.Lerp(0.42f, 1f, (float)line.Distance)) + (side * weave)) with { Y = TerrainRelief.WaterLevel };
-        (rig.Lift, rig.Bend, rig.Dip) = (reeling ? 0.95f : 0.62f, 0.12f + (0.75f * (float)line.Tension), 0.10f + (line.Pulling ? 0.18f : 0f));
-        if (GD.Randf() < delta * (line.Pulling ? 5f : 1.5f))
+        float strength = (float)line.Fish.Kind.Strength, weave = Mathf.Sin(Time.GetTicksMsec() * 0.0024f) * (0.35f + (0.45f * strength));
+        Vector3 goal = (foot + (away * Mathf.Lerp(1f, 0.42f, (float)line.Progress)) + (side * weave)) with { Y = TerrainRelief.WaterLevel };
+        rig.Water = rig.Water.Lerp(goal, 1f - Mathf.Exp(-5f * delta));
+        (rig.Lift, rig.Bend, rig.Dip) = (0.72f + (0.3f * _jerk), 0.22f + (0.35f * strength) + (0.3f * Mathf.Abs(_jerk)), 0.14f);
+        if (GD.Randf() < delta * (1.5f + (3f * strength)))
         {
-            FishingSpot.Ring(_fishedSpot, _fishedSpot.ToLocal(rig.Water), line.Pulling ? 0.8f : 0.45f, 0.9f);
+            FishingSpot.Ring(_fishedSpot, _fishedSpot.ToLocal(rig.Water), 0.45f + (0.3f * strength), 0.9f);
         }
     }
 
-    /// <summary>Ce que dit l'invite pendant la pêche, et le cercle de tension. Après RefreshOffer, qui efface tout.</summary>
+    /// <summary>L'anneau de chaque geste, et ce qu'il a donné.</summary>
+    private void ShowStroke(FishingRig rig, FishingLine line)
+    {
+        if (line.Verdict != DefenseOutcome.None)
+        {
+            bool missed = line.Verdict == DefenseOutcome.Missed, perfect = line.Verdict == DefenseOutcome.Perfect;
+            _jerk = missed ? -1f : 1f;
+            _gauge.Ring.ShowResult(missed ? line.Offset is null ? "RATÉ" : line.Offset < 0 ? "TROP TÔT" : "TROP TARD" : perfect ? "PARFAIT !" : "BIEN !", missed ? Inks.Ember : Inks.Gold, missed ? 0 : perfect ? 2 : 1);
+            Game.Instance.Audio.PlayAt(missed ? Sfx.FishPull : Sfx.Reel, rig.Water, missed ? 1f : -2f, perfect ? 1.2f : 1f);
+            if (missed)
+            {
+                WearRod(FishingRod.MissWear);
+            }
+        }
+
+        if (line.Stage != FishingStage.Fight)
+        {
+            return;
+        }
+
+        (_gauge.Length, _gauge.Progress, _gauge.StrandsLeft, _gauge.Strands) = (line.Length, (float)line.Progress, FishingLine.MaxMisses - line.Misses, FishingLine.MaxMisses);
+        if (line.Elapsed >= 0 && _shownStroke != line.Stroke.Number)
+        {
+            _shownStroke = line.Stroke.Number;
+            // La consigne une fois suffit.
+            _gauge.Ring.Begin(line.Stroke.Number == 1 ? "RAMÈNE" : string.Empty, line.Stroke.Lead, line.Stroke.Window, line.Stroke.Perfect, key: InputActions.KeyOf(InputActions.Interact));
+        }
+
+        if (_shownStroke == line.Stroke.Number)
+        {
+            _gauge.Ring.Elapsed = line.Elapsed;
+        }
+    }
+
+    /// <summary>Ce que dit l'invite pendant la pêche, et la place de l'anneau. Après RefreshOffer, qui efface tout.</summary>
     private void ShowFishingPrompt()
     {
+        _gauge.Visible = _rig is not null && _line is { Stage: FishingStage.Fight or FishingStage.Lost } && !MenuOpen;
         if (_rig is not { } rig || _line is not { } line || MenuOpen)
         {
             return;
         }
 
-        string key = InputActions.KeyOf(InputActions.Interact);
-        _worldPrompt.Visible = true;
-        _worldPrompt.Text = line.Stage switch
+        _worldPrompt.Visible = line.Stage is FishingStage.Waiting or FishingStage.Bite;
+        _worldPrompt.Text = line.Stage == FishingStage.Bite ? $"{InputActions.KeyOf(InputActions.Interact)} : FERRER" : "ATTENDS QUE LE BOUCHON PLONGE";
+        if (_gauge.Visible)
         {
-            FishingStage.Waiting => "ATTENDS QUE LE BOUCHON PLONGE",
-            FishingStage.Bite => $"{key} : FERRER",
-            _ => line.Pulling ? "IL TIRE : RELÂCHE" : $"MAINTENIR {key} : RAMENER",
-        };
-        if (line.Stage is FishingStage.Bite or FishingStage.Fight && !Camera.IsPositionBehind(rig.FloatAt))
-        {
-            float tension = line.Stage == FishingStage.Bite ? 0f : (float)line.Tension;
-            _holdRing.Place(Camera.UnprojectPosition(rig.FloatAt + (Vector3.Up * 0.9f)), tension, tension < 0.55f ? Inks.Awakening.Lerp(Inks.Gold, tension / 0.55f) : Inks.Gold.Lerp(Inks.Ember, (tension - 0.55f) / 0.35f));
+            Rect2 screen = GetViewport().GetVisibleRect().GrowIndividual(-170f, -180f, -170f, -260f);
+            Vector3 at = rig.FloatAt + (Vector3.Up * 1.3f);
+            // À côté du bouchon : on doit voir le poisson se débattre.
+            _gauge.Position = Camera.IsPositionBehind(at) ? screen.GetCenter() : (Camera.UnprojectPosition(at) + new Vector2(165f, -70f)).Clamp(screen.Position, screen.End);
         }
     }
 
     private void EndCast(FishingLine line)
     {
+        _gauge.Visible = false;
         FishingSpot spot = _fishedSpot!;
         if (line.Stage == FishingStage.Lost)
         {
+            if (line.End == FishingEnd.Snapped)
+            {
+                WearRod(FishingRod.SnapWear);
+            }
+
             Game.Instance.Audio.PlayAt(line.End == FishingEnd.Snapped ? Sfx.Reel : Sfx.Plop, _rig!.Water, line.End == FishingEnd.Snapped ? 6f : -2f);
             _toasts.Show(null, line.End switch
             {
                 FishingEnd.TooSoon => "Trop tôt. Il goûtait.",
                 FishingEnd.TooLate => "Trop tard. Il a mangé, il dit merci.",
-                FishingEnd.Snapped => "Le fil a cassé. Quand il tire, laisse-lui du fil.",
-                _ => "Il s'est décroché.",
+                _ => "Le fil a cassé. Il garde l'hameçon en souvenir.",
             }, Inks.Faded);
             StopFishing();
             return;
@@ -317,7 +406,8 @@ public partial class WorldController
         }
 
         _rig!.QueueFree();
-        (_rig, _line, _fishedSpot, _fishedCell, _bob) = (null, null, null, default, 0f);
+        (_rig, _line, _fishedSpot, _fishedCell, _bob, _jerk) = (null, null, null, default, 0f, 0f);
+        _gauge.Visible = false;
         if (_heroView.Posture is "Fish_Hold" or "Fish_Reel")
         {
             _heroView.Posture = null;

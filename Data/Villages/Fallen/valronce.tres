@@ -1,0 +1,461 @@
+[gd_resource type="Resource" script_class="VillageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/VillageResource.cs" id="r0"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_entry_open.tscn" id="r1"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_entry_done.tscn" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/VillageWorkResource.cs" id="r3"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_well_open.tscn" id="r4"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_well_done.tscn" id="r5"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_canal_open.tscn" id="r6"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_canal_done.tscn" id="r7"]
+[ext_resource type="Resource" path="res://Data/Monsters/blue_venom_serpent.tres" id="r8"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_geranium_open.tscn" id="r9"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_geranium_done.tscn" id="r10"]
+[ext_resource type="Resource" path="res://Data/Monsters/rift_jackal.tres" id="r11"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_orchard_open.tscn" id="r12"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_orchard_done.tscn" id="r13"]
+[ext_resource type="Resource" path="res://Data/Monsters/giant_weaver.tres" id="r14"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_still_open.tscn" id="r15"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_still_done.tscn" id="r16"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_inn_open.tscn" id="r17"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_inn_done.tscn" id="r18"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_market_open.tscn" id="r19"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_market_done.tscn" id="r20"]
+[ext_resource type="Resource" path="res://Data/Monsters/hobgoblin.tres" id="r21"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_guild_open.tscn" id="r22"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_guild_done.tscn" id="r23"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/honorine.tres" id="r24"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/leandre.tres" id="r25"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/blaise.tres" id="r26"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/come.tres" id="r27"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/apolline.tres" id="r28"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/rosalie.tres" id="r29"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/marceline.tres" id="r30"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/thibaud.tres" id="r31"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/paysan.glb" id="r32"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r33"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r34"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/paysanne.glb" id="r35"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/serveuse_blonde.glb" id="r36"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/ancien.glb" id="r37"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/fileuse.glb" id="r38"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/marchand.glb" id="r39"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/novice.glb" id="r40"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/serveuse_ebene.glb" id="r41"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/tavernier.glb" id="r42"]
+[ext_resource type="Resource" path="res://Data/Items/travel_ration.tres" id="r43"]
+[ext_resource type="Resource" path="res://Data/Items/bandage.tres" id="r44"]
+[ext_resource type="Resource" path="res://Data/Items/flour.tres" id="r45"]
+[ext_resource type="Resource" path="res://Data/Items/salt.tres" id="r46"]
+[ext_resource type="Resource" path="res://Data/Items/cloth.tres" id="r47"]
+[ext_resource type="Resource" path="res://Data/Items/healing_potion.tres" id="r48"]
+[ext_resource type="Resource" path="res://Data/Items/poultice.tres" id="r49"]
+[ext_resource type="Resource" path="res://Data/Items/antidote.tres" id="r50"]
+[ext_resource type="Resource" path="res://Data/Items/camp_kit.tres" id="r51"]
+[ext_resource type="Resource" path="res://Data/Items/leather_boots.tres" id="r52"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_life_0.tscn" id="r53"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_life_1.tscn" id="r54"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_life_2.tscn" id="r55"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_life_3.tscn" id="r56"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_life_4.tscn" id="r57"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce.tscn" id="r58"]
+[ext_resource type="Resource" path="res://Data/Villages/counter_talk.tres" id="r59"]
+
+[sub_resource type="Resource" id="work_valronce_entry"]
+script = ExtResource("r3")
+Id = "valronce_entry"
+Name = "L’arche de Valronce"
+Pitch = "Six bûches et quatre bottes de vacoa pour lier le tout. Les gens passent sur la grand-route sans savoir que nous sommes là. Remarquez, nous non plus, certains matins."
+Before = "L’arche est tombée en travers de l’allée, sous les herbes hautes."
+During = "L’arche est debout. Des fougères ont été replantées de chaque côté, et elles ont l’air d’accord."
+Thanks = "Bienvenue à Valronce. Voilà, je l’ai dit. J’avais peur d’avoir oublié la phrase."
+Author = "Honorine"
+Materials = {
+"wood_log": 6,
+"plant_fiber": 4
+}
+Days = 0
+NeedsDone = 0
+RewardXp = 130
+OpenScene = ExtResource("r1")
+DoneScene = ExtResource("r2")
+
+[sub_resource type="Resource" id="work_valronce_well"]
+script = ExtResource("r3")
+Id = "valronce_well"
+Name = "Le puits de la place"
+Pitch = "Dix pierres plates. Je descends à la rivière quatre fois par jour. J’ai donné un nom à chaque caillou du sentier."
+Before = "La margelle est éboulée, la corde pourrie. Au fond, quelque chose brille : c’est de l’eau, tout au plus."
+During = "Le puits a retrouvé son petit toit. La poulie grince un peu, mais juste."
+Thanks = "Je n’irai plus à la rivière. Je crois que Bertrand va me manquer. C’était un caillou."
+Author = "Léandre"
+Materials = {
+"flat_stone": 10
+}
+Days = 0
+NeedsDone = 0
+RewardXp = 130
+OpenScene = ExtResource("r4")
+DoneScene = ExtResource("r5")
+DailyStamina = 15
+DailyText = "L’eau de Valronce a un petit goût de pierre et de matin."
+DailyDone = "Le seau est encore humide de tout à l’heure. Demain."
+
+[sub_resource type="Resource" id="work_valronce_canal"]
+script = ExtResource("r3")
+Id = "valronce_canal"
+Name = "Le canal"
+Pitch = "Douze pierres, un lingot pour la vanne. Et deux serpents bleus à déloger : ils se croient chez eux, et ils ont de meilleurs arguments que moi. Blaise sait parler à l’eau ; il reviendra pour l’eau."
+Before = "Un fossé de vase et de joncs. La vanne est brisée. Quelque chose de long a laissé des traces en S."
+During = "L’eau court entre les pierres et tourne au coin des champs. On l’entend de partout."
+Thanks = "Elle a pris son temps, elle a fait le tour, et elle est passée exactement où je voulais. Les gens font rarement ça."
+Author = "Léandre"
+Materials = {
+"flat_stone": 12,
+"iron_ingot": 1
+}
+Days = 0
+NeedsDone = 0
+RewardXp = 190
+OpenScene = ExtResource("r6")
+DoneScene = ExtResource("r7")
+Prey = ExtResource("r8")
+Kills = 2
+Gifts = {
+"antidote": 2
+}
+
+[sub_resource type="Resource" id="work_valronce_geranium"]
+script = ExtResource("r3")
+Id = "valronce_geranium"
+Name = "Le champ de géranium"
+Pitch = "Les chacals déterrent les plants pour le plaisir. Trois de moins, et les autres iront s’amuser ailleurs. Il me faut aussi huit bottes de vacoa pour le paillage, et deux mesures de sel contre les limaces."
+Before = "Des rangs de terre retournée, creusés de trous. Il flotte encore une odeur de rose et de poivre."
+During = "Le géranium rosat couvre les rangs. Il suffit de frôler une feuille pour sentir bon jusqu’au soir."
+Thanks = "Ce n’est pas la fleur qui sent, c’est la feuille. Tout le monde se penche au mauvais endroit. C’est ma distraction."
+Author = "Honorine"
+Materials = {
+"plant_fiber": 8,
+"salt": 2
+}
+Days = 0
+NeedsDone = 0
+RewardXp = 200
+OpenScene = ExtResource("r9")
+DoneScene = ExtResource("r10")
+Prey = ExtResource("r11")
+Kills = 3
+Gifts = {
+"poultice": 2
+}
+
+[sub_resource type="Resource" id="work_valronce_orchard"]
+script = ExtResource("r3")
+Id = "valronce_orchard"
+Name = "Le verger de letchis"
+Pitch = "Deux tisseuses ont élu domicile là-haut. Chasse-les, et rapporte de quoi étayer et lier les jeunes arbres : six bûches, six bottes de vacoa. Côme a sauvé des plants dans des pots de chambre."
+Before = "Trois troncs gris, sans une feuille, et des toiles de branche en branche, épaisses comme des draps."
+During = "Les letchis pendent en grappes rouges. L’échelle est toujours du mauvais côté de l’arbre."
+Thanks = "Ils ont pris. Tous. Même celui que j’appelais « le raté ». Tiens, goûte, et crache le noyau loin : ça porte chance, ou ça fait un arbre."
+Author = "Honorine"
+Materials = {
+"plant_fiber": 6,
+"wood_log": 6
+}
+Days = 0
+NeedsDone = 3
+RewardXp = 230
+OpenScene = ExtResource("r12")
+DoneScene = ExtResource("r13")
+Prey = ExtResource("r14")
+Kills = 2
+Gifts = {
+"letchi": 3
+}
+DailyItems = {
+"letchi": 2
+}
+DailyText = "Côme en choisit deux, les soupèse, et t’en donne deux autres, meilleurs."
+DailyDone = "« Laisse-les rougir. Demain. »"
+
+[sub_resource type="Resource" id="work_valronce_still"]
+script = ExtResource("r3")
+Id = "valronce_still"
+Name = "L’alambic"
+Pitch = "Quatre lingots, six pierres pour le foyer. J’ai l’eau, on a le géranium. Il ne manque qu’Apolline, et Apolline ne revient que pour son cuivre."
+Before = "Une grosse cuve verdie, un col de cygne tordu. Un rat en est sorti, l’air parfumé."
+During = "Le cuivre brille et goutte. Toute la place sent la rose, même Blaise."
+Thanks = "Une charrette de feuilles pour une fiole. Les gens trouvent ça cher. Qu’ils portent la charrette."
+Author = "Blaise"
+Materials = {
+"iron_ingot": 4,
+"flat_stone": 6
+}
+Days = 0
+NeedsDone = 3
+RewardXp = 230
+OpenScene = ExtResource("r15")
+DoneScene = ExtResource("r16")
+Gifts = {
+"geranium_oil": 1
+}
+DailyItems = {
+"geranium_oil": 1
+}
+DailyText = "Apolline te tend la fiole du matin. Il ne faut pas la secouer."
+DailyDone = "Goutte à goutte, ça ne se presse pas. Demain."
+
+[sub_resource type="Resource" id="work_valronce_inn"]
+script = ExtResource("r3")
+Id = "valronce_inn"
+Name = "L’auberge du Bon Retour"
+Pitch = "Quatorze bûches, quatre pièces de tissu. Rosalie avait retourné les chaises pour laver le sol. Elle dit qu’il est peut-être sec, maintenant."
+Before = "Le chaume a glissé d’un côté, comme un chapeau. Dedans, douze chaises, toutes retournées sur les tables."
+During = "Les chaises sont redescendues. Le sol est très, très propre."
+Thanks = "Essuie tes pieds. Voilà. Tu peux dormir ici aussi longtemps que tu essuies tes pieds."
+Author = "Honorine"
+Materials = {
+"wood_log": 14,
+"cloth": 4
+}
+Days = 0
+NeedsDone = 3
+RewardXp = 240
+OpenScene = ExtResource("r17")
+DoneScene = ExtResource("r18")
+Gifts = {
+"hearty_stew": 2
+}
+
+[sub_resource type="Resource" id="work_valronce_market"]
+script = ExtResource("r3")
+Id = "valronce_market"
+Name = "La halle"
+Pitch = "Trois hobgobelins à convaincre de fermer boutique. Ensuite quatorze bûches et quatre pièces de tissu pour les bâches. J’ai cent fioles et personne à qui les vendre."
+Before = "Les poteaux tiennent, le toit moins. Des hobgobelins y ont tenu une sorte de marché. Les prix sont encore gravés."
+During = "On vend, on discute, on goûte sans acheter. C’est une vraie halle."
+Thanks = "Marceline, tout ce qui se vend, tout ce qui s’achète. Les prix gravés des hobgobelins étaient plutôt raisonnables, d’ailleurs."
+Author = "Apolline"
+Materials = {
+"wood_log": 14,
+"cloth": 4
+}
+Days = 0
+NeedsDone = 6
+RewardXp = 300
+OpenScene = ExtResource("r19")
+DoneScene = ExtResource("r20")
+Prey = ExtResource("r21")
+Kills = 3
+Gifts = {
+"healing_potion": 3
+}
+
+[sub_resource type="Resource" id="work_valronce_guild"]
+script = ExtResource("r3")
+Id = "valronce_guild"
+Name = "La maison de la guilde"
+Pitch = "Dix-huit bûches, six lingots, six pièces de tissu. Après cela, je n’ai plus de papier à clouer. Je ne sais pas ce que je ferai de mes clous."
+Before = "La tour penche, la porte est barrée de planches. Sur le seuil, quelqu’un a laissé une paire de bottes bien rangées."
+During = "Le hall est ouvert. On a gardé les bottes à l’entrée, au cas où."
+Thanks = "Thibaud, greffe de la guilde. J’ai trouvé des bottes sur le seuil. Elles me vont. Je prends ça pour une lettre d’embauche."
+Author = "Honorine"
+Materials = {
+"wood_log": 18,
+"iron_ingot": 6,
+"cloth": 6
+}
+Days = 0
+NeedsDone = 8
+RewardXp = 420
+OpenScene = ExtResource("r22")
+DoneScene = ExtResource("r23")
+Gifts = {
+"strong_potion": 2,
+"vigor_elixir": 1
+}
+OpensGuild = true
+
+[sub_resource type="Resource" id="folk0"]
+script = ExtResource("r34")
+Model = ExtResource("r32")
+Scale = 0.69
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk1"]
+script = ExtResource("r34")
+Model = ExtResource("r35")
+Scale = 0.705
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Calm"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk2"]
+script = ExtResource("r34")
+Model = ExtResource("r36")
+Scale = 0.72
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk3"]
+script = ExtResource("r34")
+Model = ExtResource("r37")
+Scale = 0.69
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Calm"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk4"]
+script = ExtResource("r34")
+Model = ExtResource("r38")
+Scale = 0.705
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk5"]
+script = ExtResource("r34")
+Model = ExtResource("r39")
+Scale = 0.72
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Calm"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk6"]
+script = ExtResource("r34")
+Model = ExtResource("r40")
+Scale = 0.69
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk7"]
+script = ExtResource("r34")
+Model = ExtResource("r41")
+Scale = 0.705
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Calm"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[sub_resource type="Resource" id="folk8"]
+script = ExtResource("r34")
+Model = ExtResource("r42")
+Scale = 0.72
+AnimationSources = [ExtResource("r33")]
+IdleAnimation = "Idle_Hips"
+IdleVariants = PackedStringArray("Idle_Crossed", "Idle_Calm")
+WalkAnimation = "Gait_Walk"
+WalkPace = 1.29
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.2
+
+[resource]
+script = ExtResource("r0")
+Look = "village"
+Id = "valronce"
+Scene = ExtResource("r58")
+Layout = 4
+Name = "Valronce"
+Cell = Vector2i(8, -34)
+SafeRadius = 2
+InnPrice = 16
+IsFallen = true
+RoadFrom = ""
+Hearsay = "« {lieu}, tout droit par le vieux chemin des vergers. Valronce. On y cueillait des letchis gros comme le poing. Aujourd’hui on y cueille des toiles d’araignée. Si tu y vas, prends de quoi te défendre. »"
+Stock = [ExtResource("r43"), ExtResource("r44"), ExtResource("r45"), ExtResource("r46"), ExtResource("r47"), ExtResource("r48"), ExtResource("r49"), ExtResource("r50"), ExtResource("r51"), ExtResource("r52")]
+WeaponStock = []
+Counter = ExtResource("r59")
+Villagers = [ExtResource("r24"), ExtResource("r25"), ExtResource("r26"), ExtResource("r27"), ExtResource("r28"), ExtResource("r29"), ExtResource("r30"), ExtResource("r31")]
+WorksHello = "Des papiers attachés avec du fil de lin. L’écriture est soignée ; le papier, c’est le dos d’anciennes étiquettes."
+Works = [SubResource("work_valronce_entry"), SubResource("work_valronce_well"), SubResource("work_valronce_canal"), SubResource("work_valronce_geranium"), SubResource("work_valronce_orchard"), SubResource("work_valronce_still"), SubResource("work_valronce_inn"), SubResource("work_valronce_market"), SubResource("work_valronce_guild")]
+LifeScenes = [ExtResource("r53"), ExtResource("r54"), ExtResource("r55"), ExtResource("r56"), ExtResource("r57")]
+Folk = [SubResource("folk0"), SubResource("folk1"), SubResource("folk2"), SubResource("folk3"), SubResource("folk4"), SubResource("folk5"), SubResource("folk6"), SubResource("folk7"), SubResource("folk8")]

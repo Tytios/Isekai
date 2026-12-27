@@ -72,6 +72,8 @@ public partial class WorldController
         layer.AddChild(_worldPrompt);
         _holdRing = new HoldRing { Name = "HoldRing" };
         layer.AddChild(_holdRing);
+        _gauge = new FishingGauge { Name = "FishingGauge" };
+        layer.AddChild(_gauge);
         SetUpCompass();
     }
 

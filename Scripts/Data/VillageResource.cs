@@ -113,6 +113,22 @@ public partial class VillageResource : Resource
     [Export]
     public Godot.Collections.Array<VillageWorkResource> Works { get; set; } = new();
 
+    /// <summary>Village mort : chaque chantier est la quête d'un lieu en ruine (voir <c>VillageRevival</c>).</summary>
+    [Export]
+    public bool IsFallen { get; set; }
+
+    /// <summary>Village d'où vient son chemin (vide : du point de départ).</summary>
+    [Export]
+    public string RoadFrom { get; set; } = string.Empty;
+
+    /// <summary>Son décor à chaque étape de sa vie, du silence au bourg.</summary>
+    [Export]
+    public Godot.Collections.Array<PackedScene> LifeScenes { get; set; } = new();
+
+    /// <summary>Les passants à chaque étape : on y compte les gens d'un coup d'œil.</summary>
+    [Export]
+    public Godot.Collections.Array<UnitVisualResource> Folk { get; set; } = new();
+
     /// <summary>L'habitant qui tient les comptes des travaux.</summary>
     [Export]
     public string WorksKeeper { get; set; } = string.Empty;

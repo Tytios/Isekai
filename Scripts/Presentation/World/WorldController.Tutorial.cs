@@ -176,7 +176,7 @@ public partial class WorldController
         }
     }
 
-    /// <summary>Une herbe vitale pousse à coup sûr à côté de la cour, pour la leçon de cueillette.</summary>
+    /// <summary>Un pied d'ayapana pousse à coup sûr à côté de la cour, pour la leçon de cueillette.</summary>
     private void PlantLesson()
     {
         if (_tutorial.IsDone || _gatherSpots.ContainsKey(HexCoord.Zero) || Catalog.Gathering.FirstOrDefault(n => n.ItemId == "vital_herb") is not { } herb)
@@ -228,7 +228,7 @@ public partial class WorldController
             TutorialStep.Report => $"Retourne voir {InstructorName}",
             TutorialStep.TryWeapon => $"Essaie une arme du râtelier, devant la halle ({InputActions.KeyOf(InputActions.Interact)})",
             TutorialStep.Craft => $"Ouvre tes métiers ({InputActions.KeyOf(InputActions.Trades)}) et fabrique un cataplasme",
-            TutorialStep.Gather => "Cueille l'herbe vitale, à droite de la cour",
+            TutorialStep.Gather => "Cueille l'ayapana, à droite de la cour",
             TutorialStep.Dress => $"Ouvre ton sac ({InputActions.KeyOf(InputActions.Bag)}) : porte la ceinture, puis accroches-y le bandage ou le cataplasme",
             TutorialStep.Graduate => $"{InstructorName} a quelque chose pour toi",
             _ when InGuild && _guild.ActiveQuests.Any(q => _guild.IsUnsigned(q.Id)) => $"Fais valider ton papier au comptoir, à droite du tableau ({InputActions.KeyOf(InputActions.Interact)})",
@@ -307,10 +307,10 @@ public partial class WorldController
                 break;
             case TutorialStep.Craft:
                 StockCraftLesson();
-                text = $"« Deux brins d'herbe vitale, un peu de fibre : de quoi faire un cataplasme. Ouvre tes métiers avec {InputActions.KeyOf(InputActions.Trades)}. Celui-ci se prépare n'importe où ; pour d'autres, il faudra un feu ou un atelier. »";
+                text = $"« Deux brins d'ayapana, une feuille de vacoa : de quoi faire un cataplasme. Ouvre tes métiers avec {InputActions.KeyOf(InputActions.Trades)}. Celui-ci se prépare n'importe où ; pour d'autres, il faudra un feu ou un atelier. »";
                 break;
             case TutorialStep.Gather:
-                text = "« Un aventurier qui sait se soigner vit plus longtemps. L'herbe vitale, à droite de la cour. C'est la seule plante que tu sauras reconnaître au début ; les autres viendront avec la pratique. »";
+                text = "« Un aventurier qui sait se soigner vit plus longtemps. L'ayapana, à droite de la cour : tiges rouges, feuilles étroites, ça calme à peu près tout. Les autres plantes viendront avec la pratique. »";
                 break;
             case TutorialStep.Dress:
                 text = "« Ouvre ton sac et habille-toi. Accroche le bandage à ta ceinture : en combat, il devient une carte, à part de ta main. Une seule sacoche pour l'instant… une meilleure ceinture en offrira plus. »";
