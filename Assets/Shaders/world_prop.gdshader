@@ -9,6 +9,7 @@ uniform vec3 tint : source_color = vec3(1.0);
 uniform vec3 glow : source_color = vec3(0.0);
 uniform float glow_energy = 0.0;
 uniform float surface_roughness = 1.0;
+uniform float surface_metallic = 0.0;
 // Balancement au vent, en mètres par mètre de hauteur.
 uniform float sway = 0.0;
 // Les herbes prennent l'éclairage du sol (normale vers le haut), sinon elles scintillent.
@@ -61,6 +62,7 @@ void fragment() {
 	ALBEDO = albedo;
 	EMISSION = emission;
 	ROUGHNESS = surface_roughness;
+	METALLIC = surface_metallic;
 	SPECULAR = 0.25;
 	if (!FRONT_FACING && !ground_lit) {
 		NORMAL = -NORMAL;

@@ -1392,6 +1392,17 @@ public partial class WorldController : Node3D
             Callable.From(() => Clash(foe, first: !attacked, pack)).CallDeferred();
         }
 
+        // « --gaze=-15,40 » : inclinaison et orientation du regard en degrés, pour photographier le ciel.
+        if (args.FirstOrDefault(a => a.StartsWith("--gaze=", System.StringComparison.Ordinal)) is { } gaze)
+        {
+            string[] angles = gaze["--gaze=".Length..].Split(',');
+            CameraRig.Gaze(angles[0].ToFloat());
+            if (angles.Length > 1)
+            {
+                CameraRig.RestoreYaw(Mathf.DegToRad(angles[1].ToFloat()));
+            }
+        }
+
         // « --probe » : le jeu se contrôle lui-même puis se ferme (WorldController.Probes.cs).
         if (args.Any(a => a.StartsWith("--probe", System.StringComparison.Ordinal)))
         {

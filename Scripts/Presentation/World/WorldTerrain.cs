@@ -478,6 +478,7 @@ public sealed class WorldTerrain
         {
             material.SetShaderParameter("tint", plain.AlbedoColor);
             material.SetShaderParameter("surface_roughness", plain.Roughness);
+            material.SetShaderParameter("surface_metallic", plain.Metallic);
             material.SetShaderParameter("glow", plain.EmissionEnabled ? plain.Emission : Colors.Black);
             material.SetShaderParameter("glow_energy", plain.EmissionEnabled ? plain.EmissionEnergyMultiplier : 0f);
         }

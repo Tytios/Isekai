@@ -18,7 +18,10 @@ public partial class Atmosphere : Node3D
     private readonly Dictionary<BaseMaterial3D, float> _windows = new();
     private AtmosphereResource _data = null!;
     private Environment _environment = null!;
-    private ProceduralSkyMaterial _sky = null!;
+    private ShaderMaterial _sky = null!;
+    private Color _skyTop, _skyHorizon;
+    private float _cover;
+    private double _drift;
     private DirectionalLight3D _sun = null!;
     private ShaderMaterial _grade = null!;
     private GpuParticles3D _fireflies = null!;
@@ -97,8 +100,9 @@ public partial class Atmosphere : Node3D
         _environment.AmbientLightEnergy *= 1f + (_flash * 0.8f);
         float light = Mood.SkyHorizon.Luminance;
         var cloud = new Color(light * 0.92f, light * 0.97f, light * 1.05f);
-        _sky.SkyTopColor = _sky.SkyTopColor.Lerp(cloud * 0.8f, gray * amount);
-        _sky.SkyHorizonColor = _sky.SkyHorizonColor.Lerp(cloud, gray * amount);
+        _skyTop = _skyTop.Lerp(cloud * 0.8f, gray * amount);
+        _skyHorizon = _skyHorizon.Lerp(cloud, gray * amount);
+        _cover = Mathf.Lerp(FairCover, 1f, gray * amount);
         // De jour, la lumière vient de partout : pas d'ombres franches, mais jamais la nuit en plein midi.
         float day = 1f - Mood.Lamps;
         _environment.AmbientLightEnergy *= 1f + (0.75f * gray * amount * day);
@@ -135,17 +139,17 @@ public partial class Atmosphere : Node3D
         _environment.AmbientLightEnergy = Mathf.Lerp(Mood.AmbientEnergy, Mathf.Max(Mood.AmbientEnergy, _data.CombatAmbientFloor), _combat);
         _environment.TonemapExposure = Mood.Exposure * Mathf.Lerp(1f, 1.3f, _combat * Mood.Lamps);
         _environment.FogLightColor = Mood.MistColor;
+        // La lune ne blanchit pas la brume comme le soleil : les arbres du fond devenaient gris clair en pleine nuit.
+        _environment.FogSunScatter = Mathf.Lerp(0.12f, 0.02f, Mood.Lamps);
         _environment.FogDensity = Mood.MistDensity * Mathf.Lerp(1f, 0.35f, _combat);
         _environment.VolumetricFogAlbedo = Mood.MistColor.Lerp(Colors.White, 0.25f);
         _environment.VolumetricFogDensity = Mood.MistDensity * Mathf.Lerp(0.75f, 0.3f, _combat);
-        _sky.SkyTopColor = Mood.SkyTop;
-        _sky.SkyHorizonColor = Mood.SkyHorizon;
-        _sky.GroundHorizonColor = Mood.SkyHorizon;
+        _skyTop = Mood.SkyTop;
+        _skyHorizon = Mood.SkyHorizon;
         // Le sol renvoie un peu de ce qu'il reçoit, en plus chaud : c'est ce qui sépare le dessous des choses de leur dessus.
         Color ground = new Color(0.62f, 0.47f, 0.33f) * Mathf.Lerp(1.15f, 0.42f, Mood.Lamps);
-        _sky.GroundBottomColor = ground.Lerp(Mood.SkyHorizon, 0.25f);
-        _sky.SkyCoverModulate = new Color(1f, 1f, 1f, Mathf.Clamp((Mood.Lamps - 0.55f) * 2f, 0f, 1f) * (1f - _weather.Strength));
         Overcast();
+        PaintSky(ground.Lerp(Mood.SkyHorizon, 0.25f), isSun, delta);
         Grade(delta);
 
         foreach (LampView lamp in _lamps)
@@ -170,34 +174,26 @@ public partial class Atmosphere : Node3D
         }
     }
 
-    /// <summary>Un ciel étoilé, semé une fois pour toutes : beaucoup de petites, quelques grosses, et une bande plus dense.</summary>
-    private static ImageTexture Stars()
+    /// <summary>Beau temps : quelques nuages, jamais un ciel vide.</summary>
+    private const float FairCover = 0.35f;
+
+    /// <summary>Donne au ciel ses couleurs du moment. Les nuages prennent la lumière de l'astre, et l'ombre du haut du ciel.</summary>
+    private void PaintSky(Color ground, bool isSun, float delta)
     {
-        const int width = 2048, height = 1024;
-        var image = Image.CreateEmpty(width, height, false, Image.Format.Rgba8);
-        image.Fill(new Color(0f, 0f, 0f, 0f));
-        var random = new RandomNumberGenerator { Seed = 7 };
-        for (int i = 0; i < 2600; i++)
-        {
-            float u = random.Randf(), v = random.Randf() * 0.5f;
-            if (i % 2 == 0)
-            {
-                v = Mathf.Clamp(0.24f + (0.14f * Mathf.Sin(u * Mathf.Tau)) + random.Randfn(0f, 0.03f), 0f, 0.49f);
-            }
-
-            float light = Mathf.Pow(random.Randf(), 5f);
-            Color color = new Color(0.72f, 0.82f, 1f).Lerp(new Color(1f, 0.86f, 0.7f), random.Randf()) * (0.35f + (0.65f * light));
-            int x = (int)(u * (width - 2)), y = (int)(v * height);
-            image.SetPixel(x, y, color with { A = 1f });
-            if (light > 0.35f)
-            {
-                image.SetPixel(x + 1, y, color with { A = 0.7f });
-                image.SetPixel(x, y + 1, color with { A = 0.7f });
-                image.SetPixel(x + 1, y + 1, color with { A = 0.5f });
-            }
-        }
-
-        return ImageTexture.CreateFromImage(image);
+        // Un tour du ciel en une cinquantaine de minutes ; plus vite quand le temps se gâte.
+        _drift = Mathf.PosMod(_drift + (delta * 0.00033 * (1.0 + (2.0 * (_cover - FairCover)))), 1.0);
+        float day = 1f - Mood.Lamps;
+        Color white = Mood.LightColor.Lerp(Colors.White, 0.35f);
+        Color bright = _skyHorizon.Lerp(white, Mathf.Lerp(0.05f, 0.75f, day) * (1f - (1.35f * (_cover - FairCover))));
+        _sky.SetShaderParameter("top_color", _skyTop);
+        _sky.SetShaderParameter("horizon_color", _skyHorizon);
+        _sky.SetShaderParameter("ground_color", ground);
+        _sky.SetShaderParameter("cloud_light", bright);
+        _sky.SetShaderParameter("cloud_shade", _skyHorizon.Lerp(_skyTop, 0.45f));
+        _sky.SetShaderParameter("cover", _cover);
+        _sky.SetShaderParameter("star_light", Mathf.Clamp((Mood.Lamps - 0.55f) * 2f, 0f, 1f) * (1f - _weather.Strength));
+        _sky.SetShaderParameter("moon", isSun ? 0f : 1f);
+        _sky.SetShaderParameter("drift", _drift);
     }
 
     /// <summary>Le lieu où l'on est (nom d'ambiance de sa fiche) ; inconnu ou vide : la nature.</summary>
@@ -233,8 +229,8 @@ public partial class Atmosphere : Node3D
 
     private void SetUpEnvironment()
     {
-        _sky = (ProceduralSkyMaterial)_environment.Sky.SkyMaterial;
-        _sky.SunAngleMax = 6f;
+        _sky = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/world_sky.gdshader") };
+        _environment.Sky.SkyMaterial = _sky;
         // Le ciel éclaire d'en haut, le sol par en dessous ; une part de couleur unie garde les ombres lisibles.
         _environment.AmbientLightSource = Environment.AmbientSource.Sky;
         _environment.AmbientLightSkyContribution = 0.6f;
@@ -253,12 +249,10 @@ public partial class Atmosphere : Node3D
         _environment.GlowHdrThreshold = 1.0f;
         _environment.GlowBlendMode = Environment.GlowBlendModeEnum.Screen;
         _environment.FogEnabled = true;
-        _environment.FogSunScatter = 0.12f;
         // La brume couvre la terre, pas le ciel ; au loin, elle prend sa couleur.
         _environment.FogSkyAffect = 0.25f;
         _environment.FogAerialPerspective = 0.45f;
         _environment.VolumetricFogSkyAffect = 0.2f;
-        _sky.SkyCover = Stars();
         _environment.VolumetricFogLength = 70f;
         _environment.VolumetricFogAnisotropy = 0.45f;
         _environment.VolumetricFogAmbientInject = 0.25f;
@@ -314,6 +308,7 @@ public partial class Atmosphere : Node3D
         GraphicsQuality quality = Game.Instance.Settings.Quality;
         GraphicsProfile.Apply(_environment, quality, bounce: true, mist: true, open: true);
         // Des ombres moins loin restent nettes de près, même dans une image d'ombres plus petite.
+        _sky.SetShaderParameter("cloud_layers", quality == GraphicsQuality.Light ? 1 : 2);
         _sun.DirectionalShadowMaxDistance = quality == GraphicsQuality.Light ? 45f : 70f;
     }
 

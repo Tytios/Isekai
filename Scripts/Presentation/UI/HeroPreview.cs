@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.World;
 
@@ -39,6 +40,9 @@ public partial class HeroPreview : SubViewportContainer
             AmbientLightEnergy = 0.9f,
             TonemapMode = Environment.ToneMapper.Agx,
         };
+        // Un ciel qu'on ne voit pas, mais que les lames et les armures reflètent : sans lui, le métal serait éteint.
+        GraphicsProfile.Hemisphere(environment, new Color(0.62f, 0.78f, 1f), new Color(0.30f, 0.22f, 0.16f), 0.3f);
+        environment.ReflectedLightSource = Environment.ReflectionSource.Sky;
         viewport.AddChild(new WorldEnvironment { Environment = environment });
         // Lumière chaude de face, contre-jour bleu : la silhouette se détache de la nuit.
         viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-35f, 35f, 0f), LightEnergy = 2.2f, LightColor = new Color(1f, 0.9f, 0.78f) });

@@ -96,6 +96,7 @@ Ou à la main :
 | `--pause` | Développement : ouvre le menu de pause dès l'arrivée en exploration (`--pause=options` : options ; `--pause=friends` : inviter un ami ; `--pause=ask` : invitation reçue en pleine partie) |
 | `--parade=goblin_raider,yeti --perform` | Développement : ces monstres marchent, courent, jouent tous leurs gestes, encaissent et tombent, devant la caméra |
 | `--react=perfect` | Développement : réagit seul en combat (`perfect`, `parry`, `dodge`, `slip` pour une esquive ratée, ou `miss`), même avec `--autoplay`, pour vérifier la parade et les QTE d'enchaînement |
+| `--gaze=-15,40` | Développement : inclinaison (négatif : vers le ciel) et orientation du regard, en degrés |
 | `--hour=22` | Développement : fige l'heure du monde (nuit, aube…) |
 | `--hamlet` | Développement : démarre dans le hameau (`--hamlet=x,z,lacet` : à cet endroit) |
 | `--stalk=mist_stag,12,back` | Développement : pose ce monstre à 12 m devant le héros, de dos (`back`) ou de face (`front`) |
@@ -188,6 +189,7 @@ Isekai/
 │                            (Models/Generated/ : tous les modèles 3D, originaux, voir CREDITS.md)
 ├─ Libraries/               Bibliothèques tierces précompilées (Steamworks.NET)
 ├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier ;
+│                            matieres.py (métal, cuir, verre… : une table pour tous les modèles, à relancer après en avoir régénéré) ;
 │                            generer-modeles.bat (personnages, créatures, armes, décor low poly) et
 │                            preparer-modele.bat (allège un modèle de la plateforme IA), scripts dans blender/
 │                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; combats.py : gestes de combat ; quatre_pattes.py : quadrupèdes ; studio_miniatures.py : images des armes, cartes d'armes et portraits des bêtes de région, photographiés sur les modèles du jeu ; illustrer_creature.py : portrait et carte d'une créature ; portrait_personnage.py : portrait d'un personnage ;

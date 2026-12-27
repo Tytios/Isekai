@@ -30,6 +30,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Ciel et matières** : nuages à facettes, lune et étoiles, regard qui se lève vers le ciel ; métal, cuir et verre prennent mieux la lumière | 27/12 |
 | ✅ | **Miniatures 3D** : 31 armes, 43 cartes d’armes et 11 bêtes photographiées sur les modèles du jeu ; une épée de bois, une usée et une d’acier enfin différentes en main | 27/12 |
 | ✅ | **Villages relevés reliés au monde** : carriole, colporteurs, produits et fêtes ; habitants qui se souviennent, six suites de services | 27/12 |
 | ✅ | **Six bêtes de région et trois grandes bêtes rares** : à suivre par leurs traces, une pièce unique chacune | 27/12 |

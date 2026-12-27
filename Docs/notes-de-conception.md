@@ -147,6 +147,11 @@ Embellir sans ajouter un polygone ni refaire une texture : dans un style à face
 - **Une ambiance qui a un haut et un bas** : le ciel éclaire d'en haut, le sol renvoie un ton chaud. Même à l'ombre, chaque facette a le sien.
 - **Le ciel se voit** : la brume couvre la terre, plus le ciel. Cimes en silhouette, couchers de soleil, étoiles. Le plein jour est
   franchement lumineux ; la nuit et les donjons n'en paraissent que plus sombres.
+- **Un ciel à facettes (27/12/2026)** : nuages en grands plans comme le décor, soleil et lune à dix pans, étoiles et bande plus dense.
+  Il suit l'heure et la météo ; écrit pour le jeu (`world_sky.gdshader`), aucun ciel tout fait. Coût : 0,5 ms au pire en 1080p.
+  En baissant la caméra jusqu'au sol, on lève les yeux vers lui.
+- **Des matières qui se distinguent** : une seule table pour tout le jeu (`Tools/matieres.py`), par nom de matière : métal, cuir, bois ciré,
+  ardoise, verre, cheveux. À relancer après avoir régénéré des modèles.
 - **Contre-jour** : une lumière qui suit la caméra et n'éclaire que les personnages et les monstres, par-derrière. Discret de jour.
 - **Donjons** : air léger, halos autour des feux, haut des murs qui se perd dans le noir. Les cases restent lisibles en combat.
 - **L'eau reflète** ce qu'on voit à l'écran, et le ciel ailleurs.

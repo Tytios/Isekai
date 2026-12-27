@@ -79,10 +79,14 @@ public partial class TacticalCamera : Node3D
 
     /// <summary>Inclinaison en vue libre, en degrés (petit : on voit l'horizon).</summary>
     private const float MinLookPitch = 6f;
+
+    /// <summary>Plus bas que l'horizon, la caméra ne descend plus : elle lève les yeux vers le ciel.</summary>
+    private const float SkyPitch = -22f;
     private const float MaxLookPitch = 72f;
     private float _lookPitch = 19f;
     private float _pitch = 19f;
     private float _lift;
+    private float _rise;
 
     /// <summary>Angle ajouté à la plongée, en degrés (combat : on doit voir toutes les cases).</summary>
     public float Tilt { get; set; }
@@ -187,6 +191,9 @@ public partial class TacticalCamera : Node3D
 
     private (Vector3 Position, float Distance, float Tilt, float Lift)? _closeUp;
 
+    /// <summary>Incline le regard d'emblée, en degrés (négatif : vers le ciel).</summary>
+    public void Gaze(float pitch) => _lookPitch = Mathf.Clamp(pitch, SkyPitch, MaxLookPitch);
+
     /// <summary>Remet l'orientation (radians) d'avant un cadrage.</summary>
     public void RestoreYaw(float yaw)
     {
@@ -217,7 +224,7 @@ public partial class TacticalCamera : Node3D
             _targetYaw -= motion.Relative.X * 0.006f;
             if (FreeLook)
             {
-                _lookPitch = Mathf.Clamp(_lookPitch + motion.Relative.Y * 0.2f, MinLookPitch, MaxLookPitch);
+                _lookPitch = Mathf.Clamp(_lookPitch + motion.Relative.Y * 0.2f, SkyPitch, MaxLookPitch);
             }
         }
         else if (inputEvent is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Home })
@@ -250,7 +257,7 @@ public partial class TacticalCamera : Node3D
             _targetYaw -= turn.X * 2.6f * dt;
             if (FreeLook)
             {
-                _lookPitch = Mathf.Clamp(_lookPitch + (turn.Y * 60f * dt), MinLookPitch, MaxLookPitch);
+                _lookPitch = Mathf.Clamp(_lookPitch + (turn.Y * 60f * dt), SkyPitch, MaxLookPitch);
             }
         }
 
@@ -289,8 +296,9 @@ public partial class TacticalCamera : Node3D
         _screenLift = Mathf.Lerp(_screenLift, ScreenLift, t);
         // En reculant, on prend aussi un peu de hauteur : de près le visage, de loin la contrée.
         float tactical = Mathf.Lerp(31f, 62f, Mathf.InverseLerp(MinDistance, MaxDistance, _distance)) + _tilt;
-        float look = Mathf.Min(_lookPitch + Mathf.Max(0f, _distance - 18f) * 0.45f, MaxLookPitch);
+        float look = Mathf.Min(Mathf.Max(_lookPitch, MinLookPitch) + Mathf.Max(0f, _distance - 18f) * 0.45f, MaxLookPitch);
         _pitch = Mathf.Lerp(_pitch, FreeLook ? look : tactical, t);
+        _rise = Mathf.Lerp(_rise, FreeLook && _closeUp is null ? Mathf.Max(0f, MinLookPitch - _lookPitch) : 0f, t);
         _lift = Mathf.Lerp(_lift, FreeLook ? 1.7f : 0f, t);
         ApplyZoom(t);
         ApplyShake();
@@ -367,6 +375,6 @@ public partial class TacticalCamera : Node3D
 
         Camera.Position = arm * (1f - (0.13f * _punch * _punch));
         // Si une colline (ou un mur) a déplacé la caméra, elle regarde quand même le héros.
-        Camera.Rotation = new Vector3(-Mathf.Atan2(arm.Y - _lift, new Vector2(arm.X, arm.Z).Length()), Mathf.Atan2(arm.X, arm.Z), 0f);
+        Camera.Rotation = new Vector3(Mathf.DegToRad(_rise) - Mathf.Atan2(arm.Y - _lift, new Vector2(arm.X, arm.Z).Length()), Mathf.Atan2(arm.X, arm.Z), 0f);
     }
 }
