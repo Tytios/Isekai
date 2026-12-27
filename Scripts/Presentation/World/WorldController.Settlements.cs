@@ -83,6 +83,9 @@ public partial class WorldController
         /// <summary>Ses chantiers (vide : il n'en a pas).</summary>
         public VillageWorks Works { get; set; } = new(System.Array.Empty<WorkPlan>());
 
+        /// <summary>Services demandés par ses habitants.</summary>
+        public Favours Favours { get; set; } = new(System.Array.Empty<FavourPlan>());
+
         /// <summary>Ce que le héros a fait à sa dernière fête.</summary>
         public FestivalSave Festival { get; set; } = new();
     }
@@ -137,6 +140,7 @@ public partial class WorldController
         {
             settlement.Market = NewMarket(settlement, null);
             settlement.Works = new VillageWorks(settlement.Data.Works.Select(w => w.ToPlan()));
+            settlement.Favours = new Favours(settlement.Data.Favours.Select(f => f.ToPlan()));
         }
     }
 
@@ -259,6 +263,7 @@ public partial class WorldController
         DiceGames = s.DiceGames,
         Works = s.Works.Capture(),
         Festival = s.Festival,
+        Favours = s.Favours.Capture(),
     });
 
     private void LoadVillages(SaveGame save)
@@ -280,6 +285,7 @@ public partial class WorldController
             settlement.DiceGames = state.DiceGames;
             settlement.Works = new VillageWorks(settlement.Data.Works.Select(w => w.ToPlan()), state.Works);
             settlement.Festival = state.Festival ?? new FestivalSave();
+            settlement.Favours = new Favours(settlement.Data.Favours.Select(f => f.ToPlan()), state.Favours);
             if (state.Known && !first)
             {
                 Discover(settlement);

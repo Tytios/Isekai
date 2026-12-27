@@ -178,6 +178,7 @@ public partial class WorldController : IBagHost, ICraftHost
 
     private void LoadTrades(SaveGame save)
     {
+        _collection = save.Hero.Finds ?? OldFinds();
         _crafts = new Crafts(save.Hero.Professions, save.Hero.Recipes, save.Hero.Helped);
         // Format 1 : la forge était ouverte à tous ; format 2 : les autres ateliers. Qui pratiquait déjà garde ses outils.
         foreach (MasterTrialResource trial in Catalog.Trials.Where(t => save.Version < (t.Profession == Profession.Blacksmith ? 2 : 3)))
@@ -463,6 +464,7 @@ public partial class WorldController : IBagHost, ICraftHost
             return;
         }
 
+        _collection = Simulation.Progression.Collection.Find(_collection, result.ItemId, result.Count);
         ItemResource? item = _itemsById.GetValueOrDefault(result.ItemId);
         _toasts.Show(item?.Icon, $"{item?.Name ?? result.ItemId}  +{result.Count}");
         AnnounceXp(spot.Data.Profession, _crafts.Xp(spot.Data.Profession) - xp);

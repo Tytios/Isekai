@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="r2"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/amber_flow.png" id="r3"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r1")
+Amount = 7
+Shape = 1
+Radius = 1
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r2")
+Kind = 6
+Radius = 1
+
+[resource]
+script = ExtResource("r0")
+Id = "amber_flow"
+Name = "Coulée d’ambre"
+Description = "Jusqu’à 4 cases : {dmg} dégâts à la cible et à ses voisins. L’ambre poisse tout autour, et le feu n’y prend pas."
+Kind = 0
+Targeting = 0
+Cost = 6
+MinRange = 1
+MaxRange = 4
+RequiresLineOfSight = true
+Effects = [SubResource("s0"), SubResource("s1")]
+AnimationName = "Shriek"
+Strike = 11
+Illustration = ExtResource("r3")

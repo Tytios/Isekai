@@ -21,6 +21,9 @@ public sealed record PlannedCard(CardInstance Card, Combatant? Target, int Cost)
 /// <summary>Changement d'arme prévu.</summary>
 public sealed record PlannedSwap(int Cost) : PlannedAction(Cost);
 
+/// <summary>Rocher à renverser, depuis la position précédente de la file.</summary>
+public sealed record PlannedTopple(HexCoord Rock, int Cost) : PlannedAction(Cost);
+
 /// <summary>Tentative de fuite prévue (dernière action possible du tour).</summary>
 public sealed record PlannedFlee() : PlannedAction(0);
 
@@ -98,6 +101,9 @@ public sealed class TurnPlanner
     /// <summary>Ajoute un changement d'arme : les cartes de l'autre arme deviennent jouables dans la suite de la file.</summary>
     public bool TryAddSwap() => Try(new PlannedSwap(_session.SwapCostOf(Ghost)));
 
+    /// <summary>Ajoute un rocher à renverser.</summary>
+    public bool TryAddTopple(HexCoord rock) => Try(new PlannedTopple(rock, _session.Rules.ToppleCost));
+
     /// <summary>Ajoute la fuite (le fantôme doit finir sur une case de sortie).</summary>
     public bool TryAddFlee() => Try(new PlannedFlee());
 
@@ -150,6 +156,7 @@ public sealed class TurnPlanner
         (PlannedCard x, PlannedCard y) => x.Card == y.Card,
         (PlannedFlee, PlannedFlee) => true,
         (PlannedSwap, PlannedSwap) => true,
+        (PlannedTopple x, PlannedTopple y) => x.Rock == y.Rock,
         _ => false,
     };
 
@@ -234,6 +241,7 @@ public sealed class TurnPlanner
         PlannedMove move => new MoveStep(_actor.Id, move.Destination.Q, move.Destination.R),
         PlannedCard card => CombatSession.StepOf(_actor, card.Card, card.Target),
         PlannedSwap => new SwapStep(_actor.Id),
+        PlannedTopple topple => new ToppleStep(_actor.Id, topple.Rock.Q, topple.Rock.R),
         _ => (CombatStep)new FleeStep(_actor.Id),
     }).ToList();
 
@@ -253,6 +261,9 @@ public sealed class TurnPlanner
                     break;
                 case SwapStep:
                     plan.TryAddSwap();
+                    break;
+                case ToppleStep topple:
+                    plan.TryAddTopple(new HexCoord(topple.Q, topple.R));
                     break;
                 case FleeStep:
                     plan.TryAddFlee();
@@ -289,6 +300,7 @@ public sealed class TurnPlanner
         PlannedMove move => session.TryMove(actor, move.Destination),
         PlannedCard card => session.TryPlayCard(actor, card.Card, card.Target is null ? null : session.Combatants[IndexOf(_session, card.Target)]),
         PlannedSwap => session.TrySwapWeapon(actor),
+        PlannedTopple topple => session.TryTopple(actor, topple.Rock),
         PlannedFlee => session.TryFlee(actor),
         _ => false,
     };
@@ -313,6 +325,9 @@ public sealed class TurnPlanner
                     break;
                 case PlannedSwap:
                     TryAddSwap();
+                    break;
+                case PlannedTopple topple:
+                    TryAddTopple(topple.Rock);
                     break;
                 default:
                     TryAddFlee();

@@ -76,6 +76,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "Tu as fait taire deux golems. J’ai récupéré les morceaux. Le muret près du puits, c’est eux. Ils sont plus utiles."
+AfterWork = "hauteclame_quarry"
+
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("r5")
+Text = "J’ai gravé ton nom sous une marche. Personne ne le verra. Tout le monde marchera dessus. C’est comme ça qu’on tient."
+AfterWork = "hauteclame_guild"
+
 [resource]
 script = ExtResource("r0")
 Id = "aldric"
@@ -88,3 +98,4 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
 Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
 NeedsWork = ""
+Memories = [SubResource("m0"), SubResource("m1")]

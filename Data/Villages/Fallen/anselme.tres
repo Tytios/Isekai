@@ -76,6 +76,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "Je dors dans un lit, maintenant. Toujours le même. La première nuit, je me suis relevé trois fois pour vérifier."
+AfterWork = "essarts_inn"
+
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("r5")
+Text = "Les deux lingots de la lame, c’étaient les tiens. Je le dis à tous ceux qui demandent. Et aux autres."
+AfterWork = "essarts_sawmill"
+
 [resource]
 script = ExtResource("r0")
 Id = "anselme"
@@ -88,3 +98,4 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
 Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
 NeedsWork = ""
+Memories = [SubResource("m0"), SubResource("m1")]

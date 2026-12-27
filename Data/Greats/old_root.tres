@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="GreatBeastResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GreatBeastResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/Regions/old_root.tres" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/traces/trace_root.glb" id="r2"]
+[ext_resource type="Resource" path="res://Data/Cards/skill_take_root.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Items/bark_crown.tres" id="r4"]
+
+[resource]
+script = ExtResource("r0")
+Beast = ExtResource("r1")
+Trace = ExtResource("r2")
+Prompt = "regarder l’arbre arraché"
+Title = "Un arbre arraché"
+Signs = PackedStringArray("Le tronc a cédé d’un coup, à hauteur d’épaule. À hauteur d’épaule de quoi, c’est une autre question. Dans les empreintes, des pousses vertes, déjà hautes comme la main. Les sillons s’en vont {lieu}.", "Encore un arbre, plus gros. Celui-là, on s’est gratté dessus : l’écorce est lisse, polie, et il y a une plume de mésange collée dans la sève. C’est tout frais. Ça continue {lieu}.")
+Hearsay = "« {lieu}, il y a des arbres arrachés dont personne ne se vante. Un bûcheron laisse des copeaux. Là, il n’y a que des empreintes, et il pousse des fleurs dedans. »"
+Story = "L’arbre est resté debout. Dans le nid, ça piaille : ils n’ont rien remarqué. Tu remets un peu de terre sur les racines avant de partir."
+BlowName = "La chute du chêne"
+BlowDamage = 16
+BlowGround = 5
+BlowShape = 1
+BlowReach = 0
+AngryShape = 2
+AngryReach = 2
+Rage = 2
+AngryCry = "La forêt gronde."
+CallsRain = false
+MasterCard = ExtResource("r3")
+RarePiece = ExtResource("r4")

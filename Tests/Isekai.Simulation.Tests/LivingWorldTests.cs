@@ -390,6 +390,59 @@ public class LivingWorldTests
         world.Advance(Day(day + 1.75));
         Assert.Null(world.Camp);
     }
+
+    [Fact]
+    public void RaisedVillage_JoinsTheRoundOnlyOnceOpen()
+    {
+        Township New(string id, int q) => NewTown(id, new HexCoord(q, 0), new(), new() { ["salt"] = 6 }, new());
+        Township c = New("c", 40);
+        c.IsOpen = false;
+        var world = new LivingWorld(3, new LivingRules { BanditChance = 0 }, new Veterans(), new[] { New("a", 0), New("b", 20), c }, Goods, new[] { new Peddler("jorun", "Jorun") });
+        for (double day = 0; day < 20; day += 0.25)
+        {
+            world.Advance(Day(day));
+            Assert.DoesNotContain(world.Journeys, j => j.To == 2 || j.From == 2);
+        }
+
+        c.IsOpen = true;
+        var seen = new HashSet<int>();
+        for (double day = 20; day < 50; day += 0.25)
+        {
+            world.Advance(Day(day));
+            seen.UnionWith(world.Journeys.Select(j => j.To));
+        }
+
+        Assert.Equal(new[] { 0, 1, 2 }, seen.Order());
+    }
+
+    [Fact]
+    public void Peddler_OnlyFollowsRealRoads()
+    {
+        Township New(string id, int q) => NewTown(id, new HexCoord(q, 0), new(), new() { ["salt"] = 6 }, new());
+        var world = new LivingWorld(3, new LivingRules { BanditChance = 0 }, new Veterans(), new[] { New("a", 0), New("b", 20), New("c", 40) }, Goods, new[] { new Peddler("jorun", "Jorun") })
+        {
+            // En étoile : b et c ne se touchent pas.
+            AreNeighbours = (x, y) => x == 0 || y == 0,
+        };
+        for (double day = 0; day < 40; day += 0.25)
+        {
+            world.Advance(Day(day));
+            Assert.All(world.Journeys, j => Assert.True(j.From == 0 || j.To == 0));
+        }
+    }
+
+    [Fact]
+    public void TownWithoutBoard_PostsNothing()
+    {
+        Township quiet = NewTown("quiet", new HexCoord(30, 0), new(), new() { ["salt"] = 6 }, new());
+        quiet.HasBoard = false;
+        var world = new LivingWorld(3, new LivingRules { BanditChance = 0 }, new Veterans(), new[] { NewTown("a", new HexCoord(0, 0), new(), new() { ["salt"] = 6 }, new()), quiet }, Goods, Array.Empty<Peddler>());
+        quiet.Market.Flow("salt", -100);
+        Assert.Empty(world.Troubles());
+        Assert.Null(world.TownNear(new HexCoord(30, 1)));
+        quiet.HasBoard = true;
+        Assert.Single(world.Troubles());
+    }
 }
 
 /// <summary>Quêtes nées du monde dans la guilde.</summary>

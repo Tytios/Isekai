@@ -27,6 +27,7 @@ later = lambda amount: ("PrepareStrikeEffectResource", {"Amount": amount})
 push = lambda cells=1: ("PushEffectResource", {"Distance": cells})
 brace = lambda amount: ("BraceEffectResource", {"Amount": amount})
 charge = lambda amount, bonus: ("ChargeEffectResource", {"Amount": amount, "BonusPerCell": bonus})
+current = lambda amount, step=1: ("CurrentEffectResource", {"Amount": amount, "AmountPerLevel": step})
 ground = lambda kind, radius: ("GroundEffectResource", {"Kind": kind, "Radius": radius})
 status = lambda card, count=1: ("AddStatusCardEffectResource", {"StatusCard": card, "Destination": 0, "Count": count})
 heal = lambda amount: ("HealEffectResource", {"Amount": amount})
@@ -80,11 +81,11 @@ VERSIONS = {
         ("Enfilade", "{dmg} dégâts à tous ceux qui se tiennent sur la ligne, jusqu'à 3 cases.", [area(6, LINE, radius=3)], {"MaxRange": 3}),
         ("Percée", "{dmg} dégâts qui traversent la parade, à la cible et à qui se tient sur la même ligne, à 1 ou 2 cases.", [area(7, LINE, radius=2, pierce=True)], {})],
     "lance_brace": [
-        ("Herse", "Le corps bien à l'abri derrière la pointe. Absorbe {block} dégâts.\nJusqu'à ton prochain tour, le premier ennemi qui approche à 2 cases reçoit {dmg} dégâts et s'arrête net.", [brace(8), block(3)], {}),
-        ("Pied ferme", "Tu ne bougeras pas. Lui non plus.\nJusqu'à ton prochain tour, le premier ennemi qui approche à 2 cases reçoit {dmg} dégâts et s'arrête net.", [brace(13)], {"Cost": 4})],
+        ("Herse", "Le corps bien à l'abri derrière la pointe. Absorbe {block} dégâts.\nJusqu'à ton prochain tour, le premier ennemi qui approche à 2 cases reçoit {dmg} dégâts et s'arrête net.", [brace(10), block(3)], {}),
+        ("Pied ferme", "Tu ne bougeras pas. Lui non plus.\nJusqu'à ton prochain tour, le premier ennemi qui approche à 2 cases reçoit {dmg} dégâts et s'arrête net.", [brace(17)], {"Cost": 4})],
     "lance_ring": [
-        ("Moulinet large", "La hampe tenue par le bout.\n{dmg} dégâts à tous les ennemis à 2 cases et moins.", [area(5, AROUND_ME, radius=2)], {}),
-        ("Coup de balai", "{dmg} dégâts à tous les ennemis au contact. Les repousse de {push} cases.", [area(4, AROUND_ME), push(2)], {})],
+        ("Moulinet large", "La hampe tenue par le bout.\n{dmg} dégâts à tous les ennemis à 2 cases et moins.", [area(6, AROUND_ME, radius=2)], {}),
+        ("Coup de balai", "{dmg} dégâts à tous les ennemis au contact. Les repousse de {push} cases.", [area(5, AROUND_ME), push(2)], {})],
     "lance_prepared": [
         ("Fer patient", "Au début de ton prochain tour, porte un coup de {dmg} dégâts si la cible est encore à 3 cases ou moins : difficile d'y échapper.", [later(12)], {"MinRange": 1}),
         ("Coup de rempart", "Au début de ton prochain tour, porte un coup de {dmg} dégâts si la cible est encore à 2 ou 3 cases.", [later(18)], {"Cost": 7})],
@@ -95,11 +96,11 @@ VERSIONS = {
         ("Double décoche", "Deux flèches entre deux doigts.\nDeux fois {dmg} dégâts, portée 1 à 3.", [hit(2, hits=2)], {"Cost": 3}),
         ("Tir du bout des doigts", "À peine vu, déjà parti.\n{dmg} dégâts, portée 1 à 5.", [hit(4)], {"MaxRange": 5})],
     "bow_aimed_shot": [
-        ("Œil de faucon", "Au début de ton prochain tour, la flèche part pour {dmg} dégâts si la cible est encore à portée (2 à 8) : elle n'ira pas loin.", [later(12)], {"MaxRange": 8}),
+        ("Œil de faucon", "Au début de ton prochain tour, la flèche part pour {dmg} dégâts si la cible est encore à portée (2 à 8) : elle n'ira pas loin.", [later(14)], {"MaxRange": 8}),
         ("Flèche lourde", "Au début de ton prochain tour, la flèche part pour {dmg} dégâts si la cible est encore à portée (2 à 5).", [later(17)], {"Cost": 6})],
     "bow_volley": [
-        ("Averse", "Le ciel se couvre de traits.\n{dmg} dégâts à la cible et à tous les ennemis autour d'elle, portée 3 à 6.", [area(6, AROUND_TARGET)], {}),
-        ("Flèches de feu", "Une salve enflammée.\n{dmg} dégâts, portée 3 à 6. L'herbe prend feu sous la cible.", [hit(8, 2), ground(FIRE, 0)], {})],
+        ("Averse", "Le ciel se couvre de traits.\n{dmg} dégâts à la cible et à tous les ennemis autour d'elle, portée 3 à 6.", [area(6, AROUND_TARGET)], {"Cost": 6}),
+        ("Flèches de feu", "Une salve enflammée.\n{dmg} dégâts, portée 3 à 6. L'herbe prend feu sous la cible.", [hit(8, 2), ground(FIRE, 0)], {"Cost": 6})],
     "bow_strike": [
         ("Revers d'arc", "Le bois claque, l'ennemi recule.\n{dmg} dégâts au contact. Repousse de {push} cases.", [hit(4), push(2)], {}),
         ("Croche-pied", "Le bois dans les jambes.\n{dmg} dégâts au contact et impose le statut Entrave.", [hit(3), status("status_hobble")], {"Cost": 3})],
@@ -110,17 +111,17 @@ VERSIONS = {
         ("Piqûre fine", "Juste là où il faut.\n{dmg} dégâts au contact. Plus de chances de coup critique.", [hit(4)], {"CritBonus": 20}),
         ("Piqûre traversante", "La lame glisse derrière la garde.\n{dmg} dégâts au contact, ignore la parade.", [hit(4, pierce=True)], {})],
     "dagger_flurry": [
-        ("Tempête de lames", "Quatre coups d'affilée de {dmg} dégâts : quatre chances de coup critique.", [hit(3, hits=4)], {"Cost": 5}),
-        ("Rafale traversante", "Trois coups d'affilée de {dmg} dégâts, qui ignorent la parade.", [hit(3, pierce=True, hits=3)], {})],
+        ("Tempête de lames", "Quatre coups d'affilée de {dmg} dégâts : quatre chances de coup critique.", [hit(2, hits=4)], {"Cost": 5}),
+        ("Rafale traversante", "Trois coups d'affilée de {dmg} dégâts, qui ignorent la parade.", [hit(2, pierce=True, hits=3)], {})],
     "dagger_backstab": [
         ("Coup de l'ombre", "{dmg} dégâts au contact. Deux chances sur trois et plus de coup critique.", [hit(6)], {"CritBonus": 55}),
         ("Coup qui glace", "Il ne t'a pas entendu venir.\n{dmg} dégâts au contact et impose le statut Peur. Souvent critique.", [hit(5), status("status_fear")], {"CritBonus": 30})],
     "dagger_poison": [
-        ("Venin tenace", "{dmg} dégâts et impose deux fois le statut Venin.", [hit(2), status("status_venom", 2)], {"Cost": 5}),
+        ("Venin tenace", "{dmg} dégâts et impose deux fois le statut Venin.", [hit(2), status("status_venom", 2)], {"Cost": 4}),
         ("Venin engourdissant", "{dmg} dégâts et impose les statuts Venin et Engourdissement.", [hit(3), status("status_venom"), status("status_chill")], {"Cost": 5})],
     "dagger_throw": [
         ("Long lancer", "{dmg} dégâts, de 2 à 5 cases.", [hit(4)], {"MaxRange": 5}),
-        ("Éventail de lames", "Une poignée d'un coup : {dmg} dégâts à la cible et à tous les ennemis autour d'elle, de 2 à 3 cases.", [area(3, AROUND_TARGET)], {"Cost": 4})],
+        ("Éventail de lames", "Une poignée d'un coup : {dmg} dégâts à la cible et à tous les ennemis autour d'elle, de 2 à 3 cases.", [area(3, AROUND_TARGET)], {"Cost": 3})],
     "dagger_dodge": [
         ("Feinte", "Il frappe là où tu étais.\nAbsorbe {block} dégâts.", [block(9)], {"Cost": 2}),
         ("Pas de chat", "Absorbe {block} dégâts et retire {cure} statut de ta main.", [block(4), cure(1)], {})],
@@ -129,7 +130,7 @@ VERSIONS = {
         ("Garde croisée", "Les deux lames en croix.\nAbsorbe {block} dégâts.", [block(12, 2)], {"Cost": 4})],
     "dagger_twin": [
         ("Lames en ciseaux", "Deux coups croisés de {dmg} dégâts, qui ignorent la parade.", [hit(4, pierce=True, hits=2)], {}),
-        ("Danse des lames", "Trois coups enchaînés de {dmg} dégâts.", [hit(4, hits=3)], {"Cost": 5})],
+        ("Danse des lames", "Trois coups enchaînés de {dmg} dégâts.", [hit(3, hits=3)], {"Cost": 5})],
     "staff_strike": [
         ("Coup de pointe", "Le bout ferré dans le ventre.\n{dmg} dégâts au contact. Repousse de {push} cases.", [hit(5), push(2)], {}),
         ("Moulinet", "{dmg} dégâts à la cible et à ceux qui se tiennent à côté d'elle.", [area(4, ARC)], {})],
@@ -160,6 +161,11 @@ VERSIONS = {
         ("Étreinte du givre", "{dmg} dégâts jusqu'à 4 cases et engourdit deux fois : la cible ne va plus nulle part. Gèle le sol et l'eau autour.",
          [hit(3), status("status_chill", 2), ground(ICE, 1)], {"ManaCost": 3}),
         ("Pieu de glace", "{dmg} dégâts jusqu'à 5 cases, ignore la parade. Gèle le sol sous la cible.", [hit(7, 2, True), ground(ICE, 0)], {"MaxRange": 5})],
+    "magic_lightning": [
+        ("Foudre fourchue", "{dmg} dégâts à la cible et à tous les ennemis autour d'elle. Dans l'eau, le courant fait {current} dégâts de plus, alliés compris.",
+         [area(5, AROUND_TARGET), current(4)], {"ManaCost": 3}),
+        ("Orage captif", "{dmg} dégâts jusqu'à 6 cases. Dans l'eau ou sous la pluie, le courant fait {current} dégâts à tous ceux qui touchent la même, alliés compris.",
+         [hit(5), current(8, 2)], {"MaxRange": 6})],
     "magic_mend": [
         ("Grand souffle", "Rend {heal} PV. Une seule fois par combat.", [heal(12)], {"ManaCost": 4}),
         ("Souffle clair", "Rend {heal} PV et retire {cure} statuts de ta main. Une seule fois par combat.", [heal(7), cure(2)], {})],

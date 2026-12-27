@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r0"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/honey_bear.png" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_ours_brume.glb" id="r2"]
+[ext_resource type="Resource" path="res://Data/Cards/honey_claw.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Cards/honey_slap.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Cards/honey_feast.tres" id="r5"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r6"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/ours_miel.glb" id="r7"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r8"]
+[ext_resource type="Resource" path="res://Data/Items/honey_jar.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Items/leather.tres" id="r10"]
+[ext_resource type="Resource" path="res://Data/Items/mana_shard.tres" id="r11"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r6")
+Model = ExtResource("r7")
+IdleAnimation = "Idle"
+DeathVariants = PackedStringArray("Death_B")
+HitRightAnimation = "Idle_HitReact_Right"
+HitLeftAnimation = "Idle_HitReact_Left"
+IdleVariants = PackedStringArray("Idle_2", "Eating")
+SprintAnimation = "Gallop"
+WalkAnimation = "Walk"
+RunAnimation = "Trot"
+HitAnimation = "Idle_HitReact_Left"
+DeathAnimation = "Death"
+Body = 0
+Scale = 0.82
+LabelHeight = 2.5
+Voice = "bear"
+SoundPitch = 0.95
+ImpactColor = Color(1, 0.7, 0.3, 1)
+SprintPace = 6.89
+WalkPace = 1.75
+RunPace = 3.21
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r8")
+Item = ExtResource("r9")
+Chance = 1.0
+Min = 1
+Max = 2
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r8")
+Item = ExtResource("r10")
+Chance = 0.7
+Min = 1
+Max = 2
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r8")
+Item = ExtResource("r11")
+Chance = 0.4
+Min = 1
+Max = 2
+
+[resource]
+script = ExtResource("r0")
+Id = "honey_bear"
+Name = "Ours-ruche"
+PluralName = "Ours-ruches"
+Lore = "Les abeilles ont d’abord construit dessus pendant qu’il dormait. Il s’est réveillé, il a goûté. Ils ont trouvé un arrangement."
+Region = "valronce"
+Portrait = ExtResource("r1")
+Trophy = ExtResource("r2")
+Level = 9
+MaxHp = 58
+DecisionPoints = 11
+IsHeavy = true
+SeeksContact = true
+Instinct = true
+CritChance = 5
+Temperament = 2
+SightRange = 10.0
+SightHalfAngle = 65.0
+HearingRange = 6.0
+SmellRange = 8.0
+ChaseSpeed = 5.6
+Memory = 6.0
+AvoidLevelGap = 99
+WanderRadius = 1
+TerritoryRadius = 2
+CarcassKilos = 210.0
+Deck = [ExtResource("r3"), ExtResource("r4"), ExtResource("r5")]
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]

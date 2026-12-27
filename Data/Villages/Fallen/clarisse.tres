@@ -58,6 +58,11 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "Douze bûches. Je les ai comptées en faisant le feu. Je suis restée à onze, et j’ai gardé la dernière."
+AfterWork = "essarts_inn"
+
 [resource]
 script = ExtResource("r0")
 Id = "clarisse"
@@ -70,3 +75,4 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0"), SubResource("s1")]
 Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
 NeedsWork = "essarts_inn"
+Memories = [SubResource("m0")]

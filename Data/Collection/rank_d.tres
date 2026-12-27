@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CollectionPageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CollectionPageResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "rank_d"
+Title = "RANG D"
+Kind = 0
+Entries = PackedStringArray()
+Region = ""
+Rank = 1
+Copper = 120
+Gifts = Dictionary[String, int]({"strong_potion": 2})
+Words = "Je les dessine, et je ne dis rien à ton père. Tiens. C’est pour la prochaine page, et pour les bandages."

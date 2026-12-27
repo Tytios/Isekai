@@ -562,7 +562,8 @@ SPECIES = {
                    write={"Bite": (1.20, bite), "Claw": (1.15, claw), "Breath": (2.2, breath), "Tail_Sweep": (1.5, tail_sweep), "Roar": (2.4, howl)}),
 }
 OF = {"loup_alpha": "loup", "loup_croc_de_fer": "loup", "loup_maigre": "loup", "traqueur_griffe_lame": "loup", "chacal_failles": "loup", "molosse_ombre": "molosse", "molosse_trois_tetes": "molosse",
-      "ours_brume": "ours", "ours_glace": "ours", "cerf_brume": "cerf", "dragon_ancien": "dragon"}
+      "ours_brume": "ours", "ours_glace": "ours", "cerf_brume": "cerf", "dragon_ancien": "dragon",
+      "sanglier_souche": "sanglier", "vieille_racine": "sanglier", "belier_cornebloc": "sanglier", "cornefoudre": "sanglier", "ours_miel": "ours"}
 # Encolure dressée : les articulations se placent dans le cou du modèle, pas dans celui du loup.
 # Antérieurs de cheval et de cerf : une colonne droite, le genou à mi-hauteur (celui du loup est un coude).
 COLUMN = {"FrontUpperLeg.L": (.25, -.90, 1.52), "FrontLowerLeg.L": (.30, -.955, .80), "IKFrontLeg.L": (.32, -.98, .22), "FF.L": (.33, -1.08, .07)}

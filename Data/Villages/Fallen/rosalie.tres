@@ -58,6 +58,11 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "Tes bottes, c’étaient les premières sur ce sol. J’ai nettoyé autour de la trace pendant deux jours."
+AfterWork = "valronce_inn"
+
 [resource]
 script = ExtResource("r0")
 Id = "rosalie"
@@ -70,3 +75,4 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0"), SubResource("s1")]
 Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
 NeedsWork = "valronce_inn"
+Memories = [SubResource("m0")]

@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="FestivalResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FestivalResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/ancien.tres" id="r1"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/bucheron.tres" id="r2"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/fileuse.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineur.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineur_roux.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineuse.tres" id="r6"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineuse_brune.tres" id="r7"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysan.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysanne.tres" id="r9"]
+[ext_resource type="AudioStream" path="res://Assets/Music/feast_fiddles.ogg" id="r10"]
+[ext_resource type="AudioStream" path="res://Assets/Music/feast_round.ogg" id="r11"]
+[ext_resource type="AudioStream" path="res://Assets/Music/lute_suonatore.ogg" id="r12"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/feast_stone_soup.tres" id="r13"]
+[ext_resource type="Resource" path="res://Data/Festivals/feast_grilled_fish.tres" id="r14"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_feast.tscn" id="r15"]
+[ext_resource type="Resource" path="res://Data/Villagers/feast_merchant.tres" id="r16"]
+[ext_resource type="Resource" path="res://Data/Villagers/feast_musician.tres" id="r17"]
+
+
+[resource]
+script = ExtResource("r0")
+Scene = ExtResource("r15")
+EverySeason = true
+Merchant = ExtResource("r16")
+Musician = ExtResource("r17")
+Name = "La Fête du Vent"
+Coming = PackedStringArray("{quand}, c’est la Fête du Vent. On accroche tout ce qu’on veut voir partir, et on attache bien le reste. Faustin attache tout.", "Tiens ton chapeau, {quand}. À la Fête du Vent, ce qui s’envole est à celui qui l’attrape.")
+Hello = PackedStringArray("QUOI ? Ah. Oui. BONNE FÊTE.", "J’ai accroché une vieille rancune au mât. Elle est partie à midi, plein est.", "Cette nappe, c’est moi qui la tiens. Ne me fais pas rire.", "De la tour, on aurait dit une place pleine. J’ai cru que j’avais mal compté.")
+Dishes = [ExtResource("r13"), ExtResource("r14")]
+MerchantHello = "Ma carriole a voulu repartir sans moi, à la montée. Achète vite, elle n’est attachée qu’avec un nœud."
+Goods = {
+"mending_kit": 2,
+"road_feast": 2,
+"moonstone": 1,
+"mana_crystal": 2
+}
+Tunes = [ExtResource("r10"), ExtResource("r11"), ExtResource("r12")]
+GameName = "La cloche au caillou"
+GameText = "Cinq cailloux plats, une cloche, et le vent qui a son mot à dire. Nine ne regarde même pas. C’est vexant."
+GameSpeed = 1.6
+GameAcross = 2
+GameDown = 3
+Prize = "moonstone"
+Champion = "Nine"
+Crowd = [ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9")]

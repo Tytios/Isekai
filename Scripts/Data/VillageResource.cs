@@ -129,6 +129,14 @@ public partial class VillageResource : Resource
     [Export]
     public Godot.Collections.Array<UnitVisualResource> Folk { get; set; } = new();
 
+    /// <summary>L'arrêt de la carriole des voyageurs (décor dans le repère du village).</summary>
+    [Export]
+    public PackedScene? CoachScene { get; set; }
+
+    /// <summary>Petites suites de services de ses habitants.</summary>
+    [Export]
+    public Godot.Collections.Array<FavourResource> Favours { get; set; } = new();
+
     /// <summary>L'habitant qui tient les comptes des travaux.</summary>
     [Export]
     public string WorksKeeper { get; set; } = string.Empty;

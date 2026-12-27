@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CollectionPageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CollectionPageResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "region_essarts"
+Title = "BÊTES DES ESSARTS"
+Kind = 0
+Entries = PackedStringArray()
+Region = "essarts"
+Rank = 0
+Copper = 180
+Gifts = Dictionary[String, int]({"heartwood": 3})
+Words = "Une avec un arbre sur le dos ? Et tu as compté les branches ? … Tu tiens ça de moi."

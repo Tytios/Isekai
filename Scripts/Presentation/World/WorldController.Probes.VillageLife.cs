@@ -27,6 +27,26 @@ public partial class WorldController
             StandOn(town.Cell);
         }
 
+        if (parts[0] is "coach" or "feast")
+        {
+            // Tout est relevé : la carriole passe, et chaque village a sa fête.
+            _settlements.Where(s => s.Data.IsFallen).ToList().ForEach(s => s.Works = Raised(s, s.Data.Works.Select(w => w.Id)));
+            _rebuilding = true;
+            TickVillageLife();
+            _rebuilding = false;
+            if (parts[0] == "coach")
+            {
+                _settlements.ForEach(s => s.Visited = true);
+                StepOffAt(_here!);
+                if (parts.Last() == "menu")
+                {
+                    OpenCoach();
+                }
+
+                return;
+            }
+        }
+
         if (parts[0] == "ruins")
         {
             await ShowRuins(parts);
@@ -328,7 +348,14 @@ public partial class WorldController
         Season? asked = _feastOverride;
         double? hour = _hourOverride;
         FestivalSave page = town.Festival;
-        Probe(Enum.GetValues<Season>().All(s => town.Data.Festivals.Count(f => f.Season == s) == 1), "il n'y a pas une fête par saison");
+        VillageWorks works = town.Works;
+        if (town.Data.IsFallen)
+        {
+            Probe(FeastOf(Season.Spring) is null, $"{town.Data.Name} : une fête dans un village mort");
+            town.Works = Raised(town, town.Data.Works.Select(w => w.Id));
+        }
+
+        Probe(Enum.GetValues<Season>().All(s => town.Data.Festivals.Count(f => f.IsIn(s)) == 1), "il n'y a pas une fête par saison");
         foreach (FestivalResource feast in town.Data.Festivals)
         {
             _feastOverride = feast.Season;
@@ -374,7 +401,7 @@ public partial class WorldController
         }
 
         Log.Info(LogCategory, $"{town.Data.Name}, fêtes : {town.Data.Festivals.Count}, décors, gens et jeux contrôlés.");
-        (_feastOverride, _hourOverride, town.Festival) = (asked, hour, page);
+        (_feastOverride, _hourOverride, town.Festival, town.Works) = (asked, hour, page, works);
         _meal = null;
         ApplyTraining();
         StandAway(hamlet);

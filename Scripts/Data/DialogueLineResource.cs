@@ -29,5 +29,9 @@ public partial class DialogueLineResource : Resource
     [Export(PropertyHint.Enum, "Toujours,Nuit,Jour")]
     public int When { get; set; }
 
+    /// <summary>Souvenir : seulement une fois ce chantier fini (vide : toujours).</summary>
+    [Export]
+    public string AfterWork { get; set; } = string.Empty;
+
     public DialogueLine ToLine() => new(Text, MinRank, MaxRank, Place, QuestId, When switch { 1 => true, 2 => false, _ => null });
 }

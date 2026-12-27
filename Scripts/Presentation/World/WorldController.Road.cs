@@ -98,20 +98,13 @@ public partial class WorldController
         }
 
         Vec2 a = Grid.Layout.HexToWorld(_settlements[from].Cell), b = Grid.Layout.HexToWorld(_settlements[to].Cell);
-        // Les colporteurs ne vont que de village en village : le même mur de part et d'autre.
-        float ring = VillagePlan.Of(_settlements[from].Data.Layout).Radius + 8f;
+        // Les villages n'ont pas tous la même taille : on contourne chacun à la sienne.
+        float ringA = VillagePlan.Of(_settlements[from].Data.Layout).Radius + 8f, ringB = VillagePlan.Of(_settlements[to].Data.Layout).Radius + 8f;
+        List<Vec2> track = Track(from, to).Where(p => Vec2.Distance(p, a) > ringA && Vec2.Distance(p, b) > ringB).ToList();
         var points = new List<Vec2>();
-        points.AddRange(AroundVillage(from, OnTrack(from, to, ring / Vec2.Distance(a, b)), ring));
-        for (float t = 0; t <= 1f; t += 0.01f)
-        {
-            Vec2 p = OnTrack(from, to, t);
-            if (Vec2.Distance(p, a) > ring && Vec2.Distance(p, b) > ring)
-            {
-                points.Add(p);
-            }
-        }
-
-        points.AddRange(Enumerable.Reverse(AroundVillage(to, OnTrack(from, to, 1f - (ring / Vec2.Distance(a, b))), ring).ToList()));
+        points.AddRange(AroundVillage(from, track.Count > 0 ? track[0] : b, ringA));
+        points.AddRange(track);
+        points.AddRange(Enumerable.Reverse(AroundVillage(to, track.Count > 0 ? track[^1] : a, ringB).ToList()));
 
         // Un point par mètre environ, coins arrondis : une carriole ne tourne pas sur place.
         for (int pass = 0; pass < 3; pass++)
@@ -125,11 +118,46 @@ public partial class WorldController
         return _roads[(from, to)] = points.Select(p => new Vector3(p.X, 0f, p.Y)).ToList();
     }
 
-    /// <summary>Un point du chemin de terre (tracé du premier village vers le second).</summary>
-    private Vec2 OnTrack(int from, int to, float t)
+    /// <summary>Les dalles où les chemins se rejoignent, d'un village jusqu'au point de départ (voir <c>Roads()</c>).</summary>
+    private List<HexCoord> WayHome(int index)
     {
-        (int first, int second, float along) = from < to ? (from, to, t) : (to, from, 1f - t);
-        return Grid.Terrain!.Relief.RoadPoint(Grid.Layout.HexToWorld(_settlements[first].Cell), Grid.Layout.HexToWorld(_settlements[second].Cell), along);
+        var way = new List<HexCoord> { _settlements[index].Cell };
+        while (_settlements.FirstOrDefault(s => s.Cell == way[^1]) is { } town)
+        {
+            way.Add(town.Data.IsFallen ? RoadOrigin(town) : town.Index == 0 ? HexCoord.Zero : _settlements[town.Index - 1].Cell);
+        }
+
+        return way;
+    }
+
+    /// <summary>Les dalles où l'on passe de l'un à l'autre, sans jamais quitter les chemins.</summary>
+    private List<HexCoord> Junctions(int from, int to)
+    {
+        List<HexCoord> away = WayHome(from), back = WayHome(to);
+        HexCoord fork = away.First(back.Contains);
+        return away.TakeWhile(c => c != fork).Append(fork).Concat(Enumerable.Reverse(back.TakeWhile(c => c != fork).ToList())).ToList();
+    }
+
+    /// <summary>Peut-on aller de l'un à l'autre sans traverser un troisième village ?</summary>
+    private bool AreNeighbours(int from, int to) => from != to && Junctions(from, to).Skip(1).SkipLast(1).All(c => _settlements.All(s => s.Cell != c));
+
+    /// <summary>Le chemin de terre, méandres compris, un point par mètre ou deux.</summary>
+    private IEnumerable<Vec2> Track(int from, int to)
+    {
+        List<HexCoord> stops = Junctions(from, to);
+        for (int i = 1; i < stops.Count; i++)
+        {
+            // Chaque tronçon est tracé en s'éloignant du départ : ses méandres dépendent du sens.
+            bool outward = WayHome(to).Contains(stops[i]) && !WayHome(from).Contains(stops[i]);
+            (HexCoord near, HexCoord far) = outward ? (stops[i - 1], stops[i]) : (stops[i], stops[i - 1]);
+            Vec2 a = Grid.Layout.HexToWorld(near), b = Grid.Layout.HexToWorld(far);
+            int steps = Mathf.Max(10, Mathf.CeilToInt(Vec2.Distance(a, b) / 1.5f));
+            for (int s = 0; s <= steps; s++)
+            {
+                float t = (float)s / steps;
+                yield return Grid.Terrain!.Relief.RoadPoint(a, b, outward ? t : 1f - t);
+            }
+        }
     }
 
     /// <summary>Du portail au chemin, en suivant le mur du village par le plus court côté.</summary>
@@ -427,12 +455,17 @@ public partial class WorldController
     private string MarketTalk(LivingWorld living)
     {
         (string Item, int Low, int High, double Gap)? best = null;
-        foreach (string id in living.Towns[0].Market.Normal.Keys.Where(id => _itemsById.TryGetValue(id, out ItemResource? item) && item.Price > 0))
+        foreach (string id in living.Towns.Where(t => t.IsOpen && !t.Plan.IsRemote).SelectMany(t => t.Market.Normal.Keys).Distinct().Order(System.StringComparer.Ordinal).Where(id => _itemsById.TryGetValue(id, out ItemResource? item) && item.Price > 0))
         {
             for (int low = 0; low < living.Towns.Count; low++)
             {
                 for (int high = 0; high < living.Towns.Count; high++)
                 {
+                    if (!living.Towns[low].IsOpen || !living.Towns[high].IsOpen)
+                    {
+                        continue;
+                    }
+
                     double gap = living.Towns[high].Market.Factor(id) / System.Math.Max(0.1, living.Towns[low].Market.Factor(id));
                     if (gap > (best?.Gap ?? 1.25) && living.Towns[low].Market.Stock(id) > 0)
                     {

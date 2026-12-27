@@ -14,6 +14,12 @@ public interface IVillageHost : ICraftHost
 {
     VillageResource Village { get; }
 
+    /// <summary>Prix d'une nuit à l'auberge d'ici (0 : le héros y a sa chambre).</summary>
+    int InnPrice { get; }
+
+    /// <summary>D'où vient cette marchandise, si c'est un village relevé (vide : d'ici, ou de partout).</summary>
+    string OriginOf(string itemId);
+
     Guild Guild { get; }
 
     /// <summary>Ce qu'une quête demande, en quelques mots (« Chasse : Loup »).</summary>
@@ -640,7 +646,7 @@ public partial class VillageMenu : CanvasLayer
         }
         else if (kind == "buy" && _host.Items.TryGetValue(id, out ItemResource? item) && _host.Store.Items.Count(id) is > 0 and int left)
         {
-            _detail.AddChild(Facts($"{item.Name}  ·  il en reste {left}", ItemText.Kind(item), $"{item.Description}\nMaj + clic : en choisir plusieurs."));
+            _detail.AddChild(Facts($"{item.Name}  ·  il en reste {left}", ItemText.Kind(item), $"{item.Description}{(_host.OriginOf(id) is { Length: > 0 } from ? $"\nArrivé de {from}." : string.Empty)}\nMaj + clic : en choisir plusieurs."));
             _detail.AddChild(ItemText.Action($"ACHETER  ·  {Coins.Text(BuyPrice(item))}", () => Buy(id, 1), _host.Purse.Copper >= BuyPrice(item)));
         }
         else if (kind == "sell" && ItemText.ReadPile(id) is var chosen && _host.Items.TryGetValue(chosen.Id, out ItemResource? mine) && _host.Layout.Piles(_host.Inventory).ElementAtOrDefault(chosen.Pile) is { Count: var count })
@@ -781,12 +787,16 @@ public partial class VillageMenu : CanvasLayer
 
     private void BuildInn()
     {
-        int price = _host.Village.InnPrice;
+        int price = _host.InnPrice;
         _content.AddChild(Muted("Rien ne remplace un vrai lit. Dormir ici efface toute la fatigue, rend tous les PV et remplit le noyau de mana ; tu te réveilles au matin. Un feu de camp, lui, n'offre qu'un répit."));
         var bill = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         bill.AddThemeConstantOverride("separation", 14);
-        bill.AddChild(new Label { Text = "Une chambre pour la nuit :", ThemeTypeVariation = "NoticeLabel" });
-        bill.AddChild(new PurseView(price));
+        bill.AddChild(new Label { Text = price > 0 ? "Une chambre pour la nuit :" : "Ta chambre est prête. On ne te demande rien.", ThemeTypeVariation = "NoticeLabel" });
+        if (price > 0)
+        {
+            bill.AddChild(new PurseView(price));
+        }
+
         _content.AddChild(bill);
         AddInnChoice("DORMIR JUSQU'AU MATIN", _host.Purse.Copper >= price, () =>
         {

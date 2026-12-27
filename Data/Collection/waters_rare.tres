@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CollectionPageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CollectionPageResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "waters_rare"
+Title = "CEUX DONT ON PARLE"
+Kind = 1
+Entries = PackedStringArray("golden_goby", "moon_trout", "old_whiskers")
+Region = ""
+Rank = 0
+Copper = 320
+Gifts = Dictionary[String, int]({"mana_crystal": 1})
+Words = "Firmin jure que le Vieux Moustachu n’existe pas. Je vais accrocher la page en face de chez lui."

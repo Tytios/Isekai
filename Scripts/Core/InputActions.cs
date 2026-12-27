@@ -70,7 +70,7 @@ public static class InputActions
         (Journal, "CARNET DE QUÊTES", Key.J),
         (WorldMap, "CARTE DU MONDE", Key.M),
         (Career, "CARTE D'AVENTURIER", Key.G),
-        (Bestiary, "BESTIAIRE", Key.B),
+        (Bestiary, "COLLECTION", Key.B),
         (Skills, "ARBRE DE COMPÉTENCES", Key.T),
         (Meditate, "MÉDITER", Key.N),
         (HeroPanel, "CADRE DU HÉROS : DÉTAIL", Key.P),

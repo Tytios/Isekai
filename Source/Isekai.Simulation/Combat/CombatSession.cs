@@ -257,8 +257,12 @@ public sealed partial class CombatSession
         int force = source.Mastered(amount) + Fury + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.ArmsPower(card)) + (card is null ? 0 : PerkDamage(source, target)) + HeightBonus(source.Position, target.Position);
         int damage = (int)MathF.Round(force * (1f + MoraleOf(source)));
         // Arrondi au-dessus : sinon la surprise ne changerait rien aux petits coups du début.
-        return Math.Max(1, (StrikesFromShadow(source) ? (int)MathF.Ceiling(damage * (1f + Rules.SneakDamage)) : damage) - target.Armor);
+        return Shelled(target, Math.Max(1, (StrikesFromShadow(source) ? (int)MathF.Ceiling(damage * (1f + Rules.SneakDamage)) : damage) - target.Armor));
     }
+
+    /// <summary>L'ambre prend le reste : une part de sa vie au plus par coup.</summary>
+    private static int Shelled(Combatant target, int damage)
+        => target.Perks.Shell > 0 ? Math.Min(damage, Math.Max(1, (int)MathF.Ceiling(target.MaxHp * target.Perks.Shell / 100f))) : damage;
 
     /// <summary>Ce que l'élan et les compétences apprises ajoutent aux dégâts d'une carte.</summary>
     public int PerkDamage(Combatant source, Combatant target)
@@ -530,6 +534,11 @@ public sealed partial class CombatSession
             }
         }
 
+        if (definition.Kind == CardKind.Attack && !combatant.HasAttacked && target is not null)
+        {
+            Crackle(combatant, target);
+        }
+
         // L'élan d'un changement d'arme sert à une seule carte, tous ses coups compris.
         combatant.HasMomentum &= definition.Kind != CardKind.Attack;
         combatant.IsPatient &= definition.Kind != CardKind.Attack;
@@ -606,6 +615,11 @@ public sealed partial class CombatSession
         {
             combatant.Block += spared * combatant.Perks.Spare;
             Events.Publish(new BlockGainedEvent(combatant, spared * combatant.Perks.Spare));
+        }
+
+        if (combatant.Perks.Rooted > 0 && combatant.TurnSteps == 0 && combatant.Hp < combatant.MaxHp)
+        {
+            Heal(combatant, combatant.Perks.Rooted);
         }
 
         combatant.IsPatient = !combatant.HasAttacked;
@@ -785,7 +799,7 @@ public sealed partial class CombatSession
         bool critical = !IsPreview && chance > 0 && _random.Next(0, 100) < chance;
         if (critical)
         {
-            damage = Math.Max(damage + 1, (int)MathF.Round(damage * Rules.CritMultiplier));
+            damage = Shelled(target, Math.Max(damage + 1, (int)MathF.Round(damage * Rules.CritMultiplier)));
         }
 
         DefenseOutcome defense = ConsumeDefense(source, target);

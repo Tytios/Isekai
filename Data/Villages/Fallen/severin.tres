@@ -76,6 +76,11 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "J’ai fait une chanson sur les six lingots. Il y a six couplets. Le vent emporte le refrain, c’est mieux."
+AfterWork = "hauteclame_forge"
+
 [resource]
 script = ExtResource("r0")
 Id = "severin"
@@ -88,6 +93,7 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
 Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
 NeedsWork = "hauteclame_forge"
+Memories = [SubResource("m0")]
 Wares = PackedStringArray("iron_ingot", "whetstone", "mending_kit", "w:battle_axe", "w:short_sword")
 TradeHint = "Du fer battu au vent. Réparé comme neuf."
 Mends = 1.0

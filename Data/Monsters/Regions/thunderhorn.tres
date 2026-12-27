@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r0"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/thunderhorn.png" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_cerf_brume.glb" id="r2"]
+[ext_resource type="Resource" path="res://Data/Cards/storm_butt.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Cards/storm_charge.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Cards/storm_arc.tres" id="r5"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r6"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/cornefoudre.glb" id="r7"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r8"]
+[ext_resource type="Resource" path="res://Data/Items/moonstone.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r10"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r6")
+Model = ExtResource("r7")
+IdleAnimation = "Idle"
+DeathVariants = PackedStringArray("Death_B")
+HitRightAnimation = "Idle_HitReact_Right"
+HitLeftAnimation = "Idle_HitReact_Left"
+IdleVariants = PackedStringArray("Idle_2", "Eating")
+SprintAnimation = "Gallop"
+WalkAnimation = "Walk"
+RunAnimation = "Trot"
+HitAnimation = "Idle_HitReact_Left"
+DeathAnimation = "Death"
+Body = 0
+Scale = 0.98
+LabelHeight = 3.3
+Voice = "stag"
+SoundPitch = 0.55
+ImpactColor = Color(0.55, 0.85, 1, 1)
+SprintPace = 14.03
+WalkPace = 3.56
+RunPace = 6.55
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r8")
+Item = ExtResource("r9")
+Chance = 1.0
+Min = 3
+Max = 5
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r8")
+Item = ExtResource("r10")
+Chance = 1.0
+Min = 2
+Max = 3
+
+[resource]
+script = ExtResource("r0")
+Id = "thunderhorn"
+Name = "Cornefoudre"
+PluralName = "Cornefoudres"
+Lore = "L’éclair est tombé dessus quand il était petit. Il l’a gardé. Les jours de beau temps, il s’ennuie, et on entend rouler les pierres."
+Region = "hauteclame"
+Portrait = ExtResource("r1")
+Trophy = ExtResource("r2")
+Level = 14
+MaxHp = 150
+DecisionPoints = 12
+IsHeavy = true
+Armor = 3
+IsBoss = true
+SeeksContact = true
+Temperament = 0
+SightRange = 14.0
+SightHalfAngle = 100.0
+HearingRange = 8.0
+SmellRange = 5.0
+ChaseSpeed = 6.0
+Memory = 7.0
+AvoidLevelGap = 99
+WanderRadius = 0
+TerritoryRadius = 2
+CarcassKilos = 420.0
+Deck = [ExtResource("r3"), ExtResource("r4"), ExtResource("r5")]
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2")]

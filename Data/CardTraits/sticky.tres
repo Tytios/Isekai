@@ -15,5 +15,5 @@ script = ExtResource("t")
 Id = "sticky"
 Name = "Fil collant"
 Text = "Glisse une Toile dans sa pioche."
-Species = Array[String](["giant_weaver"])
+Species = Array[String](["giant_weaver", "bramble_crawler"])
 Effects = [SubResource("e0")]

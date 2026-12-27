@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CollectionPageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CollectionPageResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "rank_b"
+Title = "RANG B"
+Kind = 0
+Entries = PackedStringArray()
+Region = ""
+Rank = 3
+Copper = 450
+Gifts = Dictionary[String, int]({"vigor_elixir": 2})
+Words = "Il a fallu que je rallonge la feuille. Assieds-toi cinq minutes. Mange quelque chose. Après, tu repartiras."

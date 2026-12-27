@@ -76,6 +76,11 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "Huit pierres. Je les reconnais toutes. Celle du coin, tu as dû la porter longtemps, elle est tiède."
+AfterWork = "essarts_forge"
+
 [resource]
 script = ExtResource("r0")
 Id = "ulric"
@@ -88,6 +93,7 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
 Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
 NeedsWork = "essarts_forge"
+Memories = [SubResource("m0")]
 Wares = PackedStringArray("iron_ingot", "whetstone", "mending_kit", "w:hunter_dagger", "w:round_shield")
 TradeHint = "Du fer, des pierres, deux ou trois lames honnêtes."
 Mends = 0.9

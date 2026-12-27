@@ -6,7 +6,9 @@ using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.Town;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Living;
 using Isekai.Simulation.Town;
+using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
 
@@ -74,7 +76,148 @@ public partial class WorldController
             await ProbeRaising(town);
         }
 
+        await ProbeCoach();
+        ProbeVillageTrade();
         StandOn(_settlements[0].Cell);
+    }
+
+    /// <summary>La carriole : d'un village à l'autre, partout où l'on est déjà allé.</summary>
+    private async Task ProbeCoach()
+    {
+        double? hour = _hourOverride;
+        (List<VillageWorks> works, List<bool> visited) = (_settlements.Select(s => s.Works).ToList(), _settlements.Select(s => s.Visited).ToList());
+        Probe(!CoachRuns, "la carriole roule avant qu'un village soit relevé");
+        foreach (Settlement town in _settlements)
+        {
+            town.Visited = true;
+            if (town.Data.IsFallen)
+            {
+                town.Works = Raised(town, town.Data.Works.Select(w => w.Id));
+            }
+        }
+
+        _hourOverride = 11;
+        _purse.Earn(5000);
+        StandOn(_settlements[0].Cell);
+        _rebuilding = true;
+        TickVillageLife();
+        _rebuilding = false;
+        Probe(CoachStops().Count() == _settlements.Count - 1, $"depuis {_here!.Data.Name}, la carriole ne va que dans {CoachStops().Count()} villages");
+        foreach (Settlement town in _settlements.Skip(1).Append(_settlements[0]).ToList())
+        {
+            HamletView hamlet = town.Hamlet!;
+            CoachTrip trip = CoachStops().First(s => s.Town == town).Trip;
+            Probe(trip.Price is > 4 and < 60 && trip.Hours is >= 0.5 and < 14, $"carriole vers {town.Data.Name} : {trip.Price} pièces, {trip.Hours} h");
+            int purse = _purse.Copper;
+            _rebuilding = true;
+            OpenCoach();
+            Probe(_choiceMenu.IsOpen, "la cochère ne répond pas");
+            await RideCoach(town, trip);
+            _rebuilding = false;
+            Probe(_here == town && InHamlet && _purse.Copper == purse - trip.Price, $"la carriole n'arrive pas à {town.Data.Name}");
+            Node3D? piece = hamlet.PieceAt(CoachPiece);
+            Probe(piece is not null && _coachDriver is { Visible: true } && _coachHorse is not null, $"{town.Data.Name} : l'arrêt est vide");
+            ProbeMarkers(hamlet, piece, $"{town.Data.Name}, carriole");
+            // Le cheval est entre les brancards : c'est lui que la carriole « touche », et rien d'autre.
+            Probe(hamlet.IsClear(_coachDriver!.GlobalPosition, 0.1f) && hamlet.Navigator.Obstacles.Count(o => o.Distance(hamlet.GroundOf(_coachHorse!)) < 0.3f) <= 1, $"{town.Data.Name} : la cochère ou le cheval est dans un mur");
+            ProbeWays(hamlet, $"{town.Data.Name}, carriole");
+        }
+
+        LeaveRoom();
+        StepOut();
+        _hourOverride = hour;
+        for (int i = 0; i < _settlements.Count; i++)
+        {
+            (_settlements[i].Works, _settlements[i].Visited) = (works[i], visited[i]);
+        }
+    }
+
+    /// <summary>Les chemins de terre se suivent d'un village à l'autre, et ce que font les villages relevés arrive ailleurs.</summary>
+    private void ProbeVillageTrade()
+    {
+        for (int a = 0; a < _settlements.Count; a++)
+        {
+            for (int b = a + 1; b < _settlements.Count; b++)
+            {
+                List<Vector3> road = RoadBetween(a, b);
+                float jump = road.Zip(road.Skip(1), (p, q) => p.DistanceTo(q)).Max();
+                Probe(jump < 9f && road.Count > 20, $"route {_settlements[a].Data.Name}–{_settlements[b].Data.Name} : un trou de {jump:0} m");
+            }
+        }
+
+        if (_living is null)
+        {
+            return;
+        }
+
+        List<Township> towns = _settlements.Select(ToTownship).Select(t => new Township(t.Plan, new Market(null, _settlements.First(s => s.Data.Id == t.Plan.Id).Data.LocalPrices.ToDictionary(p => p.Key, p => (double)p.Value), t.Market.Normal))).ToList();
+        var world = new LivingWorld(Seed, Catalog.Living!.ToRules(), new Veterans(), towns, _itemsById.Values.Where(i => i.Price > 0).Select(i => ToGood(i, Catalog.Living!)), Catalog.Living!.Peddlers.Select(p => p.ToPeddler()).ToList())
+        {
+            RoadLength = (from, to) => LengthOf(RoadBetween(from, to)),
+            AreNeighbours = AreNeighbours,
+        };
+        var seen = new HashSet<string>();
+        for (int quarter = 0; quarter < 200; quarter++)
+        {
+            world.Advance(quarter * LivingWorld.StepSeconds);
+            seen.UnionWith(world.Journeys.Where(j => j.To == 0).SelectMany(j => j.Cargo.Keys));
+        }
+
+        foreach (string made in new[] { "vanilla_pod", "letchi" })
+        {
+            Probe(seen.Contains(made) || towns[0].Market.Exact(made) > 0.9, $"en cinquante jours, aucun marchand n'apporte à La Croisée : {made}");
+        }
+
+        foreach (Township town in towns)
+        {
+            List<string> wild = town.Market.Normal.Keys.Where(k => town.Market.Factor(k) is > 3 or < 0.2).ToList();
+            Probe(wild.Count == 0, $"{town.Plan.Name} : prix emballés ({string.Join(", ", wild)})");
+        }
+
+        Log.Info(LogCategory, $"Commerce, cinquante jours : La Croisée a reçu {string.Join(", ", seen.Order())}.");
+    }
+
+    /// <summary>Les gens revenus se souviennent, et leurs services vont jusqu'au bout.</summary>
+    private void ProbeFolkBack(Settlement town)
+    {
+        foreach (Villager villager in town.Villagers.Where(v => v.Data.Memories.Count > 0))
+        {
+            Probe(MemoriesOf(villager).Any(), $"{villager.Data.Name} ne se souvient de rien");
+            Probe(villager.Data.Memories.All(m => town.Data.Works.Any(w => w.Id == m.AfterWork)), $"{villager.Data.Name} : souvenir d'un lieu inconnu");
+        }
+
+        Probe(town.Villagers.Count(v => v.Data.Memories.Count > 0) >= 7, $"{town.Data.Name} : trop peu de gens se souviennent");
+        foreach (FavourResource favour in town.Data.Favours)
+        {
+            Villager who = town.Villagers.First(v => v.Data.Id == favour.Who);
+            town.Favours = new Favours(town.Data.Favours.Select(f => f.ToPlan()), town.Favours.Capture());
+            foreach (FavourStepResource step in favour.Steps)
+            {
+                Probe(step.Materials.Keys.Concat(step.Gifts.Keys).All(_itemsById.ContainsKey), $"{favour.Title} : objet inconnu");
+                Probe(FavourChoices(who).Count() == 1, $"{favour.Title} : rien à demander");
+                FavourChoices(who).Single().Action();
+                Probe(FavourEntries().Any(e => e.Id == favour.Id), $"{favour.Title} : absent du carnet");
+                if (step.Prey is { } prey)
+                {
+                    Probe(FavourHunts().Any(h => h.Name == favour.Title), $"{favour.Title} : aucun repaire de {prey.Name} aux environs");
+                    Probe(AdvanceFavours(Enumerable.Repeat(prey.Id, step.Kills)).Any(), $"{favour.Title} : la chasse ne compte pas");
+                }
+
+                foreach ((string item, int count) in step.Materials)
+                {
+                    _inventory.Add(item, count);
+                }
+
+                Probe(FavourChoices(who).Single().Action()?.Contains(step.Thanks) == true, $"{favour.Title} : le service rendu ne compte pas");
+                Probe(!FavourChoices(who).Any(), $"{favour.Title} : la suite n'attend pas demain");
+                town.Favours = new Favours(town.Data.Favours.Select(f => f.ToPlan()), town.Favours.Capture().ToDictionary(f => f.Key, f => f.Value with { From = 0 }));
+            }
+
+            Probe(town.Favours.IsOver(favour.Id) && CaptureVillages()[town.Data.Id].Favours![favour.Id].Step == favour.Steps.Count, $"{favour.Title} : n'en finit pas");
+        }
+
+        Probe(!town.Data.Favours.Any(f => f.GivesBed) || InnPrice == 0, $"{town.Data.Name} : la chambre offerte se paie encore");
+        town.Favours = new Favours(town.Data.Favours.Select(f => f.ToPlan()));
     }
 
     private void ProbeRuinData(Settlement town)
@@ -101,7 +244,7 @@ public partial class WorldController
     private async Task ProbeRaising(Settlement town)
     {
         string name = town.Data.Name;
-        VillageWorks before = town.Works;
+        var before = new VillageWorks(town.Works.Plans, town.Works.Capture());
         StandOn(town.Cell);
         Probe(_here == town && town.Hall is null && town.Tavern is null, $"{name} : le village mort a déjà une salle");
         HamletView hamlet = town.Hamlet!;
@@ -161,6 +304,7 @@ public partial class WorldController
         }
 
         ProbeWays(hamlet, $"{name} relevé");
+        ProbeFolkBack(town);
         if (town.Hall is { } hall)
         {
             ArriveIn(hall);

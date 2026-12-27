@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="PeddlerResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/PeddlerResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/colporteuse.glb" id="colporteuse_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
+
+[sub_resource type="Resource" id="visual"]
+script = ExtResource("UnitVisualResource")
+Model = ExtResource("colporteuse_glb")
+Scale = 0.72
+AnimationSources = [ExtResource("personnages_animations_glb")]
+IdleAnimation = "Idle_Hips"
+WalkAnimation = "Gait_Stroll"
+RunAnimation = "Gait_Run"
+SprintAnimation = "Gait_Sprint"
+WalkPace = 1.26
+RunPace = 5.35
+SprintPace = 7.73
+HitAnimation = "Hit_A"
+HitLeftAnimation = "Hit_B"
+HitRightAnimation = "Hit_C"
+HitHeavyAnimation = "Hit_Heavy"
+DeathAnimation = "Death_A"
+DeathVariants = PackedStringArray("Death_C")
+DeathHeavyAnimation = "Death_B"
+LabelHeight = 2.3
+IdleVariants = PackedStringArray("Idle_Calm", "Idle_Thinking")
+
+[resource]
+script = ExtResource("script")
+Id = "sidonie"
+Name = "Sidonie"
+Visual = SubResource("visual")
+Greetings = PackedStringArray("« Non, on ne s’est jamais vues. Celle de l’autre village, c’est ma cousine. Elle s’appelle Sidonie aussi. »", "« Monte, il reste une place entre le fromage et la dame. La dame est descendue. »", "« Je pars quand c’est plein. Tu es toute la foule que j’attendais. »", "« Le cheval connaît la route. Moi, je suis là pour la conversation. »")
+Chatter = PackedStringArray("« Nous sommes six cousines, et toutes Sidonie. Grand-mère n’aimait pas chercher. »", "« Avant, je faisais demi-tour au dernier carrefour. Maintenant, la route continue. Le cheval a mis une semaine à y croire. »", "« Les brigands ? Ils montent, des fois. Ils paient leur place comme tout le monde. »", "« On me demande si c’est long. C’est long quand on se tait. »", "« Si tu vois une Sidonie avec un chapeau vert, dis-lui que j’attends toujours mon chapeau vert. »")
+Farewell = "« Te voilà rendu. Attention à la marche, il n’y en a pas. »"

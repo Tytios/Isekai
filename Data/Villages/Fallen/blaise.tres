@@ -76,6 +76,11 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "Les deux serpents de la vanne : on m’a dit que c’était toi. L’eau aussi l’a dit. Elle a une autre voix depuis."
+AfterWork = "valronce_canal"
+
 [resource]
 script = ExtResource("r0")
 Id = "blaise"
@@ -88,3 +93,4 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
 Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
 NeedsWork = "valronce_canal"
+Memories = [SubResource("m0")]

@@ -55,6 +55,28 @@ public partial class WorldController
             return;
         }
 
+        if (only.StartsWith("cards", System.StringComparison.Ordinal))
+        {
+            // « cards1 » à « cards4 » : un quart des cartes du héros, à lancer de front.
+            MeasureCards(only["cards".Length..].ToInt());
+            Game.Instance.Quit(0);
+            return;
+        }
+
+        if (only == "money")
+        {
+            MeasureMoney();
+            Game.Instance.Quit(0);
+            return;
+        }
+
+        if (only == "greats")
+        {
+            MeasureGreats();
+            Game.Instance.Quit(0);
+            return;
+        }
+
         if (only == "rare")
         {
             MeasureRares();
@@ -158,6 +180,64 @@ public partial class WorldController
             {
                 Tally tally = Fight(System.Math.Max(2, species.Level + 1), Enumerable.Repeat((species, 0, 1f), count).ToList(), 0, kit: Kit.At(species.Level + 1));
                 return $"  ×{count} {tally.Won * 100 / BalanceFights,3}% {tally.HpLeft,3:0}PV";
+            })));
+        }
+    }
+
+    /// <summary>
+    /// « --balance=cards » : quatre exemplaires d'une carte parmi quatre coups droits, contre une bête puis contre deux. La
+    /// dernière colonne dit combien de fois on l'a jouée par combat : une carte jamais jouée n'intéresse pas l'IA, ou coûte trop.
+    /// </summary>
+    private void MeasureCards(int part)
+    {
+        CardDefinition plain = Catalog.Weapons.First(w => w.Id == "steel_sword").Cards.First(c => c.Id == "sword_straight_strike").ToDefinition(4);
+        IEnumerable<CardResource> all = DirAccess.GetFilesAt("res://Data/Cards").Select(f => GD.Load<CardResource>($"res://Data/Cards/{f}")).Where(c => c.Family.Length > 0 && !c.Id.StartsWith("status_", System.StringComparison.Ordinal)).OrderBy(c => c.Id);
+        foreach (CardResource card in all.Where((_, i) => part == 0 || i % 4 == part - 1))
+        {
+            CardDefinition own = card.ToDefinition(4);
+            var deck = Enumerable.Repeat(plain, 4).Concat(Enumerable.Repeat(own, 4)).ToList();
+            var plays = new Dictionary<string, int>();
+            string Against(string id, int count, int level)
+            {
+                Tally tally = Fight(level, Enumerable.Repeat((Species.First(s => s.Id == id), 0, 1f), count).ToList(), 0, kit: Kit.At(level), deck: deck, plays: plays);
+                return $"  {tally.Won * 100 / BalanceFights,3}% {tally.HpLeft,3:0}PV {tally.Rounds,4:0.0}t";
+            }
+
+            string result = Against("fallen_knight", 1, 10) + Against("iron_fang_wolf", 3, 7);
+            GD.Print($"[Mesure] {card.Family,-10} {card.Id,-26}{result}  jouée {plays.GetValueOrDefault(own.Id) / (2.0 * BalanceFights),4:0.0}  coût {own.Cost}{(own.ManaCost > 0 ? $"+{own.ManaCost}" : "")}");
+        }
+    }
+
+    /// <summary>« --balance=money » : ce que laisse une bête en moyenne, et ce que paient les quêtes, par niveau.</summary>
+    private void MeasureMoney()
+    {
+        foreach (MonsterResource species in Species.Where(s => s.Loot.Count > 0).OrderBy(s => s.Level))
+        {
+            double loot = species.Loot.Where(l => l.Item is not null).Sum(l => l.Chance * (l.Min + l.Max) / 2.0 * l.Item!.Price);
+            double core = HasCore(species) ? Simulation.Town.ManaCores.Payment(species.Level) : 0;
+            GD.Print($"[Mesure] {species.Level,2} {species.Id,-20} butin {loot,8:0.0}  quartiers {Simulation.Town.Butchery.Quarters(species.CarcassKilos)}  noyau {core}  {string.Join(", ", species.Loot.Where(l => l.Item is not null).Select(l => $"{l.Item!.Id} {l.Chance:0.##}×{l.Item.Price}"))}");
+        }
+    }
+
+    /// <summary>« --balance=greats » : les grandes bêtes rares, avec leur grand coup, leur colère et leur renfort ; et les bêtes de région, seules et à plusieurs.</summary>
+    private void MeasureGreats()
+    {
+        foreach (GreatBeastResource great in Catalog.Greats)
+        {
+            GD.Print($"[Mesure] {great.Beast!.Level,2} {great.Beast.Id,-18}" + string.Join("", new[] { -2, 0, 2, 4 }.Select(ahead =>
+            {
+                int level = System.Math.Max(2, great.Beast.Level + ahead);
+                Tally tally = Fight(level, new() { (great.Beast, 0, 1f) }, 0, kit: Kit.At(level), master: great.PlanFor(1), kin: great.KinCount > 0 ? (great.Kin!, great.KinCount) : null);
+                return $"  n{level,-2} {tally.Won * 100 / BalanceFights,3}% {tally.HpLeft,3:0}PV {tally.Rounds,4:0.0}t";
+            })));
+        }
+
+        foreach (MonsterResource species in Catalog.Monsters.Where(m => m.Region.Length > 0 && !m.IsBoss).OrderBy(m => m.Level))
+        {
+            GD.Print($"[Mesure] {species.Level,2} {species.Id,-18}" + string.Join("", new[] { (0, 1), (2, 1), (1, 2), (3, 3) }.Select(c =>
+            {
+                Tally tally = Fight(species.Level + c.Item1, Enumerable.Repeat((species, 0, 1f), c.Item2).ToList(), 0, kit: Kit.At(species.Level + c.Item1));
+                return $"  ×{c.Item2} n{species.Level + c.Item1,-2} {tally.Won * 100 / BalanceFights,3}% {tally.HpLeft,3:0}PV {tally.Rounds,4:0.0}t";
             })));
         }
     }
@@ -293,13 +373,13 @@ public partial class WorldController
         private string Share(int count) => $"{100 * count / System.Math.Max(1, _turns),3}%";
     }
 
-    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false, Habits? watch = null, int friends = 0, Kit? kit = null, WeaponResource? weapon = null, MasterPlan? master = null, Perks? perks = null, ArenaPlace? ground = null)
+    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false, Habits? watch = null, int friends = 0, Kit? kit = null, WeaponResource? weapon = null, MasterPlan? master = null, Perks? perks = null, ArenaPlace? ground = null, (MonsterResource Data, int Count)? kin = null, List<CardDefinition>? deck = null, Dictionary<string, int>? plays = null)
     {
         int won = 0;
         double hp = 0;
         double rounds = 0;
         int cardLevel = System.Math.Min(_progress.Rules.CardLevelThresholds.Count + 1, kit?.CardLevel ?? (geared ? 1 + (level / 3) : 1));
-        var cards = (weapon ?? Hero.Weapons[0]).Cards.Take(_progress.Rules.DeckSlots(level)).Select(c => c.ToDefinition(cardLevel)).ToList();
+        List<CardDefinition> cards = deck ?? (weapon ?? Hero.Weapons[0]).Cards.Take(_progress.Rules.DeckSlots(level)).Select(c => c.ToDefinition(cardLevel)).ToList();
         int gear = geared && level >= 5 ? 1 : 0;
         int maxHp = MaxHeroHp + (kit?.MaxHp ?? gear * 10) + _progress.Rules.BonusHp(level) - _progress.BonusHp;
         for (int seed = 0; seed < BalanceFights; seed++)
@@ -313,7 +393,7 @@ public partial class WorldController
             var hero = new Combatant(0, "Héros", "hero", Team.Players, level, maxHp, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(level) + HeroStats.DecisionPoints, heroStart, cards, random, new AiProfile())
             {
                 Mastery = _progress.Rules.Mastery(level), Power = HeroStats.Power + (kit?.Power ?? gear), WeaponPower = weapon?.Power ?? (kit is not null ? (level >= 5 ? 1 : 0) : geared ? gear : Held.Sum(w => w.Power)),
-                Armor = HeroStats.Armor + (kit?.Armor ?? gear), CritChance = (weapon?.CritChance ?? Held.Sum(w => w.CritChance)) + Skilled(SkillEffect.Critical), Mana = 0,
+                Armor = HeroStats.Armor + (kit?.Armor ?? gear), CritChance = (weapon?.CritChance ?? Held.Sum(w => w.CritChance)) + Skilled(SkillEffect.Critical), Mana = deck is null ? 0 : 40,
                 // « --level=13 --skills=… » : mesure ce que l'arbre de compétences change.
                 Perks = perks ?? _outfit.PerksWith(_skillTree.PerksOf(_progress.Skills)), KeptDecisionPoints = KeptDecisionPoints,
             };
@@ -322,8 +402,19 @@ public partial class WorldController
                 Power = power, Armor = p.Data.Armor, IsHeavy = p.Data.IsHeavy, IsFireproof = p.Data.IsFireproof, WalksWebs = p.Data.WalksWebs, CritChance = p.Data.CritChance,
             }).ToList();
             HexMap arena = CombatArenaGenerator.Generate(new HexCell(HexTerrain.Grass, place == ArenaPlace.Forest ? HexFeature.Trees : HexFeature.None), new List<HexCell?>(), radius, radius, seed, spots.All.ToList(), place).Extract(HexCoord.Zero, radius);
-            var session = new CombatSession(arena, foes.Prepend(hero).Concat(spots.Allies.Select((cell, i) => new Combatant(100 + i, "Compagnon", "friend", Team.Players, level, maxHp * 3 / 4, Hero.DecisionPoints, cell, cards, random, new AiProfile()) { Armor = gear })), Rules.ToRules(), random) { Rule = ArenaPlaces.RuleOf(place), Wind = (HexDirection)(seed % 6), Master = master, GrassBurns = master is null };
+            var session = new CombatSession(arena, foes.Prepend(hero).Concat(spots.Allies.Select((cell, i) => new Combatant(100 + i, "Compagnon", "friend", Team.Players, level, maxHp * 3 / 4, Hero.DecisionPoints, cell, cards, random, new AiProfile()) { Armor = gear })), Rules.ToRules(), random) { Rule = ArenaPlaces.RuleOf(place), Wind = (HexDirection)(seed % 6), Master = master, GrassBurns = master is null || kin is not null, Waves = kin is { } called ? new[] { (IReadOnlyList<Combatant>)Enumerable.Range(0, called.Count).Select(i => new Combatant(50 + i, called.Data.Name, called.Data.Id, Team.Monsters, called.Data.Level, called.Data.MaxHp, called.Data.DecisionPoints, HexCoord.Zero, called.Data.Deck.Select(c => c.ToDefinition()).ToList(), random, called.Data.ToAiProfile())).ToList() } : System.Array.Empty<IReadOnlyList<Combatant>>() };
             watch?.Watch(session);
+            if (plays is not null)
+            {
+                session.Events.Subscribe<CardPlayedEvent>(e =>
+                {
+                    if (e.Source == hero)
+                    {
+                        plays[e.Card.Id] = plays.GetValueOrDefault(e.Card.Id) + 1;
+                    }
+                });
+            }
+
             session.Start();
             for (int turn = 0; turn < 400 && !session.IsOver && session.Current is { } current; turn++)
             {

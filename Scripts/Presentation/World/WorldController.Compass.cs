@@ -87,9 +87,19 @@ public partial class WorldController
             }
         }
 
+        foreach ((HexCoord cell, string name) in FavourHunts())
+        {
+            Add(cell, name, MapSign.Beast, goal: true);
+        }
+
         foreach ((HexCoord cell, string name) in StoriesOnMap())
         {
             Add(cell, name, MapSign.Friend, goal: true);
+        }
+
+        foreach ((HexCoord cell, string name) in TrailsOnMap())
+        {
+            Add(cell, name, MapSign.Beast, goal: true);
         }
 
         if (FirstDayPlace() is { } telling)

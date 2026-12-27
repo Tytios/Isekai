@@ -93,7 +93,7 @@ public partial class WorldController
     private void OpenBestiary()
     {
         StopWalking();
-        _bestiaryMenu.Open(_bestiary, Species);
+        _bestiaryMenu.Open(CollectionFacts());
     }
 
     /// <summary>Un sort appris chez le maître ; <c>null</c> s'il refuse.</summary>
@@ -200,6 +200,14 @@ public partial class WorldController
                         _bestiary.RecordKill(monster.Id);
                     }
                 }
+            }
+
+            // « --bestiary=fish », « --bestiary=finds » : ces pages, à demi remplies.
+            if (book.EndsWith("=fish", System.StringComparison.Ordinal) || book.EndsWith("=finds", System.StringComparison.Ordinal))
+            {
+                Catalog.Fish.Take(8).ToList().ForEach(f => _fishLog.Best[f.Item.Id] = (f.MinSize + f.MaxSize) / 2);
+                Catalog.Gathering.Take(9).ToList().ForEach(g => _collection.Found[g.ItemId] = 4 + g.Rarity);
+                _bestiaryMenu.Page = book.EndsWith("fish", System.StringComparison.Ordinal) ? CollectionKind.Fish : CollectionKind.Finds;
             }
 
             Callable.From(OpenBestiary).CallDeferred();

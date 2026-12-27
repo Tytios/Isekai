@@ -32,7 +32,9 @@ public enum BlowShape
 /// <param name="AngryReach">Ampleur en colère.</param>
 /// <param name="Rage">Dégâts gagnés par ses attaques ordinaires en colère.</param>
 /// <param name="Cry">Ce qu'il dit à mi-vie.</param>
-public sealed record MasterPlan(int Who, string Name, int Damage, GroundKind Ground, BlowShape Shape, int Reach, BlowShape AngryShape, int AngryReach, int Rage, string Cry);
+/// <param name="CallsKin">En colère, il fait venir ceux qui attendaient (<see cref="CombatSession.Waves"/>).</param>
+/// <param name="CallsRain">En colère, il fait pleuvoir : le feu meurt et la foudre court d'un voisin à l'autre.</param>
+public sealed record MasterPlan(int Who, string Name, int Damage, GroundKind Ground, BlowShape Shape, int Reach, BlowShape AngryShape, int AngryReach, int Rage, string Cry, bool CallsKin = false, bool CallsRain = false);
 
 /// <summary>Un grand coup se prépare : ces cases seront frappées au prochain tour du maître.</summary>
 public sealed record BlowAnnouncedEvent(Combatant Master, string Name, IReadOnlyList<HexCoord> Cells);
@@ -109,6 +111,10 @@ public sealed partial class CombatSession
             master.Edge += plan.Rage;
             Events.Publish(new MasterEnragedEvent(master, plan.Cry));
             ChangeRoom(plan.Ground);
+            if (plan.CallsKin)
+            {
+                CallWave(clear: false);
+            }
         }
 
         // Le premier coup vient dès son deuxième tour : on apprend la règle tôt, quand il reste de quoi se tromper.
@@ -186,7 +192,7 @@ public sealed partial class CombatSession
     {
         if (kind is GroundKind.Fire or GroundKind.Rubble)
         {
-            if (CanStand(cell) && Ground.KindAt(cell) is GroundKind.None or GroundKind.Web)
+            if (CanStand(cell) && Ground.KindAt(cell) is GroundKind.None or GroundKind.Web or GroundKind.Bramble)
             {
                 SetGround(cell, kind, kind == GroundKind.Fire ? Rules.FireRounds : int.MaxValue);
             }

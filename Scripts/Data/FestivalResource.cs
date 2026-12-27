@@ -11,6 +11,12 @@ public partial class FestivalResource : Resource
     [Export]
     public Season Season { get; set; }
 
+    /// <summary>La même à chaque saison : le village n'a que celle-là.</summary>
+    [Export]
+    public bool EverySeason { get; set; }
+
+    public bool IsIn(Season season) => EverySeason || Season == season;
+
     [Export]
     public string Name { get; set; } = string.Empty;
 

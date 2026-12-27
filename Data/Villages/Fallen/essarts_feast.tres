@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="FestivalResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/FestivalResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/ancien.tres" id="r1"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/bucheron.tres" id="r2"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/fileuse.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineur.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineur_roux.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineuse.tres" id="r6"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/mineuse_brune.tres" id="r7"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysan.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysanne.tres" id="r9"]
+[ext_resource type="AudioStream" path="res://Assets/Music/feast_fiddles.ogg" id="r10"]
+[ext_resource type="AudioStream" path="res://Assets/Music/feast_round.ogg" id="r11"]
+[ext_resource type="AudioStream" path="res://Assets/Music/lute_suonatore.ogg" id="r12"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/feast_vanilla_rice.tres" id="r13"]
+[ext_resource type="Resource" path="res://Data/Festivals/feast_grilled_fish.tres" id="r14"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_feast.tscn" id="r15"]
+[ext_resource type="Resource" path="res://Data/Villagers/feast_merchant.tres" id="r16"]
+[ext_resource type="Resource" path="res://Data/Villagers/feast_musician.tres" id="r17"]
+
+
+[resource]
+script = ExtResource("r0")
+Scene = ExtResource("r15")
+EverySeason = true
+Merchant = ExtResource("r16")
+Musician = ExtResource("r17")
+Name = "La Première Planche"
+Coming = PackedStringArray("{quand}, c’est la Première Planche. On scie un tronc à deux, tout le monde regarde, et personne n’a le droit de donner son avis. Godefroy n’y arrive jamais.", "On fait la fête {quand}. Il y aura des copeaux partout, et de la vanille dans tout, même dans la soupe.")
+Hello = PackedStringArray("La première planche, on ne la vend pas. On s’assoit dessus. Viens, il reste un bout.", "Je danse mal, mais avec de la sciure sous les pieds, tout le monde danse mal.", "L’an dernier, à cette heure-ci, j’écoutais le vent. Il chantait faux.", "Goûte ça. Si tu devines ce qu’il y a dedans, c’est de la vanille.")
+Dishes = [ExtResource("r13"), ExtResource("r14")]
+MerchantHello = "Des gens dans les bois, avec une fanfare. Enfin, un luth. J’ai failli continuer tout droit."
+Goods = {
+"honey_jar": 2,
+"road_feast": 2,
+"strong_potion": 1,
+"moonstone": 1
+}
+Tunes = [ExtResource("r10"), ExtResource("r11"), ExtResource("r12")]
+GameName = "Le lancer de hachette"
+GameText = "Cinq hachettes, une rondelle de tamarin. Gaspard s’est mis derrière un arbre. Un gros."
+GameSpeed = 1.45
+GameAcross = 1
+GameDown = 2
+Prize = "heartwood"
+Champion = "Godefroy"
+Crowd = [ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9")]

@@ -51,6 +51,7 @@ public sealed partial class CombatSession
                 CardStep card => CardOf(actor, card) is { } played && (card.Target is null || ById(card.Target) is not null) && TryPlayCard(actor, played, ById(card.Target)),
                 FleeStep => TryFlee(actor),
                 SwapStep => TrySwapWeapon(actor),
+                ToppleStep topple => TryTopple(actor, new HexCoord(topple.Q, topple.R)),
                 EndTurnStep => EndTurn(actor),
                 ComboStep combo => ResolveCombo(actor, combo.Outcome),
                 DefenseStep defense => React(actor, defense.Outcome),
@@ -147,6 +148,12 @@ public sealed partial class CombatSession
             Mix(cell.Q);
             Mix(cell.R);
             Mix(((int)patch.Kind * 100) + patch.RoundsLeft);
+        }
+
+        foreach (HexCoord cell in Ground.Toppled.OrderBy(c => c.Q).ThenBy(c => c.R))
+        {
+            Mix(cell.Q);
+            Mix(cell.R);
         }
 
         return unchecked((int)hash);

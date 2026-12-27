@@ -696,6 +696,11 @@ public partial class WorldController : Node3D
         _exploredRuins.UnionWith(save.World.ExploredRuins.Select(ParseCell).OfType<HexCoord>());
         _wokenRuins.UnionWith(save.World.WokenRuins.Select(ParseCell).OfType<HexCoord>());
         _fugitives = new Fugitives(save.World.Fugitives, save.World.FugitiveCount);
+        foreach ((string great, GreatBeastState trail) in save.World.Greats)
+        {
+            _greats[great] = trail;
+        }
+
         _rumors = new RumorBook(save.World.Rumors, save.World.News);
         _chronicle = new Chronicle(save.World.Chronicle);
         LoadVillageSave(save);
@@ -739,6 +744,7 @@ public partial class WorldController : Node3D
             ChestWeapons = _chest.Weapons.ToList(),
             Trophies = _trophies.Capture(),
             Fishing = _fishLog,
+            Finds = _collection,
             Tutorial = _tutorial.Step,
             FirstDay = _firstDays.Current?.Id,
             FirstDeeds = _firstDays.Deeds.OrderBy(d => d).ToList(),
@@ -766,6 +772,7 @@ public partial class WorldController : Node3D
             Lapsed = _lapsed.ToList(),
             Fugitives = _fugitives.All.ToList(),
             FugitiveCount = _fugitives.Count,
+            Greats = _greats.ToDictionary(kv => kv.Key, kv => kv.Value),
             ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
             Explored = CellRuns.Encode(_fog.Explored),
             PlaySeconds = PlaySeconds,
@@ -1291,8 +1298,15 @@ public partial class WorldController : Node3D
             RefreshFog(force: true);
         }
 
-        // « --near=monstre » : place le héros à 3 dalles du repaire de ce monstre (tests).
-        if (args.FirstOrDefault(a => a.StartsWith("--near=", System.StringComparison.Ordinal)) is { } near
+        // « --near=monstre » : place le héros à 3 dalles du repaire de ce monstre (tests) ; on l'amène s'il n'y en a pas ici.
+        string? near = args.FirstOrDefault(a => a.StartsWith("--near=", System.StringComparison.Ordinal));
+        if (near is not null
+            && _monsters.All(m => m.Data.Id != near["--near=".Length..]) && Species.FirstOrDefault(m => m.Id == near["--near=".Length..]) is { } brought)
+        {
+            SpawnMonster(brought, HexCoord.Range(_camp, 10).Where(c => c.DistanceTo(_camp) >= 7 && _map.IsWalkable(c) && _map.Contains(c)).OrderBy(c => c.Q).ThenBy(c => c.R).First());
+        }
+
+        if (near is not null
             && _monsters.FirstOrDefault(m => m.Data.Id == near["--near=".Length..]) is { } target
             && HexCoord.Ring(target.Home, 3).Where(_map.IsWalkable).OrderBy(c => c.DistanceTo(HexCoord.Zero)).Cast<HexCoord?>().FirstOrDefault() is { } spot)
         {
@@ -1647,8 +1661,9 @@ public partial class WorldController : Node3D
             Rule = ArenaPlaces.RuleOf(place),
             Goal = plan.Ward is null || ward is not null ? plan.Goal : null,
             Waves = waves,
-            Master = byCombatant.Where(f => f.Value.IsMaster).Select(f => _dungeon?.Data.PlanFor(f.Key.Id)).FirstOrDefault(),
+            Master = byCombatant.Select(f => GreatOf(f.Value.Data)?.PlanFor(f.Key.Id) ?? (f.Value.IsMaster ? _dungeon?.Data.PlanFor(f.Key.Id) : null)).FirstOrDefault(p => p is not null),
         };
+        WatchTheSky(session);
         // Mémoire des monstres (§9) : un coup préparé qui touche est une leçon pour l'espèce.
         var lessons = new List<string>();
         CountHits(session, hero);
@@ -1941,6 +1956,7 @@ public partial class WorldController : Node3D
         }
 
         SettleExam(session, byCombatant);
+        SettleGreat(session, byCombatant);
         EndLoneFight(session, byCombatant);
         if (session.Outcome == CombatOutcome.Defeat)
         {

@@ -76,6 +76,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "Le premier litre du nouveau champ, je l’ai gardé. Pour les grandes occasions, ou les brûlures."
+AfterWork = "valronce_geranium"
+
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("r5")
+Text = "Quatre lingots, six pierres. Mon cuivre t’aime bien. Il n’a jamais aimé mes maris."
+AfterWork = "valronce_still"
+
 [resource]
 script = ExtResource("r0")
 Id = "apolline"
@@ -88,5 +98,6 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
 Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
 NeedsWork = "valronce_still"
+Memories = [SubResource("m0"), SubResource("m1")]
 Wares = PackedStringArray("healing_potion", "poultice", "antidote")
 TradeHint = "Des fioles, des baumes. Rien qui se boive pour le plaisir."

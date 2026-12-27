@@ -29,6 +29,10 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.MultilineText)]
     public string Lore { get; set; } = string.Empty;
 
+    /// <summary>Le village autour duquel cette espèce vit, et nulle part ailleurs (vide : partout).</summary>
+    [Export]
+    public string Region { get; set; } = string.Empty;
+
     /// <summary>Rang de puissance, du niveau de l'espèce.</summary>
     public MonsterRank Rank => MonsterRanks.OfLevel(Level);
 

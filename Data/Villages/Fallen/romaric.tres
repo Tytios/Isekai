@@ -45,6 +45,11 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "Le bureau le plus haut du pays, et c’est toi qui en as payé les poutres. Je l’ai noté, et j’ai posé une pierre dessus."
+AfterWork = "hauteclame_guild"
+
 [resource]
 script = ExtResource("r0")
 Id = "romaric"
@@ -57,3 +62,4 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0")]
 Lines = [SubResource("l0"), SubResource("l1")]
 NeedsWork = "hauteclame_guild"
+Memories = [SubResource("m0")]

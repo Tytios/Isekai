@@ -59,8 +59,12 @@
 [ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_life_2.tscn" id="r56"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_life_3.tscn" id="r57"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts_life_4.tscn" id="r58"]
-[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts.tscn" id="r59"]
-[ext_resource type="Resource" path="res://Data/Villages/counter_talk.tres" id="r60"]
+[ext_resource type="Script" path="res://Scripts/Data/FavourStepResource.cs" id="r59"]
+[ext_resource type="Script" path="res://Scripts/Data/FavourResource.cs" id="r60"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/essarts.tscn" id="r61"]
+[ext_resource type="Resource" path="res://Data/Villages/counter_talk.tres" id="r62"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/coach_essarts.tscn" id="r63"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/essarts_feast.tres" id="r64"]
 
 [sub_resource type="Resource" id="work_essarts_entry"]
 script = ExtResource("r3")
@@ -429,11 +433,106 @@ DeathVariants = PackedStringArray("Death_C")
 DeathHeavyAnimation = "Death_B"
 LabelHeight = 2.2
 
+[sub_resource type="Resource" id="gudrun_0"]
+script = ExtResource("r59")
+Ask = "Gudrun sonne sourd. Elle fait semblant que non. C’est son socle : il lui faut du cœur de tamarin, deux morceaux, sans un nœud. Je ne peux pas y aller, elle n’aime pas rester seule."
+Thanks = "Écoute. … Là. Tu as entendu ? Elle a dit merci. Enfin, elle a dit « ding »."
+Materials = {
+"heartwood": 2
+}
+Gifts = {
+"whetstone": 1
+}
+RewardXp = 90
+
+[sub_resource type="Resource" id="gudrun_1"]
+script = ExtResource("r59")
+Ask = "Maintenant qu’elle chante, c’est mon marteau qui ne suit plus. J’en refais un. Trois lingots pour la tête, et deux crocs de fer : dans la trempe, ils la rendent têtue."
+Thanks = "Têtu comme il faut. Il rebondit tout seul. On dirait qu’ils se parlent, tous les deux. Je les laisse."
+Materials = {
+"iron_ingot": 3,
+"iron_fang": 2
+}
+Gifts = {
+"mending_kit": 2
+}
+RewardXp = 130
+
+[sub_resource type="Resource" id="gudrun_2"]
+script = ExtResource("r59")
+Ask = "La première pièce faite avec les deux ne se vend pas, c’est la règle. Elle est pour toi. Il me manque du cuir, trois morceaux, et un peu de honte pour te demander encore quelque chose."
+Thanks = "Voilà. Il y a une marque dessous, toute petite. C’est un G. Ce n’est pas moi qui signe."
+Materials = {
+"leather": 3
+}
+Gifts = {
+"twin_belt": 1,
+"strong_potion": 1
+}
+RewardXp = 200
+
+[sub_resource type="Resource" id="gudrun"]
+script = ExtResource("r60")
+Id = "gudrun"
+Who = "ulric"
+Title = "La voix de Gudrun"
+Steps = [SubResource("gudrun_0"), SubResource("gudrun_1"), SubResource("gudrun_2")]
+After = PackedStringArray("Gudrun reconnaît ton pas. Elle a sonné avant que tu passes la porte.", "Elle est de bonne humeur. Pose ta lame, on en profite.")
+GivesBed = false
+
+[sub_resource type="Resource" id="nest_0"]
+script = ExtResource("r59")
+Ask = "L’oiseau de la cheminée a trois petits. Ils crient dès que j’allume le four. Moi, je cuisine pour des gens. Quatre vers de terre, tu crois que ça se trouve ?"
+Thanks = "Ils ont tout avalé, puis ils m’ont regardée comme si j’avais oublié le dessert."
+Materials = {
+"earthworm": 4
+}
+Gifts = {
+"hearty_stew": 1
+}
+RewardXp = 70
+
+[sub_resource type="Resource" id="nest_1"]
+script = ExtResource("r59")
+Ask = "Ils apprennent à voler. Dans ma salle. J’ai retrouvé une plume dans une chope. Il leur faut un vrai nid, sous l’avant-toit : cinq bottes de vacoa, et une peau de loup pour le fond. L’oiseau a des goûts de luxe."
+Thanks = "Il a fait trois fois le tour, il a déplacé un brin, et il est entré. Je connais des clients plus difficiles."
+Materials = {
+"plant_fiber": 5,
+"wolf_pelt": 1
+}
+Gifts = {
+"travel_ration": 2,
+"healing_potion": 1
+}
+RewardXp = 110
+
+[sub_resource type="Resource" id="nest_2"]
+script = ExtResource("r59")
+Ask = "La chambre du haut, je ne la loue pas. Je disais qu’il y avait des courants d’air. En vrai, je la gardais, je ne savais pas pour qui. Il me faut une pièce de toile et un pot de miel, et tu ne poses pas de questions."
+Thanks = "La toile, c’est pour le rideau. Le miel, c’est pour demain matin. Et la clé, c’est pour toi. Ici, tu ne paies plus jamais ton lit."
+Materials = {
+"cloth": 1,
+"honey_jar": 1
+}
+Gifts = {
+
+}
+RewardXp = 160
+
+[sub_resource type="Resource" id="nest"]
+script = ExtResource("r60")
+Id = "nest"
+Who = "clarisse"
+Title = "Le locataire du conduit"
+Steps = [SubResource("nest_0"), SubResource("nest_1"), SubResource("nest_2")]
+After = PackedStringArray("Ta chambre est faite. L’oiseau dort juste au-dessus. Il ronfle.", "Tu as ta clé, alors ne frappe pas. On frappe chez les autres.")
+GivesBed = true
+
 [resource]
 script = ExtResource("r0")
 Look = "village"
 Id = "essarts"
-Scene = ExtResource("r59")
+Scene = ExtResource("r61")
 Layout = 3
 Name = "Les Essarts"
 Cell = Vector2i(14, 6)
@@ -444,9 +543,45 @@ RoadFrom = ""
 Hearsay = "« {lieu}, le vieux chemin mène aux Essarts. Il y avait une scierie qu’on entendait d’ici. On ne l’entend plus. Il reste deux personnes, et elles ne demandent rien. Va donc leur demander. »"
 Stock = [ExtResource("r42"), ExtResource("r43"), ExtResource("r44"), ExtResource("r45"), ExtResource("r46"), ExtResource("r47"), ExtResource("r48"), ExtResource("r49"), ExtResource("r50"), ExtResource("r51")]
 WeaponStock = [ExtResource("r52"), ExtResource("r53")]
-Counter = ExtResource("r60")
+Counter = ExtResource("r62")
 Villagers = [ExtResource("r23"), ExtResource("r24"), ExtResource("r25"), ExtResource("r26"), ExtResource("r27"), ExtResource("r28"), ExtResource("r29"), ExtResource("r30")]
 WorksHello = "Une porte sortie de ses gonds, plantée droit dans la terre. On y a cloué des papiers, un par lieu à relever."
 Works = [SubResource("work_essarts_entry"), SubResource("work_essarts_well"), SubResource("work_essarts_sawmill"), SubResource("work_essarts_vanilla"), SubResource("work_essarts_forge"), SubResource("work_essarts_inn"), SubResource("work_essarts_weaving"), SubResource("work_essarts_tower"), SubResource("work_essarts_guild")]
 LifeScenes = [ExtResource("r54"), ExtResource("r55"), ExtResource("r56"), ExtResource("r57"), ExtResource("r58")]
 Folk = [SubResource("folk0"), SubResource("folk1"), SubResource("folk2"), SubResource("folk3"), SubResource("folk4"), SubResource("folk5"), SubResource("folk6"), SubResource("folk7"), SubResource("folk8")]
+CoachScene = ExtResource("r63")
+Favours = [SubResource("gudrun"), SubResource("nest")]
+FeastDay = 1
+Festivals = [ExtResource("r64")]
+Flows = {
+"wood_log": 3.0,
+"heartwood": 0.6,
+"plant_fiber": 1.5,
+"vanilla_pod": 0.9,
+"flour": -1.2,
+"salt": -0.4,
+"iron_ingot": -0.4,
+"tools": -0.25,
+"ale": -0.4
+}
+Reserve = {
+"wood_log": 14,
+"heartwood": 3,
+"plant_fiber": 8,
+"vanilla_pod": 3,
+"flour": 7,
+"salt": 4,
+"tools": 3,
+"ale": 5,
+"iron_ingot": 3
+}
+LocalPrices = {
+"wood_log": 0.6,
+"heartwood": 0.6,
+"plant_fiber": 0.7,
+"vanilla_pod": 0.6,
+"flour": 1.25,
+"salt": 1.25,
+"tools": 1.2,
+"iron_ore": 1.2
+}

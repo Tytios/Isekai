@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CollectionPageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CollectionPageResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "rank_a"
+Title = "RANG A"
+Kind = 0
+Entries = PackedStringArray()
+Region = ""
+Rank = 4
+Copper = 900
+Gifts = Dictionary[String, int]({"mana_crystal": 3})
+Words = "Il existe trois dessins de cette page dans tout le pays. Les deux autres sont faux. Je le sais, maintenant."

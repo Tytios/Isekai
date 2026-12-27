@@ -120,6 +120,44 @@ public class GearKnackTests
     }
 
     [Fact]
+    public void Rooted_HealsWhoStaysPut_AndCannotBePushed()
+    {
+        Combatant hero = Hero(new Perks { Rooted = 3 }, hp: 20), foe = TestCards.Monster(new HexCoord(5, 0), hp: 60);
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, foe);
+        PassRound(combat, hero, foe);
+        Assert.Equal(23, hero.Hp);
+        combat.TryMove(hero, new HexCoord(0, 1));
+        PassRound(combat, hero, foe);
+        Assert.Equal(23, hero.Hp);
+        Assert.Equal(PushEnd.Held, combat.ForecastPush(foe.Position, hero, 2).End);
+    }
+
+    [Fact]
+    public void Shell_CapsASingleBlow_NotTheSum()
+    {
+        Combatant hero = Hero(new Perks { Shell = 30 }), brute = TestCards.Monster(new HexCoord(1, 0), hp: 60);
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, brute);
+        Assert.Equal(9, combat.PreviewDamage(brute, hero, 40));
+        Assert.Equal(4, combat.PreviewDamage(brute, hero, 4));
+        combat.DealDamage(brute, hero, 40);
+        combat.DealDamage(brute, hero, 40);
+        Assert.Equal(12, hero.Hp);
+    }
+
+    [Fact]
+    public void Spark_JumpsToTheNeighbours_OncePerTurn()
+    {
+        Combatant hero = Hero(new Perks { Spark = 4 }), foe = TestCards.Monster(new HexCoord(1, 0), hp: 60);
+        var second = new Combatant(9, "Autre", "other", Team.Monsters, 1, 20, 4, new HexCoord(2, 0), new[] { TestCards.Bite }, new SeededRandom(2), new AiProfile());
+        var far = new Combatant(10, "Loin", "other", Team.Monsters, 1, 20, 4, new HexCoord(4, 0), new[] { TestCards.Bite }, new SeededRandom(3), new AiProfile());
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, foe, second, far);
+        combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.Strike), foe);
+        Assert.Equal((16, 20), (second.Hp, far.Hp));
+        combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.Strike), foe);
+        Assert.Equal(16, second.Hp);
+    }
+
+    [Fact]
     public void Preview_ShowsTheSameThing()
     {
         Combatant hero = Hero(new Perks { Stride = 3, Spare = 1 });

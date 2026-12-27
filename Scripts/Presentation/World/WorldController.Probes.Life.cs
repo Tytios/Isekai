@@ -181,7 +181,7 @@ public partial class WorldController
             return;
         }
 
-        if (scene.StartsWith("works", StringComparison.Ordinal) || scene.StartsWith("ruins", StringComparison.Ordinal) || scene.StartsWith("feast", StringComparison.Ordinal))
+        if (scene.StartsWith("works", StringComparison.Ordinal) || scene.StartsWith("ruins", StringComparison.Ordinal) || scene.StartsWith("feast", StringComparison.Ordinal) || scene.StartsWith("coach", StringComparison.Ordinal))
         {
             await ShowVillageLife(scene);
             return;

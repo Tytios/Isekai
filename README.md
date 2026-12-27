@@ -72,6 +72,9 @@ Ou à la main :
 | `--play-journal` | Développement : tient le journal de partie même pendant une vérification ou une capture (il est dans `user://journal`) |
 | `--balance=rare` | Développement : ce que chaque pièce rare change aux chances de gagner |
 | `--show=versions` / `--show=dungeonmaster:0` | Développement : le choix entre deux versions d'une carte ; le combat contre le maître d'un donjon (0 à 5), arrêté sur son grand coup avec `--hold-blow` |
+| `--bestiary` | Développement : ouvre la collection (`=full` : tout le bestiaire ; `=fish`, `=finds` : ces pages, à demi remplies) |
+| `--show=coach` / `--show=trace:old_root` | Développement : l'arrêt de la carriole (`coach_menu` : le choix du trajet) ; une trace de grande bête (`amber_queen`, `thunderhorn`) |
+| `--balance=cards1` / `greats` / `money` | Développement : ce que vaut chaque carte (`cards1` à `cards4`), les grandes bêtes rares, ce que laisse chaque monstre |
 | `--show=fish` / `fish:bite` / `fish:fight` | Développement : au bord de l'eau, une ligne lancée, à l'instant voulu |
 | `--town=essarts --show=ruins_3` | Développement : un village à relever, trois lieux rebâtis (0 à 9 ; `_notice` les demandes, `_forge`, `_well`… devant ce lieu) |
 | `--town=combegrise` | Développement : avec `--show=works_…` ou `--show=feast`, dans un autre village (`_bell`, `_winch`, `_bath`, `_glass`) |
@@ -151,7 +154,7 @@ Le jeu lui-même est contrôlé par des sondes (`--probe`, dernière étape de `
 
 **Manette** (Xbox, PlayStation, Switch) : branchée, elle marche tout de suite, et l'aide à l'écran nomme ses boutons. En marchant :
 sticks pour avancer et regarder, A interagir, B s'accroupir, X deck, Y sac, LB quêtes, RB métiers, LT cheval, RT sprinter, stick
-droit enfoncé pour le zoom, croix pour rang, bestiaire, méditation et cadre du héros. En combat : LB et RB passent les cartes, RT la cible, A joue
+droit enfoncé pour le zoom, croix pour rang, collection, méditation et cadre du héros. En combat : LB et RB passent les cartes, RT la cible, A joue
 ou marche, B annule, Y valide le tour, LT + croix commande les alliés. Dans une fenêtre : A valide, B ferme. Rôles : `PadMap`.
 
 Plein écran : dans les options seulement (aucune touche, pour ne pas basculer par mégarde). Lancé depuis

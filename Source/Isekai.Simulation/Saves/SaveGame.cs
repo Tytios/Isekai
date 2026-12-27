@@ -92,6 +92,9 @@ public sealed record HeroSave
     /// <summary>Carnet de pêche. Absent des anciennes sauvegardes : vide.</summary>
     public World.FishingSave? Fishing { get; init; }
 
+    /// <summary>Carnet de collection. Absent des anciennes sauvegardes : <c>null</c>, on part de ce qu'il y a dans le sac.</summary>
+    public Progression.CollectionSave? Finds { get; init; }
+
     /// <summary>Contenu de la bourse (en cuivre). Absent des anciennes sauvegardes : <c>null</c>, la bourse de départ.</summary>
     public int? Gold { get; init; }
 
@@ -254,6 +257,9 @@ public sealed record WorldSave
     /// <summary>Combien il y en a eu en tout (pour ne pas reprendre les mêmes noms).</summary>
     public int FugitiveCount { get; init; }
 
+    /// <summary>Les grandes bêtes : où en est la piste de chacune.</summary>
+    public Dictionary<string, World.GreatBeastState> Greats { get; init; } = new();
+
     /// <summary>Ce que le monde retient du héros.</summary>
     public Town.ChronicleSave Chronicle { get; init; } = new();
 
@@ -312,6 +318,9 @@ public sealed record VillageSave
 
     /// <summary>Ses chantiers (absent des anciennes sauvegardes : rien n'est commencé).</summary>
     public Town.VillageWorksSave? Works { get; init; }
+
+    /// <summary>Services rendus à ses habitants.</summary>
+    public Dictionary<string, Town.FavourSave>? Favours { get; init; }
 
     /// <summary>Ce que le héros a fait à la dernière fête.</summary>
     public Town.FestivalSave? Festival { get; init; }

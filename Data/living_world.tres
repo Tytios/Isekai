@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="UnitVisualResource"]
 [ext_resource type="Resource" path="res://Data/Peddlers/maude.tres" id="maude_tres"]
 [ext_resource type="Resource" path="res://Data/Peddlers/anselme.tres" id="anselme_tres"]
+[ext_resource type="Resource" path="res://Data/Peddlers/sidonie.tres" id="sidonie_tres"]
 [ext_resource type="Resource" path="res://Data/Monsters/bandit.tres" id="bandit_tres"]
 [ext_resource type="Resource" path="res://Data/Monsters/marauder.tres" id="marauder_tres"]
 [ext_resource type="Resource" path="res://Data/Monsters/bandit_archer.tres" id="bandit_archer_tres"]
@@ -34,6 +35,7 @@ LabelHeight = 2.6
 [resource]
 script = ExtResource("script")
 Peddlers = [ExtResource("maude_tres"), ExtResource("anselme_tres")]
+Coach = ExtResource("sidonie_tres")
 BanditsFromDay = 2
 Rookie = ExtResource("marauder_tres")
 Thug = ExtResource("bandit_tres")

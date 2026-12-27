@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r0"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/amber_queen.png" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_legs.glb" id="r2"]
+[ext_resource type="Resource" path="res://Data/Cards/amber_mandible.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Cards/amber_lance.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Cards/amber_flow.tres" id="r5"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r6"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/reine_ambree.glb" id="r7"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r8"]
+[ext_resource type="Resource" path="res://Data/Items/honey_jar.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Items/venom_gland.tres" id="r10"]
+[ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r11"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r6")
+Model = ExtResource("r7")
+IdleAnimation = "Idle"
+WalkAnimation = "Walk"
+HitAnimation = "Hit"
+DeathAnimation = "Death"
+Body = 0
+Scale = 1.15
+LabelHeight = 2.6
+Voice = "spider"
+SoundPitch = 0.9
+ImpactColor = Color(1, 0.65, 0.15, 1)
+WalkPace = 1.5
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r8")
+Item = ExtResource("r9")
+Chance = 1.0
+Min = 3
+Max = 5
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r8")
+Item = ExtResource("r10")
+Chance = 1.0
+Min = 2
+Max = 3
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r8")
+Item = ExtResource("r11")
+Chance = 1.0
+Min = 1
+Max = 2
+
+[resource]
+script = ExtResource("r0")
+Id = "amber_queen"
+Name = "La Reine ambrée"
+PluralName = "Reines ambrées"
+Lore = "Elle ne pond plus depuis longtemps. Elle garde. Quoi, personne n’est revenu avec la réponse, mais plusieurs en sont revenus collants."
+Region = "valronce"
+Portrait = ExtResource("r1")
+Trophy = ExtResource("r2")
+Level = 12
+MaxHp = 128
+DecisionPoints = 12
+IsHeavy = true
+WalksWebs = true
+Armor = 2
+IsBoss = true
+StatusPreference = 3
+Temperament = 0
+SightRange = 13.0
+SightHalfAngle = 120.0
+HearingRange = 9.0
+SmellRange = 6.0
+ChaseSpeed = 5.2
+Memory = 7.0
+AvoidLevelGap = 99
+WanderRadius = 0
+TerritoryRadius = 2
+CarcassKilos = 260.0
+Deck = [ExtResource("r3"), ExtResource("r4"), ExtResource("r5")]
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]

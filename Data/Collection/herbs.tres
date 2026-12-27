@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CollectionPageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CollectionPageResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "herbs"
+Title = "SIMPLES"
+Kind = 2
+Entries = PackedStringArray("vital_herb", "bitter_root", "geranium", "mist_flower")
+Region = ""
+Rank = 0
+Copper = 70
+Gifts = Dictionary[String, int]({"poultice": 3})
+Words = "Elles vont sécher entre deux cartes. Dans dix ans, la page sentira encore."

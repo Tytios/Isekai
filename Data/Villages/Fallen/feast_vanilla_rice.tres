@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="r0"]
+
+
+[resource]
+script = ExtResource("r0")
+Id = "feast_vanilla_rice"
+Name = "Riz au lait à la vanille"
+Description = "Une gousse entière par marmite. Fantine a compté les cuillères qui repartaient."
+Price = 12
+MaxHp = 5
+Fatigue = 0.8

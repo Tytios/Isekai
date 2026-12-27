@@ -76,6 +76,11 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "Les dix bottes de vacoa que tu as apportées, elles sont toutes quelque part dans le village. Regarde les gens : ils portent tes feuilles."
+AfterWork = "essarts_weaving"
+
 [resource]
 script = ExtResource("r0")
 Id = "maelle"
@@ -88,5 +93,6 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
 Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
 NeedsWork = "essarts_weaving"
+Memories = [SubResource("m0")]
 SellsEverythingElse = true
 TradeHint = "Des ceintures, du tissu, et ce que la route apporte."

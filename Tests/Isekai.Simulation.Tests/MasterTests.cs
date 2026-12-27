@@ -31,6 +31,54 @@ public class MasterTests
         }
     }
 
+    /// <summary>Descend le maître sous la moitié de sa vie, puis lui rend la main.</summary>
+    private static void Anger(CombatSession combat, Combatant hero, Combatant master)
+    {
+        combat.DealDamage(hero, master, (master.MaxHp / 2) + 5);
+        combat.EndTurn(hero);
+        Assert.True(combat.MasterEnraged);
+    }
+
+    [Fact]
+    public void Anger_BringsTheRain_OnlyForTheOnesWhoCallIt()
+    {
+        (CombatSession combat, Combatant hero, Combatant master) = Fight(Plan() with { CallsRain = true });
+        Assert.False(combat.Damp);
+        Anger(combat, hero, master);
+        Assert.True(combat.Damp);
+
+        (combat, hero, master) = Fight(Plan());
+        Anger(combat, hero, master);
+        Assert.False(combat.Damp);
+    }
+
+    [Fact]
+    public void Anger_BringsTheKin_AndTheFightIsWonOnlyOnceEveryoneIsDown()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero), master = TestCards.Monster(new HexCoord(3, 0), hp: 60);
+        var kin = new Combatant(8, "Frelon", "hornet", Team.Monsters, 1, 5, 6, HexCoord.Zero, new[] { TestCards.Bite }, new SeededRandom(4), new AiProfile());
+        var combat = new CombatSession(TestCards.OpenField(), new[] { hero, master }, new CombatRules(), new SeededRandom(1)) { Master = Plan() with { Who = master.Id, CallsKin = true }, Waves = new[] { new[] { kin } } };
+        combat.Start();
+        Assert.DoesNotContain(kin, combat.Combatants);
+        Anger(combat, hero, master);
+        Assert.Contains(kin, combat.Combatants);
+        combat.DealDamage(hero, master, 99);
+        Assert.False(combat.IsOver);
+        combat.DealDamage(hero, kin, 99);
+        Assert.Equal(CombatOutcome.Victory, combat.Outcome);
+    }
+
+    [Fact]
+    public void KinNeverCalled_DoNotKeepTheFightGoing()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero), master = TestCards.Monster(new HexCoord(3, 0), hp: 10);
+        Combatant kin = new(8, "Frelon", "hornet", Team.Monsters, 1, 5, 6, HexCoord.Zero, new[] { TestCards.Bite }, new SeededRandom(4), new AiProfile());
+        var combat = new CombatSession(TestCards.OpenField(), new[] { hero, master }, new CombatRules(), new SeededRandom(1)) { Master = Plan() with { Who = master.Id, CallsKin = true }, Waves = new[] { new[] { kin } } };
+        combat.Start();
+        combat.DealDamage(hero, master, 99);
+        Assert.Equal(CombatOutcome.Victory, combat.Outcome);
+    }
+
     [Fact]
     public void Blow_IsAnnouncedAFullTurnAhead_AroundTheHero()
     {

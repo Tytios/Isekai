@@ -65,7 +65,9 @@ public partial class WorldController
         var spawns = new Godot.Collections.Array<MonsterSpawnResource>(Spawns);
         foreach (Settlement town in _settlements.Where(s => s.Data.IsFallen))
         {
-            Dictionary<string, MonsterResource> species = town.Data.Works.Select(w => w.Prey).OfType<MonsterResource>().DistinctBy(m => m.Id).ToDictionary(m => m.Id);
+            Dictionary<string, MonsterResource> species = town.Data.Works.Select(w => w.Prey).Concat(town.Data.Favours.SelectMany(f => f.Steps).Select(s => s.Prey)).OfType<MonsterResource>()
+                // Les bêtes du coin en dernier : les repaires déjà connus ne bougent pas.
+                .Concat(Catalog.Monsters.Where(m => m.Region == town.Data.Id && !m.IsBoss)).DistinctBy(m => m.Id).ToDictionary(m => m.Id);
             foreach ((string id, HexCoord cell) in VillageRevival.LairsAround(town.Cell, species.Keys, c => IsLand(c) && !InVillage(c), Seed))
             {
                 _preyLairs[(town.Data.Id, id)] = cell;

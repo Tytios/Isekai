@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="r0"]
+
+
+[resource]
+script = ExtResource("r0")
+Id = "feast_stone_soup"
+Name = "Soupe au caillou"
+Description = "Le caillou reste au fond : il garde la soupe chaude. Aldric les choisit. Brune les rend."
+Price = 18
+MaxHp = 6
+Armor = 2

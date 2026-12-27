@@ -15,7 +15,11 @@ public partial class CombatGroundView : Node3D
     private static readonly Color Ember = new(1f, 0.36f, 0.08f);
     private static readonly Color Frost = new(0.42f, 0.74f, 1f);
     private static readonly Color Danger = new(1f, 0.16f, 0.10f);
+    private static readonly Color Spark = new(0.62f, 0.86f, 1f);
     private static readonly Color Stone = new(0.42f, 0.40f, 0.40f);
+    private static readonly Color Briar = new(0.13f, 0.24f, 0.10f);
+    private static readonly Color Blossom = new(0.86f, 0.34f, 0.52f);
+    private static readonly Color Resin = new(0.95f, 0.50f, 0.08f);
     private static readonly Color Silk = new(0.93f, 0.95f, 1f, 0.85f);
 
     private readonly HexGridView _grid;
@@ -60,6 +64,8 @@ public partial class CombatGroundView : Node3D
             GroundKind.Fire => Fire(),
             GroundKind.Ice => Ice(cell),
             GroundKind.Rubble => Rubble(cell),
+            GroundKind.Bramble => Brambles(cell),
+            GroundKind.Amber => Amber(cell),
             _ => Web(),
         };
         Place(cell, patch);
@@ -126,6 +132,54 @@ public partial class CombatGroundView : Node3D
         };
         Place(cell, dust);
         dust.Finished += dust.QueueFree;
+    }
+
+    /// <summary>Le courant saute de la cible à tous ceux qu'il touche : des traits brisés qui s'éteignent aussitôt.</summary>
+    public void Arc(HexCoord from, IEnumerable<Vector3> to)
+    {
+        var node = new Node3D();
+        Place(from, node);
+        StandardMaterial3D glow = Matte(Spark, 0.95f);
+        glow.ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded;
+        glow.CullMode = BaseMaterial3D.CullModeEnum.Disabled;
+        Vector3 start = node.GlobalPosition + (Vector3.Up * 0.5f);
+        node.AddChild(Bolt(new Vector3(0.4f, 5f, 0f), Vector3.Up * 0.5f, 3, glow));
+        int seed = 5;
+        foreach (Vector3 end in to)
+        {
+            if (end.DistanceTo(node.GlobalPosition) > 0.3f)
+            {
+                node.AddChild(Bolt(Vector3.Up * 0.5f, end - start + Vector3.Up, seed++, glow));
+            }
+        }
+
+        var light = new OmniLight3D { LightColor = Spark, LightEnergy = 5f, OmniRange = 7f, Position = Vector3.Up * 1.2f };
+        node.AddChild(light);
+        Tween tween = node.CreateTween();
+        tween.TweenProperty(glow, "albedo_color:a", 0f, 0.45).SetEase(Tween.EaseType.In);
+        tween.Parallel().TweenProperty(light, "light_energy", 0f, 0.45);
+        tween.TweenCallback(Callable.From(node.QueueFree));
+    }
+
+    // Un ruban brisé entre deux points ; toujours le même tracé pour la même graine.
+    private static MeshInstance3D Bolt(Vector3 from, Vector3 to, int seed, Material material)
+    {
+        var mesh = new ImmediateMesh();
+        mesh.SurfaceBegin(Mesh.PrimitiveType.TriangleStrip, material);
+        const int Bends = 8;
+        for (int i = 0; i <= Bends; i++)
+        {
+            float t = i / (float)Bends;
+            float stray = i is 0 or Bends ? 0f : (((seed * 37) + (i * 53)) % 11 - 5) * 0.05f;
+            Vector3 at = from.Lerp(to, t) + new Vector3(stray, stray * 0.6f, -stray);
+            Vector3 side = Vector3.Up.Cross(to - from) is var cross && cross.Length() > 0.5f ? Vector3.Up : Vector3.Right;
+            float width = 0.09f * (1f - (0.6f * t));
+            mesh.SurfaceAddVertex(at - (side * width));
+            mesh.SurfaceAddVertex(at + (side * width));
+        }
+
+        mesh.SurfaceEnd();
+        return new MeshInstance3D { Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     }
 
     /// <summary>Les cases d'un grand coup annoncé : elles rougeoient jusqu'à ce qu'il tombe (liste vide : plus rien).</summary>
@@ -233,6 +287,61 @@ public partial class CombatGroundView : Node3D
                 Mesh = new SphereMesh { Radius = size, Height = size * 1.5f, RadialSegments = 5, Rings = 2, Material = Matte(Stone.Lightened((i % 3) * 0.08f), 1f) },
                 Position = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * _radius * (0.18f + (i * 0.095f)) + (Vector3.Up * size * 0.35f),
                 RotationDegrees = new Vector3(i * 37f, i * 71f, seed % 90),
+            });
+        }
+
+        return node;
+    }
+
+    /// <summary>Ronces : des arceaux qui se croisent, hérissés d'épines, une fleur par-ci par-là.</summary>
+    private Node3D Brambles(HexCoord cell)
+    {
+        var node = new Node3D();
+        int seed = Mathf.Abs((cell.Q * 29) + (cell.R * 13));
+        StandardMaterial3D stem = Matte(Briar, 1f), thorn = Matte(Briar.Lightened(0.35f), 1f), petal = Matte(Blossom, 1f);
+        for (int i = 0; i < 6; i++)
+        {
+            float turn = (i * 1.05f) + (seed % 6 * 0.17f), reach = _radius * (0.42f + (((seed + i) % 4) * 0.09f)), rise = 0.22f + (((seed + (i * 3)) % 5) * 0.035f);
+            var side = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
+            Vector3 center = side.Rotated(Vector3.Up, 1.9f) * _radius * 0.32f;
+            // Un arceau en quatre tronçons, du sol au sol.
+            for (int k = 0; k < 4; k++)
+            {
+                Vector3 At(int step) => center + (side * reach * (1f - (step * 0.5f))) + (Vector3.Up * rise * Mathf.Sin(Mathf.Pi * step / 4f));
+                Vector3 from = At(k), to = At(k + 1);
+                var piece = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.022f, BottomRadius = 0.032f, Height = from.DistanceTo(to) * 1.1f, RadialSegments = 5, Rings = 1, Material = stem }, Position = (from + to) * 0.5f, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+                piece.Quaternion = new Quaternion(Vector3.Up, (to - from).Normalized());
+                node.AddChild(piece);
+                node.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0f, BottomRadius = 0.025f, Height = 0.12f, RadialSegments = 4, Rings = 1, Material = thorn }, Position = to + (Vector3.Up * 0.05f), RotationDegrees = new Vector3(20f * (k - 1), 0f, 18f), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+            }
+
+            if ((seed + i) % 3 == 0)
+            {
+                node.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.07f, Height = 0.08f, RadialSegments = 5, Rings = 2, Material = petal }, Position = center + (Vector3.Up * (rise + 0.03f)), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+            }
+        }
+
+        return node;
+    }
+
+    /// <summary>Ambre poisseux : une flaque dorée et ses bulles figées.</summary>
+    private Node3D Amber(HexCoord cell)
+    {
+        var node = new Node3D();
+        StandardMaterial3D resin = Matte(Resin, 0.78f);
+        resin.Roughness = 0.12f;
+        resin.EmissionEnabled = true;
+        resin.Emission = Resin;
+        resin.EmissionEnergyMultiplier = 0.25f;
+        int seed = Mathf.Abs((cell.Q * 23) + (cell.R * 41));
+        for (int i = 0; i < 6; i++)
+        {
+            float turn = (i * 2.4f) + seed, size = _radius * (i == 0 ? 0.62f : 0.20f + (((seed + i) % 4) * 0.05f));
+            node.AddChild(new MeshInstance3D
+            {
+                Mesh = new SphereMesh { Radius = size, Height = size * (i == 0 ? 0.12f : 0.42f), RadialSegments = 8, Rings = 3, Material = resin },
+                Position = i == 0 ? Vector3.Zero : new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * _radius * 0.58f,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             });
         }
 

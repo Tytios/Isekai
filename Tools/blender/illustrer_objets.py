@@ -27,6 +27,8 @@ decor.PALETTE.update({
     "laiton_i": ((.55, .34, .10), .45), "flamme_i": ((1.0, .55, .16), 1.0), "ruban": ((.30, .040, .045), .9),
     "sable_i": ((.50, .32, .14), 1.0), "sable_clair": ((.72, .52, .28), 1.0), "hexagone": ((.62, .07, .10), 1.0), "hexagone_garde": ((.05, .42, .62), 1.0), "trace": ((.35, .62, 1.0), 1.0),
 })
+decor.PALETTE.update({"ambre_i": ((.85, .33, .03), .15), "ambre_clair_i": ((.95, .52, .10), .15), "eclair_i": ((.45, .72, 1.0), .25)})
+decor.EMISSIVE.update({"ambre_i": .25, "ambre_clair_i": .35, "eclair_i": .55})
 decor.EMISSIVE["flamme_i"] = 4.0
 decor.EMISSIVE["hexagone"] = decor.EMISSIVE["hexagone_garde"] = 1.1
 decor.EMISSIVE["trace"] = 1.6
@@ -396,6 +398,65 @@ def moon_charm():
     for s in (-1, 1):
         rod(b, (0, .10, 1.16), (s * .62, .12, 1.78), .035, "cuir_clair", sides=5)
     return b.finish("moon_charm")
+
+
+def bark_crown():
+    """La couronne de Vieille-Racine : un cercle d'écorce, des rameaux, et des feuilles qui n'ont pas compris."""
+    b = Builder()
+    n = 14
+    for k in range(n):
+        a0, a1 = k / n * math.tau, (k + 1) / n * math.tau
+        p, q = Vector((math.cos(a0) * .92, math.sin(a0) * .92, .05 * (k % 2))), Vector((math.cos(a1) * .92, math.sin(a1) * .92, .05 * ((k + 1) % 2)))
+        rod(b, p, q, .15, "bois_i" if k % 3 else "cuir_i", sides=6)
+        rod(b, p + Vector((0, 0, .15)), q + Vector((0, 0, .12)), .10, "coeur", sides=5)
+        if k % 2 == 0:
+            tip = Vector((math.cos(a0) * 1.12, math.sin(a0) * 1.12, .75 + .28 * ((k // 2) % 3)))
+            rod(b, p, tip, .075, "bois_i", r1=.03, sides=5)
+            for s in (-1, 1):
+                side = Vector((-math.sin(a0) * s, math.cos(a0) * s, 0))
+                leaf = tip - Vector((0, 0, .12 * (s + 1)))
+                prism(b, [leaf, leaf + side * .17 + Vector((0, 0, .06)), leaf + side * .34 + Vector((0, 0, .20)), leaf + side * .13 + Vector((0, 0, .22))], Vector((0, .02, .01)), "herbe_i")
+    return b.finish("bark_crown")
+
+
+def amber_drop():
+    """La goutte de la Reine : une larme d'ambre sertie, un frelon minuscule au milieu."""
+    b = Builder()
+    rings = [(-.95, .22), (-.72, .52), (-.40, .68), (-.05, .66), (.30, .46), (.62, .22), (.86, .06)]
+    for (z0, r0), (z1, r1) in zip(rings, rings[1:]):
+        cylinder(b, 0, 0, z0, z1, r0, "ambre_i" if z0 < .1 else "ambre_clair_i", segments=9, top_radius=r1)
+    rod(b, (-.14, -.66, -.38), (.16, -.62, -.12), .10, "encre", r1=.07, sides=6)
+    for s in (-1, 1):
+        rod(b, (0, -.68, -.25), (s * .20, -.63, -.02 + .1 * s), .03, "craie", r1=.05, sides=4)
+    for k in range(5):
+        a = k / 5 * math.tau - math.pi / 2
+        rod(b, (math.cos(a) * .20, math.sin(a) * .20, .78), (math.cos(a) * .62, math.sin(a) * .62, .22), .045, "laiton_i", r1=.02, sides=5)
+    cylinder(b, 0, 0, .74, .94, .20, "laiton_i", segments=8)
+    ring = [Vector((math.cos(math.tau * k / 10) * .15, 0, 1.06 + math.sin(math.tau * k / 10) * .15)) for k in range(11)]
+    for p, q in zip(ring, ring[1:]):
+        rod(b, p, q, .04, "laiton_i", sides=5)
+    for s in (-1, 1):
+        rod(b, (0, 0, 1.20), (s * .75, .05, 1.70), .035, "cuir_clair", sides=5)
+    return b.finish("amber_drop")
+
+
+def storm_earring():
+    """La boucle de Cornefoudre : un éclat de corne qui n'a jamais fini de crépiter."""
+    b = Builder()
+    hook = [Vector((math.sin(t) * .26, 0, 1.18 + math.cos(t) * .26)) for t in [k / 9 * 4.6 - .9 for k in range(10)]]
+    for p, q in zip(hook, hook[1:]):
+        rod(b, p, q, .045, "acier_i", sides=5)
+    cylinder(b, 0, 0, .66, .92, .24, "acier_i", segments=6, top_radius=.10)
+    horn = [Vector((0, 0, .70)), Vector((.10, 0, .25)), Vector((.02, 0, -.25)), Vector((-.22, 0, -.68)), Vector((-.58, 0, -.98))]
+    for (p, q), (r0, r1) in zip(zip(horn, horn[1:]), ((.27, .25), (.25, .20), (.20, .12), (.12, .01))):
+        rod(b, p, q, r0, "eclair_i", r1=r1, sides=6)
+    for z, r in ((.42, .30), (.02, .27), (-.40, .20)):
+        x = .08 if z > .2 else .05 if z > -.2 else -.10
+        cylinder(b, x, 0, z - .045, z + .045, r, "acier_sombre", segments=7)
+    for x, z, s in ((.52, .30, 1), (.62, -.35, -1), (-.55, .05, -1), (-.15, -1.15, 1)):
+        rod(b, (x, 0, z), (x + .14 * s, 0, z - .13), .03, "trace", sides=4)
+        rod(b, (x + .14 * s, 0, z - .13), (x + .02 * s, 0, z - .28), .025, "trace", r1=.008, sides=4)
+    return b.finish("storm_earring")
 
 
 def shadow_cloak():
@@ -912,6 +973,9 @@ ITEMS = {
     "vigor_elixir": (vigor_elixir, (-8, 12, 20), 3.0),
     "banded_vest": (banded_vest, (-4, 0, 16), 2.9),
     "moon_charm": (moon_charm, (-4, 6, 14), 3.6),
+    "bark_crown": (bark_crown, (-24, 0, 12), 3.2),
+    "amber_drop": (amber_drop, (-4, 0, 12), 3.5),
+    "storm_earring": (storm_earring, (-4, 0, 14), 3.2),
     "shadow_cloak": (shadow_cloak, (-4, 0, 14), 3.0),
     "heartwood": (heartwood, (-20, 0, 4), 3.1),
     "vital_herb": (plant("vital_herb", lambda: flore.bunch(("ayapana", "ayapana_clair"), "ayapana_fleur")), (-6, 0, 0), 3.0),

@@ -26,7 +26,7 @@ for track in armature.animation_data.nla_tracks:
     track.mute = track.name != "Idle"
 scene.frame_set(5)
 bpy.context.view_layer.update()
-head = next(b for b in armature.pose.bones if b.name == "Head")
+head = next(b for b in armature.pose.bones if b.name in ("Head", "skull"))
 center = armature.matrix_world @ ((head.head + head.tail) / 2) + Vector((.06, 0, .05))
 
 

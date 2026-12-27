@@ -58,8 +58,12 @@
 [ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_life_2.tscn" id="r55"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_life_3.tscn" id="r56"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce_life_4.tscn" id="r57"]
-[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce.tscn" id="r58"]
-[ext_resource type="Resource" path="res://Data/Villages/counter_talk.tres" id="r59"]
+[ext_resource type="Script" path="res://Scripts/Data/FavourStepResource.cs" id="r58"]
+[ext_resource type="Script" path="res://Scripts/Data/FavourResource.cs" id="r59"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/valronce.tscn" id="r60"]
+[ext_resource type="Resource" path="res://Data/Villages/counter_talk.tres" id="r61"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/coach_valronce.tscn" id="r62"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/valronce_feast.tres" id="r63"]
 
 [sub_resource type="Resource" id="work_valronce_entry"]
 script = ExtResource("r3")
@@ -438,11 +442,106 @@ DeathVariants = PackedStringArray("Death_C")
 DeathHeavyAnimation = "Death_B"
 LabelHeight = 2.2
 
+[sub_resource type="Resource" id="water_note_0"]
+script = ExtResource("r58")
+Ask = "Le canal fait un la. Depuis hier, il fait un la triste. Le fond s’est creusé au troisième coude. Six pierres plates, les plus lisses que tu trouves."
+Thanks = "Voilà un la content. Tu ne l’entends pas ? Ce n’est pas grave. Il sait que tu es là."
+Materials = {
+"flat_stone": 6
+}
+Gifts = {
+"letchi": 4
+}
+RewardXp = 110
+
+[sub_resource type="Resource" id="water_note_1"]
+script = ExtResource("r58")
+Ask = "Quelqu’un boit en amont. Des grandes gorgées, sans fermer la bouche. C’est du serpent, deux. Je ne juge pas, mais ils laissent du venin dans la gamme."
+Thanks = "Plus une fausse note. J’ai dormi. J’avais oublié comme c’est long, une nuit."
+Materials = {
+
+}
+Gifts = {
+"antidote": 2,
+"healing_potion": 1
+}
+RewardXp = 180
+Prey = ExtResource("r8")
+Kills = 2
+
+[sub_resource type="Resource" id="water_note_2"]
+script = ExtResource("r58")
+Ask = "L’eau est juste, mais elle s’ennuie. Une eau sans poisson, c’est un tuyau. Amène-moi deux carpes. Je leur parlerai, elles sont discrètes."
+Thanks = "Elles ont fait le tour, et elles se sont mises sous le pont. Comme les vieux. Prends ça, c’était à quelqu’un qui pêchait mieux que moi."
+Materials = {
+"carp": 2
+}
+Gifts = {
+"rod_master": 1
+}
+RewardXp = 260
+
+[sub_resource type="Resource" id="water_note"]
+script = ExtResource("r59")
+Id = "water_note"
+Who = "blaise"
+Title = "La note du canal"
+Steps = [SubResource("water_note_0"), SubResource("water_note_1"), SubResource("water_note_2")]
+After = PackedStringArray("Les carpes ont grossi. L’une d’elles chante. Ne le dis pas à Léandre.", "Tu viens du pont, non ? L’eau a fait « tiens ».")
+GivesBed = false
+
+[sub_resource type="Resource" id="left_tree_0"]
+script = ExtResource("r58")
+Ask = "Mon arbre, celui de gauche, il a des pucerons. Il ne le dit pas. Du géranium au pied, quatre brins : l’odeur les vexe, et ils s’en vont."
+Thanks = "Ils sont partis chez celui de droite. Il en a vu d’autres, il est vaniteux."
+Materials = {
+"geranium": 4
+}
+Gifts = {
+"geranium_oil": 1
+}
+RewardXp = 100
+
+[sub_resource type="Resource" id="left_tree_1"]
+script = ExtResource("r58")
+Ask = "Il a fait une fleur. Une. Mais il faut des abeilles, et les abeilles passent tout droit, elles ont leurs habitudes. Deux pots de miel ouverts sous la branche, qu’elles comprennent."
+Thanks = "Une abeille est venue. Elle a pris son temps. J’ai détourné les yeux, par politesse."
+Materials = {
+"honey_jar": 2
+}
+Gifts = {
+"vital_herb": 4,
+"strong_potion": 1
+}
+RewardXp = 170
+
+[sub_resource type="Resource" id="left_tree_2"]
+script = ExtResource("r58")
+Ask = "Viens voir. Non, ne montre pas du doigt. Il a fait un letchi. Un seul, en trente ans. Il me faut une toile pour le garder des oiseaux jusqu’à ce soir. Ce soir, on le coupe en deux."
+Thanks = "Il est acide. C’est le meilleur que j’aie mangé de ma vie. Ta moitié, tu l’as finie ? Bien. Garde le noyau, et ne le plante pas n’importe où."
+Materials = {
+"cloth": 1
+}
+Gifts = {
+"vigor_elixir": 1,
+"moonstone": 1
+}
+RewardXp = 260
+
+[sub_resource type="Resource" id="left_tree"]
+script = ExtResource("r59")
+Id = "left_tree"
+Who = "come"
+Title = "Celui de gauche"
+Steps = [SubResource("left_tree_0"), SubResource("left_tree_1"), SubResource("left_tree_2")]
+After = PackedStringArray("Il en prépare un deuxième. Il fait comme si de rien n’était.", "Assieds-toi contre lui. Contre toi, il ne dit rien. Il n’aime pas tout le monde.")
+GivesBed = false
+
 [resource]
 script = ExtResource("r0")
 Look = "village"
 Id = "valronce"
-Scene = ExtResource("r58")
+Scene = ExtResource("r60")
 Layout = 4
 Name = "Valronce"
 Cell = Vector2i(8, -34)
@@ -453,9 +552,48 @@ RoadFrom = ""
 Hearsay = "« {lieu}, tout droit par le vieux chemin des vergers. Valronce. On y cueillait des letchis gros comme le poing. Aujourd’hui on y cueille des toiles d’araignée. Si tu y vas, prends de quoi te défendre. »"
 Stock = [ExtResource("r43"), ExtResource("r44"), ExtResource("r45"), ExtResource("r46"), ExtResource("r47"), ExtResource("r48"), ExtResource("r49"), ExtResource("r50"), ExtResource("r51"), ExtResource("r52")]
 WeaponStock = []
-Counter = ExtResource("r59")
+Counter = ExtResource("r61")
 Villagers = [ExtResource("r24"), ExtResource("r25"), ExtResource("r26"), ExtResource("r27"), ExtResource("r28"), ExtResource("r29"), ExtResource("r30"), ExtResource("r31")]
 WorksHello = "Des papiers attachés avec du fil de lin. L’écriture est soignée ; le papier, c’est le dos d’anciennes étiquettes."
 Works = [SubResource("work_valronce_entry"), SubResource("work_valronce_well"), SubResource("work_valronce_canal"), SubResource("work_valronce_geranium"), SubResource("work_valronce_orchard"), SubResource("work_valronce_still"), SubResource("work_valronce_inn"), SubResource("work_valronce_market"), SubResource("work_valronce_guild")]
 LifeScenes = [ExtResource("r53"), ExtResource("r54"), ExtResource("r55"), ExtResource("r56"), ExtResource("r57")]
 Folk = [SubResource("folk0"), SubResource("folk1"), SubResource("folk2"), SubResource("folk3"), SubResource("folk4"), SubResource("folk5"), SubResource("folk6"), SubResource("folk7"), SubResource("folk8")]
+CoachScene = ExtResource("r62")
+Favours = [SubResource("water_note"), SubResource("left_tree")]
+FeastDay = 4
+Festivals = [ExtResource("r63")]
+Flows = {
+"letchi": 1.4,
+"combava": 1.2,
+"goyavier": 1.0,
+"geranium_oil": 0.5,
+"vital_herb": 0.8,
+"wood_log": -0.6,
+"flour": -1.0,
+"salt": -0.5,
+"tools": -0.3,
+"cloth": -0.3
+}
+Reserve = {
+"letchi": 7,
+"combava": 5,
+"goyavier": 5,
+"geranium_oil": 3,
+"flour": 6,
+"salt": 4,
+"tools": 3,
+"wood_log": 6,
+"vital_herb": 5,
+"cloth": 4
+}
+LocalPrices = {
+"letchi": 0.55,
+"combava": 0.6,
+"goyavier": 0.6,
+"geranium_oil": 0.65,
+"flour": 1.25,
+"salt": 1.3,
+"tools": 1.25,
+"wood_log": 1.3,
+"cloth": 1.2
+}

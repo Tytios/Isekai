@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CollectionPageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CollectionPageResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "waters_near"
+Title = "EAUX DE TOUS LES JOURS"
+Kind = 1
+Entries = PackedStringArray("roach", "perch", "trout", "carp", "eel", "pike")
+Region = ""
+Rank = 0
+Copper = 80
+Gifts = Dictionary[String, int]({"travel_ration": 2, "camp_kit": 1})
+Words = "Six poissons, six portraits. Le gardon a bougé. Prends ça, tu manges mal dehors, je le sais."

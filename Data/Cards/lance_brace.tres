@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("e0")
-Amount = 7
+Amount = 9
 
 [resource]
 script = ExtResource("card")

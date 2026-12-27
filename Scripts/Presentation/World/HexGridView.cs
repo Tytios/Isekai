@@ -59,6 +59,7 @@ public partial class HexGridView : Node3D
 
     // Variantes de modèle par type de décor, avec leur échelle (les petits rochers sont agrandis
     // pour qu'on comprenne qu'ils bloquent le passage).
+    private readonly Dictionary<HexCoord, (MultiMesh Mesh, int Index)> _rocks = new();
     private static readonly Dictionary<HexFeature, (string Path, float Scale)[]> FeatureModels = new()
     {
         [HexFeature.Trees] = new[]
@@ -318,6 +319,7 @@ public partial class HexGridView : Node3D
         // Regroupe les positions par modèle, puis crée un MultiMesh par modèle.
         var placements = new Dictionary<string, List<Transform3D>>();
 
+        var rocks = new List<(HexCoord Cell, string Path, int Index)>();
         void Place(string path, Vector3 position, float yawDegrees, Vector3 scale)
         {
             if (!placements.TryGetValue(path, out List<Transform3D>? list))
@@ -351,6 +353,10 @@ public partial class HexGridView : Node3D
                 variants = Cave && content.Feature == HexFeature.Rock ? CaveRocks : variants;
                 (string path, float scale) = variants[(int)(hash % (uint)variants.Length)];
                 Place(path, center, 60f * rotation, Vector3.One * scale);
+                if (content.Feature == HexFeature.Rock)
+                {
+                    rocks.Add((cell, path, placements[path].Count - 1));
+                }
             }
         }
 
@@ -374,9 +380,57 @@ public partial class HexGridView : Node3D
                 multiMesh.SetInstanceTransform(i, transforms[i]);
             }
 
+            foreach ((HexCoord cell, _, int index) in rocks.Where(r => r.Path == path))
+            {
+                _rocks[cell] = (multiMesh, index);
+            }
+
             // Le brouillard se dessine par-dessus chaque tuile et chaque décor (MaterialOverlay).
             parent.AddChild(new MultiMeshInstance3D { Name = path.GetFile().GetBaseName(), Multimesh = multiMesh, MaterialOverlay = _fogMaterial });
         }
+    }
+
+    /// <summary>Le rocher de cette case bascule et roule de case en case, puis se brise (ou coule).</summary>
+    /// <param name="rock">D'où il part.</param>
+    /// <param name="path">Où il passe.</param>
+    /// <param name="against">Celui qu'il percute : il va jusqu'à lui avant de s'arrêter.</param>
+    /// <param name="sinks">Il finit dans l'eau.</param>
+    public async System.Threading.Tasks.Task RollRock(HexCoord rock, IReadOnlyList<HexCoord> path, HexCoord? against, bool sinks)
+    {
+        if (!_rocks.Remove(rock, out (MultiMesh Mesh, int Index) found))
+        {
+            return;
+        }
+
+        Transform3D stood = found.Mesh.GetInstanceTransform(found.Index);
+        found.Mesh.SetInstanceTransform(found.Index, new Transform3D(Basis.Identity.Scaled(Vector3.One * 0.0001f), stood.Origin));
+        // Il tourne autour de son milieu, pas de son pied.
+        float half = found.Mesh.Mesh.GetAabb().Size.Y * stood.Basis.Scale.Y * 0.5f;
+        var pivot = new Node3D { Position = stood.Origin + (Vector3.Up * half) };
+        pivot.AddChild(new MeshInstance3D { Mesh = found.Mesh.Mesh, Transform = new Transform3D(stood.Basis, Vector3.Down * half) });
+        AddChild(pivot);
+
+        List<Vector3> stops = path.Select(CellToLocal).ToList();
+        if (against is { } foe)
+        {
+            stops.Add((stops.Count > 0 ? stops[^1] : stood.Origin).Lerp(CellToLocal(foe), 0.55f));
+        }
+
+        Tween tween = CreateTween();
+        Vector3 at = stood.Origin;
+        foreach (Vector3 stop in stops)
+        {
+            Vector3 way = (stop - at) with { Y = 0f };
+            Vector3 axis = Vector3.Up.Cross(way.Normalized());
+            Basis turned = pivot.Basis;
+            tween.TweenMethod(Callable.From<float>(angle => pivot.Basis = new Basis(axis, angle) * turned), 0f, way.Length() / Mathf.Max(half, 0.2f) * 0.8f, 0.2);
+            tween.Parallel().TweenProperty(pivot, "position", stop + (Vector3.Up * half), 0.2);
+            at = stop;
+        }
+
+        tween.TweenProperty(pivot, sinks ? "position:y" : "scale", sinks ? at.Y - (half * 2f) : Vector3.One * 0.05f, sinks ? 0.4 : 0.12);
+        await ToSignal(tween, Tween.SignalName.Finished);
+        pivot.QueueFree();
     }
 
     /// <summary>

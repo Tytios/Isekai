@@ -95,7 +95,19 @@ public enum TerrainHarm
 
     /// <summary>Il s'est blessé sur ce qu'il frappait.</summary>
     Thorns,
+
+    /// <summary>Le courant qui court dans l'eau.</summary>
+    Current,
+
+    /// <summary>Un rocher renversé.</summary>
+    Boulder,
 }
+
+/// <summary>Le courant court dans l'eau depuis <paramref name="From"/> et touche tous ceux-là.</summary>
+public readonly record struct CurrentRanEvent(HexCoord From, IReadOnlyList<Combatant> Struck);
+
+/// <summary>Un rocher vient d'être renversé et roule.</summary>
+public readonly record struct RockToppledEvent(Combatant Source, HexCoord Rock, IReadOnlyList<HexCoord> Path, Combatant? Struck, bool Sinks);
 
 /// <summary>Le décor a fait perdre des PV (choc, chute, feu).</summary>
 public sealed record TerrainDamageEvent(Combatant Combatant, TerrainHarm Cause, int Damage);

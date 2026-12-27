@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MealResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MealResource.cs" id="r0"]
+
+
+[resource]
+script = ExtResource("r0")
+Id = "feast_lychee_tart"
+Name = "Tarte aux letchis et au combava"
+Description = "Le combava, c’est le zeste seulement. La dernière personne qui a mis le jus fait encore la vaisselle."
+Price = 16
+MaxHp = 8
+Speed = 5

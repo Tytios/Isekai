@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="r0"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/crag_ram.png" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_cerf_brume.glb" id="r2"]
+[ext_resource type="Resource" path="res://Data/Cards/ram_butt.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Cards/ram_charge.tres" id="r4"]
+[ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r5"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/belier_cornebloc.glb" id="r6"]
+[ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r7"]
+[ext_resource type="Resource" path="res://Data/Items/flat_stone.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Items/iron_ore.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Items/moonstone.tres" id="r10"]
+[ext_resource type="Resource" path="res://Data/Items/leather.tres" id="r11"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r5")
+Model = ExtResource("r6")
+IdleAnimation = "Idle"
+DeathVariants = PackedStringArray("Death_B")
+HitRightAnimation = "Idle_HitReact_Right"
+HitLeftAnimation = "Idle_HitReact_Left"
+IdleVariants = PackedStringArray("Idle_2", "Eating")
+SprintAnimation = "Gallop"
+WalkAnimation = "Walk"
+RunAnimation = "Trot"
+HitAnimation = "Idle_HitReact_Left"
+DeathAnimation = "Death"
+Body = 0
+Scale = 0.6
+LabelHeight = 1.75
+Voice = "stag"
+SoundPitch = 0.8
+ImpactColor = Color(0.8, 0.8, 0.85, 1)
+SprintPace = 8.59
+WalkPace = 2.18
+RunPace = 4.01
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r7")
+Item = ExtResource("r8")
+Chance = 0.9
+Min = 1
+Max = 3
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("r7")
+Item = ExtResource("r9")
+Chance = 0.6
+Min = 1
+Max = 2
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("r7")
+Item = ExtResource("r10")
+Chance = 0.25
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("r7")
+Item = ExtResource("r11")
+Chance = 0.4
+Min = 1
+Max = 1
+
+[resource]
+script = ExtResource("r0")
+Id = "crag_ram"
+Name = "Bélier cornebloc"
+PluralName = "Béliers cornebloc"
+Lore = "Sa laine est en ardoise. On a essayé de le tondre, une fois. On a gardé les ciseaux, pour montrer aux enfants."
+Region = "hauteclame"
+Portrait = ExtResource("r1")
+Trophy = ExtResource("r2")
+Level = 8
+MaxHp = 46
+DecisionPoints = 11
+IsHeavy = true
+Armor = 2
+SeeksContact = true
+Temperament = 2
+SightRange = 12.0
+SightHalfAngle = 100.0
+HearingRange = 6.0
+SmellRange = 4.0
+ChaseSpeed = 6.8
+Memory = 5.0
+AvoidLevelGap = 99
+WanderRadius = 2
+TerritoryRadius = 1
+CarcassKilos = 130.0
+Deck = [ExtResource("r3"), ExtResource("r4")]
+Visual = SubResource("s0")
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]

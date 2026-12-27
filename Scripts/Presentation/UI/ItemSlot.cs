@@ -184,6 +184,9 @@ public static class ItemText
         GearKnack.Patience => $"Après un tour sans attaquer, ta première attaque fait {item.KnackAmount} dégâts de plus",
         GearKnack.Pact => $"1 PD de plus par tour, contre {item.KnackAmount} PV à chaque fois",
         GearKnack.Chase => $"Abattre un ennemi t'offre {item.KnackAmount} pas",
+        GearKnack.Rooted => $"On ne te repousse plus. Finir un tour sans avoir bougé te rend {item.KnackAmount} PV",
+        GearKnack.Shell => $"Aucun coup ne te retire plus de {item.KnackAmount} % de ta vie",
+        GearKnack.Spark => $"Ta première attaque de chaque tour envoie {item.KnackAmount} dégâts de foudre aux ennemis voisins de ta cible",
         _ => string.Empty,
     };
 

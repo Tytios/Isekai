@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="GreatBeastResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GreatBeastResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/Regions/amber_queen.tres" id="r1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/traces/trace_amber.glb" id="r2"]
+[ext_resource type="Resource" path="res://Data/Monsters/Regions/orchard_hornet.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Cards/skill_dart_volley.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Items/amber_drop.tres" id="r5"]
+
+[resource]
+script = ExtResource("r0")
+Beast = ExtResource("r1")
+Trace = ExtResource("r2")
+Prompt = "toucher l’ambre"
+Title = "Une flaque d’ambre"
+Signs = PackedStringArray("C’est tiède, et ça sent la pomme trop mûre. Il y a une aile prise dedans, aussi longue que ton bras. Les gouttes font une ligne {lieu}, comme si quelqu’un était parti avec un pot percé.", "Un pan de rayon entier, tombé là. Chaque alvéole est fermée à la cire, sauf une, où l’on a rangé une petite cuillère. Tu ne sais pas pourquoi, mais tu regardes derrière toi. Ça continue {lieu}.")
+Hearsay = "« {lieu}, l’ambre coule en plein été, et pas des arbres. J’en ai ramassé un morceau. Il m’a semblé qu’on me regardait partir. Je l’ai reposé. »"
+Story = "Derrière elle, dans l’ambre, des dizaines de petites choses perdues : des cuillères, un dé, une chaussure d’enfant. Tout est rangé par taille. Elle gardait ça."
+BlowName = "Pluie d’ambre"
+BlowDamage = 22
+BlowGround = 6
+BlowShape = 0
+BlowReach = 1
+AngryShape = 0
+AngryReach = 2
+Rage = 2
+AngryCry = "Elle appelle."
+CallsRain = false
+Kin = ExtResource("r3")
+KinCount = 2
+MasterCard = ExtResource("r4")
+RarePiece = ExtResource("r5")

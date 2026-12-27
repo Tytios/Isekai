@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="r0"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/storm_earring.png" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "storm_earring"
+Name = "Éclat de Cornefoudre"
+Description = "Elle grésille quand on ment près d’elle. Ou quand il va pleuvoir. Ce n’est pas toujours pratique."
+Icon = ExtResource("r1")
+Weight = 0.2
+Price = 4200
+Gear = 3
+Knack = 11
+KnackAmount = 5

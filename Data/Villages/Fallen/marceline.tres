@@ -76,6 +76,11 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "Trois hobgobelins de moins sur la route, et ma marge respire. Je ne ferai pas de prix, mais je souris sincèrement."
+AfterWork = "valronce_market"
+
 [resource]
 script = ExtResource("r0")
 Id = "marceline"
@@ -88,5 +93,6 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
 Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
 NeedsWork = "valronce_market"
+Memories = [SubResource("m0")]
 SellsEverythingElse = true
 TradeHint = "Un peu de tout, beaucoup de tissu."

@@ -60,8 +60,12 @@
 [ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_life_2.tscn" id="r57"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_life_3.tscn" id="r58"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame_life_4.tscn" id="r59"]
-[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame.tscn" id="r60"]
-[ext_resource type="Resource" path="res://Data/Villages/counter_talk.tres" id="r61"]
+[ext_resource type="Script" path="res://Scripts/Data/FavourStepResource.cs" id="r60"]
+[ext_resource type="Script" path="res://Scripts/Data/FavourResource.cs" id="r61"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Fallen/hauteclame.tscn" id="r62"]
+[ext_resource type="Resource" path="res://Data/Villages/counter_talk.tres" id="r63"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/coach_hauteclame.tscn" id="r64"]
+[ext_resource type="Resource" path="res://Data/Villages/Fallen/hauteclame_feast.tres" id="r65"]
 
 [sub_resource type="Resource" id="work_hauteclame_entry"]
 script = ExtResource("r4")
@@ -444,11 +448,105 @@ DeathVariants = PackedStringArray("Death_C")
 DeathHeavyAnimation = "Death_B"
 LabelHeight = 2.2
 
+[sub_resource type="Resource" id="same_cloud_0"]
+script = ExtResource("r60")
+Ask = "Il est revenu. Le nuage. Même endroit, même heure. Je veux le voir de près sans bouger d’ici. On taille une lentille dans du mana : trois éclats, clairs."
+Thanks = "Oh. Je vois tes cils. Recule. … Encore. Voilà, là tu as une taille normale."
+Materials = {
+"mana_shard": 3
+}
+Gifts = {
+"travel_ration": 3
+}
+RewardXp = 140
+
+[sub_resource type="Resource" id="same_cloud_1"]
+script = ExtResource("r60")
+Ask = "La lentille est bonne. Seulement, il y a trois archers déchus juste dans l’axe. Ils ne font rien. Ils se tiennent là, et ils bougent un peu. C’est insupportable."
+Thanks = "Dégagé. Cette nuit, je saurai. J’ai peur que ce soit seulement un nuage."
+Materials = {
+
+}
+Gifts = {
+"strong_potion": 1
+}
+RewardXp = 230
+Prey = ExtResource("r21")
+Kills = 3
+
+[sub_resource type="Resource" id="same_cloud_2"]
+script = ExtResource("r60")
+Ask = "Ce n’est pas un nuage. C’est la fumée de Combegrise. Tous les soirs, à la même heure : c’est leur soupe. Pendant des années, j’ai regardé des gens dîner. J’aimerais bien savoir le goût que ça a."
+Thanks = "… Trop de sel. C’est merveilleux. Tiens, je n’en ai plus besoin pour voir loin. Ce soir, je dîne en bas."
+Materials = {
+"hearty_stew": 1
+}
+Gifts = {
+"stalker_hat": 1
+}
+RewardXp = 300
+
+[sub_resource type="Resource" id="same_cloud"]
+script = ExtResource("r61")
+Id = "same_cloud"
+Who = "nine"
+Title = "Le nuage du soir"
+Steps = [SubResource("same_cloud_0"), SubResource("same_cloud_1"), SubResource("same_cloud_2")]
+After = PackedStringArray("Je suis descendue dîner. Il y avait du monde. J’y retourne ce soir.", "Le nuage est à l’heure. Ils ont mis des oignons.")
+GivesBed = false
+
+[sub_resource type="Resource" id="third_boot_0"]
+script = ExtResource("r60")
+Ask = "On me demande toujours, pour la botte. Bon. J’en ai eu une seule, longtemps. Maintenant j’en ai deux, mais elles ne sont pas sœurs, ça se voit quand je cours. Trois morceaux de cuir, et je les fais adopter."
+Thanks = "Même semelle, même couture. Regarde-les. On dirait qu’elles ont grandi ensemble."
+Materials = {
+"leather": 3
+}
+Gifts = {
+"smoked_fish": 2
+}
+RewardXp = 130
+
+[sub_resource type="Resource" id="third_boot_1"]
+script = ExtResource("r60")
+Ask = "Il y a un loup-garou, dehors, avec une botte pendue au cou. Une botte. Ma pointure, je crois. Je ne dis pas que c’est la mienne. Je dis que je dors mal."
+Thanks = "Donne. … Ah. Elle est trop petite. Ça n’a jamais été la mienne. Quelqu’un d’autre, quelque part, saute à cloche-pied."
+Materials = {
+
+}
+Gifts = {
+"healing_potion": 2
+}
+RewardXp = 260
+Prey = ExtResource("r18")
+Kills = 1
+
+[sub_resource type="Resource" id="third_boot_2"]
+script = ExtResource("r60")
+Ask = "J’ai réfléchi. La petite botte, je ne la vends pas. Je l’accroche devant la halle, avec un écriteau : « Trouvée. Entrez. » Il me faut deux pièces de toile pour l’abriter du vent."
+Thanks = "Une dame est entrée, ce matin. Sur un pied. Je ne raconte pas la suite, je ne suis pas en état. Tiens, celles-ci sont pour toi. Une paire. Une vraie."
+Materials = {
+"cloth": 2
+}
+Gifts = {
+"messenger_boots": 1
+}
+RewardXp = 320
+
+[sub_resource type="Resource" id="third_boot"]
+script = ExtResource("r61")
+Id = "third_boot"
+Who = "faustin"
+Title = "La troisième botte"
+Steps = [SubResource("third_boot_0"), SubResource("third_boot_1"), SubResource("third_boot_2")]
+After = PackedStringArray("Tout a un prix. Sauf la botte. Et toi, tu as une idée du prix.", "L’écriteau est toujours là. On ne sait jamais qui saute encore.")
+GivesBed = false
+
 [resource]
 script = ExtResource("r0")
 Look = "village"
 Id = "hauteclame"
-Scene = ExtResource("r60")
+Scene = ExtResource("r62")
 Layout = 5
 Name = "Hauteclame"
 Cell = Vector2i(-44, 10)
@@ -459,9 +557,50 @@ RoadFrom = "combegrise"
 Hearsay = "« {lieu}, au bout du plateau, il y a Hauteclame. La moitié des ponts du pays sont faits de sa pierre. Là-haut, le vent parle plus que les gens. Il faut avoir l’habitude des deux. »"
 Stock = [ExtResource("r43"), ExtResource("r44"), ExtResource("r45"), ExtResource("r46"), ExtResource("r47"), ExtResource("r48"), ExtResource("r49"), ExtResource("r50"), ExtResource("r51"), ExtResource("r52")]
 WeaponStock = [ExtResource("r53"), ExtResource("r54")]
-Counter = ExtResource("r61")
+Counter = ExtResource("r63")
 Villagers = [ExtResource("r24"), ExtResource("r25"), ExtResource("r26"), ExtResource("r27"), ExtResource("r28"), ExtResource("r29"), ExtResource("r30"), ExtResource("r31")]
 WorksHello = "Une porte dressée contre le vent, calée par quatre pierres. Les papiers sont gravés plus qu’écrits, pour qu’ils ne s’envolent pas."
 Works = [SubResource("work_hauteclame_entry"), SubResource("work_hauteclame_well"), SubResource("work_hauteclame_quarry"), SubResource("work_hauteclame_terrace"), SubResource("work_hauteclame_forge"), SubResource("work_hauteclame_inn"), SubResource("work_hauteclame_market"), SubResource("work_hauteclame_tower"), SubResource("work_hauteclame_guild")]
 LifeScenes = [ExtResource("r55"), ExtResource("r56"), ExtResource("r57"), ExtResource("r58"), ExtResource("r59")]
 Folk = [SubResource("folk0"), SubResource("folk1"), SubResource("folk2"), SubResource("folk3"), SubResource("folk4"), SubResource("folk5"), SubResource("folk6"), SubResource("folk7"), SubResource("folk8")]
+CoachScene = ExtResource("r64")
+Favours = [SubResource("same_cloud"), SubResource("third_boot")]
+FeastDay = 6
+Festivals = [ExtResource("r65")]
+Flows = {
+"flat_stone": 4.0,
+"iron_ingot": 0.8,
+"tools": 0.7,
+"moonstone": 0.12,
+"flour": -1.4,
+"wood_log": -0.8,
+"ale": -0.6,
+"cloth": -0.4,
+"salt": -0.4,
+"vital_herb": 0.4
+}
+Reserve = {
+"flat_stone": 20,
+"iron_ingot": 6,
+"tools": 5,
+"moonstone": 1,
+"flour": 7,
+"wood_log": 7,
+"ale": 6,
+"cloth": 5,
+"salt": 4,
+"vital_herb": 4
+}
+LocalPrices = {
+"flat_stone": 0.5,
+"iron_ingot": 0.7,
+"tools": 0.7,
+"moonstone": 0.65,
+"flour": 1.35,
+"wood_log": 1.4,
+"ale": 1.25,
+"cloth": 1.3,
+"salt": 1.2,
+"vanilla_pod": 1.3,
+"letchi": 1.3
+}

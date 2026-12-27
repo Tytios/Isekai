@@ -53,6 +53,7 @@ public partial class WorldController
                 Show(here, hamlet, work.Id, work.SceneFor(here.Works.StageOf(work.Id, Today)));
             }
 
+            Show(here, hamlet, CoachPiece, CoachRuns && HasCoach(here) ? here.Data.CoachScene : null);
             if (here.Data.LifeScenes.Count > 0)
             {
                 Show(here, hamlet, "life", here.Data.LifeScenes[(int)LifeOf(here)]);
@@ -60,10 +61,11 @@ public partial class WorldController
         });
 
         TickFolk();
-        TickFestival(here, hamlet);
+        TickCoach(here, hamlet);
         if (here.Villagers.Count == 0)
         {
             // Au tout début, SetUpVillagers installe tout le monde.
+            TickFestival(here, hamlet);
             return;
         }
 
@@ -76,6 +78,9 @@ public partial class WorldController
                 Log.Info(LogCategory, $"{data.Name} s'installe au village.");
             }
         }
+
+        // Les gens d'ici d'abord : les visiteurs d'une fête prennent les places qui restent.
+        TickFestival(here, hamlet);
     }
 
     /// <summary>Change un décor, si le héros n'est pas devant.</summary>

@@ -29,18 +29,24 @@ public sealed partial class CombatSession
     public bool GrassBurns { get; init; } = true;
 
     /// <summary>Il pleut ou il neige : le feu prend encore où on le pose, mais il ne court pas et meurt dans le tour.</summary>
-    public bool Damp { get; init; }
+    public bool Damp
+    {
+        get => _damp || (MasterEnraged && Master is { CallsRain: true });
+        init => _damp = value;
+    }
+
+    private readonly bool _damp;
 
     // ───────────────────────────── Marcher ─────────────────────────────
 
     /// <summary>Peut-on se tenir sur cette case, eau gelée comprise (sans compter les occupants) ?</summary>
-    public bool CanStand(HexCoord cell) => (Arena.IsWalkable(cell) && !Ground.Flooded.Contains(cell)) || IsFrozenWater(cell);
+    public bool CanStand(HexCoord cell) => ((Arena.IsWalkable(cell) || Ground.Toppled.Contains(cell)) && !Ground.Flooded.Contains(cell)) || IsFrozenWater(cell);
 
     /// <summary>Nombre de pas que coûte l'entrée sur une case.</summary>
     public int StepsInto(Combatant combatant, HexCoord cell)
         => Ground.KindAt(cell) switch
         {
-            GroundKind.Web when !combatant.WalksWebs => Rules.WebSteps,
+            GroundKind.Web or GroundKind.Bramble or GroundKind.Amber when !combatant.WalksWebs => Rules.WebSteps,
             GroundKind.Rubble when !IsMaster(combatant) => 2,
             _ => 1,
         };
@@ -61,7 +67,7 @@ public sealed partial class CombatSession
     private HexTravel TravelOf(Combatant combatant) => new()
     {
         IsBlocked = c => IsOccupied(c, combatant) || (Ground.Flooded.Contains(c) && !IsFrozenWater(c)),
-        IsOpen = Ground.IsEmpty ? null : IsFrozenWater,
+        IsOpen = Ground.IsEmpty ? null : c => IsFrozenWater(c) || Ground.Toppled.Contains(c),
         Steps = Ground.IsEmpty ? null : c => StepsInto(combatant, c),
         IsAvoided = Ground.IsEmpty ? null : c => Burns(combatant, c),
     };
@@ -109,7 +115,7 @@ public sealed partial class CombatSession
     public PushForecast ForecastPush(HexCoord from, Combatant target, int distance)
     {
         var path = new List<HexCoord>();
-        if (target.IsHeavy)
+        if (target.IsHeavy || target.Perks.Rooted > 0)
         {
             return new PushForecast(path, PushEnd.Held);
         }
@@ -155,7 +161,7 @@ public sealed partial class CombatSession
 
             switch (Ground.KindAt(cell))
             {
-                case GroundKind.Web:
+                case GroundKind.Web or GroundKind.Bramble or GroundKind.Amber:
                     return new PushForecast(path, PushEnd.Free);
                 case GroundKind.Ice:
                     break;
@@ -233,7 +239,7 @@ public sealed partial class CombatSession
 
         return Ground.KindAt(cell) switch
         {
-            GroundKind.Web => true,
+            GroundKind.Web or GroundKind.Bramble => true,
             GroundKind.None => !Ground.Burnt.Contains(cell) && (IsWood(cell) || (GrassBurns && content is { Feature: HexFeature.None, Terrain: HexTerrain.Grass })),
             _ => false,
         };
@@ -262,14 +268,14 @@ public sealed partial class CombatSession
             case GroundKind.Fire when CanBurn(cell):
                 SetGround(cell, GroundKind.Fire, Damp ? 1 : Rules.FireRounds);
                 return true;
-            case GroundKind.Ice when now == GroundKind.Fire && !Arena.IsWalkable(cell):
+            case GroundKind.Ice when now == GroundKind.Fire && !CanStand(cell):
                 SetGround(cell, GroundKind.None, 0);
                 return true;
-            case GroundKind.Ice when IsWater(cell) || Arena.IsWalkable(cell):
+            case GroundKind.Ice when IsWater(cell) || CanStand(cell):
                 SetGround(cell, GroundKind.Ice, Rules.IceRounds);
                 return true;
-            case GroundKind.Web when now == GroundKind.None && CanStand(cell):
-                SetGround(cell, GroundKind.Web, Rules.WebRounds);
+            case GroundKind.Web or GroundKind.Bramble or GroundKind.Amber when now == GroundKind.None && CanStand(cell):
+                SetGround(cell, kind, Rules.WebRounds);
                 return true;
             default:
                 return false;
@@ -293,7 +299,7 @@ public sealed partial class CombatSession
             foreach (HexCoord side in cell.Neighbors())
             {
                 bool downwind = Wind is { } wind && side == cell.Neighbor(wind);
-                if (CanBurn(side) && (downwind || IsWood(side) || Ground.KindAt(side) == GroundKind.Web))
+                if (CanBurn(side) && (downwind || IsWood(side) || Ground.KindAt(side) is GroundKind.Web or GroundKind.Bramble))
                 {
                     next.Add(side);
                 }

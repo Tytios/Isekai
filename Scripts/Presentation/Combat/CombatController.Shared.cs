@@ -496,6 +496,7 @@ public partial class CombatController
         IEnumerable<string> words = _otherPreview.Actions.Select(a => a switch
         {
             PlannedMove => "marche",
+            PlannedTopple => "renverse un rocher",
             PlannedCard card => card.Card.Definition.Name + (card.Target is { } target ? $" sur {target.Name}" : string.Empty),
             _ => "fuite",
         });

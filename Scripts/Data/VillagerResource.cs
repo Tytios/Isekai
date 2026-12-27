@@ -24,6 +24,10 @@ public partial class VillagerResource : Resource
     [Export]
     public UnitVisualResource? Visual { get; set; }
 
+    /// <summary>Ce dont il se souvient, une fois tel lieu relevé (voir <see cref="DialogueLineResource.AfterWork"/>).</summary>
+    [Export]
+    public Godot.Collections.Array<DialogueLineResource> Memories { get; set; } = new();
+
     /// <summary>Service rendu par l'habitant : texte du choix dans la conversation (vide : aucun).</summary>
     [Export]
     public string ServiceLabel { get; set; } = string.Empty;

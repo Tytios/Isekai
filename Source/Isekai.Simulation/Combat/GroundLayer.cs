@@ -21,6 +21,12 @@ public enum GroundKind
 
     /// <summary>Gravats : on les enjambe, deux pas au lieu d'un. Ils restent jusqu'au bout.</summary>
     Rubble,
+
+    /// <summary>Ronces : on s'y empêtre comme dans une toile, et elles brûlent aussi bien.</summary>
+    Bramble,
+
+    /// <summary>Ambre poisseux : on s'y empêtre aussi, mais le feu n'y prend pas.</summary>
+    Amber,
 }
 
 /// <summary>État passager d'une case.</summary>
@@ -41,6 +47,7 @@ public sealed class GroundLayer
     private readonly Dictionary<HexCoord, GroundPatch> _patches = new();
     private readonly HashSet<HexCoord> _burnt = new();
     private readonly HashSet<HexCoord> _flooded = new();
+    private readonly HashSet<HexCoord> _toppled = new();
 
     /// <summary>Cases transformées, avec leur état.</summary>
     public IReadOnlyDictionary<HexCoord, GroundPatch> Patches => _patches;
@@ -51,7 +58,11 @@ public sealed class GroundLayer
     /// <summary>Cases que l'eau montante a prises. À part des autres états : la glace peut s'y poser, puis fondre.</summary>
     public IReadOnlySet<HexCoord> Flooded => _flooded;
 
-    public bool IsEmpty => _patches.Count == 0;
+    /// <summary>Rochers renversés : leur case est libre désormais.</summary>
+    public IReadOnlySet<HexCoord> Toppled => _toppled;
+
+    /// <summary>Rien au sol qui change la marche.</summary>
+    public bool IsEmpty => _patches.Count == 0 && _toppled.Count == 0;
 
     public GroundKind KindAt(HexCoord cell) => _patches.TryGetValue(cell, out GroundPatch patch) ? patch.Kind : GroundKind.None;
 
@@ -62,6 +73,8 @@ public sealed class GroundLayer
     internal void Set(HexCoord cell, GroundKind kind, int rounds) => _patches[cell] = new GroundPatch(kind, Math.Max(1, rounds));
 
     internal void Flood(HexCoord cell) => _flooded.Add(cell);
+
+    internal void Topple(HexCoord cell) => _toppled.Add(cell);
 
     internal void Drain(HexCoord cell) => _flooded.Remove(cell);
 
@@ -83,6 +96,7 @@ public sealed class GroundLayer
 
         copy._burnt.UnionWith(_burnt);
         copy._flooded.UnionWith(_flooded);
+        copy._toppled.UnionWith(_toppled);
         return copy;
     }
 }

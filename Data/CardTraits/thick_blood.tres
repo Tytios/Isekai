@@ -12,5 +12,5 @@ script = ExtResource("t")
 Id = "thick_blood"
 Name = "Sang épais"
 Text = "Et rend 2 PV."
-Species = Array[String](["hobgoblin", "high_orc"])
+Species = Array[String](["hobgoblin", "high_orc", "stump_boar", "honey_bear", "old_root"])
 Effects = [SubResource("e0")]

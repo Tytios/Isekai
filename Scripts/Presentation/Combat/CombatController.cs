@@ -1103,7 +1103,7 @@ public partial class CombatController : Node
             return;
         }
 
-        Queue(occupant is null && _reachable.ContainsKey(cell) && _plan.TryAddMove(cell));
+        Queue(occupant is null && (_plan.TryAddTopple(cell) || (_reachable.ContainsKey(cell) && _plan.TryAddMove(cell))));
     }
 
     /// <summary>Retour sonore et rafraîchissement après une tentative d'ajout à la file.</summary>
@@ -1251,6 +1251,7 @@ public partial class CombatController : Node
             {
                 PlannedMove move => new CombatHud.PlanSlot($"MARCHE · {move.Path.Count}", null, move.Cost, points, true),
                 PlannedCard card => new CombatHud.PlanSlot(card.Card.Definition.Name.ToUpperInvariant(), ArtOf(card.Card.Definition), card.Cost, points, false, card.Combo is { } combo && ComboKnown(combo) ? combo.Name.ToUpperInvariant() : null),
+                PlannedTopple => new CombatHud.PlanSlot("ROCHER", null, action.Cost, points, true),
                 PlannedSwap => new CombatHud.PlanSlot(Shown.HeldName.ToUpperInvariant(), null, action.Cost, points, true),
                 _ => new CombatHud.PlanSlot("FUITE", null, 0, points, true),
             });
@@ -1392,6 +1393,14 @@ public partial class CombatController : Node
                     hints.AddRange(push.Path.Select(c => (c, PushColor)));
                     hint += $"   ·   {DescribePush(push)}";
                 }
+
+                if (definition.Effects.OfType<CurrentEffect>().Any())
+                {
+                    IReadOnlyList<Combatant> shocked = view.Conducted(ghost, target);
+                    hints.AddRange(shocked.Select(c => (c.Position, CurrentColor)));
+                    string names = string.Join(", ", shocked.Where(c => c != target).Select(c => c.Name));
+                    hint += shocked.Count == 0 ? string.Empty : names.Length == 0 ? "   ·   le courant la traverse" : $"   ·   le courant touche aussi {names}";
+                }
             }
         }
         else
@@ -1410,6 +1419,10 @@ public partial class CombatController : Node
                 {
                     hint = peculiar;
                 }
+                else if (view.IsRock(cell) && RockHint(view, ghost, cell, hints) is { } rock)
+                {
+                    hint = rock;
+                }
                 else if (occupant is not null)
                 {
                     hint = $"{occupant.Name}   ·   niv. {occupant.Level}   ·   PV {occupant.Hp} / {occupant.MaxHp}";
@@ -1422,7 +1435,8 @@ public partial class CombatController : Node
                     int burn = view.FireOnTheWay(ghost, cell);
                     string fire = burn > 0 ? $"   ·   LE FEU : −{burn} PV" : string.Empty;
                     string tide = view.NextFlood().Contains(cell) ? "   ·   L'EAU VA MONTER ICI" : string.Empty;
-                    hint = $"Aller ici : {steps} pas   ·   {cost} PD{fire}{tide}{exit}";
+                    string high = view.HeightDifference(cell, ghost.Position) > 0 ? "   ·   EN HAUTEUR : portée et dégâts en plus" : string.Empty;
+                    hint = $"Aller ici : {steps} pas   ·   {cost} PD{high}{fire}{tide}{exit}";
                 }
                 else if (view.ExitCells.Contains(cell))
                 {

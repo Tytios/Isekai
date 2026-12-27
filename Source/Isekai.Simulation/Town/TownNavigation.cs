@@ -416,6 +416,9 @@ public enum TownInteractionKind
 
     /// <summary>La table du banquet, un jour de fête.</summary>
     Banquet,
+
+    /// <summary>Monter dans la carriole des voyageurs.</summary>
+    Coach,
 }
 
 /// <summary>Un point d'interaction : « E : lire le tableau de la guilde ».</summary>

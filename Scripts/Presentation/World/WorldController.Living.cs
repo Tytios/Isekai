@@ -59,9 +59,10 @@ public partial class WorldController
         _living?.Depths.Capture().ForEach(d => _dungeonStates[d.Id] = d);
         List<Good> goods = _itemsById.Values.Where(i => i.Price > 0 || i.BuyPrice > 0).Select(i => ToGood(i, data)).ToList();
         goods.AddRange(_weaponsById.Values.Where(w => w.BuyPrice > 0).Select(w => new Good(WeaponGood(w.Id), w.Name, w.BuyPrice, Gear: true)));
-        _living = new LivingWorld(Seed, data.ToRules(), _veterans, _settlements.Where(s => !s.Data.IsFallen).Select(ToTownship), goods, data.Peddlers.Select(p => p.ToPeddler()).ToList(), _livingSave)
+        _living = new LivingWorld(Seed, data.ToRules(), _veterans, _settlements.Select(ToTownship), goods, data.Peddlers.Select(p => p.ToPeddler()).ToList(), _livingSave)
         {
-            RoadLength = (from, to) => Flat2(Grid.CellToWorld(_settlements[from].Cell) - Grid.CellToWorld(_settlements[to].Cell)).Length(),
+            RoadLength = (from, to) => LengthOf(RoadBetween(from, to)),
+            AreNeighbours = AreNeighbours,
             Hideout = FindHideout,
             OnMap = name => _parties.Any(p => p.Data.Name == name),
             LootOf = LootOf,
@@ -70,6 +71,7 @@ public partial class WorldController
             IsNear = herd => !InHamlet && _combat is null && _map.Contains(herd.Land.Cell),
         };
         _livingSave = null;
+        OpenRoads(_living);
         // Chaque groupe d'origine encore en vie est une compagnie du monde, sous son nom.
         foreach (AdventurerPartyResource party in Parties.Where(p => !_deadParties.Contains(p.Name)))
         {
@@ -136,6 +138,22 @@ public partial class WorldController
         return new Good(item.Id, item.Name, System.Math.Max(1, item.Price), Freight: !gear && item.Price > 0 && item.Price <= data.DearestFreight && !item.TeachesRecipe, gear);
     }
 
+    /// <summary>Les villages relevés entrent dans la ronde des marchands ; sans bureau de guilde, on n'y affiche rien.</summary>
+    private void OpenRoads(LivingWorld living)
+    {
+        foreach (Settlement town in _settlements.Where(s => s.Data.IsFallen))
+        {
+            living.Towns[town.Index].IsOpen = LifeOf(town) >= Coach.TradesFrom;
+            living.Towns[town.Index].HasBoard = town.Data.Works.Any(w => w.OpensGuild && town.Works.StageOf(w.Id, Today) == WorkStage.Done);
+        }
+    }
+
+    /// <summary>Ce que les villages relevés envoient aux autres, et qu'on ne fait pas ici.</summary>
+    string IVillageHost.OriginOf(string itemId)
+        => _living is { } living && Village?.Flows.GetValueOrDefault(itemId) is not > 0f
+            ? _settlements.FirstOrDefault(s => s.Data.IsFallen && s != _here && living.Towns[s.Index].IsOpen && s.Data.Flows.GetValueOrDefault(itemId) > 0f)?.Data.Name ?? string.Empty
+            : string.Empty;
+
     private static Township ToTownship(Settlement s) => new(
         new TownPlan(s.Data.Id, s.Data.Name, s.Cell, s.Data.Flows.ToDictionary(f => f.Key, f => (double)f.Value), s.Data.Workshops.Select(w => w.ToWorkshop()).ToList(), s.Data.IsRemote),
         s.Market);
@@ -185,6 +203,7 @@ public partial class WorldController
         {
             ShowHerds();
             ShowFugitives();
+            TickGreats();
             FormParty();
         }
     }
@@ -199,6 +218,7 @@ public partial class WorldController
             return;
         }
 
+        OpenRoads(living);
         int before = living.LastStep;
         foreach (WorldNews news in living.Advance(PlaySeconds, HeldQuests()))
         {
@@ -367,7 +387,7 @@ public partial class WorldController
     }
 
     /// <summary>Un gibier qu'un groupe peut chasser : on laisse toujours les derniers d'une population.</summary>
-    private bool IsGame(WorldMonster monster) => monster.Herd is not { } herd || herd.Land.Loner || herd.Land.Stray || herd.Population > (_living?.Rules.Wild.Survivors ?? 0);
+    private bool IsGame(WorldMonster monster) => !monster.IsMaster && (monster.Herd is not { } herd || herd.Land.Loner || herd.Land.Stray || herd.Population > (_living?.Rules.Wild.Survivors ?? 0));
 
     /// <summary>Un monstre est mort : sa population le perd, et s'il était l'alpha, son trophée tombe.</summary>
     /// <returns>Ce qu'il y a à en dire, si c'était un alpha.</returns>

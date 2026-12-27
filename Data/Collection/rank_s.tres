@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CollectionPageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CollectionPageResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "rank_s"
+Title = "RANG S"
+Kind = 0
+Entries = PackedStringArray()
+Region = ""
+Rank = 5
+Copper = 2000
+Gifts = Dictionary[String, int]({"mana_crystal": 5})
+Words = "Je n’ai rien à t’apprendre là-dessus. Personne n’a rien à t’apprendre là-dessus. Viens là que je te regarde."

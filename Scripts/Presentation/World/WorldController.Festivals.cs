@@ -53,7 +53,7 @@ public partial class WorldController
 
     private int FeastDay => Village?.FeastDay ?? FestivalClock.FeastDay;
 
-    private FestivalResource? FeastOf(Season season) => Village?.Festivals.FirstOrDefault(f => f.Season == season);
+    private FestivalResource? FeastOf(Season season) => _here is { } here && (!here.Data.IsFallen || LifeOf(here) == VillageLife.Town) ? here.Data.Festivals.FirstOrDefault(f => f.IsIn(season)) : null;
 
     /// <summary>La fête bat son plein.</summary>
     private FestivalResource? FeastNow => WorldHour is >= FestivalClock.From and < FestivalClock.To ? FeastToday : null;

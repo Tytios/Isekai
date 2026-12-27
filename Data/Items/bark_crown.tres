@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="r0"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/bark_crown.png" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "bark_crown"
+Name = "Couronne d’écorce"
+Description = "Les feuilles poussent encore. Ne la pose pas trop près d’une fenêtre, elle se tourne vers le soleil."
+Icon = ExtResource("r1")
+Weight = 0.8
+Price = 1800
+Gear = 1
+Knack = 9
+KnackAmount = 3
+MaxHp = 4
+Solidity = 260
+FullRepairPrice = 320

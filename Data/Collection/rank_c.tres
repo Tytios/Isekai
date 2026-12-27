@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CollectionPageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CollectionPageResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "rank_c"
+Title = "RANG C"
+Kind = 0
+Entries = PackedStringArray()
+Region = ""
+Rank = 2
+Copper = 240
+Gifts = Dictionary[String, int]({"mana_crystal": 1})
+Words = "Celui-là avait combien de dents ? … Non. Ne me dis pas. Je vais en mettre beaucoup."

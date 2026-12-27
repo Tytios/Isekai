@@ -67,9 +67,17 @@ PALETTE.update({
     "chitine": (0.120, 0.028, 0.018), "chitine_claire": (0.300, 0.100, 0.040), "chitine_noire": (0.024, 0.018, 0.030), "chitine_dorees": (0.380, 0.180, 0.040), "sable": (0.330, 0.200, 0.085), "sable_sombre": (0.130, 0.065, 0.030), "aile": (0.180, 0.210, 0.260),
     "dragon": (0.115, 0.014, 0.018), "dragon_clair": (0.330, 0.130, 0.060), "membrane": (0.170, 0.035, 0.030), "acier_noir": (0.030, 0.032, 0.044),
 })
-EMISSION.update({"glace": 0.35})
+# Bêtes de région.
+PALETTE.update({
+    "ecorce": (0.070, 0.042, 0.026), "ecorce_claire": (0.150, 0.095, 0.055), "seve_ambre": (0.900, 0.420, 0.060), "champignon": (0.420, 0.190, 0.080), "feuille": (0.110, 0.210, 0.050), "feuille_sombre": (0.050, 0.120, 0.045),
+    "ronce": (0.045, 0.100, 0.045), "ronce_claire": (0.170, 0.150, 0.080), "epine": (0.230, 0.060, 0.070), "fleur": (0.750, 0.220, 0.420), "fleur_claire": (0.780, 0.560, 0.620),
+    "ours_miel": (0.140, 0.062, 0.022), "ours_miel_clair": (0.330, 0.170, 0.055), "miel": (0.950, 0.400, 0.030), "ruche": (0.300, 0.190, 0.080), "frelon": (0.045, 0.024, 0.018), "frelon_or": (0.560, 0.270, 0.030),
+    "toison_roche": (0.200, 0.200, 0.205), "toison_roche_claire": (0.400, 0.385, 0.360), "face_belier": (0.055, 0.050, 0.055), "corne": (0.300, 0.220, 0.130),
+    "scarabee": (0.022, 0.034, 0.075), "scarabee_clair": (0.110, 0.180, 0.300), "foudre": (0.120, 0.420, 1.000), "eclair": (0.620, 0.880, 1.000),
+})
+EMISSION.update({"glace": 0.35, "seve_ambre": 1.2, "miel": 0.55, "foudre": 1.1, "eclair": 2.2, "fleur": 0.15})
 ALPHA.update({"aile": 0.55})
-GLOSSY.update({"glace": 0.15, "acier_noir": 0.32, **{n: 0.45 for n in ("chitine", "chitine_claire", "chitine_noire", "chitine_dorees", "serpent", "serpent_clair", "naga", "naga_clair", "dragon", "dragon_clair", "araignee")}})
+GLOSSY.update({"miel": 0.15, "frelon": 0.4, "frelon_or": 0.4, "scarabee": 0.3, "scarabee_clair": 0.35, "foudre": 0.2, "glace": 0.15, "acier_noir": 0.32, **{n: 0.45 for n in ("chitine", "chitine_claire", "chitine_noire", "chitine_dorees", "serpent", "serpent_clair", "naga", "naga_clair", "dragon", "dragon_clair", "araignee")}})
 
 
 def monotone(xs, ys, x):

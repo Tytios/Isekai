@@ -570,6 +570,7 @@ public partial class WorldController
                 _guild.IsUnsigned(e.Quest.Id),
                 _guild.CountOf(e.Quest) > e.Quest.Count ? e.Quest.Reveal : string.Empty))
             .Concat(RuinEntries())
+            .Concat(FavourEntries())
             .ToList();
 
     /// <summary>Outil de développement : un carnet garni (une quête neuve, une ratée par d'autres, un mensonge éventé).</summary>

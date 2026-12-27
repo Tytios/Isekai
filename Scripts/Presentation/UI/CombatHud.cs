@@ -147,7 +147,7 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
         _combatActions.Visible = false;
-        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Crouch)} : S'ACCROUPIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Bestiary)} : BESTIAIRE   ·   {K(InputActions.Skills)} : COMPÉTENCES   ·   {(InputActions.OnPad ? "STICK DROIT" : "CLIC DROIT")} : REGARDER   ·   {(InputActions.OnPad ? Pad(PadContext.Walk, PadOrder.Back) : "ÉCHAP")} : PAUSE");
+        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Crouch)} : S'ACCROUPIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Bestiary)} : COLLECTION   ·   {K(InputActions.Skills)} : COMPÉTENCES   ·   {(InputActions.OnPad ? "STICK DROIT" : "CLIC DROIT")} : REGARDER   ·   {(InputActions.OnPad ? Pad(PadContext.Walk, PadOrder.Back) : "ÉCHAP")} : PAUSE");
         _controls.Visible = true;
         _heroFighting = false;
         RefreshHeroLines();
@@ -157,7 +157,7 @@ public partial class CombatHud : CanvasLayer
     public void ShowHamlet()
     {
         ShowExploration();
-        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Interact)} : PARLER / INTERAGIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Career)} : RANG   ·   {K(InputActions.Bestiary)} : BESTIAIRE   ·   {K(InputActions.Skills)} : COMPÉTENCES   ·   {K(InputActions.Meditate)} : MÉDITER   ·   {(InputActions.OnPad ? Pad(PadContext.Walk, PadOrder.Back) : "ÉCHAP")} : PAUSE");
+        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Interact)} : PARLER / INTERAGIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Career)} : RANG   ·   {K(InputActions.Bestiary)} : COLLECTION   ·   {K(InputActions.Skills)} : COMPÉTENCES   ·   {K(InputActions.Meditate)} : MÉDITER   ·   {(InputActions.OnPad ? Pad(PadContext.Walk, PadOrder.Back) : "ÉCHAP")} : PAUSE");
     }
 
     /// <summary>Mode combat : main, ennemis, actions.</summary>

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CollectionPageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CollectionPageResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "region_hauteclame"
+Title = "BÊTES DE HAUTECLAME"
+Kind = 0
+Entries = PackedStringArray()
+Region = "hauteclame"
+Rank = 0
+Copper = 380
+Gifts = Dictionary[String, int]({"moonstone": 3})
+Words = "J’ai dessiné l’éclair en dernier. C’est ce qu’il y a de plus dur, l’éclair. Après toi, qui ne tenais jamais en place."

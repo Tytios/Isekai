@@ -75,6 +75,12 @@ public sealed record CombatRules
 
     public float ShockRatio { get; init; } = 0.08f;
 
+    /// <summary>PD pour renverser un rocher voisin.</summary>
+    public int ToppleCost { get; init; } = 3;
+
+    /// <summary>Cases qu'il parcourt au plus.</summary>
+    public int ToppleReach { get; init; } = 3;
+
     /// <summary>Chute, par niveau de butte.</summary>
     public int FallDamage { get; init; } = 3;
 

@@ -857,6 +857,12 @@ public partial class WorldController
             return true;
         }
 
+        if (scene.Split(':') is ["trace", var beast])
+        {
+            ShowTraceOf(beast);
+            return true;
+        }
+
         if (scene.Split(':') is ["encounter", var id])
         {
             PlaceEncounter(Catalog.Encounters.First(e => e.Id == id));

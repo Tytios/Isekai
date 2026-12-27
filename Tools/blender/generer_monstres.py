@@ -19,6 +19,7 @@ from mathutils import Matrix, Vector  # noqa: E402
 import generer_personnages as people  # noqa: E402
 from atelier import Mesh, export, monotone, portrait_sheet  # noqa: E402
 from betes_a_part import ant, ant_rig, centipede, centipede_rig, naga, naga_rig, serpent, serpent_rig, spider, spider_rig  # noqa: E402
+from betes_de_region import bramble, honey_bear, hornet, ram, storm_beetle, stump_boar  # noqa: E402
 from corps import (CHEST, HEAD, HIPS, SPINE, Body, Face, arm, belt, blend, breastplate, cloak, fur_collar, gauss, head, hood_up, leg, pauldron, place_head, pouch,  # noqa: E402
                    quiver, sash, shell, skirt, tassets, torso)
 from generer_creatures import beast_legs, boar, canine, canine_head, dress, ember, load  # noqa: E402
@@ -935,6 +936,9 @@ BEASTS = {  # nom : (squelette, maillage, clips repos / marche / attaque / mort,
     "molosse_trois_tetes": ("loup", three_heads, 6.4, 1.5), "ours_glace": ("loup", ice_bear, 6.0, 1.4), "dragon_ancien": ("loup", dragon, 7.6, 2.1),
     "sanglier": ("loup", boar, 5.4, 1.3), "limon_braise": ("slime", ember, 3.4, .9), "araignee": (spider_rig, lambda: spider(True), 4.6, .7),
     "tisseuse": (spider_rig, spider, 4.6, .7), "fourmi_soldat": (ant_rig, lambda: ant(False), 4.8, .8), "reine_fourmi": (ant_rig, lambda: ant(True), 6.4, 1.2),
+    "sanglier_souche": ("loup", stump_boar, 5.8, 1.5), "vieille_racine": ("loup", lambda: stump_boar(True), 7.4, 2.0), "rampe_ronce": (serpent_rig, bramble, 5.0, .9),
+    "ours_miel": ("loup", honey_bear, 6.2, 1.5), "frelon_verger": (ant_rig, hornet, 4.8, .9), "reine_ambree": (ant_rig, lambda: hornet(True), 6.4, 1.2),
+    "belier_cornebloc": ("loup", ram, 5.8, 1.5), "cornefoudre": ("loup", lambda: ram(True), 6.2, 1.6), "scarabee_orage": (ant_rig, storm_beetle, 4.8, .9),
     "serpent_venin": (serpent_rig, serpent, 5.0, .9), "scolopendre": (centipede_rig, centipede, 5.6, .7), "naga": (naga_rig, naga, 5.0, 1.2),
 }
 

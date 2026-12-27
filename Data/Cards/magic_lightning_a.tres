@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/magic_lightning.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/CurrentEffectResource.cs" id="r3"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r2")
+Amount = 5
+AmountPerLevel = 1
+Shape = 1
+Radius = 1
+IgnoresBlock = false
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r3")
+Amount = 4
+AmountPerLevel = 1
+
+[resource]
+script = ExtResource("r1")
+Illustration = ExtResource("r0")
+Id = "magic_lightning_a"
+Name = "Foudre fourchue"
+Description = "{dmg} dégâts à la cible et à tous les ennemis autour d'elle. Dans l'eau, le courant fait {current} dégâts de plus, alliés compris."
+Kind = 0
+Family = "magic"
+Targeting = 0
+Cost = 4
+ManaCost = 3
+MinRange = 1
+MaxRange = 5
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+CritBonus = 0
+AnimationName = "Ranged_Magic_Shoot"
+DelayedAnimationName = ""
+Strike = 9
+Effects = [SubResource("s0"), SubResource("s1")]
+Origin = "magic_lightning"
+Path = 1

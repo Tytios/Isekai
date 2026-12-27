@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CollectionPageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CollectionPageResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "region_valronce"
+Title = "BÊTES DE VALRONCE"
+Kind = 0
+Entries = PackedStringArray()
+Region = "valronce"
+Rank = 0
+Copper = 280
+Gifts = Dictionary[String, int]({"honey_jar": 2, "tonic": 2})
+Words = "La page colle. Ce n’est pas grave. On dira que c’est un détail d’époque."

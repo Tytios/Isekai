@@ -178,6 +178,9 @@ public sealed class LivingWorld
     /// <summary>Dernier quart de journée simulé.</summary>
     public int LastStep { get; private set; }
 
+    /// <summary>Une route mène-t-elle droit de l'un à l'autre ? Un colporteur va de voisin en voisin.</summary>
+    public Func<int, int, bool> AreNeighbours { get; set; } = (_, _) => true;
+
     /// <summary>Longueur d'une route entre deux villages, en mètres.</summary>
     public Func<int, int, double> RoadLength { get; set; } = (_, _) => 110;
 
@@ -232,7 +235,15 @@ public sealed class LivingWorld
 
             foreach (Township town in Towns)
             {
-                town.Step();
+                if (town.IsOpen)
+                {
+                    town.Step();
+                }
+                else
+                {
+                    // Il ne vit pas encore, mais ce qu'on y a pris ou laissé finit par s'arranger.
+                    town.Market.Relax(StepSeconds);
+                }
             }
 
             StepBandits(news);
@@ -336,16 +347,16 @@ public sealed class LivingWorld
     private void Travel(double now, IReadOnlySet<string> hands, List<WorldNews> news)
     {
         // La capitale est trop loin pour les colporteurs : ils font la navette entre les villages.
-        int served = Towns.Count(t => !t.Plan.IsRemote);
-        if (served < 2)
+        List<int> served = Enumerable.Range(0, Towns.Count).Where(IsServed).ToList();
+        if (served.Count < 2)
         {
             return;
         }
 
         foreach (Peddler peddler in _peddlers.Where(p => _journeys.All(j => j.Peddler != p.Id)))
         {
-            int first = _journeys.Count % served;
-            _journeys.Add(Plan(peddler.Id, first, (first + 1) % served, 1, now));
+            int first = _journeys.Count % served.Count;
+            _journeys.Add(Plan(peddler.Id, served[first], served[(first + 1) % served.Count], 1, now));
         }
 
         // Dans l'ordre où les choses arrivent : avancer d'un coup ou pas à pas donne le même monde.
@@ -360,6 +371,19 @@ public sealed class LivingWorld
             double at = NextEvent(next, hands);
             Replace(next, !next.OnRoad ? Depart(next, at) : next.AmbushAt >= 0 ? Ambush(next, news) : Unload(next, at));
         }
+    }
+
+    private bool IsServed(int town) => Towns[town].IsOpen && !Towns[town].Plan.IsRemote;
+
+    /// <summary>
+    /// Où aller ensuite. Entre deux villages, on fait la navette. Quand d'autres revivent, on n'y retourne pas aussitôt : un
+    /// colporteur préfère un village où il n'était pas hier, s'il en existe un au bout d'une route.
+    /// </summary>
+    private int NextStop(Journey done)
+    {
+        List<int> near = Enumerable.Range(0, Towns.Count).Where(t => t != done.To && IsServed(t) && AreNeighbours(done.To, t)).ToList();
+        List<int> fresh = near.Where(t => t != done.From).ToList();
+        return fresh.Count > 0 ? fresh[Draw.For(_seed, "stop" + done.Peddler, done.Trip).Next(0, fresh.Count)] : near.Count > 0 ? near[0] : done.From;
     }
 
     /// <summary>Prochain moment où ce voyage change : départ, embuscade ou arrivée.</summary>
@@ -377,7 +401,7 @@ public sealed class LivingWorld
     private Journey Plan(string peddler, int from, int to, int number, double now)
     {
         SeededRandom random = Draw.For(_seed, "trip" + peddler, number);
-        bool afraid = RoadDanger >= 0.2;
+        bool afraid = RoadDanger >= 0.2 && Towns[from].HasBoard;
         // Le temps que quelqu'un lise son annonce.
         double rest = (Rules.RestDays * (0.7 + (random.Next(0, 61) / 100.0))) + (afraid ? 0.8 : 0);
         return new Journey { Peddler = peddler, From = from, To = to, Trip = number, DepartsAt = now + (rest * DayClock.DayLengthSeconds), WantsEscort = afraid };
@@ -417,7 +441,7 @@ public sealed class LivingWorld
             Towns[trip.To].Market.Flow(id, count);
         }
 
-        return Plan(trip.Peddler, trip.To, trip.From, trip.Trip + 1, now);
+        return Plan(trip.Peddler, trip.To, NextStop(trip), trip.Trip + 1, now);
     }
 
     private Journey Ambush(Journey trip, List<WorldNews> news)
@@ -541,7 +565,7 @@ public sealed class LivingWorld
         for (int i = 0; i < Towns.Count; i++)
         {
             int away = Towns[i].Plan.Cell.DistanceTo(cell);
-            if (away < distance)
+            if (away < distance && Towns[i] is { IsOpen: true, HasBoard: true })
             {
                 (best, distance) = (i, away);
             }
@@ -578,6 +602,11 @@ public sealed class LivingWorld
 
         for (int i = 0; i < Towns.Count; i++)
         {
+            if (!Towns[i].IsOpen || !Towns[i].HasBoard)
+            {
+                continue;
+            }
+
             foreach ((string id, double normal) in Towns[i].Market.Normal)
             {
                 double scarcity = Towns[i].Market.Scarcity(id);
@@ -591,7 +620,7 @@ public sealed class LivingWorld
         foreach (Delve land in Depths.Lands.Where(Depths.IsWorrying))
         {
             // Même lointain, un donjon qui déborde regarde quelqu'un : le village le plus proche.
-            int town = Enumerable.Range(0, Towns.Count).MinBy(i => Towns[i].Plan.Cell.DistanceTo(land.Cell));
+            int town = Enumerable.Range(0, Towns.Count).Where(i => Towns[i] is { IsOpen: true, HasBoard: true }).MinBy(i => Towns[i].Plan.Cell.DistanceTo(land.Cell));
             found.Add(new Trouble(TroubleKind.Depths, town, land.Id, 3 + (4 * Math.Max(0, Depths.Crowding(land) - 1)) + (0.6 * Depths.Outside(land)), Notices.Delve(land, Depths)));
         }
 

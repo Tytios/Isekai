@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CollectionPageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CollectionPageResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "stones"
+Title = "PIERRES"
+Kind = 2
+Entries = PackedStringArray("flat_stone", "iron_ore", "moonstone")
+Region = ""
+Rank = 0
+Copper = 90
+Gifts = Dictionary[String, int]({"whetstone": 2})
+Words = "On ne colle pas des pierres sur une page. On les pose à côté. C’est ça, le secret de la cartographie."

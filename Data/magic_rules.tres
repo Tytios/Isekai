@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/magic_frost.tres" id="frost"]
 [ext_resource type="Resource" path="res://Data/Cards/magic_mend.tres" id="mend"]
 [ext_resource type="Resource" path="res://Data/Cards/magic_fireball.tres" id="fireball"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_lightning.tres" id="lightning"]
 
 [sub_resource type="Resource" id="l_ward"]
 script = ExtResource("lesson")
@@ -18,6 +19,12 @@ MinLevel = 3
 script = ExtResource("lesson")
 Card = ExtResource("frost")
 Price = 600
+MinLevel = 4
+
+[sub_resource type="Resource" id="l_lightning"]
+script = ExtResource("lesson")
+Card = ExtResource("lightning")
+Price = 1100
 MinLevel = 4
 
 [sub_resource type="Resource" id="l_mend"]
@@ -48,4 +55,4 @@ XpPerSession = 8
 LevelThresholds = PackedInt32Array(40, 110, 230, 420, 700, 1100, 1700, 2500, 3600)
 MasterName = "Maître Corvin"
 MasterLevel = 3
-Lessons = [SubResource("l_ward"), SubResource("l_frost"), SubResource("l_mend"), SubResource("l_fireball")]
+Lessons = [SubResource("l_ward"), SubResource("l_frost"), SubResource("l_lightning"), SubResource("l_mend"), SubResource("l_fireball")]

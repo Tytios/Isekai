@@ -116,6 +116,8 @@ public partial class WorldController
             if (args.Contains("--probe") || args.Contains("--probe=8"))
             {
                 await ProbeRevival();
+                await ProbeGreats();
+                await ProbeCollection();
             }
 
             // Avec le vrai Steam, lancé et connecté : à la main seulement.

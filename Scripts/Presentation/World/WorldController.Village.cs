@@ -95,7 +95,7 @@ public partial class WorldController : IVillageHost
 
     bool IVillageHost.SleepAtInn()
     {
-        if (Inn.Rest(MaxHeroHp, _stamina, _purse, Village!.InnPrice) is not { } hp)
+        if (Inn.Rest(MaxHeroHp, _stamina, _purse, InnPrice) is not { } hp)
         {
             return false;
         }
@@ -315,7 +315,9 @@ public partial class WorldController : IVillageHost
                 : $"Quête « {quest.Title} » : {done} / {_guild.CountOf(quest)}.");
         }
 
-        lines.AddRange(AdvanceRuins(session.Combatants.Where(c => c.Team == Team.Monsters && c.Team != hero.Team && !c.IsAlive).Select(c => c.DefinitionId)));
+        List<string> slain = session.Combatants.Where(c => c.Team == Team.Monsters && c.Team != hero.Team && !c.IsAlive).Select(c => c.DefinitionId).ToList();
+        lines.AddRange(AdvanceRuins(slain));
+        lines.AddRange(AdvanceFavours(slain));
         return lines;
     }
 

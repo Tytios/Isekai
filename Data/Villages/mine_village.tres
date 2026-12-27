@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="VillageResource" format=3]
 
+[ext_resource type="PackedScene" path="res://Scenes/Town/Living/coach_combegrise.tscn" id="coach_scene"]
 [ext_resource type="Resource" path="res://Data/Weapons/guard_spear.tres" id="lance_w"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseGarrun.tscn" id="house_garrun"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseDorn.tscn" id="house_dorn"]
@@ -179,3 +180,4 @@ Flows = {
 "healing_potion": -0.2
 }
 Workshops = [SubResource("shop0"), SubResource("shop1"), SubResource("shop2"), SubResource("shop3"), SubResource("shop4")]
+CoachScene = ExtResource("coach_scene")

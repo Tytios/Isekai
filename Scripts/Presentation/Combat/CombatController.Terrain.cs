@@ -19,6 +19,7 @@ public partial class CombatController
 {
     private static readonly Color FireColor = new(1f, 0.55f, 0.2f);
     private static readonly Color NextFireColor = new(1f, 0.5f, 0.12f, 0.5f);
+    private static readonly Color CurrentColor = new(0.55f, 0.85f, 1f, 0.75f);
     private static readonly Color PushColor = new(1f, 0.784f, 0.341f, 0.6f);
     private static readonly Color FoeGhostColor = new(1f, 0.45f, 0.2f, 0.5f);
 
@@ -72,6 +73,25 @@ public partial class CombatController
             }
         });
 
+        On<RockToppledEvent>(async e =>
+        {
+            Game.Instance.Audio.Play(Sfx.Heavy, -5f, 0.8f);
+            await _grid.RollRock(e.Rock, e.Path, e.Struck?.Position, e.Sinks);
+            _rig?.AddTrauma(0.3f * Feel.ShakeScale);
+            Game.Instance.Audio.Play(e.Sinks ? Sfx.Splash : Sfx.Heavy, -3f, 0.9f);
+            if (!e.Sinks)
+            {
+                _ground!.Burst(e.Path.Count > 0 ? e.Path[^1] : e.Rock);
+            }
+        });
+
+        On<CurrentRanEvent>(e =>
+        {
+            _ground!.Arc(e.From, e.Struck.Select(c => _views[c].GlobalPosition));
+            Game.Instance.Audio.Play(Sfx.CastArcane, -4f, 1.5f);
+            return Wait(0.35);
+        });
+
         On<CombatantSoakedEvent>(e =>
         {
             _views[e.Combatant].ShowFloatingText($"À L'EAU   −{e.LostPoints} PD", BlockColor);
@@ -98,6 +118,8 @@ public partial class CombatController
                     TerrainHarm.Shock => ("CHOC", GoldColor, Sfx.Heavy),
                     TerrainHarm.Fall => ("CHUTE", GoldColor, Sfx.Fall),
                     TerrainHarm.Pact => ("TRIBUT", FireColor, Sfx.Hit),
+                    TerrainHarm.Current => ("COURANT", CurrentColor, Sfx.CastArcane),
+                    TerrainHarm.Boulder => ("ÉCRASÉ", GoldColor, Sfx.Heavy),
                     TerrainHarm.Thorns => ("ÉPINES", GoldColor, Sfx.Hit),
                     _ => ("BRÛLURE", FireColor, Sfx.HitFire),
                 };
@@ -131,7 +153,7 @@ public partial class CombatController
         List<HexCoord> around = HexCoord.Range(foe.Position, 2).Where(c => c != foe.Position && _session.CanStand(c)).ToList();
         for (int i = 0; i < around.Count; i++)
         {
-            _session.ChangeGround(around[i], (GroundKind)(1 + (i % 3)));
+            _session.ChangeGround(around[i], (GroundKind)(1 + (i % (Enum.GetValues<GroundKind>().Length - 1))));
         }
 
         foreach (HexCoord cell in _session.Arena.Coords.Where(c => !_session.Arena.IsWalkable(c)).ToList())
@@ -195,6 +217,25 @@ public partial class CombatController
 
     /// <summary>Cases que le feu gagnera, une fois la file jouée.</summary>
     private IEnumerable<(HexCoord Cell, Color Color)> FireHints(CombatSession view) => view.NextFires().Select(c => (c, NextFireColor));
+
+    /// <summary>Ce que ferait ce rocher si on le renversait d'ici ; ses cases sont tracées au passage.</summary>
+    private string? RockHint(CombatSession view, Combatant ghost, HexCoord rock, List<(HexCoord, Color)> hints)
+    {
+        if (rock.DistanceTo(ghost.Position) != 1)
+        {
+            return "Rocher : approche-toi pour le renverser.";
+        }
+
+        ToppleForecast roll = view.ForecastTopple(ghost.Position, rock);
+        hints.AddRange(roll.Path.Select(c => (c, PushColor)));
+        string end = roll.Sinks ? "il coule" : roll.Struck is { } struck ? $"il écrase {struck.Name} : −{view.BoulderDamage(struck)} PV" : "il se brise plus loin et ouvre le passage";
+        if (roll.Struck is { } hit)
+        {
+            hints.Add((hit.Position, TargetColor));
+        }
+
+        return $"Renverser le rocher : {view.Rules.ToppleCost} PD   ·   {end}";
+    }
 
     /// <summary>Ce qu'une poussée prévue fera, en clair.</summary>
     private static string DescribePush(CombatantPushedEvent push) => push.End switch

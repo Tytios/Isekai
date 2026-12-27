@@ -76,6 +76,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "Mes gousses ont un panier. Mes chaussures sentent encore la vanille, je ne m’en plains pas."
+AfterWork = "essarts_weaving"
+
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("r5")
+Text = "On m’a raconté pour les quatre gobelins. Depuis, ceux qui restent font un détour. Ils saluent, même."
+AfterWork = "essarts_vanilla"
+
 [resource]
 script = ExtResource("r0")
 Id = "fantine"
@@ -88,3 +98,4 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
 Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
 NeedsWork = "essarts_vanilla"
+Memories = [SubResource("m0"), SubResource("m1")]

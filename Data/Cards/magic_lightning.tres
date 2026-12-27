@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Resource" path="res://Data/Cards/magic_lightning_a.tres" id="v0"]
+[ext_resource type="Resource" path="res://Data/Cards/magic_lightning_b.tres" id="v1"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/magic_lightning.png" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/CurrentEffectResource.cs" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r4"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r1")
+Amount = 4
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r2")
+Amount = 3
+
+[resource]
+script = ExtResource("r4")
+Illustration = ExtResource("r0")
+Id = "magic_lightning"
+Name = "Éclair"
+Description = "{dmg} dégâts jusqu'à 5 cases. Près de l'eau ou sous la pluie, le courant court : {current} dégâts de plus à tous ceux qui touchent la même eau, alliés compris."
+Kind = 0
+Family = "magic"
+Targeting = 0
+Cost = 4
+ManaCost = 2
+MinRange = 1
+MaxRange = 5
+RequiresLineOfSight = true
+EndsTurn = false
+ExhaustOnPlay = false
+Effects = [SubResource("s0"), SubResource("s1")]
+CritBonus = 0
+AnimationName = "Ranged_Magic_Shoot"
+DelayedAnimationName = ""
+Strike = 9
+EvolutionLevel = 3
+Evolutions = [ExtResource("v0"), ExtResource("v1")]

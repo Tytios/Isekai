@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r2")
-Amount = 3
+Amount = 2
 AmountPerLevel = 1
 IgnoresBlock = true
 Hits = 3
@@ -20,7 +20,7 @@ Description = "Trois coups d'affilée de {dmg} dégâts, qui ignorent la parade.
 Kind = 0
 Family = "dagger"
 Targeting = 0
-Cost = 4
+Cost = 5
 MinRange = 1
 MaxRange = 1
 RequiresLineOfSight = true

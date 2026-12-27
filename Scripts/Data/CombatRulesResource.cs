@@ -85,6 +85,14 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "0,0.5,0.01")]
     public float ShockRatio { get; set; } = 0.08f;
 
+    /// <summary>PD pour renverser un rocher voisin ; il fait deux fois les dégâts d'un choc.</summary>
+    [Export(PropertyHint.Range, "1,10")]
+    public int ToppleCost { get; set; } = 3;
+
+    /// <summary>Cases qu'il parcourt au plus.</summary>
+    [Export(PropertyHint.Range, "1,6")]
+    public int ToppleReach { get; set; } = 3;
+
     /// <summary>Chute, par niveau de butte.</summary>
     [Export(PropertyHint.Range, "0,20")]
     public int FallDamage { get; set; } = 3;
@@ -236,6 +244,8 @@ public partial class CombatRulesResource : Resource
         HeightDamageBonus = HeightDamageBonus,
         ShockDamage = ShockDamage,
         ShockRatio = ShockRatio,
+        ToppleCost = ToppleCost,
+        ToppleReach = ToppleReach,
         FallDamage = FallDamage,
         FallRatio = FallRatio,
         FireDamage = FireDamage,

@@ -74,7 +74,7 @@ public partial class WorldController
     // ───────────────────────────── Panneau des groupes ─────────────────────────────
 
     private IReadOnlyList<PartyRequest> TodaysRequests()
-        => PartyRequests.ForDay(Today, Seed, _progress.Level, Species.Except(Outlaws).Where(m => m.Visual is not null && !m.IsBoss).Select(m => new Quarry(m.Id, m.Name, m.Level)).ToList());
+        => PartyRequests.ForDay(Today, Seed, _progress.Level, Species.Except(Outlaws).Where(m => m.Visual is not null && !m.IsBoss && m.Region.Length == 0).Select(m => new Quarry(m.Id, m.Name, m.Level)).ToList());
 
     private void OpenRequests()
     {

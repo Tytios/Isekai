@@ -58,6 +58,11 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "Le bol en trop, tu te souviens ? C’était le tien. J’en ai remis un autre."
+AfterWork = "hauteclame_inn"
+
 [resource]
 script = ExtResource("r0")
 Id = "ombeline"
@@ -70,3 +75,4 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0"), SubResource("s1")]
 Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
 NeedsWork = "hauteclame_inn"
+Memories = [SubResource("m0")]

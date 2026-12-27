@@ -233,6 +233,11 @@ public partial class WorldController
             return encounter;
         }
 
+        if (TraceOffer(hero) is { } trace)
+        {
+            return trace;
+        }
+
         if (GateOffer(hero) is { } gate)
         {
             return gate;

@@ -196,7 +196,13 @@ Embellir sans ajouter un polygone ni refaire une texture : dans un style à face
 - Après le niveau 15, l'équipement ne progresse presque plus alors que les bêtes doublent de taille. L'expérience prend le
   relais : +7 PV par niveau (au lieu de 3) et +5 % des dégâts de la carte jouée.
 - Les cartes montent jusqu'au niveau 10 (5 auparavant). Quelques bêtes trop dures et cartes trop fortes ont été retouchées.
-- À remesurer après chaque nouvelle arme ou espèce : `--balance=ladder1` à `ladder4`, et `--balance=weapons`.
+- **Second passage (27/12/2026, mesuré, réalisé)** :
+  - Cartes : renforcées, garde de lance, volée, tirs ajustés, balayages, charge, fente, soin ; raccourcies, les rafales de
+    dague, de loin les plus fortes. Les familles d'armes gagnent maintenant à peu près autant les unes que les autres.
+  - Argent : à partir du niveau 19, une seule quête payait plus que tout ce qui s'achète dans le jeu. Les quêtes de rang A
+    paient de 3 000 à 5 000 cuivre (jusqu'à 25 000 avant), celles de rang S de 12 000 à 50 000 (jusqu'à 800 000 avant), et
+    les trophées des grandes bêtes suivent. Rien n'a bougé avant le niveau 19.
+- À remesurer après chaque nouvelle arme, carte ou espèce : `--balance=ladder1` à `ladder4`, `cards1` à `cards4`, `weapons`, `greats`, `money`.
 
 ### 6.2 Arbre de compétences (26/12/2026, demandé par l'auteur, réalisé)
 
@@ -456,6 +462,10 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
 - **Le givre** : gèle le sol et l'eau autour de la cible pendant 3 tours. L'eau gelée se traverse ; qui est poussé sur la glace glisse jusqu'au bout. La glace éteint le feu.
 - **Les toiles** : y entrer coûte 3 pas (sauf aux araignées), une poussée s'y arrête, et elles brûlent d'un rien.
 - **Dégâts** : 3 PV pour un choc ou une chute, 2 pour le feu, ou 8 % et 5 % des PV max si c'est plus : le décor compte encore contre les grosses bêtes. Ni armure, ni parade, ni moral. Réglages dans `Data/combat_rules.tres`.
+- **Le courant (27/12/2026, réalisé)** : la foudre court dans l'eau que touche la cible, jusqu'à 4 cases, et blesse tous ceux qui touchent la même, alliés compris ; seul le lanceur est épargné. Sous la pluie, elle passe aux voisins. Ni armure ni parade n'y changent rien. Le héros a sa carte, Éclair, à deux versions.
+- **Les rochers (27/12/2026, réalisé)** : 3 PD pour renverser un rocher voisin. Il roule tout droit sur 3 cases au plus, écrase le premier venu (deux chocs), se brise ou coule, et sa case se libère.
+- **Ronces et ambre (27/12/2026, réalisé)** : les bêtes de région en couvrent le sol. On s'y empêtre comme dans une toile ; les ronces brûlent, l'ambre non.
+- **La hauteur** : portée et dégâts en plus depuis une butte (§7.5) ; c'est maintenant écrit en montrant la case.
 - **Aucun hasard, tout se lit d'avance** : silhouette orange là où finira l'ennemi repoussé, cases orange que le feu va gagner, PV exacts dans la file.
 - Sous terre, ni vent ni herbe : seuls le bois et les toiles brûlent.
 
@@ -712,6 +722,32 @@ Inspiration Wartales : l'exploration devient un jeu d'approche. **Le combat s'en
 - Le tirage dépend de la graine du monde et du lieu : recharger la partie ne change rien.
 - **Difficulté** (Options) : douce, normale, rude. Elle change le score à battre, les dégâts des monstres et l'alpha. Réglée avec `--balance`.
 - **Droits** : lancer des dés contre un score est une mécanique, et une mécanique n'est en principe pas protégée. Les noms, logos et textes le sont (« Donjons & Dragons », « d20 System »…) : on n'en reprend aucun. (Ce n'est pas un avis de juriste.)
+
+### 9.3 Bêtes de région (27/12/2026, validé par l'auteur, réalisé ; noms et textes provisoires)
+
+Autour de chaque village à relever vivent deux espèces qu'on ne voit nulle part ailleurs. Six territoires sur dix sont à elles.
+
+| Région | Espèce | Niv. | Ce qu'elle fait |
+|---|---|---|---|
+| Les Essarts | Rampe-ronce | 4 | couvre le sol de ronces |
+| Les Essarts | Sanglier-souche | 5 | charge tout droit |
+| Valronce | Frelon des vergers | 6 | pique et recule, venin |
+| Valronce | Ours-ruche | 9 | se soigne au miel |
+| Hauteclame | Bélier cornebloc | 8 | charge et repousse |
+| Hauteclame | Scarabée d'orage | 10 | foudre, dangereux près de l'eau |
+
+- Données, textes et images : `Tools/generer_betes_region.py`, `Tools/blender/generer_monstres.py`.
+
+### 9.4 Grandes bêtes rares (27/12/2026, validé par l'auteur, réalisé ; noms et textes provisoires)
+
+- **Une par région** : Vieille-Racine (niv. 8), la Reine ambrée (12), Cornefoudre (14).
+- **On la suit** : une rumeur, puis deux traces à lire sur le terrain ; chacune dit de quel côté chercher la suite. La bête attend au bout.
+- **Combat en deux temps** : un grand coup annoncé un tour d'avance, puis la colère à mi-vie. La Reine appelle ses frelons,
+  Cornefoudre fait venir la pluie, et sa foudre court partout.
+- **Une pièce rare chacune**, qu'on ne trouve pas ailleurs : Couronne d'écorce, Goutte de la Reine, Éclat de Cornefoudre.
+- Elle revient quatorze jours plus tard, sans la pièce rare. Personne n'est en danger en attendant.
+- Mesuré : perdu deux niveaux trop bas, gagné de justesse à son niveau.
+- Règles : `GreatBeasts` ; données dans `Data/Greats/`.
 
 ### 9.5 Ceux qui reviennent (26/12/2026, validé par l'auteur, réalisé)
 
@@ -1104,7 +1140,32 @@ Fiches dans `Data/Encounters/` (l'auteur peut en ajouter sans code), règles dan
 - **Aucune contrainte** (demande de l'auteur) : rien à escorter ni à défendre, rien ne se dégrade en son absence.
 - La cause des ruines n'est dite nulle part : elle attend la trame de l'auteur. Ceux qui sont morts ne reviennent pas.
 - L'architecture est médiévale, propre à chaque lieu ; seules les plantes viennent de La Réunion.
+- **Reliés au monde (27/12/2026, réalisé)** : un village relevé ouvre ses routes. Les colporteurs y passent, ses produits (vanille,
+  letchis, pierre taillée) arrivent à La Croisée, et il a sa fête.
 - Règles dans `VillageRevival` et `VillageWorks`. Textes et chiffres dans `Tools/villages_morts_textes.py`, posés par `Tools/generer_villages_morts.py`.
+
+### 11.15 La carriole (27/12/2026, validée par l'auteur, réalisée ; noms et textes provisoires)
+
+- Dès qu'un village relevé redevient un hameau, une carriole s'arrête dans tous les villages vivants. On ne va que là où l'on est déjà allé.
+- De 6 h à 21 h. 4 cuivre, plus 1 par 45 mètres ; le voyage prend du temps dans le monde. Rien n'attaque en chemin : les dangers sont pour les escortes.
+- Une cochère à chaque arrêt : six cousines, toutes appelées Sidonie.
+- Règles : `Coach`.
+
+### 11.16 Souvenirs et services (27/12/2026, validés par l'auteur, réalisés ; textes provisoires)
+
+- Les habitants revenus se souviennent de ce que le héros a relevé, et en parlent à leur façon, sans se répéter chaque jour.
+- **Six suites de services**, deux par village : Ulric, Clarisse, Nine, Faustin, Blaise, Côme. Des choses à trouver ou une chasse ; la suite se raconte le lendemain.
+- Rien d'urgent, rien qu'on puisse rater, rien qui touche à la trame. La fin change quelque chose de petit : une chambre gardée, un mot, un cadeau.
+- Règles : `Favours`.
+
+### 11.17 Collection (27/12/2026, validée par l'auteur, réalisée ; textes provisoires)
+
+- Touche B, l'ancien bestiaire, avec trois onglets : bêtes, poissons, plantes et pierres. **Quinze pages**, qui se remplissent en jouant.
+- On y lit sa plus belle prise et des indices pour trouver le reste : saison, heure, distance, lieu.
+- **Une page pleine se montre à Ysane**, la mère du héros, qui les dessine : de l'argent et un objet utile, une fois par page.
+- Rien ne surgit à l'écran : c'est écrit sur la page. Les bandits n'ont pas de page, on ne collectionne pas les gens.
+- Une ancienne partie retrouve ses bêtes, ses poissons et ce qu'il y a dans le sac.
+- Règles : `Collection` ; pages : `Tools/generer_collection.py`.
 
 ## 12. Multijoueur et monde persistant
 

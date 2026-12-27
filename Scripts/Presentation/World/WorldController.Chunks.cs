@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Isekai.Data;
+using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.World;
 
@@ -31,6 +32,9 @@ public partial class WorldController
     private string _chunkKey = string.Empty;
     private readonly List<MonsterResource> _wildSpecies = new();
 
+    private const int RegionRadius = 11;
+    private const int RegionShare = 60;
+
     /// <summary>Niveaux en plus des repaires générés (éloignement), par repaire.</summary>
     private readonly Dictionary<HexCoord, int> _lairBonus = new();
 
@@ -52,8 +56,8 @@ public partial class WorldController
             return cell;
         }
 
-        Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || c.DistanceTo(HexCoord.Zero) <= 1 || VillageCells().Contains(c) || _dungeonSites.Any(d => d.Cell == c) || (_encounterView is not null && c == _encounterCell), TrainingFloor());
-        _wildSpecies.AddRange(Species.Except(Outlaws).Where(m => m.Visual is not null).OrderBy(m => m.Id, System.StringComparer.Ordinal));
+        Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || c.DistanceTo(HexCoord.Zero) <= 1 || VillageCells().Contains(c) || _dungeonSites.Any(d => d.Cell == c) || (_encounterView is not null && c == _encounterCell) || _traces.ContainsKey(c), TrainingFloor());
+        _wildSpecies.AddRange(Species.Except(Outlaws).Where(m => m.Visual is not null && m.Region.Length == 0).OrderBy(m => m.Id, System.StringComparer.Ordinal));
     }
 
     /// <summary>Chemins de terre : du départ au camp, au village, et du village vers les terres sauvages.</summary>
@@ -186,7 +190,7 @@ public partial class WorldController
                 continue;
             }
 
-            MonsterResource data = locals[lair.Species % locals.Count];
+            MonsterResource data = LocalOf(lair.Cell) ?? locals[lair.Species % locals.Count];
             found.Add((lair.Cell, data, lair.LevelBonus));
             MonsterResource companion = data.Companion as MonsterResource ?? data;
             // Toujours dans le même chunk : ils arrivent et repartent ensemble.
@@ -198,6 +202,19 @@ public partial class WorldController
         }
 
         return found;
+    }
+
+    /// <summary>Autour des villages à relever, plus de la moitié des repaires sont ceux des bêtes du coin (§9.3).</summary>
+    private MonsterResource? LocalOf(HexCoord lair)
+    {
+        if (_settlements.FirstOrDefault(s => s.Data.IsFallen && s.Cell.DistanceTo(lair) <= RegionRadius) is not { } town)
+        {
+            return null;
+        }
+
+        List<MonsterResource> kin = Catalog.Monsters.Where(m => m.Region == town.Data.Id && !m.IsBoss).OrderBy(m => m.Id, System.StringComparer.Ordinal).ToList();
+        SeededRandom dice = Draw.For(Seed, "region", lair.Q, lair.R);
+        return kin.Count > 0 && dice.Next(0, 100) < RegionShare ? kin[dice.Next(0, kin.Count)] : null;
     }
 
     /// <summary>Toutes les espèces connues : le bestiaire du catalogue et celles placées à la main.</summary>

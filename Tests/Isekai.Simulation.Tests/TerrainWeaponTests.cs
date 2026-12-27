@@ -39,6 +39,21 @@ public class TerrainWeaponTests
         }
     }
 
+    [Theory]
+    [InlineData(GroundKind.Bramble, true)]
+    [InlineData(GroundKind.Amber, false)]
+    public void BramblesAndAmber_SlowDown_ButOnlyBramblesBurn(GroundKind kind, bool burns)
+    {
+        (CombatSession combat, Combatant hero, _) = Fight(TestCards.OpenField(), wind: HexDirection.East);
+        var cell = new HexCoord(0, 1);
+        int free = combat.ReachableCells(hero)[cell];
+        combat.ChangeGround(cell, kind);
+        Assert.Equal(kind, combat.Ground.KindAt(cell));
+        Assert.True(combat.ReachableCells(hero)[cell] > free);
+        combat.ChangeGround(cell, GroundKind.Fire);
+        Assert.Equal(burns ? GroundKind.Fire : GroundKind.Amber, combat.Ground.KindAt(cell));
+    }
+
     [Fact]
     public void Push_MovesTheTargetStraightBack()
     {
@@ -333,5 +348,135 @@ public class TerrainWeaponTests
 
         Assert.Equal(10, combat.FireDamage(monster));
         Assert.Equal(16, combat.ShockDamage(monster));
+    }
+
+    private static readonly CardDefinition Bolt = new()
+    {
+        Id = "bolt", Name = "Éclair", Cost = 2, MaxRange = 5, Effects = new ICardEffect[] { new DamageEffect(1), new CurrentEffect(4) },
+    };
+
+    /// <summary>Le héros en (0,0), le monstre en (2,0), un second monstre en (5,0) ; de l'eau où l'on veut.</summary>
+    private static (CombatSession Combat, Combatant Hero, Combatant Near, Combatant Far) Storm(bool damp, params HexCoord[] water)
+    {
+        HexMap map = TestCards.OpenField(8);
+        foreach (HexCoord cell in water)
+        {
+            map[cell] = new HexCell(HexTerrain.Water, HexFeature.None);
+        }
+
+        Combatant Foe(int id, HexCoord at) => new(id, "Monstre", "monster", Team.Monsters, 1, 30, 10, at, new[] { TestCards.Bite }, new SeededRandom(2), new AiProfile());
+        Combatant hero = TestCards.Hero(HexCoord.Zero, Bolt);
+        Combatant near = Foe(2, new HexCoord(2, 0));
+        Combatant far = Foe(3, new HexCoord(5, 0));
+        var combat = new CombatSession(map, new[] { hero, near, far }, new CombatRules(), new SeededRandom(7)) { Damp = damp };
+        combat.Start();
+        return (combat, hero, near, far);
+    }
+
+    [Fact]
+    public void Current_NeedsWater()
+    {
+        (CombatSession combat, Combatant hero, Combatant near, Combatant far) = Storm(false);
+
+        Assert.Empty(combat.Conducted(hero, near));
+        Assert.True(combat.TryPlayCard(hero, TestCards.InHand(hero, Bolt), near));
+        Assert.Equal(29, near.Hp);
+        Assert.Equal(30, far.Hp);
+    }
+
+    [Fact]
+    public void Current_RunsAlongTheSameWater_AndSparesTheCaster()
+    {
+        (CombatSession combat, Combatant hero, Combatant near, Combatant far) = Storm(false, new HexCoord(1, 1), new HexCoord(2, 1), new HexCoord(3, 1), new HexCoord(4, 1));
+
+        Assert.Equal(new[] { near, far }, combat.Conducted(hero, near));
+        Assert.True(combat.TryPlayCard(hero, TestCards.InHand(hero, Bolt), near));
+        Assert.Equal(25, near.Hp);
+        Assert.Equal(26, far.Hp);
+        Assert.Equal(hero.MaxHp, hero.Hp);
+    }
+
+    [Fact]
+    public void Current_StopsAtIce()
+    {
+        (CombatSession combat, Combatant hero, Combatant near, _) = Storm(false, new HexCoord(2, 1), new HexCoord(3, 1), new HexCoord(4, 1));
+        combat.ChangeGround(new HexCoord(3, 1), GroundKind.Ice);
+
+        Assert.Equal(new[] { near }, combat.Conducted(hero, near));
+    }
+
+    [Fact]
+    public void Rain_CarriesTheCurrentToNeighboursOnly()
+    {
+        (CombatSession combat, Combatant hero, Combatant near, _) = Storm(true);
+
+        Assert.Equal(new[] { near }, combat.Conducted(hero, near));
+    }
+
+    private static (CombatSession Combat, Combatant Hero, Combatant Monster) Boulder(int monsterAt, HexCoord? water = null)
+    {
+        HexMap map = TestCards.OpenField(8);
+        map[new HexCoord(1, 0)] = new HexCell(HexTerrain.Grass, HexFeature.Rock);
+        if (water is { } cell)
+        {
+            map[cell] = new HexCell(HexTerrain.Water, HexFeature.None);
+        }
+
+        Combatant hero = TestCards.Hero(HexCoord.Zero, Shove);
+        var monster = new Combatant(2, "Monstre", "monster", Team.Monsters, 1, 30, 10, new HexCoord(monsterAt, 0), new[] { TestCards.Bite }, new SeededRandom(2), new AiProfile());
+        var combat = new CombatSession(map, new[] { hero, monster }, new CombatRules(), new SeededRandom(7));
+        combat.Start();
+        return (combat, hero, monster);
+    }
+
+    [Fact]
+    public void Rock_CrushesTheFirstInItsWay_AndOpensThePassage()
+    {
+        (CombatSession combat, Combatant hero, Combatant monster) = Boulder(4);
+        int before = hero.DecisionPoints;
+        Assert.False(combat.CanStand(new HexCoord(1, 0)));
+
+        Assert.True(combat.TryTopple(hero, new HexCoord(1, 0)));
+
+        Assert.Equal(30 - (combat.ShockDamage(monster) * 2), monster.Hp);
+        Assert.Equal(before - combat.Rules.ToppleCost, hero.DecisionPoints);
+        Assert.True(combat.CanStand(new HexCoord(1, 0)));
+        Assert.Equal(GroundKind.Rubble, combat.Ground.KindAt(new HexCoord(3, 0)));
+        Assert.Contains(new HexCoord(1, 0), combat.ReachableCells(hero).Keys);
+        Assert.False(combat.TryTopple(hero, new HexCoord(1, 0)));
+    }
+
+    [Fact]
+    public void Rock_RollsOnlySoFar_OrSinks()
+    {
+        (CombatSession combat, Combatant hero, Combatant monster) = Boulder(6);
+        Assert.Equal(new HexCoord(4, 0), combat.ForecastTopple(hero.Position, new HexCoord(1, 0)).End);
+        Assert.Equal(30, monster.Hp);
+
+        (combat, hero, _) = Boulder(6, new HexCoord(3, 0));
+        ToppleForecast roll = combat.ForecastTopple(hero.Position, new HexCoord(1, 0));
+        Assert.True(roll.Sinks);
+        Assert.True(combat.TryTopple(hero, new HexCoord(1, 0)));
+        Assert.Empty(combat.Ground.CellsOf(GroundKind.Rubble));
+    }
+
+    [Fact]
+    public void Rock_InTheQueue_LeavesTheRealFightAlone_AndTravels()
+    {
+        (CombatSession combat, Combatant hero, Combatant monster) = Boulder(4);
+        var plan = new TurnPlanner(combat, hero);
+
+        Assert.True(plan.TryAddTopple(new HexCoord(1, 0)));
+
+        Assert.True(plan.Project(monster).Hp < 30);
+        Assert.Equal(30, monster.Hp);
+        Assert.True(combat.IsRock(new HexCoord(1, 0)));
+        string wire = System.Text.Json.JsonSerializer.Serialize(plan.ToSteps());
+        List<CombatStep> back = System.Text.Json.JsonSerializer.Deserialize<List<CombatStep>>(wire)!;
+        Assert.IsType<PlannedTopple>(Assert.Single(TurnPlanner.FromSteps(combat, hero, back).Actions));
+
+        (CombatSession twin, _, _) = Boulder(4);
+        Assert.True(twin.Apply(back[0]) && combat.Apply(back[0]));
+        Assert.Equal(combat.Digest(), twin.Digest());
     }
 }

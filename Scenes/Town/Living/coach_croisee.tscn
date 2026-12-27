@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/cart.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/cart_wheel.glb" id="m1"]
+
+[node name="coach_croisee" type="Node3D"]
+
+[node name="CoachCart" parent="." groups=["obstacle"] instance=ExtResource("m0")]
+position = Vector3(9.00, 0, 23.40)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="W2" parent="." instance=ExtResource("m1")]
+position = Vector3(10.050, 0.42, 22.600)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="W3" parent="." instance=ExtResource("m1")]
+position = Vector3(10.050, 0.42, 24.200)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="W4" parent="." instance=ExtResource("m1")]
+position = Vector3(8.050, 0.42, 22.600)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="W5" parent="." instance=ExtResource("m1")]
+position = Vector3(8.050, 0.42, 24.200)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="coach_horse" type="Marker3D" parent="Places"]
+position = Vector3(6.00, 0, 23.40)
+metadata/yaw = -90.0
+
+[node name="coach_driver" type="Marker3D" parent="Places"]
+position = Vector3(4.10, 0, 21.90)
+metadata/yaw = -125.0
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="coach" type="Marker3D" parent="Interactions"]
+position = Vector3(2.80, 0, 22.80)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Coach"
+metadata/prompt = "prendre la carriole"
+metadata/model = "CoachCart"

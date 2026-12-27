@@ -430,7 +430,7 @@ public partial class WorldController
     /// </summary>
     private bool ThinkTerritory(WorldMonster monster)
     {
-        WorldMonster? rival = _monsters.FirstOrDefault(other => other != monster && !other.Busy && !other.IsMoving && !AreKin(monster.Data, other.Data)
+        WorldMonster? rival = _monsters.FirstOrDefault(other => other != monster && !other.Busy && !other.IsMaster && !other.IsMoving && !AreKin(monster.Data, other.Data)
             && WorldLife.IsTerritorialClash(monster.Data.Id, monster.Cell, monster.Home, monster.Data.WanderRadius, other.Data.Id, other.Cell, other.Home, other.Data.WanderRadius));
         if (rival is not null)
         {

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CollectionPageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CollectionPageResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "woods"
+Title = "SOUS LES ARBRES"
+Kind = 2
+Entries = PackedStringArray("goyavier", "combava", "wood_log", "heartwood", "earthworm")
+Region = ""
+Rank = 0
+Copper = 60
+Gifts = Dictionary[String, int]({"camp_kit": 1, "travel_ration": 2})
+Words = "Un ver de terre. Tu as mis un ver de terre dans mon herbier. … Il est très ressemblant."

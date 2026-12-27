@@ -199,6 +199,8 @@ public partial class WorldController
     private IEnumerable<ItemResource> MissingRares()
     {
         HashSet<string> waiting = _dungeonSites.Where(s => s.Data.RarePiece is not null && StateOf(s) is { Times: 0, Looted: false }).Select(s => s.Data.RarePiece!.Id).ToHashSet();
+        // Ce que gardent les grandes bêtes ne se trouve que chez elles.
+        waiting.UnionWith(Catalog.Greats.Select(g => g.RarePiece?.Id).OfType<string>());
         return Catalog.Items.Where(i => i.IsRare && !waiting.Contains(i.Id) && !OwnsItem(i.Id));
     }
 

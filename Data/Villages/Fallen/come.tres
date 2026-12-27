@@ -76,6 +76,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "Tu as chassé les tisseuses sans casser une branche. J’ai vérifié. Une par une."
+AfterWork = "valronce_orchard"
+
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("r5")
+Text = "On vend mes letchis sous un toit. Un toit ! Ils vont prendre la grosse tête."
+AfterWork = "valronce_market"
+
 [resource]
 script = ExtResource("r0")
 Id = "come"
@@ -88,3 +98,4 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
 Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
 NeedsWork = "valronce_orchard"
+Memories = [SubResource("m0"), SubResource("m1")]

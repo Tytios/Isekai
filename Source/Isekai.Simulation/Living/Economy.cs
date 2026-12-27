@@ -45,6 +45,12 @@ public sealed class Township
 
     public TownPlan Plan { get; }
 
+    /// <summary>Il commerce avec les autres. Un village mort n'achète ni ne vend rien : ses routes s'ouvrent quand il revit.</summary>
+    public bool IsOpen { get; set; } = true;
+
+    /// <summary>Il a un tableau de guilde : on peut y afficher ses ennuis.</summary>
+    public bool HasBoard { get; set; } = true;
+
     /// <summary>Remplacé au chargement d'une partie.</summary>
     public Market Market { get; set; }
 

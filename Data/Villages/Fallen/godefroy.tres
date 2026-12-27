@@ -76,6 +76,16 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "Trois dents neuves, et sans aller à la Croisée. Elle tire encore à gauche. Mais elle le fait mieux."
+AfterWork = "essarts_forge"
+
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("r5")
+Text = "Le plancher de la tour, là-haut, il est droit. C’est mon bois et tes bûches. Je monte le regarder."
+AfterWork = "essarts_tower"
+
 [resource]
 script = ExtResource("r0")
 Id = "godefroy"
@@ -88,5 +98,6 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
 Lines = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
 NeedsWork = "essarts_sawmill"
+Memories = [SubResource("m0"), SubResource("m1")]
 Wares = PackedStringArray("wood_log", "heartwood")
 TradeHint = "Du bois, scié droit. Presque droit."

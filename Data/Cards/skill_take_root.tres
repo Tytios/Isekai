@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="r2"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/root_snare.png" id="r3"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r1")
+Amount = 9
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r2")
+Kind = 5
+Radius = 1
+
+[resource]
+script = ExtResource("r0")
+Id = "skill_take_root"
+Name = "Prendre racine"
+Description = "La leçon de Vieille-Racine : le monde peut bien venir à toi. Absorbe {block} dégâts, et des ronces poussent tout autour de toi."
+Kind = 1
+Targeting = 1
+Cost = 5
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+Effects = [SubResource("s0"), SubResource("s1")]
+AnimationName = "Melee_Block"
+Strike = 0
+Illustration = ExtResource("r3")

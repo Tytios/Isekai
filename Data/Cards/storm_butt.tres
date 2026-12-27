@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r0"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="r2"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/storm_butt.png" id="r3"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("r1")
+Amount = 16
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("r2")
+Distance = 1
+
+[resource]
+script = ExtResource("r0")
+Id = "storm_butt"
+Name = "Cornes de verre"
+Description = "{dmg} dégâts au contact. Repousse de {push} case."
+Kind = 0
+Targeting = 0
+Cost = 5
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+Effects = [SubResource("s0"), SubResource("s1")]
+AnimationName = "Gore"
+Strike = 1
+Illustration = ExtResource("r3")

@@ -1,0 +1,177 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/living/center_summer.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/living/feast_stage.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/living/feast_table.glb" id="m2"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/living/target_summer.glb" id="m3"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/cart.glb" id="m4"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/living/bunting_summer.glb" id="m5"]
+
+[node name="valronce_feast" type="Node3D"]
+
+[node name="M0" parent="." groups=["obstacle_round"] instance=ExtResource("m0")]
+position = Vector3(4.60, 0, 4.70)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="M1" parent="." instance=ExtResource("m1")]
+position = Vector3(-8.40, 0, -5.00)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="M2" parent="." groups=["obstacle"] instance=ExtResource("m2")]
+position = Vector3(-7.80, 0, 0.40)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="M3" parent="." groups=["obstacle"] instance=ExtResource("m2")]
+position = Vector3(8.80, 0, -2.60)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="M4" parent="." groups=["obstacle"] instance=ExtResource("m3")]
+position = Vector3(8.20, 0, -7.00)
+rotation_degrees = Vector3(0, 128, 0)
+
+[node name="M5" parent="." groups=["obstacle"] instance=ExtResource("m4")]
+position = Vector3(-6.30, 0, -9.30)
+rotation_degrees = Vector3(0, -60, 0)
+
+[node name="M6" parent="." instance=ExtResource("m5")]
+position = Vector3(0.00, 0, 9.80)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="M7" parent="." instance=ExtResource("m5")]
+position = Vector3(0.00, 0, 18.20)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="feast_0" type="Marker3D" parent="Places"]
+position = Vector3(4.60, 0, 7.00)
+metadata/yaw = -180.0
+metadata/seat = true
+
+[node name="feast_1" type="Marker3D" parent="Places"]
+position = Vector3(3.12, 0, 6.46)
+metadata/yaw = 140.0
+metadata/seat = true
+
+[node name="feast_2" type="Marker3D" parent="Places"]
+position = Vector3(2.33, 0, 5.10)
+metadata/yaw = 100.0
+metadata/seat = true
+
+[node name="feast_3" type="Marker3D" parent="Places"]
+position = Vector3(2.61, 0, 3.55)
+metadata/yaw = 60.0
+metadata/seat = true
+
+[node name="feast_4" type="Marker3D" parent="Places"]
+position = Vector3(3.81, 0, 2.54)
+metadata/yaw = 20.0
+metadata/seat = true
+
+[node name="feast_5" type="Marker3D" parent="Places"]
+position = Vector3(5.39, 0, 2.54)
+metadata/yaw = -20.0
+metadata/seat = true
+
+[node name="feast_6" type="Marker3D" parent="Places"]
+position = Vector3(6.59, 0, 3.55)
+metadata/yaw = -60.0
+metadata/seat = true
+
+[node name="feast_7" type="Marker3D" parent="Places"]
+position = Vector3(6.87, 0, 5.10)
+metadata/yaw = -100.0
+metadata/seat = true
+
+[node name="feast_8" type="Marker3D" parent="Places"]
+position = Vector3(6.08, 0, 6.46)
+metadata/yaw = -140.0
+metadata/seat = true
+
+[node name="feast_9" type="Marker3D" parent="Places"]
+position = Vector3(-6.70, 0, -1.30)
+metadata/yaw = 0.0
+metadata/seat = true
+
+[node name="feast_10" type="Marker3D" parent="Places"]
+position = Vector3(-9.00, 0, -1.30)
+metadata/yaw = 0.0
+metadata/seat = true
+
+[node name="feast_11" type="Marker3D" parent="Places"]
+position = Vector3(-7.80, 0, 2.05)
+metadata/yaw = -180.0
+metadata/seat = true
+
+[node name="feast_12" type="Marker3D" parent="Places"]
+position = Vector3(9.90, 0, -4.30)
+metadata/yaw = 0.0
+metadata/seat = true
+
+[node name="feast_13" type="Marker3D" parent="Places"]
+position = Vector3(7.60, 0, -4.30)
+metadata/yaw = 0.0
+metadata/seat = true
+
+[node name="feast_14" type="Marker3D" parent="Places"]
+position = Vector3(8.80, 0, -0.95)
+metadata/yaw = -180.0
+metadata/seat = true
+
+[node name="feast_15" type="Marker3D" parent="Places"]
+position = Vector3(-5.60, 0, -4.10)
+metadata/yaw = -90.0
+metadata/seat = true
+
+[node name="feast_16" type="Marker3D" parent="Places"]
+position = Vector3(-5.60, 0, -6.00)
+metadata/yaw = -90.0
+metadata/seat = true
+
+[node name="feast_stage" type="Marker3D" parent="Places"]
+position = Vector3(-8.40, 0.42, -5.00)
+metadata/yaw = 90.0
+
+[node name="feast_stall" type="Marker3D" parent="Places"]
+position = Vector3(-4.50, 0, -8.60)
+metadata/yaw = 50.0
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="Fair" type="Marker3D" parent="Interactions"]
+position = Vector3(5.60, 0, -4.90)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Fair"
+metadata/prompt = "jouer au jeu de la fête"
+metadata/model = "M4"
+
+[node name="BanquetEast" type="Marker3D" parent="Interactions"]
+position = Vector3(-5.20, 0, 0.90)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Banquet"
+metadata/prompt = "t’asseoir à la grande table"
+metadata/model = "M2"
+
+[node name="BanquetWest" type="Marker3D" parent="Interactions"]
+position = Vector3(6.20, 0, -1.80)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Banquet"
+metadata/prompt = "t’asseoir à la grande table"
+metadata/model = "M3"
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp0" type="Marker3D" parent="Lamps"]
+position = Vector3(-6.40, 0, -7.20)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Torch"
+
+[node name="Lamp1" type="Marker3D" parent="Lamps"]
+position = Vector3(6.60, 0, -8.40)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Torch"
+
+[node name="Lamp2" type="Marker3D" parent="Lamps"]
+position = Vector3(1.60, 0, 7.60)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/kind = "Torch"

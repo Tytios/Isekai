@@ -233,7 +233,7 @@ public partial class WorldController
             villager.Current?.Place ?? "square",
             _guild.ActiveQuests.Select(q => q.Id).ToHashSet(),
             DayClock.IsNight(hour));
-        DialogueLine? line = Dialogue.Pick(villager.Lines, context, _talkRandom);
+        DialogueLine? line = Dialogue.Pick(villager.Lines.Concat(MemoriesOf(villager).Select(m => m.ToLine())).ToList(), context, _talkRandom);
         return line is null ? $"{villager.Data.Name} te salue d'un signe de tête." : $"{villager.Data.Name} : « {line.Text} »";
     }
 

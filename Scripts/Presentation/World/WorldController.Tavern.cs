@@ -155,6 +155,11 @@ public partial class WorldController
             yield return new Rumor(RumorKind.Monster, monster.LairKey, Tell(talk.Monster, monster.Home).Replace("{nom}", monster.DisplayName).Replace("{niveau}", $"{monster.Level}"), monster.Home.Q, monster.Home.R);
         }
 
+        foreach (Rumor great in GreatFacts())
+        {
+            yield return great;
+        }
+
         foreach (Rumor name in FugitiveFacts(talk))
         {
             yield return name;
@@ -181,7 +186,7 @@ public partial class WorldController
         RumorKind.Ruin => r.Cell is { } cell && _exploredRuins.Contains(cell),
         RumorKind.Dungeon => r.Cell is { } gate && _fog.Explored.Contains(gate),
         RumorKind.Village => _settlements.Any(s => s.Data.Id == r.Subject && s.Visited),
-        RumorKind.Monster => r.Subject.StartsWith("evade-", System.StringComparison.Ordinal) && _fugitives.Find(r.Subject) is null,
+        RumorKind.Monster => IsStaleGreatRumor(r) || r.Subject.StartsWith("evade-", System.StringComparison.Ordinal) && _fugitives.Find(r.Subject) is null,
         RumorKind.Party => _parties.FirstOrDefault(p => p.Data.Name == r.Subject) is not { } party || !IsHurt(party),
         _ => false,
     });

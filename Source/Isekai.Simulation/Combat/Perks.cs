@@ -81,4 +81,13 @@ public sealed record Perks
 
     /// <summary>Pas offerts quand un ennemi tombe sous ses coups.</summary>
     public int Chase { get; init; }
+
+    /// <summary>On ne le repousse plus, et un tour fini là où il a commencé lui rend tant de PV.</summary>
+    public int Rooted { get; init; }
+
+    /// <summary>Aucun coup ne lui retire plus que cette part de sa vie, en pour cent (0 : pas de limite).</summary>
+    public int Shell { get; init; }
+
+    /// <summary>Dégâts que sa première attaque de chaque tour envoie aux ennemis voisins de sa cible.</summary>
+    public int Spark { get; init; }
 }

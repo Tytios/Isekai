@@ -45,6 +45,11 @@ MinRank = 0
 MaxRank = 99
 When = 0
 
+[sub_resource type="Resource" id="m0"]
+script = ExtResource("r5")
+Text = "Dans le registre, à « raison de l’ouverture du bureau », j’ai mis ton nom. Il n’y avait qu’une ligne."
+AfterWork = "valronce_guild"
+
 [resource]
 script = ExtResource("r0")
 Id = "thibaud"
@@ -57,3 +62,4 @@ Visual = SubResource("visual")
 Schedule = [SubResource("s0")]
 Lines = [SubResource("l0"), SubResource("l1")]
 NeedsWork = "valronce_guild"
+Memories = [SubResource("m0")]

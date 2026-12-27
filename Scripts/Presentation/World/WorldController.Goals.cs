@@ -52,6 +52,11 @@ public partial class WorldController
             return new FightPlan { Goal = new FightGoal(FightGoalKind.Protect, WardId), Ward = inDanger };
         }
 
+        if (!IsGuest && KinPlan(fighters) is { } called)
+        {
+            return called;
+        }
+
         // Une bête d'épreuve, un gardien ou une proie de contrat se règlent d'homme à bête. L'ami d'une partie en ligne qui
         // se bat seul n'a reçu que ses propres monstres : personne ne peut arriver.
         if (IsGuest || fighters.Any(m => m.IsExamBeast || m.IsGuardian || m.IsMaster || m.IsQuarry || m.Data.IsBoss)
@@ -72,9 +77,9 @@ public partial class WorldController
             return Waves(Enumerable.Range(0, camp.Number > 2 ? 2 : 1).Select(_ => new List<WorldMonster> { Outlaw(fresh, camp, alone: false) }).ToList());
         }
 
-        if (fighters.Count > 1 && fighters.FirstOrDefault(m => m.Data.Calls is not null) is { Data.Calls: { } called } caster && Chance(FightGoalKind.Ritual, 60))
+        if (fighters.Count > 1 && fighters.FirstOrDefault(m => m.Data.Calls is not null) is { Data.Calls: { } summoned } caster && Chance(FightGoalKind.Ritual, 60))
         {
-            WorldMonster beast = Extra((MonsterResource)called, trigger.Cell);
+            WorldMonster beast = Extra((MonsterResource)summoned, trigger.Cell);
             // Appelé par un débutant, ce qui vient est à sa mesure.
             beast.Toughness = Mathf.Clamp((_progress.Level + 1f) / beast.Data.Level, 0.5f, 1f);
             beast.Hp = beast.MaxHp;

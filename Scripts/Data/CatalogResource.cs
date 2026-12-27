@@ -22,8 +22,16 @@ public partial class CatalogResource : Resource
     [Export]
     public Godot.Collections.Array<MonsterResource> Monsters { get; set; } = new();
 
+    /// <summary>Les grandes bêtes rares, une par région.</summary>
+    [Export]
+    public Godot.Collections.Array<GreatBeastResource> Greats { get; set; } = new();
+
     [Export]
     public Godot.Collections.Array<GatherNodeResource> Gathering { get; set; } = new();
+
+    /// <summary>Les pages du carnet de collection.</summary>
+    [Export]
+    public Godot.Collections.Array<CollectionPageResource> Collection { get; set; } = new();
 
     [Export]
     public Godot.Collections.Array<FishResource> Fish { get; set; } = new();

@@ -207,6 +207,9 @@ public partial class WorldController
             case TownInteractionKind.Banquet:
                 OpenBanquet();
                 break;
+            case TownInteractionKind.Coach:
+                OpenCoach();
+                break;
             case TownInteractionKind.Stable:
                 OpenStable();
                 break;
@@ -251,11 +254,11 @@ public partial class WorldController
 
         string Line() => Talk(villager.Data.Id).Replace($"{villager.Data.Name} : ", string.Empty);
         // D'abord ce qu'il a entendu dire du héros ; ensuite, la conversation ordinaire.
-        string hello = FirstDayTalk(villager.Data.Id) ?? FeastTalk(villager) ?? (Remark(villager) is { } remark ? $"« {remark} »" : StoryTalk(villager) ?? WeatherTalk(villager) ?? Line());
+        string hello = FirstDayTalk(villager.Data.Id) ?? FeastTalk(villager) ?? (Remark(villager) is { } remark ? $"« {remark} »" : StoryTalk(villager) ?? FavourTalk(villager) ?? MemoryTalk(villager) ?? WeatherTalk(villager) ?? Line());
         _choiceMenu.Open($"{villager.Data.Name} · {villager.Data.Role}", hello, () =>
         {
             var choices = new List<MenuChoice> { new("DISCUTER", Line) };
-            choices.InsertRange(0, StoryChoices(villager));
+            choices.InsertRange(0, StoryChoices(villager).Concat(FavourChoices(villager)).Concat(PageChoices(villager)));
             choices.AddRange(WorksChoices(villager));
             choices.AddRange(FeastChoices(villager));
             choices.AddRange(TradeChoices(villager));

@@ -59,6 +59,9 @@ public enum GearKnack
     Patience,
     Pact,
     Chase,
+    Rooted,
+    Shell,
+    Spark,
 }
 
 /// <summary>Une pièce d'équipement (données de l'objet du même identifiant).</summary>
@@ -126,6 +129,9 @@ public sealed class Outfit
                 GearKnack.Patience => learned with { Patience = learned.Patience + more },
                 GearKnack.Pact => learned with { Pact = learned.Pact + more },
                 GearKnack.Chase => learned with { Chase = learned.Chase + more },
+                GearKnack.Rooted => learned with { Rooted = learned.Rooted + more },
+                GearKnack.Shell => learned with { Shell = more },
+                GearKnack.Spark => learned with { Spark = learned.Spark + more },
                 _ => learned,
             };
         }

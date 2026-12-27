@@ -13,10 +13,12 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from villages_morts_suites import NEXT  # noqa: E402
 from villages_morts_textes import VILLAGES  # noqa: E402
 
 REVIVAL = "res://Assets/Models/Generated/revival/"
 NATURE = "res://Assets/Models/Generated/nature/"
+LIVING, VILLAGE = "res://Assets/Models/Generated/living/", "res://Assets/Models/Generated/village/"
 SCENES, DATA = "Scenes/Town/Fallen", "Data/Villages/Fallen"
 
 # Emplacements (x, z, orientation). Repère du village : l'entrée est vers +Z ; -90 regarde l'est, 90 l'ouest, 180 la route.
@@ -196,7 +198,120 @@ def base_scene(village, blocked):
     return scene.write(SCENES)
 
 
+def coach_scene(id, side, x=9.0, z=23.4, front=0.0):
+    """L'arrêt de la carriole, juste après l'entrée : elle attend le nez vers l'allée. « side » : le côté de l'allée."""
+    scene = Scene(f"coach_{id}")
+    yaw = 90 * side
+    x -= front
+    scene.model(VILLAGE + "cart.glb", x * side, z, yaw, "obstacle", name="CoachCart")
+    for lx, lz in ((.8, 1.05), (-.8, 1.05), (.8, -.95), (-.8, -.95)):
+        wx, wz = turned(x * side, z, yaw, lx, lz)
+        scene.nodes.append(scene_wheel(scene, wx, wz, yaw))
+    for place, px, pz, look in (("coach_horse", x - 3, z, -90 * side), ("coach_driver", x - 4.9, z - 1.5, -125 * side)):
+        scene.branch("Places")
+        scene.nodes.append(f'[node name="{place}" type="Marker3D" parent="Places"]\nposition = Vector3({px * side:.2f}, 0, {pz:.2f})\nmetadata/yaw = {look:.1f}\n')
+    scene.marker("Interactions", "coach", (x - 6.2) * side, z - .6, kind="Coach", prompt="prendre la carriole", model="CoachCart")
+    return scene.write("Scenes/Town/Living")
+
+
+def scene_wheel(scene, x, z, yaw):
+    key = scene.res.setdefault(VILLAGE + "cart_wheel.glb", f"m{len(scene.res)}")
+    scene.count += 1
+    return f'[node name="W{scene.count}" parent="." instance=ExtResource("{key}")]\nposition = Vector3({x:.3f}, 0.42, {z:.3f})\nrotation_degrees = Vector3(0, {yaw:g}, 0)\n'
+
+
+def feast_scene(village, feast):
+    """La fête du village, autour de la place : la même à chaque saison, elle est à eux."""
+    scene = Scene(f"{village['id']}_feast")
+    m = -1 if village["mirror"] else 1
+    cx, cz, ring = -4.6, 4.7, 2.3
+    scene.model(f"{LIVING}{feast['center']}.glb", cx * m, cz, 0, "obstacle_round", name="M0")
+    scene.model(LIVING + "feast_stage.glb", 8.4 * m, -5.0, 90 * m, None, name="M1")
+    for name, x, z in (("M2", 7.8, .4), ("M3", -8.8, -2.6)):
+        scene.model(LIVING + "feast_table.glb", x * m, z, 0, name=name)
+    scene.model(f"{LIVING}{feast['target']}.glb", -8.2 * m, -7.0, -128 * m, name="M4")
+    scene.model(VILLAGE + "cart.glb", 6.3 * m, -9.3, 60 * m, name="M5")
+    for z in (9.8, 18.2):
+        scene.model(f"{LIVING}{feast['bunting']}.glb", 0, z, 0, None)
+    seats = []
+    for i in range(9):
+        a = math.tau * i / 9
+        seats.append((cx + ring * math.sin(a), cz + ring * math.cos(a), math.degrees(a) + 180))
+    for x, z in ((7.8, .4), (-8.8, -2.6)):
+        seats += [(x - 1.1, z - 1.7, 0), (x + 1.2, z - 1.7, 0), (x, z + 1.65, 180)]
+    seats += [(5.6, -4.1, 90), (5.6, -6.0, 90)]
+    for i, (x, z, yaw) in enumerate(seats):
+        scene.branch("Places")
+        yaw = (yaw * m + 180) % 360 - 180
+        scene.nodes.append(f'[node name="feast_{i}" type="Marker3D" parent="Places"]\nposition = Vector3({x * m:.2f}, 0, {z:.2f})\nmetadata/yaw = {yaw:.1f}\nmetadata/seat = true\n')
+    scene.nodes.append(f'[node name="feast_stage" type="Marker3D" parent="Places"]\nposition = Vector3({8.4 * m:.2f}, 0.42, -5.00)\nmetadata/yaw = {-90.0 * m:.1f}\n')
+    scene.nodes.append(f'[node name="feast_stall" type="Marker3D" parent="Places"]\nposition = Vector3({4.5 * m:.2f}, 0, -8.60)\nmetadata/yaw = {-50.0 * m:.1f}\n')
+    scene.marker("Interactions", "Fair", -5.6 * m, -4.9, kind="Fair", prompt="jouer au jeu de la fête", model="M4")
+    scene.marker("Interactions", "BanquetEast", 5.2 * m, .9, kind="Banquet", prompt="t’asseoir à la grande table", model="M2")
+    scene.marker("Interactions", "BanquetWest", -6.2 * m, -1.8, kind="Banquet", prompt="t’asseoir à la grande table", model="M3")
+    for i, (x, z) in enumerate(((6.4, -7.2), (-6.6, -8.4), (-1.6, 7.6))):
+        scene.marker("Lamps", f"Lamp{i}", x * m, z, kind="Torch")
+    return scene.write(SCENES)
+
+
+def feast_resource(village, feast, scene):
+    where = f"Fallen/{village['id']}_feast"
+    d = feast["dish"]
+    dish = Resource("MealResource", "MealResource").write(f"{DATA}/{d['id']}.tres", f"""Id = "{d['id']}"
+Name = {fr(d['name'], where)}
+Description = {fr(d['text'], where)}
+Price = {d['price']}
+{d['stats']}
+""")
+    r = Resource("FestivalResource", "FestivalResource")
+    crowd = [r.use("Resource", f"res://Data/Taverns/Locals/{c}.tres") for c in ("ancien", "bucheron", "fileuse", "mineur", "mineur_roux", "mineuse", "mineuse_brune", "paysan", "paysanne")]
+    tunes = [r.use("AudioStream", f"res://Assets/Music/{t}.ogg") for t in ("feast_fiddles", "feast_round", "lute_suonatore")]
+    dishes = [r.use("Resource", dish), r.use("Resource", "res://Data/Festivals/feast_grilled_fish.tres")]
+    return r.write(f"{DATA}/{village['id']}_feast.tres", f"""Scene = {r.use("PackedScene", scene)}
+EverySeason = true
+Merchant = {r.use("Resource", "res://Data/Villagers/feast_merchant.tres")}
+Musician = {r.use("Resource", "res://Data/Villagers/feast_musician.tres")}
+Name = {fr(feast['name'], where)}
+Coming = {many(feast['coming'], where)}
+Hello = {many(feast['hello'], where)}
+Dishes = [{", ".join(dishes)}]
+MerchantHello = {fr(feast['merchant'], where)}
+Goods = {counts(feast['goods'])}
+Tunes = [{", ".join(tunes)}]
+GameName = {fr(feast['game'], where)}
+GameText = {fr(feast['gametext'], where)}
+GameSpeed = {feast['speed']}
+GameAcross = {feast['across']}
+GameDown = {feast['down']}
+Prize = "{feast['prize']}"
+Champion = {quote(feast['champion'])}
+Crowd = [{", ".join(crowd)}]
+""")
+
+
+def favour(r, village, f):
+    """Une petite suite de services : à chaque étape, quelque chose à trouver ou une chasse."""
+    where = f"Fallen/{f['id']}"
+    steps = []
+    for i, s in enumerate(f["steps"]):
+        body = f"Ask = {fr(s['ask'], where)}\nThanks = {fr(s['thanks'], where)}\nMaterials = {counts(s['mats'])}\nGifts = {counts(s['gifts'])}\nRewardXp = {s['xp']}\n"
+        if s["prey"]:
+            body += f'Prey = {r.use("Resource", f"res://Data/Monsters/{s["prey"][0]}.tres")}\nKills = {s["prey"][1]}\n'
+        steps.append(r.sub(f"{f['id']}_{i}", "FavourStepResource", body))
+    return r.sub(f["id"], "FavourResource", f"""Id = "{f['id']}"
+Who = "{f['who']}"
+Title = {fr(f['title'], where)}
+Steps = [{", ".join(steps)}]
+After = {many(f['after'], where)}
+GivesBed = {"true" if f.get('bed') else "false"}
+""")
+
+
 ENGLISH = {}
+
+
+def many(pairs, where):
+    return "PackedStringArray(" + ", ".join(fr(p, where) for p in pairs) + ")"
 
 
 def fr(pair, where):
@@ -276,6 +391,10 @@ Schedule = [{", ".join(schedule)}]
 Lines = [{", ".join(lines)}]
 NeedsWork = "{who['needs']}"
 '''
+    memories = NEXT[village["id"]]["memories"].get(who["id"], [])
+    if memories:
+        subs = [r.sub(f"m{i}", "DialogueLineResource", f'Text = {fr(text, where)}\nAfterWork = "{work}"\n') for i, (work, text) in enumerate(memories)]
+        body += f"Memories = [{', '.join(subs)}]\n"
     if who.get("wares"):
         body += f"Wares = {words(who['wares'])}\n"
     if who.get("everything"):
@@ -338,6 +457,11 @@ DoneScene = {r.use("PackedScene", done_scenes[w['id']])}
     items = [r.use("Resource", f"res://Data/Items/{i}.tres") for i in village["items"]]
     weapons = [r.use("Resource", f"res://Data/Weapons/{i}.tres") for i in village["weapons"]]
     scenes = [r.use("PackedScene", s) for s in lives]
+    more = NEXT[village["id"]]
+    trade, feast = more["trade"], more["feast"]
+    coach = coach_scene(village["id"], more["coach"])
+    party = feast_resource(village, feast, feast_scene(village, feast))
+    favours = [favour(r, village, f) for f in more["favours"]]
     return r.write(f"{DATA}/{village['id']}.tres", f'''Look = "village"
 Id = "{village['id']}"
 Scene = {r.use("PackedScene", scene)}
@@ -357,6 +481,13 @@ WorksHello = {fr(village['hello'], where)}
 Works = [{", ".join(works)}]
 LifeScenes = [{", ".join(scenes)}]
 Folk = [{", ".join(folk)}]
+CoachScene = {r.use("PackedScene", coach)}
+Favours = [{", ".join(favours)}]
+FeastDay = {feast['day']}
+Festivals = [{r.use("Resource", party)}]
+Flows = {counts(trade['flows'])}
+Reserve = {counts(trade['reserve'])}
+LocalPrices = {counts(trade['local'])}
 ''')
 
 
@@ -394,4 +525,8 @@ if __name__ == "__main__":
         os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
     for v in VILLAGES:
         print(build(v))
+    # Les autres villages ont leur arrêt aussi ; leur décor, lui, est fait ailleurs.
+    coach_scene("croisee", 1)
+    coach_scene("combegrise", 1)
+    coach_scene("capital", -1, x=10.5, z=77.6)
     print(translate(), "textes en anglais")

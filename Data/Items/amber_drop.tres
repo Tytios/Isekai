@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="r0"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/amber_drop.png" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "amber_drop"
+Name = "Goutte de la Reine"
+Description = "Il y a quelqu’un de très petit dedans, et de très vexé."
+Icon = ExtResource("r1")
+Weight = 0.3
+Price = 3200
+Gear = 2
+Knack = 10
+KnackAmount = 30

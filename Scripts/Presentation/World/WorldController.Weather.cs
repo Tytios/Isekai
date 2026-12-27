@@ -17,7 +17,7 @@ public partial class WorldController
     private Weather? _weatherOverride;
     private bool _weatherFelt;
 
-    private Weather Sky => _weatherOverride ?? WeatherClock.At(Seed, PlaySeconds);
+    private Weather Sky => _calledSky ?? _weatherOverride ?? WeatherClock.At(Seed, PlaySeconds);
 
     /// <summary>Le temps là où est le héros : rien, à l'abri.</summary>
     private Weather Weather => InDen || Indoors ? default : Sky;

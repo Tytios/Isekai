@@ -68,6 +68,10 @@ public partial class LivingWorldResource : Resource
     [Export]
     public Godot.Collections.Array<PeddlerResource> Peddlers { get; set; } = new();
 
+    /// <summary>Qui mène la carriole des voyageurs.</summary>
+    [Export]
+    public PeddlerResource? Coach { get; set; }
+
     /// <summary>Allure d'une carriole, en mètres par seconde.</summary>
     [Export(PropertyHint.Range, "0.5,6,0.1")]
     public float CartSpeed { get; set; } = 1.9f;

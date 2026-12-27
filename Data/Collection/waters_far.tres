@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CollectionPageResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/CollectionPageResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "waters_far"
+Title = "EAUX LOINTAINES"
+Kind = 1
+Entries = PackedStringArray("char", "chitte", "black_toothfish", "stone_grouper")
+Region = ""
+Rank = 0
+Copper = 220
+Gifts = Dictionary[String, int]({"vigor_elixir": 1})
+Words = "Je n’étais jamais allée assez loin pour en voir un. Maintenant si, un peu."
