@@ -183,20 +183,20 @@ public partial class WorldController
             {
                 List<(string Item, int Count)> useful = Useful(work);
                 choices.Add(new MenuChoice("DÉPOSER CE QUE J'AI", () => Deposit(work), useful.Count > 0,
-                    useful.Count > 0 ? string.Join(", ", useful.Select(u => $"{ItemName(u.Item)} ×{u.Count}")) : "Tu n'as rien de ce qu'il faut. Ce qui est déposé le reste : tu peux venir en plusieurs fois."));
+                    useful.Count > 0 ? string.Join(", ", useful.Select(u => GameTranslation.Say($"{ItemName(u.Item)} ×{u.Count}"))) : "Tu n'as rien de ce qu'il faut. Ce qui est déposé le reste : tu peux venir en plusieurs fois."));
             }
 
             return choices;
         }, "banner_village");
     }
 
-    /// <summary>Ce qu'il manque encore : matériaux, puis bêtes à chasser.</summary>
+    /// <summary>Ce qu'il manque encore : matériaux, puis bêtes à chasser. Traduit morceau par morceau, avant d'être mis bout à bout.</summary>
     private string NeedsOf(VillageWorkResource work)
     {
-        List<string> needs = work.Materials.Keys.Select(m => (Item: m, Left: Works.MaterialLeft(work.Id, m))).Where(n => n.Left > 0).Select(n => $"{ItemName(n.Item)} ×{n.Left} (tu en as {_inventory.Count(n.Item)})").ToList();
+        List<string> needs = work.Materials.Keys.Select(m => (Item: m, Left: Works.MaterialLeft(work.Id, m))).Where(n => n.Left > 0).Select(n => GameTranslation.Say($"{ItemName(n.Item)} ×{n.Left} (tu en as {_inventory.Count(n.Item)})")).ToList();
         if (Works.KillsLeft(work.Id) is > 0 and int kills)
         {
-            needs.Add($"chasser {work.Prey!.Name} ×{kills}");
+            needs.Add(GameTranslation.Say($"chasser {work.Prey!.Name} ×{kills}"));
         }
 
         return needs.Count > 0 ? string.Join(", ", needs) : "plus rien, tout est réuni";
@@ -327,7 +327,7 @@ public partial class WorldController
         ProgressReport report = _progress.Apply(new CombatRewards(work.RewardXp, new Dictionary<string, CardReward>()));
         _heroHp = System.Math.Min(MaxHeroHp, _heroHp + report.HpGained);
         RefreshExplorationHud();
-        return string.Join(", ", work.Gifts.Select(g => $"{ItemName(g.Key)} ×{g.Value}").Prepend($"+{work.RewardXp} XP"))
+        return string.Join(", ", work.Gifts.Select(g => GameTranslation.Say($"{ItemName(g.Key)} ×{g.Value}")).Prepend($"+{work.RewardXp} XP"))
             + (report.LevelsGained > 0 ? $"\nNIVEAU {_progress.Level} ATTEINT." : string.Empty);
     }
 
@@ -400,7 +400,7 @@ public partial class WorldController
     private IEnumerable<JournalEntry> RuinEntries() => RuinRequests().Take(4).Select(r =>
     {
         (int done, int count) = Advance(r.Town, r.Work);
-        string goal = string.Join(", ", r.Work.Materials.Select(m => $"{m.Value} × {ItemName(m.Key)}").Concat(r.Work.Kills > 0 ? new[] { $"{r.Work.Kills} × {r.Work.Prey!.Name}" } : System.Array.Empty<string>()));
+        string goal = string.Join(", ", r.Work.Materials.Select(m => GameTranslation.Say($"{m.Value} × {ItemName(m.Key)}")).Concat(r.Work.Kills > 0 ? new[] { GameTranslation.Say($"{r.Work.Kills} × {r.Work.Prey!.Name}") } : System.Array.Empty<string>()));
         var paper = new PaperText(r.Work.Id, r.Work.Name, r.Work.Pitch, goal, $"{r.Work.RewardXp} XP", r.Work.Author, 1, AdventurerRank.F, true) { Seed = r.Work.Id.Aggregate(17, (h, c) => ((h * 31) + c) % 99991), Dirt = 0.35f };
         return new JournalEntry(r.Work.Id, paper, done, count, done >= count, false, string.Empty) { Return = $"TOUT EST RÉUNI : RETOURNE SUR PLACE ({r.Town.Data.Name})" };
     });

@@ -54,7 +54,7 @@ public partial class WorldController
         }
         else if (parts.Last() == "menu")
         {
-            ReadRequest(town.Data.Works[1]);
+            ReadRequest(town.Data.Works.First(w => town.Works.StageOf(w.Id, Today) == WorkStage.Open));
         }
     }
 

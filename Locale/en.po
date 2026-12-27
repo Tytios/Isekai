@@ -19963,7 +19963,7 @@ msgstr "Côme"
 
 #: WorldController.Revival
 msgid "DÉPOSER CE QUE J'AI"
-msgstr "LEAVE WHAT I HAVE"
+msgstr "HAND OVER WHAT I HAVE"
 
 #: Villages/Fallen/edmee:Name
 msgid "Edmée"
