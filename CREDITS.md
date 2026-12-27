@@ -110,7 +110,10 @@ Le 24/12/2026 toujours, mêmes conditions (**modèle et licence à confirmer**) 
 Le 27/12/2026 : images des 31 armes, des 43 cartes d'armes (`Assets/CardArt/{sword,axe,lance,bow,dagger,staff,shield,hybrid}_*.png`)
 et portraits de onze bêtes (les neuf de région, le loup maigre et le cerf des brumes) **remplacés** par des photographies de nos propres modèles 3D
 (`Tools/blender/studio_miniatures.py`), sans IA générative. Les lignes plus haut qui citent ces fichiers décrivent les
-anciennes versions, qui ne sont plus dans le jeu. Épées de bois, usée et d'acier, flèche : `generer_armes.py`.
+anciennes versions, qui ne sont plus dans le jeu. Le même jour, 53 portraits de monstres et 63 cartes d'attaque de
+bêtes (morsures, charges, cris…) ont été **redessinés par trismega à partir de photographies de nos modèles 3D**
+(« Retouche d'une image » ; **modèle et licence à confirmer**, comme plus haut) : ils remplacent les précédents, y compris
+ces onze portraits photographiés. Épées de bois, usée et d'acier, flèche : `generer_armes.py`.
 
 Cheval, carriole, écurie, entrée et salles du repaire, dalles de grotte : création originale
 (`Tools/blender/generer_route.py`). Sceau et barre de l'écran de chargement : shaders écrits pour le projet.

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
-[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/wolf.png" id="9_portrait"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/alpha_wolf.png" id="9_portrait"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="1_monster"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/loup_alpha.glb" id="3_model"]

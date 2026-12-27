@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
-[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/slime.png" id="9_portrait"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/venom_slime.png" id="9_portrait"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="1_monster"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/limon_venimeux.glb" id="3_model"]

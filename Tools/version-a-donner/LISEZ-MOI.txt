@@ -1,4 +1,4 @@
-ISEKAI (nom de code), prototype
+PONDERIS, prototype (« Isekai » est son nom de travail)
 
 POUR JOUER
 1. Extraire tout le dossier (clic droit sur le fichier zip, « Extraire tout »).

@@ -482,8 +482,8 @@ public partial class UnitView : Node3D
         }
 
         Wake();
+        // On ne touche pas à la boucle du geste : le retour au repos arrive avant sa fin (voir SetLoop).
         Animation clip = _player.GetAnimation(animation);
-        clip.LoopMode = Animation.LoopModeEnum.None;
         _looping = false;
         _player.SpeedScale = 1f;
         _player.Play(animation, customBlend: Armed ? 0.14 : 0.24);
@@ -895,7 +895,7 @@ public partial class UnitView : Node3D
         string fall = _lastBlow >= HeavyBlow && Knows(_visual.DeathHeavyAnimation) ? _visual.DeathHeavyAnimation : falls[GD.Randi() % falls.Length];
         Wake();
         Animation clip = _player!.GetAnimation(fall);
-        clip.LoopMode = Animation.LoopModeEnum.None;
+        SetLoop(clip, Animation.LoopModeEnum.None);
         _looping = false;
         _player.SpeedScale = 1f;
         _player.Play(fall, customBlend: 0.12);
@@ -1127,7 +1127,7 @@ public partial class UnitView : Node3D
             return;
         }
 
-        _player.GetAnimation(animation).LoopMode = Animation.LoopModeEnum.Linear;
+        SetLoop(_player.GetAnimation(animation), Animation.LoopModeEnum.Linear);
         double stride = keepStride && _player.CurrentAnimationLength > 0 ? _player.CurrentAnimationPosition / _player.CurrentAnimationLength : -1;
         _looping = true;
         _player.SpeedScale = 1f;
@@ -1136,6 +1136,19 @@ public partial class UnitView : Node3D
         if (stride >= 0)
         {
             _player.Seek(stride * _player.CurrentAnimationLength);
+        }
+    }
+
+    /// <summary>
+    /// Règle la boucle d'un geste, seulement si elle change. Un geste est partagé par tous ceux qui savent le faire : y
+    /// écrire prévient chacun de leurs lecteurs, qui refait ses calculs. À chaque geste d'une salle pleine, c'était du
+    /// travail pour rien, et le moteur y a planté une fois (écriture pendant qu'une autre scène se chargeait).
+    /// </summary>
+    private static void SetLoop(Animation clip, Animation.LoopModeEnum mode)
+    {
+        if (clip.LoopMode != mode)
+        {
+            clip.LoopMode = mode;
         }
     }
 

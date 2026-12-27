@@ -4631,8 +4631,11 @@ msgid "Dans son monde : « {0} »"
 msgstr "In their world: “{0}”"
 
 #: FriendsPanel
-msgid "Demande-lui une invitation : elle arrivera par {0}."
-msgstr "Ask them for an invitation: it will come through {0}."
+msgid "Demande-lui de t'inviter"
+msgstr "Ask them to invite you"
+
+msgid "N'a pas lancé le jeu"
+msgstr "Hasn't started the game"
 
 #: FriendsPanel
 msgid "En ligne"
@@ -4723,8 +4726,8 @@ msgid "Ton ami vient dans ton monde avec son propre personnage. Vous gardez chac
 msgstr "Your friend comes into your world with their own character. You each keep what you earn. As long as there are two of you, the game no longer pauses."
 
 #: FriendsPanel
-msgid "Tu entres dans le monde de ton ami avec ton personnage : niveau, rang, équipement et sac. Ce que tu y gagnes te reste, et ton propre monde t'attend."
-msgstr "You enter your friend's world with your character: level, rank, gear and bag. What you earn there is yours to keep, and your own world waits for you."
+msgid "Tu entres dans le monde de ton ami avec ton personnage : niveau, rang, équipement et sac. Ce que tu y gagnes te reste, et ton propre monde t'attend. Ton ami doit d'abord ouvrir sa porte : dans sa partie, Échap, puis « Inviter un ami »."
+msgstr "You enter your friend's world with your character: level, rank, gear and bag. What you earn there is yours to keep, and your own world waits for you. Your friend must open their door first: in their game, Esc, then “Invite a friend”."
 
 #: FriendsPanel
 msgid "ou l'adresse IP de ton ami"

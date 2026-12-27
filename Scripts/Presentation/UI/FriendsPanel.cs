@@ -52,7 +52,7 @@ public partial class FriendsPanel : VBoxContainer
         {
             Text = _inviting
                 ? "Ton ami vient dans ton monde avec son propre personnage. Vous gardez chacun ce que vous gagnez. Tant que vous êtes deux, le jeu ne se met plus en pause."
-                : "Tu entres dans le monde de ton ami avec ton personnage : niveau, rang, équipement et sac. Ce que tu y gagnes te reste, et ton propre monde t'attend.",
+                : "Tu entres dans le monde de ton ami avec ton personnage : niveau, rang, équipement et sac. Ce que tu y gagnes te reste, et ton propre monde t'attend. Ton ami doit d'abord ouvrir sa porte : dans sa partie, Échap, puis « Inviter un ami ».",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             ThemeTypeVariation = "MutedLabel",
         });
@@ -171,15 +171,20 @@ public partial class FriendsPanel : VBoxContainer
         return button;
     }
 
-    private Button JoinButton(FriendInfo friend)
-    {
-        Button button = MakeButton("REJOINDRE", 180, () => VisitChosen?.Invoke(Net.VisitTo(friend.Id)));
-        button.Disabled = friend.World is null;
-        button.TooltipText = button.Disabled ? "Demande-lui une invitation : elle arrivera par " + Net.Social!.NetworkName + "." : string.Empty;
-        return button;
-    }
+    /// <summary>Sa porte est ouverte : un bouton. Sinon on dit quoi faire, plutôt que de montrer un bouton grisé.</summary>
+    private Control JoinButton(FriendInfo friend)
+        => friend.World is not null
+            ? MakeButton("REJOINDRE", 180, () => VisitChosen?.Invoke(Net.VisitTo(friend.Id)))
+            : new Label
+            {
+                Text = friend.Playing ? "Demande-lui de t'inviter" : "N'a pas lancé le jeu",
+                CustomMinimumSize = new Vector2(180, 46),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                ThemeTypeVariation = "MutedLabel",
+            };
 
-    private static PanelContainer BuildRow(Texture2D? portrait, string name, string state, Button action)
+    private static PanelContainer BuildRow(Texture2D? portrait, string name, string state, Control action)
     {
         var panel = new PanelContainer { ThemeTypeVariation = "Row" };
         var row = new HBoxContainer();
