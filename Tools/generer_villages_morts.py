@@ -294,7 +294,7 @@ def favour(r, village, f):
     where = f"Fallen/{f['id']}"
     steps = []
     for i, s in enumerate(f["steps"]):
-        body = f"Ask = {fr(s['ask'], where)}\nThanks = {fr(s['thanks'], where)}\nMaterials = {counts(s['mats'])}\nGifts = {counts(s['gifts'])}\nRewardXp = {s['xp']}\n"
+        body = f"Ask = {fr(s['ask'], where)}\nThanks = {fr(s['thanks'], where)}\nMaterials = {counts(s['mats'])}\nGifts = {counts(s['gifts'])}\nRewardXp = {s['xp'] * 2}\n"
         if s["prey"]:
             body += f'Prey = {r.use("Resource", f"res://Data/Monsters/{s["prey"][0]}.tres")}\nKills = {s["prey"][1]}\n'
         steps.append(r.sub(f"{f['id']}_{i}", "FavourStepResource", body))
@@ -435,7 +435,7 @@ Author = {quote(w['author'][0])}
 Materials = {counts(w['mats'])}
 Days = 0
 NeedsDone = {w['needs']}
-RewardXp = {w['xp']}
+RewardXp = {w['xp'] * 2}
 OpenScene = {r.use("PackedScene", open_scenes[w['id']])}
 DoneScene = {r.use("PackedScene", done_scenes[w['id']])}
 '''

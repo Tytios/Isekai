@@ -87,6 +87,10 @@ public sealed class Combatant
         Whiffs = source.Whiffs;
         TurnSteps = source.TurnSteps;
         HasAttacked = source.HasAttacked;
+        AttacksMade = source.AttacksMade;
+        HasPlayed = source.HasPlayed;
+        HasPressed = source.HasPressed;
+        HasParried = source.HasParried;
         IsPatient = source.IsPatient;
         // Le journal des cartes du vrai combat ne doit pas être touché par l'aperçu.
         Brace = source.Brace is { } brace ? brace with { Use = null } : null;
@@ -251,6 +255,18 @@ public sealed class Combatant
 
     /// <summary>Il a déjà attaqué ce tour-ci.</summary>
     public bool HasAttacked { get; internal set; }
+
+    /// <summary>Attaques jouées ce tour-ci.</summary>
+    public int AttacksMade { get; internal set; }
+
+    /// <summary>Il a déjà joué une carte de sa main ce tour-ci.</summary>
+    public bool HasPlayed { get; internal set; }
+
+    /// <summary>Il a déjà eu son coup appuyé ce tour-ci (§7.11 bis).</summary>
+    public bool HasPressed { get; internal set; }
+
+    /// <summary>Une parade parfaite lui a déjà rendu des PD depuis son dernier tour.</summary>
+    public bool HasParried { get; internal set; }
 
     /// <summary>Il a laissé passer un tour sans attaquer : le prochain coup s'en souvient.</summary>
     public bool IsPatient { get; internal set; }

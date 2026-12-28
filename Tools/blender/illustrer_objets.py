@@ -459,6 +459,24 @@ def storm_earring():
     return b.finish("storm_earring")
 
 
+def grin_fang():
+    """Le croc du Rieur : une canine démesurée, serrée dans un lien de cuir."""
+    b = Builder()
+    tooth = [Vector((-.10, 0, .75)), Vector((.12, 0, .35)), Vector((.20, 0, -.10)), Vector((.10, 0, -.55)), Vector((-.16, 0, -.95)), Vector((-.42, 0, -1.20))]
+    # Un seul volume, d'anneau en anneau : des tronçons bout à bout s'ouvriraient dans la courbure.
+    rings = [[b.bm.verts.new(p + Vector((math.cos(math.tau * k / 7) * r, math.sin(math.tau * k / 7) * r, 0))) for k in range(7)] for p, r in zip(tooth, (.36, .40, .37, .27, .14, .015))]
+    verts = [v for ring_ in rings for v in ring_]
+    sides = [(i * 7 + k, i * 7 + (k + 1) % 7, (i + 1) * 7 + (k + 1) % 7, (i + 1) * 7 + k) for i in range(5) for k in range(7)]
+    b.solid(verts, sides + [tuple(range(7)), tuple(range(35, 42))], lambda k: "craie")
+    for z, r in ((.62, .44), (.48, .46), (.34, .45)):
+        cylinder(b, .02, 0, z - .06, z + .06, r, "cuir_i", segments=8)
+    cylinder(b, .02, 0, .70, .84, .30, "acier_sombre", segments=8, top_radius=.16)
+    for s in (-1, 1):
+        rod(b, (0, 0, .86), (s * .80, .05, 1.55), .05, "cuir_clair", sides=5)
+        rod(b, (s * .34, 0, 1.15), (s * .44, 0, 1.24), .10, "mana_i" if "mana_i" in decor.PALETTE else "trace", sides=6)
+    return b.finish("grin_fang")
+
+
 def shadow_cloak():
     """Un manteau pendu : plis en éventail, col de fourrure, agrafe."""
     b = Builder()
@@ -975,6 +993,7 @@ ITEMS = {
     "moon_charm": (moon_charm, (-4, 6, 14), 3.6),
     "bark_crown": (bark_crown, (-24, 0, 12), 3.2),
     "amber_drop": (amber_drop, (-4, 0, 12), 3.5),
+    "grin_fang": (grin_fang, (-4, 0, 16), 3.4),
     "storm_earring": (storm_earring, (-4, 0, 14), 3.2),
     "shadow_cloak": (shadow_cloak, (-4, 0, 14), 3.0),
     "heartwood": (heartwood, (-20, 0, 4), 3.1),

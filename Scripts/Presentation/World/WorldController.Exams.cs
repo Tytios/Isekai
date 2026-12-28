@@ -103,6 +103,7 @@ public partial class WorldController
         Game.Instance.Audio.Play(Sfx.LevelUp);
         Log.Info(LogCategory, $"Rang d'aventurier {rank}.");
         RememberDeed(DeedKind.QuestDone, $"l'épreuve du rang {rank}");
+        ShowStanding();
         AfterCounter();
         RefreshBoard();
         return $"{ExamFor(rank)?.Won}\n[ SYSTÈME ]  Rang d'aventurier {rank} atteint ! De nouvelles quêtes sont ouvertes.";

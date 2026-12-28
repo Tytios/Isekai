@@ -46,6 +46,23 @@ public partial class WorldController
         }
     }
 
+    /// <summary>Le rang d'aventurier se voit : tenue, port, sillage des coups (et l'ami qui joue avec nous le voit aussi).</summary>
+    private void ShowStanding()
+    {
+        // Essais : « --rank=6 » habille le héros comme au rang S.
+        int standing = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--rank=", System.StringComparison.Ordinal)) is { } asked ? asked["--rank=".Length..].ToInt() : (int)_guild.Rank;
+        if (_look.Standing != standing)
+        {
+            _look = _look with { Standing = standing };
+            Hero.Visual = Looks.Compose(_plainVisual, _look);
+            _heroView?.Restyle(Hero.Visual);
+            if (_heroView is not null)
+            {
+                _ = TakePortrait();
+            }
+        }
+    }
+
     /// <summary>Apparence d'un autre joueur (absente : héros par défaut).</summary>
     private UnitVisualResource VisualOf(HeroLook? look) => Looks.Compose(_plainVisual, look ?? Looks.Options.Default);
 
@@ -63,7 +80,7 @@ public partial class WorldController
     private async Task TakePortrait()
     {
         List<HeldItemResource> worn = WornItems().ToList();
-        string gear = string.Join('|', worn.Concat(StowedItems()).Select(i => i.ResourcePath));
+        string gear = _look.Standing + string.Join('|', worn.Concat(StowedItems()).Select(i => i.ResourcePath));
         if (gear == _portraitGear || DisplayServer.GetName() == "headless")
         {
             return;
@@ -108,6 +125,41 @@ public partial class WorldController
     }
 
     // ───────────────────────────── Sonde ─────────────────────────────
+
+    /// <summary>Essai (« --swing ») : le héros frappe dans le vide, encore et encore, le temps d'une capture.</summary>
+    private async void SwingForever()
+    {
+        while (IsInstanceValid(_heroView))
+        {
+            _heroView.Armed = true;
+            await _heroView.PlayAction("Melee_1H_Attack_Slice_Horizontal");
+        }
+    }
+
+    /// <summary>À chaque rang : sa tenue existe et se montre seule, le port se redresse, et la lame laisse un sillage dès le rang E.</summary>
+    private async Task ProbeStanding()
+    {
+        HeroLook before = _look;
+        bool armed = _heroView.Armed;
+        _heroView.Armed = true;
+        float poise = float.MinValue;
+        for (int standing = 0; standing <= HeroLook.MaxStanding; standing++)
+        {
+            UnitVisualResource visual = Looks.Compose(_plainVisual, before with { Standing = standing });
+            _heroView.Restyle(visual);
+            List<string> shown = _heroView.FindChildren("*", nameof(MeshInstance3D), true, false).Cast<MeshInstance3D>().Where(m => m.Visible && Looks.RankParts.Contains(m.Name.ToString())).Select(m => m.Name.ToString()).ToList();
+            Probe(shown.Count == (standing == 0 ? 0 : 1) && shown.All(n => n == Looks.RankParts[standing]), $"allure {standing} : tenues montrées « {string.Join(", ", shown)} »");
+            Probe(visual.Poise > poise, $"allure {standing} : le port ne se redresse pas");
+            poise = visual.Poise;
+            int drawn = _heroView.Trail?.Drawn ?? 0;
+            await _heroView.PlayAction("Melee_1H_Attack_Slice_Horizontal");
+            Probe(((_heroView.Trail?.Drawn ?? 0) > drawn) == (standing > 0), $"allure {standing} : sillage de l'arme");
+        }
+
+        _heroView.Armed = armed;
+        _heroView.Restyle(Hero.Visual!);
+        Probe(_look.Standing == (int)_guild.Rank, "l'allure ne suit pas le rang");
+    }
 
     /// <summary>Introduction et création : chaque option existe dans les deux corps, chaque texte et bouton tient à l'écran.</summary>
     private async Task ProbeCreation()

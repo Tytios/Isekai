@@ -49,10 +49,11 @@ Level = 2
 [resource]
 script = ExtResource("1_hero")
 Name = "Héros"
-Level = 2
-MaxHp = 27
+Level = 1
+MaxHp = 23
 DecisionPoints = 10
 Weapons = [ExtResource("20_sword")]
+WeaponWear = 0.8
 MainHand = ExtResource("20_sword")
 Hybrids = [SubResource("hybrid_1")]
 Deck = [ExtResource("10_straight"), ExtResource("13_prepared"), ExtResource("14_parry")]

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="r0"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/grin_fang.png" id="r1"]
+
+[resource]
+script = ExtResource("r0")
+Id = "grin_fang"
+Name = "Croc du Rieur"
+Description = "Il manquait à son sourire. Le tien va mieux."
+Icon = ExtResource("r1")
+Weight = 0.3
+Price = 3000
+Gear = 2
+Knack = 12
+KnackAmount = 4

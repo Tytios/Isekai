@@ -19,6 +19,9 @@ public partial class WorldController
 
     private int SkillPoints => _skillTree.Left(_progress.Level, _progress.Skills);
 
+    /// <summary>Ce qui le change en combat : ses compétences, ses pouvoirs, ses pièces rares.</summary>
+    private Perks HeroPerks => _outfit.PerksWith(_skillTree.PerksOf(_progress.Skills) with { Powers = _progress.Powers });
+
     private int Skilled(SkillEffect effect) => _skillTree.Total(effect, _progress.Skills);
 
     private void SetUpSkills()

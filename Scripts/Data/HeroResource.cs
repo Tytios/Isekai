@@ -21,6 +21,10 @@ public partial class HeroResource : Resource
     [Export(PropertyHint.Range, "1,999")]
     public int MaxHp { get; set; } = 30;
 
+    /// <summary>Usure de sa première arme (0,8 : elle est presque finie). La réparer est son premier vrai achat.</summary>
+    [Export(PropertyHint.Range, "0,1")]
+    public float WeaponWear { get; set; }
+
     [Export(PropertyHint.Range, "1,30")]
     public int DecisionPoints { get; set; } = 10;
 

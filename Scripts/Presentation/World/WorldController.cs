@@ -1340,6 +1340,11 @@ public partial class WorldController : Node3D
         }
 
         // « --crouch » : le héros est accroupi (essais de la discrétion, captures).
+        if (args.Contains("--swing"))
+        {
+            SwingForever();
+        }
+
         if (args.Contains("--crouch"))
         {
             Crouch(true);
@@ -1572,8 +1577,9 @@ public partial class WorldController : Node3D
         }
 
         // Le déclencheur, et les monstres hostiles collés à lui ou au héros (une meute chasse ensemble).
-        List<WorldMonster> fighters = foes ?? (training ? new List<WorldMonster> { trigger } : _monsters
-            .Where(m => m == trigger || (Hostile(m) && (m.Cell.DistanceTo(trigger.Cell) <= 1 || m.Cell.DistanceTo(_heroCell) <= 1)))
+        // La bête qui te bat (§9.4 bis) se bat seule : elle ne s'invite pas dans une rixe de gobelins, et personne ne l'aide.
+        List<WorldMonster> fighters = foes ?? (training || IsRival(trigger) ? new List<WorldMonster> { trigger } : _monsters
+            .Where(m => m == trigger || (Hostile(m) && !IsRival(m) && (m.Cell.DistanceTo(trigger.Cell) <= 1 || m.Cell.DistanceTo(_heroCell) <= 1)))
             .OrderBy(m => m == trigger ? 0 : 1)
             .ThenBy(m => m.Cell.DistanceTo(trigger.Cell))
             .ToList());
@@ -1631,7 +1637,7 @@ public partial class WorldController : Node3D
         int id = 1;
         Combatant Enlist(WorldMonster monster, int number, HexCoord start, bool isLeader)
         {
-            var combatant = new Combatant(number, isLeader ? $"{monster.DisplayName} (chef)" : monster.DisplayName, monster.Data.Id, Team.Monsters, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), shuffle, _memory.Apply(monster.Data.Id, FightingSpirit(monster)), monster.Hp) { Pace = monster.Data.Pace, IsLeader = isLeader, Power = dummyFight ? 0 : Difficulty.MonsterPower(), IsHeavy = monster.Data.IsHeavy, IsFireproof = monster.Data.IsFireproof, WalksWebs = monster.Data.WalksWebs, Armor = monster.Data.Armor, CritChance = monster.Data.CritChance, Mastery = monster.Mastery };
+            var combatant = new Combatant(number, isLeader ? $"{monster.DisplayName} (chef)" : monster.DisplayName, monster.Data.Id, Team.Monsters, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), shuffle, _memory.Apply(monster.Data.Id, FightingSpirit(monster)), monster.Hp) { Pace = monster.Data.Pace, IsLeader = isLeader, Power = dummyFight ? 0 : Difficulty.MonsterPower() + Rules.Bite, IsHeavy = monster.Data.IsHeavy, IsFireproof = monster.Data.IsFireproof, WalksWebs = monster.Data.WalksWebs, Armor = monster.Data.Armor, CritChance = monster.Data.CritChance, Mastery = monster.Mastery + (dummyFight ? 0 : Rules.Ferocity) };
             monster.IsMoving = false;
             views[combatant] = monster.View;
             if (monster.Data.Portrait is { } portrait)
@@ -1732,7 +1738,14 @@ public partial class WorldController : Node3D
         _friendFought = _combat.Link?.Other is not null;
         if (!training)
         {
-            _combat.HeroFell += killer => _deathScreen.Begin(killer.Length > 0 ? $"Vaincu par {killer}" : "Tes blessures ont eu raison de toi");
+            bool sparing = fighters.Any(IsRival) && !_friendFought && !IsGuest;
+            _combat.HeroFell += killer =>
+            {
+                if (!sparing)
+                {
+                    _deathScreen.Begin(killer.Length > 0 ? $"Vaincu par {killer}" : "Tes blessures ont eu raison de toi");
+                }
+            };
         }
 
         if (_probeByHand)
@@ -1924,7 +1937,8 @@ public partial class WorldController : Node3D
         }
 
         // Les monstres qui ont tué le héros prennent du galon (vétérans).
-        if (session.Outcome == CombatOutcome.Defeat)
+        bool spared = SparesHero(session, byCombatant);
+        if (session.Outcome == CombatOutcome.Defeat && !spared)
         {
             List<WorldMonster> winners = byCombatant.Where(p => p.Key.IsAlive && !p.Key.HasFled).Select(p => p.Value).ToList();
             if (!RobHero(winners))
@@ -1933,7 +1947,16 @@ public partial class WorldController : Node3D
             }
         }
 
-        if (session.Outcome == CombatOutcome.Defeat)
+        if (spared)
+        {
+            // Elle gagne et s'en va : on se relève où on est tombé, avec une cicatrice et presque plus rien.
+            _heroHp = 1;
+            _marks.Scar();
+            _heroView.QueueFree();
+            _heroView = NewHeroView();
+            BringHeroBack(back);
+        }
+        else if (session.Outcome == CombatOutcome.Defeat)
         {
             // La mort (§13) : l'écran de mort cache tout, et le joueur y choisit son retour
             // (WorldController.Death.cs). Si le jeu se ferme avant, la sauvegarde contient le retour gratuit.
@@ -1979,8 +2002,9 @@ public partial class WorldController : Node3D
 
         SettleExam(session, byCombatant);
         SettleGreat(session, byCombatant);
+        SettleRival(session, byCombatant, spared);
         EndLoneFight(session, byCombatant);
-        if (session.Outcome == CombatOutcome.Defeat)
+        if (session.Outcome == CombatOutcome.Defeat && !spared)
         {
             LeaveDen();
             ChooseReturn(fallenAt);
@@ -2189,6 +2213,11 @@ public partial class WorldController : Node3D
             _levelUpHeal += report.HpGained;
             lines.Add($"NIVEAU {_progress.Level} ATTEINT. PV max +{report.HpGained}.");
             lines.Add($"{(SkillPoints > 1 ? $"{SkillPoints} points" : "1 point")} à placer dans l'arbre de compétences ({InputActions.KeyOf(InputActions.Skills)}).");
+            if (_progress.OfferedPowers.Count > 0)
+            {
+                lines.Add($"Un pouvoir t'attend ({InputActions.KeyOf(InputActions.Skills)}) !");
+            }
+
             int dpGained = _progress.Rules.BonusDecisionPoints(_progress.Level) - _progress.Rules.BonusDecisionPoints(_progress.Level - report.LevelsGained);
             if (dpGained > 0)
             {

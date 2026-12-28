@@ -10,7 +10,8 @@ namespace Isekai.Simulation.World;
 /// <param name="Step">Traces déjà lues.</param>
 /// <param name="Slain">Combien de fois on en est venu à bout.</param>
 /// <param name="BackOn">Jour à partir duquel une autre prend sa place.</param>
-public sealed record GreatBeastState(int Step = 0, int Slain = 0, int BackOn = 0);
+/// <param name="Best">La bête qui te bat : la plus grande part de sa vie qu'on lui ait prise en un combat, en pour cent.</param>
+public sealed record GreatBeastState(int Step = 0, int Slain = 0, int BackOn = 0, int Best = 0);
 
 /// <summary>
 /// Les grandes bêtes rares (§9.4), une par région. Personne ne les désigne : on tombe sur une trace, qui mène à une autre,
@@ -36,6 +37,26 @@ public static class GreatBeasts
     public static GreatBeastState Read(GreatBeastState state) => state with { Step = Math.Min(Traces, state.Step + 1) };
 
     public static GreatBeastState Fall(GreatBeastState state, int day) => new(0, state.Slain + 1, day + RestDays);
+
+    public const int NearestHaunt = 5;
+    public const int FarthestHaunt = 9;
+
+    /// <summary>
+    /// La bête qui te bat (§9.5) rôde autour du village de départ : où se tient-elle aujourd'hui ? Elle change de coin chaque
+    /// jour, et après chaque rencontre.
+    /// </summary>
+    /// <returns><c>null</c> si le pays n'a pas la place.</returns>
+    public static HexCoord? Haunt(HexCoord village, int day, int meetings, Func<HexCoord, bool> isFree, int seed)
+    {
+        List<HexCoord> free = HexCoord.Range(village, FarthestHaunt).Where(c => c.DistanceTo(village) >= NearestHaunt && isFree(c) && c.Neighbors().Count(isFree) >= 3)
+            .OrderBy(c => c.Q).ThenBy(c => c.R).ToList();
+        return free.Count == 0 ? null : free[Draw.For(seed, "rival", day, meetings).Next(0, free.Count)];
+    }
+
+    /// <summary>Un combat perdu ou fui contre elle : on retient jusqu'où on est allé, et elle va rôder ailleurs.</summary>
+    /// <param name="state">Où on en était.</param>
+    /// <param name="taken">Part de sa vie qu'on lui a prise, en pour cent.</param>
+    public static GreatBeastState Meet(GreatBeastState state, int taken) => state with { Step = state.Step + 1, Best = Math.Max(state.Best, taken) };
 
     /// <summary>Les traces, puis son repaire. Vide si le pays n'a pas la place.</summary>
     /// <param name="village">Dalle centrale du village de sa région.</param>

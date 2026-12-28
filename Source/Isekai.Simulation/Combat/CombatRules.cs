@@ -32,8 +32,19 @@ public sealed record CombatRules
     /// <summary>Dégâts en plus pour la première attaque qui suit un changement d'arme, dans le même tour.</summary>
     public int MomentumDamage { get; init; } = 2;
 
+    /// <summary>Coup appuyé (§7.11 bis) : part des dégâts de la carte frappée en plus, réussi puis parfait.</summary>
+    public float PressShare { get; init; } = 0.3f;
+
+    public float PerfectPressShare { get; init; } = 0.6f;
+
     /// <summary>Taille de la main (§7.1).</summary>
     public int HandSize { get; init; } = 6;
+
+    /// <summary>Ce que les bêtes frappent en plus, en pour cent de leurs cartes : des combats courts, où chaque coup compte (§7.1 ter).</summary>
+    public int Ferocity { get; init; }
+
+    /// <summary>Dégâts en plus à chaque coup de bête, toujours les mêmes : ils pèsent au début, puis se perdent dans la masse.</summary>
+    public int Bite { get; init; }
 
     /// <summary>Effet du moral par niveau d'écart (0,05 = 5 % par niveau).</summary>
     public float MoralePerLevel { get; init; } = 0.05f;

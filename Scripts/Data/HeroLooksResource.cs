@@ -34,6 +34,14 @@ public partial class HeroLooksResource : Resource
     [Export]
     public string MuscleShape { get; set; } = "Muscle";
 
+    /// <summary>Tenue ajoutée à chaque rang d'aventurier, de F (rien) à S.</summary>
+    [Export]
+    public string[] RankParts { get; set; } = System.Array.Empty<string>();
+
+    /// <summary>Couleur du sillage de l'arme, du premier rang au dernier.</summary>
+    [Export]
+    public Gradient? TrailColors { get; set; }
+
     /// <summary>Échelle du héros le plus petit et du plus grand, par rapport à celle de hero.tres.</summary>
     [Export]
     public Vector2 HeightRange { get; set; } = new(0.92f, 1.08f);
@@ -82,8 +90,12 @@ public partial class HeroLooksResource : Resource
         float height = Mathf.Lerp(HeightRange.X, HeightRange.Y, look.Height);
         visual.Scale = from.Scale * height;
         visual.LabelHeight = from.LabelHeight * height;
-        visual.Parts = new[] { BodyPart, Find(Hairs, look.Hair)?.Part, Find(Beards, look.Beard)?.Part, Find(Scars, look.Scar)?.Part }
+        visual.Parts = new[] { BodyPart, Find(Hairs, look.Hair)?.Part, Find(Beards, look.Beard)?.Part, Find(Scars, look.Scar)?.Part, look.Standing < RankParts.Length ? RankParts[look.Standing] : null }
             .Where(p => !string.IsNullOrEmpty(p)).Select(p => p!).ToArray();
+        float standing = look.Standing / (float)HeroLook.MaxStanding;
+        visual.Poise = Mathf.Lerp(-1f, 1f, standing);
+        visual.Trail = standing;
+        visual.TrailColor = TrailColors?.Sample(standing) ?? Colors.White;
         visual.Shapes = new Godot.Collections.Dictionary<string, float>
         {
             [SlimShape] = Mathf.Max(0f, -look.Build),

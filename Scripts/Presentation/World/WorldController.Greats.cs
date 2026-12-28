@@ -33,7 +33,7 @@ public partial class WorldController
 
     private GreatBeastState GreatState(GreatBeastResource great) => _greats.GetValueOrDefault(great.Beast!.Id) ?? new GreatBeastState();
 
-    private GreatBeastResource? GreatOf(MonsterResource species) => Catalog.Greats.FirstOrDefault(g => g.Beast == species);
+    private GreatBeastResource? GreatOf(MonsterResource species) => Catalog.Greats.Append(Catalog.Rival).FirstOrDefault(g => g?.Beast == species);
 
     /// <summary>Celles qui sont dans le pays en ce moment.</summary>
     private IEnumerable<GreatBeastResource> GreatsAbout => Catalog.Greats.Where(g => g.Beast is not null && GreatBeasts.IsAbout(GreatState(g), Today) && TrailOf(g).Count > 0);
@@ -66,6 +66,7 @@ public partial class WorldController
             return;
         }
 
+        TickRival();
         foreach (GreatBeastResource great in GreatsAbout)
         {
             HexCoord spot = GreatSpot(great);

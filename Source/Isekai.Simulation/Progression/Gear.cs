@@ -62,6 +62,7 @@ public enum GearKnack
     Rooted,
     Shell,
     Spark,
+    Press,
 }
 
 /// <summary>Une pièce d'équipement (données de l'objet du même identifiant).</summary>
@@ -132,6 +133,7 @@ public sealed class Outfit
                 GearKnack.Rooted => learned with { Rooted = learned.Rooted + more },
                 GearKnack.Shell => learned with { Shell = more },
                 GearKnack.Spark => learned with { Spark = learned.Spark + more },
+                GearKnack.Press => learned with { Press = learned.Press + more },
                 _ => learned,
             };
         }

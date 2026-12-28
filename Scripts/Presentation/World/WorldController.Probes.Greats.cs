@@ -152,4 +152,61 @@ public partial class WorldController
         Probe(MissingRares().All(i => Catalog.Greats.All(g => g.RarePiece != i)), "la pièce d'une grande bête peut sortir d'un coffre");
         _greats.Clear();
     }
+
+    /// <summary>La bête qui te bat (§9.4 bis) : elle rôde, elle gagne, elle s'en va ; un jour elle tombe et ne revient pas.</summary>
+    private async Task ProbeRival()
+    {
+        _tutorial.Skip();
+        GreatBeastResource rival = Catalog.Rival!;
+        string id = rival.Beast!.Id;
+        _greats.Remove(id);
+        Probe(_wildSpecies.All(m => m.Id != id), "la bête qui te bat a des petits dans les terres sauvages");
+        HexCoord? spot = Haunt();
+        Probe(spot is { } near && near.DistanceTo(_settlements[0].Cell) is >= GreatBeasts.NearestHaunt and <= GreatBeasts.FarthestHaunt, "elle ne rôde pas près du village");
+        _here = _settlements[0];
+        Probe(RivalFacts().Count() == 1, "personne n'en parle à la taverne");
+        StandOn(HexCoord.Range(spot!.Value, 8).Where(c => c.DistanceTo(spot.Value) >= 7 && IsLand(c) && !InVillage(c)).OrderBy(c => c.Q).ThenBy(c => c.R).First());
+        RefreshFog(force: true);
+        TickGreats();
+        WorldMonster? beast = _monsters.FirstOrDefault(IsRival);
+        Probe(beast is { IsMaster: true } && beast.Cell.DistanceTo(spot.Value) <= 1, "elle n'est pas là où elle rôde");
+        if (beast is null)
+        {
+            return;
+        }
+
+        (Combatant, CombatSession) Bout(int toHero, int toBeast)
+        {
+            Combatant hero = new(0, "Héros", "hero", Team.Players, 1, 30, 10, HexCoord.Zero, System.Array.Empty<Simulation.Cards.CardDefinition>(), new SeededRandom(1), new AiProfile());
+            Combatant foe = new(1, beast.DisplayName, id, Team.Monsters, 1, 100, 10, new HexCoord(2, 0), System.Array.Empty<Simulation.Cards.CardDefinition>(), new SeededRandom(1), new AiProfile());
+            var arena = new HexMap();
+            foreach (HexCoord cell in HexCoord.Range(HexCoord.Zero, 3))
+            {
+                arena[cell] = new HexCell(HexTerrain.Grass);
+            }
+
+            var session = new CombatSession(arena, new[] { hero, foe }, Rules.ToRules(), new SeededRandom(1));
+            session.Start();
+            session.DealDamage(hero, foe, toBeast);
+            session.DealDamage(foe, hero, toHero);
+            return (foe, session);
+        }
+
+        (Combatant victor, CombatSession lost) = Bout(99, 30);
+        var foes = new Dictionary<Combatant, WorldMonster> { [victor] = beast };
+        Probe(SparesHero(lost, foes), "elle achève le héros");
+        SettleRival(lost, foes, spared: true);
+        Probe(_choiceMenu.IsOpen && GreatState(rival) is { Step: 1, Slain: 0, Best: > 0 } && !_monsters.Any(IsRival), "une défaite contre elle ne laisse rien, ou elle reste là");
+        _choiceMenu.Close();
+        Probe(!RivalFacts().Any(), "on la présente à qui l'a déjà rencontrée");
+
+        (Combatant beaten, CombatSession won) = Bout(0, 999);
+        SettleGreat(won, new Dictionary<Combatant, WorldMonster> { [beaten] = beast });
+        Probe(_choiceMenu.IsOpen && OwnsItem(rival.RarePiece!.Id) && !RivalAbout, "une fois battue, elle ne donne rien ou elle est encore là");
+        _choiceMenu.Close();
+        TickGreats();
+        Probe(!_monsters.Any(IsRival), "elle revient après sa chute");
+        _greats.Remove(id);
+        await Frames(1);
+    }
 }

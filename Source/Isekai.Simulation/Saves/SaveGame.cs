@@ -128,6 +128,9 @@ public sealed record HeroSave
     /// <summary>Compétences apprises dans l'arbre. Absentes des anciennes sauvegardes : tous les points sont à placer.</summary>
     public List<string> Skills { get; init; } = new();
 
+    /// <summary>Pouvoirs choisis tous les cinq niveaux. Absents des anciennes sauvegardes : ils restent à choisir.</summary>
+    public HeroPower Powers { get; init; }
+
     /// <summary>Pièces portées, par emplacement. Absent des anciennes sauvegardes : <c>null</c>, la tenue de débutant.</summary>
     public Dictionary<WornSlot, string>? Worn { get; init; }
 
@@ -415,6 +418,7 @@ public static class SaveCodec
         Decks = progress.Decks.ToDictionary(kv => kv.Key, kv => kv.Value.ToList()),
         DiscoveredCombos = progress.DiscoveredCombos.Order(StringComparer.Ordinal).ToList(),
         Skills = progress.Skills.ToList(),
+        Powers = progress.Powers,
     };
 
     /// <summary>

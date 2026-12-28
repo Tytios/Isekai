@@ -82,7 +82,7 @@ Materials = {
 }
 Days = 0
 NeedsDone = 0
-RewardXp = 260
+RewardXp = 520
 OpenScene = ExtResource("r1")
 DoneScene = ExtResource("r2")
 Prey = ExtResource("r3")
@@ -105,7 +105,7 @@ Materials = {
 }
 Days = 0
 NeedsDone = 0
-RewardXp = 220
+RewardXp = 440
 OpenScene = ExtResource("r5")
 DoneScene = ExtResource("r6")
 DailyStamina = 20
@@ -127,7 +127,7 @@ Materials = {
 }
 Days = 0
 NeedsDone = 0
-RewardXp = 330
+RewardXp = 660
 OpenScene = ExtResource("r7")
 DoneScene = ExtResource("r8")
 Prey = ExtResource("r9")
@@ -156,7 +156,7 @@ Materials = {
 }
 Days = 0
 NeedsDone = 0
-RewardXp = 280
+RewardXp = 560
 OpenScene = ExtResource("r10")
 DoneScene = ExtResource("r11")
 Gifts = {
@@ -183,7 +183,7 @@ Materials = {
 }
 Days = 0
 NeedsDone = 3
-RewardXp = 340
+RewardXp = 680
 OpenScene = ExtResource("r12")
 DoneScene = ExtResource("r13")
 Gifts = {
@@ -205,7 +205,7 @@ Materials = {
 }
 Days = 0
 NeedsDone = 3
-RewardXp = 340
+RewardXp = 680
 OpenScene = ExtResource("r14")
 DoneScene = ExtResource("r15")
 Gifts = {
@@ -227,7 +227,7 @@ Materials = {
 }
 Days = 0
 NeedsDone = 3
-RewardXp = 420
+RewardXp = 840
 OpenScene = ExtResource("r16")
 DoneScene = ExtResource("r17")
 Prey = ExtResource("r18")
@@ -251,7 +251,7 @@ Materials = {
 }
 Days = 0
 NeedsDone = 6
-RewardXp = 460
+RewardXp = 920
 OpenScene = ExtResource("r19")
 DoneScene = ExtResource("r20")
 Prey = ExtResource("r21")
@@ -277,7 +277,7 @@ Materials = {
 }
 Days = 0
 NeedsDone = 8
-RewardXp = 600
+RewardXp = 1200
 OpenScene = ExtResource("r22")
 DoneScene = ExtResource("r23")
 Gifts = {
@@ -458,7 +458,7 @@ Materials = {
 Gifts = {
 "travel_ration": 3
 }
-RewardXp = 140
+RewardXp = 280
 
 [sub_resource type="Resource" id="same_cloud_1"]
 script = ExtResource("r60")
@@ -470,7 +470,7 @@ Materials = {
 Gifts = {
 "strong_potion": 1
 }
-RewardXp = 230
+RewardXp = 460
 Prey = ExtResource("r21")
 Kills = 3
 
@@ -484,7 +484,7 @@ Materials = {
 Gifts = {
 "stalker_hat": 1
 }
-RewardXp = 300
+RewardXp = 600
 
 [sub_resource type="Resource" id="same_cloud"]
 script = ExtResource("r61")
@@ -505,7 +505,7 @@ Materials = {
 Gifts = {
 "smoked_fish": 2
 }
-RewardXp = 130
+RewardXp = 260
 
 [sub_resource type="Resource" id="third_boot_1"]
 script = ExtResource("r60")
@@ -517,7 +517,7 @@ Materials = {
 Gifts = {
 "healing_potion": 2
 }
-RewardXp = 260
+RewardXp = 520
 Prey = ExtResource("r18")
 Kills = 1
 
@@ -531,7 +531,7 @@ Materials = {
 Gifts = {
 "messenger_boots": 1
 }
-RewardXp = 320
+RewardXp = 640
 
 [sub_resource type="Resource" id="third_boot"]
 script = ExtResource("r61")

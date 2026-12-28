@@ -288,11 +288,15 @@ public partial class WorldController
         PackTackle();
         int worms = _inventory.Count("earthworm");
         _angler = line => line.Stage == Simulation.World.FishingStage.Bite || PullsWell(line);
+        // Seule la pêche nous intéresse : pas de loup dans le dos.
+        double engageAt = _engageAllowedAt;
+        _engageAllowedAt = double.MaxValue;
         FishOffer(_heroView.GlobalPosition)?.Open();
         if (IsFishing)
         {
             Probe(_gathering, "on peut marcher la canne à la main");
             await Until(() => !IsFishing, "la partie de pêche ne finit pas", 40);
+            _engageAllowedAt = engageAt;
             Probe(Catalog.Fish.Sum(f => _inventory.Count(f.Item.Id)) == bag + 1, $"le poisson n'est pas dans le sac ({hour:0} h)");
             Probe(_inventory.Count("earthworm") == worms - 1, "le lancer ne prend pas un ver");
             Probe(_upkeep.Wear.GetValueOrDefault("rod_bamboo") > 0, "la canne ne s'use pas");

@@ -219,6 +219,19 @@ Embellir sans ajouter un polygone ni refaire une texture : dans un style à face
 - Mesuré : neuf compétences font passer un combat serré à un combat confortable, jamais un combat perdu à un combat gagné d'avance.
 - Règles : `SkillTree`, `Perks` ; données et icônes : `Tools/generer_competences.py`, puis `Data/skill_tree.tres`.
 
+### 6.2 bis Niveaux lents et pouvoirs (28/12/2026, demandé par l'auteur, réalisé)
+
+- **Niveaux lents** : 450 points pour le niveau 2, soit 20 à 30 bêtes du début ; ensuite toujours plus. Les quêtes rapportent le double d'avant : c'est la voie rapide. Les cartes, elles, montent comme avant : quelque chose progresse à chaque combat.
+- **Départ pauvre** : niveau 1, 23 PV, une épée usée à 80 %, ni chapeau ni gants, 3 pièces. On garde 3 cartes de départ : à 2, avec des niveaux aussi lents, on jouerait vingt combats à l'identique.
+- **Un pouvoir tous les 5 niveaux**, un parmi trois (`HeroPowers`). Une compétence ajoute un chiffre, un pouvoir change la façon de jouer. Première version **jugée bien trop forte par l'auteur** (une carte gratuite par tour) : règle retenue, **jamais de carte ni d'attaque gratuite**, 1 PD d'économie au plus par effet, et une attaque coûte toujours au moins 1.
+- Les compétences qui donnaient trop ont baissé aussi : Curée 1 PD, Ouverture parfaite +1, Enchaînement net +1, Riposte +1, Garde haute 2, Peau dure +3.
+
+### 6.3 Ça se voit (28/12/2026, demandé par l'auteur, réalisé)
+
+- À chaque **rang d'aventurier**, le héros change : une épaulière au rang E, des pans de cuir au D, les deux épaules au C, la cuirasse au B, l'or au A, l'acier noir au S. La tenue suit le corps choisi et ne donne aucun chiffre. Rien dans le dos : les armes s'y rangent.
+- Son **port** se redresse : épaules basses au rang F, dos droit au rang S (`Bearing`).
+- Sa lame laisse un **sillage**, à peine visible au rang E, long et bleu au rang S (`WeaponTrail`).
+
 ## 7. Système de cartes et règles de combat
 
 ### 7.1 Cartes d'action et deck de combat
@@ -263,6 +276,11 @@ Ce sont les attaques, sorts et techniques utilisables en combat.
 - Si la main contient déjà 6 cartes (cartes de statut comprises), on ne pioche rien.
 - À confirmer : une carte n'existe qu'en un exemplaire dans le deck.
 - À équilibrer : espacement des paliers (17 emplacements à gagner pour passer de 3 à 20 cartes), rapprochés au début puis de plus en plus espacés.
+
+### 7.1 ter Combats courts et dangereux (28/12/2026, demandé par l'auteur, réalisé)
+
+- Les ennemis ont un quart de vie en moins, mais frappent 35 % plus fort, et 1 dégât de plus (`Data/combat_rules.tres` : `Ferocity`, `Bite`). Un combat dure 2 à 4 tours.
+- Mesuré au niveau 1, sans parade ni esquive : un gobelin, gagné ; un gobelin et un archer, une fois sur deux ; trois gobelins, presque toujours perdu. Parer et choisir ses combats fait la différence.
 
 ### 7.1 bis Une logique par arme (23/12/2026, demandé par l'auteur)
 
@@ -452,6 +470,10 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
     - Arc : **Doublé** (Tir rapide → Tir). Bouclier : **Contre-choc** (Bouclier levé → Coup de bouclier).
   - Un enchaînement caché ne s'affiche pas dans la file. Quand on le déclenche, il s'annonce « ENCHAÎNEMENT ? » ; réussi une première fois, il est découvert : il est sauvegardé et s'affiche ensuite.
 - **Multijoueur** : chaque QTE se joue sur la machine du joueur concerné, qui n'envoie que le résultat (pas de souci de latence).
+
+### 7.11 bis Le coup appuyé (28/12/2026, demandé par l'auteur, réalisé)
+
+- Sur la **dernière attaque du tour**, un anneau se referme : appuyer au bon moment ajoute 30 % de dégâts, 60 % si c'est parfait. Rater ne coûte rien. Une fois par tour, pour que cela reste un plaisir et non une corvée.
 
 ### 7.12 Lisibilité des cartes et de la progression (décidé le 16/12/2026)
 
@@ -774,6 +796,11 @@ Autour de chaque village à relever vivent deux espèces qu'on ne voit nulle par
 - Elle revient quatorze jours plus tard, sans la pièce rare. Personne n'est en danger en attendant.
 - Mesuré : perdu deux niveaux trop bas, gagné de justesse à son niveau.
 - Règles : `GreatBeasts` ; données dans `Data/Greats/`.
+
+### 9.4 bis Le Rieur, la bête qui te bat (28/12/2026, demandé par l'auteur, réalisé ; nom et textes provisoires)
+
+- Un grand loup de niveau 12 rôde à quelques dalles du village de départ. Il gagne, sourit, laisse le héros à 1 PV avec une cicatrice, et s'en va : pas d'écran de mort.
+- On lit ce qu'on lui a pris, et son record. Il redevient accessible vers le niveau 8 ou 9. Vaincu, il laisse son croc (+4 dégâts au coup appuyé). On apprend qu'il existe par la taverne ou en le croisant.
 
 ### 9.5 Ceux qui reviennent (26/12/2026, validé par l'auteur, réalisé)
 

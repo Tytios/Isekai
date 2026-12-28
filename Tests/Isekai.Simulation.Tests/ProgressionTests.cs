@@ -152,6 +152,18 @@ public class ProgressionTests
         Assert.False(hero.TryEvolve("strike", "piercing", 3));
     }
 
+    /// <summary>Les paliers ont été relevés : une ancienne partie garde son niveau, et n'a pas des centaines de points à rattraper.</summary>
+    [Fact]
+    public void OldSave_KeepsItsLevel_AndStartsItsGauge()
+    {
+        var rules = new ProgressionRules { CharacterLevelThresholds = new[] { 450, 1200, 2300 } };
+        HeroProgress hero = HeroProgress.FromSave(rules, new Saves.HeroSave { Level = 3, Xp = 240 });
+
+        Assert.Equal(3, hero.Level);
+        Assert.Equal(1200, hero.Xp);
+        Assert.Equal(2300, hero.NextLevelXp);
+    }
+
     [Fact]
     public void StartingLevel_SetsMatchingXp()
     {

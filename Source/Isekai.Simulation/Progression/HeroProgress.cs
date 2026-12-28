@@ -48,6 +48,12 @@ public sealed class HeroProgress
         var progress = new HeroProgress(rules, 1, save.Collection, Array.Empty<string>());
         progress.Xp = Math.Max(0, save.Xp);
         progress.Level = Math.Max(Math.Max(1, save.Level), ProgressionRules.LevelFor(progress.Xp, rules.CharacterLevelThresholds));
+        // Les niveaux se méritent plus lentement qu'avant (28/12/2026) : une ancienne partie garde le sien, au début de sa jauge.
+        if (progress.Level > 1)
+        {
+            progress.Xp = Math.Max(progress.Xp, rules.CharacterLevelThresholds[Math.Min(progress.Level - 2, rules.CharacterLevelThresholds.Count - 1)]);
+        }
+
         foreach (Saves.CardSave card in save.Cards.Where(c => progress._collection.Contains(c.Id)))
         {
             CardProgress state = progress.Card(card.Id);
@@ -60,6 +66,7 @@ public sealed class HeroProgress
 
         progress._discoveredCombos.UnionWith(save.DiscoveredCombos);
         progress._skills.AddRange(save.Skills.Distinct());
+        progress.Powers = HeroPowers.CountOf(save.Powers) <= HeroPowers.EarnedAt(progress.Level) ? save.Powers : HeroPower.None;
 
         foreach ((string key, List<string> deck) in save.Decks)
         {
@@ -129,7 +136,30 @@ public sealed class HeroProgress
         }
     }
 
-    public void ForgetSkills() => _skills.Clear();
+    /// <summary>Les pouvoirs choisis (§6.2 bis).</summary>
+    public HeroPower Powers { get; private set; }
+
+    /// <summary>Les pouvoirs entre lesquels choisir maintenant (vide : rien à choisir).</summary>
+    public IReadOnlyList<HeroPower> OfferedPowers => HeroPowers.Offered(Level, Powers);
+
+    /// <summary>Prend l'un des pouvoirs proposés.</summary>
+    public bool TakePower(HeroPower power)
+    {
+        if (!OfferedPowers.Contains(power))
+        {
+            return false;
+        }
+
+        Powers |= power;
+        return true;
+    }
+
+    /// <summary>Tout reprendre : les compétences et les pouvoirs.</summary>
+    public void ForgetSkills()
+    {
+        _skills.Clear();
+        Powers = HeroPower.None;
+    }
 
     /// <summary>Rend les points des compétences qui ne tiennent plus (l'arbre a changé entre deux versions).</summary>
     public void RepairSkills(SkillTree tree)

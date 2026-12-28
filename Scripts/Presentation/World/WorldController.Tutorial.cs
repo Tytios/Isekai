@@ -395,6 +395,7 @@ public partial class WorldController
         foreach (WeaponResource weapon in Hero.Weapons)
         {
             _loadout.Acquire(weapon.Id);
+            _upkeep.Use(weapon.Id, weapon.Durability, (int)(weapon.Durability * Hero.WeaponWear));
             _toasts.Show(weapon.Icon, weapon.Name, GainColor);
         }
 

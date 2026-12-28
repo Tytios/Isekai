@@ -4,6 +4,7 @@ using System.Linq;
 using Isekai.Simulation.Cards;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
+using Isekai.Simulation.Progression;
 
 namespace Isekai.Simulation.Combat;
 
@@ -298,8 +299,18 @@ public sealed partial class CombatSession
 
     /// <summary>Coût réel d'une carte pour ce combattant (statuts compris).</summary>
     public int CardCost(Combatant combatant, CardInstance card)
-        => card.Definition.Kind != CardKind.Attack ? card.Definition.Cost
-            : Math.Max(0, card.Definition.Cost + combatant.AttackCostBonus - (combatant.HasMomentum ? combatant.Perks.Ease : 0));
+    {
+        if (card.Definition.Kind != CardKind.Attack)
+        {
+            return card.Definition.Cost;
+        }
+
+        int cost = Math.Max(0, card.Definition.Cost + combatant.AttackCostBonus - (combatant.HasMomentum ? combatant.Perks.Ease : 0));
+        int less = (combatant.Perks.Has(HeroPower.QuickStart) && !combatant.HasAttacked ? 1 : 0)
+            + (combatant.Perks.Has(HeroPower.ColdBlood) && combatant.Hp * 3 < combatant.MaxHp ? 1 : 0);
+        // Un pouvoir allège une attaque, il ne l'offre jamais.
+        return less == 0 ? cost : Math.Max(Math.Min(1, cost), cost - less);
+    }
 
     /// <summary>Une carte jouée depuis <paramref name="from"/> peut-elle atteindre <paramref name="target"/> ?</summary>
     public bool CanTargetFrom(CardDefinition card, HexCoord from, Combatant target)
@@ -459,9 +470,14 @@ public sealed partial class CombatSession
         => EnemiesOf(walker).Where(e => e.Brace is not null && WalksInto(e, walker.Position, cell)).Sum(e => PreviewDamage(e, walker, e.Brace!.Amount, e.Brace.Card));
 
     /// <summary>Joue une carte de la main sur <paramref name="target"/> (ignoré pour une carte sans cible).</summary>
-    public bool TryPlayCard(Combatant combatant, CardInstance card, Combatant? target) => Act(StepOf(combatant, card, target), () => PlayCard(combatant, card, target));
+    /// <param name="combatant">Celui qui la joue.</param>
+    /// <param name="card">La carte.</param>
+    /// <param name="target">Sa cible (<c>null</c> : soi-même).</param>
+    /// <param name="press">Dernière attaque de son tour : elle ouvre un coup appuyé (§7.11 bis).</param>
+    public bool TryPlayCard(Combatant combatant, CardInstance card, Combatant? target, bool press = false)
+        => Act(StepOf(combatant, card, target) with { Press = press }, () => PlayCard(combatant, card, target, press));
 
-    private bool PlayCard(Combatant combatant, CardInstance card, Combatant? target)
+    private bool PlayCard(Combatant combatant, CardInstance card, Combatant? target, bool press)
     {
         if (!IsTurnOf(combatant) || !combatant.Cards.Holds(card))
         {
@@ -503,6 +519,8 @@ public sealed partial class CombatSession
         combatant.Cards.RemovePlayed(card);
         Events.Publish(new CardPlayedEvent(combatant, definition, target));
 
+        // Avant les effets : la carte peut repousser la cible, ou la tuer.
+        Combatant? behind = target is not null && combatant.Perks.Has(HeroPower.Pierce) ? Behind(combatant, target) : null;
         var use = new CardUse(combatant, definition, target) { FromReserve = combatant.UsesReserve, FromAbove = target is not null && HeightDifference(combatant.Position, target.Position) > 0 };
         _cardUses.Add(use);
         _activeUse = use;
@@ -527,10 +545,22 @@ public sealed partial class CombatSession
             }
         }
 
-        if (definition.Kind == CardKind.Attack && !combatant.HasAttacked && target is not null)
+        if (definition.Kind == CardKind.Attack && target is not null)
         {
-            Crackle(combatant, target);
+            if (!combatant.HasAttacked)
+            {
+                Crackle(combatant, target);
+            }
+
+            combatant.AttacksMade++;
+            FollowThrough(combatant, target, definition, behind);
+            if (IsOver)
+            {
+                return true;
+            }
         }
+
+        combatant.HasPlayed |= definition.ItemId is null;
 
         // L'élan d'un changement d'arme sert à une seule carte, tous ses coups compris.
         combatant.HasMomentum &= definition.Kind != CardKind.Attack;
@@ -538,12 +568,68 @@ public sealed partial class CombatSession
         combatant.HasAttacked |= definition.Kind == CardKind.Attack;
         combatant.GaveItselfAway |= definition.Kind == CardKind.Attack;
         TrackCombo(combatant, definition, target);
+        // Un seul anneau à la fois : si la carte termine un enchaînement, c'est lui qui se joue.
+        if (press && !combatant.HasPressed && combatant.PendingCombo is null && !definition.EndsTurn && target is { IsActive: true } && ComboDefinition.Press(definition, Rules) is { } blow)
+        {
+            combatant.HasPressed = true;
+            combatant.PendingCombo = new PendingCombo(blow, target);
+        }
+
         if (definition.EndsTurn)
         {
             EndTurn(combatant);
         }
 
         return true;
+    }
+
+    /// <summary>Les pouvoirs qui prolongent une attaque (§6.2 bis) : le coup double, et le coup qui traverse.</summary>
+    private void FollowThrough(Combatant source, Combatant target, CardDefinition card, Combatant? behind)
+    {
+        int strength = card.Effects.OfType<DamageEffect>().Sum(e => e.Amount * e.Hits);
+        if (strength <= 0)
+        {
+            return;
+        }
+
+        if (source.Perks.Has(HeroPower.ThirdBlow) && source.AttacksMade == 3 && target.IsActive)
+        {
+            Credited(source, () => DealDamage(source, target, (strength + 1) / 2));
+        }
+
+        if (behind is { IsActive: true } && !IsOver)
+        {
+            Credited(source, () => DealDamage(source, behind, (strength + 2) / 3));
+        }
+    }
+
+    /// <summary>L'ennemi placé juste derrière la cible, dans l'axe du coup.</summary>
+    private Combatant? Behind(Combatant source, Combatant target)
+    {
+        int distance = source.Position.DistanceTo(target.Position);
+        if (distance == 0)
+        {
+            return null;
+        }
+
+        double step = (distance + 1.0) / distance;
+        HexCoord cell = HexCoord.Round(source.Position.Q + ((target.Position.Q - source.Position.Q) * step), source.Position.R + ((target.Position.R - source.Position.R) * step));
+        return EnemiesOf(source).FirstOrDefault(e => e != target && e.IsActive && e.Position == cell);
+    }
+
+    /// <summary>Un coup offert compte pour la dernière carte jouée : ce qu'il abat, c'est elle qui l'a abattu.</summary>
+    private void Credited(Combatant source, Action blow)
+    {
+        CardUse? before = _activeUse;
+        _activeUse = before ?? _cardUses.LastOrDefault(u => u.Source == source);
+        try
+        {
+            blow();
+        }
+        finally
+        {
+            _activeUse = before;
+        }
     }
 
     /// <summary>Peut-il sortir l'arme de son dos maintenant ?</summary>
@@ -662,7 +748,8 @@ public sealed partial class CombatSession
         Events.Publish(new ComboResolvedEvent(combatant, pending.Target, pending.Combo, outcome));
         if (amount > 0)
         {
-            DealDamage(combatant, pending.Target, amount + combatant.Perks.Combo);
+            int more = !pending.Combo.IsPress ? combatant.Perks.Combo : combatant.Perks.Press + (combatant.Perks.Has(HeroPower.HeavyPress) ? (amount + 1) / 2 : 0);
+            Credited(combatant, () => DealDamage(combatant, pending.Target, amount + more));
         }
 
         return true;
@@ -840,6 +927,29 @@ public sealed partial class CombatSession
         if (defense == DefenseOutcome.Perfect && target.IsActive && source.IsActive && Rules.PerfectCounterDamage > 0)
         {
             DealDamage(target, source, Rules.PerfectCounterDamage + target.Perks.Counter);
+        }
+
+        if (defense == DefenseOutcome.Perfect && target.IsActive)
+        {
+            Answer(target);
+        }
+    }
+
+    /// <summary>Les pouvoirs d'une parade parfaite (§6.2 bis).</summary>
+    private void Answer(Combatant hero)
+    {
+        if (hero.Perks.Has(HeroPower.ParryPoints) && !hero.HasParried)
+        {
+            hero.HasParried = true;
+            hero.CarriedDecisionPoints += HeroPowers.ParryPoints;
+        }
+
+        if (hero.Perks.Has(HeroPower.Shockwave))
+        {
+            foreach (Combatant near in EnemiesOf(hero).Where(e => e.IsActive && e.Position.DistanceTo(hero.Position) == 1).OrderBy(e => e.Id).ToList())
+            {
+                Harm(near, TerrainHarm.Shock, HeroPowers.ShockwaveDamage);
+            }
         }
     }
 
@@ -1026,12 +1136,16 @@ public sealed partial class CombatSession
             return false;
         }
 
-        combatant.Block = Round <= 1 ? combatant.Perks.Guard : 0;
+        combatant.Block = Math.Max(Round <= 1 ? combatant.Perks.Guard : 0, combatant.Perks.Has(HeroPower.Bulwark) ? combatant.Block / 3 : 0);
         combatant.Brace = null;
         combatant.StepsLeft = combatant.Pace + combatant.Perks.FreeSteps;
         combatant.MovesThisTurn = 0;
         combatant.TurnSteps = 0;
         combatant.HasAttacked = false;
+        combatant.AttacksMade = 0;
+        combatant.HasPlayed = false;
+        combatant.HasPressed = false;
+        combatant.HasParried = false;
         combatant.GaveItselfAway = false;
         Events.Publish(new TurnStartedEvent(combatant, Round));
 
@@ -1118,6 +1232,11 @@ public sealed partial class CombatSession
             {
                 slayer.TookHeart = true;
                 slayer.DecisionPoints += slayer.Perks.KillPoints;
+            }
+
+            if (_activeUse.Source is { IsActive: true } fed && fed.Team != combatant.Team && fed.Perks.Has(HeroPower.Feast))
+            {
+                Heal(fed, HeroPowers.FeastHeal);
             }
         }
 

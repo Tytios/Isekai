@@ -282,12 +282,15 @@ public partial class WorldController
         Probe(_shades.Count == 0 && _heroView.GlobalPosition.Y > -50f && Grid.Visible, "l'ami est mal revenu en surface");
         StandOn(_dungeonSites[0].Cell);
         await Until(() => _puppets.Values.Any(p => p.View.Visible), "l'ami ne revoit personne en surface", 20);
+        _heroHp = MaxHeroHp;
         await FollowFight("seul, attaqué");
         await Until(() => _combat is null && _puppets.Values.Any(p => p.Entity is { Kind: NetEntityKind.Monster, Busy: false } && p.Cell.DistanceTo(_heroCell) <= 1), "l'ami ne voit pas de gibier", 30);
         Puppet game = _puppets.Values.Where(p => p.Entity is { Kind: NetEntityKind.Monster, Busy: false }).OrderBy(p => p.Cell.DistanceTo(_heroCell)).First();
         _heroView.SnapTo(game.View.GlobalPosition + new Vector3(1f, 0f, 0f));
         Offer? hunt = GuestStrikeOffer(_heroView.GlobalPosition);
         Probe(hunt is not null, "on ne propose pas à l'ami de chasser");
+        // On contrôle la partie à deux, pas sa survie : il repart en pleine forme.
+        _heroHp = MaxHeroHp;
         hunt?.Open();
         await FollowFight("seul, en chasse");
         StandOn(VillageCell);

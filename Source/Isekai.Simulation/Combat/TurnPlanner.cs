@@ -212,7 +212,8 @@ public sealed class TurnPlanner
         _next = System.Math.Max(_next, 0);
         while (_next < _actions.Count && _session.CanAct(_actor))
         {
-            if (Apply(_session, _actor, _actions[_next++]))
+            PlannedAction action = _actions[_next++];
+            if (Apply(_session, _actor, action, press: Strikes(action) && !_actions.Skip(_next).Any(Strikes)))
             {
                 Played++;
                 return true;
@@ -303,11 +304,17 @@ public sealed class TurnPlanner
         return true;
     }
 
+    private static bool Strikes(PlannedAction action) => action is PlannedCard { Target: not null } card && card.Card.Definition.Kind == CardKind.Attack;
+
     /// <summary>Applique une action à un combat (vrai ou copie), en traduisant la cible si besoin.</summary>
-    private bool Apply(CombatSession session, Combatant actor, PlannedAction action) => action switch
+    /// <param name="session">Le vrai combat, ou une copie.</param>
+    /// <param name="actor">Celui qui joue la file, dans ce combat-là.</param>
+    /// <param name="action">L'action.</param>
+    /// <param name="press">C'est sa dernière attaque du tour.</param>
+    private bool Apply(CombatSession session, Combatant actor, PlannedAction action, bool press = false) => action switch
     {
         PlannedMove move => session.TryMove(actor, move.Destination),
-        PlannedCard card => session.TryPlayCard(actor, card.Card, card.Target is null ? null : session.Combatants[IndexOf(_session, card.Target)]),
+        PlannedCard card => session.TryPlayCard(actor, card.Card, card.Target is null ? null : session.Combatants[IndexOf(_session, card.Target)], press),
         PlannedSwap => session.TrySwapWeapon(actor),
         PlannedTopple topple => session.TryTopple(actor, topple.Rock),
         PlannedFlee => session.TryFlee(actor),

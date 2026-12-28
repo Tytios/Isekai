@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Isekai.Simulation.Cards;
 
 namespace Isekai.Simulation.Combat;
 
@@ -37,6 +38,25 @@ public sealed class ComboDefinition
 
     /// <summary>Niveau requis de <see cref="UnlockCardId"/>.</summary>
     public int UnlockLevel { get; init; }
+
+    /// <summary>Le « coup appuyé » (§7.11 bis) : pas une suite de cartes, mais la dernière attaque du tour qu'on accompagne.</summary>
+    public const string PressId = "press";
+
+    public bool IsPress => Id == PressId;
+
+    /// <summary>La carte qu'on appuie : son geste se rejoue.</summary>
+    public CardDefinition? Blow { get; init; }
+
+    /// <summary>Ce que rapporte la dernière attaque du tour, appuyée au bon moment (<c>null</c> : cette carte ne frappe pas).</summary>
+    public static ComboDefinition? Press(CardDefinition card, CombatRules rules)
+    {
+        int strength = card.Kind == CardKind.Attack ? card.Effects.OfType<DamageEffect>().Sum(e => e.Amount * e.Hits) : 0;
+        return strength <= 0 ? null : new ComboDefinition
+        {
+            Id = PressId, Name = card.Name, Blow = card, Sequence = new[] { card.Id },
+            Damage = (int)MathF.Ceiling(strength * rules.PressShare), PerfectDamage = (int)MathF.Ceiling(strength * rules.PerfectPressShare),
+        };
+    }
 
     /// <summary>
     /// Débloqué ? Dès le départ, ou quand la carte requise a le niveau voulu. Une carte requise

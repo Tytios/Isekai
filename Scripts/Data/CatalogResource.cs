@@ -22,6 +22,10 @@ public partial class CatalogResource : Resource
     [Export]
     public Godot.Collections.Array<MonsterResource> Monsters { get; set; } = new();
 
+    /// <summary>La bête qui te bat (§9.4 bis) : elle rôde près du village de départ, bien trop forte. <c>Signs</c> : ce qui reste d'une défaite, de la pire à la moins pire.</summary>
+    [Export]
+    public GreatBeastResource? Rival { get; set; }
+
     /// <summary>Les grandes bêtes rares, une par région.</summary>
     [Export]
     public Godot.Collections.Array<GreatBeastResource> Greats { get; set; } = new();

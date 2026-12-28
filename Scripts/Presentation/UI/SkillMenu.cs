@@ -28,6 +28,10 @@ public partial class SkillMenu : MenuWindow
     private TextureRect _icon = null!;
     private Button _forget = null!;
     private SkillNodeResource? _shown;
+    private Control _columns = null!;
+    private VBoxContainer _choice = null!;
+    private HBoxContainer _trio = null!;
+    private HBoxContainer _owned = null!;
 
     /// <summary>Une compétence vient d'être apprise, ou toutes oubliées.</summary>
     public event Action? Changed;
@@ -38,6 +42,14 @@ public partial class SkillMenu : MenuWindow
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", 18);
         Box.AddChild(columns);
+        _columns = columns;
+        _choice = new VBoxContainer { CustomMinimumSize = new Vector2(1238, SkillSky.Room.Y), Alignment = BoxContainer.AlignmentMode.Center, Visible = false };
+        _choice.AddThemeConstantOverride("separation", 26);
+        Box.AddChild(_choice);
+        _choice.AddChild(Line("UN POUVOIR, UN SEUL", "HeaderLabel", HorizontalAlignment.Center));
+        _trio = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        _trio.AddThemeConstantOverride("separation", 26);
+        _choice.AddChild(_trio);
         _sky = new SkillSky { CustomMinimumSize = SkillSky.Room };
         _sky.Chosen += Learn;
         _sky.Looked += Look;
@@ -66,6 +78,8 @@ public partial class SkillMenu : MenuWindow
         _word.CustomMinimumSize = new Vector2(320, 0);
         side.AddChild(_word);
         side.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill });
+        _owned = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        side.AddChild(_owned);
         _state = Line(string.Empty, "NoticeLabel", HorizontalAlignment.Center);
         _state.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         side.AddChild(_state);
@@ -85,7 +99,71 @@ public partial class SkillMenu : MenuWindow
         Refresh();
         Look(_shown ?? data.Nodes.FirstOrDefault(n => StateOf(n) == SkillState.Open) ?? data.Nodes[0]);
         Show();
-        _sky.Focus(_shown!.Id);
+        if (!ShowChoice())
+        {
+            _sky.Focus(_shown!.Id);
+        }
+    }
+
+    /// <summary>Un pouvoir est à prendre (§6.2 bis) : trois grandes cartes, à la place de l'arbre.</summary>
+    private bool ShowChoice()
+    {
+        IReadOnlyList<HeroPower> offered = _progress.OfferedPowers;
+        _choice.Visible = offered.Count > 0;
+        _columns.Visible = offered.Count == 0;
+        foreach (Node old in _trio.GetChildren())
+        {
+            old.Free();
+        }
+
+        foreach (PowerResource power in offered.Select(p => _data.Powers.First(d => d.Power == p)))
+        {
+            var card = new Button { CustomMinimumSize = new Vector2(330, 380) };
+            card.Pressed += () => Take(power);
+            var box = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
+            box.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect, margin: 22);
+            box.AddThemeConstantOverride("separation", 16);
+            box.AddChild(new TextureRect { Texture = power.Icon, SelfModulate = power.Ink, CustomMinimumSize = new Vector2(120, 120), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = Control.MouseFilterEnum.Ignore });
+            foreach ((string text, string style) in new[] { (power.Name.ToUpperInvariant(), "HeaderLabel"), (power.Text, "NoticeLabel"), ($"« {power.Word} »", "MutedLabel") })
+            {
+                Label line = Line(text, style, HorizontalAlignment.Center);
+                line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+                line.CustomMinimumSize = new Vector2(280, 0);
+                line.MouseFilter = Control.MouseFilterEnum.Ignore;
+                box.AddChild(line);
+            }
+
+            card.AddChild(box);
+            _trio.AddChild(card);
+        }
+
+        if (offered.Count > 0)
+        {
+            _trio.GetChild<Button>(1).GrabFocus();
+        }
+
+        return offered.Count > 0;
+    }
+
+    private void Take(PowerResource power)
+    {
+        if (!_progress.TakePower(power.Power))
+        {
+            return;
+        }
+
+        Log.Info("Skills", $"Pouvoir choisi : {power.Power}.");
+        Game.Instance.Audio.Play(Sfx.LevelUp);
+        Refresh();
+        Changed?.Invoke();
+        // Plus tard : cette carte vient d'être pressée, elle ne peut pas disparaître pendant son propre signal.
+        Callable.From(() =>
+        {
+            if (!ShowChoice())
+            {
+                _sky.Focus(_shown!.Id);
+            }
+        }).CallDeferred();
     }
 
     private SkillState StateOf(SkillNodeResource node) => _tree.StateOf(node.Id, _progress.Level, _progress.Skills);
@@ -95,9 +173,19 @@ public partial class SkillMenu : MenuWindow
         int left = _tree.Left(_progress.Level, _progress.Skills);
         _points.Text = left switch { 0 => "AUCUN POINT", 1 => "1 POINT À PLACER", _ => $"{left} POINTS À PLACER" };
         _points.Tint(left > 0 ? Inks.Gold : Inks.Faded);
-        _forget.Visible = _progress.Skills.Count > 0;
+        _forget.Visible = _progress.Skills.Count > 0 || _progress.Powers != HeroPower.None;
+        foreach (Node old in _owned.GetChildren())
+        {
+            old.QueueFree();
+        }
+
+        foreach (PowerResource power in _data.Powers.Where(p => _progress.Powers.HasFlag(p.Power)))
+        {
+            _owned.AddChild(new TextureRect { Texture = power.Icon, SelfModulate = power.Ink, CustomMinimumSize = new Vector2(44, 44), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TooltipText = $"{power.Name}\n{power.Text}" });
+        }
+
         _forget.Disabled = !_safe();
-        _forget.TooltipText = _forget.Disabled ? "Il faut du calme : au village ou près d'un feu de camp." : "Tous les points te reviennent.";
+        _forget.TooltipText = _forget.Disabled ? "Il faut du calme : au village ou près d'un feu de camp." : "Tous les points te reviennent, et les pouvoirs sont à rechoisir.";
         _sky.Refresh(StateOf, _progress.Level);
     }
 
@@ -151,8 +239,11 @@ public partial class SkillMenu : MenuWindow
         Game.Instance.Audio.Play(Sfx.Glass, -8f, 0.7f);
         Refresh();
         Look(_shown!);
-        _sky.Focus(_shown!.Id);
         Changed?.Invoke();
+        if (!ShowChoice())
+        {
+            _sky.Focus(_shown!.Id);
+        }
     }
 }
 

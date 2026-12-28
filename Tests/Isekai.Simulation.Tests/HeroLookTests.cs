@@ -24,14 +24,14 @@ public class HeroLookTests
     [Fact]
     public void CleanKeepsValidChoices()
     {
-        var look = new HeroLook { Name = "Lina", Body = 2, Face = 3, Height = 1f, Build = -1f, Muscle = 0.4f, Skin = "ebony", Eyes = "brown", Hair = string.Empty, HairColor = "red", Beard = "full", Scar = "cheek" };
+        var look = new HeroLook { Name = "Lina", Body = 2, Face = 3, Height = 1f, Build = -1f, Muscle = 0.4f, Skin = "ebony", Eyes = "brown", Hair = string.Empty, HairColor = "red", Beard = "full", Scar = "cheek", Standing = 6 };
         Assert.Equal(look, Options.Clean(look));
     }
 
     [Fact]
     public void CleanRepairsUnknownOrBrokenValues()
     {
-        HeroLook look = Options.Clean(new HeroLook { Body = 9, Face = -4, Height = float.NaN, Build = 5f, Muscle = -2f, Skin = "gone", Hair = "gone", Beard = null!, Scar = "gone" });
+        HeroLook look = Options.Clean(new HeroLook { Body = 9, Face = -4, Height = float.NaN, Build = 5f, Muscle = -2f, Skin = "gone", Hair = "gone", Beard = null!, Scar = "gone", Standing = 40 });
         Assert.Equal((2, 1, 0.5f, 1f, 0f), (look.Body, look.Face, look.Height, look.Build, look.Muscle));
         Assert.Equal(("rose", "short", string.Empty, string.Empty), (look.Skin, look.Hair, look.Beard, look.Scar));
     }

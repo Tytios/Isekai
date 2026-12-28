@@ -80,7 +80,7 @@ public partial class WorldController
             Mana = _magic.Mana,
             // « --crit » : chaque coup est critique (captures).
             CritChance = OS.GetCmdlineUserArgs().Contains("--crit") ? 100 : Held.Sum(w => w.CritChance) + Skilled(SkillEffect.Critical),
-            Perks = _outfit.PerksWith(_skillTree.PerksOf(_progress.Skills)),
+            Perks = HeroPerks,
             Armor = HeroStats.Armor,
             FromShadow = fromShadow,
             HeldName = HeldName(_loadout),

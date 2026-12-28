@@ -185,6 +185,7 @@ public partial class WorldController : IVillageHost
         }
 
         _guild = NewGuild(null);
+        ShowStanding();
         _purse = new Purse(Village.StartingGold);
         foreach (ItemResource item in _settlements.SelectMany(s => s.Data.ExtraItems.Concat(s.Data.Stock)))
         {
@@ -228,6 +229,7 @@ public partial class WorldController : IVillageHost
 
         _purse = new Purse(save.Hero.Gold ?? Village.StartingGold);
         _guild = NewGuild(save.Guild);
+        ShowStanding();
         _tracking = new QuestTracking(save.Guild.Tracking);
         LoadVillages(save);
         _fates = new QuestFates(save.Guild.Fates);

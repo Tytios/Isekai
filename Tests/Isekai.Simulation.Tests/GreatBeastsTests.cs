@@ -46,4 +46,24 @@ public class GreatBeastsTests
         Assert.True(GreatBeasts.IsAbout(state, 5 + GreatBeasts.RestDays));
         Assert.True(Enumerable.Range(0, 5).Select(n => GreatBeasts.Trail(Village, "old_root", n, _ => true, 3)[^1]).Distinct().Count() > 1);
     }
+
+    /// <summary>La bête qui te bat : toujours près du village, jamais deux fois au même endroit parce qu'on l'a croisée.</summary>
+    [Fact]
+    public void Haunt_StaysAroundTheVillage_AndMoves()
+    {
+        HexCoord village = new(4, -2);
+        var spots = Enumerable.Range(0, 20).Select(day => GreatBeasts.Haunt(village, day, 0, _ => true, 7)!.Value).ToList();
+        Assert.All(spots, s => Assert.InRange(s.DistanceTo(village), GreatBeasts.NearestHaunt, GreatBeasts.FarthestHaunt));
+        Assert.True(spots.Distinct().Count() > 10);
+        Assert.Equal(spots[3], GreatBeasts.Haunt(village, 3, 0, _ => true, 7));
+        Assert.NotEqual(spots[3], GreatBeasts.Haunt(village, 3, 1, _ => true, 7));
+        Assert.Null(GreatBeasts.Haunt(village, 0, 0, _ => false, 7));
+    }
+
+    [Fact]
+    public void Meet_KeepsTheBestBout()
+    {
+        GreatBeastState state = GreatBeasts.Meet(GreatBeasts.Meet(new GreatBeastState(), 30), 12);
+        Assert.Equal((2, 30), (state.Step, state.Best));
+    }
 }

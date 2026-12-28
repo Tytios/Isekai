@@ -234,7 +234,7 @@ public partial class CombatController : Node
         }
 
         // Le mode automatique (tests) saute la préparation, comme un choix sans alternative.
-        if (_autoplay || (heroStartChoices.Count <= 1 && _comingOffers.Count == 0) || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-prep") >= 0)
+        if (_autoplay || OS.GetCmdlineUserArgs().Contains("--demo-plan=play") || (heroStartChoices.Count <= 1 && _comingOffers.Count == 0) || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-prep") >= 0)
         {
             StartBattle();
         }
@@ -984,8 +984,8 @@ public partial class CombatController : Node
             plan.TryAddSwap();
         }
 
-        // Un enchaînement connu d'abord, si la main le permet (pour voir son QTE).
-        foreach (ComboDefinition combo in _hero.Combos)
+        // Un enchaînement connu d'abord, si la main le permet (pour voir son QTE) ; « --hold-press » : jamais, pour voir le coup appuyé.
+        foreach (ComboDefinition combo in _hero.Combos.Where(_ => !OS.GetCmdlineUserArgs().Contains("--hold-press")))
         {
             List<CardInstance?> sequence = combo.Sequence.Select(id => plan.Ghost.Cards.Hand.FirstOrDefault(c => c.Definition.Gesture == id)).ToList();
             if (sequence.All(c => c is not null) && sequence.Distinct().Count() == sequence.Count)
@@ -2178,7 +2178,7 @@ public partial class CombatController : Node
     /// <param name="verdict">Appelé dès l'appui, ou dès que la fenêtre est passée, avec l'écart à l'impact (<c>null</c> : pas d'appui).</param>
     /// <param name="canDodge">La seconde touche, l'esquive, est proposée.</param>
     /// <returns>Quand le coup tombe, pour que les dégâts suivent l'animation.</returns>
-    private async Task RunReactionRing(UnitView striker, string animation, StrikeSound strike, UnitView ringOn, Combatant? skipCardAnimationOf, DefenseTuning timing, string action, ReactionRing.Herald herald, Action<double?> verdict, bool canDodge = false)
+    private async Task RunReactionRing(UnitView striker, string animation, StrikeSound strike, UnitView ringOn, Combatant? skipCardAnimationOf, DefenseTuning timing, string action, ReactionRing.Herald? herald, Action<double?> verdict, bool canDodge = false)
     {
         double impactInAnimation = striker.ActionLength(animation) * 0.5;
         double lead = Math.Max(timing.LeadTime, impactInAnimation);
@@ -2205,7 +2205,7 @@ public partial class CombatController : Node
             while (true)
             {
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-                _defenseElapsed = Math.Min(_defenseElapsed + GetProcessDeltaTime(), RingHold);
+                _defenseElapsed = Math.Min(_defenseElapsed + GetProcessDeltaTime(), herald is null || !OS.GetCmdlineUserArgs().Contains("--hold-press") ? RingHold : double.MaxValue);
                 _defenseFrameTicks = Time.GetTicksUsec();
 
                 if (!attackStarted && _defenseElapsed >= lead - impactInAnimation)
@@ -2307,9 +2307,19 @@ public partial class CombatController : Node
         string animation = ComboData.TryGetValue(combo, out ComboResource? data) ? data.AnimationName : string.Empty;
 
         // Un enchaînement caché pas encore découvert reste un mystère jusqu'au verdict.
-        string announce = ComboKnown(combo) ? combo.Name.ToUpperInvariant() : "ENCHAÎNEMENT ?";
-        heroView.ShowFloatingText(announce, GoldColor);
-        heroView.Flash(new Color(GoldColor, 0.5f), 0.25);
+        // Le coup appuyé (§7.11 bis) revient à chaque tour : pas d'annonce, rien que l'anneau, et un anneau plus vif.
+        bool press = combo.IsPress;
+        if (press && combo.Blow is { } blow && _cardData.TryGetValue(blow, out CardResource? pressed))
+        {
+            animation = pressed.AnimationName;
+        }
+
+        string announce = ComboKnown(combo) || press ? combo.Name.ToUpperInvariant() : "ENCHAÎNEMENT ?";
+        if (!press)
+        {
+            heroView.ShowFloatingText(announce, GoldColor);
+            heroView.Flash(new Color(GoldColor, 0.5f), 0.25);
+        }
 
         if (Game.Instance.Settings.AutoReactions)
         {
@@ -2321,18 +2331,23 @@ public partial class CombatController : Node
         ComboOutcome outcome = ComboOutcome.Missed;
         DefenseTuning timing = Defense.Eased(ReactionEase.Combo(combo.Sequence.Count) * HeldExpertise().Ease)
             with { LeadTime = ReactionEase.Lead(Defense.LeadTime, 3, GD.Randf()) };
-        var herald = new ReactionRing.Herald("ENCHAÎNE !", announce, GoldColor, null);
-        await RunReactionRing(heroView, animation, _strike, _views[pending.Target], null, timing, "ENCHAÎNE", herald, offset =>
+        if (press)
+        {
+            timing = timing with { LeadTime = timing.LeadTime * 0.75, HeraldTime = 0 };
+        }
+
+        ReactionRing.Herald? herald = press ? null : new ReactionRing.Herald("ENCHAÎNE !", announce, GoldColor, null);
+        await RunReactionRing(heroView, animation, _strike, _views[pending.Target], null, timing, press ? "APPUIE" : "ENCHAÎNE", herald, offset =>
         {
             outcome = ComboTiming.Grade(offset, timing);
-            Log.Info(LogCategory, $"Enchaînement {combo.Name} : {outcome} (écart {FormatOffset(offset)}, t={Time.GetTicksMsec()} ms).");
+            Log.Info(LogCategory, $"{(press ? "Coup appuyé" : "Enchaînement")} {combo.Name} : {outcome} (écart {FormatOffset(offset)}, t={Time.GetTicksMsec()} ms).");
             switch (outcome)
             {
                 case ComboOutcome.Perfect:
                     _hud.Reaction.ShowResult("PARFAIT !", GoldColor, sparks: 2);
                     break;
                 case ComboOutcome.Hit:
-                    _hud.Reaction.ShowResult("ENCHAÎNÉ !", GoldColor, sparks: 1);
+                    _hud.Reaction.ShowResult(press ? "APPUYÉ !" : "ENCHAÎNÉ !", GoldColor, sparks: 1);
                     break;
                 default:
                     _hud.Reaction.ShowResult(offset is null ? "RATÉ" : offset < 0 ? "TROP TÔT" : "TROP TARD", InfoColor);
@@ -2340,7 +2355,7 @@ public partial class CombatController : Node
             }
         });
 
-        if (outcome != ComboOutcome.Missed && DiscoverCombo(combo))
+        if (!press && outcome != ComboOutcome.Missed && DiscoverCombo(combo))
         {
             Game.Instance.Audio.PlayUi(UiSound.Notice);
             _hud.Flash("ENCHAÎNEMENT DÉCOUVERT", $"{combo.Name}\n{combo.Description}", 2.4);

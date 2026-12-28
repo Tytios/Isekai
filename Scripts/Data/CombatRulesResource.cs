@@ -18,6 +18,22 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "1,12")]
     public int HandSize { get; set; } = 6;
 
+    /// <summary>Coup appuyé (§7.11 bis) : part des dégâts frappée en plus si on appuie au bon moment.</summary>
+    [Export(PropertyHint.Range, "0,2")]
+    public float PressShare { get; set; } = 0.3f;
+
+    /// <summary>La même, au moment parfait.</summary>
+    [Export(PropertyHint.Range, "0,2")]
+    public float PerfectPressShare { get; set; } = 0.6f;
+
+    /// <summary>Ce que les bêtes frappent en plus, en pour cent de leurs cartes (§7.1 ter).</summary>
+    [Export(PropertyHint.Range, "0,200")]
+    public int Ferocity { get; set; }
+
+    /// <summary>Dégâts fixes ajoutés à chaque coup de bête : ils pèsent surtout au début.</summary>
+    [Export(PropertyHint.Range, "0,5")]
+    public int Bite { get; set; }
+
     /// <summary>Dégâts d'un coup critique (1,5 = moitié en plus).</summary>
     [Export(PropertyHint.Range, "1,4,0.1")]
     public float CritMultiplier { get; set; } = 1.5f;
@@ -222,6 +238,10 @@ public partial class CombatRulesResource : Resource
     public CombatRules ToRules() => new()
     {
         HandSize = HandSize,
+        PressShare = PressShare,
+        PerfectPressShare = PerfectPressShare,
+        Ferocity = Ferocity,
+        Bite = Bite,
         SwapCost = SwapCost,
         MomentumDamage = MomentumDamage,
         CritMultiplier = CritMultiplier,

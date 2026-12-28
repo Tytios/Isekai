@@ -16698,12 +16698,12 @@ msgid "+1 dégât à toutes tes cartes pendant le premier tour."
 msgstr "+1 damage on all your cards during the first turn."
 
 #: skill_tree:Text
-msgid "+2 dégâts au coup offert par un enchaînement réussi."
-msgstr "+2 damage on the free hit from a successful combo."
+msgid "+1 dégât au coup offert par un enchaînement réussi."
+msgstr "+1 damage on the free hit from a successful combo."
 
 #: skill_tree:Text
-msgid "+2 dégâts quand tu contres après une parade parfaite."
-msgstr "+2 damage when you counter after a perfect parry."
+msgid "+1 dégât quand tu contres après une parade parfaite."
+msgstr "+1 damage when you counter after a perfect parry."
 
 #: skill_tree:Text
 msgid "+2 dégâts à toutes tes cartes quand il te reste moins de 30 % de tes PV."
@@ -16714,12 +16714,12 @@ msgid "+3 % de chance de coup critique."
 msgstr "+3% critical hit chance."
 
 #: skill_tree:Text
-msgid "+3 dégâts de plus à toutes tes cartes pendant le premier tour."
-msgstr "Another +3 damage on all your cards during the first turn."
+msgid "Encore +1 dégât à toutes tes cartes pendant le premier tour."
+msgstr "Another +1 damage on all your cards during the first turn."
 
 #: skill_tree:Text
-msgid "+5 PV maximum."
-msgstr "+5 maximum HP."
+msgid "+3 PV maximum."
+msgstr "+3 maximum HP."
 
 #: skill_tree:Text
 msgid "20 % de chance en plus de trouver chaque butin."
@@ -16754,8 +16754,8 @@ msgid "Ton sac porte 8 kg de plus."
 msgstr "Your bag carries 8 kg more."
 
 #: skill_tree:Text
-msgid "Tu commences chaque combat avec 3 de parade."
-msgstr "You start each fight with 3 guard."
+msgid "Tu commences chaque combat avec 2 de parade."
+msgstr "You start each fight with 2 guard."
 
 #: skill_tree:Text
 msgid "Tu gardes 1 PD de plus d'un tour à l'autre."
@@ -16766,8 +16766,8 @@ msgid "Tu ramasses une chose de plus par terre au début de chaque combat."
 msgstr "You pick up one more thing off the ground at the start of each fight."
 
 #: skill_tree:Text
-msgid "Un ennemi tombe sous tes coups : 2 PD te reviennent, une fois par tour."
-msgstr "When an enemy falls to your blows, you regain 2 DP, once per turn."
+msgid "Un ennemi tombe sous tes coups : 1 PD te revient, une fois par tour."
+msgstr "When an enemy falls to your blows, you regain 1 DP, once per turn."
 
 #: skill_tree:Text
 msgid "Une fois par combat, un coup qui devait te tuer te laisse 1 PV."
@@ -21656,3 +21656,183 @@ msgstr "YOUR RANK"
 #: ajout
 msgid "ÉPREUVE OUVERTE AU COMPTOIR"
 msgstr "TRIAL OPEN AT THE COUNTER"
+
+#: ajout
+msgid "APPUIE"
+msgstr "PRESS"
+
+#: ajout
+msgid "APPUYÉ !"
+msgstr "PRESSED!"
+
+#: ajout
+msgid "Abattre un ennemi te rend 2 PV."
+msgstr "Felling an enemy gives you back 2 HP."
+
+#: ajout
+msgid "C'est quand ça va mal que tu vois clair."
+msgstr "You see clearest when things go badly."
+
+#: ajout
+msgid "Ce n'est pas la main. C'est l'épaule."
+msgstr "It's not the hand. It's the shoulder."
+
+#: ajout
+msgid "Croc du Rieur"
+msgstr "The Grinner's Fang"
+
+#: ajout
+msgid "Deux pour le prix d'un. Rangez-vous bien."
+msgstr "Two for the price of one. Line up nicely."
+
+#: ajout
+msgid "Fil droit"
+msgstr "Straight Edge"
+
+#: ajout
+msgid "Il manquait à son sourire. Le tien va mieux."
+msgstr "It was missing from his smile. Yours looks better."
+
+#: ajout
+msgid "Il ne s'en servait plus."
+msgstr "They weren't using it any more."
+
+#: ajout
+msgid "Il ne sourit plus du tout."
+msgstr "He isn't smiling at all now."
+
+#: ajout
+msgid "Il ne sourit plus. Toi, si."
+msgstr "He's not smiling any more. You are."
+
+#: ajout
+msgid "Il ouvre la gueule"
+msgstr "He opens his jaws"
+
+#: ajout
+msgid "Il sourit toujours. Mais il boite."
+msgstr "He's still smiling. But he's limping."
+
+#: ajout
+msgid "Il sourit. On n’a jamais su de quoi. On se doute."
+msgstr "He smiles. No one ever learned why. We can guess."
+
+#: ajout
+msgid "Il s’en va sans se presser. Il s’est retourné, quand même. Une fois."
+msgstr "He leaves without hurrying. He did look back, though. Once."
+
+#: ajout
+msgid "Il te renifle, il sourit, et il s’en va. Tu n’étais même pas un repas."
+msgstr "He sniffs you, smiles, and walks off. You weren't even a meal."
+
+#: ajout
+msgid "Le Rieur"
+msgstr "The Grinner"
+
+#: ajout
+msgid "Le plus dur, c'est de commencer. Plus pour toi."
+msgstr "Starting is the hard part. Not for you, not any more."
+
+#: ajout
+msgid "Main lourde"
+msgstr "Heavy Hand"
+
+#: ajout
+msgid "Merci pour l'élan."
+msgstr "Thanks for the momentum."
+
+#: ajout
+msgid "Premier geste"
+msgstr "First Move"
+
+#: ajout
+msgid "Reculez. Encore."
+msgstr "Step back. Further."
+
+#: ajout
+msgid "Sang-froid"
+msgstr "Cold Blood"
+
+#: ajout
+msgid "Sous le tiers de tes PV, tes attaques coûtent 1 PD de moins."
+msgstr "Below a third of your HP, your attacks cost 1 DP less."
+
+#: ajout
+msgid "Ta première attaque de chaque tour coûte 1 PD de moins."
+msgstr "Your first attack each turn costs 1 DP less."
+
+#: ajout
+msgid "Ta troisième attaque du tour frappe encore, à moitié."
+msgstr "Your third attack each turn strikes again, at half strength."
+
+#: ajout
+msgid "Tes attaques touchent aussi, au tiers, l'ennemi derrière la cible."
+msgstr "Your attacks also hit the enemy behind the target, for a third."
+
+#: ajout
+msgid "Ton coup appuyé fait {0} dégâts de plus"
+msgstr "Your pressed blow deals {0} more damage"
+
+#: ajout
+msgid "Ton coup appuyé rapporte moitié plus."
+msgstr "Your pressed blow gains half as much again."
+
+#: ajout
+msgid "Ton premier pas de chaque tour ne coûte rien."
+msgstr "Your first step each turn is free."
+
+#: ajout
+msgid "Tous les points te reviennent, et les pouvoirs sont à rechoisir."
+msgstr "All points come back to you, and you choose your powers again."
+
+#: ajout
+msgid "Troisième coup"
+msgstr "Third Blow"
+
+#: ajout
+msgid "Tu lui as pris {0} % de sa vie."
+msgstr "You took {0}% of his life."
+
+#: ajout
+msgid "Tu lui as pris {0} % de sa vie. Ton record : {1} %."
+msgstr "You took {0}% of his life. Your best: {1}%."
+
+#: ajout
+msgid "UN POUVOIR, UN SEUL"
+msgstr "ONE POWER, ONLY ONE"
+
+#: ajout
+msgid "Un pouvoir t'attend ({0}) !"
+msgstr "A power awaits you ({0})!"
+
+#: ajout
+msgid "Un tiers de ta parade reste au tour suivant."
+msgstr "A third of your guard stays for the next turn."
+
+#: ajout
+msgid "Un, deux, trois. Quatre."
+msgstr "One, two, three. Four."
+
+#: ajout
+msgid "Une brique après l'autre."
+msgstr "One brick at a time."
+
+#: ajout
+msgid "Une parade parfaite blesse de 2 tous les ennemis au contact."
+msgstr "A perfect parry deals 2 to every enemy next to you."
+
+#: ajout
+msgid "Une parade parfaite te rend 2 PD au tour suivant."
+msgstr "A perfect parry gives you 2 DP next turn."
+
+#: ajout
+msgid "« Le grand noir est revenu rôder. Il sourit. Quand il sourit, nous, on rentre. »"
+msgstr "\"The big black one is prowling again. He's smiling. When he smiles, we go indoors.\""
+
+#: ajout
+msgid "Contretemps"
+msgstr "Off the Beat"
+
+#: ajout
+msgid "Onde"
+msgstr "Shockwave"

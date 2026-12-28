@@ -39,7 +39,8 @@ public sealed record MoveStep(int Actor, int Q, int R) : CombatStep(Actor);
 /// <param name="Belt">Elle vient de la ceinture, pas de la main.</param>
 /// <param name="Index">Son rang.</param>
 /// <param name="Target">Identifiant de la cible (<c>null</c> : soi-même).</param>
-public sealed record CardStep(int Actor, bool Belt, int Index, int? Target) : CombatStep(Actor);
+/// <param name="Press">Dernière attaque du tour : elle peut être appuyée (§7.11 bis).</param>
+public sealed record CardStep(int Actor, bool Belt, int Index, int? Target, bool Press = false) : CombatStep(Actor);
 
 public sealed record FleeStep(int Actor) : CombatStep(Actor);
 

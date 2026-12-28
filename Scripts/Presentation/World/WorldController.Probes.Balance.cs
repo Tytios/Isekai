@@ -222,9 +222,9 @@ public partial class WorldController
     /// <summary>« --balance=greats » : les grandes bêtes rares, avec leur grand coup, leur colère et leur renfort ; et les bêtes de région, seules et à plusieurs.</summary>
     private void MeasureGreats()
     {
-        foreach (GreatBeastResource great in Catalog.Greats)
+        foreach (GreatBeastResource great in Catalog.Greats.Append(Catalog.Rival!))
         {
-            GD.Print($"[Mesure] {great.Beast!.Level,2} {great.Beast.Id,-18}" + string.Join("", new[] { -2, 0, 2, 4 }.Select(ahead =>
+            GD.Print($"[Mesure] {great.Beast!.Level,2} {great.Beast.Id,-18}" + string.Join("", new[] { -11, -6, -2, 0, 2, 4 }.Select(ahead =>
             {
                 int level = System.Math.Max(2, great.Beast.Level + ahead);
                 Tally tally = Fight(level, new() { (great.Beast, 0, 1f) }, 0, kit: Kit.At(level), master: great.PlanFor(1), kin: great.KinCount > 0 ? (great.Kin!, great.KinCount) : null);
@@ -373,6 +373,10 @@ public partial class WorldController
         private string Share(int count) => $"{100 * count / System.Math.Max(1, _turns),3}%";
     }
 
+    /// <summary>« --ferocity=60 --vigor=80 » : essaie un réglage sans toucher aux données.</summary>
+    private static int Dial(string name, int usual)
+        => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}=", System.StringComparison.Ordinal)) is { } asked ? asked[(name.Length + 3)..].ToInt() : usual;
+
     private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false, Habits? watch = null, int friends = 0, Kit? kit = null, WeaponResource? weapon = null, MasterPlan? master = null, Perks? perks = null, ArenaPlace? ground = null, (MonsterResource Data, int Count)? kin = null, List<CardDefinition>? deck = null, Dictionary<string, int>? plays = null)
     {
         int won = 0;
@@ -381,7 +385,7 @@ public partial class WorldController
         int cardLevel = System.Math.Min(_progress.Rules.CardLevelThresholds.Count + 1, kit?.CardLevel ?? (geared ? 1 + (level / 3) : 1));
         List<CardDefinition> cards = deck ?? (weapon ?? Hero.Weapons[0]).Cards.Take(_progress.Rules.DeckSlots(level)).Select(c => c.ToDefinition(cardLevel)).ToList();
         int gear = geared && level >= 5 ? 1 : 0;
-        int maxHp = MaxHeroHp + (kit?.MaxHp ?? gear * 10) + _progress.Rules.BonusHp(level) - _progress.BonusHp;
+        int maxHp = Dial("frail", 0) + MaxHeroHp + (kit?.MaxHp ?? gear * 10) + _progress.Rules.BonusHp(level) - _progress.BonusHp;
         for (int seed = 0; seed < BalanceFights; seed++)
         {
             var random = new SeededRandom((seed * 7919) + 13);
@@ -395,11 +399,11 @@ public partial class WorldController
                 Pace = Hero.Pace, Mastery = _progress.Rules.Mastery(level), Power = HeroStats.Power + (kit?.Power ?? gear), WeaponPower = weapon?.Power ?? (kit is not null ? (level >= 5 ? 1 : 0) : geared ? gear : Held.Sum(w => w.Power)),
                 Armor = HeroStats.Armor + (kit?.Armor ?? gear), CritChance = (weapon?.CritChance ?? Held.Sum(w => w.CritChance)) + Skilled(SkillEffect.Critical), Mana = deck is null ? 0 : 40,
                 // « --level=13 --skills=… » : mesure ce que l'arbre de compétences change.
-                Perks = perks ?? _outfit.PerksWith(_skillTree.PerksOf(_progress.Skills)), KeptDecisionPoints = KeptDecisionPoints,
+                Perks = perks ?? HeroPerks, KeptDecisionPoints = KeptDecisionPoints,
             };
-            var foes = pack.Select((p, i) => new Combatant(i + 1, p.Data.Name, p.Data.Id, Team.Monsters, p.Data.Level + p.Bonus, (int)(Veterans.ScaledHp(p.Data.MaxHp, p.Bonus) * p.Toughness), p.Data.DecisionPoints, starts[i], p.Data.Deck.Select(c => c.ToDefinition()).ToList(), random, watch is null ? p.Data.ToAiProfile() with { FleeHealthRatio = 0f } : p.Data.ToAiProfile())
+            var foes = pack.Select((p, i) => new Combatant(i + 1, p.Data.Name, p.Data.Id, Team.Monsters, p.Data.Level + p.Bonus, (int)(Veterans.ScaledHp(p.Data.MaxHp, p.Bonus) * p.Toughness * Dial("vigor", 100) / 100f), p.Data.DecisionPoints, starts[i], p.Data.Deck.Select(c => c.ToDefinition()).ToList(), random, watch is null ? p.Data.ToAiProfile() with { FleeHealthRatio = 0f } : p.Data.ToAiProfile())
             {
-                Pace = p.Data.Pace, Power = power, Armor = p.Data.Armor, IsHeavy = p.Data.IsHeavy, IsFireproof = p.Data.IsFireproof, WalksWebs = p.Data.WalksWebs, CritChance = p.Data.CritChance,
+                Pace = p.Data.Pace, Mastery = Dial("ferocity", Rules.Ferocity), Power = power + Dial("bite", Rules.Bite), Armor = p.Data.Armor, IsHeavy = p.Data.IsHeavy, IsFireproof = p.Data.IsFireproof, WalksWebs = p.Data.WalksWebs, CritChance = p.Data.CritChance,
             }).ToList();
             HexMap arena = CombatArenaGenerator.Generate(new HexCell(HexTerrain.Grass, place == ArenaPlace.Forest ? HexFeature.Trees : HexFeature.None), new List<HexCell?>(), radius, radius, seed, spots.All.ToList(), place).Extract(HexCoord.Zero, radius);
             var session = new CombatSession(arena, foes.Prepend(hero).Concat(spots.Allies.Select((cell, i) => new Combatant(100 + i, "Compagnon", "friend", Team.Players, level, maxHp * 3 / 4, Hero.DecisionPoints, cell, cards, random, new AiProfile()) { Armor = gear })), Rules.ToRules(), random) { Rule = ArenaPlaces.RuleOf(place), Wind = (HexDirection)(seed % 6), Master = master, GrassBurns = master is null || kin is not null, Waves = kin is { } called ? new[] { (IReadOnlyList<Combatant>)Enumerable.Range(0, called.Count).Select(i => new Combatant(50 + i, called.Data.Name, called.Data.Id, Team.Monsters, called.Data.Level, called.Data.MaxHp, called.Data.DecisionPoints, HexCoord.Zero, called.Data.Deck.Select(c => c.ToDefinition()).ToList(), random, called.Data.ToAiProfile()) { Pace = called.Data.Pace }).ToList() } : System.Array.Empty<IReadOnlyList<Combatant>>() };

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="GreatBeastResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GreatBeastResource.cs" id="r0"]
+[ext_resource type="Resource" path="res://Data/Monsters/grinner.tres" id="r1"]
+[ext_resource type="Resource" path="res://Data/Items/grin_fang.tres" id="r2"]
+
+[resource]
+script = ExtResource("r0")
+Beast = ExtResource("r1")
+Signs = PackedStringArray("Il te renifle, il sourit, et il s’en va. Tu n’étais même pas un repas.", "Il s’en va sans se presser. Il s’est retourné, quand même. Une fois.", "Il sourit toujours. Mais il boite.")
+Hearsay = "« Le grand noir est revenu rôder. Il sourit. Quand il sourit, nous, on rentre. »"
+Story = "Il ne sourit plus. Toi, si."
+BlowName = "Il ouvre la gueule"
+BlowDamage = 20
+BlowShape = 0
+BlowReach = 1
+AngryShape = 2
+AngryReach = 2
+Rage = 2
+AngryCry = "Il ne sourit plus du tout."
+RarePiece = ExtResource("r2")

@@ -79,11 +79,7 @@ public partial class HeroPreview : SubViewportContainer
     /// <summary>Change l'apparence sans recréer le modèle, tant que c'est la même silhouette.</summary>
     public void Restyle(UnitVisualResource visual)
     {
-        if (_view.GetChild(0) is Node3D model)
-        {
-            model.Scale = Vector3.One * visual.Scale;
-            ModelDresser.Apply(model, visual);
-        }
+        _view.Restyle(visual);
     }
 
     /// <summary>Habille le modèle comme le héros.</summary>

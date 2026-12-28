@@ -101,6 +101,7 @@ public partial class UnitView : Node3D
             if (visual.Parts.Length > 0)
             {
                 ModelDresser.Apply(model, visual);
+                Carry(visual);
             }
             else
             {
@@ -129,6 +130,49 @@ public partial class UnitView : Node3D
         };
         AddChild(_label);
         PlayIdle();
+    }
+
+    private Bearing? _bearing;
+    private WeaponTrail? _trail;
+
+    /// <summary>Sillage de l'arme, s'il en laisse un.</summary>
+    public WeaponTrail? Trail => _trail;
+
+    /// <summary>Change la tenue et le port sans recréer le modèle : le geste en cours ne s'interrompt pas.</summary>
+    public void Restyle(UnitVisualResource visual)
+    {
+        if (_model is not null)
+        {
+            _visual = visual;
+            _model.Scale = Vector3.One * visual.Scale;
+            ModelDresser.Apply(_model, visual);
+            Carry(visual);
+        }
+    }
+
+    /// <summary>Le port et le sillage : ce que le rang change en plus de la tenue.</summary>
+    private void Carry(UnitVisualResource visual)
+    {
+        if (_bearing is null && _model?.FindChildren("*", nameof(Skeleton3D), true, false) is { Count: > 0 } skeletons)
+        {
+            skeletons[0].AddChild(_bearing = new Bearing { Name = "Bearing" });
+        }
+
+        if (_bearing is not null)
+        {
+            _bearing.Poise = visual.Poise;
+        }
+
+        if (_trail is null && visual.Trail > 0f)
+        {
+            AddChild(_trail = new WeaponTrail { Name = "WeaponTrail" });
+        }
+
+        if (_trail is not null)
+        {
+            _trail.Strength = visual.Trail;
+            _trail.Tint = visual.TrailColor;
+        }
     }
 
     /// <summary>Texte de l'étiquette au-dessus de l'unité (vide = masquée).</summary>
@@ -583,6 +627,12 @@ public partial class UnitView : Node3D
         _player.SpeedScale = 1f;
         _player.Play(animation, customBlend: Armed ? 0.14 : 0.24);
         ReturnToIdleAfter(animation, clip.Length);
+        if (_trail is not null && _armed && animation.StartsWith("Melee_", System.StringComparison.Ordinal)
+            && _held.FirstOrDefault(h => h.BoneName == "handslot.r") is { } hand && hand.GetChildCount() > 0)
+        {
+            _trail.Follow(hand.GetChild<Node3D>(0), (float)clip.Length);
+        }
+
         await Wait(clip.Length * waitFraction);
     }
 

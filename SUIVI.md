@@ -6,7 +6,7 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| ⏸️ | **Deuxième partie à jouer** : redis-moi si les combats, les parades, la fatigue et l'expérience sont à ton goût (raccourci « Ponderis » du bureau) | 28/12 |
+| ⏸️ | **Deuxième partie à jouer** : dis-moi si le début est trop dur, si le coup appuyé plaît, et si les niveaux montent à la bonne vitesse ; nom « Le Rieur » à valider (raccourci « Ponderis » du bureau) | 28/12 |
 | ⏸️ | **Une maison à toi, un compagnon** : gardés pour plus tard, à ta demande | 26/12 |
 
 ## Ce qui t'attend
@@ -29,6 +29,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Moins mou, plus dur** : combats courts, coup appuyé, niveaux lents, départ pauvre, un pouvoir tous les 5 niveaux (affaiblis à ta demande), le Rieur, et le héros qui change d’allure à chaque rang | 28/12 |
 | ✅ | **Moins à lire** : demandes, quêtes, menus et dialogues raccourcis d’un tiers, blagues gardées ; ce qu’il faut réunir se voit en images ; ton rang rappelé sur le tableau des quêtes | 28/12 |
 | ✅ | **Allures mélangées en continu** : marche, pas vif, course et sprint se dosent selon la vitesse, pour le héros, les habitants et les bêtes ; petits pas au départ et à l’arrêt | 28/12 |
 | ✅ | **Retours de ta première partie** : marche directe, 3 pas par tour, carte plus grande, parades annoncées et plus dures, expertise d’arme, expérience et fatigue plus lentes, marche redressée, sortie des donjons, quêtes suivies, dépôt au village, barre de chargement | 28/12 |

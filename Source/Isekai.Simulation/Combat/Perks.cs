@@ -1,3 +1,5 @@
+using Isekai.Simulation.Progression;
+
 namespace Isekai.Simulation.Combat;
 
 /// <summary>
@@ -6,6 +8,11 @@ namespace Isekai.Simulation.Combat;
 /// </summary>
 public sealed record Perks
 {
+    /// <summary>Les pouvoirs choisis (§6.2 bis).</summary>
+    public HeroPower Powers { get; init; }
+
+    public bool Has(HeroPower power) => (Powers & power) != 0;
+
     public static readonly Perks None = new();
 
     /// <summary>PD en moins pour sortir l'arme de son dos.</summary>
@@ -87,6 +94,9 @@ public sealed record Perks
 
     /// <summary>Aucun coup ne lui retire plus que cette part de sa vie, en pour cent (0 : pas de limite).</summary>
     public int Shell { get; init; }
+
+    /// <summary>Dégâts ajoutés au coup appuyé (§7.11 bis).</summary>
+    public int Press { get; init; }
 
     /// <summary>Dégâts que sa première attaque de chaque tour envoie aux ennemis voisins de sa cible.</summary>
     public int Spark { get; init; }

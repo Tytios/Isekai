@@ -44,6 +44,11 @@ public sealed record HeroLook
     public string Beard { get; init; } = string.Empty;
 
     public string Scar { get; init; } = string.Empty;
+
+    /// <summary>Allure gagnée avec le rang d'aventurier, de 0 (F) à <see cref="MaxStanding"/> (S) : elle suit le rang, on ne la choisit pas.</summary>
+    public int Standing { get; init; }
+
+    public const int MaxStanding = 6;
 }
 
 /// <summary>Ce que l'écran de création propose. La première valeur de chaque liste est celle par défaut.</summary>
@@ -81,6 +86,7 @@ public sealed record HeroLookOptions(
         HairColor = Known(HairColors, look.HairColor),
         Beard = Known(Beards, look.Beard),
         Scar = Known(Scars, look.Scar),
+        Standing = Math.Clamp(look.Standing, 0, HeroLook.MaxStanding),
     };
 
     /// <summary>Une apparence tirée au sort. Le nom déjà choisi est gardé ; barbes (type 1 seulement) et cicatrices restent rares.</summary>
