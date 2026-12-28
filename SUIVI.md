@@ -29,7 +29,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
-| ✅ | **Cinématique d’intro** : plus de brume, réveil à cinq ans après la nuit de fièvre, dix nouveaux dessins d’après nos modèles 3D | 28/12 |
+| ✅ | **Cinématique d’intro** : plus de brume, réveil à cinq ans après la nuit de fièvre, dessins à l’encre du tout premier style | 28/12 |
 | ✅ | **Gueules des bêtes** : 53 portraits et 63 cartes d’attaque redessinés par trismega d’après les modèles 3D | 27/12 |
 | ✅ | **Ciel et matières** : nuages à facettes, lune et étoiles, regard qui se lève vers le ciel ; métal, cuir et verre prennent mieux la lumière | 27/12 |
 | ✅ | **Miniatures 3D** : 31 armes, 43 cartes d’armes photographiées sur les modèles du jeu ; une épée de bois, une usée et une d’acier enfin différentes en main | 27/12 |

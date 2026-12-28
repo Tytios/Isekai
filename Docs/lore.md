@@ -136,12 +136,16 @@ bases, pas le métier. Et la guilde **n'inscrit personne sans la formation**, m�
 
 ## 7. L'introduction
 
-**Nouveaux dessins le 28/12/2026**, à la demande de l'auteur : les gravures étaient retirées depuis le 25/12 [A]. Nos vrais modèles
-(Garin, Ysane, la maison, le hameau, le château) sont mis en scène en 3D, photographiés, puis redessinés en couleurs par trismega :
-les parents ont donc le même visage dans l'introduction et dans le jeu. L'enfant porte partout la même capuche bleu-gris.
+**Le style retenu est celui du tout premier essai (24/12/2026), choisi par l'auteur le 28/12 [A]** : encre noire au pinceau et lavis
+de gris sur papier, grands aplats noirs, une seule lumière colorée par case. La rue sous la pluie et le miroir sont les dessins
+d'origine ; les huit autres en sont tirés, corrigés pour l'histoire actuelle (plus de brume, la fièvre à cinq ans, un père aux
+cheveux gris partout). Deux essais écartés : la gravure à hachures (25/12) et la BD en couleurs d'après nos modèles 3D (28/12).
 
 ### Le style des dessins
 
+- **La couleur raconte** : aucune dans la première vie, le bleu pour l'entité, l'ambre pour la famille. À la dernière case, le bleu
+  revient dans la chambre.
+- Ambiance d'*Enshrouded* (encre, une couleur vive) : le principe seulement, jamais ses images ni ses personnages.
 - **Ni gravure sur bois, ni hachures.** **[A]**
 - Notre propre dessin : on ne reprend l'ouverture d'aucun jeu existant. **[A]**
 - **Pas de « patte IA »** : chaque image est contrôlée plusieurs fois (regards, mains, armes tenues comme il faut). **[A]**
@@ -149,8 +153,8 @@ les parents ont donc le même visage dans l'introduction et dans le jeu. L'enfan
 
 ### Trois règles
 
-1. **On ne voit jamais le visage du héros** : de dos, de loin, en ombre, ou par ses yeux. Le joueur ne l'a pas encore
-   créé.
+1. **On ne voit jamais le visage du héros, ni ses cheveux, et rien ne trahit son sexe** : capuche relevée ou parapluie, manteau
+   ample, de dos. Le joueur ne l'a pas encore créé. **[A]**
 2. **Aucun mot ne dit son genre.** « Ma vie s'est arrêtée », pas « je suis mort » ou « morte ».
 3. **Une ou deux phrases courtes par case.** On peut tout passer en gardant une touche appuyée.
 
