@@ -14,7 +14,7 @@ public class MonsterBrainTests
     public void Monster_ApproachesAndBites_InOneTurn()
     {
         Combatant hero = TestCards.Hero(HexCoord.Zero);
-        Combatant wolf = TestCards.Monster(new HexCoord(5, 0));
+        Combatant wolf = TestCards.Monster(new HexCoord(4, 0));
         CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, wolf);
         combat.EndTurn(hero);
 
@@ -204,23 +204,6 @@ public class MonsterBrainTests
         MonsterBrain.PlayTurn(combat, wolf);
 
         Assert.Equal(27, hero.Hp);
-        Assert.True(wolf.IsFleeing);
-    }
-
-    [Fact]
-    public void FleeingMonster_KeepsEnoughToGetAway()
-    {
-        Combatant hero = TestCards.Hero(HexCoord.Zero);
-        // Mordre ne laisserait pas de quoi rejoindre le bord : il part sans demander son reste.
-        var slow = new CardDefinition { Id = "slow_bite", Name = "Morsure lente", Cost = 10, Effects = new ICardEffect[] { new DamageEffect(3) } };
-        Combatant wolf = TestCards.Monster(new HexCoord(1, 0), hp: 10, ai: new AiProfile { FleeHealthRatio = 0.5f }, deck: slow);
-        CombatSession combat = TestCards.Start(TestCards.OpenField(3), hero, wolf);
-        combat.DealDamage(hero, wolf, 6);
-        combat.EndTurn(hero);
-
-        MonsterBrain.PlayTurn(combat, wolf);
-
-        Assert.Equal(30, hero.Hp);
         Assert.True(wolf.IsFleeing);
     }
 

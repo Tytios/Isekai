@@ -33,6 +33,8 @@ public sealed record FighterSheet(int Id, string Name, string Type, Team Team, i
 {
     public int KeptDecisionPoints { get; init; }
 
+    public int Pace { get; init; } = 3;
+
     public string HeldName { get; init; } = string.Empty;
 
     public ReserveSheet? Reserve { get; init; }
@@ -67,6 +69,7 @@ public sealed record FighterSheet(int Id, string Name, string Type, Team Team, i
         c.Cards.DrawPile.Select(card => CardSheet.Of(card.Definition)).ToList(), c.Cards.Belt.Select(card => CardSheet.Of(card.Definition)).ToList(), c.Combos.Select(combo => combo.Id).ToList(), c.Ai)
     {
         KeptDecisionPoints = c.KeptDecisionPoints,
+        Pace = c.Pace,
         HeldName = c.HeldName,
         Reserve = c.Reserve is { } reserve ? ReserveSheet.Of(reserve) : null,
         Perks = c.Perks,
@@ -100,6 +103,7 @@ public sealed record FighterSheet(int Id, string Name, string Type, Team Team, i
         var built = new Combatant(Id, Name, Type, Team, Level, MaxHp, DecisionPoints, new HexCoord(Q, R), deck!, shuffle ?? AsDealt.Instance, Ai, Hp)
         {
             KeptDecisionPoints = KeptDecisionPoints,
+            Pace = Pace,
             Power = Power,
             Mastery = Mastery,
             WeaponPower = WeaponPower,

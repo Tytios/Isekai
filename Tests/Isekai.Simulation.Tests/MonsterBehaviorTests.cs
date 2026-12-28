@@ -129,7 +129,7 @@ public class MonsterBehaviorTests
     {
         Combatant hero = TestCards.Hero(HexCoord.Zero);
         Combatant first = Wolf(2, new HexCoord(1, 0));
-        Combatant second = Wolf(3, new HexCoord(0, 3));
+        Combatant second = Wolf(3, new HexCoord(-1, 3));
         CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, first, second);
         combat.EndTurn(hero);
         combat.EndTurn(first);

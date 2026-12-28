@@ -25,8 +25,6 @@ public static class InputActions
     public const string CameraBack = "camera_back";
     public const string CameraLeft = "camera_left";
     public const string CameraRight = "camera_right";
-    public const string CameraRotateLeft = "camera_rotate_left";
-    public const string CameraRotateRight = "camera_rotate_right";
     public const string Cancel = "cancel";
     public const string EndTurn = "end_turn";
     public const string Bag = "bag";
@@ -58,8 +56,6 @@ public static class InputActions
         (MoveBack, "RECULER", Key.S),
         (MoveLeft, "ALLER À GAUCHE", Key.A),
         (MoveRight, "ALLER À DROITE", Key.D),
-        (CameraRotateLeft, "TOURNER LA VUE À GAUCHE", Key.Q),
-        (CameraRotateRight, "TOURNER LA VUE À DROITE", Key.E),
         (Sprint, "SPRINTER", Key.Shift),
         (Crouch, "S'ACCROUPIR, SE RELEVER", Key.Ctrl),
         (Interact, "INTERAGIR", Key.E),

@@ -223,7 +223,7 @@ public partial class WorldController
             _guild.Record(credit.Kind, credit.Target);
         }
 
-        foreach (QuestDefinition quest in _guild.ActiveQuests.Where(q => q.Kind == credit.Kind && q.TargetId == credit.Target && !_guild.IsUnsigned(q.Id)))
+        foreach (QuestDefinition quest in _guild.ActiveQuests.Where(q => q.Kind == credit.Kind && q.TargetId == credit.Target))
         {
             int done = _guild.Progress(quest, _inventory), count = _guild.CountOf(quest);
             _toasts.Show(null, done >= count ? $"« {quest.Title} » : rempli, à rendre à la guilde" : $"« {quest.Title} » : {done} / {count}");

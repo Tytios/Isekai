@@ -60,6 +60,8 @@ public partial class DenView : Node3D
 
     private static readonly Color Dark = new(0.010f, 0.013f, 0.024f);
 
+    private static readonly Color Day = new(0.74f, 0.88f, 1f);
+
     private static readonly Color Embers = new(1f, 0.58f, 0.30f);
 
     private readonly List<(Vec2 At, Node3D Node)> _placed = new();
@@ -78,6 +80,9 @@ public partial class DenView : Node3D
     public bool Dim { get; private set; }
 
     public Node3D? Chest { get; private set; }
+
+    /// <summary>Les marches qui remontent au jour.</summary>
+    public Node3D? WayOut { get; private set; }
 
     /// <summary>L'objet posé à cet endroit du plan.</summary>
     public Node3D? PropAt(Vec2 at) => _placed.Find(p => Vec2.Distance(p.At, at) < 0.05f).Node;
@@ -124,8 +129,9 @@ public partial class DenView : Node3D
 
         foreach (DenProp prop in plan.Props)
         {
-            if (prop.Model.Length > 0 && view.Put((prop.Model.StartsWith("den_", System.StringComparison.Ordinal) || prop.Model.StartsWith("vault_", System.StringComparison.Ordinal) ? Modules : prop.Model.StartsWith("hall_", System.StringComparison.Ordinal) ? Furniture : prop.Model == "ore_pile" ? Village : Goods) + prop.Model + ".glb", prop.At, prop.Yaw) is { } node)
+            if (prop.Model.Length > 0 && view.Put(FolderOf(prop.Model) + prop.Model + ".glb", prop.At, prop.Yaw) is { } node)
             {
+                node.Scale = Vector3.One * SizeOf(prop.Model);
                 view._placed.Add((prop.At, node));
                 if (prop.Model == DenPlan.Brazier && plan.RoomAt(prop.At) is { } dark)
                 {
@@ -140,6 +146,7 @@ public partial class DenView : Node3D
         }
 
         view.Light(Vec2.Zero, 7.5f, 2.2f);
+        view.OpenWayOut();
         foreach (DenRoom room in plan.Rooms)
         {
             if (!view.Dim)
@@ -172,6 +179,51 @@ public partial class DenView : Node3D
         }
 
         return view;
+    }
+
+    private static string FolderOf(string model)
+        => model.StartsWith("den_", System.StringComparison.Ordinal) || model.StartsWith("vault_", System.StringComparison.Ordinal) ? Modules
+            : model.StartsWith("hall_", System.StringComparison.Ordinal) ? Furniture
+            : model == "ore_pile" ? Village : Goods;
+
+    /// <summary>Caisses et sacs sont modelés à la taille des dalles du monde : ici, on marche à côté.</summary>
+    private static float SizeOf(string model) => model switch { "crate" => 5f, "sack" => 6.5f, _ => 1f };
+
+    /// <summary>
+    /// Les marches qui remontent, et le jour derrière la porte : froid quand tout le reste est chaud, on le voit de loin.
+    /// </summary>
+    private void OpenWayOut()
+    {
+        WayOut = Put(Modules + Plan.WayOutModel + ".glb", Vec2.Zero, 0f);
+        // Le jour n'a qu'une face, tournée vers la salle : la caméra passe derrière sans être éblouie.
+        AddChild(new MeshInstance3D
+        {
+            Name = "Daylight",
+            Mesh = new QuadMesh { Size = new Vector2(1.6f, 2.1f) },
+            MaterialOverride = new StandardMaterial3D
+            {
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                AlbedoColor = Day * 1.05f,
+                DisableFog = true,
+            },
+            Position = new Vector3(Plan.WayOut.X, 3.18f, Plan.WayOut.Y + 0.02f),
+            Rotation = new Vector3(0f, Mathf.Pi, 0f),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        });
+        // Un faisceau descend les marches et s'étale dans l'entrée.
+        var beam = new SpotLight3D
+        {
+            Position = new Vector3(Plan.WayOut.X, 4.1f, Plan.WayOut.Y - 0.15f),
+            LightColor = Day,
+            LightEnergy = 7f,
+            SpotRange = 11f,
+            SpotAngle = 38f,
+            SpotAttenuation = 0.8f,
+            LightVolumetricFogEnergy = 5f,
+            ShadowEnabled = true,
+        };
+        AddChild(beam);
+        beam.LookAtFromPosition(beam.Position, new Vector3(0f, 0f, 1.6f));
     }
 
     private Node3D? Put(string path, Vec2 at, float yaw)

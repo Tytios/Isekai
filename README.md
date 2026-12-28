@@ -26,7 +26,7 @@ Ou à la main :
 2. Compiler une première fois : bouton **Build** (marteau) en haut à droite de l'éditeur.
 3. Lancer avec **F5**. Le jeu démarre sur le menu principal ; « Explorer » ouvre le bac à sable
    hexagonal (ZQSD pour marcher, clic pour aller quelque part ou attaquer un monstre, Maj pour
-   sprinter, Ctrl pour s'accroupir, E maintenu pour attaquer ou récolter, A / E pour tourner, molette pour zoomer, Échap pour revenir).
+   sprinter, Ctrl pour s'accroupir, E maintenu pour attaquer ou récolter, clic droit (molette enfoncée en combat) pour tourner la vue, molette pour zoomer, Échap pour revenir).
 
 ### Options de lancement (développement)
 
@@ -124,7 +124,7 @@ Ou à la main :
 | `--move=geste[,s]` | Développement (avec `--hall` ou `--tavern`) : toute la salle fait le même geste (`Eat`, `Pour`, `RollDice`, `Read`…), figé au bout de `s` secondes |
 | `--talk=scène[,s]` | Développement (avec `--hall` ou `--tavern`) : toutes les tables jouent la même scène (`Chat`, `Story`, `Quarrel`, `Toast`, `Secret`, `Music`, `Quiet`), figée au bout de `s` secondes |
 | `--bard` | Développement (avec `--hall`) : le barde finit son air, la salle applaudit |
-| `--counter` | Développement (avec `--hall`) : face à la réceptionniste, deux papiers à faire valider |
+| `--counter` | Développement (avec `--hall`) : face à la réceptionniste, deux quêtes en cours |
 | `--map[=N]` | Développement : déplie la carte du monde (N : cases supposées déjà explorées autour du départ) |
 | `--journal[=empty\|met]` | Développement : ouvre le carnet, garni, vide, ou à la page des rencontres |
 | `--gesture=copper_earring` | Développement : joue un geste à la première personne (une recette, ou `dress` pour panser), ou la cueillette au ralenti (`gather`) |

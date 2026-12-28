@@ -75,16 +75,15 @@ public class FishingTests
         Assert.Equal(FishingEnd.Snapped, Play(new Catch(Roach, 20), 3, l => -l.Stroke.Window * 1.5, out _).End);
     }
 
-    /// <summary>Une bonne canne élargit la bande, une canne usée la rétrécit, et l'option d'accessibilité la double.</summary>
+    /// <summary>Une bonne canne élargit la bande, une canne usée la rétrécit.</summary>
     [Fact]
     public void LaCanneFaitLaBande()
     {
-        double Window(double strength, double reach, bool wide = false) => new FishingLine(new Catch(Roach with { Strength = strength }, 20), 1, 1, reach, wide).Stroke.Window;
+        double Window(double strength, double reach) => new FishingLine(new Catch(Roach with { Strength = strength }, 20), 1, 1, reach).Stroke.Window;
         var rod = new FishingRod("rod", 1.4);
         Assert.True(Window(0.35, rod.Reach) > Window(0.35, 1));
         Assert.True(Window(1.25, 1) < Window(0.35, 1) * 0.45, "les gros doivent demander une main sûre");
         Assert.True(Window(0.35, 1) > 0.17, "le premier poisson doit rester facile");
-        Assert.Equal(Window(1, 1) * 2, Window(1, 1, wide: true), 6);
         Assert.True(rod.ReachWhen(Condition.Spent) < rod.ReachWhen(Condition.Worn) && rod.ReachWhen(Condition.Worn) < rod.ReachWhen(Condition.Good));
     }
 

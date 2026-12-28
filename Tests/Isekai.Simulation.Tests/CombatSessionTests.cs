@@ -22,19 +22,19 @@ public class CombatSessionTests
     }
 
     [Fact]
-    public void Moving_CostsOnePointForTwoSteps_AndKeepsTheSpareStep()
+    public void Moving_SpendsSteps_AndNeverDecisionPoints()
     {
         Combatant hero = TestCards.Hero(HexCoord.Zero);
         CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, TestCards.Monster(new HexCoord(-4, 0)));
 
         Assert.True(combat.TryMove(hero, new HexCoord(1, 0)));
-        Assert.Equal(9, hero.DecisionPoints);
-        Assert.Equal(1, hero.FreeSteps);
+        Assert.Equal((10, 2), (hero.DecisionPoints, hero.StepsLeft));
 
-        // Le pas déjà payé sert au déplacement suivant.
-        Assert.True(combat.TryMove(hero, new HexCoord(2, 0)));
-        Assert.Equal(9, hero.DecisionPoints);
-        Assert.Equal(0, hero.FreeSteps);
+        // On peut repartir plus loin, mais pas au-delà de trois pas.
+        Assert.False(combat.TryMove(hero, new HexCoord(4, 0)));
+        Assert.True(combat.TryMove(hero, new HexCoord(3, 0)));
+        Assert.Equal((10, 0), (hero.DecisionPoints, hero.StepsLeft));
+        Assert.False(combat.TryMove(hero, new HexCoord(2, 0)));
     }
 
     [Fact]
@@ -44,14 +44,14 @@ public class CombatSessionTests
         Combatant monster = TestCards.Monster(new HexCoord(-11, 0));
         CombatSession combat = TestCards.Start(TestCards.OpenField(12), hero, monster);
 
-        Assert.Equal(20, combat.MaxSteps(hero));
+        Assert.Equal(3, combat.MaxSteps(hero));
         Assert.False(combat.TryMove(hero, new HexCoord(-11, 0)));
-        Assert.False(combat.TryMove(hero, new HexCoord(12, 0))); // 24 pas : trop loin
+        Assert.False(combat.TryMove(hero, new HexCoord(-8, 0))); // trop loin
         Assert.Equal(10, hero.DecisionPoints);
     }
 
     [Fact]
-    public void SpitInHand_DoublesMoveCost_UntilPlayed()
+    public void SpitInHand_HalvesTheSteps_UntilPlayed()
     {
         Combatant hero = TestCards.Hero(HexCoord.Zero);
         Combatant slime = TestCards.Monster(new HexCoord(2, 0), deck: TestCards.Spit);
@@ -61,11 +61,11 @@ public class CombatSessionTests
         combat.EndTurn(slime);
 
         Assert.True(hero.Cards.HandContains("spit_status"));
-        Assert.Equal(2, combat.MoveCost(hero, 2));
+        Assert.Equal(1, combat.MaxSteps(hero));
 
         Assert.True(combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.SpitStatus), null));
         Assert.Equal(8, hero.DecisionPoints);
-        Assert.Equal(1, combat.MoveCost(hero, 2));
+        Assert.Equal(3, combat.MaxSteps(hero));
         Assert.Single(hero.Cards.Exhausted);
     }
 
@@ -95,7 +95,7 @@ public class CombatSessionTests
         combat.TryMove(hero, new HexCoord(1, 0));
         Assert.True(combat.TryPlayCard(hero, hero.Cards.Hand[0], monster));
         Assert.True(combat.TryPlayCard(hero, hero.Cards.Hand[0], monster));
-        Assert.Equal(1, hero.DecisionPoints);
+        Assert.Equal(2, hero.DecisionPoints);
         Assert.False(combat.CanPlay(hero, hero.Cards.Hand[0]));
     }
 

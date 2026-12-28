@@ -228,6 +228,7 @@ public partial class WorldController : IVillageHost
 
         _purse = new Purse(save.Hero.Gold ?? Village.StartingGold);
         _guild = NewGuild(save.Guild);
+        _tracking = new QuestTracking(save.Guild.Tracking);
         LoadVillages(save);
         _fates = new QuestFates(save.Guild.Fates);
         _marks = new HandMarks(save.Hero.Hands);
@@ -307,7 +308,7 @@ public partial class WorldController : IVillageHost
             lines.Add($"« {quest.Title} » : ON T'A MENTI. {quest.Reveal} ({_guild.Progress(quest, _inventory)} / {quest.TrueCount})");
         }
 
-        foreach (QuestDefinition quest in _guild.ActiveQuests.Where(q => touched.Contains(q.TargetId) && !_guild.IsUnsigned(q.Id)))
+        foreach (QuestDefinition quest in _guild.ActiveQuests.Where(q => touched.Contains(q.TargetId)))
         {
             int done = _guild.Progress(quest, _inventory);
             lines.Add(done >= _guild.CountOf(quest)
@@ -321,7 +322,7 @@ public partial class WorldController : IVillageHost
         return lines;
     }
 
-    /// <summary>Résumé pour l'interface d'exploration : bourse, rang, quêtes en cours.</summary>
+    /// <summary>Résumé pour l'interface d'exploration : bourse, rang, temps qu'il fait.</summary>
     private string VillageHudText()
     {
         if (Village is null)
@@ -330,9 +331,7 @@ public partial class WorldController : IVillageHost
         }
 
         string weather = WeatherText();
-        string quests = string.Join(", ", _guild.ActiveQuests.OrderByDescending(q => q.Urgent).Select(q => _guild.IsUnsigned(q.Id) ? $"{q.Title} (à valider au comptoir)" : $"{q.Title} {_guild.Progress(q, _inventory)}/{_guild.CountOf(q)}")
-            .Concat(RuinRequests(nearOnly: true).Take(3).Select(r => $"{r.Work.Name} {Advance(r.Town, r.Work).Done}/{Advance(r.Town, r.Work).Count}")));
-        return $"{Coins.Text(_purse.Copper).ToUpperInvariant()}   ·   RANG {_guild.Rank}" + (quests.Length > 0 ? $"\nQUÊTES : {quests}" : string.Empty)
+        return $"{Coins.Text(_purse.Copper).ToUpperInvariant()}   ·   RANG {_guild.Rank}"
             + (weather.Length > 0 ? $"\n{weather}" : string.Empty)
             + (ActiveMeal is { } meal ? $"\nREPAS : {meal.Name}" : string.Empty)
             + (_hunt is not null ? $"\nCHASSE : {HuntText().Replace(" : ", ",\n", System.StringComparison.Ordinal)}" : string.Empty)

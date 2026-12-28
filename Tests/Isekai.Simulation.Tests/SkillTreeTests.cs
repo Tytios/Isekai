@@ -114,7 +114,6 @@ public class SkillTreeTests
     {
         Combatant hero = Hero(new Perks { FreeSteps = 1 });
         CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, TestCards.Monster(new HexCoord(4, 0)));
-        combat.TryMove(hero, new HexCoord(-1, 0));
-        Assert.Equal(10, hero.DecisionPoints);
+        Assert.Equal(4, combat.MaxSteps(hero));
     }
 }

@@ -17,16 +17,30 @@ public class VillageRevivalTests
         }, save);
 
     [Fact]
-    public void Kills_only_count_once_the_request_was_read()
+    public void Kills_count_everywhere_even_before_the_request_was_read()
     {
         VillageWorks works = New();
-        Assert.Empty(works.RecordKill("spider", 1));
-        works.Note("well");
-        works.Note("forge");
-        // La forge attend encore deux autres lieux : la chasse n'est comptée que pour le puits.
+        Assert.Equal(new[] { "well", "forge" }, works.RecordKill("spider", 1));
         Assert.Equal(new[] { "well" }, works.RecordKill("spider", 1));
         Assert.Empty(works.RecordKill("wolf", 1));
-        Assert.Equal(1, works.KillsLeft("well"));
+        Assert.Equal(0, works.KillsLeft("well"));
+        // La chasse est faite, mais la forge attend toujours deux autres lieux.
+        Assert.False(works.Finish("forge", 1));
+    }
+
+    [Fact]
+    public void What_we_have_can_be_left_there_bit_by_bit()
+    {
+        VillageWorks works = New();
+        Assert.Equal(1, works.GiveMaterial("well", "stone", 1, 1, start: false));
+        Assert.Equal(2, works.MaterialLeft("well", "stone"));
+        works = New(works.Capture());
+        Assert.Equal(2, works.GiveMaterial("well", "stone", 9, 1, start: false));
+        works.GiveMaterial("barn", "wood", 2, 1, start: false);
+        // Tout est là, mais personne ne s'y met avant que le héros le dise.
+        Assert.True(works.IsFunded("barn"));
+        Assert.Equal(WorkStage.Open, works.StageOf("barn", 1));
+        Assert.True(works.Finish("barn", 1));
     }
 
     [Fact]

@@ -1,4 +1,5 @@
-// Barre de chargement : une bande de parchemin de nuit aux bouts déchirés, où coule une encre de lumière.
+// Barre de chargement : une fine gorge aux bouts taillés en pointe, où monte une lumière lisse.
+// Ni bruit ni étincelles : un dégradé, un filet, un reflet lent.
 shader_type canvas_item;
 
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
@@ -6,60 +7,56 @@ uniform float clock = 0.0;
 uniform vec2 size = vec2(640.0, 40.0);
 uniform vec4 awakening : source_color = vec4(0.247, 0.663, 1.0, 1.0);
 uniform vec4 frost : source_color = vec4(0.81, 0.94, 1.0, 1.0);
-uniform vec4 night_low : source_color = vec4(0.02, 0.031, 0.063, 1.0);
-uniform vec4 night_high : source_color = vec4(0.149, 0.204, 0.31, 1.0);
+uniform vec4 night : source_color = vec4(0.018, 0.030, 0.066, 1.0);
+uniform vec4 deep : source_color = vec4(0.055, 0.20, 0.50, 1.0);
 
-float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
-}
+// Demi-hauteur de la gorge, et place laissée autour pour la lueur.
+const float HALF = 7.0;
+const float MARGIN = 20.0;
 
-float noise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = smoothstep(0.0, 1.0, fract(p));
-	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0)), f.x), f.y);
-}
-
-float fbm(vec2 p) {
-	return noise(p) * 0.55 + noise(p * 2.1 + 7.0) * 0.3 + noise(p * 4.3 + 19.0) * 0.15;
+// Distance (en pixels, négative dedans) à un long hexagone couché.
+float slot(vec2 p, float half_width, float half_height) {
+	p = abs(p);
+	float tip = dot(p - vec2(half_width, 0.0), normalize(vec2(1.0, 0.75)));
+	return max(p.y - half_height, tip);
 }
 
 void fragment() {
-	vec2 px = UV * size;
-	// Marge laissée à la lueur, bords rongés.
-	float margin = 14.0;
-	float rough = (fbm(px * 0.10) - 0.5) * 7.0 + (noise(px * 0.45) - 0.5) * 2.0;
-	vec2 from_edge = min(px, size - px) - margin;
-	float inside = min(from_edge.x, from_edge.y) + rough;
-	float paper = smoothstep(-0.7, 0.7, inside);
+	vec2 p = (UV - 0.5) * size;
+	float reach = size.x * 0.5 - MARGIN;
+	float soft = max(fwidth(p.y), 0.001);
 
-	vec3 sheet = mix(night_low.rgb, night_high.rgb, fbm(px * 0.035) * 0.75);
-	float span = size.x - margin * 2.0;
-	float at = (px.x - margin) / span;
-	// Le front de l'encre n'est pas droit : il s'étale dans les fibres.
-	float front = progress + (fbm(vec2(px.y * 0.16, clock * 0.9)) - 0.5) * 0.022 * step(0.001, progress);
-	float full = smoothstep(front + 0.003, front - 0.003, at);
+	// Le filet, puis la gorge un peu en retrait.
+	float outer = slot(p, reach, HALF);
+	float border = 1.0 - smoothstep(0.0, soft, abs(outer) - 0.6);
+	float body = 1.0 - smoothstep(-soft, 0.0, outer);
+	float inner = slot(p, reach - 4.0, HALF - 3.0);
+	float channel = 1.0 - smoothstep(-soft, 0.0, inner);
 
-	float flow = fbm(vec2(px.x * 0.030 - clock * 1.7, px.y * 0.11 + sin(clock * 0.7) * 0.4));
-	float vein = smoothstep(0.12, 0.0, abs(flow - 0.5));
-	vec3 ink = awakening.rgb * (0.34 + 0.55 * flow) + frost.rgb * vein * 0.55;
-	float head = exp(-abs(at - front) * span / 11.0) * step(0.001, progress);
-	vec3 col = mix(sheet, ink, full * 0.92) + frost.rgb * head * (at < front ? 1.0 : 0.45);
+	// Le remplissage finit en biseau, comme les bouts de la gorge.
+	float start = -reach + 4.0;
+	float front = mix(start, reach - 4.0, progress);
+	float ahead = p.x + abs(p.y) * 0.75 - front;
+	float full = channel * (1.0 - smoothstep(-soft, soft, ahead)) * step(0.001, progress);
 
-	// Liseré de lumière le long de la déchirure, plus vif là où l'encre est passée.
-	float rim = exp(-abs(inside) / 1.6);
-	col += awakening.rgb * rim * mix(0.35, 1.0, full);
-	float halo = exp(min(inside, 0.0) / 5.0) * (1.0 - paper) * mix(0.10, 0.55, full + head * 0.5);
+	float along = clamp((p.x - start) / max(front - start, 1.0), 0.0, 1.0);
+	vec3 light = mix(deep.rgb, awakening.rgb, smoothstep(0.0, 0.85, along));
+	light = mix(light, frost.rgb, smoothstep(0.80, 1.0, along) * 0.75);
+	// Un volume discret : plus clair en haut, plus sombre en bas.
+	light *= 1.0 - 0.28 * smoothstep(-HALF, HALF, p.y);
+	// Un reflet large et doux glisse de temps en temps.
+	float sweep = (fract(clock * 0.28) * 1.6 - 0.3) * (front - start) + start;
+	light += frost.rgb * 0.22 * exp(-pow((p.x - sweep) / 46.0, 2.0));
 
-	// Étincelles qui s'échappent de la pointe.
-	float sparks = 0.0;
-	for (int i = 0; i < 12; i++) {
-		float k = float(i);
-		float life = fract(clock * (0.7 + 0.5 * hash(vec2(k, 1.0))) + hash(vec2(k, 2.0)));
-		vec2 where = vec2(margin + front * span - life * (18.0 + 40.0 * hash(vec2(k, 3.0))), size.y * 0.5 + (hash(vec2(k, 4.0)) - 0.5) * size.y * (0.4 + 0.9 * life));
-		sparks += (1.0 - life) * smoothstep(1.7, 0.2, length(px - where));
-	}
-	sparks *= step(0.001, progress) * step(progress, 0.999);
-	col += frost.rgb * sparks;
-	float alpha = clamp(paper + halo + sparks, 0.0, 1.0);
-	COLOR = vec4(mix(awakening.rgb, col, max(paper, sparks)), alpha);
+	vec3 col = mix(night.rgb, light, full);
+	col = mix(col, mix(awakening.rgb * 0.55, frost.rgb, 0.25 * step(ahead, 0.0)), border);
+	float alpha = max(body * 0.88, border * 0.85);
+
+	// La lueur ne déborde que là où la lumière est passée, et un peu plus à sa pointe.
+	float passed = 1.0 - smoothstep(-4.0, 10.0, ahead);
+	float halo = exp(-max(outer, 0.0) / 6.0) * passed * 0.20 * step(0.001, progress);
+	halo += exp(-length(vec2((p.x - front) * 0.8, p.y)) / 9.0) * 0.42 * smoothstep(0.0, 0.03, progress);
+	halo *= 1.0 - smoothstep(size.y * 0.5 - 8.0, size.y * 0.5, abs(p.y));
+	col = mix(awakening.rgb, col, alpha) + frost.rgb * halo * 0.35 * alpha;
+	COLOR = vec4(col, max(alpha, halo * (1.0 - alpha)));
 }

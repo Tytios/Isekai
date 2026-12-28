@@ -197,6 +197,12 @@ public partial class WorldController
     // ───────────────────────────── Améliorer une arme de fortune ─────────────────────────────
 
     /// <summary>« Prochaine étape : Arc raidi. 3 / 3 Fibre végétale, 0 / 1 Cuir tanné. Encore 8 cartes à jouer avec. »</summary>
+    WeaponExpertise IBagHost.ExpertiseWith(string family) => WeaponExpertise.Of(family, _progress, FamilyOf);
+
+    /// <summary>L'expertise de ce qu'il tient à cet instant du combat : changer d'arme en change.</summary>
+    private WeaponExpertise ExpertiseOf(Combatant hero)
+        => WeaponExpertise.Of(hero.UsesReserve && _loadout.Back is { } back ? back : _loadout, _progress, FamilyOf);
+
     string IBagHost.StageText(string weaponId)
     {
         if (!_weaponsById.TryGetValue(weaponId, out WeaponResource? weapon) || weapon.NextStage is not { } next)

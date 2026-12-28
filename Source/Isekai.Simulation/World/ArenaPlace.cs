@@ -63,8 +63,8 @@ public static class ArenaPlaces
         _ => RoomRule.None,
     };
 
-    public const int MinRadius = 4;
-    public const int MaxRadius = 7;
+    public const int MinRadius = 6;
+    public const int MaxRadius = 9;
 
     /// <param name="center">Dalle du monde où se déroule le combat.</param>
     /// <param name="neighbors">Ses voisines (<c>null</c> hors du monde).</param>
@@ -83,16 +83,16 @@ public static class ArenaPlaces
 
     /// <summary>
     /// Rayon de la zone de combat : une galerie est courte, une plaine est large, et une bataille à dix ne tient pas dans
-    /// un terrain de duel.
+    /// un terrain de duel. Avec trois pas par tour, il faut de la place pour s'approcher, contourner ou se tenir à distance.
     /// </summary>
     public static int Radius(ArenaPlace place, int fighters, IRandom random)
     {
         (int least, int most) = place switch
         {
-            ArenaPlace.Cave => (4, 4),
-            ArenaPlace.Forest or ArenaPlace.Rocks or ArenaPlace.Vault => (4, 5),
-            ArenaPlace.Ruins or ArenaPlace.Shore or ArenaPlace.Cistern or ArenaPlace.Mine => (5, 5),
-            _ => (5, 6),
+            ArenaPlace.Cave => (6, 6),
+            ArenaPlace.Forest or ArenaPlace.Rocks or ArenaPlace.Vault => (6, 7),
+            ArenaPlace.Ruins or ArenaPlace.Shore or ArenaPlace.Cistern or ArenaPlace.Mine => (7, 7),
+            _ => (7, 8),
         };
         int crowd = fighters >= 10 ? 2 : fighters >= 6 ? 1 : 0;
         return Math.Clamp(random.Next(least, most + 1) + crowd, MinRadius, MaxRadius);
@@ -114,7 +114,7 @@ public static class ArenaPlaces
     public static ArenaStarts Scatter(HexDirection direction, int worldDistance, int radius, int monsters, int allies, int? opening, bool flanks, IRandom random)
     {
         HexCoord way = HexCoord.Direction(direction);
-        int gap = opening ?? Math.Clamp(1 + (2 * worldDistance) + random.Next(0, 3), 3, (radius * 2) - 3);
+        int gap = opening ?? Math.Clamp(3 + (2 * worldDistance) + random.Next(0, 3), 5, (radius * 2) - 3);
         int drift = 2 * Math.Max(1, radius - 3);
         List<HexCoord> inside = HexCoord.Range(HexCoord.Zero, radius - 1).OrderBy(c => c.Q).ThenBy(c => c.R).ToList();
 

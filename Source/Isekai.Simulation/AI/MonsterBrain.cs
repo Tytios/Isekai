@@ -134,7 +134,7 @@ public static class MonsterBrain
 
         // Il tuera s'il le peut : l'annoncer plutôt qu'une fuite ou une esquive qui n'aura pas lieu.
         int points = combat.ExpectedDecisionPoints(self);
-        Dictionary<HexCoord, int> cells = combat.CellsWithin(self, points * combat.StepsPerDecisionPoint(self));
+        Dictionary<HexCoord, int> cells = combat.CellsWithin(self, combat.ExpectedSteps(self));
         CombatDecision? kill = FindKill(combat, self, cells, points);
         if (kill is null && WantsToFlee(combat, self))
         {
@@ -228,8 +228,7 @@ public static class MonsterBrain
             foreach ((HexCoord cell, int steps) in reachable)
             {
                 bool moves = cell != self.Position;
-                int walk = moves ? combat.MoveCost(self, steps) : 0;
-                if (walk > points || (moves && combat.IsOccupied(cell, self)))
+                if (moves && combat.IsOccupied(cell, self))
                 {
                     continue;
                 }
@@ -242,7 +241,7 @@ public static class MonsterBrain
 
                 for (int set = 1; set < 1 << attacks.Count; set++)
                 {
-                    int cost = walk, plain = 0, piercing = 0, ending = 0;
+                    int cost = 0, plain = 0, piercing = 0, ending = 0;
                     for (int i = 0; i < attacks.Count; i++)
                     {
                         if ((set & (1 << i)) != 0)
@@ -313,6 +312,9 @@ public static class MonsterBrain
         var there = new CardOption[hand.Count];
         List<Combatant> guarded = combat.EnemiesOf(self).Where(e => e.Block > 0).ToList();
 
+        // À trois pas par tour, un mur se contourne en plusieurs tours : on compte les pas, pas la ligne droite.
+        Dictionary<HexCoord, int> toNearest = HexPathfinder.Reachable(combat.Arena, nearest.Position, combat.Arena.Coords.Count());
+
         // Rester sur place est le premier plan examiné : à valeur égale, on ne bouge pas.
         (int Value, HexCoord Cell, int FirstCard) best = (int.MinValue, self.Position, -1);
         foreach ((HexCoord cell, int steps) in reachable.OrderBy(kv => kv.Value).ThenBy(kv => kv.Key.Q).ThenBy(kv => kv.Key.R))
@@ -323,23 +325,17 @@ public static class MonsterBrain
                 continue;
             }
 
-            int budget = self.DecisionPoints - (moves ? combat.MoveCost(self, steps) : 0);
-            if (budget < 0)
-            {
-                continue;
-            }
-
             for (int i = 0; i < hand.Count; i++)
             {
                 there[i] = moves ? BestOption(combat, self, hand[i].Definition, cell, moved: true) : default;
             }
 
-            int place = PlaceValue(combat, self, cell, nearest) - DangerAt(combat, self, cell) - FireCost(combat, self, cell) - steps;
+            int place = PlaceValue(combat, self, cell, nearest, toNearest) - DangerAt(combat, self, cell) - FireCost(combat, self, cell) - steps;
             // Une lance en arrêt fait hésiter, sans clouer sur place : il faudra bien passer.
             place -= moves ? combat.BraceToll(self, cell) * CardWeight / 2 : 0;
             // Il a déjà bougé ce tour : repartir doit en valoir la peine, sinon il danse autour de sa proie.
             place -= moves && self.MovesThisTurn > 0 ? RestlessWeight : 0;
-            Search(0, budget, place, -1, 0, 0);
+            Search(0, self.DecisionPoints, place, -1, 0, 0);
 
             // Essaie chaque carte : gardée, jouée avant de bouger, jouée après.
             void Search(int index, int left, int value, int first, int used, int late)
@@ -467,7 +463,7 @@ public static class MonsterBrain
     /// le cherchent. En meute, elle prend la cible en tenaille (à l'opposé d'un allié déjà au
     /// contact) et évite de s'agglutiner.
     /// </summary>
-    private static int PlaceValue(CombatSession combat, Combatant self, HexCoord cell, Combatant target)
+    private static int PlaceValue(CombatSession combat, Combatant self, HexCoord cell, Combatant target, Dictionary<HexCoord, int> toTarget)
     {
         int distance = cell.DistanceTo(target.Position);
         switch (combat.OrderFor(self))
@@ -482,7 +478,9 @@ public static class MonsterBrain
         }
 
         // Inutile d'avancer plus près que la portée de ses attaques : à portée, il garde sa place.
-        int value = -System.Math.Max(0, distance - ReachOf(combat, self)) * ClosenessWeight;
+        int reach = ReachOf(combat, self);
+        bool inReach = distance <= reach && (reach <= 1 || HexPathfinder.HasLineOfSight(combat.Arena, cell, target.Position));
+        int value = inReach ? 0 : -System.Math.Max(1, toTarget.GetValueOrDefault(cell, 2 * distance) - reach) * ClosenessWeight;
         if (self.Ai is { KeepsDistance: true })
         {
             // Se faire coller, c'est perdre : il recule tant que ses attaques portent encore.
@@ -590,13 +588,13 @@ public static class MonsterBrain
     {
         if (combat.ExitCells.Contains(self.Position))
         {
-            return PartingShot(combat, self, self.DecisionPoints) ?? CombatDecision.Flee;
+            return PartingShot(combat, self) ?? CombatDecision.Flee;
         }
 
         HexCoord? exit = reachable.Keys.Where(combat.ExitCells.Contains).OrderBy(c => reachable[c]).Cast<HexCoord?>().FirstOrDefault();
         if (exit is { } exitCell)
         {
-            return PartingShot(combat, self, self.DecisionPoints - combat.MoveCost(self, reachable[exitCell])) ?? CombatDecision.MoveTo(exitCell);
+            return PartingShot(combat, self) ?? CombatDecision.MoveTo(exitCell);
         }
 
         // Aucune sortie à portée : s'éloigner le plus possible de l'ennemi le plus proche.
@@ -606,15 +604,15 @@ public static class MonsterBrain
         return DistanceToEnemies(best) > current ? CombatDecision.MoveTo(best) : null;
     }
 
-    /// <summary>Le coup d'adieu : sa meilleure attaque portée d'ici, sans entamer les points qu'il faut pour sortir.</summary>
-    private static CombatDecision? PartingShot(CombatSession combat, Combatant self, int spare)
+    /// <summary>Le coup d'adieu : sa meilleure attaque portée d'ici, avant de partir.</summary>
+    private static CombatDecision? PartingShot(CombatSession combat, Combatant self)
     {
         CombatDecision? best = null;
         int bestValue = 0;
         foreach (CardInstance card in self.Cards.Hand)
         {
             // Une carte qui finit le tour le laisserait sur place.
-            if (card.Definition.Kind != CardKind.Attack || card.Definition.EndsTurn || combat.CardCost(self, card) > spare)
+            if (card.Definition.Kind != CardKind.Attack || card.Definition.EndsTurn || combat.CardCost(self, card) > self.DecisionPoints)
             {
                 continue;
             }

@@ -794,7 +794,7 @@ public partial class WorldController : Node3D
             CampR = _camp.R,
             Gathered = _gathered.ToDictionary(kv => $"{kv.Key.Q},{kv.Key.R}", kv => kv.Value),
         },
-        Guild = _guild.Capture() with { Fates = _fates.Capture() },
+        Guild = _guild.Capture() with { Fates = _fates.Capture(), Tracking = _tracking.Capture() },
     };
 
     /// <summary>En marchant : une sauvegarde au plus toutes les <see cref="WalkAutoSaveInterval"/> secondes.</summary>
@@ -1403,6 +1403,12 @@ public partial class WorldController : Node3D
             }
         }
 
+        // « --distance=40 » : recul de la caméra (captures).
+        if (args.FirstOrDefault(a => a.StartsWith("--distance=", System.StringComparison.Ordinal)) is { } recoil)
+        {
+            CameraRig.ZoomTo(recoil["--distance=".Length..].ToFloat());
+        }
+
         // « --probe » : le jeu se contrôle lui-même puis se ferme (WorldController.Probes.cs).
         if (args.Any(a => a.StartsWith("--probe", System.StringComparison.Ordinal)))
         {
@@ -1587,7 +1593,7 @@ public partial class WorldController : Node3D
         ArenaPlace place = training ? ArenaPlace.Plain : FightPlace(neighbors);
         int radius = dummyFight ? Rules.ArenaRadius : ArenaPlaces.Radius(place, fighters.Count + companions + 1, layout);
         HexDirection direction = CombatArenaGenerator.DirectionBetween(_heroCell, trigger.Cell);
-        // Attaqué, on n'a pas le temps de prendre ses distances : une bête rapide est déjà là. Et qui frappe dans le dos y est.
+        // Attaqué, on n'a pas le temps de prendre ses distances : une bête rapide est à un tour de là. Et qui frappe dans le dos y est.
         bool closed = InDen || _map[_heroCell].Feature is HexFeature.Trees or HexFeature.Rock || _atmosphere.Darkness > 0.6f;
         int? opening = training ? null : fromShadow ? 1 : heroHasInitiative ? null : CombatArenaGenerator.Opening(trigger.Data.ChaseSpeed, closed);
         List<WorldParty> helpers = training ? new List<WorldParty>() : Helpers(fighters, joining);
@@ -1619,7 +1625,7 @@ public partial class WorldController : Node3D
         int id = 1;
         Combatant Enlist(WorldMonster monster, int number, HexCoord start, bool isLeader)
         {
-            var combatant = new Combatant(number, isLeader ? $"{monster.DisplayName} (chef)" : monster.DisplayName, monster.Data.Id, Team.Monsters, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), shuffle, _memory.Apply(monster.Data.Id, monster.Data.ToAiProfile()), monster.Hp) { IsLeader = isLeader, Power = dummyFight ? 0 : Difficulty.MonsterPower(), IsHeavy = monster.Data.IsHeavy, IsFireproof = monster.Data.IsFireproof, WalksWebs = monster.Data.WalksWebs, Armor = monster.Data.Armor, CritChance = monster.Data.CritChance, Mastery = monster.Mastery };
+            var combatant = new Combatant(number, isLeader ? $"{monster.DisplayName} (chef)" : monster.DisplayName, monster.Data.Id, Team.Monsters, monster.Level, monster.MaxHp, monster.Data.DecisionPoints, start, ToDeck(monster.Data.Deck, cardData), shuffle, _memory.Apply(monster.Data.Id, FightingSpirit(monster)), monster.Hp) { Pace = monster.Data.Pace, IsLeader = isLeader, Power = dummyFight ? 0 : Difficulty.MonsterPower(), IsHeavy = monster.Data.IsHeavy, IsFireproof = monster.Data.IsFireproof, WalksWebs = monster.Data.WalksWebs, Armor = monster.Data.Armor, CritChance = monster.Data.CritChance, Mastery = monster.Mastery };
             monster.IsMoving = false;
             views[combatant] = monster.View;
             if (monster.Data.Portrait is { } portrait)
@@ -1709,13 +1715,12 @@ public partial class WorldController : Node3D
         ShowArena(display, radius, place, views, session);
         Log.Info(LogCategory, $"Combat engagé dans la dalle {_heroCell} ({place}, rayon {radius}, {fighters.Count} monstre(s){(session.Goal is { } wanted ? $", but {wanted.Kind}" : string.Empty)}, {(heroHasInitiative ? "initiative du héros" : "embuscade")}).");
 
-        // Pris de court, on commence où l'on est.
-        bool chooses = heroHasInitiative || training;
         _combat = new CombatController
         {
             Name = "Combat",
             PreparationSeconds = preparation,
-            Link = ShareFight(session, display, radius, place, arenaSeed, preparation, chooses, monsterStarts, allies),
+            Ambushed = !heroHasInitiative && !training,
+            Link = ShareFight(session, display, radius, place, arenaSeed, preparation, monsterStarts, allies),
             HelpOffers = helpers.Select(p => new HelpOffer(p.Data.Name, OfferText(p), () => JoinPreparation(p, session, hero, monsterStart, radius, cardData, views, portraits, allies), () => { })),
         };
         _friendFought = _combat.Link?.Other is not null;
@@ -1756,7 +1761,7 @@ public partial class WorldController : Node3D
             TellGuestOutcome(allies, finished);
             return details;
         };
-        List<HexCoord> startChoices = chooses ? CombatArenaGenerator.StartChoices(arena, heroStart, monsterStarts, radius) : new List<HexCoord> { heroStart };
+        List<HexCoord> startChoices = CombatArenaGenerator.StartChoices(arena, heroStart, monsterStarts, radius);
         _fightMusic = MusicPicker.Fighting(_progress.Level, fighters.Max(m => m.Level), fighters.Count, fighters.Any(m => m.Data.IsBoss || m.LevelBonus > 1));
         _combat.Begin(session, _arenaGrid!, Camera, Hud, views, cardData, startChoices);
         return true;
@@ -2035,6 +2040,7 @@ public partial class WorldController : Node3D
 
     private void RefreshExplorationHud()
     {
+        RefreshTracking();
         string xp = _progress.NextLevelXp is { } next ? $"XP {_progress.Xp} / {next}" : "XP MAX";
         Hud.SetHeroPortrait(Hero.Portrait);
         Hud.ShowSkillPoints(SkillPoints);
@@ -2129,6 +2135,7 @@ public partial class WorldController : Node3D
 
         CombatRewards rewards = CombatRewards.Compute(session, hero, _progress.Rules, XpShares(session, hero));
         Dictionary<string, int> xpBefore = rewards.Cards.Keys.ToDictionary(id => id, id => _progress.Card(id).Xp);
+        WeaponExpertise expertiseBefore = ExpertiseOf(hero);
         ProgressReport report = _progress.Apply(rewards);
         // Jauges animées de l'avis de fin (§7.12) : elles remplacent les lignes « carte +N XP ».
         _lastCardGains = rewards.Cards
@@ -2200,6 +2207,12 @@ public partial class WorldController : Node3D
             {
                 lines.Add($"{card.Name} peut évoluer : choisis sa voie au feu de camp.");
             }
+        }
+
+        WeaponExpertise expertise = ExpertiseOf(hero);
+        if (expertise.Rank > expertiseBefore.Rank)
+        {
+            lines.Add($"{ItemText.Family(expertise.Family)} : tu passes {ItemText.Expertise(expertise.Rank)}. Parer et enchaîner devient plus facile.");
         }
 
         lines.AddRange(UnlockHybrids());

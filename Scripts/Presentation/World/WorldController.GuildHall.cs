@@ -453,7 +453,7 @@ public partial class WorldController
     private void FailQuest(Simulation.Combat.CombatSession session, Simulation.Combat.Combatant hero)
     {
         HashSet<string> foes = session.Combatants.Where(c => c.Team == Simulation.Combat.Team.Monsters && c.Team != hero.Team).Select(c => c.DefinitionId).ToHashSet();
-        if (_guild.ActiveQuests.FirstOrDefault(q => !_guild.IsUnsigned(q.Id) && ((q.Kind == QuestKind.Hunt && foes.Contains(q.TargetId)) || (q.Kind == QuestKind.Raid && InDen && _dungeon is null) || (q.Kind == QuestKind.Delve && q.TargetId == _dungeon?.Data.Id))) is not { } quest)
+        if (_guild.ActiveQuests.FirstOrDefault(q => ((q.Kind == QuestKind.Hunt && foes.Contains(q.TargetId)) || (q.Kind == QuestKind.Raid && InDen && _dungeon is null) || (q.Kind == QuestKind.Delve && q.TargetId == _dungeon?.Data.Id))) is not { } quest)
         {
             return;
         }
@@ -554,7 +554,7 @@ public partial class WorldController
     private void OpenJournal(JournalPage page)
     {
         StopWalking();
-        _journalMenu.Open((Hall ?? _settlements.FirstOrDefault()?.Hall)?.Board.Press, ReadJournal, () => (ReadCompanies(), Today), ReadStories, page);
+        _journalMenu.Open((Hall ?? _settlements.FirstOrDefault()?.Hall)?.Board.Press, ReadJournal, () => (ReadCompanies(), Today), ReadStories, FollowQuest, page);
     }
 
     private IReadOnlyList<JournalEntry> ReadJournal()
@@ -567,10 +567,10 @@ public partial class WorldController
                 _guild.Progress(e.Quest, _inventory),
                 _guild.CountOf(e.Quest),
                 _guild.StatusOf(e.Quest, _inventory, PlaySeconds) == QuestStatus.Ready,
-                _guild.IsUnsigned(e.Quest.Id),
                 _guild.CountOf(e.Quest) > e.Quest.Count ? e.Quest.Reveal : string.Empty))
             .Concat(RuinEntries())
             .Concat(FavourEntries())
+            .Select(e => e with { Followed = _tracking.Follows(e.Id) })
             .ToList();
 
     /// <summary>Outil de développement : un carnet garni (une quête neuve, une ratée par d'autres, un mensonge éventé).</summary>

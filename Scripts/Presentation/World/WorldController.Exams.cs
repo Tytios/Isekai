@@ -187,6 +187,10 @@ public partial class WorldController
         }
     }
 
+    /// <summary>Comment une bête se bat. Celle d'une épreuve va jusqu'au bout : sa fuite ferait tout recommencer pour rien.</summary>
+    private static AiProfile FightingSpirit(WorldMonster monster)
+        => monster.IsExamBeast ? monster.Data.ToAiProfile() with { FleeHealthRatio = 0f } : monster.Data.ToAiProfile();
+
     /// <summary>Un combat vient de finir : l'épreuve en dépendait peut-être.</summary>
     private void SettleExam(CombatSession session, IReadOnlyDictionary<Combatant, WorldMonster> foes)
     {

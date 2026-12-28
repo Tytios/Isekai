@@ -39,9 +39,11 @@ void vertex() {
 void fragment() {
 	// La projection de l'ombre (orthogonale) ne doit pas être percée, sinon l'arbre perd son ombre.
 	if (PROJECTION_MATRIX[3][3] < 0.5) {
-		float hole = 1.0 - smoothstep(3.0, 7.0, length(VERTEX));
-		// Couloir de vue : un cône qui s'élargit de la caméra vers le héros.
 		vec3 target = (VIEW_MATRIX * vec4(hero, 1.0)).xyz;
+		// Plus la caméra recule, plus elle passe au-dessus des cimes : tout ce premier plan s'efface.
+		float near = max(3.0, min(length(target), 45.0) * 0.5);
+		float hole = 1.0 - smoothstep(near, near * 1.4 + 2.8, length(VERTEX));
+		// Couloir de vue : un cône qui s'élargit de la caméra vers le héros.
 		float along = dot(VERTEX, target) / max(dot(target, target), 0.01);
 		if (along > 0.0 && along < 0.93) {
 			float gap = length(VERTEX - target * along);

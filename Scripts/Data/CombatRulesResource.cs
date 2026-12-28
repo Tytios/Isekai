@@ -18,9 +18,6 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "1,12")]
     public int HandSize { get; set; } = 6;
 
-    [Export(PropertyHint.Range, "1,6")]
-    public int StepsPerDecisionPoint { get; set; } = 2;
-
     /// <summary>Dégâts d'un coup critique (1,5 = moitié en plus).</summary>
     [Export(PropertyHint.Range, "1,4,0.1")]
     public float CritMultiplier { get; set; } = 1.5f;
@@ -177,38 +174,38 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "0,10")]
     public int PerfectCounterDamage { get; set; } = 2;
 
-    /// <summary>Durée de l'anneau qui se resserre avant l'impact.</summary>
+    /// <summary>Annonce visible avant que l'anneau ne bouge.</summary>
+    [Export(PropertyHint.Range, "0.2,2,0.05,suffix:s")]
+    public double DefenseHeraldTime { get; set; } = 0.6;
+
+    /// <summary>Durée de l'anneau qui se resserre, pour le coup le plus vif.</summary>
     [Export(PropertyHint.Range, "0.3,2,0.05,suffix:s")]
-    public double DefenseLeadTime { get; set; } = 1.15;
+    public double DefenseLeadTime { get; set; } = 0.6;
 
     /// <summary>Tolérance d'une parade réussie autour de l'impact.</summary>
     [Export(PropertyHint.Range, "0.02,0.5,0.01,suffix:s")]
-    public double ParryWindow { get; set; } = 0.18;
+    public double ParryWindow { get; set; } = 0.09;
 
     /// <summary>Tolérance d'une parade parfaite autour de l'impact.</summary>
-    [Export(PropertyHint.Range, "0.01,0.2,0.005,suffix:s")]
-    public double PerfectWindow { get; set; } = 0.06;
+    [Export(PropertyHint.Range, "0.01,0.2,0.002,suffix:s")]
+    public double PerfectWindow { get; set; } = 0.028;
 
     /// <summary>Tolérance d'une esquive autour de l'impact.</summary>
     [Export(PropertyHint.Range, "0.01,0.3,0.005,suffix:s")]
-    public double DodgeWindow { get; set; } = 0.09;
+    public double DodgeWindow { get; set; } = 0.05;
 
     /// <summary>Dégâts reçus après une esquive ratée.</summary>
     [Export(PropertyHint.Range, "1,3,0.05")]
     public float FailedDodgeFactor { get; set; } = 1.5f;
 
-    /// <summary>Multiplicateur des fenêtres avec l'option « fenêtres larges ».</summary>
-    [Export(PropertyHint.Range, "1,4,0.1")]
-    public double WideWindowMultiplier { get; set; } = 2;
-
     /// <summary>Fenêtres de la parade en temps réel.</summary>
     public DefenseTuning ToDefenseTuning() => new()
     {
+        HeraldTime = DefenseHeraldTime,
         LeadTime = DefenseLeadTime,
         ParryWindow = System.Math.Max(PerfectWindow, ParryWindow),
         PerfectWindow = PerfectWindow,
         DodgeWindow = DodgeWindow,
-        WideMultiplier = WideWindowMultiplier,
     };
 
     /// <summary>Réglages du ressenti d'un coup, avec l'intensité des tremblements choisie par le joueur.</summary>
@@ -231,7 +228,6 @@ public partial class CombatRulesResource : Resource
         SneakDamage = SneakDamage,
         FuryAfterRound = FuryAfterRound,
         FuryPerRound = FuryPerRound,
-        StepsPerDecisionPoint = StepsPerDecisionPoint,
         MoralePerLevel = MoralePerLevel,
         MoraleCap = MoraleCap,
         AllyFallenMorale = AllyFallenMorale,

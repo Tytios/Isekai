@@ -74,6 +74,7 @@ Lore = "La preuve que la magie ne rend pas sage. Personne ne sait qui lui a appr
 Level = 3
 MaxHp = 16
 DecisionPoints = 10
+Pace = 2
 Deck = [ExtResource("r10"), ExtResource("r11")]
 FleeHealthRatio = 0.3
 StatusPreference = 4

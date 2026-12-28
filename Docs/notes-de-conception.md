@@ -318,7 +318,8 @@ Une réserve unique par tour, partagée entre jouer des cartes et se déplacer. 
 
 - 10 PD par tour au départ, augmentés par paliers de niveau du personnage, et modifiables par l'équipement, les cartes, les compétences, la fatigue et le moral.
 - PD non dépensés : perdus à la fin du tour, sauf compétence spéciale ou entraînement.
-- Déplacement : au départ 1 PD pour 2 cases. Modifiable par l'équipement, les monstres, le moral.
+- **Déplacement (refait le 28/12/2026, demandé par l'auteur après sa première partie)** : il ne coûte plus de PD. Chacun, héros ou monstre,
+  a **3 pas par tour** au départ, comme dans Dofus ; équipement, compétences, terrain et statuts les changent. On n'est plus au contact dès le premier tour.
 
 Exemples de coûts :
 
@@ -358,6 +359,7 @@ Remplacé par les cartes de compétence rares. Pourrait revenir plus tard sous u
 
 - Barre de fatigue qui diminue avec les actions physiques : combats (cartes jouées, déplacements en combat), longs trajets, récolte, artisanat physique, fuites.
 - Elle ne se recharge qu'en se reposant en lieu sûr (ville, village, auberge, campement). Le campement récupère moins bien que l'auberge.
+- **Adoucie le 28/12/2026 (demandé par l'auteur : le héros s'enlisait)** : fatigué sous 40 (−1 PD, 8 % plus lent), très fatigué sous 15. Un combat coûte 2, une carte 1, quatre pas 1 ; vingt dalles de marche, 1.
 - Buts : empêcher le farm intensif d'XP, rendre chaque engagement réfléchi, donner du sens aux retours en ville et au campement.
 - **Effets progressifs (décidé)** :
   - Fatigue légère : aucun effet.
@@ -368,7 +370,7 @@ Remplacé par les cartes de compétence rares. Pourrait revenir plus tard sous u
   - Nourriture et consommables récupèrent un peu de fatigue (lien avec la récolte et la cuisine).
   - Une compétence d'Endurance ou un entraînement ralentit la fatigue (spécialisation).
 - À décider : les actions magiques consomment-elles la même barre ou une autre ressource ?
-- Prototype (valeurs provisoires, `Data/fatigue_rules.tres`) : endurance sur 100 ; fatigue moyenne sous 60 (−2 PD, marche 25 % plus lente) ; forte sous 30 (2 cartes Épuisement, 2 PD pour s'en débarrasser) ; épuisement à 0 (le monstre attaque toujours avec l'initiative). Coûts : 3 par combat, 2 par carte jouée, 1 pour 2 pas en combat, 8 pour une fuite, 1 pour 8 cases en exploration. Le repos au campement remonte à 80 au plus.
+- Premier prototype, remplacé (`Data/fatigue_rules.tres` fait foi) : endurance sur 100 ; fatigue moyenne sous 60 (−2 PD, marche 25 % plus lente) ; forte sous 30 (2 cartes Épuisement, 2 PD pour s'en débarrasser) ; épuisement à 0 (le monstre attaque toujours avec l'initiative). Coûts : 3 par combat, 2 par carte jouée, 1 pour 2 pas en combat, 8 pour une fuite, 1 pour 8 cases en exploration. Le repos au campement remonte à 80 au plus.
 
 ### 7.9 Moral (décidé)
 
@@ -381,6 +383,10 @@ Remplacé par les cartes de compétence rares. Pourrait revenir plus tard sous u
 - **Pas de victoire automatique (décidé)** : même avec un écart énorme, le combat se joue. Sinon, on farmerait trop vite les monstres et le butin de bas niveau, et donc les quêtes de bas niveau de la guilde. Le moral rend ces combats rapides, la faible XP et la fatigue les rendent peu rentables.
 
 ### 7.10 Déroulement du tour : file d'actions, fantôme et validation (décidé le 16/12/2026)
+
+**Changé le 28/12/2026 (demandé par l'auteur) : marcher se fait tout de suite.** Un clic sur une case bleue, et le héros y va. C'est la seule
+action directe ; les cartes attendent toujours dans la file. Si les cartes prévues ne portaient plus
+de là-bas, elles se jouent d'abord, puis le héros marche : la case le dit au survol. Un pas ne se reprend pas.
 
 Le tour ne s'exécute plus action par action : le joueur **compose** son tour, puis le **valide**.
 
@@ -403,6 +409,14 @@ Le tour ne s'exécute plus action par action : le joueur **compose** son tour, p
 
 ### 7.11 Réactions en temps réel, inspiration Clair Obscur (décidé le 16/12/2026)
 
+**Refait le 28/12/2026 (demandé par l'auteur : trop facile, et rien ne l'annonçait).**
+
+- **Une annonce d'abord** : l'écran s'assombrit, « EN GARDE ! » s'affiche avec la touche, un trait part de l'attaquant. L'anneau ne vient qu'ensuite (0,6 s).
+- **Plus serré** : ±0,09 s pour parer, ±0,028 s pour le geste parfait, ±0,05 s pour esquiver. L'anneau n'a plus toujours la même durée : on lit le coup, on ne compte plus.
+- **L'expertise d'arme remplace l'option « parade facile »** : chaque carte d'une famille d'armes au niveau 3 ou plus élargit la marge de 9 %, jusqu'à huit
+  cartes. Cinq rangs : débutant, puis initié, aguerri, expert et maître à 1, 3, 5 et 8 cartes (`WeaponExpertise`). Elle se lit dans le sac, sur l'arme, et pendant la parade.
+- Il reste « parade automatique » (toujours simple, jamais parfaite), pour qui ne peut pas jouer de réflexes.
+
 But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pendant le tour de l'ennemi.
 
 - **Défense (décidé)** : pendant les attaques ennemies, une fenêtre de **parade** ou d'**esquive** s'ouvre au moment de l'impact (un anneau qui se resserre sur une bande dorée fixe, un seul appui).
@@ -418,7 +432,7 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
     - un enchaînement de base par arme, disponible dès le départ, pour apprendre la mécanique ;
     - les autres se débloquent par l'XP des cartes (ex. niveau 3 de Revers) ou par une branche d'évolution (§7.2), ce qui donne du sens à la progression ;
     - quelques enchaînements cachés se découvrent en jouant, comme Estoc plongeant.
-- **Accessibilité** : option « fenêtres larges », ou « réactions automatiques » (réussite simple assurée, jamais parfaite).
+- **Accessibilité** : option « parade automatique » (réussite simple assurée, jamais parfaite).
 - **Défense : choix de réalisation (16/12/2026, à valider)** :
   - Espace ou F : parer.
   - **Esquive (25/12/2026, validée par l'auteur, réalisée)** : Maj, pendant le même anneau, entre les deux traits bleus (±0,09 s, deux fois plus serré que la parade). Réussie : la carte entière part dans le vide, statuts et recul compris, et le héros saute sur une case libre. Ratée : la moitié de dégâts en plus. Impossible les pieds pris (toile, crachat), sans case libre, ou contre un coup de zone. Les « réactions automatiques » parent toujours, elles n'esquivent pas.
@@ -486,9 +500,15 @@ règle toujours la vitesse générale. Passer un combat trop facile a été refu
 ### 7.16 Boussole (26/12/2026, demandé par l'auteur, réalisé)
 
 - Une rose des vents déroulée en barre, en haut de l'écran : ce qui est au milieu est droit devant.
-- En bleu, le camp, les villages connus et les donjons proches ; en or, les buts (quêtes validées, histoires, épreuve, chasse).
+- En bleu, le camp, les villages connus et les donjons proches ; en or, les buts (quêtes suivies, histoires, épreuve, chasse).
   Le nom et la distance s'écrivent quand on regarde vers le repère. Un but hors du champ reste au bord, du côté où tourner.
-- Discrète : ni cadre ni fond, petite et à demi transparente. Rien que la carte ne sache déjà. Absente en combat, sous un toit et sous terre. Se coupe dans « Confort de lecture ».
+- Discrète : ni cadre ni fond, petite et à demi transparente. Rien que la carte ne sache déjà. Absente en combat et sous un toit ; sous terre, elle ne montre que la sortie. Se coupe dans « Confort de lecture ».
+
+### 7.16 bis Quêtes suivies (28/12/2026, demandé par l'auteur, réalisé)
+
+- Trois quêtes au plus restent à droite de l'écran en explorant : titre, but, compte, un filet qui se remplit ; remplies, où aller. Ni cadre ni fenêtre.
+- De toutes sortes : guilde, villages à relever, services. Une nouvelle s'y met s'il reste de la place ; on choisit dans le carnet (J).
+- Seules les quêtes suivies ont leur losange d'or sur la boussole. Règles : `QuestTracking`.
 
 ### 7.17 Cadre du héros replié (26/12/2026, demandé par l'auteur, réalisé)
 
@@ -558,6 +578,7 @@ Pour régler le rythme sur une vraie partie plutôt que sur des combats joués p
 - **Deux échelles (décidé)** : en exploration, le monde est fait de très grandes dalles hexagonales (impression de grandeur, à la manière des cartes d'exploration de certains JRPG). Quand un monstre engage le combat (ou que le joueur l'attaque), le combat est instancié sur une carte à part en petites cases, générée à partir de la grande dalle où se trouve le joueur.
 - Pas de map générique : le décor de la carte de combat vient de la dalle. Une dalle de forêt donne beaucoup d'arbres qui coupent la ligne de vue et le passage ; une prairie, presque rien ; une colline, des reliefs. Le bord de la carte reprend les dalles voisines (lisière de forêt, rive d'un lac).
 - Le motif du terrain dépend donc du lieu : forêt dense, falaise, gué, ruines…
+- **Agrandie le 28/12/2026 (demandé par l'auteur)** : la carte de combat est plus vaste, on part plus loin les uns des autres. Attaqué par surprise, on choisit quand même sa case de départ ; l'adversaire joue le premier.
 - Prototype : dalles d'exploration de 10 m (petites cases de 2 m en combat), zone de combat de rayon 5 entourée d'une couronne de décor voilée ; les combattants partent face à face, dans la direction où le monstre se trouvait, plus écartés s'il venait de loin.
 - **Chaque endroit a son terrain (25/12/2026, demandé par l'auteur, réalisé)** : plaine, forêt, rochers, colline, rive, route, ruines, grotte, salle bâtie (`ArenaPlace`). La taille change (rayon 4 à 7), plus grande quand on est nombreux. Obstacles du lieu : pans de mur et caisses dans les ruines, caisses renversées sur la route, stalagmites en grotte. Départs tirés au sort mais logiques : chacun arrive de son côté, une bête surprise peut être de flanc. On vérifie toujours que tout le monde peut se rejoindre et fuir.
 - Positions de départ variables, selon la direction d'où vient chacun au moment du contact.
@@ -876,10 +897,10 @@ Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou 
   - **Joslin, le barde, fait la musique** : elle part de son luth, forte près de l'estrade, lointaine dans le coin opposé. Entre deux airs, il salue, la salle applaudit, et il accorde. La nuit, il joue plus bas. Quand on lui parle, il baisse le ton.
   - Un chat, un feu de cheminée.
 - **Chaque papier a son auteur**, son écriture (trois mains différentes) et le sceau de cire de son rang. Les quêtes sont écrites par des gens du pays, pas par « la guilde ».
-- **Le comptoir de Lysette** (24/12/2026, demandé par l'auteur) : arracher un papier ne suffit pas.
-  - Il faut le **faire valider** au comptoir. Tant qu'il ne l'est pas, rien ne compte (ni victimes, ni récoltes).
-  - En tamponnant, elle donne un **conseil écrit pour cette quête-là**, avec douceur (`Advice` de chaque quête ; ses autres phrases : `Data/Villages/counter_talk.tres`).
-  - C'est à elle aussi que la quête se **rend**, et à elle qu'on dit qu'on y **renonce** : le papier retourne à sa place au tableau. Sans marque s'il n'était pas encore validé.
+- **Le comptoir de Lysette** (24/12/2026, demandé par l'auteur).
+  - **Plus de validation (28/12/2026, demandé par l'auteur)** : un papier arraché, et la quête commence. On ne passe la voir que si l'on veut.
+  - Elle donne, si on le lui demande, un **conseil écrit pour cette quête-là**, avec douceur (`Advice` de chaque quête ; ses autres phrases : `Data/Villages/counter_talk.tres`).
+  - C'est à elle aussi que la quête se **rend**, et à elle qu'on dit qu'on y **renonce** : le papier retourne à sa place au tableau. Sans marque si rien n'était commencé.
 - Elwen, à côté, présente les groupes à engager.
 - Règles dans la simulation : `QuestBoard` (papiers, jour, qui peut prendre quoi), `HallLife` (allées et venues), `TableTalk` (conversations) et `HallService` (commandes, vaisselle, ménage). Affichage : `GuildHallView` et sa base `TavernView`, `HallCrowd`, `HallStaff`, `HallBard`, `HallTable`, `SwingDoor`, `HeadTurn`, `QuestBoardView`.
 - **Les tavernes reprennent tout cela** (demandé par l'auteur) : mode d'emploi au §10.5.1.
@@ -930,7 +951,7 @@ Règles dans la simulation : `TavernBrawl` (déroulé des bagarres), `TavernDeco
 ### 10.6 Quêtes ratées et mensonges (23/12/2026, réalisé)
 
 - **Le monde n'attend pas.** Le groupe qui prend un papier part pour de bon. S'il échoue, il rentre amoindri, ou pas du tout, et le papier revient au tableau taché, annoté d'une autre main, avec une prime relevée (l'ancienne est barrée).
-- Même sort pour le héros : tomber face à la cible d'une quête, ou renoncer après l'avoir fait valider, marque son papier.
+- Même sort pour le héros : tomber face à la cible d'une quête, ou renoncer après l'avoir commencée, marque son papier.
 - **Certains auteurs mentent** (ou comptent mal) : une fois le compte annoncé atteint, on découvre la vérité, et la prime monte d'autant. Quatre quêtes : les gobelins, le voleur du lavoir, les chacals, les serpents.
 - **Trente-huit quêtes écrites à la main**, avec la voix de chacun, ses fautes, et sa réponse quand on lui rend service (`Thanks`). Ton : humour sec, tendresse cachée. Les fautes des papiers sont **voulues** : ne pas les corriger.
 - **Carnet de quêtes** (touche J) : les papiers arrachés, tels quels, et l'avancée comptée en bâtons.
@@ -1138,6 +1159,8 @@ Fiches dans `Data/Encounters/` (l'auteur peut en ajouter sans code), règles dan
 - **Trois villages presque morts**, loin les uns des autres : Les Essarts (bois), Valronce (vergers), Hauteclame (pierre, le plus loin).
   Deux habitants y restent, et une porte sortie de ses gonds où sont cloués des papiers.
 - **Neuf lieux chacun**. Devant chaque ruine, on lit ce qu'il faut : des matériaux, une chasse, ou les deux. On apporte en plusieurs fois.
+  **Depuis le 28/12/2026** : un seul geste dépose tout ce que le sac a d'utile, pour tous les lieux, même ceux qui attendent leur tour. Les bêtes abattues
+  comptent même si la demande n'a pas encore été lue.
   Plusieurs demandes sont ouvertes à la fois ; l'ordre est au joueur, sauf la tour et la guilde, à la fin.
 - **Relevé tout de suite**, sous les yeux : le lieu est rebâti, quelqu'un revient y vivre, et rend service (forge, chambre, étal, don du jour).
 - **Cinq étapes** : désert, quelques feux, hameau, village, bourg. Les couleurs, la musique, les passants, les lampes, les maisons suivent.

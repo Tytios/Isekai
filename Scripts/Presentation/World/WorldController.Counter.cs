@@ -76,7 +76,7 @@ public partial class WorldController
     {
         foreach (string id in new[] { "gather_herbs", "hunt_goblins" })
         {
-            _guild.Accept(id, _inventory, PlaySeconds, signed: false);
+            _guild.Accept(id, _inventory, PlaySeconds);
         }
 
         OpenCounter(Villagers.First(v => v.Data.Post == "desk"));
@@ -112,7 +112,6 @@ public partial class WorldController
 
         List<QuestStatus> held = _guild.ActiveQuests.Select(StatusNow).ToList();
         return Say(held.Contains(QuestStatus.Ready) ? talk.Ready
-            : held.Contains(QuestStatus.Unsigned) ? talk.Paper
             : _heroHp < MaxHeroHp * 0.5f ? talk.Hurt
             : DayClock.IsNight(WorldHour) ? talk.Night
             : talk.Day);
@@ -136,8 +135,8 @@ public partial class WorldController
                         return TurnInQuest(quest.Id) is { } done ? $"{Say(Village?.Counter?.TurnedIn ?? System.Array.Empty<string>())}\n{done}" : "Il manque quelque chose.";
                     }));
                     break;
-                case QuestStatus.Unsigned:
-                    choices.Add(new MenuChoice($"FAIRE VALIDER « {quest.Title.ToUpperInvariant()} »", () => SignQuest(clerk, quest)));
+                case QuestStatus.Active:
+                    choices.Add(new MenuChoice($"UN CONSEIL POUR « {quest.Title.ToUpperInvariant()} » ?", () => AdviceFor(quest)));
                     break;
             }
         }
@@ -158,16 +157,6 @@ public partial class WorldController
         choices.Add(new MenuChoice("DISCUTER", () => Talk(clerk.Data.Id).Replace($"{clerk.Data.Name} : ", string.Empty)));
         choices.AddRange(TradeChoices(clerk));
         return choices;
-    }
-
-    /// <summary>Coup de tampon : la quête commence, avec un conseil.</summary>
-    private string SignQuest(Villager clerk, QuestDefinition quest)
-    {
-        _guild.Sign(quest.Id);
-        Stamp(clerk);
-        Log.Info(LogCategory, $"Quête validée au comptoir : {quest.Title}.");
-        AfterCounter();
-        return AdviceFor(quest);
     }
 
     /// <summary>Le conseil écrit avec la quête, ou un conseil général pour les annonces nées en cours de partie.</summary>
@@ -197,7 +186,7 @@ public partial class WorldController
                     WithdrawQuest(q.Id);
                     Game.Instance.Audio.Play(Sfx.PaperTouch, 4f);
                     return Say(Village?.Counter?.Withdrawn ?? System.Array.Empty<string>());
-                }, true, StatusNow(q) == QuestStatus.Unsigned ? "Papier pas encore validé : il retourne intact au tableau." : "L'avancement de cette quête sera perdu."))
+                }, true, _guild.Progress(q, _inventory) == 0 ? "Rien n'est commencé : le papier retourne intact au tableau." : "L'avancement de cette quête sera perdu."))
                 .ToList();
             choices.Add(new MenuChoice("FINALEMENT, JE GARDE TOUT", () =>
             {
@@ -210,7 +199,7 @@ public partial class WorldController
     /// <summary>Le héros renonce à une quête : son papier retourne au tableau, à sa punaise.</summary>
     private void WithdrawQuest(string questId)
     {
-        bool begun = !_guild.IsUnsigned(questId);
+        bool begun = _guild.Quests.FirstOrDefault(q => q.Id == questId) is { } dropped && _guild.Progress(dropped, _inventory) > 0;
         if (!_guild.Abandon(questId))
         {
             return;
@@ -219,7 +208,7 @@ public partial class WorldController
         if (begun)
         {
             RememberDeed(DeedKind.QuestDropped, _guild.Quests.FirstOrDefault(q => q.Id == questId)?.Title ?? "cette quête");
-            // Une quête commencée puis laissée garde un mot sur son papier ; un papier jamais validé, non.
+            // Une quête commencée puis laissée garde un mot sur son papier ; un papier rendu tout de suite, non.
             _fates.Mark(questId, QuestFate.GivenUp, _boardRandom.Next(0, 100000));
         }
 

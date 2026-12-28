@@ -64,6 +64,7 @@ IsHeavy = true
 IsFireproof = true
 MaxHp = 176
 DecisionPoints = 12
+Pace = 4
 Deck = [ExtResource("r8"), ExtResource("r9"), ExtResource("r10")]
 Armor = 3
 SeeksContact = true

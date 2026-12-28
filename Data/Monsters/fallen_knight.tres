@@ -73,6 +73,7 @@ Lore = "L’armure tient debout par habitude. Dedans, il reste un serment et un 
 Level = 11
 MaxHp = 66
 DecisionPoints = 11
+Pace = 2
 Deck = [ExtResource("r10"), ExtResource("r11"), ExtResource("r12")]
 Armor = 3
 SeeksContact = true

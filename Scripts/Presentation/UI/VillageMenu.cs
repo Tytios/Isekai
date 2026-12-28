@@ -392,7 +392,7 @@ public partial class VillageMenu : CanvasLayer
         string progress = status is QuestStatus.Active or QuestStatus.Ready ? $"{guild.Progress(quest, _host.Inventory)} / {guild.CountOf(quest)}" : $"×{quest.Count}";
         text.AddChild(new Label { Text = $"{target} {progress}   ·   Récompense : {Coins.Text(_host.BountyOf(quest))}, {quest.RewardXp} XP, {quest.RankPoints} pts de rang" }.Tint(status == QuestStatus.Ready ? ReadyColor : GoldColor));
 
-        string state = status switch { QuestStatus.Ready => "À RENDRE AU COMPTOIR", QuestStatus.Unsigned => "À VALIDER AU COMPTOIR", _ => "EN COURS" };
+        string state = status == QuestStatus.Ready ? "À RENDRE AU COMPTOIR" : "EN COURS";
         row.AddChild(new Label { Text = state, CustomMinimumSize = new Vector2(230, 0), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = "MutedLabel" });
         return panel;
     }

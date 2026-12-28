@@ -68,6 +68,7 @@ Portrait = ExtResource("r7")
 Level = 7
 MaxHp = 62
 DecisionPoints = 9
+Pace = 2
 Deck = [ExtResource("r8"), ExtResource("r9"), ExtResource("r10")]
 SeeksContact = true
 Temperament = 2

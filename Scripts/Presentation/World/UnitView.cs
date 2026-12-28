@@ -49,6 +49,7 @@ public partial class UnitView : Node3D
     {
         Idle,
         Walk,
+        Trot,
         Run,
         Sprint,
     }
@@ -365,7 +366,7 @@ public partial class UnitView : Node3D
             // Le corps devance l'élan au départ, se retient au freinage et penche vers l'intérieur du virage.
             float push = (_speed - speedBefore) / dt;
             float lean = 1f - Mathf.Exp(-9f * dt);
-            _lean = _lean.Lerp(new Vector2(Mathf.Clamp(push * 0.014f, -0.12f, 0.16f), Mathf.Clamp(-turn * _speed * 0.014f, -0.17f, 0.17f)), lean);
+            _lean = _lean.Lerp(new Vector2(Mathf.Clamp(push * 0.008f, -0.07f, 0.09f), Mathf.Clamp(-turn * _speed * 0.014f, -0.17f, 0.17f)), lean);
             _model.Rotation = new Vector3(_lying ? LyingTilt : _lean.X, _model.Rotation.Y, _lying ? 0f : _lean.Y);
         }
 
@@ -393,7 +394,8 @@ public partial class UnitView : Node3D
             return;
         }
 
-        Gait gait = GaitFor(_speed);
+        // Au départ, on prend tout de suite l'allure voulue : passer par la marche en un clin d'œil faisait un à-coup.
+        Gait gait = GaitFor(_speed > 0.18f ? Mathf.Max(_speed, IntendedSpeed) : _speed);
         if (gait != _gait || !_looping)
         {
             bool striding = _looping && _gait != Gait.Idle && gait != Gait.Idle;
@@ -404,7 +406,7 @@ public partial class UnitView : Node3D
             }
             else
             {
-                PlayLoop(gait switch { Gait.Sprint => _visual.SprintAnimation, Gait.Run => _visual.RunAnimation, _ => _sneaking ? _visual.SneakAnimation : _visual.WalkAnimation }, blend: 0.26, keepStride: striding);
+                PlayLoop(gait switch { Gait.Sprint => _visual.SprintAnimation, Gait.Run => _visual.RunAnimation, Gait.Trot => GaitMix.Name, _ => _sneaking ? _visual.SneakAnimation : _visual.WalkAnimation }, blend: striding ? 0.3 : 0.2, keepStride: striding);
             }
         }
 
@@ -438,7 +440,17 @@ public partial class UnitView : Node3D
     }
 
     private float PaceOf(Gait gait)
-        => gait switch { Gait.Sprint => _visual.SprintPace, Gait.Run => _visual.RunPace, _ => _sneaking ? _visual.SneakPace : _visual.WalkPace };
+        => gait switch { Gait.Sprint => _visual.SprintPace, Gait.Run => _visual.RunPace, Gait.Trot => TrotPace, _ => _sneaking ? _visual.SneakPace : _visual.WalkPace };
+
+    /// <summary>Vitesse vers laquelle il va (donnée par qui le conduit) : il prend la bonne allure sans passer par toutes les autres.</summary>
+    public float IntendedSpeed { get; set; }
+
+    /// <summary>Le pas vif, entre marche et course (<see cref="GaitMix"/>) ; 0 : le modèle ne sait pas le faire.</summary>
+    private float TrotPace => _player!.HasAnimation(GaitMix.Name) ? _visual.WalkPace + ((_visual.RunPace - _visual.WalkPace) * TrotShare) : 0f;
+
+    /// <summary>Où tombe le pas vif entre la marche et la course, mesuré sur les pieds.</summary>
+    private const float TrotUntil = 1.2f;
+    private const float TrotShare = 0.68f;
 
     /// <summary>
     /// Allure adaptée à une vitesse. On change à mi-chemin entre deux allures, avec une marge pour ne
@@ -454,6 +466,12 @@ public partial class UnitView : Node3D
         if (_sneaking)
         {
             return Gait.Walk;
+        }
+
+        // Le pas vif tient jusqu'à la pleine course : c'est l'allure ordinaire du voyage.
+        if (TrotPace is > 0f and var trot && speed <= _visual.RunPace * TrotUntil * _visual.Scale * (_gait <= Gait.Trot ? 1.04f : 0.94f))
+        {
+            return speed > Mathf.Sqrt(_visual.WalkPace * trot) * _visual.Scale * (_gait >= Gait.Trot ? 0.92f : 1.04f) ? Gait.Trot : Gait.Walk;
         }
 
         foreach ((Gait fast, Gait slow) in new[] { (Gait.Sprint, Gait.Run), (Gait.Run, Gait.Walk) })
@@ -809,7 +827,7 @@ public partial class UnitView : Node3D
     /// </summary>
     private void FollowMount(UnitView mount)
     {
-        string wanted = mount._gait switch { Gait.Sprint => "Ride_Gallop", Gait.Run => "Ride_Trot", Gait.Walk => "Ride_Walk", _ => "Ride_Idle" };
+        string wanted = mount._gait switch { Gait.Sprint => "Ride_Gallop", Gait.Run or Gait.Trot => "Ride_Trot", Gait.Walk => "Ride_Walk", _ => "Ride_Idle" };
         if (Posture != wanted)
         {
             Posture = wanted;
@@ -1095,7 +1113,7 @@ public partial class UnitView : Node3D
     }
 
     /// <summary>Attente du moment : garde de l'arme au combat, sinon une pose détendue.</summary>
-    private void PlayRest(string? variant = null, double blend = 0.34)
+    private void PlayRest(string? variant = null, double blend = 0.38)
     {
         _restFor = 7f + GD.Randf() * 9f;
         string guard = Armed ? _items.Select(i => i.GuardAnimation).Prepend(_visual.GuardAnimation).FirstOrDefault(g => g.Length > 0) ?? string.Empty : string.Empty;
@@ -1163,6 +1181,7 @@ public partial class UnitView : Node3D
         }
 
         AnimationLibrary library = MergeAnimationSources(visual);
+        GaitMix.AddTo(library, visual.WalkAnimation, visual.RunAnimation);
 
         var player = new AnimationPlayer { Name = "AnimationPlayer" };
         model.AddChild(player);

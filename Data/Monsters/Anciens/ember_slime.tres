@@ -40,6 +40,7 @@ Level = 4
 IsFireproof = true
 MaxHp = 22
 DecisionPoints = 10
+Pace = 2
 Deck = [ExtResource("r5"), ExtResource("r6")]
 StatusPreference = 5
 SeeksContact = true

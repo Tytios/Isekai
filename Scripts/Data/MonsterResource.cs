@@ -58,6 +58,10 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.Range, "1,30")]
     public int DecisionPoints { get; set; } = 8;
 
+    /// <summary>Pas par tour, à part des PD : 3 pour la plupart, 4 pour une bête rapide, 2 pour un lourdaud ou un tireur.</summary>
+    [Export(PropertyHint.Range, "0,8")]
+    public int Pace { get; set; } = 3;
+
     /// <summary>Dégâts retirés à chaque coup reçu (roche, armure).</summary>
     [Export(PropertyHint.Range, "0,10")]
     public int Armor { get; set; }

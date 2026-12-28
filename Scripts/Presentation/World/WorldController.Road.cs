@@ -403,7 +403,7 @@ public partial class WorldController
         StopWalking();
         _heroView.FaceTowards(caravan.View.GlobalPosition);
         string to = living.Towns[trip.To].Plan.Name;
-        QuestDefinition? job = _guild.ActiveQuests.FirstOrDefault(q => q.Id == caravan.Id && !_guild.IsUnsigned(q.Id));
+        QuestDefinition? job = _guild.ActiveQuests.FirstOrDefault(q => q.Id == caravan.Id);
         string hello = trip.OnRoad
             ? caravan.Who.Greetings.Length == 0 ? "« Bonjour. »" : caravan.Who.Greetings[trip.Trip % caravan.Who.Greetings.Length]
             : job is not null ? $"« C'est toi, l'escorte ? Je t'imaginais plus grand. Bon. {to}, sans s'arrêter. »"

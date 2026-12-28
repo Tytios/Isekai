@@ -350,10 +350,13 @@ public sealed record GuildSave
 
     /// <summary>Groupes partis en quête et papiers marqués par un échec.</summary>
     public Isekai.Simulation.Town.QuestFatesSave? Fates { get; init; }
+
+    /// <summary>Quêtes gardées à l'écran (<c>null</c> : ancienne partie, les premières s'y mettent).</summary>
+    public Isekai.Simulation.Town.QuestTrackingSave? Tracking { get; init; }
 }
 
 /// <summary>Une quête acceptée et son avancement (monstres tués, pour une chasse).</summary>
-public sealed record QuestProgressSave(string Id, int Progress, bool Revealed = false, bool Unsigned = false);
+public sealed record QuestProgressSave(string Id, int Progress, bool Revealed = false);
 
 /// <summary>Lecture et écriture des sauvegardes en JSON, et passage depuis/vers les objets du jeu.</summary>
 public static class SaveCodec

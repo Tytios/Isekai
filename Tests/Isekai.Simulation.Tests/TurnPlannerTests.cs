@@ -27,9 +27,9 @@ public class TurnPlannerTests
 
         // … mais l'aperçu montre le fantôme et les dégâts exacts.
         Assert.Equal(new HexCoord(2, 0), planner.Ghost.Position);
-        Assert.Equal(5, planner.Ghost.DecisionPoints);
+        Assert.Equal(6, planner.Ghost.DecisionPoints);
         Assert.Equal(8, planner.Project(monster).Hp);
-        Assert.Equal(5, planner.TotalCost);
+        Assert.Equal(4, planner.TotalCost);
     }
 
     [Fact]
@@ -80,24 +80,45 @@ public class TurnPlannerTests
     }
 
     [Fact]
-    public void RemovingAnAction_RecomputesTheFollowingCosts()
+    public void RemovingAnAction_RecomputesTheFollowingPaths()
     {
         Combatant hero = TestCards.Hero(HexCoord.Zero);
         Combatant monster = TestCards.Monster(new HexCoord(-4, 0));
         CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, monster);
         var planner = new TurnPlanner(combat, hero);
 
-        // Un pas (1 PD, un pas gardé), puis un autre pas (gratuit grâce au pas gardé).
         planner.TryAddMove(new HexCoord(1, 0));
         planner.TryAddMove(new HexCoord(2, 0));
-        Assert.Equal(new[] { 1, 0 }, planner.Actions.Select(a => a.Cost));
+        Assert.Equal((0, 1), (planner.TotalCost, planner.Ghost.StepsLeft));
 
         planner.RemoveAt(0);
 
-        // Depuis le départ, aller en (2, 0) fait 2 pas : 1 PD.
+        // Depuis le départ, aller en (2, 0) fait 2 pas.
         PlannedMove move = Assert.IsType<PlannedMove>(Assert.Single(planner.Actions));
-        Assert.Equal(1, move.Cost);
         Assert.Equal(2, move.Path.Count);
+    }
+
+    [Fact]
+    public void Walking_IsAllowedNow_OnlyWhileTheQueueStillHolds()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero);
+        Combatant monster = TestCards.Monster(new HexCoord(1, 0));
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, monster);
+        var planner = new TurnPlanner(combat, hero);
+        planner.TryAddCard(TestCards.InHand(hero, TestCards.Strike), monster);
+
+        // Tourner autour de l'ennemi, oui ; s'éloigner, le coup prévu ne porterait plus.
+        Assert.True(planner.HoldsAfterWalk(new HexCoord(1, -1)));
+        Assert.False(planner.HoldsAfterWalk(new HexCoord(-2, 0)));
+        Assert.Equal(HexCoord.Zero, hero.Position);
+
+        // Il marche pour de vrai : la file reste, jouée depuis la nouvelle case.
+        Assert.True(combat.TryMove(hero, new HexCoord(1, -1)));
+        planner.Refresh();
+        Assert.Single(planner.Actions);
+        planner.ExecuteNext();
+        planner.Finish(endTurn: false);
+        Assert.True(planner.IsEmpty && combat.CanAct(hero) && monster.Hp < monster.MaxHp);
     }
 
     [Fact]

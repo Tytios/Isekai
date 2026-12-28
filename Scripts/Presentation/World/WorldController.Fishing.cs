@@ -193,7 +193,7 @@ public partial class WorldController
         FishingSpot.Ring(spot, Vector3.Zero, 0.8f, 1.2f);
         _inventory.TryRemove(bait.Id, 1);
         WearRod(FishingRod.CastWear);
-        _line = new FishingLine(fish, Seed, _fishLog.Casts, ReachOf(best), Game.Instance.Settings.WideReactionWindows);
+        _line = new FishingLine(fish, Seed, _fishLog.Casts, ReachOf(best));
         _shownStroke = 0;
         _fishLog = _fishLog with { Casts = _fishLog.Casts + 1 };
     }

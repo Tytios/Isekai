@@ -116,7 +116,7 @@ public class GearKnackTests
         CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, weak, other);
         int left = hero.DecisionPoints - TestCards.Strike.Cost;
         combat.TryPlayCard(hero, TestCards.InHand(hero, TestCards.Strike), weak);
-        Assert.Equal((3, left), (hero.FreeSteps, hero.DecisionPoints));
+        Assert.Equal((6, left), (hero.StepsLeft, hero.DecisionPoints));
     }
 
     [Fact]

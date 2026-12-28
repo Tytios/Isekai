@@ -190,8 +190,7 @@ public sealed class FishingLine
     /// <param name="seed">Graine du monde.</param>
     /// <param name="cast">Numéro du lancer.</param>
     /// <param name="reach">Largeur de bande que donne la canne.</param>
-    /// <param name="isWide">Option « fenêtres larges ».</param>
-    public FishingLine(Catch fish, int seed, int cast, double reach = 1, bool isWide = false)
+    public FishingLine(Catch fish, int seed, int cast, double reach = 1)
     {
         Fish = fish;
         _random = Draw.For(seed, "fish-line", cast);
@@ -203,7 +202,7 @@ public sealed class FishingLine
         }
 
         double strength = fish.Kind.Strength;
-        _window = Math.Max(TightestWindow, BaseWindow * (1.2 - (0.72 * strength)) * reach) * (isWide ? 2 : 1);
+        _window = Math.Max(TightestWindow, BaseWindow * (1.2 - (0.72 * strength)) * reach);
         double share = fish.Kind.MaxSize <= fish.Kind.MinSize ? 0.5 : (fish.Size - fish.Kind.MinSize) / (double)(fish.Kind.MaxSize - fish.Kind.MinSize);
         Length = Math.Max(2, (int)Math.Round(fish.Kind.Length * (0.85 + (0.4 * share))));
         Stroke = NextStroke();

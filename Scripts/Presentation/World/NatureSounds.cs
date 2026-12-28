@@ -39,7 +39,8 @@ public partial class NatureSounds : Node3D
         Bed("crickets_loop", -9f, a => a.Crickets);
         Bed("cicadas_loop", -14f, a => a.Cicadas);
         Bed("leaves_loop", -9f, a => a.Leaves);
-        Bed("river_loop", -4f, a => a.Water);
+        // Un lac clapote : tout bas, tout près du bord, et par moments seulement.
+        Bed("river_loop", -21f, a => a.Water * Soundscape.Lapping(_time));
         Bed("cave_loop", -5f, a => a.Cave);
         foreach ((string name, int count) in new[] { ("bird", 5), ("owl", 2), ("drip", 3), ("anvil", 2), ("bell", 1) })
         {

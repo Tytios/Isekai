@@ -72,7 +72,7 @@ public partial class QuestResource : Resource
     [Export(PropertyHint.MultilineText)]
     public string Reveal { get; set; } = string.Empty;
 
-    /// <summary>Conseil de la réceptionniste quand elle valide le papier.</summary>
+    /// <summary>Conseil de la réceptionniste quand on le lui demande.</summary>
     [Export(PropertyHint.MultilineText)]
     public string Advice { get; set; } = string.Empty;
 

@@ -469,16 +469,28 @@ public partial class WorldController
         Probe(!view.IsBusy, "la main reste occupée après avoir arraché un papier");
         view.Close();
         Probe(!MenuOpen && _heroView.Visible, "on ne revient pas du tableau");
-        Probe(_guild.IsUnsigned(taken) && _choiceMenu.IsOpen == false, "un papier arraché compte sans passer au comptoir");
+        Probe(_guild.StatusOf(_guild.Quests.First(q => q.Id == taken), _inventory, PlaySeconds) == QuestStatus.Active && _choiceMenu.IsOpen == false, "un papier arraché ne compte pas tout de suite");
+        Probe(_tracking.Follows(taken) && _questPanel!.Lines.Any(l => l.Id == taken) && CompassMarks().Count(m => m.IsGoal) <= QuestTracking.Max + 1, "la quête prise n'est pas suivie");
+        Probe(FollowQuest(taken) && !_tracking.Follows(taken) && FollowQuest(taken) && _tracking.Follows(taken), "on ne choisit pas les quêtes suivies");
         Villager clerk = Villagers.First(v => v.Data.Post == "desk");
         QuestDefinition paper = _guild.Quests.First(q => q.Id == taken);
         OpenCounter(clerk);
-        Probe(MenuOpen && CounterChoices(clerk).Any(c => c.Label.StartsWith("FAIRE VALIDER", StringComparison.Ordinal)), "le comptoir ne propose pas de valider le papier");
-        Probe(SignQuest(clerk, paper).Length > 20 && !_guild.IsUnsigned(taken), "la réceptionniste valide sans donner de conseil");
+        Probe(MenuOpen && CounterChoices(clerk).Any(c => c.Label.StartsWith("UN CONSEIL", StringComparison.Ordinal)), "le comptoir ne donne pas de conseil");
+        Probe(AdviceFor(paper).Length > 20, "la réceptionniste n'a pas de conseil");
         Probe(_counterView?.Current == true, "on ne voit pas la réceptionniste pendant la conversation");
         _choiceMenu.Close();
         await Frames(2);
         Probe(Camera.Current && _heroView.Visible && Hud.Visible, "la vue ne revient pas après le comptoir");
+        // Commencée, puis laissée : le papier en garde la trace.
+        if (paper.Kind == QuestKind.Gather)
+        {
+            _inventory.Add(paper.TargetId, 1);
+        }
+        else
+        {
+            _guild.Record(paper.Kind, paper.TargetId);
+        }
+
         WithdrawQuest(taken);
         Probe(Board.Papers[near.Key] == taken, "le papier rendu ne retourne pas à sa punaise");
         foreach (QuestResource quest in _settlements.SelectMany(s => s.Data.Quests))

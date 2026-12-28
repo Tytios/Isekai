@@ -25,8 +25,19 @@ public partial class ReactionRing : Control
     private const float TargetRadius = 84f;
     private const float StartRadius = 240f;
 
-    /// <summary>Durée de l'éclat doré qui annonce le geste.</summary>
+    /// <summary>Durée de l'éclat doré quand l'anneau se met à bouger.</summary>
     private const double FlareSeconds = 0.42;
+
+    /// <summary>Hauteur du bandeau d'annonce, et sa distance à l'anneau grand ouvert.</summary>
+    private const float BandHeight = 118f;
+    private const float BandGap = 14f;
+
+    /// <summary>L'annonce d'un geste : elle occupe l'écran un court instant, avant que l'anneau ne bouge.</summary>
+    /// <param name="Title">Le mot qu'on lit du coin de l'œil (« EN GARDE ! »).</param>
+    /// <param name="Detail">Qui frappe, et avec quoi.</param>
+    /// <param name="Tint">Rouge pour se défendre, or pour attaquer.</param>
+    /// <param name="From">D'où vient le coup, à l'écran (<c>null</c> : de soi).</param>
+    public sealed record Herald(string Title, string Detail, Color Tint, Vector2? From);
 
     private static readonly Color Gold = Inks.Gold;
     private static readonly Color Bright = new(1f, 0.95f, 0.78f);
@@ -37,6 +48,11 @@ public partial class ReactionRing : Control
     private Label _hint = null!;
     private Label _dodgeHint = null!;
     private Label _result = null!;
+    private Label _title = null!;
+    private Label _detail = null!;
+    private Label _expertise = null!;
+    private Herald? _herald;
+    private double _heraldSeconds;
     private double _elapsed;
     private double _lead = 1;
     private double _window;
@@ -46,13 +62,15 @@ public partial class ReactionRing : Control
     private Color _verdictColor;
     private Tween? _fade;
 
-    /// <summary>Secondes depuis l'annonce ; l'impact est à la fin du resserrement.</summary>
+    /// <summary>Secondes depuis que l'anneau bouge (négatif : l'annonce dure encore) ; l'impact est à la fin du resserrement.</summary>
     public double Elapsed
     {
         get => _elapsed;
         set
         {
             _elapsed = value;
+            _heraldSeconds = Math.Max(_heraldSeconds, -value);
+            PlaceHerald();
             QueueRedraw();
         }
     }
@@ -70,6 +88,9 @@ public partial class ReactionRing : Control
         _key.VerticalAlignment = VerticalAlignment.Center;
         _hint = Text(20, new Vector2(-260f, TargetRadius + 58f), new Vector2(520f, 30f));
         _dodgeHint = Text(18, new Vector2(-320f, TargetRadius + 88f), new Vector2(640f, 28f));
+        _expertise = Text(16, new Vector2(-320f, TargetRadius + 118f), new Vector2(640f, 24f));
+        _title = Text(58, new Vector2(-600f, 0f), new Vector2(1200f, 74f));
+        _detail = Text(20, new Vector2(-600f, 0f), new Vector2(1200f, 30f));
         _result = Text(36, new Vector2(-260f, -TargetRadius - 108f), new Vector2(520f, 50f));
     }
 
@@ -90,11 +111,22 @@ public partial class ReactionRing : Control
     /// <param name="perfect">Écart toléré pour un geste parfait.</param>
     /// <param name="dodge">Écart toléré pour esquiver (0 : on ne peut pas).</param>
     /// <param name="key">Touche à appuyer, si ce n'est pas celle de la parade.</param>
-    public void Begin(string action, double lead, double window, double perfect, double dodge = 0, string? key = null)
+    /// <param name="herald">Ce qui prévient du geste.</param>
+    /// <param name="expertise">Ce que l'expertise d'arme fait gagner (vide : rien).</param>
+    public void Begin(string action, double lead, double window, double perfect, double dodge = 0, string? key = null, Herald? herald = null, string expertise = "")
     {
         _fade?.Kill();
         (_lead, _window, _perfect, _dodge) = (lead, window, perfect, dodge);
         _verdictAt = -1;
+        (_herald, _heraldSeconds) = (herald, 0);
+        _title.Text = herald?.Title ?? string.Empty;
+        _detail.Text = herald?.Detail ?? string.Empty;
+        _title.Tint(herald?.Tint.Lerp(Bright, 0.25f) ?? Bright);
+        _detail.Tint(Bright);
+        _title.Visible = _detail.Visible = herald is not null;
+        _expertise.Text = expertise;
+        _expertise.Tint(Inks.Faded);
+        _expertise.Visible = expertise.Length > 0;
         _sparks.Clear();
         Modulate = Colors.White;
         Scale = Vector2.One;
@@ -118,7 +150,7 @@ public partial class ReactionRing : Control
     /// <param name="sparks">0 : raté ; 1 : réussi ; 2 : parfait.</param>
     public void ShowResult(string text, Color color, int sparks = 0)
     {
-        _key.Visible = _hint.Visible = _dodgeHint.Visible = false;
+        _key.Visible = _hint.Visible = _dodgeHint.Visible = _expertise.Visible = _title.Visible = _detail.Visible = false;
         _result.Text = text;
         _result.Tint(color);
         _result.Visible = true;
@@ -139,6 +171,60 @@ public partial class ReactionRing : Control
         _fade.TweenCallback(Callable.From(() => Visible = false));
     }
 
+    /// <summary>Part de l'annonce déjà passée (1 : l'anneau bouge).</summary>
+    private float Heralded => _elapsed >= 0 || _heraldSeconds <= 0 ? 1f : 1f - (float)(-_elapsed / _heraldSeconds);
+
+    /// <summary>Le bandeau reste à l'écran le temps qu'on le lise, puis s'efface quand l'anneau arrive.</summary>
+    private float BandFade => _herald is null ? 0f : _elapsed < 0 ? Mathf.Min(1f, Heralded * 6f) : Mathf.Clamp(1f - (float)(_elapsed / 0.3), 0f, 1f);
+
+    /// <summary>Au-dessus de l'anneau s'il y a la place, sinon dessous : jamais par-dessus.</summary>
+    private float BandTop => Position.Y > StartRadius + BandGap + BandHeight ? -StartRadius - BandGap - BandHeight : StartRadius + BandGap;
+
+    private void PlaceHerald()
+    {
+        if (_herald is null || _verdictAt >= 0)
+        {
+            return;
+        }
+
+        // Le mot entre en glissant, d'un coup sec.
+        float slide = Mathf.Pow(1f - Mathf.Min(1f, Heralded * 5f), 2f) * 260f;
+        _title.Position = new Vector2(-600f - slide, BandTop + 8f);
+        _detail.Position = new Vector2(-600f + slide, BandTop + 80f);
+        _title.Modulate = _detail.Modulate = new Color(Colors.White, BandFade);
+        // La touche bat tant que l'annonce dure : c'est elle qu'il faut avoir sous le doigt.
+        _key.PivotOffset = _key.Size / 2f;
+        _key.Scale = Vector2.One * (_elapsed < 0 ? 1.25f + (0.25f * Mathf.Sin(Heralded * Mathf.Tau * 2f)) : 1f);
+    }
+
+    /// <summary>L'écran s'assombrit, un bandeau barre l'image, et un trait file de l'attaquant vers sa cible.</summary>
+    private void DrawHerald(Herald herald)
+    {
+        float t = Heralded;
+        Vector2 screen = GetViewportRect().Size;
+        DrawRect(new Rect2(-Position, screen), new Color(0.01f, 0.015f, 0.05f, 0.42f * Mathf.Min(1f, t * 4f)));
+        if (herald.From is { } from && _elapsed < 0)
+        {
+            Vector2 start = from - Position, way = -start.Normalized(), side = way.Orthogonal();
+            float reach = start.Length() * Mathf.Min(1f, t * 1.6f);
+            Vector2 tip = start + (way * reach);
+            DrawColoredPolygon(new[] { start - (side * 3f), tip, start + (side * 3f), start - (way * 14f) }, new Color(herald.Tint, 0.85f));
+            DrawArc(start, 26f + (70f * t), 0f, Mathf.Tau, 48, new Color(herald.Tint, 1f - t), 7f * (1f - t) + 1f, true);
+        }
+
+        float fade = BandFade;
+        if (fade <= 0.02f)
+        {
+            return;
+        }
+
+        float open = Mathf.Min(1f, t * 7f), middle = BandTop + (BandHeight / 2f), half = BandHeight * 0.5f * open;
+        var left = new Vector2(-Position.X, middle);
+        DrawRect(new Rect2(left.X, middle - half, screen.X, half * 2f), new Color(0.02f, 0.03f, 0.08f, 0.88f * fade));
+        DrawRect(new Rect2(left.X, middle - half, screen.X, 4f), new Color(herald.Tint, fade));
+        DrawRect(new Rect2(left.X, middle + half - 4f, screen.X, 4f), new Color(herald.Tint, fade));
+    }
+
     private static double Now => Time.GetTicksUsec() / 1_000_000.0;
 
     public override void _Process(double delta)
@@ -151,6 +237,11 @@ public partial class ReactionRing : Control
 
     public override void _Draw()
     {
+        if (_herald is { } herald && _verdictAt < 0)
+        {
+            DrawHerald(herald);
+        }
+
         // Un disque sombre détache le tout du décor, quel qu'il soit.
         for (int i = 0; i < 6; i++)
         {
@@ -178,8 +269,13 @@ public partial class ReactionRing : Control
 
         if (playing)
         {
-            DrawFlare();
-            float radius = Mathf.Max(6f, StartRadius - (Speed * (float)_elapsed));
+            if (_elapsed >= 0)
+            {
+                DrawFlare();
+            }
+
+            // Pendant l'annonce, l'anneau attend, grand ouvert.
+            float radius = Mathf.Max(6f, StartRadius - (Speed * (float)Math.Max(0, _elapsed)));
             // Bleu sur or : il se détache toujours de la bande.
             Color ring = hot ? Inks.Awakening : Inks.Halo;
             DrawArc(Vector2.Zero, radius, 0f, Mathf.Tau, 96, new Color(ring, 0.30f), 20f, true);

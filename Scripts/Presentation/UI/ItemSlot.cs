@@ -183,7 +183,7 @@ public static class ItemText
         GearKnack.Thorns => $"Qui te blesse au corps à corps perd {item.KnackAmount} PV",
         GearKnack.Patience => $"Après un tour sans attaquer, ta première attaque fait {item.KnackAmount} dégâts de plus",
         GearKnack.Pact => $"1 PD de plus par tour, contre {item.KnackAmount} PV à chaque fois",
-        GearKnack.Chase => $"Abattre un ennemi t'offre {item.KnackAmount} pas",
+        GearKnack.Chase => $"Abattre un ennemi t'offre {item.KnackAmount} pas de plus",
         GearKnack.Rooted => $"On ne te repousse plus. Finir un tour sans avoir bougé te rend {item.KnackAmount} PV",
         GearKnack.Shell => $"Aucun coup ne te retire plus de {item.KnackAmount} % de ta vie",
         GearKnack.Spark => $"Ta première attaque de chaque tour envoie {item.KnackAmount} dégâts de foudre aux ennemis voisins de ta cible",
@@ -216,6 +216,35 @@ public static class ItemText
         Simulation.Town.Profession.Cook => "CUISINIER",
         _ => "TANNEUR",
     };
+
+    /// <summary>Un type d'arme, tel qu'il s'affiche.</summary>
+    public static string Family(string family) => family switch
+    {
+        "sword" => "ÉPÉE",
+        "axe" => "HACHE",
+        "bow" => "ARC",
+        "dagger" => "DAGUE",
+        "fists" => "MAINS NUES",
+        "lance" => "LANCE",
+        "shield" => "BOUCLIER",
+        "staff" => "BÂTON",
+        "grimoire" => "GRIMOIRE",
+        _ => family.ToUpperInvariant(),
+    };
+
+    /// <summary>Rang d'expertise dans un type d'arme.</summary>
+    public static string Expertise(Simulation.Progression.ExpertiseRank rank) => rank switch
+    {
+        Simulation.Progression.ExpertiseRank.Novice => "DÉBUTANT",
+        Simulation.Progression.ExpertiseRank.Initiate => "INITIÉ",
+        Simulation.Progression.ExpertiseRank.Seasoned => "AGUERRI",
+        Simulation.Progression.ExpertiseRank.Expert => "EXPERT",
+        _ => "MAÎTRE",
+    };
+
+    /// <summary>L'expertise en une phrase : ce qu'elle donne, et comment en gagner.</summary>
+    public static string Expertise(Simulation.Progression.WeaponExpertise held)
+        => $"EXPERTISE {Family(held.Family)} : {Expertise(held.Rank)}  ·  {held.ExperiencedCards} CARTE{(held.ExperiencedCards > 1 ? "S" : string.Empty)} AU NIVEAU {Simulation.Progression.WeaponExpertise.ExperiencedLevel}  ·  PARADES ET ENCHAÎNEMENTS +{held.Bonus} % DE MARGE";
 
     /// <summary>Titre dans un métier.</summary>
     public static string Rank(CraftRank rank) => rank switch

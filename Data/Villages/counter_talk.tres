@@ -4,7 +4,6 @@
 
 [resource]
 script = ExtResource("1_talk")
-Paper = PackedStringArray("Vous avez choisi ? Montrez-moi ça. Je le note, et c’est officiel.", "Un papier tout frais. Attendez, je sors le bon tampon.", "Ah, celui-là. Asseyez-vous une seconde, je vous l’enregistre.")
 Ready = PackedStringArray("Vous voilà. Laissez-moi vous regarder… Deux bras, deux jambes. Bien. Alors, racontez.", "Je savais que je reverrais cette tête-là. C’est fait, n’est-ce pas ?", "J’avais gardé votre page ouverte. On la termine ensemble ?")
 Hurt = PackedStringArray("Vous saignez sur mon registre. Ce n’est rien, il a l’habitude. Vous, par contre, asseyez-vous.", "Marthe a des chambres. Je dis ça comme ça. Je le dis en vous regardant.")
 Fallen = PackedStringArray("On m’a dit. Ne vous excusez pas : vous êtes là, c’est la seule ligne que je voulais écrire aujourd’hui.", "Une quête, ça se réimprime. Buvez quelque chose de chaud, le tableau attendra.")

@@ -72,6 +72,7 @@ Lore = "Elle ne rate que quand elle le veut. Elle appelle ça un avertissement."
 Level = 4
 MaxHp = 18
 DecisionPoints = 9
+Pace = 2
 Deck = [ExtResource("bow_quick_shot_tres"), ExtResource("bow_quick_shot_tres"), ExtResource("bow_shot_tres"), ExtResource("bow_dodge_tres")]
 AvoidLevelGap = 12
 CritChance = 8

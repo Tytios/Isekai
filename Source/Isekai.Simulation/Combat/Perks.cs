@@ -41,7 +41,7 @@ public sealed record Perks
     /// <summary>Coups mortels auxquels il survit à chaque combat, avec un seul PV.</summary>
     public int Survive { get; init; }
 
-    /// <summary>Pas offerts à chaque tour.</summary>
+    /// <summary>Pas ajoutés à chaque tour.</summary>
     public int FreeSteps { get; init; }
 
     /// <summary>Dégâts ajoutés à ses cartes quand il frappe de plus haut.</summary>

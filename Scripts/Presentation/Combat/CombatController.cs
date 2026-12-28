@@ -528,7 +528,7 @@ public partial class CombatController : Node
         _hud.SetEndTurnText("PRÊT");
         _hud.SetActions(canEndTurn: true, canFlee: false);
         _hud.SetHand(Array.Empty<CombatHud.HandCard>(), interactive: false);
-        _hud.Flash("PRÉPARATION", "Choisis ta case de départ.");
+        _hud.Flash(Ambushed ? "ATTAQUE SURPRISE" : "PRÉPARATION", Ambushed ? "Ils joueront les premiers. Choisis ta case de départ." : "Choisis ta case de départ.");
         RefreshEnemies();
         RefreshPreparationUi();
     }
@@ -655,7 +655,7 @@ public partial class CombatController : Node
         }
 
         TickTime(delta);
-        TakeOrdersWhilePlanning();
+        TakeStepsWhilePlanning();
         if (!_awaitingPlayer)
         {
             return;
@@ -677,6 +677,13 @@ public partial class CombatController : Node
         bool dodge = _canDodge && inputEvent.IsActionPressed(InputActions.Dodge);
         if (_defenseActive && (dodge || inputEvent.IsActionPressed(InputActions.React)))
         {
+            // Pendant l'annonce, un appui nerveux ne compte pas contre lui.
+            if (_defenseElapsed < 0)
+            {
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+
             // Un seul geste compte : le premier.
             _dodgePressed = _defensePress is null ? dodge : _dodgePressed;
             // Instant exact de l'appui : temps de la dernière image + ce qui s'est écoulé depuis.
@@ -864,7 +871,7 @@ public partial class CombatController : Node
 
                 await Wait(MonsterActionDelay);
                 CombatDecision decision = MonsterBrain.Decide(_session, current);
-                if ((!_autoplay || DemoReaction().Active) && IsParryable(current, decision, _hero))
+                if ((!_autoplay || DemoReaction(Defense).Active) && IsParryable(current, decision, _hero))
                 {
                     _session.SetDefense(_hero, await RunDefense(current, decision.Card!.Definition));
                 }
@@ -923,7 +930,7 @@ public partial class CombatController : Node
         Log.Info(LogCategory, $"À toi de jouer (t={Time.GetTicksMsec()} ms).");
         _hud.LowerHand(false);
         DemoGround();
-        // Nouveau tour : file vide, le fantôme part de la vraie position (§7.10).
+        // File vide, le fantôme part de la vraie position (§7.10).
         _plan = new TurnPlanner(_session, _hero);
         _awaitingPlayer = true;
         _hovered = AimedCell();
@@ -1103,7 +1110,13 @@ public partial class CombatController : Node
             return;
         }
 
-        Queue(occupant is null && (_plan.TryAddTopple(cell) || (_reachable.ContainsKey(cell) && _plan.TryAddMove(cell))));
+        if (occupant is null && _plan.TryAddTopple(cell))
+        {
+            Queue(true);
+            return;
+        }
+
+        Walk(cell);
     }
 
     /// <summary>Retour sonore et rafraîchissement après une tentative d'ajout à la file.</summary>
@@ -1234,7 +1247,7 @@ public partial class CombatController : Node
             return;
         }
 
-        _reachable = _plan.TurnEnds ? new Dictionary<HexCoord, int>() : _plan.Projected.ReachableCells(_plan.Ghost);
+        _reachable = CellsToWalk(_plan);
         if (_selected is not null && !_plan.Projected.CanPlay(_plan.Ghost, _selected))
         {
             _selected = null;
@@ -1249,7 +1262,7 @@ public partial class CombatController : Node
             points -= action.Cost;
             slots.Add(action switch
             {
-                PlannedMove move => new CombatHud.PlanSlot($"MARCHE · {move.Path.Count}", null, move.Cost, points, true),
+                PlannedMove move => new CombatHud.PlanSlot($"MARCHE · {move.Path.Count}", null, 0, points, true),
                 PlannedCard card => new CombatHud.PlanSlot(card.Card.Definition.Name.ToUpperInvariant(), ArtOf(card.Card.Definition), card.Cost, points, false, card.Combo is { } combo && ComboKnown(combo) ? combo.Name.ToUpperInvariant() : null),
                 PlannedTopple => new CombatHud.PlanSlot("ROCHER", null, action.Cost, points, true),
                 PlannedSwap => new CombatHud.PlanSlot(Shown.HeldName.ToUpperInvariant(), null, action.Cost, points, true),
@@ -1409,7 +1422,7 @@ public partial class CombatController : Node
             hint = _plan.TurnEnds
                 ? $"Tour composé.   {InputActions.KeyOf(InputActions.EndTurn)} ou VALIDER : jouer la file.   (clic droit : retirer la dernière action)"
                 : _plan.IsEmpty
-                    ? $"Compose ton tour : cartes{(InputActions.OnPad ? string.Empty : " (1 à 9)")} et déplacements s'ajoutent à la file.   {InputActions.KeyOf(InputActions.EndTurn)} : valider."
+                    ? $"Clique sur une case bleue pour y aller tout de suite. Les cartes{(InputActions.OnPad ? string.Empty : " (1 à 9)")} attendent dans la file.   {InputActions.KeyOf(InputActions.EndTurn)} : valider."
                     : $"Ajoute d'autres actions, ou {InputActions.KeyOf(InputActions.EndTurn)} pour valider.   (glisse une action pour changer l'ordre ; clic droit : retirer la dernière)";
 
             if (_hovered is { } cell && cell != ghost.Position)
@@ -1427,16 +1440,21 @@ public partial class CombatController : Node
                 {
                     hint = $"{occupant.Name}   ·   niv. {occupant.Level}   ·   PV {occupant.Hp} / {occupant.MaxHp}";
                 }
-                else if (_reachable.TryGetValue(cell, out int steps) && view.PathTo(ghost, cell) is { } path)
+                else if (_reachable.TryGetValue(cell, out int steps) && WalkWhen(cell) is var when && (when == WalkTiming.AfterCards ? view.PathTo(ghost, cell) : _session.PathTo(_hero, cell)) is { } path)
                 {
                     hints.AddRange(path.Select(c => (c, PathColor)));
-                    int cost = view.MoveCost(ghost, steps);
                     string exit = view.ExitCells.Contains(cell) ? "   ·   case de fuite" : string.Empty;
                     int burn = view.FireOnTheWay(ghost, cell);
                     string fire = burn > 0 ? $"   ·   LE FEU : −{burn} PV" : string.Empty;
                     string tide = view.NextFlood().Contains(cell) ? "   ·   L'EAU VA MONTER ICI" : string.Empty;
                     string high = view.HeightDifference(cell, ghost.Position) > 0 ? "   ·   EN HAUTEUR : portée et dégâts en plus" : string.Empty;
-                    hint = $"Aller ici : {steps} pas   ·   {cost} PD{high}{fire}{tide}{exit}";
+                    string order = when switch
+                    {
+                        WalkTiming.Now => "Aller ici tout de suite",
+                        WalkTiming.AfterCards => "Jouer d'abord les cartes prévues, puis aller ici",
+                        _ => "Trop loin pour les cartes prévues : retire-les, ou valide d'abord",
+                    };
+                    hint = $"{order} : {steps} pas{high}{fire}{tide}{exit}";
                 }
                 else if (view.ExitCells.Contains(cell))
                 {
@@ -1489,11 +1507,6 @@ public partial class CombatController : Node
             extras.Add($"PARADE {shown.Block}");
         }
 
-        if (shown.FreeSteps > 0)
-        {
-            extras.Add($"{shown.FreeSteps} PAS PAYÉ");
-        }
-
         if (shown.MoveCostMultiplier > 1)
         {
             extras.Add($"DÉPLACEMENT ×{shown.MoveCostMultiplier}");
@@ -1510,7 +1523,7 @@ public partial class CombatController : Node
         }
 
         _hud.UpdateMana(shown.Mana ?? 0);
-        _hud.UpdateHero(_hero.Name, _hero.Level, _hero.Hp, _hero.MaxHp, shown.DecisionPoints, Math.Max(_heroTurnDecisionPoints, _hero.DecisionPoints), string.Join("   ·   ", extras));
+        _hud.UpdateHero(_hero.Name, _hero.Level, _hero.Hp, _hero.MaxHp, shown.DecisionPoints, Math.Max(_heroTurnDecisionPoints, _hero.DecisionPoints), string.Join("   ·   ", extras), view.MaxSteps(shown));
     }
 
     private void RefreshHand(bool interactive)
@@ -2133,16 +2146,16 @@ public partial class CombatController : Node
             return DefenseOutcome.Parried;
         }
 
-        view.Flash(new Color(DamageColor, 0.55f), 0.3);
+        view.Flash(new Color(DamageColor, 0.75f), 0.5);
         view.ShowFloatingText("!", DamageColor);
-        Game.Instance.Audio.PlayUi(UiSound.Notice);
 
         DefenseOutcome outcome = DefenseOutcome.Missed;
-        DefenseTuning timing = Defense.Eased(ReactionEase.Parry(attacker.Level - _hero.Level, card.Cost));
-        await RunReactionRing(view, AnimationOf(card, delayed: false), StrikeOf(card), _views[_hero], attacker, timing, "PARE", offset =>
+        DefenseTuning timing = Defense.Eased(ReactionEase.Parry(attacker.Level - _hero.Level, card.Cost) * HeldExpertise().Ease)
+            with { LeadTime = ReactionEase.Lead(Defense.LeadTime, card.Cost, GD.Randf()) };
+        var herald = new ReactionRing.Herald("EN GARDE !", $"{attacker.Name} · {card.Name}", DamageColor, _camera.UnprojectPosition(view.GlobalPosition + (Vector3.Up * 1.1f)));
+        await RunReactionRing(view, AnimationOf(card, delayed: false), StrikeOf(card), _views[_hero], attacker, timing, "PARE", herald, offset =>
         {
-            bool wide = Game.Instance.Settings.WideReactionWindows;
-            outcome = _dodgePressed && offset is { } at ? DefenseTiming.GradeDodge(at, timing, wide) : DefenseTiming.Grade(offset, timing, wide);
+            outcome = _dodgePressed && offset is { } at ? DefenseTiming.GradeDodge(at, timing) : DefenseTiming.Grade(offset, timing);
             Log.Info(LogCategory, $"{(_dodgePressed ? "Esquive" : "Parade")} contre {attacker.Name} : {outcome} (écart {FormatOffset(offset)}, t={Time.GetTicksMsec()} ms).");
             ShowDefenseVerdict(_hud.Reaction, outcome, offset);
         }, canDodge: _session.DodgeCell(attacker, _hero, card) is not null);
@@ -2161,24 +2174,26 @@ public partial class CombatController : Node
     /// <param name="skipCardAnimationOf">Combattant dont la carte qui suit ne doit pas rejouer l'animation (déjà jouée ici).</param>
     /// <param name="timing">Fenêtres de ce geste, selon sa difficulté.</param>
     /// <param name="action">Ce qu'on fait en appuyant (« PARE », « ENCHAÎNE »).</param>
+    /// <param name="herald">L'annonce, avant que l'anneau ne bouge.</param>
     /// <param name="verdict">Appelé dès l'appui, ou dès que la fenêtre est passée, avec l'écart à l'impact (<c>null</c> : pas d'appui).</param>
     /// <param name="canDodge">La seconde touche, l'esquive, est proposée.</param>
     /// <returns>Quand le coup tombe, pour que les dégâts suivent l'animation.</returns>
-    private async Task RunReactionRing(UnitView striker, string animation, StrikeSound strike, UnitView ringOn, Combatant? skipCardAnimationOf, DefenseTuning timing, string action, Action<double?> verdict, bool canDodge = false)
+    private async Task RunReactionRing(UnitView striker, string animation, StrikeSound strike, UnitView ringOn, Combatant? skipCardAnimationOf, DefenseTuning timing, string action, ReactionRing.Herald herald, Action<double?> verdict, bool canDodge = false)
     {
         double impactInAnimation = striker.ActionLength(animation) * 0.5;
         double lead = Math.Max(timing.LeadTime, impactInAnimation);
-        bool wide = Game.Instance.Settings.WideReactionWindows;
-        (double? demoOffset, bool demo) = DemoReaction();
+        (double? demoOffset, bool demo) = DemoReaction(timing);
 
         ReactionRing ring = _hud.Reaction;
-        double scale = wide ? timing.WideMultiplier : 1;
         ring.Position = _camera.UnprojectPosition(ringOn.GlobalPosition + (Vector3.Up * 1.1f));
-        ring.Begin(action, lead, timing.ParryWindow * scale, timing.PerfectWindow * scale, canDodge ? timing.DodgeWindow * scale : 0);
+        ring.Begin(action, lead, timing.ParryWindow, timing.PerfectWindow, canDodge ? timing.DodgeWindow : 0, herald: herald, expertise: ExpertiseLine());
         _defensePress = null;
         _canDodge = canDodge;
         _dodgePressed = false;
-        _defenseElapsed = 0;
+        // Avant zéro, c'est l'annonce : l'anneau attend, grand ouvert, et la touche ne répond pas encore.
+        _defenseElapsed = -timing.HeraldTime;
+        Game.Instance.Audio.PlayUi(UiSound.Notice);
+        Game.Instance.Audio.Play(Sfx.Gong, -7f, 1.9f);
         _defenseFrameTicks = Time.GetTicksUsec();
         _defenseActive = true;
         UpdateTimeScale();
@@ -2190,7 +2205,7 @@ public partial class CombatController : Node
             while (true)
             {
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-                _defenseElapsed += GetProcessDeltaTime();
+                _defenseElapsed = Math.Min(_defenseElapsed + GetProcessDeltaTime(), RingHold);
                 _defenseFrameTicks = Time.GetTicksUsec();
 
                 if (!attackStarted && _defenseElapsed >= lead - impactInAnimation)
@@ -2211,7 +2226,7 @@ public partial class CombatController : Node
                 ring.Position = _camera.UnprojectPosition(ringOn.GlobalPosition + Vector3.Up * 1.1f);
                 ring.Elapsed = _defenseElapsed;
 
-                if (!judged && (_defensePress is not null || DefenseTiming.IsClosed(_defenseElapsed - lead, timing, wide)))
+                if (!judged && (_defensePress is not null || DefenseTiming.IsClosed(_defenseElapsed - lead, timing)))
                 {
                     judged = true;
                     verdict(_defensePress - lead);
@@ -2234,6 +2249,18 @@ public partial class CombatController : Node
             }
         }
     }
+
+    /// <summary>Option de développement « --hold-ring=-0.2 » : l'anneau s'arrête à cet instant, le temps d'une capture.</summary>
+    private static readonly double RingHold = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--hold-ring=", StringComparison.Ordinal)) is { } hold
+        ? hold["--hold-ring=".Length..].ToFloat() : double.MaxValue;
+
+    /// <summary>Ce que le héros sait faire de ce qu'il tient en ce moment (donné par le monde).</summary>
+    public Func<Combatant, Isekai.Simulation.Progression.WeaponExpertise> ExpertiseOf { get; set; } = _ => default;
+
+    private Isekai.Simulation.Progression.WeaponExpertise HeldExpertise() => ExpertiseOf(_hero);
+
+    private string ExpertiseLine()
+        => HeldExpertise() is { ExperiencedCards: > 0 } held ? $"{ItemText.Family(held.Family)} : {ItemText.Expertise(held.Rank)}  ·  +{held.Bonus} % DE MARGE" : string.Empty;
 
     private static string FormatOffset(double? offset)
         => offset?.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) ?? "aucun appui";
@@ -2258,9 +2285,14 @@ public partial class CombatController : Node
             return;
         }
 
-        Log.Info(LogCategory, $"Tour validé : {running.Played}/{running.Actions.Count} action(s) jouée(s).");
-        running.Finish();
+        Log.Info(LogCategory, $"{(_walkAfter is null ? "Tour validé" : "Cartes jouées avant de marcher")} : {running.Played}/{running.Actions.Count} action(s) jouée(s).");
+        running.Finish(endTurn: _walkAfter is null);
         _runningPlan = null;
+        if (_walkAfter is { } cell)
+        {
+            _walkAfter = null;
+            _session.TryMove(_hero, cell);
+        }
     }
 
     /// <summary>
@@ -2278,7 +2310,6 @@ public partial class CombatController : Node
         string announce = ComboKnown(combo) ? combo.Name.ToUpperInvariant() : "ENCHAÎNEMENT ?";
         heroView.ShowFloatingText(announce, GoldColor);
         heroView.Flash(new Color(GoldColor, 0.5f), 0.25);
-        Game.Instance.Audio.PlayUi(UiSound.Notice);
 
         if (Game.Instance.Settings.AutoReactions)
         {
@@ -2288,10 +2319,12 @@ public partial class CombatController : Node
         }
 
         ComboOutcome outcome = ComboOutcome.Missed;
-        DefenseTuning timing = Defense.Eased(ReactionEase.Combo(combo.Sequence.Count));
-        await RunReactionRing(heroView, animation, _strike, _views[pending.Target], null, timing, "ENCHAÎNE", offset =>
+        DefenseTuning timing = Defense.Eased(ReactionEase.Combo(combo.Sequence.Count) * HeldExpertise().Ease)
+            with { LeadTime = ReactionEase.Lead(Defense.LeadTime, 3, GD.Randf()) };
+        var herald = new ReactionRing.Herald("ENCHAÎNE !", announce, GoldColor, null);
+        await RunReactionRing(heroView, animation, _strike, _views[pending.Target], null, timing, "ENCHAÎNE", herald, offset =>
         {
-            outcome = ComboTiming.Grade(offset, timing, Game.Instance.Settings.WideReactionWindows);
+            outcome = ComboTiming.Grade(offset, timing);
             Log.Info(LogCategory, $"Enchaînement {combo.Name} : {outcome} (écart {FormatOffset(offset)}, t={Time.GetTicksMsec()} ms).");
             switch (outcome)
             {
@@ -2342,7 +2375,7 @@ public partial class CombatController : Node
     /// Option de développement « --react=perfect|parry|dodge|slip|miss » : appuie seul, pile à l'impact,
     /// un peu après, ou jamais ; dodge et slip esquivent, juste ou trop tard (captures et vérification sans clavier).
     /// </summary>
-    private static (double? Offset, bool Active) DemoReaction()
+    private static (double? Offset, bool Active) DemoReaction(DefenseTuning timing)
     {
         foreach (string arg in OS.GetCmdlineUserArgs())
         {
@@ -2351,11 +2384,11 @@ public partial class CombatController : Node
                 case "--react=perfect":
                     return (0.0, true);
                 case "--react=parry":
-                    return (0.1, true);
+                    return ((timing.PerfectWindow + timing.ParryWindow) / 2, true);
                 case "--react=dodge":
                     return (0.0, true);
                 case "--react=slip":
-                    return (Game.Instance.Settings.WideReactionWindows ? 0.3 : 0.15, true);
+                    return (timing.DodgeWindow + 0.02, true);
                 case "--react=miss":
                     return (null, true);
             }

@@ -392,17 +392,17 @@ public partial class WorldController
             (HexCoord heroStart, IReadOnlyList<HexCoord> starts) = (spots.Hero, spots.Monsters);
             var hero = new Combatant(0, "Héros", "hero", Team.Players, level, maxHp, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(level) + HeroStats.DecisionPoints, heroStart, cards, random, new AiProfile())
             {
-                Mastery = _progress.Rules.Mastery(level), Power = HeroStats.Power + (kit?.Power ?? gear), WeaponPower = weapon?.Power ?? (kit is not null ? (level >= 5 ? 1 : 0) : geared ? gear : Held.Sum(w => w.Power)),
+                Pace = Hero.Pace, Mastery = _progress.Rules.Mastery(level), Power = HeroStats.Power + (kit?.Power ?? gear), WeaponPower = weapon?.Power ?? (kit is not null ? (level >= 5 ? 1 : 0) : geared ? gear : Held.Sum(w => w.Power)),
                 Armor = HeroStats.Armor + (kit?.Armor ?? gear), CritChance = (weapon?.CritChance ?? Held.Sum(w => w.CritChance)) + Skilled(SkillEffect.Critical), Mana = deck is null ? 0 : 40,
                 // « --level=13 --skills=… » : mesure ce que l'arbre de compétences change.
                 Perks = perks ?? _outfit.PerksWith(_skillTree.PerksOf(_progress.Skills)), KeptDecisionPoints = KeptDecisionPoints,
             };
             var foes = pack.Select((p, i) => new Combatant(i + 1, p.Data.Name, p.Data.Id, Team.Monsters, p.Data.Level + p.Bonus, (int)(Veterans.ScaledHp(p.Data.MaxHp, p.Bonus) * p.Toughness), p.Data.DecisionPoints, starts[i], p.Data.Deck.Select(c => c.ToDefinition()).ToList(), random, watch is null ? p.Data.ToAiProfile() with { FleeHealthRatio = 0f } : p.Data.ToAiProfile())
             {
-                Power = power, Armor = p.Data.Armor, IsHeavy = p.Data.IsHeavy, IsFireproof = p.Data.IsFireproof, WalksWebs = p.Data.WalksWebs, CritChance = p.Data.CritChance,
+                Pace = p.Data.Pace, Power = power, Armor = p.Data.Armor, IsHeavy = p.Data.IsHeavy, IsFireproof = p.Data.IsFireproof, WalksWebs = p.Data.WalksWebs, CritChance = p.Data.CritChance,
             }).ToList();
             HexMap arena = CombatArenaGenerator.Generate(new HexCell(HexTerrain.Grass, place == ArenaPlace.Forest ? HexFeature.Trees : HexFeature.None), new List<HexCell?>(), radius, radius, seed, spots.All.ToList(), place).Extract(HexCoord.Zero, radius);
-            var session = new CombatSession(arena, foes.Prepend(hero).Concat(spots.Allies.Select((cell, i) => new Combatant(100 + i, "Compagnon", "friend", Team.Players, level, maxHp * 3 / 4, Hero.DecisionPoints, cell, cards, random, new AiProfile()) { Armor = gear })), Rules.ToRules(), random) { Rule = ArenaPlaces.RuleOf(place), Wind = (HexDirection)(seed % 6), Master = master, GrassBurns = master is null || kin is not null, Waves = kin is { } called ? new[] { (IReadOnlyList<Combatant>)Enumerable.Range(0, called.Count).Select(i => new Combatant(50 + i, called.Data.Name, called.Data.Id, Team.Monsters, called.Data.Level, called.Data.MaxHp, called.Data.DecisionPoints, HexCoord.Zero, called.Data.Deck.Select(c => c.ToDefinition()).ToList(), random, called.Data.ToAiProfile())).ToList() } : System.Array.Empty<IReadOnlyList<Combatant>>() };
+            var session = new CombatSession(arena, foes.Prepend(hero).Concat(spots.Allies.Select((cell, i) => new Combatant(100 + i, "Compagnon", "friend", Team.Players, level, maxHp * 3 / 4, Hero.DecisionPoints, cell, cards, random, new AiProfile()) { Armor = gear })), Rules.ToRules(), random) { Rule = ArenaPlaces.RuleOf(place), Wind = (HexDirection)(seed % 6), Master = master, GrassBurns = master is null || kin is not null, Waves = kin is { } called ? new[] { (IReadOnlyList<Combatant>)Enumerable.Range(0, called.Count).Select(i => new Combatant(50 + i, called.Data.Name, called.Data.Id, Team.Monsters, called.Data.Level, called.Data.MaxHp, called.Data.DecisionPoints, HexCoord.Zero, called.Data.Deck.Select(c => c.ToDefinition()).ToList(), random, called.Data.ToAiProfile()) { Pace = called.Data.Pace }).ToList() } : System.Array.Empty<IReadOnlyList<Combatant>>() };
             watch?.Watch(session);
             if (plays is not null)
             {

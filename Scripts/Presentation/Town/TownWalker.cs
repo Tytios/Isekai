@@ -116,7 +116,6 @@ public partial class TownWalker : Node
         _offered = null;
         _prompt.Visible = false;
         _contour.Clear();
-        _rig.InteractKeyTaken = false;
     }
 
     /// <summary>Marche jusqu'à ce point (repère du lieu), en contournant les obstacles.</summary>
@@ -175,7 +174,6 @@ public partial class TownWalker : Node
 
         _offered = TownInteractions.Nearest(HeroGround, AllInteractions());
         _prompt.Visible = _offered is not null;
-        _rig.InteractKeyTaken = _offered is not null;
         if (_offered is not null)
         {
             _prompt.Text = $"{InputActions.KeyOf(InputActions.Interact)} : {_offered.Prompt.ToUpperInvariant()}";

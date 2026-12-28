@@ -69,6 +69,7 @@ Portrait = ExtResource("r7")
 Level = 4
 MaxHp = 20
 DecisionPoints = 10
+Pace = 2
 Deck = [ExtResource("r8"), ExtResource("r9")]
 SeeksContact = true
 SightRange = 11.0

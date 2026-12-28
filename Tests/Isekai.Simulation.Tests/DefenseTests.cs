@@ -83,10 +83,9 @@ public class DefenseTests
     public void DodgeWindow_IsTighterThanTheParry()
     {
         var tuning = new DefenseTuning();
-        Assert.Equal(DefenseOutcome.Dodged, DefenseTiming.GradeDodge(-0.08, tuning));
-        Assert.Equal(DefenseOutcome.DodgeFailed, DefenseTiming.GradeDodge(0.12, tuning));
-        Assert.Equal(DefenseOutcome.Parried, DefenseTiming.Grade(0.12, tuning));
-        Assert.Equal(DefenseOutcome.Dodged, DefenseTiming.GradeDodge(0.12, tuning, wide: true));
+        Assert.Equal(DefenseOutcome.Dodged, DefenseTiming.GradeDodge(-0.04, tuning));
+        Assert.Equal(DefenseOutcome.DodgeFailed, DefenseTiming.GradeDodge(0.07, tuning));
+        Assert.Equal(DefenseOutcome.Parried, DefenseTiming.Grade(0.07, tuning));
     }
 
     [Fact]
@@ -133,23 +132,29 @@ public class DefenseTests
     }
 
     [Theory]
-    [InlineData(0.0, false, DefenseOutcome.Perfect)]
-    [InlineData(-0.04, false, DefenseOutcome.Perfect)]
-    [InlineData(0.1, false, DefenseOutcome.Parried)]
-    [InlineData(-0.2, false, DefenseOutcome.Missed)]
-    [InlineData(-0.2, true, DefenseOutcome.Parried)]
-    [InlineData(0.09, true, DefenseOutcome.Perfect)]
-    public void Timing_IsGradedAroundTheImpact(double offset, bool wide, DefenseOutcome expected)
-        => Assert.Equal(expected, DefenseTiming.Grade(offset, new DefenseTuning(), wide));
+    [InlineData(0.0, DefenseOutcome.Perfect)]
+    [InlineData(-0.02, DefenseOutcome.Perfect)]
+    [InlineData(0.06, DefenseOutcome.Parried)]
+    [InlineData(-0.12, DefenseOutcome.Missed)]
+    public void Timing_IsGradedAroundTheImpact(double offset, DefenseOutcome expected)
+        => Assert.Equal(expected, DefenseTiming.Grade(offset, new DefenseTuning()));
+
+    /// <summary>Un coup lourd laisse plus de temps qu'un coup vif, et l'imprévu empêche de compter dans sa tête.</summary>
+    [Fact]
+    public void TheRing_DoesNotAlwaysCloseAtTheSamePace()
+    {
+        Assert.True(ReactionEase.Lead(0.6, 6, 0) > ReactionEase.Lead(0.6, 2, 0));
+        Assert.True(ReactionEase.Lead(0.6, 3, 1) - ReactionEase.Lead(0.6, 3, 0) > 0.2);
+        Assert.InRange(ReactionEase.Lead(0.6, 12, 1), 0.6, 1.2);
+    }
 
     [Fact]
     public void NoPress_IsAMiss_AndTheWindowCloses()
     {
         var tuning = new DefenseTuning();
         Assert.Equal(DefenseOutcome.Missed, DefenseTiming.Grade(null, tuning));
-        Assert.False(DefenseTiming.IsClosed(0.1, tuning));
+        Assert.False(DefenseTiming.IsClosed(0.05, tuning));
         Assert.True(DefenseTiming.IsClosed(0.2, tuning));
-        Assert.False(DefenseTiming.IsClosed(0.2, tuning, wide: true));
     }
 
     /// <summary>La difficulté se voit à la largeur de la bande : elle doit donc vraiment changer la fenêtre.</summary>

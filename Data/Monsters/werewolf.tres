@@ -72,6 +72,7 @@ Lore = "Il se tient droit, garde les manières d’un homme et l’appétit du r
 Level = 10
 MaxHp = 60
 DecisionPoints = 12
+Pace = 4
 Deck = [ExtResource("r9"), ExtResource("r10"), ExtResource("r11")]
 CritChance = 10
 SeeksContact = true

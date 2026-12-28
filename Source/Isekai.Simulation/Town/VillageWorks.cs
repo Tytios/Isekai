@@ -40,7 +40,7 @@ public sealed record WorkSave
     /// <summary>Bêtes abattues pour lui.</summary>
     public int Kills { get; init; }
 
-    /// <summary>Le héros a lu ce qu'on y demande : c'est dans son carnet, et ses chasses comptent.</summary>
+    /// <summary>Le héros a lu ce qu'on y demande : c'est dans son carnet.</summary>
     public bool Noted { get; init; }
 
     /// <summary>Coups de main du village, un par quête rendue.</summary>
@@ -116,10 +116,10 @@ public sealed class VillageWorks
     /// <summary>Bêtes qu'il reste à abattre.</summary>
     public int KillsLeft(string id) => Math.Max(0, PlanOf(id).Kills - _works[id].Kills);
 
-    /// <summary>Une bête de moins : elle compte pour tous les lieux notés qui l'attendaient. Renvoie lesquels.</summary>
+    /// <summary>Une bête de moins : elle compte pour tous les lieux qui l'attendaient, lus ou non. Renvoie lesquels.</summary>
     public IReadOnlyList<string> RecordKill(string species, int day)
     {
-        List<string> helped = _plans.Where(p => p.Prey == species && _works[p.Id].Noted && KillsLeft(p.Id) > 0 && StageOf(p.Id, day) == WorkStage.Open).Select(p => p.Id).ToList();
+        List<string> helped = _plans.Where(p => p.Prey == species && KillsLeft(p.Id) > 0 && StageOf(p.Id, day) is (WorkStage.Open or WorkStage.Waiting)).Select(p => p.Id).ToList();
         helped.ForEach(id => _works[id] = _works[id] with { Kills = _works[id].Kills + 1 });
         return helped;
     }
@@ -161,15 +161,24 @@ public sealed class VillageWorks
         return taken;
     }
 
-    /// <summary>Donne des matériaux ; renvoie ce qui est vraiment pris.</summary>
-    public int GiveMaterial(string id, string item, int count, int day)
+    /// <summary>Donne des matériaux, même pour un lieu qui attend son tour ; renvoie ce qui est vraiment pris.</summary>
+    /// <param name="id">Le lieu.</param>
+    /// <param name="item">Ce qu'on donne.</param>
+    /// <param name="count">Combien, au plus.</param>
+    /// <param name="day">Le jour.</param>
+    /// <param name="start">Faux : on pose seulement, l'ouvrage commencera quand le héros le dira (<see cref="Finish"/>).</param>
+    public int GiveMaterial(string id, string item, int count, int day, bool start = true)
     {
-        int taken = StageOf(id, day) == WorkStage.Open ? Math.Clamp(count, 0, MaterialLeft(id, item)) : 0;
+        int taken = StageOf(id, day) is WorkStage.Open or WorkStage.Waiting ? Math.Clamp(count, 0, MaterialLeft(id, item)) : 0;
         if (taken > 0)
         {
             WorkSave work = _works[id];
             _works[id] = work with { Materials = new Dictionary<string, int>(work.Materials) { [item] = work.Materials.GetValueOrDefault(item) + taken } };
-            Support(id, day);
+            Favourite = id;
+            if (start && StageOf(id, day) == WorkStage.Open)
+            {
+                Start(id, day);
+            }
         }
 
         return taken;

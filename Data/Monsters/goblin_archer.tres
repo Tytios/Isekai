@@ -72,6 +72,7 @@ Lore = "Il ferme un œil pour viser. Pas toujours le bon. Ses flèches portent l
 Level = 2
 MaxHp = 12
 DecisionPoints = 10
+Pace = 2
 Deck = [ExtResource("r10"), ExtResource("r11")]
 FleeHealthRatio = 0.35
 KeepsDistance = true

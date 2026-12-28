@@ -127,7 +127,7 @@ public sealed partial class CombatSession
             Mix(c.Hp);
             Mix(c.Block);
             Mix(c.DecisionPoints);
-            Mix(c.FreeSteps);
+            Mix(c.StepsLeft);
             Mix(c.Mana ?? -1);
             Mix(c.Position.Q);
             Mix(c.Position.R);

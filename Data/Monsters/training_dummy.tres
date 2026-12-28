@@ -21,5 +21,6 @@ Level = 1
 IsHeavy = true
 MaxHp = 9
 DecisionPoints = 6
+Pace = 0
 Deck = [ExtResource("card")]
 Visual = SubResource("look")

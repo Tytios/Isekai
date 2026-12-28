@@ -54,7 +54,8 @@ public sealed class Combatant
         CritChance = source.CritChance;
         FromShadow = source.FromShadow;
         Armor = source.Armor;
-        FreeSteps = source.FreeSteps;
+        Pace = source.Pace;
+        StepsLeft = source.StepsLeft;
         MovesThisTurn = source.MovesThisTurn;
         KeptDecisionPoints = source.KeptDecisionPoints;
         CarriedDecisionPoints = source.CarriedDecisionPoints;
@@ -158,11 +159,11 @@ public sealed class Combatant
     /// <summary>PD restants pour ce tour.</summary>
     public int DecisionPoints { get; internal set; }
 
-    /// <summary>
-    /// Pas de déplacement déjà payés mais pas encore faits. Comme 1 PD donne 2 pas, faire un
-    /// seul pas laisse un pas « en réserve » pour ce tour au lieu de le perdre.
-    /// </summary>
-    public int FreeSteps { get; internal set; }
+    /// <summary>Pas qu'il peut faire à chaque tour, sans rien enlever à ses PD (§7.4).</summary>
+    public int Pace { get; init; } = 3;
+
+    /// <summary>Pas qu'il lui reste ce tour.</summary>
+    public int StepsLeft { get; internal set; }
 
     /// <summary>Déplacements déjà faits ce tour : l'IA évite de danser d'une case à l'autre.</summary>
     public int MovesThisTurn { get; internal set; }

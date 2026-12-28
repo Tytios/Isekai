@@ -69,6 +69,7 @@ Lore = "On voit ses yeux avant de voir le reste. Il n’aboie pas : c’est le s
 Level = 6
 MaxHp = 32
 DecisionPoints = 11
+Pace = 4
 Deck = [ExtResource("r8"), ExtResource("r9"), ExtResource("r10")]
 StatusPreference = 2
 Instinct = true

@@ -58,6 +58,7 @@ Portrait = ExtResource("9_portrait")
 Level = 3
 MaxHp = 18
 DecisionPoints = 10
+Pace = 4
 Deck = [ExtResource("4_card_a"), ExtResource("5_card_b")]
 FleeHealthRatio = 0.3
 StatusPreference = 2

@@ -401,21 +401,21 @@ public static class CombatArenaGenerator
 
     private static int Along(HexCoord cell, HexCoord way) => (cell.Q * way.Q) + (cell.R * way.R) + (cell.S * way.S);
 
-    /// <summary>Plus rapide que cela à la charge (m/s), une créature a déjà bondi quand le combat commence.</summary>
+    /// <summary>Plus rapide que cela à la charge (m/s), une créature a déjà pris de l'avance quand le combat commence.</summary>
     public const float PounceSpeed = 5.8f;
 
     /// <summary>Plus lente que cela, on la voit venir : le héros qui marche fait 4,2.</summary>
     public const float LumberSpeed = 4.3f;
 
     /// <summary>
-    /// Écart de départ, en cases, quand une créature attaque la première. Une bête rapide est déjà sur le héros, un
-    /// golem a encore du chemin ; entre les arbres, les rochers ou dans une galerie, on la voit arriver trop tard.
+    /// Écart de départ, en cases, quand une créature attaque la première. Une bête rapide est à un tour du héros,
+    /// un golem a encore du chemin ; entre les arbres, les rochers ou dans une galerie, on la voit arriver plus tard.
     /// </summary>
     /// <param name="chaseSpeed">Vitesse de charge, en m/s.</param>
     /// <param name="closed">Terrain qui cache l'approche.</param>
     /// <returns>1 : au contact.</returns>
     public static int Opening(float chaseSpeed, bool closed)
-        => Math.Max(1, 3 + (chaseSpeed >= PounceSpeed ? -1 : chaseSpeed <= LumberSpeed ? 1 : 0) - (closed ? 1 : 0));
+        => Math.Max(1, 5 + (chaseSpeed >= PounceSpeed ? -1 : chaseSpeed <= LumberSpeed ? 1 : 0) - (closed ? 1 : 0));
 
     /// <summary>
     /// Cases de départ : le héros et le premier monstre face à face, de part et d'autre du

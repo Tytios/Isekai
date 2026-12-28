@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Isekai.Core;
 using Isekai.Presentation.Town;
+using Isekai.Simulation.Town;
 
 namespace Isekai.Presentation.UI;
 
@@ -12,12 +14,17 @@ namespace Isekai.Presentation.UI;
 /// <param name="Done">Fait.</param>
 /// <param name="Count">À faire (le vrai compte, une fois le mensonge découvert).</param>
 /// <param name="Ready">Remplie : à rendre à la guilde.</param>
-/// <param name="Unsigned">Arrachée, mais pas encore validée au comptoir.</param>
 /// <param name="Reveal">Ce qu'on a découvert, si l'auteur a menti.</param>
-public sealed record JournalEntry(string Id, PaperText Paper, int Done, int Count, bool Ready, bool Unsigned, string Reveal)
+public sealed record JournalEntry(string Id, PaperText Paper, int Done, int Count, bool Ready, string Reveal)
 {
     /// <summary>Ce qu'on lit une fois la quête remplie : où la rendre.</summary>
     public string Return { get; init; } = "REMPLIE : À RENDRE AU COMPTOIR";
+
+    /// <summary>La même chose en deux mots, pour l'écran d'exploration.</summary>
+    public string Next { get; init; } = "À rendre au comptoir";
+
+    /// <summary>Elle est à l'écran pendant qu'on explore.</summary>
+    public bool Followed { get; init; }
 }
 
 /// <summary>Pages du carnet.</summary>
@@ -45,6 +52,8 @@ public partial class JournalMenu : CanvasLayer
     private StoriesPage _stories = null!;
     private Button _storiesTab = null!;
     private Func<IReadOnlyList<StoryEntry>> _tell = () => Array.Empty<StoryEntry>();
+    private Func<string, bool> _follow = _ => false;
+    private ScrollContainer _shelf = null!;
     private JournalPage _page;
     private Label _facts = null!;
     private Func<IReadOnlyList<JournalEntry>> _read = () => Array.Empty<JournalEntry>();
@@ -79,9 +88,12 @@ public partial class JournalMenu : CanvasLayer
         _companiesTab = Tab("RENCONTRES", JournalPage.Companies);
         _facts = new Label { ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center };
         box.AddChild(_facts);
-        _papers = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        // Au-delà de trois papiers, on les fait défiler : le carnet ne déborde jamais de l'écran.
+        _shelf = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, VerticalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
+        box.AddChild(_shelf);
+        _papers = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         _papers.AddThemeConstantOverride("separation", 46);
-        box.AddChild(_papers);
+        _shelf.AddChild(_papers);
         _companies = new CompaniesPage { Visible = false };
         box.AddChild(_companies);
         _stories = new StoriesPage { Visible = false };
@@ -119,13 +131,15 @@ public partial class JournalMenu : CanvasLayer
     /// <param name="read">Quêtes en cours.</param>
     /// <param name="meet">Compagnies qui comptent, et le jour d'aujourd'hui.</param>
     /// <param name="tell">Histoires commencées.</param>
+    /// <param name="follow">Suit une quête, ou cesse de la suivre ; faux s'il y en a déjà trois.</param>
     /// <param name="page">Page à montrer d'abord.</param>
-    public void Open(PaperPress? press, Func<IReadOnlyList<JournalEntry>> read, Func<(IReadOnlyList<CompanyEntry> Entries, int Today)> meet, Func<IReadOnlyList<StoryEntry>> tell, JournalPage page = JournalPage.Quests)
+    public void Open(PaperPress? press, Func<IReadOnlyList<JournalEntry>> read, Func<(IReadOnlyList<CompanyEntry> Entries, int Today)> meet, Func<IReadOnlyList<StoryEntry>> tell, Func<string, bool> follow, JournalPage page = JournalPage.Quests)
     {
         _press = press;
         _read = read;
         _meet = meet;
         _tell = tell;
+        _follow = follow;
         _page = page;
         Build();
         Visible = true;
@@ -153,7 +167,7 @@ public partial class JournalMenu : CanvasLayer
         IReadOnlyList<StoryEntry> told = _page == JournalPage.Stories ? _tell() : Array.Empty<StoryEntry>();
         _companies.Visible = met.Count > 0;
         _stories.Visible = told.Count > 0;
-        _papers.Visible = met.Count == 0 && told.Count == 0;
+        _shelf.Visible = met.Count == 0 && told.Count == 0;
         if (_page == JournalPage.Stories)
         {
             _facts.Text = told.Count > 0 ? "Ce que tu as choisi ne s'efface pas. Le pays s'en souvient aussi." : string.Empty;
@@ -186,7 +200,7 @@ public partial class JournalMenu : CanvasLayer
 
         IReadOnlyList<JournalEntry> entries = _read();
         _facts.Text = entries.Count > 0
-            ? "Les papiers arrachés au tableau. Au comptoir de la guilde, on les fait valider, on les rend, ou on s'en désiste."
+            ? "Trois quêtes au plus restent à l'écran pendant la marche. À toi de choisir lesquelles."
             : string.Empty;
         if (entries.Count == 0)
         {
@@ -194,9 +208,10 @@ public partial class JournalMenu : CanvasLayer
             return;
         }
 
-        foreach (JournalEntry entry in entries)
+        bool full = entries.Count(e => e.Followed) >= QuestTracking.Max;
+        foreach (JournalEntry entry in entries.OrderByDescending(e => e.Followed))
         {
-            _papers.AddChild(MakeColumn(entry));
+            _papers.AddChild(MakeColumn(entry, full));
         }
     }
 
@@ -209,16 +224,32 @@ public partial class JournalMenu : CanvasLayer
         _papers.AddChild(empty);
     }
 
-    private VBoxContainer MakeColumn(JournalEntry entry)
+    private VBoxContainer MakeColumn(JournalEntry entry, bool full)
     {
         var column = new VBoxContainer { CustomMinimumSize = new Vector2(PaperSize.X, 0) };
         column.AddThemeConstantOverride("separation", 4);
         column.AddChild(new PaperSheet(entry.Paper, _press, PaperSize));
         column.AddChild(new TallyMarks(entry.Done, entry.Count, entry.Paper.Seed));
-        string state = entry.Unsigned ? "À FAIRE VALIDER AU COMPTOIR" : entry.Ready ? entry.Return : entry.Reveal.Length > 0 ? $"On t'a menti. {entry.Reveal}" : $"{entry.Done} sur {entry.Count}";
-        Label label = ItemText.Muted(state, PaperSize.X).Tint(entry.Ready ? Inks.Good : entry.Unsigned || entry.Reveal.Length > 0 ? Inks.Ember : Inks.Faded);
+        string state = entry.Ready ? entry.Return : entry.Reveal.Length > 0 ? $"On t'a menti. {entry.Reveal}" : $"{entry.Done} sur {entry.Count}";
+        Label label = ItemText.Muted(state, PaperSize.X).Tint(entry.Ready ? Inks.Good : entry.Reveal.Length > 0 ? Inks.Ember : Inks.Faded);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         column.AddChild(label);
+        var follow = new Button
+        {
+            Text = entry.Followed ? "SUIVIE" : full ? "DÉJÀ TROIS SUIVIES" : "SUIVRE",
+            ToggleMode = true,
+            ButtonPressed = entry.Followed,
+            Disabled = full && !entry.Followed,
+            CustomMinimumSize = new Vector2(200, 0),
+            SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter,
+        };
+        follow.Pressed += () =>
+        {
+            _follow(entry.Id);
+            // Après le clic : on ne détruit pas un bouton pendant qu'il parle.
+            Callable.From(Build).CallDeferred();
+        };
+        column.AddChild(follow);
         return column;
     }
 }

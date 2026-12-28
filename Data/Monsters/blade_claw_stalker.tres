@@ -68,6 +68,7 @@ Lore = "Quand les oiseaux se taisent, il est déjà là. Il avance de profil, un
 Level = 5
 MaxHp = 24
 DecisionPoints = 11
+Pace = 4
 Deck = [ExtResource("r8"), ExtResource("r9")]
 CritChance = 10
 Instinct = true

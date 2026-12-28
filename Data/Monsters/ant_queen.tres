@@ -57,6 +57,7 @@ GreatCore = true
 IsHeavy = true
 MaxHp = 300
 DecisionPoints = 13
+Pace = 2
 Deck = [ExtResource("r8"), ExtResource("r9"), ExtResource("r10")]
 Armor = 6
 IsBoss = true

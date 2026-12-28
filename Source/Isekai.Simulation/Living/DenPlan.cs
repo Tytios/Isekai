@@ -181,6 +181,12 @@ public sealed class DenPlan
     /// <summary>Où l'on arrive, et d'où l'on repart.</summary>
     public Vector2 Entrance => new(0, 2.6f);
 
+    /// <summary>La porte par où l'on remonte, en haut des marches : on l'a en face de soi en revenant des salles.</summary>
+    public Vector2 WayOut => new(0, 6.43f);
+
+    /// <summary>Le modèle de ces marches ; il se pose à l'origine.</summary>
+    public string WayOutModel => _set + "exit";
+
     /// <summary>Le coffre du chef.</summary>
     public Vector2 Chest { get; private set; }
 

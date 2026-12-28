@@ -35,9 +35,6 @@ public sealed record CombatRules
     /// <summary>Taille de la main (§7.1).</summary>
     public int HandSize { get; init; } = 6;
 
-    /// <summary>Cases parcourues pour 1 PD (§7.4 : 1 PD pour 2 cases).</summary>
-    public int StepsPerDecisionPoint { get; init; } = 2;
-
     /// <summary>Effet du moral par niveau d'écart (0,05 = 5 % par niveau).</summary>
     public float MoralePerLevel { get; init; } = 0.05f;
 

@@ -27,20 +27,20 @@ public enum DefenseOutcome
 /// <summary>Fenêtres de temps de la parade, en secondes autour de l'instant de l'impact.</summary>
 public sealed record DefenseTuning
 {
-    /// <summary>Temps entre l'annonce de l'attaque et l'impact (l'anneau se resserre pendant ce temps).</summary>
-    public double LeadTime { get; init; } = 1.15;
+    /// <summary>Annonce visible avant que l'anneau ne bouge : on sait qu'il va falloir réagir.</summary>
+    public double HeraldTime { get; init; } = 0.6;
+
+    /// <summary>Temps que met l'anneau à se resserrer sur le coup le plus vif (voir <see cref="ReactionEase.Lead"/>).</summary>
+    public double LeadTime { get; init; } = 0.6;
 
     /// <summary>Écart toléré pour une parade réussie (avant ou après l'impact).</summary>
-    public double ParryWindow { get; init; } = 0.18;
+    public double ParryWindow { get; init; } = 0.09;
 
     /// <summary>Écart toléré pour une parade parfaite.</summary>
-    public double PerfectWindow { get; init; } = 0.06;
+    public double PerfectWindow { get; init; } = 0.028;
 
     /// <summary>Écart toléré pour une esquive : plus serré que la parade, plus large que la parade parfaite.</summary>
-    public double DodgeWindow { get; init; } = 0.09;
-
-    /// <summary>Option d'accessibilité « fenêtres larges » : multiplie toutes les fenêtres.</summary>
-    public double WideMultiplier { get; init; } = 2;
+    public double DodgeWindow { get; init; } = 0.05;
 
     /// <summary>Les mêmes fenêtres, plus larges (au-dessus de 1) ou plus étroites : c'est la difficulté du geste.</summary>
     public DefenseTuning Eased(double ease) => this with { ParryWindow = ParryWindow * ease, PerfectWindow = PerfectWindow * ease, DodgeWindow = DodgeWindow * ease };
@@ -61,6 +61,16 @@ public static class ReactionEase
     public static double Parry(int levelGap, int cardCost)
         => Math.Clamp(1.1 - (0.07 * levelGap) + (0.05 * (cardCost - 3)), Hardest, Easiest);
 
+    /// <summary>
+    /// Durée du resserrement. Un coup lourd vient lentement, un coup vif surprend, et aucun ne tombe tout à fait au même
+    /// rythme que le précédent : on regarde l'anneau, on ne compte pas dans sa tête.
+    /// </summary>
+    /// <param name="shortest">Durée du coup le plus vif.</param>
+    /// <param name="cardCost">PD de la carte qui frappe.</param>
+    /// <param name="whim">Part d'imprévu, entre 0 et 1.</param>
+    public static double Lead(double shortest, int cardCost, double whim)
+        => shortest + (0.05 * Math.Clamp(cardCost - 2, 0, 6)) + (0.25 * Math.Clamp(whim, 0, 1));
+
     /// <summary>Enchaîner : plus la suite est longue, plus le dernier geste est serré.</summary>
     public static double Combo(int length) => Math.Clamp(1.25 - (0.15 * (length - 2)), Hardest, Easiest);
 }
@@ -72,33 +82,32 @@ public static class DefenseTiming
     /// Résultat d'un appui fait <paramref name="offset"/> secondes après l'impact (négatif : avant).
     /// <c>null</c> : aucun appui.
     /// </summary>
-    public static DefenseOutcome Grade(double? offset, DefenseTuning tuning, bool wide = false)
+    public static DefenseOutcome Grade(double? offset, DefenseTuning tuning)
     {
         if (offset is not { } value)
         {
             return DefenseOutcome.Missed;
         }
 
-        double scale = wide ? tuning.WideMultiplier : 1;
         double distance = Math.Abs(value);
-        if (distance <= tuning.PerfectWindow * scale)
+        if (distance <= tuning.PerfectWindow)
         {
             return DefenseOutcome.Perfect;
         }
 
-        return distance <= tuning.ParryWindow * scale ? DefenseOutcome.Parried : DefenseOutcome.Missed;
+        return distance <= tuning.ParryWindow ? DefenseOutcome.Parried : DefenseOutcome.Missed;
     }
 
     /// <summary>
     /// Résultat d'une esquive. Pas de demi-réussite : ou bien on n'est plus là, ou bien on est pris en plein mouvement.
     /// </summary>
-    public static DefenseOutcome GradeDodge(double offset, DefenseTuning tuning, bool wide = false)
-        => Math.Abs(offset) <= tuning.DodgeWindow * (wide ? tuning.WideMultiplier : 1) ? DefenseOutcome.Dodged : DefenseOutcome.DodgeFailed;
+    public static DefenseOutcome GradeDodge(double offset, DefenseTuning tuning)
+        => Math.Abs(offset) <= tuning.DodgeWindow ? DefenseOutcome.Dodged : DefenseOutcome.DodgeFailed;
 
     /// <summary>
     /// L'appui n'est plus possible : la fenêtre de parade est passée. Un appui trop tôt est aussi
     /// définitif (on ne peut pas marteler la touche).
     /// </summary>
-    public static bool IsClosed(double elapsedSinceImpact, DefenseTuning tuning, bool wide = false)
-        => elapsedSinceImpact > tuning.ParryWindow * (wide ? tuning.WideMultiplier : 1);
+    public static bool IsClosed(double elapsedSinceImpact, DefenseTuning tuning)
+        => elapsedSinceImpact > tuning.ParryWindow;
 }

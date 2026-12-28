@@ -68,6 +68,7 @@ Lore = "Il connaît tous les trous de la roche, et n’en partage aucun. Ses ray
 Level = 8
 MaxHp = 38
 DecisionPoints = 11
+Pace = 4
 Deck = [ExtResource("r8"), ExtResource("r9")]
 FleeHealthRatio = 0.25
 StatusPreference = 3

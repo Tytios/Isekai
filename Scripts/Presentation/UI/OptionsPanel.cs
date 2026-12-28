@@ -165,11 +165,9 @@ public partial class OptionsPanel : VBoxContainer
         difficulty.TooltipText = "Force des coups des monstres, score à battre dans les ruines, niveau des alphas qui les gardent. Se change à tout moment.";
         _fast = AddSwitch(fight, "COMBAT RAPIDE", settings.FastCombat, settings.SetFastCombat);
         HBoxContainer parry = Pair(box);
-        AddSwitch(parry, "PARADE FACILE", settings.WideReactionWindows, settings.SetWideReactionWindows)
-            .TooltipText = "Plus de temps pour parer.";
         AddSwitch(parry, "PARADE AUTOMATIQUE", settings.AutoReactions, settings.SetAutoReactions)
             .TooltipText = "Le héros pare tout seul, mais jamais parfaitement.";
-        AddSwitch(box, "RALENTI AU COUP FATAL", settings.Finishers, settings.SetFinishers);
+        AddSwitch(parry, "RALENTI AU COUP FATAL", settings.Finishers, settings.SetFinishers);
         box.AddChild(new SectionTitle("JOURNAL DE PARTIE"));
         AddSwitch(box, "NOTER MA PARTIE", settings.Journal, settings.SetJournal)
             .TooltipText = "Le jeu note le temps de chaque étape, tes combats et tes cartes, dans un fichier de cet ordinateur. Rien n'est envoyé.";

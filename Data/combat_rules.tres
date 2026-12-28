@@ -7,7 +7,6 @@ script = ExtResource("1_rules")
 HandSize = 6
 SwapCost = 2
 MomentumDamage = 2
-StepsPerDecisionPoint = 2
 CritMultiplier = 1.5
 SneakDamage = 0.2
 MoralePerLevel = 0.05

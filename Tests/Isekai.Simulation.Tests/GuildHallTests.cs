@@ -277,7 +277,7 @@ public class GuildHallTests
     }
 
     [Fact]
-    public void TornPaper_CountsOnlyOnceSigned_AndGoesBackToItsPin()
+    public void TornPaper_CountsAtOnce_AndGoesBackToItsPin()
     {
         Guild guild = NewGuild(rankPoints: 70);
         QuestBoard board = Filled(guild);
@@ -285,18 +285,12 @@ public class GuildHallTests
         QuestDefinition quest = Posted(board, guild).First(q => QuestBoard.IsNear(guild.Rank, q.MinRank) && q.Kind == QuestKind.Hunt);
         int slot = board.Papers.ToList().IndexOf(quest.Id);
         Assert.True(board.Tear(quest.Id, guild, bag, 0));
-        Assert.Equal(QuestStatus.Unsigned, guild.StatusOf(quest, bag, 0));
-        Assert.Empty(guild.RecordKill(quest.TargetId));
-        Assert.Equal(0, guild.Progress(quest, bag));
-        Assert.Null(guild.TurnIn(quest.Id, bag, 0));
+        Assert.Equal(QuestStatus.Active, guild.StatusOf(quest, bag, 0));
 
-        // L'attente du tampon et la place du papier survivent à une sauvegarde.
+        // La place du papier survit à une sauvegarde.
         SaveGame save = SaveCodec.FromJson(SaveCodec.ToJson(new SaveGame { Guild = guild.Capture() with { Board = board.Capture() } }))!;
-        Assert.True(Assert.Single(save.Guild.Active).Unsigned);
         board = new QuestBoard(save.Guild.Board);
 
-        Assert.True(guild.Sign(quest.Id));
-        Assert.False(guild.Sign(quest.Id));
         guild.RecordKill(quest.TargetId);
         Assert.Equal(1, guild.Progress(quest, bag));
 

@@ -74,7 +74,7 @@ public partial class VillagerResource : Resource
 
     /// <summary>
     /// Sa place dans la salle où il passe sa journée, taverne ou hall de la guilde (nœud de <c>Places</c>) ; vide : avec les clients, près de
-    /// l'âtre. Au poste « desk » se tient la réceptionniste, qui valide et reçoit les quêtes.
+    /// l'âtre. Au poste « desk » se tient la réceptionniste, qui conseille et reçoit les quêtes.
     /// </summary>
     [ExportGroup("Vie quotidienne")]
     [Export]

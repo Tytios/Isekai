@@ -396,14 +396,49 @@ def stalagmites(b, spots, rng):
         rod(b, (x + .3, y + .12, -.05), (x + .34, y + .16, h * .55), h * .13, "roche_sombre", r1=.02, sides=6)
 
 
+def way_out(name, built=False):
+    """
+    Les marches qui remontent au jour, dans l'ouverture du bas de l'entrée : origine au centre de la salle, montée vers -Y.
+    Parois et porte n'ont qu'une face, tournée vers la salle : la caméra, qui passe derrière, voit au travers.
+    """
+    b = Builder()
+    rng = random.Random(21)
+    near, deep, rise, steps = 4.0, .27, .24, 9
+    stone = ("pierre", "pierre_sombre") if built else ("roche", "roche_sombre")
+    for k in range(steps):
+        wide = HALF - .06 + (0 if built else rng.uniform(-.06, .03))
+        box(b, -wide, -near - (k + 1) * deep, -.05, wide, -near - k * deep, (k + 1) * rise, stone[k % 2])
+    back, top, high = -near - steps * deep, steps * rise, steps * rise + 2.05
+    wall = ("paroi_taillee", "paroi_taillee_b") if built else ("paroi", "paroi_sombre")
+    door = .78
+    # Le mur du fond, percé d'une porte ; les joues de l'escalier.
+    for x0, x1, z0, z1 in ((-1.9, -door, 0, high + .5), (door, 1.9, 0, high + .5), (-door, door, high, high + .5)):
+        b.face([Vector((x1, back, z0)), Vector((x0, back, z0)), Vector((x0, back, z1)), Vector((x1, back, z1))], wall[0])
+    for side in (-1, 1):
+        for k in range(3):
+            y0, y1 = -near + .1 + (back + near - .1) * k / 3, -near + .1 + (back + near - .1) * (k + 1) / 3
+            ring = [Vector((side * HALF, y0, 0)), Vector((side * HALF, y1, 0)), Vector((side * (HALF + .12), y1, high + .4)), Vector((side * (HALF + .12), y0, 3.2 + .45 * k))]
+            b.face(ring if side < 0 else ring[::-1], wall[k % 2])
+    # Le linteau et les montants, en vrai volume : c'est eux qui disent « porte ».
+    post = "pierre" if built else "tronc"
+    for side in (-1, 1):
+        box(b, side * door - .10, back + .01, top, side * door + .10, back + .16, high + .02, post)
+    box(b, -door - .28, back + .01, high, door + .28, back + .20, high + .24, post)
+    obj = b.finish(name)
+    slots = [m.name for m in obj.data.materials]
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    for f in bm.faces:
+        if slots[f.material_index].startswith("paroi") and f.normal.dot(Vector((0, 0, 1.6)) - f.calc_center_median()) < 0:
+            f.normal_flip()
+    bm.to_mesh(obj.data)
+    bm.free()
+    return obj
+
+
 def den_entry():
-    """Un puits de lumière, l'échelle de corde par où l'on descend."""
+    """Au bas des marches (`way_out`), quelques stalagmites."""
     def dress(b, rng):
-        for x in (-.26, .26):
-            rod(b, (2.2 + x, 2.55, 0), (2.2 + x, 2.95, 3.9), .035, "tronc", sides=6)
-        for k in range(9):
-            z = .35 + k * .40
-            rod(b, (1.94, 2.55 + z * .102, z), (2.46, 2.55 + z * .102, z), .026, "bois", sides=6)
         stalagmites(b, [(-3.0, 1.9, 1.3), (-2.8, -2.2, .8)], rng)
     return round_room("den_entry", 4.5, 3, dress)
 
@@ -452,9 +487,6 @@ def column(b, x, y, broken=None):
 def vault_entry():
     def dress(b, rng):
         pilasters(b, 4.35)
-        # L'escalier par où l'on descend.
-        for k in range(7):
-            box(b, -1.1, 3.0 + k * .28, 0, 1.1, 3.28 + k * .28, .22 + k * .26, "pierre" if k % 2 else "pierre_sombre")
     return round_room("vault_entry", 4.5, 3, dress, built=True)
 
 
@@ -824,7 +856,7 @@ def outward(obj):
 
 MODELS = {
     "cart": ("village", cart), "cart_wheel": ("village", cart_wheel), "stable": ("village", stable), "lair_entrance": ("village", lair_entrance),
-    "den_entry": ("den", den_entry), "den_room_a": ("den", den_room_a), "den_room_b": ("den", den_room_b), "den_lair": ("den", den_lair),
+    "den_entry": ("den", den_entry), "den_exit": ("den", lambda: way_out("den_exit")), "vault_exit": ("den", lambda: way_out("vault_exit", True)), "den_room_a": ("den", den_room_a), "den_room_b": ("den", den_room_b), "den_lair": ("den", den_lair),
     "den_bend_left": ("den", lambda: corridor("den_bend_left", 38, 5)), "den_bend_right": ("den", lambda: corridor("den_bend_right", -38, 6)), "den_straight": ("den", lambda: corridor("den_straight", 0, 8)),
     "den_fork_left": ("den", lambda: fork("den_fork_left", -1, 15)), "den_fork_right": ("den", lambda: fork("den_fork_right", 1, 16)), "den_nook": ("den", lambda: nook("den_nook", 17)),
     "vault_fork_left": ("den", lambda: fork("vault_fork_left", -1, 15, True)), "vault_fork_right": ("den", lambda: fork("vault_fork_right", 1, 16, True)), "vault_nook": ("den", lambda: nook("vault_nook", 17, True)),

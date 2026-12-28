@@ -137,10 +137,10 @@ public class StalkingTests
         => Assert.Equal(expected, Stalking.IsSneakAttack(pace, alerted));
 
     [Theory]
-    [InlineData(6.0f, true, 1)] // un loup sous les arbres : déjà sur nous
-    [InlineData(6.0f, false, 2)]
-    [InlineData(5.4f, false, 3)]
-    [InlineData(3.2f, false, 4)] // un golem, en plaine
+    [InlineData(6.0f, true, 3)] // un loup sous les arbres : à un bond
+    [InlineData(6.0f, false, 4)]
+    [InlineData(5.4f, false, 5)]
+    [InlineData(3.2f, false, 6)] // un golem, en plaine
     public void Ambushes_StartCloserWithFastBeastsAndCover(float speed, bool closed, int expected)
     {
         Assert.Equal(expected, CombatArenaGenerator.Opening(speed, closed));

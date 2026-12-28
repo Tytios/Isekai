@@ -92,7 +92,6 @@ public partial class WorldController
         _worldPrompt.Visible = _offer is not null;
         _worldPrompt.Text = _offer is { } offer ? $"{(offer.Hold > 0f ? "MAINTENIR " : string.Empty)}{InputActions.KeyOf(InputActions.Interact)} : {offer.Text.ToUpperInvariant()}" : string.Empty;
         // E sert alors à interagir : la caméra ne tourne plus sur cette touche.
-        CameraRig.InteractKeyTaken = _offer is not null;
         RefreshContours();
         RefreshFightSigns();
         TickHold((float)GetProcessDeltaTime());

@@ -71,6 +71,7 @@ Lore = "Son royaume est tombé, sa consigne non. Il garde une route que plus per
 Level = 10
 MaxHp = 44
 DecisionPoints = 11
+Pace = 2
 Deck = [ExtResource("r10"), ExtResource("r11")]
 KeepsDistance = true
 Temperament = 2

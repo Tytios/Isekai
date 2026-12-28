@@ -222,10 +222,10 @@ public class ComboTests
 
     [Theory]
     [InlineData(0.0, ComboOutcome.Perfect)]
-    [InlineData(0.1, ComboOutcome.Hit)]
+    [InlineData(0.06, ComboOutcome.Hit)]
     [InlineData(-0.3, ComboOutcome.Missed)]
     public void Timing_UsesTheDefenseWindows(double offset, ComboOutcome expected)
-        => Assert.Equal(expected, ComboTiming.Grade(offset, new DefenseTuning(), wide: false));
+        => Assert.Equal(expected, ComboTiming.Grade(offset, new DefenseTuning()));
 
     [Fact]
     public void DiscoveredCombos_AreSaved_AndCardLevelIsZeroForMissingCards()

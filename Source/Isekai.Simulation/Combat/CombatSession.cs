@@ -334,21 +334,16 @@ public sealed partial class CombatSession
     private static bool AlreadyPreparing(Combatant combatant, CardDefinition card)
         => combatant.Prepared is not null && card.Effects.OfType<PrepareStrikeEffect>().Any();
 
-    /// <summary>Cases parcourues pour 1 PD, statuts compris (Crachat : 2× plus cher).</summary>
-    public int StepsPerDecisionPoint(Combatant combatant)
-        => Math.Max(1, Rules.StepsPerDecisionPoint / combatant.MoveCostMultiplier);
+    /// <summary>
+    /// Nombre de cases encore possibles ce tour, statuts compris (Crachat : chacune compte double). Tant qu'il lui reste
+    /// un pas, un combattant englué peut toujours avancer d'une case.
+    /// </summary>
+    public int MaxSteps(Combatant combatant) => Slowed(combatant, combatant.StepsLeft);
 
-    /// <summary>Nombre de pas encore possibles ce tour.</summary>
-    public int MaxSteps(Combatant combatant)
-        => combatant.FreeSteps + combatant.DecisionPoints * StepsPerDecisionPoint(combatant);
+    /// <summary>Cases qu'il pourrait parcourir si son tour commençait maintenant.</summary>
+    public int ExpectedSteps(Combatant combatant) => Slowed(combatant, combatant.Pace + combatant.Perks.FreeSteps);
 
-    /// <summary>PD nécessaires pour faire <paramref name="steps"/> pas (les pas déjà payés sont gratuits).</summary>
-    public int MoveCost(Combatant combatant, int steps)
-    {
-        int paidSteps = Math.Max(0, steps - combatant.FreeSteps);
-        int perPoint = StepsPerDecisionPoint(combatant);
-        return (paidSteps + perPoint - 1) / perPoint;
-    }
+    private static int Slowed(Combatant combatant, int steps) => steps <= 0 ? 0 : Math.Max(1, steps / combatant.MoveCostMultiplier);
 
     /// <summary>PD que recevrait le combattant si son tour commençait maintenant (moral et réserve compris).</summary>
     public int ExpectedDecisionPoints(Combatant combatant)
@@ -360,7 +355,7 @@ public sealed partial class CombatSession
 
     /// <summary>Acculé : plus une seule case libre autour de lui. Il encaissera ce qu'on lui prépare.</summary>
     public bool IsCornered(Combatant combatant)
-        => CellsWithin(combatant, StepsPerDecisionPoint(combatant)).Count <= 1;
+        => CellsWithin(combatant, 2).Count <= 1;
 
     /// <summary>Cases atteignables ce tour, avec leur nombre de pas.</summary>
     public Dictionary<HexCoord, int> ReachableCells(Combatant combatant)
@@ -372,7 +367,7 @@ public sealed partial class CombatSession
 
     // ───────────────────────────── Actions ─────────────────────────────
 
-    /// <summary>Déplace le combattant jusqu'à <paramref name="destination"/> en payant les PD.</summary>
+    /// <summary>Déplace le combattant jusqu'à <paramref name="destination"/> avec les pas qui lui restent.</summary>
     public bool TryMove(Combatant combatant, HexCoord destination) => Act(new MoveStep(combatant.Id, destination.Q, destination.R), () => Move(combatant, destination));
 
     private bool Move(Combatant combatant, HexCoord destination)
@@ -383,26 +378,24 @@ public sealed partial class CombatSession
         }
 
         int steps = StepsOf(combatant, path);
-        int cost = MoveCost(combatant, steps);
-        if (cost > combatant.DecisionPoints)
+        if (steps > MaxSteps(combatant))
         {
             return false;
         }
 
         // Un enchaînement dont on n'a pas joué le QTE est perdu dès l'action suivante.
         combatant.PendingCombo = null;
-        combatant.DecisionPoints -= cost;
-        combatant.FreeSteps += cost * StepsPerDecisionPoint(combatant) - steps;
+        combatant.StepsLeft = Math.Max(0, combatant.StepsLeft - (steps * combatant.MoveCostMultiplier));
         combatant.MovesThisTurn++;
-        WalkThrough(combatant, path, cost);
+        WalkThrough(combatant, path);
         return true;
     }
 
     /// <summary>
-    /// Suit un chemin déjà payé. Le feu mord à chaque case qui brûle : on peut tomber en route. Une lance en arrêt
+    /// Suit un chemin. Le feu mord à chaque case qui brûle : on peut tomber en route. Une lance en arrêt
     /// coupe la marche au premier pas qui s'en approche.
     /// </summary>
-    private void WalkThrough(Combatant combatant, List<HexCoord> path, int cost)
+    private void WalkThrough(Combatant combatant, List<HexCoord> path)
     {
         (int stop, Combatant? spear) = MeetBrace(combatant, path);
         path = spear is null ? path : path.GetRange(0, stop + 1);
@@ -422,7 +415,7 @@ public sealed partial class CombatSession
         combatant.Position = path[^1];
         combatant.StepsMoved += path.Count;
         combatant.TurnSteps += path.Count;
-        Events.Publish(new CombatantMovedEvent(combatant, path, cost));
+        Events.Publish(new CombatantMovedEvent(combatant, path));
         KindleAround(combatant);
         for (int i = 0; i < burns; i++)
         {
@@ -626,7 +619,7 @@ public sealed partial class CombatSession
         combatant.CarriedDecisionPoints = Math.Min(Math.Max(0, combatant.DecisionPoints), combatant.KeptDecisionPoints);
         ResetCombo(combatant);
         combatant.DecisionPoints = 0;
-        combatant.FreeSteps = 0;
+        combatant.StepsLeft = 0;
         combatant.MovesThisTurn = 0;
         combatant.SwappedThisTurn = false;
         combatant.HasMomentum = false;
@@ -920,7 +913,7 @@ public sealed partial class CombatSession
         List<HexCoord> path = ChargePath(source.Position, target);
         if (path.Count > 0)
         {
-            WalkThrough(source, path, 0);
+            WalkThrough(source, path);
         }
 
         return source.IsActive && source.Position.DistanceTo(target.Position) <= 1;
@@ -1035,7 +1028,7 @@ public sealed partial class CombatSession
 
         combatant.Block = Round <= 1 ? combatant.Perks.Guard : 0;
         combatant.Brace = null;
-        combatant.FreeSteps = combatant.Perks.FreeSteps;
+        combatant.StepsLeft = combatant.Pace + combatant.Perks.FreeSteps;
         combatant.MovesThisTurn = 0;
         combatant.TurnSteps = 0;
         combatant.HasAttacked = false;
@@ -1118,7 +1111,7 @@ public sealed partial class CombatSession
             _activeUse.Killed = true;
             if (_activeUse.Source is { Perks.Chase: > 0 } runner && runner.Team != combatant.Team && IsTurnOf(runner))
             {
-                runner.FreeSteps += runner.Perks.Chase;
+                runner.StepsLeft += runner.Perks.Chase;
             }
 
             if (_activeUse.Source is { TookHeart: false, Perks.KillPoints: > 0 } slayer && _activeUse.Source.Team != combatant.Team && IsTurnOf(slayer))

@@ -110,7 +110,7 @@ public partial class WorldController
         }
 
         StopWalking();
-        bool paid = _guild.ActiveQuests.Any(q => q.Id == camp.QuestId && !_guild.IsUnsigned(q.Id));
+        bool paid = _guild.ActiveQuests.Any(q => q.Id == camp.QuestId);
         string warning = $"Ça sent la suie et le ragoût. Des voix, tout en bas : {(camp.Strength >= 6 ? "ils sont nombreux" : "une poignée")}.";
         _choiceMenu.Open("Un trou dans le talus", paid ? warning : $"{warning}\nLa guilde paierait sûrement pour qu'on s'en occupe. Tu n'as pas pris ce papier.", () => new List<MenuChoice>
         {
@@ -509,7 +509,7 @@ public partial class WorldController
             return crew;
         }
 
-        return Vec2.Distance(den.On(hero), den.Plan.Entrance) < 1.9f ? new Offer("remonter à l'air libre", () => _ = ThroughTheDoor(LeaveDen), ContourKind.Use) : null;
+        return Vec2.Distance(den.On(hero), den.Plan.Entrance) < 1.9f ? new Offer("remonter à l'air libre", () => _ = ThroughTheDoor(LeaveDen), ContourKind.Use, den.WayOut!) : null;
     }
 
     private void OpenHoard()

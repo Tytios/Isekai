@@ -230,6 +230,13 @@ public partial class CombatController
                 }
 
                 break;
+            case MoveStep move when _session.CanAct(other):
+                if (_session.TryMove(other, new HexCoord(move.Q, move.R)) && _awaitingPlayer)
+                {
+                    ShowWalk();
+                }
+
+                break;
             case DefenseStep or ComboStep:
                 _reply = step;
                 break;
@@ -269,7 +276,7 @@ public partial class CombatController
         {
             case FightThreatMessage { Blow: var blow }:
                 DefenseOutcome outcome = DefenseOutcome.Missed;
-                if (_session.ById(blow.Actor) is { } attacker && CombatSession.CardOf(attacker, blow) is { } card && (!_autoplay || DemoReaction().Active))
+                if (_session.ById(blow.Actor) is { } attacker && CombatSession.CardOf(attacker, blow) is { } card && (!_autoplay || DemoReaction(Defense).Active))
                 {
                     outcome = await RunDefense(attacker, card.Definition);
                 }
@@ -301,17 +308,27 @@ public partial class CombatController
         return true;
     }
 
-    /// <summary>Pendant qu'on compose, l'autre peut donner une consigne : elle se voit tout de suite.</summary>
-    private void TakeOrdersWhilePlanning()
+    /// <summary>Pendant qu'on compose, l'autre peut donner une consigne ou marcher : cela se voit tout de suite.</summary>
+    private void TakeStepsWhilePlanning()
     {
-        while (Follows && _awaitingPlayer && _inbox.TryPeek(out NetMessage? next) && next is FightStepMessage { Step: OrderStep order })
+        while (Follows && _awaitingPlayer && _inbox.TryPeek(out NetMessage? next) && next is FightStepMessage { Step: OrderStep or MoveStep } taken)
         {
             _inbox.Dequeue();
-            if (_session.Apply(order))
+            if (!_session.Apply(taken.Step) || _session.Digest() != taken.Digest)
+            {
+                Desync(taken.Step.ToString());
+                return;
+            }
+
+            if (taken.Step is OrderStep order)
             {
                 SayOrder(_session.ById(order.Actor)!, order.Order, _session.ById(order.Target));
                 RefreshPlayerUi();
+                continue;
             }
+
+            _walkAskedUntil = taken.Step.Actor == _hero.Id ? 0 : _walkAskedUntil;
+            ShowWalk();
         }
     }
 
@@ -437,6 +454,12 @@ public partial class CombatController
         ulong limit = Time.GetTicksMsec() + (ulong)(seconds * 1000);
         while (!answered() && !_otherGone && !_left && Time.GetTicksMsec() < limit)
         {
+            if (_pending.Count > 0)
+            {
+                // Il marche pendant qu'on l'attend.
+                await PlayPendingEvents();
+            }
+
             await NextFrame();
         }
 

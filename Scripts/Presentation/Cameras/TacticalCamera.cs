@@ -25,10 +25,6 @@ public partial class TacticalCamera : Node3D
     [Export]
     public float PanSpeed { get; set; } = 14f;
 
-    /// <summary>Angle d'une rotation par appui, en degrés (60° = un côté d'hexagone).</summary>
-    [Export]
-    public float RotationStepDegrees { get; set; } = 60f;
-
     [Export]
     public float MinDistance { get; set; } = 6f;
 
@@ -83,6 +79,9 @@ public partial class TacticalCamera : Node3D
     /// <summary>Plus bas que l'horizon, la caméra ne descend plus : elle lève les yeux vers le ciel.</summary>
     private const float SkyPitch = -22f;
     private const float MaxLookPitch = 72f;
+
+    /// <summary>En vue libre, plus loin que cela on ne regarde plus que des cimes.</summary>
+    private const float MaxLookDistance = 32f;
     private float _lookPitch = 19f;
     private float _pitch = 19f;
     private float _lift;
@@ -97,12 +96,6 @@ public partial class TacticalCamera : Node3D
     private bool _waitForRelease;
     private float _tilt;
     private float _screenLift;
-
-    /// <summary>Rotation par touches permise (coupée dans un hameau, où E sert à interagir).</summary>
-    public bool AllowRotation { get; set; } = true;
-
-    /// <summary>La touche E sert à interagir (invite affichée) : elle ne tourne plus la caméra.</summary>
-    public bool InteractKeyTaken { get; set; }
 
     /// <summary>Orientation horizontale de la caméra (radians), pour les déplacements relatifs à la vue.</summary>
     public float Yaw => Rotation.Y;
@@ -210,15 +203,7 @@ public partial class TacticalCamera : Node3D
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (AllowRotation && inputEvent.IsActionPressed(InputActions.CameraRotateLeft))
-        {
-            _targetYaw += Mathf.DegToRad(RotationStepDegrees);
-        }
-        else if (AllowRotation && !(InteractKeyTaken && inputEvent.IsAction(InputActions.Interact)) && inputEvent.IsActionPressed(InputActions.CameraRotateRight))
-        {
-            _targetYaw -= Mathf.DegToRad(RotationStepDegrees);
-        }
-        else if (inputEvent is InputEventMouseMotion motion && (motion.ButtonMask & (FreeLook ? MouseButtonMask.Middle | MouseButtonMask.Right : MouseButtonMask.Middle)) != 0)
+        if (inputEvent is InputEventMouseMotion motion && (motion.ButtonMask & (FreeLook ? MouseButtonMask.Middle | MouseButtonMask.Right : MouseButtonMask.Middle)) != 0)
         {
             // Molette enfoncée (ou clic droit hors combat) : on regarde autour, à la main.
             _targetYaw -= motion.Relative.X * 0.006f;
@@ -240,7 +225,7 @@ public partial class TacticalCamera : Node3D
             }
             else if (mouse.ButtonIndex == MouseButton.WheelDown)
             {
-                _targetDistance = Mathf.Min(MaxDistance, _targetDistance * 1.1f);
+                _targetDistance = Mathf.Min(FreeLook ? MaxLookDistance : MaxDistance, _targetDistance * 1.1f);
             }
         }
     }
@@ -251,7 +236,7 @@ public partial class TacticalCamera : Node3D
         float dt = (float)(_closeUp is null ? delta : System.Math.Min(delta / System.Math.Max(Engine.TimeScale, 0.02), 0.05));
 
         // Stick droit : on tourne autour du héros, et on lève ou baisse les yeux.
-        Vector2 turn = AllowRotation || FreeLook ? Game.Instance.Pad.Look : Vector2.Zero;
+        Vector2 turn = Game.Instance.Pad.Look;
         if (turn != Vector2.Zero && Game.Instance.Pad.Context != PadContext.Menu)
         {
             _targetYaw -= turn.X * 2.6f * dt;

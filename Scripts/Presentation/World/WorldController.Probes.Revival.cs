@@ -264,8 +264,9 @@ public partial class WorldController
             Probe(town.Works.IsNoted(work.Id) && RuinRequests().Any(r => r.Work == work), $"{work.Name} : lue, la demande n'est pas au carnet");
             if (work.Prey is { } prey)
             {
-                Probe(CompassMarks().Any(m => m.Name == work.Name), $"{work.Name} : la boussole ne montre pas la chasse");
-                Probe(AdvanceRuins(Enumerable.Repeat(prey.Id, work.Kills)).Any() && town.Works.KillsLeft(work.Id) == 0, $"{work.Name} : la chasse ne compte pas");
+                Probe(town.Works.KillsLeft(work.Id) == 0 || CompassMarks().Any(m => m.Name == work.Name), $"{work.Name} : la boussole ne montre pas la chasse");
+                int lines = AdvanceRuins(Enumerable.Repeat(prey.Id, work.Kills)).Count();
+                Probe(lines <= RuinRequests().Count() && town.Works.KillsLeft(work.Id) == 0, $"{work.Name} : la chasse ne compte pas");
             }
 
             foreach ((string item, int count) in work.Materials)
@@ -274,7 +275,8 @@ public partial class WorldController
             }
 
             int xp = _progress.Xp;
-            Deposit(work);
+            Probe(DepositChoices(new[] { work }).Count() == (work.Materials.Count > 0 ? 1 : 0), $"{work.Name} : on ne peut pas y déposer ce qu'on a");
+            Deposit(new[] { work });
             if (town.Works.StageOf(work.Id, Today) != WorkStage.Done)
             {
                 PutToWork(work);

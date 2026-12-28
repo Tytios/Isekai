@@ -12,7 +12,7 @@ namespace Isekai.Simulation.Combat;
 public readonly record struct TurnStartedEvent(Combatant Combatant, int Round);
 
 /// <summary>Un combattant s'est déplacé le long du chemin (sans la case de départ).</summary>
-public readonly record struct CombatantMovedEvent(Combatant Combatant, IReadOnlyList<HexCoord> Path, int Cost);
+public readonly record struct CombatantMovedEvent(Combatant Combatant, IReadOnlyList<HexCoord> Path);
 
 /// <summary>Une carte vient d'être jouée.</summary>
 public readonly record struct CardPlayedEvent(Combatant Source, CardDefinition Card, Combatant? Target);

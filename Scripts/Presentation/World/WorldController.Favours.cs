@@ -136,10 +136,10 @@ public partial class WorldController
         VillagerResource who = f.Town.Data.Villagers.First(v => v.Id == f.Favour.Who);
         string goal = string.Join(", ", f.Step.Materials.Select(m => GameTranslation.Say($"{m.Value} × {ItemName(m.Key)}")).Concat(f.Step.Prey is { } prey ? new[] { GameTranslation.Say($"{f.Step.Kills} × {prey.Name}") } : System.Array.Empty<string>()));
         var paper = new PaperText(f.Favour.Id, f.Favour.Title, f.Step.Ask, goal, $"{f.Step.RewardXp} XP", who.Name, 1, AdventurerRank.F, true) { Seed = f.Favour.Id.Aggregate(29, (h, c) => ((h * 31) + c) % 99991), Dirt = 0.2f };
-        return new JournalEntry(f.Favour.Id, paper, done, count, done >= count, false, string.Empty) { Return = $"TOUT Y EST : RETOURNE VOIR {who.Name} ({f.Town.Data.Name})" };
+        return new JournalEntry(f.Favour.Id, paper, done, count, done >= count, string.Empty) { Next = $"Retourne voir {who.Name}", Return = $"TOUT Y EST : RETOURNE VOIR {who.Name} ({f.Town.Data.Name})" };
     });
 
-    private IEnumerable<(HexCoord Cell, string Name)> FavourHunts()
+    private IEnumerable<(HexCoord Cell, string Name, string Id)> FavourHunts()
         => OpenFavours().Where(f => f.Step.Prey is not null && f.Town.Favours.KillsLeft(f.Favour.Id) > 0 && _preyLairs.ContainsKey((f.Town.Data.Id, f.Step.Prey!.Id)))
-            .Select(f => (_preyLairs[(f.Town.Data.Id, f.Step.Prey!.Id)], f.Favour.Title));
+            .Select(f => (_preyLairs[(f.Town.Data.Id, f.Step.Prey!.Id)], f.Favour.Title, f.Favour.Id));
 }

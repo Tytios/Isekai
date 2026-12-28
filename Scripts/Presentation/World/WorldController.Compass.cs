@@ -29,6 +29,9 @@ public partial class WorldController
         layer.AddChild(_compass);
     }
 
+    /// <summary>À cette distance de la porte, on la voit.</summary>
+    private const float DoorInSight = 9f;
+
     private void TickCompass()
     {
         if (_compass is null)
@@ -37,11 +40,12 @@ public partial class WorldController
             return;
         }
 
+        TickQuestPanel();
         // L'objectif suit le cadre du héros, qu'il soit replié ou ouvert.
         _objective.Position = _objective.Position with { Y = Hud.HeroPanelBottom + 14f };
 
-        // Sous un toit ou sous terre, on ne voit pas le ciel ; en combat, le haut de l'écran sert à autre chose.
-        _compass.Visible = Game.Instance.Settings.Compass && _combat is null && !Indoors && !InDen && !MenuOpen && Hud.Visible;
+        // Sous un toit, on n'a rien à chercher ; sous terre, elle ne montre que la sortie ; en combat, le haut de l'écran sert à autre chose.
+        _compass.Visible = Game.Instance.Settings.Compass && _combat is null && !Indoors && !MenuOpen && Hud.Visible;
         if (!_compass.Visible)
         {
             _nextCompassAt = 0;
@@ -60,6 +64,12 @@ public partial class WorldController
 
     private List<CompassMark> CompassMarks()
     {
+        if (_den is { } den)
+        {
+            Vector2 door = Flat2(den.At(den.Plan.WayOut));
+            return door.DistanceTo(Flat2(_heroView.GlobalPosition)) < DoorInSight ? new List<CompassMark>() : new List<CompassMark> { new(door, "La sortie", MapSign.Dungeon, IsGoal: true) };
+        }
+
         Vector2 Ground(HexCoord cell) => Flat2(Grid.CellToWorld(cell));
         var marks = new List<CompassMark>();
         void Add(HexCoord cell, string name, MapSign kind, bool goal = false)
@@ -71,7 +81,7 @@ public partial class WorldController
             }
         }
 
-        foreach (QuestDefinition quest in _guild.ActiveQuests.Where(q => !_guild.IsUnsigned(q.Id)))
+        foreach (QuestDefinition quest in _guild.ActiveQuests.Where(q => _tracking.Follows(q.Id)))
         {
             if (PlaceOf(quest) is { } place)
             {
@@ -79,7 +89,7 @@ public partial class WorldController
             }
         }
 
-        foreach ((Settlement town, Isekai.Data.VillageWorkResource work) in RuinRequests().Where(r => r.Town.Works.KillsLeft(r.Work.Id) > 0))
+        foreach ((Settlement town, Isekai.Data.VillageWorkResource work) in RuinRequests().Where(r => r.Town.Works.KillsLeft(r.Work.Id) > 0 && _tracking.Follows(r.Work.Id)))
         {
             if (_preyLairs.TryGetValue((town.Data.Id, work.Prey!.Id), out HexCoord lair))
             {
@@ -87,7 +97,7 @@ public partial class WorldController
             }
         }
 
-        foreach ((HexCoord cell, string name) in FavourHunts())
+        foreach ((HexCoord cell, string name, _) in FavourHunts().Where(h => _tracking.Follows(h.Id)))
         {
             Add(cell, name, MapSign.Beast, goal: true);
         }

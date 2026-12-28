@@ -70,6 +70,7 @@ Lore = "Ses crocs sont en métal, un vrai, qui rouille s’il ne mord pas. Alors
 Level = 4
 MaxHp = 20
 DecisionPoints = 10
+Pace = 4
 Deck = [ExtResource("r8"), ExtResource("r9")]
 FleeHealthRatio = 0.3
 StatusPreference = 2

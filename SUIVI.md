@@ -6,7 +6,7 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| 🔴 | **Débuts à essayer par toi**, puis me donner le journal (Options → Jeu → Ouvrir le dossier du journal) : je règle le rythme dessus | 26/12 |
+| ⏸️ | **Deuxième partie à jouer** : redis-moi si les combats, les parades, la fatigue et l'expérience sont à ton goût (raccourci « Ponderis » du bureau) | 28/12 |
 | ⏸️ | **Une maison à toi, un compagnon** : gardés pour plus tard, à ta demande | 26/12 |
 
 ## Ce qui t'attend
@@ -29,6 +29,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Retours de ta première partie** : marche directe, 3 pas par tour, carte plus grande, parades annoncées et plus dures, expertise d’arme, expérience et fatigue plus lentes, marche redressée, sortie des donjons, quêtes suivies, dépôt au village, barre de chargement | 28/12 |
 | ✅ | **Cinématique d’intro** : plus de brume, réveil à cinq ans après la nuit de fièvre, dessins à l’encre du tout premier style | 28/12 |
 | ✅ | **Gueules des bêtes** : 53 portraits et 63 cartes d’attaque redessinés par trismega d’après les modèles 3D | 27/12 |
 | ✅ | **Ciel et matières** : nuages à facettes, lune et étoiles, regard qui se lève vers le ciel ; métal, cuir et verre prennent mieux la lumière | 27/12 |

@@ -38,8 +38,8 @@ public partial class WorldController
         {
             _heardFrom = _heroCell;
             _treesAround = HexCoord.Range(_heroCell, 2).Count(c => _world.CellAt(c).Feature == HexFeature.Trees) / 9f;
-            int shore = HexCoord.Range(_heroCell, 4).Where(c => _world.CellAt(c).Terrain == HexTerrain.Water).Select(c => c.DistanceTo(_heroCell)).DefaultIfEmpty(5).Min();
-            _waterAround = Mathf.Clamp((5 - shore) / 4f, 0f, 1f);
+            int shore = HexCoord.Range(_heroCell, 2).Where(c => _world.CellAt(c).Terrain == HexTerrain.Water).Select(c => c.DistanceTo(_heroCell)).DefaultIfEmpty(3).Min();
+            _waterAround = Mathf.Clamp((3 - shore) / 2f, 0f, 1f);
         }
 
         Vector3 hero = _heroView.GlobalPosition;

@@ -39,6 +39,21 @@ public readonly record struct Ambience(float Birds, float Crickets, float Cicada
 /// </summary>
 public static class Soundscape
 {
+    private const double LapEvery = 47;
+    private const double LapFor = 14;
+
+    /// <summary>
+    /// Le clapot d'une eau calme : il monte, retombe, puis laisse un long silence. Un bruit d'eau continu au bord de
+    /// chaque lac fatigue l'oreille au bout d'une minute.
+    /// </summary>
+    /// <param name="seconds">Temps écoulé.</param>
+    /// <returns>Force, de 0 (silence) à 1.</returns>
+    public static float Lapping(double seconds)
+    {
+        double at = seconds % LapEvery;
+        return at >= LapFor ? 0f : (float)Math.Pow(Math.Sin(Math.PI * at / LapFor), 2);
+    }
+
     /// <summary>Ce qui passe à travers un mur.</summary>
     private const float ThroughWalls = 0.22f;
 

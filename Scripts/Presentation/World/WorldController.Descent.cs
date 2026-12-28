@@ -560,7 +560,7 @@ public partial class WorldController
             return crawl;
         }
 
-        return Vec2.Distance(den.On(hero), den.Plan.Entrance) < 1.9f ? new Offer("remonter à l'air libre", () => _ = ThroughTheDoor(LeaveHostBelow), ContourKind.Use) : null;
+        return Vec2.Distance(den.On(hero), den.Plan.Entrance) < 1.9f ? new Offer("remonter à l'air libre", () => _ = ThroughTheDoor(LeaveHostBelow), ContourKind.Use, den.WayOut!) : null;
     }
 
     /// <summary>Ce qu'il reçoit entre dans son sac, si son jeu connaît ces objets.</summary>

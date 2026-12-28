@@ -2875,10 +2875,6 @@ msgid "Ajoute d'autres actions, ou {0} pour valider.   (glisse une action pour c
 msgstr "Add more actions, or {0} to confirm.   (drag an action to change the order; right click: remove the last one)"
 
 #: CombatController
-msgid "Aller ici : {0} pas   ·   {1} PD{2}{3}"
-msgstr "Go here: {0} steps   ·   {1} DP{2}{3}"
-
-#: CombatController
 msgid "CHERCHE À FUIR"
 msgstr "TRYING TO FLEE"
 
@@ -2909,10 +2905,6 @@ msgstr "Escape tile: from here, you can try to flee."
 #: CombatController
 msgid "Choisis ta case de départ."
 msgstr "Choose your starting tile."
-
-#: CombatController
-msgid "Compose ton tour : cartes{0} et déplacements s'ajoutent à la file.   {1} : valider."
-msgstr "Build your turn: cards{0} and moves are added to the queue.   {1}: confirm."
 
 #: CombatController
 msgid "Critique {0} %"
@@ -3217,10 +3209,6 @@ msgstr "{0}: click a target in red.   (right click: cancel)"
 #: CombatController
 msgid "{0} : sur toi.   ({1} : jouer)"
 msgstr "{0}: on yourself.   ({1}: play)"
-
-#: CombatController
-msgid "{0} PAS PAYÉ"
-msgstr "{0} STEPS PAID"
 
 #: CombatController
 msgid "{0} ajoutée {1}.\n{2}"
@@ -7444,10 +7432,6 @@ msgstr "PEACEFUL"
 #: OptionsPanel
 msgid "PARADE AUTOMATIQUE"
 msgstr "AUTOMATIC PARRY"
-
-#: OptionsPanel
-msgid "PARADE FACILE"
-msgstr "EASY PARRY"
 
 #: OptionsPanel
 msgid "PLEIN ÉCRAN"
@@ -16770,10 +16754,6 @@ msgid "Tes armes et tes habits s'usent 30 % moins vite."
 msgstr "Your weapons and clothes wear out 30% more slowly."
 
 #: skill_tree:Text
-msgid "Ton premier pas de chaque tour ne coûte rien."
-msgstr "Your first step each turn costs nothing."
-
-#: skill_tree:Text
 msgid "Ton sac porte 8 kg de plus."
 msgstr "Your bag carries 8 kg more."
 
@@ -18072,10 +18052,6 @@ msgstr "·  your best catch"
 #: WorldController.Fishing
 msgid "ATTENDS QUE LE BOUCHON PLONGE"
 msgstr "WAIT FOR THE FLOAT TO GO UNDER"
-
-#: CombatController
-msgid "Aller ici : {0} pas   ·   {1} PD{2}{3}{4}"
-msgstr "Go here: {0} steps   ·   {1} AP{2}{3}{4}"
 
 #: Fish/old_whiskers:FirstWords
 msgid "Alors c’était vrai."
@@ -21098,10 +21074,6 @@ msgstr "·   the current runs through it"
 msgid "·   le courant touche aussi {0}"
 msgstr "·   the current also hits {0}"
 
-#: CombatController
-msgid "Aller ici : {0} pas   ·   {1} PD{2}{3}{4}{5}"
-msgstr "Go here: {0} steps   ·   {1} DP{2}{3}{4}{5}"
-
 #: WorldController.Greats
 msgid "Au bout de la piste"
 msgstr "At the end of the trail"
@@ -21445,3 +21417,183 @@ msgstr "Some distance from La Croisée."
 #: Cards/magic_lightning:Name
 msgid "Éclair"
 msgstr "Lightning"
+
+#: WorldController.Revival
+msgid "Dans ton sac, de quoi servir ici : {0}."
+msgstr "In your bag, useful here: {0}."
+
+#: WorldController.Revival
+msgid "Tu n'as rien à déposer ici pour l'instant. Tu peux venir en plusieurs fois : ce qui est posé reste."
+msgstr "You have nothing to leave here for now. You can come back as often as you like: what you leave stays."
+
+#: ItemSlot
+msgid "AGUERRI"
+msgstr "SEASONED"
+
+#: ItemSlot
+msgid "ARC"
+msgstr "BOW"
+
+#: CombatController
+msgid "ATTAQUE SURPRISE"
+msgstr "SURPRISE ATTACK"
+
+#: ItemSlot
+msgid "Abattre un ennemi t'offre {0} pas de plus"
+msgstr "Slaying an enemy grants you {0} more steps"
+
+#: CombatController
+msgid "Aller ici tout de suite"
+msgstr "Go here right away"
+
+#: ItemSlot
+msgid "BOUCLIER"
+msgstr "SHIELD"
+
+#: ItemSlot
+msgid "BÂTON"
+msgstr "STAFF"
+
+#: WorldController.Revival
+msgid "C'est posé, bien au sec : {0}.\n{1}"
+msgstr "Stored, safe and dry: {0}.\n{1}"
+
+#: CombatController
+msgid "Clique sur une case bleue pour y aller tout de suite. Les cartes{0} attendent dans la file.   {1} : valider."
+msgstr "Click a blue tile to go there right away. Cards{0} wait in the queue.   {1}: confirm."
+
+#: ItemSlot
+msgid "DAGUE"
+msgstr "DAGGER"
+
+#: ItemSlot
+msgid "DÉBUTANT"
+msgstr "NOVICE"
+
+#: JournalMenu
+msgid "DÉJÀ TROIS SUIVIES"
+msgstr "THREE ALREADY TRACKED"
+
+#: WorldController.Revival
+msgid "DÉPOSER TOUT CE QUI PEUT SERVIR"
+msgstr "LEAVE EVERYTHING USEFUL"
+
+#: CombatController
+msgid "EN GARDE !"
+msgstr "ON GUARD!"
+
+#: CombatController
+msgid "ENCHAÎNE !"
+msgstr "CHAIN IT!"
+
+#: ItemSlot
+msgid "EXPERT"
+msgstr "EXPERT"
+
+#: ItemSlot
+msgid "EXPERTISE {0} : {1}  ·  {2} CARTE{3} AU NIVEAU {4}  ·  PARADES ET ENCHAÎNEMENTS +{5} % DE MARGE"
+msgstr "{0} EXPERTISE: {1}  ·  {2} CARD{3} AT LEVEL {4}  ·  PARRIES AND CHAINS +{5}% LEEWAY"
+
+#: ItemSlot
+msgid "GRIMOIRE"
+msgstr "GRIMOIRE"
+
+#: ItemSlot
+msgid "HACHE"
+msgstr "AXE"
+
+#: ItemSlot
+msgid "INITIÉ"
+msgstr "INITIATE"
+
+#: CombatController
+msgid "Ils joueront les premiers. Choisis ta case de départ."
+msgstr "They will act first. Choose your starting tile."
+
+#: CombatController
+msgid "Jouer d'abord les cartes prévues, puis aller ici"
+msgstr "Play the planned cards first, then go here"
+
+#: ItemSlot
+msgid "LANCE"
+msgstr "SPEAR"
+
+#: WorldController.Compass
+msgid "La sortie"
+msgstr "The way out"
+
+#: ItemSlot
+msgid "MAINS NUES"
+msgstr "BARE HANDS"
+
+#: CombatHud
+msgid "PD  {0} / {1}   ·   PAS  {2}"
+msgstr "DP  {0} / {1}   ·   STEPS  {2}"
+
+#: WorldController.Revival
+msgid "Retourne sur place : {0}"
+msgstr "Go back there: {0}"
+
+#: WorldController.Counter
+msgid "Rien n'est commencé : le papier retourne intact au tableau."
+msgstr "Nothing has been started: the paper goes back to the board untouched."
+
+#: JournalMenu
+msgid "SUIVIE"
+msgstr "TRACKED"
+
+#: JournalMenu
+msgid "Trois quêtes au plus restent à l'écran pendant la marche. À toi de choisir lesquelles."
+msgstr "Up to three quests stay on screen while you travel. You choose which ones."
+
+#: CombatController
+msgid "Trop loin pour les cartes prévues : retire-les, ou valide d'abord"
+msgstr "Too far for the planned cards: remove them, or confirm first"
+
+#: skill_tree:Text
+msgid "Tu peux faire un pas de plus à chaque tour."
+msgstr "You can take one more step each turn."
+
+#: WorldController.Counter
+msgid "UN CONSEIL POUR « {0} » ?"
+msgstr "ANY ADVICE FOR “{0}”?"
+
+#: WorldController.Revival
+msgid "{0}\n{1}\nCe qu'il faudra : {2}."
+msgstr "{0}\n{1}\nWhat will be needed: {2}."
+
+#: WorldController.Revival
+msgid "{0}\n« {1} »\n{2}\n\nIl faut encore : {3}.{4}"
+msgstr "{0}\n“{1}”\n{2}\n\nStill needed: {3}.{4}"
+
+#: WorldController.Village
+msgid "{0}   ·   RANG {1}{2}{3}{4}{5}"
+msgstr "{0}   ·   RANK {1}{2}{3}{4}{5}"
+
+#: WorldController.Revival
+msgid "{0} : il faut encore {1}."
+msgstr "{0}: still needs {1}."
+
+#: WorldController.Revival
+msgid "{0} : tout est réuni."
+msgstr "{0}: everything is ready."
+
+#: WorldController
+msgid "{0} : tu passes {1}. Parer et enchaîner devient plus facile."
+msgstr "{0}: you are now {1}. Parrying and chaining get easier."
+
+#: CombatController
+msgid "{0} : {1}  ·  +{2} % DE MARGE"
+msgstr "{0}: {1}  ·  +{2}% LEEWAY"
+
+#: CombatController
+msgid "{0} : {1} pas{2}{3}{4}{5}"
+msgstr "{0}: {1} steps{2}{3}{4}{5}"
+
+#: JournalMenu
+msgid "À rendre au comptoir"
+msgstr "Hand in at the counter"
+
+#: ItemSlot
+msgid "ÉPÉE"
+msgstr "SWORD"

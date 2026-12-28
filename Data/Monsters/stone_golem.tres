@@ -71,6 +71,7 @@ IsHeavy = true
 IsFireproof = true
 MaxHp = 62
 DecisionPoints = 9
+Pace = 2
 Deck = [ExtResource("r9"), ExtResource("r10"), ExtResource("r11")]
 Armor = 2
 IsBoss = true

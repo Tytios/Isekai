@@ -226,7 +226,8 @@ public partial class WorldController
             }
 
             WorldMonster foe = _monsters[^1];
-            foe.Hp = 1;
+            // À un souffle de la fin, l'agresseur s'enfuirait avant que l'ami ait joué.
+            foe.Hp = attacked ? Mathf.CeilToInt(foe.MaxHp * 0.6f) : 1;
             // Un héros immobile ne se remarque que de près et de face, surtout la nuit.
             Vector3 friendAt = guest.Members[0].View.GlobalPosition;
             foe.View.SnapTo(Grid.OnGround(friendAt.Lerp(foe.View.GlobalPosition, attacked ? 0.35f : 1f)));

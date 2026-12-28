@@ -76,7 +76,6 @@ public partial class WorldController
         places.AddRange(RumorsOnMap().Where(r => r.Sign != MapSign.Ruin || !_fog.Explored.Contains(r.Cell)).Select(r => new MapPlace(Ground(r.Cell), r.Name, r.Sign)));
         // La croix de la réceptionniste, pour chaque quête validée dont on connaît l'endroit.
         places.AddRange(_guild.ActiveQuests
-            .Where(q => !_guild.IsUnsigned(q.Id))
             .Select(q => (Quest: q, Place: PlaceOf(q)))
             .Where(q => q.Place is not null)
             .Where(q => q.Quest.Kind is not (Simulation.Town.QuestKind.Delve or Simulation.Town.QuestKind.Gather) || !_fog.Explored.Contains(q.Place!.Value))

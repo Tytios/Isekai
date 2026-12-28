@@ -123,12 +123,12 @@ public sealed class QuestBoard
     }
 
     /// <summary>
-    /// Le héros arrache un papier, s'il en a le droit et la place. La quête reste à valider au comptoir.
+    /// Le héros arrache un papier, s'il en a le droit et la place : la quête commence aussitôt.
     /// </summary>
     public bool Tear(string questId, Guild guild, Inventory inventory, double now)
     {
         int slot = Array.IndexOf(_slots, questId);
-        if (slot < 0 || !guild.Accept(questId, inventory, now, signed: false))
+        if (slot < 0 || !guild.Accept(questId, inventory, now))
         {
             return false;
         }

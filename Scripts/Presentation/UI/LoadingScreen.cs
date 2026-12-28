@@ -7,7 +7,7 @@ namespace Isekai.Presentation.UI;
 
 /// <summary>
 /// Écran de chargement (demande de l'auteur du 24/12/2026) : il répond dès le clic, un sceau de lumière se
-/// trace et une barre d'encre se remplit pendant que le monde se prépare.
+/// trace et une fine barre de lumière se remplit pendant que le monde se prépare.
 /// </summary>
 /// <remarks>
 /// Il vit sous <see cref="Game"/> : il doit survivre au changement de scène. Son horloge est à lui, parce que
@@ -30,7 +30,7 @@ public partial class LoadingScreen : CanvasLayer
 
     private const float FadeIn = 0.16f;
     private const float FadeOut = 0.5f;
-    private const float BarWidth = 680f;
+    private const float BarWidth = 720f;
     private const float BarHeight = 58f;
 
     private Control _root = null!;
@@ -75,9 +75,11 @@ public partial class LoadingScreen : CanvasLayer
         _bar = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/loading_bar.gdshader") };
         _bar.SetShaderParameter("size", new Vector2(BarWidth, BarHeight));
         Place(new ColorRect { Material = _bar, MouseFilter = Control.MouseFilterEnum.Ignore }, 0.815f, BarWidth, BarHeight);
-        _percent = Text(string.Empty, "NoticeLabel", 0.815f, 18, new Color(0.81f, 0.94f, 1f));
-        _percent.AddThemeColorOverride("font_outline_color", Inks.Outline);
-        _percent.AddThemeConstantOverride("outline_size", 6);
+        // Le pourcentage se lit à côté : par-dessus, il cacherait le remplissage.
+        _percent = Text(string.Empty, "NoticeLabel", 0.815f, 20, new Color(0.81f, 0.94f, 1f));
+        _percent.HorizontalAlignment = HorizontalAlignment.Left;
+        _percent.AnchorLeft = 0.5f;
+        _percent.OffsetLeft = (BarWidth / 2f) - 4f;
         _root.AddChild(_percent);
         _root.AddChild(_step = Text(string.Empty, "NoticeLabel", 0.868f, 22, new Color(0.81f, 0.94f, 1f)));
         _root.AddChild(_tip = Text(string.Empty, "MutedLabel", TipHeight, 19, null));
@@ -228,7 +230,7 @@ public partial class LoadingScreen : CanvasLayer
         else if (!_finishing)
         {
             // Le moteur annonce sa lecture par à-coups (souvent « la moitié » pendant plusieurs secondes) : entre
-            // deux, l'encre avance vers la fin de l'étape, de moins en moins vite, sans jamais la dépasser.
+            // deux, la lumière avance vers la fin de l'étape, de moins en moins vite, sans jamais la dépasser.
             float end = _target < FilesShare ? FilesShare : Mathf.Min(_target + 0.08f, 0.99f);
             _shown += Mathf.Max(0f, end - _shown) * step * 0.35f;
         }

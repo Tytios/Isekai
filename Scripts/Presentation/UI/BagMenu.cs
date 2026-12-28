@@ -47,6 +47,9 @@ public interface IBagHost
     /// <summary>Met une arme dans le dos, ou l'en retire.</summary>
     string StowWeapon(string weaponId);
 
+    /// <summary>L'expertise du héros dans ce type d'arme.</summary>
+    WeaponExpertise ExpertiseWith(string family);
+
     /// <summary>Ce qu'il manque à une arme de fortune pour passer à l'étape suivante ; vide si elle n'en a pas.</summary>
     string StageText(string weaponId);
 
@@ -569,7 +572,7 @@ public partial class BagMenu : CanvasLayer
 
                 Describe(
                     weapon.Name,
-                    ItemText.Weapon(weapon) + SolidityText(id),
+                    $"{ItemText.Weapon(weapon)}{SolidityText(id)}\n{ItemText.Expertise(_host.ExpertiseWith(weapon.Family))}",
                     $"{weapon.Description} {(stage.Length > 0 ? stage : "Chaque arme garde son propre jeu de cartes.")}",
                     actions.ToArray());
                 return;

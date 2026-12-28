@@ -24,6 +24,10 @@ public partial class HeroResource : Resource
     [Export(PropertyHint.Range, "1,30")]
     public int DecisionPoints { get; set; } = 10;
 
+    /// <summary>Pas par tour de combat, à part des PD (§7.4).</summary>
+    [Export(PropertyHint.Range, "1,8")]
+    public int Pace { get; set; } = 3;
+
     /// <summary>Armes possédées au départ (§7.1) ; leurs cartes forment la collection de départ.</summary>
     [Export]
     public Godot.Collections.Array<WeaponResource> Weapons { get; set; } = new();

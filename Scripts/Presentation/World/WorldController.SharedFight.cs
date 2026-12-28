@@ -71,6 +71,7 @@ public partial class WorldController
         var hero = new Combatant(0, Hero.Name, "hero", Team.Players, _progress.Level, MaxHeroHp, decisionPoints, start, HeroDeck(cardData), shuffle, currentHp: _trialPlan is null ? _heroHp : MaxHeroHp)
         {
             KeptDecisionPoints = KeptDecisionPoints,
+            Pace = Hero.Pace,
             Combos = HeroCombos(_loadout).Select(c => c.ToDefinition()).ToArray(),
             Power = HeroStats.Power,
             Mastery = _progress.Mastery,
@@ -169,7 +170,7 @@ public partial class WorldController
     // ───────────────────────────── À deux : l'hôte ouvre ─────────────────────────────
 
     /// <summary>Prépare le lien avec l'écran de l'invité, s'il se bat ici et joue lui-même. Le combat lui est envoyé.</summary>
-    private FightLink? ShareFight(CombatSession session, HexMap display, int radius, ArenaPlace place, int seed, double? preparation, bool chooses, IReadOnlyList<HexCoord> foes,
+    private FightLink? ShareFight(CombatSession session, HexMap display, int radius, ArenaPlace place, int seed, double? preparation, IReadOnlyList<HexCoord> foes,
         IEnumerable<(Combatant Combatant, WorldParty Party, PartyMember Member)> allies)
     {
         if (allies.FirstOrDefault(a => a.Party.RemotePeer is not null) is not { Combatant: { Ai: null } guest, Party.RemotePeer: { } peer } ally)
@@ -177,7 +178,7 @@ public partial class WorldController
             return null;
         }
 
-        List<HexCoord> starts = chooses ? CombatArenaGenerator.StartChoices(session.Arena, guest.Position, foes, radius) : new List<HexCoord> { guest.Position };
+        List<HexCoord> starts = CombatArenaGenerator.StartChoices(session.Arena, guest.Position, foes, radius);
         Game.Instance.Net.Send(peer, new FightOpenMessage(FightSheet.Of(session, display, radius, place, seed), guest.Id, preparation, starts.SelectMany(c => new[] { c.Q, c.R }).ToList()));
         return new FightLink
         {
@@ -278,6 +279,7 @@ public partial class WorldController
             : null;
         fight.Feel = Rules.ToImpactTuning(Game.Instance.Settings.ScreenShake);
         fight.Defense = Rules.ToDefenseTuning();
+        fight.ExpertiseOf = ExpertiseOf;
         Isekai.Simulation.Progression.Loadout? back = _loadout.Back;
         fight.ComboData = HeroCombos(_loadout).Concat(back is null ? Enumerable.Empty<ComboResource>() : HeroCombos(back)).Distinct().ToDictionary(c => c.ToDefinition());
         fight.ComboKnown = c => !c.Hidden || _progress.DiscoveredCombos.Contains(c.Id);

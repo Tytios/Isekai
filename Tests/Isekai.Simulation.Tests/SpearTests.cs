@@ -51,6 +51,8 @@ public class SpearTests
         Assert.Equal(new[] { monster }, stopped);
         // La lance n'attend qu'une fois : le pas suivant est libre.
         Assert.Null(hero.Brace);
+        combat.EndTurn(monster);
+        combat.EndTurn(hero);
         Assert.True(combat.TryMove(monster, new HexCoord(1, 0)));
         Assert.Equal(new HexCoord(1, 0), monster.Position);
     }

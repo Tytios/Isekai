@@ -876,7 +876,7 @@ public partial class WorldController
             return true;
         }
 
-        if (scene is not ("lair" or "den" or "denroom" or "sneak" or "denfight" or "chest" or "cart" or "ride" or "escort" or "ambush" or "horse" or "stable" or "carcass" or "caravan"))
+        if (scene is not ("lair" or "den" or "denroom" or "sneak" or "wayout" or "denfight" or "chest" or "cart" or "ride" or "escort" or "ambush" or "horse" or "stable" or "carcass" or "caravan"))
         {
             return false;
         }
@@ -894,7 +894,7 @@ public partial class WorldController
                 RefreshFog(force: true);
                 RefreshLair();
                 break;
-            case "den" or "denroom" or "denfight" or "chest" or "sneak":
+            case "den" or "denroom" or "denfight" or "chest" or "sneak" or "wayout":
                 StandOn(_living!.Camp!.Cell);
                 EnterDen();
                 DenRoom room = scene == "chest" ? _den!.Plan.Rooms[^1] : _den!.Plan.Rooms[0];
@@ -902,6 +902,15 @@ public partial class WorldController
                 if (scene != "den")
                 {
                     _heroView.SnapTo(_den.At(room.Center));
+                }
+
+                if (scene == "wayout")
+                {
+                    // Comme en revenant des salles.
+                    _heroView.SnapTo(_den.At(new System.Numerics.Vector2(0f, -1.2f)));
+                    _heroView.FaceNow(_den.At(_den.Plan.WayOut));
+                    CameraRig.RestoreYaw(Mathf.Pi);
+                    CameraRig.SnapTo(_heroView.GlobalPosition);
                 }
 
                 if (scene == "sneak")

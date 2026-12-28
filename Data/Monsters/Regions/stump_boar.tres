@@ -68,6 +68,7 @@ Trophy = ExtResource("r2")
 Level = 5
 MaxHp = 36
 DecisionPoints = 11
+Pace = 4
 IsHeavy = true
 Armor = 1
 SeeksContact = true

@@ -62,6 +62,7 @@ Portrait = ExtResource("r7")
 Level = 3
 MaxHp = 15
 DecisionPoints = 10
+Pace = 2
 Deck = [ExtResource("r8"), ExtResource("r9")]
 FleeHealthRatio = 0.3
 StatusPreference = 4

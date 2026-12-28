@@ -99,8 +99,8 @@ public sealed record PendingCombo(ComboDefinition Combo, Combatant Target);
 public static class ComboTiming
 {
     /// <summary>Résultat du QTE, d'après l'écart d'appui (<c>null</c> : pas d'appui).</summary>
-    public static ComboOutcome Grade(double? offset, DefenseTuning tuning, bool wide)
-        => DefenseTiming.Grade(offset, tuning, wide) switch
+    public static ComboOutcome Grade(double? offset, DefenseTuning tuning)
+        => DefenseTiming.Grade(offset, tuning) switch
         {
             DefenseOutcome.Perfect => ComboOutcome.Perfect,
             DefenseOutcome.Parried => ComboOutcome.Hit,

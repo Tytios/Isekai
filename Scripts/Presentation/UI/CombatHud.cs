@@ -176,7 +176,7 @@ public partial class CombatHud : CanvasLayer
     }
 
     /// <summary>État du héros (PV toujours ; PD et extras en combat).</summary>
-    public void UpdateHero(string name, int level, int hp, int maxHp, int decisionPoints, int maxDecisionPoints, string extra)
+    public void UpdateHero(string name, int level, int hp, int maxHp, int decisionPoints, int maxDecisionPoints, string extra, int steps = 0)
     {
         _heroName.Text = $"{name.ToUpperInvariant()}   ·   NIV. {level}";
         _danger = maxHp > 0 && hp > 0 ? Mathf.Clamp(1f - (hp / (maxHp * 0.3f)), 0f, 1f) : 0f;
@@ -184,7 +184,7 @@ public partial class CombatHud : CanvasLayer
         _dpBar.Set(decisionPoints, maxDecisionPoints);
         _hasPoints = maxDecisionPoints > 0;
         _hpLabel.Text = $"PV  {hp} / {maxHp}";
-        _dpLabel.Text = $"PD  {decisionPoints} / {maxDecisionPoints}";
+        _dpLabel.Text = $"PD  {decisionPoints} / {maxDecisionPoints}   ·   PAS  {steps}";
         _heroDetail = extra;
         RefreshHeroLines();
     }

@@ -9,10 +9,6 @@ namespace Isekai.Data;
 [GlobalClass]
 public partial class CounterTalkResource : Resource
 {
-    /// <summary>Le héros arrive avec un papier à valider.</summary>
-    [Export]
-    public string[] Paper { get; set; } = System.Array.Empty<string>();
-
     /// <summary>Le héros arrive avec une quête remplie.</summary>
     [Export]
     public string[] Ready { get; set; } = System.Array.Empty<string>();

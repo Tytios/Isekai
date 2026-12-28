@@ -61,6 +61,8 @@ public partial class WorldController
         _objective.AddThemeColorOverride("font_outline_color", new Color(0.03f, 0.04f, 0.07f));
         _objective.AddThemeConstantOverride("outline_size", 10);
         layer.AddChild(_objective);
+        _questPanel = new QuestPanel { Name = "Quests", Visible = false };
+        layer.AddChild(_questPanel);
 
         string[] args = OS.GetCmdlineUserArgs();
         if (newGame)
@@ -231,7 +233,6 @@ public partial class WorldController
             TutorialStep.Gather => "Cueille l'ayapana, à droite de la cour",
             TutorialStep.Dress => $"Ouvre ton sac ({InputActions.KeyOf(InputActions.Bag)}) : porte la ceinture, puis accroches-y le bandage ou le cataplasme",
             TutorialStep.Graduate => $"{InstructorName} a quelque chose pour toi",
-            _ when InGuild && _guild.ActiveQuests.Any(q => _guild.IsUnsigned(q.Id)) => $"Fais valider ton papier au comptoir, à droite du tableau ({InputActions.KeyOf(InputActions.Interact)})",
             _ when InGuild && _guild.RankPoints == 0 && !_guild.ActiveQuests.Any() => $"Va au tableau, au fond de la salle, et arrache ta première quête ({InputActions.KeyOf(InputActions.Interact)})",
             _ => FirstDayText(),
         };

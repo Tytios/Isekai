@@ -1,3 +1,4 @@
+using System.Linq;
 using Isekai.Simulation.Feel;
 using Isekai.Simulation.World;
 using Xunit;
@@ -58,5 +59,14 @@ public class SoundscapeTests
             Ambience heard = Soundscape.Of(new Surroundings(hour, Sky(season: season)) { Trees = 1f, Water = 1f });
             Assert.All(new[] { heard.Birds, heard.Crickets, heard.Cicadas, heard.Leaves, heard.Water, heard.Cave }, v => Assert.InRange(v, 0f, 1f));
         }
+    }
+
+    [Fact]
+    public void ALake_LapsNowAndThen_AndIsMostlySilent()
+    {
+        float[] minutes = Enumerable.Range(0, 600).Select(i => Soundscape.Lapping(i)).ToArray();
+        Assert.All(minutes, v => Assert.InRange(v, 0f, 1f));
+        Assert.Contains(minutes, v => v > 0.9f);
+        Assert.True(minutes.Count(v => v == 0f) > 400, "l'eau doit se taire les deux tiers du temps");
     }
 }

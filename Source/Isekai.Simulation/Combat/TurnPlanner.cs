@@ -9,7 +9,7 @@ namespace Isekai.Simulation.Combat;
 public abstract record PlannedAction(int Cost);
 
 /// <summary>Déplacement prévu, avec le chemin calculé depuis la position précédente de la file.</summary>
-public sealed record PlannedMove(HexCoord Destination, IReadOnlyList<HexCoord> Path, int Cost) : PlannedAction(Cost);
+public sealed record PlannedMove(HexCoord Destination, IReadOnlyList<HexCoord> Path) : PlannedAction(0);
 
 /// <summary>Carte prévue ; la cible est un combattant du vrai combat (<c>null</c> : carte sur soi).</summary>
 public sealed record PlannedCard(CardInstance Card, Combatant? Target, int Cost) : PlannedAction(Cost)
@@ -90,8 +90,7 @@ public sealed class TurnPlanner
             return false;
         }
 
-        int cost = Projected.MoveCost(Ghost, path.Count);
-        return Try(new PlannedMove(destination, path, cost));
+        return Try(new PlannedMove(destination, path));
     }
 
     /// <summary>Ajoute une carte, jouée depuis la position du fantôme sur une cible du vrai combat.</summary>
@@ -169,6 +168,16 @@ public sealed class TurnPlanner
     }
 
     /// <summary>
+    /// La file tiendrait-elle encore si le combattant marchait d'abord jusqu'à cette case ? Marcher se fait tout de suite,
+    /// les cartes prévues se jouent ensuite, de là-bas.
+    /// </summary>
+    public bool HoldsAfterWalk(HexCoord cell)
+    {
+        CombatSession trial = _session.CreatePreview();
+        return trial.TryMove(trial.Combatants[IndexOf(_session, _actor)], cell) && _actions.All(action => TryOn(trial, action));
+    }
+
+    /// <summary>
     /// À appeler si le vrai combat a changé sans passer par la file : rejoue la file sur une
     /// copie neuve et garde ce qui reste légal.
     /// </summary>
@@ -222,10 +231,10 @@ public sealed class TurnPlanner
     /// <summary>Actions jouées par l'exécution en cours.</summary>
     public int Played { get; private set; }
 
-    /// <summary>Termine le tour après l'exécution de la file et vide celle-ci.</summary>
-    public void Finish()
+    /// <summary>Vide la file une fois jouée et termine le tour, sauf si le combattant a encore à faire (marcher).</summary>
+    public void Finish(bool endTurn = true)
     {
-        if (_session.CanAct(_actor))
+        if (endTurn && _session.CanAct(_actor))
         {
             _session.EndTurn(_actor);
         }
