@@ -22,6 +22,11 @@ public interface IBagHost
 
     Outfit Outfit { get; }
 
+    /// <summary>Ensembles d'armure du jeu.</summary>
+    IReadOnlyList<GearSetResource> GearSets { get; }
+
+    int HeroLevel { get; }
+
     Loadout Loadout { get; }
 
     UnitVisualResource HeroVisual { get; }
@@ -534,6 +539,7 @@ public partial class BagMenu : CanvasLayer
                     _host.OutfitChanged();
                     After($"Rangé : {piece.Name}.");
                 }));
+                ShowSet(piece);
                 return;
             case "belt" when int.TryParse(id, out int index) && _host.Outfit.Belt.ElementAtOrDefault(index) is { } beltId && _host.Items.TryGetValue(beltId, out ItemResource? hung):
                 Describe(hung.Name, ItemText.Kind(hung), "Accroché à la ceinture : jouable une fois par combat, sans prendre de place dans la main.", ItemText.Action("DÉCROCHER", () =>
@@ -557,8 +563,9 @@ public partial class BagMenu : CanvasLayer
                 }
                 else
                 {
-                    actions.Add(ItemText.Action("PRENDRE EN MAIN", () => After(_host.EquipWeapon(id), Sfx.Equip)));
-                    actions.Add(ItemText.Action(back ? "RETIRER DU DOS" : "METTRE DANS LE DOS", () => After(_host.StowWeapon(id), Sfx.Stow), back || _host.Loadout.MainHand is not null));
+                    bool strong = weapon.Level <= _host.HeroLevel;
+                    actions.Add(ItemText.Action(strong ? "PRENDRE EN MAIN" : $"NIVEAU {weapon.Level}", () => After(_host.EquipWeapon(id), Sfx.Equip), strong));
+                    actions.Add(ItemText.Action(back ? "RETIRER DU DOS" : "METTRE DANS LE DOS", () => After(_host.StowWeapon(id), Sfx.Stow), back || (strong && _host.Loadout.MainHand is not null)));
                 }
 
                 string stage = _host.StageText(id);
@@ -582,6 +589,7 @@ public partial class BagMenu : CanvasLayer
                 double each = _host.WeightOf(id);
                 int held = _host.Inventory.Count(id);
                 Describe(item.Name, $"{ItemText.Kind(item)}  ·  {each:0.##} KG{(held > 1 ? $", {each * held:0.#} EN TOUT" : string.Empty)}", item.Description, ItemActions(item, chosen.Pile).ToArray());
+                ShowSet(item);
                 return;
             default:
                 _detail.AddChild(ItemText.Muted("Survole un objet, clique pour agir. Glisse pour ranger, Maj + clic pour séparer."));
@@ -589,16 +597,47 @@ public partial class BagMenu : CanvasLayer
         }
     }
 
+    /// <summary>L'ensemble de cette pièce : ses pièces en images, celles qu'on porte allumées, et ses deux bonus.</summary>
+    private void ShowSet(ItemResource item)
+    {
+        if (_host.GearSets.FirstOrDefault(s => s.Pieces.Any(p => p.Id == item.Id)) is not { } set)
+        {
+            return;
+        }
+
+        int worn = _host.Outfit.CountOf(set.ToSet());
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 6);
+        foreach (ItemResource piece in set.Pieces)
+        {
+            row.AddChild(new ItemSlot(piece.Icon, piece.Name, size: 46f) { FocusMode = Control.FocusModeEnum.None, Modulate = _host.Outfit.Worn.Values.Contains(piece.Id) ? Colors.White : new Color(1f, 1f, 1f, 0.32f) });
+        }
+
+        var texts = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
+        texts.AddThemeConstantOverride("separation", 0);
+        foreach (GearSetBonusResource bonus in set.Bonuses)
+        {
+            Label line = ItemText.Muted($"{bonus.Pieces} pièces : {ItemText.SetBonus(bonus)}");
+            line.Tint(worn >= bonus.Pieces ? Inks.Gold : Inks.Faded);
+            texts.AddChild(line);
+        }
+
+        row.AddChild(new Control { CustomMinimumSize = new Vector2(8, 0) });
+        row.AddChild(texts);
+        _detail.AddChild(row);
+    }
+
     private IEnumerable<Control> ItemActions(ItemResource item, int pile)
     {
         if (item.Gear != GearKind.None)
         {
-            yield return ItemText.Action("PORTER", () =>
+            bool ready = _host.Outfit.CanWear(item.Id);
+            yield return ItemText.Action(ready ? "PORTER" : $"NIVEAU {item.Level}", () =>
             {
                 _host.Outfit.Equip(item.Id, _host.Inventory);
                 _host.OutfitChanged();
                 After($"Tu portes : {item.Name}.");
-            });
+            }, ready);
         }
 
         if (item.CombatCard is not null)

@@ -611,6 +611,11 @@ WEAPONS = {"fourreau": scabbard, "carquois": quiver, "epee_courte": short_sword,
            "epee_bois": wooden_sword, "epee_usee": worn_sword, "epee_acier": steel_sword, "fleche": arrow}
 
 
+from armes_niveaux import TIERS  # noqa: E402  (elles se servent des formes d'ici)
+
+WEAPONS.update(TIERS)
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     for name, build in WEAPONS.items():

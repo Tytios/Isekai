@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Items/dragon_greaves.tres" id="gear_dragon_greaves"]
+[ext_resource type="Resource" path="res://Data/Items/dragon_boots.tres" id="gear_dragon_boots"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/geant_faille.glb" id="r1"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
@@ -51,6 +53,20 @@ Chance = 1.0
 Min = 4
 Max = 8
 
+[sub_resource type="Resource" id="drop_dragon_greaves"]
+script = ExtResource("r3")
+Item = ExtResource("gear_dragon_greaves")
+Chance = 0.2
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="drop_dragon_boots"]
+script = ExtResource("r3")
+Item = ExtResource("gear_dragon_boots")
+Chance = 0.2
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r7")
 Id = "rift_giant"
@@ -79,4 +95,4 @@ WanderRadius = 0
 WildDistance = 260
 TerritoryRadius = 5
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("drop_dragon_greaves"), SubResource("drop_dragon_boots")]

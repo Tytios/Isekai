@@ -78,6 +78,10 @@ public partial class ItemResource : Resource
     [Export]
     public GearKind Gear { get; set; }
 
+    /// <summary>Niveau demandé pour la porter.</summary>
+    [Export(PropertyHint.Range, "1,40")]
+    public int Level { get; set; } = 1;
+
     [Export(PropertyHint.Range, "0,50")]
     public int MaxHp { get; set; }
 
@@ -118,7 +122,7 @@ public partial class ItemResource : Resource
 
     public bool IsRare => Knack != GearKnack.None;
 
-    public GearDefinition ToGear() => new(Id, Gear, new GearStats(MaxHp, Armor, Power, DecisionPoints, Speed, BeltSlots), Knack, KnackAmount);
+    public GearDefinition ToGear() => new(Id, Gear, new GearStats(MaxHp, Armor, Power, DecisionPoints, Speed, BeltSlots), Knack, KnackAmount, Level);
 
     public ItemUse ToUse() => new(HealHp, RestoreStamina, EstablishesCamp);
 }

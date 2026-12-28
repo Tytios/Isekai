@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/frost_helm.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "frost_helm"
+Name = "Couronne de givre"
+Description = "La tête froide, au sens propre."
+Icon = ExtResource("art")
+Weight = 1.6
+Price = 210
+Gear = 1
+Level = 18
+DailyStock = 1
+MaxHp = 13
+Solidity = 300
+FullRepairPrice = 105

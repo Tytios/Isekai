@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Items/frost_boots.tres" id="gear_frost_boots"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_ours_glace.glb" id="trophy"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/ours_glace.glb" id="r1"]
@@ -57,6 +58,13 @@ Chance = 0.3
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="drop_frost_boots"]
+script = ExtResource("r2")
+Item = ExtResource("gear_frost_boots")
+Chance = 0.04
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r6")
 Trophy = ExtResource("trophy")
@@ -87,4 +95,4 @@ WanderRadius = 1
 WildDistance = 62
 TerritoryRadius = 3
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_frost_boots")]

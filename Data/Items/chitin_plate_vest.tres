@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/chitin_plate_vest.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "chitin_plate_vest"
+Name = "Carapace de chitine"
+Description = "L’ancien propriétaire n’en a plus l’usage. L’inverse serait inquiétant."
+Icon = ExtResource("art")
+Weight = 5.0
+Price = 260
+Gear = 4
+Level = 14
+DailyStock = 1
+MaxHp = 15
+Armor = 2
+Solidity = 260
+FullRepairPrice = 130

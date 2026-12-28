@@ -203,9 +203,17 @@ public partial class WorldController
         }
     }
 
+    /// <summary>Une arme trop forte pour lui reste au sac.</summary>
+    private string? TooStrong(string weaponId) => !_levelFree && LevelOf(weaponId) > _progress.Level ? $"Il faut être au niveau {LevelOf(weaponId)}." : null;
+
     /// <summary>Porte une arme possédée ; renvoie le message à afficher.</summary>
     private string EquipWeapon(string weaponId)
     {
+        if (TooStrong(weaponId) is { } no)
+        {
+            return no;
+        }
+
         if (_combat is not null || !Rearm(l => l.Equip(weaponId)))
         {
             return "Impossible de porter cela maintenant (l'arme portée se tient à deux mains).";
@@ -223,6 +231,10 @@ public partial class WorldController
         if (there)
         {
             _loadout.LeaveBack(weaponId);
+        }
+        else if (TooStrong(weaponId) is { } no)
+        {
+            return no;
         }
         else if (_combat is not null || !_loadout.PutOnBack(weaponId))
         {
@@ -273,15 +285,15 @@ public partial class WorldController
         }
 
         // Le dos est libre : elle y va, prête à servir. Sinon, on ne touche pas à ce que le joueur a choisi.
-        if (_loadout.BackMain is null && weapon.Slot == EquipSlot.MainHand && _loadout.PutOnBack(weapon.Id) && _combat is null)
+        if (_loadout.BackMain is null && weapon.Slot == EquipSlot.MainHand && TooStrong(weapon.Id) is null && _loadout.PutOnBack(weapon.Id) && _combat is null)
         {
             ShowHeldItems();
         }
     }
 
-    private string ReadyText(string weaponId) => _loadout.BackMain?.Id == weaponId
+    private string ReadyText(string weaponId) => TooStrong(weaponId) ?? (_loadout.BackMain?.Id == weaponId
         ? $"Dans ton dos, prêt à servir : {InputActions.KeyOf(InputActions.SwapWeapon)} pour changer d'arme, même en plein combat."
-        : $"À prendre en main ou à mettre dans ton dos depuis le sac ({InputActions.KeyOf(InputActions.Bag)}).";
+        : $"À prendre en main ou à mettre dans ton dos depuis le sac ({InputActions.KeyOf(InputActions.Bag)}).");
 
     /// <summary>Ce que le héros tient : puissance, magie et critiques des deux mains s'ajoutent.</summary>
     private IEnumerable<WeaponResource> Held => HeldBy(_loadout);

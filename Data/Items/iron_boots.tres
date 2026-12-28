@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/iron_boots.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "iron_boots"
+Name = "Solerets de fer"
+Description = "Personne ne te marchera plus sur les pieds."
+Icon = ExtResource("art")
+Weight = 2.6
+Price = 70
+Gear = 8
+Level = 7
+DailyStock = 1
+MaxHp = 4
+Speed = 5
+Solidity = 200
+FullRepairPrice = 35

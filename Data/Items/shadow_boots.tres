@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/shadow_boots.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "shadow_boots"
+Name = "Bottes d’ombre"
+Description = "Même les planches qui grincent se retiennent."
+Icon = ExtResource("art")
+Weight = 0.8
+Price = 75
+Gear = 8
+Level = 10
+DailyStock = 1
+MaxHp = 3
+Speed = 10
+Solidity = 180
+FullRepairPrice = 37

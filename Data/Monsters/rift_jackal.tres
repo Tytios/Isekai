@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Items/shadow_hood.tres" id="gear_shadow_hood"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_chacal_failles.glb" id="trophy"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/chacal_failles.glb" id="r1"]
@@ -56,6 +57,13 @@ Chance = 0.12
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="drop_shadow_hood"]
+script = ExtResource("r2")
+Item = ExtResource("gear_shadow_hood")
+Chance = 0.04
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r6")
 Trophy = ExtResource("trophy")
@@ -87,4 +95,4 @@ WanderRadius = 3
 WildDistance = 26
 CompanionCount = 1
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_shadow_hood")]

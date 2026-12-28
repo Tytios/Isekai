@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Items/frost_helm.tres" id="gear_frost_helm"]
+[ext_resource type="Resource" path="res://Data/Items/frost_gauntlets.tres" id="gear_frost_gauntlets"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/elfe_glace.glb" id="r1"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
@@ -63,6 +65,20 @@ Chance = 0.4
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="drop_frost_helm"]
+script = ExtResource("r4")
+Item = ExtResource("gear_frost_helm")
+Chance = 0.04
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="drop_frost_gauntlets"]
+script = ExtResource("r4")
+Item = ExtResource("gear_frost_gauntlets")
+Chance = 0.04
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r8")
 Id = "frost_elf"
@@ -87,5 +103,5 @@ WanderRadius = 1
 WildDistance = 62
 CompanionCount = 1
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_frost_helm"), SubResource("drop_frost_gauntlets")]
 Calls = ExtResource("calls_ice_bear")

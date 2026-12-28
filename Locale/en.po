@@ -1660,7 +1660,7 @@ msgstr "Fire covers 2 tiles around the target (range 1–5): deal {dmg} damage a
 
 #: Cards/dragon_breath:Name
 msgid "Souffle du dragon"
-msgstr "Dragon's Breath"
+msgstr "Dragon Breath"
 
 #: Cards/dragon_roar:Description
 msgid "Jusqu’à 6 cases : impose Peur et Épuisement. Les oiseaux partent jusqu’à la mer."
@@ -1748,7 +1748,7 @@ msgstr "Starts at the hip, ends in the ear.\nDeal {dmg} damage."
 
 #: Cards/fist_hook:Name
 msgid "Crochet"
-msgstr "Hook"
+msgstr "Pincer"
 
 #: Cards/fist_jab:Description
 msgid "Court, sec, sans discours.\n{dmg} dégâts."
@@ -21836,3 +21836,515 @@ msgstr "Off the Beat"
 #: ajout
 msgid "Onde"
 msgstr "Shockwave"
+
+#: Tools/generer_equipement.py
+msgid "Ensemble de cuir"
+msgstr "Leather Set"
+
+#: Tools/generer_equipement.py
+msgid "Heaume de fer"
+msgstr "Iron Helm"
+
+#: Tools/generer_equipement.py
+msgid "On y entend surtout sa propre respiration. C’est bon signe."
+msgstr "Mostly you hear your own breathing. That’s a good sign."
+
+#: Tools/generer_equipement.py
+msgid "Gantelets de fer"
+msgstr "Iron Gauntlets"
+
+#: Tools/generer_equipement.py
+msgid "Idéal pour frapper. Déconseillé pour se gratter."
+msgstr "Ideal for hitting. Not advised for scratching."
+
+#: Tools/generer_equipement.py
+msgid "Cuissots de fer"
+msgstr "Iron Greaves"
+
+#: Tools/generer_equipement.py
+msgid "S’asseoir demande un plan. S’accroupir, un ami."
+msgstr "Sitting takes a plan. Crouching takes a friend."
+
+#: Tools/generer_equipement.py
+msgid "Solerets de fer"
+msgstr "Iron Sabatons"
+
+#: Tools/generer_equipement.py
+msgid "Personne ne te marchera plus sur les pieds."
+msgstr "Nobody will ever step on your toes again."
+
+#: Tools/generer_equipement.py
+msgid "Ensemble de fer"
+msgstr "Iron Set"
+
+#: Tools/generer_equipement.py
+msgid "Capuche d’ombre"
+msgstr "Shadow Hood"
+
+#: Tools/generer_equipement.py
+msgid "On ne voit plus ton visage. Ta mère te reconnaîtra quand même."
+msgstr "Nobody can see your face. Your mother will know you anyway."
+
+#: Tools/generer_equipement.py
+msgid "Gants d’ombre"
+msgstr "Shadow Gloves"
+
+#: Tools/generer_equipement.py
+msgid "Ils ne laissent aucune trace, sauf dans le beurre."
+msgstr "They leave no trace, except in butter."
+
+#: Tools/generer_equipement.py
+msgid "Chausses d’ombre"
+msgstr "Shadow Leggings"
+
+#: Tools/generer_equipement.py
+msgid "Coupées pour courir, dans un sens comme dans l’autre."
+msgstr "Cut for running, in either direction."
+
+#: Tools/generer_equipement.py
+msgid "Bottes d’ombre"
+msgstr "Shadow Boots"
+
+#: Tools/generer_equipement.py
+msgid "Même les planches qui grincent se retiennent."
+msgstr "Even creaky floorboards hold it in."
+
+#: Tools/generer_equipement.py
+msgid "Ensemble d’ombre"
+msgstr "Shadow Set"
+
+#: Tools/generer_equipement.py
+msgid "Casque de chitine"
+msgstr "Chitin Helm"
+
+#: Tools/generer_equipement.py
+msgid "Les antennes ne captent rien. On a vérifié."
+msgstr "The feelers don’t pick anything up. We checked."
+
+#: Tools/generer_equipement.py
+msgid "Carapace de chitine"
+msgstr "Chitin Carapace"
+
+#: Tools/generer_equipement.py
+msgid "L’ancien propriétaire n’en a plus l’usage. L’inverse serait inquiétant."
+msgstr "The previous owner no longer needs it. The opposite would be worrying."
+
+#: Tools/generer_equipement.py
+msgid "Pinces de chitine"
+msgstr "Chitin Claws"
+
+#: Tools/generer_equipement.py
+msgid "Elles ouvrent les noix, les pots et les conversations."
+msgstr "They open nuts, jars and conversations."
+
+#: Tools/generer_equipement.py
+msgid "Jambières de chitine"
+msgstr "Chitin Greaves"
+
+#: Tools/generer_equipement.py
+msgid "Elles font un petit bruit de criquet. On s’y attache."
+msgstr "They chirp a little, like a cricket. You grow fond of it."
+
+#: Tools/generer_equipement.py
+msgid "Griffes de chitine"
+msgstr "Chitin Treads"
+
+#: Tools/generer_equipement.py
+msgid "Elles tiennent sur tout, y compris sur les tapis des autres."
+msgstr "They grip anything, including other people’s rugs."
+
+#: Tools/generer_equipement.py
+msgid "Ensemble de chitine"
+msgstr "Chitin Set"
+
+#: Tools/generer_equipement.py
+msgid "Couronne de givre"
+msgstr "Frost Crown"
+
+#: Tools/generer_equipement.py
+msgid "La tête froide, au sens propre."
+msgstr "Keeping a cool head, quite literally."
+
+#: Tools/generer_equipement.py
+msgid "Cuirasse de givre"
+msgstr "Frost Cuirass"
+
+#: Tools/generer_equipement.py
+msgid "Elle garde le déjeuner au frais, à condition de le porter dessous."
+msgstr "Keeps your lunch chilled, if you wear it underneath."
+
+#: Tools/generer_equipement.py
+msgid "Gantelets de givre"
+msgstr "Frost Gauntlets"
+
+#: Tools/generer_equipement.py
+msgid "Une poignée de main, et l’affaire est conclue. Très vite."
+msgstr "One handshake and the deal is done. Very quickly."
+
+#: Tools/generer_equipement.py
+msgid "Jambières de givre"
+msgstr "Frost Greaves"
+
+#: Tools/generer_equipement.py
+msgid "En été, tu auras beaucoup d’amis."
+msgstr "In summer you will have many friends."
+
+#: Tools/generer_equipement.py
+msgid "Bottes de givre"
+msgstr "Frost Boots"
+
+#: Tools/generer_equipement.py
+msgid "Elles ne glissent pas. C’est le sol qui glisse."
+msgstr "They don’t slip. It’s the ground that slips."
+
+#: Tools/generer_equipement.py
+msgid "Ensemble de givre"
+msgstr "Frost Set"
+
+#: Tools/generer_equipement.py
+msgid "Heaume maudit"
+msgstr "Cursed Helm"
+
+#: Tools/generer_equipement.py
+msgid "Il chuchote. Des recettes de soupe, surtout."
+msgstr "It whispers. Soup recipes, mostly."
+
+#: Tools/generer_equipement.py
+msgid "Armure maudite"
+msgstr "Cursed Armor"
+
+#: Tools/generer_equipement.py
+msgid "Elle a déjà porté trois chevaliers. Elle préfère le quatrième."
+msgstr "It has worn three knights already. It prefers the fourth."
+
+#: Tools/generer_equipement.py
+msgid "Gantelets maudits"
+msgstr "Cursed Gauntlets"
+
+#: Tools/generer_equipement.py
+msgid "Ils serrent le poing sans demander."
+msgstr "They clench without asking."
+
+#: Tools/generer_equipement.py
+msgid "Jambières maudites"
+msgstr "Cursed Greaves"
+
+#: Tools/generer_equipement.py
+msgid "Elles connaissent le chemin. Pas le tien."
+msgstr "They know the way. Not your way."
+
+#: Tools/generer_equipement.py
+msgid "Solerets maudits"
+msgstr "Cursed Sabatons"
+
+#: Tools/generer_equipement.py
+msgid "On entend toujours un pas de trop."
+msgstr "There is always one footstep too many."
+
+#: Tools/generer_equipement.py
+msgid "Ensemble maudit"
+msgstr "Cursed Set"
+
+#: Tools/generer_equipement.py
+msgid "Heaume du dragon"
+msgstr "Dragon Helm"
+
+#: Tools/generer_equipement.py
+msgid "Les cornes passent mal les portes. Les portes s’y feront."
+msgstr "The horns don’t fit through doors. The doors will adapt."
+
+#: Tools/generer_equipement.py
+msgid "Cuirasse du dragon"
+msgstr "Dragon Cuirass"
+
+#: Tools/generer_equipement.py
+msgid "Tiède en toute saison. Ne pas demander pourquoi."
+msgstr "Warm all year round. Don’t ask why."
+
+#: Tools/generer_equipement.py
+msgid "Serres du dragon"
+msgstr "Dragon Talons"
+
+#: Tools/generer_equipement.py
+msgid "Pour prendre les choses en main. Toutes les choses."
+msgstr "For taking matters into your own hands. All matters."
+
+#: Tools/generer_equipement.py
+msgid "Jambières du dragon"
+msgstr "Dragon Greaves"
+
+#: Tools/generer_equipement.py
+msgid "Chaque écaille a refusé d’être la dernière."
+msgstr "Every scale refused to be the last one."
+
+#: Tools/generer_equipement.py
+msgid "Bottes du dragon"
+msgstr "Dragon Boots"
+
+#: Tools/generer_equipement.py
+msgid "L’herbe se couche avant que tu arrives."
+msgstr "The grass lies down before you arrive."
+
+#: Tools/generer_equipement.py
+msgid "Ensemble du dragon"
+msgstr "Dragon Set"
+
+#: Tools/generer_equipement.py
+msgid "Hache d’acier"
+msgstr "Steel Axe"
+
+#: Tools/generer_equipement.py
+msgid "Elle fend le bois, et les discussions."
+msgstr "Splits wood, and arguments."
+
+#: Tools/generer_equipement.py
+msgid "Lance d’acier"
+msgstr "Steel Spear"
+
+#: Tools/generer_equipement.py
+msgid "Le bout pointu va vers l’autre."
+msgstr "The pointy end goes toward the other fellow."
+
+#: Tools/generer_equipement.py
+msgid "Arc renforcé"
+msgstr "Reinforced Bow"
+
+#: Tools/generer_equipement.py
+msgid "Il grince un peu. C’est de l’impatience."
+msgstr "It creaks a little. That’s impatience."
+
+#: Tools/generer_equipement.py
+msgid "Dague d’acier"
+msgstr "Steel Dagger"
+
+#: Tools/generer_equipement.py
+msgid "Petite, polie, et très directe."
+msgstr "Small, polite, and very direct."
+
+#: Tools/generer_equipement.py
+msgid "Bâton cerclé"
+msgstr "Banded Staff"
+
+#: Tools/generer_equipement.py
+msgid "Assez de fer pour convaincre ceux que la magie laisse froids."
+msgstr "Enough iron to persuade those unmoved by magic."
+
+#: Tools/generer_equipement.py
+msgid "Pavois d’acier"
+msgstr "Steel Shield"
+
+#: Tools/generer_equipement.py
+msgid "Il a une bosse. Elle n’est pas d’origine."
+msgstr "It has a dent. The dent is not original."
+
+#: Tools/generer_equipement.py
+msgid "Lame-mandibule"
+msgstr "Mandible Blade"
+
+#: Tools/generer_equipement.py
+msgid "Elle mord des deux côtés."
+msgstr "It bites on both sides."
+
+#: Tools/generer_equipement.py
+msgid "Hache-mandibule"
+msgstr "Mandible Axe"
+
+#: Tools/generer_equipement.py
+msgid "Deux mâchoires, un seul avis."
+msgstr "Two jaws, one opinion."
+
+#: Tools/generer_equipement.py
+msgid "Dard de chitine"
+msgstr "Chitin Stinger"
+
+#: Tools/generer_equipement.py
+msgid "Le mille-pattes en avait un autre. Il ne s’en sert plus non plus."
+msgstr "The centipede had another one. It’s not using that one either."
+
+#: Tools/generer_equipement.py
+msgid "Arc-élytre"
+msgstr "Wing-case Bow"
+
+#: Tools/generer_equipement.py
+msgid "Il bourdonne quand la flèche part."
+msgstr "It buzzes when the arrow leaves."
+
+#: Tools/generer_equipement.py
+msgid "Courbe, pour ceux qui se croyaient à l’abri derrière un bras."
+msgstr "Curved, for those who felt safe behind an arm."
+
+#: Tools/generer_equipement.py
+msgid "Bâton de la ruche"
+msgstr "Hive Staff"
+
+#: Tools/generer_equipement.py
+msgid "Il y a encore quelqu’un dedans. Il est d’accord."
+msgstr "There’s still someone in there. They’re fine with it."
+
+#: Tools/generer_equipement.py
+msgid "Écu-carapace"
+msgstr "Carapace Shield"
+
+#: Tools/generer_equipement.py
+msgid "Le dos d’un autre. C’est toujours ça de moins sur le tien."
+msgstr "Someone else’s back. Less trouble for yours."
+
+#: Tools/generer_equipement.py
+msgid "Lame de givre"
+msgstr "Frost Blade"
+
+#: Tools/generer_equipement.py
+msgid "Ne pas la lécher. On ne le dira qu’une fois."
+msgstr "Do not lick it. You’ll only be told once."
+
+#: Tools/generer_equipement.py
+msgid "Hache de givre"
+msgstr "Frost Axe"
+
+#: Tools/generer_equipement.py
+msgid "Elle coupe net. Le reste casse."
+msgstr "It cuts clean. The rest shatters."
+
+#: Tools/generer_equipement.py
+msgid "Glaçon de guerre"
+msgstr "War Icicle"
+
+#: Tools/generer_equipement.py
+msgid "Tombé d’un toit très, très haut."
+msgstr "Fell off a very, very high roof."
+
+#: Tools/generer_equipement.py
+msgid "Arc de givre"
+msgstr "Frost Bow"
+
+#: Tools/generer_equipement.py
+msgid "La corde chante faux quand il fait doux."
+msgstr "The string sings flat in mild weather."
+
+#: Tools/generer_equipement.py
+msgid "L’hiver, en format de poche."
+msgstr "Winter, pocket-sized."
+
+#: Tools/generer_equipement.py
+msgid "Bâton d’hiver"
+msgstr "Winter Staff"
+
+#: Tools/generer_equipement.py
+msgid "Il neige un peu autour. Les voisins se plaignent."
+msgstr "It snows a little around it. The neighbors complain."
+
+#: Tools/generer_equipement.py
+msgid "Écu de givre"
+msgstr "Frost Shield"
+
+#: Tools/generer_equipement.py
+msgid "On voit au travers. L’ennemi aussi, et il regrette."
+msgstr "You can see through it. So can the enemy, to his regret."
+
+#: Tools/generer_equipement.py
+msgid "Épée maudite"
+msgstr "Cursed Sword"
+
+#: Tools/generer_equipement.py
+msgid "Elle rentre au fourreau à contrecœur."
+msgstr "It goes back in the scabbard under protest."
+
+#: Tools/generer_equipement.py
+msgid "Hache du bourreau"
+msgstr "Headsman’s Axe"
+
+#: Tools/generer_equipement.py
+msgid "Très demandée, jamais par les mêmes."
+msgstr "In great demand, never by the same people."
+
+#: Tools/generer_equipement.py
+msgid "Lance noire"
+msgstr "Black Lance"
+
+#: Tools/generer_equipement.py
+msgid "Elle montre toujours quelqu’un du doigt."
+msgstr "It is always pointing at someone."
+
+#: Tools/generer_equipement.py
+msgid "Arc des regrets"
+msgstr "Bow of Regrets"
+
+#: Tools/generer_equipement.py
+msgid "Ses flèches arrivent avec des excuses."
+msgstr "Its arrows arrive with apologies."
+
+#: Tools/generer_equipement.py
+msgid "Rancune"
+msgstr "Spite"
+
+#: Tools/generer_equipement.py
+msgid "Elle n’oublie rien. Surtout pas les dos."
+msgstr "It forgets nothing. Least of all backs."
+
+#: Tools/generer_equipement.py
+msgid "Bâton du veilleur mort"
+msgstr "Dead Watchman’s Staff"
+
+#: Tools/generer_equipement.py
+msgid "La lanterne s’allume seule. Autant ne pas demander."
+msgstr "The lantern lights itself. Best not to ask."
+
+#: Tools/generer_equipement.py
+msgid "Écu maudit"
+msgstr "Cursed Shield"
+
+#: Tools/generer_equipement.py
+msgid "Il a l’air fâché. Il l’est, mais pas contre toi."
+msgstr "It looks angry. It is, but not at you."
+
+#: Tools/generer_equipement.py
+msgid "Croc du dragon"
+msgstr "Dragon Fang"
+
+#: Tools/generer_equipement.py
+msgid "Le dragon en avait soixante. Il en reste cinquante-neuf."
+msgstr "The dragon had sixty. Fifty-nine remain."
+
+#: Tools/generer_equipement.py
+msgid "Aile du dragon"
+msgstr "Dragon Wing"
+
+#: Tools/generer_equipement.py
+msgid "Elle ne vole pas. Ce qu’elle touche, si."
+msgstr "It doesn’t fly. What it hits does."
+
+#: Tools/generer_equipement.py
+msgid "Queue du dragon"
+msgstr "Dragon Tail"
+
+#: Tools/generer_equipement.py
+msgid "La partie du dragon qu’on oublie de surveiller."
+msgstr "The part of the dragon people forget to watch."
+
+#: Tools/generer_equipement.py
+msgid "La corde est tiède. La flèche, beaucoup moins longtemps."
+msgstr "The string is warm. The arrow is warmer."
+
+#: Tools/generer_equipement.py
+msgid "Griffe du dragon"
+msgstr "Dragon Claw"
+
+#: Tools/generer_equipement.py
+msgid "La plus petite des griffes. Ça reste une griffe."
+msgstr "The smallest of its claws. Still a claw."
+
+#: Tools/generer_equipement.py
+msgid "Cœur du dragon"
+msgstr "Dragon Heart"
+
+#: Tools/generer_equipement.py
+msgid "Il bat encore, une fois par jour, à midi."
+msgstr "It still beats, once a day, at noon."
+
+#: Tools/generer_equipement.py
+msgid "Écaille du dragon"
+msgstr "Dragon Scale"
+
+#: Tools/generer_equipement.py
+msgid "Une seule écaille. Imagine l’animal."
+msgstr "A single scale. Picture the animal."

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Items/cursed_gauntlets.tres" id="gear_cursed_gauntlets"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/grand_orc.glb" id="r1"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
@@ -61,6 +62,13 @@ Chance = 0.8
 Min = 1
 Max = 2
 
+[sub_resource type="Resource" id="drop_cursed_gauntlets"]
+script = ExtResource("r4")
+Item = ExtResource("gear_cursed_gauntlets")
+Chance = 0.04
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r8")
 Id = "high_orc"
@@ -85,4 +93,4 @@ WanderRadius = 2
 WildDistance = 95
 CompanionCount = 1
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_cursed_gauntlets")]

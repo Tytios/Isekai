@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Items/iron_helm.tres" id="gear_iron_helm"]
+[ext_resource type="Resource" path="res://Data/Items/iron_greaves.tres" id="gear_iron_greaves"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="script"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/chef_bandits.glb" id="chef_bandits_glb"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="personnages_animations_glb"]
@@ -61,6 +63,20 @@ Chance = 0.25
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="drop_iron_helm"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("gear_iron_helm")
+Chance = 0.2
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="drop_iron_greaves"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("gear_iron_greaves")
+Chance = 0.2
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("script")
 Id = "bandit_chief"
@@ -76,6 +92,6 @@ Deck = [ExtResource("axe_chop_tres"), ExtResource("axe_cleave_tres"), ExtResourc
 AvoidLevelGap = 12
 CritChance = 8
 Visual = SubResource("visual")
-Loot = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
+Loot = [SubResource("l0"), SubResource("l1"), SubResource("l2"), SubResource("drop_iron_helm"), SubResource("drop_iron_greaves")]
 IsBoss = true
 Armor = 1

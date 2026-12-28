@@ -35,6 +35,14 @@ public partial class WeaponResource : Resource
     [Export]
     public Godot.Collections.Array<ComboResource> Combos { get; set; } = new();
 
+    /// <summary>Niveau demandé pour la prendre en main.</summary>
+    [Export(PropertyHint.Range, "1,40")]
+    public int Level { get; set; } = 1;
+
+    /// <summary>Parade ajoutée à chaque carte qui en donne (bouclier).</summary>
+    [Export(PropertyHint.Range, "0,20")]
+    public int Block { get; set; }
+
     /// <summary>Dégâts ajoutés à chaque attaque (négatif : mauvaise lame).</summary>
     [Export(PropertyHint.Range, "-5,10")]
     public int Power { get; set; }

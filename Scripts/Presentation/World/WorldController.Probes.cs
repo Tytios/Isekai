@@ -1154,6 +1154,7 @@ public partial class WorldController
     /// <summary>Donne et porte ces armes, avec un deck fait de leurs cartes (essais, « --equip »).</summary>
     private void WearForTest(params string[] weaponIds)
     {
+        _levelFree = true;
         foreach (string weaponId in weaponIds)
         {
             if (_itemsById.ContainsKey(weaponId))

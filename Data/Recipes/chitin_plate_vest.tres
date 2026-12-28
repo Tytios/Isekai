@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RecipeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/RecipeResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "chitin_plate_vest"
+Profession = 7
+MinLevel = 5
+Ingredients = Dictionary[String, int]({"chitin_plate": 8, "spider_silk": 4})
+ResultId = "chitin_plate_vest"
+Xp = 50
+Station = 2
+NeedsMaster = true

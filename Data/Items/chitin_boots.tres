@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/chitin_boots.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "chitin_boots"
+Name = "Griffes de chitine"
+Description = "Elles tiennent sur tout, y compris sur les tapis des autres."
+Icon = ExtResource("art")
+Weight = 1.4
+Price = 130
+Gear = 8
+Level = 14
+DailyStock = 1
+MaxHp = 6
+Speed = 8
+Solidity = 260
+FullRepairPrice = 65

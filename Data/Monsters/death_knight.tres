@@ -1,5 +1,9 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Items/cursed_helm.tres" id="gear_cursed_helm"]
+[ext_resource type="Resource" path="res://Data/Items/cursed_plate_vest.tres" id="gear_cursed_plate_vest"]
+[ext_resource type="Resource" path="res://Data/Items/cursed_greaves.tres" id="gear_cursed_greaves"]
+[ext_resource type="Resource" path="res://Data/Items/cursed_boots.tres" id="gear_cursed_boots"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/chevalier_mort.glb" id="r1"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
@@ -54,6 +58,34 @@ Chance = 1.0
 Min = 2
 Max = 3
 
+[sub_resource type="Resource" id="drop_cursed_helm"]
+script = ExtResource("r4")
+Item = ExtResource("gear_cursed_helm")
+Chance = 0.04
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="drop_cursed_plate_vest"]
+script = ExtResource("r4")
+Item = ExtResource("gear_cursed_plate_vest")
+Chance = 0.04
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="drop_cursed_greaves"]
+script = ExtResource("r4")
+Item = ExtResource("gear_cursed_greaves")
+Chance = 0.04
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="drop_cursed_boots"]
+script = ExtResource("r4")
+Item = ExtResource("gear_cursed_boots")
+Chance = 0.04
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r8")
 Id = "death_knight"
@@ -83,4 +115,4 @@ TerritoryRadius = 4
 Companion = ExtResource("r13")
 CompanionCount = 2
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("drop_cursed_helm"), SubResource("drop_cursed_plate_vest"), SubResource("drop_cursed_greaves"), SubResource("drop_cursed_boots")]

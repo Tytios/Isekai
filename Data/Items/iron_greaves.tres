@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/iron_greaves.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "iron_greaves"
+Name = "Cuissots de fer"
+Description = "S’asseoir demande un plan. S’accroupir, un ami."
+Icon = ExtResource("art")
+Weight = 4.0
+Price = 98
+Gear = 7
+Level = 7
+DailyStock = 1
+MaxHp = 5
+Armor = 1
+Solidity = 200
+FullRepairPrice = 49

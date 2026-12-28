@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/dragon_greaves.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "dragon_greaves"
+Name = "Jambières du dragon"
+Description = "Chaque écaille a refusé d’être la dernière."
+Icon = ExtResource("art")
+Weight = 4.2
+Price = 1540
+Gear = 7
+Level = 32
+DailyStock = 1
+MaxHp = 17
+Armor = 1
+Solidity = 420
+FullRepairPrice = 770

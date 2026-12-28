@@ -884,10 +884,18 @@ def hero_sheet(armature, renders, name, parts):
             (("leather_vest", "leather_cap", "leather_gloves", "leather_pants", "leather_boots", "travel_belt", "grin_fang"), {}, "court"),
             (("banded_vest", "bark_crown", "leather_gloves", "leather_pants", "leather_boots", "twin_belt", "grudge_necklace", "leech_earring_g", "storm_earring_d"), {"Muscle": 1}, "ras"),
             (("watcher_vest", "stalker_hat", "thorn_gloves", "chase_breeches", "messenger_boots", "alchemist_belt", "moon_charm"), {"Mince": 1}, "carre"),
-            (("shadow_cloak", "thorn_gloves", "chase_breeches", "messenger_boots", "alchemist_belt", "amber_drop", "moonstone_earring_g"), {}, "queue")]
-    hides = {"torse": ("_tunic", "_vest", "_cloak"), "mains": ("_gloves",), "jambes": ("_pants", "_breeches"), "pieds": ("_boots",)}
+            (("shadow_cloak", "thorn_gloves", "chase_breeches", "messenger_boots", "alchemist_belt", "amber_drop", "moonstone_earring_g"), {}, "queue"),
+            (("banded_vest", "iron_helm", "iron_gauntlets", "iron_greaves", "iron_boots", "simple_belt"), {}, "court"),
+            (("shadow_cloak", "shadow_hood", "shadow_gloves", "shadow_pants", "shadow_boots", "simple_belt"), {}, "court"),
+            (("chitin_plate_vest", "chitin_helm", "chitin_gloves", "chitin_greaves", "chitin_boots", "simple_belt"), {}, "court"),
+            (("frost_plate", "frost_helm", "frost_gauntlets", "frost_greaves", "frost_boots", "simple_belt"), {}, "carre"),
+            (("cursed_plate_vest", "cursed_helm", "cursed_gauntlets", "cursed_greaves", "cursed_boots", "simple_belt"), {"Muscle": 1}, "court"),
+            (("dragon_plate", "dragon_helm", "dragon_gauntlets", "dragon_greaves", "dragon_boots", "simple_belt"), {"Fort": 1}, "court")]
+    if os.environ.get("TENUES") == "ensembles":
+        sets = sets[7:]
+    hides = {"torse": ("_tunic", "_vest", "_cloak", "_plate"), "mains": ("_gloves", "_gauntlets"), "jambes": ("_pants", "_breeches", "_greaves"), "pieds": ("_boots",)}
     for k, (worn, shapes, hair) in enumerate(sets):
-        shown = {"Corps", "Cheveux_" + hair + ("_couvert" if any(w.endswith(("_hat", "_cap")) for w in worn) else "")} | {"Porte_" + w for w in worn}
+        shown = {"Corps", "Cheveux_" + hair + ("_couvert" if any(w.endswith(("_hat", "_cap", "_helm", "_hood")) and w != "frost_helm" for w in worn) else "")} | {"Porte_" + w for w in worn}
         shown |= {"Nu_" + slot for slot, ends in hides.items() if not any(w.endswith(ends) for w in worn)}
         for part in parts:
             part.hide_render = part.name.split("/")[-1] not in shown

@@ -41,6 +41,9 @@ public partial class WorldController : IBagHost, ICraftHost
     private readonly HashSet<ChunkCoord> _gatherChunks = new();
     private bool _gatherReady;
     private Outfit _outfit = null!;
+
+    /// <summary>Essais : tout se porte, quel que soit le niveau.</summary>
+    private bool _levelFree;
     private Crafts _crafts = new();
     private CraftMenu _craftMenu = null!;
     private JournalMenu _journalMenu = null!;
@@ -90,7 +93,19 @@ public partial class WorldController : IBagHost, ICraftHost
 
     Purse ICraftHost.Purse => _purse;
 
-    IReadOnlyList<RecipeResource> ICraftHost.Recipes => Catalog.Recipes;
+    /// <summary>Un équipement très au-dessus de lui ne sert pas encore à rêver : la liste resterait trop longue.</summary>
+    private const int RecipeForesight = 5;
+
+    /// <summary>Les recettes utiles à ce niveau, ou dont il a déjà tout dans le sac.</summary>
+    IReadOnlyList<RecipeResource> ICraftHost.Recipes => Catalog.Recipes
+        .Where(r => LevelOf(r.ResultId) <= _progress.Level + RecipeForesight || r.Ingredients.All(i => _inventory.Count(i.Key) >= i.Value)).ToList();
+
+    /// <summary>Niveau demandé par une arme ou une pièce de tenue (1 : aucun).</summary>
+    private int LevelOf(string id) => _weaponsById.TryGetValue(id, out WeaponResource? weapon) ? weapon.Level : _itemsById.TryGetValue(id, out ItemResource? item) ? item.Level : 1;
+
+    IReadOnlyList<GearSetResource> IBagHost.GearSets => Catalog.GearSets;
+
+    int IBagHost.HeroLevel => _progress.Level;
 
     IReadOnlyDictionary<string, ItemResource> ICraftHost.Items => _itemsById;
 
@@ -151,7 +166,7 @@ public partial class WorldController : IBagHost, ICraftHost
 
     private Outfit NewOutfit(IReadOnlyDictionary<WornSlot, string>? worn, IEnumerable<string?>? belt)
     {
-        var outfit = new Outfit(Catalog.Items.Where(i => i.Gear != GearKind.None).ToDictionary(i => i.Id, i => i.ToGear()), worn, belt) { Effective = piece => _upkeep.Effective(piece, SolidityOf(piece.ItemId)), Works = piece => _upkeep.ConditionOf(piece.ItemId, SolidityOf(piece.ItemId)) != Condition.Spent };
+        var outfit = new Outfit(Catalog.Items.Where(i => i.Gear != GearKind.None).ToDictionary(i => i.Id, i => i.ToGear()), worn, belt) { Effective = piece => _upkeep.Effective(piece, SolidityOf(piece.ItemId)), Works = piece => _upkeep.ConditionOf(piece.ItemId, SolidityOf(piece.ItemId)) != Condition.Spent, Sets = Catalog.GearSets.Select(s => s.ToSet()).ToList(), HeroLevel = () => _levelFree ? int.MaxValue : _progress.Level };
         outfit.Changed += ShowOutfit;
         return outfit;
     }

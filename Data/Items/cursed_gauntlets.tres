@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/cursed_gauntlets.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "cursed_gauntlets"
+Name = "Gantelets maudits"
+Description = "Ils serrent le poing sans demander."
+Icon = ExtResource("art")
+Weight = 2.2
+Price = 360
+Gear = 5
+Level = 24
+DailyStock = 1
+MaxHp = 7
+Power = 3
+Solidity = 340
+FullRepairPrice = 180

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="GearSetResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GearSetResource.cs" id="script"]
+[ext_resource type="Script" path="res://Scripts/Data/GearSetBonusResource.cs" id="bonus"]
+[ext_resource type="Resource" path="res://Data/Items/dragon_helm.tres" id="dragon_helm"]
+[ext_resource type="Resource" path="res://Data/Items/dragon_plate.tres" id="dragon_plate"]
+[ext_resource type="Resource" path="res://Data/Items/dragon_gauntlets.tres" id="dragon_gauntlets"]
+[ext_resource type="Resource" path="res://Data/Items/dragon_greaves.tres" id="dragon_greaves"]
+[ext_resource type="Resource" path="res://Data/Items/dragon_boots.tres" id="dragon_boots"]
+
+[sub_resource type="Resource" id="bonus0"]
+script = ExtResource("bonus")
+Pieces = 3
+MaxHp = 20
+Power = 1
+
+[sub_resource type="Resource" id="bonus1"]
+script = ExtResource("bonus")
+Pieces = 5
+Knack = 11
+KnackAmount = 8
+
+[resource]
+script = ExtResource("script")
+Id = "dragon"
+Name = "Ensemble du dragon"
+Pieces = [ExtResource("dragon_helm"), ExtResource("dragon_plate"), ExtResource("dragon_gauntlets"), ExtResource("dragon_greaves"), ExtResource("dragon_boots")]
+Bonuses = [SubResource("bonus0"), SubResource("bonus1")]

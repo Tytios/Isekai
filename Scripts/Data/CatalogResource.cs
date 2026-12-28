@@ -18,6 +18,10 @@ public partial class CatalogResource : Resource
     [Export]
     public Godot.Collections.Array<RecipeResource> Recipes { get; set; } = new();
 
+    /// <summary>Ensembles d'armure et leurs bonus (§7.19 bis).</summary>
+    [Export]
+    public Godot.Collections.Array<GearSetResource> GearSets { get; set; } = new();
+
     /// <summary>Bestiaire : toutes les espèces des terres sauvages (chacune à partir de sa distance).</summary>
     [Export]
     public Godot.Collections.Array<MonsterResource> Monsters { get; set; } = new();

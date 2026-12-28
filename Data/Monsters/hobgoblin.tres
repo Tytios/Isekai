@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Items/iron_gauntlets.tres" id="gear_iron_gauntlets"]
+[ext_resource type="Resource" path="res://Data/Items/iron_boots.tres" id="gear_iron_boots"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/hobgobelin.glb" id="r1"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
@@ -70,6 +72,20 @@ Chance = 0.6
 Min = 1
 Max = 2
 
+[sub_resource type="Resource" id="drop_iron_gauntlets"]
+script = ExtResource("r4")
+Item = ExtResource("gear_iron_gauntlets")
+Chance = 0.04
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="drop_iron_boots"]
+script = ExtResource("r4")
+Item = ExtResource("gear_iron_boots")
+Chance = 0.04
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r9")
 Id = "hobgoblin"
@@ -97,4 +113,4 @@ WildDistance = 18
 Companion = ExtResource("r14")
 CompanionCount = 2
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("drop_iron_gauntlets"), SubResource("drop_iron_boots")]

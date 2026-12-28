@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/chitin_helm.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "chitin_helm"
+Name = "Casque de chitine"
+Description = "Les antennes ne captent rien. On a vérifié."
+Icon = ExtResource("art")
+Weight = 1.2
+Price = 130
+Gear = 1
+Level = 14
+DailyStock = 1
+MaxHp = 9
+Solidity = 260
+FullRepairPrice = 65

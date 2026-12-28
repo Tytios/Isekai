@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/frost_plate.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "frost_plate"
+Name = "Cuirasse de givre"
+Description = "Elle garde le déjeuner au frais, à condition de le porter dessous."
+Icon = ExtResource("art")
+Weight = 7.0
+Price = 420
+Gear = 4
+Level = 18
+DailyStock = 1
+MaxHp = 20
+Armor = 2
+Solidity = 300
+FullRepairPrice = 210

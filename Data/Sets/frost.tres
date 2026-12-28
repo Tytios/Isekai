@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="GearSetResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GearSetResource.cs" id="script"]
+[ext_resource type="Script" path="res://Scripts/Data/GearSetBonusResource.cs" id="bonus"]
+[ext_resource type="Resource" path="res://Data/Items/frost_helm.tres" id="frost_helm"]
+[ext_resource type="Resource" path="res://Data/Items/frost_plate.tres" id="frost_plate"]
+[ext_resource type="Resource" path="res://Data/Items/frost_gauntlets.tres" id="frost_gauntlets"]
+[ext_resource type="Resource" path="res://Data/Items/frost_greaves.tres" id="frost_greaves"]
+[ext_resource type="Resource" path="res://Data/Items/frost_boots.tres" id="frost_boots"]
+
+[sub_resource type="Resource" id="bonus0"]
+script = ExtResource("bonus")
+Pieces = 3
+MaxHp = 12
+Armor = 1
+
+[sub_resource type="Resource" id="bonus1"]
+script = ExtResource("bonus")
+Pieces = 5
+Knack = 6
+KnackAmount = 7
+
+[resource]
+script = ExtResource("script")
+Id = "frost"
+Name = "Ensemble de givre"
+Pieces = [ExtResource("frost_helm"), ExtResource("frost_plate"), ExtResource("frost_gauntlets"), ExtResource("frost_greaves"), ExtResource("frost_boots")]
+Bonuses = [SubResource("bonus0"), SubResource("bonus1")]

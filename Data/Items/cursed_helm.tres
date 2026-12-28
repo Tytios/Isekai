@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/cursed_helm.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "cursed_helm"
+Name = "Heaume maudit"
+Description = "Il chuchote. Des recettes de soupe, surtout."
+Icon = ExtResource("art")
+Weight = 3.0
+Price = 400
+Gear = 1
+Level = 24
+DailyStock = 1
+MaxHp = 14
+Solidity = 340
+FullRepairPrice = 200

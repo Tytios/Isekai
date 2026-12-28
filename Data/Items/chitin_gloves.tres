@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/chitin_gloves.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "chitin_gloves"
+Name = "Pinces de chitine"
+Description = "Elles ouvrent les noix, les pots et les conversations."
+Icon = ExtResource("art")
+Weight = 0.9
+Price = 117
+Gear = 5
+Level = 14
+DailyStock = 1
+MaxHp = 5
+Power = 2
+Solidity = 260
+FullRepairPrice = 58

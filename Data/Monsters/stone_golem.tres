@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Items/banded_vest.tres" id="gear_banded_vest"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/golem_pierre.glb" id="r1"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
@@ -59,6 +60,13 @@ Chance = 0.5
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="drop_banded_vest"]
+script = ExtResource("r3")
+Item = ExtResource("gear_banded_vest")
+Chance = 0.2
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r7")
 Id = "stone_golem"
@@ -87,4 +95,4 @@ WanderRadius = 0
 WildDistance = 22
 TerritoryRadius = 1
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_banded_vest")]

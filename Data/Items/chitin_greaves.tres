@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/chitin_greaves.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "chitin_greaves"
+Name = "Jambières de chitine"
+Description = "Elles font un petit bruit de criquet. On s’y attache."
+Icon = ExtResource("art")
+Weight = 2.2
+Price = 182
+Gear = 7
+Level = 14
+DailyStock = 1
+MaxHp = 9
+Armor = 1
+Solidity = 260
+FullRepairPrice = 91

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="GearSetResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GearSetResource.cs" id="script"]
+[ext_resource type="Script" path="res://Scripts/Data/GearSetBonusResource.cs" id="bonus"]
+[ext_resource type="Resource" path="res://Data/Items/chitin_helm.tres" id="chitin_helm"]
+[ext_resource type="Resource" path="res://Data/Items/chitin_plate_vest.tres" id="chitin_plate_vest"]
+[ext_resource type="Resource" path="res://Data/Items/chitin_gloves.tres" id="chitin_gloves"]
+[ext_resource type="Resource" path="res://Data/Items/chitin_greaves.tres" id="chitin_greaves"]
+[ext_resource type="Resource" path="res://Data/Items/chitin_boots.tres" id="chitin_boots"]
+
+[sub_resource type="Resource" id="bonus0"]
+script = ExtResource("bonus")
+Pieces = 3
+MaxHp = 10
+
+[sub_resource type="Resource" id="bonus1"]
+script = ExtResource("bonus")
+Pieces = 5
+Knack = 9
+KnackAmount = 4
+
+[resource]
+script = ExtResource("script")
+Id = "chitin"
+Name = "Ensemble de chitine"
+Pieces = [ExtResource("chitin_helm"), ExtResource("chitin_plate_vest"), ExtResource("chitin_gloves"), ExtResource("chitin_greaves"), ExtResource("chitin_boots")]
+Bonuses = [SubResource("bonus0"), SubResource("bonus1")]

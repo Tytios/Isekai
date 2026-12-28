@@ -277,14 +277,21 @@ public partial class WorldController
         }
     }
 
-    /// <summary>L'équipement qu'on a d'ordinaire à ce niveau : cuir, puis plates et bijoux de lune.</summary>
+    /// <summary>
+    /// L'équipement qu'on a d'ordinaire à ce niveau : un ensemble et son arme (voir Tools/generer_equipement.py), deux niveaux
+    /// après avoir pu les porter. PV, armure et puissance sont ceux des pièces, bonus de l'ensemble et arme compris.
+    /// </summary>
     private sealed record Kit(int CardLevel, int MaxHp, int Armor, int Power)
     {
         public static Kit At(int level) => level switch
         {
             < 5 => new Kit(1 + (level / 3), 5, 0, 0),
             < 10 => new Kit(1 + (level / 3), 14, 1, 1),
-            _ => new Kit(1 + (level / 3), 28, 2, 4),
+            < 16 => new Kit(1 + (level / 3), 28, 3, 3),
+            < 20 => new Kit(1 + (level / 3), 54, 3, 5),
+            < 26 => new Kit(1 + (level / 3), 74, 4, 7),
+            < 34 => new Kit(1 + (level / 3), 72, 4, 9),
+            _ => new Kit(1 + (level / 3), 103, 5, 12),
         };
     }
 

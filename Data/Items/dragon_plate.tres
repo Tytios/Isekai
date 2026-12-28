@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/dragon_plate.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "dragon_plate"
+Name = "Cuirasse du dragon"
+Description = "Tiède en toute saison. Ne pas demander pourquoi."
+Icon = ExtResource("art")
+Weight = 9.0
+Price = 2200
+Gear = 4
+Level = 32
+DailyStock = 1
+MaxHp = 26
+Armor = 3
+Solidity = 420
+FullRepairPrice = 1100

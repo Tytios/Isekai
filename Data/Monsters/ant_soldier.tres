@@ -1,5 +1,8 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Items/chitin_plate_vest.tres" id="gear_chitin_plate_vest"]
+[ext_resource type="Resource" path="res://Data/Items/chitin_greaves.tres" id="gear_chitin_greaves"]
+[ext_resource type="Resource" path="res://Data/Items/chitin_gloves.tres" id="gear_chitin_gloves"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_legs.glb" id="trophy"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/fourmi_soldat.glb" id="r1"]
@@ -41,6 +44,27 @@ Chance = 0.4
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="drop_chitin_plate_vest"]
+script = ExtResource("r2")
+Item = ExtResource("gear_chitin_plate_vest")
+Chance = 0.04
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="drop_chitin_greaves"]
+script = ExtResource("r2")
+Item = ExtResource("gear_chitin_greaves")
+Chance = 0.04
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="drop_chitin_gloves"]
+script = ExtResource("r2")
+Item = ExtResource("gear_chitin_gloves")
+Chance = 0.04
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r5")
 Trophy = ExtResource("trophy")
@@ -74,4 +98,4 @@ CompanionCount = 2
 SkillCard = ExtResource("r9")
 SkillDropChance = 0.05
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("drop_chitin_plate_vest"), SubResource("drop_chitin_greaves"), SubResource("drop_chitin_gloves")]

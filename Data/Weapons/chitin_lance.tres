@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/chitin_lance.png" id="r0"]
+[ext_resource type="Resource" path="res://Data/Cards/lance_thrust.tres" id="r1"]
+[ext_resource type="Resource" path="res://Data/Cards/lance_shaft.tres" id="r2"]
+[ext_resource type="Resource" path="res://Data/Cards/lance_brace.tres" id="r3"]
+[ext_resource type="Resource" path="res://Data/Cards/lance_skewer.tres" id="r4"]
+[ext_resource type="Resource" path="res://Data/Cards/lance_ring.tres" id="r5"]
+[ext_resource type="Resource" path="res://Data/Cards/lance_prepared.tres" id="r6"]
+[ext_resource type="Resource" path="res://Data/Combos/lance_clear.tres" id="r7"]
+[ext_resource type="Resource" path="res://Data/Combos/lance_nail.tres" id="r8"]
+[ext_resource type="Resource" path="res://Data/Held/chitin_lance.tres" id="r9"]
+[ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="r10"]
+
+[resource]
+script = ExtResource("r10")
+Icon = ExtResource("r0")
+Family = "lance"
+Slot = 0
+TwoHanded = true
+Cards = [ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6")]
+Combos = [ExtResource("r7"), ExtResource("r8")]
+Look = ExtResource("r9")
+Id = "chitin_lance"
+Name = "Dard de chitine"
+Description = "Le mille-pattes en avait un autre. Il ne s’en sert plus non plus."
+Level = 14
+Power = 3
+CritChance = 10
+Durability = 360
+FullRepairPrice = 190

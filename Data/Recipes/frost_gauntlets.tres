@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RecipeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/RecipeResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "frost_gauntlets"
+Profession = 3
+MinLevel = 5
+Ingredients = Dictionary[String, int]({"frost_crystal": 4, "iron_ingot": 2, "bear_claw": 1})
+ResultId = "frost_gauntlets"
+Xp = 50
+Station = 2
+NeedsMaster = true

@@ -174,35 +174,42 @@ public static class ItemText
     }.OfType<string>());
 
     /// <summary>Ce qu'une pièce rare change au combat, en une phrase.</summary>
-    public static string Knack(ItemResource item) => item.Knack switch
+    public static string Knack(ItemResource item) => Knack(item.Knack, item.KnackAmount);
+
+    private static string Knack(GearKnack knack, int amount) => knack switch
     {
-        GearKnack.Stride => $"Après {Perks.StrideSteps} cases parcourues dans le tour, tes attaques font {item.KnackAmount} dégâts de plus",
-        GearKnack.Ease => $"La première attaque après un changement d'arme coûte {item.KnackAmount} PD de moins",
-        GearKnack.Spare => $"En fin de tour, chaque PD gardé donne {item.KnackAmount} de parade ({Perks.SpareLimit} PD au plus)",
-        GearKnack.Grudge => $"Chaque carte de statut dans ta main ajoute {item.KnackAmount} dégâts à tes attaques",
-        GearKnack.Thorns => $"Qui te blesse au corps à corps perd {item.KnackAmount} PV",
-        GearKnack.Patience => $"Après un tour sans attaquer, ta première attaque fait {item.KnackAmount} dégâts de plus",
-        GearKnack.Pact => $"1 PD de plus par tour, contre {item.KnackAmount} PV à chaque fois",
-        GearKnack.Chase => $"Abattre un ennemi t'offre {item.KnackAmount} pas de plus",
-        GearKnack.Rooted => $"On ne te repousse plus. Finir un tour sans avoir bougé te rend {item.KnackAmount} PV",
-        GearKnack.Shell => $"Aucun coup ne te retire plus de {item.KnackAmount} % de ta vie",
-        GearKnack.Press => $"Ton coup appuyé fait {item.KnackAmount} dégâts de plus",
-        GearKnack.Spark => $"Ta première attaque de chaque tour envoie {item.KnackAmount} dégâts de foudre aux ennemis voisins de ta cible",
+        GearKnack.Stride => $"Après {Perks.StrideSteps} cases parcourues dans le tour, tes attaques font {amount} dégâts de plus",
+        GearKnack.Ease => $"La première attaque après un changement d'arme coûte {amount} PD de moins",
+        GearKnack.Spare => $"En fin de tour, chaque PD gardé donne {amount} de parade ({Perks.SpareLimit} PD au plus)",
+        GearKnack.Grudge => $"Chaque carte de statut dans ta main ajoute {amount} dégâts à tes attaques",
+        GearKnack.Thorns => $"Qui te blesse au corps à corps perd {amount} PV",
+        GearKnack.Patience => $"Après un tour sans attaquer, ta première attaque fait {amount} dégâts de plus",
+        GearKnack.Pact => $"1 PD de plus par tour, contre {amount} PV à chaque fois",
+        GearKnack.Chase => $"Abattre un ennemi t'offre {amount} pas de plus",
+        GearKnack.Rooted => $"On ne te repousse plus. Finir un tour sans avoir bougé te rend {amount} PV",
+        GearKnack.Shell => $"Aucun coup ne te retire plus de {amount} % de ta vie",
+        GearKnack.Press => $"Ton coup appuyé fait {amount} dégâts de plus",
+        GearKnack.Spark => $"Ta première attaque de chaque tour envoie {amount} dégâts de foudre aux ennemis voisins de ta cible",
         _ => string.Empty,
     };
 
+    /// <summary>Un bonus d'ensemble : les chiffres, puis ce qu'il change au combat.</summary>
+    public static string SetBonus(GearSetBonusResource bonus)
+        => string.Join("  ·  ", new[] { Stats(bonus.ToBonus().Stats), Knack(bonus.Knack, bonus.KnackAmount) }.Where(t => t.Length > 0));
+
     /// <summary>Nature de l'objet et ses effets chiffrés.</summary>
     public static string Kind(ItemResource item)
-        => item.Gear != GearKind.None ? string.Join("  ·  ", new[] { item.IsRare ? $"{GearName(item.Gear)} RARE" : GearName(item.Gear), Knack(item), Stats(item.ToGear().Stats) }.Where(t => t.Length > 0))
+        => item.Gear != GearKind.None ? string.Join("  ·  ", new[] { item.IsRare ? $"{GearName(item.Gear)} RARE" : GearName(item.Gear), item.Level > 1 ? $"NIVEAU {item.Level}" : string.Empty, Knack(item), Stats(item.ToGear().Stats) }.Where(t => t.Length > 0))
             : item.CombatCard is { } card ? $"UTILITAIRE DE CEINTURE  ·  {card.Cost} PD  ·  {card.Describe()}"
             : item.Mends > 0f ? $"ENTRETIEN  ·  Solidité +{item.Mends * 100:0} %"
             : item.ToUse().IsUsable ? "CONSOMMABLE"
             : "MATÉRIAU";
 
     public static string Weapon(WeaponResource weapon)
-        => $"{(weapon.Slot == EquipSlot.OffHand ? "MAIN GAUCHE" : weapon.TwoHanded ? "ARME À DEUX MAINS" : "ARME")}  ·  {weapon.Cards.Count} cartes"
+        => $"{(weapon.Slot == EquipSlot.OffHand ? "MAIN GAUCHE" : weapon.TwoHanded ? "ARME À DEUX MAINS" : "ARME")}{(weapon.Level > 1 ? $"  ·  NIVEAU {weapon.Level}" : string.Empty)}  ·  {weapon.Cards.Count} cartes"
             + (weapon.Power != 0 ? $"  ·  Dégâts {weapon.Power:+0;-0}" : string.Empty)
             + (weapon.SpellPower != 0 ? $"  ·  Magie {weapon.SpellPower:+0;-0}" : string.Empty)
+            + (weapon.Block != 0 ? $"  ·  Parade {weapon.Block:+0;-0}" : string.Empty)
             + (weapon.CritChance != 0 ? $"  ·  Critique {weapon.CritChance} %" : string.Empty);
 
     public static string Profession(Profession profession) => profession switch

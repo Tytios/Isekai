@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Items/frost_plate.tres" id="gear_frost_plate"]
+[ext_resource type="Resource" path="res://Data/Items/frost_greaves.tres" id="gear_frost_greaves"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/wall_fangs.glb" id="trophy"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/yeti.glb" id="r1"]
@@ -59,6 +61,20 @@ Chance = 0.35
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="drop_frost_plate"]
+script = ExtResource("r3")
+Item = ExtResource("gear_frost_plate")
+Chance = 0.04
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="drop_frost_greaves"]
+script = ExtResource("r3")
+Item = ExtResource("gear_frost_greaves")
+Chance = 0.04
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r7")
 Trophy = ExtResource("trophy")
@@ -87,4 +103,4 @@ AvoidLevelGap = 14
 WanderRadius = 2
 WildDistance = 70
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_frost_plate"), SubResource("drop_frost_greaves")]

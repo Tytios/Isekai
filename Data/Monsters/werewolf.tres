@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Items/shadow_pants.tres" id="gear_shadow_pants"]
+[ext_resource type="Resource" path="res://Data/Items/shadow_cloak.tres" id="gear_shadow_cloak"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/wall_fangs.glb" id="trophy"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/loup_garou.glb" id="r1"]
@@ -61,6 +63,20 @@ Chance = 0.2
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="drop_shadow_pants"]
+script = ExtResource("r3")
+Item = ExtResource("gear_shadow_pants")
+Chance = 0.04
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="drop_shadow_cloak"]
+script = ExtResource("r3")
+Item = ExtResource("gear_shadow_cloak")
+Chance = 0.04
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r7")
 Trophy = ExtResource("trophy")
@@ -87,4 +103,4 @@ AvoidLevelGap = 12
 WanderRadius = 2
 WildDistance = 36
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_shadow_pants"), SubResource("drop_shadow_cloak")]

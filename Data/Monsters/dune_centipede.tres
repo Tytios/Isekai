@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Items/chitin_helm.tres" id="gear_chitin_helm"]
+[ext_resource type="Resource" path="res://Data/Items/chitin_boots.tres" id="gear_chitin_boots"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_legs.glb" id="trophy"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/creatures/scolopendre.glb" id="r1"]
@@ -48,6 +50,20 @@ Chance = 0.35
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="drop_chitin_helm"]
+script = ExtResource("r2")
+Item = ExtResource("gear_chitin_helm")
+Chance = 0.04
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="drop_chitin_boots"]
+script = ExtResource("r2")
+Item = ExtResource("gear_chitin_boots")
+Chance = 0.04
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r6")
 Trophy = ExtResource("trophy")
@@ -76,4 +92,4 @@ AvoidLevelGap = 14
 WanderRadius = 2
 WildDistance = 52
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_chitin_helm"), SubResource("drop_chitin_boots")]

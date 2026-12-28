@@ -65,7 +65,7 @@ PALETTE.update({
     "chacal": (0.340, 0.215, 0.085), "chacal_sombre": (0.110, 0.065, 0.035), "molosse": (0.022, 0.019, 0.026), "molosse_clair": (0.070, 0.055, 0.075), "traqueur": (0.055, 0.070, 0.095), "traqueur_clair": (0.150, 0.180, 0.225),
     "ours_glace": (0.420, 0.480, 0.560), "ours_glace_clair": (0.620, 0.660, 0.700), "glace": (0.200, 0.560, 0.900), "serpent": (0.018, 0.070, 0.170), "serpent_clair": (0.300, 0.420, 0.480), "naga": (0.018, 0.150, 0.130), "naga_clair": (0.420, 0.430, 0.270),
     "chitine": (0.120, 0.028, 0.018), "chitine_claire": (0.300, 0.100, 0.040), "chitine_noire": (0.024, 0.018, 0.030), "chitine_dorees": (0.380, 0.180, 0.040), "sable": (0.330, 0.200, 0.085), "sable_sombre": (0.130, 0.065, 0.030), "aile": (0.180, 0.210, 0.260),
-    "dragon": (0.115, 0.014, 0.018), "dragon_clair": (0.330, 0.130, 0.060), "membrane": (0.170, 0.035, 0.030), "acier_noir": (0.030, 0.032, 0.044),
+    "givre": (0.240, 0.400, 0.520), "dragon": (0.115, 0.014, 0.018), "dragon_clair": (0.330, 0.130, 0.060), "membrane": (0.170, 0.035, 0.030), "acier_noir": (0.030, 0.032, 0.044),
 })
 # Bêtes de région.
 PALETTE.update({
@@ -77,7 +77,7 @@ PALETTE.update({
 })
 EMISSION.update({"glace": 0.35, "seve_ambre": 1.2, "miel": 0.55, "foudre": 1.1, "eclair": 2.2, "fleur": 0.15})
 ALPHA.update({"aile": 0.55})
-GLOSSY.update({"miel": 0.15, "frelon": 0.4, "frelon_or": 0.4, "scarabee": 0.3, "scarabee_clair": 0.35, "foudre": 0.2, "glace": 0.15, "acier_noir": 0.32, **{n: 0.45 for n in ("chitine", "chitine_claire", "chitine_noire", "chitine_dorees", "serpent", "serpent_clair", "naga", "naga_clair", "dragon", "dragon_clair", "araignee")}})
+GLOSSY.update({"givre": 0.3, "miel": 0.15, "frelon": 0.4, "frelon_or": 0.4, "scarabee": 0.3, "scarabee_clair": 0.35, "foudre": 0.2, "glace": 0.15, "acier_noir": 0.32, **{n: 0.45 for n in ("chitine", "chitine_claire", "chitine_noire", "chitine_dorees", "serpent", "serpent_clair", "naga", "naga_clair", "dragon", "dragon_clair", "araignee")}})
 
 
 def monotone(xs, ys, x):

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/iron_gauntlets.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "iron_gauntlets"
+Name = "Gantelets de fer"
+Description = "Idéal pour frapper. Déconseillé pour se gratter."
+Icon = ExtResource("art")
+Weight = 1.4
+Price = 63
+Gear = 5
+Level = 7
+DailyStock = 1
+MaxHp = 3
+Power = 1
+Solidity = 200
+FullRepairPrice = 31

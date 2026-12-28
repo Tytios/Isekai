@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/shadow_pants.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "shadow_pants"
+Name = "Chausses d’ombre"
+Description = "Coupées pour courir, dans un sens comme dans l’autre."
+Icon = ExtResource("art")
+Weight = 0.9
+Price = 105
+Gear = 7
+Level = 10
+DailyStock = 1
+MaxHp = 5
+Speed = 4
+Solidity = 180
+FullRepairPrice = 52

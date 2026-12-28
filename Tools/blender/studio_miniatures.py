@@ -42,6 +42,9 @@ WEAPONS = {
     "round_shield": ("bouclier_rond", *SHIELD), "bark_shield": ("ecu_ecorce", *SHIELD), "dented_shield": ("bouclier_cabosse", *SHIELD), "hide_shield": ("ecu_peau", *SHIELD), "traveller_shield": ("ecu_voyageur", *SHIELD),
     "grimoire": ("grimoire", 0, 60, 12),
 }
+FAMILIES = {"sword": ("epee", *BLADE), "dagger": ("dague", *BLADE), "axe": ("hache", 34, 160, 0), "lance": ("lance", *POLE), "staff": ("baton", *POLE), "bow": ("arc", *BOW), "shield": ("ecu", *SHIELD)}
+MATTERS = {"steel": "acier", "chitin": "chitine", "frost": "givre", "cursed": "maudite", "dragon": "dragon"}
+WEAPONS.update({f"{tier}_{family}": (f"{model}_{matter}", *pose) for tier, matter in MATTERS.items() for family, (model, *pose) in FAMILIES.items() if (tier, family) != ("steel", "sword")})
 
 
 def load_beast(model, clip=None, moment=0.0):
@@ -279,6 +282,67 @@ def weapon(name):
     put(model, 0, 0, 1, tilt, spin, pitch)
     bpy.context.view_layer.update()
     middle, size, right, up, look = aim(scene, vertices(), 0, 0, side, side, 1.20)
+    light(scene, middle, size, right, up, look)
+    photo, position = shoot(scene, name, side, side, middle, size, look)
+    color, alpha = draw(photo, position, 2)
+    write(halve(cut_out(background(side, side), color, alpha, 9)), name)
+
+
+# Pièces de tenue : le vêtement que porte le héros, sans personne dedans. Tour et hauteur de l'appareil selon la place.
+VIEWS = {"tete": (28, 8), "torse": (22, 6), "mains": (0, 0), "taille": (20, 14), "jambes": (24, 4), "pieds": (38, 16), "bijou": (12, 4)}
+
+
+def place_of(name):
+    for place, ends in (("tete", ("_hat", "_cap", "_crown", "_helm", "_hood")), ("torse", ("_tunic", "_vest", "_cloak", "_plate")), ("mains", ("_gloves", "_gauntlets")), ("taille", ("_belt",)),
+                        ("jambes", ("_pants", "_breeches", "_greaves")), ("pieds", ("_boots",))):
+        if name.endswith(ends):
+            return place
+    return "bijou"
+
+
+def fold_arms(p):
+    """Les manches sont modelées bras en croix : on les laisse retomber."""
+    side = 1 if p.x > 0 else -1
+    far = abs(p.x) - .155
+    if far <= 0 or p.z < 1.66 or p.y > .16:  # ni les basques, ni la cape
+        return p
+    turn = math.radians(66) * min(1, far / .10)
+    x, z = far * math.cos(turn), p.z - 1.86
+    return Vector((side * (.155 + x + z * math.sin(turn) * .9), p.y, 1.86 - far * math.sin(turn) + z * math.cos(turn)))
+
+
+def garment(name):
+    """Une pièce seule, à plat de tout corps : gants dressés côte à côte, bottes d'aplomb, manches retombées."""
+    from atelier import Mesh
+    from corps import Body
+    from generer_personnages import HERO_TYPES
+    side = 1024
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene, sizes, mesh, place = bpy.context.scene, HERO_TYPES["heros_1"], Mesh(2), place_of(name)
+    if name in tenues.EARRINGS:
+        tenues.EARRINGS[name](mesh, Body(sizes), sizes, 1)
+    else:
+        tenues.WEAR[name](mesh, Body(sizes), sizes)
+    mesh.weights = [{} for _ in mesh.weights]
+    if place == "torse":
+        mesh.verts = [tuple(fold_arms(Vector(p))) for p in mesh.verts]
+    if place == "mains":  # doigts en haut, l'un devant l'autre, dos de la main vers nous
+        def stand(p):
+            s = 1 if p.x > 0 else -1
+            up, out, flat = abs(p.x) - .85, p.y * s, p.z - 1.86
+            turn = math.radians(24 * s)
+            across, away = out * math.cos(turn) - flat * math.sin(turn) * .6, -flat * math.cos(turn) - out * math.sin(turn) * .5
+            lean = math.radians(13 * s)
+            return Vector((s * .092 + across * math.cos(lean) + up * math.sin(lean), away + .05 * s, up * math.cos(lean) - across * math.sin(lean) - .03 * s))
+        mesh.verts = [tuple(stand(Vector(p))) for p in mesh.verts]
+    obj = mesh.finish(name)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = False
+    bpy.context.view_layer.update()
+    turn, height = VIEWS[place]
+    if name in tenues.EARRINGS:
+        turn = 100
+    middle, size, right, up, look = aim(scene, vertices(), turn, height, side, side, 1.20)
     light(scene, middle, size, right, up, look)
     photo, position = shoot(scene, name, side, side, middle, size, look)
     color, alpha = draw(photo, position, 2)
@@ -525,7 +589,10 @@ def card(name):
     write(halve(sparks(rgb, dice, EMBER)), name)
 
 
-for table, make in ((PORTRAITS, portrait), (WEAPONS, weapon), (CARDS, card)):
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tenues  # noqa: E402
+
+for table, make in ((PORTRAITS, portrait), (WEAPONS, weapon), (CARDS, card), ({**tenues.WEAR, **tenues.EARRINGS}, garment)):
     for key in table:
         if not only or key in only:
             make(key)

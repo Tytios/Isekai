@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/shadow_gloves.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "shadow_gloves"
+Name = "Gants d’ombre"
+Description = "Ils ne laissent aucune trace, sauf dans le beurre."
+Icon = ExtResource("art")
+Weight = 0.4
+Price = 68
+Gear = 5
+Level = 10
+DailyStock = 1
+MaxHp = 3
+Power = 2
+Solidity = 180
+FullRepairPrice = 34

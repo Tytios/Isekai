@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/frost_gauntlets.png" id="art"]
+
+[resource]
+script = ExtResource("script")
+Id = "frost_gauntlets"
+Name = "Gantelets de givre"
+Description = "Une poignée de main, et l’affaire est conclue. Très vite."
+Icon = ExtResource("art")
+Weight = 1.6
+Price = 189
+Gear = 5
+Level = 18
+DailyStock = 1
+MaxHp = 7
+Power = 3
+Solidity = 300
+FullRepairPrice = 94

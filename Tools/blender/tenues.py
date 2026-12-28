@@ -10,6 +10,7 @@ import random
 from mathutils import Vector
 
 from corps import *
+from ensembles import SETS  # noqa: E402
 from corps import _radius  # noqa: F401  (réexporté pour les brassards)
 
 
@@ -402,6 +403,7 @@ WEAR = {
     "leather_boots": lambda m, body, s: both_legs(m, s, ("pied",), bottes=("cuir_sombre", "cuir"), tige=.58, ample=.007, boucle="acier"),
     "messenger_boots": messenger_boots,
     "wooden_charm": wooden_charm, "antler_pendant": antler_pendant, "moon_charm": moon_charm, "grudge_necklace": grudge_necklace, "amber_drop": amber_drop, "grin_fang": grin_fang,
+    **SETS,
 }
 EARRINGS = {"copper_earring": earring(copper), "moonstone_earring": earring(moonstone), "leech_earring": earring(leech), "storm_earring": earring(storm)}
 

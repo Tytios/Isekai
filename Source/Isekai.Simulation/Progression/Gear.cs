@@ -71,7 +71,14 @@ public enum GearKnack
 /// <param name="Stats">Ce qu'elle apporte en chiffres.</param>
 /// <param name="Knack">Ce qu'elle change au combat (pièces rares).</param>
 /// <param name="Amount">De combien.</param>
-public sealed record GearDefinition(string ItemId, GearKind Kind, GearStats Stats, GearKnack Knack = GearKnack.None, int Amount = 0);
+/// <param name="Level">Niveau du héros demandé pour la porter.</param>
+public sealed record GearDefinition(string ItemId, GearKind Kind, GearStats Stats, GearKnack Knack = GearKnack.None, int Amount = 0, int Level = 1);
+
+/// <summary>Ce qu'un ensemble apporte à partir d'un certain nombre de pièces portées.</summary>
+public sealed record GearSetBonus(int Pieces, GearStats Stats, GearKnack Knack = GearKnack.None, int Amount = 0);
+
+/// <summary>Des pièces faites pour aller ensemble (§7.19 bis). Deux emplacements restent libres : de quoi garder une pièce rare.</summary>
+public sealed record GearSet(string Id, IReadOnlyList<string> Pieces, IReadOnlyList<GearSetBonus> Bonuses);
 
 /// <summary>
 /// La tenue du héros et ce qu'il accroche à sa ceinture. Une pièce portée quitte le sac ; un
@@ -112,37 +119,46 @@ public sealed class Outfit
     /// <summary>Ce qu'une pièce apporte vraiment, selon son état (par défaut : tout).</summary>
     public Func<GearDefinition, GearStats> Effective { get; set; } = piece => piece.Stats;
 
-    public GearStats Stats => _worn.Values.Select(id => Effective(_known[id])).Aggregate(new GearStats(), (a, b) => a + b);
+    public GearStats Stats => _worn.Values.Select(id => Effective(_known[id])).Concat(ActiveBonuses.Select(b => b.Stats)).Aggregate(new GearStats(), (a, b) => a + b);
+
+    /// <summary>Tous les ensembles du jeu.</summary>
+    public IReadOnlyList<GearSet> Sets { get; set; } = Array.Empty<GearSet>();
+
+    /// <summary>Niveau du héros : une pièce trop forte pour lui reste au sac (par défaut : aucune limite).</summary>
+    public Func<int> HeroLevel { get; set; } = () => int.MaxValue;
+
+    public bool CanWear(string itemId) => _known.TryGetValue(itemId, out GearDefinition? piece) && piece.Level <= HeroLevel();
+
+    /// <summary>Pièces de cet ensemble portées et en état de servir.</summary>
+    public int CountOf(GearSet set) => _worn.Values.Count(id => set.Pieces.Contains(id) && Works(_known[id]));
+
+    private IEnumerable<GearSetBonus> ActiveBonuses => Sets.SelectMany(set => set.Bonuses.Where(b => CountOf(set) >= b.Pieces));
 
     /// <summary>Une pièce est-elle en état de servir ? Au bout du rouleau, elle perd son tour particulier.</summary>
     public Func<GearDefinition, bool> Works { get; set; } = _ => true;
 
-    /// <summary>Ajoute aux compétences apprises ce que les pièces rares portées permettent.</summary>
+    /// <summary>Ajoute aux compétences apprises ce que les pièces rares et les ensembles portés permettent.</summary>
     public Perks PerksWith(Perks learned)
-    {
-        foreach (GearDefinition piece in _worn.Values.Select(id => _known[id]).Where(p => p.Knack != GearKnack.None && Works(p)))
-        {
-            int more = piece.Amount;
-            learned = piece.Knack switch
-            {
-                GearKnack.Stride => learned with { Stride = learned.Stride + more },
-                GearKnack.Ease => learned with { Ease = learned.Ease + more },
-                GearKnack.Spare => learned with { Spare = learned.Spare + more },
-                GearKnack.Grudge => learned with { Grudge = learned.Grudge + more },
-                GearKnack.Thorns => learned with { Thorns = learned.Thorns + more },
-                GearKnack.Patience => learned with { Patience = learned.Patience + more },
-                GearKnack.Pact => learned with { Pact = learned.Pact + more },
-                GearKnack.Chase => learned with { Chase = learned.Chase + more },
-                GearKnack.Rooted => learned with { Rooted = learned.Rooted + more },
-                GearKnack.Shell => learned with { Shell = more },
-                GearKnack.Spark => learned with { Spark = learned.Spark + more },
-                GearKnack.Press => learned with { Press = learned.Press + more },
-                _ => learned,
-            };
-        }
+        => _worn.Values.Select(id => _known[id]).Where(Works).Select(p => (p.Knack, p.Amount))
+            .Concat(ActiveBonuses.Select(b => (b.Knack, b.Amount)))
+            .Aggregate(learned, (perks, more) => Add(perks, more.Knack, more.Amount));
 
-        return learned;
-    }
+    private static Perks Add(Perks perks, GearKnack knack, int more) => knack switch
+    {
+        GearKnack.Stride => perks with { Stride = perks.Stride + more },
+        GearKnack.Ease => perks with { Ease = perks.Ease + more },
+        GearKnack.Spare => perks with { Spare = perks.Spare + more },
+        GearKnack.Grudge => perks with { Grudge = perks.Grudge + more },
+        GearKnack.Thorns => perks with { Thorns = perks.Thorns + more },
+        GearKnack.Patience => perks with { Patience = perks.Patience + more },
+        GearKnack.Pact => perks with { Pact = perks.Pact + more },
+        GearKnack.Chase => perks with { Chase = perks.Chase + more },
+        GearKnack.Rooted => perks with { Rooted = perks.Rooted + more },
+        GearKnack.Shell => perks with { Shell = more },
+        GearKnack.Spark => perks with { Spark = perks.Spark + more },
+        GearKnack.Press => perks with { Press = perks.Press + more },
+        _ => perks,
+    };
 
     public static IReadOnlyList<WornSlot> SlotsFor(GearKind kind) => kind switch
     {
@@ -160,7 +176,7 @@ public sealed class Outfit
     /// <summary>Porte une pièce du sac ; celle qu'elle remplace y retourne. Une boucle va d'abord à l'oreille libre.</summary>
     public bool Equip(string itemId, Inventory inventory)
     {
-        if (!_known.TryGetValue(itemId, out GearDefinition? piece) || SlotsFor(piece.Kind) is not { Count: > 0 } slots || !inventory.TryRemove(itemId, 1))
+        if (!CanWear(itemId) || !_known.TryGetValue(itemId, out GearDefinition? piece) || SlotsFor(piece.Kind) is not { Count: > 0 } slots || !inventory.TryRemove(itemId, 1))
         {
             return false;
         }
