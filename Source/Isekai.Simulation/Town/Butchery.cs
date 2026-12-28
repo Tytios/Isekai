@@ -16,8 +16,8 @@ public sealed record Carcass(string Species, int Q, int R, int Quarters, double 
 
 /// <summary>
 /// Le dépeçage (demande de l'auteur du 24/12/2026). Sur place, on débite grossièrement : des quartiers
-/// lourds, qu'il faut rapporter. La guilde les démantèle finement contre une commission ; un bon boucher
-/// finit par s'en passer.
+/// lourds, qu'il faut rapporter. Le dépeceur de la guilde les démantèle finement contre une commission ; un bon boucher
+/// finit par s'en passer. Les plus grosses bêtes, elles, ne se débitent que dans sa salle : on les marque, la guilde les ramène.
 /// </summary>
 /// <remarks>
 /// Le choix est dans le poids : tout porter en se traînant, faire deux voyages, ou en laisser. C'est aussi
@@ -32,6 +32,11 @@ public static class Butchery
 
     /// <summary>Niveau de boucher à partir duquel on démantèle seul, avec des pertes.</summary>
     public const int AloneLevel = 3;
+
+    /// <summary>Au-delà de ce poids, il faut le dépeceur de la guilde et sa table : aucun héros ne la débite, même bon boucher.</summary>
+    public const double KnackerKilos = 100;
+
+    public static bool NeedsKnacker(double kilos) => kilos > KnackerKilos;
 
     /// <summary>Ce que garde la guilde.</summary>
     public const double Commission = 0.2;

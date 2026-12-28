@@ -125,8 +125,8 @@ bases, pas le métier. Et la guilde **n'inscrit personne sans la formation**, m�
   vivant, ne menace personne et ne cache aucun mal ancien. **[A, 25/12/2026]**
 - **Les monstres** sont des bêtes et des peuples de ce monde. On les classe de E à S, comme les quêtes. Ils ont des
   territoires, des querelles et de la mémoire.
-- **Les noyaux de monstres** : toute grande bête en porte un. L'extraire sans le briser demande une expertise que seuls ont les
-  dépeceurs de la guilde de la capitale. **[A]**
+- **Les noyaux de monstres** : toute grande bête en porte un. L'extraire sans le briser demande une expertise que seul a le
+  maître dépeceur de la guilde, à la capitale. **[A]**
 - **Les donjons** sont des lieux, chacun avec son histoire et ses occupants : des caves, un puits de mine, une garnison, des
   forges. Pas de failles. **[A ; P : les quatre premiers]**
 - **Les ruines** sont plus vieilles que les royaumes. On y trouve des recettes que plus personne ne sait écrire. **[P]**

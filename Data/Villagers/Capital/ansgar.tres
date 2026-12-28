@@ -29,7 +29,7 @@ LabelHeight = 2.2
 script = ExtResource("schedule_script")
 FromHour = 0
 Activity = "attend le prochain noyau"
-Place = "guild"
+Place = "knackery"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
@@ -40,7 +40,7 @@ When = 0
 
 [sub_resource type="Resource" id="l2"]
 script = ExtResource("line_script")
-Text = "Tu les donnes au comptoir, je les ouvre derrière. Pas de convoi, pas trois jours d’attente."
+Text = "Un noyau pur, ça se grave. Un noyau fêlé, ça se ramasse. Je n’ai jamais eu à ramasser."
 MinRank = 0
 MaxRank = 99
 When = 0

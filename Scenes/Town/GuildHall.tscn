@@ -30,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/floor_rack.glb" id="rack"]
 [ext_resource type="Resource" path="res://Data/Taverns/ware.tres" id="ware"]
 [ext_resource type="Resource" path="res://Data/Taverns/decor.tres" id="decor"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/knacker_door.glb" id="knacker_door"]
 
 [sub_resource type="Environment" id="air"]
 background_mode = 1
@@ -108,6 +109,10 @@ rotation_degrees = Vector3(0, 125, 0)
 [node name="Cat" parent="Furniture" instance=ExtResource("cat")]
 position = Vector3(8.2, 0, 1.9)
 rotation_degrees = Vector3(0, 60, 0)
+
+[node name="KnackerDoor" parent="Furniture" groups=["obstacle"] instance=ExtResource("knacker_door")]
+position = Vector3(9.95, 0, 3.1)
+rotation_degrees = Vector3(0, -90, 0)
 
 [node name="QuestBoard" type="Node3D" parent="."]
 position = Vector3(0, 1.86, -7.235)
@@ -197,10 +202,6 @@ position = Vector3(-9, 2.05, 7.492)
 rotation_degrees = Vector3(0, 180, 0)
 metadata/width = 1.5
 
-[node name="WallE12" type="Marker3D" parent="Decor"]
-position = Vector3(9.992, 2.05, 3.35)
-rotation_degrees = Vector3(0, -90, 0)
-metadata/width = 1.5
 
 [node name="WallE13" type="Marker3D" parent="Decor"]
 position = Vector3(9.992, 2.05, -3.35)
@@ -244,11 +245,6 @@ rotation_degrees = Vector3(0, 180, 0)
 metadata/width = 1.5
 metadata/floor = true
 
-[node name="FloorE21" type="Marker3D" parent="Decor"]
-position = Vector3(9.925, 0, 3.35)
-rotation_degrees = Vector3(0, -90, 0)
-metadata/width = 1.5
-metadata/floor = true
 
 [node name="Tables" type="Node3D" parent="."]
 
@@ -546,3 +542,12 @@ metadata/prompt = "lire les annonces des groupes"
 position = Vector3(0, 0, 6.7)
 metadata/kind = "Leave"
 metadata/prompt = "sortir dans le hameau"
+
+[node name="Knackery" type="Marker3D" parent="Interactions"]
+position = Vector3(9.3, 0, 3.1)
+metadata/kind = "Enter"
+metadata/prompt = "entrer chez le dépeceur"
+metadata/model = "Furniture/KnackerDoor"
+
+[node name="knackery" type="Marker3D" parent="Places"]
+position = Vector3(9.05, 0, 3.1)

@@ -53,6 +53,9 @@ public partial class WorldController
         /// <summary>Ses maisons où l'on entre.</summary>
         public List<HouseView> Houses { get; } = new();
 
+        /// <summary>La salle du dépeceur, au fond du hall.</summary>
+        public HouseView? Knackery { get; set; }
+
         public Label3D? Label { get; set; }
 
         public List<Villager> Villagers { get; } = new();

@@ -66,9 +66,13 @@ public partial class VillageResource : Resource
     [Export]
     public bool IsRemote { get; set; }
 
-    /// <summary>Les dépeceurs de la guilde y travaillent : un noyau s'y traite sur-le-champ (voir <c>ManaCores</c>).</summary>
+    /// <summary>La salle du dépeceur, au fond du hall de la guilde (scène <c>HouseView</c>).</summary>
     [Export]
-    public bool HasKnackers { get; set; }
+    public PackedScene? Knackery { get; set; }
+
+    /// <summary>Un maître y travaille : lui seul sait extraire un noyau (voir <c>ManaCores</c>).</summary>
+    [Export]
+    public bool HasMasterKnacker { get; set; }
 
     /// <summary>Prix d'une nuit à l'auberge (soins et endurance complets).</summary>
     [Export(PropertyHint.Range, "0,1000000")]

@@ -75,7 +75,7 @@ public interface IBagHost
     string? DropItem(string itemId, int count, int pile = -1);
 
     /// <summary>Le héros sait démanteler un quartier lui-même.</summary>
-    bool CanDismantle { get; }
+    bool CanDismantle(string itemId);
 
     string? Dismantle(string itemId);
 
@@ -526,6 +526,13 @@ public partial class BagMenu : CanvasLayer
                 }).CallDeferred();
             }));
 
+    /// <summary>Montre le détail d'une case (« worn:Hat », « item:… »), comme d'un survol.</summary>
+    public void PointAt(string key)
+    {
+        _selected = key;
+        Refresh();
+    }
+
     private void BuildDetail()
     {
         string[] key = _selected.Split(':');
@@ -652,7 +659,7 @@ public partial class BagMenu : CanvasLayer
 
         if (Isekai.Simulation.Town.Butchery.SpeciesOf(item.Id) is not null)
         {
-            yield return ItemText.Action("DÉMANTELER", () => After(_host.Dismantle(item.Id), Sfx.HitDagger), _host.CanDismantle);
+            yield return ItemText.Action("DÉMANTELER", () => After(_host.Dismantle(item.Id), Sfx.HitDagger), _host.CanDismantle(item.Id));
         }
 
         yield return ItemText.Action("JETER", () =>

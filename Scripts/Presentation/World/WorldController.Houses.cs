@@ -38,7 +38,7 @@ public partial class WorldController : IChestHost
     private bool IsOwnHouse(HouseView house) => ResidentsOf(house).Any(v => v.Data.IsKin);
 
     /// <summary>L'intérieur où cette activité mène un habitant (<c>null</c> : dehors, ou derrière une façade).</summary>
-    private RoomView? InsideFor(Villager villager, string place) => Routine.IsHome(place) ? HouseOf(villager) : RoomOf(place);
+    private RoomView? InsideFor(Villager villager, string place) => Routine.IsHome(place) ? HouseOf(villager) : place == KnackeryPlace ? Knackery : RoomOf(place);
 
     private void PlaceHouses()
     {

@@ -739,7 +739,136 @@ def papers():
     return b.finish("wall_papers")
 
 
+# ───────────────────────────── La salle du dépeceur ─────────────────────────────
+
+def slab():
+    """La grande table : une dalle de pierre à rigole, sur deux billots. Une bête entière y tient."""
+    b = Builder()
+    for x in (-.95, .95):
+        cylinder(b, x, 0, 0, .66, .34, "tronc", segments=9, top_radius=.31)
+        for z in (.12, .48):
+            cylinder(b, x, 0, z, z + .05, .355, "metal", segments=9, top_radius=.345)
+    box(b, -1.45, -.62, .66, 1.45, .62, .80, "pierre")
+    for x0, y0, x1, y1 in ((-1.45, -.62, 1.45, -.52), (-1.45, .52, 1.45, .62), (-1.45, -.52, -1.35, .52), (1.35, -.52, 1.45, .52)):
+        box(b, x0, y0, .80, x1, y1, .85, "pierre_sombre")
+    box(b, 1.42, -.08, .74, 1.60, .08, .80, "metal")
+    cylinder(b, 1.60, 0, 0, .34, .17, "bois", segments=9, top_radius=.21)
+    for z in (.05, .26):
+        cylinder(b, 1.60, 0, z, z + .03, .19 + z * .1, "metal", segments=9)
+    return b.finish("slab")
+
+
+def blade_wall():
+    """Le râtelier : une lame par usage, et une place vide."""
+    b = Builder()
+    box(b, -1.05, -.05, .16, 1.05, 0, .28, "colombage")
+    for x, long, w, mat in ((-.88, .40, .17, "bois"), (-.52, .52, .06, "os"), (-.22, .44, .10, "bois"), (.10, .62, .05, "colombage"), (.78, .36, .20, "bois")):
+        tavern.rod(b, (x, -.08, .06), (x, -.08, .26), .022, mat, sides=6)
+        prism(b, [Vector((x - w / 2, -.09, .06)), Vector((x + w / 2, -.09, .06)), Vector((x + w / 2, -.09, .10 - long)), Vector((x - w * .30, -.09, .02 - long))], Vector((0, .02, 0)), "etain")
+        box(b, x - .02, -.10, .19, x + .02, 0, .23, "metal")
+    box(b, .42, -.10, .19, .46, 0, .23, "metal")
+    return b.finish("wall_blades")
+
+
+def hook_rail():
+    """Une barre et ses crochets : une peau roulée, deux jambons, un chapelet d'os."""
+    b = Builder()
+    tavern.rod(b, (-1.1, -.22, .30), (1.1, -.22, .30), .025, "metal", sides=6)
+    for x in (-1.0, 1.0):
+        box(b, x - .03, -.24, .26, x + .03, 0, .34, "colombage")
+    for x in (-.70, -.25, .20, .65):
+        tavern.rod(b, (x, -.22, .30), (x, -.22, .12), .010, "metal", sides=5)
+    for x, r, h in ((-.70, .13, .46), (.20, .11, .38)):
+        cylinder(b, x, -.22, .10 - h, .10 - h * .45, r * .75, "tuile_toit_b", segments=8, top_radius=r)
+        cylinder(b, x, -.22, .10 - h * .45, .12, r, "tuile_toit_b", segments=8, top_radius=.03)
+        cylinder(b, x, -.22, .02, .16, .030, "os", segments=6)
+    box(b, -.39, -.29, -.62, -.11, -.15, .14, "cuir")
+    box(b, -.40, -.30, -.30, -.10, -.14, -.24, "filet")
+    for k in range(4):
+        tavern.rod(b, (.59, -.22, .08 - k * .13), (.71, -.22, .04 - k * .13), .026, "os", sides=6)
+    return b.finish("wall_hooks")
+
+
+def hide_frame():
+    """Une peau tendue sur son cadre, qui sèche."""
+    b = Builder()
+    for x in (-.80, .80):
+        tavern.rod(b, (x, -.42, 0), (x * .92, -.10, 1.95), .040, "bois", sides=6)
+    lean = lambda z: -.42 + .32 * z / 1.95
+    for z in (.28, 1.78):
+        tavern.rod(b, (-.88, lean(z), z), (.88, lean(z), z), .034, "bois", sides=6)
+    shape = [(-.40, 1.52), (-.12, 1.60), (.14, 1.60), (.42, 1.52), (.58, 1.34), (.44, 1.10), (.42, .82), (.60, .52), (.34, .56), (0, .42), (-.34, .56), (-.60, .52), (-.42, .82), (-.44, 1.10), (-.58, 1.34)]
+    prism(b, [Vector((x, lean(z) - .02, z)) for x, z in shape], Vector((0, .02, 0)), "cuir")
+    prism(b, [Vector((x * .62, lean(1.02 + (z - 1.02) * .7) - .028, 1.02 + (z - 1.02) * .7)) for x, z in shape], Vector((0, .01, 0)), "peau_peinte")
+    for x, z, tx, tz in ((-.58, 1.34, -.78, 1.44), (.58, 1.34, .78, 1.44), (-.60, .52, -.80, .44), (.60, .52, .80, .44), (0, 1.60, 0, 1.78), (0, .42, 0, .28)):
+        tavern.rod(b, (x, lean(z) - .01, z), (tx, lean(tz), tz), .008, "toile_creme", sides=4)
+    return b.finish("hide_frame")
+
+
+def bone_crate():
+    """Ce qui part pour les ateliers : os, cornes, griffes, triés."""
+    b = Builder()
+    for x0, h in ((-.72, .46), (.04, .36)):
+        box(b, x0, -.66, 0, x0 + .68, -.08, .05, "bois")
+        for a, c, d, e in ((x0, -.66, x0 + .68, -.60), (x0, -.14, x0 + .68, -.08), (x0, -.60, x0 + .06, -.14), (x0 + .62, -.60, x0 + .68, -.14)):
+            box(b, a, c, .05, d, e, h, "plancher_c")
+        box(b, x0 + .06, -.60, .05, x0 + .62, -.14, h - .10, "poudre")
+    for k in range(6):
+        a = k * 1.3
+        tavern.rod(b, (-.38 + math.cos(a) * .18, -.37 + math.sin(a) * .14, .34), (-.38 + math.cos(a + .5) * .26, -.37 + math.sin(a + .5) * .22, .60 + .05 * (k % 3)), .032, "os", r1=.040, sides=6)
+    for k in range(4):
+        tavern.rod(b, (.18 + k * .13, -.50 + .12 * (k % 2), .26), (.24 + k * .11, -.36 + .06 * (k % 2), .56), .050, "colombage" if k % 2 else "os", r1=.010, sides=6)
+    return b.finish("bone_crate")
+
+
+def core_vise():
+    """L'établi du maître : quatre griffes d'acier tiennent un noyau, une loupe attend au-dessus."""
+    b = Builder()
+    box(b, -.72, -.74, .74, .72, -.04, .84, "colombage")
+    for x in (-.66, .54):
+        for y in (-.70, -.20):
+            box(b, x, y, 0, x + .12, y + .12, .74, "bois")
+    cylinder(b, 0, -.40, .84, .92, .22, "metal", segments=10, top_radius=.18)
+    for k in range(4):
+        a = k * math.tau / 4 + math.pi / 4
+        c, s = math.cos(a), math.sin(a)
+        tavern.rod(b, (c * .17, -.40 + s * .17, .90), (c * .22, -.40 + s * .22, 1.10), .022, "metal", sides=6)
+        tavern.rod(b, (c * .22, -.40 + s * .22, 1.10), (c * .10, -.40 + s * .10, 1.22), .022, "metal", r1=.008, sides=6)
+    cylinder(b, 0, -.40, .96, 1.10, .03, "fiole", segments=6, top_radius=.115)
+    cylinder(b, 0, -.40, 1.10, 1.27, .115, "mana", segments=6, top_radius=.02)
+    tavern.rod(b, (.56, -.14, .84), (.56, -.14, 1.56), .020, "or", sides=6)
+    tavern.rod(b, (.56, -.14, 1.56), (.10, -.38, 1.62), .016, "or", sides=6)
+    cylinder(b, .04, -.40, 1.585, 1.635, .13, "or", segments=10)
+    cylinder(b, .04, -.40, 1.58, 1.64, .105, "verre_vert", segments=10)
+    for k, x in enumerate((-.60, -.52, -.44, -.36)):
+        tavern.rod(b, (x, -.62, .855), (x + .01, -.34 + .03 * k, .855), .010, "metal", r1=.004, sides=5)
+    return b.finish("core_vise")
+
+
+def knacker_door():
+    """Dans le hall : une porte basse et large, bardée de fer, et un crâne au-dessus."""
+    b = Builder()
+    for x0, x1 in ((-.86, -.68), (.68, .86)):
+        box(b, x0, -.16, 0, x1, 0, 2.20, "colombage")
+    box(b, -.96, -.20, 2.20, .96, 0, 2.42, "colombage")
+    for k in range(4):
+        box(b, -.68 + k * .34 + .005, -.09, .02, -.68 + (k + 1) * .34 - .005, -.02, 2.19, ("bois", "plancher_c")[k % 2])
+    for z in (.32, 1.02, 1.74):
+        box(b, -.66, -.115, z, .50, -.08, z + .10, "metal")
+        for x in (-.56, -.18, .20):
+            cylinder(b, x, -.12, z + .03, z + .07, .024, "cuivre", segments=6)
+    tavern.rod(b, (.54, -.13, .96), (.54, -.13, 1.22), .022, "metal", sides=6)
+    # Le crâne : une bête à cornes, en quelques plans.
+    prism(b, [Vector((x, -.24, z)) for x, z in ((-.15, 2.66), (.15, 2.66), (.17, 2.54), (.08, 2.42), (.06, 2.28), (-.06, 2.28), (-.08, 2.42), (-.17, 2.54))], Vector((0, .10, 0)), "os")
+    for side in (-1, 1):
+        box(b, side * .085 - .035, -.25, 2.50, side * .085 + .035, -.23, 2.57, "poudre")
+        tavern.rod(b, (side * .14, -.19, 2.62), (side * .36, -.20, 2.68), .045, "colombage", r1=.034, sides=6)
+        tavern.rod(b, (side * .36, -.20, 2.68), (side * .46, -.23, 2.88), .034, "colombage", r1=.006, sides=6)
+    return b.finish("knacker_door")
+
+
 MODELS = {
+    "slab": slab, "wall_blades": blade_wall, "wall_hooks": hook_rail, "hide_frame": hide_frame, "bone_crate": bone_crate, "core_vise": core_vise, "knacker_door": knacker_door,
     **{f"{style}_floor": (lambda style=style: floor(style)) for style in STYLES},
     **{f"{style}_{side}": (lambda style=style, side=side: wall(style, side)) for style in STYLES for side in ("north", "south", "east", "west")},
     "chimney": chimney, "chest": chest, "bookcase": bookcase, "ingots": ingots, "bales": bales, "boots": boots,

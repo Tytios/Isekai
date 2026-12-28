@@ -681,7 +681,8 @@ public partial class WorldController : Node3D
         _livingSave = save.World.Living;
         _spoils.AddRange(save.World.Spoils);
         _carcasses.AddRange(save.World.Carcasses);
-        _cores.AddRange(save.World.Cores);
+        _hauled.AddRange(save.World.Hauled);
+        ReturnShipments(save.World.Cores);
         _encounters = save.World.Encounters;
         _stories = new StoryLog(save.World.Stories);
         foreach (DungeonState dungeon in save.World.Dungeons)
@@ -765,7 +766,7 @@ public partial class WorldController : Node3D
             Living = _living?.Capture() ?? _livingSave,
             Spoils = _spoils.ToList(),
             Carcasses = _carcasses.ToList(),
-            Cores = _cores.ToList(),
+            Hauled = _hauled.ToList(),
             Encounters = _encounters,
             Stories = _stories.Capture(),
             Dungeons = _living?.Depths.Capture() ?? _dungeonStates.Values.OrderBy(d => d.Id, System.StringComparer.Ordinal).ToList(),
@@ -1012,9 +1013,25 @@ public partial class WorldController : Node3D
         }
 
         // « --bag » : ouvre le sac (captures d'écran).
-        if (args.Contains("--bag"))
+        // « --bag » ouvre le sac ; « --bag=iron_helm,iron_boots » enfile d'abord ces pièces (avec « --level= ») et montre la première.
+        if (args.FirstOrDefault(a => a == "--bag" || a.StartsWith("--bag=", System.StringComparison.Ordinal)) is { } bagArg)
         {
-            Callable.From(OpenBag).CallDeferred();
+            Callable.From(() =>
+            {
+                string[] pieces = bagArg.Contains('=') ? bagArg.Split('=')[1].Split(',') : System.Array.Empty<string>();
+                foreach (string piece in pieces)
+                {
+                    _inventory.Add(piece, 1);
+                    _outfit.Equip(piece, _inventory);
+                }
+
+                ((IBagHost)this).OutfitChanged();
+                OpenBag();
+                if (pieces.Length > 0)
+                {
+                    _bagMenu.PointAt($"worn:{_outfit.Worn.FirstOrDefault(w => w.Value == pieces[0]).Key}");
+                }
+            }).CallDeferred();
         }
 
         // « --map[=N] » : déplie la carte du monde, après avoir « vu » N cases autour du départ.
@@ -1192,8 +1209,14 @@ public partial class WorldController : Node3D
             Callable.From(() =>
             {
                 string[] where = houseArg["--house=".Length..].Split('=', 2);
-                Town.HouseView? house = Houses.FirstOrDefault(h => h.Place == where[0]);
+                Town.HouseView? house = where[0] == KnackeryPlace ? Knackery : Houses.FirstOrDefault(h => h.Place == where[0]);
                 ArriveIn(house);
+                if (house == Knackery && Species.FirstOrDefault(s => s.Id == "honey_bear") is { } beast)
+                {
+                    _hauled.Add(new Carcass(beast.Id, 0, 0, 6, PlaySeconds));
+                    LayOnSlab();
+                }
+
                 // On vient pour une image : personne ne nous met dehors, même la nuit.
                 _wornOutWelcomeAt = double.MaxValue;
                 Villagers.ForEach(PutInPlace);

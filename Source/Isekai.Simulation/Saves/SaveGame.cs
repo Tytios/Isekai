@@ -281,7 +281,10 @@ public sealed record WorldSave
     /// <summary>Donjons où le héros a déjà fait du vide.</summary>
     public List<Living.DungeonState> Dungeons { get; init; } = new();
 
-    /// <summary>Noyaux partis pour la capitale.</summary>
+    /// <summary>Grosses bêtes ramenées par la guilde, qui attendent chez le dépeceur.</summary>
+    public List<Town.Carcass> Hauled { get; init; } = new();
+
+    /// <summary>Noyaux partis pour la capitale, dans les anciennes parties : plus rien ne s'envoie, ils reviennent au chargement.</summary>
     public List<Town.CoreShipment> Cores { get; init; } = new();
 
     /// <summary>Quêtes réglées par d'autres, dont la guilde doit encore parler au héros.</summary>

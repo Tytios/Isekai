@@ -150,7 +150,7 @@ public static class ItemText
             : item.CombatCard is not null ? 20
             : item.TeachesRecipe ? 22
             : item.ToUse().IsUsable ? 21
-            : Butchery.SpeciesOf(item.Id) is not null || ManaCores.SpeciesOf(item.Id) is not null ? 40
+            : Butchery.SpeciesOf(item.Id) is not null || ManaCores.SpeciesOf(item.Id) is not null || ManaCores.PureSpeciesOf(item.Id) is not null ? 40
             : MaterialKind;
 
     /// <summary>« herb#2 » : tel objet, dans telle pile du sac.</summary>

@@ -4,7 +4,7 @@ using Isekai.Simulation.Cards;
 
 namespace Isekai.Data;
 
-/// <summary>Un trait que la capitale sait graver dans une carte, et les bêtes dont le noyau le porte.</summary>
+/// <summary>Un trait que le maître dépeceur de la capitale sait graver dans une carte, et les bêtes dont le noyau le porte.</summary>
 [GlobalClass]
 public partial class CardTraitResource : Resource
 {

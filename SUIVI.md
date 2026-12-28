@@ -7,6 +7,7 @@
 | | Quoi | Depuis |
 |---|---|---|
 | ⏸️ | **Deuxième partie à jouer** : dis-moi si le début est trop dur, si le coup appuyé plaît, et si les niveaux montent à la bonne vitesse ; nom « Le Rieur » à valider (raccourci « Ponderis » du bureau) | 28/12 |
+| ⏸️ | **Graveur de runes** : pour plus tard ; une rune gravée sur l’arme ou l’armure avec un noyau pur, et l’aura qu’elle dégage | 28/12 |
 | ⏸️ | **Une maison à toi, un compagnon** : gardés pour plus tard, à ta demande | 26/12 |
 
 ## Ce qui t'attend
@@ -29,6 +30,8 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Dépeceur de la guilde** : sa salle au fond de chaque hall, seul à débiter les plus grosses bêtes ; maître à la capitale seulement, pour les noyaux ; plus aucun envoi (noms Ursule et Tancrède à valider) | 28/12 |
+| ✅ | **Ensembles d’armure et armes par niveau** : sept paliers, bonus à 3 et 5 pièces, miniatures photographiées sur les objets 3D | 28/12 |
 | ✅ | **L’équipement se voit sur le héros** : chaque chapeau, plastron, gant, ceinture, pantalon, botte et bijou a son modèle ; le rang ne change plus l’apparence | 28/12 |
 | ✅ | **Moins mou, plus dur** : combats courts, coup appuyé, niveaux lents, départ pauvre, un pouvoir tous les 5 niveaux (affaiblis à ta demande), le Rieur | 28/12 |
 | ✅ | **Moins à lire** : demandes, quêtes, menus et dialogues raccourcis d’un tiers, blagues gardées ; ce qu’il faut réunir se voit en images ; ton rang rappelé sur le tableau des quêtes | 28/12 |

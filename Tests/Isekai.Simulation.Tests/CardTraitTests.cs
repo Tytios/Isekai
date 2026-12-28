@@ -56,5 +56,5 @@ public class CardTraitTests
 
     [Fact]
     public void Fee_IsWhatTheCapitalWouldHaveKept()
-        => Assert.All(Enumerable.Range(1, 40), level => Assert.True(ManaCores.EngravingFee(level) is > 0 and var fee && fee < System.Math.Max(2, ManaCores.Payment(level))));
+        => Assert.All(Enumerable.Range(1, 40), level => Assert.True(ManaCores.ExtractionFee(level) is > 0 and var fee && fee < System.Math.Max(2, ManaCores.Payment(level))));
 }

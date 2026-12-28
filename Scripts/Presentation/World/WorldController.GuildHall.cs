@@ -66,13 +66,13 @@ public partial class WorldController
     private IEnumerable<TavernView> Taverns => new[] { Hall, Tavern }.OfType<TavernView>();
 
     /// <summary>Tous les intérieurs du village.</summary>
-    private IEnumerable<RoomView> Rooms => Taverns.Concat<RoomView>(Houses);
+    private IEnumerable<RoomView> Rooms => Taverns.Concat<RoomView>(Houses).Concat(new[] { Knackery }.OfType<RoomView>());
 
     /// <summary>La salle d'un lieu d'emploi du temps (« guild », « tavern »), s'il est à l'intérieur.</summary>
     private TavernView? RoomOf(string? place) => place switch { "guild" => Hall, "tavern" => Tavern ?? Hall, _ => null };
 
     /// <summary>La porte d'une salle, vue du hameau.</summary>
-    private Vector3 DoorOf(RoomView room) => Hamlet!.PlacePosition(room == Hall ? "hall_door" : room is HouseView house ? house.Place : "tavern_door", 0);
+    private Vector3 DoorOf(RoomView room) => Hamlet!.PlacePosition(room == Hall || room == Knackery ? "hall_door" : room is HouseView house ? house.Place : "tavern_door", 0);
 
     /// <summary>Le noir qui cache les changements de lieu.</summary>
     private void HangCurtain()
@@ -117,6 +117,7 @@ public partial class WorldController
         }
 
         PlaceHouses();
+        PlaceKnackery();
     }
 
     /// <summary>Pose un intérieur loin sous le hameau, à côté des autres, et le branche au monde.</summary>

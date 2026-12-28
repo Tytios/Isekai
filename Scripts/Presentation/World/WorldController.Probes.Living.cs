@@ -172,23 +172,32 @@ public partial class WorldController
         _carcasses.Clear();
         RefreshCarcasses();
 
-        // Un noyau ne s'ouvre pas ici : on l'envoie, et la capitale répond trois jours plus tard.
+        // Les plus grosses : ni le couteau du héros, ni son sac. On les marque, et la guilde les ramène.
+        Data.MonsterResource big = Species.First(m => Butchery.NeedsKnacker(m.CarcassKilos));
+        var heavyBeast = new Carcass(big.Id, _heroCell.Q, _heroCell.R, Butchery.Quarters(big.CarcassKilos), PlaySeconds);
+        _carcasses.Add(heavyBeast);
+        RefreshCarcasses();
+        await Frames(2);
+        OpenCarcass(heavyBeast);
+        MarkForKnacker(heavyBeast);
+        _choiceMenu.Close();
+        Probe(_hauled.Count == 1 && _carcasses.Count == 0 && !((IBagHost)this).CanDismantle(Butchery.QuarterOf(big.Id)), "une très grosse bête ne va pas au dépeceur");
+        GuildDismantles(sell: false);
+        Probe(_hauled.Count == 0, "le dépeceur ne débite pas la bête de sa table");
+
+        // Un noyau ne s'ouvre que chez le maître : extrait, il sert à graver ; vendu tout de suite ou plus tard, il rapporte autant.
         Data.MonsterResource chief = Species.First(m => HasCore(m) && m.IsBoss && !m.GreatCore);
         Data.MonsterResource giant = Species.First(m => m.GreatCore);
-        _inventory.Add(ManaCores.BlockOf(chief.Id), 1);
+        _purse.Earn(4 * (FeeFor(chief.Id) + FeeFor(giant.Id)));
+        _inventory.Add(ManaCores.BlockOf(chief.Id), 2);
         _inventory.Add(ManaCores.BlockOf(giant.Id), 1);
-        SendCores();
-        Probe(_cores.Count == 2 && Blocks().Count == 0 && CoreChoices().Count() == 1, "les noyaux ne partent pas pour la capitale");
-        for (int i = 0; i < _cores.Count; i++)
-        {
-            _cores[i] = _cores[i] with { SentAt = PlaySeconds - (ManaCores.Days * DayClock.DayLengthSeconds) - 1 };
-        }
-
         copper = _purse.Copper;
-        int whole = _inventory.Count("mana_heart");
-        ReceiveCores();
-        Probe(_cores.Count == 0 && _purse.Copper == copper + ManaCores.Payment(chief.Level) && _inventory.Count("mana_heart") == whole + 1, "la capitale ne rend pas les noyaux");
-        _inventory.TryRemove("mana_heart", 1);
+        ExtractCores();
+        Probe(Blocks().Count == 0 && PureCores().Sum(c => c.Count) == 3 && _purse.Copper == copper - (2 * FeeFor(chief.Id)) - FeeFor(giant.Id), "le maître n'extrait pas les noyaux");
+        copper = _purse.Copper;
+        SellCores();
+        Probe(_purse.Copper == copper + (2 * ManaCores.Worth(chief.Level)) && PureCores().Single().Species == giant.Id, "les noyaux se vendent mal");
+        _inventory.TryRemove(ManaCores.PureOf(giant.Id), 1);
 
         // Graver une carte : un noyau, une carte, et un trait pour toujours.
         foreach (Data.MonsterResource beast_ in Catalog.Monsters.Where(HasCore))
@@ -196,18 +205,18 @@ public partial class WorldController
             Probe(Catalog.CardTraits.Count(t => t.Species.Contains(beast_.Id)) == 1, $"le noyau de {beast_.Id} doit porter un trait et un seul");
         }
 
-        _inventory.Add(ManaCores.BlockOf(chief.Id), 1);
-        int fee = ManaCores.EngravingFee(chief.Level);
-        _purse.Earn(fee);
-        copper = _purse.Copper;
+        _inventory.Add(ManaCores.PureOf(chief.Id), 1);
         string engraved = Engravable().First().Id;
         ChooseCore();
-        ChooseCard(chief.Id, TraitIn(chief.Id)!, fee);
-        Engrave(chief.Id, engraved, fee);
-        Probe(_purse.Copper == copper - fee && Blocks().Count == 0 && _cores.Count == 1 && Engravable().All(c => c.Id != engraved), "la carte ne part pas se faire graver");
-        _cores[0] = _cores[0] with { SentAt = PlaySeconds - (ManaCores.Days * DayClock.DayLengthSeconds) - 1 };
-        ReceiveCores();
-        Probe(_cores.Count == 0 && TraitOf(engraved) == TraitIn(chief.Id), "la carte ne revient pas gravée");
+        ChooseCard(chief.Id, TraitIn(chief.Id)!);
+        Engrave(chief.Id, engraved);
+        Probe(PureCores().Count == 0 && TraitOf(engraved) == TraitIn(chief.Id), "la carte n'est pas gravée");
+        // Une ancienne partie, avec des noyaux en route : rien ne se perd.
+        string? second = _progress.Collection.FirstOrDefault(id => _progress.Card(id).Trait is null && _cardsById.GetValueOrDefault(id) is { } card && Simulation.Cards.CardTrait.CanHold(card.ToDefinition()));
+        ReturnShipments(new[] { new CoreShipment(chief.Id, chief.Level, 0, second), new CoreShipment(giant.Id, giant.Level, 0) });
+        Probe((second is null || TraitOf(second) == TraitIn(chief.Id)) && PureCores().Any(c => c.Species == giant.Id), "un noyau envoyé autrefois est perdu");
+        _inventory.TryRemove(ManaCores.PureOf(giant.Id), 1);
+        _inventory.TryRemove(ManaCores.PureOf(chief.Id), 1);
         Probe(HeroDeck(new Dictionary<Simulation.Cards.CardDefinition, Data.CardResource>()).Any(c => c.Id == engraved && c.Trait is not null && c.Description.Contains(TraitIn(chief.Id)!.Text)), "la gravure ne se voit pas en combat");
         _choiceMenu.Close();
     }

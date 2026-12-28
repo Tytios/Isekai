@@ -576,7 +576,7 @@ public partial class WorldController
             _heroView.SnapTo(gate + Vector3.Up * 0.01f);
             village.Welcomed = false;
             EnterHamlet();
-            foreach (string place in Village!.Villagers.SelectMany(v => v.Schedule).Select(e => e.Place).Where(p => RoomOf(p) is null).Concat(new[] { "hall_door", "tavern_door", "home" }).Distinct())
+            foreach (string place in Village!.Villagers.SelectMany(v => v.Schedule).Select(e => e.Place).Where(p => RoomOf(p) is null && p != KnackeryPlace).Concat(new[] { "hall_door", "tavern_door", "home" }).Distinct())
             {
                 Vector3 goal = hamlet.PlacePosition(place, 0);
                 Probe(hamlet.CanReach(gate, goal), $"{name} : lieu inaccessible, {place}");
@@ -591,26 +591,55 @@ public partial class WorldController
             Probe(hall.Board.Papers.Count > 0 && hall.Board.Papers.Values.All(p => OwnerOf(p.Text.Id) == village), $"{name} : le tableau affiche les quêtes d'ailleurs");
             hall.Board.Close();
             LeaveRoom();
+            await ProbeKnackery(village, name);
             ArriveIn(tavern);
             await Frames(4);
             Probe(_room == tavern && tavern.Crowd.Count > 4 && !tavern.Decor.Values.SequenceEqual(_settlements[0].Tavern!.Decor.Values), $"{name} : la taverne n'est pas la sienne");
             Probe(village.Visited && _chronicle.Deeds.Any(d => d.Kind == DeedKind.FirstVisit), $"{name} : la première visite ne compte pas");
             LeaveRoom();
             StepOut();
-            if (village.Data.HasKnackers)
-            {
-                StandOn(village.Cell);
-                string beast = Species.First(s => ManaCores.Payment(s.Level) > 0 && !s.GreatCore).Id;
-                int copper = _purse.Copper;
-                _inventory.Add(ManaCores.BlockOf(beast), 1);
-                SendCores();
-                Probe(_cores.Count == 0 && Blocks().Count == 0 && _purse.Copper > copper, $"{name} : les dépeceurs font attendre");
-            }
         }
 
         ProbeTheLongRoad();
         StandOn(_settlements[0].Cell);
         Probe(_here == _settlements[0], "on ne revient pas au premier village");
+    }
+
+    /// <summary>Au fond du hall : on entre chez le dépeceur, il est là, tout s'atteint, et l'on ressort dans le hall.</summary>
+    private async Task ProbeKnackery(Settlement village, string name)
+    {
+        ArriveIn(village.Hall);
+        await Frames(3);
+        Probe(village.Hall!.Navigator.FindPath(village.Hall.Flat(_heroView.GlobalPosition), village.Hall.Flat(village.Hall.PlacePosition(KnackeryPlace))) is { Count: > 0 } way && way[^1].Length() > 0 && village.Hall.ToGlobal(new Vector3(way[^1].X, 0f, way[^1].Y)).DistanceTo(village.Hall.PlacePosition(KnackeryPlace)) < 0.6f, $"{name} : la porte du dépeceur est inaccessible");
+        _hauled.Add(new Carcass(Species.First(m => Butchery.NeedsKnacker(m.CarcassKilos)).Id, 0, 0, 3, PlaySeconds));
+        EnterKnackery();
+        await Frames(4);
+        Probe(_room is not null && _room == Knackery && Knackery!.HiddenWalls is >= 1 and <= 2 && _onSlab is not null, $"{name} : on n'entre pas chez le dépeceur");
+        if (_room is not HouseView room || room != Knackery || Villagers.FirstOrDefault(v => v.Current?.Place == KnackeryPlace) is not { } knacker)
+        {
+            Probe(false, $"{name} : pas de dépeceur dans sa salle");
+            return;
+        }
+
+        Probe(room.InRoom(knacker.View.GlobalPosition) && PeopleIn(room).Any(p => p.Id == knacker.Data.Id), $"{name} : on ne peut pas parler au dépeceur");
+        foreach (Node3D marker in room.GetNode("Interactions").GetChildren().OfType<Node3D>())
+        {
+            Vector3? near = room.Navigator.FindPath(room.Flat(_heroView.GlobalPosition), room.Flat(marker.GlobalPosition)) is { Count: > 0 } path ? room.ToGlobal(new Vector3(path[^1].X, 0f, path[^1].Y)) : null;
+            Probe(near is { } at && at.DistanceTo(marker.GlobalPosition) < 1.2f && (!marker.HasMeta("model") || room.HasNode(marker.GetMeta("model").AsString())), $"{name} : hors d'atteinte chez le dépeceur, {marker.Name}");
+        }
+
+        string block = ManaCores.BlockOf(Species.First(m => HasCore(m) && m.IsBoss && !m.GreatCore).Id);
+        _inventory.Add(block, 1);
+        _purse.Earn(5000);
+        TalkTo(knacker);
+        Probe(KnackerChoices(knacker).Count() == (MasterHere ? 4 : 3), $"{name} : le dépeceur ne propose pas ce qu'il sait faire");
+        _choiceMenu.Close();
+        _inventory.TryRemove(block, 1);
+        _hauled.Clear();
+        BackToHall();
+        await Frames(3);
+        Probe(InGuild && _onSlab is null && _heroView.GlobalPosition.DistanceTo(village.Hall.PlacePosition(KnackeryPlace)) < 0.5f, $"{name} : on ne ressort pas dans le hall");
+        LeaveRoom();
     }
 
     /// <summary>La route de la capitale : longue, toujours praticable, et trois mauvais coins à traverser.</summary>

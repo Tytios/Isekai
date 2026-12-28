@@ -100,9 +100,17 @@ public partial class WorldController
             {
                 Id = id,
                 Name = $"Noyau captif : {beast.Name.ToLowerInvariant()}",
-                Description = "Un noyau de monstre, pris dans l'os. Un comptoir de la guilde l'enverra aux dépeceurs de la capitale : eux savent le sortir.",
+                Description = "Un noyau de monstre, pris dans l'os. Seul le maître dépeceur de la capitale sait le sortir sans le briser.",
                 Icon = _itemsById.GetValueOrDefault("mana_heart")?.Icon,
                 Weight = (float)ManaCores.BlockKilos,
+            };
+            _itemsById[ManaCores.PureOf(beast.Id)] = new ItemResource
+            {
+                Id = ManaCores.PureOf(beast.Id),
+                Name = $"Noyau pur : {beast.Name.ToLowerInvariant()}",
+                Description = TraitIn(beast.Id) is { } trait ? $"Extrait sans une fêlure. Gravé dans une carte : {trait.Text}" : "Extrait sans une fêlure. Il est tiède.",
+                Icon = _itemsById.GetValueOrDefault("mana_heart")?.Icon,
+                Weight = 0.5f,
             };
         }
 
@@ -113,7 +121,7 @@ public partial class WorldController
             {
                 Id = id,
                 Name = $"Quartier : {beast.Name.ToLowerInvariant()}",
-                Description = "Débité à la hâte. La guilde le démantèle proprement et garde un cinquième ; un bon boucher s'en passe.",
+                Description = "Débité à la hâte. Le dépeceur de la guilde en tire tout et garde un cinquième ; un bon boucher s'en passe.",
                 Icon = Catalog.Living?.CarcassIcon,
                 Weight = (float)Butchery.QuarterWeight(beast.CarcassKilos),
             };
@@ -178,6 +186,15 @@ public partial class WorldController
     {
         StopWalking();
         _heroView.FaceTowards(_carcassViews[carcass].GlobalPosition);
+        if (TooBigFor(carcass.Species))
+        {
+            _choiceMenu.Open(MonsterDisplayName(carcass.Species), "Trop gros pour toi, et pour ton couteau. Le dépeceur de la guilde, lui, a la table qu'il faut.", () => new List<MenuChoice>
+            {
+                new("LA MARQUER POUR LE DÉPECEUR", () => MarkForKnacker(_carcasses.Contains(carcass) ? carcass : carcass with { Quarters = 0 }), _carcasses.Contains(carcass), "La charrette de la guilde l'emporte. Elle t'attendra dans sa salle, au fond du hall."),
+            });
+            return;
+        }
+
         double each = _itemsById[Butchery.QuarterOf(carcass.Species)].Weight;
         Carcass Now() => _carcasses.FirstOrDefault(c => c.Q == carcass.Q && c.R == carcass.R) ?? carcass with { Quarters = 0 };
         _choiceMenu.Open(MonsterDisplayName(carcass.Species), $"{carcass.Quarters} quartier(s) de {each:0.#} kg. {BurdenText}", () =>
@@ -266,37 +283,30 @@ public partial class WorldController
 
     /// <summary>Un quartier dans le sac, démantelé loin de la bête (depuis la fenêtre du sac).</summary>
     string? IBagHost.Dismantle(string itemId)
-        => Butchery.SpeciesOf(itemId) is { } species && Butchery.YieldAlone(_crafts.Level(Profession.Butcher)) is > 0 and var yield && _inventory.TryRemove(itemId, 1)
+        => Butchery.SpeciesOf(itemId) is { } species && ((IBagHost)this).CanDismantle(itemId) && Butchery.YieldAlone(_crafts.Level(Profession.Butcher)) is > 0 and var yield && _inventory.TryRemove(itemId, 1)
             ? Dismantled(species, 1, yield)
             : null;
 
-    bool IBagHost.CanDismantle => Butchery.YieldAlone(_crafts.Level(Profession.Butcher)) > 0;
+    bool IBagHost.CanDismantle(string itemId) => Butchery.SpeciesOf(itemId) is { } species && !TooBigFor(species) && Butchery.YieldAlone(_crafts.Level(Profession.Butcher)) > 0;
 
-    // ───────────────────────────── Au comptoir ─────────────────────────────
+    // ───────────────────────────── Chez le dépeceur ─────────────────────────────
 
     private List<(string Species, int Count)> Quarters()
         => _inventory.Items.Select(i => (Species: Butchery.SpeciesOf(i.Key), i.Value)).Where(q => q.Species is not null).Select(q => (q.Species!, q.Value)).ToList();
 
-    private IEnumerable<MenuChoice> ButcherChoices()
-    {
-        int count = Quarters().Sum(q => q.Count);
-        if (count == 0)
-        {
-            yield break;
-        }
-
-        yield return new MenuChoice($"FAIRE DÉMANTELER {count} QUARTIER(S)", () => GuildDismantles(sell: false), true, "La guilde travaille finement, et garde un morceau sur cinq.");
-        yield return new MenuChoice($"LEUR VENDRE {count} QUARTIER(S)", () => GuildDismantles(sell: true), true, "Payé tout de suite au prix du marché, moins un cinquième. Rien à porter.");
-    }
-
+    /// <summary>Le dépeceur de la guilde débite les bêtes de sa table et les quartiers du sac, pour une part ou en rachetant tout.</summary>
     private string GuildDismantles(bool sell)
     {
         var random = new SeededRandom(_talkRandom.Next(0, int.MaxValue));
         var parts = new SortedDictionary<string, int>(System.StringComparer.Ordinal);
         int quarters = 0;
-        foreach ((string species, int count) in Quarters())
+        List<(string Species, int Count)> table = Quarters();
+        table.ForEach(q => _inventory.TryRemove(Butchery.QuarterOf(q.Species), q.Count));
+        table.AddRange(_hauled.Select(c => (c.Species, c.Quarters)));
+        _hauled.Clear();
+        ClearSlab();
+        foreach ((string species, int count) in table)
         {
-            _inventory.TryRemove(Butchery.QuarterOf(species), count);
             quarters += count;
             foreach ((string id, int n) in Butchery.Dismantle(LootTable(species), count, 1, random))
             {
@@ -343,14 +353,12 @@ public partial class WorldController
 
     // ───────────────────────────── Les noyaux ─────────────────────────────
 
-    private readonly List<CoreShipment> _cores = new();
-
     /// <summary>Une bête de mana, pas un homme.</summary>
     private bool HasCore(MonsterResource data) => !Outlaws.Contains(data);
 
     /// <summary>
-    /// Un chef, un alpha ou une très grande bête laisse un noyau qui vaut le voyage. On emporte le bloc entier : personne
-    /// ici ne saurait l'ouvrir.
+    /// Un chef, un alpha ou une très grande bête laisse un noyau qui vaut le voyage. On emporte le bloc entier : seul le
+    /// maître dépeceur de la capitale saurait l'ouvrir.
     /// </summary>
     private void TakeCores(CombatSession session, Combatant hero, IReadOnlyDictionary<Combatant, WorldMonster> foes)
     {
@@ -390,202 +398,6 @@ public partial class WorldController
 
     private List<(string Species, int Count)> Blocks()
         => _inventory.Items.Select(i => (Species: ManaCores.SpeciesOf(i.Key), i.Value)).Where(b => b.Species is not null).Select(b => (b.Species!, b.Value)).ToList();
-
-    /// <summary>À la capitale, les dépeceurs travaillent derrière le comptoir : rien à envoyer, rien à attendre.</summary>
-    private bool KnackersHere => Village?.HasKnackers == true;
-
-    /// <summary>Date d'envoi d'un noyau confié ici : sur place, le travail est déjà rendu (un rien de marge : un arrondi ferait attendre).</summary>
-    private double CoreSentAt => KnackersHere ? PlaySeconds - ((ManaCores.Days + 0.01) * DayClock.DayLengthSeconds) : PlaySeconds;
-
-    /// <summary>Au comptoir : envoyer les noyaux, et apprendre ce qu'on en a tiré.</summary>
-    private IEnumerable<MenuChoice> CoreChoices()
-    {
-        if (ManaCores.Back(_cores, PlaySeconds, DayClock.DayLengthSeconds).Count > 0)
-        {
-            yield return new MenuChoice(KnackersHere ? "REPRENDRE CE QUI EST PRÊT" : "DES NOUVELLES DE LA CAPITALE ?", ReceiveCores);
-        }
-
-        if (Blocks().Sum(b => b.Count) is > 0 and var count)
-        {
-            yield return new MenuChoice(KnackersHere ? $"CONFIER {count} NOYAU(X) AUX DÉPECEURS" : $"ENVOYER {count} NOYAU(X) À LA CAPITALE", SendCores, true,
-                KnackersHere ? "Ils travaillent juste derrière. Ils gardent un quart du prix, et c'est fait le temps d'un verre." : $"Personne ici ne sait les extraire. Les dépeceurs de la capitale gardent un quart du prix. Compte {ManaCores.Days:0} jours.");
-        }
-
-        if (Blocks().Count > 0 && Engravable().Any())
-        {
-            yield return new MenuChoice("FAIRE GRAVER UNE CARTE", () =>
-            {
-                ChooseCore();
-                return null;
-            }, true, "Le noyau disparaît, la carte garde un trait de la bête. Une seule fois par carte.");
-        }
-
-        if (Blocks().Count == 0 && _cores.Count > 0 && ManaCores.Back(_cores, PlaySeconds, DayClock.DayLengthSeconds).Count == 0)
-        {
-            int days = _cores.Min(c => ManaCores.DaysLeft(c, PlaySeconds, DayClock.DayLengthSeconds));
-            yield return new MenuChoice("OÙ EN SONT MES NOYAUX ?", () => $"« Toujours à la capitale. On n'ouvre pas ces choses-là en vitesse. Revenez dans {(days <= 1 ? "la journée" : $"{days} jours")}. »");
-        }
-    }
-
-    private string SendCores()
-    {
-        int sent = 0;
-        foreach ((string species, int count) in Blocks())
-        {
-            int level = Species.FirstOrDefault(s => s.Id == species)?.Level ?? 1;
-            _inventory.TryRemove(ManaCores.BlockOf(species), count);
-            _cores.AddRange(Enumerable.Repeat(new CoreShipment(species, level, CoreSentAt), count));
-            sent += count;
-        }
-
-        if (sent > 0 && KnackersHere)
-        {
-            return ReceiveCores();
-        }
-
-        AfterCounter();
-        return sent == 0 ? "Tu n'as rien à envoyer."
-            : $"« Emballé, scellé, et surtout pas secoué. Revenez dans {ManaCores.Days:0} jours. »";
-    }
-
-    private string ReceiveCores()
-    {
-        List<CoreShipment> back = ManaCores.Back(_cores, PlaySeconds, DayClock.DayLengthSeconds);
-        int copper = 0;
-        int whole = 0;
-        var news = new List<string>();
-        foreach (CoreShipment core in back)
-        {
-            _cores.Remove(core);
-            if (core.CardId is { } cardId)
-            {
-                news.Add(ReceiveEngraving(core, cardId));
-                continue;
-            }
-
-            if (Species.FirstOrDefault(s => s.Id == core.Species) is { GreatCore: true })
-            {
-                // Un noyau pareil ne se paie pas au comptoir d'un village : la capitale le rend, taillé et entier.
-                _inventory.Add("mana_heart", 1);
-                whole++;
-            }
-            else
-            {
-                copper += ManaCores.Payment(core.Level);
-            }
-        }
-
-        if (copper > 0)
-        {
-            _purse.Earn(copper);
-            Game.Instance.Audio.Play(Sfx.Coins);
-        }
-
-        AfterCounter();
-        if (copper > 0)
-        {
-            news.Add(KnackersHere ? $"Ouverts devant vous, pas une fêlure. Leur part déduite, voilà {Coins.Text(copper)}." : $"Extraits sans une fêlure, et vendus là-bas. Leur part déduite, voilà {Coins.Text(copper)}.");
-        }
-
-        if (whole > 0)
-        {
-            news.Add(KnackersHere ? "Celui-là, ils vous le rendent. Même nous, nous n'avons pas de quoi le payer." : "Celui-là, ils vous le rendent. Aucune guilde de village n'a de quoi le payer.");
-        }
-
-        return $"« {string.Join(" ", news)} »";
-    }
-
-    // ───────────────────────────── Graver une carte ─────────────────────────────
-
-    /// <summary>Le trait gravé dans une carte du héros.</summary>
-    private CardTraitResource? TraitOf(string cardId) => _progress.Card(cardId).Trait is { } id ? Catalog.CardTraits.FirstOrDefault(t => t.Id == id) : null;
-
-    /// <summary>Le trait que porte le noyau d'une espèce.</summary>
-    private CardTraitResource? TraitIn(string species) => Catalog.CardTraits.FirstOrDefault(t => t.Species.Contains(species));
-
-    /// <summary>Les cartes du deck qu'on peut encore graver, et qui ne sont pas déjà parties pour la capitale.</summary>
-    private IEnumerable<CardResource> Engravable()
-        => _progress.Deck.Where(id => _progress.Card(id).Trait is null && _cores.All(c => c.CardId != id))
-            .Select(id => _cardsById.GetValueOrDefault(id)).OfType<CardResource>()
-            .Where(c => Simulation.Cards.CardTrait.CanHold(c.ToDefinition()));
-
-    private int SpeciesLevel(string species) => Species.FirstOrDefault(s => s.Id == species)?.Level ?? 1;
-
-    /// <summary>Au comptoir : quel noyau coucher dans une carte ? On voit le trait et le prix avant de choisir.</summary>
-    private void ChooseCore()
-        => _choiceMenu.Open("Faire graver une carte", "« C'est comme un tatouage : on ne revient pas en arrière, et ce n'est pas moi qui tiens l'aiguille. »", () =>
-        {
-            var choices = new List<MenuChoice>();
-            foreach ((string species, int _) in Blocks())
-            {
-                if (TraitIn(species) is not { } trait)
-                {
-                    continue;
-                }
-
-                int fee = ManaCores.EngravingFee(SpeciesLevel(species));
-                string beast = Species.First(s => s.Id == species).Name;
-                choices.Add(new MenuChoice($"{beast.ToUpperInvariant()}  ·  {trait.Name.ToUpperInvariant()}  ·  {Coins.Text(fee).ToUpperInvariant()}", () =>
-                {
-                    ChooseCard(species, trait, fee);
-                    return null;
-                }, _purse.Copper >= fee, trait.Text));
-            }
-
-            choices.Add(new MenuChoice("PAS AUJOURD'HUI", () =>
-            {
-                _choiceMenu.Close();
-                return null;
-            }));
-            return choices;
-        }, "banner_village", aside: true);
-
-    private void ChooseCard(string species, CardTraitResource trait, int fee)
-        => _choiceMenu.Open(trait.Name, $"{trait.Text}\nDans quelle carte de ton deck ? Elle reste jouable en attendant : {(KnackersHere ? "les graveurs travaillent sur un double, juste derrière" : $"la capitale travaille sur un double. Compte {ManaCores.Days:0} jours")}.", () =>
-        {
-            var choices = Engravable().Select(card => new MenuChoice(card.Name.ToUpperInvariant(), () => Engrave(species, card.Id, fee), true, card.Describe(_progress.Card(card.Id).Level).Replace('\n', ' '))).ToList();
-            choices.Add(new MenuChoice("CHOISIR UN AUTRE NOYAU", () =>
-            {
-                ChooseCore();
-                return null;
-            }));
-            return choices;
-        }, "banner_village", aside: true);
-
-    private string? Engrave(string species, string cardId, int fee)
-    {
-        if (_inventory.Count(ManaCores.BlockOf(species)) == 0 || Engravable().All(c => c.Id != cardId) || !_purse.TrySpend(fee))
-        {
-            return null;
-        }
-
-        _inventory.TryRemove(ManaCores.BlockOf(species), 1);
-        _cores.Add(new CoreShipment(species, SpeciesLevel(species), CoreSentAt, cardId));
-        Game.Instance.Audio.Play(Sfx.PaperTouch, 4f);
-        if (KnackersHere)
-        {
-            return ReceiveCores();
-        }
-
-        AfterCounter();
-        return $"« {CardName(cardId)}. C'est noté. J'écris bien lisiblement, une fois ils ont gravé la mauvaise. Revenez dans {ManaCores.Days:0} jours. »";
-    }
-
-    /// <summary>La carte revient gravée. Si elle a évolué entre-temps, c'est sa nouvelle forme qui reçoit le trait.</summary>
-    private string ReceiveEngraving(CoreShipment core, string cardId)
-    {
-        string? target = _cardsById.GetValueOrDefault(cardId)?.WithEvolutions().Select(c => c.Id).FirstOrDefault(_progress.Collection.Contains);
-        if (target is null || TraitIn(core.Species) is not { } trait || !_progress.TryEngrave(target, trait.Id))
-        {
-            // Rien à graver : le noyau et l'argent reviennent.
-            _inventory.Add(ManaCores.BlockOf(core.Species), 1);
-            _purse.Earn(ManaCores.EngravingFee(core.Level));
-            return "Ils vous rendent un noyau : ils n'ont pas trouvé la carte. L'argent est avec.";
-        }
-
-        Game.Instance.Audio.PlayUi(UiSound.Victory);
-        return $"Votre carte est revenue. {CardName(target)} : {trait.Name.ToLowerInvariant()}. Posez la main dessus. C'est tiède, n'est-ce pas ?";
-    }
 
     // ───────────────────────────── Le cheval ─────────────────────────────
 

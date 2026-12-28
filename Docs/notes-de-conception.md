@@ -587,6 +587,22 @@ Huit pièces de tenue qui changent la façon de jouer plutôt que d'ajouter des 
 - Quatre attendent chacune au fond d'un donjon, la première fois. Les autres se trouvent dans les coffres à l'écart ; jamais en double.
 - Effets dans `Perks`, nature de la pièce dans `GearKnack`. Mesure : `--balance=rare`.
 
+### 7.19 bis Ensembles et équipement par niveau (28/12/2026, demandé par l'auteur, réalisé)
+
+| Ensemble | Niveau | 3 pièces | 5 pièces |
+|---|---|---|---|
+| Cuir | 1 | 4 PV | Abattre un ennemi offre 1 pas de plus |
+| Fer | 7 | 1 d'armure | Qui frappe au contact perd 3 PV |
+| Ombre | 10 | 8 % de vitesse | Après une course dans le tour, les attaques font 3 dégâts de plus |
+| Chitine | 14 | 10 PV | On n'est plus repoussé ; finir un tour sans bouger rend 4 PV |
+| Givre | 18 | 12 PV, 1 d'armure | Après un tour sans attaquer, la première attaque fait 7 dégâts de plus |
+| Maudit | 24 | 10 PV, 1 dégât | Chaque carte de statut en main ajoute 3 dégâts |
+| Dragon | 32 | 20 PV, 1 dégât | La première attaque du tour envoie 8 dégâts de foudre aux voisins de la cible |
+
+- Chaque ensemble : cinq pièces, chacune avec son modèle sur le héros. On les fabrique ou on les trouve ; il faut le niveau pour les porter. Données dans `Data/Sets/`.
+- **Armes** : chaque famille a ses versions aux mêmes paliers.
+- **Miniatures** : l'objet 3D du jeu, photographié en studio (`Tools/blender/studio_miniatures.py`), jamais une image générée.
+
 ### 7.20 Journal de partie (26/12/2026, validé par l'auteur, réalisé)
 
 Pour régler le rythme sur une vraie partie plutôt que sur des combats joués par l'ordinateur.
@@ -731,8 +747,8 @@ pouvoir se vendre, on ne reprend donc aucun nom propre ni aucun personnage du ma
 
 - Le rang se déduit du niveau (`MonsterRanks.OfLevel`) : E ≤ 3, D ≤ 7, C ≤ 12, B ≤ 18, A ≤ 28, S au-delà.
 - **Aucun équipement ni argent sur les monstres** : seulement des ressources à transformer ou à vendre. Éclats et cristaux de mana servent d'étalon entre les rangs.
-- **Noyaux de monstres (25/12/2026, décision de l'auteur)** (à ne pas confondre avec le noyau de mana du héros) : les alphas, les chefs et les très grandes bêtes en portent un, pris dans la carcasse. Le héros ne sait pas l'extraire : seuls les dépeceurs de la guilde de la capitale le peuvent. Depuis n'importe quel comptoir, on l'expédie ; trois jours plus tard, la guilde verse sa valeur moins un quart pour le travail, ou rend le noyau intact des sept plus grandes espèces. Règles dans `ManaCores`.
-- **Graver une carte (25/12/2026, validé par l'auteur, réalisé)** : au comptoir, au lieu de vendre un noyau, on l'envoie avec une carte d'attaque du deck. Trois jours plus tard, elle garde un trait de la bête : second coup, critique, toile, venin, froid, braise, effroi, blocage ou soin. Le noyau disparaît, on paie le quart que la capitale aurait gardé. Un seul trait par carte, définitif ; il la suit quand elle évolue. Traits dans `Data/CardTraits/`, règles dans `CardTrait`.
+- **Noyaux de monstres (décision de l'auteur, revue le 28/12/2026)** (à ne pas confondre avec le noyau de mana du héros) : les alphas, les chefs et les très grandes bêtes en portent un, pris dans la carcasse. Seul le **maître dépeceur, à la capitale**, sait l'extraire sans le briser : on le lui porte, rien ne s'envoie. Il prend un quart de la valeur, qu'on extraie ou qu'on vende. Le noyau pur est la matière des gravures ; ceux des plus grandes espèces ne se vendent pas. Règles dans `ManaCores`.
+- **Graver une carte (25/12/2026, revu le 28/12/2026, réalisé)** : chez le maître dépeceur, sur-le-champ, contre un noyau pur. La carte garde un trait de la bête : second coup, critique, toile, venin, froid, braise, effroi, blocage ou soin. Un seul trait par carte, définitif ; il la suit quand elle évolue. Traits dans `Data/CardTraits/`, règles dans `CardTrait`.
 - Escorte de la même espèce : `CompanionCount` sans `Companion`.
 - L'expérience du héros va maintenant jusqu'au niveau 40, avec des PD en plus aux niveaux 14, 20, 26 et 32.
 - **Anciennes espèces mises de côté**, prêtes à revenir : `Data/Monsters/Anciens/`, leurs modèles et leurs portraits. Leurs noms restent dans certains exemples plus anciens de ce document.
@@ -858,7 +874,8 @@ Grandes lignes posées, détails à venir.
 - **Le sac se range** : R par type (tenue, consommables, matériaux), T réunit les piles, X (ou Maj + clic) en sépare une ; on les déplace aussi à la souris. L'ordre voulu est sauvegardé (`BagLayout`). Une pile séparée n'est qu'un rangement : quêtes et recettes comptent toujours le total.
 - **Coffre à la maison familiale** : on y dépose objets et armes, sans limite et sans poids. En échange, ce qui y dort ne sert ni aux recettes ni aux quêtes : il faut repasser le prendre. Il suit le personnage, pas le monde (`Stash`, `HeroSave.Chest`).
 - **Règles et données** : `Trader`, `MerchantStore`, `Market` ; `Wares`, `SellsEverythingElse`, `WorkingPlaces` et `Teaches` dans `Data/Villagers/*.tres`.
-- **Idées pour la suite** : chasseur (pièges), enchanteur (gravure de runes sur les cartes), cartographe, éleveur.
+- **Idées pour la suite** : chasseur (pièges), cartographe, éleveur.
+- **Graveur de runes (idée de l'auteur, 28/12/2026, pour plus tard)** : on grave une rune sur une arme ou une pièce d'armure avec un noyau pur ; l'aura est ce que la rune dégage, plus vive selon la bête. La rune se voit sur le modèle (les pièces et les lames ont gardé des surfaces planes pour elle). Un métier et un geste, pas un pouvoir gratuit.
 
 ### 10.2 Centre de formation (23/12/2026, demandé par l'auteur)
 
@@ -1110,7 +1127,8 @@ Le monde avance par quarts de journée, que le héros regarde ou non. Tout est d
 ### 11.6 Poids, dépeçage et montures (24/12/2026, demandé par l'auteur, réalisé)
 
 - **Poids** : 30 kg, plus 1,5 kg par niveau. Au-delà de 70 % on ralentit, au-delà de 120 % on ne sprinte plus, au double on ne bouge plus. On peut toujours poser des choses.
-- **Dépeçage** : une grosse bête laisse une carcasse. On la débite sur place en quartiers de 15 kg, puis la guilde les démantèle finement, au choix pour garder ou vendre, contre 20 %. Au niveau 3 du métier, on le fait seul.
+- **Dépeçage** : une grosse bête laisse une carcasse. On la débite sur place en quartiers de 15 kg, à démonter soi-même au niveau 3 du métier, ou à confier au dépeceur de la guilde.
+- **Le dépeceur de la guilde (28/12/2026, demandé par l'auteur, réalisé)** : chaque hall a sa salle de dépeçage, derrière une porte à côté de la cheminée. Les bêtes de plus de 100 kg ne se débitent que là : on les marque, la charrette de la guilde les emporte, et la première attend sur la table. Deux choix : garder les parties de valeur (la guilde en prend une sur cinq) ou tout lui vendre (moins un cinquième). Ursule à La Croisée, Tancrède à Combegrise, maître Ansgar à Hautegarde, seul à ouvrir les noyaux.
 - **Cheval** : il s'achète à l'écurie, porte 60 kg dans ses sacoches, marche plus vite et sprinte plus longtemps. Touche H pour monter ou descendre.
 
 ### 11.7 Le temps passe quand on n'est pas là (24/12/2026, validé par l'auteur, réalisé)
@@ -1133,7 +1151,7 @@ Fiches dans `Data/Encounters/` (l'auteur peut en ajouter sans code), règles dan
 - **La ville** : ronde, murée, 180 m de large (un hameau en fait 48 : quatorze fois sa surface). La grand-place et sa fontaine au centre, le marché et l'auberge des Trois Lanternes autour, le grand hall de la guilde, le quartier haut et la tour des arcanes au nord, les métiers à l'est (grande forge, fonderie, entrepôts, scierie), les habitations à l'ouest et au sud, la caserne et l'écurie près de la porte.
 - **Le château** se voit de partout et reste fermé : deux gardes royaux le disent, chacun à sa façon.
 - **Une seule porte**, tenue jour et nuit. Vingt-sept habitants ont leurs horaires, dix annonces sont propres à la ville (rangs 1 à 5).
-- **Les noyaux s'y ouvrent sur place** : les dépeceurs travaillent derrière le comptoir, donc ni convoi ni trois jours d'attente, pour vendre comme pour graver. C'est la raison de faire le voyage.
+- **Les noyaux ne s'ouvrent que là** : le maître dépeceur y a sa salle, pour extraire, vendre et graver. C'est la raison de faire le voyage.
 - **La route** part de Combegrise : environ 570 m de plus, toujours praticable, à travers trois mauvais coins, « Le Bois qui Grince », « Les Dents Cassées » et « Les Landes Creuses ». Leurs bêtes ont un ou deux niveaux de plus et leurs repaires sont plus nombreux. Un écriteau à chaque bout prévient ; rien ne surgit à l'écran.
 - La ville s'aperçoit au-dessus de la brume avant ses portes, et ses abords sont déboisés pour qu'on voie la muraille. Les colporteurs n'y vont pas.
 - Données : `Data/Villages/capital.tres`, `Data/Villagers/Capital/`, `Data/Perils/` ; tracé des rues dans `VillagePlan`, modèles et scène par `Tools/blender/generer_capitale.py` et `batir_capitale.py`.

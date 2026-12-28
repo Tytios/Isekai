@@ -22348,3 +22348,231 @@ msgstr "Dragon Scale"
 #: Tools/generer_equipement.py
 msgid "Une seule écaille. Imagine l’animal."
 msgstr "A single scale. Picture the animal."
+
+#: ajout
+msgid "·  NIVEAU {0}"
+msgstr "·  LEVEL {0}"
+
+#: ajout
+msgid "·  Parade {0}"
+msgstr "·  Block {0}"
+
+#: ajout
+msgid "ET"
+msgstr "AND"
+
+#: ajout
+msgid "Il faut être au niveau {0}."
+msgstr "You need to be level {0}."
+
+#: ajout
+msgid "{0} pièces : {1}"
+msgstr "{0} pieces: {1}"
+
+#: ajout
+msgid "{0}{1}  ·  {2} cartes{3}{4}{5}{6}"
+msgstr "{0}{1}  ·  {2} cards{3}{4}{5}{6}"
+
+#: ajout
+msgid "Avant, je coupais du bois. Ça bougeait moins."
+msgstr "I used to cut wood. It moved less."
+
+#: ajout
+msgid "La guilde prend un morceau sur cinq. Moi, je garde les bottes, quand il y en a."
+msgstr "The guild takes one piece in five. I keep the boots, when there are any."
+
+#: ajout
+msgid "Un noyau ? Pas touche. Le dernier qui a essayé s’appelait Tancrède aussi. Mon oncle."
+msgstr "A core? Hands off. The last one who tried was called Tancrède too. My uncle."
+
+#: ajout
+msgid "Tout se garde. L’os, la peau, les dents. Le cri, non. J’ai essayé."
+msgstr "You keep everything. Bone, hide, teeth. Not the scream. I tried."
+
+#: ajout
+msgid "Plus gros qu’un sanglier, tu le marques et tu le laisses. La charrette connaît le chemin."
+msgstr "Anything bigger than a boar, you tag it and leave it. The cart knows the way."
+
+#: ajout
+msgid "On me demande si ça me rend triste. Seulement quand c’est mal découpé."
+msgstr "People ask if it makes me sad. Only when it’s badly cut."
+
+#: ajout
+msgid "Un noyau pur, ça se grave. Un noyau fêlé, ça se ramasse. Je n’ai jamais eu à ramasser."
+msgstr "A pure core gets engraved. A cracked core gets swept up. I’ve never had to sweep."
+
+#: ajout
+msgid "Tancrède"
+msgstr "Tancrède"
+
+#: ajout
+msgid "Ursule"
+msgstr "Ursule"
+
+#: ajout
+msgid "Dépeceur"
+msgstr "Skinner"
+
+#: ajout
+msgid "Dépeceuse"
+msgstr "Skinner"
+
+#: ajout
+msgid "affûte la grande lame"
+msgstr "sharpening the big blade"
+
+#: ajout
+msgid "compte les côtes"
+msgstr "counting ribs"
+
+#: ajout
+msgid "Débité à la hâte. Le dépeceur de la guilde en tire tout et garde un cinquième ; un bon boucher s'en passe."
+msgstr "Hastily cut up. The guild’s skinner gets everything out of it and keeps a fifth; a good butcher can do without."
+
+#: ajout
+msgid "DÉBITER {0}"
+msgstr "CARVE UP {0}"
+
+#: ajout
+msgid "ET CE NOYAU ?"
+msgstr "WHAT ABOUT THIS CORE?"
+
+#: ajout
+msgid "EXTRAIRE {0} NOYAU(X)  ·  {1}"
+msgstr "EXTRACT {0} CORE(S)  ·  {1}"
+
+#: ajout
+msgid "Entier, sans une fêlure. C'est ce qu'il faut pour graver."
+msgstr "Whole, not a crack. That’s what engraving takes."
+
+#: ajout
+msgid "Extrait sans une fêlure. Gravé dans une carte : {0}"
+msgstr "Extracted without a crack. Engraved in a card: {0}"
+
+#: ajout
+msgid "Extrait sans une fêlure. Il est tiède."
+msgstr "Extracted without a crack. It’s lukewarm."
+
+#: ajout
+msgid "GRAVER UNE CARTE"
+msgstr "ENGRAVE A CARD"
+
+#: ajout
+msgid "Graver une carte"
+msgstr "Engrave a card"
+
+#: ajout
+msgid "LA MARQUER POUR LE DÉPECEUR"
+msgstr "TAG IT FOR THE SKINNER"
+
+#: ajout
+msgid "La charrette de la guilde l'emporte. Elle t'attendra dans sa salle, au fond du hall."
+msgstr "The guild’s cart takes it. It’ll be waiting in the skinner’s room, at the back of the hall."
+
+#: ajout
+msgid "Le maître se paie dessus. Les plus grands ne se vendent pas : personne n'a de quoi."
+msgstr "The master takes his cut. The greatest ones can’t be sold: nobody could afford them."
+
+#: ajout
+msgid "Noyau pur : {0}"
+msgstr "Pure core: {0}"
+
+#: ajout
+msgid "Payé tout de suite, moins un cinquième. Rien à porter."
+msgstr "Paid on the spot, minus a fifth. Nothing to carry."
+
+#: ajout
+msgid "TOUT VENDRE À LA GUILDE"
+msgstr "SELL IT ALL TO THE GUILD"
+
+#: ajout
+msgid "Trop gros pour toi, et pour ton couteau. Le dépeceur de la guilde, lui, a la table qu'il faut."
+msgstr "Too big for you, and for your knife. The guild’s skinner has the right table for it."
+
+#: ajout
+msgid "Tu gardes les parties de valeur. La guilde en prend une sur cinq."
+msgstr "You keep the valuable parts. The guild takes one in five."
+
+#: ajout
+msgid "Un noyau de monstre, pris dans l'os. Seul le maître dépeceur de la capitale sait le sortir sans le briser."
+msgstr "A monster’s core, stuck in the bone. Only the master skinner in the capital can get it out unbroken."
+
+#: ajout
+msgid "Un ruban de la guilde à la patte. Leur charrette passera avant toi."
+msgstr "A guild ribbon on its leg. Their cart will get there before you."
+
+#: ajout
+msgid "VENDRE MES NOYAUX  ·  {0}"
+msgstr "SELL MY CORES  ·  {0}"
+
+#: ajout
+msgid "{0}\nDans quelle carte de ton deck ?"
+msgstr "{0}\nIn which card of your deck?"
+
+#: ajout
+msgid "{0} BÊTE(S)"
+msgstr "{0} BEAST(S)"
+
+#: ajout
+msgid "{0} QUARTIER(S)"
+msgstr "{0} QUARTER(S)"
+
+#: ajout
+msgid "« C'est comme un tatouage : on ne revient pas en arrière. Et je tiens l'aiguille à neuf doigts. »"
+msgstr "“It’s like a tattoo: there’s no going back. And I hold the needle with nine fingers.”"
+
+#: ajout
+msgid "« Pas une fêlure. Tenez-le à deux mains, il cherche encore son propriétaire. » ({0})"
+msgstr "“Not a crack. Hold it with both hands, it’s still looking for its owner.” ({0})"
+
+#: ajout
+msgid "« Si je l'ouvre, je le casse. Il n'y a qu'un maître pour ça, à la capitale. Et il s'en vante. »"
+msgstr "“If I open it, I break it. There’s only one master for that, in the capital. And he brags about it.”"
+
+#: ajout
+msgid "« Voilà {0}. Quelqu'un, quelque part, va avoir une très belle lampe. »"
+msgstr "“Here’s {0}. Someone, somewhere, is about to own a very fine lamp.”"
+
+#: ajout
+msgid "« {0} : {1}. Posez la main dessus. C'est tiède, n'est-ce pas ? »"
+msgstr "“{0}: {1}. Put your hand on it. Lukewarm, isn’t it?”"
+
+#: ajout
+msgid "entrer chez le dépeceur"
+msgstr "enter the skinner’s"
+
+#: ajout
+msgid "retourner au hall"
+msgstr "go back to the hall"
+
+#: ajout
+msgid "regarder la peau"
+msgstr "look at the hide"
+
+#: ajout
+msgid "regarder les lames"
+msgstr "look at the blades"
+
+#: ajout
+msgid "regarder le noyau"
+msgstr "look at the core"
+
+#: ajout
+msgid "LA SALLE DU DÉPECEUR"
+msgstr "THE SKINNER’S ROOM"
+
+#: ajout
+msgid "CHEZ LE MAÎTRE DÉPECEUR"
+msgstr "THE MASTER SKINNER’S"
+
+#: ajout
+msgid "Tendue, grattée, presque belle. Elle a trois trous de flèche. Une étiquette : « bien visé, mal payé »."
+msgstr "Stretched, scraped, almost pretty. It has three arrow holes. A label reads: “good aim, bad pay”."
+
+#: ajout
+msgid "Cinq lames, six crochets. Sous le vide, une ardoise : « Qui l’a prise sait où il dort. »"
+msgstr "Five blades, six hooks. Under the gap, a slate: “Whoever took it knows where he sleeps.”"
+
+#: ajout
+msgid "Il bat. Lentement, mais il bat. Mieux vaut ne pas compter en même temps que lui."
+msgstr "It’s beating. Slowly, but beating. Better not to count along with it."
