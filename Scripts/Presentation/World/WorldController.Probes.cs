@@ -455,6 +455,7 @@ public partial class WorldController
         await Frames(3);
         Probe(MenuOpen && Hall.Board.Papers.Count == ranks.Count, "le tableau ne montre pas ses papiers");
         QuestBoardView view = Hall.Board;
+        Probe(view.GetNodeOrNull<Control>("Words/Rank") is { Visible: true }, "le tableau ne rappelle pas le rang du héros");
         int far = view.Papers.First(p => !p.Value.Text.Doable).Key;
         view.TakePaper(far);
         Probe(view.Papers.ContainsKey(far) && !_guild.ActiveQuests.Any(), "une quête hors de portée a été prise");

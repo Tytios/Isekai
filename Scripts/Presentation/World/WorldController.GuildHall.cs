@@ -98,6 +98,7 @@ public partial class WorldController
         hall.Board.Read = ReadPaper;
         hall.Board.Take = TakeQuest;
         hall.Board.Wear = () => HeroHands;
+        hall.Board.Membership = () => _guild;
         hall.Board.Closed += () =>
         {
             _heroView.Visible = true;

@@ -54,6 +54,10 @@ public partial class QuestBoardView : Node3D
     private CanvasLayer _layer = null!;
     private Label _caption = null!;
     private Label _hint = null!;
+    private PanelContainer _rank = null!;
+    private Label _seal = null!;
+    private Label _rankLine = null!;
+    private ProgressBar _rankBar = null!;
     private Vector3 _aim;
     private Vector2 _look;
     private Vector3 _tip;
@@ -85,6 +89,9 @@ public partial class QuestBoardView : Node3D
 
     /// <summary>Traces sur les mains du héros.</summary>
     public Func<HandWear> Wear { get; set; } = () => default;
+
+    /// <summary>La guilde du héros, pour rappeler son rang dans un coin.</summary>
+    public Func<Guild?> Membership { get; set; } = () => null;
 
     /// <summary>Le héros s'éloigne du tableau.</summary>
     public event Action? Closed;
@@ -253,6 +260,7 @@ public partial class QuestBoardView : Node3D
         _arm.Visible = true;
         _layer.Visible = true;
         Say(string.Empty, false);
+        ShowRank();
         _hint.Visible = true;
         _hint.Text = $"{InputActions.KeyOf(InputActions.Interact)} ou clic : arracher   ·   flèches ou souris : choisir   ·   {InputActions.KeyOf(InputActions.Cancel)} : s'éloigner";
         Game.Instance.Audio.Play(Sfx.PaperTouch);
@@ -768,7 +776,65 @@ public partial class QuestBoardView : Node3D
         AddChild(_layer);
         _caption = Line(26, -112f, -72f, new Color(1f, 0.86f, 0.5f));
         _hint = Line(18, -52f, -22f, new Color(0.80f, 0.78f, 0.74f));
+        BuildRank();
     }
+
+    /// <summary>Le rappel du rang, en haut à gauche : la même cire que sur les papiers, pour comparer d'un coup d'œil.</summary>
+    private void BuildRank()
+    {
+        _rank = new PanelContainer { Name = "Rank", Position = new Vector2(24f, 22f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _rank.AddThemeStyleboxOverride("panel", Rounded(new Color(0.03f, 0.03f, 0.05f, 0.78f), 6, 14, 10));
+        _layer.AddChild(_rank);
+        var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        row.AddThemeConstantOverride("separation", 14);
+        _rank.AddChild(row);
+
+        _seal = new Label { CustomMinimumSize = new Vector2(54f, 54f), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, AutoTranslateMode = AutoTranslateModeEnum.Disabled };
+        _seal.AddThemeFontSizeOverride("font_size", 32);
+        _seal.AddThemeColorOverride("font_color", new Color(1f, 0.95f, 0.86f));
+        row.AddChild(_seal);
+
+        var words = new VBoxContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, MouseFilter = Control.MouseFilterEnum.Ignore };
+        words.AddThemeConstantOverride("separation", 6);
+        row.AddChild(words);
+        _rankLine = new Label { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _rankLine.AddThemeFontSizeOverride("font_size", 20);
+        words.AddChild(_rankLine);
+        _rankBar = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(130f, 8f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        words.AddChild(_rankBar);
+    }
+
+    /// <summary>Rang du moment, et le chemin fait vers le suivant (sans chiffres : la carte de guilde les donne).</summary>
+    private void ShowRank()
+    {
+        Guild? guild = Membership();
+        _rank.Visible = guild is not null;
+        if (guild is null)
+        {
+            return;
+        }
+
+        Color wax = BoardPaper.RankColor(guild.Rank);
+        _seal.Text = guild.Rank.ToString();
+        _seal.AddThemeStyleboxOverride("normal", Rounded(wax, 27, 0, 0));
+        _rankLine.Text = guild.OpenExam is null ? "TON RANG" : "ÉPREUVE OUVERTE AU COMPTOIR";
+        _rankLine.AddThemeColorOverride("font_color", guild.OpenExam is null ? new Color(0.92f, 0.89f, 0.82f) : new Color(1f, 0.86f, 0.5f));
+        _rankBar.Visible = guild.OpenExam is null && guild.NextRankPoints is not null;
+        // La barre part du seuil déjà franchi : elle est vide au début de chaque rang.
+        _rankBar.MinValue = (int)guild.Rank == 0 ? 0 : guild.RankThresholds[(int)guild.Rank - 1];
+        _rankBar.MaxValue = guild.NextRankPoints ?? 1;
+        _rankBar.Value = guild.RankPoints;
+        _rankBar.AddThemeStyleboxOverride("background", Rounded(new Color(1f, 1f, 1f, 0.14f), 4, 0, 0));
+        _rankBar.AddThemeStyleboxOverride("fill", Rounded(wax.Lightened(0.3f), 4, 0, 0));
+        _rank.ResetSize();
+    }
+
+    private static StyleBoxFlat Rounded(Color color, int radius, int side, int height) => new()
+    {
+        BgColor = color,
+        CornerRadiusTopLeft = radius, CornerRadiusTopRight = radius, CornerRadiusBottomLeft = radius, CornerRadiusBottomRight = radius,
+        ContentMarginLeft = side, ContentMarginRight = side, ContentMarginTop = height, ContentMarginBottom = height,
+    };
 
     private Label Line(int size, float top, float bottom, Color color)
     {

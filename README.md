@@ -120,6 +120,7 @@ Ou à la main :
 | `--tutorial` | Développement : commence par la formation (automatique pour une nouvelle partie lancée depuis le menu) |
 | `--hall[=x,z,lacet]` | Développement : démarre dans le hall de la guilde (`--rush` : les groupes vont et viennent plus vite) |
 | `--board[=read/take/other]` | Développement : démarre devant le tableau de quêtes ; lire un papier, l'arracher, ou voir quelqu'un se servir (au ralenti) |
+| `--rank-points=12` | Développement (avec `--board`) : ajoute des points de guilde, pour voir l'encart du rang se remplir |
 | `--tavern[=x,z,lacet[,distance]]` | Développement : démarre dans la taverne du village ; avec une distance (aussi pour `--hall`), la caméra regarde la salle de près, sans le héros |
 | `--house=lieu[=x,z,lacet[,distance]]` | Développement : démarre dans cette maison (`home_1` à `home_4`, `family`) ; avec `--hour=22`, on voit qui y est à cette heure |
 | `--brawl[=s]` | Développement (avec `--hall` ou `--tavern`) : une bagarre éclate, suivie par la caméra, figée au bout de `s` secondes |

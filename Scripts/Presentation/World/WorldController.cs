@@ -1212,6 +1212,12 @@ public partial class WorldController : Node3D
                 ArriveInHall();
                 if (hallArg.StartsWith("--board", System.StringComparison.Ordinal))
                 {
+                    // « --rank-points=12 » : l'encart du rang, à moitié rempli (20 : l'épreuve est ouverte).
+                    if (args.FirstOrDefault(a => a.StartsWith("--rank-points=", System.StringComparison.Ordinal)) is { } points)
+                    {
+                        _guild.AddRankPoints(int.Parse(points.Split('=')[1], System.Globalization.CultureInfo.InvariantCulture));
+                    }
+
                     OpenBoard();
                     ShowBoardGesture(hallArg.Split('=').ElementAtOrDefault(1));
                 }

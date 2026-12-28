@@ -21648,3 +21648,11 @@ msgstr "{0}: TRADES   ·   {1}: COLLECTION   ·   {2}: RANK   ·   {3}: MEDITATE
 #: ajout
 msgid "[ SYSTÈME ]  UN FRAGMENT DE SORT SE CONSUME DANS TA MAIN.\nIls disaient tous que c'était impossible.\nNOYAU DE MANA ÉVEILLÉ. Carte acquise : {0}.\n{1} : méditer."
 msgstr "[ SYSTEM ]  A SPELL FRAGMENT BURNS AWAY IN YOUR HAND.\nThey all said it was impossible.\nMANA CORE AWAKENED. Card acquired: {0}.\n{1}: meditate."
+
+#: ajout
+msgid "TON RANG"
+msgstr "YOUR RANK"
+
+#: ajout
+msgid "ÉPREUVE OUVERTE AU COMPTOIR"
+msgstr "TRIAL OPEN AT THE COUNTER"
