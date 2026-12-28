@@ -420,7 +420,7 @@ public partial class WorldController
         member.View.QueueFree();
         member.View = UnitView.Create(member.Data.Visual!, GuestId);
         AddChild(member.View);
-        member.View.SetLabel(guest.Data.Name, PartyLabelColor);
+        member.View.SetLabel(guest.Data.Name, PartyLabelColor, throughWalls: true);
     }
 
     // ───────────────────────────── Invité ─────────────────────────────

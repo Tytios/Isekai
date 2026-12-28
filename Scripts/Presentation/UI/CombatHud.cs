@@ -172,7 +172,7 @@ public partial class CombatHud : CanvasLayer
         _combatActions.Visible = true;
         SetControls(() => InputActions.OnPad
             ? $"{Pad(PadContext.Fight, PadOrder.PagePrevious)} ET {Pad(PadContext.Fight, PadOrder.PageNext)} : CARTES   ·   {Pad(PadContext.Fight, PadOrder.Aim)} : JOUER   ·   {Pad(PadContext.Fight, PadOrder.Undo)} : ANNULER   ·   {Pad(PadContext.Fight, PadOrder.EndTurn)} : VALIDER"
-            : $"CLIC DROIT : ANNULER   ·   GARDER {K(InputActions.CombatSpeed)} : ACCÉLÉRER   ·   {K(InputActions.EndTurn)} : VALIDER");
+            : $"CLIC DROIT : ANNULER   ·   GARDER {K(InputActions.CombatSpeed)} : ACCÉLÉRER");
         _heroFighting = true;
         RefreshHeroLines();
     }

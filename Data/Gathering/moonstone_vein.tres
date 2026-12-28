@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="GatherNodeResource" format=3]
 
 [ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/ore_vein.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/moon_vein.glb" id="model"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/pioche.glb" id="tool"]
 
 [resource]

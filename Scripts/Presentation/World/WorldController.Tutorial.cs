@@ -110,6 +110,7 @@ public partial class WorldController
             view.RotationDegrees = new Vector3(0f, yaw, 0f);
             Vector3 at = start + offset;
             _obstacles.Add((new Vector2(at.X, at.Z), radius));
+            Grid.LetSnowOn(view);
             return view;
         }
 

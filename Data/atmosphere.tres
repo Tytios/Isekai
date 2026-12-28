@@ -57,15 +57,15 @@ HighlightTint = Color(0.58, 0.52, 0.43, 1)
 
 [sub_resource type="Resource" id="m3"]
 script = ExtResource("2_mood")
-Hour = 8.5
+Hour = 7.8
 LightColor = Color(1.0, 0.86, 0.68, 1)
 LightEnergy = 2.7
 AmbientColor = Color(0.46, 0.52, 0.6, 1)
 AmbientEnergy = 1.0
 SkyTop = Color(0.16, 0.34, 0.62, 1)
-SkyHorizon = Color(0.66, 0.70, 0.72, 1)
-MistColor = Color(0.31, 0.37, 0.45, 1)
-MistDensity = 0.006
+SkyHorizon = Color(0.62, 0.71, 0.80, 1)
+MistColor = Color(0.31, 0.39, 0.49, 1)
+MistDensity = 0.005
 Exposure = 1.2
 Lamps = 0.0
 Fireflies = 0.0

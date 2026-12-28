@@ -101,7 +101,7 @@ public partial class WorldController
         _shownPieces[(town.Data.Id, key)] = scene;
         if (town.Data.IsFallen && key == $"{town.Data.Id}_entry" && scene == WorkIn(town, key).DoneScene && hamlet.PieceAt(key)?.GetNodeOrNull<Node3D>("M0") is { } gate)
         {
-            PaintName(gate, town.Data.Name);
+            PaintName(gate, town.Data.Name, new Vector3(0f, 2.69f, 0f), 0.08f, 2.2f, 0.0062f);
         }
 
         return true;

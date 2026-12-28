@@ -1487,7 +1487,7 @@ public partial class CombatController : Node
 
             string outcome = after.IsAlive ? $"{after.Hp}/{combatant.MaxHp}" : "VAINCU";
             string block = after.Block > 0 ? $"   ◆{after.Block}" : string.Empty;
-            _views[combatant].SetLabel($"{combatant.Name}   {combatant.Hp} → {outcome}{block}", GoldColor);
+            _views[combatant].SetLabel($"{combatant.Name}   {combatant.Hp} → {outcome}{block}", GoldColor, throughWalls: true);
         }
     }
 
@@ -1674,7 +1674,7 @@ public partial class CombatController : Node
     {
         string block = combatant.Block > 0 ? $"   ◆{combatant.Block}" : string.Empty;
         Color color = _session.Goal?.Who == combatant.Id && _session.GoalState == FightGoalState.Open ? GoldColor : combatant.Team == Team.Players ? new Color(0.812f, 0.937f, 1f) : new Color(1f, 0.75f, 0.75f);
-        _views[combatant].SetLabel($"{combatant.Name}   {hp}/{combatant.MaxHp}{block}", color);
+        _views[combatant].SetLabel($"{combatant.Name}   {hp}/{combatant.MaxHp}{block}", color, throughWalls: true);
     }
 
     /// <summary>Assombrit l'extérieur de la zone de combat et marque les cases de fuite.</summary>

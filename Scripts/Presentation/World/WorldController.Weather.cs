@@ -50,6 +50,7 @@ public partial class WorldController
         snow = FeastToday is { Season: Season.Winter } ? Mathf.Max(snow, 0.8f) : snow;
         float wet = sky.Kind is WeatherKind.Rain or WeatherKind.Storm ? sky.Strength : 0f;
         Grid.SetSeason(sky.Season, snow, wet);
+        _settlements.ForEach(s => s.Hamlet?.ShowSnow(Grid.SnowCap));
         _arenaGrid?.SetSeason(InDen ? Season.Spring : sky.Season, InDen ? 0f : snow, InDen ? 0f : wet);
         if (sky.IsFelt != _weatherFelt)
         {

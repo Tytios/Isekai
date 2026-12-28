@@ -129,7 +129,8 @@ def quiver():
     m.loft([(1.20, .066, .052, .058, .245, {}), (1.26, .068, .054, .036, .246, {})], "cuir_sombre", sides=8)
     for i, (x, y) in enumerate(((-.05, .02), (.0, -.03), (.045, .02), (-.02, .035), (.02, .0))):
         foot, top = (-.170 + x, .264 + y, 1.78), (-.262 + x * 1.3, .272 + y * 1.3, 2.06 + .03 * (i % 3))
-        m.spike(foot, top, .010, "bois_clair")
+        # La pointe est au fond du carquois : la hampe reste visible jusqu'aux plumes.
+        m.spike(top, tuple(f - (t - f) * .8 for f, t in zip(foot, top)), .013, "bois_clair")
         for k in range(2):
             a = k * math.pi / 2 + i
             dx, dy = math.cos(a) * .026, math.sin(a) * .026

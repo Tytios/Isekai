@@ -53,6 +53,11 @@ public partial class WorldController
         hamlet.Rotation = new Vector3(0f, YawOf(here), 0f);
         Grid.AddChild(hamlet);
         here.Hamlet = hamlet;
+        if (hamlet.GetNodeOrNull<Node3D>("Buildings/Gate") is { } gate)
+        {
+            PaintName(gate, Village.Name, new Vector3(0f, 0.81f, 0.06f), 0.013f, 0.52f, 0.0021f);
+        }
+
         hamlet.Walker.IsPaused = () => MenuOpen || _changingRoom;
         hamlet.Walker.People = () => PeopleIn(null);
         hamlet.Walker.PersonModel = VillagerModel;

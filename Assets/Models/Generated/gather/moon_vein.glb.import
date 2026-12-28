@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dhequdscuqs4d"
-path="res://.godot/imported/herb_plant.glb-b096ed88c5d8ca13eb6d27107a16c593.scn"
+uid="uid://e0fbhrcc4r3q"
+path="res://.godot/imported/moon_vein.glb-44dc303e956c59067a168f419ca67105.scn"
 
 [deps]
 
-source_file="res://Assets/Models/Generated/gather/herb_plant.glb"
-dest_files=["res://.godot/imported/herb_plant.glb-b096ed88c5d8ca13eb6d27107a16c593.scn"]
+source_file="res://Assets/Models/Generated/gather/moon_vein.glb"
+dest_files=["res://.godot/imported/moon_vein.glb-44dc303e956c59067a168f419ca67105.scn"]
 
 [params]
 

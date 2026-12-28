@@ -164,9 +164,10 @@ public partial class UnitView : Node3D
         }
     }
 
-    /// <summary>Texte de l'étiquette au-dessus de l'unité (vide = masquée).</summary>
-    public void SetLabel(string text, Color? color = null)
+    /// <summary>Texte de l'étiquette au-dessus de l'unité (vide = masquée). Seuls un combat et un ami se lisent à travers les murs.</summary>
+    public void SetLabel(string text, Color? color = null, bool throughWalls = false)
     {
+        _label.NoDepthTest = throughWalls;
         _label.Text = text;
         _label.Modulate = color ?? new Color(0.863f, 0.902f, 0.949f);
     }

@@ -53,13 +53,15 @@ def studs(m, body, spots, mat, r=.0085, lift=.030):
 # ------------------------------------------------------------------ sous les vêtements
 
 def bare_chest(m, body, s):
+    # Une chemise de lin aux pans longs, et des chausses de laine sombre : rien qui ressemble à de la peau.
     shell(m, body, 1.16, 1.935, "lin", .010, .85, None, .45)
+    skirt(m, body, 1.02, .052, "lin", "lin", folds=7, slit=5, lift=.031)
     collar(m, body, "lin")
     both_arms(m, s, ("peau", "manches"), manches=("lin", s["peau"], None), manche_courte=.400)
 
 
 def bare_legs(m, body, s):
-    trousers(m, body, s, "fourrure_claire")
+    trousers(m, body, s, "ardoise", bouffant=.25)
 
 
 def trousers(m, body, s, mat, **change):

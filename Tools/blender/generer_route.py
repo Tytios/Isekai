@@ -420,7 +420,7 @@ def way_out(name, built=False):
             ring = [Vector((side * HALF, y0, 0)), Vector((side * HALF, y1, 0)), Vector((side * (HALF + .12), y1, high + .4)), Vector((side * (HALF + .12), y0, 3.2 + .45 * k))]
             b.face(ring if side < 0 else ring[::-1], wall[k % 2])
     # Le linteau et les montants, en vrai volume : c'est eux qui disent « porte ».
-    post = "pierre" if built else "tronc"
+    post = "porte_pierre" if built else "porte_bois"
     for side in (-1, 1):
         box(b, side * door - .10, back + .01, top, side * door + .10, back + .16, high + .02, post)
     box(b, -door - .28, back + .01, high, door + .28, back + .20, high + .24, post)
@@ -428,6 +428,8 @@ def way_out(name, built=False):
     slots = [m.name for m in obj.data.materials]
     bm = bmesh.new()
     bm.from_mesh(obj.data)
+    # L'arrière des marches ne se voit que de la caméra, quand elle passe derrière : on l'enlève aussi.
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if slots[f.material_index] in stone and f.calc_center_median().z < top - .001 and f.normal.z < .5 and f.normal.y < .5], context="FACES")
     for f in bm.faces:
         if slots[f.material_index].startswith("paroi") and f.normal.dot(Vector((0, 0, 1.6)) - f.calc_center_median()) < 0:
             f.normal_flip()

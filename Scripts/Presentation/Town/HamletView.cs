@@ -96,6 +96,7 @@ public partial class HamletView : Node3D
             AddChild(piece);
             _pieces[key] = piece;
             FadeNearCamera(piece);
+            Cap(piece);
             if (atmosphere is not null)
             {
                 Light(piece, atmosphere, _pieces.Count * 5);
@@ -166,6 +167,32 @@ public partial class HamletView : Node3D
         }
     }
 
+    private Material? _snow;
+
+    /// <summary>Neige sur les toits, les auvents et les murets (<c>null</c> : aucune).</summary>
+    public void ShowSnow(Material? snow)
+    {
+        if (_snow == snow)
+        {
+            return;
+        }
+
+        _snow = snow;
+        Cap(GetNode("Buildings"));
+        foreach (Node3D piece in _pieces.Values)
+        {
+            Cap(piece);
+        }
+    }
+
+    private void Cap(Node root)
+    {
+        foreach (MeshInstance3D mesh in root.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+        {
+            mesh.MaterialOverlay = _snow;
+        }
+    }
+
     /// <summary>
     /// Allume le hameau : lampadaires et torches aux marqueurs de <c>Lamps</c>, fenêtres et lanternes
     /// des bâtiments. L'ambiance du monde les règle ensuite selon l'heure.
@@ -212,6 +239,17 @@ public partial class HamletView : Node3D
     {
         Vector3 at = ToLocal(world);
         return _buildings.Any(b => b.HasPoint(at));
+    }
+
+    /// <summary>
+    /// Une maison toute proche de la caméra lui cache-t-elle le héros ? Elle s'y dissout en un voile qui couvre l'écran :
+    /// mieux vaut passer devant. Plus loin, elle reste entière et le héros s'y voit en silhouette.
+    /// </summary>
+    public bool Veils(Vector3 camera, Vector3 hero)
+    {
+        (Vector3 from, Vector3 to) = (ToLocal(camera), ToLocal(hero));
+        // Boîtes un peu rentrées : le héros collé à un mur n'est pas dedans.
+        return _buildings.Any(b => b.Grow(3f).HasPoint(from) && b.Grow(-0.9f).IntersectsSegment(from, to));
     }
 
     private readonly List<Aabb> _buildings = new();

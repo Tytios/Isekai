@@ -615,6 +615,7 @@ public partial class HexGridView : Node3D
 
         _fogMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/fog_of_war.gdshader") };
         RegisterFog(_fogMaterial);
+        _fogMaterial.NextPass = SnowCap;
     }
 
     /// <summary>Donne à un matériau les paramètres du brouillard, et le garde à jour ensuite.</summary>
@@ -643,7 +644,53 @@ public partial class HexGridView : Node3D
 
         (_season, _snow, _wet) = (season, snow, wet);
         _fogReaders.ForEach(DressForSeason);
+        if (_fogMaterial is not null)
+        {
+            _fogMaterial.NextPass = SnowCap;
+        }
+
+        _snowed.ForEach(Cap);
     }
+
+    /// <summary>Décor posé à la main (hors du voile des terres inconnues) : il se couvre de neige comme les autres.</summary>
+    public void LetSnowOn(Node3D decor)
+    {
+        _snowed.Add(decor);
+        Cap(decor);
+    }
+
+    private void Cap(Node3D decor)
+    {
+        foreach (MeshInstance3D mesh in decor.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+        {
+            mesh.MaterialOverlay = SnowCap;
+        }
+    }
+
+    private readonly List<Node3D> _snowed = new();
+
+    /// <summary>La neige des toits, à dessiner par-dessus les constructions ; rien tant qu'il n'y en a pas.</summary>
+    public ShaderMaterial? SnowCap
+    {
+        get
+        {
+            // Jamais en combat (tuiles à l'échelle 1) : elle cacherait les cases et la bordure d'où l'on fuit.
+            if (_snow < 0.1f || TileScale <= 1f)
+            {
+                return null;
+            }
+
+            if (_snowCap is null)
+            {
+                _snowCap = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/snow_cap.gdshader") };
+                RegisterFog(_snowCap);
+            }
+
+            return _snowCap;
+        }
+    }
+
+    private ShaderMaterial? _snowCap;
 
     private void DressForSeason(ShaderMaterial material)
     {

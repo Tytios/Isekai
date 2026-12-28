@@ -3531,8 +3531,8 @@ msgid "CLIC DROIT"
 msgstr "RIGHT CLICK"
 
 #: CombatHud
-msgid "CLIC DROIT : ANNULER   ·   GARDER {0} : ACCÉLÉRER   ·   {1} : VALIDER"
-msgstr "RIGHT-CLICK: UNDO   ·   HOLD {0}: SPEED UP   ·   {1}: CONFIRM"
+msgid "CLIC DROIT : ANNULER   ·   GARDER {0} : ACCÉLÉRER"
+msgstr "RIGHT-CLICK: UNDO   ·   HOLD {0}: SPEED UP"
 
 #: CombatHud
 msgid "ENDURANCE  {0} / {1}   ·   {2}"

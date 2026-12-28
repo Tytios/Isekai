@@ -959,6 +959,7 @@ public partial class WorldController
                 _carcasses.Add(new Carcass("ice_bear", _heroCell.Q, _heroCell.R, 4, PlaySeconds));
                 RefreshFog(force: true);
                 RefreshCarcasses();
+                CameraRig.SnapTo(_heroView.GlobalPosition);
                 CameraRig.ZoomTo(7f);
                 break;
             case "stable":

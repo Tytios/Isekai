@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="GatherNodeResource" format=3]
 
 [ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/fallen_logs.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/old_stump.glb" id="model"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/hache.glb" id="tool"]
 
 [resource]

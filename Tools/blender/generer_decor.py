@@ -50,6 +50,7 @@ PALETTE = {
     # Village
     "enduit": ((0.350, 0.310, 0.255), 1.0),
     "colombage": ((0.062, 0.040, 0.030), 1.0),
+    "porte_bois": ((0.082, 0.056, 0.042), 1.0), "porte_pierre": ((0.215, 0.215, 0.225), 1.0),
     "bois": ((0.165, 0.105, 0.064), 1.0),
     "pierre": ((0.215, 0.215, 0.225), 1.0),
     "pierre_sombre": ((0.110, 0.114, 0.130), 1.0),
@@ -728,7 +729,7 @@ def cylinder(b, x, y, z0, z1, radius, mat, segments=8, top_radius=None):
     cyl.free()
 
 
-def crystal(b, x, y, z, radius, height, tilt=(0.0, 0.0)):
+def crystal(b, x, y, z, radius, height, tilt=(0.0, 0.0), mat="mana"):
     """Cristal de mana : prisme à cinq pans terminé en pointe, éventuellement penché."""
     def lean(co):
         t = max(co.z, 0)
@@ -736,7 +737,7 @@ def crystal(b, x, y, z, radius, height, tilt=(0.0, 0.0)):
     for z0, h, r0, r1 in ((-0.35 * height, 0.35 * height, 0.35 * radius, radius), (0, 0.55 * height, radius, 0.85 * radius), (0.55 * height, 0.45 * height, 0.85 * radius, 0)):
         cone = bmesh.new()
         bmesh.ops.create_cone(cone, cap_ends=True, segments=5, radius1=r0, radius2=r1, depth=h)
-        b.merge(cone, lambda f: "mana", lambda co, zz=z0 + h / 2: lean(Vector((co.x, co.y, co.z + zz))))
+        b.merge(cone, lambda f: mat, lambda co, zz=z0 + h / 2: lean(Vector((co.x, co.y, co.z + zz))))
         cone.free()
 
 

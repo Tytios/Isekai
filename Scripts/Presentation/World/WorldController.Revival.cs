@@ -312,9 +312,8 @@ public partial class WorldController
     private static VillageWorkResource WorkIn(Settlement town, string id) => town.Data.Works.First(w => w.Id == id);
 
     /// <summary>Le nom du village, peint sur l'enseigne de l'entrée, des deux côtés (cotes en unités du modèle).</summary>
-    private void PaintName(Node3D gate, string name)
+    private void PaintName(Node3D gate, string name, Vector3 board, float thickness, float plank, float pixel)
     {
-        const float pixel = 0.0062f, plank = 2.2f;
         string text = GameTranslation.Say(name);
         float wide = (MapFont ?? ThemeDB.FallbackFont).GetStringSize(text, fontSize: 64).X * pixel;
         foreach (float side in new[] { 1f, -1f })
@@ -330,7 +329,7 @@ public partial class WorldController
                 PixelSize = pixel * Mathf.Min(1f, plank / Mathf.Max(wide, 0.01f)),
                 DoubleSided = false,
                 Shaded = false,
-                Position = new Vector3(0f, 2.69f, side * 0.08f),
+                Position = board + new Vector3(0f, 0f, side * thickness),
                 Rotation = new Vector3(0f, side > 0f ? 0f : Mathf.Pi, 0f),
             });
         }

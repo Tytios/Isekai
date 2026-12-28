@@ -371,7 +371,7 @@ public partial class WorldController : Node3D
         UnitView.Settle = SettleOnGround;
         CameraRig.FollowTarget = _heroView;
         CameraRig.GroundHeight = point => Indoors || InDen ? Town.TavernView.Depth : Grid.GroundHeight(point);
-        CameraRig.IsBlocked = point => InDen ? false : _room is not null ? _room.IsWall(point) : Hamlet is not null && Hamlet.InsideBuilding(point);
+        CameraRig.IsBlocked = point => InDen ? false : _room is not null ? _room.IsWall(point) : Hamlet is not null && (Hamlet.InsideBuilding(point) || Hamlet.Veils(point, _heroView.GlobalPosition + (Vector3.Up * 1.2f)));
         CameraRig.SnapTo(_heroView.GlobalPosition);
         CameraRig.ZoomTo(ExplorationZoom);
         RefreshFog(force: true);

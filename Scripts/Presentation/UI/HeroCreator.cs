@@ -6,6 +6,7 @@ using Isekai.Core;
 using Isekai.Data;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Heroes;
+using Isekai.Simulation.Progression;
 
 namespace Isekai.Presentation.UI;
 
@@ -36,6 +37,10 @@ public partial class HeroCreator : Control
     /// <summary>Dessin de la chambre, repris de la dernière case de l'introduction.</summary>
     [Export]
     public Texture2D? Room { get; set; }
+
+    /// <summary>Les habits du premier jour : on choisit une silhouette, jamais en chemise.</summary>
+    [Export]
+    public Godot.Collections.Array<ItemResource> Clothes { get; set; } = new();
 
     public override void _Ready()
     {
@@ -210,7 +215,7 @@ public partial class HeroCreator : Control
     /// <summary>Met le reflet à jour. Le modèle n'est recréé que si la silhouette change.</summary>
     private void Dress()
     {
-        UnitVisualResource visual = Looks.Compose(Hero.Visual!, _look);
+        UnitVisualResource visual = Looks.Compose(Hero.Visual!, _look.Wearing(Clothes.Select(c => KeyValuePair.Create(Outfit.SlotsFor(c.Gear)[0], c.Id))));
         visual.Weapon = null;
         if (_shownBody != _look.Body)
         {

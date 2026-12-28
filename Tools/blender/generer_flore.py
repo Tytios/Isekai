@@ -1,5 +1,6 @@
 """La flore du pays, inspirée de La Réunion (demande de l'auteur) : ce qu'on cueille, et l'icône de ce qu'on en tire.
 
+Et ce qu'on frappe : bûches, vieille souche, filons (fer, pierre de lune).
 Sur pied : ayapana, curcuma, faham, géranium rosat, goyavier, combava, et la terre meuble où sont les vers.
 Usage : blender -b -P generer_flore.py -- [noms…]        les modèles, dans Assets/Models/Generated/gather
         les icônes sont dans illustrer_objets.py, qui reprend les fonctions d'ici.
@@ -12,7 +13,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
 import generer_decor as decor  # noqa: E402
-from generer_decor import Builder, cylinder, prism  # noqa: E402
+from generer_decor import Builder, add_limb, add_rock, crystal, cylinder, prism  # noqa: E402
 from generer_villages_morts import crown, frond, rod  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
@@ -24,8 +25,12 @@ decor.PALETTE.update({
     "goyavier_feuille": ((.055, .130, .045), .8), "goyavier_clair": ((.105, .190, .060), .8), "goyavier": ((.460, .040, .050), .7), "ecorce_g": ((.310, .190, .120), 1.0),
     "combava_feuille": ((.045, .140, .040), .7), "combava_clair": ((.100, .210, .055), .7), "combava": ((.190, .330, .045), .8), "combava_ombre": ((.110, .215, .035), .8),
     "terre_grasse": ((.105, .062, .038), 1.0), "terre_claire": ((.165, .100, .060), 1.0), "ver": ((.460, .185, .150), .7), "ver_clair": ((.560, .280, .220), .7),
+    "coupe_claire": ((.400, .275, .150), 1.0), "cerne": ((.225, .140, .080), 1.0), "coeur": ((.330, .085, .035), .8), "ecorce_b": ((.105, .070, .048), 1.0),
+    "gangue": ((.150, .152, .166), 1.0), "gangue_sombre": ((.092, .096, .112), 1.0), "fer_roux": ((.330, .120, .045), .7), "fer_vif": ((.330, .300, .290), .35), "lune": ((.420, .600, .780), .25),
     "gousse_noire": ((.040, .022, .016), .45), "gousse_brune": ((.075, .038, .022), .5), "chair": ((.700, .690, .640), .5), "verre_rose": ((.480, .200, .240), .4), "huile": ((.560, .420, .110), .4), "lien": ((.400, .300, .160), 1.0),
 })
+
+decor.EMISSIVE["lune"] = .22
 
 
 def leaf(b, root, a, long, wide, rise, drop, mat, fold=.25):
@@ -351,7 +356,95 @@ def worms():
     return b
 
 
-MODELS = {"ayapana": ayapana, "curcuma": curcuma, "faham": faham, "geranium_tuft": geranium, "goyavier": goyavier, "combava": combava, "worm_soil": worm_soil}
+def log(b, start, end, r, rng, sides=9):
+    """Une bûche : l'écorce, et aux deux bouts une coupe claire avec ses cernes."""
+    start, end = Vector(start), Vector(end)
+    axis = (end - start).normalized()
+    u = axis.orthogonal().normalized()
+    v = axis.cross(u)
+    wob = [rng.uniform(.93, 1.06) for _ in range(sides)]
+    ring = lambda c, k: [c + (u * math.cos(i / sides * math.tau) + v * math.sin(i / sides * math.tau)) * r * k * wob[i] for i in range(sides)]
+    a, z = ring(start, 1.0), ring(end, .94)
+    for i in range(sides):
+        j = (i + 1) % sides
+        b.face([a[i], a[j], z[j], z[i]], "tronc" if i % 3 else "ecorce_b")
+    for c, rim, way, k in ((start, a, -1, 1.0), (end, z, 1, .94)):
+        inner, core = ring(c + axis * way * .012, .80 * k), ring(c + axis * way * .016, .36 * k)
+        for i in range(sides):
+            j = (i + 1) % sides
+            for low, high, mat in ((rim, inner, "ecorce_b"), (inner, core, "coupe_claire")):
+                quad = [low[i], low[j], high[j], high[i]]
+                b.face(quad if way > 0 else quad[::-1], mat)
+        b.face(core if way > 0 else core[::-1], "cerne")
+
+
+def fallen_logs():
+    """Du bois mort : deux grosses bûches côte à côte, une troisième en travers, des branches cassées."""
+    b, rng = Builder(), random.Random(6)
+    log(b, (-.50, -.21, .185), (.46, -.17, .175), .195, rng)
+    log(b, (-.42, .20, .175), (.52, .17, .180), .185, rng)
+    log(b, (-.40, -.10, .485), (.44, .09, .500), .165, rng)
+    add_limb(b, Vector((.10, .02, .60)), Vector((.20, .16, .80)), .042, .018, 5)
+    add_limb(b, Vector((-.20, -.36, .20)), Vector((-.30, -.56, .34)), .040, .015, 5)
+    for x0, y0, x1, y1 in ((.62, -.30, .86, .06), (-.72, .22, -.56, -.14)):
+        rod(b, (x0, y0, .03), (x1, y1, .05), .028, "tronc", sides=5)
+    crown(b, Vector((-.22, .22, .345)), .085, ("mousse_f",) * 2, rng, .45)
+    return b
+
+
+def old_stump():
+    """La vieille souche : fendue par le milieu, un coin resté dedans, et le cœur rouge qu'on vient chercher."""
+    b, rng = Builder(), random.Random(9)
+    n = 10
+    wob = [rng.uniform(.92, 1.08) for _ in range(n)]
+    ring = lambda z, r, lift=0: [Vector((math.cos((i + .5) / n * math.tau) * r * wob[i], math.sin((i + .5) / n * math.tau) * r * wob[i], z + lift * (i % 3 - 1))) for i in range(n)]
+    rings = [ring(-.05, .47), ring(.12, .365), ring(.38, .325), ring(.60, .335, .03)]
+    for low, high in zip(rings, rings[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            b.face([low[i], low[j], high[j], high[i]], "tronc" if i % 3 else "ecorce_b")
+    top = rings[-1]
+    bands = [[Vector((p.x * k, p.y * k, p.z + .012 - (1 - k) * .03)) for p in top] for k in (.84, .52)]
+    for low, high, mat in ((top, bands[0], "ecorce_b"), (bands[0], bands[1], "coupe_claire")):
+        for i in range(n):
+            j = (i + 1) % n
+            b.face([low[i], low[j], high[j], high[i]], mat)
+    b.face(bands[1], "coeur")
+    # La fente, du bord au cœur, et le coin de fer.
+    prism(b, [Vector((-.33, -.022, .618)), Vector((.05, -.030, .618)), Vector((.05, .030, .618)), Vector((-.33, .022, .618))], Vector((0, 0, .010)), "cendre")
+    prism(b, [Vector((-.24, -.040, .60)), Vector((-.10, -.040, .60)), Vector((-.10, .040, .60)), Vector((-.24, .040, .60))], Vector((0, 0, .13)), "metal")
+    for k in range(6):
+        a = k / 6 * math.tau + rng.uniform(-.2, .2)
+        way = Vector((math.cos(a), math.sin(a), 0))
+        add_limb(b, way * .26 + Vector((0, 0, .17)), way * rng.uniform(.58, .74) + Vector((0, 0, -.05)), .110, .035, 5)
+    for k in range(4):  # copeaux
+        a = k * 1.7 + .4
+        prism(b, [Vector((math.cos(a) * .62 + x, math.sin(a) * .62 + y, .012)) for x, y in ((-.05, -.02), (.05, -.03), (.06, .02), (-.04, .03))], Vector((0, 0, .014)), "coeur" if k % 2 else "coupe_claire")
+    crown(b, Vector((.22, .22, .30)), .085, ("mousse_f",) * 2, rng, .7)
+    return b
+
+
+def vein(moon=False):
+    """Un filon : de gros blocs de roche, et le minerai qui en sort par paquets, face visible de tous côtés."""
+    b, rng = Builder(), random.Random(14 if moon else 5)
+    for x, y, z, r, q in ((0, .02, .30, .47, 1.05), (-.36, .16, .18, .32, .9), (.36, -.14, .17, .33, .9), (.10, .36, .15, .27, .9), (-.12, -.36, .13, .26, .8)):
+        add_rock(b, Vector((x, y, z)), r, rng, "gangue" if r > .3 else "gangue_sombre", q)
+    for k in range(9):
+        a, z = k / 9 * math.tau * 2 + .3, .16 + .068 * k
+        r = .50 - .034 * k
+        at = Vector((math.cos(a) * r, math.sin(a) * r, z))
+        if moon:
+            crystal(b, at.x * .92, at.y * .92, at.z, .050 + .012 * (k % 3), .20 + .05 * (k % 3), (math.cos(a) * .75, math.sin(a) * .75), "lune")
+        else:
+            for j in range(3):
+                add_rock(b, at + Vector((rng.uniform(-.07, .07), rng.uniform(-.07, .07), rng.uniform(-.05, .05))), rng.uniform(.070, .115), rng, ("fer_roux", "fer_vif", "fer_roux")[j], .9)
+    for k in range(5):  # éclats tombés au pied
+        a = k / 5 * math.tau + .5
+        add_rock(b, Vector((math.cos(a) * .68, math.sin(a) * .68, .03)), rng.uniform(.045, .075), rng, "gangue_sombre" if k % 2 else ("lune" if moon else "fer_roux"), .8)
+    return b
+
+
+MODELS = {"fallen_logs": fallen_logs, "old_stump": old_stump, "ore_vein": vein, "moon_vein": lambda: vein(True), "ayapana": ayapana, "curcuma": curcuma, "faham": faham, "geranium_tuft": geranium, "goyavier": goyavier, "combava": combava, "worm_soil": worm_soil}
 
 
 if __name__ == "__main__":

@@ -79,6 +79,11 @@ public sealed class Contour
                 {
                     shell.Skeleton = shell.GetPathTo(skeleton);
                 }
+
+                // Un bâtiment contre la caméra se dissout, pas son contour : il remplirait l'écran d'un panneau lumineux.
+                Vector3 size = mesh.Mesh!.GetAabb().Size * mesh.GlobalBasis.Scale;
+                float reach = new Vector2(size.X, size.Z).Length() / 2f;
+                shell.VisibilityRangeBegin = reach > 2.5f ? reach + 3f : 0f;
             }
 
             shell.MaterialOverride = material;
@@ -125,9 +130,14 @@ public sealed class Contour
             return shell;
         }
 
+        // La sortie d'un donjon n'a que des faces tournées vers la salle : gonflées, elles deviendraient de grands panneaux
+        // blancs vues de derrière. On n'y souligne que la porte.
         // Même point, même normale, quels que soient la facette et le matériau.
         static Vector3I Key(Vector3 v) => new(Mathf.RoundToInt(v.X * 2000f), Mathf.RoundToInt(v.Y * 2000f), Mathf.RoundToInt(v.Z * 2000f));
-        var surfaces = Enumerable.Range(0, mesh.GetSurfaceCount()).Select(mesh.SurfaceGetArrays).ToList();
+        bool Is(int surface, string kind) => mesh.SurfaceGetMaterial(surface)?.ResourceName.StartsWith(kind, System.StringComparison.Ordinal) == true;
+        List<int> all = Enumerable.Range(0, mesh.GetSurfaceCount()).ToList();
+        List<int> kept = all.Any(i => Is(i, "paroi")) ? all.Where(i => Is(i, "porte")).ToList() : all;
+        var surfaces = kept.Select(mesh.SurfaceGetArrays).ToList();
         var normals = new Dictionary<Vector3I, HashSet<Vector3I>>();
         foreach (Godot.Collections.Array surface in surfaces)
         {

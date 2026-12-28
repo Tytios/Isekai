@@ -133,6 +133,10 @@ public partial class WeatherView : Node3D
                 Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(0.5f, 0f), Width = 32, Height = 32,
             },
             DisableReceiveShadows = true,
+            // Un flocon qui frôle l'objectif ferait une grosse boule blanche : tout près, il s'efface.
+            DistanceFadeMode = BaseMaterial3D.DistanceFadeModeEnum.PixelAlpha,
+            DistanceFadeMinDistance = 1.6f,
+            DistanceFadeMaxDistance = 4.5f,
         };
         var drops = new GpuParticles3D
         {

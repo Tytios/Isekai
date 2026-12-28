@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cwo5evit4ojj0"
-path="res://.godot/imported/glow_flower.glb-c9d4a970fd4f9e5948937ac20b7c198e.scn"
+uid="uid://boklvhhvfva1v"
+path="res://.godot/imported/old_stump.glb-4ff44d13a059869048ac02fc6f75f559.scn"
 
 [deps]
 
-source_file="res://Assets/Models/Generated/gather/glow_flower.glb"
-dest_files=["res://.godot/imported/glow_flower.glb-c9d4a970fd4f9e5948937ac20b7c198e.scn"]
+source_file="res://Assets/Models/Generated/gather/old_stump.glb"
+dest_files=["res://.godot/imported/old_stump.glb-4ff44d13a059869048ac02fc6f75f559.scn"]
 
 [params]
 
