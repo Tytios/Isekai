@@ -133,7 +133,9 @@ tout de suite.
 - Pas de faces superposées dans les modèles (scintillement) : nettoyage systématique dans les scripts Blender.
 - **Animations des humains (23/12/2026)** : tout le corps doit vivre. En marche et en course, bassin et épaules
   tournent en sens opposés ; jamais un buste figé sur des jambes qui bougent. Trois allures (marche, course,
-  sprint), transférées par `Tools/blender/allures.py`.
+  sprint), transférées par `Tools/blender/allures.py`. **Depuis le 28/12/2026, elles se mélangent en continu selon la vitesse**
+  (`StrideBlend`, `StrideLadder`) : posture, longueur du pas et cadence suivent ensemble ; à quatre pattes, le passage d'une allure
+  à l'autre est bref, car un mélange tenu longtemps donnerait une démarche qui n'existe pas.
 - **Gestes de combat** (`Tools/blender/combats.py`, `quatre_pattes.py`, `betes_a_part.py`) : on arme lentement, le coup part vite,
   on revient en garde. **Il porte toujours à la moitié du clip** (le jeu cale dessus dégâts et parade). Chaque famille a sa
   façon de se tenir : gobelins ramassés, brutes pesantes, loup-garou courbé, spectre et liche qui glissent, morts-vivants traînants.

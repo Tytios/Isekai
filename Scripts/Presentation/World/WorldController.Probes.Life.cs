@@ -187,6 +187,12 @@ public partial class WorldController
             return;
         }
 
+        if (scene.StartsWith("strides", StringComparison.Ordinal))
+        {
+            await ShowStrides(scene.Contains(':') ? Species.First(m => m.Id == scene.Split(':')[1]).Visual! : _heroView.Visual);
+            return;
+        }
+
         if (scene == "stage")
         {
             // Une arme de fortune prête à être améliorée.

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Isekai.Simulation.Feel;
 using Isekai.Core;
 using Isekai.Data;
 
@@ -96,6 +97,7 @@ public partial class UnitView : Node3D
             _model = model;
             _modelRest = model.Position;
             _player = SetupAnimations(visual, model);
+            _strides = _player is null ? null : StrideBlend.AddTo(model, _player);
             if (visual.Parts.Length > 0)
             {
                 ModelDresser.Apply(model, visual);
@@ -375,12 +377,14 @@ public partial class UnitView : Node3D
             // Un geste est en cours : on n'y touche pas, sauf si l'unité se remet à marcher.
             if (_player is null || _isDead || _speed < 0.6f)
             {
+                _strides?.Release(dt, _player?.Active == true);
                 return;
             }
         }
 
         if (_seated)
         {
+            _strides?.Drop();
             if (_mount is { } mount && IsInstanceValid(mount))
             {
                 FollowMount(mount);
@@ -394,25 +398,43 @@ public partial class UnitView : Node3D
             return;
         }
 
-        // Au départ, on prend tout de suite l'allure voulue : passer par la marche en un clin d'œil faisait un à-coup.
-        Gait gait = GaitFor(_speed > 0.18f ? Mathf.Max(_speed, IntendedSpeed) : _speed);
-        if (gait != _gait || !_looping)
+        Gait gait = GaitFor(_speed);
+        bool standing = gait == Gait.Idle, stood = _gait == Gait.Idle;
+        string carrier = _sneaking ? _visual.SneakAnimation : _visual.WalkAnimation;
+        if (standing != stood || !_looping || (!standing && carrier != _carrier))
         {
-            bool striding = _looping && _gait != Gait.Idle && gait != Gait.Idle;
             _gait = gait;
-            if (gait == Gait.Idle)
+            if (standing)
             {
                 PlayRest();
             }
             else
             {
-                PlayLoop(gait switch { Gait.Sprint => _visual.SprintAnimation, Gait.Run => _visual.RunAnimation, Gait.Trot => GaitMix.Name, _ => _sneaking ? _visual.SneakAnimation : _visual.WalkAnimation }, blend: striding ? 0.3 : 0.2, keepStride: striding);
+                // Toujours la marche : elle donne la mesure, le reste s'y mélange (StrideBlend).
+                bool striding = _looping && !stood && _player.CurrentAnimation == _carrier;
+                float from = striding ? (float)(_player.CurrentAnimationPosition / _player.CurrentAnimationLength) : _strides is { Presence: > 0.05f } fading ? fading.Phase : -1f;
+                _rung = stood || carrier != _carrier ? LadderFor(carrier)?.RungAt(_speed) ?? 0f : _rung;
+                _carrier = carrier;
+                PlayLoop(carrier, striding ? 0.3 : 0.2, from);
             }
         }
 
+        _gait = gait;
         ChangeRest(dt);
-        float pace = PaceOf(_gait) * _visual.Scale;
-        _player.SpeedScale = _gait == Gait.Idle || pace <= 0f ? 1f : Mathf.Clamp(_speed / pace, 0.55f, 1.7f);
+        if (standing)
+        {
+            _player.SpeedScale = 1f;
+            _strides?.Release(dt, _player.Active);
+        }
+        else if (LadderFor(carrier) is { } ladder)
+        {
+            _rung = ladder.Climb(_rung, _speed, dt);
+            StrideMix mix = ladder.MixAt(_rung);
+            float cadence = mix.Cadence(_speed);
+            _player.SpeedScale = cadence * (float)_player.CurrentAnimationLength;
+            _strides?.Stride(mix, carrier, _sneaking ? _visual.SneakIdleAnimation : GuardPose is { Length: > 0 } guard ? guard : _visual.IdleAnimation, cadence, dt, _player.Active);
+        }
+
         TickFeet();
     }
 
@@ -442,19 +464,74 @@ public partial class UnitView : Node3D
     private float PaceOf(Gait gait)
         => gait switch { Gait.Sprint => _visual.SprintPace, Gait.Run => _visual.RunPace, Gait.Trot => TrotPace, _ => _sneaking ? _visual.SneakPace : _visual.WalkPace };
 
-    /// <summary>Vitesse vers laquelle il va (donnée par qui le conduit) : il prend la bonne allure sans passer par toutes les autres.</summary>
-    public float IntendedSpeed { get; set; }
+    private StrideBlend? _strides;
+    private StrideLadder? _upright;
+    private StrideLadder? _low;
+    private float _rung;
+    private string _carrier = string.Empty;
+
+    /// <summary>Ses allures, mesurées une fois ; <c>null</c> : il glisse ou rampe sans vitesse connue.</summary>
+    private StrideLadder? LadderFor(string carrier)
+    {
+        if (PaceOf(Gait.Walk) <= 0f || !_player!.HasAnimation(carrier))
+        {
+            return null;
+        }
+
+        if (_sneaking)
+        {
+            return _low ??= new StrideLadder(new[] { StrideOf(carrier, _visual.SneakPace, _visual.SneakPace) });
+        }
+
+        if (_upright is null)
+        {
+            var strides = new List<Stride> { StrideOf(carrier, _visual.WalkPace, _visual.WalkPace) };
+            float trot = TrotPace;
+            if (trot > 0f)
+            {
+                // Le pas vif tient tout un palier : c'est l'allure ordinaire du voyage, buste droit.
+                strides.Add(StrideOf(GaitMix.Name, trot, trot));
+                strides.Add(StrideOf(GaitMix.Name, trot, _visual.RunPace * TrotUntil));
+            }
+
+            if (_visual.RunPace > 0f && _player.HasAnimation(_visual.RunAnimation))
+            {
+                strides.Add(StrideOf(_visual.RunAnimation, _visual.RunPace, trot > 0f ? _visual.RunPace * RunFrom : _visual.RunPace));
+            }
+
+            if (_visual.SprintPace > 0f && _player.HasAnimation(_visual.SprintAnimation))
+            {
+                strides.Add(StrideOf(_visual.SprintAnimation, _visual.SprintPace, Mathf.Max(_visual.SprintPace, strides[^1].Speed / _visual.Scale * 1.05f)));
+            }
+
+            _upright = new StrideLadder(strides, brief: trot <= 0f);
+        }
+
+        return _upright;
+    }
+
+    /// <param name="clip">L'animation.</param>
+    /// <param name="pace">Vitesse mesurée sur ses pieds.</param>
+    /// <param name="shownAt">Vitesse où on la montre pure.</param>
+    private Stride StrideOf(string clip, float pace, float shownAt)
+    {
+        float seconds = (float)_player!.GetAnimation(clip).Length;
+        return new Stride(clip, shownAt * _visual.Scale, pace * seconds * _visual.Scale, seconds);
+    }
 
     /// <summary>Le pas vif, entre marche et course (<see cref="GaitMix"/>) ; 0 : le modèle ne sait pas le faire.</summary>
     private float TrotPace => _player!.HasAnimation(GaitMix.Name) ? _visual.WalkPace + ((_visual.RunPace - _visual.WalkPace) * TrotShare) : 0f;
 
+    /// <summary>Le pas vif reste pur jusque-là, et la course ne l'est qu'à partir de là (parts de la vitesse de course).</summary>
+    private const float TrotUntil = 1.05f;
+    private const float RunFrom = 1.25f;
+
     /// <summary>Où tombe le pas vif entre la marche et la course, mesuré sur les pieds.</summary>
-    private const float TrotUntil = 1.2f;
     private const float TrotShare = 0.68f;
 
     /// <summary>
-    /// Allure adaptée à une vitesse. On change à mi-chemin entre deux allures, avec une marge pour ne
-    /// pas hésiter de l'une à l'autre.
+    /// Nom de l'allure à une vitesse, pour les bruits de pas, la poussière et le cavalier ; le corps, lui, passe par tous
+    /// les dosages. On change à mi-chemin, avec une marge pour ne pas hésiter de l'une à l'autre.
     /// </summary>
     private Gait GaitFor(float speed)
     {
@@ -469,7 +546,7 @@ public partial class UnitView : Node3D
         }
 
         // Le pas vif tient jusqu'à la pleine course : c'est l'allure ordinaire du voyage.
-        if (TrotPace is > 0f and var trot && speed <= _visual.RunPace * TrotUntil * _visual.Scale * (_gait <= Gait.Trot ? 1.04f : 0.94f))
+        if (TrotPace is > 0f and var trot && speed <= _visual.RunPace * (TrotUntil + RunFrom) / 2f * _visual.Scale * (_gait <= Gait.Trot ? 1.04f : 0.94f))
         {
             return speed > Mathf.Sqrt(_visual.WalkPace * trot) * _visual.Scale * (_gait >= Gait.Trot ? 0.92f : 1.04f) ? Gait.Trot : Gait.Walk;
         }
@@ -789,6 +866,7 @@ public partial class UnitView : Node3D
     public void LieDead()
     {
         _isDead = true;
+        _strides?.Drop();
         _label.Text = string.Empty;
         if (_player?.HasAnimation(_visual.DeathAnimation) == true)
         {
@@ -850,7 +928,7 @@ public partial class UnitView : Node3D
             _back = Mathf.Max(0, _backbone?.FindBone("Torso") ?? 0);
         }
 
-        return _backbone is null || _back < 0 ? 0f : (_backbone.GetBoneGlobalPose(_back).Origin.Y - _backbone.GetBoneGlobalRest(_back).Origin.Y) * _visual.Scale;
+        return _backbone is null || _back < 0 ? 0f : ((_strides?.WatchedHeight ?? _backbone.GetBoneGlobalPose(_back).Origin.Y) - _backbone.GetBoneGlobalRest(_back).Origin.Y) * _visual.Scale;
     }
 
     private Skeleton3D? _backbone;
@@ -1112,11 +1190,13 @@ public partial class UnitView : Node3D
         return _held.Count > before ? _held[^1].GetChild<Node3D>(0) : null;
     }
 
+    private string GuardPose => Armed ? _items.Select(i => i.GuardAnimation).Prepend(_visual.GuardAnimation).FirstOrDefault(g => g.Length > 0) ?? string.Empty : string.Empty;
+
     /// <summary>Attente du moment : garde de l'arme au combat, sinon une pose détendue.</summary>
     private void PlayRest(string? variant = null, double blend = 0.38)
     {
         _restFor = 7f + GD.Randf() * 9f;
-        string guard = Armed ? _items.Select(i => i.GuardAnimation).Prepend(_visual.GuardAnimation).FirstOrDefault(g => g.Length > 0) ?? string.Empty : string.Empty;
+        string guard = GuardPose;
         PlayLoop(_posture ?? (guard.Length > 0 ? guard : variant ?? _visual.IdleAnimation), blend);
     }
 
@@ -1135,10 +1215,10 @@ public partial class UnitView : Node3D
     private float _restFor;
 
     /// <summary>
-    /// Joue une animation en boucle. <paramref name="keepStride"/> : d'une allure à l'autre, on reprend
-    /// au même moment de la foulée ; sinon le fondu mêle un pied levé à un pied posé et les jambes se croisent.
+    /// Joue une animation en boucle. <paramref name="stride"/> : instant de la foulée (0 à 1) où
+    /// reprendre ; sans lui, le fondu mêle un pied levé à un pied posé et les jambes se croisent.
     /// </summary>
-    private void PlayLoop(string animation, double blend = 0.22, bool keepStride = false)
+    private void PlayLoop(string animation, double blend = 0.22, float stride = -1f)
     {
         if (_player is null || _isDead || string.IsNullOrEmpty(animation) || !_player.HasAnimation(animation))
         {
@@ -1146,7 +1226,6 @@ public partial class UnitView : Node3D
         }
 
         SetLoop(_player.GetAnimation(animation), Animation.LoopModeEnum.Linear);
-        double stride = keepStride && _player.CurrentAnimationLength > 0 ? _player.CurrentAnimationPosition / _player.CurrentAnimationLength : -1;
         _looping = true;
         _player.SpeedScale = 1f;
         // Premier geste : pas de fondu, il partirait de la pose neutre (bras en croix).

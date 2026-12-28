@@ -136,7 +136,6 @@ public partial class WorldController
     {
         FollowPointer();
         Vector3 desired = DesiredVelocity();
-        _heroView.IntendedSpeed = desired.Length();
         float change = desired.LengthSquared() >= _heroVelocity.LengthSquared() ? HeroAcceleration : HeroBraking;
         _heroVelocity = _heroVelocity.MoveToward(desired, change * delta);
         if (_heroVelocity.LengthSquared() < 1e-4f)

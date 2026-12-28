@@ -113,6 +113,11 @@ public partial class WorldController
                 await ProbeFishing();
             }
 
+            if (args.Contains("--probe") || args.Contains("--probe=8") || args.Contains("--probe=strides"))
+            {
+                await ProbeStrides();
+            }
+
             if (args.Contains("--probe") || args.Contains("--probe=8"))
             {
                 await ProbeRevival();
