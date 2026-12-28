@@ -23,6 +23,7 @@ from allures import add_gaits  # noqa: E402
 from combats import add_combats  # noqa: E402
 from poses import POSES, RIDE_CLIPS, SEATED_CLIPS, add_gather, add_idles, add_seated, add_service, SERVICE_CLIPS, STOOL_CLIPS  # noqa: E402
 from atelier import Mesh, export, follow, portrait_sheet, render_sheet  # noqa: E402
+from tenues import naked, wear_parts  # noqa: E402
 from corps import (CHEST, HAIR, HEAD, HIPS, SPINE, Face, Hair, apron, arm, beard, place_head, breastplate, buttons, cloak, fur_collar, head, hood_down, hood_up, leg, pauldron, pouch,  # noqa: E402
                    quiver, sash, scarf, shell, skirt, tassets, torso)
 
@@ -41,16 +42,6 @@ JOINTS = {
 }
 
 # ------------------------------------------------------------------ tenues : ce qui n'appartient qu'à chacun
-
-def extra_hero(m, body, s):
-    skirt(m, body, .99, .062, "tunique", "bleu_nuit", folds=9, slit=13, lift=.036)
-    shell(m, body, 1.27, 1.90, "cuir", .017, .75, lambda z: 16 + 26 * max(0, z - 1.62), 0, "cuir_sombre")
-    hood_down(m, body, "bleu_nuit")
-    sash(m, body, "cuir_clair")
-    pouch(m, body, -62, "cuir_clair")
-    pouch(m, body, 74, "cuir", .85)
-    m.gem((0, body.at(0, 1.80, .024).y, 1.835), .016, .010, .028, "mana", CHEST)
-
 
 def extra_barbarian(m, body, s):
     tassets(m, body, .93, .065, "fourrure", "fourrure_claire", 9)
@@ -543,8 +534,7 @@ def extra_bandit_chief(m, body, s):
 # ------------------------------------------------------------------ le héros, à composer par le joueur
 
 # Deux corps ; peau, cheveux, yeux et tenue se recolorent dans le jeu par le nom de leur matière.
-HERO = dict(peau="peau_rosee", torse="lin", manches=("lin", "lin", "cuir"), pantalon="bleu_nuit", bottes=("cuir_sombre", "cuir"), ceinture="cuir_clair", gants="cuir_sombre", ourlet_gants="cuir", tige=.54,
-            cheveux=("court", "cheveux_bruns"), iris="iris_bleu", extra=extra_hero)
+HERO = dict(peau="peau_rosee", manches=("lin", "lin", None), pantalon="fourrure_claire", bottes=None, cheveux=("court", "cheveux_bruns"), iris="iris_bleu")
 HERO_TYPES = {
     "heros_1": dict(HERO, muscle=.45, carrure=.98, traits=dict(machoire=.95, oeil=.0178)),
     "heros_2": dict(HERO, femme=True, muscle=.35, carrure=.95, poitrine=.62, traits=dict(oeil=.0205)),
@@ -580,47 +570,6 @@ def scars(m, face, kind):
 HERO_SCARS = ("joue", "oeil", "nez", "griffes")
 
 
-class Over:
-    """Le même buste, un peu plus loin : ce qui se porte par-dessus la veste et la bandoulière."""
-
-    def __init__(self, body, lift):
-        self.body, self.lift = body, lift
-
-    def __getattr__(self, name):
-        return getattr(self.body, name)
-
-    def at(self, turn, z, lift=0, relief=.8):
-        return self.body.at(turn, z, lift + self.lift, relief)
-
-
-HERO_RANKS = ("E", "D", "C", "B", "A", "S")
-
-
-def rank_gear(m, body, s, rank):
-    """Ce que le rang d'aventurier ajoute par-dessus la tenue (rang F : rien). Rien dans le dos : les armes s'y rangent."""
-    k = (.80 if s.get("femme") else .96) * (1 + (s.get("carrure", 1) - 1) * .75) + s.get("gras", 0) * .28
-    over = Over(body, .026)
-    plates, rivet = {"E": (("cuir", "cuir_clair"), "cuivre"), "D": (("cuir", "cuir_clair"), "cuivre"), "C": (("cuir_sombre", "acier"), "acier"), "B": (("acier", "acier_sombre"), "or"),
-                     "A": (("acier", "or"), "or"), "S": (("acier_noir", "or"), "mana")}[rank]
-    shoulder = lambda: pauldron(m, dict(s, epaulieres=plates, rivet=rivet), k)
-    if rank in ("E", "D"):
-        shoulder()
-    else:
-        m.mirrored(shoulder)
-    if rank in ("D", "C", "B"):
-        cloth, trim = {"D": ("cuir_sombre", "cuir_clair"), "C": ("marine", "acier"), "B": ("marine", "acier")}[rank]
-        tassets(m, body, .96 if rank == "D" else .90, .086, cloth, trim, 7, .046)
-    if rank in ("A", "S"):
-        skirt(m, body, .60, .135, "marine" if rank == "A" else "nuit", "or", folds=9, slit=26, lift=.026)
-        tassets(m, body, 1.02, .100, plates[0], "or", 6, .052, .5)
-    if rank == "B":
-        breastplate(m, over, "acier_sombre", "acier", 1.40, 1.80)
-    if rank in ("A", "S"):
-        breastplate(m, over, plates[0], "or", 1.36, 1.82)
-    if rank == "S":
-        m.gem((0, over.at(0, 1.66, .040).y, 1.66), .030, .014, .046, "mana", CHEST)
-
-
 def shaped(base, change):
     """La même fiche, avec les écarts d'une forme ajoutés."""
     out = dict(base)
@@ -634,18 +583,15 @@ def hero_parts(s):
     parts = {}
     bald = dict(s, cheveux=("aucun", s["cheveux"][1]))
     m = parts["Corps"] = Mesh(2)
-    body = torso(m, bald)
-    head(m, bald)
-    m.mirrored(lambda: arm(m, bald))
-    m.mirrored(lambda: leg(m, bald))
-    bald["extra"](m, body, bald)
-    for rank in HERO_RANKS:
-        rank_gear(parts.setdefault("Rang_" + rank, Mesh(2)), body, bald, rank)
+    body = naked(m, bald)
+    wear_parts(parts, lambda: Mesh(2), body, bald)
     for style in HERO_HAIR:
-        m = parts["Cheveux_" + style] = Mesh(2)
-        own = dict(s, cheveux=(style, s["cheveux"][1]))
-        HAIR[style](m, own, Hair(m, s["cheveux"][1], own))
-        place_head(m, own, 0)
+        # Deux fois : à l'air libre, et aplatie sous un chapeau.
+        for tail, hat in (("", False), ("_couvert", True)):
+            m = parts["Cheveux_" + style + tail] = Mesh(2)
+            own = dict(s, cheveux=(style, s["cheveux"][1]), chapeau=hat)
+            HAIR[style](m, own, Hair(m, s["cheveux"][1], own))
+            place_head(m, own, 0)
     for kind in HERO_BEARDS:
         m = parts["Barbe_" + kind] = Mesh(2)
         beard(m, dict(s, barbe=kind), Face(s), s["cheveux"][1])
@@ -932,15 +878,25 @@ def hero_sheet(armature, renders, name, parts):
     """Contrôle du héros : quelques compositions, pour voir formes, coiffures, barbes et cicatrices."""
     looks = [({}, "court", None, None), ({"Fort": 1}, "coiffe", "pleine", "joue"), ({"Mince": 1}, "long", "bouc", "oeil"), ({"Muscle": 1}, "crete", "courte", "nez"),
              ({"Visage_2": 1}, "afro", "moustache", "griffes"), ({"Visage_3": 1}, "locks", "longue", None), ({"Fort": .5, "Muscle": 1}, "ras", None, "joue"), ({}, "carre", None, "nez")]
-    for k, (rank, shapes) in enumerate(zip((None, *HERO_RANKS), ({}, {}, {"Fort": 1}, {}, {"Muscle": 1}, {"Mince": 1}, {}))):
+    bare = {"Nu_torse", "Nu_mains", "Nu_jambes", "Nu_pieds"}
+    sets = [((), {}, "court"), (("novice_tunic", "novice_pants", "novice_boots", "simple_belt"), {}, "court"),
+            (("novice_tunic", "novice_hat", "novice_gloves", "novice_pants", "novice_boots", "simple_belt", "wooden_charm", "copper_earring_g", "copper_earring_d"), {"Fort": 1}, "court"),
+            (("leather_vest", "leather_cap", "leather_gloves", "leather_pants", "leather_boots", "travel_belt", "grin_fang"), {}, "court"),
+            (("banded_vest", "bark_crown", "leather_gloves", "leather_pants", "leather_boots", "twin_belt", "grudge_necklace", "leech_earring_g", "storm_earring_d"), {"Muscle": 1}, "ras"),
+            (("watcher_vest", "stalker_hat", "thorn_gloves", "chase_breeches", "messenger_boots", "alchemist_belt", "moon_charm"), {"Mince": 1}, "carre"),
+            (("shadow_cloak", "thorn_gloves", "chase_breeches", "messenger_boots", "alchemist_belt", "amber_drop", "moonstone_earring_g"), {}, "queue")]
+    hides = {"torse": ("_tunic", "_vest", "_cloak"), "mains": ("_gloves",), "jambes": ("_pants", "_breeches"), "pieds": ("_boots",)}
+    for k, (worn, shapes, hair) in enumerate(sets):
+        shown = {"Corps", "Cheveux_" + hair + ("_couvert" if any(w.endswith(("_hat", "_cap")) for w in worn) else "")} | {"Porte_" + w for w in worn}
+        shown |= {"Nu_" + slot for slot, ends in hides.items() if not any(w.endswith(ends) for w in worn)}
         for part in parts:
-            part.hide_render = part.name.split("/")[-1] not in ("Corps", "Cheveux_court", f"Rang_{rank}")
+            part.hide_render = part.name.split("/")[-1] not in shown
             for key in part.data.shape_keys.key_blocks[1:] if part.data.shape_keys else ():
                 key.value = shapes.get(key.name, 0)
-        portrait_sheet(armature, renders, [(f"{name}_rang{k}_face", "Idle_Calm", .3, 24, 2.65, 1.2), (f"{name}_rang{k}_dos", "Gait_Run", .3, 150, 2.65, 1.2)])
-    for k, (shapes, hair, chin, scar) in enumerate(looks if not os.environ.get("RANGS") else []):
+        portrait_sheet(armature, renders, [(f"{name}_tenue{k}_face", "Idle_Calm", .3, 24, 2.65, 1.2), (f"{name}_tenue{k}_dos", "Gait_Run", .3, 150, 2.65, 1.2)])
+    for k, (shapes, hair, chin, scar) in enumerate(looks if not os.environ.get("TENUES") else []):
         for part in parts:
-            part.hide_render = part.name.split("/")[-1] not in ("Corps", "Cheveux_" + hair, f"Barbe_{chin}", f"Cicatrice_{scar}")
+            part.hide_render = part.name.split("/")[-1] not in ({"Corps", "Cheveux_" + hair, f"Barbe_{chin}", f"Cicatrice_{scar}"} | bare)
             for key in part.data.shape_keys.key_blocks[1:] if part.data.shape_keys else ():
                 key.value = shapes.get(key.name, 0)
         portrait_sheet(armature, renders, [(f"{name}_{k}_tete", "Idle_Calm", .3, 24, .56, 2.18), (f"{name}_{k}_pied", "Idle_Calm", .3, 18, 2.65, 1.2)])
@@ -963,7 +919,7 @@ def main():
         bodies[name].hide_render = True
 
     for name in HERO_TYPES:
-        if only and "heros" not in only:
+        if only and "heros" not in only and name not in only:
             continue
         bodies[name] = build_hero(name, armature)
         export(os.path.join(out, name + ".glb"), [armature, *bodies[name]])

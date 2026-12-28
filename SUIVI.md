@@ -29,7 +29,8 @@
 
 | | Quoi | Quand |
 |---|---|---|
-| ✅ | **Moins mou, plus dur** : combats courts, coup appuyé, niveaux lents, départ pauvre, un pouvoir tous les 5 niveaux (affaiblis à ta demande), le Rieur, et le héros qui change d’allure à chaque rang | 28/12 |
+| ✅ | **L’équipement se voit sur le héros** : chaque chapeau, plastron, gant, ceinture, pantalon, botte et bijou a son modèle ; le rang ne change plus l’apparence | 28/12 |
+| ✅ | **Moins mou, plus dur** : combats courts, coup appuyé, niveaux lents, départ pauvre, un pouvoir tous les 5 niveaux (affaiblis à ta demande), le Rieur | 28/12 |
 | ✅ | **Moins à lire** : demandes, quêtes, menus et dialogues raccourcis d’un tiers, blagues gardées ; ce qu’il faut réunir se voit en images ; ton rang rappelé sur le tableau des quêtes | 28/12 |
 | ✅ | **Allures mélangées en continu** : marche, pas vif, course et sprint se dosent selon la vitesse, pour le héros, les habitants et les bêtes ; petits pas au départ et à l’arrêt | 28/12 |
 | ✅ | **Retours de ta première partie** : marche directe, 3 pas par tour, carte plus grande, parades annoncées et plus dures, expertise d’arme, expérience et fatigue plus lentes, marche redressée, sortie des donjons, quêtes suivies, dépôt au village, barre de chargement | 28/12 |

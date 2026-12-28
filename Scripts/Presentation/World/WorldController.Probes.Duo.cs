@@ -209,6 +209,7 @@ public partial class WorldController
     private async Task ProbeLoneFights(WorldParty guest)
     {
         StandOn(VillageCell);
+        await Until(() => guest.Members[0].Data.Visual!.Parts.Contains("Porte_stalker_hat"), "l'hôte ne voit pas le chapeau que l'ami vient de mettre", 20);
         foreach (bool attacked in new[] { true, false })
         {
             await Until(() => guest.Cell == _dungeonSites[0].Cell && !guest.Busy && _time >= _guestSafeUntil, "l'ami n'est pas à l'entrée du donjon", 30);
@@ -250,6 +251,8 @@ public partial class WorldController
         Probe(!_partyMoods.ContainsKey(DuoMark), "l'ami a hérité des relations de l'hôte");
         Probe(_loadout.Owned.Count > 0 && _progress.Deck.Count > 0 && _heroHp == MaxHeroHp, "l'ami est arrivé sans son équipement");
         await Until(() => _guestNetId != 0, "l'hôte ne reconnaît pas l'ami");
+        _inventory.Add("stalker_hat", 1);
+        Probe(_outfit.Equip("stalker_hat", _inventory), "l'ami ne peut pas mettre son chapeau");
         _partyMoods["Aube d'essai"] = 7;
         SaveNow();
         if (!await FollowInDuo())

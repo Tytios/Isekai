@@ -52,9 +52,9 @@ PALETTE.update({
     "cheveux_blancs": (0.58, 0.58, 0.60), "cheveux_chatains": (0.115, 0.055, 0.026), "cheveux_auburn": (0.150, 0.036, 0.018), "oeil": (0.80, 0.80, 0.78),
     "cicatrice": (0.70, 0.36, 0.30), "iris_brun": (0.075, 0.032, 0.014), "iris_vert": (0.075, 0.180, 0.070), "iris_gris": (0.180, 0.220, 0.260), "iris_bleu": (0.050, 0.170, 0.420), "iris_noisette": (0.160, 0.085, 0.022),
     "sauge": (0.150, 0.200, 0.120), "creme": (0.44, 0.38, 0.28), "brique": (0.260, 0.070, 0.035), "moutarde": (0.330, 0.190, 0.035), "sarcelle": (0.018, 0.115, 0.125), "prune": (0.105, 0.025, 0.070),
-    "semelle": (0.028, 0.018, 0.014), "cuivre": (0.42, 0.17, 0.07),
+    "semelle": (0.028, 0.018, 0.014), "cuivre": (0.42, 0.17, 0.07), "cuir_noir": (0.034, 0.031, 0.034),
 })
-GLOSSY.update({"oeil": 0.25, "nuit": 0.35, "cuivre": 0.4, **{n: 0.62 for n in PALETTE if n.startswith("peau")}, **{n: 0.55 for n in PALETTE if n.startswith("cheveux")}, **{n: 0.3 for n in PALETTE if n.startswith("iris")}})
+GLOSSY.update({"oeil": 0.25, "nuit": 0.35, "cuivre": 0.4, "cuir_noir": 0.72, **{n: 0.62 for n in PALETTE if n.startswith("peau")}, **{n: 0.55 for n in PALETTE if n.startswith("cheveux")}, **{n: 0.3 for n in PALETTE if n.startswith("iris")}})
 
 
 # Peuples et bêtes des failles.

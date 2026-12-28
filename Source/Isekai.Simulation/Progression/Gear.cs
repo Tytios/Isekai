@@ -103,6 +103,9 @@ public sealed class Outfit
 
     public IReadOnlyDictionary<WornSlot, string> Worn => _worn;
 
+    /// <summary>Une pièce a été mise ou retirée : le héros se rhabille à l'écran.</summary>
+    public event Action? Changed;
+
     /// <summary>Un élément par emplacement de la ceinture portée (<c>null</c> : libre).</summary>
     public IReadOnlyList<string?> Belt => _belt;
 
@@ -170,6 +173,7 @@ public sealed class Outfit
 
         _worn[slot] = itemId;
         FitBelt();
+        Changed?.Invoke();
         return true;
     }
 
@@ -183,6 +187,7 @@ public sealed class Outfit
 
         inventory.Add(id, 1);
         FitBelt();
+        Changed?.Invoke();
         return true;
     }
 

@@ -38,6 +38,7 @@ namespace Isekai.Simulation.Network;
 [JsonDerivedType(typeof(TraceMessage), "trace")]
 [JsonDerivedType(typeof(HelloMessage), "hello")]
 [JsonDerivedType(typeof(WelcomeMessage), "welcome")]
+[JsonDerivedType(typeof(OutfitMessage), "outfit")]
 [JsonDerivedType(typeof(SnapshotMessage), "snap")]
 [JsonDerivedType(typeof(WalkerMessage), "walk")]
 [JsonDerivedType(typeof(CreditMessage), "credit")]
@@ -65,7 +66,7 @@ namespace Isekai.Simulation.Network;
 public abstract record NetMessage
 {
     /// <summary>Version du protocole : l'hôte refuse un invité d'une autre version.</summary>
-    public const int Version = 12;
+    public const int Version = 13;
 
     /// <summary>Port UDP par défaut.</summary>
     public const int DefaultPort = 24680;
@@ -91,6 +92,9 @@ public sealed record HelloMessage(int ProtocolVersion, string Name, int Level, i
 
 /// <summary>Hôte → invité : la graine du monde (vérification), l'identifiant réseau de son héros, sa dalle de départ.</summary>
 public sealed record WelcomeMessage(int Seed, int HeroNetId, int Q, int R, bool Accepted, string Reason = "", HeroLook? Look = null) : NetMessage;
+
+/// <summary>Dans les deux sens : je viens de changer de tenue.</summary>
+public sealed record OutfitMessage(HeroLook Look) : NetMessage;
 
 /// <summary>Ce que montre l'instantané : le héros de l'hôte, un monstre, un groupe d'aventuriers.</summary>
 public enum NetEntityKind

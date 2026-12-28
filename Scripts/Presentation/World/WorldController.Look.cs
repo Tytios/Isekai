@@ -6,6 +6,7 @@ using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.UI;
 using Isekai.Simulation.Heroes;
+using Isekai.Simulation.Progression;
 
 namespace Isekai.Presentation.World;
 
@@ -46,25 +47,61 @@ public partial class WorldController
         }
     }
 
-    /// <summary>Le rang d'aventurier se voit : tenue, port, sillage des coups (et l'ami qui joue avec nous le voit aussi).</summary>
-    private void ShowStanding()
+    /// <summary>Ce qu'il porte se voit, pièce par pièce, et sa lame aussi (l'ami qui joue avec nous le voit pareil).</summary>
+    private void ShowOutfit()
     {
-        // Essais : « --rank=6 » habille le héros comme au rang S.
-        int standing = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--rank=", System.StringComparison.Ordinal)) is { } asked ? asked["--rank=".Length..].ToInt() : (int)_guild.Rank;
-        if (_look.Standing != standing)
+        HeroLook dressed = _look.Wearing(DevWear() ?? _outfit.Worn);
+        float edge = Mathf.Clamp(0.4f + (0.5f * (_loadout?.MainHand is { } main && _weaponsById.TryGetValue(main.Id, out WeaponResource? weapon) ? weapon.Power : -1)), 0f, 1f);
+        if (_look == dressed && Mathf.IsEqualApprox(edge, Hero.Visual!.Trail))
         {
-            _look = _look with { Standing = standing };
-            Hero.Visual = Looks.Compose(_plainVisual, _look);
-            _heroView?.Restyle(Hero.Visual);
-            if (_heroView is not null)
-            {
-                _ = TakePortrait();
-            }
+            return;
+        }
+
+        bool changed = _look != dressed;
+        _look = dressed;
+        Hero.Visual = Looks.Compose(_plainVisual, _look, edge);
+        _heroView?.Restyle(Hero.Visual);
+        if (_heroView is not null)
+        {
+            _ = TakePortrait();
+        }
+
+        if (changed)
+        {
+            TellOutfit();
         }
     }
 
-    /// <summary>Apparence d'un autre joueur (absente : héros par défaut).</summary>
-    private UnitVisualResource VisualOf(HeroLook? look) => Looks.Compose(_plainVisual, look ?? Looks.Options.Default);
+    /// <summary>Essais : « --wear=leather_vest,leather_cap » habille le héros sans toucher à son sac.</summary>
+    private Dictionary<WornSlot, string>? DevWear()
+    {
+        const string prefix = "--wear=";
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(prefix, System.StringComparison.Ordinal)) is not { } asked)
+        {
+            return null;
+        }
+
+        var worn = new Dictionary<WornSlot, string>();
+        foreach (ItemResource item in asked[prefix.Length..].Split(',').Where(_itemsById.ContainsKey).Select(id => _itemsById[id]))
+        {
+            foreach (WornSlot slot in Outfit.SlotsFor(item.Gear).Where(s => !worn.ContainsKey(s)).Take(1))
+            {
+                worn[slot] = item.Id;
+            }
+        }
+
+        return worn;
+    }
+
+    /// <summary>Apparence d'un autre joueur (absente : héros par défaut). Une pièce que ce jeu ne connaît pas ne laisse pas de trou.</summary>
+    private UnitVisualResource VisualOf(HeroLook? look)
+    {
+        look ??= Looks.Options.Default;
+        return Looks.Compose(_plainVisual, look.Wearing(look.Clothes().Where(c => _itemsById.TryGetValue(c.Value, out ItemResource? item) && Outfit.SlotsFor(item.Gear).Contains(c.Key))), OtherEdge);
+    }
+
+    /// <summary>Sillage de l'arme des autres joueurs : on ne sait pas ce que vaut la leur.</summary>
+    private const float OtherEdge = 0.4f;
 
     // Ce que porte le héros sur sa dernière photo, et le numéro de celle-ci.
     private string? _portraitGear;
@@ -80,7 +117,7 @@ public partial class WorldController
     private async Task TakePortrait()
     {
         List<HeldItemResource> worn = WornItems().ToList();
-        string gear = _look.Standing + string.Join('|', worn.Concat(StowedItems()).Select(i => i.ResourcePath));
+        string gear = _look.Worn + string.Join('|', worn.Concat(StowedItems()).Select(i => i.ResourcePath));
         if (gear == _portraitGear || DisplayServer.GetName() == "headless")
         {
             return;
@@ -136,29 +173,70 @@ public partial class WorldController
         }
     }
 
-    /// <summary>À chaque rang : sa tenue existe et se montre seule, le port se redresse, et la lame laisse un sillage dès le rang E.</summary>
-    private async Task ProbeStanding()
+    /// <summary>Chaque pièce du jeu a son modèle dans les deux corps, se montre quand on la porte et remplace ce qu'elle couvre.</summary>
+    private async Task ProbeOutfit()
     {
-        HeroLook before = _look;
+        var bodies = Looks.Bodies.Select(b => b.Instantiate()).ToList();
+        List<HashSet<string>> known = bodies.Select(b => b.FindChildren("*", nameof(MeshInstance3D), true, false).Select(m => m.Name.ToString()).ToHashSet()).ToList();
+        bodies.ForEach(b => b.Free());
+        foreach (ItemResource item in Catalog.Items.Where(i => i.Gear != GearKind.None))
+        {
+            foreach (WornSlot slot in Outfit.SlotsFor(item.Gear))
+            {
+                UnitVisualResource visual = Looks.Compose(_plainVisual, _look.Wearing(new Dictionary<WornSlot, string> { [slot] = item.Id }));
+                Probe(known.All(k => visual.Parts.All(k.Contains)), $"{item.Id} : pièce sans modèle ({string.Join(", ", visual.Parts.Where(p => known.Any(k => !k.Contains(p))))})");
+                Probe(visual.Parts.Count(p => p.StartsWith("Nu_", System.StringComparison.Ordinal)) == (item.Gear is GearKind.Chest or GearKind.Gloves or GearKind.Pants or GearKind.Boots ? 3 : 4), $"{item.Id} : ce qu'elle couvre se voit encore");
+            }
+        }
+
+        // Pour de vrai, par le sac : mettre, puis retirer.
+        List<string> Shown() => _heroView.FindChildren("*", nameof(MeshInstance3D), true, false).Cast<MeshInstance3D>().Where(m => m.Visible).Select(m => m.Name.ToString()).ToList();
+        string[] pieces = { "leather_vest", "stalker_hat", "leech_earring" };
+        Dictionary<WornSlot, string> before = _outfit.Worn.ToDictionary(w => w.Key, w => w.Value);
+        foreach (WornSlot slot in before.Keys)
+        {
+            _outfit.Unequip(slot, _inventory);
+        }
+
+        Probe(Shown().Contains("Nu_torse") && Shown().Contains("Nu_pieds"), "déshabillé, le héros n'a pas sa chemise");
+        foreach (string id in pieces)
+        {
+            _inventory.Add(id, 1);
+            _outfit.Equip(id, _inventory);
+        }
+
+        List<string> shown = Shown();
+        Probe(shown.Contains("Porte_leather_vest") && shown.Contains("Porte_stalker_hat") && shown.Contains("Porte_leech_earring_g") && !shown.Contains("Nu_torse"), $"la tenue portée ne se voit pas ({string.Join(", ", shown)})");
+        foreach (WornSlot slot in _outfit.Worn.Keys.ToList())
+        {
+            _outfit.Unequip(slot, _inventory);
+        }
+
+        foreach (string id in pieces)
+        {
+            _inventory.TryRemove(id, 1);
+        }
+
+        foreach (string id in before.Values)
+        {
+            _outfit.Equip(id, _inventory);
+        }
+
+        Probe(_outfit.Worn.Count == before.Count, "l'essai n'a pas rendu sa tenue au héros");
+
+        // Le sillage : la lame de départ n'en laisse pas, une bonne lame si.
         bool armed = _heroView.Armed;
         _heroView.Armed = true;
-        float poise = float.MinValue;
-        for (int standing = 0; standing <= HeroLook.MaxStanding; standing++)
+        foreach (float edge in new[] { 0f, 0.9f })
         {
-            UnitVisualResource visual = Looks.Compose(_plainVisual, before with { Standing = standing });
-            _heroView.Restyle(visual);
-            List<string> shown = _heroView.FindChildren("*", nameof(MeshInstance3D), true, false).Cast<MeshInstance3D>().Where(m => m.Visible && Looks.RankParts.Contains(m.Name.ToString())).Select(m => m.Name.ToString()).ToList();
-            Probe(shown.Count == (standing == 0 ? 0 : 1) && shown.All(n => n == Looks.RankParts[standing]), $"allure {standing} : tenues montrées « {string.Join(", ", shown)} »");
-            Probe(visual.Poise > poise, $"allure {standing} : le port ne se redresse pas");
-            poise = visual.Poise;
+            _heroView.Restyle(Looks.Compose(_plainVisual, _look, edge));
             int drawn = _heroView.Trail?.Drawn ?? 0;
             await _heroView.PlayAction("Melee_1H_Attack_Slice_Horizontal");
-            Probe(((_heroView.Trail?.Drawn ?? 0) > drawn) == (standing > 0), $"allure {standing} : sillage de l'arme");
+            Probe(((_heroView.Trail?.Drawn ?? 0) > drawn) == (edge > 0f), $"sillage de l'arme (qualité {edge})");
         }
 
         _heroView.Armed = armed;
         _heroView.Restyle(Hero.Visual!);
-        Probe(_look.Standing == (int)_guild.Rank, "l'allure ne suit pas le rang");
     }
 
     /// <summary>Introduction et création : chaque option existe dans les deux corps, chaque texte et bouton tient à l'écran.</summary>
@@ -171,7 +249,7 @@ public partial class WorldController
             string file = body.ResourcePath.GetFile();
             foreach (HeroOptionResource option in Looks.Hairs.Concat(Looks.Beards).Concat(Looks.Scars).Where(o => o.Id.Length > 0))
             {
-                Probe(meshes.ContainsKey(option.Part), $"{file} : pièce « {option.Part} » absente");
+                Probe(meshes.ContainsKey(option.Part) && (!Looks.Hairs.Contains(option) || meshes.ContainsKey(option.Part + "_couvert")), $"{file} : pièce « {option.Part} » absente");
             }
 
             Probe(meshes.ContainsKey(Looks.BodyPart), $"{file} : corps absent");

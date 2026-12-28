@@ -374,6 +374,7 @@ public partial class BagMenu : CanvasLayer
         _asking = null;
         _header.Text = _host.BagSummary;
         _coins.Copper = _host.Copper;
+        _preview?.Restyle(_host.HeroVisual);
         _preview?.Wear(_host.HeldItems, _host.StowedItems);
         ItemText.Clear(_left);
         ItemText.Clear(_right);

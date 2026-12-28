@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Isekai.Simulation.Common;
+using Isekai.Simulation.Progression;
 
 namespace Isekai.Simulation.Heroes;
 
@@ -45,10 +46,28 @@ public sealed record HeroLook
 
     public string Scar { get; init; } = string.Empty;
 
-    /// <summary>Allure gagnée avec le rang d'aventurier, de 0 (F) à <see cref="MaxStanding"/> (S) : elle suit le rang, on ne la choisit pas.</summary>
-    public int Standing { get; init; }
+    /// <summary>Ce qu'il porte, « emplacement=objet » séparés par des points-virgules : l'autre joueur le voit habillé pareil.</summary>
+    /// <remarks>Un texte plutôt qu'un dictionnaire : deux apparences identiques restent égales.</remarks>
+    public string Worn { get; init; } = string.Empty;
 
-    public const int MaxStanding = 6;
+    /// <summary>La même personne, habillée autrement.</summary>
+    public HeroLook Wearing(IEnumerable<KeyValuePair<WornSlot, string>> pieces)
+        => this with { Worn = string.Join(';', pieces.OrderBy(p => p.Key).Select(p => $"{p.Key}={p.Value}")) };
+
+    /// <summary>Les pièces portées ; ce qui ne se lit pas est ignoré.</summary>
+    public IReadOnlyDictionary<WornSlot, string> Clothes()
+    {
+        var clothes = new Dictionary<WornSlot, string>();
+        foreach (string piece in (Worn ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (piece.Split('=') is [var slot, { Length: > 0 } item] && Enum.TryParse(slot, out WornSlot at) && Enum.IsDefined(at))
+            {
+                clothes[at] = item;
+            }
+        }
+
+        return clothes;
+    }
 }
 
 /// <summary>Ce que l'écran de création propose. La première valeur de chaque liste est celle par défaut.</summary>
@@ -86,7 +105,7 @@ public sealed record HeroLookOptions(
         HairColor = Known(HairColors, look.HairColor),
         Beard = Known(Beards, look.Beard),
         Scar = Known(Scars, look.Scar),
-        Standing = Math.Clamp(look.Standing, 0, HeroLook.MaxStanding),
+        Worn = look.Worn ?? string.Empty,
     };
 
     /// <summary>Une apparence tirée au sort. Le nom déjà choisi est gardé ; barbes (type 1 seulement) et cicatrices restent rares.</summary>

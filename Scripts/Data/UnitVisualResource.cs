@@ -110,10 +110,6 @@ public partial class UnitVisualResource : Resource
     [Export]
     public Godot.Collections.Dictionary<string, float> Shapes { get; set; } = new();
 
-    /// <summary>Port du personnage, par-dessus ses animations : de -1 (voûté) à 1 (fier).</summary>
-    [Export(PropertyHint.Range, "-1,1,0.05")]
-    public float Poise { get; set; }
-
     /// <summary>Sillage de sa lame quand il frappe, de 0 (aucun) à 1.</summary>
     [Export(PropertyHint.Range, "0,1,0.05")]
     public float Trail { get; set; }

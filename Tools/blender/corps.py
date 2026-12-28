@@ -901,6 +901,8 @@ def arm(m, s):
              (.580, .046, .047, .016, z, UP), (.625, .045, .046, .021, z, blend(UP, LOW, .5)), (.690, .054, .050, .014, z, LOW), (.760, .051, .046, .011, z, LOW), (.850, .040, .036, .008, z, LOW), (.930, .030, .0265, .005, z, blend(LOW, HAND, .15)), (.972, .029, .025, .004, z, blend(LOW, HAND, .7))]
     base = [(x, r1 * k * bulk(x), r2 * k * bulk(x), d1, d2, w) for x, r1, r2, d1, d2, w in shape]
     sleeve, fore, cuff = s["manches"]
+    # Tout le bras d'un coup, ou seulement ce que demande « bras » : la tenue du héros se fait pièce par pièce.
+    wants = lambda what: what in s.get("bras", ("peau", "manches", "brassard", "main"))
 
     def layer(x0, x1, mat, lift, tint=None, caps=True):
         xs = [p[0] for p in base]
@@ -911,21 +913,25 @@ def arm(m, s):
             e = lift(x) if callable(lift) else lift
             rows.append((x, *(monotone(xs, [p[c] for p in base], x) + e for c in (1, 2)), monotone(xs, [p[3] for p in base], x), monotone(xs, [p[4] for p in base], x), blend(base[i][5], base[i + 1][5], (x - xs[i]) / (xs[i + 1] - xs[i]))))
         return limb(m, rows, mat, tint=tint, caps=caps)
-    layer(.110, .972, s["peau"], 0)
+    if wants("peau"):
+        layer(.110, .972, s["peau"], 0)
+    if wants("poignet"):
+        layer(.890, .972, s["peau"], 0)
     bare = s["peau"]
     crease = lambda amp: (lambda x: .009 + amp * math.sin(x * 95) * gauss(x - .60, .10))
-    if sleeve != bare:
+    if sleeve != bare and wants("manches"):
         end = .972 if fore == sleeve else s.get("manche_courte", .400)
         layer(.112, min(end, .930), sleeve, crease(.0035))
         hem = min(end, .930)
         limb(m, [(hem - .018, *(v + .013 for v in _radius(base, hem)), .004, z, _w(base, hem)), (hem + .004, *(v + .014 for v in _radius(base, hem)), .004, z, _w(base, hem))], s.get("ourlet", sleeve))
-    if fore not in (bare, sleeve):
+    if fore not in (bare, sleeve) and wants("manches"):
         layer(.300, .930, fore, lambda x: .005 + .003 * math.sin(x * 100) * gauss(x - .60, .10) + s.get("ampleur", 0) * gauss(x - .84, .10))
         limb(m, [(.900, *(v + .010 for v in _radius(base, .900)), .006, z, LOW), (.934, *(v + .011 for v in _radius(base, .920)), .005, z, LOW)], s.get("ourlet", fore))
-    if cuff:
+    if cuff and wants("brassard"):
         bracer(m, s, base, cuff)
-    hand(m, s, k)
-    if s.get("epaulieres"):
+    if wants("main"):
+        hand(m, s, k)
+    if s.get("epaulieres") and "bras" not in s:
         pauldron(m, s, k)
 
 
@@ -995,7 +1001,13 @@ def pauldron(m, s, k):
 
 # ------------------------------------------------------------------ jambes et bottes
 
-def leg(m, s):
+def arm_size(s):
+    """Grosseur des bras, pour les épaulières."""
+    return (.80 if s.get("femme") else .96) * (1 + (s.get("carrure", 1) - 1) * .75) + s.get("gras", 0) * .28
+
+
+def leg_rows(s):
+    """Mesures de la jambe gauche, de la hanche à la cheville : (hauteur, rayons, décalages, poids)."""
     x, f, fat, muscle = .105, s.get("femme", False), s.get("gras", 0), s.get("muscle", .4)
     k = (.98 if f else 1.0) * (1 + (s.get("carrure", 1) - 1) * .55) + fat * .30
     up, low, foot, toes = {"upperleg.l": 1}, {"lowerleg.l": 1}, {"foot.l": 1}, {"toes.l": 1}
@@ -1004,14 +1016,31 @@ def leg(m, s):
     shape = [(1.235, .070, .096, x - .014, 0, blend({"hips": 1}, up, .45)), (1.130, .092, .112, x + .002, -.002, blend({"hips": 1}, up, .85)), (1.000, .090, .104, x + .004, -.010, up), (.850, .072, .084, x, -.016, up), (.740, .061, .070, x, -.022, up), (.665, .057, .064, x, -.022, knee),
              (.590, .055, .064, x + .002, -.002, low), (.480, .060 * calf, .070 * calf, x + .003, .026, low), (.360, .049, .056, x, .042, low), (.240, .036, .042, x, .048, low), (.170, .034, .042, x, .048, low)]
     rows = [(z, r1 * k, r2 * k, d1, d2, w) for z, r1, r2, d1, d2, w in shape]
+    return k, knee, rows
+
+
+def leg_point(s, turn, z, lift=0.0):
+    """Point de la jambe gauche : angle (degrés, 0 = devant, 90 = dehors), hauteur."""
+    rows = leg_rows(s)[2]
+    r1, r2, d1, d2 = (monotone([-r[0] for r in rows], [r[c] for r in rows], -z) for c in (1, 2, 3, 4))
+    a = math.radians(turn)
+    puff = s.get("bouffant", 0) * .035 * gauss(z - .72, .22)
+    return Vector((d1 + math.sin(a) * (r1 + lift + puff), d2 - math.cos(a) * (r2 + lift + puff), z))
+
+
+def leg(m, s):
+    x, wants = .105, lambda what: what in s.get("jambe", ("pantalon", "pied"))
+    k, knee, rows = leg_rows(s)
     baggy = s.get("bouffant", 0)
     full = [(z, r1 + .006 + baggy * .035 * gauss(z - .72, .22) + .0035 * math.sin(z * 75) * (gauss(z - .66, .07) + gauss(z - 1.06, .06)), r2 + .006 + baggy * .035 * gauss(z - .72, .22), d1, d2, w) for z, r1, r2, d1, d2, w in rows]
-    limb(m, full, s["pantalon"], axis="z", sides=16)
-    if s["bottes"]:
-        boots(m, s, rows)
-    else:
-        bare_foot(m, s, k)
-    if s.get("genouilleres"):
+    if wants("pantalon"):
+        limb(m, full, s["pantalon"], axis="z", sides=16)
+    if wants("pied"):
+        if s["bottes"]:
+            boots(m, s, rows)
+        else:
+            bare_foot(m, s, k)
+    if s.get("genouilleres") and wants("pantalon"):
         c, mat = Vector((x, -.090 * k, .672)), s["genouilleres"]
         rows2 = []
         for t, e in ((1.0, -.012), (.96, .004), (.62, .020), (.25, .028)):
@@ -1041,7 +1070,8 @@ def boots(m, s, leg_rows):
     top = s.get("tige", .46)
     zs = [-r[0] for r in leg_rows]
     at = lambda z, c: monotone(zs, [r[c] for r in leg_rows], -z)
-    ring = lambda z, e: (z, at(z, 1) + e, at(z, 2) + e, at(z, 3), at(z, 4), low)
+    ample = s.get("ample", 0)
+    ring = lambda z, e: (z, at(z, 1) + e + ample, at(z, 2) + e + ample, at(z, 3), at(z, 4), low)
     shaft = [ring(top, .013), ring((top + .20) / 2 + .05, .012), ring(.26, .014), (.180, .047, .056, x, .046, blend(low, foot, .35)), (.120, .050, .062, x, .044, foot), (.080, .050, .064, x, .044, foot)]
     limb(m, shaft, boot, axis="z", sides=16)
     # Revers.

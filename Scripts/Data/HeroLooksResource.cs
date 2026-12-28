@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Heroes;
+using Isekai.Simulation.Progression;
 
 namespace Isekai.Data;
 
@@ -34,11 +35,30 @@ public partial class HeroLooksResource : Resource
     [Export]
     public string MuscleShape { get; set; } = "Muscle";
 
-    /// <summary>Tenue ajoutée à chaque rang d'aventurier, de F (rien) à S.</summary>
-    [Export]
-    public string[] RankParts { get; set; } = System.Array.Empty<string>();
+    /// <summary>Une pièce portée : ce préfixe, puis l'identifiant de l'objet (<c>Tools/blender/tenues.py</c>).</summary>
+    public const string WornPart = "Porte_";
 
-    /// <summary>Couleur du sillage de l'arme, du premier rang au dernier.</summary>
+    /// <summary>Boucles d'oreilles : un maillage par côté.</summary>
+    private const string LeftSide = "_g";
+    private const string RightSide = "_d";
+
+    /// <summary>Coiffure aplatie, pour ne pas percer le chapeau.</summary>
+    private const string UnderHat = "_couvert";
+
+    /// <summary>Ce qu'on voit tant que rien ne le couvre : chemise, mains, chausses, pieds nus.</summary>
+    private static readonly Dictionary<WornSlot, string> Bare = new()
+    {
+        [WornSlot.Chest] = "Nu_torse",
+        [WornSlot.Gloves] = "Nu_mains",
+        [WornSlot.Pants] = "Nu_jambes",
+        [WornSlot.Boots] = "Nu_pieds",
+    };
+
+    /// <summary>Chapeaux ouverts (couronnes) : les cheveux gardent leur volume.</summary>
+    [Export]
+    public string[] OpenHats { get; set; } = System.Array.Empty<string>();
+
+    /// <summary>Couleur du sillage de l'arme, de la plus simple à la meilleure.</summary>
     [Export]
     public Gradient? TrailColors { get; set; }
 
@@ -82,7 +102,8 @@ public partial class HeroLooksResource : Resource
     /// <summary>L'apparence demandée, sous la forme que le moteur sait afficher.</summary>
     /// <param name="from">Apparence de base du héros : échelle, animations, arme.</param>
     /// <param name="wanted">Choix du joueur.</param>
-    public UnitVisualResource Compose(UnitVisualResource from, HeroLook wanted)
+    /// <param name="edge">Qualité de l'arme en main, de 0 à 1 : une bonne lame laisse un sillage.</param>
+    public UnitVisualResource Compose(UnitVisualResource from, HeroLook wanted, float edge = 0f)
     {
         HeroLook look = Options.Clean(wanted);
         var visual = (UnitVisualResource)from.Duplicate();
@@ -90,12 +111,19 @@ public partial class HeroLooksResource : Resource
         float height = Mathf.Lerp(HeightRange.X, HeightRange.Y, look.Height);
         visual.Scale = from.Scale * height;
         visual.LabelHeight = from.LabelHeight * height;
-        visual.Parts = new[] { BodyPart, Find(Hairs, look.Hair)?.Part, Find(Beards, look.Beard)?.Part, Find(Scars, look.Scar)?.Part, look.Standing < RankParts.Length ? RankParts[look.Standing] : null }
+        IReadOnlyDictionary<WornSlot, string> clothes = look.Clothes();
+        string? hair = Find(Hairs, look.Hair)?.Part;
+        if (!string.IsNullOrEmpty(hair) && clothes.TryGetValue(WornSlot.Hat, out string? hat) && !OpenHats.Contains(hat))
+        {
+            hair += UnderHat;
+        }
+
+        visual.Parts = new[] { BodyPart, hair, Find(Beards, look.Beard)?.Part, Find(Scars, look.Scar)?.Part }
+            .Concat(clothes.Select(c => PartOf(c.Key, c.Value)))
+            .Concat(Bare.Where(b => !clothes.ContainsKey(b.Key)).Select(b => b.Value))
             .Where(p => !string.IsNullOrEmpty(p)).Select(p => p!).ToArray();
-        float standing = look.Standing / (float)HeroLook.MaxStanding;
-        visual.Poise = Mathf.Lerp(-1f, 1f, standing);
-        visual.Trail = standing;
-        visual.TrailColor = TrailColors?.Sample(standing) ?? Colors.White;
+        visual.Trail = edge;
+        visual.TrailColor = TrailColors?.Sample(edge) ?? Colors.White;
         visual.Shapes = new Godot.Collections.Dictionary<string, float>
         {
             [SlimShape] = Mathf.Max(0f, -look.Build),
@@ -134,6 +162,9 @@ public partial class HeroLooksResource : Resource
         string? asked = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(prefix, System.StringComparison.Ordinal));
         return asked is not null && int.TryParse(asked[prefix.Length..], out int seed) ? Options.Random(new SeededRandom(seed)) : null;
     }
+
+    /// <summary>Maillage d'une pièce portée à cet endroit.</summary>
+    public static string PartOf(WornSlot slot, string item) => WornPart + item + slot switch { WornSlot.LeftEar => LeftSide, WornSlot.RightEar => RightSide, _ => string.Empty };
 
     private static HeroOptionResource? Find(IEnumerable<HeroOptionResource> options, string id) => options.FirstOrDefault(o => o.Id == id);
 

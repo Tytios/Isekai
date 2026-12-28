@@ -101,7 +101,7 @@ public partial class UnitView : Node3D
             if (visual.Parts.Length > 0)
             {
                 ModelDresser.Apply(model, visual);
-                Carry(visual);
+                LeaveTrail(visual);
             }
             else
             {
@@ -132,13 +132,12 @@ public partial class UnitView : Node3D
         PlayIdle();
     }
 
-    private Bearing? _bearing;
     private WeaponTrail? _trail;
 
     /// <summary>Sillage de l'arme, s'il en laisse un.</summary>
     public WeaponTrail? Trail => _trail;
 
-    /// <summary>Change la tenue et le port sans recréer le modèle : le geste en cours ne s'interrompt pas.</summary>
+    /// <summary>Change la tenue sans recréer le modèle : le geste en cours ne s'interrompt pas.</summary>
     public void Restyle(UnitVisualResource visual)
     {
         if (_model is not null)
@@ -146,23 +145,13 @@ public partial class UnitView : Node3D
             _visual = visual;
             _model.Scale = Vector3.One * visual.Scale;
             ModelDresser.Apply(_model, visual);
-            Carry(visual);
+            LeaveTrail(visual);
         }
     }
 
-    /// <summary>Le port et le sillage : ce que le rang change en plus de la tenue.</summary>
-    private void Carry(UnitVisualResource visual)
+    /// <summary>Le sillage de la lame, selon l'arme.</summary>
+    private void LeaveTrail(UnitVisualResource visual)
     {
-        if (_bearing is null && _model?.FindChildren("*", nameof(Skeleton3D), true, false) is { Count: > 0 } skeletons)
-        {
-            skeletons[0].AddChild(_bearing = new Bearing { Name = "Bearing" });
-        }
-
-        if (_bearing is not null)
-        {
-            _bearing.Poise = visual.Poise;
-        }
-
         if (_trail is null && visual.Trail > 0f)
         {
             AddChild(_trail = new WeaponTrail { Name = "WeaponTrail" });

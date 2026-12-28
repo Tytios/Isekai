@@ -150,7 +150,11 @@ public partial class WorldController : IBagHost, ICraftHost
     }
 
     private Outfit NewOutfit(IReadOnlyDictionary<WornSlot, string>? worn, IEnumerable<string?>? belt)
-        => new(Catalog.Items.Where(i => i.Gear != GearKind.None).ToDictionary(i => i.Id, i => i.ToGear()), worn, belt) { Effective = piece => _upkeep.Effective(piece, SolidityOf(piece.ItemId)), Works = piece => _upkeep.ConditionOf(piece.ItemId, SolidityOf(piece.ItemId)) != Condition.Spent };
+    {
+        var outfit = new Outfit(Catalog.Items.Where(i => i.Gear != GearKind.None).ToDictionary(i => i.Id, i => i.ToGear()), worn, belt) { Effective = piece => _upkeep.Effective(piece, SolidityOf(piece.ItemId)), Works = piece => _upkeep.ConditionOf(piece.ItemId, SolidityOf(piece.ItemId)) != Condition.Spent };
+        outfit.Changed += ShowOutfit;
+        return outfit;
+    }
 
     /// <summary>Tenue de recrue et premier bandage : nouvelle partie sans formation, ou ancienne sauvegarde.</summary>
     private void GiveStartingGear(bool wear)

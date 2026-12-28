@@ -332,6 +332,7 @@ public partial class WorldController
     private void ShowHeldItems()
     {
         _heroView.SetHeldItems(WornItems(), StowedItems());
+        ShowOutfit();
         _ = TakePortrait();
     }
 

@@ -297,7 +297,7 @@ colors = PackedColorArray(0.8, 0.85, 0.9, 1, 0.55, 0.78, 1, 1, 0.2, 0.62, 1, 1)
 [resource]
 script = ExtResource("s1")
 Bodies = [ExtResource("b1"), ExtResource("b2")]
-RankParts = PackedStringArray("", "Rang_E", "Rang_D", "Rang_C", "Rang_B", "Rang_A", "Rang_S")
+OpenHats = PackedStringArray("bark_crown")
 TrailColors = SubResource("Trail")
 FaceShapes = PackedStringArray("", "Visage_2", "Visage_3")
 SkinMaterial = "peau_rosee"

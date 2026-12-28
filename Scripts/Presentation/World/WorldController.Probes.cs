@@ -123,7 +123,7 @@ public partial class WorldController
                 await ProbeRevival();
                 await ProbeGreats();
                 await ProbeRival();
-                await ProbeStanding();
+                await ProbeOutfit();
                 await ProbeCollection();
             }
 

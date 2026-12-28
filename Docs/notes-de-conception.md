@@ -73,7 +73,7 @@ Constat de l'auteur : le jeu est trop mou. Il manque de réponse immédiate, sur
 - **Carte du monde** (touche M, 24/12/2026, demandé par l'auteur) : la vue passe dans les yeux du héros, qui déplie un parchemin à deux mains. On y voit ce qu'il a exploré (forêts, collines, eaux, chemins, ruines, camp, hameau) ; tout le reste est sous une brume d'encre. Glisser ou ZQSD pour déplacer, molette pour approcher. Ce qui a été exploré est gardé dans la sauvegarde (`CellRuns`).
 - **Rien ne pousse dans les bâtiments** : ni sur le sol du centre de formation, ni dans le hameau.
 - **Cueillir prend un instant** : le héros s'agenouille, fouille les feuilles, tire, regarde et range. Il ne peut rien faire d'autre pendant ce temps.
-- **L'équipement porté se voit** sur le personnage : rangé (fourreau, dos, carquois) en exploration, en main au combat, et en aperçu dans le sac.
+- **L'équipement porté se voit** sur le personnage, armes et vêtements (§6.3) : armes rangées (fourreau, dos, carquois) en exploration, en main au combat, et en aperçu dans le sac.
 
 ### 5.2 Donjons (25/12/2026, demandé par l'auteur, réalisé)
 
@@ -226,11 +226,14 @@ Embellir sans ajouter un polygone ni refaire une texture : dans un style à face
 - **Un pouvoir tous les 5 niveaux**, un parmi trois (`HeroPowers`). Une compétence ajoute un chiffre, un pouvoir change la façon de jouer. Première version **jugée bien trop forte par l'auteur** (une carte gratuite par tour) : règle retenue, **jamais de carte ni d'attaque gratuite**, 1 PD d'économie au plus par effet, et une attaque coûte toujours au moins 1.
 - Les compétences qui donnaient trop ont baissé aussi : Curée 1 PD, Ouverture parfaite +1, Enchaînement net +1, Riposte +1, Garde haute 2, Peau dure +3.
 
-### 6.3 Ça se voit (28/12/2026, demandé par l'auteur, réalisé)
+### 6.3 Ça se voit : l'équipement, pas le rang (28/12/2026, corrigé par l'auteur, réalisé)
 
-- À chaque **rang d'aventurier**, le héros change : une épaulière au rang E, des pans de cuir au D, les deux épaules au C, la cuirasse au B, l'or au A, l'acier noir au S. La tenue suit le corps choisi et ne donne aucun chiffre. Rien dans le dos : les armes s'y rangent.
-- Son **port** se redresse : épaules basses au rang F, dos droit au rang S (`Bearing`).
-- Sa lame laisse un **sillage**, à peine visible au rang E, long et bleu au rang S (`WeaponTrail`).
+- **Ce que le héros porte se voit sur lui, pièce par pièce** : chaque objet de tenue a son modèle, à l'image de son icône (`Tools/blender/tenues.py`, un maillage « Porte_ » + identifiant par objet, dans les deux corps).
+- Sans rien, il a sa chemise, ses chausses et les pieds nus. Sous un chapeau, sa coiffure s'aplatit ; une couronne la laisse libre (`OpenHats`).
+- Le changement est immédiat : dans le monde, dans le sac, sur son portrait, et chez l'ami qui joue avec lui (`OutfitMessage`).
+- Le **sillage** de la lame dépend de l'arme : rien pour l'épée émoussée du départ, un ruban pour une bonne arme (`WeaponTrail`).
+- **Le rang d'aventurier ne change pas l'apparence** (première version refusée par l'auteur).
+- Nouvelle pièce de tenue : l'ajouter aussi dans `tenues.py` ; un contrôle signale tout objet sans modèle.
 
 ## 7. Système de cartes et règles de combat
 

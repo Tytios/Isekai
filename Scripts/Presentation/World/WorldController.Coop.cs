@@ -178,6 +178,18 @@ public partial class WorldController
             case WelcomeMessage welcome when IsGuest:
                 OnWelcome(welcome);
                 break;
+            case OutfitMessage outfit when IsGuest:
+                _hostLook = outfit.Look;
+                foreach (Puppet host in _puppets.Values.Where(p => p.Entity.Kind == NetEntityKind.Hero))
+                {
+                    host.View.Restyle(VisualOf(_hostLook));
+                }
+
+                break;
+            case OutfitMessage outfit when _role == NetRole.Host && _parties.FirstOrDefault(p => p.RemotePeer == peer) is { } friend:
+                friend.Members[0].Data.Visual = VisualOf(outfit.Look);
+                friend.Members[0].View.Restyle(friend.Members[0].Data.Visual!);
+                break;
             case SnapshotMessage snapshot when IsGuest:
                 ApplySnapshot(snapshot);
                 break;
@@ -412,6 +424,22 @@ public partial class WorldController
     }
 
     // ───────────────────────────── Invité ─────────────────────────────
+
+    /// <summary>J'ai changé de tenue : l'autre joueur le voit.</summary>
+    private void TellOutfit()
+    {
+        if (IsGuest && _guestNetId != 0)
+        {
+            Game.Instance.Net.Send(1, new OutfitMessage(_look));
+        }
+        else if (_role == NetRole.Host)
+        {
+            foreach (long peer in _parties.Select(p => p.RemotePeer).OfType<long>())
+            {
+                Game.Instance.Net.Send(peer, new OutfitMessage(_look));
+            }
+        }
+    }
 
     private void SendHello()
     {

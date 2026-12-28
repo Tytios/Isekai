@@ -4,7 +4,7 @@ using Godot;
 
 namespace Isekai.Presentation.World;
 
-/// <summary>Sillage laissé par la lame pendant un coup : à peine un souffle aux premiers rangs, un ruban de lumière au rang S.</summary>
+/// <summary>Sillage laissé par la lame pendant un coup : rien pour une lame émoussée, un ruban de lumière pour une bonne lame.</summary>
 public partial class WeaponTrail : MeshInstance3D
 {
     /// <summary>En dessous, la lame ne fend pas l'air (elle s'arme, ou se range), en m/s.</summary>
