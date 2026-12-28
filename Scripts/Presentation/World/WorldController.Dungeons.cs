@@ -108,7 +108,7 @@ public partial class WorldController
 
             if (site.View is null && _map.Contains(site.Cell))
             {
-                Node3D gate = GD.Load<PackedScene>("res://Assets/Models/Generated/village/dungeon_gate.glb").Instantiate<Node3D>();
+                Node3D gate = (_gateModel ??= GD.Load<PackedScene>("res://Assets/Models/Generated/village/dungeon_gate.glb")).Instantiate<Node3D>();
                 gate.Name = "Dungeon_" + site.Data.Id;
                 Grid.AddChild(gate);
                 gate.GlobalPosition = site.At;
@@ -129,13 +129,17 @@ public partial class WorldController
         }
     }
 
+    // Gardés d'un porche à l'autre : rechargés à chaque fois, ils tombaient parfois pendant que le moteur les libérait (erreur rare).
+    private PackedScene? _gateModel;
+    private PackedScene? _lanternModel;
+
     /// <summary>La lanterne qu'on prend en descendant là où l'on n'y voit rien : elle se voit du dehors.</summary>
-    private static void HangLantern(Node3D gate)
+    private void HangLantern(Node3D gate)
     {
         var hook = new Node3D { Name = "Lantern", Position = new Vector3(0.62f, 2.1f, 0.12f) };
         var iron = new StandardMaterial3D { AlbedoColor = new Color(0.13f, 0.12f, 0.12f), Roughness = 0.8f };
         hook.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.014f, BottomRadius = 0.014f, Height = 1.45f, RadialSegments = 5, Rings = 1, Material = iron }, Position = Vector3.Up * 1.05f });
-        var lamp = GD.Load<PackedScene>("res://Assets/Models/Generated/den/den_lantern.glb").Instantiate<Node3D>();
+        var lamp = (_lanternModel ??= GD.Load<PackedScene>("res://Assets/Models/Generated/den/den_lantern.glb")).Instantiate<Node3D>();
         lamp.Scale = Vector3.One * 1.6f;
         hook.AddChild(lamp);
         hook.AddChild(new OmniLight3D { LightColor = new Color(1f, 0.74f, 0.44f), LightEnergy = 1.6f, OmniRange = 5f, OmniAttenuation = 1.2f, Position = new Vector3(0f, 0.1f, 0.6f) });
