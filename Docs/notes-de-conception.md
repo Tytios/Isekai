@@ -1127,6 +1127,7 @@ Le monde avance par quarts de journée, que le héros regarde ou non. Tout est d
 ### 11.6 Poids, dépeçage et montures (24/12/2026, demandé par l'auteur, réalisé)
 
 - **Poids** : 30 kg, plus 1,5 kg par niveau. Au-delà de 70 % on ralentit, au-delà de 120 % on ne sprinte plus, au double on ne bouge plus. On peut toujours poser des choses.
+- **Gestes de métier (28/12/2026)** : chaque récolte a le sien (`Gesture` dans `Data/Gathering/`) : fendre, piocher, cueillir debout, un genou au sol, dépecer au couteau. Le héros s'approche d'abord à la bonne distance. Une sonde mesure que l'outil frappe du tranchant.
 - **Dépeçage** : une grosse bête laisse une carcasse. On la débite sur place en quartiers de 15 kg, à démonter soi-même au niveau 3 du métier, ou à confier au dépeceur de la guilde.
 - **Le dépeceur de la guilde (28/12/2026, demandé par l'auteur, réalisé)** : chaque hall a sa salle de dépeçage, derrière une porte à côté de la cheminée. Les bêtes de plus de 100 kg ne se débitent que là : on les marque, la charrette de la guilde les emporte, et la première attend sur la table. Deux choix : garder les parties de valeur (la guilde en prend une sur cinq) ou tout lui vendre (moins un cinquième). Ursule à La Croisée, Tancrède à Combegrise, maître Ansgar à Hautegarde, seul à ouvrir les noyaux.
 - **Cheval** : il s'achète à l'écurie, porte 60 kg dans ses sacoches, marche plus vite et sprinte plus longtemps. Touche H pour monter ou descendre.

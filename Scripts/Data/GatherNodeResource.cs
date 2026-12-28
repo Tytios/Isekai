@@ -65,6 +65,10 @@ public partial class GatherNodeResource : Resource
     [Export]
     public PackedScene? Tool { get; set; }
 
+    /// <summary>Geste du héros : « Gather » (un genou au sol), « Work_Pluck » (debout), « Work_Chop » (hache), « Work_Mine » (pioche).</summary>
+    [Export]
+    public string Gesture { get; set; } = "Gather";
+
     /// <summary>Couleur des éclats sous l'outil.</summary>
     [Export]
     public Color ChipColor { get; set; } = new(0.55f, 0.42f, 0.28f);

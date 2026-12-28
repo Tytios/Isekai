@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/tongs.glb" id="tongs"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/bandage_roll.glb" id="bandage_roll"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/hearth.glb" id="hearth"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/couteau_veneur.glb" id="knife"]
 
 [resource]
 script = ExtResource("script")
@@ -18,5 +19,6 @@ Hammer = ExtResource("hammer")
 Anvil = ExtResource("anvil")
 Stone = ExtResource("stone_block")
 Tongs = ExtResource("tongs")
+Knife = ExtResource("knife")
 BandageRoll = ExtResource("bandage_roll")
 Hearth = ExtResource("hearth")

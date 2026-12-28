@@ -98,7 +98,7 @@ public partial class WorldController
             return "Il n'en reste rien.";
         }
 
-        Butcher(carcass, carcass.Quarters);
+        Butcher(carcass, carcass.Quarters, cut: false);
         _hauled.Add(carcass);
         LearnTrade(Profession.Butcher, CutXp * carcass.Quarters);
         SaveNow();

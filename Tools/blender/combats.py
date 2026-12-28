@@ -258,10 +258,11 @@ def settle(frames, guard, into=.16, back=.26):
 
 EASE = {"io": lambda u: u * u * (3 - 2 * u), "in": lambda u: u ** 2.2, "out": lambda u: 1 - (1 - u) ** 2.2, "lin": lambda u: u}
 
+# wrist : tour du poignet autour du manche, en degrés, pour présenter le tranchant dans le sens du coup.
 # level : 0, poignets et lame suivent la poitrine ; 1, ils visent droit devant, quelle que soit la torsion du corps.
 # Garde de base : pied gauche devant, genoux fléchis, corps de trois quarts.
 STANCE = dict(hips=(0, .02, -.075), yaw=-20, tilt=0, roll=0, lean=6, twist=-6, nod=2, look=20, fl=(.135, -.235, 0), fr=(-.165, .215, 0), tl=0, tr=0, out=(8, -34),
-              l=(.255, -.300, 1.420), r=(-.265, -.285, 1.360), lp=(.7, .5, -.8), rp=(-.7, .5, -.8), blade=(.12, -.80, .55), lblade=None, grip=None, level=0)
+              l=(.255, -.300, 1.420), r=(-.265, -.285, 1.360), lp=(.7, .5, -.8), rp=(-.7, .5, -.8), blade=(.12, -.80, .55), lblade=None, grip=None, level=0, wrist=0)
 
 
 def interpolate(a, b, u, pivot):
@@ -306,7 +307,7 @@ def pose(body, p):
     right = place(p["r"])
     blade = carried @ Vector(p["blade"]).normalized()
     shoulder = at["upperarm.r"]
-    body.reach(frame, "r", right, chest @ Vector(p["rp"]), body.hand("r", blade, right - shoulder + Vector((0, 0, -.05))))
+    body.reach(frame, "r", right, chest @ Vector(p["rp"]), body.hand("r", blade, Matrix.Rotation(math.radians(p["wrist"]), 3, blade) @ (right - shoulder + Vector((0, 0, -.05)))))
     if p["grip"] is not None:  # la main gauche tient le manche, à cette distance de la droite
         slot = body.head["handslot.r"] - body.head["wrist.r"]
         haft = body.solve(frame)[1]["wrist.r"] + frame.turn["wrist.r"] @ slot + blade * p["grip"]
@@ -392,6 +393,61 @@ CLUB = with_(BRUTE, blade=(-.10, -.75, .55), r=(-.420, -.260, 1.220))
 CLAWS = with_(STANCE, hips=(0, .10, -.22), lean=30, nod=-14, l=(.330, -.420, 1.480), r=(-.330, -.400, 1.450), fl=(.22, -.22, 0), fr=(-.22, .20, 0), lp=(1, .5, .1), rp=(-1, .5, .1), blade=(0, -.8, -.3), lblade=(0, -.8, -.3))
 
 
+# ------------------------------------------------------------------ les métiers
+
+# Au travail : pieds écartés, bien calé, les deux mains sur le manche.
+LABOUR = with_(STANCE, hips=(0, .05, -.10), yaw=-8, look=8, lean=12, twist=-4, fl=(.21, -.17, 0), fr=(-.21, .13, 0), out=(14, -20),
+               r=(-.120, -.370, 1.300), blade=(.30, -.62, .72), grip=-.21, lp=(.9, .3, -.7), rp=(-1, .4, -.4))
+
+
+def landing(b, p, target, along=.73, edge=.40):
+    """Règle le poignet pour que le tranchant (à along sur le manche, à edge devant lui) tombe pile sur target."""
+    p = with_(p, level=1)
+    for _ in range(4):
+        frame = pose(b, p)
+        at = b.solve(frame)[1]["wrist.r"] + frame.turn["wrist.r"] @ (b.head["handslot.r"] - b.head["wrist.r"] + Vector((-edge, -along, 0)))
+        p["r"] = tuple(Vector(p["r"]) + Vector(target) - at)
+    return p
+
+
+def fell(b):
+    """Fendre du bois au sol : deux grands coups qui tombent, la hache qu'on dégage entre les deux. Impacts à 0,30 et 0,68."""
+    up = dict(level=0, hips=(0, .07, -.02), lean=-9, nod=2, twist=-10, look=16, r=(-.150, -.190, 2.200), blade=(.12, .80, .58), tl=8, rp=(-1, -.2, .3), lp=(1, -.2, .3))
+    down = landing(b, with_(LABOUR, hips=(0, .10, -.30), lean=34, nod=-2, twist=2, look=2, blade=(0, -.95, .16), r=(-.03, -.40, 1.10)), (0, -1.14, .75))
+    stuck = with_(down, hips=(0, .09, -.32), lean=36)
+    return acted(b, 2.9, LABOUR, (.17, "io", up), (.215, "io", with_(up, lean=-11)), (.30, "in", down), (.35, "out", stuck),
+                 (.42, "io", with_(down, r=tuple(Vector(down["r"]) + Vector((0, .05, .09))), blade=(.05, -.88, .40), hips=(0, .13, -.22), lean=26)),
+                 (.55, "io", with_(up, twist=-14)), (.595, "io", with_(up, lean=-12, twist=-14)), (.68, "in", down), (.74, "out", stuck), (1, "io", dict(home=True)))
+
+
+def pick(b):
+    """Piocher une veine : la pointe mord, l'outil rebondit, on le ramène. Impacts à 0,28 et 0,66."""
+    up = dict(level=0, hips=(0, .09, -.05), lean=-5, nod=4, twist=-16, look=20, r=(-.200, -.200, 2.120), blade=(.20, .62, .76), tl=6, rp=(-1, -.1, .2), lp=(1, -.1, .2))
+    down = landing(b, with_(LABOUR, hips=(0, .06, -.17), lean=20, nod=0, twist=6, look=-2, blade=(0, -.78, .62), r=(-.03, -.45, 1.15)), (0, -1.08, 1.02), along=.64)
+    kick = with_(down, r=tuple(Vector(down["r"]) + Vector((0, .06, .07))), blade=(.04, -.70, .72), lean=17)
+    return acted(b, 2.6, LABOUR, (.16, "io", up), (.20, "io", with_(up, lean=-7)), (.28, "in", down), (.33, "out", kick), (.40, "io", with_(kick, hips=(0, .09, -.13), lean=13)),
+                 (.54, "io", with_(up, twist=-20)), (.58, "io", with_(up, lean=-7, twist=-20)), (.66, "in", down), (.71, "out", kick), (1, "io", dict(home=True)))
+
+
+def pluck_high(b):
+    """Cueillir un fruit sur un arbuste, debout : écarter la branche, tourner le fruit, le glisser au sac. Le fruit cède à 0,50."""
+    rest = with_(STANCE, hips=(0, .02, -.03), yaw=-4, look=4, lean=3, twist=0, fl=(.14, -.10, 0), fr=(-.14, .08, 0), l=(.330, -.060, 1.060), r=(-.330, -.060, 1.060), lp=(.6, 1, 0), rp=(-.6, 1, 0), blade=(0, -.9, -.2))
+    seek = dict(level=1, hips=(0, .08, -.16), lean=24, nod=8, l=(.170, -.560, 1.200), r=(-.150, -.480, 1.180), blade=(.1, -.5, .8), lp=(1, .3, -.4), rp=(-1, .3, -.4))
+    hold = with_(seek, l=(.190, -.590, 1.260), r=(-.020, -.610, 1.130), twist=6)
+    return acted(b, 2.0, rest, (.20, "io", seek), (.34, "io", hold), (.42, "io", with_(hold, r=(-.035, -.620, 1.110), blade=(.6, -.5, .5))),
+                 (.52, "out", with_(hold, r=(-.110, -.420, 1.170), hips=(0, .05, -.10), lean=15, twist=-4)),
+                 (.62, "io", dict(level=0, hips=(0, .03, -.05), lean=6, nod=16, l=(.300, -.170, 1.120), r=(-.080, -.400, 1.420), twist=0)),
+                 (.80, "io", dict(nod=14, look=20, r=(.170, -.250, 1.080), l=(.300, -.080, 1.100), blade=(.3, -.5, -.8), twist=8)), (1, "io", dict(home=True)))
+
+
+def skin(b):
+    """Dépecer : un genou au sol, une main tient la peau, le couteau tire trois longues entailles."""
+    rest = with_(STANCE, hips=(0, .02, -.03), yaw=-4, look=4, lean=3, twist=0, fl=(.14, -.10, 0), fr=(-.14, .08, 0), l=(.330, -.060, 1.060), r=(-.330, -.060, 1.060), lp=(.6, 1, 0), rp=(-.6, 1, 0), blade=(0, -.9, -.2))
+    knee = dict(level=1, hips=(0, .10, -.60), lean=30, nod=8, fl=(.17, -.34, 0), fr=(-.15, .34, -.04), tr=42, l=(.200, -.560, 1.250), r=(-.180, -.600, 1.230), blade=(.25, -.75, -.62), lp=(1, .4, 0), rp=(-1, .5, .1))
+    far, near = dict(r=(.020, -.680, 1.200), twist=8, lean=34, blade=(.10, -.80, -.60)), dict(r=(-.230, -.380, 1.240), twist=-8, lean=29, blade=(.45, -.70, -.55))
+    return acted(b, 2.6, rest, (.18, "io", knee), (.24, "io", far), (.36, "io", near), (.42, "io", far), (.54, "io", near), (.60, "io", far), (.72, "io", near), (.80, "io", knee), (1, "io", dict(home=True)))
+
+
 def stab(b):
     return acted(b, 1.0, SWORD,
                  (.30, "io", dict(hips=(0, .16, -.13), twist=-34, look=44, lean=2, r=(-.330, .020, 1.420), blade=(.10, -1, .10), rp=(-1, .6, .2), l=(.200, -.430, 1.560))),
@@ -420,9 +476,12 @@ def chop_two(b, base=HAFT, seconds=1.3, deep=1.0):
                  (1, "io", dict(home=True)))
 
 
+WRIST = 60
+
+
 def slice_two(b, base=HAFT, seconds=1.15):
     return acted(b, seconds, base,
-                 (.34, "io", dict(hips=(-.04, .10, -.15), yaw=-38, twist=-46, look=78, lean=8, r=(-.360, -.120, 1.500), blade=(-.80, .55, .25), grip=-.28, rp=(-1, .4, .2))),
+                 (.34, "io", dict(hips=(-.04, .10, -.15), yaw=-38, twist=-46, look=78, lean=8, r=(-.360, -.120, 1.500), blade=(-.80, .55, .25), grip=-.28, rp=(-1, .4, .2), wrist=WRIST)),
                  (.41, "io", dict(hips=(-.04, .10, -.16), yaw=-40, twist=-50, look=82)),
                  (.50, "in", dict(level=1, hips=(.02, -.16, -.20), yaw=4, twist=16, look=-16, lean=18, r=(-.080, -.600, 1.500), blade=(.10, -1, .05), fl=(.17, -.38, 0), tr=26)),
                  (.60, "lin", dict(hips=(.05, -.16, -.20), yaw=20, twist=48, look=-52, r=(.240, -.430, 1.460), blade=(.95, -.20, .08), lp=(.8, .8, -.2))),
@@ -434,7 +493,7 @@ def spin_two(b):
     """Tour complet, l'arme à bout de bras ; les pieds pivotent en petits pas."""
     base = HAFT
     frames = acted(b, 1.45, base,
-                   (.24, "io", dict(hips=(-.03, .08, -.17), twist=-44, look=60, lean=10, r=(-.340, -.160, 1.470), blade=(-.85, .45, .10), grip=-.28)),
+                   (.24, "io", dict(hips=(-.03, .08, -.17), twist=-44, look=60, lean=10, r=(-.340, -.160, 1.470), blade=(-.85, .45, .10), grip=-.28, wrist=WRIST)),
                    (.36, "io", dict(twist=-10, look=16, lean=14, r=(-.210, -.450, 1.450), blade=(-.35, -.94, .02))),
                    (.72, "io", dict(twist=6, look=0, r=(-.180, -.460, 1.440), blade=(-.25, -.97, .02))),
                    (.84, "io", dict(twist=24, look=-20, r=(-.020, -.440, 1.400), blade=(.60, -.80, .05))),
@@ -818,6 +877,8 @@ def add_combats(armature, actions, folder):
         "Claw_Rend": rend(b), "Claw_Leap": leap(b), "Claw_Howl": bay(b),
         "Undead_Idle": b.seat(upright(b, timed(lib["Zombie_Idle_Loop"], 2.2), 22, .5)), "Undead_Walk": b.seat(upright(b, timed(lib["Zombie_Walk_Fwd_Loop"], 1.55), 22, .5)),
         "Undead_Claw": settle(move(lib["Zombie_Scratch"], 1.3, (.36, .27), (.50, .37), (.72, .65)), undead),
+        # Métiers.
+        "Work_Chop": fell(b), "Work_Mine": pick(b), "Work_Pluck": pluck_high(b), "Work_Skin": skin(b),
         "Ride_Walk": ride(b, "walk"), "Ride_Trot": ride(b, "trot"), "Ride_Gallop": ride(b, "gallop"),
     }
     walk, run = gait_frames(b, named["Gait_Walk"]), gait_frames(b, named["Gait_Run"])

@@ -20,4 +20,5 @@ Rarity = 16
 RegrowSeconds = 900
 Model = ExtResource("model")
 Scale = 1.0
+Gesture = "Work_Pluck"
 Sound = 33

@@ -1363,6 +1363,11 @@ public partial class WorldController : Node3D
         }
 
         // « --crouch » : le héros est accroupi (essais de la discrétion, captures).
+        if (args.FirstOrDefault(a => a.StartsWith("--work=", System.StringComparison.Ordinal)) is { } workArg)
+        {
+            FilmWork(workArg["--work=".Length..].Split(','));
+        }
+
         if (args.Contains("--swing"))
         {
             SwingForever();

@@ -27,6 +27,10 @@ public partial class GesturesResource : Resource
     [Export]
     public PackedScene Tongs { get; set; } = null!;
 
+    /// <summary>Le couteau à dépecer, tenu devant une carcasse.</summary>
+    [Export]
+    public PackedScene? Knife { get; set; }
+
     [Export]
     public PackedScene BandageRoll { get; set; } = null!;
 

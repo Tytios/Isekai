@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
@@ -24,7 +25,6 @@ namespace Isekai.Presentation.World;
 /// </summary>
 public partial class WorldController : IBagHost, ICraftHost
 {
-    private const string ToolSwing = "Melee_2H_Attack_Chop";
     private const float GatherReach = 2.6f;
     private static readonly Color GainColor = new(1f, 0.82f, 0.35f);
 
@@ -378,11 +378,24 @@ public partial class WorldController : IBagHost, ICraftHost
         return new Offer(known ? nearest.Data.Prompt : nearest.Data.UnknownPrompt, () => Gather(cell, nearest), ContourKind.Collect, nearest.View);
     }
 
-    // Moments du geste « Gather » (part de sa durée), réglés dans Tools/blender/poses.py.
-    private const float GatherSearch = 0.22f;
-    private const float GatherPull = 0.46f;
-    private const float GatherStow = 0.78f;
-    private const float GatherUp = 0.95f;
+    /// <summary>
+    /// Un geste de métier, tel que réglé dans <c>Tools/blender/combats.py</c> (« Work_ ») et <c>poses.py</c> (« Gather »).
+    /// </summary>
+    /// <param name="Reach">À quelle distance du milieu de la chose se tenir pour que l'outil ou la main la touche.</param>
+    /// <param name="Search">La main fouille les feuilles (part de la durée ; 0 : rien ne frémit).</param>
+    /// <param name="Blows">Moments où ça cède ou où l'outil frappe ; la récolte vient au dernier.</param>
+    /// <param name="Stow">Moment où le butin est rangé.</param>
+    /// <param name="Up">Moment où le héros est de nouveau libre.</param>
+    private sealed record WorkGesture(float Reach, float Search, float[] Blows, float Stow, float Up);
+
+    private static readonly Dictionary<string, WorkGesture> WorkGestures = new()
+    {
+        ["Gather"] = new(0.45f, 0.22f, new[] { 0.46f }, 0.78f, 0.95f),
+        ["Work_Pluck"] = new(0.80f, 0.20f, new[] { 0.50f }, 0.80f, 0.94f),
+        ["Work_Chop"] = new(0.95f, 0f, new[] { 0.30f, 0.68f }, 0.90f, 0.97f),
+        ["Work_Mine"] = new(1.28f, 0f, new[] { 0.28f, 0.66f }, 0.88f, 0.97f),
+        ["Work_Skin"] = new(0.95f, 0f, new[] { 0.36f, 0.54f, 0.72f }, 0.84f, 0.97f),
+    };
 
     /// <summary>Le héros est en train de cueillir : il ne bouge pas et ne fait rien d'autre avant d'avoir fini.</summary>
     private bool _gathering;
@@ -402,10 +415,44 @@ public partial class WorldController : IBagHost, ICraftHost
         }
     }
 
+    /// <summary>Le bois ou la roche accuse le coup.</summary>
+    private static void Jolt(Node3D thing)
+    {
+        Vector3 size = thing.Scale;
+        Tween tween = thing.CreateTween();
+        tween.TweenProperty(thing, "scale", size * new Vector3(1.05f, 0.93f, 1.05f), 0.05);
+        tween.TweenProperty(thing, "scale", size, 0.16).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+    }
+
     private async void FreeAfterGathering(float seconds)
     {
         await Pause(seconds);
         _gathering = false;
+    }
+
+    /// <summary>
+    /// Se met à bonne distance de ce qu'on va travailler, en marchant : ni un coup dans le vide, ni les pieds dedans.
+    /// Faux : un combat a commencé en chemin.
+    /// </summary>
+    private async Task<bool> StepUpTo(Vector3 target, float reach)
+    {
+        Vector3 away = (_heroView.GlobalPosition - target) with { Y = 0f };
+        Vector3 side = away.Length() > 0.05f ? away.Normalized() : -_heroView.Forward;
+        Vector3 place = SettleOnGround(target + (side * reach));
+        if (Mathf.Abs(away.Length() - reach) > 0.12f && away.Length() < GatherReach + 1f && CanStandAt(place))
+        {
+            // Un combat ou un changement de lieu peut couper la marche, qui ne finirait alors jamais : on n'attend pas plus.
+            Task walk = _heroView.MoveAlong(new[] { place }, 2.4f);
+            for (int i = 0; i < 50 && !walk.IsCompleted && _combat is null; i++)
+            {
+                await Pause(0.05f);
+            }
+
+        }
+
+        _heroView.FaceTowards(target);
+        await Pause(0.18f);
+        return _combat is null && IsInstanceValid(_heroView);
     }
 
     private async void Gather(HexCoord cell, GatherSpot spot)
@@ -419,39 +466,50 @@ public partial class WorldController : IBagHost, ICraftHost
         _gathered[cell] = PlaySeconds + spot.Data.RegrowSeconds;
         StopWalking();
         _gathering = true;
-        _heroView.FaceTowards(spot.View.GlobalPosition);
-        bool tool = spot.Data.Tool is not null;
-        if (tool)
+        WorkGesture work = WorkGestures[spot.Data.Gesture];
+        if (!await StepUpTo(spot.View.GlobalPosition, work.Reach * (spot.Data.Tool is null ? 1f : Mathf.Sqrt(spot.Data.Scale))))
         {
-            // Deux coups d'outil ; la récolte cède au second.
-            for (int blow = 0; blow < 2; blow++)
-            {
-                _ = _heroView.PlayToolAction(ToolSwing, spot.Data.Tool, "handslot.r");
-                await ToSignal(GetTree().CreateTimer(_heroView.ActionLength(ToolSwing) * 0.5f), SceneTreeTimer.SignalName.Timeout);
-                Game.Instance.Audio.Play(spot.Data.Sound);
-                _heroView.Burst(_heroView.Forward, spot.Data.ChipColor, 8, 2f);
-                if (blow == 0)
-                {
-                    await ToSignal(GetTree().CreateTimer(_heroView.ActionLength(ToolSwing) * 0.4f), SceneTreeTimer.SignalName.Timeout);
-                }
-            }
+            _gathered.Remove(cell);
+            _gathering = false;
+            return;
         }
-        else
+
+        float length = _heroView.ActionLength(spot.Data.Gesture);
+        _ = _heroView.PlayToolAction(spot.Data.Gesture, spot.Data.Tool, "handslot.r");
+        float now = 0f;
+        SignalAwaiter Until(float moment)
         {
-            // À genoux : la main fouille les feuilles, la tige cède, un regard, et dans la sacoche.
-            _ = _heroView.PlayAction("Gather");
-            float length = _heroView.ActionLength("Gather");
-            await Pause(length * GatherSearch);
+            float wait = moment - now;
+            now = moment;
+            return Pause(length * wait);
+        }
+
+        if (work.Search > 0f)
+        {
+            await Until(work.Search);
             if (spot.Data.Sound == Sfx.Pluck && IsInstanceValid(spot.View))
             {
                 Game.Instance.Audio.Play(Sfx.Rustle);
-                Shiver(spot.View, length * (GatherPull - GatherSearch));
+                Shiver(spot.View, length * (work.Blows[0] - work.Search));
+            }
+        }
+
+        foreach (float blow in work.Blows)
+        {
+            await Until(blow);
+            if (_combat is not null)
+            {
+                break;
             }
 
-            await Pause(length * (GatherPull - GatherSearch));
-            if (_combat is null)
+            Game.Instance.Audio.Play(spot.Data.Sound);
+            if (spot.Data.Tool is not null)
             {
-                Game.Instance.Audio.Play(spot.Data.Sound);
+                _heroView.Burst(-_heroView.Forward, spot.Data.ChipColor, 9, 2.2f, _heroView.ToolTip());
+                if (IsInstanceValid(spot.View) && blow != work.Blows[^1])
+                {
+                    Jolt(spot.View);
+                }
             }
         }
 
@@ -469,14 +527,13 @@ public partial class WorldController : IBagHost, ICraftHost
         }
 
         // Le butin arrive quand il est rangé, pas quand la plante cède.
-        float stow = tool ? _heroView.ActionLength(ToolSwing) * 0.5f : _heroView.ActionLength("Gather") * (GatherStow - GatherPull);
-        await Pause(stow);
+        await Until(work.Stow);
         if (_combat is null)
         {
             Game.Instance.Audio.Play(Sfx.Stow);
         }
 
-        FreeAfterGathering(tool ? 0f : _heroView.ActionLength("Gather") * (GatherUp - GatherStow));
+        FreeAfterGathering(length * (work.Up - work.Stow));
         int xp = _crafts.Xp(spot.Data.Profession);
         if (Gathering.Collect(spot.Data.ToNode(), _crafts, _inventory, _random) is not { } result)
         {

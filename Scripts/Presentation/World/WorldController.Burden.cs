@@ -211,10 +211,11 @@ public partial class WorldController
         });
     }
 
-    private void Butcher(Carcass carcass, int quarters)
+    private void Butcher(Carcass carcass, int quarters, bool cut = true)
     {
         _carcasses.Remove(carcass);
         _carcassViews.Remove(carcass, out UnitView? view);
+        Vector3? at = view?.GlobalPosition;
         Carcass left = carcass with { Quarters = carcass.Quarters - quarters };
         if (left.Quarters > 0)
         {
@@ -226,9 +227,45 @@ public partial class WorldController
             view?.QueueFree();
         }
 
-        _ = _heroView.PlayAction("Gather");
-        Game.Instance.Audio.Play(Sfx.HitDagger, -3f);
-        _marks.Soil(0.12, PlaySeconds);
+        if (cut)
+        {
+            SkinNow(at);
+            _marks.Soil(0.12, PlaySeconds);
+        }
+        else
+        {
+            // Un ruban noué à la patte.
+            _ = _heroView.PlayAction("Gather");
+        }
+    }
+
+    /// <summary>Un genou à terre, le couteau à la main : trois entailles, et le bruit de chacune.</summary>
+    private async void SkinNow(Vector3? carcass)
+    {
+        if (_gathering)
+        {
+            return;
+        }
+
+        StopWalking();
+        _gathering = true;
+        WorkGesture work = WorkGestures["Work_Skin"];
+        if (carcass is not { } beast || await StepUpTo(beast, work.Reach))
+        {
+            float length = _heroView.ActionLength("Work_Skin");
+            _ = _heroView.PlayToolAction("Work_Skin", Catalog.Gestures?.Knife, "handslot.r");
+            float now = 0f;
+            foreach (float cut in work.Blows)
+            {
+                await Pause(length * (cut - now));
+                now = cut;
+                Game.Instance.Audio.Play(Sfx.HitDagger, -5f);
+            }
+
+            await Pause(length * (work.Up - now));
+        }
+
+        _gathering = false;
     }
 
     private string TakeQuarters(Carcass carcass, int count)

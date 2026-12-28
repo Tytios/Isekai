@@ -163,6 +163,71 @@ public partial class WorldController
 
     // ───────────────────────────── Sonde ─────────────────────────────
 
+    /// <summary>Essai (« --work=dead_wood[,part,part…] ») : la même récolte, figée à plusieurs moments, côte à côte.</summary>
+    private void FilmWork(string[] how)
+    {
+        GatherNodeResource node = Catalog.Gathering.First(n => n.Id == how[0]);
+        WorkGesture work = WorkGestures[node.Gesture];
+        float[] shares = how.Length > 1 ? how.Skip(1).Select(h => float.Parse(h, System.Globalization.CultureInfo.InvariantCulture)).ToArray() : new[] { 0f, work.Blows[0] - 0.1f, work.Blows[0], work.Stow };
+        Vector3 origin = _heroView.GlobalPosition;
+        for (int i = 0; i < shares.Length; i++)
+        {
+            Vector3 at = Grid.OnGround(origin + new Vector3((i - ((shares.Length - 1) / 2f)) * 2.6f, 0f, -1f));
+            UnitView copy = UnitView.Create(_heroView.Visual, $"Work{i}");
+            copy.SetLabel(string.Empty);
+            AddChild(copy);
+            copy.GlobalPosition = at;
+            Node3D thing = node.Model!.Instantiate<Node3D>();
+            thing.Scale = Vector3.One * node.Scale;
+            AddChild(thing);
+            thing.GlobalPosition = Grid.OnGround(at + new Vector3(work.Reach * (node.Tool is null ? 1f : Mathf.Sqrt(node.Scale)), 0f, 0.35f));
+            copy.FaceNow(thing.GlobalPosition);
+            copy.PoseAt(node.Gesture, shares[i], node.Tool);
+        }
+
+        _heroView.Visible = false;
+    }
+
+    /// <summary>
+    /// Les gestes de métier : ils existent dans les deux corps, l'outil avance tranchant devant, et il touche ce qu'il doit toucher.
+    /// </summary>
+    private async Task ProbeWork()
+    {
+        foreach (GatherNodeResource node in Catalog.Gathering)
+        {
+            Probe(WorkGestures.ContainsKey(node.Gesture) && _heroView.ActionLength(node.Gesture) > 0f, $"{node.Id} : geste inconnu ({node.Gesture})");
+        }
+
+        Probe(Catalog.Gestures?.Knife is not null && _heroView.ActionLength("Work_Skin") > 0f, "pas de couteau pour dépecer");
+        UnitView worker = UnitView.Create(_heroView.Visual, "Worker");
+        AddChild(worker);
+        worker.GlobalPosition = _heroView.GlobalPosition;
+        worker.FaceNow(worker.GlobalPosition + Vector3.Back);
+        Data.WeaponResource axe = Catalog.Weapons.First(w => w.Id == "battle_axe");
+        PackedScene combatAxe = GD.Load<HeldItemResource>("res://Data/Held/axe.tres").Model!;
+        var swings = Catalog.Gathering.Where(n => n.Tool is not null).Select(n => (n.Id, n.Gesture, n.Tool, WorkGestures[n.Gesture].Blows, Reach: WorkGestures[n.Gesture].Reach * Mathf.Sqrt(n.Scale)))
+            .Append((axe.Id, "Melee_2H_Attack_Chop", combatAxe, new[] { 0.5f }, 0f)).Append((axe.Id, "Melee_2H_Attack_Slice", combatAxe, new[] { 0.5f }, 0f)).Append((axe.Id, "Melee_2H_Attack_Spin", combatAxe, new[] { 0.5f }, 0f));
+        foreach ((string id, string gesture, PackedScene? tool, float[] blows, float reach) in swings)
+        {
+            foreach (float blow in blows)
+            {
+                worker.PoseAt(gesture, blow - 0.03f, tool);
+                await Frames(2);
+                Transform3D before = worker.ToolPose()!.Value;
+                worker.PoseAt(gesture, blow, tool);
+                await Frames(2);
+                Transform3D after = worker.ToolPose()!.Value;
+                Vector3 head = new(0f, 0.72f, 0f);
+                float edge = ((after * head) - (before * head)).Normalized().Dot(-after.Basis.X.Normalized());
+                Log.Info("Sonde", $"{id}, {gesture} : tranchant {edge:0.00}, touche à {Flat2(worker.ToolTip()!.Value - worker.GlobalPosition).Length():0.00} m, {worker.ToolTip()!.Value.Y - worker.GlobalPosition.Y:0.00} m du sol.");
+                Probe(edge > 0.6f, $"{id} : l'outil frappe à l'envers ({gesture}, {edge:0.00})");
+                Probe(reach == 0f || Mathf.Abs(Flat2(worker.ToolTip()!.Value - worker.GlobalPosition).Length() - reach) < 0.62f, $"{id} : l'outil frappe à côté");
+            }
+        }
+
+        worker.QueueFree();
+    }
+
     /// <summary>Essai (« --swing ») : le héros frappe dans le vide, encore et encore, le temps d'une capture.</summary>
     private async void SwingForever()
     {

@@ -131,9 +131,12 @@ public partial class WorldController
         return extra;
     }
 
-    /// <summary>Quelqu'un qui ne sait pas se battre, et que les bandits ne laisseront pas tranquille.</summary>
+    /// <summary>
+    /// Quelqu'un qui ne sait pas se battre, et que les bandits ne laisseront pas tranquille. Il encaisse autant que le
+    /// héros : une salve d'embuscade ne doit pas décider avant notre premier tour.
+    /// </summary>
     private Combatant WardFighter(PeddlerResource who, HexCoord start)
-        => new(WardId, who.Name, who.Id, Team.Players, _progress.Level, System.Math.Max(12, MaxHeroHp / 2), 1, start, System.Array.Empty<Simulation.Cards.CardDefinition>(), new SeededRandom(1), new AiProfile { IsHelpless = true });
+        => new(WardId, who.Name, who.Id, Team.Players, _progress.Level, System.Math.Max(24, MaxHeroHp), 1, start, System.Array.Empty<Simulation.Cards.CardDefinition>(), new SeededRandom(1), new AiProfile { IsHelpless = true });
 
     /// <summary>Le combat est fini : ceux qui ne sont jamais arrivés n'ont rien vu, et ceux qui n'existaient que pour lui s'en vont.</summary>
     private void ForgetWaves(CombatSession session, Dictionary<Combatant, WorldMonster> byCombatant)

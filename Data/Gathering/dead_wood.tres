@@ -21,5 +21,6 @@ Rarity = 5
 RegrowSeconds = 600
 Model = ExtResource("model")
 Scale = 1.0
+Gesture = "Work_Chop"
 Sound = 31
 Tool = ExtResource("tool")

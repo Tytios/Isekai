@@ -21,6 +21,7 @@ Rarity = 5
 RegrowSeconds = 600
 Model = ExtResource("model")
 Scale = 1.0
+Gesture = "Work_Mine"
 Sound = 32
 Tool = ExtResource("tool")
 ChipColor = Color(0.6, 0.63, 0.7, 1)

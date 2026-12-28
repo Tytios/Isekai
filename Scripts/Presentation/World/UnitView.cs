@@ -757,7 +757,7 @@ public partial class UnitView : Node3D
     }
 
     /// <summary>Gerbe d'éclats à hauteur de poitrine (étincelles, gouttes…), qui se détruit seule.</summary>
-    public void Burst(Vector3 direction, Color color, int amount, float speed)
+    public void Burst(Vector3 direction, Color color, int amount, float speed, Vector3? from = null)
     {
         var particles = new CpuParticles3D
         {
@@ -779,6 +779,11 @@ public partial class UnitView : Node3D
             Position = new Vector3(0f, _visual.LabelHeight * 0.45f, 0f),
         };
         AddChild(particles);
+        if (from is { } origin)
+        {
+            particles.GlobalPosition = origin;
+        }
+
         particles.Emitting = true;
         GetTree().CreateTimer(1.0).Timeout += particles.QueueFree;
     }
@@ -1212,7 +1217,7 @@ public partial class UnitView : Node3D
         }
 
         int before = _held.Count;
-        Attach(prop, "handslot.r", null);
+        Attach(prop, "handslot.r", null, blade: false);
         _prop = _held.Count > before ? _held[^1] : null;
     }
 
@@ -1406,6 +1411,25 @@ public partial class UnitView : Node3D
         }
     }
 
+    /// <summary>L'objet tenu en dernier (l'outil, pendant un geste). Son manche suit +Y, son tranchant regarde −X.</summary>
+    public Transform3D? ToolPose()
+        => _held.LastOrDefault() is { } hand && hand.GetChildCount() > 0 ? hand.GetChild<Node3D>(0).GlobalTransform : null;
+
+    /// <summary>Où mord l'outil : le tranchant de la hache, la pointe de la pioche.</summary>
+    public Vector3? ToolTip() => ToolPose() is { } pose ? pose * new Vector3(-0.4f, 0.69f, 0f) : null;
+
+    /// <summary>Fige l'unité à un moment d'un geste, outil en main (sondes et captures).</summary>
+    public void PoseAt(string animation, float share, PackedScene? tool)
+    {
+        _held.ForEach(h => h.QueueFree());
+        _held.Clear();
+        Attach(tool, "handslot.r", null);
+        SetProcess(false);
+        _player!.Play(animation, customBlend: 0);
+        _player.SpeedScale = 0f;
+        _player.Seek(_player.GetAnimation(animation).Length * share, update: true);
+    }
+
     private void WearItems()
     {
         foreach (BoneAttachment3D attachment in _held)
@@ -1595,7 +1619,7 @@ public partial class UnitView : Node3D
     /// Accroche un objet à un os, qu'il suivra. <paramref name="placement"/> : où il se trouve sur le
     /// personnage au repos (nul : dans la main, prise à l'origine du modèle).
     /// </summary>
-    private void Attach(PackedScene? item, string bone, Transform3D? placement)
+    private void Attach(PackedScene? item, string bone, Transform3D? placement, bool blade = true)
     {
         if (item is null || _model?.FindChildren("*", nameof(Skeleton3D), true, false) is not { Count: > 0 } skeletons)
         {
@@ -1616,6 +1640,12 @@ public partial class UnitView : Node3D
         if (placement is { } place)
         {
             shown.Transform = skeleton.GetBoneGlobalRest(index).AffineInverse() * place;
+        }
+        else if (blade && bone == "handslot.r")
+        {
+            // Nos armes ont le tranchant vers −X ; dans la main droite, les doigts regardent +X. Sans ce demi-tour, la
+            // hache frappe du dos (mesuré par ProbeWork).
+            shown.Transform = new Transform3D(new Basis(Vector3.Up, Mathf.Pi), Vector3.Zero) * shown.Transform;
         }
 
         attachment.AddChild(shown);

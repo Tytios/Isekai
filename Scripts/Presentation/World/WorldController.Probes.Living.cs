@@ -126,6 +126,12 @@ public partial class WorldController
         Probe(UI.StoryPlayer.DurationOf(GD.Load<Isekai.Data.StoryResource>("res://Data/Story/prologue.tres")) < 60f, "l'introduction dure plus d'une minute");
         Journey trip = StageBandits();
         await ProbeSack();
+        for (int i = 0; i < 100 && _gathering; i++)
+        {
+            await Pause(0.1f);
+        }
+
+        Probe(!_gathering, "le héros reste bloqué après avoir dépecé");
         await ProbeLair();
         _crewOverride = false;
         await ProbeDungeon();

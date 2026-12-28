@@ -30,6 +30,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Gestes de métier** : hache remise à l’endroit, au bois comme au combat ; vrais gestes pour fendre, piocher, cueillir debout et dépecer, à bonne distance ; un marchand escorté ne tombe plus avant ton premier tour | 28/12 |
 | ✅ | **Dépeceur de la guilde** : sa salle au fond de chaque hall, seul à débiter les plus grosses bêtes ; maître à la capitale seulement, pour les noyaux ; plus aucun envoi (noms Ursule et Tancrède à valider) | 28/12 |
 | ✅ | **Ensembles d’armure et armes par niveau** : sept paliers, bonus à 3 et 5 pièces, miniatures photographiées sur les objets 3D | 28/12 |
 | ✅ | **L’équipement se voit sur le héros** : chaque chapeau, plastron, gant, ceinture, pantalon, botte et bijou a son modèle ; le rang ne change plus l’apparence | 28/12 |

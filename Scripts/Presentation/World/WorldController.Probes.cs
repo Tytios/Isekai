@@ -124,6 +124,7 @@ public partial class WorldController
                 await ProbeGreats();
                 await ProbeRival();
                 await ProbeOutfit();
+                await ProbeWork();
                 await ProbeCollection();
             }
 
@@ -270,7 +271,8 @@ public partial class WorldController
         {
             Gather(Isekai.Simulation.Hex.HexCoord.Zero, plant);
             Probe(_gathering, "on peut marcher pendant la cueillette");
-            await ToSignal(GetTree().CreateTimer(_heroView.ActionLength("Gather") + 0.3), SceneTreeTimer.SignalName.Timeout);
+            // Le temps de s'approcher compte aussi.
+            await ToSignal(GetTree().CreateTimer(_heroView.ActionLength(plant.Data.Gesture) + 2.0), SceneTreeTimer.SignalName.Timeout);
             Probe(!_gathering, "le héros reste bloqué après la cueillette");
         }
 
