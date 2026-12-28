@@ -478,9 +478,9 @@ public static class MonsterBrain
         }
 
         // Inutile d'avancer plus près que la portée de ses attaques : à portée, il garde sa place.
-        int reach = ReachOf(combat, self);
-        bool inReach = distance <= reach && (reach <= 1 || HexPathfinder.HasLineOfSight(combat.Arena, cell, target.Position));
-        int value = inReach ? 0 : -System.Math.Max(1, toTarget.GetValueOrDefault(cell, 2 * distance) - reach) * ClosenessWeight;
+        // « À portée » veut dire qu'un de ses coups toucherait d'ici : se fier à la portée écrite sur la carte laissait deux
+        // adversaires se regarder sans fin, l'un comptant sur une charge que l'obstacle entre eux rendait impossible.
+        int value = InReach(combat, self, cell, target) ? 0 : -System.Math.Max(1, toTarget.GetValueOrDefault(cell, 2 * distance) - 1) * ClosenessWeight;
         if (self.Ai is { KeepsDistance: true })
         {
             // Se faire coller, c'est perdre : il recule tant que ses attaques portent encore.
@@ -565,15 +565,12 @@ public static class MonsterBrain
         return damage * CardWeight * (damage >= self.Hp ? 10 : 1);
     }
 
-    /// <summary>Distance à laquelle le monstre est satisfait : le contact s'il le cherche, sinon la portée de sa plus longue attaque.</summary>
-    private static int ReachOf(CombatSession combat, Combatant self)
-        => InPack(combat, self) || self.Ai is { SeeksContact: true }
-            ? 1
-            : self.Cards.Hand.Concat(self.Cards.DrawPile).Concat(self.Cards.Discard)
-                .Where(c => c.Definition.Kind == CardKind.Attack && c.Definition.Targeting == CardTargeting.Enemy)
-                .Select(c => c.Definition.MaxRange)
-                .DefaultIfEmpty(1)
-                .Max();
+    /// <summary>La case le satisfait-elle : au contact s'il le cherche, sinon là d'où l'une de ses attaques toucherait vraiment ?</summary>
+    private static bool InReach(CombatSession combat, Combatant self, HexCoord cell, Combatant target)
+        => cell.DistanceTo(target.Position) <= 1 || (!InPack(combat, self) && self.Ai is not { SeeksContact: true }
+            && self.Cards.Hand.Concat(self.Cards.DrawPile).Concat(self.Cards.Discard).Select(c => c.Definition)
+                .Any(c => c.Kind == CardKind.Attack && c.Targeting == CardTargeting.Enemy && combat.CanTargetFrom(c, cell, target)
+                    && (!c.Effects.Any(e => e is ChargeEffect) || ChargeEffect.Lands(combat, cell, target))));
 
     /// <summary>
     /// Le monstre veut-il fuir ? Très blessé, ou moral effondré (chef abattu, meute décimée, §7.9).

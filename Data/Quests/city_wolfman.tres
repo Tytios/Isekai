@@ -7,7 +7,7 @@
 script = ExtResource("script")
 Id = "city_wolfman"
 Title = "La dernière charrette du soir"
-Description = "La charrette de neuf heures arrive vide. Le cheval, lui, arrive très vite. Un hurleur marche debout dans les Landes Creuses."
+Description = "La charrette de neuf heures arrive vide. Le cheval, lui, arrive très vite. Un hurleur marche dans les Landes Creuses."
 Author = "Wilfrid, écurie"
 Hand = 2
 Kind = 0

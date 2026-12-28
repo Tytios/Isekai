@@ -107,7 +107,7 @@ public partial class WorldController
 
         if (_guild.Exam is null && ExamFor(_guild.OpenExam) is { } exam)
         {
-            return $"« Votre dossier est plein. Il me manque une seule chose pour le rang {exam.Rank} : vous voir le mériter. L'épreuve est ouverte, quand vous voudrez. »";
+            return $"« Rang {exam.Rank} : il ne manque qu'une chose, vous voir le mériter. L'épreuve est ouverte. »";
         }
 
         List<QuestStatus> held = _guild.ActiveQuests.Select(StatusNow).ToList();
@@ -166,9 +166,9 @@ public partial class WorldController
         string known = where.Length > 0 ? $"\n« On les situe {where}. Je vous fais une croix sur la carte. »" : string.Empty;
         return quest.Kind switch
         {
-            QuestKind.Raid => $"« Ils sont sous terre, {where}. Mangez avant, et gardez de quoi vous panser entre deux salles. Je vous fais une croix sur la carte. »",
-            QuestKind.Delve => $"« C'est {where}. Deux salles, pas plus : personne ne vous demande d'aller saluer le maître des lieux. Si vous croisez un groupe en bas, soyez polis, ils ont le même papier que vous, ou presque. »",
-            QuestKind.Escort => "« On vous attend au portail, avec la carriole. Ne traînez pas : le marché n'attend personne, et les marchands encore moins. »",
+            QuestKind.Raid => $"« Ils sont sous terre, {where}. Mangez avant. Je vous fais une croix sur la carte. »",
+            QuestKind.Delve => $"« C'est {where}. Deux salles, pas plus : personne ne vous demande d'aller saluer le maître des lieux. »",
+            QuestKind.Escort => "« On vous attend au portail. Le marché n'attend personne, et les marchands encore moins. »",
             _ => GeneralAdvice(quest) + known,
         };
     }

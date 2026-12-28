@@ -7,7 +7,7 @@
 script = ExtResource("script")
 Id = "city_knights"
 Title = "La vieille relève"
-Description = "Deux de nos gardes sont revenus prendre leur poste. Ils sont morts sous le règne d’avant. Le salut est impeccable. Relevez-les."
+Description = "Deux de nos gardes ont repris leur poste. Ils sont morts sous le règne d’avant. Le salut est impeccable. Relevez-les."
 Author = "Roswitha, capitaine"
 Hand = 0
 Kind = 0

@@ -89,10 +89,10 @@ public partial class CraftPanel : VBoxContainer
         {
             AddChild(ItemText.Muted(_profession switch
             {
-                Profession.Woodcutter => "Métier de récolte. Le bois mort se ramasse au pied des arbres. Chaque niveau donne plus de chances d'en rapporter une bûche de plus ; au niveau 3, tu sais trouver le cœur de tamarin, celui des arcs et des bonnes cannes à pêche.",
-                Profession.Butcher => "Métier de chasse. Les grosses bêtes se débitent là où elles tombent ; la guilde démantèle les quartiers et garde un cinquième. Au niveau 3, tu commences à t'en passer.",
-                Profession.Miner => "Métier de récolte. Les filons affleurent contre les rochers et les collines. Chaque niveau donne plus de chances d'en tirer un morceau de plus ; au niveau 3, tu y distingues la pierre de lune.",
-                _ => "Métier de récolte. Au début, tu ne reconnais que l'ayapana et le goyavier. Cueille même ce que tu ne connais pas : c'est ainsi que l'on apprend. Niveau 2 : curcuma, géranium rosat, combava. Niveau 3 : faham. Au-delà, ta main fait mieux le tri, et la cueillette est plus belle.",
+                Profession.Woodcutter => "Le bois mort, au pied des arbres. Au niveau 3 : le cœur de tamarin, pour les arcs et les cannes à pêche.",
+                Profession.Butcher => "Les grosses bêtes se débitent sur place. La guilde garde un cinquième ; au niveau 3, tu commences à t'en passer.",
+                Profession.Miner => "Les filons, contre les rochers et les collines. Au niveau 3 : la pierre de lune.",
+                _ => "Cueille même ce que tu ne connais pas : c'est ainsi qu'on apprend. Niveau 2 : curcuma, géranium, combava. Niveau 3 : faham.",
             }));
             return;
         }
@@ -125,7 +125,7 @@ public partial class CraftPanel : VBoxContainer
         words.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         texts.AddChild(words);
         string demand = $"Il demande : niveau {data.MinLevel} du métier et {data.Count} × {piece?.Name ?? data.ItemId}";
-        Label state = ItemText.Muted(ready ? $"{demand}. Tu as tout : va lui parler." : $"{demand}. En attendant : essaie du nouveau (la première fois apprend le double), et va lui donner un coup de main, un par jour.");
+        Label state = ItemText.Muted(ready ? $"{demand}. Tu as tout : va lui parler." : $"{demand}.");
         state.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         state.Tint(ready ? ReadyColor : Inks.Faded);
         texts.AddChild(state);

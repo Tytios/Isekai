@@ -522,6 +522,10 @@ public partial class WorldController
         }
     }
 
+    /// <summary>Où en est un combat, en une ligne : pour comprendre celui qui ne finit pas.</summary>
+    private static string Situation(CombatSession session) => $"tour {session.Round}, à {session.Current} ; "
+        + string.Join(" ; ", session.Combatants.Select(c => $"{c} en {c.Position}, {c.Hp} PV, main : {string.Join(", ", c.Cards.Hand.Select(h => h.Definition.Id))}"));
+
     /// <summary>Laisse l'IA jouer le combat en cours, en accéléré, jusqu'au retour au monde.</summary>
     private async Task PlayFight(int seconds)
     {
@@ -536,7 +540,7 @@ public partial class WorldController
             await Frames(3);
         }
 
-        Probe(_combat is null, $"le combat ne se termine pas en {seconds} secondes");
+        Probe(_combat is null, $"le combat ne se termine pas en {seconds} secondes ({(_combat is { } stuck ? Situation(stuck.Session) : string.Empty)})");
     }
 
     /// <summary>La touche « combat rapide » gardée appuyée accélère ce que font les autres, sans toucher au réglage du joueur.</summary>

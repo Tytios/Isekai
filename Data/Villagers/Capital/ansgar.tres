@@ -40,7 +40,7 @@ When = 0
 
 [sub_resource type="Resource" id="l2"]
 script = ExtResource("line_script")
-Text = "Tu les donnes au comptoir, je les ouvre derrière. Pas de convoi, pas trois jours d’attente. C’est l’avantage d’habiter à côté."
+Text = "Tu les donnes au comptoir, je les ouvre derrière. Pas de convoi, pas trois jours d’attente."
 MinRank = 0
 MaxRank = 99
 When = 0

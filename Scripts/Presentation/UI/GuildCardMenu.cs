@@ -106,13 +106,13 @@ public partial class GuildCardMenu : MenuWindow
     {
         if (!career.IsKnown)
         {
-            return "« Je ne vous ai pas encore assez vu vous battre pour écrire quoi que ce soit. Jouez vos cartes, je regarde. » — Elwen";
+            return "« Jouez vos cartes, je regarde. » — Elwen";
         }
 
         List<string> open = Career.Roles.Where(career.LeansTo).Select(r => Career.Name(r).ToLowerInvariant()).ToList();
         return open.Count > 0
-            ? $"Au panneau des groupes, tu peux te présenter comme : {string.Join(", ", open)}. Joue d'autres cartes, et la carte changera avec toi."
-            : "Un peu de tout, beaucoup de rien : aucun groupe ne sait encore où te placer. Joue plus souvent le même genre de cartes pour répondre à leurs annonces.";
+            ? $"Les groupes te prendraient comme : {string.Join(", ", open)}."
+            : "Un peu de tout, beaucoup de rien : aucun groupe ne sait où te placer. Joue plus souvent le même genre de cartes.";
     }
 }
 

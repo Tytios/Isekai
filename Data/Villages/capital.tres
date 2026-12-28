@@ -111,7 +111,7 @@ LocalPrices = {
 "bandage": 0.9,
 "healing_potion": 0.9
 }
-Hearsay = "« La capitale ? {lieu}. Tu passes Combegrise et tu continues. Il y a trois mauvais coins sur la route, et chacun a son écriteau. Si tu vois des toits bleus au-dessus de la brume, c’est que tu es encore en vie. »"
+Hearsay = "« La capitale ? {lieu}, après Combegrise. Si tu vois des toits bleus, c’est que tu es encore en vie. »"
 RankThresholds = PackedInt32Array(20, 60, 150, 300, 600, 1000)
 MaxActiveQuests = 3
 Quests = [ExtResource("city_nails"), ExtResource("city_blue"), ExtResource("city_bandages"), ExtResource("city_jackals"), ExtResource("city_wood"), ExtResource("city_knights"), ExtResource("city_wolfman"), ExtResource("city_elves"), ExtResource("city_bears"), ExtResource("city_orcs")]

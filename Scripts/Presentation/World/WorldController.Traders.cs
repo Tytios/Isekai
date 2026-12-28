@@ -115,7 +115,7 @@ public partial class WorldController
         MasterTrial trial = data.ToTrial();
         Profession profession = data.Profession;
         string standing = $"{ItemText.Profession(profession)}  ·  {ItemText.Rank(_crafts.Rank(profession, hasMaster: true))}, niveau {_crafts.Level(profession)}";
-        string opening = words ?? (_crafts.IsAdmitted(profession) ? $"« Tiens, te voilà. Les outils sont où tu les as laissés, c'est-à-dire pas à leur place. »" : $"« {data.Refusal} »");
+        string opening = words ?? (_crafts.IsAdmitted(profession) ? $"« Les outils sont où tu les as laissés, c'est-à-dire pas à leur place. »" : $"« {data.Refusal} »");
         _choiceMenu.Open($"{villager.Data.Name} · {villager.Data.Role}", $"{opening}\n{standing}", () => MasterChoices(villager, data, trial).ToList(), "banner_craft", aside: true);
     }
 
@@ -131,7 +131,7 @@ public partial class WorldController
                 () => HelpMaster(data, trial, day, chore),
                 open && owned >= chore.Count,
                 open
-                    ? $"Tu en as {owned}. Tu y gagnes {_crafts.ChoreXp(trial.Profession)} XP de métier et {Coins.Text(ChorePay(chore))}. Un par jour ; demain, ce sera autre chose."
+                    ? $"Tu en as {owned}. Tu gagnes {_crafts.ChoreXp(trial.Profession)} XP de métier et {Coins.Text(ChorePay(chore))}. Un par jour."
                     : "Demain, il manquera forcément autre chose.");
         }
 
@@ -139,7 +139,7 @@ public partial class WorldController
         {
             yield return new MenuChoice($"MONTRER TON TRAVAIL  ·  {trial.Count} × {ItemName(trial.ItemId).ToUpperInvariant()}", () => Join(data) is { } welcome ? welcome : "« Pas encore. »",
                 _crafts.CanJoin(trial, _inventory),
-                $"Il faut le niveau {trial.MinLevel} du métier (tu es au niveau {_crafts.Level(trial.Profession)}) et la pièce, faite de tes mains ou non : on ne posera pas la question.");
+                $"Niveau {trial.MinLevel} du métier (tu es au {_crafts.Level(trial.Profession)}), et la pièce. On ne demandera pas qui l'a faite.");
         }
 
         foreach (RecipeResource recipe in Catalog.Recipes.Where(r => r.Profession == trial.Profession && r.ApprenticeLevel > 0 && !_crafts.Knows(r.ToRecipe())))

@@ -7,7 +7,7 @@
 script = ExtResource("script")
 Id = "city_jackals"
 Title = "Le convoi de rires"
-Description = "Trois chacals suivent nos convois depuis les Dents Cassées. Ils ne mordent pas tout de suite. Ils rient d’abord. Mes hommes démissionnent."
+Description = "Trois chacals suivent nos convois. Ils rient d’abord, ils mordent ensuite. Mes hommes démissionnent."
 Author = "Barnabé, entrepôts"
 Hand = 1
 Kind = 0

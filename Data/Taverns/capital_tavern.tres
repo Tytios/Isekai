@@ -19,7 +19,7 @@
 [resource]
 script = ExtResource("script")
 Name = "Les Trois Lanternes"
-Welcome = "Trois lanternes, cent couverts, un seul chat. On parle ici toutes les langues de la route, et on y paie dans toutes les monnaies."
+Welcome = "Trois lanternes, cent couverts, un seul chat. On y paie dans toutes les monnaies."
 DecorSeed = 41
 Meals = [ExtResource("guard_pie"), ExtResource("three_lanterns_roast"), ExtResource("tower_soup")]
 Room = ExtResource("room")

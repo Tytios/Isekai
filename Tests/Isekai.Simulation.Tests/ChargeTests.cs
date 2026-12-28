@@ -1,3 +1,4 @@
+using Isekai.Simulation.AI;
 using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
 using Isekai.Simulation.Hex;
@@ -40,6 +41,24 @@ public class ChargeTests
         combat.TryPlayCard(hero, TestCards.InHand(hero, Charge), monster);
         Assert.Equal(new HexCoord(1, 0), hero.Position);
         Assert.Equal(30, monster.Hp);
+    }
+
+    /// <summary>L'eau coupe la ligne de charge : il contourne, au lieu d'attendre à quatre cases un élan qui n'arrivera jamais.</summary>
+    [Fact]
+    public void BlockedCharge_DoesNotLeaveBothSidesWaiting()
+    {
+        HexMap field = TestCards.OpenField();
+        field[new HexCoord(2, 0)] = new HexCell(HexTerrain.Water);
+        Combatant hero = TestCards.Hero(HexCoord.Zero, Charge, TestCards.Strike);
+        Combatant dummy = TestCards.Monster(new HexCoord(4, 0), hp: 12, ai: new AiProfile { IsHelpless = true });
+        CombatSession combat = TestCards.Start(field, hero, dummy);
+
+        for (int turn = 0; turn < 20 && !combat.IsOver; turn++)
+        {
+            MonsterBrain.PlayTurn(combat, combat.Current!);
+        }
+
+        Assert.False(dummy.IsAlive);
     }
 
     [Fact]

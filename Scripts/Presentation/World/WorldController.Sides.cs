@@ -216,7 +216,7 @@ public partial class WorldController
         view.FaceTowards(_heroView.GlobalPosition);
         int level = site.Data.Level;
         int thanks = 8 + (3 * level), purse = 18 + (7 * level);
-        _choiceMenu.Open("Quelqu'un de blessé", "Dos au mur, une main sur le flanc. L'autre tient une bourse, par habitude.\n« Ils sont partis en croyant que c'était fait. J'ai trouvé l'idée bonne, alors je n'ai plus bougé. »", () =>
+        _choiceMenu.Open("Quelqu'un de blessé", "« Ils sont partis en croyant que c'était fait. J'ai trouvé l'idée bonne, alors je n'ai plus bougé. »", () =>
         {
             bool dressing = _itemsById.Values.Any(i => i.IsDressing && _inventory.Count(i.Id) > 0);
             bool spent = StateOf(site).IsSpent(nook.Index);

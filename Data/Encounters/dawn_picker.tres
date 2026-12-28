@@ -12,7 +12,7 @@
 script = ExtResource("c")
 Label = "CUEILLIR AVEC ELLE"
 Hint = "Il faut se baisser souvent."
-Reply = "Elle corrige ta main deux fois, la troisième elle te laisse faire. « Voilà. Un tiers pour toi, un tiers pour moi, un tiers pour elles. Elles comptent, vous savez. »"
+Reply = "« Voilà. Un tiers pour toi, un tiers pour moi, un tiers pour elles. Elles comptent, vous savez. »"
 Stamina = -5
 Gets = ExtResource("i0")
 GetsCount = 2

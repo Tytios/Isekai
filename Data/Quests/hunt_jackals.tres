@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_jackals"
 Title = "Ils ont ri toute la nuit"
-Description = "Trois chacals à rayures bleues autour du campement. Ils rient. Un marchand a ri avec eux, pour être poli. On ne l’a pas retrouvé."
+Description = "Trois chacals qui rient autour du campement. Un marchand a ri avec eux, pour être poli. On le cherche."
 Author = "Un marchand à pied"
 Hand = 2
 Kind = 0

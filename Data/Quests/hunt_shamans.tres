@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_shamans"
 Title = "Quelqu’un leur apprend"
-Description = "Les gobelins jettent des sorts maintenant. Quelqu’un leur apprend. Deux sorciers, et si vous trouvez un livre, ne l’ouvrez pas."
+Description = "Deux gobelins jettent des sorts. Quelqu’un leur apprend. Si vous trouvez un livre, ne l’ouvrez pas."
 Author = "Elwen"
 Hand = 0
 Kind = 0
@@ -18,5 +18,5 @@ RewardGold = 18
 RewardXp = 55
 RankPoints = 22
 RenewSeconds = 600.0
-Advice = "Ne leur laissez pas le temps de finir leur phrase. Visez celui qui recule. Et si vous trouvez ce livre, apportez-le-moi fermé."
+Advice = "Ne les laissez pas finir leur phrase. Et si vous trouvez ce livre, apportez-le-moi fermé."
 Thanks = "Pas de livre, vraiment ? Vous avez hésité avant de répondre. Je le note."

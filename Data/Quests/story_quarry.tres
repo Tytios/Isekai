@@ -7,7 +7,7 @@
 script = ExtResource("1_quest")
 Id = "story_quarry"
 Title = "Il en manque une"
-Description = "J’ai tenu la lampisterie de la carrière pendant vingt-six ans. Trente jetons le matin, trente le soir. Le dernier jour, j’en ai compté vingt-neuf, et on m’a dit de rentrer chez moi. Je suis rentré. Je n’aurais pas dû. Le douze, s’il vous plaît."
+Description = "J’ai tenu la lampisterie de la carrière. Trente jetons le matin, vingt-neuf le dernier soir. On m’a dit de rentrer. Le douze, s’il vous plaît."
 Author = "Le vieux lampiste"
 Hand = 2
 Kind = 1
@@ -18,5 +18,5 @@ RewardGold = 90
 RewardXp = 160
 RankPoints = 50
 Once = true
-Advice = "Prenez la lanterne du porche, elle est là pour ça. Et longez les braseros : il reste du charbon. Le Contremaître n’aime pas qu’on gaspille. C’est bon signe, s’il s’énerve."
-Thanks = "Douze. … C’était une petite, elle chantait en descendant. Alors elle est remontée sans sa lampe, ou pas. Je le raccroche au tableau. Comme ça, le compte y est."
+Advice = "Longez les braseros : il reste du charbon. Le Contremaître n’aime pas qu’on gaspille. S’il s’énerve, c’est bon signe."
+Thanks = "Douze. … C’était une petite, elle chantait en descendant. Je le raccroche. Comme ça, le compte y est."

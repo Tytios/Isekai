@@ -7,7 +7,7 @@
 script = ExtResource("1_quest")
 Id = "story_forges"
 Title = "À la bonne taille"
-Description = "Des géants forgent sous la neige. J’ai vu passer un de leurs ratés : il vaut mieux que mon chef-d’œuvre. On raconte qu’ils n’ont gardé qu’une seule lame. Une. Je veux voir ce qu’ils appellent réussir. Après, je déciderai si je continue ce métier."
+Description = "Des géants forgent sous la neige. Un de leurs ratés vaut mieux que mon chef-d’œuvre. Je veux voir ce qu’ils appellent réussir."
 Author = "Un forgeron, vexé"
 Hand = 2
 Kind = 1
@@ -18,5 +18,5 @@ RewardGold = 9000
 RewardXp = 3000
 RankPoints = 350
 Once = true
-Advice = "Ils sont deux dans un seul corps, et ils ne sont jamais d’accord. Attendez qu’ils se disputent. Et mangez chaud avant de partir."
-Thanks = "… C’est pour une main d’enfant. Tous ces siècles à taper, et c’est pour un enfant. Je ne vous demande pas si vous l’avez vu. Non. Ne me le dites pas."
+Advice = "Deux têtes, jamais d’accord. Attendez qu’elles se disputent. Et mangez chaud avant de partir."
+Thanks = "… C’est pour une main d’enfant. Tous ces siècles à taper, et c’est pour un enfant. Ne me dites rien."

@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_centipedes"
 Title = "Quatre-vingts pattes, à peu près"
-Description = "Deux scolopendres ont pris la route du sud. J’ai compté les pattes jusqu’à quatre-vingts, puis le chariot n’était plus là pour monter dessus."
+Description = "Deux scolopendres sur la route du sud. J’ai compté les pattes jusqu’à quatre-vingts, puis plus de chariot."
 Author = "La milice"
 Hand = 2
 Kind = 0

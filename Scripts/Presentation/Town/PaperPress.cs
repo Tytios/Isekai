@@ -157,11 +157,15 @@ public partial class PaperPress : SubViewport
         float top = 108f;
         top += Write(font, text.Title, (int)(62 * size), Margin, top, width, HorizontalAlignment.Center, Ink) + 14f;
         bool noted = text.Note.Length > 0;
-        float foot = Size.Y - (noted ? 372f : 236f);
+        float foot = Size.Y - (noted ? 392f : 262f);
         int body = Fit(font, text.Text, (int)(60 * size), 24, width, foot - top - 16f);
         Write(font, text.Text, body, Margin, top, width, HorizontalAlignment.Left, Ink);
-        Write(font, text.Goal, (int)(54 * size), Margin, foot, 0f, HorizontalAlignment.Left, Ink);
-        float reward = foot + 64f;
+        // Le but d'abord : c'est la ligne qu'on cherche, en gros et soulignée à la main. Le reste, c'est pour le plaisir.
+        int goal = Fit(font, text.Goal, (int)(70 * size), 40, width, font.GetHeight((int)(70 * size)) * 1.2f);
+        Write(font, text.Goal, goal, Margin, foot, 0f, HorizontalAlignment.Left, Ink);
+        float reach = Mathf.Min(width, font.GetStringSize(GameTranslation.Say(text.Goal), fontSize: goal).X), under = foot + (font.GetHeight(goal) * 0.98f);
+        _page.AddChild(new Line2D { Points = new[] { new Vector2(Margin, under), new Vector2(Margin + (reach * 0.55f), under - 3f), new Vector2(Margin + reach + 6f, under + 2f) }, Width = 4f, DefaultColor = Ink with { A = 0.75f } });
+        float reward = foot + 92f;
         if (text.OldReward.Length > 0)
         {
             int small = (int)(34 * size);
@@ -173,7 +177,7 @@ public partial class PaperPress : SubViewport
         }
         else
         {
-            Write(font, text.Reward, (int)(45 * size), Margin, reward, 0f, HorizontalAlignment.Left, Ink);
+            Write(font, text.Reward, (int)(50 * size), Margin, reward, 0f, HorizontalAlignment.Left, Ink);
         }
 
         if (text.Urgent)
@@ -181,7 +185,7 @@ public partial class PaperPress : SubViewport
             Stamp(new Vector2(Size.X - 250f, 22f));
         }
 
-        Write(font, $"— {text.Author}", (int)(42 * size), Margin, reward + 54f, 0f, HorizontalAlignment.Left, Ink);
+        Write(font, $"— {text.Author}", (int)(38 * size), Margin, reward + 60f, 0f, HorizontalAlignment.Left, Ink);
         if (noted)
         {
             // En travers, d'une autre main : ceux-là n'ont pas demandé la permission.

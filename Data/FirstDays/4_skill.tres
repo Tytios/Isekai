@@ -12,6 +12,6 @@ Deed = 3
 Goal = "Au niveau 2, choisis ta première compétence ({skills})"
 Person = "ysane"
 Errand = "Va le dire à ta mère, à la maison"
-Speech = "Alors tu as choisi. Non, ne me dis pas, je vais deviner. … Je n'aurais pas trouvé. Tu sais, on peut revenir sur presque tout, sauf sur la soupe froide. Apprends aussi à faire de tes mains : un feu, deux herbes, et tu mangeras ailleurs que chez les autres. La touche {trades}, si tu ne sais pas par où commencer."
+Speech = "Alors tu as choisi. Non, ne me dis pas. … Je n’aurais pas trouvé. Apprends aussi à faire de tes mains : la touche {trades}, si tu ne sais pas par où commencer."
 Coins = 0
 Items = [ExtResource("i0"), ExtResource("i1"), ExtResource("i2")]

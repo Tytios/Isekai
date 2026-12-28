@@ -136,6 +136,8 @@ public partial class CombatHud : CanvasLayer
 
     public override void _ExitTree() => InputActions.Changed -= RefreshControls;
 
+    private static string Keys() => $"{K(InputActions.Interact)} : AGIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {(InputActions.OnPad ? Pad(PadContext.Walk, PadOrder.Back) : "ÉCHAP")} : PAUSE";
+
     /// <summary>Mode exploration : seul l'état du héros et l'aide des commandes sont visibles.</summary>
     public void ShowExploration()
     {
@@ -147,7 +149,8 @@ public partial class CombatHud : CanvasLayer
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
         _combatActions.Visible = false;
-        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Sprint)} : SPRINTER   ·   {K(InputActions.Crouch)} : S'ACCROUPIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Bestiary)} : COLLECTION   ·   {K(InputActions.Skills)} : COMPÉTENCES   ·   {(InputActions.OnPad ? "STICK DROIT" : "CLIC DROIT")} : REGARDER   ·   {(InputActions.OnPad ? Pad(PadContext.Walk, PadOrder.Back) : "ÉCHAP")} : PAUSE");
+        // Six touches, pas quinze : les autres sont dans le menu de pause (options, touches).
+        SetControls(Keys);
         _controls.Visible = true;
         _heroFighting = false;
         RefreshHeroLines();
@@ -157,7 +160,6 @@ public partial class CombatHud : CanvasLayer
     public void ShowHamlet()
     {
         ShowExploration();
-        SetControls(() => $"{Walk} : MARCHER   ·   {K(InputActions.Interact)} : PARLER / INTERAGIR   ·   {K(InputActions.Deck)} : DECK   ·   {K(InputActions.Bag)} : SAC   ·   {K(InputActions.Trades)} : MÉTIERS   ·   {K(InputActions.Journal)} : QUÊTES   ·   {K(InputActions.WorldMap)} : CARTE   ·   {K(InputActions.Career)} : RANG   ·   {K(InputActions.Bestiary)} : COLLECTION   ·   {K(InputActions.Skills)} : COMPÉTENCES   ·   {K(InputActions.Meditate)} : MÉDITER   ·   {(InputActions.OnPad ? Pad(PadContext.Walk, PadOrder.Back) : "ÉCHAP")} : PAUSE");
     }
 
     /// <summary>Mode combat : main, ennemis, actions.</summary>
@@ -169,8 +171,8 @@ public partial class CombatHud : CanvasLayer
         _hand.GetParent<Control>().Visible = true;
         _combatActions.Visible = true;
         SetControls(() => InputActions.OnPad
-            ? $"{Pad(PadContext.Fight, PadOrder.PagePrevious)} ET {Pad(PadContext.Fight, PadOrder.PageNext)} : CARTES   ·   {Pad(PadContext.Fight, PadOrder.NextTarget)} : CIBLE SUIVANTE   ·   STICK GAUCHE : CASE   ·   {Pad(PadContext.Fight, PadOrder.Aim)} : JOUER OU MARCHER   ·   {Pad(PadContext.Fight, PadOrder.Undo)} : ANNULER   ·   {Pad(PadContext.Fight, PadOrder.EndTurn)} : VALIDER LE TOUR"
-            : $"CLIC OU GLISSER : CARTE VERS SA CIBLE   ·   CLIC : CASE POUR MARCHER   ·   CLIC DROIT : ANNULER LA DERNIÈRE ACTION   ·   {InputActions.MoveKeys} : CAMÉRA   ·   {K(InputActions.Deck)} : DECK   ·   GARDER {K(InputActions.CombatSpeed)} : ACCÉLÉRER   ·   {K(InputActions.EndTurn)} : VALIDER LE TOUR");
+            ? $"{Pad(PadContext.Fight, PadOrder.PagePrevious)} ET {Pad(PadContext.Fight, PadOrder.PageNext)} : CARTES   ·   {Pad(PadContext.Fight, PadOrder.Aim)} : JOUER   ·   {Pad(PadContext.Fight, PadOrder.Undo)} : ANNULER   ·   {Pad(PadContext.Fight, PadOrder.EndTurn)} : VALIDER"
+            : $"CLIC DROIT : ANNULER   ·   GARDER {K(InputActions.CombatSpeed)} : ACCÉLÉRER   ·   {K(InputActions.EndTurn)} : VALIDER");
         _heroFighting = true;
         RefreshHeroLines();
     }

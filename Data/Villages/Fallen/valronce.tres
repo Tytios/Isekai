@@ -69,7 +69,7 @@
 script = ExtResource("r3")
 Id = "valronce_entry"
 Name = "L’arche de Valronce"
-Pitch = "Six bûches et quatre bottes de vacoa pour lier le tout. Les gens passent sur la grand-route sans savoir que nous sommes là. Remarquez, nous non plus, certains matins."
+Pitch = "Les gens passent sur la grand-route sans savoir que nous sommes là. Remarquez, nous non plus, certains matins."
 Before = "L’arche est tombée en travers de l’allée, sous les herbes hautes."
 During = "L’arche est debout. Des fougères ont été replantées de chaque côté, et elles ont l’air d’accord."
 Thanks = "Bienvenue à Valronce. Voilà, je l’ai dit. J’avais peur d’avoir oublié la phrase."
@@ -109,7 +109,7 @@ DailyDone = "Le seau est encore humide de tout à l’heure. Demain."
 script = ExtResource("r3")
 Id = "valronce_canal"
 Name = "Le canal"
-Pitch = "Douze pierres, un lingot pour la vanne. Et deux serpents bleus à déloger : ils se croient chez eux, et ils ont de meilleurs arguments que moi. Blaise sait parler à l’eau ; il reviendra pour l’eau."
+Pitch = "Deux serpents bleus se croient chez eux, et ils ont de meilleurs arguments que moi. Blaise reviendra pour l’eau."
 Before = "Un fossé de vase et de joncs. La vanne est brisée. Quelque chose de long a laissé des traces en S."
 During = "L’eau court entre les pierres et tourne au coin des champs. On l’entend de partout."
 Thanks = "Elle a pris son temps, elle a fait le tour, et elle est passée exactement où je voulais. Les gens font rarement ça."
@@ -133,7 +133,7 @@ Gifts = {
 script = ExtResource("r3")
 Id = "valronce_geranium"
 Name = "Le champ de géranium"
-Pitch = "Les chacals déterrent les plants pour le plaisir. Trois de moins, et les autres iront s’amuser ailleurs. Il me faut aussi huit bottes de vacoa pour le paillage, et deux mesures de sel contre les limaces."
+Pitch = "Les chacals déterrent les plants pour le plaisir. Le sel, c’est pour les limaces. Chacun ses ennemis."
 Before = "Des rangs de terre retournée, creusés de trous. Il flotte encore une odeur de rose et de poivre."
 During = "Le géranium rosat couvre les rangs. Il suffit de frôler une feuille pour sentir bon jusqu’au soir."
 Thanks = "Ce n’est pas la fleur qui sent, c’est la feuille. Tout le monde se penche au mauvais endroit. C’est ma distraction."
@@ -157,10 +157,10 @@ Gifts = {
 script = ExtResource("r3")
 Id = "valronce_orchard"
 Name = "Le verger de letchis"
-Pitch = "Deux tisseuses ont élu domicile là-haut. Chasse-les, et rapporte de quoi étayer et lier les jeunes arbres : six bûches, six bottes de vacoa. Côme a sauvé des plants dans des pots de chambre."
+Pitch = "Deux tisseuses ont élu domicile là-haut. Côme a sauvé des plants dans des pots de chambre."
 Before = "Trois troncs gris, sans une feuille, et des toiles de branche en branche, épaisses comme des draps."
 During = "Les letchis pendent en grappes rouges. L’échelle est toujours du mauvais côté de l’arbre."
-Thanks = "Ils ont pris. Tous. Même celui que j’appelais « le raté ». Tiens, goûte, et crache le noyau loin : ça porte chance, ou ça fait un arbre."
+Thanks = "Ils ont pris. Tous. Même « le raté ». Crache le noyau loin : ça porte chance, ou ça fait un arbre."
 Author = "Honorine"
 Materials = {
 "plant_fiber": 6,
@@ -186,7 +186,7 @@ DailyDone = "« Laisse-les rougir. Demain. »"
 script = ExtResource("r3")
 Id = "valronce_still"
 Name = "L’alambic"
-Pitch = "Quatre lingots, six pierres pour le foyer. J’ai l’eau, on a le géranium. Il ne manque qu’Apolline, et Apolline ne revient que pour son cuivre."
+Pitch = "J’ai l’eau, on a le géranium. Il ne manque qu’Apolline, et Apolline ne revient que pour son cuivre."
 Before = "Une grosse cuve verdie, un col de cygne tordu. Un rat en est sorti, l’air parfumé."
 During = "Le cuivre brille et goutte. Toute la place sent la rose, même Blaise."
 Thanks = "Une charrette de feuilles pour une fiole. Les gens trouvent ça cher. Qu’ils portent la charrette."
@@ -213,7 +213,7 @@ DailyDone = "Goutte à goutte, ça ne se presse pas. Demain."
 script = ExtResource("r3")
 Id = "valronce_inn"
 Name = "L’auberge du Bon Retour"
-Pitch = "Quatorze bûches, quatre pièces de tissu. Rosalie avait retourné les chaises pour laver le sol. Elle dit qu’il est peut-être sec, maintenant."
+Pitch = "Rosalie avait retourné les chaises pour laver le sol. Elle dit qu’il est peut-être sec, maintenant."
 Before = "Le chaume a glissé d’un côté, comme un chapeau. Dedans, douze chaises, toutes retournées sur les tables."
 During = "Les chaises sont redescendues. Le sol est très, très propre."
 Thanks = "Essuie tes pieds. Voilà. Tu peux dormir ici aussi longtemps que tu essuies tes pieds."
@@ -235,10 +235,10 @@ Gifts = {
 script = ExtResource("r3")
 Id = "valronce_market"
 Name = "La halle"
-Pitch = "Trois hobgobelins à convaincre de fermer boutique. Ensuite quatorze bûches et quatre pièces de tissu pour les bâches. J’ai cent fioles et personne à qui les vendre."
+Pitch = "Trois hobgobelins à convaincre de fermer boutique. J’ai cent fioles et personne à qui les vendre."
 Before = "Les poteaux tiennent, le toit moins. Des hobgobelins y ont tenu une sorte de marché. Les prix sont encore gravés."
 During = "On vend, on discute, on goûte sans acheter. C’est une vraie halle."
-Thanks = "Marceline, tout ce qui se vend, tout ce qui s’achète. Les prix gravés des hobgobelins étaient plutôt raisonnables, d’ailleurs."
+Thanks = "Marceline, tout ce qui se vend, tout ce qui s’achète. Les hobgobelins étaient plutôt raisonnables, d’ailleurs."
 Author = "Apolline"
 Materials = {
 "wood_log": 14,
@@ -259,10 +259,10 @@ Gifts = {
 script = ExtResource("r3")
 Id = "valronce_guild"
 Name = "La maison de la guilde"
-Pitch = "Dix-huit bûches, six lingots, six pièces de tissu. Après cela, je n’ai plus de papier à clouer. Je ne sais pas ce que je ferai de mes clous."
+Pitch = "Après cela, je n’ai plus de papier à clouer. Je ne sais pas ce que je ferai de mes clous."
 Before = "La tour penche, la porte est barrée de planches. Sur le seuil, quelqu’un a laissé une paire de bottes bien rangées."
 During = "Le hall est ouvert. On a gardé les bottes à l’entrée, au cas où."
-Thanks = "Thibaud, greffe de la guilde. J’ai trouvé des bottes sur le seuil. Elles me vont. Je prends ça pour une lettre d’embauche."
+Thanks = "Thibaud, greffe de la guilde. J’ai trouvé des bottes sur le seuil. Je prends ça pour une lettre d’embauche."
 Author = "Honorine"
 Materials = {
 "wood_log": 18,
@@ -444,7 +444,7 @@ LabelHeight = 2.2
 
 [sub_resource type="Resource" id="water_note_0"]
 script = ExtResource("r58")
-Ask = "Le canal fait un la. Depuis hier, il fait un la triste. Le fond s’est creusé au troisième coude. Six pierres plates, les plus lisses que tu trouves."
+Ask = "Le canal fait un la. Depuis hier, un la triste. Il me faut des pierres plates, les plus lisses."
 Thanks = "Voilà un la content. Tu ne l’entends pas ? Ce n’est pas grave. Il sait que tu es là."
 Materials = {
 "flat_stone": 6
@@ -456,7 +456,7 @@ RewardXp = 110
 
 [sub_resource type="Resource" id="water_note_1"]
 script = ExtResource("r58")
-Ask = "Quelqu’un boit en amont. Des grandes gorgées, sans fermer la bouche. C’est du serpent, deux. Je ne juge pas, mais ils laissent du venin dans la gamme."
+Ask = "Deux serpents boivent en amont, sans fermer la bouche. Je ne juge pas, mais ils laissent du venin dans la gamme."
 Thanks = "Plus une fausse note. J’ai dormi. J’avais oublié comme c’est long, une nuit."
 Materials = {
 
@@ -471,8 +471,8 @@ Kills = 2
 
 [sub_resource type="Resource" id="water_note_2"]
 script = ExtResource("r58")
-Ask = "L’eau est juste, mais elle s’ennuie. Une eau sans poisson, c’est un tuyau. Amène-moi deux carpes. Je leur parlerai, elles sont discrètes."
-Thanks = "Elles ont fait le tour, et elles se sont mises sous le pont. Comme les vieux. Prends ça, c’était à quelqu’un qui pêchait mieux que moi."
+Ask = "L’eau est juste, mais elle s’ennuie. Amène-moi des carpes. Je leur parlerai, elles sont discrètes."
+Thanks = "Elles se sont mises sous le pont. Comme les vieux. Prends ça, c’était à quelqu’un qui pêchait mieux que moi."
 Materials = {
 "carp": 2
 }
@@ -492,7 +492,7 @@ GivesBed = false
 
 [sub_resource type="Resource" id="left_tree_0"]
 script = ExtResource("r58")
-Ask = "Mon arbre, celui de gauche, il a des pucerons. Il ne le dit pas. Du géranium au pied, quatre brins : l’odeur les vexe, et ils s’en vont."
+Ask = "Mon arbre a des pucerons. Il ne le dit pas. Du géranium au pied : l’odeur les vexe, et ils s’en vont."
 Thanks = "Ils sont partis chez celui de droite. Il en a vu d’autres, il est vaniteux."
 Materials = {
 "geranium": 4
@@ -504,7 +504,7 @@ RewardXp = 100
 
 [sub_resource type="Resource" id="left_tree_1"]
 script = ExtResource("r58")
-Ask = "Il a fait une fleur. Une. Mais il faut des abeilles, et les abeilles passent tout droit, elles ont leurs habitudes. Deux pots de miel ouverts sous la branche, qu’elles comprennent."
+Ask = "Il a fait une fleur. Mais les abeilles passent tout droit. Du miel sous la branche, qu’elles comprennent."
 Thanks = "Une abeille est venue. Elle a pris son temps. J’ai détourné les yeux, par politesse."
 Materials = {
 "honey_jar": 2
@@ -517,8 +517,8 @@ RewardXp = 170
 
 [sub_resource type="Resource" id="left_tree_2"]
 script = ExtResource("r58")
-Ask = "Viens voir. Non, ne montre pas du doigt. Il a fait un letchi. Un seul, en trente ans. Il me faut une toile pour le garder des oiseaux jusqu’à ce soir. Ce soir, on le coupe en deux."
-Thanks = "Il est acide. C’est le meilleur que j’aie mangé de ma vie. Ta moitié, tu l’as finie ? Bien. Garde le noyau, et ne le plante pas n’importe où."
+Ask = "Ne montre pas du doigt. Il a fait un letchi. Un seul, en trente ans. Une toile contre les oiseaux, et ce soir, on le coupe en deux."
+Thanks = "Il est acide. C’est le meilleur de ma vie. Garde le noyau, et ne le plante pas n’importe où."
 Materials = {
 "cloth": 1
 }
@@ -549,12 +549,12 @@ SafeRadius = 2
 InnPrice = 16
 IsFallen = true
 RoadFrom = ""
-Hearsay = "« {lieu}, tout droit par le vieux chemin des vergers. Valronce. On y cueillait des letchis gros comme le poing. Aujourd’hui on y cueille des toiles d’araignée. Si tu y vas, prends de quoi te défendre. »"
+Hearsay = "« {lieu}, par le vieux chemin : Valronce. On y cueillait des letchis. Aujourd’hui, des toiles d’araignée. »"
 Stock = [ExtResource("r43"), ExtResource("r44"), ExtResource("r45"), ExtResource("r46"), ExtResource("r47"), ExtResource("r48"), ExtResource("r49"), ExtResource("r50"), ExtResource("r51"), ExtResource("r52")]
 WeaponStock = []
 Counter = ExtResource("r61")
 Villagers = [ExtResource("r24"), ExtResource("r25"), ExtResource("r26"), ExtResource("r27"), ExtResource("r28"), ExtResource("r29"), ExtResource("r30"), ExtResource("r31")]
-WorksHello = "Des papiers attachés avec du fil de lin. L’écriture est soignée ; le papier, c’est le dos d’anciennes étiquettes."
+WorksHello = "Des papiers attachés avec du fil de lin, au dos d’anciennes étiquettes."
 Works = [SubResource("work_valronce_entry"), SubResource("work_valronce_well"), SubResource("work_valronce_canal"), SubResource("work_valronce_geranium"), SubResource("work_valronce_orchard"), SubResource("work_valronce_still"), SubResource("work_valronce_inn"), SubResource("work_valronce_market"), SubResource("work_valronce_guild")]
 LifeScenes = [ExtResource("r53"), ExtResource("r54"), ExtResource("r55"), ExtResource("r56"), ExtResource("r57")]
 Folk = [SubResource("folk0"), SubResource("folk1"), SubResource("folk2"), SubResource("folk3"), SubResource("folk4"), SubResource("folk5"), SubResource("folk6"), SubResource("folk7"), SubResource("folk8")]

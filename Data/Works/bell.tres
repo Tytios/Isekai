@@ -16,10 +16,10 @@ Materials = {
 }
 Days = 1
 Standing = 1
-Pitch = "Quand une galerie craque, il faut que ça s’entende d’ici au fond. La vieille est fêlée. Elle fait « toc ». Personne n’a jamais couru pour un « toc »."
-Before = "Deux poteaux, et une cloche par terre, dans l’herbe, avec une fente où l’on passerait la main. Quelqu’un y a planté des fleurs. Elles ont fané."
-During = "La charpente est debout. La cloche neuve attend dans la paille. Tout le monde a envie de la faire sonner, et Dorn a caché le battant."
-Thanks = "On l’a essayée une fois, pour voir. Toute la mine est remontée en courant. Je leur ai offert à boire. Jamais dépensé d’argent avec autant de plaisir."
+Pitch = "La vieille cloche est fêlée. Elle fait « toc ». Personne n’a jamais couru pour un « toc »."
+Before = "Une cloche fendue, dans l’herbe. Quelqu’un y a planté des fleurs. Elles ont fané."
+During = "La cloche neuve attend dans la paille. Tout le monde veut la sonner, et Dorn a caché le battant."
+Thanks = "On l’a essayée une fois, pour voir. Toute la mine est remontée en courant. Je leur ai offert à boire."
 DailyText = "Tu tires un petit coup, pour rire. Une fenêtre s’ouvre. Tu dis pardon. On te répond bonjour."
 DailyDone = "Une fois par jour, c’est déjà une de trop. Dorn te regarde de loin."
 OpenScene = ExtResource("open")

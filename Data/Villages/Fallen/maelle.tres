@@ -78,7 +78,7 @@ When = 0
 
 [sub_resource type="Resource" id="m0"]
 script = ExtResource("r5")
-Text = "Les dix bottes de vacoa que tu as apportées, elles sont toutes quelque part dans le village. Regarde les gens : ils portent tes feuilles."
+Text = "Tes dix bottes de vacoa sont quelque part dans le village. Regarde les gens : ils portent tes feuilles."
 AfterWork = "essarts_weaving"
 
 [resource]

@@ -77,7 +77,8 @@ Ou à la main :
 | `--show=coach` / `--show=trace:old_root` | Développement : l'arrêt de la carriole (`coach_menu` : le choix du trajet) ; une trace de grande bête (`amber_queen`, `thunderhorn`) |
 | `--balance=cards1` / `greats` / `money` | Développement : ce que vaut chaque carte (`cards1` à `cards4`), les grandes bêtes rares, ce que laisse chaque monstre |
 | `--show=fish` / `fish:bite` / `fish:fight` | Développement : au bord de l'eau, une ligne lancée, à l'instant voulu |
-| `--town=essarts --show=ruins_3` | Développement : un village à relever, trois lieux rebâtis (0 à 9 ; `_notice` les demandes, `_forge`, `_well`… devant ce lieu) |
+| `--town=essarts --show=ruins_3` | Développement : un village à relever, trois lieux rebâtis (0 à 9 ; `_notice` les demandes, `_menu` le papier d'un lieu, `_forge`, `_well`… devant ce lieu) |
+| `--show=yard` | Développement (avec `--at-village`) : un chantier à financer |
 | `--town=combegrise` | Développement : avec `--show=works_…` ou `--show=feast`, dans un autre village (`_bell`, `_winch`, `_bath`, `_glass`) |
 | `--flooded` | Développement : avec `--show=dungeonfight:5`, l'eau de la citerne déjà montée |
 | `--first-day=swap` (`:done`, `:talk`) | Développement : un pas des premiers jours, à faire, déjà fait ou en train d'être raconté |

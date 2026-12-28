@@ -8,7 +8,7 @@
 script = ExtResource("1_combo")
 Id = "sword_final_cut"
 Name = "Taille finale"
-Description = "Coup droit puis Revers de la lame sur la même cible : une taille en diagonale pour finir. Se débloque au niveau 2 du Coup droit."
+Description = "Coup droit puis Revers de la lame sur la même cible. Se débloque au niveau 2 du Coup droit."
 Sequence = [ExtResource("s1"), ExtResource("s2")]
 Damage = 3
 PerfectDamage = 5

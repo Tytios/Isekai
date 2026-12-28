@@ -236,6 +236,13 @@ public partial class WorldController
             return;
         }
 
+        if (scene == "yard")
+        {
+            // Le premier chantier à financer d'ici.
+            OpenWork(Village!.Works.First(), $"« {Village!.Works.First().Pitch} »");
+            return;
+        }
+
         if (scene == "repair")
         {
             // Avec « --worn=0.8 » : le fondeur regarde ce qu'on lui apporte.

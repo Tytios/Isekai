@@ -138,7 +138,7 @@ LocalPrices = {
 "vital_herb": 1.5,
 "plant_fiber": 1.4
 }
-Hearsay = "« Tu ne connais que la Croisée ? {lieu}, au bout du chemin, il y a Combegrise. Un village de mineurs. On y paie bien le pain, et on y vend le fer pour trois fois rien. »"
+Hearsay = "« {lieu}, au bout du chemin, il y a Combegrise. On y paie bien le pain, et on y vend le fer pour trois fois rien. »"
 RankThresholds = PackedInt32Array(20, 60, 150, 300, 600, 1000)
 MaxActiveQuests = 3
 Quests = [ExtResource("story_well"), ExtResource("story_quarry"), ExtResource("mine_props_tres"), ExtResource("mine_bread_tres"), ExtResource("mine_bandages_tres"), ExtResource("mine_thieves_tres"), ExtResource("mine_ore_tres"), ExtResource("mine_wolves_tres"), ExtResource("mine_stalkers_tres"), ExtResource("mine_golems_tres"), ExtResource("mine_weavers_tres"), ExtResource("mine_ants_tres")]
@@ -150,7 +150,7 @@ Tavern = ExtResource("mine_tavern_tres")
 Houses = [ExtResource("house_garrun"), ExtResource("house_dorn"), ExtResource("house_zelie"), ExtResource("house_ysolde")]
 Villagers = [ExtResource("tibalt_tres"), ExtResource("oswin_tres"), ExtResource("perrine_tres"), ExtResource("gerda_tres"), ExtResource("milo_tres"), ExtResource("vieux_colas_tres"), ExtResource("zelie_tres"), ExtResource("garrun_tres"), ExtResource("dorn_tres"), ExtResource("ysolde_tres")]
 WorksKeeper = "dorn"
-WorksHello = "« Je ne sais pas écrire, alors j’ai fait des tas. Un caillou, une pièce qui manque. Ne donne pas de coup de pied dedans : c’est toute la comptabilité. »"
+WorksHello = "« Un caillou, une pièce qui manque. Ne donne pas de coup de pied dedans : c’est toute la comptabilité. »"
 Works = [ExtResource("work_bell"), ExtResource("work_winch"), ExtResource("work_bath"), ExtResource("work_glass")]
 Festivals = [ExtResource("fest_spring"), ExtResource("fest_summer"), ExtResource("fest_autumn"), ExtResource("fest_winter")]
 FeastDay = 5

@@ -331,7 +331,7 @@ public partial class VillageMenu : CanvasLayer
     {
         Guild guild = _host.Guild;
         List<QuestDefinition> active = guild.ActiveQuests.ToList();
-        _content.AddChild(Muted($"Registre de la guilde : tes quêtes en cours ({active.Count} sur {guild.MaxActive}). On les choisit au tableau du hall ; la réceptionniste les valide, les reçoit et les reprend. Chaque quête rendue fait monter ton rang d'aventurier."));
+        _content.AddChild(Muted($"Quêtes en cours : {active.Count} sur {guild.MaxActive}. Elles se prennent au tableau et se rendent au comptoir."));
         foreach (QuestDefinition quest in active)
         {
             _content.AddChild(BuildQuestRow(quest));
@@ -343,7 +343,7 @@ public partial class VillageMenu : CanvasLayer
         {
             _content.AddChild(new HSeparator());
             _content.AddChild(new SectionTitle("GROUPES D'AVENTURIERS"));
-            _content.AddChild(Muted("Un groupe engagé te rejoint et t'escorte un moment ; il combat à tes côtés. Sans contrat, un groupe en bonne santé tout proche vient parfois prêter main-forte."));
+            _content.AddChild(Muted("Un groupe engagé t'escorte un moment et combat à tes côtés."));
             foreach ((string name, string members, int price, bool escorting) in parties)
             {
                 var panel = new PanelContainer { ThemeTypeVariation = "Row" };
@@ -665,8 +665,7 @@ public partial class VillageMenu : CanvasLayer
         }
         else
         {
-            _detail.AddChild(ItemText.Muted("Clic gauche sur l'étal : acheter un exemplaire (avec Maj : en choisir plusieurs). Alt + clic gauche, ou clic droit, dans ton sac : vendre ; pour une pile, tu choisis combien. Passe la souris sur un objet pour le voir de près. « ! » : une quête le demande. "
-                + $"{InputActions.KeyOf(InputActions.SortBag)} : ranger le sac. {InputActions.KeyOf(InputActions.StackPiles)} : réunir les piles.", 1000f));
+            _detail.AddChild(ItemText.Muted("Survole un objet pour le voir de près. Maj + clic : en acheter plusieurs. « ! » : une quête le demande.", 1000f));
         }
 
         if (_host.Store.Last is { } deal)
@@ -788,7 +787,7 @@ public partial class VillageMenu : CanvasLayer
     private void BuildInn()
     {
         int price = _host.InnPrice;
-        _content.AddChild(Muted("Rien ne remplace un vrai lit. Dormir ici efface toute la fatigue, rend tous les PV et remplit le noyau de mana ; tu te réveilles au matin. Un feu de camp, lui, n'offre qu'un répit."));
+        _content.AddChild(Muted("Un vrai lit : plus de fatigue, tous les PV, tout le mana. Et le matin vient tout seul."));
         var bill = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         bill.AddThemeConstantOverride("separation", 14);
         bill.AddChild(new Label { Text = price > 0 ? "Une chambre pour la nuit :" : "Ta chambre est prête. On ne te demande rien.", ThemeTypeVariation = "NoticeLabel" });
@@ -805,7 +804,7 @@ public partial class VillageMenu : CanvasLayer
         });
 
         _content.AddChild(new HSeparator());
-        _content.AddChild(Muted($"Sans le sou ? {_person?.Name ?? "La cuisine"} a toujours une pile d'écuelles qui traîne. Lave-les, et le foin au-dessus des chevaux est à toi pour quelques heures. Assez pour repartir, pas pour être en forme."));
+        _content.AddChild(Muted($"Sans le sou ? {_person?.Name ?? "La cuisine"} a une pile d'écuelles. Lave-les, et le foin au-dessus des chevaux est à toi quelques heures."));
         bool useful = _host.Stamina.Current < _host.Stamina.Max * Inn.HayloftStamina;
         AddInnChoice(useful ? "FAIRE LA PLONGE  ·  GRATUIT" : "PAS ASSEZ FATIGUÉ POUR LE FOIN", useful, () =>
         {
@@ -834,7 +833,7 @@ public partial class VillageMenu : CanvasLayer
             return;
         }
 
-        _content.AddChild(Muted("Les miliciens et la guilde entraînent les aventuriers qui en ont les moyens. Un entraînement suivi l'est pour toujours."));
+        _content.AddChild(Muted("Un entraînement suivi l'est pour toujours."));
         foreach ((TrainingResource training, bool learned, bool rankOk) in _host.Trainings)
         {
             var panel = new PanelContainer { ThemeTypeVariation = "Row" };
@@ -872,13 +871,13 @@ public partial class VillageMenu : CanvasLayer
         if (!magic.WorthyOfMaster)
         {
             string answer = magic.Awakened
-                ? $"« Un noyau ? Chez vous ? … Montrez. Hm. Il tremble. Revenez quand il tiendra debout. » (magie de niveau {rules.MasterLevel} demandée, la tienne est au niveau {magic.Level})"
-                : "« On naît mage, ou on ne l'est pas. Vous ne l'êtes pas. La porte est derrière vous, elle grince, ne vous en faites pas. »";
+                ? $"« Un noyau ? Chez vous ? … Il tremble. Revenez quand il tiendra debout. » (magie {magic.Level} / {rules.MasterLevel})"
+                : "« On naît mage, ou on ne l'est pas. La porte est derrière vous. Elle grince, ne vous en faites pas. »";
             _content.AddChild(Muted(answer));
             return;
         }
 
-        _content.AddChild(Muted($"« Quarante ans que j'enseigne que c'est impossible. Asseyez-vous. Et n'en parlez à personne. » Ta magie est au niveau {magic.Level}."));
+        _content.AddChild(Muted($"« Quarante ans que j'enseigne que c'est impossible. Asseyez-vous. » (magie {magic.Level})"));
         foreach ((SpellLessonResource lesson, bool learned) in _host.SpellLessons)
         {
             CardResource card = lesson.Card!;

@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_wolves"
 Title = "Quatre loups, une bergère"
-Description = "Ils sont quatre. Leurs crocs font un bruit de couteaux. Moi je suis seule avec un bâton et un chien qui dort. S’il vous plaît."
+Description = "Ils sont quatre. Moi je suis seule, avec un bâton et un chien qui dort. S’il vous plaît."
 Author = "Lise"
 Hand = 1
 Kind = 0
@@ -18,5 +18,5 @@ RewardGold = 25
 RewardXp = 70
 RankPoints = 25
 RenewSeconds = 420.0
-Advice = "Lise viendra demander des nouvelles tous les jours, et moi aussi. Quatre, c’est beaucoup : attirez-les un par un, et rentrez si vous saignez."
+Advice = "Quatre, c’est beaucoup : attirez-les un par un, et rentrez si vous saignez."
 Thanks = "Le chien s’est réveillé quand vous êtes parti. Il a l’air très fier de lui."

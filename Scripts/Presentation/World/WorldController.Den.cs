@@ -112,7 +112,7 @@ public partial class WorldController
         StopWalking();
         bool paid = _guild.ActiveQuests.Any(q => q.Id == camp.QuestId);
         string warning = $"Ça sent la suie et le ragoût. Des voix, tout en bas : {(camp.Strength >= 6 ? "ils sont nombreux" : "une poignée")}.";
-        _choiceMenu.Open("Un trou dans le talus", paid ? warning : $"{warning}\nLa guilde paierait sûrement pour qu'on s'en occupe. Tu n'as pas pris ce papier.", () => new List<MenuChoice>
+        _choiceMenu.Open("Un trou dans le talus", paid ? warning : $"{warning}\nLa guilde paierait sûrement pour ça.", () => new List<MenuChoice>
         {
             new("DESCENDRE", () =>
             {

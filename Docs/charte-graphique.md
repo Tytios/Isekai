@@ -44,6 +44,18 @@ En code : `Inks` (une seule liste). Un seul accent dominant par écran, le bleu 
 - Toutes sous licence SIL OFL 1.1, voir `CREDITS.md`. Taille courante : 18 à 23 px à 1600×900, jamais moins de 15.
 - Couleur d'un texte : `label.Tint(...)`, pas `Modulate`.
 
+### 3.1 Concision (28/12/2026, demandé par l'auteur)
+
+L'auteur est de ces joueurs qui passent les textes trop longs. Une fenêtre se comprend en deux secondes :
+
+- **Une phrase, une blague.** Une centaine de signes au plus pour un papier de quête, une demande ou un étal, un peu plus
+  pour une scène d'histoire. On coupe la mise en place, jamais la chute.
+- **Les chiffres en images.** Ce qu'il faut réunir se montre (`MenuNeed` : icône, « 2 / 8 »), il ne se répète pas dans le texte.
+- **Rien d'inutilisable à l'écran.** Pas de bouton pour ce qui est fait ou pas encore ouvert : un compte ou une ligne suffit.
+- **Le détail à la demande.** Prix, conditions, précisions : seulement pour le choix désigné. Pas de mode d'emploi permanent.
+- **Sept boutons au plus** (`ChoiceMenu`), au-delà la liste défile. Six touches au plus dans la barre du bas, le reste en pause.
+- **Le but d'abord** sur un papier de quête : en gros et souligné.
+
 ## 4. Formes et composants
 
 `WindowDressing.Dress(fenêtre, Look)` habille toute fenêtre :

@@ -31,8 +31,15 @@ public sealed record ChargeEffect(int Amount, int BonusPerCell = 1) : ICardEffec
             return 0;
         }
 
-        var path = combat.ChargePath(source.Position, target);
-        HexCoord end = path.Count > 0 ? path[^1] : source.Position;
-        return end.DistanceTo(target.Position) <= 1 ? combat.PreviewDamage(source, target, Amount + BonusPerCell * path.Count) + 2 : 0;
+        return Lands(combat, source.Position, target)
+            ? combat.PreviewDamage(source, target, Amount + BonusPerCell * combat.ChargePath(source.Position, target).Count) + 2
+            : 0;
+    }
+
+    /// <summary>Partie de cette case, la charge arrive-t-elle au contact ?</summary>
+    public static bool Lands(CombatSession combat, HexCoord from, Combatant target)
+    {
+        var path = combat.ChargePath(from, target);
+        return (path.Count > 0 ? path[^1] : from).DistanceTo(target.Position) <= 1;
     }
 }

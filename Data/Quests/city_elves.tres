@@ -7,7 +7,7 @@
 script = ExtResource("script")
 Id = "city_elves"
 Title = "Les invités du donjon"
-Description = "Trois elfes des glaces demandent audience au château. Ils ont donné une date. Elle est passée depuis deux siècles. Ils attendent. Ils gèlent la route."
+Description = "Trois elfes des glaces attendent leur audience. Elle a deux siècles de retard. Ils gèlent la route."
 Author = "Sceau du château"
 Hand = 1
 Kind = 0

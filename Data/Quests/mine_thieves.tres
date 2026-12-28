@@ -18,5 +18,5 @@ RewardGold = 24
 RewardXp = 46
 RankPoints = 18
 RenewSeconds = 660.0
-Advice = "Une pioche fait plus de dégâts qu’une dague, même mal tenue. Attaquez-en un à l’écart, et gardez la route libre derrière vous."
+Advice = "Une pioche fait plus mal qu’une dague, même mal tenue. Attaquez-en un à l’écart."
 Thanks = "Trois pioches sur quatre. La quatrième, on préfère ne pas savoir."

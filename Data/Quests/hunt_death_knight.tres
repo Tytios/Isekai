@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_death_knight"
 Title = "Il refuse de rester couché"
-Description = "Un client. Enterré trois fois, levé trois fois, à cheval sur les usages. La dernière, il m’a rendu ma pelle. J’apprécie le geste, mais j’ai d’autres clients."
+Description = "Un client. Enterré trois fois, levé trois fois. La dernière, il m’a rendu ma pelle."
 Author = "Ambroise, fossoyeur"
 Hand = 0
 Kind = 0

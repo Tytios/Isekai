@@ -9,13 +9,13 @@
 [sub_resource type="Resource" id="o0"]
 script = ExtResource("c")
 Label = "COMPTER L’AUTRE MOITIÉ"
-Reply = "Tu prends le côté gauche du ciel. Vers trois cents, tu perds le fil. En face aussi. Personne ne le dit. Vous restez là, à regarder ce qui reste."
+Reply = "Tu prends le côté gauche du ciel. Vers trois cents, tu perds le fil. En face aussi. Personne ne le dit."
 Stamina = 20
 
 [sub_resource type="Resource" id="o1"]
 script = ExtResource("c")
 Label = "DEMANDER POURQUOI"
-Reply = "« Mon père les comptait. Il disait qu’il en manquait toujours une. J’aimerais bien trouver laquelle, pour lui dire. … Et voilà. Un. Deux. Trois. »"
+Reply = "« Mon père disait qu’il en manquait toujours une. J’aimerais la trouver, pour lui dire. … Un. Deux. Trois. »"
 Rumor = true
 
 [resource]
@@ -23,7 +23,7 @@ script = ExtResource("s")
 Id = "star_counter"
 Title = "Quelqu’un compte les étoiles"
 Prompt = "s’asseoir près du guetteur d’étoiles"
-Text = "Le nez en l’air, le doigt pointé, une silhouette compte à voix basse.\n« … quatre cent douze, quatre cent treize. Chut. Si vous me parlez, je recommence. J’ai déjà recommencé six fois. »"
+Text = "Le nez en l’air, une silhouette compte.\n« … quatre cent douze… Chut. Si vous me parlez, je recommence. »"
 FromHour = 21.0
 ToHour = 4.0
 ByRoad = false

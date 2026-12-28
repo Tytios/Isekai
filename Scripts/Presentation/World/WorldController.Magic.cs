@@ -131,7 +131,7 @@ public partial class WorldController
                 _magic.Awaken();
                 _progress.TryAddToCollection(spell.Id);
                 Log.Info(LogCategory, $"Fragment de sort trouvé : {spell.Id}. Le noyau s'éveille.");
-                yield return $"[ SYSTÈME ]  UN FRAGMENT DE SORT SE CONSUME DANS TA MAIN.\nQuelque chose s'ouvre en toi. Ils disaient tous que c'était impossible.\nNOYAU DE MANA ÉVEILLÉ : 1 point. Carte acquise : {spell.Name.ToUpperInvariant()}.\n{InputActions.KeyOf(InputActions.Meditate)} : méditer pour élargir ton noyau.\n";
+                yield return $"[ SYSTÈME ]  UN FRAGMENT DE SORT SE CONSUME DANS TA MAIN.\nIls disaient tous que c'était impossible.\nNOYAU DE MANA ÉVEILLÉ. Carte acquise : {spell.Name.ToUpperInvariant()}.\n{InputActions.KeyOf(InputActions.Meditate)} : méditer.\n";
             }
         }
     }

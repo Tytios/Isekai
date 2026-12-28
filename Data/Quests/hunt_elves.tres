@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_elves"
 Title = "Une invitation à dîner"
-Description = "Trois elfes des glaces m’ont invité à dîner. Très polis. Le couvert était mis pour quatre, et le plat était vide. Je suis parti avant le plat."
+Description = "Trois elfes des glaces m’ont invité à dîner. Quatre couverts, un plat vide. Je suis parti avant le plat."
 Author = "Maître Corvin, érudit"
 Hand = 0
 Kind = 0

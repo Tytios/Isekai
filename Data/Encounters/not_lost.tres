@@ -10,14 +10,14 @@
 [sub_resource type="Resource" id="o0"]
 script = ExtResource("c")
 Label = "RETOURNER LA CARTE, SANS UN MOT"
-Reply = "Long silence. « … C’était voulu. » La silhouette te tend quelque chose, sans te regarder. « Pour le dérangement. Et pour la discrétion. »"
+Reply = "Long silence. « … C’était voulu. » On te tend quelque chose. « Pour le dérangement. Et pour la discrétion. »"
 Copper = 25
 
 [sub_resource type="Resource" id="o1"]
 script = ExtResource("c")
 Label = "PARTAGER UNE RATION"
 Hint = "Il t’en faut une."
-Reply = "« Vous n’étiez pas obligé. » La ration disparaît en quatre bouchées. On n’était pas perdu, mais on l’était depuis deux jours. « À force de tourner, j’en ai vu, des choses. »"
+Reply = "La ration disparaît en quatre bouchées. On n’était pas perdu, mais on l’était depuis deux jours."
 Gives = ExtResource("i0")
 Gets = ExtResource("i1")
 Rumor = true
@@ -26,7 +26,7 @@ Rumor = true
 script = ExtResource("c")
 Label = "INDIQUER LE FEU DE TON CAMP"
 Hint = "C’est de la lumière, au moins."
-Reply = "« Une lumière. Ça, je sais suivre. » La silhouette s’en va d’un pas sûr. Pas tout à fait dans la bonne direction, mais presque."
+Reply = "« Une lumière. Ça, je sais suivre. » Et de repartir d’un pas sûr, presque dans la bonne direction."
 Stamina = 5
 
 [resource]
@@ -34,7 +34,7 @@ script = ExtResource("s")
 Id = "not_lost"
 Title = "Pas du tout perdu"
 Prompt = "parler à la silhouette qui tourne en rond"
-Text = "Une silhouette tient une carte. À l’envers.\n« Je ne suis pas perdu. Je vérifie. Ça fait trois fois que je vérifie ce rocher, il est très bien. »"
+Text = "Une silhouette tient une carte. À l’envers.\n« Je ne suis pas perdu. Je vérifie. »"
 FromHour = 16.0
 ToHour = 5.0
 ByRoad = false

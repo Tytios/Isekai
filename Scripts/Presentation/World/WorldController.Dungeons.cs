@@ -189,7 +189,7 @@ public partial class WorldController
             {
                 _ = ThroughTheDoor(() => EnterDungeon(site));
                 return null;
-            }, _stamina.CanEngage, "On peut remonter à tout moment. Les salles vidées le restent, quelques jours."),
+            }, _stamina.CanEngage, "On peut remonter à tout moment."),
         }, "banner_choice");
     }
 

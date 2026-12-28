@@ -170,7 +170,7 @@ public partial class JournalMenu : CanvasLayer
         _shelf.Visible = met.Count == 0 && told.Count == 0;
         if (_page == JournalPage.Stories)
         {
-            _facts.Text = told.Count > 0 ? "Ce que tu as choisi ne s'efface pas. Le pays s'en souvient aussi." : string.Empty;
+            _facts.Text = told.Count > 0 ? "Ce que tu as choisi ne s'efface pas." : string.Empty;
             if (told.Count > 0)
             {
                 _stories.Show(told);
@@ -185,7 +185,7 @@ public partial class JournalMenu : CanvasLayer
 
         if (_page == JournalPage.Companies)
         {
-            _facts.Text = met.Count > 0 ? "Ceux qui se souviennent de toi, en bien ou en mal. Les autres ne sont que des noms croisés." : string.Empty;
+            _facts.Text = met.Count > 0 ? "Ceux qui se souviennent de toi, en bien ou en mal." : string.Empty;
             if (met.Count > 0)
             {
                 _companies.Show(met, today);
@@ -200,7 +200,7 @@ public partial class JournalMenu : CanvasLayer
 
         IReadOnlyList<JournalEntry> entries = _read();
         _facts.Text = entries.Count > 0
-            ? "Trois quêtes au plus restent à l'écran pendant la marche. À toi de choisir lesquelles."
+            ? "Trois quêtes suivies, au plus."
             : string.Empty;
         if (entries.Count == 0)
         {

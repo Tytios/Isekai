@@ -182,8 +182,8 @@ public partial class CampMenu : CanvasLayer
         _title.Title = readOnly ? "DECK" : "FEU DE CAMP";
         _title.Show(readOnly ? "banner_deck" : "banner_camp", readOnly ? 0.2f : 0.66f);
         _help.Text = readOnly
-            ? "Consultation : ton deck se compose au feu de camp (clique sur le feu, sur la carte du monde). La jauge bleue montre l'XP de chaque carte."
-            : "Clique une carte pour l'ajouter au deck ou l'en retirer. Seules les cartes emportées gagnent de l'expérience.";
+            ? "Ton deck se change au feu de camp."
+            : "Clique une carte : dans le deck, ou dehors. Seules les cartes emportées progressent.";
         _restButton.Visible = !readOnly;
         _tradesButton.Visible = !readOnly;
         _leaveButton.Text = readOnly ? "FERMER" : "PARTIR";

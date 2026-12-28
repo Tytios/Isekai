@@ -65,7 +65,7 @@ When = 0
 
 [sub_resource type="Resource" id="home_l1"]
 script = ExtResource("line_script")
-Text = "Le bleu des bannières m’a pris vingt ans. Celui-là, sur le métier, il est pour moi. Il n’est pas à vendre, et je ne sais pas encore ce que c’est."
+Text = "Le bleu des bannières m’a pris vingt ans. Celui-là, il est pour moi. Je ne sais pas encore ce que c’est."
 Place = "home"
 
 [sub_resource type="Resource" id="home_l2"]

@@ -83,7 +83,7 @@ public partial class WorldController
             var choices = new List<MenuChoice>
             {
                 new($"OFFRIR UNE TOURNÉE  ·  {Coins.Text(round).ToUpperInvariant()}", () => BuyRound(party, round), !told && _purse.Copper >= round,
-                    told ? "Cette table t'a dit ce qu'elle savait. Reviens demain, ou change de table." : "Une chope pour chacun (toi, tu restes au jus de pomme). Les langues se délient : ce qu'on t'apprend est vrai, et va sur ta carte."),
+                    told ? "Cette table t'a dit ce qu'elle savait. Reviens demain, ou change de table." : "Une chope pour chacun, du jus de pomme pour toi. Ce qu'on t'apprend est vrai, et va sur ta carte."),
             };
             if (party.Local && _diceMenu is not null)
             {
@@ -279,13 +279,13 @@ public partial class WorldController
         StopWalking();
         _heroView.FaceTowards(tavern.Crowd.FightAt);
         DiceCheck check = BrawlCheck(here);
-        _choiceMenu.Open("Bagarre !", "Une chope renversée, deux fiertés, et toute la salle qui regarde. On ne va pas en mourir. Que fais-tu ?", () =>
+        _choiceMenu.Open("Bagarre !", "Une chope renversée, deux fiertés, et toute la salle qui regarde.", () =>
         {
             var choices = new List<MenuChoice>
             {
                 new($"LES SÉPARER  ·  {check.Chance} %", () =>
                 {
-                    _diceMenu?.Check("LES SÉPARER", "Tu te glisses entre les deux, paumes ouvertes.\nRéussi : on t'en saura gré, et la chope est pour toi. Raté : tu prends le coup destiné à l'autre.", check, () => SeparateFighters(here, check),
+                    _diceMenu?.Check("LES SÉPARER", "Tu te glisses entre les deux, paumes ouvertes.\nRéussi : la chope est pour toi. Raté : le poing aussi.", check, () => SeparateFighters(here, check),
                         roll => roll.Success ? "« Bon, bon… Le petit a raison. »" : "Le poing n'était pas pour toi. Ton nez n'est pas de cet avis.", _ => { }, "banner_village");
                     return null;
                 }, _diceMenu is not null, "Deux dés. Ta réputation dans ce village t'aide, ou te dessert."),

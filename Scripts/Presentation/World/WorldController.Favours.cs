@@ -59,25 +59,28 @@ public partial class WorldController
                 here.Favours.Hear(favour.Id);
                 Game.Instance.Audio.Play(Sfx.PaperTouch);
                 SaveNow();
-                return $"« {step.Ask} »\n\nIl faut : {FavourNeeds(here, step, favour.Id)}.";
+                return $"« {step.Ask} »";
             });
             yield break;
         }
 
         bool ready = here.Favours.IsReady(favour.Id, _inventory.Count);
-        yield return new MenuChoice(favour.Title.ToUpperInvariant(), () => ready ? FinishFavour(here, favour, step) : $"« {step.Ask} »\n\nIl faut : {FavourNeeds(here, step, favour.Id)}.",
-            true, ready ? "Tout y est : le lui donner." : GameTranslation.Say($"Il faut encore : {FavourNeeds(here, step, favour.Id)}."));
+        yield return new MenuChoice(favour.Title.ToUpperInvariant(), () => ready ? FinishFavour(here, favour, step) : $"« {step.Ask} »", true, ready ? "Tout y est : le lui donner." : string.Empty)
+        {
+            Needs = FavourNeeds(here, step, favour.Id),
+        };
     }
 
-    private string FavourNeeds(Settlement town, FavourStepResource step, string id)
+    private List<MenuNeed> FavourNeeds(Settlement town, FavourStepResource step, string id)
     {
-        List<string> needs = step.Materials.Select(m => GameTranslation.Say($"{ItemName(m.Key)} ×{m.Value} (tu en as {_inventory.Count(m.Key)})")).ToList();
+        List<MenuNeed> needs = step.Materials.Select(m => new MenuNeed(_itemsById.GetValueOrDefault(m.Key)?.Icon, ItemName(m.Key), $"{_inventory.Count(m.Key)} / {m.Value}", _inventory.Count(m.Key) >= m.Value)).ToList();
         if (step.Prey is { } prey)
         {
-            needs.Add(town.Favours.KillsLeft(id) is > 0 and int left ? GameTranslation.Say($"chasser {prey.Name} ×{left}") : GameTranslation.Say("la chasse est finie"));
+            int left = town.Favours.KillsLeft(id);
+            needs.Add(new MenuNeed(prey.Portrait, prey.Name, left > 0 ? $"×{left}" : "✓", left <= 0));
         }
 
-        return string.Join(", ", needs);
+        return needs;
     }
 
     private string FinishFavour(Settlement here, FavourResource favour, FavourStepResource step)

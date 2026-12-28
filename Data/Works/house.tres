@@ -20,8 +20,8 @@ After = "stall"
 DailyItems = {
 "apple_basket": 1
 }
-Pitch = "Tout le monde passe devant sans la regarder. Un feu de cheminée, il y a dix hivers ; tout le monde en est sorti, personne n’est revenu. Aubrée dort dans sa carriole. Tu vois où je veux en venir."
-Before = "Des murs à hauteur de genou, des poutres noires, une cheminée qui tient encore debout par habitude. L’herbe pousse dans la cuisine."
+Pitch = "Tout le monde passe devant sans la regarder. Aubrée dort dans sa carriole. Tu vois où je veux en venir."
+Before = "Une cheminée qui tient encore debout par habitude. L’herbe pousse dans la cuisine."
 During = "Les murs remontent autour de la vieille cheminée. On a décidé de la garder. Elle avait attendu tout ce temps."
 Thanks = "Il y a de la lumière à la fenêtre, le soir. Dix ans que j’évitais ce chemin. Je fais le détour exprès, maintenant."
 DailyText = "Un panier sur le seuil, avec ton nom dessus. Aubrée dit que ce n’est rien. Elle a mis les plus belles."

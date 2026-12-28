@@ -139,30 +139,23 @@ public partial class WorldController
     }
 
     private void OpenWorks(Villager keeper)
-        => _choiceMenu.Open($"{keeper.Data.Name} · les travaux", Village!.WorksHello, () => Village!.Works.Select(work =>
+    {
+        IEnumerable<VillageWorkResource> Now() => Village!.Works.Where(w => Works.StageOf(w.Id, Today) is WorkStage.Open or WorkStage.Building);
+        _choiceMenu.Open($"{keeper.Data.Name} · les travaux", Now().Any() ? Village!.WorksHello : "« Tout est debout. Je ne sais plus quoi faire de mes matinées. »", () => Now().Select(work =>
         {
-            WorkStage stage = Works.StageOf(work.Id, Today);
-            string state = stage switch
+            bool building = Works.StageOf(work.Id, Today) == WorkStage.Building;
+            return new MenuChoice($"{work.Name.ToUpperInvariant()}{(building ? $"  ·  {Days(Works.DaysLeft(work.Id, Today))}" : string.Empty)}", () =>
             {
-                WorkStage.Waiting => "PLUS TARD",
-                WorkStage.Building => $"EN CHANTIER, {Days(Works.DaysLeft(work.Id, Today))}",
-                WorkStage.Done => "C'EST FAIT",
-                _ => "À FINANCER",
-            };
-            return new MenuChoice($"{work.Name.ToUpperInvariant()}  ·  {state}", () =>
-            {
-                switch (stage)
+                if (building)
                 {
-                    case WorkStage.Done:
-                        return $"« {work.Thanks} »";
-                    case WorkStage.Building:
-                        return work.During;
-                    default:
-                        OpenWork(work, $"« {work.Pitch} »");
-                        return null;
+                    return work.During;
                 }
-            }, stage != WorkStage.Waiting, stage == WorkStage.Waiting ? $"D'abord : {WorkData(work.After).Name}." : string.Empty);
+
+                OpenWork(work, $"« {work.Pitch} »");
+                return null;
+            }) { Needs = building ? new List<MenuNeed>() : Missing(work) };
         }).ToList(), "banner_village");
+    }
 
     private static string Days(int count) => count <= 1 ? "ENCORE UN JOUR" : $"ENCORE {count} JOURS";
 
@@ -216,7 +209,7 @@ public partial class WorldController
 
     /// <summary>Un chantier à financer : ce qu'il manque, et ce que le héros peut donner tout de suite.</summary>
     private void OpenWork(VillageWorkResource work, string words)
-        => _choiceMenu.Open(work.Name, $"{words}\n{Missing(work)}", () =>
+        => _choiceMenu.Open(work.Name, words, () =>
         {
             var gifts = new List<MenuChoice>();
             if (Works.StageOf(work.Id, Today) != WorkStage.Open)
@@ -224,34 +217,35 @@ public partial class WorldController
                 return gifts;
             }
 
-            int left = Works.CopperLeft(work.Id);
-            foreach (int sum in new[] { 20, 100, left }.Where(s => s > 0 && s <= left).Distinct().OrderBy(s => s))
-            {
-                gifts.Add(new MenuChoice(sum == left ? $"DONNER TOUT CE QUI MANQUE  ·  {Coins.Text(sum).ToUpperInvariant()}" : $"DONNER  ·  {Coins.Text(sum).ToUpperInvariant()}", () => GiveCopper(work, sum), _purse.Copper >= sum));
-            }
-
             foreach (string item in work.Materials.Keys)
             {
-                int missing = Works.MaterialLeft(work.Id, item), owned = _inventory.Count(item);
-                if (missing > 0)
+                int count = System.Math.Min(_inventory.Count(item), Works.MaterialLeft(work.Id, item));
+                if (count > 0)
                 {
-                    int count = System.Math.Clamp(owned, 1, missing);
-                    gifts.Add(new MenuChoice($"DONNER  ·  {count} × {ItemName(item).ToUpperInvariant()}", () => GiveMaterial(work, item, count), owned > 0, $"Il en manque {missing}. Tu en as {owned}."));
+                    gifts.Add(new MenuChoice($"DONNER  ·  {count} × {ItemName(item).ToUpperInvariant()}", () => GiveMaterial(work, item, count)));
                 }
             }
 
-            return gifts;
-        }, "banner_village");
+            int left = Works.CopperLeft(work.Id);
+            // Seulement ce que la bourse permet : un bouton grisé n'apprend rien.
+            foreach (int sum in new[] { 20, 100, left }.Where(s => s > 0 && s <= left && s <= _purse.Copper).Distinct().OrderBy(s => s))
+            {
+                gifts.Add(new MenuChoice(sum == left ? $"DONNER TOUT CE QUI MANQUE  ·  {Coins.Text(sum).ToUpperInvariant()}" : $"DONNER  ·  {Coins.Text(sum).ToUpperInvariant()}", () => GiveCopper(work, sum)));
+            }
 
-    private string Missing(VillageWorkResource work)
+            return gifts;
+        }, "banner_village", needs: () => Works.StageOf(work.Id, Today) == WorkStage.Open ? Missing(work) : new List<MenuNeed>());
+
+    /// <summary>Ce qu'il manque à un chantier, en images : l'argent, puis les matériaux.</summary>
+    private List<MenuNeed> Missing(VillageWorkResource work)
     {
-        List<string> needs = work.Materials.Keys.Select(m => (Name: ItemName(m), Left: Works.MaterialLeft(work.Id, m))).Where(n => n.Left > 0).Select(n => $"{n.Name} ×{n.Left}").ToList();
+        List<MenuNeed> needs = NeedsOf(work);
         if (Works.CopperLeft(work.Id) is > 0 and int copper)
         {
-            needs.Insert(0, Coins.Text(copper));
+            needs.Insert(0, new MenuNeed(null, "à réunir", Coins.Text(copper), _purse.Copper >= copper));
         }
 
-        return $"Il manque : {string.Join(", ", needs)}.\nChaque quête rendue ici donne aussi du cœur à l'ouvrage.";
+        return needs;
     }
 
     private string? GiveCopper(VillageWorkResource work, int copper)
@@ -285,7 +279,7 @@ public partial class WorldController
         SaveNow();
         bool started = Works.StageOf(work.Id, Today) == WorkStage.Building;
         Log.Info(LogCategory, $"Don pour « {work.Name} » ({(started ? "le chantier commence" : "il manque encore de quoi")}).");
-        return started ? $"Tout est là. On cherche déjà les pelles.\nLe chantier commence : {Days(work.Days).ToLowerInvariant()}." : $"C'est noté dans le cahier, avec ton nom à côté.\n{Missing(work)}";
+        return started ? $"Tout est là. On cherche déjà les pelles.\nLe chantier commence : {Days(work.Days).ToLowerInvariant()}." : "C'est noté dans le cahier, avec ton nom à côté.";
     }
 
     /// <summary>Une quête rendue : ceux du village s'y mettent aussi. Ce qu'on en dit au comptoir, ou rien.</summary>

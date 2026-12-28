@@ -26,7 +26,7 @@ Merchant = ExtResource("merchant")
 Musician = ExtResource("musician")
 Season = 1
 Name = "Le Jour sans pioche"
-Coming = PackedStringArray("{quand}, personne ne descend. C’est le Jour sans pioche. On ne sait pas trop quoi faire de nos mains, alors on fait à manger.", "{quand}, si tu entends creuser, dénonce. C’est le Jour sans pioche.")
+Coming = PackedStringArray("{quand}, c’est le Jour sans pioche. On ne sait pas quoi faire de nos mains, alors on fait à manger.", "{quand}, si tu entends creuser, dénonce. C’est le Jour sans pioche.")
 Hello = PackedStringArray("J’ai passé la matinée assis. J’ai mal partout. Le corps ne comprend pas.", "Garrun a allumé le feu. Forcément, avec lui, on le voit de la Croisée.", "Vieux Colas a déjà raconté trois fois l’éboulement. À chaque fois, il est plus gros.", "On danse mal, ici. Mais on danse lourd. Le sol s’en souvient.")
 Dishes = [ExtResource("feast_grilled_fish"), ExtResource("feast_ribbon_cake")]
 MerchantHello = "Rien ne se vend mieux qu’un éventail à des gens qui vivent sous terre. J’ai oublié les éventails. Regarde le reste."
@@ -38,7 +38,7 @@ Goods = {
 }
 Tunes = [ExtResource("feast_fiddles"), ExtResource("feast_britons"), ExtResource("tavern")]
 GameName = "La pierre qui roule"
-GameText = "Cinq galets, une cible couchée puis redressée, parce que couchée on ne voyait rien. Garrun a un bras long comme une charrette."
+GameText = "Cinq galets, une cible. Garrun a un bras long comme une charrette."
 GameVerb = "LANCER"
 GameSpeed = 1.45
 GameAcross = 1

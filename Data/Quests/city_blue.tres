@@ -7,7 +7,7 @@
 script = ExtResource("script")
 Id = "city_blue"
 Title = "Le bleu des bannières"
-Description = "Huit fahams pour ma cuve. Sans eux, le bleu de la ville ne tient pas, et quand le bleu pâlit, les gens lèvent la tête et font la moue."
+Description = "Sans faham dans ma cuve, le bleu de la ville pâlit, et les gens lèvent la tête et font la moue."
 Author = "Odile, tisserande"
 Hand = 1
 Kind = 1

@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_lich"
 Title = "Des notes de bas de page"
-Description = "Quelqu’un corrige nos archives, la nuit, à l’encre turquoise. Les corrections sont justes. Elles datent de trois cents ans. Faites-le cesser. Rapportez les notes."
+Description = "Quelqu’un corrige nos archives, la nuit. Les corrections sont justes. Elles datent de trois cents ans. Faites-le cesser."
 Author = "Sceau de la capitale"
 Hand = 0
 Kind = 0
@@ -18,5 +18,5 @@ RewardGold = 15000
 RewardXp = 7000
 RankPoints = 400
 RenewSeconds = 1140.0
-Advice = "S’il vous corrige, ne discutez pas. C’est comme ça qu’il gagne du temps. Rapportez les archives si vous pouvez. Rapportez-vous d’abord."
+Advice = "S’il vous corrige, ne discutez pas : c’est comme ça qu’il gagne du temps."
 Thanks = "Il manquait une page. … Vous l’avez lue ? Bien. Alors nous n’en parlerons ni l’un ni l’autre."

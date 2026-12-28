@@ -23,6 +23,7 @@ public partial class PauseMenu : CanvasLayer
     private FriendsPanel _friends = null!;
     private Control _ask = null!;
     private Label _askText = null!;
+    private Label _shortcuts = null!;
     private Button _stay = null!;
     private Button _invite = null!;
 
@@ -111,6 +112,7 @@ public partial class PauseMenu : CanvasLayer
         Visible = true;
         // On n'invite personne dans un monde qui n'est pas le sien.
         _invite.Visible = Game.Instance.Net.Role != NetRole.Client;
+        _shortcuts.Text = $"{InputActions.KeyOf(InputActions.Trades)} : MÉTIERS   ·   {InputActions.KeyOf(InputActions.Bestiary)} : COLLECTION   ·   {InputActions.KeyOf(InputActions.Career)} : RANG   ·   {InputActions.KeyOf(InputActions.Meditate)} : MÉDITER";
         ShowPage(_main);
         GetTree().Paused = !Game.Instance.Net.HasCompany;
         Game.Instance.Audio.PlayUi(UiSound.Notice);
@@ -223,6 +225,9 @@ public partial class PauseMenu : CanvasLayer
             GetTree().Paused = false;
             Game.Instance.Quit();
         });
+        // Les raccourcis que la barre du bas ne montre plus.
+        _shortcuts = new Label { ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center };
+        box.AddChild(_shortcuts);
         box.AddChild(new Label { Text = "La partie est sauvegardée automatiquement.", ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center });
         return box;
     }

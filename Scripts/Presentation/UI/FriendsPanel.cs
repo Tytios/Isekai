@@ -51,8 +51,8 @@ public partial class FriendsPanel : VBoxContainer
         AddChild(new Label
         {
             Text = _inviting
-                ? "Ton ami vient dans ton monde avec son propre personnage. Vous gardez chacun ce que vous gagnez. Tant que vous êtes deux, le jeu ne se met plus en pause."
-                : "Tu entres dans le monde de ton ami avec ton personnage : niveau, rang, équipement et sac. Ce que tu y gagnes te reste, et ton propre monde t'attend. Ton ami doit d'abord ouvrir sa porte : dans sa partie, Échap, puis « Inviter un ami ».",
+                ? "Ton ami vient dans ton monde, avec son personnage. Chacun garde ce qu'il gagne. À deux, pas de pause."
+                : "Tu pars avec ton personnage, et tu gardes ce que tu gagnes. Ton ami ouvre d'abord sa porte : Échap, « Inviter un ami ».",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             ThemeTypeVariation = "MutedLabel",
         });

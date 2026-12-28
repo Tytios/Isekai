@@ -82,7 +82,7 @@ public partial class WorldController
         IReadOnlyList<Trophy> heads = _trophies.Heads, mementos = _trophies.Mementos;
         if (heads.Count + mementos.Count == 0)
         {
-            return "Une étagère vide, et des clous dans le mur, bien espacés. Ton père a dit que c'était pour les casseroles. Personne n'accroche de casseroles dans une chambre.";
+            return "Une étagère vide, des clous au mur. « Pour les casseroles », dit ton père. Dans une chambre.";
         }
 
         IEnumerable<string> lines = heads.Take(6).Select(h => $"{h.Name}, niveau {h.Level} · jour {h.Day}").Concat(mementos.Select(m => $"{m.Name} · jour {m.Day}"));

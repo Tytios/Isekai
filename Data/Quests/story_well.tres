@@ -7,7 +7,7 @@
 script = ExtResource("1_quest")
 Id = "story_well"
 Title = "Le grand, le moyen, le petit"
-Description = "Trois sont descendus au Puits des Fileuses, un matin, et ne sont pas remontés pour la soupe. Mon mari et mes deux garçons. Je ne demande pas de miracle, ça fait onze ans. Juste leurs casques. Ils ont chacun le leur, je les reconnaîtrai."
+Description = "Mon mari et mes deux garçons sont descendus au Puits des Fileuses, il y a onze ans. Je ne demande pas de miracle. Juste leurs casques."
 Author = "Imane, rue des Boiseurs"
 Hand = 1
 Kind = 1
@@ -18,5 +18,5 @@ RewardGold = 160
 RewardXp = 280
 RankPoints = 80
 Once = true
-Advice = "Imane laisse trois bols sur la table tous les soirs. Ne lui dites pas que je vous l’ai dit. Et là-bas, coupez les fils avant d’y toucher."
-Thanks = "Le grand. Le moyen. Le petit. … Quelqu’un les avait bien rangés ? C’est idiot, mais ça m’aide. Ce soir, je ne mettrai qu’un bol."
+Advice = "Imane met trois bols de trop, tous les soirs. Ne dites rien. Et là-bas, coupez les fils avant d’y toucher."
+Thanks = "Le grand. Le moyen. Le petit. … Ce soir, je ne mettrai qu’un bol."

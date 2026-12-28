@@ -12,7 +12,7 @@
 script = ExtResource("c")
 Label = "POUSSER"
 Hint = "Fatigant."
-Reply = "Au troisième essai, la boue rend la roue avec un bruit très impoli. « Tenez. Et si on vous demande, il n’y avait pas de panneau. »"
+Reply = "La boue rend la roue avec un bruit très impoli. « Tenez. Et si on vous demande, il n’y avait pas de panneau. »"
 Stamina = -12
 Copper = 18
 
@@ -20,7 +20,7 @@ Copper = 18
 script = ExtResource("c")
 Label = "PROPOSER DE VIDER LA CARRIOLE D’ABORD"
 Hint = "Plus long, mais personne ne se fait mal."
-Reply = "Vous déchargez, la roue sort toute seule, vous rechargez. Il reste un sac qui ne rentre plus. Il rentrait, avant. « Gardez-le, il se moque de moi. »"
+Reply = "La roue sort toute seule. Au moment de recharger, un sac ne rentre plus. « Gardez-le, il se moque de moi. »"
 Stamina = -6
 Gets = ExtResource("i0")
 
@@ -35,7 +35,7 @@ script = ExtResource("s")
 Id = "bogged_cart"
 Title = "La carriole embourbée"
 Prompt = "aider la carriole embourbée"
-Text = "Une roue a disparu dans la boue jusqu’au moyeu. Le cheval, dételé, est parti brouter plus loin. Il a l’air de n’avoir jamais vu cette carriole de sa vie.\n« Ne dites rien. Il y avait un panneau. »"
+Text = "Une roue dans la boue jusqu’au moyeu. Le cheval fait semblant de ne pas connaître cette carriole.\n« Ne dites rien. Il y avait un panneau. »"
 FromHour = 7.0
 ToHour = 20.0
 ByRoad = true

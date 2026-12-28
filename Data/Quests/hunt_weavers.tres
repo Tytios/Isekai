@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_weavers"
 Title = "De la soie à bon prix"
-Description = "Quelqu’un tend de la soie superbe en travers du vieux chemin. J’ai voulu féliciter l’artisan. Il a huit pattes. Ils sont deux."
+Description = "Quelqu’un tend de la soie superbe en travers du chemin. J’ai voulu féliciter l’artisan. Il a huit pattes. Ils sont deux."
 Author = "Un marchand à pied"
 Hand = 2
 Kind = 0

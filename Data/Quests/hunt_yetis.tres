@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_yetis"
 Title = "Il n’existe pas"
-Description = "Deux yétis qui n’existent pas ont emporté ma cabane, qui existait. Je ne crois pas en eux. Je veux seulement qu’ils arrêtent."
+Description = "Deux yétis qui n’existent pas ont emporté ma cabane, qui existait. Qu’ils arrêtent."
 Author = "Tobias, ancien chasseur"
 Hand = 2
 Kind = 0

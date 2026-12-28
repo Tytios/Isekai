@@ -100,7 +100,7 @@ public partial class WorldController
             {
                 Id = id,
                 Name = $"Noyau captif : {beast.Name.ToLowerInvariant()}",
-                Description = "Un noyau de monstre, encore pris dans l'os. Un coup de lame de travers et il n'en reste que des éclats : seuls les dépeceurs de la capitale savent le sortir. Un comptoir de la guilde l'enverra.",
+                Description = "Un noyau de monstre, pris dans l'os. Un comptoir de la guilde l'enverra aux dépeceurs de la capitale : eux savent le sortir.",
                 Icon = _itemsById.GetValueOrDefault("mana_heart")?.Icon,
                 Weight = (float)ManaCores.BlockKilos,
             };
@@ -417,7 +417,7 @@ public partial class WorldController
             {
                 ChooseCore();
                 return null;
-            }, true, "La capitale sait coucher un noyau dans une carte. Le noyau disparaît, la carte garde un trait de la bête. Une seule fois par carte.");
+            }, true, "Le noyau disparaît, la carte garde un trait de la bête. Une seule fois par carte.");
         }
 
         if (Blocks().Count == 0 && _cores.Count > 0 && ManaCores.Back(_cores, PlaySeconds, DayClock.DayLengthSeconds).Count == 0)
@@ -445,7 +445,7 @@ public partial class WorldController
 
         AfterCounter();
         return sent == 0 ? "Tu n'as rien à envoyer."
-            : $"« Emballé, scellé, et surtout pas secoué. J'ai vu un boucher d'ici essayer, une fois. On retrouve encore des éclats dans le plafond. Revenez dans {ManaCores.Days:0} jours. »";
+            : $"« Emballé, scellé, et surtout pas secoué. Revenez dans {ManaCores.Days:0} jours. »";
     }
 
     private string ReceiveCores()
@@ -489,7 +489,7 @@ public partial class WorldController
 
         if (whole > 0)
         {
-            news.Add(KnackersHere ? "Celui-là, ils vous le rendent. Même nous, nous n'avons pas de quoi le payer. Ils l'ont porté à deux mains." : "Celui-là, ils vous le rendent. Aucune guilde de village n'a de quoi le payer, et j'aimerais autant qu'il ne dorme pas ici.");
+            news.Add(KnackersHere ? "Celui-là, ils vous le rendent. Même nous, nous n'avons pas de quoi le payer." : "Celui-là, ils vous le rendent. Aucune guilde de village n'a de quoi le payer.");
         }
 
         return $"« {string.Join(" ", news)} »";
@@ -513,7 +513,7 @@ public partial class WorldController
 
     /// <summary>Au comptoir : quel noyau coucher dans une carte ? On voit le trait et le prix avant de choisir.</summary>
     private void ChooseCore()
-        => _choiceMenu.Open("Faire graver une carte", "« Choisissez le noyau. Je vous préviens, c'est comme un tatouage : on ne revient pas en arrière, et ce n'est pas moi qui tiens l'aiguille. »", () =>
+        => _choiceMenu.Open("Faire graver une carte", "« C'est comme un tatouage : on ne revient pas en arrière, et ce n'est pas moi qui tiens l'aiguille. »", () =>
         {
             var choices = new List<MenuChoice>();
             foreach ((string species, int _) in Blocks())

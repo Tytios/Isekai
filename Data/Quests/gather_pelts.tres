@@ -7,7 +7,7 @@
 script = ExtResource("1_quest")
 Id = "gather_pelts"
 Title = "Des peaux avant la neige"
-Description = "L’hiver dernier j’ai cousu avec ce que j’avais. Cette année je veux des peaux de loup, deux, pas mitées. Je paie honnêtement."
+Description = "L’hiver dernier, j’ai cousu avec ce que j’avais. Cette année, je veux deux peaux de loup. Pas mitées."
 Author = "Aldous, tanneur"
 Hand = 1
 Kind = 1

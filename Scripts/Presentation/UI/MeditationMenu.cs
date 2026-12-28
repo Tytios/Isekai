@@ -95,7 +95,7 @@ public partial class MeditationMenu : MenuWindow
         if (!_magic.Awakened)
         {
             _facts.Text = "TON NOYAU DORT";
-            _help.Text = message ?? "Tu fermes les yeux. Rien. « La magie, on naît avec », répètent-ils tous. Pourtant, il t'a semblé sentir quelque chose bouger, tout au fond. Il te manque une étincelle : on raconte que les monstres des environs en portent parfois un fragment.";
+            _help.Text = message ?? "Tu fermes les yeux. Rien. Ou presque. Il te manque une étincelle : les monstres en portent parfois un fragment.";
             _start.Disabled = true;
             _start.Text = "RIEN NE VIENT";
             return;

@@ -89,7 +89,7 @@ Text = "Je suis fatiguée, oui. De la bonne fatigue. Celle où tout le monde est
 
 [sub_resource type="Resource" id="l6"]
 script = ExtResource("4_line")
-Text = "Les simples, on les coupe le matin, jamais à la racine. Tu en laisses toujours pour la suivante. Je me répète ? Tant mieux."
+Text = "Les simples, on les coupe le matin, jamais à la racine. Je me répète ? Tant mieux."
 Place = "family"
 
 [sub_resource type="Resource" id="l7"]
@@ -166,7 +166,7 @@ Place = "home"
 
 [sub_resource type="Resource" id="house_l3"]
 script = ExtResource("4_line")
-Text = "Tu avais cinq ans. Une nuit de fièvre, une seule, la plus longue de ma vie. Au matin, tu m’as regardée comme si c’était la première fois. J’étais si heureuse que je n’ai rien demandé."
+Text = "Tu avais cinq ans. Une nuit de fièvre. Au matin, tu m’as regardée comme si c’était la première fois. J’étais si heureuse que je n’ai rien demandé."
 Place = "home"
 
 [resource]

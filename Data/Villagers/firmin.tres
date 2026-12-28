@@ -81,7 +81,7 @@ Text = "Un maire prudent est un maire qui dure. Un maire qui dure paie ses impô
 
 [sub_resource type="Resource" id="l4"]
 script = ExtResource("4_line")
-Text = "Ton père garde la porte depuis seize ans. Il n’est jamais rien arrivé. Je me demande souvent si c’est la porte, ou si c’est lui."
+Text = "Ton père garde la porte depuis seize ans. Il n’est jamais rien arrivé. Je me demande si c’est la porte, ou lui."
 
 [sub_resource type="Resource" id="l5"]
 script = ExtResource("4_line")

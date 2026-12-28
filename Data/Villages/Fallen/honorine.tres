@@ -83,7 +83,7 @@ AfterWork = "valronce_orchard"
 
 [sub_resource type="Resource" id="m1"]
 script = ExtResource("r5")
-Text = "J’ai sorti quarante assiettes hier soir. Quarante. J’en ai lavé trente-neuf en souriant, et j’ai pleuré un peu dans la dernière."
+Text = "J’ai sorti quarante assiettes hier soir. J’en ai lavé trente-neuf en souriant, et j’ai pleuré un peu dans la dernière."
 AfterWork = "valronce_guild"
 
 [resource]

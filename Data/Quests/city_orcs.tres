@@ -7,7 +7,7 @@
 script = ExtResource("script")
 Id = "city_orcs"
 Title = "Trois témoins"
-Description = "Trois grands orcs ont planté leurs lances face à la porte sud. Ils ne font rien. Ils regardent. Ils prennent des notes. Reprenez les notes."
+Description = "Trois grands orcs regardent la porte sud. Ils prennent des notes. Reprenez les notes."
 Author = "Roswitha, capitaine"
 Hand = 1
 Kind = 0

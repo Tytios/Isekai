@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_ogre"
 Title = "Ils ne sont pas d’accord"
-Description = "Un ogre à deux têtes discute devant notre pont depuis une semaine. Une tête veut nous manger, l’autre veut nous cuire d’abord. Venez avant qu’elles ne tranchent."
+Description = "Un ogre à deux têtes. L’une veut nous manger, l’autre nous cuire d’abord. Venez avant qu’elles ne tranchent."
 Author = "Ceux du Pont"
 Hand = 2
 Kind = 0
@@ -18,5 +18,5 @@ RewardGold = 3300
 RewardXp = 1400
 RankPoints = 220
 RenewSeconds = 1020.0
-Advice = "Tant qu’elles se disputent, frappez. Si elles se taisent toutes les deux, courez. Il n’y a aucune honte à courir : ça se marque « repli » dans mon registre."
+Advice = "Tant qu’elles se disputent, frappez. Si elles se taisent, courez : ça se marque « repli » dans mon registre."
 Thanks = "Elles venaient de se mettre d’accord, vous dites ? Sur quoi ? … Non. Ne nous dites pas."

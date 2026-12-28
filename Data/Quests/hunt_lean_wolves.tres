@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_lean_wolves"
 Title = "Il a mangé la gamelle"
-Description = "Un loup tout maigre rôde derrière la ferme. Il n’a pas pris de poule : il a mangé la gamelle du chien. En fer. Le chien s’est caché. Il y en a au moins deux."
+Description = "Un loup tout maigre a mangé la gamelle du chien. En fer. Le chien s’est caché. Ils sont au moins deux."
 Author = "La ferme du pré bas"
 Hand = 1
 Kind = 0

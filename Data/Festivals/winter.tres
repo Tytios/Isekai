@@ -38,7 +38,7 @@ Goods = {
 }
 Tunes = [ExtResource("feast_round"), ExtResource("lute_midnight"), ExtResource("lute_teller")]
 GameName = "La boule de neige"
-GameText = "Cinq boules de neige sur une cible. Les règles interdisent d’y mettre un caillou depuis l’année où quelqu’un y a mis un caillou."
+GameText = "Cinq boules de neige sur une cible. Pas de caillou dedans. Oui, quelqu’un a essayé."
 GameVerb = "LANCER"
 GameSpeed = 1.3
 GameAcross = 3

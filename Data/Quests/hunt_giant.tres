@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_giant"
 Title = "Une montagne a bougé"
-Description = "La montagne de l’est est maintenant la montagne du nord-est. Nos cartographes démissionnent. Arrêtez-la, puis dites-nous où elle est, exactement."
+Description = "La montagne de l’est est maintenant au nord-est. Arrêtez-la, puis dites-nous où elle est, exactement."
 Author = "Sceau de la capitale"
 Hand = 0
 Kind = 0

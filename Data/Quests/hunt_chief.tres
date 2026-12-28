@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_chief"
 Title = "Couronne de fer-blanc"
-Description = "Il s’est fait une couronne avec ma marmite. Riez, riez. Il a vingt gobelins derrière lui. Moi je veux la tête et la marmite."
+Description = "Il s’est fait une couronne avec ma marmite. Riez, riez. Je veux la tête et la marmite."
 Author = "Marthe"
 Hand = 2
 Kind = 0
@@ -18,5 +18,5 @@ RewardGold = 60
 RewardXp = 120
 RankPoints = 50
 RenewSeconds = 780.0
-Advice = "Il ne sort jamais seul. Attirez ses gobelins d’abord, par petits nombres. Et la marmite… Marthe y tient plus qu’à la tête, je crois."
+Advice = "Il ne sort jamais seul : attirez ses gobelins d’abord. Et la marmite… Marthe y tient plus qu’à la tête."
 Thanks = "La marmite est cabossée. Je la garde comme ça. On me demandera, et je raconterai."

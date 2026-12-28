@@ -120,7 +120,7 @@ public partial class WorldController
                 _choiceMenu.Open(work.Name, work.During, () => new List<MenuChoice>(), "banner_village");
                 break;
             case WorkStage.Waiting:
-                _choiceMenu.Open(work.Name, $"{work.Before}\n{NotYet(work)}\nCe qu'il faudra : {NeedsOf(work)}.", () => DepositChoices(new[] { work }).ToList(), "banner_village");
+                _choiceMenu.Open(work.Name, $"{work.Before}\n{NotYet(work)}", () => DepositChoices(new[] { work }).ToList(), "banner_village", needs: () => NeedsOf(work));
                 break;
             default:
                 ReadRequest(work);
@@ -129,34 +129,31 @@ public partial class WorldController
     }
 
     private string NotYet(VillageWorkResource work) => work.NeedsDone - Works.DoneCount(Today) is > 1 and int left
-        ? $"Trop tôt : il faut d'abord relever encore {left} lieux du village."
-        : "Trop tôt : il faut d'abord relever encore un lieu du village.";
+        ? $"D'abord, {left} autres lieux à relever."
+        : "D'abord, un autre lieu à relever.";
 
-    /// <summary>Toutes les demandes, clouées sur la même porte.</summary>
+    /// <summary>Les demandes du moment, clouées sur la même porte. Ce qui est fait se voit dehors ; ce qui attend tient en une ligne.</summary>
     private void OpenNotice()
-        => _choiceMenu.Open($"{Village!.Name} · les demandes", $"{Village!.WorksHello}{InBagText()}", () => DepositChoices(Village!.Works).Concat(Village!.Works.Select(work =>
+    {
+        int done = Works.DoneCount(Today), later = Village!.Works.Count(w => Works.StageOf(w.Id, Today) == WorkStage.Waiting);
+        string after = later switch
         {
-            WorkStage stage = Works.StageOf(work.Id, Today);
-            string state = stage switch
-            {
-                WorkStage.Done => "C'EST FAIT",
-                WorkStage.Waiting => "PLUS TARD",
-                _ when Works.IsFunded(work.Id) => "TOUT EST RÉUNI",
-                _ => Advance(_here!, work) is var (done, count) ? $"{done} / {count}" : string.Empty,
-            };
+            0 => string.Empty,
+            1 => "\nEt un dernier lieu, ensuite.",
+            _ => $"\nEt {later} autres lieux, ensuite.",
+        };
+        _choiceMenu.Open($"{Village.Name}  ·  {done} / {Village.Works.Count}", $"{Village.WorksHello}{after}", () => DepositChoices(Village!.Works).Concat(Village!.Works.Where(w => Works.StageOf(w.Id, Today) == WorkStage.Open).Select(work =>
+        {
+            string state = Works.IsFunded(work.Id) ? "TOUT EST RÉUNI" : Advance(_here!, work) is var (given, count) ? $"{given} / {count}" : string.Empty;
             return new MenuChoice($"{work.Name.ToUpperInvariant()}  ·  {state}", () =>
             {
-                if (stage == WorkStage.Done)
-                {
-                    return work.During;
-                }
-
                 ReadRequest(work);
                 return null;
-            }, stage != WorkStage.Waiting, stage == WorkStage.Waiting ? NotYet(work) : stage == WorkStage.Open ? NeedsOf(work) : string.Empty);
+            }) { Needs = NeedsOf(work) };
         })).ToList(), "banner_village");
+    }
 
-    /// <summary>Le papier d'un lieu. L'avoir lu suffit : il entre dans le carnet.</summary>
+    /// <summary>Le papier d'un lieu : une phrase, et ce qu'il faut en images. L'avoir lu suffit : il entre dans le carnet.</summary>
     private void ReadRequest(VillageWorkResource work)
     {
         if (!Works.IsNoted(work.Id))
@@ -167,35 +164,30 @@ public partial class WorldController
             SaveNow();
         }
 
-        _choiceMenu.Open(work.Name, $"{work.Before}\n« {work.Pitch} »\n{work.Author}\n\nIl faut encore : {NeedsOf(work)}.{(Works.IsFunded(work.Id) || Useful(new[] { work }).Count > 0 ? string.Empty : "\nTu n'as rien à déposer ici pour l'instant. Tu peux venir en plusieurs fois : ce qui est posé reste.")}", () =>
+        _choiceMenu.Open(work.Name, $"« {work.Pitch} »\n— {work.Author}", () =>
         {
-            var choices = new List<MenuChoice>();
             if (Works.StageOf(work.Id, Today) != WorkStage.Open)
             {
-                return choices;
+                return new List<MenuChoice>();
             }
 
-            if (Works.IsFunded(work.Id))
-            {
-                choices.Add(new MenuChoice("SE METTRE À L'OUVRAGE", () => PutToWork(work), true, "Tout est réuni. Plusieurs mains t'attendent déjà."));
-                return choices;
-            }
-
-            choices.AddRange(DepositChoices(new[] { work }));
-            return choices;
-        }, "banner_village");
+            return Works.IsFunded(work.Id)
+                ? new List<MenuChoice> { new("SE METTRE À L'OUVRAGE", () => PutToWork(work)) }
+                : DepositChoices(new[] { work }).ToList();
+        }, "banner_village", needs: () => NeedsOf(work));
     }
 
-    /// <summary>Ce qu'il manque encore : matériaux, puis bêtes à chasser. Traduit morceau par morceau, avant d'être mis bout à bout.</summary>
-    private string NeedsOf(VillageWorkResource work)
+    /// <summary>Ce qu'il manque encore, en images : matériaux (« dans le sac / à trouver »), puis bêtes à chasser.</summary>
+    private List<MenuNeed> NeedsOf(VillageWorkResource work)
     {
-        List<string> needs = work.Materials.Keys.Select(m => (Item: m, Left: Works.MaterialLeft(work.Id, m))).Where(n => n.Left > 0).Select(n => GameTranslation.Say($"{ItemName(n.Item)} ×{n.Left} (tu en as {_inventory.Count(n.Item)})")).ToList();
-        if (Works.KillsLeft(work.Id) is > 0 and int kills)
+        List<MenuNeed> needs = work.Materials.Keys.Select(m => (Item: m, Left: Works.MaterialLeft(work.Id, m), Owned: _inventory.Count(m))).Where(n => n.Left > 0)
+            .Select(n => new MenuNeed(_itemsById.GetValueOrDefault(n.Item)?.Icon, ItemName(n.Item), $"{n.Owned} / {n.Left}", n.Owned >= n.Left)).ToList();
+        if (work.Prey is { } prey && Works.KillsLeft(work.Id) is > 0 and int kills)
         {
-            needs.Add(GameTranslation.Say($"chasser {work.Prey!.Name} ×{kills}"));
+            needs.Add(new MenuNeed(prey.Portrait, prey.Name, $"×{kills}", false));
         }
 
-        return needs.Count > 0 ? string.Join(", ", needs) : "plus rien, tout est réuni";
+        return needs;
     }
 
     /// <summary>Ce que le sac peut donner à ces lieux, dans l'ordre : ce qui va au premier ne va plus au suivant.</summary>
@@ -220,18 +212,16 @@ public partial class WorldController
         return useful;
     }
 
-    /// <summary>« Vacoa ×3, Bois ×6 » : un même objet n'est dit qu'une fois.</summary>
-    private string Listed(IEnumerable<(VillageWorkResource Work, string Item, int Count)> things)
-        => string.Join(", ", things.GroupBy(t => t.Item).Select(g => GameTranslation.Say($"{ItemName(g.Key)} ×{g.Sum(t => t.Count)}")));
-
-    private string InBagText() => Useful(Village!.Works) is { Count: > 0 } useful ? $"\nDans ton sac, de quoi servir ici : {Listed(useful)}." : string.Empty;
-
     /// <summary>Tout ce qu'on a d'utile, d'un seul geste. Rien à donner : pas de bouton, le texte dit pourquoi.</summary>
     private IEnumerable<MenuChoice> DepositChoices(IReadOnlyCollection<VillageWorkResource> works)
     {
         if (Useful(works) is { Count: > 0 } useful)
         {
-            yield return new MenuChoice(works.Count > 1 ? "DÉPOSER TOUT CE QUI PEUT SERVIR" : "DÉPOSER CE QUE J'AI", () => Deposit(works), true, Listed(useful));
+            yield return new MenuChoice("DÉPOSER CE QUE J'AI", () => Deposit(works))
+            {
+                // Devant un seul lieu, on garde sous les yeux tout ce qu'il demande. Un objet utile à deux lieux n'est montré qu'une fois.
+                Needs = works.Count == 1 ? new List<MenuNeed>() : useful.GroupBy(u => u.Item).Select(g => new MenuNeed(_itemsById.GetValueOrDefault(g.Key)?.Icon, ItemName(g.Key), $"×{g.Sum(u => u.Count)}", true)).ToList(),
+            };
         }
     }
 
@@ -249,10 +239,9 @@ public partial class WorldController
         RefreshExplorationHud();
         SaveNow();
         Log.Info(LogCategory, $"Déposé au village : {string.Join(", ", given.Select(g => $"{g.Item} ×{g.Count} ({g.Work.Id})"))}.");
-        IEnumerable<string> news = given.Select(g => g.Work).Distinct().Select(w => Works.IsFunded(w.Id)
-            ? GameTranslation.Say($"{w.Name} : tout est réuni.")
-            : GameTranslation.Say($"{w.Name} : il faut encore {NeedsOf(w)}."));
-        return $"C'est posé, bien au sec : {Listed(given)}.\n{string.Join("\n", news)}";
+        // Le reste à trouver se voit déjà en images : on ne dit que ce qui est prêt.
+        IEnumerable<string> ready = given.Select(g => g.Work).Distinct().Where(w => Works.IsFunded(w.Id)).Select(w => GameTranslation.Say($"{w.Name} : tout est réuni."));
+        return string.Join("\n", ready.Prepend("C'est posé, bien au sec."));
     }
 
     private string? PutToWork(VillageWorkResource work)

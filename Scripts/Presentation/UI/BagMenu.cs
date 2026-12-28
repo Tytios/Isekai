@@ -583,7 +583,7 @@ public partial class BagMenu : CanvasLayer
                 Describe(item.Name, $"{ItemText.Kind(item)}  ·  {each:0.##} KG{(held > 1 ? $", {each * held:0.#} EN TOUT" : string.Empty)}", item.Description, ItemActions(item, chosen.Pile).ToArray());
                 return;
             default:
-                _detail.AddChild(ItemText.Muted("Choisis une case pour voir l'objet et ce que tu peux en faire. Glisse une pile pour la déplacer ou la réunir à une autre ; Maj + clic pour la séparer. Les utilitaires accrochés à la ceinture deviennent des cartes en combat. L'arme mise dans ton dos se sort d'une touche, même en plein combat."));
+                _detail.AddChild(ItemText.Muted("Survole un objet, clique pour agir. Glisse pour ranger, Maj + clic pour séparer."));
                 return;
         }
     }

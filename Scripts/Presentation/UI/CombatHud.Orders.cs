@@ -35,7 +35,7 @@ public partial class CombatHud
         var box = new VBoxContainer { Visible = false };
         box.AddThemeConstantOverride("separation", 5);
         box.AddChild(new Label { Text = "TES ALLIÉS", ThemeTypeVariation = "SectionLabel", HorizontalAlignment = HorizontalAlignment.Center });
-        Add(AllyOrderKind.Protect, "F1 · PROTÉGEZ-MOI", "Ils restent près de toi et frappent ce qui t'approche. Une fois par tour, celui qui est à côté de toi prend le coup à ta place.");
+        Add(AllyOrderKind.Protect, "F1 · PROTÉGEZ-MOI", "Ils te collent. Une fois par tour, ton voisin prend le coup à ta place.");
         Add(AllyOrderKind.Focus, "F2 · TOUS SUR LUI", "Désigne un ennemi : ils s'acharnent sur lui jusqu'à ce qu'il tombe.");
         Add(AllyOrderKind.FallBack, "F3 · RECULEZ", "Ils s'écartent des ennemis, sans quitter le combat.");
         _orderBox = box;

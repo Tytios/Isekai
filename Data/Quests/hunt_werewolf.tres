@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_werewolf"
 Title = "Mon mari rentre tard"
-Description = "Il rentre tard, les nuits de pleine lune. J’ai suivi ses traces. Ce n’est pas lui. Lui, il joue aux cartes. Mais la bête qui le croise chaque fois, il faudrait s’en occuper."
+Description = "Il rentre tard, les nuits de pleine lune. Ce n’est pas lui, la bête. Lui, il joue aux cartes. Mais elle existe."
 Author = "Sans signature"
 Hand = 1
 Kind = 0
@@ -18,5 +18,5 @@ RewardGold = 260
 RewardXp = 230
 RankPoints = 80
 RenewSeconds = 780.0
-Advice = "Elle n’a pas signé, mais je connais l’écriture. De la prudence, et de la discrétion. Et choisissez une nuit sans lune, si vous pouvez."
+Advice = "Elle n’a pas signé, mais je connais l’écriture. De la discrétion. Et une nuit sans lune, si vous pouvez."
 Thanks = "Il rentre à l’heure, maintenant. Il a eu très peur. Moi aussi, je crois que j’aimais bien ces soirées."

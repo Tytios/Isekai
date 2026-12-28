@@ -7,7 +7,7 @@
 script = ExtResource("1_quest")
 Id = "story_mill"
 Title = "Combien de sacs ?"
-Description = "Mon grand-père notait tout à la craie, dans les caves du Vieux-Moulin. On me réclame encore un sac de farine qu’il aurait oublié de livrer. Trente ans après. Rapportez-moi son ardoise. Je veux savoir s’il était malhonnête, ou seulement fatigué."
+Description = "Mon grand-père aurait oublié de livrer un sac de farine, il y a trente ans. Rapportez-moi son ardoise : malhonnête, ou fatigué ?"
 Author = "Adèle, du moulin"
 Hand = 2
 Kind = 1
@@ -18,5 +18,5 @@ RewardGold = 40
 RewardXp = 70
 RankPoints = 25
 Once = true
-Advice = "L’ardoise était au fond, derrière la réserve. Les gobelins ne savent pas compter, mais ils ont l’air de trouver ça joli. Ils ne l’auront pas jetée."
+Advice = "L’ardoise était au fond. Les gobelins ne savent pas compter, mais ils trouvent ça joli."
 Thanks = "Il s’est arrêté au milieu d’un trait. … Il n’a rien oublié du tout. Il est mort en comptant. Je vais le payer, ce sac."

@@ -90,7 +90,7 @@ When = 0
 
 [sub_resource type="Resource" id="l4"]
 script = ExtResource("line_script")
-Text = "Tu veux passer au château ? Tout le monde veut passer au château. La réponse est derrière moi, elle fait douze mètres de haut."
+Text = "Tu veux passer au château ? La réponse est derrière moi, elle fait douze mètres de haut."
 MinRank = 0
 MaxRank = 99
 When = 0

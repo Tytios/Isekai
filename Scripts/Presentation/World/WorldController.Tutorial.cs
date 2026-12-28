@@ -290,7 +290,7 @@ public partial class WorldController
         {
             case TutorialStep.Meet:
                 LendTrainingSword();
-                text = "« Te voilà enfin. Ton père m'a demandé de ne pas te ménager. Ta mère aussi, mais elle, elle souriait. Prends cette épée de bois. À chaque tour, tu dépenses des points de décision pour bouger et jouer tes cartes. Compose ton tour, puis valide. Va corriger un mannequin. »";
+                text = "« Ton père m'a demandé de ne pas te ménager. Ta mère aussi, mais elle, elle souriait. Prends cette épée de bois, et va corriger un mannequin. »";
                 TutorialDid(TutorialAction.Talked);
                 break;
             case TutorialStep.Spar:
@@ -300,7 +300,7 @@ public partial class WorldController
                 GiveStartingGear(wear: false);
                 Game.Instance.Audio.Play(Sfx.Equip);
                 Catalog.StartingGear.ToList().ForEach(i => _toasts.Show(i.Icon, i.Name));
-                text = "« Pas mal. Retiens ceci : personne ici ne t'enferme dans une voie. Tes cartes viennent des armes que tu portes ; change d'arme, change de style, mêle-les. Et on peut manier l'épée le matin et l'alambic le soir. Voilà ta tenue. Et ne me crois pas sur parole : prends une arme au râtelier, là, à côté, et essaie-la. »";
+                text = "« Pas mal. Tes cartes viennent de ton arme : change d'arme, change de style. Prends-en une au râtelier, là, et essaie-la. »";
                 TutorialDid(TutorialAction.Talked);
                 break;
             case TutorialStep.TryWeapon:
@@ -308,24 +308,24 @@ public partial class WorldController
                 break;
             case TutorialStep.Craft:
                 StockCraftLesson();
-                text = $"« Deux brins d'ayapana, une feuille de vacoa : de quoi faire un cataplasme. Ouvre tes métiers avec {InputActions.KeyOf(InputActions.Trades)}. Celui-ci se prépare n'importe où ; pour d'autres, il faudra un feu ou un atelier. »";
+                text = $"« Deux brins d'ayapana, une feuille de vacoa : un cataplasme. Ouvre tes métiers avec {InputActions.KeyOf(InputActions.Trades)}. »";
                 break;
             case TutorialStep.Gather:
-                text = "« Un aventurier qui sait se soigner vit plus longtemps. L'ayapana, à droite de la cour : tiges rouges, feuilles étroites, ça calme à peu près tout. Les autres plantes viendront avec la pratique. »";
+                text = "« Va me cueillir de l'ayapana, à droite de la cour. Tiges rouges, feuilles étroites, ça calme à peu près tout. »";
                 break;
             case TutorialStep.Dress:
-                text = "« Ouvre ton sac et habille-toi. Accroche le bandage à ta ceinture : en combat, il devient une carte, à part de ta main. Une seule sacoche pour l'instant… une meilleure ceinture en offrira plus. »";
+                text = "« Ouvre ton sac et habille-toi. Et accroche le bandage à ta ceinture : en combat, il devient une carte. »";
                 break;
             case TutorialStep.Graduate:
                 Graduate();
-                text = $"« Rends-moi ce bout de bois. Celle-ci est en acier : ébréchée, mal équilibrée, mais elle est à toi. Viens, je te mène au hall de la guilde : c'est là qu'on trouve du travail. Dehors, une bête cernée de rouge est à ta portée : {InputActions.KeyOf(InputActions.Interact)} pour l'attaquer, et de dos tu frapperas en premier. Et si tu tombes, quelqu'un te ramassera. En général. »";
+                text = $"« Celle-ci est en acier. Ébréchée, mais à toi. Une bête cernée de rouge est à ta portée : {InputActions.KeyOf(InputActions.Interact)} pour l'attaquer, de dos si tu peux. Et si tu tombes, quelqu'un te ramassera. En général. »";
                 TutorialDid(TutorialAction.Talked);
                 _headToGuild = true;
                 BeginFirstDays();
                 Hud.Flash("FORMATION TERMINÉE", "Tu es un aventurier de rang F.", 2.6);
                 break;
             default:
-                text = FirstDayTalk(HildaId) ?? "« De retour ? Les mannequins sont toujours là. Et j'ai mieux, maintenant : un parchemin qui rejoue ce que tu as croisé dehors. »";
+                text = FirstDayTalk(HildaId) ?? "« De retour ? J'ai mieux que les mannequins, maintenant : un parchemin qui rejoue ce que tu as croisé dehors. »";
                 break;
         }
 
@@ -336,7 +336,7 @@ public partial class WorldController
             var choices = new List<MenuChoice> { new("DES CONSEILS ?", Advice) };
             if (!_tutorial.IsDone)
             {
-                choices.Add(new MenuChoice("JE CONNAIS DÉJÀ LE MÉTIER : PASSER LA FORMATION", () =>
+                choices.Add(new MenuChoice("PASSER LA FORMATION", () =>
                 {
                     SkipTutorial();
                     return "« Comme tu voudras. Voilà ton équipement. Je te dépose au hall de la guilde ; ne me fais pas honte. »";
@@ -345,7 +345,7 @@ public partial class WorldController
             else if (!IsGuest)
             {
                 choices.Add(new MenuChoice("LE TERRAIN D'ESSAI", () => Turn(() => OpenPractice()), true, "Choisir une arme et un adversaire déjà croisé, sans rien risquer."));
-                choices.Add(new MenuChoice("MONTRE-MOI COMMENT CHANGER D'ARME EN PLEIN COMBAT", () => Turn(BeginSwapLesson), _loadout.MainHand is not null, "Contre un mannequin, avec une arme prêtée."));
+                choices.Add(new MenuChoice("CHANGER D'ARME EN PLEIN COMBAT", () => Turn(BeginSwapLesson), _loadout.MainHand is not null, "Contre un mannequin, avec une arme prêtée."));
                 if (FirstStep is not null)
                 {
                     choices.Add(GoAlone());
@@ -365,9 +365,9 @@ public partial class WorldController
             "« Approche une bête par derrière, sans courir : tu frapperas la première. »",
             "« Un coup préparé fait mal, mais l'ennemi peut s'écarter. Garde-le pour une proie acculée. »",
             $"« Tes métiers se consultent avec {InputActions.KeyOf(InputActions.Trades)}. Près d'un feu, tu peux cuisiner et préparer des fioles. »",
-            "« La recette de la potion de soin se mérite : deviens bon alchimiste, trouve un maître à l'atelier, ou fouille les ruines. »",
+            "« La potion de soin ? Trouve un maître à l'atelier, ou fouille les ruines. »",
             $"« Une arme en main, une autre dans le dos : {InputActions.KeyOf(InputActions.SwapWeapon)} les échange, même en plein combat. Le coup qui suit porte plus fort. »",
-            "« Une pierre, une branche, une poignée de sable : on trouve toujours quelque chose par terre. Ça ne sert qu'une fois, mais ça sert. »",
+            "« Une pierre, une branche, une poignée de sable : ça ne sert qu'une fois, mais ça sert. »",
             "« Le feu de camp te soigne, mais seule l'auberge efface toute la fatigue. »",
         };
         return advice[_advice++ % advice.Length];

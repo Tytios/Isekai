@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_knights"
 Title = "Mon grand-oncle est debout"
-Description = "On l’a enterré l’an passé, en armure, il y tenait. Je le reconnais à son casque. Faites ça proprement. Ils sont deux. Si l’un boite, commencez par lui, il était patient."
+Description = "On l’a enterré l’an passé, en armure, il y tenait. Ils sont deux. Si l’un boite, commencez par lui."
 Author = "Gervaise, meunière"
 Hand = 1
 Kind = 0
@@ -18,5 +18,5 @@ RewardGold = 450
 RewardXp = 280
 RankPoints = 95
 RenewSeconds = 780.0
-Advice = "Leur armure est lourde, laissez-les venir à vous. Et si l’un d’eux boite… un mot gentil, avant. Gervaise ne le demandera pas, alors je le fais."
+Advice = "Leur armure est lourde, laissez-les venir. Et si l’un d’eux boite… un mot gentil, avant."
 Thanks = "Il boitait encore ? … Oui, c’était lui. Il aurait détesté qu’on en fasse toute une histoire."

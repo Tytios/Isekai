@@ -1420,10 +1420,10 @@ public partial class CombatController : Node
         {
             hints.AddRange(_reachable.Keys.Where(c => c != ghost.Position).Select(c => (c, ReachColor)));
             hint = _plan.TurnEnds
-                ? $"Tour composé.   {InputActions.KeyOf(InputActions.EndTurn)} ou VALIDER : jouer la file.   (clic droit : retirer la dernière action)"
+                ? $"{InputActions.KeyOf(InputActions.EndTurn)} : jouer ton tour.   Clic droit : retirer la dernière action."
                 : _plan.IsEmpty
-                    ? $"Clique sur une case bleue pour y aller tout de suite. Les cartes{(InputActions.OnPad ? string.Empty : " (1 à 9)")} attendent dans la file.   {InputActions.KeyOf(InputActions.EndTurn)} : valider."
-                    : $"Ajoute d'autres actions, ou {InputActions.KeyOf(InputActions.EndTurn)} pour valider.   (glisse une action pour changer l'ordre ; clic droit : retirer la dernière)";
+                    ? $"Une case bleue pour bouger, une carte pour agir, {InputActions.KeyOf(InputActions.EndTurn)} pour valider."
+                    : $"Encore une action, ou {InputActions.KeyOf(InputActions.EndTurn)} pour valider.";
 
             if (_hovered is { } cell && cell != ghost.Position)
             {

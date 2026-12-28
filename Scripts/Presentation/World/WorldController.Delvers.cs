@@ -135,8 +135,8 @@ public partial class WorldController
         crew.Members.ForEach(m => m.View.FaceTowards(_heroView.GlobalPosition));
         string members = string.Join(", ", crew.Members.Select(m => $"{m.Data.Name} (niv. {m.Data.Level})"));
         string scene = _crewBeaten
-            ? "Ils sont assis dos au mur, face à la sortie. « On s'est trompés de porte. Ça arrive. Pas à ce point, d'habitude. »"
-            : "La salle est vide, enfin, presque. Ils se partagent une pomme. « Celle-ci est faite. On soufflait un peu avant la suivante. »";
+            ? "« On s'est trompés de porte. Ça arrive. Pas à ce point, d'habitude. »"
+            : "Ils se partagent une pomme. « Celle-ci est faite. On soufflait un peu. »";
         _choiceMenu.Open(crew.Data.Name, $"{members}\n{scene}", () =>
         {
             var choices = new List<MenuChoice>();

@@ -162,7 +162,7 @@ public partial class OptionsPanel : VBoxContainer
             settings.SetDifficulty((Difficulty)(((int)settings.Difficulty + 1) % 3));
             difficulty.Text = DifficultyText(settings.Difficulty);
         });
-        difficulty.TooltipText = "Force des coups des monstres, score à battre dans les ruines, niveau des alphas qui les gardent. Se change à tout moment.";
+        difficulty.TooltipText = "Force des monstres et des gardiens de ruines. Se change à tout moment.";
         _fast = AddSwitch(fight, "COMBAT RAPIDE", settings.FastCombat, settings.SetFastCombat);
         HBoxContainer parry = Pair(box);
         AddSwitch(parry, "PARADE AUTOMATIQUE", settings.AutoReactions, settings.SetAutoReactions)
@@ -214,7 +214,7 @@ public partial class OptionsPanel : VBoxContainer
         }
 
         AddVolume(box, "LUMINOSITÉ", settings.Brightness, settings.SetBrightness, () => { }, SettingsService.MinBrightness, SettingsService.MaxBrightness)
-            .TooltipText = "Éclaircit ou assombrit le monde, surtout les ombres ; les textes et les fenêtres ne changent pas. 100 % : l'image d'origine.";
+            .TooltipText = "Éclaircit ou assombrit le monde, pas les textes. 100 % : l'image d'origine.";
         Button quality = null!, smoothing = null!, upscaling = null!;
         void Show()
         {
@@ -238,7 +238,7 @@ public partial class OptionsPanel : VBoxContainer
             settings.SetUpscaling((Upscaling)(((int)settings.Upscaling + 1) % 4));
             Show();
         });
-        upscaling.TooltipText = "FSR 2 calcule une image plus petite puis la reconstruit à partir des précédentes : pour une carte graphique qui peine. Supérieure fait l'inverse : une image plus grande, puis réduite. C'est la plus belle, et la plus lourde.";
+        upscaling.TooltipText = "FSR 2 soulage une carte graphique qui peine. Supérieure : la plus belle, et la plus lourde.";
         smoothing = AddButton(box, string.Empty, () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
@@ -249,7 +249,7 @@ public partial class OptionsPanel : VBoxContainer
         Show();
         HBoxContainer second = Pair(box);
         AddSwitch(second, "LUMIÈRE GLOBALE", settings.GlobalLight, settings.SetGlobalLight)
-            .TooltipText = "La lumière rebondit sur le décor et en prend la couleur. Pour une carte graphique solide : à couper si le jeu ralentit.";
+            .TooltipText = "La lumière rebondit sur le décor. À couper si le jeu ralentit.";
         AddSwitch(second, "FLOU D'ARRIÈRE-PLAN", settings.SoftBackdrop, settings.SetSoftBackdrop)
             .TooltipText = "Quand tu parles à quelqu'un, et sur les grands coups. Éteint en finesse légère.";
         Button limit = null!;

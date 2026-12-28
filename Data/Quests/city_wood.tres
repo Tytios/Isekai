@@ -7,7 +7,7 @@
 script = ExtResource("script")
 Id = "city_wood"
 Title = "Le Bois qui Grince"
-Description = "Deux tisseuses géantes ont fait leur toile entre mes plus beaux arbres. Je coupe du bois, pas de la soie. Rendez-moi ma coupe."
+Description = "Deux tisseuses géantes entre mes plus beaux arbres. Je coupe du bois, pas de la soie."
 Author = "Ségolène, charpentière"
 Hand = 2
 Kind = 0

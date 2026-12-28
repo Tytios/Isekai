@@ -15,8 +15,8 @@ Materials = {
 }
 Days = 2
 Standing = 1
-Pitch = "Une fermière des collines voudrait s’installer. Fromage, miel, pommes. Elle demande un étal, je lui ai montré un carré d’herbe. Elle a été polie."
-Before = "Un carré d’herbe entre quatre piquets, côté forge. La ficelle a cédé d’un côté. On devine la place d’un étal, avec beaucoup de bonne volonté."
+Pitch = "Une fermière voudrait un étal. Fromage, miel, pommes. Je lui ai montré un carré d’herbe. Elle a été polie."
+Before = "Un carré d’herbe entre quatre piquets. On devine un étal, avec beaucoup de bonne volonté."
 During = "Les poteaux sont debout, la toile attend son heure. Ça sent le bois frais."
 Thanks = "Elle s’appelle Aubrée. Elle a refait mes comptes en me rendant la monnaie. Elle avait raison, en plus."
 OpenScene = ExtResource("open")

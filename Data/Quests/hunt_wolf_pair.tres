@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_wolf_pair"
 Title = "Les clous de la barrière"
-Description = "On m’a mangé les clous de la barrière. Les CLOUS. Le forgeron dit que c’est des loups. Le forgeron vend aussi des clous. Deux loups, qu’on sache."
+Description = "On m’a mangé les clous de la barrière. Le forgeron dit que c’est des loups. Le forgeron vend des clous."
 Author = "Aldous, tanneur"
 Hand = 1
 Kind = 0

@@ -26,7 +26,7 @@ Merchant = ExtResource("merchant")
 Musician = ExtResource("musician")
 Season = 2
 Name = "La Grande Pesée"
-Coming = PackedStringArray("{quand}, c’est la Grande Pesée. On sort la plus belle benne de l’année et on devine son poids. Tibalt gagne toujours. Tibalt a la balance.", "Garde tes sous pour {quand} : c’est la Pesée. Celui qui devine juste ne paie rien de la soirée.")
+Coming = PackedStringArray("{quand}, c’est la Grande Pesée. On devine le poids de la benne. Tibalt gagne toujours. Tibalt a la balance.", "Garde tes sous pour {quand} : c’est la Pesée. Celui qui devine juste ne paie rien de la soirée.")
 Hello = PackedStringArray("Regarde-la. Trois mois de travail dans une benne. Et des rubans, parce qu’on n’est pas des bêtes.", "J’ai dit deux cent douze. Zélie a dit deux cent treize. On ne se parle plus jusqu’à demain.", "La plus grosse pierre, c’est Milo qui l’a trouvée. En trébuchant dessus.", "Après la Pesée, on range les échelles d’été. L’hiver, on travaille plus bas : il y fait meilleur.")
 Dishes = [ExtResource("feast_squash_soup"), ExtResource("feast_harvest_loaf")]
 MerchantHello = "On m’a demandé de peser ma carriole. J’ai refusé. Une carriole a sa pudeur."
@@ -38,7 +38,7 @@ Goods = {
 }
 Tunes = [ExtResource("feast_britons"), ExtResource("tavern"), ExtResource("lute_teller")]
 GameName = "Le poids juste"
-GameText = "Cinq cailloux à placer au milieu de la cible, ni trop à gauche, ni trop bas. Tibalt compte les points. Tibalt compte tout."
+GameText = "Cinq cailloux au milieu de la cible. Tibalt compte les points. Tibalt compte tout."
 GameVerb = "LÂCHER"
 GameSpeed = 1.2
 GameAcross = 3

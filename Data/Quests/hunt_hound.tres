@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_hound"
 Title = "Celui qui est noir"
-Description = "J’ai perdu deux chiens et un doigt. On voit ses yeux, et après c’est trop tard. Allumez une torche. Je veux sa tête sur ma porte."
+Description = "J’ai perdu deux chiens et un doigt. On voit ses yeux, et après c’est trop tard. Allumez une torche."
 Author = "Tobias, ancien chasseur"
 Hand = 2
 Kind = 0
@@ -18,5 +18,5 @@ RewardGold = 50
 RewardXp = 110
 RankPoints = 50
 RenewSeconds = 780.0
-Advice = "Prenez une torche, et gardez-la allumée même quand votre main tremble. Surtout quand elle tremble. Tout le monde tremble, vous savez."
+Advice = "Gardez la torche allumée, même quand votre main tremble. Tout le monde tremble, vous savez."
 Thanks = "Il est sur ma porte. Le facteur ne vient plus. Je n’en demandais pas tant."

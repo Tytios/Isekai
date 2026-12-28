@@ -37,5 +37,5 @@ AngryCry = "Elle ne file plus. Elle déchire."
 MasterCard = ExtResource("gift")
 Keepsake = ExtResource("keepsake")
 Threshold = "Un porche à demi pris dans des fils plus épais que le doigt. Ils tremblent un peu. Il n’y a pas de vent."
-Hearsay = "« {lieu}, il y a un puits de mine qui n’a jamais rien donné. Rien de bon, en tout cas. Les moutons qui s’en approchent, on retrouve la clochette. Bien emballée. »"
+Hearsay = "« {lieu}, un puits de mine. Les moutons qui s’en approchent, on retrouve la clochette. Bien emballée. »"
 Story = "Au fond, une rangée de casques de mineurs, posés bien droit. Quelqu’un les a rangés par taille. Ce n’était pas un mineur."

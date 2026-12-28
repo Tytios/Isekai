@@ -11,7 +11,7 @@
 script = ExtResource("c")
 Label = "BANDER LA CHEVILLE"
 Hint = "Il te faut un bandage."
-Reply = "Tu serres, on grimace, ça tient. « La guilde vous doit une demande en mariage. Pas la vôtre. Enfin, je ne lis pas les lettres. » On repart en boitant, assez vite."
+Reply = "Tu serres, on grimace, ça tient. « La guilde vous doit une demande en mariage. Enfin, je ne lis pas les lettres. »"
 Gives = ExtResource("i0")
 Copper = 35
 Rumor = true
@@ -29,7 +29,7 @@ script = ExtResource("s")
 Id = "letter_bearer"
 Title = "Le courrier"
 Prompt = "s’arrêter près du courrier"
-Text = "Une borne, une sacoche, une cheville grosse comme un melon.\n« Quarante lettres. Il y a au moins une demande en mariage, là-dedans, je les reconnais au poids. Et moi, je tiens sur une jambe. »"
+Text = "Une sacoche, et une cheville grosse comme un melon.\n« Quarante lettres. Au moins une demande en mariage, je les reconnais au poids. »"
 FromHour = 9.0
 ToHour = 18.0
 ByRoad = true

@@ -26,10 +26,10 @@ Merchant = ExtResource("merchant")
 Musician = ExtResource("musician")
 Season = 0
 Name = "La Remontée"
-Coming = PackedStringArray("{quand}, c’est la Remontée. Ceux du fond laissent leur lampe sur l’arbre et prennent une journée de soleil. Certains ne savent plus quoi en faire.", "Si tu vois quelqu’un cligner des yeux {quand}, ne te moque pas. C’est la Remontée. Le soleil, ça se réapprend.")
+Coming = PackedStringArray("{quand}, c’est la Remontée : une journée de soleil pour ceux du fond. Certains ne savent plus quoi en faire.", "Si tu vois quelqu’un cligner des yeux {quand}, ne te moque pas. C’est la Remontée. Le soleil, ça se réapprend.")
 Hello = PackedStringArray("Chaque lampe est à quelqu’un. Celle du haut est à ceux qui ne sont pas remontés.", "J’ai pris le soleil sur le nez. Ça fait mal. C’est très bien.", "On compte les lampes, on compte les gens. Quand ça tombe juste, on boit.", "Aujourd’hui, le premier qui dit « filon » paie sa tournée.")
 Dishes = [ExtResource("feast_herb_omelette"), ExtResource("feast_onion_roast")]
-MerchantHello = "Deux jours de route depuis la Croisée, et tout ce monde qui cligne des yeux. On dirait qu’on m’attendait. On m’attendait ?"
+MerchantHello = "Tout ce monde qui cligne des yeux. On dirait qu’on m’attendait. On m’attendait ?"
 Goods = {
 "vital_herb": 3,
 "honey_jar": 3,
@@ -38,7 +38,7 @@ Goods = {
 }
 Tunes = [ExtResource("feast_round"), ExtResource("lute_teller"), ExtResource("feast_fiddles")]
 GameName = "Le lancer de pioche"
-GameText = "Cinq pioches émoussées, une cible en paille. Tout le monde recule de dix pas. Ysolde recule de vingt, et ce n’est pas elle qui lance."
+GameText = "Cinq pioches émoussées, une cible en paille. Tout le monde recule de dix pas. Ysolde, de vingt."
 GameVerb = "LANCER"
 GameSpeed = 1.35
 GameAcross = 2

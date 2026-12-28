@@ -7,7 +7,7 @@
 script = ExtResource("script")
 Id = "city_bears"
 Title = "Glace à la carte"
-Description = "Deux ours de glace dorment devant notre carrière de glace. Oui, nous avons une carrière de glace. Les gens riches aiment boire froid."
+Description = "Deux ours dorment devant notre carrière de glace. Oui, nous en avons une. Les gens riches aiment boire froid."
 Author = "Léopold, quartier haut"
 Hand = 0
 Kind = 0

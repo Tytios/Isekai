@@ -71,7 +71,7 @@
 script = ExtResource("r4")
 Id = "hauteclame_entry"
 Name = "La porte du vent"
-Pitch = "Trois molosses d’ombre dorment sous l’arbre tombé. Une fois partis, huit bûches et deux lingots, et la porte tiendra au vent. Elle doit tenir au vent. C’est tout ce qu’elle fait, ici."
+Pitch = "Trois molosses d’ombre dorment sous l’arbre tombé. La porte doit tenir au vent. C’est tout ce qu’elle fait, ici."
 Before = "Un poteau debout, un poteau penché, un arbre en travers. La nuit, des yeux passent entre les deux."
 During = "La porte ne ferme rien, mais elle est droite. Le vent s’y arrête une seconde, comme pour frapper."
 Thanks = "J’ai poussé dessus, très fort. Rien. C’est la plus belle chose que j’aie poussée depuis longtemps."
@@ -95,7 +95,7 @@ Gifts = {
 script = ExtResource("r4")
 Id = "hauteclame_well"
 Name = "La citerne de pluie"
-Pitch = "Quatorze pierres plates. Ici l’eau ne vient pas d’en bas, elle vient d’en haut. Il faut juste être poli et lui ouvrir la bouche."
+Pitch = "Ici, l’eau vient d’en haut. Il faut juste être poli et lui ouvrir la bouche."
 Before = "Une margelle effondrée. Au fond, trois doigts d’eau de pluie et un reflet de ciel."
 During = "La citerne se remplit à chaque averse. Nine vérifie le niveau avec une ficelle et un nœud."
 Thanks = "Il a plu cette nuit. Je suis sortie écouter. C’est bête, écouter un trou se remplir. Je recommencerai demain."
@@ -116,7 +116,7 @@ DailyDone = "Nine a mis un couvercle. « Demain. »"
 script = ExtResource("r4")
 Id = "hauteclame_quarry"
 Name = "La carrière d’orgues"
-Pitch = "Deux golems dorment dans l’éboulis, et ils se retournent. Ensuite huit bûches pour la chèvre et deux jeux d’outils. Brune disait que cette pierre se fend toute seule si on lui parle bien. Elle parle mal, mais elle a de gros bras."
+Pitch = "Deux golems dorment dans l’éboulis. Brune dit que cette pierre se fend toute seule, si on lui parle bien. Elle parle mal."
 Before = "Des colonnes de pierre à six côtés, serrées comme des tuyaux d’orgue. À leur pied, des éboulis. Certains respirent."
 During = "Les blocs montent, tournent, se posent. On taille en rythme, et le vent fait le refrain."
 Thanks = "La pierre est bonne. Six côtés, comme si quelqu’un l’avait voulu. Je tape dessus depuis l’aube, je me sens légère."
@@ -145,7 +145,7 @@ DailyDone = "« J’ai tout rangé. Ça m’a énervée. Demain. »"
 script = ExtResource("r4")
 Id = "hauteclame_terrace"
 Name = "Les murets"
-Pitch = "Seize pierres plates pour tenir la terre, et six pieds d’ayapana à replanter. Agathe dit que sans murets, son jardin descend au village à chaque pluie. Elle ne dit pas ça gentiment."
+Pitch = "Sans murets, le jardin d’Agathe descend au village à chaque pluie. Elle ne dit pas ça gentiment."
 Before = "Trois marches de terre qui coulent les unes dans les autres. Les murets se sont couchés."
 During = "Tout est droit, tout est vert, tout reste en haut. Chaque plante a son mur contre le vent."
 Thanks = "La terre reste où je la mets. Tu n’imagines pas le repos. Tiens, c’est de l’ayapana : en tisane, quand on a trop parlé."
@@ -172,10 +172,10 @@ DailyDone = "« Ça repousse. Ne reste pas dans la lumière. »"
 script = ExtResource("r4")
 Id = "hauteclame_forge"
 Name = "La forge haute"
-Pitch = "Dix pierres, six lingots. Mes ciseaux sont usés jusqu’au manche. Séverin les refaisait en sifflant. Faux, mais en sifflant."
+Pitch = "Mes ciseaux sont usés jusqu’au manche. Séverin les refaisait en sifflant. Faux, mais en sifflant."
 Before = "Le mur du fond s’est ouvert. Le vent entre, fait le tour du foyer et ressort, déçu."
 During = "Le vent souffle dans le foyer comme dans un soufflet : il travaille, maintenant, lui aussi."
-Thanks = "Regarde ce tirage ! Une forge qui respire seule ! Pose ton arme là, je vais lui refaire une jeunesse. Tu aimes la musique ?"
+Thanks = "Une forge qui respire seule ! Pose ton arme là. Tu aimes la musique ?"
 Author = "Brune"
 Materials = {
 "iron_ingot": 6,
@@ -194,7 +194,7 @@ Gifts = {
 script = ExtResource("r4")
 Id = "hauteclame_inn"
 Name = "L’auberge du Dernier Virage"
-Pitch = "Seize bûches, cinq pièces de tissu. Ceux qui montent jusqu’ici ont froid et ne le disent pas. Ombeline le voyait tout de suite. Elle mettait un bol devant eux sans rien demander."
+Pitch = "Ceux qui montent jusqu’ici ont froid et ne le disent pas. Ombeline mettait un bol devant eux sans rien demander."
 Before = "Des murs épais, un toit d’ardoise crevé. Sur le comptoir, un bol, une cuillère, et de la poussière dans le bol."
 During = "Le feu ne s’éteint jamais tout à fait. Il y a toujours un bol de trop sur la table."
 Thanks = "Tu as froid. Si, si. Assieds-toi, mange, et après seulement tu me raconteras."
@@ -216,7 +216,7 @@ Gifts = {
 script = ExtResource("r4")
 Id = "hauteclame_market"
 Name = "Le marché couvert"
-Pitch = "Il y a un loup-garou qui vient la nuit s’asseoir sous la halle. Il n’achète rien. Débarrasse-nous de lui, puis il faudra quatorze bûches et six pièces de tissu. Faustin a juré de revenir si on lui rend sa botte."
+Pitch = "Un loup-garou s’assied sous la halle, la nuit. Il n’achète rien. Et Faustin reviendra si on lui rend sa botte."
 Before = "Une charpente griffée jusqu’à deux mètres de haut. Au milieu, une botte. Une seule."
 During = "Les bâches claquent, les marchands crient plus fort. On s’entend très mal, on se comprend très bien."
 Thanks = "Ma botte ! Je l’ai cherchée sur trois marchés. Tu sais ce que ça coûte, une botte seule ? Le prix de deux."
@@ -240,7 +240,7 @@ Gifts = {
 script = ExtResource("r4")
 Id = "hauteclame_tower"
 Name = "La tour des vents"
-Pitch = "Trois archers déchus se servent de la tour comme cible. Ils visent bien, c’est pénible. Après eux, douze bûches et quatre lingots. Je veux revoir l’autre bout du pays."
+Pitch = "Trois archers déchus se servent de la tour comme cible. Ils visent bien, c’est pénible."
 Before = "Une carcasse de poutres sur le rebord du plateau. Des flèches sont plantées dans le bois, toutes neuves."
 During = "Par temps clair, on voit jusqu’aux toits bleus de Hautegarde. Par temps gris, on voit Nine, qui attend le temps clair."
 Thanks = "J’ai vu une charrette, tout en bas, qui montait. Puis une autre. J’ai compté jusqu’à six et j’ai dû m’asseoir."
@@ -264,7 +264,7 @@ Gifts = {
 script = ExtResource("r4")
 Id = "hauteclame_guild"
 Name = "La maison de la guilde"
-Pitch = "Vingt bûches, huit lingots, six pièces de tissu, douze pierres. C’est beaucoup. C’est le dernier papier. Je l’ai gravé lentement."
+Pitch = "C’est beaucoup. C’est le dernier papier. Je l’ai gravé lentement."
 Before = "La tour a perdu son toit, le hall a perdu sa porte. Les murs, eux, n’ont pas remarqué."
 During = "Le hall est ouvert. De la fenêtre de la tour, on surveille la route, et le temps qu’il fera."
 Thanks = "Romaric. J’ai demandé le poste le plus loin possible. On m’a dit qu’il n’existait plus. J’ai attendu. Merci."
@@ -450,7 +450,7 @@ LabelHeight = 2.2
 
 [sub_resource type="Resource" id="same_cloud_0"]
 script = ExtResource("r60")
-Ask = "Il est revenu. Le nuage. Même endroit, même heure. Je veux le voir de près sans bouger d’ici. On taille une lentille dans du mana : trois éclats, clairs."
+Ask = "Il est revenu. Le nuage. Même endroit, même heure. Pour le voir de près, on taille une lentille dans du mana."
 Thanks = "Oh. Je vois tes cils. Recule. … Encore. Voilà, là tu as une taille normale."
 Materials = {
 "mana_shard": 3
@@ -462,7 +462,7 @@ RewardXp = 140
 
 [sub_resource type="Resource" id="same_cloud_1"]
 script = ExtResource("r60")
-Ask = "La lentille est bonne. Seulement, il y a trois archers déchus juste dans l’axe. Ils ne font rien. Ils se tiennent là, et ils bougent un peu. C’est insupportable."
+Ask = "Trois archers déchus, juste dans l’axe de ma lentille. Ils bougent un peu. C’est insupportable."
 Thanks = "Dégagé. Cette nuit, je saurai. J’ai peur que ce soit seulement un nuage."
 Materials = {
 
@@ -476,7 +476,7 @@ Kills = 3
 
 [sub_resource type="Resource" id="same_cloud_2"]
 script = ExtResource("r60")
-Ask = "Ce n’est pas un nuage. C’est la fumée de Combegrise. Tous les soirs, à la même heure : c’est leur soupe. Pendant des années, j’ai regardé des gens dîner. J’aimerais bien savoir le goût que ça a."
+Ask = "Ce n’est pas un nuage. C’est la soupe de Combegrise. Des années à regarder des gens dîner. J’aimerais bien y goûter."
 Thanks = "… Trop de sel. C’est merveilleux. Tiens, je n’en ai plus besoin pour voir loin. Ce soir, je dîne en bas."
 Materials = {
 "hearty_stew": 1
@@ -497,7 +497,7 @@ GivesBed = false
 
 [sub_resource type="Resource" id="third_boot_0"]
 script = ExtResource("r60")
-Ask = "On me demande toujours, pour la botte. Bon. J’en ai eu une seule, longtemps. Maintenant j’en ai deux, mais elles ne sont pas sœurs, ça se voit quand je cours. Trois morceaux de cuir, et je les fais adopter."
+Ask = "J’ai deux bottes, maintenant, mais elles ne sont pas sœurs, ça se voit quand je cours. Du cuir, et je les fais adopter."
 Thanks = "Même semelle, même couture. Regarde-les. On dirait qu’elles ont grandi ensemble."
 Materials = {
 "leather": 3
@@ -509,7 +509,7 @@ RewardXp = 130
 
 [sub_resource type="Resource" id="third_boot_1"]
 script = ExtResource("r60")
-Ask = "Il y a un loup-garou, dehors, avec une botte pendue au cou. Une botte. Ma pointure, je crois. Je ne dis pas que c’est la mienne. Je dis que je dors mal."
+Ask = "Un loup-garou, avec une botte pendue au cou. Ma pointure. Je ne dis pas que c’est la mienne. Je dis que je dors mal."
 Thanks = "Donne. … Ah. Elle est trop petite. Ça n’a jamais été la mienne. Quelqu’un d’autre, quelque part, saute à cloche-pied."
 Materials = {
 
@@ -523,8 +523,8 @@ Kills = 1
 
 [sub_resource type="Resource" id="third_boot_2"]
 script = ExtResource("r60")
-Ask = "J’ai réfléchi. La petite botte, je ne la vends pas. Je l’accroche devant la halle, avec un écriteau : « Trouvée. Entrez. » Il me faut deux pièces de toile pour l’abriter du vent."
-Thanks = "Une dame est entrée, ce matin. Sur un pied. Je ne raconte pas la suite, je ne suis pas en état. Tiens, celles-ci sont pour toi. Une paire. Une vraie."
+Ask = "La petite botte, je l’accroche devant la halle : « Trouvée. Entrez. » Il me faut de la toile pour l’abriter."
+Thanks = "Une dame est entrée, ce matin. Sur un pied. Je ne suis pas en état. Tiens, celles-ci sont pour toi. Une vraie paire."
 Materials = {
 "cloth": 2
 }
@@ -554,12 +554,12 @@ SafeRadius = 2
 InnPrice = 24
 IsFallen = true
 RoadFrom = "combegrise"
-Hearsay = "« {lieu}, au bout du plateau, il y a Hauteclame. La moitié des ponts du pays sont faits de sa pierre. Là-haut, le vent parle plus que les gens. Il faut avoir l’habitude des deux. »"
+Hearsay = "« {lieu}, au bout du plateau, il y a Hauteclame. Là-haut, le vent parle plus que les gens. »"
 Stock = [ExtResource("r43"), ExtResource("r44"), ExtResource("r45"), ExtResource("r46"), ExtResource("r47"), ExtResource("r48"), ExtResource("r49"), ExtResource("r50"), ExtResource("r51"), ExtResource("r52")]
 WeaponStock = [ExtResource("r53"), ExtResource("r54")]
 Counter = ExtResource("r63")
 Villagers = [ExtResource("r24"), ExtResource("r25"), ExtResource("r26"), ExtResource("r27"), ExtResource("r28"), ExtResource("r29"), ExtResource("r30"), ExtResource("r31")]
-WorksHello = "Une porte dressée contre le vent, calée par quatre pierres. Les papiers sont gravés plus qu’écrits, pour qu’ils ne s’envolent pas."
+WorksHello = "Les papiers sont gravés plus qu’écrits, pour qu’ils ne s’envolent pas."
 Works = [SubResource("work_hauteclame_entry"), SubResource("work_hauteclame_well"), SubResource("work_hauteclame_quarry"), SubResource("work_hauteclame_terrace"), SubResource("work_hauteclame_forge"), SubResource("work_hauteclame_inn"), SubResource("work_hauteclame_market"), SubResource("work_hauteclame_tower"), SubResource("work_hauteclame_guild")]
 LifeScenes = [ExtResource("r55"), ExtResource("r56"), ExtResource("r57"), ExtResource("r58"), ExtResource("r59")]
 Folk = [SubResource("folk0"), SubResource("folk1"), SubResource("folk2"), SubResource("folk3"), SubResource("folk4"), SubResource("folk5"), SubResource("folk6"), SubResource("folk7"), SubResource("folk8")]
