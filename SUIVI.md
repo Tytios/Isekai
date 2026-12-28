@@ -1,6 +1,6 @@
 # Suivi : pense-bête
 
-*Mis à jour le 27/12/2026.* 🔴 à faire · 🟡 en cours · ⏸️ t'attend · ✅ fait
+*Mis à jour le 28/12/2026.* 🔴 à faire · 🟡 en cours · ⏸️ t'attend · ✅ fait
 
 ## En cours et à faire (le plus important en haut)
 
@@ -17,9 +17,9 @@
 | ⏸️ | **Trois histoires et six épreuves de rang** : textes provisoires de ma main (et ceux des premiers jours), à corriger (résumés dans `Docs/lore.md`, §9 bis) | 26/12 |
 | ⏸️ | **Sept nouvelles musiques** : je ne peux pas les entendre ; me dire lesquelles changer (donjons, donjons profonds, capitale, neige, trois airs de fête) | 27/12 |
 | ⏸️ | **Manette** : l'essayer avec une vraie, je n'ai pu que simuler ses boutons | 25/12 |
-| ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` (refait le 27/12) à ton ami et l'essayer entre deux ordinateurs | 27/12 |
+| ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` (refait le 28/12) à ton ami et l'essayer entre deux ordinateurs | 27/12 |
 | ⏸️ | **Maison familiale** : lit gratuit de 20 h à 5 h, soupe jusqu’à la moitié des PV, à confirmer | 25/12 |
-| ⏸️ | **Cinématique** : refaire les images avec toi ; confirmer la licence des images de trismega (les gueules des bêtes aussi) | 24/12 |
+| ⏸️ | **Images de trismega** : confirmer leur licence avant de vendre (cinématique, gueules des bêtes, bannières) | 24/12 |
 | ⏸️ | **Noms à valider** : capitale, zones, villages, habitants, qui vit avec qui, qui vend quoi et qui est maître de quel métier | 25/12 |
 | ⏸️ | **Nouveautés du 27/12 à essayer** : noms et textes provisoires des neuf bêtes, des services et de la collection ; argent du rang A et S très réduit, à confirmer | 27/12 |
 | ⏸️ | **Anglais à relire** : surtout les noms traduits (Old Colas, Big-Belly, Tongs-and-Hammer…) | 26/12 |
@@ -29,6 +29,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Cinématique d’intro** : plus de brume, réveil à cinq ans après la nuit de fièvre, dix nouveaux dessins d’après nos modèles 3D | 28/12 |
 | ✅ | **Gueules des bêtes** : 53 portraits et 63 cartes d’attaque redessinés par trismega d’après les modèles 3D | 27/12 |
 | ✅ | **Ciel et matières** : nuages à facettes, lune et étoiles, regard qui se lève vers le ciel ; métal, cuir et verre prennent mieux la lumière | 27/12 |
 | ✅ | **Miniatures 3D** : 31 armes, 43 cartes d’armes photographiées sur les modèles du jeu ; une épée de bois, une usée et une d’acier enfin différentes en main | 27/12 |

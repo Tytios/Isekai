@@ -49,7 +49,9 @@ anciens noms ; jamais un personnage clé remplacé.
 **Déjà dans le jeu** (26/12/2026) : Ysane parle de la nuit de fièvre, Garin de la cuillère (chez eux, le soir) ; dans la maison, un dessin
 au fusain qui a bavé, et une épée de bois usée du mauvais côté. Rien d'autre : ni remplacements, ni porte.
 
-L'introduction n'a pas à changer : « j'ai rouvert les yeux », et « en veux-tu une autre ? » se relisent autrement une fois qu'on sait.
+**L'introduction le dit depuis le 28/12/2026 [A]** : le héros ouvre les yeux à cinq ans, après une nuit de fièvre, et non à la naissance.
+Ses parents pleurent de soulagement ; il ajoute seulement « je n'ai pas demandé le prix ». Une seule fenêtre est allumée quand l'étoile
+tombe sur le village : celle de l'enfant malade.
 Garin parle du « jour de ta naissance » sans se tromper : il parle de l'enfant d'avant.
 
 ## 2. La première vie
@@ -134,11 +136,11 @@ bases, pas le métier. Et la guilde **n'inscrit personne sans la formation**, m�
 
 ## 7. L'introduction
 
-**Les gravures sont retirées depuis le 25/12/2026 [A]** : l'auteur ne les aime pas. En attendant de nouveaux dessins, un
-sceau de lumière se trace à mesure que l'histoire est dite : gris dans la première vie, bleu pour le Témoin, ambre pour la
-famille. Il se referme sur la dernière phrase.
+**Nouveaux dessins le 28/12/2026**, à la demande de l'auteur : les gravures étaient retirées depuis le 25/12 [A]. Nos vrais modèles
+(Garin, Ysane, la maison, le hameau, le château) sont mis en scène en 3D, photographiés, puis redessinés en couleurs par trismega :
+les parents ont donc le même visage dans l'introduction et dans le jeu. L'enfant porte partout la même capuche bleu-gris.
 
-### Le style des futurs dessins
+### Le style des dessins
 
 - **Ni gravure sur bois, ni hachures.** **[A]**
 - Notre propre dessin : on ne reprend l'ouverture d'aucun jeu existant. **[A]**
@@ -160,11 +162,11 @@ famille. Il se referme sur la dernière phrase.
 | | Un parapet, un enfant dans l'eau, un saut | Un soir d'orage, un enfant est tombé dans le fleuve. J'ai sauté. |
 | | L'enfant hissé sur la berge | L'enfant s'en est sorti. Pas moi. |
 | 2. Le marché | Une silhouette minuscule face à un être de lumière | « Ton histoire s'arrête trop tôt. En veux-tu une autre ? » |
-| | Une étoile bleue tombe vers un village | J'ai dit oui. |
-| 3. La famille | Deux parents penchés, qui regardent l'enfant tous les deux | J'ai rouvert les yeux dans un autre monde, devant deux anciens aventuriers. Mes parents. |
+| | Une étoile bleue tombe vers un village, une seule fenêtre allumée | J'ai dit oui. Je n'ai pas demandé le prix. |
+| 3. La famille | L'enfant assis dans son lit, vu de dos ; ses parents, en larmes et soulagés | J'ai rouvert les yeux dans un autre monde, à cinq ans, après une nuit de fièvre. Deux anciens aventuriers me veillaient : mes parents. |
 | | Un père, un enfant, des épées de bois | Mon père m'a appris à tenir une épée. |
 | | Une mère, un enfant, une carte | Ma mère, à toujours retrouver mon chemin. |
-| 4. Seize ans | Une route qui part au loin | J'ai seize ans. Au bout de cette route, il y a tout ce que je n'ai jamais vu. |
+| 4. Seize ans | Une route qui descend vers la vallée, jusqu'au château de la capitale | J'ai seize ans. Au bout de cette route, il y a tout ce que je n'ai jamais vu. |
 | | Une chambre, un miroir | Mais d'abord, il faut s'habiller. |
 
 **Le miroir ouvre la création du personnage.** Se changer devient le geste qui lance le jeu.

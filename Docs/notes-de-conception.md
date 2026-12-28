@@ -945,7 +945,7 @@ Elles gardent les traces de ce qu'il vit : cicatrices après les défaites, suie
 L'univers et l'histoire du héros sont dans `Docs/lore.md`.
 
 - **Nouvelle partie → introduction dessinée → création du personnage → centre de formation.** Une partie reprise va droit au monde.
-- **Introduction** : quatre planches de BD, dix cases, moins d'une minute (dessins provisoires, à refaire avec l'auteur). Elle avance seule ; clic ou Espace : la suite ;
+- **Introduction** : quatre planches de BD, dix cases, moins d'une minute (dessins refaits le 28/12/2026 d'après nos modèles 3D : `Tools/blender/scenes_introduction.py`). Elle avance seule ; clic ou Espace : la suite ;
   Échap gardée appuyée : passer. Tout est dans `Data/Story/prologue.tres` (dessin, texte, place de la case, mouvement, lueur) :
   ajouter une planche ne demande pas de code, et `StoryPlayer` pourra raconter d'autres moments de l'histoire.
 - **Création** : un seul écran, tout est visible d'un coup, on peut commencer sans rien toucher. Nom, corps « type 1 » ou « type 2 »

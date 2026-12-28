@@ -9738,16 +9738,16 @@ msgid "« Ysolde dort mal. Elle dit que la galerie quatre frappe. Moi, je n’ai
 msgstr "“Ysolde’s sleeping badly. She says gallery four is knocking. Me, I didn’t hear a thing. Mind you, I didn’t listen.”"
 
 #: Story/prologue:Text
-msgid "J'ai dit oui."
-msgstr "I said yes."
+msgid "J'ai dit oui. Je n'ai pas demandé le prix."
+msgstr "I said yes. I didn’t ask the price."
 
 #: Story/prologue:Text
 msgid "J'ai eu une première vie. Ordinaire, et plutôt heureuse."
 msgstr "I had a first life. Ordinary, and rather happy."
 
 #: Story/prologue:Text
-msgid "J'ai rouvert les yeux dans un autre monde, devant deux anciens aventuriers. Mes parents."
-msgstr "I opened my eyes again in another world, facing two retired adventurers. My parents."
+msgid "J'ai rouvert les yeux dans un autre monde, à cinq ans, après une nuit de fièvre. Deux anciens aventuriers me veillaient : mes parents."
+msgstr "I opened my eyes again in another world, five years old, after a night of fever. Two retired adventurers were watching over me: my parents."
 
 #: Story/prologue:Text
 msgid "J'ai seize ans. Au bout de cette route, il y a tout ce que je n'ai jamais vu."

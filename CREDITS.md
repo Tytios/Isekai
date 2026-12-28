@@ -74,6 +74,7 @@ recadrage se fait à l'affichage.
 
 | Élément | Auteur | Source | Licence | Fichiers | Crédit en jeu |
 |---|---|---|---|---|---|
+| Dix dessins de l'introduction (28/12/2026) | Générés (Trismega) d'après des scènes montées avec nos modèles 3D ; trois sans modèle (rue, saut, quai) | Mises en scène et prompts de Claude | **À confirmer** | `Assets/Story/` (10 images) | À décider selon la licence |
 | 7 bannières de menus | Générés (Trismega) | Prompts rédigés par Claude | **À confirmer** | `Assets/Textures/Menus/` (`banner_*`, 7 images) | À décider selon la licence |
 | Fond du menu principal (forêt sombre) | Générée (FLUX.2 [klein] 4B) | Prompt rédigé par Claude | Modèle Apache 2.0, images libres d'usage commercial (https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | `Assets/Textures/Menus/menu_background.png` | Facultatif (mention conseillée) |
 
