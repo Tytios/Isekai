@@ -58,6 +58,7 @@ public partial class CombatController : Node
     private static readonly Color InfoColor = new(0.863f, 0.902f, 0.949f);
     private static readonly Color GoldColor = new(1f, 0.784f, 0.341f);
     private static readonly Color OutsideColor = new(0.01f, 0.015f, 0.03f, 0.62f);
+    private static readonly Color FindColor = new(1f, 0.72f, 0.22f, 0.42f);
     private static readonly Color ExitColor = new(0.96f, 0.90f, 0.66f, 0.3f);
 
     /// <summary>Les sorties, quand on pense à fuir : elles sautent aux yeux.</summary>
@@ -219,6 +220,7 @@ public partial class CombatController : Node
         _hud.PlanSlotMoved += OnPlanSlotMoved;
         _hud.SetEndTurnText("VALIDER LE TOUR");
         CreateGhost();
+        LayFinds();
         _hud.ShowCombat();
         DrawZone();
 
@@ -1491,7 +1493,12 @@ public partial class CombatController : Node
                         _ when _plan.Flees => "Tu fuis d'ici : renonce à la fuite pour bouger",
                         _ => "Trop loin pour les cartes prévues : retire-les, ou valide d'abord",
                     };
-                    hint = $"{order} : {steps} pas{high}{fire}{tide}{exit}";
+                    string find = string.Concat(path.Where(view.Litter.ContainsKey).Select(c => $"   ·   TU RAMASSES : {view.Litter[c].Definition.Name}"));
+                    hint = $"{order} : {steps} pas{find}{high}{fire}{tide}{exit}";
+                }
+                else if (view.Litter.TryGetValue(cell, out CardInstance? lying))
+                {
+                    hint = $"{lying.Definition.Name}   ·   Passe sur la case pour la ramasser.";
                 }
                 else if (view.ExitCells.Contains(cell))
                 {
@@ -1730,6 +1737,10 @@ public partial class CombatController : Node
             {
                 zone.Add((cell, OutsideColor));
             }
+            else if (_finds.ContainsKey(cell))
+            {
+                zone.Add((cell, FindColor));
+            }
             else if (_session.ExitCells.Contains(cell))
             {
                 zone.Add((cell, ExitColor));
@@ -1814,6 +1825,7 @@ public partial class CombatController : Node
         _otherGhost?.QueueFree();
         _otherGhost = null;
         _runningPlan = null;
+        ClearFinds();
         _grid.SetZoneOverlay(Array.Empty<(HexCoord, Color)>());
         _grid.SetHintOverlay(Array.Empty<(HexCoord, Color)>());
         // Les étiquettes PV au-dessus des têtes ne servent qu'en combat.
@@ -1835,6 +1847,7 @@ public partial class CombatController : Node
 
         SubscribeToTerrain(_subscriptions.Add);
         SubscribeToRooms(_subscriptions.Add);
+        SubscribeToFinds(_subscriptions.Add);
         SubscribeToGoals(_subscriptions.Add);
 
         On<TurnStartedEvent>(e =>

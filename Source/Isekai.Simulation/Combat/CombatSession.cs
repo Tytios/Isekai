@@ -219,6 +219,11 @@ public sealed partial class CombatSession
             RitualStep = RitualStep,
         };
         preview._lit.UnionWith(_lit);
+        foreach ((HexCoord cell, CardInstance card) in _litter)
+        {
+            preview._litter[cell] = card;
+        }
+
         preview.CopyMaster(this);
         preview._open.AddRange(_open.Select(c => copies[c]));
         preview._ended.UnionWith(_ended.Select(c => copies[c]));
@@ -433,6 +438,7 @@ public sealed partial class CombatSession
             Harm(combatant, TerrainHarm.Fire, bite);
         }
 
+        PickUpAlong(combatant, path);
         if (spear?.Brace is { } brace && combatant.IsActive && !IsOver)
         {
             spear.Brace = null;

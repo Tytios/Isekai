@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r2")
-Amount = 5
+Amount = 6
 AmountPerLevel = 1
 IgnoresBlock = true
 Hits = 1

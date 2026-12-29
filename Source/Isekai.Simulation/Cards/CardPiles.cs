@@ -66,7 +66,7 @@ public sealed class CardPiles
     }
 
     /// <summary>Une chose ramassée sur place : jouable une fois, comme un objet de la ceinture.</summary>
-    public void AddToBelt(CardDefinition card) => _belt.Add(new CardInstance(card));
+    public void AddToBelt(CardInstance card) => _belt.Add(card);
 
     /// <summary>
     /// Change d'arme : ses cartes prennent la place des nôtres, pile par pile. Les cartes de statut nous restent (on

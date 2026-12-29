@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("2_damage")
-Amount = 4
+Amount = 5
 
 [resource]
 script = ExtResource("1_card")

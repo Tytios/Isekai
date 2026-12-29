@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r2")
-Amount = 4
+Amount = 5
 AmountPerLevel = 1
 Shape = 2
 Radius = 1

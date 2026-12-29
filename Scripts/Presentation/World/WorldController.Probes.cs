@@ -1063,6 +1063,20 @@ public partial class WorldController
         await Frames(2);
         await ProbeQueue(combat);
 
+        // Ce qui traîne ne vient en main qu'en passant sur sa case.
+        int atHand = hero.Cards.Belt.Count, lying = combat.Session.Litter.Count;
+        combat.ClearQueue();
+        if (combat.WalkToFind() is not null)
+        {
+            ulong gone = Time.GetTicksMsec() + 10000;
+            do
+            {
+                await Frames(2);
+            }
+            while (!combat.IsComposing && Time.GetTicksMsec() < gone);
+            Probe(combat.Session.Litter.Count < lying && hero.Cards.Belt.Count == atHand + lying - combat.Session.Litter.Count, "passer sur une chose qui traîne ne la met pas en main");
+        }
+
         // FUIR n'existe que sur une sortie ; il se paie, laisse se couvrir, et un second appui y renonce.
         combat.ClearQueue();
         combat.PressFlee();

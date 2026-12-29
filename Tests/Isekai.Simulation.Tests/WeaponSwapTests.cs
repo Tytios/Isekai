@@ -93,7 +93,7 @@ public class WeaponSwapTests
     public void AFoundCard_StaysAtHand_WhateverTheWeapon_AndServesOnce()
     {
         Combatant hero = Armed();
-        hero.Cards.AddToBelt(FromBag);
+        hero.Cards.AddToBelt(new CardInstance(FromBag));
         Combatant monster = TestCards.Monster(new HexCoord(3, 0), hp: 40);
         CombatSession combat = Fight(hero, monster);
         combat.TrySwapWeapon(hero);

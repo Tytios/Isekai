@@ -207,6 +207,10 @@ Embellir sans ajouter un polygone ni refaire une texture : dans un style à face
   - Argent : à partir du niveau 19, une seule quête payait plus que tout ce qui s'achète dans le jeu. Les quêtes de rang A
     paient de 3 000 à 5 000 cuivre (jusqu'à 25 000 avant), celles de rang S de 12 000 à 50 000 (jusqu'à 800 000 avant), et
     les trophées des grandes bêtes suivent. Rien n'a bougé avant le niveau 19.
+- **Troisième passage (29/12/2026, armes seules, mesuré, réalisé)** :
+  - Le bâton était mesuré sans mana ni sorts, donc à tort trop faible : `--balance=weapons` le mesure aussi « +sorts », et il
+    vaut alors les autres. Sans magie il reste l'arme la plus faible, c'est voulu ; ses deux coups gagnent quand même 1 dégât.
+  - Épée : Coup droit à 5 dégâts (4 avant). Dague : Rafale à 6 PD (5 avant), car la puissance s'ajoute à chacun de ses coups.
 - À remesurer après chaque nouvelle arme, carte ou espèce : `--balance=ladder1` à `ladder4`, `cards1` à `cards4`, `weapons`, `greats`, `money`.
 
 ### 6.2 Arbre de compétences (26/12/2026, demandé par l'auteur, réalisé)
@@ -634,6 +638,14 @@ Pour régler le rythme sur une vraie partie plutôt que sur des combats joués p
 
 - **Face à un débutant, toute la bande ne vient pas (26/12/2026, mesuré)** : jusqu'au niveau 4, deux à trois ennemis entrent dans
   le combat selon leur niveau ; les autres hésitent et s'éloignent un moment. Seul contre quatre gobelins, on perdait toujours. `Muster`.
+
+### 8.1 bis Ce qui traîne sur le terrain (29/12/2026, demandé par l'auteur, réalisé)
+
+- Pierres, branches et sable ne sont plus donnés : deux choses traînent à chaque combat, à 2 ou 4 cases du héros, sur des
+  cases dorées. **Passer sur la case suffit pour ramasser**, sans PD : c'est le détour qui se paie. La carte reste en main
+  jusqu'à ce qu'elle serve, ou jusqu'à la fin du combat.
+- Une compétence en ajoute une ; à deux, il y en a une de plus, et le premier arrivé la prend. Les monstres n'y touchent pas.
+- Règles : `CombatSession.Litter`. Données : `Finds` du catalogue (carte, modèle, terrains).
 
 ### 8.2 Fuite (décidé)
 

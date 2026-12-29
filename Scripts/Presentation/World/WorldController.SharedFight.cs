@@ -287,6 +287,7 @@ public partial class WorldController
         fight.ComboLines = fromBack => fromBack && back is not null ? ComboLines(back, DeckOf(back)) : ComboLines();
         fight.ShowWeapon = ShowSwap;
         fight.DiscoverCombo = c => c.Hidden && _progress.DiscoverCombo(c.Id);
+        fight.FindModels = Catalog.Finds.Where(f => f.Card is not null && f.Model is not null).ToDictionary(f => f.Card!.Id, f => f.Model!);
         fight.AnimationSpeed = Rules.AnimationSpeed;
         fight.FastSpeed = Rules.FastSpeed;
     }

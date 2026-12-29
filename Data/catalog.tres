@@ -176,8 +176,11 @@
 [ext_resource type="Resource" path="res://Data/Items/mending_kit.tres" id="fi_mending_kit"]
 [ext_resource type="Script" path="res://Scripts/Data/FindResource.cs" id="find_script"]
 [ext_resource type="Resource" path="res://Data/Cards/find_stone.tres" id="find_stone"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/finds/stone.glb" id="findm_stone"]
 [ext_resource type="Resource" path="res://Data/Cards/find_branch.tres" id="find_branch"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/finds/branch.glb" id="findm_branch"]
 [ext_resource type="Resource" path="res://Data/Cards/find_sand.tres" id="find_sand"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/finds/sand.glb" id="findm_sand"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/wall_swords.glb" id="default_trophy"]
 [ext_resource type="Resource" path="res://Data/Items/heartwood.tres" id="ti_heartwood"]
 [ext_resource type="Resource" path="res://Data/Items/root_soup.tres" id="ti_root_soup"]
@@ -651,16 +654,19 @@ LabelHeight = 2.35
 [sub_resource type="Resource" id="f_find_stone"]
 script = ExtResource("find_script")
 Card = ExtResource("find_stone")
+Model = ExtResource("findm_stone")
 Places = Array[int]([0, 2, 3, 5, 6, 7])
 
 [sub_resource type="Resource" id="f_find_branch"]
 script = ExtResource("find_script")
 Card = ExtResource("find_branch")
+Model = ExtResource("findm_branch")
 Places = Array[int]([1, 0, 4])
 
 [sub_resource type="Resource" id="f_find_sand"]
 script = ExtResource("find_script")
 Card = ExtResource("find_sand")
+Model = ExtResource("findm_sand")
 Places = Array[int]([4, 5, 6, 7, 8])
 
 [resource]

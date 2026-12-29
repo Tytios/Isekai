@@ -39,8 +39,8 @@ SELF = {"Targeting": 1, "MinRange": 0, "MaxRange": 0}
 # carte d'origine : (nom, texte, effets, ce qui change d'autre) deux fois.
 VERSIONS = {
     "sword_straight_strike": [
-        ("Taille large", "La lame balaie tout ce qui est devant.\n{dmg} dégâts à la cible et à ceux qui se tiennent à côté d'elle.", [area(5, ARC)], {}),
-        ("Taille franche", "Un coup qui passe là où la garde s'ouvre.\n{dmg} dégâts au contact, ignore la parade.", [hit(5, pierce=True)], {})],
+        ("Taille large", "La lame balaie tout ce qui est devant.\n{dmg} dégâts à la cible et à ceux qui se tiennent à côté d'elle.", [area(6, ARC)], {}),
+        ("Taille franche", "Un coup qui passe là où la garde s'ouvre.\n{dmg} dégâts au contact, ignore la parade.", [hit(6, pierce=True)], {})],
     "sword_backhand": [
         ("Revers tournant", "Un tour complet, lame tendue : {dmg} dégâts à TOUS les ennemis autour de toi.", [area(7, AROUND_ME)], SELF),
         ("Revers renversant", "Tout le poids du corps dans le revers.\n{dmg} dégâts au contact. Repousse de {push} cases.", [hit(9, 2), push(2)], {})],
@@ -111,7 +111,7 @@ VERSIONS = {
         ("Piqûre fine", "Juste là où il faut.\n{dmg} dégâts au contact. Plus de chances de coup critique.", [hit(4)], {"CritBonus": 20}),
         ("Piqûre traversante", "La lame glisse derrière la garde.\n{dmg} dégâts au contact, ignore la parade.", [hit(4, pierce=True)], {})],
     "dagger_flurry": [
-        ("Tempête de lames", "Quatre coups d'affilée de {dmg} dégâts : quatre chances de coup critique.", [hit(2, hits=4)], {"Cost": 5}),
+        ("Tempête de lames", "Quatre coups d'affilée de {dmg} dégâts : quatre chances de coup critique.", [hit(2, hits=4)], {"Cost": 6}),
         ("Rafale traversante", "Trois coups d'affilée de {dmg} dégâts, qui ignorent la parade.", [hit(2, pierce=True, hits=3)], {})],
     "dagger_backstab": [
         ("Coup de l'ombre", "{dmg} dégâts au contact. Deux chances sur trois et plus de coup critique.", [hit(6)], {"CritBonus": 55}),
@@ -132,11 +132,11 @@ VERSIONS = {
         ("Lames en ciseaux", "Deux coups croisés de {dmg} dégâts, qui ignorent la parade.", [hit(4, pierce=True, hits=2)], {}),
         ("Danse des lames", "Trois coups enchaînés de {dmg} dégâts.", [hit(3, hits=3)], {"Cost": 5})],
     "staff_strike": [
-        ("Coup de pointe", "Le bout ferré dans le ventre.\n{dmg} dégâts au contact. Repousse de {push} cases.", [hit(5), push(2)], {}),
-        ("Moulinet", "{dmg} dégâts à la cible et à ceux qui se tiennent à côté d'elle.", [area(4, ARC)], {})],
+        ("Coup de pointe", "Le bout ferré dans le ventre.\n{dmg} dégâts au contact. Repousse de {push} cases.", [hit(6), push(2)], {}),
+        ("Moulinet", "{dmg} dégâts à la cible et à ceux qui se tiennent à côté d'elle.", [area(5, ARC)], {})],
     "staff_sweep": [
-        ("Grand cercle", "Personne ne reste près de toi : {dmg} dégâts à TOUS les ennemis autour de toi, repoussés de {push} case.", [area(4, AROUND_ME), push()], SELF),
-        ("Balayage bas", "{dmg} dégâts à la cible et à ceux qui se tiennent à côté d'elle. La cible reçoit le statut Entrave.", [area(4, ARC), status("status_hobble")], {})],
+        ("Grand cercle", "Personne ne reste près de toi : {dmg} dégâts à TOUS les ennemis autour de toi, repoussés de {push} case.", [area(5, AROUND_ME), push()], SELF),
+        ("Balayage bas", "{dmg} dégâts à la cible et à ceux qui se tiennent à côté d'elle. La cible reçoit le statut Entrave.", [area(5, ARC), status("status_hobble")], {})],
     "staff_guard": [
         ("Cercle de garde", "Absorbe {block} dégâts " + UNTIL + " et repousse de {push} case les ennemis au contact.", [block(7), push()], {"Cost": 4}),
         ("Garde sereine", "Tu respires.\nAbsorbe {block} dégâts et retire {cure} statut de ta main.", [block(7), cure(1)], {})],

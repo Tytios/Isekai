@@ -16710,8 +16710,8 @@ msgid "Tu gardes 1 PD de plus d'un tour à l'autre."
 msgstr "You keep 1 more DP from one turn to the next."
 
 #: skill_tree:Text
-msgid "Tu ramasses une chose de plus par terre au début de chaque combat."
-msgstr "You pick up one more thing off the ground at the start of each fight."
+msgid "Une chose de plus à ramasser sur le terrain, à chaque combat."
+msgstr "One more thing to pick up on the field, every fight."
 
 #: skill_tree:Text
 msgid "Un ennemi tombe sous tes coups : 1 PD te revient, une fois par tour."
@@ -21506,8 +21506,8 @@ msgid "{0} : tu passes {1}. Parer et enchaîner devient plus facile."
 msgstr "{0}: you are now {1}. Parrying and chaining get easier."
 
 #: CombatController
-msgid "{0} : {1} pas{2}{3}{4}{5}"
-msgstr "{0}: {1} steps{2}{3}{4}{5}"
+msgid "{0} : {1} pas{2}{3}{4}{5}{6}"
+msgstr "{0}: {1} steps{2}{3}{4}{5}{6}"
 
 #: JournalMenu
 msgid "À rendre au comptoir"
@@ -23020,3 +23020,9 @@ msgstr "You are fleeing from here: cancel it to move"
 #: ajout
 msgid "Impossible dans cet ordre : il ne resterait pas de quoi fuir."
 msgstr "Not possible in this order: you couldn't afford to flee."
+
+msgid "·   TU RAMASSES : {0}"
+msgstr "·   YOU PICK UP: {0}"
+
+msgid "{0}   ·   Passe sur la case pour la ramasser."
+msgstr "{0}   ·   Walk over the tile to pick it up."

@@ -157,6 +157,12 @@ public sealed partial class CombatSession
             Mix(cell.R);
         }
 
+        foreach (HexCoord cell in _litter.Keys.OrderBy(c => c.Q).ThenBy(c => c.R))
+        {
+            Mix(cell.Q);
+            Mix(cell.R);
+        }
+
         return unchecked((int)hash);
     }
 

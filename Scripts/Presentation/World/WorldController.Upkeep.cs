@@ -4,6 +4,7 @@ using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.UI;
 using Isekai.Simulation.Combat;
+using Isekai.Simulation.Hex;
 using Isekai.Simulation.Cards;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Progression;
@@ -286,8 +287,11 @@ public partial class WorldController
 
     // ───────────────────────────── À portée de main ─────────────────────────────
 
-    /// <summary>Ce que le terrain met sous la main du héros, pour ce combat seulement.</summary>
-    private void PickUpFind(Combatant fighter, ArenaPlace place, int seed, Dictionary<CardDefinition, CardResource> cardData)
+    /// <summary>Choses qui traînent autour du héros à chaque combat.</summary>
+    private const int FindsPerFight = 2;
+
+    /// <summary>Laisse traîner sur le terrain de quoi se servir, pour qui prend la peine d'aller le chercher.</summary>
+    private void ScatterFinds(CombatSession session, Combatant finder, int count, ArenaPlace place, int seed, Dictionary<CardDefinition, CardResource> cardData)
     {
         List<CardResource> here = Catalog.Finds.Where(f => f.Card is not null && f.Places.Contains(place)).Select(f => f.Card!).ToList();
         if (here.Count == 0)
@@ -295,14 +299,14 @@ public partial class WorldController
             return;
         }
 
-        var dice = new SeededRandom(seed ^ 0x71D5 ^ fighter.Id);
-        for (int i = 0; i <= (fighter.Id == 0 ? Skilled(SkillEffect.Finds) : 0); i++)
+        var dice = new SeededRandom(seed ^ 0x71D5 ^ finder.Id);
+        foreach (HexCoord spot in session.LitterSpots(finder, count, dice))
         {
             CardResource card = here[dice.Next(0, here.Count)];
             Register(card, cardData);
             CardDefinition definition = card.ToDefinition();
             cardData[definition] = card;
-            fighter.Cards.AddToBelt(definition);
+            session.Drop(spot, definition);
         }
     }
 }

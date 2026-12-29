@@ -247,17 +247,32 @@ public partial class WorldController
     private void MeasureWeapons()
     {
         string[] asked = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--only=", System.StringComparison.Ordinal))?["--only=".Length..].Split(',') ?? System.Array.Empty<string>();
-        foreach (WeaponResource weapon in Catalog.Weapons.Where(w => w.Slot == 0 && w.Cards.Count >= 3 && (asked.Length == 0 || asked.Contains(w.Id))))
+        foreach ((WeaponResource weapon, bool casts) in Catalog.Weapons.Where(w => w.Slot == 0 && w.Cards.Count >= 3 && (asked.Length == 0 || asked.Contains(w.Id))).SelectMany(w => w.SpellPower > 0 ? new[] { (w, false), (w, true) } : new[] { (w, false) }))
         {
-            GD.Print($"[Mesure] {weapon.Id,-18}" + string.Join("", new[] { 1, 4, 9, 22 }.Select(level =>
+            GD.Print($"[Mesure] {weapon.Id + (casts ? " +sorts" : ""),-24}" + string.Join("", new[] { 1, 4, 9, 22 }.Select(level =>
             {
                 // Les trois espèces les plus proches de ce niveau : une seule favoriserait la portée ou la mêlée.
                 List<Tally> tallies = Species.Where(s => s.Id != "training_dummy").OrderBy(s => System.Math.Abs(s.Level - level)).ThenBy(s => s.Id).Take(3)
-                    .Select(s => Fight(level + 1, Enumerable.Repeat((s, 0, 1f), level < 4 ? 1 : 2).ToList(), 0, kit: Kit.At(level + 1), weapon: weapon)).ToList();
+                    .Select(s => Fight(level + 1, Enumerable.Repeat((s, 0, 1f), level < 4 ? 1 : 2).ToList(), 0, kit: Kit.At(level + 1), weapon: weapon, mage: casts ? MageAt(level + 1) : null)).ToList();
                 // Gagner ne dit pas tout : ce sont les PV gardés qui trahissent une arme qu'on ne peut pas punir.
                 return $"  n{level + 1,-2} {tallies.Average(t => t.Won * 100 / BalanceFights),3:0}% {tallies.Average(t => t.HpLeft),3:0}PV {tallies.Average(t => t.Rounds),4:0.0}t";
             })));
         }
+    }
+
+    /// <summary>La magie d'un héros qui médite sans en faire son métier : son mana, son niveau de magie, ses sorts.</summary>
+    private sealed record Mage(int Mana, int Level, IReadOnlyList<CardResource> Spells);
+
+    private Mage MageAt(int level)
+    {
+        (int mana, int magic, string[] spells) = level switch
+        {
+            < 5 => (1, 1, new[] { "magic_bolt" }),
+            < 10 => (4, 2, new[] { "magic_bolt" }),
+            < 16 => (8, 4, new[] { "magic_bolt", "magic_frost" }),
+            _ => (15, 6, new[] { "magic_bolt", "magic_frost", "magic_lightning" }),
+        };
+        return new Mage(mana, magic, spells.Select(id => GD.Load<CardResource>($"res://Data/Cards/{id}.tres")).ToList());
     }
 
     /// <summary>
@@ -385,13 +400,13 @@ public partial class WorldController
     private static int Dial(string name, int usual)
         => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}=", System.StringComparison.Ordinal)) is { } asked ? asked[(name.Length + 3)..].ToInt() : usual;
 
-    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false, Habits? watch = null, int friends = 0, Kit? kit = null, WeaponResource? weapon = null, MasterPlan? master = null, Perks? perks = null, ArenaPlace? ground = null, (MonsterResource Data, int Count)? kin = null, List<CardDefinition>? deck = null, Dictionary<string, int>? plays = null)
+    private Tally Fight(int level, List<(MonsterResource Data, int Bonus, float Toughness)> pack, int power, bool geared = false, Habits? watch = null, int friends = 0, Kit? kit = null, WeaponResource? weapon = null, MasterPlan? master = null, Perks? perks = null, ArenaPlace? ground = null, Mage? mage = null, (MonsterResource Data, int Count)? kin = null, List<CardDefinition>? deck = null, Dictionary<string, int>? plays = null)
     {
         int won = 0;
         double hp = 0;
         double rounds = 0;
         int cardLevel = System.Math.Min(_progress.Rules.CardLevelThresholds.Count + 1, kit?.CardLevel ?? (geared ? 1 + (level / 3) : 1));
-        List<CardDefinition> cards = deck ?? (weapon ?? Hero.Weapons[0]).Cards.Take(_progress.Rules.DeckSlots(level)).Select(c => c.ToDefinition(cardLevel)).ToList();
+        List<CardDefinition> cards = deck ?? (weapon ?? Hero.Weapons[0]).Cards.Take(_progress.Rules.DeckSlots(level)).Concat(mage?.Spells ?? Enumerable.Empty<CardResource>()).Select(c => c.ToDefinition(cardLevel)).ToList();
         int gear = geared && level >= 5 ? 1 : 0;
         int maxHp = Dial("frail", 0) + MaxHeroHp + (kit?.MaxHp ?? gear * 10) + _progress.Rules.BonusHp(level) - _progress.BonusHp;
         for (int seed = 0; seed < BalanceFights; seed++)
@@ -405,7 +420,7 @@ public partial class WorldController
             var hero = new Combatant(0, "Héros", "hero", Team.Players, level, maxHp, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(level) + HeroStats.DecisionPoints, heroStart, cards, random, new AiProfile())
             {
                 Pace = Hero.Pace, Mastery = _progress.Rules.Mastery(level), Power = HeroStats.Power + (kit?.Power ?? gear), WeaponPower = weapon?.Power ?? (kit is not null ? (level >= 5 ? 1 : 0) : geared ? gear : Held.Sum(w => w.Power)),
-                Armor = HeroStats.Armor + (kit?.Armor ?? gear), CritChance = (weapon?.CritChance ?? Held.Sum(w => w.CritChance)) + Skilled(SkillEffect.Critical), Mana = deck is null ? 0 : 40,
+                Armor = HeroStats.Armor + (kit?.Armor ?? gear), CritChance = (weapon?.CritChance ?? Held.Sum(w => w.CritChance)) + Skilled(SkillEffect.Critical), Mana = mage?.Mana ?? (deck is null ? 0 : 40), SpellPower = mage is null ? 0 : (weapon?.SpellPower ?? 0) + mage.Level,
                 // « --level=13 --skills=… » : mesure ce que l'arbre de compétences change.
                 Perks = perks ?? HeroPerks, KeptDecisionPoints = KeptDecisionPoints,
             };

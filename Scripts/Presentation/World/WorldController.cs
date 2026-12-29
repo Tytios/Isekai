@@ -1770,15 +1770,6 @@ public partial class WorldController : Node3D
             AddChild(views[ward]);
         }
 
-        if (!dummyFight)
-        {
-            PickUpFind(hero, place, arenaSeed, cardData);
-            foreach (Combatant friend in allies.Select(a => a.Combatant).Where(c => c.Ai is null))
-            {
-                PickUpFind(friend, place, arenaSeed, cardData);
-            }
-        }
-
         // Initiative : celui qui a repéré l'autre joue en premier (§8.1).
         IEnumerable<Combatant> order = heroHasInitiative ? monsters.Prepend(hero) : monsters.Append(hero);
         order = order.SelectMany(c => c == hero ? allies.Select(a => a.Combatant).Prepend(hero).Concat(ward is null ? System.Array.Empty<Combatant>() : new[] { ward }) : new[] { c });
@@ -1793,6 +1784,12 @@ public partial class WorldController : Node3D
             Waves = waves,
             Master = byCombatant.Select(f => GreatOf(f.Value.Data)?.PlanFor(f.Key.Id) ?? (f.Value.IsMaster ? _dungeon?.Data.PlanFor(f.Key.Id) : null)).FirstOrDefault(p => p is not null),
         };
+        if (!dummyFight)
+        {
+            ScatterFinds(session, hero, FindsPerFight + Skilled(SkillEffect.Finds), place, arenaSeed, cardData);
+            allies.Select(a => a.Combatant).Where(c => c.Ai is null).ToList().ForEach(friend => ScatterFinds(session, friend, 1, place, arenaSeed, cardData));
+        }
+
         WatchTheSky(session);
         // Mémoire des monstres (§9) : un coup préparé qui touche est une leçon pour l'espèce.
         var lessons = new List<string>();

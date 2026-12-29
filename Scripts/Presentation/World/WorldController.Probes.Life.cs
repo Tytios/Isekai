@@ -214,6 +214,23 @@ public partial class WorldController
     private async void ShowScene(string scene)
     {
         await Frames(20);
+        if (scene is "finds" or "found")
+        {
+            // Avec « --near=… --fight » : ce qui traîne sur le terrain, puis la première chose ramassée.
+            while (_combat is null)
+            {
+                await Frames(5);
+            }
+
+            _combat.SkipPreparation();
+            while (scene == "found" && _combat is { } fight && !(fight.IsComposing && fight.WalkToFind() is not null))
+            {
+                await Frames(5);
+            }
+
+            return;
+        }
+
         if (scene is "exit" or "flee")
         {
             // Avec « --near=… --fight » : le héros sur une sortie, puis sa fuite dans la file.
