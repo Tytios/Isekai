@@ -797,7 +797,7 @@ public sealed class LivingWorld
                 }
 
                 news.Add(new WorldNews(won
-                    ? $"{party} sont remontés de {land.Name}. Ils ont fait de la place. Au fond, il y a une porte qu'ils n'ont pas ouverte. Ils ont préféré."
+                    ? $"{party} sont remontés de {land.Name}. Ils ont fait de la place. Au fond, il y a une porte. Ils n'ont pas osé l'ouvrir."
                     : $"{party} sont descendus dans {land.Name}. On attend toujours."));
                 break;
             case TroubleKind.Bandits when won:

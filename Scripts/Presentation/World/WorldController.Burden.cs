@@ -54,6 +54,7 @@ public partial class WorldController
         double before = Burden.Speed(_load);
         _load = SackKilos / SackCapacity;
         _breath.Mount = _riding ? Catalog.Living?.HorseBreath ?? 1f : 1f;
+        Hud.UpdateBurden(SackKilos, SackCapacity);
         if (wasHeavy != _load > 1 || (before > 0) != (Burden.Speed(_load) > 0))
         {
             RefreshExplorationHud();

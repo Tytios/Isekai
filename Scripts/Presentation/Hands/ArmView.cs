@@ -13,6 +13,12 @@ public enum HandPose
     Montre,
     Pince,
     Poing,
+
+    /// <summary>La main serre un manche posé en travers de la paume.</summary>
+    Manche,
+
+    /// <summary>La même, le manche incliné de 30° : un outil qui frappe.</summary>
+    Marteau,
     Plat,
     Feuille,
 }
@@ -51,6 +57,10 @@ public partial class ArmView : Node3D
 
     /// <summary>Centre du poing fermé : ce qu'on y tient passe par là.</summary>
     public static readonly Vector3 GripPoint = new(-0.004f, 0.078f, -0.040f);
+
+    /// <summary>Axe du manche dans les poses « Manche » et « Marteau ».</summary>
+    public static readonly Vector3 HandlePoint = new(-0.004f, 0.072f, -0.036f);
+    public static readonly Vector3 ToolPoint = new(-0.004f, 0.080f, -0.040f);
 
     private Node3D _hand = null!;
     private Node3D _fore = null!;
@@ -113,9 +123,11 @@ public partial class ArmView : Node3D
                         _skin ??= Skin(data, color);
                         mesh.SetSurfaceOverrideMaterial(i, _skin);
                     }
-                    else if (color != material.AlbedoColor)
+                    else if (color != material.AlbedoColor || (_mirror < 0f && material.CullMode == BaseMaterial3D.CullModeEnum.Disabled))
                     {
+                        // Le bras gauche est le droit en miroir : visible des deux côtés, une matière y serait éclairée à l'envers.
                         var dyed = (StandardMaterial3D)material.Duplicate();
+                        dyed.CullMode = BaseMaterial3D.CullModeEnum.Back;
                         dyed.AlbedoColor = color;
                         mesh.SetSurfaceOverrideMaterial(i, dyed);
                     }

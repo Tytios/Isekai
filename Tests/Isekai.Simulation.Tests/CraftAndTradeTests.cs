@@ -15,7 +15,7 @@ public class CraftAndTradeTests
 
     private static readonly Recipe Potion = new("potion", Profession.Alchemist, 2, new Dictionary<string, int> { ["herb"] = 3 }, "potion", Station: CraftStation.Workshop, Secret: true, MeritLevel: 4);
 
-    private static readonly GatherNode Rare = new("mist", Profession.Herbalist, 2, "mist_flower", "unknown_plant", 1, 1, 12, HexFeature.None, 1);
+    private static readonly GatherNode Rare = new("mist", Profession.Herbalist, 2, "mist_flower", 1, 1, 12, HexFeature.None, 1);
 
     [Fact]
     public void Craft_UsesIngredients_AndTeachesTheTrade()
@@ -112,7 +112,7 @@ public class CraftAndTradeTests
     [Fact]
     public void GoodGatherer_BringsBackMore()
     {
-        var node = new GatherNode("wood", Profession.Woodcutter, 1, "log", "", 1, 1, 1, HexFeature.None, 1);
+        var node = new GatherNode("wood", Profession.Woodcutter, 1, "log", 1, 1, 1, HexFeature.None, 1);
         int Total(int xp)
         {
             var bag = new Inventory();
@@ -224,23 +224,26 @@ public class CraftAndTradeTests
     }
 
     [Fact]
-    public void Gathering_AnUnknownPlant_StillTeaches()
+    public void ARarePlant_ShowsOnlyOnceTheTradeIsLearned()
     {
         var crafts = new Crafts();
         var bag = new Inventory();
         var random = new SeededRandom(1);
+        GatherNode common = Rare with { Id = "common", MinLevel = 1, ItemId = "herb" };
 
-        GatherResult first = Gathering.Collect(Rare, crafts, bag, random)!;
-        Assert.Equal(("unknown_plant", false, true), (first.ItemId, first.Recognized, first.LevelUp));
+        Assert.False(Gathering.Notices(Rare, crafts));
+        Assert.Null(Gathering.Collect(Rare, crafts, bag, random));
+        Assert.True(Gathering.Collect(common, crafts, bag, random)!.LevelUp);
+        Assert.True(Gathering.Notices(Rare, crafts));
         Assert.Equal("mist_flower", Gathering.Collect(Rare, crafts, bag, random)!.ItemId);
-        Assert.Null(Gathering.Collect(Rare with { UnknownItemId = "", MinLevel = 5 }, crafts, bag, random));
+        Assert.Equal(new[] { Rare }, Gathering.Revealed(new[] { common, Rare, Rare with { MinLevel = 3 } }, Profession.Herbalist, 1, 2));
     }
 
     [Fact]
     public void Nodes_AreStable_AndStandNextToTheirScenery()
     {
         HexCell World(HexCoord c) => new(HexTerrain.Grass, c.Q == 0 ? HexFeature.Trees : HexFeature.None);
-        var nodes = new[] { new GatherNode("wood", Profession.Woodcutter, 1, "log", "", 1, 2, 3, HexFeature.Trees, 2) };
+        var nodes = new[] { new GatherNode("wood", Profession.Woodcutter, 1, "log", 1, 2, 3, HexFeature.Trees, 2) };
         List<HexCoord> found = HexCoord.Range(HexCoord.Zero, 6).Where(c => Gathering.NodeAt(c, World, nodes, 42) is not null).ToList();
 
         Assert.NotEmpty(found);

@@ -118,7 +118,7 @@ public partial class WorldController
             {
                 _ = ThroughTheDoor(EnterDen);
                 return null;
-            }, _stamina.CanEngage, "On peut remonter à tout moment. Ceux qui restent garderont leurs places."),
+            }, _stamina.CanEngage, "On peut remonter à tout moment. Les bandits encore debout t'attendront."),
         }, "banner_choice");
     }
 

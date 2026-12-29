@@ -135,7 +135,7 @@ QuestId = "hunt_venom"
 
 [sub_resource type="Resource" id="l15"]
 script = ExtResource("4_line")
-Text = "Les herbes de Lise poussent à l’ombre des pierres. Regarde le nord, pas tes pieds."
+Text = "Les herbes de Lise poussent dans les prairies, au pied des arbres. Regarde là, pas tes pieds."
 QuestId = "gather_herbs"
 
 [sub_resource type="Resource" id="l16"]
@@ -150,7 +150,7 @@ QuestId = "gather_relic"
 
 [sub_resource type="Resource" id="house_s1"]
 script = ExtResource("3_schedule")
-FromHour = 21
+FromHour = 19
 Activity = "reporte la journée sur sa carte"
 Place = "home"
 

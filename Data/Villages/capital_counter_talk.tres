@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("script")
 Paper = PackedStringArray("Je note. Nom, quête, heure du départ. L’heure du retour, je laisse un blanc. Je déteste ce blanc.", "Bon choix. Enfin, bon papier. Le choix, on verra.")
-Ready = PackedStringArray("Revenu en un seul morceau. Je le consigne tel quel, c’est un compliment.", "Votre page attendait. Dictez, j’écris. Sans fioritures, je les connais toutes.")
+Ready = PackedStringArray("De retour en un seul morceau. Je le consigne tel quel, c’est un compliment.", "Votre page attendait. Dictez, j’écris. Sans fioritures, je les connais toutes.")
 Hurt = PackedStringArray("Vous gouttez sur le registre dix-neuf. Il en a vu d’autres. Aliette est rue des Moulins, elle ne dort jamais.", "Asseyez-vous. Non : là. Le blanc du retour peut patienter.")
 Fallen = PackedStringArray("Ligne barrée, pas page arrachée. La différence est énorme. Demandez à ceux du mur.", "Vous êtes là, c’est donc une bonne journée. Le papier est retourné au tableau.")
 Day = PackedStringArray("Bienvenue au grand hall. Trente et un registres, un tableau, et beaucoup trop de courants d’air.", "Vous venez des villages ? Cela se voit aux bottes. C’est très bien, les bottes des villages.", "Le tableau est à votre gauche. Les ennuis sont dessus, classés.")

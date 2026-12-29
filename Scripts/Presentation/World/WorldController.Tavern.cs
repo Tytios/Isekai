@@ -74,7 +74,7 @@ public partial class WorldController
         _heroView.FaceTowards(party.At);
         int round = MugPrice * party.Size;
         string greeting = party.Local
-            ? here.Standing >= 0 ? "« Pousse-toi, fais une place au jeune. »" : "Les voix baissent quand tu approches."
+            ? here.Standing >= 0 ? "« Pousse-toi, fais une place à la jeunesse. »" : "Les voix baissent quand tu approches."
             : "« Assieds-toi, si tu as des histoires. Ou de quoi payer. »";
         _choiceMenu.Open(party.Local ? "Une tablée d'habitués" : "Des voyageurs", greeting, () =>
         {
@@ -286,7 +286,7 @@ public partial class WorldController
                 new($"LES SÉPARER  ·  {check.Chance} %", () =>
                 {
                     _diceMenu?.Check("LES SÉPARER", "Tu te glisses entre les deux, paumes ouvertes.\nRéussi : la chope est pour toi. Raté : le poing aussi.", check, () => SeparateFighters(here, check),
-                        roll => roll.Success ? "« Bon, bon… Le petit a raison. »" : "Le poing n'était pas pour toi. Ton nez n'est pas de cet avis.", _ => { }, "banner_village");
+                        roll => roll.Success ? "« Bon, bon… On se calme. »" : "Le poing n'était pas pour toi. Ton nez n'est pas de cet avis.", _ => { }, "banner_village");
                     return null;
                 }, _diceMenu is not null, "Deux dés. Ta réputation dans ce village t'aide, ou te dessert."),
                 new("T'EN MÊLER : « ON RÈGLE ÇA DEHORS »", () =>

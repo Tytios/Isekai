@@ -11,7 +11,7 @@
 script = ExtResource("script")
 Id = "fists"
 Name = "Poings nus"
-Description = "Toujours sur soi. Gratuits. Remboursés par personne."
+Description = "Toujours sur toi. Gratuits. Ni repris, ni échangés."
 Family = "fists"
 Icon = ExtResource("leather_gloves_png")
 Cards = [ExtResource("fist_jab_tres"), ExtResource("fist_jab_tres"), ExtResource("fist_hook_tres"), ExtResource("fist_kick_tres"), ExtResource("fist_guard_tres"), ExtResource("fist_guard_tres")]

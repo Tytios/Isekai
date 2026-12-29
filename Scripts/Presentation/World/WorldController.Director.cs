@@ -48,7 +48,7 @@ public partial class WorldController
         _living?.Companies.Perish(name, Today);
         _nextPartyAt = System.Math.Max(_nextPartyAt, _time + PartyFormingDelay);
         Log.Info(LogCategory, $"{name} a péri. La guilde cherchera de nouvelles recrues.");
-        _rumors.Spread($"{name} n'est jamais revenu de la chasse. On a gardé leur table, au cas où.");
+        _rumors.Spread($"{name} : on ne les a jamais revus de la chasse. On a gardé leur table, au cas où.");
     }
 
     /// <summary>Quand il manque des groupes, la guilde en forme un nouveau au village.</summary>

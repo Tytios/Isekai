@@ -38,6 +38,9 @@ public partial class TownWalker : Node
     private float _walkSpeed = 4f;
     private TownInteraction? _pending;
     private TownInteraction? _offered;
+
+    /// <summary>Ce que propose la touche d'action, là où est le héros.</summary>
+    public TownInteraction? Offered => _offered;
     private bool _visiting;
     private KeyBadge _badge = null!;
 

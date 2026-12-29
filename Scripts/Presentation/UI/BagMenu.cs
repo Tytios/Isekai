@@ -68,6 +68,9 @@ public interface IBagHost
 
     Condition ConditionOf(string id);
 
+    /// <summary>Forgée sans un faux coup par le héros : une étoile sur sa case.</summary>
+    bool IsPerfect(string id);
+
     /// <summary>Poids d'un exemplaire, en kilos.</summary>
     double WeightOf(string itemId);
 
@@ -118,6 +121,12 @@ public partial class BagMenu : CanvasLayer
 
     public bool IsOpen => Visible;
 
+    /// <summary>Taille de la fenêtre : elle ne doit pas bouger quand on parcourt les objets.</summary>
+    public Vector2 WindowSize => _window.Size;
+
+    private PanelContainer _window = null!;
+
+
     public override void _Ready()
     {
         Layer = 5;
@@ -131,7 +140,7 @@ public partial class BagMenu : CanvasLayer
         center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(center);
 
-        var window = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(1300, 820) };
+        PanelContainer window = _window = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(1300, 820) };
         center.AddChild(window);
 
         var outer = new VBoxContainer();
@@ -178,13 +187,11 @@ public partial class BagMenu : CanvasLayer
         _tools.AddThemeConstantOverride("separation", 10);
         side.AddChild(_tools);
 
-        var panel = new PanelContainer { ThemeTypeVariation = "Row", CustomMinimumSize = new Vector2(0, 150) };
         _detail = new VBoxContainer();
         _detail.AddThemeConstantOverride("separation", 6);
-        panel.AddChild(_detail);
-        side.AddChild(panel);
+        side.AddChild(ItemText.Steady(_detail, 236f));
 
-        _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart }.Tint(Inks.Gold);
+        _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(0f, 30f) }.Tint(Inks.Gold);
         outer.AddChild(_message);
         var close = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         close.Pressed += Close;
@@ -294,7 +301,38 @@ public partial class BagMenu : CanvasLayer
             _message.Text = string.Empty;
             Refresh();
         };
+        slot.GuiInput += input =>
+        {
+            if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, DoubleClick: true, ShiftPressed: false })
+            {
+                slot.AcceptEvent();
+                Callable.From(() => Quick(key)).CallDeferred();
+            }
+        };
         return slot;
+    }
+
+    /// <summary>Ce que ferait un double clic sur l'objet choisi : porter, prendre en main, retirer.</summary>
+    private Action? _quick;
+
+    /// <summary>Double clic : l'action évidente, sans passer par le bouton (demandé par l'auteur, 29/12/2026).</summary>
+    public void Quick(string key)
+    {
+        if (!Visible)
+        {
+            return;
+        }
+
+        _selected = key;
+        Refresh();
+        if (_quick is { } act)
+        {
+            act();
+        }
+        else
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+        }
     }
 
     /// <summary>Range par type, puis par nom.</summary>
@@ -439,6 +477,11 @@ public partial class BagMenu : CanvasLayer
     /// </summary>
     private ItemSlot Worn(ItemSlot slot, string? id)
     {
+        if (id is not null && _host.IsPerfect(id))
+        {
+            slot.ShowStar();
+        }
+
         if (id is not null && _host.SolidityOf(id) is { Full: > 0 } solidity && solidity.Left < solidity.Full)
         {
             slot.ShowCondition((float)solidity.Left / solidity.Full, _host.ConditionOf(id));
@@ -448,7 +491,7 @@ public partial class BagMenu : CanvasLayer
     }
 
     private string SolidityText(string id) => _host.SolidityOf(id) is { Full: > 0 } solidity
-        ? $"  ·  Solidité {solidity.Left}/{solidity.Full}{(_host.ConditionOf(id) switch { Condition.Spent => ", hors d'usage", Condition.Worn => ", usée", _ => string.Empty })}"
+        ? $"{(_host.IsPerfect(id) ? "  ·  PIÈCE PARFAITE" : string.Empty)}  ·  Solidité {solidity.Left}/{solidity.Full}{(_host.ConditionOf(id) switch { Condition.Spent => ", hors d'usage", Condition.Worn => ", usée", _ => string.Empty })}"
         : string.Empty;
 
     private void BuildBag()
@@ -479,6 +522,11 @@ public partial class BagMenu : CanvasLayer
         ItemResource? item = _host.Items.GetValueOrDefault(pile.ItemId);
         string key = $"item:{ItemText.PileKey(pile.ItemId, index)}";
         ItemSlot slot = Slot(key, item?.Icon, item?.Name ?? pile.ItemId, pile.Count > 1 ? $"×{pile.Count}" : string.Empty);
+        if (_host.IsPerfect(pile.ItemId))
+        {
+            slot.ShowStar();
+        }
+
         slot.GuiInput += input =>
         {
             // Maj + clic : couper la pile.
@@ -535,21 +583,23 @@ public partial class BagMenu : CanvasLayer
 
     private void BuildDetail()
     {
+        _quick = null;
         string[] key = _selected.Split(':');
         string id = key.ElementAtOrDefault(1) ?? string.Empty;
         switch (key[0])
         {
             case "worn" when Enum.TryParse(id, out WornSlot worn) && _host.Outfit.Worn.TryGetValue(worn, out string? wornId) && _host.Items.TryGetValue(wornId, out ItemResource? piece):
-                Describe(piece.Name, ItemText.Kind(piece) + SolidityText(wornId), piece.Description, ItemText.Action("RETIRER", () =>
+                _quick = () =>
                 {
                     _host.Outfit.Unequip(worn, _host.Inventory);
                     _host.OutfitChanged();
                     After($"Rangé : {piece.Name}.");
-                }));
+                };
+                Describe(piece.Name, ItemText.Kind(piece) + SolidityText(wornId), piece.Description, ItemText.Action("RETIRER", _quick));
                 ShowSet(piece);
                 return;
             case "belt" when int.TryParse(id, out int index) && _host.Outfit.Belt.ElementAtOrDefault(index) is { } beltId && _host.Items.TryGetValue(beltId, out ItemResource? hung):
-                Describe(hung.Name, ItemText.Kind(hung), "Accroché à la ceinture : jouable une fois par combat, sans prendre de place dans la main.", ItemText.Action("DÉCROCHER", () =>
+                Describe(hung.Name, ItemText.Kind(hung), "Accroché à la ceinture : jouable une fois par combat, sans prendre de place dans la main.", ItemText.Action("DÉCROCHER", _quick = () =>
                 {
                     _host.Outfit.Detach(index);
                     After($"Décroché : {hung.Name}.");
@@ -566,12 +616,14 @@ public partial class BagMenu : CanvasLayer
                 }
                 else if (off)
                 {
-                    actions.Add(ItemText.Action("RANGER", () => After(_host.UnequipOffHand())));
+                    actions.Add(ItemText.Action("RANGER", _quick = () => After(_host.UnequipOffHand())));
                 }
                 else
                 {
                     bool strong = weapon.Level <= _host.HeroLevel;
-                    actions.Add(ItemText.Action(strong ? "PRENDRE EN MAIN" : $"NIVEAU {weapon.Level}", () => After(_host.EquipWeapon(id), Sfx.Equip), strong));
+                    void Take() => After(_host.EquipWeapon(id), Sfx.Equip);
+                    _quick = strong ? Take : null;
+                    actions.Add(ItemText.Action(strong ? "PRENDRE EN MAIN" : $"NIVEAU {weapon.Level}", Take, strong));
                     actions.Add(ItemText.Action(back ? "RETIRER DU DOS" : "METTRE DANS LE DOS", () => After(_host.StowWeapon(id), Sfx.Stow), back || (strong && _host.Loadout.MainHand is not null)));
                 }
 
@@ -599,7 +651,7 @@ public partial class BagMenu : CanvasLayer
                 ShowSet(item);
                 return;
             default:
-                _detail.AddChild(ItemText.Muted("Survole un objet, clique pour agir. Glisse pour ranger, Maj + clic pour séparer."));
+                _detail.AddChild(ItemText.Muted("Double clic : porter ou retirer. Glisse pour ranger, Maj + clic pour séparer."));
                 return;
         }
     }
@@ -639,17 +691,22 @@ public partial class BagMenu : CanvasLayer
         if (item.Gear != GearKind.None)
         {
             bool ready = _host.Outfit.CanWear(item.Id);
-            yield return ItemText.Action(ready ? "PORTER" : $"NIVEAU {item.Level}", () =>
+            void Wear()
             {
                 _host.Outfit.Equip(item.Id, _host.Inventory);
                 _host.OutfitChanged();
                 After($"Tu portes : {item.Name}.");
-            }, ready);
+            }
+
+            _quick = ready ? Wear : null;
+            yield return ItemText.Action(ready ? "PORTER" : $"NIVEAU {item.Level}", Wear, ready);
         }
 
         if (item.CombatCard is not null)
         {
-            yield return ItemText.Action("ACCROCHER", () => After(_host.Outfit.Attach(item.Id) ? $"{item.Name} : accroché à la ceinture." : null), _host.Outfit.Belt.Count > 0);
+            void Hang() => After(_host.Outfit.Attach(item.Id) ? $"{item.Name} : accroché à la ceinture." : null);
+            _quick ??= _host.Outfit.Belt.Count > 0 ? Hang : null;
+            yield return ItemText.Action("ACCROCHER", Hang, _host.Outfit.Belt.Count > 0);
         }
 
         if (item.ToUse().IsUsable || item.TeachesRecipe || item.Mends > 0f)

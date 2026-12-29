@@ -47,7 +47,7 @@ When = 0
 
 [sub_resource type="Resource" id="l3"]
 script = ExtResource("4_line")
-Text = "Elwen dit que je m’attache trop. Elwen garde une chaise vide à son nom dans la réserve. On ne se dispute pas longtemps."
+Text = "Elwen dit que je m’attache trop. Et elle garde la chaise d’un absent dans la réserve. On ne se dispute pas longtemps."
 MinRank = 0
 MaxRank = 99
 When = 0

@@ -7,7 +7,7 @@
 script = ExtResource("script")
 Id = "messenger_boots"
 Name = "Bottes du messager"
-Description = "Il avait trois jours d’avance sur tout le monde. On n’a jamais su sur quoi."
+Description = "Il avait toujours trois jours d’avance. On n’a jamais su sur quoi."
 Icon = ExtResource("art")
 Weight = 1.4
 Price = 900

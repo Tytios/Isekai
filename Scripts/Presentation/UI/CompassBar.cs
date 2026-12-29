@@ -170,6 +170,8 @@ public partial class CompassBar : Control
             {
                 // Une tente, une tour crénelée, une porte, une maison ; un point pour les gens.
                 MapSign.Camp => new Vector2[] { new(0f, -8f), new(9f, 7f), new(-9f, 7f) },
+                // Un lit de côté : la tête, le matelas, les pieds.
+                MapSign.Bed => new Vector2[] { new(-11f, -8f), new(-8f, -8f), new(-8f, -2f), new(11f, -2f), new(11f, 7f), new(8f, 7f), new(8f, 4f), new(-8f, 4f), new(-8f, 7f), new(-11f, 7f) },
                 MapSign.City => new Vector2[] { new(-8f, -9f), new(-4f, -9f), new(-4f, -5f), new(4f, -5f), new(4f, -9f), new(8f, -9f), new(8f, 7f), new(-8f, 7f) },
                 MapSign.Dungeon => new Vector2[] { new(-7f, 7f), new(-7f, -3f), new(-4f, -8f), new(4f, -8f), new(7f, -3f), new(7f, 7f) },
                 MapSign.Friend => Enumerable.Range(0, 12).Select(i => Vector2.Right.Rotated(i / 12f * Mathf.Tau) * 6.5f).ToArray(),

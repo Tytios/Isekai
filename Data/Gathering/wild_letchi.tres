@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="GatherNodeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/letchi_tree.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "wild_letchi"
+Prompt = "cueillir des letchis"
+Profession = 2
+MinLevel = 5
+ItemId = "letchi"
+Min = 3
+Max = 5
+Xp = 11
+Feature = 0
+Rarity = 46
+RegrowSeconds = 2400
+Model = ExtResource("model")
+Scale = 0.5
+Gesture = "Work_Pluck"
+Sound = 33

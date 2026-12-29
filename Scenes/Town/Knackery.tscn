@@ -165,4 +165,4 @@ position = Vector3(-2.0, 0, -2.2)
 metadata/kind = "Look"
 metadata/prompt = "regarder les lames"
 metadata/model = "Shell/North/Blades"
-metadata/text = "Cinq lames, six crochets. Sous le vide, une ardoise : « Qui l’a prise sait où il dort. »"
+metadata/text = "Cinq lames, six crochets. Sous le crochet vide, une ardoise : « Rends-la. Je sais où tu dors. »"

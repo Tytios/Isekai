@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r2")
-Amount = 4
+Amount = 3
 AmountPerLevel = 1
 IgnoresBlock = false
 Hits = 1
@@ -16,13 +16,13 @@ script = ExtResource("r1")
 Illustration = ExtResource("r0")
 Id = "bow_quick_shot_b"
 Name = "Tir du bout des doigts"
-Description = "À peine vu, déjà parti.\n{dmg} dégâts, portée 1 à 5."
+Description = "À peine vu, déjà parti.\n{dmg} dégâts, portée 2 à 4."
 Kind = 0
 Family = "bow"
 Targeting = 0
 Cost = 2
-MinRange = 1
-MaxRange = 5
+MinRange = 2
+MaxRange = 4
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false

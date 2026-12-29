@@ -49,7 +49,7 @@ public partial class GroupRequestsMenu : MenuWindow
     public void Open(PaperPress? press, string title, Func<IReadOnlyList<GroupRequestEntry>> read, Func<string, string> answer, Func<string> abandon)
     {
         (_press, _read, _answer, _abandon) = (press, read, answer, abandon);
-        _facts.Text = $"Ta carte dit : {title}. Les groupes prennent ceux qui tendent vers ce qu'ils cherchent. Les annonces changent chaque matin.";
+        _facts.Text = $"Ta carte dit : {title}. Un groupe te prend si ta façon de te battre est celle qu'il cherche. Les annonces changent chaque matin.";
         _message.Text = string.Empty;
         Build();
         Show(Sfx.PaperTouch);

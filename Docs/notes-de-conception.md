@@ -358,7 +358,7 @@ Exemples de coûts :
 
 ### 7.5 Portée, hauteur et ligne de vue
 
-- Chaque carte a une portée de base (ex. épée : 1 case ; arc : 2 à 6 cases).
+- Chaque carte a une portée de base (ex. épée : 1 case ; arc : 2 à 4 cases).
 - La portée est modifiée par la hauteur : le surplomb augmente la portée des attaques à distance (ex. +1 case par niveau de hauteur) ; tirer vers le haut la réduit.
 - Le surplomb donne aussi un léger bonus de dégâts ou de précision.
 - Ligne de vue : les obstacles (rochers, arbres, falaises) bloquent les attaques à distance.
@@ -640,7 +640,7 @@ Pour régler le rythme sur une vraie partie plutôt que sur des combats joués p
 - On ne peut fuir que depuis une case de sortie :
   - les cases du bord de la map de combat, signalées par un bord clair (le rouge est réservé au danger, §5.2) ;
   - ou des sorties particulières du terrain (entrée de grotte, pont, passage).
-- Fuir est une action qui coûte le tour (action Fuite).
+- Fuir est une action qui coûte le tour (action Fuite). Un seul appui sur FUIR : le héros court au bord doré le plus proche et tente sa chance ; trop loin, le jeu dit de combien de cases (29/12/2026).
 - Validation : la fuite réussit si le joueur n'est pas touché pendant le tour ennemi suivant. S'il est touché, la fuite échoue et le combat continue.
 - Conséquences tactiques :
   - Attirer un monstre près d'une sortie avant le combat devient une tactique de prudence.
@@ -860,12 +860,14 @@ Grandes lignes posées, détails à venir.
 
 ### 10.1 Métiers, marchands et récolte (23/12/2026, demandé par l'auteur)
 
-- **Récolte** : bûcheron, mineur, herboriste. Les ressources poussent au bord des arbres, des rochers et des collines, se cueillent avec E et repoussent avec le temps. Au début, l'herboriste ne reconnaît que l'ayapana et le goyavier ; une plante inconnue se cueille quand même et fait apprendre (niveau 2 : curcuma, géranium rosat, combava ; niveau 3 : faham).
+- **Récolte** : bûcheron, mineur, herboriste. Les ressources poussent au bord des arbres, des rochers et des collines, se cueillent avec E et repoussent avec le temps. **On ne voit que ce que son métier sait reconnaître** (29/12/2026, idée de l'auteur) : ayapana, goyavier et vacoa dès le début, dont deux vacoas toujours près du départ ; le reste apparaît dans le monde au niveau voulu, avec du nouveau jusqu'aux derniers niveaux (vanille, letchi, tamarin, veine de mana, filon profond).
 - **Les plantes viennent de La Réunion** (27/12/2026, demande de l'auteur), noms et formes, chacune dans son rôle : médicinales (ayapana,
   curcuma, faham), à parfum (géranium rosat, vanille), à fruits (goyavier, combava, letchi), à tresser (vacoa), à bois (tamarin des hauts,
   calumet). Modèles : `Tools/blender/generer_flore.py`.
 - **Pratiquer fait progresser** : chaque récolte et chaque fabrication donne de l'XP au métier, affichée à l'écran. Le bois et le minerai se prennent à la hache et à la pioche, les plantes un genou au sol.
 - **Production** : forgeron, sculpteur, alchimiste, cuisinier, tanneur. Certaines recettes se font partout, d'autres près d'un feu, les autres à l'atelier du hameau (touche K : métiers).
+- **Frapper là où ça brille** (29/12/2026, demandé par l'auteur ; règles : `HammerWork`) : la matière brille à un endroit, un instant, puis ailleurs. Quatre coups justes donnent une pièce parfaite : un quart de solidité en plus et une étoile sur sa case (ou, pour ce qui ne s'use pas, moitié plus d'expérience de métier). Rater ou passer (Échap) donne la pièce normale, sans rien perdre. La lueur dure plus longtemps avec le niveau.
+- **Les débuts se font sans atelier** (29/12/2026, remarque de l'auteur) : à froid, une pierre plate et un maillet de fortune, en plein jour ; l'alchimie se pile au mortier, partout. La forge et son feu n'apparaissent que pour les pièces qui demandent un maître.
 - **Cataplasme** (alchimiste niveau 1) : retire des cartes de statut en combat.
 - **Recettes secrètes, à mériter** : potion de soin, boucle de pierre de lune, pendentif en bois de cerf, ceinture d'alchimiste. Trois voies : un bon niveau de métier, une recette rare trouvée dans les ruines, ou devenir apprenti d'un maître (niveau minimum et couronnes).
 - **Aucun choix définitif** : on peut pratiquer tous les métiers, comme on peut mêler les armes.
@@ -1036,7 +1038,8 @@ L'univers et l'histoire du héros sont dans `Docs/lore.md`.
   tient sans décalage, tourné dans cette direction.
 - **La maison familiale** (25/12/2026, choix de Claude, à confirmer par l'auteur) : le lit du héros y est gratuit, mais seulement
   de 20 h à 5 h. La soupe d'Ysane rend les PV jusqu'à la moitié, jamais plus. L'auberge garde son métier : un lit à toute
-  heure, et des repas qui rendent plus fort. Règles : `FamilyHome` (`Trade.cs`).
+  heure, et des repas qui rendent plus fort. Règles : `FamilyHome` (`Trade.cs`). La marmite reste tiède quand Ysane dort ; la
+  guilde de la capitale loue ses lits, les autres guildes indiquent l'auberge (29/12/2026).
 
 ### 10.10 Épreuves de rang (26/12/2026, validé par l'auteur, réalisé ; textes et examinateurs provisoires)
 

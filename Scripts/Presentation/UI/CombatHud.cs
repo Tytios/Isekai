@@ -90,6 +90,9 @@ public partial class CombatHud : CanvasLayer
 
     public event Action? FleePressed;
 
+    /// <summary>La souris arrive sur « Fuir » (vrai), ou le quitte.</summary>
+    public event Action<bool>? FleePointed;
+
     /// <summary>Le joueur sort l'arme de son dos, ou y renonce.</summary>
     public event Action? SwapPressed;
 
@@ -343,7 +346,7 @@ public partial class CombatHud : CanvasLayer
     }
 
     /// <param name="canEndTurn">Le tour peut se valider.</param>
-    /// <param name="canFlee">Le héros est sur une case de sortie.</param>
+    /// <param name="canFlee">On peut fuir de ce combat ; le bouton mène à la sortie.</param>
     /// <param name="swap">L'arme du dos ; aucune : pas de bouton.</param>
     public void SetActions(bool canEndTurn, bool canFlee, SwapButton? swap = null)
     {
@@ -599,12 +602,14 @@ public partial class CombatHud : CanvasLayer
         box.AddThemeConstantOverride("separation", 12);
 
         _endTurnButton = new Button { Text = "FIN DU TOUR", FocusMode = Control.FocusModeEnum.None };
-        _fleeButton = new Button { Text = "FUIR", FocusMode = Control.FocusModeEnum.None, TooltipText = "Possible depuis une case de sortie (bord clair). Coûte le tour ; échoue si tu es touché." };
+        _fleeButton = new Button { Text = "FUIR", FocusMode = Control.FocusModeEnum.None, TooltipText = "Court au bord doré et finit ton tour. Tu t'échappes au suivant, si aucun coup ne te touche." };
         _endTurnButton.Pressed += () =>
         {
             PlaySound(UiSound.Click);
             EndTurnPressed?.Invoke();
         };
+        _fleeButton.MouseEntered += () => FleePointed?.Invoke(true);
+        _fleeButton.MouseExited += () => FleePointed?.Invoke(false);
         _fleeButton.Pressed += () =>
         {
             PlaySound(UiSound.Click);

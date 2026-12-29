@@ -77,6 +77,9 @@ public partial class CombatController
             return;
         }
 
+        // Un pas choisi à la main : on ne court plus vers la sortie.
+        _fleeFrom = null;
+        _fleeing = false;
         switch (WalkWhen(cell))
         {
             case WalkTiming.Now when Follows:

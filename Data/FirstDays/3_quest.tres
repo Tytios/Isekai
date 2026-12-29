@@ -10,6 +10,6 @@ Deed = 2
 Goal = "Remplis un contrat de la guilde"
 Person = "elwen"
 Errand = "Présente-toi à Elwen, à la guilde"
-Speech = "Un premier contrat, rendu et lisible. Quand il y a mieux à faire que cogner, c’est écrit en haut de l’écran. Voici une avance. Et choisissez ce que vous voulez devenir (touche {skills})."
+Speech = "Un premier contrat, rendu et lisible. En combat, regardez en haut de l’écran : il y a parfois mieux à faire que cogner. Voici une avance. Et choisissez ce que vous voulez devenir (touche {skills})."
 Coins = 40
 Items = [ExtResource("i0")]

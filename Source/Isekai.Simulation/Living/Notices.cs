@@ -17,7 +17,7 @@ public static class Notices
         return new QuestDefinition(
             LivingWorld.CullPrefix + land.Species,
             land.Stray ? $"{land.Plural} : ils sont dehors" : $"{land.Plural} : ils débordent",
-            land.Stray ? $"Ils sont {herd.Population}, sortis d'en bas, et personne ne les attendait. Ils ne sont pas chez eux ici. Aidez-les à le comprendre." : $"On en compte {herd.Population} là où il en vivait {wilds.Capacity(land)}. Ils n'ont plus de quoi manger chez eux, alors ils sortent. Fais de la place, avant qu'ils ne la prennent.",
+            land.Stray ? $"Ils sont {herd.Population}, sortis d'en bas, et personne ne les attendait. Ils ne sont pas chez eux ici. Aidez-les à le comprendre." : $"On en compte {herd.Population} là où il en vivait {wilds.Capacity(land)}. Ils n'ont plus de quoi manger chez eux, alors ils sortent. Faites de la place, avant qu'ils ne prennent la vôtre.",
             QuestKind.Hunt,
             land.Species,
             count,

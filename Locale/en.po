@@ -79,11 +79,11 @@ msgid "Escorte"
 msgstr "Escort"
 
 #: 
-msgid "Et 3 de blocage"
+msgid "Et 3 de parade"
 msgstr "And 3 guard"
 
 #: 
-msgid "Et {0} de blocage"
+msgid "Et {0} de parade"
 msgstr "And {0} guard"
 
 #: 
@@ -335,8 +335,8 @@ msgid "entrer dans le hall de la guilde"
 msgstr "enter the guild hall"
 
 #: 
-msgid "entrer à la taverne"
-msgstr "enter the tavern"
+msgid "entrer à l'auberge du Chaudron Bavard"
+msgstr "enter the Chatty Cauldron inn"
 
 #: 
 msgid "frapper par surprise {0}"
@@ -515,8 +515,8 @@ msgid "de la Croisée"
 msgstr "of the Crossing"
 
 #: AdventurerNames
-msgid "des Brumes"
-msgstr "of the Mists"
+msgid "des Falaises"
+msgstr "of the Cliffs"
 
 #: AdventurerNames
 msgid "du Gué"
@@ -623,8 +623,8 @@ msgid "Choisis d'abord une pile."
 msgstr "Choose a pile first."
 
 #: BagMenu
-msgid "Survole un objet, clique pour agir. Glisse pour ranger, Maj + clic pour séparer."
-msgstr "Hover an item, click to act. Drag to tidy, Shift + click to split."
+msgid "Double clic : porter ou retirer. Glisse pour ranger, Maj + clic pour séparer."
+msgstr "Double-click: wear or take off. Drag to arrange, Shift + click to split."
 
 #: BagMenu
 msgid "DANS LE DOS"
@@ -1011,7 +1011,7 @@ msgid "Peau de pierre"
 msgstr "Stone Skin"
 
 #: CardTraits/stone_skin:Text
-msgid "Et 3 de blocage."
+msgid "Et 3 de parade."
 msgstr "Also gain 3 guard."
 
 #: CardTraits/thick_blood:Name
@@ -1051,7 +1051,7 @@ msgid "Morsure aux jarrets"
 msgstr "Hamstring Bite"
 
 #: Cards/axe_charge:Description
-msgid "Fonce en ligne droite sur une cible à 2 à 4 cases : {dmg} dégâts, plus 1 par case d'élan. Repousse de {push} case."
+msgid "Fonce en ligne droite (2 à 4 cases) : {dmg} dégâts, plus 1 par case d'élan. Repousse de {push} case."
 msgstr "Charge a target in a straight line (range 2–4): deal {dmg} damage, +1 per tile covered. Push the target back {push} tile."
 
 #: Cards/axe_charge:Name
@@ -1059,7 +1059,7 @@ msgid "Ruée"
 msgstr "Rush"
 
 #: Cards/axe_charge_a:Description
-msgid "Fonce en ligne droite sur une cible à 2 à 6 cases : {dmg} dégâts, plus 1 par case d'élan. Repousse de {push} case."
+msgid "Fonce en ligne droite (2 à 6 cases) : {dmg} dégâts, plus 1 par case d'élan. Repousse de {push} case."
 msgstr "Charge a target in a straight line (range 2–6): deal {dmg} damage, +1 per tile covered. Push the target back {push} tile."
 
 #: Cards/axe_charge_a:Name
@@ -1067,7 +1067,7 @@ msgid "Longue ruée"
 msgstr "Long Rush"
 
 #: Cards/axe_charge_b:Description
-msgid "Fonce en ligne droite sur une cible à 2 à 4 cases : {dmg} dégâts, plus 2 par case d'élan. Repousse de {push} cases."
+msgid "Fonce en ligne droite (2 à 4 cases) : {dmg} dégâts, plus 2 par case d'élan. Repousse de {push} cases."
 msgstr "Charge a target in a straight line (range 2–4): deal {dmg} damage, +2 per tile covered. Push the target back {push} tiles."
 
 #: Cards/axe_charge_b:Name
@@ -1271,16 +1271,16 @@ msgid "Tir visé"
 msgstr "Aimed Shot"
 
 #: Cards/bow_aimed_shot_a:Description
-msgid "La flèche part à ton prochain tour : {dmg} dégâts si la cible est encore à portée (2 à 8)."
-msgstr "The arrow flies on your next turn: {dmg} damage if the target is still in range (2 to 8)."
+msgid "La flèche part à ton prochain tour : {dmg} dégâts si la cible est encore à portée (2 à 6)."
+msgstr "The arrow flies on your next turn: {dmg} damage if the target is still in range (2 to 6)."
 
 #: Cards/bow_aimed_shot_a:Name
 msgid "Œil de faucon"
 msgstr "Hawk Eye"
 
 #: Cards/bow_aimed_shot_b:Description
-msgid "Au début de ton prochain tour, la flèche part pour {dmg} dégâts si la cible est encore à portée (2 à 5)."
-msgstr "At the start of your next turn, the arrow flies for {dmg} damage if the target is still in range (2–5)."
+msgid "Au début de ton prochain tour, la flèche part pour {dmg} dégâts si la cible est encore à portée (2 à 4)."
+msgstr "At the start of your next turn, the arrow flies for {dmg} damage if the target is still in range (2–4)."
 
 #: Cards/bow_aimed_shot_b:Name
 msgid "Flèche lourde"
@@ -1303,32 +1303,32 @@ msgid "Roulade"
 msgstr "Roll"
 
 #: Cards/bow_dodge_b:Description
-msgid "Tu ne laisses que ta poussière.\nAbsorbe {block} dégâts jusqu'à ton prochain tour."
-msgstr "You leave nothing but your dust.\nGain {block} guard until your next turn."
+msgid "Tu ne laisses qu'un nuage de poussière.\nAbsorbe {block} dégâts jusqu'à ton prochain tour."
+msgstr "You leave nothing but a cloud of dust.\nGain {block} guard until your next turn."
 
 #: Cards/bow_dodge_b:Name
 msgid "Repli"
 msgstr "Fall Back"
 
 #: Cards/bow_quick_shot:Description
-msgid "Une flèche décochée sans viser.\n{dmg} dégâts, portée 1 à 3."
-msgstr "An arrow loosed without aiming.\nDeal {dmg} damage. Range 1–3."
+msgid "Une flèche décochée sans viser.\n{dmg} dégâts, portée 2 à 3."
+msgstr "An arrow loosed without aiming.\nDeal {dmg} damage. Range 2–3."
 
 #: Cards/bow_quick_shot:Name
 msgid "Tir rapide"
 msgstr "Quick Shot"
 
 #: Cards/bow_quick_shot_a:Description
-msgid "Deux flèches entre deux doigts.\nDeux fois {dmg} dégâts, portée 1 à 3."
-msgstr "Two arrows between two fingers.\nDeal {dmg} damage twice. Range 1–3."
+msgid "Deux flèches entre deux doigts.\nDeux fois {dmg} dégâts, portée 2 à 3."
+msgstr "Two arrows between two fingers.\nDeal {dmg} damage twice. Range 2–3."
 
 #: Cards/bow_quick_shot_a:Name
 msgid "Double décoche"
 msgstr "Double Shot"
 
 #: Cards/bow_quick_shot_b:Description
-msgid "À peine vu, déjà parti.\n{dmg} dégâts, portée 1 à 5."
-msgstr "Barely seen, already gone.\nDeal {dmg} damage. Range 1–5."
+msgid "À peine vu, déjà parti.\n{dmg} dégâts, portée 2 à 4."
+msgstr "Barely seen, already gone.\nDeal {dmg} damage. Range 2–4."
 
 #: Cards/bow_quick_shot_b:Name
 msgid "Tir du bout des doigts"
@@ -1351,8 +1351,8 @@ msgid "Tir perçant"
 msgstr "Piercing Shot"
 
 #: Cards/bow_shot_b:Description
-msgid "Le temps de voir venir.\n{dmg} dégâts, portée 2 à 6."
-msgstr "Time enough to see them coming.\nDeal {dmg} damage. Range 2–6."
+msgid "Le temps de voir venir.\n{dmg} dégâts, portée 2 à 5."
+msgstr "Time enough to see them coming.\nDeal {dmg} damage. Range 2–5."
 
 #: Cards/bow_shot_b:Name
 msgid "Tir lointain"
@@ -1383,24 +1383,24 @@ msgid "Croche-pied"
 msgstr "Trip"
 
 #: Cards/bow_volley:Description
-msgid "Une salve en cloche, par-dessus la mêlée.\n{dmg} dégâts, portée 3 à 6."
-msgstr "A high volley, over the heads of the melee.\nDeal {dmg} damage. Range 3–6."
+msgid "Une salve en cloche, par-dessus la mêlée.\n{dmg} dégâts, portée 3 à 5."
+msgstr "A high volley, over the heads of the melee.\nDeal {dmg} damage. Range 3–5."
 
 #: Cards/bow_volley:Name
 msgid "Pluie de flèches"
 msgstr "Rain of Arrows"
 
 #: Cards/bow_volley_a:Description
-msgid "Le ciel se couvre de traits.\n{dmg} dégâts à la cible et à tous les ennemis autour d'elle, portée 3 à 6."
-msgstr "The sky fills with arrows.\nDeal {dmg} damage to the target and all enemies around it. Range 3–6."
+msgid "Le ciel se couvre de traits.\n{dmg} dégâts à la cible et à tous les ennemis autour d'elle, portée 3 à 5."
+msgstr "The sky fills with arrows.\nDeal {dmg} damage to the target and all enemies around it. Range 3–5."
 
 #: Cards/bow_volley_a:Name
 msgid "Averse"
 msgstr "Downpour"
 
 #: Cards/bow_volley_b:Description
-msgid "Une salve enflammée.\n{dmg} dégâts, portée 3 à 6. L'herbe prend feu sous la cible."
-msgstr "A flaming volley.\nDeal {dmg} damage. Range 3–6. The grass beneath the target catches fire."
+msgid "Une salve enflammée.\n{dmg} dégâts, portée 3 à 5. L'herbe prend feu sous la cible."
+msgstr "A flaming volley.\nDeal {dmg} damage. Range 3–5. The grass beneath the target catches fire."
 
 #: Cards/bow_volley_b:Name
 msgid "Flèches de feu"
@@ -1431,7 +1431,7 @@ msgid "Bond du traqueur"
 msgstr "Stalker's Leap"
 
 #: Cards/cursed_slash:Description
-msgid "{dmg} dégâts au contact et impose le statut Froid."
+msgid "{dmg} dégâts au contact et impose le statut Engourdissement."
 msgstr "Deal {dmg} damage to an adjacent target and inflict Chill."
 
 #: Cards/cursed_slash:Name
@@ -1439,16 +1439,16 @@ msgid "Entaille maudite"
 msgstr "Cursed Gash"
 
 #: Cards/dagger_backstab:Description
-msgid "{dmg} dégâts au contact. Une chance sur deux et plus de coup critique."
-msgstr "Deal {dmg} damage to an adjacent target. Better than one chance in two of a critical hit."
+msgid "{dmg} dégâts au contact. Chances de coup critique : +35 %."
+msgstr "Deal {dmg} damage to an adjacent target. Critical chance: +35%."
 
 #: Cards/dagger_backstab:Name
 msgid "Coup dans le dos"
 msgstr "Backstab"
 
 #: Cards/dagger_backstab_a:Description
-msgid "{dmg} dégâts au contact. Deux chances sur trois et plus de coup critique."
-msgstr "Deal {dmg} damage to an adjacent target. Better than two chances in three of a critical hit."
+msgid "{dmg} dégâts au contact. Chances de coup critique : +55 %."
+msgstr "Deal {dmg} damage to an adjacent target. Critical chance: +55%."
 
 #: Cards/dagger_backstab_a:Name
 msgid "Coup de l'ombre"
@@ -1634,10 +1634,6 @@ msgstr "Deal {dmg} damage to an adjacent target and its neighbours."
 msgid "Fauche"
 msgstr "Scythe"
 
-#: Cards/death_guard:Description
-msgid "Gagne {block} de blocage."
-msgstr "Gain {block} guard."
-
 #: Cards/death_guard:Name
 msgid "Garde du mort"
 msgstr "Dead Man's Guard"
@@ -1695,7 +1691,7 @@ msgid "Jaillissement"
 msgstr "Eruption"
 
 #: Cards/ember_slam:Description
-msgid "{dmg} dégâts à tous ceux qui sont au contact. L'herbe prend feu autour de lui."
+msgid "{dmg} dégâts à tous ceux qui sont au contact. L'herbe prend feu tout autour."
 msgstr "Deal {dmg} damage to everyone adjacent. The grass all around catches fire."
 
 #: Cards/ember_slam:Name
@@ -1703,7 +1699,7 @@ msgid "Éclaboussure ardente"
 msgstr "Burning Splash"
 
 #: Cards/ember_spit:Description
-msgid "{dmg} dégâts et met le feu, jusqu'à 3 cases. L'herbe sous elle prend feu."
+msgid "{dmg} dégâts et impose Brûlure, jusqu'à 3 cases. L'herbe sous la cible prend feu."
 msgstr "Deal {dmg} damage and inflict Burn. Range 1–3. The grass beneath the target catches fire."
 
 #: Cards/ember_spit:Name
@@ -1839,7 +1835,7 @@ msgid "Onde de choc"
 msgstr "Shockwave"
 
 #: Cards/grave_cold:Description
-msgid "Le gel couvre 2 cases autour de la cible : {dmg} dégâts, et la cible reste transie. Gèle le sol et l'eau autour."
+msgid "Le gel couvre 2 cases autour de la cible : {dmg} dégâts, et impose Engourdissement à la cible. Gèle le sol et l'eau autour."
 msgstr "Frost covers 2 tiles around the target: deal {dmg} damage and inflict Chill. Freezes the ground and water around it."
 
 #: Cards/grave_cold:Name
@@ -1863,7 +1859,7 @@ msgid "Charge au bouclier"
 msgstr "Shield Charge"
 
 #: Cards/ice_lance:Description
-msgid "{dmg} dégâts, de 2 à 5 cases, et impose le statut Froid. Gèle le sol et l'eau autour."
+msgid "{dmg} dégâts, de 2 à 5 cases, et impose le statut Engourdissement. Gèle le sol et l'eau autour."
 msgstr "Deal {dmg} damage and inflict Chill. Range 2–5. Freezes the ground and water around the target."
 
 #: Cards/ice_lance:Name
@@ -1991,7 +1987,7 @@ msgid "Brasier"
 msgstr "Blaze"
 
 #: Cards/magic_fireball_b:Description
-msgid "{dmg} dégâts à tous les ennemis à 2 cases de la cible et moins. L'herbe prend feu sous elle."
+msgid "{dmg} dégâts à la cible et à tous les ennemis à 2 cases d'elle ou moins. L'herbe prend feu sous elle."
 msgstr "Deal {dmg} damage to all enemies within 2 tiles of the target. The grass beneath it catches fire."
 
 #: Cards/magic_fireball_b:Name
@@ -2111,8 +2107,8 @@ msgid "Flèche clouante"
 msgstr "Pinning Arrow"
 
 #: Cards/queen_acid:Description
-msgid "L’acide couvre la cible et ses voisins, jusqu’à 5 cases : {dmg} dégâts, et la cible en garde sur elle."
-msgstr "Acid covers the target and its neighbours (range 1–5): deal {dmg} damage. Some of it sticks to the target."
+msgid "L’acide couvre la cible et ses voisins, jusqu’à 5 cases : {dmg} dégâts, et impose Crachat à la cible."
+msgstr "Acid covers the target and its neighbours (range 1–5): deal {dmg} damage and inflict Spit on the target."
 
 #: Cards/queen_acid:Name
 msgid "Pluie d’acide"
@@ -2179,7 +2175,7 @@ msgid "Malédiction putride"
 msgstr "Putrid Curse"
 
 #: Cards/shaman_ember:Description
-msgid "{dmg} dégâts jusqu'à 4 cases. L'herbe sous elle prend feu."
+msgid "{dmg} dégâts jusqu'à 4 cases. L'herbe sous la cible prend feu."
 msgstr "Deal {dmg} damage. Range 1–4. The grass beneath the target catches fire."
 
 #: Cards/shaman_ember:Name
@@ -2271,12 +2267,12 @@ msgid "L’art de Grand-Panse : on n’esquive pas un ventre. {dmg} dégâts, et
 msgstr "The art of Big-Belly: nobody dodges a gut. Deal {dmg} damage and push the target back {push} tiles."
 
 #: Cards/skill_belly:Name
-msgid "Coup de panse"
+msgid "Coup de bide"
 msgstr "Belly Bump"
 
 #: Cards/skill_elder_web:Description
-msgid "À 3 cases ou moins : {dmg} dégâts, un fil collant dans la main, des toiles au sol tout autour."
-msgstr "Within 3 tiles: {dmg} damage, a sticky thread in the hand, webs on the ground all around."
+msgid "À 3 cases ou moins : {dmg} dégâts, impose Toile, et tend des toiles au sol tout autour."
+msgstr "Within 3 tiles: deal {dmg} damage, inflict Web, and spread webs on the ground all around."
 
 #: Cards/skill_elder_web:Name
 msgid "Toile de la Doyenne"
@@ -2323,7 +2319,7 @@ msgid "Crachat"
 msgstr "Spit"
 
 #: Cards/snow_boulder:Description
-msgid "« Boule de neige » : {dmg} dégâts, de 2 à 4 cases, et impose le statut Froid."
+msgid "« Boule de neige » : {dmg} dégâts, de 2 à 4 cases, et impose le statut Engourdissement."
 msgstr "A “snowball”: deal {dmg} damage and inflict Chill. Range 2–4."
 
 #: Cards/snow_boulder:Name
@@ -2331,7 +2327,7 @@ msgid "Boule de neige"
 msgstr "Snowball"
 
 #: Cards/soul_bolt:Description
-msgid "{dmg} dégâts jusqu’à 6 cases. Le blocage n’y peut rien."
+msgid "{dmg} dégâts jusqu’à 6 cases. La parade n’y peut rien."
 msgstr "Deal {dmg} damage. Range 1–6. Ignores guard."
 
 #: Cards/soul_bolt:Name
@@ -2519,8 +2515,8 @@ msgid "Fente"
 msgstr "Lunge"
 
 #: Cards/sword_lunge_a:Description
-msgid "Un pas de plus, le bras de plus.\n{dmg} dégâts à 2 ou 3 cases."
-msgstr "One more step, one more arm's length.\nDeal {dmg} damage. Range 2–3."
+msgid "Un pas de plus, et le bras bien tendu.\n{dmg} dégâts à 2 ou 3 cases."
+msgstr "One more step, arm fully stretched.\nDeal {dmg} damage. Range 2–3."
 
 #: Cards/sword_lunge_a:Name
 msgid "Longue fente"
@@ -2535,8 +2531,8 @@ msgid "Fente basse"
 msgstr "Low Lunge"
 
 #: Cards/sword_parry:Description
-msgid "Absorbe {block} dégâts jusqu'à ton prochain tour. Couvre une fuite."
-msgstr "Gain {block} guard until your next turn. Good for covering a retreat."
+msgid "Absorbe {block} dégâts jusqu'à ton prochain tour. Utile aussi pour fuir."
+msgstr "Gain {block} guard until your next turn. Also handy when fleeing."
 
 #: Cards/sword_parry:Name
 msgid "Parade"
@@ -2667,8 +2663,8 @@ msgid "Jet de venin"
 msgstr "Venom Spray"
 
 #: Cards/venom_spit:Description
-msgid "Crache un jet acide à 1 à 3 cases : {dmg} dégât et impose le statut Venin."
-msgstr "Spits a jet of acid: deal {dmg} damage and inflict Venom. Range 1–3."
+msgid "Crache un jet de venin jusqu’à 3 cases : {dmg} dégât et impose le statut Venin."
+msgstr "Spits a jet of venom: deal {dmg} damage and inflict Venom. Range 1–3."
 
 #: Cards/venom_spit:Name
 msgid "Crachat venimeux"
@@ -2679,8 +2675,8 @@ msgid "Crochets de la tisseuse"
 msgstr "Weaver's Fangs"
 
 #: Cards/weaver_net:Description
-msgid "Deux fils collants dans la main, jusqu’à 4 cases. Tend des toiles au sol, autour."
-msgstr "Add two sticky threads to the target's hand. Range 1–4. Spreads webs on the ground around the target."
+msgid "Impose deux fois le statut Toile, jusqu’à 4 cases. Tend des toiles au sol, autour."
+msgstr "Inflict Web twice. Range 1–4. Spreads webs on the ground around the target."
 
 #: Cards/weaver_net:Name
 msgid "Grand filet"
@@ -2899,8 +2895,8 @@ msgid "COUP PRÉPARÉ RATÉ"
 msgstr "PREPARED STRIKE MISSED"
 
 #: CombatController
-msgid "Case de fuite : depuis ici, tu peux tenter de fuir."
-msgstr "Escape tile: from here, you can try to flee."
+msgid "Bord doré : c'est par ici qu'on fuit."
+msgstr "Golden edge: this is the way out."
 
 #: CombatController
 msgid "Choisis ta case de départ."
@@ -3551,8 +3547,8 @@ msgid "PV  {0} / {1}"
 msgstr "HP  {0} / {1}"
 
 #: CombatHud
-msgid "Possible depuis une case de sortie (bord clair). Coûte le tour ; échoue si tu es touché."
-msgstr "Possible from an exit tile (bright edge). Costs the turn; fails if you are hit."
+msgid "Court au bord doré et finit ton tour. Tu t'échappes au suivant, si aucun coup ne te touche."
+msgstr "Run for the golden edge and end your turn. You escape on the next one, if nothing hits you."
 
 #: CombatHud
 msgid "STICK DROIT"
@@ -3739,8 +3735,8 @@ msgid "Frénésie"
 msgstr "Frenzy"
 
 #: Combos/magic_backfire:Description
-msgid "Boule de feu puis Coup de bâton : l'embout encore brûlant frappe."
-msgstr "Fireball, then Staff Strike: the tip lands while it's still red-hot."
+msgid "Boule de feu puis Coup de bâton : le bout du bâton est encore brûlant. Se débloque au niveau 2 de la Boule de feu."
+msgstr "Fireball, then Staff Strike: the tip of the staff is still red-hot. Unlocks at Fireball level 2."
 
 #: Combos/magic_backfire:Name
 msgid "Retour de flamme"
@@ -3955,20 +3951,20 @@ msgid "MAÎTRE DU MÉTIER"
 msgstr "MASTER OF THE TRADE"
 
 #: CraftPanel
-msgid "Les grosses bêtes se débitent sur place. La guilde garde un cinquième ; au niveau 3, tu commences à t'en passer."
-msgstr "Big beasts are butchered on the spot. The guild keeps a fifth; at level 3, you start doing without it."
+msgid "Les grosses bêtes se débitent sur place, les énormes à la guilde. Elle garde un cinquième ; au niveau 3, tu commences à te passer d'elle."
+msgstr "Big beasts are butchered on the spot, huge ones at the guild. It keeps a fifth; at level 3, you start doing without it."
 
 #: CraftPanel
-msgid "Cueille même ce que tu ne connais pas : c'est ainsi qu'on apprend. Niveau 2 : curcuma, géranium, combava. Niveau 3 : faham."
-msgstr "Pick even what you don't recognise: that's how you learn. Level 2: turmeric, geranium, combava. Level 3: faham."
+msgid "Niveau 2 : curcuma, géranium, combava. Niveau 3 : faham. Niveau 4 : vanille. Niveau 5 : letchis."
+msgstr "Level 2: turmeric, geranium, combava. Level 3: faham. Level 4: vanilla. Level 5: lychees."
 
 #: CraftPanel
-msgid "Le bois mort, au pied des arbres. Au niveau 3 : le cœur de tamarin, pour les arcs et les cannes à pêche."
-msgstr "Deadwood, at the foot of trees. At level 3: tamarind heartwood, for bows and fishing rods."
+msgid "Le bois mort, au pied des arbres. Niveau 3 : cœur de tamarin, pour les arcs et les cannes à pêche. Niveau 5 : vieux tamarins."
+msgstr "Deadwood, at the foot of trees. Level 3: tamarind heartwood, for bows and fishing rods. Level 5: old tamarinds."
 
 #: CraftPanel
-msgid "Les filons, contre les rochers et les collines. Au niveau 3 : la pierre de lune."
-msgstr "Ore veins, against rocks and hills. At level 3: moonstone."
+msgid "Les filons, contre les rochers et les collines. Niveau 3 : pierre de lune. Niveau 4 : éclats de mana. Niveau 5 : filons profonds."
+msgstr "Ore veins, against rocks and hills. Level 3: moonstone. Level 4: mana shards. Level 5: deep veins."
 
 #: CraftPanel
 msgid "Prêt à fabriquer  ·  +{0} XP de métier{1}"
@@ -4039,8 +4035,8 @@ msgid "Amis d'essai"
 msgstr "Test friends"
 
 #: DemoSocialService
-msgid "Le Val aux Brumes"
-msgstr "The Vale of Mists"
+msgid "Le Val aux Merles"
+msgstr "The Vale of Blackbirds"
 
 #: DemoSocialService
 msgid "Ysoline aux Mille Lanternes"
@@ -4303,8 +4299,8 @@ msgid "fouiller le campement abandonné"
 msgstr "search the abandoned camp"
 
 #: Encounters/cold_camp:Reply
-msgid "Tu poses le sel sur le mot. À côté, une vieille pièce : « pour qui aura attendu avec toi »."
-msgstr "You set the salt on the note. Beside it, an old coin: “for whoever waited with you”."
+msgid "Tu poses le sel sur le mot. Dessous, une vieille pièce, et une autre ligne : « Merci d’avoir attendu. »"
+msgstr "You set the salt on the note. Beneath it, an old coin, and another line: “Thank you for waiting.”"
 
 #: Encounters/cold_camp:Reply
 msgid "Tu t’assieds du côté du bol vide. L’autre place reste libre. On est bien, ici."
@@ -4315,8 +4311,8 @@ msgid "Un peu de tissu, propre, bien plié. Quelqu’un avait prévu de rester. 
 msgstr "A bit of cloth, clean, neatly folded. Someone had planned to stay. You leave the bowl alone."
 
 #: Encounters/cold_camp:Text
-msgid "Une tente, deux bols. L’un est vide, l’autre encore plein.\nUn mot : « Parti chercher du sel. Ne mange pas sans moi. »"
-msgstr "A tent, two bowls. One is empty, the other still full.\nA note: “Gone to find salt. Don't eat without me.”"
+msgid "Une tente, deux bols. L’un est vide, l’autre encore plein.\nUn mot sous une pierre : « Parti chercher du sel. Ne mange pas sans moi. »"
+msgstr "A tent, two bowls. One is empty, the other still full.\nA note under a stone: “Gone to find salt. Don't eat without me.”"
 
 #: Encounters/cold_camp:Title
 msgid "Un campement vide"
@@ -4499,8 +4495,8 @@ msgid "ILS NE VEULENT PAS DE TOI"
 msgstr "THEY DON'T WANT YOU"
 
 #: FightSigns
-msgid "TU ES TROP ÉPUISÉ"
-msgstr "YOU ARE TOO EXHAUSTED"
+msgid "TROP DE FATIGUE"
+msgstr "TOO MUCH FATIGUE"
 
 #: FightSigns
 msgid "{0} : REJOINDRE  ·  {1} s"
@@ -4535,8 +4531,8 @@ msgid "Prends un contrat au tableau de la guilde, puis rends-le au comptoir"
 msgstr "Take a contract from the guild's quest board, then hand it in at the counter"
 
 #: FirstDays/3_quest:Speech
-msgid "Un premier contrat, rendu et lisible. Quand il y a mieux à faire que cogner, c’est écrit en haut de l’écran. Voici une avance. Et choisissez ce que vous voulez devenir (touche {skills})."
-msgstr "A first contract, returned and legible. When there's something better to do than hit things, it says so at the top of the screen. Here's an advance. And choose what you want to become ({skills} key)."
+msgid "Un premier contrat, rendu et lisible. En combat, regardez en haut de l’écran : il y a parfois mieux à faire que cogner. Voici une avance. Et choisissez ce que vous voulez devenir (touche {skills})."
+msgstr "A first contract, returned and legible. In a fight, look at the top of the screen: sometimes there's something better to do than hit things. Here's an advance. And choose what you want to become ({skills} key)."
 
 #: FirstDays/4_skill:Errand
 msgid "Va le dire à ta mère, à la maison"
@@ -4551,8 +4547,8 @@ msgid "Fais-le savoir à Marthe, à l'auberge"
 msgstr "Let Marthe know, at the inn"
 
 #: FirstDays/5_craft:Speech
-msgid "C’est toi qui as fait ça ? … Je n’ai pas dit que c’était bon, j’ai dit que je finissais. Au feu de camp, regarde tes cartes : celles que tu uses le plus finissent par évoluer."
-msgstr "You made this? … I didn't say it was good, I said I was finishing it. At the campfire, look at your cards: the ones you use most end up evolving."
+msgid "C’est toi qui as fait ça ? … Je n’ai pas dit que c’était bon, j’ai dit que je finissais. Au feu de camp, repense à tes coups : ceux que tu répètes le plus finissent par évoluer."
+msgstr "You made this? … I didn't say it was good, I said I was finishing it. At the campfire, think back over your moves: the ones you repeat most end up evolving."
 
 #: FirstDays/6_evolve:Errand
 msgid "Va montrer ton nouveau geste à Hilda"
@@ -4770,8 +4766,8 @@ msgid "SE PRÉSENTER"
 msgstr "INTRODUCE YOURSELF"
 
 #: GroupRequestsMenu
-msgid "Ta carte dit : {0}. Les groupes prennent ceux qui tendent vers ce qu'ils cherchent. Les annonces changent chaque matin."
-msgstr "Your card says: {0}. Groups take those who lean towards what they are looking for. The postings change every morning."
+msgid "Ta carte dit : {0}. Un groupe te prend si ta façon de te battre est celle qu'il cherche. Les annonces changent chaque matin."
+msgstr "Your card says: {0}. A group takes you if your way of fighting is the one it's looking for. The postings change every morning."
 
 #: GroupRequestsMenu
 msgid "Ton groupe t'attend."
@@ -4802,8 +4798,8 @@ msgid "Un peu de tout, beaucoup de rien : aucun groupe ne sait où te placer. Jo
 msgstr "A bit of everything, a lot of nothing: no group knows where to put you. Play the same kind of cards more often."
 
 #: GuildCardMenu
-msgid "« Jouez vos cartes, je regarde. » — Elwen"
-msgstr "“Play your cards, I'm watching.” — Elwen"
+msgid "« Battez-vous à votre façon, je regarde. » — Elwen"
+msgstr "“Fight your own way, I'm watching.” — Elwen"
 
 #: GuildCardMenu
 msgid "Épreuve du rang {0} ouverte : au comptoir"
@@ -4814,8 +4810,8 @@ msgid "CLIC"
 msgstr "CLICK"
 
 #: HandsStage
-msgid "{0} : FRAPPER   ·   {1} : PASSER"
-msgstr "{0}: STRIKE   ·   {1}: SKIP"
+msgid "{0} : FRAPPER LÀ OÙ ÇA BRILLE   ·   {1} : PASSER"
+msgstr "{0}: STRIKE WHERE IT SHINES   ·   {1}: SKIP"
 
 #: HandsStage
 msgid "{0} : PASSER"
@@ -5270,7 +5266,7 @@ msgid "BOUCHER"
 msgstr "BUTCHER"
 
 #: ItemSlot
-msgid "BOUCLE OREILLE"
+msgid "BOUCLE D'OREILLE"
 msgstr "EARRING"
 
 #: ItemSlot
@@ -5486,8 +5482,8 @@ msgid "Broigne de fer"
 msgstr "Iron Brigandine"
 
 #: Items/bear_claw:Description
-msgid "Longue comme une main, froide comme la brume."
-msgstr "As long as a hand, as cold as the mist."
+msgid "Longue comme une main, froide comme la glace."
+msgstr "As long as a hand, as cold as ice."
 
 #: Items/bear_claw:Name
 msgid "Griffe d'ours"
@@ -5666,8 +5662,8 @@ msgid "Cœur de tamarin"
 msgstr "Tamarind Heartwood"
 
 #: Items/hearty_stew:Description
-msgid "Un vrai repas chaud. Rend 15 d’endurance."
-msgstr "A proper hot meal. Restores 15 stamina."
+msgid "Un vrai repas chaud. Rend 15 d’endurance et 5 PV."
+msgstr "A proper hot meal. Restores 15 stamina and 5 HP."
 
 #: Items/hearty_stew:Name
 msgid "Ragoût revigorant"
@@ -5794,8 +5790,8 @@ msgid "Trousse d'entretien"
 msgstr "Repair Kit"
 
 #: Items/messenger_boots:Description
-msgid "Il avait trois jours d’avance sur tout le monde. On n’a jamais su sur quoi."
-msgstr "He was three days ahead of everyone. Nobody ever found out at what."
+msgid "Il avait toujours trois jours d’avance. On n’a jamais su sur quoi."
+msgstr "He was always three days early. Nobody ever found out for what."
 
 #: Items/messenger_boots:Name
 msgid "Bottes du messager"
@@ -5822,8 +5818,8 @@ msgid "Un bois de cristal, froid et léger. Les marchands se l'arrachent."
 msgstr "A crystal antler, cold and light. Merchants fight over them."
 
 #: Items/mist_antler:Name
-msgid "Bois de brume"
-msgstr "Mistwood"
+msgid "Bois de cristal"
+msgstr "Crystal Antler"
 
 #: Items/mist_flower:Description
 msgid "Une orchidée blanche, accrochée aux vieux arbres. Séchée, elle sent l’amande et le foin coupé."
@@ -6022,8 +6018,8 @@ msgid "Gelée de slime"
 msgstr "Slime Jelly"
 
 #: Items/small_blade:Description
-msgid "Une épée parfaite, à la taille d’une main d’enfant. Elle ne coupe pas : elle pourrait."
-msgstr "A perfect sword, made for a child's hand. It doesn't cut. It could."
+msgid "Une épée parfaite, à la taille d’une main d’enfant. Elle n’a encore jamais rien coupé."
+msgstr "A perfect sword, made for a child's hand. It has never cut a thing."
 
 #: Items/small_blade:Name
 msgid "La lame réussie"
@@ -6062,8 +6058,8 @@ msgid "Bijoux volés"
 msgstr "Stolen Jewels"
 
 #: Items/strong_potion:Description
-msgid "Le goût est pire, l’effet aussi : 30 PV rendus."
-msgstr "The taste is stronger, and so is the effect: restores 30 HP."
+msgid "Le goût est pire, mais l’effet est meilleur. Rend 30 PV."
+msgstr "The taste is worse, but the effect is better. Restores 30 HP."
 
 #: Items/thorn_gloves:Description
 msgid "Serrer la main de quelqu’un devient une déclaration."
@@ -6310,8 +6306,8 @@ msgid "{0} sont partis chez les {1}. Il y en a un, là-bas, qui se promène avec
 msgstr "{0} set off after the {1}. One of those is now strolling about with one of their weapons."
 
 #: LivingWorld
-msgid "{0} sont remontés de {1}. Ils ont fait de la place. Au fond, il y a une porte qu'ils n'ont pas ouverte. Ils ont préféré."
-msgstr "{0} came back up from {1}. They made some room. At the far end there's a door they didn't open. They thought it best."
+msgid "{0} sont remontés de {1}. Ils ont fait de la place. Au fond, il y a une porte. Ils n'ont pas osé l'ouvrir."
+msgstr "{0} came back up from {1}. They made some room. At the far end there's a door. They didn't dare open it."
 
 #: LivingWorld
 msgid "{0} sont revenus. On les croyait partis."
@@ -6786,8 +6782,8 @@ msgid "Scolopendres des dunes"
 msgstr "Dune Centipedes"
 
 #: Monsters/elder_dragon:Lore
-msgid "Il était là avant les cartes, et il a laissé faire les cartes. On ne le chasse pas. On lui demande audience, l’épée au clair."
-msgstr "It was there before the maps, and it let the maps happen. You don't hunt it. You request an audience, sword drawn."
+msgid "Il était là avant les royaumes, et il les a laissés faire. On ne le chasse pas. On lui demande audience, l’épée au clair."
+msgstr "It was there before the kingdoms, and it let them get on with it. You don't hunt it. You request an audience, sword drawn."
 
 #: Monsters/elder_dragon:Name
 msgid "Dragon ancien"
@@ -6842,16 +6838,16 @@ msgid "Elfes des glaces"
 msgstr "Ice Elves"
 
 #: Monsters/giant_weaver:Lore
-msgid "Elle tisse entre deux arbres, puis entre deux passages. Sa toile est très belle. C’est à cela qu’on la reconnaît trop tard."
-msgstr "She weaves between two trees, then between two passers-by. Her web is very beautiful. That's how you recognise it, too late."
+msgid "Elle tisse entre deux arbres, toujours en travers du chemin. Sa toile est très belle. On la remarque trop tard."
+msgstr "She weaves between two trees, always across the path. Her web is very beautiful. You notice it too late."
 
 #: Monsters/giant_weaver:PluralName
 msgid "Tisseuses géantes"
 msgstr "Giant Weavers"
 
 #: Monsters/goblin_archer:Lore
-msgid "Il ferme un œil pour viser. Pas toujours le bon. Ses flèches portent loin, surtout celles qu’il ne visait pas."
-msgstr "He closes one eye to aim. Not always the right one. His arrows carry far, especially the ones he wasn't aiming."
+msgid "Il ferme un œil pour viser. Pas toujours le bon. Ses flèches vont loin, surtout quand il ne le fait pas exprès."
+msgstr "He closes one eye to aim. Not always the right one. His arrows go far, especially when he doesn't mean them to."
 
 #: Monsters/goblin_archer:Name
 msgid "Gobelin archer"
@@ -6914,8 +6910,8 @@ msgid "Ours de glace"
 msgstr "Ice Bear"
 
 #: Monsters/iron_fang_wolf:Lore
-msgid "Ses crocs sont en métal, un vrai, qui rouille s’il ne mord pas. Alors il mord. Un feu le tient à distance ; une meute, non."
-msgstr "Its fangs are real metal, the kind that rusts if it doesn't bite. So it bites. A fire keeps one at bay; a pack, no."
+msgid "Ses crocs sont en vrai métal, et ils rouillent s’il ne mord pas. Alors il mord. Un feu tient un loup à distance. Pas une meute."
+msgstr "Its fangs are real metal, and they rust if it doesn't bite. So it bites. A fire keeps one wolf at bay. Not a pack."
 
 #: Monsters/iron_fang_wolf:Name
 msgid "Loup croc-de-fer"
@@ -7098,8 +7094,8 @@ msgid "Niveau {0}, à peu près : celui qui a mesuré n'est pas resté longtemps
 msgstr "Level {0}, more or less: whoever took the measure didn't stay long. Last known victim: {1}.{2}"
 
 #: Notices
-msgid "On en compte {0} là où il en vivait {1}. Ils n'ont plus de quoi manger chez eux, alors ils sortent. Fais de la place, avant qu'ils ne la prennent."
-msgstr "{0} have been counted where {1} used to live. They no longer have enough to eat at home, so they come out. Make some room, before they take it."
+msgid "On en compte {0} là où il en vivait {1}. Ils n'ont plus de quoi manger chez eux, alors ils sortent. Faites de la place, avant qu'ils ne prennent la vôtre."
+msgstr "{0} have been counted where {1} used to live. They no longer have enough to eat at home, so they come out. Make some room, before they take yours."
 
 #: Notices
 msgid "On entend du bruit sous la terre, et de plus en plus. S'ils continuent à arriver, ils finiront par sortir. Deux salles vidées suffiraient à calmer tout le monde."
@@ -7922,8 +7918,8 @@ msgid "Glace à la carte"
 msgstr "Ice à la carte"
 
 #: Quests/city_blue:Advice
-msgid "Elles poussent où personne ne marche. C’est aussi pour cela que personne n’y marche. Restez sur vos gardes."
-msgstr "They grow where nobody walks. They're also why nobody walks there. Stay on your guard."
+msgid "Le faham pousse là où personne ne marche. Il y a sûrement une raison. Restez sur vos gardes."
+msgstr "Faham grows where nobody walks. There's bound to be a reason. Stay on your guard."
 
 #: Quests/city_blue:Author
 msgid "Odile, tisserande"
@@ -8110,8 +8106,8 @@ msgid "Pour les genoux de ma mère"
 msgstr "For my mother's knees"
 
 #: Quests/gather_iron:Advice
-msgid "Les veines courent dans les collines. Pas la nuit : le bruit porte, et pas seulement jusqu’à moi."
-msgstr "The veins run through the hills. Not at night: the noise carries, and not only to me."
+msgid "Les veines courent dans les collines. N’y allez pas la nuit : le bruit porte, et pas seulement jusqu’à moi."
+msgstr "The veins run through the hills. Don't go at night: the noise carries, and not only to me."
 
 #: Quests/gather_iron:Author
 msgid "Le forgeron"
@@ -8186,8 +8182,8 @@ msgid "Une pierre qui parle bas"
 msgstr "A stone that speaks softly"
 
 #: Quests/gather_stones:Advice
-msgid "Oh, celle-là… Il l’a épinglée debout sur une chaise. Dans les collines, bien plates. Et acceptez la dent."
-msgstr "Oh, that one… He pinned it up standing on a chair. In the hills, nice and flat. And do accept the tooth."
+msgid "Oh, celle-là… Il l’a épinglée debout sur une chaise. Cherchez dans les collines, des pierres bien plates. Et acceptez la dent."
+msgstr "Oh, that one… He stood on a chair to pin it up. Look in the hills, for nice flat stones. And do accept the tooth."
 
 #: Quests/gather_stones:Author
 msgid "Timéo, sept ans et demi"
@@ -8210,8 +8206,8 @@ msgid "Le bois mort casse net, le vert plie. Et pliez les genoux : je vois trop 
 msgstr "Dead wood snaps, green wood bends. And bend your knees: I see too many broken backs at this counter."
 
 #: Quests/gather_wood:Description
-msgid "Quatre buches. Du bois MORT. Le dernier m’a apporté du bois vert et la taverne a fumé trois jours. TROIS."
-msgstr "Four loggs. DEAD wood. The last one brought me green wood and the tavern smoked for three days. THREE."
+msgid "Quatre bûches. Du bois MORT. Le dernier m’a apporté du bois vert et la taverne a fumé trois jours. TROIS."
+msgstr "Four logs. DEAD wood. The last one brought me green wood and the tavern smoked for three days. THREE."
 
 #: Quests/gather_wood:Thanks
 msgid "Du bois mort ! Enfin quelqu’un qui sait lire. La soupe est pour moi."
@@ -8346,16 +8342,16 @@ msgid "Il refuse de rester couché"
 msgstr "He won't stay down"
 
 #: Quests/hunt_dragon:Advice
-msgid "Je n’ai pas de conseil. Je n’en ai jamais eu pour celle-là. Revenez. Je laisserai la lampe allumée."
-msgstr "I have no advice. I've never had any for this one. Come back. I'll leave the lamp lit."
+msgid "Je n’ai pas de conseil. Pour cette quête, je n’en ai jamais eu. Revenez. Je laisserai la lampe allumée."
+msgstr "I have no advice. For this quest, I never have. Come back. I'll leave the lamp lit."
 
 #: Quests/hunt_dragon:Description
 msgid "Il est réveillé. Nous demandons que quelqu’un aille le voir. Et revienne. Surtout, que quelqu’un revienne."
 msgstr "He's awake. We ask that someone go and see him. And come back. Above all, that someone come back."
 
 #: Quests/hunt_dragon:Thanks
-msgid "Vous êtes revenu. … Asseyez-vous. Non, ne racontez rien. Asseyez-vous, c’est tout."
-msgstr "You came back. … Sit down. No, don't tell me anything. Just sit down."
+msgid "Vous voilà. … Asseyez-vous. Non, ne racontez rien. Asseyez-vous, c’est tout."
+msgstr "There you are. … Sit down. No, don't tell me anything. Just sit down."
 
 #: Quests/hunt_elves:Advice
 msgid "Ne mangez rien là-bas, ne promettez rien, et couvrez-vous. Quand ils sont polis, c’est qu’ils ont déjà choisi."
@@ -8458,8 +8454,8 @@ msgid "J’ai perdu deux chiens et un doigt. On voit ses yeux, et après c’est
 msgstr "I've lost two dogs and a finger. You see its eyes, and then it's too late. Light a torch."
 
 #: Quests/hunt_hound:Thanks
-msgid "Il est sur ma porte. Le facteur ne vient plus. Je n’en demandais pas tant."
-msgstr "It's on my door. The postman's stopped coming. That's more than I hoped for."
+msgid "J’ai cloué sa peau sur ma porte. Plus personne ne vient me déranger. Je n’en demandais pas tant."
+msgstr "I nailed its hide to my door. Nobody comes to bother me any more. That's more than I hoped for."
 
 #: Quests/hunt_hound:Title
 msgid "Celui qui est noir"
@@ -8514,8 +8510,8 @@ msgid "Perrin, maraîcher"
 msgstr "Perrin, market gardener"
 
 #: Quests/hunt_laundry:Description
-msgid "Il atend qu’on pose le linge, et il fonce. Je vous jure qu’il porte MA chemise."
-msgstr "He wates till the washing is out, then he charjes. I swear he is waring MY shirt."
+msgid "Il attend qu’on pose le linge, et il fonce. Je vous jure qu’il porte MA chemise."
+msgstr "He waits till the washing is out, then he charges. I swear he is wearing MY shirt."
 
 #: Quests/hunt_laundry:Reveal
 msgid "Un gobelin portait la chemise. Le deuxième attendait le pantalon."
@@ -8602,8 +8598,8 @@ msgid "Ils respecteront les règles du duel, respectez-les aussi. J’ai glissé
 msgstr "They'll respect the rules of the duel, so do the same. I slipped a bandage into your pocket. Not a word."
 
 #: Quests/hunt_orcs:Description
-msgid "Trois grands orcs demandent un duel. L’orthographe est meilleure que la nôtre. Répondez-leur."
-msgstr "Three great orcs request a duel. Their spelling is better than ours. Please reply."
+msgid "Trois grands orcs ont cloué une lettre à notre porte : ils veulent un duel. Ils écrivent mieux que nous. Allez leur répondre."
+msgstr "Three great orcs nailed a letter to our door: they want a duel. They write better than we do. Go and give them our answer."
 
 #: Quests/hunt_orcs:Thanks
 msgid "Le dernier a remercié, paraît-il. On a encadré la lettre."
@@ -8646,8 +8642,8 @@ msgid "Quelqu’un leur apprend"
 msgstr "Someone is teaching them"
 
 #: Quests/hunt_stalkers:Advice
-msgid "Il n’attaque pas ceux qui le regardent. Pensez à cligner des yeux chacun son tour."
-msgstr "It doesn't attack people who are looking at it. Remember to take turns blinking."
+msgid "Ils n’attaquent pas ceux qui les regardent. À plusieurs, clignez des yeux chacun votre tour."
+msgstr "They don't attack people who are looking at them. If there are several of you, take turns blinking."
 
 #: Quests/hunt_stalkers:Description
 msgid "Deux bêtes avec des lames aux bras. Ne leur tournez pas le dos. Ni le côté."
@@ -8666,16 +8662,16 @@ msgid "Un antidote. Deux, si votre bourse le permet. Il y en a peut-être un de 
 msgstr "One antidote. Two, if your purse allows. There may be one more of them than expected."
 
 #: Quests/hunt_venom:Author
-msgid "Anselme, guérisseuse"
-msgstr "Anselme, healer"
+msgid "Une guérisseuse"
+msgstr "A healer"
 
 #: Quests/hunt_venom:Description
 msgid "Deux serpents bleus dans la source de l’est, longs comme la rue. N’y buvez pas, même si vous avez très soif."
 msgstr "Two blue serpents in the eastern spring, as long as the street. Don't drink there, however thirsty you are."
 
 #: Quests/hunt_venom:Reveal
-msgid "Ce que la guérisseuse a pris pour l’ombre du deuxième en était un autre."
-msgstr "What the healer took for the second one's shadow was a third."
+msgid "La guérisseuse avait cru voir l’ombre du deuxième. C’était un troisième."
+msgstr "The healer thought she saw the second one's shadow. It was a third."
 
 #: Quests/hunt_venom:Thanks
 msgid "L’eau redevient claire. J’en ai bu devant tout le monde, et je suis encore là. C’était surtout ça, le plan."
@@ -8746,8 +8742,8 @@ msgid "Ils sont quatre. Moi je suis seule, avec un bâton et un chien qui dort. 
 msgstr "There are four of them. I'm alone, with a stick and a sleeping dog. Please."
 
 #: Quests/hunt_wolves:Thanks
-msgid "Le chien s’est réveillé quand vous êtes parti. Il a l’air très fier de lui."
-msgstr "The dog woke up after you left. He looks very proud of himself."
+msgid "Le chien s’est réveillé juste après votre départ. Il a l’air très fier de lui."
+msgstr "The dog woke up just after you left. He looks very proud of himself."
 
 #: Quests/hunt_wolves:Title
 msgid "Quatre loups, une bergère"
@@ -8794,8 +8790,8 @@ msgid "Quatre bandages propres. La mine ne tue pas souvent. Elle griffe."
 msgstr "Four clean bandages. The mine doesn't often kill. It scratches."
 
 #: Quests/mine_bandages:Thanks
-msgid "La trousse est pleine. Personne n’a rien eu cette semaine. Ça l’énerve presque."
-msgstr "The kit is full. Nobody's been hurt all week. She's almost annoyed about it."
+msgid "La trousse est pleine. Personne ne s’est blessé cette semaine. Ysolde en est presque vexée."
+msgstr "The kit is full. Nobody got hurt this week. Ysolde is almost offended."
 
 #: Quests/mine_bandages:Title
 msgid "La trousse est vide"
@@ -8854,8 +8850,8 @@ msgid "Compléter le wagonnet"
 msgstr "Fill up the mine cart"
 
 #: Quests/mine_props:Advice
-msgid "Du bois droit. Un étai tordu, c’est une promesse tordue. Et comptez vos rondins : lui, il les comptera."
-msgstr "Straight wood. A crooked prop is a crooked promise. And count your logs: he will."
+msgid "Du bois droit. Un étai tordu, c’est une promesse tordue. Et comptez vos rondins : Dorn les comptera aussi."
+msgstr "Straight wood. A crooked prop is a crooked promise. And count your logs: Dorn will count them too."
 
 #: Quests/mine_props:Description
 msgid "Dix rondins. La montagne pousse. Nous, on pousse dans l’autre sens."
@@ -8954,8 +8950,8 @@ msgid "À la bonne taille"
 msgstr "The right size"
 
 #: Quests/story_garrison:Advice
-msgid "Il ne vous croira pas. À sa place, moi non plus. Il faudra sans doute le relever de force. Soyez polis, après."
-msgstr "He won't believe you. In his place, neither would I. You'll probably have to relieve him by force. Be polite, afterwards."
+msgid "Il ne vous croira pas. À sa place, moi non plus. Il faudra sans doute le relever de force. Avec politesse, si possible."
+msgstr "He won't believe you. In his place, neither would I. You'll probably have to relieve him by force. Politely, if possible."
 
 #: Quests/story_garrison:Author
 msgid "La guilde, qui n’est pas fière"
@@ -9026,8 +9022,8 @@ msgid "ton expérience"
 msgstr "your experience"
 
 #: RuinVisit
-msgid "tu n'es pas seul"
-msgstr "you are not alone"
+msgid "tu as de la compagnie"
+msgstr "you have company"
 
 #: RuinVisit
 msgid "tu tombes de fatigue"
@@ -9326,8 +9322,8 @@ msgid "Un mot d’Aubin, sous une pierre : il partait chercher de l’eau. J’a
 msgstr "A note from Aubin, under a stone: he was going for water. I left the cash box. It wasn't what was missing."
 
 #: Story/five_cups:Note
-msgid "La caisse n’a jamais quitté le camp. Aubin non plus n’a rien volé. J’ai tout pris avec moi, pour le lui rendre."
-msgstr "The cash box never left the camp. And Aubin never stole a thing. I took it all with me, to give it back to him."
+msgid "La caisse n’a jamais quitté le camp. Aubin n’a rien volé. J’ai tout pris avec moi, pour le lui rendre."
+msgstr "The chest never left the camp. Aubin stole nothing. I took everything with me, to give it back to him."
 
 #: Story/five_cups:Note
 msgid "Ma mère garde la tasse d’Aubin. Ébréchée. Elle la lave quand même."
@@ -9622,8 +9618,8 @@ msgid "Il pâlit. « Trois, un : la soupe est prête. Deux, deux : le service es
 msgstr "He turns pale. “Three, one: soup’s ready. Two, two: end of shift. That’s our signal. But everyone came back up. I counted twice.”"
 
 #: Story/knocking:Reply
-msgid "Toc, toc. Toc, toc. La fin du service. Tu l’entends s’asseoir, avec un bruit de colline. Il attendait qu’on le lui dise."
-msgstr "Knock, knock. Knock, knock. End of shift. You hear him sit down, with a sound like a hill. He was waiting for someone to tell him."
+msgid "Toc, toc. Toc, toc. La fin du service. Tu l’entends s’asseoir, avec un bruit d’éboulis. Il attendait qu’on le lui dise."
+msgstr "Knock, knock. Knock, knock. End of shift. You hear him sit down, with a sound like a rockslide. He was waiting for someone to tell him."
 
 #: Story/knocking:Reply
 msgid "L’oreille contre la roche. Toc, toc, toc. Une pause. Toc. « Quarante nuits. Personne d’autre n’entend. Enfin : personne ne le dit. »"
@@ -9826,8 +9822,8 @@ msgid "J’ai aidé à relever la digue. Mes bras s’en souviennent."
 msgstr "I helped rebuild the dyke. My arms remember it."
 
 #: Story/rain_tax:Note
-msgid "J’ai dit la vérité au maire. Berthe a maintenant un titre. Elle l’a mis sur la porte des poules."
-msgstr "I told the mayor the truth. Berthe now has a title. She’s put it on the henhouse door."
+msgid "J’ai dit la vérité au maire. Berthe a maintenant un titre officiel. Elle l’a accroché au poulailler."
+msgstr "I told the mayor the truth. Berthe now has an official title. She hung it on the henhouse."
 
 #: Story/rain_tax:Note
 msgid "J’ai payé, puis je l’ai suivi. Une naga qui évite les flaques, ça se remarque."
@@ -9898,8 +9894,8 @@ msgid "Lubin te la donne sans discuter. Berthe regarde le trou dans la digue. «
 msgstr "Lubin hands it over without arguing. Berthe looks at the hole in the dyke. “It’ll rain soon enough.”"
 
 #: Story/rain_tax:Reply
-msgid "« Ah ! Bien. Bien, bien. » Il se redresse de deux tuiles. « On a beau dire, la diplomatie, ça s’apprend. »"
-msgstr "“Ah! Good. Good, good.” He grows by about two roof tiles. “Say what you like, diplomacy is a skill.”"
+msgid "« Ah ! Bien. Bien, bien. » Il se redresse, tout fier. « On a beau dire, la diplomatie, ça s’apprend. »"
+msgstr "“Ah! Good. Good, good.” He stands up straighter, very proud. “Say what you like, diplomacy is a skill.”"
 
 #: Story/rain_tax:Reply
 msgid "« Au nom des Eaux, reçu. » Il compte deux fois, et part vers les champs. Pas vers la rivière. Tu lui laisses cent pas d’avance."
@@ -9922,8 +9918,8 @@ msgid "Quelqu’un a planté un piquet avec ton nom, mal écrit.\n« Elle tient,
 msgstr "Someone has put up a stake with your name on it, misspelt.\n“It’s holding,” says Berthe. “Sit on it. You’ve paid for your seat.”"
 
 #: Story/rain_tax:Text
-msgid "Un mur de troncs, et beaucoup d’eau derrière. « Quand j’ai demandé de quoi réparer, le conseil a voté une étude. Quand une naga a demandé, on a payé dans l’heure. »"
-msgstr "A wall of logs, and a lot of water behind it. “When I asked for money to fix it, the council voted for a study. When a naga asked, they paid within the hour.”"
+msgid "Un mur de troncs, beaucoup d’eau derrière, et Berthe, un maillet à la main. « Quand j’ai demandé de quoi réparer, le conseil a voté une étude. Quand une naga a demandé, on a payé dans l’heure. »"
+msgstr "A wall of logs, a lot of water behind it, and Berthe, mallet in hand. “When I asked for repair money, the council voted for a study. When a naga asked, they paid within the hour.”"
 
 #: Story/rain_tax:Text
 msgid "Une cape, des écailles vertes, une voix qui se force à siffler. « Sss. Le tribut des Eaux. En pièces, s’il te plaît. »"
@@ -10282,12 +10278,12 @@ msgid "Le marchand"
 msgstr "The merchant"
 
 #: VillageMenu
-msgid "Un entraînement suivi l'est pour toujours."
-msgstr "Once learned, training is yours for good."
+msgid "Ce que tu apprends ici est acquis pour toujours."
+msgstr "What you learn here is yours for good."
 
 #: VillageMenu
-msgid "PAS ASSEZ FATIGUÉ POUR LE FOIN"
-msgstr "NOT TIRED ENOUGH FOR THE HAY"
+msgid "PAS ASSEZ SOMMEIL POUR LE FOIN"
+msgstr "NOT SLEEPY ENOUGH FOR THE HAY"
 
 #: VillageMenu
 msgid "RANG {0} ({1})  ·  PV {2} / {3}  ·  ENDURANCE {4} / {5}  ·  {6}"
@@ -10330,8 +10326,8 @@ msgid "Ta bourse est trop légère."
 msgstr "Your purse is too light."
 
 #: VillageMenu
-msgid "Trente-sept écuelles plus tard, tu dors tout habillé. Un cheval a mangé ton oreiller."
-msgstr "Thirty-seven bowls later, you fall asleep fully dressed. A horse has eaten your pillow."
+msgid "Trente-sept écuelles plus tard, tu dors avec tes bottes. Un cheval a mangé ton oreiller."
+msgstr "Thirty-seven bowls later, you fall asleep with your boots on. A horse has eaten your pillow."
 
 #: VillageMenu
 msgid "Trop tard pour revenir là-dessus."
@@ -10342,8 +10338,8 @@ msgid "Tu dors d'une traite. PV et endurance au maximum : un nouveau jour se lè
 msgstr "You sleep straight through. HP and stamina at maximum: a new day dawns."
 
 #: VillageMenu
-msgid "Tu n'es pas assez fatigué pour dormir là-haut."
-msgstr "You're not tired enough to sleep up there."
+msgid "Tu n'as pas assez sommeil pour dormir là-haut."
+msgstr "You're not sleepy enough to sleep up there."
 
 #: VillageMenu
 msgid "Un groupe engagé t'escorte un moment et combat à tes côtés."
@@ -10582,8 +10578,8 @@ msgid "tient le grand registre"
 msgstr "keeping the great register"
 
 #: Villagers/Capital/aurore:Role
-msgid "Grande registre de la guilde"
-msgstr "Guild Grand Registrar"
+msgid "Greffière en chef de la guilde"
+msgstr "Guild Head Registrar"
 
 #: Villagers/Capital/aurore:ServiceLabel
 msgid "REGISTRE ET GROUPES"
@@ -10770,8 +10766,8 @@ msgid "Tape à côté si tu veux, mais tape. Le fer déteste qu’on réfléchis
 msgstr "Miss if you like, but hit. Iron hates it when you think."
 
 #: Villagers/Capital/ferrand:Text
-msgid "Trois foyers. Le premier n’a pas été éteint depuis mon grand-père. On ne sait plus trop comment on ferait."
-msgstr "Three hearths. The first hasn’t gone out since my grandfather’s day. We’re not quite sure how we’d do it any more."
+msgid "Trois foyers. Le premier brûle depuis mon grand-père. S’il s’éteint, plus personne ne sait comment il l’allumait."
+msgstr "Three hearths. The first has been burning since my grandfather’s day. If it goes out, nobody remembers how he lit it."
 
 #: Villagers/Capital/ferrand:TradeHint
 msgid "Les armes de la ville, et de quoi les entretenir."
@@ -11062,8 +11058,8 @@ msgid "Allumeur de lampes"
 msgstr "Lamplighter"
 
 #: Villagers/Capital/mathurin:Text
-msgid "Baisse la voix. Encore est en convalescence."
-msgstr "Keep your voice down. Once-More is convalescing."
+msgid "Baisse la voix. J’ai une lampe en convalescence."
+msgstr "Keep your voice down. I’ve got a lamp convalescing."
 
 #: Villagers/Capital/mathurin:Text
 msgid "Ici, je n’allume rien. On a le droit d’être fatigué de la lumière."
@@ -11282,8 +11278,8 @@ msgid "Anselin fait la conversation. Moi, je compte ceux qui entrent. Avec toi, 
 msgstr "Anselin makes conversation. I count who comes in. With you, that’s a hundred and twelve."
 
 #: Villagers/Capital/sibylle:Text
-msgid "Anselin ronfle le jour où je dors. Je dors le jour. Réfléchis-y, et plains-moi."
-msgstr "Anselin snores all day. I sleep all day. Think that through, and pity me."
+msgid "Anselin ronfle la nuit. Moi, je dors le jour. C’est pour ça qu’on s’entend si bien."
+msgstr "Anselin snores at night. I sleep during the day. That’s why we get along so well."
 
 #: Villagers/Capital/sibylle:Text
 msgid "J’ai vu passer un marchand avec trois roues. Il a souri. On ne sourit pas avec trois roues. J’ai fouillé."
@@ -11294,8 +11290,8 @@ msgid "Tu as frappé trois fois. Je l’ai noté."
 msgstr "You knocked three times. I made a note of it."
 
 #: Villagers/Capital/sibylle:Text
-msgid "Tu rentres par où tu es sorti, et en entier. C’est le règlement. Enfin, c’est le mien."
-msgstr "You come back in the way you went out, and in one piece. Those are the rules. Well, they’re mine."
+msgid "Tu ressors par ici, tu reviens par ici, en un seul morceau. C’est le règlement. Enfin, c’est le mien."
+msgstr "You go out this way, you come back this way, in one piece. Those are the rules. Well, they’re mine."
 
 #: Villagers/Capital/theodora:Activity
 msgid "dort, un œil sur les fioles"
@@ -11518,8 +11514,8 @@ msgid "Tu as des bras. Tu as des yeux. Garde les deux et reviens me voir."
 msgstr "You’ve got arms. You’ve got eyes. Keep both and come back and see me."
 
 #: Villagers/dorn:Text
-msgid "Tu es entré, tu ressortiras. Deux traits. J’aime les visites simples."
-msgstr "You came in, you’ll go out. Two marks. I like a simple visit."
+msgid "Un trait quand tu entres, un trait quand tu sors. J’aime les visites simples."
+msgstr "One mark when you come in, one mark when you go out. I like a simple visit."
 
 #: Villagers/elwen:Activity
 msgid "prend l'air sur la place"
@@ -11702,8 +11698,8 @@ msgid "écoute la journée des autres"
 msgstr "listening to everyone else’s day"
 
 #: Villagers/garin:MendsLine
-msgid "Donne. Je ne suis pas forgeron, mais j'ai gardé cette porte vingt ans avec la même lance. On va lui refaire un fil."
-msgstr "Hand it over. I’m no blacksmith, but I guarded that gate for twenty years with the same spear. Let’s give it back its edge."
+msgid "Donne. Je ne suis pas forgeron, mais je garde cette porte depuis seize ans avec la même lance. On va lui refaire un fil."
+msgstr "Hand it over. I’m no blacksmith, but I’ve guarded that gate for sixteen years with the same spear. Let’s give it back its edge."
 
 #: Villagers/garin:Role
 msgid "Garde du village, ton père"
@@ -11718,8 +11714,8 @@ msgid "Dehors, regarde d’abord où tu repartiras. Ensuite seulement, regarde l
 msgstr "Out there, look first at how you’ll get out. Only then look at the beast."
 
 #: Villagers/garin:Text
-msgid "Deux branches et de la fibre, et tu as un arc. Un mauvais. Le jour où ça vole, tu seras content de l'avoir."
-msgstr "Two branches and some fibre, and you’ve got a bow. A bad one. The day something flies, you’ll be glad you have it."
+msgid "Deux bûches, des feuilles de vacoa, et tu as un arc. Un mauvais. Le jour où ça vole, tu me diras merci."
+msgstr "Two logs, some vacoa leaves, and you’ve got a bow. A bad one. The day something flies, you’ll thank me."
 
 #: Villagers/garin:Text
 msgid "Essuie tes pieds. Non, ça ne vient pas de moi. Ça vient d’elle."
@@ -11946,8 +11942,8 @@ msgid "Réceptionniste de la guilde"
 msgstr "Guild Receptionist"
 
 #: Villagers/lysette:Text
-msgid "Elwen dit que je m’attache trop. Elwen garde une chaise vide à son nom dans la réserve. On ne se dispute pas longtemps."
-msgstr "Elwen says I get too attached. Elwen keeps an empty chair with her name on it in the storeroom. Our arguments are short."
+msgid "Elwen dit que je m’attache trop. Et elle garde la chaise d’un absent dans la réserve. On ne se dispute pas longtemps."
+msgstr "Elwen says I get too attached. And she keeps an absent friend’s chair in the storeroom. Our arguments are short."
 
 #: Villagers/lysette:Text
 msgid "Je connais tous les noms du registre. Surtout ceux qu’on ne prononce plus."
@@ -12034,7 +12030,7 @@ msgid "Tes parents ont un toit, je sais. Mais si tu veux dormir ici : une chambr
 msgstr "Your parents have a roof, I know. But if you want to sleep here: a room, a bowl of soup, twelve coppers. Not eleven."
 
 #: Villagers/marthe:Text
-msgid "Tu chasses la meute ? Reviens entier, j'ai horreur de nettoyer le sang sur mon plancher."
+msgid "Tu chasses la meute ? Reviens en un seul morceau, j’ai horreur de nettoyer le sang sur mon plancher."
 msgstr "Hunting the pack? Come back in one piece, I hate scrubbing blood off my floor."
 
 #: Villagers/marthe:TradeHint
@@ -12126,8 +12122,8 @@ msgid "Pas de commerce à table. Reviens quand j'aurai fini ma chope."
 msgstr "No business at the table. Come back when I’ve finished my pint."
 
 #: Villagers/odric:Text
-msgid "Pour un aventurier de ton rang, je peux faire un prix. Un tout petit prix."
-msgstr "For an adventurer of your rank, I can do a discount. A very small discount."
+msgid "Pour quelqu’un de ton rang, je peux faire un prix. Un tout petit prix."
+msgstr "For someone of your rank, I can do a discount. A very small discount."
 
 #: Villagers/odric:Text
 msgid "Un arc de chasse, bois d'if, bien tendu. Avec ça, tu frappes avant qu'on te morde."
@@ -12210,8 +12206,8 @@ msgid "Vingt ans que je porte ce plateau. C’est lui qui penche, pas moi."
 msgstr "Twenty years I’ve carried this tray. It’s the tray that leans, not me."
 
 #: Villagers/tansy:Text
-msgid "Je suis nouvelle. J’ai déjà appris où est la bière, et où n’est pas la sortie de secours. Il n’y en a pas."
-msgstr "I’m new. I already know where the beer is, and where the emergency exit isn’t. There isn’t one."
+msgid "Je suis nouvelle. J’ai déjà trouvé la bière. La sortie de secours, je la cherche encore. Il n’y en a pas."
+msgstr "I’m new. I’ve already found the beer. I’m still looking for the emergency exit. There isn’t one."
 
 #: Villagers/tansy:Text
 msgid "Les gens laissent tomber de ces choses, sous les tables ! Un gant, une dent, une lettre d’amour. J’ai rendu le gant."
@@ -12334,8 +12330,8 @@ msgid "Le blanc sur ta carte, ce n’est pas du vide. C’est tout ce qu’il te
 msgstr "The white on your map isn’t emptiness. It’s everything you still have to tell me."
 
 #: Villagers/ysane:Text
-msgid "Les herbes de Lise poussent à l’ombre des pierres. Regarde le nord, pas tes pieds."
-msgstr "Lise’s herbs grow in the shade of the stones. Look north, not at your feet."
+msgid "Les herbes de Lise poussent dans les prairies, au pied des arbres. Regarde là, pas tes pieds."
+msgstr "Lise’s herbs grow in the meadows, at the foot of the trees. Look there, not at your feet."
 
 #: Villagers/ysane:Text
 msgid "Les loups reviennent toujours par le même passage. Dessine leur chemin avant de le prendre."
@@ -12542,7 +12538,7 @@ msgid "Je note. Nom, quête, heure du départ. L’heure du retour, je laisse un
 msgstr "Noted. Name, quest, time of departure. For the time of return, I leave a blank. I hate that blank."
 
 #: Villages/capital_counter_talk:Ready
-msgid "Revenu en un seul morceau. Je le consigne tel quel, c’est un compliment."
+msgid "De retour en un seul morceau. Je le consigne tel quel, c’est un compliment."
 msgstr "Back in one piece. I’m recording it as such; that’s a compliment."
 
 #: Villages/capital_counter_talk:Ready
@@ -12782,8 +12778,8 @@ msgid "Bouclier cabossé"
 msgstr "Dented Shield"
 
 #: Weapons/fists:Description
-msgid "Toujours sur soi. Gratuits. Remboursés par personne."
-msgstr "Always on you. Free. Non-refundable."
+msgid "Toujours sur toi. Gratuits. Ni repris, ni échangés."
+msgstr "Always on you. Free. No returns, no exchanges."
 
 #: Weapons/fists:Name
 msgid "Poings nus"
@@ -13050,16 +13046,16 @@ msgid "Tes blessures ont eu raison de toi"
 msgstr "Your wounds got the better of you"
 
 #: WorldController
-msgid "Tu es fatigué : −{0} PD par tour et marche plus lente."
-msgstr "You are tired: −{0} DP per turn and slower walking."
+msgid "Fatigue : −{0} PD par tour et marche plus lente."
+msgstr "Fatigue: −{0} DP per turn and slower walking."
 
 #: WorldController
-msgid "Tu es très fatigué : des cartes Épuisement encombreront ta main."
-msgstr "You are very tired: Exhaustion cards will clutter your hand."
+msgid "Grosse fatigue : des cartes Épuisement encombreront ta main."
+msgstr "Heavy fatigue: Exhaustion cards will clutter your hand."
 
 #: WorldController
-msgid "Tu es épuisé : tu ne peux plus engager de combat. Seul un lit d'auberge te remettra d'aplomb."
-msgstr "You are exhausted: you can no longer start a fight. Only an inn bed will put you right."
+msgid "Épuisement : tu ne peux plus engager de combat. Seule une nuit dans un vrai lit te remettra d'aplomb."
+msgstr "Exhaustion: you can no longer start a fight. Only a night in a real bed will put you right."
 
 #: WorldController
 msgid "Une bagarre : ni butin, ni expérience. Mais on en parlera."
@@ -13534,8 +13530,8 @@ msgid "à l'ouest"
 msgstr "to the west"
 
 #: WorldController.Company
-msgid "Dans son cuir : {0}, qui était à {1}"
-msgstr "In its hide: {0}, which belonged to {1}"
+msgid "Plantée dans son dos, une arme : {0}, qui était à {1}"
+msgstr "Stuck in its back, a weapon: {0}, which belonged to {1}"
 
 #: WorldController.Company
 msgid "[ SYSTÈME ]  Compétence acquise : {0}. À placer dans le deck au feu de camp."
@@ -13734,8 +13730,8 @@ msgid "La grande salle de la guilde. Tout ton corps te fait mal."
 msgstr "The great hall of the guild. Your whole body aches."
 
 #: WorldController.Death
-msgid "La guilde ne te demande rien, mais tu repars fourbu."
-msgstr "The guild asks nothing of you, but you leave worn out."
+msgid "La guilde ne te demande rien, mais tu repars avec des courbatures."
+msgstr "The guild asks nothing of you, but you leave aching all over."
 
 #: WorldController.Death
 msgid "On te porte jusqu'à une chambre : cher, mais tu te réveilles en pleine forme."
@@ -13758,8 +13754,8 @@ msgid "Tu te relèves sur place, en le dédommageant de quelques pièces."
 msgstr "You get up on the spot, and give them a few coins for their trouble."
 
 #: WorldController.Death
-msgid "Un vrai lit, une soupe chaude. Tu te sens comme neuf."
-msgstr "A real bed, hot soup. You feel good as new."
+msgid "Un vrai lit, une soupe chaude. Te revoilà d'attaque."
+msgstr "A real bed, hot soup. You're ready to go again."
 
 #: WorldController.Death
 msgid "Une voix, tout près : « Tiens bon ! » {0}, de {1}, a entendu le combat."
@@ -13810,8 +13806,8 @@ msgid "« On s'est trompés de porte. Ça arrive. Pas à ce point, d'habitude. �
 msgstr "“We took the wrong door. It happens. Not usually this badly.”"
 
 #: WorldController.Delvers
-msgid "Ils se partagent une pomme. « Celle-ci est faite. On soufflait un peu. »"
-msgstr "They're sharing an apple. “This one's done. We were catching our breath.”"
+msgid "Ils se partagent une pomme. « Cette salle est vidée. On soufflait un peu. »"
+msgstr "They're sharing an apple. “This room's cleared. We were catching our breath.”"
 
 #: WorldController.Delvers
 msgid "PANSER LEURS BLESSÉS  ·  1 BANDAGE"
@@ -13870,8 +13866,8 @@ msgid "Le repaire des bandits"
 msgstr "The bandits' lair"
 
 #: WorldController.Den
-msgid "On peut remonter à tout moment. Ceux qui restent garderont leurs places."
-msgstr "You can go back up at any time. Those who remain will keep their places."
+msgid "On peut remonter à tout moment. Les bandits encore debout t'attendront."
+msgstr "You can go back up at any time. Any bandits still standing will be waiting for you."
 
 #: WorldController.Den
 msgid "Retour à la surface"
@@ -13962,8 +13958,8 @@ msgid "Un nouveau groupe s'est formé : {0}. Il y a {1}."
 msgstr "A new party has formed: {0}. In it: {1}."
 
 #: WorldController.Director
-msgid "{0} n'est jamais revenu de la chasse. On a gardé leur table, au cas où."
-msgstr "{0} never came back from the hunt. Their table's been kept, just in case."
+msgid "{0} : on ne les a jamais revus de la chasse. On a gardé leur table, au cas où."
+msgstr "{0}: they never came back from the hunt. Their table's been kept, just in case."
 
 #: WorldController.Dungeons
 msgid "C'est plus fort que toi. Pas de beaucoup, mais c'est chez eux."
@@ -14010,8 +14006,8 @@ msgid "Tu devrais t'en sortir, si tu ne fais pas le malin."
 msgstr "You should manage, if you don't get clever."
 
 #: WorldController.Dungeons
-msgid "Tu reconnais l'odeur. Ce que tu as vidé l'est resté. Le reste t'attend."
-msgstr "You recognise the smell. What you cleared has stayed clear. The rest is waiting for you."
+msgid "Tu reconnais l'odeur. Les salles que tu as vidées le sont restées. Les autres t'attendent."
+msgstr "You recognise the smell. The rooms you cleared have stayed clear. The others are waiting for you."
 
 #: WorldController.Dungeons
 msgid "descendre : {0}"
@@ -14110,8 +14106,8 @@ msgid "FAIRE TAMPONNER TA CARTE  ·  RANG {0}"
 msgstr "GET YOUR CARD STAMPED  ·  RANK {0}"
 
 #: WorldController.Exams
-msgid "JE SUIS PRÊT"
-msgstr "I'M READY"
+msgid "ON Y VA"
+msgstr "LET'S GO"
 
 #: WorldController.Exams
 msgid "Le duel commence tout de suite. Personne n'y meurt."
@@ -14130,12 +14126,12 @@ msgid "PASSER L'ÉPREUVE DU RANG {0}"
 msgstr "TAKE THE RANK {0} TRIAL"
 
 #: WorldController.Exams
-msgid "Seul : si quelqu'un se bat avec toi, l'épreuve ne compte pas."
-msgstr "Alone: if anyone fights alongside you, the trial doesn't count."
+msgid "Sans aide : si quelqu'un se bat avec toi, l'épreuve ne compte pas."
+msgstr "No help: if anyone fights alongside you, the trial doesn't count."
 
 #: WorldController.Exams
-msgid "Seul, et debout. Il ne reste qu'à faire tamponner ta carte au comptoir de la guilde."
-msgstr "Alone, and still standing. All that's left is to get your card stamped at the guild counter."
+msgid "Sans aide, et toujours debout. Il ne reste qu'à faire tamponner ta carte au comptoir de la guilde."
+msgstr "No help, and still standing. All that's left is to get your card stamped at the guild counter."
 
 #: WorldController.Exams
 msgid "Ton dossier est dans ta guilde à toi : passe l'épreuve dans ton monde."
@@ -14174,8 +14170,8 @@ msgid "{0}, {1}, seul"
 msgstr "{0}, {1}, alone"
 
 #: WorldController.Exams
-msgid "{0}, {1}, seul, jusqu'au fond"
-msgstr "{0}, {1}, alone, all the way down"
+msgid "{0}, {1}, sans aide, jusqu'au fond"
+msgstr "{0}, {1}, without help, all the way down"
 
 #: WorldController.Exams
 msgid "« {0}. Sans aide, n'est-ce pas ? On le saurait. »"
@@ -14302,8 +14298,8 @@ msgid "{0} pousse la porte et te laisse là : « Le tableau est au fond. À toi 
 msgstr "{0} pushes the door open and leaves you there: “The board's at the back. The choice is yours.”"
 
 #: WorldController.GuildHall
-msgid "{0} sont rentrés. Leur quête, non."
-msgstr "{0} came back. Their quest didn't."
+msgid "{0} sont rentrés sans avoir fini leur quête."
+msgstr "{0} came back without finishing their quest."
 
 #: WorldController.Hamlet
 msgid "Approche-toi des gens et des lieux, puis {0}."
@@ -14350,8 +14346,8 @@ msgid "{0}\n{1}\nExpérience et butin seront partagés."
 msgstr "{0}\n{1}\nExperience and loot will be shared."
 
 #: WorldController.Help
-msgid "« On ne te laisse pas seul là-dedans ! »"
-msgstr "“We're not leaving you alone in there!”"
+msgid "« On ne t'abandonne pas là-dedans ! »"
+msgstr "“We're not leaving you in there!”"
 
 #: WorldController.Help
 msgid "« On t'aide. Et au partage, chacun tente sa chance. »"
@@ -14458,8 +14454,8 @@ msgid "{0}\nDes gens {1} : {2}.\n{3}"
 msgstr "{0}\nThey seem {1}: {2}.\n{3}"
 
 #: WorldController.Interactions
-msgid "{0} : tu es trop épuisé pour attaquer"
-msgstr "{0}: you're too exhausted to attack"
+msgid "{0} : trop de fatigue pour attaquer"
+msgstr "{0}: too much fatigue to attack"
 
 #: WorldController.Interactions
 msgid "{0} {1}  ·  niv. {2}  ·  {3}{4}"
@@ -14634,28 +14630,28 @@ msgid "{0} ont gagné le rang {1}. On les a vus passer, ils marchaient moins cou
 msgstr "{0} have earned rank {1}. They were seen passing by, walking a little less hunched."
 
 #: WorldController.Living
-msgid "Dans son cuir : {0}, qui était à {1}. La guilde saura quoi en faire."
-msgstr "In its hide: {0}, which belonged to {1}. The guild will know what to do with it."
+msgid "Plantée dans son dos, une arme : {0}, qui était à {1}. La guilde saura quoi en faire."
+msgstr "Stuck in its back, a weapon: {0}, which belonged to {1}. The guild will know what to do with it."
 
 #: WorldController.Living
 msgid "UN MONSTRE ÉVOLUE"
 msgstr "A MONSTER EVOLVES"
 
 #: WorldController.Living
-msgid "Un {0} a eu raison d'un {1}. Ça ne se fait pas, normalement. Il est devenu l'alpha des siens."
-msgstr "One lone {0} got the better of a passing {1}. That's not how it normally goes. It is now the alpha of its kind."
+msgid "Combat de bêtes, {0} contre {1} : c'est le plus faible qui a gagné. Le voilà alpha des siens."
+msgstr "A fight between beasts, {0} against {1}: the weaker one won. It is now the alpha of its kind."
 
 #: WorldController.Living
 msgid "{0} a eu raison de {1}. Depuis, ce n'est plus la même bête : on parle de {2}."
 msgstr "{0} got the better of {1}. It hasn't been the same beast since: people speak of {2}."
 
 #: WorldController.Living
-msgid "{0} est tombé face à {1}. Il se promène avec une de leurs armes dans le dos. Je ne plaisante pas."
-msgstr "{0} fell to {1}. It's walking around with one of their weapons on its back. I'm not joking."
+msgid "Mauvaise journée pour {0} : {1} a gagné, et se promène avec une de leurs armes dans le dos. Je ne plaisante pas."
+msgstr "Bad day for {0}: {1} won, and is walking around with one of their weapons in its back. I'm not joking."
 
 #: WorldController.Living
-msgid "{0} est tombé face à {1}. Niveau {2}, maintenant. Ça lui a donné de l'appétit."
-msgstr "{0} fell to {1}. Level {2}, now. It's worked up an appetite."
+msgid "Mauvaise journée pour {0} : {1} a gagné le combat. La bête est passée au niveau {2}, et ça lui a ouvert l'appétit."
+msgstr "Bad day for {0}: {1} won the fight. The beast is level {2} now, and it's worked up an appetite."
 
 #: WorldController.Living
 msgid "{0} est tombé."
@@ -14770,8 +14766,8 @@ msgid "« Ce parchemin rejoue les bêtes que tu as croisées. Pour l'instant, il
 msgstr "“This parchment replays the beasts you've come across. For now, it's empty. Go out for a bit, and come back.”"
 
 #: WorldController.Practice
-msgid "« Ce vieux parchemin rejoue les bêtes que tu as croisées. Elles cognent comme les vraies, mais tu te relèves entier. »"
-msgstr "“This old parchment replays the beasts you've come across. They hit like the real ones, but you get up in one piece.”"
+msgid "« Ce vieux parchemin rejoue les bêtes que tu as croisées. Elles cognent comme les vraies, mais tu te relèves sans un bleu. »"
+msgstr "“This old parchment replays the beasts you've come across. They hit like the real ones, but you get up without a bruise.”"
 
 #: WorldController.Practice
 msgid "« Celui-là ? Je t'aurai prévenu. »"
@@ -14890,8 +14886,8 @@ msgid "« Bonjour. »"
 msgstr "“Hello.”"
 
 #: WorldController.Road
-msgid "« C'est toi, l'escorte ? Je t'imaginais plus grand. Bon. {0}, sans s'arrêter. »"
-msgstr "“So you're the escort? I pictured someone taller. Right. {0}, no stopping.”"
+msgid "« C'est toi, l'escorte ? J'attendais des épaules plus larges. Bon. {0}, sans s'arrêter. »"
+msgstr "“So you're the escort? I was expecting broader shoulders. Right. {0}, no stopping.”"
 
 #: WorldController.Road
 msgid "« En ce moment, tout se vaut partout. C'est affreux. Je vais devoir vivre de ma conversation. »"
@@ -15158,8 +15154,8 @@ msgid "PAR SURPRISE"
 msgstr "BY SURPRISE"
 
 #: WorldController.Stalking
-msgid "Trop épuisé pour attaquer.\nSeul un lit d'auberge te remettra d'aplomb."
-msgstr "Too exhausted to attack.\nOnly an inn bed will put you right."
+msgid "Trop de fatigue pour attaquer.\nSeule une nuit dans un vrai lit te remettra d'aplomb."
+msgstr "Too much fatigue to attack.\nOnly a night in a real bed will put you right."
 
 #: WorldController.Stalking
 msgid "{0} ne t'a pas vu venir : tu joues le premier."
@@ -15374,8 +15370,8 @@ msgid "« Assieds-toi, si tu as des histoires. Ou de quoi payer. »"
 msgstr "“Take a seat, if you have stories. Or the means to pay.”"
 
 #: WorldController.Tavern
-msgid "« Bon, bon… Le petit a raison. »"
-msgstr "“All right, all right… The kid's got a point.”"
+msgid "« Bon, bon… On se calme. »"
+msgstr "“All right, all right… Let's calm down.”"
 
 #: WorldController.Tavern
 msgid "« CHANTE-MOI CE QUI S'EST PASSÉ »"
@@ -15402,7 +15398,7 @@ msgid "« Pas de crédit. »"
 msgstr "“No credit.”"
 
 #: WorldController.Tavern
-msgid "« Pousse-toi, fais une place au jeune. »"
+msgid "« Pousse-toi, fais une place à la jeunesse. »"
 msgstr "“Shove over, make room for the youngster.”"
 
 #: WorldController.Tavern
@@ -15526,8 +15522,8 @@ msgid "Fabriqué : {0}."
 msgstr "Crafted: {0}."
 
 #: WorldController.Trades
-msgid "Le maître t'a pris comme apprenti : tu connais la recette « {0} »."
-msgstr "The master has taken you on as an apprentice: you know the recipe “{0}”."
+msgid "Le maître t'accepte à l'atelier : tu connais la recette « {0} »."
+msgstr "The master welcomes you into the workshop: you know the recipe “{0}”."
 
 #: WorldController.Trades
 msgid "PV {0} / {1}   ·   ENDURANCE {2} / {3}   ·   {4}"
@@ -15658,8 +15654,8 @@ msgid "Râtelier d'essai"
 msgstr "Practice rack"
 
 #: WorldController.Tutorial
-msgid "Tu es un aventurier de rang F."
-msgstr "You are a rank F adventurer."
+msgid "Ton rang d'aventurier : F."
+msgstr "Your adventurer rank: F."
 
 #: WorldController.Tutorial
 msgid "Tu reçois tout de suite l'épée et la tenue de départ."
@@ -15686,8 +15682,8 @@ msgid "{0} · maîtresse d'armes"
 msgstr "{0} · weapons master"
 
 #: WorldController.Tutorial
-msgid "« Approche une bête par derrière, sans courir : tu frapperas la première. »"
-msgstr "“Come up on a beast from behind, without running: you'll strike first.”"
+msgid "« Approche une bête par-derrière, sans courir : tu frapperas avant elle. »"
+msgstr "“Come up on a beast from behind, without running: you'll strike before it does.”"
 
 #: WorldController.Tutorial
 msgid "« Comme tu voudras. Voilà ton équipement. Je te dépose au hall de la guilde ; ne me fais pas honte. »"
@@ -15706,8 +15702,8 @@ msgid "« La potion de soin ? Trouve un maître à l'atelier, ou fouille les rui
 msgstr "“The healing potion? Find a master at the workshop, or search the ruins.”"
 
 #: WorldController.Tutorial
-msgid "« Le feu de camp te soigne, mais seule l'auberge efface toute la fatigue. »"
-msgstr "“A campfire heals you, but only the inn wipes away all your fatigue.”"
+msgid "« Le feu de camp te soigne, mais seul un vrai lit efface toute la fatigue. »"
+msgstr "“A campfire heals you, but only a real bed wipes away all your fatigue.”"
 
 #: WorldController.Tutorial
 msgid "« Le râtelier, devant la halle. Bâton, hache, dague, arc : prends ce qui t'attire, et rends-le après. »"
@@ -15718,12 +15714,12 @@ msgid "« Les mannequins, à gauche de la cour. Ils ne mordent pas. Enfin, presq
 msgstr "“The dummies, to the left of the yard. They don't bite. Well, hardly.”"
 
 #: WorldController.Tutorial
-msgid "« Ouvre ton sac et habille-toi. Et accroche le bandage à ta ceinture : en combat, il devient une carte. »"
-msgstr "“Open your bag and get dressed. And hang the bandage on your belt: in a fight, it becomes a card.”"
+msgid "« Ouvre ton sac et habille-toi. Et accroche le bandage à ta ceinture : en combat, tu l'auras sous la main. »"
+msgstr "“Open your bag and get dressed. And hang the bandage on your belt: in a fight, you'll have it to hand.”"
 
 #: WorldController.Tutorial
-msgid "« Pas mal. Tes cartes viennent de ton arme : change d'arme, change de style. Prends-en une au râtelier, là, et essaie-la. »"
-msgstr "“Not bad. Your cards come from your weapon: change weapon, change style. Take one from the rack, there, and try it.”"
+msgid "« Pas mal. Tes coups viennent de ton arme : change d'arme, change de style. Prends-en une au râtelier, là, et essaie-la. »"
+msgstr "“Not bad. Your moves come from your weapon: change weapon, change style. Take one from the rack, there, and try it.”"
 
 #: WorldController.Tutorial
 msgid "« Celle-ci est en acier. Ébréchée, mais à toi. Une bête cernée de rouge est à ta portée : {0} pour l'attaquer, de dos si tu peux. Et si tu tombes, quelqu'un te ramassera. En général. »"
@@ -15762,8 +15758,8 @@ msgid "ARME RAMASSÉE : {0}. {1}"
 msgstr "WEAPON PICKED UP: {0}. {1}"
 
 #: WorldController.Upkeep
-msgid "Encore {0} carte(s) à jouer avec, le temps de comprendre où elle pèche."
-msgstr "{0} more card(s) to play with it before you work out where it falls short."
+msgid "Encore {0} carte(s) à jouer avec, le temps de trouver ce qui lui manque."
+msgstr "{0} more card(s) to play with it, until you work out what it lacks."
 
 #: WorldController.Upkeep
 msgid "FAIRE RÉPARER"
@@ -16122,8 +16118,8 @@ msgid "Pose ça là. Non, là. Bon. Regarde bien comment je tiens la pince : je 
 msgstr "Put that there. No, there. Right. Watch closely how I hold the tongs: I’ll only show you once a day."
 
 #: catalog:Thanks
-msgid "Sens. Maintenant, n’oublie plus jamais cette odeur : c’est l’erreur la plus fréquente."
-msgstr "Smell this. Now never forget that smell: it’s the most common mistake."
+msgid "Sens bien. Retiens cette odeur : c’est celle de l’erreur la plus fréquente."
+msgstr "Have a good sniff. Remember that smell: it’s the smell of the most common mistake."
 
 #: catalog:Thanks
 msgid "Tu portes comme une brouette, et c’est un compliment."
@@ -16158,8 +16154,8 @@ msgid "Le gros des gobelins"
 msgstr "The Bulk of the Goblins"
 
 #: catalog:Title
-msgid "Les Forges, seul"
-msgstr "The Forges, Alone"
+msgid "Les Forges, sans aide"
+msgstr "The Forges, Unaided"
 
 #: catalog:Title
 msgid "L’envoyée de la capitale"
@@ -16270,8 +16266,8 @@ msgid "Du bois mort, un peu de fibre, et un arc existe. Pas longtemps, mais il e
 msgstr "Some dead wood, a little fibre, and a bow exists. Not for long, but it exists."
 
 #: loading_lines:Tips
-msgid "La guilde n'affiche que ses ennuis les plus graves. Les autres se racontent à la taverne."
-msgstr "The guild only posts its worst troubles. The rest get told at the tavern."
+msgid "La guilde n'affiche pas tous ses ennuis. Les autres se racontent à la taverne."
+msgstr "The guild doesn't post all its troubles. The rest get told at the tavern."
 
 #: loading_lines:Tips
 msgid "Les bandits ont un chef, et le chef a un coffre."
@@ -16710,8 +16706,8 @@ msgid "Changer d'arme en combat coûte encore 1 PD de moins."
 msgstr "Changing weapons in combat costs another 1 DP less."
 
 #: skill_tree:Text
-msgid "La première carte de statut de chaque combat ne prend pas sur toi."
-msgstr "The first status card of each fight has no hold on you."
+msgid "La première carte de statut de chaque combat n'a aucun effet sur toi."
+msgstr "The first status card of each fight has no effect on you."
 
 #: skill_tree:Text
 msgid "Marcher et te battre te fatiguent 20 % de moins."
@@ -16814,7 +16810,7 @@ msgid "Peur, venin, crachat : tu as déjà vu tout ça."
 msgstr "Fear, venom, spit: you’ve seen it all before."
 
 #: skill_tree:Word
-msgid "Regarder deux fois là où les autres regardent une."
+msgid "Regarder deux fois là où les autres regardent une fois."
 msgstr "Look twice where others look once."
 
 #: skill_tree:Word
@@ -16846,8 +16842,8 @@ msgid "« On m’a demandé un héros, haut comme une porte, avec une cape.\nJe 
 msgstr "“They asked me for a hero, tall as a door, with a cape.\nAll I’ve got is this one, with mud up to the knees.\nBut {sujet} had the strength, and the night, and the numbers,\nand {sujet} is who we’re burying. So the mud stays in.”"
 
 #: town_talk:Ballads
-msgid "« {sujet} tenait la vallée, et la vallée se taisait.\nUn gamin prit le sentier que personne ne prenait.\nOn a compté jusqu’à vingt, on a compté jusqu’à cent…\nC’est le gamin qui revint. Il avait froid. Il avait du sang.\nVersez-lui quelque chose de chaud. Le reste, je l’inventerai. »"
-msgstr "“{sujet} held the valley, and the valley held its tongue.\nA kid took the path that no one took, not old nor young.\nWe counted up to twenty, to a hundred, on we led…\nIt was the kid who came back. Cold, and spattered red.\nPour them something hot to drink. I’ll make up the rest instead.”"
+msgid "« {sujet} tenait la vallée, et la vallée se taisait.\nQuelqu’un a pris le sentier que personne ne prenait.\nOn a compté jusqu’à vingt, on a compté jusqu’à cent…\nEt quelqu’un est revenu, avec du froid, avec du sang.\nVersez-lui quelque chose de chaud. Le reste, je l’inventerai. »"
+msgstr "“{sujet} held the valley, and the valley held its tongue.\nSomeone took the path no one had walked in far too long.\nWe counted up to twenty, to a hundred, full of dread…\nAnd someone came back down it, cold, and spattered red.\nPour them something hot to drink. I’ll make up the rest instead.”"
 
 #: town_talk:ClearComing
 msgid "« Du beau temps {quand}. Ne le dis pas trop fort, il écoute. »"
@@ -16870,8 +16866,8 @@ msgid "« Tu connais {nom} ? Lui te connaît. Il est {lieu}, {marque}. Il dit qu
 msgstr "“You know {nom}? He knows you. He’s {lieu}, {marque}. He says it isn’t over.”"
 
 #: town_talk:Fugitive
-msgid "« Un certain {nom}, {marque}, traîne {lieu}. Il demande à quoi tu ressembles. Je lui ai dit : grand. »"
-msgstr "“Someone called {nom}, {marque}, is hanging about {lieu}. He’s asking what you look like. I told him: tall.”"
+msgid "« Un certain {nom}, {marque}, traîne {lieu}. Il demande à quoi tu ressembles. J’ai dit : trois mètres, au moins. »"
+msgstr "“Someone called {nom}, {marque}, is hanging about {lieu}. He’s asking what you look like. I said: ten feet tall, at least.”"
 
 #: town_talk:Lines
 msgid "Celui que tu as eu {quand}, {sujet}… il avait un nom parce qu’il l’avait mérité. Toi aussi, maintenant."
@@ -16894,8 +16890,8 @@ msgid "Joli crochet, {quand}. Le tabouret ne s’en est pas remis."
 msgstr "Nice hook, {quand}. The stool never recovered."
 
 #: town_talk:Lines
-msgid "Mon beau-frère les ravitaillait, {sujet}. Enfin, il ne le savait pas. Enfin, c’est ce qu’il dit."
-msgstr "My brother-in-law used to supply them, {sujet}. Well, he didn’t know it. Well, that’s what he says."
+msgid "{sujet} ? Mon beau-frère livrait du pain là-bas. Il ne savait pas à qui. Enfin, c’est ce qu’il dit."
+msgstr "{sujet}? My brother-in-law delivered bread there. He didn’t know who to. Well, that’s what he says."
 
 #: town_talk:Lines
 msgid "On m’a dit que « {sujet} », c’était fini. Moi j’aurais parié contre. Je suis content d’avoir perdu."
@@ -16918,12 +16914,12 @@ msgid "Pour « {sujet} », je ne dis rien. Tu vois, je ne dis rien."
 msgstr "About “{sujet}”, I’m saying nothing. See, I’m saying nothing."
 
 #: town_talk:Lines
-msgid "Tu as rapporté l’arme de {sujet}. Tu pouvais la garder. Tout le monde aurait compris. C’est pour ça qu’on en parle."
-msgstr "You brought back the weapon of {sujet}. You could have kept it. Everyone would have understood. That’s why we’re talking about it."
+msgid "{sujet} : tu as rapporté leur arme. Tu pouvais la garder. Tout le monde aurait compris. C’est pour ça qu’on en parle."
+msgstr "{sujet}: you brought their weapon back. You could have kept it. Everyone would have understood. That’s why people talk about it."
 
 #: town_talk:Lines
-msgid "Tu es entré dans les ruines, {quand}. Et tu en es ressorti. C’est surtout la deuxième partie qui m’intéresse."
-msgstr "You went into the ruins, {quand}. And you came back out. It’s mostly the second part that interests me."
+msgid "Tu as mis les pieds dans les ruines, {quand}. Et tu les as ramenés. C’est surtout la deuxième partie qui m’intéresse."
+msgstr "You set foot in the ruins, {quand}. And you brought both feet back. It’s mostly the second part that interests me."
 
 #: town_talk:Lines
 msgid "Un bandage, ça ne coûte pas cher. S’arrêter, si. {sujet} s’en souviendront."
@@ -16938,12 +16934,12 @@ msgid "{quand}, tu as rendu « {sujet} ». Les gens commencent à retenir ta tê
 msgstr "{quand}, you turned in “{sujet}”. People are starting to remember your face. Keep it clean."
 
 #: town_talk:Lines
-msgid "{quand}, à la taverne… Je n’y étais pas. J’ai seulement entendu la version où tu es deux fois plus grand."
-msgstr "{quand}, at the tavern… I wasn’t there. I’ve only heard the version where you’re twice as tall."
+msgid "{quand}, à la taverne… Je n’y étais pas. J’ai seulement entendu la version où tu mesures trois mètres."
+msgstr "{quand}, at the tavern… I wasn’t there. I’ve only heard the version where you’re ten feet tall."
 
 #: town_talk:Lines
-msgid "{sujet} : vidé, {quand}. J’ai laissé ma porte ouverte toute la nuit. Pour voir. Personne."
-msgstr "{sujet}: cleared out, {quand}. I left my door open all night. Just to see. Nobody."
+msgid "{sujet}, {quand} : tout vide, grâce à toi. J’ai laissé ma porte ouverte la nuit. Pour voir. Personne."
+msgstr "{sujet}, {quand}: all empty, thanks to you. I left my door open at night. Just to see. Nobody."
 
 #: town_talk:Lines
 msgid "{sujet} ne buvaient plus ici, forcément. Leur arme est au-dessus du comptoir, maintenant. Merci."
@@ -16958,8 +16954,8 @@ msgid "{sujet} racontent que tu les as pansés, {quand}. Ils en parlent à tout 
 msgstr "{sujet} are telling people you patched them up, {quand}. They’re telling everyone. It’s embarrassing, you’ll see."
 
 #: town_talk:Lines
-msgid "{sujet}, tu y es allé {quand} ? Alors ? Ils sont comme on dit ? On dit beaucoup de choses."
-msgstr "{sujet}, you went there {quand}? Well? Are they like people say? People say a lot of things."
+msgid "{sujet}, tu as vu ça {quand} ? Alors ? Les gens sont comme on dit ? On dit beaucoup de choses."
+msgstr "{sujet}, you saw it {quand}? Well? Are the folk there like people say? People say a lot of things."
 
 #: town_talk:Lines
 msgid "{sujet}. J’ai arrêté le balai quand on me l’a dit. Je ne l’ai pas repris depuis."
@@ -16974,16 +16970,16 @@ msgid "{sujet}… Il y en a de plus vieux que toi qui changent de chemin. Ce n�
 msgstr "{sujet}… Older folk than you have changed paths. It’s not against the rules."
 
 #: town_talk:Lines
-msgid "« Quelqu’un est remonté de {sujet} {quand}, sans sa bourse. On m’a décrit des bottes. Je regarde les tiennes, là. »"
-msgstr "“Someone came back up from {sujet} {quand}, without a purse. I was given a description of some boots. I'm looking at yours right now.”"
+msgid "« {sujet}, {quand} : quelqu’un en est remonté sans sa bourse. On m’a décrit des bottes. Je regarde les tiennes, là. »"
+msgstr "“{sujet}, {quand}: someone came back up without their purse. I was given a description of some boots. I’m looking at yours right now.”"
 
 #: town_talk:Lines
-msgid "« Tu descends dans {sujet} pour te battre, et tu en remontes les gens. Tu sais que ce n’est pas le même métier ? »"
-msgstr "“You go down into {sujet} to fight, and you come back up carrying people. You do know that's a different trade?”"
+msgid "« {sujet}… Tu y descends pour te battre, et tu en remontes des blessés. Tu sais que ce n’est pas le même métier ? »"
+msgstr "“{sujet}… You go down there to fight, and you bring the wounded back up. You know that’s not the same trade?”"
 
 #: town_talk:Lines
-msgid "« {quand}, quelqu’un est remonté de {sujet} avec un bandage bien fait. On t’a montré du doigt. C’était gentil, pour une fois. »"
-msgstr "“{quand}, someone came back up from {sujet} with a neatly tied bandage. They pointed at you. That was kind, for once.”"
+msgid "« {sujet}, {quand} : quelqu’un en est remonté avec un bandage bien fait. On t’a montré du doigt. C’était gentil, pour une fois. »"
+msgstr "“{sujet}, {quand}: someone came back up with a well-tied bandage. People pointed at you. Kindly, for once.”"
 
 #: town_talk:Lines
 msgid "« {sujet} » : depuis que c’est tombé, les petits jouent à être toi. Il y en a un qui fait la bête. Il pleure beaucoup."
@@ -17006,7 +17002,7 @@ msgid "« {sujet} », {quand}. Ça a failli t’avoir. Tu marches encore de trav
 msgstr "“{sujet}”, {quand}. It nearly had you. You're still walking crooked. Sit down, if you like."
 
 #: town_talk:Lines
-msgid "« {sujet} ». Abattu. Par toi, {quand}. Tu te rends compte, au moins ? Non. Ça se voit. C’est mieux comme ça."
+msgid "« {sujet} ». Par terre. Par toi, {quand}. Tu te rends compte, au moins ? Non. Ça se voit. C’est mieux comme ça."
 msgstr "“{sujet}”. Slain. By you, {quand}. Do you even realise? No. It shows. Better that way."
 
 #: town_talk:Lines
@@ -17062,8 +17058,8 @@ msgid "« {nom} ne sont pas rentrés. On les a vus {lieu}, assis par terre. Assi
 msgstr "“{nom} haven't come back. They were seen {lieu}, sitting on the ground. Sitting is a bad sign.”"
 
 #: town_talk:RainComing
-msgid "« De l’eau {quand}. Si tu dois passer près de quelque chose qui a des oreilles, attends-la. »"
-msgstr "“Rain {quand}. If you have to get past something with ears, wait for it.”"
+msgid "« De la pluie {quand}. Si tu dois passer près d’une bête qui a l’oreille fine, attends les premières gouttes. »"
+msgstr "“Rain {quand}. If you have to slip past a beast with sharp ears, wait for the first drops.”"
 
 #: town_talk:RainComing
 msgid "« Il va pleuvoir {quand}. Mon genou ne ment jamais. C’est le seul, dans la famille. »"
@@ -17110,8 +17106,8 @@ msgid "« Ça va gronder {quand}. On ne s’entendra plus marcher. Eux non plus,
 msgstr "“It'll be rumbling {quand}. We won't hear our own footsteps. Mind you, neither will they.”"
 
 #: town_talk:Verses
-msgid "♪ Et le petit est revenu, {sujet} n’est pas revenu… ♪"
-msgstr "♪ And the little one came home, {sujet} came home no more… ♪"
+msgid "♪ On t’a vu passer la porte, {sujet} ne passera plus… ♪"
+msgstr "♪ We saw you walk back through the door, {sujet} will walk no more… ♪"
 
 #: town_talk:Verses
 msgid "♪ Il était grand, il était laid, {sujet} qu’on l’appelait… ♪"
@@ -17462,7 +17458,7 @@ msgid "La grande table"
 msgstr "The long table"
 
 #: Cards/lance_ring_a:Description
-msgid "La hampe tenue par le bout.\n{dmg} dégâts à tous les ennemis à 2 cases et moins."
+msgid "La hampe tenue par le bout.\n{dmg} dégâts à tous les ennemis à 2 cases ou moins."
 msgstr "Hold the shaft by its end.\nDeal {dmg} damage to all enemies within range 2."
 
 #: Cards/lance_ring:Description
@@ -17774,7 +17770,7 @@ msgid "Tu as déjà pris ta part de repos ici aujourd’hui. Le banc est à Solv
 msgstr "You've already had your share of rest here today. The bench is Solveig's now."
 
 #: town_talk:Lines
-msgid "Tu as vu ? {sujet}, c’est fini depuis {quand}. On disait que ça ne se ferait jamais. On le disait même très bien."
+msgid "Tu as vu ? {sujet}, on a fini ça {quand}. On disait que ça ne se ferait jamais. On le disait même très bien."
 msgstr "Have you seen? {sujet}, finished, {quand}. People used to say it would never happen. They said it very well, too."
 
 #: WorldController.Festivals
@@ -17802,7 +17798,7 @@ msgid "Un carré d’herbe entre quatre piquets. On devine un étal, avec beauco
 msgstr "A square of grass between four stakes. You can picture a stall, with a great deal of goodwill."
 
 #: Cards/lance_thrust_b:Description
-msgid "Un fer étroit trouve toujours le jour d'une garde.\n{dmg} dégâts à 2 cases, ignore la parade."
+msgid "Un fer étroit trouve toujours le trou dans la garde.\n{dmg} dégâts à 2 cases, ignore la parade."
 msgstr "A narrow blade always finds the gap in a guard.\nDeal {dmg} damage at range 2. Ignores guard."
 
 #: Weapons/boar_spear:Description
@@ -17810,8 +17806,8 @@ msgid "Un large fer, et deux oreilles recourbées en dessous : ce qui charge s'a
 msgstr "A broad blade with two lugs curving out below: whatever charges stops there, and not on you."
 
 #: Works/house:DailyText
-msgid "Un panier sur le seuil, avec ton nom dessus. Aubrée dit que ce n’est rien. Elle a mis les plus belles."
-msgstr "A basket on the doorstep, with your name on it. Aubrée says it's nothing. She put in the finest ones."
+msgid "Un panier de pommes sur le seuil, avec ton nom dessus. Aubrée dit que ce n’est rien. Elle a mis les plus belles."
+msgstr "A basket of apples on the doorstep, with your name on it. Aubrée says it’s nothing. She put in the finest ones."
 
 #: Festivals/summer:GameText
 msgid "Un petit arc, des flèches sans pointe, et la chaleur du feu qui fait danser la cible. C’est la chaleur, hein. Pas l’arc."
@@ -17962,8 +17958,8 @@ msgid "À deux mains. Touche à deux cases, repousse, attend de pied ferme. De t
 msgstr "Two-handed. Reaches two tiles, pushes back, stands firm. Up close, it gets in the way."
 
 #: WorldController.Festivals
-msgid "Égalité avec {0}. Au village, l'égalité va à la maison."
-msgstr "A tie with {0}. In this village, ties go to the house."
+msgid "Égalité avec {0}. Et en cas d'égalité, c'est le village qui gagne."
+msgstr "A tie with {0}. And when it's a tie, the village wins."
 
 #: Cards/lance_prepared:Name
 msgid "Élan retenu"
@@ -18042,7 +18038,7 @@ msgid "Aujourd’hui, le premier qui dit « filon » paie sa tournée."
 msgstr "Today, the first one to say “seam” buys a round."
 
 #: Works/winch:Pitch
-msgid "On remonte le minerai à dos. J’ai quarante-deux ans, mon dos en a soixante."
+msgid "On remonte le minerai à dos d’homme. J’ai quarante-deux ans, mon dos en a soixante."
 msgstr "We haul the ore up on our backs. I’m forty-two, my back is sixty."
 
 #: Fish/perch:FirstWords
@@ -18202,8 +18198,8 @@ msgid "J’ai pris le soleil sur le nez. Ça fait mal. C’est très bien."
 msgstr "I caught the sun on my nose. It hurts. It’s wonderful."
 
 #: Quests/story_quarry:Description
-msgid "J’ai tenu la lampisterie de la carrière. Trente jetons le matin, vingt-neuf le dernier soir. On m’a dit de rentrer. Le douze, s’il vous plaît."
-msgstr "I kept the lamp room at the quarry. Thirty tokens in the morning, twenty-nine on the last night. They told me to go home. Number twelve, please."
+msgid "Je gardais les lampes de la carrière. Trente jetons le matin, vingt-neuf le dernier soir. On m’a dit de rentrer. Retrouvez le jeton douze, s’il vous plaît."
+msgstr "I looked after the lamps at the quarry. Thirty tokens in the morning, twenty-nine on the last night. They told me to go home. Please find token number twelve."
 
 #: CombatController.Rooms
 msgid "L'eau monte. Le dallage du milieu reste sec."
@@ -18234,8 +18230,8 @@ msgid "La Remontée"
 msgstr "The Climb"
 
 #: Works/winch:DailyText
-msgid "La benne du pied est pour ceux qui ont aidé. Tu prends ce qu’on t’a mis de côté."
-msgstr "The skip at the foot is for those who helped. You take what was set aside for you."
+msgid "La benne au pied du treuil est pour ceux qui ont aidé. Tu prends ta part."
+msgstr "The skip at the foot of the winch is for those who helped. You take your share."
 
 #: Festivals/mine_winter:GameName
 msgid "La boule de neige noire"
@@ -18298,8 +18294,8 @@ msgid "Le bain des mineurs"
 msgstr "The Miners’ Bath"
 
 #: Works/winch:During
-msgid "Le bâti est scellé, les flasques sont taillées. On discute du sens de la manivelle. On en discute depuis ce matin."
-msgstr "The base is set, the flanges are cut. They’re arguing about which way the crank should turn. They’ve been at it since this morning."
+msgid "Le treuil est presque monté. On discute du sens de la manivelle. On en discute depuis ce matin."
+msgstr "The winch is nearly assembled. They’re debating which way the crank should turn. They’ve been debating since this morning."
 
 #: WorldController.Fishing
 msgid "Le fil a cassé. Quand il tire, laisse-lui du fil."
@@ -18330,8 +18326,8 @@ msgid "Le poids juste"
 msgstr "The Right Weight"
 
 #: Works/winch:Thanks
-msgid "On a remonté tellement de pierre qu’on ne sait plus où la mettre. Sers-toi, tiens. La benne du pied."
-msgstr "We brought up so much rock we've run out of places to put it. Here, help yourself. The skip at the foot."
+msgid "On a remonté tellement de pierre qu’on ne sait plus où la mettre. Sers-toi, tiens. Dans la benne, au pied du treuil."
+msgstr "We brought up so much rock we've run out of places to put it. Here, help yourself. In the skip, at the foot of the winch."
 
 #: Quests/story_cistern:Thanks
 msgid "Le tampon, la date, tout y est ! … Dites, il y a écrit « et suivants », en tout petit. Suivants quoi ?"
@@ -18454,8 +18450,8 @@ msgid "Rien ne se vend mieux qu’un éventail à des gens qui vivent sous terre
 msgstr "Nothing sells better than a fan to people who live underground. I forgot the fans. Look at the rest."
 
 #: Dungeons/carriere:Threshold
-msgid "Pas une lueur. Une lanterne allumée pend au porche, à hauteur de main. Quelqu’un a pensé à toi."
-msgstr "Not a glimmer. A lit lantern hangs from the porch, at hand height. Someone thought of you."
+msgid "En bas, pas une lueur. Mais une lanterne allumée pend au porche, à hauteur de main. Quelqu’un a pensé à toi."
+msgstr "Down below, not a glimmer. But a lit lantern hangs from the porch, at hand height. Someone thought of you."
 
 #: Items/char:Description
 msgid "Rose comme une braise, froid comme le reste. Il ne vient qu’avec la neige."
@@ -18526,8 +18522,8 @@ msgid "Un maraîcher honnête"
 msgstr "An Honest Market Gardener"
 
 #: Works/winch:Before
-msgid "Un tambour de guingois, le câble en tas. Sur le bois, on a gravé les jours sans."
-msgstr "A crooked drum, the cable in a heap. On the wood, someone carved the days without."
+msgid "Un treuil de guingois, le câble en tas. Sur le bois, on a gravé un trait par jour de panne."
+msgstr "A crooked winch, the cable in a heap. On the wood, someone carved a notch for each day it’s been broken."
 
 #: Works/bath:Before
 msgid "L’eau est chaude. Un chat y trempe la patte, te voit, et fait comme s’il était tombé."
@@ -18578,8 +18574,8 @@ msgid "{quand}, si tu entends creuser, dénonce. C’est le Jour sans pioche."
 msgstr "{quand}, if you hear digging, report it. It’s No-Pickaxe Day."
 
 #: Villages/mine_village:WorksHello
-msgid "« Un caillou, une pièce qui manque. Ne donne pas de coup de pied dedans : c’est toute la comptabilité. »"
-msgstr "“One pebble, one missing coin. Don’t kick them: that’s all the bookkeeping there is.”"
+msgid "« Un caillou par pièce qui manque. Ne donne pas de coup de pied dans le tas : c’est toute la comptabilité. »"
+msgstr "“One pebble for each missing coin. Don’t kick the pile: that’s all the bookkeeping there is.”"
 
 #: Dungeons/citerne:AngryCry
 msgid "« Majoration de retard. »"
@@ -18602,8 +18598,8 @@ msgid "Gousse de vanille"
 msgstr "Vanilla Pod"
 
 #: Items/vanilla_pod
-msgid "Noire, souple, un peu grasse. Neuf mois de patience tiennent dans la main. Les marchands se découvrent quand tu l’ouvres."
-msgstr "Black, supple, slightly oily. Nine months of patience in the palm of your hand. Merchants take their hats off when you open it."
+msgid "Noire, souple, un peu grasse. Neuf mois de patience. Les marchands deviennent très polis quand tu la sors."
+msgstr "Black, supple, slightly oily. Nine months of patience. Merchants turn very polite when you take it out."
 
 #: Items/letchi
 msgid "Letchis"
@@ -18854,8 +18850,8 @@ msgid "Tu n'as rien de ce qu'il faut. Ce qui est déposé le reste : tu peux ven
 msgstr "You have nothing that's needed. Whatever you leave stays here: you can come back as often as you like."
 
 #: WorldController.Revival
-msgid "Une fumée monte au-dessus d'un toit. Il y a si longtemps qu'on s'arrête pour la regarder."
-msgstr "Smoke rises above a roof. It's been so long that people stop to look at it."
+msgid "Une fumée monte au-dessus d'un toit. On n'en avait plus vu depuis si longtemps qu'on s'arrête pour la regarder."
+msgstr "Smoke rises above a roof. Nobody had seen any for so long that people stop to look at it."
 
 #: WorldController.Revival
 msgid "chasser {0} ×{1}"
@@ -18984,8 +18980,8 @@ msgid "L’ombrière à vanille"
 msgstr "The Vanilla Shade-House"
 
 #: Fallen/essarts
-msgid "Les gobelins mâchent les lianes, les imbéciles, ça n’a aucun goût vert. Fantine a gardé des boutures."
-msgstr "The goblins chew the vines, the idiots, green ones taste of nothing. Fantine kept cuttings."
+msgid "Des gobelins mâchent les lianes. Les imbéciles : la vanille verte n’a aucun goût. Fantine a gardé des boutures."
+msgstr "Goblins chew the vines. The idiots: green vanilla tastes of nothing. Fantine kept cuttings."
 
 #: Fallen/essarts
 msgid "Des tuteurs vides sous un treillis crevé. Des traces de petits pieds, et des lianes arrachées par poignées."
@@ -19036,8 +19032,8 @@ msgid "L’auberge du Copeau"
 msgstr "The Woodchip Inn"
 
 #: Fallen/essarts
-msgid "Un village sans lit d’ami, c’est une halte. Clarisse a gardé la clé, elle n’a jamais dit pourquoi."
-msgstr "A village without a spare bed is only a stop. Clarisse kept the key; she never said why."
+msgid "Un village sans auberge, on ne fait qu’y passer. Clarisse a gardé la clé, elle n’a jamais dit pourquoi."
+msgstr "A village without an inn is only a place you pass through. Clarisse kept the key; she never said why."
 
 #: Fallen/essarts
 msgid "Deux étages, plus de vitres, et un nid dans la cheminée. L’enseigne pend par un seul clou."
@@ -19076,8 +19072,8 @@ msgid "La tour de guet"
 msgstr "The Watchtower"
 
 #: Fallen/essarts
-msgid "Les crocs-de-fer ont pris goût au pied de la tour. Personne ne veut y monter en courant."
-msgstr "The iron-fangs have grown fond of the foot of the tower. Nobody wants to climb it at a run."
+msgid "Des crocs-de-fer dorment au pied de la tour. Pour monter guetter, il faudrait courir plus vite qu’eux."
+msgstr "Iron-fangs sleep at the foot of the tower. To go up and keep watch, you’d have to outrun them."
 
 #: Fallen/essarts
 msgid "Une échelle qui ne mène plus nulle part, et des planches qui claquent là-haut."
@@ -19360,8 +19356,8 @@ msgid "Têtu comme il faut. Il rebondit tout seul. On dirait qu’ils se parlent
 msgstr "Just stubborn enough. It bounces on its own. You’d think the two of them were talking. I leave them to it."
 
 #: Fallen/gudrun
-msgid "La première pièce ne se vend pas, c’est la règle. Elle est pour toi. Il me manque du cuir, et un peu de honte."
-msgstr "The first piece isn’t for sale, that’s the rule. It’s for you. I’m short of leather, and of a little shame."
+msgid "La première pièce ne se vend pas, c’est la règle. Elle est pour toi. Il me manque juste le cuir."
+msgstr "The first piece isn’t for sale, that’s the rule. It’s for you. All I’m missing is the leather."
 
 #: Fallen/gudrun
 msgid "Voilà. Il y a une marque dessous, toute petite. C’est un G. Ce n’est pas moi qui signe."
@@ -19616,8 +19612,8 @@ msgid "Marceline, tout ce qui se vend, tout ce qui s’achète. Les hobgobelins 
 msgstr "Marceline, buying and selling anything at all. The hobgoblins were rather reasonable, as it happens."
 
 #: Fallen/valronce
-msgid "Après cela, je n’ai plus de papier à clouer. Je ne sais pas ce que je ferai de mes clous."
-msgstr "After that, I’ve no more papers to nail up. I don’t know what I’ll do with my nails."
+msgid "Après cela, je n’ai plus de papier à accrocher. Je ne sais pas ce que je ferai de mon fil de lin."
+msgstr "After that, I’ve no more papers to hang. I don’t know what I’ll do with my linen thread."
 
 #: Fallen/valronce
 msgid "La tour penche, la porte est barrée de planches. Sur le seuil, quelqu’un a laissé une paire de bottes bien rangées."
@@ -20140,8 +20136,8 @@ msgid "Romaric. J’ai demandé le poste le plus loin possible. On m’a dit qu�
 msgstr "Romaric. I asked for the farthest posting there was. They told me it no longer existed. I waited. Thank you."
 
 #: Fallen/aldric
-msgid "J’ai fait la moitié des ponts que tu as pris pour venir. Tu n’es pas tombé dans l’eau, donc ça va."
-msgstr "I built half the bridges you crossed to get here. You didn’t end up in the water, so we’re fine."
+msgid "J’ai fait la moitié des ponts que tu as pris pour venir. Tu as les pieds secs, donc ça va."
+msgstr "I built half the bridges you crossed to get here. Your feet are dry, so we’re fine."
 
 #: Fallen/aldric
 msgid "Une pierre, ça ne se décourage pas. J’essaie d’apprendre."
@@ -20156,16 +20152,16 @@ msgid "Maître tailleur de pierre"
 msgstr "Master stonecutter"
 
 #: Fallen/aldric
-msgid "Tu as fait taire deux golems. J’ai récupéré les morceaux. Le muret près du puits, c’est eux. Ils sont plus utiles."
-msgstr "You silenced two golems. I salvaged the pieces. That low wall by the well is them. They’re more useful now."
+msgid "Tu as fait taire deux golems. J’ai récupéré les morceaux. Le muret près de la citerne, c’est eux. Ils sont plus utiles."
+msgstr "You silenced two golems. I salvaged the pieces. That low wall by the cistern is them. They’re more useful now."
 
 #: Fallen/aldric
 msgid "J’ai gravé ton nom sous une marche. Personne ne le verra. Tout le monde marchera dessus. C’est comme ça qu’on tient."
 msgstr "I carved your name under a step. No one will see it. Everyone will walk on it. That’s how things hold up."
 
 #: Fallen/nine
-msgid "Je t’ai vu arriver il y a deux heures. Tu marches bizarrement."
-msgstr "I saw you coming two hours ago. You walk funny."
+msgid "Je te regarde arriver depuis deux heures. Tu marches bizarrement."
+msgstr "I’ve been watching you come up for two hours. You walk funny."
 
 #: Fallen/nine
 msgid "D’ici, tout le monde est petit. Ça aide."
@@ -20184,8 +20180,8 @@ msgid "De la tour, je reconnais ton pas à deux lieues. J’ai le temps de mettr
 msgstr "From the tower I know your walk two leagues off. It gives me time to put the kettle on."
 
 #: Fallen/nine
-msgid "Les trois molosses de la porte. J’ai vu. J’ai applaudi, mais avec le vent, forcément."
-msgstr "The three hounds at the gate. I saw. I applauded, but with this wind, well."
+msgid "Les trois molosses de la porte, j’ai tout vu. J’ai applaudi. Avec ce vent, tu n’as rien dû entendre."
+msgstr "The three hounds at the gate, I saw it all. I applauded. With this wind, you can’t have heard a thing."
 
 #: Fallen/brune
 msgid "On cherche la veine, on pose le coin, on tape une fois. Si tu tapes deux fois, tu as menti à la première."
@@ -20539,7 +20535,7 @@ msgid "Ruée de la souche"
 msgstr "Stump Rush"
 
 #: bêtes de région
-msgid "Fonce sur sa proie à 2 à 5 cases : {dmg} dégâts, et repousse de {push} cases."
+msgid "Fonce sur sa proie, de 2 à 5 cases : {dmg} dégâts, et repousse de {push} cases."
 msgstr "Barrels into its prey from 2 to 5 tiles away: {dmg} damage, and pushes back {push} tiles."
 
 #: bêtes de région
@@ -20583,10 +20579,6 @@ msgid "Dard perdu"
 msgstr "Stray Dart"
 
 #: bêtes de région
-msgid "Jusqu’à 4 cases : {dmg} dégâts."
-msgstr "Up to 4 tiles: {dmg} damage."
-
-#: bêtes de région
 msgid "Coup de cornes"
 msgstr "Horn Butt"
 
@@ -20595,7 +20587,7 @@ msgid "Éboulement"
 msgstr "Rockslide"
 
 #: bêtes de région
-msgid "Dévale à 2 à 6 cases : {dmg} dégâts, et repousse de {push} cases. Mieux vaut ne pas avoir de mur dans le dos."
+msgid "Dévale la pente, de 2 à 6 cases : {dmg} dégâts, et repousse de {push} cases. Mieux vaut ne pas avoir de mur dans le dos."
 msgstr "Thunders down from 2 to 6 tiles away: {dmg} damage, and pushes back {push} tiles. Best not have a wall behind you."
 
 #: bêtes de région
@@ -20619,7 +20611,7 @@ msgid "La forêt charge"
 msgstr "The Forest Charges"
 
 #: bêtes de région
-msgid "Fonce à 2 à 6 cases : {dmg} dégâts, et repousse de {push} cases."
+msgid "Fonce sur sa proie, de 2 à 6 cases : {dmg} dégâts, et repousse de {push} cases."
 msgstr "Charges from 2 to 6 tiles away: {dmg} damage, and pushes back {push} tiles."
 
 #: bêtes de région
@@ -20699,8 +20691,8 @@ msgid "Sangliers-souches"
 msgstr "Stump Boars"
 
 #: bêtes de région
-msgid "Il s’est endormi sous un arbre, un automne. L’arbre a continué. Depuis, on le prend pour une souche, jusqu’au moment où la souche vous prend."
-msgstr "It fell asleep under a tree one autumn. The tree carried on. People take it for a stump ever since, right up until the stump takes them."
+msgid "Il s’est endormi sous un arbre, un automne. L’arbre a continué. Depuis, on le prend pour une souche, jusqu’à ce que la souche charge."
+msgstr "It fell asleep under a tree one autumn. The tree carried on. People have taken it for a stump ever since, right up until the stump charges."
 
 #: bêtes de région
 msgid "Rampe-ronce"
@@ -20783,8 +20775,8 @@ msgid "Reines ambrées"
 msgstr "Amber Queens"
 
 #: bêtes de région
-msgid "Elle ne pond plus depuis longtemps. Elle garde. Quoi, personne n’est revenu avec la réponse, mais plusieurs en sont revenus collants."
-msgstr "She hasn’t laid in a long time. She guards. What, no one has come back with the answer, though several have come back sticky."
+msgid "Elle ne pond plus depuis longtemps. Elle garde quelque chose. Personne ne sait quoi : ceux qui reviennent sont surtout collants."
+msgstr "She hasn’t laid in a long time. She is guarding something. No one knows what: those who come back are mostly just sticky."
 
 #: bêtes de région
 msgid "Cornefoudre"
@@ -20819,7 +20811,7 @@ msgid "Éclat de Cornefoudre"
 msgstr "Thunderhorn Shard"
 
 #: bêtes de région
-msgid "Elle grésille quand on ment près d’elle. Ou quand il va pleuvoir. Ce n’est pas toujours pratique."
+msgid "Il grésille quand on ment à côté. Ou quand il va pleuvoir. Ce n’est pas toujours pratique."
 msgstr "It crackles when someone lies nearby. Or when it’s about to rain. This isn’t always helpful."
 
 #: bêtes de région
@@ -20993,8 +20985,8 @@ msgid "Firmin jure que le Vieux Moustachu n’existe pas. Je vais accrocher la p
 msgstr "Firmin swears Old Whiskers doesn’t exist. I’m going to pin this page up opposite his house."
 
 #: collection
-msgid "SIMPLES"
-msgstr "HERBS"
+msgid "HERBES ET FLEURS"
+msgstr "HERBS AND FLOWERS"
 
 #: collection
 msgid "Elles vont sécher entre deux cartes. Dans dix ans, la page sentira encore."
@@ -21306,8 +21298,8 @@ msgid "{dmg} dégâts jusqu'à 6 cases. Eau ou pluie : {current} dégâts à tou
 msgstr "{dmg} damage up to 6 tiles away. Water or rain: {current} damage to everyone touching it, allies included."
 
 #: Cards/magic_lightning_a:Description
-msgid "{dmg} dégâts à la cible et aux ennemis autour. Dans l'eau : {current} dégâts de plus, alliés compris."
-msgstr "{dmg} damage to the target and enemies around it. In water: {current} extra damage, allies included."
+msgid "{dmg} dégâts à la cible et aux ennemis autour. Eau ou pluie : {current} dégâts de plus, alliés compris."
+msgstr "{dmg} damage to the target and enemies around it. Water or rain: {current} extra damage, allies included."
 
 #: Peddlers/sidonie:Chatter
 msgid "« Avant, je faisais demi-tour au dernier carrefour. Le cheval a mis une semaine à y croire. »"
@@ -21334,8 +21326,8 @@ msgid "« Monte, il reste une place entre le fromage et la dame. La dame est des
 msgstr "“Climb in, there’s a seat between the cheese and the lady. The lady got off.”"
 
 #: Peddlers/sidonie:Greetings
-msgid "« Non, on ne s’est jamais vues. Celle de l’autre village, c’est ma cousine. Elle s’appelle Sidonie aussi. »"
-msgstr "“No, we’ve never met. The one in the other village is my cousin. She’s called Sidonie too.”"
+msgid "« Non, tu ne m’as jamais vue. Celle de l’autre village, c’est ma cousine. Elle s’appelle Sidonie aussi. »"
+msgstr "“No, you’ve never seen me before. The one in the other village is my cousin. She’s called Sidonie too.”"
 
 #: Peddlers/sidonie:Chatter
 msgid "« Nous sommes six cousines, et toutes Sidonie. Grand-mère n’aimait pas chercher. »"
@@ -21354,8 +21346,8 @@ msgid "« TU AVAIS QUELQUE CHOSE À ME DEMANDER ? »"
 msgstr "“YOU HAD SOMETHING TO ASK ME?”"
 
 #: Peddlers/sidonie:Farewell
-msgid "« Te voilà rendu. Attention à la marche, il n’y en a pas. »"
-msgstr "“Here you are. Mind the step, there isn’t one.”"
+msgid "« Nous y voilà. Attention à la marche, il n’y en a pas. »"
+msgstr "“Here we are. Mind the step, there isn’t one.”"
 
 #: WorldController.Favours
 msgid "« {0} »\n\nIl faut : {1}."
@@ -21642,8 +21634,8 @@ msgid "Fil droit"
 msgstr "Straight Edge"
 
 #: ajout
-msgid "Il manquait à son sourire. Le tien va mieux."
-msgstr "It was missing from his smile. Yours looks better."
+msgid "Le Rieur sourit toujours. Avec une dent de moins."
+msgstr "The Grinner is still smiling. With one tooth fewer."
 
 #: ajout
 msgid "Il ne s'en servait plus."
@@ -21726,8 +21718,8 @@ msgid "Ton coup appuyé fait {0} dégâts de plus"
 msgstr "Your pressed blow deals {0} more damage"
 
 #: ajout
-msgid "Ton coup appuyé rapporte moitié plus."
-msgstr "Your pressed blow gains half as much again."
+msgid "Le bonus de dégâts de ton coup appuyé augmente de moitié."
+msgstr "Your pressed blow's bonus damage goes up by half."
 
 #: ajout
 msgid "Ton premier pas de chaque tour ne coûte rien."
@@ -21774,8 +21766,8 @@ msgid "Une parade parfaite blesse de 2 tous les ennemis au contact."
 msgstr "A perfect parry deals 2 to every enemy next to you."
 
 #: ajout
-msgid "Une parade parfaite te rend 2 PD au tour suivant."
-msgstr "A perfect parry gives you 2 DP next turn."
+msgid "Une parade parfaite te rend 2 PD au tour suivant, une fois par tour."
+msgstr "A perfect parry gives you back 2 DP next turn, once per turn."
 
 #: ajout
 msgid "« Le grand noir est revenu rôder. Il sourit. Quand il sourit, nous, on rentre. »"
@@ -22026,8 +22018,8 @@ msgid "Jambières du dragon"
 msgstr "Dragon Greaves"
 
 #: Tools/generer_equipement.py
-msgid "Chaque écaille a refusé d’être la dernière."
-msgstr "Every scale refused to be the last one."
+msgid "Elles ne craignent ni le feu, ni les ronces, ni les escaliers."
+msgstr "They fear neither fire, nor brambles, nor stairs."
 
 #: Tools/generer_equipement.py
 msgid "Bottes du dragon"
@@ -22122,8 +22114,8 @@ msgid "Il bourdonne quand la flèche part."
 msgstr "It buzzes when the arrow leaves."
 
 #: Tools/generer_equipement.py
-msgid "Courbe, pour ceux qui se croyaient à l’abri derrière un bras."
-msgstr "Curved, for those who felt safe behind an arm."
+msgid "Courbe comme un crochet. L’ennemi cherche encore d’où c’est venu."
+msgstr "Curved like a hook. The enemy is still wondering where it came from."
 
 #: Tools/generer_equipement.py
 msgid "Bâton de la ruche"
@@ -22274,8 +22266,8 @@ msgid "La partie du dragon qu’on oublie de surveiller."
 msgstr "The part of the dragon people forget to watch."
 
 #: Tools/generer_equipement.py
-msgid "La corde est tiède. La flèche, beaucoup moins longtemps."
-msgstr "The string is warm. The arrow is warmer."
+msgid "La corde est tiède. La flèche, elle, est brûlante."
+msgstr "The string is warm. The arrow is scorching."
 
 #: Tools/generer_equipement.py
 msgid "Griffe du dragon"
@@ -22422,7 +22414,7 @@ msgid "La charrette de la guilde l'emporte. Elle t'attendra dans sa salle, au fo
 msgstr "The guild’s cart takes it. It’ll be waiting in the skinner’s room, at the back of the hall."
 
 #: ajout
-msgid "Le maître se paie dessus. Les plus grands ne se vendent pas : personne n'a de quoi."
+msgid "Le maître se paie dessus. Les plus grands ne se vendent pas : personne n'a de quoi les payer."
 msgstr "The master takes his cut. The greatest ones can’t be sold: nobody could afford them."
 
 #: ajout
@@ -22522,12 +22514,12 @@ msgid "Tendue, grattée, presque belle. Elle a trois trous de flèche. Une étiq
 msgstr "Stretched, scraped, almost pretty. It has three arrow holes. A label reads: “good aim, bad pay”."
 
 #: ajout
-msgid "Cinq lames, six crochets. Sous le vide, une ardoise : « Qui l’a prise sait où il dort. »"
-msgstr "Five blades, six hooks. Under the gap, a slate: “Whoever took it knows where he sleeps.”"
+msgid "Cinq lames, six crochets. Sous le crochet vide, une ardoise : « Rends-la. Je sais où tu dors. »"
+msgstr "Five blades, six hooks. Under the empty hook, a slate: “Give it back. I know where you sleep.”"
 
 #: ajout
-msgid "Il bat. Lentement, mais il bat. Mieux vaut ne pas compter en même temps que lui."
-msgstr "It’s beating. Slowly, but beating. Better not to count along with it."
+msgid "Il bat. Lentement, mais il bat. Mieux vaut ne pas le réveiller."
+msgstr "It’s beating. Slowly, but beating. Better not to wake it."
 
 #: ajout
 msgid "Affronter"
@@ -22706,8 +22698,8 @@ msgid "Surprendre"
 msgstr "Ambush"
 
 #: ajout
-msgid "Trop fatigué"
-msgstr "Too tired"
+msgid "Trop de fatigue"
+msgstr "Too much fatigue"
 
 #: ajout
 msgid "Garde la touche"
@@ -22892,3 +22884,143 @@ msgstr "HDR  ·  ON NEXT LAUNCH"
 #: ajout
 msgid "HDR"
 msgstr "HDR"
+
+#: ajout
+msgid "PLUS DE COURSE"
+msgstr "NO RUNNING"
+
+#: ajout
+msgid "TROP LOURD POUR AVANCER"
+msgstr "TOO HEAVY TO MOVE"
+
+#: ajout
+msgid "ACHÈTE DE TOUT"
+msgstr "BUYS ANYTHING"
+
+#: ajout
+msgid "ACHÈTE SEULEMENT :"
+msgstr "ONLY BUYS:"
+
+#: ajout
+msgid "Tu fuiras au début de ton prochain tour, si aucun coup ne te touche.   ({0} : valider)"
+msgstr "You will escape at the start of your next turn, if nothing hits you.   ({0}: confirm)"
+
+#: ajout
+msgid "FUIR : courir au bord doré. Tu t'échappes au tour suivant, si aucun coup ne te touche."
+msgstr "FLEE: run for the golden edge. You escape next turn, if nothing hits you."
+
+#: ajout
+msgid "Aucune sortie ici : il faut se battre."
+msgstr "No way out here: you have to fight."
+
+#: ajout
+msgid "Trop loin pour fuir ce tour-ci : le bord doré est à {0} cases. Rapproche-t'en."
+msgstr "Too far to flee this turn: the golden edge is {0} tiles away. Get closer."
+
+#: ajout
+msgid "UN LIT À LA GUILDE  ·  {0}"
+msgstr "A BED AT THE GUILD  ·  {0}"
+
+#: ajout
+msgid "OÙ DORMIR ?"
+msgstr "WHERE CAN I SLEEP?"
+
+#: ajout
+msgid "« Je vous garde un lit. Revenez avec de quoi le payer. »"
+msgstr "“I'll keep a bed for you. Come back when you can pay for it.”"
+
+#: ajout
+msgid "« Bien dormi ? Le lit du dessus ronfle, je sais. On ne sait toujours pas qui y dort. »"
+msgstr "“Slept well? The top bunk snores, I know. We still don't know who sleeps there.”"
+
+#: ajout
+msgid "Les dortoirs de la cour. Une nuit complète : PV, endurance et mana."
+msgstr "The dormitory in the courtyard. A full night: HP, stamina and mana."
+
+#: ajout
+msgid "« À l'auberge, {0} : {1} la nuit, soupe comprise. Le petit lit, en haut de votre écran, vous y mène. »"
+msgstr "“At the inn, {0}: {1} a night, soup included. The little bed at the top of your screen leads there.”"
+
+#: ajout
+msgid "TU SAURAS LE VOIR  ·  {0}"
+msgstr "NOW YOU CAN SPOT IT  ·  {0}"
+
+#: ajout
+msgid "couper des feuilles de vacoa"
+msgstr "cut some screwpine leaves"
+
+#: ajout
+msgid "cueillir des gousses de vanille"
+msgstr "pick vanilla pods"
+
+#: ajout
+msgid "cueillir des letchis"
+msgstr "pick lychees"
+
+#: ajout
+msgid "débiter un vieux tamarin"
+msgstr "cut up an old tamarind tree"
+
+#: ajout
+msgid "extraire des éclats de mana"
+msgstr "mine mana shards"
+
+#: ajout
+msgid "ouvrir un filon profond"
+msgstr "open a deep vein"
+
+#: ajout
+msgid "LA MARMITE"
+msgstr "THE COOKING POT"
+
+#: ajout
+msgid "te servir de la soupe"
+msgstr "help yourself to soup"
+
+#: ajout
+msgid "Toujours tiède. Personne ne t'a jamais vu te servir, et personne n'y croit."
+msgstr "Always warm. Nobody has ever seen you take any, and nobody believes it."
+
+#: ajout
+msgid "Tu as déjà plus de la moitié de tes PV : la soupe ne fait pas mieux. Elle est bonne quand même."
+msgstr "You already have more than half your HP: soup can't do better. It's good anyway."
+
+#: ajout
+msgid "Tu la manges trop chaude, comme toujours. Te revoilà debout."
+msgstr "You eat it too hot, as always. Back on your feet."
+
+#: ajout
+msgid "PIÈCE PARFAITE : {0}. Un quart de solidité en plus."
+msgstr "PERFECT PIECE: {0}. A quarter more durability."
+
+#: ajout
+msgid "PIÈCE PARFAITE : {0}. Tu as beaucoup appris."
+msgstr "PERFECT PIECE: {0}. You learned a lot."
+
+#: ajout
+msgid "PIÈCE PARFAITE"
+msgstr "PERFECT PIECE"
+
+#: ajout
+msgid "·  PIÈCE PARFAITE"
+msgstr "·  PERFECT PIECE"
+
+#: ajout
+msgid "·  PLUS DE COURSE"
+msgstr "·  NO RUNNING"
+
+#: ajout
+msgid "·  TROP LOURD POUR AVANCER"
+msgstr "·  TOO HEAVY TO MOVE"
+
+#: ajout
+msgid "{0}  ·  Solidité {1}/{2}{3}"
+msgstr "{0}  ·  Durability {1}/{2}{3}"
+
+#: ajout
+msgid "{0} / {1} KG{2}"
+msgstr "{0} / {1} KG{2}"
+
+#: ajout
+msgid "MÉLANGE PARFAIT"
+msgstr "PERFECT MIX"

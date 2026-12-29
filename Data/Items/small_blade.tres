@@ -8,5 +8,5 @@ script = ExtResource("r1")
 Id = "small_blade"
 Weight = 1.0
 Name = "La lame réussie"
-Description = "Une épée parfaite, à la taille d’une main d’enfant. Elle ne coupe pas : elle pourrait."
+Description = "Une épée parfaite, à la taille d’une main d’enfant. Elle n’a encore jamais rien coupé."
 Icon = ExtResource("r0")

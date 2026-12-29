@@ -161,9 +161,12 @@ public partial class WorldController : IChestHost
     {
         if (villager.Data.ServesSoup && _room is HouseView house && HouseOf(villager) == house)
         {
-            yield return new MenuChoice("UNE ASSIETTE DE SOUPE", EatSoup, true, HasPerk(Data.StoryPerk.WarmHome) ? "Depuis qu'Aubin vient souper, elle en fait pour cinq : tous les PV." : "De quoi se remettre debout : la moitié des PV, jamais plus.");
+            yield return SoupChoice();
         }
     }
+
+    private MenuChoice SoupChoice() => new("UNE ASSIETTE DE SOUPE", EatSoup, true, HasPerk(Data.StoryPerk.WarmHome)
+        ? "Depuis qu'Aubin vient souper, elle en fait pour cinq : tous les PV." : "De quoi se remettre debout : la moitié des PV, jamais plus.");
 
     private string EatSoup()
     {
@@ -173,10 +176,10 @@ public partial class WorldController : IChestHost
         RefreshExplorationHud();
         if (_heroHp == before)
         {
-            return "« Tu n'as pas besoin de soupe, tu as besoin de compagnie. Assieds-toi quand même. »";
+            return "Tu as déjà plus de la moitié de tes PV : la soupe ne fait pas mieux. Elle est bonne quand même.";
         }
 
         SaveNow();
-        return "Tu la manges trop chaude, comme toujours. « Finis. Ensuite, tu me montreras où tu as mal. »";
+        return "Tu la manges trop chaude, comme toujours. Te revoilà debout.";
     }
 }

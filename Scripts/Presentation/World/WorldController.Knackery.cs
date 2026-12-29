@@ -160,7 +160,7 @@ public partial class WorldController
         int price = SalePrice(raw, pure);
         if (price > 0)
         {
-            yield return new MenuChoice($"VENDRE MES NOYAUX  ·  {Coins.Text(price).ToUpperInvariant()}", SellCores, true, "Le maître se paie dessus. Les plus grands ne se vendent pas : personne n'a de quoi.");
+            yield return new MenuChoice($"VENDRE MES NOYAUX  ·  {Coins.Text(price).ToUpperInvariant()}", SellCores, true, "Le maître se paie dessus. Les plus grands ne se vendent pas : personne n'a de quoi les payer.");
         }
 
         if (pure.Any(c => TraitIn(c.Species) is not null) && Engravable().Any())

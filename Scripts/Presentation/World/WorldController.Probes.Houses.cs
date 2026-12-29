@@ -124,6 +124,15 @@ public partial class WorldController
         EatSoup();
         Probe(served >= MaxHeroHp / 2 && served < MaxHeroHp && _heroHp == served, $"la soupe rend {served} PV sur {MaxHeroHp}");
 
+        // Au pied du lit, c'est le lit qu'on propose ; et la marmite reste chaude quand la mère dort.
+        foreach ((string place, TownInteractionKind kind) in new[] { ("Bed", TownInteractionKind.Bed), ("Pot", TownInteractionKind.Supper) })
+        {
+            Vector3 spot = home.GetNode<Node3D>($"Interactions/{place}").GlobalPosition;
+            _heroView.SnapTo(home.Navigator.FindPath(home.Flat(_heroView.GlobalPosition), home.Flat(spot)) is { Count: > 0 } way ? home.ToGlobal(new Vector3(way[^1].X, 0f, way[^1].Y)) : spot);
+            await Frames(3);
+            Probe(home.Walker.Offered?.Kind == kind, $"devant {place}, on propose {home.Walker.Offered?.Kind.ToString() ?? "rien"}");
+        }
+
         // Les trophées : une tête par espèce, un souvenir par donjon, et ils se gardent.
         LeaveRoom();
         foreach (MonsterResource beast in Species.Where(s => s.Trophy is not null).Take(7))

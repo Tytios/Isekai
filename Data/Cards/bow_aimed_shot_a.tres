@@ -6,20 +6,20 @@
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r2")
-Amount = 14
+Amount = 10
 
 [resource]
 script = ExtResource("r1")
 Illustration = ExtResource("r0")
 Id = "bow_aimed_shot_a"
 Name = "Œil de faucon"
-Description = "La flèche part à ton prochain tour : {dmg} dégâts si la cible est encore à portée (2 à 8)."
+Description = "La flèche part à ton prochain tour : {dmg} dégâts si la cible est encore à portée (2 à 6)."
 Kind = 0
 Family = "bow"
 Targeting = 0
-Cost = 5
+Cost = 6
 MinRange = 2
-MaxRange = 8
+MaxRange = 6
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false

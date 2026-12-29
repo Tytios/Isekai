@@ -8,7 +8,7 @@
 script = ExtResource("script")
 Id = "strong_potion"
 Name = "Grande potion de soin"
-Description = "Le goût est pire, l’effet aussi : 30 PV rendus."
+Description = "Le goût est pire, mais l’effet est meilleur. Rend 30 PV."
 Icon = ExtResource("art")
 Weight = 0.6
 Price = 30

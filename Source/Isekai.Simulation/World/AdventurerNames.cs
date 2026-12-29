@@ -9,7 +9,7 @@ namespace Isekai.Simulation.World;
 public static class AdventurerNames
 {
     private static readonly string[] Companies = { "Compagnie", "Lames", "Gardiens", "Veilleurs", "Frères d'armes", "Chasseurs" };
-    private static readonly string[] Places = { "du Gué", "de l'Aube", "d'Argent", "du Vieux Chêne", "de la Croisée", "des Brumes", "du Loup Gris", "de Pierrefeu" };
+    private static readonly string[] Places = { "du Gué", "de l'Aube", "d'Argent", "du Vieux Chêne", "de la Croisée", "des Falaises", "du Loup Gris", "de Pierrefeu" };
     private static readonly string[] FirstNames = { "Aldric", "Maëlle", "Joran", "Sélène", "Bastien", "Isolde", "Gauvin", "Nora", "Tibalt", "Ysé", "Corentin", "Léane", "Hugues", "Mira", "Edwin", "Anouk" };
 
     /// <summary>Nom d'une nouvelle compagnie, différent des noms déjà pris si possible.</summary>

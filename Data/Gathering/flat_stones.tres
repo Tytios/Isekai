@@ -7,11 +7,9 @@
 script = ExtResource("script")
 Id = "flat_stones"
 Prompt = "ramasser des pierres plates"
-UnknownPrompt = ""
 Profession = 1
 MinLevel = 1
 ItemId = "flat_stone"
-UnknownItemId = ""
 Min = 1
 Max = 2
 Xp = 1

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GatherNodeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/ore_vein.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/pioche.glb" id="tool"]
+
+[resource]
+script = ExtResource("script")
+Id = "deep_vein"
+Prompt = "ouvrir un filon profond"
+Profession = 1
+MinLevel = 5
+ItemId = "iron_ore"
+Min = 4
+Max = 6
+Xp = 14
+Feature = 2
+Rarity = 12
+RegrowSeconds = 1800
+Model = ExtResource("model")
+Scale = 1.2
+Tool = ExtResource("tool")
+Gesture = "Work_Mine"
+ChipColor = Color(0.6, 0.63, 0.7, 1)
+Sound = 32

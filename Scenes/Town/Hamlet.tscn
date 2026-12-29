@@ -453,7 +453,7 @@ metadata/prompt = "entrer dans le hall de la guilde"
 [node name="TavernDoor" type="Marker3D" parent="Interactions"]
 position = Vector3(11.6, 0, -14.9)
 metadata/kind = "Enter"
-metadata/prompt = "entrer à la taverne"
+metadata/prompt = "entrer à l'auberge du Chaudron Bavard"
 
 [node name="Workshop" type="Marker3D" parent="Interactions"]
 position = Vector3(-9.6, 0, -6.6)

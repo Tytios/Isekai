@@ -98,7 +98,7 @@ Place = "home"
 
 [sub_resource type="Resource" id="house_l1"]
 script = ExtResource("DialogueLineResource")
-Text = "Tu es entré, tu ressortiras. Deux traits. J’aime les visites simples."
+Text = "Un trait quand tu entres, un trait quand tu sors. J’aime les visites simples."
 Place = "home"
 
 [sub_resource type="Resource" id="house_l2"]

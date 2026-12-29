@@ -77,7 +77,7 @@ When = 1
 
 [sub_resource type="Resource" id="home_l1"]
 script = ExtResource("line_script")
-Text = "Baisse la voix. Encore est en convalescence."
+Text = "Baisse la voix. J’ai une lampe en convalescence."
 Place = "home"
 
 [sub_resource type="Resource" id="home_l2"]

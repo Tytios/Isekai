@@ -417,7 +417,7 @@ public partial class WorldController
             if (record.Spoil is { } spoil)
             {
                 _spoils.Add(spoil);
-                text += $" Dans son cuir : {WeaponName(spoil.WeaponId)}, qui était à {spoil.Party}. La guilde saura quoi en faire.";
+                text += $" Plantée dans son dos, une arme : {WeaponName(spoil.WeaponId)}, qui était à {spoil.Party}. La guilde saura quoi en faire.";
             }
         }
 
@@ -481,8 +481,8 @@ public partial class WorldController
         if (!victimIsHero)
         {
             _rumors.Spread(spoil is null
-                ? $"{victim} est tombé face à {winner.DisplayName}. Niveau {winner.Level}, maintenant. Ça lui a donné de l'appétit."
-                : $"{victim} est tombé face à {winner.DisplayName}. Il se promène avec une de leurs armes dans le dos. Je ne plaisante pas.");
+                ? $"Mauvaise journée pour {victim} : {winner.DisplayName} a gagné le combat. La bête est passée au niveau {winner.Level}, et ça lui a ouvert l'appétit."
+                : $"Mauvaise journée pour {victim} : {winner.DisplayName} a gagné, et se promène avec une de leurs armes dans le dos. Je ne plaisante pas.");
         }
     }
 
@@ -495,7 +495,7 @@ public partial class WorldController
             && won.Where(m => m.Herd is not null).OrderByDescending(m => m.IsAlpha).FirstOrDefault() is { } winner)
         {
             Crown(winner, lost[0].Data.Name, victimIsHero: false, rival: true, null);
-            _rumors.Spread($"Un {winner.Data.Name.ToLowerInvariant()} a eu raison d'un {lost[0].Data.Name.ToLowerInvariant()}. Ça ne se fait pas, normalement. Il est devenu l'alpha des siens.");
+            _rumors.Spread($"Combat de bêtes, {winner.Data.Name.ToLowerInvariant()} contre {lost[0].Data.Name.ToLowerInvariant()} : c'est le plus faible qui a gagné. Le voilà alpha des siens.");
         }
     }
 

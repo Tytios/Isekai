@@ -7,7 +7,7 @@
 script = ExtResource("1_quest")
 Id = "gather_wood"
 Title = "Bois mort, pas bois vert"
-Description = "Quatre buches. Du bois MORT. Le dernier m’a apporté du bois vert et la taverne a fumé trois jours. TROIS."
+Description = "Quatre bûches. Du bois MORT. Le dernier m’a apporté du bois vert et la taverne a fumé trois jours. TROIS."
 Author = "Marthe"
 Hand = 2
 Kind = 1

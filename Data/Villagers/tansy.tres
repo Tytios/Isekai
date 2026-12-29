@@ -33,7 +33,7 @@ Place = "guild"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("4_line")
-Text = "Je suis nouvelle. J’ai déjà appris où est la bière, et où n’est pas la sortie de secours. Il n’y en a pas."
+Text = "Je suis nouvelle. J’ai déjà trouvé la bière. La sortie de secours, je la cherche encore. Il n’y en a pas."
 MinRank = 0
 MaxRank = 99
 When = 0

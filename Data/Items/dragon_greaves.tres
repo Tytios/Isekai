@@ -7,7 +7,7 @@
 script = ExtResource("script")
 Id = "dragon_greaves"
 Name = "Jambières du dragon"
-Description = "Chaque écaille a refusé d’être la dernière."
+Description = "Elles ne craignent ni le feu, ni les ronces, ni les escaliers."
 Icon = ExtResource("art")
 Weight = 4.2
 Price = 1540

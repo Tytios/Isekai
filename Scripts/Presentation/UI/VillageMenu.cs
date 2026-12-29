@@ -141,6 +141,15 @@ public partial class VillageMenu : CanvasLayer
 
     public bool IsOpen => Visible;
 
+    /// <summary>Taille de la fenêtre : elle ne doit pas bouger quand on parcourt les objets.</summary>
+    public Vector2 WindowSize => _window.Size;
+
+    private PanelContainer _window = null!;
+
+    /// <summary>Montre le détail d'une case, comme d'un survol.</summary>
+    public void PointAt(string key) => Hover(key);
+
+
     public override void _Ready()
     {
         Layer = 5;
@@ -154,7 +163,7 @@ public partial class VillageMenu : CanvasLayer
         center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(center);
 
-        var window = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(1180, 820) };
+        PanelContainer window = _window = new PanelContainer { ThemeTypeVariation = "SystemWindow", CustomMinimumSize = new Vector2(1180, 820) };
         center.AddChild(window);
 
         var box = new VBoxContainer();
@@ -177,7 +186,7 @@ public partial class VillageMenu : CanvasLayer
         _footer = new VBoxContainer();
         box.AddChild(_footer);
 
-        _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart }.Tint(GoldColor);
+        _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(0f, 30f) }.Tint(GoldColor);
         box.AddChild(_message);
 
         var leave = new Button { Text = "PARTIR", CustomMinimumSize = new Vector2(240, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
@@ -416,6 +425,8 @@ public partial class VillageMenu : CanvasLayer
         _content.AddChild(columns);
 
         Trader keeper = Keeper;
+        _content.AddChild(TradeSign(keeper));
+        _content.MoveChild(columns, -1);
         IReadOnlyList<Trader> town = _host.Traders;
         IEnumerable<ItemSlot> weapons = _host.Weapons.Values
             .Where(w => w.BuyPrice > 0 && !_host.OwnsWeapon(w.Id) && _host.Market.Stock($"w:{w.Id}") > 0 && keeper.Carries($"w:{w.Id}", town))
@@ -441,15 +452,33 @@ public partial class VillageMenu : CanvasLayer
                 e.Pile.Count > 1 ? $"×{e.Pile.Count}" : string.Empty));
         columns.AddChild(TradeColumn($"TON SAC  ·  {(InputActions.OnPad ? "DEUX APPUIS" : "ALT + CLIC")} : VENDRE", mine, out _bag));
 
-        var panel = new PanelContainer { ThemeTypeVariation = "Row", CustomMinimumSize = new Vector2(0, 150) };
         _detail = new HBoxContainer();
         _detail.AddThemeConstantOverride("separation", 14);
-        panel.AddChild(_detail);
-        _footer.AddChild(panel);
+        _footer.AddChild(ItemText.Steady(_detail, 178f));
         BuildTradeDetail(_traded);
     }
 
     private HBoxContainer _detail = null!;
+
+    /// <summary>Ce qu'il achète, en images : on le sait avant d'avoir vidé son sac sur le comptoir.</summary>
+    private Control TradeSign(Trader keeper)
+    {
+        var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        row.AddThemeConstantOverride("separation", 5);
+        if (keeper.General)
+        {
+            row.AddChild(new Label { Text = "ACHÈTE DE TOUT", ThemeTypeVariation = "NoticeLabel" }.Tint(GoldColor));
+            return row;
+        }
+
+        row.AddChild(new Label { Text = "ACHÈTE SEULEMENT :", ThemeTypeVariation = "NoticeLabel" }.Tint(GoldColor));
+        foreach (string id in keeper.Wares.Where(w => _host.Items.TryGetValue(w, out ItemResource? item) && item.Price > 0))
+        {
+            row.AddChild(new ItemSlot(_host.Items[id].Icon, ItemName(id), size: 38f) { FocusMode = Control.FocusModeEnum.None, Disabled = true });
+        }
+
+        return row;
+    }
 
     private static Control TradeColumn(string title, IEnumerable<ItemSlot> slots, out ScrollContainer scroll)
     {
@@ -806,10 +835,10 @@ public partial class VillageMenu : CanvasLayer
         _content.AddChild(new HSeparator());
         _content.AddChild(Muted($"Sans le sou ? {_person?.Name ?? "La cuisine"} a une pile d'écuelles. Lave-les, et le foin au-dessus des chevaux est à toi quelques heures."));
         bool useful = _host.Stamina.Current < _host.Stamina.Max * Inn.HayloftStamina;
-        AddInnChoice(useful ? "FAIRE LA PLONGE  ·  GRATUIT" : "PAS ASSEZ FATIGUÉ POUR LE FOIN", useful, () =>
+        AddInnChoice(useful ? "FAIRE LA PLONGE  ·  GRATUIT" : "PAS ASSEZ SOMMEIL POUR LE FOIN", useful, () =>
         {
             bool done = _host.SleepInHayloft();
-            After(done, done ? "Trente-sept écuelles plus tard, tu dors tout habillé. Un cheval a mangé ton oreiller." : "Tu n'es pas assez fatigué pour dormir là-haut.");
+            After(done, done ? "Trente-sept écuelles plus tard, tu dors avec tes bottes. Un cheval a mangé ton oreiller." : "Tu n'as pas assez sommeil pour dormir là-haut.");
         });
     }
 
@@ -833,7 +862,7 @@ public partial class VillageMenu : CanvasLayer
             return;
         }
 
-        _content.AddChild(Muted("Un entraînement suivi l'est pour toujours."));
+        _content.AddChild(Muted("Ce que tu apprends ici est acquis pour toujours."));
         foreach ((TrainingResource training, bool learned, bool rankOk) in _host.Trainings)
         {
             var panel = new PanelContainer { ThemeTypeVariation = "Row" };

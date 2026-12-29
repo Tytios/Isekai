@@ -49,7 +49,7 @@ public static class RuinVisit
         {
             new("ton expérience", visitor.Level >= 8 ? 2 : visitor.Level >= 4 ? 1 : 0),
             new("on t'a parlé des lieux", visitor.KnowsPlace ? 1 : 0),
-            new("tu n'es pas seul", visitor.HasCompany ? 1 : 0),
+            new("tu as de la compagnie", visitor.HasCompany ? 1 : 0),
             new("tu tombes de fatigue", visitor.IsWorn ? -1 : 0),
             new("on n'y voit rien, la nuit", visitor.IsNight ? -1 : 0),
         };

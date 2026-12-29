@@ -400,7 +400,7 @@ public partial class WorldController
         string name = $"{prey.DisplayName}  ·  niv. {prey.Level}";
         return new Offer(AttackText(prey), open, ContourKind.Attack, prey.View)
         {
-            Word = !_stamina.CanEngage ? "Trop fatigué" : _crouching && !prey.Awareness.Alerted ? "Surprendre" : "Attaquer",
+            Word = !_stamina.CanEngage ? "Trop de fatigue" : _crouching && !prey.Awareness.Alerted ? "Surprendre" : "Attaquer",
             Detail = gap >= 3 ? $"{name}  ·  mortel" : name,
             Danger = gap >= 1,
         };
@@ -411,7 +411,7 @@ public partial class WorldController
     {
         if (!_stamina.CanEngage)
         {
-            return $"{monster.DisplayName} : tu es trop épuisé pour attaquer";
+            return $"{monster.DisplayName} : trop de fatigue pour attaquer";
         }
 
         int gap = monster.Level - _progress.Level;

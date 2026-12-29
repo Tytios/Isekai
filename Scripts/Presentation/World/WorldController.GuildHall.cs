@@ -219,6 +219,7 @@ public partial class WorldController
         CameraRig.Confine = room.Confine;
         CameraRig.ZoomTo(room is HouseView ? HouseZoom : HallZoom);
         _atmosphere.Indoors = true;
+        _questPanel?.Recall();
         RefreshObjective();
         string crowd = room is TavernView tavern ? $" : {tavern.Crowd.Count} clients, décor {tavern.Decor.Count} objets" : string.Empty;
         Log.Info(LogCategory, $"Entrée dans une salle ({room.Name}){crowd} ({Time.GetTicksMsec() - started} ms).");
@@ -233,6 +234,7 @@ public partial class WorldController
 
         room.Leave(Camera);
         _room = null;
+        _questPanel?.Recall();
         // La bagarre se finit sans nous : on n'a pas vu qui a gagné, les paris sont rendus.
         SettleBet(-1);
         CameraRig.Confine = null;
@@ -447,7 +449,7 @@ public partial class WorldController
             {
                 Hall.Board.PinnedByOther(place, trip.QuestId, trip.Survivors == 0
                     ? $"{GroupName(trip.Seed)} ne sont pas revenus. Elwen remet leur papier au tableau."
-                    : $"{GroupName(trip.Seed)} sont rentrés. Leur quête, non.");
+                    : $"{GroupName(trip.Seed)} sont rentrés sans avoir fini leur quête.");
             }
         }
     }

@@ -295,7 +295,7 @@ public partial class WorldController
                 GiveStartingGear(wear: false);
                 Game.Instance.Audio.Play(Sfx.Equip);
                 Catalog.StartingGear.ToList().ForEach(i => _toasts.Show(i.Icon, i.Name));
-                text = "« Pas mal. Tes cartes viennent de ton arme : change d'arme, change de style. Prends-en une au râtelier, là, et essaie-la. »";
+                text = "« Pas mal. Tes coups viennent de ton arme : change d'arme, change de style. Prends-en une au râtelier, là, et essaie-la. »";
                 TutorialDid(TutorialAction.Talked);
                 break;
             case TutorialStep.TryWeapon:
@@ -309,7 +309,7 @@ public partial class WorldController
                 text = "« Va me cueillir de l'ayapana, à droite de la cour. Tiges rouges, feuilles étroites, ça calme à peu près tout. »";
                 break;
             case TutorialStep.Dress:
-                text = "« Ouvre ton sac et habille-toi. Et accroche le bandage à ta ceinture : en combat, il devient une carte. »";
+                text = "« Ouvre ton sac et habille-toi. Et accroche le bandage à ta ceinture : en combat, tu l'auras sous la main. »";
                 break;
             case TutorialStep.Graduate:
                 Graduate();
@@ -317,7 +317,7 @@ public partial class WorldController
                 TutorialDid(TutorialAction.Talked);
                 _headToGuild = true;
                 BeginFirstDays();
-                Hud.Flash("FORMATION TERMINÉE", "Tu es un aventurier de rang F.", 2.6);
+                Hud.Flash("FORMATION TERMINÉE", "Ton rang d'aventurier : F.", 2.6);
                 break;
             default:
                 text = FirstDayTalk(HildaId) ?? "« De retour ? J'ai mieux que les mannequins, maintenant : un parchemin qui rejoue ce que tu as croisé dehors. »";
@@ -357,13 +357,13 @@ public partial class WorldController
     {
         string[] advice =
         {
-            "« Approche une bête par derrière, sans courir : tu frapperas la première. »",
+            "« Approche une bête par-derrière, sans courir : tu frapperas avant elle. »",
             "« Un coup préparé fait mal, mais l'ennemi peut s'écarter. Garde-le pour une proie acculée. »",
             $"« Tes métiers se consultent avec {InputActions.KeyOf(InputActions.Trades)}. Près d'un feu, tu peux cuisiner et préparer des fioles. »",
             "« La potion de soin ? Trouve un maître à l'atelier, ou fouille les ruines. »",
             $"« Une arme en main, une autre dans le dos : {InputActions.KeyOf(InputActions.SwapWeapon)} les échange, même en plein combat. Le coup qui suit porte plus fort. »",
             "« Une pierre, une branche, une poignée de sable : ça ne sert qu'une fois, mais ça sert. »",
-            "« Le feu de camp te soigne, mais seule l'auberge efface toute la fatigue. »",
+            "« Le feu de camp te soigne, mais seul un vrai lit efface toute la fatigue. »",
         };
         return advice[_advice++ % advice.Length];
     }

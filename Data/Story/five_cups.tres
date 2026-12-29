@@ -72,7 +72,7 @@ script = ExtResource("e0")
 Id = "purse"
 Label = "PRENDRE LA CAISSE ET LE MOT"
 Reply = "Dix-sept ans, et il ne manque pas une pièce. Un vieux sentier monte encore vers le nord."
-Note = "La caisse n’a jamais quitté le camp. Aubin non plus n’a rien volé. J’ai tout pris avec moi, pour le lui rendre."
+Note = "La caisse n’a jamais quitté le camp. Aubin n’a rien volé. J’ai tout pris avec moi, pour le lui rendre."
 Next = "hut"
 Xp = 20
 

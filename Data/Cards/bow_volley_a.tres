@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r2")
-Amount = 6
+Amount = 5
 AmountPerLevel = 1
 Shape = 1
 Radius = 1
@@ -17,13 +17,13 @@ script = ExtResource("r1")
 Illustration = ExtResource("r0")
 Id = "bow_volley_a"
 Name = "Averse"
-Description = "Le ciel se couvre de traits.\n{dmg} dégâts à la cible et à tous les ennemis autour d'elle, portée 3 à 6."
+Description = "Le ciel se couvre de traits.\n{dmg} dégâts à la cible et à tous les ennemis autour d'elle, portée 3 à 5."
 Kind = 0
 Family = "bow"
 Targeting = 0
 Cost = 6
 MinRange = 3
-MaxRange = 6
+MaxRange = 5
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false

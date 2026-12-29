@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "storm_earring"
 Name = "Éclat de Cornefoudre"
-Description = "Elle grésille quand on ment près d’elle. Ou quand il va pleuvoir. Ce n’est pas toujours pratique."
+Description = "Il grésille quand on ment à côté. Ou quand il va pleuvoir. Ce n’est pas toujours pratique."
 Icon = ExtResource("r1")
 Weight = 0.2
 Price = 4200

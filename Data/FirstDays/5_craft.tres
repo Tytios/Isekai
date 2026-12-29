@@ -10,6 +10,6 @@ Deed = 4
 Goal = "Fabrique ou cuisine quelque chose [{trades}]"
 Person = "marthe"
 Errand = "Fais-le savoir à Marthe, à l'auberge"
-Speech = "C’est toi qui as fait ça ? … Je n’ai pas dit que c’était bon, j’ai dit que je finissais. Au feu de camp, regarde tes cartes : celles que tu uses le plus finissent par évoluer."
+Speech = "C’est toi qui as fait ça ? … Je n’ai pas dit que c’était bon, j’ai dit que je finissais. Au feu de camp, repense à tes coups : ceux que tu répètes le plus finissent par évoluer."
 Coins = 25
 Items = [ExtResource("i0")]

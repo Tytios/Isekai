@@ -7,8 +7,8 @@
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r2")
-Amount = 8
-AmountPerLevel = 2
+Amount = 7
+AmountPerLevel = 1
 IgnoresBlock = false
 Hits = 1
 
@@ -22,13 +22,13 @@ script = ExtResource("r1")
 Illustration = ExtResource("r0")
 Id = "bow_volley_b"
 Name = "Flèches de feu"
-Description = "Une salve enflammée.\n{dmg} dégâts, portée 3 à 6. L'herbe prend feu sous la cible."
+Description = "Une salve enflammée.\n{dmg} dégâts, portée 3 à 5. L'herbe prend feu sous la cible."
 Kind = 0
 Family = "bow"
 Targeting = 0
 Cost = 6
 MinRange = 3
-MaxRange = 6
+MaxRange = 5
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false

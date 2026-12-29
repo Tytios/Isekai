@@ -58,7 +58,10 @@ public partial class CombatController : Node
     private static readonly Color InfoColor = new(0.863f, 0.902f, 0.949f);
     private static readonly Color GoldColor = new(1f, 0.784f, 0.341f);
     private static readonly Color OutsideColor = new(0.01f, 0.015f, 0.03f, 0.62f);
-    private static readonly Color ExitColor = new(0.86f, 0.90f, 0.96f, 0.2f);
+    private static readonly Color ExitColor = new(0.96f, 0.90f, 0.66f, 0.3f);
+
+    /// <summary>Les sorties, quand on pense à fuir : elles sautent aux yeux.</summary>
+    private static readonly Color ExitCallColor = new(1f, 0.86f, 0.35f, 0.85f);
     private static readonly Color ReachColor = new(0.247f, 0.663f, 1f, 0.12f);
     private static readonly Color PathColor = new(0.498f, 0.816f, 1f, 0.5f);
     private static readonly Color PlannedPathColor = new(0.247f, 0.663f, 1f, 0.55f);
@@ -210,6 +213,7 @@ public partial class CombatController : Node
         _hud.CardDropped += OnCardDropped;
         _hud.EndTurnPressed += OnEndTurnPressed;
         _hud.FleePressed += OnFleePressed;
+        _hud.FleePointed += OnFleePointed;
         _hud.SwapPressed += OnSwapPressed;
         _hud.OrderPressed += OnOrderPressed;
         _hud.PlanSlotPressed += OnPlanSlotPressed;
@@ -1174,13 +1178,88 @@ public partial class CombatController : Node
         Pump();
     }
 
+    /// <summary>Appuie sur FUIR (contrôles automatiques).</summary>
+    /// <returns>Vrai si une sortie est à portée : la fuite doit alors finir dans la file.</returns>
+    public bool PressFlee()
+    {
+        bool way = _plan is { } plan && (plan.Projected.ExitCells.Contains(plan.Ghost.Position) || WayOut() is not null);
+        OnFleePressed();
+        return way;
+    }
+
     private void OnFleePressed()
     {
+        if (!_awaitingPlayer || _plan is not { TurnEnds: false } plan)
+        {
+            return;
+        }
+
+        _selected = null;
+        if (plan.Projected.ExitCells.Contains(plan.Ghost.Position))
+        {
+            Queue(plan.TryAddFlee());
+        }
+        else if (WayOut() is { } exit)
+        {
+            // Un seul appui suffit : le héros court à la sortie la plus proche, puis tente sa chance.
+            Walk(exit);
+            _fleeFrom = exit;
+            if (_awaitingPlayer)
+            {
+                // Déjà arrivé (rien à animer) : la fuite s'ajoute sans attendre.
+                RefreshPlan();
+            }
+        }
+        else
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Error);
+            _fleeing = true;
+            RefreshPlan();
+        }
+    }
+
+    /// <summary>La sortie où le héros court : la fuite s'ajoute dès qu'il y est.</summary>
+    private HexCoord? _fleeFrom;
+
+    /// <summary>Le joueur pense à fuir (souris sur le bouton, ou sortie trop loin) : on lui montre par où.</summary>
+    private bool _fleeing;
+
+    private void OnFleePointed(bool pointed)
+    {
+        _fleeing = pointed;
         if (_awaitingPlayer && _plan is not null)
         {
-            _selected = null;
-            Queue(_plan.TryAddFlee());
+            RefreshPlan();
         }
+    }
+
+    /// <summary>La sortie la plus proche qu'on peut atteindre ce tour-ci, sans traverser le feu si possible.</summary>
+    private HexCoord? WayOut()
+    {
+        if (_plan is not { } plan)
+        {
+            return null;
+        }
+
+        List<HexCoord> ways = _reachable.Keys.Where(c => plan.Projected.ExitCells.Contains(c) && WalkWhen(c) != WalkTiming.Never)
+            .OrderBy(c => _session.FireOnTheWay(_hero, c)).ThenBy(c => _reachable[c]).ThenBy(c => c.Q).ThenBy(c => c.R).ToList();
+        return ways.Count > 0 ? ways[0] : null;
+    }
+
+    private string FleeHint(CombatSession view, Combatant ghost)
+    {
+        if (_plan!.Actions.Any(a => a is PlannedFlee))
+        {
+            return $"Tu fuiras au début de ton prochain tour, si aucun coup ne te touche.   ({InputActions.KeyOf(InputActions.EndTurn)} : valider)";
+        }
+
+        if (view.ExitCells.Contains(ghost.Position) || WayOut() is not null)
+        {
+            return "FUIR : courir au bord doré. Tu t'échappes au tour suivant, si aucun coup ne te touche.";
+        }
+
+        int far = view.ExitCells.Count == 0 ? 0 : view.ExitCells.Min(c => c.DistanceTo(ghost.Position));
+        return far == 0 ? "Aucune sortie ici : il faut se battre." : $"Trop loin pour fuir ce tour-ci : le bord doré est à {far} cases. Rapproche-t'en.";
     }
 
     /// <summary>Change d'arme dans la file ; appuyer encore y renonce.</summary>
@@ -1255,6 +1334,12 @@ public partial class CombatController : Node
         }
 
         _reachable = CellsToWalk(_plan);
+        if (_fleeFrom is { } way && _plan.Ghost.Position == way)
+        {
+            _fleeFrom = null;
+            Game.Instance.Audio.PlayUi(_plan.TryAddFlee() ? UiSound.Select : UiSound.Error);
+        }
+
         if (_selected is not null && !_plan.Projected.CanPlay(_plan.Ghost, _selected))
         {
             _selected = null;
@@ -1366,7 +1451,7 @@ public partial class CombatController : Node
         RefreshEnemies();
         RefreshPreviewLabels();
         RefreshOrders();
-        _hud.SetActions(canEndTurn: true, canFlee: !_plan.TurnEnds && view.ExitCells.Contains(ghost.Position), SwapOffer());
+        _hud.SetActions(canEndTurn: true, canFlee: !_plan.TurnEnds && view.ExitCells.Count > 0, SwapOffer());
 
         var hints = new List<(HexCoord, Color)>(FireHints(view));
         hints.AddRange(FloodHints(view));
@@ -1465,9 +1550,15 @@ public partial class CombatController : Node
                 }
                 else if (view.ExitCells.Contains(cell))
                 {
-                    hint = "Case de fuite : depuis ici, tu peux tenter de fuir.";
+                    hint = "Bord doré : c'est par ici qu'on fuit.";
                 }
             }
+        }
+
+        if (_fleeing || _plan.Actions.Any(a => a is PlannedFlee))
+        {
+            hint = FleeHint(view, ghost);
+            hints.AddRange(view.ExitCells.Select(c => (c, ExitCallColor)));
         }
 
         _hud.SetHint(_otherText + HintOr(hint) + _clash);
@@ -1767,6 +1858,7 @@ public partial class CombatController : Node
         _hud.CardDropped -= OnCardDropped;
         _hud.EndTurnPressed -= OnEndTurnPressed;
         _hud.FleePressed -= OnFleePressed;
+        _hud.FleePointed -= OnFleePointed;
         _hud.SwapPressed -= OnSwapPressed;
         _hud.OrderPressed -= OnOrderPressed;
         ForgetTerrain();

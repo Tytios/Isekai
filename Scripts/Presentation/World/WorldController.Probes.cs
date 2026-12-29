@@ -71,6 +71,7 @@ public partial class WorldController
                 await ProbeMenus();
                 await ProbeCreation();
                 ProbeTrade();
+                await ProbeWindows();
                 await ProbeWalk();
                 await ProbePad();
                 await ProbeMap();
@@ -217,6 +218,8 @@ public partial class WorldController
         }
 
         Probe(_gatherSpots.Count > 20, "presque rien à récolter autour du départ");
+        Probe(_gatherSpots.Count(s => s.Value.Data.Id == FirstPlant && s.Key.DistanceTo(Isekai.Simulation.Hex.HexCoord.Zero) <= 3) >= 2, "pas de vacoa près du départ");
+        Probe(System.Enum.GetValues<Profession>().Where(p => Catalog.Gathering.Any(n => n.Profession == p)).All(p => Catalog.Gathering.Any(n => n.Profession == p && n.MinLevel >= 5)), "un métier de récolte n'a plus rien à découvrir après ses débuts");
     }
 
     /// <summary>La formation, jouée du début à la fin par les mêmes actions que le joueur.</summary>
@@ -709,6 +712,44 @@ public partial class WorldController
         _villageMenu.Close();
     }
 
+    /// <summary>Retours du 29/12 : les fenêtres gardent leur taille, le double clic habille, le surpoids se voit.</summary>
+    private async Task ProbeWindows()
+    {
+        string clothes = _itemsById.Keys.First(i => _outfit.CanWear(i) && !_outfit.Worn.Values.Contains(i));
+        _inventory.Add(clothes, 1);
+        _inventory.Add("vital_herb", 1);
+        _inventory.Add("wolf_pelt", 1);
+        _villageMenu.Open(this, MerchantTab, Village!.Villagers.First(v => v.SellsEverythingElse));
+        await Frames(3);
+        Vector2 size = _villageMenu.WindowSize;
+        foreach (string id in _itemsById.Keys.Where((_, i) => i % 9 == 0).Concat(new[] { "vital_herb", "wolf_pelt" }))
+        {
+            _villageMenu.PointAt((_inventory.Count(id) > 0 ? "sell:" : "buy:") + id);
+            await Frames(1);
+            Probe(_villageMenu.WindowSize == size, $"la fenêtre du marchand change de taille sur {id} ({_villageMenu.WindowSize} au lieu de {size})");
+        }
+
+        _villageMenu.Close();
+        _bagMenu.Open(this);
+        await Frames(3);
+        size = _bagMenu.WindowSize;
+        foreach (string id in _inventory.Items.Keys.ToList())
+        {
+            _bagMenu.PointAt($"item:{ItemText.PileKey(id, 0)}");
+            await Frames(1);
+            Probe(_bagMenu.WindowSize == size, $"la fenêtre du sac change de taille sur {id}");
+        }
+
+        _bagMenu.Quick($"item:{ItemText.PileKey(clothes, _bagLayout.Piles(_inventory).ToList().FindIndex(p => p.ItemId == clothes))}");
+        Probe(_outfit.Worn.Values.Contains(clothes), $"le double clic ne fait pas porter {clothes}");
+        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Cancel, Pressed = true });
+        Input.FlushBufferedEvents();
+        Hud.UpdateBurden(SackCapacity * 1.1, SackCapacity);
+        Probe(Hud.ShowsBurden, "le surpoids ne se voit pas");
+        Hud.UpdateBurden(SackCapacity, SackCapacity);
+        Probe(!Hud.ShowsBurden, "le surpoids s'affiche sans raison");
+    }
+
     /// <summary>Le sac se coupe, se réunit et se range sans jamais rien perdre.</summary>
     private void ProbePiles()
     {
@@ -1021,6 +1062,19 @@ public partial class WorldController
         combat.SkipPreparation();
         await Frames(2);
         await ProbeQueue(combat);
+
+        // FUIR : le héros court jusqu'au bord, et la fuite s'ajoute à son arrivée.
+        combat.ClearQueue();
+        bool way = combat.PressFlee();
+        ulong run = Time.GetTicksMsec() + 10000;
+        do
+        {
+            await Frames(2);
+        }
+        while (!combat.IsComposing && Time.GetTicksMsec() < run);
+        Probe(way ? combat.Queued.LastOrDefault() is PlannedFlee : combat.Queued.Count == 0, $"FUIR ne mène pas à la sortie (sortie à portée : {way}, file : {combat.Queued.Count})");
+        Log.Info("Sonde", $"Fuite essayée, sortie à portée : {way}.");
+        combat.ClearQueue();
         int bond = _living?.Companies.All.FirstOrDefault(c => c.Name == name)?.Reputation ?? 0;
         foreach (Combatant foe in combat.Session.Combatants.Where(c => c.Team == Team.Monsters).ToList())
         {

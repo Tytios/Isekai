@@ -424,9 +424,48 @@ def old_stump():
     return b
 
 
-def vein(moon=False):
+def wild_vanilla():
+    """La vanille sauvage : une liane qui s'enroule sur un tronc mort, de larges feuilles, des gousses en grappes."""
+    b, rng = Builder(), random.Random(21)
+    add_limb(b, Vector((0, 0, -.05)), Vector((.06, .02, 1.25)), .120, .075, 7)
+    add_limb(b, Vector((.04, .01, .85)), Vector((-.26, .08, 1.18)), .050, .020, 5)
+    turns, last = 26, None
+    for k in range(turns + 1):
+        t = k / turns
+        a, r = t * math.tau * 2.4, .150 - .040 * t
+        at = Vector((math.cos(a) * r + .05 * t, math.sin(a) * r + .015 * t, .04 + 1.14 * t))
+        if last:
+            rod(b, last, at, .017, "faham_feuille", sides=5)
+        last = at
+        if k % 3 == 1:
+            leaf(b, at, a, .27, .115, .05, .10, "goyavier_clair" if k % 2 else "combava_feuille")
+        if k % 6 == 4:
+            for j in range(4):
+                way = Vector((math.cos(a + (j - 1.5) * .30), math.sin(a + (j - 1.5) * .30), 0))
+                rod(b, at + way * .02, at + way * .09 + Vector((0, 0, -.24 - .03 * (j % 2))), .013, "gousse_brune" if j % 2 else "gousse_noire", sides=5)
+    crown(b, Vector((-.10, -.06, .02)), .10, ("mousse_f",) * 2, rng, .5)
+    return b
+
+
+def tamarin_trunk():
+    """Un vieux tamarin couché par le vent : son tronc fendu montre le cœur rouge, un bouquet de feuilles tient encore."""
+    b, rng = Builder(), random.Random(23)
+    log(b, (-.95, -.06, .30), (.70, .08, .27), .30, rng, 11)
+    for x, w in ((-.55, .07), (-.10, .10), (.30, .06)):
+        prism(b, [Vector((x - .22, -w, .585)), Vector((x + .22, -w * .6, .575)), Vector((x + .20, w * .7, .575)), Vector((x - .20, w, .585))], Vector((0, 0, .022)), "coeur")
+    for at, to, r in (((.45, .10, .42), (1.02, .30, .86), .085), ((.20, -.12, .40), (.52, -.55, .66), .060)):
+        add_limb(b, Vector(at), Vector(to), r, r * .45, 6)
+        crown(b, Vector(to) + Vector((0, 0, .07)), .27 if r > .07 else .20, ("combava_feuille", "goyavier_clair"), rng, .5)
+    for k in range(5):
+        a = k / 5 * math.tau
+        add_limb(b, Vector((-.92, -.06 + math.cos(a) * .16, .30 + math.sin(a) * .16)), Vector((-1.18, -.06 + math.cos(a) * .42, max(.02, .30 + math.sin(a) * .40))), .060, .020, 5)
+    crown(b, Vector((-.30, .20, .47)), .11, ("mousse_f",) * 2, rng, .45)
+    return b
+
+
+def vein(moon=False, gem="lune"):
     """Un filon : de gros blocs de roche, et le minerai qui en sort par paquets, face visible de tous côtés."""
-    b, rng = Builder(), random.Random(14 if moon else 5)
+    b, rng = Builder(), random.Random({"lune": 14, "mana": 31}[gem] if moon else 5)
     for x, y, z, r, q in ((0, .02, .30, .47, 1.05), (-.36, .16, .18, .32, .9), (.36, -.14, .17, .33, .9), (.10, .36, .15, .27, .9), (-.12, -.36, .13, .26, .8)):
         add_rock(b, Vector((x, y, z)), r, rng, "gangue" if r > .3 else "gangue_sombre", q)
     for k in range(9):
@@ -434,17 +473,17 @@ def vein(moon=False):
         r = .50 - .034 * k
         at = Vector((math.cos(a) * r, math.sin(a) * r, z))
         if moon:
-            crystal(b, at.x * .92, at.y * .92, at.z, .050 + .012 * (k % 3), .20 + .05 * (k % 3), (math.cos(a) * .75, math.sin(a) * .75), "lune")
+            crystal(b, at.x * .92, at.y * .92, at.z, .050 + .012 * (k % 3), .20 + .05 * (k % 3), (math.cos(a) * .75, math.sin(a) * .75), gem)
         else:
             for j in range(3):
                 add_rock(b, at + Vector((rng.uniform(-.07, .07), rng.uniform(-.07, .07), rng.uniform(-.05, .05))), rng.uniform(.070, .115), rng, ("fer_roux", "fer_vif", "fer_roux")[j], .9)
     for k in range(5):  # éclats tombés au pied
         a = k / 5 * math.tau + .5
-        add_rock(b, Vector((math.cos(a) * .68, math.sin(a) * .68, .03)), rng.uniform(.045, .075), rng, "gangue_sombre" if k % 2 else ("lune" if moon else "fer_roux"), .8)
+        add_rock(b, Vector((math.cos(a) * .68, math.sin(a) * .68, .03)), rng.uniform(.045, .075), rng, "gangue_sombre" if k % 2 else (gem if moon else "fer_roux"), .8)
     return b
 
 
-MODELS = {"fallen_logs": fallen_logs, "old_stump": old_stump, "ore_vein": vein, "moon_vein": lambda: vein(True), "ayapana": ayapana, "curcuma": curcuma, "faham": faham, "geranium_tuft": geranium, "goyavier": goyavier, "combava": combava, "worm_soil": worm_soil}
+MODELS = {"fallen_logs": fallen_logs, "old_stump": old_stump, "ore_vein": vein, "moon_vein": lambda: vein(True), "mana_vein": lambda: vein(True, "mana"), "wild_vanilla": wild_vanilla, "tamarin_trunk": tamarin_trunk, "ayapana": ayapana, "curcuma": curcuma, "faham": faham, "geranium_tuft": geranium, "goyavier": goyavier, "combava": combava, "worm_soil": worm_soil}
 
 
 if __name__ == "__main__":

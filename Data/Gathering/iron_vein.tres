@@ -8,11 +8,9 @@
 script = ExtResource("script")
 Id = "iron_vein"
 Prompt = "extraire du minerai"
-UnknownPrompt = ""
 Profession = 1
 MinLevel = 1
 ItemId = "iron_ore"
-UnknownItemId = ""
 Min = 1
 Max = 3
 Xp = 4

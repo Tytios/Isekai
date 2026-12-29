@@ -98,6 +98,7 @@ SafeRadius = 12
 IsRemote = true
 HasMasterKnacker = true
 InnPrice = 30
+GuildBedPrice = 18
 StartingStanding = 0
 LocalPrices = {
 "iron_ingot": 1.2,

@@ -13,6 +13,16 @@ public partial class GesturesResource : Resource
     public PackedScene Hammer { get; set; } = null!;
 
     /// <summary>Enclume de la forge (dessus à 0).</summary>
+    /// <summary>Maillet de pierre, pour le travail à froid loin de toute forge.</summary>
+    [Export]
+    public PackedScene FieldHammer { get; set; } = null!;
+
+    [Export]
+    public PackedScene Mortar { get; set; } = null!;
+
+    [Export]
+    public PackedScene Pestle { get; set; } = null!;
+
     [Export]
     public PackedScene Anvil { get; set; } = null!;
 

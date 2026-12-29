@@ -59,7 +59,7 @@ When = 0
 
 [sub_resource type="Resource" id="l3"]
 script = ExtResource("line_script")
-Text = "Tu rentres par où tu es sorti, et en entier. C’est le règlement. Enfin, c’est le mien."
+Text = "Tu ressors par ici, tu reviens par ici, en un seul morceau. C’est le règlement. Enfin, c’est le mien."
 MinRank = 2
 MaxRank = 99
 When = 0
@@ -71,7 +71,7 @@ Place = "home"
 
 [sub_resource type="Resource" id="home_l2"]
 script = ExtResource("line_script")
-Text = "Anselin ronfle le jour où je dors. Je dors le jour. Réfléchis-y, et plains-moi."
+Text = "Anselin ronfle la nuit. Moi, je dors le jour. C’est pour ça qu’on s’entend si bien."
 Place = "home"
 
 [resource]

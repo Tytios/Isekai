@@ -406,7 +406,7 @@ public partial class WorldController
         QuestDefinition? job = _guild.ActiveQuests.FirstOrDefault(q => q.Id == caravan.Id);
         string hello = trip.OnRoad
             ? caravan.Who.Greetings.Length == 0 ? "« Bonjour. »" : caravan.Who.Greetings[trip.Trip % caravan.Who.Greetings.Length]
-            : job is not null ? $"« C'est toi, l'escorte ? Je t'imaginais plus grand. Bon. {to}, sans s'arrêter. »"
+            : job is not null ? $"« C'est toi, l'escorte ? J'attendais des épaules plus larges. Bon. {to}, sans s'arrêter. »"
             : $"« Je vais à {to}, mais pas sans quelqu'un. J'ai laissé un papier à la guilde. »";
         _choiceMenu.Open(caravan.Who.Name, hello, () =>
         {

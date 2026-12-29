@@ -51,7 +51,7 @@ Place = "bed"
 
 [sub_resource type="Resource" id="l1"]
 script = ExtResource("line_script")
-Text = "Trois foyers. Le premier n’a pas été éteint depuis mon grand-père. On ne sait plus trop comment on ferait."
+Text = "Trois foyers. Le premier brûle depuis mon grand-père. S’il s’éteint, plus personne ne sait comment il l’allumait."
 MinRank = 0
 MaxRank = 99
 When = 0

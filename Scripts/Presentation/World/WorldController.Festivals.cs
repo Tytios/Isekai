@@ -297,7 +297,7 @@ public partial class WorldController
         SaveNow();
         return wins ? $"Tu bats {feast.Champion}. On applaudit, et tu repars avec : {ItemName(feast.Prize)}."
             : total > beat ? "Encore mieux que l'autre fois. Le prix, lui, est déjà dans ton sac."
-            : total == beat ? $"Égalité avec {feast.Champion}. Au village, l'égalité va à la maison."
+            : total == beat ? $"Égalité avec {feast.Champion}. Et en cas d'égalité, c'est le village qui gagne."
             : $"{feast.Champion} garde sa place. Pour l'instant.";
     }
 }

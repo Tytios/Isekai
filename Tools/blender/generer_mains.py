@@ -42,6 +42,10 @@ POSES = {
     "Montre": {"index": (4, 8, 6, 0), "majeur": (38, 52, 30, 0), "annulaire": (50, 60, 34, -3), "auriculaire": (52, 58, 34, -8), "pouce": (50, 30, 30, 8)},
     "Pince": {"index": (62, 48, 14, 0), "majeur": (66, 52, 20, -2), "annulaire": (44, 52, 28, -4), "auriculaire": (40, 52, 30, -9), "pouce": (52, 20, 6, 8)},
     "Poing": {"index": (72, 86, 44, 2), "majeur": (74, 88, 46, 0), "annulaire": (76, 88, 46, -4), "auriculaire": (76, 84, 44, -10), "pouce": (62, 34, 44, 10)},
+    # Autour d'un manche de 3,3 cm : angles calculés pour que chaque phalange le touche sans y entrer. « Manche » le tient
+    # en travers de la paume ; « Marteau » l'incline de 30°, l'index plus haut, comme on tient un outil qui frappe.
+    "Manche": {"index": (84, 38, 70, 2), "majeur": (90, 40, 74, 0), "annulaire": (84, 37, 75, -4), "auriculaire": (65, 29, 59, -10), "pouce": (-5, 55, 40, -36, -42)},
+    "Marteau": {"index": (41, 40, 74, 2), "majeur": (70, 47, 72, 0), "annulaire": (81, 30, 75, -4), "auriculaire": (84, 4, 68, -10), "pouce": (31, 1, 27, -21, -40)},
     "Plat": {"index": (2, 5, 3, 0), "majeur": (3, 6, 4, 0), "annulaire": (4, 7, 5, 0), "auriculaire": (6, 9, 6, 0), "pouce": (-6, 4, 6, 0)},
     # Tenir une feuille par le côté : quatre doigts à plat derrière, le pouce passe devant (dernier nombre : il pivote
     # sur lui-même). La feuille est le plan y = 0,0205 ; angles calculés pour que rien ne la traverse.

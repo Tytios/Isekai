@@ -24,6 +24,9 @@ public enum MapSign
     /// <summary>Un mauvais coin, sur la route.</summary>
     Peril,
     Camp,
+
+    /// <summary>Un lit pour la nuit.</summary>
+    Bed,
     Ruin,
     SearchedRuin,
     Friend,

@@ -87,7 +87,7 @@ When = 1
 
 [sub_resource type="Resource" id="l5"]
 script = ExtResource("4_line")
-Text = "Tu chasses la meute ? Reviens entier, j'ai horreur de nettoyer le sang sur mon plancher."
+Text = "Tu chasses la meute ? Reviens en un seul morceau, j’ai horreur de nettoyer le sang sur mon plancher."
 MinRank = 0
 MaxRank = 99
 Place = ""

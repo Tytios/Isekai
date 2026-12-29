@@ -16,17 +16,17 @@ Lines = PackedStringArray("« {sujet} »… Tu l’as laissé tomber, {quand}. Q
 [sub_resource type="Resource" id="dRuinSearched"]
 script = ExtResource("DeedLinesResource")
 Kind = 2
-Lines = PackedStringArray("Tu es entré dans les ruines, {quand}. Et tu en es ressorti. C’est surtout la deuxième partie qui m’intéresse.", "Fouiller {sujet}… Ma grand-mère disait que les pierres comptent les gens. Elle disait ça de tout, remarque.", "{quand}, on a vu de la lumière du côté des ruines. C’était toi ? Tant mieux. J’avais commencé à barricader.")
+Lines = PackedStringArray("Tu as mis les pieds dans les ruines, {quand}. Et tu les as ramenés. C’est surtout la deuxième partie qui m’intéresse.", "Fouiller {sujet}… Ma grand-mère disait que les pierres comptent les gens. Elle disait ça de tout, remarque.", "{quand}, on a vu de la lumière du côté des ruines. C’était toi ? Tant mieux. J’avais commencé à barricader.")
 
 [sub_resource type="Resource" id="dFirstVisit"]
 script = ExtResource("DeedLinesResource")
 Kind = 3
-Lines = PackedStringArray("{sujet}, tu y es allé {quand} ? Alors ? Ils sont comme on dit ? On dit beaucoup de choses.", "On ne fait pas souvent la route jusqu’à {sujet}. Tes bottes en parlent encore.")
+Lines = PackedStringArray("{sujet}, tu as vu ça {quand} ? Alors ? Les gens sont comme on dit ? On dit beaucoup de choses.", "On ne fait pas souvent la route jusqu’à {sujet}. Tes bottes en parlent encore.")
 
 [sub_resource type="Resource" id="dWonBrawl"]
 script = ExtResource("DeedLinesResource")
 Kind = 4
-Lines = PackedStringArray("{quand}, à la taverne… Je n’y étais pas. J’ai seulement entendu la version où tu es deux fois plus grand.", "Joli crochet, {quand}. Le tabouret ne s’en est pas remis.", "On raconte que tu as gagné une bagarre. On raconte aussi que tu t’es excusé après. J’aime bien la fin.")
+Lines = PackedStringArray("{quand}, à la taverne… Je n’y étais pas. J’ai seulement entendu la version où tu mesures trois mètres.", "Joli crochet, {quand}. Le tabouret ne s’en est pas remis.", "On raconte que tu as gagné une bagarre. On raconte aussi que tu t’es excusé après. J’aime bien la fin.")
 
 [sub_resource type="Resource" id="dFell"]
 script = ExtResource("DeedLinesResource")
@@ -51,17 +51,17 @@ Lines = PackedStringArray("« {sujet} ». Ça avait déjà mangé du monde. Ça 
 [sub_resource type="Resource" id="dSlewBoss"]
 script = ExtResource("DeedLinesResource")
 Kind = 9
-Lines = PackedStringArray("{sujet}. J’ai arrêté le balai quand on me l’a dit. Je ne l’ai pas repris depuis.", "« {sujet} ». Abattu. Par toi, {quand}. Tu te rends compte, au moins ? Non. Ça se voit. C’est mieux comme ça.", "« {sujet} » : on va en parler pendant dix ans. Va dormir avant que ça commence.")
+Lines = PackedStringArray("{sujet}. J’ai arrêté le balai quand on me l’a dit. Je ne l’ai pas repris depuis.", "« {sujet} ». Par terre. Par toi, {quand}. Tu te rends compte, au moins ? Non. Ça se voit. C’est mieux comme ça.", "« {sujet} » : on va en parler pendant dix ans. Va dormir avant que ça commence.")
 
 [sub_resource type="Resource" id="dClearedLair"]
 script = ExtResource("DeedLinesResource")
 Kind = 10
-Lines = PackedStringArray("{sujet} : vidé, {quand}. J’ai laissé ma porte ouverte toute la nuit. Pour voir. Personne.", "Mon beau-frère les ravitaillait, {sujet}. Enfin, il ne le savait pas. Enfin, c’est ce qu’il dit.")
+Lines = PackedStringArray("{sujet}, {quand} : tout vide, grâce à toi. J’ai laissé ma porte ouverte la nuit. Pour voir. Personne.", "{sujet} ? Mon beau-frère livrait du pain là-bas. Il ne savait pas à qui. Enfin, c’est ce qu’il dit.")
 
 [sub_resource type="Resource" id="dSpoilReturned"]
 script = ExtResource("DeedLinesResource")
 Kind = 11
-Lines = PackedStringArray("Tu as rapporté l’arme de {sujet}. Tu pouvais la garder. Tout le monde aurait compris. C’est pour ça qu’on en parle.", "{sujet} ne buvaient plus ici, forcément. Leur arme est au-dessus du comptoir, maintenant. Merci.")
+Lines = PackedStringArray("{sujet} : tu as rapporté leur arme. Tu pouvais la garder. Tout le monde aurait compris. C’est pour ça qu’on en parle.", "{sujet} ne buvaient plus ici, forcément. Leur arme est au-dessus du comptoir, maintenant. Merci.")
 
 [sub_resource type="Resource" id="dEscorted"]
 script = ExtResource("DeedLinesResource")
@@ -71,17 +71,17 @@ Lines = PackedStringArray("{sujet} raconte ton voyage à tout l’étal. Dans sa
 [sub_resource type="Resource" id="dRobbedWounded"]
 script = ExtResource("DeedLinesResource")
 Kind = 13
-Lines = PackedStringArray("« Quelqu’un est remonté de {sujet} {quand}, sans sa bourse. On m’a décrit des bottes. Je regarde les tiennes, là. »", "« {sujet}, {quand}. Quelqu’un de blessé, et une main dans sa poche. Ça se raconte. Ça se raconte très bien, même. »")
+Lines = PackedStringArray("« {sujet}, {quand} : quelqu’un en est remonté sans sa bourse. On m’a décrit des bottes. Je regarde les tiennes, là. »", "« {sujet}, {quand}. Quelqu’un de blessé, et une main dans sa poche. Ça se raconte. Ça se raconte très bien, même. »")
 
 [sub_resource type="Resource" id="dTendedWounded"]
 script = ExtResource("DeedLinesResource")
 Kind = 14
-Lines = PackedStringArray("« {quand}, quelqu’un est remonté de {sujet} avec un bandage bien fait. On t’a montré du doigt. C’était gentil, pour une fois. »", "« Tu descends dans {sujet} pour te battre, et tu en remontes les gens. Tu sais que ce n’est pas le même métier ? »")
+Lines = PackedStringArray("« {sujet}, {quand} : quelqu’un en est remonté avec un bandage bien fait. On t’a montré du doigt. C’était gentil, pour une fois. »", "« {sujet}… Tu y descends pour te battre, et tu en remontes des blessés. Tu sais que ce n’est pas le même métier ? »")
 
 [sub_resource type="Resource" id="dWorkDone"]
 script = ExtResource("DeedLinesResource")
 Kind = 15
-Lines = PackedStringArray("{sujet}… Je suis passé voir {quand}, juste pour regarder. Et puis j’y suis retourné.", "Tu as vu ? {sujet}, c’est fini depuis {quand}. On disait que ça ne se ferait jamais. On le disait même très bien.", "{sujet}. On dit « on l’a fait », mais tout le monde sait qui a commencé.", "Firmin montre le cahier des travaux à tout le monde. Il a barré une ligne, {quand}. Il a repassé trois fois sur le trait.")
+Lines = PackedStringArray("{sujet}… Je suis passé voir {quand}, juste pour regarder. Et puis j’y suis retourné.", "Tu as vu ? {sujet}, on a fini ça {quand}. On disait que ça ne se ferait jamais. On le disait même très bien.", "{sujet}. On dit « on l’a fait », mais tout le monde sait qui a commencé.", "Firmin montre le cahier des travaux à tout le monde. Il a barré une ligne, {quand}. Il a repassé trois fois sur le trait.")
 
 [sub_resource type="Resource" id="dFairWon"]
 script = ExtResource("DeedLinesResource")
@@ -92,23 +92,23 @@ Lines = PackedStringArray("{quand}, à la fête, tu as battu tout le monde. On a
 script = ExtResource("script")
 Ruin = PackedStringArray("« Les vieilles pierres, {lieu}. Personne n’y entre. Enfin, personne n’en est ressorti pour le dire. »", "« Il y a des ruines, {lieu}. Mon cousin y a laissé son chapeau. Il n’est pas allé le chercher. »", "« {lieu}, sous les ronces : des murs. Et derrière, quelque chose qui brille quand le soleil est bas. »")
 Monster = PackedStringArray("« {nom}, qu’on l’appelle. {lieu}. Niveau {niveau}, d’après la guilde. D’après moi, plus. »", "« Si tu vas {lieu}, regarde les arbres. {nom} s’y gratte. Plus haut que ta tête. »", "« {nom} rôde {lieu}. On a changé de chemin. Le chemin est plus long, mais on arrive. »")
-Fugitive = PackedStringArray("« Un certain {nom}, {marque}, traîne {lieu}. Il demande à quoi tu ressembles. Je lui ai dit : grand. »", "« Tu connais {nom} ? Lui te connaît. Il est {lieu}, {marque}. Il dit que ce n’est pas fini. »")
+Fugitive = PackedStringArray("« Un certain {nom}, {marque}, traîne {lieu}. Il demande à quoi tu ressembles. J’ai dit : trois mètres, au moins. »", "« Tu connais {nom} ? Lui te connaît. Il est {lieu}, {marque}. Il dit que ce n’est pas fini. »")
 Winner = PackedStringArray("« {nom} raconte qu’il a couché un aventurier. {lieu}, {marque}. Il regarde vers ici en le disant. »", "« {lieu}, il y a {nom}, {marque}. Il marche au milieu du chemin. Quelqu’un devrait lui rappeler les bords. »")
 Robber = PackedStringArray("« {nom} se promène {lieu}, {marque}, avec ça dans le dos : {arme}. Ce n’était pas à toi ? »", "« J’ai vu passer {nom}, {marque}, {lieu}. Et dans son dos : {arme}. Bien trop belle pour lui. »")
 Party = PackedStringArray("« {nom} ne sont pas rentrés. On les a vus {lieu}, assis par terre. Assis, c’est mauvais signe. »", "« Tu as un bandage ? {nom}, {lieu}. Ils disaient que ça allait. Ils le disaient trop. »")
 News = PackedStringArray("« {nouvelle} Je le tiens d’un marchand, alors enlève la moitié. »", "« Tu n’es pas au courant ? {nouvelle} »", "« {nouvelle} Voilà. Maintenant tu en sais autant que moi, et j’ai soif. »")
 Nothing = PackedStringArray("« Rien de neuf. Garde tes pièces, va. On ne vend pas du vent. »", "« On t’a déjà tout dit. Reviens quand il se sera passé quelque chose. »")
-RainComing = PackedStringArray("« Il va pleuvoir {quand}. Mon genou ne ment jamais. C’est le seul, dans la famille. »", "« De l’eau {quand}. Si tu dois passer près de quelque chose qui a des oreilles, attends-la. »", "« Rentre ton linge. Enfin, tu n’en as pas. Rentre celui des autres : il pleut {quand}. »")
+RainComing = PackedStringArray("« Il va pleuvoir {quand}. Mon genou ne ment jamais. C’est le seul, dans la famille. »", "« De la pluie {quand}. Si tu dois passer près d’une bête qui a l’oreille fine, attends les premières gouttes. »", "« Rentre ton linge. Enfin, tu n’en as pas. Rentre celui des autres : il pleut {quand}. »")
 StormComing = PackedStringArray("« Ça va gronder {quand}. On ne s’entendra plus marcher. Eux non plus, remarque. »", "« De l’orage {quand}. Les bêtes se couchent déjà. Elles savent avant nous, et elles s’en vantent moins. »")
 FogComing = PackedStringArray("« Du brouillard {quand}. On n’y voit pas à dix pas. Personne n’y voit à dix pas. Réfléchis à ça. »", "« {quand}, on ne verra plus le puits d’ici. J’aime bien. Le hameau a l’air plus grand. »")
 SnowComing = PackedStringArray("« Il neige {quand}. Mange quelque chose avant de partir. Le froid, c’est comme un sac : ça pèse. »", "« De la neige {quand}. Les enfants sont contents. Ceux qui vont chercher le bois, moins. »")
 ClearComing = PackedStringArray("« Ça se lève {quand}. Tu peux commencer à étendre tes affaires. »", "« Du beau temps {quand}. Ne le dis pas trop fort, il écoute. »")
 Deeds = [SubResource("dQuestDone"), SubResource("dQuestDropped"), SubResource("dRuinSearched"), SubResource("dFirstVisit"), SubResource("dWonBrawl"), SubResource("dFell"), SubResource("dHelpedParty"), SubResource("dSlewAlpha"), SubResource("dSlewVeteran"), SubResource("dSlewBoss"), SubResource("dClearedLair"), SubResource("dSpoilReturned"), SubResource("dEscorted"), SubResource("dRobbedWounded"), SubResource("dTendedWounded"), SubResource("dWorkDone"), SubResource("dFairWon")]
-Verses = PackedStringArray("♪ {sujet} avait des dents, il n’a plus que des regrets… ♪", "♪ Et le petit est revenu, {sujet} n’est pas revenu… ♪", "♪ Versez pour {sujet}, qui dort sous la fougère… ♪", "♪ Il était grand, il était laid, {sujet} qu’on l’appelait… ♪")
+Verses = PackedStringArray("♪ {sujet} avait des dents, il n’a plus que des regrets… ♪", "♪ On t’a vu passer la porte, {sujet} ne passera plus… ♪", "♪ Versez pour {sujet}, qui dort sous la fougère… ♪", "♪ Il était grand, il était laid, {sujet} qu’on l’appelait… ♪")
 Ballads = PackedStringArray("« {sujet} tenait la vallée, et la vallée se taisait.
-Un gamin prit le sentier que personne ne prenait.
+Quelqu’un a pris le sentier que personne ne prenait.
 On a compté jusqu’à vingt, on a compté jusqu’à cent…
-C’est le gamin qui revint. Il avait froid. Il avait du sang.
+Et quelqu’un est revenu, avec du froid, avec du sang.
 Versez-lui quelque chose de chaud. Le reste, je l’inventerai. »", "« On m’a demandé un héros, haut comme une porte, avec une cape.
 Je n’ai que celui-là. Il a de la boue jusqu’aux genoux.
 Mais {sujet} avait la force, et la nuit, et le nombre,

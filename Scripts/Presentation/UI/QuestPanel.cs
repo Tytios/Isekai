@@ -15,8 +15,8 @@ public sealed record QuestLine(string Id, string Goal, int Done, int Count, bool
 
 /// <summary>
 /// Les quêtes suivies, sous le cadre du héros : un fil bleu, le but en quelques mots, et de petits hexagones qui se
-/// remplissent. Elles s'effacent au bout de quelques secondes et reviennent dès que l'une avance, ou en fermant le carnet
-/// (J), qui choisit lesquelles suivre. La boussole, elle, garde toujours la direction.
+/// remplissent. Elles pâlissent au bout de quelques secondes, sans jamais disparaître (demandé le 29/12/2026), et
+/// reprennent leur éclat dès que l'une avance, en fermant le carnet (J), qui choisit lesquelles suivre, ou en passant une porte. La boussole, elle, garde toujours la direction.
 /// </summary>
 public partial class QuestPanel : Control
 {
@@ -24,6 +24,9 @@ public partial class QuestPanel : Control
     private const int MostMarks = 6;
     private const float Row = 30f;
     private const float FadeSeconds = 0.8f;
+
+    /// <summary>Ce qu'il en reste une fois pâlies.</summary>
+    private const float Rest = 0.62f;
 
     /// <summary>Temps (s) où les lignes restent entières.</summary>
     private const float StaySeconds = 7f;
@@ -74,7 +77,7 @@ public partial class QuestPanel : Control
         }
 
         _left = Stays ? Mathf.Max(_left, FadeSeconds) : Mathf.Max(0f, _left - (float)delta);
-        Modulate = new Color(1f, 1f, 1f, Mathf.Clamp(_left / FadeSeconds, 0f, 1f));
+        Modulate = new Color(1f, 1f, 1f, Mathf.Lerp(Rest, 1f, Mathf.Clamp(_left / FadeSeconds, 0f, 1f)));
         if (_flash.Count == 0)
         {
             return;

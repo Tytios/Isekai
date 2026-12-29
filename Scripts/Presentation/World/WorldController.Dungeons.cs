@@ -178,7 +178,7 @@ public partial class WorldController
         int cleared = Enumerable.Range(0, site.Data.Rooms).Count(state.IsCleared);
         int level = site.Data.Level + Dungeons.Hardening(state.Times);
         string where = state.EmptyAt is not null ? "Plus un bruit. Tu connais chaque marche, maintenant."
-            : cleared > 0 ? "Tu reconnais l'odeur. Ce que tu as vidé l'est resté. Le reste t'attend."
+            : cleared > 0 ? "Tu reconnais l'odeur. Les salles que tu as vidées le sont restées. Les autres t'attendent."
             : living.Depths.Outside(land) > 0 ? "La terre est piétinée devant le porche. Des pas en sortent. Aucun n'y retourne."
             : living.Depths.IsWorrying(land) ? "Ça remue, en bas. Beaucoup. On dirait qu'ils se marchent dessus."
             : state.Times > 0 ? "C'était vide. Ça ne l'est plus : d'autres ont trouvé la porte."

@@ -89,10 +89,10 @@ public partial class CraftPanel : VBoxContainer
         {
             AddChild(ItemText.Muted(_profession switch
             {
-                Profession.Woodcutter => "Le bois mort, au pied des arbres. Au niveau 3 : le cœur de tamarin, pour les arcs et les cannes à pêche.",
-                Profession.Butcher => "Les grosses bêtes se débitent sur place. La guilde garde un cinquième ; au niveau 3, tu commences à t'en passer.",
-                Profession.Miner => "Les filons, contre les rochers et les collines. Au niveau 3 : la pierre de lune.",
-                _ => "Cueille même ce que tu ne connais pas : c'est ainsi qu'on apprend. Niveau 2 : curcuma, géranium, combava. Niveau 3 : faham.",
+                Profession.Woodcutter => "Le bois mort, au pied des arbres. Niveau 3 : cœur de tamarin, pour les arcs et les cannes à pêche. Niveau 5 : vieux tamarins.",
+                Profession.Butcher => "Les grosses bêtes se débitent sur place, les énormes à la guilde. Elle garde un cinquième ; au niveau 3, tu commences à te passer d'elle.",
+                Profession.Miner => "Les filons, contre les rochers et les collines. Niveau 3 : pierre de lune. Niveau 4 : éclats de mana. Niveau 5 : filons profonds.",
+                _ => "Niveau 2 : curcuma, géranium, combava. Niveau 3 : faham. Niveau 4 : vanille. Niveau 5 : letchis.",
             }));
             return;
         }

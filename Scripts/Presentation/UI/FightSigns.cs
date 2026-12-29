@@ -54,7 +54,7 @@ public partial class FightSigns : Control
     {
         FightAccess.Open => $"{InputActions.KeyOf(InputActions.Interact)} : REJOINDRE  ·  {sign.Seconds} s",
         FightAccess.TooFar => $"APPROCHE-TOI  ·  {sign.Seconds} s",
-        FightAccess.Exhausted => "TU ES TROP ÉPUISÉ",
+        FightAccess.Exhausted => "TROP DE FATIGUE",
         FightAccess.Refused => "ILS NE VEULENT PAS DE TOI",
         _ => sign.Beasts ? "ENTRE MONSTRES" : "DÉJÀ ENGAGÉ",
     };

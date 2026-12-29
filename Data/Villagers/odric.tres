@@ -111,7 +111,7 @@ When = 0
 
 [sub_resource type="Resource" id="l7"]
 script = ExtResource("4_line")
-Text = "Pour un aventurier de ton rang, je peux faire un prix. Un tout petit prix."
+Text = "Pour quelqu’un de ton rang, je peux faire un prix. Un tout petit prix."
 MinRank = 3
 MaxRank = 99
 Place = ""

@@ -7,7 +7,7 @@
 script = ExtResource("1_quest")
 Id = "story_quarry"
 Title = "Il en manque une"
-Description = "J’ai tenu la lampisterie de la carrière. Trente jetons le matin, vingt-neuf le dernier soir. On m’a dit de rentrer. Le douze, s’il vous plaît."
+Description = "Je gardais les lampes de la carrière. Trente jetons le matin, vingt-neuf le dernier soir. On m’a dit de rentrer. Retrouvez le jeton douze, s’il vous plaît."
 Author = "Le vieux lampiste"
 Hand = 2
 Kind = 1

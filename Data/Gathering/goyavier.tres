@@ -7,11 +7,9 @@
 script = ExtResource("script")
 Id = "goyavier"
 Prompt = "cueillir des goyaviers"
-UnknownPrompt = ""
 Profession = 2
 MinLevel = 1
 ItemId = "goyavier"
-UnknownItemId = ""
 Min = 2
 Max = 4
 Xp = 3

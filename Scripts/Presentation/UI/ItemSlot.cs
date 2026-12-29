@@ -81,6 +81,27 @@ public partial class ItemSlot : Button
         MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
     }
 
+    /// <summary>L'étoile d'or d'une pièce parfaite, en haut à gauche.</summary>
+    public void ShowStar()
+    {
+        var star = new Control { CustomMinimumSize = new Vector2(20f, 20f), Position = new Vector2(5f, 5f), MouseFilter = MouseFilterEnum.Ignore };
+        star.Draw += () => DrawStar(star, new Vector2(10f, 10f), 9f, Inks.Gold);
+        AddChild(star);
+    }
+
+    /// <summary>Une étoile à quatre branches, comme un éclat sur le métal.</summary>
+    public static void DrawStar(CanvasItem on, Vector2 at, float size, Color color)
+    {
+        if (size < 1f)
+        {
+            return;
+        }
+
+        Vector2[] points = Enumerable.Range(0, 8).Select(i => at + (Vector2.Up.Rotated(i * Mathf.Pi / 4f) * size * (i % 2 == 0 ? 1f : 0.36f))).ToArray();
+        on.DrawPolyline(points.Append(points[0]).ToArray(), Inks.Outline, 4f, true);
+        on.DrawColoredPolygon(points, color);
+    }
+
     /// <summary>Jauge d'usure, au bas de la case.</summary>
     public void ShowCondition(float left, Condition condition)
     {
@@ -128,7 +149,7 @@ public static class ItemText
     {
         GearKind.Hat => "CHAPEAU",
         GearKind.Necklace => "COLLIER",
-        GearKind.Earring => "BOUCLE OREILLE",
+        GearKind.Earring => "BOUCLE D'OREILLE",
         GearKind.Chest => "PLASTRON",
         GearKind.Gloves => "GANTS",
         GearKind.Belt => "CEINTURE",
@@ -272,6 +293,21 @@ public static class ItemText
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
         CustomMinimumSize = new Vector2(width, 0),
     };
+
+    /// <summary>
+    /// Un cadre dont la taille ne dépend pas de ce qu'il montre : une description plus longue défile, la fenêtre autour
+    /// ne bouge pas (retour de l'auteur : la fenêtre du marchand grandissait et rétrécissait sous la souris).
+    /// </summary>
+    public static PanelContainer Steady(Control content, float height)
+    {
+        var panel = new PanelContainer { ThemeTypeVariation = "Row", CustomMinimumSize = new Vector2(0f, height) };
+        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.ShowNever, FollowFocus = true };
+        content.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        content.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        scroll.AddChild(content);
+        panel.AddChild(scroll);
+        return panel;
+    }
 
     public static Button Action(string text, Action pressed, bool enabled = true)
     {

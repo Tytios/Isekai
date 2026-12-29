@@ -178,11 +178,11 @@ position = Vector3(-2.0, 0, -2.2)
 metadata/kind = "Look"
 metadata/prompt = "regarder les lames"
 metadata/model = "Shell/North/Blades"
-metadata/text = "Cinq lames, six crochets. Sous le vide, une ardoise : « Qui l’a prise sait où il dort. »"
+metadata/text = "Cinq lames, six crochets. Sous le crochet vide, une ardoise : « Rends-la. Je sais où tu dors. »"
 
 [node name="Vise" type="Marker3D" parent="Interactions"]
 position = Vector3(-2.75, 0, -0.95)
 metadata/kind = "Look"
 metadata/prompt = "regarder le noyau"
 metadata/model = "Furniture/Vise"
-metadata/text = "Il bat. Lentement, mais il bat. Mieux vaut ne pas compter en même temps que lui."
+metadata/text = "Il bat. Lentement, mais il bat. Mieux vaut ne pas le réveiller."

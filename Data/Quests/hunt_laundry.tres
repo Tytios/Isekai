@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_laundry"
 Title = "Le voleur du lavoir"
-Description = "Il atend qu’on pose le linge, et il fonce. Je vous jure qu’il porte MA chemise."
+Description = "Il attend qu’on pose le linge, et il fonce. Je vous jure qu’il porte MA chemise."
 Author = "Perrin, maraîcher"
 Hand = 2
 Kind = 0

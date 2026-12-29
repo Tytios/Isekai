@@ -18,7 +18,7 @@ public sealed class DemoSocialService : ISocialService
     private readonly VisitDoor _door = new();
     private readonly List<FriendInfo> _friends = new()
     {
-        new("demo1", "Aldric", true, "Le Val aux Brumes"),
+        new("demo1", "Aldric", true, "Le Val aux Merles"),
         new("demo2", "Maëlle", true),
         new("demo3", "Tao", false),
         new("demo4", "Ysoline aux Mille Lanternes", false),

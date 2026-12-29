@@ -7,7 +7,7 @@
 script = ExtResource("script")
 Id = "vanilla_pod"
 Name = "Gousse de vanille"
-Description = "Noire, souple, un peu grasse. Neuf mois de patience tiennent dans la main. Les marchands se découvrent quand tu l’ouvres."
+Description = "Noire, souple, un peu grasse. Neuf mois de patience. Les marchands deviennent très polis quand tu la sors."
 Icon = ExtResource("art")
 Weight = 0.05
 Price = 22

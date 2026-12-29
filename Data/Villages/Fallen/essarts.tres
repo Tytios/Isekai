@@ -133,7 +133,7 @@ Gifts = {
 script = ExtResource("r3")
 Id = "essarts_vanilla"
 Name = "L’ombrière à vanille"
-Pitch = "Les gobelins mâchent les lianes, les imbéciles, ça n’a aucun goût vert. Fantine a gardé des boutures."
+Pitch = "Des gobelins mâchent les lianes. Les imbéciles : la vanille verte n’a aucun goût. Fantine a gardé des boutures."
 Before = "Des tuteurs vides sous un treillis crevé. Des traces de petits pieds, et des lianes arrachées par poignées."
 During = "Les lianes grimpent. Chaque fleur ne s’ouvre qu’un matin, et Fantine les connaît toutes."
 Thanks = "Une fleur, un matin, une main qui passe. Si on se lève tard, pas de vanille. C’est pour ça que je suis toujours fatiguée."
@@ -183,7 +183,7 @@ Gifts = {
 script = ExtResource("r3")
 Id = "essarts_inn"
 Name = "L’auberge du Copeau"
-Pitch = "Un village sans lit d’ami, c’est une halte. Clarisse a gardé la clé, elle n’a jamais dit pourquoi."
+Pitch = "Un village sans auberge, on ne fait qu’y passer. Clarisse a gardé la clé, elle n’a jamais dit pourquoi."
 Before = "Deux étages, plus de vitres, et un nid dans la cheminée. L’enseigne pend par un seul clou."
 During = "Ça sent la soupe et le bois neuf. On a déplacé le nid avec beaucoup de précautions."
 Thanks = "Il y a des draps, il y a de la soupe. Assieds-toi, tu as l’air d’avoir porté douze bûches."
@@ -227,7 +227,7 @@ Gifts = {
 script = ExtResource("r3")
 Id = "essarts_tower"
 Name = "La tour de guet"
-Pitch = "Les crocs-de-fer ont pris goût au pied de la tour. Personne ne veut y monter en courant."
+Pitch = "Des crocs-de-fer dorment au pied de la tour. Pour monter guetter, il faudrait courir plus vite qu’eux."
 Before = "Une échelle qui ne mène plus nulle part, et des planches qui claquent là-haut."
 During = "De là-haut, on voit la route, les bois, et l’heure à laquelle Gaspard se lève vraiment."
 Thanks = "Hier, une famille est arrivée en suivant la lanterne. Ils pensaient que c’était une étoile basse."
@@ -460,7 +460,7 @@ RewardXp = 260
 
 [sub_resource type="Resource" id="gudrun_2"]
 script = ExtResource("r59")
-Ask = "La première pièce ne se vend pas, c’est la règle. Elle est pour toi. Il me manque du cuir, et un peu de honte."
+Ask = "La première pièce ne se vend pas, c’est la règle. Elle est pour toi. Il me manque juste le cuir."
 Thanks = "Voilà. Il y a une marque dessous, toute petite. C’est un G. Ce n’est pas moi qui signe."
 Materials = {
 "leather": 3

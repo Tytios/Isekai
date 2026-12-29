@@ -408,6 +408,9 @@ public enum TownInteractionKind
     /// <summary>Ouvrir son coffre.</summary>
     Chest,
 
+    /// <summary>La marmite de la maison : on se sert, même quand tout le monde dort.</summary>
+    Supper,
+
     /// <summary>Un chantier du village (identifiant : le chantier).</summary>
     Work,
 

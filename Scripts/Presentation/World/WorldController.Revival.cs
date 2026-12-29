@@ -33,7 +33,7 @@ public partial class WorldController
     private static readonly string[] LifeWords =
     {
         string.Empty,
-        "Une fumée monte au-dessus d'un toit. Il y a si longtemps qu'on s'arrête pour la regarder.",
+        "Une fumée monte au-dessus d'un toit. On n'en avait plus vu depuis si longtemps qu'on s'arrête pour la regarder.",
         "On n'est plus seulement quelques-uns. Ce soir, il y aura plusieurs fenêtres éclairées.",
         "On se dit bonjour d'une porte à l'autre. C'est un village, à présent.",
         "Il ne reste plus rien à relever. Des voyageurs demandent déjà le chemin.",

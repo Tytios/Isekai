@@ -136,7 +136,7 @@ public partial class WorldController
         string members = string.Join(", ", crew.Members.Select(m => $"{m.Data.Name} (niv. {m.Data.Level})"));
         string scene = _crewBeaten
             ? "« On s'est trompés de porte. Ça arrive. Pas à ce point, d'habitude. »"
-            : "Ils se partagent une pomme. « Celle-ci est faite. On soufflait un peu. »";
+            : "Ils se partagent une pomme. « Cette salle est vidée. On soufflait un peu. »";
         _choiceMenu.Open(crew.Data.Name, $"{members}\n{scene}", () =>
         {
             var choices = new List<MenuChoice>();

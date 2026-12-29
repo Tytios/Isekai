@@ -16,22 +16,15 @@ public partial class GatherNodeResource : Resource
     [Export]
     public string Prompt { get; set; } = string.Empty;
 
-    /// <summary>Invite tant que le héros ne sait pas la reconnaître (« cueillir une plante inconnue »).</summary>
-    [Export]
-    public string UnknownPrompt { get; set; } = string.Empty;
-
     [Export]
     public Profession Profession { get; set; }
 
+    /// <summary>Niveau à partir duquel le héros la remarque : avant, elle ne se voit pas.</summary>
     [Export(PropertyHint.Range, "1,6")]
     public int MinLevel { get; set; } = 1;
 
     [Export]
     public string ItemId { get; set; } = string.Empty;
-
-    /// <summary>Ce qu'on récolte sans la reconnaître (vide : récolte impossible).</summary>
-    [Export]
-    public string UnknownItemId { get; set; } = string.Empty;
 
     [Export(PropertyHint.Range, "1,10")]
     public int Min { get; set; } = 1;
@@ -76,5 +69,5 @@ public partial class GatherNodeResource : Resource
     [Export]
     public Sfx Sound { get; set; } = Sfx.Pluck;
 
-    public GatherNode ToNode() => new(Id, Profession, MinLevel, ItemId, UnknownItemId, Min, Max, Xp, Feature, Rarity);
+    public GatherNode ToNode() => new(Id, Profession, MinLevel, ItemId, Min, Max, Xp, Feature, Rarity);
 }

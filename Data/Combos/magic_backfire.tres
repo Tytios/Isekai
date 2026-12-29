@@ -8,7 +8,7 @@
 script = ExtResource("r2")
 Id = "magic_backfire"
 Name = "Retour de flamme"
-Description = "Boule de feu puis Coup de bâton : l'embout encore brûlant frappe."
+Description = "Boule de feu puis Coup de bâton : le bout du bâton est encore brûlant. Se débloque au niveau 2 de la Boule de feu."
 Sequence = [ExtResource("r0"), ExtResource("r1")]
 Damage = 3
 PerfectDamage = 6

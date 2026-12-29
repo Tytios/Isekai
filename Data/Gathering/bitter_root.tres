@@ -7,11 +7,9 @@
 script = ExtResource("script")
 Id = "bitter_root"
 Prompt = "déterrer du curcuma"
-UnknownPrompt = "cueillir une plante inconnue"
 Profession = 2
 MinLevel = 2
 ItemId = "bitter_root"
-UnknownItemId = "unknown_plant"
 Min = 1
 Max = 2
 Xp = 4

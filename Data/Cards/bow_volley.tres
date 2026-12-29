@@ -9,20 +9,20 @@
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("s_damage")
 Amount = 4
-AmountPerLevel = 2
+AmountPerLevel = 1
 
 [resource]
 script = ExtResource("1_card")
 Illustration = ExtResource("9_art")
 Id = "bow_volley"
 Name = "Pluie de flèches"
-Description = "Une salve en cloche, par-dessus la mêlée.\n{dmg} dégâts, portée 3 à 6."
+Description = "Une salve en cloche, par-dessus la mêlée.\n{dmg} dégâts, portée 3 à 5."
 Kind = 0
 Family = "bow"
 Targeting = 0
 Cost = 6
 MinRange = 3
-MaxRange = 6
+MaxRange = 5
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false

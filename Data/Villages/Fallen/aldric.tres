@@ -57,7 +57,7 @@ Place = "bed"
 
 [sub_resource type="Resource" id="l0"]
 script = ExtResource("r5")
-Text = "J’ai fait la moitié des ponts que tu as pris pour venir. Tu n’es pas tombé dans l’eau, donc ça va."
+Text = "J’ai fait la moitié des ponts que tu as pris pour venir. Tu as les pieds secs, donc ça va."
 MinRank = 0
 MaxRank = 99
 When = 0
@@ -78,7 +78,7 @@ When = 0
 
 [sub_resource type="Resource" id="m0"]
 script = ExtResource("r5")
-Text = "Tu as fait taire deux golems. J’ai récupéré les morceaux. Le muret près du puits, c’est eux. Ils sont plus utiles."
+Text = "Tu as fait taire deux golems. J’ai récupéré les morceaux. Le muret près de la citerne, c’est eux. Ils sont plus utiles."
 AfterWork = "hauteclame_quarry"
 
 [sub_resource type="Resource" id="m1"]

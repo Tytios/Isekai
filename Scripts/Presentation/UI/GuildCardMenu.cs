@@ -106,7 +106,7 @@ public partial class GuildCardMenu : MenuWindow
     {
         if (!career.IsKnown)
         {
-            return "« Jouez vos cartes, je regarde. » — Elwen";
+            return "« Battez-vous à votre façon, je regarde. » — Elwen";
         }
 
         List<string> open = Career.Roles.Where(career.LeansTo).Select(r => Career.Name(r).ToLowerInvariant()).ToList();

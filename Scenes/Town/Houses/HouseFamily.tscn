@@ -278,16 +278,21 @@ metadata/prompt = "ouvrir ton coffre"
 metadata/model = "Furniture/Chest"
 
 [node name="Bed" type="Marker3D" parent="Interactions"]
-position = Vector3(-2, 0, 1.75)
+position = Vector3(-2.25, 0, 1.35)
 metadata/kind = "Bed"
 metadata/prompt = "te coucher"
 metadata/model = "Furniture/HeroBed"
 
 [node name="Trophies" type="Marker3D" parent="Interactions"]
-position = Vector3(-2.7, 0, 0.95)
+position = Vector3(-2.55, 0, -0.75)
 metadata/kind = "Look"
 metadata/prompt = "regarder tes souvenirs"
 metadata/model = "Shell/West/Mementos"
+
+[node name="Pot" type="Marker3D" parent="Interactions"]
+position = Vector3(2.6, 0, -0.35)
+metadata/kind = "Supper"
+metadata/prompt = "te servir de la soupe"
 
 [node name="Drawing" type="Marker3D" parent="Interactions"]
 position = Vector3(0.95, 0, -2.1)

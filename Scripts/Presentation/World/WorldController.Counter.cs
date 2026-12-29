@@ -152,6 +152,7 @@ public partial class WorldController
             }));
         }
 
+        choices.AddRange(BedChoices());
         choices.Add(new MenuChoice("DISCUTER", () => Talk(clerk.Data.Id).Replace($"{clerk.Data.Name} : ", string.Empty)));
         choices.AddRange(TradeChoices(clerk));
         return choices;
@@ -174,6 +175,46 @@ public partial class WorldController
     private string GeneralAdvice(QuestDefinition quest)
         => QuestSource(quest.Id) is { Advice.Length: > 0 } source ? $"« {source.Advice} »"
             : Say((quest.Kind is QuestKind.Hunt or QuestKind.Alpha ? Village?.Counter?.HuntAdvice : Village?.Counter?.GatherAdvice) ?? System.Array.Empty<string>());
+
+    /// <summary>
+    /// Où dormir : la grande guilde de la capitale loue ses propres lits (idée de l'auteur) ; ailleurs, on montre le
+    /// chemin de l'auberge, sans quoi elle passe inaperçue.
+    /// </summary>
+    private IEnumerable<MenuChoice> BedChoices()
+    {
+        if (Village is not { } village)
+        {
+            yield break;
+        }
+
+        if (village.GuildBedPrice is > 0 and int price)
+        {
+            yield return new MenuChoice($"UN LIT À LA GUILDE  ·  {Coins.Text(price).ToUpperInvariant()}", () =>
+            {
+                if (Inn.Rest(MaxHeroHp, _stamina, _purse, price) is not { } hp)
+                {
+                    return "« Je vous garde un lit. Revenez avec de quoi le payer. »";
+                }
+
+                WakeUpRested(hp);
+                AfterCounter();
+                return "« Bien dormi ? Le lit du dessus ronfle, je sais. On ne sait toujours pas qui y dort. »";
+            }, _purse.Copper >= price, "Les dortoirs de la cour. Une nuit complète : PV, endurance et mana.");
+        }
+        else if (village.Tavern is { } tavern && (_here is { TavernSeen: false } || NeedsBed))
+        {
+            yield return new MenuChoice("OÙ DORMIR ?", () =>
+            {
+                _innAskedUntil = _time + 600;
+                _nextCompassAt = 0;
+                return $"« À l'auberge, {tavern.Name} : {Coins.Text(InnPrice)} la nuit, soupe comprise. Le petit lit, en haut de votre écran, vous y mène. »";
+            });
+        }
+    }
+
+    private double _innAskedUntil;
+
+    private bool NeedsBed => _heroHp < MaxHeroHp * 0.5f || _stamina.Stage > FatigueStage.Rested || DayClock.IsNight(WorldHour);
 
     private void AskWithdrawal(Villager clerk)
         => _choiceMenu.Open($"{clerk.Data.Name} · l'accueil", Say(Village?.Counter?.AskWithdraw ?? System.Array.Empty<string>()), () =>

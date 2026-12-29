@@ -204,6 +204,10 @@ public partial class WorldController
             case TownInteractionKind.Bed:
                 OpenBed();
                 break;
+            case TownInteractionKind.Supper:
+                _heroView.PlayIdle();
+                _choiceMenu.Open("LA MARMITE", "Toujours tiède. Personne ne t'a jamais vu te servir, et personne n'y croit.", () => new[] { SoupChoice() }, "banner_village");
+                break;
             case TownInteractionKind.Chest:
                 OpenChest();
                 break;

@@ -35,11 +35,14 @@ public sealed class Upkeep
 
     private readonly SortedDictionary<string, int> _wear = new(StringComparer.Ordinal);
     private readonly SortedDictionary<string, int> _handled = new(StringComparer.Ordinal);
+    private readonly SortedSet<string> _perfect = new(StringComparer.Ordinal);
 
     /// <param name="wear">Usure sauvegardée, par objet.</param>
     /// <param name="handled">Cartes jouées avec chaque arme de fortune.</param>
-    public Upkeep(IEnumerable<KeyValuePair<string, int>>? wear = null, IEnumerable<KeyValuePair<string, int>>? handled = null)
+    /// <param name="perfect">Pièces martelées sans un faux coup.</param>
+    public Upkeep(IEnumerable<KeyValuePair<string, int>>? wear = null, IEnumerable<KeyValuePair<string, int>>? handled = null, IEnumerable<string>? perfect = null)
     {
+        _perfect.UnionWith(perfect ?? Enumerable.Empty<string>());
         foreach ((string id, int times) in handled ?? Enumerable.Empty<KeyValuePair<string, int>>())
         {
             _handled[id] = Math.Max(0, times);
@@ -59,6 +62,21 @@ public sealed class Upkeep
 
     /// <summary>Cartes jouées avec chaque arme qu'on apprend à améliorer : à force de s'en servir, on sait où elle pèche.</summary>
     public IReadOnlyDictionary<string, int> Handled => _handled;
+
+    /// <summary>Les pièces parfaites du héros : elles tiennent plus longtemps.</summary>
+    public IReadOnlyCollection<string> Perfect => _perfect;
+
+    public bool IsPerfect(string id) => _perfect.Contains(id);
+
+    /// <summary>Le héros vient de la forger lui-même, à la perfection ou non.</summary>
+    public void Forged(string id, bool perfect)
+    {
+        _wear.Remove(id);
+        _ = perfect && _perfect.Add(id);
+    }
+
+    /// <summary>Solidité neuve, avec ce que gagne une pièce parfaite.</summary>
+    public int Solidity(string id, int durability) => _perfect.Contains(id) ? (int)Math.Round(durability * Town.HammerWork.PerfectSolidity) : durability;
 
     public void Handle(string id) => _handled[id] = _handled.GetValueOrDefault(id) + 1;
 
@@ -122,6 +140,7 @@ public sealed class Upkeep
     {
         _wear.Remove(id);
         _handled.Remove(id);
+        _perfect.Remove(id);
     }
 
     /// <summary>Prix de la réparation, selon ce qu'elle rend (0 : rien à y gagner).</summary>

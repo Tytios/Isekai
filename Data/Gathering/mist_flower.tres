@@ -7,11 +7,9 @@
 script = ExtResource("script")
 Id = "mist_flower"
 Prompt = "cueillir un faham"
-UnknownPrompt = "cueillir une plante inconnue"
 Profession = 2
 MinLevel = 3
 ItemId = "mist_flower"
-UnknownItemId = "unknown_plant"
 Min = 1
 Max = 1
 Xp = 6

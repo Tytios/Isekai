@@ -7,11 +7,9 @@
 script = ExtResource("script")
 Id = "geranium"
 Prompt = "couper du géranium rosat"
-UnknownPrompt = "cueillir une plante inconnue"
 Profession = 2
 MinLevel = 2
 ItemId = "geranium"
-UnknownItemId = "unknown_plant"
 Min = 2
 Max = 4
 Xp = 4

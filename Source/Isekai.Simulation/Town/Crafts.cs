@@ -264,18 +264,17 @@ public sealed class Crafts
 /// <summary>Une ressource à récolter dans le monde (données).</summary>
 /// <param name="Id">Identifiant stable.</param>
 /// <param name="Profession">Métier de récolte.</param>
-/// <param name="MinLevel">Niveau à partir duquel on sait la reconnaître.</param>
+/// <param name="MinLevel">Niveau à partir duquel on la remarque : avant, elle ne se montre pas.</param>
 /// <param name="ItemId">Objet récolté.</param>
-/// <param name="UnknownItemId">Objet obtenu quand on ne sait pas encore la reconnaître (vide : récolte impossible).</param>
 /// <param name="Min">Quantité minimale.</param>
 /// <param name="Max">Quantité maximale.</param>
 /// <param name="Xp">XP de métier.</param>
 /// <param name="Feature">Décor voisin (aucun : elle pousse partout).</param>
 /// <param name="Rarity">Une dalle sur combien, parmi celles qui conviennent.</param>
-public sealed record GatherNode(string Id, Profession Profession, int MinLevel, string ItemId, string UnknownItemId, int Min, int Max, int Xp, HexFeature Feature, int Rarity);
+public sealed record GatherNode(string Id, Profession Profession, int MinLevel, string ItemId, int Min, int Max, int Xp, HexFeature Feature, int Rarity);
 
 /// <summary>Résultat d'une récolte.</summary>
-public sealed record GatherResult(string ItemId, int Count, bool Recognized, bool LevelUp);
+public sealed record GatherResult(string ItemId, int Count, bool LevelUp);
 
 /// <summary>Où poussent les ressources, et ce qu'on en tire.</summary>
 public static class Gathering
@@ -308,26 +307,31 @@ public static class Gathering
         return null;
     }
 
-    /// <summary>Récolte : une plante qu'on ne sait pas distinguer finit dans le sac comme « plante inconnue », mais on apprend.</summary>
-    /// <returns><c>null</c> si le niveau manque et que la ressource n'a pas de version inconnue (minerai trop dur).</returns>
+    /// <summary>La remarque-t-on ? Un métier apprend d'abord à voir (demandé par l'auteur, 29/12/2026).</summary>
+    public static bool Notices(GatherNode node, Crafts crafts) => crafts.Level(node.Profession) >= node.MinLevel;
+
+    /// <summary>Ce qu'on vient d'apprendre à voir en passant d'un niveau à l'autre.</summary>
+    public static IEnumerable<GatherNode> Revealed(IEnumerable<GatherNode> nodes, Profession profession, int before, int now)
+        => nodes.Where(n => n.Profession == profession && n.MinLevel > before && n.MinLevel <= now);
+
+    /// <summary>Récolte.</summary>
+    /// <returns><c>null</c> si on n'a pas encore le niveau.</returns>
     public static GatherResult? Collect(GatherNode node, Crafts crafts, Inventory inventory, IRandom random)
     {
-        bool known = crafts.Level(node.Profession) >= node.MinLevel;
-        if (!known && node.UnknownItemId.Length == 0)
+        if (!Notices(node, crafts))
         {
             return null;
         }
 
-        string item = known ? node.ItemId : node.UnknownItemId;
         int count = random.Next(node.Min, Math.Max(node.Min, node.Max) + 1);
-        int bonus = known ? BonusChance(crafts.Level(node.Profession), node.MinLevel) : 0;
+        int bonus = BonusChance(crafts.Level(node.Profession), node.MinLevel);
         if (bonus > 0 && random.Next(0, 100) < bonus)
         {
             count++;
         }
 
-        inventory.Add(item, count);
-        return new GatherResult(item, count, known, crafts.Practice(node.Profession, node.Id, node.Xp));
+        inventory.Add(node.ItemId, count);
+        return new GatherResult(node.ItemId, count, crafts.Practice(node.Profession, node.Id, node.Xp));
     }
 
     /// <summary>Une plante pousse partout ; du bois mort se trouve au pied des arbres, un filon contre la roche.</summary>

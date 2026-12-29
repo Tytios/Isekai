@@ -1,12 +1,13 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r0"]
-[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="r1"]
+[ext_resource type="Script" path="res://Scripts/Data/ChargeEffectResource.cs" id="r1"]
 [ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="r2"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/storm_charge.png" id="r3"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r1")
+BonusPerCell = 0
 Amount = 13
 
 [sub_resource type="Resource" id="s1"]
@@ -17,7 +18,7 @@ Distance = 3
 script = ExtResource("r0")
 Id = "storm_charge"
 Name = "Tonnerre qui marche"
-Description = "Fonce à 2 à 6 cases : {dmg} dégâts, et repousse de {push} cases."
+Description = "Fonce sur sa proie, de 2 à 6 cases : {dmg} dégâts, et repousse de {push} cases."
 Kind = 0
 Targeting = 0
 Cost = 7

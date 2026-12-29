@@ -20,11 +20,11 @@ DailyItems = {
 "iron_ore": 2,
 "flat_stone": 1
 }
-Pitch = "On remonte le minerai à dos. J’ai quarante-deux ans, mon dos en a soixante."
-Before = "Un tambour de guingois, le câble en tas. Sur le bois, on a gravé les jours sans."
-During = "Le bâti est scellé, les flasques sont taillées. On discute du sens de la manivelle. On en discute depuis ce matin."
-Thanks = "On a remonté tellement de pierre qu’on ne sait plus où la mettre. Sers-toi, tiens. La benne du pied."
-DailyText = "La benne du pied est pour ceux qui ont aidé. Tu prends ce qu’on t’a mis de côté."
+Pitch = "On remonte le minerai à dos d’homme. J’ai quarante-deux ans, mon dos en a soixante."
+Before = "Un treuil de guingois, le câble en tas. Sur le bois, on a gravé un trait par jour de panne."
+During = "Le treuil est presque monté. On discute du sens de la manivelle. On en discute depuis ce matin."
+Thanks = "On a remonté tellement de pierre qu’on ne sait plus où la mettre. Sers-toi, tiens. Dans la benne, au pied du treuil."
+DailyText = "La benne au pied du treuil est pour ceux qui ont aidé. Tu prends ta part."
 DailyDone = "Tu as déjà pris ta part aujourd’hui. Le treuil, lui, n’a pas fini sa journée."
 OpenScene = ExtResource("open")
 BuildingScene = ExtResource("building")

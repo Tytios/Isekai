@@ -231,7 +231,7 @@ public partial class WorldController
             if (_time >= _nextTiredWarnAt)
             {
                 _nextTiredWarnAt = _time + 6.0;
-                Hud.Flash("ÉPUISÉ", "Trop épuisé pour attaquer.\nSeul un lit d'auberge te remettra d'aplomb.");
+                Hud.Flash("ÉPUISÉ", "Trop de fatigue pour attaquer.\nSeule une nuit dans un vrai lit te remettra d'aplomb.");
             }
 
             return false;

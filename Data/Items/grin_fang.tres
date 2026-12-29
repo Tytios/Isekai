@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "grin_fang"
 Name = "Croc du Rieur"
-Description = "Il manquait à son sourire. Le tien va mieux."
+Description = "Le Rieur sourit toujours. Avec une dent de moins."
 Icon = ExtResource("r1")
 Weight = 0.3
 Price = 3000

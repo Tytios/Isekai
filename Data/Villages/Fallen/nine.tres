@@ -57,7 +57,7 @@ Place = "bed"
 
 [sub_resource type="Resource" id="l0"]
 script = ExtResource("r5")
-Text = "Je t’ai vu arriver il y a deux heures. Tu marches bizarrement."
+Text = "Je te regarde arriver depuis deux heures. Tu marches bizarrement."
 MinRank = 0
 MaxRank = 99
 When = 0
@@ -83,7 +83,7 @@ AfterWork = "hauteclame_tower"
 
 [sub_resource type="Resource" id="m1"]
 script = ExtResource("r5")
-Text = "Les trois molosses de la porte. J’ai vu. J’ai applaudi, mais avec le vent, forcément."
+Text = "Les trois molosses de la porte, j’ai tout vu. J’ai applaudi. Avec ce vent, tu n’as rien dû entendre."
 AfterWork = "hauteclame_entry"
 
 [resource]

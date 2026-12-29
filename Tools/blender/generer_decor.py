@@ -842,16 +842,24 @@ def timber_walls(b, x0, y0, x1, y1, z0, z1, floors=1):
                 box(b, x, y, z - .012, x + .025, y + size, z + .022, "pierre_sombre" if k % 4 else "pierre")
 
 
+# Demi-largeurs hors tout : une fenêtre avec ses volets, une porte avec son cadre.
+WINDOW_REACH = 0.161
+DOOR_REACH = 0.11
+
+
 def house(name, w, d, wall_h, rise, roof_mat, floors=1, chimney=True, lit=False, seed=0):
     rng = random.Random(seed)
     b = Builder()
     x0, x1, y0, y1 = -w / 2, w / 2, -d / 2, d / 2
     timber_walls(b, x0, y0, x1, y1, 0.0, wall_h, floors)
     gable_roof(b, x0, x1, d / 2, wall_h, rise, roof_mat)
-    door(b, rng.uniform(-0.1, 0.1) * w, y1)
+    # Une petite façade n'a la place que d'une fenêtre à côté de la porte : volets et chambranle ne se touchent pas.
+    ground = (x1 - 0.2,) if w < 1 else (x0 + w * 0.22, x1 - w * 0.22)
+    door_x = min(rng.uniform(-0.1, 0.1) * w, ground[-1] - WINDOW_REACH - DOOR_REACH - 0.01)
+    door(b, door_x, y1)
     for k in range(floors):
         z = wall_h * (k + 0.55) / floors
-        xs = (x0 + w * 0.22, x1 - w * 0.22) if k > 0 else ((x1 - w * 0.25,) if w < 1 else (x0 + w * 0.22, x1 - w * 0.22))
+        xs = (x0 + w * 0.22, x1 - w * 0.22) if k > 0 else ground
         for x in xs:
             window(b, x, y1, z, lit=lit)
         # Fenêtre sur le pignon, sans volets (le mur latéral regarde +X : on tourne la pièce).
@@ -860,9 +868,10 @@ def house(name, w, d, wall_h, rise, roof_mat, floors=1, chimney=True, lit=False,
         box(b, cx - 0.07, -0.12, wall_h, cx + 0.07, 0.02, wall_h + rise + 0.18, "pierre")
         box(b, cx - 0.085, -0.135, wall_h + rise + 0.15, cx + 0.085, 0.035, wall_h + rise + 0.2, "pierre_sombre")
     # Jardinière ou tonneau près de la porte : un détail de vie.
-    box(b, x0 + 0.05, y1 + 0.005, 0.0, x0 + 0.25, y1 + 0.09, 0.08, "bois")
+    room = min(0.2, door_x - DOOR_REACH - 0.03 - (x0 + 0.05))
+    box(b, x0 + 0.05, y1 + 0.005, 0.0, x0 + 0.05 + room, y1 + 0.09, 0.08, "bois")
     for k in range(4):
-        add_rock(b, Vector((x0 + 0.08 + k * 0.05, y1 + 0.05, 0.09)), 0.025, rng, mat=("fleur_rose", "fleur_jaune", "feuillu")[k % 3], squash=1.0)
+        add_rock(b, Vector((x0 + 0.05 + room * (0.15 + k * 0.235), y1 + 0.05, 0.09)), 0.025, rng, mat=("fleur_rose", "fleur_jaune", "feuillu")[k % 3], squash=1.0)
     return b.finish(name)
 
 

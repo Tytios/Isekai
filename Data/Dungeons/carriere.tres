@@ -37,6 +37,6 @@ AngryShape = 2
 AngryReach = 1
 Rage = 3
 AngryCry = "Il compte les lampes. Il y en a une de trop."
-Threshold = "Pas une lueur. Une lanterne allumée pend au porche, à hauteur de main. Quelqu’un a pensé à toi."
+Threshold = "En bas, pas une lueur. Mais une lanterne allumée pend au porche, à hauteur de main. Quelqu’un a pensé à toi."
 Hearsay = "« {lieu}, la carrière. Le contremaître a dit qu’il éteindrait en partant. Il n’est pas parti. »"
 Story = "Au mur, un crochet et une lampe pour chacun. Il manque la douze. Par terre, il y a son jeton."

@@ -8,6 +8,6 @@ script = ExtResource("r1")
 Id = "bear_claw"
 Weight = 0.4
 Name = "Griffe d'ours"
-Description = "Longue comme une main, froide comme la brume."
+Description = "Longue comme une main, froide comme la glace."
 Icon = ExtResource("r0")
 Price = 12

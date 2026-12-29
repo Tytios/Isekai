@@ -11,6 +11,6 @@ Amount = 3
 script = ExtResource("t")
 Id = "stone_skin"
 Name = "Peau de pierre"
-Text = "Et 3 de blocage."
+Text = "Et 3 de parade."
 Species = Array[String](["stone_golem", "rift_giant", "crag_ram"])
 Effects = [SubResource("e0")]

@@ -7,7 +7,7 @@
 script = ExtResource("r0")
 Id = "hunt_orcs"
 Title = "Un duel en bonne et due forme"
-Description = "Trois grands orcs demandent un duel. L’orthographe est meilleure que la nôtre. Répondez-leur."
+Description = "Trois grands orcs ont cloué une lettre à notre porte : ils veulent un duel. Ils écrivent mieux que nous. Allez leur répondre."
 Author = "La milice"
 Hand = 2
 Kind = 0

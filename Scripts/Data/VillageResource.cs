@@ -78,6 +78,10 @@ public partial class VillageResource : Resource
     [Export(PropertyHint.Range, "0,1000000")]
     public int InnPrice { get; set; } = 10;
 
+    /// <summary>Prix d'un lit de la guilde, moins cher que l'auberge (0 : cette guilde n'en a pas).</summary>
+    [Export(PropertyHint.Range, "0,1000000")]
+    public int GuildBedPrice { get; set; }
+
     /// <summary>Couronnes dans la bourse d'un nouveau héros.</summary>
     [Export(PropertyHint.Range, "0,1000000")]
     public int StartingGold { get; set; } = 15;

@@ -265,8 +265,34 @@ public partial class WorldController : IBagHost, ICraftHost
         if (ChunkCoord.Of(HexCoord.Zero, ChunkSize) == chunk)
         {
             PlantLesson();
+            PlantFirstVacoas(chunk);
         }
     }
+
+    /// <summary>
+    /// Deux pieds de vacoa à deux pas du départ, à coup sûr : le cataplasme, le premier arc et la première canne en
+    /// demandent. Le hasard seul pouvait n'en mettre aucun (retour de l'auteur, 29/12/2026).
+    /// </summary>
+    private void PlantFirstVacoas(ChunkCoord chunk)
+    {
+        if (Catalog.Gathering.FirstOrDefault(n => n.Id == FirstPlant) is not { } vacoa)
+        {
+            return;
+        }
+
+        int planted = 0;
+        foreach (HexCoord cell in HexCoord.Range(HexCoord.Zero, 3).Where(c => c != HexCoord.Zero && ChunkCoord.Of(c, ChunkSize) == chunk).OrderBy(c => c.DistanceTo(HexCoord.Zero)))
+        {
+            if (planted < 2 && !_gatherSpots.ContainsKey(cell) && _world.CellAt(cell).IsWalkable && cell.DistanceTo(_camp) > 0 && !InVillage(cell) && !_ruins.Contains(cell)
+                && SpotIn(cell, HexFeature.None) is { } spot)
+            {
+                PlantSpot(cell, vacoa, spot);
+                planted++;
+            }
+        }
+    }
+
+    private const string FirstPlant = "vacoa";
 
     /// <summary>Un endroit où une plante ou une pierre peut se trouver : ni dans une maison, ni contre un meuble de la cour.</summary>
     private bool CanGrow(Vector3 at)
@@ -362,7 +388,7 @@ public partial class WorldController : IBagHost, ICraftHost
 
         foreach ((HexCoord cell, GatherSpot spot) in _gatherSpots)
         {
-            spot.View.Visible = _combat is null && _fog.IsVisible(cell) && !_gathered.ContainsKey(cell);
+            spot.View.Visible = _combat is null && _fog.IsVisible(cell) && !_gathered.ContainsKey(cell) && _crafts.Level(spot.Data.Profession) >= spot.Data.MinLevel;
         }
 
         RefreshFishSpots();
@@ -376,11 +402,9 @@ public partial class WorldController : IBagHost, ICraftHost
             return null;
         }
 
-        bool known = _crafts.Level(nearest.Data.Profession) >= nearest.Data.MinLevel;
-        return new Offer(known ? nearest.Data.Prompt : nearest.Data.UnknownPrompt, () => Gather(cell, nearest), ContourKind.Collect, nearest.View)
+        return new Offer(nearest.Data.Prompt, () => Gather(cell, nearest), ContourKind.Collect, nearest.View)
         {
-            Lesson = known ? ItemName(nearest.Data.ItemId) : string.Empty,
-            Detail = known ? string.Empty : "Inconnu",
+            Lesson = ItemName(nearest.Data.ItemId),
         };
     }
 
@@ -540,7 +564,7 @@ public partial class WorldController : IBagHost, ICraftHost
         }
 
         FreeAfterGathering(length * (work.Up - work.Stow));
-        int xp = _crafts.Xp(spot.Data.Profession);
+        int xp = _crafts.Xp(spot.Data.Profession), level = _crafts.Level(spot.Data.Profession);
         if (Gathering.Collect(spot.Data.ToNode(), _crafts, _inventory, _random) is not { } result)
         {
             return;
@@ -552,6 +576,17 @@ public partial class WorldController : IBagHost, ICraftHost
         AnnounceXp(spot.Data.Profession, _crafts.Xp(spot.Data.Profession) - xp);
         Log.Info(LogCategory, $"Récolte : {result.ItemId} x{result.Count} ({spot.Data.Profession}, XP {_crafts.Xp(spot.Data.Profession)}).");
         AnnounceTrade(spot.Data.Profession, result.LevelUp);
+        if (result.LevelUp)
+        {
+            // Des coins déjà connus ont de nouveau quelque chose à montrer.
+            foreach (GatherNode seen in Gathering.Revealed(Catalog.Gathering.Select(n => n.ToNode()), spot.Data.Profession, level, _crafts.Level(spot.Data.Profession)))
+            {
+                _toasts.Show(_itemsById.GetValueOrDefault(seen.ItemId)?.Icon, $"TU SAURAS LE VOIR  ·  {ItemName(seen.ItemId)}", GainColor);
+            }
+
+            RefreshGathering();
+        }
+
         TutorialDid(TutorialAction.Gathered);
         SaveIfDue();
     }
@@ -587,13 +622,16 @@ public partial class WorldController : IBagHost, ICraftHost
     private async void CraftByHand(RecipeResource data, System.Action<string?> done)
     {
         bool owned = data.IsWeapon && _loadout.Owned.Contains(data.ResultId);
-        if (_stage is { IsOpen: false } stage && data.Piece is not null && !owned && _crafts.Check(data.ToRecipe(), _inventory, Station) == CraftStatus.Ready)
+        bool perfect = false;
+        bool pounds = data.Profession == Profession.Alchemist;
+        if (_stage is { IsOpen: false } stage && (pounds || data.Piece is not null) && !owned && _crafts.Check(data.ToRecipe(), _inventory, Station) == CraftStatus.Ready)
         {
-            await stage.Hammer(data, ResultName(data), HeroHands);
+            var work = new HammerWork(_crafts.Level(data.Profession), new Isekai.Simulation.Common.SeededRandom(_random.Next(0, int.MaxValue)));
+            perfect = pounds ? await stage.Pound(ResultName(data), HeroHands, work, Station == CraftStation.Workshop) : await stage.Hammer(data, ResultName(data), HeroHands, work);
             _marks.Soil(data.NeedsMaster ? 0.35 : 0.12, PlaySeconds);
         }
 
-        done(Craft(data));
+        done(Craft(data, perfect));
     }
 
     private async void ShowGesture(string id)
@@ -615,7 +653,9 @@ public partial class WorldController : IBagHost, ICraftHost
 
         if (Catalog.Recipes.FirstOrDefault(r => r.Id == id) is { } recipe)
         {
-            await _stage!.Hammer(recipe, ResultName(recipe), new HandWear(1, 0.5f, false), auto: true);
+            var work = new HammerWork(1, new Isekai.Simulation.Common.SeededRandom(5));
+            var wear = new HandWear(1, 0.5f, false);
+            _ = recipe.Profession == Profession.Alchemist ? await _stage!.Pound(ResultName(recipe), wear, work, indoors: false, auto: true) : await _stage!.Hammer(recipe, ResultName(recipe), wear, work, auto: true);
         }
         else
         {
@@ -623,7 +663,7 @@ public partial class WorldController : IBagHost, ICraftHost
         }
     }
 
-    private string? Craft(RecipeResource data)
+    private string? Craft(RecipeResource data, bool perfect = false)
     {
         Recipe recipe = data.ToRecipe();
         int before = _crafts.Level(data.Profession);
@@ -652,13 +692,25 @@ public partial class WorldController : IBagHost, ICraftHost
             _toasts.Show(item.Icon, $"{item.Name}  +{data.Count}");
         }
 
-        Game.Instance.Audio.Play(Sfx.Craft);
+        if (SolidityOf(data.ResultId) > 0)
+        {
+            // Une pièce parfaite s'use moins vite, et porte une étoile.
+            _upkeep.Forged(data.ResultId, perfect);
+        }
+        else if (perfect)
+        {
+            _crafts.Gain(data.Profession, (int)System.Math.Ceiling((_crafts.Xp(data.Profession) - xp) * HammerWork.PerfectXp));
+        }
+
+        Game.Instance.Audio.Play(perfect ? Sfx.LevelUp : Sfx.Craft);
         AnnounceXp(data.Profession, _crafts.Xp(data.Profession) - xp);
         AnnounceTrade(data.Profession, _crafts.Level(data.Profession) > before);
         Log.Info(LogCategory, $"Fabriqué : {data.ResultId} x{data.Count}.");
         FirstTime(FirstDeed.Craft);
         TutorialDid(TutorialAction.Crafted);
-        return $"Fabriqué : {name}.";
+        return !perfect ? $"Fabriqué : {name}."
+            : SolidityOf(data.ResultId) > 0 ? $"PIÈCE PARFAITE : {name}. Un quart de solidité en plus."
+            : $"PIÈCE PARFAITE : {name}. Tu as beaucoup appris.";
     }
 
     /// <summary>Présente sa pièce au maître : s'il l'accepte, l'atelier s'ouvre.</summary>
@@ -685,7 +737,7 @@ public partial class WorldController : IBagHost, ICraftHost
 
         _crafts.Learn(recipe);
         Game.Instance.Audio.Play(Sfx.Page);
-        return $"Le maître t'a pris comme apprenti : tu connais la recette « {ResultName(data)} ».";
+        return $"Le maître t'accepte à l'atelier : tu connais la recette « {ResultName(data)} ».";
     }
 
     /// <summary>Étudie une recette rare : une recette secrète encore inconnue, la plus abordable d'abord.</summary>

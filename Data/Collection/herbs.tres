@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("r0")
 Id = "herbs"
-Title = "SIMPLES"
+Title = "HERBES ET FLEURS"
 Kind = 2
-Entries = PackedStringArray("vital_herb", "bitter_root", "geranium", "mist_flower")
+Entries = PackedStringArray("vital_herb", "bitter_root", "geranium", "mist_flower", "vanilla_pod")
 Region = ""
 Rank = 0
 Copper = 70

@@ -18,6 +18,7 @@ from mathutils import Vector  # noqa: E402
 
 decor.PALETTE.update({
     "fer_brut": ((0.150, 0.150, 0.165), 0.6), "acier": ((0.330, 0.345, 0.380), 0.38), "rouille": ((0.200, 0.085, 0.045), 0.95), "cuivre": ((0.420, 0.190, 0.080), 0.42),
+    "feuille_fraiche": ((0.110, 0.250, 0.070), 0.9), "feuille_pilee": ((0.060, 0.130, 0.040), 1.0),
     "manche_bois": ((0.230, 0.140, 0.075), 0.9), "cuir": ((0.110, 0.062, 0.036), 0.95), "souche": ((0.140, 0.095, 0.060), 1.0), "aubier": ((0.330, 0.240, 0.150), 1.0),
     "brique": ((0.150, 0.068, 0.048), 1.0), "pierre_plate": ((0.235, 0.240, 0.250), 0.95), "pierre_travail": ((0.105, 0.108, 0.112), 1.0), "linge": ((0.560, 0.510, 0.420), 1.0), "linge_ombre": ((0.420, 0.375, 0.300), 1.0), "terre_battue": ((0.055, 0.040, 0.028), 1.0),
 })
@@ -53,6 +54,52 @@ def hammer():
     base = [Vector((x - 0.022, -0.022, -0.014)), Vector((x + 0.022, -0.022, -0.014)), Vector((x + 0.022, 0.022, -0.014)), Vector((x - 0.022, 0.022, -0.014))]
     loft(b, wedge, base, "fer_brut")
     return b.finish("hammer")
+
+
+def field_hammer():
+    """Maillet de fortune : un galet lié à une branche. Mêmes cotes que le marteau, donc même prise et même frappe."""
+    rng, b = random.Random(21), Builder()
+    rod(b, 0.075, 0.045, 0.013, 0.016, "manche_bois", 6)
+    rod(b, 0.045, -0.285, 0.016, 0.014, "manche_bois", 6)
+    x = -0.262
+    add_rock(b, Vector((x, 0, -0.002)), 0.046, rng, "caillou", .92)
+    octagon = lambda z, r: [Vector((x + math.cos((k + .5) / 7 * math.tau) * r * rng.uniform(.93, 1.05), math.sin((k + .5) / 7 * math.tau) * r, z)) for k in range(7)]
+    loft(b, octagon(-0.050, 0.026), octagon(0.012, 0.039), "caillou")
+    loft(b, octagon(0.012, 0.039), octagon(0.060, 0.028), "pierre_plate")
+    for z in (-0.012, 0.006):
+        loft(b, octagon(z - .005, 0.042), octagon(z + .005, 0.043), "cuir")
+    rod(b, x + 0.052, x + 0.030, 0.019, 0.021, "cuir", 7)
+    return b.finish("field_hammer")
+
+
+def mortar():
+    """Mortier creusé dans une pierre, des feuilles à piler dedans. Posé à 0, le bord à 8 cm."""
+    rng, b = random.Random(4), Builder()
+    n = 12
+    wob = [rng.uniform(.95, 1.05) for _ in range(n)]
+    ring = lambda z, r: [b.bm.verts.new((math.cos(k / n * math.tau) * r * wob[k], math.sin(k / n * math.tau) * r * wob[k], z)) for k in range(n)]
+    rings = [ring(0, .070), ring(.035, .108), ring(.080, .122), ring(.082, .098), ring(.050, .088), ring(.030, .060)]
+    verts, faces = [v for r in rings for v in r], [tuple(range(n - 1, -1, -1)), tuple(5 * n + k for k in range(n))]
+    for i in range(5):
+        faces += [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for k in range(n)]
+    b.solid(verts, faces, lambda f: "pierre_plate" if 2 + 2 * n <= f < 2 + 3 * n else "pierre_travail")
+    loft(b, [Vector((math.cos(k / 9 * math.tau) * .070, math.sin(k / 9 * math.tau) * .070, .032)) for k in range(9)], [Vector((math.cos(k / 9 * math.tau) * .080, math.sin(k / 9 * math.tau) * .080, .044)) for k in range(9)], "feuille_pilee")
+    for i in range(26):
+        a, r, turn, size = rng.uniform(0, math.tau), .074 * math.sqrt(rng.random()), rng.uniform(0, math.tau), rng.uniform(.016, .026)
+        c, way, side = Vector((math.cos(a) * r, math.sin(a) * r, .046 + rng.uniform(0, .006))), Vector((math.cos(turn), math.sin(turn), rng.uniform(-.1, .35))), Vector((-math.sin(turn), math.cos(turn), rng.uniform(-.2, .2)))
+        low = [c - way * size, c + side * size * .42, c + way * size, c - side * size * .42]
+        loft(b, low, [p + Vector((0, 0, .0022)) for p in low], rng.choice(("feuille_fraiche", "feuille_fraiche", "feuille_pilee")))
+    return b.finish("mortar")
+
+
+def pestle():
+    """Pilon : tenu à l'origine, la tête du côté du petit doigt (+X)."""
+    b = Builder()
+    rod(b, -0.075, -0.060, 0.013, 0.019, "caillou", 9)
+    rod(b, -0.060, 0.055, 0.0165, 0.0165, "caillou", 9)
+    rod(b, 0.055, 0.112, 0.0165, 0.027, "caillou", 9)
+    rod(b, 0.112, 0.132, 0.027, 0.017, "pierre_plate", 9)
+    return b.finish("pestle")
 
 
 def section(z, x0, x1, y):
@@ -181,7 +228,7 @@ def flat_stones():
 
 
 MODELS = {
-    "hammer": hammer, "anvil": anvil, "hearth": hearth, "stone_block": stone_block, "tongs": tongs, "bandage_roll": bandage_roll,
+    "hammer": hammer, "field_hammer": field_hammer, "mortar": mortar, "pestle": pestle, "anvil": anvil, "hearth": hearth, "stone_block": stone_block, "tongs": tongs, "bandage_roll": bandage_roll,
     "piece_blade": lambda: blade("piece_blade", 0.40, 0.024, "acier", guard=True), "piece_long_blade": lambda: blade("piece_long_blade", 0.50, 0.024, "acier"),
     "piece_dagger": lambda: blade("piece_dagger", 0.25, 0.021, "acier"), "piece_ingot": ingot, "piece_axe": axe_head, "piece_coin": coins, "piece_stone": rough_stone,
 }

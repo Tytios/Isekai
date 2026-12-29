@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Presentation.UI;
+using Isekai.Simulation.Town;
 using Isekai.Simulation.Controls;
 
 namespace Isekai.Presentation.Hands;
@@ -14,22 +16,19 @@ namespace Isekai.Presentation.Hands;
 /// Une petite scène à part (sa caméra, ses lumières) qui couvre l'écran le temps du geste.
 /// </summary>
 /// <remarks>
-/// Rien ne se décide ici : le résultat est acquis, on le montre. ÉCHAP passe toujours le geste, pour
-/// qu'une centième lame ne soit jamais une corvée. Repère : X à droite, Y en haut, la table de
+/// La pièce est acquise quoi qu'il arrive ; bien frapper la rend parfaite (<see cref="HammerWork"/>). ÉCHAP passe
+/// toujours le geste, pour qu'une centième lame ne soit jamais une corvée. Repère : X à droite, Y en haut, la table de
 /// l'enclume à 0, le héros du côté +Z.
 /// </remarks>
 public partial class HandsStage : CanvasLayer
 {
-    /// <summary>Coups de marteau pour finir une pièce.</summary>
-    public const int Blows = 4;
-
     private static readonly Color Straw = new(1f, 0.82f, 0.35f);
     private static readonly Vector3 RightShoulder = new(0.27f, 0.36f, 0.62f);
     private static readonly Vector3 LeftShoulder = new(-0.30f, 0.34f, 0.60f);
 
     // Le marteau est incliné dans le poing : à l'impact, le manche est à plat et la tête tombe droit.
-    private const float HammerLean = -45f;
-    private static readonly Vector3 HammerFace = ArmView.GripPoint + (new Basis(Vector3.Back, Mathf.DegToRad(HammerLean)) * new Vector3(-0.262f, 0.060f, 0f));
+    private const float HammerLean = -30f;
+    private static readonly Vector3 HammerFace = ArmView.ToolPoint + (new Basis(Vector3.Back, Mathf.DegToRad(HammerLean)) * new Vector3(-0.262f, 0.060f, 0f));
 
     private readonly GesturesResource _data;
     private readonly List<ShaderMaterial> _piece = new();
@@ -39,9 +38,22 @@ public partial class HandsStage : CanvasLayer
     private Node3D? _set;
     private Camera3D _camera = null!;
     private OmniLight3D _fire = null!;
+    private Godot.Environment _air = null!;
     private Label _hint = null!;
     private Label _title = null!;
-    private TaskCompletionSource<bool>? _click;
+    private bool _clicked;
+
+    // La lueur se dessine à plat, par-dessus la scène : sur un fer blanc de chaleur, une lumière ne se verrait pas.
+    private Control _glimmer = null!;
+    private HammerWork? _work;
+    private readonly List<bool> _blows = new();
+    private float _edgeLow;
+    private float _edgeHigh;
+    private float _aim;
+
+    // Hauteur où tombe le coup : le dessus de l'enclume, ou le fond du mortier.
+    private float _face;
+    private double _glow = -1;
     private bool _skipped;
     private float _kick;
     private double _time;
@@ -65,7 +77,7 @@ public partial class HandsStage : CanvasLayer
         AddChild(_frame);
         _view = new SubViewport { OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled, HandleInputLocally = false };
         _frame.AddChild(_view);
-        var air = new Godot.Environment
+        _air = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Color,
             BackgroundColor = new Color(0.012f, 0.010f, 0.010f),
@@ -85,7 +97,7 @@ public partial class HandsStage : CanvasLayer
             FogDepthBegin = 0.9f,
             FogDepthEnd = 4.5f,
         };
-        _view.AddChild(new WorldEnvironment { Environment = air });
+        _view.AddChild(new WorldEnvironment { Environment = _air });
         _camera = new Camera3D { Fov = 52f, Near = 0.02f };
         _view.AddChild(_camera);
         var key = new SpotLight3D { LightColor = new Color(1f, 0.90f, 0.78f), LightEnergy = 2.1f, SpotRange = 4f, SpotAngle = 38f, ShadowEnabled = true, ShadowBias = 0.01f };
@@ -94,6 +106,11 @@ public partial class HandsStage : CanvasLayer
         _view.AddChild(new OmniLight3D { LightColor = new Color(0.92f, 0.90f, 1f), LightEnergy = 0.45f, LightSpecular = 0f, OmniRange = 2f, Position = new Vector3(-0.15f, 0.55f, 0.75f) });
         _fire = new OmniLight3D { LightColor = new Color(1f, 0.46f, 0.16f), OmniRange = 3f, Position = new Vector3(-0.35f, 0.15f, -1.0f) };
         _view.AddChild(_fire);
+
+        _glimmer = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _glimmer.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _glimmer.Draw += DrawGlimmer;
+        AddChild(_glimmer);
 
         _title = new Label { ThemeTypeVariation = "HeaderLabel", HorizontalAlignment = HorizontalAlignment.Center };
         _title.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide, margin: 46);
@@ -111,6 +128,7 @@ public partial class HandsStage : CanvasLayer
         }
 
         _time += delta;
+        _glimmer.QueueRedraw();
         _kick = Mathf.MoveToward(_kick, 0f, (float)delta * 5f);
         _fire.LightEnergy = _fireEnergy * (1f + (0.16f * Mathf.Sin((float)_time * 11f)) + (0.10f * Mathf.Sin((float)_time * 23f)));
         // La vue respire et encaisse les coups.
@@ -129,12 +147,11 @@ public partial class HandsStage : CanvasLayer
         if (inputEvent.IsActionPressed(InputActions.Cancel))
         {
             _skipped = true;
-            _click?.TrySetResult(true);
         }
         else if (inputEvent is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }
             || (inputEvent is InputEventKey { Pressed: true, Echo: false } && (inputEvent.IsActionPressed(InputActions.Interact) || inputEvent.IsActionPressed(InputActions.React))))
         {
-            _click?.TrySetResult(true);
+            _clicked = true;
         }
 
         if (inputEvent is not InputEventMouseMotion)
@@ -149,16 +166,19 @@ public partial class HandsStage : CanvasLayer
     /// <param name="recipe">Ce qu'on fabrique (sa pièce, son pli, au feu ou à froid).</param>
     /// <param name="title">Nom de la pièce.</param>
     /// <param name="wear">État des mains.</param>
+    /// <param name="work">Où ça brille, et ce que valent les coups.</param>
     /// <param name="auto">Sans attendre les clics (vérifications, captures).</param>
-    public async Task Hammer(RecipeResource recipe, string title, HandWear wear, bool auto = false)
+    /// <returns>La pièce est-elle parfaite ?</returns>
+    public async Task<bool> Hammer(RecipeResource recipe, string title, HandWear wear, HammerWork work, bool auto = false)
     {
         if (IsOpen || recipe.Piece is null)
         {
-            return;
+            return false;
         }
 
         bool hot = recipe.NeedsMaster;
-        Node3D set = Open(title, hot ? 2.6f : 0f);
+        Node3D set = Open(title, hot ? 2.6f : 0f, outdoors: !hot);
+        _face = 0.014f;
         set.AddChild((hot ? _data.Anvil : _data.Stone).Instantiate());
         set.AddChild(Floor(hot));
         if (hot)
@@ -176,6 +196,7 @@ public partial class HandsStage : CanvasLayer
         Node3D piece = recipe.Piece.Instantiate<Node3D>();
         held.AddChild(piece);
         Heat(piece);
+        MeasurePiece(piece, recipe);
         SetPiece(recipe.Bend, hot ? 1f : 0f);
         var gripAt = new Vector3(recipe.GripAt, 0.012f, 0f);
         if (hot)
@@ -187,43 +208,49 @@ public partial class HandsStage : CanvasLayer
         }
 
         ArmView left = Arm(true, wear);
-        left.Pose(HandPose.Poing, 0);
+        // À froid, la main tient la pièce elle-même, du bout des doigts.
+        left.Pose(hot ? HandPose.Manche : HandPose.Poing, 0);
+        Vector3 grip = hot ? ArmView.HandlePoint : ArmView.GripPoint;
         ArmView right = Arm(false, wear);
-        right.Pose(HandPose.Poing, 0);
-        right.Hold(_data.Hammer.Instantiate<Node3D>(), ArmView.GripPoint, new Vector3(0f, 0f, HammerLean));
+        right.Pose(HandPose.Marteau, 0);
+        right.Hold((hot ? _data.Hammer : _data.FieldHammer).Instantiate<Node3D>(), ArmView.ToolPoint, new Vector3(0f, 0f, HammerLean));
 
-        void Hold(float jolt) => left.Reach(held.Position + gripAt + new Vector3(0f, jolt, 0f), ArmView.GripPoint, new Vector3(0.10f, -0.18f, -1f), new Vector3(-0.25f, 1f, 0f), LeftShoulder);
+        void Hold(float jolt) => left.Reach(held.Position + gripAt + new Vector3(0f, jolt, 0f), grip, new Vector3(0.10f, -0.18f, -1f), new Vector3(-0.25f, 1f, 0f), LeftShoulder);
         void Swing(float raise, float x)
         {
             // raise : 0 à l'impact, 1 bras levé. Le poing monte et la tête du marteau bascule en arrière.
-            float turn = Mathf.DegToRad(45f + (62f * raise));
+            float turn = Mathf.DegToRad(-HammerLean + (62f * raise));
             var fingers = new Vector3(0f, -Mathf.Cos(turn), -Mathf.Sin(turn));
             right.Reach(new Vector3(x + (0.05f * raise), 0.016f + (0.24f * raise), 0.13f * raise), HammerFace, fingers, new Vector3(1f, 0.15f, 0f), RightShoulder);
         }
 
         Hold(0f);
-        Swing(0.42f, 0f);
-        _hint.Text = $"{(InputActions.OnPad ? Game.Instance.Pad.NameOf(PadContext.Menu, PadOrder.Confirm) : "CLIC")} : FRAPPER   ·   {InputActions.KeyOf(InputActions.Cancel)} : PASSER";
+        _aim = 0.5f;
+        Swing(0.42f, Along(_aim));
+        ShowRule();
         await FadeIn();
-        for (int blow = 0; blow < Blows && !_skipped; blow++)
+        _work = work;
+        // Une petite pièce laisse moins de place : on tolère d'autant plus d'écart.
+        double reach = Mathf.Clamp(0.020f / (_edgeHigh - _edgeLow), 0.10f, 0.45f);
+        for (int blow = 0; blow < HammerWork.Blows && !_skipped; blow++)
         {
-            float x = 0.03f + (0.035f * ((blow % 3) - 1));
-            if (!auto)
-            {
-                await Click();
-            }
-
+            bool lit = await WaitForBlow(work, auto, aim => Swing(0.42f, Along(aim)));
             if (_skipped)
             {
                 break;
             }
 
+            float x = Along(_aim);
+            _glow = -1;
+            bool good = work.Strike(_aim, reach, lit);
+
             // Le bras monte sans hâte, tombe vite, rebondit.
             await Play(0.20, t => Swing(Mathf.Lerp(0.42f, 1f, Mathf.Ease(t, 0.4f)), x));
             await Play(0.085, t => Swing(1f - (t * t), x));
-            Strike(set, new Vector3(x, 0.014f, 0f), hot);
-            float done = (blow + 1f) / Blows;
-            float before = blow / (float)Blows;
+            _blows.Add(good);
+            Strike(set, new Vector3(x, 0.014f, 0f), hot ? Matter.HotIron : Matter.Stone, good);
+            float done = (blow + 1f) / HammerWork.Blows;
+            float before = blow / (float)HammerWork.Blows;
             await Play(0.24, t =>
             {
                 Swing(0.42f * Mathf.Ease(t, 0.45f), x);
@@ -236,31 +263,258 @@ public partial class HandsStage : CanvasLayer
         if (!_skipped)
         {
             // La pièce finie, qu'on tourne vers la lumière.
-            _hint.Text = string.Empty;
+            Verdict(work, "PIÈCE PARFAITE");
+
             await Play(0.75, t =>
             {
                 float lift = Mathf.SmoothStep(0f, 1f, t);
                 held.Position = new Vector3(recipe.PieceOffset, 0.001f + (0.10f * lift), 0.05f * lift);
                 held.Rotation = new Vector3(0.55f * lift, 0f, 0.10f * lift);
-                left.Reach(held.Transform * gripAt, ArmView.GripPoint, new Vector3(0.10f, -0.18f - (0.3f * lift), -1f), new Vector3(-0.25f, 1f, 0.2f * lift), LeftShoulder);
-                Swing(0.42f - (0.25f * lift), 0.16f * lift);
+                left.Reach(held.Transform * gripAt, grip, new Vector3(0.10f, -0.18f - (0.3f * lift), -1f), new Vector3(-0.25f, 1f, 0.2f * lift), LeftShoulder);
+                Swing(0.42f - (0.25f * lift), Mathf.Lerp(Along(_aim), 0.16f, lift));
             });
+            if (work.IsPerfect)
+            {
+                await Play(0.5, _ => { });
+            }
         }
 
+        _work = null;
         await Close();
+        return !_skipped && work.IsPerfect;
     }
 
-    private void Strike(Node3D set, Vector3 at, bool hot)
+    /// <summary>
+    /// Piler des plantes : le même jeu que le marteau, avec un mortier qu'on pose n'importe où. L'alchimie des débuts n'a pas
+    /// d'atelier (remarque de l'auteur, 29/12/2026).
+    /// </summary>
+    /// <param name="title">Nom du mélange.</param>
+    /// <param name="wear">État des mains.</param>
+    /// <param name="work">Où ça brille, et ce que valent les coups.</param>
+    /// <param name="indoors">À l'atelier plutôt que dehors.</param>
+    /// <param name="auto">Sans attendre les clics (vérifications, captures).</param>
+    /// <returns>Le mélange est-il parfait ?</returns>
+    public async Task<bool> Pound(string title, HandWear wear, HammerWork work, bool indoors, bool auto = false)
     {
-        _kick = 1f;
-        Game.Instance.Audio.Play(Sfx.Mine);
+        if (IsOpen)
+        {
+            return false;
+        }
+
+        Node3D set = Open(title, indoors ? 0.8f : 0f, outdoors: !indoors);
+        set.AddChild(_data.Stone.Instantiate());
+        set.AddChild(Floor(indoors));
+        set.AddChild(_data.Mortar.Instantiate());
+        Look(new Vector3(0.02f, 0.60f, 0.50f), new Vector3(0.01f, 0.06f, -0.03f));
+        (_edgeLow, _edgeHigh, _face) = (-0.056f, 0.056f, 0.052f);
+
+        ArmView left = Arm(true, wear);
+        left.Pose(HandPose.Plat, 0);
+        // La paume contre le flanc du mortier, pour qu'il ne tourne pas.
+        left.Reach(new Vector3(-0.128f, 0.045f, 0.015f), new Vector3(0f, 0.055f, -0.014f), new Vector3(0.30f, -0.22f, -1f), new Vector3(-1f, 0.45f, -0.2f), LeftShoulder);
+        ArmView right = Arm(false, wear);
+        right.Pose(HandPose.Manche, 0);
+        right.Hold(_data.Pestle.Instantiate<Node3D>(), ArmView.HandlePoint, Vector3.Zero);
+        Vector3 tip = ArmView.HandlePoint + new Vector3(0.130f, 0f, 0f);
+        void Swing(float raise, float x) => right.Reach(new Vector3(x + (0.012f * raise), _face - 0.008f + (0.105f * raise), 0.02f * raise), tip, new Vector3(-0.45f, -0.05f, -1f), new Vector3(1f, 0.10f + (0.15f * raise), -0.45f), RightShoulder);
+
+        _aim = 0.5f;
+        Swing(0.5f, Along(_aim));
+        ShowRule();
+        await FadeIn();
+        _work = work;
+        while (!work.IsDone && !_skipped)
+        {
+            bool lit = await WaitForBlow(work, auto, aim => Swing(0.5f, Along(aim)));
+            if (_skipped)
+            {
+                break;
+            }
+
+            float x = Along(_aim);
+            _glow = -1;
+            bool good = work.Strike(_aim, 0.20, lit);
+            await Play(0.13, t => Swing(Mathf.Lerp(0.5f, 1f, Mathf.Ease(t, 0.4f)), x));
+            await Play(0.08, t => Swing(1f - (t * t), x));
+            _blows.Add(good);
+            Strike(set, new Vector3(x, _face, 0f), Matter.Leaves, good);
+
+            // Un tour de pilon écrase ce qu'on vient de frapper.
+            await Play(0.30, t => Swing(0.05f * Mathf.Sin(t * Mathf.Pi), x + (0.014f * Mathf.Sin(t * Mathf.Tau))));
+            await Play(0.12, t => Swing(0.5f * t, x));
+        }
+
+        if (!_skipped)
+        {
+            Verdict(work, "MÉLANGE PARFAIT");
+            await Play(work.IsPerfect ? 0.9 : 0.3, _ => { });
+        }
+
+        _work = null;
+        await Close();
+        return !_skipped && work.IsPerfect;
+    }
+
+    private void ShowRule() => _hint.Text = $"{(InputActions.OnPad ? Game.Instance.Pad.NameOf(PadContext.Menu, PadOrder.Confirm) : "CLIC")} : FRAPPER LÀ OÙ ÇA BRILLE   ·   {InputActions.KeyOf(InputActions.Cancel)} : PASSER";
+
+    private void Verdict(HammerWork work, string praise)
+    {
+        _hint.Text = work.IsPerfect ? praise : string.Empty;
+        if (work.IsPerfect)
+        {
+            Game.Instance.Audio.Play(Sfx.LevelUp, -6f);
+        }
+    }
+
+    /// <summary>Un endroit de la pièce (0 à 1), en position sur l'enclume.</summary>
+    private float Along(float at) => Mathf.Lerp(_edgeLow, _edgeHigh, at);
+
+    /// <summary>La partie qu'on peut frapper : le métal, moins ce que tient la main, sans quitter l'enclume.</summary>
+    private void MeasurePiece(Node3D piece, RecipeResource recipe)
+    {
+        float low = float.MaxValue, high = float.MinValue;
+        foreach (MeshInstance3D mesh in piece.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+        {
+            Aabb box = mesh.GetAabb();
+            low = Mathf.Min(low, box.Position.X + mesh.Position.X);
+            high = Mathf.Max(high, box.End.X + mesh.Position.X);
+        }
+
+        _edgeLow = Mathf.Max(Mathf.Max(low + 0.008f, recipe.GripAt + 0.05f) + recipe.PieceOffset, -0.09f);
+        _edgeHigh = Mathf.Min(high - 0.012f + recipe.PieceOffset, 0.12f);
+        if (_edgeHigh - _edgeLow < 0.03f)
+        {
+            float middle = (_edgeLow + _edgeHigh) / 2f;
+            (_edgeLow, _edgeHigh) = (middle - 0.015f, middle + 0.015f);
+        }
+    }
+
+    /// <summary>
+    /// Le marteau suit la souris (ou le stick) au-dessus de la pièce, jusqu'au coup. La lueur monte, tient, s'éteint, et
+    /// revient ailleurs.
+    /// </summary>
+    /// <returns>Vrai si la lueur était là au moment du coup.</returns>
+    private async Task<bool> WaitForBlow(HammerWork work, bool auto, Action<float> hover)
+    {
+        const double Dark = -0.22, Rise = 0.30;
+        _clicked = false;
+        _glow = Dark;
+        while (!_clicked && !_skipped)
+        {
+            double delta = GetProcessDeltaTime();
+            _glow = work.IsCold ? Dark : _glow + delta;
+            if (_glow > Rise + work.Shine)
+            {
+                work.Fade();
+                _glow = Dark;
+            }
+
+            float wanted = auto ? (float)work.Spot : Aimed();
+            _aim = Mathf.Lerp(_aim, wanted, 1f - Mathf.Exp(-(float)delta * 22f));
+            hover(_aim);
+            if (auto && _glow > Rise + 0.25)
+            {
+                break;
+            }
+
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+
+        return _glow > Rise * 0.4;
+    }
+
+    /// <summary>Où l'on vise : la souris, ramenée sur l'enclume ; ou le stick et les flèches.</summary>
+    private float Aimed()
+    {
+        float push = Input.GetAxis(InputActions.MoveLeft, InputActions.MoveRight);
+        if (InputActions.OnPad || Mathf.Abs(push) > 0.1f)
+        {
+            _steer = Mathf.Clamp(_steer + (push * (float)GetProcessDeltaTime() * 1.8f), 0f, 1f);
+            _steered = true;
+            return _steer;
+        }
+
+        Vector2 mouse = _frame.GetLocalMousePosition();
+        if (_steered && mouse.DistanceTo(_mouseWas) < 4f)
+        {
+            return _steer;
+        }
+
+        _steered = false;
+        _mouseWas = mouse;
+        Vector2 at = mouse / _frame.Size * new Vector2(_view.Size.X, _view.Size.Y);
+        Vector3 from = _camera.ProjectRayOrigin(at), way = _camera.ProjectRayNormal(at);
+        float x = way.Y < -0.01f ? (from + (way * ((_face - from.Y) / way.Y))).X : 0f;
+        _steer = Mathf.Clamp(Mathf.InverseLerp(_edgeLow, _edgeHigh, x), 0f, 1f);
+        return _steer;
+    }
+
+    private float _steer = 0.5f;
+    private bool _steered;
+    private Vector2 _mouseWas;
+
+    /// <summary>Là où ça brille, le temps qu'il reste, et les coups déjà donnés.</summary>
+    private void DrawGlimmer()
+    {
+        if (_work is not { } work)
+        {
+            return;
+        }
+
+        var scale = new Vector2(_glimmer.Size.X / Mathf.Max(1, _view.Size.X), _glimmer.Size.Y / Mathf.Max(1, _view.Size.Y));
+        Vector2 Screen(float along) => _camera.UnprojectPosition(new Vector3(Along(along), _face + 0.002f, 0f)) * scale;
+        if (_glow > 0 && !work.IsCold)
+        {
+            float rise = Mathf.Clamp((float)(_glow / 0.30), 0f, 1f);
+            float left = Mathf.Clamp(1f - (float)((_glow - 0.30) / work.Shine), 0f, 1f);
+            Vector2 at = Screen((float)work.Spot);
+            // Un halo bleu : la seule couleur froide de la forge, elle saute aux yeux sur le fer rouge.
+            _glimmer.DrawCircle(at, 30f * rise, Inks.Halo with { A = 0.30f * rise });
+            _glimmer.DrawArc(at, 15f + (26f * left), 0f, Mathf.Tau, 40, Inks.Outline with { A = 0.7f * rise }, 6f, true);
+            _glimmer.DrawArc(at, 15f + (26f * left), 0f, Mathf.Tau, 40, Inks.Halo with { A = rise }, 3f, true);
+            ItemSlot.DrawStar(_glimmer, at, (17f + (3f * Mathf.Sin((float)_time * 14f))) * rise, Colors.White);
+        }
+
+        // Quatre éclats en haut : un par coup, doré quand il est tombé juste.
+        for (int i = 0; i < HammerWork.Blows; i++)
+        {
+            var at = new Vector2((_glimmer.Size.X / 2f) + ((i - 1.5f) * 40f), 104f);
+            Color color = i >= _blows.Count ? new Color(1f, 1f, 1f, 0.18f) : _blows[i] ? Inks.Gold : new Color(0.42f, 0.42f, 0.46f);
+            ItemSlot.DrawStar(_glimmer, at, i < _blows.Count && _blows[i] ? 15f : 11f, color);
+        }
+    }
+
+    /// <summary>Ce qu'on frappe : le son et les éclats changent.</summary>
+    private enum Matter
+    {
+        HotIron,
+        Stone,
+        Leaves,
+    }
+
+    private void Strike(Node3D set, Vector3 at, Matter matter, bool good)
+    {
+        bool hot = matter == Matter.HotIron;
+        bool leaves = matter == Matter.Leaves;
+        _kick = good ? 1.2f : 0.8f;
+        if (good)
+        {
+            // La matière chante quand le coup est juste.
+            Game.Instance.Audio.Play(leaves ? Sfx.Pluck : Sfx.Block, 2f, 1.5f);
+        }
+
+        if (!leaves)
+        {
+            Game.Instance.Audio.Play(Sfx.Mine);
+        }
+
         Game.Instance.Audio.Play(hot ? Sfx.Block : Sfx.BodyStone);
         var sparks = new CpuParticles3D
         {
             Position = at,
             OneShot = true,
             Explosiveness = 1f,
-            Amount = hot ? 46 : 12,
+            Amount = (hot ? 34 : 10) * (good ? 2 : 1),
             Lifetime = hot ? 0.55 : 0.32,
             Direction = Vector3.Up,
             Spread = 78f,
@@ -272,11 +526,16 @@ public partial class HandsStage : CanvasLayer
             Mesh = new BoxMesh
             {
                 Size = Vector3.One * 0.0045f,
-                Material = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(3.2f, 1.5f, 0.45f) },
+                Material = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = leaves ? new Color(0.22f, 0.50f, 0.14f) : new Color(3.2f, 1.5f, 0.45f) },
             },
         };
         set.AddChild(sparks);
         sparks.Emitting = true;
+        if (leaves)
+        {
+            return;
+        }
+
         var flash = new OmniLight3D { Position = at + new Vector3(0f, 0.05f, 0f), LightColor = new Color(1f, 0.62f, 0.25f), LightEnergy = hot ? 1.6f : 0.5f, OmniRange = 0.9f };
         set.AddChild(flash);
         flash.CreateTween().TweenProperty(flash, "light_energy", 0f, 0.16);
@@ -386,9 +645,17 @@ public partial class HandsStage : CanvasLayer
 
     // ───────────────────────────── Scène ─────────────────────────────
 
-    private Node3D Open(string title, float fire)
+    private Node3D Open(string title, float fire, bool outdoors = false)
     {
+        // Loin de la forge, il fait jour : le ciel éclaire, et le lointain se perd dans un vert pâle.
+        _air.BackgroundColor = outdoors ? new Color(0.22f, 0.30f, 0.27f) : new Color(0.012f, 0.010f, 0.010f);
+        _air.FogLightColor = outdoors ? new Color(0.22f, 0.30f, 0.27f) : new Color(0.030f, 0.022f, 0.020f);
+        _air.AmbientLightColor = outdoors ? new Color(0.70f, 0.78f, 0.82f) : new Color(0.60f, 0.52f, 0.48f);
+        _air.AmbientLightEnergy = outdoors ? 0.8f : 0.45f;
         _skipped = false;
+        _blows.Clear();
+        _work = null;
+        _glow = -1;
         _kick = 0f;
         _fireEnergy = fire;
         _title.Text = title.ToUpperInvariant();
@@ -440,13 +707,6 @@ public partial class HandsStage : CanvasLayer
         _view.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
         _set?.QueueFree();
         _set = null;
-    }
-
-    private async Task Click()
-    {
-        _click = new TaskCompletionSource<bool>();
-        await _click.Task;
-        _click = null;
     }
 
     /// <summary>Joue une courbe de 0 à 1, image par image.</summary>

@@ -116,6 +116,9 @@ public sealed record HeroSave
     /// <summary>Usure, par arme ou pièce de tenue. Absente des anciennes sauvegardes : tout est neuf.</summary>
     public Dictionary<string, int> Wear { get; init; } = new();
 
+    /// <summary>Pièces martelées à la perfection. Absent des anciennes sauvegardes : aucune.</summary>
+    public List<string> Perfect { get; init; } = new();
+
     /// <summary>Cartes jouées avec les armes de fortune, pour leur prochaine étape.</summary>
     public Dictionary<string, int> Handled { get; init; } = new();
 

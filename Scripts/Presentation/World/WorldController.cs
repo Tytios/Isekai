@@ -714,10 +714,21 @@ public partial class WorldController : Node3D
         _tutorial = new Tutorial(save.Hero.Tutorial ?? TutorialStep.Done);
         LoadFirstDays(save.Hero);
         _inventory = new Inventory(save.Hero.Items);
+        // Les « plantes inconnues » n'existent plus (29/12/2026) : elles se tressaient deux par deux en vacoa.
+        void Braid(Inventory bag)
+        {
+            if (bag.Count("unknown_plant") is > 0 and var plants && bag.TryRemove("unknown_plant", plants))
+            {
+                bag.Add("plant_fiber", plants * 2);
+            }
+        }
+
+        Braid(_inventory);
         _bagLayout = new BagLayout(save.Hero.Piles);
         _trophies = new TrophyRoom(save.Hero.Trophies);
         _fishLog = save.Hero.Fishing ?? new FishingSave();
         _chest = new Stash(save.Hero.Chest, save.Hero.ChestPiles, save.Hero.ChestWeapons);
+        Braid(_chest.Items);
         LoadTrades(save);
         _stamina = fresh ? _stamina : new Stamina(Fatigue.ToRules(), save.Hero.Stamina);
         _training = new Training(save.Hero.Training);
@@ -819,6 +830,7 @@ public partial class WorldController : Node3D
             Meal = _meal,
             Horse = _ownsHorse,
             PracticeRecord = _practiceRecord,
+            Perfect = _upkeep.Perfect.ToList(),
             Handled = _upkeep.Handled.ToDictionary(kv => kv.Key, kv => kv.Value),
             Wear = _upkeep.Wear.ToDictionary(kv => kv.Key, kv => kv.Value),
         },
@@ -2166,9 +2178,9 @@ public partial class WorldController : Node3D
         string village = VillageHudText();
         string mana = _magic.Awakened ? $"   ·   MANA {_magic.Mana} / {_magic.MaxMana}" : string.Empty;
         Hud.UpdateHero(Hero.Name, _progress.Level, _heroHp, MaxHeroHp, 0, 0, xp + mana + (village.Length > 0 ? $"\n{village}" : string.Empty));
-        string sack = _load >= Burden.Crushed ? "ÉCRASÉ" : _load > 1 ? "SAC LOURD" : string.Empty;
         Hud.UpdateMana(_magic.Mana, _magic.MaxMana);
-        Hud.UpdateStamina(_stamina.Current, _stamina.Max, StageText(_stamina.Stage) + (sack.Length > 0 ? $"  ·  {sack}" : string.Empty), (int)_stamina.Stage);
+        Hud.UpdateBurden(SackKilos, SackCapacity);
+        Hud.UpdateStamina(_stamina.Current, _stamina.Max, StageText(_stamina.Stage), (int)_stamina.Stage);
     }
 
     private static string StageText(FatigueStage stage) => stage switch
@@ -2193,9 +2205,9 @@ public partial class WorldController : Node3D
         {
             line += after switch
             {
-                FatigueStage.Tired => $"\nTu es fatigué : −{_stamina.Rules.TiredDecisionPointPenalty} PD par tour et marche plus lente.",
-                FatigueStage.Weary => "\nTu es très fatigué : des cartes Épuisement encombreront ta main.",
-                _ => "\nTu es épuisé : tu ne peux plus engager de combat. Seul un lit d'auberge te remettra d'aplomb.",
+                FatigueStage.Tired => $"\nFatigue : −{_stamina.Rules.TiredDecisionPointPenalty} PD par tour et marche plus lente.",
+                FatigueStage.Weary => "\nGrosse fatigue : des cartes Épuisement encombreront ta main.",
+                _ => "\nÉpuisement : tu ne peux plus engager de combat. Seule une nuit dans un vrai lit te remettra d'aplomb.",
             };
         }
 

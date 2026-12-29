@@ -8,11 +8,9 @@
 script = ExtResource("script")
 Id = "dead_wood"
 Prompt = "ramasser du bois"
-UnknownPrompt = ""
 Profession = 0
 MinLevel = 1
 ItemId = "wood_log"
-UnknownItemId = ""
 Min = 1
 Max = 3
 Xp = 3

@@ -37,7 +37,7 @@ public partial class WorldController
         _practiceFoe = known.Contains(_practiceFoe!) ? _practiceFoe : known.FirstOrDefault();
         string text = word ?? (known.Count == 0
             ? "« Ce parchemin rejoue les bêtes que tu as croisées. Pour l'instant, il est vide. Sors un peu, et reviens. »"
-            : "« Ce vieux parchemin rejoue les bêtes que tu as croisées. Elles cognent comme les vraies, mais tu te relèves entier. »");
+            : "« Ce vieux parchemin rejoue les bêtes que tu as croisées. Elles cognent comme les vraies, mais tu te relèves sans un bleu. »");
         _choiceMenu.Open($"{InstructorName} · terrain d'essai", text, PracticeLines, "banner_training", aside: true);
     }
 

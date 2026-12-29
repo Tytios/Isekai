@@ -64,7 +64,7 @@ public partial class WorldController
             ReturnPlace.Healer => "Tu te relèves sur place, en le dédommageant de quelques pièces.",
             ReturnPlace.Hamlet => "Des passants te ramènent… et se servent dans ta bourse.",
             ReturnPlace.Inn => "On te porte jusqu'à une chambre : cher, mais tu te réveilles en pleine forme.",
-            _ => "La guilde ne te demande rien, mais tu repars fourbu.",
+            _ => "La guilde ne te demande rien, mais tu repars avec des courbatures.",
         };
         return new MenuChoice($"{label}  ·  {cost}, PV {terms.HpRatio * 100:0} %{stamina}", () =>
         {
@@ -123,7 +123,7 @@ public partial class WorldController
         Hud.Flash("TU REPRENDS CONSCIENCE", terms.Place switch
         {
             ReturnPlace.Healer => "« Doucement. Tu reviens de loin. »",
-            ReturnPlace.Inn => "Un vrai lit, une soupe chaude. Tu te sens comme neuf.",
+            ReturnPlace.Inn => "Un vrai lit, une soupe chaude. Te revoilà d'attaque.",
             ReturnPlace.Guild => "La grande salle de la guilde. Tout ton corps te fait mal.",
             _ => "Quelqu'un t'a déposé près du marché. Ta bourse est plus légère.",
         }, 2.4);

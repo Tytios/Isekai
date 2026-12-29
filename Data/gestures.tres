@@ -10,12 +10,18 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/bandage_roll.glb" id="bandage_roll"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/hearth.glb" id="hearth"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/couteau_veneur.glb" id="knife"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/field_hammer.glb" id="field_hammer"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/mortar.glb" id="mortar"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/pestle.glb" id="pestle"]
 
 [resource]
 script = ExtResource("script")
 Hands = ExtResource("hands")
 PieceShader = ExtResource("piece")
 Hammer = ExtResource("hammer")
+FieldHammer = ExtResource("field_hammer")
+Mortar = ExtResource("mortar")
+Pestle = ExtResource("pestle")
 Anvil = ExtResource("anvil")
 Stone = ExtResource("stone_block")
 Tongs = ExtResource("tongs")

@@ -96,7 +96,7 @@ public partial class WorldController
         string who = string.Join(", ", party.Members.Select(m => $"{m.Data.Name} (niv. {m.Data.Level})"));
         string word = party.Data.Temper switch
         {
-            PartyTemper.Generous => "« On ne te laisse pas seul là-dedans ! »",
+            PartyTemper.Generous => "« On ne t'abandonne pas là-dedans ! »",
             PartyTemper.Opportunist => "« On t'aide. Et au partage, chacun tente sa chance. »",
             _ => "« Pour toi, on veut bien faire une exception. »",
         };

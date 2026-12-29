@@ -249,12 +249,13 @@ public partial class WorldController
         string[] asked = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--only=", System.StringComparison.Ordinal))?["--only=".Length..].Split(',') ?? System.Array.Empty<string>();
         foreach (WeaponResource weapon in Catalog.Weapons.Where(w => w.Slot == 0 && w.Cards.Count >= 3 && (asked.Length == 0 || asked.Contains(w.Id))))
         {
-            GD.Print($"[Mesure] {weapon.Id,-18}" + string.Join("", new[] { 4, 9, 15, 22 }.Select(level =>
+            GD.Print($"[Mesure] {weapon.Id,-18}" + string.Join("", new[] { 1, 4, 9, 22 }.Select(level =>
             {
                 // Les trois espèces les plus proches de ce niveau : une seule favoriserait la portée ou la mêlée.
                 List<Tally> tallies = Species.Where(s => s.Id != "training_dummy").OrderBy(s => System.Math.Abs(s.Level - level)).ThenBy(s => s.Id).Take(3)
-                    .Select(s => Fight(level + 1, new() { (s, 0, 1f) }, 0, kit: Kit.At(level + 1), weapon: weapon)).ToList();
-                return $"  n{level + 1,-2} {tallies.Average(t => t.Won * 100 / BalanceFights),3:0}% {tallies.Average(t => t.Rounds),2:0}t";
+                    .Select(s => Fight(level + 1, Enumerable.Repeat((s, 0, 1f), level < 4 ? 1 : 2).ToList(), 0, kit: Kit.At(level + 1), weapon: weapon)).ToList();
+                // Gagner ne dit pas tout : ce sont les PV gardés qui trahissent une arme qu'on ne peut pas punir.
+                return $"  n{level + 1,-2} {tallies.Average(t => t.Won * 100 / BalanceFights),3:0}% {tallies.Average(t => t.HpLeft),3:0}PV {tallies.Average(t => t.Rounds),4:0.0}t";
             })));
         }
     }

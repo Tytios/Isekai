@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GatherNodeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/mana_vein.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/pioche.glb" id="tool"]
+
+[resource]
+script = ExtResource("script")
+Id = "mana_vein"
+Prompt = "extraire des éclats de mana"
+Profession = 1
+MinLevel = 4
+ItemId = "mana_shard"
+Min = 1
+Max = 2
+Xp = 12
+Feature = 3
+Rarity = 20
+RegrowSeconds = 2400
+Model = ExtResource("model")
+Scale = 0.85
+Tool = ExtResource("tool")
+Gesture = "Work_Mine"
+ChipColor = Color(0.35, 0.65, 1, 1)
+Sound = 32

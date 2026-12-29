@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="GatherNodeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/tamarin_trunk.glb" id="model"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/weapons/hache.glb" id="tool"]
+
+[resource]
+script = ExtResource("script")
+Id = "tamarin_trunk"
+Prompt = "débiter un vieux tamarin"
+Profession = 0
+MinLevel = 5
+ItemId = "heartwood"
+Min = 2
+Max = 4
+Xp = 14
+Feature = 1
+Rarity = 30
+RegrowSeconds = 2400
+Model = ExtResource("model")
+Scale = 1.0
+Tool = ExtResource("tool")
+Gesture = "Work_Chop"
+Sound = 31

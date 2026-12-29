@@ -129,6 +129,7 @@ public partial class CombatHud
         box.AddChild(_manaBar);
         box.AddChild(_breathBar);
         box.AddChild(_heroExtra);
+        box.AddChild(BuildBurden());
 
         _heroArrow = new Button { Flat = true, FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(30, 30), SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
         _heroArrow.Pressed += ToggleHeroPanel;
@@ -140,6 +141,55 @@ public partial class CombatHud
         WindowDressing.Dress(panel, WindowDressing.Look.Panel);
         FoldHero(Game.Instance.Settings.HeroPanelOpen);
         return panel;
+    }
+
+    /// <summary>
+    /// Sac trop lourd : une plaque rouge, un poids, et le compte. Elle se voit même quand le cadre est replié, et
+    /// n'existe pas tant qu'on porte sans peiner (retour de l'auteur, 29/12/2026).
+    /// </summary>
+    private PanelContainer BuildBurden()
+    {
+        var back = new StyleBoxFlat { BgColor = new Color(0.36f, 0.06f, 0.06f, 0.92f), BorderColor = Inks.Ember, ContentMarginLeft = 8f, ContentMarginRight = 10f, ContentMarginTop = 3f, ContentMarginBottom = 3f };
+        back.SetBorderWidthAll(2);
+        back.SetCornerRadiusAll(5);
+        _burden = new PanelContainer { Visible = false, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
+        _burden.AddThemeStyleboxOverride("panel", back);
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 7);
+        var weight = new Control { CustomMinimumSize = new Vector2(20f, 22f), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        weight.Draw += () =>
+        {
+            // Un poids de balance : l'anneau, et la masse.
+            weight.DrawArc(new Vector2(10f, 5f), 3.5f, 0f, Mathf.Tau, 16, Inks.Text, 2f, true);
+            weight.DrawColoredPolygon(new Vector2[] { new(5f, 8f), new(15f, 8f), new(19f, 21f), new(1f, 21f) }, Inks.Text);
+        };
+        _burdenText = new Label { ThemeTypeVariation = "NoticeLabel" }.Tint(Inks.Text);
+        row.AddChild(weight);
+        row.AddChild(_burdenText);
+        _burden.AddChild(row);
+        return _burden;
+    }
+
+    private PanelContainer _burden = null!;
+    private Label _burdenText = null!;
+
+    public bool ShowsBurden => _burden.Visible;
+
+    /// <param name="kilos">Ce que pèse le sac.</param>
+    /// <param name="capacity">Ce qu'on porte sans peiner.</param>
+    public void UpdateBurden(double kilos, double capacity)
+    {
+        double load = kilos / capacity;
+        _burden.Visible = load > 1;
+        if (load > 1)
+        {
+            string text = $"{kilos:0} / {capacity:0} KG" + (load >= Isekai.Simulation.Progression.Burden.Crushed ? "  ·  TROP LOURD POUR AVANCER" : Isekai.Simulation.Progression.Burden.CanSprint(load) ? string.Empty : "  ·  PLUS DE COURSE");
+            if (_burdenText.Text != text)
+            {
+                _burdenText.Text = text;
+                _burden.SelfModulate = load >= Isekai.Simulation.Progression.Burden.Crushed ? new Color(1.5f, 1.2f, 1.2f) : Colors.White;
+            }
+        }
     }
 
     /// <summary>Vers le bas pour déplier, vers le haut pour replier.</summary>

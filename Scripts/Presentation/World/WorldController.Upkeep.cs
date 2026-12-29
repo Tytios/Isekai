@@ -24,14 +24,16 @@ public partial class WorldController
     private int _hitsTaken;
 
     /// <summary>Solidité d'une arme ou d'une pièce de tenue (0 : ne s'use pas).</summary>
-    private int SolidityOf(string id) => _weaponsById.TryGetValue(id, out WeaponResource? weapon) ? weapon.Durability : _itemsById.TryGetValue(id, out ItemResource? item) ? item.Solidity : 0;
+    private int SolidityOf(string id) => _upkeep.Solidity(id, _weaponsById.TryGetValue(id, out WeaponResource? weapon) ? weapon.Durability : _itemsById.TryGetValue(id, out ItemResource? item) ? item.Solidity : 0);
 
     private string NameOfGear(string id) => _weaponsById.TryGetValue(id, out WeaponResource? weapon) ? weapon.Name : ItemName(id);
 
     /// <summary>Dégâts d'une arme dans son état actuel. Une arme prêtée est toujours bien entretenue.</summary>
-    private int PowerOf(WeaponResource weapon) => weapon.Power - (_trialWeapon is null ? _upkeep.PowerPenalty(weapon.Id, weapon.Durability) : 0);
+    private int PowerOf(WeaponResource weapon) => weapon.Power - (_trialWeapon is null ? _upkeep.PowerPenalty(weapon.Id, SolidityOf(weapon.Id)) : 0);
 
     (int Left, int Full) IBagHost.SolidityOf(string id) => (_upkeep.Left(id, SolidityOf(id)), SolidityOf(id));
+
+    bool IBagHost.IsPerfect(string id) => _upkeep.IsPerfect(id);
 
     Condition IBagHost.ConditionOf(string id) => _upkeep.ConditionOf(id, SolidityOf(id));
 
@@ -212,7 +214,7 @@ public partial class WorldController
 
         int left = System.Math.Max(0, weapon.StageUses - _upkeep.Handled.GetValueOrDefault(weaponId));
         string needs = string.Join(", ", weapon.StageNeeds.Select(n => $"{System.Math.Min(n.Value, _inventory.Count(n.Key))}/{n.Value} {ItemName(n.Key)}"));
-        string known = left > 0 ? $"Encore {left} carte(s) à jouer avec, le temps de comprendre où elle pèche." : "Tu sais exactement quoi changer.";
+        string known = left > 0 ? $"Encore {left} carte(s) à jouer avec, le temps de trouver ce qui lui manque." : "Tu sais exactement quoi changer.";
         return $"Prochaine étape : {next.Name} ({needs}). {known}";
     }
 
@@ -273,7 +275,7 @@ public partial class WorldController
                 Log.Info(LogCategory, $"Arme ramassée : {found.Id}.");
                 yield return $"ARME RAMASSÉE : {found.Name}. {ReadyText(found.Id)}";
             }
-            else if (_upkeep.Mend(found.Id, found.Durability, 0.5f))
+            else if (_upkeep.Mend(found.Id, SolidityOf(found.Id), 0.5f))
             {
                 yield return $"{found.Name} : une de plus. Ses pièces remettent la tienne en état.";
             }

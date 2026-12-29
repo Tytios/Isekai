@@ -135,6 +135,13 @@ public partial class WorldController
             Add(new HexCoord(hunt.Q, hunt.R), $"{hunt.Request.QuarryName} alpha", MapSign.Beast, goal: true);
         }
 
+        // Au village, l'auberge, tant qu'on ne la connaît pas ou quand on a besoin d'un lit.
+        if (Hamlet?.GetNodeOrNull<Node3D>("Interactions/TavernDoor") is { } inn && Village?.Tavern is { } tavern && (_here is { TavernSeen: false } || NeedsBed || _time < _innAskedUntil)
+            && Flat2(inn.GlobalPosition).DistanceTo(Flat2(_heroView.GlobalPosition)) is < 70f and > 3f)
+        {
+            marks.Add(new CompassMark(Flat2(inn.GlobalPosition), tavern.Name, MapSign.Bed, _time < _innAskedUntil));
+        }
+
         Add(_camp, "Mon camp", MapSign.Camp);
         foreach (Settlement settlement in _settlements.Where(s => s.Known && s.Cell.DistanceTo(_heroCell) > s.Data.SafeRadius))
         {

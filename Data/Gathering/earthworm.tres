@@ -7,11 +7,9 @@
 script = ExtResource("script")
 Id = "earthworm"
 Prompt = "ramasser des vers"
-UnknownPrompt = ""
 Profession = 2
 MinLevel = 1
 ItemId = "earthworm"
-UnknownItemId = ""
 Min = 3
 Max = 5
 Xp = 2

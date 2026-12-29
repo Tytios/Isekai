@@ -239,7 +239,7 @@ public partial class WorldController
         if (credit.Spoil is { } spoil && _weaponsById.ContainsKey(spoil.WeaponId))
         {
             _spoils.Add(spoil);
-            _toasts.Show(null, $"Dans son cuir : {WeaponName(spoil.WeaponId)}, qui était à {spoil.Party}");
+            _toasts.Show(null, $"Plantée dans son dos, une arme : {WeaponName(spoil.WeaponId)}, qui était à {spoil.Party}");
         }
 
         RefreshExplorationHud();

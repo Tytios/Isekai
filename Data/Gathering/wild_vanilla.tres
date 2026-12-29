@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="GatherNodeResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/GatherNodeResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/wild_vanilla.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "wild_vanilla"
+Prompt = "cueillir des gousses de vanille"
+Profession = 2
+MinLevel = 4
+ItemId = "vanilla_pod"
+Min = 1
+Max = 1
+Xp = 9
+Feature = 1
+Rarity = 34
+RegrowSeconds = 2400
+Model = ExtResource("model")
+Scale = 1.15
+Gesture = "Work_Pluck"
+Sound = 33

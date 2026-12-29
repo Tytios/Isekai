@@ -51,7 +51,7 @@ public partial class WorldController
     private void AskExam(Villager clerk, RankExamResource exam)
         => _choiceMenu.Open($"{exam.Title} · rang {exam.Rank}", exam.Brief, () => new List<MenuChoice>
         {
-            new("JE SUIS PRÊT", () => BeginExam(exam), true, exam.Kind == ExamKind.Duel ? "Le duel commence tout de suite. Personne n'y meurt." : "Seul : si quelqu'un se bat avec toi, l'épreuve ne compte pas."),
+            new("ON Y VA", () => BeginExam(exam), true, exam.Kind == ExamKind.Duel ? "Le duel commence tout de suite. Personne n'y meurt." : "Sans aide : si quelqu'un se bat avec toi, l'épreuve ne compte pas."),
             new("PAS MAINTENANT", () =>
             {
                 OpenCounter(clerk);
@@ -86,7 +86,7 @@ public partial class WorldController
         return state.Passed ? "réussie, fais tamponner ta carte au comptoir"
             : ExamPlace is not { } place ? exam.Title
             : exam.Kind == ExamKind.LoneHunt ? $"{MonsterDisplayName(exam.TargetId)}, {WayTo(place)}, seul"
-            : $"{SiteOf(exam.TargetId)?.Data.Name}, {WayTo(place)}, seul, jusqu'au fond";
+            : $"{SiteOf(exam.TargetId)?.Data.Name}, {WayTo(place)}, sans aide, jusqu'au fond";
     }
 
     /// <summary>Où se passe l'épreuve en cours.</summary>
@@ -224,7 +224,7 @@ public partial class WorldController
     private void PassExam()
     {
         _guild.PassExam();
-        Hud.Flash("ÉPREUVE RÉUSSIE", "Seul, et debout. Il ne reste qu'à faire tamponner ta carte au comptoir de la guilde.", 4.0);
+        Hud.Flash("ÉPREUVE RÉUSSIE", "Sans aide, et toujours debout. Il ne reste qu'à faire tamponner ta carte au comptoir de la guilde.", 4.0);
         RefreshExplorationHud();
         SaveNow();
     }

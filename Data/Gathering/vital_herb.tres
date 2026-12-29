@@ -7,11 +7,9 @@
 script = ExtResource("script")
 Id = "vital_herb"
 Prompt = "cueillir de l’ayapana"
-UnknownPrompt = ""
 Profession = 2
 MinLevel = 1
 ItemId = "vital_herb"
-UnknownItemId = ""
 Min = 1
 Max = 3
 Xp = 3

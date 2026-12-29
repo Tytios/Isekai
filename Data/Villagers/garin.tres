@@ -147,7 +147,7 @@ QuestId = "hunt_hound"
 
 [sub_resource type="Resource" id="house_s1"]
 script = ExtResource("3_schedule")
-FromHour = 21
+FromHour = 20
 Activity = "écoute la journée des autres"
 Place = "home"
 
@@ -163,7 +163,7 @@ Place = "home"
 
 [sub_resource type="Resource" id="l18"]
 script = ExtResource("4_line")
-Text = "Deux branches et de la fibre, et tu as un arc. Un mauvais. Le jour où ça vole, tu seras content de l'avoir."
+Text = "Deux bûches, des feuilles de vacoa, et tu as un arc. Un mauvais. Le jour où ça vole, tu me diras merci."
 
 [sub_resource type="Resource" id="house_l3"]
 script = ExtResource("4_line")
@@ -182,4 +182,4 @@ Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l
 Home = "family"
 Teaches = Array[int]([4])
 Mends = 0.5
-MendsLine = "Donne. Je ne suis pas forgeron, mais j'ai gardé cette porte vingt ans avec la même lance. On va lui refaire un fil."
+MendsLine = "Donne. Je ne suis pas forgeron, mais je garde cette porte depuis seize ans avec la même lance. On va lui refaire un fil."
