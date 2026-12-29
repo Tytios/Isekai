@@ -144,16 +144,86 @@ public sealed class WorldTerrain
         }
     }
 
-    /// <summary>Construit l'affichage d'un chunk dans <paramref name="parent"/>.</summary>
-    public void Build(Node3D parent, IReadOnlyCollection<HexCoord> cells)
+    /// <summary>
+    /// Un morceau de paysage calculé, prêt à poser. Le calcul (relief, places des arbres et des herbes) est pur et prend
+    /// l'essentiel du temps : il peut se faire à côté du jeu, pendant qu'on marche.
+    /// </summary>
+    public sealed class Draft
     {
+        internal (Vector3[] Vertices, Vector3[] Normals, Color[] Colors) Ground;
+        internal Vector3[] Water = System.Array.Empty<Vector3>();
+        internal readonly Dictionary<string, float[]> Props = new();
+        internal float[] Grass = System.Array.Empty<float>();
+        internal readonly Dictionary<HexCoord, List<(Vec2 Center, float Radius)>> Trunks = new();
+    }
+
+    /// <summary>
+    /// Prépare le calcul d'un chunk. Ce qui dépend du jeu est lu tout de suite ; la fonction rendue ne touche plus à rien
+    /// et peut tourner n'importe où.
+    /// </summary>
+    public System.Func<Draft> Plan(IReadOnlyCollection<HexCoord> cells)
+    {
+        List<(HexCoord Cell, HexCell Content, bool Clear)> land = cells
+            .Select(c => _grid.Map.TryGet(c, out HexCell content) ? (Cell: c, Content: content, Clear: _keepClear(c)) : (Cell: c, Content: new HexCell(HexTerrain.Water), Clear: true)).ToList();
         int minQ = cells.Min(c => c.Q), maxQ = cells.Max(c => c.Q), minR = cells.Min(c => c.R), maxR = cells.Max(c => c.R);
-        BuildGround(parent, minQ, maxQ, minR, maxR);
-        BuildDecor(parent, cells);
-        if (cells.Any(c => _grid.Map.TryGet(c, out HexCell cell) && cell.Terrain == HexTerrain.Water))
+        return () =>
         {
-            BuildWater(parent, minQ, maxQ, minR, maxR);
+            var draft = new Draft { Ground = ShapeGround(minQ, maxQ, minR, maxR) };
+            ScatterDecor(draft, land);
+            if (land.Any(l => l.Content.Terrain == HexTerrain.Water))
+            {
+                draft.Water = ShapeWater(minQ, maxQ, minR, maxR);
+            }
+
+            return draft;
+        };
+    }
+
+    /// <summary>Pose un chunk calculé dans <paramref name="parent"/>.</summary>
+    public void Build(Node3D parent, Draft draft)
+    {
+        parent.AddChild(new MeshInstance3D { Name = "Ground", Mesh = MeshOf(draft.Ground.Vertices, draft.Ground.Normals, draft.Ground.Colors), MaterialOverride = _groundMaterial });
+        foreach ((HexCoord cell, List<(Vec2 Center, float Radius)> trunks) in draft.Trunks)
+        {
+            _trunks[cell] = trunks;
         }
+
+        foreach ((string path, float[] transforms) in draft.Props)
+        {
+            if (PropMesh(path) is { } mesh)
+            {
+                parent.AddChild(Batch(path.GetFile().GetBaseName(), mesh, transforms, shadows: true));
+            }
+        }
+
+        if (draft.Grass.Length > 0)
+        {
+            MultiMeshInstance3D field = Batch("Grass", _tuft, draft.Grass, shadows: false);
+            field.MaterialOverride = _grassMaterial;
+            parent.AddChild(field);
+        }
+
+        if (draft.Water.Length > 0)
+        {
+            Mesh water = MeshOf(draft.Water, Enumerable.Repeat(Vector3.Up, draft.Water.Length).ToArray());
+            parent.AddChild(new MeshInstance3D { Name = "Water", Mesh = water, MaterialOverride = _waterMaterial, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        }
+    }
+
+    private static ArrayMesh MeshOf(Vector3[] vertices, Vector3[] normals, Color[]? colors = null)
+    {
+        var arrays = new Godot.Collections.Array();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+        arrays[(int)Mesh.ArrayType.Normal] = normals;
+        if (colors is not null)
+        {
+            arrays[(int)Mesh.ArrayType.Color] = colors;
+        }
+
+        var mesh = new ArrayMesh();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        return mesh;
     }
 
     public void Forget(IEnumerable<HexCoord> cells)
@@ -175,7 +245,7 @@ public sealed class WorldTerrain
         return origin + alongQ * q + alongR * r;
     }
 
-    private void BuildGround(Node3D parent, int minQ, int maxQ, int minR, int maxR)
+    private (Vector3[] Vertices, Vector3[] Normals, Color[] Colors) ShapeGround(int minQ, int maxQ, int minR, int maxR)
     {
         // Le chunk est un losange en coordonnées axiales : une grille régulière dans ce repère se
         // raccorde exactement avec celle des chunks voisins (mêmes points, même relief).
@@ -237,14 +307,7 @@ public sealed class WorldTerrain
             }
         }
 
-        var arrays = new Godot.Collections.Array();
-        arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = vertices;
-        arrays[(int)Mesh.ArrayType.Normal] = normals;
-        arrays[(int)Mesh.ArrayType.Color] = tints;
-        var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        parent.AddChild(new MeshInstance3D { Name = "Ground", Mesh = mesh, MaterialOverride = _groundMaterial });
+        return (vertices, normals, tints);
     }
 
     private static Color GroundColor(GroundSample ground, float random, Vec2 at)
@@ -260,7 +323,7 @@ public sealed class WorldTerrain
         return color * (0.86f + 0.28f * random);
     }
 
-    private void BuildWater(Node3D parent, int minQ, int maxQ, int minR, int maxR)
+    private Vector3[] ShapeWater(int minQ, int maxQ, int minR, int maxR)
     {
         const int step = 5;
         int columns = (maxQ - minQ + 1) * step;
@@ -287,29 +350,18 @@ public sealed class WorldTerrain
             }
         }
 
-        if (vertices.Count == 0)
-        {
-            return;
-        }
-
-        var arrays = new Godot.Collections.Array();
-        arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray();
-        arrays[(int)Mesh.ArrayType.Normal] = Enumerable.Repeat(Vector3.Up, vertices.Count).ToArray();
-        var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        parent.AddChild(new MeshInstance3D { Name = "Water", Mesh = mesh, MaterialOverride = _waterMaterial, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        return vertices.ToArray();
     }
 
     // ───────────────────────────── Décor ─────────────────────────────
 
-    private void BuildDecor(Node3D parent, IReadOnlyCollection<HexCoord> cells)
+    private void ScatterDecor(Draft draft, IReadOnlyList<(HexCoord Cell, HexCell Content, bool Clear)> land)
     {
         var placements = new Dictionary<string, List<Transform3D>>();
         var grass = new List<Transform3D>();
-        foreach (HexCoord cell in cells)
+        foreach ((HexCoord cell, HexCell content, bool clear) in land)
         {
-            if (!_grid.Map.TryGet(cell, out HexCell content) || content.Terrain == HexTerrain.Water)
+            if (content.Terrain == HexTerrain.Water)
             {
                 continue;
             }
@@ -325,9 +377,8 @@ public sealed class WorldTerrain
             }
 
             Vec2 center = _grid.Layout.HexToWorld(cell);
-            bool clear = _keepClear(cell);
             var trunks = new List<(Vec2 Center, float Radius)>();
-            _trunks[cell] = trunks;
+            draft.Trunks[cell] = trunks;
 
             void Scatter((string Path, float Min, float Max, float Radius)[] models, int count, float gap, bool sink = false)
             {
@@ -407,26 +458,37 @@ public sealed class WorldTerrain
 
         foreach ((string path, List<Transform3D> transforms) in placements)
         {
-            if (PropMesh(path) is { } mesh)
+            draft.Props[path] = Pack(transforms);
+        }
+
+        draft.Grass = Pack(grass);
+    }
+
+    /// <summary>Les places, au format qu'attend la carte graphique : douze nombres chacune, d'un seul envoi.</summary>
+    private static float[] Pack(List<Transform3D> transforms)
+    {
+        var packed = new float[transforms.Count * 12];
+        int i = 0;
+        foreach (Transform3D t in transforms)
+        {
+            foreach ((Vector3 row, float at) in new[] { (t.Basis.Row0, t.Origin.X), (t.Basis.Row1, t.Origin.Y), (t.Basis.Row2, t.Origin.Z) })
             {
-                parent.AddChild(Batch(path.GetFile().GetBaseName(), mesh, transforms, shadows: true));
+                (packed[i], packed[i + 1], packed[i + 2], packed[i + 3]) = (row.X, row.Y, row.Z, at);
+                i += 4;
             }
         }
 
-        if (grass.Count > 0)
-        {
-            MultiMeshInstance3D field = Batch("Grass", _tuft, grass, shadows: false);
-            field.MaterialOverride = _grassMaterial;
-            parent.AddChild(field);
-        }
+        return packed;
     }
 
-    public static MultiMeshInstance3D Batch(string name, Mesh mesh, List<Transform3D> transforms, bool shadows)
+    public static MultiMeshInstance3D Batch(string name, Mesh mesh, List<Transform3D> transforms, bool shadows) => Batch(name, mesh, Pack(transforms), shadows);
+
+    private static MultiMeshInstance3D Batch(string name, Mesh mesh, float[] transforms, bool shadows)
     {
-        var multiMesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = transforms.Count };
-        for (int i = 0; i < transforms.Count; i++)
+        var multiMesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = transforms.Length / 12 };
+        if (transforms.Length > 0)
         {
-            multiMesh.SetInstanceTransform(i, transforms[i]);
+            multiMesh.Buffer = transforms;
         }
 
         return new MultiMeshInstance3D

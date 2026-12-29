@@ -1,19 +1,25 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Isekai.Core;
+using Isekai.Simulation.Feel;
 
 namespace Isekai.Presentation.UI;
 
 /// <summary>
-/// Le geste en temps réel (parade, enchaînement ; notes de conception §7.11) : une bande dorée, fixe, et un anneau
-/// clair qui se resserre dessus. On appuie quand l'anneau est dans la bande ; en son milieu, c'est parfait.
+/// Le geste en temps réel (parade, enchaînement ; notes de conception §7.11) : la touche dans son hexagone, un liseré
+/// d'or autour, et un hexagone clair qui se resserre dessus. On appuie quand il est dans l'or ; en son milieu, c'est
+/// parfait.
 /// </summary>
 /// <remarks>
 /// <para>
-/// La bande ne triche pas : l'anneau avance à vitesse constante, et la largeur de la bande est exactement la distance
-/// qu'il parcourt pendant la fenêtre tolérée. Un geste difficile a donc une bande plus mince, et cela se voit avant
-/// d'essayer.
+/// Le liseré ne triche pas : l'hexagone avance à vitesse constante, et la largeur de l'or est exactement la distance
+/// qu'il parcourt pendant la fenêtre tolérée. Un geste difficile a donc un liseré plus mince.
+/// </para>
+/// <para>
+/// Il reste petit, posé sur le combattant : ni voile, ni bandeau, ni consigne (demande de l'auteur du 29/12/2026). Le son
+/// et le ralenti préviennent déjà. Le mot disparaît avec l'habitude, comme pour la touche « interagir ».
 /// </para>
 /// <para>
 /// Ce n'est qu'un affichage : le contrôleur de combat mesure le temps, note l'appui et donne ici le temps écoulé
@@ -22,36 +28,26 @@ namespace Isekai.Presentation.UI;
 /// </remarks>
 public partial class ReactionRing : Control
 {
-    private const float TargetRadius = 84f;
-    private const float StartRadius = 240f;
+    private const float TargetRadius = 39f;
+    private const float StartRadius = 104f;
+    private const float KeyRadius = 21f;
 
-    /// <summary>Durée de l'éclat doré quand l'anneau se met à bouger.</summary>
-    private const double FlareSeconds = 0.42;
-
-    /// <summary>Hauteur du bandeau d'annonce, et sa distance à l'anneau grand ouvert.</summary>
-    private const float BandHeight = 118f;
-    private const float BandGap = 14f;
-
-    /// <summary>L'annonce d'un geste : elle occupe l'écran un court instant, avant que l'anneau ne bouge.</summary>
-    /// <param name="Title">Le mot qu'on lit du coin de l'œil (« EN GARDE ! »).</param>
-    /// <param name="Detail">Qui frappe, et avec quoi.</param>
+    /// <summary>Ce qui prévient d'un geste : qui frappe et avec quoi, et d'où cela vient.</summary>
+    /// <param name="Detail">Qui frappe, et avec quoi ; ou l'enchaînement.</param>
     /// <param name="Tint">Rouge pour se défendre, or pour attaquer.</param>
     /// <param name="From">D'où vient le coup, à l'écran (<c>null</c> : de soi).</param>
-    public sealed record Herald(string Title, string Detail, Color Tint, Vector2? From);
+    public sealed record Herald(string Detail, Color Tint, Vector2? From);
 
     private static readonly Color Gold = Inks.Gold;
     private static readonly Color Bright = new(1f, 0.95f, 0.78f);
 
     private readonly List<(Vector2 Way, float Speed, float Size)> _sparks = new();
     private readonly RandomNumberGenerator _random = new();
-    private Label _key = null!;
-    private Label _hint = null!;
-    private Label _dodgeHint = null!;
-    private Label _result = null!;
-    private Label _title = null!;
-    private Label _detail = null!;
-    private Label _expertise = null!;
     private Herald? _herald;
+    private string _key = string.Empty;
+    private string _word = string.Empty;
+    private string _result = string.Empty;
+    private bool _dodgeKnown;
     private double _heraldSeconds;
     private double _elapsed;
     private double _lead = 1;
@@ -62,7 +58,10 @@ public partial class ReactionRing : Control
     private Color _verdictColor;
     private Tween? _fade;
 
-    /// <summary>Secondes depuis que l'anneau bouge (négatif : l'annonce dure encore) ; l'impact est à la fin du resserrement.</summary>
+    /// <summary>Les gestes que le joueur connaît : leur mot ne s'affiche plus.</summary>
+    public ActionHabits Habits { get; set; } = new();
+
+    /// <summary>Secondes depuis que l'hexagone bouge (négatif : l'annonce dure encore) ; l'impact est à la fin du resserrement.</summary>
     public double Elapsed
     {
         get => _elapsed;
@@ -70,12 +69,11 @@ public partial class ReactionRing : Control
         {
             _elapsed = value;
             _heraldSeconds = Math.Max(_heraldSeconds, -value);
-            PlaceHerald();
             QueueRedraw();
         }
     }
 
-    /// <summary>Pixels parcourus par l'anneau en une seconde.</summary>
+    /// <summary>Pixels parcourus par l'hexagone en une seconde.</summary>
     private float Speed => (float)((StartRadius - TargetRadius) / _lead);
 
     private bool InBand => Math.Abs(_elapsed - _lead) <= _window;
@@ -84,65 +82,39 @@ public partial class ReactionRing : Control
     {
         MouseFilter = MouseFilterEnum.Ignore;
         Visible = false;
-        _key = Text(22, new Vector2(-70f, -20f), new Vector2(140f, 40f));
-        _key.VerticalAlignment = VerticalAlignment.Center;
-        _hint = Text(20, new Vector2(-260f, TargetRadius + 58f), new Vector2(520f, 30f));
-        _dodgeHint = Text(18, new Vector2(-320f, TargetRadius + 88f), new Vector2(640f, 28f));
-        _expertise = Text(16, new Vector2(-320f, TargetRadius + 118f), new Vector2(640f, 24f));
-        _title = Text(58, new Vector2(-600f, 0f), new Vector2(1200f, 74f));
-        _detail = Text(20, new Vector2(-600f, 0f), new Vector2(1200f, 30f));
-        _result = Text(36, new Vector2(-260f, -TargetRadius - 108f), new Vector2(520f, 50f));
     }
 
-    private Label Text(int size, Vector2 at, Vector2 area)
-    {
-        var label = new Label { HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore, Position = at, Size = area };
-        label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeConstantOverride("outline_size", 10);
-        label.AddThemeColorOverride("font_outline_color", Inks.Outline);
-        AddChild(label);
-        return label;
-    }
-
-    /// <summary>Fait apparaître le geste, l'anneau grand ouvert, centré sur <see cref="Control.Position"/>.</summary>
-    /// <param name="action">Ce qu'on fait en appuyant (« PARE », « ENCHAÎNE »).</param>
+    /// <summary>Fait apparaître le geste, l'hexagone grand ouvert, centré sur <see cref="Control.Position"/>.</summary>
+    /// <param name="action">Ce qu'on fait en appuyant (« Pare », « Enchaîne ») ; vide : rien à dire.</param>
     /// <param name="lead">Secondes jusqu'à l'impact.</param>
     /// <param name="window">Écart toléré autour de l'impact.</param>
     /// <param name="perfect">Écart toléré pour un geste parfait.</param>
     /// <param name="dodge">Écart toléré pour esquiver (0 : on ne peut pas).</param>
     /// <param name="key">Touche à appuyer, si ce n'est pas celle de la parade.</param>
     /// <param name="herald">Ce qui prévient du geste.</param>
-    /// <param name="expertise">Ce que l'expertise d'arme fait gagner (vide : rien).</param>
-    public void Begin(string action, double lead, double window, double perfect, double dodge = 0, string? key = null, Herald? herald = null, string expertise = "")
+    public void Begin(string action, double lead, double window, double perfect, double dodge = 0, string? key = null, Herald? herald = null)
     {
         _fade?.Kill();
         (_lead, _window, _perfect, _dodge) = (lead, window, perfect, dodge);
         _verdictAt = -1;
         (_herald, _heraldSeconds) = (herald, 0);
-        _title.Text = herald?.Title ?? string.Empty;
-        _detail.Text = herald?.Detail ?? string.Empty;
-        _title.Tint(herald?.Tint.Lerp(Bright, 0.25f) ?? Bright);
-        _detail.Tint(Bright);
-        _title.Visible = _detail.Visible = herald is not null;
-        _expertise.Text = expertise;
-        _expertise.Tint(Inks.Faded);
-        _expertise.Visible = expertise.Length > 0;
+        _word = action.Length > 0 && !Habits.Knows(action) ? action : string.Empty;
+        Habits.Did(action);
+        _dodgeKnown = Habits.Knows(DodgeWord);
+        if (dodge > 0)
+        {
+            Habits.Did(DodgeWord);
+        }
+
+        _key = key ?? InputActions.KeyOf(InputActions.React);
         _sparks.Clear();
         Modulate = Colors.White;
         Scale = Vector2.One;
-        _key.Text = key ?? InputActions.KeyOf(InputActions.React);
-        _key.Tint(Bright);
-        _hint.Visible = action.Length > 0;
-        _hint.Text = $"{action} QUAND L'ANNEAU ENTRE DANS LE CERCLE DORÉ";
-        _hint.Tint(Gold);
-        _dodgeHint.Text = $"{InputActions.KeyOf(InputActions.Dodge)} : ESQUIVE, ENTRE LES TRAITS BLEUS. RATÉE, ELLE FAIT PLUS MAL";
-        _dodgeHint.Tint(Inks.Halo);
-        _dodgeHint.Visible = dodge > 0;
-        _key.Visible = true;
-        _result.Visible = false;
         Elapsed = 0;
         Visible = true;
     }
+
+    private const string DodgeWord = "Esquive";
 
     /// <summary>Affiche le verdict, puis s'efface.</summary>
     /// <param name="text">Le verdict.</param>
@@ -150,80 +122,26 @@ public partial class ReactionRing : Control
     /// <param name="sparks">0 : raté ; 1 : réussi ; 2 : parfait.</param>
     public void ShowResult(string text, Color color, int sparks = 0)
     {
-        _key.Visible = _hint.Visible = _dodgeHint.Visible = _expertise.Visible = _title.Visible = _detail.Visible = false;
-        _result.Text = text;
-        _result.Tint(color);
-        _result.Visible = true;
+        _result = text;
         _verdictAt = Now;
         _verdictColor = color;
-        for (int i = 0; i < sparks * 22; i++)
+        for (int i = 0; i < sparks * 9; i++)
         {
-            _sparks.Add((Vector2.Right.Rotated(_random.RandfRange(0f, Mathf.Tau)), _random.RandfRange(120f, 230f + (sparks * 90f)), _random.RandfRange(3f, 6.5f)));
+            _sparks.Add((Vector2.Right.Rotated(_random.RandfRange(0f, Mathf.Tau)), _random.RandfRange(50f, 90f + (sparks * 30f)), _random.RandfRange(2f, 4f)));
         }
 
         _fade?.Kill();
-        Scale = Vector2.One * (sparks > 0 ? 1.3f : 1.08f);
+        Scale = Vector2.One * (sparks > 0 ? 1.2f : 1.05f);
         _fade = CreateTween();
         _fade.SetIgnoreTimeScale();
         _fade.TweenProperty(this, "scale", Vector2.One, 0.16).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
-        _fade.TweenInterval(0.5);
+        _fade.TweenInterval(0.45);
         _fade.TweenProperty(this, "modulate:a", 0f, 0.25);
         _fade.TweenCallback(Callable.From(() => Visible = false));
     }
 
-    /// <summary>Part de l'annonce déjà passée (1 : l'anneau bouge).</summary>
+    /// <summary>Part de l'annonce déjà passée (1 : l'hexagone bouge).</summary>
     private float Heralded => _elapsed >= 0 || _heraldSeconds <= 0 ? 1f : 1f - (float)(-_elapsed / _heraldSeconds);
-
-    /// <summary>Le bandeau reste à l'écran le temps qu'on le lise, puis s'efface quand l'anneau arrive.</summary>
-    private float BandFade => _herald is null ? 0f : _elapsed < 0 ? Mathf.Min(1f, Heralded * 6f) : Mathf.Clamp(1f - (float)(_elapsed / 0.3), 0f, 1f);
-
-    /// <summary>Au-dessus de l'anneau s'il y a la place, sinon dessous : jamais par-dessus.</summary>
-    private float BandTop => Position.Y > StartRadius + BandGap + BandHeight ? -StartRadius - BandGap - BandHeight : StartRadius + BandGap;
-
-    private void PlaceHerald()
-    {
-        if (_herald is null || _verdictAt >= 0)
-        {
-            return;
-        }
-
-        // Le mot entre en glissant, d'un coup sec.
-        float slide = Mathf.Pow(1f - Mathf.Min(1f, Heralded * 5f), 2f) * 260f;
-        _title.Position = new Vector2(-600f - slide, BandTop + 8f);
-        _detail.Position = new Vector2(-600f + slide, BandTop + 80f);
-        _title.Modulate = _detail.Modulate = new Color(Colors.White, BandFade);
-        // La touche bat tant que l'annonce dure : c'est elle qu'il faut avoir sous le doigt.
-        _key.PivotOffset = _key.Size / 2f;
-        _key.Scale = Vector2.One * (_elapsed < 0 ? 1.25f + (0.25f * Mathf.Sin(Heralded * Mathf.Tau * 2f)) : 1f);
-    }
-
-    /// <summary>L'écran s'assombrit, un bandeau barre l'image, et un trait file de l'attaquant vers sa cible.</summary>
-    private void DrawHerald(Herald herald)
-    {
-        float t = Heralded;
-        Vector2 screen = GetViewportRect().Size;
-        DrawRect(new Rect2(-Position, screen), new Color(0.01f, 0.015f, 0.05f, 0.42f * Mathf.Min(1f, t * 4f)));
-        if (herald.From is { } from && _elapsed < 0)
-        {
-            Vector2 start = from - Position, way = -start.Normalized(), side = way.Orthogonal();
-            float reach = start.Length() * Mathf.Min(1f, t * 1.6f);
-            Vector2 tip = start + (way * reach);
-            DrawColoredPolygon(new[] { start - (side * 3f), tip, start + (side * 3f), start - (way * 14f) }, new Color(herald.Tint, 0.85f));
-            DrawArc(start, 26f + (70f * t), 0f, Mathf.Tau, 48, new Color(herald.Tint, 1f - t), 7f * (1f - t) + 1f, true);
-        }
-
-        float fade = BandFade;
-        if (fade <= 0.02f)
-        {
-            return;
-        }
-
-        float open = Mathf.Min(1f, t * 7f), middle = BandTop + (BandHeight / 2f), half = BandHeight * 0.5f * open;
-        var left = new Vector2(-Position.X, middle);
-        DrawRect(new Rect2(left.X, middle - half, screen.X, half * 2f), new Color(0.02f, 0.03f, 0.08f, 0.88f * fade));
-        DrawRect(new Rect2(left.X, middle - half, screen.X, 4f), new Color(herald.Tint, fade));
-        DrawRect(new Rect2(left.X, middle + half - 4f, screen.X, 4f), new Color(herald.Tint, fade));
-    }
 
     private static double Now => Time.GetTicksUsec() / 1_000_000.0;
 
@@ -237,93 +155,103 @@ public partial class ReactionRing : Control
 
     public override void _Draw()
     {
-        if (_herald is { } herald && _verdictAt < 0)
+        if (_verdictAt >= 0)
         {
-            DrawHerald(herald);
+            DrawVerdict((float)(Now - _verdictAt));
+            return;
         }
 
-        // Un disque sombre détache le tout du décor, quel qu'il soit.
-        for (int i = 0; i < 6; i++)
+        if (_herald is { From: { } from } herald && _elapsed < 0)
         {
-            DrawCircle(Vector2.Zero, TargetRadius + 78f - (i * 9f), new Color(0.015f, 0.025f, 0.06f, 0.10f));
+            DrawThread(from - Position, herald.Tint);
         }
 
-        float half = Mathf.Max(7f, (float)_window * Speed);
-        float core = Mathf.Max(3f, (float)_perfect * Speed);
-        bool playing = _verdictAt < 0;
-        bool hot = playing && InBand;
+        float half = Mathf.Max(3.5f, (float)_window * Speed), core = Mathf.Max(1.5f, (float)_perfect * Speed);
+        bool hot = InBand;
+        // Un fond sombre juste sous l'or : il se lit sur la neige comme sur l'herbe.
+        Trace(TargetRadius, Inks.Outline with { A = 0.5f }, (half * 2f) + 5f);
+        Trace(TargetRadius, new Color(Gold, hot ? 0.8f : 0.45f), half * 2f);
+        Trace(TargetRadius, new Color(Bright, hot ? 1f : 0.85f), core * 2f);
 
-        // La bande : assez large, on a le droit d'y être ; le cœur clair, c'est le geste parfait.
-        DrawArc(Vector2.Zero, TargetRadius, 0f, Mathf.Tau, 72, new Color(Gold, hot ? 0.75f : 0.42f), half * 2f, true);
-        DrawArc(Vector2.Zero, TargetRadius, 0f, Mathf.Tau, 72, new Color(Bright, hot ? 1f : 0.80f), core * 2f, true);
-        DrawArc(Vector2.Zero, TargetRadius - half, 0f, Mathf.Tau, 72, Gold, 2.5f, true);
-        DrawArc(Vector2.Zero, TargetRadius + half, 0f, Mathf.Tau, 72, Gold, 2.5f, true);
-
-        // L'esquive : deux traits bleus, plus serrés que la bande.
+        // L'esquive : deux traits bleus, plus serrés que l'or.
         if (_dodge > 0)
         {
             float slip = (float)_dodge * Speed;
-            DrawArc(Vector2.Zero, TargetRadius - slip, 0f, Mathf.Tau, 72, Inks.Awakening, 3f, true);
-            DrawArc(Vector2.Zero, TargetRadius + slip, 0f, Mathf.Tau, 72, Inks.Awakening, 3f, true);
+            Trace(TargetRadius - slip, Inks.Awakening, 1.5f);
+            Trace(TargetRadius + slip, Inks.Awakening, 1.5f);
         }
 
-        if (playing)
-        {
-            if (_elapsed >= 0)
-            {
-                DrawFlare();
-            }
-
-            // Pendant l'annonce, l'anneau attend, grand ouvert.
-            float radius = Mathf.Max(6f, StartRadius - (Speed * (float)Math.Max(0, _elapsed)));
-            // Bleu sur or : il se détache toujours de la bande.
-            Color ring = hot ? Inks.Awakening : Inks.Halo;
-            DrawArc(Vector2.Zero, radius, 0f, Mathf.Tau, 96, new Color(ring, 0.30f), 20f, true);
-            DrawArc(Vector2.Zero, radius, 0f, Mathf.Tau, 96, new Color(0.02f, 0.03f, 0.07f, 0.9f), 14f, true);
-            DrawArc(Vector2.Zero, radius, 0f, Mathf.Tau, 96, ring, hot ? 8.5f : 7f, true);
-            return;
-        }
-
-        DrawVerdict((float)(Now - _verdictAt));
+        // Pendant l'annonce, l'hexagone attend, grand ouvert, et la touche bat : c'est elle qu'il faut avoir sous le doigt.
+        float radius = Mathf.Max(6f, StartRadius - (Speed * (float)Math.Max(0, _elapsed)));
+        Trace(radius, Inks.Outline with { A = 0.75f }, 7f);
+        Trace(radius, hot ? Colors.White : Inks.Halo, 3.5f);
+        float beat = _elapsed < 0 ? 1f + (0.14f * Mathf.Sin(Heralded * Mathf.Tau * 2f)) : 1f;
+        KeyBadge.DrawKey(this, Vector2.Zero, KeyRadius * beat, _key, hot ? Gold : Inks.Halo, 19);
+        DrawWords();
     }
 
-    /// <summary>L'éclat doré du début : des rayons qui jaillissent, pour qu'on sache qu'une action bonus arrive.</summary>
-    private void DrawFlare()
+    /// <summary>À droite, tout petit : le geste tant qu'on l'apprend, qui frappe, et la touche d'esquive.</summary>
+    private void DrawWords()
     {
-        float t = (float)(_elapsed / FlareSeconds);
-        // Au tout dernier instant, les rayons n'ont plus d'épaisseur : rien à dessiner.
-        if (t >= 0.98f)
+        float x = (StartRadius * 0.866f) + 12f, y = -10f;
+        if (_word.Length > 0)
+        {
+            KeyBadge.Write(this, _word, new Vector2(x, y), 21, Inks.Text);
+        }
+
+        if (_herald is { } herald)
+        {
+            KeyBadge.Write(this, herald.Detail, new Vector2(x, _word.Length > 0 ? y + 21f : 6f), 16, herald.Tint.Lerp(Colors.White, 0.35f));
+        }
+
+        if (_dodge > 0)
+        {
+            float wide = KeyBadge.DrawKey(this, new Vector2(x + 18f, y + 46f), 14f, InputActions.KeyOf(InputActions.Dodge), Inks.Awakening, 15);
+            if (!_dodgeKnown)
+            {
+                KeyBadge.Write(this, DodgeWord, new Vector2(x + 18f + wide + 7f, y + 52f), 16, Inks.Halo);
+            }
+        }
+    }
+
+    /// <summary>Un fil fin court de l'attaquant vers sa cible : on sait d'où vient le coup.</summary>
+    private void DrawThread(Vector2 start, Color tint)
+    {
+        float t = Heralded, stop = StartRadius + 6f, length = start.Length();
+        if (length <= stop)
         {
             return;
         }
 
-        float fade = (1f - t) * (1f - t);
-        for (int i = 0; i < 12; i++)
-        {
-            Vector2 way = Vector2.Right.Rotated((Mathf.Tau * i / 12f) + 0.13f);
-            float from = TargetRadius + 24f + (90f * t), length = (i % 2 == 0 ? 120f : 70f) * (1f - (t * 0.5f));
-            Vector2 side = way.Orthogonal() * (i % 2 == 0 ? 7f : 4f) * (1f - t);
-            DrawColoredPolygon(new[] { (way * from) - side, way * (from + length), (way * from) + side }, new Color(i % 2 == 0 ? Bright : Gold, fade));
-        }
-
-        DrawCircle(Vector2.Zero, TargetRadius * (0.5f + t), new Color(Gold, 0.45f * fade));
+        Vector2 tip = start.Lerp(start.Normalized() * stop, Mathf.Min(1f, t * 1.8f));
+        DrawLine(start, tip, new Color(tint, 0.7f * (1f - (t * 0.4f))), 2f, true);
     }
 
-    /// <summary>Le verdict : une onde, et des étincelles quand c'est réussi.</summary>
+    /// <summary>Un hexagone pointe en haut, comme les cases ; le premier côté est repassé pour fermer l'angle.</summary>
+    private void Trace(float radius, Color color, float width)
+    {
+        Vector2[] edge = KeyBadge.Hexagon(Vector2.Zero, radius, radius * 0.866f);
+        Vector2 middle = edge[0].Lerp(edge[1], 0.5f);
+        DrawPolyline(edge.Skip(1).Prepend(middle).Append(edge[0]).Append(middle).ToArray(), color, width, true);
+    }
+
+    /// <summary>Le verdict : un mot, une onde courte, et quelques étincelles quand c'est réussi.</summary>
     private void DrawVerdict(float t)
     {
-        float fade = Mathf.Clamp(1f - (t / 0.6f), 0f, 1f);
+        float wide = GetThemeDefaultFont().GetStringSize(GameTranslation.Say(_result), HorizontalAlignment.Left, -1f, 24).X;
+        KeyBadge.Write(this, _result, new Vector2(-wide / 2f, 8f), 24, _verdictColor);
+        float fade = Mathf.Clamp(1f - (t / 0.5f), 0f, 1f);
         if (fade <= 0.03f)
         {
             return;
         }
 
-        DrawArc(Vector2.Zero, TargetRadius + (150f * Mathf.Sqrt(t)), 0f, Mathf.Tau, 72, new Color(_verdictColor, fade * (_sparks.Count > 0 ? 0.9f : 0.35f)), 9f * fade, true);
+        Trace(TargetRadius + (44f * Mathf.Sqrt(t)), new Color(_verdictColor, fade * (_sparks.Count > 0 ? 0.8f : 0.3f)), Mathf.Max(1f, 4f * fade));
         foreach ((Vector2 way, float speed, float size) in _sparks)
         {
             Vector2 at = way * (TargetRadius + (speed * Mathf.Sqrt(t)));
-            Vector2 long_ = way * size * 2.6f * fade, wide = way.Orthogonal() * size * 0.6f * fade;
-            DrawColoredPolygon(new[] { at - long_, at + wide, at + long_, at - wide }, new Color(Bright.Lerp(_verdictColor, 0.5f), fade));
+            Vector2 along = way * size * 2.6f * fade, side = way.Orthogonal() * size * 0.6f * fade;
+            DrawColoredPolygon(new[] { at - along, at + side, at + along, at - side }, new Color(Bright.Lerp(_verdictColor, 0.5f), fade));
         }
     }
 }

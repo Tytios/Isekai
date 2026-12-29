@@ -3,13 +3,13 @@ using Godot;
 namespace Isekai.Presentation.UI;
 
 /// <summary>
-/// La prise, au bout du fil : l'anneau des coups dynamiques en petit, et dessous la barre à remplir. Un gros poisson a
+/// La prise, au bout du fil : l'anneau des coups dynamiques, et dessous la barre à remplir. Un gros poisson a
 /// une longue barre ; les trois brins du fil lâchent un par un.
 /// </summary>
 public partial class FishingGauge : Control
 {
     private const float NotchWidth = 24f;
-    private const float BarTop = 126f;
+    private const float BarTop = 112f;
 
     private float _shown;
 
@@ -24,16 +24,13 @@ public partial class FishingGauge : Control
 
     public int Strands { get; set; } = 3;
 
-    /// <summary>Plus petit qu'en combat : on pêche pour se reposer.</summary>
     public ReactionRing Ring { get; } = new() { Name = "Ring" };
 
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
         Visible = false;
-        var holder = new Control { Name = "Holder", MouseFilter = MouseFilterEnum.Ignore, Scale = Vector2.One * 0.6f };
-        AddChild(holder);
-        holder.AddChild(Ring);
+        AddChild(Ring);
     }
 
     public override void _Process(double delta)

@@ -92,9 +92,16 @@ public partial class PaperPress : SubViewport
             return null;
         }
 
+        Task<Image?> drawn;
         await _turn.Enter();
         try
         {
+            // Le lieu a pu être quitté pendant l'attente.
+            if (!IsInstanceValid(this) || !IsInsideTree())
+            {
+                return null;
+            }
+
             // Écrits dans l'autre langue, ces papiers ne servent plus.
             if (_language != TranslationServer.GetLocale())
             {
@@ -125,26 +132,67 @@ public partial class PaperPress : SubViewport
 
             RenderTargetUpdateMode = UpdateMode.Once;
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            if (!IsInstanceValid(this) || !IsInsideTree() || GetTexture().GetImage() is not { } image || image.IsEmpty())
+            if (!IsInstanceValid(this) || !IsInsideTree())
             {
                 return null;
             }
 
-            // Les bords transparents prennent la couleur de l'encre : pas de liseré clair autour des lettres.
-            image.FixAlphaEdges();
-            image.GenerateMipmaps();
-            Texture2D texture = ImageTexture.CreateFromImage(image);
-            if (_printed.Count > 80)
-            {
-                _printed.Clear();
-            }
-
-            return _printed[text] = texture;
+            // La suivante peut se dessiner pendant que celle-ci sèche.
+            drawn = Develop();
         }
         finally
         {
             _turn.Leave();
         }
+
+        if (await drawn is not { } image || image.IsEmpty())
+        {
+            return null;
+        }
+
+        // Les bords transparents prennent la couleur de l'encre : pas de liseré clair autour des lettres.
+        // Pixel par pixel : fait à côté, sinon chaque feuille arrêtait l'image un vingtième de seconde à l'entrée du hall.
+        await Task.Run(() =>
+        {
+            image.FixAlphaEdges();
+            image.GenerateMipmaps();
+        });
+        if (!IsInstanceValid(this) || !IsInsideTree())
+        {
+            return null;
+        }
+
+        Texture2D texture = ImageTexture.CreateFromImage(image);
+        if (_printed.Count > 80)
+        {
+            _printed.Clear();
+        }
+
+        return _printed[text] = texture;
+    }
+
+    /// <summary>
+    /// Relit la feuille dessinée. Demandée à la carte graphique sans l'attendre (elle répond une ou deux images plus tard) :
+    /// la réclamer tout de suite l'obligerait à finir tout son travail en cours, pour chaque feuille.
+    /// </summary>
+    private async Task<Image?> Develop()
+    {
+        ViewportTexture sheet = GetTexture();
+        if (RenderingServer.GetRenderingDevice() is not { } card || RenderingServer.TextureGetRdTexture(sheet.GetRid()) is not { IsValid: true } drawn
+            || card.TextureGetFormat(drawn).Format != RenderingDevice.DataFormat.R8G8B8A8Unorm)
+        {
+            return sheet.GetImage();
+        }
+
+        Vector2I size = Size;
+        var answer = new TaskCompletionSource<byte[]>();
+        if (card.TextureGetDataAsync(drawn, 0, Callable.From((byte[] pixels) => answer.TrySetResult(pixels))) != Error.Ok)
+        {
+            return sheet.GetImage();
+        }
+
+        byte[] read = await answer.Task;
+        return read.Length == size.X * size.Y * 4 ? Image.CreateFromData(size.X, size.Y, false, Image.Format.Rgba8, read) : null;
     }
 
     private void WriteQuest(PaperText text)

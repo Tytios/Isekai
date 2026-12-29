@@ -247,7 +247,10 @@ public partial class HexGridView : Node3D
     }
 
     /// <summary>Affiche un chunk (ses dalles doivent déjà être dans la carte).</summary>
-    public void AddChunk(string key, IEnumerable<HexCoord> cells)
+    /// <param name="key">Nom du chunk.</param>
+    /// <param name="cells">Ses dalles.</param>
+    /// <param name="draft">Paysage déjà calculé (sinon, il l'est ici).</param>
+    public void AddChunk(string key, IEnumerable<HexCoord> cells, WorldTerrain.Draft? draft = null)
     {
         RemoveChunk(key);
         var node = new Node3D { Name = key };
@@ -257,7 +260,7 @@ public partial class HexGridView : Node3D
         if (Terrain is not null)
         {
             _chunkCells[key] = loaded;
-            Terrain.Build(node, loaded);
+            Terrain.Build(node, draft ?? Terrain.Plan(loaded)());
             return;
         }
 

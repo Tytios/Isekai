@@ -450,6 +450,7 @@ public partial class WorldController : Node3D
             return;
         }
 
+        TickPlanting();
         TickRoad((float)delta);
         if (_combat is not null)
         {
@@ -723,7 +724,7 @@ public partial class WorldController : Node3D
     private void SaveNow()
     {
         _nextAutoSaveAt = _time + WalkAutoSaveInterval;
-        _saves.SaveNow();
+        _saves.SaveSoon();
         LeaveTrace();
         WriteJournalReport();
     }
@@ -1538,9 +1539,9 @@ public partial class WorldController : Node3D
     /// Recalcule ce que voit le héros et met à jour le brouillard et les monstres : un monstre
     /// n'est affiché que sur une case visible (une case explorée montre le terrain, pas qui s'y trouve).
     /// </summary>
-    private void RefreshFog(bool force = false)
+    private void RefreshFog(bool force = false, bool walking = false)
     {
-        bool moved = RefreshChunks();
+        bool moved = RefreshChunks(walking: walking);
         if (_fog.Update(_heroCell, VisionRadius) || force || moved)
         {
             Grid.SetFog(_fog, immediate: force);

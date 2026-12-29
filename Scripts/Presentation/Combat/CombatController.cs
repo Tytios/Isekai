@@ -2152,8 +2152,8 @@ public partial class CombatController : Node
         DefenseOutcome outcome = DefenseOutcome.Missed;
         DefenseTuning timing = Defense.Eased(ReactionEase.Parry(attacker.Level - _hero.Level, card.Cost) * HeldExpertise().Ease)
             with { LeadTime = ReactionEase.Lead(Defense.LeadTime, card.Cost, GD.Randf()) };
-        var herald = new ReactionRing.Herald("EN GARDE !", $"{attacker.Name} · {card.Name}", DamageColor, _camera.UnprojectPosition(view.GlobalPosition + (Vector3.Up * 1.1f)));
-        await RunReactionRing(view, AnimationOf(card, delayed: false), StrikeOf(card), _views[_hero], attacker, timing, "PARE", herald, offset =>
+        var herald = new ReactionRing.Herald($"{attacker.Name} · {card.Name}", DamageColor, _camera.UnprojectPosition(view.GlobalPosition + (Vector3.Up * 1.1f)));
+        await RunReactionRing(view, AnimationOf(card, delayed: false), StrikeOf(card), _views[_hero], attacker, timing, "Pare", herald, offset =>
         {
             outcome = _dodgePressed && offset is { } at ? DefenseTiming.GradeDodge(at, timing) : DefenseTiming.Grade(offset, timing);
             Log.Info(LogCategory, $"{(_dodgePressed ? "Esquive" : "Parade")} contre {attacker.Name} : {outcome} (écart {FormatOffset(offset)}, t={Time.GetTicksMsec()} ms).");
@@ -2173,7 +2173,7 @@ public partial class CombatController : Node
     /// <param name="ringOn">Celui qui reçoit le coup : l'anneau le suit à l'écran.</param>
     /// <param name="skipCardAnimationOf">Combattant dont la carte qui suit ne doit pas rejouer l'animation (déjà jouée ici).</param>
     /// <param name="timing">Fenêtres de ce geste, selon sa difficulté.</param>
-    /// <param name="action">Ce qu'on fait en appuyant (« PARE », « ENCHAÎNE »).</param>
+    /// <param name="action">Ce qu'on fait en appuyant (« Pare », « Enchaîne »).</param>
     /// <param name="herald">L'annonce, avant que l'anneau ne bouge.</param>
     /// <param name="verdict">Appelé dès l'appui, ou dès que la fenêtre est passée, avec l'écart à l'impact (<c>null</c> : pas d'appui).</param>
     /// <param name="canDodge">La seconde touche, l'esquive, est proposée.</param>
@@ -2185,8 +2185,9 @@ public partial class CombatController : Node
         (double? demoOffset, bool demo) = DemoReaction(timing);
 
         ReactionRing ring = _hud.Reaction;
-        ring.Position = _camera.UnprojectPosition(ringOn.GlobalPosition + (Vector3.Up * 1.1f));
-        ring.Begin(action, lead, timing.ParryWindow, timing.PerfectWindow, canDodge ? timing.DodgeWindow : 0, herald: herald, expertise: ExpertiseLine());
+        ring.Habits = Habits;
+        ring.Position = RingPlace(ringOn);
+        ring.Begin(action, lead, timing.ParryWindow, timing.PerfectWindow, canDodge ? timing.DodgeWindow : 0, herald: herald);
         _defensePress = null;
         _canDodge = canDodge;
         _dodgePressed = false;
@@ -2223,7 +2224,7 @@ public partial class CombatController : Node
                     _dodgePressed = canDodge && OS.GetCmdlineUserArgs().Any(a => a is "--react=dodge" or "--react=slip");
                 }
 
-                ring.Position = _camera.UnprojectPosition(ringOn.GlobalPosition + Vector3.Up * 1.1f);
+                ring.Position = RingPlace(ringOn);
                 ring.Elapsed = _defenseElapsed;
 
                 if (!judged && (_defensePress is not null || DefenseTiming.IsClosed(_defenseElapsed - lead, timing)))
@@ -2250,6 +2251,13 @@ public partial class CombatController : Node
         }
     }
 
+    /// <summary>Au-dessus de sa tête, pour qu'on le voie parer ; jamais sur la file des tours, en haut de l'écran.</summary>
+    private Vector2 RingPlace(UnitView on)
+    {
+        Vector2 head = _camera.UnprojectPosition(on.GlobalPosition + (Vector3.Up * 2f));
+        return new Vector2(head.X, Mathf.Max(head.Y - 72f, 225f));
+    }
+
     /// <summary>Option de développement « --hold-ring=-0.2 » : l'anneau s'arrête à cet instant, le temps d'une capture.</summary>
     private static readonly double RingHold = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--hold-ring=", StringComparison.Ordinal)) is { } hold
         ? hold["--hold-ring=".Length..].ToFloat() : double.MaxValue;
@@ -2257,10 +2265,10 @@ public partial class CombatController : Node
     /// <summary>Ce que le héros sait faire de ce qu'il tient en ce moment (donné par le monde).</summary>
     public Func<Combatant, Isekai.Simulation.Progression.WeaponExpertise> ExpertiseOf { get; set; } = _ => default;
 
-    private Isekai.Simulation.Progression.WeaponExpertise HeldExpertise() => ExpertiseOf(_hero);
+    /// <summary>Les gestes que le joueur connaît déjà (donnés par le monde).</summary>
+    public Isekai.Simulation.Feel.ActionHabits Habits { get; set; } = new();
 
-    private string ExpertiseLine()
-        => HeldExpertise() is { ExperiencedCards: > 0 } held ? $"{ItemText.Family(held.Family)} : {ItemText.Expertise(held.Rank)}  ·  +{held.Bonus} % DE MARGE" : string.Empty;
+    private Isekai.Simulation.Progression.WeaponExpertise HeldExpertise() => ExpertiseOf(_hero);
 
     private static string FormatOffset(double? offset)
         => offset?.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) ?? "aucun appui";
@@ -2336,21 +2344,21 @@ public partial class CombatController : Node
             timing = timing with { LeadTime = timing.LeadTime * 0.75, HeraldTime = 0 };
         }
 
-        ReactionRing.Herald? herald = press ? null : new ReactionRing.Herald("ENCHAÎNE !", announce, GoldColor, null);
-        await RunReactionRing(heroView, animation, _strike, _views[pending.Target], null, timing, press ? "APPUIE" : "ENCHAÎNE", herald, offset =>
+        ReactionRing.Herald? herald = press ? null : new ReactionRing.Herald(announce, GoldColor, null);
+        await RunReactionRing(heroView, animation, _strike, _views[pending.Target], null, timing, press ? "Appuie" : "Enchaîne", herald, offset =>
         {
             outcome = ComboTiming.Grade(offset, timing);
             Log.Info(LogCategory, $"{(press ? "Coup appuyé" : "Enchaînement")} {combo.Name} : {outcome} (écart {FormatOffset(offset)}, t={Time.GetTicksMsec()} ms).");
             switch (outcome)
             {
                 case ComboOutcome.Perfect:
-                    _hud.Reaction.ShowResult("PARFAIT !", GoldColor, sparks: 2);
+                    _hud.Reaction.ShowResult("Parfait !", GoldColor, sparks: 2);
                     break;
                 case ComboOutcome.Hit:
-                    _hud.Reaction.ShowResult(press ? "APPUYÉ !" : "ENCHAÎNÉ !", GoldColor, sparks: 1);
+                    _hud.Reaction.ShowResult(press ? "Appuyé !" : "Enchaîné !", GoldColor, sparks: 1);
                     break;
                 default:
-                    _hud.Reaction.ShowResult(offset is null ? "RATÉ" : offset < 0 ? "TROP TÔT" : "TROP TARD", InfoColor);
+                    _hud.Reaction.ShowResult(offset is null ? "Raté" : offset < 0 ? "Trop tôt" : "Trop tard", InfoColor);
                     break;
             }
         });
@@ -2369,19 +2377,19 @@ public partial class CombatController : Node
         switch (outcome)
         {
             case DefenseOutcome.Perfect:
-                ring.ShowResult("PARADE PARFAITE !", GoldColor, sparks: 2);
+                ring.ShowResult("Parade parfaite !", GoldColor, sparks: 2);
                 break;
             case DefenseOutcome.Parried:
-                ring.ShowResult("PARÉ", BlockColor, sparks: 1);
+                ring.ShowResult("Paré", BlockColor, sparks: 1);
                 break;
             case DefenseOutcome.Dodged:
-                ring.ShowResult("ESQUIVÉ !", Inks.Awakening, sparks: 2);
+                ring.ShowResult("Esquivé !", Inks.Awakening, sparks: 2);
                 break;
             case DefenseOutcome.DodgeFailed:
-                ring.ShowResult(offset < 0 ? "PARTI TROP TÔT" : "PARTI TROP TARD", DamageColor);
+                ring.ShowResult(offset < 0 ? "Parti trop tôt" : "Parti trop tard", DamageColor);
                 break;
             default:
-                ring.ShowResult(offset is null ? "RATÉ" : offset < 0 ? "TROP TÔT" : "TROP TARD", InfoColor);
+                ring.ShowResult(offset is null ? "Raté" : offset < 0 ? "Trop tôt" : "Trop tard", InfoColor);
                 break;
         }
     }

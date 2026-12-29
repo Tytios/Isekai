@@ -108,8 +108,14 @@ public partial class WorldController
     /// <returns>Vrai si des chunks ont changé (le brouillard est alors à redessiner).</returns>
     /// <param name="force">Même si le héros n'a pas changé de chunk.</param>
     /// <param name="later">Au chargement : reçoit les chunks à planter, un par image, au lieu de les planter ici.</param>
-    private bool RefreshChunks(bool force = false, List<ChunkCoord>? later = null)
+    /// <param name="walking">En marchant : le paysage se calcule à côté et se pose un chunk par image (voir <see cref="TickPlanting"/>).</param>
+    private bool RefreshChunks(bool force = false, List<ChunkCoord>? later = null, bool walking = false)
     {
+        if (!walking)
+        {
+            FinishPlanting();
+        }
+
         var chunk = ChunkCoord.Of(_heroCell, ChunkSize);
         // Partie à deux : l'hôte garde aussi chargés les chunks autour du héros de l'invité.
         List<HexCoord> centers = _parties.Where(p => p.RemotePeer is not null).Select(p => p.Cell).Prepend(_heroCell).ToList();
@@ -144,6 +150,11 @@ public partial class WorldController
         {
             later.AddRange(added);
         }
+        else if (walking && Grid.Terrain is { } terrain)
+        {
+            _planting.RemoveAll(p => removed.Contains(p.Chunk));
+            _planting.AddRange(added.Select(fresh => (fresh, System.Threading.Tasks.Task.Run(terrain.Plan(fresh.Cells(ChunkSize).Where(_map.Contains).ToList())))));
+        }
         else
         {
             foreach (ChunkCoord fresh in added)
@@ -152,7 +163,11 @@ public partial class WorldController
             }
         }
 
-        ShowHerds();
+        if (!walking)
+        {
+            ShowHerds();
+        }
+
         Core.Log.Info(LogCategory, $"Chunks : +{added.Count} −{removed.Count} autour du chunk ({chunk.X}, {chunk.Y}), {_monsters.Count} monstres.");
         if (!heroMoved && !force)
         {
@@ -163,9 +178,53 @@ public partial class WorldController
         return true;
     }
 
-    private void PlantChunk(ChunkCoord fresh)
+    /// <summary>
+    /// Chunks en cours de calcul. Ils sont à un chunk au moins du héros, dans la brume : on ne les voit pas arriver.
+    /// Construits d'un bloc, ils arrêtaient l'image un dixième de seconde à chaque passage de limite.
+    /// </summary>
+    private readonly List<(ChunkCoord Chunk, System.Threading.Tasks.Task<WorldTerrain.Draft> Draft)> _planting = new();
+
+    /// <summary>Les bêtes des nouveaux chunks arrivent une par une.</summary>
+    private bool _herdsWaiting;
+
+    /// <summary>Un seul pas par image : poser un chunk calculé, ou faire venir une bête.</summary>
+    private void TickPlanting()
     {
-        Grid.AddChunk(ChunkName(fresh), fresh.Cells(ChunkSize));
+        int ready = _planting.FindIndex(p => p.Draft.IsCompleted);
+        if (ready >= 0)
+        {
+            (ChunkCoord chunk, System.Threading.Tasks.Task<WorldTerrain.Draft> draft) = _planting[ready];
+            _planting.RemoveAt(ready);
+            PlantChunk(chunk, draft.Result);
+            _herdsWaiting = true;
+        }
+        else if (_planting.Count == 0 && _herdsWaiting)
+        {
+            _herdsWaiting = ShowHerds(most: 1) > 0;
+        }
+    }
+
+    /// <summary>Le héros change de lieu, ou la suite a besoin de tout : on n'attend plus.</summary>
+    private void FinishPlanting()
+    {
+        if (_planting.Count == 0)
+        {
+            return;
+        }
+
+        foreach ((ChunkCoord chunk, System.Threading.Tasks.Task<WorldTerrain.Draft> draft) in _planting)
+        {
+            PlantChunk(chunk, draft.Result);
+        }
+
+        _planting.Clear();
+        _herdsWaiting = false;
+        ShowHerds();
+    }
+
+    private void PlantChunk(ChunkCoord fresh, WorldTerrain.Draft? draft = null)
+    {
+        Grid.AddChunk(ChunkName(fresh), fresh.Cells(ChunkSize), draft);
         GrowChunk(fresh);
         foreach ((HexCoord cell, MonsterResource data, int bonus) in WildLairs(fresh))
         {

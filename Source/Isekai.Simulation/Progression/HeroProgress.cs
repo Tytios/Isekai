@@ -39,7 +39,7 @@ public sealed class HeroProgress
 
     /// <summary>
     /// Reconstruit une progression sauvegardée. Le niveau du personnage et celui des cartes sont
-    /// recalculés depuis l'XP (jamais en dessous du niveau sauvegardé pour le personnage).
+    /// recalculés depuis l'XP, jamais en dessous du niveau sauvegardé.
     /// </summary>
     /// <param name="rules">Règles de progression actuelles.</param>
     /// <param name="save">Données sauvegardées.</param>
@@ -61,6 +61,9 @@ public sealed class HeroProgress
             state.Uses = Math.Max(0, card.Uses);
             state.HighUses = Math.Max(0, card.HighUses);
             state.Trait = card.Trait;
+            // Les cartes aussi montent plus lentement (29/12/2026) : un niveau déjà gagné reste gagné.
+            int kept = Math.Min(card.Level, rules.CardLevelThresholds.Count + 1);
+            state.Xp = kept > 1 ? Math.Max(state.Xp, rules.CardLevelThresholds[kept - 2]) : state.Xp;
             state.Level = ProgressionRules.LevelFor(state.Xp, rules.CardLevelThresholds);
         }
 

@@ -91,7 +91,7 @@ public partial class WorldController
         if (walk.Room.Length == 0 && guest.Cell != cell)
         {
             guest.Cell = cell;
-            RefreshChunks();
+            RefreshChunks(walking: true);
         }
     }
 

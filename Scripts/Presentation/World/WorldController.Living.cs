@@ -201,7 +201,7 @@ public partial class WorldController
         LiveOn();
         if (!InHamlet)
         {
-            ShowHerds();
+            ShowHerds(most: 3); // le reste viendra à la seconde suivante, sans arrêter l'image
             ShowFugitives();
             TickGreats();
             FormParty();
@@ -321,13 +321,16 @@ public partial class WorldController
     /// Autour du héros, il y a autant de monstres que leur population en compte. Ceux qui manquent arrivent
     /// hors de sa vue, ceux en trop s'en vont de même : rien n'apparaît ni ne disparaît sous ses yeux.
     /// </summary>
-    private void ShowHerds()
+    /// <param name="most">Combien de bêtes au plus peuvent arriver.</param>
+    /// <returns>Combien sont arrivées.</returns>
+    private int ShowHerds(int most = int.MaxValue)
     {
         if (_living is not { } living || IsGuest)
         {
-            return;
+            return 0;
         }
 
+        int came = 0;
         foreach (Herd herd in living.Wilds.Herds.Where(h => _map.Contains(h.Land.Cell)))
         {
             List<WorldMonster> here = _monsters.Where(m => m.Herd == herd).ToList();
@@ -345,16 +348,19 @@ public partial class WorldController
                 chosen.View.QueueFree();
             }
 
-            for (int missing = herd.Population - _monsters.Count(m => m.Herd == herd); missing > 0; missing--)
+            for (int missing = herd.Population - _monsters.Count(m => m.Herd == herd); missing > 0 && came < most; missing--)
             {
                 if (HomeFor(herd) is not { } home)
                 {
                     break;
                 }
 
+                came++;
                 SpawnMonster(_lairsOf[herd.Land.Id].Data, home, herd, crowned && _monsters.All(m => m.Herd != herd || !m.IsAlpha));
             }
         }
+
+        return came;
     }
 
     /// <summary>Une place libre sur le territoire : au repaire le moins peuplé, à distance des autres, hors de la vue du héros.</summary>

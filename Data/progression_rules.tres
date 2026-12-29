@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_rules")
 CardXpPerUse = 10
-FinishingBlowXp = 10
-CardLevelThresholds = PackedInt32Array(40, 110, 220, 370, 550, 810, 1150, 1600, 2190)
+FinishingBlowXp = 5
+CardLevelThresholds = PackedInt32Array(180, 450, 900, 1550, 2400, 3500, 4900, 6700, 9000)
 CharacterXpPerMonsterLevel = 15
 CharacterLevelThresholds = PackedInt32Array(450, 1190, 2310, 3820, 5730, 8060, 10800, 13960, 17570, 21620, 26120, 31090, 36530, 42450, 48870, 55780, 63200, 71140, 79600, 88600, 98140, 108240, 118900, 130140, 141950, 154350, 167350, 180960, 195180, 210030, 225520, 241650, 258430, 275870, 293980, 312770, 332250, 352430, 373320)
 DecisionPointLevels = PackedInt32Array(4, 7, 10, 14, 20, 26, 32)

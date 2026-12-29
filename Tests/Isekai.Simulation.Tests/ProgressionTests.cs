@@ -215,4 +215,15 @@ public class ProgressionTests
         var fighter = new Isekai.Simulation.Combat.Combatant(0, "Héros", "hero", Isekai.Simulation.Combat.Team.Players, 25, 100, 10, default, System.Array.Empty<Isekai.Simulation.Cards.CardDefinition>(), new Isekai.Simulation.Common.SeededRandom(1)) { Mastery = 50, Power = 4 };
         Assert.Equal((3, 15), (fighter.Mastered(2), fighter.Mastered(10)));
     }
+
+    [Fact]
+    public void A_card_level_once_earned_survives_slower_rules()
+    {
+        var slow = new ProgressionRules { CardLevelThresholds = new[] { 240, 660, 1250 } };
+        var save = new Isekai.Simulation.Saves.HeroSave { Collection = new() { "a" }, Deck = new() { "a" }, Cards = new() { new Isekai.Simulation.Saves.CardSave("a", 110, 3, 6) } };
+
+        HeroProgress progress = HeroProgress.FromSave(slow, save);
+
+        Assert.Equal((3, 660), (progress.CardLevel("a"), progress.Card("a").Xp));
+    }
 }

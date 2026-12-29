@@ -280,6 +280,7 @@ public partial class WorldController
         fight.Feel = Rules.ToImpactTuning(Game.Instance.Settings.ScreenShake);
         fight.Defense = Rules.ToDefenseTuning();
         fight.ExpertiseOf = ExpertiseOf;
+        fight.Habits = _habits;
         Isekai.Simulation.Progression.Loadout? back = _loadout.Back;
         fight.ComboData = HeroCombos(_loadout).Concat(back is null ? Enumerable.Empty<ComboResource>() : HeroCombos(back)).Distinct().ToDictionary(c => c.ToDefinition());
         fight.ComboKnown = c => !c.Hidden || _progress.DiscoveredCombos.Contains(c.Id);

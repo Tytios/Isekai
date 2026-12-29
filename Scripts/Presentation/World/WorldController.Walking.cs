@@ -296,7 +296,7 @@ public partial class WorldController
     {
         _heroCell = cell;
         LookAround();
-        RefreshFog();
+        RefreshFog(walking: true);
         SaveIfDue();
         if (_stamina.WalkStep(Weather.Effort))
         {

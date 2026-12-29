@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using Isekai.Simulation.Heroes;
 using Isekai.Simulation.Hex;
@@ -26,6 +27,8 @@ namespace Isekai.Core;
 /// <para>
 /// Contre les plantages : on écrit un fichier temporaire, on le relit, puis on le renomme ; la
 /// sauvegarde précédente reste à côté (« .bak ») et prend le relais si la dernière est illisible.
+/// En jouant (<see cref="SaveSoon"/>), tout ce qui touche au disque se fait à côté : relire deux fois le fichier arrêtait
+/// l'image un dixième de seconde. Qui lit une partie attend d'abord que la dernière écriture soit finie.
 /// Un fichier témoin, effacé à la sortie normale, permet de prévenir le joueur après un arrêt brutal.
 /// </para>
 /// <para>
@@ -53,6 +56,9 @@ public sealed class SaveService : IGameService
     private int _slot;
     private string _name = SaveSlots.DefaultName(0);
     private ulong _lastWriteAt;
+
+    /// <summary>Dernière écriture en cours, à côté du jeu.</summary>
+    private Task _writing = Task.CompletedTask;
 
     /// <summary>Pendant une visite : ma partie telle que je l'ai laissée.</summary>
     private SaveGame? _home;
@@ -104,7 +110,7 @@ public sealed class SaveService : IGameService
     public void Update(double delta)
     {
         // En temps réel : ni le ralenti d'un combat ni la pause ne repoussent la sauvegarde.
-        if (IsActive && Capture is not null && Time.GetTicksMsec() - _lastWriteAt >= AutoSaveSeconds * 1000 && SaveNow())
+        if (IsActive && Capture is not null && Time.GetTicksMsec() - _lastWriteAt >= AutoSaveSeconds * 1000 && SaveSoon())
         {
             AutoSaved?.Invoke();
         }
@@ -168,13 +174,14 @@ public sealed class SaveService : IGameService
     {
         if (Read(PathOf(slot)) is { } save)
         {
-            Store(PathOf(slot), save with { Name = SaveSlots.CleanName(name, slot) });
+            Store(PathOf(slot), SaveCodec.ToJson(save with { Name = SaveSlots.CleanName(name, slot) }));
         }
     }
 
     /// <summary>Efface une partie, copie de secours comprise.</summary>
     public void Delete(int slot)
     {
+        Settle();
         foreach (string suffix in new[] { string.Empty, ".bak", ".tmp" })
         {
             RemoveFile(PathOf(slot) + suffix);
@@ -220,16 +227,40 @@ public sealed class SaveService : IGameService
     /// <returns>Vrai si la partie a bien été écrite.</returns>
     public bool SaveNow()
     {
-        if (!IsActive || Capture is null)
+        Settle();
+        return Snapshot() is { } json && Store(PathOf(_slot), json);
+    }
+
+    /// <summary>Pareil sans arrêter l'image : la partie est photographiée tout de suite, et écrite à côté, chacune son tour.</summary>
+    /// <returns>Vrai s'il y a une partie à écrire ; un échec d'écriture est noté au journal.</returns>
+    public bool SaveSoon()
+    {
+        if (Snapshot() is not { } json)
         {
             return false;
+        }
+
+        string path = PathOf(_slot);
+        _writing = _writing.ContinueWith(_ => Store(path, json), TaskScheduler.Default);
+        return true;
+    }
+
+    /// <summary>La partie en cours, en texte : après cela, plus rien ne dépend de ce que fait le jeu.</summary>
+    private string? Snapshot()
+    {
+        if (!IsActive || Capture is null)
+        {
+            return null;
         }
 
         _lastWriteAt = Time.GetTicksMsec();
         SaveGame save = Capture();
         save = _home is { } home ? WorldVisit.Return(home, save) : save;
-        return Store(PathOf(_slot), save with { Hero = save.Hero with { Id = HeroId }, Name = _name, SavedAtUtc = DateTime.UtcNow });
+        return SaveCodec.ToJson(save with { Hero = save.Hero with { Id = HeroId }, Name = _name, SavedAtUtc = DateTime.UtcNow });
     }
+
+    /// <summary>Attend la fin de l'écriture en cours.</summary>
+    private void Settle() => Task.WhenAny(_writing).Wait();
 
     private void OnFatalError(object sender, UnhandledExceptionEventArgs error)
     {
@@ -237,11 +268,10 @@ public sealed class SaveService : IGameService
         SaveNow();
     }
 
-    private static bool Store(string path, SaveGame save)
+    private static bool Store(string path, string json)
     {
         DirAccess.MakeDirRecursiveAbsolute(Folder);
         string temporary = path + ".tmp";
-        string json = SaveCodec.ToJson(save);
         using (FileAccess? file = FileAccess.Open(temporary, FileAccess.ModeFlags.Write))
         {
             if (file is null)
@@ -279,8 +309,9 @@ public sealed class SaveService : IGameService
     }
 
     /// <summary>Lit une partie ; si elle est abîmée ou manquante, sa copie de secours.</summary>
-    private static SaveGame? Read(string path)
+    private SaveGame? Read(string path)
     {
+        Settle();
         if (Parse(path) is { } save)
         {
             return save;

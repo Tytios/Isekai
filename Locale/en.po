@@ -2927,10 +2927,6 @@ msgid "EN PLEIN MOUVEMENT"
 msgstr "CAUGHT MID-MOVE"
 
 #: CombatController
-msgid "ENCHAÎNE"
-msgstr "COMBO"
-
-#: CombatController
 msgid "ENCHAÎNEMENT ?"
 msgstr "COMBO?"
 
@@ -3021,10 +3017,6 @@ msgstr "PERFECT PARRY!"
 #: CombatController
 msgid "PARADE {0}"
 msgstr "GUARD {0}"
-
-#: CombatController
-msgid "PARE"
-msgstr "PARRY"
 
 #: CombatController
 msgid "PARFAIT !"
@@ -9020,14 +9012,6 @@ msgstr "The big one. The middle one. The little one. … Tonight, I'll only set 
 #: Quests/story_well:Title
 msgid "Le grand, le moyen, le petit"
 msgstr "The big one, the middle one, the little one"
-
-#: ReactionRing
-msgid "{0} : ESQUIVE, ENTRE LES TRAITS BLEUS. RATÉE, ELLE FAIT PLUS MAL"
-msgstr "{0}: DODGE, BETWEEN THE BLUE LINES. MISS IT AND IT HURTS MORE"
-
-#: ReactionRing
-msgid "{0} QUAND L'ANNEAU ENTRE DANS LE CERCLE DORÉ"
-msgstr "{0} WHEN THE RING ENTERS THE GOLDEN CIRCLE"
 
 #: RuinVisit
 msgid "on n'y voit rien, la nuit"
@@ -21453,14 +21437,6 @@ msgstr "THREE ALREADY TRACKED"
 msgid "DÉPOSER TOUT CE QUI PEUT SERVIR"
 msgstr "LEAVE EVERYTHING USEFUL"
 
-#: CombatController
-msgid "EN GARDE !"
-msgstr "ON GUARD!"
-
-#: CombatController
-msgid "ENCHAÎNE !"
-msgstr "CHAIN IT!"
-
 #: ItemSlot
 msgid "EXPERT"
 msgstr "EXPERT"
@@ -21556,10 +21532,6 @@ msgstr "{0}: everything is ready."
 #: WorldController
 msgid "{0} : tu passes {1}. Parer et enchaîner devient plus facile."
 msgstr "{0}: you are now {1}. Parrying and chaining get easier."
-
-#: CombatController
-msgid "{0} : {1}  ·  +{2} % DE MARGE"
-msgstr "{0}: {1}  ·  +{2}% LEEWAY"
 
 #: CombatController
 msgid "{0} : {1} pas{2}{3}{4}{5}"
@@ -22844,3 +22816,67 @@ msgstr "A card at level 3, then the campfire"
 #: ajout
 msgid "Rassure ton père, à la porte ou à la maison"
 msgstr "Reassure your father, at the gate or at home"
+
+#: ajout
+msgid "Parade parfaite !"
+msgstr "Perfect parry!"
+
+#: ajout
+msgid "Paré"
+msgstr "Parried"
+
+#: ajout
+msgid "Esquivé !"
+msgstr "Dodged!"
+
+#: ajout
+msgid "Parti trop tôt"
+msgstr "Moved too soon"
+
+#: ajout
+msgid "Parti trop tard"
+msgstr "Moved too late"
+
+#: ajout
+msgid "Raté"
+msgstr "Missed"
+
+#: ajout
+msgid "Trop tôt"
+msgstr "Too soon"
+
+#: ajout
+msgid "Trop tard"
+msgstr "Too late"
+
+#: ajout
+msgid "Parfait !"
+msgstr "Perfect!"
+
+#: ajout
+msgid "Appuyé !"
+msgstr "Pressed!"
+
+#: ajout
+msgid "Enchaîné !"
+msgstr "Chained!"
+
+#: ajout
+msgid "Pare"
+msgstr "Parry"
+
+#: ajout
+msgid "Appuie"
+msgstr "Press"
+
+#: ajout
+msgid "Enchaîne"
+msgstr "Chain"
+
+#: ajout
+msgid "Ramène"
+msgstr "Reel in"
+
+#: ajout
+msgid "Bien !"
+msgstr "Good!"

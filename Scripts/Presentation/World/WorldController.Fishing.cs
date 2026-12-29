@@ -280,7 +280,7 @@ public partial class WorldController
         {
             bool missed = line.Verdict == DefenseOutcome.Missed, perfect = line.Verdict == DefenseOutcome.Perfect;
             _jerk = missed ? -1f : 1f;
-            _gauge.Ring.ShowResult(missed ? line.Offset is null ? "RATÉ" : line.Offset < 0 ? "TROP TÔT" : "TROP TARD" : perfect ? "PARFAIT !" : "BIEN !", missed ? Inks.Ember : Inks.Gold, missed ? 0 : perfect ? 2 : 1);
+            _gauge.Ring.ShowResult(missed ? line.Offset is null ? "Raté" : line.Offset < 0 ? "Trop tôt" : "Trop tard" : perfect ? "Parfait !" : "Bien !", missed ? Inks.Ember : Inks.Gold, missed ? 0 : perfect ? 2 : 1);
             Game.Instance.Audio.PlayAt(missed ? Sfx.FishPull : Sfx.Reel, rig.Water, missed ? 1f : -2f, perfect ? 1.2f : 1f);
             if (missed)
             {
@@ -298,7 +298,7 @@ public partial class WorldController
         {
             _shownStroke = line.Stroke.Number;
             // La consigne une fois suffit.
-            _gauge.Ring.Begin(line.Stroke.Number == 1 ? "RAMÈNE" : string.Empty, line.Stroke.Lead, line.Stroke.Window, line.Stroke.Perfect, key: InputActions.KeyOf(InputActions.Interact));
+            _gauge.Ring.Begin(line.Stroke.Number == 1 ? "Ramène" : string.Empty, line.Stroke.Lead, line.Stroke.Window, line.Stroke.Perfect, key: InputActions.KeyOf(InputActions.Interact));
         }
 
         if (_shownStroke == line.Stroke.Number)

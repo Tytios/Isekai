@@ -312,6 +312,7 @@ Deux chemins : l'arme de fortune (épieu durci, lance de silex, épieu de veneur
 
 - Chaque carte a son propre niveau et sa propre XP, indépendants de l'XP du personnage.
 - L'XP de carte est liée au joueur et au type de carte, pas à l'objet.
+- **Quatre fois plus lente (29/12/2026)** : environ 18 usages pour le niveau 2, 45 pour le niveau 3 (moitié moins contre plus fort que soi). Un niveau déjà gagné reste gagné.
 - Gains d'XP :
   - à chaque utilisation de la carte ;
   - bonus ou malus selon l'écart de niveau avec le monstre affronté (un monstre beaucoup plus faible ne rapporte presque rien) ;
@@ -432,10 +433,11 @@ Le tour ne s'exécute plus action par action : le joueur **compose** son tour, p
 
 **Refait le 28/12/2026 (demandé par l'auteur : trop facile, et rien ne l'annonçait).**
 
-- **Une annonce d'abord** : l'écran s'assombrit, « EN GARDE ! » s'affiche avec la touche, un trait part de l'attaquant. L'anneau ne vient qu'ensuite (0,6 s).
+- **Une annonce d'abord** : la touche bat, un trait fin part de l'attaquant. L'anneau ne se resserre qu'ensuite (0,6 s).
+- **Tout petit (29/12/2026, l'auteur la trouvait trop imposante)** : un hexagone au-dessus de la tête, sans voile, sans bandeau et sans consigne. Le mot (« Pare ») disparaît avec l'habitude.
 - **Plus serré** : ±0,09 s pour parer, ±0,028 s pour le geste parfait, ±0,05 s pour esquiver. L'anneau n'a plus toujours la même durée : on lit le coup, on ne compte plus.
 - **L'expertise d'arme remplace l'option « parade facile »** : chaque carte d'une famille d'armes au niveau 3 ou plus élargit la marge de 9 %, jusqu'à huit
-  cartes. Cinq rangs : débutant, puis initié, aguerri, expert et maître à 1, 3, 5 et 8 cartes (`WeaponExpertise`). Elle se lit dans le sac, sur l'arme, et pendant la parade.
+  cartes. Cinq rangs : débutant, puis initié, aguerri, expert et maître à 1, 3, 5 et 8 cartes (`WeaponExpertise`). Elle se lit dans le sac, sur l'arme.
 - Il reste « parade automatique » (toujours simple, jamais parfaite), pour qui ne peut pas jouer de réflexes.
 
 But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pendant le tour de l'ennemi.
