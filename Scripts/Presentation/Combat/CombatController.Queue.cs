@@ -92,7 +92,7 @@ public partial class CombatController
                 PlannedSwap => "Impossible dans cet ordre : il ne resterait pas de quoi changer d'arme.",
                 PlannedTopple => "Impossible dans cet ordre : le rocher serait hors d'atteinte.",
                 PlannedMove => "Impossible dans cet ordre : un déplacement ne pourrait plus se faire.",
-                _ => "La fuite termine le tour : elle reste en dernier.",
+                _ => "Impossible dans cet ordre : il ne resterait pas de quoi fuir.",
             };
             _refusalUntil = Godot.Time.GetTicksMsec() + RefusalMs;
         }

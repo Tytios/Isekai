@@ -24,8 +24,8 @@ public sealed record PlannedSwap(int Cost) : PlannedAction(Cost);
 /// <summary>Rocher à renverser, depuis la position précédente de la file.</summary>
 public sealed record PlannedTopple(HexCoord Rock, int Cost) : PlannedAction(Cost);
 
-/// <summary>Tentative de fuite prévue (dernière action possible du tour).</summary>
-public sealed record PlannedFlee() : PlannedAction(0);
+/// <summary>Tentative de fuite prévue. On peut encore se couvrir après, mais plus quitter la sortie.</summary>
+public sealed record PlannedFlee() : PlannedAction(CombatSession.FleeCost);
 
 /// <summary>
 /// Composition d'un tour (notes de conception §7.10) : le joueur empile ses actions, voit leur
@@ -70,7 +70,7 @@ public sealed class TurnPlanner
 
     public bool IsEmpty => _actions.Count == 0;
 
-    /// <summary>La file finit déjà le tour (carte qui termine le tour, fuite) : plus rien ne s'ajoute.</summary>
+    /// <summary>La file finit déjà le tour (carte qui termine le tour) : plus rien ne s'ajoute.</summary>
     public bool TurnEnds => Projected.HasEndedTurn(Ghost) || Projected.IsOver;
 
     /// <summary>PD dépensés par la file.</summary>
@@ -105,6 +105,9 @@ public sealed class TurnPlanner
 
     /// <summary>Ajoute la fuite (le fantôme doit finir sur une case de sortie).</summary>
     public bool TryAddFlee() => Try(new PlannedFlee());
+
+    /// <summary>La fuite est dans la file.</summary>
+    public bool Flees => _actions.Any(a => a is PlannedFlee);
 
     /// <summary>Retire l'action <paramref name="index"/> ; les suivantes devenues illégales tombent aussi.</summary>
     public void RemoveAt(int index)
@@ -291,6 +294,13 @@ public sealed class TurnPlanner
     {
         if (_next >= 0 || TurnEnds || !Apply(Projected, Ghost, action))
         {
+            return false;
+        }
+
+        // Fuir d'ici puis s'en aller ailleurs n'a pas de sens : l'action est refusée, la file reste comme elle était.
+        if (Ghost.IsFleeing && !Projected.ExitCells.Contains(Ghost.Position))
+        {
+            Rebuild();
             return false;
         }
 

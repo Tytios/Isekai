@@ -214,6 +214,29 @@ public partial class WorldController
     private async void ShowScene(string scene)
     {
         await Frames(20);
+        if (scene is "exit" or "flee")
+        {
+            // Avec « --near=… --fight » : le héros sur une sortie, puis sa fuite dans la file.
+            while (_combat is null)
+            {
+                await Frames(5);
+            }
+
+            _combat.SkipPreparation();
+            while (_combat is { } waiting && !(waiting.IsComposing && waiting.WalkToExit()))
+            {
+                await Frames(5);
+            }
+
+            await ToSignal(GetTree().CreateTimer(2.5), SceneTreeTimer.SignalName.Timeout);
+            if (scene == "flee")
+            {
+                _combat?.PressFlee();
+            }
+
+            return;
+        }
+
         if (scene.StartsWith("tour:", StringComparison.Ordinal))
         {
             await MeasureTour(scene["tour:".Length..]);

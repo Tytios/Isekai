@@ -1063,17 +1063,25 @@ public partial class WorldController
         await Frames(2);
         await ProbeQueue(combat);
 
-        // FUIR : le héros court jusqu'au bord, et la fuite s'ajoute à son arrivée.
+        // FUIR n'existe que sur une sortie ; il se paie, laisse se couvrir, et un second appui y renonce.
         combat.ClearQueue();
-        bool way = combat.PressFlee();
-        ulong run = Time.GetTicksMsec() + 10000;
-        do
+        combat.PressFlee();
+        bool onExit = combat.Session.ExitCells.Contains(hero.Position);
+        Probe(combat.Queued.Count == (onExit ? 1 : 0), "on fuit loin d'une sortie, ou pas depuis une sortie");
+        if (!onExit && combat.WalkToExit())
         {
-            await Frames(2);
+            ulong run = Time.GetTicksMsec() + 10000;
+            do
+            {
+                await Frames(2);
+            }
+            while (!combat.IsComposing && Time.GetTicksMsec() < run);
+            combat.PressFlee();
+            Probe(hero.DecisionPoints < CombatSession.FleeCost || combat.Queued is [PlannedFlee], "sur la sortie, FUIR ne s'ajoute pas");
+            combat.PressFlee();
+            Probe(combat.Queued.Count is 0 or 1 && !combat.Queued.Any(a => a is PlannedFlee), "un second appui ne renonce pas à la fuite");
         }
-        while (!combat.IsComposing && Time.GetTicksMsec() < run);
-        Probe(way ? combat.Queued.LastOrDefault() is PlannedFlee : combat.Queued.Count == 0, $"FUIR ne mène pas à la sortie (sortie à portée : {way}, file : {combat.Queued.Count})");
-        Log.Info("Sonde", $"Fuite essayée, sortie à portée : {way}.");
+
         combat.ClearQueue();
         int bond = _living?.Companies.All.FirstOrDefault(c => c.Name == name)?.Reputation ?? 0;
         foreach (Combatant foe in combat.Session.Combatants.Where(c => c.Team == Team.Monsters).ToList())

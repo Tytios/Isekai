@@ -41,7 +41,7 @@ public partial class CombatController
     private Dictionary<HexCoord, int> CellsToWalk(TurnPlanner plan)
     {
         Dictionary<HexCoord, int> cells = _session.ReachableCells(_hero);
-        if (!plan.IsEmpty && !plan.TurnEnds && Link is null)
+        if (!plan.IsEmpty && !plan.TurnEnds && !plan.Flees && Link is null)
         {
             foreach ((HexCoord cell, int steps) in plan.Projected.ReachableCells(plan.Ghost))
             {
@@ -66,7 +66,7 @@ public partial class CombatController
         }
 
         // À deux, les files se jouent ensemble : personne ne peut faire passer la sienne devant.
-        return Link is null && !plan.TurnEnds && plan.Projected.ReachableCells(plan.Ghost).ContainsKey(cell) ? WalkTiming.AfterCards : WalkTiming.Never;
+        return Link is null && !plan.TurnEnds && !plan.Flees && plan.Projected.ReachableCells(plan.Ghost).ContainsKey(cell) ? WalkTiming.AfterCards : WalkTiming.Never;
     }
 
     /// <summary>Va sur cette case, tout de suite ou une fois les cartes prévues jouées.</summary>
@@ -77,9 +77,6 @@ public partial class CombatController
             return;
         }
 
-        // Un pas choisi à la main : on ne court plus vers la sortie.
-        _fleeFrom = null;
-        _fleeing = false;
         switch (WalkWhen(cell))
         {
             case WalkTiming.Now when Follows:
@@ -159,6 +156,18 @@ public partial class CombatController
         _hovered = AimedCell();
         RefreshPlan();
         RefreshOther();
+    }
+
+    /// <summary>Marche jusqu'à la sortie la plus proche, comme d'un clic (sondes). Faux si aucune n'est à portée.</summary>
+    public bool WalkToExit()
+    {
+        HexCoord? exit = _reachable.Keys.Where(_session.ExitCells.Contains).OrderBy(c => _reachable[c]).ThenBy(c => c.Q).ThenBy(c => c.R).Cast<HexCoord?>().FirstOrDefault();
+        if (exit is { } cell)
+        {
+            Walk(cell);
+        }
+
+        return exit is not null;
     }
 
     /// <summary>Va sur une case à portée, la plus proche de l'ennemi, comme d'un clic (sondes). Renvoie la case.</summary>

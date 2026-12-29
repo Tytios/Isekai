@@ -30,7 +30,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
-| ✅ | **Tes retours du 29/12** : arc au niveau de l’épée, fuite en un bouton, vacoa près du départ, plantes rares au bon niveau ; petit jeu « frappe là où ça brille » (forge, pierre en plein air, mortier) et pièces parfaites ; lit, soupe, auberge et lits à la guilde ; double clic, surpoids, fenêtres stables ; tous les textes relus | 29/12 |
+| ✅ | **Tes retours du 29/12** : arc au niveau de l’épée, fuite à 5 PD depuis une sortie, avec son bouton doré, vacoa près du départ, plantes rares au bon niveau ; petit jeu « frappe là où ça brille » (forge, pierre en plein air, mortier) et pièces parfaites ; lit, soupe, auberge et lits à la guilde ; double clic, surpoids, fenêtres stables ; tous les textes relus | 29/12 |
 | ✅ | **Fluidité et confort** : plus de 100 images par seconde en 2K, option **HDR** (à juger sur ton écran), invites et parade discrètes, cartes plus lentes à monter | 29/12 |
 | ✅ | **Équipement et métiers** : chaque pièce se voit sur le héros, ensembles à bonus, armes par niveau, gestes de récolte refaits, dépeceur de la guilde (noms Ursule et Tancrède à valider) | 28/12 |
 | ✅ | **Lecture et allures** : textes raccourcis d’un tiers, objets à réunir en images, marche et course mélangées selon la vitesse | 28/12 |

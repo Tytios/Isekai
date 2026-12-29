@@ -101,8 +101,8 @@ public partial class WorldController
         await Until(() => _visitors.Values.Any(v => v.PartyMoods.GetValueOrDefault("Aube d'essai") == 7), "ce monde ne retient rien de l'ami");
         await Until(() => guest.Members[0].Sheet is { Deck.Count: > 0 }, "l'ami n'a pas envoyé ses cartes");
         int before = _guards.Count;
-        // Assez solides pour tenir plusieurs tours, pas assez pour gagner.
-        _guards.ForEach(g => g.Man.Hp = System.Math.Min(g.Man.MaxHp, 12));
+        // Un combat court, que les deux héros gagnent quels que soient leurs tirages : c’est le partage qu’on vérifie, pas la chance.
+        _guards.ForEach(g => g.Man.Hp = System.Math.Min(g.Man.MaxHp, 8));
         // C'est l'ami qui frappe ; l'hôte n'a pas bougé de l'entrée.
         if (!await Until(() => _combat is not null, "le coup de l'ami n'ouvre pas de combat"))
         {

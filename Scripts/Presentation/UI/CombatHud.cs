@@ -90,9 +90,6 @@ public partial class CombatHud : CanvasLayer
 
     public event Action? FleePressed;
 
-    /// <summary>La souris arrive sur « Fuir » (vrai), ou le quitte.</summary>
-    public event Action<bool>? FleePointed;
-
     /// <summary>Le joueur sort l'arme de son dos, ou y renonce.</summary>
     public event Action? SwapPressed;
 
@@ -346,16 +343,20 @@ public partial class CombatHud : CanvasLayer
     }
 
     /// <param name="canEndTurn">Le tour peut se valider.</param>
-    /// <param name="canFlee">On peut fuir de ce combat ; le bouton mène à la sortie.</param>
+    /// <param name="flee">La fuite, si le héros est sur une sortie ; aucune : pas de bouton.</param>
     /// <param name="swap">L'arme du dos ; aucune : pas de bouton.</param>
-    public void SetActions(bool canEndTurn, bool canFlee, SwapButton? swap = null)
+    public void SetActions(bool canEndTurn, FleeButton? flee = null, SwapButton? swap = null)
     {
         _swapButton.Visible = swap is not null;
         _swapButton.Text = swap?.Text ?? string.Empty;
         _swapButton.TooltipText = swap?.Tip ?? string.Empty;
         _swapButton.Disabled = swap is not { Enabled: true };
         _endTurnButton.Disabled = !canEndTurn;
-        _fleeButton.Disabled = !canFlee;
+        // Il garde sa place même absent : les autres boutons ne bougent pas sous la souris.
+        _fleeButton.Modulate = new Color(1f, 1f, 1f, flee is null ? 0f : 1f);
+        _fleeButton.MouseFilter = flee is null ? Control.MouseFilterEnum.Ignore : Control.MouseFilterEnum.Stop;
+        _fleeButton.Disabled = flee is not { Enabled: true };
+        _fleeButton.Text = flee is { Chosen: true } ? "RESTER" : $"FUIR  ·  {Isekai.Simulation.Combat.CombatSession.FleeCost} PD";
     }
 
     /// <summary>Affiche une fenêtre d'avis au centre de l'écran, avec un bouton facultatif.</summary>
@@ -584,6 +585,11 @@ public partial class CombatHud : CanvasLayer
         return area;
     }
 
+    /// <summary>Le bouton FUIR.</summary>
+    /// <param name="Enabled">Assez de PD.</param>
+    /// <param name="Chosen">Déjà dans la file : appuyer y renonce.</param>
+    public readonly record struct FleeButton(bool Enabled, bool Chosen);
+
     /// <summary>Le bouton « changer d'arme ».</summary>
     public sealed record SwapButton(string Text, string Tip, bool Enabled);
 
@@ -602,14 +608,13 @@ public partial class CombatHud : CanvasLayer
         box.AddThemeConstantOverride("separation", 12);
 
         _endTurnButton = new Button { Text = "FIN DU TOUR", FocusMode = Control.FocusModeEnum.None };
-        _fleeButton = new Button { Text = "FUIR", FocusMode = Control.FocusModeEnum.None, TooltipText = "Court au bord doré et finit ton tour. Tu t'échappes au suivant, si aucun coup ne te touche." };
+        _fleeButton = new Button { FocusMode = Control.FocusModeEnum.None, TooltipText = "Tu t'échappes au tour suivant, si aucun coup ne te touche. Une parade aide." };
+        TintGold(_fleeButton);
         _endTurnButton.Pressed += () =>
         {
             PlaySound(UiSound.Click);
             EndTurnPressed?.Invoke();
         };
-        _fleeButton.MouseEntered += () => FleePointed?.Invoke(true);
-        _fleeButton.MouseExited += () => FleePointed?.Invoke(false);
         _fleeButton.Pressed += () =>
         {
             PlaySound(UiSound.Click);
@@ -628,6 +633,22 @@ public partial class CombatHud : CanvasLayer
         box.AddChild(_fleeButton);
         _combatActions = box;
         return box;
+    }
+
+    /// <summary>La fuite a l'or du bord par où l'on part : on ne la confond pas avec la fin du tour.</summary>
+    private static void TintGold(Button button)
+    {
+        foreach ((string state, float light) in new[] { ("normal", 0.30f), ("hover", 0.48f), ("pressed", 0.62f), ("disabled", 0.12f) })
+        {
+            var box = new StyleBoxFlat { BgColor = new Color(0.62f, 0.44f, 0.10f).Darkened(0.55f - (light * 0.6f)) with { A = 0.94f }, BorderColor = Inks.Gold with { A = state == "disabled" ? 0.35f : 1f } };
+            box.SetBorderWidthAll(2);
+            box.SetCornerRadiusAll(6);
+            box.SetContentMarginAll(10);
+            button.AddThemeStyleboxOverride(state, box);
+        }
+
+        button.AddThemeColorOverride("font_color", Inks.Gold);
+        button.AddThemeColorOverride("font_hover_color", Colors.White);
     }
 
     private Control BuildControlsHint()

@@ -183,7 +183,11 @@ public class TurnPlannerTests
         Assert.False(planner.TryAddFlee());
         Assert.True(planner.TryAddMove(new HexCoord(5, 0)));
         Assert.True(planner.TryAddFlee());
-        Assert.True(planner.TurnEnds);
+        Assert.True(planner.Flees);
+        Assert.False(planner.TurnEnds);
+        Assert.False(planner.TryAddMove(new HexCoord(4, 0)));
+        Assert.Equal(2, planner.Actions.Count);
+        Assert.Equal(new HexCoord(5, 0), planner.Ghost.Position);
         Assert.False(hero.IsFleeing);
     }
 

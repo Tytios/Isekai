@@ -2895,10 +2895,6 @@ msgid "COUP PRÉPARÉ RATÉ"
 msgstr "PREPARED STRIKE MISSED"
 
 #: CombatController
-msgid "Bord doré : c'est par ici qu'on fuit."
-msgstr "Golden edge: this is the way out."
-
-#: CombatController
 msgid "Choisis ta case de départ."
 msgstr "Choose your starting tile."
 
@@ -3231,10 +3227,6 @@ msgid "·   LE FEU : −{0} PV"
 msgstr "·   THE FIRE: −{0} HP"
 
 #: CombatController
-msgid "·   case de fuite"
-msgstr "·   escape tile"
-
-#: CombatController
 msgid "·   {0} t'attend."
 msgstr "·   {0} is waiting for you."
 
@@ -3407,10 +3399,6 @@ msgid "Impossible dans cet ordre : « {0} » ne pourrait plus se jouer."
 msgstr "Not in this order: “{0}” could no longer be played."
 
 #: CombatController.Queue
-msgid "La fuite termine le tour : elle reste en dernier."
-msgstr "Fleeing ends the turn: it stays last."
-
-#: CombatController.Queue
 msgid "PRÉVUES CE TOUR"
 msgstr "PLANNED THIS TURN"
 
@@ -3535,20 +3523,12 @@ msgid "FIN DU TOUR"
 msgstr "END TURN"
 
 #: CombatHud
-msgid "FUIR"
-msgstr "FLEE"
-
-#: CombatHud
 msgid "PD  {0} / {1}"
 msgstr "DP  {0} / {1}"
 
 #: CombatHud
 msgid "PV  {0} / {1}"
 msgstr "HP  {0} / {1}"
-
-#: CombatHud
-msgid "Court au bord doré et finit ton tour. Tu t'échappes au suivant, si aucun coup ne te touche."
-msgstr "Run for the golden edge and end your turn. You escape on the next one, if nothing hits you."
 
 #: CombatHud
 msgid "STICK DROIT"
@@ -22906,18 +22886,6 @@ msgid "Tu fuiras au début de ton prochain tour, si aucun coup ne te touche.   (
 msgstr "You will escape at the start of your next turn, if nothing hits you.   ({0}: confirm)"
 
 #: ajout
-msgid "FUIR : courir au bord doré. Tu t'échappes au tour suivant, si aucun coup ne te touche."
-msgstr "FLEE: run for the golden edge. You escape next turn, if nothing hits you."
-
-#: ajout
-msgid "Aucune sortie ici : il faut se battre."
-msgstr "No way out here: you have to fight."
-
-#: ajout
-msgid "Trop loin pour fuir ce tour-ci : le bord doré est à {0} cases. Rapproche-t'en."
-msgstr "Too far to flee this turn: the golden edge is {0} tiles away. Get closer."
-
-#: ajout
 msgid "UN LIT À LA GUILDE  ·  {0}"
 msgstr "A BED AT THE GUILD  ·  {0}"
 
@@ -23024,3 +22992,31 @@ msgstr "{0} / {1} KG{2}"
 #: ajout
 msgid "MÉLANGE PARFAIT"
 msgstr "PERFECT MIX"
+
+#: ajout
+msgid "FUIR  ·  {0} PD"
+msgstr "FLEE  ·  {0} DP"
+
+#: ajout
+msgid "RESTER"
+msgstr "STAY"
+
+#: ajout
+msgid "Tu t'échappes au tour suivant, si aucun coup ne te touche. Une parade aide."
+msgstr "You get away next turn, if no hit lands on you. A parry helps."
+
+#: ajout
+msgid "SORTIE : mets-toi dessus pour fuir."
+msgstr "EXIT: stand on it to flee."
+
+#: ajout
+msgid "·   SORTIE : tu pourras fuir d'ici"
+msgstr "·   EXIT: you can flee from here"
+
+#: ajout
+msgid "Tu fuis d'ici : renonce à la fuite pour bouger"
+msgstr "You are fleeing from here: cancel it to move"
+
+#: ajout
+msgid "Impossible dans cet ordre : il ne resterait pas de quoi fuir."
+msgstr "Not possible in this order: you couldn't afford to flee."

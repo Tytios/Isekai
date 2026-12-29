@@ -662,21 +662,32 @@ public sealed partial class CombatSession
     }
 
     /// <summary>
-    /// Déclare la fuite depuis une case de sortie. Coûte le tour ; elle réussit si le fuyard
-    /// n'est pas touché avant son prochain tour (§8.2).
+    /// Déclare la fuite depuis une case de sortie. Elle réussit si le fuyard y est encore à son prochain tour, sans
+    /// avoir été touché (§8.2). Un joueur la paie en PD et peut se couvrir avec ce qui lui reste ; un monstre y passe
+    /// son tour entier.
     /// </summary>
     public bool TryFlee(Combatant combatant) => Act(new FleeStep(combatant.Id), () => Flee(combatant));
 
+    /// <summary>PD qu'un joueur dépense pour fuir : la moitié d'un tour, de quoi garder une parade (choix de l'auteur, 29/12/2026).</summary>
+    public const int FleeCost = 5;
+
     private bool Flee(Combatant combatant)
     {
-        if (!IsTurnOf(combatant) || !_exitCells.Contains(combatant.Position))
+        bool pays = combatant.Ai is null;
+        if (!IsTurnOf(combatant) || combatant.IsFleeing || !_exitCells.Contains(combatant.Position) || (pays && combatant.DecisionPoints < FleeCost))
         {
             return false;
         }
 
+        combatant.DecisionPoints -= pays ? FleeCost : 0;
+
         combatant.IsFleeing = true;
         Events.Publish(new FleeAttemptedEvent(combatant));
-        EndTurn(combatant);
+        if (!pays)
+        {
+            EndTurn(combatant);
+        }
+
         return true;
     }
 
@@ -1126,6 +1137,13 @@ public sealed partial class CombatSession
     private bool BeginTurn(Combatant combatant)
     {
         // Personne ne l'a touché depuis sa déclaration de fuite : il quitte le combat.
+        if (combatant.IsFleeing && !_exitCells.Contains(combatant.Position))
+        {
+            // Il a quitté la sortie de lui-même (une esquive, une charge) : plus rien par où partir.
+            combatant.IsFleeing = false;
+            Events.Publish(new FleeFailedEvent(combatant));
+        }
+
         if (combatant.IsFleeing)
         {
             combatant.IsFleeing = false;

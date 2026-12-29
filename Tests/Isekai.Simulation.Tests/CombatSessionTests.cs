@@ -233,11 +233,39 @@ public class CombatSessionTests
         Combatant monster = TestCards.Monster(new HexCoord(-3, 0));
         CombatSession combat = TestCards.Start(TestCards.OpenField(3), hero, monster);
 
+        int points = hero.DecisionPoints;
         Assert.True(combat.TryFlee(hero));
+        Assert.Equal(points - CombatSession.FleeCost, hero.DecisionPoints);
+        Assert.Same(hero, combat.Current);
+        Assert.False(combat.TryFlee(hero));
+        combat.EndTurn(hero);
         combat.EndTurn(monster);
 
         Assert.True(hero.HasFled);
         Assert.Equal(CombatOutcome.Fled, combat.Outcome);
+    }
+
+    [Fact]
+    public void Flee_IsLost_WhenTheRunawayLeavesTheExit()
+    {
+        Combatant hero = TestCards.Hero(new HexCoord(3, 0));
+        Combatant monster = TestCards.Monster(new HexCoord(-3, 0));
+        CombatSession combat = TestCards.Start(TestCards.OpenField(3), hero, monster);
+        Assert.True(combat.TryFlee(hero));
+        Assert.True(combat.TryMove(hero, new HexCoord(2, 0)));
+        combat.EndTurn(hero);
+        combat.EndTurn(monster);
+
+        Assert.False(hero.HasFled);
+        Assert.Same(hero, combat.Current);
+    }
+
+    [Fact]
+    public void Flee_IsRefused_WithoutEnoughPoints()
+    {
+        var hero = new Combatant(1, "Héros", "hero", Team.Players, 1, 30, CombatSession.FleeCost - 1, new HexCoord(3, 0), new[] { TestCards.Strike }, new Isekai.Simulation.Common.SeededRandom(1));
+        CombatSession combat = TestCards.Start(TestCards.OpenField(3), hero, TestCards.Monster(new HexCoord(-3, 0)));
+        Assert.False(combat.TryFlee(hero));
     }
 
     [Fact]
@@ -250,6 +278,7 @@ public class CombatSessionTests
 
         combat.TryMove(hero, new HexCoord(3, 0));
         Assert.True(combat.TryFlee(hero));
+        combat.EndTurn(hero);
         combat.TryMove(monster, new HexCoord(2, 0));
         combat.TryPlayCard(monster, TestCards.InHand(monster, TestCards.Bite), hero);
         combat.EndTurn(monster);

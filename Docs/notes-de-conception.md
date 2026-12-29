@@ -640,7 +640,7 @@ Pour régler le rythme sur une vraie partie plutôt que sur des combats joués p
 - On ne peut fuir que depuis une case de sortie :
   - les cases du bord de la map de combat, signalées par un bord clair (le rouge est réservé au danger, §5.2) ;
   - ou des sorties particulières du terrain (entrée de grotte, pont, passage).
-- Fuir est une action qui coûte le tour (action Fuite). Un seul appui sur FUIR : le héros court au bord doré le plus proche et tente sa chance ; trop loin, le jeu dit de combien de cases (29/12/2026).
+- **Fuir coûte 5 PD** (29/12/2026, choix de l'auteur ; `CombatSession.FleeCost`), la moitié d'un tour : il reste de quoi poser une parade, avant ou après. Le bouton FUIR, doré comme le bord, n'apparaît sous « Valider le tour » que sur une case de sortie ; un second appui y renonce. Quitter la case annule la fuite. Un monstre, lui, y passe son tour entier.
 - Validation : la fuite réussit si le joueur n'est pas touché pendant le tour ennemi suivant. S'il est touché, la fuite échoue et le combat continue.
 - Conséquences tactiques :
   - Attirer un monstre près d'une sortie avant le combat devient une tactique de prudence.
