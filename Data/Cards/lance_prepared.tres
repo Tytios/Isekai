@@ -3,25 +3,26 @@
 [ext_resource type="Resource" path="res://Data/Cards/lance_prepared_a.tres" id="v0"]
 [ext_resource type="Resource" path="res://Data/Cards/lance_prepared_b.tres" id="v1"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/lance_prepared.png" id="art"]
-[ext_resource type="Script" path="res://Scripts/Data/PrepareStrikeEffectResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/LyingInWaitEffectResource.cs" id="e0"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("e0")
-Amount = 11
+Amount = 9
+Reach = 3
 
 [resource]
 script = ExtResource("card")
 Illustration = ExtResource("art")
 Id = "lance_prepared"
 Name = "Élan retenu"
-Description = "Au début de ton prochain tour, porte un coup de {dmg} dégâts si la cible est encore à 2 ou 3 cases."
+Description = "{dmg} dégâts au premier qui vient à 3 cases, avant qu’il frappe. Reste prêt."
 Kind = 0
 Family = "lance"
-Targeting = 0
+Targeting = 1
 Cost = 6
-MinRange = 2
-MaxRange = 3
+MinRange = 0
+MaxRange = 0
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false

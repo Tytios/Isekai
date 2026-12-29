@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ClauseResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ClauseResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "barehead"
+Kind = 8
+Amount = 0
+Share = 0.4
+Short = "sans chapeau"
+Notes = PackedStringArray("Tête nue. Il faut qu’elle voie bien qui c’est.", "Sans casque. L’artiste du village veut faire ton portrait, et il est nul en casques.")

@@ -150,4 +150,15 @@ public class GearTests
     [InlineData(TutorialStep.TryWeapon, 7)]
     [InlineData(TutorialStep.Craft, 8)]
     public void TutorialStep_KeepsItsSavedNumber(TutorialStep step, int saved) => Assert.Equal(saved, (int)step);
+
+    [Fact]
+    public void Beating_a_real_beast_skips_the_lessons_but_not_the_reward()
+    {
+        Assert.False(new Tutorial().Prove());
+        var eager = new Tutorial(TutorialStep.Spar);
+        Assert.True(eager.Prove());
+        Assert.Equal(TutorialStep.Graduate, eager.Step);
+        Assert.False(eager.Prove());
+        Assert.False(new Tutorial(TutorialStep.Done).Prove());
+    }
 }

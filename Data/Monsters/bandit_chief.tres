@@ -16,6 +16,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/axe_cleave.tres" id="axe_cleave_tres"]
 [ext_resource type="Resource" path="res://Data/Cards/axe_charge.tres" id="axe_charge_tres"]
 [ext_resource type="Resource" path="res://Data/Cards/axe_guard.tres" id="axe_guard_tres"]
+[ext_resource type="Resource" path="res://Data/Cards/trophy_bandit.tres" id="trophy_bandit"]
 
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("UnitVisualResource")
@@ -95,3 +96,5 @@ Visual = SubResource("visual")
 Loot = [SubResource("l0"), SubResource("l1"), SubResource("l2"), SubResource("drop_iron_helm"), SubResource("drop_iron_greaves")]
 IsBoss = true
 Armor = 1
+SkillCard = ExtResource("trophy_bandit")
+SkillDropChance = 1.0

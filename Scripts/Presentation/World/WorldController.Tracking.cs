@@ -29,7 +29,7 @@ public partial class WorldController
 
         Dictionary<string, JournalEntry> entries = ReadJournal().GroupBy(e => e.Id).ToDictionary(g => g.Key, g => g.First());
         _questPanel.Show(_tracking.Followed.Select(entries.GetValueOrDefault).OfType<JournalEntry>()
-            .Select(e => new QuestLine(e.Id, e.Ready ? e.Next : ShortGoal(e.Paper.Goal), e.Done, e.Count, e.Ready)).ToList());
+            .Select(e => new QuestLine(e.Id, e.Ready ? e.Next : ShortGoal(e.Paper.Goal), e.Done, e.Count, e.Ready) { Clause = ClauseLine(e.Id).Text, ClauseKept = ClauseLine(e.Id).Kept }).ToList());
     }
 
     /// <summary>« 2 × Gobelin sorcier » : les hexagones donnent le compte, on ne garde que le nom s'il n'y a qu'une chose à faire.</summary>

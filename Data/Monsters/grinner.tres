@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/iron_bite.tres" id="r7"]
 [ext_resource type="Resource" path="res://Data/Cards/wolf_howl.tres" id="r8"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_loup_alpha.glb" id="trophy"]
+[ext_resource type="Resource" path="res://Data/Cards/trophy_grinner.tres" id="trophy_grinner"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -71,3 +72,5 @@ WanderRadius = 1
 TerritoryRadius = 0
 Visual = SubResource("s0")
 Loot = [SubResource("s1")]
+SkillCard = ExtResource("trophy_grinner")
+SkillDropChance = 1.0

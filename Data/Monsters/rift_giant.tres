@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/giant_fist.tres" id="r9"]
 [ext_resource type="Resource" path="res://Data/Cards/giant_stomp.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Cards/giant_boulder.tres" id="r11"]
+[ext_resource type="Resource" path="res://Data/Cards/trophy_giant.tres" id="trophy_giant"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -96,3 +97,5 @@ WildDistance = 260
 TerritoryRadius = 5
 Visual = SubResource("s0")
 Loot = [SubResource("s1"), SubResource("s2"), SubResource("drop_dragon_greaves"), SubResource("drop_dragon_boots")]
+SkillCard = ExtResource("trophy_giant")
+SkillDropChance = 1.0

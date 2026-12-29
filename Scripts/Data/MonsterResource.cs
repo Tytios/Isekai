@@ -110,6 +110,14 @@ public partial class MonsterResource : Resource
     [Export]
     public bool PackTactics { get; set; }
 
+    /// <summary>Encaisse pour les autres : prend le premier coup de chaque tour porté à un voisin.</summary>
+    [Export]
+    public bool Guards { get; set; }
+
+    /// <summary>Chapardeur : ramasse les pierres et le reste, puis s'en sert.</summary>
+    [Export]
+    public bool Scavenges { get; set; }
+
     /// <summary>Ce qu'il fait en repérant le héros : charger, détaler, ou l'ignorer.</summary>
     [ExportGroup("Traque")]
     [Export]
@@ -225,5 +233,7 @@ public partial class MonsterResource : Resource
         Instinct = Instinct,
         KeepsDistance = KeepsDistance,
         PackTactics = PackTactics,
+        Guards = Guards,
+        Scavenges = Scavenges,
     };
 }

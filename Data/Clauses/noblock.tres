@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ClauseResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ClauseResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "noblock"
+Kind = 4
+Amount = 0
+Share = 0.6
+Short = "sans parer"
+Notes = PackedStringArray("Sans parer. Ma femme regarde par la fenêtre, elle aime quand ça bouge.", "Sans parer une seule fois. Le bruit du bouclier réveille le petit.")

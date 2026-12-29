@@ -51,18 +51,34 @@ public class ConsumableTests
         Assert.Null(Consumables.Use("kit", CampKit, bag, 30, 30, stamina, canCamp: true));
     }
 
-    [Fact]
-    public void CampRest_IsSafeWithoutThreats_AndRiskyWithMany()
-    {
-        var random = new Common.SeededRandom(3);
-        Assert.False(CampRest.Interrupted(0, random));
-        int interrupted = 0;
-        for (int i = 0; i < 1000; i++)
-        {
-            interrupted += CampRest.Interrupted(5, random) ? 1 : 0;
-        }
+    [Theory]
+    [InlineData(0, 4, 0)]
+    [InlineData(0, 11, 10)]
+    [InlineData(0, 200, 30)]
+    [InlineData(1, 4, 20)]
+    [InlineData(2, 11, 50)]
+    [InlineData(5, 200, 60)]
+    public void A_night_is_quiet_near_a_village_and_risky_far_away(int threats, int cells, int chance) => Assert.Equal(chance, CampRest.WakeChance(threats, cells));
 
-        // Plafond de 60 % : environ 600 sur 1000.
-        Assert.InRange(interrupted, 520, 680);
+    [Fact]
+    public void Eating_first_heals_more_and_waking_up_halves_the_night()
+    {
+        Assert.Equal(40, CampRest.HpAfter(10, 40, fed: true, woken: false));
+        Assert.Equal(28, CampRest.HpAfter(10, 40, fed: false, woken: false));
+        Assert.Equal(25, CampRest.HpAfter(10, 40, fed: true, woken: true));
+        Assert.Equal(40, CampRest.HpAfter(40, 40, fed: false, woken: true));
+    }
+
+    [Fact]
+    public void Care_by_the_fire_never_makes_it_new()
+    {
+        var gear = new Upkeep(new Dictionary<string, int> { ["sword"] = 90 });
+
+        Assert.True(gear.Mend("sword", 100, CampRest.CareShare, CampRest.CareCeiling));
+        Assert.Equal(35, gear.Left("sword", 100));
+        Assert.True(gear.Mend("sword", 100, CampRest.CareShare, CampRest.CareCeiling));
+        Assert.True(gear.Mend("sword", 100, CampRest.CareShare, CampRest.CareCeiling));
+        Assert.Equal(75, gear.Left("sword", 100));
+        Assert.False(gear.Mend("sword", 100, CampRest.CareShare, CampRest.CareCeiling));
     }
 }

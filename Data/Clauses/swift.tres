@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ClauseResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ClauseResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "swift"
+Kind = 1
+Amount = 3
+Share = 0.5
+Short = "en 3 tours"
+Notes = PackedStringArray("En trois tours, pas un de plus. J’ai une tarte au four.", "En trois tours. Le précédent a duré tout l’après-midi, et je le payais à l’heure.")

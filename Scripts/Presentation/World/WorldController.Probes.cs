@@ -112,6 +112,8 @@ public partial class WorldController
                 await ProbeVillageWorks();
                 await ProbeFestivals();
                 await ProbeFishing();
+                ProbeClauses();
+                await ProbeBivouac();
             }
 
             if (args.Contains("--probe") || args.Contains("--probe=8") || args.Contains("--probe=strides"))

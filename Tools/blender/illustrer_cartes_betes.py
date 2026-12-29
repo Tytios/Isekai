@@ -1,6 +1,6 @@
-"""Illustrations des cartes des bêtes de région : la bête en plein geste, prise sur son propre modèle, devant l'hexagone des attaques.
+"""Illustrations des cartes des bêtes de région et des bêtes marquantes : la bête en plein geste, prise sur son propre modèle, devant l'hexagone des attaques.
 
-Usage : blender -b -P illustrer_cartes_betes.py -- <dossier des modèles> <Assets/CardArt> [cartes…]
+Usage : blender -b -P illustrer_cartes_betes.py -- <Assets/Models/Generated> <Assets/CardArt> [cartes…]
 """
 import math
 import os
@@ -24,13 +24,30 @@ CARDS = {
     "beetle_horn": ("scarabee_orage", "Attack", .5, 38, .8, None), "beetle_spark": ("scarabee_orage", "Spit", .5, 20, .8, "foudre"),
     "storm_butt": ("cornefoudre", "Gore", .45, 35, .95, None), "storm_charge": ("cornefoudre", "Charge", .55, 60, .95, "foudre"), "storm_arc": ("cornefoudre", "Attack", .4, 22, .95, "foudre"),
 }
-COLORS = {"poussiere": (.42, .33, .26), "ronces": (.24, .42, .18), "miel": (1.0, .55, .10), "dard": (1.0, .62, .15), "foudre": (.55, .85, 1.0)}
+# Ceux qui marchent sur deux jambes : leurs gestes sont dans la bibliothèque commune.
+UPRIGHT = {
+    "trophy_bandit": ("chef_bandits", "Interact", .5, 24, .95, None), "trophy_golem": ("golem_pierre", "Melee_2H_Attack_Chop", .42, 34, 1.0, "poussiere"),
+    "trophy_lich": ("liche", "Ranged_Magic_Spellcasting", .5, 22, .95, "notes"), "trophy_giant": ("geant_faille", "Gait_Sneak", .3, 48, .95, "poussiere"),
+    "shaman_salve": ("gobelin_sorcier", "Ranged_Magic_Spellcasting", .5, 26, .95, "ronces"), "lich_stitch": ("liche", "Ranged_Magic_Raise", .5, 40, .95, "notes"),
+}
+BEASTS = {"trophy_grinner": ("loup_alpha", "Attack", .4, 20, .95, None), "trophy_queen": ("reine_fourmi", "Shriek", .5, 26, .9, "miel"), "trophy_dragon": ("dragon_ancien", "Roar", .5, 30, 1.0, None)}
+CARDS |= UPRIGHT | BEASTS
+COLORS = {"notes": (.50, .90, .62), "poussiere": (.42, .33, .26), "ronces": (.24, .42, .18), "miel": (1.0, .55, .10), "dard": (1.0, .62, .15), "foudre": (.55, .85, 1.0)}
 MODELS, OUT, *only = sys.argv[sys.argv.index("--") + 1:]
+# Blender compte un chemin relatif depuis la racine du disque, pas depuis le dossier courant.
+MODELS, OUT = os.path.abspath(MODELS), os.path.abspath(OUT)
 
 
 def shoot(name, model, clip, moment, angle, tight):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(MODELS, model + ".glb"))
+    upright = os.path.exists(os.path.join(MODELS, "characters", model + ".glb"))
+    if upright:
+        bpy.ops.import_scene.gltf(filepath=os.path.join(MODELS, "characters", "personnages_animations.glb"))
+        library = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+        gesture = next(t.strips[0].action for t in library.animation_data.nla_tracks if t.name == clip)
+        for obj in list(bpy.data.objects):
+            bpy.data.objects.remove(obj)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(MODELS, "characters" if upright else "creatures", model + ".glb"))
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE"
     scene.render.film_transparent = True
@@ -39,8 +56,14 @@ def shoot(name, model, clip, moment, angle, tight):
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (.13, .15, .24, 1)
     rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
-    rig.animation_data.action = None
-    for track in rig.animation_data.nla_tracks:
+    if upright:
+        rig.animation_data_create().action = gesture
+        rig.animation_data.action_slot = gesture.slots[0]
+        begin, end = gesture.frame_range
+        scene.frame_set(int(begin + (end - begin) * moment))
+    else:
+        rig.animation_data.action = None
+    for track in () if upright else rig.animation_data.nla_tracks:
         track.mute = track.name != clip
         if track.name == clip:
             strip = track.strips[0]

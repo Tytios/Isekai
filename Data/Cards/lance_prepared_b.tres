@@ -2,24 +2,25 @@
 
 [ext_resource type="Texture2D" path="res://Assets/CardArt/lance_prepared.png" id="r0"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
-[ext_resource type="Script" path="res://Scripts/Data/PrepareStrikeEffectResource.cs" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/LyingInWaitEffectResource.cs" id="r2"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r2")
-Amount = 18
+Amount = 15
+Reach = 3
 
 [resource]
 script = ExtResource("r1")
 Illustration = ExtResource("r0")
 Id = "lance_prepared_b"
 Name = "Coup de rempart"
-Description = "Au début de ton prochain tour, porte un coup de {dmg} dégâts si la cible est encore à 2 ou 3 cases."
+Description = "{dmg} dégâts au premier qui vient à 3 cases, avant qu’il frappe. Reste prêt."
 Kind = 0
 Family = "lance"
-Targeting = 0
+Targeting = 1
 Cost = 7
-MinRange = 2
-MaxRange = 3
+MinRange = 0
+MaxRange = 0
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false

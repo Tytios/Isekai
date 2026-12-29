@@ -76,6 +76,12 @@ public sealed record CombatRules
     /// <summary>Dégâts en plus par niveau de surplomb (§7.5).</summary>
     public int HeightDamageBonus { get; init; } = 1;
 
+    /// <summary>
+    /// Prise en tenaille (§7.5 bis) : dégâts en plus au contact quand la cible est coincée entre l'attaquant et l'un des
+    /// siens, ou contre un arbre, un rocher, un mur.
+    /// </summary>
+    public int PincerDamage { get; init; } = 2;
+
     // Dégâts du décor (§7.14) : un minimum, ou une part des PV max si elle est plus grande.
 
     /// <summary>Choc contre un obstacle ou un autre combattant.</summary>

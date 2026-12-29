@@ -13,6 +13,8 @@
 [ext_resource type="Resource" path="res://Data/Cards/grave_cold.tres" id="r11"]
 [ext_resource type="Resource" path="res://Data/Cards/lich_curse.tres" id="r12"]
 [ext_resource type="Resource" path="res://Data/Monsters/fallen_knight.tres" id="r13"]
+[ext_resource type="Resource" path="res://Data/Cards/trophy_lich.tres" id="trophy_lich"]
+[ext_resource type="Resource" path="res://Data/Cards/lich_stitch.tres" id="lich_stitch"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -68,7 +70,7 @@ GreatCore = true
 MaxHp = 202
 DecisionPoints = 14
 Pace = 2
-Deck = [ExtResource("r10"), ExtResource("r11"), ExtResource("r12")]
+Deck = [ExtResource("r10"), ExtResource("r11"), ExtResource("r12"), ExtResource("lich_stitch")]
 Armor = 3
 IsBoss = true
 StatusPreference = 5
@@ -87,3 +89,5 @@ Companion = ExtResource("r13")
 CompanionCount = 3
 Visual = SubResource("s0")
 Loot = [SubResource("s1"), SubResource("s2")]
+SkillCard = ExtResource("trophy_lich")
+SkillDropChance = 1.0

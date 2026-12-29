@@ -32,6 +32,9 @@ public partial class CatalogResource : Resource
 
     /// <summary>Les grandes bêtes rares, une par région.</summary>
     [Export]
+    public Godot.Collections.Array<ClauseResource> Clauses { get; set; } = new();
+
+    [Export]
     public Godot.Collections.Array<GreatBeastResource> Greats { get; set; } = new();
 
     [Export]

@@ -13,3 +13,4 @@ Weight = 1.4
 Price = 24
 HealHp = 20
 RestoreStamina = 45
+IsFood = true

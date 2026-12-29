@@ -99,3 +99,4 @@ SkillCard = ExtResource("r9")
 SkillDropChance = 0.05
 Visual = SubResource("s0")
 Loot = [SubResource("s1"), SubResource("s2"), SubResource("drop_chitin_plate_vest"), SubResource("drop_chitin_greaves"), SubResource("drop_chitin_gloves")]
+Guards = true

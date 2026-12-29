@@ -260,7 +260,7 @@ public sealed partial class CombatSession
     /// <remarks>La carte jouée compte : la magie suit la puissance magique, le reste celle de l'arme.</remarks>
     public int PreviewDamage(Combatant source, Combatant target, int amount, CardDefinition? card = null)
     {
-        int force = source.Mastered(amount) + Fury + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.ArmsPower(card)) + (card is null ? 0 : PerkDamage(source, target)) + HeightBonus(source.Position, target.Position);
+        int force = source.Mastered(amount) + Fury + source.Power + (card is { IsMagic: true } ? source.SpellPower : source.ArmsPower(card)) + (card is null ? 0 : PerkDamage(source, target) + PincerBonus(source, source.Position, target, card)) + HeightBonus(source.Position, target.Position);
         int damage = (int)MathF.Round(force * (1f + MoraleOf(source)));
         // Arrondi au-dessus : sinon la surprise ne changerait rien aux petits coups du début.
         return Shelled(target, Math.Max(1, (StrikesFromShadow(source) ? (int)MathF.Ceiling(damage * (1f + Rules.SneakDamage)) : damage) - target.Armor));
@@ -348,7 +348,8 @@ public sealed partial class CombatSession
     public static bool HasManaFor(Combatant combatant, CardDefinition card) => combatant.Mana is not { } mana || card.ManaCost <= mana;
 
     private static bool AlreadyPreparing(Combatant combatant, CardDefinition card)
-        => combatant.Prepared is not null && card.Effects.OfType<PrepareStrikeEffect>().Any();
+        => (combatant.Prepared is not null && card.Effects.OfType<PrepareStrikeEffect>().Any())
+            || (combatant.Brace is { Lasts: true } && card.Effects.Any(e => e is LyingInWaitEffect or BraceEffect));
 
     /// <summary>
     /// Nombre de cases encore possibles ce tour, statuts compris (Crachat : chacune compte double). Tant qu'il lui reste
@@ -439,15 +440,22 @@ public sealed partial class CombatSession
         }
 
         PickUpAlong(combatant, path);
-        if (spear?.Brace is { } brace && combatant.IsActive && !IsOver)
+        if (spear?.Brace is not null && combatant.IsActive && !IsOver)
         {
-            spear.Brace = null;
-            Events.Publish(new BraceStruckEvent(spear, combatant, brace.Card));
-            // Le coup de grâce éventuel revient à la carte qui a mis la lance en arrêt.
-            (CardUse? before, _activeUse) = (_activeUse, brace.Use);
-            DealDamage(spear, combatant, brace.Amount, card: brace.Card);
-            _activeUse = before;
+            Release(spear, combatant);
         }
+    }
+
+    /// <summary>Le coup qui attendait part.</summary>
+    private void Release(Combatant waiting, Combatant struck)
+    {
+        Brace brace = waiting.Brace!;
+        waiting.Brace = null;
+        Events.Publish(new BraceStruckEvent(waiting, struck, brace.Card));
+        // Le coup de grâce éventuel revient à la carte qui a mis l'arme en attente.
+        (CardUse? before, _activeUse) = (_activeUse, brace.Use);
+        DealDamage(waiting, struck, brace.Amount, card: brace.Card);
+        _activeUse = before;
     }
 
     /// <summary>Premier pas de ce chemin qui s'approche d'une lance ennemie en arrêt, et qui la tient.</summary>
@@ -469,11 +477,11 @@ public sealed partial class CombatSession
     }
 
     private bool WalksInto(Combatant spear, HexCoord from, HexCoord to)
-        => to.DistanceTo(spear.Position) is var left && left <= Brace.Reach && left < from.DistanceTo(spear.Position) && HexPathfinder.HasLineOfSight(Arena, spear.Position, to);
+        => to.DistanceTo(spear.Position) is var left && left <= spear.Brace!.Reach && left < from.DistanceTo(spear.Position) && HexPathfinder.HasLineOfSight(Arena, spear.Position, to);
 
-    /// <summary>Ce que coûterait d'aller sur cette case, lances en arrêt comprises (l'IA y regarde à deux fois).</summary>
+    /// <summary>Ce que coûterait d'aller sur cette case, lances en arrêt comprises (l'IA y regarde à deux fois). Un coup préparé, lui, ne se devine pas.</summary>
     public int BraceToll(Combatant walker, HexCoord cell)
-        => EnemiesOf(walker).Where(e => e.Brace is not null && WalksInto(e, walker.Position, cell)).Sum(e => PreviewDamage(e, walker, e.Brace!.Amount, e.Brace.Card));
+        => EnemiesOf(walker).Where(e => e.Brace is { Lasts: false } && WalksInto(e, walker.Position, cell)).Sum(e => PreviewDamage(e, walker, e.Brace!.Amount, e.Brace.Card));
 
     /// <summary>Joue une carte de la main sur <paramref name="target"/> (ignoré pour une carte sans cible).</summary>
     /// <param name="combatant">Celui qui la joue.</param>
@@ -509,7 +517,18 @@ public sealed partial class CombatSession
             target = null;
         }
 
+        // Il était déjà au contact et il frappe : le coup préparé part avant le sien.
+        if (target?.Brace is { Lasts: true } waiting && definition.Kind == CardKind.Attack && combatant.Position.DistanceTo(target.Position) <= waiting.Reach)
+        {
+            Release(target, combatant);
+            if (IsOver || !combatant.IsActive)
+            {
+                return true;
+            }
+        }
+
         // « Protège-moi » : un allié à côté du héros prend le coup à sa place, une fois par tour.
+        // Une grosse bête fait de même pour les siens, sans qu'on le lui demande.
         if (target is not null && definition.Kind == CardKind.Attack && GuardOf(target, combatant) is { } guard)
         {
             guard.GuardedRound = Round;
@@ -899,6 +918,11 @@ public sealed partial class CombatSession
             damage = Shelled(target, Math.Max(damage + 1, (int)MathF.Round(damage * Rules.CritMultiplier)));
         }
 
+        if (card is not null && PincerBonus(source, source.Position, target, card) > 0)
+        {
+            Events.Publish(new PincerEvent(source, target));
+        }
+
         DefenseOutcome defense = ConsumeDefense(source, target);
         if (defense != DefenseOutcome.None)
         {
@@ -1069,10 +1093,10 @@ public sealed partial class CombatSession
         Events.Publish(new StrikePreparedEvent(source, target, card));
     }
 
-    /// <summary>Met la lance en arrêt jusqu'au prochain tour du porteur ; la nouvelle garde remplace l'ancienne.</summary>
-    public void RaiseBrace(Combatant source, int amount, CardDefinition card)
+    /// <summary>Met la lance en arrêt jusqu'au prochain tour du porteur, ou l'arme en attente du premier venu.</summary>
+    public void RaiseBrace(Combatant source, int amount, CardDefinition card, int reach = 2, bool lasts = false)
     {
-        source.Brace = new Brace(amount, card, _activeUse);
+        source.Brace = new Brace(amount, card, _activeUse) { Reach = reach, Lasts = lasts };
         Events.Publish(new BraceRaisedEvent(source, card));
     }
 
@@ -1161,7 +1185,7 @@ public sealed partial class CombatSession
         }
 
         combatant.Block = Math.Max(Round <= 1 ? combatant.Perks.Guard : 0, combatant.Perks.Has(HeroPower.Bulwark) ? combatant.Block / 3 : 0);
-        combatant.Brace = null;
+        combatant.Brace = combatant.Brace is { Lasts: true } patient ? patient : null;
         combatant.StepsLeft = combatant.Pace + combatant.Perks.FreeSteps;
         combatant.MovesThisTurn = 0;
         combatant.TurnSteps = 0;
@@ -1269,6 +1293,7 @@ public sealed partial class CombatSession
         combatant.IsFleeing = false;
         Events.Publish(new CombatantDiedEvent(combatant));
         TrackGoal(combatant);
+        DropFinds(combatant);
 
         // Moral dynamique (§7.9) : ses alliés vacillent (beaucoup plus si c'était le chef),
         // ses adversaires reprennent courage.

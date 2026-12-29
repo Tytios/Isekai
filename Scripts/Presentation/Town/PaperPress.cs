@@ -18,7 +18,7 @@ namespace Isekai.Presentation.Town;
 /// <param name="Doable">À la portée du héros (un rang d'écart au plus).</param>
 public sealed record PaperText(string Id, string Title, string Text, string Goal, string Reward, string Author, int Hand, AdventurerRank Rank, bool Doable)
 {
-    /// <summary>Mot ajouté en travers par ceux qui ont échoué.</summary>
+    /// <summary>Mot ajouté en travers : ceux qui ont échoué, ou la clause de celui qui paie.</summary>
     public string Note { get; init; } = string.Empty;
 
     /// <summary>Ancienne prime, barrée (vide : la prime n'a pas bougé).</summary>

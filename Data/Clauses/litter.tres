@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ClauseResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ClauseResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "litter"
+Kind = 3
+Amount = 0
+Share = 0.4
+Short = "avec ce qui traîne par terre"
+Notes = PackedStringArray("Jette-lui quelque chose. N’importe quoi. Il a insulté ma mère.", "Ramasse un caillou et sers-t’en. Le champ en est plein, ça m’en fera un de moins.")

@@ -83,3 +83,4 @@ FleeHealthRatio = 0.35
 PackTactics = true
 WeaponDrops = [ExtResource("wd_notched_axe"), ExtResource("wd_dented_shield"), ExtResource("wd_rusty_dagger")]
 WeaponDropChance = 0.4
+Scavenges = true

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/trophy_giant.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/StrideEffectResource.cs" id="s_Stride"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_Stride")
+Steps = 3
+
+[resource]
+script = ExtResource("card")
+Id = "trophy_giant"
+Name = "Ne pas réveiller les oiseaux"
+Description = "{steps} pas de plus ce tour-ci. Sur la pointe des pieds."
+Kind = 1
+Targeting = 1
+Cost = 2
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = true
+Effects = [SubResource("e0")]
+AnimationName = "Ranged_Magic_Spellcasting"
+Strike = 0
+Illustration = ExtResource("art")

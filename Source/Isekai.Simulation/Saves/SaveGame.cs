@@ -363,6 +363,9 @@ public sealed record GuildSave
     /// <summary>Groupes partis en quête et papiers marqués par un échec.</summary>
     public Isekai.Simulation.Town.QuestFatesSave? Fates { get; init; }
 
+    /// <summary>Clauses acceptées avec leur papier, par quête (<c>null</c> : ancienne partie).</summary>
+    public Dictionary<string, Isekai.Simulation.Town.ClauseSave>? Clauses { get; init; }
+
     /// <summary>Quêtes gardées à l'écran (<c>null</c> : ancienne partie, les premières s'y mettent).</summary>
     public Isekai.Simulation.Town.QuestTrackingSave? Tracking { get; init; }
 }

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ClauseResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ClauseResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "onetrick"
+Kind = 9
+Amount = 0
+Share = 0.5
+Short = "avec une seule attaque, répétée"
+Notes = PackedStringArray("Toujours le même coup. J’ai promis au petit de lui apprendre, je n’en retiendrai qu’un.", "Un seul coup, toujours le même. L’originalité, ça effraie les poules.")

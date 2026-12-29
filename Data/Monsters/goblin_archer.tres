@@ -89,3 +89,4 @@ Visual = SubResource("s0")
 Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
 WeaponDrops = [ExtResource("wd_patched_bow")]
 WeaponDropChance = 0.18
+Scavenges = true

@@ -147,6 +147,28 @@ def crouch(poses, legs, drop, stride, lean, arms):
     return frames
 
 
+# Les bras d'origine contournent un corps plus large que les nôtres : coudes écartés, épaules de lutteur.
+# Nom → (écart moyen du bras vers l'extérieur, de l'avant-bras, en degrés ; part gardée du balancement de côté).
+TUCK = {"Gait_Walk": (6, -1, .35), "Gait_Stroll": (6, 0, .6), "Gait_Run": (10, -4, .55), "Gait_Sprint": (13, -4, .6), "Gait_Sneak": (9, 0, .5), "Sneak_Idle": (9, 0, .5)}
+
+
+def tuck(poses, upper, fore, keep):
+    """Ramène les bras le long du corps. Le balancement d'avant en arrière, lui, ne change pas."""
+    frames = [(dict(turns), shift) for turns, shift in poses]
+    for s, side in (("l", 1), ("r", -1)):
+        for part, wanted, below in (("upperarm", upper, ("upperarm", "lowerarm", "hand")), ("lowerarm", fore, ("lowerarm", "hand"))):
+            aims = [turns[f"{part}_{s}"] @ Vector((side, 0, 0)) for turns, _ in frames]
+            out = [math.asin(max(-1, min(1, a.x * side))) for a in aims]
+            mean = sum(out[:-1]) / (len(out) - 1)
+            for (turns, _), aim, angle in zip(frames, aims, out):
+                angle = math.radians(wanted) + (angle - mean) * keep
+                flat = Vector((0, aim.y, aim.z)).normalized() * math.cos(angle)
+                turn = aim.rotation_difference(Vector((math.sin(angle) * side, flat.y, flat.z))).to_matrix()
+                for name in below:
+                    turns[f"{name}_{s}"] = turn @ turns[f"{name}_{s}"]
+    return frames
+
+
 def add_gaits(armature, actions, folder):
     clips, leg, legs = read_source(folder)
     fps = bpy.context.scene.render.fps
@@ -161,6 +183,8 @@ def add_gaits(armature, actions, folder):
         made[name] = loosen(made[name], *parameters)
     for name, (clip, *bend) in SNEAKS.items():
         made[name] = crouch(clips[clip], legs, *bend)
+    for name, parameters in TUCK.items():
+        made[name] = tuck(made[name], *parameters)
     for name, poses in made.items():
         frames, heads = [], []
         for turns, shift in poses:

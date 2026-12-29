@@ -52,10 +52,10 @@ public sealed partial class CombatSession
         return spots.Take(count).ToList();
     }
 
-    /// <summary>Seul un héros mené par son joueur se baisse : les autres ne sauraient qu'en faire.</summary>
+    /// <summary>Se baissent les héros menés par leur joueur, et les chapardeurs. Les autres ne sauraient qu'en faire.</summary>
     private void PickUpAlong(Combatant combatant, IEnumerable<HexCoord> path)
     {
-        if (combatant.Ai is not null || !combatant.IsActive)
+        if (combatant.Ai is not (null or { Scavenges: true }) || !combatant.IsActive)
         {
             return;
         }
@@ -67,6 +67,17 @@ public sealed partial class CombatSession
                 combatant.Cards.AddToBelt(found);
                 Events.Publish(new LitterPickedUpEvent(combatant, cell, found.Definition));
             }
+        }
+    }
+
+    /// <summary>Ce qu'un chapardeur n'a pas eu le temps de lancer retombe où il est mort : l'abattre vite le rend.</summary>
+    private void DropFinds(Combatant combatant)
+    {
+        if (combatant.Ai is { Scavenges: true } && combatant.Cards.Belt.FirstOrDefault() is { } kept && !_litter.ContainsKey(combatant.Position))
+        {
+            combatant.Cards.DropFromBelt(kept);
+            _litter[combatant.Position] = kept;
+            Events.Publish(new LitterDroppedEvent(combatant, combatant.Position, kept.Definition));
         }
     }
 }

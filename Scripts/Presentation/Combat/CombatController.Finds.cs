@@ -23,19 +23,30 @@ public partial class CombatController
     {
         foreach ((HexCoord cell, Simulation.Cards.CardInstance card) in _session.Litter)
         {
-            Node3D lying = FindModels.TryGetValue(card.Definition.Id, out PackedScene? model) ? model.Instantiate<Node3D>() : new Node3D();
-            _grid.AddChild(lying);
-            lying.GlobalPosition = _grid.OnGround(_grid.CellToWorld(cell));
-            // Chacune tournée à sa façon, toujours la même pour une case.
-            lying.RotationDegrees = new Vector3(0f, ((cell.Q * 73) + (cell.R * 151)) % 360, 0f);
-            _finds[cell] = lying;
+            LayFind(cell, card.Definition.Id);
         }
+    }
+
+    private void LayFind(HexCoord cell, string cardId)
+    {
+        Node3D lying = FindModels.TryGetValue(cardId, out PackedScene? model) ? model.Instantiate<Node3D>() : new Node3D();
+        _grid.AddChild(lying);
+        lying.GlobalPosition = _grid.OnGround(_grid.CellToWorld(cell));
+        // Chacune tournée à sa façon, toujours la même pour une case.
+        lying.RotationDegrees = new Vector3(0f, ((cell.Q * 73) + (cell.R * 151)) % 360, 0f);
+        _finds[cell] = lying;
     }
 
     private void SubscribeToFinds(Action<IDisposable> keep)
     {
         // L'événement suit la marche dans la file : quand il arrive, le héros est déjà passé.
         keep(_session.Events.Subscribe<LitterPickedUpEvent>(e => _pending.Enqueue(() => PickUp(e))));
+        keep(_session.Events.Subscribe<LitterDroppedEvent>(e => _pending.Enqueue(() =>
+        {
+            LayFind(e.Cell, e.Card.Id);
+            DrawZone();
+            return Task.CompletedTask;
+        })));
     }
 
     private Task PickUp(LitterPickedUpEvent e)

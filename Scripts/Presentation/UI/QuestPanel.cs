@@ -11,7 +11,14 @@ namespace Isekai.Presentation.UI;
 /// <param name="Done">Fait.</param>
 /// <param name="Count">À faire.</param>
 /// <param name="Ready">Remplie.</param>
-public sealed record QuestLine(string Id, string Goal, int Done, int Count, bool Ready);
+public sealed record QuestLine(string Id, string Goal, int Done, int Count, bool Ready)
+{
+    /// <summary>Clause facultative, en trois mots (vide : aucune).</summary>
+    public string Clause { get; init; } = string.Empty;
+
+    /// <summary>Elle est tenue.</summary>
+    public bool ClauseKept { get; init; }
+}
 
 /// <summary>
 /// Les quêtes suivies, sous le cadre du héros : un fil bleu, le but en quelques mots, et de petits hexagones qui se
@@ -109,17 +116,25 @@ public partial class QuestPanel : Control
         ObjectiveLine.DrawThread(this, y, Row, 0.8f);
         float middle = y + (Row / 2f);
         float x = 14f + KeyBadge.Write(this, line.Goal, new Vector2(14f, middle + 6f), 19, line.Ready ? Inks.Good : Inks.Text) + 14f;
-        if (line.Ready || line.Count <= 0)
+        if (!line.Ready && line.Count > MostMarks)
         {
-            return;
+            x += KeyBadge.Write(this, $"{line.Done} / {line.Count}", new Vector2(x - 4f, middle + 6f), 18, Inks.Gold) + 6f;
+        }
+        else if (!line.Ready && line.Count > 0)
+        {
+            DrawMarks(line, x, middle, flash);
+            x += (line.Count * 16f) + 2f;
         }
 
-        if (line.Count > MostMarks)
+        if (line.Clause.Length > 0)
         {
-            KeyBadge.Write(this, $"{line.Done} / {line.Count}", new Vector2(x - 4f, middle + 6f), 18, Inks.Gold);
-            return;
+            // Facultative : plus petite, et dorée une fois tenue.
+            KeyBadge.Write(this, line.Clause, new Vector2(x, middle + 5f), 16, line.ClauseKept ? Inks.Gold : Inks.Faded);
         }
+    }
 
+    private void DrawMarks(QuestLine line, float x, float middle, float flash)
+    {
         for (int i = 0; i < line.Count; i++)
         {
             bool full = i < line.Done;

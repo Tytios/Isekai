@@ -4,23 +4,24 @@
 [ext_resource type="Resource" path="res://Data/Cards/sword_prepared_strike_b.tres" id="v1"]
 [ext_resource type="Texture2D" path="res://Assets/CardArt/sword_prepared_strike.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="1_card"]
-[ext_resource type="Script" path="res://Scripts/Data/PrepareStrikeEffectResource.cs" id="2_prepare"]
+[ext_resource type="Script" path="res://Scripts/Data/LyingInWaitEffectResource.cs" id="2_prepare"]
 
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("2_prepare")
-Amount = 10
+Amount = 8
+Reach = 1
 
 [resource]
 script = ExtResource("1_card")
 Id = "sword_prepared_strike"
 Name = "Coup préparé"
-Description = "Au début de ton prochain tour, frappe pour {dmg} dégâts si la cible est encore au contact."
+Description = "{dmg} dégâts au premier qui vient au contact, avant qu’il frappe. Reste prêt."
 Kind = 0
 Family = "sword"
-Targeting = 0
-Cost = 6
-MinRange = 1
-MaxRange = 1
+Targeting = 1
+Cost = 5
+MinRange = 0
+MaxRange = 0
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false

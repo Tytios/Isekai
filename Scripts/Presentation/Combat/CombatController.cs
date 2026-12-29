@@ -1720,9 +1720,20 @@ public partial class CombatController : Node
         RefreshInitiative(_session.Current);
     }
 
+    /// <summary>Outil de développement : le héros a déjà préparé son coup.</summary>
+    public void ShowReady()
+    {
+        _session.RaiseBrace(_hero, 8, _hero.Cards.Hand[0].Definition, 1, lasts: true);
+        SetUnitLabel(_hero, _hero.Hp);
+    }
+
     private void SetUnitLabel(Combatant combatant, int hp)
     {
         string block = combatant.Block > 0 ? $"   ◆{combatant.Block}" : string.Empty;
+        // Un gros à côté prendra le premier coup à sa place : le savoir avant de frapper.
+        block += combatant.Team == Team.Monsters && hp > 0 && _session.GuardOf(combatant, _hero) is not null ? "   " + GameTranslation.Say("COUVERT") : string.Empty;
+        // Le coup préparé attend : tant qu'il est là, on le voit.
+        block += combatant.Brace is { Lasts: true } ? "   " + GameTranslation.Say("COUP PRÊT") : string.Empty;
         Color color = _session.Goal?.Who == combatant.Id && _session.GoalState == FightGoalState.Open ? GoldColor : combatant.Team == Team.Players ? new Color(0.812f, 0.937f, 1f) : new Color(1f, 0.75f, 0.75f);
         _views[combatant].SetLabel($"{combatant.Name}   {hp}/{combatant.MaxHp}{block}", color, throughWalls: true);
     }
@@ -2056,7 +2067,8 @@ public partial class CombatController : Node
 
         On<BraceRaisedEvent>(e =>
         {
-            _views[e.Source].ShowFloatingText("LANCE EN ARRÊT", BlockColor);
+            _views[e.Source].ShowFloatingText(e.Source.Brace is { Lasts: true } ? "PRÊT À FRAPPER" : "LANCE EN ARRÊT", BlockColor);
+            SetUnitLabel(e.Source, e.Source.Hp);
             return Wait(0.3);
         });
 
@@ -2065,7 +2077,8 @@ public partial class CombatController : Node
         {
             UnitView view = _views[e.Source];
             view.FaceTowards(_views[e.Target].GlobalPosition);
-            _views[e.Target].ShowFloatingText("ARRÊTÉ NET", StatusColor);
+            _views[e.Target].ShowFloatingText(e.Card.Effects.Any(x => x is LyingInWaitEffect) ? "CUEILLI" : "ARRÊTÉ NET", StatusColor);
+            SetUnitLabel(e.Source, e.Source.Hp);
             _nextHitHeavy = true;
             _strike = StrikeOf(e.Card);
             PlayStrike(e.Card, view, 2f, 0.9f);

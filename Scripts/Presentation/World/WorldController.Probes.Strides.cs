@@ -110,6 +110,9 @@ public partial class WorldController
         float top = Mathf.Max(visual.SprintPace, visual.RunPace) * visual.Scale;
         Vector3 along = Vector3.Right.Rotated(Vector3.Up, CameraRig.Yaw);
         Vector3 middle = _heroView.GlobalPosition;
+        // « --facing=front » ou « back » : vers la caméra ou de dos, et de près, pour juger épaules et bras.
+        string? facing = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--facing=", System.StringComparison.Ordinal))?.Split('=')[1];
+        Vector3 heading = facing switch { "front" => Vector3.Back.Rotated(Vector3.Up, CameraRig.Yaw), "back" => Vector3.Forward.Rotated(Vector3.Up, CameraRig.Yaw), _ => along };
         _heroView.Visible = false;
         var views = new List<UnitView>();
         for (int lane = 0; lane < Lanes; lane++)
@@ -124,12 +127,18 @@ public partial class WorldController
             for (int lane = 0; lane < Lanes; lane++)
             {
                 float speed = top * (lane + 0.5f) / Lanes;
-                views[lane].GlobalPosition = middle + (along * (((lane - 3) * 1.25f) + ((t - LeadSeconds) * speed)));
-                views[lane].FaceTowards(views[lane].GlobalPosition + along);
-                views[lane].SetLabel($"{speed:0.0} m/s");
+                views[lane].GlobalPosition = middle + (along * ((lane - 3) * 1.25f)) + (heading * ((t - LeadSeconds) * speed));
+                views[lane].FaceTowards(views[lane].GlobalPosition + heading);
+                views[lane].SetLabel(facing is null ? $"{speed:0.0} m/s" : string.Empty);
             }
 
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+
+        if (facing is not null)
+        {
+            GetViewport().GetCamera3D().Fov *= 0.32f;
+            Hud.Visible = false;
         }
 
         views.ForEach(v => v.ProcessMode = ProcessModeEnum.Disabled);

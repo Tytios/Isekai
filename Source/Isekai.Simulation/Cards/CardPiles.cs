@@ -68,6 +68,9 @@ public sealed class CardPiles
     /// <summary>Une chose ramassée sur place : jouable une fois, comme un objet de la ceinture.</summary>
     public void AddToBelt(CardInstance card) => _belt.Add(card);
 
+    /// <summary>Elle lui échappe : ni jouée, ni épuisée, elle est à qui la ramassera.</summary>
+    public void DropFromBelt(CardInstance card) => _belt.Remove(card);
+
     /// <summary>
     /// Change d'arme : ses cartes prennent la place des nôtres, pile par pile. Les cartes de statut nous restent (on
     /// n'essuie pas un crachat en changeant d'arme), la ceinture et les cartes épuisées aussi.
@@ -142,6 +145,20 @@ public sealed class CardPiles
         }
 
         (card.Definition.ExhaustOnPlay ? _exhausted : _discard).Add(card);
+        return true;
+    }
+
+    /// <summary>Reprend en main la dernière carte défaussée qui convient.</summary>
+    public bool TakeBack(System.Func<CardDefinition, bool> wanted)
+    {
+        int index = _discard.FindLastIndex(c => wanted(c.Definition));
+        if (index < 0)
+        {
+            return false;
+        }
+
+        _hand.Add(_discard[index]);
+        _discard.RemoveAt(index);
         return true;
     }
 

@@ -102,6 +102,9 @@ public static class MonsterBrain
         return !self.Cards.Hand.Any(c => Hits(c, self.DecisionPoints)) && reserve.Cards.Hand.Any(c => Hits(c, self.DecisionPoints - combat.SwapCostOf(self)));
     }
 
+    /// <summary>Ce qu'il a sous la main ; un chapardeur compte aussi ce qu'il a ramassé.</summary>
+    private static IEnumerable<CardInstance> Playable(Combatant self) => self.Ai is { Scavenges: true } ? self.Cards.Hand.Concat(self.Cards.Belt) : self.Cards.Hand;
+
     private static bool MagicHasMana(Combatant self, CardInstance card) => CombatSession.HasManaFor(self, card.Definition);
 
     /// <summary>
@@ -149,7 +152,7 @@ public static class MonsterBrain
         CardDefinition? bestCard = null;
         Combatant? bestTarget = null;
         int bestScore = 0;
-        foreach (CardInstance card in self.Cards.Hand)
+        foreach (CardInstance card in Playable(self))
         {
             IEnumerable<Combatant?> targets = card.Definition.Targeting == CardTargeting.Enemy
                 ? combat.EnemiesOf(self).Cast<Combatant?>()
@@ -233,9 +236,9 @@ public static class MonsterBrain
                     continue;
                 }
 
-                List<(CardInstance Card, int Cost, int Damage, bool Pierces)> attacks = self.Cards.Hand
+                List<(CardInstance Card, int Cost, int Damage, bool Pierces)> attacks = Playable(self)
                     .Where(c => !c.Definition.IsDead && c.Definition.Targeting == CardTargeting.Enemy && combat.CanTargetFrom(c.Definition, cell, enemy))
-                    .Select(c => (c, combat.CardCost(self, c), DirectDamage(combat, self, c.Definition, enemy, moves), c.Definition.Effects.OfType<DamageEffect>().Any(e => e.IgnoresBlock)))
+                    .Select(c => (c, combat.CardCost(self, c), DirectDamage(combat, self, c.Definition, enemy, moves, cell), c.Definition.Effects.OfType<DamageEffect>().Any(e => e.IgnoresBlock)))
                     .Where(a => a.Item3 > 0)
                     .ToList();
 
@@ -271,10 +274,11 @@ public static class MonsterBrain
     }
 
     /// <summary>Dégâts immédiats d'une carte (moral compris, avant parade). La charge n'est comptée que sur place : son élan dépend du départ.</summary>
-    private static int DirectDamage(CombatSession combat, Combatant self, CardDefinition card, Combatant enemy, bool moved)
+    private static int DirectDamage(CombatSession combat, Combatant self, CardDefinition card, Combatant enemy, bool moved, HexCoord from)
         => card.Effects.Sum(effect => effect switch
         {
-            DamageEffect hit => combat.PreviewDamage(self, enemy, hit.Amount, card) * hit.Hits,
+            // Calculé d'ici, puis corrigé de ce que la case d'arrivée gagne ou perd à la tenaille.
+            DamageEffect hit => System.Math.Max(1, combat.PreviewDamage(self, enemy, hit.Amount, card) + combat.PincerBonus(self, from, enemy, card) - combat.PincerBonus(self, self.Position, enemy, card)) * hit.Hits,
             AreaDamageEffect area => combat.PreviewDamage(self, enemy, area.Amount, card),
             ChargeEffect charge when !moved && charge.Score(combat, self, enemy) > 0 => combat.PreviewDamage(self, enemy, charge.Amount, card),
             _ => 0,
@@ -306,7 +310,7 @@ public static class MonsterBrain
     /// </remarks>
     private static CombatDecision PlanTurn(CombatSession combat, Combatant self, Dictionary<HexCoord, int> reachable, Combatant nearest)
     {
-        List<CardInstance> hand = self.Cards.Hand.ToList();
+        List<CardInstance> hand = Playable(self).ToList();
         int[] costs = hand.Select(c => combat.CardCost(self, c)).ToArray();
         CardOption[] here = hand.Select(c => BestOption(combat, self, c.Definition, self.Position, moved: false)).ToArray();
         var there = new CardOption[hand.Count];
@@ -330,7 +334,7 @@ public static class MonsterBrain
                 there[i] = moves ? BestOption(combat, self, hand[i].Definition, cell, moved: true) : default;
             }
 
-            int place = PlaceValue(combat, self, cell, nearest, toNearest) - DangerAt(combat, self, cell) - FireCost(combat, self, cell) - steps;
+            int place = PlaceValue(combat, self, cell, nearest, toNearest) + Pickings(combat, self, cell, moves) + Shelter(combat, self, cell) - DangerAt(combat, self, cell) - FireCost(combat, self, cell) - steps;
             // Une lance en arrêt fait hésiter, sans clouer sur place : il faudra bien passer.
             place -= moves ? combat.BraceToll(self, cell) * CardWeight / 2 : 0;
             // Il a déjà bougé ce tour : repartir doit en valoir la peine, sinon il danse autour de sa proie.
@@ -446,7 +450,7 @@ public static class MonsterBrain
             int hits = card.Effects.Sum(e => e is DamageEffect hit ? hit.Hits : e is AreaDamageEffect ? 1 : 0);
             int called = score > 0 ? OrderBonus(combat, self, enemy) + PreyBonus(self, enemy) : 0;
             // Les dégâts sont calculés d'ici ; depuis une butte, il frapperait plus fort.
-            int climb = hits * (combat.HeightBonus(from, enemy.Position) - combat.HeightBonus(self.Position, enemy.Position)) * CardWeight;
+            int climb = hits * (combat.HeightBonus(from, enemy.Position) - combat.HeightBonus(self.Position, enemy.Position) + combat.PincerBonus(self, from, enemy, card)) * CardWeight;
             int value = score * CardWeight - patience + called + (score > 0 ? climb : 0);
             if (value > best.Value)
             {
@@ -530,6 +534,20 @@ public static class MonsterBrain
         return value;
     }
 
+    /// <summary>Un chapardeur fait un détour pour ce qui traîne, tant qu'il a les mains vides.</summary>
+    private static int Pickings(CombatSession combat, Combatant self, HexCoord cell, bool moves)
+        => moves && self.Ai is { Scavenges: true } && self.Cards.Belt.Count == 0 && combat.Litter.Count > 0
+            ? combat.PathTo(self, cell) is { } path && path.Any(combat.Litter.ContainsKey) ? FindWeight : 0
+            : 0;
+
+    /// <summary>Celui qui encaisse pour les autres reste à côté d'eux, à valeur presque égale.</summary>
+    private static int Shelter(CombatSession combat, Combatant self, HexCoord cell)
+        => self.Ai is { Guards: true } && Allies(combat, self).Any(a => a.Ai is { Guards: false } && a.Position.DistanceTo(cell) == 1) ? ShelterWeight : 0;
+
+    // Moins qu'un coup au contact, plus que quelques pas de travers.
+    private const int FindWeight = 25;
+    private const int ShelterWeight = 8;
+
     // Poids des consignes données aux alliés (même unité que ci-dessus).
     private const int SafeDistance = 5;
     private const int RetreatWeight = 20;
@@ -568,7 +586,7 @@ public static class MonsterBrain
     /// <summary>La case le satisfait-elle : au contact s'il le cherche, sinon là d'où l'une de ses attaques toucherait vraiment ?</summary>
     private static bool InReach(CombatSession combat, Combatant self, HexCoord cell, Combatant target)
         => cell.DistanceTo(target.Position) <= 1 || (!InPack(combat, self) && self.Ai is not { SeeksContact: true }
-            && self.Cards.Hand.Concat(self.Cards.DrawPile).Concat(self.Cards.Discard).Select(c => c.Definition)
+            && Playable(self).Concat(self.Cards.DrawPile).Concat(self.Cards.Discard).Select(c => c.Definition)
                 .Any(c => c.Kind == CardKind.Attack && c.Targeting == CardTargeting.Enemy && combat.CanTargetFrom(c, cell, target)
                     && (!c.Effects.Any(e => e is ChargeEffect) || ChargeEffect.Lands(combat, cell, target))));
 
@@ -606,7 +624,7 @@ public static class MonsterBrain
     {
         CombatDecision? best = null;
         int bestValue = 0;
-        foreach (CardInstance card in self.Cards.Hand)
+        foreach (CardInstance card in Playable(self))
         {
             // Une carte qui finit le tour le laisserait sur place.
             if (card.Definition.Kind != CardKind.Attack || card.Definition.EndsTurn || combat.CardCost(self, card) > self.DecisionPoints)

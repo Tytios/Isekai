@@ -302,6 +302,7 @@ public partial class WorldController
     private string? TurnInQuest(string questId)
     {
         QuestDefinition? quest = _guild.Quests.FirstOrDefault(q => q.Id == questId);
+        (ClauseResource Clause, bool Kept)? clause = quest is null ? null : ClauseOf(quest);
         if (quest is null || _guild.TurnIn(questId, _inventory, PlaySeconds) is not { } reward)
         {
             return null;
@@ -309,6 +310,9 @@ public partial class WorldController
 
         // La prime relevée par les échecs des autres revient à celui qui réussit.
         reward = reward with { Gold = reward.Gold + _fates.GoldFor(quest) - quest.RewardGold };
+        int extra = clause is { Kept: true } kept ? kept.Clause.ToDefinition().BonusOn(reward.Gold) : 0;
+        reward = reward with { Gold = reward.Gold + extra };
+        _clauses.Forget(questId);
         _fates.Clear(questId);
         OwnerOf(questId)?.Board.Forget(questId);
         if (quest.Kind == QuestKind.Gather)
@@ -333,6 +337,11 @@ public partial class WorldController
         }
 
         lines.Add($"Quête rendue : +{Coins.Text(reward.Gold)}, +{reward.Xp} XP, +{reward.RankPoints} points de rang.");
+        if (clause is { Kept: true } won)
+        {
+            lines.Add($"Clause tenue ({GameTranslation.Say(won.Clause.Short)}) : +{Coins.Text(extra)}.");
+        }
+
         if (HelpTheVillage(questId) is { } help)
         {
             lines.Add(help);

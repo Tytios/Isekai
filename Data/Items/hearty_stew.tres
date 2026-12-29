@@ -14,3 +14,4 @@ Price = 4
 BuyPrice = 0
 HealHp = 5
 RestoreStamina = 15
+IsFood = true

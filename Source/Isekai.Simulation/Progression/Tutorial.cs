@@ -87,6 +87,21 @@ public sealed class Tutorial
         return true;
     }
 
+    /// <summary>
+    /// Il a vaincu une vraie bête sans attendre la fin des leçons : elles n'ont plus rien à lui apprendre, il ne lui reste qu'à
+    /// revenir chercher ce qu'on lui doit.
+    /// </summary>
+    public bool Prove()
+    {
+        if (Step == TutorialStep.Meet || HasPassed(TutorialStep.Dress))
+        {
+            return false;
+        }
+
+        Step = TutorialStep.Graduate;
+        return true;
+    }
+
     /// <summary>Le joueur connaît déjà le jeu.</summary>
     public void Skip() => Step = TutorialStep.Done;
 }

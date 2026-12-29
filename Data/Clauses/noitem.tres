@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ClauseResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ClauseResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "noitem"
+Kind = 5
+Amount = 0
+Share = 0.3
+Short = "sans potion ni bandage"
+Notes = PackedStringArray("Sans potion. Le dernier en a bu trois et m’a facturé les flacons.", "Rien à boire pendant le travail. Je ne bois pas, moi. Enfin, pas pendant.")

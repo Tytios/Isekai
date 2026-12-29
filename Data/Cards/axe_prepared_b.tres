@@ -2,24 +2,25 @@
 
 [ext_resource type="Texture2D" path="res://Assets/CardArt/axe_prepared.png" id="r0"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
-[ext_resource type="Script" path="res://Scripts/Data/PrepareStrikeEffectResource.cs" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/LyingInWaitEffectResource.cs" id="r2"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r2")
-Amount = 23
+Amount = 19
+Reach = 1
 
 [resource]
 script = ExtResource("r1")
 Illustration = ExtResource("r0")
 Id = "axe_prepared_b"
 Name = "Dernier mot"
-Description = "Au début de ton prochain tour, abats la hache pour {dmg} dégâts si la cible est encore au contact."
+Description = "{dmg} dégâts au premier qui vient au contact, avant qu’il frappe. Reste prêt."
 Kind = 0
 Family = "axe"
-Targeting = 0
+Targeting = 1
 Cost = 8
-MinRange = 1
-MaxRange = 1
+MinRange = 0
+MaxRange = 0
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false

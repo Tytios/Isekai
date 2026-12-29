@@ -868,7 +868,7 @@ public partial class WorldController : Node3D
             CampR = _camp.R,
             Gathered = _gathered.ToDictionary(kv => $"{kv.Key.Q},{kv.Key.R}", kv => kv.Value),
         },
-        Guild = _guild.Capture() with { Fates = _fates.Capture(), Tracking = _tracking.Capture() },
+        Guild = _guild.Capture() with { Fates = _fates.Capture(), Tracking = _tracking.Capture(), Clauses = _clauses.Capture() },
     };
 
     /// <summary>En marchant : une sauvegarde au plus toutes les <see cref="WalkAutoSaveInterval"/> secondes.</summary>
@@ -947,6 +947,8 @@ public partial class WorldController : Node3D
         _campMenu = new CampMenu { Name = "CampMenu" };
         AddChild(_campMenu);
         _campMenu.TradesRequested += OpenTrades;
+        _campMenu.SupperTurned += () => _supper = Next(Suppers(), _supper, orNone: true);
+        _campMenu.CareTurned += () => _careFor = Next(CareNeeds(), _careFor, orNone: false);
         _campMenu.Closed += () =>
         {
             Log.Info(LogCategory, $"Départ du camp, deck : {string.Join(", ", _progress.Deck)}.");
@@ -975,7 +977,7 @@ public partial class WorldController : Node3D
     private void OpenDeck()
     {
         StopWalking();
-        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, () => null, CanAddToDeck, readOnly: true, traitOf: id => TraitOf(id)?.ToTrait(), combos: ComboLines);
+        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, () => { }, CanAddToDeck, readOnly: true, traitOf: id => TraitOf(id)?.ToTrait(), combos: ComboLines);
     }
 
     private void OpenCamp()
@@ -983,7 +985,7 @@ public partial class WorldController : Node3D
         PruneDeck();
         StopWalking();
         _heroView.FaceTowards(Grid.CellToWorld(_camp));
-        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, RestAtCamp, CanAddToDeck, traitOf: id => TraitOf(id)?.ToTrait(), combos: ComboLines);
+        _campMenu.Open(_progress, _cardsById, () => (_heroHp, MaxHeroHp), _stamina, () => SleepOutside(), CanAddToDeck, traitOf: id => TraitOf(id)?.ToTrait(), combos: ComboLines, night: ReadBivouac);
     }
 
     /// <summary>
@@ -1662,7 +1664,7 @@ public partial class WorldController : Node3D
             return false;
         }
 
-        if (_combat is not null || MenuOpen || (!training && InCampZone(_heroCell)))
+        if (_combat is not null || MenuOpen || (!training && !_campBreached && InCampZone(_heroCell)))
         {
             return false;
         }
@@ -2169,6 +2171,11 @@ public partial class WorldController : Node3D
     private void RefreshExplorationHud()
     {
         RefreshTracking();
+        if (_seemsBattered != IsBattered)
+        {
+            RefreshObjective();
+        }
+
         string xp = _progress.NextLevelXp is { } next ? $"XP {_progress.Xp} / {next}" : "XP MAX";
         Hud.SetHeroPortrait(Hero.Portrait);
         Hud.ShowSkillPoints(SkillPoints);
@@ -2259,6 +2266,11 @@ public partial class WorldController : Node3D
         {
             Log.Info(LogCategory, "Défaite.");
             return "L'expérience de ce combat est perdue.";
+        }
+
+        if (_tutorial.Prove())
+        {
+            Log.Info(LogCategory, "Formation : une vraie bête vaincue, les leçons sont passées.");
         }
 
         CombatRewards rewards = CombatRewards.Compute(session, hero, _progress.Rules, XpShares(session, hero));

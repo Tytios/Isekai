@@ -915,14 +915,6 @@ msgid "PRÊTE À ÉVOLUER (AU CAMP)"
 msgstr "READY TO EVOLVE (AT CAMP)"
 
 #: CampMenu
-msgid "REPOSÉ"
-msgstr "RESTED"
-
-#: CampMenu
-msgid "SE REPOSER"
-msgstr "REST"
-
-#: CampMenu
 msgid "XP max"
 msgstr "XP max"
 
@@ -1142,17 +1134,9 @@ msgstr "Iron Guard"
 msgid "Coup de bourreau"
 msgstr "Executioner's Blow"
 
-#: Cards/axe_prepared_a:Description
-msgid "Au début de ton prochain tour, abats la hache pour {dmg} dégâts si la cible est encore à 1 ou 2 cases."
-msgstr "At the start of your next turn, bring the axe down for {dmg} damage if the target is still within 1–2 tiles."
-
 #: Cards/axe_prepared_a:Name
 msgid "Hache suspendue"
 msgstr "Poised Axe"
-
-#: Cards/axe_prepared_b:Description
-msgid "Au début de ton prochain tour, abats la hache pour {dmg} dégâts si la cible est encore au contact."
-msgstr "At the start of your next turn, bring the axe down for {dmg} damage if the target is still adjacent."
 
 #: Cards/axe_prepared_b:Name
 msgid "Dernier mot"
@@ -1811,8 +1795,8 @@ msgid "Coup de surin"
 msgstr "Shiv Stab"
 
 #: Cards/goblin_stones:Description
-msgid "{dmg} dégâts, de 2 à 4 cases."
-msgstr "Deal {dmg} damage. Range 2–4."
+msgid "{dmg} dégâts, de 2 à 4 cases. Il n’en a qu’une dans la poche."
+msgstr "{dmg} damage, from 2 to 4 cells. It only has one in its pocket."
 
 #: Cards/goblin_stones:Name
 msgid "Jet de pierres"
@@ -2558,17 +2542,9 @@ msgstr "Lofty Guard"
 msgid "Coup préparé"
 msgstr "Prepared Strike"
 
-#: Cards/sword_prepared_strike_a:Description
-msgid "Au début de ton prochain tour, frappe pour {dmg} dégâts si la cible est encore à 1 ou 2 cases : difficile d'y échapper."
-msgstr "At the start of your next turn, strike for {dmg} damage if the target is still within 1–2 tiles. Hard to escape."
-
 #: Cards/sword_prepared_strike_a:Name
 msgid "Coup d'allonge"
 msgstr "Reaching Strike"
-
-#: Cards/sword_prepared_strike_b:Description
-msgid "Au début de ton prochain tour, frappe pour {dmg} dégâts si la cible est encore au contact."
-msgstr "At the start of your next turn, strike for {dmg} damage if the target is still adjacent."
 
 #: Cards/sword_prepared_strike_b:Name
 msgid "Coup magistral"
@@ -17133,14 +17109,6 @@ msgstr "Wait for the sight to cross the middle."
 msgid "Attention au ruban vert, il est à moi depuis trois ans. Je ne le lâche pas."
 msgstr "Mind the green ribbon, it's been mine for three years. I'm not letting go."
 
-#: Cards/lance_prepared_b:Description
-msgid "Au début de ton prochain tour, porte un coup de {dmg} dégâts si la cible est encore à 2 ou 3 cases."
-msgstr "At the start of your next turn, deal {dmg} damage if the target is still at range 2 or 3."
-
-#: Cards/lance_prepared_a:Description
-msgid "Frappe à ton prochain tour : {dmg} dégâts si la cible est encore à 3 cases ou moins."
-msgstr "Strikes on your next turn: {dmg} damage if the target is still within 3 tiles."
-
 #: WorldController.Works
 msgid "Au village, on a trouvé ce qui manquait : « {0} », le chantier commence."
 msgstr "In the village, they found what was missing: “{0}” is under way."
@@ -23026,3 +22994,311 @@ msgstr "·   YOU PICK UP: {0}"
 
 msgid "{0}   ·   Passe sur la case pour la ramasser."
 msgstr "{0}   ·   Walk over the tile to pick it up."
+
+#: ajout
+msgid "sans être touché"
+msgstr "without being hit"
+
+#: ajout
+msgid "Sans une égratignure. J’ai parié la vache."
+msgstr "Without a scratch. I bet the cow on it."
+
+#: ajout
+msgid "Ne te fais pas toucher. Le dernier a saigné sur mon perron. Un perron neuf."
+msgstr "Don't get hit. The last one bled on my doorstep. A new doorstep."
+
+#: ajout
+msgid "en 3 tours"
+msgstr "in 3 rounds"
+
+#: ajout
+msgid "En trois tours, pas un de plus. J’ai une tarte au four."
+msgstr "Three rounds, not one more. I have a pie in the oven."
+
+#: ajout
+msgid "En trois tours. Le précédent a duré tout l’après-midi, et je le payais à l’heure."
+msgstr "Three rounds. The last one took all afternoon, and I paid by the hour."
+
+#: ajout
+msgid "avec une arme abîmée"
+msgstr "with a worn weapon"
+
+#: ajout
+msgid "Avec une arme abîmée. Mon neveu dit que c’est l’épée qui fait tout. Donne-lui tort."
+msgstr "With a worn weapon. My nephew says the sword does all the work. Prove him wrong."
+
+#: ajout
+msgid "Avec une vieille lame. Ces bêtes ont peur de la rouille. Moi aussi, d’ailleurs."
+msgstr "With an old blade. These beasts fear rust. So do I, come to think of it."
+
+#: ajout
+msgid "avec ce qui traîne par terre"
+msgstr "with something off the ground"
+
+#: ajout
+msgid "Jette-lui quelque chose. N’importe quoi. Il a insulté ma mère."
+msgstr "Throw something at it. Anything. It insulted my mother."
+
+#: ajout
+msgid "Ramasse un caillou et sers-t’en. Le champ en est plein, ça m’en fera un de moins."
+msgstr "Pick up a stone and use it. The field is full of them, that's one less for me."
+
+#: ajout
+msgid "sans parer"
+msgstr "without blocking"
+
+#: ajout
+msgid "Sans parer. Ma femme regarde par la fenêtre, elle aime quand ça bouge."
+msgstr "No blocking. My wife watches from the window, she likes some action."
+
+#: ajout
+msgid "Sans parer une seule fois. Le bruit du bouclier réveille le petit."
+msgstr "Not a single block. The noise of the shield wakes the baby."
+
+#: ajout
+msgid "sans potion ni bandage"
+msgstr "without potions or bandages"
+
+#: ajout
+msgid "Sans potion. Le dernier en a bu trois et m’a facturé les flacons."
+msgstr "No potions. The last one drank three and billed me for the bottles."
+
+#: ajout
+msgid "Rien à boire pendant le travail. Je ne bois pas, moi. Enfin, pas pendant."
+msgstr "No drinking on the job. I don't. Well, not during."
+
+#: ajout
+msgid "de nuit"
+msgstr "at night"
+
+#: ajout
+msgid "De nuit. De jour, les voisins posent des questions."
+msgstr "At night. By day, the neighbours ask questions."
+
+#: ajout
+msgid "La nuit, s’il te plaît. Officiellement, je n’ai pas de problème de bêtes."
+msgstr "At night, please. Officially, I have no beast problem."
+
+#: ajout
+msgid "en la prenant en tenaille"
+msgstr "by catching it in a pincer"
+
+#: ajout
+msgid "Coince-la contre un arbre. J’avais fait un dessin, ma femme l’a gardé."
+msgstr "Pin it against a tree. I had made a drawing, my wife kept it."
+
+#: ajout
+msgid "Coince-la contre un rocher. Le rocher est d’accord, j’ai demandé."
+msgstr "Pin it against a rock. The rock agrees, I asked."
+
+#: ajout
+msgid "sans chapeau"
+msgstr "without a hat"
+
+#: ajout
+msgid "Tête nue. Il faut qu’elle voie bien qui c’est."
+msgstr "Bareheaded. It has to see who it is."
+
+#: ajout
+msgid "Sans casque. L’artiste du village veut faire ton portrait, et il est nul en casques."
+msgstr "No helmet. The village artist wants to paint you, and he's hopeless at helmets."
+
+#: ajout
+msgid "avec une seule attaque, répétée"
+msgstr "with one attack, repeated"
+
+#: ajout
+msgid "Toujours le même coup. J’ai promis au petit de lui apprendre, je n’en retiendrai qu’un."
+msgstr "Always the same move. I promised to teach my boy, and I'll only remember one."
+
+#: ajout
+msgid "Un seul coup, toujours le même. L’originalité, ça effraie les poules."
+msgstr "One move, always the same. Originality scares the hens."
+
+#: ajout
+msgid "CLAUSE TENUE : {0}. Prime +{1} %."
+msgstr "CLAUSE KEPT: {0}. Reward +{1}%."
+
+#: ajout
+msgid "Clause ({0}) : pas cette fois. Tu peux réessayer."
+msgstr "Clause ({0}): not this time. You can try again."
+
+#: ajout
+msgid "Clause tenue ({0}) : +{1}."
+msgstr "Clause kept ({0}): +{1}."
+
+#: ajout
+msgid "EN TENAILLE"
+msgstr "PINCERED"
+
+#: ajout
+msgid "−{0} PD"
+msgstr "−{0} DP"
+
+#: ajout
+msgid "+{0} PAS"
+msgstr "+{0} STEPS"
+
+#: ajout
+msgid "La bourse ou la vie"
+msgstr "Your money or your life"
+
+#: ajout
+msgid "Tomber comme un mur"
+msgstr "Fall like a wall"
+
+#: ajout
+msgid "Coucou"
+msgstr "Peekaboo"
+
+#: ajout
+msgid "À table !"
+msgstr "Dinner time!"
+
+#: ajout
+msgid "Relire ses notes"
+msgstr "Check one's notes"
+
+#: ajout
+msgid "Ne pas réveiller les oiseaux"
+msgstr "Don't wake the birds"
+
+#: ajout
+msgid "Silence dans la salle"
+msgstr "Silence in the hall"
+
+#: ajout
+msgid "Onguent de boue"
+msgstr "Mud salve"
+
+#: ajout
+msgid "Recoudre"
+msgstr "Stitch up"
+
+#: ajout
+msgid "{0} (+{1} %)"
+msgstr "{0} (+{1}%)"
+
+#: ajout
+msgid "Rien à l'horizon. Même les grillons dorment."
+msgstr "Nothing on the horizon. Even the crickets are asleep."
+
+#: ajout
+msgid "Un craquement au loin. Sûrement une branche."
+msgstr "A crack in the distance. Surely a branch."
+
+#: ajout
+msgid "Ça rôde. Dors d'un œil."
+msgstr "Something's prowling. Sleep with one eye open."
+
+#: ajout
+msgid "Ça grogne, et ce n'est pas ton ventre."
+msgstr "Something's growling, and it isn't your stomach."
+
+#: ajout
+msgid "DORMIR"
+msgstr "SLEEP"
+
+#: ajout
+msgid "MANGER : {0}"
+msgstr "EAT: {0}"
+
+#: ajout
+msgid "SANS MANGER"
+msgstr "GO HUNGRY"
+
+#: ajout
+msgid "ENTRETENIR : {0}"
+msgstr "CARE FOR: {0}"
+
+#: ajout
+msgid "Bien nourri, on se réveille avec tous ses PV. Clique pour changer."
+msgstr "Well fed, you wake up with all your HP. Click to change."
+
+#: ajout
+msgid "Une soirée au coin du feu : un quart de sa solidité, jamais comme neuf. Clique pour changer."
+msgstr "An evening by the fire: a quarter of its durability, never as good as new. Click to change."
+
+#: ajout
+msgid "Bien dormi. Tu as même ronflé, d'après les traces de fuite autour du camp."
+msgstr "Slept well. You even snored, judging by the tracks fleeing the camp."
+
+#: ajout
+msgid "Réveillé par ton ventre. Il n'a pas digéré qu'on l'oublie."
+msgstr "Woken by your stomach. It didn't take being forgotten well."
+
+#: ajout
+msgid "PRÊT À FRAPPER"
+msgstr "READY TO STRIKE"
+
+#: ajout
+msgid "CUEILLI"
+msgstr "CAUGHT"
+
+#: ajout
+msgid "Tu tiens à peine debout : dors au feu de camp, ou chez toi"
+msgstr "You can barely stand: sleep by the campfire, or at home"
+
+#: ajout
+msgid "« De vraies bêtes, avec une épée en bois. Ta mère va me tuer. Tiens : une en acier, une tenue, et on dira que tu as suivi mes leçons. »"
+msgstr "\"Real beasts, with a wooden sword. Your mother will kill me. Here: a steel one, an outfit, and we'll say you followed my lessons.\""
+
+#: ajout
+msgid "COUVERT"
+msgstr "COVERED"
+
+#: ajout
+msgid "COUP PRÊT"
+msgstr "BLOW READY"
+
+#: ajout
+msgid "{dmg} dégâts, de 2 à 4 cases."
+msgstr "{dmg} damage, from 2 to 4 cells."
+
+#: ajout
+msgid "{dmg} dégâts, et {rob} PD volés. Le chef, lui, prend les deux."
+msgstr "{dmg} damage, and {rob} DP stolen. The Chief himself takes both."
+
+#: ajout
+msgid "Penche-toi : {dmg} dégâts, plus ta parade (jusqu’à {cap}), que tu gardes."
+msgstr "Lean in: {dmg} damage, plus your block (up to {cap}), which you keep."
+
+#: ajout
+msgid "{dmg} dégâts à 3 cases, puis vous échangez vos places. Surprise."
+msgstr "{dmg} damage within 3 cells, then you trade places. Surprise."
+
+#: ajout
+msgid "À 4 cases : {dmg} dégâts, et la cible approche de {pull} cases. C’est servi."
+msgstr "Within 4 cells: {dmg} damage, and the target comes {pull} cells closer. Dinner's ready."
+
+#: ajout
+msgid "Reprends en main ta dernière attaque. Elle se paie de nouveau."
+msgstr "Take your last attack back in hand. You pay for it again."
+
+#: ajout
+msgid "{steps} pas de plus ce tour-ci. Sur la pointe des pieds."
+msgstr "{steps} more steps this turn. On tiptoe."
+
+#: ajout
+msgid "Absorbe {block} dégâts, et repousse de {push} cases tous ceux à 2 cases."
+msgstr "Absorbs {block} damage, and pushes everyone within 2 cells back {push} cells."
+
+#: ajout
+msgid "Rend {heal} PV au plus blessé des siens. Ne pas demander ce qu’il y a dedans."
+msgstr "Restores {heal} HP to its most wounded ally. Don't ask what's in it."
+
+#: ajout
+msgid "Rend {heal} PV au plus blessé des siens. Il rate rarement un point."
+msgstr "Restores {heal} HP to his most wounded ally. He rarely misses a stitch."
+
+#: ajout
+msgid "{dmg} dégâts au premier qui vient au contact, avant qu’il frappe. Reste prêt."
+msgstr "{dmg} damage to the first to come into contact, before it strikes. Stays ready."
+
+#: ajout
+msgid "{dmg} dégâts au premier qui vient à 2 cases, avant qu’il frappe. Reste prêt."
+msgstr "{dmg} damage to the first to come within 2 cells, before it strikes. Stays ready."
+
+#: ajout
+msgid "{dmg} dégâts au premier qui vient à 3 cases, avant qu’il frappe. Reste prêt."
+msgstr "{dmg} damage to the first to come within 3 cells, before it strikes. Stays ready."

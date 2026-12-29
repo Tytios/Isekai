@@ -41,6 +41,7 @@ public partial class WorldController
     private void CountHits(CombatSession session, Combatant hero)
     {
         _hitsTaken = 0;
+        WatchFight(session, hero);
         session.Events.Subscribe<DamageDealtEvent>(e => _hitsTaken += e.Target == hero && e.Damage > 0 ? 1 : 0);
     }
 

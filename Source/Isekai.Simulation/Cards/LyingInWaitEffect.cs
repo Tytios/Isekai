@@ -1,0 +1,21 @@
+using System;
+using System.Linq;
+using Isekai.Simulation.Combat;
+
+namespace Isekai.Simulation.Cards;
+
+/// <summary>
+/// Coup préparé au corps à corps : l'arme reste levée, sans viser personne, et tombe sur le premier ennemi qui vient au contact,
+/// ou qui y frappe. Tant que personne ne vient, il attend : il ne se perd jamais dans le vide (demandé par l'auteur le 29/12/2026).
+/// </summary>
+/// <param name="Amount">Dégâts.</param>
+/// <param name="Reach">Jusqu'où il porte, en cases.</param>
+public sealed record LyingInWaitEffect(int Amount, int Reach = 1) : ICardEffect
+{
+    public void Apply(CombatSession combat, Combatant source, Combatant? target, CardDefinition card) => combat.RaiseBrace(source, Amount, card, Reach, lasts: true);
+
+    /// <summary>Rien ne presse : il servira. Il vaut plus contre qui doit venir au contact.</summary>
+    public int Score(CombatSession combat, Combatant source, Combatant? target)
+        => source.Brace is null && combat.EnemiesOf(source).Any(e => e.Position.DistanceTo(source.Position) <= 5)
+            ? Math.Max(1, Amount * (combat.EnemiesOf(source).All(e => e.Ai is { KeepsDistance: true }) ? 1 : 2) / 3) : 0;
+}

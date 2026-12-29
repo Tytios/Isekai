@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://Data/Monsters/goblin_raider.tres" id="r12"]
 
 [ext_resource type="Resource" path="res://Data/Monsters/hobgoblin.tres" id="calls_hobgoblin"]
+[ext_resource type="Resource" path="res://Data/Cards/shaman_salve.tres" id="shaman_salve"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -75,7 +76,7 @@ Level = 3
 MaxHp = 12
 DecisionPoints = 10
 Pace = 2
-Deck = [ExtResource("r10"), ExtResource("r11")]
+Deck = [ExtResource("r10"), ExtResource("r11"), ExtResource("shaman_salve")]
 FleeHealthRatio = 0.3
 StatusPreference = 4
 KeepsDistance = true

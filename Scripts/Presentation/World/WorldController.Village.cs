@@ -229,6 +229,7 @@ public partial class WorldController : IVillageHost
         _purse = new Purse(save.Hero.Gold ?? Village.StartingGold);
         _guild = NewGuild(save.Guild);
         _tracking = new QuestTracking(save.Guild.Tracking);
+        _clauses = new ClauseBook(save.Guild.Clauses);
         LoadVillages(save);
         _fates = new QuestFates(save.Guild.Fates);
         _marks = new HandMarks(save.Hero.Hands);
@@ -301,6 +302,7 @@ public partial class WorldController : IVillageHost
             touched.Add(monster.DefinitionId);
         }
 
+        lines.AddRange(JudgeClauses(touched));
         touched.UnionWith(loot.Keys);
         foreach (QuestDefinition quest in _guild.DiscoverLies(_inventory))
         {

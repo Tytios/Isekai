@@ -12,3 +12,4 @@ Icon = ExtResource("art")
 Weight = 0.3
 Price = 4
 RestoreStamina = 15
+IsFood = true

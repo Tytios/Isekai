@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/trophy_golem.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/BulwarkEffectResource.cs" id="s_Bulwark"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_Bulwark")
+Amount = 3
+Cap = 6
+
+[resource]
+script = ExtResource("card")
+Id = "trophy_golem"
+Name = "Tomber comme un mur"
+Description = "Penche-toi : {dmg} dégâts, plus ta parade (jusqu’à {cap}), que tu gardes."
+Kind = 0
+Targeting = 0
+Cost = 5
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+Effects = [SubResource("e0")]
+AnimationName = "Melee_2H_Attack_Chop"
+Strike = 5
+Illustration = ExtResource("art")

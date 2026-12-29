@@ -2,24 +2,25 @@
 
 [ext_resource type="Texture2D" path="res://Assets/CardArt/sword_prepared_strike.png" id="r0"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
-[ext_resource type="Script" path="res://Scripts/Data/PrepareStrikeEffectResource.cs" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/LyingInWaitEffectResource.cs" id="r2"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r2")
-Amount = 18
+Amount = 15
+Reach = 1
 
 [resource]
 script = ExtResource("r1")
 Illustration = ExtResource("r0")
 Id = "sword_prepared_strike_b"
 Name = "Coup magistral"
-Description = "Au début de ton prochain tour, frappe pour {dmg} dégâts si la cible est encore au contact."
+Description = "{dmg} dégâts au premier qui vient au contact, avant qu’il frappe. Reste prêt."
 Kind = 0
 Family = "sword"
-Targeting = 0
+Targeting = 1
 Cost = 7
-MinRange = 1
-MaxRange = 1
+MinRange = 0
+MaxRange = 0
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false

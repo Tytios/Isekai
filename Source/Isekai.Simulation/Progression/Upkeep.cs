@@ -114,15 +114,21 @@ public sealed class Upkeep
         return ConditionOf(id, durability) != before;
     }
 
-    /// <summary>Rend une part de sa solidité à un objet (1 : tout). Faux s'il n'en avait pas besoin.</summary>
-    public bool Mend(string id, int durability, float share = 1f)
+    /// <summary>Rend une part de sa solidité à un objet (1 : tout), sans dépasser <c>upTo</c>. Faux s'il n'en avait pas besoin.</summary>
+    public bool Mend(string id, int durability, float share = 1f, float upTo = 1f)
     {
         if (!_wear.TryGetValue(id, out int wear))
         {
             return false;
         }
 
-        int left = share >= 1f ? 0 : wear - Math.Max(1, (int)MathF.Ceiling(durability * share));
+        int least = (int)MathF.Round(durability * (1f - upTo));
+        if (wear <= least)
+        {
+            return false;
+        }
+
+        int left = Math.Max(least, share >= 1f ? 0 : wear - Math.Max(1, (int)MathF.Ceiling(durability * share)));
         if (left > 0)
         {
             _wear[id] = left;

@@ -216,10 +216,17 @@ public partial class WorldController
         }
     }
 
+    /// <summary>Un débutant en piteux état : on lui dit où dormir (il enchaînait les combats à dix PV, vu dans le journal de partie).</summary>
+    private bool IsBattered => _progress.Level <= 3 && _heroHp * 5 < MaxHeroHp * 2;
+
+    private bool _seemsBattered;
+
     private void RefreshObjective()
     {
+        _seemsBattered = IsBattered;
         string text = _tutorial.Step switch
         {
+            not TutorialStep.Meet when IsBattered => "Tu tiens à peine debout : dors au feu de camp, ou chez toi",
             TutorialStep.Meet => $"Rejoins {InstructorName} [{InputActions.MoveKeys}] et cours [{InputActions.KeyOf(InputActions.Sprint)}]",
             TutorialStep.Spar => $"Frappe un mannequin [{InputActions.KeyOf(InputActions.Interact)}]",
             TutorialStep.Report => $"Retourne voir {InstructorName}",
@@ -312,8 +319,15 @@ public partial class WorldController
                 text = "« Ouvre ton sac et habille-toi. Et accroche le bandage à ta ceinture : en combat, tu l'auras sous la main. »";
                 break;
             case TutorialStep.Graduate:
+                bool early = !Catalog.StartingGear.Any(i => _inventory.Count(i.Id) > 0 || _outfit.Worn.Values.Contains(i.Id));
                 Graduate();
-                text = $"« Celle-ci est en acier. Ébréchée, mais à toi. Une bête cernée de rouge est à ta portée : {InputActions.KeyOf(InputActions.Interact)} pour l'attaquer, de dos si tu peux. Et si tu tombes, quelqu'un te ramassera. En général. »";
+                if (early)
+                {
+                    GiveStartingGear(wear: false);
+                    Catalog.StartingGear.ToList().ForEach(i => _toasts.Show(i.Icon, i.Name));
+                }
+
+                text = early ? "« De vraies bêtes, avec une épée en bois. Ta mère va me tuer. Tiens : une en acier, une tenue, et on dira que tu as suivi mes leçons. »" : $"« Celle-ci est en acier. Ébréchée, mais à toi. Une bête cernée de rouge est à ta portée : {InputActions.KeyOf(InputActions.Interact)} pour l'attaquer, de dos si tu peux. Et si tu tombes, quelqu'un te ramassera. En général. »";
                 TutorialDid(TutorialAction.Talked);
                 _headToGuild = true;
                 BeginFirstDays();

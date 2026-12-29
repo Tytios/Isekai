@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/trophy_bandit.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="s_Damage"]
+[ext_resource type="Script" path="res://Scripts/Data/RobEffectResource.cs" id="s_Rob"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_Damage")
+Amount = 4
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("s_Rob")
+Points = 2
+
+[resource]
+script = ExtResource("card")
+Id = "trophy_bandit"
+Name = "La bourse ou la vie"
+Description = "{dmg} dégâts, et {rob} PD volés. Le chef, lui, prend les deux."
+Kind = 0
+Targeting = 0
+Cost = 5
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+Effects = [SubResource("e0"), SubResource("e1")]
+AnimationName = "Melee_1H_Attack_Slice_Horizontal"
+Strike = 5
+Illustration = ExtResource("art")

@@ -2,24 +2,25 @@
 
 [ext_resource type="Texture2D" path="res://Assets/CardArt/sword_prepared_strike.png" id="r0"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
-[ext_resource type="Script" path="res://Scripts/Data/PrepareStrikeEffectResource.cs" id="r2"]
+[ext_resource type="Script" path="res://Scripts/Data/LyingInWaitEffectResource.cs" id="r2"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r2")
-Amount = 12
+Amount = 9
+Reach = 2
 
 [resource]
 script = ExtResource("r1")
 Illustration = ExtResource("r0")
 Id = "sword_prepared_strike_a"
 Name = "Coup d'allonge"
-Description = "Au début de ton prochain tour, frappe pour {dmg} dégâts si la cible est encore à 1 ou 2 cases : difficile d'y échapper."
+Description = "{dmg} dégâts au premier qui vient à 2 cases, avant qu’il frappe. Reste prêt."
 Kind = 0
 Family = "sword"
-Targeting = 0
-Cost = 6
-MinRange = 1
-MaxRange = 2
+Targeting = 1
+Cost = 5
+MinRange = 0
+MaxRange = 0
 RequiresLineOfSight = true
 EndsTurn = false
 ExhaustOnPlay = false

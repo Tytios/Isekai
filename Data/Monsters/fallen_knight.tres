@@ -91,3 +91,4 @@ Companion = ExtResource("r13")
 CompanionCount = 1
 Visual = SubResource("s0")
 Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Guards = true

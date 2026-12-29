@@ -127,6 +127,21 @@ public sealed record AllyOrderGivenEvent(Combatant Leader, AllyOrder? Order);
 /// <summary>Un allié s'est interposé.</summary>
 public sealed record AllyGuardedEvent(Combatant Guard, Combatant Protected);
 
+/// <summary>Ils ont échangé leurs places (les positions sont déjà les nouvelles).</summary>
+public sealed record PlacesTradedEvent(Combatant Source, Combatant Target);
+
+/// <summary>On lui a pris des PD pour son prochain tour.</summary>
+public sealed record PointsRobbedEvent(Combatant Target, int Points);
+
+/// <summary>Il a gagné des pas pour ce tour.</summary>
+public sealed record QuickenedEvent(Combatant Combatant, int Steps);
+
+/// <summary>La cible était prise en tenaille : le coup porte plus fort.</summary>
+public sealed record PincerEvent(Combatant Source, Combatant Target);
+
+/// <summary>Il est tombé sans avoir lancé ce qu'il avait ramassé : la chose est de nouveau par terre.</summary>
+public sealed record LitterDroppedEvent(Combatant Combatant, HexCoord Cell, CardDefinition Card);
+
 /// <summary>Il a ramassé ce qui traînait sur cette case.</summary>
 public sealed record LitterPickedUpEvent(Combatant Combatant, HexCoord Cell, CardDefinition Card);
 

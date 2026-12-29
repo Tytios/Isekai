@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/trophy_grinner.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="s_Damage"]
+[ext_resource type="Script" path="res://Scripts/Data/TradePlacesEffectResource.cs" id="s_TradePlaces"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_Damage")
+Amount = 3
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("s_TradePlaces")
+
+[resource]
+script = ExtResource("card")
+Id = "trophy_grinner"
+Name = "Coucou"
+Description = "{dmg} dégâts à 3 cases, puis vous échangez vos places. Surprise."
+Kind = 0
+Targeting = 0
+Cost = 4
+MinRange = 1
+MaxRange = 3
+RequiresLineOfSight = true
+Effects = [SubResource("e0"), SubResource("e1")]
+AnimationName = "Ranged_Magic_Spellcasting"
+Strike = 11
+Illustration = ExtResource("art")

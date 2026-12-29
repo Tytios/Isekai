@@ -45,6 +45,10 @@ public partial class ItemResource : Resource
     [Export(PropertyHint.Range, "0,100")]
     public int RestoreStamina { get; set; }
 
+    /// <summary>Ça se mange : de quoi souper au bivouac.</summary>
+    [Export]
+    public bool IsFood { get; set; }
+
     /// <summary>Kit de campement : établit un camp à côté du héros (§7.1).</summary>
     [Export]
     public bool EstablishesCamp { get; set; }

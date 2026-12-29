@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ClauseResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ClauseResource.cs" id="r0"]
+
+[resource]
+script = ExtResource("r0")
+Id = "pincer"
+Kind = 7
+Amount = 0
+Share = 0.4
+Short = "en la prenant en tenaille"
+Notes = PackedStringArray("Coince-la contre un arbre. J’avais fait un dessin, ma femme l’a gardé.", "Coince-la contre un rocher. Le rocher est d’accord, j’ai demandé.")

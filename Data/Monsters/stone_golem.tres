@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/golem_fist.tres" id="r9"]
 [ext_resource type="Resource" path="res://Data/Cards/golem_slam.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Cards/golem_harden.tres" id="r11"]
+[ext_resource type="Resource" path="res://Data/Cards/trophy_golem.tres" id="trophy_golem"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -96,3 +97,6 @@ WildDistance = 22
 TerritoryRadius = 1
 Visual = SubResource("s0")
 Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_banded_vest")]
+SkillCard = ExtResource("trophy_golem")
+SkillDropChance = 1.0
+Guards = true

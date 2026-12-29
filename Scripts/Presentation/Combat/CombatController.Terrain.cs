@@ -99,6 +99,23 @@ public partial class CombatController
             return Wait(0.45);
         });
 
+        keep(_session.Events.Subscribe<PincerEvent>(e => Say(e.Target, "EN TENAILLE", GoldColor)));
+
+        keep(_session.Events.Subscribe<PointsRobbedEvent>(e => Say(e.Target, $"−{e.Points} PD", GoldColor)));
+
+        keep(_session.Events.Subscribe<QuickenedEvent>(e => Say(e.Combatant, $"+{e.Steps} PAS", InfoColor)));
+
+        On<PlacesTradedEvent>(async e =>
+        {
+            // Les cases sont déjà échangées : chacun saute vers la sienne.
+            (UnitView one, UnitView two) = (_views[e.Source], _views[e.Target]);
+            (Vector3 from, Vector3 to) = (two.GlobalPosition, one.GlobalPosition);
+            one.Puff();
+            two.Puff();
+            Game.Instance.Audio.Play(Sfx.CastArcane, -4f, 1.4f);
+            await Task.WhenAll(one.Shove(new List<Vector3> { from }), two.Shove(new List<Vector3> { to }));
+        });
+
         On<AllyGuardedEvent>(e =>
         {
             _views[e.Guard].ShowFloatingText("S'INTERPOSE", GoldColor);
@@ -236,6 +253,13 @@ public partial class CombatController
 
         return $"Renverser le rocher : {view.Rules.ToppleCost} PD   ·   {end}";
     }
+
+    /// <summary>Un mot au-dessus d'un combattant, à son tour dans la file des animations.</summary>
+    private void Say(Combatant who, string text, Color color) => _pending.Enqueue(() =>
+    {
+        _views[who].ShowFloatingText(text, color);
+        return Task.CompletedTask;
+    });
 
     /// <summary>Ce qu'une poussée prévue fera, en clair.</summary>
     private static string DescribePush(CombatantPushedEvent push) => push.End switch

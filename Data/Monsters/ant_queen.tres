@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/queen_acid.tres" id="r9"]
 [ext_resource type="Resource" path="res://Data/Cards/queen_shriek.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Monsters/ant_soldier.tres" id="r11"]
+[ext_resource type="Resource" path="res://Data/Cards/trophy_queen.tres" id="trophy_queen"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -77,3 +78,5 @@ Companion = ExtResource("r11")
 CompanionCount = 4
 Visual = SubResource("s0")
 Loot = [SubResource("s1"), SubResource("s2")]
+SkillCard = ExtResource("trophy_queen")
+SkillDropChance = 1.0

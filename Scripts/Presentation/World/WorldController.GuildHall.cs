@@ -485,11 +485,17 @@ public partial class WorldController
             return "Ce papier n'est plus valable.";
         }
 
+        ClauseResource? clause = ClauseOf(quest)?.Clause;
         if (!Board.Tear(questId, _guild, _inventory, PlaySeconds))
         {
             return !QuestBoard.IsNear(_guild.Rank, quest.MinRank)
                 ? $"Rang {quest.MinRank} : la guilde ne te la confiera pas."
                 : $"Tu mènes déjà {_guild.MaxActive} quêtes. Va d'abord en rendre une au comptoir, ou t'en désister.";
+        }
+
+        if (clause is not null)
+        {
+            _clauses.Take(questId, clause.ToDefinition());
         }
 
         _otherHandAt = _time + OtherHandDelay;
@@ -625,7 +631,7 @@ public partial class WorldController
             QuestBoard.IsNear(_guild.Rank, quest.MinRank))
         {
             Seed = seed + ((mark?.Times ?? 0) * 101),
-            Note = mark is null ? string.Empty : Hall?.Board.Notes.NoteFor(mark) ?? string.Empty,
+            Note = mark is not null ? Hall?.Board.Notes.NoteFor(mark) ?? string.Empty : ClauseOf(quest) is { } clause ? ClauseNote(clause.Clause, seed) : string.Empty,
             OldReward = gold > quest.RewardGold ? Coins.Text(quest.RewardGold) : string.Empty,
             Urgent = quest.Urgent,
             Dirt = mark is null ? 0f : Mathf.Min(1f, 0.45f + (mark.Times * 0.2f)),

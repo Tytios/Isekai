@@ -56,17 +56,43 @@ public static class Consumables
 }
 
 /// <summary>
-/// Repos au campement établi en pleine nature (§7.1) : il peut être interrompu par une attaque
-/// nocturne si des monstres hostiles rôdent près du camp. Le repos ne rend alors que la moitié.
+/// La nuit au bivouac (§7.1) : on y mange, on y soigne son arme, et on y dort. Près d'un village elle est tranquille ; loin de
+/// tout, ou quand des bêtes rôdent, on peut être réveillé au milieu de la nuit.
 /// </summary>
 public static class CampRest
 {
-    /// <summary>Chance d'attaque par monstre hostile à proximité (sur 100), plafonnée.</summary>
+    /// <summary>Chance d'être réveillé par bête hostile à proximité (sur 100).</summary>
     public const int ChancePerThreat = 20;
 
     public const int MaxChance = 60;
 
-    /// <summary>Le repos est-il interrompu ? Aucun risque sans monstre hostile autour.</summary>
-    public static bool Interrupted(int nearbyThreats, Common.IRandom random)
-        => nearbyThreats > 0 && random.Next(0, 100) < Math.Min(MaxChance, nearbyThreats * ChancePerThreat);
+    /// <summary>Distance (en dalles) au village le plus proche jusqu'où personne ne vient, puis ce que chaque dalle ajoute.</summary>
+    public const int QuietCells = 6;
+
+    public const int ChancePerCell = 2;
+
+    /// <summary>L'éloignement seul ne va pas plus loin que ça.</summary>
+    public const int MaxFar = 30;
+
+    /// <summary>Le ventre vide, on ne reprend que cette part de ce qui manque.</summary>
+    public const float HungryShare = 0.6f;
+
+    /// <summary>Ce qu'une soirée au coin du feu rend à une arme ou à une pièce de tenue, et jusqu'où.</summary>
+    public const float CareShare = 0.25f;
+
+    public const float CareCeiling = 0.75f;
+
+    /// <summary>Chance (sur 100) d'être réveillé par une bête.</summary>
+    public static int WakeChance(int threats, int cellsFromVillage)
+        => Math.Min(MaxChance, (Math.Max(0, threats) * ChancePerThreat) + Math.Clamp((cellsFromVillage - QuietCells) * ChancePerCell, 0, MaxFar));
+
+    /// <summary>Comment la nuit s'annonce : 0 calme, 1 un craquement, 2 ça rôde, 3 ça grogne.</summary>
+    public static int Mood(int chance) => chance switch { <= 0 => 0, <= 15 => 1, <= 35 => 2, _ => 3 };
+
+    /// <summary>PV au réveil. Réveillé en pleine nuit, on n'a repris que la moitié.</summary>
+    public static int HpAfter(int hp, int maxHp, bool fed, bool woken)
+    {
+        float gained = Math.Max(0, maxHp - hp) * (fed ? 1f : HungryShare) * (woken ? 0.5f : 1f);
+        return Math.Min(maxHp, hp + (int)MathF.Round(gained));
+    }
 }

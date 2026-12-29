@@ -13,3 +13,4 @@ Description = "Pain noir, fromage sec et viande fumée. Rend 10 d'endurance."
 Price = 2
 BuyPrice = 8
 RestoreStamina = 10
+IsFood = true

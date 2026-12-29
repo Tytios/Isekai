@@ -18,7 +18,7 @@
 | ⏸️ | **Trois histoires et six épreuves de rang** : textes provisoires de ma main (et ceux des premiers jours), à corriger (résumés dans `Docs/lore.md`, §9 bis) | 26/12 |
 | ⏸️ | **Sept nouvelles musiques** : je ne peux pas les entendre ; me dire lesquelles changer (donjons, donjons profonds, capitale, neige, trois airs de fête) | 27/12 |
 | ⏸️ | **Manette** : l'essayer avec une vraie, je n'ai pu que simuler ses boutons | 25/12 |
-| ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` (refait le 28/12) à ton ami et l'essayer entre deux ordinateurs | 27/12 |
+| ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` (refait le 29/12) à ton ami et l'essayer entre deux ordinateurs | 27/12 |
 | ⏸️ | **Maison familiale** : lit gratuit de 20 h à 5 h, soupe jusqu’à la moitié des PV, à confirmer | 25/12 |
 | ⏸️ | **Images de trismega** : confirmer leur licence avant de vendre (cinématique, gueules des bêtes, bannières) | 24/12 |
 | ⏸️ | **Noms à valider** : capitale, zones, villages, habitants, qui vit avec qui, qui vend quoi et qui est maître de quel métier | 25/12 |
@@ -30,6 +30,8 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Sept nouveautés du 29/12** : prise en tenaille, bêtes qui soignent ou couvrent les leurs, gobelins chapardeurs, une carte par bête marquante, contrats à condition, nuit au bivouac, début réglé sur ta vraie partie | 29/12 |
+| ✅ | **Coup préparé, pierres et épaules** : le coup attend qu’on vienne au contact, une seule pierre par gobelin, bras le long du corps en marchant | 29/12 |
 | ✅ | **Tes retours du 29/12** : armes rééquilibrées, fuite à 5 PD depuis une sortie, avec son bouton doré, pierres et branches à ramasser sur leur case, vacoa près du départ, plantes rares au bon niveau ; petit jeu « frappe là où ça brille » (forge, pierre en plein air, mortier) et pièces parfaites ; lit, soupe, auberge et lits à la guilde ; double clic, surpoids, fenêtres stables ; tous les textes relus | 29/12 |
 | ✅ | **Fluidité et confort** : plus de 100 images par seconde en 2K, option **HDR** (à juger sur ton écran), invites et parade discrètes, cartes plus lentes à monter | 29/12 |
 | ✅ | **Équipement et métiers** : chaque pièce se voit sur le héros, ensembles à bonus, armes par niveau, gestes de récolte refaits, dépeceur de la guilde (noms Ursule et Tancrède à valider) | 28/12 |

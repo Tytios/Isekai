@@ -897,7 +897,9 @@ def arm(m, s):
     k = (.80 if f else .96) * (1 + (s.get("carrure", 1) - 1) * .75) + fat * .28
     z = 1.86
     bulk = lambda x: 1 + (muscle - .3) * .42 * (gauss(x - .250, .055) + gauss(x - .440, .080) + gauss(x - .700, .080))
-    shape = [(.110, .052, .066, .004, z - .036, blend(CHEST, UP, .15)), (.170, .066, .076, .004, z - .020, blend(CHEST, UP, .4)), (.235, .068, .070, .002, z - .008, blend(CHEST, UP, .85)), (.310, .066, .067, .002, z - .002, UP), (.380, .058, .062, .002, z, UP), (.450, .060, .062, -.002, z, UP), (.520, .054, .056, .006, z, UP),
+    # Bras baissé, tout ce qui suit l'humérus en deçà de l'articulation remonte : trop de poids ici, et l'épaule fait une
+    # boule au-dessus du col, comme chez un haltérophile. Le côté du cou reste donc au buste, et descend en pente.
+    shape = [(.110, .048, .046, .004, z - .044, CHEST), (.170, .056, .052, .004, z - .046, blend(CHEST, UP, .05)), (.235, .058, .052, .002, z - .040, blend(CHEST, UP, .38)), (.300, .058, .054, .002, z - .022, blend(CHEST, UP, .88)), (.380, .056, .057, .002, z - .010, UP), (.450, .058, .058, -.002, z - .006, UP), (.520, .054, .056, .006, z, UP),
              (.580, .046, .047, .016, z, UP), (.625, .045, .046, .021, z, blend(UP, LOW, .5)), (.690, .054, .050, .014, z, LOW), (.760, .051, .046, .011, z, LOW), (.850, .040, .036, .008, z, LOW), (.930, .030, .0265, .005, z, blend(LOW, HAND, .15)), (.972, .029, .025, .004, z, blend(LOW, HAND, .7))]
     base = [(x, r1 * k * bulk(x), r2 * k * bulk(x), d1, d2, w) for x, r1, r2, d1, d2, w in shape]
     sleeve, fore, cuff = s["manches"]

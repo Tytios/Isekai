@@ -35,6 +35,12 @@ public sealed record AiProfile
     /// <summary>Tireur ou mage : frappe de loin et s'écarte de ceux qui viennent au contact.</summary>
     public bool KeepsDistance { get; init; }
 
+    /// <summary>Encaisse pour les siens : prend à sa place le premier coup de chaque tour porté à un voisin.</summary>
+    public bool Guards { get; init; }
+
+    /// <summary>Chapardeur : ramasse ce qui traîne sur son chemin, et s'en sert contre le héros.</summary>
+    public bool Scavenges { get; init; }
+
     /// <summary>
     /// Mémoire (§9) : l'espèce a appris à se méfier des coups préparés. Même sans instinct, même
     /// en meute, le monstre sort de leur portée.

@@ -114,3 +114,4 @@ Companion = ExtResource("r14")
 CompanionCount = 2
 Visual = SubResource("s0")
 Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("drop_iron_gauntlets"), SubResource("drop_iron_boots")]
+Guards = true

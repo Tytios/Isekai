@@ -227,6 +227,78 @@ public sealed partial class CombatSession
         }
     }
 
+    /// <summary>Attire la cible vers celui qui tire, case par case, tant que rien ne gêne et sans monter une butte.</summary>
+    public void Pull(Combatant source, Combatant target, int distance)
+    {
+        if (!target.IsActive || IsOver || _unmoved == target)
+        {
+            return;
+        }
+
+        if (target.IsHeavy || target.Perks.Rooted > 0)
+        {
+            Events.Publish(new CombatantPushedEvent(source, target, System.Array.Empty<HexCoord>(), PushEnd.Held, null));
+            return;
+        }
+
+        HexCoord last = target.Position;
+        List<HexCoord> path = ChargePath(target.Position, source).Take(distance).TakeWhile(c =>
+        {
+            bool climbs = HeightDifference(c, last) > 0;
+            last = c;
+            return !climbs;
+        }).ToList();
+        if (path.Count > 0)
+        {
+            Settle(target, path[^1]);
+            Events.Publish(new CombatantPushedEvent(source, target, path, PushEnd.Free, null));
+            foreach (HexCoord _ in path.Where(c => Burns(target, c)))
+            {
+                Harm(target, TerrainHarm.Fire, FireDamage(target));
+            }
+        }
+    }
+
+    /// <summary>Deux combattants échangent leurs places ; un poids lourd ne bouge pas.</summary>
+    public void TradePlaces(Combatant source, Combatant target)
+    {
+        if (target.IsHeavy || _unmoved == target)
+        {
+            Events.Publish(new CombatantPushedEvent(source, target, System.Array.Empty<HexCoord>(), PushEnd.Held, null));
+            return;
+        }
+
+        (HexCoord mine, HexCoord theirs) = (source.Position, target.Position);
+        Settle(source, theirs);
+        Settle(target, mine);
+        Events.Publish(new PlacesTradedEvent(source, target));
+    }
+
+    /// <summary>Le change de case malgré lui : s'il filait par la sortie, c'est raté.</summary>
+    private void Settle(Combatant moved, HexCoord cell)
+    {
+        moved.Position = cell;
+        if (moved.IsFleeing && !_exitCells.Contains(cell))
+        {
+            moved.IsFleeing = false;
+            Events.Publish(new FleeFailedEvent(moved));
+        }
+    }
+
+    /// <summary>Il aura ces PD de moins au prochain tour ; on ne cumule pas deux larcins.</summary>
+    public void Rob(Combatant target, int points)
+    {
+        target.LostDecisionPoints = System.Math.Max(target.LostDecisionPoints, points);
+        Events.Publish(new PointsRobbedEvent(target, points));
+    }
+
+    /// <summary>Quelques pas de plus, pour ce tour seulement.</summary>
+    public void Quicken(Combatant combatant, int steps)
+    {
+        combatant.StepsLeft += steps * combatant.MoveCostMultiplier;
+        Events.Publish(new QuickenedEvent(combatant, steps));
+    }
+
     // ───────────────────────────── Feu, glace, toiles ─────────────────────────────
 
     /// <summary>Cette case peut-elle prendre feu ?</summary>
@@ -393,15 +465,40 @@ public sealed partial class CombatSession
             : null;
 
     /// <summary>
-    /// L'allié qui s'interposera si <paramref name="attacker"/> frappe <paramref name="target"/> :
-    /// il doit avoir reçu « protège-moi », se tenir à côté, et ne pas l'avoir déjà fait ce tour.
+    /// Celui qui prendra ce coup à la place de la cible, une fois par tour : l'allié à qui le héros a dit « Protège-moi »,
+    /// ou la grosse bête qui se tient à côté des siens.
     /// </summary>
     public Combatant? GuardOf(Combatant target, Combatant attacker)
-        => Order is { Kind: AllyOrderKind.Protect } order && order.Leader == target && attacker.Team != target.Team
-            ? AlliesOf(target)
-                .Where(a => a.Ai is not null && a.GuardedRound != Round && a.Position.DistanceTo(target.Position) <= 1)
-                .OrderByDescending(a => a.Hp)
-                .ThenBy(a => a.Id)
-                .FirstOrDefault()
-            : null;
+        => attacker.Team == target.Team ? null : AlliesOf(target)
+            .Where(a => a.Ai is not null && a.GuardedRound != Round && a.Position.DistanceTo(target.Position) <= 1
+                && ((Order is { Kind: AllyOrderKind.Protect } order && order.Leader == target) || (a.Ai.Guards && target.Ai is not { Guards: true } && !IsChanting(a))))
+            .OrderByDescending(a => a.Hp)
+            .ThenBy(a => a.Id)
+            .FirstOrDefault();
+
+    /// <summary>
+    /// Dégâts gagnés au contact, depuis <paramref name="from"/>, sur une cible prise en tenaille : l'un des siens juste en
+    /// face, ou un arbre, un rocher, un mur dans son dos (§7.5 bis).
+    /// </summary>
+    /// <remarks>Une rafale n'y gagne qu'un point par coup : sinon les armes rapides le compteraient trois fois.</remarks>
+    public int PincerBonus(Combatant source, HexCoord from, Combatant target, CardDefinition card)
+    {
+        if (card.Kind != CardKind.Attack || source.Team == target.Team || from.DistanceTo(target.Position) != 1)
+        {
+            return 0;
+        }
+
+        HexCoord behind = (target.Position * 2) - from;
+        bool caught = AlliesOf(source).Any(a => a.Position == behind)
+            || (Arena.TryGet(behind, out HexCell solid) && solid.Feature != HexFeature.None && !CanStand(behind));
+        return !caught ? 0 : card.Effects.OfType<DamageEffect>().Sum(e => e.Hits) > 1 ? Math.Min(1, Rules.PincerDamage) : Rules.PincerDamage;
+    }
+
+    /// <summary>Le plus mal en point des siens, lui compris, à cette distance et en vue (<c>null</c> : personne n'est blessé).</summary>
+    public Combatant? MostHurt(Combatant healer, int range)
+        => AlliesOf(healer).Append(healer)
+            .Where(a => a.IsActive && a.Hp < a.MaxHp && a.Position.DistanceTo(healer.Position) <= range && (a == healer || HexPathfinder.HasLineOfSight(Arena, healer.Position, a.Position)))
+            .OrderByDescending(a => a.MaxHp - a.Hp)
+            .ThenBy(a => a.Id)
+            .FirstOrDefault();
 }

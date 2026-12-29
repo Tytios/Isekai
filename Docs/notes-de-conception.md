@@ -330,6 +330,12 @@ Deux chemins : l'arme de fortune (épieu durci, lance de silex, épieu de veneur
 - Certaines branches ne se débloquent que selon la façon dont la carte a été utilisée (ex. Estoc utilisé souvent depuis une hauteur → Estoc plongeant).
 - À décider : l'évolution remplace-t-elle la carte d'origine, ou celle-ci reste-t-elle disponible ? (Prototype : elle la remplace et repart du niveau 1. À confirmer.)
 
+### 7.2 bis Une carte par bête marquante (29/12/2026, demandé par l'auteur, réalisé)
+
+- Battre le chef des bandits, le golem, la Reine, le liche, le géant, l'ancien dragon ou le Rieur donne à coup sûr sa carte. Les grandes bêtes et les maîtres de donjon donnaient déjà la leur.
+- Chacune fait ce que rien d'autre ne fait : voler des PD, frapper avec sa parade, échanger les places, attirer, reprendre sa dernière attaque, marcher plus loin, tout repousser. Aucune n'est gratuite.
+- Images : photos des modèles 3D (`Tools/blender/illustrer_cartes_betes.py`).
+
 ### 7.3 Cartes de statut (imposées par les ennemis), inspiration Slay the Spire
 
 - Certaines attaques de monstres ajoutent des cartes négatives dans la main, la pioche ou la défausse du joueur.
@@ -352,7 +358,7 @@ Exemples de coûts :
 | Carte | Source | Coût | Effet |
 |---|---|---|---|
 | Coup droit | Épée | 4 PD | Dégâts faibles, corps à corps |
-| Coup préparé | Épée | 6 PD (le reste des PD sert encore) | Un seul à la fois. Se déclenche au tour suivant, environ ×2,5 les dégâts d'un coup simple. Visible par l'ennemi, qui peut réagir |
+| Coup préparé | Épée | 5 PD (le reste des PD sert encore) | Un seul à la fois. Refait le 29/12/2026 à la demande de l'auteur : il ne vise plus personne et ne frappe plus dans le vide. Il reste prêt, d'un tour à l'autre, et tombe sur le premier ennemi qui vient au contact, ou avant le coup de celui qui y est déjà. Les bêtes ne le devinent pas. Même règle pour la hache (6 PD) et la lance (6 PD, 3 cases). |
 | Parade | Bouclier | à définir | Réduit ou annule la prochaine attaque reçue |
 | Crachat (statut) | Slime | 2 PD pour la retirer | Déplacement 2× plus cher tant qu'elle est en main |
 | Épuisement (statut) | Fatigue forte | à définir | Occupe une place en main |
@@ -647,6 +653,13 @@ Pour régler le rythme sur une vraie partie plutôt que sur des combats joués p
 - Une compétence en ajoute une ; à deux, il y en a une de plus, et le premier arrivé la prend. Les monstres n'y touchent pas.
 - Règles : `CombatSession.Litter`. Données : `Finds` du catalogue (carte, modèle, terrains).
 
+### 8.1 ter La tenaille et les rôles (29/12/2026, demandé par l'auteur, réalisé)
+
+- **Tenaille** : frapper au contact une bête coincée entre soi et un allié fait +2. Seul, un arbre, un rocher ou un mur derrière elle compte aussi (ajout de Claude, pour que la règle serve en solo). La même chose vaut contre le héros.
+- **Rôles** : le gobelin sorcier et le liche soignent les leurs. Hobgobelin, fourmi soldat, chevalier déchu et golem prennent le premier coup de chaque tour porté à un voisin (« COUVERT » s'affiche au-dessus de lui).
+- **Chapardeurs** : gobelins et bandits ramassent ce qui traîne et s'en servent. Tués avec, ils le laissent tomber.
+- **Une seule pierre en poche** : un gobelin de mêlée ne lance la sienne qu'une fois par combat, puis il vient au contact ou va en ramasser une.
+
 ### 8.2 Fuite (décidé)
 
 - On ne peut fuir que depuis une case de sortie :
@@ -914,6 +927,12 @@ personne, un repère sur la boussole ; aucune bannière.
 Ce qui a été fait en avance compte. On peut dire à Hilda qu'on connaît le chemin : plus aucun rappel. Ni ceux qui passent la formation, ni les
 anciennes parties ne les voient. Fiches dans `Data/FirstDays/`, règles dans `FirstDays`. Textes provisoires.
 
+### 10.2 bis Le début, réglé sur une vraie partie (29/12/2026, journal lu avec l'accord de l'auteur)
+
+- L'auteur partait se battre avec l'épée en bois sans finir la formation, qui restait bloquée sur le mannequin. Désormais, vaincre une vraie bête passe les leçons : Hilda attend avec l'épée et la tenue.
+- Il enchaînait trois combats à 11 PV sur 30 : jusqu'au niveau 3, sous 40 % des PV, la ligne d'objectif dit où dormir.
+- Équilibre mesuré avant et après les nouvelles règles : les groupes sont un peu plus jouables aux niveaux 1 à 3, le reste ne bouge pas.
+
 ### 10.3 La mort (23/12/2026, demandé par l'auteur)
 
 L'expérience du combat est toujours perdue. Le joueur choisit ensuite où il se réveille :
@@ -1010,6 +1029,12 @@ Règles dans la simulation : `TavernBrawl` (déroulé des bagarres), `TavernDeco
 #### 10.5.3 Une seule annonce rouge au tableau (24/12/2026)
 
 - Plus aucune quête prioritaire n'apparaît en exploration. Le tableau est revu le matin ; il porte au plus une annonce rouge, que l'on découvre en le lisant.
+
+### 10.5 ter Contrats à condition (29/12/2026, demandé par l'auteur, réalisé)
+
+- Une chasse sur deux porte au bas du papier une condition facultative, avec la mauvaise raison de celui qui paie (« En trois tours. J'ai une tarte au four. »). Dix conditions, dans `Data/Clauses`, à deux phrases chacune.
+- Elle se tient en un seul combat contre la bonne bête et se retente autant qu'on veut : la rater ne coûte rien. Tenue, elle ajoute 30 à 100 % à la prime.
+- On la voit en petit à côté de la quête suivie, dorée une fois tenue.
 
 ### 10.6 Quêtes ratées et mensonges (23/12/2026, réalisé)
 
@@ -1148,6 +1173,12 @@ Le monde avance par quarts de journée, que le héros regarde ou non. Tout est d
 - **Dépeçage** : une grosse bête laisse une carcasse. On la débite sur place en quartiers de 15 kg, à démonter soi-même au niveau 3 du métier, ou à confier au dépeceur de la guilde.
 - **Le dépeceur de la guilde (28/12/2026, demandé par l'auteur, réalisé)** : chaque hall a sa salle de dépeçage, derrière une porte à côté de la cheminée. Les bêtes de plus de 100 kg ne se débitent que là : on les marque, la charrette de la guilde les emporte, et la première attend sur la table. Deux choix : garder les parties de valeur (la guilde en prend une sur cinq) ou tout lui vendre (moins un cinquième). Ursule à La Croisée, Tancrède à Combegrise, maître Ansgar à Hautegarde, seul à ouvrir les noyaux.
 - **Cheval** : il s'achète à l'écurie, porte 60 kg dans ses sacoches, marche plus vite et sprinte plus longtemps. Touche H pour monter ou descendre.
+
+### 11.6 bis Le bivouac (29/12/2026, demandé par l'auteur, réalisé)
+
+- Au feu de camp, deux choix faits d'avance qu'un clic change : quoi manger, quoi entretenir. Puis on dort jusqu'au matin.
+- Nourri, on retrouve tous ses PV et l'endurance du plat ; le ventre vide, 60 % de ce qui manque. L'entretien rend un quart de la solidité, jamais au-dessus des trois quarts.
+- Le risque d'être réveillé vient de l'éloignement du village (30 % au plus) et des bêtes proches (20 % chacune), 60 % en tout. Une phrase le dit avant de dormir. Réveillé, on n'a repris que la moitié, il est deux heures du matin, et la bête frappe la première.
 
 ### 11.7 Le temps passe quand on n'est pas là (24/12/2026, validé par l'auteur, réalisé)
 
@@ -1315,7 +1346,7 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 
 - **Mort** : remplacé le 23/12/2026 par le choix du retour (§10.3).
 - **Rattrapage** : remplacé le 24/12/2026 par le temps d'absence (§11.7).
-- **Consommables et campement** : sac en exploration (touche I ou Tab). Un kit de campement déplace le camp à côté du héros (un seul camp à la fois). Se reposer au camp avec des monstres hostiles à 3 dalles ou moins risque une attaque nocturne (20 % par monstre, 60 % au plus) : repos à moitié, rôdeurs en alerte.
+- **Consommables et campement** : sac en exploration (touche I ou Tab). Un kit de campement déplace le camp à côté du héros (un seul camp à la fois). La nuit au camp est décrite en §11.6 bis.
 - **Équipement (§7.1, §7.7)** : armes en données (`Data/Weapons/`). Avec un bouclier, l'arme ne fournit que 3 cartes au deck, au choix. Changer d'arme est permis partout, depuis le sac ; chaque équipement garde son propre deck (§7.18, qui a remplacé les cartes « mortes » le 26/12/2026). L'arc se tient à deux mains (pas de bouclier).
 - **Cartes hybrides (§6)** : débloquées quand deux familles atteignent un niveau. Première : Charge au bouclier (épée + bouclier, niveau 2 chacune).
 - **Gros monstre solitaire (§9)** : le Loup alpha (niveau 6, 55 PV) défend un territoire de 3 dalles : il attaque tout intrus vu, quel que soit son niveau. Carte Charge : fonce en ligne droite, +1 dégât par case, un obstacle l'arrête.

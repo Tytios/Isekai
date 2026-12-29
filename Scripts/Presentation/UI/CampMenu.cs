@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Presentation.World;
 using Isekai.Simulation.Progression;
 
 namespace Isekai.Presentation.UI;
@@ -33,7 +34,12 @@ public partial class CampMenu : CanvasLayer
     private Func<string, Simulation.Cards.CardTrait?> _traitOf = _ => null;
     private Func<(int Hp, int MaxHp)> _health = null!;
     private Stamina _stamina = null!;
-    private Func<string?> _rest = null!;
+    private Action _sleep = null!;
+    private Func<BivouacView>? _night;
+    private HBoxContainer _evening = null!;
+    private Button _supperButton = null!;
+    private Button _careButton = null!;
+    private Label _mood = null!;
     private Func<string, string?> _canAdd = _ => null;
     private Label _notice = null!;
     private MenuBanner _title = null!;
@@ -57,6 +63,11 @@ public partial class CampMenu : CanvasLayer
 
     /// <summary>Cuisiner, préparer des fioles… près du feu.</summary>
     public event Action? TradesRequested;
+
+    /// <summary>Autre chose à manger, autre chose à entretenir.</summary>
+    public event Action? SupperTurned;
+
+    public event Action? CareTurned;
 
     private ScrollContainer _comboPage = null!;
     private VBoxContainer _comboBox = null!;
@@ -121,14 +132,26 @@ public partial class CampMenu : CanvasLayer
         _notice = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart }.Tint(ReadyColor);
         box.AddChild(_notice);
 
+        // La soirée : deux choix, faits d'avance, qu'un clic change. On peut dormir sans les lire.
+        _mood = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center };
+        box.AddChild(_mood);
+        _evening = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        _evening.AddThemeConstantOverride("separation", 24);
+        _supperButton = Turn(() => SupperTurned?.Invoke());
+        _supperButton.ExpandIcon = true;
+        _careButton = Turn(() => CareTurned?.Invoke());
+        _evening.AddChild(_supperButton);
+        _evening.AddChild(_careButton);
+        box.AddChild(_evening);
+
         var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         actions.AddThemeConstantOverride("separation", 24);
-        _restButton = new Button { Text = "SE REPOSER", CustomMinimumSize = new Vector2(240, 0) };
+        _restButton = new Button { Text = "DORMIR", CustomMinimumSize = new Vector2(240, 0) };
         _restButton.Pressed += () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Confirm);
-            _notice.Text = _rest() ?? string.Empty;
-            Refresh();
+            Close();
+            _sleep();
         };
         _tradesButton = new Button { Text = "MÉTIERS", CustomMinimumSize = new Vector2(240, 0) };
         _tradesButton.Pressed += () =>
@@ -168,13 +191,15 @@ public partial class CampMenu : CanvasLayer
     /// <param name="cards">Toutes les cartes connues, par identifiant (évolutions comprises).</param>
     /// <param name="health">PV actuels et maximum du héros.</param>
     /// <param name="stamina">Endurance du héros (fatigue, §7.8).</param>
-    /// <param name="rest">Action de repos (soigne le héros et récupère de la fatigue) ; renvoie un message éventuel (attaque nocturne).</param>
+    /// <param name="sleep">Passer la nuit ici.</param>
     /// <param name="canAdd">Motif du refus d'ajouter une carte au deck (équipement), ou <c>null</c>.</param>
     /// <param name="readOnly">Écran Deck : consultation seule, hors du feu de camp.</param>
     /// <param name="combos">Enchaînements des armes portées (relus à chaque changement du deck).</param>
+    /// <param name="night">Ce que promet la nuit (repas, entretien, danger).</param>
     /// <param name="traitOf">Trait gravé dans une carte (par identifiant).</param>
-    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Func<string?> rest, Func<string, string?>? canAdd = null, bool readOnly = false, Func<string, Simulation.Cards.CardTrait?>? traitOf = null, Func<IReadOnlyList<ComboLine>>? combos = null)
+    public void Open(HeroProgress progress, IReadOnlyDictionary<string, CardResource> cards, Func<(int Hp, int MaxHp)> health, Stamina stamina, Action sleep, Func<string, string?>? canAdd = null, bool readOnly = false, Func<string, Simulation.Cards.CardTrait?>? traitOf = null, Func<IReadOnlyList<ComboLine>>? combos = null, Func<BivouacView>? night = null)
     {
+        _night = night;
         _combos = combos ?? Array.Empty<ComboLine>;
         _showCombos = Array.IndexOf(OS.GetCmdlineUserArgs(), "--combos") >= 0;
         _traitOf = traitOf ?? (_ => null);
@@ -192,12 +217,48 @@ public partial class CampMenu : CanvasLayer
         _cards = cards;
         _health = health;
         _stamina = stamina;
-        _rest = rest;
+        _sleep = sleep;
         _notice.Text = string.Empty;
         _evolutionBox.Visible = false;
         Visible = true;
         Game.Instance.Audio.PlayUi(UiSound.Notice);
         Refresh();
+    }
+
+    /// <summary>Un mot au bas de la fenêtre.</summary>
+    public void Tell(string text) => _notice.Text = text;
+
+    private Button Turn(Action turned)
+    {
+        var button = new Button { CustomMinimumSize = new Vector2(330, 48) };
+        button.Pressed += () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            turned();
+            Refresh();
+        };
+        return button;
+    }
+
+    private void ShowEvening()
+    {
+        BivouacView? night = _night?.Invoke();
+        _evening.Visible = night is { Supper: not null } or { Care: not null };
+        _mood.Visible = night is not null;
+        if (night is null)
+        {
+            return;
+        }
+
+        _supperButton.Visible = night.Supper is not null;
+        _supperButton.Icon = night.SupperIcon;
+        _supperButton.Text = night.Supper is { Length: > 0 } food ? $"MANGER : {GameTranslation.Say(food)}" : "SANS MANGER";
+        _supperButton.TooltipText = "Bien nourri, on se réveille avec tous ses PV. Clique pour changer.";
+        _careButton.Visible = night.Care is not null;
+        _careButton.Text = $"ENTRETENIR : {night.Care}";
+        _careButton.TooltipText = "Une soirée au coin du feu : un quart de sa solidité, jamais comme neuf. Clique pour changer.";
+        _mood.Text = night.Mood;
+        _mood.Tint(night.Danger switch { 0 => Inks.Good, 1 => Inks.Text, 2 => Inks.Gold, _ => Inks.Ember });
     }
 
     private void Close()
@@ -217,10 +278,7 @@ public partial class CampMenu : CanvasLayer
         (int hp, int maxHp) = _health();
         string xp = _progress.NextLevelXp is { } next ? $"XP {_progress.Xp} / {next}" : "XP max";
         _summary.Text = $"NIVEAU {_progress.Level}  ·  {xp}  ·  PV {hp} / {maxHp}  ·  ENDURANCE {_stamina.Current} / {_stamina.Max}  ·  DECK {_progress.Deck.Count} / {_progress.DeckSlots}";
-        // Le campement ne remonte l'endurance que jusqu'à son plafond (moins bien que l'auberge).
-        bool rested = hp >= maxHp && _stamina.Current >= System.Math.Min(_stamina.Max, _stamina.Rules.CampRestStamina);
-        _restButton.Disabled = rested;
-        _restButton.Text = rested ? "REPOSÉ" : "SE REPOSER";
+        ShowEvening();
 
         foreach (Node child in _grid.GetChildren())
         {

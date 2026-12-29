@@ -318,6 +318,56 @@ public partial class WorldController
             return;
         }
 
+        if (scene == "bivouac")
+        {
+            // De quoi souper, une arme fatiguée et un héros mal en point ; « --far=… » pour un coin moins tranquille.
+            new[] { "travel_ration", "hearty_stew" }.ToList().ForEach(i => _inventory.Add(i, 2));
+            _upkeep.Use(_loadout.MainHand!.Id, SolidityOf(_loadout.MainHand.Id), SolidityOf(_loadout.MainHand.Id) * 7 / 10);
+            _heroHp = MaxHeroHp / 3;
+            MoveCamp(CampSpotNearHero() ?? _camp);
+            OpenCamp();
+            return;
+        }
+
+        if (scene is "clause" or "clauses")
+        {
+            // Trois chasses avec leur clause, dont une tenue : au carnet, ou suivies à l'écran.
+            QuestDefinition[] hunts = _guild.Quests.Where(q => q.Kind == QuestKind.Hunt && q.MinRank == AdventurerRank.F).Take(3).ToArray();
+            for (int i = 0; i < hunts.Length; i++)
+            {
+                _guild.Accept(hunts[i].Id, _inventory, PlaySeconds);
+                _clauses.Take(hunts[i].Id, ClauseRules[i * 3]);
+            }
+
+            _clauses.Judge(hunts[0].Id, ClauseRules[0], new FightFacts());
+            RefreshTracking();
+            if (scene == "clause")
+            {
+                OpenJournal();
+            }
+
+            return;
+        }
+
+        if (scene == "trophies")
+        {
+            Species.Select(s => s.SkillCard).OfType<Data.CardResource>().Where(c => c.Id.StartsWith("trophy_", StringComparison.Ordinal)).DistinctBy(c => c.Id).ToList().ForEach(c => _progress.TryAddToCollection(c.Id));
+            OpenDeck();
+            return;
+        }
+
+        if (scene == "covered")
+        {
+            WorldMonster big = Extra(Species.First(m => m.Id == "hobgoblin"), _heroCell.Neighbor(HexDirection.East));
+            _campBreached = true;
+            TryEngage(true, big, foes: new List<WorldMonster> { big, Extra(Species.First(m => m.Id == "goblin_raider"), big.Cell), Extra(Species.First(m => m.Id == "goblin_shaman"), big.Cell) });
+            _campBreached = false;
+            await Frames(5);
+            _combat?.SkipPreparation();
+            _combat?.ShowReady();
+            return;
+        }
+
         if (scene == "versions")
         {
             // Une carte mûre et ses deux voies, au feu de camp ; et une autre déjà choisie.

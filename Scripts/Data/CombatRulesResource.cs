@@ -85,6 +85,10 @@ public partial class CombatRulesResource : Resource
     [Export(PropertyHint.Range, "0,5")]
     public int HeightDamageBonus { get; set; } = 1;
 
+    /// <summary>Dégâts en plus au contact sur une cible prise en tenaille, §7.5 bis.</summary>
+    [Export(PropertyHint.Range, "0,10")]
+    public int PincerDamage { get; set; } = 2;
+
     /// <summary>Rayon de l'extrait de terrain où se joue le combat (§8.1 : 7 à 10 cases… réduit pour le prototype).</summary>
     [ExportGroup("Terrain")]
     [Export(PropertyHint.Range, "3,12")]
@@ -258,6 +262,7 @@ public partial class CombatRulesResource : Resource
         MoraleBreakThreshold = MoraleBreakThreshold,
         HeightRangeBonus = HeightRangeBonus,
         HeightDamageBonus = HeightDamageBonus,
+        PincerDamage = PincerDamage,
         ShockDamage = ShockDamage,
         ShockRatio = ShockRatio,
         ToppleCost = ToppleCost,
