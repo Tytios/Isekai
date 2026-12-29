@@ -331,6 +331,43 @@ public partial class TacticalCamera : Node3D
         Camera.Rotation = new Vector3(Camera.Rotation.X, 0f, Mathf.DegToRad(MaxShakeRollDegrees) * shake * _shakeNoise.GetNoise2D(time * 14f, 50f));
     }
 
+    /// <summary>
+    /// Tourne la caméra vers le côté dégagé le plus proche de celui qu'on voulait : en sortant d'une maison, « derrière le
+    /// héros », c'est dans le toit.
+    /// </summary>
+    /// <param name="at">Le héros.</param>
+    /// <param name="yaw">L'orientation voulue si rien ne gêne.</param>
+    /// <param name="heart">La place du village : la caméra reste de ce côté, ailleurs elle finirait dans un arbre.</param>
+    public void FaceClear(Vector3 at, float yaw, Vector3 heart)
+    {
+        float pitch = Mathf.DegToRad(_pitch), best = yaw;
+        int most = -9;
+        for (int turn = 0; turn <= 12; turn++)
+        {
+            // Tout droit, puis un peu d'un côté, un peu de l'autre, de plus en plus loin.
+            float tried = yaw + (((turn + 1) / 2) * (turn % 2 == 0 ? -1f : 1f) * Mathf.Pi / 6f);
+            Vector3 Point(float share) => at + new Basis(Vector3.Up, tried) * new Vector3(0f, _lift + (Mathf.Sin(pitch) * _targetDistance * share), Mathf.Cos(pitch) * _targetDistance * share);
+            int free = 0;
+            while (free < 8 && IsBlocked?.Invoke(Point((free + 1) / 8f)) != true)
+            {
+                free++;
+            }
+
+            if (Point(1f).DistanceTo(heart) > at.DistanceTo(heart) + 3f)
+            {
+                free -= 4;
+            }
+
+            if (free > most)
+            {
+                (most, best) = (free, tried);
+            }
+        }
+
+        RestoreYaw(best);
+        _arm = 1f;
+    }
+
     /// <summary>Place la caméra au bout de son bras, au-dessus du relief.</summary>
     private void ApplyZoom(float t)
     {

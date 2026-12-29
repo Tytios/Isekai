@@ -2,6 +2,8 @@
 // dont le bord luit. Le fichier d'origine n'est jamais modifié : cadrage et marges se règlent ici.
 shader_type canvas_item;
 
+#include "res://Assets/Shaders/eye_light.gdshaderinc"
+
 #include "res://Assets/Shaders/paper_look.gdshaderinc"
 
 uniform vec2 size_px = vec2(800.0, 500.0);
@@ -29,7 +31,7 @@ void fragment() {
 	float ratio = (size_px.x / size_px.y) / (image_px.x / image_px.y);
 	vec2 span = (ratio > 1.0 ? vec2(1.0, 1.0 / ratio) : vec2(ratio, 1.0)) * (1.0 - 2.0 * MARGIN) / zoom;
 	vec2 origin = clamp(focus - span * 0.5, vec2(MARGIN), vec2(1.0 - MARGIN) - span);
-	vec3 art = texture(TEXTURE, origin + UV * span).rgb;
+	vec3 art = eye(texture(TEXTURE, origin + UV * span).rgb);
 
 	// Déchirure du bord, puis liseré de fibres claires.
 	vec2 d = min(px, size_px - px);
@@ -46,9 +48,9 @@ void fragment() {
 	float grey = dot(art, vec3(0.30, 0.59, 0.11));
 	art = mix(mix(vec3(grey), art, 0.25) * vec3(0.40, 0.46, 0.58), art, mix(0.45, 1.0, light));
 	art = mix(art, vec3(0.012, 0.022, 0.05), wet * 0.85);
-	vec3 color = mix(art, mix(vec3(0.62, 0.70, 0.82), accent, 0.45) * mix(0.55, 1.0, light), fibre * 0.8);
+	vec3 color = mix(art, mix(vec3(0.62, 0.70, 0.82), eye(accent), 0.45) * mix(0.55, 1.0, light), fibre * 0.8);
 
 	// Lueur qui déborde un peu de la feuille.
 	float glow = exp(-max(-edge, 0.0) * 0.22) * (1.0 - sheet) * 0.55 * light * ink;
-	COLOR = vec4(mix(accent, color, sheet) * tint.rgb, max(sheet * ink, glow) * tint.a);
+	COLOR = vec4(shown(mix(eye(accent), color, sheet) * eye(tint.rgb)), max(sheet * ink, glow) * tint.a);
 }

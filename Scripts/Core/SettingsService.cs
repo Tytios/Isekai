@@ -83,6 +83,24 @@ public sealed class SettingsService : IGameService
     /// <summary>La lumière rebondit sur le décor (gourmand).</summary>
     public bool GlobalLight { get; private set; }
 
+    /// <summary>
+    /// Sortie HDR : les torches, la magie et le soleil dépassent le blanc de l'écran. Il faut un écran HDR, et que Windows
+    /// l'ait activé ; sinon, le moteur revient seul à l'image ordinaire.
+    /// </summary>
+    public bool Hdr { get; private set; }
+
+    /// <summary>
+    /// Sous Windows, Godot ne sort du HDR qu'avec Direct3D 12, et le pilote se choisit avant la première image. Le jeu tourne
+    /// sous Vulkan (un peu plus rapide ici) ; allumer le HDR écrit le choix dans <see cref="DriverFile"/>, lu au lancement
+    /// suivant (« project_settings_override » du projet).
+    /// </summary>
+    public static bool HdrReady { get; } = !System.OperatingSystem.IsWindows() || RenderingServer.GetCurrentRenderingDriverName() == "d3d12";
+
+    private const string DriverFile = "user://pilote.cfg";
+
+    /// <summary>Le HDR est demandé, et ce lancement sait le faire.</summary>
+    public bool HdrOn => Hdr && HdrReady;
+
     /// <summary>L'arrière-plan devient flou en dialogue et en gros plan.</summary>
     public bool SoftBackdrop { get; private set; } = true;
 
@@ -137,6 +155,7 @@ public sealed class SettingsService : IGameService
             Compass = (bool)file.GetValue(Section, "compass", Compass);
             Journal = (bool)file.GetValue(Section, "journal", Journal);
             GlobalLight = (bool)file.GetValue(Section, "global_light", GlobalLight);
+            Hdr = (bool)file.GetValue(Section, "hdr", Hdr);
             SoftBackdrop = (bool)file.GetValue(Section, "soft_backdrop", SoftBackdrop);
             Language = (GameLanguage)Mathf.Clamp((int)file.GetValue(Section, "language", (int)Language), 0, (int)GameLanguage.English);
             Brightness = Mathf.Clamp((float)file.GetValue(Section, "brightness", Brightness), MinBrightness, MaxBrightness);
@@ -154,7 +173,7 @@ public sealed class SettingsService : IGameService
         GameTranslation.Apply(Language);
         ApplyGraphics();
         Readability.ApplyTextSize(Game.Instance.GetWindow(), TextSize);
-        Readability.ApplyColors(Game.Instance, Colors);
+        Readability.ApplyColors(Game.Instance, Colors, HdrOn);
         Engine.MaxFps = FrameLimit;
         ApplyVolume();
         // Le mode fenêtré est celui du projet : on n'y touche que pour passer en plein écran
@@ -250,7 +269,31 @@ public sealed class SettingsService : IGameService
         Save();
     }
 
-    private void ApplyGraphics() => GraphicsProfile.Apply(Game.Instance.GetWindow(), Quality, Smoothing, Upscaling);
+    private void ApplyGraphics()
+    {
+        Window window = Game.Instance.GetWindow();
+        GraphicsProfile.Apply(window, Quality, Smoothing, Upscaling);
+        if (window.HdrOutputRequested != HdrOn)
+        {
+            window.HdrOutputRequested = HdrOn;
+        }
+    }
+
+    public void SetHdr(bool on)
+    {
+        Hdr = on;
+        if (System.OperatingSystem.IsWindows())
+        {
+            var driver = new ConfigFile();
+            driver.SetValue("rendering", "rendering_device/driver.windows", on ? "d3d12" : "vulkan");
+            driver.Save(DriverFile);
+        }
+
+        ApplyGraphics();
+        Readability.ApplyColors(Game.Instance, Colors, HdrOn);
+        QualityChanged?.Invoke();
+        Save();
+    }
 
     public void SetFrameLimit(int limit)
     {
@@ -262,6 +305,7 @@ public sealed class SettingsService : IGameService
     /// <summary>Développement : « --quality=light », « --smoothing=taa », « --upscaling=fsr2quality », « --text=120 », « --colors=green », sans rien enregistrer.</summary>
     private void ForceQualityForCaptures()
     {
+        Hdr |= System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--hdr") >= 0;
         if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--global-light") >= 0)
         {
             GlobalLight = true;
@@ -315,7 +359,7 @@ public sealed class SettingsService : IGameService
     public void SetColors(ColorAid aid)
     {
         Colors = aid;
-        Readability.ApplyColors(Game.Instance, aid);
+        Readability.ApplyColors(Game.Instance, aid, HdrOn);
         Save();
     }
 
@@ -483,6 +527,7 @@ public sealed class SettingsService : IGameService
         file.SetValue(Section, "compass", Compass);
         file.SetValue(Section, "journal", Journal);
         file.SetValue(Section, "global_light", GlobalLight);
+        file.SetValue(Section, "hdr", Hdr);
         file.SetValue(Section, "soft_backdrop", SoftBackdrop);
         file.SetValue(Section, "language", (int)Language);
         file.SetValue(Section, "brightness", Brightness);

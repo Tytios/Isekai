@@ -149,6 +149,32 @@ public partial class WorldController
             await Measure("Sans elle, définition de l'écran");
             settings.TryGlobalLight(light);
             await Measure("Avec elle, définition de l'écran");
+            settings.TryRender(upscaling, smoothing);
+
+            // Puis, réglages remis, un effet éteint à la fois.
+            Viewport view = GetViewport();
+            Godot.Environment air = GetTree().Root.FindChildren("*", nameof(WorldEnvironment), true, false).OfType<WorldEnvironment>().First(e => e.Environment is not null).Environment;
+            List<Light3D> lamps = GetTree().Root.FindChildren("*", nameof(Light3D), true, false).OfType<Light3D>().Where(l => l is not DirectionalLight3D && l.IsVisibleInTree()).ToList();
+            await Measure($"Témoin ({lamps.Count} lampes, {lamps.Count(l => l.ShadowEnabled)} à ombre)");
+            foreach ((string what, Action<bool> put) in new (string, Action<bool>)[]
+            {
+                ("anticrénelage 2x", off => view.Msaa3D = off ? Viewport.Msaa.Msaa2X : Viewport.Msaa.Msaa4X),
+                ("anticrénelage éteint", off => view.Msaa3D = off ? Viewport.Msaa.Disabled : Viewport.Msaa.Msaa4X),
+                ("sans creux d'ombre (SSAO)", off => air.SsaoEnabled = !off),
+                ("sans rebonds proches (SSIL)", off => air.SsilEnabled = !off),
+                ("sans brume en volume", off => air.VolumetricFogEnabled = !off),
+                ("sans halo", off => air.GlowEnabled = !off),
+                ("ombres 4096", off => RenderingServer.DirectionalShadowAtlasSetSize(off ? 4096 : 8192, false)),
+                ("grain d'ombre bas", off => RenderingServer.DirectionalSoftShadowFilterSetQuality(off ? RenderingServer.ShadowQuality.SoftLow : RenderingServer.ShadowQuality.SoftMedium)),
+                ("soleil sans ombre", off => GetTree().Root.FindChildren("*", nameof(DirectionalLight3D), true, false).OfType<DirectionalLight3D>().ToList().ForEach(l => l.ShadowEnabled = !off)),
+                ("lampes éteintes", off => lamps.ForEach(l => l.Visible = !off)),
+            })
+            {
+                put(true);
+                await Measure(what);
+                put(false);
+            }
+
             return;
         }
 
@@ -161,14 +187,14 @@ public partial class WorldController
 
         async Task Measure(string what)
         {
-            await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
+            await ToSignal(GetTree().CreateTimer(0.6), SceneTreeTimer.SignalName.Timeout);
             int frames = Engine.GetFramesDrawn();
             ulong start = Time.GetTicksUsec();
             double process = 0, draw = 0, card = 0;
             int seen = 0;
             ulong last = start;
             var times = new List<double>();
-            while (Time.GetTicksUsec() - start < 3_000_000)
+            while (Time.GetTicksUsec() - start < 1_500_000)
             {
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 process += Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000;
@@ -336,6 +362,16 @@ public partial class WorldController
                 VisitStall(new TownInteraction("1", TownInteractionKind.OpenMenu, string.Empty, default));
             }
 
+            return;
+        }
+
+        if (scene.StartsWith("out:", StringComparison.Ordinal))
+        {
+            // Juste après être sorti d'un lieu : ce que voit la caméra.
+            RoomView? left = scene == "out:tavern" ? Tavern : scene == "out:home" ? HouseOf(Villagers[0]) : Hall;
+            ArriveIn(left);
+            await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
+            LeaveRoom();
             return;
         }
 

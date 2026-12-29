@@ -227,8 +227,8 @@ msgid "SUPÉRIEUR !"
 msgstr "SUPERIOR!"
 
 #: 
-msgid "SUPÉRIEURE ×1,5"
-msgstr "SUPERSAMPLED ×1.5"
+msgid "SUPÉRIEURE ×1,25"
+msgstr "SUPERSAMPLED ×1.25"
 
 #: 
 msgid "Si le jeu rame : finesse légère, ou FSR 2. Limiter les images par seconde fait moins chauffer un ordinateur portable."
@@ -22880,3 +22880,15 @@ msgstr "Reel in"
 #: ajout
 msgid "Bien !"
 msgstr "Good!"
+
+#: ajout
+msgid "Torches, magie et soleil plus lumineux que le blanc. Il faut un écran HDR, activé aussi dans Windows."
+msgstr "Torches, magic and sunlight brighter than white. Needs an HDR screen, with HDR turned on in Windows too."
+
+#: ajout
+msgid "HDR  ·  AU PROCHAIN LANCEMENT"
+msgstr "HDR  ·  ON NEXT LAUNCH"
+
+#: ajout
+msgid "HDR"
+msgstr "HDR"

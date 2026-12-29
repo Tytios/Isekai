@@ -1,4 +1,6 @@
 shader_type canvas_item;
+
+#include "res://Assets/Shaders/eye_light.gdshaderinc"
 // Ce qu'on n'a jamais vu, sur la carte du héros : une brume d'encre qui dérive lentement. Elle suit la
 // carte quand on la déplace (offset et zoom viennent de la feuille).
 
@@ -40,5 +42,5 @@ void fragment() {
 	float cloud = fbm(at * 1.4 + vec2(curl * 2.2) - drift);
 	// Des lignes de niveau dans la brume : elles se lisent comme un trait de plume.
 	float ink = smoothstep(0.055, 0.0, abs(fract(cloud * 7.0) - 0.5)) * 0.20;
-	COLOR = vec4(mix(deep.rgb, pale.rgb, smoothstep(0.25, 0.85, cloud)) + ink * 0.5, 1.0);
+	COLOR = vec4(shown(mix(eye(deep.rgb), eye(pale.rgb), smoothstep(0.25, 0.85, cloud)) + ink * 0.5), 1.0);
 }

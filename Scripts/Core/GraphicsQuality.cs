@@ -31,7 +31,7 @@ public enum Upscaling
     Fsr2Quality,
     Fsr2Performance,
 
-    /// <summary>Une fois et demie l'écran, puis réduite : les bords les plus nets, pour une carte solide.</summary>
+    /// <summary>Un quart de plus que l'écran de chaque côté, puis réduite : les bords les plus nets, pour une carte solide.</summary>
     Super,
 }
 
@@ -69,7 +69,7 @@ public static class GraphicsProfile
         {
             Upscaling.Fsr2Quality => 0.67f,
             Upscaling.Fsr2Performance => 0.5f,
-            Upscaling.Super => 1.5f,
+            Upscaling.Super => 1.25f,
             _ => 1f,
         };
         window.UseTaa = !rebuilt && smoothing == Smoothing.Taa;
@@ -80,6 +80,8 @@ public static class GraphicsProfile
             Smoothing.Smaa => Viewport.ScreenSpaceAAEnum.Smaa,
             _ => Viewport.ScreenSpaceAAEnum.Disabled,
         };
+        // La lumière qui rebondit est douce par nature : à demi-finesse, on ne voit pas la différence, et la carte souffle.
+        RenderingServer.GISetUseHalfResolution(true);
         RenderingServer.DirectionalShadowAtlasSetSize(quality switch { GraphicsQuality.Light => 2048, GraphicsQuality.Balanced => 4096, _ => 8192 }, false);
         RenderingServer.DirectionalSoftShadowFilterSetQuality(quality switch
         {

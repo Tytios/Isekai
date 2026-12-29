@@ -107,6 +107,7 @@ Ou à la main :
 | `--language=english` | Développement : langue du jeu (`french`, `english`), sans rien enregistrer |
 | `--missing-texts=oublis.txt` | Développement (en anglais) : écrit en quittant les textes affichés sans traduction |
 | `--water=70` / `--global-light` | Développement : au bord de l'eau, vue tournée d'autant ; allume la lumière globale |
+| `--rendering-driver d3d12` (avant `--`) avec `--hdr` | Développement : sortie HDR, sans rien enregistrer |
 | `--show=quality` / `--show=slow` | Développement (avec `--disable-vsync`) : mesure les finesses, ou ce que coûte chaque sorte d'objet |
 | `--show=stash` | Développement (avec `--house=family --give-loot`) : le coffre de la maison |
 | `--weather=rain` / `--season=autumn` | Développement : fige le temps (`clear`, `rain`, `fog`, `storm`, `snow`) ou la saison |

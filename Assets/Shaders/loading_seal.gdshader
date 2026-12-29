@@ -3,6 +3,8 @@
 shader_type canvas_item;
 render_mode blend_add;
 
+#include "res://Assets/Shaders/eye_light.gdshaderinc"
+
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
 uniform float clock = 0.0;
 uniform vec4 awakening : source_color = vec4(0.247, 0.663, 1.0, 1.0);
@@ -44,7 +46,7 @@ vec3 ring(vec2 p, float radius, float width, float part) {
 	float line = stroke(hexagon(p) - radius + wobble, width);
 	// Le tracé à venir affleure à peine ; la pointe de la plume brûle.
 	float tip = part > 0.001 && part < 0.999 ? exp(-abs(at - part) * 60.0) * line : 0.0;
-	return awakening.rgb * line * mix(0.10, 0.95, drawn) + frost.rgb * tip * 1.6;
+	return eye(awakening.rgb) * line * mix(0.10, 0.95, drawn) + eye(frost.rgb) * tip * 1.6;
 }
 
 void fragment() {
@@ -63,8 +65,8 @@ void fragment() {
 		float lit = smoothstep(float(i) / 6.0, float(i) / 6.0 + 0.10, progress);
 		vec2 q = spin(p - at, -a);
 		float gem = abs(q.x) * 1.7 + abs(q.y);
-		light += mix(awakening.rgb * 0.18, frost.rgb, lit) * smoothstep(0.052, 0.040, gem) * (0.55 + 0.45 * step(q.x, 0.0));
-		light += awakening.rgb * lit * 0.010 / (gem + 0.03) * (0.8 + 0.2 * sin(clock * 3.0 + float(i)));
+		light += mix(eye(awakening.rgb) * 0.18, eye(frost.rgb), lit) * smoothstep(0.052, 0.040, gem) * (0.55 + 0.45 * step(q.x, 0.0));
+		light += eye(awakening.rgb) * lit * 0.010 / (gem + 0.03) * (0.8 + 0.2 * sin(clock * 3.0 + float(i)));
 	}
 
 	// Signes gravés entre les deux grands hexagones : de petites barres, jamais une écriture réelle.
@@ -73,7 +75,7 @@ void fragment() {
 	float local = abs(fract(turn(p) * n) - 0.5);
 	float tall = 0.012 + 0.030 * hash(slot + 3.0);
 	float mark = smoothstep(0.10, 0.05, local) * smoothstep(tall, tall - 0.008, abs(r - 0.525));
-	light += awakening.rgb * mark * mix(0.10, 0.85, smoothstep(slot / n, slot / n + 0.05, progress));
+	light += eye(awakening.rgb) * mark * mix(0.10, 0.85, smoothstep(slot / n, slot / n + 0.05, progress));
 
 	// Poussières aspirées en spirale.
 	for (int i = 0; i < 26; i++) {
@@ -82,11 +84,11 @@ void fragment() {
 		float far = mix(1.0, 0.04, life * life);
 		float a = hash(k * 7.7) * TAU + life * 2.6;
 		float d = length(p - vec2(cos(a), sin(a)) * far);
-		light += mix(awakening.rgb, frost.rgb, hash(k * 5.3)) * (0.0016 / (d + 0.004)) * sin(life * PI) * (0.35 + progress);
+		light += mix(eye(awakening.rgb), eye(frost.rgb), hash(k * 5.3)) * (0.0016 / (d + 0.004)) * sin(life * PI) * (0.35 + progress);
 	}
 
 	// Le cœur respire, et grossit avec le monde.
-	light += awakening.rgb * exp(-r * r * mix(90.0, 14.0, progress)) * (0.35 + 0.5 * progress) * (0.9 + 0.1 * sin(clock * 2.2));
+	light += eye(awakening.rgb) * exp(-r * r * mix(90.0, 14.0, progress)) * (0.35 + 0.5 * progress) * (0.9 + 0.1 * sin(clock * 2.2));
 	light *= smoothstep(1.0, 0.86, r);
-	COLOR = vec4(light, 1.0);
+	COLOR = vec4(shown(light), 1.0);
 }

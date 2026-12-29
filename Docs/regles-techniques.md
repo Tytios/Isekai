@@ -130,3 +130,13 @@ bâtiments, on construit le modèle par script Blender. Le marquage des images g
   pour lire des fichiers d'avance, `ResourceLoader.LoadThreadedRequest`, jamais `Load` depuis une `Task`.
 - Mesurer : `--show=tour:walk` (ou `run`, `tavern`, `places`, `den`, `fight`, `menus`), un seul à la fois ; tout ce qui
   dépasse 16 ms est écrit au journal.
+- Objectif : plus de 100 images par seconde partout, en 2560×1440 et tout au maximum, sur l'ordinateur de l'auteur
+  (mesure : `--show=tour:walk`, `menus`, `fight`… et `--show=cost`, une seule à la fois).
+
+## HDR
+
+- Sous Windows, Godot ne sort du HDR qu'avec Direct3D 12. Le jeu reste sous Vulkan ; allumer « HDR » écrit `user://pilote.cfg`,
+  lu au lancement suivant (`config/project_settings_override`).
+- En HDR, l'interface se dessine en lumière « linéaire ». Tout nouvel effet `canvas_item` inclut
+  `Assets/Shaders/eye_light.gdshaderinc` : `eye()` sur les couleurs lues, `shown()` sur le résultat. Sinon il pâlit.
+- Interdits, car limités à l'image ordinaire : rendus Filmic et ACES, lueur « Soft Light ».

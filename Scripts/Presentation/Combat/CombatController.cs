@@ -870,7 +870,14 @@ public partial class CombatController : Node
                 }
 
                 await Wait(MonsterActionDelay);
-                CombatDecision decision = MonsterBrain.Decide(_session, current);
+                // Un ennemi rusé pèse beaucoup de coups : à côté, sinon l'image s'arrête. À deux, les messages de l'autre joueur
+                // peuvent changer le combat entre-temps : là, on réfléchit sur place.
+                CombatDecision decision = Partner is null ? await Task.Run(() => MonsterBrain.Decide(_session, current)) : MonsterBrain.Decide(_session, current);
+                if (!IsInstanceValid(this) || !IsInsideTree())
+                {
+                    return;
+                }
+
                 if ((!_autoplay || DemoReaction(Defense).Active) && IsParryable(current, decision, _hero))
                 {
                     _session.SetDefense(_hero, await RunDefense(current, decision.Card!.Definition));

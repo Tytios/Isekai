@@ -242,9 +242,9 @@ public partial class WorldController
         Sun.Visible = true;
         _heroView.SnapTo(DoorOf(room));
         _heroView.FaceNow(Hamlet.PlacePosition("square", 0));
-        CameraRig.RestoreYaw(Hamlet.Rotation.Y + Mathf.Pi);
-        CameraRig.SnapTo(_heroView.GlobalPosition);
         CameraRig.ZoomTo(HamletZoom);
+        CameraRig.FaceClear(_heroView.GlobalPosition, Hamlet.Rotation.Y + Mathf.Pi, Hamlet.PlacePosition("square", 0));
+        CameraRig.SnapTo(_heroView.GlobalPosition);
         Hamlet.Walker.Enter(_heroView, CameraRig, Camera);
         RefreshObjective();
         SaveNow();

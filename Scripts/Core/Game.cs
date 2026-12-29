@@ -167,6 +167,22 @@ public partial class Game : Node
         GetTree().CreateTimer(delaySeconds, processAlways: true, processInPhysics: false, ignoreTimeScale: true).Timeout += () =>
         {
             Image image = GetViewport().GetTexture().GetImage();
+            if (Settings.HdrOn)
+            {
+                // En HDR, l'image relue est en lumière « linéaire » : ramenée à ce que l'œil attend, le trop-plein coupé au blanc.
+                image.Convert(Image.Format.Rgbaf);
+                byte[] raw = image.GetData();
+                System.Span<float> values = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, float>(new System.Span<byte>(raw));
+                for (int i = 0; i < values.Length; i++)
+                {
+                    values[i] = i % 4 == 3 ? 1f : new Color(Mathf.Clamp(values[i], 0f, 1f), 0f, 0f).LinearToSrgb().R;
+                }
+
+                image = Image.CreateFromData(image.GetWidth(), image.GetHeight(), false, Image.Format.Rgbaf, raw);
+                image.Convert(Image.Format.Rgba8);
+                Log.Info(LogCategory, $"HDR : possible {DisplayServer.WindowIsHdrOutputSupported()}, actif {DisplayServer.WindowIsHdrOutputEnabled()}, blanc le plus vif {GetWindow().GetOutputMaxLinearValue():0.0}.");
+            }
+
             Error error = image.SavePng(path);
             if (error == Error.Ok)
             {

@@ -117,7 +117,7 @@ public partial class WorldController
                     {
                         open();
                         await Leg($"{name}, ouverture {round}", 2.5);
-                        Press("ui_cancel");
+                        Press(InputActions.Cancel);
                         await Leg($"{name}, fermeture {round}", 1);
                     }
                 }

@@ -28,7 +28,7 @@ public static class Readability
     public static void ApplyTextSize(Window window, int percent) => window.ContentScaleFactor = percent / 100f;
 
     /// <summary>Pose le filtre par-dessus tout le reste, ou l'enlève : sans aide choisie, il ne coûte rien.</summary>
-    public static void ApplyColors(Node owner, ColorAid aid)
+    public static void ApplyColors(Node owner, ColorAid aid, bool hdr)
     {
         if (aid == ColorAid.None)
         {
@@ -47,5 +47,6 @@ public static class Readability
         }
 
         ((ShaderMaterial)_filter.Material).SetShaderParameter("aid", (int)aid);
+        ((ShaderMaterial)_filter.Material).SetShaderParameter("hdr", hdr);
     }
 }

@@ -163,7 +163,7 @@ Embellir sans ajouter un polygone ni refaire une texture : dans un style à face
   terre, elle noircissait les personnages.
 - **Luminosité au choix** (gamma, 70 à 160 %) : ouvre surtout les ombres, sur le monde seulement ; l'interface ne bouge pas. En pause, le
   voile du menu s'efface pendant qu'on règle.
-- **Définition au choix, jamais imposée** : entière par défaut ; FSR 2 (deux niveaux) pour une carte qui peine ; supérieure (×1,5, puis
+- **Définition au choix, jamais imposée** : entière par défaut ; FSR 2 (deux niveaux) pour une carte qui peine ; supérieure (×1,25, puis
   réduite) pour les bords les plus propres. Avec MSAA ×4, c'est le plus beau réglage. MSAA ×8 n'apportait rien de visible, TAA floute.
   À 2K sur une RX 9070 XT, village : entière 226 images par seconde, FSR 2 267, supérieure 135, tout au maximum 112.
   Ni DLSS, ni FSR 3 ou 4, ni génération d'images dans le moteur.

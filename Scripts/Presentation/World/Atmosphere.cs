@@ -289,6 +289,7 @@ public partial class Atmosphere : Node3D
         layer.AddChild(screen);
         ApplyBrightness();
         Game.Instance.Settings.BrightnessChanged += ApplyBrightness;
+        Game.Instance.Settings.QualityChanged += ApplyBrightness;
 
         _heroLight = new OmniLight3D { Name = "HeroLantern", LightColor = _data.LampColor, OmniRange = 9f, OmniAttenuation = 1.4f, ShadowEnabled = false, LightVolumetricFogEnergy = 0.4f };
         AddChild(_heroLight);
@@ -299,9 +300,14 @@ public partial class Atmosphere : Node3D
     {
         Game.Instance.Settings.QualityChanged -= ApplyQuality;
         Game.Instance.Settings.BrightnessChanged -= ApplyBrightness;
+        Game.Instance.Settings.QualityChanged -= ApplyBrightness;
     }
 
-    private void ApplyBrightness() => _grade.SetShaderParameter("brightness", Game.Instance.Settings.Brightness);
+    private void ApplyBrightness()
+    {
+        _grade.SetShaderParameter("brightness", Game.Instance.Settings.Brightness);
+        _grade.SetShaderParameter("hdr", Game.Instance.Settings.HdrOn);
+    }
 
     private void ApplyQuality()
     {

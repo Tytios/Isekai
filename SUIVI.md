@@ -30,7 +30,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
-| ✅ | **Passe de fluidité** : tout le jeu mesuré, lieu par lieu ; à-coups supprimés dans la marche, aux portes, au village, en combat et dans les menus ; image contrôlée partout, rien n’a changé d’aspect | 29/12 |
+| ✅ | **Passe de fluidité** : tout le jeu mesuré, à-coups supprimés, plus de 100 images par seconde partout en 2K avec tout au maximum ; caméra bien placée en sortant des maisons ; option **HDR** (à juger sur ton écran) | 29/12 |
 | ✅ | **Retours de ta partie du 29/12** : parade en tout petit au-dessus de la tête, sans voile ni bandeau ; cartes quatre fois plus lentes à monter (tes niveaux sont gardés) ; gros à-coups supprimés au lac, au village et surtout au hall | 29/12 |
 | ✅ | **Invites discrètes** : la touche dans un hexagone posé sur l’objet, un seul mot qui part avec l’habitude ; la quête en une ligne fine sous ton panneau, qui s’efface et revient quand elle avance | 29/12 |
 | ✅ | **Passe de contrôle de l’image et du jeu** : plus de panneaux blancs géants, neige sur les toits, caméra qui passe devant les maisons, nom des villages sur leur porche, bois et filons refaits, héros habillé à sa création ; équilibre mesuré, rien à changer | 28/12 |

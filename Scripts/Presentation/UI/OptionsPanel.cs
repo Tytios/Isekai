@@ -252,6 +252,15 @@ public partial class OptionsPanel : VBoxContainer
             .TooltipText = "La lumière rebondit sur le décor. À couper si le jeu ralentit.";
         AddSwitch(second, "FLOU D'ARRIÈRE-PLAN", settings.SoftBackdrop, settings.SetSoftBackdrop)
             .TooltipText = "Quand tu parles à quelqu'un, et sur les grands coups. Éteint en finesse légère.";
+        HBoxContainer third = Pair(box);
+        string HdrText() => settings.Hdr == settings.HdrOn ? "HDR" : "HDR  ·  AU PROCHAIN LANCEMENT";
+        CheckButton hdr = null!;
+        hdr = AddSwitch(third, HdrText(), settings.Hdr, on =>
+        {
+            settings.SetHdr(on);
+            hdr.Text = HdrText();
+        });
+        hdr.TooltipText = "Torches, magie et soleil plus lumineux que le blanc. Il faut un écran HDR, activé aussi dans Windows.";
         Button limit = null!;
         limit = AddButton(box, LimitText(settings.FrameLimit), () =>
         {
@@ -320,7 +329,7 @@ public partial class OptionsPanel : VBoxContainer
     {
         Upscaling.Fsr2Quality => "FSR 2, QUALITÉ",
         Upscaling.Fsr2Performance => "FSR 2, PERFORMANCE",
-        Upscaling.Super => "SUPÉRIEURE ×1,5",
+        Upscaling.Super => "SUPÉRIEURE ×1,25",
         _ => "ENTIÈRE",
     };
 

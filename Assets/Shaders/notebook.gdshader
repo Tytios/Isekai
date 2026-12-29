@@ -4,6 +4,8 @@
 // (« bleed ») pour que la couverture, l'ombre et la lueur débordent.
 shader_type canvas_item;
 
+#include "res://Assets/Shaders/eye_light.gdshaderinc"
+
 #include "res://Assets/Shaders/paper_look.gdshaderinc"
 
 uniform vec2 size_px = vec2(800.0, 600.0);
@@ -140,11 +142,11 @@ void fragment() {
 			// La grille affleure là où la lueur passe, et à peine ailleurs.
 			float inside = smoothstep(0.0, 6.0, depth);
 			light += power * inside * watermark(px / 58.0 + seed) * (0.035 + 0.30 * comet * exp(-depth / 70.0));
-			vec3 shine = mix(accent.rgb, vec3(0.88, 0.96, 1.0), clamp(line * comet * 0.9, 0.0, 0.85));
+			vec3 shine = mix(eye(accent.rgb), vec3(0.88, 0.96, 1.0), clamp(line * comet * 0.9, 0.0, 0.85));
 			float gain = clamp(light, 0.0, 1.0);
 			result.rgb = mix(result.rgb, shine, gain * (1.0 - result.a)) + shine * light * result.a;
 			result.a = max(result.a, gain);
 		}
 	}
-	COLOR = result;
+	COLOR = vec4(shown(result.rgb), result.a);
 }

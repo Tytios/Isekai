@@ -4,6 +4,8 @@
 // le shader : aucun nœud ni texture, coût négligeable.
 shader_type canvas_item;
 
+#include "res://Assets/Shaders/eye_light.gdshaderinc"
+
 uniform vec4 color_top : source_color = vec4(0.035, 0.055, 0.11, 1.0);
 uniform vec4 color_bottom : source_color = vec4(0.01, 0.015, 0.035, 1.0);
 uniform vec4 accent : source_color = vec4(0.247, 0.663, 1.0, 1.0);
@@ -37,24 +39,24 @@ void fragment() {
 	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
 	vec2 p = (UV - 0.5) * vec2(aspect, 1.0);
 
-	vec3 col = mix(color_top.rgb, color_bottom.rgb, UV.y);
+	vec3 col = mix(eye(color_top.rgb), eye(color_bottom.rgb), UV.y);
 
 	// Grille hexagonale, plus visible vers le bas de l'écran.
 	vec4 h = hex_coords(p * hex_scale + vec2(0.0, TIME * 0.12));
 	float edge = 0.5 - hex_distance(h.xy);
 	float line = smoothstep(0.035, 0.0, edge);
 	float grid_fade = mix(0.25, 1.0, UV.y);
-	col += accent.rgb * line * 0.07 * grid_fade;
+	col += eye(accent.rgb) * line * 0.07 * grid_fade;
 
 	// Quelques cases qui s'allument lentement, au hasard.
 	float cell_seed = hash(dot(h.zw, vec2(12.9898, 78.233)));
 	float pulse = smoothstep(0.92, 1.0, sin(TIME * 0.5 + cell_seed * 60.0) * 0.5 + 0.5);
-	col += accent.rgb * pulse * 0.06 * smoothstep(0.5, 0.1, hex_distance(h.xy)) * grid_fade;
+	col += eye(accent.rgb) * pulse * 0.06 * smoothstep(0.5, 0.1, hex_distance(h.xy)) * grid_fade;
 
 	// Halos : bleu derrière le titre, violet discret en bas.
-	col += accent.rgb * 0.12 * exp(-dot(p - vec2(0.0, -0.18), p - vec2(0.0, -0.18)) * 4.0);
+	col += eye(accent.rgb) * 0.12 * exp(-dot(p - vec2(0.0, -0.18), p - vec2(0.0, -0.18)) * 4.0);
 	vec2 low = p - vec2(0.0, 0.62);
-	col += accent_rare.rgb * 0.07 * exp(-dot(low, low) * 3.0);
+	col += eye(accent_rare.rgb) * 0.07 * exp(-dot(low, low) * 3.0);
 
 	// Particules qui montent.
 	for (int i = 0; i < particle_count; i++) {
@@ -66,12 +68,12 @@ void fragment() {
 		float d = length(p - vec2(x, y));
 		float radius = 0.002 + hash(fi * 3.3) * 0.003;
 		float flicker = 0.6 + 0.4 * sin(TIME * 3.0 + fi * 5.0);
-		vec3 tint = mix(accent.rgb, accent_rare.rgb, step(0.82, hash(fi * 5.1)));
+		vec3 tint = mix(eye(accent.rgb), eye(accent_rare.rgb), step(0.82, hash(fi * 5.1)));
 		col += tint * (smoothstep(radius, 0.0, d) * 0.9 + radius * 0.012 / (d + 0.002)) * flicker;
 	}
 
 	// Vignette.
 	col *= 1.0 - 0.6 * dot(p * 0.85, p * 0.85);
 
-	COLOR = vec4(col, 1.0);
+	COLOR = vec4(shown(col), 1.0);
 }

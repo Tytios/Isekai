@@ -2,6 +2,8 @@
 // Ni bruit ni étincelles : un dégradé, un filet, un reflet lent.
 shader_type canvas_item;
 
+#include "res://Assets/Shaders/eye_light.gdshaderinc"
+
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
 uniform float clock = 0.0;
 uniform vec2 size = vec2(640.0, 40.0);
@@ -40,16 +42,16 @@ void fragment() {
 	float full = channel * (1.0 - smoothstep(-soft, soft, ahead)) * step(0.001, progress);
 
 	float along = clamp((p.x - start) / max(front - start, 1.0), 0.0, 1.0);
-	vec3 light = mix(deep.rgb, awakening.rgb, smoothstep(0.0, 0.85, along));
-	light = mix(light, frost.rgb, smoothstep(0.80, 1.0, along) * 0.75);
+	vec3 light = mix(eye(deep.rgb), eye(awakening.rgb), smoothstep(0.0, 0.85, along));
+	light = mix(light, eye(frost.rgb), smoothstep(0.80, 1.0, along) * 0.75);
 	// Un volume discret : plus clair en haut, plus sombre en bas.
 	light *= 1.0 - 0.28 * smoothstep(-HALF, HALF, p.y);
 	// Un reflet large et doux glisse de temps en temps.
 	float sweep = (fract(clock * 0.28) * 1.6 - 0.3) * (front - start) + start;
-	light += frost.rgb * 0.22 * exp(-pow((p.x - sweep) / 46.0, 2.0));
+	light += eye(frost.rgb) * 0.22 * exp(-pow((p.x - sweep) / 46.0, 2.0));
 
-	vec3 col = mix(night.rgb, light, full);
-	col = mix(col, mix(awakening.rgb * 0.55, frost.rgb, 0.25 * step(ahead, 0.0)), border);
+	vec3 col = mix(eye(night.rgb), light, full);
+	col = mix(col, mix(eye(awakening.rgb) * 0.55, eye(frost.rgb), 0.25 * step(ahead, 0.0)), border);
 	float alpha = max(body * 0.88, border * 0.85);
 
 	// La lueur ne déborde que là où la lumière est passée, et un peu plus à sa pointe.
@@ -57,6 +59,6 @@ void fragment() {
 	float halo = exp(-max(outer, 0.0) / 6.0) * passed * 0.20 * step(0.001, progress);
 	halo += exp(-length(vec2((p.x - front) * 0.8, p.y)) / 9.0) * 0.42 * smoothstep(0.0, 0.03, progress);
 	halo *= 1.0 - smoothstep(size.y * 0.5 - 8.0, size.y * 0.5, abs(p.y));
-	col = mix(awakening.rgb, col, alpha) + frost.rgb * halo * 0.35 * alpha;
-	COLOR = vec4(col, max(alpha, halo * (1.0 - alpha)));
+	col = mix(eye(awakening.rgb), col, alpha) + eye(frost.rgb) * halo * 0.35 * alpha;
+	COLOR = vec4(shown(col), max(alpha, halo * (1.0 - alpha)));
 }
