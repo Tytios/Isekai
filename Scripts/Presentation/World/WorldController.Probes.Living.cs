@@ -588,6 +588,7 @@ public partial class WorldController
         Note(NoteKind.Session, PlayJournal.Opened);
         Note(NoteKind.Rare, "Essai");
         WriteJournalReport();
+        _journalReport.Wait();
         _journalFile = null;
         List<JournalNote> read = PlayJournal.Read(System.IO.File.ReadLines(file + ".jsonl")).ToList();
         Probe(read.Count >= 2 && read[1].What == "Essai", "le journal de partie ne se relit pas");

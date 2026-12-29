@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 
 namespace Isekai.Presentation.World;
@@ -25,11 +26,15 @@ public enum ContourKind
 /// Chaque maillage reçoit une coque : le même maillage, aux normales lissées. Nos modèles sont à
 /// facettes, chaque arête y a plusieurs normales ; gonflés tels quels, ils s'ouvriraient aux arêtes.
 /// La coque garde les os : elle suit les personnages animés.
+/// Lire un maillage dans la carte graphique et lisser ses normales prend jusqu'à deux images : les coques courantes se
+/// préparent pendant le chargement (<see cref="Prepare"/>), les autres à côté, et leur contour arrive un instant plus tard.
 /// </remarks>
 public sealed class Contour
 {
     private const string ShellName = "Contour";
     private static readonly Dictionary<Mesh, ArrayMesh> Shells = new();
+    private static readonly Dictionary<Mesh, Task<List<(Godot.Collections.Array Surface, Vector3[] Normals)>>> Drafts = new();
+    private static ulong _lastRead;
     private static readonly Dictionary<(ContourKind Kind, bool Strong), ShaderMaterial> Materials = new();
 
     private Dictionary<Node3D, (ContourKind Kind, bool Strong)> _shown = new();
@@ -51,14 +56,18 @@ public sealed class Contour
             }
         }
 
+        var late = new List<Node3D>();
         foreach ((Node3D node, (ContourKind Kind, bool Strong) look) in wanted)
         {
-            if (!_shown.TryGetValue(node, out (ContourKind Kind, bool Strong) before) || before != look)
+            if ((!_shown.TryGetValue(node, out (ContourKind Kind, bool Strong) before) || before != look)
+                && !Draw(node, MaterialOf(look.Kind, look.Strong)))
             {
-                Draw(node, MaterialOf(look.Kind, look.Strong));
+                late.Add(node);
             }
         }
 
+        // Une coque manque encore : on redemandera à la prochaine image.
+        late.ForEach(n => wanted.Remove(n));
         _shown = wanted;
     }
 
@@ -67,13 +76,32 @@ public sealed class Contour
     /// <summary>Nombre d'objets soulignés (sondes).</summary>
     public int Count => _shown.Count;
 
-    private static void Draw(Node3D root, Material material)
+    /// <summary>Prépare d'avance les coques de ces objets, sous l'écran de chargement.</summary>
+    /// <returns>Combien de maillages n'étaient pas encore prêts.</returns>
+    public static int Prepare(IEnumerable<Node3D> roots)
     {
+        _ = MaterialOf(ContourKind.Collect, false);
+        List<Mesh> missing = roots.SelectMany(Meshes).Where(m => m.Name != ShellName && m.Mesh is not null).Select(m => m.Mesh).Distinct().Where(m => !Shells.ContainsKey(m)).ToList();
+        missing.ForEach(m => Drafts[m] = Smooth(m));
+        missing.ForEach(m => Finish(m, Drafts[m].Result));
+        return missing.Count;
+    }
+
+    /// <returns>Faux si une coque n'est pas encore prête.</returns>
+    private static bool Draw(Node3D root, Material material)
+    {
+        bool complete = true;
         foreach (MeshInstance3D mesh in Meshes(root).Where(m => m.Name != ShellName && m.Mesh is not null).ToList())
         {
             if (mesh.GetNodeOrNull<MeshInstance3D>(ShellName) is not { } shell)
             {
-                shell = new MeshInstance3D { Name = ShellName, Mesh = ShellOf(mesh.Mesh), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Skin = mesh.Skin };
+                if (ShellOf(mesh.Mesh!) is not { } hull)
+                {
+                    complete = false;
+                    continue;
+                }
+
+                shell = new MeshInstance3D { Name = ShellName, Mesh = hull, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Skin = mesh.Skin };
                 mesh.AddChild(shell);
                 if (mesh.Skin is not null && mesh.GetNodeOrNull(mesh.Skeleton) is { } skeleton)
                 {
@@ -88,6 +116,8 @@ public sealed class Contour
 
             shell.MaterialOverride = material;
         }
+
+        return complete;
     }
 
     private static void Remove(Node3D root)
@@ -123,55 +153,79 @@ public sealed class Contour
         return material;
     }
 
-    private static ArrayMesh ShellOf(Mesh mesh)
+    /// <summary>La coque de ce maillage, ou <c>null</c> le temps de la préparer : une seule lecture par image.</summary>
+    private static ArrayMesh? ShellOf(Mesh mesh)
     {
         if (Shells.TryGetValue(mesh, out ArrayMesh? shell))
         {
             return shell;
         }
 
+        if (Drafts.TryGetValue(mesh, out var draft))
+        {
+            return draft.IsCompleted ? Finish(mesh, draft.Result) : null;
+        }
+
+        if (_lastRead != Engine.GetProcessFrames())
+        {
+            _lastRead = Engine.GetProcessFrames();
+            Drafts[mesh] = Smooth(mesh);
+        }
+
+        return null;
+    }
+
+    /// <summary>Lit le maillage, puis lisse ses normales sur un autre fil.</summary>
+    private static Task<List<(Godot.Collections.Array Surface, Vector3[] Normals)>> Smooth(Mesh mesh)
+    {
         // La sortie d'un donjon n'a que des faces tournées vers la salle : gonflées, elles deviendraient de grands panneaux
         // blancs vues de derrière. On n'y souligne que la porte.
-        // Même point, même normale, quels que soient la facette et le matériau.
-        static Vector3I Key(Vector3 v) => new(Mathf.RoundToInt(v.X * 2000f), Mathf.RoundToInt(v.Y * 2000f), Mathf.RoundToInt(v.Z * 2000f));
         bool Is(int surface, string kind) => mesh.SurfaceGetMaterial(surface)?.ResourceName.StartsWith(kind, System.StringComparison.Ordinal) == true;
         List<int> all = Enumerable.Range(0, mesh.GetSurfaceCount()).ToList();
         List<int> kept = all.Any(i => Is(i, "paroi")) ? all.Where(i => Is(i, "porte")).ToList() : all;
-        var surfaces = kept.Select(mesh.SurfaceGetArrays).ToList();
-        var normals = new Dictionary<Vector3I, HashSet<Vector3I>>();
-        foreach (Godot.Collections.Array surface in surfaces)
+        List<Godot.Collections.Array> surfaces = kept.Select(mesh.SurfaceGetArrays).ToList();
+        List<(Vector3[] Points, Vector3[] Directions)> read = surfaces.Select(s => (s[(int)Mesh.ArrayType.Vertex].AsVector3Array(), s[(int)Mesh.ArrayType.Normal].AsVector3Array())).ToList();
+        return Task.Run(() =>
         {
-            Vector3[] points = surface[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-            Vector3[] directions = surface[(int)Mesh.ArrayType.Normal].AsVector3Array();
-            for (int i = 0; i < directions.Length; i++)
+            // Même point, même normale, quels que soient la facette et le matériau.
+            static Vector3I Key(Vector3 v) => new(Mathf.RoundToInt(v.X * 2000f), Mathf.RoundToInt(v.Y * 2000f), Mathf.RoundToInt(v.Z * 2000f));
+            var normals = new Dictionary<Vector3I, HashSet<Vector3I>>();
+            foreach ((Vector3[] points, Vector3[] directions) in read)
             {
-                if (!normals.TryGetValue(Key(points[i]), out HashSet<Vector3I>? around))
+                for (int i = 0; i < directions.Length; i++)
                 {
-                    normals[Key(points[i])] = around = new HashSet<Vector3I>();
+                    if (!normals.TryGetValue(Key(points[i]), out HashSet<Vector3I>? around))
+                    {
+                        normals[Key(points[i])] = around = new HashSet<Vector3I>();
+                    }
+
+                    // Une facette découpée en plusieurs triangles ne compte qu'une fois.
+                    around.Add((Vector3I)(directions[i] * 50f).Round());
                 }
-
-                // Une facette découpée en plusieurs triangles ne compte qu'une fois.
-                around.Add((Vector3I)(directions[i] * 50f).Round());
             }
-        }
 
-        var smooth = normals.ToDictionary(n => n.Key, n => n.Value.Aggregate(Vector3.Zero, (sum, d) => sum + d).Normalized());
-        shell = new ArrayMesh();
-        foreach (Godot.Collections.Array surface in surfaces)
+            var smooth = normals.ToDictionary(n => n.Key, n => n.Value.Aggregate(Vector3.Zero, (sum, d) => sum + d).Normalized());
+            return surfaces.Zip(read, (surface, r) => (surface, r.Points.Select(p => smooth.TryGetValue(Key(p), out Vector3 n) && n != Vector3.Zero ? n : Vector3.Up).ToArray())).ToList();
+        });
+    }
+
+    private static ArrayMesh Finish(Mesh mesh, List<(Godot.Collections.Array Surface, Vector3[] Normals)> draft)
+    {
+        var shell = new ArrayMesh();
+        foreach ((Godot.Collections.Array surface, Vector3[] normals) in draft)
         {
-            Vector3[] points = surface[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var arrays = new Godot.Collections.Array();
             arrays.Resize((int)Mesh.ArrayType.Max);
-            arrays[(int)Mesh.ArrayType.Vertex] = points;
-            arrays[(int)Mesh.ArrayType.Normal] = points.Select(p => smooth.TryGetValue(Key(p), out Vector3 n) && n != Vector3.Zero ? n : Vector3.Up).ToArray();
+            arrays[(int)Mesh.ArrayType.Vertex] = surface[(int)Mesh.ArrayType.Vertex];
+            arrays[(int)Mesh.ArrayType.Normal] = normals;
             arrays[(int)Mesh.ArrayType.Index] = surface[(int)Mesh.ArrayType.Index];
             arrays[(int)Mesh.ArrayType.Bones] = surface[(int)Mesh.ArrayType.Bones];
             arrays[(int)Mesh.ArrayType.Weights] = surface[(int)Mesh.ArrayType.Weights];
-            bool eight = surface[(int)Mesh.ArrayType.Weights].AsFloat32Array().Length >= points.Length * 8 && points.Length > 0;
+            bool eight = surface[(int)Mesh.ArrayType.Weights].AsFloat32Array().Length >= normals.Length * 8 && normals.Length > 0;
             shell.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, flags: eight ? Mesh.ArrayFormat.FlagUse8BoneWeights : 0);
         }
 
-        Shells[mesh] = shell;
-        return shell;
+        Drafts.Remove(mesh);
+        return Shells[mesh] = shell;
     }
 }

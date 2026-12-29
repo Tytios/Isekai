@@ -790,6 +790,21 @@ public partial class HexGridView : Node3D
     /// ne contiennent qu'un maillage, sans transformation : on peut le réutiliser tel quel.
     /// </summary>
     public static Mesh? LoadMesh(string path)
+        => Loaded.TryGetValue(path, out Mesh? known) ? known : Loaded[path] = ReadMesh(path);
+
+    // Gardés d'un combat à l'autre : relire les tuiles et les rochers arrêtait l'image à chaque début de combat.
+    private static readonly Dictionary<string, Mesh?> Loaded = new();
+
+    /// <summary>Lit d'avance tout ce qui garnit un terrain de combat.</summary>
+    public static void Prepare()
+    {
+        foreach (string path in FeatureModels.Values.SelectMany(v => v.Select(m => m.Path)).Concat(CaveRocks.Select(m => m.Path)).Concat(PavedTiles).Concat(DirtTiles).Concat(CaveTiles).Concat(GrassTiles).Append(WaterTile).Distinct())
+        {
+            LoadMesh(path);
+        }
+    }
+
+    private static Mesh? ReadMesh(string path)
     {
         if (GD.Load<PackedScene>(path)?.Instantiate() is not { } root)
         {

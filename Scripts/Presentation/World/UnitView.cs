@@ -717,18 +717,40 @@ public partial class UnitView : Node3D
             return;
         }
 
-        var material = new StandardMaterial3D
+        StandardMaterial3D material = Kept("ghost", new()
         {
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             AlbedoColor = color,
-        };
+        });
         foreach (Node node in _model.FindChildren("*", nameof(MeshInstance3D), true, false))
         {
             var mesh = (MeshInstance3D)node;
             mesh.MaterialOverride = material;
             mesh.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         }
+    }
+
+    // Le moteur oublie un effet dès que plus rien ne s'en sert, puis le recompile au coup suivant : jusqu'à 30 ms d'arrêt.
+    // Un exemplaire de chaque reste donc en vie.
+    private static readonly Dictionary<string, StandardMaterial3D> Keepsakes = new();
+
+    /// <summary>Ce matériau d'effet, dont un exemplaire reste toujours en mémoire.</summary>
+    public static StandardMaterial3D Kept(string name, StandardMaterial3D material)
+    {
+        Keepsakes.TryAdd(name, material);
+        return material;
+    }
+
+    /// <summary>Joue tous les effets de combat une fois, sous l'écran de chargement : la carte graphique les connaît ensuite.</summary>
+    public void Rehearse()
+    {
+        Vector3 from = GlobalPosition + Vector3.Back;
+        Armed = true;
+        CritBurst(from, Colors.White);
+        Puff();
+        PopNumber("0123456789", Colors.White);
+        ShowFloatingText("!", Colors.White);
     }
 
     /// <summary>Teinte brièvement tout le modèle (blanc à l'impact, doré pour une parade parfaite…).</summary>
@@ -740,12 +762,12 @@ public partial class UnitView : Node3D
         }
 
         // Un matériau « par-dessus » partagé par tous les maillages du modèle : un seul fondu à animer.
-        _flashMaterial ??= new StandardMaterial3D
+        _flashMaterial ??= Kept("flash", new()
         {
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             BlendMode = BaseMaterial3D.BlendModeEnum.Add,
-        };
+        });
         foreach (Node node in _model.FindChildren("*", nameof(MeshInstance3D), true, false))
         {
             ((MeshInstance3D)node).MaterialOverlay = _flashMaterial;
@@ -843,7 +865,7 @@ public partial class UnitView : Node3D
         {
             Mesh = mesh,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            MaterialOverride = new StandardMaterial3D
+            MaterialOverride = Kept("entaille", new()
             {
                 ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
                 Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
@@ -851,7 +873,7 @@ public partial class UnitView : Node3D
                 CullMode = BaseMaterial3D.CullModeEnum.Disabled,
                 NoDepthTest = true,
                 AlbedoColor = color * 1.6f,
-            },
+            }),
         };
         AddChild(glare);
         return glare;
@@ -1539,8 +1561,11 @@ public partial class UnitView : Node3D
     {
         _silhouette = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/silhouette.gdshader") };
         _silhouette.SetShaderParameter("tint", color);
+        _outlined.Clear();
         ApplySilhouette();
     }
+
+    private readonly Dictionary<Material, Material> _outlined = new();
 
     private void ApplySilhouette()
     {
@@ -1556,8 +1581,14 @@ public partial class UnitView : Node3D
                 // Copie : la matière d'origine est partagée avec les autres personnages.
                 if (mesh.GetActiveMaterial(i) is { } material && material.NextPass != _silhouette)
                 {
-                    var copy = (Material)material.Duplicate();
-                    copy.NextPass = _silhouette;
+                    // Gardée d'une tenue à l'autre : recopier tout le héros à chaque changement coûtait une image.
+                    if (!_outlined.TryGetValue(material, out Material? copy))
+                    {
+                        copy = (Material)material.Duplicate();
+                        copy.NextPass = _silhouette;
+                        _outlined[material] = copy;
+                    }
+
                     mesh.SetSurfaceOverrideMaterial(i, copy);
                 }
             }

@@ -32,14 +32,14 @@ public partial class WeaponTrail : MeshInstance3D
         TopLevel = true;
         Mesh = _ribbon;
         CastShadow = ShadowCastingSetting.Off;
-        MaterialOverride = new StandardMaterial3D
+        MaterialOverride = UnitView.Kept("sillage", new()
         {
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             BlendMode = BaseMaterial3D.BlendModeEnum.Add,
             CullMode = BaseMaterial3D.CullModeEnum.Disabled,
             VertexColorUseAsAlbedo = true,
-        };
+        });
         SetProcess(false);
     }
 

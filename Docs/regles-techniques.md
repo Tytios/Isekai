@@ -120,3 +120,13 @@ bâtiments, on construit le modèle par script Blender. Le marquage des images g
 - Tester : `dotnet test`
 - Lancer depuis l'éditeur : F5. Options après `--` : `--start=Exploration`, `--offline`.
 - Headless (vérification automatique) : `Godot_v4.7.2-stable_mono_win64_console.exe --headless --path . --quit-after 300 -- --start=Exploration`
+
+## Fluidité : rien de lourd dans une image
+
+- Ce qui servira en jeu se prépare **sous l'écran de chargement** : `WorldController.Rehearse` y joue d'avance un terrain de
+  combat, les effets de coup, les contours et une sauvegarde. Un nouvel effet ou une nouvelle matière s'y ajoute.
+- Une matière créée à la volée passe par `UnitView.Kept`, pour que la carte graphique ne la prépare qu'une fois.
+- Un long calcul pur (combat lointain, rapport, lissage) se fait dans une `Task`, **sans toucher aux objets de Godot** ;
+  pour lire des fichiers d'avance, `ResourceLoader.LoadThreadedRequest`, jamais `Load` depuis une `Task`.
+- Mesurer : `--show=tour:walk` (ou `run`, `tavern`, `places`, `den`, `fight`, `menus`), un seul à la fois ; tout ce qui
+  dépasse 16 ms est écrit au journal.

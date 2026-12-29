@@ -393,11 +393,32 @@ public partial class CombatGroundView : Node3D
         CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
     };
 
-    private static StandardMaterial3D Matte(Color color, float alpha) => new()
+    private static StandardMaterial3D Matte(Color color, float alpha) => UnitView.Kept(alpha < 1f ? "ground_clear" : "ground_solid", new()
     {
         AlbedoColor = color with { A = alpha },
         Transparency = alpha < 1f ? BaseMaterial3D.TransparencyEnum.Alpha : BaseMaterial3D.TransparencyEnum.Disabled,
         CullMode = BaseMaterial3D.CullModeEnum.Disabled,
         Roughness = 0.8f,
-    };
+    });
+
+    /// <summary>Une flamme, une plaque et une pierre, sous l'écran de chargement : le premier feu n'arrête plus le combat.</summary>
+    public static Node3D Rehearse(Vector3 at)
+    {
+        var node = new Node3D { Name = "GroundRehearsal", ProcessMode = ProcessModeEnum.Always, Position = at };
+        node.AddChild(LampView.Flames(0.3f, 1f));
+        foreach (float alpha in new[] { 0.5f, 1f })
+        {
+            node.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.2f, Height = 0.05f, RadialSegments = 6, Rings = 1, Material = Matte(Stone, alpha) } });
+        }
+
+        StandardMaterial3D threat = Matte(Danger, 0.4f), spark = Matte(Spark, 0.9f);
+        (threat.EmissionEnabled, threat.Emission) = (true, Danger);
+        spark.ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded;
+        node.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.2f, BottomRadius = 0.2f, Height = 0.02f, RadialSegments = 6, Rings = 1, Material = threat }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        node.AddChild(Bolt(Vector3.Zero, Vector3.Up, 3, spark));
+        UnitView.Kept("threat", threat);
+        UnitView.Kept("spark", spark);
+        node.TreeEntered += () => node.CreateTween().TweenCallback(Callable.From(node.QueueFree)).SetDelay(1.0);
+        return node;
+    }
 }

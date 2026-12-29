@@ -9,5 +9,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- CS1591 : commentaire XML manquant. On documente ce qui compte, pas chaque membre trivial. -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- Toujours optimisé : la version jouable tourne avec cette compilation-là, et sans cela tout le jeu est plus lent. -->
+    <Optimize>true</Optimize>
   </PropertyGroup>
 </Project>

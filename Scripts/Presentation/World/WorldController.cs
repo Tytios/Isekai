@@ -378,9 +378,12 @@ public partial class WorldController : Node3D
         RefreshExplorationHud();
         Log.Info(LogCategory, $"Zone prête : {_map.Count} cases, {_monsters.Count} monstres.");
         // Deux images sous le rideau : la carte graphique y prépare ses matériaux, au lieu de saccader à l'arrivée.
+        Node3D[] cast = Rehearse();
         await Stage(0.98f, "Presque…");
         await Stage(1f, "Bon retour.");
         await Game.Instance.Loading.LetRead();
+        System.Array.ForEach(cast, c => c.QueueFree());
+        Hud.ShowExploration();
         // Le monde est prêt : à partir d'ici, le service peut sauver la partie à tout moment.
         _saves.Capture = CaptureSave;
         _saves.AutoSaved += ShowAutoSaved;
@@ -391,6 +394,62 @@ public partial class WorldController : Node3D
 
         ApplyDevOptions();
         _worldReady = true;
+    }
+
+    /// <summary>
+    /// Répétition générale, sous l'écran de chargement : ce qui servira en jeu (contours, terrain de combat, effets de
+    /// coup) se prépare maintenant, au lieu d'arrêter l'image la première fois.
+    /// </summary>
+    private Node3D[] Rehearse()
+    {
+        ulong started = Time.GetTicksMsec();
+        HexGridView.Prepare();
+        int shells = Contour.Prepare(_gatherSpots.Values.Select(s => (Node3D)s.View).Append(_campfire).Concat(new Node3D?[] { _instructor, _weaponRack }.OfType<Node3D>()).Concat(_trainingDummies)
+            .Concat(_settlements.SelectMany(v => v.Hamlet?.Walker.Outlinable ?? System.Array.Empty<Node3D>())).Concat(_settlements.SelectMany(v => v.Villagers).Select(v => (Node3D)v.View)).Concat(_monsters.Select(m => (Node3D)m.View)).Where(IsInstanceValid));
+        foreach (MonsterResource kind in Species)
+        {
+            ConeTexture(Mathf.RoundToInt(kind.Senses.SightHalfAngle));
+        }
+
+        // La toute première sauvegarde coûte dix images, les suivantes rien : celle-ci n'est écrite nulle part.
+        _ = SaveCodec.ToJson(CaptureSave());
+        UnitView ghost = UnitView.Create(Hero.Visual!, "GhostRehearsal"), actor = UnitView.Create(Hero.Visual!, "Rehearsal");
+        foreach (UnitView one in new[] { ghost, actor })
+        {
+            // Le jeu est en pause pendant le chargement ; eux jouent quand même.
+            one.ProcessMode = ProcessModeEnum.Always;
+            AddChild(one);
+            one.SnapTo(_heroView.GlobalPosition);
+        }
+
+        AddChild(CombatGroundView.Rehearse(_heroView.GlobalPosition));
+        ghost.MakeGhost(Colors.White);
+        actor.Rehearse();
+        Log.Info(LogCategory, $"Répétition : {shells} contours, {Time.GetTicksMsec() - started} ms.");
+        return new Node3D[] { ghost, actor, RehearseArena() };
+    }
+
+    /// <summary>Un terrain de combat comme les vrais, le temps du chargement : ses arbres, ses pierres et ses dalles sont prêts au premier combat.</summary>
+    private HexGridView RehearseArena()
+    {
+        const int Radius = 5;
+        var neighbors = Enumerable.Range(0, 6).Select(_ => (HexCell?)null).ToList();
+        HexMap display = CombatArenaGenerator.Generate(new HexCell(HexTerrain.Grass, HexFeature.Trees), neighbors, Radius, Radius + ArenaDressing, Seed, System.Array.Empty<HexCoord>(), ArenaPlace.Forest);
+        var arena = new HexGridView { Name = "ArenaRehearsal", TileScale = 1f };
+        AddChild(arena);
+        arena.GlobalPosition = Grid.CellToWorld(_heroCell);
+        arena.Build(display);
+        var fog = new FogOfWar(display);
+        fog.AddAlwaysVisible(display.Coords);
+        fog.Reveal(display.Coords);
+        fog.Update(HexCoord.Zero, 0);
+        arena.SetFog(fog);
+
+        // Le calcul du premier combat aussi : un héros posé comme pour de vrai, qui ne jouera jamais.
+        ArenaStarts starts = ArenaPlaces.Scatter(HexDirection.East, 1, Radius, 1, 0, null, false, new SeededRandom(Seed));
+        _ = HeroFighter(starts.Hero, new Dictionary<CardDefinition, CardResource>(), new SeededRandom(Seed), fromShadow: false);
+        Hud.ShowCombat();
+        return arena;
     }
 
     private void ShowAutoSaved() => _toasts.Show(null, "Partie sauvegardée");

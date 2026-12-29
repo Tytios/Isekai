@@ -20,6 +20,7 @@ public partial class WorldController
 {
     private readonly List<JournalNote> _journal = new();
     private string? _journalFile;
+    private System.Threading.Tasks.Task _journalReport = System.Threading.Tasks.Task.CompletedTask;
     private double _journalBase;
     private ulong _journalStart;
     private bool _journalDirty;
@@ -101,14 +102,19 @@ public partial class WorldController
         }
 
         _journalDirty = false;
-        try
+        // Tout le journal est relu à chaque fois : à côté, pour ne pas arrêter l'image.
+        JournalNote[] notes = _journal.ToArray();
+        _journalReport = _journalReport.ContinueWith(_ =>
         {
-            File.WriteAllText(file + ".txt", $"{PlayJournal.Report(_journal)}\n\nLE DÉTAIL, LIGNE PAR LIGNE\n{string.Join("\n", _journal.Select(PlayJournal.Write))}\n");
-        }
-        catch (System.Exception e) when (e is IOException or System.UnauthorizedAccessException)
-        {
-            Log.Warning(LogCategory, $"Résumé du journal non écrit : {e.Message}");
-        }
+            try
+            {
+                File.WriteAllText(file + ".txt", $"{PlayJournal.Report(notes)}\n\nLE DÉTAIL, LIGNE PAR LIGNE\n{string.Join("\n", notes.Select(PlayJournal.Write))}\n");
+            }
+            catch (System.Exception e) when (e is IOException or System.UnauthorizedAccessException)
+            {
+                Log.Warning(LogCategory, $"Résumé du journal non écrit : {e.Message}");
+            }
+        }, System.Threading.Tasks.TaskScheduler.Default);
     }
 
     private IEnumerable<(string Key, string Text)> GrowthNow()

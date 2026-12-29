@@ -157,8 +157,12 @@ public partial class WorldController
             return;
         }
 
-        _portrait.SetImage(viewport.GetTexture().GetImage());
+        Image? photo = await UI.ViewPhoto.Take(viewport);
         viewport.QueueFree();
+        if (photo is not null && take == _portraitTake && IsInstanceValid(this))
+        {
+            _portrait.SetImage(photo);
+        }
     }
 
     // ───────────────────────────── Sonde ─────────────────────────────

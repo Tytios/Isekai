@@ -589,7 +589,14 @@ public partial class WorldController
     /// </summary>
     private async void RunSkirmish(List<SkirmishFighter> fighters, HexCoord cellA, HexCoord cellB, System.Action? done = null)
     {
-        SkirmishResult result = WorldLife.ResolveSkirmish(WorldLife.SkirmishArena(), fighters.Select(f => f.Combatant), Rules.ToRules(), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)));
+        // Une cinquantaine de tours d'un coup, c'est deux images perdues : calculé à côté. Ces combattants ne servent qu'ici.
+        (List<Combatant> sides, CombatRules rules, var luck) = (fighters.Select(f => f.Combatant).ToList(), Rules.ToRules(), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)));
+        SkirmishResult result = await System.Threading.Tasks.Task.Run(() => WorldLife.ResolveSkirmish(WorldLife.SkirmishArena(), sides, rules, luck));
+        if (!IsInstanceValid(this) || !IsInsideTree())
+        {
+            return;
+        }
+
         string winner = result.Winner is { } team ? fighters.First(f => f.Combatant.Team == team).Combatant.Name : "personne";
         Log.Info(LogCategory, $"Combat lointain terminé en {result.Rounds} tour(s) : victoire de {winner}.");
 

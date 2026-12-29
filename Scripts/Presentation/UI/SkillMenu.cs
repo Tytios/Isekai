@@ -257,6 +257,7 @@ public partial class SkillSky : Control
     private SkillTreeResource? _data;
     private int _level = 1;
     private float _time;
+    private float _drawAt;
     private readonly Dictionary<string, float> _bursts = new();
 
     public event Action<SkillNodeResource>? Chosen;
@@ -273,6 +274,10 @@ public partial class SkillSky : Control
         }
 
         _data = data;
+        var grid = new Control { ShowBehindParent = true, MouseFilter = MouseFilterEnum.Ignore };
+        grid.SetAnchorsPreset(LayoutPreset.FullRect);
+        grid.Draw += () => DrawGrid(grid);
+        AddChild(grid);
         foreach (SkillNodeResource node in data.Nodes)
         {
             var hex = new SkillHex(node, data.Branches[node.Branch].Ink);
@@ -310,6 +315,7 @@ public partial class SkillSky : Control
         foreach (SkillHex hex in _hexes.Values)
         {
             hex.State = stateOf(hex.Node);
+            hex.QueueRedraw();
         }
     }
 
@@ -333,10 +339,20 @@ public partial class SkillSky : Control
             }
         }
 
+        // Trente fois par seconde suffisent à un scintillement, et seules les compétences à prendre palpitent.
+        if (_time < _drawAt && _bursts.Count == 0)
+        {
+            return;
+        }
+
+        _drawAt = _time + (1f / 30f);
         foreach (SkillHex hex in _hexes.Values)
         {
-            hex.Beat = _time;
-            hex.QueueRedraw();
+            if (hex.State == SkillState.Open)
+            {
+                hex.Beat = _time;
+                hex.QueueRedraw();
+            }
         }
 
         QueueRedraw();
@@ -398,26 +414,31 @@ public partial class SkillSky : Control
             }
         }
 
-        const float cell = 38f;
-        for (int row = -9; row <= 9; row++)
-        {
-            for (int column = -8; column <= 8; column++)
-            {
-                Vector2 at = Heart + new Vector2(((column * 1.732f) + (row % 2 == 0 ? 0f : 0.866f)) * cell, row * 1.5f * cell);
-                float far = Mathf.Clamp(1f - (at.DistanceTo(Heart) / 460f), 0f, 1f);
-                if (far > 0f && Mathf.Abs(at.X - Heart.X) < Heart.X - 30f && Mathf.Abs(at.Y - Heart.Y) < Heart.Y - 30f)
-                {
-                    DrawPolyline(SkillHex.Corners(at, cell).Append(at + new Vector2(0f, -cell)).ToArray(), Inks.Awakening with { A = 0.055f * far }, 1f, true);
-                }
-            }
-        }
-
         for (int i = 0; i < 130; i++)
         {
             // Toujours les mêmes étoiles : une suite sans hasard qui remplit bien le cadre.
             var at = new Vector2(Mathf.PosMod(i * 0.754878f, 1f) * Size.X, Mathf.PosMod(i * 0.569840f, 1f) * Size.Y);
             float light = 0.18f + (0.22f * Mathf.Sin((_time * (0.5f + (i % 7 * 0.13f))) + i)) + (i % 9 == 0 ? 0.3f : 0f);
             DrawCircle(at, i % 9 == 0 ? 1.8f : 1.1f, Inks.Halo with { A = Mathf.Max(0.05f, light) });
+        }
+    }
+
+    /// <summary>Les hexagones en filigrane ne bougent jamais : dessinés une fois, derrière le reste.</summary>
+    private static void DrawGrid(Control grid)
+    {
+        Vector2 heart = grid.Size / 2f;
+        const float cell = 38f;
+        for (int row = -9; row <= 9; row++)
+        {
+            for (int column = -8; column <= 8; column++)
+            {
+                Vector2 at = heart + new Vector2(((column * 1.732f) + (row % 2 == 0 ? 0f : 0.866f)) * cell, row * 1.5f * cell);
+                float far = Mathf.Clamp(1f - (at.DistanceTo(heart) / 460f), 0f, 1f);
+                if (far > 0f && Mathf.Abs(at.X - heart.X) < heart.X - 30f && Mathf.Abs(at.Y - heart.Y) < heart.Y - 30f)
+                {
+                    grid.DrawPolyline(SkillHex.Corners(at, cell).Append(at + new Vector2(0f, -cell)).ToArray(), Inks.Awakening with { A = 0.055f * far }, 1f, true);
+                }
+            }
         }
     }
 

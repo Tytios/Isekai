@@ -137,6 +137,9 @@ public sealed class AudioService : IGameService
     private readonly RandomNumberGenerator _random = new();
     private readonly AudioEffectLowPassFilter _filter = new() { CutoffHz = OpenCutoff };
     private readonly AudioEffectReverb _echo = new() { RoomSize = 0.72f, Damping = 0.55f, Spread = 0.8f, Hipass = 0.12f, Dry = 1f, Wet = 0f };
+    private readonly Queue<string> _toRead = new();
+    private readonly List<AudioStream> _ready = new();
+    private string? _reading;
     private int _nextUi;
     private int _nextField;
     private int _nextPlaced;
@@ -181,6 +184,9 @@ public sealed class AudioService : IGameService
 
             _fieldStreams[sound] = variants;
         }
+
+        ResourceLoader.ListDirectory(VoiceFolder).Where(f => f.EndsWith(".ogg", StringComparison.Ordinal)).Select(f => VoiceFolder + f)
+            .Concat(Tracks.Values.Distinct().Select(f => $"{MusicFolder}{f}.ogg")).ToList().ForEach(_toRead.Enqueue);
 
         AddPlayers(_fieldPlayers, 20, EffectsBus);
         AddPlayers(_uiPlayers, 6, InterfaceBus);
@@ -405,11 +411,48 @@ public sealed class AudioService : IGameService
         }
 
         _echo.Wet = Mathf.MoveToward(_echo.Wet, Echo * 0.3f, dt * 0.4f);
+        ReadAhead();
         _filter.CutoffHz = Mathf.Lerp(_filter.CutoffHz, Muffled ? MuffledCutoff : OpenCutoff, 1f - Mathf.Exp(-(Muffled ? 7f : 3f) * dt));
+    }
+
+    /// <summary>
+    /// Lit d'avance, à côté du jeu, les voix et les musiques : la première morsure ou le premier changement d'air arrêtait
+    /// l'image le temps de lire le disque. C'est le moteur qui lit, un fichier après l'autre ; garder la référence suffit,
+    /// il les retrouve ensuite aussitôt.
+    /// </summary>
+    private void ReadAhead()
+    {
+        if (_reading is not null)
+        {
+            if (ResourceLoader.LoadThreadedGetStatus(_reading) == ResourceLoader.ThreadLoadStatus.InProgress)
+            {
+                return;
+            }
+
+            CloseReading();
+        }
+
+        while (_reading is null && _toRead.TryDequeue(out string? next))
+        {
+            _reading = ResourceLoader.Exists(next) && ResourceLoader.LoadThreadedRequest(next) == Error.Ok ? next : null;
+        }
+    }
+
+    private void CloseReading()
+    {
+        if (_reading is not null && ResourceLoader.LoadThreadedGet(_reading) is AudioStream stream)
+        {
+            _ready.Add(stream);
+        }
+
+        _reading = null;
     }
 
     public void Shutdown()
     {
+        _toRead.Clear();
+        CloseReading();
+        _ready.Clear();
         foreach (AudioStreamPlayer? player in _music)
         {
             player?.Stop();

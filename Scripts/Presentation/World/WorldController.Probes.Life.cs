@@ -185,67 +185,12 @@ public partial class WorldController
         }
     }
 
-    /// <summary>
-    /// « --show=trip » : le départ, le porche du village, le hall, deux fois. Chaque image trop longue est notée avec sa
-    /// cause probable : une moyenne ne montre pas les à-coups.
-    /// </summary>
-    private async Task MeasureTrip()
-    {
-        await ToSignal(GetTree().CreateTimer(4.0), SceneTreeTimer.SignalName.Timeout);
-        Rid window = GetViewport().GetViewportRid();
-        RenderingServer.ViewportSetMeasureRenderTime(window, true);
-        _engageAllowedAt = double.MaxValue;
-        for (int round = 1; round <= 2; round++)
-        {
-            await Leg($"{round} départ", 4);
-            Vector3 gate = Hamlet!.ToGlobal(new Vector3(0f, 0f, Hamlet.Plan.Radius + 4f));
-            _heroView.SnapTo(gate);
-            _heroCell = Grid.WorldToCell(gate);
-            RefreshChunks();
-            CameraRig.SnapTo(gate);
-            await Leg($"{round} vers le village", 5);
-            await ThroughTheDoor(() => EnterRoom(Hall));
-            await Leg($"{round} hall", 6);
-            await ThroughTheDoor(LeaveRoom);
-            await Leg($"{round} sortie", 3);
-        }
-
-        async Task Leg(string what, double seconds)
-        {
-            Input.ActionPress(InputActions.MoveForward);
-            ulong begun = Time.GetTicksUsec(), last = begun;
-            int garbage = System.GC.CollectionCount(0), full = System.GC.CollectionCount(2), slow = 0, seen = 0;
-            double paused = System.GC.GetTotalPauseDuration().TotalMilliseconds;
-            double pipes = Pipes(), worst = 0;
-            while (Time.GetTicksUsec() - begun < seconds * 1_000_000)
-            {
-                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-                ulong now = Time.GetTicksUsec();
-                double took = (now - last) / 1000.0, pause = System.GC.GetTotalPauseDuration().TotalMilliseconds, made = Pipes();
-                last = now;
-                seen++;
-                worst = Math.Max(worst, took);
-                if (took > 16.7 && ++slow <= 25)
-                {
-                    Log.Info(LogCategory, $"  à-coup {what} +{(now - begun) / 1_000_000.0:0.00} s : {took:0} ms (mémoire {pause - paused:0.0} ms, gén. {System.GC.CollectionCount(0) - garbage}/{System.GC.CollectionCount(2) - full}, matières préparées {made - pipes:0}, tracé {RenderingServer.ViewportGetMeasuredRenderTimeCpu(window):0.0}, carte {RenderingServer.ViewportGetMeasuredRenderTimeGpu(window):0.0})");
-                }
-
-                (paused, pipes, garbage, full) = (pause, made, System.GC.CollectionCount(0), System.GC.CollectionCount(2));
-            }
-
-            Input.ActionRelease(InputActions.MoveForward);
-            Log.Info(LogCategory, $"Trajet {what} : {seen / seconds:0} images par seconde, {slow} à-coups, pire {worst:0} ms.");
-        }
-
-        static double Pipes() => new[] { Performance.Monitor.PipelineCompilationsMesh, Performance.Monitor.PipelineCompilationsSurface, Performance.Monitor.PipelineCompilationsDraw, Performance.Monitor.PipelineCompilationsSpecialization, Performance.Monitor.PipelineCompilationsCanvas }.Sum(m => Performance.GetMonitor(m));
-    }
-
     private async void ShowScene(string scene)
     {
         await Frames(20);
-        if (scene == "trip")
+        if (scene.StartsWith("tour:", StringComparison.Ordinal))
         {
-            await MeasureTrip();
+            await MeasureTour(scene["tour:".Length..]);
             GetTree().Quit();
             return;
         }

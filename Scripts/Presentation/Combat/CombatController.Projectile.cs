@@ -39,7 +39,7 @@ public partial class CombatController
             _ => (new Color(0.80f, 0.84f, 0.92f), 0.4f),
         };
         bool blade = strike is StrikeSound.Arrow or StrikeSound.Dagger;
-        var material = new StandardMaterial3D { AlbedoColor = color, EmissionEnabled = true, Emission = color, EmissionEnergyMultiplier = energy };
+        StandardMaterial3D material = UnitView.Kept("projectile", new() { AlbedoColor = color, EmissionEnabled = true, Emission = color, EmissionEnergyMultiplier = energy });
         Mesh shape = blade
             ? new BoxMesh { Size = new Vector3(0.05f, 0.05f, 0.7f), Material = material }
             : new SphereMesh { Radius = 0.14f, Height = 0.28f, RadialSegments = 6, Rings = 3, Material = material };

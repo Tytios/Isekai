@@ -183,6 +183,9 @@ public partial class TownWalker : Node
         RefreshContours();
     }
 
+    /// <summary>Tout ce qui pourra être souligné ici, pour préparer les contours d'avance.</summary>
+    public IEnumerable<Node3D> Outlinable => _models.Values;
+
     /// <summary>Trait fin sur ce qui est proche, épais sur ce que la touche « interagir » ouvrira.</summary>
     private void RefreshContours()
     {

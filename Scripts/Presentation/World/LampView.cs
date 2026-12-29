@@ -136,7 +136,7 @@ public partial class LampView : Node3D
             ScaleAmountMax = 1.3f * size,
             ScaleAmountCurve = shrink,
             ColorRamp = new Gradient { Colors = new[] { new Color(3.4f, 2.0f, 0.6f), new Color(2.6f, 0.75f, 0.12f), new Color(0.7f, 0.10f, 0.03f) }, Offsets = new[] { 0f, 0.45f, 1f } },
-            Mesh = new PrismMesh { Size = new Vector3(0.13f, 0.20f, 0.13f), Material = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorUseAsAlbedo = true } },
+            Mesh = new PrismMesh { Size = new Vector3(0.13f, 0.20f, 0.13f), Material = UnitView.Kept("flame", new() { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorUseAsAlbedo = true }) },
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
     }
