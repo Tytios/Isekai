@@ -1,6 +1,6 @@
 # Suivi : pense-bête
 
-*Mis à jour le 28/12/2026.* 🔴 à faire · 🟡 en cours · ⏸️ t'attend · ✅ fait
+*Mis à jour le 29/12/2026.* 🔴 à faire · 🟡 en cours · ⏸️ t'attend · ✅ fait
 
 ## En cours et à faire (le plus important en haut)
 
@@ -30,6 +30,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Invites discrètes** : la touche dans un hexagone posé sur l’objet, un seul mot qui part avec l’habitude ; la quête en une ligne fine sous ton panneau, qui s’efface et revient quand elle avance | 29/12 |
 | ✅ | **Passe de contrôle de l’image et du jeu** : plus de panneaux blancs géants, neige sur les toits, caméra qui passe devant les maisons, nom des villages sur leur porche, bois et filons refaits, héros habillé à sa création ; équilibre mesuré, rien à changer | 28/12 |
 | ✅ | **Gestes de métier** : hache remise à l’endroit, au bois comme au combat ; vrais gestes pour fendre, piocher, cueillir debout et dépecer, à bonne distance ; un marchand escorté ne tombe plus avant ton premier tour | 28/12 |
 | ✅ | **Dépeceur de la guilde** : sa salle au fond de chaque hall, seul à débiter les plus grosses bêtes ; maître à la capitale seulement, pour les noyaux ; plus aucun envoi (noms Ursule et Tancrède à valider) | 28/12 |

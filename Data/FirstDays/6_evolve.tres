@@ -8,7 +8,7 @@
 script = ExtResource("s")
 Id = "evolve"
 Deed = 5
-Goal = "Amène une carte au niveau 3, puis choisis sa voie au feu de camp"
+Goal = "Une carte au niveau 3, puis le feu de camp"
 Person = "hilda"
 Errand = "Va montrer ton nouveau geste à Hilda"
 Speech = "Ce n’est pas moi qui t’ai appris ça. Bien. Sous le vieux moulin, il y en a un gros qui se croit chez lui. Quand le sol rougeoie, tu bouges. S’il frappe dans le vide, c’est ton tour."

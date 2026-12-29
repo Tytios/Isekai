@@ -9,7 +9,7 @@
 script = ExtResource("s")
 Id = "skill"
 Deed = 3
-Goal = "Au niveau 2, choisis ta première compétence ({skills})"
+Goal = "Au niveau 2, prends une compétence [{skills}]"
 Person = "ysane"
 Errand = "Va le dire à ta mère, à la maison"
 Speech = "Alors tu as choisi. Non, ne me dis pas. … Je n’aurais pas trouvé. Apprends aussi à faire de tes mains : la touche {trades}, si tu ne sais pas par où commencer."

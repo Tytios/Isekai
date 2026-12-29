@@ -891,7 +891,7 @@ public partial class WorldController
             return true;
         }
 
-        if (scene is not ("lair" or "den" or "denroom" or "sneak" or "wayout" or "denfight" or "chest" or "cart" or "ride" or "escort" or "ambush" or "horse" or "stable" or "carcass" or "caravan"))
+        if (scene is not ("lair" or "den" or "denroom" or "sneak" or "wayout" or "denfight" or "chest" or "cart" or "ride" or "escort" or "ambush" or "horse" or "stable" or "carcass" or "caravan" or "quests"))
         {
             return false;
         }
@@ -961,6 +961,16 @@ public partial class WorldController
                 RefreshCarcasses();
                 CameraRig.SnapTo(_heroView.GlobalPosition);
                 CameraRig.ZoomTo(7f);
+                break;
+            case "quests":
+                // Trois papiers du tableau, dont un entamé : la ligne de quête sous le cadre du héros.
+                foreach (QuestDefinition paper in _guild.Quests.Where(q => q.Kind == QuestKind.Hunt).Take(3).ToList())
+                {
+                    _guild.Accept(paper.Id, _inventory, PlaySeconds);
+                }
+
+                _guild.RecordKill(_guild.ActiveQuests.First().TargetId);
+                RefreshTracking();
                 break;
             case "stable":
                 StandOn(_settlements[0].Cell);

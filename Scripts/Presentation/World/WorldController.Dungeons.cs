@@ -162,7 +162,7 @@ public partial class WorldController
 
     private Offer? GateOffer(Vector3 hero)
         => !IsGuest && _dungeonSites.FirstOrDefault(d => d.View is { Visible: true } gate && Flat2(gate.GlobalPosition - hero).Length() <= GateReach) is { } site
-            ? new Offer($"descendre : {site.Data.Name}", () => OpenGate(site), ContourKind.Attack, site.View!)
+            ? new Offer($"descendre : {site.Data.Name}", () => OpenGate(site), ContourKind.Attack, site.View!) { Detail = site.Data.Name }
             : null;
 
     private void OpenGate(DungeonSite site)

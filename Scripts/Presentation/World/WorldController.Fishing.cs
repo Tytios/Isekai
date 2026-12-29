@@ -316,8 +316,13 @@ public partial class WorldController
             return;
         }
 
-        _worldPrompt.Visible = line.Stage is FishingStage.Waiting or FishingStage.Bite;
-        _worldPrompt.Text = line.Stage == FishingStage.Bite ? $"{InputActions.KeyOf(InputActions.Interact)} : FERRER" : "ATTENDS QUE LE BOUCHON PLONGE";
+        if (line.Stage is FishingStage.Waiting or FishingStage.Bite)
+        {
+            bool bite = line.Stage == FishingStage.Bite;
+            _keyBadge.PlaceOn(Camera, rig.FloatAt + (Vector3.Up * 0.8f), _heroView.GlobalPosition, new BadgeLook(
+                bite ? InputActions.KeyOf(InputActions.Interact) : string.Empty, bite ? "Ferre !" : "Attends", string.Empty, bite ? UI.Inks.Gold : UI.Inks.Faded, UI.Inks.Faded));
+        }
+
         if (_gauge.Visible)
         {
             Rect2 screen = GetViewport().GetVisibleRect().GrowIndividual(-170f, -180f, -170f, -260f);

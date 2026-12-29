@@ -25,13 +25,16 @@ public partial class WorldController
     private static readonly Vector3 RackOffset = new(-2.3f, 0f, -5.9f);
 
     /// <summary>Recette de la leçon de fabrication.</summary>
+    /// <summary>Marge des quêtes et des consignes, alignées sous le cadre du héros.</summary>
+    private const float QuestLeft = 34f;
+
     private const string LessonRecipe = "poultice";
 
     private Tutorial _tutorial = new(TutorialStep.Done);
     private readonly List<Node3D> _trainingDummies = new();
     private UnitView? _instructor;
     private Label3D? _instructorMark;
-    private Label _objective = null!;
+    private ObjectiveLine _objective = null!;
     private bool _sparring;
     private Node3D? _weaponRack;
 
@@ -50,18 +53,9 @@ public partial class WorldController
         BuildTrainingCentre();
         var layer = new CanvasLayer { Name = "Objective", Layer = 3 };
         AddChild(layer);
-        _objective = new Label { ThemeTypeVariation = "NoticeLabel", Visible = false, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _objective.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopLeft);
-        // Sous le cadre du héros, comme un suivi de quête.
-        _objective.OffsetLeft = 30f;
-        _objective.OffsetRight = 590f;
-        _objective.OffsetTop = 262f;
-        _objective.AddThemeFontSizeOverride("font_size", 22);
-        _objective.AddThemeColorOverride("font_color", new Color(1f, 0.86f, 0.5f));
-        _objective.AddThemeColorOverride("font_outline_color", new Color(0.03f, 0.04f, 0.07f));
-        _objective.AddThemeConstantOverride("outline_size", 10);
+        _objective = new ObjectiveLine { Name = "Line", Visible = false, Position = new Vector2(QuestLeft, 262f) };
         layer.AddChild(_objective);
-        _questPanel = new QuestPanel { Name = "Quests", Visible = false };
+        _questPanel = new QuestPanel { Name = "Quests", Visible = false, Position = new Vector2(QuestLeft, 262f) };
         layer.AddChild(_questPanel);
 
         string[] args = OS.GetCmdlineUserArgs();
@@ -226,15 +220,15 @@ public partial class WorldController
     {
         string text = _tutorial.Step switch
         {
-            TutorialStep.Meet => $"Rejoins {InstructorName} ({InputActions.MoveKeys} ou clic, {InputActions.KeyOf(InputActions.Sprint)} pour courir), puis {InputActions.KeyOf(InputActions.Interact)}",
-            TutorialStep.Spar => $"Approche d'un mannequin et combats-le ({InputActions.KeyOf(InputActions.Interact)})",
+            TutorialStep.Meet => $"Rejoins {InstructorName} [{InputActions.MoveKeys}] et cours [{InputActions.KeyOf(InputActions.Sprint)}]",
+            TutorialStep.Spar => $"Frappe un mannequin [{InputActions.KeyOf(InputActions.Interact)}]",
             TutorialStep.Report => $"Retourne voir {InstructorName}",
-            TutorialStep.TryWeapon => $"Essaie une arme du râtelier, devant la halle ({InputActions.KeyOf(InputActions.Interact)})",
-            TutorialStep.Craft => $"Ouvre tes métiers ({InputActions.KeyOf(InputActions.Trades)}) et fabrique un cataplasme",
+            TutorialStep.TryWeapon => $"Essaie une arme du râtelier [{InputActions.KeyOf(InputActions.Interact)}]",
+            TutorialStep.Craft => $"Fabrique un cataplasme [{InputActions.KeyOf(InputActions.Trades)}]",
             TutorialStep.Gather => "Cueille l'ayapana, à droite de la cour",
-            TutorialStep.Dress => $"Ouvre ton sac ({InputActions.KeyOf(InputActions.Bag)}) : porte la ceinture, puis accroches-y le bandage ou le cataplasme",
+            TutorialStep.Dress => $"Mets ta ceinture et garnis-la [{InputActions.KeyOf(InputActions.Bag)}]",
             TutorialStep.Graduate => $"{InstructorName} a quelque chose pour toi",
-            _ when InGuild && _guild.RankPoints == 0 && !_guild.ActiveQuests.Any() => $"Va au tableau, au fond de la salle, et arrache ta première quête ({InputActions.KeyOf(InputActions.Interact)})",
+            _ when InGuild && _guild.RankPoints == 0 && !_guild.ActiveQuests.Any() => $"Prends une quête au tableau, au fond",
             _ => FirstDayText(),
         };
         if (_tutorial.Step == TutorialStep.Gather && _gathered.Remove(HexCoord.Zero))
@@ -459,7 +453,7 @@ public partial class WorldController
             return;
         }
 
-        _objective.Text = $"À l'essai : {weapon.Name}. {weapon.Description}";
+        _objective.Text = $"À l'essai : {weapon.Name}";
         _objective.Visible = true;
     }
 
@@ -494,7 +488,7 @@ public partial class WorldController
             return;
         }
 
-        _objective.Text = "Clique une case pour bouger, une carte puis sa cible, et VALIDE ton tour";
+        _objective.Text = $"Clique une case, ou une carte et sa cible, puis [{InputActions.KeyOf(InputActions.EndTurn)}]";
     }
 
     /// <summary>Retour d'un combat d'entraînement : PV rendus, aucune conséquence.</summary>

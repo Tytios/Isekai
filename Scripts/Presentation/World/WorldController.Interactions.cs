@@ -14,8 +14,8 @@ using Isekai.Simulation.World;
 namespace Isekai.Presentation.World;
 
 /// <summary>
-/// Interactions de l'exploration : quand le héros est près de quelque chose, une invite « E : … »
-/// apparaît ; la touche (ou un clic) ouvre un petit menu de choix, utilisable au clavier.
+/// Interactions de l'exploration : quand le héros est près de quelque chose, la touche
+/// se pose dessus, avec un mot ; la touche (ou un clic) ouvre un petit menu de choix, utilisable au clavier.
 /// </summary>
 public partial class WorldController
 {
@@ -36,17 +36,37 @@ public partial class WorldController
         /// <summary>Secondes à garder la touche appuyée. Parler ou ouvrir un choix : un simple appui suffit.</summary>
         public float Hold { get; init; } = Kind switch { ContourKind.Attack => HoldGauge.Attack, ContourKind.Collect => HoldGauge.Collect, _ => 0f };
 
+        /// <summary>Le seul mot affiché à côté de la touche, tant qu'on n'a pas l'habitude.</summary>
+        public string Word { get; init; } = ActionHabits.WordOf(Text);
+
+        /// <summary>Un nom qui reste affiché : une bête et son niveau, un donjon.</summary>
+        public string Detail { get; init; } = string.Empty;
+
+        /// <summary>Un nom qui part avec l'habitude : la plante qu'on a déjà cueillie dix fois.</summary>
+        public string Lesson { get; init; } = string.Empty;
+
+        /// <summary>Plus fort que soi : le nom s'écrit en rouge.</summary>
+        public bool Danger { get; init; }
+
+        /// <summary>Ce qu'on apprend en le faisant : la cueillette s'apprend plante par plante.</summary>
+        public string Habit => Lesson.Length > 0 ? $"{Word} {Lesson}" : Word;
+
         /// <summary>De quoi reconnaître la même proposition d'une image à l'autre.</summary>
         public object Subject => Targets.Length > 0 ? Targets[0] : Text;
     }
 
     private readonly HoldGauge _hold = new();
-    private HoldRing _holdRing = null!;
+    private KeyBadge _keyBadge = null!;
+
+    /// <summary>Les gestes que le héros connaît : leur mot ne s'affiche plus.</summary>
+    private readonly ActionHabits _habits = new();
+
+    /// <summary>Touche relâchée trop tôt : on dit de la garder, jusqu'à cette heure.</summary>
+    private double _holdTipUntil;
 
     private readonly Contour _contour = new();
     private ChoiceMenu _choiceMenu = null!;
     private DeathScreen _deathScreen = null!;
-    private Label _worldPrompt = null!;
     private Offer? _offer;
 
     private void SetUpInteractions()
@@ -59,19 +79,10 @@ public partial class WorldController
 
         var layer = new CanvasLayer { Name = "WorldPrompt", Layer = 4 };
         AddChild(layer);
-        _worldPrompt = new Label { HorizontalAlignment = HorizontalAlignment.Center, Visible = false };
-        _worldPrompt.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide);
-        _worldPrompt.OffsetTop = -130f;
-        _worldPrompt.OffsetBottom = -90f;
-        _worldPrompt.AddThemeFontSizeOverride("font_size", 26);
-        _worldPrompt.AddThemeColorOverride("font_color", UI.Inks.Gold);
-        _worldPrompt.AddThemeColorOverride("font_outline_color", UI.Inks.Outline);
-        _worldPrompt.AddThemeConstantOverride("outline_size", 10);
         _fightSigns = new FightSigns { Name = "FightSigns" };
         layer.AddChild(_fightSigns);
-        layer.AddChild(_worldPrompt);
-        _holdRing = new HoldRing { Name = "HoldRing" };
-        layer.AddChild(_holdRing);
+        _keyBadge = new KeyBadge { Name = "KeyBadge" };
+        layer.AddChild(_keyBadge);
         _gauge = new FishingGauge { Name = "FishingGauge" };
         layer.AddChild(_gauge);
         SetUpCompass();
@@ -89,8 +100,6 @@ public partial class WorldController
         }
 
         _offer = MenuOpen || _gathering || _combat is not null || InHamlet ? null : FindOffer();
-        _worldPrompt.Visible = _offer is not null;
-        _worldPrompt.Text = _offer is { } offer ? $"{(offer.Hold > 0f ? "MAINTENIR " : string.Empty)}{InputActions.KeyOf(InputActions.Interact)} : {offer.Text.ToUpperInvariant()}" : string.Empty;
         // E sert alors à interagir : la caméra ne tourne plus sur cette touche.
         RefreshContours();
         RefreshFightSigns();
@@ -108,21 +117,42 @@ public partial class WorldController
     private void TickHold(float delta)
     {
         Offer? offer = _offer is { Hold: > 0f } ? _offer : null;
+        float before = _hold.Level;
         bool done = _hold.Tick(offer is not null && Input.IsActionPressed(InputActions.Interact), offer?.Subject, offer?.Hold ?? 1f, delta);
-        if (offer is null)
+        if (offer is not null && !done && before > 0f && before < 0.6f && Input.IsActionJustReleased(InputActions.Interact))
         {
-            _holdRing.Visible = false;
+            _holdTipUntil = _time + 2.0;
+        }
+
+        if (_offer is not { } shown)
+        {
+            _keyBadge.Visible = false;
             return;
         }
 
-        Node3D on = offer.Targets.Length > 0 ? offer.Targets[0] : _heroView;
-        Vector3 at = on.GlobalPosition + (Vector3.Up * (offer.Kind == ContourKind.Attack ? 1.35f : 0.75f));
-        _holdRing.Place(Camera.IsPositionBehind(at) ? GetViewport().GetVisibleRect().GetCenter() : Camera.UnprojectPosition(at), _shownHold ?? _hold.Level, offer.Kind == ContourKind.Attack ? UI.Inks.Ember : UI.Inks.Gold);
-        if (done)
+        Node3D on = shown.Targets.Length > 0 ? shown.Targets[0] : _heroView;
+        Vector3 at = on.GlobalPosition + (Vector3.Up * (shown.Kind == ContourKind.Collect ? 0.75f : 1.35f));
+        bool known = _habits.Knows(shown.Habit), hasty = shown.Hold > 0f && _time < _holdTipUntil;
+        _keyBadge.PlaceOn(Camera, at, _heroView.GlobalPosition, new BadgeLook(
+            InputActions.KeyOf(InputActions.Interact),
+            hasty ? "Garde la touche" : known ? string.Empty : shown.Word,
+            shown.Detail.Length > 0 ? shown.Detail : known ? string.Empty : shown.Lesson,
+            shown.Kind switch { ContourKind.Attack => UI.Inks.Ember, ContourKind.Collect => UI.Inks.Gold, _ => UI.Inks.Halo },
+            shown.Danger ? UI.Inks.Ember.Lerp(Colors.White, 0.3f) : UI.Inks.Faded.Lerp(Colors.White, 0.35f),
+            shown.Hold > 0f ? _shownHold ?? _hold.Level : 0f,
+            shown.Hold > 0f));
+        if (done && offer is not null)
         {
-            _holdRing.Pop();
-            offer.Open();
+            _keyBadge.Pop();
+            Accept(offer);
         }
+    }
+
+    /// <summary>La touche a servi : on retient le geste, puis on le fait.</summary>
+    private void Accept(Offer offer)
+    {
+        _habits.Did(offer.Habit);
+        offer.Open();
     }
 
     /// <summary>Souligne ce qui est à portée de regard, et plus fort ce sur quoi la touche agira.</summary>
@@ -271,7 +301,7 @@ public partial class WorldController
             .Where(m => m.View.Visible && !m.Busy && (!_crouching || Gap(m.View.GlobalPosition) < AttackReach) && m.Cell.DistanceTo(_heroCell) <= 2)
             .OrderBy(m => Gap(m.View.GlobalPosition))
             .FirstOrDefault();
-        return prey is null || InCampZone(_heroCell) ? null : new Offer(AttackText(prey), () => Attack(prey), ContourKind.Attack, prey.View);
+        return prey is null || InCampZone(_heroCell) ? null : AttackOffer(prey, () => Attack(prey));
     }
 
     /// <summary>Marche jusqu'au groupe, puis engage la conversation.</summary>
@@ -361,6 +391,19 @@ public partial class WorldController
         way.Y = 0f;
         int index = Mathf.PosMod(Mathf.RoundToInt(Mathf.Atan2(way.Z, way.X) / (Mathf.Tau / 8f)), 8);
         return $"{names[index]}, à {Mathf.RoundToInt(way.Length() / 10f) * 10} pas";
+    }
+
+    /// <summary>Frapper cette bête : son nom et son niveau restent affichés, en rouge si elle est plus forte.</summary>
+    private Offer AttackOffer(WorldMonster prey, System.Action open)
+    {
+        int gap = prey.Level - _progress.Level;
+        string name = $"{prey.DisplayName}  ·  niv. {prey.Level}";
+        return new Offer(AttackText(prey), open, ContourKind.Attack, prey.View)
+        {
+            Word = !_stamina.CanEngage ? "Trop fatigué" : _crouching && !prey.Awareness.Alerted ? "Surprendre" : "Attaquer",
+            Detail = gap >= 3 ? $"{name}  ·  mortel" : name,
+            Danger = gap >= 1,
+        };
     }
 
     /// <summary>« attaquer Loup · niv. 3 · plus fort que toi » : tout ce qu'il faut savoir avant de frapper.</summary>

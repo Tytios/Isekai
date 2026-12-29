@@ -325,7 +325,7 @@ public partial class WorldController
     /// <summary>À l'entrée où l'hôte est descendu : le rejoindre.</summary>
     private Offer? DescentOffer()
         => _hostBelow is { Den: not null } below && CoopRules.CanFollow(_heroCell, new HexCoord(below.Q, below.R))
-            ? new Offer($"rejoindre {below.Host} : {below.Place}", () => Game.Instance.Net.Send(1, new FollowMessage(true, _heroCell.Q, _heroCell.R)), ContourKind.Use)
+            ? new Offer($"rejoindre {below.Host} : {below.Place}", () => Game.Instance.Net.Send(1, new FollowMessage(true, _heroCell.Q, _heroCell.R)), ContourKind.Use) { Detail = below.Place }
             : null;
 
     private void FollowHost()
@@ -552,7 +552,7 @@ public partial class WorldController
 
         if (_shades.Values.Select(s => s.Guard).OfType<WorldMonster>().Where(g => Gap(g) < SneakReach).OrderBy(Gap).FirstOrDefault() is { } prey)
         {
-            return new Offer(AttackText(prey), () => Game.Instance.Net.Send(1, new StrikeMessage(prey.NetId)), ContourKind.Attack, prey.View);
+            return AttackOffer(prey, () => Game.Instance.Net.Send(1, new StrikeMessage(prey.NetId)));
         }
 
         if (CrawlOffer(den, hero) is { } crawl)

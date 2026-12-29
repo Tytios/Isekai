@@ -553,7 +553,7 @@ public partial class WorldController : Node3D
             if (offer.Hold <= 0f)
             {
                 _hold.Spend();
-                offer.Open();
+                Accept(offer);
             }
 
             GetViewport().SetInputAsHandled();
@@ -737,6 +737,7 @@ public partial class WorldController : Node3D
             Worn = _outfit.Worn.ToDictionary(kv => kv.Key, kv => kv.Value),
             Belt = _outfit.Belt.ToList(),
             Professions = _crafts.Capture(),
+            Habits = _habits.Capture(),
             Recipes = _crafts.Learned.Order().ToList(),
             Helped = _crafts.CaptureHelp(),
             Piles = _bagLayout.Capture(_inventory),

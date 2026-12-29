@@ -171,7 +171,7 @@ public partial class WorldController
         _practiceWeapon = before;
         if (_combat is not null)
         {
-            _objective.Text = $"{InputActions.KeyOf(InputActions.SwapWeapon)} : sors l'arme de ton dos, puis frappe. Le coup porte plus fort.";
+            _objective.Text = $"Sors l'arme de ton dos [{InputActions.KeyOf(InputActions.SwapWeapon)}], puis frappe";
             _objective.Visible = true;
         }
     }

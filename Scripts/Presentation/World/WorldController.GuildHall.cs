@@ -127,6 +127,7 @@ public partial class WorldController
         room.Position = Hamlet!.Position with { Y = RoomView.Depth } + (Vector3.Right * aside);
         // Pas sous la grille : elle est cachée pendant la visite.
         AddChild(room);
+        room.Walker.Habits = _habits;
         room.Walker.IsPaused = () => MenuOpen || _changingRoom;
         room.Walker.People = () => PeopleIn(room);
         room.Walker.PersonModel = VillagerModel;

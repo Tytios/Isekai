@@ -7,9 +7,9 @@
 script = ExtResource("s")
 Id = "quest"
 Deed = 2
-Goal = "Prends un contrat au tableau de la guilde, puis rends-le au comptoir"
+Goal = "Remplis un contrat de la guilde"
 Person = "elwen"
-Errand = "Va te présenter à Elwen, la maîtresse de guilde"
+Errand = "Présente-toi à Elwen, à la guilde"
 Speech = "Un premier contrat, rendu et lisible. Quand il y a mieux à faire que cogner, c’est écrit en haut de l’écran. Voici une avance. Et choisissez ce que vous voulez devenir (touche {skills})."
 Coins = 40
 Items = [ExtResource("i0")]

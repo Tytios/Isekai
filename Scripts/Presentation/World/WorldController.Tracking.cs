@@ -6,7 +6,7 @@ using Isekai.Simulation.Town;
 
 namespace Isekai.Presentation.World;
 
-/// <summary>Les quêtes suivies : trois au plus, à droite de l'écran, et seules à avoir leur losange d'or sur la boussole.</summary>
+/// <summary>Les quêtes suivies : trois au plus, sous le cadre du héros, et seules à avoir leur losange d'or sur la boussole.</summary>
 public partial class WorldController
 {
     private QuestTracking _tracking = new();
@@ -29,10 +29,10 @@ public partial class WorldController
 
         Dictionary<string, JournalEntry> entries = ReadJournal().GroupBy(e => e.Id).ToDictionary(g => g.Key, g => g.First());
         _questPanel.Show(_tracking.Followed.Select(entries.GetValueOrDefault).OfType<JournalEntry>()
-            .Select(e => new QuestLine(e.Id, e.Paper.Title, e.Ready ? e.Next : ShortGoal(e.Paper.Goal), e.Done, e.Count, e.Ready)).ToList());
+            .Select(e => new QuestLine(e.Id, e.Ready ? e.Next : ShortGoal(e.Paper.Goal), e.Done, e.Count, e.Ready)).ToList());
     }
 
-    /// <summary>« 2 × Gobelin sorcier » : le compte est déjà à droite, on ne garde que le nom s'il n'y a qu'une chose à faire.</summary>
+    /// <summary>« 2 × Gobelin sorcier » : les hexagones donnent le compte, on ne garde que le nom s'il n'y a qu'une chose à faire.</summary>
     private static string ShortGoal(string goal) => !goal.Contains(',') && goal.Split(" × ", 2) is [var count, var what] && int.TryParse(count, out _) ? what : goal;
 
     private void TickQuestPanel()

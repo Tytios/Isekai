@@ -58,6 +58,7 @@ public partial class WorldController
             PaintName(gate, Village.Name, new Vector3(0f, 0.81f, 0.06f), 0.013f, 0.52f, 0.0021f);
         }
 
+        hamlet.Walker.Habits = _habits;
         hamlet.Walker.IsPaused = () => MenuOpen || _changingRoom;
         hamlet.Walker.People = () => PeopleIn(null);
         hamlet.Walker.PersonModel = VillagerModel;
@@ -126,7 +127,7 @@ public partial class WorldController
             Hamlet.WalkIn();
         }
 
-        _worldPrompt.Visible = false;
+        _keyBadge.Visible = false;
         CameraRig.FollowTarget = _heroView;
         CameraRig.ZoomTo(HamletZoom);
         RefreshVillagersVisibility();

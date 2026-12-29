@@ -122,7 +122,13 @@ tout de suite.
   bloc, vert pour le poison, or pour un coup parfait.
 - **QTE** (parade, esquive, enchaînement) : anneau Halo épais qui se resserre sur une large bande
   **Or** fixe au cœur clair (le geste parfait) ; éclat doré à l'annonce, onde et étincelles si c'est réussi.
-- **Maintien d'une touche** : petit cercle qui se remplit sur la cible, la touche au centre.
+- **Touche « interagir »** (`KeyBadge`, 29/12/2026) : jamais de phrase en bas de l'écran. La touche est dans un hexagone Abîme
+  posé sur l'objet, avec **un seul mot** (« Cueillir »), qui disparaît après cinq fois (`ActionHabits`). Bord Or pour ce qui se
+  ramasse, Halo pour ce qu'on utilise, Braise pour une bête ; une lueur tourne sur le bord quand la touche se garde appuyée,
+  et il se remplit. Seuls restent les noms utiles : la bête et son niveau (en rouge si elle est plus forte), le donjon.
+- **Consigne et quêtes suivies** (`ObjectiveLine`, `QuestPanel`) : sous le cadre du héros, un fil bleu et quelques mots ; le
+  compte en petits hexagones d'or (au-delà de six, en chiffres). Elles s'effacent après sept secondes et reviennent quand la
+  quête avance ou en fermant le carnet ; la consigne du débutant, elle, reste. Une touche s'y écrit entre crochets.
 
 ## 6. Le monde 3D
 

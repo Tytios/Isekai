@@ -4530,10 +4530,6 @@ msgstr "With all your fingers! Your father owes me a beer. Take this bow. In a f
 msgid "Va voir ton père, à la porte du village (le soir, il est à la maison)"
 msgstr "Go and see your father, at the village gate (in the evening, he's at home)"
 
-#: FirstDays/2_swap:Goal
-msgid "Change d'arme en plein combat ({swap})"
-msgstr "Switch weapons in the middle of a fight ({swap})"
-
 #: FirstDays/2_swap:Speech
 msgid "Fais voir la lame. … Le fil s’en va. Tout s’use, une veste aussi. Garde ça dans ton sac. Et passe à la guilde : un contrat rendu, c’est une journée payée."
 msgstr "Let me see the blade. … The edge is going. Everything wears out, jackets too. Keep this in your bag. And stop by the guild: a contract returned is a day's pay."
@@ -4554,10 +4550,6 @@ msgstr "A first contract, returned and legible. When there's something better to
 msgid "Va le dire à ta mère, à la maison"
 msgstr "Go and tell your mother, at home"
 
-#: FirstDays/4_skill:Goal
-msgid "Au niveau 2, choisis ta première compétence ({skills})"
-msgstr "At level 2, choose your first skill ({skills})"
-
 #: FirstDays/4_skill:Speech
 msgid "Alors tu as choisi. Non, ne me dis pas. … Je n’aurais pas trouvé. Apprends aussi à faire de tes mains : la touche {trades}, si tu ne sais pas par où commencer."
 msgstr "So you've chosen. No, don't tell me. … I'd never have guessed. Learn to use your hands, too: the {trades} key, if you don't know where to start."
@@ -4565,10 +4557,6 @@ msgstr "So you've chosen. No, don't tell me. … I'd never have guessed. Learn t
 #: FirstDays/5_craft:Errand
 msgid "Fais-le savoir à Marthe, à l'auberge"
 msgstr "Let Marthe know, at the inn"
-
-#: FirstDays/5_craft:Goal
-msgid "Fabrique ou cuisine quelque chose ({trades})"
-msgstr "Craft or cook something ({trades})"
 
 #: FirstDays/5_craft:Speech
 msgid "C’est toi qui as fait ça ? … Je n’ai pas dit que c’était bon, j’ai dit que je finissais. Au feu de camp, regarde tes cartes : celles que tu uses le plus finissent par évoluer."
@@ -18045,10 +18033,6 @@ msgstr "·   THE WATER WILL RISE HERE"
 msgid "·  ta plus belle prise"
 msgstr "·  your best catch"
 
-#: WorldController.Fishing
-msgid "ATTENDS QUE LE BOUCHON PLONGE"
-msgstr "WAIT FOR THE FLOAT TO GO UNDER"
-
 #: Fish/old_whiskers:FirstWords
 msgid "Alors c’était vrai."
 msgstr "So it was true."
@@ -18584,10 +18568,6 @@ msgstr "unlit quarry"
 #: WorldController.Fishing
 msgid "pêcher ici"
 msgstr "fish here"
-
-#: WorldController.Fishing
-msgid "{0} : FERRER"
-msgstr "{0}: STRIKE"
 
 #: WorldController.Fishing
 msgid "{0}, {1} cm{2}{3}"
@@ -22576,3 +22556,291 @@ msgstr "Five blades, six hooks. Under the gap, a slate: “Whoever took it knows
 #: ajout
 msgid "Il bat. Lentement, mais il bat. Mieux vaut ne pas compter en même temps que lui."
 msgstr "It’s beating. Slowly, but beating. Better not to count along with it."
+
+#: ajout
+msgid "Affronter"
+msgstr "Face"
+
+#: ajout
+msgid "Aider"
+msgstr "Help"
+
+#: ajout
+msgid "Approcher"
+msgstr "Approach"
+
+#: ajout
+msgid "Boire"
+msgstr "Drink"
+
+#: ajout
+msgid "Couper"
+msgstr "Cut"
+
+#: ajout
+msgid "Cueillir"
+msgstr "Pick"
+
+#: ajout
+msgid "Descendre"
+msgstr "Go down"
+
+#: ajout
+msgid "Demander"
+msgstr "Ask"
+
+#: ajout
+msgid "Débiter"
+msgstr "Butcher"
+
+#: ajout
+msgid "Défendre"
+msgstr "Defend"
+
+#: ajout
+msgid "Déterrer"
+msgstr "Dig up"
+
+#: ajout
+msgid "Dormir"
+msgstr "Sleep"
+
+#: ajout
+msgid "Entrer"
+msgstr "Enter"
+
+#: ajout
+msgid "Essayer"
+msgstr "Try"
+
+#: ajout
+msgid "Examiner"
+msgstr "Examine"
+
+#: ajout
+msgid "Extraire"
+msgstr "Mine"
+
+#: ajout
+msgid "Fendre"
+msgstr "Split"
+
+#: ajout
+msgid "Fouiller"
+msgstr "Search"
+
+#: ajout
+msgid "Goûter"
+msgstr "Taste"
+
+#: ajout
+msgid "Jouer"
+msgstr "Play"
+
+#: ajout
+msgid "Lire"
+msgstr "Read"
+
+#: ajout
+msgid "Ouvrir"
+msgstr "Open"
+
+#: ajout
+msgid "Parler"
+msgstr "Talk"
+
+#: ajout
+msgid "Prendre"
+msgstr "Take"
+
+#: ajout
+msgid "Pêcher"
+msgstr "Fish"
+
+#: ajout
+msgid "Ramasser"
+msgstr "Pick up"
+
+#: ajout
+msgid "Regarder"
+msgstr "Look"
+
+#: ajout
+msgid "Rejoindre"
+msgstr "Join"
+
+#: ajout
+msgid "Remonter"
+msgstr "Go up"
+
+#: ajout
+msgid "Rentrer"
+msgstr "Go home"
+
+#: ajout
+msgid "Retourner"
+msgstr "Go back"
+
+#: ajout
+msgid "S'arrêter"
+msgstr "Stop"
+
+#: ajout
+msgid "S'asseoir"
+msgstr "Sit"
+
+#: ajout
+msgid "S'en mêler"
+msgstr "Join in"
+
+#: ajout
+msgid "S'entraîner"
+msgstr "Train"
+
+#: ajout
+msgid "Saluer"
+msgstr "Greet"
+
+#: ajout
+msgid "Sortir"
+msgstr "Leave"
+
+#: ajout
+msgid "Souffler"
+msgstr "Rest"
+
+#: ajout
+msgid "Toucher"
+msgstr "Touch"
+
+#: ajout
+msgid "Travailler"
+msgstr "Work"
+
+#: ajout
+msgid "Visiter"
+msgstr "Explore"
+
+#: ajout
+msgid "Voir"
+msgstr "See"
+
+#: ajout
+msgid "Attaquer"
+msgstr "Attack"
+
+#: ajout
+msgid "Surprendre"
+msgstr "Ambush"
+
+#: ajout
+msgid "Trop fatigué"
+msgstr "Too tired"
+
+#: ajout
+msgid "Garde la touche"
+msgstr "Hold the key"
+
+#: ajout
+msgid "Ferre !"
+msgstr "Strike!"
+
+#: ajout
+msgid "Attends"
+msgstr "Wait"
+
+#: ajout
+msgid "Inconnu"
+msgstr "Unknown"
+
+#: ajout
+msgid "{0}  ·  mortel"
+msgstr "{0}  ·  deadly"
+
+#: ajout
+msgid "{0}  ·  niv. {1}"
+msgstr "{0}  ·  lv. {1}"
+
+#: ajout
+msgid "contre {0}  ·  gains partagés"
+msgstr "against {0}  ·  shared rewards"
+
+#: ajout
+msgid "Rejoins {0} [{1}] et cours [{2}]"
+msgstr "Join {0} [{1}] and run [{2}]"
+
+#: ajout
+msgid "Frappe un mannequin [{0}]"
+msgstr "Hit a dummy [{0}]"
+
+#: ajout
+msgid "Essaie une arme du râtelier [{0}]"
+msgstr "Try a weapon from the rack [{0}]"
+
+#: ajout
+msgid "Fabrique un cataplasme [{0}]"
+msgstr "Craft a poultice [{0}]"
+
+#: ajout
+msgid "Mets ta ceinture et garnis-la [{0}]"
+msgstr "Put on your belt and fill it [{0}]"
+
+#: ajout
+msgid "Prends une quête au tableau, au fond"
+msgstr "Take a quest from the board, at the back"
+
+#: ajout
+msgid "Clique une case, ou une carte et sa cible, puis [{0}]"
+msgstr "Click a tile, or a card and its target, then [{0}]"
+
+#: ajout
+msgid "Sors l'arme de ton dos [{0}], puis frappe"
+msgstr "Draw the weapon on your back [{0}], then strike"
+
+#: ajout
+msgid "Raconte ta prise à Hilda, au centre de formation"
+msgstr "Tell Hilda about your catch, at the training centre"
+
+#: ajout
+msgid "Change d'arme en plein combat [{0}]"
+msgstr "Switch weapons mid-fight [{0}]"
+
+#: ajout
+msgid "Change d'arme en plein combat [{swap}]"
+msgstr "Switch weapons mid-fight [{swap}]"
+
+#: ajout
+msgid "Va voir ton père, à la porte ou à la maison"
+msgstr "See your father, at the gate or at home"
+
+#: ajout
+msgid "Remplis un contrat de la guilde"
+msgstr "Complete a guild contract"
+
+#: ajout
+msgid "Présente-toi à Elwen, à la guilde"
+msgstr "Introduce yourself to Elwen, at the guild"
+
+#: ajout
+msgid "Au niveau 2, prends une compétence [{0}]"
+msgstr "At level 2, take a skill [{0}]"
+
+#: ajout
+msgid "Au niveau 2, prends une compétence [{skills}]"
+msgstr "At level 2, take a skill [{skills}]"
+
+#: ajout
+msgid "Fabrique ou cuisine quelque chose [{0}]"
+msgstr "Craft or cook something [{0}]"
+
+#: ajout
+msgid "Fabrique ou cuisine quelque chose [{trades}]"
+msgstr "Craft or cook something [{trades}]"
+
+#: ajout
+msgid "Une carte au niveau 3, puis le feu de camp"
+msgstr "A card at level 3, then the campfire"
+
+#: ajout
+msgid "Rassure ton père, à la porte ou à la maison"
+msgstr "Reassure your father, at the gate or at home"

@@ -337,7 +337,7 @@ public partial class WorldController
     private Offer? JoinOffer(Vector3 hero)
     {
         PendingFight? fight = _pendingFights.Where(f => AccessTo(f, hero) == FightAccess.Open).MinBy(f => Flat2(f.At - hero).Length());
-        return fight is null ? null : new Offer($"rejoindre {fight.Party.Data.Name} contre {fight.Prey.DisplayName}  ·  gains partagés", () => JoinFight(fight), ContourKind.Attack, fight.Pack.Select(m => m.View).ToArray<Node3D>());
+        return fight is null ? null : new Offer($"rejoindre {fight.Party.Data.Name} contre {fight.Prey.DisplayName}  ·  gains partagés", () => JoinFight(fight), ContourKind.Attack, fight.Pack.Select(m => m.View).ToArray<Node3D>()) { Detail = $"contre {fight.Prey.DisplayName}  ·  gains partagés" };
     }
 
     /// <summary>Le héros entre dans le combat du groupe, avec la préparation complète de l'arène.</summary>

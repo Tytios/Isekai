@@ -531,7 +531,7 @@ règle toujours la vitesse générale. Passer un combat trop facile a été refu
 
 ### 7.16 bis Quêtes suivies (28/12/2026, demandé par l'auteur, réalisé)
 
-- Trois quêtes au plus restent à droite de l'écran en explorant : titre, but, compte, un filet qui se remplit ; remplies, où aller. Ni cadre ni fenêtre.
+- Trois quêtes au plus sous le cadre du héros en explorant : le but en quelques mots, le compte en hexagones ; elles s'effacent et reviennent quand l'une avance ; remplies, où aller. Ni cadre ni fenêtre.
 - De toutes sortes : guilde, villages à relever, services. Une nouvelle s'y met s'il reste de la place ; on choisit dans le carnet (J).
 - Seules les quêtes suivies ont leur losange d'or sur la boussole. Règles : `QuestTracking`.
 

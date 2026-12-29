@@ -491,7 +491,7 @@ public partial class WorldController
 
         if (_denAlarm is null && _guards.Where(g => Gap(g.Man) < SneakReach).OrderBy(g => Gap(g.Man)).Select(g => g.Man).FirstOrDefault() is { } prey)
         {
-            return new Offer(AttackText(prey), () => FightRoom(prey, surprise: _stamina.CanEngage), ContourKind.Attack, prey.View);
+            return AttackOffer(prey, () => FightRoom(prey, surprise: _stamina.CanEngage));
         }
 
         if (_denCleared && _hoard > 0 && den.Chest is { } chest && Flat2(chest.GlobalPosition - hero).Length() < 2.6f)

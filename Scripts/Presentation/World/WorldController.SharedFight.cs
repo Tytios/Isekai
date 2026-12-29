@@ -522,7 +522,7 @@ public partial class WorldController
         return _puppets.Values
             .Where(p => p.Entity is { Kind: NetEntityKind.Monster, Busy: false } && p.View.Visible && Flat2(p.View.GlobalPosition - hero).Length() < AttackReach)
             .OrderBy(p => Flat2(p.View.GlobalPosition - hero).Length())
-            .Select(p => new Offer($"attaquer {p.Entity.Name}  ·  niv. {p.Entity.Level}", () => Game.Instance.Net.Send(1, new StrikeMessage(p.Entity.Id)), ContourKind.Attack, p.View))
+            .Select(p => new Offer($"attaquer {p.Entity.Name}  ·  niv. {p.Entity.Level}", () => Game.Instance.Net.Send(1, new StrikeMessage(p.Entity.Id)), ContourKind.Attack, p.View) { Detail = $"{p.Entity.Name}  ·  niv. {p.Entity.Level}", Danger = p.Entity.Level > _progress.Level })
             .FirstOrDefault();
     }
 

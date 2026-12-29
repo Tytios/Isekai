@@ -42,7 +42,15 @@ public partial class WorldController
 
         TickQuestPanel();
         // L'objectif suit le cadre du héros, qu'il soit replié ou ouvert.
-        _objective.Position = _objective.Position with { Y = Hud.HeroPanelBottom + 14f };
+        float top = Hud.HeroPanelBottom + 12f;
+        _objective.Position = _objective.Position with { Y = top };
+        if (_questPanel is not null)
+        {
+            _questPanel.Position = _questPanel.Position with { Y = _objective.Visible ? top + ObjectiveLine.Tall + 4f : top };
+            // Une consigne de débutant est affichée : ses quêtes restent aussi.
+            _questPanel.Stays = _objective.Visible;
+        }
+
 
         // Sous un toit, on n'a rien à chercher ; sous terre, elle ne montre que la sortie ; en combat, le haut de l'écran sert à autre chose.
         _compass.Visible = Game.Instance.Settings.Compass && _combat is null && !Indoors && !MenuOpen && Hud.Visible;

@@ -152,6 +152,7 @@ public partial class WorldController : IBagHost, ICraftHost
         AddChild(_journalMenu);
         _journalMenu.Closed += () =>
         {
+            _questPanel?.Recall();
             RefreshExplorationHud();
             SaveNow();
         };
@@ -198,6 +199,7 @@ public partial class WorldController : IBagHost, ICraftHost
     private void LoadTrades(SaveGame save)
     {
         _collection = save.Hero.Finds ?? OldFinds();
+        _habits.Restore(save.Hero.Habits);
         _crafts = new Crafts(save.Hero.Professions, save.Hero.Recipes, save.Hero.Helped);
         // Format 1 : la forge était ouverte à tous ; format 2 : les autres ateliers. Qui pratiquait déjà garde ses outils.
         foreach (MasterTrialResource trial in Catalog.Trials.Where(t => save.Version < (t.Profession == Profession.Blacksmith ? 2 : 3)))
@@ -375,7 +377,11 @@ public partial class WorldController : IBagHost, ICraftHost
         }
 
         bool known = _crafts.Level(nearest.Data.Profession) >= nearest.Data.MinLevel;
-        return new Offer(known ? nearest.Data.Prompt : nearest.Data.UnknownPrompt, () => Gather(cell, nearest), ContourKind.Collect, nearest.View);
+        return new Offer(known ? nearest.Data.Prompt : nearest.Data.UnknownPrompt, () => Gather(cell, nearest), ContourKind.Collect, nearest.View)
+        {
+            Lesson = known ? ItemName(nearest.Data.ItemId) : string.Empty,
+            Detail = known ? string.Empty : "Inconnu",
+        };
     }
 
     /// <summary>

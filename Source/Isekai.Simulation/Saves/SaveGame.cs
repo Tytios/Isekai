@@ -140,6 +140,9 @@ public sealed record HeroSave
     /// <summary>XP des métiers. Absent des anciennes sauvegardes : aucun.</summary>
     public Dictionary<string, int> Professions { get; init; } = new();
 
+    /// <summary>Gestes déjà faits, dont la touche n'explique plus rien. Absent des anciennes sauvegardes : aucun.</summary>
+    public Dictionary<string, int> Habits { get; init; } = new();
+
     /// <summary>Dernier coup de main donné à un maître, par métier (jour du monde). Absent des anciennes sauvegardes : aucun.</summary>
     public Dictionary<string, int> Helped { get; init; } = new();
 

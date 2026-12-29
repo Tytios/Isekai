@@ -51,7 +51,7 @@ public partial class WorldController
         _heroView.Visible = false;
         Hud.Visible = false;
         _objective.Visible = false;
-        _worldPrompt.Visible = false;
+        _keyBadge.Visible = false;
         Vector3 ahead = CameraRig.GlobalBasis * Vector3.Forward;
         _worldMap.Open(ReadWorldMap(ahead), Camera, _heroView.GlobalPosition + (Vector3.Up * EyeHeight), ahead, HeroHands);
     }

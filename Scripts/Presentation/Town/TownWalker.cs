@@ -4,7 +4,9 @@ using System.Linq;
 using Godot;
 using Isekai.Core;
 using Isekai.Presentation.Cameras;
+using Isekai.Presentation.UI;
 using Isekai.Presentation.World;
+using Isekai.Simulation.Feel;
 using Isekai.Simulation.Town;
 using Vec2 = System.Numerics.Vector2;
 
@@ -37,7 +39,10 @@ public partial class TownWalker : Node
     private TownInteraction? _pending;
     private TownInteraction? _offered;
     private bool _visiting;
-    private Label _prompt = null!;
+    private KeyBadge _badge = null!;
+
+    /// <summary>Les gestes que le héros connaît déjà.</summary>
+    public ActionHabits Habits { get; set; } = new();
 
     public TownNavigator Navigator { get; private set; } = null!;
 
@@ -114,7 +119,7 @@ public partial class TownWalker : Node
         _path.Clear();
         _pending = null;
         _offered = null;
-        _prompt.Visible = false;
+        _badge.Visible = false;
         _contour.Clear();
     }
 
@@ -137,7 +142,7 @@ public partial class TownWalker : Node
 
         if (inputEvent.IsActionPressed(InputActions.Interact) && _offered is { } offered)
         {
-            Interacted?.Invoke(offered);
+            Accept(offered);
             GetViewport().SetInputAsHandled();
         }
         else if (inputEvent is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && PickGround() is { } point)
@@ -162,7 +167,7 @@ public partial class TownWalker : Node
 
         if (IsPaused())
         {
-            _prompt.Visible = false;
+            _badge.Visible = false;
             _contour.Clear();
             return;
         }
@@ -173,11 +178,7 @@ public partial class TownWalker : Node
         }
 
         _offered = TownInteractions.Nearest(HeroGround, AllInteractions());
-        _prompt.Visible = _offered is not null;
-        if (_offered is not null)
-        {
-            _prompt.Text = $"{InputActions.KeyOf(InputActions.Interact)} : {_offered.Prompt.ToUpperInvariant()}";
-        }
+        ShowBadge();
 
         RefreshContours();
     }
@@ -188,7 +189,7 @@ public partial class TownWalker : Node
         var wanted = new Dictionary<Node3D, (ContourKind Kind, bool Strong)>();
         foreach (TownInteraction near in AllInteractions().Where(i => Vec2.Distance(HeroGround, i.Position) <= 7f).OrderBy(i => i == _offered))
         {
-            if ((near.Kind is TownInteractionKind.Talk or TownInteractionKind.Table or TownInteractionKind.Brawl ? PersonModel(near.Id) : _models.GetValueOrDefault(near)) is { } model)
+            if ((IsPerson(near) ? PersonModel(near.Id) : _models.GetValueOrDefault(near)) is { } model)
             {
                 // Une tablée ne se souligne que quand on y est : dix clients entourés de bleu, c'est une vitrine.
                 if (near.Kind == TownInteractionKind.Table && near != _offered)
@@ -257,7 +258,7 @@ public partial class TownWalker : Node
             if (_pending is { } pending && Vec2.Distance(HeroGround, pending.Position) <= pending.Reach + 0.5f)
             {
                 _pending = null;
-                Interacted?.Invoke(pending);
+                Accept(pending);
             }
         }
     }
@@ -281,22 +282,33 @@ public partial class TownWalker : Node
     {
         var layer = new CanvasLayer { Name = "Prompt", Layer = 5 };
         AddChild(layer);
-        _prompt = new Label
+        _badge = new KeyBadge { Name = "KeyBadge" };
+        layer.AddChild(_badge);
+    }
+
+    /// <summary>La touche se pose sur la personne ou l'objet ; à une porte, à hauteur de poignée.</summary>
+    private void ShowBadge()
+    {
+        if (_offered is not { } offered)
         {
-            HorizontalAlignment = HorizontalAlignment.Center,
-            AnchorLeft = 0f,
-            AnchorRight = 1f,
-            AnchorTop = 1f,
-            AnchorBottom = 1f,
-            OffsetTop = -120f,
-            OffsetBottom = -80f,
-            Visible = false,
-        };
-        _prompt.AddThemeFontSizeOverride("font_size", 26);
-        _prompt.AddThemeColorOverride("font_color", new Color(1f, 0.86f, 0.5f));
-        _prompt.AddThemeColorOverride("font_outline_color", new Color(0.03f, 0.04f, 0.07f));
-        _prompt.AddThemeConstantOverride("outline_size", 10);
-        layer.AddChild(_prompt);
+            _badge.Visible = false;
+            return;
+        }
+
+        Vector3 at = IsPerson(offered) && PersonModel(offered.Id) is { } person
+            ? person.GlobalPosition + (Vector3.Up * 1.35f)
+            : _frame.ToGlobal(new Vector3(offered.Position.X, 1.2f, offered.Position.Y));
+        string word = ActionHabits.WordOf(offered.Prompt);
+        _badge.PlaceOn(_camera, at, _hero.GlobalPosition, new BadgeLook(
+            InputActions.KeyOf(InputActions.Interact), Habits.Knows(word) ? string.Empty : word, ActionHabits.PlaceOf(offered.Prompt), Inks.Halo, Inks.Faded));
+    }
+
+    private static bool IsPerson(TownInteraction interaction) => interaction.Kind is TownInteractionKind.Talk or TownInteractionKind.Table or TownInteractionKind.Brawl;
+
+    private void Accept(TownInteraction interaction)
+    {
+        Habits.Did(ActionHabits.WordOf(interaction.Prompt));
+        Interacted?.Invoke(interaction);
     }
 
     private static Vec2 Flat(Vector3 point) => new(point.X, point.Z);
