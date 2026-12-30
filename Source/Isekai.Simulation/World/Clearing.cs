@@ -10,7 +10,8 @@ namespace Isekai.Simulation.World;
 /// <param name="Center">Centre, dans le plan du monde.</param>
 /// <param name="Radius">Rayon entièrement plat, en mètres.</param>
 /// <param name="Worn">Usure du sol en un point du monde (0 : herbe, 1 : terre nue).</param>
-public sealed record Clearing(Vector2 Center, float Radius, Func<Vector2, float> Worn)
+/// <param name="Holds">Le point est-il dans l'enceinte ? Au-dehors, les chemins restent visibles jusqu'à la porte (<c>null</c> : ils s'effacent dès le terrain plat).</param>
+public sealed record Clearing(Vector2 Center, float Radius, Func<Vector2, float> Worn, Func<Vector2, bool>? Holds = null)
 {
     /// <summary>Largeur du raccord avec le relief alentour.</summary>
     public const float Margin = 8f;

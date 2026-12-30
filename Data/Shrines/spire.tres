@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ShrineResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ShrineResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/cults/spire.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "spire"
+Name = "La halte d’Élumine"
+IsTemple = true
+Model = ExtResource("model")
+Ground = 0
+Near = 1
+Far = 7
+Girth = 1.0
+Gift = 0
+Stamina = 10
+Price = 0
+Word = "Se recueillir"
+Text = "« Élumine veille », même loin des villages. Il n’y a pas de toit. La pluie en profite."
+Choice = "T’ASSEOIR UN MOMENT"
+Answer = "La pierre est tiède, même du côté de l’ombre."
+Silence = "La lumière est là. Elle n’a rien à dire de plus."
+Later = "Tu t’es déjà assis ici aujourd’hui. Élumine veille, elle ne fait pas auberge."

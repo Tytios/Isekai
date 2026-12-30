@@ -69,8 +69,8 @@ Garin parle du « jour de ta naissance » sans se tromper : il parle de l'enfant
 Nom provisoire : **le Témoin**. **[P]**
 
 - Elle n'a pas de visage : une présence faite d'éclats de lumière bleue, à six côtés. **[P]**
-- **Ce n'est ni un dieu, ni un ange, ni un démon.** Personne ne la prie, elle n'a ni temple ni symbole sacré. (Règle du
-  projet : aucun signe religieux réel.)
+- **Ce n'est ni un dieu, ni un ange, ni un démon.** Personne ne la prie, elle n'a ni temple ni symbole sacré : elle n'a rien à voir avec
+  Élumine ni avec les petits dieux (§6 bis). (Règle du projet : aucun signe religieux réel.)
 - **C'est elle qui écrit le parchemin bleu.** Les fenêtres du jeu, les niveaux, les avis de récompense : tout ce qui luit est sa
   main. (Les cartes n'en font pas partie : elles sont pour le joueur seul. **[A]**) Elle regarde, elle note, elle récompense. L'interface fait donc partie de l'histoire, et
   personne d'autre que le héros ne la voit. **[P]**
@@ -133,6 +133,31 @@ bases, pas le métier. Et la guilde **n'inscrit personne sans la formation**, m�
 - **La magie est rare**, s'apprend par la méditation, et reste mal vue des gens pressés.
 - **Les aventuriers** sont un métier, pas une légende : on les paie au cuivre, ils boivent, ils se trompent, certains ne
   rentrent pas.
+
+## 6 bis. Ce que les gens croient
+
+Demandé par l'auteur le 30/12/2026 **[A]** : une déesse de la lumière, simple, avec ses lieux de culte ; et des dieux « sans
+religion », qui n'ont que des petits autels parsemés. Rien ne doit rappeler une vraie religion ou une vraie croyance.
+Les noms, les formes et les gestes sont de Claude **[P]**.
+
+- **Élumine, la Veilleuse**, déesse de la lumière, contre le mal et l'obscurité. La seule vraie religion, et la seule à avoir des
+  lieux de culte. C'est la religion la plus prospère : on la trouve dans la plupart des villages **[A]**.
+  - **Les sanctuaires**, couverts, pour recevoir les fidèles **[A]** : une salle ronde en coquille, des lames de pierre claire à la
+    tranche dorée, un toit de miel qui monte en spirale jusqu'à une haute fente de verre ambré, des bancs autour d'une vasque
+    de feu. On n'y prie pas à genoux : on s'assied, et on veille un moment.
+  - **Le grand sanctuaire** de la capitale, avec sa statue géante (dix-neuf mètres) **[A]** : une femme debout qui abrite une petite
+    flamme du vent avec sa main. Sa tête et sa flamme dépassent du toit.
+  - **Les haltes**, loin des villages vivants : les mêmes lames, plus petites et sans toit, au bord des routes.
+  - Sa couleur est l'or, jamais le bleu (c'est celui du Témoin). Les villages morts n'ont plus de sanctuaire, seulement une halte.
+- **Les petits dieux**, sans clergé, sans livre et sans lieu de culte : chacun a ses fidèles, son terrain et ses autels.
+  - **Ceux des Racines**, dans la forêt : une souche creuse sous un chapeau de champignon. Bûcherons et cueilleurs.
+  - **La Dormeuse**, au fond du lac : un filet tendu et une pierre creuse. Les pêcheurs lui parlent tout bas.
+  - **Le Vieux Têtu**, dans la pierre : une dalle, une lanterne, un pic planté. Les mineurs le saluent avant de creuser.
+  - **Sans-Semelle**, dieu des chemins : une borne chaussée de bottes. Les voyageurs lui laissent les leurs.
+  - **La Siffleuse**, dans le vent : un fagot de roseaux creux. Les paysans l'écoutent pour savoir le temps.
+- Que ces dieux existent ou non, le jeu ne le dit pas. Le « mal » d'Élumine est une croyance, pas un ennemi du monde.
+- **À éviter** : croix, croissant, étoile, auréole, clocher, prière à genoux, encens, drapeaux de prière, pierres empilées ; et pour la statue :
+  voile, ailes, couronne, bras levé, position assise.
 
 ## 7. L'introduction
 

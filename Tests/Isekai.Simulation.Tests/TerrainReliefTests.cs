@@ -10,7 +10,7 @@ public class TerrainReliefTests
 {
     private static readonly HexLayout Layout = new(10f);
 
-    private static TerrainRelief World(int seed = 1234, params (Vector2, Vector2)[] roads)
+    private static TerrainRelief World(int seed = 1234, params RoadTrack[] roads)
         => new(c => ProceduralTerrain.CellAt(c, seed), Layout, seed, roads);
 
     [Fact]
@@ -46,8 +46,8 @@ public class TerrainReliefTests
     [Fact]
     public void Roads_AreNearTheirLine_AndNeverInWater()
     {
-        var meadow = new TerrainRelief(_ => new HexCell(HexTerrain.Grass), Layout, 5, new[] { (new Vector2(-40, 0), new Vector2(40, 0)) });
-        var lake = new TerrainRelief(_ => new HexCell(HexTerrain.Water), Layout, 5, new[] { (new Vector2(-40, 0), new Vector2(40, 0)) });
+        var meadow = new TerrainRelief(_ => new HexCell(HexTerrain.Grass), Layout, 5, new RoadTrack[] { (new Vector2(-40, 0), new Vector2(40, 0)) });
+        var lake = new TerrainRelief(_ => new HexCell(HexTerrain.Water), Layout, 5, new RoadTrack[] { (new Vector2(-40, 0), new Vector2(40, 0)) });
 
         float best = 0f;
         for (float y = -5f; y <= 5f; y += 0.25f)

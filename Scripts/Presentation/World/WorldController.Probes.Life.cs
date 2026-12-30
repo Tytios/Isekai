@@ -293,6 +293,12 @@ public partial class WorldController
             return;
         }
 
+        if (scene.StartsWith("shrine:", StringComparison.Ordinal))
+        {
+            await ShowShrine(scene.Split(':'));
+            return;
+        }
+
         if (scene.StartsWith("landmark:", StringComparison.Ordinal))
         {
             await ShowLandmark(scene.Split(':'));

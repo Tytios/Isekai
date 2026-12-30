@@ -62,6 +62,7 @@
 [ext_resource type="Resource" path="res://Data/Festivals/mine_summer.tres" id="fest_summer"]
 [ext_resource type="Resource" path="res://Data/Festivals/mine_autumn.tres" id="fest_autumn"]
 [ext_resource type="Resource" path="res://Data/Festivals/mine_winter.tres" id="fest_winter"]
+[ext_resource type="Resource" path="res://Data/Shrines/sanctuary.tres" id="sanctuary"]
 
 [sub_resource type="Resource" id="shop0"]
 script = ExtResource("shop_script")
@@ -184,3 +185,4 @@ Flows = {
 }
 Workshops = [SubResource("shop0"), SubResource("shop1"), SubResource("shop2"), SubResource("shop3"), SubResource("shop4")]
 CoachScene = ExtResource("coach_scene")
+Sanctuary = ExtResource("sanctuary")

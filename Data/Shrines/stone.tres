@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ShrineResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ShrineResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/cults/stone.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "stone"
+Name = "Le Vieux Têtu"
+IsTemple = false
+Model = ExtResource("model")
+Ground = 3
+Near = 1
+Far = 12
+Girth = 1.15
+Gift = 3
+Stamina = 0
+Price = 1
+Word = "Offrande"
+Text = "Les mineurs le saluent avant de creuser. Il ne cède jamais rien. Il se laisse convaincre."
+Choice = "LAISSER UNE PIÈCE"
+Answer = "Le pic vibre et penche : {quoi}, {lieu}."
+Silence = "Il réfléchit. À son rythme, repasse dans mille ans."
+Later = "Il a déjà cédé une fois aujourd’hui. N’en demande pas trop."

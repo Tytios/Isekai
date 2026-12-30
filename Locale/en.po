@@ -11578,8 +11578,8 @@ msgid "Bonsoir ! … Bonsoir. Je l’ai déjà dit ? Mieux vaut deux fois qu’u
 msgstr "Good evening! … Good evening. Did I say that already? Better twice than a complaint."
 
 #: Villagers/firmin:Text
-msgid "Ce beffroi sonne en cas de danger. On ne l’a jamais sonné. Je ne suis pas certain qu’il sonne. Ne le répète pas."
-msgstr "That belfry rings in case of danger. It’s never been rung. I’m not certain it does ring. Don’t repeat that."
+msgid "Deux coups, c’est la soupe. Trois, c’est un danger. On n’a jamais sonné le troisième. Je ne suis pas certain qu’il marche."
+msgstr "Two strokes means soup. Three means danger. We’ve never rung the third. I’m not certain it works."
 
 #: Villagers/firmin:Text
 msgid "C’est un repas de travail. Je travaille à le finir."
@@ -23918,3 +23918,275 @@ msgstr "QUICK JOB"
 #: ajout
 msgid "Sans le petit jeu : une pièce normale, jamais parfaite."
 msgstr "Without the mini-game: an ordinary piece, never a perfect one."
+
+#: ajout
+msgid "La halte d’Élumine"
+msgstr "Élumine's Rest"
+
+#: ajout
+msgid "Se recueillir"
+msgstr "Reflect"
+
+#: ajout
+msgid "« Élumine veille », même loin des villages. Il n’y a pas de toit. La pluie en profite."
+msgstr "“Élumine watches,” even far from the villages. There's no roof. The rain takes advantage."
+
+#: ajout
+msgid "T’ASSEOIR UN MOMENT"
+msgstr "SIT FOR A WHILE"
+
+#: ajout
+msgid "La pierre est tiède, même du côté de l’ombre."
+msgstr "The stone is warm, even on the shady side."
+
+#: ajout
+msgid "La lumière est là. Elle n’a rien à dire de plus."
+msgstr "The light is here. It has nothing to add."
+
+#: ajout
+msgid "Tu t’es déjà assis ici aujourd’hui. Élumine veille, elle ne fait pas auberge."
+msgstr "You already sat here today. Élumine keeps watch, not an inn."
+
+#: ajout
+msgid "Ceux des Racines"
+msgstr "Those of the Roots"
+
+#: ajout
+msgid "Offrande"
+msgstr "Offering"
+
+#: ajout
+msgid "Personne ne les a vus. Mais la coupe est toujours vide le matin."
+msgstr "Nobody has seen them. But the bowl is always empty by morning."
+
+#: ajout
+msgid "LAISSER UNE PIÈCE"
+msgstr "LEAVE A COIN"
+
+#: ajout
+msgid "Une racine pointe comme un doigt : {quoi}, {lieu}."
+msgstr "A root points like a finger: {quoi}, {lieu}."
+
+#: ajout
+msgid "Un gland tombe sur ta tête. C’est peut-être une réponse."
+msgstr "An acorn drops on your head. Maybe that's an answer."
+
+#: ajout
+msgid "La pièce a disparu. Le gland est resté."
+msgstr "The coin is gone. The acorn stayed."
+
+#: ajout
+msgid "La Dormeuse"
+msgstr "The Sleeper"
+
+#: ajout
+msgid "Elle dort au fond du lac. Les pêcheurs lui parlent tout bas, pour ne pas la réveiller."
+msgstr "She sleeps at the bottom of the lake. Fishermen whisper to her, so as not to wake her."
+
+#: ajout
+msgid "Des ronds dans la pierre creuse, puis dans l’eau : {quoi}, {lieu}."
+msgstr "Ripples in the hollow stone, then on the water: {quoi}, {lieu}."
+
+#: ajout
+msgid "Une bulle remonte. Elle ronfle."
+msgstr "A bubble rises. She's snoring."
+
+#: ajout
+msgid "Chut. Elle vient de se rendormir."
+msgstr "Shh. She's only just gone back to sleep."
+
+#: ajout
+msgid "Le Vieux Têtu"
+msgstr "Old Stubborn"
+
+#: ajout
+msgid "Les mineurs le saluent avant de creuser. Il ne cède jamais rien. Il se laisse convaincre."
+msgstr "Miners greet him before digging. He never gives in. He can be talked round."
+
+#: ajout
+msgid "Le pic vibre et penche : {quoi}, {lieu}."
+msgstr "The pick hums and leans: {quoi}, {lieu}."
+
+#: ajout
+msgid "Il réfléchit. À son rythme, repasse dans mille ans."
+msgstr "He's thinking. At his pace, try again in a thousand years."
+
+#: ajout
+msgid "Il a déjà cédé une fois aujourd’hui. N’en demande pas trop."
+msgstr "He already gave in once today. Don't push it."
+
+#: ajout
+msgid "Sans-Semelle"
+msgstr "Soleless"
+
+#: ajout
+msgid "Le dieu des chemins a tant marché qu’il a usé ses bottes. Les voyageurs lui laissent les leurs."
+msgstr "The god of roads walked so far he wore out his boots. Travellers leave him theirs."
+
+#: ajout
+msgid "Une des bottes a tourné toute seule : {quoi}, {lieu}."
+msgstr "One of the boots turned by itself: {quoi}, {lieu}."
+
+#: ajout
+msgid "Tu as déjà tout vu par ici. Même lui en est jaloux."
+msgstr "You've seen everything around here. Even he is jealous."
+
+#: ajout
+msgid "Les bottes n’ont pas bougé. Lui non plus : il se repose les pieds."
+msgstr "The boots haven't moved. Neither has he: he's resting his feet."
+
+#: ajout
+msgid "La Siffleuse"
+msgstr "The Whistler"
+
+#: ajout
+msgid "Le vent joue dans les roseaux. Il connaît un seul air, et il le joue faux."
+msgstr "The wind plays the reeds. It knows one tune, and plays it badly."
+
+#: ajout
+msgid "Le ton change : {quoi}, {lieu}."
+msgstr "The tune changes: {quoi}, {lieu}."
+
+#: ajout
+msgid "Le même air, encore. Le ciel ne bougera pas de sitôt."
+msgstr "The same tune again. The sky won't change any time soon."
+
+#: ajout
+msgid "Elle a déjà sifflé pour toi. Le rappel est payant, et tu n’as pas le bon ticket."
+msgstr "She already whistled for you. Encores cost extra."
+
+#: ajout
+msgid "un gros poisson"
+msgstr "a big fish"
+
+#: ajout
+msgid "du poisson"
+msgstr "fish"
+
+#: ajout
+msgid "des ruines"
+msgstr "ruins"
+
+#: ajout
+msgid "un donjon"
+msgstr "a dungeon"
+
+#: ajout
+msgid "une halte d'Élumine"
+msgstr "a rest of Élumine's"
+
+#: ajout
+msgid "la pluie"
+msgstr "rain"
+
+#: ajout
+msgid "l'orage"
+msgstr "a storm"
+
+#: ajout
+msgid "le brouillard"
+msgstr "fog"
+
+#: ajout
+msgid "la neige"
+msgstr "snow"
+
+#: ajout
+msgid "le beau temps"
+msgstr "fair weather"
+
+#: ajout
+msgid "Le toit d’Élumine monte en tournant. J’ai voulu compter les tuiles. J’ai fini par terre."
+msgstr "Élumine's roof climbs in a spiral. I tried to count the tiles. I ended up on the floor."
+
+#: ajout
+msgid "Laisse quelque chose à Ceux des Racines avant d’aller au bois. Pas mes tartes. Ils ont déjà eu la dernière."
+msgstr "Leave something for Those of the Roots before you go to the woods. Not my pies. They already had the last one."
+
+#: ajout
+msgid "On salue le Vieux Têtu avant de creuser. Il ne répond pas. C’est bon signe."
+msgstr "We greet Old Stubborn before we dig. He doesn't answer. That's a good sign."
+
+#: ajout
+msgid "J’ai offert mes vieilles bottes à Sans-Semelle. Il ne les a pas mises. Question de pointure."
+msgstr "I gave my old boots to Soleless. He hasn't worn them. Wrong size, I suppose."
+
+#: ajout
+msgid "Quand la Siffleuse joue plus faux que d’habitude, je rentre le foin."
+msgstr "When the Whistler plays worse than usual, I bring the hay in."
+
+#: ajout
+msgid "Au lac, je rince tout bas. Si la Dormeuse se réveille, ce sera pour réclamer le silence."
+msgstr "At the lake, I rinse quietly. If the Sleeper wakes up, it'll be to ask for silence."
+
+#: ajout
+msgid "Élumine veille, moi aussi. Elle a une statue de dix-neuf mètres. Moi, j’ai un tabouret."
+msgstr "Élumine keeps watch, and so do I. She has a statue nineteen metres tall. I have a stool."
+
+#: ajout
+msgid "Chaque soir j’allume la ville, et on remercie Élumine. Je ne suis pas jaloux. Un peu."
+msgstr "Every evening I light the city, and people thank Élumine. I'm not jealous. A little."
+
+#: ajout
+msgid "Le sanctuaire d’Élumine"
+msgstr "Élumine's Sanctuary"
+
+#: ajout
+msgid "« Élumine veille. » Les bancs sont durs exprès : on y vient veiller, pas dormir."
+msgstr "“Élumine watches.” The benches are hard on purpose: you come to keep watch, not to sleep."
+
+#: ajout
+msgid "Tu as déjà veillé ici aujourd’hui. Laisse un peu de banc aux autres."
+msgstr "You already kept watch here today. Leave some bench for the others."
+
+#: ajout
+msgid "La flamme ne bouge pas. Toi non plus. Ça fait du bien."
+msgstr "The flame stays still. So do you. It feels good."
+
+#: ajout
+msgid "Le grand sanctuaire d’Élumine"
+msgstr "Élumine's Great Sanctuary"
+
+#: ajout
+msgid "Elle abrite sa flamme du vent depuis deux cents ans. Personne n’a osé lui proposer une porte."
+msgstr "She has shielded her flame from the wind for two hundred years. Nobody has dared suggest a door."
+
+#: ajout
+msgid "Tu as déjà veillé ici aujourd’hui. Elle, elle continue."
+msgstr "You already kept watch here today. She's still going."
+
+#: ajout
+msgid "Assis à ses pieds, on se sent très petit. Et bien gardé."
+msgstr "Sitting at her feet, you feel very small. And well guarded."
+
+#: ajout
+msgid "compte les bancs du sanctuaire"
+msgstr "counts the sanctuary benches"
+
+#: ajout
+msgid "souffle un peu chez Élumine"
+msgstr "takes a breather at Élumine's"
+
+#: ajout
+msgid "veille un moment chez Élumine"
+msgstr "keeps watch at Élumine's for a while"
+
+#: ajout
+msgid "écoute le silence chez Élumine"
+msgstr "listens to the silence at Élumine's"
+
+#: ajout
+msgid "se montre au grand sanctuaire"
+msgstr "makes an appearance at the great sanctuary"
+
+#: ajout
+msgid "allume les torches du grand sanctuaire"
+msgstr "lights the torches of the great sanctuary"
+
+#: ajout
+msgid "{0}\n+{1} endurance"
+msgstr "{0}\n+{1} stamina"
+
+#: ajout
+msgid "veiller un moment"
+msgstr "keep watch a while"

@@ -37,12 +37,6 @@ FromHour = 6
 Activity = "trie les annonces des groupes"
 Place = "guild"
 
-[sub_resource type="Resource" id="s3"]
-script = ExtResource("3_schedule")
-FromHour = 12
-Activity = "prend l'air sur la place"
-Place = "square"
-
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("3_schedule")
 FromHour = 13
@@ -143,6 +137,12 @@ script = ExtResource("4_line")
 Text = "La pile sans étiquette ? Laisse-la face contre table."
 Place = "home"
 
+[sub_resource type="Resource" id="cult_s1"]
+script = ExtResource("3_schedule")
+FromHour = 12
+Activity = "souffle un peu chez Élumine"
+Place = "temple_b"
+
 [resource]
 script = ExtResource("1_villager")
 Id = "elwen"
@@ -152,6 +152,6 @@ ServiceLabel = "ENGAGER UN GROUPE"
 ServiceTab = 0
 Post = "office"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("house_s1")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s4"), SubResource("s5"), SubResource("house_s1"), SubResource("cult_s1")]
 Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("house_l1"), SubResource("house_l2")]
 Home = "home_3"

@@ -14,7 +14,7 @@ public static class TownLayout
     /// <summary>
     /// Obstacles au sol, déduits de l'emprise des modèles selon leur groupe : <c>obstacle</c>
     /// (rectangle), <c>obstacle_round</c> (disque), <c>obstacle_tree</c> (le tronc seul),
-    /// <c>obstacle_wall</c> (muraille qui n'est pas dans l'axe du lieu).
+    /// <c>obstacle_wall</c> (muraille qui n'est pas dans l'axe du lieu), <c>obstacle_feet</c> (disques notés dans la scène).
     /// </summary>
     /// <param name="frame">Le lieu.</param>
     /// <param name="posts">Nœuds dont chaque enfant est un mât (lampes).</param>
@@ -54,6 +54,17 @@ public static class TownLayout
             }
         }
 
+        // Lieu ouvert où l'on entre : chaque mur et chaque banc a son disque, noté dans la scène (x, 0, z, rayon).
+        foreach (Node3D hall in frame.GetTree().GetNodesInGroup("obstacle_feet").OfType<Node3D>().Where(n => frame.IsAncestorOf(n) && n.HasMeta("feet")))
+        {
+            float[] feet = hall.GetMeta("feet").AsFloat32Array();
+            Transform3D place = frame.GlobalTransform.AffineInverse() * hall.GlobalTransform;
+            for (int i = 0; i + 3 < feet.Length; i += 4)
+            {
+                obstacles.Add(TownObstacle.Circle(Flat(place * new Vector3(feet[i], feet[i + 1], feet[i + 2])), feet[i + 3]));
+            }
+        }
+
         obstacles.AddRange((posts?.GetChildren().OfType<Node3D>() ?? Enumerable.Empty<Node3D>()).Select(l => TownObstacle.Circle(Flat(l.Position), 0.2f)));
         return obstacles;
     }
@@ -74,7 +85,8 @@ public static class TownLayout
                 Flat(marker.Position),
                 2.2f);
             Node3D? named = marker.HasMeta("model") ? frame.GetNodeOrNull<Node3D>(marker.GetMeta("model").AsString()) : null;
-            yield return (interaction, named ?? models.GetChildren().OfType<Node3D>().MinBy(b => b.Position.DistanceTo(marker.Position)));
+            // Un sanctuaire ne se souligne pas : le trait dessinerait tout l'édifice, jusqu'au toit effacé.
+            yield return (interaction, interaction.Kind == TownInteractionKind.Shrine ? null : named ?? models.GetChildren().OfType<Node3D>().MinBy(b => b.Position.DistanceTo(marker.Position)));
         }
     }
 

@@ -79,6 +79,12 @@ script = ExtResource("line_script")
 Text = "Essuie tes pieds. Ce damier a vu trois rois, et aucun n’a essuyé les siens."
 Place = "home"
 
+[sub_resource type="Resource" id="cult_s1"]
+script = ExtResource("schedule_script")
+FromHour = 16
+Activity = "se montre au grand sanctuaire"
+Place = "temple_b"
+
 [resource]
 script = ExtResource("script")
 Id = "leopold"
@@ -89,5 +95,5 @@ ServiceTab = 0
 Post = ""
 Home = "home_castle"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("cult_s1"), SubResource("s4"), SubResource("s5")]
 Lines = [SubResource("l1"), SubResource("l2"), SubResource("home_l1"), SubResource("home_l2")]

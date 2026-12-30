@@ -91,7 +91,7 @@ public partial class WorldController
     private bool OnAnyRoad(HexCoord cell)
     {
         System.Numerics.Vector2 at = Grid.Layout.HexToWorld(cell);
-        return Grid.Terrain is { } ground && cell.Neighbors().Select(n => (Grid.Layout.HexToWorld(n) + at) / 2).Append(at).Any(p => ground.Relief.Sample(p).Road > 0.05f);
+        return Grid.Terrain is { } ground && cell.Neighbors().Select(n => (Grid.Layout.HexToWorld(n) + at) / 2).Append(at).Any(ground.Relief.IsOnRoad);
     }
 
     /// <summary>Les porches des environs : ils n'existent que là où le monde est chargé.</summary>

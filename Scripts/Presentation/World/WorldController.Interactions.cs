@@ -297,6 +297,11 @@ public partial class WorldController
             return new Offer("s'arrêter au feu de camp", OpenCamp, ContourKind.Use, _campfire);
         }
 
+        if (ShrineOffer(hero) is { } shrine)
+        {
+            return shrine;
+        }
+
         if (GatherOffer(hero) is { } harvest)
         {
             return harvest;

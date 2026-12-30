@@ -534,6 +534,12 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/traces/trail_steps.glb" id="tm_steps"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/traces/trail_scuffle.glb" id="tm_scuffle"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/traces/trail_spilled.glb" id="tm_spilled"]
+[ext_resource type="Resource" path="res://Data/Shrines/spire.tres" id="sh_spire"]
+[ext_resource type="Resource" path="res://Data/Shrines/roots.tres" id="sh_roots"]
+[ext_resource type="Resource" path="res://Data/Shrines/lake.tres" id="sh_lake"]
+[ext_resource type="Resource" path="res://Data/Shrines/stone.tres" id="sh_stone"]
+[ext_resource type="Resource" path="res://Data/Shrines/road.tres" id="sh_road"]
+[ext_resource type="Resource" path="res://Data/Shrines/wind.tres" id="sh_wind"]
 
 [sub_resource type="Resource" id="forge_trial"]
 script = ExtResource("trial_script")
@@ -744,3 +750,4 @@ Greats = [ExtResource("gb_old_root"), ExtResource("gb_amber_queen"), ExtResource
 Collection = [ExtResource("cp_rank_e"), ExtResource("cp_rank_d"), ExtResource("cp_rank_c"), ExtResource("cp_rank_b"), ExtResource("cp_rank_a"), ExtResource("cp_rank_s"), ExtResource("cp_region_essarts"), ExtResource("cp_region_valronce"), ExtResource("cp_region_hauteclame"), ExtResource("cp_waters_near"), ExtResource("cp_waters_far"), ExtResource("cp_waters_rare"), ExtResource("cp_herbs"), ExtResource("cp_woods"), ExtResource("cp_stones")]
 GearSets = [ExtResource("eqs_leather"), ExtResource("eqs_iron"), ExtResource("eqs_shadow"), ExtResource("eqs_chitin"), ExtResource("eqs_frost"), ExtResource("eqs_cursed"), ExtResource("eqs_dragon")]
 Clauses = [ExtResource("cl_untouched"), ExtResource("cl_swift"), ExtResource("cl_worn"), ExtResource("cl_litter"), ExtResource("cl_noblock"), ExtResource("cl_noitem"), ExtResource("cl_night"), ExtResource("cl_pincer"), ExtResource("cl_barehead"), ExtResource("cl_onetrick")]
+Shrines = [ExtResource("sh_spire"), ExtResource("sh_roots"), ExtResource("sh_lake"), ExtResource("sh_stone"), ExtResource("sh_road"), ExtResource("sh_wind")]

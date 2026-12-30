@@ -15,3 +15,6 @@ for %%S in (generer_capitale batir_capitale) do "%BLENDER%" -b -P "%~dp0blender\
 
 rem Les enseignes, puis leur place devant chaque etablissement (en dernier : elles se posent sur les scenes).
 "%BLENDER%" -b -P "%~dp0blender\generer_enseignes.py"
+
+rem Les sanctuaires d'Elumine, sa statue, ses haltes et les petits autels.
+"%BLENDER%" -b -P "%~dp0blender\generer_autels.py"

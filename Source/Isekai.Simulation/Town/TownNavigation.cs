@@ -399,6 +399,9 @@ public enum TownInteractionKind
     /// <summary>Voir les chevaux.</summary>
     Stable,
 
+    /// <summary>Se recueillir dans un sanctuaire.</summary>
+    Shrine,
+
     /// <summary>Regarder un objet de près.</summary>
     Look,
 

@@ -9,6 +9,9 @@ public enum LampKind
     Post,
     Torch,
     Wisp,
+
+    /// <summary>La vasque d'une Spire : le modèle est déjà là, il ne manque que le feu.</summary>
+    Bowl,
 }
 
 /// <summary>
@@ -60,7 +63,7 @@ public partial class LampView : Node3D
         _time += delta;
         float t = (float)_time;
         // Une lanterne tremble à peine ; une torche vit.
-        float depth = _kind == LampKind.Torch ? 0.16f : 0.05f;
+        float depth = _kind is LampKind.Torch or LampKind.Bowl ? 0.16f : 0.05f;
         float flicker = 1f + depth * (0.6f * Mathf.Sin(t * 9.3f) + 0.4f * Mathf.Sin(t * 21.7f + 1.3f));
         _light.LightEnergy = _energy * _lit * flicker;
         _light.Visible = _lit > 0.02f;
@@ -80,8 +83,8 @@ public partial class LampView : Node3D
 
     private void Build()
     {
-        _restPosition = _kind switch { LampKind.Post => new Vector3(0.47f, 2.25f, 0f), LampKind.Torch => new Vector3(0f, 1.8f, 0f), _ => new Vector3(0f, 1.3f, 0f) };
-        if (_kind != LampKind.Wisp && GD.Load<PackedScene>(Models + (_kind == LampKind.Post ? "lamp_post.glb" : "torch.glb"))?.Instantiate<Node3D>() is { } model)
+        _restPosition = _kind switch { LampKind.Post => new Vector3(0.47f, 2.25f, 0f), LampKind.Torch => new Vector3(0f, 1.8f, 0f), LampKind.Bowl => new Vector3(0f, 1.6f, 0f), _ => new Vector3(0f, 1.3f, 0f) };
+        if (_kind is LampKind.Post or LampKind.Torch && GD.Load<PackedScene>(Models + (_kind == LampKind.Post ? "lamp_post.glb" : "torch.glb"))?.Instantiate<Node3D>() is { } model)
         {
             AddChild(model);
         }
@@ -104,10 +107,11 @@ public partial class LampView : Node3D
             ((BaseMaterial3D)_halo.Mesh.SurfaceGetMaterial(0)).BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled;
             AddChild(_halo);
         }
-        else if (_kind == LampKind.Torch)
+        else if (_kind is LampKind.Torch or LampKind.Bowl)
         {
-            AddChild(_flames = Flames(0.16f, 1f));
-            _flames.Position = new Vector3(0f, 1.55f, 0f);
+            bool bowl = _kind == LampKind.Bowl;
+            AddChild(_flames = bowl ? Flames(0.30f, 1.5f) : Flames(0.16f, 1f));
+            _flames.Position = new Vector3(0f, bowl ? 1.15f : 1.55f, 0f);
         }
     }
 

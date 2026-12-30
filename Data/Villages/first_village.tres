@@ -119,6 +119,7 @@
 [ext_resource type="Resource" path="res://Data/Items/rod_bamboo.tres" id="fs_rod_bamboo"]
 [ext_resource type="Resource" path="res://Data/Items/rod_tamarin.tres" id="fs_rod_tamarin"]
 [ext_resource type="Resource" path="res://Data/Items/earthworm.tres" id="fs_earthworm"]
+[ext_resource type="Resource" path="res://Data/Shrines/sanctuary.tres" id="sanctuary"]
 
 [sub_resource type="Resource" id="shop0"]
 script = ExtResource("shop_script")
@@ -238,3 +239,4 @@ Flows = {
 }
 Workshops = [SubResource("shop0"), SubResource("shop1"), SubResource("shop2"), SubResource("shop3"), SubResource("shop4"), SubResource("shop5")]
 CoachScene = ExtResource("coach_scene")
+Sanctuary = ExtResource("sanctuary")

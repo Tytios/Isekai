@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -24,6 +26,8 @@ public partial class WorldController
             StandOn(village.Cell);
             Probe(_here == village && Houses.Count == village.Data.Houses.Count, $"{village.Data.Name} : une maison manque");
             Probe(Villagers.Where(v => v.Schedule.Any(e => Routine.IsHome(e.Place))).All(v => HouseOf(v) is not null), $"{village.Data.Name} : un habitant dort dehors");
+            ProbeFrontDoors(village);
+            ProbeSanctuary(village, village.Hamlet!);
             foreach (HouseView house in Houses)
             {
                 await ProbeHouse(village, house);
@@ -36,6 +40,39 @@ public partial class WorldController
         RefreshVillagersVisibility();
     }
 
+    /// <summary>Les modèles qui ont une porte sur leur façade (vers −Z).</summary>
+    private static readonly string[] WithDoor = { "home_", "house_", "miner_house", "worker_house", "tavern", "guild_hall", "city_guild", "city_inn", "belfry", "manor", "barracks", "stable", "wood_", "vale_", "stone_" };
+
+    /// <summary>
+    /// Devant chaque porte, il faut la place de passer : ni mur, ni étal, ni souche à moins d'un mètre soixante (retour de
+    /// l'auteur du 30/12/2026 : le beffroi ouvrait sur le dos de la taverne). Vaut aussi pour les portes qu'on n'ouvre pas.
+    /// </summary>
+    private void ProbeFrontDoors(Settlement village)
+    {
+        int doors = 0;
+        IEnumerable<Node3D> buildings = Hamlet!.GetNode("Buildings").GetChildren().Concat(Hamlet.GetChildren().Where(n => n.Name.ToString().StartsWith("Piece_", StringComparison.Ordinal)).SelectMany(p => p.GetChildren())).OfType<Node3D>();
+        foreach (Node3D building in buildings)
+        {
+            string model = building.SceneFilePath.GetFile();
+            if (!WithDoor.Any(k => model.StartsWith(k, StringComparison.Ordinal)) || model.Contains("ruin", StringComparison.Ordinal) || building.Name.ToString().StartsWith("Sign_", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            doors++;
+            Transform3D toBuilding = building.GlobalTransform.AffineInverse();
+            float facade = building.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>().Min(m => (toBuilding * m.GlobalTransform * m.GetAabb()).Position.Z);
+            for (float away = 0.8f; away <= 1.7f; away += 0.4f)
+            {
+                Vector3 step = building.ToGlobal(new Vector3(0f, 0f, facade)) - (building.GlobalBasis.Z.Normalized() * away);
+                Probe(Hamlet.IsClear(step, 0.25f), $"{village.Data.Name}, {building.Name} : la porte est coincée à {away:0.0} m");
+            }
+        }
+
+        Probe(doors >= 5, $"{village.Data.Name} : {doors} portes seulement");
+        Log.Info(LogCategory, $"{village.Data.Name} : {doors} portes dégagées.");
+    }
+
     private async Task ProbeHouse(Settlement village, HouseView house)
     {
         string name = $"{village.Data.Name}, {house.Title}";
@@ -45,7 +82,7 @@ public partial class WorldController
         Probe(Hamlet.IsClear(door, 0.3f), $"{name} : quelque chose encombre le pas de la porte");
         Node3D? knocker = Hamlet.GetNodeOrNull<Node3D>($"Interactions/{house.Place}");
         Probe(knocker is not null && knocker.GlobalPosition.DistanceTo(door) < 2.2f, $"{name} : on ne peut pas y frapper");
-        System.Collections.Generic.List<Villager> people = ResidentsOf(house).ToList();
+        List<Villager> people = ResidentsOf(house).ToList();
         Probe(people.Count > 0, $"{name} : personne n'y vit");
         Probe(people.All(v => v.Lines.Count(l => l.Place == Routine.Home) >= 2), $"{name} : rien à dire à un visiteur");
 

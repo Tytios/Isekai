@@ -231,8 +231,41 @@ public partial class HamletView : Node3D
     /// <summary>Le porche, vu de l'extérieur (position dans le monde).</summary>
     public Vector3 GatePosition => ToGlobal(new Vector3(0f, 0f, Plan.Edge + 1f));
 
-    /// <summary>Le beffroi, d'où sonne la cloche (<c>null</c> : ce lieu n'en a pas).</summary>
-    public Vector3? BelfryPosition => GetNodeOrNull<Node3D>("Buildings/Belfry")?.GlobalPosition;
+    /// <summary>D'où sonne la cloche : le beffroi du hameau, l'horloge du château à la capitale (<c>null</c> : ce lieu n'en a pas).</summary>
+    public Vector3? BelfryPosition => (GetNodeOrNull<Node3D>("Buildings/Belfry") ?? ClockHand)?.GlobalPosition;
+
+    /// <summary>L'aiguille de l'horloge : une seule au monde, à la capitale.</summary>
+    private Node3D? ClockHand => GetNodeOrNull<Node3D>("Buildings/ClockHand");
+
+    /// <summary>Met l'horloge à l'heure : un tour de cadran en douze heures.</summary>
+    public void ShowHour(double hour)
+    {
+        if (ClockHand is { } hand)
+        {
+            hand.RotationDegrees = hand.RotationDegrees with { Z = (float)(hour % 12 * 30) };
+        }
+    }
+
+    /// <summary>
+    /// Les toits des lieux ouverts (groupe <c>canopy</c>) s'effacent quand le héros est dessous, sinon la caméra ne verrait
+    /// que des tuiles.
+    /// </summary>
+    public void LiftCanopies(Vector3 hero, float delta)
+    {
+        _canopies ??= GetTree().GetNodesInGroup("canopy").OfType<Node3D>().Where(IsAncestorOf)
+            .Select(c => (c, c.FindChildren("*", nameof(GeometryInstance3D), true, false).OfType<GeometryInstance3D>().ToArray())).ToList();
+        foreach ((Node3D roof, GeometryInstance3D[] parts) in _canopies)
+        {
+            Vector3 away = roof.ToLocal(hero);
+            float wanted = new Vector2(away.X, away.Z).Length() < roof.GetMeta("radius", 5f).AsSingle() ? 1f : 0f;
+            foreach (GeometryInstance3D part in parts)
+            {
+                part.Transparency = Mathf.MoveToward(part.Transparency, wanted, delta * 3f);
+            }
+        }
+    }
+
+    private List<(Node3D Roof, GeometryInstance3D[] Parts)>? _canopies;
 
     /// <summary>Un bâtiment occupe-t-il ce point, à cette hauteur ? (bras de la caméra)</summary>
     public bool InsideBuilding(Vector3 world)

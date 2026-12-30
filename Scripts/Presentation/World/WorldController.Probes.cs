@@ -105,6 +105,7 @@ public partial class WorldController
                 await ProbeWeather();
                 await ProbeNature();
                 ProbeCompass();
+                ProbeShrines();
             }
 
             if (args.Contains("--probe") || args.Contains("--probe=7"))
@@ -1502,6 +1503,27 @@ public partial class WorldController
 
         window.ContentScaleMode = mode;
         window.ContentScaleFactor = textSize;
+        await ProbeRackHeight();
+    }
+
+    /// <summary>D'une arme à l'autre, la fenêtre du râtelier garde sa taille (retour de l'auteur, 30/12/2026).</summary>
+    private async Task ProbeRackHeight()
+    {
+        OpenRack();
+        await Frames(3);
+        PanelContainer rack = Shown(_choiceMenu).OfType<PanelContainer>().First(p => p.ThemeTypeVariation == "SystemWindow");
+        var sizes = new HashSet<Vector2>();
+        List<Button> arms = Shown(_choiceMenu).OfType<Button>().ToList();
+        foreach (Button arm in arms)
+        {
+            arm.GrabFocus();
+            await Frames(3);
+            sizes.Add(rack.Size.Round());
+        }
+
+        Log.Info(LogCategory, $"Râtelier : {arms.Count} choix, {string.Join(" / ", sizes)}.");
+        Probe(arms.Count > 3 && sizes.Count == 1, $"la fenêtre du râtelier change de taille : {string.Join(" / ", sizes)}");
+        _choiceMenu.Close();
     }
 
     private static IEnumerable<Control> Shown(Node root)

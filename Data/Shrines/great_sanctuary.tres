@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ShrineResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ShrineResource.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+Id = "great_sanctuary"
+Name = "Le grand sanctuaire d’Élumine"
+IsTemple = true
+Ground = 0
+Near = 1
+Far = 7
+Girth = 1.0
+Gift = 0
+Stamina = 10
+Price = 0
+Word = "Se recueillir"
+Text = "Elle abrite sa flamme du vent depuis deux cents ans. Personne n’a osé lui proposer une porte."
+Choice = "T’ASSEOIR UN MOMENT"
+Answer = "Assis à ses pieds, on se sent très petit. Et bien gardé."
+Silence = "La lumière est là. Elle n’a rien à dire de plus."
+Later = "Tu as déjà veillé ici aujourd’hui. Elle, elle continue."
+Floor = 10.0

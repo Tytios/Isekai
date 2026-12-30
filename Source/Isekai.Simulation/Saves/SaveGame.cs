@@ -209,6 +209,9 @@ public sealed record WorldSave
     /// <summary>Ruines déjà fouillées par le héros (cases « q,r »), qui ne redonnent plus de butin.</summary>
     public List<string> ExploredRuins { get; init; } = new();
 
+    /// <summary>Lieux de croyance : jour de la dernière visite, par dalle « q,r ». Absent des anciennes sauvegardes : aucune.</summary>
+    public Dictionary<string, int> ShrineDays { get; init; } = new();
+
     /// <summary>Cases déjà vues (carte du monde), voir <see cref="World.CellRuns"/>. Vide dans les anciennes sauvegardes.</summary>
     public List<string> Explored { get; init; } = new();
 

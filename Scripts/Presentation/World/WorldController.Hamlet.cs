@@ -86,7 +86,7 @@ public partial class WorldController
             System.Numerics.Vector2 center = Grid.Layout.HexToWorld(settlement.Cell);
             var toLocal = System.Numerics.Matrix3x2.CreateTranslation(-center) * System.Numerics.Matrix3x2.CreateRotation(YawOf(settlement));
             VillagePlan plan = VillagePlan.Of(settlement.Data.Layout);
-            return new Clearing(center, plan.Radius, at => plan.Worn(System.Numerics.Vector2.Transform(at, toLocal)));
+            return new Clearing(center, plan.Radius, at => plan.Worn(System.Numerics.Vector2.Transform(at, toLocal)), at => plan.Holds(System.Numerics.Vector2.Transform(at, toLocal)));
         }).ToArray();
     }
 
@@ -222,6 +222,9 @@ public partial class WorldController
                 break;
             case TownInteractionKind.Coach:
                 OpenCoach();
+                break;
+            case TownInteractionKind.Shrine:
+                OpenSanctuary();
                 break;
             case TownInteractionKind.Stable:
                 OpenStable();

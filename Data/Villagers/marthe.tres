@@ -137,6 +137,10 @@ script = ExtResource("4_line")
 Text = "Elwen range ses morts à gauche et ses retards au milieu. Moi, je range la vaisselle. On s’entend bien."
 Place = "home"
 
+[sub_resource type="Resource" id="cult_l1"]
+script = ExtResource("4_line")
+Text = "Laisse quelque chose à Ceux des Racines avant d’aller au bois. Pas mes tartes. Ils ont déjà eu la dernière."
+
 [resource]
 script = ExtResource("1_villager")
 Id = "marthe"
@@ -147,7 +151,7 @@ ServiceTab = 2
 Post = "bar_end"
 Visual = SubResource("visual")
 Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("house_s1")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("house_l1"), SubResource("house_l2")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("house_l1"), SubResource("house_l2"), SubResource("cult_l1")]
 Home = "home_3"
 Wares = PackedStringArray("travel_ration", "hearty_stew", "root_soup", "ale_bread", "road_feast", "flour")
 TradeHint = "Des rations, et tout ce qui se mange."

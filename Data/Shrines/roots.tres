@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ShrineResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ShrineResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/cults/roots.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "roots"
+Name = "Ceux des Racines"
+IsTemple = false
+Model = ExtResource("model")
+Ground = 1
+Near = 1
+Far = 10
+Girth = 0.75
+Gift = 1
+Stamina = 0
+Price = 1
+Word = "Offrande"
+Text = "Personne ne les a vus. Mais la coupe est toujours vide le matin."
+Choice = "LAISSER UNE PIÈCE"
+Answer = "Une racine pointe comme un doigt : {quoi}, {lieu}."
+Silence = "Un gland tombe sur ta tête. C’est peut-être une réponse."
+Later = "La pièce a disparu. Le gland est resté."

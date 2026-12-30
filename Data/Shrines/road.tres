@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ShrineResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ShrineResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/cults/road.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "road"
+Name = "Sans-Semelle"
+IsTemple = false
+Model = ExtResource("model")
+Ground = 0
+Near = 2
+Far = 10
+Girth = 0.5
+Gift = 4
+Stamina = 0
+Price = 1
+Word = "Offrande"
+Text = "Le dieu des chemins a tant marché qu’il a usé ses bottes. Les voyageurs lui laissent les leurs."
+Choice = "LAISSER UNE PIÈCE"
+Answer = "Une des bottes a tourné toute seule : {quoi}, {lieu}."
+Silence = "Tu as déjà tout vu par ici. Même lui en est jaloux."
+Later = "Les bottes n’ont pas bougé. Lui non plus : il se repose les pieds."

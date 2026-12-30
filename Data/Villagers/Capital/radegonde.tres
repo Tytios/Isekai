@@ -79,6 +79,16 @@ script = ExtResource("line_script")
 Text = "Assieds-toi. Pas sur le drap. C’est un drap important."
 Place = "home"
 
+[sub_resource type="Resource" id="cult_l1"]
+script = ExtResource("line_script")
+Text = "Au lac, je rince tout bas. Si la Dormeuse se réveille, ce sera pour réclamer le silence."
+
+[sub_resource type="Resource" id="cult_s1"]
+script = ExtResource("schedule_script")
+FromHour = 17
+Activity = "écoute le silence chez Élumine"
+Place = "temple_a"
+
 [resource]
 script = ExtResource("script")
 Id = "radegonde"
@@ -89,5 +99,5 @@ ServiceTab = 0
 Post = ""
 Home = "home_west"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("home_l1"), SubResource("home_l2")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("cult_s1"), SubResource("s4"), SubResource("s5")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("home_l1"), SubResource("home_l2"), SubResource("cult_l1")]

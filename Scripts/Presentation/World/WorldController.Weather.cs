@@ -83,7 +83,9 @@ public partial class WorldController
         }
 
         string[] lines = next.Kind switch { WeatherKind.Rain => talk.RainComing, WeatherKind.Storm => talk.StormComing, WeatherKind.Fog => talk.FogComing, WeatherKind.Snow => talk.SnowComing, _ => talk.ClearComing };
-        string when = next.Hours < 2 ? "tout de suite" : next.Hours < 7 ? "d'ici quelques heures" : next.Hours < 13 ? "d'ici une demi-journée" : "demain à cette heure";
+        string when = Soon(next.Hours);
         return lines.Length == 0 ? null : lines[villager.Index % lines.Length].Replace("« {quand}", "« " + char.ToUpperInvariant(when[0]) + when[1..]).Replace("{quand}", when);
     }
+
+    private static string Soon(double hours) => hours < 2 ? "tout de suite" : hours < 7 ? "d'ici quelques heures" : hours < 13 ? "d'ici une demi-journée" : "demain à cette heure";
 }

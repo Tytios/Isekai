@@ -20,7 +20,7 @@
 | ⏸️ | **Manette** : l'essayer avec une vraie, je n'ai pu que simuler ses boutons | 25/12 |
 | ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` (refait le 30/12) à ton ami et l'essayer entre deux ordinateurs | 27/12 |
 | ⏸️ | **Images de trismega** : confirmer leur licence avant de vendre (cinématique, gueules des bêtes, bannières) | 24/12 |
-| ⏸️ | **Noms à valider** : capitale, zones, villages, habitants, qui vit avec qui, qui vend quoi et qui est maître de quel métier | 25/12 |
+| ⏸️ | **Noms à valider** : Élumine et les petits dieux (Ceux des Racines, la Dormeuse, le Vieux Têtu, Sans-Semelle, la Siffleuse), capitale, zones, villages, habitants, qui vit avec qui, qui vend quoi et qui est maître de quel métier | 25/12 |
 | ⏸️ | **Nouveautés du 27/12 à essayer** : noms et textes provisoires des neuf bêtes, des services et de la collection ; argent du rang A et S très réduit, à confirmer | 27/12 |
 | ⏸️ | **Anglais à relire** : surtout les noms traduits (Old Colas, Big-Belly, Tongs-and-Hammer…) | 26/12 |
 | ⏸️ | **Titre du jeu** : « Ponderis », affiché dans le jeu ; marque à vérifier avant de publier | 26/12 |
@@ -29,8 +29,9 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Croyances, chemins et bâtiments** : sanctuaires couverts d’**Élumine**, déesse de la lumière, avec sa statue géante à la capitale ; petits autels de cinq dieux sans religion ; chemins tracés d’un village à l’autre, pavés devant la capitale ; bâtiments replacés et portes dégagées partout ; horloge au château seulement, fenêtre du râtelier stable | 30/12 |
 | ✅ | **Tes 24 retours du 30/12, combat** : dégâts en fourchette (dague serrée, hache large), parade préparée avec sa posture, coups gâchés permis, flèche de visée refaite, choix du chef visible quand tu aides un groupe, une arme dans chaque main grâce à la compétence **Ambidextre** ; bêtes qui vont voir le bruit, puis abandonnent la poursuite | 30/12 |
-| ✅ | **Tes 24 retours du 30/12, monde** : butin à ramasser toi-même, bilan plié, une quête suivie avec son repère, guilde en onglets, 5 quêtes par rang, aventuriers avec sac et bourse, rachat à part, lit à toute heure et nouvelles du matin, enseignes, taverne sur la place, fabrication sans petit jeu, fruits qui soignent, pause avec Échap | 30/12 |
+| ✅ | **Tes 24 retours du 30/12, monde** : butin à ramasser toi-même, bilan plié, une quête suivie avec son repère, guilde en onglets, 5 quêtes par rang, aventuriers avec sac et bourse, rachat à part, lit à toute heure et nouvelles du matin, enseignes, taverne sur la place, pavés des places revenus, fabrication sans petit jeu, fruits qui soignent, pause avec Échap | 30/12 |
 | ✅ | **Plus beau de jour** : lumière chaude, herbe et fleurs qui se couchent, combats aux couleurs du lieu, éclats et lueurs des coups, eau vivante, capes et paupières, grands repères ; herbe, eau et éclats réglables dans Options, Image | 30/12 |
 | ✅ | **Six nouveautés du 30/12** : pistes à suivre, cartes d’une arme apprises une par une, geste en sortant une arme, ennemis qui se rendent (ou mentent), bagarres à rejoindre, cases dorées du mineur, du bûcheron et de l’herboriste (niveau 3) ; pierres et branches plus rares ; bord du terrain de combat dans la nuit, sans objets trompeurs | 30/12 |
 | ✅ | **Nouveautés du 29/12** : tenaille, bêtes à rôle, gobelins chapardeurs, une carte par bête marquante, contrats à condition, bivouac, début réglé sur ta vraie partie, coup préparé qui attend sa cible, bras le long du corps | 29/12 |

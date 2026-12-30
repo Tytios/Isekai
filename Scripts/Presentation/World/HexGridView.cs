@@ -182,11 +182,12 @@ public partial class HexGridView : Node3D
     /// <param name="relief">Relief du paysage.</param>
     /// <param name="keepClear">Dalles sans arbre ni rocher (village, camp).</param>
     /// <param name="floor">Plancher du centre de formation, sans herbe.</param>
-    public void BuildStreaming(HexMap map, int fogWindow, TerrainRelief relief, System.Func<HexCoord, bool> keepClear, Rect2 floor)
+    /// <param name="slabs">Sols de pierre ronds, sans herbe.</param>
+    public void BuildStreaming(HexMap map, int fogWindow, TerrainRelief relief, System.Func<HexCoord, bool> keepClear, Rect2 floor, IReadOnlyList<(System.Numerics.Vector2 Center, float Radius)> slabs)
     {
         _map = map;
         CreateFogMaterial(HexCoord.Zero, fogWindow);
-        Terrain = new WorldTerrain(this, relief, keepClear, floor);
+        Terrain = new WorldTerrain(this, relief, keepClear, floor, slabs);
     }
 
     /// <summary>Hauteur du sol (monde) sous un point.</summary>
@@ -748,6 +749,9 @@ public partial class HexGridView : Node3D
             mesh.MaterialOverlay = SnowCap;
         }
     }
+
+    /// <summary>Pose les pavés d'une route.</summary>
+    public void AddPaving(IReadOnlyList<Simulation.Town.Paver> pavers) => Terrain?.Pave(this, pavers);
 
     /// <summary>Grand repère : son pied reste sous le voile des terres inconnues, sa cime dépasse.</summary>
     public void Tower(Node3D decor)

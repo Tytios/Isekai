@@ -253,7 +253,7 @@ public partial class WorldController : IBagHost, ICraftHost
         List<GatherNode> nodes = Catalog.Gathering.Select(n => n.ToNode()).ToList();
         foreach (HexCoord cell in chunk.Cells(ChunkSize))
         {
-            if (cell == HexCoord.Zero || cell.DistanceTo(_camp) == 0 || InVillage(cell) || _ruins.Contains(cell)
+            if (cell == HexCoord.Zero || cell.DistanceTo(_camp) == 0 || InVillage(cell) || _ruins.Contains(cell) || _shrines.Any(s => s.Cell == cell)
                 || Gathering.NodeAt(cell, _world.CellAt, nodes, Seed) is not { } node)
             {
                 continue;

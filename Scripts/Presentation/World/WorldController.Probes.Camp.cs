@@ -64,6 +64,14 @@ public partial class WorldController
         Probe(_heroHp == MaxHeroHp && _inventory.Count("travel_ration") == rations - 1 && _upkeep.Left(blade, SolidityOf(blade)) > worn, "une nuit bien nourri ne remet pas d'aplomb");
         Probe(System.Math.Abs(WorldHour - WakeHour) < 0.2 && _campMenu.IsOpen, "on ne se réveille pas au matin, devant le feu");
         _campMenu.Hide();
+        if (_combat is not null)
+        {
+            // Une bête du coin a attaqué dès le réveil (ordinateur chargé) : on la bat d'abord, puis on se recouche.
+            _heroHp = MaxHeroHp;
+            await PlayFight(40);
+            _choiceMenu.Close();
+        }
+
         _supper = string.Empty;
         _heroHp = 5;
         await Night(true);

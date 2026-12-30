@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ShrineResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ShrineResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/cults/wind.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "wind"
+Name = "La Siffleuse"
+IsTemple = false
+Model = ExtResource("model")
+Ground = 4
+Near = 1
+Far = 12
+Girth = 0.6
+Gift = 5
+Stamina = 0
+Price = 1
+Word = "Offrande"
+Text = "Le vent joue dans les roseaux. Il connaît un seul air, et il le joue faux."
+Choice = "LAISSER UNE PIÈCE"
+Answer = "Le ton change : {quoi}, {lieu}."
+Silence = "Le même air, encore. Le ciel ne bougera pas de sitôt."
+Later = "Elle a déjà sifflé pour toi. Le rappel est payant, et tu n’as pas le bon ticket."

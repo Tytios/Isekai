@@ -43,12 +43,6 @@ FromHour = 17
 Activity = "recompte ceux qui remontent"
 Place = "mine"
 
-[sub_resource type="Resource" id="s4"]
-script = ExtResource("ScheduleEntryResource")
-FromHour = 20
-Activity = "souffle un peu"
-Place = "square"
-
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("ScheduleEntryResource")
 FromHour = 23
@@ -106,6 +100,16 @@ script = ExtResource("DialogueLineResource")
 Text = "Le casque ? Il attend quelqu’un. Moi aussi."
 Place = "home"
 
+[sub_resource type="Resource" id="cult_l1"]
+script = ExtResource("DialogueLineResource")
+Text = "On salue le Vieux Têtu avant de creuser. Il ne répond pas. C’est bon signe."
+
+[sub_resource type="Resource" id="cult_s1"]
+script = ExtResource("ScheduleEntryResource")
+FromHour = 20
+Activity = "veille un moment chez Élumine"
+Place = "temple_a"
+
 [resource]
 script = ExtResource("script")
 Id = "dorn"
@@ -115,6 +119,6 @@ ServiceLabel = ""
 ServiceTab = 0
 Post = ""
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("house_s1")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("house_l1"), SubResource("house_l2")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s5"), SubResource("house_s1"), SubResource("cult_s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("house_l1"), SubResource("house_l2"), SubResource("cult_l1")]
 Home = "home_2"

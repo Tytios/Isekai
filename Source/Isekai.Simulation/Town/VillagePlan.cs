@@ -43,6 +43,7 @@ public sealed class VillagePlan
     /// <summary>Le hameau de la Croisée : une allée pavée, des sentes vers les portes et l'arrière-cour.</summary>
     private static readonly VillagePlan Crossroads = new()
     {
+        Radius = 29f, // le sanctuaire occupe le coin du nord-ouest, un peu au-delà du cercle habituel
         Streets = new Street[] { new(new(0f, 28f), new(0f, -6f), 3.3f) },
         Plazas = new Plaza[] { new(new(0f, -6f), 8f) },
         Paths = new (Vector2, Vector2, float)[]
@@ -51,7 +52,7 @@ public sealed class VillagePlan
             (new(0f, 13.7f), new(20f, 12f), 1.0f),
             (new(-6f, -4f), new(-19f, -1f), 1.1f),
             (new(6f, -3f), new(18f, 0f), 1.1f),
-            (new(-4f, -11f), new(-9f, -15f), 1.6f),
+            (new(-4f, -11f), new(-10.4f, -17f), 1.6f),
             (new(5f, -8f), new(11f, -9f), 1.6f),
             (new(5f, -9f), new(11.6f, -14.6f), 1.5f),
             (new(-5f, -8f), new(-11f, -8f), 2.2f),

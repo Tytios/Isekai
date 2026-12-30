@@ -1218,6 +1218,8 @@ Les lieux habités ne sont plus une simple interface : on y entre et on s'y prom
 - Chaque établissement a la sienne, en fer forgé, avec un blason qui luit de nuit : chope, hexagone de la guilde, enclume, bourse, fer à cheval, bouclier fendu, hache, bobine, fiole, feuille. Jamais de croix ni de signe religieux.
 - La taverne du premier hameau est sur la place, visible dès l'entrée. Modèles et pose : `Tools/blender/generer_enseignes.py`.
 
+- **Pas d'horloge au village (30/12/2026, demandé par l'auteur, réalisé)** : c'est un luxe. Le hameau a une cloche à découvert, sonnée à la main (deux coups pour les repas, trois pour un danger). La seule horloge du monde est au-dessus de la porte du château, à la capitale ; son unique aiguille donne la vraie heure.
+
 ### 11.2 Combegrise, village de mineurs (24/12/2026, demandé par l'auteur, réalisé ; nom provisoire)
 
 - Au sud du premier village : chevalement, haut fourneau, entrée de mine. Il a ses habitants, sa guilde, sa taverne (La Lampe Basse) et ses dix quêtes. On s'y méfie des étrangers : la réputation y commence plus bas.
@@ -1464,6 +1466,9 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 
 ## 13. Questions ouvertes
 
+- **Croyances (30/12/2026, demandé par l'auteur, réalisé)** : un sanctuaire couvert d'Élumine à la Croisée et à Combegrise, un grand avec sa statue géante à Hautegarde (`Scenes/Town/Parts`, `VillageResource.Sanctuary`) ; on y entre, le toit s'efface, et quelques habitants y passent chaque jour. Loin des villages vivants, des haltes à ciel ouvert au bord des routes ; cinq sortes de petits autels, chacun sur son terrain (`Data/Shrines/*.tres`, `Shrines.Place`). Une visite par jour et par lieu. Un sanctuaire ou une halte rend 10 d'endurance ; un autel, contre une pièce de cuivre, dit où trouver une plante, du poisson, un filon, un lieu pas encore vu, ou le temps qui vient. Jamais de force ni de carte. Noms et histoire : `Docs/lore.md`, §6 bis.
+- **Chemins (30/12/2026, demandé par l'auteur, réalisé)** : la grand-route relie les villages, avec ses ornières, et s'élargit vers la capitale ; ses 170 derniers mètres se couvrent de pavés, épars d'abord. Les chemins des villages morts s'effacent par endroits. Le chemin arrive jusqu'à la porte. Embellir une route ne déplace rien dans une partie commencée (`RoadTrack`, `TerrainRelief.IsOnRoad`).
+- **Places des bâtiments (30/12/2026, demandé par l'auteur, réalisé)** : chaque porte a au moins 1,6 m de libre devant elle ; les contrôles le vérifient dans tous les villages.
 - **Idées de combat (25/12/2026)** : refusé par l'auteur : viser une partie du corps (« trop faciliter les combats »), les pièges et la chasse préparée.
 
 - Pendant qu'un joueur est en combat, le monde continue-t-il de tourner pour l'autre joueur (oui a priori) ? Le joueur en combat est-il visible et vulnérable sur la carte ?

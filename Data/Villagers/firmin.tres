@@ -90,7 +90,7 @@ Place = "belfry"
 
 [sub_resource type="Resource" id="l6"]
 script = ExtResource("4_line")
-Text = "Ce beffroi sonne en cas de danger. On ne l’a jamais sonné. Je ne suis pas certain qu’il sonne. Ne le répète pas."
+Text = "Deux coups, c’est la soupe. Trois, c’est un danger. On n’a jamais sonné le troisième. Je ne suis pas certain qu’il marche."
 Place = "belfry"
 
 [sub_resource type="Resource" id="l7"]
@@ -149,12 +149,22 @@ script = ExtResource("4_line")
 Text = "Ici, tout est en double. Sauf la clé de la mairie. Tu ne l’aurais pas vue ?"
 Place = "home"
 
+[sub_resource type="Resource" id="cult_l1"]
+script = ExtResource("4_line")
+Text = "Le toit d’Élumine monte en tournant. J’ai voulu compter les tuiles. J’ai fini par terre."
+
+[sub_resource type="Resource" id="cult_s1"]
+script = ExtResource("3_schedule")
+FromHour = 17
+Activity = "compte les bancs du sanctuaire"
+Place = "temple_a"
+
 [resource]
 script = ExtResource("1_villager")
 Id = "firmin"
 Name = "Firmin Courtepaille"
 Role = "Maire de la Croisée"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7"), SubResource("house_s1")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14"), SubResource("house_l1"), SubResource("house_l2")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("s7"), SubResource("house_s1"), SubResource("cult_s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("l5"), SubResource("l6"), SubResource("l7"), SubResource("l8"), SubResource("l9"), SubResource("l10"), SubResource("l11"), SubResource("l12"), SubResource("l13"), SubResource("l14"), SubResource("house_l1"), SubResource("house_l2"), SubResource("cult_l1")]
 Home = "home_2"

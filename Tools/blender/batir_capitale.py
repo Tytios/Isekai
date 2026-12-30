@@ -134,9 +134,12 @@ put("Buildings", "GateArch", "capital", "gate_arch", 0, WALL, 180, SCALE)
 # ───────────────────────────── Édifices ─────────────────────────────
 
 build("Castle", "castle", 0, -62, 180, check=False)
+# L'aiguille de son horloge, à part : HamletView la tourne selon l'heure.
+put("Buildings", "ClockHand", "capital", "clock_hand", 0, -62 + 1.686 * SCALE, 180, SCALE, y=1.13 * SCALE)
 build("GuildHall", "city_guild", -16.2, -24.4, 180, 6.6)
 build("Inn", "city_inn", 15.9, -22.2, 180)
-build("ManorWest", "manor", -18.6, -39.2, 0)
+# Sa porte donne sur la place du château, pas sur la muraille.
+build("ManorWest", "manor", -18.2, -38.3, -90, 7.2)
 build("ArcaneTower", "arcane_tower", 18.5, -37.6, 180)
 build("Barracks", "barracks", 10.6, 70.0, 90)
 build("Stable", "stable", -11.4, 69.2, -90)
@@ -166,6 +169,8 @@ def pool(x, z):
     return HOMES if x < 0 else TRADES
 
 
+# Une maison dont la porte donnerait contre un mur se retourne.
+TURNED = {"House38": (47.3, -37.6, 0)}
 houses = 0
 bag = {}
 # Les commerces du marché tournent le dos à la rue du sud ; ensuite, chaque rue se garnit des deux côtés.
@@ -193,7 +198,7 @@ for (xa, za), (xb, zb), yaw in fronts:
             cx, cz = x + way[0] * half_width + back[0] * shift, z + way[1] * half_width + back[1] * shift
             if fits(lot(model, cx, cz, yaw)[2], gap=.5):
                 houses += 1
-                build(f"House{houses}", model, cx, cz, yaw)
+                build(f"House{houses}", model, *TURNED.get(f"House{houses}", (cx, cz, yaw)))
                 if model in bag[key]:
                     bag[key].remove(model)
                 at += half_width * 2 + .4
@@ -211,8 +216,16 @@ for x, z in spots:
     model = rng.choice(["house_narrow", "house_tile", "house_slate"] if x < 25 else ["worker_house", "house_narrow", "worker_house"])
     if fits(lot(model, x, z, yaw)[2], gap=1.7, street=1.2):
         houses += 1
+        x, z, yaw = TURNED.get(f"House{houses}", (x, z, yaw))
         build(f"House{houses}", model, x, z, yaw)
 taken = [r for r in taken if r not in OPEN]
+# L'îlot du grand sanctuaire d'Élumine, le long de l'avenue : ses quatre maisons lui ont laissé la place. (Après coup : le
+# reste de la ville ne bouge pas d'une pierre.)
+SANCTUARY = (-26.9, 34.6, -5.0, 56.0)
+inside = lambda x, z: SANCTUARY[0] < x < SANCTUARY[2] and SANCTUARY[1] < z < SANCTUARY[3]
+nodes = [n for n in nodes if not ('name="House' in n[1] and inside(*map(float, re.search(r"position = Vector3\((\S+), \S+, (\S+)\)", n[1]).groups())))]
+taken = [r for r in taken if not inside((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)] + [SANCTUARY]
+nodes.append(("Buildings", '[node name="Sanctuary" parent="Buildings" groups=["obstacle_feet"] instance=ExtResource("sanctuary")]\nposition = Vector3(-15.9, 0, 45.2)\nrotation_degrees = Vector3(0, -90, 0)'))
 
 # ───────────────────────────── Place, marché, mobilier ─────────────────────────────
 
@@ -240,9 +253,9 @@ for k in range(8):  # bancs et bacs fleuris autour de la fontaine
     a = math.radians(22.5 + 45 * k)
     x, z = math.sin(a) * 9.6, math.cos(a) * 9.6
     prop("capital", "bench" if k % 2 else "planter", x, z, math.degrees(a), SCALE, "obstacle_round", .9, on_street=True)
-for z in range(22, 82, 12):
+for z in range(22, 70, 12):  # pas devant la caserne ni l'écurie
     for s in (-1, 1):
-        prop("capital", "banner_pole", s * 5.0, z, 0 if s > 0 else 180, SCALE, "obstacle_round", .3)
+        prop("capital", "banner_pole", s * 5.0, z, 0 if s > 0 else 180, SCALE, "obstacle_round", .85, on_street=True)  # la place de sa toile : ni dans un mur, ni devant une porte
 for s in (-1, 1):
     for z in (-19.5, -29):
         prop("capital", "banner_pole", s * 4.5, z, 0 if s > 0 else 180, SCALE, "obstacle_round", .3)
@@ -258,7 +271,7 @@ prop("village", "notice_board", -8.4, 18.4, 0, 2.6, "obstacle", .8)
 for x, z in ((13.4, -32.2), (24.2, -32.4), (24.6, -43.2), (12.8, -43.4)):
     prop("nature", "broadleaf_a", x, z, rng.uniform(0, 360), rng.uniform(6.5, 7.5), "obstacle_tree", .8)
 # Bric-à-brac des métiers, puis un arbre dans les cours et contre la muraille.
-CLUTTER = (("props", "crate", 6.0, .7), ("props", "sack", 7.0, .5), ("village", "ore_pile", 3.2, 1.3), ("village", "mine_cart", 4.2, 1.1))
+CLUTTER = (("props", "crate", 6.0, .7), ("props", "sack", 7.0, .5), ("village", "ore_pile", 3.2, 2.5), ("village", "mine_cart", 4.2, 2.6))
 tries = 0
 while tries < 900:
     tries += 1
@@ -272,7 +285,7 @@ while tries < 900:
         prop(kind, model, x, z, rng.uniform(0, 360), scale * rng.uniform(.9, 1.1), "obstacle_round", room)
     elif not trade and tries % 2:
         model = ("broadleaf_a", "broadleaf_b", "broadleaf_a", "sapling_broad")[tries % 4]
-        prop("nature", model, x, z, rng.uniform(0, 360), rng.uniform(6.0, 8.5), "obstacle_tree", 1.5)
+        prop("nature", model, x, z, rng.uniform(0, 360), rng.uniform(6.0, 8.5), "obstacle_tree", 2.9)  # sa ramure, pas seulement son tronc
     elif not trade and tries % 6 == 0:
         prop("capital", "planter", x, z, rng.choice((0, 90)), SCALE, "obstacle", 1.3)
 
@@ -302,18 +315,21 @@ def home(name, x, z, kinds=None):
     PLACES[name] = HOMES_AT.pop(at)
 
 
-for name, x, z in (("home_1", -40, 20), ("home_2", -20, 45), ("home_3", 40, 40), ("home_west", -62, 10), ("home_south", -20, 66), ("home_mill", -40, -15), ("home_trades", 45, 25), ("home_east", 62, -25), ("home_castle", -40, -36), ("home_market", -14, 22), ("home_shop", 14, 22)):
+for name, x, z in (("home_1", -40, 20), ("home_2", -38, 39), ("home_3", 40, 40), ("home_west", -62, 10), ("home_south", -20, 66), ("home_mill", -40, -15), ("home_trades", 45, 25), ("home_east", 62, -25), ("home_castle", -40, -36), ("home_market", -14, 22), ("home_shop", 14, 22)):
     home(name, x, z)
+PLACES.update(temple_a=(-12.2, 42.9, -58), temple_b=(-12.2, 47.5, -122))
+PLACES["home_tower"] = (18.5, -31.9)  # Théodora dort dans sa tour
 INTERACTIONS = {
     "StableDoor": (-4.4, 69.4, "Stable", None, "voir les chevaux"), "MarketStall": (-20.5, 4.8, None, 1, "voir les étals de la grand-place"), "MarketStallEast": (20.5, 4.8, None, 1, "voir les étals de la grand-place"),
     "GuildDoor": (-16, -15.0, "Enter", None, "entrer au grand hall de la guilde"), "TavernDoor": (15.9, -14.8, "Enter", None, "entrer aux Trois Lanternes"),
+    "Sanctuary": (-11.6, 45.2, "Shrine", None, "veiller un moment"),
     "Workshop": (32.0, 9.4, None, 5, "travailler à la grande forge"), "Training": (7.6, 41.4, None, 4, "s’entraîner avec la garde"),
 }
 lamps = []
 
 
 def lamp(x, z, yaw, kind="Post"):
-    if math.hypot(x, z) < WALL - 3 and all(math.dist((x, z), (a, b)) > 7 for a, b, *_ in lamps) and not any(r[0] - .2 < x < r[2] + .2 and r[1] - .2 < z < r[3] + .2 for r in taken) and paved(x, z) > -.35 and all(math.dist((x, z), p[:2]) > 1.2 for p in PLACES.values()):
+    if math.hypot(x, z) < WALL - 3 and all(math.dist((x, z), (a, b)) > 7 for a, b, *_ in lamps) and not any(r[0] - .2 < x < r[2] + .2 and r[1] - .2 < z < r[3] + .2 for r in taken) and paved(x, z) > -.35 and all(math.dist((x, z), p[:2]) > 1.6 for p in [*PLACES.values(), *HOMES_AT.values()]):  # jamais devant une porte
         lamps.append((x, z, yaw, kind))
 
 
@@ -334,6 +350,7 @@ for x, z in ((-5.2, 82.6), (5.2, 82.6), (-6.4, -45.4), (6.4, -45.4), (31.4, 5.2)
 
 out = ["[gd_scene format=3]", "", '[ext_resource type="Script" path="res://Scripts/Presentation/Town/HamletView.cs" id="script"]']
 out += [f'[ext_resource type="PackedScene" path="res://Assets/Models/Generated/{key}.glb" id="{name}"]' for key, name in used.items()]
+out += ['[ext_resource type="PackedScene" path="res://Scenes/Town/Parts/great_sanctuary.tscn" id="sanctuary"]']
 out += ["", '[node name="Capital" type="Node3D"]', 'script = ExtResource("script")', ""]
 for parent in ("Buildings", "Decor"):
     out += [f'[node name="{parent}" type="Node3D" parent="."]', ""]
@@ -356,11 +373,20 @@ out += marker(".", "HeroStart", 0, 70)
 out += ['[node name="Interactions" type="Node3D" parent="."]', ""]
 for name, (x, z, kind, tab, prompt) in INTERACTIONS.items():
     out += marker("Interactions", name, x, z, kind=kind, tab=tab, prompt=prompt)
+# Les portes des logis ont été posées à la main dans la scène : on les reprend, sinon la ville se ferme à chaque relance.
+before = open(os.path.join(ROOT, "Scenes", "Town", "Capital.tscn"), encoding="utf-8").read()
+doors = [part.strip() for part in re.split(r"\n(?=\[)", before) if 'parent="Interactions"' in part and "metadata/model" in part]
+for door in doors:
+    out += [door, ""]
 out += ['[node name="Lamps" type="Node3D" parent="."]', ""]
 for k, (x, z, yaw, kind) in enumerate(lamps):
     out += marker("Lamps", f"Lamp{k}", x, z, yaw, kind=kind)
+# La flamme dans la main de la statue, puis quatre torches : deux dedans, deux à l'entrée.
+out += ['[node name="StatueFlame" type="Marker3D" parent="Lamps"]\nposition = Vector3(-13.87, 13.0, 44.97)\nmetadata/kind = "Bowl"', ""]
+for k, (x, z) in enumerate(((-19.0, 42.1), (-19.0, 48.3), (-5.2, 39.8), (-5.2, 50.6))):
+    out += marker("Lamps", f"LampTemple{k}", x, z, kind="Torch")
 open(os.path.join(ROOT, "Scenes", "Town", "Capital.tscn"), "w", encoding="utf-8", newline="\n").write("\n".join(out))
-print(f"CAPITALE : {houses} maisons, {count} objets, {len(lamps)} lampes, {len(nodes)} modèles")
+print(f"CAPITALE : {houses} maisons, {len(doors)} portes, {count} objets, {len(lamps)} lampes, {len(nodes)} modèles")
 
 # Un plan, pour relire la ville d'un coup d'œil (« -- plan.svg »).
 if "--" in sys.argv and len(sys.argv) > sys.argv.index("--") + 1:

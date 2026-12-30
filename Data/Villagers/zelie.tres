@@ -87,6 +87,10 @@ script = ExtResource("DialogueLineResource")
 Text = "Pose-toi où tu peux. Pas sur celui-là, il est promis à la côte."
 Place = "home"
 
+[sub_resource type="Resource" id="cult_l1"]
+script = ExtResource("DialogueLineResource")
+Text = "J’ai offert mes vieilles bottes à Sans-Semelle. Il ne les a pas mises. Question de pointure."
+
 [resource]
 script = ExtResource("script")
 Id = "zelie"
@@ -97,7 +101,7 @@ ServiceTab = 1
 Post = ""
 Visual = SubResource("visual")
 Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("house_s1")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("house_l1"), SubResource("house_l2")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("l3"), SubResource("l4"), SubResource("house_l1"), SubResource("house_l2"), SubResource("cult_l1")]
 Home = "home_3"
 Wares = PackedStringArray("cloth", "leather", "bandage")
 SellsEverythingElse = true

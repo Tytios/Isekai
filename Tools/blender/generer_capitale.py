@@ -108,6 +108,11 @@ def crown(b, x, y, z, radius, count=8, height=.13, mat="taille"):
         prism(b, [base + u * (radius - .055) - v * half, base + u * (radius + .01) - v * half, base + u * (radius + .01) + v * half, base + u * (radius - .055) + v * half], Vector((0, 0, height)), mat)
 
 
+def by_slit(x, z, h=.15):
+    """Autour d'une meurtrière, aucune pierre en saillie : en travers, elle dessinerait une croix."""
+    return (x - .06, x + .06, z - h / 2 - .05, z + h / 2 + .05)
+
+
 def slit(b, x, y, z, h=.15):
     """Meurtrière."""
     box(b, x - .035, y - .01, z - h / 2 - .02, x + .035, y + .012, z + h / 2 + .02, "taille_claire")
@@ -569,7 +574,7 @@ def city_wall():
         x = -half + half * 2 * (k + .5) / 6
         for y0, y1, lip in ((.17, .25, .05), (-.24, -.17, .05)):
             box(b, x - .03, y0, .98, x + .03, y1, 1.05, "taille")
-    ashlar(b, -half + .02, half - .02, .40, .95, .185, rng, 16)
+    ashlar(b, -half + .02, half - .02, .40, .95, .185, rng, 16, [by_slit(0, .62)])
     graft(b, 180, lambda p: ashlar(p, -half + .02, half - .02, .06, .95, .188, rng, 18))
     slit(b, 0, .188, .62)
     return b.finish("city_wall")
@@ -606,7 +611,7 @@ def gate_tower():
     box(b, -s - .06, -s - .06, 1.82, s + .06, s + .06, 1.93, "taille_claire")
     box(b, -s - .02, -s - .02, .98, s + .02, s + .02, 1.03, "taille_claire")
     for angle in (0, 90, 180, 270):
-        graft(b, angle, lambda p: (merlons(p, -s - .06, s + .06, s - .02, s + .06, 1.93, step=.20, height=.16), ashlar(p, -s + .02, s - .02, .26, 1.75, s, rng, 22, [(-.16, .16, .9, 1.75)]), slit(p, -.30, s, .60), slit(p, .30, s, .60)))
+        graft(b, angle, lambda p: (merlons(p, -s - .06, s + .06, s - .02, s + .06, 1.93, step=.20, height=.16), ashlar(p, -s + .02, s - .02, .26, 1.75, s, rng, 22, [(-.16, .16, .9, 1.75), by_slit(-.30, .60), by_slit(.30, .60)]), slit(p, -.30, s, .60), slit(p, .30, s, .60)))
     for angle in (0, 180):
         graft(b, angle, lambda p: banner(p, 0, s + .005, 1.74, w=.26, h=.66))
     box(b, -.30, -.30, 1.93, .30, .30, 2.20, "taille")
@@ -657,7 +662,7 @@ def castle():
     graft(b, 180, lambda p: merlons(p, -X, X, -Y0 - .05, -Y0 + .03, H, step=.23, height=.15))
     for angle in (90, -90):
         graft(b, angle, lambda p: merlons(p, Y0, Y1, X - .05, X + .03, H, step=.23, height=.15))
-    ashlar(b, -X, X, .2, H - .1, Y1, rng, 60, [(-.75, .75, 0, H)])
+    ashlar(b, -X, X, .2, H - .1, Y1, rng, 60, [(-.75, .75, 0, H)] + [by_slit(x, .72, .20) for x in (-1.95, -1.35, 1.35, 1.95)])
     for angle, half in ((90, Y1), (-90, Y1)):
         graft(b, angle, lambda p: ashlar(p, -half, half, .2, H - .1, X, rng, 26))
     for x in (-1.95, -1.35, 1.35, 1.95):
@@ -691,7 +696,16 @@ def castle():
         for z in (.10, .34, .58):
             box(b, s * .11 - .10, Y1 + .148, z, s * .11 + .10, Y1 + .162, z + .045, "metal")
         cylinder(b, s * .035, Y1 + .165, .40, .44, .016, "or", segments=6)
-    crest(b, 0, Y1 + .105, 1.12, .20)
+    # L'horloge du roi, la seule du pays. Une aiguille, celle des heures : le jeu la pose et la tourne (clock_hand).
+    def disc(radius, y0, y1, mat, z=1.13):
+        prism(b, [Vector((math.cos(i / 24 * math.tau) * radius, Y1 + y0, z + math.sin(i / 24 * math.tau) * radius)) for i in range(24)], Vector((0, y1 - y0, 0)), mat)
+    disc(.235, .09, .125, "or")
+    disc(.210, .10, .132, "toile_nuit")
+    for k in range(12):
+        a, long = k / 12 * math.tau, .050 if k % 3 == 0 else .028
+        along, side = Vector((math.sin(a), 0, math.cos(a))), Vector((math.cos(a), 0, -math.sin(a))) * (.011 if k % 3 == 0 else .007)
+        tip = Vector((0, Y1 + .130, 1.13)) + along * .195
+        prism(b, [tip - side, tip + side, tip + side - along * long, tip - side - along * long], Vector((0, .008, 0)), "or")
     # Corps de logis : deux ailes et la grande salle.
     for x, w, h in ((-1.35, .62, 1.55), (1.35, .62, 1.55)):
         box(b, x - w, -1.05, 0, x + w, .15, h, "taille_claire")
@@ -841,6 +855,14 @@ def signpost():
 
 
 # Nom → (dessin, longueur maximale d'une arête, portée de l'ombre de contact) : les grands murs restent à grands plans.
+def clock_hand():
+    """L'aiguille de l'horloge du château, pointée vers midi, l'axe à l'origine."""
+    b = Builder()
+    prism(b, [Vector((-.012, 0, -.045)), Vector((.012, 0, -.045)), Vector((.010, 0, .095)), Vector((.028, 0, .100)), Vector((0, 0, .165)), Vector((-.028, 0, .100)), Vector((-.010, 0, .095))], Vector((0, .010, 0)), "or")
+    prism(b, [Vector((math.cos(i / 10 * math.tau) * .022, 0, math.sin(i / 10 * math.tau) * .022)) for i in range(10)], Vector((0, .016, 0)), "or")
+    return b.finish("clock_hand")
+
+
 MODELS = {
     "house_slate": (lambda: town_house("house_slate", .92, .92, 3, "toit_nuit", "enduit", 11), .45, .2),
     "house_tile": (lambda: town_house("house_tile", .84, .98, 3, "toit_brun", "enduit_ocre", 12), .45, .2),
@@ -851,7 +873,7 @@ MODELS = {
     "arcane_tower": (arcane_tower, .6, .25), "barracks": (barracks, .5, .2), "great_forge": (great_forge, .5, .25), "warehouse": (warehouse, .5, .2), "lumber_yard": (lumber_yard, .6, .2),
     "city_wall": (city_wall, .75, .3), "city_tower": (city_tower, .7, .3), "gate_tower": (gate_tower, .6, .3), "gate_arch": (gate_arch, .5, .3), "castle": (castle, .8, .3),
     "fountain": (fountain, .4, .15), "city_stall": (city_stall, .4, .1), "bench": (bench, .3, .06), "planter": (planter, .3, .06), "banner_pole": (banner_pole, .4, .08),
-    "sentry_box": (sentry_box, .3, .1), "signpost": (signpost, .3, .08),
+    "sentry_box": (sentry_box, .3, .1), "signpost": (signpost, .3, .08), "clock_hand": (clock_hand, .3, .05),
 }
 
 

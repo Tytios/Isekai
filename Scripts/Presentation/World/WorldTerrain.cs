@@ -71,6 +71,7 @@ public sealed class WorldTerrain
     private readonly TerrainRelief _relief;
     private readonly System.Func<HexCoord, bool> _keepClear;
     private readonly Rect2 _floor;
+    private readonly IReadOnlyList<(Vec2 Center, float Radius)> _slabs;
     private readonly ShaderMaterial _groundMaterial;
     private readonly ShaderMaterial _waterMaterial;
     private readonly ShaderMaterial _grassMaterial;
@@ -89,12 +90,14 @@ public sealed class WorldTerrain
     /// <param name="relief">Relief du monde.</param>
     /// <param name="keepClear">Dalles sans arbre ni rocher (village, camp).</param>
     /// <param name="floor">Plancher du centre de formation : l'herbe ne le traverse pas.</param>
-    public WorldTerrain(HexGridView grid, TerrainRelief relief, System.Func<HexCoord, bool> keepClear, Rect2 floor)
+    /// <param name="slabs">Sols de pierre ronds (sanctuaires) : pas d'herbe non plus.</param>
+    public WorldTerrain(HexGridView grid, TerrainRelief relief, System.Func<HexCoord, bool> keepClear, Rect2 floor, IReadOnlyList<(Vec2 Center, float Radius)> slabs)
     {
         _grid = grid;
         _relief = relief;
         _keepClear = keepClear;
         _floor = floor;
+        _slabs = slabs;
         _groundMaterial = NewMaterial("world_ground");
         _waterMaterial = NewMaterial("world_water");
         _grassMaterial = NewMaterial("world_prop");
@@ -106,6 +109,8 @@ public sealed class WorldTerrain
         _mist = BuildMist();
         grid.AddChild(_mist);
     }
+
+    private bool IsFloored(Vec2 at) => _floor.HasPoint(new Vector2(at.X, at.Y)) || _slabs.Any(s => Vec2.DistanceSquared(s.Center, at) < s.Radius * s.Radius);
 
     public TerrainRelief Relief => _relief;
 
@@ -158,7 +163,7 @@ public sealed class WorldTerrain
     /// </summary>
     public sealed class Draft
     {
-        internal (Vector3[] Vertices, Vector3[] Normals, Color[] Colors) Ground;
+        internal (Vector3[] Vertices, Vector3[] Normals, Color[] Colors, Vector2[] Roads) Ground;
         internal Vector3[] Water = System.Array.Empty<Vector3>();
         internal readonly Dictionary<string, float[]> Props = new();
         internal float[] Grass = System.Array.Empty<float>();
@@ -195,7 +200,7 @@ public sealed class WorldTerrain
     /// <summary>Pose un chunk calculé dans <paramref name="parent"/>.</summary>
     public void Build(Node3D parent, Draft draft)
     {
-        parent.AddChild(new MeshInstance3D { Name = "Ground", Mesh = MeshOf(draft.Ground.Vertices, draft.Ground.Normals, draft.Ground.Colors), MaterialOverride = _groundMaterial });
+        parent.AddChild(new MeshInstance3D { Name = "Ground", Mesh = MeshOf(draft.Ground.Vertices, draft.Ground.Normals, draft.Ground.Colors, draft.Ground.Roads), MaterialOverride = _groundMaterial });
         foreach ((HexCoord cell, List<(Vec2 Center, float Radius)> trunks) in draft.Trunks)
         {
             _trunks[cell] = trunks;
@@ -218,6 +223,33 @@ public sealed class WorldTerrain
             parent.AddChild(new MeshInstance3D { Name = "Water", Mesh = water, MaterialOverride = _waterMaterial, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         }
     }
+
+    /// <summary>Pose les pavés d'une route : des lots d'une trentaine de mètres, invisibles de loin.</summary>
+    public void Pave(Node3D parent, IReadOnlyList<Simulation.Town.Paver> pavers)
+    {
+        _pavedMaterial ??= Town.VillagePaving.Dress(NewMaterial("world_prop"));
+        foreach (IGrouping<(int, int), Simulation.Town.Paver> square in pavers.GroupBy(p => (Mathf.FloorToInt(p.Position.X / 30f), Mathf.FloorToInt(p.Position.Y / 30f))))
+        {
+            List<Transform3D> stones = Town.VillagePaving.Lay(square, square.Key.GetHashCode(), Lie);
+            Vector3 middle = stones.Aggregate(Vector3.Zero, (sum, s) => sum + s.Origin) / stones.Count;
+            MultiMeshInstance3D batch = Batch("RoadPaving", Town.VillagePaving.Stone, stones.ConvertAll(s => new Transform3D(s.Basis, s.Origin - middle)), shadows: false);
+            batch.Position = middle;
+            batch.MaterialOverride = _pavedMaterial;
+            batch.VisibilityRangeEnd = 110f;
+            parent.AddChild(batch);
+        }
+
+        // La hauteur du sol et sa pente : une pierre à plat sur un talus aurait un bord en l'air.
+        (float Height, Vector3 Up) Lie(Vec2 at)
+        {
+            const float step = 0.6f;
+            float slopeX = _relief.HeightAt(at + new Vec2(step, 0f)) - _relief.HeightAt(at - new Vec2(step, 0f));
+            float slopeZ = _relief.HeightAt(at + new Vec2(0f, step)) - _relief.HeightAt(at - new Vec2(0f, step));
+            return (_relief.HeightAt(at), new Vector3(-slopeX, 2f * step, -slopeZ).Normalized());
+        }
+    }
+
+    private ShaderMaterial? _pavedMaterial;
 
     /// <summary>L'option « herbe » a changé : les chunks déjà posés suivent.</summary>
     public void SetFoliage(Foliage foliage)
@@ -328,7 +360,7 @@ public sealed class WorldTerrain
                 Vec2 at = Spot(center, _grid.Layout.CircumRadius);
                 double patch = ProceduralTerrain.Noise(at.X / 6.0, at.Y / 6.0, 818);
                 // Des clairières dans l'herbe : un tapis parfait ferait gazon.
-                if (patch < 0.26 + (0.16 * Next()) || _floor.HasPoint(new Vector2(at.X, at.Y)))
+                if (patch < 0.26 + (0.16 * Next()) || IsFloored(at))
                 {
                     continue;
                 }
@@ -367,7 +399,7 @@ public sealed class WorldTerrain
                 Vec2 at = Spot(center, _grid.Layout.CircumRadius);
                 GroundSample ground = _relief.Sample(at);
                 bool verge = ground.Road is > 0.06f and < 0.55f, bank = ground.Water is > 0.10f and < 0.3f;
-                if ((verge || bank || (ground.Rock > 0.45f && Next() < 0.5f)) && !_floor.HasPoint(new Vector2(at.X, at.Y)))
+                if ((verge || bank || (ground.Rock > 0.45f && Next() < 0.5f)) && !IsFloored(at))
                 {
                     float size = Next();
                     Plant(pebbles, at, ground.Height - 0.02f, Mathf.Lerp(0.5f, 1.9f, size * size), Mathf.Lerp(0.7f, 1.1f, Next()), Stone.Lerp(Dirt, Next() * 0.6f) * (0.8f + (0.5f * Next())));
@@ -383,7 +415,7 @@ public sealed class WorldTerrain
         (draft.Flowers, draft.Leaves, draft.Pebbles) = (flowers.ToArray(), leaves.ToArray(), pebbles.ToArray());
     }
 
-    private static ArrayMesh MeshOf(Vector3[] vertices, Vector3[] normals, Color[]? colors = null)
+    private static ArrayMesh MeshOf(Vector3[] vertices, Vector3[] normals, Color[]? colors = null, Vector2[]? roads = null)
     {
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
@@ -392,6 +424,12 @@ public sealed class WorldTerrain
         if (colors is not null)
         {
             arrays[(int)Mesh.ArrayType.Color] = colors;
+        }
+
+        if (roads is not null)
+        {
+            // Pas une texture : la place du point en travers du chemin, que le shader dessine net (ornières, bords).
+            arrays[(int)Mesh.ArrayType.TexUV] = roads;
         }
 
         var mesh = new ArrayMesh();
@@ -418,7 +456,7 @@ public sealed class WorldTerrain
         return origin + alongQ * q + alongR * r;
     }
 
-    private (Vector3[] Vertices, Vector3[] Normals, Color[] Colors) ShapeGround(int minQ, int maxQ, int minR, int maxR)
+    private (Vector3[] Vertices, Vector3[] Normals, Color[] Colors, Vector2[] Roads) ShapeGround(int minQ, int maxQ, int minR, int maxR)
     {
         // Le chunk est un losange en coordonnées axiales : une grille régulière dans ce repère se
         // raccorde exactement avec celle des chunks voisins (mêmes points, même relief).
@@ -426,6 +464,7 @@ public sealed class WorldTerrain
         int rows = (maxR - minR + 1) * Divisions;
         var points = new Vector3[columns + 1, rows + 1];
         var colors = new Color[columns + 1, rows + 1];
+        var lanes = new Vector2[columns + 1, rows + 1];
         for (int x = 0; x <= columns; x++)
         {
             for (int y = 0; y <= rows; y++)
@@ -440,6 +479,7 @@ public sealed class WorldTerrain
                 GroundSample ground = _relief.Sample(at);
                 points[x, y] = new Vector3(at.X, ground.Height, at.Y);
                 colors[x, y] = GroundColor(ground, ((hash >> 16) & 0xFF) / 255f, at);
+                lanes[x, y] = new Vector2(ground.Across, ground.Wear * (1f - (0.6f * ground.Paved)));
             }
         }
 
@@ -447,6 +487,7 @@ public sealed class WorldTerrain
         var vertices = new Vector3[count];
         var normals = new Vector3[count];
         var tints = new Color[count];
+        var roads = new Vector2[count];
         int i = 0;
         void Triangle(int ax, int ay, int bx, int by, int cx, int cy)
         {
@@ -454,10 +495,11 @@ public sealed class WorldTerrain
             Vector3 normal = (c - a).Cross(b - a).Normalized();
             // Les pentes raides montrent la terre et la roche.
             float steep = Mathf.Clamp((0.86f - normal.Y) * 4f, 0f, 0.85f);
-            foreach ((Vector3 p, Color tint) in new[] { (a, colors[ax, ay]), (b, colors[bx, by]), (c, colors[cx, cy]) })
+            foreach ((Vector3 p, Color tint, Vector2 lane) in new[] { (a, colors[ax, ay], lanes[ax, ay]), (b, colors[bx, by], lanes[bx, by]), (c, colors[cx, cy], lanes[cx, cy]) })
             {
                 vertices[i] = p;
                 normals[i] = normal;
+                roads[i] = lane;
                 tints[i++] = tint.Lerp(Stone.Lerp(Dirt, 0.45f), steep);
             }
         }
@@ -480,7 +522,7 @@ public sealed class WorldTerrain
             }
         }
 
-        return (vertices, normals, tints);
+        return (vertices, normals, tints, roads);
     }
 
     private static Color GroundColor(GroundSample ground, float random, Vec2 at)
@@ -491,7 +533,7 @@ public sealed class WorldTerrain
         color = color.Lerp(ForestFloor, Mathf.SmoothStep(0.25f, 0.75f, ground.Forest) * 0.9f);
         color = color.Lerp(Stone, Mathf.SmoothStep(0.35f, 0.9f, ground.Rock) * (0.35f + 0.4f * random));
         color = color.Lerp(DryMeadow.Lerp(Stone, 0.35f), Mathf.SmoothStep(0.5f, 1f, ground.Hill) * 0.6f);
-        color = color.Lerp(Dirt, ground.Road * (0.8f + 0.2f * random));
+        color = color.Lerp(Dirt.Lerp(Stone, 0.55f * ground.Paved), ground.Road * (0.8f + 0.2f * random));
         color = color.Lerp(Shore, Mathf.SmoothStep(0.16f, 0.42f, ground.Water));
         return color * (0.86f + 0.28f * random);
     }
@@ -619,7 +661,7 @@ public sealed class WorldTerrain
                 Vec2 at = center + new Vec2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
                 GroundSample ground = _relief.Sample(at);
                 // Un bruit regroupe les touffes en nappes : un tapis régulier ferait gazon.
-                if (ground.Water > 0.2f || ground.Road > 0.1f || _floor.HasPoint(new Vector2(at.X, at.Y)) || ProceduralTerrain.Noise(at.X / 4.0, at.Y / 4.0, 616) < 0.42)
+                if (ground.Water > 0.2f || ground.Road > 0.1f || IsFloored(at) || ProceduralTerrain.Noise(at.X / 4.0, at.Y / 4.0, 616) < 0.42)
                 {
                     continue;
                 }

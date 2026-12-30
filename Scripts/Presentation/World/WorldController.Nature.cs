@@ -58,6 +58,8 @@ public partial class WorldController
         };
         Villager? smith = Villagers.FirstOrDefault(v => v.Data.Teaches.Contains(Profession.Blacksmith) && AtWork(v) && !RoomView.Holds(v.View.GlobalPosition));
         _nature.Listen(around, ear, smith?.View.GlobalPosition, Hamlet?.BelfryPosition, delta);
+        Hamlet?.ShowHour(WorldHour);
+        Hamlet?.LiftCanopies(hero, delta);
         Game.Instance.Audio.Echo = InDen ? 1f : 0f;
     }
 

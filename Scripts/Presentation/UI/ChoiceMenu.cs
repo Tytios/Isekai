@@ -226,7 +226,19 @@ public partial class ChoiceMenu : CanvasLayer
 
     /// <summary>Hauteur d'un texte une fois coupé à la largeur de la fenêtre.</summary>
     private static float HeightOf(Label label, string text)
-        => text.Length == 0 ? 0f : label.GetThemeFont("font").GetMultilineStringSize(GameTranslation.Say(text), HorizontalAlignment.Center, TextWidth, label.GetThemeFontSize("font_size")).Y;
+    {
+        if (text.Length == 0)
+        {
+            return 0f;
+        }
+
+        Font font = label.GetThemeFont("font");
+        int size = label.GetThemeFontSize("font_size");
+        float height = font.GetMultilineStringSize(GameTranslation.Say(text), HorizontalAlignment.Center, TextWidth, size).Y;
+        // La police ne compte pas l'espace que l'étiquette ajoute entre deux lignes : sans lui, la fenêtre sautait de quelques pixels.
+        int gaps = Mathf.Max(0, Mathf.RoundToInt(height / font.GetHeight(size)) - 1);
+        return Mathf.Ceil(height + (gaps * label.GetThemeConstant("line_spacing")));
+    }
 
     private float Add(MenuChoice choice, Action pressed)
     {

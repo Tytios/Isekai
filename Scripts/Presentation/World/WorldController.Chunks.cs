@@ -57,26 +57,42 @@ public partial class WorldController
             return cell;
         }
 
-        Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || c.DistanceTo(HexCoord.Zero) <= 1 || VillageCells().Contains(c) || _dungeonSites.Any(d => d.Cell == c) || _landmarks.Any(l => l.Cell == c) || (_encounterView is not null && c == _encounterCell) || _traces.ContainsKey(c), TrainingFloor());
+        Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || c.DistanceTo(HexCoord.Zero) <= 1 || VillageCells().Contains(c) || _dungeonSites.Any(d => d.Cell == c) || _landmarks.Any(l => l.Cell == c) || _shrines.Any(s => s.Cell == c) || (_encounterView is not null && c == _encounterCell) || _traces.ContainsKey(c), TrainingFloor(), SanctuaryFloors());
         _wildSpecies.AddRange(Species.Except(Outlaws).Where(m => m.Visual is not null && m.Region.Length == 0 && m != Catalog.Rival?.Beast).OrderBy(m => m.Id, System.StringComparer.Ordinal));
     }
 
-    /// <summary>Chemins de terre : du départ au camp, au village, et du village vers les terres sauvages.</summary>
-    private List<(System.Numerics.Vector2 From, System.Numerics.Vector2 To)> Roads()
+    /// <summary>Chemins : une sente jusqu'au camp, la grand-route de village en village, pavée aux abords de la capitale, et de vieux chemins ailleurs.</summary>
+    private List<RoadTrack> Roads()
     {
         System.Numerics.Vector2 At(HexCoord cell) => Grid.Layout.HexToWorld(cell);
-        var roads = new List<(System.Numerics.Vector2, System.Numerics.Vector2)> { (At(HexCoord.Zero), At(_camp)) };
+        var roads = new List<RoadTrack> { new(At(HexCoord.Zero), At(_camp), 1.1f, 0.6f) };
         // Du départ au premier village, puis de village en village.
         HexCoord from = HexCoord.Zero;
         foreach (Settlement settlement in _settlements.Where(s => !s.Data.IsFallen))
         {
-            roads.Add((At(from), At(settlement.Cell)));
+            // Plus on approche de la capitale, plus il passe de monde.
+            roads.Add(new(At(from), At(settlement.Cell), settlement.Data.IsRemote ? 2.1f : 1.7f, 1f, settlement.Data.IsRemote ? Simulation.Town.VillagePlan.Of(settlement.Data.Layout).Edge + PavedApproach : 0f));
             from = settlement.Cell;
         }
 
         // Les vieux chemins, à demi effacés, mènent aux villages morts.
-        roads.AddRange(_settlements.Where(s => s.Data.IsFallen).Select(s => (At(RoadOrigin(s)), At(s.Cell))));
+        roads.AddRange(_settlements.Where(s => s.Data.IsFallen).Select(s => new RoadTrack(At(RoadOrigin(s)), At(s.Cell), 1.4f, 0.3f)));
         return roads;
+    }
+
+    /// <summary>La capitale a de quoi paver ses abords : autant de mètres devant sa porte.</summary>
+    private const float PavedApproach = 170f;
+
+    /// <summary>Les pavés de la route, devant la capitale : de vraies pierres, par lots d'une trentaine de mètres.</summary>
+    private void PaveRoads()
+    {
+        foreach (RoadTrack road in Roads().Where(r => r.Paved > 0f))
+        {
+            Settlement city = _settlements.MinBy(s => System.Numerics.Vector2.Distance(Grid.Layout.HexToWorld(s.Cell), road.To))!;
+            Simulation.Town.VillagePlan plan = Simulation.Town.VillagePlan.Of(city.Data.Layout);
+            System.Numerics.Vector2 center = road.To;
+            Grid.AddPaving(road.Pave(Grid.Terrain!.Relief, plan.PaverSize, Seed + 61, at => System.Numerics.Vector2.Distance(at, center) < plan.Edge + 1f));
+        }
     }
 
     /// <summary>

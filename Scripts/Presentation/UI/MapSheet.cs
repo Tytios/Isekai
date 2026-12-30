@@ -29,6 +29,12 @@ public enum MapSign
     Bed,
     Ruin,
     SearchedRuin,
+
+    /// <summary>Lieu de culte d'Élumine.</summary>
+    Spire,
+
+    /// <summary>Petit autel d'un dieu sans religion.</summary>
+    Altar,
     Friend,
 
     /// <summary>Une bête dont on parle.</summary>
@@ -350,6 +356,18 @@ public partial class MapSheet : Control
                     _land.DrawLine(at + (new Vector2(-w, 0.56f + (i * 0.15f)) * size), at + (new Vector2(w, 0.56f + (i * 0.15f)) * size), Ink, pen * 0.8f, true);
                 }
 
+                break;
+            case MapSign.Spire:
+                // Une spirale qui s'ouvre, comme les lames vues du ciel.
+                Vector2[] curl = Enumerable.Range(0, 28).Select(i => at + (Vector2.Right.Rotated(-i * 0.36f) * size * (0.10f + (i * 0.019f)))).ToArray();
+                _land.DrawPolyline(curl, Ink, pen * 2.6f, true);
+                _land.DrawPolyline(curl, new Color(0.86f, 0.62f, 0.20f), pen * 1.4f, true);
+                break;
+            case MapSign.Altar:
+                // Une petite coupe.
+                Vector2[] cup = new Vector2[] { new(-0.30f, -0.10f), new(0.30f, -0.10f), new(0.14f, 0.16f), new(0.08f, 0.34f), new(-0.08f, 0.34f), new(-0.14f, 0.16f) }.Select(p => at + (p * size)).ToArray();
+                _land.DrawColoredPolygon(cup, new Color(0.62f, 0.50f, 0.34f));
+                _land.DrawPolyline(cup.Append(cup[0]).ToArray(), Ink, pen * 0.8f, true);
                 break;
             case MapSign.Friend:
                 _land.DrawCircle(at, size * 0.3f, new Color(0.16f, 0.36f, 0.56f));

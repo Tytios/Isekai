@@ -121,13 +121,13 @@ public partial class NatureSounds : Node3D
         }
     }
 
-    /// <summary>La cloche sonne trois fois à sept heures, à midi et à dix-neuf heures.</summary>
+    /// <summary>La cloche sonne deux coups à sept heures, à midi et à dix-neuf heures ; trois, ce serait un danger (Gerda le dit).</summary>
     private void Toll(Surroundings around, Vector3? belfry)
     {
         int hour = (int)around.Hour;
         if (hour != _lastHour)
         {
-            _tollsLeft = _lastHour >= 0 && hour is 7 or 12 or 19 ? 3 : 0;
+            _tollsLeft = _lastHour >= 0 && hour is 7 or 12 or 19 ? 2 : 0;
             _nextTollAt = _time;
             _lastHour = hour;
         }

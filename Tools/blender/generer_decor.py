@@ -283,6 +283,8 @@ def finish_surface(obj, path):
         atelier.chisel(obj, bevel=.012, longest=1.3, reach=.7, floor=.45, ground=name.startswith(("hall_table", "hall_bar", "hall_desk")))
     elif kind == "house":
         atelier.chisel(obj, bevel=.007, longest=.9, reach=.4, floor=.5, ground=not name.startswith(("wall_", "croisee_", "mine_", "ville_", "manoir_")))
+    elif kind == "cults":
+        atelier.chisel(obj, bevel=.006, longest=3 if "sanctuary" in name or name == "great_statue.glb" else 1.4 if name == "spire.glb" else .5, reach=.35, floor=.5)
     elif kind == "revival":
         # Des centaines de bardeaux et de pierres par maison : sans chanfrein, l'arête suffit.
         atelier.chisel(obj, bevel=0, longest=2.4, reach=.7, floor=.42)
@@ -936,7 +938,7 @@ def guild_hall():
 
 
 def belfry():
-    """Beffroi du hameau : maison commune en enduit clair, tour carrée à flèche d'ardoise, horloge et girouette."""
+    """Beffroi du hameau : maison commune en enduit clair, tour carrée à flèche d'ardoise, cloche à découvert et fanion."""
     b = Builder()
     w, d = 0.7, 1.0  # salle orientée selon Y (porte au pied de la tour, côté +Y)
     box(b, -w / 2, -d / 2, 0, w / 2, d / 2 - 0.25, 0.62, "enduit")
@@ -950,24 +952,25 @@ def belfry():
     # Tour.
     t = 0.38
     ty0 = d / 2 - 0.32
-    box(b, -t / 2, ty0, 0, t / 2, ty0 + t, 1.05, "pierre")
+    box(b, -t / 2, ty0, 0, t / 2, ty0 + t, 0.70, "pierre")
+    box(b, -t / 2 - 0.02, ty0 - 0.02, 0.68, t / 2 + 0.02, ty0 + t + 0.02, 0.72, "pierre_sombre")
     box(b, -t / 2 - 0.03, ty0 - 0.03, 1.0, t / 2 + 0.03, ty0 + t + 0.03, 1.06, "pierre_sombre")
     spire = bmesh.new()
     bmesh.ops.create_cone(spire, cap_ends=True, segments=4, radius1=(t / 2 + 0.05) * math.sqrt(2), radius2=0, depth=0.6)
     bmesh.ops.rotate(spire, verts=spire.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(45), 3, "Z"))
     b.merge(spire, lambda f: "ardoise", lambda co: Vector((co.x, co.y + ty0 + t / 2, co.z + 1.06 + 0.3)))
     spire.free()
-    # Abat-sons (ouvertures sombres) et horloge.
-    for s in (-1, 1):
-        box(b, s * (t / 2) - 0.01 * s - (0.0 if s > 0 else 0.0), ty0 + t / 2 - 0.06, 0.78, s * (t / 2) + 0.01 * s, ty0 + t / 2 + 0.06, 0.94, "vitre")
-    box(b, -0.06, ty0 + t, 0.78, 0.06, ty0 + t + 0.01, 0.94, "vitre")
-    for radius, y0, y1, mat in ((0.105, 0.0, 0.014, "or"), (0.088, 0.0, 0.020, "toile_creme")):
-        disc = [Vector((math.cos(i / 12 * math.tau) * radius, ty0 + t + y0, 0.62 + math.sin(i / 12 * math.tau) * radius)) for i in range(12)]
-        prism(b, disc, Vector((0, y1 - y0, 0)), mat)
-    for angle, length, width in ((1.05, 0.045, 0.007), (2.75, 0.068, 0.005)):
-        along, side = Vector((math.cos(angle), 0, math.sin(angle))), Vector((-math.sin(angle), 0, math.cos(angle))) * width
-        hub = Vector((0, ty0 + t + 0.019, 0.62))
-        prism(b, [hub - side, hub + along * length, hub + side, hub - along * 0.012], Vector((0, 0.007, 0)), "colombage")
+    # La cloche se voit des quatre côtés, entre quatre piliers. Pas d'horloge ici : c'est un luxe de capitale (voir castle()).
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cx, cy = sx * (t / 2 - 0.035), ty0 + t / 2 + sy * (t / 2 - 0.035)
+            box(b, cx - 0.035, cy - 0.035, 0.72, cx + 0.035, cy + 0.035, 1.01, "pierre")
+    box(b, -t / 2 + 0.02, ty0 + t / 2 - 0.018, 0.955, t / 2 - 0.02, ty0 + t / 2 + 0.018, 0.99, "colombage")
+    for (r0, z0), (r1, z1) in zip(((0.100, 0.775), (0.080, 0.797), (0.062, 0.850), (0.052, 0.890)), ((0.080, 0.797), (0.062, 0.850), (0.052, 0.890), (0.015, 0.920))):
+        cylinder(b, 0, ty0 + t / 2, z0, z1, r0, "or", segments=10, top_radius=r1)
+    cylinder(b, 0, ty0 + t / 2, 0.915, 0.96, 0.012, "metal", segments=6)
+    cylinder(b, 0, ty0 + t / 2, 0.750, 0.785, 0.020, "metal", segments=6)
+    box(b, -0.035, ty0 + t, 0.44, 0.035, ty0 + t + 0.01, 0.58, "vitre")
     door(b, 0.0, ty0 + t, w=0.16, h=0.3)
     for y in (-0.3, 0.0):
         for s in (-1, 1):

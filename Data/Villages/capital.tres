@@ -85,6 +85,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseLeopold.tscn" id="house_leopold"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseMarket.tscn" id="house_market"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Houses/HouseTower.tscn" id="house_tower"]
+[ext_resource type="Resource" path="res://Data/Shrines/great_sanctuary.tres" id="sanctuary"]
 
 [resource]
 script = ExtResource("script")
@@ -137,3 +138,4 @@ Reserve = {
 "vital_herb": 10.0
 }
 CoachScene = ExtResource("coach_scene")
+Sanctuary = ExtResource("sanctuary")

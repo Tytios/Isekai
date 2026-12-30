@@ -66,6 +66,10 @@ public partial class VillageResource : Resource
     [Export]
     public bool IsRemote { get; set; }
 
+    /// <summary>Son sanctuaire couvert d'Élumine (nœud <c>Buildings/Sanctuary</c> de la scène), s'il en a un.</summary>
+    [Export]
+    public ShrineResource? Sanctuary { get; set; }
+
     /// <summary>La salle du dépeceur, au fond du hall de la guilde (scène <c>HouseView</c>).</summary>
     [Export]
     public PackedScene? Knackery { get; set; }

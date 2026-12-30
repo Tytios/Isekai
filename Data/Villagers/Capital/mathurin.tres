@@ -85,6 +85,16 @@ script = ExtResource("line_script")
 Text = "Ici, je n’allume rien. On a le droit d’être fatigué de la lumière."
 Place = "home"
 
+[sub_resource type="Resource" id="cult_l1"]
+script = ExtResource("line_script")
+Text = "Chaque soir j’allume la ville, et on remercie Élumine. Je ne suis pas jaloux. Un peu."
+
+[sub_resource type="Resource" id="cult_s1"]
+script = ExtResource("schedule_script")
+FromHour = 20
+Activity = "allume les torches du grand sanctuaire"
+Place = "temple_a"
+
 [resource]
 script = ExtResource("script")
 Id = "mathurin"
@@ -95,5 +105,5 @@ ServiceTab = 0
 Post = ""
 Home = "home_1"
 Visual = SubResource("visual")
-Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6")]
-Lines = [SubResource("l1"), SubResource("l2"), SubResource("home_l1"), SubResource("home_l2")]
+Schedule = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("cult_s1")]
+Lines = [SubResource("l1"), SubResource("l2"), SubResource("home_l1"), SubResource("home_l2"), SubResource("cult_l1")]

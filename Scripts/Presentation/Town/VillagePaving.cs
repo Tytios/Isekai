@@ -9,26 +9,43 @@ namespace Isekai.Presentation.Town;
 /// <summary>Les pavés d'un village (<see cref="VillagePlan"/>) : de vraies pierres posées sur le sol, en un seul lot.</summary>
 public static class VillagePaving
 {
-    private static readonly Color Stone = new(0.44f, 0.42f, 0.40f);
+    private static readonly Color Tint = new(0.44f, 0.42f, 0.40f);
+    private static ArrayMesh? _stone;
+
+    /// <summary>La pierre elle-même, partagée par les villages et les routes.</summary>
+    public static ArrayMesh Stone => _stone ??= BuildStone();
 
     public static MultiMeshInstance3D Build(VillagePlan plan, int seed)
     {
+        MultiMeshInstance3D paving = WorldTerrain.Batch("Paving", Stone, Lay(plan.Pave(seed), seed, _ => (0f, Vector3.Up)), shadows: false);
+        paving.MaterialOverride = Dress(new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/world_prop.gdshader") });
+        return paving;
+    }
+
+    /// <summary>La couleur des pavés, sur une matière du décor.</summary>
+    public static ShaderMaterial Dress(ShaderMaterial material)
+    {
+        material.SetShaderParameter("tint", Tint);
+        material.SetShaderParameter("surface_roughness", 0.85f);
+        return material;
+    }
+
+    /// <summary>Où va chaque pierre. Chacune penche un peu : la lumière les accroche différemment.</summary>
+    /// <param name="pavers">Les pavés tracés.</param>
+    /// <param name="seed">Même graine, mêmes penchants.</param>
+    /// <param name="ground">Hauteur et pente du sol en un point.</param>
+    public static List<Transform3D> Lay(IEnumerable<Paver> pavers, int seed, System.Func<System.Numerics.Vector2, (float Height, Vector3 Up)> ground)
+    {
         var random = new System.Random(seed);
-        List<Transform3D> stones = plan.Pave(seed).Select(paver =>
+        return pavers.Select(paver =>
         {
-            // Chaque pierre penche un peu : la lumière accroche chacune différemment.
-            Basis basis = new Basis(Vector3.Up, -paver.Angle)
+            (float height, Vector3 up) = ground(paver.Position);
+            Basis basis = new Basis(new Quaternion(Vector3.Up, up))
+                * new Basis(Vector3.Up, -paver.Angle)
                 * new Basis(Vector3.Right, Mathf.DegToRad(random.NextSingle() * 4f - 2f))
                 * new Basis(Vector3.Back, Mathf.DegToRad(random.NextSingle() * 4f - 2f));
-            return new Transform3D(basis.ScaledLocal(new Vector3(paver.Size.X, 1f, paver.Size.Y)), new Vector3(paver.Position.X, random.NextSingle() * 0.025f, paver.Position.Y));
+            return new Transform3D(basis.ScaledLocal(new Vector3(paver.Size.X, 1f, paver.Size.Y)), new Vector3(paver.Position.X, height + (random.NextSingle() * 0.025f), paver.Position.Y));
         }).ToList();
-
-        MultiMeshInstance3D paving = WorldTerrain.Batch("Paving", BuildStone(), stones, shadows: false);
-        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/world_prop.gdshader") };
-        material.SetShaderParameter("tint", Stone);
-        material.SetShaderParameter("surface_roughness", 0.85f);
-        paving.MaterialOverride = material;
-        return paving;
     }
 
     /// <summary>Un pavé d'un mètre de côté : dessus irrégulier, bords biseautés, enfoncé dans la terre.</summary>

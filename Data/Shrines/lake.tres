@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ShrineResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ShrineResource.cs" id="script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/cults/lake.glb" id="model"]
+
+[resource]
+script = ExtResource("script")
+Id = "lake"
+Name = "La Dormeuse"
+IsTemple = false
+Model = ExtResource("model")
+Ground = 2
+Near = 1
+Far = 12
+Girth = 1.05
+Gift = 2
+Stamina = 0
+Price = 1
+Word = "Offrande"
+Text = "Elle dort au fond du lac. Les pêcheurs lui parlent tout bas, pour ne pas la réveiller."
+Choice = "LAISSER UNE PIÈCE"
+Answer = "Des ronds dans la pierre creuse, puis dans l’eau : {quoi}, {lieu}."
+Silence = "Une bulle remonte. Elle ronfle."
+Later = "Chut. Elle vient de se rendormir."

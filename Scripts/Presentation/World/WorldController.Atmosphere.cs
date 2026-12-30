@@ -80,6 +80,7 @@ public partial class WorldController
             PlaceLamp(LampKind.Wisp, Grid.Layout.HexToWorld(cell), 0f, seed++);
         }
 
+        LightSpires();
         _settlements.ForEach(s => s.Hamlet?.SetUpLamps(_atmosphere));
         _atmosphere.AdoptWindows(Grid);
         TickAtmosphere(1f);

@@ -66,7 +66,7 @@ public partial class WorldController
     /// <summary>Une dalle libre, plate et sèche ; <c>true</c> au bord d'une route, <c>null</c> si rien ne peut s'y poser.</summary>
     private bool? EncounterGround(HexCoord cell)
     {
-        if (!_map.IsWalkable(cell) || InVillage(cell) || InCampZone(cell) || _ruins.Contains(cell) || _dungeonSites.Any(d => d.Cell.DistanceTo(cell) <= 1)
+        if (!_map.IsWalkable(cell) || InVillage(cell) || InCampZone(cell) || _ruins.Contains(cell) || _shrines.Any(s => s.Cell.DistanceTo(cell) <= 1) || _dungeonSites.Any(d => d.Cell.DistanceTo(cell) <= 1)
             || _gatherSpots.ContainsKey(cell) || _monsters.Any(m => m.Home.DistanceTo(cell) <= 1) || OnAnyRoad(cell)
             || !Grid.FootingAt(Grid.CellToWorld(cell), EncounterFootprint, 2f).IsSound)
         {

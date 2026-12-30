@@ -11,8 +11,11 @@ namespace Isekai.Simulation.World;
 /// <param name="Forest">Part de forêt.</param>
 /// <param name="Rock">Part de terrain rocheux.</param>
 /// <param name="Hill">Part de colline.</param>
-/// <param name="Road">Présence d'un chemin de terre.</param>
-public readonly record struct GroundSample(float Height, float Water, float Forest, float Rock, float Hill, float Road);
+/// <param name="Road">Présence d'un chemin.</param>
+/// <param name="Across">Écart au milieu du chemin le plus proche, en demi-largeurs et signé (gauche ou droite) : 0 au milieu, ±1 au bord.</param>
+/// <param name="Wear">À quel point ce chemin est encore pratiqué (0 : pas de chemin ici, 1 : bien tracé).</param>
+/// <param name="Paved">À quel point il est pavé.</param>
+public readonly record struct GroundSample(float Height, float Water, float Forest, float Rock, float Hill, float Road, float Across = 9f, float Wear = 0f, float Paved = 0f);
 
 /// <summary>Un endroit où poser quelque chose.</summary>
 /// <param name="Point">Où.</param>
@@ -49,12 +52,11 @@ public sealed class TerrainRelief
 
     private const float WaterDepth = 2.4f;
     private const float HillHeight = 3.4f;
-    private const float RoadHalfWidth = 1.5f;
 
     private readonly Func<HexCoord, HexCell> _cellAt;
     private readonly HexLayout _layout;
     private readonly int _seed;
-    private readonly IReadOnlyList<(Vector2 From, Vector2 To)> _roads;
+    private readonly IReadOnlyList<RoadTrack> _roads;
     private readonly IReadOnlyList<Clearing> _clearings;
 
     /// <param name="cellAt">Contenu d'une dalle, chargée ou non.</param>
@@ -62,12 +64,12 @@ public sealed class TerrainRelief
     /// <param name="seed">Graine du monde.</param>
     /// <param name="roads">Tronçons de chemin (points du plan).</param>
     /// <param name="clearings">Terrains aplanis (villages).</param>
-    public TerrainRelief(Func<HexCoord, HexCell> cellAt, HexLayout layout, int seed, IReadOnlyList<(Vector2 From, Vector2 To)>? roads = null, IReadOnlyList<Clearing>? clearings = null)
+    public TerrainRelief(Func<HexCoord, HexCell> cellAt, HexLayout layout, int seed, IReadOnlyList<RoadTrack>? roads = null, IReadOnlyList<Clearing>? clearings = null)
     {
         _cellAt = cellAt;
         _layout = layout;
         _seed = seed;
-        _roads = roads ?? Array.Empty<(Vector2, Vector2)>();
+        _roads = roads ?? Array.Empty<RoadTrack>();
         _clearings = clearings ?? Array.Empty<Clearing>();
     }
 
@@ -120,19 +122,26 @@ public sealed class TerrainRelief
         rock /= total;
         hill /= total;
 
-        float road = water > 0.2f ? 0f : Road(point);
+        (float road, float across, float wear, float paved) = Road(point);
+        if (water > 0.2f)
+        {
+            (road, wear) = (0f, 0f);
+        }
+
         float bumps = Wave(point, 17f, 21) * 0.55f + Wave(point, 6f, 22) * 0.16f;
         // Le chemin est tassé par les passages, les rochers affleurent, les berges descendent.
-        float land = bumps * (1f - 0.6f * road) + rock * 0.35f + SmoothStep(0.15f, 0.95f, hill) * HillHeight - road * 0.06f;
+        float land = bumps * (1f - (0.6f + 0.25f * paved) * road) + rock * 0.35f + SmoothStep(0.15f, 0.95f, hill) * HillHeight - road * 0.06f;
         float height = land * (1f - SmoothStep(0.1f, 0.5f, water)) - SmoothStep(0.22f, 0.8f, water) * WaterDepth;
-        var ground = new GroundSample(height, water, forest, rock, hill, road);
+        var ground = new GroundSample(height, water, forest, rock, hill, road, across, wear, paved);
         foreach (Clearing clearing in _clearings)
         {
             float flat = clearing.Weight(point);
             if (flat > 0f)
             {
                 float wild = 1f - flat;
-                ground = new GroundSample(height * wild, water * wild, forest * wild, rock * wild, hill * wild, road * wild + clearing.Worn(point) * flat);
+                // Le chemin mène jusqu'à la porte : il ne s'efface qu'une fois entré.
+                float kept = clearing.Holds?.Invoke(point) == false ? 1f : wild;
+                ground = new GroundSample(height * wild, water * wild, forest * wild, rock * wild, hill * wild, MathF.Max(road * kept, road * wild + clearing.Worn(point) * flat), across, wear * kept, paved * kept);
             }
         }
 
@@ -202,21 +211,67 @@ public sealed class TerrainRelief
         return point;
     }
 
-    // Le tracé serpente : on déforme le plan au lieu de courber chaque tronçon.
-    private Vector2 Winding(Vector2 point) => point + new Vector2(Wave(point, 13f, 31), Wave(point, 13f, 32)) * 2.6f;
-
-    private float Road(Vector2 point)
+    /// <summary>
+    /// Une route passe-t-elle ici ? Toutes comptent pareil, de la sente à la chaussée : c'est ce qui décide où l'on bâtit, et
+    /// embellir une route ne doit rien déplacer dans une partie commencée.
+    /// </summary>
+    public bool IsOnRoad(Vector2 point)
     {
-        float nearest = float.MaxValue;
         Vector2 winding = Winding(point);
-        foreach ((Vector2 from, Vector2 to) in _roads)
+        foreach (RoadTrack track in _roads)
         {
-            Vector2 along = to - from;
-            float t = along.LengthSquared() < 1e-4f ? 0f : Math.Clamp(Vector2.Dot(winding - from, along) / along.LengthSquared(), 0f, 1f);
-            nearest = MathF.Min(nearest, Vector2.Distance(winding, from + along * t));
+            if (Vector2.Distance(winding, track.Nearest(winding, out _)) < RoadTrack.Reserve)
+            {
+                return Sample(point).Water <= 0.2f;
+            }
         }
 
-        return 1f - SmoothStep(RoadHalfWidth * 0.55f, RoadHalfWidth * 1.35f, nearest);
+        return false;
+    }
+
+    // Le tracé serpente : on déforme le plan au lieu de courber chaque tronçon. À l'approche d'un village, il se redresse
+    // et arrive droit sur la porte.
+    private Vector2 Winding(Vector2 point)
+    {
+        float free = 1f;
+        foreach (Clearing clearing in _clearings)
+        {
+            free = MathF.Min(free, SmoothStep(clearing.Radius, clearing.Radius + 26f, Vector2.Distance(point, clearing.Center)));
+        }
+
+        return free <= 0f ? point : point + new Vector2(Wave(point, 13f, 31), Wave(point, 13f, 32)) * 2.6f * free;
+    }
+
+    private (float Presence, float Across, float Wear, float Paved) Road(Vector2 point)
+    {
+        (float Presence, float Across, float Wear, float Paved) best = (0f, 9f, 0f, 0f);
+        Vector2 winding = Winding(point);
+        foreach (RoadTrack track in _roads)
+        {
+            Vector2 nearest = track.Nearest(winding, out float t);
+            Vector2 away = winding - nearest;
+            float distance = away.Length();
+            if (distance > RoadTrack.PavedHalfWidth * 3f)
+            {
+                continue;
+            }
+
+            float paved = track.PavedAt(t);
+            float half = track.HalfWidth + ((RoadTrack.PavedHalfWidth - track.HalfWidth) * paved);
+            float across = distance / half;
+            // Un vieux chemin s'efface par endroits, jamais partout : on doit pouvoir le perdre, puis le retrouver.
+            float patches = track.Wear >= 1f ? 1f : SmoothStep(-0.35f, 0.45f, Wave(point, 11f, 33));
+            float wear = track.Wear + ((1f - track.Wear) * patches * 0.7f);
+            float presence = (1f - SmoothStep(0.55f, 1.35f, across)) * wear;
+            if (presence > best.Presence || (best.Presence <= 0f && across < MathF.Abs(best.Across)))
+            {
+                Vector2 along = track.To - track.From;
+                // L'usure s'arrête avant l'écart : d'un sommet à l'autre, un écart qui sauterait de −3 à +9 dessinerait un faux chemin.
+                best = (presence, along.X * away.Y - along.Y * away.X < 0f ? -across : across, across < 2.2f ? wear : 0f, paved);
+            }
+        }
+
+        return best;
     }
 
     /// <summary>Bruit lissé entre −1 et 1, de période <paramref name="size"/> mètres.</summary>

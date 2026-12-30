@@ -784,6 +784,14 @@ public partial class WorldController : Node3D
         _practiceRecord = save.Hero.PracticeRecord;
         _fog.Remember(CellRuns.Decode(save.World.Explored));
         _exploredRuins.UnionWith(save.World.ExploredRuins.Select(ParseCell).OfType<HexCoord>());
+        foreach ((string key, int day) in save.World.ShrineDays)
+        {
+            if (ParseCell(key) is { } cell)
+            {
+                _shrineDays[cell] = day;
+            }
+        }
+
         foreach (RuinRecord record in save.World.RuinRecords)
         {
             _ruinRecords[new HexCoord(record.Q, record.R)] = record;
@@ -880,6 +888,7 @@ public partial class WorldController : Node3D
             FugitiveCount = _fugitives.Count,
             Greats = _greats.ToDictionary(kv => kv.Key, kv => kv.Value),
             ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
+            ShrineDays = _shrineDays.ToDictionary(s => $"{s.Key.Q},{s.Key.R}", s => s.Value),
             Explored = CellRuns.Encode(_fog.Explored),
             PlaySeconds = PlaySeconds,
             Bestiary = _bestiary.Capture(),

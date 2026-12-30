@@ -59,6 +59,10 @@ public partial class CatalogResource : Resource
     [Export]
     public Godot.Collections.Array<DungeonResource> Dungeons { get; set; } = new();
 
+    /// <summary>Les lieux de croyance : la Spire d'abord, puis les petits autels.</summary>
+    [Export]
+    public Godot.Collections.Array<ShrineResource> Shrines { get; set; } = new();
+
     /// <summary>Ce que les noyaux de monstres peuvent graver dans une carte.</summary>
     [Export]
     public Godot.Collections.Array<CardTraitResource> CardTraits { get; set; } = new();

@@ -38,7 +38,8 @@ void vertex() {
 
 void fragment() {
 	// La projection de l'ombre (orthogonale) ne doit pas être percée, sinon l'arbre perd son ombre.
-	if (PROJECTION_MATRIX[3][3] < 0.5) {
+	// Sans héros à dégager (les pavés d'une place), rien ne s'efface : le sol ne cache personne.
+	if (PROJECTION_MATRIX[3][3] < 0.5 && hero.y > -900.0) {
 		vec3 target = (VIEW_MATRIX * vec4(hero, 1.0)).xyz;
 		// Plus la caméra recule, plus elle passe au-dessus des cimes : tout ce premier plan s'efface.
 		float near = max(3.0, min(length(target), 45.0) * 0.5);
