@@ -24,6 +24,7 @@ namespace Isekai.Simulation.Combat;
 [JsonDerivedType(typeof(SwapStep), "swap")]
 [JsonDerivedType(typeof(HandOverStep), "ai")]
 [JsonDerivedType(typeof(ToppleStep), "topple")]
+[JsonDerivedType(typeof(SpareStep), "spare")]
 public abstract record CombatStep(int Actor);
 
 /// <summary>Préparation : il choisit sa case de départ.</summary>
@@ -60,6 +61,9 @@ public sealed record SwapStep(int Actor) : CombatStep(Actor);
 
 /// <summary>Il renverse le rocher voisin.</summary>
 public sealed record ToppleStep(int Actor, int Q, int R) : CombatStep(Actor);
+
+/// <summary>On le laisse partir.</summary>
+public sealed record SpareStep(int Actor) : CombatStep(Actor);
 
 /// <summary>Son joueur est parti : son héros finit le combat tout seul.</summary>
 public sealed record HandOverStep(int Actor, AiProfile Profile) : CombatStep(Actor);

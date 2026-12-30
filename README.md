@@ -68,6 +68,7 @@ Ou à la main :
 | `--show=practice` / `waves` / `swap` | Développement : le terrain d'essai de Hilda, la série de vagues, la leçon des deux armes |
 | `--show=strides` / `strides:wolf` | Développement : le même corps à sept vitesses, figé de profil, pour juger le mélange des allures (contrôle chiffré : `--probe=strides`) |
 | `--show=fugitive` / `--show=stage --bag` | Développement : un bandit revenu avec une arme volée ; une arme de fortune prête à être améliorée |
+| `--show=trail:Stash` / `melee:menu` / `plea --plea` | Développement : une piste (`Smoke`, `Trouble`, `:end:look` au bout), une bagarre (`melee:all`, `melee:help`), un gobelin qui se rend ; `--trades` : une case de métier à chaque combat ; `--balance=melee1` à `4` |
 | `--rares` / `--equip=stalker_hat` | Développement : les huit pièces rares dans le sac ; `--equip=` met aussi les pièces de tenue |
 | `--show=cache:0` / `wounded:0` / `rest:1` / `crawl:0` / `farcrawl:0` / `fork:2` | Développement : devant un passage de côté du donjon n° 0 à 3 |
 | `--play-journal` | Développement : tient le journal de partie même pendant une vérification ou une capture (il est dans `user://journal`) |

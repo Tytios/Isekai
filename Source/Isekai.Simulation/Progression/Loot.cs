@@ -87,7 +87,7 @@ public static class Loot
         }
 
         List<LootDrop> drops = table.ToList();
-        foreach (Combatant monster in session.Combatants.Where(c => c.Team != hero.Team && !c.IsAlive))
+        foreach (Combatant monster in session.Combatants.Where(c => c.Team != hero.Team && !c.IsAlive && !c.FellToOthers))
         {
             RollDrops(drops.Where(d => d.MonsterId == monster.DefinitionId), inventory, random, gained);
         }

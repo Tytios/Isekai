@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EncounterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="s"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterChoiceResource.cs" id="c"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/campfire.glb" id="p0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/sack.glb" id="p1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/crate.glb" id="p2"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysan.tres" id="w0"]
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("c")
+Label = "GOÛTER"
+Hint = "Courageux."
+Reply = "C'est du charbon. Bien assaisonné, il faut le reconnaître. Ça tient au corps."
+Stamina = 18
+
+[sub_resource type="Resource" id="o1"]
+script = ExtResource("c")
+Label = "ALLER CHERCHER DE L'EAU"
+Hint = "Fatigant."
+Reply = "Le feu siffle, la fumée tombe. « Bon. Demain, je ferai une salade. » Il te paie le déplacement."
+Stamina = -10
+Copper = 24
+
+[sub_resource type="Resource" id="o2"]
+script = ExtResource("c")
+Label = "DEMANDER DES NOUVELLES"
+Reply = "« Avec cette fumée, tout le pays passe me voir. Tenez, ce matin… »"
+Rumor = true
+
+[resource]
+script = ExtResource("s")
+Id = "burnt_lunch"
+Title = "Un repas parti en fumée"
+Prompt = "voir d'où vient la fumée"
+Text = "Une marmite fume comme une forge. Le cuisinier agite un couvercle, très digne.
+« Trois personnes sont déjà venues éteindre mon déjeuner. »"
+OnTrail = true
+Trail = 2
+FromHour = 0.0
+ToHour = 24.0
+Props = [ExtResource("p0"), ExtResource("p1"), ExtResource("p2")]
+PropSpots = Array[Vector3]([Vector3(0, 0, 0), Vector3(1.8, 0.9, 40), Vector3(-1.7, 0.8, 75)])
+Lean = 0.0
+People = [ExtResource("w0")]
+PeopleSpots = Array[Vector3]([Vector3(1.2, -1.5, 330)])
+Choices = [SubResource("o0"), SubResource("o1"), SubResource("o2")]

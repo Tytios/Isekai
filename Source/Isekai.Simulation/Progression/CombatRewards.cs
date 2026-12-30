@@ -51,7 +51,7 @@ public sealed record CombatRewards(int CharacterXp, IReadOnlyDictionary<string, 
 
         float Worth(Combatant m) => m.Level * rules.CharacterXpPerMonsterLevel * rules.XpMultiplier(hero.Level, m.Level);
         float characterXp = combat.Combatants
-            .Where(c => c.Team != hero.Team && !c.IsAlive)
+            .Where(c => c.Team != hero.Team && !c.IsAlive && !c.FellToOthers)
             .Sum(Worth) / Math.Max(1, sharers);
         characterXp += GoalXp(combat, hero, Worth) / Math.Max(1, sharers);
 

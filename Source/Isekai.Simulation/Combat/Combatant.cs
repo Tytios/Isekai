@@ -79,6 +79,9 @@ public sealed class Combatant
         Reserve = source.Reserve?.Copy();
         UsesReserve = source.UsesReserve;
         SwappedThisTurn = source.SwappedThisTurn;
+        HeldFlourish = source.HeldFlourish;
+        HasFlourished = source.HasFlourished;
+        FellToOthers = source.FellToOthers;
         HasMomentum = source.HasMomentum;
         Perks = source.Perks;
         TookHeart = source.TookHeart;
@@ -287,8 +290,9 @@ public sealed class Combatant
     internal void ExchangeWeapons(WeaponSet reserve)
     {
         Cards.ExchangeWith(reserve.Cards);
-        Reserve = reserve with { Name = HeldName, Power = _weaponPower, SpellPower = _spellPower, CritChance = _critChance, Combos = Combos };
+        Reserve = reserve with { Name = HeldName, Flourish = HeldFlourish, Power = _weaponPower, SpellPower = _spellPower, CritChance = _critChance, Combos = Combos };
         HeldName = reserve.Name;
+        HeldFlourish = reserve.Flourish;
         _weaponPower = reserve.Power;
         _spellPower = reserve.SpellPower;
         _critChance = reserve.CritChance;
@@ -297,6 +301,15 @@ public sealed class Combatant
         // Le fil donné à la pierre est resté sur l'autre lame.
         Edge = 0;
     }
+
+    /// <summary>Dans une mêlée à trois camps : abattu par l'autre bande. Il ne rapporte alors rien aux joueurs.</summary>
+    public bool FellToOthers { get; internal set; }
+
+    /// <summary>Le geste de l'arme en main, quand on la sort.</summary>
+    public Flourish HeldFlourish { get; set; }
+
+    /// <summary>Il a déjà eu son geste : une fois par combat.</summary>
+    public bool HasFlourished { get; internal set; }
 
     /// <summary>Nom de l'arme en main (vide : on ne le dit pas).</summary>
     public string HeldName { get; set; } = string.Empty;

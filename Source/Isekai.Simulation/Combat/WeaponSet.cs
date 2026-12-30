@@ -15,6 +15,9 @@ public sealed record WeaponSet(string Name, CardPiles Cards)
 {
     public int Power { get; init; }
 
+    /// <summary>Ce que fait le geste de la sortir.</summary>
+    public Flourish Flourish { get; init; }
+
     public int SpellPower { get; init; }
 
     public int CritChance { get; init; }

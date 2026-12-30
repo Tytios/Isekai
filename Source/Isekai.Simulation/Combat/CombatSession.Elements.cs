@@ -13,6 +13,9 @@ namespace Isekai.Simulation.Combat;
 /// <param name="Sinks">Il finit dans l'eau.</param>
 public sealed record ToppleForecast(HexCoord Rock, IReadOnlyList<HexCoord> Path, Combatant? Struck, bool Sinks)
 {
+    /// <summary>Un arbre s'abat sur tous ceux-là à la fois.</summary>
+    public IReadOnlyList<Combatant> Under { get; init; } = Array.Empty<Combatant>();
+
     /// <summary>Où il s'arrête, en miettes.</summary>
     public HexCoord End => Path.Count > 0 ? Path[^1] : Rock;
 }
@@ -101,18 +104,26 @@ public sealed partial class CombatSession
     public bool IsRock(HexCoord cell) => Arena.TryGet(cell, out HexCell content) && content.Feature == HexFeature.Rock && !Ground.Toppled.Contains(cell);
 
     /// <summary>Dégâts d'un rocher qui roule sur quelqu'un.</summary>
-    public int BoulderDamage(Combatant victim) => ShockDamage(victim) * 2;
+    /// <param name="victim">Celui qui est dessous.</param>
+    /// <param name="wellPlaced">Poussé de la bonne place : il a pris de l'élan.</param>
+    public int BoulderDamage(Combatant victim, bool wellPlaced = false) => ShockDamage(victim) * (wellPlaced ? 3 : 2);
 
     public bool CanTopple(Combatant actor, HexCoord rock)
-        => IsTurnOf(actor) && actor.DecisionPoints >= Rules.ToppleCost && actor.Position.DistanceTo(rock) == 1 && IsRock(rock);
+        => IsTurnOf(actor) && actor.DecisionPoints >= Rules.ToppleCost && actor.Position.DistanceTo(rock) == 1 && (IsRock(rock) || (IsTree(rock) && IsWellPlaced(actor.Position, rock)));
 
     /// <summary>Où roulerait ce rocher, poussé depuis <paramref name="from"/> : tout droit, jusqu'à ce que quelque chose l'arrête.</summary>
     public ToppleForecast ForecastTopple(HexCoord from, HexCoord rock)
     {
+        if (IsTree(rock))
+        {
+            return ForecastFall(from, rock);
+        }
+
+        int reach = Rules.ToppleReach + (IsWellPlaced(from, rock) ? 2 : 0);
         HexCoord step = rock - from;
         var path = new List<HexCoord>();
         HexCoord cell = rock;
-        while (path.Count < Rules.ToppleReach)
+        while (path.Count < reach)
         {
             HexCoord next = cell + step;
             if (!Arena.Contains(next) || HeightDifference(next, cell) > 0)
@@ -153,8 +164,17 @@ public sealed partial class CombatSession
             return false;
         }
 
-        ToppleForecast roll = ForecastTopple(actor.Position, rock);
         actor.DecisionPoints -= Rules.ToppleCost;
+        bool wellPlaced = IsWellPlaced(actor.Position, rock);
+        if (IsTree(rock))
+        {
+            Fell(actor, rock);
+            ForgetSpotsOf(rock);
+            return true;
+        }
+
+        ToppleForecast roll = ForecastTopple(actor.Position, rock);
+        ForgetSpotsOf(rock);
         Ground.Topple(rock);
         Events.Publish(new RockToppledEvent(actor, rock, roll.Path, roll.Struck, roll.Sinks));
         if (!roll.Sinks)
@@ -164,7 +184,7 @@ public sealed partial class CombatSession
 
         if (roll.Struck is { } struck)
         {
-            Harm(struck, TerrainHarm.Boulder, BoulderDamage(struck));
+            Harm(struck, TerrainHarm.Boulder, BoulderDamage(struck, wellPlaced));
         }
 
         return true;

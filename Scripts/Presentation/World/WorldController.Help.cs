@@ -299,7 +299,20 @@ public partial class WorldController
     /// <summary>Une mêlée déjà lancée.</summary>
     /// <param name="At">Au sol, entre les deux camps.</param>
     /// <param name="Beasts">Entre monstres seulement.</param>
-    private sealed record Brawl(Vector3 At, bool Beasts);
+    private sealed record Brawl(Vector3 At, bool Beasts)
+    {
+        public List<WorldMonster> SideA { get; init; } = new();
+
+        public List<WorldMonster> SideB { get; init; } = new();
+
+        /// <summary>Le héros y est entré : le résultat calculé d'avance ne compte plus.</summary>
+        public bool Joined { get; set; }
+
+        /// <summary>Part des PV déjà perdue par chacun.</summary>
+        public float Wear { get; set; }
+
+        public bool Joinable => !Joined && SideA.Count > 0 && SideB.Count > 0;
+    }
 
     private FightAccess AccessTo(PendingFight fight, Vector3 hero)
         => FightDoor.Of(started: false, MoodOf(fight.Party), _stamina.CanEngage, Flat2(fight.At - hero).Length(), JoinReach);
@@ -318,7 +331,7 @@ public partial class WorldController
 
             foreach (Brawl brawl in _brawls.Where(b => _fog.IsVisible(Grid.WorldToCell(b.At))))
             {
-                AddSign(brawl.At, FightAccess.Engaged, 0f, 0, brawl.Beasts);
+                AddSign(brawl.At, brawl.Joinable && !WithFriend ? FightDoor.Of(started: false, mood: 0, _stamina.CanEngage, Flat2(brawl.At - _heroView.GlobalPosition).Length(), JoinReach) : FightAccess.Engaged, 0f, 0, brawl.Beasts);
             }
         }
 

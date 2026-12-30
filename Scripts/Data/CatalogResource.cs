@@ -119,6 +119,24 @@ public partial class CatalogResource : Resource
     [Export]
     public Godot.Collections.Array<FindResource> Finds { get; set; } = new();
 
+    /// <summary>Comment le dernier debout demande grâce.</summary>
+    [Export]
+    public Godot.Collections.Array<PleaResource> Pleas { get; set; } = new();
+
+    /// <summary>Signes laissés le long d'une piste : des pas, une terre piétinée, des affaires semées.</summary>
+    [Export]
+    public PackedScene? TrailSteps { get; set; }
+
+    [Export]
+    public PackedScene? TrailScuffle { get; set; }
+
+    [Export]
+    public PackedScene? TrailSpilled { get; set; }
+
+    /// <summary>Ce que seul un métier fait voir pendant un combat (l'herboriste et ses plantes).</summary>
+    [Export]
+    public Godot.Collections.Array<FindResource> TradeFinds { get; set; } = new();
+
     /// <summary>L'adversaire d'une bagarre ; il prend l'apparence du client qu'on défie.</summary>
     [Export]
     public MonsterResource? Brawler { get; set; }

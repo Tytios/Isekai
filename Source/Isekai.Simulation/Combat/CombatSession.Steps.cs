@@ -52,6 +52,7 @@ public sealed partial class CombatSession
                 FleeStep => TryFlee(actor),
                 SwapStep => TrySwapWeapon(actor),
                 ToppleStep topple => TryTopple(actor, new HexCoord(topple.Q, topple.R)),
+                SpareStep => TrySpare(actor),
                 EndTurnStep => EndTurn(actor),
                 ComboStep combo => ResolveCombo(actor, combo.Outcome),
                 DefenseStep defense => React(actor, defense.Outcome),

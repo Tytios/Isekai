@@ -16,6 +16,9 @@ public partial class CombatController
 
     private readonly Dictionary<HexCoord, Node3D> _finds = new();
 
+    /// <summary>Le dernier ennemi veut se rendre : la réponse du joueur (vrai : il peut partir).</summary>
+    public Func<Combatant, System.Threading.Tasks.Task<bool>>? Plead { get; set; }
+
     /// <summary>L'aspect de chaque chose à ramasser, par carte.</summary>
     public IReadOnlyDictionary<string, PackedScene> FindModels { get; set; } = new Dictionary<string, PackedScene>();
 

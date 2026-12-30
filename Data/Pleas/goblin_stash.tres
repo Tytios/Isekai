@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PleaResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/PleaResource.cs" id="s"]
+
+[resource]
+script = ExtResource("s")
+Clan = "goblins"
+Kind = 1
+Lie = false
+Text = "« Moi avoir cachette. Moi montrer. Moi pleurer un peu. »
+Il montre du doigt, sans hésiter."
+After = "Il t'a montré le chemin : suis les empreintes."

@@ -52,7 +52,7 @@ public partial class WorldController
         }
 
         bool thief = session.Goal?.Kind == FightGoalKind.Thief;
-        KeyValuePair<Combatant, WorldMonster>? runaway = foes.Where(f => f.Key.HasFled && f.Value.FugitiveId is null && CanComeBack(f.Value))
+        KeyValuePair<Combatant, WorldMonster>? runaway = foes.Where(f => f.Key.HasFled && f.Value.FugitiveId is null && f.Value != _spared?.Foe && CanComeBack(f.Value))
             .OrderByDescending(f => thief && f.Key.Id == session.Goal!.Who).ThenByDescending(f => f.Value.Level).Select(f => (KeyValuePair<Combatant, WorldMonster>?)f).FirstOrDefault();
         if (runaway is { } gone && ((thief && gone.Key.Id == session.Goal!.Who) || _random.Next(0, 100) < ComebackChance))
         {

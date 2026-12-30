@@ -457,7 +457,7 @@ public partial class WorldController
     /// <summary>Le héros tombe : la quête qui l'a mené là est perdue, et son papier en garde la trace.</summary>
     private void FailQuest(Simulation.Combat.CombatSession session, Simulation.Combat.Combatant hero)
     {
-        HashSet<string> foes = session.Combatants.Where(c => c.Team == Simulation.Combat.Team.Monsters && c.Team != hero.Team).Select(c => c.DefinitionId).ToHashSet();
+        HashSet<string> foes = session.Combatants.Where(c => c.Team != hero.Team).Select(c => c.DefinitionId).ToHashSet();
         if (_guild.ActiveQuests.FirstOrDefault(q => ((q.Kind == QuestKind.Hunt && foes.Contains(q.TargetId)) || (q.Kind == QuestKind.Raid && InDen && _dungeon is null) || (q.Kind == QuestKind.Delve && q.TargetId == _dungeon?.Data.Id))) is not { } quest)
         {
             return;

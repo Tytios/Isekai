@@ -581,6 +581,16 @@ But : ne pas s'ennuyer au début avec trois cartes, et pouvoir changer de façon
   La dernière étape vaut un peu mieux que l'arme du marchand : c'est la récompense de qui garde la sienne.
 - Règles : `WeaponSet`, `Upkeep`, `Loadout` ; prix et chances dans `Data/`.
 
+### 7.18 bis Apprendre une arme, et la sortir (30/12/2026, demandé par l'auteur, réalisé)
+
+- **Les cartes d'une arme viennent une par une** : deux en la prenant (de quoi frapper, de quoi se protéger), les autres après 4, 10,
+  18 puis 28 cartes de ce type jouées, une par combat au plus. L'épée du départ et les armes prêtées par Hilda sont complètes, un
+  bouclier ou un grimoire aussi ; ce qu'on savait déjà n'est pas repris. Mesuré : à deux cartes, un combat dure un tour de plus.
+- **Sortir une arme fait un geste, une fois par combat** : épée, +3 de parade ; hache, repousse d'une case ; arc, un bond en arrière ;
+  lance, −1 PD au plus proche ; dague, +2 pas ; bâton, écarte la prochaine carte de statut. Jamais de dégâts, et un geste qui ne
+  servirait à rien reste disponible.
+- Règles : `WeaponLessons`, `Flourish`.
+
 ### 7.19 Pièces rares (26/12/2026, validé par l'auteur, réalisé)
 
 Huit pièces de tenue qui changent la façon de jouer plutôt que d'ajouter des chiffres.
@@ -647,8 +657,8 @@ Pour régler le rythme sur une vraie partie plutôt que sur des combats joués p
 
 ### 8.1 bis Ce qui traîne sur le terrain (29/12/2026, demandé par l'auteur, réalisé)
 
-- Pierres, branches et sable ne sont plus donnés : deux choses traînent à chaque combat, à 2 ou 4 cases du héros, sur des
-  cases dorées. **Passer sur la case suffit pour ramasser**, sans PD : c'est le détour qui se paie. La carte reste en main
+- Pierres, branches et sable ne sont plus donnés : une chose traîne parfois (moins d'un combat sur deux depuis le 30/12/2026, à la
+  demande de l'auteur), à 2 ou 4 cases du héros, sur une case dorée. **Passer sur la case suffit pour ramasser**, sans PD : c'est le détour qui se paie. La carte reste en main
   jusqu'à ce qu'elle serve, ou jusqu'à la fin du combat.
 - Une compétence en ajoute une ; à deux, il y en a une de plus, et le premier arrivé la prend. Les monstres n'y touchent pas.
 - Règles : `CombatSession.Litter`. Données : `Finds` du catalogue (carte, modèle, terrains).
@@ -659,6 +669,15 @@ Pour régler le rythme sur une vraie partie plutôt que sur des combats joués p
 - **Rôles** : le gobelin sorcier et le liche soignent les leurs. Hobgobelin, fourmi soldat, chevalier déchu et golem prennent le premier coup de chaque tour porté à un voisin (« COUVERT » s'affiche au-dessus de lui).
 - **Chapardeurs** : gobelins et bandits ramassent ce qui traîne et s'en servent. Tués avec, ils le laissent tomber.
 - **Une seule pierre en poche** : un gobelin de mêlée ne lance la sienne qu'une fois par combat, puis il vient au contact ou va en ramasser une.
+
+### 8.1 quater L'œil du métier (30/12/2026, demandé par l'auteur, réalisé)
+
+- À partir du **niveau 3 d'un métier**, deux combats sur trois, si le terrain s'y prête, une case dorée de plus. Une seule à la fois, et
+  elle remplace ce qui traîne : le terrain ne doit pas se remplir.
+- **Mineur** : de cette case, le rocher voisin roule plus loin et frappe plus fort (3 fois un choc au lieu de 2). **Bûcheron** : l'arbre
+  voisin s'abat sur trois cases, tout le monde dessous est touché, alliés compris, et la vue se dégage. Même prix : 3 PD.
+- **Herboriste** : une plante à cueillir en passant, l'ayapana mâchée (2 PD, 5 PV et un statut en moins).
+- Règles : `CombatSession.TradeSpots`. Données : `TradeFinds` du catalogue.
 
 ### 8.2 Fuite (décidé)
 
@@ -857,6 +876,21 @@ Autour de chaque village à relever vivent deux espèces qu'on ne voit nulle par
 - **Volontairement simple** : pas de hiérarchie entre eux, pas de promotions, pas de souvenirs récités. Warner Bros. détient un brevet
   sur un tel système (« Nemesis ») ; on reste loin de ce qu'il décrit.
 - Règles : `Fugitives`.
+
+### 9.6 Se rendre (30/12/2026, demandé par l'auteur, réalisé)
+
+- Le **dernier gobelin ou bandit debout**, sous 40 % de ses PV, lâche parfois son arme (six fois sur dix, une seule fois par combat) et
+  propose sa bourse ou sa cachette. L'épargner termine le combat, sans son expérience ni son butin.
+- **Un sur trois ment**, et sa phrase le trahit : la bourse qui ne tinte pas, les doigts croisés, « personne ne t'y attend ». La bourse
+  d'un menteur est vide ; sa cachette est vraie, mais deux des siens la gardent. Un honnête ne revient pas se venger.
+- Pas à deux, ni sous terre. Règles : `Plea`, `CombatSession.TrySpare`. Textes : `Data/Pleas/`.
+
+### 9.7 Arriver au milieu d'une bagarre (30/12/2026, demandé par l'auteur, réalisé)
+
+- Deux bandes qui se battent en vue du héros tiennent une quarantaine de secondes. On peut **attendre** (il en restera moins), **aider un
+  camp** (il se bat à côté, prend sa part, puis s'en va sans attaquer), ou **taper sur tout le monde** (trois camps, qui se frappent entre eux).
+- Ce que l'autre bande abat ne rapporte rien. Mesuré : aider est sûr ; taper sur tout le monde est un pari au niveau 1, sans danger au 5.
+- À deux joueurs, ces mêlées restent fermées. Règles : `Team.Rivals`, `WorldController.Melee`.
 
 ## 10. Guilde d'aventuriers (premier prototype en place)
 
@@ -1194,6 +1228,13 @@ Six petites scènes sans combat, posées dans le monde selon l'heure et l'endroi
 routes, le campement vide, la silhouette « pas du tout perdue », la cueillette de l'aube et le guetteur d'étoiles dans les clairières.
 On les voit de loin et rien n'oblige à s'arrêter. Une chance sur deux par quart de journée, et la même ne revient pas avant six jours.
 Fiches dans `Data/Encounters/` (l'auteur peut en ajouter sans code), règles dans `Encounters`.
+
+### 11.8 bis Des pistes à suivre (30/12/2026, demandé par l'auteur, réalisé)
+
+Le journal de l'auteur montrait des trous de cinq à huit minutes. Après environ deux minutes de marche sans rien, une piste s'offre, plutôt
+devant soi, jamais sous les yeux : des **pas** jusqu'à une cachette, une **terre piétinée** jusqu'à une bagarre, une **fumée** au loin, des
+**affaires semées** jusqu'à quelqu'un d'embêté. Rien ne l'annonce, rien ne la compte ; à seize dalles, elle est froide. Fiches dans
+`Data/Encounters/` (case `OnTrail`), règles dans `Trails`.
 
 ### 11.9 Hautegarde, la capitale, et sa route (25/12/2026, demandé par l'auteur, réalisé ; tous les noms sont provisoires)
 

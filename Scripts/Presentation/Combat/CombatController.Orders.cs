@@ -100,8 +100,11 @@ public partial class CombatController
         RefreshPlayerUi();
     }
 
+    /// <summary>Ceux d'à côté se battent pour eux-mêmes : on ne leur donne pas d'ordres.</summary>
+    public bool Strangers { get; set; }
+
     /// <summary>On n'ordonne rien à un autre joueur : seulement aux compagnons joués par le jeu.</summary>
-    private bool Commands => _session.AlliesOf(_hero).Any(a => a.Ai is not null);
+    private bool Commands => !Strangers && _session.AlliesOf(_hero).Any(a => a.Ai is not null);
 
     private void SayOrder(Combatant leader, AllyOrderKind? kind, Combatant? target)
     {

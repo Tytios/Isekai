@@ -228,6 +228,11 @@ public partial class WorldController
             return fight;
         }
 
+        if (BrawlOffer(hero) is { } brawl)
+        {
+            return brawl;
+        }
+
         if (GuestStrikeOffer(hero) is { } strike)
         {
             return strike;

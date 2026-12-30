@@ -76,6 +76,9 @@ public sealed partial class CombatSession
     public Dictionary<HexCoord, int> CellsWithin(Combatant combatant, int steps)
         => HexPathfinder.Reachable(Arena, combatant.Position, steps, TravelOf(combatant));
 
+    /// <summary>Se voient-ils ? Un arbre couché ne cache plus rien.</summary>
+    public bool Sees(HexCoord from, HexCoord to) => HexPathfinder.HasLineOfSight(Arena, from, to, Ground.Toppled);
+
     private bool IsFrozenWater(HexCoord cell)
         => Ground.KindAt(cell) == GroundKind.Ice && IsWater(cell);
 
@@ -409,7 +412,7 @@ public sealed partial class CombatSession
         }
     }
 
-    private bool IsWood(HexCoord cell) => Arena.TryGet(cell, out HexCell content) && content.Feature is HexFeature.Trees or HexFeature.Stump or HexFeature.Crate;
+    private bool IsWood(HexCoord cell) => !Ground.Toppled.Contains(cell) && Arena.TryGet(cell, out HexCell content) && content.Feature is HexFeature.Trees or HexFeature.Stump or HexFeature.Crate;
 
     private void SetGround(HexCoord cell, GroundKind kind, int rounds)
     {

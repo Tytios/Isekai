@@ -295,7 +295,7 @@ public partial class WorldController : IVillageHost
     {
         var lines = new List<string>();
         var touched = new HashSet<string>();
-        foreach (Combatant monster in session.Combatants.Where(c => c.Team == Team.Monsters && c.Team != hero.Team && !c.IsAlive))
+        foreach (Combatant monster in session.Combatants.Where(c => c.Team != hero.Team && !c.IsAlive))
         {
             _guild.RecordKill(monster.DefinitionId);
             _stories.Slay(Stories.Select(s => s.Plan), monster.DefinitionId);
@@ -318,7 +318,7 @@ public partial class WorldController : IVillageHost
                 : $"Quête « {quest.Title} » : {done} / {_guild.CountOf(quest)}.");
         }
 
-        List<string> slain = session.Combatants.Where(c => c.Team == Team.Monsters && c.Team != hero.Team && !c.IsAlive).Select(c => c.DefinitionId).ToList();
+        List<string> slain = session.Combatants.Where(c => c.Team != hero.Team && !c.IsAlive).Select(c => c.DefinitionId).ToList();
         lines.AddRange(AdvanceRuins(slain));
         lines.AddRange(AdvanceFavours(slain));
         return lines;

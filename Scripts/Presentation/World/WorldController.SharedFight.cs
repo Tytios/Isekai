@@ -84,6 +84,7 @@ public partial class WorldController
             Armor = HeroStats.Armor,
             FromShadow = fromShadow,
             HeldName = HeldName(_loadout),
+            HeldFlourish = Flourishes.Of(_loadout.MainHand?.Family ?? string.Empty),
         };
         hero.Reserve = BackSet(cardData, shuffle);
         // Aux poings, on laisse aussi ses fioles à la ceinture.
@@ -143,7 +144,7 @@ public partial class WorldController
             .Concat(DenSpecies().Where(m => m is not null).SelectMany(m => m.Deck))
             .Concat(Parties.SelectMany(p => p.Members).SelectMany(m => m.Deck))
             .Concat(Catalog.Items.Select(i => i.CombatCard)!)
-            .Concat(Catalog.Finds.Select(f => f.Card)!)
+            .Concat(Catalog.Finds.Concat(Catalog.TradeFinds).Select(f => f.Card)!)
             .Append(Fatigue.ExhaustionCard!);
         foreach (CardResource card in all.OfType<CardResource>())
         {
@@ -287,7 +288,7 @@ public partial class WorldController
         fight.ComboLines = fromBack => fromBack && back is not null ? ComboLines(back, DeckOf(back)) : ComboLines();
         fight.ShowWeapon = ShowSwap;
         fight.DiscoverCombo = c => c.Hidden && _progress.DiscoverCombo(c.Id);
-        fight.FindModels = Catalog.Finds.Where(f => f.Card is not null && f.Model is not null).ToDictionary(f => f.Card!.Id, f => f.Model!);
+        fight.FindModels = Catalog.Finds.Concat(Catalog.TradeFinds).Where(f => f.Card is not null && f.Model is not null).ToDictionary(f => f.Card!.Id, f => f.Model!);
         fight.AnimationSpeed = Rules.AnimationSpeed;
         fight.FastSpeed = Rules.FastSpeed;
     }

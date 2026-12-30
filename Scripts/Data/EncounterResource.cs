@@ -21,7 +21,15 @@ public partial class EncounterResource : Resource
     [Export(PropertyHint.MultilineText)]
     public string Text { get; set; } = string.Empty;
 
+    /// <summary>Attend au bout d'une piste ; jamais tirée au hasard sur la route.</summary>
     [ExportGroup("Quand et où")]
+    [Export]
+    public bool OnTrail { get; set; }
+
+    /// <summary>Quelle piste y mène.</summary>
+    [Export]
+    public TrailKind Trail { get; set; }
+
     [Export(PropertyHint.Range, "0,24")]
     public double FromHour { get; set; } = 6;
 

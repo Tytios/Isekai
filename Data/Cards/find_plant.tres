@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/find_plant.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/HealEffectResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/CureStatusEffectResource.cs" id="e1"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("e0")
+Amount = 5
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("e1")
+Count = 1
+
+[resource]
+script = ExtResource("card")
+Illustration = ExtResource("art")
+Id = "find_plant"
+ItemId = "find"
+Name = "Ayapana mâchée"
+Description = "Soigne {heal} PV et retire {cure} carte de statut. Très amer."
+Kind = 1
+Targeting = 1
+Cost = 2
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+ExhaustOnPlay = true
+Effects = [SubResource("s0"), SubResource("s1")]
+AnimationName = "Use_Item"

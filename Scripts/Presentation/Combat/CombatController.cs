@@ -59,6 +59,9 @@ public partial class CombatController : Node
     private static readonly Color GoldColor = new(1f, 0.784f, 0.341f);
     private static readonly Color OutsideColor = new(0.01f, 0.015f, 0.03f, 0.62f);
     private static readonly Color FindColor = new(1f, 0.72f, 0.22f, 0.42f);
+    /// <summary>La seconde bande d'une mêlée à trois.</summary>
+    private static readonly Color RivalsColor = new(1f, 0.86f, 0.52f);
+    private static readonly Color AnchorColor = new(1f, 0.72f, 0.22f, 0.75f);
     private static readonly Color ExitColor = new(0.96f, 0.90f, 0.66f, 0.3f);
 
     /// <summary>Les sorties, quand on pense à fuir : elles sautent aux yeux.</summary>
@@ -875,6 +878,21 @@ public partial class CombatController : Node
                 }
 
                 await Wait(MonsterActionDelay);
+                if (Plead is { } plead && !_autoplay && Partner is null && _session.CanPlead(current))
+                {
+                    // Une seule fois : refusé, il se battra jusqu'au bout.
+                    Plead = null;
+                    if (await plead(current) && IsInstanceValid(this) && IsInsideTree() && _session.TrySpare(current))
+                    {
+                        continue;
+                    }
+
+                    if (!IsInstanceValid(this) || !IsInsideTree())
+                    {
+                        return;
+                    }
+                }
+
                 // Un ennemi rusé pèse beaucoup de coups : à côté, sinon l'image s'arrête. À deux, les messages de l'autre joueur
                 // peuvent changer le combat entre-temps : là, on réfléchit sur place.
                 CombatDecision decision = Partner is null ? await Task.Run(() => MonsterBrain.Decide(_session, current)) : MonsterBrain.Decide(_session, current);
@@ -1244,9 +1262,10 @@ public partial class CombatController : Node
 
         bool planned = _plan.Actions.Any(a => a is PlannedSwap);
         string cards = string.Join(", ", reserve.Cards.Hand.Select(c => c.Definition.Name));
+        string gesture = Shown.HasFlourished || reserve.Flourish == Flourish.None ? string.Empty : $"\nUne fois par combat : {FlourishText(reserve.Flourish)}.";
         return new CombatHud.SwapButton(
             planned ? "GARDER SON ARME" : $"{reserve.Name.ToUpperInvariant()}  ·  {_session.SwapCostOf(Shown)} PD",
-            planned ? "Renonce au changement d'arme." : $"Sort l'arme de ton dos ({InputActions.KeyOf(InputActions.SwapWeapon)}), une fois par tour. Ta prochaine attaque de ce tour fait {_session.Rules.MomentumDamage + _hero.Perks.Momentum} dégâts de plus.\nSes cartes : {cards}.",
+            planned ? "Renonce au changement d'arme." : $"Sort l'arme de ton dos ({InputActions.KeyOf(InputActions.SwapWeapon)}), une fois par tour. Ta prochaine attaque de ce tour fait {_session.Rules.MomentumDamage + _hero.Perks.Momentum} dégâts de plus.{gesture}\nSes cartes : {cards}.",
             planned || View.CanSwapWeapon(Shown));
     }
 
@@ -1302,7 +1321,7 @@ public partial class CombatController : Node
             {
                 PlannedMove move => new CombatHud.PlanSlot($"MARCHE · {move.Path.Count}", null, 0, points, true),
                 PlannedCard card => new CombatHud.PlanSlot(card.Card.Definition.Name.ToUpperInvariant(), ArtOf(card.Card.Definition), card.Cost, points, false, card.Combo is { } combo && ComboKnown(combo) ? combo.Name.ToUpperInvariant() : null),
-                PlannedTopple => new CombatHud.PlanSlot("ROCHER", null, action.Cost, points, true),
+                PlannedTopple topple => new CombatHud.PlanSlot(_session.IsTree(topple.Rock) ? "ARBRE" : "ROCHER", null, action.Cost, points, true),
                 PlannedSwap => new CombatHud.PlanSlot(Shown.HeldName.ToUpperInvariant(), null, action.Cost, points, true),
                 _ => new CombatHud.PlanSlot("FUITE", null, action.Cost, points, true),
             });
@@ -1456,7 +1475,7 @@ public partial class CombatController : Node
         }
         else
         {
-            hints.AddRange(_reachable.Keys.Where(c => c != ghost.Position).Select(c => (c, ReachColor)));
+            hints.AddRange(_reachable.Keys.Where(c => c != ghost.Position).Select(c => (c, view.TradeSpots.ContainsKey(c) || view.Litter.ContainsKey(c) ? FindColor : ReachColor)));
             hint = _plan.TurnEnds
                 ? $"{InputActions.KeyOf(InputActions.EndTurn)} : jouer ton tour.   Clic droit : retirer la dernière action."
                 : _plan.IsEmpty
@@ -1470,7 +1489,7 @@ public partial class CombatController : Node
                 {
                     hint = peculiar;
                 }
-                else if (view.IsRock(cell) && RockHint(view, ghost, cell, hints) is { } rock)
+                else if ((view.IsRock(cell) || view.IsTree(cell)) && RockHint(view, ghost, cell, hints) is { } rock)
                 {
                     hint = rock;
                 }
@@ -1499,6 +1518,10 @@ public partial class CombatController : Node
                 else if (view.Litter.TryGetValue(cell, out CardInstance? lying))
                 {
                     hint = $"{lying.Definition.Name}   ·   Passe sur la case pour la ramasser.";
+                }
+                else if (view.TradeSpots.TryGetValue(cell, out TradeSpot? spot))
+                {
+                    hint = view.IsTree(spot.Anchor) ? "L'œil du bûcheron : d'ici, tu peux abattre l'arbre doré." : "L'œil du mineur : d'ici, le rocher doré roule plus loin et frappe plus fort.";
                 }
                 else if (view.ExitCells.Contains(cell))
                 {
@@ -1689,7 +1712,9 @@ public partial class CombatController : Node
             AreaDamageEffect a => _session.PreviewDamage(enemy, target, a.Amount, intent.Card),
             _ => 0,
         }) ?? 0;
-        string damageText = damage > 0 ? $" · {damage} DÉGÂTS" : string.Empty;
+        // Une bande contre une autre, un allié : dire à qui le coup est destiné quand ce n'est pas au héros.
+        string aim = target.Id != _hero.Id && target.Team != enemy.Team ? $" → {target.Name}" : string.Empty;
+        string damageText = (damage > 0 ? $" · {damage} DÉGÂTS" : string.Empty) + aim;
 
         return intent.Kind switch
         {
@@ -1731,10 +1756,10 @@ public partial class CombatController : Node
     {
         string block = combatant.Block > 0 ? $"   ◆{combatant.Block}" : string.Empty;
         // Un gros à côté prendra le premier coup à sa place : le savoir avant de frapper.
-        block += combatant.Team == Team.Monsters && hp > 0 && _session.GuardOf(combatant, _hero) is not null ? "   " + GameTranslation.Say("COUVERT") : string.Empty;
+        block += combatant.Team != Team.Players && hp > 0 && _session.GuardOf(combatant, _hero) is not null ? "   " + GameTranslation.Say("COUVERT") : string.Empty;
         // Le coup préparé attend : tant qu'il est là, on le voit.
         block += combatant.Brace is { Lasts: true } ? "   " + GameTranslation.Say("COUP PRÊT") : string.Empty;
-        Color color = _session.Goal?.Who == combatant.Id && _session.GoalState == FightGoalState.Open ? GoldColor : combatant.Team == Team.Players ? new Color(0.812f, 0.937f, 1f) : new Color(1f, 0.75f, 0.75f);
+        Color color = _session.Goal?.Who == combatant.Id && _session.GoalState == FightGoalState.Open ? GoldColor : combatant.Team == Team.Players ? new Color(0.812f, 0.937f, 1f) : combatant.Team == Team.Rivals ? RivalsColor : new Color(1f, 0.75f, 0.75f);
         _views[combatant].SetLabel($"{combatant.Name}   {hp}/{combatant.MaxHp}{block}", color, throughWalls: true);
     }
 
@@ -1748,9 +1773,13 @@ public partial class CombatController : Node
             {
                 zone.Add((cell, OutsideColor));
             }
-            else if (_finds.ContainsKey(cell))
+            else if (_finds.ContainsKey(cell) || _session.TradeSpots.ContainsKey(cell))
             {
                 zone.Add((cell, FindColor));
+            }
+            else if (_session.TradeSpots.Any(s => s.Value.Anchor == cell))
+            {
+                zone.Add((cell, AnchorColor));
             }
             else if (_session.ExitCells.Contains(cell))
             {
@@ -1763,7 +1792,7 @@ public partial class CombatController : Node
 
     private void ShowOutcome()
     {
-        string names = string.Join(", ", _session.Combatants.Where(c => c.Team == Team.Monsters && !c.IsAlive).Select(c => c.Name));
+        string names = string.Join(", ", _session.Combatants.Where(c => c.Team != Team.Players && !c.IsAlive).Select(c => c.Name));
         Log.Info(LogCategory, $"Fin du combat : {_session.Outcome}");
         (string header, string text) = _session.Outcome switch
         {

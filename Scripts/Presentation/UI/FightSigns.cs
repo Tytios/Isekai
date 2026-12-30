@@ -52,6 +52,8 @@ public partial class FightSigns : Control
 
     private static string Caption(FightSign sign) => sign.Access switch
     {
+        FightAccess.Open when sign.Beasts => $"{InputActions.KeyOf(InputActions.Interact)} : S'EN MÊLER",
+        FightAccess.TooFar when sign.Beasts => "APPROCHE-TOI",
         FightAccess.Open => $"{InputActions.KeyOf(InputActions.Interact)} : REJOINDRE  ·  {sign.Seconds} s",
         FightAccess.TooFar => $"APPROCHE-TOI  ·  {sign.Seconds} s",
         FightAccess.Exhausted => "TROP DE FATIGUE",

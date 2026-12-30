@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="EncounterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="s"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterChoiceResource.cs" id="c"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/crate.glb" id="p0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/sack.glb" id="p1"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/bucheron.tres" id="w0"]
+[ext_resource type="Resource" path="res://Data/Items/leather.tres" id="i_leather"]
+[ext_resource type="Resource" path="res://Data/Items/bandage.tres" id="i_bandage"]
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("c")
+Label = "LUI DONNER DU CUIR"
+Hint = "De quoi se faire un chausson."
+Reply = "Il s'emballe le pied, ravi. « Plus confortable que la vraie ! » Il insiste pour payer."
+Gives = ExtResource("i_leather")
+Copper = 40
+
+[sub_resource type="Resource" id="o1"]
+script = ExtResource("c")
+Label = "CHERCHER LE RENARD"
+Hint = "Fatigant."
+Reply = "Tu ne trouves pas le renard, mais sa réserve : trois bottes, toutes du pied gauche. Et ceci."
+Stamina = -14
+Gets = ExtResource("i_bandage")
+GetsCount = 2
+
+[sub_resource type="Resource" id="o2"]
+script = ExtResource("c")
+Label = "DEMANDER CE QU'IL A VU EN ROUTE"
+Reply = "« À cloche-pied, on a le temps de regarder. »"
+Rumor = true
+
+[resource]
+script = ExtResource("s")
+Id = "one_boot"
+Title = "Une seule botte"
+Prompt = "voir ce qui ne va pas"
+Text = "Un voyageur assis sur sa caisse, une botte au pied gauche, rien au droit.
+« Un renard. Il avait l'air de savoir ce qu'il faisait. »"
+OnTrail = true
+Trail = 3
+FromHour = 0.0
+ToHour = 24.0
+Props = [ExtResource("p0"), ExtResource("p1")]
+PropSpots = Array[Vector3]([Vector3(0, 0, 10), Vector3(1.1, 0.7, 50)])
+Lean = 0.0
+People = [ExtResource("w0")]
+PeopleSpots = Array[Vector3]([Vector3(0.2, -1.2, 350)])
+Choices = [SubResource("o0"), SubResource("o1"), SubResource("o2")]

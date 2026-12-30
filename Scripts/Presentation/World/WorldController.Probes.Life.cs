@@ -261,6 +261,12 @@ public partial class WorldController
             return;
         }
 
+        if (scene.StartsWith("trail:", StringComparison.Ordinal) || scene.StartsWith("melee", StringComparison.Ordinal) || scene == "plea")
+        {
+            await ShowTrailScene(scene);
+            return;
+        }
+
         _purse.Earn(60);
         if (scene == "fugitive")
         {

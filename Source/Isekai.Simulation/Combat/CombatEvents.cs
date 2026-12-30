@@ -106,6 +106,9 @@ public enum TerrainHarm
 /// <summary>Le courant court dans l'eau depuis <paramref name="From"/> et touche tous ceux-là.</summary>
 public readonly record struct CurrentRanEvent(HexCoord From, IReadOnlyList<Combatant> Struck);
 
+/// <summary>Un arbre s'abat sur ces cases.</summary>
+public readonly record struct TreeFelledEvent(Combatant Source, HexCoord Tree, IReadOnlyList<HexCoord> Path);
+
 /// <summary>Un rocher vient d'être renversé et roule.</summary>
 public readonly record struct RockToppledEvent(Combatant Source, HexCoord Rock, IReadOnlyList<HexCoord> Path, Combatant? Struck, bool Sinks);
 

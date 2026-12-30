@@ -175,6 +175,8 @@
 [ext_resource type="Resource" path="res://Data/Recipes/mending_kit.tres" id="fr_mending_kit"]
 [ext_resource type="Resource" path="res://Data/Items/mending_kit.tres" id="fi_mending_kit"]
 [ext_resource type="Script" path="res://Scripts/Data/FindResource.cs" id="find_script"]
+[ext_resource type="Resource" path="res://Data/Cards/find_plant.tres" id="find_plant"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/gather/ayapana.glb" id="findm_plant"]
 [ext_resource type="Resource" path="res://Data/Cards/find_stone.tres" id="find_stone"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/finds/stone.glb" id="findm_stone"]
 [ext_resource type="Resource" path="res://Data/Cards/find_branch.tres" id="find_branch"]
@@ -517,6 +519,21 @@
 [ext_resource type="Resource" path="res://Data/Clauses/pincer.tres" id="cl_pincer"]
 [ext_resource type="Resource" path="res://Data/Clauses/barehead.tres" id="cl_barehead"]
 [ext_resource type="Resource" path="res://Data/Clauses/onetrick.tres" id="cl_onetrick"]
+[ext_resource type="Resource" path="res://Data/Encounters/two_branches.tres" id="en_two_branches"]
+[ext_resource type="Resource" path="res://Data/Encounters/burnt_lunch.tres" id="en_burnt_lunch"]
+[ext_resource type="Resource" path="res://Data/Encounters/fifty_apples.tres" id="en_fifty_apples"]
+[ext_resource type="Resource" path="res://Data/Encounters/one_boot.tres" id="en_one_boot"]
+[ext_resource type="Resource" path="res://Data/Pleas/goblin_purse.tres" id="pl_goblin_purse"]
+[ext_resource type="Resource" path="res://Data/Pleas/goblin_purse_lie.tres" id="pl_goblin_purse_lie"]
+[ext_resource type="Resource" path="res://Data/Pleas/goblin_stash.tres" id="pl_goblin_stash"]
+[ext_resource type="Resource" path="res://Data/Pleas/goblin_stash_lie.tres" id="pl_goblin_stash_lie"]
+[ext_resource type="Resource" path="res://Data/Pleas/bandit_purse.tres" id="pl_bandit_purse"]
+[ext_resource type="Resource" path="res://Data/Pleas/bandit_purse_lie.tres" id="pl_bandit_purse_lie"]
+[ext_resource type="Resource" path="res://Data/Pleas/bandit_stash.tres" id="pl_bandit_stash"]
+[ext_resource type="Resource" path="res://Data/Pleas/bandit_stash_lie.tres" id="pl_bandit_stash_lie"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/traces/trail_steps.glb" id="tm_steps"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/traces/trail_scuffle.glb" id="tm_scuffle"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/traces/trail_spilled.glb" id="tm_spilled"]
 
 [sub_resource type="Resource" id="forge_trial"]
 script = ExtResource("trial_script")
@@ -661,6 +678,12 @@ DeathVariants = PackedStringArray("Death_C")
 DeathHeavyAnimation = "Death_B"
 LabelHeight = 2.35
 
+[sub_resource type="Resource" id="f_find_plant"]
+script = ExtResource("find_script")
+Card = ExtResource("find_plant")
+Model = ExtResource("findm_plant")
+Places = Array[int]([0, 1, 3, 4, 5])
+
 [sub_resource type="Resource" id="f_find_stone"]
 script = ExtResource("find_script")
 Card = ExtResource("find_stone")
@@ -709,7 +732,12 @@ Living = ExtResource("living_world")
 Dungeons = [ExtResource("dj_vieux_moulin"), ExtResource("dj_puits_fileuses"), ExtResource("dj_garnison"), ExtResource("dj_forges"), ExtResource("dj_carriere"), ExtResource("dj_citerne")]
 CardTraits = [ExtResource("tr_second_bite"), ExtResource("tr_keen_eye"), ExtResource("tr_sticky"), ExtResource("tr_venomous"), ExtResource("tr_frostbite"), ExtResource("tr_ember"), ExtResource("tr_dread"), ExtResource("tr_stone_skin"), ExtResource("tr_thick_blood")]
 Stories = [ExtResource("st_rain_tax"), ExtResource("st_five_cups"), ExtResource("st_knocking")]
-Encounters = [ExtResource("en_bogged_cart"), ExtResource("en_cold_camp"), ExtResource("en_not_lost"), ExtResource("en_dawn_picker"), ExtResource("en_letter_bearer"), ExtResource("en_star_counter")]
+Encounters = [ExtResource("en_bogged_cart"), ExtResource("en_cold_camp"), ExtResource("en_not_lost"), ExtResource("en_dawn_picker"), ExtResource("en_letter_bearer"), ExtResource("en_star_counter"), ExtResource("en_two_branches"), ExtResource("en_burnt_lunch"), ExtResource("en_fifty_apples"), ExtResource("en_one_boot")]
+Pleas = [ExtResource("pl_goblin_purse"), ExtResource("pl_goblin_purse_lie"), ExtResource("pl_goblin_stash"), ExtResource("pl_goblin_stash_lie"), ExtResource("pl_bandit_purse"), ExtResource("pl_bandit_purse_lie"), ExtResource("pl_bandit_stash"), ExtResource("pl_bandit_stash_lie")]
+TrailSteps = ExtResource("tm_steps")
+TrailScuffle = ExtResource("tm_scuffle")
+TrailSpilled = ExtResource("tm_spilled")
+TradeFinds = [SubResource("f_find_plant")]
 Finds = [SubResource("f_find_stone"), SubResource("f_find_branch"), SubResource("f_find_sand")]
 Rival = ExtResource("rival")
 Greats = [ExtResource("gb_old_root"), ExtResource("gb_amber_queen"), ExtResource("gb_thunderhorn")]

@@ -218,6 +218,9 @@ public sealed record WorldSave
     /// <summary>Rencontres de voyage.</summary>
     public World.EncounterState Encounters { get; init; } = new();
 
+    /// <summary>La piste à suivre, s'il y en a une.</summary>
+    public World.TrailLog Trails { get; init; } = new();
+
     /// <summary>Temps de jeu cumulé (s), horloge des quêtes qui se renouvellent.</summary>
     public double PlaySeconds { get; init; }
 

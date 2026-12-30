@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Godot;
 using Isekai.Core;
 using Isekai.Data;
 using Isekai.Presentation.UI;
@@ -288,8 +289,58 @@ public partial class WorldController
 
     // ───────────────────────────── À portée de main ─────────────────────────────
 
-    /// <summary>Choses qui traînent autour du héros à chaque combat.</summary>
-    private const int FindsPerFight = 2;
+    /// <summary>Chances, sur cent, qu'une chose traîne près du héros (l'auteur les veut rares, 30/12/2026).</summary>
+    private const int LooseChance = 45;
+
+    /// <summary>Chances, sur cent, que l'œil du métier repère une place quand le terrain s'y prête.</summary>
+    private const int TradeSpotChance = 65;
+
+    /// <summary>
+    /// Une seule case dorée à la fois : celle d'un métier d'abord, sinon peut-être une chose qui traîne. La compétence qui
+    /// fait mieux chercher en ajoute une, toujours.
+    /// </summary>
+    private int LooseFinds(CombatSession session, Combatant hero, ArenaPlace place, int seed, Dictionary<CardDefinition, CardResource> cardData)
+    {
+        var dice = new SeededRandom(seed ^ 0x2A65);
+        // « --trades » : tous les métiers, à tous les coups (captures, vérifications).
+        bool shown = OS.GetCmdlineUserArgs().Contains("--trades");
+        bool trade = (dice.Next(0, 100) < TradeSpotChance || shown) && MarkTradeSpot(session, hero, place, dice, cardData, shown);
+        return Skilled(SkillEffect.Finds) + (!trade && dice.Next(0, 100) < LooseChance ? 1 : 0);
+    }
+
+    /// <summary>Cherche une place pour l'un des métiers du héros, dans un ordre tiré au sort.</summary>
+    private bool MarkTradeSpot(CombatSession session, Combatant hero, ArenaPlace place, SeededRandom dice, Dictionary<CardDefinition, CardResource> cardData, bool everyTrade)
+    {
+        var trades = new List<Profession> { Profession.Miner, Profession.Woodcutter, Profession.Herbalist };
+        trades.RemoveAll(t => !everyTrade && _crafts.Level(t) < CombatSession.TradeEyeLevel);
+        dice.Shuffle(trades);
+        foreach (Profession trade in trades)
+        {
+            if (trade == Profession.Herbalist)
+            {
+                if (Catalog.TradeFinds.FirstOrDefault(f => f.Card is not null && f.Places.Contains(place)) is { } plant && session.LitterSpots(hero, 1, dice) is [var cell])
+                {
+                    LayCard(session, cell, plant.Card!, cardData);
+                    return true;
+                }
+            }
+            else if (session.FindTradeSpot(hero, trade == Profession.Miner ? HexFeature.Rock : HexFeature.Trees, dice) is { } spot)
+            {
+                session.MarkSpot(spot.Cell, spot.Anchor);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static void LayCard(CombatSession session, HexCoord spot, CardResource card, Dictionary<CardDefinition, CardResource> cardData)
+    {
+        Register(card, cardData);
+        CardDefinition definition = card.ToDefinition();
+        cardData[definition] = card;
+        session.Drop(spot, definition);
+    }
 
     /// <summary>Laisse traîner sur le terrain de quoi se servir, pour qui prend la peine d'aller le chercher.</summary>
     private void ScatterFinds(CombatSession session, Combatant finder, int count, ArenaPlace place, int seed, Dictionary<CardDefinition, CardResource> cardData)
@@ -303,11 +354,7 @@ public partial class WorldController
         var dice = new SeededRandom(seed ^ 0x71D5 ^ finder.Id);
         foreach (HexCoord spot in session.LitterSpots(finder, count, dice))
         {
-            CardResource card = here[dice.Next(0, here.Count)];
-            Register(card, cardData);
-            CardDefinition definition = card.ToDefinition();
-            cardData[definition] = card;
-            session.Drop(spot, definition);
+            LayCard(session, spot, here[dice.Next(0, here.Count)], cardData);
         }
     }
 }

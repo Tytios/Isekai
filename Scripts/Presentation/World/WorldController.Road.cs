@@ -209,6 +209,7 @@ public partial class WorldController
             RefreshLair();
             RefreshGates();
             TickEncounters();
+            TickTrails(0.5);
             TickStories();
             PostSentinels(living);
         }

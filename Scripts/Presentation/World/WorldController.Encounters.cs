@@ -40,7 +40,7 @@ public partial class WorldController
         // Une scène ne disparaît jamais sous les yeux du joueur.
         if (_encounterView is not null)
         {
-            if (_encounterCell.DistanceTo(_heroCell) > Encounters.Farthest + 1 && (_encounterOver || Encounters.SlotOf(Today, WorldHour) != _encounters.Slot))
+            if (_encounterCell.DistanceTo(_heroCell) > Encounters.Farthest + 1 && _trailLog.Open is null && (_encounterOver || Encounters.SlotOf(Today, WorldHour) != _encounters.Slot))
             {
                 ClearEncounter();
             }
@@ -51,7 +51,12 @@ public partial class WorldController
             }
         }
 
-        _encounters = Encounters.Step(_encounters, Seed, Today, WorldHour, Catalog.Encounters.Select(e => e.ToPlan()), _heroCell, EncounterGround);
+        if (_trailLog.Open is not null)
+        {
+            return;
+        }
+
+        _encounters = Encounters.Step(_encounters, Seed, Today, WorldHour, Catalog.Encounters.Where(e => !e.OnTrail).Select(e => e.ToPlan()), _heroCell, EncounterGround);
         if (_encounters.Id is { } id && Catalog.Encounters.FirstOrDefault(e => e.Id == id) is { } encounter)
         {
             StageEncounter(encounter, new HexCoord(_encounters.CellQ, _encounters.CellR));
@@ -176,7 +181,16 @@ public partial class WorldController
         }
 
         _encounterOver = true;
-        _encounters = Encounters.Close(_encounters, Today);
+        _quiet = 0;
+        if (_encounter?.OnTrail == true)
+        {
+            CloseTrail();
+        }
+        else
+        {
+            _encounters = Encounters.Close(_encounters, Today);
+        }
+
         var gains = new List<string>();
         if (choice.Gives is { } gift)
         {

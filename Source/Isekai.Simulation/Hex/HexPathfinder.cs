@@ -128,12 +128,16 @@ public static class HexPathfinder
     /// Ligne de vue entre deux cases : aucune case intermédiaire ne doit bloquer la vue.
     /// Les deux extrémités ne comptent pas (on voit depuis un bosquet et on voit sa cible).
     /// </summary>
-    public static bool HasLineOfSight(HexMap map, HexCoord from, HexCoord to)
+    /// <param name="map">Le terrain.</param>
+    /// <param name="from">D'où l'on regarde.</param>
+    /// <param name="to">Ce qu'on regarde.</param>
+    /// <param name="cleared">Cases dont l'obstacle n'est plus debout.</param>
+    public static bool HasLineOfSight(HexMap map, HexCoord from, HexCoord to, IReadOnlySet<HexCoord>? cleared = null)
     {
         List<HexCoord> line = HexCoord.Line(from, to);
         for (int i = 1; i < line.Count - 1; i++)
         {
-            if (map.BlocksSight(line[i]) || !map.Contains(line[i]))
+            if ((map.BlocksSight(line[i]) && cleared?.Contains(line[i]) != true) || !map.Contains(line[i]))
             {
                 return false;
             }

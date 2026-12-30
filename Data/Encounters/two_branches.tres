@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="EncounterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="s"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterChoiceResource.cs" id="c"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/den/den_chest.glb" id="p0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/sack.glb" id="p1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/finds/branch.glb" id="p2"]
+[ext_resource type="Resource" path="res://Data/Items/healing_potion.tres" id="i_healing_potion"]
+[ext_resource type="Resource" path="res://Data/Items/iron_ingot.tres" id="i_iron_ingot"]
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("c")
+Label = "LA BOURSE"
+Reply = "Elle tinte dans ta poche. Derrière toi, le sifflement s'arrête net."
+Copper = 38
+
+[sub_resource type="Resource" id="o1"]
+script = ExtResource("c")
+Label = "LE FLACON"
+Reply = "Tu files avec. Au loin, une voix : « Qui a touché à mes branches ? »"
+Gets = ExtResource("i_healing_potion")
+
+[sub_resource type="Resource" id="o2"]
+script = ExtResource("c")
+Label = "LE PAQUET BIEN FICELÉ"
+Reply = "Des lingots. Emballés dans une chaussette, mais des lingots."
+Gets = ExtResource("i_iron_ingot")
+GetsCount = 2
+
+[resource]
+script = ExtResource("s")
+Id = "two_branches"
+Title = "Une cachette"
+Prompt = "fouiller la cachette"
+Text = "Un coffre, caché sous exactement deux branches. Quelqu'un siffle, plus loin, et se rapproche : tu as le temps de prendre une chose."
+OnTrail = true
+Trail = 0
+FromHour = 0.0
+ToHour = 24.0
+Props = [ExtResource("p0"), ExtResource("p1"), ExtResource("p2")]
+PropSpots = Array[Vector3]([Vector3(0, 0, 15), Vector3(1.3, 0.5, 60), Vector3(0.3, 1.1, 100)])
+Lean = 0.0
+People = []
+PeopleSpots = Array[Vector3]([])
+Choices = [SubResource("o0"), SubResource("o1"), SubResource("o2")]

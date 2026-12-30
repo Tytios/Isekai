@@ -166,6 +166,7 @@ public partial class WorldController
             Power = held.Sum(PowerOf),
             SpellPower = held.Sum(w => w.SpellPower) + _magic.Power,
             CritChance = held.Sum(w => w.CritChance),
+            Flourish = Flourishes.Of(back.MainHand?.Family ?? string.Empty),
             Combos = HeroCombos(back).Select(c => c.ToDefinition()).ToArray(),
         };
     }
@@ -271,7 +272,7 @@ public partial class WorldController
         GainWeapon(weapon);
         Log.Info(LogCategory, $"Arme achetée : {weaponId}.");
         SaveNow();
-        return $"{weapon.Name} : c'est à toi. {ReadyText(weapon.Id)}";
+        return $"{weapon.Name} : c'est à toi. {ReadyText(weapon.Id)}{(weapon.Cards.Any(c => !c.IsMagic && !Masters(c.Id)) ? " Ses autres coups viendront en t'en servant." : string.Empty)}";
     }
 
     /// <summary>L'arme et ses cartes rejoignent ce que possède le héros.</summary>
@@ -279,9 +280,13 @@ public partial class WorldController
     {
         _loadout.Acquire(weapon.Id);
         // Une arme n'apprend pas la magie : elle porte seulement plus loin celle qu'on a déjà.
-        foreach (CardResource card in weapon.Cards.Where(c => !c.IsMagic))
+        List<string> cards = weapon.Cards.Where(c => !c.IsMagic).Select(c => c.Id).ToList();
+        foreach (string id in weapon.Slot == EquipSlot.MainHand ? WeaponLessons.Basics(cards, IsAttack) : cards)
         {
-            _progress.TryAddToCollection(card.Id);
+            if (!Masters(id))
+            {
+                _progress.TryAddToCollection(id);
+            }
         }
 
         // Le dos est libre : elle y va, prête à servir. Sinon, on ne touche pas à ce que le joueur a choisi.
@@ -289,6 +294,45 @@ public partial class WorldController
         {
             ShowHeldItems();
         }
+    }
+
+    /// <summary>Le héros connaît cette carte, ou l'une de ses évolutions.</summary>
+    private bool Masters(string cardId) => _cardsById.TryGetValue(cardId, out CardResource? card) && card.IsAmong(_progress.Collection);
+
+    /// <summary>À force de se servir d'une arme, on trouve ses autres coups : un par combat, au plus.</summary>
+    private IEnumerable<string> LearnWeaponCards()
+    {
+        foreach (WeaponResource weapon in new[] { _loadout.MainHand, _loadout.BackMain }.OfType<WeaponDefinition>().Select(w => _weaponsById.GetValueOrDefault(w.Id)).OfType<WeaponResource>())
+        {
+            int played = _progress.Collection.Where(id => FamilyOf(id) == weapon.Family).Sum(id => _progress.Card(id).Uses);
+            if (WeaponLessons.Next(weapon.Cards.Where(c => !c.IsMagic).Select(c => c.Id).ToList(), Masters, played) is not { } id || !_progress.TryAddToCollection(id))
+            {
+                continue;
+            }
+
+            // De la place dans le deck : elle y entre, sans passer par le feu de camp.
+            bool ready = weapon.Id == _loadout.MainHand?.Id ? _progress.TrySetDeck(_progress.Deck.Append(id).ToList()) : FitsOnBack(id);
+            Log.Info(LogCategory, $"Coup appris : {id} ({played} cartes de {weapon.Family} jouées).");
+            yield return $"NOUVEAU COUP : {CardName(id)}. {(ready ? "À force, c'est venu tout seul." : "Place-le dans ton deck au feu de camp.")}";
+            yield break;
+        }
+    }
+
+    private bool FitsOnBack(string cardId)
+    {
+        if (_loadout.Back is not { } back || !_progress.Decks.TryGetValue(back.DeckKey, out List<string>? kept))
+        {
+            // Pas encore de deck à soi pour cette arme : il se complète tout seul.
+            return true;
+        }
+
+        if (kept.Count < _progress.DeckSlots && back.CanAddToDeck(FamilyOf(cardId), kept.Select(FamilyOf)))
+        {
+            kept.Add(cardId);
+            return true;
+        }
+
+        return false;
     }
 
     private string ReadyText(string weaponId) => TooStrong(weaponId) ?? (_loadout.BackMain?.Id == weaponId

@@ -19,15 +19,15 @@ public sealed record CardSheet(string Id, int Level = 1, bool Dead = false, stri
 public sealed record LitterSheet(int Q, int R, CardSheet Card);
 
 /// <summary>L'arme dans le dos d'un combattant, avec ses cartes dans l'ordre de la pioche.</summary>
-public sealed record ReserveSheet(string Name, List<CardSheet> Deck, int Power, int SpellPower, int CritChance, List<string> Combos)
+public sealed record ReserveSheet(string Name, List<CardSheet> Deck, int Power, int SpellPower, int CritChance, List<string> Combos, Flourish Flourish = Flourish.None)
 {
-    public static ReserveSheet Of(WeaponSet set) => new(set.Name, set.Cards.DrawPile.Select(card => CardSheet.Of(card.Definition)).ToList(), set.Power, set.SpellPower, set.CritChance, set.Combos.Select(c => c.Id).ToList());
+    public static ReserveSheet Of(WeaponSet set) => new(set.Name, set.Cards.DrawPile.Select(card => CardSheet.Of(card.Definition)).ToList(), set.Power, set.SpellPower, set.CritChance, set.Combos.Select(c => c.Id).ToList(), set.Flourish);
 
     public WeaponSet? Build(Func<CardSheet, CardDefinition?> card, Func<string, ComboDefinition?> combo, IRandom shuffle)
     {
         List<CardDefinition?> deck = Deck.Select(card).ToList();
         List<ComboDefinition?> combos = Combos.Select(combo).ToList();
-        return deck.Contains(null) || combos.Contains(null) ? null : new WeaponSet(Name, new CardPiles(deck!, shuffle)) { Power = Power, SpellPower = SpellPower, CritChance = CritChance, Combos = combos! };
+        return deck.Contains(null) || combos.Contains(null) ? null : new WeaponSet(Name, new CardPiles(deck!, shuffle)) { Power = Power, SpellPower = SpellPower, CritChance = CritChance, Combos = combos!, Flourish = Flourish };
     }
 }
 
@@ -39,6 +39,8 @@ public sealed record FighterSheet(int Id, string Name, string Type, Team Team, i
     public int Pace { get; init; } = 3;
 
     public string HeldName { get; init; } = string.Empty;
+
+    public Flourish HeldFlourish { get; init; }
 
     public ReserveSheet? Reserve { get; init; }
 
@@ -74,6 +76,7 @@ public sealed record FighterSheet(int Id, string Name, string Type, Team Team, i
         KeptDecisionPoints = c.KeptDecisionPoints,
         Pace = c.Pace,
         HeldName = c.HeldName,
+        HeldFlourish = c.HeldFlourish,
         Reserve = c.Reserve is { } reserve ? ReserveSheet.Of(reserve) : null,
         Perks = c.Perks,
         Power = c.Power,
@@ -121,6 +124,7 @@ public sealed record FighterSheet(int Id, string Name, string Type, Team Team, i
             WalksWebs = WalksWebs,
             Combos = combos!,
             HeldName = HeldName,
+            HeldFlourish = HeldFlourish,
             Perks = Perks,
         };
         built.Reserve = Reserve?.Build(card, combo, shuffle ?? AsDealt.Instance);
@@ -156,14 +160,16 @@ public sealed record FighterSheet(int Id, string Name, string Type, Team Team, i
 /// <param name="Master">Le maître du donjon, si c'est à lui qu'on a affaire.</param>
 /// <param name="Rule">Ce que la salle impose à tous.</param>
 /// <param name="Litter">Ce qui traîne, à ramasser.</param>
-public sealed record FightSheet(List<int> Cells, int Radius, ArenaPlace Place, int Seed, List<FighterSheet> Fighters, HexDirection? Wind, bool GrassBurns, bool Damp = false, FightGoal? Goal = null, List<List<FighterSheet>>? Waves = null, MasterPlan? Master = null, RoomRule Rule = RoomRule.None, List<LitterSheet>? Litter = null)
+/// <param name="Spots">Les bonnes places des métiers : quatre nombres chacune (la case, puis l'arbre ou le rocher).</param>
+public sealed record FightSheet(List<int> Cells, int Radius, ArenaPlace Place, int Seed, List<FighterSheet> Fighters, HexDirection? Wind, bool GrassBurns, bool Damp = false, FightGoal? Goal = null, List<List<FighterSheet>>? Waves = null, MasterPlan? Master = null, RoomRule Rule = RoomRule.None, List<LitterSheet>? Litter = null, List<int>? Spots = null)
 {
     private const int NumbersPerCell = 5;
 
     public static FightSheet Of(CombatSession session, HexMap display, int radius, ArenaPlace place, int seed) => new(
         display.Cells.SelectMany(c => new[] { c.Key.Q, c.Key.R, (int)c.Value.Terrain, (int)c.Value.Feature, c.Value.Height }).ToList(),
         radius, place, seed, session.Combatants.Select(FighterSheet.Of).ToList(), session.Wind, session.GrassBurns, session.Damp, session.Goal, session.Waves.Count == 0 ? null : session.Waves.Select(w => w.Select(FighterSheet.Of).ToList()).ToList(), session.Master, session.Rule,
-        session.Litter.OrderBy(l => l.Key.Q).ThenBy(l => l.Key.R).Select(l => new LitterSheet(l.Key.Q, l.Key.R, CardSheet.Of(l.Value.Definition))).ToList());
+        session.Litter.OrderBy(l => l.Key.Q).ThenBy(l => l.Key.R).Select(l => new LitterSheet(l.Key.Q, l.Key.R, CardSheet.Of(l.Value.Definition))).ToList(),
+        session.TradeSpots.OrderBy(t => t.Key.Q).ThenBy(t => t.Key.R).SelectMany(t => new[] { t.Key.Q, t.Key.R, t.Value.Anchor.Q, t.Value.Anchor.R }).ToList());
 
     /// <summary>Le terrain affiché, décor compris.</summary>
     public HexMap Display()
@@ -193,6 +199,11 @@ public sealed record FightSheet(List<int> Cells, int Radius, ArenaPlace Place, i
             Wind = Wind, GrassBurns = GrassBurns, Damp = Damp, Goal = Goal, Master = Master, Rule = Rule, Waves = waves.Select(w => (IReadOnlyList<Combatant>)w.OfType<Combatant>().ToList()).ToList(),
         };
         litter.ForEach(l => session.Drop(new HexCoord(l.Sheet.Q, l.Sheet.R), l.Card!));
+        for (int i = 0; Spots is not null && i + 3 < Spots.Count; i += 4)
+        {
+            session.MarkSpot(new HexCoord(Spots[i], Spots[i + 1]), new HexCoord(Spots[i + 2], Spots[i + 3]));
+        }
+
         return session;
     }
 }

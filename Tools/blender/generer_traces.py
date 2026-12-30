@@ -147,7 +147,41 @@ def storm():
     return b
 
 
-MODELS = {"trace_root": root, "trace_amber": amber, "trace_storm": storm}
+def footprint():
+    """Un seul pas dans la terre, la pointe vers +Y : le jeu en sème une file et les tourne vers la suite de la piste."""
+    b = Builder()
+    for off, r in ((-.17, .13), (.02, .12), (.17, .16)):
+        cylinder(b, 0, off, -.12, .045, r * 1.45, "terre_t_b", segments=8, top_radius=r * 1.2)
+    for off, r in ((-.17, .13), (.02, .11), (.17, .16)):
+        cylinder(b, 0, off, -.12, .056, r, "brule", segments=8, top_radius=r)
+    return b
+
+
+def scuffle():
+    """Terre piétinée, touffes de poils, un bout de lame : ça s'est battu ici."""
+    b, rng = Builder(), random.Random(43)
+    for k in range(13):
+        a, d = rng.uniform(0, math.tau), rng.uniform(.1, 1.25)
+        x, y, r = math.cos(a) * d, math.sin(a) * d, rng.uniform(.12, .26)
+        cylinder(b, x, y, -.05, rng.uniform(.03, .08), r, "terre_t" if k % 3 else "terre_t_b", segments=6, top_radius=r * .75)
+    rod(b, (.35, -.25, .04), (.78, .10, .13), .035, "roc_t", r1=.012, sides=4)
+    rod(b, (.20, -.37, .03), (.35, -.25, .04), .04, "aubier_b", sides=5)
+    return b
+
+
+def spilled():
+    """Des affaires semées en route : une pomme, un gobelet, un baluchon crevé."""
+    b = Builder()
+    mound(b, 0, 0, .26, .26, "aubier_b", sides=8)
+    cylinder(b, 0, 0, .22, .36, .10, "aubier", segments=7, top_radius=.15)
+    for x, y in ((.48, .12), (.62, -.22), (.30, -.46), (-.44, .30)):
+        cylinder(b, x, y, -.01, .07, .05, "cire", segments=7, top_radius=.085)
+        cylinder(b, x, y, .07, .13, .085, "cire", segments=7, top_radius=.03)
+    rod(b, (-.42, -.30, .08), (-.62, -.42, .08), .085, "aubier", r1=.105, sides=7)
+    return b
+
+
+MODELS = {"trail_steps": footprint, "trail_scuffle": scuffle, "trail_spilled": spilled, "trace_root": root, "trace_amber": amber, "trace_storm": storm}
 
 if __name__ == "__main__":
     only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []

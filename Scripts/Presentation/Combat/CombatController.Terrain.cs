@@ -83,6 +83,28 @@ public partial class CombatController
             {
                 _ground!.Burst(e.Path.Count > 0 ? e.Path[^1] : e.Rock);
             }
+
+            DrawZone();
+        });
+
+        On<TreeFelledEvent>(async e =>
+        {
+            Game.Instance.Audio.Play(Sfx.Heavy, -8f, 0.7f);
+            await _grid.FellTree(e.Tree, e.Path.Count > 0 ? e.Path[0] : e.Tree + (e.Tree - e.Source.Position));
+            _rig?.AddTrauma(0.45f * Feel.ShakeScale);
+            Game.Instance.Audio.Play(Sfx.Heavy, 0f, 0.8f);
+            foreach (HexCoord cell in e.Path)
+            {
+                _ground!.Burst(cell);
+            }
+
+            DrawZone();
+        });
+
+        On<FlourishedEvent>(e =>
+        {
+            _views[e.Combatant].ShowFloatingText(FlourishName(e.Flourish), GoldColor);
+            return Wait(0.2);
         });
 
         On<CurrentRanEvent>(e =>
@@ -238,6 +260,13 @@ public partial class CombatController
     /// <summary>Ce que ferait ce rocher si on le renversait d'ici ; ses cases sont tracées au passage.</summary>
     private string? RockHint(CombatSession view, Combatant ghost, HexCoord rock, List<(HexCoord, Color)> hints)
     {
+        bool tree = view.IsTree(rock);
+        bool placed = view.IsWellPlaced(ghost.Position, rock);
+        if (tree && !placed)
+        {
+            return view.TradeSpots.Any(s => s.Value.Anchor == rock) ? "Un arbre prêt à tomber : place-toi sur la case dorée pour l'abattre." : null;
+        }
+
         if (rock.DistanceTo(ghost.Position) != 1)
         {
             return "Rocher : approche-toi pour le renverser.";
@@ -245,7 +274,14 @@ public partial class CombatController
 
         ToppleForecast roll = view.ForecastTopple(ghost.Position, rock);
         hints.AddRange(roll.Path.Select(c => (c, PushColor)));
-        string end = roll.Sinks ? "il coule" : roll.Struck is { } struck ? $"il écrase {struck.Name} : −{view.BoulderDamage(struck)} PV" : "il se brise plus loin et ouvre le passage";
+        if (tree)
+        {
+            hints.AddRange(roll.Under.Select(u => (u.Position, TargetColor)));
+            string crushed = roll.Under.Count == 0 ? "personne dessous, pour l'instant" : string.Join(", ", roll.Under.Select(u => $"{u.Name} : −{view.BoulderDamage(u)} PV"));
+            return $"Abattre l'arbre : {view.Rules.ToppleCost} PD   ·   {crushed}";
+        }
+
+        string end = roll.Sinks ? "il coule" : roll.Struck is { } struck ? $"il écrase {struck.Name} : −{view.BoulderDamage(struck, placed)} PV" : "il se brise plus loin et ouvre le passage";
         if (roll.Struck is { } hit)
         {
             hints.Add((hit.Position, TargetColor));
@@ -253,6 +289,28 @@ public partial class CombatController
 
         return $"Renverser le rocher : {view.Rules.ToppleCost} PD   ·   {end}";
     }
+
+    /// <summary>Le geste d'une arme qu'on sort, en un mot.</summary>
+    private static string FlourishName(Flourish flourish) => flourish switch
+    {
+        Flourish.Guard => "EN GARDE",
+        Flourish.Shove => "DU LARGE !",
+        Flourish.LeapBack => "HORS DE PORTÉE",
+        Flourish.Halt => "PAS UN GESTE",
+        Flourish.Slip => "PIED LÉGER",
+        _ => "L'ESPRIT CLAIR",
+    };
+
+    /// <summary>Ce qu'il fait, pour le bouton de changement d'arme.</summary>
+    private static string FlourishText(Flourish flourish) => flourish switch
+    {
+        Flourish.Guard => $"+{Flourishes.GuardBlock} de parade",
+        Flourish.Shove => "repousse d'une case l'ennemi collé à toi",
+        Flourish.LeapBack => "un bond en arrière si un ennemi te colle",
+        Flourish.Halt => $"−{Flourishes.HaltPoints} PD au plus proche, à {Flourishes.HaltReach} cases",
+        Flourish.Slip => $"+{Flourishes.SlipSteps} pas ce tour-ci",
+        _ => "écarte la prochaine carte de statut",
+    };
 
     /// <summary>Un mot au-dessus d'un combattant, à son tour dans la file des animations.</summary>
     private void Say(Combatant who, string text, Color color) => _pending.Enqueue(() =>

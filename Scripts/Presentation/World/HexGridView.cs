@@ -59,7 +59,8 @@ public partial class HexGridView : Node3D
 
     // Variantes de modèle par type de décor, avec leur échelle (les petits rochers sont agrandis
     // pour qu'on comprenne qu'ils bloquent le passage).
-    private readonly Dictionary<HexCoord, (MultiMesh Mesh, int Index)> _rocks = new();
+    /// <summary>Rochers et arbres d'un terrain de combat : on peut les renverser.</summary>
+    private readonly Dictionary<HexCoord, (MultiMesh Mesh, int Index)> _standing = new();
     private static readonly Dictionary<HexFeature, (string Path, float Scale)[]> FeatureModels = new()
     {
         [HexFeature.Trees] = new[]
@@ -322,7 +323,7 @@ public partial class HexGridView : Node3D
         // Regroupe les positions par modèle, puis crée un MultiMesh par modèle.
         var placements = new Dictionary<string, List<Transform3D>>();
 
-        var rocks = new List<(HexCoord Cell, string Path, int Index)>();
+        var standing = new List<(HexCoord Cell, string Path, int Index)>();
         void Place(string path, Vector3 position, float yawDegrees, Vector3 scale)
         {
             if (!placements.TryGetValue(path, out List<Transform3D>? list))
@@ -356,9 +357,9 @@ public partial class HexGridView : Node3D
                 variants = Cave && content.Feature == HexFeature.Rock ? CaveRocks : variants;
                 (string path, float scale) = variants[(int)(hash % (uint)variants.Length)];
                 Place(path, center, 60f * rotation, Vector3.One * scale);
-                if (content.Feature == HexFeature.Rock)
+                if (content.Feature is HexFeature.Rock or HexFeature.Trees)
                 {
-                    rocks.Add((cell, path, placements[path].Count - 1));
+                    standing.Add((cell, path, placements[path].Count - 1));
                 }
             }
         }
@@ -383,9 +384,9 @@ public partial class HexGridView : Node3D
                 multiMesh.SetInstanceTransform(i, transforms[i]);
             }
 
-            foreach ((HexCoord cell, _, int index) in rocks.Where(r => r.Path == path))
+            foreach ((HexCoord cell, _, int index) in standing.Where(r => r.Path == path))
             {
-                _rocks[cell] = (multiMesh, index);
+                _standing[cell] = (multiMesh, index);
             }
 
             // Le brouillard se dessine par-dessus chaque tuile et chaque décor (MaterialOverlay).
@@ -400,7 +401,7 @@ public partial class HexGridView : Node3D
     /// <param name="sinks">Il finit dans l'eau.</param>
     public async System.Threading.Tasks.Task RollRock(HexCoord rock, IReadOnlyList<HexCoord> path, HexCoord? against, bool sinks)
     {
-        if (!_rocks.Remove(rock, out (MultiMesh Mesh, int Index) found))
+        if (!_standing.Remove(rock, out (MultiMesh Mesh, int Index) found))
         {
             return;
         }
@@ -434,6 +435,33 @@ public partial class HexGridView : Node3D
         tween.TweenProperty(pivot, sinks ? "position:y" : "scale", sinks ? at.Y - (half * 2f) : Vector3.One * 0.05f, sinks ? 0.4 : 0.12);
         await ToSignal(tween, Tween.SignalName.Finished);
         pivot.QueueFree();
+    }
+
+    /// <summary>Un arbre s'abat de tout son long vers <paramref name="toward"/>, puis s'enfonce dans l'herbe.</summary>
+    public async System.Threading.Tasks.Task FellTree(HexCoord tree, HexCoord toward)
+    {
+        if (!_standing.Remove(tree, out (MultiMesh Mesh, int Index) found))
+        {
+            return;
+        }
+
+        Transform3D stood = found.Mesh.GetInstanceTransform(found.Index);
+        found.Mesh.SetInstanceTransform(found.Index, new Transform3D(Basis.Identity.Scaled(Vector3.One * 0.0001f), stood.Origin));
+        var trunk = new Node3D { Position = stood.Origin };
+        trunk.AddChild(new MeshInstance3D { Mesh = found.Mesh.Mesh, Transform = new Transform3D(stood.Basis, Vector3.Zero) });
+        AddChild(trunk);
+
+        Vector3 way = (CellToLocal(toward) - stood.Origin) with { Y = 0f };
+        Vector3 axis = Vector3.Up.Cross(way.Normalized());
+        Tween tween = CreateTween();
+        // Il hésite, puis tombe de plus en plus vite.
+        tween.TweenMethod(Callable.From<float>(angle => trunk.Basis = new Basis(axis, angle)), 0f, 0.12f, 0.25).SetTrans(Tween.TransitionType.Sine);
+        tween.TweenMethod(Callable.From<float>(angle => trunk.Basis = new Basis(axis, angle)), 0.12f, 1.5f, 0.42).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+        await ToSignal(tween, Tween.SignalName.Finished);
+        Tween gone = CreateTween();
+        gone.TweenInterval(0.9);
+        gone.TweenProperty(trunk, "position:y", stood.Origin.Y - 1.2f, 0.7);
+        gone.TweenCallback(Callable.From(trunk.QueueFree));
     }
 
     /// <summary>

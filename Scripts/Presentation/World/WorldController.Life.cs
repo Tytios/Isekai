@@ -486,13 +486,20 @@ public partial class WorldController
         List<WorldMonster> sideA = PackOf(attacker);
         List<WorldMonster> sideB = PackOf(defender).Where(m => !sideA.Contains(m)).ToList();
         attacker.ProwlTarget = null;
+        StartClash(sideA, sideB);
+    }
+
+    /// <summary>Deux bandes s'empoignent. Le héros peut s'en mêler tant que ça dure.</summary>
+    private void StartClash(List<WorldMonster> sideA, List<WorldMonster> sideB)
+    {
+        (WorldMonster attacker, WorldMonster defender) = (sideA[0], sideB[0]);
         Log.Info(LogCategory, $"Querelle de territoire : {attacker.Data.Name} ×{sideA.Count} contre {defender.Data.Name} ×{sideB.Count}.");
 
         var cardData = new Dictionary<CardDefinition, CardResource>();
         var fighters = new List<SkirmishFighter>();
         AddMonsters(fighters, sideA, Team.Monsters, 0, cardData);
         AddMonsters(fighters, sideB, Team.Rivals, 1, cardData);
-        RunSkirmish(fighters, attacker.Cell, defender.Cell, () => CrownUnderdog(sideA, sideB));
+        RunSkirmish(fighters, attacker.Cell, defender.Cell, () => CrownUnderdog(sideA, sideB), sideA, sideB);
     }
 
     private void StartPartyHunt(WorldParty party, WorldMonster prey, List<WorldMonster> pack)
@@ -587,7 +594,7 @@ public partial class WorldController
     /// Calcule le combat d'un coup, montre une courte mêlée (gestes d'attaque, emblème au-dessus),
     /// puis applique le résultat. Sans un mot à l'écran : l'emblème se voit de loin, et le héros a autre chose à faire.
     /// </summary>
-    private async void RunSkirmish(List<SkirmishFighter> fighters, HexCoord cellA, HexCoord cellB, System.Action? done = null)
+    private async void RunSkirmish(List<SkirmishFighter> fighters, HexCoord cellA, HexCoord cellB, System.Action? done = null, List<WorldMonster>? sideA = null, List<WorldMonster>? sideB = null)
     {
         // Une cinquantaine de tours d'un coup, c'est deux images perdues : calculé à côté. Ces combattants ne servent qu'ici.
         (List<Combatant> sides, CombatRules rules, var luck) = (fighters.Select(f => f.Combatant).ToList(), Rules.ToRules(), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)));
@@ -601,7 +608,7 @@ public partial class WorldController
         Log.Info(LogCategory, $"Combat lointain terminé en {result.Rounds} tour(s) : victoire de {winner}.");
 
         Vector3 middle = (Grid.CellToWorld(cellA) + Grid.CellToWorld(cellB)) / 2f;
-        var brawl = new Brawl(middle, Beasts: fighters.All(f => f.Combatant.Team != Team.Adventurers));
+        var brawl = new Brawl(middle, Beasts: fighters.All(f => f.Combatant.Team != Team.Adventurers)) { SideA = sideA ?? new(), SideB = sideB ?? new() };
         _brawls.Add(brawl);
 
         // Chaque camp se tourne vers l'autre et frappe, en décalé.
@@ -613,9 +620,12 @@ public partial class WorldController
             fighter.View.FaceTowards(Center(foe));
         }
 
-        double end = _time + SkirmishShowTime;
-        while (_time < end && IsInsideTree() && fighters.Count > 0)
+        double begun = _time;
+        // À portée de voix, elle dure : le temps d'approcher et de choisir. La fenêtre ouverte arrête le temps du monde.
+        double Length() => brawl.Joinable && Flat2(middle - _heroView.GlobalPosition).Length() < 34f ? WatchedBrawlTime : SkirmishShowTime;
+        while (!brawl.Joined && (_time < begun + Length() || (_choiceMenu.IsOpen && brawl.Joinable)) && IsInsideTree() && fighters.Count > 0)
         {
+            brawl.Wear = (float)System.Math.Min(0.35, (_time - begun) / WatchedBrawlTime * 0.35);
             SkirmishFighter striker = fighters[_lifeRandom.Next(0, fighters.Count)];
             _ = striker.View.PlayAction(striker.Animation);
             await ToSignal(GetTree().CreateTimer(0.35), SceneTreeTimer.SignalName.Timeout);
@@ -627,6 +637,12 @@ public partial class WorldController
         }
 
         _brawls.Remove(brawl);
+        if (brawl.Joined)
+        {
+            return;
+        }
+
+        brawl.Joined = true;
         foreach (SkirmishFighter fighter in fighters)
         {
             fighter.Apply(fighter.Combatant);

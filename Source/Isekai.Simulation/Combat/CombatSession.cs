@@ -224,6 +224,11 @@ public sealed partial class CombatSession
             preview._litter[cell] = card;
         }
 
+        foreach ((HexCoord cell, TradeSpot spot) in _tradeSpots)
+        {
+            preview._tradeSpots[cell] = spot;
+        }
+
         preview.CopyMaster(this);
         preview._open.AddRange(_open.Select(c => copies[c]));
         preview._ended.UnionWith(_ended.Select(c => copies[c]));
@@ -323,7 +328,7 @@ public sealed partial class CombatSession
         int distance = from.DistanceTo(target.Position);
         return distance >= card.MinRange
             && distance <= EffectiveMaxRange(card, from, target.Position)
-            && (!card.RequiresLineOfSight || HexPathfinder.HasLineOfSight(Arena, from, target.Position))
+            && (!card.RequiresLineOfSight || Sees(from, target.Position))
             && SeesFrom(from, target);
     }
 
@@ -683,6 +688,7 @@ public sealed partial class CombatSession
         combatant.SwappedThisTurn = true;
         combatant.HasMomentum = true;
         Events.Publish(new WeaponSwappedEvent(combatant));
+        Flaunt(combatant);
         return true;
     }
 
@@ -1291,6 +1297,7 @@ public sealed partial class CombatSession
         combatant.Prepared = null;
         combatant.Brace = null;
         combatant.IsFleeing = false;
+        combatant.FellToOthers = Current is { } killer && killer.Team != combatant.Team && killer.Team != Team.Players;
         Events.Publish(new CombatantDiedEvent(combatant));
         TrackGoal(combatant);
         DropFinds(combatant);

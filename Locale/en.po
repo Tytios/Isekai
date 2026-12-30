@@ -3043,8 +3043,8 @@ msgid "STATUT IMPOSÉ"
 msgstr "STATUS INFLICTED"
 
 #: CombatController
-msgid "Sort l'arme de ton dos ({0}), une fois par tour. Ta prochaine attaque de ce tour fait {1} dégâts de plus.\nSes cartes : {2}."
-msgstr "Draws the weapon from your back ({0}), once per turn. Your next attack this turn deals {1} more damage.\nIts cards: {2}."
+msgid "Sort l'arme de ton dos ({0}), une fois par tour. Ta prochaine attaque de ce tour fait {1} dégâts de plus.{2}\nSes cartes : {3}."
+msgstr "Draws the weapon from your back ({0}), once per turn. Your next attack this turn deals {1} more damage.{2}\nIts cards: {3}."
 
 #: CombatController
 msgid "Surprise +{0} %"
@@ -14046,10 +14046,6 @@ msgid "{0} : au fond du sac."
 msgstr "{0}: at the bottom of the bag."
 
 #: WorldController.Equipment
-msgid "{0} : c'est à toi. {1}"
-msgstr "{0}: it's yours. {1}"
-
-#: WorldController.Equipment
 msgid "{0} : dans ton dos. {1} pour en changer, même en plein combat."
 msgstr "{0}: on your back. {1} to switch to it, even mid-fight."
 
@@ -23302,3 +23298,379 @@ msgstr "{dmg} damage to the first to come within 2 cells, before it strikes. Sta
 #: ajout
 msgid "{dmg} dégâts au premier qui vient à 3 cases, avant qu’il frappe. Reste prêt."
 msgstr "{dmg} damage to the first to come within 3 cells, before it strikes. Stays ready."
+
+#: ajout
+msgid "Une fois par combat : {0}."
+msgstr "Once per fight: {0}."
+
+#: ajout
+msgid "Ses autres coups viendront en t'en servant."
+msgstr "Its other moves will come as you use it."
+
+#: ajout
+msgid "+{0} de parade"
+msgstr "+{0} block"
+
+#: ajout
+msgid "+{0} pas ce tour-ci"
+msgstr "+{0} steps this turn"
+
+#: ajout
+msgid "AIDER : {0}"
+msgstr "HELP: {0}"
+
+#: ajout
+msgid "ALLER CHERCHER DE L'EAU"
+msgstr "FETCH SOME WATER"
+
+#: ajout
+msgid "APPROCHE-TOI"
+msgstr "GET CLOSER"
+
+#: ajout
+msgid "ARBRE"
+msgstr "TREE"
+
+#: ajout
+msgid "Abattre l'arbre : {0} PD   ·   {1}"
+msgstr "Fell the tree: {0} DP   ·   {1}"
+
+#: ajout
+msgid "Ayapana mâchée"
+msgstr "Chewed ayapana"
+
+#: ajout
+msgid "C'est du charbon. Bien assaisonné, il faut le reconnaître. Ça tient au corps."
+msgstr "It's charcoal. Well seasoned, to be fair. It sticks to your ribs."
+
+#: ajout
+msgid "CHERCHER LA CINQUANTIÈME"
+msgstr "LOOK FOR THE FIFTIETH"
+
+#: ajout
+msgid "CHERCHER LE RENARD"
+msgstr "LOOK FOR THE FOX"
+
+#: ajout
+msgid "Chacun pour soi. Ils se taperont dessus aussi, et tout le butin est pour toi."
+msgstr "Every one for themselves. They'll hit each other too, and all the loot is yours."
+
+#: ajout
+msgid "DEMANDER CE QU'IL A VU EN ROUTE"
+msgstr "ASK WHAT HE SAW ON THE ROAD"
+
+#: ajout
+msgid "DU LARGE !"
+msgstr "BACK OFF!"
+
+#: ajout
+msgid "Dans la bourse : des boutons. Une centaine, il n'avait pas menti sur le nombre."
+msgstr "In the purse: buttons. About a hundred; he wasn't lying about the number."
+
+#: ajout
+msgid "Dans la bourse : trois cailloux, bien rangés par taille."
+msgstr "In the purse: three pebbles, neatly sorted by size."
+
+#: ajout
+msgid "De quoi se faire un chausson."
+msgstr "Enough to make a slipper."
+
+#: ajout
+msgid "Des lingots. Emballés dans une chaussette, mais des lingots."
+msgstr "Ingots. Wrapped in a sock, but ingots."
+
+#: ajout
+msgid "Des pommes partout"
+msgstr "Apples everywhere"
+
+#: ajout
+msgid "EN GARDE"
+msgstr "ON GUARD"
+
+#: ajout
+msgid "Elle retombe sur ses roues, à peu près. « Quarante-neuf, donc. Tenez, pour la peine. »"
+msgstr "It lands back on its wheels, more or less. \"Forty-nine, then. Here, for your trouble.\""
+
+#: ajout
+msgid "Elle tinte dans ta poche. Derrière toi, le sifflement s'arrête net."
+msgstr "It jingles in your pocket. Behind you, the whistling stops dead."
+
+#: ajout
+msgid "Elle était sous ton pied depuis le début. Personne ne fait de remarque. Elle t'offre un panier."
+msgstr "It was under your foot all along. Nobody says a word. She gives you a basket."
+
+#: ajout
+msgid "GOÛTER"
+msgstr "TASTE IT"
+
+#: ajout
+msgid "HORS DE PORTÉE"
+msgstr "OUT OF REACH"
+
+#: ajout
+msgid "Il file sans demander son reste. Dans la bourse : {coins}."
+msgstr "He runs without another word. In the purse: {coins}."
+
+#: ajout
+msgid "Il file sans se retourner. Dans la bourse : {coins}."
+msgstr "He runs without looking back. In the purse: {coins}."
+
+#: ajout
+msgid "Il lâche son arme"
+msgstr "He drops his weapon"
+
+#: ajout
+msgid "Il n'a pas de cachette, finalement. Il te laisse sa bourse : {0}."
+msgstr "He has no hideout after all. He leaves you his purse: {0}."
+
+#: ajout
+msgid "Il s'emballe le pied, ravi. « Plus confortable que la vraie ! » Il insiste pour payer."
+msgstr "He wraps his foot, delighted. \"Comfier than the real one!\" He insists on paying."
+
+#: ajout
+msgid "Il se battra jusqu'au bout."
+msgstr "He will fight to the end."
+
+#: ajout
+msgid "Il t'a montré le chemin : suis les empreintes."
+msgstr "He showed you the way: follow the footprints."
+
+#: ajout
+msgid "Il t'a montré le chemin : suis les empreintes. Il avait l'air pressé que tu y ailles."
+msgstr "He showed you the way: follow the footprints. He seemed eager for you to go."
+
+#: ajout
+msgid "Il t'a montré le chemin : suis les empreintes. Il riait en partant."
+msgstr "He showed you the way: follow the footprints. He was laughing as he left."
+
+#: ajout
+msgid "Ils sont occupés"
+msgstr "They are busy"
+
+#: ajout
+msgid "À se taper dessus. Tu peux aussi attendre : il en restera moins."
+msgstr "Hitting each other. You can also wait: there will be fewer left."
+
+#: ajout
+msgid "Ils se battent à tes côtés, et le butin se partage. Même avec ceux qui n'ont pas de poches."
+msgstr "They fight at your side, and the loot is shared. Even with those who have no pockets."
+
+#: ajout
+msgid "L'ESPRIT CLAIR"
+msgstr "CLEAR MIND"
+
+#: ajout
+msgid "L'œil du bûcheron : d'ici, tu peux abattre l'arbre doré."
+msgstr "Woodcutter's eye: from here, you can fell the golden tree."
+
+#: ajout
+msgid "L'œil du mineur : d'ici, le rocher doré roule plus loin et frappe plus fort."
+msgstr "Miner's eye: from here, the golden rock rolls further and hits harder."
+
+#: ajout
+msgid "LA BOURSE"
+msgstr "THE PURSE"
+
+#: ajout
+msgid "LE FLACON"
+msgstr "THE FLASK"
+
+#: ajout
+msgid "LE LAISSER PARTIR"
+msgstr "LET HIM GO"
+
+#: ajout
+msgid "LE PAQUET BIEN FICELÉ"
+msgstr "THE NEATLY TIED PARCEL"
+
+#: ajout
+msgid "LUI DONNER DU CUIR"
+msgstr "GIVE HIM SOME LEATHER"
+
+#: ajout
+msgid "Le combat s'arrête là. Reste à savoir s'il dit vrai."
+msgstr "The fight ends here. Whether he's telling the truth is another matter."
+
+#: ajout
+msgid "Le feu siffle, la fumée tombe. « Bon. Demain, je ferai une salade. » Il te paie le déplacement."
+msgstr "The fire hisses, the smoke dies down. \"Right. Tomorrow, salad.\" He pays you for the trip."
+
+#: ajout
+msgid "NE PAS L'ÉCOUTER"
+msgstr "DON'T LISTEN"
+
+#: ajout
+msgid "NOUVEAU COUP : {0}. {1}"
+msgstr "NEW MOVE: {0}. {1}"
+
+#: ajout
+msgid "PAS UN GESTE"
+msgstr "DON'T MOVE"
+
+#: ajout
+msgid "PIED LÉGER"
+msgstr "LIGHT FEET"
+
+#: ajout
+msgid "Piste posée : {0}"
+msgstr "Trail laid: {0}"
+
+#: ajout
+msgid "Place-le dans ton deck au feu de camp."
+msgstr "Add it to your deck at the campfire."
+
+#: ajout
+msgid "REDRESSER LA CARRIOLE"
+msgstr "RIGHT THE CART"
+
+#: ajout
+msgid "Soigne {heal} PV et retire {cure} carte de statut. Très amer."
+msgstr "Heals {heal} HP and removes {cure} status card. Very bitter."
+
+#: ajout
+msgid "TAPER SUR TOUT LE MONDE"
+msgstr "HIT EVERYONE"
+
+#: ajout
+msgid "Trop tard : c'est fini."
+msgstr "Too late: it's over."
+
+#: ajout
+msgid "Tu files avec. Au loin, une voix : « Qui a touché à mes branches ? »"
+msgstr "You make off with it. In the distance, a voice: \"Who touched my branches?\""
+
+#: ajout
+msgid "Tu ne trouves pas le renard, mais sa réserve : trois bottes, toutes du pied gauche. Et ceci."
+msgstr "You don't find the fox, but you find its stash: three boots, all left ones. And this."
+
+#: ajout
+msgid "Un arbre prêt à tomber : place-toi sur la case dorée pour l'abattre."
+msgstr "A tree ready to fall: stand on the golden cell to fell it."
+
+#: ajout
+msgid "Un coffre, caché sous exactement deux branches. Quelqu'un siffle, plus loin, et se rapproche : tu as le temps de prendre une chose."
+msgstr "A chest, hidden under exactly two branches. Someone is whistling, getting closer: you have time to take one thing."
+
+#: ajout
+msgid "Un repas parti en fumée"
+msgstr "A meal gone up in smoke"
+
+#: ajout
+msgid "Un voyageur assis sur sa caisse, une botte au pied gauche, rien au droit.\n« Un renard. Il avait l'air de savoir ce qu'il faisait. »"
+msgstr "A traveller sitting on his crate, a boot on his left foot, nothing on his right.\n\"A fox. It seemed to know what it was doing.\""
+
+#: ajout
+msgid "Une cachette"
+msgstr "A hideout"
+
+#: ajout
+msgid "Une seule botte"
+msgstr "A single boot"
+
+#: ajout
+msgid "La carriole est sur le flanc, les pommes sont partout. Sa propriétaire compte.\n« Il y en avait cinquante. J'en ai quarante-neuf. »"
+msgstr "The cart is on its side, apples are everywhere. Its owner is counting.\n\"There were fifty. I have forty-nine.\""
+
+#: ajout
+msgid "aider à ramasser les pommes"
+msgstr "help pick up the apples"
+
+#: ajout
+msgid "fouiller la cachette"
+msgstr "search the hideout"
+
+#: ajout
+msgid "personne dessous, pour l'instant"
+msgstr "nobody underneath, for now"
+
+#: ajout
+msgid "repousse d'une case l'ennemi collé à toi"
+msgstr "pushes the enemy next to you back one cell"
+
+#: ajout
+msgid "se mêler de la bagarre"
+msgstr "join the brawl"
+
+#: ajout
+msgid "un bond en arrière si un ennemi te colle"
+msgstr "leap back if an enemy is next to you"
+
+#: ajout
+msgid "voir ce qui ne va pas"
+msgstr "see what's wrong"
+
+#: ajout
+msgid "voir d'où vient la fumée"
+msgstr "see where the smoke comes from"
+
+#: ajout
+msgid "{0} : S'EN MÊLER"
+msgstr "{0}: JOIN IN"
+
+#: ajout
+msgid "{0} : c'est à toi. {1}{2}"
+msgstr "{0}: it's yours. {1}{2}"
+
+#: ajout
+msgid "{0} : −{1} PV"
+msgstr "{0}: −{1} HP"
+
+#: ajout
+msgid "{0} ×{1}, niv. {2}"
+msgstr "{0} ×{1}, lv. {2}"
+
+#: ajout
+msgid "« Avec cette fumée, tout le pays passe me voir. Tenez, ce matin… »"
+msgstr "\"With this smoke, the whole land drops by. Why, just this morning…\""
+
+#: ajout
+msgid "« Bourse très, très lourde ! Toi pas secouer. »\nElle ne tinte pas du tout."
+msgstr "\"Purse very, very heavy! You not shake it.\"\nIt doesn't jingle at all."
+
+#: ajout
+msgid "« Cachette par là ! Toi venir seul. Très important, seul. »\nIl compte quelqu'un sur ses doigts."
+msgstr "\"Hideout that way! You come alone. Very important, alone.\"\nHe is counting someone on his fingers."
+
+#: ajout
+msgid "« Cent pièces, parole d'honneur ! »\nUne main sur le cœur, l'autre dans le dos, les doigts croisés."
+msgstr "\"A hundred coins, word of honour!\"\nOne hand on his heart, the other behind his back, fingers crossed."
+
+#: ajout
+msgid "« J'ai une cachette, pas loin. Tu m'épargnes, elle est à toi. »\nIl baisse les yeux, vexé."
+msgstr "\"I have a hideout, not far. Spare me and it's yours.\"\nHe looks down, offended."
+
+#: ajout
+msgid "« Ma cachette ! Vas-y, personne ne t'y attend. Vraiment personne. »\nTu n'avais rien demandé."
+msgstr "\"My hideout! Go on, nobody's waiting for you there. Really nobody.\"\nYou hadn't asked."
+
+#: ajout
+msgid "« Moi avoir cachette. Moi montrer. Moi pleurer un peu. »\nIl montre du doigt, sans hésiter."
+msgstr "\"Me have hideout. Me show. Me cry a little.\"\nHe points, without hesitating."
+
+#: ajout
+msgid "« Prends ma bourse. Mon courage est déjà parti. »\nIl tremble, et elle tinte."
+msgstr "\"Take my purse. My courage has already left.\"\nHe shakes, and it jingles."
+
+#: ajout
+msgid "« Toi fort. Moi petit. Bourse contre vie ? »\nIl la tient déjà ouverte. On voit les pièces."
+msgstr "\"You strong. Me small. Purse for life?\"\nHe's already holding it open. You can see the coins."
+
+#: ajout
+msgid "« À cloche-pied, on a le temps de regarder. »"
+msgstr "\"Hopping on one foot, you have time to look around.\""
+
+#: ajout
+msgid "À force, c'est venu tout seul."
+msgstr "With practice, it just came to you."
+
+#: ajout
+msgid "écarte la prochaine carte de statut"
+msgstr "wards off the next status card"
+
+#: ajout
+msgid "−{0} PD au plus proche, à {1} cases"
+msgstr "−{0} DP to the nearest, within {1} cells"
+
+#: ajout
+msgid "Une marmite fume comme une forge. Le cuisinier agite un couvercle, très digne.\n« Trois personnes sont déjà venues éteindre mon déjeuner. »"
+msgstr "A pot is smoking like a forge. The cook waves a lid, very dignified.\n\"Three people have already come to put out my lunch.\""

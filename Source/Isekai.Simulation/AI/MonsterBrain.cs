@@ -672,7 +672,7 @@ public static class MonsterBrain
 
             int distance = cell.DistanceTo(enemy.Position);
             if (distance < strike.Card.MinRange || distance > combat.EffectiveMaxRange(strike.Card, enemy.Position, cell)
-                || (strike.Card.RequiresLineOfSight && !HexPathfinder.HasLineOfSight(combat.Arena, enemy.Position, cell)))
+                || (strike.Card.RequiresLineOfSight && !combat.Sees(enemy.Position, cell)))
             {
                 continue;
             }

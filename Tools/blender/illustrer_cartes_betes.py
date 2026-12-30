@@ -31,7 +31,9 @@ UPRIGHT = {
     "shaman_salve": ("gobelin_sorcier", "Ranged_Magic_Spellcasting", .5, 26, .95, "ronces"), "lich_stitch": ("liche", "Ranged_Magic_Raise", .5, 40, .95, "notes"),
 }
 BEASTS = {"trophy_grinner": ("loup_alpha", "Attack", .4, 20, .95, None), "trophy_queen": ("reine_fourmi", "Shriek", .5, 26, .9, "miel"), "trophy_dragon": ("dragon_ancien", "Roar", .5, 30, 1.0, None)}
-CARDS |= UPRIGHT | BEASTS
+# Ce qu'on ramasse : un objet, sans os ni geste.
+OBJECTS = {"find_plant": ("ayapana", "", 0, 24, 1.12, None)}
+CARDS |= UPRIGHT | BEASTS | OBJECTS
 COLORS = {"notes": (.50, .90, .62), "poussiere": (.42, .33, .26), "ronces": (.24, .42, .18), "miel": (1.0, .55, .10), "dard": (1.0, .62, .15), "foudre": (.55, .85, 1.0)}
 MODELS, OUT, *only = sys.argv[sys.argv.index("--") + 1:]
 # Blender compte un chemin relatif depuis la racine du disque, pas depuis le dossier courant.
@@ -47,7 +49,7 @@ def shoot(name, model, clip, moment, angle, tight):
         gesture = next(t.strips[0].action for t in library.animation_data.nla_tracks if t.name == clip)
         for obj in list(bpy.data.objects):
             bpy.data.objects.remove(obj)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(MODELS, "characters" if upright else "creatures", model + ".glb"))
+    bpy.ops.import_scene.gltf(filepath=os.path.join(MODELS, "characters" if upright else "creatures" if clip else "gather", model + ".glb"))
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE"
     scene.render.film_transparent = True
@@ -55,22 +57,22 @@ def shoot(name, model, clip, moment, angle, tight):
     world = scene.world = bpy.data.worlds.new("Nuit")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (.13, .15, .24, 1)
-    rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    rig = next((o for o in bpy.data.objects if o.type == "ARMATURE"), None)
     if upright:
         rig.animation_data_create().action = gesture
         rig.animation_data.action_slot = gesture.slots[0]
         begin, end = gesture.frame_range
         scene.frame_set(int(begin + (end - begin) * moment))
-    else:
+    elif rig:
         rig.animation_data.action = None
-    for track in () if upright else rig.animation_data.nla_tracks:
+    for track in () if upright or not rig else rig.animation_data.nla_tracks:
         track.mute = track.name != clip
         if track.name == clip:
             strip = track.strips[0]
             scene.frame_set(int(strip.frame_start + (strip.frame_end - strip.frame_start) * moment))
     bpy.context.view_layer.update()
     graph = bpy.context.evaluated_depsgraph_get()
-    points = [o.matrix_world @ v.co for o in (m.evaluated_get(graph) for m in bpy.data.objects if m.type == "MESH" and m.parent) for v in o.data.vertices]
+    points = [o.matrix_world @ v.co for o in (m.evaluated_get(graph) for m in bpy.data.objects if m.type == "MESH" and (m.parent or not rig)) for v in o.data.vertices]
     turn = math.radians(angle)
     look = Vector((math.sin(turn), -math.cos(turn), .22)).normalized()
     camera = scene.camera = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))

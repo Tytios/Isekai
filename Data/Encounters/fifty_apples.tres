@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="EncounterResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/EncounterResource.cs" id="s"]
+[ext_resource type="Script" path="res://Scripts/Data/EncounterChoiceResource.cs" id="c"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/cart.glb" id="p0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/crate.glb" id="p1"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/sack.glb" id="p2"]
+[ext_resource type="Resource" path="res://Data/Taverns/Locals/paysanne.tres" id="w0"]
+[ext_resource type="Resource" path="res://Data/Items/apple_basket.tres" id="i_apple_basket"]
+
+[sub_resource type="Resource" id="o0"]
+script = ExtResource("c")
+Label = "REDRESSER LA CARRIOLE"
+Hint = "Fatigant."
+Reply = "Elle retombe sur ses roues, à peu près. « Quarante-neuf, donc. Tenez, pour la peine. »"
+Stamina = -12
+Copper = 26
+
+[sub_resource type="Resource" id="o1"]
+script = ExtResource("c")
+Label = "CHERCHER LA CINQUANTIÈME"
+Hint = "Long."
+Reply = "Elle était sous ton pied depuis le début. Personne ne fait de remarque. Elle t'offre un panier."
+Stamina = -6
+Gets = ExtResource("i_apple_basket")
+
+[resource]
+script = ExtResource("s")
+Id = "fifty_apples"
+Title = "Des pommes partout"
+Prompt = "aider à ramasser les pommes"
+Text = "La carriole est sur le flanc, les pommes sont partout. Sa propriétaire compte.
+« Il y en avait cinquante. J'en ai quarante-neuf. »"
+OnTrail = true
+Trail = 3
+FromHour = 0.0
+ToHour = 24.0
+Props = [ExtResource("p0"), ExtResource("p1"), ExtResource("p2")]
+PropSpots = Array[Vector3]([Vector3(0, 0, 20), Vector3(2.1, 0.3, 35), Vector3(1.7, 1.6, 80)])
+Lean = 52.0
+People = [ExtResource("w0")]
+PeopleSpots = Array[Vector3]([Vector3(1.3, -1.9, 320)])
+Choices = [SubResource("o0"), SubResource("o1")]

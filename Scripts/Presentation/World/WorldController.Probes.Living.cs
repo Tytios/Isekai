@@ -368,7 +368,8 @@ public partial class WorldController
             StandOn(cell);
             if (EncounterGround(cell) == encounter.ByRoad)
             {
-                _encounters = new EncounterState { Slot = Encounters.SlotOf(Today, WorldHour), Id = encounter.Id, CellQ = cell.Q, CellR = cell.R };
+                _trailLog = _trailLog with { Open = encounter.OnTrail ? Trails.Toward(encounter.Trail, cell, System.Array.Empty<HexCoord>()) : null };
+                _encounters = encounter.OnTrail ? new EncounterState() : new EncounterState { Slot = Encounters.SlotOf(Today, WorldHour), Id = encounter.Id, CellQ = cell.Q, CellR = cell.R };
                 StageEncounter(encounter, cell);
                 return true;
             }
