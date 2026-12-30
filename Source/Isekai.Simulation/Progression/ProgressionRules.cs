@@ -59,18 +59,23 @@ public sealed record ProgressionRules
     /// </summary>
     public int MasteryPerLevel { get; init; }
 
-    /// <summary>Variation de l'XP par niveau d'écart avec le monstre (0,25 = ±25 % par niveau).</summary>
+    /// <summary>XP en plus par niveau du monstre au-dessus du héros (0,25 = +25 % par niveau).</summary>
     public float XpPerLevelGap { get; init; } = 0.25f;
 
-    /// <summary>Multiplicateur minimal : un monstre bien plus faible ne rapporte presque rien.</summary>
-    public float MinXpMultiplier { get; init; } = 0.1f;
+    /// <summary>
+    /// Part d'XP d'un monstre plus faible : un niveau en dessous, deux, trois… ; la dernière vaut pour tout ce qui est
+    /// plus loin. Une bête du même coin reste rentable, une bête du début ne l'est plus.
+    /// </summary>
+    public IReadOnlyList<float> XpBelow { get; init; } = new[] { 0.8f, 0.55f, 0.35f, 0.2f, 0.1f, 0.05f };
 
     /// <summary>Multiplicateur maximal : la prise de risque est récompensée, avec un plafond.</summary>
     public float MaxXpMultiplier { get; init; } = 2f;
 
     /// <summary>Multiplicateur d'XP selon l'écart de niveau (§7.2, §7.9).</summary>
     public float XpMultiplier(int heroLevel, int monsterLevel)
-        => Math.Clamp(1f + (monsterLevel - heroLevel) * XpPerLevelGap, MinXpMultiplier, MaxXpMultiplier);
+        => monsterLevel < heroLevel
+            ? XpBelow[Math.Min(heroLevel - monsterLevel, XpBelow.Count) - 1]
+            : Math.Min(1f + ((monsterLevel - heroLevel) * XpPerLevelGap), MaxXpMultiplier);
 
     /// <summary>Niveau atteint avec <paramref name="xp"/> XP cumulée, d'après des seuils.</summary>
     public static int LevelFor(int xp, IReadOnlyList<int> thresholds)

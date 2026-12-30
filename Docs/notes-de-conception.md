@@ -235,7 +235,7 @@ Embellir sans ajouter un polygone ni refaire une texture : dans un style à face
 
 ### 6.2 bis Niveaux lents et pouvoirs (28/12/2026, demandé par l'auteur, réalisé)
 
-- **Niveaux lents** : 450 points pour le niveau 2, soit 20 à 30 bêtes du début ; ensuite toujours plus. Les quêtes rapportent le double d'avant : c'est la voie rapide. Les cartes, elles, montent comme avant : quelque chose progresse à chaque combat.
+- **Niveaux de plus en plus lents** (courbe revue le 30/12/2026, décidé avec l'auteur) : en bêtes de son niveau, 12 pour le niveau 2, 38 pour passer du 10 au 11, 75 pour le 40 (12 × racine du niveau). Pas de vraie exponentielle : les derniers niveaux seraient interminables. Une bête plus faible rapporte 80, 55, 35, 20, 10 puis 5 % (1 à 6 niveaux d'écart) ; une plus forte 125 puis 150 %, le plafond, pour qu'on ne chasse pas de loin des bêtes trop fortes. Les cartes suivent les mêmes écarts. Les quêtes rapportent le double d'avant : c'est la voie rapide. Les cartes, elles, montent comme avant : quelque chose progresse à chaque combat.
 - **Départ pauvre** : niveau 1, 23 PV, une épée usée à 80 %, ni chapeau ni gants, 3 pièces. On garde 3 cartes de départ : à 2, avec des niveaux aussi lents, on jouerait vingt combats à l'identique.
 - **Un pouvoir tous les 5 niveaux**, un parmi trois (`HeroPowers`). Une compétence ajoute un chiffre, un pouvoir change la façon de jouer. Première version **jugée bien trop forte par l'auteur** (une carte gratuite par tour) : règle retenue, **jamais de carte ni d'attaque gratuite**, 1 PD d'économie au plus par effet, et une attaque coûte toujours au moins 1.
 - Les compétences qui donnaient trop ont baissé aussi : Curée 1 PD, Ouverture parfaite +1, Enchaînement net +1, Riposte +1, Garde haute 2, Peau dure +3.

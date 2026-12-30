@@ -28,7 +28,10 @@ public class ProgressionTests
         Assert.Equal(1f, Rules.XpMultiplier(2, 2));
         Assert.Equal(1.5f, Rules.XpMultiplier(2, 4));
         Assert.Equal(2f, Rules.XpMultiplier(1, 10));
-        Assert.Equal(0.1f, Rules.XpMultiplier(10, 1));
+        Assert.Equal(0.05f, Rules.XpMultiplier(10, 1));
+
+        // Plus l'écart se creuse, moins la bête rapporte, sans jamais tomber à rien.
+        Assert.Equal(new[] { 1f, 0.8f, 0.55f, 0.35f, 0.2f, 0.1f, 0.05f }, System.Linq.Enumerable.Range(0, 7).Select(gap => Rules.XpMultiplier(10, 10 - gap)));
     }
 
     [Fact]
@@ -110,7 +113,7 @@ public class ProgressionTests
         CombatRewards rewards = CombatRewards.Compute(combat, heroUnit, Rules);
 
         Assert.False(rewards.Cards.ContainsKey(TestCards.SpitStatus.Id));
-        Assert.Equal(1, rewards.Cards["strike"].Xp);
+        Assert.Equal(2, rewards.Cards["strike"].Xp); // quatre niveaux d'écart : 20 %
         Assert.Equal(0, rewards.CharacterXp);
     }
 

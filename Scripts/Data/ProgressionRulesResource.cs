@@ -56,8 +56,9 @@ public partial class ProgressionRulesResource : Resource
     [Export(PropertyHint.Range, "0,1,0.05")]
     public float XpPerLevelGap { get; set; } = 0.25f;
 
-    [Export(PropertyHint.Range, "0,1,0.05")]
-    public float MinXpMultiplier { get; set; } = 0.1f;
+    /// <summary>Part d'XP d'un monstre plus faible de 1, 2, 3… niveaux ; la dernière vaut au-delà.</summary>
+    [Export]
+    public float[] XpBelow { get; set; } = { 0.8f, 0.55f, 0.35f, 0.2f, 0.1f, 0.05f };
 
     [Export(PropertyHint.Range, "1,5,0.1")]
     public float MaxXpMultiplier { get; set; } = 2f;
@@ -77,7 +78,7 @@ public partial class ProgressionRulesResource : Resource
         SeasonedHpPerLevel = SeasonedHpPerLevel,
         MasteryPerLevel = MasteryPerLevel,
         XpPerLevelGap = XpPerLevelGap,
-        MinXpMultiplier = MinXpMultiplier,
+        XpBelow = XpBelow.ToArray(),
         MaxXpMultiplier = MaxXpMultiplier,
     };
 }

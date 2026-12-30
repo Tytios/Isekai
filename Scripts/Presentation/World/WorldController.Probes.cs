@@ -205,6 +205,11 @@ public partial class WorldController
     /// <summary>Tout ce qu'une recette ou une ressource nomme existe, et rien ne s'achète moins cher qu'il ne se revend.</summary>
     private void ProbeCatalog()
     {
+        // L'effort par niveau, en bêtes de son niveau : court au début, toujours plus long ensuite.
+        int[] steps = Progression.CharacterLevelThresholds;
+        float[] foes = steps.Select((xp, i) => (xp - (i == 0 ? 0 : steps[i - 1])) / (float)((i + 1) * Progression.CharacterXpPerMonsterLevel)).ToArray();
+        Probe(foes[0] <= 15f && foes[^1] >= 5f * foes[0] && foes.Zip(foes.Skip(1)).All(p => p.Second >= p.First), "les niveaux ne sont pas de plus en plus longs");
+
         foreach (RecipeResource recipe in Catalog.Recipes)
         {
             Probe(recipe.Ingredients.Count > 0 && recipe.Ingredients.Keys.All(_itemsById.ContainsKey), $"recette {recipe.Id} : ingrédient inconnu");
