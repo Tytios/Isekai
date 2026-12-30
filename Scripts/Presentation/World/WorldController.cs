@@ -785,6 +785,11 @@ public partial class WorldController : Node3D
         _fog.Remember(CellRuns.Decode(save.World.Explored));
         _exploredRuins.UnionWith(save.World.ExploredRuins.Select(ParseCell).OfType<HexCoord>());
         _blessings.Restore(save.Hero.Blessings);
+        foreach ((string dungeon, OutingRecord record) in save.Hero.Outings)
+        {
+            _outingRecords[dungeon] = record;
+        }
+
         foreach ((string key, int day) in save.World.ShrineDays)
         {
             if (ParseCell(key) is { } cell)
@@ -867,6 +872,7 @@ public partial class WorldController : Node3D
             Look = _look,
             Meal = _meal,
             Blessings = _blessings.Capture(),
+            Outings = _outingRecords.ToDictionary(o => o.Key, o => o.Value),
             Horse = _ownsHorse,
             PracticeRecord = _practiceRecord,
             Perfect = _upkeep.Perfect.ToList(),
@@ -941,7 +947,7 @@ public partial class WorldController : Node3D
         _progress = new HeroProgress(Progression.ToRules(), level, Hero.Weapons.SelectMany(w => w.Cards).Select(c => c.Id), Hero.Deck.Select(c => c.Id));
 
         // Le coup de chaque maître de donjon.
-        foreach (CardResource card in Catalog.Dungeons.Select(d => d.MasterCard).OfType<CardResource>().SelectMany(c => c.WithEvolutions()))
+        foreach (CardResource card in Catalog.Dungeons.SelectMany(d => d.DeepCards.Append(d.MasterCard)).OfType<CardResource>().SelectMany(c => c.WithEvolutions()))
         {
             _cardsById[card.Id] = card;
         }
@@ -2207,6 +2213,7 @@ public partial class WorldController : Node3D
         EndLoneFight(session, byCombatant);
         if (session.Outcome == CombatOutcome.Defeat && !spared)
         {
+            LoseHaul();
             LeaveDen();
             ChooseReturn(fallenAt);
         }

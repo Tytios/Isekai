@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/outing_wall.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="s_Block"]
+[ext_resource type="Script" path="res://Scripts/Data/BraceEffectResource.cs" id="s_Brace"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_Block")
+Amount = 5
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("s_Brace")
+Amount = 6
+
+[resource]
+script = ExtResource("card")
+Id = "outing_wall"
+Name = "Dos au mur"
+Description = "{block} de parade. Et le premier qui approche prend {dmg} dégâts, et s’arrête là."
+Kind = 1
+Targeting = 1
+Cost = 5
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = true
+Effects = [SubResource("e0"), SubResource("e1")]
+AnimationName = "Melee_2H_Idle"
+DelayedAnimationName = "Melee_2H_Attack_Stab"
+Strike = 0
+Illustration = ExtResource("art")

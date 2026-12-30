@@ -66,7 +66,7 @@ namespace Isekai.Simulation.Network;
 public abstract record NetMessage
 {
     /// <summary>Version du protocole : l'hôte refuse un invité d'une autre version.</summary>
-    public const int Version = 18;
+    public const int Version = 19;
 
     /// <summary>Port UDP par défaut.</summary>
     public const int DefaultPort = 24680;
@@ -227,8 +227,8 @@ public sealed record DenSnapshotMessage(List<DenFigure> Figures, bool Fighting) 
 /// <summary>Invité → hôte : il frappe ce garde.</summary>
 public sealed record StrikeMessage(int Target) : NetMessage;
 
-/// <summary>Hôte → invité : sa part d'un coffre ouvert à deux, ou un noyau que le sort lui a donné.</summary>
-public sealed record SpoilsMessage(string Title, Dictionary<string, int> Items, int Copper, string Den = "") : NetMessage;
+/// <summary>Hôte → invité : sa part d'un coffre ouvert à deux, un noyau que le sort lui a donné, ou les cartes d'une expédition finie ensemble.</summary>
+public sealed record SpoilsMessage(string Title, Dictionary<string, int> Items, int Copper, string Den = "", List<string>? Cards = null) : NetMessage;
 
 // ───────────────────────────── Un combat sur deux écrans ─────────────────────────────
 

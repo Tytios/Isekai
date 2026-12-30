@@ -1176,6 +1176,31 @@ L'univers et l'histoire du héros sont dans `Docs/lore.md`.
 - La tête des grandes bêtes vaincues va au mur chez les parents (six places, les plus belles), et un souvenir de chaque
   donjon vidé sur l'étagère. Rien à ramasser : on les trouve en rentrant.
 
+### 10.13 L'expédition, essai de la boucle de jeu (30/12/2026, demandé par l'auteur ; un seul donjon)
+
+**Pourquoi.** L'auteur : la boucle de jeu est ce qui compte le plus. À garder de Satisfactory : ce qu'on débloque fait tout
+repenser ; de Hunt : Showdown : on a envie d'y retourner malgré la perte. À éviter : l'accumulation d'objets et de mécaniques
+sans but (No Man's Sky), et « nouvelle zone, nouvelle ressource, même chose » (Enshrouded). Essai sur les **Caves du
+Vieux-Moulin** seulement. Critère : après cinq sorties, l'auteur en veut-il une sixième ? Sinon on change, sans l'étendre.
+
+- **S'enfoncer ou remonter.** Sous la salle de Grand-Panse, une trappe mène à cinq étages de deux salles, aux murs différents à
+  chaque sortie. Au bout de chacun : remonter, ou choisir entre deux passages, chacun avec son danger et ce qui le paie :
+  là où ça grouille (plus de monde, deux fois plus de pièces), dans le noir (chance de pièce rare), les pieds dans l'eau
+  (trois fois plus de trouvailles). Des braises où souffler aux étages 2 et 4. Une fois la trappe connue, on y descend
+  directement depuis le porche, qui affiche le record.
+- **Ce qu'on risque.** Rien n'est acquis avant d'être remonté. Tombé, on laisse en bas la moitié des trouvailles et des pièces
+  de cette sortie, et les cartes trouvées ; jamais l'équipement, les pièces rares, les objets d'une histoire, ni ce qu'on
+  avait en entrant.
+- **Ce qui change la partie.** Aux étages 3 et 5, un gardien ; dans son coffre, une carte à choisir parmi deux. Quatre en tout,
+  autour d'une idée : **faire venir l'ennemi à soi** au lieu d'aller le frapper (crochet, colle, dos au mur, farine qui
+  explose). La colle brûle, le crochet amène sur la garde : elles se préparent l'une l'autre, seul ou à deux.
+- **Ce que ça ouvre.** Remonté de l'étage 3 pour la première fois, on rapporte un plan : la Carrière éteinte est sur la carte.
+- **À deux.** L'ami suit d'étage en étage sans rien demander et remonte avec les mêmes cartes. Dans cet essai, il garde sa part
+  s'il tombe.
+- **Limites connues.** Quitter le jeu en bas garde les objets (pas les cartes). La durée (visée : 20 à 30 minutes) et l'envie
+  de recommencer ne se mesurent qu'en jouant ; la difficulté a été mesurée combat par combat, à pleine santé
+  (`--balance=dungeon --only=moulin_1` à `moulin_5`) : l'étage 1 convient au niveau 4, l'étage 5 au niveau 7 ou 8.
+
 ## 11. PNJ
 
 - Approche hybride :

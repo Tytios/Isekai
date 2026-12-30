@@ -6,6 +6,7 @@
 
 | | Quoi | Depuis |
 |---|---|---|
+| ⏸️ | **Essai de la boucle de jeu, à jouer cinq fois** : la trappe sous Grand-Panse, au Vieux-Moulin ; cinq étages, remonter ou s’enfoncer, moitié du butin perdue si tu tombes, quatre cartes à rapporter. As-tu envie d’une sixième ? | 30/12 |
 | ⏸️ | **Prochaine partie à jouer** : les 24 retours sont dedans ; dis-moi surtout pour la parade, le butin et la discrétion, et si les niveaux montent à la bonne vitesse ; nom « Le Rieur » à valider (raccourci « Ponderis » du bureau) | 28/12 |
 | ⏸️ | **Graveur de runes** : pour plus tard ; une rune gravée sur l’arme ou l’armure avec un noyau pur, et l’aura qu’elle dégage | 28/12 |
 | ⏸️ | **Une maison à toi, un compagnon** : gardés pour plus tard, à ta demande | 26/12 |
@@ -18,7 +19,7 @@
 | ⏸️ | **Trois histoires et six épreuves de rang** : textes provisoires de ma main (et ceux des premiers jours), à corriger (résumés dans `Docs/lore.md`, §9 bis) | 26/12 |
 | ⏸️ | **Sept nouvelles musiques** : je ne peux pas les entendre ; me dire lesquelles changer (donjons, donjons profonds, capitale, neige, trois airs de fête) | 27/12 |
 | ⏸️ | **Manette** : l'essayer avec une vraie, je n'ai pu que simuler ses boutons | 25/12 |
-| ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` (refait le 30/12) à ton ami et l'essayer entre deux ordinateurs | 27/12 |
+| ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` (refait le 30/12 au soir : l’ancien ne marche plus) à ton ami et l'essayer entre deux ordinateurs | 27/12 |
 | ⏸️ | **Images de trismega** : confirmer leur licence avant de vendre (cinématique, gueules des bêtes, bannières) | 24/12 |
 | ⏸️ | **Noms à valider** : Élumine et les petits dieux (Ceux des Racines, la Dormeuse, le Vieux Têtu, Sans-Semelle, la Siffleuse), capitale, zones, villages, habitants, qui vit avec qui, qui vend quoi et qui est maître de quel métier | 25/12 |
 | ⏸️ | **Nouveautés du 27/12 à essayer** : noms et textes provisoires des neuf bêtes, des services et de la collection ; argent du rang A et S très réduit, à confirmer | 27/12 |

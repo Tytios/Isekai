@@ -84,6 +84,9 @@ public partial class DenView : Node3D
     /// <summary>Les marches qui remontent au jour.</summary>
     public Node3D? WayOut { get; private set; }
 
+    /// <summary>La trappe, s'il y a quelque chose en dessous.</summary>
+    public Node3D? Hatch { get; private set; }
+
     /// <summary>L'objet posé à cet endroit du plan.</summary>
     public Node3D? PropAt(Vec2 at) => _placed.Find(p => Vec2.Distance(p.At, at) < 0.05f).Node;
 
@@ -97,7 +100,7 @@ public partial class DenView : Node3D
 
     private void ApplyQuality() => GraphicsProfile.Apply(Air, Game.Instance.Settings.Quality, bounce: true, mist: true);
 
-    public static DenView Create(DenPlan plan, Vector3 under, DenStyle style = DenStyle.Bandits)
+    public static DenView Create(DenPlan plan, Vector3 under, DenStyle style = DenStyle.Bandits, bool hatch = false)
     {
         var view = new DenView { Name = "Den", Plan = plan };
         view._glow = style switch
@@ -143,6 +146,15 @@ public partial class DenView : Node3D
                     view.Chest = node;
                 }
             }
+        }
+
+        if (hatch)
+        {
+            DenRoom last = plan.Rooms[^1];
+            Vec2 away = plan.Hatch - last.Center;
+            view.Hatch = view.Put(Modules + "den_hatch.glb", plan.Hatch, Mathf.Atan2(-away.X, -away.Y));
+            // Une lueur d'en bas : on la devine depuis l'entrée de la salle.
+            view.Light(plan.Hatch, 3.2f, 1.6f, 0.35f, Embers);
         }
 
         view.Light(Vec2.Zero, 7.5f, 2.2f);

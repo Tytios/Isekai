@@ -1,0 +1,115 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Isekai.Simulation.Common;
+
+namespace Isekai.Simulation.Living;
+
+/// <summary>Ce qui attend au bout d'un passage : son danger, et ce qui le paie.</summary>
+public enum OutingWay
+{
+    /// <summary>Du monde partout ; ils ont les poches pleines.</summary>
+    Crowd,
+
+    /// <summary>Noir complet ; personne n'a pu fouiller avant.</summary>
+    Dark,
+
+    /// <summary>L'eau monte ; elle a tout charrié jusque-là.</summary>
+    Water,
+}
+
+/// <summary>Ce que le héros garde de ses expéditions dans un donjon.</summary>
+/// <param name="Count">Combien de fois il est passé sous la trappe.</param>
+/// <param name="Deepest">L'étage le plus bas d'où il est remonté sur ses jambes.</param>
+public sealed record OutingRecord(int Count = 0, int Deepest = 0);
+
+/// <summary>
+/// L'expédition (demande de l'auteur du 30/12/2026, essai sur un seul donjon) : sous le donjon, des étages qui changent à
+/// chaque sortie. En bas de chacun, on remonte avec ce qu'on a, ou l'on s'enfonce pour davantage.
+/// </summary>
+public static class Outings
+{
+    /// <summary>Salles d'un étage : une sortie complète doit tenir en une demi-heure.</summary>
+    public const int Rooms = 2;
+
+    /// <summary>Un étage sur deux, des braises où souffler.</summary>
+    public static bool HasEmbers(int depth) => depth % 2 == 0;
+
+    /// <summary>Les murs d'un passage ; la règle de ses combats en découle.</summary>
+    public static DenStyle StyleOf(OutingWay way) => way switch { OutingWay.Dark => DenStyle.Quarry, OutingWay.Water => DenStyle.Cistern, _ => DenStyle.Camp };
+
+    /// <summary>Le nom d'un étage : à chaque sortie d'autres murs, les mêmes pour deux joueurs.</summary>
+    public static string FloorId(string dungeon, int number, int depth, OutingWay way) => $"{dungeon}#{number}-{depth}-{(int)way}";
+
+    /// <summary>Les deux passages qui s'ouvrent vers cet étage, toujours différents.</summary>
+    public static (OutingWay Left, OutingWay Right) Ways(int seed, string dungeon, int number, int depth)
+    {
+        OutingWay[] all = Enum.GetValues<OutingWay>();
+        SeededRandom random = Draw.For(seed, "outing-" + dungeon, number, depth);
+        int left = random.Next(0, all.Length);
+        return (all[left], all[(left + 1 + random.Next(0, all.Length - 1)) % all.Length]);
+    }
+
+    /// <summary>Occupants de chaque salle.</summary>
+    public static IReadOnlyList<int> Crowds(OutingWay way, int crowd) => Enumerable.Repeat(way == OutingWay.Crowd ? crowd + 1 : crowd, Rooms).ToList();
+
+    /// <summary>Le coffre d'un étage, en cuivre.</summary>
+    public static int Hoard(int level, OutingWay way) => (int)Math.Round((10 + (6 * level)) * (way == OutingWay.Crowd ? 2 : 1.0));
+
+    /// <summary>Combien de fois on pioche dans la table des trouvailles.</summary>
+    public static int Finds(OutingWay way) => way == OutingWay.Water ? 3 : 1;
+
+    /// <summary>Chances sur cent d'une pièce rare qu'on n'a pas.</summary>
+    public static int RareChance(OutingWay way) => way == OutingWay.Dark ? 25 : 0;
+}
+
+/// <summary>
+/// Une sortie en cours : ce qu'on avait en entrant, et ce qu'on y a gagné. Tant qu'on n'est pas remonté, rien n'est acquis.
+/// </summary>
+public sealed class Outing
+{
+    private readonly Dictionary<string, int> _before;
+    private readonly int _copper;
+    private readonly List<string> _cards = new();
+
+    /// <param name="number">Rang de cette sortie : il change les étages.</param>
+    /// <param name="bag">Le sac en entrant.</param>
+    /// <param name="copper">La bourse en entrant.</param>
+    public Outing(int number, IEnumerable<KeyValuePair<string, int>> bag, int copper)
+    {
+        Number = number;
+        _before = bag.ToDictionary(b => b.Key, b => b.Value, StringComparer.Ordinal);
+        _copper = copper;
+    }
+
+    public int Number { get; }
+
+    /// <summary>L'étage où l'on est ; 0 : encore dans le donjon ordinaire.</summary>
+    public int Depth { get; private set; }
+
+    public OutingWay Way { get; private set; }
+
+    /// <summary>Cartes trouvées, à apprendre une fois remonté.</summary>
+    public IReadOnlyList<string> Cards => _cards;
+
+    public void GoDown(OutingWay way)
+    {
+        Depth++;
+        Way = way;
+    }
+
+    public void Find(string card) => _cards.Add(card);
+
+    /// <summary>Ce que le sac a de plus qu'en entrant.</summary>
+    public SortedDictionary<string, int> Haul(IEnumerable<KeyValuePair<string, int>> bag)
+        => new(bag.Select(b => (b.Key, More: b.Value - _before.GetValueOrDefault(b.Key))).Where(b => b.More > 0).ToDictionary(b => b.Key, b => b.More), StringComparer.Ordinal);
+
+    public int CopperHaul(int purse) => Math.Max(0, purse - _copper);
+
+    /// <summary>
+    /// Ce qui reste en bas quand on tombe : la moitié de chaque trouvaille, arrondie contre le héros. Jamais ce qu'il avait
+    /// en entrant, ni ce que <paramref name="isSafe"/> protège (équipement, pièces rares, objets d'une histoire).
+    /// </summary>
+    public (SortedDictionary<string, int> Items, int Copper) Lost(IEnumerable<KeyValuePair<string, int>> bag, int purse, Func<string, bool> isSafe)
+        => (new(Haul(bag).Where(h => !isSafe(h.Key)).ToDictionary(h => h.Key, h => (h.Value + 1) / 2), StringComparer.Ordinal), CopperHaul(purse) / 2);
+}

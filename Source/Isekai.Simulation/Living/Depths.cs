@@ -73,6 +73,9 @@ public sealed class Depths
     /// <summary>Donjons où rien ne bouge : le héros y est, ou a promis de s'en occuper pendant une absence.</summary>
     public Func<string, bool> IsHeld { get; set; } = _ => false;
 
+    /// <summary>Un étage d'expédition, quitté : il ne reviendra pas.</summary>
+    public void Forget(string id) => _states.Remove(id);
+
     public DungeonState StateOf(string id) => _states.GetValueOrDefault(id) ?? new DungeonState(id);
 
     /// <summary>Déclare un donjon ; son état vient de la sauvegarde, ou de son premier jour.</summary>

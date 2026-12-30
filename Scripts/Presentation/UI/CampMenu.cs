@@ -21,8 +21,8 @@ namespace Isekai.Presentation.UI;
 /// </remarks>
 public partial class CampMenu : CanvasLayer
 {
-    private const float CardWidth = 158f;
-    private const float CardHeight = 250f;
+    internal const float CardWidth = 158f;
+    internal const float CardHeight = 250f;
 
     private static readonly Color XpColor = Inks.Awakening;
     private static readonly Color ReadyColor = Inks.Good;

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/shadow_hound.tres" id="shadow_hound"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_raider.tres" id="goblin_raider"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_shaman.tres" id="goblin_shaman"]
+[ext_resource type="Resource" path="res://Data/Monsters/stone_golem.tres" id="stone_golem"]
+
+[resource]
+script = ExtResource("script")
+Look = "den"
+Id = "moulin_5"
+Name = "Sous la Meule"
+Level = 7
+Rooms = 2
+Crowd = 2
+Style = 1
+Dwellers = [ExtResource("shadow_hound"), ExtResource("goblin_raider"), ExtResource("goblin_shaman")]
+DwellerToughness = 0.8
+Master = ExtResource("stone_golem")
+MasterName = "La Meule"
+MasterToughness = 0.8
+BlowName = "Encore un tour"
+BlowDamage = 11
+BlowGround = 4
+BlowShape = 2
+BlowReach = 1
+AngryShape = 2
+AngryReach = 2
+Rage = 2
+AngryCry = "Elle tourne plus vite."
+Story = "La meule tournait encore, trente ans après. Personne n’avait pensé à lui dire non plus."

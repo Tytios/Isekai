@@ -109,6 +109,15 @@ public partial class DungeonResource : Resource
     [Export]
     public ItemResource? RarePiece { get; set; }
 
+    /// <summary>Les étages sous la trappe du maître, du premier au plus bas (vide : il n'y en a pas), voir <see cref="Outings"/>.</summary>
+    [ExportGroup("Expédition")]
+    [Export]
+    public Godot.Collections.Array<DungeonResource> Below { get; set; } = new();
+
+    /// <summary>Les cartes qu'on ne trouve que là-dessous, chez ceux qui gardent un étage.</summary>
+    [Export]
+    public Godot.Collections.Array<CardResource> DeepCards { get; set; } = new();
+
     /// <summary>Ce qu'on voit depuis le seuil.</summary>
     [ExportGroup("Récit")]
     [Export(PropertyHint.MultilineText)]

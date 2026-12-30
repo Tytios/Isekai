@@ -129,7 +129,8 @@ public sealed record DenNook(int Index, DenSide Side, DenRoom Room, float Yaw, V
 /// <param name="Strength">Bandits qui vivent dans le repaire.</param>
 /// <param name="Crowds">Occupants de chaque salle du donjon.</param>
 /// <param name="Sides">Ses passages de côté.</param>
-public sealed record DenAddress(string? Dungeon, DenStyle Style, int Number = 0, int Strength = 0, List<int>? Crowds = null, List<DenSide>? Sides = null);
+/// <param name="Hatch">Une trappe s'ouvre dans la dernière salle.</param>
+public sealed record DenAddress(string? Dungeon, DenStyle Style, int Number = 0, int Strength = 0, List<int>? Crowds = null, List<DenSide>? Sides = null, bool Hatch = false);
 
 /// <summary>
 /// Le plan d'un repaire de bandits : une entrée, deux salles, l'antre du chef, et des couloirs qui tournent.
@@ -189,6 +190,9 @@ public sealed class DenPlan
 
     /// <summary>Le coffre du chef.</summary>
     public Vector2 Chest { get; private set; }
+
+    /// <summary>Où s'ouvre une trappe, dans la dernière salle : de l'autre côté du fauteuil, face au coffre.</summary>
+    public Vector2 Hatch { get; private set; }
 
     /// <summary>Le souterrain de cette adresse.</summary>
     public static DenPlan At(int seed, DenAddress den) => den.Dungeon is { } id ? Dungeon(seed, id, den.Style, den.Crowds ?? new List<int>(), den.Sides) : For(seed, den.Number, den.Strength);
@@ -339,6 +343,7 @@ public sealed class DenPlan
                 posts.Add(post with { At = seated ? spot : Settle(spot, center), Yaw = post.Yaw + yaw, Other = post.Other + yaw });
             }
 
+            Hatch = center + Rotate(new Vector2(-2.4f, -radius + 2.4f), yaw);
             _rooms.Add(new DenRoom(center, radius, posts, lair));
             at = exit;
         }

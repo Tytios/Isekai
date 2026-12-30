@@ -33,6 +33,9 @@ UPRIGHT = {
 BEASTS = {"trophy_grinner": ("loup_alpha", "Attack", .4, 20, .95, None), "trophy_queen": ("reine_fourmi", "Shriek", .5, 26, .9, "miel"), "trophy_dragon": ("dragon_ancien", "Roar", .5, 30, 1.0, None)}
 # Ce qu'on ramasse : un objet, sans os ni geste.
 OBJECTS = {"find_plant": ("ayapana", "", 0, 24, 1.12, None)}
+# Les cartes de l'expédition : leurs objets sont modelés par generer_expedition.py, dans un dossier de travail (sous « gather »).
+OBJECTS |= {"outing_blast": ("outing_blast", "", 0, 20, 1.1, "miel"), "outing_hook": ("outing_hook", "", 0, 28, 1.05, None),
+            "outing_glue": ("outing_glue", "", 0, 24, 1.1, None), "outing_wall": ("outing_wall", "", 0, 26, 1.05, "poussiere")}
 CARDS |= UPRIGHT | BEASTS | OBJECTS
 COLORS = {"notes": (.50, .90, .62), "poussiere": (.42, .33, .26), "ronces": (.24, .42, .18), "miel": (1.0, .55, .10), "dard": (1.0, .62, .15), "foudre": (.55, .85, 1.0)}
 MODELS, OUT, *only = sys.argv[sys.argv.index("--") + 1:]
@@ -178,6 +181,6 @@ def compose(path, name, effect):
 
 
 for card, (model, clip, moment, angle, tight, effect) in CARDS.items():
-    if not only or card in only:
+    if card in only or (not only and not card.startswith("outing_")):
         compose(shoot(card, model, clip, moment, angle, tight), card, effect)
         print("carte", card)

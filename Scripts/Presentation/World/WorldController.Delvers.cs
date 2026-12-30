@@ -36,6 +36,14 @@ public partial class WorldController
 
     /// <summary>Quelqu'un est-il passé avant le héros ? Décidé avant de peupler les salles.</summary>
     /// <returns>La salle où ils se reposent (−1 : l'entrée).</returns>
+    /// <summary>Personne d'autre ne descend jusque-là.</summary>
+    private int NoCrew()
+    {
+        _crew = null;
+        _crewJoined = false;
+        return -1;
+    }
+
     private int SendCrewAhead(DungeonSite site, Delve land, Depths depths)
     {
         _crew = null;

@@ -9,6 +9,15 @@
 [ext_resource type="Resource" path="res://Data/Monsters/hobgoblin.tres" id="hobgoblin"]
 [ext_resource type="Resource" path="res://Data/Cards/skill_belly.tres" id="gift"]
 [ext_resource type="Resource" path="res://Data/Items/mill_tally.tres" id="keepsake"]
+[ext_resource type="Resource" path="res://Data/Outings/moulin_1.tres" id="below1"]
+[ext_resource type="Resource" path="res://Data/Outings/moulin_2.tres" id="below2"]
+[ext_resource type="Resource" path="res://Data/Outings/moulin_3.tres" id="below3"]
+[ext_resource type="Resource" path="res://Data/Outings/moulin_4.tres" id="below4"]
+[ext_resource type="Resource" path="res://Data/Outings/moulin_5.tres" id="below5"]
+[ext_resource type="Resource" path="res://Data/Cards/outing_blast.tres" id="deep_blast"]
+[ext_resource type="Resource" path="res://Data/Cards/outing_hook.tres" id="deep_hook"]
+[ext_resource type="Resource" path="res://Data/Cards/outing_glue.tres" id="deep_glue"]
+[ext_resource type="Resource" path="res://Data/Cards/outing_wall.tres" id="deep_wall"]
 
 [resource]
 script = ExtResource("script")
@@ -40,3 +49,5 @@ Keepsake = ExtResource("keepsake")
 Threshold = "Ça sent la farine rance. En bas, quelqu’un rit, puis quelqu’un prend une gifle."
 Hearsay = "« Le vieux moulin, {lieu}. Les gobelins y vont pour la farine. Il n’y en a plus depuis trente ans. Personne n’ose leur dire. »"
 Story = "Sur le mur du fond, des traits de craie : un par sac livré, vingt ans de sacs. Le dernier trait s’arrête au milieu."
+Below = [ExtResource("below1"), ExtResource("below2"), ExtResource("below3"), ExtResource("below4"), ExtResource("below5")]
+DeepCards = [ExtResource("deep_blast"), ExtResource("deep_hook"), ExtResource("deep_glue"), ExtResource("deep_wall")]

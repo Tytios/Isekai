@@ -221,6 +221,12 @@ public partial class WorldController
     private async void ShowScene(string scene)
     {
         await Frames(20);
+        if (scene.Split(':') is ["hatch" or "floor", ..] outing)
+        {
+            await ShowOuting(outing);
+            return;
+        }
+
         if (scene is "finds" or "found")
         {
             // Avec « --near=… --fight » : ce qui traîne sur le terrain, puis la première chose ramassée.

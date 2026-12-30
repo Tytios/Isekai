@@ -47,6 +47,9 @@ public sealed record SaveGame
 /// <summary>État du héros.</summary>
 public sealed record HeroSave
 {
+    /// <summary>Expéditions, par donjon. Absentes des anciennes sauvegardes : aucune.</summary>
+    public Dictionary<string, Living.OutingRecord> Outings { get; init; } = new();
+
     /// <summary>Bénédictions reçues des petits dieux : elles suivent le personnage, pas le monde. Absentes des anciennes sauvegardes : aucune.</summary>
     public List<World.Blessing> Blessings { get; init; } = new();
 

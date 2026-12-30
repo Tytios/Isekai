@@ -350,6 +350,86 @@ public partial class WorldController
         EnterDungeon(site);
         Probe(_guards.Count > 0 && StateOf(site).Times == 1, "personne ne s'est réinstallé dans le donjon");
         LeaveDen();
+        await ProbeOuting(site);
+    }
+
+    /// <summary>L'expédition : descendre, choisir, remonter avec tout ; puis retomber et n'en garder que la moitié.</summary>
+    private async Task ProbeOuting(DungeonSite site)
+    {
+        void Empty()
+        {
+            _guards.ForEach(g => g.Man.View.QueueFree());
+            _guards.Clear();
+            _denCleared = true;
+        }
+
+        var bag = new Outing(0, _inventory.Items, 0);
+        string potion = _itemsById.Values.First(i => !IsSafeBelow(i.Id)).Id;
+        string blade = _itemsById.Values.First(i => i.Gear != GearKind.None).Id;
+        _choiceMenu.Close();
+        _outingRecords.Clear();
+        Refreshed();
+        EnterDungeon(site);
+        Probe(_den!.Hatch is not null && !OnAFloor && _outing is { Number: 1 }, "la trappe manque sous le maître");
+        Probe(HatchOffer(_den, _den.At(_den.Plan.Hatch)) is null, "la trappe s'ouvre avant que la salle soit vide");
+        Empty();
+        _hoard = 0;
+        Probe(HatchOffer(_den, _den.At(_den.Plan.Hatch)) is not null && _den.Plan.IsWalkable(_den.Plan.Hatch + (Vec2.Normalize(_den.Plan.Rooms[^1].Center - _den.Plan.Hatch) * 1.4f)), "la trappe ne s'atteint pas");
+        Probe(HatchChoices(site).Count() == 2, "la trappe n'offre pas deux passages");
+        for (int depth = 1; depth <= site.Data.Below.Count; depth++)
+        {
+            GoDeeper(site, Outings.Ways(Seed, site.Data.Id, 1, depth).Left);
+            Probe(InDen && OnAFloor && _outing!.Depth == depth && _guards.Count >= 4, $"étage {depth} : vide");
+            Probe(_guards.All(g => g.Man.Level >= site.Data.Below[depth - 1].Level), $"étage {depth} : occupants trop faibles");
+            Probe((_den!.Hatch is not null) == (depth < site.Data.Below.Count), $"étage {depth} : trappe de trop, ou qui manque");
+            Probe(StateOf(site).Times == 1 && _living!.Depths.IsHeld?.Invoke(site.Data.Id) == true, "le donjon du dessus se repeuple pendant la sortie");
+            Empty();
+            _hoard = Outings.Hoard(5, _outing!.Way);
+            _heroView.SnapTo(_den.Chest!.GlobalPosition);
+            OpenDungeonChest(_dungeon!);
+            Probe(_hoard == 0 && _choiceMenu.Visible, $"étage {depth} : le coffre ne s'ouvre pas");
+            if (site.Data.Below[depth - 1].Master is not null)
+            {
+                Probe(FloorCards(_outing!, Draw.For(Seed, "probe")).Count == 2, $"étage {depth} : pas deux cartes au choix");
+                TakeFloorCard(_dungeon!, FloorCards(_outing!, Draw.For(Seed, "probe"))[0]);
+                Probe(_outing!.Cards.Count == depth / 2, $"étage {depth} : pas de carte à choisir");
+            }
+
+            _choiceMenu.Close();
+            await Frames(1);
+        }
+
+        List<string> cards = _outing!.Cards.ToList();
+        Probe(cards.Count == 2 && !cards.Any(_progress.Collection.Contains), "une carte est apprise avant d'être remonté");
+        LeaveDen();
+        Probe(cards.All(_progress.Collection.Contains) && RecordOf(site).Deepest == 5 && _outing is null, "remonté, on n'a pas tout gardé");
+        Probe(_living!.Depths.Capture().All(s => !s.Id.Contains('#')), "un étage quitté reste en mémoire");
+        Probe(CaptureSave().Hero.Outings.GetValueOrDefault(site.Data.Id) is { Count: 1, Deepest: 5 }, "le record n'est pas sauvegardé");
+        _choiceMenu.Close();
+
+        // Par la trappe, puis la chute : la moitié du butin reste, l'équipement jamais.
+        int had = _inventory.Count(potion);
+        int blades = _inventory.Count(blade);
+        int purse = _purse.Copper;
+        Probe(ShortcutChoices(site).Count() == 1, "la trappe connue ne s'ouvre pas du porche");
+        GoDeeper(site, OutingWay.Dark);
+        Probe(_outing is { Number: 2, Depth: 1 }, "la deuxième sortie n'est pas une nouvelle sortie");
+        _inventory.Add(potion, 5);
+        _inventory.Add(blade, 1);
+        _purse.Earn(100);
+        _outing!.Find("outing_wall");
+        LoseHaul();
+        LeaveDen();
+        Probe(_inventory.Count(potion) == had + 2 && _inventory.Count(blade) == blades + 1 && _purse.Copper == purse + 50, $"la chute a mal compté : {_inventory.Count(potion) - had} objets, {_purse.Copper - purse} pièces");
+        Probe(_leftBelow is not null && _outing is null, "la chute ne dit pas ce qui est resté en bas");
+        _leftBelow = null;
+        _choiceMenu.Close();
+
+        // Le sac repart comme il était : la suite pèse ce qu'il porte.
+        foreach ((string id, int count) in bag.Haul(_inventory.Items))
+        {
+            _inventory.TryRemove(id, count);
+        }
     }
 
     /// <summary>Un donjon oublié déborde, la guilde s'en émeut, et l'on y croise des gens.</summary>

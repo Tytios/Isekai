@@ -213,7 +213,11 @@ public partial class WorldController
         }
 
         _descentHere = null;
-        TellGuest(new DescentMessage(null));
+        if (!_changingFloor)
+        {
+            // D'un étage à l'autre, la nouvelle adresse suit aussitôt : l'ami descend, il ne remonte pas.
+            TellGuest(new DescentMessage(null));
+        }
     }
 
     /// <summary>L'autre héros glisse vers son dernier point connu.</summary>
@@ -345,10 +349,28 @@ public partial class WorldController
         }
 
         _fightBelow = false;
-        _den = DenView.Create(DenPlan.At(Seed, address), Grid.CellToWorld(new HexCoord(below.Q, below.R)), address.Style);
+        _followed = address;
+        _den = DenView.Create(DenPlan.At(Seed, address), Grid.CellToWorld(new HexCoord(below.Q, below.R)), address.Style, address.Hatch);
         AddChild(_den);
         SettleBelow(_den);
         Log.Info(LogCategory, $"Descente avec l'hôte : {below.Place}.");
+    }
+
+    /// <summary>Invité : le souterrain où il se trouve.</summary>
+    private DenAddress? _followed;
+
+    /// <summary>La demande part une fois l'écran noir passé : la réponse ouvre une autre porte.</summary>
+    private async void FollowDeeper()
+    {
+        while (_changingRoom)
+        {
+            await Frames(1);
+        }
+
+        if (_hostBelow is { Den: not null } below)
+        {
+            Game.Instance.Net.Send(1, new FollowMessage(true, below.Q, below.R));
+        }
     }
 
     /// <summary>L'invité remonte seul : l'hôte continue.</summary>
@@ -402,6 +424,17 @@ public partial class WorldController
 
         if (_den is not { } den || _changingRoom)
         {
+            return;
+        }
+
+        if (_hostBelow is { Den: { } next } && next.Dungeon != _followed?.Dungeon)
+        {
+            // L'hôte s'est enfoncé d'un étage : on le suit sans avoir à le redemander.
+            _ = ThroughTheDoor(() =>
+            {
+                LeaveDen();
+                FollowDeeper();
+            });
             return;
         }
 
@@ -526,7 +559,7 @@ public partial class WorldController
     /// <summary>Tous ceux qu'on peut croiser sous terre : les espèces du monde, celles des donjons, et les bandits.</summary>
     private IEnumerable<MonsterResource> DenSpecies()
         => AllSpecies()
-            .Concat(Catalog.Dungeons.SelectMany(d => d.Dwellers.Append(d.Master!)))
+            .Concat(Catalog.Dungeons.SelectMany(d => d.Below.Prepend(d)).SelectMany(d => d.Master is { } master ? d.Dwellers.Append(master) : d.Dwellers))
             .Concat(new[] { Catalog.Living?.Thug, Catalog.Living?.Chief, Catalog.Living?.Archer }.OfType<MonsterResource>());
 
     private void WalkShades(DenView den, float delta)
@@ -593,6 +626,11 @@ public partial class WorldController
         {
             loot += TakeKeepsake(site) ? $", {ItemName(site.Data.Keepsake!.Id)} ×1" : string.Empty;
             loot += LearnFromMaster(site);
+        }
+
+        foreach (string card in (spoils.Cards ?? new List<string>()).Where(c => _cardsById.ContainsKey(c)).Where(_progress.TryAddToCollection))
+        {
+            loot += $"\n[ SYSTÈME ]  Compétence acquise : {CardName(card).ToUpperInvariant()}. À placer dans le deck au feu de camp.";
         }
 
         Log.Info(LogCategory, $"{spoils.Title} : {loot}.");

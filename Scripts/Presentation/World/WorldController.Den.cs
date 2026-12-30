@@ -205,7 +205,15 @@ public partial class WorldController
         _heroView.CarriesLantern = false;
         ClearStray();
         BringCrewUp();
+        ShareOutingCards();
         BringGuestUp();
+        if (OnAFloor && _dungeon is { } floor)
+        {
+            // Un étage n'existe que le temps d'une sortie.
+            _living?.Depths.Forget(floor.Data.Id);
+        }
+
+        SettleOuting();
         _dungeon = null;
         RefreshVillagersVisibility();
         _atmosphere.Indoors = false;
@@ -497,6 +505,11 @@ public partial class WorldController
         if (_denCleared && _hoard > 0 && den.Chest is { } chest && Flat2(chest.GlobalPosition - hero).Length() < 2.6f)
         {
             return new Offer(_dungeon is null ? "ouvrir le coffre du chef" : "ouvrir le coffre", OpenHoard, ContourKind.Collect, chest);
+        }
+
+        if (HatchOffer(den, hero) is { } hatch)
+        {
+            return hatch;
         }
 
         if (NookOffer(den, hero) is { } nook)

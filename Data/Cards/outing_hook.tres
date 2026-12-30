@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/outing_hook.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="s_Damage"]
+[ext_resource type="Script" path="res://Scripts/Data/PullEffectResource.cs" id="s_Pull"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_Damage")
+Amount = 2
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("s_Pull")
+Distance = 3
+
+[resource]
+script = ExtResource("card")
+Id = "outing_hook"
+Name = "Crochet du puits"
+Description = "À 4 cases : {dmg} dégâts, et la cible approche de {pull} cases. Ça remonte un seau, ou quelqu’un."
+Kind = 0
+Targeting = 0
+Cost = 3
+MinRange = 2
+MaxRange = 4
+RequiresLineOfSight = true
+Effects = [SubResource("e0"), SubResource("e1")]
+AnimationName = "Throw"
+Strike = 4
+Illustration = ExtResource("art")

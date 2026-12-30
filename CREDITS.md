@@ -117,7 +117,7 @@ bêtes (morsures, charges, cris…) ont été **redessinés par trismega à part
 ces onze portraits photographiés. Épées de bois, usée et d'acier, flèche : `generer_armes.py`.
 
 Cheval, carriole, écurie, entrée et salles du repaire, dalles de grotte : création originale
-(`Tools/blender/generer_route.py`). Sceau et barre de l'écran de chargement : shaders écrits pour le projet.
+(`Tools/blender/generer_route.py`, `Tools/blender/generer_expedition.py`). Sceau et barre de l'écran de chargement : shaders écrits pour le projet.
 
 Modèles 3D des douze nouvelles espèces, des nouvelles armes et des outils : création originale
 (`Tools/blender/generer_monstres.py`, `generer_armes.py`). Mains, outils, enclume, foyer et pièces à marteler : idem

@@ -107,6 +107,18 @@ public sealed class RumorBook
         return heard;
     }
 
+    /// <summary>Un fait trouvé soi-même ; faux si on le savait déjà.</summary>
+    public bool Learn(Rumor fact, int day)
+    {
+        if (!IsNew(fact))
+        {
+            return false;
+        }
+
+        _known.Add(fact with { Day = day });
+        return true;
+    }
+
     /// <summary>Oublie ce qui n'est plus vrai (ruine fouillée, monstre abattu) ou trop vieux.</summary>
     public void Prune(int day, Func<Rumor, bool> isOver) => _known.RemoveAll(r => r.IsStale(day) || isOver(r));
 

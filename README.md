@@ -76,6 +76,7 @@ Ou à la main :
 | `--show=cache:0` / `wounded:0` / `rest:1` / `crawl:0` / `farcrawl:0` / `fork:2` | Développement : devant un passage de côté du donjon n° 0 à 3 |
 | `--play-journal` | Développement : tient le journal de partie même pendant une vérification ou une capture (il est dans `user://journal`) |
 | `--balance=rare` | Développement : ce que chaque pièce rare change aux chances de gagner |
+| `--show=hatch` / `hatch:menu` / `floor:Dark` / `floor:Crowd:guard` | Développement : l'expédition sous le Vieux-Moulin : la trappe, le choix, un étage (`Crowd`, `Dark`, `Water` ; `:end:menu` au fond), le coffre d'un gardien (`:climb` : remonté) |
 | `--show=versions` / `--show=dungeonmaster:0` | Développement : le choix entre deux versions d'une carte ; le combat contre le maître d'un donjon (0 à 5), arrêté sur son grand coup avec `--hold-blow` |
 | `--bestiary` | Développement : ouvre la collection (`=full` : tout le bestiaire ; `=fish`, `=finds` : ces pages, à demi remplies) |
 | `--show=coach` / `--show=trace:old_root` | Développement : l'arrêt de la carriole (`coach_menu` : le choix du trajet) ; une trace de grande bête (`amber_queen`, `thunderhorn`) |

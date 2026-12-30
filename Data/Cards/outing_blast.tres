@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/outing_blast.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="s_AreaDamage"]
+[ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="s_Ground"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_AreaDamage")
+Amount = 4
+Shape = 1
+Radius = 1
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("s_Ground")
+Kind = 1
+Radius = 1
+
+[resource]
+script = ExtResource("card")
+Id = "outing_blast"
+Name = "Farine en suspension"
+Description = "Jusqu’à 4 cases : {dmg} dégâts à la cible et à ses voisins, et le sol prend feu. La farine, ça explose."
+Kind = 0
+Targeting = 0
+Cost = 6
+MinRange = 2
+MaxRange = 4
+RequiresLineOfSight = true
+Effects = [SubResource("e0"), SubResource("e1")]
+AnimationName = "Throw"
+Strike = 8
+Illustration = ExtResource("art")

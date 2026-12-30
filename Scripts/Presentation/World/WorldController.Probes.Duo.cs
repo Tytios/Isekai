@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Godot;
 using Isekai.Core;
 using Isekai.Presentation.UI;
+using Isekai.Simulation.Living;
 using Isekai.Simulation.Network;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Town;
@@ -127,7 +128,18 @@ public partial class WorldController
         _choiceMenu.Close();
         Probe(_purse.Copper == copper + LootSplit.Coins(DuoHoard, 2)[0], "le coffre n'est pas partagé");
         await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
+        // L'expédition à deux : l'ami suit d'un étage à l'autre sans rien demander, et remonte avec les mêmes cartes.
+        GoDeeper(site, OutingWay.Crowd);
+        Probe(OnAFloor && _delver is null, "l'ami est compté à l'étage avant d'y être");
+        if (!await Until(() => _delver is not null, "l'ami ne suit pas à l'étage"))
+        {
+            return;
+        }
+
+        _outing!.Find("outing_hook");
+        await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
         LeaveDen();
+        _choiceMenu.Close();
         Probe(_delver is null && !guest.Busy && _descentHere is null, "l'ami est resté sous terre");
 
         await ProbeLoneFights(guest);
@@ -292,7 +304,9 @@ public partial class WorldController
         _guild.Abandon(contract.Id);
         _guild.Withdraw(contract.Id);
         await Until(() => _purse.Copper == copper + LootSplit.Coins(DuoHoard, 2)[1], "l'ami n'a pas eu sa part du coffre");
+        await Until(() => InDen && !_changingRoom && _followed?.Dungeon?.Contains('#') == true, "l'ami ne suit pas l'hôte à l'étage");
         await Until(() => !InDen && !_changingRoom, "l'ami ne remonte pas avec l'hôte");
+        Probe(_progress.Collection.Contains("outing_hook"), "l'ami n'a pas la carte trouvée à deux");
         Probe(_shades.Count == 0 && _heroView.GlobalPosition.Y > -50f && Grid.Visible, "l'ami est mal revenu en surface");
         StandOn(_dungeonSites[0].Cell);
         await Until(() => _puppets.Values.Any(p => p.View.Visible), "l'ami ne revoit personne en surface", 20);

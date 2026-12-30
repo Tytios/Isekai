@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_raider.tres" id="goblin_raider"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_archer.tres" id="goblin_archer"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_shaman.tres" id="goblin_shaman"]
+
+[resource]
+script = ExtResource("script")
+Look = "den"
+Id = "moulin_1"
+Name = "Le Faux Plancher"
+Level = 4
+Rooms = 2
+Crowd = 2
+Style = 1
+Dwellers = [ExtResource("goblin_raider"), ExtResource("goblin_archer"), ExtResource("goblin_shaman")]
+DwellerToughness = 0.8

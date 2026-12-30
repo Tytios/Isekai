@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/shadow_hound.tres" id="shadow_hound"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_shaman.tres" id="goblin_shaman"]
+[ext_resource type="Resource" path="res://Data/Monsters/goblin_archer.tres" id="goblin_archer"]
+
+[resource]
+script = ExtResource("script")
+Look = "den"
+Id = "moulin_4"
+Name = "Le Puits de décharge"
+Level = 6
+Rooms = 2
+Crowd = 2
+Style = 1
+Dwellers = [ExtResource("shadow_hound"), ExtResource("goblin_shaman"), ExtResource("goblin_archer")]
+DwellerToughness = 0.8

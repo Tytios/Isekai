@@ -58,7 +58,7 @@ public partial class WorldController
         if (only.StartsWith("cards", System.StringComparison.Ordinal))
         {
             // « cards1 » à « cards4 » : un quart des cartes du héros, à lancer de front.
-            MeasureCards(only["cards".Length..].ToInt());
+            MeasureCards(only.Length > "cards".Length ? only["cards".Length..].ToInt() : 0);
             Game.Instance.Quit(0);
             return;
         }
@@ -145,13 +145,15 @@ public partial class WorldController
     {
         // « --balance=dungeon --only=citerne,forges » : ceux-là seulement, pour lancer plusieurs mesures de front.
         string[]? only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--only=", System.StringComparison.Ordinal))?["--only=".Length..].Split(',');
-        foreach (DungeonResource site in Catalog.Dungeons.Where(d => only is null || only.Contains(d.Id)).OrderBy(d => d.Level))
+        foreach (DungeonResource site in Catalog.Dungeons.SelectMany(d => d.Below.Prepend(d)).Where(d => only is null || only.Contains(d.Id)).OrderBy(d => d.Level))
         {
             ArenaPlace? ground = site.Style switch { DenStyle.Cistern => ArenaPlace.Cistern, DenStyle.Quarry => ArenaPlace.Mine, _ => null };
+            // « --ground=Cistern » (Mine) : la même salle, l'eau qui monte ou dans le noir (étages d'expédition).
+            ground = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--ground=", System.StringComparison.Ordinal)) is { } forced ? System.Enum.Parse<ArenaPlace>(forced["--ground=".Length..]) : ground;
             List<(MonsterResource, int, float)> Room(int count, bool master)
             {
                 var pack = Enumerable.Range(0, count).Select(i => site.Dwellers[i % site.Dwellers.Count]).Select((d, i) => (d, System.Math.Max(0, site.Level - d.Level), DwellerToughness(site, i))).ToList();
-                if (master)
+                if (master && site.Master is not null)
                 {
                     pack[0] = (site.Master!, System.Math.Max(0, site.Level + 2 - site.Master!.Level), site.MasterToughness);
                 }
@@ -159,7 +161,7 @@ public partial class WorldController
                 return pack;
             }
 
-            foreach ((string name, List<(MonsterResource, int, float)> pack) in new[] { ("salle", Room(site.Crowd, false)), ("bondée", Room(site.Crowd + 2, false)), ("maître", Room(site.Crowd, true)), ("recoin", Room(System.Math.Min(2, site.Crowd), false).Select((f, i) => (f.Item1, f.Item2 + (i == 0 ? 1 : 0), site.DwellerToughness * KeeperToughness(i))).ToList()) })
+            foreach ((string name, List<(MonsterResource, int, float)> pack) in new[] { ("salle", Room(site.Crowd, false)), ("bondée", Room(site.Crowd + 2, false)), ("maître", Room(site.Crowd, true)), ("recoin", Room(System.Math.Min(2, site.Crowd), false).Select((f, i) => (f.Item1, f.Item2 + (i == 0 ? 1 : 0), site.DwellerToughness * KeeperToughness(i))).ToList()) }.Where(m => m.Item1 != "maître" || site.Master is not null))
             {
                 GD.Print($"[Mesure] {site.Id + " " + name,-24}" + string.Join("", Enumerable.Range(site.Level - 1, 6).Select(level =>
                 {
@@ -198,7 +200,9 @@ public partial class WorldController
     private void MeasureCards(int part)
     {
         CardDefinition plain = Catalog.Weapons.First(w => w.Id == "steel_sword").Cards.First(c => c.Id == "sword_straight_strike").ToDefinition(4);
-        IEnumerable<CardResource> all = DirAccess.GetFilesAt("res://Data/Cards").Select(f => GD.Load<CardResource>($"res://Data/Cards/{f}")).Where(c => c.Family.Length > 0 && !c.Id.StartsWith("status_", System.StringComparison.Ordinal)).OrderBy(c => c.Id);
+        // « --only=outing_hook,trophy_queen » : ces cartes-là, même sans famille d'arme.
+        string[]? only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--only=", System.StringComparison.Ordinal))?["--only=".Length..].Split(',');
+        IEnumerable<CardResource> all = DirAccess.GetFilesAt("res://Data/Cards").Select(f => GD.Load<CardResource>($"res://Data/Cards/{f}")).Where(c => only is null ? c.Family.Length > 0 : only.Contains(c.Id)).Where(c => !c.Id.StartsWith("status_", System.StringComparison.Ordinal)).OrderBy(c => c.Id);
         foreach (CardResource card in all.Where((_, i) => part == 0 || i % 4 == part - 1))
         {
             CardDefinition own = card.ToDefinition(4);

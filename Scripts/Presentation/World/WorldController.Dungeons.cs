@@ -65,7 +65,7 @@ public partial class WorldController
             living.Depths.Open(land, _dungeonStates.GetValueOrDefault(site.Data.Id));
         }
 
-        living.Depths.IsHeld = id => _dungeon?.Data.Id == id;
+        living.Depths.IsHeld = id => (_outingHome ?? _dungeon)?.Data.Id == id;
     }
 
     // ───────────────────────────── Dans le monde ─────────────────────────────
@@ -193,27 +193,28 @@ public partial class WorldController
             {
                 _ = ThroughTheDoor(() => EnterDungeon(site));
                 return null;
-            }, _stamina.CanEngage, "On peut remonter à tout moment."),
-        }, "banner_choice");
+            }, _stamina.CanEngage, IsDeep(site) ? "On peut remonter à tout moment. Si tu tombes, la moitié de ce que tu as trouvé y reste." : "On peut remonter à tout moment."),
+        }.Concat(ShortcutChoices(site)).ToList(), "banner_choice");
     }
 
     // ───────────────────────────── Dedans ─────────────────────────────
 
     private void EnterDungeon(DungeonSite site)
     {
-        if (InDen || IsGuest || site.Data.Dwellers.Count == 0 || site.Data.Master is not { } master || _living is not { } living)
+        if (InDen || IsGuest || site.Data.Dwellers.Count == 0 || (site.Data.Master is null && !OnAFloor) || _living is not { } living)
         {
             return;
         }
 
         GetReadyToDescend();
+        BeginOuting(site);
         _dungeon = site;
         Delve land = LandOf(site);
-        int crewRoom = SendCrewAhead(site, land, living.Depths);
+        int crewRoom = OnAFloor ? NoCrew() : SendCrewAhead(site, land, living.Depths);
         DungeonState state = StateOf(site);
-        IReadOnlyList<int> crowds = living.Depths.Crowds(land);
-        List<DenSide> sides = Dungeons.Sides(Seed, site.Data.Rooms, state, site.Data.Crowd);
-        _den = DenView.Create(DenPlan.Dungeon(Seed, site.Data.Id, site.Data.Style, crowds, sides), Grid.CellToWorld(site.Cell), site.Data.Style);
+        IReadOnlyList<int> crowds = OnAFloor ? Outings.Crowds(_outing!.Way, site.Data.Crowd) : living.Depths.Crowds(land);
+        List<DenSide> sides = OnAFloor ? FloorSides(_outing!.Depth) : Dungeons.Sides(Seed, site.Data.Rooms, state, site.Data.Crowd);
+        _den = DenView.Create(DenPlan.Dungeon(Seed, site.Data.Id, site.Data.Style, crowds, sides), Grid.CellToWorld(site.Cell), site.Data.Style, HasHatch);
         AddChild(_den);
         int level = site.Data.Level + Dungeons.Hardening(state.Times);
         for (int i = 0; i < _den.Plan.Rooms.Count; i++)
@@ -221,9 +222,9 @@ public partial class WorldController
             DenRoom room = _den.Plan.Rooms[i];
             for (int k = 0; k < room.Guards.Count; k++)
             {
-                bool boss = room.Lair && k == 0;
+                bool boss = room.Lair && k == 0 && site.Data.Master is not null;
                 // À la même place, le même : seul un nouveau peuplement change les têtes.
-                MonsterResource who = boss ? master : site.Data.Dwellers[Draw.For(Seed, "dweller-" + site.Data.Id, state.Times, i, k).Next(0, site.Data.Dwellers.Count)];
+                MonsterResource who = boss ? site.Data.Master! : site.Data.Dwellers[Draw.For(Seed, "dweller-" + site.Data.Id, state.Times, i, k).Next(0, site.Data.Dwellers.Count)];
                 WorldMonster dweller = Dweller(who, boss ? level + 2 : level);
                 if (boss)
                 {
@@ -250,7 +251,7 @@ public partial class WorldController
         _hoard = _denCleared && !state.Looted ? Dungeons.Hoard(level, state.Times) : 0;
         SettleBelow(_den);
         RestCrew(_den, crewRoom);
-        AnnounceDescent(new DenAddress(site.Data.Id, site.Data.Style, Crowds: crowds.ToList(), Sides: sides), site.Data.Name, site.Cell);
+        AnnounceDescent(new DenAddress(site.Data.Id, site.Data.Style, Crowds: crowds.ToList(), Sides: sides, Hatch: HasHatch), site.Data.Name, site.Cell);
         Note(NoteKind.Dungeon, $"Descente : {site.Data.Name}, niv. {level}, {_guards.Count} occupants, détours : {string.Join(", ", sides.Select(s => InFrench(s.Kind)))}");
         Log.Info(LogCategory, $"Descente dans {site.Data.Id} : {_guards.Count} occupants, niveau {level}, passage {state.Times + 1}.");
     }
@@ -341,10 +342,10 @@ public partial class WorldController
         if (room == site.Data.Rooms - 1)
         {
             _denCleared = true;
-            _hoard = state.Looted ? 0 : Dungeons.Hoard(site.Data.Level + Dungeons.Hardening(state.Times), state.Times);
+            _hoard = OnAFloor ? Outings.Hoard(site.Data.Level, _outing!.Way) : state.Looted ? 0 : Dungeons.Hoard(site.Data.Level + Dungeons.Hardening(state.Times), state.Times);
         }
 
-        if (state.EmptyAt is null)
+        if (state.EmptyAt is null || OnAFloor)
         {
             return;
         }
@@ -355,6 +356,12 @@ public partial class WorldController
     /// <summary>Le coffre du fond, et ce que le lieu raconte à qui est allé jusque-là.</summary>
     private void OpenDungeonChest(DungeonSite site)
     {
+        if (OnAFloor)
+        {
+            OpenFloorChest(site, _outing!);
+            return;
+        }
+
         DungeonState state = StateOf(site);
         int copper = _hoard;
         _hoard = 0;

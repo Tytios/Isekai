@@ -24230,3 +24230,207 @@ msgstr "The wind carries off your noise and your scent, until tomorrow."
 #: ajout
 msgid "BÉNÉDICTION : {0}"
 msgstr "BLESSING: {0}"
+
+#: ajout
+msgid "Colle de farine"
+msgstr "Flour Paste"
+
+#: ajout
+msgid "Coup de louche"
+msgstr "Ladle Swing"
+
+#: ajout
+msgid "Crochet du puits"
+msgstr "Well Hook"
+
+#: ajout
+msgid "DESCENDRE DANS LE NOIR"
+msgstr "DOWN INTO THE DARK"
+
+#: ajout
+msgid "DESCENDRE LES PIEDS DANS L’EAU"
+msgstr "DOWN, FEET IN THE WATER"
+
+#: ajout
+msgid "DESCENDRE LÀ OÙ ÇA GROUILLE"
+msgstr "DOWN WHERE IT’S CROWDED"
+
+#: ajout
+msgid "Dans le coffre : {0}.{1}"
+msgstr "In the chest: {0}.{1}"
+
+#: ajout
+msgid "De l’air"
+msgstr "Fresh Air"
+
+#: ajout
+msgid "Deux passages descendent."
+msgstr "Two passages lead down."
+
+#: ajout
+msgid "Droit aux étages du dessous : ils changent à chaque sortie. Si tu tombes, la moitié du butin y reste."
+msgstr "Straight to the floors below: they change every trip. Fall, and half the loot stays there."
+
+#: ajout
+msgid "Du monde dans chaque salle. Et tous les poches pleines."
+msgstr "Company in every room. All with full pockets."
+
+#: ajout
+msgid "Elle monte pendant qu’on se bat. Elle a charrié plein de choses."
+msgstr "It rises while you fight. It has washed in plenty of things."
+
+#: ajout
+msgid "Elle tourne plus vite."
+msgstr "It turns faster."
+
+#: ajout
+msgid "Encore un tour"
+msgstr "One More Turn"
+
+#: ajout
+msgid "Expédition finie : étage {0}, {1}, {2} carte(s)"
+msgstr "Expedition done: floor {0}, {1}, {2} card(s)"
+
+#: ajout
+msgid "Expédition perdue : étage {0}, {1}"
+msgstr "Expedition lost: floor {0}, {1}"
+
+#: ajout
+msgid "Farine en suspension"
+msgstr "Flour in the Air"
+
+#: ajout
+msgid "Fond-de-Cuve"
+msgstr "Bottom-of-the-Vat"
+
+#: ajout
+msgid "Jusqu’à 4 cases : {dmg} dégâts à la cible et à ses voisins, et le sol prend feu. La farine, ça explose."
+msgstr "Up to 4 tiles: {dmg} damage to the target and its neighbours, and the ground catches fire. Flour explodes."
+
+#: ajout
+msgid "LA TRAPPE"
+msgstr "THE TRAPDOOR"
+
+#: ajout
+msgid "LA TRAPPE  ·  RECORD : ÉTAGE {0}"
+msgstr "THE TRAPDOOR  ·  RECORD: FLOOR {0}"
+
+#: ajout
+msgid "La Cuve"
+msgstr "The Vat"
+
+#: ajout
+msgid "La Meule"
+msgstr "The Millstone"
+
+#: ajout
+msgid "La Réserve oubliée"
+msgstr "The Forgotten Store"
+
+#: ajout
+msgid "La meule tournait encore, trente ans après. Personne n’avait pensé à lui dire non plus."
+msgstr "The millstone was still turning, thirty years on. Nobody had thought to tell it either."
+
+#: ajout
+msgid "La trappe"
+msgstr "The Trapdoor"
+
+#: ajout
+msgid "Le Faux Plancher"
+msgstr "The False Floor"
+
+#: ajout
+msgid "Le Puits de décharge"
+msgstr "The Waste Shaft"
+
+#: ajout
+msgid "On peut remonter à tout moment. Si tu tombes, la moitié de ce que tu as trouvé y reste."
+msgstr "You can climb back up any time. Fall, and half of what you found stays there."
+
+#: ajout
+msgid "On y voit à deux cases. Personne n’a pu fouiller avant toi : pièces rares."
+msgstr "You can see two tiles ahead. Nobody could search it before you: rare pieces."
+
+#: ajout
+msgid "Pas encore à toi : {0}. Si tu tombes, la moitié reste en bas{1}."
+msgstr "Not yours yet: {0}. Fall, and half stays below{1}."
+
+#: ajout
+msgid "REMONTER"
+msgstr "CLIMB BACK UP"
+
+#: ajout
+msgid "REMONTÉS À DEUX"
+msgstr "BACK UP TOGETHER"
+
+#: ajout
+msgid "Resté en bas : {0}."
+msgstr "Left below: {0}."
+
+#: ajout
+msgid "Rien n’est à toi avant d’être remonté. Si tu tombes, la moitié du butin reste en bas."
+msgstr "Nothing is yours until you’re back up. Fall, and half the loot stays below."
+
+#: ajout
+msgid "Sous la Meule"
+msgstr "Under the Millstone"
+
+#: ajout
+msgid "Sous la paille, une trappe. En dessous, deux passages, et un courant d’air qui sent la farine."
+msgstr "Under the straw, a trapdoor. Below it, two passages, and a draught that smells of flour."
+
+#: ajout
+msgid "Tout ce que tu as trouvé est à toi, une fois dehors."
+msgstr "Everything you found is yours once you’re outside."
+
+#: ajout
+msgid "ouvrir la trappe"
+msgstr "open the trapdoor"
+
+#: ajout
+msgid "{0} objets"
+msgstr "{0} items"
+
+#: ajout
+msgid "1 objet"
+msgstr "1 item"
+
+#: ajout
+msgid "{block} de parade. Et le premier qui approche prend {dmg} dégâts, et s’arrête là."
+msgstr "{block} block. And the first to come close takes {dmg} damage, and stops there."
+
+#: ajout
+msgid "{dmg} dégâts, repousse de {push} case, et tout colle autour de la cible. Ça brûle très bien."
+msgstr "{dmg} damage, pushes {push} tile back, and everything sticks around the target. It burns very well."
+
+#: ajout
+msgid "« C’était MA sieste ! »"
+msgstr "“That was MY nap!”"
+
+#: ajout
+msgid "À 4 cases : {dmg} dégâts, et la cible approche de {pull} cases. Ça remonte un seau, ou quelqu’un."
+msgstr "4 tiles away: {dmg} damage, and the target comes {pull} tiles closer. It brings up a bucket, or somebody."
+
+#: ajout
+msgid "En bas, un plan griffonné : {0}. C’est sur ta carte."
+msgstr "Down there, a scribbled plan: {0}. It’s on your map."
+
+#: ajout
+msgid ", cartes comprises"
+msgstr ", cards included"
+
+#: ajout
+msgid "Carte trouvée, étage {0} : {1}"
+msgstr "Card found, floor {0}: {1}"
+
+#: ajout
+msgid "Cette fois, c’est à toi : {0}.{1}{2}"
+msgstr "This time it’s yours: {0}.{1}{2}"
+
+#: ajout
+msgid "ATTENDRE"
+msgstr "WAIT"
+
+#: ajout
+msgid "Si tu tombes, la moitié de ce que tu trouveras reste en bas. Pour l’instant, tu ne risques que toi."
+msgstr "Fall, and half of what you find stays below. For now, you only risk yourself."
