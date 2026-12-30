@@ -129,7 +129,11 @@ public partial class WorldController
         return near is null ? null : new Offer(near.Data.Word.ToLowerInvariant(), () => OpenShrine(near), ContourKind.Use, near.View) { Word = near.Data.Word, Lesson = near.Data.Name };
     }
 
-    /// <summary>Sols des sanctuaires (centre, rayon), lus dans les scènes sans les construire : aucune herbe n'y pousse.</summary>
+    /// <summary>Sols des sanctuaires (centre, rayon) : aucune herbe n'y pousse.</summary>
+    /// <remarks>
+    /// Le terrain se calcule avant que les villages soient posés : on ouvre donc leur scène juste pour lire la place. Lire ses
+    /// propriétés sans l'ouvrir (<c>SceneState</c>) marche dans l'éditeur, mais pas dans le jeu exporté.
+    /// </remarks>
     private List<(System.Numerics.Vector2 Center, float Radius)> SanctuaryFloors()
     {
         var floors = new List<(System.Numerics.Vector2, float)>();
@@ -140,11 +144,14 @@ public partial class WorldController
                 continue;
             }
 
-            SceneState state = scene.GetState();
-            int node = Enumerable.Range(0, state.GetNodeCount()).First(n => state.GetNodeName(n) == "Sanctuary");
-            int at = Enumerable.Range(0, state.GetNodePropertyCount(node)).First(p => state.GetNodePropertyName(node, p) == "position");
-            Vector3 center = Grid.CellToWorld(place.Cell) + state.GetNodePropertyValue(node, at).AsVector3().Rotated(Vector3.Up, YawOf(place));
-            floors.Add((new System.Numerics.Vector2(center.X, center.Z), hall.Floor));
+            var village = scene.Instantiate<Node3D>();
+            if (village.GetNodeOrNull<Node3D>("Buildings/Sanctuary") is { } building)
+            {
+                Vector3 center = Grid.CellToWorld(place.Cell) + building.Position.Rotated(Vector3.Up, YawOf(place));
+                floors.Add((new System.Numerics.Vector2(center.X, center.Z), hall.Floor));
+            }
+
+            village.Free();
         }
 
         return floors;
