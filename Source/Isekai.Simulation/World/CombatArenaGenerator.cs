@@ -113,7 +113,24 @@ public static class CombatArenaGenerator
             AddMounds(map, keepClear, combatRadius, random);
         }
 
+        ClearSurroundings(map, combatRadius);
         return map;
+    }
+
+    /// <summary>
+    /// Autour du terrain, rien qui ressemble à une chose dont on pourrait se servir : ni rocher, ni caisse, ni souche.
+    /// Il ne reste que des arbres, à deux cases du bord. Aucun tirage : le terrain lui-même ne change pas.
+    /// </summary>
+    private static void ClearSurroundings(HexMap map, int combatRadius)
+    {
+        foreach (HexCoord cell in map.Coords.ToList())
+        {
+            int beyond = cell.DistanceTo(HexCoord.Zero) - combatRadius;
+            if (beyond > 0 && map[cell].Feature != HexFeature.None && (beyond < 2 || map[cell].Feature != HexFeature.Trees))
+            {
+                map[cell] = map[cell] with { Feature = HexFeature.None };
+            }
+        }
     }
 
     /// <summary>

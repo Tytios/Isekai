@@ -57,7 +57,6 @@ public partial class CombatController : Node
     private static readonly Color StatusColor = new(0.70f, 0.58f, 1f);
     private static readonly Color InfoColor = new(0.863f, 0.902f, 0.949f);
     private static readonly Color GoldColor = new(1f, 0.784f, 0.341f);
-    private static readonly Color OutsideColor = new(0.01f, 0.015f, 0.03f, 0.62f);
     private static readonly Color FindColor = new(1f, 0.72f, 0.22f, 0.42f);
     /// <summary>La seconde bande d'une mêlée à trois.</summary>
     private static readonly Color RivalsColor = new(1f, 0.86f, 0.52f);
@@ -1769,11 +1768,13 @@ public partial class CombatController : Node
         var zone = new List<(HexCoord, Color)>();
         foreach (HexCoord cell in _grid.Map.Coords)
         {
+            // Hors du terrain, rien n'est marqué : le décor se fond dans la nuit (HexGridView.DarkenBeyond).
             if (!_session.Arena.Contains(cell))
             {
-                zone.Add((cell, OutsideColor));
+                continue;
             }
-            else if (_finds.ContainsKey(cell) || _session.TradeSpots.ContainsKey(cell))
+
+            if (_finds.ContainsKey(cell) || _session.TradeSpots.ContainsKey(cell))
             {
                 zone.Add((cell, FindColor));
             }

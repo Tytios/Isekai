@@ -106,7 +106,7 @@ public partial class CombatController
         }
 
         var light = new FogOfWar(_grid.Map);
-        light.Remember(_session.Arena.Coords);
+        light.Remember(_grid.Map.Coords);
         light.AddAlwaysVisible(_session.Arena.Coords.Where(_session.IsLit));
         _grid.SetFog(light);
     }

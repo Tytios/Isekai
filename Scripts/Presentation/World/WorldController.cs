@@ -1942,7 +1942,7 @@ public partial class WorldController : Node3D
     /// <summary>
     /// Remplace le monde par la carte du combat, posée à l'endroit du héros : le monde, le camp
     /// et les monstres qui ne combattent pas sont masqués ; les combattants rejoignent leurs cases.
-    /// La couronne de décor autour de la zone de combat est voilée par le brouillard.
+    /// La couronne de décor autour de la zone de combat se fond dans la nuit.
     /// </summary>
     private void ShowArena(HexMap display, int combatRadius, ArenaPlace place, Dictionary<Combatant, UnitView> views, CombatSession session)
     {
@@ -1955,10 +1955,11 @@ public partial class WorldController : Node3D
         _arenaGrid.Build(display);
 
         var fog = new FogOfWar(display);
-        fog.AddAlwaysVisible(HexCoord.Range(HexCoord.Zero, combatRadius));
+        fog.AddAlwaysVisible(display.Coords);
         fog.Reveal(display.Coords);
         fog.Update(HexCoord.Zero, 0);
         _arenaGrid.SetFog(fog);
+        _arenaGrid.DarkenBeyond(combatRadius, ArenaDressing);
 
         Grid.Visible = false;
         _campfire.Visible = false;

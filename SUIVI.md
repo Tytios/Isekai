@@ -30,7 +30,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
-| ✅ | **Six nouveautés du 30/12** : pistes à suivre, cartes d’une arme apprises une par une, geste en sortant une arme, ennemis qui se rendent (ou mentent), bagarres à rejoindre, cases dorées du mineur, du bûcheron et de l’herboriste (niveau 3) ; pierres et branches plus rares | 30/12 |
+| ✅ | **Six nouveautés du 30/12** : pistes à suivre, cartes d’une arme apprises une par une, geste en sortant une arme, ennemis qui se rendent (ou mentent), bagarres à rejoindre, cases dorées du mineur, du bûcheron et de l’herboriste (niveau 3) ; pierres et branches plus rares ; bord du terrain de combat dans la nuit, sans objets trompeurs | 30/12 |
 | ✅ | **Nouveautés du 29/12** : tenaille, bêtes à rôle, gobelins chapardeurs, une carte par bête marquante, contrats à condition, bivouac, début réglé sur ta vraie partie, coup préparé qui attend sa cible, bras le long du corps | 29/12 |
 | ✅ | **Tes retours du 29/12** : armes rééquilibrées, fuite à 5 PD depuis une sortie, avec son bouton doré, pierres et branches à ramasser sur leur case, vacoa près du départ, plantes rares au bon niveau ; petit jeu « frappe là où ça brille » (forge, pierre en plein air, mortier) et pièces parfaites ; lit, soupe, auberge et lits à la guilde ; double clic, surpoids, fenêtres stables ; tous les textes relus | 29/12 |
 | ✅ | **Fluidité et confort** : plus de 100 images par seconde en 2K, option **HDR** (à juger sur ton écran), invites et parade discrètes, cartes plus lentes à monter | 29/12 |

@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.World;
@@ -71,5 +72,20 @@ public class ArenaTests
 
         Assert.True(world.IsWalkable(forest));
         Assert.True(world.BlocksSight(forest));
+    }
+
+    /// <summary>Hors du terrain, rien d'utilisable : seulement des arbres, à deux cases du bord.</summary>
+    [Fact]
+    public void Surroundings_KeepOnlyDistantTrees()
+    {
+        var neighbors = Enumerable.Range(0, 6).Select(_ => (HexCell?)new HexCell(HexTerrain.Grass, HexFeature.Trees)).ToList();
+        foreach (ArenaPlace place in Enum.GetValues<ArenaPlace>())
+        {
+            for (int seed = 0; seed < 20; seed++)
+            {
+                HexMap map = CombatArenaGenerator.Generate(new HexCell(HexTerrain.Grass, HexFeature.Trees), neighbors, 5, 12, seed, Array.Empty<HexCoord>(), place);
+                Assert.All(map.Coords.Where(c => c.DistanceTo(HexCoord.Zero) > 5), c => Assert.True(map[c].Feature == HexFeature.None || (map[c].Feature == HexFeature.Trees && c.DistanceTo(HexCoord.Zero) >= 7)));
+            }
+        }
     }
 }

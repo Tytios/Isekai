@@ -655,6 +655,9 @@ Pour régler le rythme sur une vraie partie plutôt que sur des combats joués p
 - **Face à un débutant, toute la bande ne vient pas (26/12/2026, mesuré)** : jusqu'au niveau 4, deux à trois ennemis entrent dans
   le combat selon leur niveau ; les autres hésitent et s'éloignent un moment. Seul contre quatre gobelins, on perdait toujours. `Muster`.
 
+- **Hors du terrain** (30/12/2026, demandé par l'auteur) : ni rocher, ni caisse, ni souche, seulement quelques arbres à deux cases du bord,
+  et tout se fond dans la nuit en s'éloignant. Ce qui se voit clairement sert au combat.
+
 ### 8.1 bis Ce qui traîne sur le terrain (29/12/2026, demandé par l'auteur, réalisé)
 
 - Pierres, branches et sable ne sont plus donnés : une chose traîne parfois (moins d'un combat sur deux depuis le 30/12/2026, à la

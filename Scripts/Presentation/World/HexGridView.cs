@@ -616,6 +616,13 @@ public partial class HexGridView : Node3D
         UploadFog();
     }
 
+    /// <summary>Terrain de combat : au-delà de <paramref name="radius"/> cases, sol et décor se fondent dans la nuit.</summary>
+    public void DarkenBeyond(int radius, int dressing)
+    {
+        _fogMaterial.SetShaderParameter("play_radius", (float)radius);
+        _fogMaterial.SetShaderParameter("night_depth", Mathf.Max(1f, dressing - 1f));
+    }
+
     private void UploadFog()
     {
         for (int i = 0; i < _fogShown.Length; i++)
