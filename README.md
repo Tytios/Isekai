@@ -110,6 +110,8 @@ Ou à la main :
 | `--water=70` / `--global-light` | Développement : au bord de l'eau, vue tournée d'autant ; allume la lumière globale |
 | `--rendering-driver d3d12` (avant `--`) avec `--hdr` | Développement : sortie HDR, sans rien enregistrer |
 | `--show=quality` / `--show=slow` | Développement (avec `--disable-vsync`) : mesure les finesses, ou ce que coûte chaque sorte d'objet |
+| `--foliage=Sparse` / `--no-global-light` | Développement : herbe (`None`, `Sparse`, `Full`) ; éteint la lumière globale ; sans rien enregistrer |
+| `--show=landmark:1:4` / `--show=blows` | Développement : face à un grand repère (n° 0 à 4), à quatre dalles ; six victimes frappées par six armes (`blows:eyes` : paupières closes) ; `--combat-zoom=8` : un combat vu de près |
 | `--show=stash` | Développement (avec `--house=family --give-loot`) : le coffre de la maison |
 | `--weather=rain` / `--season=autumn` | Développement : fige le temps (`clear`, `rain`, `fog`, `storm`, `snow`) ou la saison |
 | `--festival=summer` | Développement : c'est jour de fête (`spring`, `summer`, `autumn`, `winter`), avec `--hour=` et `--season=` |
@@ -200,6 +202,7 @@ Isekai/
 │                            (poses.py : attitudes de repos ; allures.py : marche, course, sprint ; combats.py : gestes de combat ; quatre_pattes.py : quadrupèdes ; studio_miniatures.py : images des armes et cartes d'armes, photographiées sur les modèles du jeu ; photos_pour_trismega.py : photos des bêtes, au repos ou en pleine attaque, que trismega redessine en portraits et en cartes ; illustrer_creature.py : portrait et carte d'une créature ; portrait_personnage.py : portrait d'un personnage ;
 │                            generer_mains.py et generer_gestes.py : bras, marteau, enclume, bandage ;
 │                            generer_capitale.py et batir_capitale.py : modèles, puis scène de la capitale) ;
+│                            generer_reperes.py : arbre géant, tour, arche, aiguille, pierres levées ;
 │                            generer_theme.py (thème de l'interface) ; generer_competences.py (arbre de compétences et ses icônes) ; generer_versions.py (deux versions par carte)
 ├─ Docs/                    Documents de conception (game design, règles techniques, production)
 └─ CREDITS.md               Registre des ressources tierces et de leurs licences

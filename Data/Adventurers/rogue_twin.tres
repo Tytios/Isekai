@@ -15,6 +15,7 @@
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("2_visual")
 Model = ExtResource("3_model")
+Cloak = PackedStringArray("anthracite", "violet_sombre")
 Scale = 0.69
 AnimationSources = [ExtResource("4_anim_general")]
 IdleAnimation = "Idle_Crossed"

@@ -74,6 +74,11 @@ public sealed class WorldTerrain
     private readonly ShaderMaterial _groundMaterial;
     private readonly ShaderMaterial _waterMaterial;
     private readonly ShaderMaterial _grassMaterial;
+    private readonly ShaderMaterial _detailMaterial;
+
+    /// <summary>Décor de sol des chunks posés : de quoi l'afficher ou le retirer quand l'option change.</summary>
+    private readonly Dictionary<Node3D, Draft> _fields = new();
+    private Foliage _foliage = Foliage.Sparse;
     private readonly Dictionary<Material, ShaderMaterial> _converted = new();
     private readonly Dictionary<string, Mesh?> _meshes = new();
     private readonly Dictionary<HexCoord, List<(Vec2 Center, float Radius)>> _trunks = new();
@@ -96,6 +101,7 @@ public sealed class WorldTerrain
         _grassMaterial.SetShaderParameter("tint", GrassTint);
         _grassMaterial.SetShaderParameter("sway", 0.16f);
         _grassMaterial.SetShaderParameter("ground_lit", true);
+        _detailMaterial = NewMaterial("world_detail");
         _tuft = BuildTuft();
         _mist = BuildMist();
         grid.AddChild(_mist);
@@ -137,6 +143,8 @@ public sealed class WorldTerrain
     public void SetFocus(Vector3 hero)
     {
         _mist.Position = new Vector3(hero.X, 0f, hero.Z);
+        _detailMaterial.SetShaderParameter("hero", hero);
+        _waterMaterial.SetShaderParameter("hero", hero);
         // Le feuillage entre la caméra et le héros s'efface : on ne le perd jamais de vue en forêt.
         foreach (ShaderMaterial material in _converted.Values)
         {
@@ -154,6 +162,10 @@ public sealed class WorldTerrain
         internal Vector3[] Water = System.Array.Empty<Vector3>();
         internal readonly Dictionary<string, float[]> Props = new();
         internal float[] Grass = System.Array.Empty<float>();
+
+        /// <summary>Herbe rase, par carrés de deux dalles sur deux : seuls les plus proches se dessinent.</summary>
+        internal readonly List<(Vector3 Center, float[] Places)> Lawn = new();
+        internal float[] Flowers = System.Array.Empty<float>(), Leaves = System.Array.Empty<float>(), Pebbles = System.Array.Empty<float>();
         internal readonly Dictionary<HexCoord, List<(Vec2 Center, float Radius)>> Trunks = new();
     }
 
@@ -170,6 +182,7 @@ public sealed class WorldTerrain
         {
             var draft = new Draft { Ground = ShapeGround(minQ, maxQ, minR, maxR) };
             ScatterDecor(draft, land);
+            SowDetail(draft, land);
             if (land.Any(l => l.Content.Terrain == HexTerrain.Water))
             {
                 draft.Water = ShapeWater(minQ, maxQ, minR, maxR);
@@ -196,18 +209,178 @@ public sealed class WorldTerrain
             }
         }
 
-        if (draft.Grass.Length > 0)
-        {
-            MultiMeshInstance3D field = Batch("Grass", _tuft, draft.Grass, shadows: false);
-            field.MaterialOverride = _grassMaterial;
-            parent.AddChild(field);
-        }
+        _fields[parent] = draft;
+        Grow(parent, draft);
 
         if (draft.Water.Length > 0)
         {
             Mesh water = MeshOf(draft.Water, Enumerable.Repeat(Vector3.Up, draft.Water.Length).ToArray());
             parent.AddChild(new MeshInstance3D { Name = "Water", Mesh = water, MaterialOverride = _waterMaterial, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         }
+    }
+
+    /// <summary>L'option « herbe » a changé : les chunks déjà posés suivent.</summary>
+    public void SetFoliage(Foliage foliage)
+    {
+        if (_foliage == foliage)
+        {
+            return;
+        }
+
+        _foliage = foliage;
+        foreach ((Node3D chunk, Draft draft) in _fields.ToList())
+        {
+            if (!GodotObject.IsInstanceValid(chunk) || chunk.IsQueuedForDeletion())
+            {
+                _fields.Remove(chunk);
+                continue;
+            }
+
+            Grow(chunk, draft);
+        }
+    }
+
+    /// <summary>Le chunk s'en va : son herbe n'a plus à être gardée.</summary>
+    public void Uproot(Node3D chunk) => _fields.Remove(chunk);
+
+    private void Grow(Node3D chunk, Draft draft)
+    {
+        if (chunk.GetNodeOrNull("Field") is { } old)
+        {
+            chunk.RemoveChild(old);
+            old.QueueFree();
+        }
+
+        var field = new Node3D { Name = "Field" };
+        chunk.AddChild(field);
+        if (_foliage != Foliage.None && draft.Grass.Length > 0)
+        {
+            MultiMeshInstance3D tall = Batch("Grass", _tuft, draft.Grass, shadows: false);
+            tall.MaterialOverride = _grassMaterial;
+            field.AddChild(tall);
+        }
+
+        if (_foliage != Foliage.Full)
+        {
+            return;
+        }
+
+        foreach ((Vector3 center, float[] places) in draft.Lawn)
+        {
+            // Le carré entier disparaît d'un coup au loin ; le shader a déjà réduit ses brins à rien.
+            MultiMeshInstance3D lawn = GroundDetail.Batch("Lawn", GroundDetail.Blades, places, _detailMaterial);
+            lawn.VisibilityRangeEnd = GroundDetail.Reach + 16f;
+            field.AddChild(lawn);
+        }
+
+        foreach ((string name, ArrayMesh mesh, float[] places) in new[] { ("Flowers", GroundDetail.Flower, draft.Flowers), ("Leaves", GroundDetail.Leaf, draft.Leaves), ("Pebbles", GroundDetail.Pebble, draft.Pebbles) })
+        {
+            if (places.Length > 0)
+            {
+                field.AddChild(GroundDetail.Batch(name, mesh, places, _detailMaterial));
+            }
+        }
+    }
+
+    /// <summary>Couleur du sol en un point (linéaire), sans les petites variations : celle que prend l'herbe à son pied.</summary>
+    public Color GroundTone(Vec2 at) => GroundColor(_relief.Sample(at) with { Road = 0f, Water = 0f }, 0.5f, at);
+
+    /// <summary>Sème le petit décor : herbe rase partout où le sol est vert, fleurs par nappes, feuilles sous les arbres, cailloux au bord des chemins.</summary>
+    private void SowDetail(Draft draft, IReadOnlyList<(HexCoord Cell, HexCell Content, bool Clear)> land)
+    {
+        var lawns = new Dictionary<(int, int), (Vector3 Sum, List<float> Places)>();
+        List<float> flowers = new(), leaves = new(), pebbles = new();
+        foreach ((HexCoord cell, HexCell content, bool _) in land)
+        {
+            if (content.Terrain == HexTerrain.Water)
+            {
+                continue;
+            }
+
+            uint state = ProceduralTerrain.Hash(cell.Q, cell.R, 1777) | 1u;
+            float Next()
+            {
+                state ^= state << 13;
+                state ^= state >> 17;
+                state ^= state << 5;
+                return (state & 0xFFFFFF) / (float)0x1000000;
+            }
+
+            bool woods = content.Feature == HexFeature.Trees;
+            Vec2 center = _grid.Layout.HexToWorld(cell);
+            Vec2 Spot(Vec2 around, float radius)
+            {
+                float angle = Next() * Mathf.Tau, distance = Mathf.Sqrt(Next()) * radius;
+                return around + (new Vec2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance);
+            }
+
+            void Plant(List<float> into, Vec2 at, float height, float size, float tall, Color tone, float tilt = 0f)
+                => GroundDetail.Add(into, new Transform3D(new Basis(Vector3.Up, Next() * Mathf.Tau) * new Basis(Vector3.Right, tilt) * Basis.FromScale(new Vector3(size, size * tall, size)), new Vector3(at.X, height, at.Y)), tone);
+
+            (int, int) square = (Mathf.FloorToInt(cell.Q / 2f), Mathf.FloorToInt(cell.R / 2f));
+            if (!lawns.TryGetValue(square, out (Vector3 Sum, List<float> Places) lawn))
+            {
+                lawn = (Vector3.Zero, new List<float>());
+            }
+
+            for (int i = 0; i < (woods ? 100 : 270); i++)
+            {
+                Vec2 at = Spot(center, _grid.Layout.CircumRadius);
+                double patch = ProceduralTerrain.Noise(at.X / 6.0, at.Y / 6.0, 818);
+                // Des clairières dans l'herbe : un tapis parfait ferait gazon.
+                if (patch < 0.26 + (0.16 * Next()) || _floor.HasPoint(new Vector2(at.X, at.Y)))
+                {
+                    continue;
+                }
+
+                GroundSample ground = _relief.Sample(at);
+                if (ground.Water > 0.2f || ground.Road > 0.12f + (0.1f * Next()) || ground.Rock > 0.6f)
+                {
+                    continue;
+                }
+
+                Color tone = GroundColor(ground, 0.35f + (0.3f * Next()), at);
+                Plant(lawn.Places, at, ground.Height - 0.02f, Mathf.Lerp(0.8f, 1.5f, Next()), Mathf.Lerp(0.5f, 1.05f, (float)patch * Next()), tone);
+                // Une nappe a sa couleur ; elle se serre en son cœur.
+                double bloom = ProceduralTerrain.Noise(at.X / 9.0, at.Y / 9.0, 929);
+                if (!woods && bloom > 0.62 && Next() < (bloom - 0.55) * 1.6)
+                {
+                    double hue = ProceduralTerrain.Noise(at.X / 31.0, at.Y / 31.0, 57);
+                    Vec2 near = at + new Vec2(Next() - 0.5f, Next() - 0.5f);
+                    Plant(flowers, near, _relief.HeightAt(near) - 0.02f, Mathf.Lerp(0.8f, 1.35f, Next()), Mathf.Lerp(0.8f, 1.3f, Next()), GroundDetail.Petals[hue < 0.42 ? 0 : hue < 0.56 ? 1 : 2] * (0.8f + (0.35f * Next())));
+                }
+            }
+
+            lawns[square] = (lawn.Sum + new Vector3(center.X, _relief.HeightAt(center), center.Y), lawn.Places);
+            for (int i = 0; i < (woods ? 60 : 0); i++)
+            {
+                Vec2 at = Spot(center, _grid.Layout.CircumRadius);
+                GroundSample ground = _relief.Sample(at);
+                if (ground.Water < 0.15f && ground.Road < 0.6f)
+                {
+                    Plant(leaves, at, ground.Height + 0.015f, Mathf.Lerp(0.7f, 1.5f, Next()), 1f, GroundDetail.DeadLeaves[(int)(Next() * 3f) % 3], (Next() - 0.5f) * 0.5f);
+                }
+            }
+
+            for (int i = 0; i < 26; i++)
+            {
+                Vec2 at = Spot(center, _grid.Layout.CircumRadius);
+                GroundSample ground = _relief.Sample(at);
+                bool verge = ground.Road is > 0.06f and < 0.55f, bank = ground.Water is > 0.10f and < 0.3f;
+                if ((verge || bank || (ground.Rock > 0.45f && Next() < 0.5f)) && !_floor.HasPoint(new Vector2(at.X, at.Y)))
+                {
+                    float size = Next();
+                    Plant(pebbles, at, ground.Height - 0.02f, Mathf.Lerp(0.5f, 1.9f, size * size), Mathf.Lerp(0.7f, 1.1f, Next()), Stone.Lerp(Dirt, Next() * 0.6f) * (0.8f + (0.5f * Next())));
+                }
+            }
+        }
+
+        foreach ((Vector3 sum, List<float> places) in lawns.Values.Where(l => l.Places.Count > 0))
+        {
+            draft.Lawn.Add((sum / 4f, places.ToArray()));
+        }
+
+        (draft.Flowers, draft.Leaves, draft.Pebbles) = (flowers.ToArray(), leaves.ToArray(), pebbles.ToArray());
     }
 
     private static ArrayMesh MeshOf(Vector3[] vertices, Vector3[] normals, Color[]? colors = null)
@@ -551,8 +724,9 @@ public sealed class WorldTerrain
     }
 
     /// <summary>L'eau reflète ce qu'on voit à l'écran (plus finement selon la finesse choisie), et le ciel ailleurs.</summary>
-    public void Reflect(GraphicsQuality quality, Color sky)
+    public void Reflect(GraphicsQuality quality, Color sky, bool rich)
     {
+        _waterMaterial.SetShaderParameter("rich", rich);
         _waterMaterial.SetShaderParameter("reflect_steps", quality switch { GraphicsQuality.Light => 0, GraphicsQuality.Balanced => 14, _ => 28 });
         _waterMaterial.SetShaderParameter("sky_color", sky);
     }

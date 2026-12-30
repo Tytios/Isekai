@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("2_visual")
 Model = ExtResource("5_model")
+Cloak = PackedStringArray("bordeaux", "nuit")
 Scale = 0.69
 AnimationSources = [ExtResource("6_anim_general")]
 IdleAnimation = "Idle_Crossed"

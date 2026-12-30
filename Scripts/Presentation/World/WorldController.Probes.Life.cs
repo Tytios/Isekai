@@ -286,6 +286,18 @@ public partial class WorldController
             return;
         }
 
+        if (scene.StartsWith("landmark:", StringComparison.Ordinal))
+        {
+            await ShowLandmark(scene.Split(':'));
+            return;
+        }
+
+        if (scene.StartsWith("blows", StringComparison.Ordinal))
+        {
+            await ShowBlows(scene.EndsWith(":eyes", StringComparison.Ordinal));
+            return;
+        }
+
         if (scene.StartsWith("strides", StringComparison.Ordinal))
         {
             await ShowStrides(scene.Contains(':') ? Species.First(m => m.Id == scene.Split(':')[1]).Visual! : _heroView.Visual);

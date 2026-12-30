@@ -128,7 +128,8 @@ public partial class WorldController
         _atmosphere.Focus = _heroView;
         _atmosphere.Place = LookOfPlace();
         CameraRig.Backdrop = MenuOpen && _combat is null;
-        Grid.Terrain?.Reflect(Game.Instance.Settings.Quality, _atmosphere.Mood.SkyHorizon.Lerp(_atmosphere.Mist, 0.45f));
+        Grid.Terrain?.Reflect(Game.Instance.Settings.Quality, _atmosphere.Mood.SkyHorizon.Lerp(_atmosphere.Mist, 0.45f), Game.Instance.Settings.RichWater);
+        Grid.Terrain?.SetFoliage(Game.Instance.Settings.Foliage);
         _atmosphere.SetHour(WorldHour, delta);
         Grid.SetMistColor(_atmosphere.Mist);
         _arenaGrid?.SetMistColor(InDen ? new Color(0.012f, 0.014f, 0.024f) : _atmosphere.Mist);

@@ -110,6 +110,10 @@ public partial class UnitVisualResource : Resource
     [Export]
     public Godot.Collections.Dictionary<string, float> Shapes { get; set; } = new();
 
+    /// <summary>Matières de sa cape, s'il en porte une : ce qui pend dans le dos flotte. Vide : rien ne bouge.</summary>
+    [Export]
+    public string[] Cloak { get; set; } = System.Array.Empty<string>();
+
     /// <summary>Sillage de sa lame quand il frappe, de 0 (aucun) à 1.</summary>
     [Export(PropertyHint.Range, "0,1,0.05")]
     public float Trail { get; set; }

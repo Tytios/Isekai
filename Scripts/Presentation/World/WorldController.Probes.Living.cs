@@ -442,14 +442,19 @@ public partial class WorldController
         }
 
         Refreshed();
+        // Ceux qui se battent au loin y restent : libérés de force, la fin de leur combat enterrerait un allié en plein donjon.
+        for (int i = 0; i < 1200 && !_parties.Any(p => !p.Busy && p.Members.Count > 0 && p.RemotePeer is null); i++)
+        {
+            await Frames(1);
+        }
+
         WorldParty? free = _parties.FirstOrDefault(p => !p.Busy && p.Members.Count > 0 && p.RemotePeer is null);
         Probe(free is not null, "aucun groupe dans le monde");
         _crewOverride = true;
-        foreach (WorldParty party in _parties)
+        foreach (WorldParty party in _parties.Where(p => !p.Busy))
         {
             party.Cell = _dungeonSites[1].Cell;
             party.IsMoving = false;
-            party.Busy = false;
         }
 
         RefreshFog(force: true);

@@ -114,6 +114,11 @@ public partial class WorldController
         string? facing = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--facing=", System.StringComparison.Ordinal))?.Split('=')[1];
         Vector3 heading = facing switch { "front" => Vector3.Back.Rotated(Vector3.Up, CameraRig.Yaw), "back" => Vector3.Forward.Rotated(Vector3.Up, CameraRig.Yaw), _ => along };
         _heroView.Visible = false;
+        if (facing is not null)
+        {
+            CameraRig.ZoomTo(6f);
+        }
+
         var views = new List<UnitView>();
         for (int lane = 0; lane < Lanes; lane++)
         {
@@ -137,10 +142,56 @@ public partial class WorldController
 
         if (facing is not null)
         {
-            GetViewport().GetCamera3D().Fov *= 0.32f;
             Hud.Visible = false;
         }
 
         views.ForEach(v => v.ProcessMode = ProcessModeEnum.Disabled);
+    }
+
+    /// <summary>« --show=blows » : une rangée de victimes, chacune frappée par une autre arme ; « blows:eyes » : les paupières closes.</summary>
+    private async Task ShowBlows(bool eyes)
+    {
+        (string Kind, Core.StrikeSound Strike)[] cast =
+        {
+            ("stone_golem", Core.StrikeSound.Axe), ("fallen_knight", Core.StrikeSound.Blade), ("lich", Core.StrikeSound.Arcane),
+            ("bandit", Core.StrikeSound.Fire), ("hobgoblin", Core.StrikeSound.Frost), ("goblin_raider", Core.StrikeSound.Venom),
+        };
+        Vector3 along = Vector3.Right.Rotated(Vector3.Up, CameraRig.Yaw), toward = Vector3.Back.Rotated(Vector3.Up, CameraRig.Yaw);
+        Vector3 middle = _heroView.GlobalPosition;
+        _heroView.Visible = false;
+        var views = new List<UnitView>();
+        for (int i = 0; i < cast.Length; i++)
+        {
+            UnitView view = UnitView.Create(Species.First(m => m.Id == cast[i].Kind).Visual!, "Victim");
+            AddChild(view);
+            view.SnapTo(Grid.OnGround(middle + (along * ((i - 2.5f) * 1.7f))));
+            view.FaceTowards(view.GlobalPosition + toward);
+            views.Add(view);
+        }
+
+        CameraRig.ZoomTo(eyes ? 5f : 8f);
+        Hud.Visible = false;
+        await Frames(40);
+        for (int round = 0; round < 60 && IsInsideTree(); round++)
+        {
+            for (int i = 0; i < cast.Length; i++)
+            {
+                if (eyes)
+                {
+                    views[i].CloseEyes();
+                    continue;
+                }
+
+                Vector3 from = views[i].GlobalPosition + toward;
+                views[i].PlayImpact(from, 0.8f);
+                views[i].Shatter(from, cast[i].Strike, 0.9f, lit: true);
+                if (i == 1)
+                {
+                    views[i].Clang(from, lit: true);
+                }
+            }
+
+            await ToSignal(GetTree().CreateTimer(eyes ? 0.05 : 0.35), SceneTreeTimer.SignalName.Timeout);
+        }
     }
 }

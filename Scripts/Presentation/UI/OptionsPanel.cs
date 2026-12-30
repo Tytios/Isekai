@@ -247,6 +247,18 @@ public partial class OptionsPanel : VBoxContainer
         });
         smoothing.TooltipText = "Adoucit les bords en escalier. MSAA est le plus net ; FXAA le plus léger ; TAA le plus lisse, mais plus flou.";
         Show();
+        HBoxContainer ground = Pair(box);
+        Button foliage = null!;
+        foliage = AddButton(ground, FoliageText(settings.Foliage), () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            settings.SetFoliage((Foliage)(((int)settings.Foliage + 2) % 3));
+            foliage.Text = FoliageText(settings.Foliage);
+        });
+        foliage.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        foliage.TooltipText = "Herbe, fleurs, feuilles et cailloux. La première chose à alléger si le jeu ralentit.";
+        AddSwitch(ground, "EAU VIVANTE", settings.RichWater, settings.SetRichWater)
+            .TooltipText = "Écume, scintillement et ronds dans l'eau.";
         HBoxContainer second = Pair(box);
         AddSwitch(second, "LUMIÈRE GLOBALE", settings.GlobalLight, settings.SetGlobalLight)
             .TooltipText = "La lumière rebondit sur le décor. À couper si le jeu ralentit.";
@@ -260,6 +272,8 @@ public partial class OptionsPanel : VBoxContainer
             settings.SetHdr(on);
             hdr.Text = HdrText();
         });
+        AddSwitch(third, "ÉCLATS DE COMBAT", settings.CombatSparks, settings.SetCombatSparks)
+            .TooltipText = "Étincelles, copeaux et lueurs quand un coup porte.";
         hdr.TooltipText = "Torches, magie et soleil plus lumineux que le blanc. Il faut un écran HDR, activé aussi dans Windows.";
         Button limit = null!;
         limit = AddButton(box, LimitText(settings.FrameLimit), () =>
@@ -340,6 +354,13 @@ public partial class OptionsPanel : VBoxContainer
         Smoothing.Msaa => "MSAA ×4",
         Smoothing.Taa => "TAA",
         _ => "AUCUN",
+    };
+
+    private static string FoliageText(Foliage foliage) => foliage switch
+    {
+        Foliage.None => "HERBE  ·  AUCUNE",
+        Foliage.Sparse => "HERBE  ·  CLAIRSEMÉE",
+        _ => "HERBE  ·  FOURNIE",
     };
 
     private static string LimitText(int limit) => "IMAGES PAR SECONDE  ·  " + (limit == 0 ? "CELLES DE L'ÉCRAN" : $"{limit} AU PLUS");

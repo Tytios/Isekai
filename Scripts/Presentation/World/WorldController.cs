@@ -322,9 +322,11 @@ public partial class WorldController : Node3D
         await Stage(0.18f, "Les collines reprennent leur place…");
         var lands = new List<ChunkCoord>();
         RefreshChunks(force: true, later: lands);
+        // Tous les paysages se calculent ensemble, sur les cœurs libres ; on les pose un par un.
+        List<System.Threading.Tasks.Task<WorldTerrain.Draft>> drafts = lands.Select(c => System.Threading.Tasks.Task.Run(Grid.Terrain!.Plan(c.Cells(ChunkSize).Where(_map.Contains).ToList()))).ToList();
         for (int i = 0; i < lands.Count; i++)
         {
-            PlantChunk(lands[i]);
+            PlantChunk(lands[i], await drafts[i]);
             await Stage(0.18f + (0.42f * (i + 1) / lands.Count), i < lands.Count / 2 ? "Les collines reprennent leur place…" : "Les arbres se souviennent d'où ils étaient…");
         }
 
@@ -444,6 +446,9 @@ public partial class WorldController : Node3D
         fog.Reveal(display.Coords);
         fog.Update(HexCoord.Zero, 0);
         arena.SetFog(fog);
+        arena.DarkenBeyond(Radius, ArenaDressing);
+        ArenaScenery.Sow(arena, display, Radius, Colors.DarkGreen, Game.Instance.Settings.Foliage);
+        ArenaScenery.Horizon(arena, (Radius + ArenaDressing) * arena.Layout.TileWidth, Colors.Gray, wooded: false, Seed);
 
         // Le calcul du premier combat aussi : un héros posé comme pour de vrai, qui ne jouera jamais.
         ArenaStarts starts = ArenaPlaces.Scatter(HexDirection.East, 1, Radius, 1, 0, null, false, new SeededRandom(Seed));
@@ -1667,7 +1672,9 @@ public partial class WorldController : Node3D
             return false;
         }
 
-        if (_combat is not null || MenuOpen || (!training && !_campBreached && InCampZone(_heroCell)))
+        // Une bête qui se bat déjà au loin a son combat à finir : engagée deux fois, elle disparaîtrait au milieu du nôtre.
+        bool taken = foes is null && !training && trigger.Busy;
+        if (_combat is not null || MenuOpen || taken || (!training && !_campBreached && InCampZone(_heroCell)))
         {
             return false;
         }
@@ -1952,6 +1959,11 @@ public partial class WorldController : Node3D
         _arenaGrid = new HexGridView { Name = "Arena", TileScale = 1f, Cave = InDen, Paved = place is ArenaPlace.Ruins or ArenaPlace.Vault or ArenaPlace.Cistern };
         AddChild(_arenaGrid);
         _arenaGrid.GlobalPosition = _den?.Arena ?? Grid.CellToWorld(_heroCell);
+        Vector3 stood = Grid.ToLocal(_heroView.GlobalPosition);
+        Color tone = Grid.InSeason(Grid.Terrain!.GroundTone(new System.Numerics.Vector2(stood.X, stood.Z)));
+        // Un sol clair (sable, herbe sèche) avalerait le bleu des cases : on l'assombrit, sans changer sa teinte.
+        tone *= Mathf.Min(1f, 0.115f / Mathf.Max(0.001f, tone.Luminance));
+        _arenaGrid.GrassTone = InDen ? null : tone;
         _arenaGrid.Build(display);
 
         var fog = new FogOfWar(display);
@@ -1960,6 +1972,11 @@ public partial class WorldController : Node3D
         fog.Update(HexCoord.Zero, 0);
         _arenaGrid.SetFog(fog);
         _arenaGrid.DarkenBeyond(combatRadius, ArenaDressing);
+        if (!InDen)
+        {
+            ArenaScenery.Sow(_arenaGrid, display, combatRadius, tone, Game.Instance.Settings.Foliage);
+            ArenaScenery.Horizon(_arenaGrid, (combatRadius + ArenaDressing) * _arenaGrid.Layout.TileWidth, _atmosphere.Mist, _map[_heroCell].Feature == HexFeature.Trees, (_heroCell.Q * 31) + _heroCell.R);
+        }
 
         Grid.Visible = false;
         _campfire.Visible = false;
@@ -2001,6 +2018,12 @@ public partial class WorldController : Node3D
         List<Vector3> heroes = views.Where(v => v.Key.Team == Team.Players).Select(v => v.Value.GlobalPosition).ToList();
         List<Vector3> foes = views.Where(v => v.Key.Team != Team.Players && v.Value.Visible).Select(v => v.Value.GlobalPosition).ToList();
         CameraRig.Frame(heroes.Aggregate((a, b) => a + b) / heroes.Count, foes.Aggregate((a, b) => a + b) / foes.Count);
+        // « --combat-zoom=8 » (développement) : au ras du terrain, pour juger l'horizon et les coups.
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--combat-zoom=", System.StringComparison.Ordinal)) is { } zoom)
+        {
+            CameraRig.ZoomTo(zoom["--combat-zoom=".Length..].ToFloat());
+        }
+
         CameraRig.PanWithMoveKeys = true;
         CameraRig.PanWithArrows = false;
         CameraRig.ScreenLift = 0.1f;

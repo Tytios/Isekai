@@ -136,7 +136,11 @@ public partial class Atmosphere : Node3D
         _sun.LightEnergy = Mood.LightEnergy * Mathf.SmoothStep(0f, 0.14f, height);
 
         _environment.AmbientLightColor = Mood.AmbientColor.Lerp(new Color(0.42f, 0.47f, 0.60f), _combat * Mood.Lamps * 0.75f);
+        // Le bleu du ciel, seul, ferait des ombres d'encre en plein midi.
+        _environment.AmbientLightSkyContribution = Mathf.Lerp(0.25f, 0.6f, Mood.Lamps);
         _environment.AmbientLightEnergy = Mathf.Lerp(Mood.AmbientEnergy, Mathf.Max(Mood.AmbientEnergy, _data.CombatAmbientFloor), _combat);
+        // La lumière globale remplace l'ambiance : de jour, il lui en faut plus pour la même douceur.
+        _environment.SdfgiEnergy = Mathf.Lerp(2.7f, 1.6f, Mood.Lamps);
         _environment.TonemapExposure = Mood.Exposure * Mathf.Lerp(1f, 1.3f, _combat * Mood.Lamps);
         _environment.FogLightColor = Mood.MistColor;
         // La lune ne blanchit pas la brume comme le soleil : les arbres du fond devenaient gris clair en pleine nuit.
@@ -193,6 +197,7 @@ public partial class Atmosphere : Node3D
         _sky.SetShaderParameter("cover", _cover);
         _sky.SetShaderParameter("star_light", Mathf.Clamp((Mood.Lamps - 0.55f) * 2f, 0f, 1f) * (1f - _weather.Strength));
         _sky.SetShaderParameter("moon", isSun ? 0f : 1f);
+        _sky.SetShaderParameter("neutral", Mathf.Lerp(0.62f, 0f, Mood.Lamps));
         _sky.SetShaderParameter("drift", _drift);
     }
 
@@ -211,8 +216,8 @@ public partial class Atmosphere : Node3D
         static Vector3 Sum(Color hour, Color place) => new(hour.R + place.R - 0.5f, hour.G + place.G - 0.5f, hour.B + place.B - 0.5f);
         _grade.SetShaderParameter("shadow_tint", Sum(Mood.ShadowTint, _look.ShadowTint));
         _grade.SetShaderParameter("highlight_tint", Sum(Mood.HighlightTint, _look.HighlightTint));
-        _grade.SetShaderParameter("saturation", 0.92f * _look.Saturation);
-        _grade.SetShaderParameter("contrast", 0.32f * _look.Contrast);
+        _grade.SetShaderParameter("saturation", (Indoors ? 0.92f : Mathf.Lerp(Mood.Saturation, 0.92f, _weather.Strength * 0.8f)) * _look.Saturation);
+        _grade.SetShaderParameter("contrast", (Indoors ? 0.32f : Mathf.Lerp(0.24f, 0.32f, Mood.Lamps)) * _look.Contrast);
         _grade.SetShaderParameter("vignette", (Indoors ? 0.42f : Mathf.Lerp(0.30f, 0.42f, Mood.Lamps)) * _look.Vignette);
 
         if (GetViewport()?.GetCamera3D() is { } eye)
@@ -224,7 +229,7 @@ public partial class Atmosphere : Node3D
 
         // En plein soleil on ne le remarque pas ; la nuit et sous terre, c'est lui qui dessine la silhouette.
         _rim.LightColor = _look.RimColor;
-        _rim.LightEnergy = _look.RimEnergy * (Indoors ? 1.7f : Mathf.Lerp(1.1f, 1.7f, Mood.Lamps));
+        _rim.LightEnergy = _look.RimEnergy * (Indoors ? 1.7f : Mathf.Lerp(1.9f, 1.7f, Mood.Lamps));
     }
 
     private void SetUpEnvironment()

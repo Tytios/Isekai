@@ -1917,6 +1917,7 @@ public partial class CombatController : Node
             }
 
             _strike = StrikeOf(e.Card);
+            view.Wield(_strike);
 
             // L'attaque a déjà été jouée pendant la fenêtre de parade : le coup tombe tout de suite.
             if (_skipAttackAnimationOf == e.Source)
@@ -1955,6 +1956,11 @@ public partial class CombatController : Node
                 {
                     ImpactProfile impact = ImpactFeel.Of(e.Damage, e.Target.MaxHp, heavy, Feel);
                     view.PlayImpact(_views[e.Source].GlobalPosition, impact.Severity);
+                    if (Game.Instance.Settings.CombatSparks)
+                    {
+                        view.Shatter(_views[e.Source].GlobalPosition, _strike, e.Critical ? 1f : impact.Severity, lit: true);
+                    }
+
                     string number = e.Damage.ToString(System.Globalization.CultureInfo.InvariantCulture);
                     view.PopNumber(e.Critical ? $"{number} !" : number, e.Critical ? GoldColor : HitColor, impact.TextScale * (e.Critical ? 1.35f : 1f));
                     if (e.Critical)
@@ -1991,6 +1997,11 @@ public partial class CombatController : Node
                 if (e.Blocked > 0)
                 {
                     view.PopNumber($"-{e.Blocked} PARADE", BlockColor, 0.8f);
+                    if (Game.Instance.Settings.CombatSparks)
+                    {
+                        view.Clang(_views[e.Source].GlobalPosition, lit: true);
+                    }
+
                     view.Flash(new Color(BlockColor, 0.6f), 0.2);
                     Game.Instance.Audio.Play(Sfx.Block, e.Damage > 0 ? -5f : 0f);
                     if (e.Damage == 0)
@@ -2111,6 +2122,7 @@ public partial class CombatController : Node
             SetUnitLabel(e.Source, e.Source.Hp);
             _nextHitHeavy = true;
             _strike = StrikeOf(e.Card);
+            view.Wield(_strike);
             PlayStrike(e.Card, view, 2f, 0.9f);
             return view.PlayAction(AnimationOf(e.Card, delayed: true), 0.35f);
         });
@@ -2126,6 +2138,7 @@ public partial class CombatController : Node
 
             _nextHitHeavy = true;
             _strike = StrikeOf(e.Card);
+            view.Wield(_strike);
             PlayStrike(e.Card, view, 3f, 0.85f);
             view.FaceTowards(_views[e.Target].GlobalPosition);
             return view.PlayAction(AnimationOf(e.Card, delayed: true), 0.5f);

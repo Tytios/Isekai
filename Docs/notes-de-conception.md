@@ -174,6 +174,15 @@ Embellir sans ajouter un polygone ni refaire une texture : dans un style à face
 - **Pas de ray tracing** : Godot 4.7 n'en donne que les briques, il faudrait écrire tout l'éclairage, pour un gain faible sur des surfaces
   mates. À revoir si Godot le propose un jour tout fait.
 - Chaque effet suit la finesse choisie. Mesure : `--show=quality`.
+- **Un monde plus vivant de jour** (30/12/2026, demandé par l'auteur) :
+  - Matin doré, midi franc, soir orangé ; les ombres restent douces, jamais bleu d'encre.
+  - Touffes, fleurs par nappes, feuilles mortes et cailloux ; l'herbe se couche sous les pas. Écume, ronds et reflets sur l'eau.
+  - Un coup laisse voir l'arme (sillage) et ce qu'elle touche (pierre, os, étincelles), avec une lueur pour la magie.
+  - Les capes flottent, les yeux clignent.
+  - **Grands repères** : arbre géant, tour, aiguille, pierres levées, visibles de loin et à bonne distance les uns des autres. Ni nom, ni histoire.
+  - **Tout se règle** (Options, Image) : herbe aucune, clairsemée ou fournie ; eau vivante ; éclats de combat. La finesse légère coupe
+    l'herbe et l'eau vivante d'elle-même.
+  - En 2K, finesse fine et lumière globale (RX 9070 XT) : marche 138 images par seconde, combat plus de 180 ; finesse légère, 207 en marchant.
 
 ### 5.5 Les sons du monde (26/12/2026, validé par l'auteur, réalisé)
 
@@ -657,6 +666,7 @@ Pour régler le rythme sur une vraie partie plutôt que sur des combats joués p
 
 - **Hors du terrain** (30/12/2026, demandé par l'auteur) : ni rocher, ni caisse, ni souche, seulement quelques arbres à deux cases du bord,
   et tout se fond dans la nuit en s'éloignant. Ce qui se voit clairement sert au combat.
+  Au loin, le pays se devine en silhouettes (arbres ou collines) ; les cases d'herbe prennent la couleur du lieu, l'herbe pousse à leur bord.
 
 ### 8.1 bis Ce qui traîne sur le terrain (29/12/2026, demandé par l'auteur, réalisé)
 

@@ -23674,3 +23674,35 @@ msgstr "−{0} DP to the nearest, within {1} cells"
 #: ajout
 msgid "Une marmite fume comme une forge. Le cuisinier agite un couvercle, très digne.\n« Trois personnes sont déjà venues éteindre mon déjeuner. »"
 msgstr "A pot is smoking like a forge. The cook waves a lid, very dignified.\n\"Three people have already come to put out my lunch.\""
+
+#: ajout
+msgid "HERBE  ·  AUCUNE"
+msgstr "GRASS  ·  NONE"
+
+#: ajout
+msgid "HERBE  ·  CLAIRSEMÉE"
+msgstr "GRASS  ·  SPARSE"
+
+#: ajout
+msgid "HERBE  ·  FOURNIE"
+msgstr "GRASS  ·  LUSH"
+
+#: ajout
+msgid "Herbe, fleurs, feuilles et cailloux. La première chose à alléger si le jeu ralentit."
+msgstr "Grass, flowers, leaves and pebbles. The first thing to trim if the game slows down."
+
+#: ajout
+msgid "EAU VIVANTE"
+msgstr "LIVELY WATER"
+
+#: ajout
+msgid "Écume, scintillement et ronds dans l'eau."
+msgstr "Foam, sparkle and ripples in the water."
+
+#: ajout
+msgid "ÉCLATS DE COMBAT"
+msgstr "COMBAT SPARKS"
+
+#: ajout
+msgid "Étincelles, copeaux et lueurs quand un coup porte."
+msgstr "Sparks, chips and glows when a blow lands."

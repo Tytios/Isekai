@@ -15,6 +15,7 @@
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r3")
 Model = ExtResource("r0")
+Cloak = PackedStringArray("anthracite", "cuir_sombre")
 Scale = 0.75
 AnimationSources = [ExtResource("r1")]
 IdleAnimation = "Undead_Idle"

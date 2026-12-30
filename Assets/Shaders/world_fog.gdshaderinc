@@ -70,6 +70,8 @@ void fog_apply(float seen, inout vec3 albedo, inout vec3 emission) {
 	float sight = smoothstep(0.52, 0.92, seen);
 	// Exploré mais hors de vue : désaturé et sombre, comme un souvenir.
 	vec3 memory = vec3(dot(albedo, vec3(0.3, 0.55, 0.15))) * vec3(0.42, 0.48, 0.60);
+	// Un peu de sa couleur reste : en plein jour, un gris franc dessinait une ligne claire en travers du pré.
+	memory = mix(memory, albedo * 0.62, 0.55);
 	albedo = mix(memory, albedo, sight) * known;
-	emission = mix(mist_color, emission * sight, known) + mist_color * 0.22 * known * (1.0 - sight);
+	emission = mix(mist_color, emission * sight, known) + mist_color * 0.10 * known * (1.0 - sight);
 }

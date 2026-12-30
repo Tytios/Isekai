@@ -24,6 +24,9 @@ public partial class WeaponTrail : MeshInstance3D
 
     public Color Tint { get; set; } = Colors.White;
 
+    /// <summary>Largeur du ruban : fin pour une dague, large pour une hache.</summary>
+    public float Width { get; set; } = 1f;
+
     /// <summary>Le dernier coup a bien laissé un sillage (contrôles).</summary>
     public int Drawn { get; private set; }
 
@@ -82,7 +85,7 @@ public partial class WeaponTrail : MeshInstance3D
             Vector3 tip = at * _tip;
             if (tip.DistanceTo(_last) / dt > MinSpeed)
             {
-                _path.Add((tip, at * (_tip * Mathf.Lerp(0.72f, 0.30f, Strength)), 0f));
+                _path.Add((tip, at * (_tip * Mathf.Clamp(1f - ((1f - Mathf.Lerp(0.72f, 0.30f, Strength)) * Width), 0.05f, 0.95f)), 0f));
             }
 
             _last = tip;

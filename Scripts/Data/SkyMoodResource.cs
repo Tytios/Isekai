@@ -54,6 +54,10 @@ public partial class SkyMoodResource : Resource
     [Export]
     public Color HighlightTint { get; set; } = new(0.5f, 0.5f, 0.5f);
 
+    /// <summary>Vivacité des couleurs : 0,92 la nuit, davantage en plein jour.</summary>
+    [Export(PropertyHint.Range, "0,2,0.01")]
+    public float Saturation { get; set; } = 0.92f;
+
     /// <summary>Ambiance intermédiaire entre celle-ci et <paramref name="next"/>.</summary>
     public SkyMoodResource Blend(SkyMoodResource next, float t) => new()
     {
@@ -70,5 +74,6 @@ public partial class SkyMoodResource : Resource
         Fireflies = Mathf.Lerp(Fireflies, next.Fireflies, t),
         ShadowTint = ShadowTint.Lerp(next.ShadowTint, t),
         HighlightTint = HighlightTint.Lerp(next.HighlightTint, t),
+        Saturation = Mathf.Lerp(Saturation, next.Saturation, t),
     };
 }

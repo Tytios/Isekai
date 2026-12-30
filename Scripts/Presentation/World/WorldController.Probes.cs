@@ -1634,7 +1634,13 @@ public partial class WorldController
 
     private async Task ProbeCombat()
     {
-        WorldMonster? foe = _monsters.FirstOrDefault(m => m.Data.Id == "iron_fang_wolf" && CellBeside(m) is not null);
+        // Pas un loup qui se bat déjà au loin : la fin de ce combat-là l'enterrerait au milieu de celui-ci.
+        for (int i = 0; i < 1200 && !_monsters.Any(m => m.Data.Id == "iron_fang_wolf" && !m.Busy && CellBeside(m) is not null); i++)
+        {
+            await Frames(1);
+        }
+
+        WorldMonster? foe = _monsters.FirstOrDefault(m => m.Data.Id == "iron_fang_wolf" && !m.Busy && CellBeside(m) is not null);
         Probe(foe is not null, "aucun loup croc-de-fer dans la zone");
         if (foe is null)
         {

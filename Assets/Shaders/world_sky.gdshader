@@ -98,6 +98,9 @@ float soften(float lit) {
 	return mix(lit, 0.38, smoothstep(0.4, 1.0, cover) * 0.72);
 }
 
+// Part de gris dans la lumière que le ciel donne au sol : un ciel de carte postale ferait des ombres d'encre bleue.
+uniform float neutral = 0.0;
+
 void sky() {
 	float up = EYEDIR.y;
 	float climb = 1.0 - acos(clamp(up, -1.0, 1.0)) / (PI * 0.5);
@@ -152,4 +155,7 @@ void sky() {
 	}
 
 	COLOR = color;
+	if (AT_CUBEMAP_PASS) {
+		COLOR = mix(COLOR, vec3(1.04, 1.0, 0.94) * dot(COLOR, vec3(0.3, 0.55, 0.15)), neutral);
+	}
 }

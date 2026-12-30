@@ -21,6 +21,7 @@
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("UnitVisualResource")
 Model = ExtResource("chef_bandits_glb")
+Cloak = PackedStringArray("bordeaux", "fourrure")
 Scale = 0.84
 AnimationSources = [ExtResource("personnages_animations_glb")]
 IdleAnimation = "Idle_Hips"

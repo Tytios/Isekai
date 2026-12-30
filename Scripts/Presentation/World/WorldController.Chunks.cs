@@ -44,7 +44,8 @@ public partial class WorldController
     {
         _world = new ChunkedWorld(Seed, WorldRadius, ChunkSize, ChunkLoadRadius, VillageClearings().Append(HexCoord.Zero).Append(_camp), Causeway(), Perils.Select(p => p.ToZone()).ToList());
         _map = _world.Map;
-        var cells = new Dictionary<HexCoord, HexCell>();
+        // Plusieurs chunks se calculent en même temps : la mémoire des dalles doit le supporter.
+        var cells = new System.Collections.Concurrent.ConcurrentDictionary<HexCoord, HexCell>();
         HexCell CellAt(HexCoord c)
         {
             // Le relief relit souvent les mêmes dalles : on garde leur contenu.
@@ -56,7 +57,7 @@ public partial class WorldController
             return cell;
         }
 
-        Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || c.DistanceTo(HexCoord.Zero) <= 1 || VillageCells().Contains(c) || _dungeonSites.Any(d => d.Cell == c) || (_encounterView is not null && c == _encounterCell) || _traces.ContainsKey(c), TrainingFloor());
+        Grid.BuildStreaming(_map, (ChunkLoadRadius * 2 + 1) * ChunkSize, new TerrainRelief(CellAt, Grid.Layout, Seed, Roads(), VillageGrounds()), c => c == _camp || c.DistanceTo(HexCoord.Zero) <= 1 || VillageCells().Contains(c) || _dungeonSites.Any(d => d.Cell == c) || _landmarks.Any(l => l.Cell == c) || (_encounterView is not null && c == _encounterCell) || _traces.ContainsKey(c), TrainingFloor());
         _wildSpecies.AddRange(Species.Except(Outlaws).Where(m => m.Visual is not null && m.Region.Length == 0 && m != Catalog.Rival?.Beast).OrderBy(m => m.Id, System.StringComparer.Ordinal));
     }
 

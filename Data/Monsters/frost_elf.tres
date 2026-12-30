@@ -21,6 +21,7 @@
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
 Model = ExtResource("r1")
+Cloak = PackedStringArray("peau_yeti", "toison_blanche")
 Scale = 0.84
 AnimationSources = [ExtResource("r2")]
 IdleAnimation = "Idle_Calm"

@@ -13,6 +13,10 @@ uniform sampler2D screen_texture : hint_screen_texture, filter_linear, repeat_di
 uniform int reflect_steps = 28;
 uniform vec3 sky_color : source_color = vec3(0.3, 0.35, 0.4);
 
+// Eau vivante (option) : écume en festons, lumière qui danse sur le fond, scintillement, ronds autour du héros.
+uniform bool rich = true;
+uniform vec3 hero = vec3(0.0, -1000.0, 0.0);
+
 varying vec3 world_position;
 
 void vertex() {
@@ -66,7 +70,27 @@ void fragment() {
 	vec3 albedo = mix(shallow, deep, clamp(thickness * 0.45, 0.0, 1.0));
 	float foam = 1.0 - smoothstep(0.05, 0.35 + 0.15 * sin(TIME * 1.1 + world_position.x), thickness);
 	albedo = mix(albedo, vec3(0.45, 0.52, 0.55), foam * 0.5);
-	vec3 emission = vec3(0.0);
+	vec3 sparkle = vec3(0.0);
+	if (rich) {
+		vec2 spot = world_position.xz;
+		float drift = fog_noise(spot * 0.8 + TIME * 0.10) - 0.5;
+		// L'écume avance et recule par vagues parallèles à la berge, déchirées par le bruit.
+		float crest = sin(thickness * 9.0 - TIME * 1.1 + drift * 5.0);
+		float lace = smoothstep(0.55, 0.95, crest) * (1.0 - smoothstep(0.25, 1.1, thickness)) * smoothstep(0.42, 0.66, fog_noise(spot * 3.1 - TIME * 0.12)) * 0.7;
+		foam = max(foam, lace);
+		// Ronds dans l'eau, là où marche le héros.
+		float ring = distance(spot, hero.xz);
+		float wade = (1.0 - smoothstep(0.3, 2.4, ring)) * step(abs(world_position.y - hero.y), 0.9);
+		foam = max(foam, wade * smoothstep(0.75, 1.0, sin(ring * 11.0 - TIME * 5.0)));
+		albedo = mix(albedo, vec3(0.62, 0.68, 0.68), foam * 0.35);
+		// Mailles de lumière sur les hauts-fonds : deux bruits qui se croisent.
+		float net = 1.0 - abs(fog_noise(spot * 1.7 + TIME * 0.22) - fog_noise(spot * 1.9 - TIME * 0.18)) * 3.2;
+		sparkle += shallow * pow(clamp(net, 0.0, 1.0), 6.0) * (1.0 - smoothstep(0.1, 1.5, thickness)) * 0.55 * (1.0 - foam);
+		// Éclats de ciel, surtout en regardant loin.
+		float glint = fog_hash(floor(spot * 9.0)) * 0.6 + 0.4 * fog_noise(spot * 2.3 + TIME * 0.9);
+		sparkle += sky_color * smoothstep(0.90, 0.97, glint) * smoothstep(0.0, 1.0, sin(TIME * 2.6 + fog_hash(floor(spot * 9.0) + 7.0) * 6.28)) * smoothstep(0.4, 1.6, thickness) * 1.6;
+	}
+	vec3 emission = sparkle;
 	float seen = fog_seen(world_position);
 	fog_apply(seen, albedo, emission);
 	ALBEDO = albedo;

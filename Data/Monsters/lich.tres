@@ -19,6 +19,7 @@
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
 Model = ExtResource("r1")
+Cloak = PackedStringArray("nuit", "or")
 Scale = 0.95
 AnimationSources = [ExtResource("r2")]
 IdleAnimation = "Shade_Idle"

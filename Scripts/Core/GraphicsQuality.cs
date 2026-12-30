@@ -35,6 +35,19 @@ public enum Upscaling
     Super,
 }
 
+/// <summary>Ce qui pousse au sol, du plus léger au plus fourni.</summary>
+public enum Foliage
+{
+    /// <summary>Rien que le sol, les arbres et les rochers.</summary>
+    None,
+
+    /// <summary>Quelques touffes d'herbes hautes.</summary>
+    Sparse,
+
+    /// <summary>Herbe serrée, fleurs, feuilles mortes et cailloux autour du héros.</summary>
+    Full,
+}
+
 /// <summary>
 /// Ce que chaque finesse coûte et garde. On retire d'abord ce qui se voit le moins : rebonds de
 /// lumière, finesse des ombres, puis la brume en volume ; les couleurs et la lumière du lieu restent.
@@ -46,6 +59,14 @@ public static class GraphicsProfile
     {
         RenderingDevice.DeviceType.IntegratedGpu or RenderingDevice.DeviceType.VirtualGpu or RenderingDevice.DeviceType.Cpu => GraphicsQuality.Light,
         _ => GraphicsQuality.Fine,
+    };
+
+    /// <summary>L'herbe que chaque finesse propose au premier lancement.</summary>
+    public static Foliage FoliageOf(GraphicsQuality quality) => quality switch
+    {
+        GraphicsQuality.Light => Foliage.None,
+        GraphicsQuality.Balanced => Foliage.Sparse,
+        _ => Foliage.Full,
     };
 
     /// <summary>Lissage des bords que chaque finesse propose.</summary>

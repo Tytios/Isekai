@@ -11,6 +11,7 @@
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("2_visual")
 Model = ExtResource("5_model")
+Cloak = PackedStringArray("bordeaux", "or")
 Scale = 0.67
 AnimationSources = [ExtResource("6_anim_general")]
 IdleAnimation = "Lute_Rest"

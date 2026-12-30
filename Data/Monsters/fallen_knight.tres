@@ -18,6 +18,7 @@
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
 Model = ExtResource("r1")
+Cloak = PackedStringArray("bordeaux")
 Scale = 0.8
 AnimationSources = [ExtResource("r2")]
 IdleAnimation = "Undead_Idle"

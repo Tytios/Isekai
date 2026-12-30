@@ -80,6 +80,18 @@ public sealed class SettingsService : IGameService
     /// <summary>Tenir le journal de partie, sur cet ordinateur (temps, combats, cartes).</summary>
     public bool Journal { get; private set; } = true;
 
+    /// <summary>Herbe et petit décor du sol.</summary>
+    public Foliage Foliage { get; private set; }
+
+    /// <summary>Écume, scintillement et ronds dans l'eau.</summary>
+    public bool RichWater { get; private set; }
+
+    /// <summary>En combat : éclats selon ce qu'on touche, et lueur des coups.</summary>
+    public bool CombatSparks { get; private set; } = true;
+
+    /// <summary>L'herbe, l'eau ou les éclats ont changé.</summary>
+    public event System.Action? DetailChanged;
+
     /// <summary>La lumière rebondit sur le décor (gourmand).</summary>
     public bool GlobalLight { get; private set; }
 
@@ -130,6 +142,7 @@ public sealed class SettingsService : IGameService
     {
         Quality = GraphicsProfile.Suggested;
         Smoothing = GraphicsProfile.SmoothingOf(Quality);
+        (Foliage, RichWater) = (GraphicsProfile.FoliageOf(Quality), Quality != GraphicsQuality.Light);
         Language = GameTranslation.Suggested;
         var file = new ConfigFile();
         if (file.Load(FilePath) == Error.Ok)
@@ -154,6 +167,9 @@ public sealed class SettingsService : IGameService
             HeroPanelOpen = (bool)file.GetValue(Section, "hero_panel_open", HeroPanelOpen);
             Compass = (bool)file.GetValue(Section, "compass", Compass);
             Journal = (bool)file.GetValue(Section, "journal", Journal);
+            Foliage = (Foliage)Mathf.Clamp((int)file.GetValue(Section, "foliage", (int)GraphicsProfile.FoliageOf(Quality)), 0, (int)Foliage.Full);
+            RichWater = (bool)file.GetValue(Section, "rich_water", Quality != GraphicsQuality.Light);
+            CombatSparks = (bool)file.GetValue(Section, "combat_sparks", CombatSparks);
             GlobalLight = (bool)file.GetValue(Section, "global_light", GlobalLight);
             Hdr = (bool)file.GetValue(Section, "hdr", Hdr);
             SoftBackdrop = (bool)file.GetValue(Section, "soft_backdrop", SoftBackdrop);
@@ -310,12 +326,19 @@ public sealed class SettingsService : IGameService
         {
             GlobalLight = true;
         }
+        else if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-global-light") >= 0)
+        {
+            GlobalLight = false;
+        }
 
         if (Forced<GraphicsQuality>("--quality=") is { } quality)
         {
             Quality = quality;
             Smoothing = GraphicsProfile.SmoothingOf(quality);
+            (Foliage, RichWater) = (GraphicsProfile.FoliageOf(quality), quality != GraphicsQuality.Light);
         }
+
+        Foliage = Forced<Foliage>("--foliage=") ?? Foliage;
 
         Smoothing = Forced<Smoothing>("--smoothing=") ?? Smoothing;
         Upscaling = Forced<Upscaling>("--upscaling=") ?? Upscaling;
@@ -398,6 +421,38 @@ public sealed class SettingsService : IGameService
     {
         GlobalLight = on;
         QualityChanged?.Invoke();
+    }
+
+    public void SetFoliage(Foliage foliage)
+    {
+        TryFoliage(foliage);
+        Save();
+    }
+
+    /// <summary>Essaie sans enregistrer (mesures, captures).</summary>
+    public void TryFoliage(Foliage foliage)
+    {
+        Foliage = foliage;
+        DetailChanged?.Invoke();
+    }
+
+    public void SetRichWater(bool on)
+    {
+        TryRichWater(on);
+        Save();
+    }
+
+    public void TryRichWater(bool on)
+    {
+        RichWater = on;
+        DetailChanged?.Invoke();
+    }
+
+    public void SetCombatSparks(bool on)
+    {
+        CombatSparks = on;
+        DetailChanged?.Invoke();
+        Save();
     }
 
     public void SetSoftBackdrop(bool on)
@@ -495,7 +550,7 @@ public sealed class SettingsService : IGameService
     }
 
     /// <summary>Un essai (réglage imposé, capture, contrôle) ne doit jamais rester dans les réglages du joueur.</summary>
-    private static readonly string[] Trials = { "--probe=", "--screenshot=", "--show=", "--quality=", "--smoothing=", "--upscaling=", "--global-light", "--brightness=", "--text=", "--colors=", "--language=" };
+    private static readonly string[] Trials = { "--probe=", "--screenshot=", "--show=", "--quality=", "--foliage=", "--smoothing=", "--upscaling=", "--global-light", "--no-global-light", "--brightness=", "--text=", "--colors=", "--language=" };
 
     private static bool IsTrial => System.Array.Exists(OS.GetCmdlineUserArgs(), a => System.Array.Exists(Trials, t => a.StartsWith(t, System.StringComparison.Ordinal)));
 
@@ -526,6 +581,9 @@ public sealed class SettingsService : IGameService
         file.SetValue(Section, "hero_panel_open", HeroPanelOpen);
         file.SetValue(Section, "compass", Compass);
         file.SetValue(Section, "journal", Journal);
+        file.SetValue(Section, "foliage", (int)Foliage);
+        file.SetValue(Section, "rich_water", RichWater);
+        file.SetValue(Section, "combat_sparks", CombatSparks);
         file.SetValue(Section, "global_light", GlobalLight);
         file.SetValue(Section, "hdr", Hdr);
         file.SetValue(Section, "soft_backdrop", SoftBackdrop);

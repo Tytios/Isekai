@@ -12,6 +12,9 @@ uniform float explored_alpha : hint_range(0.0, 1.0) = 0.55;
 uniform float play_radius = 0.0;
 uniform float night_depth = 6.0;
 
+// Grands repères : le voile s'arrête à cette hauteur, leur cime se voit de partout. 0 : il couvre tout.
+uniform float clear_above = 0.0;
+
 varying vec3 world_position;
 
 void vertex() {
@@ -46,6 +49,9 @@ void fragment() {
 		float night = step(play_radius + 0.5, cell) * mix(0.80, 0.985, clamp((beyond - 0.5) / night_depth, 0.0, 1.0));
 		ALBEDO = mix(ALBEDO, vec3(0.006, 0.010, 0.022), night);
 		alpha = max(alpha, night);
+	}
+	if (clear_above > 0.0) {
+		alpha *= 1.0 - smoothstep(clear_above * 0.35, clear_above, world_position.y);
 	}
 	ALPHA = alpha;
 }

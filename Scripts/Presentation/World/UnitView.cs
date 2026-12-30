@@ -108,6 +108,7 @@ public partial class UnitView : Node3D
                 ApplyMaterialColors(visual, model);
             }
 
+            Drape();
             CatchRim(model);
             SetHeldItems(visual.Weapon is { } weapon ? new[] { weapon } : System.Array.Empty<HeldItemResource>());
         }
@@ -145,6 +146,7 @@ public partial class UnitView : Node3D
             _visual = visual;
             _model.Scale = Vector3.One * visual.Scale;
             ModelDresser.Apply(_model, visual);
+            Drape();
             LeaveTrail(visual);
         }
     }
@@ -284,6 +286,8 @@ public partial class UnitView : Node3D
 
         Advance(dt);
         Animate(dt);
+        Blink(dt);
+        Billow(dt);
         _untilLook -= dt;
         if (_untilLook <= 0f)
         {
@@ -749,6 +753,14 @@ public partial class UnitView : Node3D
         Armed = true;
         CritBurst(from, Colors.White);
         Puff();
+        foreach (StrikeSound strike in new[] { StrikeSound.Fire, StrikeSound.Blade })
+        {
+            Shatter(from, strike, 1f, lit: true);
+        }
+
+        Spray(Vector3.Up, ChipMesh, Colors.White, 2, 1f, 1f, 0.5, 1f);
+        Spray(Vector3.Up, DropMesh, Colors.White, 2, 1f, 1f, 0.5, 1f);
+        Clang(from, lit: true);
         PopNumber("0123456789", Colors.White);
         ShowFloatingText("!", Colors.White);
     }
@@ -798,7 +810,7 @@ public partial class UnitView : Node3D
             ScaleAmountMax = 1.4f,
             ScaleAmountCurve = ShrinkCurve,
             Mesh = ShardMesh,
-            Color = color,
+            Color = color.SrgbToLinear(),
             Position = new Vector3(0f, _visual.LabelHeight * 0.45f, 0f),
         };
         AddChild(particles);

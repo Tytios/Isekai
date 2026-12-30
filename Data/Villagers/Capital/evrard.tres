@@ -10,6 +10,7 @@
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("visual_script")
 Model = ExtResource("model")
+Cloak = PackedStringArray("sarcelle", "or")
 Scale = 0.76
 AnimationSources = [ExtResource("anims")]
 IdleAnimation = "Idle_Clasped"

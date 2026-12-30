@@ -155,6 +155,7 @@ public partial class WorldController
         }
 
         PlaceDungeons(avoid);
+        RaiseLandmarks(avoid);
 
         // Les groupes d'origine qui ont péri ne reviennent pas ; ceux formés depuis par la guilde, si.
         foreach (AdventurerPartyResource party in Parties.Where(p => !_deadParties.Contains(p.Name)))

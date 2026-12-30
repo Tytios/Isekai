@@ -273,6 +273,7 @@ public partial class HexGridView : Node3D
     {
         if (_chunks.Remove(key, out Node3D? node))
         {
+            Terrain?.Uproot(node);
             RemoveChild(node);
             node.QueueFree();
             if (_chunkCells.Remove(key, out List<HexCoord>? cells))
@@ -389,9 +390,48 @@ public partial class HexGridView : Node3D
                 _standing[cell] = (multiMesh, index);
             }
 
+            if (GrassTiles.Contains(path))
+            {
+                Tint(mesh);
+            }
+
             // Le brouillard se dessine par-dessus chaque tuile et chaque décor (MaterialOverlay).
             parent.AddChild(new MultiMeshInstance3D { Name = path.GetFile().GetBaseName(), Multimesh = multiMesh, MaterialOverlay = _fogMaterial });
         }
+    }
+
+    /// <summary>Terrain de combat : couleur du sol où l'on se bat (linéaire) ; aucune, celle des tuiles.</summary>
+    public Color? GrassTone { get; set; }
+
+    private static readonly Dictionary<BaseMaterial3D, Color> TileColors = new();
+
+    /// <summary>Les tuiles servent d'un combat à l'autre : leur herbe prend à chaque fois la couleur du lieu.</summary>
+    private void Tint(Mesh mesh)
+    {
+        for (int i = 0; i < mesh.GetSurfaceCount(); i++)
+        {
+            if (mesh.SurfaceGetMaterial(i) is BaseMaterial3D { ResourceName: "herbe" or "herbe_bord" or "terre" or "chemin" } grass)
+            {
+                Color own = TileColors.TryGetValue(grass, out Color known) ? known : TileColors[grass] = grass.AlbedoColor;
+                // Les plaques de terre se devinent sous l'herbe : franches, elles se liraient comme des chemins ou des pièges.
+                Color wanted = (GrassTone ?? default) * (grass.ResourceName == "herbe" ? 1f : 0.55f);
+                if (grass.ResourceName is "terre" or "chemin")
+                {
+                    wanted = (GrassTone ?? default).Lerp(own.SrgbToLinear(), 0.35f) * 0.85f;
+                }
+
+                grass.AlbedoColor = GrassTone is null ? own : wanted.LinearToSrgb() with { A = 1f };
+            }
+        }
+    }
+
+    /// <summary>Cette couleur de sol (linéaire) à la saison et au temps qu'il fait, comme « season_apply » dans les shaders.</summary>
+    public Color InSeason(Color tone)
+    {
+        Vector4 tint = SeasonTint;
+        Color turned = tone.Lerp(new Color(tint.X, tint.Y, tint.Z) * Mathf.Max(tone.R, Mathf.Max(tone.G, tone.B)), tint.W * 0.8f) * (1f - (0.28f * _wet));
+        // Sous la neige, on garde un peu d'herbe : les cases doivent rester lisibles.
+        return turned.Lerp(new Color(0.35f, 0.42f, 0.55f), _snow * 0.6f);
     }
 
     /// <summary>Le rocher de cette case bascule et roule de case en case, puis se brise (ou coule).</summary>
@@ -685,6 +725,10 @@ public partial class HexGridView : Node3D
         if (_fogMaterial is not null)
         {
             _fogMaterial.NextPass = SnowCap;
+            if (_towering is not null)
+            {
+                _towering.NextPass = SnowCap;
+            }
         }
 
         _snowed.ForEach(Cap);
@@ -704,6 +748,24 @@ public partial class HexGridView : Node3D
             mesh.MaterialOverlay = SnowCap;
         }
     }
+
+    /// <summary>Grand repère : son pied reste sous le voile des terres inconnues, sa cime dépasse.</summary>
+    public void Tower(Node3D decor)
+    {
+        if (_towering is null)
+        {
+            _towering = new ShaderMaterial { Shader = GD.Load<Shader>("res://Assets/Shaders/fog_of_war.gdshader"), NextPass = SnowCap };
+            _towering.SetShaderParameter("clear_above", 15f);
+            RegisterFog(_towering);
+        }
+
+        foreach (MeshInstance3D mesh in decor.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+        {
+            mesh.MaterialOverlay = _towering;
+        }
+    }
+
+    private ShaderMaterial? _towering;
 
     private readonly List<Node3D> _snowed = new();
 
@@ -734,14 +796,16 @@ public partial class HexGridView : Node3D
     {
         material.SetShaderParameter("snow_cover", _snow);
         material.SetShaderParameter("wetness", _wet);
-        material.SetShaderParameter("season_tint", _season switch
-        {
-            Season.Summer => new Vector4(0.92f, 0.96f, 0.36f, 0.35f),
-            Season.Autumn => new Vector4(1.15f, 0.58f, 0.18f, 0.8f),
-            Season.Winter => new Vector4(0.80f, 0.74f, 0.60f, 0.6f),
-            _ => new Vector4(1f, 1f, 1f, 0f),
-        });
+        material.SetShaderParameter("season_tint", SeasonTint);
     }
+
+    private Vector4 SeasonTint => _season switch
+    {
+        Season.Summer => new Vector4(0.92f, 0.96f, 0.36f, 0.35f),
+        Season.Autumn => new Vector4(1.15f, 0.58f, 0.18f, 0.8f),
+        Season.Winter => new Vector4(0.80f, 0.74f, 0.60f, 0.6f),
+        _ => new Vector4(1f, 1f, 1f, 0f),
+    };
 
     private Season _season;
     private float _snow;
@@ -833,7 +897,7 @@ public partial class HexGridView : Node3D
     /// <summary>Lit d'avance tout ce qui garnit un terrain de combat.</summary>
     public static void Prepare()
     {
-        foreach (string path in FeatureModels.Values.SelectMany(v => v.Select(m => m.Path)).Concat(CaveRocks.Select(m => m.Path)).Concat(PavedTiles).Concat(DirtTiles).Concat(CaveTiles).Concat(GrassTiles).Append(WaterTile).Distinct())
+        foreach (string path in FeatureModels.Values.SelectMany(v => v.Select(m => m.Path)).Concat(CaveRocks.Select(m => m.Path)).Concat(PavedTiles).Concat(DirtTiles).Concat(CaveTiles).Concat(GrassTiles).Concat(ArenaScenery.Trees).Concat(ArenaScenery.Hills).Append(WaterTile).Distinct())
         {
             LoadMesh(path);
         }
