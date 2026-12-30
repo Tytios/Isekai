@@ -70,6 +70,7 @@ public partial class WorldController
     private readonly List<WorldParty> _parties = new();
     private readonly List<HexCoord> _ruins = new();
     private readonly HashSet<HexCoord> _exploredRuins = new();
+    private double _heapsAt;
     private readonly List<LootDrop> _ruinDrops = new();
     private readonly List<(AdventurerPartyResource Data, double At)> _partyRespawns = new();
     private readonly SeededRandom _lifeRandom = new(7);
@@ -304,6 +305,12 @@ public partial class WorldController
 
     private void ThinkWorldLife()
     {
+        if (_time >= _heapsAt)
+        {
+            _heapsAt = _time + 1.0;
+            RefreshHeaps();
+        }
+
         foreach (WorldParty party in _parties.ToList())
         {
             if (party.RemotePeer is null && !party.IsMoving && !party.Busy && _time >= party.NextThinkAt)
@@ -546,7 +553,7 @@ public partial class WorldController
             party.Busy = false;
             SheatheWeapons(party);
             party.NextThinkAt = _time + 1.5;
-            SellPartyLoot(pack);
+            SellPartyLoot(party.Data.Name, pack);
             if (pack.All(m => !_monsters.Contains(m)) && _living?.Companies.Triumph(party.Data.Name, pack.Count, Today) is { } rank)
             {
                 _rumors.Spread($"{party.Data.Name} ont gagné le rang {rank}. On les a vus passer, ils marchaient moins courbés.");

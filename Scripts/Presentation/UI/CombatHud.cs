@@ -67,9 +67,18 @@ public partial class CombatHud : CanvasLayer
     private Button _noticeButton = null!;
     private Action? _noticeAction;
     private VBoxContainer _noticeGains = null!;
+    private HFlowContainer _noticeSigns = null!;
+    private Button _noticeFold = null!;
+    private ScrollContainer _noticeDetail = null!;
+    private Label _noticeDetailText = null!;
+    private IReadOnlyList<CardGain> _foldedGains = Array.Empty<CardGain>();
+    private static bool _unfolded;
 
     /// <summary>XP gagnée par une carte en fin de combat, à animer (§7.12).</summary>
     public sealed record CardGain(string Name, Texture2D? Art, int Gained, IReadOnlyList<XpSegment> Segments);
+
+    /// <summary>Une chose à retenir du combat : une image, deux mots. Dorée : un vrai progrès.</summary>
+    public sealed record FightSign(Texture2D? Icon, string Text, string Tip, bool Gold = false);
 
     /// <summary>Une carte de la main, déjà évaluée par le contrôleur.</summary>
     public sealed record HandCard(CardInstance Card, int Cost, bool Playable, bool Selected, string Details, Texture2D? Art, float? Xp = null, string? Text = null, int Path = 0);
@@ -360,9 +369,11 @@ public partial class CombatHud : CanvasLayer
     }
 
     /// <summary>Affiche une fenêtre d'avis au centre de l'écran, avec un bouton facultatif.</summary>
-    public void ShowNotice(string header, string text, string? buttonText = null, Action? onConfirm = null, IReadOnlyList<CardGain>? gains = null)
+    public void ShowNotice(string header, string text, string? buttonText = null, Action? onConfirm = null)
     {
-        ShowGains(gains ?? Array.Empty<CardGain>());
+        _noticeSigns.Visible = false;
+        _noticeFold.Visible = false;
+        _noticeDetail.Visible = false;
         _noticeHeader.Text = header;
         _noticeText.Text = text;
         _noticeButton.Visible = buttonText is not null;
@@ -371,6 +382,59 @@ public partial class CombatHud : CanvasLayer
         _noticeLayer.Visible = true;
         _noticeLayer.Modulate = new Color(1f, 1f, 1f, 0f);
         CreateTween().TweenProperty(_noticeLayer, "modulate:a", 1f, 0.25);
+    }
+
+    /// <summary>
+    /// Fin de combat : une phrase et des images. Le détail (expérience de chaque carte, usure, quêtes) se déplie si on le
+    /// demande, et reste comme on l'a laissé la fois d'après.
+    /// </summary>
+    public void ShowSummary(string header, string line, IReadOnlyList<FightSign> signs, string details, IReadOnlyList<CardGain> gains, string buttonText, Action onConfirm)
+    {
+        ShowNotice(header, line, buttonText, onConfirm);
+        foreach (Node child in _noticeSigns.GetChildren())
+        {
+            child.QueueFree();
+        }
+
+        foreach (FightSign sign in signs)
+        {
+            var frame = new PanelContainer { ThemeTypeVariation = "Row", TooltipText = sign.Tip, MouseFilter = Control.MouseFilterEnum.Stop };
+            var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+            row.AddThemeConstantOverride("separation", 10);
+            if (sign.Icon is not null)
+            {
+                row.AddChild(Thumbnail(sign.Icon, new Vector2(48, 48)));
+            }
+
+            var label = new Label { Text = sign.Text, ThemeTypeVariation = "NoticeLabel", CustomMinimumSize = new Vector2(0, 48), VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+            if (sign.Gold)
+            {
+                label.Tint(Inks.Gold);
+            }
+
+            row.AddChild(label);
+            frame.AddChild(row);
+            _noticeSigns.AddChild(frame);
+        }
+
+        _noticeSigns.Visible = signs.Count > 0;
+        _noticeDetailText.Text = details;
+        _noticeDetailText.Visible = details.Length > 0;
+        _foldedGains = gains;
+        _noticeFold.Visible = gains.Count > 0 || details.Length > 0;
+        Unfold(_unfolded);
+    }
+
+    /// <summary>Montre ou cache le détail ; les jauges des cartes se remplissent quand on les regarde.</summary>
+    private void Unfold(bool open)
+    {
+        _unfolded = open;
+        _noticeFold.Text = open ? "−  DÉTAIL" : "+  DÉTAIL";
+        _noticeDetail.Visible = open && _noticeFold.Visible;
+        if (_noticeDetail.Visible)
+        {
+            ShowGains(_foldedGains);
+        }
     }
 
     public void HideNotice() => _noticeLayer.Visible = false;
@@ -621,6 +685,7 @@ public partial class CombatHud : CanvasLayer
             FleePressed?.Invoke();
         };
         box.AddChild(BuildOrders());
+        box.AddChild(BuildCaptain());
         _swapButton = new Button { FocusMode = Control.FocusModeEnum.None, Visible = false };
         _swapButton.AddThemeFontSizeOverride("font_size", 18);
         _swapButton.Pressed += () =>
@@ -690,7 +755,25 @@ public partial class CombatHud : CanvasLayer
         box.AddChild(_noticeText);
         _noticeGains = new VBoxContainer { Visible = false };
         _noticeGains.AddThemeConstantOverride("separation", 10);
-        box.AddChild(_noticeGains);
+        _noticeSigns = new HFlowContainer { Alignment = FlowContainer.AlignmentMode.Center, Visible = false, CustomMinimumSize = new Vector2(620, 0) };
+        _noticeSigns.AddThemeConstantOverride("h_separation", 10);
+        _noticeSigns.AddThemeConstantOverride("v_separation", 10);
+        box.AddChild(_noticeSigns);
+        _noticeFold = new Button { FocusMode = Control.FocusModeEnum.None, Flat = true, Visible = false, SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        _noticeFold.Pressed += () =>
+        {
+            PlaySound(UiSound.Hover);
+            Unfold(!_unfolded);
+        };
+        box.AddChild(_noticeFold);
+        _noticeDetail = new ScrollContainer { Visible = false, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(0, 320) };
+        var details = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        details.AddThemeConstantOverride("separation", 14);
+        _noticeDetailText = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        details.AddChild(_noticeGains);
+        details.AddChild(_noticeDetailText);
+        _noticeDetail.AddChild(details);
+        box.AddChild(_noticeDetail);
         box.AddChild(_noticeButton);
         window.AddChild(box);
         WindowDressing.Dress(window, WindowDressing.Look.Note);

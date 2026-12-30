@@ -437,7 +437,21 @@ public partial class VillageMenu : CanvasLayer
             .OrderBy(kv => _host.Items[kv.Key].Gear == GearKind.None ? 0 : 1)
             .ThenBy(kv => BuyPrice(_host.Items[kv.Key]))
             .Select(kv => TradeSlot($"buy:{kv.Key}", _host.Items[kv.Key].Icon, Coins.Short(BuyPrice(_host.Items[kv.Key])), BuyPrice(_host.Items[kv.Key]) <= _host.Purse.Copper));
-        columns.AddChild(TradeColumn($"{(_person?.Name ?? "L'étal").ToUpperInvariant()}  ·  {(InputActions.OnPad ? "DEUX APPUIS" : "CLIC")} : ACHETER", weapons.Concat(stall), out _stall));
+        IReadOnlyList<Deal> sales = _host.Store.Sales;
+        _buyingBack &= sales.Count > 0;
+        IEnumerable<ItemSlot> sold = sales.Select((d, index) => TradeSlot(
+            $"back:{index}",
+            _host.Items.GetValueOrDefault(d.ItemId)?.Icon,
+            Coins.Short(d.Total),
+            d.Total <= _host.Purse.Copper && _host.Store.Items.Count(d.ItemId) >= d.Count,
+            top: d.Count > 1 ? $"×{d.Count}" : string.Empty));
+        string gesture = InputActions.OnPad ? "DEUX APPUIS" : "CLIC";
+        Control wares = _buyingBack
+            ? TradeColumn($"VENDU AUJOURD'HUI  ·  {gesture} : RACHETER", sold, out _stall)
+            : TradeColumn($"{(_person?.Name ?? "L'étal").ToUpperInvariant()}  ·  {gesture} : ACHETER", weapons.Concat(stall), out _stall);
+        wares.AddChild(StallTabs(sales.Count));
+        wares.MoveChild(wares.GetChild(-1), 0);
+        columns.AddChild(wares);
 
         // Ce qu'il reprend d'abord, chaque pile avec ce qu'elle rapporte ; le reste, terni, garde l'ordre du sac.
         IEnumerable<ItemSlot> mine = _host.Layout.Piles(_host.Inventory)
@@ -459,6 +473,42 @@ public partial class VillageMenu : CanvasLayer
     }
 
     private HBoxContainer _detail = null!;
+
+    /// <summary>L'étal montre ce que le héros a vendu, au lieu de ses marchandises.</summary>
+    private bool _buyingBack;
+
+    /// <summary>Les deux étals : ses marchandises, et ce qu'on lui a vendu aujourd'hui.</summary>
+    private HBoxContainer StallTabs(int sales)
+    {
+        var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        row.AddThemeConstantOverride("separation", 8);
+        foreach ((string text, bool back) in new[] { ("MARCHANDISES", false), ($"RACHETER ({sales})", true) })
+        {
+            var tab = new Button { Text = text, ToggleMode = true, ButtonPressed = _buyingBack == back, Disabled = back && sales == 0, CustomMinimumSize = new Vector2(190, 36) };
+            tab.Pressed += () =>
+            {
+                Game.Instance.Audio.PlayUi(UiSound.Click);
+                _buyingBack = back;
+                _traded = string.Empty;
+                Refresh();
+            };
+            row.AddChild(tab);
+        }
+
+        return row;
+    }
+
+    /// <summary>Rachète une vente du jour, au prix payé.</summary>
+    private void BuyBack(string index)
+    {
+        if (_host.Store.Sales.ElementAtOrDefault(index.ToInt()) is not { } sale)
+        {
+            return;
+        }
+
+        bool done = _host.Store.BuyBack(sale, _host.Inventory, _host.Purse, _host.Market);
+        Pay(done, done ? $"Racheté : {ItemName(sale.ItemId)} ×{sale.Count} pour {Coins.Text(sale.Total)}." : _host.Purse.Copper < sale.Total ? "Ta bourse est trop légère." : "Quelqu'un d'autre l'a emporté.");
+    }
 
     /// <summary>Ce qu'il achète, en images : on le sait avant d'avoir vidé son sac sur le comptoir.</summary>
     private Control TradeSign(Trader keeper)
@@ -575,7 +625,11 @@ public partial class VillageMenu : CanvasLayer
         else if (!sells)
         {
             _traded = key;
-            if (key.StartsWith("weapon:", StringComparison.Ordinal))
+            if (key.StartsWith("back:", StringComparison.Ordinal))
+            {
+                BuyBack(id);
+            }
+            else if (key.StartsWith("weapon:", StringComparison.Ordinal))
             {
                 BuyWeapon(id);
             }
@@ -678,6 +732,11 @@ public partial class VillageMenu : CanvasLayer
             _detail.AddChild(Facts($"{item.Name}  ·  il en reste {left}", ItemText.Kind(item), $"{item.Description}{(_host.OriginOf(id) is { Length: > 0 } from ? $"\nArrivé de {from}." : string.Empty)}\nMaj + clic : en choisir plusieurs."));
             _detail.AddChild(ItemText.Action($"ACHETER  ·  {Coins.Text(BuyPrice(item))}", () => Buy(id, 1), _host.Purse.Copper >= BuyPrice(item)));
         }
+        else if (kind == "back" && _host.Store.Sales.ElementAtOrDefault(id.ToInt()) is { } sale && _host.Items.TryGetValue(sale.ItemId, out ItemResource? gone))
+        {
+            _detail.AddChild(Facts($"{gone.Name} ×{sale.Count}", ItemText.Kind(gone), "Il te le rend au prix qu'il t'en a donné, jusqu'à ce soir."));
+            _detail.AddChild(ItemText.Action($"RACHETER  ·  {Coins.Text(sale.Total)}", () => BuyBack(id), _host.Purse.Copper >= sale.Total));
+        }
         else if (kind == "sell" && ItemText.ReadPile(id) is var chosen && _host.Items.TryGetValue(chosen.Id, out ItemResource? mine) && _host.Layout.Piles(_host.Inventory).ElementAtOrDefault(chosen.Pile) is { Count: var count })
         {
             id = chosen.Id;
@@ -697,7 +756,7 @@ public partial class VillageMenu : CanvasLayer
             _detail.AddChild(ItemText.Muted("Survole un objet pour le voir de près. Maj + clic : en acheter plusieurs. « ! » : une quête le demande.", 1000f));
         }
 
-        if (_host.Store.Last is { } deal)
+        if (_host.Store.Last is { Sold: false } deal)
         {
             _detail.AddChild(ItemText.Action($"REPRENDRE ({ItemName(deal.ItemId)} ×{deal.Count})", TakeBack));
         }
@@ -829,7 +888,14 @@ public partial class VillageMenu : CanvasLayer
         AddInnChoice("DORMIR JUSQU'AU MATIN", _host.Purse.Copper >= price, () =>
         {
             bool done = _host.SleepAtInn();
-            Pay(done, done ? "Tu dors d'une traite. PV et endurance au maximum : un nouveau jour se lève." : "Ta bourse est trop légère pour une chambre.");
+            if (done)
+            {
+                // La nuit tombe sur la fenêtre, et la referme.
+                Game.Instance.Audio.Play(Sfx.Coins);
+                return;
+            }
+
+            After(false, "Ta bourse est trop légère pour une chambre.");
         });
 
         _content.AddChild(new HSeparator());

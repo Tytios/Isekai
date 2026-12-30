@@ -47,6 +47,9 @@ public interface IBagHost
 
     string EquipWeapon(string weaponId);
 
+    /// <summary>Prend une seconde arme dans la main gauche (héros ambidextre).</summary>
+    string EquipLeft(string weaponId);
+
     string UnequipOffHand();
 
     /// <summary>Met une arme dans le dos, ou l'en retire.</summary>
@@ -624,6 +627,11 @@ public partial class BagMenu : CanvasLayer
                     void Take() => After(_host.EquipWeapon(id), Sfx.Equip);
                     _quick = strong ? Take : null;
                     actions.Add(ItemText.Action(strong ? "PRENDRE EN MAIN" : $"NIVEAU {weapon.Level}", Take, strong));
+                    if (_host.Loadout.FitsLeft(id))
+                    {
+                        actions.Add(ItemText.Action("DANS LA MAIN GAUCHE", () => After(_host.EquipLeft(id), Sfx.Equip), strong));
+                    }
+
                     actions.Add(ItemText.Action(back ? "RETIRER DU DOS" : "METTRE DANS LE DOS", () => After(_host.StowWeapon(id), Sfx.Stow), back || (strong && _host.Loadout.MainHand is not null)));
                 }
 

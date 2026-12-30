@@ -38,6 +38,11 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/sapling_broad.glb" id="m35"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/crate.glb" id="m36"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/ore_pile.glb" id="m37"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/tavern_front.glb" id="sign_tavern_front"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/guild_front.glb" id="sign_guild_front"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/forge_side.glb" id="sign_forge_side"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/training_side.glb" id="sign_training_side"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/stable_side.glb" id="sign_stable_side"]
 
 [node name="Capital" type="Node3D"]
 script = ExtResource("script")
@@ -383,10 +388,18 @@ position = Vector3(-16.20, 0.00, -24.40)
 rotation_degrees = Vector3(0, 180.00, 0)
 scale = Vector3(6.600, 6.600, 6.600)
 
+[node name="Sign_GuildHall" parent="Buildings" instance=ExtResource("sign_guild_front")]
+position = Vector3(-16.20, 5.00, -16.42)
+rotation_degrees = Vector3(0, 180.0, 0)
+
 [node name="Inn" parent="Buildings" groups=["obstacle"] instance=ExtResource("m7")]
 position = Vector3(15.90, 0.00, -22.20)
 rotation_degrees = Vector3(0, 180.00, 0)
 scale = Vector3(8.000, 8.000, 8.000)
+
+[node name="Sign_Inn" parent="Buildings" instance=ExtResource("sign_tavern_front")]
+position = Vector3(15.90, 4.90, -17.49)
+rotation_degrees = Vector3(0, 180.0, 0)
 
 [node name="ManorWest" parent="Buildings" groups=["obstacle"] instance=ExtResource("m8")]
 position = Vector3(-18.60, 0.00, -39.20)
@@ -407,15 +420,27 @@ position = Vector3(-11.40, 0.00, 69.20)
 rotation_degrees = Vector3(0, -90.00, 0)
 scale = Vector3(7.000, 7.000, 7.000)
 
+[node name="Sign_Stable" parent="Buildings" instance=ExtResource("sign_stable_side")]
+position = Vector3(-9.29, 2.75, 69.20)
+rotation_degrees = Vector3(0, -90.0, 0)
+
 [node name="TrainingHall" parent="Buildings" groups=["obstacle"] instance=ExtResource("m12")]
 position = Vector3(19.60, 0.00, 45.00)
 rotation_degrees = Vector3(0, 90.00, 0)
 scale = Vector3(7.000, 7.000, 7.000)
 
+[node name="Sign_TrainingHall" parent="Buildings" instance=ExtResource("sign_training_side")]
+position = Vector3(16.56, 3.60, 45.00)
+rotation_degrees = Vector3(0, 90.0, 0)
+
 [node name="GreatForge" parent="Buildings" groups=["obstacle"] instance=ExtResource("m13")]
 position = Vector3(39.00, 0.00, 13.60)
 rotation_degrees = Vector3(0, 90.00, 0)
 scale = Vector3(8.000, 8.000, 8.000)
+
+[node name="Sign_GreatForge" parent="Buildings" instance=ExtResource("sign_forge_side")]
+position = Vector3(33.52, 4.20, 13.60)
+rotation_degrees = Vector3(0, 90.0, 0)
 
 [node name="Smelter" parent="Buildings" groups=["obstacle"] instance=ExtResource("m14")]
 position = Vector3(62.20, 0.00, -10.80)

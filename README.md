@@ -62,6 +62,9 @@ Ou à la main :
 | `--bag` | Développement : ouvre le sac dès l'arrivée |
 | `--equip=hunting_bow,round_shield` | Développement : donne et équipe ces armes |
 | `--worn=0.8` | Développement : l'équipement a déjà perdu cette part de sa solidité (avec `--show=repair` : chez le fondeur) |
+| `--demo-aim` / `--demo-stance=Ready_Heavy` | Développement : la flèche de visée posée sur l'ennemi le plus proche ; la posture d'attente du héros |
+| `--helped` / `--left=worn_sword` | Développement : le combat d'un groupe d'aventuriers, avec son chef ; cette arme dans la main gauche (avec `--skills=main_leste,elan,ambidextre`) |
+| `--show=heap` / `heap:shut` | Développement : un butin à ramasser, ouvert ou encore par terre |
 | `--demo-swap` | Développement : le tour type de `--demo-plan` sort aussi l'arme du dos |
 | `--level=13` / `--skills=premier_sang,oeil_vif` | Développement : niveau du héros, compétences apprises (l'arbre s'ouvre avec `--press=T`) |
 | `--goal=Waves` / `--with=goblin_archer` | Développement (avec `--near=… --fight`) : impose un but au combat (`Waves`, `Thief`, `Hold`, `Protect`, `Ritual`), ajoute des ennemis |
@@ -203,6 +206,7 @@ Isekai/
 │                            generer_mains.py et generer_gestes.py : bras, marteau, enclume, bandage ;
 │                            generer_capitale.py et batir_capitale.py : modèles, puis scène de la capitale) ;
 │                            generer_reperes.py : arbre géant, tour, arche, aiguille, pierres levées ;
+│                            generer_enseignes.py : enseignes des établissements (`--poser` les remet dans les scènes) ;
 │                            generer_theme.py (thème de l'interface) ; generer_competences.py (arbre de compétences et ses icônes) ; generer_versions.py (deux versions par carte)
 ├─ Docs/                    Documents de conception (game design, règles techniques, production)
 └─ CREDITS.md               Registre des ressources tierces et de leurs licences

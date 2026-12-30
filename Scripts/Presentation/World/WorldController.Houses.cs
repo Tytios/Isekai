@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -98,18 +99,19 @@ public partial class WorldController : IChestHost
 
     private void OpenBed()
     {
-        bool ready = FamilyHome.BedIsReady(WorldHour);
         _heroView.PlayIdle();
-        _choiceMenu.Open("TON LIT", ready
-            ? "Il a toujours été un peu court. Personne n'a jamais songé à en changer."
-            : $"Fait au carré, comme chaque matin. Ta mère compte bien le retrouver ainsi jusqu'à {FamilyHome.BedFrom:0} h.", () => new[]
+        MenuChoice Sleep(string label, double wake) => new(label, () =>
         {
-            new MenuChoice(ready ? "DORMIR JUSQU'AU MATIN" : $"DORMIR (À PARTIR DE {FamilyHome.BedFrom:0} H)", () =>
-            {
-                _ = ThroughTheDoor(SleepAtHome);
-                return null;
-            }, ready, "Une vraie nuit : tous les PV, toute l'endurance et le noyau de mana."),
-        }, "banner_village");
+            _ = SleepAtHome(wake);
+            return null;
+        }, true, "Tous les PV, toute l'endurance et le noyau de mana.");
+        var choices = new List<MenuChoice> { Sleep("DORMIR JUSQU'AU MATIN", WakeHour) };
+        if (WorldHour is > 5 and < EveningHour - 2)
+        {
+            choices.Insert(0, Sleep("DORMIR JUSQU'AU SOIR", EveningHour));
+        }
+
+        _choiceMenu.Open("TON LIT", "Il a toujours été un peu court. Personne n'a jamais songé à en changer.", () => choices, "banner_village");
     }
 
     private Stash _chest = new();
@@ -145,15 +147,10 @@ public partial class WorldController : IChestHost
         _chestMenu.Open(this);
     }
 
-    private void SleepAtHome()
+    private Task SleepAtHome(double wake)
     {
         _stamina.RestFully();
-        WakeUpRested(MaxHeroHp);
-        Villagers.ForEach(PutInPlace);
-        RefreshVillagersVisibility();
-        RefreshExplorationHud();
-        SaveNow();
-        Log.Info(LogCategory, $"Nuit à la maison : PV {_heroHp}, endurance {_stamina.Current}.");
+        return SleepThrough(MaxHeroHp, wake);
     }
 
     /// <summary>Ce qu'on peut demander à sa mère, chez soi.</summary>

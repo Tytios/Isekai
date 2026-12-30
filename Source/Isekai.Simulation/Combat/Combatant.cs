@@ -73,6 +73,8 @@ public sealed class Combatant
         MoraleShift = source.MoraleShift;
         IsShaken = source.IsShaken;
         Ai = source.Ai;
+        FollowsCaptain = source.FollowsCaptain;
+        HasTwoBlades = source.HasTwoBlades;
         Combos = source.Combos;
         HeldName = source.HeldName;
         ComboChainList.AddRange(source.ComboChainList);
@@ -290,13 +292,14 @@ public sealed class Combatant
     internal void ExchangeWeapons(WeaponSet reserve)
     {
         Cards.ExchangeWith(reserve.Cards);
-        Reserve = reserve with { Name = HeldName, Flourish = HeldFlourish, Power = _weaponPower, SpellPower = _spellPower, CritChance = _critChance, Combos = Combos };
+        Reserve = reserve with { Name = HeldName, Flourish = HeldFlourish, Power = _weaponPower, SpellPower = _spellPower, CritChance = _critChance, Combos = Combos, HasTwoBlades = HasTwoBlades };
         HeldName = reserve.Name;
         HeldFlourish = reserve.Flourish;
         _weaponPower = reserve.Power;
         _spellPower = reserve.SpellPower;
         _critChance = reserve.CritChance;
         Combos = reserve.Combos;
+        HasTwoBlades = reserve.HasTwoBlades;
         UsesReserve = !UsesReserve;
         // Le fil donné à la pierre est resté sur l'autre lame.
         Edge = 0;
@@ -304,6 +307,12 @@ public sealed class Combatant
 
     /// <summary>Dans une mêlée à trois camps : abattu par l'autre bande. Il ne rapporte alors rien aux joueurs.</summary>
     public bool FellToOthers { get; internal set; }
+
+    /// <summary>Il est d'un groupe qui a son propre meneur : les consignes du héros ne le regardent pas.</summary>
+    public bool FollowsCaptain { get; init; }
+
+    /// <summary>Une arme dans chaque main, et le métier pour s'en servir : la seconde attaque du tour coûte moins.</summary>
+    public bool HasTwoBlades { get; set; }
 
     /// <summary>Le geste de l'arme en main, quand on la sort.</summary>
     public Flourish HeldFlourish { get; set; }

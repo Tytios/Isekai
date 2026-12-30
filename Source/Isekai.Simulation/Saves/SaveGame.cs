@@ -287,6 +287,12 @@ public sealed record WorldSave
     /// <summary>Grosses bêtes tuées, pas encore débitées.</summary>
     public List<Town.Carcass> Carcasses { get; init; } = new();
 
+    /// <summary>Butins laissés sur place.</summary>
+    public List<Town.LootHeap> Heaps { get; init; } = new();
+
+    /// <summary>Ruines visitées : elles se remplissent de nouveau au bout de quelques jours.</summary>
+    public List<Town.RuinRecord> RuinRecords { get; init; } = new();
+
     /// <summary>Donjons où le héros a déjà fait du vide.</summary>
     public List<Living.DungeonState> Dungeons { get; init; } = new();
 
@@ -345,6 +351,9 @@ public sealed record VillageSave
 public sealed record GuildSave
 {
     public int RankPoints { get; init; }
+
+    /// <summary>Quêtes de son rang rendues depuis la dernière promotion.</summary>
+    public int RankQuests { get; init; }
 
     /// <summary>Rang acquis (<c>null</c> : partie d'avant les épreuves, il se déduit des points).</summary>
     public Town.AdventurerRank? Rank { get; init; }

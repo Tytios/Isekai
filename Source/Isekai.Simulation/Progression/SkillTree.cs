@@ -34,6 +34,9 @@ public enum SkillEffect
     Stamina,
     Carry,
     Luck,
+
+    /// <summary>Une arme dans chaque main, et la seconde attaque du tour coûte 1 PD de moins.</summary>
+    Ambidexterity,
 }
 
 /// <summary>Une compétence à apprendre.</summary>

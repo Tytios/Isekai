@@ -78,8 +78,13 @@ public partial class WorldController
         places.AddRange(_guild.ActiveQuests
             .Select(q => (Quest: q, Place: PlaceOf(q)))
             .Where(q => q.Place is not null)
-            .Where(q => q.Quest.Kind is not (Simulation.Town.QuestKind.Delve or Simulation.Town.QuestKind.Gather) || !_fog.Explored.Contains(q.Place!.Value))
-            .Select(q => q.Quest.Kind is Simulation.Town.QuestKind.Delve or Simulation.Town.QuestKind.Gather ? new MapPlace(Ground(q.Place!.Value), _dungeonSites.FirstOrDefault(d => d.Cell == q.Place)?.Data.Name ?? string.Empty, MapSign.Dungeon) : new MapPlace(Ground(q.Place!.Value), q.Quest.Kind == Simulation.Town.QuestKind.Raid ? "Repaire" : _living?.Wilds.Herds.FirstOrDefault(h => h.Land.Cell == q.Place)?.Land.Plural ?? string.Empty, q.Quest.Kind == Simulation.Town.QuestKind.Raid ? MapSign.Bandits : MapSign.Beast)));
+            .Select(q => (q.Quest, Cell: q.Place!.Value, Site: _dungeonSites.FirstOrDefault(d => d.Cell == q.Place)))
+            .Where(q => q.Site is null || !_fog.Explored.Contains(q.Cell))
+            .Select(q => q.Site is { } site
+                ? new MapPlace(Ground(q.Cell), site.Data.Name, MapSign.Dungeon)
+                : q.Quest.Kind == Simulation.Town.QuestKind.Raid
+                    ? new MapPlace(Ground(q.Cell), "Repaire", MapSign.Bandits)
+                    : new MapPlace(Ground(q.Cell), q.Quest.Title, MapSign.Beast)));
         places.AddRange(StoriesOnMap().Select(s => new MapPlace(Ground(s.Cell), s.Name, MapSign.Friend)));
         places.AddRange(TrailsOnMap().Select(t => new MapPlace(Ground(t.Cell), t.Name, MapSign.Beast)));
         if (ExamPlace is { } exam)

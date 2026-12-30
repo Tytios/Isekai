@@ -75,11 +75,12 @@ public partial class WorldController
             Combos = HeroCombos(_loadout).Select(c => c.ToDefinition()).ToArray(),
             Power = HeroStats.Power,
             Mastery = _progress.Mastery,
-            WeaponPower = Held.Sum(PowerOf),
+            WeaponPower = PowerOfHands(Held),
+            HasTwoBlades = IsAmbidextrous && _loadout.HasTwoBlades,
             SpellPower = HeroSpellPower,
             Mana = _magic.Mana,
             // « --crit » : chaque coup est critique (captures).
-            CritChance = OS.GetCmdlineUserArgs().Contains("--crit") ? 100 : Held.Sum(w => w.CritChance) + Skilled(SkillEffect.Critical),
+            CritChance = OS.GetCmdlineUserArgs().Contains("--crit") ? 100 : Leading(Held).Sum(w => w.CritChance) + Skilled(SkillEffect.Critical),
             Perks = HeroPerks,
             Armor = HeroStats.Armor,
             FromShadow = fromShadow,
@@ -257,6 +258,7 @@ public partial class WorldController
             },
         };
         AddChild(_combat);
+        _combat.PauseAsked += () => _pauseMenu.Open(fighting: true);
         _combat.Finished += finished =>
         {
             careerWatch.Dispose();

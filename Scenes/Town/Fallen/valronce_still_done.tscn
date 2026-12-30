@@ -1,12 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/still.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/still_post.glb" id="sign_still_post"]
 
 [node name="valronce_still_done" type="Node3D"]
 
 [node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
 position = Vector3(-12.40, 0, 14.00)
 rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Sign_M0" parent="." groups=["obstacle_round"] instance=ExtResource("sign_still_post")]
+position = Vector3(-10.45, 0.00, 17.66)
+rotation_degrees = Vector3(0, -90.0, 0)
 
 [node name="Interactions" type="Node3D" parent="."]
 

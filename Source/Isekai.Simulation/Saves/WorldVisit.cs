@@ -71,7 +71,7 @@ public static class WorldVisit
             Visitors = new(),
             Villages = host.World.Villages.ToDictionary(v => v.Key, v => v.Value with { Visited = false, Standing = 0, DiceDay = -1, DiceGames = 0 }),
         },
-        Guild = host.Guild with { RankPoints = 0, Rank = null, Exam = null, Active = new(), RenewAt = new(), Posted = host.Guild.Posted.Where(q => q.Kind != QuestKind.Escort).ToList() },
+        Guild = host.Guild with { RankPoints = 0, RankQuests = 0, Rank = null, Exam = null, Active = new(), RenewAt = new(), Posted = host.Guild.Posted.Where(q => q.Kind != QuestKind.Escort).ToList() },
     };
 
     /// <summary>La partie à charger chez l'ami : mon personnage, son monde, et ce que ce monde se rappelle de moi.</summary>
@@ -100,7 +100,7 @@ public static class WorldVisit
                     ? mine with { Known = mine.Known || v.Value.Known, Board = v.Value.Board }
                     : v.Value),
             },
-            Guild = world.Guild with { RankPoints = home.Guild.RankPoints, Rank = home.Guild.Rank, Active = past.Active, RenewAt = past.RenewAt },
+            Guild = world.Guild with { RankPoints = home.Guild.RankPoints, RankQuests = home.Guild.RankQuests, Rank = home.Guild.Rank, Active = past.Active, RenewAt = past.RenewAt },
         };
     }
 
@@ -114,7 +114,7 @@ public static class WorldVisit
     {
         Hero = Rebase(played.Hero, played.World.PlaySeconds, home.World.PlaySeconds) with { CellQ = home.Hero.CellQ, CellR = home.Hero.CellR },
         World = home.World with { Bestiary = played.World.Bestiary, Spoils = played.World.Spoils },
-        Guild = home.Guild with { RankPoints = played.Guild.RankPoints, Rank = played.Guild.Rank },
+        Guild = home.Guild with { RankPoints = played.Guild.RankPoints, RankQuests = played.Guild.RankQuests, Rank = played.Guild.Rank },
     };
 
     /// <summary>Ce que le monde de l'ami doit retenir de moi.</summary>

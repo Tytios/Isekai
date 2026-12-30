@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Isekai.Simulation.Cards;
 using Isekai.Simulation.Combat;
@@ -106,5 +107,54 @@ public class LoadoutTests
         Assert.Equal(new[] { "shield", "sword" }, save.Weapons);
         Assert.Equal("sword", save.MainHand);
         Assert.Equal("shield", save.OffHand);
+    }
+
+    [Fact]
+    public void SecondWeapon_NeedsTheSkill_AndGoesBackToTheBagWithoutIt()
+    {
+        var dagger = new WeaponDefinition("dagger", "Dague", "dagger", EquipSlot.MainHand, false, new[] { "d1", "d2" });
+        var loadout = new Loadout(new[] { Sword, Bow, Shield, dagger }, new[] { "sword", "bow", "shield", "dagger" }, "sword");
+        Assert.False(loadout.EquipLeft("dagger"));
+
+        loadout.SetAmbidextrous(true);
+        Assert.False(loadout.EquipLeft("sword"));
+        Assert.False(loadout.EquipLeft("bow"));
+        Assert.True(loadout.EquipLeft("dagger"));
+        Assert.True(loadout.HasTwoBlades);
+        Assert.Equal(new[] { "dagger", "sword" }, loadout.EquippedFamilies.Order());
+
+        // Un bouclier prend sa place ; il ne compte pas pour une seconde lame.
+        Assert.True(loadout.Equip("shield"));
+        Assert.False(loadout.HasTwoBlades);
+
+        Assert.True(loadout.EquipLeft("dagger"));
+        loadout.SetAmbidextrous(false);
+        Assert.Null(loadout.OffHand);
+        Assert.Equal("sword", loadout.MainHand?.Id);
+    }
+
+    [Fact]
+    public void SmallDeck_TakesCardsFromBothWeapons()
+    {
+        var dagger = new WeaponDefinition("dagger", "Dague", "dagger", EquipSlot.MainHand, false, new[] { "d1", "d2" });
+        var loadout = new Loadout(new[] { Sword, dagger }, new[] { "sword", "dagger" }, "dagger", "sword", ambidextrous: true);
+
+        // Trois places, et l'épée apprise en premier : elle ne prend pas tout.
+        IReadOnlyList<string> deck = loadout.DeckFor(System.Array.Empty<string>(), new[] { "s1", "s2", "s3", "d1", "d2" }, 3, id => id[0] == 's' ? "sword" : "dagger", id => id != "s2");
+        Assert.Contains(deck, id => id[0] == 's');
+        Assert.Contains(deck, id => id[0] == 'd');
+        Assert.Equal(3, deck.Count);
+    }
+
+    [Fact]
+    public void LeftWeapon_ChangesHand_WhenTakenInTheRight()
+    {
+        var dagger = new WeaponDefinition("dagger", "Dague", "dagger", EquipSlot.MainHand, false, new[] { "d1" });
+        var loadout = new Loadout(new[] { Sword, dagger }, new[] { "sword", "dagger" }, "sword", "dagger", ambidextrous: true);
+        Assert.True(loadout.HasTwoBlades);
+
+        Assert.True(loadout.Equip("dagger"));
+        Assert.Equal("dagger", loadout.MainHand?.Id);
+        Assert.Null(loadout.OffHand);
     }
 }

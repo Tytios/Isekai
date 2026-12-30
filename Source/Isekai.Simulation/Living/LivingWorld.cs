@@ -140,6 +140,11 @@ public sealed class LivingWorld
         Rules = rules;
         Towns = towns.ToList();
         _goods = goods.ToDictionary(g => g.Id, StringComparer.Ordinal);
+        foreach (PartyPack pack in save?.Packs ?? new List<PartyPack>())
+        {
+            _packs[pack.Party] = pack;
+        }
+
         _peddlers = peddlers;
         Wilds = new Wilds(seed, rules.Wild, veterans, save?.Herds);
         Depths = new Depths(seed, Wilds);
@@ -772,8 +777,8 @@ public sealed class LivingWorld
                     news.Add(new WorldNews($"{party} ont eu l'alpha des {Lower(herd.Land.Plural)}. Ils n'ont pas payé un verre de la soirée."));
                 }
 
-                SellLoot(town, herd.Land.Species, Scaled(slain), random);
-                BuyGear(town, random);
+                SellLoot(party, town, herd.Land.Species, Scaled(slain), random);
+                BuyGear(party, town, random);
             }
             else if (lost)
             {
@@ -792,8 +797,8 @@ public sealed class LivingWorld
             case TroubleKind.Depths when Depths.Lands.FirstOrDefault(l => l.Id == trouble.Subject) is { } land && (won || lost):
                 if (won)
                 {
-                    SellLoot(town, land.Species, Scaled(Math.Max(1, Depths.Thin(land, day) / 2)), random);
-                    BuyGear(town, random);
+                    SellLoot(party, town, land.Species, Scaled(Math.Max(1, Depths.Thin(land, day) / 2)), random);
+                    BuyGear(party, town, random);
                 }
 
                 news.Add(new WorldNews(won
@@ -803,7 +808,7 @@ public sealed class LivingWorld
             case TroubleKind.Bandits when won:
                 DestroyCamp();
                 news.Add(new WorldNews($"{party} ont vidé le repaire des bandits. La route est libre, pour l'instant."));
-                BuyGear(town, random);
+                BuyGear(party, town, random);
                 break;
             case TroubleKind.Bandits when lost && Camp is { } camp:
                 Camp = camp with { Strength = Math.Min(Rules.BanditMax, camp.Strength + 1), Hoard = camp.Hoard + 60 };
@@ -834,7 +839,7 @@ public sealed class LivingWorld
         else if (won && Nearest(quest.TargetId, town) is { } herd)
         {
             int slain = Wilds.Hunt(herd, quest.Count, LastStep / 4.0);
-            SellLoot(Towns[town], quest.TargetId, slain, Draw.For(_seed, "back" + quest.Id, salt));
+            SellLoot(party, Towns[town], quest.TargetId, slain, Draw.For(_seed, "back" + quest.Id, salt));
         }
 
         return news;
@@ -857,34 +862,56 @@ public sealed class LivingWorld
 
     private static string Lower(string text) => text.Length == 0 ? text : char.ToLowerInvariant(text[0]) + text[1..];
 
-    /// <summary>Des aventuriers écoulent leur butin : l'offre monte, les prix baissent.</summary>
-    public void SellLoot(Township town, string species, int count, IRandom random)
+    private readonly Dictionary<string, PartyPack> _packs = new(StringComparer.Ordinal);
+
+    /// <summary>Les sacs des groupes encore debout : ce que portait un groupe tombé est resté là-bas.</summary>
+    public IEnumerable<PartyPack> Packs => _packs.Values.Where(p => !_companies.All.Any(c => c.Name == p.Party) || _companies.All.Any(c => c.Alive && c.Name == p.Party)).OrderBy(p => p.Party, StringComparer.Ordinal);
+
+    /// <summary>Le sac et la bourse de ce groupe.</summary>
+    public PartyPack PackOf(string party) => _packs.TryGetValue(party, out PartyPack? pack) ? pack : _packs[party] = new PartyPack { Party = party };
+
+    /// <summary>Un groupe se sert dans un butin que le héros a laissé.</summary>
+    public void Pocket(string party, LootHeap heap)
     {
+        PartyPack pack = PackOf(party);
+        pack.Copper += heap.Copper;
+        foreach ((string id, int count) in heap.Items)
+        {
+            pack.Add(id, count);
+        }
+
+        heap.Weapons.ForEach(w => pack.Add("w:" + w, 1));
+    }
+
+    private int PriceOf(string id) => _goods.GetValueOrDefault(id)?.Price ?? 0;
+
+    /// <summary>Un groupe rentre de la chasse : il vend ce qui se vend bien, et garde le reste pour une autre ville.</summary>
+    /// <param name="party">Le groupe.</param>
+    /// <param name="town">Où il vend.</param>
+    /// <param name="species">Ce qu'il a chassé.</param>
+    /// <param name="count">Combien il en a eu.</param>
+    /// <param name="random">Ce que les bêtes portaient.</param>
+    public void SellLoot(string party, Township town, string species, int count, IRandom random)
+    {
+        PartyPack pack = PackOf(party);
         for (int i = 0; i < count; i++)
         {
             foreach ((string item, int pieces) in LootOf(species, random))
             {
-                town.Market.Flow(item, pieces);
+                pack.Add(item, pieces);
             }
         }
+
+        pack.SellAt(town.Market, PriceOf);
     }
 
-    /// <summary>Et s'équipent avec l'argent : l'étal se vide de ce qui leur sert.</summary>
-    public void BuyGear(Township town, IRandom random)
+    /// <summary>Et s'équipe avec l'argent : l'étal se vide de ce qui lui sert, s'il peut le payer.</summary>
+    public void BuyGear(string party, Township town, IRandom random)
     {
-        List<Good> wanted = _goods.Values.Where(g => g.Gear && town.Market.Stock(g.Id) > 0).OrderBy(g => g.Id, StringComparer.Ordinal).ToList();
-        for (int i = 0; i < 2 && wanted.Count > 0; i++)
-        {
-            Good bought = wanted[random.Next(0, wanted.Count)];
-            town.Market.Flow(bought.Id, -1);
-            wanted.Remove(bought);
-        }
-
-        // De temps en temps, on revend une vieille arme.
-        if (Weapons.Count > 0 && random.Next(0, 100) < 25)
-        {
-            town.Market.Flow("w:" + Weapons[random.Next(0, Weapons.Count)], 1);
-        }
+        PartyPack pack = PackOf(party);
+        pack.BuyAt(town.Market, _goods.Values.Where(g => g.Gear), random);
+        pack.ShedAt(town.Market, PriceOf);
+        pack.LiveWell(_companies.All.FirstOrDefault(c => c.Alive && c.Name == party)?.Size ?? 3);
     }
 
     /// <summary>Groupes visibles sur la carte (par leur nom) : leurs combats y sont joués, pas calculés.</summary>
@@ -903,6 +930,7 @@ public sealed class LivingWorld
         CampGoneOn = _campGoneOn,
         CrewsReady = Math.Round(_crewsReady, 3),
         Companies = _companies.All.ToList(),
+        Packs = Packs.ToList(),
         Since = _since.OrderBy(s => s.Key, StringComparer.Ordinal).ToDictionary(s => s.Key, s => s.Value),
     };
 }
@@ -926,6 +954,9 @@ public sealed record LivingSave
 
     /// <summary>Les compagnies du monde, vivantes ou tombées.</summary>
     public List<CompanyState> Companies { get; init; } = new();
+
+    /// <summary>Sacs et bourses des groupes d'aventuriers.</summary>
+    public List<PartyPack> Packs { get; init; } = new();
 
     /// <summary>Jour où chaque ennui a commencé.</summary>
     public Dictionary<string, double> Since { get; init; } = new();

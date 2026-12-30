@@ -177,4 +177,34 @@ public class StalkingTests
         Assert.True(weary.Winded);
         Assert.False(new Breath(new SprintRules()).Tick(true, 0.1f, new Stamina(rules, 0)));
     }
+
+    /// <summary>Courir au loin l'intrigue tout de suite, mais ne dit pas encore qui court.</summary>
+    [Fact]
+    public void DistantRunning_MakesItWonder_NotCharge()
+    {
+        var goblin = new Senses(13f, 60f, 4f);
+        Perception far = Stalking.Perceive(goblin, 8f, 180f, HeroPace.Sprinting, true);
+        Assert.False(far.Seen);
+        Assert.True(far.Loudness > 0f);
+        var awareness = new Awareness();
+        awareness.Tick(far.Rate, 0.3f, 4f, far.Ceiling);
+        Assert.True(awareness.Suspicious);
+        for (int i = 0; i < 20; i++)
+        {
+            awareness.Tick(far.Rate, 0.3f, 4f, far.Ceiling);
+        }
+
+        Assert.False(awareness.Alerted);
+        Perception close = Stalking.Perceive(goblin, 2f, 180f, HeroPace.Sprinting, true);
+        Assert.Equal(1f, close.Ceiling);
+        Assert.True(awareness.Tick(close.Rate, 0.3f, 4f, close.Ceiling));
+    }
+
+    [Fact]
+    public void Chase_HasALimit_LongerForTheStubborn()
+    {
+        Assert.InRange(Stalking.ChaseRange(4f, alpha: false), 40f, 50f);
+        Assert.True(Stalking.ChaseRange(15f, false) > Stalking.ChaseRange(4f, false));
+        Assert.True(Stalking.ChaseRange(4f, true) > Stalking.ChaseRange(4f, false));
+    }
 }

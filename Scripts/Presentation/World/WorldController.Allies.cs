@@ -73,7 +73,7 @@ public partial class WorldController
                 }
 
                 HexCoord start = starts[allies.Count];
-                Combatant combatant = (party.RemotePeer is not null ? GuestFighter(member, id, start, cardData, fromShadow) : null) ?? NewAlly(member, id, start, cardData);
+                Combatant combatant = (party.RemotePeer is not null ? GuestFighter(member, id, start, cardData, fromShadow) : null) ?? NewAlly(member, id, start, cardData, !Escorts(party));
                 id++;
                 views[combatant] = member.View;
                 allies.Add((combatant, party, member));
@@ -88,9 +88,11 @@ public partial class WorldController
         return allies;
     }
 
-    private Combatant NewAlly(PartyMember member, int id, HexCoord start, Dictionary<CardDefinition, CardResource> cardData)
+    private Combatant NewAlly(PartyMember member, int id, HexCoord start, Dictionary<CardDefinition, CardResource> cardData, bool ledByOther)
         => new(id, member.Data.Name, member.Data.Id, Team.Players, member.Data.Level, member.Data.MaxHp, member.Data.DecisionPoints, start, ToDeck(member.Data.Deck, cardData), new SeededRandom(_lifeRandom.Next(1, int.MaxValue)), member.Data.ToAiProfile(), member.Hp)
         {
+            // Seul un groupe qu'il a engagé prend ses consignes : les autres ont leur meneur.
+            FollowsCaptain = ledByOther,
             WeaponPower = member.Data.Weapon?.Power ?? 0,
             SpellPower = member.SpellPower + (member.Data.Weapon?.SpellPower ?? 0),
             Mana = member.Mana,

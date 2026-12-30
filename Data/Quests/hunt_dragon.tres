@@ -18,5 +18,5 @@ RewardGold = 50000
 RewardXp = 24000
 RankPoints = 500
 RenewSeconds = 1200.0
-Advice = "Je n’ai pas de conseil. Pour cette quête, je n’en ai jamais eu. Revenez. Je laisserai la lampe allumée."
+Advice = "Son souffle porte à cinq cases, sa queue frappe tout autour. Je n’ai pas mieux. Revenez."
 Thanks = "Vous voilà. … Asseyez-vous. Non, ne racontez rien. Asseyez-vous, c’est tout."

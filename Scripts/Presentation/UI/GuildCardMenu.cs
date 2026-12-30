@@ -86,7 +86,8 @@ public partial class GuildCardMenu : MenuWindow
         else if (facts.Guild.NextRankPoints is { } next)
         {
             inside.AddChild(ItemText.Muted($"Rang suivant : {points} / {next} points"));
-            inside.AddChild(new ProgressBar { MaxValue = next, Value = points, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 14) });
+            inside.AddChild(ItemText.Muted($"Quêtes de rang {facts.Guild.Rank} : {Math.Min(facts.Guild.RankQuests, Guild.QuestsPerRank)} / {Guild.QuestsPerRank}"));
+            inside.AddChild(new ProgressBar { MaxValue = 1, Step = 0.01, Value = facts.Guild.RankProgress, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 14) });
         }
         else
         {

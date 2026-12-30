@@ -6,7 +6,7 @@ using Isekai.Simulation.Town;
 
 namespace Isekai.Presentation.World;
 
-/// <summary>Les quêtes suivies : trois au plus, sous le cadre du héros, et seules à avoir leur losange d'or sur la boussole.</summary>
+/// <summary>La quête suivie : une seule, sous le cadre du héros, et seule à avoir son losange d'or sur la boussole.</summary>
 public partial class WorldController
 {
     private QuestTracking _tracking = new();
@@ -44,15 +44,11 @@ public partial class WorldController
     }
 
     /// <summary>Le carnet : suivre cette quête, ou l'ôter de l'écran.</summary>
-    private bool FollowQuest(string id)
+    private void FollowQuest(string id)
     {
-        if (!_tracking.Toggle(id))
-        {
-            return false;
-        }
-
+        _tracking.Toggle(id);
+        _nextCompassAt = 0;
         RefreshTracking();
         SaveNow();
-        return true;
     }
 }

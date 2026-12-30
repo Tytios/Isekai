@@ -494,11 +494,14 @@ public partial class WorldController
         Probe(!MenuOpen && _heroView.Visible, "on ne revient pas du tableau");
         Probe(_guild.StatusOf(_guild.Quests.First(q => q.Id == taken), _inventory, PlaySeconds) == QuestStatus.Active && _choiceMenu.IsOpen == false, "un papier arraché ne compte pas tout de suite");
         Probe(_tracking.Follows(taken) && _questPanel!.Lines.Any(l => l.Id == taken) && CompassMarks().Count(m => m.IsGoal) <= QuestTracking.Max + 1, "la quête prise n'est pas suivie");
-        Probe(FollowQuest(taken) && !_tracking.Follows(taken) && FollowQuest(taken) && _tracking.Follows(taken), "on ne choisit pas les quêtes suivies");
+        FollowQuest(taken);
+        bool dropped = !_tracking.Follows(taken);
+        FollowQuest(taken);
+        Probe(dropped && _tracking.Follows(taken), "on ne choisit pas la quête suivie");
         Villager clerk = Villagers.First(v => v.Data.Post == "desk");
         QuestDefinition paper = _guild.Quests.First(q => q.Id == taken);
         OpenCounter(clerk);
-        Probe(MenuOpen && CounterChoices(clerk).Any(c => c.Label.StartsWith("UN CONSEIL", StringComparison.Ordinal)), "le comptoir ne donne pas de conseil");
+        Probe(MenuOpen && CounterChoices(clerk).Any(c => c.Page == AdvicePage && c.Label == paper.Title.ToUpperInvariant()), "le comptoir ne donne pas de conseil");
         Probe(AdviceFor(paper).Length > 20, "la réceptionniste n'a pas de conseil");
         Probe(_counterView?.Current == true, "on ne voit pas la réceptionniste pendant la conversation");
         _choiceMenu.Close();
@@ -1361,28 +1364,60 @@ public partial class WorldController
             string name = string.Join(" et ", weapons);
             Probe(weapons.All(id => Held.Any(w => w.Id == id)), $"{name} : pas en main");
             Probe(_progress.Deck.Any(id => Held.Any(w => w.Cards.Any(c => c.Id == id))), $"{name} : aucune carte dans le deck");
-            // Un combat précédent a pu l'emporter : on en remet un.
-            WorldMonster? foe = _monsters.FirstOrDefault(m => m.Data.Id == foeId && !m.Busy && CellBeside(m) is not null);
-            if (foe is null)
-            {
-                HexCoord free = Isekai.Simulation.Hex.HexCoord.Range(_heroCell, 6).First(c => c != _heroCell && _map.IsWalkable(c) && !InCampZone(c) && _monsters.All(m => m.Cell != c) && c.Neighbors().Any(n => _map.IsWalkable(n) && !InCampZone(n)));
-                SpawnMonster(Species.First(m => m.Id == foeId), free);
-                foe = _monsters.First(m => m.Data.Id == foeId && !m.Busy && CellBeside(m) is not null);
-            }
-
-            _heroCell = CellBeside(foe)!.Value;
-            _heroView.SnapTo(Grid.CellToWorld(_heroCell));
-            Probe(TryEngage(heroHasInitiative: true, foe), $"{name} : le combat contre {foeId} ne s'engage pas");
-            if (_combat?.Session is not { } session)
-            {
-                continue;
-            }
-
+            // Un ennemi seul peut s'enfuir avant la première carte : ce n'est pas la faute de l'arme, on en cherche un autre.
             int played = 0;
-            session.Events.Subscribe<CardPlayedEvent>(e => played += e.Source.Team == Team.Players ? 1 : 0);
-            await PlayFight(40);
-            Probe(session.IsOver && played > 0, $"{name} : {played} carte(s) jouée(s), combat {(session.IsOver ? "fini" : "inachevé")}");
+            bool over = false;
+            for (int tries = 0; tries < 3 && played == 0; tries++)
+            {
+                _awaitingReturn = false;
+                _engageAllowedAt = 0;
+                // Un combat précédent a pu l'emporter : on en remet un. Un vétéran, lui, abattrait le héros avant sa première carte.
+                WorldMonster? foe = _monsters.FirstOrDefault(m => m.Data.Id == foeId && m.LevelBonus == 0 && !m.Busy && CellBeside(m) is not null);
+                if (foe is null)
+                {
+                    HexCoord free = Isekai.Simulation.Hex.HexCoord.Range(_heroCell, 6).First(c => c != _heroCell && _map.IsWalkable(c) && !InCampZone(c) && _monsters.All(m => m.Cell != c) && c.Neighbors().Any(n => _map.IsWalkable(n) && !InCampZone(n)));
+                    SpawnMonster(Species.First(m => m.Id == foeId), free);
+                    foe = _monsters.Last(m => m.Data.Id == foeId && !m.Busy && CellBeside(m) is not null);
+                }
+
+                _heroCell = CellBeside(foe)!.Value;
+                _heroView.SnapTo(Grid.CellToWorld(_heroCell));
+                Probe(TryEngage(heroHasInitiative: true, foe), $"{name} : le combat contre {foeId} ne s'engage pas");
+                if (_combat?.Session is not { } session)
+                {
+                    break;
+                }
+
+                session.Events.Subscribe<CardPlayedEvent>(e => played += e.Source.Team == Team.Players ? 1 : 0);
+                await PlayFight(40);
+                over = session.IsOver;
+            }
+
+            Probe(over && played > 0, $"{name} : {played} carte(s) jouée(s), combat {(over ? "fini" : "inachevé")}");
         }
+
+        ProbeTwoBlades();
+    }
+
+    /// <summary>Une arme dans chaque main : il faut l'avoir appris, les deux donnent leurs cartes, et la sauvegarde s'en souvient.</summary>
+    private void ProbeTwoBlades()
+    {
+        if (_combat is not null)
+        {
+            return;
+        }
+
+        WearForTest("worn_sword", "hunter_dagger");
+        EquipLeft("worn_sword");
+        Probe(IsAmbidextrous || !_loadout.HasTwoBlades, "on tient deux armes sans l'avoir appris");
+        _progress.LearnSkill("ambidextre");
+        ApplyAmbidexterity();
+        EquipLeft("worn_sword");
+        string cards = string.Join(" ", _progress.Deck);
+        Probe(_loadout.HasTwoBlades && _loadout.MainHand?.Id == "hunter_dagger", "la seconde arme ne va pas dans la main gauche");
+        Probe(Held.All(w => _progress.Deck.Any(id => FamilyOf(id) == w.Family)), $"une des deux armes ne donne pas de carte : {cards}");
+        Probe(NewLoadout(_loadout.Owned, "hunter_dagger", "worn_sword").HasTwoBlades, "la sauvegarde oublie l'arme de la main gauche");
+        WearForTest("worn_sword");
     }
 
     /// <summary>Où poser le héros pour attaquer ce monstre. Aucune case s'il est collé au camp : le monde bouge, ça arrive.</summary>
@@ -1405,7 +1440,7 @@ public partial class WorldController
             ("carnet", OpenJournal, _journalMenu),
             ("deck", OpenDeck, _campMenu),
             ("camp", OpenCamp, _campMenu),
-            ("pause", _pauseMenu.Open, _pauseMenu),
+            ("pause", () => _pauseMenu.Open(), _pauseMenu),
             ("options", () => _pauseMenu.OpenOptions(), _pauseMenu),
             ("amis", _pauseMenu.OpenFriends, _pauseMenu),
             ("sons", () => _pauseMenu.OpenOptions(OptionsPage.Sound), _pauseMenu),

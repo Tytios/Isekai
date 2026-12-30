@@ -150,3 +150,6 @@ public sealed record LitterPickedUpEvent(Combatant Combatant, HexCoord Cell, Car
 
 /// <summary>Il a sorti l'arme de son dos.</summary>
 public sealed record WeaponSwappedEvent(Combatant Combatant);
+
+/// <summary>Une carte est partie dans le vide : sa cible était déjà tombée.</summary>
+public sealed record CardWastedEvent(Combatant Source, CardDefinition Card, Combatant Target);

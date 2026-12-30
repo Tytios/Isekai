@@ -52,7 +52,9 @@ public partial class WorldController
 
     /// <summary>Sur une ruine qui a encore quelque chose à donner : on propose d'y entrer.</summary>
     private Offer? RuinOffer()
-        => IsGuest || !_ruins.Contains(_heroCell) || StateOf(_heroCell) == RuinState.Searched ? null
+        => IsGuest || !_ruins.Contains(_heroCell) ? null
+            : StateOf(_heroCell) == RuinState.Searched
+                ? _heaps.FirstOrDefault(h => h.Ruin == CellKey(_heroCell) && !h.IsEmpty()) is { } left ? new Offer("reprendre la fouille", () => OpenHeap(left), ContourKind.Collect) { Hold = 0f } : null
             : StateOf(_heroCell) == RuinState.Awake
                 ? new Offer("affronter ce qui garde les ruines", () => OpenRuin(_heroCell), ContourKind.Attack) { Hold = 0f }
                 : new Offer("visiter les ruines", () => OpenRuin(_heroCell), ContourKind.Use);
@@ -108,10 +110,15 @@ public partial class WorldController
             });
     }
 
+    private int TimesIn(HexCoord ruin) => _ruinRecords.GetValueOrDefault(ruin)?.Times ?? 0;
+
+    /// <summary>Le hasard de cette visite : le même si on recharge, un autre quand la ruine s'est remplie.</summary>
+    private SeededRandom RuinDice(HexCoord ruin) => TimesIn(ruin) is > 0 and var times ? Draw.For(Seed, "ruin", ruin.Q, ruin.R, times) : Draw.For(Seed, "ruin", ruin.Q, ruin.R);
+
     /// <summary>Lance les dés ; ce qu'ils disent est enregistré tout de suite.</summary>
     private DiceRoll EnterRuin(HexCoord ruin, DiceCheck check)
     {
-        DiceRoll roll = check.Roll(Draw.For(Seed, "ruin", ruin.Q, ruin.R));
+        DiceRoll roll = check.Roll(RuinDice(ruin));
         if (!roll.Success)
         {
             _wokenRuins.Add(ruin);
@@ -131,16 +138,30 @@ public partial class WorldController
 
         _wokenRuins.Remove(ruin);
         // Le tirage dépend de la ruine : mêmes trouvailles qu'on ait réussi le lancer ou battu le gardien.
-        IReadOnlyDictionary<string, int> found = Loot.RollTable(_ruinDrops, _inventory, new SeededRandom(Seed ^ (ruin.Q * 31) ^ (ruin.R * 977)));
+        IReadOnlyDictionary<string, int> found = Loot.RollTable(_ruinDrops, _inventory, new SeededRandom(Seed ^ (ruin.Q * 31) ^ (ruin.R * 977) ^ (TimesIn(ruin) * 7919)));
         // Personne n'entre pour rien : à défaut d'objet, quelques pièces oubliées.
         int copper = 6 + (4 * RuinVisit.DangerOf(ruin));
-        _purse.Earn(copper);
         RememberDeed(DeedKind.RuinSearched, "ces vieilles ruines");
         Log.Info(LogCategory, $"Ruines fouillées en {ruin} : {string.Join(", ", found.Select(f => $"{f.Key} x{f.Value}"))}, {copper} cuivre.");
-        Hud.Flash("RUINES FOUILLÉES", "BUTIN : " + string.Join(", ", found.Select(f => $"{ItemName(f.Key)} ×{f.Value}").Append(Coins.Text(copper))), 3.0);
-        Game.Instance.Audio.Play(Sfx.Coins);
+        _ruinRecords[ruin] = new RuinRecord(ruin.Q, ruin.R, TimesIn(ruin) + 1, PlaySeconds);
+        Vector3 at = Grid.CellToWorld(ruin);
+        var heap = new LootHeap { Title = "Les ruines", Ruin = CellKey(ruin), At = PlaySeconds, X = at.X, Y = at.Y, Z = at.Z, Copper = copper };
+        foreach ((string id, int count) in found)
+        {
+            heap.Add(id, count);
+        }
+
+        // L'alpha est tombé devant ce qu'il gardait : tout se ramasse au même endroit.
+        if (_freshHeap is { } fallen)
+        {
+            heap.Pour(fallen);
+            _freshHeap = null;
+        }
+
+        _heaps.Add(heap);
         RefreshExplorationHud();
         SaveNow();
+        OpenHeap(heap);
     }
 
     /// <summary>L'espèce la plus proche des ruines, à portée du héros, et son niveau.</summary>

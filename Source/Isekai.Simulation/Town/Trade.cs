@@ -27,22 +27,13 @@ public sealed class Purse
 }
 
 /// <summary>
-/// La maison familiale : tout y est gratuit, mais à ses heures. L'auberge garde ainsi son métier : un lit à toute heure,
-/// et des repas qui rendent plus fort.
+/// La maison familiale : tout y est gratuit, et le lit est prêt à toute heure (demande de l'auteur, 30/12/2026). L'auberge
+/// garde ses repas qui rendent plus fort, ses rumeurs, et le mérite d'être là où l'on se trouve.
 /// </summary>
 public static class FamilyHome
 {
-    /// <summary>On se couche à partir de cette heure…</summary>
-    public const double BedFrom = 20;
-
-    /// <summary>… et jusqu'à celle-ci.</summary>
-    public const double BedUntil = 5;
-
     /// <summary>Part des PV que rend une assiette de soupe.</summary>
     public const float SoupHealth = 0.5f;
-
-    /// <summary>Le lit est-il prêt ? Seulement la nuit : le jour, il est fait.</summary>
-    public static bool BedIsReady(double hour) => hour is >= BedFrom or < BedUntil;
 
     /// <summary>
     /// Les PV après une assiette : de quoi se remettre debout, jamais mieux que la moitié. On peut donc en reprendre

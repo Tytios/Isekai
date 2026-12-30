@@ -9,7 +9,7 @@ ICONS = os.path.join(ROOT, "Assets", "Textures", "Skills")
 
 # Effets : même ordre que l'énumération SkillEffect (Source/Isekai.Simulation/Progression/SkillTree.cs).
 EFFECTS = ("Opening Critical KillPoints LastStand Combo Block Guard Counter StatusWard Survive FreeSteps SwapDiscount Momentum Heights KeptPoints "
-           "Remedies MaxHp Finds WearCare Stamina Carry Luck").split()
+           "Remedies MaxHp Finds WearCare Stamina Carry Luck Ambidexterity").split()
 
 line = lambda d, w=4: f'<path d="{d}" fill="none" stroke="#fff" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>'
 fill = lambda d, a=1: f'<path d="{d}" fill="#fff" fill-opacity="{a}"/>'
@@ -34,6 +34,7 @@ ART = {
     "pas_de_cote": fill("M16 30 C8 30 9 12 17 10 C25 9 27 22 23 30 Z") + fill("M14 34 H23 C24 44 14 44 14 34 Z", .8) + fill("M44 44 C36 44 38 26 46 24 C54 23 55 36 51 44 Z") + fill("M42 48 H51 C52 58 42 58 42 48 Z", .8),
     "souffle_garde": line("M16 6 H48 M16 58 H48") + line("M20 6 C20 22 30 26 30 32 C30 38 20 42 20 58 M44 6 C44 22 34 26 34 32 C34 38 44 42 44 58") + fill("M26 18 H38 L32 27 Z") + fill("M24 55 L32 43 L40 55 Z"),
     "deux_armes": line("M12 8 L44 44 M36 50 L50 38 M45 45 L56 56") + line("M52 8 L20 44 M28 50 L14 38 M19 45 L8 56"),
+    "ambidextre": fill("M30 40 C22 40 18 34 18 28 L10 6 L24 24 Z", .9) + fill("M34 40 C42 40 46 34 46 28 L54 6 L40 24 Z", .9) + line("M12 34 L26 46 M52 34 L38 46") + line("M24 44 L18 57 M40 44 L46 57", 6),
     "fouineur": line("M26 8 A18 18 0 1 0 26.100 8 Z", 5) + line("M39 39 L56 56", 7) + line("M17 24 A10 10 0 0 1 26 16", 3),
     "soigneux": fill("M12 10 H40 L48 18 V26 H12 Z", .3) + line("M12 10 H40 L48 18 V26 H12 Z") + line("M28 26 V56", 6) + line("M50 36 L54 32 M52 44 H58 M50 52 L54 56", 3),
     "bon_marcheur": line("M12 58 C4 44 34 44 30 32 C27 24 40 22 38 10") + line("M34 58 C34 46 52 42 46 30 C43 23 47 18 46 10") + line("M4 10 H60", 3) + fill("M18 3 L26 10 H10 Z", .7),
@@ -49,9 +50,9 @@ BRANCHES = [  # nom, devise, couleur, sens horizontal, sens vertical (−1 : ver
     ("Débrouille", "Faire beaucoup avec pas grand-chose.", (1.0, .80, .38), -1, 1),
 ]
 # Place de chaque compétence dans une branche : la même figure, tournée quatre fois.
-SPOTS = [(104, 62), (164, 168), (222, 66), (276, 178), (346, 84), (388, 222)]
-NEEDS = [(), (0,), (0,), (1, 2), (2, 3), (3, 4)]
-COSTS = [1, 1, 1, 2, 2, 3]
+SPOTS = [(104, 62), (164, 168), (222, 66), (276, 178), (346, 84), (388, 222), (292, 6)]
+NEEDS = [(), (0,), (0,), (1, 2), (2, 3), (3, 4), (2,)]
+COSTS = [1, 1, 1, 2, 2, 3, 2]
 
 NODES = {  # branche : (identifiant, nom, effet, valeur, ce que ça fait, un mot)
     0: [("premier_sang", "Premier sang", "Opening", 1, "+1 dégât à toutes tes cartes pendant le premier tour.", "Le combat commence quand tu le décides."),
@@ -64,29 +65,30 @@ NODES = {  # branche : (identifiant, nom, effet, valeur, ce que ça fait, un mot
         ("peau_dure", "Peau dure", "MaxHp", 3, "+3 PV maximum.", "À force de prendre des coups, on les connaît."),
         ("riposte", "Riposte", "Counter", 1, "+1 dégât quand tu contres après une parade parfaite.", "Rendre la monnaie, avec un pourboire."),
         ("bras_lourd", "Bras lourd", "Block", 1, "+1 de parade à chaque carte qui en donne.", "On ne pare pas avec les poignets. On pare avec le dos."),
-        ("tete_froide", "Tête froide", "StatusWard", 1, "La première carte de statut de chaque combat ne prend pas sur toi.", "Peur, venin, crachat : tu as déjà vu tout ça."),
+        ("tete_froide", "Tête froide", "StatusWard", 1, "La première carte de statut de chaque combat n'a aucun effet sur toi.", "Peur, venin, crachat : tu as déjà vu tout ça."),
         ("encore_debout", "Encore debout", "Survive", 1, "Une fois par combat, un coup qui devait te tuer te laisse 1 PV.", "Pas aujourd'hui.")],
     2: [("main_leste", "Main leste", "SwapDiscount", 1, "Changer d'arme en combat coûte 1 PD de moins.", "La main sait où est la poignée."),
         ("pied_sur", "Pied sûr", "Heights", 1, "+1 dégât à tes cartes quand tu frappes de plus haut.", "Monter fatigue. Tomber sur quelqu'un, beaucoup moins."),
         ("elan", "Élan", "Momentum", 1, "+1 dégât au coup qui suit un changement d'arme.", "Le poids de l'une lance l'autre."),
         ("pas_de_cote", "Pas de côté", "FreeSteps", 1, "Ton premier pas de chaque tour ne coûte rien.", "Il suffit souvent d'un pas."),
         ("souffle_garde", "Souffle gardé", "KeptPoints", 1, "Tu gardes 1 PD de plus d'un tour à l'autre.", "Celui qui attend n'est pas en retard."),
-        ("deux_armes", "Deux armes, un geste", "SwapDiscount", 1, "Changer d'arme en combat coûte encore 1 PD de moins.", "On ne voit plus laquelle a frappé.")],
-    3: [("fouineur", "Fouineur", "Finds", 1, "Tu ramasses une chose de plus par terre au début de chaque combat.", "Une pierre, un bâton, du sable. Tout sert."),
+        ("deux_armes", "Deux armes, un geste", "SwapDiscount", 1, "Changer d'arme en combat coûte encore 1 PD de moins.", "On ne voit plus laquelle a frappé."),
+        ("ambidextre", "Ambidextre", "Ambidexterity", 1, "Une arme à une main dans chaque main. Ta deuxième attaque du tour coûte 1 PD de moins.", "La gauche en avait assez de regarder.")],
+    3: [("fouineur", "Fouineur", "Finds", 1, "Une chose de plus à ramasser sur le terrain, à chaque combat.", "Une pierre, un bâton, du sable. Tout sert."),
         ("bon_marcheur", "Bon marcheur", "Stamina", 20, "Marcher et te battre te fatiguent 20 % de moins.", "Ce n'est pas la route qui est longue."),
         ("soigneux", "Soigneux", "WearCare", 30, "Tes armes et tes habits s'usent 30 % moins vite.", "Un coup de chiffon tous les soirs."),
         ("herboriste", "Main verte", "Remedies", 25, "Ce que tu prends à ta ceinture soigne 25 % de plus.", "Moins de poudre, plus de feuille."),
         ("dos_solide", "Dos solide", "Carry", 8, "Ton sac porte 8 kg de plus.", "Tu ne laisses plus rien derrière. C'est un problème."),
-        ("nez_creux", "Nez creux", "Luck", 20, "20 % de chance en plus de trouver chaque butin.", "Regarder deux fois là où les autres regardent une.")],
+        ("nez_creux", "Nez creux", "Luck", 20, "20 % de chance en plus de trouver chaque butin.", "Regarder deux fois là où les autres regardent une fois.")],
 }
 
 
 # Les pouvoirs (§6.2 bis) : même ordre que l'énumération HeroPower, trois par trois.
 POWERS = [
     ("premier_geste", "Premier geste", "Ta première attaque de chaque tour coûte 1 PD de moins.", "Le plus dur, c'est de commencer. Plus pour toi.", 0),
-    ("contretemps", "Contretemps", "Une parade parfaite te rend 2 PD au tour suivant.", "Merci pour l'élan.", 1),
+    ("contretemps", "Contretemps", "Une parade parfaite te rend 2 PD au tour suivant, une fois par tour.", "Merci pour l'élan.", 1),
     ("fil_droit", "Fil droit", "Tes attaques touchent aussi, au tiers, l'ennemi derrière la cible.", "Deux pour le prix d'un. Rangez-vous bien.", 2),
-    ("main_lourde", "Main lourde", "Ton coup appuyé rapporte moitié plus.", "Ce n'est pas la main. C'est l'épaule.", 0),
+    ("main_lourde", "Main lourde", "Le bonus de dégâts de ton coup appuyé augmente de moitié.", "Ce n'est pas la main. C'est l'épaule.", 0),
     ("moisson", "Moisson", "Abattre un ennemi te rend 2 PV.", "Il ne s'en servait plus.", 3),
     ("muraille", "Muraille", "Un tiers de ta parade reste au tour suivant.", "Une brique après l'autre.", 1),
     ("troisieme_coup", "Troisième coup", "Ta troisième attaque du tour frappe encore, à moitié.", "Un, deux, trois. Quatre.", 0),
@@ -112,7 +114,7 @@ def main():
         with open(os.path.join(ICONS, name + ".svg"), "w", encoding="utf-8", newline="\n") as f:
             f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">{art}</svg>\n')
     ids = [n[0] for b in range(4) for n in NODES[b]]
-    assert sorted(ids + [p[0] for p in POWERS]) == sorted(ART) and len(set(ids)) == 24
+    assert sorted(ids + [p[0] for p in POWERS]) == sorted(ART) and len(set(ids)) == 25
     out = ['[gd_resource type="Resource" script_class="SkillTreeResource" format=3]', "",
            '[ext_resource type="Script" path="res://Scripts/Data/SkillTreeResource.cs" id="tree"]', '[ext_resource type="Script" path="res://Scripts/Data/SkillBranchResource.cs" id="branch"]',
            '[ext_resource type="Script" path="res://Scripts/Data/SkillNodeResource.cs" id="node"]', '[ext_resource type="Script" path="res://Scripts/Data/PowerResource.cs" id="power"]']
@@ -131,7 +133,7 @@ def main():
     out += ["", "[resource]", 'script = ExtResource("tree")', "Branches = [" + ", ".join(f'SubResource("b{b}")' for b in range(4)) + "]", "Nodes = [" + ", ".join(f'SubResource("{i}")' for i in ids) + "]", "Powers = [" + ", ".join(f'SubResource("{p[0]}")' for p in POWERS) + "]", ""]
     with open(os.path.join(ROOT, "Data", "skill_tree.tres"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(out))
-    print(f"{len(ids)} compétences, {sum(COSTS) * 4} points en tout")
+    print(f"{len(ids)} compétences, {sum(COSTS[k] for b in range(4) for k in range(len(NODES[b])))} points en tout")
 
 
 main()

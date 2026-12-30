@@ -1,12 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/stone_guild.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/guild_front.glb" id="sign_guild_front"]
 
 [node name="hauteclame_guild_done" type="Node3D"]
 
 [node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
 position = Vector3(-2.00, 0, -21.00)
 rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Sign_M0" parent="." instance=ExtResource("sign_guild_front")]
+position = Vector3(-2.00, 4.00, -18.16)
+rotation_degrees = Vector3(0, 180.0, 0)
 
 [node name="Interactions" type="Node3D" parent="."]
 

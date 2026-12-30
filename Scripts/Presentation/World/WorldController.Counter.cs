@@ -31,8 +31,9 @@ public partial class WorldController
     private void OpenCounter(Villager clerk)
     {
         LookAtClerk(clerk);
+        _receipt.Clear();
         _ = clerk.View.PlayAction("Greet_Bow");
-        _choiceMenu.Open($"{clerk.Data.Name} · l'accueil", Greeting(), () => CounterChoices(clerk), "banner_village", aside: true);
+        _choiceMenu.Open($"{clerk.Data.Name} · l'accueil", Greeting(), () => CounterChoices(clerk), "banner_village", aside: true, needs: () => _receipt);
     }
 
     /// <summary>
@@ -123,6 +124,7 @@ public partial class WorldController
 
     private List<MenuChoice> CounterChoices(Villager clerk)
     {
+        // À chaque sujet son onglet : tout sur une page, on ne lisait plus rien (retour de l'auteur, 30/12/2026).
         var choices = new List<MenuChoice>();
         foreach (QuestDefinition quest in _guild.ActiveQuests.OrderBy(q => StatusNow(q) == QuestStatus.Ready ? 0 : 1))
         {
@@ -132,11 +134,11 @@ public partial class WorldController
                     choices.Add(new MenuChoice($"RENDRE « {quest.Title.ToUpperInvariant()} »", () =>
                     {
                         Stamp(clerk);
-                        return TurnInQuest(quest.Id) is { } done ? $"{Say(Village?.Counter?.TurnedIn ?? System.Array.Empty<string>())}\n{done}" : "Il manque quelque chose.";
-                    }));
+                        return TurnInQuest(quest.Id) ?? "Il manque quelque chose.";
+                    }, true, TargetText(quest)));
                     break;
                 case QuestStatus.Active:
-                    choices.Add(new MenuChoice($"UN CONSEIL POUR « {quest.Title.ToUpperInvariant()} » ?", () => AdviceFor(quest)));
+                    choices.Add(new MenuChoice(quest.Title.ToUpperInvariant(), () => AdviceFor(quest), true, TargetText(quest)) { Page = AdvicePage });
                     break;
             }
         }
@@ -149,20 +151,24 @@ public partial class WorldController
             {
                 AskWithdrawal(clerk);
                 return null;
-            }));
+            }) { Page = AdvicePage });
         }
 
-        choices.AddRange(BedChoices());
-        choices.Add(new MenuChoice("DISCUTER", () => Talk(clerk.Data.Id).Replace($"{clerk.Data.Name} : ", string.Empty)));
-        choices.AddRange(TradeChoices(clerk));
-        return choices;
+        choices.AddRange(BedChoices().Concat(new[] { new MenuChoice("DISCUTER", () => Talk(clerk.Data.Id).Replace($"{clerk.Data.Name} : ", string.Empty)) }).Concat(TradeChoices(clerk))
+            .Select(c => c with { Page = ServicePage }));
+        return choices.Select(c => c.Page.Length > 0 ? c : c with { Page = TurnInPage }).ToList();
     }
+
+    private const string TurnInPage = "À RENDRE", AdvicePage = "MES QUÊTES", ServicePage = "AUTRE CHOSE";
+
+    /// <summary>Ce que la dernière quête rendue a rapporté : des chiffres sous la phrase, pas un paragraphe.</summary>
+    private readonly List<MenuNeed> _receipt = new();
 
     /// <summary>Le conseil écrit avec la quête, ou un conseil général pour les annonces nées en cours de partie.</summary>
     private string AdviceFor(QuestDefinition quest)
     {
         string where = PlaceOf(quest) is { } place ? Heading(place, Grid.CellToWorld(VillageCell)) : string.Empty;
-        string known = where.Length > 0 ? $"\n« On les situe {where}. Je vous fais une croix sur la carte. »" : string.Empty;
+        string known = where.Length > 0 ? $"\n« C'est {where}. Suivez-la dans votre carnet : l'aiguille dorée vous y mène. »" : string.Empty;
         return quest.Kind switch
         {
             QuestKind.Raid => $"« Ils sont sous terre, {where}. Mangez avant. Je vous fais une croix sur la carte. »",
@@ -196,9 +202,8 @@ public partial class WorldController
                     return "« Je vous garde un lit. Revenez avec de quoi le payer. »";
                 }
 
-                WakeUpRested(hp);
-                AfterCounter();
-                return "« Bien dormi ? Le lit du dessus ronfle, je sais. On ne sait toujours pas qui y dort. »";
+                _ = SleepThrough(hp, WakeHour);
+                return null;
             }, _purse.Copper >= price, "Les dortoirs de la cour. Une nuit complète : PV, endurance et mana.");
         }
         else if (village.Tavern is { } tavern && (_here is { TavernSeen: false } || NeedsBed))
@@ -331,15 +336,19 @@ public partial class WorldController
         Log.Info(LogCategory, $"Quête rendue : {questId} (+{reward.Gold} cuivre, +{reward.Xp} XP, +{reward.RankPoints} pts).");
 
         var lines = new List<string>();
-        if (QuestSource(questId) is { Thanks.Length: > 0 } source)
+        lines.Add(QuestSource(questId) is { Thanks.Length: > 0 } source ? $"{source.Author} : « {source.Thanks} »" : Say(Village?.Counter?.TurnedIn ?? System.Array.Empty<string>()));
+
+        _receipt.Clear();
+        _receipt.Add(new MenuNeed(null, "bourse", $"+{Coins.Text(reward.Gold)}", false));
+        _receipt.Add(new MenuNeed(null, "expérience", $"+{reward.Xp} XP", true));
+        if (_guild.NextRankPoints is not null)
         {
-            lines.Add($"{source.Author} : « {source.Thanks} »");
+            _receipt.Add(new MenuNeed(null, $"rang {_guild.Rank}", $"{System.Math.Min(_guild.RankQuests, Guild.QuestsPerRank)} / {Guild.QuestsPerRank}", _guild.OpenExam is not null));
         }
 
-        lines.Add($"Quête rendue : +{Coins.Text(reward.Gold)}, +{reward.Xp} XP, +{reward.RankPoints} points de rang.");
         if (clause is { Kept: true } won)
         {
-            lines.Add($"Clause tenue ({GameTranslation.Say(won.Clause.Short)}) : +{Coins.Text(extra)}.");
+            _receipt.Add(new MenuNeed(null, GameTranslation.Say(won.Clause.Short), "clause tenue", true));
         }
 
         if (HelpTheVillage(questId) is { } help)
@@ -349,7 +358,7 @@ public partial class WorldController
 
         if (reward.Exam is { } rank)
         {
-            lines.Add($"[ SYSTÈME ]  Assez de points pour le rang {rank} : l'épreuve est ouverte, ici, au comptoir.");
+            lines.Add($"[ SYSTÈME ]  L'épreuve du rang {rank} est ouverte, ici, au comptoir.");
         }
 
         if (report.LevelsGained > 0)

@@ -18,5 +18,5 @@ RewardGold = 300
 RewardXp = 600
 RankPoints = 90
 RenewSeconds = 900.0
-Advice = "Un golem ne poursuit pas longtemps. Un cœur de pierre attendra ; le vôtre, j’y tiens."
+Advice = "Les golems de pierre en portent un, pas toujours. Ils sont lents : frappez, reculez, recommencez."
 Thanks = "Deux cœurs. Le premier bat encore, je vous dois une nappe."

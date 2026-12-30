@@ -52,6 +52,9 @@ public sealed class HammerWork
 
     public bool IsDone => Struck >= Blows;
 
+    /// <summary>Lueurs qu'on peut encore laisser passer.</summary>
+    public int Spare => Math.Max(0, _spare);
+
     /// <summary>Le métal est trop froid pour briller encore.</summary>
     public bool IsCold => _spare < 0;
 

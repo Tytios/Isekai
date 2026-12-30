@@ -91,9 +91,9 @@ public partial class WorldController
 
         foreach (QuestDefinition quest in _guild.ActiveQuests.Where(q => _tracking.Follows(q.Id)))
         {
-            if (PlaceOf(quest) is { } place)
+            if (GuideOf(quest) is { } place)
             {
-                Add(place, quest.Title, MapSign.Beast, goal: true);
+                Add(place, StatusNow(quest) == QuestStatus.Ready ? "Quête à rendre" : quest.Title, MapSign.Beast, goal: true);
             }
         }
 

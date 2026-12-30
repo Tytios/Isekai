@@ -113,7 +113,7 @@ public partial class WorldController
         List<HexCoord> free = CombatArenaGenerator.GroupCells(hero.Position, monsterStart, 18, radius).Skip(1).Where(c => session.Arena.IsWalkable(c) && !taken.Contains(c)).ToList();
         foreach ((PartyMember member, HexCoord start) in party.Members.Zip(free))
         {
-            Combatant combatant = NewAlly(member, 50 + allies.Count, start, cardData);
+            Combatant combatant = NewAlly(member, 50 + allies.Count, start, cardData, !Escorts(party));
             if (!session.TryJoinBeforeStart(combatant, allies.Count > 0 ? allies[^1].Combatant : hero))
             {
                 continue;
@@ -155,11 +155,10 @@ public partial class WorldController
         IReadOnlyDictionary<string, int> mine = sharers[0] == hero ? shares[0] : new Dictionary<string, int>();
         foreach ((string id, int count) in mine)
         {
-            _inventory.Add(id, count);
+            FreshHeap().Add(id, count);
         }
 
         _guestLoot = sharers.Zip(shares).Where(s => s.First.DefinitionId == GuestId).Select(s => new Dictionary<string, int>(s.Second)).FirstOrDefault() ?? new Dictionary<string, int>();
-        lines.Add(sharers.Count == 1 ? $"BUTIN : {List(mine)}" : $"TA PART DU BUTIN : {List(mine)}");
         if (sharers.Count > 1)
         {
             lines.Add(string.Join("  ·  ", sharers.Zip(shares).Where(s => s.First != hero).Select(s => $"{s.First.Name} : {List(s.Second)}")));

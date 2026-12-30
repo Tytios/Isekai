@@ -309,11 +309,48 @@ public partial class WorldController
         _ when IsGuest && _told.TryGetValue(quest.Id, out PostedQuest? told) => told is { Q: { } q, R: { } r } ? new HexCoord(q, r) : null,
         QuestKind.Hunt when quest.Village.Length > 0 => _living?.Wilds.Herds.Where(h => h.Land.Species == quest.TargetId).MaxBy(h => _living.Wilds.Excess(h))?.Land.Cell,
         QuestKind.Alpha => _living?.Wilds.Of(quest.TargetId)?.Land.Cell,
-        QuestKind.Gather => _dungeonSites.FirstOrDefault(d => d.Data.Keepsake?.Id == quest.TargetId)?.Cell,
+        QuestKind.Hunt => NearestHerd(s => s == quest.TargetId),
+        QuestKind.Gather => _dungeonSites.FirstOrDefault(d => d.Data.Keepsake?.Id == quest.TargetId)?.Cell ?? SourceOf(quest.TargetId),
         QuestKind.Raid => _living?.Camp?.Cell,
         QuestKind.Delve => SiteOf(quest.TargetId)?.Cell,
         _ => null,
     };
+
+    /// <summary>Le territoire habité le plus proche du héros.</summary>
+    private HexCoord? NearestHerd(System.Func<string, bool> species)
+        => _living?.Wilds.Herds.Where(h => h.Population > 0 && species(h.Land.Species)).MinBy(h => h.Land.Cell.DistanceTo(_heroCell))?.Land.Cell;
+
+    /// <summary>Où trouver un objet : sur pied près d'ici, sinon sur les bêtes qui le portent, sinon dans une ruine.</summary>
+    private HexCoord? SourceOf(string itemId)
+    {
+        List<HexCoord> growing = _gatherSpots.Where(s => s.Value.Data.ItemId == itemId && !_gathered.ContainsKey(s.Key)).Select(s => s.Key).ToList();
+        if (growing.Count > 0)
+        {
+            return growing.MinBy(c => c.DistanceTo(_heroCell));
+        }
+
+        HashSet<string> bearers = Species.Where(s => s.Loot.Any(l => l.Item?.Id == itemId)).Select(s => s.Id).ToHashSet();
+        return NearestHerd(bearers.Contains) ?? (RuinLoot.Any(l => l.Item?.Id == itemId) ? _ruins.Where(r => !_exploredRuins.Contains(r)).Cast<HexCoord?>().MinBy(r => r!.Value.DistanceTo(_heroCell)) : null);
+    }
+
+    /// <summary>
+    /// Où mène le repère de la quête suivie. Un territoire est grand et ses bêtes bougent : dès que l'une d'elles est
+    /// proche, c'est elle qu'il montre (retour de l'auteur, 30/12/2026 : « je ne trouve pas les loups »).
+    /// </summary>
+    private HexCoord? GuideOf(QuestDefinition quest)
+    {
+        if (StatusNow(quest) == QuestStatus.Ready)
+        {
+            return OwnerOf(quest.Id)?.Cell ?? VillageCell;
+        }
+
+        return quest.Kind == QuestKind.Hunt
+            && _monsters.Where(m => m.Data.Id == quest.TargetId && m.Hp > 0).MinBy(m => m.Cell.DistanceTo(_heroCell)) is { } beast
+            && beast.Cell.DistanceTo(_heroCell) <= BeastInReach ? beast.Cell : PlaceOf(quest);
+    }
+
+    /// <summary>À cette distance (dalles), le repère quitte le territoire pour la bête elle-même.</summary>
+    private const int BeastInReach = 8;
 
     // ───────────────────────────── Populations ─────────────────────────────
 

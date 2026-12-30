@@ -73,6 +73,9 @@ public sealed class RumorBook
         }
     }
 
+    /// <summary>Cette nouvelle a déjà été racontée au héros : la taverne en parlera d'une autre.</summary>
+    public void Heard(string news) => _news.Remove(news);
+
     public bool Knows(RumorKind kind, HexCoord cell) => _known.Any(r => r.Kind == kind && r.Cell == cell);
 
     /// <summary>Reste-t-il quelque chose à apprendre ?</summary>

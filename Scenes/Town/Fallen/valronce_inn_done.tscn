@@ -1,12 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/vale_inn.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/tavern_side.glb" id="sign_tavern_side"]
 
 [node name="valronce_inn_done" type="Node3D"]
 
 [node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
 position = Vector3(-16.00, 0, -12.00)
 rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Sign_M0" parent="." instance=ExtResource("sign_tavern_side")]
+position = Vector3(-13.18, 3.60, -10.70)
+rotation_degrees = Vector3(0, -90.0, 0)
 
 [node name="Interactions" type="Node3D" parent="."]
 

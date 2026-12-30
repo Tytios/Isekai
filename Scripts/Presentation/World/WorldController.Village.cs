@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -100,18 +101,93 @@ public partial class WorldController : IVillageHost
             return false;
         }
 
-        WakeUpRested(hp);
-        Log.Info(LogCategory, $"Nuit à l'auberge : PV {_heroHp}, endurance {_stamina.Current}, bourse {_purse.Copper}.");
+        _ = SleepThrough(hp, WakeHour);
+        Log.Info(LogCategory, $"Nuit à l'auberge, bourse {_purse.Copper}.");
         return true;
     }
 
-    /// <summary>Une nuit complète, à l'auberge ou chez soi : le héros se réveille au matin, remis à neuf.</summary>
-    private void WakeUpRested(int hp)
+    /// <summary>Heure où l'on se lève d'une sieste : le soir.</summary>
+    private const double EveningHour = 20;
+
+    private NightScreen? _night;
+
+    /// <summary>
+    /// Un vrai sommeil, à toute heure (demande de l'auteur, 30/12/2026) : le héros se lève remis à neuf, et le monde a
+    /// vécu pendant ce temps. Ce qui s'est passé se lit pendant que la lune traverse le ciel.
+    /// </summary>
+    /// <param name="hp">PV au réveil.</param>
+    /// <param name="wake">Heure du réveil.</param>
+    private async Task SleepThrough(int hp, double wake)
     {
+        if (_changingRoom)
+        {
+            return;
+        }
+
+        _changingRoom = true;
+        await Curtain(1f, 0.5);
+        _villageMenu.Close();
+        _choiceMenu.Close();
+        double from = DayClock.Hour(PlaySeconds), hours = HoursUntil(wake);
         _heroHp = hp;
         _magic.Rest();
         _marks.Wash();
-        SleepUntilMorning();
+        List<string> news = LiveThrough(hours);
+        Villagers.ForEach(PutInPlace);
+        RefreshVillagersVisibility();
+        RefreshExplorationHud();
+        SaveNow();
+        Log.Info(LogCategory, $"Sommeil de {hours:0.0} h : PV {_heroHp}, endurance {_stamina.Current}, {news.Count} nouvelle(s).");
+        if (_night is null)
+        {
+            _night = new NightScreen { Name = "NightScreen" };
+            AddChild(_night);
+        }
+
+        await _night.Pass(from, hours, $"Jour {Today + 1}   ·   {DayClock.Format(DayClock.Hour(PlaySeconds))}", news);
+        await Curtain(0f, 0.6);
+        _changingRoom = false;
+    }
+
+    private double HoursUntil(double wake)
+    {
+        double hours = wake - DayClock.Hour(PlaySeconds);
+        return hours <= 0.5 ? hours + 24 : hours;
+    }
+
+    /// <summary>Nouvelles qu'on lit pendant une nuit, au plus.</summary>
+    private const int NightNews = 3;
+
+    /// <summary>
+    /// Fait vivre le monde heure par heure : marchands, meutes, compagnies et quêtes des autres avancent vraiment. D'un
+    /// seul bond, une seule étape compterait.
+    /// </summary>
+    /// <returns>Ce qu'on en retient, le plus récent d'abord.</returns>
+    private List<string> LiveThrough(double hours)
+    {
+        HashSet<string> known = _rumors.News.ToHashSet();
+        var seen = new List<string>();
+        for (double left = hours; left > 0.01; left -= 1)
+        {
+            PassTime(System.Math.Min(1, left));
+            if (!IsGuest)
+            {
+                LiveOn();
+                TickExpeditions();
+            }
+
+            seen.AddRange(_rumors.News.Where(n => known.Add(n)));
+        }
+
+        List<string> told = seen.Distinct().TakeLast(NightNews).ToList();
+        told.ForEach(_rumors.Heard);
+        if (told.Count == 0)
+        {
+            string[] quiet = GD.Load<LoadingLinesResource>("res://Data/loading_lines.tres").QuietDays;
+            told.AddRange(quiet.Skip(Today % System.Math.Max(1, quiet.Length)).Take(1));
+        }
+
+        return told;
     }
 
     bool IVillageHost.SleepInHayloft()
@@ -121,7 +197,7 @@ public partial class WorldController : IVillageHost
             return false;
         }
 
-        PassTime(4);
+        LiveThrough(4);
         Log.Info(LogCategory, $"Plonge et foin : endurance {_stamina.Current}.");
         return true;
     }
@@ -130,11 +206,7 @@ public partial class WorldController : IVillageHost
     private const double WakeHour = 7;
 
     /// <summary>La nuit passe : le héros se réveille au prochain matin (quêtes, étal et méditations avancent).</summary>
-    private void SleepUntilMorning()
-    {
-        double hours = WakeHour - DayClock.Hour(PlaySeconds);
-        PassTime(hours <= 0.5 ? hours + 24 : hours);
-    }
+    private void SleepUntilMorning() => PassTime(HoursUntil(WakeHour));
 
     /// <summary>Avance l'horloge du jeu. À deux, c'est l'hôte qui tient l'heure.</summary>
     private void PassTime(double hours)
@@ -304,19 +376,8 @@ public partial class WorldController : IVillageHost
 
         lines.AddRange(JudgeClauses(touched));
         touched.UnionWith(loot.Keys);
-        foreach (QuestDefinition quest in _guild.DiscoverLies(_inventory))
-        {
-            touched.Remove(quest.TargetId);
-            lines.Add($"« {quest.Title} » : ON T'A MENTI. {quest.Reveal} ({_guild.Progress(quest, _inventory)} / {quest.TrueCount})");
-        }
-
-        foreach (QuestDefinition quest in _guild.ActiveQuests.Where(q => touched.Contains(q.TargetId)))
-        {
-            int done = _guild.Progress(quest, _inventory);
-            lines.Add(done >= _guild.CountOf(quest)
-                ? $"QUÊTE REMPLIE : {quest.Title}. À rendre à la guilde."
-                : $"Quête « {quest.Title} » : {done} / {_guild.CountOf(quest)}.");
-        }
+        lines.AddRange(QuestNews(touched));
+        SignQuests(touched);
 
         List<string> slain = session.Combatants.Where(c => c.Team != hero.Team && !c.IsAlive).Select(c => c.DefinitionId).ToList();
         lines.AddRange(AdvanceRuins(slain));

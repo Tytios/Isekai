@@ -30,8 +30,11 @@ public interface ICraftHost
     /// <summary>Meilleur équipement disponible ici.</summary>
     CraftStation Station { get; }
 
-    /// <summary>Réalise une recette, geste compris, puis rend le message (null si refusé).</summary>
-    void Craft(RecipeResource recipe, Action<string?> done);
+    /// <summary>Réalise une recette, puis rend le message (null si refusé).</summary>
+    /// <param name="recipe">La recette.</param>
+    /// <param name="byHand">Avec le petit jeu, donc une chance de pièce parfaite ; sinon, une pièce normale, tout de suite.</param>
+    /// <param name="done">Reçoit le message.</param>
+    void Craft(RecipeResource recipe, bool byHand, Action<string?> done);
 
     /// <summary>Qui enseigne ce métier, et où (vide : personne de connu).</summary>
     string MastersOf(Profession profession);
@@ -163,7 +166,18 @@ public partial class CraftPanel : VBoxContainer
             row.AddChild(new ItemSlot(needed?.Icon, $"{needed?.Name ?? id} : {owned} / {count}", $"{owned}/{count}", size: 60f) { FocusMode = FocusModeEnum.None, Modulate = owned >= count ? Colors.White : MissingColor });
         }
 
-        row.AddChild(ItemText.Action("FABRIQUER", () => _host.Craft(data, Finish), status == CraftStatus.Ready));
+        var ways = new VBoxContainer { Alignment = AlignmentMode.Center };
+        ways.AddThemeConstantOverride("separation", 4);
+        ways.AddChild(ItemText.Action("FABRIQUER", () => _host.Craft(data, true, Finish), status == CraftStatus.Ready));
+        if (status == CraftStatus.Ready && data.HasHandGame && data.Station != CraftStation.Workshop)
+        {
+            // Hors de l'atelier, on n'a pas toujours envie de s'appliquer.
+            Button quick = ItemText.Action("AU PLUS VITE", () => _host.Craft(data, false, Finish));
+            quick.TooltipText = "Sans le petit jeu : une pièce normale, jamais parfaite.";
+            ways.AddChild(quick);
+        }
+
+        row.AddChild(ways);
         return panel;
     }
 

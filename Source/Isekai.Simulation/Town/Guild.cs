@@ -147,6 +147,7 @@ public sealed class Guild
         }
 
         RankPoints = Math.Max(0, save.RankPoints);
+        RankQuests = Math.Max(0, save.RankQuests);
         // Avant les épreuves, les points suffisaient : un rang acquis le reste.
         Rank = save.Rank ?? RankFor(RankPoints, rankThresholds);
         Exam = save.Exam is { } exam && exam.Rank == Rank + 1 ? exam : null;
@@ -184,8 +185,32 @@ public sealed class Guild
     /// <summary>Rang acquis. Les points n'ouvrent que l'épreuve du suivant : c'est elle qui fait monter.</summary>
     public AdventurerRank Rank { get; private set; }
 
-    /// <summary>Rang dont l'épreuve est ouverte (<c>null</c> : pas assez de points, ou rang maximal).</summary>
-    public AdventurerRank? OpenExam => RankFor(RankPoints, RankThresholds) > Rank ? Rank + 1 : null;
+    /// <summary>Rang dont l'épreuve est ouverte (<c>null</c> : pas assez de points ou de quêtes, ou rang maximal).</summary>
+    public AdventurerRank? OpenExam => RankFor(RankPoints, RankThresholds) > Rank && RankQuests >= QuestsPerRank ? Rank + 1 : null;
+
+    /// <summary>
+    /// Quêtes de son propre rang à rendre avant l'épreuve suivante (demande de l'auteur, 30/12/2026) : une seule grosse
+    /// récompense ne fait pas un aventurier. Les quêtes d'un rang plus bas rapportent des points, mais n'en sont pas.
+    /// </summary>
+    public const int QuestsPerRank = 5;
+
+    /// <summary>Quêtes de son rang rendues depuis la dernière promotion.</summary>
+    public int RankQuests { get; private set; }
+
+    /// <summary>Chemin fait vers la prochaine épreuve, de 0 à 1 : ce qui manque le plus, des points ou des quêtes.</summary>
+    public double RankProgress
+    {
+        get
+        {
+            if (NextRankPoints is not { } next)
+            {
+                return 1;
+            }
+
+            int from = (int)Rank == 0 ? 0 : RankThresholds[(int)Rank - 1];
+            return Math.Clamp(Math.Min((double)(RankPoints - from) / Math.Max(1, next - from), (double)RankQuests / QuestsPerRank), 0, 1);
+        }
+    }
 
     /// <summary>Épreuve commencée hors du village (<c>null</c> : aucune).</summary>
     public ExamSave? Exam { get; private set; }
@@ -342,14 +367,17 @@ public sealed class Guild
             _renewAt[questId] = quest.Once ? double.MaxValue : now + Math.Max(0, quest.RenewSeconds);
         }
 
-        return new QuestReward(gold, quest.RewardXp, quest.RankPoints, AddRankPoints(quest.RankPoints));
+        return new QuestReward(gold, quest.RewardXp, quest.RankPoints, AddRankPoints(quest.RankPoints, quest.MinRank >= Rank ? 1 : 0));
     }
 
     /// <summary>Points de rang gagnés, à la guilde ou en groupe ; renvoie le rang dont l'épreuve vient de s'ouvrir.</summary>
-    public AdventurerRank? AddRankPoints(int points)
+    /// <param name="points">Points.</param>
+    /// <param name="quests">Quêtes de son rang que cela représente.</param>
+    public AdventurerRank? AddRankPoints(int points, int quests = 0)
     {
         bool open = OpenExam is not null;
         RankPoints += Math.Max(0, points);
+        RankQuests += Math.Max(0, quests);
         return open ? null : OpenExam;
     }
 
@@ -386,7 +414,7 @@ public sealed class Guild
             return null;
         }
 
-        (Rank, Exam) = (exam.Rank, null);
+        (Rank, Exam, RankQuests) = (exam.Rank, null, 0);
         return Rank;
     }
 
@@ -429,6 +457,7 @@ public sealed class Guild
     {
         Posted = _list.Where(q => !_fixed.Contains(q.Id)).ToList(),
         RankPoints = RankPoints,
+        RankQuests = RankQuests,
         Rank = Rank,
         Exam = Exam,
         Active = ActiveQuests.Select(q => new QuestProgressSave(q.Id, _active[q.Id], _revealed.Contains(q.Id))).ToList(),

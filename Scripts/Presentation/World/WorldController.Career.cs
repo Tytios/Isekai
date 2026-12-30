@@ -261,7 +261,7 @@ public partial class WorldController
         _groupHunts++;
         ProgressReport report = _progress.Apply(new CombatRewards(request.Xp, new Dictionary<string, CardReward>()));
         _heroHp = Math.Min(MaxHeroHp, _heroHp + report.HpGained);
-        AdventurerRank? rank = _guild.AddRankPoints(request.RankPoints);
+        AdventurerRank? rank = _guild.AddRankPoints(request.RankPoints, 1);
         Log.Info(LogCategory, $"Chasse en groupe réussie : +{request.Copper} cuivre, +{request.Xp} XP, +{request.RankPoints} pts.");
         Hud.Flash("CHASSE RÉUSSIE", $"Ta part : {Coins.Text(request.Copper)}, {request.Xp} XP, {request.RankPoints} points de rang."
             + (rank is { } reached ? $"\nL'ÉPREUVE DU RANG {reached} EST OUVERTE : au comptoir de la guilde." : string.Empty)

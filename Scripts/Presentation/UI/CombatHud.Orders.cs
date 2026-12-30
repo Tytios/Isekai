@@ -10,6 +10,9 @@ public partial class CombatHud
 {
     private readonly Dictionary<AllyOrderKind, Button> _orderButtons = new();
     private Control _orderBox = null!;
+    private PanelContainer _captainBox = null!;
+    private Label _captainName = null!;
+    private Label _captainWord = null!;
 
     /// <summary>Le joueur donne une consigne (ou reprend celle qui est en cours).</summary>
     public event Action<AllyOrderKind>? OrderPressed;
@@ -28,6 +31,33 @@ public partial class CombatHud
         }
 
         _orderButtons[AllyOrderKind.Focus].Text = pointing ? "F2 · SUR QUI ?" : current == AllyOrderKind.Focus && target is not null ? $"F2 · SUR {target.ToUpperInvariant()}" : "F2 · TOUS SUR LUI";
+    }
+
+    /// <summary>
+    /// Un autre mène le groupe : ce qu'il demande se lit là où seraient les boutons. Ce n'est qu'un avis, on joue comme on veut.
+    /// </summary>
+    public void SetCaptain((string Name, string Order)? captain)
+    {
+        _captainBox.Visible = captain is not null;
+        if (captain is { } words)
+        {
+            _captainName.Text = $"{words.Name.ToUpperInvariant()} MÈNE";
+            _captainWord.Text = $"« {words.Order} »";
+        }
+    }
+
+    private Control BuildCaptain()
+    {
+        _captainBox = new PanelContainer { Visible = false, TooltipText = "Tu n'es pas à leur tête : suis son idée, ou la tienne.", MouseFilter = Control.MouseFilterEnum.Pass };
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 2);
+        _captainName = new Label { ThemeTypeVariation = "SectionLabel", HorizontalAlignment = HorizontalAlignment.Center };
+        _captainWord = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(220, 0) };
+        _captainWord.AddThemeColorOverride("font_color", Inks.Gold);
+        box.AddChild(_captainName);
+        box.AddChild(_captainWord);
+        _captainBox.AddChild(box);
+        return _captainBox;
     }
 
     private Control BuildOrders()

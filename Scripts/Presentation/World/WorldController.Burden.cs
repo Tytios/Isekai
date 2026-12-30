@@ -428,9 +428,9 @@ public partial class WorldController
                 continue;
             }
 
-            _inventory.Add(ManaCores.BlockOf(beast.Data.Id), 1);
+            FreshHeap().Add(ManaCores.BlockOf(beast.Data.Id), 1);
             _toasts.Show(_itemsById["mana_heart"].Icon, $"Noyau captif : {beast.Data.Name.ToLowerInvariant()}", Inks.Ember);
-            Log.Info(LogCategory, $"Noyau captif emporté : {beast.Data.Id}.");
+            Log.Info(LogCategory, $"Noyau captif laissé par la bête : {beast.Data.Id}.");
         }
     }
 

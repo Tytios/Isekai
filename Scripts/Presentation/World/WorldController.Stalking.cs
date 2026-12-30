@@ -109,7 +109,8 @@ public partial class WorldController
 
             bool safe = prey.Safe;
             Temperament temper = TemperOf(monster, prey.Level);
-            bool spotted = monster.Awareness.Tick(safe ? 0f : NoticeRate(monster, prey, toHero, distance), delta, monster.Data.Memory);
+            Perception felt = safe || _time < monster.HomingUntil ? default : Perceive(monster, prey, toHero, distance);
+            bool spotted = monster.Awareness.Tick(felt.Rate, delta, monster.Data.Memory, felt.Ceiling);
             if (spotted)
             {
                 Spot(monster, temper, prey.Friend is null);
@@ -123,9 +124,27 @@ public partial class WorldController
                 }
             }
 
-            if (monster.Awareness.Alerted && temper != Temperament.Placid && !(safe && temper == Temperament.Aggressive))
+            if (_time < monster.HomingUntil)
             {
+                GoHome(monster, delta);
+            }
+            else if (monster.Awareness.Alerted && temper != Temperament.Placid && !(safe && temper == Temperament.Aggressive))
+            {
+                if (!monster.Hunting)
+                {
+                    monster.ChasedFrom = monster.View.GlobalPosition;
+                }
+
+                monster.NoiseAt = null;
                 Run(monster, temper, toHero, distance, delta);
+                if (temper == Temperament.Aggressive && Flat2(monster.View.GlobalPosition - monster.ChasedFrom).Length() > Stalking.ChaseRange(monster.Data.Memory, monster.IsAlpha))
+                {
+                    // Trop loin de chez elle : elle a mieux à faire que de courir après lui toute la journée.
+                    Calm(monster);
+                    monster.AlertUntil = 0;
+                    monster.HomingUntil = _time + HomingSeconds;
+                    Log.Info(LogCategory, $"{monster.DisplayName} s'est trop éloigné : il rentre.");
+                }
             }
             else if (monster.Hunting)
             {
@@ -134,22 +153,81 @@ public partial class WorldController
                 monster.NextThinkAt = _time + 1.5;
                 Log.Info(LogCategory, $"{monster.DisplayName} renonce.");
             }
-            else if (monster.Awareness.Suspicious && !monster.Hunting)
+            else if (monster.Awareness.Suspicious || monster.NoiseAt is not null)
             {
-                // Quelque chose a craqué : elle s'arrête et tend l'oreille. Si ça continue, elle se retourne.
-                monster.View.Halt();
-                if (monster.Awareness.Searching)
-                {
-                    monster.View.FaceTowards(prey.At);
-                }
-
-                monster.NextThinkAt = _time + 1.0;
+                Wonder(monster, temper, prey, felt, delta);
             }
 
             if (shown)
             {
                 ShowAwareness(monster, prey.Friend is null ? distance : Flat2(_heroView.GlobalPosition - monster.View.GlobalPosition).Length(), SensesOf(monster));
             }
+        }
+    }
+
+    /// <summary>Le temps de rentrer ; ensuite, elle reprend sa vie où elle est.</summary>
+    private const double HomingSeconds = 14;
+
+    /// <summary>Allure d'une créature qui va voir : ni flânerie, ni charge.</summary>
+    private const float InquirySpeed = 3.4f;
+
+    /// <summary>
+    /// Quelque chose a craqué. Elle s'arrête et tend l'oreille ; si le bruit est net, elle va voir d'où il venait, regarde
+    /// autour d'elle, puis hausse les épaules. En chemin, elle a toujours ses yeux.
+    /// </summary>
+    private void Wonder(WorldMonster monster, Temperament temper, Prey prey, Perception felt, float delta)
+    {
+        monster.NextThinkAt = _time + 1.0;
+        bool clear = felt.Loudness > 0f && (prey.Pace == HeroPace.Sprinting || monster.Awareness.Searching);
+        if (clear)
+        {
+            if (monster.NoiseAt is null)
+            {
+                monster.View.Halt();
+                monster.View.FaceTowards(prey.At);
+                PopMark(monster);
+                Log.Info(LogCategory, $"{monster.DisplayName} a entendu quelque chose.");
+            }
+
+            // Le bruit, pas le héros : s'il se tait et s'écarte, elle arrive là où il n'est plus.
+            monster.NoiseAt = prey.At;
+            monster.NoiseUntil = _time + Stalking.InquirySeconds;
+        }
+
+        if (monster.NoiseAt is not { } noise || temper != Temperament.Aggressive)
+        {
+            monster.View.Halt();
+            monster.NoiseAt = null;
+            if (monster.Awareness.Searching)
+            {
+                monster.View.FaceTowards(prey.At);
+            }
+
+            return;
+        }
+
+        Vector3 way = (noise - monster.View.GlobalPosition) with { Y = 0f };
+        if (way.Length() > 1.6f && StepTowards(monster, way.Normalized(), InquirySpeed * delta))
+        {
+            return;
+        }
+
+        // Arrivée : un regard d'un côté, un regard de l'autre.
+        monster.View.FaceTowards(monster.View.GlobalPosition + way.Normalized().Rotated(Vector3.Up, Mathf.Sin((float)_time * 1.6f) * 1.4f));
+        monster.NoiseUntil = System.Math.Min(monster.NoiseUntil, _time + (_time < monster.NoiseUntil - 3 ? 3 : monster.NoiseUntil - _time));
+        if (_time >= monster.NoiseUntil)
+        {
+            monster.NoiseAt = null;
+        }
+    }
+
+    private void GoHome(WorldMonster monster, float delta)
+    {
+        monster.NextThinkAt = _time + 1.0;
+        Vector3 way = (monster.ChasedFrom - monster.View.GlobalPosition) with { Y = 0f };
+        if (way.Length() < 2f || !StepTowards(monster, way.Normalized(), monster.Data.ChaseSpeed * 0.7f * delta))
+        {
+            monster.HomingUntil = 0;
         }
     }
 
@@ -173,19 +251,19 @@ public partial class WorldController
     /// <summary>Secondes pendant lesquelles ceux qui ont hésité (<see cref="Muster"/>) préfèrent s'éloigner.</summary>
     private const double WaryTime = 45;
 
-    private float NoticeRate(WorldMonster monster, Prey prey, Vector3 toHero, float distance)
+    private Perception Perceive(WorldMonster monster, Prey prey, Vector3 toHero, float distance)
     {
         // Le héros vient de le fuir (§8.2) : il sait où il est.
         if (prey.Friend is null && _time < monster.AlertUntil)
         {
-            return 2f;
+            return new Perception(2f, true, 0f);
         }
 
         // Chez lui, un monstre territorial (§9) sent venir l'intrus de tous côtés, sauf s'il se fait tout petit.
         bool intruder = prey.Pace is not (HeroPace.Crouching or HeroPace.Hiding) && ExplorationAi.Defends(monster.Home, prey.Cell, monster.Data.TerritoryRadius);
         float angle = intruder ? 0f : Mathf.RadToDeg(Flat2(monster.View.Forward).AngleTo(Flat2(toHero)));
         bool clear = HexPathfinder.HasLineOfSight(_map, monster.Cell, prey.Cell);
-        return Stalking.NoticeRate(Weather.Dull(SensesOf(monster)), distance, Mathf.Abs(angle), prey.Pace, clear, _atmosphere.Darkness);
+        return Stalking.Perceive(Weather.Dull(SensesOf(monster)), distance, Mathf.Abs(angle), prey.Pace, clear, _atmosphere.Darkness);
     }
 
     /// <summary>Elle vient de repérer le héros : un cri, et toute la meute le sait.</summary>
@@ -298,10 +376,16 @@ public partial class WorldController
 
         // Élan : elle n'atteint pas sa pleine vitesse d'un coup.
         monster.RunSpeed = Mathf.MoveToward(monster.RunSpeed, monster.Data.ChaseSpeed, monster.Data.ChaseSpeed * 1.6f * delta);
+        StepTowards(monster, way, monster.RunSpeed * delta);
+    }
+
+    /// <summary>Un pas dans cette direction, en glissant le long des obstacles. Faux si tout est bouché.</summary>
+    private bool StepTowards(WorldMonster monster, Vector3 way, float length)
+    {
         Vector3 from = monster.View.GlobalPosition;
         foreach (float turn in new[] { 0f, 0.6f, -0.6f, 1.2f, -1.2f, 1.8f, -1.8f })
         {
-            Vector3 step = way.Rotated(Vector3.Up, turn) * monster.RunSpeed * delta;
+            Vector3 step = way.Rotated(Vector3.Up, turn) * length;
             Vector3 to = SettleOnGround(from + step);
             HexCoord cell = Grid.WorldToCell(to);
             float moved = new Vector2(to.X - from.X, to.Z - from.Z).Length();
@@ -318,8 +402,10 @@ public partial class WorldController
                 monster.View.Visible = _combat is null && _fog.IsVisible(cell);
             }
 
-            return;
+            return true;
         }
+
+        return false;
     }
 
     private static Vector2 Flat2(Vector3 v) => new(v.X, v.Z);
@@ -332,6 +418,7 @@ public partial class WorldController
         monster.Awareness.Reset();
         monster.Hunting = false;
         monster.RunSpeed = 0f;
+        monster.NoiseAt = null;
         if (monster.Cone is not null)
         {
             monster.Cone.Visible = false;

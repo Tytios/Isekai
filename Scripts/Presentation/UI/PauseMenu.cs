@@ -26,6 +26,7 @@ public partial class PauseMenu : CanvasLayer
     private Label _shortcuts = null!;
     private Button _stay = null!;
     private Button _invite = null!;
+    private Button _skills = null!;
 
     /// <summary>Le joueur a demandé le menu principal (le monde s'occupe du changement d'état).</summary>
     public event Action? MainMenuRequested;
@@ -107,11 +108,14 @@ public partial class PauseMenu : CanvasLayer
         }
     }
 
-    public void Open()
+    /// <param name="fighting">En combat : rien de ce qui se règle au calme.</param>
+    public void Open(bool fighting = false)
     {
         Visible = true;
+        _skills.Visible = !fighting;
+        _shortcuts.Visible = !fighting;
         // On n'invite personne dans un monde qui n'est pas le sien.
-        _invite.Visible = Game.Instance.Net.Role != NetRole.Client;
+        _invite.Visible = !fighting && Game.Instance.Net.Role != NetRole.Client;
         _shortcuts.Text = $"{InputActions.KeyOf(InputActions.Trades)} : MÉTIERS   ·   {InputActions.KeyOf(InputActions.Bestiary)} : COLLECTION   ·   {InputActions.KeyOf(InputActions.Career)} : RANG   ·   {InputActions.KeyOf(InputActions.Meditate)} : MÉDITER";
         ShowPage(_main);
         GetTree().Paused = !Game.Instance.Net.HasCompany;
@@ -203,7 +207,7 @@ public partial class PauseMenu : CanvasLayer
         box.AddChild(new MenuBanner("banner_pause", "PAUSE", 150f, 0.42f));
 
         AddButton(box, "REPRENDRE", Close);
-        AddButton(box, "COMPÉTENCES", () =>
+        _skills = AddButton(box, "COMPÉTENCES", () =>
         {
             Close();
             SkillsRequested?.Invoke();

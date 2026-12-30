@@ -178,6 +178,17 @@ public partial class WorldController : Node3D
 
         public float RunSpeed { get; set; }
 
+        /// <summary>D'où venait le bruit qu'il va voir, et jusqu'à quand il cherche.</summary>
+        public Vector3? NoiseAt { get; set; }
+
+        public double NoiseUntil { get; set; }
+
+        /// <summary>Où il s'est lancé à la poursuite du héros : il ne s'en éloigne pas à l'infini.</summary>
+        public Vector3 ChasedFrom { get; set; }
+
+        /// <summary>Il a renoncé et rentre ; rien d'autre ne l'intéresse jusque-là.</summary>
+        public double HomingUntil { get; set; }
+
         /// <summary>Cône de vision au sol.</summary>
         public Decal? Cone { get; set; }
 
@@ -757,6 +768,7 @@ public partial class WorldController : Node3D
         _livingSave = save.World.Living;
         _spoils.AddRange(save.World.Spoils);
         _carcasses.AddRange(save.World.Carcasses);
+        _heaps.AddRange(save.World.Heaps);
         _hauled.AddRange(save.World.Hauled);
         ReturnShipments(save.World.Cores);
         _encounters = save.World.Encounters;
@@ -772,6 +784,17 @@ public partial class WorldController : Node3D
         _practiceRecord = save.Hero.PracticeRecord;
         _fog.Remember(CellRuns.Decode(save.World.Explored));
         _exploredRuins.UnionWith(save.World.ExploredRuins.Select(ParseCell).OfType<HexCoord>());
+        foreach (RuinRecord record in save.World.RuinRecords)
+        {
+            _ruinRecords[new HexCoord(record.Q, record.R)] = record;
+        }
+
+        // Une ancienne partie ne disait pas quand : les jours se comptent à partir d'aujourd'hui.
+        foreach (HexCoord ruin in _exploredRuins.Where(r => !_ruinRecords.ContainsKey(r)).ToList())
+        {
+            _ruinRecords[ruin] = new RuinRecord(ruin.Q, ruin.R, 1, save.World.PlaySeconds);
+        }
+
         _wokenRuins.UnionWith(save.World.WokenRuins.Select(ParseCell).OfType<HexCoord>());
         _fugitives = new Fugitives(save.World.Fugitives, save.World.FugitiveCount);
         foreach ((string great, GreatBeastState trail) in save.World.Greats)
@@ -845,6 +868,8 @@ public partial class WorldController : Node3D
             Living = _living?.Capture() ?? _livingSave,
             Spoils = _spoils.ToList(),
             Carcasses = _carcasses.ToList(),
+            Heaps = _heaps.ToList(),
+            RuinRecords = _ruinRecords.Values.OrderBy(r => r.Q).ThenBy(r => r.R).ToList(),
             Hauled = _hauled.ToList(),
             Encounters = _encounters,
             Trails = _trailLog,
@@ -1063,6 +1088,7 @@ public partial class WorldController : Node3D
         {
             known["--skills=".Length..].Split(',').ToList().ForEach(_progress.LearnSkill);
             _progress.RepairSkills(_skillTree);
+            ApplyAmbidexterity();
         }
 
         // « --worn=part » : tout l'équipement a déjà servi (jauges d'usure, réparations).
@@ -1078,6 +1104,11 @@ public partial class WorldController : Node3D
         if (args.FirstOrDefault(a => a.StartsWith("--equip=", System.StringComparison.Ordinal)) is { } equip)
         {
             WearForTest(equip["--equip=".Length..].Split(','));
+            // « --left=worn_sword » : celle-ci passe dans la main gauche (avec « --skills=…,ambidextre »).
+            if (args.FirstOrDefault(a => a.StartsWith("--left=", System.StringComparison.Ordinal)) is { } left)
+            {
+                Log.Info(LogCategory, EquipLeft(left["--left=".Length..]));
+            }
         }
 
         // « --rack » ouvre le râtelier de la formation ; « --rack=battle_axe » essaie cette arme.
@@ -1320,7 +1351,7 @@ public partial class WorldController : Node3D
                     // « --rank-points=12 » : l'encart du rang, à moitié rempli (20 : l'épreuve est ouverte).
                     if (args.FirstOrDefault(a => a.StartsWith("--rank-points=", System.StringComparison.Ordinal)) is { } points)
                     {
-                        _guild.AddRankPoints(int.Parse(points.Split('=')[1], System.Globalization.CultureInfo.InvariantCulture));
+                        _guild.AddRankPoints(int.Parse(points.Split('=')[1], System.Globalization.CultureInfo.InvariantCulture), Guild.QuestsPerRank);
                     }
 
                     OpenBoard();
@@ -1510,6 +1541,8 @@ public partial class WorldController : Node3D
             List<WorldMonster>? pack = args.FirstOrDefault(a => a.StartsWith("--with=", System.StringComparison.Ordinal)) is { } with
                 ? with["--with=".Length..].Split(',').Select(id => Extra(Species.First(m => m.Id == id), foe.Cell)).Prepend(foe).ToList()
                 : null;
+            // « --helped » : on rejoint le combat du premier groupe d'aventuriers, qui a son meneur.
+            _helped = args.Contains("--helped") ? _parties.FirstOrDefault(p => p.Members.Count > 0) : null;
             Callable.From(() => Clash(foe, first: !attacked, pack)).CallDeferred();
         }
 
@@ -1548,7 +1581,7 @@ public partial class WorldController : Node3D
         // « --pause » : ouvre le menu de pause (captures d'écran).
         if (args.Contains("--pause"))
         {
-            Callable.From(_pauseMenu.Open).CallDeferred();
+            Callable.From(() => _pauseMenu.Open()).CallDeferred();
         }
         else if (args.Contains("--pause=keys"))
         {
@@ -1635,6 +1668,7 @@ public partial class WorldController : Node3D
         RefreshWorldLifeVisibility();
         RefreshGathering();
         RefreshCarcasses();
+        RefreshHeaps();
     }
 
     private HashSet<HexCoord> OccupiedCells(WorldMonster except)
@@ -1866,6 +1900,7 @@ public partial class WorldController : Node3D
             HelpOffers = helpers.Select(p => new HelpOffer(p.Data.Name, OfferText(p), () => JoinPreparation(p, session, hero, monsterStart, radius, cardData, views, portraits, allies), () => { })),
         };
         _friendFought = _combat.Link?.Other is not null;
+        _combat.PauseAsked += () => _pauseMenu.Open(fighting: true);
         _combat.Plead = training || melee is not null ? null : PleaFor(byCombatant, arenaSeed);
         _quiet = 0;
         _combat.Strangers = helped > 0;
@@ -1907,6 +1942,8 @@ public partial class WorldController : Node3D
         _combat.HeroPortrait = Hero.Portrait;
         SetUpFightFeel(_combat, cardData);
         _combat.CardGains = () => _lastCardGains;
+        _combat.OutcomeSigns = () => _outcomeSigns;
+        _combat.LeavesLoot = () => _freshHeap?.IsEmpty() == false;
         _combat.OutcomeDetails = finished =>
         {
             string details = _duel is not null ? "Une épreuve : ni butin, ni expérience. Juste ton nom, et ce qu'on en dira." : _fistFight ? "Une bagarre : ni butin, ni expérience. Mais on en parlera." : training ? "Combat d'entraînement : ni fatigue, ni usure, ni expérience." : string.Join("\n", new[] { SettleGoal(finished), SettlePlea(), SettleFugitives(finished, byCombatant), ApplyRewards(finished, hero), string.Join("\n", GrowMagic(hero.Mana ?? 0, casts)), ApplyCombatFatigue(finished, hero), SettleWear(finished, hero), LessonsText(lessons) }.Where(text => text.Length > 0));
@@ -2036,6 +2073,7 @@ public partial class WorldController : Node3D
     /// <summary>Applique le résultat du combat au monde, puis y revient.</summary>
     private void EndCombat(CombatSession session, Combatant hero, Dictionary<Combatant, WorldMonster> byCombatant)
     {
+        bool alone = _combat?.Autoplay == true;
         _combat = null;
         Game.Instance.Audio.Muffled = false;
         _engageAllowedAt = _time + EngageCooldown;
@@ -2160,6 +2198,23 @@ public partial class WorldController : Node3D
         {
             LeaveDen();
             ChooseReturn(fallenAt);
+        }
+
+        // Le gardien d'une ruine laisse tout au même endroit : SettleGuardian s'en est déjà occupé.
+        if (SetDownHeap(back) is { } heap)
+        {
+            RefreshHeaps();
+            if (alone)
+            {
+                TakeWhole(heap);
+                RefreshHeaps();
+            }
+            else if (!MenuOpen)
+            {
+                OpenHeap(heap);
+            }
+
+            SaveNow();
         }
     }
 
@@ -2314,6 +2369,8 @@ public partial class WorldController : Node3D
     private string ApplyRewards(CombatSession session, Combatant hero)
     {
         _lastCardGains = new List<CombatHud.CardGain>();
+        _outcomeSigns = new List<CombatHud.FightSign>();
+        _freshHeap = null;
         if (session.Outcome == CombatOutcome.Defeat)
         {
             Log.Info(LogCategory, "Défaite.");
@@ -2345,6 +2402,7 @@ public partial class WorldController : Node3D
         foreach (string skillId in SkillDrops.Roll(session, hero, _skillDrops.Select(d => _dropChanceOverride is { } chance ? d with { Chance = chance } : d), _progress, _random))
         {
             Log.Info(LogCategory, $"Compétence rare obtenue : {skillId}.");
+            _outcomeSigns.Add(new CombatHud.FightSign(_cardsById.GetValueOrDefault(skillId)?.Illustration, "NOUVELLE CARTE", CardName(skillId), true));
             lines.Add($"[ SYSTÈME ]  Vous avez acquis la compétence {CardName(skillId).ToUpperInvariant()} !\nÀ placer dans le deck au feu de camp.\n");
         }
 
@@ -2358,11 +2416,28 @@ public partial class WorldController : Node3D
         IReadOnlyDictionary<string, int> loot = Loot.Roll(session, hero, _lootDrops.Select(WithNose), new Inventory(), _random);
         if (loot.Count > 0)
         {
-            loot = ShareLoot(session, hero, loot, lines);
+            ShareLoot(session, hero, loot, lines);
         }
 
-        lines.AddRange(LootWeapons(session, hero));
-        lines.AddRange(AdvanceQuests(session, hero, loot));
+        LootWeapons(session, hero);
+        if (rewards.CharacterXp > 0)
+        {
+            _outcomeSigns.Add(new CombatHud.FightSign(null, $"+{rewards.CharacterXp} XP", "Ton expérience"));
+        }
+
+        if (report.LevelsGained > 0)
+        {
+            _outcomeSigns.Insert(0, new CombatHud.FightSign(null, $"NIVEAU {_progress.Level}", "Un point de compétence t'attend.", true));
+        }
+
+        foreach (CombatHud.CardGain gain in _lastCardGains)
+        {
+            XpSegment last = gain.Segments[^1];
+            bool up = gain.Segments.Any(s => s.LevelUp);
+            _outcomeSigns.Add(new CombatHud.FightSign(gain.Art, up ? $"NIV. {(last.LevelUp ? last.Level + 1 : last.Level)}" : $"+{gain.Gained}", gain.Name, up));
+        }
+
+        lines.AddRange(AdvanceQuests(session, hero, new Dictionary<string, int>()));
         if (rewards.CharacterXp > 0)
         {
             int shares = XpShares(session, hero);

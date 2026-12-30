@@ -7,9 +7,10 @@
 script = ExtResource("script")
 Id = "letchi"
 Name = "Letchis"
-Description = "Rouges et rugueux dehors, blancs dedans. On en promet deux, on en mange vingt. Rend 15 d’endurance."
+Description = "Rouges et rugueux dehors, blancs dedans. On en promet deux, on en mange vingt. Rend 4 PV et 15 d’endurance."
 Icon = ExtResource("art")
 Weight = 0.3
 Price = 4
+HealHp = 4
 RestoreStamina = 15
 IsFood = true

@@ -85,13 +85,19 @@ public partial class WorldController
 
         // Le vrai lancer de cette ruine, tel que le joueur le verrait.
         OpenRuin(first);
-        DiceRoll expected = RuinCheck(first).Roll(Draw.For(Seed, "ruin", first.Q, first.R));
+        DiceRoll expected = RuinCheck(first).Roll(RuinDice(first));
         dice.Press("LANCER LES DÉS");
         await ToSignal(GetTree().CreateTimer(1.8), SceneTreeTimer.SignalName.Timeout);
         Probe(dice.IsSettled && dice.Faces().All(f => f.Wanted == f.Shown) && dice.Faces().Select(f => f.Shown).SequenceEqual(new[] { expected.First, expected.Second }), "les dés ne montrent pas le résultat");
         dice.Press("CONTINUER");
         await Frames(2);
-        Probe(expected.Success ? StateOf(first) == RuinState.Searched && _purse.Copper > copper : StateOf(first) == RuinState.Awake && _combat is not null, "le lancer n'a pas les conséquences annoncées");
+        if (expected.Success)
+        {
+            Probe(_lootMenu?.IsOpen == true && _purse.Copper == copper && _heaps.Any(h => h.Ruin == CellKey(first)), "le butin des ruines ne s'offre pas au choix");
+            _lootMenu?.TakeAll();
+        }
+
+        Probe(expected.Success ? StateOf(first) == RuinState.Searched && _purse.Copper > copper && _lootMenu?.IsOpen != true : StateOf(first) == RuinState.Awake && _combat is not null, "le lancer n'a pas les conséquences annoncées");
         if (_combat is not null)
         {
             await PlayFight(60);
@@ -114,6 +120,7 @@ public partial class WorldController
         await Frames(2);
         Probe(!_monsters.Any(m => m.IsGuardian), "le gardien traîne dans le monde après le combat");
         Probe(StateOf(second) is RuinState.Awake or RuinState.Searched, "les ruines ont oublié leur gardien");
+        _lootMenu?.TakeAll();
         _deathScreen.Close();
         _awaitingReturn = false;
         _heroHp = MaxHeroHp;
@@ -317,6 +324,24 @@ public partial class WorldController
         if (scene is "duo" or "duofight")
         {
             await ShowDuo();
+            return;
+        }
+
+        if (scene is "heap" or "heap:shut")
+        {
+            // Un tas de butin aux pieds du héros, fenêtre ouverte (ou refermée, pour voir le sac posé).
+            LootHeap fresh = FreshHeap();
+            fresh.Items["wolf_pelt"] = 2;
+            fresh.Items["letchi"] = 3;
+            fresh.Weapons.Add("notched_axe");
+            fresh.Copper = 34;
+            LootHeap heap = SetDownHeap(_heroView.GlobalPosition)!;
+            RefreshHeaps();
+            if (scene == "heap")
+            {
+                OpenHeap(heap);
+            }
+
             return;
         }
 
@@ -947,6 +972,8 @@ public partial class WorldController
         }
 
         _guild.AddRankPoints(_guild.RankThresholds[0]);
+        Probe(_guild.OpenExam is null, "une seule récompense suffit à ouvrir l'épreuve");
+        _guild.AddRankPoints(0, Guild.QuestsPerRank);
         Probe(_guild.Rank == AdventurerRank.F && _guild.OpenExam == AdventurerRank.E, "les points font encore monter de rang tout seuls");
         ArriveInHall();
         await Frames(3);
@@ -974,7 +1001,7 @@ public partial class WorldController
             Promote();
         }
 
-        _guild.AddRankPoints(_guild.RankThresholds[1]);
+        _guild.AddRankPoints(_guild.RankThresholds[1], Guild.QuestsPerRank);
         BeginExam(ExamFor(AdventurerRank.D)!);
         Probe(_guild.Exam is { Passed: false } && ExamPlace is { } place && place.DistanceTo(VillageCell) is > 4 and < 16 && VillageHudText().Contains("ÉPREUVE", StringComparison.Ordinal), "la bête de l'épreuve n'est nulle part");
         Probe(CaptureSave().Guild.Exam == _guild.Exam && CaptureSave().Guild.Rank == AdventurerRank.E, "l'épreuve n'est pas sauvegardée");

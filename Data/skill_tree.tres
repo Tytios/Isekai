@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Textures/Skills/pas_de_cote.svg" id="i_pas_de_cote"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Skills/souffle_garde.svg" id="i_souffle_garde"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Skills/deux_armes.svg" id="i_deux_armes"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Skills/ambidextre.svg" id="i_ambidextre"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Skills/fouineur.svg" id="i_fouineur"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Skills/bon_marcheur.svg" id="i_bon_marcheur"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Skills/soigneux.svg" id="i_soigneux"]
@@ -329,6 +330,21 @@ Icon = ExtResource("i_deux_armes")
 Spot = Vector2(388, 222)
 IsCrown = true
 
+[sub_resource type="Resource" id="ambidextre"]
+script = ExtResource("node")
+Id = "ambidextre"
+Name = "Ambidextre"
+Branch = 2
+Cost = 2
+Requires = PackedStringArray("elan")
+Effect = 22
+Amount = 1
+Text = "Une arme à une main dans chaque main. Ta deuxième attaque du tour coûte 1 PD de moins."
+Word = "La gauche en avait assez de regarder."
+Icon = ExtResource("i_ambidextre")
+Spot = Vector2(292, 6)
+IsCrown = false
+
 [sub_resource type="Resource" id="b3"]
 script = ExtResource("branch")
 Name = "Débrouille"
@@ -510,5 +526,5 @@ Ink = Color(0.45, 0.92, 0.72, 1)
 [resource]
 script = ExtResource("tree")
 Branches = [SubResource("b0"), SubResource("b1"), SubResource("b2"), SubResource("b3")]
-Nodes = [SubResource("premier_sang"), SubResource("oeil_vif"), SubResource("enchainement"), SubResource("curee"), SubResource("dos_au_mur"), SubResource("ouverture"), SubResource("garde_haute"), SubResource("peau_dure"), SubResource("riposte"), SubResource("bras_lourd"), SubResource("tete_froide"), SubResource("encore_debout"), SubResource("main_leste"), SubResource("pied_sur"), SubResource("elan"), SubResource("pas_de_cote"), SubResource("souffle_garde"), SubResource("deux_armes"), SubResource("fouineur"), SubResource("bon_marcheur"), SubResource("soigneux"), SubResource("herboriste"), SubResource("dos_solide"), SubResource("nez_creux")]
+Nodes = [SubResource("premier_sang"), SubResource("oeil_vif"), SubResource("enchainement"), SubResource("curee"), SubResource("dos_au_mur"), SubResource("ouverture"), SubResource("garde_haute"), SubResource("peau_dure"), SubResource("riposte"), SubResource("bras_lourd"), SubResource("tete_froide"), SubResource("encore_debout"), SubResource("main_leste"), SubResource("pied_sur"), SubResource("elan"), SubResource("pas_de_cote"), SubResource("souffle_garde"), SubResource("deux_armes"), SubResource("ambidextre"), SubResource("fouineur"), SubResource("bon_marcheur"), SubResource("soigneux"), SubResource("herboriste"), SubResource("dos_solide"), SubResource("nez_creux")]
 Powers = [SubResource("premier_geste"), SubResource("contretemps"), SubResource("fil_droit"), SubResource("main_lourde"), SubResource("moisson"), SubResource("muraille"), SubResource("troisieme_coup"), SubResource("sang_froid"), SubResource("onde")]

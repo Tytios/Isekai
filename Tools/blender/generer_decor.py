@@ -876,7 +876,7 @@ def house(name, w, d, wall_h, rise, roof_mat, floors=1, chimney=True, lit=False,
 
 
 def tavern():
-    """Auberge : deux niveaux, étage en encorbellement, fenêtres éclairées, enseigne, tonneaux."""
+    """Auberge : deux niveaux, étage en encorbellement, fenêtres éclairées, tonneaux (l'enseigne : generer_enseignes.py)."""
     b = Builder()
     w, d = 1.1, 1.05
     x0, x1, y0, y1 = -w / 2, w / 2, -d / 2, d / 2
@@ -892,10 +892,6 @@ def tavern():
         window(b, x, y1 + 0.04, 0.66, lit=True, shutters=False)
     for cx in (x0 + 0.18, x1 - 0.18):
         box(b, cx - 0.07, -0.1, 0.86, cx + 0.07, 0.04, 1.42, "pierre")
-    # Potence et enseigne (une chope dorée sur fond bois).
-    box(b, x1 - 0.02, y1 + 0.04, 0.6, x1 + 0.2, y1 + 0.07, 0.625, "colombage")
-    box(b, x1 + 0.07, y1 + 0.045, 0.42, x1 + 0.19, y1 + 0.065, 0.58, "bois")
-    box(b, x1 + 0.1, y1 + 0.064, 0.46, x1 + 0.16, y1 + 0.072, 0.54, "or")
     for k, x in enumerate((x0 + 0.1, x0 + 0.27)):
         cylinder(b, x, y1 + 0.12, 0.0, 0.125, 0.05, "bois", segments=8)
         cylinder(b, x, y1 + 0.12, 0.035, 0.05, 0.053, "metal", segments=8)

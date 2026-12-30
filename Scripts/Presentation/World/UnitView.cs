@@ -656,6 +656,9 @@ public partial class UnitView : Node3D
 
     private bool Knows(string animation) => _player is not null && animation.Length > 0 && _player.HasAnimation(animation);
 
+    /// <summary>Son corps connaît-il ce geste ? Une bête n'a pas ceux d'un homme.</summary>
+    public bool CanPlay(string animation) => Knows(animation);
+
     /// <summary>À partir de cette violence, un coup ébranle tout le corps, et le dernier l'emporte.</summary>
     private const float HeavyBlow = 0.6f;
 
@@ -1269,7 +1272,7 @@ public partial class UnitView : Node3D
         return _held.Count > before ? _held[^1].GetChild<Node3D>(0) : null;
     }
 
-    private string GuardPose => Armed ? _items.Select(i => i.GuardAnimation).Prepend(_visual.GuardAnimation).FirstOrDefault(g => g.Length > 0) ?? string.Empty : string.Empty;
+    private string GuardPose => Armed ? _items.Select(i => i.GuardAnimation).Prepend(_visual.GuardAnimation).OrderBy(g => g == "Guard_Dual" ? 0 : 1).FirstOrDefault(g => g.Length > 0) ?? string.Empty : string.Empty;
 
     /// <summary>Attente du moment : garde de l'arme au combat, sinon une pose détendue.</summary>
     private void PlayRest(string? variant = null, double blend = 0.38)

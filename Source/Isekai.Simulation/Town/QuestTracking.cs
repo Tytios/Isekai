@@ -10,12 +10,13 @@ namespace Isekai.Simulation.Town;
 public sealed record QuestTrackingSave(List<string> Followed, List<string> Seen);
 
 /// <summary>
-/// Les quêtes que le héros garde sous les yeux en explorant : trois au plus, de toutes les sortes (guilde, villages à
-/// relever, services). Une quête neuve se met à l'écran s'il reste de la place ; ensuite, c'est le joueur qui choisit.
+/// La quête que le héros garde sous les yeux en explorant : une seule, de n'importe quelle sorte (guilde, village à relever,
+/// service), pour qu'un seul repère le guide. Une quête neuve se met à l'écran si rien n'est suivi ; ensuite, c'est le
+/// joueur qui choisit, et la nouvelle prend la place de l'ancienne (demande de l'auteur, 30/12/2026).
 /// </summary>
 public sealed class QuestTracking
 {
-    public const int Max = 3;
+    public const int Max = 1;
 
     private readonly List<string> _followed;
     private readonly HashSet<string> _seen;
@@ -48,23 +49,18 @@ public sealed class QuestTracking
         }
     }
 
-    /// <summary>Suit une quête, ou cesse de la suivre.</summary>
-    /// <returns>Faux s'il n'y a plus de place.</returns>
-    public bool Toggle(string id)
+    /// <summary>Suit une quête à la place de l'autre, ou cesse de la suivre.</summary>
+    public void Toggle(string id)
     {
         if (_followed.Remove(id))
         {
-            return true;
+            return;
         }
 
-        if (IsFull)
-        {
-            return false;
-        }
+        _followed.Clear();
 
         _seen.Add(id);
         _followed.Add(id);
-        return true;
     }
 
     public QuestTrackingSave Capture() => new(_followed.ToList(), _seen.OrderBy(s => s, StringComparer.Ordinal).ToList());

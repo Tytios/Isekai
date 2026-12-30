@@ -75,4 +75,7 @@ public partial class RecipeResource : Resource
     public float GripAt { get; set; } = -0.2f;
 
     public Recipe ToRecipe() => new(Id, Profession, MinLevel, Ingredients.ToDictionary(kv => kv.Key, kv => kv.Value), ResultId, Count, Xp, Station, Secret, MeritLevel, IsWeapon, NeedsMaster);
+
+    /// <summary>Elle se martèle ou se pile à la main (voir <c>HandsStage</c>).</summary>
+    public bool HasHandGame => Profession == Profession.Alchemist || Piece is not null;
 }

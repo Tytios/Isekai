@@ -259,7 +259,7 @@ public partial class WorldController
     /// L'arme d'un vaincu, quand elle a survécu : amochée, mais d'un autre genre que la nôtre. La même en double donne ses
     /// pièces à celle qu'on a.
     /// </summary>
-    private IEnumerable<string> LootWeapons(CombatSession session, Combatant hero)
+    private void LootWeapons(CombatSession session, Combatant hero)
     {
         foreach (Combatant slain in session.Combatants.Where(c => c.Team != hero.Team && !c.IsAlive))
         {
@@ -272,16 +272,8 @@ public partial class WorldController
             // Ce qu'on n'a pas encore passe devant : le but est de donner autre chose à essayer.
             List<WeaponResource> kinds = species.WeaponDrops.Where(w => !Has(w.Id)).ToList();
             WeaponResource found = kinds.Count > 0 ? kinds[_random.Next(0, kinds.Count)] : species.WeaponDrops[_random.Next(0, species.WeaponDrops.Count)];
-            if (!Has(found.Id))
-            {
-                GainWeapon(found);
-                Log.Info(LogCategory, $"Arme ramassée : {found.Id}.");
-                yield return $"ARME RAMASSÉE : {found.Name}. {ReadyText(found.Id)}";
-            }
-            else if (_upkeep.Mend(found.Id, SolidityOf(found.Id), 0.5f))
-            {
-                yield return $"{found.Name} : une de plus. Ses pièces remettent la tienne en état.";
-            }
+            FreshHeap().Weapons.Add(found.Id);
+            Log.Info(LogCategory, $"Arme laissée par un vaincu : {found.Id}.");
         }
     }
 

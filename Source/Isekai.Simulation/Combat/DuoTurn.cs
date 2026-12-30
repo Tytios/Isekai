@@ -9,7 +9,7 @@ public static class DuoTurn
 {
     /// <summary>
     /// Répète les deux files sur une copie, telles qu'elles se joueront : les actions qui ne passeraient pas (case prise par
-    /// l'autre, cible déjà tombée). Elles seraient sautées, sans rien coûter.
+    /// l'autre, cible déjà tombée).
     /// </summary>
     public static IReadOnlyList<PlannedAction> Clashes(CombatSession session, TurnPlanner first, TurnPlanner second)
     {
@@ -19,7 +19,7 @@ public static class DuoTurn
         {
             foreach (TurnPlanner plan in new[] { first, second })
             {
-                if (i < plan.Actions.Count && !trial.IsOver && !plan.TryOn(trial, plan.Actions[i]))
+                if (i < plan.Actions.Count && !trial.IsOver && (plan.IsWasted(trial, plan.Actions[i]) || !plan.TryOn(trial, plan.Actions[i])))
                 {
                     clashes.Add(plan.Actions[i]);
                 }

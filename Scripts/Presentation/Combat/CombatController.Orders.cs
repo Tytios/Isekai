@@ -103,14 +103,17 @@ public partial class CombatController
     /// <summary>Ceux d'à côté se battent pour eux-mêmes : on ne leur donne pas d'ordres.</summary>
     public bool Strangers { get; set; }
 
-    /// <summary>On n'ordonne rien à un autre joueur : seulement aux compagnons joués par le jeu.</summary>
-    private bool Commands => !Strangers && _session.AlliesOf(_hero).Any(a => a.Ai is not null);
+    /// <summary>
+    /// On n'ordonne rien à un autre joueur, ni à un groupe qui a son meneur : seulement à ceux qu'on a engagés.
+    /// </summary>
+    private bool Commands => !Strangers && _session.AlliesOf(_hero).Any(a => a.Ai is not null && !a.FollowsCaptain);
 
     private void SayOrder(Combatant leader, AllyOrderKind? kind, Combatant? target)
     {
         Game.Instance.Audio.PlayUi(UiSound.Confirm);
         _views[leader].Say(kind switch
         {
+            AllyOrderKind.Protect when target is not null && target != leader => $"Couvrez {target.Name} !",
             AllyOrderKind.Protect => "Protégez-moi !",
             AllyOrderKind.Focus => $"Tous sur {target!.Name} !",
             AllyOrderKind.FallBack => "Reculez !",
@@ -136,6 +139,18 @@ public partial class CombatController
         return true;
     }
 
+    /// <summary>Ce que le meneur demande, en une ligne ; vide quand personne d'autre ne mène.</summary>
+    private (string Name, string Order)? CaptainWords() => _session.Captain is not { } captain ? null : (captain.Name, _session.CaptainOrder switch
+    {
+        { Kind: AllyOrderKind.Focus, Target: { IsActive: true } marked } => $"Tous sur {marked.Name} !",
+        { Kind: AllyOrderKind.Protect } order => order.Leader == captain ? "Protégez-moi !" : $"Couvrez {order.Leader.Name} !",
+        { Kind: AllyOrderKind.FallBack } => "Reculez !",
+        _ => "Faites à votre idée.",
+    });
+
     private void RefreshOrders()
-        => _hud.SetOrders(_awaitingPlayer && Commands, _session.Order is { } order && order.Target is null or { IsActive: true } ? order.Kind : null, _pointing, _session.Order?.Target?.Name);
+    {
+        _hud.SetCaptain(_awaitingPlayer && !Commands ? CaptainWords() : null);
+        _hud.SetOrders(_awaitingPlayer && Commands, _session.Order is { } order && order.Target is null or { IsActive: true } ? order.Kind : null, _pointing, _session.Order?.Target?.Name);
+    }
 }

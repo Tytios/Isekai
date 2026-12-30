@@ -173,10 +173,9 @@ public partial class WorldController
 
         _hourOverride = null;
         PassTime((22 - DayClock.Hour(PlaySeconds) + 24) % 24);
-        Probe(FamilyHome.BedIsReady(WorldHour), "le lit n'est pas prêt à 22 h");
         int copper = _purse.Copper;
         _stamina.Recover(-1);
-        SleepAtHome();
+        await SleepAtHome(WakeHour);
         await Frames(4);
         Probe(_heroHp == MaxHeroHp && _stamina.Current == _stamina.Max && _purse.Copper == copper, "la nuit à la maison ne repose pas, ou se paie");
         Probe(System.Math.Abs(WorldHour - WakeHour) < 0.2 && _room == home, $"on se réveille à {DayClock.Format(WorldHour)}");

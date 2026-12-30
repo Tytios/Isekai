@@ -55,7 +55,31 @@ public partial class WorldController
     }
 
     private Loadout NewLoadout(IEnumerable<string> owned, string? mainHand, string? offHand)
-        => new(_weaponsById.Values.Select(w => w.ToDefinition()), owned, mainHand, offHand);
+        => new(_weaponsById.Values.Select(w => w.ToDefinition()), owned, mainHand, offHand, IsAmbidextrous);
+
+    /// <summary>Il a appris à tenir une arme dans chaque main.</summary>
+    private bool IsAmbidextrous => _skillTree is not null && Skilled(SkillEffect.Ambidexterity) > 0;
+
+    /// <summary>La compétence vient d'être apprise, ou oubliée.</summary>
+    private void ApplyAmbidexterity()
+    {
+        if (_loadout.Ambidextrous != IsAmbidextrous)
+        {
+            Rearm(l =>
+            {
+                l.SetAmbidextrous(IsAmbidextrous);
+                return true;
+            });
+        }
+    }
+
+    /// <summary>Force des armes tenues : une seconde lame apporte ses coups, pas sa force (elle frappe à son tour, pas en plus).</summary>
+    private int PowerOfHands(IEnumerable<WeaponResource> held) => Leading(held).Sum(PowerOf);
+
+    private static IEnumerable<WeaponResource> Leading(IEnumerable<WeaponResource> held) => held.Where((w, i) => i == 0 || w.Slot == EquipSlot.OffHand);
+
+    /// <summary>L'arme telle qu'elle se tient dans cette main.</summary>
+    private static IEnumerable<HeldItemResource> LooksOf(IEnumerable<WeaponResource> held) => held.Select((w, i) => i == 1 ? w.Look?.ForLeftHand() : w.Look).OfType<HeldItemResource>();
 
     /// <summary>Reprend l'équipement sauvegardé (les anciennes sauvegardes gardent celui de départ).</summary>
     private void LoadEquipment(HeroSave save)
@@ -72,7 +96,10 @@ public partial class WorldController
 
         foreach (string id in new[] { save.BackMain, save.BackOff }.OfType<string>())
         {
-            _loadout.PutOnBack(id);
+            if (id != save.BackOff || !_loadout.PairOnBack(id))
+            {
+                _loadout.PutOnBack(id);
+            }
         }
 
         _upkeep = new Upkeep(save.Wear, save.Handled, save.Perfect);
@@ -163,9 +190,10 @@ public partial class WorldController
         List<WeaponResource> held = HeldBy(back).ToList();
         return new WeaponSet(HeldName(back), new CardPiles(CardsOf(deck, back, cardData), shuffle))
         {
-            Power = held.Sum(PowerOf),
+            Power = PowerOfHands(held),
+            HasTwoBlades = IsAmbidextrous && back.HasTwoBlades,
             SpellPower = held.Sum(w => w.SpellPower) + _magic.Power,
-            CritChance = held.Sum(w => w.CritChance),
+            CritChance = Leading(held).Sum(w => w.CritChance),
             Flourish = Flourishes.Of(back.MainHand?.Family ?? string.Empty),
             Combos = HeroCombos(back).Select(c => c.ToDefinition()).ToArray(),
         };
@@ -176,7 +204,7 @@ public partial class WorldController
         => view.SetHeldItems(LooksNamed(fighter.HeldName), LooksNamed(fighter.Reserve?.Name ?? string.Empty));
 
     private List<HeldItemResource> LooksNamed(string held)
-        => held.Split(HeldJoin).Select(name => _weaponsById.Values.FirstOrDefault(w => w.Name == name)?.Look).OfType<HeldItemResource>().ToList();
+        => LooksOf(held.Split(HeldJoin).Select(name => _weaponsById.Values.FirstOrDefault(w => w.Name == name)).OfType<WeaponResource>()).ToList();
 
     private string FamilyOf(string cardId) => _cardsById.TryGetValue(cardId, out CardResource? card) ? card.Family : string.Empty;
 
@@ -222,6 +250,23 @@ public partial class WorldController
 
         SaveNow();
         return $"Tu portes : {_weaponsById[weaponId].Name}. Ses cartes sont prêtes{(_loadout.BackMain is { } back ? $", et « {back.Name} » passe dans ton dos" : string.Empty)}.";
+    }
+
+    /// <summary>Prend une seconde arme dans la main gauche.</summary>
+    private string EquipLeft(string weaponId)
+    {
+        if (TooStrong(weaponId) is { } no)
+        {
+            return no;
+        }
+
+        if (_combat is not null || !Rearm(l => l.EquipLeft(weaponId)))
+        {
+            return "Il faut une arme à une main dans chaque main.";
+        }
+
+        SaveNow();
+        return $"{_weaponsById[weaponId].Name} : dans ta main gauche.";
     }
 
     /// <summary>Met une arme dans le dos, ou l'en retire si elle y est.</summary>
@@ -392,8 +437,8 @@ public partial class WorldController
         _ = TakePortrait();
     }
 
-    private IEnumerable<HeldItemResource> WornItems() => Held.Select(w => w.Look).OfType<HeldItemResource>();
+    private IEnumerable<HeldItemResource> WornItems() => LooksOf(Held);
 
     /// <summary>Ce qui se porte dans le dos, en plus de ce qu'on tient.</summary>
-    private IEnumerable<HeldItemResource> StowedItems() => _loadout.Back is { } back ? HeldBy(back).Select(w => w.Look).OfType<HeldItemResource>() : Enumerable.Empty<HeldItemResource>();
+    private IEnumerable<HeldItemResource> StowedItems() => _loadout.Back is { } back ? LooksOf(HeldBy(back)) : Enumerable.Empty<HeldItemResource>();
 }

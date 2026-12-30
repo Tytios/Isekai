@@ -1,12 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/vanilla.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/garden_post.glb" id="sign_garden_post"]
 
 [node name="essarts_vanilla_done" type="Node3D"]
 
 [node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
 position = Vector3(-15.00, 0, 1.00)
 rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Sign_M0" parent="." groups=["obstacle_round"] instance=ExtResource("sign_garden_post")]
+position = Vector3(-12.80, 0.00, 5.35)
+rotation_degrees = Vector3(0, -90.0, 0)
 
 [node name="Interactions" type="Node3D" parent="."]
 

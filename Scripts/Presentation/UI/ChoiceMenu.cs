@@ -15,6 +15,9 @@ public sealed record MenuChoice(string Label, Func<string?> Action, bool Enabled
 {
     /// <summary>Ce que ce choix demande, montré en images tant qu'il est désigné.</summary>
     public IReadOnlyList<MenuNeed> Needs { get; init; } = Array.Empty<MenuNeed>();
+
+    /// <summary>Onglet où il se range. Dès qu'il y en a deux différents, la fenêtre les montre en haut.</summary>
+    public string Page { get; init; } = string.Empty;
 }
 
 /// <summary>Une chose demandée : son image, son nom, et le compte.</summary>
@@ -40,12 +43,17 @@ public partial class ChoiceMenu : CanvasLayer
     private const int Gap = 6;
     private const float NeedsHeight = 88f;
 
+    /// <summary>Largeur sûre d'une ligne, marges de la fenêtre déduites.</summary>
+    private const float TextWidth = 610f;
+
     private MenuBanner _title = null!;
     private Label _text = null!;
     private VBoxContainer _choices = null!;
     private Func<IReadOnlyList<MenuChoice>> _build = Array.Empty<MenuChoice>;
 
     private ScrollContainer _list = null!;
+    private HBoxContainer _pages = null!;
+    private string _page = string.Empty;
     private HBoxContainer _needs = null!;
     private Label _hint = null!;
     private Button _leave = null!;
@@ -87,6 +95,9 @@ public partial class ChoiceMenu : CanvasLayer
         _needs = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         _needs.AddThemeConstantOverride("separation", 10);
         box.AddChild(_needs);
+        _pages = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        _pages.AddThemeConstantOverride("separation", 8);
+        box.AddChild(_pages);
         _list = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
         box.AddChild(_list);
         _choices = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -125,8 +136,10 @@ public partial class ChoiceMenu : CanvasLayer
         _always = needs ?? Array.Empty<MenuNeed>;
         _title.Title = title;
         _title.Show(art, 0.55f);
+        _text.CustomMinimumSize = Vector2.Zero;
         _text.Text = text;
         _build = choices;
+        _page = string.Empty;
         Visible = true;
         Game.Instance.Audio.PlayUi(UiSound.Notice);
         Refresh();
@@ -157,7 +170,11 @@ public partial class ChoiceMenu : CanvasLayer
             child.QueueFree();
         }
 
-        IReadOnlyList<MenuChoice> choices = _build();
+        IReadOnlyList<MenuChoice> all = _build();
+        List<string> pages = all.Select(c => c.Page).Distinct().ToList();
+        _page = pages.Contains(_page) ? _page : pages.FirstOrDefault() ?? string.Empty;
+        ShowPages(pages);
+        IReadOnlyList<MenuChoice> choices = all.Where(c => c.Page == _page).ToList();
         float height = 0f;
         foreach (MenuChoice choice in choices)
         {
@@ -176,14 +193,40 @@ public partial class ChoiceMenu : CanvasLayer
         }
 
         _list.Visible = choices.Count > 0;
-        _list.CustomMinimumSize = new Vector2(0f, Mathf.Min(height - Gap, ListHeight));
+        // D'un onglet à l'autre, la fenêtre garde sa taille : celle du plus rempli.
+        float tallest = pages.Count > 1 ? all.GroupBy(c => c.Page).Max(p => p.Count()) * (height / Math.Max(1, choices.Count)) : height;
+        _list.CustomMinimumSize = new Vector2(0f, Mathf.Min(tallest - Gap, ListHeight));
         // La place est gardée dès l'ouverture : la fenêtre ne saute pas quand on passe d'un choix à l'autre.
-        bool pictured = choices.Any(c => c.Needs.Count > 0) || _always().Count > 0;
+        bool pictured = all.Any(c => c.Needs.Count > 0) || _always().Count > 0;
         _needs.Visible = pictured;
         _needs.CustomMinimumSize = new Vector2(0f, pictured ? NeedsHeight : 0f);
-        _hint.Visible = choices.Any(c => c.Hint.Length > 0);
+        _hint.Visible = all.Any(c => c.Hint.Length > 0);
+        _hint.CustomMinimumSize = new Vector2(0f, all.Select(c => HeightOf(_hint, c.Hint)).DefaultIfEmpty(0f).Max());
+        // Une réponse plus courte que la précédente ne fait pas remonter les boutons sous la main.
+        _text.CustomMinimumSize = new Vector2(0f, Mathf.Max(_text.CustomMinimumSize.Y, HeightOf(_text, _text.Text)));
         Explain(choices.Count > 0 ? choices[0] : null);
     }
+
+    private void ShowPages(List<string> pages)
+    {
+        ItemText.Clear(_pages);
+        _pages.Visible = pages.Count > 1;
+        foreach (string page in pages.Where(_ => pages.Count > 1))
+        {
+            var tab = new Button { Text = page, ToggleMode = true, ButtonPressed = page == _page, CustomMinimumSize = new Vector2(150, 38) };
+            tab.Pressed += () =>
+            {
+                Game.Instance.Audio.PlayUi(UiSound.Click);
+                _page = page;
+                Refresh();
+            };
+            _pages.AddChild(tab);
+        }
+    }
+
+    /// <summary>Hauteur d'un texte une fois coupé à la largeur de la fenêtre.</summary>
+    private static float HeightOf(Label label, string text)
+        => text.Length == 0 ? 0f : label.GetThemeFont("font").GetMultilineStringSize(GameTranslation.Say(text), HorizontalAlignment.Center, TextWidth, label.GetThemeFontSize("font_size")).Y;
 
     private float Add(MenuChoice choice, Action pressed)
     {

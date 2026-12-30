@@ -393,6 +393,13 @@ CLUB = with_(BRUTE, blade=(-.10, -.75, .55), r=(-.420, -.260, 1.220))
 CLAWS = with_(STANCE, hips=(0, .10, -.22), lean=30, nod=-14, l=(.330, -.420, 1.480), r=(-.330, -.400, 1.450), fl=(.22, -.22, 0), fr=(-.22, .20, 0), lp=(1, .5, .1), rp=(-1, .5, .1), blade=(0, -.8, -.3), lblade=(0, -.8, -.3))
 
 
+# Coup préparé : l'arme est déjà armée, le corps ramassé derrière elle. On voit tout de suite qu'il va frapper.
+READY = with_(SWORD, hips=(0, .13, -.15), twist=-26, look=34, lean=6, nod=2, r=(-.250, .020, 1.960), blade=(.10, .62, .78), rp=(-1, -.1, .1), l=(.190, -.430, 1.560), lp=(1, .2, -.7))
+READY_HEAVY = with_(HAFT, hips=(0, .14, -.15), twist=-20, look=30, lean=-2, nod=2, r=(-.170, -.080, 1.950), blade=(.06, .70, .60), grip=-.32, rp=(-1, -.2, .2), lp=(1, -.1, .1))
+# La lance, elle, se ramène en arrière, la pointe vers l'autre.
+READY_THRUST = with_(HAFT, hips=(0, .16, -.17), twist=-36, look=48, lean=5, r=(-.290, .000, 1.330), blade=(.20, -1, .16))
+
+
 # ------------------------------------------------------------------ les métiers
 
 # Au travail : pieds écartés, bien calé, les deux mains sur le manche.
@@ -436,7 +443,7 @@ def pluck_high(b):
     hold = with_(seek, l=(.190, -.590, 1.260), r=(-.020, -.610, 1.130), twist=6)
     return acted(b, 2.0, rest, (.20, "io", seek), (.34, "io", hold), (.42, "io", with_(hold, r=(-.035, -.620, 1.110), blade=(.6, -.5, .5))),
                  (.52, "out", with_(hold, r=(-.110, -.420, 1.170), hips=(0, .05, -.10), lean=15, twist=-4)),
-                 (.62, "io", dict(level=0, hips=(0, .03, -.05), lean=6, nod=16, l=(.300, -.170, 1.120), r=(-.080, -.400, 1.420), twist=0)),
+                 (.62, "io", dict(level=0, hips=(0, .03, -.05), lean=6, nod=14, look=8, l=(.300, -.170, 1.120), r=(-.120, -.360, 1.130), twist=0)),
                  (.80, "io", dict(nod=14, look=20, r=(.170, -.250, 1.080), l=(.300, -.080, 1.100), blade=(.3, -.5, -.8), twist=8)), (1, "io", dict(home=True)))
 
 
@@ -833,6 +840,7 @@ def add_combats(armature, actions, folder):
         # Gardes.
         "Guard_Sword": breathing(b, 2.6, SWORD), "Melee_2H_Idle": breathing(b, 2.8, HAFT), "Melee_Unarmed_Idle": breathing(b, 1.5, FISTS, sway=.018, bob=.014),
         "Ranged_Bow_Idle": breathing(b, 3.0, ARCHER), "Guard_Dual": breathing(b, 2.2, BLADES, sway=.016),
+        "Ready_Strike": breathing(b, 1.8, READY, sway=.010, bob=.010), "Ready_Heavy": breathing(b, 2.0, READY_HEAVY, sway=.010, bob=.010), "Ready_Thrust": breathing(b, 1.8, READY_THRUST, sway=.010, bob=.010),
         "Goblin_Guard": breathing(b, 1.3, SNEAKY, sway=.030, bob=.018, breath=1.6), "Goblin_Idle": breathing(b, 4.0, with_(SNEAKY, hips=(0, .08, -.24), lean=28), sway=.026, bob=.010, look=((0, 0), (.15, 34), (.38, 34), (.48, -40), (.72, -36), (.84, 0), (1, 0)), turns=4),
         "Brute_Idle": breathing(b, 3.6, BRUTE, sway=.030, bob=.016, breath=2.2), "Brute_Guard": breathing(b, 2.4, CLUB, sway=.028, bob=.018, breath=2.0),
         "Claw_Guard": breathing(b, 1.8, CLAWS, sway=.024, bob=.018, breath=1.8),

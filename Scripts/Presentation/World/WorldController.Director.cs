@@ -123,7 +123,7 @@ public partial class WorldController
     }
 
     /// <summary>Un groupe qui a vaincu des monstres revend leur butin, puis s'équipe avec l'argent.</summary>
-    private void SellPartyLoot(List<WorldMonster> pack)
+    private void SellPartyLoot(string party, List<WorldMonster> pack)
     {
         List<WorldMonster> dead = pack.Where(m => !_monsters.Contains(m)).ToList();
         if (_living is not { } living || dead.Count == 0 || living.TownNear(dead[0].Home) is not { } town)
@@ -131,7 +131,7 @@ public partial class WorldController
             return;
         }
 
-        dead.ForEach(m => living.SellLoot(living.Towns[town], m.Data.Id, 1, _lifeRandom));
-        living.BuyGear(living.Towns[town], _lifeRandom);
+        dead.ForEach(m => living.SellLoot(party, living.Towns[town], m.Data.Id, 1, _lifeRandom));
+        living.BuyGear(party, living.Towns[town], _lifeRandom);
     }
 }

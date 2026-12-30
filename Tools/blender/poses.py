@@ -141,8 +141,8 @@ def add_idles(armature, actions):
         bone.matrix_basis.identity()
 
 
-# Cueillette : on s'agenouille, la main écarte les feuilles, cherche la tige et tire ; on regarde ce
-# qu'on a cueilli, on le range dans la sacoche, puis on se relève. Le jeu cale ses bruits et la
+# Cueillette : on s'agenouille, la main écarte les feuilles, cherche la tige et tire ; elle file droit à la
+# sacoche, sur la hanche, puis on se relève. Jamais vers le visage : on aurait cru qu'il mangeait l'herbe. Le jeu cale ses bruits et la
 # disparition de la plante sur ces moments (WorldController.Trades.cs).
 # (moment, accroupissement de 0 à 1, poignet droit [None : le long du corps], buste tourné, tête (haut/bas), tête (côté))
 GATHER = (
@@ -153,11 +153,10 @@ GATHER = (
     (.34, 1, (-.030, -.650, .215), 14, 12, -4),
     (.40, 1, (-.085, -.645, .195), 13, 13, -8),
     (.45, 1, (-.090, -.625, .255), 11, 12, -8),
-    (.50, .97, (-.120, -.500, .620), 4, 4, -6),
-    (.58, .96, (-.050, -.430, 1.040), 2, 14, 8),
-    (.68, .96, (-.070, -.425, 1.055), 2, 12, -6),
-    (.78, .90, (-.285, -.060, .760), -10, 14, -30),
-    (.83, .80, (-.275, -.030, .790), -9, 10, -26),
+    (.50, .98, (-.165, -.520, .470), 5, 10, -12),
+    (.59, .96, (-.300, -.300, .600), -4, 14, -24),
+    (.68, .92, (-.290, -.060, .730), -10, 14, -30),
+    (.75, .84, (-.278, -.030, .765), -9, 10, -26),
     (1, 0, None, 0, 2, 0),
 )
 GATHER_FRAMES = 84

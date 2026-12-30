@@ -52,7 +52,7 @@ public partial class JournalMenu : CanvasLayer
     private StoriesPage _stories = null!;
     private Button _storiesTab = null!;
     private Func<IReadOnlyList<StoryEntry>> _tell = () => Array.Empty<StoryEntry>();
-    private Func<string, bool> _follow = _ => false;
+    private Action<string> _follow = _ => { };
     private ScrollContainer _shelf = null!;
     private JournalPage _page;
     private Label _facts = null!;
@@ -133,7 +133,7 @@ public partial class JournalMenu : CanvasLayer
     /// <param name="tell">Histoires commencées.</param>
     /// <param name="follow">Suit une quête, ou cesse de la suivre ; faux s'il y en a déjà trois.</param>
     /// <param name="page">Page à montrer d'abord.</param>
-    public void Open(PaperPress? press, Func<IReadOnlyList<JournalEntry>> read, Func<(IReadOnlyList<CompanyEntry> Entries, int Today)> meet, Func<IReadOnlyList<StoryEntry>> tell, Func<string, bool> follow, JournalPage page = JournalPage.Quests)
+    public void Open(PaperPress? press, Func<IReadOnlyList<JournalEntry>> read, Func<(IReadOnlyList<CompanyEntry> Entries, int Today)> meet, Func<IReadOnlyList<StoryEntry>> tell, Action<string> follow, JournalPage page = JournalPage.Quests)
     {
         _press = press;
         _read = read;
@@ -200,7 +200,7 @@ public partial class JournalMenu : CanvasLayer
 
         IReadOnlyList<JournalEntry> entries = _read();
         _facts.Text = entries.Count > 0
-            ? "Trois quêtes suivies, au plus."
+            ? "Une seule quête suivie à la fois : c'est elle que la boussole montre."
             : string.Empty;
         if (entries.Count == 0)
         {
@@ -208,10 +208,9 @@ public partial class JournalMenu : CanvasLayer
             return;
         }
 
-        bool full = entries.Count(e => e.Followed) >= QuestTracking.Max;
         foreach (JournalEntry entry in entries.OrderByDescending(e => e.Followed))
         {
-            _papers.AddChild(MakeColumn(entry, full));
+            _papers.AddChild(MakeColumn(entry));
         }
     }
 
@@ -224,7 +223,7 @@ public partial class JournalMenu : CanvasLayer
         _papers.AddChild(empty);
     }
 
-    private VBoxContainer MakeColumn(JournalEntry entry, bool full)
+    private VBoxContainer MakeColumn(JournalEntry entry)
     {
         var column = new VBoxContainer { CustomMinimumSize = new Vector2(PaperSize.X, 0) };
         column.AddThemeConstantOverride("separation", 4);
@@ -236,10 +235,9 @@ public partial class JournalMenu : CanvasLayer
         column.AddChild(label);
         var follow = new Button
         {
-            Text = entry.Followed ? "SUIVIE" : full ? "DÉJÀ TROIS SUIVIES" : "SUIVRE",
+            Text = entry.Followed ? "SUIVIE" : "SUIVRE",
             ToggleMode = true,
             ButtonPressed = entry.Followed,
-            Disabled = full && !entry.Followed,
             CustomMinimumSize = new Vector2(200, 0),
             SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter,
         };

@@ -7,16 +7,16 @@ namespace Isekai.Simulation.Tests;
 public class QuestTrackingTests
 {
     [Fact]
-    public void New_quests_are_followed_while_there_is_room()
+    public void One_quest_is_followed_and_another_takes_its_place()
     {
         var tracking = new QuestTracking();
         tracking.Refresh(new[] { "a", "b" });
         tracking.Refresh(new[] { "a", "b", "c", "d" });
-        Assert.Equal(new[] { "a", "b", "c" }, tracking.Followed);
-        Assert.False(tracking.Toggle("d"));
-        Assert.True(tracking.Toggle("a"));
-        Assert.True(tracking.Toggle("d"));
-        Assert.Equal(new[] { "b", "c", "d" }, tracking.Followed);
+        Assert.Equal(new[] { "a" }, tracking.Followed);
+        tracking.Toggle("d");
+        Assert.Equal(new[] { "d" }, tracking.Followed);
+        tracking.Toggle("d");
+        Assert.Empty(tracking.Followed);
     }
 
     [Fact]
@@ -28,7 +28,7 @@ public class QuestTrackingTests
         var save = new SaveGame { Guild = new GuildSave { Tracking = tracking.Capture() } };
         tracking = new QuestTracking(SaveCodec.FromJson(SaveCodec.ToJson(save))!.Guild.Tracking);
         tracking.Refresh(new[] { "a", "b" });
-        Assert.Equal(new[] { "b" }, tracking.Followed);
+        Assert.Empty(tracking.Followed);
     }
 
     [Fact]

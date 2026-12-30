@@ -104,7 +104,7 @@ public sealed partial class CombatSession
             return;
         }
 
-        combatant.Hp = Math.Max(0, combatant.Hp - damage);
+        combatant.Hp = LifeAfter(combatant, damage);
         Events.Publish(new TerrainDamageEvent(combatant, cause, damage));
         AfterWound(combatant);
     }
@@ -462,7 +462,8 @@ public sealed partial class CombatSession
 
     /// <summary>La consigne que doit suivre ce combattant, si elle tient toujours.</summary>
     public AllyOrder? OrderFor(Combatant combatant)
-        => Order is { } order && combatant.Ai is not null && combatant != order.Leader && combatant.Team == order.Leader.Team
+        => (combatant.FollowsCaptain ? CaptainOrder : Order) is { } order && combatant.Ai is not null && combatant.Team == order.Leader.Team
+            && (combatant != order.Leader || order.Kind != AllyOrderKind.Protect)
             && order.Leader.IsActive && order.Target is null or { IsActive: true }
             ? order
             : null;
@@ -474,7 +475,7 @@ public sealed partial class CombatSession
     public Combatant? GuardOf(Combatant target, Combatant attacker)
         => attacker.Team == target.Team ? null : AlliesOf(target)
             .Where(a => a.Ai is not null && a.GuardedRound != Round && a.Position.DistanceTo(target.Position) <= 1
-                && ((Order is { Kind: AllyOrderKind.Protect } order && order.Leader == target) || (a.Ai.Guards && target.Ai is not { Guards: true } && !IsChanting(a))))
+                && ((OrderFor(a) is { Kind: AllyOrderKind.Protect } order && order.Leader == target) || (a.Ai.Guards && target.Ai is not { Guards: true } && !IsChanting(a))))
             .OrderByDescending(a => a.Hp)
             .ThenBy(a => a.Id)
             .FirstOrDefault();

@@ -23,6 +23,11 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/nature/rock_d.glb" id="rock_d.glb"]
 
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/village/stable.glb" id="stable.glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/tavern_side.glb" id="sign_tavern_side"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/guild_front.glb" id="sign_guild_front"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/forge_post.glb" id="sign_forge_post"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/market_post.glb" id="sign_market_post"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/stable_side.glb" id="sign_stable_side"]
 
 [node name="Hamlet" type="Node3D"]
 script = ExtResource("script")
@@ -30,18 +35,26 @@ script = ExtResource("script")
 [node name="Buildings" type="Node3D" parent="."]
 
 [node name="Tavern" parent="Buildings" groups=["obstacle"] instance=ExtResource("tavern.glb")]
-position = Vector3(11.6, 0, -19.4)
-rotation_degrees = Vector3(0, 180, 0)
+position = Vector3(14.6, 0, -8.4)
+rotation_degrees = Vector3(0, 90, 0)
 scale = Vector3(6.4, 6.4, 6.4)
+
+[node name="Sign_Tavern" parent="Buildings" instance=ExtResource("sign_tavern_side")]
+position = Vector3(10.98, 3.90, -9.75)
+rotation_degrees = Vector3(0, 90.0, 0)
 
 [node name="GuildHall" parent="Buildings" groups=["obstacle"] instance=ExtResource("guild_hall.glb")]
 position = Vector3(0, 0, -19.4)
 rotation_degrees = Vector3(0, 180, 0)
 scale = Vector3(7.6, 7.6, 7.6)
 
+[node name="Sign_GuildHall" parent="Buildings" instance=ExtResource("sign_guild_front")]
+position = Vector3(-0.00, 4.30, -14.19)
+rotation_degrees = Vector3(0, 180.0, 0)
+
 [node name="Belfry" parent="Buildings" groups=["obstacle"] instance=ExtResource("belfry.glb")]
-position = Vector3(15.2, 0, -9)
-rotation_degrees = Vector3(0, 90, 0)
+position = Vector3(11.6, 0, -19.4)
+rotation_degrees = Vector3(0, 180, 0)
 scale = Vector3(8.5, 8.5, 8.5)
 
 [node name="Blacksmith" parent="Buildings" groups=["obstacle"] instance=ExtResource("blacksmith.glb")]
@@ -49,15 +62,27 @@ position = Vector3(-14.4, 0, -8)
 rotation_degrees = Vector3(0, -90, 0)
 scale = Vector3(7.5, 7.5, 7.5)
 
+[node name="Sign_Blacksmith" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("sign_forge_post")]
+position = Vector3(-11.49, 0.00, -13.71)
+rotation_degrees = Vector3(0, -90.0, 0)
+
 [node name="MarketWest" parent="Buildings" groups=["obstacle"] instance=ExtResource("market.glb")]
 position = Vector3(-7.9, 0, 2.2)
 rotation_degrees = Vector3(0, -90, 0)
 scale = Vector3(3.8, 3.8, 3.8)
 
+[node name="Sign_MarketWest" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("sign_market_post")]
+position = Vector3(-6.51, 0.00, 6.25)
+rotation_degrees = Vector3(0, -90.0, 0)
+
 [node name="MarketEast" parent="Buildings" groups=["obstacle"] instance=ExtResource("market.glb")]
 position = Vector3(7.9, 0, 1.4)
 rotation_degrees = Vector3(0, 90, 0)
 scale = Vector3(3.8, 3.8, 3.8)
+
+[node name="Sign_MarketEast" parent="Buildings" groups=["obstacle_round"] instance=ExtResource("sign_market_post")]
+position = Vector3(6.51, 0.00, 5.45)
+rotation_degrees = Vector3(0, 90.0, 0)
 
 [node name="HomeWest" parent="Buildings" groups=["obstacle"] instance=ExtResource("home_a.glb")]
 position = Vector3(-9.4, 0, 9.4)
@@ -103,6 +128,10 @@ scale = Vector3(4, 4, 4)
 position = Vector3(9.6, 0, 18.6)
 rotation_degrees = Vector3(0, 90, 0)
 scale = Vector3(7.0, 7.0, 7.0)
+
+[node name="Sign_Stable" parent="Buildings" instance=ExtResource("sign_stable_side")]
+position = Vector3(7.49, 2.75, 18.60)
+rotation_degrees = Vector3(0, 90.0, 0)
 
 [node name="Decor" type="Node3D" parent="."]
 
@@ -339,11 +368,11 @@ scale = Vector3(0.8, 0.8, 0.8)
 [node name="Places" type="Node3D" parent="."]
 
 [node name="tavern" type="Marker3D" parent="Places"]
-position = Vector3(-1.9, 0, -12.4)
-rotation_degrees = Vector3(0, 0, 0)
+position = Vector3(9.2, 0, -11.2)
+metadata/yaw = -80.0
 
 [node name="tavern_door" type="Marker3D" parent="Places"]
-position = Vector3(11.6, 0, -14.3)
+position = Vector3(9.5, 0, -8.4)
 
 [node name="hall_door" type="Marker3D" parent="Places"]
 position = Vector3(0, 0, -12.9)
@@ -388,8 +417,8 @@ position = Vector3(-5.1, 0, 20.1)
 metadata/yaw = 100.0
 
 [node name="belfry" type="Marker3D" parent="Places"]
-position = Vector3(8.3, 0, -9.4)
-metadata/yaw = -55.0
+position = Vector3(9.8, 0, -13.6)
+metadata/yaw = -35.0
 
 [node name="HeroStart" type="Marker3D" parent="."]
 position = Vector3(0, 0, 19)
@@ -451,7 +480,7 @@ metadata/kind = "Enter"
 metadata/prompt = "entrer dans le hall de la guilde"
 
 [node name="TavernDoor" type="Marker3D" parent="Interactions"]
-position = Vector3(11.6, 0, -14.9)
+position = Vector3(10.1, 0, -8.4)
 metadata/kind = "Enter"
 metadata/prompt = "entrer à l'auberge du Chaudron Bavard"
 

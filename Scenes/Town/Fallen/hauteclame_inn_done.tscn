@@ -1,12 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/stone_inn.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/tavern_side.glb" id="sign_tavern_side"]
 
 [node name="hauteclame_inn_done" type="Node3D"]
 
 [node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
 position = Vector3(15.40, 0, 1.00)
 rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Sign_M0" parent="." instance=ExtResource("sign_tavern_side")]
+position = Vector3(12.75, 3.60, -0.30)
+rotation_degrees = Vector3(0, 90.0, 0)
 
 [node name="Interactions" type="Node3D" parent="."]
 

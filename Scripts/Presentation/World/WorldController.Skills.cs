@@ -40,6 +40,7 @@ public partial class WorldController
         {
             _heroHp = System.Math.Clamp(_heroHp, 1, MaxHeroHp);
             ApplyTraining();
+            ApplyAmbidexterity();
         };
         _skillMenu.Closed += () =>
         {

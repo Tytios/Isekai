@@ -140,7 +140,7 @@ public class TurnPlannerTests
     }
 
     [Fact]
-    public void KillingBlow_IsPreviewed_WithoutEndingTheRealCombat()
+    public void KillingBlow_PromisesNothing_AndTheSpareCardIsWasted()
     {
         Combatant hero = TestCards.Hero(HexCoord.Zero);
         Combatant monster = TestCards.Monster(new HexCoord(1, 0), hp: 3);
@@ -149,8 +149,9 @@ public class TurnPlannerTests
 
         Assert.True(planner.TryAddCard(TestCards.InHand(hero, TestCards.Strike), monster));
 
-        Assert.False(planner.Project(monster).IsAlive);
-        Assert.True(planner.TurnEnds);
+        // L'aperçu ne dit pas qu'il tombera, et la file reste ouverte.
+        Assert.True(planner.Project(monster).IsAlive);
+        Assert.False(planner.TurnEnds);
         Assert.False(combat.IsOver);
         Assert.True(monster.IsAlive);
     }

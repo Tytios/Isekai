@@ -336,11 +336,6 @@ def city_inn():
         window(b, x, y1, .22, w=.22, h=.17, lit=True)
     decor.lantern(b, -.20, y1 + .10, .27, .5)
     decor.lantern(b, .20, y1 + .10, .27, .5)
-    # Enseigne : une chope d'or.
-    box(b, x1 - .02, y1 + .10, .74, x1 + .30, y1 + .12, .76, "metal")
-    box(b, x1 + .08, y1 + .10, .50, x1 + .28, y1 + .12, .73, "bois")
-    cylinder(b, x1 + .17, y1 + .125, .545, .665, .045, "or", segments=8)
-    box(b, x1 + .21, y1 + .118, .57, x1 + .245, y1 + .130, .64, "or")
     for k, x in enumerate((-.86, -.72, .84)):
         cylinder(b, x, y1 + .12, 0, .135, .055, "bois", segments=8)
         cylinder(b, x, y1 + .12, .04, .055, .058, "metal", segments=8)

@@ -66,6 +66,9 @@ public sealed class CardDefinition
     /// <summary>Chance de coup critique en plus, sur 100 (coup dans le dos…).</summary>
     public int CritBonus { get; init; }
 
+    /// <summary>Écart de ses dégâts autour de la moyenne, en pour cent (voir <see cref="DamageSpread"/> ; 0 : toujours pareil).</summary>
+    public int Spread { get; init; }
+
     /// <summary>Effets appliqués, dans l'ordre, quand la carte est jouée.</summary>
     public IReadOnlyList<ICardEffect> Effects { get; init; } = Array.Empty<ICardEffect>();
 

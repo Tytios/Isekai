@@ -36,7 +36,8 @@ public sealed record PlannedFlee() : PlannedAction(CombatSession.FleeCost);
 /// Principe : chaque action est essayée sur une copie du combat (<see cref="CombatSession.CreatePreview"/>).
 /// La copie sert à la fois de <b>règle</b> (l'action est-elle légale depuis la position du fantôme,
 /// avec les PD restants ?) et d'<b>aperçu</b> (PV et parade des cibles après la file).
-/// Aucune règle n'est donc dupliquée ici.
+/// Aucune règle n'est donc dupliquée ici. Personne ne tombe dans cette copie : le joueur peut prévoir un coup de trop,
+/// il partira dans le vide. À lui de compter.
 /// </para>
 /// <para>
 /// Retirer une action rejoue les autres sur une copie neuve : celles qui ne tiennent plus
@@ -176,7 +177,7 @@ public sealed class TurnPlanner
     /// </summary>
     public bool HoldsAfterWalk(HexCoord cell)
     {
-        CombatSession trial = _session.CreatePreview();
+        CombatSession trial = _session.CreatePreview(nobodyFalls: true);
         return trial.TryMove(trial.Combatants[IndexOf(_session, _actor)], cell) && _actions.All(action => TryOn(trial, action));
     }
 
@@ -287,6 +288,9 @@ public sealed class TurnPlanner
         return plan;
     }
 
+    /// <summary>Cette carte vise quelqu'un qui, dans cette copie du combat, est déjà tombé.</summary>
+    internal bool IsWasted(CombatSession trial, PlannedAction action) => action is PlannedCard { Target: { } target } && !trial.Combatants[IndexOf(_session, target)].IsActive;
+
     /// <summary>Essaie une action de cette file sur une autre copie du combat.</summary>
     internal bool TryOn(CombatSession trial, PlannedAction action) => Apply(trial, trial.Combatants[IndexOf(_session, _actor)], action);
 
@@ -333,7 +337,7 @@ public sealed class TurnPlanner
 
     private void Rebuild()
     {
-        Projected = _session.CreatePreview();
+        Projected = _session.CreatePreview(nobodyFalls: true);
         Ghost = Project(_actor);
         List<PlannedAction> previous = _actions.ToList();
         _actions.Clear();

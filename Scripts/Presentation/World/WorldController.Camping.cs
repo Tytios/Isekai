@@ -195,6 +195,12 @@ public partial class WorldController
         ReadBivouac();
         int chance = WakeChance();
         WorldMonster? visitor = (woken ?? _random.Next(0, 100) < chance) ? NightVisitor() : null;
+        if (visitor is not null)
+        {
+            // Elle vient pour lui : qu'une querelle entre bêtes ne la retienne pas pendant que le rideau tombe.
+            visitor.Busy = true;
+        }
+
         await Curtain(1f, 0.6);
         bool fed = _supper is { Length: > 0 } supper && _inventory.TryRemove(supper, 1);
         string? cared = _careFor;
@@ -243,6 +249,7 @@ public partial class WorldController
             return;
         }
 
+        visitor.Busy = false;
         _campBreached = true;
         TryEngage(false, visitor);
         _campBreached = false;

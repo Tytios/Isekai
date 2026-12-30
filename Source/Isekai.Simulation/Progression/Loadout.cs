@@ -63,8 +63,10 @@ public sealed class Loadout
     /// <param name="owned">Armes possédées.</param>
     /// <param name="mainHand">Arme principale portée.</param>
     /// <param name="offHand">Objet en main secondaire (facultatif).</param>
-    public Loadout(IEnumerable<WeaponDefinition> known, IEnumerable<string> owned, string? mainHand, string? offHand = null)
+    /// <param name="ambidextrous">Il sait tenir une arme dans chaque main.</param>
+    public Loadout(IEnumerable<WeaponDefinition> known, IEnumerable<string> owned, string? mainHand, string? offHand = null, bool ambidextrous = false)
     {
+        Ambidextrous = ambidextrous;
         _known = known.ToDictionary(w => w.Id, StringComparer.Ordinal);
         foreach (string id in owned.Where(_known.ContainsKey))
         {
@@ -76,10 +78,44 @@ public sealed class Loadout
             Equip(mainHand);
         }
 
-        if (offHand is not null)
+        if (offHand is not null && !EquipLeft(offHand))
         {
             Equip(offHand);
         }
+    }
+
+    /// <summary>Il sait tenir une arme dans chaque main (compétence « Ambidextre »).</summary>
+    public bool Ambidextrous { get; private set; }
+
+    /// <summary>Une lame dans chaque main : épée, dague ou hache courte, mais ni bouclier ni grimoire.</summary>
+    public bool HasTwoBlades => OffHand is { Family: not ("shield" or "grimoire") } && MainHand is not null;
+
+    /// <summary>La compétence s'apprend, ou s'oublie : l'arme de la main gauche retourne alors au sac.</summary>
+    public void SetAmbidextrous(bool able)
+    {
+        Ambidextrous = able;
+        if (!able)
+        {
+            OffHand = OffHand is { Slot: EquipSlot.MainHand } ? null : OffHand;
+            BackOff = BackOff is { Slot: EquipSlot.MainHand } ? null : BackOff;
+        }
+    }
+
+    /// <summary>Cette arme peut-elle aller dans la main gauche, à côté de celle qu'on tient ?</summary>
+    public bool FitsLeft(string weaponId)
+        => Ambidextrous && _owned.Contains(weaponId) && Find(weaponId) is { Slot: EquipSlot.MainHand, TwoHanded: false } weapon && MainHand is { TwoHanded: false } main && main != weapon;
+
+    /// <summary>Prend une arme à une main dans la main gauche.</summary>
+    public bool EquipLeft(string weaponId)
+    {
+        if (!FitsLeft(weaponId))
+        {
+            return false;
+        }
+
+        LeaveBack(weaponId);
+        OffHand = Find(weaponId);
+        return true;
     }
 
     public IReadOnlyCollection<string> Owned => _owned;
@@ -95,7 +131,7 @@ public sealed class Loadout
     public WeaponDefinition? BackOff { get; private set; }
 
     /// <summary>L'équipement tel qu'il serait en sortant l'arme du dos (<c>null</c> : rien dans le dos).</summary>
-    public Loadout? Back => BackMain is null ? null : new Loadout(_known.Values, _owned, BackMain.Id, BackOff?.Id);
+    public Loadout? Back => BackMain is null ? null : new Loadout(_known.Values, _owned, BackMain.Id, BackOff?.Id, Ambidextrous);
 
     /// <summary>Nom du deck de cet équipement : les familles tenues. Deux épées partagent le même.</summary>
     public string DeckKey => string.Join('+', new[] { MainHand?.Family, OffHand?.Family }.OfType<string>().Distinct());
@@ -177,6 +213,18 @@ public sealed class Loadout
         return true;
     }
 
+    /// <summary>Remet une seconde arme à côté de celle du dos (partie reprise).</summary>
+    public bool PairOnBack(string weaponId)
+    {
+        if (!Ambidextrous || BackMain is null or { TwoHanded: true } || !_owned.Contains(weaponId) || BackMain.Id == weaponId || Find(weaponId) is not { Slot: EquipSlot.MainHand, TwoHanded: false } weapon)
+        {
+            return false;
+        }
+
+        BackOff = weapon;
+        return true;
+    }
+
     /// <summary>Range au sac ce qui est dans le dos (l'arme emmène son bouclier).</summary>
     public void LeaveBack(string weaponId)
     {
@@ -222,6 +270,8 @@ public sealed class Loadout
             }
 
             MainHand = weapon;
+            // Elle passe de la main gauche à la droite.
+            OffHand = OffHand == weapon ? null : OffHand;
             if (weapon.TwoHanded)
             {
                 OffHand = null;
@@ -318,6 +368,12 @@ public sealed class Loadout
         if (OffHand is { } off && MainHand is { } main && off.Family != main.Family && !deck.Any(id => familyOf(id) == off.Family) && arms.FirstOrDefault(id => familyOf(id) == off.Family) is { } guard)
         {
             Add(guard);
+        }
+
+        // Une arme dans chaque main : la droite garde sa place, sinon la gauche remplirait un petit deck à elle seule.
+        if (HasTwoBlades && !deck.Any(id => familyOf(id) == MainHand!.Family) && arms.Where(id => familyOf(id) == MainHand!.Family).OrderByDescending(isAttack).FirstOrDefault() is { } strike)
+        {
+            Add(strike);
         }
 
         if (!deck.Any(isAttack))

@@ -820,10 +820,9 @@ public partial class QuestBoardView : Node3D
         _rankLine.Text = guild.OpenExam is null ? "TON RANG" : "ÉPREUVE OUVERTE AU COMPTOIR";
         _rankLine.AddThemeColorOverride("font_color", guild.OpenExam is null ? new Color(0.92f, 0.89f, 0.82f) : new Color(1f, 0.86f, 0.5f));
         _rankBar.Visible = guild.OpenExam is null && guild.NextRankPoints is not null;
-        // La barre part du seuil déjà franchi : elle est vide au début de chaque rang.
-        _rankBar.MinValue = (int)guild.Rank == 0 ? 0 : guild.RankThresholds[(int)guild.Rank - 1];
-        _rankBar.MaxValue = guild.NextRankPoints ?? 1;
-        _rankBar.Value = guild.RankPoints;
+        // Vide au début de chaque rang, pleine quand l'épreuve s'ouvre.
+        (_rankBar.MinValue, _rankBar.MaxValue, _rankBar.Step) = (0, 1, 0.01);
+        _rankBar.Value = guild.RankProgress;
         _rankBar.AddThemeStyleboxOverride("background", Rounded(new Color(1f, 1f, 1f, 0.14f), 4, 0, 0));
         _rankBar.AddThemeStyleboxOverride("fill", Rounded(wax.Lightened(0.3f), 4, 0, 0));
         _rank.ResetSize();

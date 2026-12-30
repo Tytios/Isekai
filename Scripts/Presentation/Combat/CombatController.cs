@@ -95,6 +95,9 @@ public partial class CombatController : Node
     private bool _pumping;
     private bool _awaitingPlayer;
     private CardInstance? _selected;
+
+    /// <summary>Case visée d'office (« --demo-aim », captures).</summary>
+    private HexCoord? _demoAim;
     private TurnPlanner? _plan;
 
     // File validée en cours d'exécution : jouée action par action, pour placer les QTE d'enchaînement.
@@ -121,6 +124,7 @@ public partial class CombatController : Node
     /// <summary>Sondes : rend la main au « joueur » (préparation, propositions d'aide).</summary>
     public bool Autoplay
     {
+        get => _autoplay;
         set => _autoplay = value;
     }
 
@@ -163,6 +167,12 @@ public partial class CombatController : Node
 
     /// <summary>XP gagnée par les cartes, à animer dans l'avis de fin (lu après <see cref="OutcomeDetails"/>).</summary>
     public Func<IReadOnlyList<CombatHud.CardGain>>? CardGains { get; set; }
+
+    /// <summary>L'essentiel de la fin du combat, en images (lu après <see cref="OutcomeDetails"/>).</summary>
+    public Func<IReadOnlyList<CombatHud.FightSign>>? OutcomeSigns { get; set; }
+
+    /// <summary>Les vaincus ont laissé quelque chose : le bouton de fin mène au butin.</summary>
+    public Func<bool>? LeavesLoot { get; set; }
 
     /// <summary>Vitesse des animations de combat (1 = normale).</summary>
     public double AnimationSpeed { get; set; } = 1.3;
@@ -669,7 +679,7 @@ public partial class CombatController : Node
         }
 
         // Survol recalculé à chaque image : la caméra peut bouger sans que la souris bouge.
-        HexCoord? hovered = AimedCell();
+        HexCoord? hovered = _demoAim ?? AimedCell();
         if (hovered != _hovered)
         {
             _hovered = hovered;
@@ -719,6 +729,13 @@ public partial class CombatController : Node
             return;
         }
 
+        if (inputEvent.IsActionPressed(InputActions.Cancel) && !(_preparing && HasOffer))
+        {
+            EscapeOrPause(inputEvent);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (_preparing && HandleOfferKey(inputEvent))
         {
             GetViewport().SetInputAsHandled();
@@ -764,11 +781,6 @@ public partial class CombatController : Node
                 CancelSelection();
                 GetViewport().SetInputAsHandled();
             }
-        }
-        else if (inputEvent.IsActionPressed(InputActions.Cancel))
-        {
-            CancelSelection();
-            GetViewport().SetInputAsHandled();
         }
         else if (inputEvent.IsActionPressed(InputActions.EndTurn))
         {
@@ -978,6 +990,27 @@ public partial class CombatController : Node
 
         RefreshPlan();
         RefreshOther();
+        // « --demo-aim » : au contact, une attaque choisie, et la flèche posée sur l'ennemi (captures).
+        if (System.Array.IndexOf(args, "--demo-aim") >= 0)
+        {
+            ComposeDemoPlan(_plan, strikes: false);
+            _selected = _plan.Ghost.Cards.Hand.Where(c => c.Definition.Kind == CardKind.Attack && c.Definition.Targeting != CardTargeting.Self).OrderByDescending(c => TargetsOf(c).Any()).FirstOrDefault();
+            _hovered = _demoAim = _session.EnemiesOf(_hero).OrderBy(e => e.Position.DistanceTo(_plan.Ghost.Position)).FirstOrDefault()?.Position;
+            if (_selected is null || !TargetsOf(_selected).Any())
+            {
+                // Personne à portée : on le laisse venir.
+                GetTree().CreateTimer(0.5).Timeout += OnEndTurnPressed;
+            }
+
+            RefreshPlan();
+        }
+
+        // « --demo-stance=Ready_Heavy » : la posture du héros, pour la voir de près (captures).
+        if (System.Array.Find(args, a => a.StartsWith("--demo-stance=", System.StringComparison.Ordinal)) is { } stance)
+        {
+            _views[_hero].Posture = stance["--demo-stance=".Length..];
+        }
+
         // « --fight-deck » (développement, captures) : le deck s'ouvre dès le premier tour.
         if (System.Array.IndexOf(args, "--fight-deck") >= 0)
         {
@@ -989,7 +1022,7 @@ public partial class CombatController : Node
     /// Option de développement « --demo-plan » : compose un tour type (s'approcher de l'ennemi le
     /// plus proche, puis frapper) pour vérifier la file et le fantôme sur une capture.
     /// </summary>
-    private void ComposeDemoPlan(TurnPlanner plan)
+    private void ComposeDemoPlan(TurnPlanner plan, bool strikes = true)
     {
         Combatant? enemy = _session.EnemiesOf(_hero).OrderBy(e => e.Position.DistanceTo(_hero.Position)).FirstOrDefault();
         if (enemy is null)
@@ -1005,6 +1038,11 @@ public partial class CombatController : Node
         if (spot is { } cell && cell != _hero.Position)
         {
             plan.TryAddMove(cell);
+        }
+
+        if (!strikes)
+        {
+            return;
         }
 
         // « --demo-swap » : le tour type passe aussi par l'arme du dos (captures).
@@ -1269,6 +1307,24 @@ public partial class CombatController : Node
     }
 
     /// <summary>Clic droit / Échap : annule la carte choisie, sinon retire la dernière action.</summary>
+    /// <summary>
+    /// Échap : lâche la carte tenue ; les mains vides, met le jeu en pause (demande de l'auteur, 30/12/2026). Une action
+    /// prévue se retire au clic droit, ou sur la manette avec le bouton de retour.
+    /// </summary>
+    private void EscapeOrPause(InputEvent pressed)
+    {
+        if (_awaitingPlayer && !_preparing && (_pointing || _selected is not null || pressed is InputEventJoypadButton { ButtonIndex: not JoyButton.Start }))
+        {
+            CancelSelection();
+            return;
+        }
+
+        PauseAsked?.Invoke();
+    }
+
+    /// <summary>Le joueur veut la pause.</summary>
+    public event Action? PauseAsked;
+
     private void CancelSelection()
     {
         if (_pointing)
@@ -1358,10 +1414,9 @@ public partial class CombatController : Node
     }
 
     /// <summary>
-    /// Aperçu exact d'une carte sur une cible, depuis l'état de fin de file : PV de la cible après
-    /// le coup (parade comprise). <c>null</c> si la carte ne peut pas la viser.
+    /// Qui cette carte pousserait, et jusqu'où, depuis l'état de fin de file. <c>null</c> si elle ne peut pas viser cette cible.
     /// </summary>
-    private (int Hp, bool Dies, IReadOnlyList<CombatantPushedEvent> Pushes)? PreviewCardOn(CardInstance card, Combatant projectedTarget)
+    private IReadOnlyList<CombatantPushedEvent>? PushesOf(CardInstance card, Combatant projectedTarget)
     {
         if (_plan is null)
         {
@@ -1378,8 +1433,7 @@ public partial class CombatController : Node
             return null;
         }
 
-        Combatant after = trial.Combatants[target];
-        return (after.Hp, !after.IsAlive, pushes);
+        return pushes;
     }
 
     private static int IndexIn(CombatSession session, Combatant combatant)
@@ -1452,12 +1506,13 @@ public partial class CombatController : Node
                 ? $"{definition.Name} : clique sur une cible en rouge.   (clic droit : annuler)"
                 : $"{definition.Name} : aucune cible à portée.";
 
-            if (_hovered is { } aimed && OccupantInView(aimed) is { } target && targets.Contains(target) && PreviewCardOn(card, target) is { } result)
+            if (_hovered is { } aimed && OccupantInView(aimed) is { } target && targets.Contains(target) && PushesOf(card, target) is { } pushes)
             {
-                hint = result.Dies
-                    ? $"{definition.Name} sur {target.Name} : PV {target.Hp} → 0   ·   VAINCU"
-                    : $"{definition.Name} sur {target.Name} : PV {target.Hp} → {result.Hp}";
-                foreach (CombatantPushedEvent push in result.Pushes)
+                // Ce que vaut le coup, et rien de plus : le compte de ce qu'il restera à l'autre, c'est au joueur de le faire.
+                hint = view.DamageRange(ghost, target, definition) is { High: > 0 } blow
+                    ? $"{definition.Name} sur {target.Name} : {RangeText(blow)} dégâts"
+                    : $"{definition.Name} sur {target.Name}";
+                foreach (CombatantPushedEvent push in pushes)
                 {
                     hints.AddRange(push.Path.Select(c => (c, PushColor)));
                     hint += $"   ·   {DescribePush(push)}";
@@ -1535,12 +1590,19 @@ public partial class CombatController : Node
             hints.Add((ghost.Position, ExitCallColor));
         }
 
+        if (_session.CaptainOrder is { Target: { IsActive: true } called })
+        {
+            hints.Add((_plan.Project(called).Position, GoldColor with { A = 0.4f }));
+        }
+
         _hud.SetHint(_otherText + HintOr(hint) + _clash);
         _grid.SetHintOverlay(hints);
         _grid.SetHighlight(_hovered);
     }
 
-    /// <summary>Étiquettes au-dessus des têtes : PV actuels → PV après la file, en doré.</summary>
+    private static string RangeText((int Low, int High) blow) => blow.Low == blow.High ? $"{blow.Low}" : $"{blow.Low}–{blow.High}";
+
+    /// <summary>Étiquettes au-dessus des têtes : pour les siens, ce que la file va changer. Pour les autres, rien de promis.</summary>
     private void RefreshPreviewLabels()
     {
         if (_plan is null)
@@ -1551,7 +1613,7 @@ public partial class CombatController : Node
         foreach (Combatant combatant in _session.Combatants.Where(c => c.IsActive))
         {
             Combatant after = _plan.Project(combatant);
-            if (after.Hp == combatant.Hp && after.Block == combatant.Block)
+            if (combatant.Team != _hero.Team || (after.Hp == combatant.Hp && after.Block == combatant.Block))
             {
                 SetUnitLabel(combatant, combatant.Hp);
                 continue;
@@ -1644,14 +1706,7 @@ public partial class CombatController : Node
         {
             Portraits.TryGetValue(e, out Texture2D? portrait);
             (string intent, Texture2D? art, Color color) = DescribeIntent(e);
-            string preview = string.Empty;
-            if (_awaitingPlayer && _plan is not null)
-            {
-                Combatant after = _plan.Project(e);
-                preview = !after.IsAlive ? " → VAINCU" : after.Hp != e.Hp ? $" → {after.Hp}" : string.Empty;
-            }
-
-            return new CombatHud.EnemyRow(portrait, $"{e.Name}  niv. {e.Level}   PV {e.Hp}/{e.MaxHp}{preview}", intent, art, color);
+            return new CombatHud.EnemyRow(portrait, $"{e.Name}  niv. {e.Level}   PV {e.Hp}/{e.MaxHp}", intent, art, color);
         }).Concat(unseen));
     }
 
@@ -1705,15 +1760,10 @@ public partial class CombatController : Node
         string name = intent.Card?.Name.ToUpperInvariant() ?? string.Empty;
         // Un tourbillon n'a pas de cible désignée : on annonce ce que risque le héros.
         Combatant target = intent.Target ?? _hero;
-        int damage = intent.Card?.Effects.Sum(e => e switch
-        {
-            DamageEffect d => _session.PreviewDamage(enemy, target, d.Amount, intent.Card) * d.Hits,
-            AreaDamageEffect a => _session.PreviewDamage(enemy, target, a.Amount, intent.Card),
-            _ => 0,
-        }) ?? 0;
+        (int Low, int High) damage = intent.Card is { } announced ? _session.DamageRange(enemy, target, announced) : (0, 0);
         // Une bande contre une autre, un allié : dire à qui le coup est destiné quand ce n'est pas au héros.
         string aim = target.Id != _hero.Id && target.Team != enemy.Team ? $" → {target.Name}" : string.Empty;
-        string damageText = (damage > 0 ? $" · {damage} DÉGÂTS" : string.Empty) + aim;
+        string damageText = (damage.High > 0 ? $" · {RangeText(damage)} DÉGÂTS" : string.Empty) + aim;
 
         return intent.Kind switch
         {
@@ -1758,6 +1808,7 @@ public partial class CombatController : Node
         block += combatant.Team != Team.Players && hp > 0 && _session.GuardOf(combatant, _hero) is not null ? "   " + GameTranslation.Say("COUVERT") : string.Empty;
         // Le coup préparé attend : tant qu'il est là, on le voit.
         block += combatant.Brace is { Lasts: true } ? "   " + GameTranslation.Say("COUP PRÊT") : string.Empty;
+        block += _session.CaptainOrder?.Target == combatant ? "   " + GameTranslation.Say("CIBLE DU GROUPE") : string.Empty;
         Color color = _session.Goal?.Who == combatant.Id && _session.GoalState == FightGoalState.Open ? GoldColor : combatant.Team == Team.Players ? new Color(0.812f, 0.937f, 1f) : combatant.Team == Team.Rivals ? RivalsColor : new Color(1f, 0.75f, 0.75f);
         _views[combatant].SetLabel($"{combatant.Name}   {hp}/{combatant.MaxHp}{block}", color, throughWalls: true);
     }
@@ -1797,7 +1848,7 @@ public partial class CombatController : Node
         Log.Info(LogCategory, $"Fin du combat : {_session.Outcome}");
         (string header, string text) = _session.Outcome switch
         {
-            CombatOutcome.Victory => ("VICTOIRE", names.Length > 0 ? $"Vaincu : {names}.\nChaque progrès se mérite." : "Les ennemis ont pris la fuite."),
+            CombatOutcome.Victory => ("VICTOIRE", names.Length > 0 ? $"Vaincu : {names}." : "Les ennemis ont pris la fuite."),
             CombatOutcome.Fled => ("FUITE RÉUSSIE", "Tu as échappé au combat.\nL'ennemi garde ses blessures… et ta trace."),
             _ => ("DÉFAITE", "Tu t'effondres."),
         };
@@ -1807,10 +1858,7 @@ public partial class CombatController : Node
             text += $"\n{Link?.Other?.Name ?? "Un ami"} te relève.";
         }
 
-        if (OutcomeDetails?.Invoke(_session) is { Length: > 0 } details)
-        {
-            text += "\n\n" + details;
-        }
+        string details = OutcomeDetails?.Invoke(_session) ?? string.Empty;
 
         Game.Instance.Audio.PlayUi(_session.Outcome == CombatOutcome.Defeat ? UiSound.Defeat : UiSound.Victory);
         if (_session.Outcome == CombatOutcome.Defeat && HeroFell is not null)
@@ -1824,7 +1872,7 @@ public partial class CombatController : Node
 
         // La main se défausse : l'avis de fin occupe l'écran.
         _hud.SetHand(Array.Empty<CombatHud.HandCard>(), interactive: false);
-        _hud.ShowNotice(header, text, "CONTINUER", Close, CardGains?.Invoke());
+        _hud.ShowSummary(header, text, OutcomeSigns?.Invoke() ?? Array.Empty<CombatHud.FightSign>(), details, CardGains?.Invoke() ?? Array.Empty<CombatHud.CardGain>(), LeavesLoot?.Invoke() == true ? "VOIR LE BUTIN" : "CONTINUER", Close);
         if (_autoplay)
         {
             GetTree().CreateTimer(2.0).Timeout += () =>
@@ -1902,6 +1950,7 @@ public partial class CombatController : Node
 
             RefreshGoal();
             RefreshInitiative(e.Combatant);
+            Relax(e.Combatant);
             return Task.CompletedTask;
         });
 
@@ -1932,15 +1981,45 @@ public partial class CombatController : Node
                 PlayStrike(e.Card, view);
             }
 
+            // Une parade ne frappe personne : il se met en garde, le geste viendra avec le coup d'en face.
+            if (OnlyGuards(e.Card) && AnimationOf(e.Card, delayed: false).StartsWith("Melee_Block", StringComparison.Ordinal))
+            {
+                RaiseGuard(e.Source);
+                return Wait(0.2);
+            }
+
             return e.Card.Kind == CardKind.Attack && e.Target is { } target && !Adjacent(view, _views[target])
                 ? Shoot(e.Card, view, _views[target])
-                : view.PlayAction(AnimationOf(e.Card, delayed: false), 0.5f);
+                : view.PlayAction(StrikeAnimation(e.Source, e.Card), 0.5f);
+        });
+
+        // Un coup de trop : il fend l'air là où l'autre n'est plus.
+        On<CardWastedEvent>(e =>
+        {
+            UnitView view = _views[e.Source];
+            _strike = StrikeOf(e.Card);
+            view.Wield(_strike);
+            view.ShowFloatingText("DANS LE VIDE", InfoColor);
+            PlayStrike(e.Card, view, -4f);
+            return view.PlayAction(StrikeAnimation(e.Source, e.Card), 0.6f);
+        });
+
+        On<AllyOrderGivenEvent>(e =>
+        {
+            if (e.Leader.Ai is null || e.Order is null)
+            {
+                return Task.CompletedTask;
+            }
+
+            SayOrder(e.Leader, e.Order.Kind, e.Order.Target ?? e.Order.Leader);
+            return Wait(0.7);
         });
 
         _subscriptions.Add(_session.Events.Subscribe<DamageDealtEvent>(e =>
         {
             // Copies : l'état aura changé quand l'animation jouera.
             int hpAfter = e.Target.Hp;
+            bool guardGone = e.Target.Block == 0;
             if (e.Target == _hero)
             {
                 _killer = e.Source;
@@ -2004,8 +2083,15 @@ public partial class CombatController : Node
 
                     view.Flash(new Color(BlockColor, 0.6f), 0.2);
                     Game.Instance.Audio.Play(Sfx.Block, e.Damage > 0 ? -5f : 0f);
+                    if (guardGone)
+                    {
+                        Relax(e.Target);
+                    }
+
                     if (e.Damage == 0)
                     {
+                        view.FaceTowards(_views[e.Source].GlobalPosition);
+                        _ = view.PlayAction(CaughtBlow, 0.3f);
                         _rig?.AddTrauma(0.12f * Feel.ShakeScale);
                         Hitstop(Feel.MinHitstop);
                     }
@@ -2102,6 +2188,7 @@ public partial class CombatController : Node
         On<StrikePreparedEvent>(e =>
         {
             _views[e.Source].ShowFloatingText("PRÉPARE UN COUP", StatusColor);
+            RaiseWeapon(e.Source, e.Card);
             _views[e.Target].ShowFloatingText("VISÉ", StatusColor);
             return Wait(0.5);
         });
@@ -2110,6 +2197,7 @@ public partial class CombatController : Node
         {
             _views[e.Source].ShowFloatingText(e.Source.Brace is { Lasts: true } ? "PRÊT À FRAPPER" : "LANCE EN ARRÊT", BlockColor);
             SetUnitLabel(e.Source, e.Source.Hp);
+            RaiseWeapon(e.Source, e.Card);
             return Wait(0.3);
         });
 
@@ -2117,6 +2205,7 @@ public partial class CombatController : Node
         On<BraceStruckEvent>(e =>
         {
             UnitView view = _views[e.Source];
+            Relax(e.Source, strikeGone: true);
             view.FaceTowards(_views[e.Target].GlobalPosition);
             _views[e.Target].ShowFloatingText(e.Card.Effects.Any(x => x is LyingInWaitEffect) ? "CUEILLI" : "ARRÊTÉ NET", StatusColor);
             SetUnitLabel(e.Source, e.Source.Hp);
@@ -2130,6 +2219,7 @@ public partial class CombatController : Node
         On<PreparedStrikeResolvedEvent>(e =>
         {
             UnitView view = _views[e.Source];
+            Relax(e.Source, strikeGone: true);
             if (!e.Hit)
             {
                 view.ShowFloatingText("COUP PRÉPARÉ RATÉ", InfoColor);

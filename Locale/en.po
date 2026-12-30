@@ -3232,7 +3232,7 @@ msgstr "Purse recovered"
 
 #: CombatController.Goals
 msgid "DANS LE VIDE"
-msgstr "HITS THIN AIR"
+msgstr "INTO THIN AIR"
 
 #: CombatController.Goals
 msgid "EN RENFORT"
@@ -4766,10 +4766,6 @@ msgid "CLIC"
 msgstr "CLICK"
 
 #: HandsStage
-msgid "{0} : FRAPPER LÀ OÙ ÇA BRILLE   ·   {1} : PASSER"
-msgstr "{0}: STRIKE WHERE IT SHINES   ·   {1}: SKIP"
-
-#: HandsStage
 msgid "{0} : PASSER"
 msgstr "{0}: SKIP"
 
@@ -6203,7 +6199,7 @@ msgstr "Nothing between these pages but crumbs.\nThe board in the guild hall is 
 
 #: JournalMenu
 msgid "{0} sur {1}"
-msgstr "{0} of {1}"
+msgstr "{0} on {1}"
 
 #: JournalMenu
 msgid "À FAIRE VALIDER AU COMPTOIR"
@@ -8026,8 +8022,8 @@ msgid "J’ai récupéré la toile. Ça fait des cordes superbes. Ne le dites pa
 msgstr "I kept the web. It makes superb rope. Don't tell Odile."
 
 #: Quests/gather_cores:Advice
-msgid "Un golem ne poursuit pas longtemps. Un cœur de pierre attendra ; le vôtre, j’y tiens."
-msgstr "A golem never chases for long. A heart of stone can wait; yours, I'm fond of."
+msgid "Les golems de pierre en portent un, pas toujours. Ils sont lents : frappez, reculez, recommencez."
+msgstr "Stone golems carry one, not always. They are slow: strike, step back, repeat."
 
 #: Quests/gather_cores:Author
 msgid "Maître Corvin, érudit"
@@ -8046,8 +8042,8 @@ msgid "Deux cœurs de pierre"
 msgstr "Two hearts of stone"
 
 #: Quests/gather_herbs:Advice
-msgid "L’ayapana aime les prairies, au pied des arbres. Prenez-en un brin pour vous, aussi. Personne ne vérifiera."
-msgstr "Ayapana likes meadows, at the foot of the trees. Take a sprig for yourself, too. Nobody will check."
+msgid "L’ayapana : tiges rouges, feuilles étroites, dans les prairies. Prenez-en un brin pour vous. Personne ne vérifiera."
+msgstr "Ayapana: red stems, narrow leaves, in the meadows. Take a sprig for yourself. Nobody will check."
 
 #: Quests/gather_herbs:Description
 msgid "Il me faut cinq brins d’ayapana. Elle ne se plaint jamais, c’est bien ce qui m’inquiète."
@@ -8062,8 +8058,8 @@ msgid "Pour les genoux de ma mère"
 msgstr "For my mother's knees"
 
 #: Quests/gather_iron:Advice
-msgid "Les veines courent dans les collines. N’y allez pas la nuit : le bruit porte, et pas seulement jusqu’à moi."
-msgstr "The veins run through the hills. Don't go at night: the noise carries, and not only to me."
+msgid "Les veines de fer se voient à flanc de colline. Comptez deux ou trois veines pour remplir la commande."
+msgstr "Iron veins show on the hillsides. Expect two or three veins to fill the order."
 
 #: Quests/gather_iron:Author
 msgid "Le forgeron"
@@ -8082,8 +8078,8 @@ msgid "La forge a faim"
 msgstr "The forge is hungry"
 
 #: Quests/gather_moon:Advice
-msgid "Allez-y à plusieurs, s’il vous plaît. Le sceau de la capitale ne pleure personne. Moi, si."
-msgstr "Don't go alone, please. The capital's seal weeps for no one. I do."
+msgid "La pierre de lune pousse loin d’ici, dans les collines. Allez-y à plusieurs, s’il vous plaît."
+msgstr "Moonstone lies far from here, in the hills. Go with company, please."
 
 #: Quests/gather_moon:Author
 msgid "Sceau de la capitale"
@@ -8102,8 +8098,8 @@ msgid "Six pierres pour une nuit"
 msgstr "Six stones for one night"
 
 #: Quests/gather_pelts:Advice
-msgid "Les loups craignent le feu. Allumez-en un si la nuit vous rattrape, et ne courez jamais : ça leur donne raison."
-msgstr "Wolves fear fire. Light one if night catches up with you, and never run: it only proves them right."
+msgid "La peau vient des loups, une fois sur deux à peu près. Prévoyez d’en battre trois ou quatre."
+msgstr "Pelts come from wolves, about one time in two. Plan on beating three or four."
 
 #: Quests/gather_pelts:Author
 msgid "Aldous, tanneur"
@@ -8122,8 +8118,8 @@ msgid "Des peaux avant la neige"
 msgstr "Pelts before the snow"
 
 #: Quests/gather_relic:Advice
-msgid "Les ruines gardent leurs morts debout. Entrez sans bruit, prenez la pierre, sortez."
-msgstr "The ruins keep their dead standing. Go in quietly, take the stone, get out."
+msgid "Fouillez des ruines : la pierre y est souvent. De jour et reposé, on y réveille moins de monde."
+msgstr "Search some ruins: the stone is often there. By day and well rested, you wake fewer things."
 
 #: Quests/gather_relic:Description
 msgid "On trouve dans les ruines des pierres gravées. Apportez-m’en une. Ne la posez pas près de votre lit."
@@ -8138,8 +8134,8 @@ msgid "Une pierre qui parle bas"
 msgstr "A stone that speaks softly"
 
 #: Quests/gather_stones:Advice
-msgid "Oh, celle-là… Il l’a épinglée debout sur une chaise. Cherchez dans les collines, des pierres bien plates. Et acceptez la dent."
-msgstr "Oh, that one… He stood on a chair to pin it up. Look in the hills, for nice flat stones. And do accept the tooth."
+msgid "Des pierres plates : il y en a au bord de l’eau et dans l’herbe. Et acceptez la dent."
+msgstr "Flat stones: by the water and in the grass. And do accept the tooth."
 
 #: Quests/gather_stones:Author
 msgid "Timéo, sept ans et demi"
@@ -8158,8 +8154,8 @@ msgid "POUR BATRE MON FRÈRE"
 msgstr "TO BEET MY BRUTHER"
 
 #: Quests/gather_wood:Advice
-msgid "Le bois mort casse net, le vert plie. Et pliez les genoux : je vois trop de dos cassés à ce comptoir."
-msgstr "Dead wood snaps, green wood bends. And bend your knees: I see too many broken backs at this counter."
+msgid "Du bois mort, par terre, en forêt. Deux tas suffisent. Pliez les genoux."
+msgstr "Dead wood, on the ground, in the forest. Two piles will do. Bend your knees."
 
 #: Quests/gather_wood:Description
 msgid "Quatre bûches. Du bois MORT. Le dernier m’a apporté du bois vert et la taverne a fumé trois jours. TROIS."
@@ -8174,8 +8170,8 @@ msgid "Bois mort, pas bois vert"
 msgstr "Dead wood, not green wood"
 
 #: Quests/hunt_ants:Advice
-msgid "Gardez un mur dans votre dos. Compter jusqu’à six, puis rentrer : c’est tout ce que je demande."
-msgstr "Keep a wall at your back. Count to six, then come home: that's all I ask."
+msgid "Elles crachent de l’acide à trois pas. Restez au contact d’une seule, le dos à un mur."
+msgstr "They spit acid from three paces. Stick to a single one, back to a wall."
 
 #: Quests/hunt_ants:Description
 msgid "Six fourmis grosses comme des veaux dans la cave du meunier. Très bien organisées, je tiens à le dire."
@@ -8190,8 +8186,8 @@ msgid "Ça creuse"
 msgstr "Something's digging"
 
 #: Quests/hunt_archers:Advice
-msgid "Avancez d’un abri à l’autre, un rocher, un tronc. S’ils ne vous voient pas, ils attendent. Ils ont l’habitude d’attendre."
-msgstr "Move from cover to cover, a rock, a trunk. If they can't see you, they wait. They're used to waiting."
+msgid "Ils tirent loin, mais marchent lentement. Avancez d’abri en abri, puis collez-les."
+msgstr "They shoot far but walk slowly. Move from cover to cover, then close in."
 
 #: Quests/hunt_archers:Description
 msgid "Quatre archers morts sur la vieille muraille. Ils montent la garde pour un royaume qui n’existe plus. Relevez-les."
@@ -8206,8 +8202,8 @@ msgid "Flèches sans archer"
 msgstr "Arrows without an archer"
 
 #: Quests/hunt_bears:Advice
-msgid "Mangez chaud, gardez vos distances. Si vous ne sentez plus vos doigts, vous rentrez. Ce n’est pas un conseil."
-msgstr "Eat something hot, keep your distance. If you can't feel your fingers, you come home. That's not advice."
+msgid "Ils gardent leur territoire et frappent fort de près. Usez-les de loin, si vous avez de quoi."
+msgstr "They guard their land and hit hard up close. Wear them down from afar, if you can."
 
 #: Quests/hunt_bears:Author
 msgid "La milice"
@@ -8226,8 +8222,8 @@ msgid "On a fermé le chemin du nord"
 msgstr "We've closed the north path"
 
 #: Quests/hunt_centipedes:Advice
-msgid "Si le sol tremble, bougez. N’importe où, mais bougez. Prenez un groupe avec vous, je peux en parler à Elwen."
-msgstr "If the ground shakes, move. Anywhere, but move. Take a party with you, I can have a word with Elwen."
+msgid "Quand le sol tremble, changez de case : il jaillit dessous. Prenez un groupe avec vous."
+msgstr "When the ground shakes, change tile: it bursts out from below. Bring a group."
 
 #: Quests/hunt_centipedes:Description
 msgid "Deux scolopendres sur la route du sud. J’ai compté les pattes jusqu’à quatre-vingts, puis plus de chariot."
@@ -8242,8 +8238,8 @@ msgid "Quatre-vingts pattes, à peu près"
 msgstr "Eighty legs, roughly"
 
 #: Quests/hunt_cerberus:Advice
-msgid "Attendez que les trois têtes regardent ailleurs, et ne partez pas sans compagnie."
-msgstr "Wait until all three heads are looking elsewhere, and don't go without company."
+msgid "Il souffle le feu à trois pas et mord trois fois. Et surtout, venez à plusieurs."
+msgstr "It breathes fire from three paces and bites three times. Bring company, above all."
 
 #: Quests/hunt_cerberus:Author
 msgid "Tobias, ancien chasseur"
@@ -8262,8 +8258,8 @@ msgid "Bon chien"
 msgstr "Good dog"
 
 #: Quests/hunt_chief:Advice
-msgid "Il ne sort jamais seul : attirez ses gobelins d’abord. Et la marmite… Marthe y tient plus qu’à la tête."
-msgstr "He never goes out alone: draw off his goblins first. And the pot… Marthe cares more about that than the head."
+msgid "Tant que ses gobelins sont debout, il crie et ils frappent plus fort. Commencez par eux, ou faites-le taire."
+msgstr "While his goblins stand, he shouts and they hit harder. Start with them, or shut him up."
 
 #: Quests/hunt_chief:Description
 msgid "Il s’est fait une couronne avec ma marmite. Riez, riez. Je veux la tête et la marmite."
@@ -8278,8 +8274,8 @@ msgid "Couronne de fer-blanc"
 msgstr "Crown of tin"
 
 #: Quests/hunt_death_knight:Advice
-msgid "Rendez-lui son salut. Je sais, ça paraît idiot. Mais ceux qui l’ont fait sont ceux qui m’ont raconté l’histoire."
-msgstr "Return his salute. I know, it sounds silly. But the ones who did are the ones who told me the story."
+msgid "Il pose une marque, puis il fauche. Marqué, éloignez-vous d’une case : la faux est courte."
+msgstr "He sets a mark, then reaps. Once marked, step back one tile: the scythe is short."
 
 #: Quests/hunt_death_knight:Author
 msgid "Ambroise, fossoyeur"
@@ -8298,8 +8294,8 @@ msgid "Il refuse de rester couché"
 msgstr "He won't stay down"
 
 #: Quests/hunt_dragon:Advice
-msgid "Je n’ai pas de conseil. Pour cette quête, je n’en ai jamais eu. Revenez. Je laisserai la lampe allumée."
-msgstr "I have no advice. For this quest, I never have. Come back. I'll leave the lamp lit."
+msgid "Son souffle porte à cinq cases, sa queue frappe tout autour. Je n’ai pas mieux. Revenez."
+msgstr "Its breath reaches five tiles, its tail hits all around. That is all I have. Come back."
 
 #: Quests/hunt_dragon:Description
 msgid "Il est réveillé. Nous demandons que quelqu’un aille le voir. Et revienne. Surtout, que quelqu’un revienne."
@@ -8310,8 +8306,8 @@ msgid "Vous voilà. … Asseyez-vous. Non, ne racontez rien. Asseyez-vous, c’e
 msgstr "There you are. … Sit down. No, don't tell me anything. Just sit down."
 
 #: Quests/hunt_elves:Advice
-msgid "Ne mangez rien là-bas, ne promettez rien, et couvrez-vous. Quand ils sont polis, c’est qu’ils ont déjà choisi."
-msgstr "Don't eat anything there, don't promise anything, and wrap up warm. When they're polite, it means they've already chosen."
+msgid "Leur lance de glace porte à cinq cases. Un rocher entre vous et eux vaut mieux qu’un bouclier."
+msgstr "Their ice lance reaches five tiles. A rock between you beats a shield."
 
 #: Quests/hunt_elves:Description
 msgid "Trois elfes des glaces m’ont invité à dîner. Quatre couverts, un plat vide. Je suis parti avant le plat."
@@ -8326,8 +8322,8 @@ msgid "Une invitation à dîner"
 msgstr "An invitation to dinner"
 
 #: Quests/hunt_giant:Advice
-msgid "Regardez ses pieds, pas son visage. Et emmenez tous ceux qui voudront bien venir. Je noterai chaque nom moi-même."
-msgstr "Watch its feet, not its face. And take everyone who's willing to come. I'll write down every name myself."
+msgid "Lent, mais il lance des collines. Restez groupés loin de ses pieds, et ne traînez pas en ligne droite."
+msgstr "Slow, but it throws hills. Stay away from its feet, and never linger in a straight line."
 
 #: Quests/hunt_giant:Description
 msgid "La montagne de l’est est maintenant au nord-est. Arrêtez-la, puis dites-nous où elle est, exactement."
@@ -8342,8 +8338,8 @@ msgid "Une montagne a bougé"
 msgstr "A mountain has moved"
 
 #: Quests/hunt_goblins:Advice
-msgid "Gervaise a l’air gênée quand elle en parle. Comptez-en peut-être un ou deux de plus."
-msgstr "Gervaise looks embarrassed when she talks about it. Maybe allow for one or two more."
+msgid "Ils sont faibles seuls et se sauvent blessés. Gervaise en annonce trois. Comptez-en un ou deux de plus."
+msgstr "Weak alone, they run when hurt. Gervaise says three. Count one or two more."
 
 #: Quests/hunt_goblins:Author
 msgid "Gervaise, meunière"
@@ -8366,8 +8362,8 @@ msgid "Il manque un sac par nuit"
 msgstr "One sack short every night"
 
 #: Quests/hunt_golem:Advice
-msgid "Il est lent. Frappez, reculez, reprenez votre souffle. C’est une danse, pas une course."
-msgstr "It's slow. Strike, step back, catch your breath. It's a dance, not a race."
+msgid "Il marche lentement et garde son coin. Quand il durcit sa peau, attendez : vos coups seraient perdus."
+msgstr "It walks slowly and keeps to its spot. When its skin hardens, wait: your blows would be wasted."
 
 #: Quests/hunt_golem:Description
 msgid "Un tas de pierres s’est levé. Trois témoins, dont deux sobres. Rapportez la preuve qu’il est retombé."
@@ -8382,8 +8378,8 @@ msgid "Ce qui dort sous la mousse"
 msgstr "What sleeps beneath the moss"
 
 #: Quests/hunt_hats:Advice
-msgid "Collez-les : de près, un archer ne vaut plus grand-chose. Et baissez la tête. J’aime bien votre tête où elle est."
-msgstr "Get right up to them: at close range, an archer isn't worth much. And keep your head down. I like your head where it is."
+msgid "Un archer gobelin ne vaut plus rien au contact. Approchez derrière un arbre, puis collez-le."
+msgstr "A goblin archer is worthless up close. Approach behind a tree, then stick to him."
 
 #: Quests/hunt_hats:Author
 msgid "Hugues, bûcheron"
@@ -8402,8 +8398,8 @@ msgid "Ils visent les chapeaux"
 msgstr "They're aiming for the hats"
 
 #: Quests/hunt_hound:Advice
-msgid "Gardez la torche allumée, même quand votre main tremble. Tout le monde tremble, vous savez."
-msgstr "Keep the torch lit, even when your hand shakes. Everyone shakes, you know."
+msgid "Il court plus vite que vous et tape de la gueule. Attendez-le, bouclier levé, puis rendez-lui."
+msgstr "It runs faster than you and bites. Wait for it, shield up, then pay it back."
 
 #: Quests/hunt_hound:Description
 msgid "J’ai perdu deux chiens et un doigt. On voit ses yeux, et après c’est trop tard. Allumez une torche."
@@ -8418,8 +8414,8 @@ msgid "Celui qui est noir"
 msgstr "The black one"
 
 #: Quests/hunt_jackals:Advice
-msgid "Si vous les entendez rire à trois, cherchez celui qui se tait. Et ne riez pas avec eux."
-msgstr "If you hear three of them laughing, look for the one that's keeping quiet. And don't laugh along."
+msgid "Leur sable aveugle à quatre pas. Il y en a trois qui rient, et un qui se tait : cherchez-le."
+msgstr "Their sand blinds from four paces. Three of them laugh, one stays quiet: find that one."
 
 #: Quests/hunt_jackals:Author
 msgid "Un marchand à pied"
@@ -8442,8 +8438,8 @@ msgid "Ils ont ri toute la nuit"
 msgstr "They laughed all night"
 
 #: Quests/hunt_knights:Advice
-msgid "Leur armure est lourde, laissez-les venir. Et si l’un d’eux boite… un mot gentil, avant."
-msgstr "Their armour is heavy, let them come to you. And if one of them limps… a kind word, first."
+msgid "Deux cases par tour, pas plus. Laissez-les venir, frappez, reculez hors de portée."
+msgstr "Two tiles a turn, no more. Let them come, strike, step out of reach."
 
 #: Quests/hunt_knights:Description
 msgid "On l’a enterré l’an passé, en armure, il y tenait. Ils sont deux. Si l’un boite, commencez par lui."
@@ -8458,8 +8454,8 @@ msgid "Mon grand-oncle est debout"
 msgstr "My great-uncle is up and about"
 
 #: Quests/hunt_laundry:Advice
-msgid "Tout le monde se moque de Perrin. Pas moi. Regardez derrière les draps."
-msgstr "Everyone laughs at Perrin. I don't. Look behind the sheets."
+msgid "Un gobelin, derrière les draps. Et sans doute un cousin. Rien d’effrayant, sauf pour le linge."
+msgstr "One goblin, behind the sheets. And probably a cousin. Nothing scary, except for the laundry."
 
 #: Quests/hunt_laundry:Author
 msgid "Perrin, maraîcher"
@@ -8482,8 +8478,8 @@ msgid "Le voleur du lavoir"
 msgstr "The wash-house thief"
 
 #: Quests/hunt_lean_wolves:Advice
-msgid "Un loup maigre a peur, et un loup qui a peur se sauve dès qu’il saigne. Coupez-lui la route."
-msgstr "A lean wolf is a scared wolf, and a scared wolf bolts as soon as it bleeds. Cut off its escape."
+msgid "Blessé, un loup maigre s’enfuit. Coupez-lui la route avant de frapper le dernier coup."
+msgstr "A wounded lean wolf runs away. Block its path before landing the last blow."
 
 #: Quests/hunt_lean_wolves:Author
 msgid "La ferme du pré bas"
@@ -8502,8 +8498,8 @@ msgid "Il a mangé la gamelle"
 msgstr "It ate the bowl"
 
 #: Quests/hunt_lich:Advice
-msgid "S’il vous corrige, ne discutez pas : c’est comme ça qu’il gagne du temps."
-msgstr "If he corrects you, don't argue: that's how he buys time."
+msgid "Tout ce qu’il fait porte à cinq cases ou plus. Ne reculez pas : approchez, et empêchez-le de se recoudre."
+msgstr "Everything it does reaches five tiles or more. Don’t back off: close in, and stop it stitching itself up."
 
 #: Quests/hunt_lich:Description
 msgid "Quelqu’un corrige nos archives, la nuit. Les corrections sont justes. Elles datent de trois cents ans. Faites-le cesser."
@@ -8518,8 +8514,8 @@ msgid "Des notes de bas de page"
 msgstr "Footnotes"
 
 #: Quests/hunt_nagas:Advice
-msgid "Éloignez-les de l’eau si vous pouvez. Et ne signez rien. Vraiment rien. Le maire paie encore."
-msgstr "Draw them away from the water if you can. And don't sign anything. I mean anything. The mayor is still paying."
+msgid "Leur venin porte à quatre cases, leur lance à deux. Un antidote par personne. Et ne signez rien."
+msgstr "Their venom reaches four tiles, their spear two. One antidote each. And sign nothing."
 
 #: Quests/hunt_nagas:Description
 msgid "Trois nagas réclament un impôt sur la pluie. Le maire a payé. Il a plu davantage. Elles veulent la différence."
@@ -8534,8 +8530,8 @@ msgid "Droit de passage"
 msgstr "Right of passage"
 
 #: Quests/hunt_ogre:Advice
-msgid "Tant qu’elles se disputent, frappez. Si elles se taisent, courez : ça se marque « repli » dans mon registre."
-msgstr "While they argue, strike. If they go quiet, run: my ledger calls it a “withdrawal”."
+msgid "Quand ses deux têtes se disputent, il ne frappe pas : c’est là qu’il faut tout donner."
+msgstr "When its two heads argue, it does not strike: that is when to give everything."
 
 #: Quests/hunt_ogre:Description
 msgid "Un ogre à deux têtes. L’une veut nous manger, l’autre nous cuire d’abord. Venez avant qu’elles ne tranchent."
@@ -8550,8 +8546,8 @@ msgid "Ils ne sont pas d’accord"
 msgstr "A difference of opinion"
 
 #: Quests/hunt_orcs:Advice
-msgid "Ils respecteront les règles du duel, respectez-les aussi. J’ai glissé un bandage dans votre poche. Ne dites rien."
-msgstr "They'll respect the rules of the duel, so do the same. I slipped a bandage into your pocket. Not a word."
+msgid "Ils frappent très fort, mais seulement au contact. Tenez-les à deux cases. J’ai glissé un bandage dans votre poche."
+msgstr "They hit very hard, but only up close. Keep them two tiles away. I slipped a bandage in your pocket."
 
 #: Quests/hunt_orcs:Description
 msgid "Trois grands orcs ont cloué une lettre à notre porte : ils veulent un duel. Ils écrivent mieux que nous. Allez leur répondre."
@@ -8566,8 +8562,8 @@ msgid "Un duel en bonne et due forme"
 msgstr "A duel in due form"
 
 #: Quests/hunt_queen:Advice
-msgid "Prévoyez le chemin du retour avant celui de l’aller. Et ne partez pas sans m’avoir dit au revoir correctement."
-msgstr "Plan the way back before the way there. And don't leave without saying goodbye to me properly."
+msgid "Elle appelle des soldates sans arrêt. Si vous les tuez une à une, vous y serez encore demain. Visez-la, elle."
+msgstr "She keeps calling soldiers. Kill them one by one and you will still be there tomorrow. Aim for her."
 
 #: Quests/hunt_queen:Description
 msgid "Toute la colline respire. La reine est dessous. Prenez du monde, et prenez de la corde."
@@ -8582,8 +8578,8 @@ msgid "Celle qui pond"
 msgstr "The one who lays the eggs"
 
 #: Quests/hunt_shamans:Advice
-msgid "Ne les laissez pas finir leur phrase. Et si vous trouvez ce livre, apportez-le-moi fermé."
-msgstr "Don't let them finish their sentence. And if you find that book, bring it to me closed."
+msgid "Peu de vie, mais ils maudissent et soignent les autres. Frappez-les toujours en premier."
+msgstr "Little life, but they curse and heal the others. Always hit them first."
 
 #: Quests/hunt_shamans:Description
 msgid "Deux gobelins jettent des sorts. Quelqu’un leur apprend. Si vous trouvez un livre, ne l’ouvrez pas."
@@ -8598,8 +8594,8 @@ msgid "Quelqu’un leur apprend"
 msgstr "Someone is teaching them"
 
 #: Quests/hunt_stalkers:Advice
-msgid "Ils n’attaquent pas ceux qui les regardent. À plusieurs, clignez des yeux chacun votre tour."
-msgstr "They don't attack people who are looking at them. If there are several of you, take turns blinking."
+msgid "Ils bondissent de quatre cases, dans le dos. Gardez un arbre ou un ami derrière vous."
+msgstr "They leap from four tiles, at your back. Keep a tree or a friend behind you."
 
 #: Quests/hunt_stalkers:Description
 msgid "Deux bêtes avec des lames aux bras. Ne leur tournez pas le dos. Ni le côté."
@@ -8614,8 +8610,8 @@ msgid "On n’entend plus les oiseaux"
 msgstr "The birds have gone quiet"
 
 #: Quests/hunt_venom:Advice
-msgid "Un antidote. Deux, si votre bourse le permet. Il y en a peut-être un de plus que prévu."
-msgstr "One antidote. Two, if your purse allows. There may be one more of them than expected."
+msgid "Un antidote, ou deux : leur venin porte à quatre cases. Et comptez-en un de plus que prévu."
+msgstr "One antidote, or two: their venom reaches four tiles. And count one more than planned."
 
 #: Quests/hunt_venom:Author
 msgid "Une guérisseuse"
@@ -8638,8 +8634,8 @@ msgid "L’eau a un goût de fer"
 msgstr "The water tastes of iron"
 
 #: Quests/hunt_weavers:Advice
-msgid "Restez entre les arbres espacés et gardez toujours une sortie. Si c’est beau, ne touchez pas."
-msgstr "Keep to where the trees are far apart, and always leave yourself a way out. If it's beautiful, don't touch it."
+msgid "Leur filet immobilise à quatre cases. Pris dedans, brûlez-le ou coupez-le avant de frapper."
+msgstr "Their net pins you from four tiles. Once caught, burn it or cut it before striking."
 
 #: Quests/hunt_weavers:Description
 msgid "Quelqu’un tend de la soie superbe en travers du chemin. J’ai voulu féliciter l’artisan. Il a huit pattes. Ils sont deux."
@@ -8654,8 +8650,8 @@ msgid "De la soie à bon prix"
 msgstr "Silk at a good price"
 
 #: Quests/hunt_werewolf:Advice
-msgid "Elle n’a pas signé, mais je connais l’écriture. De la discrétion. Et une nuit sans lune, si vous pouvez."
-msgstr "She didn't sign, but I know the handwriting. Be discreet. And pick a moonless night, if you can."
+msgid "Il bondit de cinq cases : inutile de courir. Un bouclier levé, puis tous vos meilleurs coups d’affilée."
+msgstr "He leaps five tiles: no use running. Shield up, then all your best blows in a row."
 
 #: Quests/hunt_werewolf:Author
 msgid "Sans signature"
@@ -8674,8 +8670,8 @@ msgid "Mon mari rentre tard"
 msgstr "My husband comes home late"
 
 #: Quests/hunt_wolf_pair:Advice
-msgid "À deux, ils se partagent le travail : l’un vous occupe, l’autre tourne. Gardez un arbre dans le dos, et un feu pas loin."
-msgstr "When there are two, they share the work: one keeps you busy, the other circles round. Keep a tree at your back, and a fire close by."
+msgid "Les loups tournent pour mordre dans le dos. Mettez-vous contre un arbre, ils passeront devant."
+msgstr "Wolves circle to bite from behind. Stand against a tree, and they will have to face you."
 
 #: Quests/hunt_wolf_pair:Description
 msgid "On m’a mangé les clous de la barrière. Le forgeron dit que c’est des loups. Le forgeron vend des clous."
@@ -8690,8 +8686,8 @@ msgid "Les clous de la barrière"
 msgstr "The nails in the fence"
 
 #: Quests/hunt_wolves:Advice
-msgid "Quatre, c’est beaucoup : attirez-les un par un, et rentrez si vous saignez."
-msgstr "Four is a lot: draw them out one by one, and come home if you're bleeding."
+msgid "Rien n’oblige à les prendre tous le même jour. Approchez accroupi, et choisissez celui qui est seul."
+msgstr "Nothing says you must take all four in one day. Approach crouched, and pick the one that is alone."
 
 #: Quests/hunt_wolves:Description
 msgid "Ils sont quatre. Moi je suis seule, avec un bâton et un chien qui dort. S’il vous plaît."
@@ -8706,8 +8702,8 @@ msgid "Quatre loups, une bergère"
 msgstr "Four wolves, one shepherdess"
 
 #: Quests/hunt_yetis:Advice
-msgid "Suivez les traces, puis demandez-vous qui suit les vôtres. Habillez-vous chaudement. Non, plus que ça."
-msgstr "Follow the tracks, then ask yourself who's following yours. Dress warmly. No, warmer than that."
+msgid "Leurs boules de neige portent à quatre cases, leurs poings à une. Entre les deux, vous respirez."
+msgstr "Their snowballs reach four tiles, their fists one. In between, you can breathe."
 
 #: Quests/hunt_yetis:Description
 msgid "Deux yétis qui n’existent pas ont emporté ma cabane, qui existait. Qu’ils arrêtent."
@@ -8886,8 +8882,8 @@ msgid "Ils attendent la relève"
 msgstr "They're waiting for the shift"
 
 #: Quests/story_forges:Advice
-msgid "Deux têtes, jamais d’accord. Attendez qu’elles se disputent. Et mangez chaud avant de partir."
-msgstr "Two heads, never in agreement. Wait until they argue. And eat something hot before you go."
+msgid "Au fond des Forges, il a deux têtes. Quand elles se disputent, il ne frappe pas : profitez-en."
+msgstr "Deep in the Forges, he has two heads. When they argue, he does not strike: use it."
 
 #: Quests/story_forges:Author
 msgid "Un forgeron, vexé"
@@ -8906,8 +8902,8 @@ msgid "À la bonne taille"
 msgstr "The right size"
 
 #: Quests/story_garrison:Advice
-msgid "Il ne vous croira pas. À sa place, moi non plus. Il faudra sans doute le relever de force. Avec politesse, si possible."
-msgstr "He won't believe you. In his place, neither would I. You'll probably have to relieve him by force. Politely, if possible."
+msgid "Le registre est au fond de la Garnison, et quelqu’un le garde. Il faudra le relever de force."
+msgstr "The register is at the far end of the Garrison, and someone guards it. You will have to relieve him by force."
 
 #: Quests/story_garrison:Author
 msgid "La guilde, qui n’est pas fière"
@@ -8926,8 +8922,8 @@ msgid "La relève"
 msgstr "The relief"
 
 #: Quests/story_mill:Advice
-msgid "L’ardoise était au fond. Les gobelins ne savent pas compter, mais ils trouvent ça joli."
-msgstr "The slate was at the far end. Goblins can't count, but they find it pretty."
+msgid "L’ardoise est dans la dernière salle des Caves. Trois salles, des gobelins. Gardez un bandage pour la fin."
+msgstr "The slate is in the last room of the Cellars. Three rooms, goblins. Keep a bandage for the end."
 
 #: Quests/story_mill:Author
 msgid "Adèle, du moulin"
@@ -8946,8 +8942,8 @@ msgid "Combien de sacs ?"
 msgstr "How many sacks?"
 
 #: Quests/story_well:Advice
-msgid "Imane met trois bols de trop, tous les soirs. Ne dites rien. Et là-bas, coupez les fils avant d’y toucher."
-msgstr "Imane sets out three bowls too many, every night. Say nothing. And down there, cut the threads before you touch anything."
+msgid "Les trois casques sont au fond du Puits. Il y a des toiles : coupez les fils avant d’y toucher."
+msgstr "The three helmets are at the bottom of the Well. There are webs: cut the threads before touching them."
 
 #: Quests/story_well:Author
 msgid "Imane, rue des Boiseurs"
@@ -10288,10 +10284,6 @@ msgstr "Thirty-seven bowls later, you fall asleep with your boots on. A horse ha
 #: VillageMenu
 msgid "Trop tard pour revenir là-dessus."
 msgstr "Too late to go back on that."
-
-#: VillageMenu
-msgid "Tu dors d'une traite. PV et endurance au maximum : un nouveau jour se lève."
-msgstr "You sleep straight through. HP and stamina at maximum: a new day dawns."
 
 #: VillageMenu
 msgid "Tu n'as pas assez sommeil pour dormir là-haut."
@@ -13602,20 +13594,12 @@ msgid "Papier pas encore validé : il retourne intact au tableau."
 msgstr "Notice not signed off yet: it goes back to the board intact."
 
 #: WorldController.Counter
-msgid "Quête rendue : +{0}, +{1} XP, +{2} points de rang."
-msgstr "Quest handed in: +{0}, +{1} XP, +{2} rank points."
-
-#: WorldController.Counter
 msgid "RENDRE « {0} »"
 msgstr "HAND IN “{0}”"
 
 #: WorldController.Counter
 msgid "RENDRE « {0} »  ·  {1}"
 msgstr "HAND IN “{0}”  ·  {1}"
-
-#: WorldController.Counter
-msgid "[ SYSTÈME ]  Assez de points pour le rang {0} : l'épreuve est ouverte, ici, au comptoir."
-msgstr "[ SYSTEM ]  Enough points for rank {0}: the trial is open, here, at the counter."
 
 #: WorldController.Counter
 msgid "cette quête"
@@ -13640,10 +13624,6 @@ msgstr "“Whoever brings it back may keep it, that's the rule. I never said I l
 #: WorldController.Counter
 msgid "« Ils sont sous terre, {0}. Mangez avant. Je vous fais une croix sur la carte. »"
 msgstr "“They're underground, {0}. Eat first. I'll mark it on your map.”"
-
-#: WorldController.Counter
-msgid "« On les situe {0}. Je vous fais une croix sur la carte. »"
-msgstr "“Word puts them {0}. I'll mark a cross on your map.”"
 
 #: WorldController.Counter
 msgid "« On vous attend au portail. Le marché n'attend personne, et les marchands encore moins. »"
@@ -14310,20 +14290,12 @@ msgid "« Pour toi, on veut bien faire une exception. »"
 msgstr "“For you, we'll make an exception.”"
 
 #: WorldController.Houses
-msgid "DORMIR (À PARTIR DE {0} H)"
-msgstr "SLEEP (FROM {0}:00)"
-
-#: WorldController.Houses
 msgid "De quoi se remettre debout : la moitié des PV, jamais plus."
 msgstr "Enough to get back on your feet: half your HP, never more."
 
 #: WorldController.Houses
 msgid "Depuis qu'Aubin vient souper, elle en fait pour cinq : tous les PV."
 msgstr "Ever since Aubin started coming to supper, she's been cooking for five: all your HP."
-
-#: WorldController.Houses
-msgid "Fait au carré, comme chaque matin. Ta mère compte bien le retrouver ainsi jusqu'à {0} h."
-msgstr "Made neatly, like every morning. Your mother fully expects to find it that way until {0}:00."
 
 #: WorldController.Houses
 msgid "Il a toujours été un peu court. Personne n'a jamais songé à en changer."
@@ -14344,10 +14316,6 @@ msgstr "You eat it too hot, as always. “Finish up. Then you'll show me where i
 #: WorldController.Houses
 msgid "UNE ASSIETTE DE SOUPE"
 msgstr "A BOWL OF SOUP"
-
-#: WorldController.Houses
-msgid "Une vraie nuit : tous les PV, toute l'endurance et le noyau de mana."
-msgstr "A real night's sleep: all your HP, all your stamina and your mana core."
 
 #: WorldController.Houses
 msgid "« Tu n'as pas besoin de soupe, tu as besoin de compagnie. Assieds-toi quand même. »"
@@ -18290,8 +18258,8 @@ msgid "LÂCHER"
 msgstr "DROP"
 
 #: Quests/story_cistern:Advice
-msgid "L’eau monte quand on se bat. Restez au milieu. Je n’ai pas dit que c’était prudent, j’ai dit que c’était sec."
-msgstr "The water rises when you fight. Stay in the middle. I didn’t say it was safe, I said it was dry."
+msgid "Dans la Citerne, l’eau monte pendant les combats. Restez sur les dalles du milieu, elles sont plus hautes."
+msgstr "In the Cistern, the water rises during fights. Stay on the middle slabs, they are higher."
 
 #: Quests/story_cistern:Title
 msgid "L’orage d’avril"
@@ -18362,8 +18330,8 @@ msgid "Personne ne sait où elle va quand elle s’en va. Elle non plus ne le di
 msgstr "Nobody knows where eels go when they leave. The eels won’t say either."
 
 #: Quests/story_quarry:Advice
-msgid "Longez les braseros : il reste du charbon. Le Contremaître n’aime pas qu’on gaspille. S’il s’énerve, c’est bon signe."
-msgstr "Keep to the braziers: there’s still coal. The Foreman hates waste. If he gets angry, it’s a good sign."
+msgid "Le jeton est chez le Contremaître, tout au fond de la Carrière. Il est lent. Ses braseros vous éclaireront."
+msgstr "The token is with the Foreman, at the far end of the Quarry. He is slow. His braziers will light your way."
 
 #: WorldController.Fishing
 msgid "Pêche : {0}, {1} cm"
@@ -18550,16 +18518,16 @@ msgid "Letchis"
 msgstr "Lychees"
 
 #: Items/letchi
-msgid "Rouges et rugueux dehors, blancs dedans. On en promet deux, on en mange vingt. Rend 15 d’endurance."
-msgstr "Red and rough outside, white inside. You promise yourself two and eat twenty. Restores 15 stamina."
+msgid "Rouges et rugueux dehors, blancs dedans. On en promet deux, on en mange vingt. Rend 4 PV et 15 d’endurance."
+msgstr "Red and rough outside, white inside. You promise yourself two and eat twenty. Restores 4 HP and 15 stamina."
 
 #: Items/goyavier
 msgid "Goyaviers"
 msgstr "Strawberry Guavas"
 
 #: Items/goyavier
-msgid "De petites baies rouges et acides, qui poussent où elles veulent, surtout où elles ne devraient pas. Rend 8 d’endurance."
-msgstr "Small, sharp red berries that grow wherever they like, mostly where they shouldn’t. Restores 8 stamina."
+msgid "De petites baies rouges et acides, qui poussent où elles veulent, surtout où elles ne devraient pas. Rend 2 PV et 8 d’endurance."
+msgstr "Small, sharp red berries that grow wherever they like, mostly where they shouldn’t. Restores 2 HP and 8 stamina."
 
 #: Items/combava
 msgid "Combava"
@@ -21365,10 +21333,6 @@ msgstr "DAGGER"
 msgid "DÉBUTANT"
 msgstr "NOVICE"
 
-#: JournalMenu
-msgid "DÉJÀ TROIS SUIVIES"
-msgstr "THREE ALREADY TRACKED"
-
 #: WorldController.Revival
 msgid "DÉPOSER TOUT CE QUI PEUT SERVIR"
 msgstr "LEAVE EVERYTHING USEFUL"
@@ -21430,8 +21394,8 @@ msgid "SUIVIE"
 msgstr "TRACKED"
 
 #: JournalMenu
-msgid "Trois quêtes suivies, au plus."
-msgstr "Three followed quests at most."
+msgid "Une seule quête suivie à la fois : c'est elle que la boussole montre."
+msgstr "One quest tracked at a time: the compass follows that one."
 
 #: CombatController
 msgid "Trop loin pour les cartes prévues : retire-les, ou valide d'abord"
@@ -21440,10 +21404,6 @@ msgstr "Too far for the planned cards: remove them, or confirm first"
 #: skill_tree:Text
 msgid "Tu peux faire un pas de plus à chaque tour."
 msgstr "You can take one more step each turn."
-
-#: WorldController.Counter
-msgid "UN CONSEIL POUR « {0} » ?"
-msgstr "ANY ADVICE FOR “{0}”?"
 
 #: WorldController.Revival
 msgid "{0}\n{1}\nCe qu'il faudra : {2}."
@@ -22862,10 +22822,6 @@ msgid "« Je vous garde un lit. Revenez avec de quoi le payer. »"
 msgstr "“I'll keep a bed for you. Come back when you can pay for it.”"
 
 #: ajout
-msgid "« Bien dormi ? Le lit du dessus ronfle, je sais. On ne sait toujours pas qui y dort. »"
-msgstr "“Slept well? The top bunk snores, I know. We still don't know who sleeps there.”"
-
-#: ajout
 msgid "Les dortoirs de la cour. Une nuit complète : PV, endurance et mana."
 msgstr "The dormitory in the courtyard. A full night: HP, stamina and mana."
 
@@ -23118,10 +23074,6 @@ msgstr "CLAUSE KEPT: {0}. Reward +{1}%."
 #: ajout
 msgid "Clause ({0}) : pas cette fois. Tu peux réessayer."
 msgstr "Clause ({0}): not this time. You can try again."
-
-#: ajout
-msgid "Clause tenue ({0}) : +{1}."
-msgstr "Clause kept ({0}): +{1}."
 
 #: ajout
 msgid "EN TENAILLE"
@@ -23706,3 +23658,263 @@ msgstr "COMBAT SPARKS"
 #: ajout
 msgid "Étincelles, copeaux et lueurs quand un coup porte."
 msgstr "Sparks, chips and glows when a blow lands."
+
+#: ajout
+msgid "Quête à rendre"
+msgstr "Quest to turn in"
+
+#: ajout
+msgid "DORMIR JUSQU'AU SOIR"
+msgstr "SLEEP UNTIL EVENING"
+
+#: ajout
+msgid "Tous les PV, toute l'endurance et le noyau de mana."
+msgstr "All your HP, all your stamina and your mana core."
+
+#: ajout
+msgid "Jour {0}   ·   {1}"
+msgstr "Day {0}   ·   {1}"
+
+#: ajout
+msgid "Quêtes de rang {0} : {1} / {2}"
+msgstr "Rank {0} quests: {1} / {2}"
+
+#: ajout
+msgid "« C'est {0}. Suivez-la dans votre carnet : l'aiguille dorée vous y mène. »"
+msgstr "“It is {0}. Track it in your notebook: the golden needle will lead you there.”"
+
+#: ajout
+msgid "À RENDRE"
+msgstr "TO HAND IN"
+
+#: ajout
+msgid "MES QUÊTES"
+msgstr "MY QUESTS"
+
+#: ajout
+msgid "AUTRE CHOSE"
+msgstr "ANYTHING ELSE"
+
+#: ajout
+msgid "bourse"
+msgstr "purse"
+
+#: ajout
+msgid "expérience"
+msgstr "experience"
+
+#: ajout
+msgid "clause tenue"
+msgstr "clause kept"
+
+#: ajout
+msgid "[ SYSTÈME ]  L'épreuve du rang {0} est ouverte, ici, au comptoir."
+msgstr "[ SYSTEM ]  The trial for rank {0} is open, here, at the counter."
+
+#: ajout
+msgid "VENDU AUJOURD'HUI  ·  {0} : RACHETER"
+msgstr "SOLD TODAY  ·  {0}: BUY BACK"
+
+#: ajout
+msgid "MARCHANDISES"
+msgstr "WARES"
+
+#: ajout
+msgid "RACHETER ({0})"
+msgstr "BUY BACK ({0})"
+
+#: ajout
+msgid "RACHETER  ·  {0}"
+msgstr "BUY BACK  ·  {0}"
+
+#: ajout
+msgid "Racheté : {0} ×{1} pour {2}."
+msgstr "Bought back: {0} ×{1} for {2}."
+
+#: ajout
+msgid "Quelqu'un d'autre l'a emporté."
+msgstr "Someone else took it."
+
+#: ajout
+msgid "Il te le rend au prix qu'il t'en a donné, jusqu'à ce soir."
+msgstr "He gives it back at the price he paid you, until tonight."
+
+#: ajout
+msgid "En garde jusqu'à ton prochain tour : pare {block} dégâts quand on t'attaque."
+msgstr "On guard until your next turn: parries {block} damage when you are attacked."
+
+#: ajout
+msgid "CIBLE DU GROUPE"
+msgstr "GROUP TARGET"
+
+#: ajout
+msgid "Couvrez {0} !"
+msgstr "Cover {0}!"
+
+#: ajout
+msgid "{0} MÈNE"
+msgstr "{0} LEADS"
+
+#: ajout
+msgid "« {0} »"
+msgstr "“{0}”"
+
+#: ajout
+msgid "Tu n'es pas à leur tête : suis son idée, ou la tienne."
+msgstr "You are not their leader: follow this idea, or your own."
+
+#: ajout
+msgid "{0} sur {1} : {2} dégâts"
+msgstr "{0} on {1}: {2} damage"
+
+#: ajout
+msgid "Il faut une arme à une main dans chaque main."
+msgstr "You need a one-handed weapon in each hand."
+
+#: ajout
+msgid "{0} : dans ta main gauche."
+msgstr "{0}: in your left hand."
+
+#: ajout
+msgid "DANS LA MAIN GAUCHE"
+msgstr "IN THE LEFT HAND"
+
+#: ajout
+msgid "Ambidextre"
+msgstr "Ambidextrous"
+
+#: ajout
+msgid "Une arme à une main dans chaque main. Ta deuxième attaque du tour coûte 1 PD de moins."
+msgstr "A one-handed weapon in each hand. Your second attack each turn costs 1 DP less."
+
+#: ajout
+msgid "La gauche en avait assez de regarder."
+msgstr "The left hand was tired of watching."
+
+#: ajout
+msgid "BUTIN"
+msgstr "LOOT"
+
+#: ajout
+msgid "LAISSER LE RESTE"
+msgstr "LEAVE THE REST"
+
+#: ajout
+msgid "Prends ce qui te sert. Le reste ne t'en voudra pas."
+msgstr "Take what is useful. The rest won't hold it against you."
+
+#: ajout
+msgid "TOUT PRENDRE  ({0})"
+msgstr "TAKE ALL  ({0})"
+
+#: ajout
+msgid "Personne d'autre ne sait que c'est là."
+msgstr "Nobody else knows it is here."
+
+#: ajout
+msgid "À toi seul encore {0} min."
+msgstr "Yours alone for {0} more min."
+
+#: ajout
+msgid "À toi seul encore un instant."
+msgstr "Yours alone for one more moment."
+
+#: ajout
+msgid "D'autres aventuriers peuvent se servir."
+msgstr "Other adventurers may help themselves."
+
+#: ajout
+msgid "Des pièces"
+msgstr "Coins"
+
+#: ajout
+msgid "Elles n'ont pas d'odeur. Celles-ci, un peu."
+msgstr "Money has no smell. This does, a little."
+
+#: ajout
+msgid "Tu en as déjà une : ses pièces répareront la tienne."
+msgstr "You already have one: its parts will mend yours."
+
+#: ajout
+msgid "{0} dans ta bourse."
+msgstr "{0} in your purse."
+
+#: ajout
+msgid "{0}. {1}"
+msgstr "{0}. {1}"
+
+#: ajout
+msgid "{0} ×{1} : dans ton sac."
+msgstr "{0} ×{1}: in your bag."
+
+#: ajout
+msgid "{0} : servis dans tes restes"
+msgstr "{0}: helped themselves to your leftovers"
+
+#: ajout
+msgid "fouiller les dépouilles"
+msgstr "search the remains"
+
+#: ajout
+msgid "reprendre la fouille"
+msgstr "search again"
+
+#: ajout
+msgid "VOIR LE BUTIN"
+msgstr "SEE THE LOOT"
+
+#: ajout
+msgid "+  DÉTAIL"
+msgstr "+  DETAILS"
+
+#: ajout
+msgid "−  DÉTAIL"
+msgstr "−  DETAILS"
+
+#: ajout
+msgid "Ton expérience"
+msgstr "Your experience"
+
+#: ajout
+msgid "Un point de compétence t'attend."
+msgstr "A skill point awaits you."
+
+#: ajout
+msgid "NOUVELLE CARTE"
+msgstr "NEW CARD"
+
+#: ajout
+msgid "Vaincu : {0}."
+msgstr "Defeated: {0}."
+
+#: ajout
+msgid "Dépouilles"
+msgstr "Remains"
+
+#: ajout
+msgid "{0}  niv. {1}   PV {2}/{3}"
+msgstr "{0}  lv. {1}   HP {2}/{3}"
+
+#: ajout
+msgid "ATTENDS LA LUEUR   ·   {0} : PASSER"
+msgstr "WAIT FOR THE GLOW   ·   {0}: SKIP"
+
+#: ajout
+msgid "C’EST TROP TARD POUR LA PERFECTION   ·   {0} : FINIR"
+msgstr "TOO LATE FOR PERFECTION   ·   {0}: FINISH"
+
+#: ajout
+msgid "{0} : FRAPPE !"
+msgstr "{0}: STRIKE!"
+
+#: ajout
+msgid "VISE LA LUEUR   ·   {0} : PASSER"
+msgstr "AIM FOR THE GLOW   ·   {0}: SKIP"
+
+#: ajout
+msgid "AU PLUS VITE"
+msgstr "QUICK JOB"
+
+#: ajout
+msgid "Sans le petit jeu : une pièce normale, jamais parfaite."
+msgstr "Without the mini-game: an ordinary piece, never a perfect one."

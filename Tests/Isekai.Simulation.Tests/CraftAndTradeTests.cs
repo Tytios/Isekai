@@ -323,4 +323,29 @@ public class CraftAndTradeTests
         Assert.Equal(paid, asked);
         Assert.Equal(0, market.PurchaseValue("herb", 20, 0));
     }
+
+    [Fact]
+    public void SoldGoods_CanBeBoughtBack_OnlyTheSameDay()
+    {
+        var market = new Market();
+        var store = new MerchantStore();
+        var hero = new Inventory();
+        var purse = new Purse(0);
+        hero.Add("herb", 3);
+        store.Open(1);
+        int gain = store.Sell(hero, purse, "herb", 2, 8);
+        Assert.Equal(8, gain);
+
+        Deal sale = Assert.Single(store.Sales);
+        Assert.True(store.BuyBack(sale, hero, purse, market));
+        Assert.Equal(3, hero.Count("herb"));
+        Assert.Equal(0, purse.Copper);
+        Assert.Empty(store.Sales);
+
+        store.Sell(hero, purse, "herb", 1, 4);
+        purse.TrySpend(4);
+        Assert.False(store.BuyBack(store.Sales[0], hero, purse, market));
+        store.Open(2);
+        Assert.Empty(store.Sales);
+    }
 }

@@ -47,4 +47,20 @@ public partial class HeldItemResource : Resource
 
     [Export]
     public Vector3 SheathRotation { get; set; }
+
+    private HeldItemResource? _left;
+
+    /// <summary>La même arme dans l'autre main, et de l'autre côté une fois rangée (héros ambidextre).</summary>
+    public HeldItemResource ForLeftHand() => _left ??= Bone == "handslot.l" ? this : new HeldItemResource
+    {
+        Model = Model,
+        Bone = "handslot.l",
+        GuardAnimation = "Guard_Dual",
+        StowBone = StowBone,
+        StowPosition = StowPosition with { X = -StowPosition.X },
+        StowRotation = StowRotation * new Vector3(1f, -1f, -1f),
+        Sheath = Sheath,
+        SheathPosition = SheathPosition with { X = -SheathPosition.X },
+        SheathRotation = SheathRotation * new Vector3(1f, -1f, -1f),
+    };
 }

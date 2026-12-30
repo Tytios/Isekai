@@ -81,6 +81,8 @@ public partial class WorldController : IBagHost, ICraftHost
 
     string IBagHost.EquipWeapon(string weaponId) => EquipWeapon(weaponId);
 
+    string IBagHost.EquipLeft(string weaponId) => EquipLeft(weaponId);
+
     string IBagHost.UnequipOffHand() => UnequipOffHand();
 
     string IBagHost.StowWeapon(string weaponId) => StowWeapon(weaponId);
@@ -113,7 +115,7 @@ public partial class WorldController : IBagHost, ICraftHost
 
     CraftStation ICraftHost.Station => Station;
 
-    void ICraftHost.Craft(RecipeResource recipe, System.Action<string?> done) => CraftByHand(recipe, done);
+    void ICraftHost.Craft(RecipeResource recipe, bool byHand, System.Action<string?> done) => CraftByHand(recipe, byHand, done);
 
     IReadOnlyList<MasterTrialResource> ICraftHost.Trials => Catalog.Trials;
 
@@ -123,6 +125,7 @@ public partial class WorldController : IBagHost, ICraftHost
         {
             // Un artisan a pu livrer, un autre client passer.
             Store.Fill(Market);
+            Store.Open(Today);
             return Store;
         }
     }
@@ -420,7 +423,7 @@ public partial class WorldController : IBagHost, ICraftHost
 
     private static readonly Dictionary<string, WorkGesture> WorkGestures = new()
     {
-        ["Gather"] = new(0.45f, 0.22f, new[] { 0.46f }, 0.78f, 0.95f),
+        ["Gather"] = new(0.45f, 0.22f, new[] { 0.46f }, 0.68f, 0.94f),
         ["Work_Pluck"] = new(0.80f, 0.20f, new[] { 0.50f }, 0.80f, 0.94f),
         ["Work_Chop"] = new(0.95f, 0f, new[] { 0.30f, 0.68f }, 0.90f, 0.97f),
         ["Work_Mine"] = new(1.28f, 0f, new[] { 0.28f, 0.66f }, 0.88f, 0.97f),
@@ -619,12 +622,12 @@ public partial class WorldController : IBagHost, ICraftHost
     // ───────────────────────────── Fabrication ─────────────────────────────
 
     /// <summary>Fabrique depuis la fenêtre : ce qui se martèle se martèle vraiment, puis le résultat arrive.</summary>
-    private async void CraftByHand(RecipeResource data, System.Action<string?> done)
+    private async void CraftByHand(RecipeResource data, bool byHand, System.Action<string?> done)
     {
         bool owned = data.IsWeapon && _loadout.Owned.Contains(data.ResultId);
         bool perfect = false;
         bool pounds = data.Profession == Profession.Alchemist;
-        if (_stage is { IsOpen: false } stage && (pounds || data.Piece is not null) && !owned && _crafts.Check(data.ToRecipe(), _inventory, Station) == CraftStatus.Ready)
+        if (byHand && _stage is { IsOpen: false } stage && data.HasHandGame && !owned && _crafts.Check(data.ToRecipe(), _inventory, Station) == CraftStatus.Ready)
         {
             var work = new HammerWork(_crafts.Level(data.Profession), new Isekai.Simulation.Common.SeededRandom(_random.Next(0, int.MaxValue)));
             perfect = pounds ? await stage.Pound(ResultName(data), HeroHands, work, Station == CraftStation.Workshop) : await stage.Hammer(data, ResultName(data), HeroHands, work);

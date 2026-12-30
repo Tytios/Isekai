@@ -188,7 +188,7 @@ public partial class CardHand : Control
         QueueRedraw();
     }
 
-    /// <summary>Flèche courbe de la carte sélectionnée (ou glissée) jusqu'à la souris.</summary>
+    /// <summary>Trait de la carte sélectionnée (ou glissée) jusqu'à la souris.</summary>
     public override void _Draw()
     {
         Entry? source = _dragging ? _pressed : _entries.FirstOrDefault(e => e.Selected);
@@ -200,32 +200,54 @@ public partial class CardHand : Control
         // Une cible accrochée passe toujours avant la souris, même tout en bas, près de la main.
         Vector2 mouse = Aim is { } locked ? GetGlobalTransformWithCanvas().AffineInverse() * locked.Point : GetLocalMousePosition();
         Color color = Aim is not { } aim ? ArrowColor : aim.Valid ? ArrowLocked : ArrowRefused;
-        Vector2 start = source.Position - new Vector2(0f, CardSize.Y * source.Scale * 0.9f);
+        // Le bord haut de la carte telle qu'on la voit (elle rapetisse depuis sa base) : la flèche en sort, elle ne part pas du vide.
+        Vector2 start = source.Position + new Vector2(0f, CardSize.Y * (1f - source.Scale) + 6f);
         // Pas de flèche tant que la souris est sur la main : elle vise le terrain.
         if (Aim is null && mouse.Y > Size.Y - CardSize.Y * 0.8f)
         {
             return;
         }
 
-        // Courbe de Bézier quadratique : le point de contrôle, au-dessus du départ, fait monter
-        // la flèche avant qu'elle ne plonge vers la cible.
-        Vector2 control = new(start.X + (mouse.X - start.X) * 0.15f, Mathf.Min(start.Y, mouse.Y) - 90f);
-        var points = new Vector2[24];
-        for (int i = 0; i < points.Length; i++)
+        // Elle quitte la carte tout droit et arrive par en dessous, sans grande cloche : le regard va de la main à la cible.
+        bool aimed = Aim is not null;
+        Vector2 end = aimed ? mouse + new Vector2(0f, 26f) : mouse;
+        float reach = start.DistanceTo(end);
+        Vector2 leave = start - new Vector2(0f, reach * 0.42f);
+        Vector2 arrive = end + new Vector2(0f, Mathf.Min(120f, reach * 0.3f));
+        const int steps = 32;
+        const float headLength = 24f;
+        var path = new Vector2[steps + 1];
+        for (int i = 0; i <= steps; i++)
         {
-            float u = i / (float)(points.Length - 1);
-            points[i] = (1 - u) * (1 - u) * start + 2 * (1 - u) * u * control + u * u * mouse;
+            path[i] = start.BezierInterpolate(leave, arrive, end, i / (float)steps);
         }
 
-        DrawPolyline(points, ArrowShadow, 11f, true);
-        DrawPolyline(points, color, 6f, true);
-        Vector2 direction = (points[^1] - points[^3]).Normalized();
-        Vector2 normal = new(-direction.Y, direction.X);
-        Vector2 tip = mouse + direction * 6f;
-        DrawColoredPolygon(new[] { tip, tip - direction * 26f + normal * 15f, tip - direction * 26f - normal * 15f }, color);
-        if (Aim is not null)
+        // Le trait s'arrête à la base de la pointe : il ne doit pas en dépasser.
+        Vector2 heading = (end - end.BezierInterpolate(arrive, arrive, start, 0.12f)).Normalized();
+        Vector2 neck = end - heading * headLength;
+        for (int i = 0; i <= steps; i++)
         {
-            DrawArc(mouse, 30f, 0f, Mathf.Tau, 32, color, 3f, true);
+            path[i] += (neck - end) * (i / (float)steps);
+        }
+
+        DrawBrushStroke(path, ArrowShadow, 5f);
+        DrawBrushStroke(path, color, 0f);
+        Vector2 side = heading.Orthogonal();
+        // Pointe effilée, creusée à l'arrière, comme un fer de flèche.
+        DrawColoredPolygon(new[] { end + heading * 2f, neck - heading * 7f + side * 12f, neck, neck - heading * 7f - side * 12f }, color);
+        if (aimed)
+        {
+            DrawArc(mouse, 24f, 0f, Mathf.Tau, 40, color, 2.5f, true);
+        }
+    }
+
+    /// <summary>Un trait de pinceau : à peine visible à la carte, plein près de la cible.</summary>
+    private void DrawBrushStroke(Vector2[] path, Color color, float halo)
+    {
+        for (int i = 1; i < path.Length; i++)
+        {
+            float u = i / (float)(path.Length - 1);
+            DrawLine(path[i - 1], path[i], color with { A = color.A * Mathf.Min(1f, 0.15f + u * 1.3f) }, Mathf.Lerp(1.5f, 6.5f, u) + halo, true);
         }
     }
 

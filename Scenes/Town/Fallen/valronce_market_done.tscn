@@ -1,12 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/revival/market.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/signs/market_post.glb" id="sign_market_post"]
 
 [node name="valronce_market_done" type="Node3D"]
 
 [node name="M0" parent="." groups=["obstacle"] instance=ExtResource("m0")]
 position = Vector3(16.00, 0, -12.00)
 rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Sign_M0" parent="." groups=["obstacle_round"] instance=ExtResource("sign_market_post")]
+position = Vector3(13.54, 0.00, -16.86)
+rotation_degrees = Vector3(0, 90.0, 0)
 
 [node name="Interactions" type="Node3D" parent="."]
 

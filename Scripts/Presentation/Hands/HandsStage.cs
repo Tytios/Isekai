@@ -46,6 +46,7 @@ public partial class HandsStage : CanvasLayer
     // La lueur se dessine à plat, par-dessus la scène : sur un fer blanc de chaleur, une lumière ne se verrait pas.
     private Control _glimmer = null!;
     private HammerWork? _work;
+    private double _reach;
     private readonly List<bool> _blows = new();
     private float _edgeLow;
     private float _edgeHigh;
@@ -227,11 +228,12 @@ public partial class HandsStage : CanvasLayer
         Hold(0f);
         _aim = 0.5f;
         Swing(0.42f, Along(_aim));
+        // Une petite pièce laisse moins de place : on tolère d'autant plus d'écart.
+        _reach = Mathf.Clamp(0.020f / (_edgeHigh - _edgeLow), 0.10f, 0.45f);
+        _glow = -1;
         ShowRule();
         await FadeIn();
         _work = work;
-        // Une petite pièce laisse moins de place : on tolère d'autant plus d'écart.
-        double reach = Mathf.Clamp(0.020f / (_edgeHigh - _edgeLow), 0.10f, 0.45f);
         for (int blow = 0; blow < HammerWork.Blows && !_skipped; blow++)
         {
             bool lit = await WaitForBlow(work, auto, aim => Swing(0.42f, Along(aim)));
@@ -242,7 +244,7 @@ public partial class HandsStage : CanvasLayer
 
             float x = Along(_aim);
             _glow = -1;
-            bool good = work.Strike(_aim, reach, lit);
+            bool good = work.Strike(_aim, _reach, lit);
 
             // Le bras monte sans hâte, tombe vite, rebondit.
             await Play(0.20, t => Swing(Mathf.Lerp(0.42f, 1f, Mathf.Ease(t, 0.4f)), x));
@@ -320,6 +322,8 @@ public partial class HandsStage : CanvasLayer
 
         _aim = 0.5f;
         Swing(0.5f, Along(_aim));
+        _reach = 0.20;
+        _glow = -1;
         ShowRule();
         await FadeIn();
         _work = work;
@@ -333,7 +337,7 @@ public partial class HandsStage : CanvasLayer
 
             float x = Along(_aim);
             _glow = -1;
-            bool good = work.Strike(_aim, 0.20, lit);
+            bool good = work.Strike(_aim, _reach, lit);
             await Play(0.13, t => Swing(Mathf.Lerp(0.5f, 1f, Mathf.Ease(t, 0.4f)), x));
             await Play(0.08, t => Swing(1f - (t * t), x));
             _blows.Add(good);
@@ -355,7 +359,22 @@ public partial class HandsStage : CanvasLayer
         return !_skipped && work.IsPerfect;
     }
 
-    private void ShowRule() => _hint.Text = $"{(InputActions.OnPad ? Game.Instance.Pad.NameOf(PadContext.Menu, PadOrder.Confirm) : "CLIC")} : FRAPPER LÀ OÙ ÇA BRILLE   ·   {InputActions.KeyOf(InputActions.Cancel)} : PASSER";
+    /// <summary>Une seule consigne à la fois, celle du moment : attendre, viser, frapper.</summary>
+    private void ShowRule()
+    {
+        string skip = InputActions.KeyOf(InputActions.Cancel);
+        string hit = InputActions.OnPad ? Game.Instance.Pad.NameOf(PadContext.Menu, PadOrder.Confirm) : "CLIC";
+        string text = _work is not { } work || (_glow <= 0 && !work.IsCold) ? $"ATTENDS LA LUEUR   ·   {skip} : PASSER"
+            : work.IsCold ? $"C’EST TROP TARD POUR LA PERFECTION   ·   {hit} : FINIR"
+            : OnSpot(work) ? $"{hit} : FRAPPE !"
+            : $"VISE LA LUEUR   ·   {skip} : PASSER";
+        if (_hint.Text != text)
+        {
+            _hint.Text = text;
+        }
+    }
+
+    private bool OnSpot(HammerWork work) => Math.Abs(_aim - work.Spot) <= _reach;
 
     private void Verdict(HammerWork work, string praise)
     {
@@ -412,6 +431,7 @@ public partial class HandsStage : CanvasLayer
             float wanted = auto ? (float)work.Spot : Aimed();
             _aim = Mathf.Lerp(_aim, wanted, 1f - Mathf.Exp(-(float)delta * 22f));
             hover(_aim);
+            ShowRule();
             if (auto && _glow > Rise + 0.25)
             {
                 break;
@@ -468,10 +488,13 @@ public partial class HandsStage : CanvasLayer
             float rise = Mathf.Clamp((float)(_glow / 0.30), 0f, 1f);
             float left = Mathf.Clamp(1f - (float)((_glow - 0.30) / work.Shine), 0f, 1f);
             Vector2 at = Screen((float)work.Spot);
-            // Un halo bleu : la seule couleur froide de la forge, elle saute aux yeux sur le fer rouge.
-            _glimmer.DrawCircle(at, 30f * rise, Inks.Halo with { A = 0.30f * rise });
+            // Un halo bleu : la seule couleur froide de la forge, elle saute aux yeux sur le fer rouge. Il passe à l'or dès
+            // que l'outil est au-dessus : c'est le moment de frapper.
+            bool ready = OnSpot(work);
+            Color tint = ready ? Inks.Gold : Inks.Halo;
+            _glimmer.DrawCircle(at, (ready ? 44f : 30f) * rise, tint with { A = (ready ? 0.45f : 0.30f) * rise });
             _glimmer.DrawArc(at, 15f + (26f * left), 0f, Mathf.Tau, 40, Inks.Outline with { A = 0.7f * rise }, 6f, true);
-            _glimmer.DrawArc(at, 15f + (26f * left), 0f, Mathf.Tau, 40, Inks.Halo with { A = rise }, 3f, true);
+            _glimmer.DrawArc(at, 15f + (26f * left), 0f, Mathf.Tau, 40, tint with { A = rise }, ready ? 5f : 3f, true);
             ItemSlot.DrawStar(_glimmer, at, (17f + (3f * Mathf.Sin((float)_time * 14f))) * rise, Colors.White);
         }
 
@@ -481,6 +504,13 @@ public partial class HandsStage : CanvasLayer
             var at = new Vector2((_glimmer.Size.X / 2f) + ((i - 1.5f) * 40f), 104f);
             Color color = i >= _blows.Count ? new Color(1f, 1f, 1f, 0.18f) : _blows[i] ? Inks.Gold : new Color(0.42f, 0.42f, 0.46f);
             ItemSlot.DrawStar(_glimmer, at, i < _blows.Count && _blows[i] ? 15f : 11f, color);
+        }
+
+        // Dessous, les lueurs qu'on peut encore laisser passer : elles s'éteignent une à une.
+        for (int i = 0; i < HammerWork.SpareGlimmers; i++)
+        {
+            var at = new Vector2((_glimmer.Size.X / 2f) + ((i - ((HammerWork.SpareGlimmers - 1) / 2f)) * 24f), 134f);
+            _glimmer.DrawCircle(at, 5f, i < work.Spare ? Inks.Halo : new Color(1f, 1f, 1f, 0.16f));
         }
     }
 

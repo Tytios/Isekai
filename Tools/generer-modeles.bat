@@ -12,3 +12,6 @@ for %%S in (personnages creatures monstres armes hall) do "%BLENDER%" -b -P "%~d
 
 rem La capitale : ses modeles, puis sa scene.
 for %%S in (generer_capitale batir_capitale) do "%BLENDER%" -b -P "%~dp0blender\%%S.py"
+
+rem Les enseignes, puis leur place devant chaque etablissement (en dernier : elles se posent sur les scenes).
+"%BLENDER%" -b -P "%~dp0blender\generer_enseignes.py"

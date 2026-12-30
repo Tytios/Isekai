@@ -57,15 +57,6 @@ public class VillagerTests
     }
 
     [Theory]
-    [InlineData(19.9, false)]
-    [InlineData(20, true)]
-    [InlineData(23.5, true)]
-    [InlineData(4.9, true)]
-    [InlineData(5, false)]
-    [InlineData(12, false)]
-    public void FamilyBed_IsForTheNight(double hour, bool ready) => Assert.Equal(ready, FamilyHome.BedIsReady(hour));
-
-    [Theory]
     [InlineData(1, 36, 18)]
     [InlineData(18, 36, 18)]
     [InlineData(30, 36, 30)]

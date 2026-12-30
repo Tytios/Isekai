@@ -182,7 +182,7 @@ public sealed partial class CombatSession
     /// sinon l'aperçu dévoilerait le début du tour des monstres.
     /// </para>
     /// </remarks>
-    public CombatSession CreatePreview()
+    public CombatSession CreatePreview(bool nobodyFalls = false)
     {
         var copies = _combatants.ToDictionary(c => c, c => c.CloneForPreview());
         foreach ((Combatant original, Combatant copy) in copies)
@@ -204,6 +204,7 @@ public sealed partial class CombatSession
             Outcome = Outcome,
             WinningTeam = WinningTeam,
             IsPreview = true,
+            NobodyFalls = nobodyFalls || NobodyFalls,
             Ground = Ground.Clone(),
             Wind = Wind,
             GrassBurns = GrassBurns,
@@ -317,7 +318,9 @@ public sealed partial class CombatSession
 
         int cost = Math.Max(0, card.Definition.Cost + combatant.AttackCostBonus - (combatant.HasMomentum ? combatant.Perks.Ease : 0));
         int less = (combatant.Perks.Has(HeroPower.QuickStart) && !combatant.HasAttacked ? 1 : 0)
-            + (combatant.Perks.Has(HeroPower.ColdBlood) && combatant.Hp * 3 < combatant.MaxHp ? 1 : 0);
+            + (combatant.Perks.Has(HeroPower.ColdBlood) && combatant.Hp * 3 < combatant.MaxHp ? 1 : 0)
+            // L'autre main suit d'elle-même : le deuxième coup, et lui seul.
+            + (combatant.HasTwoBlades && combatant.AttacksMade == 1 && card.Definition is { IsMagic: false, ItemId: null, MaxRange: <= 1 } ? 1 : 0);
         // Un pouvoir allège une attaque, il ne l'offre jamais.
         return less == 0 ? cost : Math.Max(Math.Min(1, cost), cost - less);
     }
@@ -512,6 +515,11 @@ public sealed partial class CombatSession
 
         if (definition.Targeting == CardTargeting.Enemy)
         {
+            if (target is { IsActive: false } gone && gone.Team != combatant.Team)
+            {
+                return Waste(combatant, card, gone, cost);
+            }
+
             if (target is null || !target.IsActive || target.Team == combatant.Team || !CanTargetFrom(definition, combatant.Position, target))
             {
                 return false;
@@ -916,7 +924,7 @@ public sealed partial class CombatSession
             return;
         }
 
-        int damage = PreviewDamage(source, target, amount, card);
+        int damage = Rolled(target, PreviewDamage(source, target, amount, card), card);
         int chance = CritChance(source, card);
         bool critical = !IsPreview && chance > 0 && _random.Next(0, 100) < chance;
         if (critical)
@@ -947,7 +955,7 @@ public sealed partial class CombatSession
         target.Block -= blocked;
         damage -= blocked;
         bool saved = damage >= target.Hp && target.LastChances > 0;
-        target.Hp = saved ? 1 : Math.Max(0, target.Hp - damage);
+        target.Hp = saved ? 1 : LifeAfter(target, damage);
         Events.Publish(new DamageDealtEvent(source, target, damage, blocked, critical && damage > 0));
         if (saved)
         {
@@ -1202,6 +1210,7 @@ public sealed partial class CombatSession
         combatant.HasParried = false;
         combatant.GaveItselfAway = false;
         Events.Publish(new TurnStartedEvent(combatant, Round));
+        Lead(combatant);
 
         ResolvePreparedStrike(combatant);
         ApplyStatusDamage(combatant);
@@ -1263,7 +1272,7 @@ public sealed partial class CombatSession
                 continue;
             }
 
-            combatant.Hp = Math.Max(0, combatant.Hp - damage);
+            combatant.Hp = LifeAfter(combatant, damage);
             Events.Publish(new StatusDamageEvent(combatant, card.Definition, damage));
             if (!combatant.IsAlive)
             {

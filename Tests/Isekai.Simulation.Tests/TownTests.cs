@@ -95,6 +95,10 @@ public class TownTests
         guild.RecordKill("slime");
         guild.RecordKill("slime");
         guild.TurnIn("slimes", bag, 0);
+        // Les points y seraient bientôt, mais il faut aussi avoir rendu cinq quêtes de son rang.
+        guild.AddRankPoints(40, Guild.QuestsPerRank - 2);
+        Assert.Null(guild.OpenExam);
+        Assert.Equal(0.8, guild.RankProgress, 3);
         bag.Add("wolf_pelt", 2);
         guild.Accept("pelts", bag, 0);
         QuestReward? reward = guild.TurnIn("pelts", bag, 0);
@@ -110,6 +114,7 @@ public class TownTests
         Assert.True(guild.PassExam());
         Assert.Equal(AdventurerRank.E, guild.Promote());
         Assert.Null(guild.OpenExam);
+        Assert.Equal(0, guild.RankQuests);
         Assert.Null(guild.Exam);
         Assert.Equal(QuestStatus.Available, guild.StatusOf(WolfHunt, bag, 0));
     }

@@ -178,7 +178,7 @@ public partial class CardResource : Resource
         string text = Description;
         foreach ((string key, int value) in values)
         {
-            text = text.Replace("{" + key + "}", value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            text = text.Replace("{" + key + "}", key == "dmg" ? DamageSpread.Text(value, DamageSpread.Of(Family)) : value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 
         return text;
@@ -232,6 +232,7 @@ public partial class CardResource : Resource
         ManaCost = ManaCost,
         CritBonus = CritBonus + (trait?.CritBonus ?? 0),
         Trait = trait,
+        Spread = DamageSpread.Of(Family),
         Effects = trait?.Engrave(Effects.Select(e => e.ToEffect(level)).ToArray()) ?? Effects.Select(e => e.ToEffect(level)).ToArray(),
         InHandMoveCostMultiplier = InHandMoveCostMultiplier,
         InHandAttackCostBonus = InHandAttackCostBonus,

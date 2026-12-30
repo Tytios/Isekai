@@ -224,9 +224,10 @@ Embellir sans ajouter un polygone ni refaire une texture : dans un style à face
 
 ### 6.2 Arbre de compétences (26/12/2026, demandé par l'auteur, réalisé)
 
-- Un point par niveau, à dépenser dans un ciel de 24 étoiles (touche T, ou « COMPÉTENCES » dans la pause). Quatre branches,
+- Un point par niveau, à dépenser dans un ciel de 25 étoiles (touche T, ou « COMPÉTENCES » dans la pause). Quatre branches,
   sans classe : **Lame** (frapper), **Rempart** (tenir), **Vent** (bouger, garder ses points), **Débrouille** (porter, trouver, entretenir).
 - Coûts de 1 à 3 points, 40 en tout : on ne prend pas tout avant longtemps. Une compétence ouvre la suivante.
+- **Ambidextre** (branche Vent, à mi-chemin, 2 points, 30/12/2026) : une arme à une main dans chaque main, voir §7.1 quater.
 - On oublie tout gratuitement dans un lieu sûr : essayer ne doit pas punir.
 - Aucune annonce : une petite étoile dorée sous le cadre du héros tant qu'il reste un point.
 - Mesuré : neuf compétences font passer un combat serré à un combat confortable, jamais un combat perdu à un combat gagné d'avance.
@@ -320,6 +321,12 @@ Ce sont les attaques, sorts et techniques utilisables en combat.
 **La lance** (26/12/2026, validée par l'auteur, réalisée) : l'arme de la bonne distance. Elle touche à deux cases, repousse, traverse
 une ligne, et se met **en arrêt** : le premier ennemi qui approche reçoit le coup et s'arrête net. De tout près, elle encombre.
 Deux chemins : l'arme de fortune (épieu durci, lance de silex, épieu de veneur) et la lance de garde, chez les armuriers.
+
+### 7.1 quater Dégâts en fourchette, et deux armes (30/12/2026, demandé par l'auteur, réalisé)
+
+- **Aucun coup ne fait toujours le même mal**, ni ceux du héros ni ceux des monstres. La largeur tient à l'arme : dague ±10 %, bouclier 15 %, épée et poings 20 %, lance, bâton et griffes 25 %, arc et magie 30 %, hache 45 %. La moyenne n'a pas bougé.
+- La carte, la visée et l'annonce de l'ennemi montrent « 3–5 », jamais un chiffre sûr. Règle : `DamageSpread`.
+- **Une arme dans chaque main** demande la compétence Ambidextre. Les deux donnent leurs cartes (trois au plus pour la main droite), mais pas leur force deux fois : c'est plus de choix, pas plus de dégâts.
 
 ### 7.2 Expérience et évolution des cartes (décidé)
 
@@ -428,6 +435,13 @@ Remplacé par les cartes de compétence rares. Pourrait revenir plus tard sous u
 **Changé le 28/12/2026 (demandé par l'auteur) : marcher se fait tout de suite.** Un clic sur une case bleue, et le héros y va. C'est la seule
 action directe ; les cartes attendent toujours dans la file. Si les cartes prévues ne portaient plus
 de là-bas, elles se jouent d'abord, puis le héros marche : la case le dit au survol. Un pas ne se reprend pas.
+
+**Changé le 30/12/2026 (demandé par l'auteur, réalisé) :**
+
+- **Gâcher est permis** : on peut viser une bête que la file aura déjà tuée. Le coup part dans le vide et ses points sont perdus ; à lui de compter.
+- **La Parade se prépare** : le héros se met en garde, et elle ne sert que si on l'attaque avant son prochain tour. Sa posture se voit ; celle du coup préparé l'emporte si les deux attendent.
+- **Qui mène donne les ordres** : le joueur ne commande que le groupe qu'il a formé. Venu aider des aventuriers, il voit ce que leur chef décide (« Tous sur… ») et en fait ce qu'il veut.
+- La flèche de visée sort de la carte et finit sur la cible, cerclée : rouge si elle est à portée, éteinte sinon.
 
 Le tour ne s'exécute plus action par action : le joueur **compose** son tour, puis le **valide**.
 
@@ -550,11 +564,11 @@ règle toujours la vitesse générale. Passer un combat trop facile a été refu
   Le nom et la distance s'écrivent quand on regarde vers le repère. Un but hors du champ reste au bord, du côté où tourner.
 - Discrète : ni cadre ni fond, petite et à demi transparente. Rien que la carte ne sache déjà. Absente en combat et sous un toit ; sous terre, elle ne montre que la sortie. Se coupe dans « Confort de lecture ».
 
-### 7.16 bis Quêtes suivies (28/12/2026, demandé par l'auteur, réalisé)
+### 7.16 bis Quête suivie (28/12/2026, refait le 30/12/2026, demandé par l'auteur, réalisé)
 
-- Trois quêtes au plus sous le cadre du héros en explorant : le but en quelques mots, le compte en hexagones ; elles s'effacent et reviennent quand l'une avance ; remplies, où aller. Ni cadre ni fenêtre.
-- De toutes sortes : guilde, villages à relever, services. Une nouvelle s'y met s'il reste de la place ; on choisit dans le carnet (J).
-- Seules les quêtes suivies ont leur losange d'or sur la boussole. Règles : `QuestTracking`.
+- **Une seule à la fois**, choisie dans le carnet (J) : son but en quelques mots sous le cadre du héros, le compte en hexagones. Ni cadre ni fenêtre.
+- Elle a son repère dans le monde et sur la boussole : la bête la plus proche, le lieu, ou la personne à qui la rendre.
+- De toutes sortes : guilde, villages à relever, services. Règles : `QuestTracking`.
 
 ### 7.17 Cadre du héros replié (26/12/2026, demandé par l'auteur, réalisé)
 
@@ -823,7 +837,9 @@ Inspiration Wartales : l'exploration devient un jeu d'approche. **Le combat s'en
 - **Détection** : chaque espèce a une portée et un angle de vue, une ouïe et une mémoire. Dans son dos, elle n'entend qu'un marcheur tout proche, mais une course s'entend 2,5 fois plus loin. Bosquets et collines cachent ; la nuit raccourcit la vue.
 - **Signes** : cône de vision au sol (bleu, puis doré), « ? » quand elle se méfie, « ! » quand elle a repéré le héros. Elle prévient les siens à moins de 15 m.
 - **Trois caractères** : *agressif* (charge et poursuit), *craintif* (détale plus vite qu'un sprint), *paisible* (ignore). Un monstre bien plus faible que le héros devient craintif.
-- **Semer un poursuivant** : le distancer jusqu'à ce qu'il perde la trace, ou rejoindre un camp ou un village.
+- **Un bruit intrigue (30/12/2026, demandé par l'auteur, réalisé)** : courir s'entend, même dans son dos. La bête s'arrête, se demande, va voir d'où ça vient et regarde autour d'elle ; elle repère le héros, ou rentre chez elle. Le bruit seul ne la fait jamais charger, sauf tout près.
+- **Une poursuite a une fin (30/12/2026)** : 30 m autour de l'endroit où elle a commencé, plus 4 m par seconde de mémoire de l'espèce, et 30 % de plus pour un alpha. Au-delà, la bête abandonne et retourne à son territoire.
+- **Semer un poursuivant** : sortir de cette zone, le distancer jusqu'à ce qu'il perde la trace, ou rejoindre un camp ou un village.
 - **Initiative** : voir §9.1 bis.
 - **Cerf de brume** (`mist_stag`) : première proie craintive. Seule une marche dans son angle mort permet de l'attraper. Il lâche du bois de brume, bien payé, et cherche à fuir pendant le combat.
 - Règles : `World/Stalking.cs` et `Progression/Breath.cs`. À deux, les monstres traquent de la même façon le plus proche des deux joueurs (25/12/2026).
@@ -844,10 +860,17 @@ Inspiration Wartales : l'exploration devient un jeu d'approche. **Le combat s'en
 
 - Au pied des ruines, le jeu **propose** de les visiter. On voit ses chances avant de lancer, et on peut renoncer sans rien perdre.
 - **Deux dés à six faces, plus des bonus, contre un score à battre** : 6 en doux, 7 en normal, 8 en rude ; un ou deux de plus loin du départ. Double 1 rate toujours, double 6 réussit toujours. Se préparer compte : connaître le lieu (une rumeur), être accompagné, venir de jour et reposé.
-- **Réussi** : le butin. **Raté** : l'alpha de l'espèce la plus proche se réveille, plus fort que ceux de son niveau. Il garde les ruines jusqu'à ce qu'on le batte ; le butin est alors au vainqueur. Un raté coûte donc un combat, jamais le butin.
+- **Réussi** : le butin, à prendre soi-même (§9.2 bis). **Raté** : l'alpha de l'espèce la plus proche se réveille, plus fort que ceux de son niveau. Il garde les ruines jusqu'à ce qu'on le batte ; le butin est alors au vainqueur. Un raté coûte donc un combat, jamais le butin.
 - Le tirage dépend de la graine du monde et du lieu : recharger la partie ne change rien.
 - **Difficulté** (Options) : douce, normale, rude. Elle change le score à battre, les dégâts des monstres et l'alpha. Réglée avec `--balance`.
 - **Droits** : lancer des dés contre un score est une mécanique, et une mécanique n'est en principe pas protégée. Les noms, logos et textes le sont (« Donjons & Dragons », « d20 System »…) : on n'en reprend aucun. (Ce n'est pas un avis de juriste.)
+
+### 9.2 bis Ramasser soi-même (30/12/2026, demandé par l'auteur, réalisé)
+
+- Rien n'entre plus tout seul dans le sac : après un combat ou une fouille, un sac est posé par terre. On l'ouvre, on prend ce qu'on veut, on laisse le reste.
+- **Sur les bêtes** : cinq minutes pour le héros, puis deux où les aventuriers de passage se servent, puis plus rien. **Dans un lieu** : il attend que l'endroit se remplisse de nouveau, quatre jours plus tard.
+- C'est du temps de jeu : la pause l'arrête, une nuit de sommeil non. Règles : `LootHeap`.
+- **Le bilan de combat est replié** : des icônes et des « + ». Un clic le déplie, carte par carte.
 
 ### 9.3 Bêtes de région (27/12/2026, validé par l'auteur, réalisé ; noms et textes provisoires)
 
@@ -1004,6 +1027,8 @@ Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou 
 - **Titres** : curieux (sans maître), novice (admis), apprenti (niveau 3), compagnon (4), artisan (5), maître (6). Paliers : 12, 40, 100, 220 et 420 XP.
 - **Du nouveau à chaque niveau** : aucun métier de fabrication n'a de niveau vide jusqu'au cinquième (contrôlé automatiquement, comme le nombre de pièces à faire par niveau : douze au plus). Récolte : chaque niveau au-dessus du nécessaire donne 20 % de chances d'un exemplaire de plus ; le bûcheron trouve le bois de cœur au niveau 3.
 - **Pierre à aiguiser** : aiguise l'arme pour le prochain combat.
+- **Au plus vite (30/12/2026, demandé par l'auteur, réalisé)** : sans atelier, un second bouton fabrique sans le petit jeu ; jamais de pièce parfaite par ce chemin. Dans le petit jeu, une ligne dit quoi faire (« ATTENDS LA LUEUR », « CLIC : FRAPPE ! ») ; quatre coups sur quatre dans la lueur font la pièce parfaite.
+- **Les fruits soignent hors combat** : goyavier +2 PV, letchi +4 PV.
 - **Gestes à la première personne (réalisé)** : marteler et panser se voient dans les mains du héros (`HandsStage`) ; ÉCHAP passe le geste.
 
 ### 10.5 Hall de guilde et tableau de quêtes (23/12/2026, demandé par l'auteur, réalisé)
@@ -1077,6 +1102,11 @@ Règles dans la simulation : `TavernBrawl` (déroulé des bagarres), `TavernDeco
 
 - Plus aucune quête prioritaire n'apparaît en exploration. Le tableau est revu le matin ; il porte au plus une annonce rouge, que l'on découvre en le lisant.
 
+### 10.5 bis Le comptoir en onglets (30/12/2026, demandé par l'auteur, réalisé)
+
+- Rendre, conseils, rang : un sujet par onglet, une fenêtre qui ne change pas de taille.
+- Les conseils de Lysette disent où chercher, quand, et de quoi se méfier.
+
 ### 10.5 ter Contrats à condition (29/12/2026, demandé par l'auteur, réalisé)
 
 - Une chasse sur deux porte au bas du papier une condition facultative, avec la mauvaise raison de celui qui paie (« En trois tours. J'ai une tarte au four. »). Dix conditions, dans `Data/Clauses`, à deux phrases chacune.
@@ -1120,14 +1150,13 @@ L'univers et l'histoire du héros sont dans `Docs/lore.md`.
 - Fiches : `Data/Villagers/garin.tres`, `ysane.tres`, `firmin.tres`. `IsKin` : l'habitant prend la peau du héros. `Home` : sa maison.
 - Un lieu du village dont le marqueur porte la métadonnée `yaw` (`gate`, `family`, `bench`, `belfry`) est un poste précis : on s'y
   tient sans décalage, tourné dans cette direction.
-- **La maison familiale** (25/12/2026, choix de Claude, à confirmer par l'auteur) : le lit du héros y est gratuit, mais seulement
-  de 20 h à 5 h. La soupe d'Ysane rend les PV jusqu'à la moitié, jamais plus. L'auberge garde son métier : un lit à toute
-  heure, et des repas qui rendent plus fort. Règles : `FamilyHome` (`Trade.cs`). La marmite reste tiède quand Ysane dort ; la
+- **La maison familiale** : le lit du héros y est gratuit, à toute heure (30/12/2026, demandé par l'auteur). La soupe d'Ysane rend les PV jusqu'à la moitié, jamais plus. L'auberge garde son métier : un lit
+  partout ailleurs, et des repas qui rendent plus fort. Règles : `FamilyHome` (`Trade.cs`). La marmite reste tiède quand Ysane dort ; la
   guilde de la capitale loue ses lits, les autres guildes indiquent l'auberge (29/12/2026).
 
 ### 10.10 Épreuves de rang (26/12/2026, validé par l'auteur, réalisé ; textes et examinateurs provisoires)
 
-- Les points de rang ouvrent la porte, l'épreuve la fait passer. Une épreuve perdue se retente quand on veut.
+- Les points de rang et **cinq quêtes de son rang au moins** (30/12/2026, demandé par l'auteur) ouvrent la porte, l'épreuve la fait passer. Une épreuve perdue se retente quand on veut.
 - E : duel contre Hilda. D : un hobgobelin, seul. C : le Puits des Fileuses, seul. B : duel contre Ludmilla. A : les Forges
   d'en bas, seul. S : le chevalier de la mort, seul.
 
@@ -1184,6 +1213,11 @@ Les lieux habités ne sont plus une simple interface : on y entre et on s'y prom
     - Les autres façades de la capitale restent fermées, le château aussi.
   - À deux, on se voit dans le hameau, le hall et la taverne ; pendant qu'un joueur visite, les monstres continuent de vivre autour de l'autre (25/12/2026).
 
+### 11.1 bis Des enseignes qu'on lit de loin (30/12/2026, demandé par l'auteur, réalisé)
+
+- Chaque établissement a la sienne, en fer forgé, avec un blason qui luit de nuit : chope, hexagone de la guilde, enclume, bourse, fer à cheval, bouclier fendu, hache, bobine, fiole, feuille. Jamais de croix ni de signe religieux.
+- La taverne du premier hameau est sur la place, visible dès l'entrée. Modèles et pose : `Tools/blender/generer_enseignes.py`.
+
 ### 11.2 Combegrise, village de mineurs (24/12/2026, demandé par l'auteur, réalisé ; nom provisoire)
 
 - Au sud du premier village : chevalement, haut fourneau, entrée de mine. Il a ses habitants, sa guilde, sa taverne (La Lampe Basse) et ses dix quêtes. On s'y méfie des étrangers : la réputation y commence plus bas.
@@ -1206,6 +1240,13 @@ Le monde avance par quarts de journée, que le héros regarde ou non. Tout est d
 - **Mesurer** : `--balance=world` fait vivre le monde 400 jours sans personne. Mesure du 24/12/2026 : environ 200 monstres du début à la fin, une dizaine d'alphas pour 59 territoires, prix moyen entre ×1,05 et ×1,14 du prix normal.
 - **Plus tard** : guilde marchande.
 
+### 11.4 bis Des aventuriers qui ont un sac et une bourse (30/12/2026, demandé par l'auteur, réalisé)
+
+- Chaque groupe porte ce qu'il a vraiment ramassé, jusqu'à 40 pièces, et l'argent qu'il a vraiment gagné. Rien ne sort de nulle part.
+- **Ils vendent au prix du jour**, ce qui le fait baisser. Sous 60 % du prix habituel, ils gardent pour la ville d'après : le marché ne s'effondre pas.
+- Ils s'équipent à l'étal avec leur bourse, sans la vider, et revendent leur pièce la plus modeste. Règles : `PartyPack`, `Market`.
+- **Racheter** : ce que le héros a vendu a son propre onglet chez le marchand.
+
 ### 11.5 Marchands ambulants, bandits et escortes (24/12/2026, demandé par l'auteur, réalisé)
 
 - **Maude Treize-Essieux et Anselme** vont d'un village à l'autre en carriole. On peut les arrêter, acheter, vendre et demander où tel objet se vend bien.
@@ -1226,6 +1267,11 @@ Le monde avance par quarts de journée, que le héros regarde ou non. Tout est d
 - Au feu de camp, deux choix faits d'avance qu'un clic change : quoi manger, quoi entretenir. Puis on dort jusqu'au matin.
 - Nourri, on retrouve tous ses PV et l'endurance du plat ; le ventre vide, 60 % de ce qui manque. L'entretien rend un quart de la solidité, jamais au-dessus des trois quarts.
 - Le risque d'être réveillé vient de l'éloignement du village (30 % au plus) et des bêtes proches (20 % chacune), 60 % en tout. Une phrase le dit avant de dormir. Réveillé, on n'a repris que la moitié, il est deux heures du matin, et la bête frappe la première.
+
+### 11.6 ter Une nuit dans un lit (30/12/2026, demandé par l'auteur, réalisé)
+
+- On dort quand on veut, chez soi comme à l'auberge. L'écran s'assombrit, le ciel tourne, puis le matin raconte en quelques lignes ce que le monde a fait : prix, aventuriers, bêtes, annonces.
+- Le monde a vraiment vécu ces heures : ce ne sont pas des phrases tirées au sort.
 
 ### 11.7 Le temps passe quand on n'est pas là (24/12/2026, validé par l'auteur, réalisé)
 

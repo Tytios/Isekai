@@ -22,6 +22,9 @@ public sealed record WeaponSet(string Name, CardPiles Cards)
 
     public int CritChance { get; init; }
 
+    /// <summary>Une arme dans chaque main (voir <see cref="Combatant.HasTwoBlades"/>).</summary>
+    public bool HasTwoBlades { get; init; }
+
     public IReadOnlyList<ComboDefinition> Combos { get; init; } = Array.Empty<ComboDefinition>();
 
     internal WeaponSet Copy() => this with { Cards = new CardPiles(Cards) };

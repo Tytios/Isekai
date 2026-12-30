@@ -45,6 +45,7 @@
 [ext_resource type="Resource" path="res://Data/Perils/broken_teeth.tres" id="peril_broken_teeth"]
 [ext_resource type="Resource" path="res://Data/Perils/hollow_moor.tres" id="peril_hollow_moor"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/gestures/die.glb" id="die"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/props/sack.glb" id="heap"]
 [ext_resource type="Resource" path="res://Data/atmosphere.tres" id="29_atmosphere"]
 [ext_resource type="Resource" path="res://Data/catalog.tres" id="31_catalog"]
 [ext_resource type="Resource" path="res://Data/Items/rare_recipe.tres" id="32_recipe"]
@@ -229,6 +230,7 @@ RuinLoot = [SubResource("ruin_loot_recipe"), SubResource("ruin_loot_relic"), Sub
 Villages = Array[Object]([ExtResource("26_village"), ExtResource("26_mine"), ExtResource("26_capital"), ExtResource("26_essarts"), ExtResource("26_valronce"), ExtResource("26_hauteclame")])
 Perils = [ExtResource("peril_creaking_wood"), ExtResource("peril_broken_teeth"), ExtResource("peril_hollow_moor")]
 DieModel = ExtResource("die")
+HeapModel = ExtResource("heap")
 GuildHallScene = ExtResource("28_hall")
 MapFont = ExtResource("map_font")
 MapFog = ExtResource("map_fog")

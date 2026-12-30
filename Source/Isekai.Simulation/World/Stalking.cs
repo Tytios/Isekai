@@ -43,6 +43,19 @@ public readonly record struct Senses(float SightRange, float SightHalfAngle, flo
     public Senses Asleep() => new(0f, 0f, HearingRange * 0.6f);
 }
 
+/// <summary>Ce qu'une créature perçoit à un instant.</summary>
+/// <param name="Rate">Voir <see cref="Stalking.NoticeRate"/>.</param>
+/// <param name="Seen">Elle le voit, ou le sent.</param>
+/// <param name="Loudness">Force du bruit à son oreille : 0, rien ; 1, tout contre elle.</param>
+public readonly record struct Perception(float Rate, bool Seen, float Loudness)
+{
+    /// <summary>
+    /// Jusqu'où monte sa vigilance. Un bruit seul l'intrigue et la fait venir, il ne lui dit pas qui c'est ; à moins qu'on
+    /// ne lui coure dans les jambes.
+    /// </summary>
+    public float Ceiling => Seen || Loudness >= Stalking.TooClose ? 1f : 0.95f;
+}
+
 /// <summary>
 /// Détection en temps réel pendant l'exploration (notes de conception §9.1) : la vue a un angle mort,
 /// l'ouïe n'en a pas. Sans moteur, donc testable et réutilisable par un serveur.
@@ -67,6 +80,18 @@ public static class Stalking
     /// <summary>Allure du héros accroupi, par rapport à la marche.</summary>
     public const float CrouchSpeed = 0.5f;
 
+    /// <summary>À partir de cette force, plus de doute : le bruit est juste derrière elle.</summary>
+    public const float TooClose = 0.6f;
+
+    /// <summary>Elle vérifie d'où venait le bruit, puis attend un peu avant de repartir (secondes).</summary>
+    public const float InquirySeconds = 9f;
+
+    /// <summary>
+    /// Jusqu'où une créature poursuit, en mètres depuis l'endroit où elle s'est lancée. Les plus tenaces, qui oublient
+    /// lentement, vont plus loin ; aucune ne suit le héros à l'infini.
+    /// </summary>
+    public static float ChaseRange(float memory, bool alpha) => (30f + (4f * memory)) * (alpha ? 1.3f : 1f);
+
     /// <summary>
     /// Vitesse à laquelle la créature se rend compte de la présence du héros, par seconde (1 : une
     /// seconde suffit). 0 : elle ne perçoit rien.
@@ -78,12 +103,18 @@ public static class Stalking
     /// <param name="clearSight">Rien ne cache le héros (bosquet, colline).</param>
     /// <param name="darkness">Obscurité, de 0 (plein jour) à 1 (nuit noire).</param>
     public static float NoticeRate(Senses senses, float distance, float angle, HeroPace pace, bool clearSight, float darkness = 0f)
+        => Perceive(senses, distance, angle, pace, clearSight, darkness).Rate;
+
+    /// <inheritdoc cref="NoticeRate"/>
+    public static Perception Perceive(Senses senses, float distance, float angle, HeroPace pace, bool clearSight, float darkness = 0f)
     {
-        float rate = 0f;
+        float rate = 0f, loudness = 0f;
+        bool seen = false;
         bool low = pace is HeroPace.Crouching or HeroPace.Hiding;
         float sight = senses.SightRange * (1f - ((1f - NightSight) * Math.Clamp(darkness, 0f, 1f))) * (low ? CrouchSight : 1f);
         if (clearSight && distance <= sight && angle <= senses.SightHalfAngle)
         {
+            seen = true;
             float nearness = 1f - (distance / sight);
             float glaring = pace switch { HeroPace.Still => 0.6f, HeroPace.Sprinting => 1.6f, HeroPace.Crouching => 0.55f, HeroPace.Hiding => 0.3f, _ => 1f };
             rate = (0.45f + (2.1f * nearness)) * glaring;
@@ -92,17 +123,20 @@ public static class Stalking
         float hearing = senses.HearingRange * pace switch { HeroPace.Still or HeroPace.Hiding => 0f, HeroPace.Sprinting => SprintNoise, HeroPace.Crouching => CrouchNoise, _ => 1f };
         if (hearing > 0f && distance <= hearing)
         {
-            rate = Math.Max(rate, 0.7f + (1.2f * (1f - (distance / hearing))));
+            // Une course s'entend tout de suite ; un pas, seulement si on y prête attention.
+            loudness = 1f - (distance / hearing);
+            rate = Math.Max(rate, pace == HeroPace.Sprinting ? 1.6f + (2f * loudness) : 0.7f + (1.2f * loudness));
         }
 
         if (distance <= senses.SmellRange)
         {
             // Le flair n'a ni angle mort ni nuit, et s'accroupir n'y change rien : contre une bête, il faut
             // faire vite. Il s'ajoute au reste, sans quoi un loup n'entendrait pas mieux qu'un bandit.
+            seen = true;
             rate += 0.22f + (0.55f * (1f - (distance / senses.SmellRange)));
         }
 
-        return rate;
+        return new Perception(rate, seen, loudness);
     }
 
     /// <summary>Qui joue en premier quand ils se rejoignent ? Le premier des deux qui s'est lancé sur l'autre.</summary>
@@ -146,8 +180,9 @@ public sealed class Awareness
     /// <param name="rate">Voir <see cref="Stalking.NoticeRate"/>.</param>
     /// <param name="seconds">Temps écoulé.</param>
     /// <param name="memory">Secondes pendant lesquelles elle reste en alerte sans plus rien percevoir.</param>
+    /// <param name="ceiling">Voir <see cref="Perception.Ceiling"/>.</param>
     /// <returns>Vrai à l'instant où elle repère le héros.</returns>
-    public bool Tick(float rate, float seconds, float memory)
+    public bool Tick(float rate, float seconds, float memory, float ceiling = 1f)
     {
         if (Alerted)
         {
@@ -162,7 +197,7 @@ public sealed class Awareness
             return false;
         }
 
-        Level = rate > 0f ? Math.Min(1f, Level + (rate * seconds)) : Math.Max(0f, Level - (Forgetting * seconds));
+        Level = rate > 0f ? Math.Max(Level, Math.Min(ceiling, Level + (rate * seconds))) : Math.Max(0f, Level - (Forgetting * seconds));
         return Level >= 1f && Alert();
     }
 
