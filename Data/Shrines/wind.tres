@@ -22,3 +22,6 @@ Choice = "LAISSER UNE PIÈCE"
 Answer = "Le ton change : {quoi}, {lieu}."
 Silence = "Le même air, encore. Le ciel ne bougera pas de sitôt."
 Later = "Elle a déjà sifflé pour toi. Le rappel est payant, et tu n’as pas le bon ticket."
+Boon = 5
+BoonName = "vent"
+BoonText = "Le vent emporte ton bruit et ton odeur, jusqu’à demain."

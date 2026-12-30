@@ -212,6 +212,9 @@ public sealed record WorldSave
     /// <summary>Lieux de croyance : jour de la dernière visite, par dalle « q,r ». Absent des anciennes sauvegardes : aucune.</summary>
     public Dictionary<string, int> ShrineDays { get; init; } = new();
 
+    /// <summary>Bénédictions reçues des petits dieux. Absentes des anciennes sauvegardes : aucune.</summary>
+    public List<World.Blessing> Blessings { get; init; } = new();
+
     /// <summary>Cases déjà vues (carte du monde), voir <see cref="World.CellRuns"/>. Vide dans les anciennes sauvegardes.</summary>
     public List<string> Explored { get; init; } = new();
 

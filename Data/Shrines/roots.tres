@@ -22,3 +22,6 @@ Choice = "LAISSER UNE PIÈCE"
 Answer = "Une racine pointe comme un doigt : {quoi}, {lieu}."
 Silence = "Un gland tombe sur ta tête. C’est peut-être une réponse."
 Later = "La pièce a disparu. Le gland est resté."
+Boon = 1
+BoonName = "forêt"
+BoonText = "+1 à tes 3 prochaines plantes ou bûches, d’ici demain."

@@ -22,3 +22,6 @@ Choice = "LAISSER UNE PIÈCE"
 Answer = "Le pic vibre et penche : {quoi}, {lieu}."
 Silence = "Il réfléchit. À son rythme, repasse dans mille ans."
 Later = "Il a déjà cédé une fois aujourd’hui. N’en demande pas trop."
+Boon = 3
+BoonName = "pierre"
+BoonText = "+1 à tes 3 prochains filons, d’ici demain."

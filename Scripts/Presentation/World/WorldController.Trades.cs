@@ -573,11 +573,19 @@ public partial class WorldController : IBagHost, ICraftHost
             return;
         }
 
-        _collection = Simulation.Progression.Collection.Find(_collection, result.ItemId, result.Count);
+        int count = result.Count;
+        if (_blessings.Use(spot.Data.Profession == Profession.Miner ? Boon.Ore : Boon.Plants, PlaySeconds))
+        {
+            count++;
+            _inventory.Add(result.ItemId, 1);
+            RefreshExplorationHud();
+        }
+
+        _collection = Simulation.Progression.Collection.Find(_collection, result.ItemId, count);
         ItemResource? item = _itemsById.GetValueOrDefault(result.ItemId);
-        _toasts.Show(item?.Icon, $"{item?.Name ?? result.ItemId}  +{result.Count}");
+        _toasts.Show(item?.Icon, $"{item?.Name ?? result.ItemId}  +{count}");
         AnnounceXp(spot.Data.Profession, _crafts.Xp(spot.Data.Profession) - xp);
-        Log.Info(LogCategory, $"Récolte : {result.ItemId} x{result.Count} ({spot.Data.Profession}, XP {_crafts.Xp(spot.Data.Profession)}).");
+        Log.Info(LogCategory, $"Récolte : {result.ItemId} x{count} ({spot.Data.Profession}, XP {_crafts.Xp(spot.Data.Profession)}).");
         AnnounceTrade(spot.Data.Profession, result.LevelUp);
         if (result.LevelUp)
         {

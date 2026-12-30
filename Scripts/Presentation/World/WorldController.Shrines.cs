@@ -25,6 +25,9 @@ public partial class WorldController
     /// <summary>Jour de la dernière visite, par dalle.</summary>
     private readonly Dictionary<HexCoord, int> _shrineDays = new();
 
+    /// <summary>Bénédictions des petits dieux : une offrande par jour et par dieu, quel que soit l'autel.</summary>
+    private readonly Blessings _blessings = new();
+
     private const float ShrineReach = 3f, SpireReach = 4.4f;
 
     /// <summary>À poser après tout le reste : aucun donjon, aucune ruine, aucun repère d'une partie commencée ne bouge.</summary>
@@ -166,13 +169,26 @@ public partial class WorldController
         }
     }
 
+    /// <summary>Ce qui agit en ce moment, sur une ligne : « BÉNÉDICTION : FORÊT ×2, VENT ».</summary>
+    private string BlessingsText()
+    {
+        var active = _blessings.Active(PlaySeconds).Select(b => (Of: Catalog.Shrines.FirstOrDefault(s => s.Boon == b.Boon), b.Left)).Where(b => b.Of is not null)
+            .Select(b => GameTranslation.Say(b.Of!.BoonName).ToUpperInvariant() + (b.Left > 0 ? $" ×{b.Left}" : string.Empty)).ToList();
+        return active.Count == 0 ? string.Empty : $"\nBÉNÉDICTION : {string.Join(", ", active)}";
+    }
+
+    /// <summary>Élumine reçoit une fois par jour et par lieu ; un petit dieu, une fois par jour, où qu'on le trouve.</summary>
+    private bool Listens(Shrine shrine)
+        => shrine.Data.Boon != Boon.None ? _blessings.Listens(shrine.Data.Boon, Today) : Shrines.IsListening(_shrineDays.TryGetValue(shrine.Cell, out int day) ? day : null, Today);
+
     private void OpenShrine(Shrine shrine)
     {
         ShrineResource data = shrine.Data;
-        bool Listening() => Shrines.IsListening(_shrineDays.TryGetValue(shrine.Cell, out int day) ? day : null, Today);
+        bool Listening() => Listens(shrine);
+        string text = data.BoonText.Length > 0 ? $"{data.Text}\n{data.BoonText}" : data.Text;
         StopWalking();
         _heroView.FaceTowards(shrine.View.GlobalPosition);
-        _choiceMenu.Open(data.Name, Listening() ? data.Text : data.Later, () => !Listening() ? System.Array.Empty<MenuChoice>() : new[]
+        _choiceMenu.Open(data.Name, Listening() ? text : data.Later, () => !Listening() ? System.Array.Empty<MenuChoice>() : new[]
         {
             new MenuChoice(data.Price > 0 ? $"{data.Choice}  ·  {Coins.Text(data.Price).ToUpperInvariant()}" : data.Choice, () => Honor(shrine), _purse.Copper >= data.Price),
         });
@@ -191,7 +207,11 @@ public partial class WorldController
             Game.Instance.Audio.Play(Sfx.Coins);
         }
 
-        _shrineDays[shrine.Cell] = Today;
+        if (!_blessings.Receive(data.Boon, Today, PlaySeconds))
+        {
+            _shrineDays[shrine.Cell] = Today;
+        }
+
         string said = data.Silence;
         if (data.Gift == ShrineGift.Rest)
         {
@@ -201,6 +221,11 @@ public partial class WorldController
         else if (Whisper(shrine) is { } told)
         {
             said = data.Answer.Replace("{quoi}", told.What).Replace("{lieu}", told.Where);
+        }
+
+        if (data.BoonText.Length > 0)
+        {
+            said = $"{said}\n{data.BoonText}";
         }
 
         RefreshExplorationHud();
@@ -293,10 +318,13 @@ public partial class WorldController
             _purse.Earn(kind.Price);
             string said = Honor(of[0]);
             Probe(said.Length > 0 && !said.Contains('{') && _purse.Copper == before, $"{kind.Id} répond : {said}");
-            Probe(!Shrines.IsListening(_shrineDays[of[0].Cell], Today) && Shrines.IsListening(_shrineDays[of[0].Cell], Today + 1), $"{kind.Id} répond deux fois le même jour");
+            Probe(of.All(s => kind.Boon == Boon.None || !Listens(s)) && !Listens(of[0]), $"{kind.Id} répond deux fois le même jour");
+            Probe(kind.Boon == Boon.None || (_blessings.Has(kind.Boon, PlaySeconds) && VillageHudText().Contains(GameTranslation.Say(kind.BoonName).ToUpperInvariant())), $"{kind.Id} : pas de bénédiction, ou on ne la voit pas");
         }
 
+        Probe(CaptureSave().World.Blessings.Count == Catalog.Shrines.Count(s => s.Boon != Boon.None), "une bénédiction n'est pas sauvegardée");
         _shrineDays.Clear();
+        _blessings.Restore(System.Array.Empty<Blessing>());
     }
 
     /// <summary>Un sanctuaire se visite pour de bon : on y entre depuis la porte du village, et les fidèles aussi.</summary>

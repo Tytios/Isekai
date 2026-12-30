@@ -22,3 +22,6 @@ Choice = "LAISSER UNE PIÈCE"
 Answer = "Des ronds dans la pierre creuse, puis dans l’eau : {quoi}, {lieu}."
 Silence = "Une bulle remonte. Elle ronfle."
 Later = "Chut. Elle vient de se rendormir."
+Boon = 2
+BoonName = "lac"
+BoonText = "Le poisson mord plus vite et se ferre mieux, jusqu’à demain."

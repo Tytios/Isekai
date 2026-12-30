@@ -190,11 +190,12 @@ public sealed class FishingLine
     /// <param name="seed">Graine du monde.</param>
     /// <param name="cast">Numéro du lancer.</param>
     /// <param name="reach">Largeur de bande que donne la canne.</param>
-    public FishingLine(Catch fish, int seed, int cast, double reach = 1)
+    /// <param name="eager">Le poisson est pressé : il mord en moitié moins de temps.</param>
+    public FishingLine(Catch fish, int seed, int cast, double reach = 1, bool eager = false)
     {
         Fish = fish;
         _random = Draw.For(seed, "fish-line", cast);
-        _biteAt = 3 + (_random.Next(0, 61) / 10.0);
+        _biteAt = (3 + (_random.Next(0, 61) / 10.0)) * (eager ? 0.5 : 1);
         // Il goûte avant de mordre : une ou deux petites secousses, à ne pas confondre.
         for (double at = 1.2 + (_random.Next(0, 12) / 10.0); at < _biteAt - 0.7; at += 1.4 + (_random.Next(0, 16) / 10.0))
         {

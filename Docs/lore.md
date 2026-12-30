@@ -150,6 +150,7 @@ Les noms, les formes et les gestes sont de Claude **[P]**.
   - **Les haltes**, loin des villages vivants : les mêmes lames, plus petites et sans toit, au bord des routes.
   - Sa couleur est l'or, jamais le bleu (c'est celui du Témoin). Les villages morts n'ont plus de sanctuaire, seulement une halte.
 - **Les petits dieux**, sans clergé, sans livre et sans lieu de culte : chacun a ses fidèles, son terrain et ses autels.
+  Contre une offrande, il accorde une bénédiction mineure dans son domaine, une fois par jour **[A]**.
   - **Ceux des Racines**, dans la forêt : une souche creuse sous un chapeau de champignon. Bûcherons et cueilleurs.
   - **La Dormeuse**, au fond du lac : un filet tendu et une pierre creuse. Les pêcheurs lui parlent tout bas.
   - **Le Vieux Têtu**, dans la pierre : une dalle, une lanterne, un pic planté. Les mineurs le saluent avant de creuser.

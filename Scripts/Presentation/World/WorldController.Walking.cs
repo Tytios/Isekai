@@ -298,7 +298,7 @@ public partial class WorldController
         LookAround();
         RefreshFog(walking: true);
         SaveIfDue();
-        if (_stamina.WalkStep(Weather.Effort))
+        if (_stamina.WalkStep(Weather.Effort * (_blessings.Has(Boon.Road, PlaySeconds) ? Blessings.RoadEffort : 1f)))
         {
             RefreshExplorationHud();
         }

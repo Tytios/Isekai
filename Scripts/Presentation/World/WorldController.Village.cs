@@ -396,6 +396,7 @@ public partial class WorldController : IVillageHost
         string weather = WeatherText();
         return $"{Coins.Text(_purse.Copper).ToUpperInvariant()}   ·   RANG {_guild.Rank}"
             + (weather.Length > 0 ? $"\n{weather}" : string.Empty)
+            + BlessingsText()
             + (ActiveMeal is { } meal ? $"\nREPAS : {meal.Name}" : string.Empty)
             + (_hunt is not null ? $"\nCHASSE : {HuntText().Replace(" : ", ",\n", System.StringComparison.Ordinal)}" : string.Empty)
             + (_guild.Exam is { } exam ? $"\nÉPREUVE DU RANG {exam.Rank} : {ExamText()}" : string.Empty);

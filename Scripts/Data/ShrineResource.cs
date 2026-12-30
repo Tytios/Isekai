@@ -77,6 +77,18 @@ public partial class ShrineResource : Resource
     [Export(PropertyHint.Range, "0,20")]
     public int Price { get; set; }
 
+    /// <summary>Bénédiction mineure du petit dieu, une fois par jour quel que soit l'autel.</summary>
+    [Export]
+    public Boon Boon { get; set; }
+
+    /// <summary>Son nom à l'écran, en un mot : « Bénédiction : lac ».</summary>
+    [Export]
+    public string BoonName { get; set; } = string.Empty;
+
+    /// <summary>Son effet, en quelques mots, montré avant l'offrande et après.</summary>
+    [Export]
+    public string BoonText { get; set; } = string.Empty;
+
     /// <summary>Le mot à côté de la touche.</summary>
     [Export]
     public string Word { get; set; } = string.Empty;

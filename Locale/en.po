@@ -24190,3 +24190,43 @@ msgstr "{0}\n+{1} stamina"
 #: ajout
 msgid "veiller un moment"
 msgstr "keep watch a while"
+
+#: ajout
+msgid "+1 à tes 3 prochaines plantes ou bûches, d’ici demain."
+msgstr "+1 on your next 3 plants or logs, until tomorrow."
+
+#: ajout
+msgid "lac"
+msgstr "lake"
+
+#: ajout
+msgid "Le poisson mord plus vite et se ferre mieux, jusqu’à demain."
+msgstr "Fish bite sooner and hook more easily, until tomorrow."
+
+#: ajout
+msgid "pierre"
+msgstr "stone"
+
+#: ajout
+msgid "+1 à tes 3 prochains filons, d’ici demain."
+msgstr "+1 on your next 3 veins, until tomorrow."
+
+#: ajout
+msgid "chemin"
+msgstr "road"
+
+#: ajout
+msgid "Marcher te fatigue deux fois moins, jusqu’à demain."
+msgstr "Walking tires you half as much, until tomorrow."
+
+#: ajout
+msgid "vent"
+msgstr "wind"
+
+#: ajout
+msgid "Le vent emporte ton bruit et ton odeur, jusqu’à demain."
+msgstr "The wind carries off your noise and your scent, until tomorrow."
+
+#: ajout
+msgid "BÉNÉDICTION : {0}"
+msgstr "BLESSING: {0}"
