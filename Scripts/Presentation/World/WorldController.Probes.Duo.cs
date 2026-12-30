@@ -8,6 +8,7 @@ using Isekai.Presentation.UI;
 using Isekai.Simulation.Network;
 using Isekai.Simulation.Progression;
 using Isekai.Simulation.Town;
+using Isekai.Simulation.World;
 
 namespace Isekai.Presentation.World;
 
@@ -45,6 +46,7 @@ public partial class WorldController
         _deadParties.Add(DuoMark);
         _partyMoods[DuoMark] = 12;
         _playSecondsAtLoad += 5000;
+        _blessings.Receive(Boon.Ore, Today, PlaySeconds);
     }
 
     /// <summary>Personne ne doit attaquer l'ami avant l'heure.</summary>
@@ -90,6 +92,10 @@ public partial class WorldController
         Probe(!GetTree().Paused, "le menu pause fige le jeu de l'ami");
         _pauseMenu.Close();
         ClearAround(site.Cell);
+        // Chacun ses bénédictions : le vent cache l'ami, pas l'hôte.
+        await Until(() => _friendWalk is { Hushed: true }, "les bêtes ignorent la bénédiction de l'ami");
+        Probe(_blessings.Active(PlaySeconds).Select(b => b.Boon).SequenceEqual(new[] { Boon.Ore }), "l'hôte a reçu les bénédictions de l'ami, ou perdu la sienne");
+        Probe(SurfacePreys().All(p => p.Hushed == (p.Friend is not null)), "le vent ne cache pas le bon héros");
         EnterDungeon(site);
         if (!await Until(() => _delver is not null, "l'ami ne descend pas"))
         {
@@ -251,6 +257,10 @@ public partial class WorldController
         Probe(!_partyMoods.ContainsKey(DuoMark), "l'ami a hérité des relations de l'hôte");
         Probe(_loadout.Owned.Count > 0 && _progress.Deck.Count > 0 && _heroHp == MaxHeroHp, "l'ami est arrivé sans son équipement");
         await Until(() => _guestNetId != 0, "l'hôte ne reconnaît pas l'ami");
+        Probe(!_blessings.Active(PlaySeconds).Any() && _blessings.Listens(Boon.Ore, Today), "l'ami a hérité des bénédictions de l'hôte");
+        _blessings.Receive(Boon.Fish, Today, PlaySeconds);
+        _blessings.Receive(Boon.Wind, Today, PlaySeconds);
+        Probe(_blessings.Active(PlaySeconds).Count() == 2, "les bénédictions de l'ami ne se cumulent pas");
         _inventory.Add("stalker_hat", 1);
         Probe(_outfit.Equip("stalker_hat", _inventory), "l'ami ne peut pas mettre son chapeau");
         _partyMoods["Aube d'essai"] = 7;
@@ -260,6 +270,7 @@ public partial class WorldController
             return;
         }
 
+        _blessings.Restore(System.Array.Empty<Blessing>()); // la suite se joue sans aide
         Shade guard = _shades.Values.Where(s => s.Guard is not null).OrderBy(s => Flat2(s.View.GlobalPosition - _heroView.GlobalPosition).Length()).First();
         Probe(_den!.Plan.Rooms.Any(r => System.Numerics.Vector2.Distance(r.Center, new(guard.Figure.X, guard.Figure.Y)) <= r.Radius), "un garde est hors des salles : les deux plans diffèrent");
         // Derrière lui, accroupi.

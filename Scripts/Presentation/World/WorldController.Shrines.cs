@@ -322,7 +322,7 @@ public partial class WorldController
             Probe(kind.Boon == Boon.None || (_blessings.Has(kind.Boon, PlaySeconds) && VillageHudText().Contains(GameTranslation.Say(kind.BoonName).ToUpperInvariant())), $"{kind.Id} : pas de bénédiction, ou on ne la voit pas");
         }
 
-        Probe(CaptureSave().World.Blessings.Count == Catalog.Shrines.Count(s => s.Boon != Boon.None), "une bénédiction n'est pas sauvegardée");
+        Probe(CaptureSave().Hero.Blessings.Count == Catalog.Shrines.Count(s => s.Boon != Boon.None), "une bénédiction n'est pas sauvegardée");
         _shrineDays.Clear();
         _blessings.Restore(System.Array.Empty<Blessing>());
     }

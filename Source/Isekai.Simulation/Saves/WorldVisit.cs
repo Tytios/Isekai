@@ -31,6 +31,9 @@ public sealed record VisitorSave
 
     /// <summary>Ce qu'il a récolté : chacun sa récolte, personne ne vide les buissons de l'autre.</summary>
     public Dictionary<string, double> Gathered { get; init; } = new();
+
+    /// <summary>Les sanctuaires où il a veillé, et quel jour.</summary>
+    public Dictionary<string, int> ShrineDays { get; init; } = new();
 }
 
 /// <summary>
@@ -68,6 +71,7 @@ public static class WorldVisit
             PartyMoods = new(),
             Chronicle = new(),
             Gathered = new(),
+            ShrineDays = new(),
             Visitors = new(),
             Villages = host.World.Villages.ToDictionary(v => v.Key, v => v.Value with { Visited = false, Standing = 0, DiceDay = -1, DiceGames = 0 }),
         },
@@ -96,6 +100,7 @@ public static class WorldVisit
                 PartyMoods = past.PartyMoods,
                 Chronicle = past.Chronicle,
                 Gathered = past.Gathered,
+                ShrineDays = past.ShrineDays,
                 Villages = world.World.Villages.ToDictionary(v => v.Key, v => past.Villages.TryGetValue(v.Key, out VillageSave? mine)
                     ? mine with { Known = mine.Known || v.Value.Known, Board = v.Value.Board }
                     : v.Value),
@@ -128,15 +133,17 @@ public static class WorldVisit
         Active = played.Guild.Active,
         RenewAt = played.Guild.RenewAt,
         Gathered = played.World.Gathered,
+        ShrineDays = played.World.ShrineDays,
     };
 
-    /// <summary>Chaque monde a son horloge : ce qui dure (repas, bandage, séances du jour) garde le même temps restant.</summary>
+    /// <summary>Chaque monde a son horloge : ce qui dure (repas, bénédictions, bandage, séances du jour) garde le même temps restant.</summary>
     private static HeroSave Rebase(HeroSave hero, double from, double to)
     {
         double shift = to - from;
         return hero with
         {
             Meal = hero.Meal is { } meal ? meal with { Until = meal.Until + shift } : null,
+            Blessings = hero.Blessings.Select(b => b with { Until = b.Until + shift, Day = b.Day + DayClock.Day(to) - DayClock.Day(from) }).ToList(),
             Hands = hero.Hands is { } hands ? hands with { SootAt = hands.SootAt + shift, BandageUntil = hands.BandageUntil + shift } : null,
             Magic = hero.Magic is { } magic ? magic with { Day = magic.Day + DayClock.Day(to) - DayClock.Day(from) } : null,
         };

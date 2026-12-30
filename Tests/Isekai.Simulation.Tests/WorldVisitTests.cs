@@ -180,4 +180,30 @@ public class WorldVisitTests
         Assert.True(new HeroSave().IsNew);
         Assert.False(Home().Hero.IsNew);
     }
+
+    [Fact]
+    public void Blessings_FollowTheirOwnHero_AndNeverTheWorld()
+    {
+        const double day = DayClock.DayLengthSeconds;
+        var mine = new Blessings();
+        mine.Receive(Boon.Wind, 2, 2 * day);
+        var his = new Blessings();
+        his.Receive(Boon.Ore, 9, 9 * day);
+        var home = new SaveGame { Hero = new HeroSave { Blessings = mine.Capture() }, World = new WorldSave { PlaySeconds = 2 * day } };
+        var host = new SaveGame { Hero = new HeroSave { Blessings = his.Capture() }, World = new WorldSave { PlaySeconds = 9 * day, ShrineDays = new() { ["0,0"] = 9 } } };
+
+        SaveGame there = WorldVisit.Enter(home, WorldVisit.Show(host), null, HexCoord.Zero);
+        var worn = new Blessings();
+        worn.Restore(there.Hero.Blessings);
+        Assert.Equal(new[] { Boon.Wind }, worn.Active(there.World.PlaySeconds).Select(b => b.Boon));
+        Assert.True(worn.Listens(Boon.Ore, DayClock.Day(9 * day)));
+        Assert.Equal(mine.Listens(Boon.Wind, DayClock.Day(2 * day)), worn.Listens(Boon.Wind, DayClock.Day(9 * day)));
+        Assert.Empty(there.World.ShrineDays);
+
+        // Reçue là-bas, elle rentre avec lui et s'ajoute à la sienne.
+        Assert.True(worn.Receive(Boon.Ore, DayClock.Day(9 * day), 9 * day));
+        var back = new Blessings();
+        back.Restore(WorldVisit.Return(home, there with { Hero = there.Hero with { Blessings = worn.Capture() } }).Hero.Blessings);
+        Assert.Equal(new[] { Boon.Ore, Boon.Wind }, back.Active((2 * day) + 1).Select(b => b.Boon));
+    }
 }

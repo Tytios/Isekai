@@ -66,7 +66,7 @@ namespace Isekai.Simulation.Network;
 public abstract record NetMessage
 {
     /// <summary>Version du protocole : l'hôte refuse un invité d'une autre version.</summary>
-    public const int Version = 17;
+    public const int Version = 18;
 
     /// <summary>Port UDP par défaut.</summary>
     public const int DefaultPort = 24680;
@@ -136,7 +136,8 @@ public sealed record SnapshotMessage(double PlaySeconds, List<NetEntity> Entitie
 /// <param name="Hp">Points de vie.</param>
 /// <param name="Room">La salle où il se tient ; vide : dehors.</param>
 /// <param name="Away">Au village, dans un menu… : on ne l'attaque pas.</param>
-public sealed record WalkerMessage(float X, float Y, float Z, float Yaw, HeroPace Pace, int Hp, string Room = "", bool Away = false) : NetMessage;
+/// <param name="Hushed">Le vent emporte son bruit et son odeur (bénédiction de la Siffleuse, la sienne).</param>
+public sealed record WalkerMessage(float X, float Y, float Z, float Yaw, HeroPace Pace, int Hp, string Room = "", bool Away = false, bool Hushed = false) : NetMessage;
 
 /// <summary>Hôte → invité : un exploit fait à deux avance aussi ses contrats.</summary>
 /// <param name="Kind">Genre de contrat.</param>

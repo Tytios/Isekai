@@ -784,7 +784,7 @@ public partial class WorldController : Node3D
         _practiceRecord = save.Hero.PracticeRecord;
         _fog.Remember(CellRuns.Decode(save.World.Explored));
         _exploredRuins.UnionWith(save.World.ExploredRuins.Select(ParseCell).OfType<HexCoord>());
-        _blessings.Restore(save.World.Blessings);
+        _blessings.Restore(save.Hero.Blessings);
         foreach ((string key, int day) in save.World.ShrineDays)
         {
             if (ParseCell(key) is { } cell)
@@ -866,6 +866,7 @@ public partial class WorldController : Node3D
             GroupHunts = _groupHunts,
             Look = _look,
             Meal = _meal,
+            Blessings = _blessings.Capture(),
             Horse = _ownsHorse,
             PracticeRecord = _practiceRecord,
             Perfect = _upkeep.Perfect.ToList(),
@@ -890,7 +891,6 @@ public partial class WorldController : Node3D
             Greats = _greats.ToDictionary(kv => kv.Key, kv => kv.Value),
             ExploredRuins = _exploredRuins.Select(c => $"{c.Q},{c.R}").Order().ToList(),
             ShrineDays = _shrineDays.ToDictionary(s => $"{s.Key.Q},{s.Key.R}", s => s.Value),
-            Blessings = _blessings.Capture(),
             Explored = CellRuns.Encode(_fog.Explored),
             PlaySeconds = PlaySeconds,
             Bestiary = _bestiary.Capture(),

@@ -48,7 +48,8 @@ public partial class WorldController
     /// <param name="Level">Son niveau.</param>
     /// <param name="Safe">Hors d'atteinte pour l'instant.</param>
     /// <param name="Friend">L'ami ; <c>null</c> : le héros de ce jeu.</param>
-    private readonly record struct Prey(Vector3 At, HexCoord Cell, HeroPace Pace, int Level, bool Safe, WorldParty? Friend);
+    /// <param name="Hushed">Le vent emporte son bruit et son odeur.</param>
+    private readonly record struct Prey(Vector3 At, HexCoord Cell, HeroPace Pace, int Level, bool Safe, WorldParty? Friend, bool Hushed);
 
     /// <summary>La salle où se tient le héros (vide : dehors) : on ne se voit que dans la même.</summary>
     private string RoomKey => InDen ? "den" : _room is null ? string.Empty : $"{_here?.Index}:{(InGuild ? "guild" : _room is Town.HouseView house ? house.Place : "tavern")}";
@@ -69,7 +70,7 @@ public partial class WorldController
         _nextWalkAt = _time + CoopRules.SnapshotInterval;
         Vector3 at = _heroView.GlobalPosition;
         bool away = MenuOpen || _changingRoom || InHamlet || Indoors || InCart || _gathering;
-        Game.Instance.Net.Send(1, new WalkerMessage(at.X, at.Y, at.Z, _heroView.Rotation.Y, Pace, _heroHp, RoomKey, away), reliable: false);
+        Game.Instance.Net.Send(1, new WalkerMessage(at.X, at.Y, at.Z, _heroView.Rotation.Y, Pace, _heroHp, RoomKey, away, _blessings.Has(Boon.Wind, PlaySeconds)), reliable: false);
     }
 
     /// <summary>Hôte : l'ami a bougé.</summary>
@@ -166,13 +167,13 @@ public partial class WorldController
         if (!HeroElsewhere)
         {
             // En carriole, rien que l'embuscade prévue : les bêtes laissent passer les roues.
-            preys.Add(new Prey(_heroView.GlobalPosition, _heroCell, Pace, _progress.Level, InCampZone(_heroCell) || InCart || _time < _engageAllowedAt, null));
+            preys.Add(new Prey(_heroView.GlobalPosition, _heroCell, Pace, _progress.Level, InCampZone(_heroCell) || InCart || _time < _engageAllowedAt, null, _blessings.Has(Boon.Wind, PlaySeconds)));
         }
 
         if (_role == NetRole.Host && _friendWalk is { Away: false, Room.Length: 0 } walk
             && _parties.FirstOrDefault(p => p.RemotePeer is not null) is { Busy: false, Members.Count: > 0 } friend && !IsBelow(friend))
         {
-            preys.Add(new Prey(new Vector3(walk.X, walk.Y, walk.Z), friend.Cell, walk.Pace, friend.Members[0].Data.Level, InCampZone(friend.Cell) || _time < _guestSafeUntil, friend));
+            preys.Add(new Prey(new Vector3(walk.X, walk.Y, walk.Z), friend.Cell, walk.Pace, friend.Members[0].Data.Level, InCampZone(friend.Cell) || _time < _guestSafeUntil, friend, walk.Hushed));
         }
 
         return preys;

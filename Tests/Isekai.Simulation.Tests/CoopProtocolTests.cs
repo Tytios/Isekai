@@ -30,7 +30,7 @@ public class CoopProtocolTests
         Assert.Equal(Hello with { Deck = hello.Deck }, hello);
         var decoded = Assert.IsType<SnapshotMessage>(NetCodec.Decode(NetCodec.Encode(snapshot)));
         Assert.Equal(snapshot.Entities, decoded.Entities);
-        var walk = new WalkerMessage(4.5f, 1f, -5f, 0.3f, HeroPace.Crouching, 20, "0:guild", true);
+        var walk = new WalkerMessage(4.5f, 1f, -5f, 0.3f, HeroPace.Crouching, 20, "0:guild", true, true);
         Assert.Equal(walk, NetCodec.Decode(NetCodec.Encode(walk)));
         Assert.IsType<CombatReportMessage>(NetCodec.Decode(NetCodec.Encode(new CombatReportMessage("Victoire", true, 12, 30, false))));
     }

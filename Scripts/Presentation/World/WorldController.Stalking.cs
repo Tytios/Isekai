@@ -264,7 +264,7 @@ public partial class WorldController
         float angle = intruder ? 0f : Mathf.RadToDeg(Flat2(monster.View.Forward).AngleTo(Flat2(toHero)));
         bool clear = HexPathfinder.HasLineOfSight(_map, monster.Cell, prey.Cell);
         Senses senses = Weather.Dull(SensesOf(monster));
-        if (prey.Friend is null && _blessings.Has(Boon.Wind, PlaySeconds))
+        if (prey.Hushed)
         {
             senses = senses with { HearingRange = senses.HearingRange * Blessings.WindHush, SmellRange = senses.SmellRange * Blessings.WindHush };
         }
