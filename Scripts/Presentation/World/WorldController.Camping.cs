@@ -136,6 +136,9 @@ public partial class WorldController
     private string? _supper;
     private string? _careFor;
 
+    /// <summary>Heure du monde du dernier entretien au coin du feu (−1 : jamais).</summary>
+    private double _caredAt = -1;
+
     /// <summary>Une bête est entrée dans le camp : le feu ne protège plus.</summary>
     private bool _campBreached;
 
@@ -163,14 +166,37 @@ public partial class WorldController
     {
         List<string> foods = Suppers(), worn = CareNeeds();
         _supper = _supper is { Length: 0 } || (_supper is not null && foods.Contains(_supper)) ? _supper : foods.FirstOrDefault();
-        _careFor = _careFor is not null && worn.Contains(_careFor) ? _careFor : worn.FirstOrDefault();
+        bool canCare = CampRest.CanCare(_caredAt, HoursNow);
+        // Le plus usé d'abord. Une fois fait, le bouton garde ce qu'on vient d'entretenir : on voit ce que ça a donné.
+        _careFor = canCare ? worn.OrderBy(id => _upkeep.Ratio(id, SolidityOf(id))).ThenBy(id => id, System.StringComparer.Ordinal).FirstOrDefault() : _careFor;
         ItemResource? food = _supper is { Length: > 0 } ? _itemsById[_supper] : null;
         return new BivouacView(
             foods.Count == 0 ? null : food is null ? string.Empty : ItemName(food.Id),
             food?.Icon,
             _careFor is null ? null : $"{NameOfGear(_careFor)} {_upkeep.Left(_careFor, SolidityOf(_careFor))}/{SolidityOf(_careFor)}",
             NightMoods[CampRest.Mood(WakeChance())],
-            CampRest.Mood(WakeChance()));
+            CampRest.Mood(WakeChance()),
+            canCare);
+    }
+
+    private double HoursNow => PlaySeconds / DayClock.DayLengthSeconds * 24;
+
+    /// <summary>Le clic entretient tout de suite ce qui est le plus usé, et dit ce que ça a rendu.</summary>
+    private void CareNow()
+    {
+        if (!CampRest.CanCare(_caredAt, HoursNow) || _careFor is not { } worn)
+        {
+            return;
+        }
+
+        int solid = SolidityOf(worn), before = _upkeep.Left(worn, solid);
+        _upkeep.Mend(worn, solid, CampRest.CareShare, CampRest.CareCeiling);
+        _caredAt = HoursNow;
+        Game.Instance.Audio.Play(Sfx.Craft, -4f);
+        _campMenu.Tell($"{NameOfGear(worn)} : {before} → {_upkeep.Left(worn, solid)} sur {solid}.");
+        Log.Info(LogCategory, $"Entretien au camp : {worn}, {before} → {_upkeep.Left(worn, solid)}.");
+        RefreshExplorationHud();
+        SaveNow();
     }
 
     private static string? Next(List<string> all, string? now, bool orNone)
@@ -203,13 +229,9 @@ public partial class WorldController
 
         await Curtain(1f, 0.6);
         bool fed = _supper is { Length: > 0 } supper && _inventory.TryRemove(supper, 1);
-        string? cared = _careFor;
-        if (cared is not null)
-        {
-            _upkeep.Mend(cared, SolidityOf(cared), CampRest.CareShare, CampRest.CareCeiling);
-            Game.Instance.Audio.Play(Sfx.Craft, -4f);
-        }
-
+        // Qui n'y a pas pensé le fait avant de fermer l'œil.
+        CareNow();
+        _caredAt = -1;
         int before = _stamina.Current;
         _stamina.RestAtCamp();
         if (fed)
@@ -283,4 +305,5 @@ public partial class WorldController
 /// <param name="Care">Ce qu'on va entretenir (<c>null</c> : tout va bien).</param>
 /// <param name="Mood">Comment la nuit s'annonce.</param>
 /// <param name="Danger">De 0 à 3.</param>
-public sealed record BivouacView(string? Supper, Texture2D? SupperIcon, string? Care, string Mood, int Danger);
+/// <param name="CanCare">On n'a encore rien entretenu ce soir.</param>
+public sealed record BivouacView(string? Supper, Texture2D? SupperIcon, string? Care, string Mood, int Danger, bool CanCare);

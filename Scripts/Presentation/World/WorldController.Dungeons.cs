@@ -187,7 +187,7 @@ public partial class WorldController
             : gap >= 2 ? "C'est plus fort que toi. Pas de beaucoup, mais c'est chez eux."
             : gap >= -2 ? "Tu devrais t'en sortir, si tu ne fais pas le malin."
             : "Rien là-dedans ne devrait te faire peur.";
-        _choiceMenu.Open(site.Data.Name, state.EmptyAt is null ? $"{where}\n{gauge}" : where, () => new List<MenuChoice>
+        _choiceMenu.Open(site.Data.Name, (state.EmptyAt is null ? $"{where}\n{gauge}" : where) + BagText(site), () => new List<MenuChoice>
         {
             new("DESCENDRE", () =>
             {
@@ -213,7 +213,7 @@ public partial class WorldController
         int crewRoom = OnAFloor ? NoCrew() : SendCrewAhead(site, land, living.Depths);
         DungeonState state = StateOf(site);
         IReadOnlyList<int> crowds = OnAFloor ? Outings.Crowds(_outing!.Way, site.Data.Crowd) : living.Depths.Crowds(land);
-        List<DenSide> sides = OnAFloor ? FloorSides(_outing!.Depth) : Dungeons.Sides(Seed, site.Data.Rooms, state, site.Data.Crowd);
+        List<DenSide> sides = OnAFloor ? Outings.Sides(_outing!.Depth) : Dungeons.Sides(Seed, site.Data.Rooms, state, site.Data.Crowd, secret: IsDeep(site));
         _den = DenView.Create(DenPlan.Dungeon(Seed, site.Data.Id, site.Data.Style, crowds, sides), Grid.CellToWorld(site.Cell), site.Data.Style, HasHatch);
         AddChild(_den);
         int level = site.Data.Level + Dungeons.Hardening(state.Times);
@@ -250,6 +250,7 @@ public partial class WorldController
         _denCleared = state.IsCleared(site.Data.Rooms - 1);
         _hoard = _denCleared && !state.Looted ? Dungeons.Hoard(level, state.Times) : 0;
         SettleBelow(_den);
+        LayLostBag(_den);
         RestCrew(_den, crewRoom);
         AnnounceDescent(new DenAddress(site.Data.Id, site.Data.Style, Crowds: crowds.ToList(), Sides: sides, Hatch: HasHatch), site.Data.Name, site.Cell);
         Note(NoteKind.Dungeon, $"Descente : {site.Data.Name}, niv. {level}, {_guards.Count} occupants, détours : {string.Join(", ", sides.Select(s => InFrench(s.Kind)))}");

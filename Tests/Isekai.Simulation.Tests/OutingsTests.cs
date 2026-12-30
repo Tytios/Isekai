@@ -63,6 +63,18 @@ public class OutingsTests
         Assert.Equal(new[] { "blast" }, outing.Cards);
     }
 
+    /// <summary>Le sac resté en bas survit à la sauvegarde ; une vieille partie n'en a pas.</summary>
+    [Fact]
+    public void TheLostBag_IsSaved()
+    {
+        var bag = new LostBag(2, Bag(("herb", 3)), 40, new List<string> { "blast" });
+        string json = System.Text.Json.JsonSerializer.Serialize(new OutingRecord(4, 3, bag));
+        OutingRecord read = System.Text.Json.JsonSerializer.Deserialize<OutingRecord>(json)!;
+        Assert.Equal((4, 3, 2, 40, 3), (read.Count, read.Deepest, read.Bag!.Depth, read.Bag.Copper, read.Bag.Items["herb"]));
+        Assert.Equal(new[] { "blast" }, read.Bag.Cards);
+        Assert.Null(System.Text.Json.JsonSerializer.Deserialize<OutingRecord>("{\"Count\":1,\"Deepest\":1}")!.Bag);
+    }
+
     [Fact]
     public void EachWay_PaysInItsOwnCoin()
     {

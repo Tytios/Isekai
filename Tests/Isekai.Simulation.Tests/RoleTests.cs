@@ -88,6 +88,21 @@ public class RoleTests
         Assert.Null(combat.GuardOf(guard, hero));
     }
 
+    /// <summary>Le chef ne prend pas les coups de ses sorciers : on touche celui qu'on vise (retour de l'auteur du 30/12/2026).</summary>
+    [Fact]
+    public void AMaster_ShieldsNobody()
+    {
+        Combatant hero = TestCards.Hero(HexCoord.Zero, TestCards.Strike);
+        Combatant weak = Foe(2, new HexCoord(1, 0));
+        Combatant master = Foe(3, new HexCoord(2, 0), ai: new AiProfile { Guards = true });
+        var plan = new MasterPlan(master.Id, "Coup", 5, GroundKind.Fire, BlowShape.Ring, 1, BlowShape.Ring, 1, 0, string.Empty);
+        var combat = new CombatSession(TestCards.OpenField(), new[] { hero, weak, master }, new CombatRules(), new SeededRandom(7)) { Master = plan };
+        combat.Start();
+        Assert.Null(combat.GuardOf(weak, hero));
+        combat.TryPlayCard(hero, hero.Cards.Hand[0], weak);
+        Assert.Equal((true, 20), (weak.Hp < 20, master.Hp));
+    }
+
     [Fact]
     public void AHealer_MendsTheMostHurt_AndOnlyWhenItIsNotWasted()
     {

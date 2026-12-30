@@ -139,6 +139,23 @@ public static class Stalking
         return new Perception(rate, seen, loudness);
     }
 
+    /// <summary>
+    /// Chez elle, une créature devine l'intrus même dans son dos : aussi vite que si elle le voyait, mais sans être sûre.
+    /// Elle va vérifier.
+    /// </summary>
+    /// <param name="felt">Ce qu'elle perçoit vraiment.</param>
+    /// <param name="facing">Ce qu'elle percevrait en le regardant.</param>
+    public static Perception Hunch(Perception felt, Perception facing)
+        => facing.Seen ? new Perception(Math.Max(felt.Rate, facing.Rate), false, Math.Max(felt.Loudness, 0.1f)) : felt;
+
+    /// <summary>
+    /// Attiré loin de sa salle, un garde se bat seul ; près des siens, ou s'il a vu venir le coup, tous s'en mêlent.
+    /// </summary>
+    /// <param name="fromRoom">Distance entre lui et le centre de sa salle.</param>
+    /// <param name="radius">Rayon de cette salle.</param>
+    /// <param name="alerted">Il a repéré le héros.</param>
+    public static bool IsAlone(float fromRoom, float radius, bool alerted) => !alerted && fromRoom > radius + 1.5f;
+
     /// <summary>Qui joue en premier quand ils se rejoignent ? Le premier des deux qui s'est lancé sur l'autre.</summary>
     /// <param name="hunted">La créature a repéré le héros et le charge.</param>
     /// <param name="heroChargedFirst">Il avait choisi de l'attaquer avant qu'elle ne le repère.</param>

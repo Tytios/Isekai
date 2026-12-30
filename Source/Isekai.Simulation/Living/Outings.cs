@@ -21,7 +21,17 @@ public enum OutingWay
 /// <summary>Ce que le héros garde de ses expéditions dans un donjon.</summary>
 /// <param name="Count">Combien de fois il est passé sous la trappe.</param>
 /// <param name="Deepest">L'étage le plus bas d'où il est remonté sur ses jambes.</param>
-public sealed record OutingRecord(int Count = 0, int Deepest = 0);
+/// <param name="Bag">Le sac resté en bas à sa dernière chute (<c>null</c> : aucun).</param>
+public sealed record OutingRecord(int Count = 0, int Deepest = 0, LostBag? Bag = null);
+
+/// <summary>
+/// Ce qui est resté en bas quand on est tombé. On peut retourner le chercher, une fois : une nouvelle chute l'efface.
+/// </summary>
+/// <param name="Depth">L'étage où il attend (0 : le donjon lui-même).</param>
+/// <param name="Items">Les objets.</param>
+/// <param name="Copper">Les pièces.</param>
+/// <param name="Cards">Les cartes trouvées ce jour-là.</param>
+public sealed record LostBag(int Depth, Dictionary<string, int> Items, int Copper, List<string> Cards);
 
 /// <summary>
 /// L'expédition (demande de l'auteur du 30/12/2026, essai sur un seul donjon) : sous le donjon, des étages qui changent à
@@ -34,6 +44,12 @@ public static class Outings
 
     /// <summary>Un étage sur deux, des braises où souffler.</summary>
     public static bool HasEmbers(int depth) => depth % 2 == 0;
+
+    /// <summary>
+    /// Chaque étage a deux routes : la première salle, ou celle d'à côté, un coffre ou des braises à la clé, et quelqu'un devant.
+    /// </summary>
+    public static List<DenSide> Sides(int depth)
+        => new() { HasEmbers(depth) ? new DenSide(0, DenSideKind.Rest, 1, true) : new DenSide(0, DenSideKind.Cache, 2, true) };
 
     /// <summary>Les murs d'un passage ; la règle de ses combats en découle.</summary>
     public static DenStyle StyleOf(OutingWay way) => way switch { OutingWay.Dark => DenStyle.Quarry, OutingWay.Water => DenStyle.Cistern, _ => DenStyle.Camp };
@@ -89,7 +105,7 @@ public sealed class Outing
 
     public OutingWay Way { get; private set; }
 
-    /// <summary>Cartes trouvées, à apprendre une fois remonté.</summary>
+    /// <summary>Cartes trouvées : elles se jouent tout de suite, mais ne sont apprises qu'une fois remonté.</summary>
     public IReadOnlyList<string> Cards => _cards;
 
     public void GoDown(OutingWay way)

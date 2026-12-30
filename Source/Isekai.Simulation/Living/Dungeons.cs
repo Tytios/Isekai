@@ -105,26 +105,46 @@ public static class Dungeons
 
     /// <summary>
     /// Les passages de côté d'un donjon. Leur place ne change pas ; ce qu'on y trouve, si, à chaque fois que d'autres s'y
-    /// installent. Il y a toujours un coffre gardé, et jamais deux fois la même chose dans une descente.
+    /// installent. Il y a toujours un coffre gardé, jamais deux fois la même chose dans une descente, et au moins une seconde
+    /// route : on ne traverse pas un donjon en ligne droite (demande de l'auteur du 30/12/2026).
     /// </summary>
     /// <param name="seed">Graine du monde.</param>
     /// <param name="rooms">Salles du donjon.</param>
     /// <param name="state">Où il en est : un recoin sans gardien le reste.</param>
     /// <param name="crowd">Occupants d'une salle ordinaire : là où chacun compte pour deux, un seul garde le coffre.</param>
-    public static List<DenSide> Sides(int seed, int rooms, DungeonState state, int crowd = 2)
+    /// <param name="secret">La seconde route cache toujours la fissure vers l'antre : c'est ce qui rend la trappe accessible à qui ne peut pas battre le maître.</param>
+    public static List<DenSide> Sides(int seed, int rooms, DungeonState state, int crowd = 2, bool secret = false)
     {
-        int[] forks = rooms switch { < 3 => Array.Empty<int>(), 3 => new[] { 1, 2 }, 4 => new[] { 1, 3 }, _ => new[] { 1, 3, rooms - 1 } };
+        // Une seconde route prend deux couloirs : celui qui l'ouvre et le suivant, où elle revient.
+        (int Before, bool Loop)[] forks = rooms switch
+        {
+            < 3 => Array.Empty<(int, bool)>(),
+            3 => new[] { (0, false), (1, true) },
+            4 => new[] { (1, false), (2, true) },
+            5 => new[] { (1, false), (2, true), (4, false) },
+            _ => new[] { (1, true), (3, false), (4, true) },
+        };
         SeededRandom random = Draw.For(seed, "sides-" + state.Id, state.Times);
         int cache = forks.Length == 0 ? 0 : random.Next(0, forks.Length);
-        var left = new List<DenSideKind> { DenSideKind.Wounded, DenSideKind.Rest, DenSideKind.Crawl };
+        int hidden = secret ? Array.FindIndex(forks, f => f.Loop) : -1;
+        cache = cache == hidden && hidden >= 0 ? (hidden + 1) % forks.Length : cache;
+        var left = new List<DenSideKind> { DenSideKind.Wounded, DenSideKind.Rest };
+        if (!secret)
+        {
+            left.Add(DenSideKind.Crawl);
+        }
+
         var sides = new List<DenSide>();
         for (int i = 0; i < forks.Length; i++)
         {
-            // On ne contourne pas le maître des lieux.
-            List<DenSideKind> fit = left.Where(k => k != DenSideKind.Crawl || forks[i] < rooms - 1).ToList();
-            DenSideKind kind = i == cache ? DenSideKind.Cache : fit[random.Next(0, fit.Count)];
+            (int before, bool loop) = forks[i];
+            // Une fissure juste devant l'antre n'épargnerait rien.
+            List<DenSideKind> fit = left.Where(k => k != DenSideKind.Crawl || before < rooms - 1).ToList();
+            DenSideKind kind = i == cache ? DenSideKind.Cache : i == hidden ? DenSideKind.Crawl : fit[random.Next(0, fit.Count)];
             left.Remove(kind);
-            sides.Add(new DenSide(forks[i], kind, kind == DenSideKind.Cache && !state.IsUnguarded(i) ? Math.Clamp(crowd, 1, 2) : 0));
+            // Un trésor et un passage se gardent ; un blessé et un feu, non : c'est la route tranquille, pour qui la trouve.
+            bool guarded = kind == DenSideKind.Cache || (loop && kind == DenSideKind.Crawl);
+            sides.Add(new DenSide(before, kind, guarded && !state.IsUnguarded(i) ? Math.Clamp(crowd, 1, 2) : 0, loop));
         }
 
         return sides;

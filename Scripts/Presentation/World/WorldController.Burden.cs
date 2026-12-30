@@ -94,6 +94,8 @@ public partial class WorldController
     /// <summary>Un quartier par espèce qu'on peut débiter : des objets comme les autres, tirés du bestiaire.</summary>
     private void SetUpQuarters()
     {
+        // Pris au catalogue : les objets des villages ne sont pas encore connus à ce moment du chargement.
+        Texture2D? core = Catalog.Items.FirstOrDefault(i => i.Id == "mana_heart")?.Icon;
         foreach (MonsterResource beast in Species.Where(HasCore))
         {
             string id = ManaCores.BlockOf(beast.Id);
@@ -102,7 +104,7 @@ public partial class WorldController
                 Id = id,
                 Name = $"Noyau captif : {beast.Name.ToLowerInvariant()}",
                 Description = "Un noyau de monstre, pris dans l'os. Seul le maître dépeceur de la capitale sait le sortir sans le briser.",
-                Icon = _itemsById.GetValueOrDefault("mana_heart")?.Icon,
+                Icon = core,
                 Weight = (float)ManaCores.BlockKilos,
             };
             _itemsById[ManaCores.PureOf(beast.Id)] = new ItemResource
@@ -110,7 +112,7 @@ public partial class WorldController
                 Id = ManaCores.PureOf(beast.Id),
                 Name = $"Noyau pur : {beast.Name.ToLowerInvariant()}",
                 Description = TraitIn(beast.Id) is { } trait ? $"Extrait sans une fêlure. Gravé dans une carte : {trait.Text}" : "Extrait sans une fêlure. Il est tiède.",
-                Icon = _itemsById.GetValueOrDefault("mana_heart")?.Icon,
+                Icon = core,
                 Weight = 0.5f,
             };
         }

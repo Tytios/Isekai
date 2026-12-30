@@ -183,6 +183,9 @@ public partial class WorldController : Node3D
 
         public double NoiseUntil { get; set; }
 
+        /// <summary>Sous terre : le chemin qu'il suit vers ce bruit, ou pour revenir à son poste.</summary>
+        public List<System.Numerics.Vector2> Errand { get; } = new();
+
         /// <summary>Où il s'est lancé à la poursuite du héros : il ne s'en éloigne pas à l'infini.</summary>
         public Vector3 ChasedFrom { get; set; }
 
@@ -997,7 +1000,7 @@ public partial class WorldController : Node3D
         AddChild(_campMenu);
         _campMenu.TradesRequested += OpenTrades;
         _campMenu.SupperTurned += () => _supper = Next(Suppers(), _supper, orNone: true);
-        _campMenu.CareTurned += () => _careFor = Next(CareNeeds(), _careFor, orNone: false);
+        _campMenu.CareTurned += CareNow;
         _campMenu.Closed += () =>
         {
             Log.Info(LogCategory, $"Départ du camp, deck : {string.Join(", ", _progress.Deck)}.");
@@ -2367,7 +2370,7 @@ public partial class WorldController : Node3D
     private List<CardDefinition> HeroDeck(Dictionary<CardDefinition, CardResource> cardData)
     {
         // À l'essai, une arme se joue avec toutes ses cartes, sans toucher au deck du joueur.
-        List<CardDefinition> deck = CardsOf(_trialWeapon?.Cards.Select(c => c.Id) ?? _progress.Deck, _loadout, cardData);
+        List<CardDefinition> deck = CardsOf(_trialWeapon?.Cards.Select(c => c.Id) ?? _progress.Deck.Concat(CardsAtHand()), _loadout, cardData);
         if (Fatigue.ExhaustionCard is { } exhaustion)
         {
             for (int i = 0; i < _stamina.ExhaustionCards; i++)

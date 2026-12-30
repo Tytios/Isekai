@@ -6,7 +6,7 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| ⏸️ | **Essai de la boucle de jeu, à jouer cinq fois** : la trappe sous Grand-Panse, au Vieux-Moulin ; cinq étages, remonter ou s’enfoncer, moitié du butin perdue si tu tombes, quatre cartes à rapporter. As-tu envie d’une sixième ? | 30/12 |
+| ⏸️ | **Essai de la boucle de jeu, à jouer cinq fois** (Caves du Vieux-Moulin) : une **fissure** mène à la trappe sans battre Grand-Panse ; deux routes à chaque étage ; ton **sac perdu** se récupère ; une carte trouvée se joue tout de suite ; un « prochain but » au retour. As-tu envie d’une sixième ? | 30/12 |
 | ⏸️ | **Prochaine partie à jouer** : les 24 retours sont dedans ; dis-moi surtout pour la parade, le butin et la discrétion, et si les niveaux montent à la bonne vitesse ; nom « Le Rieur » à valider (raccourci « Ponderis » du bureau) | 28/12 |
 | ⏸️ | **Graveur de runes** : pour plus tard ; une rune gravée sur l’arme ou l’armure avec un noyau pur, et l’aura qu’elle dégage | 28/12 |
 | ⏸️ | **Une maison à toi, un compagnon** : gardés pour plus tard, à ta demande | 26/12 |
@@ -30,6 +30,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Tes retours du 30/12 au soir** : donjons à deux routes, vrais passages secrets, gardes qui viennent voir le bruit au lieu de se jeter sur toi, chef qui ne prend plus les coups de son sorcier, entretien au camp immédiat, image du noyau captif, fenêtre du butin qui ne bouge plus | 30/12 |
 | ✅ | **Expérience** : premiers niveaux rapides, puis de plus en plus longs ; monstres plus faibles que toi de moins en moins rentables | 30/12 |
 | ✅ | **Croyances, chemins et bâtiments** : sanctuaires couverts d’**Élumine**, déesse de la lumière, avec sa statue géante à la capitale ; petits autels de cinq dieux sans religion, chacun avec sa bénédiction mineure (une par jour et par dieu) ; chemins tracés d’un village à l’autre, pavés devant la capitale ; bâtiments replacés et portes dégagées partout ; horloge au château seulement, fenêtre du râtelier stable | 30/12 |
 | ✅ | **Tes 24 retours du 30/12, combat** : dégâts en fourchette (dague serrée, hache large), parade préparée avec sa posture, coups gâchés permis, flèche de visée refaite, choix du chef visible quand tu aides un groupe, une arme dans chaque main grâce à la compétence **Ambidextre** ; bêtes qui vont voir le bruit, puis abandonnent la poursuite | 30/12 |

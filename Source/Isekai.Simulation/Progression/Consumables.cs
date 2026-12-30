@@ -82,6 +82,11 @@ public static class CampRest
 
     public const float CareCeiling = 0.75f;
 
+    /// <summary>On n'entretient qu'une chose par soirée : sinon, il suffirait de rester assis pour tout remettre à neuf.</summary>
+    /// <param name="last">Dernière soirée passée à entretenir quelque chose (−1 : jamais).</param>
+    /// <param name="hours">Heures écoulées depuis le début du monde.</param>
+    public static bool CanCare(double last, double hours) => last < 0 || hours < last || hours - last >= 10;
+
     /// <summary>Chance (sur 100) d'être réveillé par une bête.</summary>
     public static int WakeChance(int threats, int cellsFromVillage)
         => Math.Min(MaxChance, (Math.Max(0, threats) * ChancePerThreat) + Math.Clamp((cellsFromVillage - QuietCells) * ChancePerCell, 0, MaxFar));

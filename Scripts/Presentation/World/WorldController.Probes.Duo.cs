@@ -283,8 +283,11 @@ public partial class WorldController
         }
 
         _blessings.Restore(System.Array.Empty<Blessing>()); // la suite se joue sans aide
-        Shade guard = _shades.Values.Where(s => s.Guard is not null).OrderBy(s => Flat2(s.View.GlobalPosition - _heroView.GlobalPosition).Length()).First();
-        Probe(_den!.Plan.Rooms.Any(r => System.Numerics.Vector2.Distance(r.Center, new(guard.Figure.X, guard.Figure.Y)) <= r.Radius), "un garde est hors des salles : les deux plans diffèrent");
+        DenPlan plan = _den!.Plan;
+        // Les gardiens d'un recoin ne comptent pas pour le contrat : on prend le premier d'une vraie salle.
+        bool Inside(Shade s, IEnumerable<DenRoom> rooms) => rooms.Any(r => System.Numerics.Vector2.Distance(r.Center, new(s.Figure.X, s.Figure.Y)) <= r.Radius);
+        Shade guard = _shades.Values.Where(s => s.Guard is not null && Inside(s, plan.Rooms)).OrderBy(s => Flat2(s.View.GlobalPosition - _heroView.GlobalPosition).Length()).First();
+        Probe(_shades.Values.Where(s => s.Guard is not null).All(s => Inside(s, plan.Rooms.Concat(plan.Nooks.Select(n => n.Room)))), "un garde est hors des salles : les deux plans diffèrent");
         // Derrière lui, accroupi.
         Crouch(true);
         _heroView.SnapTo(_den.At(_den.Plan.Step(new(guard.Figure.X, guard.Figure.Y), new(-1.3f * Mathf.Sin(guard.Figure.Yaw), -1.3f * Mathf.Cos(guard.Figure.Yaw)))));

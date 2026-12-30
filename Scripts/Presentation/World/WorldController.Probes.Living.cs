@@ -371,7 +371,8 @@ public partial class WorldController
         Refreshed();
         EnterDungeon(site);
         Probe(_den!.Hatch is not null && !OnAFloor && _outing is { Number: 1 }, "la trappe manque sous le maître");
-        Probe(HatchOffer(_den, _den.At(_den.Plan.Hatch)) is null, "la trappe s'ouvre avant que la salle soit vide");
+        Probe(HatchOffer(_den, _den.At(_den.Plan.Hatch)) is not null, "on ne peut pas se glisser jusqu'à la trappe");
+        Probe(_den.Plan.Nooks.Any(n => n.Side is { Loop: true, Kind: DenSideKind.Crawl, Guards: > 0 } && _den.PropAt(n.FarHole) is not null), "pas de fissure gardée vers la trappe");
         Empty();
         _hoard = 0;
         Probe(HatchOffer(_den, _den.At(_den.Plan.Hatch)) is not null && _den.Plan.IsWalkable(_den.Plan.Hatch + (Vec2.Normalize(_den.Plan.Rooms[^1].Center - _den.Plan.Hatch) * 1.4f)), "la trappe ne s'atteint pas");
@@ -383,6 +384,8 @@ public partial class WorldController
             Probe(_guards.All(g => g.Man.Level >= site.Data.Below[depth - 1].Level), $"étage {depth} : occupants trop faibles");
             Probe((_den!.Hatch is not null) == (depth < site.Data.Below.Count), $"étage {depth} : trappe de trop, ou qui manque");
             Probe(StateOf(site).Times == 1 && _living!.Depths.IsHeld?.Invoke(site.Data.Id) == true, "le donjon du dessus se repeuple pendant la sortie");
+            Probe(HatchOffer(_den, _den.At(_den.Plan.Hatch)) is null, $"étage {depth} : la trappe s'ouvre sans se battre");
+            Probe(_den.Plan.Nooks is [{ Side.Loop: true }], $"étage {depth} : une seule route");
             Empty();
             _hoard = Outings.Hoard(5, _outing!.Way);
             _heroView.SnapTo(_den.Chest!.GlobalPosition);
@@ -400,6 +403,7 @@ public partial class WorldController
         }
 
         List<string> cards = _outing!.Cards.ToList();
+        Probe(cards.All(c => HeroDeck(new()).Any(d => d.Id == c)), "une carte trouvée en bas ne se joue pas tout de suite");
         Probe(cards.Count == 2 && !cards.Any(_progress.Collection.Contains), "une carte est apprise avant d'être remonté");
         LeaveDen();
         Probe(cards.All(_progress.Collection.Contains) && RecordOf(site).Deepest == 5 && _outing is null, "remonté, on n'a pas tout gardé");
@@ -422,6 +426,19 @@ public partial class WorldController
         LeaveDen();
         Probe(_inventory.Count(potion) == had + 2 && _inventory.Count(blade) == blades + 1 && _purse.Copper == purse + 50, $"la chute a mal compté : {_inventory.Count(potion) - had} objets, {_purse.Copper - purse} pièces");
         Probe(_leftBelow is not null && _outing is null, "la chute ne dit pas ce qui est resté en bas");
+        _leftBelow = null;
+        _choiceMenu.Close();
+
+        // Le sac attend à son étage : on le reprend, et il est de nouveau en jeu.
+        Probe(CaptureSave().Hero.Outings[site.Data.Id].Bag is { Depth: 1, Copper: 50 } && BagText(site).Length > 0, "le sac perdu n'est pas sauvegardé");
+        GoDeeper(site, OutingWay.Dark);
+        Probe(_lostBag is not null && BagOffer(_heroView.GlobalPosition) is null && BagOffer(_lostBag.GlobalPosition) is not null, "le sac perdu n'est pas à son étage");
+        TakeLostBag();
+        Probe(_inventory.Count(potion) == had + 5 && _purse.Copper == purse + 100 && _outing!.Cards.Contains("outing_wall") && RecordOf(site).Bag is null, "le sac repris n'a pas tout rendu");
+        LoseHaul();
+        LeaveDen();
+        Probe(_inventory.Count(potion) == had + 3 && RecordOf(site).Bag is { Depth: 1 }, "le sac repris n'est plus en jeu");
+        _outingRecords.Remove(site.Data.Id);
         _leftBelow = null;
         _choiceMenu.Close();
 
@@ -619,11 +636,11 @@ public partial class WorldController
         }
 
         _crewOverride = what == "dungeoncrew";
-        DenSideKind? wanted = what switch { "cache" => DenSideKind.Cache, "wounded" => DenSideKind.Wounded, "rest" => DenSideKind.Rest, "crawl" or "farcrawl" => DenSideKind.Crawl, "fork" => DenSideKind.Rest, _ => null };
+        DenSideKind? wanted = what switch { "cache" => DenSideKind.Cache, "wounded" => DenSideKind.Wounded, "rest" => DenSideKind.Rest, "crawl" or "farcrawl" => DenSideKind.Crawl, "fork" or "corner" or "side" => DenSideKind.Rest, _ => null };
         if (wanted is { } side)
         {
             // Des occupants qui ont ce recoin-là chez eux.
-            int times = Enumerable.Range(0, 200).First(t => Dungeons.Sides(Seed, site.Data.Rooms, new DungeonState(site.Data.Id, Times: t)).Any(s => s.Kind == side));
+            int times = Enumerable.Range(0, 200).First(t => Dungeons.Sides(Seed, site.Data.Rooms, new DungeonState(site.Data.Id, Times: t), secret: IsDeep(site)).Any(s => s.Kind == side));
             _living!.Depths.Open(LandOf(site), new DungeonState(site.Data.Id, Times: times));
         }
 
@@ -633,7 +650,18 @@ public partial class WorldController
             DenView den = _den!;
             DenNook nook = den.Plan.Nooks.First(n => n.Side.Kind == kind);
             Vec2 into = Vec2.Normalize(nook.Room.Center - nook.Spot);
-            _heroView.SnapTo(den.At(what switch { "fork" => nook.Room.Center + (DenPlan.Forward(nook.Yaw) * -4.6f), "farcrawl" => nook.FarSpot, _ => den.Plan.Step(nook.Spot + (into * 1.6f), into * 0.01f) }));
+            if (what is "corner" or "side")
+            {
+                // La seconde route : son coin, puis sa salle.
+                DenPiece bend = den.Plan.Pieces.Last(p => p.Model.Contains("corner", StringComparison.Ordinal));
+                DenNook beside = den.Plan.Nooks.First(n => n.Side.Loop);
+                _heroView.SnapTo(den.At(what == "side" ? beside.Room.Center + (DenPlan.Forward(beside.Yaw) * -2.5f) : bend.At + (DenPlan.Forward(bend.Yaw) * 5f)));
+                CameraRig.SnapTo(_heroView.GlobalPosition);
+                CameraRig.RestoreYaw(bend.Yaw);
+                return;
+            }
+
+            _heroView.SnapTo(den.At(what switch { "fork" => nook.Side.Loop ? den.Plan.Pieces.First(p => p.Model.Contains("fork", StringComparison.Ordinal)).At : nook.Room.Center + (DenPlan.Forward(nook.Yaw) * -4.6f), "farcrawl" => nook.FarSpot, _ => den.Plan.Step(nook.Spot + (into * 1.6f), into * 0.01f) }));
             _heroView.FaceNow(den.At(what == "farcrawl" ? nook.FarHole : nook.Spot));
             CameraRig.SnapTo(_heroView.GlobalPosition);
             CameraRig.RestoreYaw(what == "farcrawl" ? nook.Yaw + Mathf.Pi : nook.Yaw);
@@ -708,7 +736,7 @@ public partial class WorldController
             {
                 DenView den = _den;
                 _engageAllowedAt = double.MaxValue;
-                Vec2 stand = nook.Side.Kind == DenSideKind.Crawl ? nook.Spot + (Vec2.Normalize(nook.Room.Center - nook.Spot) * 1.2f) : nook.Room.Center;
+                Vec2 stand = nook.Spot + (Vec2.Normalize(nook.Room.Center - nook.Spot) * 1.2f);
                 _heroView.SnapTo(den.At(stand));
                 await Frames(2);
                 switch (nook.Side.Kind)
@@ -721,7 +749,7 @@ public partial class WorldController
                         await PlayFight(60);
                         await Frames(2);
                         Probe(StateOf(site).IsUnguarded(nook.Index) && StateOf(site).Population == population, "les gardiens d'un recoin comptent comme une salle");
-                        _heroView.SnapTo(den.At(nook.Room.Center));
+                        _heroView.SnapTo(den.At(stand));
                         int copper = _purse.Copper;
                         NookOffer(den, _heroView.GlobalPosition)?.Open();
                         Probe(_purse.Copper > copper, "le coffre à l'écart est vide");
@@ -750,7 +778,7 @@ public partial class WorldController
                 }
 
                 _choiceMenu.Close();
-                Probe(nook.Side.Kind == DenSideKind.Crawl || (StateOf(site).IsSpent(nook.Index) && NookOffer(den, den.At(nook.Room.Center)) is null), $"le recoin {nook.Side.Kind} sert deux fois");
+                Probe(nook.Side.Kind == DenSideKind.Crawl || (StateOf(site).IsSpent(nook.Index) && NookOffer(den, den.At(stand)) is null), $"le recoin {nook.Side.Kind} sert deux fois");
             }
 
             LeaveDen();
@@ -760,6 +788,33 @@ public partial class WorldController
         Probe(met.Count == 4, $"on n'a croisé que {met.Count} sortes de recoins");
         _crewOverride = null;
         _living!.Depths.Open(land, before);
+    }
+
+    /// <summary>Un bruit de course au loin : il vient voir, sans donner l'alarme, puis retourne à son poste.</summary>
+    private async Task ProbeNoise(DenView den, WorldMonster man, DenPost post)
+    {
+        Calm(man);
+        TakePost(man, post);
+        _heroView.SnapTo(den.At(den.Plan.Entrance));
+        Vec2 heard = den.Plan.Rooms[0].Center - (Vec2.Normalize(den.Plan.Rooms[0].Center) * 4.4f);
+        HearBelow(den, man, post.At, den.At(heard));
+        Probe(man.Errand.Count > 0, "le garde n'a pas de chemin vers le bruit");
+        float nearest = float.MaxValue;
+        // Ses yeux restent ouverts : on se tient hors de sa vue, au pied des marches.
+        _engageAllowedAt = double.MaxValue;
+        for (double until = _time + 25; _time < until && (man.Errand.Count > 0 || man.NoiseAt is not null);)
+        {
+            nearest = Mathf.Min(nearest, Vec2.Distance(den.On(man.View.GlobalPosition), heard));
+            await Frames(1);
+        }
+
+        Probe(nearest < 1.6f, $"le garde ne va pas voir le bruit ({nearest:0.0} m)");
+        Probe(_denAlarm is null && _combat is null && Vec2.Distance(den.On(man.View.GlobalPosition), post.At) < 0.6f, "le garde ne revient pas à son poste");
+        // Une course, hors de sa vue : elle l'attire, elle ne le jette pas sur nous.
+        var ears = new Senses(DenSight, 60f, man.Data.HearingRange);
+        Perception far = NoticeBelow(den, man, den.On(man.View.GlobalPosition), ears, man.View.GlobalPosition - (man.View.Forward * man.Data.HearingRange * 1.4f), HeroPace.Sprinting);
+        Probe(far.Loudness > 0f && far.Ceiling < 1f, "un bruit dans son dos suffit à donner l'alarme");
+        _engageAllowedAt = 0;
     }
 
     /// <summary>Au fond du repaire : personne ne nous attend, on peut frapper dans le dos, et se montrer donne l'alarme.</summary>
@@ -783,6 +838,8 @@ public partial class WorldController
         Offer? offer = FindOffer();
         Probe(offer is { Hold: > 0f } && offer.Text.Contains("surprise", StringComparison.Ordinal), $"on ne propose pas de frapper par surprise ({offer?.Text})");
         Probe(Stalking.IsSneakAttack(Pace, man.Awareness.Alerted), "le coup ne partirait pas de l'ombre");
+
+        await ProbeNoise(den, man, post);
 
         // Debout, en pleine lumière, juste sous ses yeux : toute la salle est debout.
         Crouch(false);
@@ -917,7 +974,7 @@ public partial class WorldController
     /// <summary>Scènes de capture du monde vivant ; faux si ce n'en est pas une.</summary>
     private async Task<bool> ShowLiving(string scene)
     {
-        if (scene.Split(':') is [("gate" or "gatefull" or "dungeoncrew" or "dungeon" or "dungeonfight" or "dungeonend" or "dungeonmaster" or "cache" or "wounded" or "rest" or "crawl" or "fork" or "farcrawl") and var what, var number])
+        if (scene.Split(':') is [("gate" or "gatefull" or "dungeoncrew" or "dungeon" or "dungeonfight" or "dungeonend" or "dungeonmaster" or "cache" or "wounded" or "rest" or "crawl" or "fork" or "farcrawl" or "corner" or "side") and var what, var number])
         {
             ShowDungeon(what, _dungeonSites[int.Parse(number, System.Globalization.CultureInfo.InvariantCulture)]);
             return true;

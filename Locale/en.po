@@ -23164,10 +23164,6 @@ msgid "Bien nourri, on se réveille avec tous ses PV. Clique pour changer."
 msgstr "Well fed, you wake up with all your HP. Click to change."
 
 #: ajout
-msgid "Une soirée au coin du feu : un quart de sa solidité, jamais comme neuf. Clique pour changer."
-msgstr "An evening by the fire: a quarter of its durability, never as good as new. Click to change."
-
-#: ajout
 msgid "Bien dormi. Tu as même ronflé, d'après les traces de fuite autour du camp."
 msgstr "Slept well. You even snored, judging by the tracks fleeing the camp."
 
@@ -24364,10 +24360,6 @@ msgid "REMONTÉS À DEUX"
 msgstr "BACK UP TOGETHER"
 
 #: ajout
-msgid "Resté en bas : {0}."
-msgstr "Left below: {0}."
-
-#: ajout
 msgid "Rien n’est à toi avant d’être remonté. Si tu tombes, la moitié du butin reste en bas."
 msgstr "Nothing is yours until you’re back up. Fall, and half the loot stays below."
 
@@ -24424,13 +24416,60 @@ msgid "Carte trouvée, étage {0} : {1}"
 msgstr "Card found, floor {0}: {1}"
 
 #: ajout
-msgid "Cette fois, c’est à toi : {0}.{1}{2}"
-msgstr "This time it’s yours: {0}.{1}{2}"
-
-#: ajout
 msgid "ATTENDRE"
 msgstr "WAIT"
 
 #: ajout
 msgid "Si tu tombes, la moitié de ce que tu trouveras reste en bas. Pour l’instant, tu ne risques que toi."
 msgstr "Fall, and half of what you find stays below. For now, you only risk yourself."
+
+msgid "Prochain but : {0}. Il manque {1} ×{2}."
+msgstr "Next goal: {0}. Still missing {1} ×{2}."
+
+msgid "Ton sac t’attend {0}."
+msgstr "Your bag is waiting {0}."
+
+msgid "Tu as de quoi fabriquer : {0}."
+msgstr "You have enough to craft: {0}."
+
+msgid "·   {0} prendra le coup à sa place"
+msgstr "·   {0} will take the blow instead"
+
+msgid "Cette fois, c’est à toi : {0}.{1}{2}{3}"
+msgstr "This time, it’s yours: {0}.{1}{2}{3}"
+
+msgid "ENTRETENU : {0}"
+msgstr "CARED FOR: {0}"
+
+msgid "La suite après une nuit de sommeil."
+msgstr "More after a night’s sleep."
+
+msgid "Rend un quart de sa solidité, tout de suite. Une seule chose par soirée."
+msgstr "Restores a quarter of its durability, right away. One thing per evening."
+
+msgid "Resté en bas : {0}. Ton sac t’attend {1}. Une nouvelle chute, et il est perdu."
+msgstr "Left below: {0}. Your bag is waiting {1}. Fall again, and it is gone."
+
+msgid "Sac repris, étage {0} : {1}"
+msgstr "Bag recovered, floor {0}: {1}"
+
+msgid "TON SAC"
+msgstr "YOUR BAG"
+
+msgid "au fond de l’étage {0}"
+msgstr "at the far end of floor {0}"
+
+msgid "devant le maître des lieux"
+msgstr "in front of the master of the place"
+
+msgid "reprendre ton sac"
+msgstr "take back your bag"
+
+msgid "{0}\nLa carte choisie se joue dès maintenant. Elle est à toi si tu remontes."
+msgstr "{0}\nThe card you pick can be played right away. It is yours if you make it back up."
+
+msgid "{0} : {1} → {2} sur {3}."
+msgstr "{0}: {1} → {2} of {3}."
+
+msgid "{0}. Rien n’a bougé, sauf le fromage."
+msgstr "{0}. Nothing moved, except the cheese."

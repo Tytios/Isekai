@@ -542,7 +542,7 @@ public static class MonsterBrain
 
     /// <summary>Celui qui encaisse pour les autres reste à côté d'eux, à valeur presque égale.</summary>
     private static int Shelter(CombatSession combat, Combatant self, HexCoord cell)
-        => self.Ai is { Guards: true } && Allies(combat, self).Any(a => a.Ai is { Guards: false } && a.Position.DistanceTo(cell) == 1) ? ShelterWeight : 0;
+        => self.Ai is { Guards: true } && !combat.IsMaster(self) && Allies(combat, self).Any(a => a.Ai is { Guards: false } && a.Position.DistanceTo(cell) == 1) ? ShelterWeight : 0;
 
     // Moins qu'un coup au contact, plus que quelques pas de travers.
     private const int FindWeight = 25;

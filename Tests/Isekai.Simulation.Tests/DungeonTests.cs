@@ -100,11 +100,54 @@ public class DungeonTests
                 Assert.Single(sides, s => s.Kind == DenSideKind.Cache);
                 Assert.Equal(sides.Count, sides.Select(s => s.Kind).Distinct().Count());
                 Assert.DoesNotContain(sides, s => s.Kind == DenSideKind.Crawl && s.Before == rooms - 1);
+                // On ne traverse jamais un donjon en ligne droite.
+                Assert.Contains(sides, s => s.Loop);
+                List<DenSide> secret = Dungeons.Sides(seed, rooms, new DungeonState("a"), secret: true);
+                Assert.Single(secret, s => s is { Kind: DenSideKind.Crawl, Loop: true, Guards: > 0 });
+                Assert.Single(secret, s => s.Kind == DenSideKind.Cache);
                 Assert.Equal(sides, Dungeons.Sides(seed, rooms, new DungeonState("a")));
             }
         }
 
         Assert.Contains(Enumerable.Range(1, 6), t => !Dungeons.Sides(3, 5, new DungeonState("a", Times: t)).SequenceEqual(Dungeons.Sides(3, 5, new DungeonState("a"))));
+    }
+
+    /// <summary>Un étage d'expédition se traverse par une salle ou par l'autre, quels que soient ses murs.</summary>
+    [Fact]
+    public void EveryFloor_HasTwoWays()
+    {
+        for (int depth = 1; depth <= 5; depth++)
+        {
+            foreach (OutingWay way in Enum.GetValues<OutingWay>())
+            {
+                DenPlan plan = DenPlan.Dungeon(7, $"f{depth}", Outings.StyleOf(way), Outings.Crowds(way, 2), Outings.Sides(depth));
+                DenNook nook = Assert.Single(plan.Nooks);
+                Assert.True(nook.Side.Loop && nook.Room.Guards.Count > 0);
+                Assert.True(Reaches(plan, plan.Entrance, nook.Spot, 1.8f) && Reaches(plan, plan.Entrance, plan.Rooms[^1].Center, 0.5f));
+            }
+        }
+    }
+
+    /// <summary>Le chemin d'un garde : tout droit dans une salle, aux coins dans les couloirs, jamais dans un mur ni trop loin.</summary>
+    [Fact]
+    public void Route_FollowsTheCorridors()
+    {
+        DenPlan plan = DenPlan.Dungeon(3, "a", DenStyle.Camp, new[] { 2, 2, 2 }, Dungeons.Sides(3, 3, new DungeonState("a")));
+        IReadOnlyList<Vector2> way = plan.Route(plan.Rooms[0].Center, plan.Rooms[1].Center);
+        Assert.Equal(plan.Rooms[1].Center, way[^1]);
+        Vector2 from = plan.Rooms[0].Center;
+        foreach (Vector2 to in way)
+        {
+            for (int i = 0; i <= 20; i++)
+            {
+                Assert.True(plan.IsWalkable(Vector2.Lerp(from, to, i / 20f)));
+            }
+
+            from = to;
+        }
+
+        Assert.Empty(plan.Route(plan.Rooms[0].Center, plan.Rooms[2].Center, 8f));
+        Assert.Empty(plan.Route(plan.Rooms[0].Center, plan.Rooms[0].Center + new Vector2(500, 0)));
     }
 
     /// <summary>Au fil des descentes, on croise de tout : aucune sorte de recoin n'est oubliée par le hasard.</summary>
@@ -150,7 +193,7 @@ public class DungeonTests
             Assert.Equal(crowds, plan.Rooms.Select(r => r.Guards.Count));
             Assert.True(plan.Rooms[^1].Lair);
             // Une salle qu'on ne pourrait pas éclairer resterait noire pour toujours.
-            Assert.Equal(style == DenStyle.Quarry ? count : 0, plan.Props.Count(p => p.Model == DenPlan.Brazier));
+            Assert.Equal(style == DenStyle.Quarry ? count + sides.Count(s => s.Loop) : 0, plan.Props.Count(p => p.Model == DenPlan.Brazier));
             Assert.All(plan.Pieces, p => Assert.StartsWith(style is DenStyle.Garrison or DenStyle.Cistern ? "vault_" : "den_", p.Model));
             Assert.All(plan.Rooms.SelectMany(r => r.Guards), g => Assert.True(plan.IsWalkable(g.At), $"graine {seed} : un occupant dans un mur, {g.At}"));
             Assert.All(plan.Rooms.SelectMany(r => r.Guards), g => Assert.Contains(g.Task, new[] { DenTask.Idle, DenTask.Watch }));
@@ -165,7 +208,7 @@ public class DungeonTests
             }
 
             Vector2 at = plan.Entrance;
-            foreach (DenPiece piece in plan.Pieces.Skip(1).Where(p => !p.Model.EndsWith("nook", StringComparison.Ordinal)).Append(new DenPiece("fin", plan.Rooms[^1].Center, 0)))
+            foreach (DenPiece piece in plan.Pieces.Skip(1).Where(p => !p.Model.EndsWith("nook", StringComparison.Ordinal) && !p.Model.Contains("corner", StringComparison.Ordinal) && plan.Nooks.All(n => n.Room.Center != p.At)).Append(new DenPiece("fin", plan.Rooms[^1].Center, 0)))
             {
                 for (int i = 0; i < 400 && Vector2.Distance(at, piece.At) > 1.2f; i++)
                 {
@@ -179,11 +222,23 @@ public class DungeonTests
             foreach (DenNook nook in plan.Nooks)
             {
                 Assert.All(nook.Room.Guards, g => Assert.True(plan.IsWalkable(g.At), $"graine {seed} : un gardien dans un mur"));
-                Assert.True(Reaches(plan, plan.Rooms[nook.Side.Before - 1].Center, nook.Spot, 1.8f), $"graine {seed} : on n'atteint pas {nook.Side.Kind}");
+                Vector2 before = nook.Side.Before == 0 ? plan.Entrance : plan.Rooms[nook.Side.Before - 1].Center;
+                Assert.True(Reaches(plan, before, nook.Spot, 1.8f), $"graine {seed} : on n'atteint pas {nook.Side.Kind}");
+                if (nook.Side.Loop)
+                {
+                    // Les deux bouts rejoignent la route : on évite vraiment la salle d'à côté.
+                    DenRoom beside = plan.Rooms[nook.Side.Before], after = plan.Rooms[nook.Side.Before + 1];
+                    IReadOnlyList<Vector2> way = plan.Route(before, nook.Room.Center, 60);
+                    IReadOnlyList<Vector2> on = plan.Route(nook.Room.Center, after.Center, 60);
+                    Assert.NotEmpty(way);
+                    Assert.NotEmpty(on);
+                    Assert.All(way.Concat(on), p => Assert.True(Vector2.Distance(p, beside.Center) > beside.Radius - 0.5f, $"graine {seed} : la seconde route passe par la première"));
+                }
                 if (nook.Side.Kind == DenSideKind.Crawl)
                 {
                     Assert.True(plan.IsWalkable(nook.FarSpot), $"graine {seed} : la fissure débouche dans un mur");
-                    Assert.True(Vector2.Distance(nook.FarSpot, plan.Rooms[nook.Side.Before].Center) < Vector2.Distance(nook.FarSpot, plan.Rooms[nook.Side.Before - 1].Center));
+                    Assert.Same(plan.Rooms[^1], plan.RoomAt(nook.FarSpot));
+                    Assert.NotEmpty(plan.Route(nook.FarSpot, plan.Hatch + (Vector2.Normalize(plan.Rooms[^1].Center - plan.Hatch) * 1.4f)));
                 }
             }
 

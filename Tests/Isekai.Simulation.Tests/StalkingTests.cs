@@ -200,6 +200,25 @@ public class StalkingTests
         Assert.True(awareness.Tick(close.Rate, 0.3f, 4f, close.Ceiling));
     }
 
+    /// <summary>Chez elle, dans son dos : elle s'en doute vite et vient voir, mais ne charge pas sans l'avoir vu.</summary>
+    [Fact]
+    public void AtHome_ItGuesses_ButHasToSee()
+    {
+        var goblin = new Senses(13f, 60f, 4f);
+        Perception behind = Stalking.Perceive(goblin, 5f, 180f, HeroPace.Walking, true);
+        Perception hunch = Stalking.Hunch(behind, Stalking.Perceive(goblin, 5f, 0f, HeroPace.Walking, true));
+        var awareness = new Awareness();
+        for (int i = 0; i < 40; i++)
+        {
+            Assert.False(awareness.Tick(hunch.Rate, 0.1f, 4f, hunch.Ceiling));
+        }
+
+        Assert.True(awareness.Searching && hunch.Loudness > 0f);
+        Assert.Equal(behind, Stalking.Hunch(behind, Stalking.Perceive(goblin, 40f, 0f, HeroPace.Walking, true)));
+        Assert.True(Stalking.IsAlone(8f, 5.5f, false));
+        Assert.False(Stalking.IsAlone(8f, 5.5f, true) || Stalking.IsAlone(6f, 5.5f, false));
+    }
+
     [Fact]
     public void Chase_HasALimit_LongerForTheStubborn()
     {

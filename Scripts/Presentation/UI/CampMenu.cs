@@ -139,7 +139,11 @@ public partial class CampMenu : CanvasLayer
         _evening.AddThemeConstantOverride("separation", 24);
         _supperButton = Turn(() => SupperTurned?.Invoke());
         _supperButton.ExpandIcon = true;
-        _careButton = Turn(() => CareTurned?.Invoke());
+        _careButton = Turn(() =>
+        {
+            Tell(string.Empty);
+            CareTurned?.Invoke();
+        });
         _evening.AddChild(_supperButton);
         _evening.AddChild(_careButton);
         box.AddChild(_evening);
@@ -255,8 +259,9 @@ public partial class CampMenu : CanvasLayer
         _supperButton.Text = night.Supper is { Length: > 0 } food ? $"MANGER : {GameTranslation.Say(food)}" : "SANS MANGER";
         _supperButton.TooltipText = "Bien nourri, on se réveille avec tous ses PV. Clique pour changer.";
         _careButton.Visible = night.Care is not null;
-        _careButton.Text = $"ENTRETENIR : {night.Care}";
-        _careButton.TooltipText = "Une soirée au coin du feu : un quart de sa solidité, jamais comme neuf. Clique pour changer.";
+        _careButton.Disabled = !night.CanCare;
+        _careButton.Text = night.CanCare ? $"ENTRETENIR : {night.Care}" : $"ENTRETENU : {night.Care}";
+        _careButton.TooltipText = night.CanCare ? "Rend un quart de sa solidité, tout de suite. Une seule chose par soirée." : "La suite après une nuit de sommeil.";
         _mood.Text = night.Mood;
         _mood.Tint(night.Danger switch { 0 => Inks.Good, 1 => Inks.Text, 2 => Inks.Gold, _ => Inks.Ember });
     }

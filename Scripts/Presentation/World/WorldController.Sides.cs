@@ -15,7 +15,7 @@ namespace Isekai.Presentation.World;
 
 /// <summary>
 /// Les passages de côté d'un donjon (demande de l'auteur du 26/12/2026) : un coffre gardé, quelqu'un de blessé, un feu
-/// tiède, une fissure qui contourne une salle. Rien n'oblige à y aller. Où ils s'ouvrent et ce qu'ils cachent est dans
+/// tiède, une fissure qui mène dans le dos du maître. Certains sont une seconde route, d'autres un cul-de-sac. Où ils s'ouvrent et ce qu'ils cachent est dans
 /// <see cref="Dungeons.Sides"/> ; ce qu'on y a fait est dans l'état du donjon.
 /// </summary>
 public partial class WorldController
@@ -90,7 +90,7 @@ public partial class WorldController
     private void NookEmptied(DungeonSite site, DenView den, DenRoom room)
     {
         DenNook nook = den.Plan.Nooks.First(n => n.Room == room);
-        if (nook.Side.Kind == DenSideKind.Cache)
+        if (nook.Side.Guards > 0)
         {
             _living?.Depths.Unguard(LandOf(site), nook.Index);
         }
@@ -127,7 +127,7 @@ public partial class WorldController
         Vec2 at = den.On(hero);
         foreach (DenNook nook in den.Plan.Nooks.Where(n => n.Side.Kind == DenSideKind.Crawl && n.FarHole != default))
         {
-            foreach ((Vec2 hole, Vec2 exit) in new[] { (nook.Spot, nook.FarSpot), (nook.FarHole, nook.Room.Center) })
+            foreach ((Vec2 hole, Vec2 exit) in new[] { (nook.Spot, nook.FarSpot), (nook.FarHole, nook.Spot + (Vec2.Normalize(nook.Room.Center - nook.Spot) * 1.2f)) })
             {
                 if (Vec2.Distance(at, hole) < 1.7f && den.PropAt(hole) is { } crack)
                 {
@@ -150,7 +150,7 @@ public partial class WorldController
         }
 
         Note(NoteKind.Dungeon, "Détour : fissure");
-        Log.Info(LogCategory, $"Par la fissure, autour de la salle {nook.Side.Before + 1}.");
+        Log.Info(LogCategory, "Par la fissure, jusqu'à l'antre ou retour.");
     }
 
     // ───────────────────────────── Le coffre ─────────────────────────────
@@ -168,13 +168,13 @@ public partial class WorldController
         }
 
         List<ItemResource> rares = MissingRares().ToList();
-        if (rares.Count > 0 && random.Next(0, 100) < Dungeons.RareChance)
+        if (rares.Count > 0 && random.Next(0, 100) < (OnAFloor ? Outings.RareChance(_outing!.Way) : Dungeons.RareChance))
         {
             found[rares[random.Next(0, rares.Count)].Id] = 1;
         }
 
         bool shared = _delver is not null;
-        (int copper, SortedDictionary<string, int> mine) = ShareChest("UN COFFRE À L'ÉCART", Dungeons.Cache(site.Data.Level + Dungeons.Hardening(state.Times)), found, random);
+        (int copper, SortedDictionary<string, int> mine) = ShareChest("UN COFFRE À L'ÉCART", Dungeons.Cache(site.Data.Level + Dungeons.Hardening(state.Times)) / (OnAFloor ? 2 : 1), found, random);
         Game.Instance.Audio.Play(Sfx.Coins);
         string loot = string.Join(", ", mine.Select(f => $"{ItemName(f.Key)} ×{f.Value}").Append(Coins.Text(copper)));
         Log.Info(LogCategory, $"Coffre à l'écart de {site.Data.Id} : {loot}.");

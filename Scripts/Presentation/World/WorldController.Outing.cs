@@ -68,8 +68,9 @@ public partial class WorldController
 
     private int DepthNow => _outing?.Depth ?? 0;
 
+    /// <remarks>Dans le donjon, on peut se glisser jusqu'à elle dans le dos du maître ; plus bas, il faut avoir vidé la salle.</remarks>
     private Offer? HatchOffer(DenView den, Vector3 hero)
-        => HasHatch && _denCleared && _hoard == 0 && den.Hatch is { } hatch && Vec2.Distance(den.On(hero), den.Plan.Hatch) < HatchReach
+        => HasHatch && (_denCleared ? _hoard == 0 : !OnAFloor && _denAlarm is null) && den.Hatch is { } hatch && Vec2.Distance(den.On(hero), den.Plan.Hatch) < HatchReach
             ? new Offer("ouvrir la trappe", () => OpenHatch(_outingHome!), ContourKind.Use, hatch)
             : null;
 
@@ -77,7 +78,7 @@ public partial class WorldController
     private void OpenHatch(DungeonSite home)
     {
         StopWalking();
-        _choiceMenu.Open("La trappe", $"{(OnAFloor ? "Deux passages descendent." : "Sous la paille, une trappe. En dessous, deux passages, et un courant d’air qui sent la farine.")}\n{StakeText()}", () => HatchChoices(home).ToList(), leave: "ATTENDRE");
+        _choiceMenu.Open("La trappe", $"{(OnAFloor ? "Deux passages descendent." : "Sous la paille, une trappe. En dessous, deux passages, et un courant d’air qui sent la farine.")}\n{StakeText()}{BagText(home)}", () => HatchChoices(home).ToList(), leave: "ATTENDRE");
     }
 
     /// <summary>Remonter d'abord : c'est le choix qu'on oublie.</summary>
@@ -163,6 +164,60 @@ public partial class WorldController
         EnterDungeon(new DungeonSite(floor, home.Cell, home.At));
     }
 
+    // ───────────────────────────── Le sac resté en bas ─────────────────────────────
+
+    private Node3D? _lostBag;
+
+    /// <summary>« Ton sac t'attend à l'étage 2 » : la première raison d'y retourner.</summary>
+    private string BagText(DungeonSite home) => RecordOf(home).Bag is { } bag ? $"\nTon sac t’attend {FloorText(bag.Depth)}." : string.Empty;
+
+    private static string FloorText(int depth) => GameTranslation.Say(depth == 0 ? "devant le maître des lieux" : $"au fond de l’étage {depth}");
+
+    /// <summary>Le sac de la dernière chute, au milieu de la dernière salle de son étage.</summary>
+    private void LayLostBag(DenView den)
+    {
+        _lostBag = _outing is { } outing && _outingHome is { } home && RecordOf(home).Bag is { } bag && bag.Depth == outing.Depth
+            ? den.Drop("sack", den.Plan.Rooms[^1].Center) : null;
+    }
+
+    /// <summary>Même sous leur nez, si personne ne regarde.</summary>
+    private Offer? BagOffer(Vector3 hero)
+        => _lostBag is { } sack && _denAlarm is null && Flat2(sack.GlobalPosition - hero).Length() < HatchReach
+            ? new Offer("reprendre ton sac", TakeLostBag, ContourKind.Collect, sack)
+            : null;
+
+    private void TakeLostBag()
+    {
+        if (_lostBag is not { } sack || _outing is not { } outing || _outingHome is not { } home || RecordOf(home).Bag is not { } bag)
+        {
+            return;
+        }
+
+        StopWalking();
+        sack.QueueFree();
+        _lostBag = null;
+        _outingRecords[home.Data.Id] = RecordOf(home) with { Bag = null };
+        foreach ((string id, int count) in bag.Items)
+        {
+            _inventory.Add(id, count);
+        }
+
+        _purse.Earn(bag.Copper);
+        List<string> cards = bag.Cards.Where(c => _cardsById.ContainsKey(c) && !_progress.Collection.Contains(c) && !outing.Cards.Contains(c)).ToList();
+        cards.ForEach(outing.Find);
+        Game.Instance.Audio.Play(Sfx.Coins);
+        string held = string.Join(", ", new[] { Things(bag.Items.Values.Sum()), Coins.Text(bag.Copper) }.Concat(cards.Select(CardName)));
+        Note(NoteKind.Dungeon, $"Sac repris, étage {bag.Depth} : {held}");
+        Log.Info(LogCategory, $"Sac repris à l'étage {bag.Depth} : {held}.");
+        Hud.Flash("TON SAC", $"{held}. Rien n’a bougé, sauf le fromage.", 2.6);
+        RefreshExplorationHud();
+        SaveNow();
+    }
+
+    /// <summary>Les cartes trouvées en bas se jouent tout de suite, en plus du deck. On ne les apprend qu'en remontant.</summary>
+    private IEnumerable<string> CardsAtHand()
+        => _outing is { } outing ? outing.Cards.Where(id => !_progress.Deck.Contains(id) && !_loadout.IsDead(FamilyOf(id))) : System.Array.Empty<string>();
+
     /// <summary>Depuis le porche, quand on connaît déjà le chemin : la trappe est ouverte pour de bon.</summary>
     private IEnumerable<MenuChoice> ShortcutChoices(DungeonSite site)
     {
@@ -179,8 +234,6 @@ public partial class WorldController
     }
 
     // ───────────────────────────── Un étage ─────────────────────────────
-
-    private static List<DenSide> FloorSides(int depth) => Outings.HasEmbers(depth) ? new List<DenSide> { new(1, DenSideKind.Rest) } : new List<DenSide>();
 
     /// <summary>Le coffre au bout d'un étage. Quand quelqu'un le gardait, il y a une carte : on en choisit une.</summary>
     private void OpenFloorChest(DungeonSite floor, Outing outing)
@@ -213,7 +266,7 @@ public partial class WorldController
         string inside = $"Dans le coffre : {loot}.{RareText(found.Keys)}";
         if (cards.Count > 0)
         {
-            _choiceMenu.Open(floor.Data.Name, inside, () => cards.Select(card => new MenuChoice(card.Name.ToUpperInvariant(), () =>
+            _choiceMenu.Open(floor.Data.Name, $"{inside}\nLa carte choisie se joue dès maintenant. Elle est à toi si tu remontes.", () => cards.Select(card => new MenuChoice(card.Name.ToUpperInvariant(), () =>
             {
                 TakeFloorCard(floor, card);
                 return null;
@@ -270,8 +323,24 @@ public partial class WorldController
         string haul = $"{Things(items)}, {Coins.Text(outing.CopperHaul(_purse.Copper))}";
         Note(NoteKind.Dungeon, $"Expédition finie : étage {outing.Depth}, {haul}, {learnt.Count} carte(s)");
         Log.Info(LogCategory, $"Expédition {outing.Number} : remonté de l'étage {outing.Depth}, {haul}, cartes : {string.Join(", ", outing.Cards)}.");
+        string next = NextGoal(outing.Haul(_inventory.Items).Keys.ToList());
         string cards = string.Concat(learnt.Select(c => $"\n[ SYSTÈME ]  Compétence acquise : {c.Name.ToUpperInvariant()}. À placer dans le deck au feu de camp."));
-        _choiceMenu.Open("De l’air", $"Cette fois, c’est à toi : {haul}.{cards}{Clue(before, outing.Depth)}", () => System.Array.Empty<MenuChoice>());
+        _choiceMenu.Open("De l’air", $"Cette fois, c’est à toi : {haul}.{cards}{Clue(before, outing.Depth)}{next}", () => System.Array.Empty<MenuChoice>());
+    }
+
+    /// <summary>À quoi sert ce qu'on rapporte : l'arme ou la pièce de tenue la plus proche d'être faite.</summary>
+    private string NextGoal(IReadOnlyCollection<string> found)
+    {
+        IEnumerable<Recipe> gear = Catalog.Recipes
+            .Where(r => r.IsWeapon ? !_loadout.Owned.Contains(r.ResultId) : _itemsById.GetValueOrDefault(r.ResultId) is { } made && made.Gear != GearKind.None && !OwnsItem(made.Id))
+            .Select(r => r.ToRecipe());
+        if (_crafts.Nearest(gear, _inventory, found) is not { } goal)
+        {
+            return string.Empty;
+        }
+
+        string name = goal.Recipe.IsWeapon ? _weaponsById[goal.Recipe.ResultId].Name : ItemName(goal.Recipe.ResultId);
+        return goal.Lacks is { } lacks ? $"\nProchain but : {name}. Il manque {ItemName(lacks)} ×{goal.Count}." : $"\nTu as de quoi fabriquer : {name}.";
     }
 
     /// <summary>L'ami remonte avec nous : il a gagné les mêmes cartes.</summary>
@@ -322,7 +391,13 @@ public partial class WorldController
         }
 
         lost.AddRange(outing.Cards.Select(CardName));
-        _leftBelow = lost.Count > 0 ? $"Resté en bas : {string.Join(", ", lost)}." : null;
+        _leftBelow = null;
+        if (lost.Count > 0 && _outingHome is { } home)
+        {
+            _outingRecords[home.Data.Id] = RecordOf(home) with { Bag = new LostBag(outing.Depth, new Dictionary<string, int>(items), copper, outing.Cards.ToList()) };
+            _leftBelow = $"Resté en bas : {string.Join(", ", lost)}. Ton sac t’attend {FloorText(outing.Depth)}. Une nouvelle chute, et il est perdu.";
+        }
+
         Note(NoteKind.Dungeon, $"Expédition perdue : étage {outing.Depth}, {string.Join(", ", lost)}");
         Log.Info(LogCategory, $"Tombé à l'étage {outing.Depth} : {string.Join(", ", lost)} perdus.");
         _outing = null;
@@ -333,7 +408,7 @@ public partial class WorldController
     private bool IsSafeBelow(string id)
         => _itemsById.GetValueOrDefault(id) is { } item && (item.Gear != GearKind.None || item.IsRare || _dungeonSites.Any(s => s.Data.Keepsake?.Id == id));
 
-    /// <summary>Développement, « --show=hatch[:menu] » : au bord de la trappe, dans la salle du maître déjà vidée ; « floor:Dark » : à l'étage 1 (« :end » : au fond) ; « floor:Crowd:guard » : devant le coffre de l'étage 3 (« :climb » : puis remonté).</summary>
+    /// <summary>Développement, « --show=hatch[:menu] » : au bord de la trappe, dans la salle du maître déjà vidée ; « floor:Dark » : à l'étage 1 (« :end » : au fond) ; « floor:Dark:bag » : devant le sac perdu ; « floor:Crowd:guard » : devant le coffre de l'étage 3 (« :climb » : puis remonté).</summary>
     private async Task ShowOuting(string[] scene)
     {
         DungeonSite site = _dungeonSites.First(IsDeep);
@@ -343,6 +418,11 @@ public partial class WorldController
         EnterDungeon(site);
         if (scene[0] == "floor")
         {
+            if (scene.Contains("bag"))
+            {
+                _outingRecords[site.Data.Id] = new OutingRecord(1, 0, new LostBag(1, new Dictionary<string, int> { ["travel_ration"] = 2 }, 30, new List<string>()));
+            }
+
             GoDeeper(site, System.Enum.Parse<OutingWay>(scene.ElementAtOrDefault(1) ?? "Crowd"));
             if (scene.ElementAtOrDefault(2) is "guard" or "climb")
             {
@@ -360,6 +440,15 @@ public partial class WorldController
                     LeaveDen();
                 }
 
+                return;
+            }
+
+            if (scene.Contains("bag"))
+            {
+                _guards.ForEach(g => g.Man.View.QueueFree());
+                _guards.Clear();
+                _heroView.SnapTo(_den!.At(_den.Plan.Rooms[^1].Center + new Vec2(0.9f, 1.2f)));
+                CameraRig.SnapTo(_heroView.GlobalPosition);
                 return;
             }
 

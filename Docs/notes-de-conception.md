@@ -112,7 +112,15 @@ Des lieux fixes du monde, chacun à sa distance du départ, avec ses murs, ses o
     bondée. Des pièces, et une chance sur deux d'une pièce rare qu'on n'a pas (§7.19).
   - **Quelqu'un de blessé** : le soigner, passer son chemin ou lui prendre sa bourse. Le village en parlera, dans les deux cas.
   - **Des braises** : souffler un peu. Une fois sur quatre, celui qui avait fait le feu revient.
-  - **Une fissure** : elle débouche plus loin et évite une salle. Elle ne contourne jamais le maître.
+  - **Une fissure** : elle débouche dans l'antre, sur le côté, dans le dos du maître : de quoi frapper le premier, ou filer.
+- **Jamais en ligne droite (30/12/2026, demandé par l'auteur, réalisé)** : chaque donjon a au moins une **seconde route**, une
+  vraie salle à côté d'une autre, qui rejoint le couloir d'après. On passe par l'une ou par l'autre, ou on vide les deux. Au
+  bout : le coffre gardé, un blessé, des braises, ou la fissure. Les autres fourches restent des culs-de-sac.
+- **Ils viennent voir (30/12/2026, demandé par l'auteur, réalisé)** : sous terre comme dehors, un bruit seul ne donne plus
+  l'alarme. Le garde marche jusqu'à lui, regarde trois secondes, puis retourne à son poste. S'il voit le héros, toute la salle
+  se lève. Surpris loin de sa salle, il se bat **seul** : faire du bruit devient un outil.
+- **Un maître ne couvre personne (30/12/2026)** : on touche celui qu'on vise. Les autres grosses bêtes couvrent encore leurs
+  voisins une fois par tour ; viser un protégé dit d'avance qui prendra le coup.
   - Le coffre du fond s'ouvre dès que le maître est tombé, même si l'on a évité une salle.
 - **Deux donjons à règle propre (27/12/2026, validé par l'auteur, réalisé ; noms et textes provisoires)** :
   - **La Citerne du Péage** (niveau 17) : à partir du troisième tour, l'eau gagne une couronne de cases par tour, du bord vers le
@@ -1186,11 +1194,19 @@ Vieux-Moulin** seulement. Critère : après cinq sorties, l'auteur en veut-il un
 - **S'enfoncer ou remonter.** Sous la salle de Grand-Panse, une trappe mène à cinq étages de deux salles, aux murs différents à
   chaque sortie. Au bout de chacun : remonter, ou choisir entre deux passages, chacun avec son danger et ce qui le paie :
   là où ça grouille (plus de monde, deux fois plus de pièces), dans le noir (chance de pièce rare), les pieds dans l'eau
-  (trois fois plus de trouvailles). Des braises où souffler aux étages 2 et 4. Une fois la trappe connue, on y descend
+  (trois fois plus de trouvailles). Une fois la trappe connue, on y descend
   directement depuis le porche, qui affiche le record.
+- **Y arriver sans battre Grand-Panse** (l'auteur y est tombé au niveau 2, sans jamais voir la trappe) : la seconde route des
+  Caves cache toujours la fissure, gardée. De là, on se glisse jusqu'à la trappe dans le dos du maître.
+- **Chaque étage a deux routes** : la première salle, ou celle d'à côté, avec un coffre (étages impairs) ou les braises (pairs).
 - **Ce qu'on risque.** Rien n'est acquis avant d'être remonté. Tombé, on laisse en bas la moitié des trouvailles et des pièces
   de cette sortie, et les cartes trouvées ; jamais l'équipement, les pièces rares, les objets d'une histoire, ni ce qu'on
   avait en entrant.
+- **Le sac attend où l'on est tombé** : à la sortie suivante, on peut aller le reprendre, une seule fois ; une nouvelle chute le
+  remplace. Repris, il est de nouveau en jeu. C'est la première raison d'y retourner.
+- **Une carte trouvée se joue tout de suite**, en plus du deck, jusqu'à la fin de la sortie ; on ne l'apprend qu'en remontant.
+- **Prochain but** : de retour à l'air libre, on dit à quoi sert ce qu'on rapporte, par la pièce d'équipement la plus proche
+  d'être faite et ce qu'il y manque.
 - **Ce qui change la partie.** Aux étages 3 et 5, un gardien ; dans son coffre, une carte à choisir parmi deux. Quatre en tout,
   autour d'une idée : **faire venir l'ennemi à soi** au lieu d'aller le frapper (crochet, colle, dos au mur, farine qui
   explose). La colle brûle, le crochet amène sur la garde : elles se préparent l'une l'autre, seul ou à deux.
@@ -1291,7 +1307,7 @@ Le monde avance par quarts de journée, que le héros regarde ou non. Tout est d
 
 ### 11.6 bis Le bivouac (29/12/2026, demandé par l'auteur, réalisé)
 
-- Au feu de camp, deux choix faits d'avance qu'un clic change : quoi manger, quoi entretenir. Puis on dort jusqu'au matin.
+- Au feu de camp : quoi manger (un clic change), et entretenir ce qui est le plus usé, **tout de suite au clic**, une chose par soirée (30/12/2026 : le bouton semblait ne rien faire). Puis on dort jusqu'au matin.
 - Nourri, on retrouve tous ses PV et l'endurance du plat ; le ventre vide, 60 % de ce qui manque. L'entretien rend un quart de la solidité, jamais au-dessus des trois quarts.
 - Le risque d'être réveillé vient de l'éloignement du village (30 % au plus) et des bêtes proches (20 % chacune), 60 % en tout. Une phrase le dit avant de dormir. Réveillé, on n'a repris que la moitié, il est deux heures du matin, et la bête frappe la première.
 

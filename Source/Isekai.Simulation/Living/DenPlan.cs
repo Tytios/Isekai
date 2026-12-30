@@ -102,7 +102,7 @@ public enum DenSideKind
     /// <summary>Un feu encore tiède : on peut y souffler.</summary>
     Rest,
 
-    /// <summary>Une fissure qui contourne la salle suivante.</summary>
+    /// <summary>Une fissure qui débouche dans l'antre, à l'écart de l'entrée.</summary>
     Crawl,
 }
 
@@ -110,15 +110,18 @@ public enum DenSideKind
 /// <param name="Before">Il part du couloir qui mène à cette salle.</param>
 /// <param name="Kind">Ce qu'il y a au bout.</param>
 /// <param name="Guards">Combien le gardent.</param>
-public sealed record DenSide(int Before, DenSideKind Kind, int Guards = 0);
+/// <param name="Loop">
+/// Pas un cul-de-sac : une vraie salle, à côté de celle-là, qui rejoint le couloir d'après. On passe par l'une ou par l'autre.
+/// </param>
+public sealed record DenSide(int Before, DenSideKind Kind, int Guards = 0, bool Loop = false);
 
-/// <summary>Un recoin creusé : une petite salle sans issue, à l'écart du chemin.</summary>
+/// <summary>Un recoin creusé : une petite salle sans issue, ou la salle d'une seconde route.</summary>
 /// <param name="Index">Son rang parmi les passages de côté du donjon.</param>
 /// <param name="Side">Ce qu'on y trouve.</param>
 /// <param name="Room">Sa salle et ceux qui la gardent ; elle ne compte pas parmi celles du donjon.</param>
 /// <param name="Yaw">Orientation (rad).</param>
 /// <param name="Spot">Ce qu'on vient y chercher : le coffre, le blessé, le feu, la fissure.</param>
-/// <param name="FarHole">L'autre bout de la fissure, dans la paroi du couloir d'après.</param>
+/// <param name="FarHole">L'autre bout de la fissure, dans la paroi de l'antre.</param>
 /// <param name="FarSpot">Où l'on se relève en en sortant.</param>
 public sealed record DenNook(int Index, DenSide Side, DenRoom Room, float Yaw, Vector2 Spot, Vector2 FarHole = default, Vector2 FarSpot = default);
 
@@ -246,6 +249,8 @@ public sealed class DenPlan
     /// <param name="inside">Tirage propre à chaque salle : les murs d'un donjon ne bougent pas quand ses occupants changent.</param>
     private void Dig(string[] rooms, IReadOnlyList<int> guards, DenStyle style, IRandom random, Func<int, IRandom>? inside = null)
     {
+        // La seconde route commencée au couloir précédent, à refermer au suivant.
+        (int Index, Vector2 From, int Lean)? open = null;
         // Le bout du souterrain : où l'on en est, et vers où l'on regarde.
         Vector2 at = Forward(0) * 4.243f;
         float yaw = 0;
@@ -266,27 +271,33 @@ public sealed class DenPlan
             }
 
             int lean = _leans?.Next(0, 2) == 0 ? 1 : -1;
-            if (fork >= 0)
+            bool forks = fork >= 0 || open is not null;
+            if (forks)
             {
                 // Un embranchement est toujours droit : c'est son côté qui s'ouvre.
                 way = 0;
-            }
-
-            if (_nooks.LastOrDefault() is { Side.Kind: DenSideKind.Crawl } crawl && crawl.Side.Before == i - 1)
-            {
-                PierceThrough(crawl, at, yaw, -lean);
-            }
-
-            if (fork >= 0)
-            {
+                lean = open?.Lean ?? lean;
                 _pieces.Add(new DenPiece(_set + (lean > 0 ? "fork_left" : "fork_right"), at, yaw));
-                Hollow(fork, at, yaw, lean, style);
+                if (open is { } second)
+                {
+                    Bypass(second.Index, rooms[i - 1], second.From, at, yaw, lean, style, inside?.Invoke(100 + second.Index) ?? random);
+                    open = null;
+                }
+                else if (_sides[fork].Loop)
+                {
+                    open = (fork, at, lean);
+                }
+                else
+                {
+                    Hollow(fork, at, yaw, lean, style);
+                }
+
                 Vector2 end = at + (Forward(yaw) * 6f);
                 _halls.Add((at, end));
                 at = end;
             }
 
-            if (fork < 0)
+            if (!forks)
             {
                 _pieces.Add(new DenPiece(_set + (way switch { 1 => "bend_left", -1 => "bend_right", _ => "straight" }), at, yaw));
                 if (way == 0)
@@ -313,7 +324,7 @@ public sealed class DenPlan
                 }
             }
 
-            (float radius, float door) = rooms[i] switch { "room_a" => (5.5f, 5.292f), "room_b" => (6.2f, 6.016f), _ => (7f, 6.837f) };
+            (float radius, float door) = SizeOf(rooms[i]);
             Vector2 center = at + (Forward(yaw) * door);
             _pieces.Add(new DenPiece(_set + rooms[i], center, yaw));
             _floors.Add((center, radius - Skin));
@@ -345,8 +356,75 @@ public sealed class DenPlan
 
             Hatch = center + Rotate(new Vector2(-2.4f, -radius + 2.4f), yaw);
             _rooms.Add(new DenRoom(center, radius, posts, lair));
+            if (lair)
+            {
+                PierceThrough(center, radius, yaw);
+            }
+
             at = exit;
         }
+    }
+
+    /// <summary>Rayon d'une salle, et distance de son centre à ses ouvertures.</summary>
+    private static (float Radius, float Door) SizeOf(string room) => room switch { "room_a" => (5.5f, 5.292f), "room_b" => (6.2f, 6.016f), _ => (7f, 6.837f) };
+
+    /// <summary>Un coin : la longueur droite, puis le rayon du quart de tour (mêmes cotes que <c>corner</c> dans Blender).</summary>
+    private const float CornerRun = 9.5f, CornerTurn = 3f;
+
+    /// <summary>
+    /// La seconde route : un coin part du premier embranchement, un autre revient au suivant, et entre les deux une salle de
+    /// la même forme que celle qu'on évite. C'est ce qui fait tomber les deux bouts juste en face l'un de l'autre.
+    /// </summary>
+    /// <param name="index">Rang du passage.</param>
+    /// <param name="room">Forme de la salle voisine, donc de celle-ci.</param>
+    /// <param name="from">Entrée du premier embranchement.</param>
+    /// <param name="back">Entrée du second.</param>
+    /// <param name="yaw">Direction des couloirs.</param>
+    /// <param name="lean">1 : à gauche ; −1 : à droite.</param>
+    /// <param name="style">Les occupants du donjon.</param>
+    /// <param name="random">Tirage de cette salle.</param>
+    private void Bypass(int index, string room, Vector2 from, Vector2 back, float yaw, int lean, DenStyle style, IRandom random)
+    {
+        DenSide side = _sides[index];
+        float turned = yaw + (lean * MathF.PI / 2);
+        Vector2 ahead = Forward(yaw), aside = Forward(turned);
+        Vector2 entry = default;
+        foreach ((Vector2 start, int sense) in new[] { (back, -1), (from, 1) })
+        {
+            Vector2 mouth = start + (ahead * 3f) + (aside * 2f);
+            _pieces.Add(new DenPiece(_set + (lean * sense > 0 ? "corner_right" : "corner_left"), mouth, turned));
+            Vector2 bend = mouth + (aside * CornerRun);
+            _halls.Add((start + (ahead * 3f), bend));
+            entry = bend;
+            for (int k = 1; k <= 3; k++)
+            {
+                (float sin, float cos) = MathF.SinCos(MathF.PI / 6 * k);
+                Vector2 point = bend + (((ahead * sense * (1 - cos)) + (aside * sin)) * CornerTurn);
+                _halls.Add((entry, point));
+                entry = point;
+            }
+        }
+
+        (float radius, float door) = SizeOf(room);
+        Vector2 center = entry + (ahead * door);
+        _pieces.Add(new DenPiece(_set + room, center, yaw));
+        _floors.Add((center, radius - Skin));
+        _halls.Add((entry, center + (ahead * door)));
+        int before = _props.Count;
+        Dress(room, style, center, radius, yaw, random);
+        // Ce qu'on vient chercher est contre le mur du fond, comme dans un recoin : même disposition, simplement repoussée.
+        Vector2 spot = Fill(side.Kind, center + (aside * (radius - NookRadius)), turned, null);
+        for (int p = _props.Count - 1; p >= before; p--)
+        {
+            if (_props[p] is { Model: not Brazier and not "", Radius: > 0 } && _props[p].At != spot && Vector2.Distance(_props[p].At, spot) < 1.9f)
+            {
+                _props.RemoveAt(p);
+            }
+        }
+
+        List<DenPost> posts = Haunts(false, radius, random).Take(side.Guards)
+            .Select(p => p with { At = Settle(center + Rotate(p.At, yaw), center), Yaw = p.Yaw + yaw, Other = p.Other + yaw }).ToList();
+        _nooks.Add(new DenNook(index, side, new DenRoom(center, radius, posts, false), turned, spot));
     }
 
     /// <summary>Rayon d'un recoin, et distance de son centre à son ouverture.</summary>
@@ -369,14 +447,35 @@ public sealed class DenPlan
         _halls.Add((mouth, center));
 
         Vector2 On(float x, float z) => center + Rotate(new Vector2(x, z), turned);
+        Vector2 spot = Fill(side.Kind, center, turned, Litter(style));
+        DenPost[] posts =
+        {
+            new(On(0.1f, -0.3f), turned + 0.5f, DenTask.Watch, turned + MathF.PI),
+            new(On(-1.4f, -0.7f), turned + 1.2f, DenTask.Idle),
+        };
+        _nooks.Add(new DenNook(index, side, new DenRoom(center, NookRadius, posts.Take(side.Guards).ToList(), false), turned, spot));
+    }
+
+    /// <summary>Pose ce qu'on trouve au bout d'un passage de côté.</summary>
+    /// <param name="kind">Quoi.</param>
+    /// <param name="center">Centre du recoin.</param>
+    /// <param name="turned">Son orientation.</param>
+    /// <param name="litter">Ce qui traîne à côté du coffre, s'il y a la place.</param>
+    /// <returns>Où aller le chercher.</returns>
+    private Vector2 Fill(DenSideKind kind, Vector2 center, float turned, string? litter)
+    {
+        Vector2 On(float x, float z) => center + Rotate(new Vector2(x, z), turned);
         void Put(string model, float x, float z, float turn, float size) => _props.Add(new DenProp(model, On(x, z), turned + turn, size));
-        Vector2 spot = side.Kind switch { DenSideKind.Cache => On(0, -1.8f), DenSideKind.Wounded => On(-0.3f, -1.5f), DenSideKind.Rest => On(0, -0.6f), _ => On(0, -2.4f) };
-        string litter = Litter(style);
-        switch (side.Kind)
+        Vector2 spot = kind switch { DenSideKind.Cache => On(0, -1.8f), DenSideKind.Wounded => On(-0.3f, -1.5f), DenSideKind.Rest => On(0, -0.6f), _ => On(0, -2.4f) };
+        switch (kind)
         {
             case DenSideKind.Cache:
                 Put("den_chest", 0, -1.8f, MathF.PI, 0.6f);
-                Put(litter, 1.9f, -1.2f, 0.5f, 0.6f);
+                if (litter is not null)
+                {
+                    Put(litter, 1.9f, -1.2f, 0.5f, 0.6f);
+                }
+
                 break;
             case DenSideKind.Wounded:
                 Put("den_bedroll", 1.1f, -1.1f, 0.4f, 0);
@@ -391,22 +490,22 @@ public sealed class DenPlan
                 break;
         }
 
-        DenPost[] posts =
-        {
-            new(On(0.1f, -0.3f), turned + 0.5f, DenTask.Watch, turned + MathF.PI),
-            new(On(-1.4f, -0.7f), turned + 1.2f, DenTask.Idle),
-        };
-        _nooks.Add(new DenNook(index, side, new DenRoom(center, NookRadius, posts.Take(side.Guards).ToList(), false), turned, spot));
+        return spot;
     }
 
-    /// <summary>L'autre bout d'une fissure : dans la paroi du couloir, passé la salle qu'elle contourne.</summary>
-    private void PierceThrough(DenNook crawl, Vector2 at, float yaw, int lean)
+    /// <summary>L'autre bout d'une fissure : dans l'antre, sur le côté. On y arrive dans le dos du maître, à deux pas de ce qu'il garde.</summary>
+    private void PierceThrough(Vector2 lair, float radius, float yaw)
     {
-        float turned = yaw + (lean * MathF.PI / 2);
-        Vector2 axis = at + (Forward(yaw) * 1.3f);
-        Vector2 hole = axis + (Forward(turned) * 1.42f);
-        _props.Add(new DenProp("den_crawl", hole, turned, 0));
-        _nooks[^1] = crawl with { FarHole = hole, FarSpot = axis + (Forward(turned) * 0.4f) };
+        int at = _nooks.FindIndex(n => n.Side.Kind == DenSideKind.Crawl);
+        if (at < 0)
+        {
+            return;
+        }
+
+        Vector2 On(float x) => lair + Rotate(new Vector2(-x, 0.6f), yaw);
+        Vector2 hole = On(radius - 0.6f);
+        _props.Add(new DenProp("den_crawl", hole, yaw + (MathF.PI / 2), 0));
+        _nooks[at] = _nooks[at] with { FarHole = hole, FarSpot = On(radius - 2f) };
     }
 
     /// <summary>Vers où l'on avance avec cette orientation.</summary>
@@ -605,8 +704,79 @@ public sealed class DenPlan
             .All(at => _floors.Any(f => Vector2.Distance(at, f.At) <= f.Radius + Skin) || _halls.Any(h => Distance(at, h.A, h.B) <= HallHalf + 0.4f));
     }
 
-    /// <summary>La salle où se trouve ce point.</summary>
-    public DenRoom? RoomAt(Vector2 at) => _rooms.FirstOrDefault(r => Vector2.Distance(at, r.Center) <= r.Radius);
+    /// <summary>
+    /// Le chemin à pied d'un point à l'autre, en tournant aux couloirs ; vide si c'est trop loin ou si rien n'y mène.
+    /// </summary>
+    /// <param name="from">D'où l'on part.</param>
+    /// <param name="to">Où l'on va.</param>
+    /// <param name="limit">Longueur à ne pas dépasser, en mètres.</param>
+    public IReadOnlyList<Vector2> Route(Vector2 from, Vector2 to, float limit = 30f)
+    {
+        const float mesh = 0.5f;
+        Vector2 At((int X, int Y) c) => from + (new Vector2(c.X, c.Y) * mesh);
+        var cost = new Dictionary<(int X, int Y), float> { [(0, 0)] = 0 };
+        var came = new Dictionary<(int X, int Y), (int X, int Y)>();
+        var next = new PriorityQueue<(int X, int Y), float>();
+        next.Enqueue((0, 0), 0);
+        while (next.TryDequeue(out (int X, int Y) here, out _))
+        {
+            if (Vector2.Distance(At(here), to) <= mesh * 0.8f)
+            {
+                var path = new List<Vector2> { to };
+                for ((int X, int Y) c = here; c != (0, 0); c = came[c])
+                {
+                    path.Insert(0, At(c));
+                }
+
+                return Straighten(from, path);
+            }
+
+            for (int x = -1; x <= 1; x++)
+            {
+                for (int y = -1; y <= 1; y++)
+                {
+                    (int X, int Y) there = (here.X + x, here.Y + y);
+                    float length = cost[here] + (mesh * MathF.Sqrt((x * x) + (y * y)));
+                    if ((x, y) != (0, 0) && length <= limit && length < cost.GetValueOrDefault(there, float.MaxValue) && IsWalkable(At(there)))
+                    {
+                        cost[there] = length;
+                        came[there] = here;
+                        next.Enqueue(there, length + Vector2.Distance(At(there), to));
+                    }
+                }
+            }
+        }
+
+        return Array.Empty<Vector2>();
+    }
+
+    /// <summary>Ne garde que les tournants : on marche droit partout où c'est possible.</summary>
+    private List<Vector2> Straighten(Vector2 from, List<Vector2> path)
+    {
+        var kept = new List<Vector2>();
+        for (int i = 0; i < path.Count;)
+        {
+            int far = i;
+            while (far + 1 < path.Count && Clear(from, path[far + 1]))
+            {
+                far++;
+            }
+
+            kept.Add(from = path[far]);
+            i = far + 1;
+        }
+
+        return kept;
+    }
+
+    private bool Clear(Vector2 from, Vector2 to)
+    {
+        int steps = (int)MathF.Ceiling(Vector2.Distance(from, to) / 0.25f);
+        return Enumerable.Range(1, Math.Max(1, steps)).All(i => IsWalkable(Vector2.Lerp(from, to, i / (float)Math.Max(1, steps))));
+    }
+
+    /// <summary>La salle où se trouve ce point, celles des secondes routes comprises.</summary>
+    public DenRoom? RoomAt(Vector2 at) => _rooms.Concat(_nooks.Select(n => n.Room)).FirstOrDefault(r => Vector2.Distance(at, r.Center) <= r.Radius);
 
     private Vector2 Settle(Vector2 wanted, Vector2 center)
     {

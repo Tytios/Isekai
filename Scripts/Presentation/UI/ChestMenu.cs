@@ -195,11 +195,8 @@ public partial class ChestMenu : MenuWindow
 
         _detail = Line(message, "NoticeLabel", HorizontalAlignment.Center);
         _detail.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        // Trois lignes, toujours : la fenêtre ne bouge pas quand on passe d'un objet à l'autre.
-        _detail.CustomMinimumSize = new Vector2(0f, 84f);
-        _detail.MaxLinesVisible = 3;
-        _detail.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         _asked.AddChild(_detail);
+        KeepLines(_detail, 3);
         Label help = Line(InputActions.OnPad
             ? $"{InputActions.KeyOf(InputActions.SplitPile)} : choisir combien."
             : $"Maj + clic, ou {InputActions.KeyOf(InputActions.SplitPile)} : choisir combien. Ce qui dort ici ne pèse rien, mais ne sert ni aux recettes ni aux quêtes.", align: HorizontalAlignment.Center);

@@ -202,6 +202,7 @@ public partial class WorldController
         ClearShades();
         den.QueueFree();
         _den = null;
+        _lostBag = null;
         _heroView.CarriesLantern = false;
         ClearStray();
         BringCrewUp();
@@ -330,6 +331,8 @@ public partial class WorldController
     /// <summary>Un bandit reprend ce qu'il faisait.</summary>
     private void TakePost(WorldMonster man, DenPost post)
     {
+        man.Errand.Clear();
+        man.NoiseAt = null;
         man.View.SnapTo(_den!.At(post.At));
         man.View.FaceNow(_den.At(post.At + DenPlan.Forward(post.LooksAt(_time))));
         man.View.Posture = post.Task switch
@@ -365,23 +368,24 @@ public partial class WorldController
         {
             Vector3 toHero = (_heroView.GlobalPosition - man.View.GlobalPosition) with { Y = 0f };
             float distance = toHero.Length();
-            bool clear = den.Plan.Sees(post.At, den.On(_heroView.GlobalPosition));
+            Vec2 here = den.On(man.View.GlobalPosition);
+            bool clear = den.Plan.Sees(here, den.On(_heroView.GlobalPosition));
             Senses senses = post.Task == DenTask.Doze ? SensesOf(man).Asleep() : SensesOf(man);
             senses = senses with { SightRange = Mathf.Min(senses.SightRange, den.Dim ? DimSight : DenSight) };
             // Descendus à deux, le plus voyant des deux donne l'éveil.
-            float rate = 0f;
+            Perception felt = default;
             Vector3 noticed = _heroView.GlobalPosition;
             foreach ((Vector3 intruder, HeroPace pace) in intruders)
             {
-                float heard = NoticeBelow(den, man, post, senses, intruder, pace);
-                if (!safe && heard > rate)
+                Perception sensed = NoticeBelow(den, man, here, senses, intruder, pace);
+                if (!safe && sensed.Rate > felt.Rate)
                 {
-                    rate = heard;
+                    felt = sensed;
                     noticed = intruder;
                 }
             }
 
-            bool spotted = man.Awareness.Tick(rate, delta, man.Data.Memory);
+            bool spotted = man.Awareness.Tick(felt.Rate, delta, man.Data.Memory, felt.Ceiling);
             ShowAwareness(man, clear && man.View.Visible ? distance : float.MaxValue, senses);
             if (spotted)
             {
@@ -389,10 +393,19 @@ public partial class WorldController
                 return;
             }
 
-            if (man.Awareness.Searching)
+            if (man.Awareness.Searching && felt.Loudness > 0f)
+            {
+                HearBelow(den, man, here, noticed);
+            }
+
+            if (man.NoiseAt is not null || man.Errand.Count > 0)
+            {
+                Investigate(den, man, post, here, delta);
+            }
+            else if (man.Awareness.Searching)
             {
                 man.View.Posture = null;
-                man.View.FaceTowards(rate > 0f ? noticed : _heroView.GlobalPosition);
+                man.View.FaceTowards(felt.Rate > 0f ? noticed : _heroView.GlobalPosition);
             }
             else if (!man.Awareness.Suspicious)
             {
@@ -414,15 +427,91 @@ public partial class WorldController
     }
 
     /// <summary>À quelle vitesse ce garde remarque cet intrus.</summary>
-    private static float NoticeBelow(DenView den, WorldMonster man, DenPost post, Senses senses, Vector3 intruder, HeroPace pace)
+    private static Perception NoticeBelow(DenView den, WorldMonster man, Vec2 here, Senses senses, Vector3 intruder, HeroPace pace)
     {
         Vector3 way = (intruder - man.View.GlobalPosition) with { Y = 0f };
         float distance = way.Length();
-        bool clear = den.Plan.Sees(post.At, den.On(intruder));
+        bool clear = den.Plan.Sees(here, den.On(intruder));
         float angle = Mathf.RadToDeg(Mathf.Abs(Flat2(man.View.Forward).AngleTo(Flat2(way))));
         // À travers un mur, on n'entend rien d'aussi loin.
-        return !clear && distance > senses.HearingRange ? 0f : Stalking.NoticeRate(senses, distance, angle, pace, clear, DenDarkness);
+        return !clear && distance > senses.HearingRange * MuffledReach ? default : Stalking.Perceive(senses, distance, angle, pace, clear, DenDarkness);
     }
+
+    /// <summary>Un bruit qui tourne aux coins porte un peu moins loin.</summary>
+    private const float MuffledReach = 1.6f;
+
+    /// <summary>Il n'a rien vu, mais il a entendu : il va voir. Le bruit, pas le héros : qui se tait et s'écarte n'y est plus.</summary>
+    private void HearBelow(DenView den, WorldMonster man, Vec2 here, Vector3 noise)
+    {
+        man.NoiseUntil = _time + Stalking.InquirySeconds;
+        if (man.NoiseAt is { } known && known.DistanceTo(noise) < 1.5f)
+        {
+            return;
+        }
+
+        if (man.NoiseAt is null)
+        {
+            PopMark(man);
+            Log.Info(LogCategory, $"{man.DisplayName} a entendu quelque chose et va voir.");
+        }
+
+        man.View.Posture = null;
+        man.NoiseAt = noise;
+        man.Errand.Clear();
+        man.Errand.AddRange(den.Plan.Route(here, den.On(noise)));
+    }
+
+    /// <summary>Il marche jusqu'au bruit, regarde d'un côté puis de l'autre, et retourne à ce qu'il faisait.</summary>
+    private void Investigate(DenView den, WorldMonster man, DenPost post, Vec2 here, float delta)
+    {
+        if (man.Errand.Count > 0)
+        {
+            Vec2 way = man.Errand[0] - here;
+            float left = way.Length();
+            float stride = (man.NoiseAt is null ? InquirySpeed * 0.7f : InquirySpeed) * delta;
+            if (left <= Mathf.Max(stride, 0.15f))
+            {
+                man.Errand.RemoveAt(0);
+                if (man.Errand.Count == 0 && man.NoiseAt is null)
+                {
+                    TakePost(man, post);
+                }
+
+                return;
+            }
+
+            Vec2 next = den.Plan.Step(here, way / left * stride);
+            if (Vec2.Distance(here, next) > stride * 0.2f)
+            {
+                man.View.GlobalPosition = den.At(next);
+                man.View.FaceTowards(den.At(next + way));
+                return;
+            }
+
+            // Bloqué par un meuble : c'est d'ici qu'il regardera.
+            man.Errand.Clear();
+        }
+
+        Vector3 noise = man.NoiseAt ?? man.View.GlobalPosition;
+        Vector3 toNoise = (noise - man.View.GlobalPosition) with { Y = 0f };
+        Vector3 ahead = toNoise.Length() > 0.3f ? toNoise.Normalized() : man.View.Forward;
+        if (man.NoiseAt is not null && _time < man.NoiseUntil)
+        {
+            // Arrivé : trois secondes, pas plus.
+            man.NoiseUntil = System.Math.Min(man.NoiseUntil, _time + LookSeconds);
+            man.View.FaceTowards(man.View.GlobalPosition + (toNoise.Length() > 0.3f ? ahead.Rotated(Vector3.Up, Mathf.Sin((float)_time * 1.6f) * 1.4f) : ahead.Rotated(Vector3.Up, 0.6f * delta)));
+            return;
+        }
+
+        man.NoiseAt = null;
+        man.Errand.AddRange(den.Plan.Route(here, post.At));
+        if (man.Errand.Count == 0)
+        {
+            TakePost(man, post);
+        }
+    }
+
+    private const double LookSeconds = 3;
 
     /// <summary>Un cri, et toute la salle est debout.</summary>
     private void Alarm(WorldMonster man, DenRoom room, Vector3 intruder)
@@ -456,7 +545,9 @@ public partial class WorldController
     private void FightRoom(WorldMonster trigger, bool surprise, HeroPace? pace = null)
     {
         DenRoom room = _guards.First(g => g.Man == trigger).Room;
-        List<WorldMonster> pack = _guards.Where(g => g.Room == room).Select(g => g.Man).OrderBy(m => m == trigger ? 0 : 1).ToList();
+        // Attiré à l'écart par un bruit, puis surpris : personne ne vient l'aider.
+        bool alone = surprise && Stalking.IsAlone(Vec2.Distance(_den!.On(trigger.View.GlobalPosition), room.Center), room.Radius, trigger.Awareness.Alerted);
+        List<WorldMonster> pack = _guards.Where(g => alone ? g.Man == trigger : g.Room == room).Select(g => g.Man).OrderBy(m => m == trigger ? 0 : 1).ToList();
         pack.ForEach(m => m.View.Posture = null);
         Clash(trigger, first: surprise, pack, pace);
         foreach (WorldMonster man in pack)
@@ -495,6 +586,17 @@ public partial class WorldController
         if (IsGuest)
         {
             return GuestDenOffer(den, hero);
+        }
+
+        // Avant les coups : on est venu en douce pour ça.
+        if (BagOffer(hero) is { } bag)
+        {
+            return bag;
+        }
+
+        if (!_denCleared && HatchOffer(den, hero) is { } slip)
+        {
+            return slip;
         }
 
         if (_denAlarm is null && _guards.Where(g => Gap(g.Man) < SneakReach).OrderBy(g => Gap(g.Man)).Select(g => g.Man).FirstOrDefault() is { } prey)

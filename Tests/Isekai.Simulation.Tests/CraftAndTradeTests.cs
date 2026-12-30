@@ -348,4 +348,20 @@ public class CraftAndTradeTests
         store.Open(2);
         Assert.Empty(store.Sales);
     }
+
+    /// <summary>Le prochain but : ce qui manque le moins, parmi ce que la trouvaille fait avancer.</summary>
+    [Fact]
+    public void Nearest_PointsAtWhatIsAlmostDone()
+    {
+        Recipe Make(string id, bool secret, params (string Id, int Count)[] needs) => new(id, Profession.Blacksmith, 1, needs.ToDictionary(n => n.Id, n => n.Count), id, Secret: secret);
+        Recipe axe = Make("axe", false, ("fang", 3), ("ore", 2)), boots = Make("boots", false, ("fang", 9)), hat = Make("hat", false, ("cloth", 1)), rune = Make("rune", true, ("fang", 1));
+        var crafts = new Crafts();
+        var bag = new Inventory();
+        bag.Add("fang", 3);
+        bag.Add("ore", 1);
+        Assert.Equal((axe, "ore", 1), crafts.Nearest(new[] { boots, hat, axe, rune }, bag, new[] { "fang" }));
+        bag.Add("ore", 1);
+        Assert.Null(crafts.Nearest(new[] { axe }, bag, new[] { "fang" })!.Value.Lacks);
+        Assert.Null(crafts.Nearest(new[] { hat }, bag, new[] { "fang" }));
+    }
 }

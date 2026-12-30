@@ -229,6 +229,34 @@ public sealed class Crafts
             : CraftStatus.Ready;
 
     /// <summary>
+    /// Le prochain but : parmi ces recettes, celle que le héros sait déjà faire, dont il vient de trouver un ingrédient, et à
+    /// laquelle il manque le moins de choses.
+    /// </summary>
+    /// <param name="recipes">Celles qui valent la peine d'être citées.</param>
+    /// <param name="inventory">Le sac.</param>
+    /// <param name="found">Ce qu'on vient de rapporter.</param>
+    public (Recipe Recipe, string? Lacks, int Count)? Nearest(IEnumerable<Recipe> recipes, Inventory inventory, IReadOnlyCollection<string> found)
+    {
+        (Recipe Recipe, string? Lacks, int Count, int Total)? best = null;
+        foreach (Recipe recipe in recipes.Where(r => r.Ingredients.Keys.Any(found.Contains)).OrderBy(r => r.Id, StringComparer.Ordinal))
+        {
+            if (Check(recipe, inventory, CraftStation.Workshop) is not (CraftStatus.Ready or CraftStatus.MissingIngredients))
+            {
+                continue;
+            }
+
+            List<(string Id, int More)> lacks = recipe.Ingredients.Select(i => (i.Key, i.Value - inventory.Count(i.Key))).Where(i => i.Item2 > 0).OrderByDescending(i => i.Item2).ThenBy(i => i.Key, StringComparer.Ordinal).ToList();
+            int total = lacks.Sum(l => l.More);
+            if (best is null || total < best.Value.Total)
+            {
+                best = (recipe, lacks.FirstOrDefault().Id, lacks.FirstOrDefault().More, total);
+            }
+        }
+
+        return best is { } b ? (b.Recipe, b.Lacks, b.Count) : null;
+    }
+
+    /// <summary>
     /// Réalise la recette : consomme les ingrédients, range le résultat dans le sac (sauf une arme,
     /// que l'appelant remet à l'équipement) et donne l'XP. Renvoie faux si c'est impossible.
     /// </summary>

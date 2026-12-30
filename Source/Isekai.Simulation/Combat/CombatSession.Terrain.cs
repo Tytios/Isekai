@@ -470,12 +470,13 @@ public sealed partial class CombatSession
 
     /// <summary>
     /// Celui qui prendra ce coup à la place de la cible, une fois par tour : l'allié à qui le héros a dit « Protège-moi »,
-    /// ou la grosse bête qui se tient à côté des siens.
+    /// ou la grosse bête qui se tient à côté des siens. Un maître de donjon, lui, ne se dérange pour personne : viser son
+    /// sorcier et toucher le chef passait pour un bug.
     /// </summary>
     public Combatant? GuardOf(Combatant target, Combatant attacker)
         => attacker.Team == target.Team ? null : AlliesOf(target)
             .Where(a => a.Ai is not null && a.GuardedRound != Round && a.Position.DistanceTo(target.Position) <= 1
-                && ((OrderFor(a) is { Kind: AllyOrderKind.Protect } order && order.Leader == target) || (a.Ai.Guards && target.Ai is not { Guards: true } && !IsChanting(a))))
+                && ((OrderFor(a) is { Kind: AllyOrderKind.Protect } order && order.Leader == target) || (a.Ai.Guards && !IsMaster(a) && target.Ai is not { Guards: true } && !IsChanting(a))))
             .OrderByDescending(a => a.Hp)
             .ThenBy(a => a.Id)
             .FirstOrDefault();

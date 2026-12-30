@@ -261,7 +261,7 @@ public partial class ChoiceMenu : CanvasLayer
     /// <summary>Une carte à prendre, telle qu'on la verra dans sa main.</summary>
     private void AddCard(MenuChoice choice, Isekai.Data.CardResource card, Action pressed)
     {
-        var button = new Button { CustomMinimumSize = new Vector2(CampMenu.CardWidth, CampMenu.CardHeight), ThemeTypeVariation = "CardButton", Disabled = !choice.Enabled };
+        var button = new Button { CustomMinimumSize = new Vector2(CampMenu.CardWidth * 1.25f, CampMenu.CardHeight), ThemeTypeVariation = "CardButton", Disabled = !choice.Enabled };
         CombatHud.DecorateCard(button, card.Illustration, card.Name.ToUpperInvariant(), $"{card.CostText(card.Cost)}\n{card.Describe()}", path: card.Path);
         button.FocusEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         button.Pressed += pressed;

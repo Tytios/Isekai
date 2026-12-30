@@ -288,6 +288,13 @@ def corridor(name, bend, seed, length=6.0, built=False):
         at = at + Vector((math.cos(heading - math.radians(bend) / steps / 2), math.sin(heading - math.radians(bend) / steps / 2), 0)) * (length / steps)
         path.append(at.copy())
         turns.append(Vector((math.cos(heading), math.sin(heading), 0)))
+    print(f"BOYAU : {name}, sortie ({path[-1].x:.4f}, {path[-1].y:.4f}), {bend} degrés")
+    return passage(name, path, turns, seed, built)
+
+
+def passage(name, path, turns, seed, built):
+    """Un boyau de 3 m de large le long de ce tracé."""
+    steps = len(path) - 1
     left = [p + Vector((-t.y, t.x, 0)) * HALF for p, t in zip(path, turns)]
     right = [p - Vector((-t.y, t.x, 0)) * HALF for p, t in zip(path, turns)]
 
@@ -301,8 +308,21 @@ def corridor(name, bend, seed, length=6.0, built=False):
 
     def middle(p):
         return floor if p is None else min(path, key=lambda q: (q - Vector((p.x, p.y, 0))).length)
-    print(f"BOYAU : {name}, sortie ({path[-1].x:.4f}, {path[-1].y:.4f}), {bend} degrés")
     return cave(name, [left, right], middle, seed, built=built)
+
+
+def corner(name, side, seed, built=False, run=9.5, radius=3.0):
+    """
+    Un coin de la seconde route : `run` mètres tout droit, puis un quart de tour (`side` : -1 à gauche, 1 à droite).
+    Mêmes cotes que `CornerRun` et `CornerTurn` dans DenPlan.cs.
+    """
+    path = [Vector((0, run * k / 11, 0)) for k in range(12)]
+    turns = [Vector((0, 1, 0))] * 12
+    for k in range(1, 8):
+        a = math.pi / 2 * k / 7
+        path.append(Vector((side * radius * (1 - math.cos(a)), run + radius * math.sin(a), 0)))
+        turns.append(Vector((side * math.sin(a), math.cos(a), 0)))
+    return passage(name, path, turns, seed, built)
 
 
 def fork(name, side, seed, built=False):
@@ -860,6 +880,8 @@ MODELS = {
     "cart": ("village", cart), "cart_wheel": ("village", cart_wheel), "stable": ("village", stable), "lair_entrance": ("village", lair_entrance),
     "den_entry": ("den", den_entry), "den_exit": ("den", lambda: way_out("den_exit")), "vault_exit": ("den", lambda: way_out("vault_exit", True)), "den_room_a": ("den", den_room_a), "den_room_b": ("den", den_room_b), "den_lair": ("den", den_lair),
     "den_bend_left": ("den", lambda: corridor("den_bend_left", 38, 5)), "den_bend_right": ("den", lambda: corridor("den_bend_right", -38, 6)), "den_straight": ("den", lambda: corridor("den_straight", 0, 8)),
+    "den_corner_left": ("den", lambda: corner("den_corner_left", -1, 31)), "den_corner_right": ("den", lambda: corner("den_corner_right", 1, 32)),
+    "vault_corner_left": ("den", lambda: corner("vault_corner_left", -1, 31, True)), "vault_corner_right": ("den", lambda: corner("vault_corner_right", 1, 32, True)),
     "den_fork_left": ("den", lambda: fork("den_fork_left", -1, 15)), "den_fork_right": ("den", lambda: fork("den_fork_right", 1, 16)), "den_nook": ("den", lambda: nook("den_nook", 17)),
     "vault_fork_left": ("den", lambda: fork("vault_fork_left", -1, 15, True)), "vault_fork_right": ("den", lambda: fork("vault_fork_right", 1, 16, True)), "vault_nook": ("den", lambda: nook("vault_nook", 17, True)),
     "den_brazier": ("den", den_brazier), "den_lantern": ("den", den_lantern), "den_urns": ("den", den_urns), "river_fish": ("gather", river_fish), "den_crawl": ("den", den_crawl), "den_embers": ("den", den_embers),

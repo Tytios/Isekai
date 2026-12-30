@@ -181,7 +181,15 @@ public partial class DenView : Node3D
                 continue;
             }
 
-            view.Light(embers ? nook.Spot : nook.Room.Center, 5.5f, embers ? 2.4f : 1.5f, embers ? 0.8f : 2.4f, embers ? Embers : null);
+            view.Light(embers ? nook.Spot : nook.Room.Center, nook.Room.Radius + 2.5f, embers ? 2.4f : nook.Side.Loop ? 2.6f : 1.5f, embers ? 0.8f : 2.4f, embers ? Embers : null);
+        }
+
+        foreach (DenNook nook in plan.Nooks.Where(n => n.Side.Loop))
+        {
+            if (style == DenStyle.Cistern)
+            {
+                view.Fill(nook.Room);
+            }
         }
 
         // La fosse de combat a ses propres feux.
@@ -316,6 +324,19 @@ public partial class DenView : Node3D
     /// <summary>Voit-on qui se tient là ?</summary>
     public bool Shows(Vec2 at, IReadOnlyList<Vec2> bearers)
         => !Dim || _lit.Any(r => Vec2.Distance(r.Center, at) <= r.Radius + 0.5f) || bearers.Any(b => Vec2.Distance(b, at) <= LanternSight);
+
+    /// <summary>Un objet laissé là, avec une lueur : on le voit depuis l'entrée de la salle.</summary>
+    public Node3D? Drop(string model, Vec2 at)
+    {
+        if (Put(FolderOf(model) + model + ".glb", at, 0.6f) is not { } node)
+        {
+            return null;
+        }
+
+        node.Scale = Vector3.One * SizeOf(model);
+        Light(at, 2.6f, 1.4f, 0.7f, Embers);
+        return node;
+    }
 
     /// <summary>De quoi s'asseoir, pour qui se repose là.</summary>
     public void Seat(Vec2 at) => Put(Furniture + "hall_stool.glb", at, 0f);

@@ -94,6 +94,7 @@ public partial class WorldController
         if (expected.Success)
         {
             Probe(_lootMenu?.IsOpen == true && _purse.Copper == copper && _heaps.Any(h => h.Ruin == CellKey(first)), "le butin des ruines ne s'offre pas au choix");
+            Probe(_lootMenu?.HoldsStill() == true, "la fenêtre du butin change de taille d'un objet à l'autre");
             _lootMenu?.TakeAll();
         }
 

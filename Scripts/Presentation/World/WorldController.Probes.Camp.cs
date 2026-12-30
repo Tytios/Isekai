@@ -60,6 +60,14 @@ public partial class WorldController
         _upkeep.Use(blade, SolidityOf(blade), SolidityOf(blade) / 2);
         int worn = _upkeep.Left(blade, SolidityOf(blade)), rations = _inventory.Count("travel_ration");
         _heroHp = 5;
+        _caredAt = -1;
+        OpenCamp();
+        Probe(ReadBivouac() is { CanCare: true, Care: not null }, "le feu ne propose pas d'entretenir une arme usée");
+        CareNow();
+        int kept = _upkeep.Left(blade, SolidityOf(blade));
+        Probe(kept > worn && !ReadBivouac().CanCare, "entretenir au camp ne fait rien");
+        CareNow();
+        Probe(_upkeep.Left(blade, SolidityOf(blade)) == kept, "on entretient deux fois dans la même soirée");
         await Night(false);
         Probe(_heroHp == MaxHeroHp && _inventory.Count("travel_ration") == rations - 1 && _upkeep.Left(blade, SolidityOf(blade)) > worn, "une nuit bien nourri ne remet pas d'aplomb");
         Probe(System.Math.Abs(WorldHour - WakeHour) < 0.2 && _campMenu.IsOpen, "on ne se réveille pas au matin, devant le feu");

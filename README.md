@@ -73,7 +73,7 @@ Ou à la main :
 | `--show=fugitive` / `--show=stage --bag` | Développement : un bandit revenu avec une arme volée ; une arme de fortune prête à être améliorée |
 | `--show=trail:Stash` / `melee:menu` / `plea --plea` | Développement : une piste (`Smoke`, `Trouble`, `:end:look` au bout), une bagarre (`melee:all`, `melee:help`), un gobelin qui se rend ; `--trades` : une case de métier à chaque combat ; `--balance=melee1` à `4` |
 | `--rares` / `--equip=stalker_hat` | Développement : les huit pièces rares dans le sac ; `--equip=` met aussi les pièces de tenue |
-| `--show=cache:0` / `wounded:0` / `rest:1` / `crawl:0` / `farcrawl:0` / `fork:2` | Développement : devant un passage de côté du donjon n° 0 à 3 |
+| `--show=cache:0` / `wounded:0` / `rest:1` / `crawl:0` / `farcrawl:0` / `fork:2` / `corner:1` / `side:2` | Développement : devant un passage de côté ou dans la seconde route du donjon n° 0 à 3 |
 | `--play-journal` | Développement : tient le journal de partie même pendant une vérification ou une capture (il est dans `user://journal`) |
 | `--balance=rare` | Développement : ce que chaque pièce rare change aux chances de gagner |
 | `--show=hatch` / `hatch:menu` / `floor:Dark` / `floor:Crowd:guard` | Développement : l'expédition sous le Vieux-Moulin : la trappe, le choix, un étage (`Crowd`, `Dark`, `Water` ; `:end:menu` au fond), le coffre d'un gardien (`:climb` : remonté) |

@@ -69,6 +69,18 @@ public abstract partial class MenuWindow : CanvasLayer
         Game.Instance.Audio.Play(sound);
     }
 
+    /// <summary>
+    /// Garde toujours la place de ce nombre de lignes : la fenêtre ne bouge pas quand on passe d'un objet à l'autre. La hauteur
+    /// se lit dans la police, une fois l'étiquette posée ; un nombre de pixels ne la suivrait pas.
+    /// </summary>
+    protected static void KeepLines(Label label, int lines)
+    {
+        int size = label.GetThemeFontSize("font_size");
+        label.MaxLinesVisible = lines;
+        label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        label.CustomMinimumSize = new Vector2(0f, Mathf.Ceil((lines * label.GetThemeFont("font").GetHeight(size)) + ((lines - 1) * label.GetThemeConstant("line_spacing"))) + 2f);
+    }
+
     protected virtual void Close()
     {
         if (Visible)

@@ -1509,9 +1509,17 @@ public partial class CombatController : Node
             if (_hovered is { } aimed && OccupantInView(aimed) is { } target && targets.Contains(target) && PushesOf(card, target) is { } pushes)
             {
                 // Ce que vaut le coup, et rien de plus : le compte de ce qu'il restera à l'autre, c'est au joueur de le faire.
-                hint = view.DamageRange(ghost, target, definition) is { High: > 0 } blow
+                // Quelqu'un prendra le coup à sa place : c'est lui qu'on montre, avant de frapper et non après.
+                Combatant? cover = definition.Kind == CardKind.Attack ? view.GuardOf(target, ghost) : null;
+                hint = view.DamageRange(ghost, cover ?? target, definition) is { High: > 0 } blow
                     ? $"{definition.Name} sur {target.Name} : {RangeText(blow)} dégâts"
                     : $"{definition.Name} sur {target.Name}";
+                if (cover is not null)
+                {
+                    hints.Add((cover.Position, GoldColor));
+                    hint += $"   ·   {cover.Name} prendra le coup à sa place";
+                }
+
                 foreach (CombatantPushedEvent push in pushes)
                 {
                     hints.AddRange(push.Path.Select(c => (c, PushColor)));

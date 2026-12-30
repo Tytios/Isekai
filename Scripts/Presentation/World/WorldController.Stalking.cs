@@ -259,9 +259,10 @@ public partial class WorldController
             return new Perception(2f, true, 0f);
         }
 
-        // Chez lui, un monstre territorial (§9) sent venir l'intrus de tous côtés, sauf s'il se fait tout petit.
+        // Chez lui, un monstre territorial (§9) devine l'intrus de tous côtés, sauf s'il se fait tout petit. Il vient voir ;
+        // il ne charge que s'il l'a vraiment vu.
         bool intruder = prey.Pace is not (HeroPace.Crouching or HeroPace.Hiding) && ExplorationAi.Defends(monster.Home, prey.Cell, monster.Data.TerritoryRadius);
-        float angle = intruder ? 0f : Mathf.RadToDeg(Flat2(monster.View.Forward).AngleTo(Flat2(toHero)));
+        float angle = Mathf.Abs(Mathf.RadToDeg(Flat2(monster.View.Forward).AngleTo(Flat2(toHero))));
         bool clear = HexPathfinder.HasLineOfSight(_map, monster.Cell, prey.Cell);
         Senses senses = Weather.Dull(SensesOf(monster));
         if (prey.Hushed)
@@ -269,7 +270,8 @@ public partial class WorldController
             senses = senses with { HearingRange = senses.HearingRange * Blessings.WindHush, SmellRange = senses.SmellRange * Blessings.WindHush };
         }
 
-        return Stalking.Perceive(senses, distance, Mathf.Abs(angle), prey.Pace, clear, _atmosphere.Darkness);
+        Perception felt = Stalking.Perceive(senses, distance, angle, prey.Pace, clear, _atmosphere.Darkness);
+        return intruder && !felt.Seen ? Stalking.Hunch(felt, Stalking.Perceive(senses, distance, 0f, prey.Pace, clear, _atmosphere.Darkness)) : felt;
     }
 
     /// <summary>Elle vient de repérer le héros : un cri, et toute la meute le sait.</summary>

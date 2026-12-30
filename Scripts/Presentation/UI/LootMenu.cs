@@ -45,10 +45,8 @@ public partial class LootMenu : MenuWindow
         Box.AddChild(_content);
         _detail = Line(string.Empty, "NoticeLabel", HorizontalAlignment.Center);
         _detail.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _detail.CustomMinimumSize = new Vector2(0f, 84f);
-        _detail.MaxLinesVisible = 3;
-        _detail.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         Box.AddChild(_detail);
+        KeepLines(_detail, 3);
         _summary = Line(string.Empty, align: HorizontalAlignment.Center);
         Box.AddChild(_summary);
         _all = ItemText.Action(string.Empty, TakeAll, true);
@@ -123,6 +121,18 @@ public partial class LootMenu : MenuWindow
         }
 
         Refresh(said);
+    }
+
+    /// <summary>Contrôle : la fenêtre a la même hauteur pour un mot et pour une longue description.</summary>
+    internal bool HoldsStill()
+    {
+        string text = _detail.Text;
+        _detail.Text = "x";
+        float before = _detail.GetCombinedMinimumSize().Y;
+        _detail.Text = "x\n" + string.Join(" ", Enumerable.Repeat("xxxxxx", 60));
+        float after = _detail.GetCombinedMinimumSize().Y;
+        _detail.Text = text;
+        return Mathf.IsEqualApprox(before, after);
     }
 
     protected override void Close()
