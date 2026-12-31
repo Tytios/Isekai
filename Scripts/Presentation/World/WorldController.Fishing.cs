@@ -170,6 +170,7 @@ public partial class WorldController
         _heroView.FaceTowards(spot.GlobalPosition);
         var rig = new FishingRig { Name = "FishingRig", Bearer = _heroView, Water = spot.GlobalPosition, Lift = 1.25f, Wood = RodTint(best.Id) };
         _rig = rig;
+        Teach(LessonBook.Fishing);
         AddChild(rig);
         rig.FloatShown = false;
         _heroView.Posture = "Fish_Hold";

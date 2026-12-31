@@ -140,6 +140,19 @@ public partial class WorldController
                 await ProbeCollection();
             }
 
+            // Celle-ci part du menu, avec une partie d'essai : « --review-lessons --save-slot=n_… --probe=review ».
+            if (args.Contains("--probe=review"))
+            {
+                if (_saves.IsReview)
+                {
+                    await ProbeReview();
+                    return;
+                }
+
+                Probe(_saves.IsActive && _tutorial.IsDone && _loadout.Owned.Count > 0, "sa partie ne revient pas après la formation revue");
+                Probe(CanSkipTraining, "la formation revue n'est pas retenue");
+            }
+
             // Avec le vrai Steam, lancé et connecté : à la main seulement.
             if (args.Contains("--probe=steam"))
             {
@@ -251,7 +264,7 @@ public partial class WorldController
         _loadout = NewLoadout(Array.Empty<string>(), null, null);
         _outfit = NewOutfit(null, null);
         _inventory = new Inventory();
-        PlantLesson();
+        _led = false;
         RefreshObjective();
 
         async Task Talk()
@@ -269,12 +282,10 @@ public partial class WorldController
         await Talk();
         Probe(_tutorial.Step == TutorialStep.Spar && _loadout.MainHand is not null, "pas d'épée d'entraînement");
         int hp = _heroHp;
-        SparWithDummy();
-        Probe(_combat is not null, "le mannequin ne se bat pas");
-        await PlayFight(30);
+        await ProbeGuidedFight();
         Probe(_tutorial.Step == TutorialStep.Report && _heroHp == hp, $"le combat d'entraînement n'a pas compté ({_tutorial.Step})");
         await Talk();
-        Probe(_inventory.Count("bandage") > 0 && _tutorial.Step == TutorialStep.TryWeapon, "la tenue n'est pas remise");
+        Probe(_inventory.Count("bandage") > 0 && _tutorial.Step == TutorialStep.Dress, "la tenue n'est pas remise");
         string? own = _loadout.MainHand?.Id;
         foreach (WeaponResource weapon in Catalog.TrialWeapons)
         {
@@ -289,21 +300,9 @@ public partial class WorldController
             Probe(CaptureSave().Hero.MainHand == own, "une sauvegarde pendant l'essai perdrait l'équipement");
             await PlayFight(30);
             Probe(_loadout.MainHand?.Id == own && !_loadout.Owned.Contains(weapon.Id), $"{weapon.Id} n'est pas rendue");
-            Probe(_tutorial.Step == TutorialStep.Gather, $"l'essai de {weapon.Id} n'a pas compté ({_tutorial.Step})");
+            Probe(_tutorial.Step == TutorialStep.Dress, $"l'essai de {weapon.Id} dérange la formation ({_tutorial.Step})");
         }
 
-        if (_gatherSpots.TryGetValue(Isekai.Simulation.Hex.HexCoord.Zero, out GatherSpot? plant))
-        {
-            Gather(Isekai.Simulation.Hex.HexCoord.Zero, plant);
-            Probe(_gathering, "on peut marcher pendant la cueillette");
-            // Le temps de s'approcher compte aussi.
-            await ToSignal(GetTree().CreateTimer(_heroView.ActionLength(plant.Data.Gesture) + 2.0), SceneTreeTimer.SignalName.Timeout);
-            Probe(!_gathering, "le héros reste bloqué après la cueillette");
-        }
-
-        Probe(_tutorial.Step == TutorialStep.Craft, "la cueillette n'a pas compté");
-        Probe(Craft(Catalog.Recipes.First(r => r.Id == LessonRecipe)) is not null && _inventory.Count("poultice") > 0, "le cataplasme de la leçon ne se fabrique pas");
-        Probe(_tutorial.Step == TutorialStep.Dress, "la fabrication n'a pas compté");
         foreach (ItemResource item in Catalog.StartingGear)
         {
             Probe(_outfit.Equip(item.Id, _inventory), $"impossible de porter {item.Id}");
@@ -313,7 +312,98 @@ public partial class WorldController
         CheckDressed();
         await Talk();
         Probe(_tutorial.IsDone && _loadout.MainHand?.Id == "worn_sword", $"la formation ne se termine pas ({_tutorial.Step})");
+        await ProbeFirstUses();
         ProbeFirstDays();
+    }
+
+    /// <summary>La formation revue se joue à part : rien ne s'écrit, et la vraie partie revient d'elle-même à la fin.</summary>
+    private async Task ProbeReview()
+    {
+        Probe(!_saves.IsActive && !_saves.SaveNow(), "la formation revue pourrait écraser une partie");
+        Probe(_tutorial.Step == TutorialStep.Meet && _led, "la formation revue ne commence pas au début");
+        Log.Info("Sonde", "Formation revue, à part.");
+        _tutorial = new Tutorial(TutorialStep.Graduate);
+        StandByHilda();
+        for (int i = 0; i < 900 && !_choiceMenu.IsOpen; i++)
+        {
+            await Frames(1);
+        }
+
+        Probe(_choiceMenu.IsOpen && _saves.IsReview, "Hilda ne rend pas sa partie au joueur");
+        if (_probeFailures.Count > 0)
+        {
+            Game.Instance.Quit(1);
+            return;
+        }
+
+        _choiceMenu.FindChildren("*", nameof(Button), true, false).OfType<Button>().First(b => b.IsVisibleInTree()).EmitSignal(BaseButton.SignalName.Pressed);
+    }
+
+    /// <summary>Hilda mène : on ne lui échappe pas, et le combat guidé se joue en ne faisant que ce que montre la flèche.</summary>
+    private async Task ProbeGuidedFight()
+    {
+        _led = true;
+        _heroView.SnapTo(_instructor!.GlobalPosition + (Vector3.Left * 26f));
+        // Le monde finit peut-être de s'ouvrir.
+        for (int i = 0; i < 900 && Flat2(_heroView.GlobalPosition - _instructor.GlobalPosition).Length() > 4f; i++)
+        {
+            await Frames(1);
+        }
+
+        Probe(Flat2(_heroView.GlobalPosition - _instructor.GlobalPosition).Length() < 4f, "on peut fuir la formation");
+        _probeByHand = true;
+        for (int i = 0; i < 60 && _combat is null; i++)
+        {
+            await Frames(1);
+        }
+
+        _probeByHand = false;
+        Probe(_combat?.Lesson is not null, "le combat guidé ne s'ouvre pas de lui-même");
+        if (_combat is not { Lesson: { } lesson } fight)
+        {
+            return;
+        }
+
+        var seen = new List<LessonStep>();
+        bool held = true, pointed = true;
+        ulong limit = Time.GetTicksMsec() + 60000;
+        fight.AnimationSpeed = 4;
+        while (_combat is not null && Time.GetTicksMsec() < limit)
+        {
+            await Frames(2);
+            LessonStep step = lesson.Step;
+            if (seen.LastOrDefault() != step || seen.Count == 0)
+            {
+                seen.Add(step);
+                pointed &= step is LessonStep.Watch or LessonStep.Press or LessonStep.Parry or LessonStep.Finish || fight.Guide?.Points == true;
+                held &= step is not (LessonStep.Place or LessonStep.Walk or LessonStep.Strike) || fight.LessonRefuses();
+            }
+
+            fight.DoLesson();
+        }
+
+        _led = false;
+        Probe(_combat is null, $"le combat guidé ne finit pas ({lesson.Tries} coups reçus ; {string.Join(", ", seen)})");
+        Probe(new[] { LessonStep.Place, LessonStep.Ready, LessonStep.Walk, LessonStep.Strike, LessonStep.Validate, LessonStep.Press, LessonStep.Watch, LessonStep.Parry }.All(seen.Contains), $"le combat guidé saute un geste ({string.Join(", ", seen)})");
+        Probe(pointed, "le combat guidé ne montre pas où cliquer");
+        Probe(held, "le tour se valide avant que le geste soit fait");
+    }
+
+    /// <summary>Métiers, pêche et quêtes : une phrase la première fois, plus jamais ensuite, et la sauvegarde s'en souvient.</summary>
+    private async Task ProbeFirstUses()
+    {
+        _lessons = new LessonBook();
+        string[] all = System.Enum.GetValues<Profession>().Select(p => $"trade_{p}").Append(LessonBook.Quest).Append(LessonBook.QuestReady).Append(LessonBook.Fishing).ToArray();
+        Probe(all.All(l => LessonText(l) is { Length: < 130 }), "une leçon manque, ou est trop longue");
+        TeachTrade(Profession.Miner);
+        TeachTrade(Profession.Miner);
+        await Frames(3);
+        Probe(_voice.Text.Length > 0, "la leçon du métier ne s'affiche pas");
+        Probe(CaptureSave().Hero.Lessons is [string only] && only == "trade_Miner", "la sauvegarde oublie les leçons données");
+        _voice.Hush();
+        await Frames(3);
+        Probe(_voice.Text.Length == 0, "une leçon se répète");
+        _lessons = new LessonBook(all);
     }
 
     /// <summary>Les premiers jours, d'un bout à l'autre : chaque pas s'affiche, se raconte à la bonne personne et mène au suivant.</summary>

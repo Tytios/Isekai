@@ -284,7 +284,6 @@ public partial class WorldController : IBagHost, ICraftHost
 
         if (ChunkCoord.Of(HexCoord.Zero, ChunkSize) == chunk)
         {
-            PlantLesson();
             PlantFirstVacoas(chunk);
         }
     }
@@ -512,6 +511,7 @@ public partial class WorldController : IBagHost, ICraftHost
             return;
         }
 
+        TeachTrade(spot.Data.Profession);
         // Réservée tout de suite : on ne la cueille pas deux fois en appuyant vite.
         _gathered[cell] = PlaySeconds + spot.Data.RegrowSeconds;
         StopWalking();
@@ -615,7 +615,6 @@ public partial class WorldController : IBagHost, ICraftHost
             RefreshGathering();
         }
 
-        TutorialDid(TutorialAction.Gathered);
         SaveIfDue();
     }
 
@@ -652,6 +651,7 @@ public partial class WorldController : IBagHost, ICraftHost
         bool owned = data.IsWeapon && _loadout.Owned.Contains(data.ResultId);
         int good = 0;
         bool pounds = data.Profession == Profession.Alchemist;
+        TeachTrade(data.Profession);
         if (byHand && _stage is { IsOpen: false } stage && data.HasHandGame && !owned && _crafts.Check(data.ToRecipe(), _inventory, Station) == CraftStatus.Ready)
         {
             var work = new HammerWork(_crafts.Level(data.Profession), new Isekai.Simulation.Common.SeededRandom(_random.Next(0, int.MaxValue)));
@@ -743,7 +743,6 @@ public partial class WorldController : IBagHost, ICraftHost
         AnnounceTrade(data.Profession, _crafts.Level(data.Profession) > before);
         Log.Info(LogCategory, $"Fabriqué : {data.ResultId} x{data.Count + extra} ({good} coups justes).");
         FirstTime(FirstDeed.Craft);
-        TutorialDid(TutorialAction.Crafted);
         return !fine ? $"Fabriqué : {name}."
             : extra > 0 ? perfect ? $"PARFAIT : {name}, {extra} de plus que prévu." : $"BEAU TRAVAIL : {name}, {extra} de plus que prévu."
             : SolidityOf(data.ResultId) <= 0 ? perfect ? $"PIÈCE PARFAITE : {name}. Tu as beaucoup appris." : $"BELLE PIÈCE : {name}."

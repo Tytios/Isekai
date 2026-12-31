@@ -227,6 +227,7 @@ public partial class CombatController : Node
         _hud.EndTurnPressed += OnEndTurnPressed;
         _hud.FleePressed += OnFleePressed;
         _hud.SwapPressed += OnSwapPressed;
+        _hud.Foes.Chosen += OnFoeChosen;
         _hud.OrderPressed += OnOrderPressed;
         _hud.PlanSlotPressed += OnPlanSlotPressed;
         _hud.PlanSlotMoved += OnPlanSlotMoved;
@@ -401,7 +402,12 @@ public partial class CombatController : Node
             if (targets.Count > 0)
             {
                 int current = targets.FindIndex(t => t.Position == _hovered);
-                AimAt(targets[(current + 1) % targets.Count].Position);
+                Combatant chosen = targets[(current + 1) % targets.Count];
+                AimAt(chosen.Position);
+                if (!IsOnScreen(_grid.CellToWorld(chosen.Position)))
+                {
+                    LookAt(_session.ById(chosen.Id)!);
+                }
             }
 
             return true;
@@ -585,6 +591,7 @@ public partial class CombatController : Node
         if (!Follows && _startChoices.Contains(cell) && _session.TryPlaceBeforeStart(_hero, cell))
         {
             Game.Instance.Audio.PlayUi(UiSound.Select);
+            _placed = true;
             _views[_hero].SnapTo(_grid.CellToWorld(cell));
             FaceEnemies();
             RefreshPreparationUi();
@@ -597,7 +604,7 @@ public partial class CombatController : Node
 
     private void FinishPreparation(bool force = false)
     {
-        if (!_preparing || (_ready && !force))
+        if (!_preparing || (_ready && !force) || LessonHolds())
         {
             return;
         }
@@ -629,6 +636,13 @@ public partial class CombatController : Node
     /// <summary>Fait couler la préparation ou le sablier du tour ; à zéro, on passe à la suite.</summary>
     private void TickTime(double delta)
     {
+        if (Lesson is not null)
+        {
+            // Une leçon n'a pas de sablier.
+            _hud.SetTimer(null);
+            return;
+        }
+
         if (_preparing)
         {
             _preparationLeft -= delta;
@@ -662,6 +676,8 @@ public partial class CombatController : Node
     public override void _Process(double delta)
     {
         UpdateTimeScale();
+        TickFoes();
+        TickLesson();
         if (_preparing)
         {
             HexCoord? cell = AimedCell();
@@ -971,6 +987,7 @@ public partial class CombatController : Node
 
         Log.Info(LogCategory, $"À toi de jouer (t={Time.GetTicksMsec()} ms).");
         _hud.LowerHand(false);
+        KeepFoesInSight();
         DemoGround();
         // File vide, le fantôme part de la vraie position (§7.10).
         _plan = new TurnPlanner(_session, _hero);
@@ -1215,7 +1232,7 @@ public partial class CombatController : Node
             return;
         }
 
-        if (!_awaitingPlayer || _plan is null)
+        if (!_awaitingPlayer || _plan is null || LessonHolds())
         {
             return;
         }
@@ -1261,7 +1278,7 @@ public partial class CombatController : Node
     /// <summary>Le bouton FUIR, si le fantôme se tient sur une sortie ; sinon rien.</summary>
     private CombatHud.FleeButton? FleeOffer()
     {
-        if (_plan is not { } plan || !plan.Projected.ExitCells.Contains(plan.Ghost.Position))
+        if (Lesson is not null || _plan is not { } plan || !plan.Projected.ExitCells.Contains(plan.Ghost.Position))
         {
             return null;
         }
@@ -1715,7 +1732,7 @@ public partial class CombatController : Node
         {
             Portraits.TryGetValue(e, out Texture2D? portrait);
             (string intent, Texture2D? art, Color color) = DescribeIntent(e);
-            return new CombatHud.EnemyRow(portrait, $"{e.Name}  niv. {e.Level}   PV {e.Hp}/{e.MaxHp}", intent, art, color);
+            return new CombatHud.EnemyRow(portrait, $"{e.Name}  niv. {e.Level}   PV {e.Hp}/{e.MaxHp}", intent, art, color) { Id = e.Id };
         }).Concat(unseen));
     }
 
@@ -2278,7 +2295,7 @@ public partial class CombatController : Node
             return Wait(0.3);
         });
 
-        On<CombatantDiedEvent>(e =>
+        On<CombatantDiedEvent>(async e =>
         {
             Log.Info(LogCategory, $"{e.Combatant.Name} tombe.");
             UnitView fallen = _views[e.Combatant];
@@ -2293,7 +2310,11 @@ public partial class CombatController : Node
 
             fallen.Burst(Vector3.Up, new Color(0.62f, 0.58f, 0.52f), 18, 2.2f);
             _rig?.AddTrauma(0.25f * Feel.ShakeScale);
-            return fallen.Die();
+            await fallen.Die();
+            if (e.Combatant.Team != _hero.Team)
+            {
+                await ShowNextFoe();
+            }
         });
 
         On<FleeAttemptedEvent>(e =>
@@ -2367,6 +2388,7 @@ public partial class CombatController : Node
         // Option d'accessibilité : parade réussie d'office, jamais parfaite.
         if (Game.Instance.Settings.AutoReactions)
         {
+            Lesson?.Judge(parried: true);
             return DefenseOutcome.Parried;
         }
 
@@ -2376,13 +2398,16 @@ public partial class CombatController : Node
         DefenseOutcome outcome = DefenseOutcome.Missed;
         DefenseTuning timing = Defense.Eased(ReactionEase.Parry(attacker.Level - _hero.Level, card.Cost) * HeldExpertise().Ease)
             with { LeadTime = ReactionEase.Lead(Defense.LeadTime, card.Cost, GD.Randf()) };
+        timing = Taught(timing);
+        _parrying = true;
         var herald = new ReactionRing.Herald($"{attacker.Name} · {card.Name}", DamageColor, _camera.UnprojectPosition(view.GlobalPosition + (Vector3.Up * 1.1f)));
         await RunReactionRing(view, AnimationOf(card, delayed: false), StrikeOf(card), _views[_hero], attacker, timing, "Pare", herald, offset =>
         {
             outcome = _dodgePressed && offset is { } at ? DefenseTiming.GradeDodge(at, timing) : DefenseTiming.Grade(offset, timing);
             Log.Info(LogCategory, $"{(_dodgePressed ? "Esquive" : "Parade")} contre {attacker.Name} : {outcome} (écart {FormatOffset(offset)}, t={Time.GetTicksMsec()} ms).");
             ShowDefenseVerdict(_hud.Reaction, outcome, offset);
-        }, canDodge: _session.DodgeCell(attacker, _hero, card) is not null);
+            Lesson?.Judge(outcome != DefenseOutcome.Missed);
+        }, canDodge: Lesson is null && _session.DodgeCell(attacker, _hero, card) is not null);
         return outcome;
     }
 
@@ -2406,6 +2431,7 @@ public partial class CombatController : Node
     {
         double impactInAnimation = striker.ActionLength(animation) * 0.5;
         double lead = Math.Max(timing.LeadTime, impactInAnimation);
+        _ringLead = lead;
         (double? demoOffset, bool demo) = DemoReaction(timing);
 
         ReactionRing ring = _hud.Reaction;
@@ -2467,6 +2493,7 @@ public partial class CombatController : Node
         finally
         {
             _defenseActive = false;
+            _parrying = false;
             _canDodge = false;
             if (!attackStarted)
             {
@@ -2569,6 +2596,7 @@ public partial class CombatController : Node
         }
 
         ReactionRing.Herald? herald = press ? null : new ReactionRing.Herald(announce, GoldColor, null);
+        timing = Taught(timing);
         await RunReactionRing(heroView, animation, _strike, _views[pending.Target], null, timing, press ? "Appuie" : "Enchaîne", herald, offset =>
         {
             outcome = ComboTiming.Grade(offset, timing);

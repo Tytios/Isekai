@@ -185,6 +185,22 @@ public partial class TacticalCamera : Node3D
         }
     }
 
+    /// <summary>Glisse pour montrer deux points à la fois, en reculant s'il le faut ; l'angle ne change pas.</summary>
+    public void Reveal(Vector3 one, Vector3 other)
+    {
+        Vector3 middle = (one + other) * 0.5f;
+        float distance = Mathf.Clamp((one.DistanceTo(other) * 1.25f) + 7f, Mathf.Min(_targetDistance, MaxDistance), MaxDistance);
+        FollowTarget = null;
+        if (_closeUp is { } before)
+        {
+            // En plein gros plan : c'est là qu'il reviendra.
+            _closeUp = (middle, distance, before.Tilt, before.Lift);
+            return;
+        }
+
+        (_targetPosition, _targetDistance) = (middle, distance);
+    }
+
     /// <summary>
     /// Gros plan (coup fatal) : la caméra plonge vers ce point, en temps réel même si le jeu est au
     /// ralenti. <see cref="EndCloseUp"/> lui rend le cadrage d'avant.

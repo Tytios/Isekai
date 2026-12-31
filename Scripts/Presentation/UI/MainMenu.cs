@@ -3,6 +3,7 @@ using System.Text;
 using Godot;
 using Isekai.Core;
 using Isekai.Data;
+using Isekai.Simulation.Progression;
 
 namespace Isekai.Presentation.UI;
 
@@ -89,6 +90,17 @@ public partial class MainMenu : Control
             {
                 GetNode<Label>("%Notice").Text = $"Le jeu s'est fermé brutalement la dernière fois.\n« {last.Name} » a été retrouvée, telle qu'à {last.SavedAtUtc.ToLocalTime():HH:mm}.";
             }
+        }
+
+        if (saves.EndReview() is not null && Game.Instance.Settings.TrainingSeen >= Tutorial.Version)
+        {
+            // La formation est revue : sa partie reprend d'elle-même, une fois l'autre monde refermé.
+            Callable.From(OnContinuePressed).CallDeferred();
+        }
+
+        if (OS.GetCmdlineUserArgs().Contains("--probe=review") && Game.Instance.Settings.TrainingSeen < Tutorial.Version)
+        {
+            Callable.From(OnContinuePressed).CallDeferred();
         }
 
         // De retour ici : un départ chez un ami abandonné en route ne doit pas resurgir plus tard.
@@ -250,6 +262,15 @@ public partial class MainMenu : Control
 
     private void OnContinuePressed()
     {
+        if (_latest is { } played && OS.GetCmdlineUserArgs().Contains(World.WorldController.ReviewArgument) && Game.Instance.Settings.TrainingSeen < Tutorial.Version)
+        {
+            // La copie de l'auteur : la formation a changé, il la revoit dans une partie à part avant de retrouver la sienne.
+            Game.Instance.Audio.PlayUi(UiSound.Confirm);
+            Game.Instance.Saves.BeginReview(played.Slot);
+            Game.Instance.Flow.ChangeState(GameStateId.Exploration);
+            return;
+        }
+
         if (_latest is not { } last || !Game.Instance.Saves.ContinueGame(last.Slot))
         {
             Game.Instance.Audio.PlayUi(UiSound.Error);

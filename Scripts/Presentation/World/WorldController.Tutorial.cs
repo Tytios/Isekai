@@ -24,11 +24,11 @@ public partial class WorldController
 
     private static readonly Vector3 RackOffset = new(-2.3f, 0f, -5.9f);
 
-    /// <summary>Recette de la leçon de fabrication.</summary>
     /// <summary>Marge des quêtes et des consignes, alignées sous le cadre du héros.</summary>
     private const float QuestLeft = 34f;
 
-    private const string LessonRecipe = "poultice";
+    /// <summary>La copie de l'auteur remontre la formation quand elle a changé (« Tools/version-jouable.bat »).</summary>
+    internal const string ReviewArgument = "--review-lessons";
 
     private Tutorial _tutorial = new(TutorialStep.Done);
     private readonly List<Node3D> _trainingDummies = new();
@@ -61,9 +61,10 @@ public partial class WorldController
         string[] args = OS.GetCmdlineUserArgs();
         if (newGame)
         {
-            if (!IsGuest && (args.Contains("--tutorial") || (_saves.IsActive && args.Length == 0)))
+            if (!IsGuest && (args.Contains("--tutorial") || _saves.IsReview || (_saves.IsActive && args.All(a => a == ReviewArgument))))
             {
                 _tutorial = new Tutorial();
+                _led = true;
                 _loadout = NewLoadout(System.Array.Empty<string>(), null, null);
                 _heroView.SnapTo(Grid.OnGround(Grid.CellToWorld(HexCoord.Zero) + new Vector3(0f, 0f, 1.5f)));
                 _heroView.FaceNow(Grid.CellToWorld(HexCoord.Zero) + InstructorOffset);
@@ -75,8 +76,12 @@ public partial class WorldController
             }
         }
 
+        // Au-dessus des fenêtres : une leçon de métier se dit pendant le geste.
+        var speech = new CanvasLayer { Name = "Voice", Layer = 21 };
+        AddChild(speech);
+        _voice.Portrait = HildaFace;
+        speech.AddChild(_voice);
         ShowHeldItems();
-        PlantLesson();
         RefreshObjective();
     }
 
@@ -173,17 +178,6 @@ public partial class WorldController
         }
     }
 
-    /// <summary>Un pied d'ayapana pousse à coup sûr à côté de la cour, pour la leçon de cueillette.</summary>
-    private void PlantLesson()
-    {
-        if (_tutorial.IsDone || _gatherSpots.ContainsKey(HexCoord.Zero) || Catalog.Gathering.FirstOrDefault(n => n.ItemId == "vital_herb") is not { } herb)
-        {
-            return;
-        }
-
-        PlantSpot(HexCoord.Zero, herb, Grid.OnGround(Grid.CellToWorld(HexCoord.Zero) + new Vector3(4.6f, 0f, 0.6f)));
-    }
-
     // ───────────────────────────── Déroulé ─────────────────────────────
 
     private void TutorialDid(TutorialAction action)
@@ -192,27 +186,7 @@ public partial class WorldController
         {
             Game.Instance.Audio.PlayUi(UiSound.Confirm);
             RefreshObjective();
-            StockCraftLesson();
             SaveNow();
-        }
-    }
-
-    /// <summary>Leçon de fabrication : Hilda complète ce qui manque pour la recette.</summary>
-    private void StockCraftLesson()
-    {
-        if (_tutorial.Step != TutorialStep.Craft || Catalog.Recipes.FirstOrDefault(r => r.Id == LessonRecipe) is not { } recipe)
-        {
-            return;
-        }
-
-        foreach ((string id, int count) in recipe.ToRecipe().Ingredients)
-        {
-            int missing = count - _inventory.Count(id);
-            if (missing > 0)
-            {
-                _inventory.Add(id, missing);
-                _toasts.Show(_itemsById.GetValueOrDefault(id)?.Icon, $"{ItemName(id)}  +{missing}");
-            }
         }
     }
 
@@ -230,20 +204,11 @@ public partial class WorldController
             TutorialStep.Meet => $"Rejoins {InstructorName} [{InputActions.MoveKeys}] et cours [{InputActions.KeyOf(InputActions.Sprint)}]",
             TutorialStep.Spar => $"Frappe un mannequin [{InputActions.KeyOf(InputActions.Interact)}]",
             TutorialStep.Report => $"Retourne voir {InstructorName}",
-            TutorialStep.TryWeapon => $"Essaie une arme du râtelier [{InputActions.KeyOf(InputActions.Interact)}]",
-            TutorialStep.Craft => $"Fabrique un cataplasme [{InputActions.KeyOf(InputActions.Trades)}]",
-            TutorialStep.Gather => "Cueille l'ayapana, à droite de la cour",
             TutorialStep.Dress => $"Mets ta ceinture et garnis-la [{InputActions.KeyOf(InputActions.Bag)}]",
             TutorialStep.Graduate => $"{InstructorName} a quelque chose pour toi",
             _ when InGuild && _guild.RankPoints == 0 && !_guild.ActiveQuests.Any() => $"Prends une quête au tableau, au fond",
             _ => FirstDayText(),
         };
-        if (_tutorial.Step == TutorialStep.Gather && _gathered.Remove(HexCoord.Zero))
-        {
-            // Cueillie avant l'heure : l'herbe de la leçon a repoussé.
-            RefreshGathering();
-        }
-
         _objective.Text = text;
         _objective.Visible = text.Length > 0 && Hall?.Board.IsOpen != true && _counterView?.Current != true;
         if (_instructorMark is not null)
@@ -292,7 +257,7 @@ public partial class WorldController
         {
             case TutorialStep.Meet:
                 LendTrainingSword();
-                text = "« Ton père m'a demandé de ne pas te ménager. Ta mère aussi, mais elle, elle souriait. Prends cette épée de bois, et va corriger un mannequin. »";
+                text = "« Ton père m'a demandé de ne pas te ménager. Ta mère aussi, mais elle, elle souriait. Prends cette épée de bois. On commence tout de suite. »";
                 TutorialDid(TutorialAction.Talked);
                 break;
             case TutorialStep.Spar:
@@ -302,18 +267,8 @@ public partial class WorldController
                 GiveStartingGear(wear: false);
                 Game.Instance.Audio.Play(Sfx.Equip);
                 Catalog.StartingGear.ToList().ForEach(i => _toasts.Show(i.Icon, i.Name));
-                text = "« Pas mal. Tes coups viennent de ton arme : change d'arme, change de style. Prends-en une au râtelier, là, et essaie-la. »";
+                text = "« Pas mal. Voilà ta tenue : ouvre ton sac et mets-la. Et accroche le bandage à ta ceinture : en combat, tu l'auras sous la main. »";
                 TutorialDid(TutorialAction.Talked);
-                break;
-            case TutorialStep.TryWeapon:
-                text = "« Le râtelier, devant la halle. Bâton, hache, dague, arc : prends ce qui t'attire, et rends-le après. »";
-                break;
-            case TutorialStep.Craft:
-                StockCraftLesson();
-                text = $"« Deux brins d'ayapana, une feuille de vacoa : un cataplasme. Ouvre tes métiers avec {InputActions.KeyOf(InputActions.Trades)}. »";
-                break;
-            case TutorialStep.Gather:
-                text = "« Va me cueillir de l'ayapana, à droite de la cour. Tiges rouges, feuilles étroites, ça calme à peu près tout. »";
                 break;
             case TutorialStep.Dress:
                 text = "« Ouvre ton sac et habille-toi. Et accroche le bandage à ta ceinture : en combat, tu l'auras sous la main. »";
@@ -328,6 +283,14 @@ public partial class WorldController
                 }
 
                 text = early ? "« De vraies bêtes, avec une épée en bois. Ta mère va me tuer. Tiens : une en acier, une tenue, et on dira que tu as suivi mes leçons. »" : $"« Celle-ci est en acier. Ébréchée, mais à toi. Une bête cernée de rouge est à ta portée : {InputActions.KeyOf(InputActions.Interact)} pour l'attaquer, de dos si tu peux. Et si tu tombes, quelqu'un te ramassera. En général. »";
+                Game.Instance.Settings.NoteTraining(Tutorial.Version);
+                if (_saves.IsReview)
+                {
+                    TutorialDid(TutorialAction.Talked);
+                    EndReview();
+                    return;
+                }
+
                 TutorialDid(TutorialAction.Talked);
                 _headToGuild = true;
                 BeginFirstDays();
@@ -342,8 +305,8 @@ public partial class WorldController
         _choiceMenu.Open($"{InstructorName} · maîtresse d'armes", text, () =>
         {
             // Le conseil d'abord : appuyer deux fois sur E ne doit pas passer la formation par mégarde.
-            var choices = new List<MenuChoice> { new("CONSEILS", Advice) };
-            if (!_tutorial.IsDone)
+            var choices = new List<MenuChoice> { _tutorial.Step == TutorialStep.Spar ? new("EN GARDE", () => Turn(BeginGuidedSpar)) : new("CONSEILS", Advice) };
+            if (!_tutorial.IsDone && CanSkipTraining)
             {
                 choices.Add(new MenuChoice("PASSER", () =>
                 {
@@ -351,7 +314,7 @@ public partial class WorldController
                     return "« Comme tu voudras. Voilà ton équipement. Je te dépose au hall de la guilde ; ne me fais pas honte. »";
                 }, true, "Sauter la formation. Tu reçois tout de suite l'épée et la tenue de départ."));
             }
-            else if (!IsGuest)
+            else if (_tutorial.IsDone && !IsGuest)
             {
                 choices.Add(new MenuChoice("S'ENTRAÎNER", () => Turn(() => OpenPractice()), true, "Le terrain d'essai : choisir une arme et un adversaire déjà croisé, sans rien risquer."));
                 choices.Add(new MenuChoice("CHANGER D'ARME", () => Turn(BeginSwapLesson), _loadout.MainHand is not null, "En plein combat, contre un mannequin, avec une arme prêtée."));
@@ -493,12 +456,25 @@ public partial class WorldController
             return;
         }
 
+        if (_guidedSpar)
+        {
+            // Celui-là doit pouvoir rendre un coup avant de tomber.
+            data = (MonsterResource)data.Duplicate();
+            data.MaxHp = FightLesson.DummyHp;
+        }
+
         UnitView view = UnitView.Create(visual, "TrainingDummy");
         AddChild(view);
         var dummy = new WorldMonster { Data = data, View = view, Home = _heroCell, Cell = _heroCell.Neighbor(HexDirection.West), NetId = _nextNetId++, Hp = data.MaxHp, DisplayName = data.Name };
         if (!TryEngage(heroHasInitiative: true, dummy, training: true))
         {
             view.QueueFree();
+            return;
+        }
+
+        if (_guidedSpar)
+        {
+            _objective.Text = "Suis les gestes de Hilda";
             return;
         }
 
@@ -509,6 +485,7 @@ public partial class WorldController
     private void EndSparring(CombatSession session, Combatant hero, Dictionary<Combatant, WorldMonster> dummies)
     {
         _sparring = false;
+        _guidedSpar = false;
         // Avant de recréer le héros : il reprend ses propres armes en main.
         bool trial = ReturnTrialWeapon();
         foreach (WorldMonster dummy in dummies.Values)
@@ -543,7 +520,10 @@ public partial class WorldController
         ReturnToWorld();
         if (session.Outcome == CombatOutcome.Victory)
         {
-            TutorialDid(trial ? TutorialAction.TriedWeapon : TutorialAction.WonFight);
+            if (!trial)
+            {
+                TutorialDid(TutorialAction.WonFight);
+            }
         }
 
         RefreshObjective();

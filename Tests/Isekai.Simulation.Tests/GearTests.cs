@@ -118,7 +118,7 @@ public class GearTests
     {
         var tutorial = new Tutorial();
         Assert.False(tutorial.Record(TutorialAction.WonFight));
-        foreach (TutorialAction action in new[] { TutorialAction.Talked, TutorialAction.WonFight, TutorialAction.Talked, TutorialAction.TriedWeapon, TutorialAction.Gathered, TutorialAction.Crafted, TutorialAction.Dressed, TutorialAction.Talked })
+        foreach (TutorialAction action in new[] { TutorialAction.Talked, TutorialAction.WonFight, TutorialAction.Talked, TutorialAction.Dressed, TutorialAction.Talked })
         {
             Assert.False(tutorial.IsDone);
             Assert.True(tutorial.Record(action));
@@ -128,15 +128,16 @@ public class GearTests
         Assert.False(tutorial.Record(TutorialAction.Talked));
     }
 
-    [Fact]
-    public void Tutorial_PlainSparring_DoesNotCountAsTryingAnotherWeapon()
+    [Theory]
+    [InlineData(TutorialStep.Gather)]
+    [InlineData(TutorialStep.TryWeapon)]
+    [InlineData(TutorialStep.Craft)]
+    public void Tutorial_OldSaveAtARemovedStep_ResumesAtTheOutfit(TutorialStep saved)
     {
-        var tutorial = new Tutorial(TutorialStep.TryWeapon);
-        Assert.False(tutorial.Record(TutorialAction.WonFight));
-        Assert.True(tutorial.Record(TutorialAction.TriedWeapon));
-        Assert.Equal(TutorialStep.Gather, tutorial.Step);
-        Assert.True(tutorial.HasPassed(TutorialStep.TryWeapon));
-        Assert.False(tutorial.HasPassed(TutorialStep.Craft));
+        var tutorial = new Tutorial(saved);
+        Assert.Equal(TutorialStep.Dress, tutorial.Step);
+        Assert.True(tutorial.HasPassed(TutorialStep.Report));
+        Assert.True(tutorial.Record(TutorialAction.Dressed));
     }
 
     [Theory]

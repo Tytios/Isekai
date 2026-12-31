@@ -13,7 +13,7 @@ rem Compiler d'abord : l'import a besoin des types de ressources du jeu.
 dotnet build Isekai.csproj -nologo -v q || goto :erreur
 "%GODOT_CONSOLE%" --headless --path "%PLAY_DIR%" --import || goto :erreur
 popd
-> "%PLAY_DIR%\JOUER.bat" echo @start "" "%GODOT%" --path "%PLAY_DIR%"
+> "%PLAY_DIR%\JOUER.bat" echo @start "" "%GODOT%" --path "%PLAY_DIR%" -- --review-lessons
 echo Pret : %PLAY_DIR%\JOUER.bat
 exit /b 0
 :erreur

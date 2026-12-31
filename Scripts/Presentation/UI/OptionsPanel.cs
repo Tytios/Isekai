@@ -257,11 +257,11 @@ public partial class OptionsPanel : VBoxContainer
         });
         foliage.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         foliage.TooltipText = "Herbe, fleurs, feuilles et cailloux. La première chose à alléger si le jeu ralentit.";
-        AddSwitch(ground, "EAU VIVANTE", settings.RichWater, settings.SetRichWater)
-            .TooltipText = "Écume, scintillement et ronds dans l'eau.";
+        CheckButton water = AddSwitch(ground, "EAU VIVANTE", settings.RichWater, settings.SetRichWater);
+        water.TooltipText = "Écume, scintillement et ronds dans l'eau.";
         HBoxContainer second = Pair(box);
-        AddSwitch(second, "LUMIÈRE GLOBALE", settings.GlobalLight, settings.SetGlobalLight)
-            .TooltipText = "La lumière rebondit sur le décor. À couper si le jeu ralentit.";
+        CheckButton light = AddSwitch(second, "LUMIÈRE GLOBALE", settings.GlobalLight, settings.SetGlobalLight);
+        light.TooltipText = "La lumière rebondit sur le décor. À couper si le jeu ralentit.";
         AddSwitch(second, "FLOU D'ARRIÈRE-PLAN", settings.SoftBackdrop, settings.SetSoftBackdrop)
             .TooltipText = "Quand tu parles à quelqu'un, et sur les grands coups. Éteint en finesse légère.";
         HBoxContainer third = Pair(box);
@@ -276,13 +276,44 @@ public partial class OptionsPanel : VBoxContainer
             .TooltipText = "Étincelles, copeaux et lueurs quand un coup porte.";
         hdr.TooltipText = "Torches, magie et soleil plus lumineux que le blanc. Il faut un écran HDR, activé aussi dans Windows.";
         Button limit = null!;
-        limit = AddButton(box, LimitText(settings.FrameLimit), () =>
+        HBoxContainer last = Pair(box);
+        limit = AddButton(last, LimitText(settings.FrameLimit), () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
             settings.SetFrameLimit(settings.FrameLimit switch { 0 => 60, 60 => 30, _ => 0 });
             limit.Text = LimitText(settings.FrameLimit);
         });
         limit.TooltipText = "Si le jeu rame : finesse légère, ou FSR 2. Limiter les images par seconde fait moins chauffer un ordinateur portable.";
+        limit.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        Button detect = null!;
+        detect = AddButton(last, "DÉTECTER", async () =>
+        {
+            Game.Instance.Audio.PlayUi(UiSound.Click);
+            if (Game.Instance.Flow.Current != GameStateId.Exploration || !GraphicsDetector.IsPossible)
+            {
+                // Au menu, il n'y a pas de monde à mesurer.
+                settings.ForgetGraphics();
+                detect.Text = "À LA PROCHAINE PARTIE";
+                return;
+            }
+
+            detect.Disabled = true;
+            detect.Text = "MESURE…";
+            await GraphicsDetector.Run(GetViewport());
+            if (!IsInstanceValid(detect))
+            {
+                return;
+            }
+
+            detect.Disabled = false;
+            detect.Text = "C'EST RÉGLÉ";
+            foliage.Text = FoliageText(settings.Foliage);
+            water.SetPressedNoSignal(settings.RichWater);
+            light.SetPressedNoSignal(settings.GlobalLight);
+            Show();
+        });
+        detect.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        detect.TooltipText = "Mesure quelques secondes, puis choisit pour ton ordinateur. À faire dehors, là où il y a le plus à dessiner.";
         return box;
     }
 

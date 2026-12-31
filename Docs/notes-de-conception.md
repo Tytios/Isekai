@@ -171,6 +171,9 @@ Embellir sans ajouter un polygone ni refaire une texture : dans un style à face
   terre, elle noircissait les personnages.
 - **Luminosité au choix** (gamma, 70 à 160 %) : ouvre surtout les ombres, sur le monde seulement ; l'interface ne bouge pas. En pause, le
   voile du menu s'efface pendant qu'on règle.
+- **Réglages selon l'ordinateur (31/12/2026, demandé par l'auteur)** : au tout premier départ, derrière l'écran de chargement, le jeu mesure
+  l'image et descend de « fine » jusqu'à ce qu'elle coûte moins de 11 ms (`GraphicsLadder`, `GraphicsDetector`). On mesure, on ne lit pas le nom de la
+  carte. Un réglage fait à la main n'est plus jamais changé ; « DÉTECTER », dans les options, recommence la mesure.
 - **Définition au choix, jamais imposée** : entière par défaut ; FSR 2 (deux niveaux) pour une carte qui peine ; supérieure (×1,25, puis
   réduite) pour les bords les plus propres. Avec MSAA ×4, c'est le plus beau réglage. MSAA ×8 n'apportait rien de visible, TAA floute.
   À 2K sur une RX 9070 XT, village : entière 226 images par seconde, FSR 2 267, supérieure 135, tout au maximum 112.
@@ -729,6 +732,12 @@ Pour régler le rythme sur une vraie partie plutôt que sur des combats joués p
 - **Herboriste** : une plante à cueillir en passant, l'ayapana mâchée (2 PD, 5 PV et un statut en moins).
 - Règles : `CombatSession.TradeSpots`. Données : `TradeFinds` du catalogue.
 
+### 8.1 quinquies Ne jamais chercher l'ennemi (31/12/2026, demandé par l'auteur, réalisé)
+
+- **Un ennemi tombe** : si aucun autre n'est à l'écran, la vue glisse vers le plus proche en gardant le héros ; sinon il luit, sans bouger la caméra.
+- **Hors de l'écran** : son portrait au bord, une flèche, et la distance en cases (`ScreenEdge`, `FoeMarks`). Dans le noir, seuls ceux qu'on a vus y sont.
+- **Un clic** sur ce portrait, ou sur sa ligne dans la liste des ennemis, le montre. Au début de chaque tour, le héros et un ennemi au moins se voient.
+
 ### 8.2 Fuite (décidé)
 
 - On ne peut fuir que depuis une case de sortie :
@@ -1004,7 +1013,14 @@ Grandes lignes posées, détails à venir.
 
 ### 10.2 Centre de formation (23/12/2026, demandé par l'auteur)
 
-Une nouvelle partie commence devant la halle de formation. Hilda, maîtresse d'armes, enseigne en huit étapes : parler, combattre un mannequin avec une épée de bois, entendre qu'aucune voie n'est imposée, essayer une arme du râtelier (bâton, hache, dague ou arc, prêtée le temps d'un combat avec toutes ses cartes), cueillir une herbe, en fabriquer un cataplasme (Hilda complète les ingrédients), porter la ceinture et y accrocher un bandage, recevoir une vraie épée. On peut passer la formation. Le râtelier reste ouvert après la formation : on peut y essayer une arme avant de l'acheter. Le combat d'entraînement ne fatigue pas et ne rapporte rien.
+Une nouvelle partie commence devant la halle de formation. **Revue le 31/12/2026 (demande de l'auteur : un vrai tutoriel, obligatoire la première fois).** Cinq étapes : rejoindre Hilda, le combat guidé, la tenue, le bandage à la ceinture, la vraie épée.
+
+- **Hilda mène** : elle parle dès qu'on approche, ramène qui s'éloigne de plus de 20 m, et le combat suit. « PASSER » n'apparaît que si la formation a déjà été finie sur cet ordinateur.
+- **Le combat guidé** (`FightLesson`) : choisir sa case, être prêt, s'approcher, jouer une carte, valider, appuyer son coup, parer. Un geste à la fois, une phrase et une flèche ; ni sablier ni préparation chronométrée ; valider ne répond pas tant que le geste n'est pas fait. L'anneau y est 2,2 fois plus lent et deux fois plus large ; après trois coups reçus sans parade, on passe à la suite. Le mannequin y a 14 PV, pour rendre au moins un coup.
+- **Pas de vidéo** : on apprend en faisant. Métiers, pêche et quêtes s'expliquent en une phrase la première fois qu'on s'en sert (`LessonBook`, gardé avec le personnage), en bas à gauche, sans rien arrêter. Cueillir, fabriquer et essayer une arme ne sont donc plus des étapes ; une partie arrêtée là reprend à la tenue.
+- **Quand la formation change** (`Tutorial.Version`, à augmenter à la main) : la copie de l'auteur la lui remontre à « CONTINUER », dans une partie à part où rien n'est écrit, puis rouvre la sienne. Les joueurs, eux, ne la refont jamais.
+
+Le râtelier reste ouvert : on peut y essayer une arme avant de l'acheter. Le combat d'entraînement ne fatigue pas et ne rapporte rien.
 
 **Les premiers jours (26/12/2026, validé par l'auteur, réalisé).** Après la formation, sept pas, un seul à la fois : on fait la chose, on va la raconter,
 la personne donne un petit quelque chose et présente la nouveauté suivante. Une ligne sous le cadre du héros, un « ! » au-dessus de la

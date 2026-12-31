@@ -18,7 +18,7 @@ public enum TutorialStep
     /// <summary>Revenir la voir : elle parle des voies possibles.</summary>
     Report = 2,
 
-    /// <summary>Cueillir une plante.</summary>
+    /// <summary>Cueillir une plante (anciennes parties).</summary>
     Gather = 3,
 
     /// <summary>Porter la tenue de débutant et accrocher un bandage à la ceinture.</summary>
@@ -29,10 +29,10 @@ public enum TutorialStep
 
     Done = 6,
 
-    /// <summary>Essayer une autre arme du râtelier sur un mannequin.</summary>
+    /// <summary>Essayer une autre arme du râtelier (anciennes parties).</summary>
     TryWeapon = 7,
 
-    /// <summary>Fabriquer un cataplasme avec l'herbe cueillie.</summary>
+    /// <summary>Fabriquer un cataplasme (anciennes parties).</summary>
     Craft = 8,
 }
 
@@ -41,10 +41,7 @@ public enum TutorialAction
 {
     Talked,
     WonFight,
-    Gathered,
     Dressed,
-    TriedWeapon,
-    Crafted,
 }
 
 /// <summary>Déroulé du tutoriel : chaque étape attend une action précise, les autres sont ignorées.</summary>
@@ -52,11 +49,18 @@ public sealed class Tutorial
 {
     private static readonly TutorialStep[] Order =
     {
-        TutorialStep.Meet, TutorialStep.Spar, TutorialStep.Report, TutorialStep.TryWeapon, TutorialStep.Gather,
-        TutorialStep.Craft, TutorialStep.Dress, TutorialStep.Graduate, TutorialStep.Done,
+        TutorialStep.Meet, TutorialStep.Spar, TutorialStep.Report, TutorialStep.Dress, TutorialStep.Graduate, TutorialStep.Done,
     };
 
-    public Tutorial(TutorialStep step = TutorialStep.Meet) => Step = step;
+    /// <summary>
+    /// À augmenter quand la formation change vraiment. Qui a fini celle-ci peut la passer ensuite ; la copie de l'auteur la
+    /// lui remontre quand ce nombre monte.
+    /// </summary>
+    public const int Version = 1;
+
+    /// <remarks>Cueillir, fabriquer et essayer une arme s'apprennent désormais à l'usage : une partie arrêtée là reprend à la tenue.</remarks>
+    public Tutorial(TutorialStep step = TutorialStep.Meet)
+        => Step = step is TutorialStep.Gather or TutorialStep.TryWeapon or TutorialStep.Craft ? TutorialStep.Dress : step;
 
     public TutorialStep Step { get; private set; }
 
@@ -72,10 +76,7 @@ public sealed class Tutorial
         {
             TutorialStep.Meet or TutorialStep.Report or TutorialStep.Graduate => TutorialAction.Talked,
             TutorialStep.Spar => TutorialAction.WonFight,
-            TutorialStep.Gather => TutorialAction.Gathered,
             TutorialStep.Dress => TutorialAction.Dressed,
-            TutorialStep.TryWeapon => TutorialAction.TriedWeapon,
-            TutorialStep.Craft => TutorialAction.Crafted,
             _ => null,
         };
         if (expected != action)

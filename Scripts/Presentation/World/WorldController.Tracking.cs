@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Isekai.Presentation.UI;
+using Isekai.Simulation.Progression;
 using Isekai.Simulation.Town;
 
 namespace Isekai.Presentation.World;
@@ -27,7 +28,13 @@ public partial class WorldController
             return;
         }
 
+        Teach(LessonBook.Quest);
         Dictionary<string, JournalEntry> entries = ReadJournal().GroupBy(e => e.Id).ToDictionary(g => g.Key, g => g.First());
+        if (_tracking.Followed.Any(id => entries.GetValueOrDefault(id)?.Ready == true))
+        {
+            Teach(LessonBook.QuestReady);
+        }
+
         _questPanel.Show(_tracking.Followed.Select(entries.GetValueOrDefault).OfType<JournalEntry>()
             .Select(e => new QuestLine(e.Id, e.Ready ? e.Next : ShortGoal(e.Paper.Goal), e.Done, e.Count, e.Ready) { Clause = ClauseLine(e.Id).Text, ClauseKept = ClauseLine(e.Id).Kept }).ToList());
     }
@@ -37,6 +44,7 @@ public partial class WorldController
 
     private void TickQuestPanel()
     {
+        _voice.Visible = _combat is null && Hud.Visible && (!MenuOpen || _craftMenu.IsOpen || _stage?.IsOpen == true);
         if (_questPanel is not null)
         {
             _questPanel.Visible = _combat is null && !MenuOpen && Hud.Visible && _counterView?.Current != true && Hall?.Board.IsOpen != true;

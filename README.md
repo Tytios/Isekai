@@ -127,6 +127,8 @@ Ou à la main :
 | `--pad` | Développement : montre les aides de la manette, sans manette |
 | `--press=E,Down` | Développement : appuie sur ces touches l'une après l'autre |
 | `--tutorial` | Développement : commence par la formation (automatique pour une nouvelle partie lancée depuis le menu) |
+| `--review-lessons` | La copie jouable de l'auteur : « CONTINUER » remontre d'abord la formation si `Tutorial.Version` a monté (partie à part, rien n'est écrit). Avec `--save-slot=n_x --probe=review`, le contrôle |
+| `--detect` | Développement : mesure l'image et choisit la finesse derrière l'écran de chargement, sans rien enregistrer |
 | `--hall[=x,z,lacet]` | Développement : démarre dans le hall de la guilde (`--rush` : les groupes vont et viennent plus vite) |
 | `--board[=read/take/other]` | Développement : démarre devant le tableau de quêtes ; lire un papier, l'arracher, ou voir quelqu'un se servir (au ralenti) |
 | `--rank-points=12` | Développement (avec `--board`) : ajoute des points de guilde, pour voir l'encart du rang se remplir |

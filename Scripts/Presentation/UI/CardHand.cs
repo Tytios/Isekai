@@ -82,6 +82,9 @@ public partial class CardHand : Control
     /// <summary>Une carte glissée est lâchée au-dessus du terrain, à cette position de l'écran.</summary>
     public event Action<CardInstance, Vector2>? CardDropped;
 
+    /// <summary>Où se tient cette carte, à l'écran.</summary>
+    public Rect2? FrameOf(CardInstance card) => _entries.FirstOrDefault(e => e.Card == card)?.Button.GetGlobalRect();
+
     public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
 
     /// <summary>Met la main à jour sans recréer les cartes déjà présentes.</summary>

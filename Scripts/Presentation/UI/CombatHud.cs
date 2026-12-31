@@ -88,7 +88,20 @@ public partial class CombatHud : CanvasLayer
     public sealed record HandCard(CardInstance Card, int Cost, bool Playable, bool Selected, string Details, Texture2D? Art, float? Xp = null, string? Text = null, int Path = 0);
 
     /// <summary>Un ennemi dans la liste : en-tête (nom, PV), intention, et leurs images.</summary>
-    public sealed record EnemyRow(Texture2D? Portrait, string Header, string Intent, Texture2D? IntentArt, Color IntentColor);
+    public sealed record EnemyRow(Texture2D? Portrait, string Header, string Intent, Texture2D? IntentArt, Color IntentColor)
+    {
+        /// <summary>Son numéro dans le combat ; aucun : la ligne ne se clique pas.</summary>
+        public int? Id { get; init; }
+    }
+
+    /// <summary>Les ennemis hors de l'écran, au bord.</summary>
+    public FoeMarks Foes { get; } = new() { Name = "Foes" };
+
+    /// <summary>Le bouton « prêt » ou « valider », à l'écran.</summary>
+    public Rect2 EndTurnFrame => _endTurnButton.GetGlobalRect();
+
+    /// <summary>Cette carte de la main, à l'écran.</summary>
+    public Rect2? CardFrame(CardInstance card) => _hand.FrameOf(card);
 
     /// <summary>Le joueur a cliqué une carte de sa main.</summary>
     public event Action<CardInstance>? CardPressed;
@@ -115,6 +128,7 @@ public partial class CombatHud : CanvasLayer
         root.AddChild(BuildWound());
         root.AddChild(BuildHeroPanel());
         root.AddChild(Noise);
+        root.AddChild(Foes);
         root.AddChild(BuildBanner());
         root.AddChild(BuildGoal());
         root.AddChild(BuildTimer());
@@ -160,6 +174,7 @@ public partial class CombatHud : CanvasLayer
         _initiativeBar.Visible = false;
         _planBar.Visible = false;
         _timer.Visible = false;
+        Foes.Show(System.Array.Empty<FoeMark>());
         _enemyPanel.Visible = false;
         _hand.GetParent<Control>().Visible = false;
         _combatActions.Visible = false;
@@ -301,6 +316,20 @@ public partial class CombatHud : CanvasLayer
         {
             var line = new HBoxContainer();
             line.AddThemeConstantOverride("separation", 10);
+            if (row.Id is { } id)
+            {
+                line.MouseFilter = Control.MouseFilterEnum.Stop;
+                line.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
+                line.TooltipText = "Clique pour le voir";
+                line.GuiInput += e =>
+                {
+                    if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+                    {
+                        Foes.Choose(id);
+                    }
+                };
+            }
+
             if (row.Portrait is not null)
             {
                 line.AddChild(Thumbnail(row.Portrait, new Vector2(52, 52)));

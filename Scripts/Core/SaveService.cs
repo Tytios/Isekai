@@ -75,6 +75,12 @@ public sealed class SaveService : IGameService
     /// <summary>On joue dans le monde d'un ami.</summary>
     public bool IsVisiting => _home is not null;
 
+    /// <summary>On revoit la formation dans une partie à part : rien n'en est écrit.</summary>
+    public bool IsReview { get; private set; }
+
+    /// <summary>La partie à rouvrir une fois la formation revue.</summary>
+    public int? AfterReview { get; private set; }
+
     /// <summary>Sauvegarde à reprendre au prochain chargement du monde (null : nouvelle partie).</summary>
     public SaveGame? PendingLoad { get; private set; }
 
@@ -142,6 +148,26 @@ public sealed class SaveService : IGameService
     }
 
     /// <summary>
+    /// Revoit la formation avec l'apparence de ce personnage, sans lire ni écrire sa partie : aucun emplacement n'est actif.
+    /// </summary>
+    public void BeginReview(int slot)
+    {
+        PendingLook = Read(PathOf(slot))?.Hero.Look;
+        PendingLoad = null;
+        IsActive = false;
+        IsReview = true;
+        AfterReview = slot;
+    }
+
+    /// <summary>La formation est revue, ou abandonnée. Rend la partie à rouvrir.</summary>
+    public int? EndReview()
+    {
+        int? slot = AfterReview;
+        (IsReview, AfterReview) = (false, null);
+        return slot;
+    }
+
+    /// <summary>
     /// Part chez un ami avec le personnage choisi : le prochain monde chargé sera le sien. Un personnage tout neuf convient.
     /// </summary>
     /// <param name="world">Son monde.</param>
@@ -192,6 +218,7 @@ public sealed class SaveService : IGameService
 
     private void Activate(int slot, string name)
     {
+        EndReview();
         _slot = slot;
         _name = name;
         IsActive = true;

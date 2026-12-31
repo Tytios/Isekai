@@ -1,4 +1,5 @@
 using Godot;
+using Isekai.Simulation.Common;
 using Isekai.Simulation.Controls;
 using Isekai.Simulation.World;
 
@@ -37,6 +38,12 @@ public sealed class SettingsService : IGameService
 
     /// <summary>Finesse de l'image. Au premier lancement, d'après la carte graphique.</summary>
     public GraphicsQuality Quality { get; private set; }
+
+    /// <summary>Dernière version de la formation jouée jusqu'au bout sur cet ordinateur (0 : jamais).</summary>
+    public int TrainingSeen { get; private set; }
+
+    /// <summary>L'image est réglée, par la mesure ou à la main : le jeu n'y touche plus de lui-même.</summary>
+    public bool GraphicsSettled { get; private set; }
 
     /// <summary>Lissage des bords.</summary>
     public Smoothing Smoothing { get; private set; }
@@ -147,6 +154,9 @@ public sealed class SettingsService : IGameService
         var file = new ConfigFile();
         if (file.Load(FilePath) == Error.Ok)
         {
+            // Un fichier d'avant la mesure : le joueur vit déjà avec ces réglages, on les lui laisse.
+            TrainingSeen = IsTrial ? 0 : (int)file.GetValue(Section, "training_seen", 0);
+            GraphicsSettled = (bool)file.GetValue(Section, "graphics_settled", file.HasSectionKey(Section, "quality"));
             Quality = (GraphicsQuality)Mathf.Clamp((int)file.GetValue(Section, "quality", (int)Quality), 0, 2);
             Smoothing = (Smoothing)Mathf.Clamp((int)file.GetValue(Section, "smoothing", (int)GraphicsProfile.SmoothingOf(Quality)), 0, (int)Smoothing.Taa);
             Upscaling = (Upscaling)Mathf.Clamp((int)file.GetValue(Section, "upscaling", (int)Upscaling.Native), 0, (int)Upscaling.Super);
@@ -248,6 +258,7 @@ public sealed class SettingsService : IGameService
 
     public void SetQuality(GraphicsQuality quality)
     {
+        GraphicsSettled = true;
         // Seulement la finesse : la définition et l'anticrénelage restent ceux que le joueur a choisis.
         Quality = quality;
         ApplyGraphics();
@@ -264,6 +275,42 @@ public sealed class SettingsService : IGameService
         QualityChanged?.Invoke();
     }
 
+    /// <summary>Applique un cran de l'échelle mesurée, sans l'enregistrer.</summary>
+    public void TryRung(GraphicsRung rung)
+    {
+        Quality = rung switch { GraphicsRung.Splendid or GraphicsRung.Fine => GraphicsQuality.Fine, GraphicsRung.Balanced => GraphicsQuality.Balanced, _ => GraphicsQuality.Light };
+        Smoothing = GraphicsProfile.SmoothingOf(Quality);
+        Upscaling = rung switch { GraphicsRung.LightSmaller => Upscaling.Fsr2Quality, GraphicsRung.LightSmallest => Upscaling.Fsr2Performance, _ => Upscaling.Native };
+        (Foliage, RichWater, GlobalLight) = (GraphicsProfile.FoliageOf(Quality), Quality != GraphicsQuality.Light, rung == GraphicsRung.Splendid);
+        ApplyGraphics();
+        QualityChanged?.Invoke();
+        DetailChanged?.Invoke();
+    }
+
+    /// <summary>La formation est finie : on peut désormais la passer, jusqu'à ce qu'elle change.</summary>
+    public void NoteTraining(int version)
+    {
+        if (TrainingSeen < version)
+        {
+            TrainingSeen = version;
+            Save();
+        }
+    }
+
+    /// <summary>Garde les réglages en place : la mesure est faite.</summary>
+    public void KeepGraphics()
+    {
+        GraphicsSettled = true;
+        Save();
+    }
+
+    /// <summary>Remesure au prochain départ.</summary>
+    public void ForgetGraphics()
+    {
+        GraphicsSettled = false;
+        Save();
+    }
+
     /// <summary>Essaie une définition et un lissage sans les enregistrer (mesures).</summary>
     public void TryRender(Upscaling upscaling, Smoothing smoothing)
     {
@@ -273,6 +320,7 @@ public sealed class SettingsService : IGameService
 
     public void SetSmoothing(Smoothing smoothing)
     {
+        GraphicsSettled = true;
         Smoothing = smoothing;
         ApplyGraphics();
         Save();
@@ -280,6 +328,7 @@ public sealed class SettingsService : IGameService
 
     public void SetUpscaling(Upscaling upscaling)
     {
+        GraphicsSettled = true;
         Upscaling = upscaling;
         ApplyGraphics();
         Save();
@@ -412,6 +461,7 @@ public sealed class SettingsService : IGameService
 
     public void SetGlobalLight(bool on)
     {
+        GraphicsSettled = true;
         TryGlobalLight(on);
         Save();
     }
@@ -425,6 +475,7 @@ public sealed class SettingsService : IGameService
 
     public void SetFoliage(Foliage foliage)
     {
+        GraphicsSettled = true;
         TryFoliage(foliage);
         Save();
     }
@@ -438,6 +489,7 @@ public sealed class SettingsService : IGameService
 
     public void SetRichWater(bool on)
     {
+        GraphicsSettled = true;
         TryRichWater(on);
         Save();
     }
@@ -550,7 +602,7 @@ public sealed class SettingsService : IGameService
     }
 
     /// <summary>Un essai (réglage imposé, capture, contrôle) ne doit jamais rester dans les réglages du joueur.</summary>
-    private static readonly string[] Trials = { "--probe=", "--screenshot=", "--show=", "--quality=", "--foliage=", "--smoothing=", "--upscaling=", "--global-light", "--no-global-light", "--brightness=", "--text=", "--colors=", "--language=" };
+    private static readonly string[] Trials = { "--probe=", "--screenshot=", "--show=", "--detect", "--tutorial", "--save-slot=", "--quality=", "--foliage=", "--smoothing=", "--upscaling=", "--global-light", "--no-global-light", "--brightness=", "--text=", "--colors=", "--language=" };
 
     private static bool IsTrial => System.Array.Exists(OS.GetCmdlineUserArgs(), a => System.Array.Exists(Trials, t => a.StartsWith(t, System.StringComparison.Ordinal)));
 
@@ -568,6 +620,8 @@ public sealed class SettingsService : IGameService
         file.SetValue(Section, "ambience_volume", AmbienceVolume);
         file.SetValue(Section, "interface_volume", InterfaceVolume);
         file.SetValue(Section, "fullscreen", Fullscreen);
+        file.SetValue(Section, "training_seen", TrainingSeen);
+        file.SetValue(Section, "graphics_settled", GraphicsSettled);
         file.SetValue(Section, "quality", (int)Quality);
         file.SetValue(Section, "smoothing", (int)Smoothing);
         file.SetValue(Section, "upscaling", (int)Upscaling);

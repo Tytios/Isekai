@@ -289,9 +289,28 @@ public partial class WorldController : Node3D
             Log.Error(LogCategory, $"Le monde ne s'ouvre pas : {error}");
         }
 
+        await SettleGraphics();
+        if (!IsInstanceValid(this) || !IsInsideTree())
+        {
+            return;
+        }
+
         GetTree().Paused = false;
         _worldOpen = true;
         Game.Instance.Loading.Finish();
+    }
+
+    /// <summary>Premier départ sur cet ordinateur : sous le rideau, on cherche l'image qu'il tient. « --detect » force la mesure.</summary>
+    private async Task SettleGraphics()
+    {
+        bool forced = OS.GetCmdlineUserArgs().Contains("--detect");
+        if (!GraphicsDetector.IsPossible || !IsInsideTree() || (!forced && (Game.Instance.Settings.GraphicsSettled || !Game.Instance.Loading.Visible || OS.GetCmdlineUserArgs().Any(a => a != ReviewArgument))))
+        {
+            return;
+        }
+
+        Game.Instance.Loading.Report(1f, "On règle l'image pour ton ordinateur…");
+        await GraphicsDetector.Run(GetViewport());
     }
 
     /// <summary>Fin d'une étape du chargement : l'écran se redessine avant la suivante.</summary>
@@ -532,6 +551,12 @@ public partial class WorldController : Node3D
             return;
         }
 
+        LeadTraining();
+        if (_combat is not null || MenuOpen)
+        {
+            return;
+        }
+
         TickPlanting();
         TickRoad((float)delta);
         if (_combat is not null)
@@ -735,6 +760,7 @@ public partial class WorldController : Node3D
         LoadMagic(save);
         LoadCareer(save);
         _tutorial = new Tutorial(save.Hero.Tutorial ?? TutorialStep.Done);
+        _lessons = new LessonBook(save.Hero.Lessons);
         LoadFirstDays(save.Hero);
         _inventory = new Inventory(save.Hero.Items);
         // Les « plantes inconnues » n'existent plus (29/12/2026) : elles se tressaient deux par deux en vacoa.
@@ -869,6 +895,7 @@ public partial class WorldController : Node3D
             Fishing = _fishLog,
             Finds = _collection,
             Tutorial = _tutorial.Step,
+            Lessons = _lessons.Capture(),
             FirstDay = _firstDays.Current?.Id,
             FirstDeeds = _firstDays.Deeds.OrderBy(d => d).ToList(),
             Hands = _marks.Capture(),
@@ -1940,6 +1967,12 @@ public partial class WorldController : Node3D
             Link = ShareFight(session, display, radius, place, arenaSeed, preparation, monsterStarts, allies),
             HelpOffers = helpers.Select(p => new HelpOffer(p.Data.Name, OfferText(p), () => JoinPreparation(p, session, hero, monsterStart, radius, cardData, views, portraits, allies), () => { })),
         };
+        if (_guidedSpar && dummyFight)
+        {
+            _combat.Lesson = new FightLesson();
+            _combat.LessonVoice = HildaFace;
+        }
+
         _friendFought = _combat.Link?.Other is not null;
         _combat.PauseAsked += () => _pauseMenu.Open(fighting: true);
         _combat.SoundOfItem = id => _itemsById.GetValueOrDefault(id)?.UseSound;

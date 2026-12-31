@@ -316,6 +316,7 @@ public partial class WorldController
 
     private void LearnTrade(Profession profession, int xp)
     {
+        TeachTrade(profession);
         bool up = _crafts.Gain(profession, xp);
         AnnounceXp(profession, xp);
         AnnounceTrade(profession, up);

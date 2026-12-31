@@ -167,6 +167,9 @@ public sealed record HeroSave
     /// <summary>Étape de la formation. Absent des anciennes sauvegardes : <c>null</c>, terminée.</summary>
     public TutorialStep? Tutorial { get; init; }
 
+    /// <summary>Explications déjà données (<see cref="LessonBook"/>).</summary>
+    public List<string>? Lessons { get; init; }
+
     /// <summary>Pas en cours des premiers jours. <c>null</c> (anciennes sauvegardes comprises) : ils sont passés.</summary>
     public string? FirstDay { get; init; }
 

@@ -26242,3 +26242,117 @@ msgstr "HP"
 
 msgid "{0} : S'ACCROUPIR"
 msgstr "{0}: CROUCH"
+
+msgid "Attends que ça morde. Le silence aide. Les jurons, moins."
+msgstr "Wait for a bite. Silence helps. Swearing, less so."
+
+msgid "Belle parade. Tu sais tout : finis-le sans moi."
+msgstr "Nice parry. You know it all: finish it without me."
+
+msgid "Bien. Quand tu es en place, appuie sur PRÊT ou [{0}]."
+msgstr "Good. Once you're in place, press READY or [{0}]."
+
+msgid "Broie au bon moment : bien faite, une préparation en donne parfois une de plus. Mal faite, elle fume."
+msgstr "Grind at the right moment: done well, a brew sometimes yields an extra one. Done badly, it smokes."
+
+msgid "C'EST RÉGLÉ"
+msgstr "ALL SET"
+
+msgid "C'est fait ! Va la rendre : tant que personne n'a signé, personne ne paie."
+msgstr "Done! Go hand it in: until someone signs, nobody pays."
+
+msgid "Choisis ta case de départ, en bleu. Prends ton temps : lui n'a rien de prévu."
+msgstr "Pick your starting tile, in blue. Take your time: he has no other plans."
+
+msgid "Choisis une carte d'attaque. Chacune coûte des points de décision, les PD."
+msgstr "Pick an attack card. Each one costs decision points, or DP."
+
+msgid "Clique pour le voir"
+msgstr "Click to see it"
+
+msgid "Clique une case à côté de lui pour t'approcher. Il ne reculera pas, il est cloué."
+msgstr "Click a tile next to him to move in. He won't back off, he's nailed down."
+
+msgid "Coupe, et tu deviens bûcheron : de meilleurs arbres se montreront. Tes métiers sont là [{0}]."
+msgstr "Chop, and you become a woodcutter: better trees will show themselves. Your trades are here [{0}]."
+
+msgid "Cueille, et tu deviens herboriste. Deux ou trois plantes font déjà un remède [{0}]. Goûter n'est pas une méthode."
+msgstr "Gather, and you become a herbalist. Two or three plants already make a remedy [{0}]. Tasting is not a method."
+
+msgid "DÉTECTER"
+msgstr "DETECT"
+
+msgid "Découper s'apprend : moins de gâchis à chaque bête. Les quartiers pèsent lourd, pense au retour."
+msgstr "Butchery takes practice: less waste with every beast. Quarters are heavy, mind the walk back."
+
+msgid "Et maintenant, clique le mannequin. Vise la paille."
+msgstr "Now click the dummy. Aim for the straw."
+
+msgid "Il frappe ! Appuie sur [{0}] quand l'anneau touche le cercle."
+msgstr "He strikes! Press [{0}] when the ring touches the circle."
+
+msgid "La parade viendra. Tu sais le reste : finis-le."
+msgstr "The parry will come. You know the rest: finish him."
+
+msgid "Le bois devient bâton, arc ou manche. Les échardes sont offertes."
+msgstr "Wood becomes a staff, a bow or a handle. Splinters are free."
+
+msgid "Le cuir fait des tenues. L'odeur finit par partir, en principe."
+msgstr "Leather makes outfits. The smell goes away eventually, in theory."
+
+msgid "MA PARTIE"
+msgstr "MY GAME"
+
+msgid "MESURE…"
+msgstr "MEASURING…"
+
+msgid "Mesure quelques secondes, puis choisit pour ton ordinateur. À faire dehors, là où il y a le plus à dessiner."
+msgstr "Measures for a few seconds, then picks what suits your computer. Best done outdoors, where there is the most to draw."
+
+msgid "On règle l'image pour ton ordinateur…"
+msgstr "Tuning the picture for your computer…"
+
+msgid "PAS SI VITE"
+msgstr "NOT SO FAST"
+
+msgid "Pioche, et tu deviens mineur. Le minerai fait des lames, la pierre fait mal au dos [{0}]."
+msgstr "Mine, and you become a miner. Ore makes blades, stone makes backaches [{0}]."
+
+msgid "Plus tes coups tombent juste, meilleure est la pièce. Garde tes doigts, ils servent après."
+msgstr "The truer your blows, the better the piece. Keep your fingers, you'll need them later."
+
+msgid "Raté, et alors ? On recommence : frappe, valide, puis pare son coup."
+msgstr "Missed, so what? Again: strike, confirm, then parry his blow."
+
+msgid "Regarde. Tu joues, puis il joue : chacun son tour."
+msgstr "Watch. You play, then he plays: everyone gets a turn."
+
+msgid "Suis les gestes de Hilda"
+msgstr "Follow Hilda's lead"
+
+msgid "Ta quête est sous ton cadre, sa direction sur la boussole. Toutes les autres dorment dans ton carnet [{0}]."
+msgstr "Your quest is below your frame, its direction on the compass. All the others sleep in your journal [{0}]."
+
+msgid "Ton coup est prévu, pas encore donné. Valide ton tour avec [{0}]."
+msgstr "Your blow is planned, not struck yet. Confirm your turn with [{0}]."
+
+msgid "Un plat chaud t'aide pour la suite de la journée. Mange avant de partir, pas pendant."
+msgstr "A hot meal helps you through the rest of the day. Eat before you leave, not during."
+
+msgid "{0} te ramène par le col. « La formation d'abord. »"
+msgstr "{0} drags you back by the collar. “Training first.”"
+
+msgid "« Pas mal. Voilà ta tenue : ouvre ton sac et mets-la. Et accroche le bandage à ta ceinture : en combat, tu l'auras sous la main. »"
+msgstr "“Not bad. Here's your outfit: open your bag and put it on. And hook the bandage to your belt: in a fight, you'll have it at hand.”"
+
+msgid "« Ton père m'a demandé de ne pas te ménager. Ta mère aussi, mais elle, elle souriait. Prends cette épée de bois. On commence tout de suite. »"
+msgstr "“Your father asked me not to go easy on you. So did your mother, but she was smiling. Take this wooden sword. We start right now.”"
+
+msgid "« Voilà, tu es à jour. Ta vraie vie t'attend, exactement où tu l'as laissée. »"
+msgstr "“There, you're up to date. Your real life is waiting, right where you left it.”"
+
+msgid "À LA PROCHAINE PARTIE"
+msgstr "NEXT TIME YOU PLAY"
+
+msgid "À toi : [{0}] quand l'anneau touche le cercle, et ton coup porte plus fort."
+msgstr "Your move: [{0}] when the ring touches the circle, and your blow lands harder."

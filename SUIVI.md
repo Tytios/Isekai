@@ -6,9 +6,8 @@
 
 | | Quoi | Depuis |
 |---|---|---|
-| 🔴 | **Trois idées à trancher** : ennemi restant bien visible en combat, vrai tutoriel obligatoire, graphiques réglés selon le PC | 31/12 |
 | ⏸️ | **Essai de la boucle de jeu, à jouer cinq fois** (Caves du Vieux-Moulin) : une **fissure** mène à la trappe sans battre Grand-Panse ; deux routes à chaque étage ; ton **sac perdu** se récupère ; une carte trouvée se joue tout de suite ; un « prochain but » au retour. As-tu envie d’une sixième ? | 30/12 |
-| ⏸️ | **Prochaine partie à jouer** : tous tes retours du 31/12 sont dedans ; dis-moi surtout pour les petits jeux de métier, la caméra dans les donjons et quand tu marches vers elle, et le bond dans le dos ; médecins à valider (Philippa, Ewald, Théophane) ; nom « Le Rieur » à valider (raccourci « Ponderis » du bureau) | 28/12 |
+| ⏸️ | **Prochaine partie à jouer** : tous tes retours du 31/12 et le nouveau tutoriel sont dedans ; dis-moi surtout pour le combat guidé, les petits jeux de métier, la caméra dans les donjons et quand tu marches vers elle, et le bond dans le dos ; médecins à valider (Philippa, Ewald, Théophane) ; nom « Le Rieur » à valider (raccourci « Ponderis » du bureau) | 28/12 |
 | ⏸️ | **Graveur de runes** : pour plus tard ; une rune gravée sur l’arme ou l’armure avec un noyau pur, et l’aura qu’elle dégage | 28/12 |
 | ⏸️ | **Une maison à toi, un compagnon** : gardés pour plus tard, à ta demande | 26/12 |
 
@@ -31,6 +30,7 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Trois idées du 31/12** : ennemis hors de l’écran montrés au bord, formation obligatoire et combat guidé sans sablier, métiers et quêtes expliqués à l’usage, graphiques réglés selon l’ordinateur | 31/12 |
 | ✅ | **Tes retours du 31/12** : murs des donjons raccordés, sablier de combat, barres dans les menus, signe de bruit, bêtes loin des chemins, vrai saut dans le dos, rituel annoncé dès le début, règle du butin à la porte, boutons à un ou deux mots, réveils mis en scène et infirmerie à la guilde, bond dans le dos, coup préparé et sens horaire, butin de donjon provisoire, caméra à l’épaule sous un toit, étoile des métiers refaite, camelote, boutons à icônes, distances en mètres, loups et récoltes mieux répartis, chemins sans faux sentiers | 31/12 |
 | ✅ | **Tes retours du 30/12 au soir** : donjons à deux routes, vrais passages secrets, gardes qui viennent voir le bruit au lieu de se jeter sur toi, chef qui ne prend plus les coups de son sorcier, entretien au camp immédiat, image du noyau captif, fenêtre du butin qui ne bouge plus | 30/12 |
 | ✅ | **Expérience** : premiers niveaux rapides, puis de plus en plus longs ; monstres plus faibles que toi de moins en moins rentables | 30/12 |
