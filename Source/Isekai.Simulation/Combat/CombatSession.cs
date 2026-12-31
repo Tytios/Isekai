@@ -600,6 +600,7 @@ public sealed partial class CombatSession
         }
 
         combatant.HasPlayed |= definition.ItemId is null;
+        combatant.OnGuard |= definition.IsGuard;
 
         // L'élan d'un changement d'arme sert à une seule carte, tous ses coups compris.
         combatant.HasMomentum &= definition.Kind != CardKind.Attack;
@@ -761,6 +762,7 @@ public sealed partial class CombatSession
         combatant.SwappedThisTurn = false;
         combatant.HasMomentum = false;
         combatant.TookHeart = false;
+        combatant.HasOpening = false;
         _ended.Add(combatant);
         if (!IsPreview && !_open.Any(IsTurnOf))
         {
@@ -805,6 +807,12 @@ public sealed partial class CombatSession
 
         return true;
     }
+
+    /// <summary>
+    /// Ce coup peut-il être appuyé ? Seulement s'il y a une ouverture : on vient de parer, ou la cible vacille. Un coup
+    /// ordinaire part tout seul (demande de l'auteur, 31/12/2026 : c'était à chaque tour).
+    /// </summary>
+    public static bool CanPress(Combatant attacker, Combatant target) => attacker.HasOpening || target.IsShaken;
 
     /// <summary>
     /// Suit la suite de cartes du tour pour repérer un enchaînement. Les cartes sur soi (parade…)
@@ -901,6 +909,7 @@ public sealed partial class CombatSession
         }
 
         defender.Position = cell;
+        defender.HasOpening = true;
         Events.Publish(new DodgedEvent(defender, attacker, cell));
         if (defender.IsFleeing && !_exitCells.Contains(cell))
         {
@@ -1034,6 +1043,7 @@ public sealed partial class CombatSession
 
         DefenseOutcome outcome = target.PendingDefense;
         target.PendingDefense = DefenseOutcome.None;
+        target.HasOpening |= outcome is DefenseOutcome.Parried or DefenseOutcome.Perfect;
         return outcome;
     }
 
@@ -1209,6 +1219,7 @@ public sealed partial class CombatSession
         combatant.HasPlayed = false;
         combatant.HasPressed = false;
         combatant.HasParried = false;
+        combatant.OnGuard = false;
         combatant.GaveItselfAway = false;
         Events.Publish(new TurnStartedEvent(combatant, Round));
         Lead(combatant);

@@ -78,7 +78,7 @@ public partial class JournalMenu : CanvasLayer
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 8);
         window.AddChild(box);
-        box.AddChild(new MenuBanner("banner_village", "CARNET", 84f, 0.6f));
+        box.AddChild(new MenuBanner("banner_village", "CARNET", 84f));
         var tabs = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         tabs.AddThemeConstantOverride("separation", 12);
         box.AddChild(tabs);

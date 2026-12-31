@@ -1520,6 +1520,18 @@ public partial class UnitView : Node3D
         _player.Seek(_player.GetAnimation(animation).Length * share, update: true);
     }
 
+    /// <summary>Fige l'unité telle qu'elle est, armes en main, à un moment d'un geste (studio photo).</summary>
+    public void FreezeAt(string animation, float share)
+    {
+        SetProcess(false);
+        if (_player is not null && _player.HasAnimation(animation))
+        {
+            _player.Play(animation, customBlend: 0);
+            _player.SpeedScale = 0f;
+            _player.Seek(_player.GetAnimation(animation).Length * share, update: true);
+        }
+    }
+
     private void WearItems()
     {
         foreach (BoneAttachment3D attachment in _held)

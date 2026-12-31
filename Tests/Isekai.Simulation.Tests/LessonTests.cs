@@ -21,6 +21,8 @@ public class LessonTests
         Assert.False(lesson.CanGoOn);
         Assert.Equal(LessonStep.Strike, lesson.Observe(MyTurn with { InReach = true }));
         Assert.False(lesson.CanGoOn);
+        Assert.Equal(LessonStep.Guard, lesson.Observe(MyTurn with { InReach = true, StrikeQueued = true, CanGuard = true }));
+        Assert.False(lesson.CanGoOn);
         Assert.Equal(LessonStep.Validate, lesson.Observe(MyTurn with { InReach = true, StrikeQueued = true }));
         Assert.True(lesson.CanGoOn);
         Assert.Equal(LessonStep.Press, lesson.Observe(MyTurn with { PlayerTurn = false, Pressing = true }));

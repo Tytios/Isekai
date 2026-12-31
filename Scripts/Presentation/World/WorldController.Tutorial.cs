@@ -474,7 +474,7 @@ public partial class WorldController
 
         if (_guidedSpar)
         {
-            _objective.Text = "Suis les gestes de Hilda";
+            _objective.Visible = false;
             return;
         }
 

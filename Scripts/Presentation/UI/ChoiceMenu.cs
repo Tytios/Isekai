@@ -95,7 +95,7 @@ public partial class ChoiceMenu : CanvasLayer
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 10);
         window.AddChild(box);
-        _title = new MenuBanner("banner_choice", string.Empty, 84f, 0.55f);
+        _title = new MenuBanner("banner_choice", string.Empty, 84f);
         box.AddChild(_title);
         _text = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         box.AddChild(_text);
@@ -150,7 +150,7 @@ public partial class ChoiceMenu : CanvasLayer
         _leave.Text = $"{GameTranslation.Say(leave)}  ({GameTranslation.Say(InputActions.KeyOf(InputActions.Cancel))})";
         _always = needs ?? Array.Empty<MenuNeed>;
         _title.Title = title;
-        _title.Show(art, 0.55f);
+        _title.Show(art);
         _text.CustomMinimumSize = Vector2.Zero;
         _text.Text = text;
         _build = choices;

@@ -364,6 +364,8 @@ public partial class WorldController
             return;
         }
 
+        // Hilda ne mène plus : sinon elle enchaîne aussitôt sur la suite, parfois avant que la sonde ait regardé.
+        _led = false;
         var seen = new List<LessonStep>();
         bool held = true, pointed = true;
         ulong limit = Time.GetTicksMsec() + 60000;
@@ -376,15 +378,14 @@ public partial class WorldController
             {
                 seen.Add(step);
                 pointed &= step is LessonStep.Watch or LessonStep.Press or LessonStep.Parry or LessonStep.Finish || fight.Guide?.Points == true;
-                held &= step is not (LessonStep.Place or LessonStep.Walk or LessonStep.Strike) || fight.LessonRefuses();
+                held &= step is not (LessonStep.Place or LessonStep.Walk or LessonStep.Strike or LessonStep.Guard) || fight.LessonRefuses();
             }
 
             fight.DoLesson();
         }
 
-        _led = false;
         Probe(_combat is null, $"le combat guidé ne finit pas ({lesson.Tries} coups reçus ; {string.Join(", ", seen)})");
-        Probe(new[] { LessonStep.Place, LessonStep.Ready, LessonStep.Walk, LessonStep.Strike, LessonStep.Validate, LessonStep.Press, LessonStep.Watch, LessonStep.Parry }.All(seen.Contains), $"le combat guidé saute un geste ({string.Join(", ", seen)})");
+        Probe(new[] { LessonStep.Place, LessonStep.Ready, LessonStep.Walk, LessonStep.Strike, LessonStep.Guard, LessonStep.Validate, LessonStep.Watch, LessonStep.Parry }.All(seen.Contains), $"le combat guidé saute un geste ({string.Join(", ", seen)})");
         Probe(pointed, "le combat guidé ne montre pas où cliquer");
         Probe(held, "le tour se valide avant que le geste soit fait");
     }

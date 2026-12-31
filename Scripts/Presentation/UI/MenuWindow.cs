@@ -26,8 +26,7 @@ public abstract partial class MenuWindow : CanvasLayer
     /// <param name="title">Titre.</param>
     /// <param name="action">Commande qui l'ouvre, et la referme.</param>
     /// <param name="size">Taille minimale.</param>
-    /// <param name="focus">Hauteur visée dans l'image du bandeau.</param>
-    protected void SetUp(string banner, string title, string action, Vector2 size, float focus = 0.55f)
+    protected void SetUp(string banner, string title, string action, Vector2 size)
     {
         _action = action;
         Layer = 5;
@@ -43,7 +42,7 @@ public abstract partial class MenuWindow : CanvasLayer
         var outer = new VBoxContainer();
         outer.AddThemeConstantOverride("separation", 10);
         window.AddChild(outer);
-        outer.AddChild(new MenuBanner(banner, title, 84f, focus));
+        outer.AddChild(new MenuBanner(banner, title, 84f));
         Box = new VBoxContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         Box.AddThemeConstantOverride("separation", 10);
         outer.AddChild(Box);

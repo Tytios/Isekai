@@ -97,7 +97,7 @@ public partial class CampMenu : CanvasLayer
         box.AddThemeConstantOverride("separation", 14);
         window.AddChild(box);
 
-        _title = new MenuBanner("banner_camp", "FEU DE CAMP", 104f, 0.66f);
+        _title = new MenuBanner("banner_camp", "FEU DE CAMP", 104f);
         box.AddChild(_title);
 
         _summary = new VitalRow();
@@ -206,7 +206,7 @@ public partial class CampMenu : CanvasLayer
         _traitOf = traitOf ?? (_ => null);
         _readOnly = readOnly;
         _title.Title = readOnly ? "DECK" : "FEU DE CAMP";
-        _title.Show(readOnly ? "banner_deck" : "banner_camp", readOnly ? 0.2f : 0.66f);
+        _title.Show(readOnly ? "banner_deck" : "banner_camp");
         _help.Text = readOnly
             ? "Ton deck se change au feu de camp."
             : "Clique une carte : dans le deck, ou dehors. Seules les cartes emportées progressent.";

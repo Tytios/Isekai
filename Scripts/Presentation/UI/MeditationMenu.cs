@@ -43,7 +43,7 @@ public partial class MeditationMenu : MenuWindow
 
     public override void _Ready()
     {
-        SetUp("banner_camp", "MÉDITATION", InputActions.Meditate, new Vector2(860, 860), 0.3f);
+        SetUp("banner_camp", "MÉDITATION", InputActions.Meditate, new Vector2(860, 860));
         _facts = Line(string.Empty, "NoticeLabel", HorizontalAlignment.Center);
         Box.AddChild(_facts);
         _circle = new MeditationCircle { CustomMinimumSize = new Vector2(0, 460), SizeFlagsVertical = Control.SizeFlags.ExpandFill };

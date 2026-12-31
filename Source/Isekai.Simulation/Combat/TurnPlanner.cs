@@ -217,7 +217,7 @@ public sealed class TurnPlanner
         while (_next < _actions.Count && _session.CanAct(_actor))
         {
             PlannedAction action = _actions[_next++];
-            if (Apply(_session, _actor, action, press: Strikes(action) && !_actions.Skip(_next).Any(Strikes)))
+            if (Apply(_session, _actor, action, press: Presses(action)))
             {
                 Played++;
                 return true;
@@ -232,6 +232,10 @@ public sealed class TurnPlanner
         _next = _actions.Count;
         return false;
     }
+
+    /// <summary>La dernière attaque du tour, s'il y a une ouverture.</summary>
+    private bool Presses(PlannedAction action)
+        => action is PlannedCard { Target: { } target } && Strikes(action) && CombatSession.CanPress(_actor, target) && !_actions.Skip(_next).Any(Strikes);
 
     /// <summary>Actions jouées par l'exécution en cours.</summary>
     public int Played { get; private set; }

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using Isekai.Core;
+using Isekai.Presentation.Combat;
 using Isekai.Presentation.UI;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Progression;
@@ -39,6 +40,13 @@ public partial class WorldController
         if (!_led || _tutorial.IsDone || _instructor is null || InHamlet || InDen)
         {
             return;
+        }
+
+        // « --tutorial --lesson=Strike » : le combat guidé, joué tout seul jusqu'à ce geste (captures).
+        if (_tutorial.Step == TutorialStep.Meet && CombatController.LessonStop is not null)
+        {
+            LendTrainingSword();
+            _tutorial = new Tutorial(TutorialStep.Spar);
         }
 
         float away = Flat2(_instructor.GlobalPosition - _heroView.GlobalPosition).Length();

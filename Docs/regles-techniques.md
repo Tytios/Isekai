@@ -84,7 +84,7 @@ Isekai/
 Le jeu sera vendu : chaque ressource tierce doit être légalement exploitable commercialement.
 
 **Originalité d'abord (règle de l'auteur, 23/12/2026) :** les images et les modèles 3D sont faits avec
-**trismega** (https://ia.thotcomputed.com, page « Images et vidéos »). On évite au maximum les packs
+**trismega** (https://ia.thotcomputed.com, page « Images et vidéos »). Depuis le 31/12/2026, les images (portraits, cartes, objets, fonds de fenêtres) sont prises sur les modèles du jeu, sans génération, hors introduction. On évite au maximum les packs
 d'images et de modèles des autres. Les objets 3D passent ensuite par `Tools/blender/facettes_trismega.py`
 (quelques centaines de facettes, couleurs unies). Là où trismega donne un résultat trop mou, comme pour les
 bâtiments, on construit le modèle par script Blender. Le marquage des images générées n'est jamais retiré.

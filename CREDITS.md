@@ -67,6 +67,11 @@ l'utiliser. Images retouchées ensuite (bords rognés, redimensionnement à 384�
 | Icônes de la relique ancienne et de la pièce ancienne (13/12/2026) | Générées (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Idem | `Assets/Textures/Items/{ancient_relic,old_coin}.png` | Facultatif |
 | 18 illustrations de cartes (arc, bouclier, carte hybride, Estoc plongeant, Loup alpha, Limon venimeux, statuts) et 7 icônes (consommables, crinière d'alpha, épée courte, arc, bouclier) (14/12/2026) | Générées (FLUX.2 [klein] 4B) | Prompts rédigés par Claude | Idem | `Assets/CardArt/`, `Assets/Textures/Items/` | Facultatif |
 
+**Depuis le 31/12/2026, plus aucune image générée hors de l'introduction.** Portraits, cartes, objets, bandeaux des fenêtres, fond du menu et
+icône sont des créations originales : photographies des personnages du jeu (`--studio`, `illustrer_photos.py`), petits modèles Blender
+(`illustrer_objets.py`, `objets_du_butin.py`, `studio_miniatures.py`) et vues du jeu sans interface (`--film`). Les lignes qui suivent et celles du
+dessus décrivent d'anciennes versions, remplacées ; restent générés les **dix dessins de l'introduction** et quelques objets 3D de récolte.
+
 Images de la page « Images et vidéos » de la plateforme Trismega (https://ia.thotcomputed.com), le 23/12/2026.
 **La page n'indique pas le modèle utilisé : modèle et licence à confirmer avant toute vente du jeu.** Règle
 de la plateforme : ne pas retirer ni altérer le marquage des images. Les fichiers restent donc intacts, et le

@@ -22,6 +22,10 @@ public partial class CombatController
     /// <summary>Quand l'anneau en cours touchera le cercle (s).</summary>
     private double _ringLead;
 
+    /// <summary>Option de développement « --lesson=Strike » : la leçon se joue seule et s'arrête à ce geste.</summary>
+    public static LessonStep? LessonStop { get; } = System.Array.Find(OS.GetCmdlineUserArgs(), a => a.StartsWith("--lesson=", System.StringComparison.Ordinal)) is { } wanted
+        && System.Enum.TryParse(wanted["--lesson=".Length..], out LessonStep stop) ? stop : null;
+
     /// <summary>La leçon en cours ; <c>null</c> : un combat ordinaire.</summary>
     public FightLesson? Lesson { get; set; }
 
@@ -55,6 +59,10 @@ public partial class CombatController
     public CardInstance? LessonCard()
         => _plan is not { } plan ? null : plan.Ghost.Cards.Hand.FirstOrDefault(c => c.Definition.Kind == CardKind.Attack && c.Definition.Targeting != CardTargeting.Self && View.CanPlay(plan.Ghost, c) && TargetsOf(c).Any());
 
+    /// <summary>De quoi se mettre en garde, si on ne l'est pas encore.</summary>
+    public CardInstance? LessonGuard()
+        => _plan is not { } plan || plan.Ghost.OnGuard ? null : plan.Ghost.Cards.Hand.FirstOrDefault(c => c.Definition.IsGuard && View.CanPlay(plan.Ghost, c));
+
     private void TickLesson()
     {
         if (Lesson is not { } lesson)
@@ -68,6 +76,8 @@ public partial class CombatController
             _hud.AddChild(_guide);
         }
 
+        // Une seule voix à la fois.
+        _hud.SetHint(string.Empty);
         _guide.Visible = !DeckOpen && !GetTree().Paused;
         if (_session.IsOver)
         {
@@ -77,9 +87,10 @@ public partial class CombatController
 
         HexCoord? cell = LessonCell();
         CardInstance? card = _awaitingPlayer ? LessonCard() : null;
+        CardInstance? guard = _awaitingPlayer ? LessonGuard() : null;
         LessonStep before = lesson.Step;
         LessonStep step = lesson.Observe(new LessonView(_preparing, _placed, _awaitingPlayer, LessonFoe is { } foe && foe.Position.DistanceTo(Shown.Position) <= 1, cell is not null,
-            Queued.OfType<PlannedCard>().Any(c => c.Card.Definition.Kind == CardKind.Attack), card is not null, _defenseActive && _parrying, _defenseActive && !_parrying));
+            Queued.OfType<PlannedCard>().Any(c => c.Card.Definition.Kind == CardKind.Attack), card is not null, _defenseActive && _parrying, _defenseActive && !_parrying, guard is not null));
         if (step != before)
         {
             Log.Info(LogCategory, $"Leçon : {step}.");
@@ -98,26 +109,34 @@ public partial class CombatController
                 _guide.Say("Clique une case à côté de lui pour t'approcher. Il ne reculera pas, il est cloué.", AtCell(cell));
                 break;
             case LessonStep.Strike when _selected is null:
-                _guide.Say(lesson.Tries > 0 ? "Raté, et alors ? On recommence : frappe, valide, puis pare son coup." : "Choisis une carte d'attaque. Chacune coûte des points de décision, les PD.", frame: card is null ? null : _hud.CardFrame(card));
+                _guide.Say(lesson.Tries > 0 ? "Raté, et alors ? On recommence : frappe, mets-toi en garde, puis pare." : "Choisis une carte d'attaque. Chacune coûte des points de décision, les PD.", frame: card is null ? null : _hud.CardFrame(card));
                 break;
             case LessonStep.Strike:
                 _guide.Say("Et maintenant, clique le mannequin. Vise la paille.", LessonFoe is { } target ? _camera.UnprojectPosition(_grid.CellToWorld(target.Position) + (Vector3.Up * 1.9f)) : null);
                 break;
+            case LessonStep.Guard:
+                _guide.Say("Garde des PD pour ta garde : clique cette carte. Sans elle, tu encaisses les bras ballants.", frame: guard is null ? null : _hud.CardFrame(guard));
+                break;
             case LessonStep.Validate:
-                _guide.Say($"Ton coup est prévu, pas encore donné. Valide ton tour avec [{next}].", frame: _hud.EndTurnFrame);
+                _guide.Say($"Ton tour est prévu, pas encore joué. Valide ton tour avec [{next}].", frame: _hud.EndTurnFrame);
                 break;
             case LessonStep.Watch:
                 _guide.Say("Regarde. Tu joues, puis il joue : chacun son tour.");
                 break;
             case LessonStep.Press:
-                _guide.Say($"À toi : [{InputActions.KeyOf(InputActions.React)}] quand l'anneau touche le cercle, et ton coup porte plus fort.");
+                _guide.Say($"Une ouverture ! [{InputActions.KeyOf(InputActions.React)}] quand l'anneau touche le cercle, et ton coup porte plus fort.");
                 break;
             case LessonStep.Parry:
-                _guide.Say($"Il frappe ! Appuie sur [{InputActions.KeyOf(InputActions.React)}] quand l'anneau touche le cercle.");
+                _guide.Say($"Il frappe, et tu es en garde ! Appuie sur [{InputActions.KeyOf(InputActions.React)}] quand l'anneau touche le cercle.");
                 break;
             default:
-                _guide.Say(lesson.Parried ? "Belle parade. Tu sais tout : finis-le sans moi." : "La parade viendra. Tu sais le reste : finis-le.");
+                _guide.Say(lesson.Parried ? "Belle parade ! Il est découvert : ton prochain coup peut porter plus fort. Finis-le." : "La parade viendra. Tu sais le reste : finis-le.");
                 break;
+        }
+
+        if (LessonStop is { } stop && step != stop)
+        {
+            DoLesson();
         }
     }
 
@@ -148,6 +167,9 @@ public partial class CombatController
                 break;
             case LessonStep.Press or LessonStep.Parry when _defensePress is null && _defenseElapsed >= _ringLead - 0.03:
                 Input.ParseInputEvent(new InputEventAction { Action = InputActions.React, Pressed = true });
+                break;
+            case LessonStep.Guard when LessonGuard() is { } guard:
+                OnCardPressed(guard);
                 break;
             case LessonStep.Finish:
                 _autoplay = true;

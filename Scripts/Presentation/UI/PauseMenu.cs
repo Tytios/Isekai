@@ -184,7 +184,7 @@ public partial class PauseMenu : CanvasLayer
     {
         var box = new VBoxContainer { Visible = false };
         box.AddThemeConstantOverride("separation", 12);
-        box.AddChild(new MenuBanner("banner_pause", "ON T'ATTEND", 120f, 0.6f));
+        box.AddChild(new MenuBanner("banner_pause", "ON T'ATTEND", 120f));
         _askText = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         box.AddChild(_askText);
         AddButton(box, "REJOINDRE", LeaveToMenu).TooltipText = "Choisir ton personnage, et partir.";
@@ -204,7 +204,7 @@ public partial class PauseMenu : CanvasLayer
     {
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 12);
-        box.AddChild(new MenuBanner("banner_pause", "PAUSE", 150f, 0.42f));
+        box.AddChild(new MenuBanner("banner_pause", "PAUSE", 150f));
 
         AddButton(box, "REPRENDRE", Close);
         _skills = AddButton(box, "COMPÉTENCES", () =>

@@ -490,6 +490,9 @@ Le tour ne s'exécute plus action par action : le joueur **compose** son tour, p
 
 ### 7.11 Réactions en temps réel, inspiration Clair Obscur (décidé le 16/12/2026)
 
+**Seulement en garde (31/12/2026, l'auteur trouvait les parades trop fréquentes).** L'anneau ne s'ouvre que si le héros a joué une carte de garde
+à son tour (Parade, Bouclier levé…). La garde tient jusqu'à son prochain tour. Sans elle, le coup porte, sans rien demander.
+
 **Refait le 28/12/2026 (demandé par l'auteur : trop facile, et rien ne l'annonçait).**
 
 - **Une annonce d'abord** : la touche bat, un trait fin part de l'attaquant. L'anneau ne se resserre qu'ensuite (0,6 s).
@@ -536,6 +539,9 @@ But : ne jamais rester spectateur. Le vrai défaut de Dofus, c'est d'attendre pe
 - **Multijoueur** : chaque QTE se joue sur la machine du joueur concerné, qui n'envoie que le résultat (pas de souci de latence).
 
 ### 7.11 bis Le coup appuyé (28/12/2026, demandé par l'auteur, réalisé)
+
+**Seulement sur une ouverture (31/12/2026, l'auteur le trouvait trop fréquent).** Un coup normal ne demande plus rien. L'anneau vient après une parade ou
+une esquive réussie, jusqu'à la fin du tour qui suit, ou contre une cible ébranlée. Les enchaînements, connus ou non, gardent le leur.
 
 - Sur la **dernière attaque du tour**, un anneau se referme : appuyer au bon moment ajoute 30 % de dégâts, 60 % si c'est parfait. Rater ne coûte rien. Une fois par tour, pour que cela reste un plaisir et non une corvée.
 
@@ -1016,7 +1022,8 @@ Grandes lignes posées, détails à venir.
 Une nouvelle partie commence devant la halle de formation. **Revue le 31/12/2026 (demande de l'auteur : un vrai tutoriel, obligatoire la première fois).** Cinq étapes : rejoindre Hilda, le combat guidé, la tenue, le bandage à la ceinture, la vraie épée.
 
 - **Hilda mène** : elle parle dès qu'on approche, ramène qui s'éloigne de plus de 20 m, et le combat suit. « PASSER » n'apparaît que si la formation a déjà été finie sur cet ordinateur.
-- **Le combat guidé** (`FightLesson`) : choisir sa case, être prêt, s'approcher, jouer une carte, valider, appuyer son coup, parer. Un geste à la fois, une phrase et une flèche ; ni sablier ni préparation chronométrée ; valider ne répond pas tant que le geste n'est pas fait. L'anneau y est 2,2 fois plus lent et deux fois plus large ; après trois coups reçus sans parade, on passe à la suite. Le mannequin y a 14 PV, pour rendre au moins un coup.
+- **Le combat guidé** (`FightLesson`) : choisir sa case, être prêt, s'approcher, jouer une carte, se mettre en garde, valider, parer. Un geste à la fois, une phrase et une flèche ; ni sablier ni préparation chronométrée ; valider ne répond pas tant que le geste n'est pas fait. L'anneau y est 2,2 fois plus lent et deux fois plus large ; après trois coups reçus sans parade, on passe à la suite. Le mannequin y a 14 PV, pour rendre au moins un coup.
+- **Une démonstration par métier** : au premier petit jeu, deux coups se donnent seuls, au ralenti, avec « CLIC ! » au bon moment, puis « À TOI ». Un clic prend la main tout de suite. Pareil pour la première ligne de pêche.
 - **Pas de vidéo** : on apprend en faisant. Métiers, pêche et quêtes s'expliquent en une phrase la première fois qu'on s'en sert (`LessonBook`, gardé avec le personnage), en bas à gauche, sans rien arrêter. Cueillir, fabriquer et essayer une arme ne sont donc plus des étapes ; une partie arrêtée là reprend à la tenue.
 - **Quand la formation change** (`Tutorial.Version`, à augmenter à la main) : la copie de l'auteur la lui remontre à « CONTINUER », dans une partie à part où rien n'est écrit, puis rouvre la sienne. Les joueurs, eux, ne la refont jamais.
 

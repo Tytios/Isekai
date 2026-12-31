@@ -21,7 +21,7 @@ public partial class CombatController
 
     private readonly HashSet<Combatant> _offHand = new();
 
-    private static bool OnlyGuards(CardDefinition card) => card.Targeting == CardTargeting.Self && card.Effects.Any(e => e is BlockEffect);
+    private static bool OnlyGuards(CardDefinition card) => card.IsGuard;
 
     private void RaiseGuard(Combatant who)
     {

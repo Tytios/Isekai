@@ -6,6 +6,7 @@
 
 | | Quoi | Depuis |
 |---|---|---|
+| 🟡 | **Bande-annonce de moins d’une minute** et **page de présentation** façon boutique, à partager | 31/12 |
 | ⏸️ | **Essai de la boucle de jeu, à jouer cinq fois** (Caves du Vieux-Moulin) : une **fissure** mène à la trappe sans battre Grand-Panse ; deux routes à chaque étage ; ton **sac perdu** se récupère ; une carte trouvée se joue tout de suite ; un « prochain but » au retour. As-tu envie d’une sixième ? | 30/12 |
 | ⏸️ | **Prochaine partie à jouer** : tous tes retours du 31/12 et le nouveau tutoriel sont dedans ; dis-moi surtout pour le combat guidé, les petits jeux de métier, la caméra dans les donjons et quand tu marches vers elle, et le bond dans le dos ; médecins à valider (Philippa, Ewald, Théophane) ; nom « Le Rieur » à valider (raccourci « Ponderis » du bureau) | 28/12 |
 | ⏸️ | **Graveur de runes** : pour plus tard ; une rune gravée sur l’arme ou l’armure avec un noyau pur, et l’aura qu’elle dégage | 28/12 |
@@ -20,7 +21,7 @@
 | ⏸️ | **Sept nouvelles musiques** : je ne peux pas les entendre ; me dire lesquelles changer (donjons, donjons profonds, capitale, neige, trois airs de fête) | 27/12 |
 | ⏸️ | **Manette** : l'essayer avec une vraie, je n'ai pu que simuler ses boutons | 25/12 |
 | ⏸️ | **Partie en ligne** : donner `builds/Isekai.zip` (refait le 31/12 : l’ancien ne marche plus) à ton ami et l'essayer entre deux ordinateurs | 27/12 |
-| ⏸️ | **Images de trismega** : confirmer leur licence avant de vendre (cinématique, gueules des bêtes, bannières) | 24/12 |
+| ⏸️ | **Images de trismega** : confirmer leur licence avant de vendre ; il ne reste que les dix dessins de l’introduction et quelques objets de récolte | 24/12 |
 | ⏸️ | **Noms à valider** : Élumine et les petits dieux (Ceux des Racines, la Dormeuse, le Vieux Têtu, Sans-Semelle, la Siffleuse), capitale, zones, villages, habitants, qui vit avec qui, qui vend quoi et qui est maître de quel métier | 25/12 |
 | ⏸️ | **Nouveautés du 27/12 à essayer** : noms et textes provisoires des neuf bêtes, des services et de la collection ; argent du rang A et S très réduit, à confirmer | 27/12 |
 | ⏸️ | **Anglais à relire** : surtout les noms traduits (Old Colas, Big-Belly, Tongs-and-Hammer…) | 26/12 |
@@ -30,6 +31,8 @@
 
 | | Quoi | Quand |
 |---|---|---|
+| ✅ | **Images prises sur le jeu** : vraie Hilda et vrais monstres sur les portraits et les cartes, 50 objets modelés, fenêtres et menu décorés de vues du jeu, nouvelle icône ; plus d’image générée hors de l’introduction | 31/12 |
+| ✅ | **Moins de réflexes** : parade seulement en garde, coup appuyé seulement sur une ouverture, démonstration au premier petit jeu de chaque métier | 31/12 |
 | ✅ | **Trois idées du 31/12** : ennemis hors de l’écran montrés au bord, formation obligatoire et combat guidé sans sablier, métiers et quêtes expliqués à l’usage, graphiques réglés selon l’ordinateur | 31/12 |
 | ✅ | **Tes retours du 31/12** : murs des donjons raccordés, sablier de combat, barres dans les menus, signe de bruit, bêtes loin des chemins, vrai saut dans le dos, rituel annoncé dès le début, règle du butin à la porte, boutons à un ou deux mots, réveils mis en scène et infirmerie à la guilde, bond dans le dos, coup préparé et sens horaire, butin de donjon provisoire, caméra à l’épaule sous un toit, étoile des métiers refaite, camelote, boutons à icônes, distances en mètres, loups et récoltes mieux répartis, chemins sans faux sentiers | 31/12 |
 | ✅ | **Tes retours du 30/12 au soir** : donjons à deux routes, vrais passages secrets, gardes qui viennent voir le bruit au lieu de se jeter sur toi, chef qui ne prend plus les coups de son sorcier, entretien au camp immédiat, image du noyau captif, fenêtre du butin qui ne bouge plus | 30/12 |

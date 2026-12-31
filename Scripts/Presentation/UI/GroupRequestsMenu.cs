@@ -30,7 +30,7 @@ public partial class GroupRequestsMenu : MenuWindow
 
     public override void _Ready()
     {
-        SetUp("banner_village", "GROUPES", string.Empty, new Vector2(1360, 830), 0.6f);
+        SetUp("banner_village", "GROUPES", string.Empty, new Vector2(1360, 830));
         _facts = Line(string.Empty, "MutedLabel", HorizontalAlignment.Center);
         Box.AddChild(_facts);
         _papers = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, SizeFlagsVertical = Control.SizeFlags.ExpandFill };

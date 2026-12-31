@@ -26327,9 +26327,6 @@ msgstr "Missed, so what? Again: strike, confirm, then parry his blow."
 msgid "Regarde. Tu joues, puis il joue : chacun son tour."
 msgstr "Watch. You play, then he plays: everyone gets a turn."
 
-msgid "Suis les gestes de Hilda"
-msgstr "Follow Hilda's lead"
-
 msgid "Ta quête est sous ton cadre, sa direction sur la boussole. Toutes les autres dorment dans ton carnet [{0}]."
 msgstr "Your quest is below your frame, its direction on the compass. All the others sleep in your journal [{0}]."
 
@@ -26356,3 +26353,33 @@ msgstr "NEXT TIME YOU PLAY"
 
 msgid "À toi : [{0}] quand l'anneau touche le cercle, et ton coup porte plus fort."
 msgstr "Your move: [{0}] when the ring touches the circle, and your blow lands harder."
+
+msgid "Belle parade ! Il est découvert : ton prochain coup peut porter plus fort. Finis-le."
+msgstr "Nice parry! He's wide open: your next blow can hit harder. Finish him."
+
+msgid "CLIC !"
+msgstr "CLICK!"
+
+msgid "Garde des PD pour ta garde : clique cette carte. Sans elle, tu encaisses les bras ballants."
+msgstr "Save some DP for your guard: click this card. Without it, you just stand there and take it."
+
+msgid "Il frappe, et tu es en garde ! Appuie sur [{0}] quand l'anneau touche le cercle."
+msgstr "Here he comes, and your guard is up! Press [{0}] when the ring touches the circle."
+
+msgid "REGARDE   ·   CLIC : À TOI"
+msgstr "WATCH   ·   CLICK: YOUR TURN"
+
+msgid "Raté, et alors ? On recommence : frappe, mets-toi en garde, puis pare."
+msgstr "Missed, so what? Again: strike, raise your guard, then parry."
+
+msgid "Ton tour est prévu, pas encore joué. Valide ton tour avec [{0}]."
+msgstr "Your turn is planned, not played yet. Confirm it with [{0}]."
+
+msgid "Une ouverture ! [{0}] quand l'anneau touche le cercle, et ton coup porte plus fort."
+msgstr "An opening! [{0}] when the ring touches the circle, and your blow lands harder."
+
+msgid "À TOI"
+msgstr "YOUR TURN"
+
+msgid "À toi."
+msgstr "Your turn."

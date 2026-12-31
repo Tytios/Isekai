@@ -28,9 +28,11 @@ anciens « Fait », pour que chaque tableau tienne en une dizaine de lignes.
 - Un seul singleton : `Game` (autoload). Les services passent par lui (`Game.Instance.Scenes`…).
 - Communication entre systèmes par **événements typés** (`Game.Instance.Events`).
 - Pas de multiplication de petits scripts sans nécessité. Code compliqué = commentaires détaillés (le « pourquoi »).
-- **Images et modèles 3D : faits avec trismega** (https://ia.thotcomputed.com, « Images et vidéos »), puis
-  adaptés (`Tools/blender/facettes_trismega.py` pour la 3D). Pas de packs d'images ou de modèles des autres :
-  le jeu doit paraître original. Si trismega ne convient pas (bâtiments), script Blender maison.
+- **Images : prises sur le jeu lui-même**, presque jamais générées (l'auteur, 31/12/2026). Personnages et bêtes : `--studio` puis
+  `Tools/blender/illustrer_photos.py`. Objets : petit modèle dans `Tools/blender/objets_du_butin.py`. Décors : `--film` et capture.
+  Générer seulement si la 3D est vraiment laide. Les dessins de l'introduction ne bougent pas.
+- **Modèles 3D** : script Blender maison ou trismega (https://ia.thotcomputed.com) puis `facettes_trismega.py`. Pas de packs des autres :
+  le jeu doit paraître original.
 - **Musique : Kevin MacLeod** (crédit obligatoire). **Bruitages : autre source CC0** (Kenney, OpenGameArt).
 - **Deux langues** : tout nouveau texte affiché s'écrit en français et reçoit son anglais dans `Locale/en.po`
   (voir README, « Traduction »). Un texte dessiné à la main passe par `GameTranslation.Say`.

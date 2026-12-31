@@ -13,7 +13,7 @@ namespace Isekai.Presentation.UI;
 /// </summary>
 public partial class LessonGuide : Control
 {
-    private const float Wide = 620f;
+    private const float Wide = 480f;
     private const float Face = 40f;
     private const float Pad = 18f;
     private const int TextSize = 21;
@@ -34,7 +34,7 @@ public partial class LessonGuide : Control
         MouseFilter = MouseFilterEnum.Ignore;
     }
 
-    /// <summary>En bas à gauche, discret ; sinon en haut au milieu, pour le combat guidé.</summary>
+    /// <summary>En bas à gauche, discret ; sinon sous le cadre du héros, pour le combat guidé : au milieu, il cacherait les combattants.</summary>
     public bool Low { get; init; }
 
     /// <summary>Qui parle.</summary>
@@ -94,7 +94,7 @@ public partial class LessonGuide : Control
         float room = Wide - (Face * 2f) - (Pad * 3f);
         List<List<string>> lines = Wrap(GameTranslation.Say(_text), room);
         float tall = Mathf.Max((Face * 2f) + 16f, (lines.Count * Line) + (Pad * 1.4f));
-        Vector2 at = Low ? new Vector2(34f, Size.Y - tall - 96f) : new Vector2((Size.X - Wide) / 2f, 236f);
+        Vector2 at = Low ? new Vector2(34f, Size.Y - tall - 96f) : new Vector2(34f, 270f);
         float alpha = (float)Mathf.Clamp(_left / 0.6, 0, 1);
         var plate = new Rect2(at, Wide, tall);
         DrawRect(plate, new Color(0.03f, 0.06f, 0.13f, 0.93f * alpha));

@@ -61,6 +61,9 @@ public sealed class CardDefinition
     /// <summary>Un cri qui effraie de loin, sans blesser (hurlement, rugissement).</summary>
     public bool IsCry => Kind == CardKind.Skill && Targeting == CardTargeting.Enemy && MaxRange > 1 && Effects.Count > 0 && Effects.All(e => e is AddStatusCardEffect);
 
+    /// <summary>Une garde : une carte sur soi qui encaisse. Elle seule permet de parer les coups qui arrivent (§7.11).</summary>
+    public bool IsGuard => Targeting == CardTargeting.Self && Effects.Any(e => e is BlockEffect);
+
     /// <summary>Magie : portée par la puissance magique (bâton, grimoire), pas par la lame qu'on tient.</summary>
     public bool IsMagic { get; init; }
 

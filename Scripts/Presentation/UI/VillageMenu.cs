@@ -170,7 +170,7 @@ public partial class VillageMenu : CanvasLayer
         box.AddThemeConstantOverride("separation", 12);
         window.AddChild(box);
 
-        _title = new MenuBanner("banner_village", string.Empty, 110f, 0.6f);
+        _title = new MenuBanner("banner_village", string.Empty, 110f);
         box.AddChild(_title);
         _summary = new VitalRow();
         box.AddChild(_summary);
@@ -289,7 +289,7 @@ public partial class VillageMenu : CanvasLayer
         Guild guild = _host.Guild;
         (int hp, int maxHp) = _host.Health;
         _title.Title = _person is { } who ? $"{who.Name} · {who.Role}" : _tab switch { Tab.Workshop => "L'atelier", Tab.Training => "L'entraînement", _ => _host.Village.Name };
-        _title.Show(_tab switch { Tab.Merchant => "banner_trade", Tab.Training => "banner_training", Tab.Workshop => "banner_craft", _ => "banner_village" }, 0.55f);
+        _title.Show(_tab switch { Tab.Merchant => "banner_trade", Tab.Training => "banner_training", Tab.Workshop => "banner_craft", _ => "banner_village" });
         _coins.Copper = _host.Purse.Copper;
         // Devant un étal, seule la bourse compte : la place va aux marchandises.
         _summary.Visible = _tab != Tab.Merchant;

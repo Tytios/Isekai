@@ -63,10 +63,61 @@ public class PowerTests
         Assert.True(plan.TryAddCard(hero.Cards.Hand[0], near));
         Assert.True(plan.TryAddCard(hero.Cards.Hand[1], near));
 
+        near.IsShaken = true;
         plan.ExecuteNext();
         Assert.Null(hero.PendingCombo);
         plan.ExecuteNext();
         Assert.True(hero.PendingCombo?.Combo.IsPress);
+    }
+
+    /// <summary>Un coup ordinaire part tout seul ; il faut avoir paré juste avant, et l'ouverture ne dure qu'un tour.</summary>
+    [Fact]
+    public void Press_NeedsAnOpening()
+    {
+        (CombatSession combat, Combatant hero, Combatant near, Combatant behind) = Fight();
+        void Turn(bool parry)
+        {
+            var plan = new TurnPlanner(combat, hero);
+            Assert.True(plan.TryAddCard(hero.Cards.Hand[0], near));
+            plan.ExecuteNext();
+            Assert.Equal(parry, hero.PendingCombo is not null);
+            plan.Finish();
+            Assert.False(hero.HasOpening);
+        }
+
+        void Foes(DefenseOutcome outcome)
+        {
+            combat.SetDefense(hero, outcome);
+            combat.DealDamage(near, hero, 2);
+            combat.EndTurn(near);
+            combat.EndTurn(behind);
+        }
+
+        Turn(parry: false);
+        Foes(DefenseOutcome.Parried);
+        Turn(parry: true);
+        Foes(DefenseOutcome.Missed);
+        Turn(parry: false);
+    }
+
+    /// <summary>La garde tient jusqu'à son prochain tour, pas au-delà ; frapper ne met pas en garde.</summary>
+    [Fact]
+    public void Guard_LastsUntilTheNextTurn()
+    {
+        var guard = new CardDefinition { Id = "guard", Name = "Garde", Cost = 3, Targeting = CardTargeting.Self, Effects = new ICardEffect[] { new BlockEffect(5) } };
+        Assert.True(guard.IsGuard);
+        Assert.False(Jab.IsGuard);
+        var hero = new Combatant(1, "Héros", "hero", Team.Players, 1, 30, 10, HexCoord.Zero, new[] { Jab, guard, guard, guard }, new SeededRandom(1));
+        Combatant near = TestCards.Monster(new HexCoord(1, 0), hp: 30);
+        CombatSession combat = TestCards.Start(TestCards.OpenField(), hero, near);
+        Play(combat, hero, near);
+        Assert.False(hero.OnGuard);
+        Assert.True(combat.TryPlayCard(hero, TestCards.InHand(hero, guard), null));
+        Assert.True(hero.OnGuard);
+        combat.EndTurn(hero);
+        Assert.True(hero.OnGuard);
+        combat.EndTurn(near);
+        Assert.False(hero.OnGuard);
     }
 
     /// <summary>Le geste voyage : l'autre écran ouvre le même coup appuyé.</summary>

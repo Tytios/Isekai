@@ -198,7 +198,29 @@ public partial class WorldController
         _line = new FishingLine(fish, Seed, _fishLog.Casts, ReachOf(best) * (blessed ? Blessings.FishReach : 1), blessed);
         _shownStroke = 0;
         _fishLog = _fishLog with { Casts = _fishLog.Casts + 1 };
+        _fishShown = _angler is null && _lessons.Open($"show_{LessonBook.Fishing}");
+        if (_fishShown)
+        {
+            // Un petit poisson facile, pour de faux : il ne rapporte rien et ne coûte rien.
+            _lineAfter = _line;
+            _line = new FishingLine(fish with { Kind = fish.Kind with { Strength = 0.2, Length = ShownStrokes + 3 } }, 5, 0, eager: true);
+        }
     }
+
+    /// <summary>Gestes montrés la première fois, avant de rendre la canne.</summary>
+    private const int ShownStrokes = 2;
+
+    // La première fois, le héros montre comment on fait : la vraie ligne attend derrière.
+    private bool _fishShown;
+    private FishingLine? _lineAfter;
+
+    /// <summary>Ce que fait quelqu'un qui sait : ferrer quand ça plonge, ramener quand l'anneau touche le cercle.</summary>
+    private static bool? ShowsHow(FishingLine line) => line.Stage switch
+    {
+        FishingStage.Waiting => false,
+        FishingStage.Bite => true,
+        _ => line.Elapsed >= line.Stroke.Lead,
+    };
 
     /// <summary>Le temps passe au bout du fil. En pause ou devant une fenêtre, il attend.</summary>
     private void TickFishing(float delta)
@@ -214,8 +236,21 @@ public partial class WorldController
             return;
         }
 
+        if (_fishShown && (line.Stage is FishingStage.Landed or FishingStage.Lost || line.Stroke.Number > ShownStrokes || Input.IsActionJustPressed(InputActions.Interact)))
+        {
+            // Assez vu : le vrai lancer commence, dans la même eau.
+            _fishShown = false;
+            _heroView.Posture = "Fish_Hold";
+            rig.Water = _fishedSpot!.GlobalPosition;
+            _gauge.Visible = false;
+            _shownStroke = 0;
+            _line = _lineAfter;
+            _toasts.Show(null, "À toi.", Inks.Gold);
+            return;
+        }
+
         FishingStage before = line.Stage;
-        bool pressed = _angler?.Invoke(line) ?? (Input.IsActionJustPressed(InputActions.Interact) || Input.IsActionJustPressed(InputActions.React)
+        bool pressed = (_fishShown ? ShowsHow(line) : _angler?.Invoke(line)) ?? (Input.IsActionJustPressed(InputActions.Interact) || Input.IsActionJustPressed(InputActions.React)
             || (Game.Instance.Settings.AutoReactions && line.Stage == FishingStage.Fight && line.Elapsed >= line.Stroke.Lead + (line.Stroke.Window * 0.5)));
         line.Tick(delta, pressed);
         ShowLine(rig, line, before, delta);
@@ -284,7 +319,7 @@ public partial class WorldController
             _jerk = missed ? -1f : 1f;
             _gauge.Ring.ShowResult(missed ? line.Offset is null ? "Raté" : line.Offset < 0 ? "Trop tôt" : "Trop tard" : perfect ? "Parfait !" : "Bien !", missed ? Inks.Ember : Inks.Gold, missed ? 0 : perfect ? 2 : 1);
             Game.Instance.Audio.PlayAt(missed ? Sfx.FishPull : Sfx.Reel, rig.Water, missed ? 1f : -2f, perfect ? 1.2f : 1f);
-            if (missed)
+            if (missed && !_fishShown)
             {
                 WearRod(FishingRod.MissWear);
             }
@@ -322,7 +357,7 @@ public partial class WorldController
         {
             bool bite = line.Stage == FishingStage.Bite;
             _keyBadge.PlaceOn(Camera, rig.FloatAt + (Vector3.Up * 0.8f), _heroView.GlobalPosition, new BadgeLook(
-                bite ? InputActions.KeyOf(InputActions.Interact) : string.Empty, bite ? "Ferre !" : "Attends", string.Empty, bite ? UI.Inks.Gold : UI.Inks.Faded, UI.Inks.Faded));
+                bite ? InputActions.KeyOf(InputActions.Interact) : string.Empty, bite ? "Ferre !" : _fishShown ? "Regarde" : "Attends", string.Empty, bite ? UI.Inks.Gold : UI.Inks.Faded, UI.Inks.Faded));
         }
 
         if (_gauge.Visible)
@@ -414,6 +449,7 @@ public partial class WorldController
 
         _rig!.QueueFree();
         (_rig, _line, _fishedSpot, _fishedCell, _bob, _jerk) = (null, null, null, default, 0f, 0f);
+        (_fishShown, _lineAfter) = (false, null);
         _gauge.Visible = false;
         if (_heroView.Posture is "Fish_Hold" or "Fish_Reel")
         {

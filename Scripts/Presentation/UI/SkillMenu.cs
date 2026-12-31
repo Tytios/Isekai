@@ -38,7 +38,7 @@ public partial class SkillMenu : MenuWindow
 
     public override void _Ready()
     {
-        SetUp("banner_deck", "COMPÉTENCES", InputActions.Skills, new Vector2(1300, 0), 0.2f);
+        SetUp("banner_deck", "COMPÉTENCES", InputActions.Skills, new Vector2(1300, 0));
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", 18);
         Box.AddChild(columns);

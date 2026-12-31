@@ -155,7 +155,7 @@ public partial class BagMenu : CanvasLayer
         var outer = new VBoxContainer();
         outer.AddThemeConstantOverride("separation", 10);
         window.AddChild(outer);
-        outer.AddChild(new MenuBanner("banner_equipment", "ÉQUIPEMENT ET SAC", 96f, 0.5f));
+        outer.AddChild(new MenuBanner("banner_equipment", "ÉQUIPEMENT ET SAC", 96f));
         _header = new VitalRow();
         outer.AddChild(_header);
         _coins = new PurseView();

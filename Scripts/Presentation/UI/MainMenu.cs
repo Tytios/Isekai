@@ -346,7 +346,7 @@ public partial class MainMenu : Control
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 12);
         window.AddChild(box);
-        box.AddChild(new MenuBanner("menu_background", "CRÉDITS", 104f, 0.6f));
+        box.AddChild(new MenuBanner("menu_background", "CRÉDITS", 104f));
 
         var text = new RichTextLabel
         {

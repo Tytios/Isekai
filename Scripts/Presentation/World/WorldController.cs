@@ -1543,6 +1543,15 @@ public partial class WorldController : Node3D
             Crouch(true);
         }
 
+        // « --studio=dossier[,nom@moment@tour…] » : le studio photo, puis le jeu se ferme.
+        if (args.FirstOrDefault(a => a.StartsWith("--studio=", System.StringComparison.Ordinal)) is { } studio)
+        {
+            string[] wanted = studio["--studio=".Length..].Split(',');
+            var room = new PhotoStudio { Name = "PhotoStudio" };
+            AddChild(room);
+            room.Run(Catalog, wanted[0], wanted[1..]).ContinueWith(_ => Callable.From(() => Game.Instance.Quit(0)).CallDeferred());
+        }
+
         // « --parade=monstre,monstre… » : ces espèces, immobiles, alignées devant la caméra (contrôle des modèles) ;
         // « --perform » : elles marchent, courent, jouent tous leurs gestes, encaissent et tombent (contrôle des animations).
         if (args.FirstOrDefault(a => a.StartsWith("--parade=", System.StringComparison.Ordinal)) is { } parade)

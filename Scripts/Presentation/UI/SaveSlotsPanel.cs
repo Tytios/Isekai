@@ -37,7 +37,7 @@ public partial class SaveSlotsPanel : ColorRect
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 12);
         window.AddChild(box);
-        box.AddChild(new MenuBanner("menu_background", Visit is null ? "PARTIES" : "AVEC QUEL PERSONNAGE ?", 110f, 0.5f));
+        box.AddChild(new MenuBanner("menu_background", Visit is null ? "PARTIES" : "AVEC QUEL PERSONNAGE ?", 110f));
         _rows = new VBoxContainer();
         _rows.AddThemeConstantOverride("separation", 10);
         box.AddChild(_rows);

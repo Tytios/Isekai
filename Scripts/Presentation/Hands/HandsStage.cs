@@ -118,6 +118,9 @@ public partial class HandsStage : CanvasLayer
         AddChild(_title);
         _hint = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center };
         _hint.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide, margin: 34);
+        // Les mains passent dessous : un bord sombre garde les mots lisibles.
+        _hint.AddThemeConstantOverride("outline_size", 10);
+        _hint.AddThemeColorOverride("font_outline_color", new Color(0.02f, 0.03f, 0.08f, 0.9f));
         AddChild(_hint);
     }
 
@@ -168,9 +171,10 @@ public partial class HandsStage : CanvasLayer
     /// <param name="title">Nom de la pièce.</param>
     /// <param name="wear">État des mains.</param>
     /// <param name="work">Où ça brille, et ce que valent les coups.</param>
+    /// <param name="show">Montrer d'abord le geste (la première fois).</param>
     /// <param name="auto">Sans attendre les clics (vérifications, captures).</param>
     /// <returns>La pièce est-elle parfaite ?</returns>
-    public async Task<int> Hammer(RecipeResource recipe, string title, HandWear wear, HammerWork work, bool auto = false)
+    public async Task<int> Hammer(RecipeResource recipe, string title, HandWear wear, HammerWork work, bool show = false, bool auto = false)
     {
         if (IsOpen || recipe.Piece is null)
         {
@@ -233,6 +237,13 @@ public partial class HandsStage : CanvasLayer
         _glow = -1;
         ShowRule();
         await FadeIn();
+        await Demonstrate(show, aim => Swing(0.42f, Along(aim)), async x =>
+        {
+            await Play(0.20, t => Swing(Mathf.Lerp(0.42f, 1f, Mathf.Ease(t, 0.4f)), x));
+            await Play(0.085, t => Swing(1f - (t * t), x));
+            Strike(set, new Vector3(x, 0.014f, 0f), hot ? Matter.HotIron : Matter.Stone, good: true);
+            await Play(0.30, t => Swing(0.42f * Mathf.Ease(t, 0.45f), x));
+        });
         _work = work;
         for (int blow = 0; blow < HammerWork.Blows && !_skipped; blow++)
         {
@@ -294,9 +305,10 @@ public partial class HandsStage : CanvasLayer
     /// <param name="wear">État des mains.</param>
     /// <param name="work">Où ça brille, et ce que valent les coups.</param>
     /// <param name="indoors">À l'atelier plutôt que dehors.</param>
+    /// <param name="show">Montrer d'abord le geste (la première fois).</param>
     /// <param name="auto">Sans attendre les clics (vérifications, captures).</param>
     /// <returns>Combien de coups justes.</returns>
-    public async Task<int> Pound(string title, HandWear wear, HammerWork work, bool indoors, bool auto = false)
+    public async Task<int> Pound(string title, HandWear wear, HammerWork work, bool indoors, bool show = false, bool auto = false)
     {
         if (IsOpen)
         {
@@ -326,6 +338,13 @@ public partial class HandsStage : CanvasLayer
         _glow = -1;
         ShowRule();
         await FadeIn();
+        await Demonstrate(show, aim => Swing(0.5f, Along(aim)), async x =>
+        {
+            await Play(0.13, t => Swing(Mathf.Lerp(0.5f, 1f, Mathf.Ease(t, 0.4f)), x));
+            await Play(0.08, t => Swing(1f - (t * t), x));
+            Strike(set, new Vector3(x, _face, 0f), Matter.Leaves, good: true);
+            await Play(0.42, t => Swing(0.5f * t, x));
+        });
         _work = work;
         while (!work.IsDone && !_skipped)
         {
@@ -359,12 +378,60 @@ public partial class HandsStage : CanvasLayer
         return _skipped ? 0 : work.Good;
     }
 
+    /// <summary>Coups montrés avant de rendre l'outil.</summary>
+    private const int ShownBlows = 2;
+
+    /// <summary>
+    /// La première fois d'un métier, les mains du héros montrent le geste, au ralenti : aller sur l'étoile, attendre le cercle,
+    /// frapper. Rien ne compte, et un clic suffit pour prendre l'outil.
+    /// </summary>
+    private async Task Demonstrate(bool show, Action<float> hover, Func<float, Task> strike)
+    {
+        if (!show)
+        {
+            return;
+        }
+
+        _showing = true;
+        // La graine est toujours la même : la démonstration se ressemble d'un métier à l'autre.
+        var work = new HammerWork(1, new Isekai.Simulation.Common.SeededRandom(5));
+        _work = work;
+        for (int blow = 0; blow < ShownBlows && !_skipped; blow++)
+        {
+            await WaitForBlow(work, auto: true, hover);
+            if (_clicked)
+            {
+                break;
+            }
+
+            float x = Along(_aim);
+            _glow = -1;
+            _hint.Text = "CLIC !";
+            await strike(x);
+            work.Strike(_aim, _reach, 0);
+        }
+
+        (_showing, _clicked, _glow) = (false, false, -1);
+        _work = null;
+        if (!_skipped)
+        {
+            _hint.Text = "À TOI";
+            await Play(0.7, _ => { });
+        }
+    }
+
+    private bool _showing;
+
+    /// <summary>Les mains montrent le geste, elles ne travaillent pas encore (sondes).</summary>
+    public bool IsShowing => _showing;
+
     /// <summary>Une seule consigne à la fois, celle du moment : attendre, viser, frapper.</summary>
     private void ShowRule()
     {
         string skip = InputActions.KeyOf(InputActions.Cancel);
         string hit = InputActions.OnPad ? Game.Instance.Pad.NameOf(PadContext.Menu, PadOrder.Confirm) : "CLIC";
-        string text = _work is not { } work || (_glow <= 0 && !work.IsCold) ? $"ATTENDS L’ÉTOILE   ·   {skip} : PASSER"
+        string text = _showing ? "REGARDE   ·   CLIC : À TOI"
+            : _work is not { } work || (_glow <= 0 && !work.IsCold) ? $"ATTENDS L’ÉTOILE   ·   {skip} : PASSER"
             : work.IsCold ? $"C’EST TROP TARD POUR LA PERFECTION   ·   {hit} : FINIR"
             : OnSpot(work) ? $"{hit} QUAND LE CERCLE TOUCHE L’ÉTOILE"
             : $"VISE L’ÉTOILE   ·   {skip} : PASSER";
@@ -421,7 +488,7 @@ public partial class HandsStage : CanvasLayer
         while (!_clicked && !_skipped)
         {
             double delta = GetProcessDeltaTime();
-            _glow = work.IsCold ? Dark : _glow + delta;
+            _glow = work.IsCold ? Dark : _glow + (_showing ? delta * 0.6 : delta);
             if (_glow > work.Closing + work.Window)
             {
                 work.Fade();

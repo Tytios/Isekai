@@ -111,12 +111,12 @@ Le gros solitaire territorial (sanglier, ours, golem…) passe à l'étape 2.
 - Arme : Épée en bois (1).
 - Butin : 3 petits objets au sol (peau, croc, gelée de slime).
 
-### Miniatures 3D (27/12/2026)
+### Miniatures 3D (27/12/2026, tout le reste le 31/12/2026)
 
-Armes, cartes d'armes et bêtes de région sont photographiées sur les modèles du jeu (`Tools/blender/studio_miniatures.py`) :
-lumière franche, trait d'encre, liseré bleu. Relancer le script quand un modèle change, ou y ajouter une ligne pour une
-nouvelle arme. Restent dessinés : gueules et morsures (à refaire avec trismega d'après une photo du modèle 3D, pour lui
-ressembler au maximum), magie, statuts, cinématique.
+Plus aucune image générée hors de l'introduction. Armes et leurs cartes : `studio_miniatures.py`. Portraits et cartes de monstres :
+le jeu photographie lui-même ses personnages (`--studio=dossier`), puis `illustrer_photos.py` pose le trait et l'effet du coup.
+Objets, magie, statuts, icône : `objets_du_butin.py` et `illustrer_objets.py`. Bandeaux et fond du menu : `--film` et capture.
+Relancer le script quand un modèle change, ou y ajouter une ligne pour une nouveauté.
 
 ### Illustrations de cartes : 10
 

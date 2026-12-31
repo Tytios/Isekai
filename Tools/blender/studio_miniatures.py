@@ -12,7 +12,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-MODELS, OUT, *only = sys.argv[sys.argv.index("--") + 1:]
+MODELS, OUT, *only = sys.argv[sys.argv.index("--") + 1:] if __name__ == "__main__" else ("", "")
 NEAR = 1.7  # distance de l'appareil, en tailles de sujet
 CYAN, NIGHT, INK = np.array([.20, .68, .90]), np.array([.045, .062, .125]), np.array([.012, .014, .028])
 
@@ -207,12 +207,12 @@ def ink_lines(position, width):
     return grow(line, width)
 
 
-def draw(photo, position, width):
+def draw(photo, position, width, most=2.0):
     """Rend la couleur dessinée du sujet et sa silhouette."""
     alpha = np.clip(photo[..., 3], 0, 1)
     color = photo[..., :3]
     bright = np.percentile(color.max(axis=2)[alpha > .5], 88)
-    color = np.clip(color * np.clip(.72 / bright, .85, 2.0), 0, 1)  # une bête sombre reste lisible en vignette
+    color = np.clip(color * np.clip(.72 / bright, .85, most), 0, 1)  # une bête sombre reste lisible en vignette
     tone = color.max(axis=2, keepdims=True)
     smooth = blur(tone[..., 0], 2)[..., None]  # sans quoi le grain de l'ombre mouchette les aplats
     steps = tone + np.round(smooth * 7) / 7 - smooth
@@ -592,7 +592,8 @@ def card(name):
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tenues  # noqa: E402
 
-for table, make in ((PORTRAITS, portrait), (WEAPONS, weapon), (CARDS, card), ({**tenues.WEAR, **tenues.EARRINGS}, garment)):
-    for key in table:
-        if not only or key in only:
-            make(key)
+if __name__ == "__main__":
+    for table, make in ((PORTRAITS, portrait), (WEAPONS, weapon), (CARDS, card), ({**tenues.WEAR, **tenues.EARRINGS}, garment)):
+        for key in table:
+            if not only or key in only:
+                make(key)

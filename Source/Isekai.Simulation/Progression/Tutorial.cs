@@ -56,7 +56,7 @@ public sealed class Tutorial
     /// À augmenter quand la formation change vraiment. Qui a fini celle-ci peut la passer ensuite ; la copie de l'auteur la
     /// lui remontre quand ce nombre monte.
     /// </summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     /// <remarks>Cueillir, fabriquer et essayer une arme s'apprennent désormais à l'usage : une partie arrêtée là reprend à la tenue.</remarks>
     public Tutorial(TutorialStep step = TutorialStep.Meet)

@@ -933,6 +933,11 @@ public partial class CombatController : Node
                 {
                     _session.SetDefense(_hero, await RunDefense(current, decision.Card!.Definition));
                 }
+                else if (Lesson is not null && current.Team != _hero.Team && decision.Target == _hero)
+                {
+                    // Frappé sans s'être mis en garde : la leçon ne tourne pas en rond pour autant.
+                    Lesson.Judge(parried: false);
+                }
                 else if (Partner is { } other && IsParryable(current, decision, other))
                 {
                     _session.SetDefense(other, await AskDefense(current, decision, other));
@@ -2356,13 +2361,14 @@ public partial class CombatController : Node
     // ───────────────────────────── Parade en temps réel (§7.11) ─────────────────────────────
 
     /// <summary>
-    /// L'attaque peut-elle être parée ? Un coup direct d'un ennemi sur le héros joué par un humain.
+    /// L'attaque peut-elle être parée ? Un coup direct d'un ennemi sur le héros joué par un humain, et qui s'est mis en garde.
     /// Les charges (le déplacement s'anime avant le coup) et les coups préparés (résolus en début
     /// de tour, déjà annoncés et contrés par la parade des cartes) ne le sont pas.
     /// </summary>
     private bool IsParryable(Combatant attacker, CombatDecision decision, Combatant defender)
         => decision.Kind == CombatDecisionKind.PlayCard
             && decision.Target == defender
+            && defender.OnGuard
             && _session.GuardOf(defender, attacker) is null
             && attacker.Team != defender.Team
             && decision.Card is { } card

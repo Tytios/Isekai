@@ -15,6 +15,9 @@ public enum LessonStep
     /// <summary>Jouer une carte sur le mannequin.</summary>
     Strike,
 
+    /// <summary>Se mettre en garde, avec ce qui reste de PD.</summary>
+    Guard,
+
     /// <summary>Valider son tour.</summary>
     Validate,
 
@@ -41,7 +44,8 @@ public enum LessonStep
 /// <param name="CanStrike">Il a une attaque jouable en main.</param>
 /// <param name="Defending">Un coup arrive sur lui.</param>
 /// <param name="Pressing">Son propre coup part, et peut être appuyé.</param>
-public readonly record struct LessonView(bool Preparing, bool Placed, bool PlayerTurn, bool InReach, bool CanApproach, bool StrikeQueued, bool CanStrike, bool Defending, bool Pressing = false);
+/// <param name="CanGuard">Il lui reste de quoi se mettre en garde, et il ne l'est pas.</param>
+public readonly record struct LessonView(bool Preparing, bool Placed, bool PlayerTurn, bool InReach, bool CanApproach, bool StrikeQueued, bool CanStrike, bool Defending, bool Pressing = false, bool CanGuard = false);
 
 /// <summary>
 /// Le premier combat, guidé (demande de l'auteur, 31/12/2026) : un geste à la fois, sans sablier, et le tour ne se valide
@@ -82,6 +86,7 @@ public sealed class FightLesson
         _ when IsTaught => LessonStep.Finish,
         { InReach: false, CanApproach: true } => LessonStep.Walk,
         { InReach: true, StrikeQueued: false, CanStrike: true } => LessonStep.Strike,
+        { StrikeQueued: true, CanGuard: true } => LessonStep.Guard,
         _ => LessonStep.Validate,
     };
 

@@ -47,7 +47,7 @@ public partial class FriendsPanel : VBoxContainer
     {
         ProcessMode = ProcessModeEnum.Always;
         AddThemeConstantOverride("separation", 12);
-        AddChild(new MenuBanner("banner_pause", _inviting ? "INVITER UN AMI" : "REJOINDRE UN AMI", 120f, 0.6f));
+        AddChild(new MenuBanner("banner_pause", _inviting ? "INVITER UN AMI" : "REJOINDRE UN AMI", 120f));
         AddChild(new Label
         {
             Text = _inviting

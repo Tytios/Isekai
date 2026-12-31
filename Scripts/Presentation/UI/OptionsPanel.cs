@@ -42,7 +42,7 @@ public partial class OptionsPanel : VBoxContainer
     {
         CustomMinimumSize = new Vector2(720, 0);
         AddThemeConstantOverride("separation", 8);
-        AddChild(new MenuBanner("banner_options", "OPTIONS", 76f, 0.5f));
+        AddChild(new MenuBanner("banner_options", "OPTIONS", 76f));
         var tabs = new HBoxContainer();
         tabs.AddThemeConstantOverride("separation", 6);
         AddChild(tabs);

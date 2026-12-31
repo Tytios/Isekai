@@ -215,6 +215,11 @@ public partial class CardHand : Control
         bool aimed = Aim is not null;
         Vector2 end = aimed ? mouse + new Vector2(0f, 26f) : mouse;
         float reach = start.DistanceTo(end);
+        if (reach < 30f)
+        {
+            return; // la souris est sur la carte : la pointe n'aurait pas de sens où regarder
+        }
+
         Vector2 leave = start - new Vector2(0f, reach * 0.42f);
         Vector2 arrive = end + new Vector2(0f, Mathf.Min(120f, reach * 0.3f));
         const int steps = 32;

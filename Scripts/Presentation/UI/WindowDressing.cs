@@ -262,14 +262,20 @@ public partial class WindowDressing : Control
 /// <summary>Bandeau d'une fenêtre : une illustration fondue dans la feuille, un grand titre et son filet.</summary>
 public partial class MenuBanner : Control
 {
+    /// <summary>Hauteur à montrer dans chaque vue du jeu (0 : haut, 1 : bas) : là où se passe quelque chose.</summary>
+    private static readonly Dictionary<string, float> Sights = new()
+    {
+        ["banner_village"] = 0.30f, ["banner_camp"] = 0.40f, ["banner_choice"] = 0.40f, ["banner_craft"] = 0.42f, ["banner_deck"] = 0.46f, ["banner_equipment"] = 0.40f,
+        ["banner_options"] = 0.55f, ["banner_pause"] = 0.30f, ["banner_trade"] = 0.24f, ["banner_training"] = 0.36f, ["banner_bag"] = 0.48f, ["menu_background"] = 0.30f,
+    };
+
     private readonly TextureRect _art;
     private readonly Label _title;
 
     /// <param name="art">Illustration (nom du fichier dans Assets/Textures/Menus, sans extension).</param>
     /// <param name="title">Titre.</param>
     /// <param name="height">Hauteur occupée dans la fenêtre.</param>
-    /// <param name="focus">Partie de l'image à montrer (0 : haut, 1 : bas).</param>
-    public MenuBanner(string art, string title, float height = 118f, float focus = 0.5f)
+    public MenuBanner(string art, string title, float height = 118f)
     {
         CustomMinimumSize = new Vector2(0, height);
         MouseFilter = MouseFilterEnum.Ignore;
@@ -286,7 +292,7 @@ public partial class MenuBanner : Control
         _title.OffsetBottom = -8f;
         AddChild(_title);
         Title = title;
-        Show(art, focus);
+        Show(art);
     }
 
     /// <summary>Matière d'une illustration peinte sur la feuille (bandeaux et cartes).</summary>
@@ -313,10 +319,12 @@ public partial class MenuBanner : Control
     }
 
     /// <summary>Change l'illustration (« banner_bag », « banner_village »…).</summary>
-    public void Show(string art, float focus = 0.5f)
+    public void Show(string art)
     {
         _art.Texture = GD.Load<Texture2D>($"res://Assets/Textures/Menus/{art}.png");
-        ((ShaderMaterial)_art.Material).SetShaderParameter("focus", focus);
+        var paint = (ShaderMaterial)_art.Material;
+        paint.SetShaderParameter("focus", Sights.GetValueOrDefault(art, 0.4f));
+        paint.SetShaderParameter("image_px", _art.Texture.GetSize());
     }
 
     public override void _Notification(int what)

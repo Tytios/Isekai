@@ -23,7 +23,7 @@ public partial class FightDeckMenu : MenuWindow
 
     public override void _Ready()
     {
-        SetUp("banner_deck", "DECK", InputActions.Deck, new Vector2(1180, 0), 0.2f);
+        SetUp("banner_deck", "DECK", InputActions.Deck, new Vector2(1180, 0));
         _time = Line(string.Empty, "NoticeLabel", HorizontalAlignment.Center);
         Box.AddChild(_time);
         var columns = new HBoxContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };

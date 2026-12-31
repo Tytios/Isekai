@@ -19,6 +19,9 @@ public partial class FilmCamera : Camera3D
     private readonly float[] _path;
     private readonly double _from;
     private readonly double _for;
+    private readonly bool _empty = OS.GetCmdlineUserArgs().Contains("--film-empty");
+    private readonly bool _behind = OS.GetCmdlineUserArgs().Contains("--film-behind");
+    private float _lead;
     private double _time;
 
     private FilmCamera(Node3D subject, float[] path, double from, double duration)
@@ -40,7 +43,7 @@ public partial class FilmCamera : Camera3D
         string[] args = OS.GetCmdlineUserArgs();
         if (Read(args, "--film=") is { } film)
         {
-            float[] path = film == "hud" ? System.Array.Empty<float>() : film.Split(',').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+            float[] path = film is "hud" or "still" ? System.Array.Empty<float>() : film.Split(',').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray();
             world.AddChild(new FilmCamera(subject, path, Number(args, "--film-from=", 4), Number(args, "--film-for=", 4)));
         }
     }
@@ -66,14 +69,31 @@ public partial class FilmCamera : Camera3D
             GetTree().Quit();
         }
 
-        if (_path.Length < 7 || !IsInstanceValid(_subject))
+        if (!HidesInterface || !IsInstanceValid(_subject))
         {
             return;
         }
 
         HideWords(GetTree().Root);
+        if (_empty)
+        {
+            _subject.Visible = false;
+        }
+
+        if (_path.Length < 7)
+        {
+            return; // « still » : le cadrage du jeu, sans son interface
+        }
+
         float t = Mathf.SmoothStep(0f, 1f, (float)Mathf.Clamp((_time - _from) / _for, 0, 1));
-        float yaw = Mathf.DegToRad(Mathf.Lerp(_path[0], _path[1], t));
+        // « --film-behind » : le lacet part de la caméra du jeu, qui regarde déjà ce qu'il faut voir.
+        if (_behind && GetViewport().GetCamera3D() is { } game && game != this)
+        {
+            Vector3 back3 = game.GlobalBasis.Z;
+            _lead = Mathf.RadToDeg(Mathf.Atan2(back3.X, back3.Z));
+        }
+
+        float yaw = Mathf.DegToRad(_lead + Mathf.Lerp(_path[0], _path[1], t));
         float back = Mathf.Lerp(_path[2], _path[3], t);
         float pitch = Mathf.DegToRad(Mathf.Lerp(_path[4], _path[5], t));
         Vector3 at = _subject.GlobalPosition + (Vector3.Up * _path[6]);

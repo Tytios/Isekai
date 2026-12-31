@@ -42,7 +42,7 @@ public partial class FairMenu : CanvasLayer
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 10);
         window.AddChild(box);
-        _title = new MenuBanner("banner_village", string.Empty, 84f, 0.55f);
+        _title = new MenuBanner("banner_village", string.Empty, 84f);
         box.AddChild(_title);
         box.AddChild(_target);
         _score = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(0, 64), VerticalAlignment = VerticalAlignment.Center };

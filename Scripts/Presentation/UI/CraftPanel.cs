@@ -232,7 +232,7 @@ public partial class CraftMenu : CanvasLayer
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 10);
         window.AddChild(box);
-        box.AddChild(new MenuBanner("banner_craft", "MÉTIERS", 104f, 0.55f));
+        box.AddChild(new MenuBanner("banner_craft", "MÉTIERS", 104f));
         _place = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center };
         box.AddChild(_place);
         var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };

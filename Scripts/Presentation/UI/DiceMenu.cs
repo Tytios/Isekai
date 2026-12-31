@@ -79,7 +79,7 @@ public partial class DiceMenu : CanvasLayer
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 10);
         _window.AddChild(box);
-        _title = new MenuBanner("banner_choice", string.Empty, 84f, 0.55f);
+        _title = new MenuBanner("banner_choice", string.Empty, 84f);
         box.AddChild(_title);
         _text = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         box.AddChild(_text);
@@ -243,7 +243,7 @@ public partial class DiceMenu : CanvasLayer
     private void Show(string title, string story, string art)
     {
         _title.Title = title;
-        _title.Show(art, 0.55f);
+        _title.Show(art);
         _text.Text = story;
         foreach (Die die in _dice)
         {

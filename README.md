@@ -96,12 +96,13 @@ Ou à la main :
 | `--join=127.0.0.1` | Partie à deux : rejoint l'hôte à cette adresse (`adresse:port` possible) |
 | `--probe=duo` | Développement : contrôle de la partie à deux ; un jeu avec `--demo-friends`, un autre avec `--demo-friends --visit=demo1` |
 | `--probe=steam` | Développement : contrôle du module Steam avec le vrai Steam (lancé et connecté) ; n'envoie rien à personne |
-| `--film=200,180,30,17,24,12,3` | Tournage (avec `--write-movie x.avi --fixed-fps 30` de Godot) : la caméra tourne autour du héros sans interface (lacet, recul et plongée, du début à la fin, puis hauteur) ; `--film-from=3 --film-for=5` : quand ; `--film=hud` : vue du jeu ; `--film=title` : carte de titre |
+| `--film=200,180,30,17,24,12,3` | Tournage (avec `--write-movie x.avi --fixed-fps 30` de Godot) : la caméra tourne autour du héros sans interface (lacet, recul et plongée, du début à la fin, puis hauteur) ; `--film-from=3 --film-for=5` : quand ; `--film-empty` : sans le héros ; `--film-behind` : lacet compté depuis la caméra du jeu ; `--film=still` : cadrage du jeu sans interface ; `--film=hud` : vue du jeu ; `--film=title` : carte de titre |
 | `--demo-friends` | Développement : des amis inventés à la place de Steam, tous joignables sur cet ordinateur |
 | `--visit=<joueur>` | Rejoint ce joueur (c'est l'option que Steam donne au jeu quand on accepte une invitation) |
 | `--show=duofight` | Développement : avec `--host` et `--join=…`, un combat à deux joué à la main (`--demo-plan` compose les tours) |
 | `--coop` | Développement : ouvre « Rejoindre un ami » dans le menu principal |
 | `--pause` | Développement : ouvre le menu de pause dès l'arrivée en exploration (`--pause=options` : options ; `--pause=friends` : inviter un ami ; `--pause=ask` : invitation reçue en pleine partie) |
+| `--studio=C:/photos[,wolf@0.3@26]` | Développement : photographie les personnages et les gestes du jeu pour les portraits et les cartes (nom, moment, tour), puis se ferme ; ensuite `Tools/blender/illustrer_photos.py` |
 | `--parade=goblin_raider,yeti --perform` | Développement : ces monstres marchent, courent, jouent tous leurs gestes, encaissent et tombent, devant la caméra |
 | `--react=perfect` | Développement : réagit seul en combat (`perfect`, `parry`, `dodge`, `slip` pour une esquive ratée, ou `miss`), même avec `--autoplay`, pour vérifier la parade et les QTE d'enchaînement |
 | `--gaze=-15,40` | Développement : inclinaison (négatif : vers le ciel) et orientation du regard, en degrés |
@@ -127,6 +128,7 @@ Ou à la main :
 | `--pad` | Développement : montre les aides de la manette, sans manette |
 | `--press=E,Down` | Développement : appuie sur ces touches l'une après l'autre |
 | `--tutorial` | Développement : commence par la formation (automatique pour une nouvelle partie lancée depuis le menu) |
+| `--lesson=Strike` | Développement (avec `--tutorial`) : le combat guidé se joue seul et s'arrête à ce geste (`Place`, `Ready`, `Walk`, `Strike`, `Validate`, `Press`, `Parry`, `Finish`) |
 | `--review-lessons` | La copie jouable de l'auteur : « CONTINUER » remontre d'abord la formation si `Tutorial.Version` a monté (partie à part, rien n'est écrit). Avec `--save-slot=n_x --probe=review`, le contrôle |
 | `--detect` | Développement : mesure l'image et choisit la finesse derrière l'écran de chargement, sans rien enregistrer |
 | `--hall[=x,z,lacet]` | Développement : démarre dans le hall de la guilde (`--rush` : les groupes vont et viennent plus vite) |

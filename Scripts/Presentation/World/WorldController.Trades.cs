@@ -654,8 +654,9 @@ public partial class WorldController : IBagHost, ICraftHost
         TeachTrade(data.Profession);
         if (byHand && _stage is { IsOpen: false } stage && data.HasHandGame && !owned && _crafts.Check(data.ToRecipe(), _inventory, Station) == CraftStatus.Ready)
         {
+            bool show = _lessons.Open($"show_{data.Profession}");
             var work = new HammerWork(_crafts.Level(data.Profession), new Isekai.Simulation.Common.SeededRandom(_random.Next(0, int.MaxValue)));
-            good = pounds ? await stage.Pound(ResultName(data), HeroHands, work, Station == CraftStation.Workshop) : await stage.Hammer(data, ResultName(data), HeroHands, work);
+            good = pounds ? await stage.Pound(ResultName(data), HeroHands, work, Station == CraftStation.Workshop, show) : await stage.Hammer(data, ResultName(data), HeroHands, work, show);
             _marks.Soil(data.NeedsMaster ? 0.35 : 0.12, PlaySeconds);
         }
 
@@ -683,7 +684,8 @@ public partial class WorldController : IBagHost, ICraftHost
         {
             var work = new HammerWork(1, new Isekai.Simulation.Common.SeededRandom(5));
             var wear = new HandWear(1, 0.5f, false);
-            _ = recipe.Profession == Profession.Alchemist ? await _stage!.Pound(ResultName(recipe), wear, work, indoors: false, auto: true) : await _stage!.Hammer(recipe, ResultName(recipe), wear, work, auto: true);
+            bool show = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--first-time") >= 0;
+            _ = recipe.Profession == Profession.Alchemist ? await _stage!.Pound(ResultName(recipe), wear, work, indoors: false, show, auto: true) : await _stage!.Hammer(recipe, ResultName(recipe), wear, work, show, auto: true);
         }
         else
         {
