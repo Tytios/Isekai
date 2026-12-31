@@ -6,6 +6,8 @@
 
 | | Quoi | Depuis |
 |---|---|---|
+| 🔴 | **Garde ou coup préparé, au choix à chaque tour**, avec toutes les armes et sans dépendre de la pioche | 31/12 |
+| 🔴 | **Accès anticipé payant sur Steam** (2 h de jeu au moins, 10 h visées) : fin de chapitre, quêtes variées, étages des autres donjons, succès, démo | 31/12 |
 | ⏸️ | **Essai de la boucle de jeu, à jouer cinq fois** (Caves du Vieux-Moulin) : une **fissure** mène à la trappe sans battre Grand-Panse ; deux routes à chaque étage ; ton **sac perdu** se récupère ; une carte trouvée se joue tout de suite ; un « prochain but » au retour. As-tu envie d’une sixième ? | 30/12 |
 | ⏸️ | **Prochaine partie à jouer** : tous tes retours du 31/12 et le nouveau tutoriel sont dedans ; dis-moi surtout pour le combat guidé, les petits jeux de métier, la caméra dans les donjons et quand tu marches vers elle, et le bond dans le dos ; médecins à valider (Philippa, Ewald, Théophane) ; nom « Le Rieur » à valider (raccourci « Ponderis » du bureau) | 28/12 |
 | ⏸️ | **Graveur de runes** : pour plus tard ; une rune gravée sur l’arme ou l’armure avec un noyau pur, et l’aura qu’elle dégage | 28/12 |

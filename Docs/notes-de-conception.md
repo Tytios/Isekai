@@ -1567,6 +1567,19 @@ L'auteur a demandé de réaliser tout le reste de la liste en tranchant soi-mêm
 - Système de cartes : voir §7.7.
 - Guilde et groupes d'aventuriers : voir §10.
 
+## 13 bis. Objectif : un accès anticipé payant sur Steam (31/12/2026, décidé par l'auteur)
+
+- **Au moins 2 heures de jeu, idéalement 10.** À savoir : Steam rembourse sous 2 heures *jouées*, quelle que soit la longueur du jeu. Ce sont donc
+  les deux premières heures qui doivent donner envie de continuer.
+- **Garde et coups préparés sont la signature du combat (décidé)** : un choix du joueur à chaque tour, attaque, défense ou les deux, jamais
+  un hasard. État au 31/12 : ce sont des cartes, donc il faut les avoir prises et piochées ; la lance n'a aucune garde ; bâton, dague,
+  poings et bouclier n'ont aucun coup préparé.
+- **Relevé des pages Steam le 31/12/2026** : Slay the Spire 2 (accès anticipé, 22,99 €), Stoneshard (accès anticipé, 24,99 €, 20 à 30 h annoncées, démo, 70 succès),
+  Wartales (34,99 €), For The King II (24,99 €, plus de 30 h annoncées), Battle Brothers (29,99 €).
+- **Ce qui manque à Ponderis** : une fin de chapitre, des quêtes variées (65 au tableau, mais deux sortes : 44 chasses, 21 récoltes), les étages des cinq autres
+  donjons, des parties longues jouées par d'autres, succès et sauvegarde en ligne Steam, configuration minimale, démo.
+- **À déclarer à Steam** : le contenu livré fait avec une IA (dessins de l'introduction, quelques modèles, textes et traduction).
+
 ## 14. Prochaine étape proposée
 
 **Mise à jour du 16/12/2026 : priorités retenues par l'auteur**, dans cet ordre :
