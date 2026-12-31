@@ -2,12 +2,22 @@
 
 *Mis à jour le 31/12/2026.* 🔴 à faire · 🟡 en cours · ⏸️ t'attend · ✅ fait
 
+## Vers l'accès anticipé payant sur Steam (2 h de jeu au moins, 10 h visées)
+
+| | Quoi | Depuis |
+|---|---|---|
+| 🔴 | **1. Garde ou coup préparé, au choix à chaque tour** : pour chaque arme, sans dépendre de la pioche | 31/12 |
+| 🔴 | **2. Une fin de chapitre** : un premier but clair et une vraie conclusion (attend ta trame) | 31/12 |
+| 🔴 | **3. Des quêtes variées** : enquêtes, choix, conséquences ; aujourd’hui 44 chasses et 21 récoltes | 31/12 |
+| 🔴 | **4. Des étages dans les cinq autres donjons**, si l’essai du Vieux-Moulin te plaît | 31/12 |
+| 🔴 | **5. Des parties longues** : vérifier que les deux premières heures accrochent et que dix heures tiennent, avec d’autres joueurs | 31/12 |
+| 🔴 | **6. Le côté Steam** : succès, sauvegarde en ligne, configuration minimale, démo | 31/12 |
+| 🔴 | **7. La fiche Steam** : IA à déclarer (intro, quelques modèles, textes, anglais), page en ligne deux semaines avant au moins, prix à fixer (13 à 15 € proposés) | 31/12 |
+
 ## En cours et à faire (le plus important en haut)
 
 | | Quoi | Depuis |
 |---|---|---|
-| 🔴 | **Garde ou coup préparé, au choix à chaque tour**, avec toutes les armes et sans dépendre de la pioche | 31/12 |
-| 🔴 | **Accès anticipé payant sur Steam** (2 h de jeu au moins, 10 h visées) : fin de chapitre, quêtes variées, étages des autres donjons, succès, démo | 31/12 |
 | ⏸️ | **Essai de la boucle de jeu, à jouer cinq fois** (Caves du Vieux-Moulin) : une **fissure** mène à la trappe sans battre Grand-Panse ; deux routes à chaque étage ; ton **sac perdu** se récupère ; une carte trouvée se joue tout de suite ; un « prochain but » au retour. As-tu envie d’une sixième ? | 30/12 |
 | ⏸️ | **Prochaine partie à jouer** : tous tes retours du 31/12 et le nouveau tutoriel sont dedans ; dis-moi surtout pour le combat guidé, les petits jeux de métier, la caméra dans les donjons et quand tu marches vers elle, et le bond dans le dos ; médecins à valider (Philippa, Ewald, Théophane) ; nom « Le Rieur » à valider (raccourci « Ponderis » du bureau) | 28/12 |
 | ⏸️ | **Graveur de runes** : pour plus tard ; une rune gravée sur l’arme ou l’armure avec un noyau pur, et l’aura qu’elle dégage | 28/12 |
