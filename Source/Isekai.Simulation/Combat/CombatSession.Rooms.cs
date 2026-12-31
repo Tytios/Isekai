@@ -16,6 +16,15 @@ public enum RoomRule
 
     /// <summary>On ne vise que ce qui est éclairé. Les braseros s'allument quand on passe à côté.</summary>
     Dark,
+
+    /// <summary>Un éboulis : des gravats dès le départ, on trébuche en allant au contact.</summary>
+    Rubble,
+
+    /// <summary>Tendue de soie : des toiles dès le départ. Elles arrêtent tout le monde, sauf leurs propriétaires, et brûlent.</summary>
+    Webs,
+
+    /// <summary>Une fournaise : à chaque tour de table des braises tombent, annoncées un tour d'avance.</summary>
+    Embers,
 }
 
 /// <summary>L'eau vient de prendre ces cases.</summary>
@@ -108,6 +117,40 @@ public sealed partial class CombatSession
                 caught.IsFleeing = false;
                 Events.Publish(new FleeFailedEvent(caught));
             }
+        }
+    }
+
+    // ───────────────────────────── Éboulis, soie et braises ─────────────────────────────
+
+    /// <summary>Une case sur tant reçoit une braise, jamais la même deux tours de suite.</summary>
+    private const int EmberSpread = 6;
+
+    /// <summary>Ce que la salle a déjà au sol quand on y entre.</summary>
+    private void DressRoom()
+    {
+        GroundKind kind = Rule switch { RoomRule.Rubble => GroundKind.Rubble, RoomRule.Webs => GroundKind.Web, _ => GroundKind.None };
+        if (kind == GroundKind.None)
+        {
+            return;
+        }
+
+        foreach (HexCoord cell in Arena.Coords.Where(c => Sown(c, 3) && !IsOccupied(c) && CanStand(c) && !IsWater(c)).OrderBy(c => c.Q).ThenBy(c => c.R).ToList())
+        {
+            // Tendue depuis des années : cette soie-là ne se défait pas toute seule.
+            SetGround(cell, kind, int.MaxValue);
+        }
+    }
+
+    /// <summary>Cases où tomberont des braises au prochain tour de table.</summary>
+    public IReadOnlyList<HexCoord> NextEmbers()
+        => Rule != RoomRule.Embers || Round < 1 ? Array.Empty<HexCoord>()
+            : Arena.Coords.Where(c => Sown(new HexCoord(c.Q + Round, c.R + (2 * Round)), EmberSpread) && CanStand(c) && !IsWater(c)).OrderBy(c => c.Q).ThenBy(c => c.R).ToList();
+
+    private void DropEmbers(IReadOnlyList<HexCoord> falling)
+    {
+        foreach (HexCoord cell in falling)
+        {
+            SetGround(cell, GroundKind.Fire, 1);
         }
     }
 

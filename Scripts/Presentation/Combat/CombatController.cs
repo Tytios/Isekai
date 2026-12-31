@@ -362,7 +362,7 @@ public partial class CombatController : Node
                 return true;
             }
 
-            IReadOnlyList<CardInstance> hand = plan.Ghost.Cards.Hand.Concat(plan.Ghost.Cards.Belt).ToList();
+            IReadOnlyList<CardInstance> hand = plan.Ghost.Cards.Playable.ToList();
             if (index < hand.Count && View.CanPlay(plan.Ghost, hand[index]))
             {
                 OnCardPressed(hand[index]);
@@ -484,7 +484,7 @@ public partial class CombatController : Node
             return;
         }
 
-        List<CardInstance> cards = plan.Ghost.Cards.Hand.Concat(plan.Ghost.Cards.Belt).Where(c => View.CanPlay(plan.Ghost, c)).ToList();
+        List<CardInstance> cards = plan.Ghost.Cards.Playable.Where(c => View.CanPlay(plan.Ghost, c)).ToList();
         if (cards.Count == 0)
         {
             Game.Instance.Audio.PlayUi(UiSound.Error);
@@ -1077,7 +1077,7 @@ public partial class CombatController : Node
         // Un enchaînement connu d'abord, si la main le permet (pour voir son QTE) ; « --hold-press » : jamais, pour voir le coup appuyé.
         foreach (ComboDefinition combo in _hero.Combos.Where(_ => !OS.GetCmdlineUserArgs().Contains("--hold-press")))
         {
-            List<CardInstance?> sequence = combo.Sequence.Select(id => plan.Ghost.Cards.Hand.FirstOrDefault(c => c.Definition.Gesture == id)).ToList();
+            List<CardInstance?> sequence = combo.Sequence.Select(id => plan.Ghost.Cards.Playable.FirstOrDefault(c => c.Definition.Gesture == id)).ToList();
             if (sequence.All(c => c is not null) && sequence.Distinct().Count() == sequence.Count)
             {
                 foreach (CardInstance card in sequence.OfType<CardInstance>())
@@ -1588,7 +1588,7 @@ public partial class CombatController : Node
                     string exit = view.ExitCells.Contains(cell) ? "   ·   SORTIE : tu pourras fuir d'ici" : string.Empty;
                     int burn = view.FireOnTheWay(ghost, cell);
                     string fire = burn > 0 ? $"   ·   LE FEU : −{burn} PV" : string.Empty;
-                    string tide = view.NextFlood().Contains(cell) ? "   ·   L'EAU VA MONTER ICI" : string.Empty;
+                    string tide = view.NextFlood().Contains(cell) ? "   ·   L'EAU VA MONTER ICI" : view.NextEmbers().Contains(cell) ? "   ·   DES BRAISES VONT TOMBER ICI" : string.Empty;
                     string high = view.HeightDifference(cell, ghost.Position) > 0 ? "   ·   EN HAUTEUR : portée et dégâts en plus" : string.Empty;
                     string order = when switch
                     {
@@ -1696,7 +1696,7 @@ public partial class CombatController : Node
         // Pendant la composition, les cartes déjà dans la file ont quitté la main du fantôme.
         Combatant shown = interactive ? Shown : _hero;
         CombatSession view = interactive ? View : _session;
-        IEnumerable<CombatHud.HandCard> cards = shown.Cards.Hand.Concat(shown.Cards.Belt).Select(card =>
+        IEnumerable<CombatHud.HandCard> cards = shown.Cards.Playable.Select(card =>
         {
             CardDefinition definition = card.Definition;
             string details = definition.Targeting == CardTargeting.Self
@@ -2235,6 +2235,14 @@ public partial class CombatController : Node
             RaiseWeapon(e.Source, e.Card);
             _views[e.Target].ShowFloatingText("VISÉ", StatusColor);
             return Wait(0.5);
+        });
+
+        On<RiposteEvent>(e =>
+        {
+            UnitView view = _views[e.Source];
+            view.FaceTowards(_views[e.Target].GlobalPosition);
+            view.ShowFloatingText("RIPOSTE", BlockColor);
+            return view.PlayAction("Melee_1H_Attack_Stab", 0.3f);
         });
 
         On<BraceRaisedEvent>(e =>

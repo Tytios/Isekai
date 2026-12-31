@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="g_PushEffectResource"]
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="script"]
 [ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="DamageEffectResource"]
-[ext_resource type="Texture2D" path="res://Assets/CardArt/stag_kick.png" id="stag_kick_png"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/fist_kick.png" id="stag_kick_png"]
 
 [sub_resource type="Resource" id="f0"]
 script = ExtResource("DamageEffectResource")

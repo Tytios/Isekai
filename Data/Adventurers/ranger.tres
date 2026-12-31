@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="AdventurerResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/bow_aimed_shot.tres" id="st_bow_aimed_shot"]
 [ext_resource type="Script" path="res://Scripts/Data/AdventurerResource.cs" id="1_adventurer"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/rodeur.glb" id="3_model"]
@@ -45,7 +46,7 @@ MaxHp = 22
 DecisionPoints = 10
 FleeHealthRatio = 0.2
 Visual = SubResource("visual")
-Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2"), ExtResource("c3"), ExtResource("c4")]
+Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2"), ExtResource("c3"), ExtResource("c4"), ExtResource("st_bow_aimed_shot")]
 Weapon = ExtResource("w")
 KeepsDistance = true
 Role = 4

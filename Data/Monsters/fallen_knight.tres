@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/sword_prepared_strike.tres" id="st_sword_prepared_strike"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/chevalier_dechu.glb" id="r1"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/personnages_animations.glb" id="r2"]
@@ -83,7 +84,7 @@ Level = 11
 MaxHp = 50
 DecisionPoints = 11
 Pace = 2
-Deck = [ExtResource("r10"), ExtResource("r11"), ExtResource("r12")]
+Deck = [ExtResource("r10"), ExtResource("r11"), ExtResource("r12"), ExtResource("st_sword_prepared_strike")]
 Armor = 3
 SeeksContact = true
 Temperament = 2

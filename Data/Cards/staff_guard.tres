@@ -32,3 +32,4 @@ DelayedAnimationName = ""
 Strike = 0
 EvolutionLevel = 3
 Evolutions = [ExtResource("v0"), ExtResource("v1")]
+IsStance = true

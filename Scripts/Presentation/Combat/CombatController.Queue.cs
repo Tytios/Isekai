@@ -59,7 +59,7 @@ public partial class CombatController
             _plan.TryAddMove(steps[0]);
         }
 
-        if (_plan.Ghost.Cards.Hand.FirstOrDefault(c => c.Definition.Targeting == CardTargeting.Self && c.Definition.Kind != CardKind.Status) is { } card)
+        if (_plan.Ghost.Cards.Playable.FirstOrDefault(c => c.Definition.Targeting == CardTargeting.Self && c.Definition.Kind != CardKind.Status) is { } card)
         {
             _plan.TryAddCard(card, null);
         }
@@ -122,6 +122,7 @@ public partial class CombatController
         // La pioche se lit par ordre alphabétique : son ordre réel reste une surprise.
         Add("PRÉVUES CE TOUR", Queued.OfType<PlannedCard>().Select(c => c.Card));
         Add("EN MAIN", shown.Cards.Hand);
+        Add("TOUJOURS PRÊTS", shown.Cards.ReadyStances);
         Add("À PORTÉE DE MAIN", shown.Cards.Belt);
         Add($"DANS LE DOS : {shown.Reserve?.Name.ToUpperInvariant()}", shown.Reserve?.Cards.Hand ?? Enumerable.Empty<CardInstance>());
         Add("DANS LA PIOCHE", shown.Cards.DrawPile.OrderBy(c => c.Definition.Name, StringComparer.CurrentCulture));

@@ -979,7 +979,7 @@ public partial class WorldController : Node3D
         SetUpEquipment();
         // « --level=N » : un héros déjà avancé (arbre de compétences, équilibre).
         int level = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level=", System.StringComparison.Ordinal)) is { } asked && int.TryParse(asked["--level=".Length..], out int wanted) ? wanted : Hero.Level;
-        _progress = new HeroProgress(Progression.ToRules(), level, Hero.Weapons.SelectMany(w => w.Cards).Select(c => c.Id), Hero.Deck.Select(c => c.Id));
+        _progress = new HeroProgress(Progression.ToRules(), level, Hero.Weapons.SelectMany(FirstCards), Hero.Deck.Select(c => c.Id));
 
         // Le coup de chaque maître de donjon.
         foreach (CardResource card in Catalog.Dungeons.SelectMany(d => d.DeepCards.Append(d.MasterCard)).OfType<CardResource>().SelectMany(c => c.WithEvolutions()))
@@ -1922,7 +1922,7 @@ public partial class WorldController : Node3D
             Wind = InDen ? null : (HexDirection)(int)((uint)arenaSeed % 6),
             GrassBurns = !InDen,
             Damp = Weather.DampsFire,
-            Rule = ArenaPlaces.RuleOf(place),
+            Rule = OnAFloor ? Outings.RuleOf(_outing!.Way) : ArenaPlaces.RuleOf(place),
             Goal = plan.Ward is null || ward is not null ? plan.Goal : null,
             Waves = waves,
             Master = byCombatant.Select(f => GreatOf(f.Value.Data)?.PlanFor(f.Key.Id) ?? (f.Value.IsMaster ? _dungeon?.Data.PlanFor(f.Key.Id) : null)).FirstOrDefault(p => p is not null),
@@ -2439,7 +2439,7 @@ public partial class WorldController : Node3D
     private List<CardDefinition> HeroDeck(Dictionary<CardDefinition, CardResource> cardData)
     {
         // À l'essai, une arme se joue avec toutes ses cartes, sans toucher au deck du joueur.
-        List<CardDefinition> deck = CardsOf(_trialWeapon?.Cards.Select(c => c.Id) ?? _progress.Deck.Concat(CardsAtHand()), _loadout, cardData);
+        List<CardDefinition> deck = CardsOf(_trialWeapon?.Cards.Select(c => c.Id) ?? _progress.Deck.Where(id => !IsStance(id)).Concat(CardsAtHand()).Concat(StancesOf(_loadout)), _loadout, cardData);
         if (Fatigue.ExhaustionCard is { } exhaustion)
         {
             for (int i = 0; i < _stamina.ExhaustionCards; i++)

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/high_orc.tres" id="high_orc"]
+
+[resource]
+script = ExtResource("script")
+Look = "forge"
+Id = "forges_2"
+Name = "Le Râtelier des ratées"
+Level = 21
+Rooms = 2
+Crowd = 1
+Style = 3
+Dwellers = [ExtResource("high_orc")]
+DwellerToughness = 0.5

@@ -26,7 +26,10 @@ public readonly record struct BlockGainedEvent(Combatant Combatant, int Amount);
 /// <summary>Un coup est en préparation (visible de tous).</summary>
 public readonly record struct StrikePreparedEvent(Combatant Source, Combatant Target, CardDefinition Card);
 
-/// <summary>Une lance vient d'être mise en arrêt.</summary>
+/// <summary>Un coup entièrement arrêté se paie : la garde rend ce qu'elle a à rendre.</summary>
+public readonly record struct RiposteEvent(Combatant Source, Combatant Target);
+
+/// <summary>Une arme se met en attente du premier venu.</summary>
 public readonly record struct BraceRaisedEvent(Combatant Source, CardDefinition Card);
 
 /// <summary>Quelqu'un a marché sur une lance en arrêt : il est stoppé net, les dégâts suivent.</summary>

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/giant_weaver.tres" id="giant_weaver"]
+[ext_resource type="Resource" path="res://Data/Monsters/rift_jackal.tres" id="rift_jackal"]
+[ext_resource type="Resource" path="res://Data/Monsters/dune_centipede.tres" id="dune_centipede"]
+
+[resource]
+script = ExtResource("script")
+Look = "nest"
+Id = "fileuses_3"
+Name = "La Chambre à louer"
+Level = 12
+Rooms = 2
+Crowd = 2
+Style = 2
+Dwellers = [ExtResource("giant_weaver"), ExtResource("rift_jackal")]
+DwellerToughness = 0.55
+Master = ExtResource("dune_centipede")
+MasterName = "Le Locataire"
+MasterToughness = 0.7
+BlowName = "Tapage nocturne"
+BlowDamage = 16
+BlowGround = 4
+BlowShape = 1
+BlowReach = 1
+AngryShape = 0
+AngryReach = 1
+Rage = 2
+AngryCry = "Il a un bail. Il compte bien le faire respecter."
+Story = "Mille pattes, et presque autant de clochettes de mouton, une à chacune. Voilà où elles passaient."

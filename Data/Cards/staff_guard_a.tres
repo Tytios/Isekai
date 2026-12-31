@@ -36,3 +36,4 @@ Strike = 0
 Effects = [SubResource("s0"), SubResource("s1")]
 Origin = "staff_guard"
 Path = 1
+IsStance = true

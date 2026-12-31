@@ -7,6 +7,11 @@
 [ext_resource type="Resource" path="res://Data/Monsters/fallen_archer.tres" id="fallen_archer"]
 [ext_resource type="Resource" path="res://Data/Cards/skill_no_relief.tres" id="gift"]
 [ext_resource type="Resource" path="res://Data/Items/garrison_register.tres" id="keepsake"]
+[ext_resource type="Resource" path="res://Data/Outings/garnison_1.tres" id="below1"]
+[ext_resource type="Resource" path="res://Data/Outings/garnison_2.tres" id="below2"]
+[ext_resource type="Resource" path="res://Data/Outings/garnison_3.tres" id="below3"]
+[ext_resource type="Resource" path="res://Data/Cards/outing_line.tres" id="deep0"]
+[ext_resource type="Resource" path="res://Data/Cards/outing_step.tres" id="deep1"]
 
 [resource]
 script = ExtResource("script")
@@ -23,8 +28,8 @@ Style = 3
 Dwellers = [ExtResource("fallen_knight"), ExtResource("fallen_archer")]
 Master = ExtResource("fallen_knight")
 MasterName = "Le Capitaine de garde"
-DwellerToughness = 0.7
-MasterToughness = 1.0
+DwellerToughness = 0.5
+MasterToughness = 0.7
 BlowName = "Formez la ligne"
 BlowDamage = 17
 BlowGround = 1
@@ -39,3 +44,8 @@ Keepsake = ExtResource("keepsake")
 Threshold = "En bas, des pas : dix, un arrêt, dix encore. La relève, à l’heure, depuis très longtemps."
 Hearsay = "« {lieu}, un fort, mais vers le bas. On leur avait dit de tenir jusqu’à la relève. Ils tiennent. »"
 Story = "Un registre. « Toujours pas de relève. Rien à signaler. » La même ligne, page après page."
+Below = [ExtResource("below1"), ExtResource("below2"), ExtResource("below3")]
+DeepCards = [ExtResource("deep0"), ExtResource("deep1")]
+OwnWay = 5
+HatchText = "Sous le registre, une trappe de service. Deux escaliers, taillés au même pas."
+LeadsTo = "citerne"

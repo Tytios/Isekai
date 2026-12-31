@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/axe_prepared.tres" id="st_axe_prepared"]
+[ext_resource type="Resource" path="res://Data/Cards/axe_guard.tres" id="st_axe_guard"]
 [ext_resource type="Resource" path="res://Data/Weapons/notched_axe.tres" id="wd_notched_axe"]
 [ext_resource type="Resource" path="res://Data/Weapons/dented_shield.tres" id="wd_dented_shield"]
 [ext_resource type="Resource" path="res://Data/Weapons/rusty_dagger.tres" id="wd_rusty_dagger"]
@@ -98,7 +100,7 @@ Lore = "Il avait un champ, avant. Il tient sa hache comme une bêche, et il s'ex
 Level = 2
 MaxHp = 11
 DecisionPoints = 8
-Deck = [ExtResource("sword_straight_strike_tres"), ExtResource("dagger_throw_tres"), ExtResource("sword_parry_tres")]
+Deck = [ExtResource("sword_straight_strike_tres"), ExtResource("dagger_throw_tres"), ExtResource("sword_parry_tres"), ExtResource("st_axe_guard"), ExtResource("st_axe_prepared")]
 AvoidLevelGap = 12
 CritChance = 4
 Visual = SubResource("visual")

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/fallen_archer.tres" id="fallen_archer"]
+[ext_resource type="Resource" path="res://Data/Monsters/fallen_knight.tres" id="fallen_knight"]
+
+[resource]
+script = ExtResource("script")
+Look = "garrison"
+Id = "garnison_2"
+Name = "L’Armurerie"
+Level = 14
+Rooms = 2
+Crowd = 2
+Style = 3
+Dwellers = [ExtResource("fallen_archer"), ExtResource("fallen_knight")]
+DwellerToughness = 0.5

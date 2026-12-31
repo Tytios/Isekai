@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/frost_elf.tres" id="frost_elf"]
+[ext_resource type="Resource" path="res://Data/Monsters/blue_venom_serpent.tres" id="blue_venom_serpent"]
+[ext_resource type="Resource" path="res://Data/Monsters/three_headed_hound.tres" id="three_headed_hound"]
+
+[resource]
+script = ExtResource("script")
+Look = "cistern"
+Id = "citerne_3"
+Name = "La Caisse"
+Level = 20
+Rooms = 2
+Crowd = 1
+Style = 4
+Dwellers = [ExtResource("frost_elf"), ExtResource("blue_venom_serpent")]
+DwellerToughness = 0.75
+Master = ExtResource("three_headed_hound")
+MasterName = "Les Trois Contrôleurs"
+MasterToughness = 0.5
+BlowName = "Contrôle général"
+BlowDamage = 21
+BlowGround = 2
+BlowShape = 1
+BlowReach = 1
+AngryShape = 0
+AngryReach = 2
+Rage = 3
+AngryCry = "« Reçu ! — Reçu ! — ... Reçu ? »"
+Story = "Dans la caisse, pas une pièce : des reçus. Tout l’argent du péage est passé en papier."

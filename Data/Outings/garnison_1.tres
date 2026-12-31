@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/fallen_knight.tres" id="fallen_knight"]
+[ext_resource type="Resource" path="res://Data/Monsters/fallen_archer.tres" id="fallen_archer"]
+
+[resource]
+script = ExtResource("script")
+Look = "garrison"
+Id = "garnison_1"
+Name = "Le Corps de garde"
+Level = 13
+Rooms = 2
+Crowd = 2
+Style = 3
+Dwellers = [ExtResource("fallen_knight"), ExtResource("fallen_archer")]
+DwellerToughness = 0.5

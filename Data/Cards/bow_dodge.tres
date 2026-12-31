@@ -30,3 +30,4 @@ AnimationName = "Back_Step"
 DelayedAnimationName = ""
 EvolutionLevel = 3
 Evolutions = [ExtResource("v0"), ExtResource("v1")]
+IsStance = true

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/outing_sluice.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="s_Push"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_Push")
+Distance = 2
+Radius = 1
+
+[resource]
+script = ExtResource("card")
+Id = "outing_sluice"
+Name = "Vanne ouverte"
+Description = "Tous ceux qui te touchent reculent de {push} cases. Et de leur dignité."
+Kind = 1
+Targeting = 1
+Cost = 3
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = true
+Effects = [SubResource("e0")]
+AnimationName = "Melee_2H_Attack_Spin"
+Strike = 0
+Illustration = ExtResource("art")

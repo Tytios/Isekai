@@ -169,7 +169,7 @@ public partial class WorldController
         var played = new SortedDictionary<string, int>(System.StringComparer.Ordinal);
         int swaps = 0, before = hero.Hp;
         ulong start = Time.GetTicksMsec();
-        List<string> deck = hero.Cards.DrawPile.Concat(hero.Cards.Hand).Concat(hero.Cards.Discard).Select(c => c.Definition.Name)
+        List<string> deck = hero.Cards.DrawPile.Concat(hero.Cards.Stances).Concat(hero.Cards.Hand).Concat(hero.Cards.Discard).Select(c => c.Definition.Name)
             .Concat(hero.Reserve?.Cards.DrawPile.Concat(hero.Reserve.Cards.Hand).Concat(hero.Reserve.Cards.Discard).Select(c => c.Definition.Name) ?? System.Array.Empty<string>())
             .Order(System.StringComparer.Ordinal).ToList();
         string who = string.Join(", ", foes.GroupBy(f => f.Data.Name).Select(g => g.Count() > 1 ? $"{g.Key} ×{g.Count()}" : g.Key).Order(System.StringComparer.Ordinal));

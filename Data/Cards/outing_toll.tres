@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/outing_toll.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="s_Damage"]
+[ext_resource type="Script" path="res://Scripts/Data/RobEffectResource.cs" id="s_Rob"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_Damage")
+Amount = 3
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("s_Rob")
+Points = 2
+
+[resource]
+script = ExtResource("card")
+Id = "outing_toll"
+Name = "Droit de passage"
+Description = "À 2 cases ou moins : {dmg} dégâts, et {rob} PD de moins à son prochain tour. Reçu sur demande."
+Kind = 0
+Targeting = 0
+Cost = 4
+MinRange = 1
+MaxRange = 2
+RequiresLineOfSight = true
+Effects = [SubResource("e0"), SubResource("e1")]
+AnimationName = "Interact"
+Strike = 0
+Illustration = ExtResource("art")

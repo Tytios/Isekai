@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="AdventurerResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/axe_prepared.tres" id="st_axe_prepared"]
 [ext_resource type="Script" path="res://Scripts/Data/AdventurerResource.cs" id="a"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="v"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/cuisinier.glb" id="m"]
@@ -42,6 +43,6 @@ MaxHp = 34
 DecisionPoints = 10
 FleeHealthRatio = 0.2
 Visual = SubResource("visual")
-Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2")]
+Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2"), ExtResource("st_axe_prepared")]
 Weapon = ExtResource("w")
 Role = 1

@@ -19,7 +19,7 @@ public partial class PhotoStudio : Node
     private const float Lens = 32f;
     private static readonly string[] Heads = { "head", "skull", "tete" };
     // Ces cartes-là montrent déjà leur arme, ou une pièce de collection.
-    private static readonly string[] Shot = { "sword_", "axe_", "dagger_", "bow_", "lance_", "staff_", "shield_", "trophy_", "fist_" };
+    private static readonly string[] Shot = { "sword_", "axe_", "dagger_", "bow_", "lance_", "staff_", "shield_", "trophy_" };
 
     private SubViewport _photo = null!;
     private SubViewport _depth = null!;

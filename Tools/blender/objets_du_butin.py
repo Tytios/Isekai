@@ -658,6 +658,166 @@ def flying_acid():
     return b.finish("acidball")
 
 
+# ───────────── Les cartes trouvées sous les donjons ─────────────
+
+
+def pit_prop():
+    """Deux étais, un linteau, et ce qu'ils retiennent encore."""
+    b = Builder()
+    for x, lean in ((-.62, .06), (.62, -.05)):
+        rod(b, (x, 0, 0), (x + lean, 0, 1.35), .13, "ecorce_i", r1=.11, sides=8)
+        rod(b, (x + lean * .25, 0, .30), (x + lean * .30, 0, .38), .145, "fer_i", r1=.145, sides=8)
+    rod(b, (-.92, 0, 1.46), (.92, 0, 1.40), .14, "bois_c", sides=8)
+    dice = random.Random(4)
+    for k in range(9):
+        lump(b, (-.85 + k * .21, dice.uniform(-.12, .16), 1.70 + dice.uniform(-.05, .13)), dice.uniform(.13, .21), ("roche_i", "roche_c"), k)
+    for x, y, r in ((-.24, -.2, .19), (.10, .05, .24), (.34, -.25, .13), (-.98, -.1, .16), (.98, 0, .18)):
+        lump(b, (x, y, r * .7), r, ("roche_i", "roche_c"), int(r * 100))
+    return b.finish("prop")
+
+
+def powder_keg():
+    b = Builder()
+    lathe(b, [(0, .40), (.22, .50), (.55, .55), (.88, .50), (1.10, .40)], ("bois_c",), sides=12)
+    for z, r in ((.14, .475), (.40, .555), (.70, .555), (.94, .475)):
+        cylinder(b, 0, 0, z, z + .07, r, "fer_i", segments=12)
+    points = [V((0, 0, 1.08)), V((.04, 0, 1.26)), V((.20, 0, 1.36)), V((.36, 0, 1.32)), V((.46, 0, 1.44))]
+    fang(b, points, [.05, .045, .045, .04, .035], ["lin"])
+    for k in range(8):
+        a = math.tau * k / 8
+        rod(b, points[-1], points[-1] + V((math.cos(a) * .24, 0, math.sin(a) * .24)), .035, "feu_c" if k % 2 else "feu", r1=.004, sides=4)
+    lump(b, points[-1], .08, ("feu_c",), 3)
+    return b.finish("keg")
+
+
+def silk_anchor():
+    """Un crochet au bout d'un fil gros comme le doigt."""
+    b = Builder()
+    fang(b, [V((0, 0, 1.9)), V((.03, 0, 1.5)), V((-.02, 0, 1.1)), V((0, 0, .72))], [.05, .06, .06, .07], ["blanc_i"])
+    for k in range(5):
+        rod(b, (0, 0, .62 + k * .075), (0, 0, .68 + k * .075), .13 - .012 * k, "lin", sides=9)
+    for turn in (0, 120, 240):
+        a = math.radians(turn + 12)
+        curl = [(0, .62), (.22, .28), (.46, .18), (.62, .36), (.64, .58)]
+        fang(b, [V((math.cos(a) * r, math.sin(a) * r, z)) for r, z in curl], [.09, .08, .07, .05, .008], ("fer_i", "fer_clair"))
+    return b.finish("anchor")
+
+
+def silk_curtain():
+    b = Builder()
+    rod(b, (-1.0, 0, 1.75), (1.0, 0, 1.80), .07, "ecorce_i", sides=7)
+    dice = random.Random(8)
+    ends = []
+    for k in range(9):
+        x, long = -.84 + k * .21, dice.uniform(1.05, 1.65)
+        points = [V((x + math.sin(t * 2.2 + k) * .04, 0, 1.76 - long * t / 4)) for t in range(5)]
+        fang(b, points, [.035, .03, .028, .026, .02], ["blanc_i"], sides=5)
+        ends.append(points)
+        if k % 3 == 1:
+            lump(b, points[-1], .11, ("lin", "lin_o"), k, squash=(.8, .8, 1.5))
+    for one, two in zip(ends, ends[1:]):
+        for t in (1, 2, 3):
+            low = (one[t] + two[t]) / 2 - V((0, 0, .09))
+            rod(b, one[t], low, .016, "blanc_i", sides=4)
+            rod(b, low, two[t], .016, "blanc_i", sides=4)
+    return b.finish("curtain")
+
+
+def held_line():
+    """Trois écus au coude à coude, les lances par-dessus."""
+    b = Builder()
+    for k, x in enumerate((-.62, 0, .62)):
+        y = -.06 * (k == 1)
+        shape = [V((x - .33, y, 1.05)), V((x - .30, y, .42)), V((x, y, .02)), V((x + .30, y, .42)), V((x + .33, y, 1.05))]
+        prism(b, shape, V((0, -.09, 0)), "bleu_i" if k != 1 else "bleu_c")
+        inner = [V((x, y - .09, .60)) + (p - V((x, y, .60))) * .55 for p in shape]
+        prism(b, inner, V((0, -.05, 0)), "fer_clair")
+        rod(b, (x + .12, .10, .1), (x + .12, .10, 1.72), .035, "bois_c", sides=6)
+        rod(b, (x + .12, .10, 1.70), (x + .12, .10, 2.02), .085, "fer_clair", r1=.006, sides=4)
+    return b.finish("line")
+
+
+def marching_boot():
+    b = Builder()
+    lathe(b, [(.30, .23), (.55, .24), (1.05, .30), (1.12, .33), (1.24, .33)], ("cuir_i", "cuir_i", "cuir_clair", "cuir_clair"), sides=9)
+    for k, (x, r) in enumerate(((0, .25), (.22, .23), (.44, .20), (.62, .15))):
+        lump(b, (x, 0, .20), r, ("cuir_i",), k + 1, squash=(1.05, .92, .80), rough=.03)
+    box(b, -.26, -.21, 0, .74, .21, .08, "suie")
+    box(b, -.26, -.20, .06, .06, .20, .14, "suie")
+    rod(b, (0, 0, .44), (0, 0, .52), .262, "fer_i", sides=9)
+    for k, z in enumerate((.42, .24, .06)):
+        rod(b, (-.72 - .10 * k, 0, z + .3), (-.36, 0, z + .3), .02, "lueur", r1=.045, sides=4)
+    return b.finish("boot")
+
+
+def toll_receipt():
+    b = Builder()
+    page = [V((-.62, .10, .05)), V((.50, .10, .05)), V((.56, .10, 1.62)), V((-.56, .10, 1.62))]
+    prism(b, page, V((0, .05, 0)), "parchemin")
+    for k in range(5):
+        rod(b, (-.40 + .02 * k, .06, 1.38 - .19 * k), (.36 - .16 * (k % 2), .06, 1.38 - .19 * k), .022, "suie", sides=4)
+    rod(b, (.26, .07, .34), (.26, 0, .34), .17, "sceau", sides=11)
+    for x, z, r in ((-.52, .20, .27), (-.20, .10, .24), (-.40, .52, .22)):
+        rod(b, (x, -.10, z), (x, -.20, z), r, "or_i", sides=12)
+        rod(b, (x, -.20, z), (x, -.23, z), r * .62, "miel_c", sides=6)
+    return b.finish("receipt")
+
+
+def sluice_gate():
+    b = Builder()
+    for x in (-.74, .74):
+        box(b, x - .13, -.16, 0, x + .13, .16, 1.85, "roche_i")
+    box(b, -.90, -.18, 1.80, .90, .18, 2.02, "roche_c")
+    for k in range(4):
+        box(b, -.60 + k * .30, -.05, .78, -.32 + k * .30, .05, 1.62, "bois_c" if k % 2 else "ecorce_i")
+    for z in (.92, 1.42):
+        box(b, -.60, -.09, z, .60, -.05, z + .08, "fer_i")
+    dice = random.Random(2)
+    for k in range(7):
+        x = -.50 + k * .165
+        fang(b, [V((x, 0, .74)), V((x, -.22, .46)), V((x * 1.25, -.55, .14)), V((x * 1.6, -.95, .03))], [.10, .12, .14, .05], ["mana_c" if k % 2 else "glace"])
+    for k in range(9):
+        lump(b, (dice.uniform(-.8, .8), dice.uniform(-.9, -.4), dice.uniform(.12, .38)), dice.uniform(.03, .07), ("glace_c",), k)
+    return b.finish("sluice")
+
+
+def bellows():
+    b = Builder()
+    leaf_shape = [(-.95, .05), (-.62, .36), (-.10, .46), (.34, .30), (.62, .09), (.62, -.09), (.34, -.30), (-.10, -.46), (-.62, -.36), (-.95, -.05)]
+    for z, lift, mat in ((.30, 0, "ecorce_i"), (.78, .30, "bois_c")):
+        prism(b, [V((x, y, z + lift * (.62 - x) * .5)) for x, y in leaf_shape], V((0, 0, .07)), mat)
+    for k in range(4):
+        t = (k + .5) / 4
+        ring = [V((x * (.94 - .05 * (k % 2)), y * (.94 - .08 * (k % 2)), .37 + t * (.42 + .30 * (.62 - x) * .5))) for x, y in leaf_shape]
+        prism(b, ring, V((0, 0, .11)), "cuir_i" if k % 2 else "cuir_clair")
+    rod(b, (.56, 0, .56), (1.12, 0, .50), .10, "fer_i", r1=.05, sides=8)
+    for y, z in ((0, .33), (0, 1.20)):
+        rod(b, (-.90, y, z), (-1.35, y, z + (.08 if z > 1 else -.04)), .06, "ecorce_i", sides=6)
+    for k in range(6):
+        a = math.radians(-30 + 12 * k)
+        rod(b, (1.16, 0, .50), (1.16 + math.cos(a) * (.55 + .12 * (k % 2)), 0, .50 + math.sin(a) * .6), .08, "feu_c" if k % 2 else "feu", r1=.006, sides=5)
+    return b.finish("bellows")
+
+
+def hot_iron():
+    """L'enclume, la lame encore rouge, le marteau qui retombe."""
+    b = Builder()
+    box(b, -.34, -.24, 0, .34, .24, .16, "maudit")
+    box(b, -.20, -.16, .16, .20, .16, .46, "maudit_c")
+    box(b, -.50, -.24, .46, .46, .24, .74, "maudit")
+    rod(b, (.44, 0, .62), (1.02, 0, .66), .16, "maudit_c", r1=.02, sides=8)
+    prism(b, [V((-.72, -.13, .76)), V((.42, -.07, .76)), V((.62, 0, .76)), V((.42, .07, .76)), V((-.72, .13, .76))], V((0, 0, .06)), "braise_c")
+    rod(b, (-.72, 0, .79), (-1.12, 0, .79), .05, "ecorce_i", sides=6)
+    rod(b, (-.62, .05, 1.92), (.16, 0, 1.16), .055, "bois_c", sides=7)
+    head = V((.20, 0, 1.12))
+    side = V((.70, 0, .72)).normalized()
+    rod(b, head - side * .30, head + side * .30, .17, "fer_clair", sides=6)
+    for k in range(9):
+        a = math.radians(15 + 19 * k)
+        rod(b, (.08 + math.cos(a) * .16, -.10, .86 + math.sin(a) * .06), (.08 + math.cos(a) * (.42 + .16 * (k % 2)), -.10, .86 + math.sin(a) * (.30 + .10 * (k % 3))), .026, "feu_c", r1=.004, sides=4)
+    return b.finish("anvil")
+
+
 def crossed_swords():
     """L'icône du jeu : deux épées croisées devant un éclat de mana."""
     b = Builder()
@@ -708,6 +868,15 @@ ART = {
     "magic_ward": (lambda: gem("ward", ("mana_i", "mana_c")), 14, 8, 430, 0, [(s.shell, MX, 600, 370, 400, s.CYAN), (s.glow, MX, MY, 260, s.CYAN, .8)], []),
     "skill_acid_spit": (flying_acid, 0, 0, 720, 0, [(s.glow, 500, 520, 400, GREEN, .8), (s.rush, 55, GREEN, 6, 210, 480)], [(s.drops, [(250, 640, 22), (330, 760, 16), (420, 700, 12)], GREEN)]),
     "icon": (crossed_swords, 0, 0, 760, 0, [(s.glow, MX, MY, 420, s.BLUE, .8), (s.ring, MX, MY, 400, s.CYAN, 3)], []),
+    "outing_prop": (pit_prop, 16, 8, 640, 0, [(s.smoke, MX, 930, 330, 40, s.GRAY * .7, 20)], []),
+    "outing_fuse": (powder_keg, 14, 12, 560, -8, [(s.glow, 560, 330, 260, s.ORANGE, .8)], [(s.shards, 560, 330, 210, np.array([1.0, .66, .16]), 12)]),
+    "outing_anchor": (silk_anchor, 18, 8, 560, 28, "web", []), "outing_curtain": (silk_curtain, 10, 4, 700, 0, [(s.glow, MX, MY, 380, s.WHITE, .3)], []),
+    "outing_line": (held_line, 14, 6, 690, 0, [(s.shell, MX, 600, 400, 400, s.CYAN)], []),
+    "outing_step": (marching_boot, 16, 12, 620, -10, [(s.rush, 90, s.BLUE, 7, 190, 480), (s.smoke, 250, 920, 240, 50, s.GRAY * .7, 16)], []),
+    "outing_toll": (toll_receipt, -14, 6, 560, 8, [(s.glow, MX, MY, 360, s.ORANGE, .4)], []),
+    "outing_sluice": (sluice_gate, 12, 16, 640, 0, [(s.glow, MX, 720, 380, s.BLUE, .7)], []),
+    "outing_bellows": (bellows, 8, 16, 760, -14, [(s.glow, 700, 520, 300, s.ORANGE, .9)], []),
+    "outing_forge": (hot_iron, 18, 12, 680, 0, [(s.glow, 440, 560, 360, s.ORANGE, .8)], []),
     "status_burn": (flame, 0, 6, 640, 0, [(s.glow, MX, 600, 420, s.ORANGE, .8)], []),
     "status_chill": (lambda: cluster("frost", ICE, ("glace", "glace_c")), 8, 10, 640, 0, [(s.glow, MX, 600, 400, FROST, .6), (s.shards, MX, 520, 390, FROST, 16)], []),
     "status_exhaustion": (candle, 8, 14, 540, 0, [(s.smoke, 430, 330, 60, 220, s.GRAY, 16)], []), "status_hobble": (shackle, 14, 6, 700, 0, [(s.glow, MX, MY, 300, s.STEEL, .35)], []),

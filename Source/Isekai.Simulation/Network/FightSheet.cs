@@ -21,7 +21,7 @@ public sealed record LitterSheet(int Q, int R, CardSheet Card);
 /// <summary>L'arme dans le dos d'un combattant, avec ses cartes dans l'ordre de la pioche.</summary>
 public sealed record ReserveSheet(string Name, List<CardSheet> Deck, int Power, int SpellPower, int CritChance, List<string> Combos, Flourish Flourish = Flourish.None, bool TwoBlades = false)
 {
-    public static ReserveSheet Of(WeaponSet set) => new(set.Name, set.Cards.DrawPile.Select(card => CardSheet.Of(card.Definition)).ToList(), set.Power, set.SpellPower, set.CritChance, set.Combos.Select(c => c.Id).ToList(), set.Flourish, set.HasTwoBlades);
+    public static ReserveSheet Of(WeaponSet set) => new(set.Name, set.Cards.DrawPile.Concat(set.Cards.Stances).Select(card => CardSheet.Of(card.Definition)).ToList(), set.Power, set.SpellPower, set.CritChance, set.Combos.Select(c => c.Id).ToList(), set.Flourish, set.HasTwoBlades);
 
     public WeaponSet? Build(Func<CardSheet, CardDefinition?> card, Func<string, ComboDefinition?> combo, IRandom shuffle)
     {
@@ -75,7 +75,7 @@ public sealed record FighterSheet(int Id, string Name, string Type, Team Team, i
     public bool HasTwoBlades { get; init; }
 
     public static FighterSheet Of(Combatant c) => new(c.Id, c.Name, c.DefinitionId, c.Team, c.Level, c.MaxHp, c.Hp, c.BaseDecisionPoints, c.Position.Q, c.Position.R,
-        c.Cards.DrawPile.Select(card => CardSheet.Of(card.Definition)).ToList(), c.Cards.Belt.Select(card => CardSheet.Of(card.Definition)).ToList(), c.Combos.Select(combo => combo.Id).ToList(), c.Ai)
+        c.Cards.DrawPile.Concat(c.Cards.Stances).Select(card => CardSheet.Of(card.Definition)).ToList(), c.Cards.Belt.Select(card => CardSheet.Of(card.Definition)).ToList(), c.Combos.Select(combo => combo.Id).ToList(), c.Ai)
     {
         KeptDecisionPoints = c.KeptDecisionPoints,
         Pace = c.Pace,

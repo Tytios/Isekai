@@ -29,3 +29,4 @@ DelayedAnimationName = ""
 Effects = [SubResource("s0")]
 Origin = "sword_parry"
 Path = 1
+IsStance = true

@@ -28,6 +28,31 @@ public class OutingsTests
         Assert.Equal(6, seen.Count);
     }
 
+    /// <summary>Le passage propre à un donjon est toujours proposé ; l'autre reste une vraie question.</summary>
+    [Fact]
+    public void ADungeonsOwnWay_IsAlwaysOffered()
+    {
+        var others = new HashSet<OutingWay>();
+        for (int number = 1; number <= 40; number++)
+        {
+            (OutingWay left, OutingWay right) = Outings.Ways(7, "forge", number, 1, OutingWay.Heat);
+            Assert.NotEqual(left, right);
+            Assert.Contains(OutingWay.Heat, new[] { left, right });
+            others.Add(left == OutingWay.Heat ? right : left);
+        }
+
+        Assert.Equal(3, others.Count);
+    }
+
+    [Fact]
+    public void Toll_BuysAQuietWay_AndPaysNothing()
+    {
+        Assert.True(Outings.Price(OutingWay.Toll, 18) > 0);
+        Assert.Equal(0, Outings.Hoard(18, OutingWay.Toll) + Outings.Finds(OutingWay.Toll) + Outings.Price(OutingWay.Crowd, 18));
+        Assert.True(Outings.Crowds(OutingWay.Toll, 2)[0] < Outings.Crowds(OutingWay.Water, 2)[0]);
+        Assert.Equal(1, Outings.Crowds(OutingWay.Relief, 2)[0]);
+    }
+
     [Fact]
     public void Floors_AreNewWalls_EachTime()
     {

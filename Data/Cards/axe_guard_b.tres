@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r2")
-Amount = 11
+Amount = 9
 AmountPerLevel = 2
 
 [resource]
@@ -31,3 +31,4 @@ Strike = 0
 Effects = [SubResource("s0")]
 Origin = "axe_guard"
 Path = 2
+IsStance = true

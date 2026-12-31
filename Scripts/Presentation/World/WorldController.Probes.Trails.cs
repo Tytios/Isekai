@@ -236,7 +236,7 @@ public partial class WorldController
 
     private void ProbeLessons()
     {
-        List<WeaponResource> unknown = _weaponsById.Values.Where(w => w.Slot == EquipSlot.MainHand && w.Cards.Count(c => !c.IsMagic) > 2 && w.Cards.All(c => !Masters(c.Id))).ToList();
+        List<WeaponResource> unknown = _weaponsById.Values.Where(w => w.Slot == EquipSlot.MainHand && w.Cards.Count(c => !c.IsMagic && !c.IsStance) > 1 && w.Cards.All(c => !Masters(c.Id))).ToList();
         if (unknown.FirstOrDefault() is not { } weapon)
         {
             return;
@@ -244,7 +244,7 @@ public partial class WorldController
 
         List<string> cards = weapon.Cards.Where(c => !c.IsMagic).Select(c => c.Id).ToList();
         GainWeapon(weapon);
-        Probe(cards.Count(Masters) == 2 && cards.Where(Masters).Any(IsAttack), $"{weapon.Id} ne donne pas deux cartes pour commencer");
+        Probe(cards.Where(Masters).Count(id => !IsStance(id)) == 1 && cards.Where(Masters).Any(IsAttack) && cards.Where(IsStance).All(Masters), $"{weapon.Id} ne donne pas un coup et ses postures pour commencer");
     }
 
     /// <summary>« --show=trail:Smoke », « --show=melee[:help|:all] », « --show=plea » : voir sans attendre que ça arrive.</summary>

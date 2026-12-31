@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/axe_prepared.tres" id="st_axe_prepared"]
 [ext_resource type="Resource" path="res://Data/Items/cursed_gauntlets.tres" id="gear_cursed_gauntlets"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="r0"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/grand_orc.glb" id="r1"]
@@ -96,7 +97,7 @@ Lore = "Il a un nom, des ancêtres et un sens de l’honneur. Il te laissera ram
 Level = 19
 MaxHp = 106
 DecisionPoints = 12
-Deck = [ExtResource("r10"), ExtResource("r11"), ExtResource("r12")]
+Deck = [ExtResource("r10"), ExtResource("r11"), ExtResource("r12"), ExtResource("st_axe_prepared")]
 Armor = 4
 SeeksContact = true
 Temperament = 0

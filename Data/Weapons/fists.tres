@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="WeaponResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/fist_prepared.tres" id="st_fist_prepared"]
 [ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="script"]
 [ext_resource type="Resource" path="res://Data/Cards/fist_jab.tres" id="fist_jab_tres"]
 [ext_resource type="Resource" path="res://Data/Cards/fist_hook.tres" id="fist_hook_tres"]
@@ -14,4 +15,4 @@ Name = "Poings nus"
 Description = "Toujours sur toi. Gratuits. Ni repris, ni échangés."
 Family = "fists"
 Icon = ExtResource("leather_gloves_png")
-Cards = [ExtResource("fist_jab_tres"), ExtResource("fist_jab_tres"), ExtResource("fist_hook_tres"), ExtResource("fist_kick_tres"), ExtResource("fist_guard_tres"), ExtResource("fist_guard_tres")]
+Cards = [ExtResource("fist_jab_tres"), ExtResource("fist_jab_tres"), ExtResource("fist_hook_tres"), ExtResource("fist_kick_tres"), ExtResource("fist_guard_tres"), ExtResource("fist_guard_tres"), ExtResource("st_fist_prepared")]

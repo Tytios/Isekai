@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/blue_venom_serpent.tres" id="blue_venom_serpent"]
+[ext_resource type="Resource" path="res://Data/Monsters/frost_elf.tres" id="frost_elf"]
+
+[resource]
+script = ExtResource("script")
+Look = "cistern"
+Id = "citerne_1"
+Name = "Le Guichet"
+Level = 18
+Rooms = 2
+Crowd = 1
+Style = 4
+Dwellers = [ExtResource("blue_venom_serpent"), ExtResource("frost_elf")]
+DwellerToughness = 0.9

@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="script"]
 [ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="BlockEffectResource"]
-[ext_resource type="Texture2D" path="res://Assets/CardArt/bone_guard.png" id="bone_guard_png"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/fist_guard.png" id="bone_guard_png"]
 
 [sub_resource type="Resource" id="f0"]
 script = ExtResource("BlockEffectResource")
-Amount = 5
+Amount = 4
 
 [resource]
 script = ExtResource("script")
@@ -17,7 +17,7 @@ Absorbe {block} dégâts."
 Kind = 1
 Family = "fists"
 Targeting = 1
-Cost = 3
+Cost = 2
 MinRange = 0
 MaxRange = 0
 RequiresLineOfSight = false
@@ -25,3 +25,4 @@ Effects = [SubResource("f0")]
 AnimationName = "Melee_Block"
 Strike = 0
 Illustration = ExtResource("bone_guard_png")
+IsStance = true

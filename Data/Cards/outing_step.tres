@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/outing_step.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="s_Damage"]
+[ext_resource type="Script" path="res://Scripts/Data/StrideEffectResource.cs" id="s_Stride"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_Damage")
+Amount = 4
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("s_Stride")
+Steps = 2
+
+[resource]
+script = ExtResource("card")
+Id = "outing_step"
+Name = "Un pas, un coup"
+Description = "{dmg} dégâts au contact, puis {steps} pas de plus ce tour-ci. Règlement, article 1."
+Kind = 0
+Targeting = 0
+Cost = 4
+MinRange = 1
+MaxRange = 1
+RequiresLineOfSight = true
+Effects = [SubResource("e0"), SubResource("e1")]
+AnimationName = "Melee_1H_Attack_Stab"
+Strike = 1
+Illustration = ExtResource("art")

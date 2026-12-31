@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="AdventurerResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/staff_prepared.tres" id="st_staff_prepared"]
+[ext_resource type="Resource" path="res://Data/Cards/staff_guard.tres" id="st_staff_guard"]
 [ext_resource type="Script" path="res://Scripts/Data/AdventurerResource.cs" id="a"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="v"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/soigneuse.glb" id="m"]
@@ -43,7 +45,7 @@ MaxHp = 22
 DecisionPoints = 10
 FleeHealthRatio = 0.2
 Visual = SubResource("visual")
-Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2"), ExtResource("c3")]
+Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2"), ExtResource("c3"), ExtResource("st_staff_guard"), ExtResource("st_staff_prepared")]
 Weapon = ExtResource("w")
 Role = 2
 IsHealer = true

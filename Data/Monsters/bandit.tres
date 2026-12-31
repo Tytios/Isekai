@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/sword_prepared_strike.tres" id="st_sword_prepared_strike"]
 [ext_resource type="Resource" path="res://Data/Weapons/rusty_dagger.tres" id="wd_rusty_dagger"]
 [ext_resource type="Resource" path="res://Data/Weapons/dented_shield.tres" id="wd_dented_shield"]
 [ext_resource type="Resource" path="res://Data/Weapons/notched_axe.tres" id="wd_notched_axe"]
@@ -99,7 +100,7 @@ Lore = "Il avait un métier, avant. Il en parle quand il a bu, et personne ne le
 Level = 4
 MaxHp = 18
 DecisionPoints = 10
-Deck = [ExtResource("sword_straight_strike_tres"), ExtResource("dagger_throw_tres"), ExtResource("sword_parry_tres")]
+Deck = [ExtResource("sword_straight_strike_tres"), ExtResource("dagger_throw_tres"), ExtResource("sword_parry_tres"), ExtResource("st_sword_prepared_strike")]
 AvoidLevelGap = 12
 CritChance = 8
 Visual = SubResource("visual")

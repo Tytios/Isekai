@@ -17,7 +17,7 @@ namespace Isekai.Presentation.World;
 
 /// <summary>
 /// Le butin provisoire, dans tous les donjons (demande de l'auteur du 31/12/2026) : rien n'est à soi avant d'être ressorti, ou
-/// d'avoir battu le maître. Et l'expédition (demande de l'auteur du 30/12/2026, essai sur les Caves du Vieux-Moulin) : sous le maître, une trappe ; en
+/// d'avoir battu le maître. Et l'expédition (demande de l'auteur du 30/12/2026, d'abord aux Caves du Vieux-Moulin, puis partout, chaque donjon avec son passage à lui) : sous le maître, une trappe ; en
 /// bas de chaque étage, remonter ou s'enfoncer. Rien n'est acquis avant d'être remonté. Règles : <see cref="Outings"/>.
 /// </summary>
 /// <remarks>
@@ -30,8 +30,6 @@ public partial class WorldController
 
     /// <summary>L'étage à partir duquel on rapporte de quoi trouver un autre donjon.</summary>
     private const int ClueDepth = 3;
-
-    private const string ClueSite = "carriere";
 
     /// <summary>La sortie en cours, dans un donjon qui a des étages.</summary>
     private Outing? _outing;
@@ -87,7 +85,7 @@ public partial class WorldController
     private void OpenHatch(DungeonSite home)
     {
         StopWalking();
-        _choiceMenu.Open("La trappe", $"{(OnAFloor ? "Deux passages descendent." : "Sous la paille, une trappe. En dessous, deux passages, et un courant d’air qui sent la farine.")}\n{StakeText()}{BagText(home)}", () => HatchChoices(home).ToList(), leave: "ATTENDRE");
+        _choiceMenu.Open("La trappe", $"{(OnAFloor ? "Deux passages descendent." : GameTranslation.Say(home.Data.HatchText))}\n{StakeText()}{BagText(home)}", () => HatchChoices(home).ToList(), leave: "ATTENDRE");
     }
 
     /// <summary>Remonter d'abord : c'est le choix qu'on oublie.</summary>
@@ -98,23 +96,40 @@ public partial class WorldController
             yield return ClimbChoice();
         }
 
-        (OutingWay left, OutingWay right) = Outings.Ways(Seed, home.Data.Id, _outing?.Number ?? RecordOf(home).Count + 1, DepthNow + 1);
+        (OutingWay left, OutingWay right) = Outings.Ways(Seed, home.Data.Id, _outing?.Number ?? RecordOf(home).Count + 1, DepthNow + 1, OwnWayOf(home));
         foreach (OutingWay way in new[] { left, right })
         {
+            int price = Outings.Price(way, home.Data.Below[DepthNow].Level);
             (string label, string hint) = way switch
             {
+                OutingWay.Rubble => ("L’ÉBOULIS", "Des gravats partout : on trébuche en chargeant. Dessous, un filon de fer."),
+                OutingWay.Silk => ("LA SOIE", "Des toiles dans chaque salle. Ça colle, ça brûle, et ça se vend."),
+                OutingWay.Relief => ("LA RELÈVE", "Un seul garde par salle : le meilleur. Il a une carte sur lui."),
+                OutingWay.Toll => ("LE PÉAGE", "Tu paies, ils s’écartent presque tous. En échange, rien à prendre."),
+                OutingWay.Heat => ("LA FOURNAISE", "Il pleut des braises. Au bout, tu retrempes ton arme : +1 dégât jusqu’à la sortie."),
                 OutingWay.Dark => ("LE NOIR", "On y voit à deux cases. Personne n’a pu fouiller avant toi : pièces rares."),
                 OutingWay.Water => ("L’EAU", "Elle monte pendant qu’on se bat. Elle a charrié plein de choses."),
                 _ => ("LA FOULE", "Du monde dans chaque salle. Et tous les poches pleines."),
             };
             yield return new MenuChoice(label, () =>
             {
+                if (!_purse.TrySpend(price))
+                {
+                    return "Le péage n’accepte ni promesses, ni œufs.";
+                }
+
                 _choiceMenu.Close();
                 _ = ThroughTheDoor(() => GoDeeper(home, way));
                 return null;
-            }, _stamina.CanEngage, hint) { Glyph = way switch { OutingWay.Dark => "dark", OutingWay.Water => "water", _ => "people" } };
+            }, _stamina.CanEngage && _purse.Copper >= price, hint)
+            {
+                Glyph = way switch { OutingWay.Dark => "dark", OutingWay.Water => "water", OutingWay.Rubble => "down", OutingWay.Silk => "chain", OutingWay.Relief => "shield", OutingWay.Toll => "coin", OutingWay.Heat => "fire", _ => "people" },
+                Needs = price == 0 ? System.Array.Empty<MenuNeed>() : new[] { new MenuNeed(null, "Le passage", Coins.Text(price), _purse.Copper >= price) },
+            };
         }
     }
+
+    private static OutingWay? OwnWayOf(DungeonSite home) => home.Data.OwnWay == OutingWay.Crowd ? null : home.Data.OwnWay;
 
     private MenuChoice ClimbChoice() => new("REMONTER", () =>
     {
@@ -272,13 +287,25 @@ public partial class WorldController
             found[rares[random.Next(0, rares.Count)].Id] = 1;
         }
 
+        if (_outingHome!.Data is { OwnPrize: { } prize } home && outing.Way == home.OwnWay)
+        {
+            found[prize.Id] = found.GetValueOrDefault(prize.Id) + home.OwnPrizeCount;
+        }
+
+        string heat = string.Empty;
+        if (Outings.Tempers(outing.Way))
+        {
+            outing.TemperBlade();
+            heat = "\nLe feu est encore bon : ton arme ressort plus dure. +1 dégât jusqu’à la sortie.";
+        }
+
         (copper, found) = ShareChest(floor.Data.Name.ToUpperInvariant(), copper, found, random);
         Game.Instance.Audio.Play(Sfx.Coins);
         NoteRares(found.Keys);
         string loot = string.Join(", ", found.Select(f => $"{ItemName(f.Key)} ×{f.Value}").Append(Coins.Text(copper)));
         Log.Info(LogCategory, $"Coffre de l'étage {outing.Depth} : {loot}.");
-        List<CardResource> cards = floor.Data.Master is null ? new List<CardResource>() : FloorCards(outing, random);
-        string inside = $"Dans le coffre : {loot}.{RareText(found.Keys)}";
+        List<CardResource> cards = floor.Data.Master is null && !Outings.HoldsCard(outing.Way) ? new List<CardResource>() : FloorCards(outing, random);
+        string inside = $"Dans le coffre : {loot}.{RareText(found.Keys)}{heat}";
         if (cards.Count > 0)
         {
             _choiceMenu.Open(floor.Data.Name, $"{inside}\nLa carte choisie se joue dès maintenant. Elle est à toi si tu remontes.", () => cards.Select(card => new MenuChoice(card.Name.ToUpperInvariant(), () =>
@@ -343,7 +370,7 @@ public partial class WorldController
         Log.Info(LogCategory, $"Expédition {outing.Number} : remonté de l'étage {outing.Depth}, {haul}, cartes : {string.Join(", ", outing.Cards)}.");
         string next = NextGoal(outing.Haul(_inventory.Items).Keys.ToList());
         string cards = string.Concat(learnt.Select(c => $"\n[ SYSTÈME ]  Compétence acquise : {c.Name.ToUpperInvariant()}. À placer dans le deck au feu de camp."));
-        _choiceMenu.Open("De l’air", $"Cette fois, c’est à toi : {haul}.{cards}{Clue(before, outing.Depth)}{next}", () => System.Array.Empty<MenuChoice>());
+        _choiceMenu.Open("De l’air", $"Cette fois, c’est à toi : {haul}.{cards}{Clue(home, before, outing.Depth)}{next}", () => System.Array.Empty<MenuChoice>());
     }
 
     /// <summary>À quoi sert ce qu'on rapporte : l'arme ou la pièce de tenue la plus proche d'être faite.</summary>
@@ -371,9 +398,9 @@ public partial class WorldController
     }
 
     /// <summary>Assez bas, on trouve de quoi aller ailleurs : un autre donjon, avec sa règle à lui.</summary>
-    private string Clue(OutingRecord before, int depth)
+    private string Clue(DungeonSite home, OutingRecord before, int depth)
     {
-        if (before.Deepest >= ClueDepth || depth < ClueDepth || SiteOf(ClueSite) is not { } other || _fog.Explored.Contains(other.Cell))
+        if (before.Deepest >= ClueDepth || depth < ClueDepth || SiteOf(home.Data.LeadsTo) is not { } other || _fog.Explored.Contains(other.Cell))
         {
             return string.Empty;
         }
@@ -432,10 +459,10 @@ public partial class WorldController
     private bool IsSafeBelow(string id)
         => _itemsById.GetValueOrDefault(id) is { } item && (item.Gear != GearKind.None || item.IsRare || _dungeonSites.Any(s => s.Data.Keepsake?.Id == id));
 
-    /// <summary>Développement, « --show=hatch[:menu] » : au bord de la trappe, dans la salle du maître déjà vidée ; « floor:Dark » : à l'étage 1 (« :end » : au fond) ; « floor:Dark:bag » : devant le sac perdu ; « floor:Crowd:guard » : devant le coffre de l'étage 3 (« :climb » : puis remonté).</summary>
+    /// <summary>Développement, « --show=hatch[:menu] » : au bord de la trappe, dans la salle du maître déjà vidée ; « floor:Dark » : à l'étage 1 (« :end » : au fond) ; « floor:Dark:bag » : devant le sac perdu ; « floor:Heat:forges:fight » : en plein combat, dans le donjon nommé ; « floor:Crowd:guard » : devant le coffre de l'étage 3 (« :climb » : puis remonté).</summary>
     private async Task ShowOuting(string[] scene)
     {
-        DungeonSite site = _dungeonSites.First(IsDeep);
+        DungeonSite site = scene.Select(SiteOf).FirstOrDefault(s => s is not null) ?? _dungeonSites.First(IsDeep);
         StandOn(site.Cell);
         Refreshed();
         _crewOverride = false;
@@ -448,6 +475,12 @@ public partial class WorldController
             }
 
             GoDeeper(site, System.Enum.Parse<OutingWay>(scene.ElementAtOrDefault(1) ?? "Crowd"));
+            if (scene.Contains("fight"))
+            {
+                FightRoom(_guards[0].Man, surprise: true);
+                return;
+            }
+
             if (scene.ElementAtOrDefault(2) is "guard" or "climb")
             {
                 GoDeeper(site, OutingWay.Water);

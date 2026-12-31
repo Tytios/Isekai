@@ -389,9 +389,9 @@ public partial class CombatHud : CanvasLayer
             button,
             entry.Art,
             $"{definition.Name.ToUpperInvariant()}{(definition.Level > 1 ? $" · NIV. {definition.Level}" : string.Empty)}",
-            $"{entry.Cost} PD{(definition.ManaCost > 0 ? $"  ·  {definition.ManaCost} MANA" : string.Empty)}{entry.Details}{(definition.ItemId switch { null => string.Empty, "find" => "  ·  RAMASSÉE", _ => "  ·  CEINTURE" })}\n{entry.Text ?? definition.Description}",
+            $"{entry.Cost} PD{(definition.ManaCost > 0 ? $"  ·  {definition.ManaCost} MANA" : string.Empty)}{entry.Details}{(definition.ItemId switch { null => definition.IsStance ? definition.IsGuard ? "  ·  GARDE" : "  ·  COUP PRÉPARÉ" : string.Empty, "find" => "  ·  RAMASSÉE", _ => "  ·  CEINTURE" })}\n{entry.Text ?? definition.Description}",
             entry.Xp,
-            accent: definition.ItemId is not null ? Inks.Gold : definition.Kind == CardKind.Status ? Inks.Amethyst : null,
+            accent: definition.ItemId is not null ? Inks.Gold : definition.IsStance ? Inks.Halo : definition.Kind == CardKind.Status ? Inks.Amethyst : null,
             path: entry.Path);
     }
 

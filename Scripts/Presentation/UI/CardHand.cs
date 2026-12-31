@@ -35,6 +35,8 @@ public partial class CardHand : Control
     private const float ArcDrop = 7f;
     private const float Smoothing = 16f;
     private const float DragThreshold = 18f;
+    /// <summary>L'écart entre les cartes piochées et les postures, qui se choisissent à part.</summary>
+    private const float StanceGap = 46f;
 
     private static readonly Color ArrowColor = Inks.Halo;
     private static readonly Color ArrowLocked = Inks.Ember;
@@ -137,14 +139,16 @@ public partial class CardHand : Control
 
         int count = _entries.Count;
         float t = 1f - Mathf.Exp(-Smoothing * (float)delta);
-        float spacing = count <= 1 ? 0f : Mathf.Min(CardSize.X * RestScale * 0.92f, (Size.X - CardSize.X) / (count - 1));
+        int firstStance = _entries.FindIndex(e => e.Card.Definition.IsStance);
+        float gap = firstStance > 0 ? StanceGap : 0f;
+        float spacing = count <= 1 ? 0f : Mathf.Min(CardSize.X * RestScale * 0.92f, (Size.X - CardSize.X - gap) / (count - 1));
         int hoveredIndex = _hovered is null ? -1 : _entries.IndexOf(_hovered);
 
         for (int i = 0; i < count; i++)
         {
             Entry entry = _entries[i];
             float offset = i - (count - 1) / 2f;
-            var target = new Vector2(Size.X / 2f + offset * spacing, Size.Y - CardSize.Y + Mathf.Abs(offset) * Mathf.Abs(offset) * ArcDrop);
+            var target = new Vector2(Size.X / 2f + offset * spacing + (firstStance <= 0 ? 0f : i < firstStance ? -gap / 2f : gap / 2f), Size.Y - CardSize.Y + Mathf.Abs(offset) * Mathf.Abs(offset) * ArcDrop);
             float rotation = Mathf.DegToRad(offset * FanDegrees);
             float scale = RestScale;
 

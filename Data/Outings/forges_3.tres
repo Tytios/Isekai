@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/high_orc.tres" id="high_orc"]
+[ext_resource type="Resource" path="res://Data/Monsters/death_knight.tres" id="death_knight"]
+
+[resource]
+script = ExtResource("script")
+Look = "forge"
+Id = "forges_3"
+Name = "L’Arrière-boutique"
+Level = 22
+Rooms = 2
+Crowd = 1
+Style = 3
+Dwellers = [ExtResource("high_orc")]
+DwellerToughness = 0.45
+Master = ExtResource("death_knight")
+MasterName = "Le Client"
+MasterToughness = 0.55
+BlowName = "Réclamation"
+BlowDamage = 26
+BlowGround = 1
+BlowShape = 1
+BlowReach = 1
+AngryShape = 2
+AngryReach = 1
+Rage = 3
+AngryCry = "« J’ai payé d’avance. »"
+Story = "Il venait chercher sa commande : une lame à la taille d’un enfant. Sur le bon, le nom de l’enfant a été gratté. Proprement."

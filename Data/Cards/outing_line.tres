@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/outing_line.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="s_Block"]
+[ext_resource type="Script" path="res://Scripts/Data/RiposteEffectResource.cs" id="s_Riposte"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_Block")
+Amount = 5
+AmountPerLevel = 1
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("s_Riposte")
+Damage = 5
+DamagePerLevel = 1
+Push = 1
+Reach = 1
+
+[resource]
+script = ExtResource("card")
+Id = "outing_line"
+Name = "Tenir la ligne"
+Description = "Pare {block} dégâts. Un coup arrêté rend {riposte} dégâts et repousse de {push} case."
+Kind = 1
+Targeting = 1
+Cost = 4
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = true
+Effects = [SubResource("e0"), SubResource("e1")]
+AnimationName = "Melee_Block"
+Strike = 0
+Illustration = ExtResource("art")

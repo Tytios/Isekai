@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="WeaponResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/dagger_prepared.tres" id="st_dagger_prepared"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_parry.tres" id="st_dagger_parry"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Items/steel_dagger.png" id="r0"]
 [ext_resource type="Resource" path="res://Data/Cards/dagger_stab.tres" id="r1"]
 [ext_resource type="Resource" path="res://Data/Cards/dagger_flurry.tres" id="r2"]
@@ -18,7 +20,7 @@ Icon = ExtResource("r0")
 Family = "dagger"
 Slot = 0
 TwoHanded = false
-Cards = [ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6")]
+Cards = [ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("st_dagger_parry"), ExtResource("st_dagger_prepared")]
 Combos = [ExtResource("r7"), ExtResource("r8")]
 Look = ExtResource("r9")
 Id = "steel_dagger"

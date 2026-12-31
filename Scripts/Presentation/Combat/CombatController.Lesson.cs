@@ -61,7 +61,7 @@ public partial class CombatController
 
     /// <summary>De quoi se mettre en garde, si on ne l'est pas encore.</summary>
     public CardInstance? LessonGuard()
-        => _plan is not { } plan || plan.Ghost.OnGuard ? null : plan.Ghost.Cards.Hand.FirstOrDefault(c => c.Definition.IsGuard && View.CanPlay(plan.Ghost, c));
+        => _plan is not { } plan || plan.Ghost.OnGuard ? null : plan.Ghost.Cards.Playable.FirstOrDefault(c => c.Definition.IsGuard && View.CanPlay(plan.Ghost, c));
 
     private void TickLesson()
     {

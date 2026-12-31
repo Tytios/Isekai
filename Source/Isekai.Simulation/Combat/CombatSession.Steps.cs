@@ -73,15 +73,15 @@ public sealed partial class CombatSession
 
     public Combatant? ById(int? id) => id is null ? null : _combatants.FirstOrDefault(c => c.Id == id);
 
-    /// <summary>La carte que désigne ce geste, dans la main ou à la ceinture.</summary>
+    /// <summary>La carte que désigne ce geste, dans la main ou à portée de main (postures, ceinture).</summary>
     public static CardInstance? CardOf(Combatant actor, CardStep step)
-        => (step.Belt ? actor.Cards.Belt : actor.Cards.Hand).ElementAtOrDefault(step.Index);
+        => (step.Belt ? actor.Cards.AtHand : actor.Cards.Hand).ElementAtOrDefault(step.Index);
 
     /// <summary>Le geste qui jouerait cette carte.</summary>
     public static CardStep StepOf(Combatant actor, CardInstance card, Combatant? target)
     {
         int inHand = IndexOf(actor.Cards.Hand, card);
-        return new CardStep(actor.Id, inHand < 0, inHand < 0 ? IndexOf(actor.Cards.Belt, card) : inHand, target?.Id);
+        return new CardStep(actor.Id, inHand < 0, inHand < 0 ? IndexOf(actor.Cards.AtHand.ToList(), card) : inHand, target?.Id);
     }
 
     /// <summary>
@@ -136,7 +136,7 @@ public sealed partial class CombatSession
             Mix((c.HasPlayed ? 1 : 0) + (c.HasPressed ? 2 : 0) + (c.HasParried ? 4 : 0) + (c.AttacksMade * 8) + (c.CarriedDecisionPoints * 256) + (c.OnGuard ? 65536 : 0) + (c.HasOpening ? 131072 : 0));
             Mix(c.LastChances * 8 + c.StatusWards);
             Mix(c.Cards.DrawPile.Count);
-            foreach (CardInstance card in c.Cards.Hand.Concat(c.Cards.Belt))
+            foreach (CardInstance card in c.Cards.Playable)
             {
                 foreach (char letter in card.Definition.Id)
                 {

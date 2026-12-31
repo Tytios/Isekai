@@ -51,3 +51,6 @@ Hearsay = "« Le vieux moulin, {lieu}. Les gobelins y vont pour la farine. Il n�
 Story = "Sur le mur du fond, des traits de craie : un par sac livré, vingt ans de sacs. Le dernier trait s’arrête au milieu."
 Below = [ExtResource("below1"), ExtResource("below2"), ExtResource("below3"), ExtResource("below4"), ExtResource("below5")]
 DeepCards = [ExtResource("deep_blast"), ExtResource("deep_hook"), ExtResource("deep_glue"), ExtResource("deep_wall")]
+HatchText = "Sous la paille, une trappe. En dessous, deux passages, et un courant d’air qui sent la farine."
+LeadsTo = "carriere"
+HasHiddenWay = true

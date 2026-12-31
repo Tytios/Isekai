@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/outing_prop.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="s_Block"]
+[ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="s_Ground"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_Block")
+Amount = 3
+AmountPerLevel = 1
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("s_Ground")
+Kind = 4
+Radius = 1
+
+[resource]
+script = ExtResource("card")
+Id = "outing_prop"
+Name = "Étai"
+Description = "Pare {block} dégâts, et des gravats tout autour : on n’arrive plus sur toi, on trébuche."
+Kind = 1
+Targeting = 1
+Cost = 3
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = true
+Effects = [SubResource("e0"), SubResource("e1")]
+AnimationName = "Melee_Block"
+Strike = 0
+Illustration = ExtResource("art")

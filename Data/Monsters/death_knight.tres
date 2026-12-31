@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/sword_prepared_strike.tres" id="st_sword_prepared_strike"]
 [ext_resource type="Resource" path="res://Data/Items/cursed_helm.tres" id="gear_cursed_helm"]
 [ext_resource type="Resource" path="res://Data/Items/cursed_plate_vest.tres" id="gear_cursed_plate_vest"]
 [ext_resource type="Resource" path="res://Data/Items/cursed_greaves.tres" id="gear_cursed_greaves"]
@@ -107,7 +108,7 @@ Level = 24
 GreatCore = true
 MaxHp = 142
 DecisionPoints = 13
-Deck = [ExtResource("r10"), ExtResource("r11"), ExtResource("r12")]
+Deck = [ExtResource("r10"), ExtResource("r11"), ExtResource("r12"), ExtResource("st_sword_prepared_strike")]
 Armor = 6
 CritChance = 10
 SeeksContact = true

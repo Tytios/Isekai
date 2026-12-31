@@ -9,8 +9,6 @@
 [ext_resource type="Resource" path="res://Data/Cards/hybrid_shield_charge.tres" id="21_charge"]
 [ext_resource type="Script" path="res://Scripts/Data/HybridCardResource.cs" id="22_hybrid"]
 [ext_resource type="Resource" path="res://Data/Cards/sword_straight_strike.tres" id="10_straight"]
-[ext_resource type="Resource" path="res://Data/Cards/sword_prepared_strike.tres" id="13_prepared"]
-[ext_resource type="Resource" path="res://Data/Cards/sword_parry.tres" id="14_parry"]
 
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("2_visual")
@@ -57,5 +55,5 @@ Weapons = [ExtResource("20_sword")]
 WeaponWear = 0.8
 MainHand = ExtResource("20_sword")
 Hybrids = [SubResource("hybrid_1")]
-Deck = [ExtResource("10_straight"), ExtResource("13_prepared"), ExtResource("14_parry")]
+Deck = [ExtResource("10_straight")]
 Visual = SubResource("visual")

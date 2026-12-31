@@ -74,7 +74,7 @@ public partial class WorldController
     }
 
     /// <summary>Force des armes tenues : une seconde lame apporte ses coups, pas sa force (elle frappe à son tour, pas en plus).</summary>
-    private int PowerOfHands(IEnumerable<WeaponResource> held) => Leading(held).Sum(PowerOf);
+    private int PowerOfHands(IEnumerable<WeaponResource> held) => Leading(held).Sum(PowerOf) + (_outing?.Temper ?? 0);
 
     private static IEnumerable<WeaponResource> Leading(IEnumerable<WeaponResource> held) => held.Where((w, i) => i == 0 || w.Slot == EquipSlot.OffHand);
 
@@ -103,11 +103,49 @@ public partial class WorldController
         }
 
         _upkeep = new Upkeep(save.Wear, save.Handled, save.Perfect, save.Fine);
-        // Une ancienne partie pouvait garder les cartes d'une arme rangée.
-        if (!save.IsNew && _progress.Deck.Any(id => _loadout.IsDead(FamilyOf(id))))
+        foreach (string id in _loadout.Owned)
         {
+            LearnStances(_weaponsById[id]);
+        }
+
+        // Une ancienne partie pouvait garder les cartes d'une arme rangée, ou une garde dans son deck : elle a libéré la place.
+        if (!save.IsNew && _progress.Deck.Any(id => IsStance(id) || _loadout.IsDead(FamilyOf(id))))
+        {
+            _progress.KeepDeck(_loadout.DeckKey);
             DrawDeck();
         }
+    }
+
+    // ───────────────────────────── Garde et coup préparé (§7.11 bis) ─────────────────────────────
+
+    private bool IsStance(string cardId) => _cardsById.TryGetValue(cardId, out CardResource? card) && card.IsStance;
+
+    /// <summary>Ce qu'on sait faire d'une arme qu'on n'a jamais tenue : un coup, une garde, un coup préparé.</summary>
+    private static IEnumerable<string> FirstCards(WeaponResource weapon)
+        => WeaponLessons.Basics(weapon.Cards.Where(c => !c.IsMagic && !c.IsStance).Select(c => c.Id).ToList(), id => weapon.Cards.First(c => c.Id == id).Kind == CardKind.Attack)
+            .Concat(weapon.Cards.Where(c => c.IsStance).Select(c => c.Id));
+
+    /// <summary>Ils viennent avec l'arme : rien à apprendre, rien à placer dans le deck.</summary>
+    private void LearnStances(WeaponResource weapon)
+    {
+        foreach (CardResource stance in weapon.Cards.Where(c => c.IsStance && !Masters(c.Id)))
+        {
+            _progress.TryAddToCollection(stance.Id);
+        }
+    }
+
+    /// <summary>
+    /// Les postures de cet équipement, chacune dans la version que le héros a choisie. Ce qu'on tient de la main gauche pour
+    /// se protéger (bouclier, dague de parade) prend la garde ; le coup préparé reste au choix entre les deux mains.
+    /// </summary>
+    private IEnumerable<string> StancesOf(Loadout loadout)
+    {
+        List<CardResource> right = HeldBy(loadout).Take(1).SelectMany(w => w.Cards).Where(c => c.IsStance).ToList();
+        List<CardResource> left = HeldBy(loadout).Skip(1).Where(w => w.Slot == EquipSlot.OffHand).SelectMany(w => w.Cards).Where(c => c.IsStance).ToList();
+        bool covered = left.Any(c => c.Kind != CardKind.Attack);
+        return left.Where(c => c.Kind != CardKind.Attack).Concat(right.Where(c => !covered || c.Kind == CardKind.Attack)).Concat(left.Where(c => c.Kind == CardKind.Attack))
+            .DistinctBy(c => c.Id)
+            .Select(c => c.WithEvolutions().FirstOrDefault(v => _progress.Collection.Contains(v.Id), c).Id);
     }
 
     // ───────────────────────────── Un deck par équipement ─────────────────────────────
@@ -123,7 +161,7 @@ public partial class WorldController
         IEnumerable<string> remembered = _progress.Decks.TryGetValue(loadout.DeckKey, out List<string>? kept)
             ? kept
             : _progress.Deck.Where(id => FamilyOf(id) is "" or Loadout.MagicFamily);
-        return loadout.DeckFor(remembered, _progress.Collection.ToList(), _progress.DeckSlots, FamilyOf, IsAttack);
+        return loadout.DeckFor(remembered, _progress.Collection.Where(id => !IsStance(id)).ToList(), _progress.DeckSlots, FamilyOf, IsAttack);
     }
 
     private void DrawDeck()
@@ -188,7 +226,7 @@ public partial class WorldController
         }
 
         List<WeaponResource> held = HeldBy(back).ToList();
-        return new WeaponSet(HeldName(back), new CardPiles(CardsOf(deck, back, cardData), shuffle))
+        return new WeaponSet(HeldName(back), new CardPiles(CardsOf(deck.Concat(StancesOf(back)), back, cardData), shuffle))
         {
             Power = PowerOfHands(held),
             HasTwoBlades = IsAmbidextrous && back.HasTwoBlades,
@@ -212,6 +250,11 @@ public partial class WorldController
     private string? CanAddToDeck(string cardId)
     {
         string family = FamilyOf(cardId);
+        if (IsStance(cardId))
+        {
+            return "Toujours prête avec son arme : elle ne prend pas de place dans le deck.";
+        }
+
         if (_loadout.IsDead(family))
         {
             return "Cette carte vient d'une arme que tu ne portes pas.";
@@ -325,7 +368,8 @@ public partial class WorldController
     {
         _loadout.Acquire(weapon.Id);
         // Une arme n'apprend pas la magie : elle porte seulement plus loin celle qu'on a déjà.
-        List<string> cards = weapon.Cards.Where(c => !c.IsMagic).Select(c => c.Id).ToList();
+        List<string> cards = weapon.Cards.Where(c => !c.IsMagic && !c.IsStance).Select(c => c.Id).ToList();
+        LearnStances(weapon);
         foreach (string id in weapon.Slot == EquipSlot.MainHand ? WeaponLessons.Basics(cards, IsAttack) : cards)
         {
             if (!Masters(id))
@@ -350,7 +394,7 @@ public partial class WorldController
         foreach (WeaponResource weapon in new[] { _loadout.MainHand, _loadout.BackMain }.OfType<WeaponDefinition>().Select(w => _weaponsById.GetValueOrDefault(w.Id)).OfType<WeaponResource>())
         {
             int played = _progress.Collection.Where(id => FamilyOf(id) == weapon.Family).Sum(id => _progress.Card(id).Uses);
-            if (WeaponLessons.Next(weapon.Cards.Where(c => !c.IsMagic).Select(c => c.Id).ToList(), Masters, played) is not { } id || !_progress.TryAddToCollection(id))
+            if (WeaponLessons.Next(weapon.Cards.Where(c => !c.IsMagic && !c.IsStance).Select(c => c.Id).ToList(), Masters, played) is not { } id || !_progress.TryAddToCollection(id))
             {
                 continue;
             }
@@ -417,9 +461,10 @@ public partial class WorldController
     private IReadOnlyList<ComboLine> ComboLines(Loadout loadout, IReadOnlyList<string> deck)
     {
         var lines = new List<ComboLine>();
+        List<string> ready = deck.Concat(StancesOf(loadout)).ToList();
         foreach (ComboResource combo in HeldBy(loadout).SelectMany(w => w.Combos).Distinct())
         {
-            List<string> absent = combo.Sequence.Where(c => !c.IsAmong(deck)).Select(c => c.Name).Distinct().ToList();
+            List<string> absent = combo.Sequence.Where(c => !c.IsAmong(ready)).Select(c => c.Name).Distinct().ToList();
             string? missing = !combo.ToDefinition().IsUnlocked(_progress.CardLevel)
                 ? $"Se débloque avec « {combo.UnlockCard?.Name} » au niveau {System.Math.Max(1, combo.UnlockLevel)}."
                 : absent.Count > 0 ? $"Pas dans ton deck : {string.Join(", ", absent)}." : null;

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/rift_jackal.tres" id="rift_jackal"]
+[ext_resource type="Resource" path="res://Data/Monsters/giant_weaver.tres" id="giant_weaver"]
+
+[resource]
+script = ExtResource("script")
+Look = "nest"
+Id = "fileuses_2"
+Name = "Le Garde-manger"
+Level = 11
+Rooms = 2
+Crowd = 2
+Style = 2
+Dwellers = [ExtResource("rift_jackal"), ExtResource("giant_weaver")]
+DwellerToughness = 0.6

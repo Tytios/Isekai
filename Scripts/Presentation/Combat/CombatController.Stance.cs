@@ -39,6 +39,7 @@ public partial class CombatController
             var s when s.EndsWith("2H_Attack_Stab", System.StringComparison.Ordinal) => "Ready_Thrust",
             var s when s.Contains("_2H_", System.StringComparison.Ordinal) => "Ready_Heavy",
             var s when s.StartsWith("Melee_", System.StringComparison.Ordinal) => "Ready_Strike",
+            var s when s.StartsWith("Punch", System.StringComparison.Ordinal) => "Ready_Strike",
             _ => string.Empty,
         };
         if (_views[who].CanPlay(stance))

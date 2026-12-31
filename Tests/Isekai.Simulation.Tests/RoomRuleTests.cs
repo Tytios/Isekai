@@ -47,6 +47,34 @@ public class RoomRuleTests
         }
     }
 
+    [Theory]
+    [InlineData(RoomRule.Rubble, GroundKind.Rubble)]
+    [InlineData(RoomRule.Webs, GroundKind.Web)]
+    public void ADressedRoom_HasItsGroundFromTheStart_AndKeepsIt(RoomRule rule, GroundKind kind)
+    {
+        CombatSession combat = Fight(rule, Room(), HexCoord.Zero, new HexCoord(1, 0));
+        List<HexCoord> laid = combat.Ground.CellsOf(kind);
+        Assert.InRange(laid.Count, 10, 35);
+        Assert.DoesNotContain(HexCoord.Zero, laid);
+        Rounds(combat, 6);
+        Assert.Equal(laid, combat.Ground.CellsOf(kind));
+    }
+
+    [Fact]
+    public void Embers_FallWhereTheyWereAnnounced_AndNeverTwiceRunning()
+    {
+        CombatSession combat = Fight(RoomRule.Embers, Room(), HexCoord.Zero, new HexCoord(1, 0));
+        for (int round = 0; round < 4; round++)
+        {
+            List<HexCoord> announced = combat.NextEmbers().ToList();
+            Assert.InRange(announced.Count, 2, 16);
+            Assert.Equal(announced, combat.CreatePreview().NextEmbers());
+            Rounds(combat, 1);
+            Assert.Equal(announced, combat.Ground.CellsOf(GroundKind.Fire));
+            Assert.Empty(combat.NextEmbers().Intersect(announced));
+        }
+    }
+
     [Fact]
     public void Water_IsAnnounced_ThenTakesTheEdge_AndSparesHighGround()
     {

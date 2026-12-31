@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/shadow_hound.tres" id="shadow_hound"]
+[ext_resource type="Resource" path="res://Data/Monsters/blade_claw_stalker.tres" id="blade_claw_stalker"]
+
+[resource]
+script = ExtResource("script")
+Look = "quarry"
+Id = "carriere_1"
+Name = "Le Vestiaire"
+Level = 7
+Rooms = 2
+Crowd = 2
+Style = 5
+Dwellers = [ExtResource("shadow_hound"), ExtResource("blade_claw_stalker")]
+DwellerToughness = 0.8

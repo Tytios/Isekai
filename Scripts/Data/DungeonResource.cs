@@ -114,6 +114,29 @@ public partial class DungeonResource : Resource
     [Export]
     public Godot.Collections.Array<DungeonResource> Below { get; set; } = new();
 
+    /// <summary>Le passage qui n'existe que dans ce donjon (<see cref="OutingWay.Crowd"/> : il n'en a pas).</summary>
+    [Export]
+    public OutingWay OwnWay { get; set; } = OutingWay.Crowd;
+
+    /// <summary>Ce qu'on ramasse au bout de ce passage-là.</summary>
+    [Export]
+    public ItemResource? OwnPrize { get; set; }
+
+    [Export(PropertyHint.Range, "0,20")]
+    public int OwnPrizeCount { get; set; }
+
+    /// <summary>La seconde route cache toujours la fissure vers la trappe : le premier donjon doit s'ouvrir même à qui ne bat pas son maître.</summary>
+    [Export]
+    public bool HasHiddenWay { get; set; }
+
+    /// <summary>Ce qu'on voit autour de la trappe.</summary>
+    [Export(PropertyHint.MultilineText)]
+    public string HatchText { get; set; } = string.Empty;
+
+    /// <summary>Le donjon dont on trouve le chemin en remontant d'assez bas (vide : aucun).</summary>
+    [Export]
+    public string LeadsTo { get; set; } = string.Empty;
+
     /// <summary>Les cartes qu'on ne trouve que là-dessous, chez ceux qui gardent un étage.</summary>
     [Export]
     public Godot.Collections.Array<CardResource> DeepCards { get; set; } = new();

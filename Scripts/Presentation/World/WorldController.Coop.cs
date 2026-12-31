@@ -444,7 +444,7 @@ public partial class WorldController
     private void SendHello()
     {
         int decisionPoints = System.Math.Max(1, Hero.DecisionPoints + _progress.Rules.BonusDecisionPoints(_progress.Level));
-        Game.Instance.Net.Send(1, new HelloMessage(NetMessage.Version, Hero.Name, _progress.Level, MaxHeroHp, _heroHp, decisionPoints, _progress.Deck.ToList(), _magic.Mana, HeroSpellPower, _look, _saves.HeroId));
+        Game.Instance.Net.Send(1, new HelloMessage(NetMessage.Version, Hero.Name, _progress.Level, MaxHeroHp, _heroHp, decisionPoints, _progress.Deck.Concat(StancesOf(_loadout)).ToList(), _magic.Mana, HeroSpellPower, _look, _saves.HeroId));
     }
 
     private void OnWelcome(WelcomeMessage welcome)
@@ -534,8 +534,8 @@ public partial class WorldController
         {
             // Seules les cartes jouées progressent ; d'un combat lointain, on ne sait pas lesquelles : tout le deck en profite.
             Dictionary<string, CardReward> cards = report.Cards is { Count: > 0 } played
-                ? played.Where(c => _progress.Deck.Contains(c.Key)).ToDictionary(c => c.Key, c => c.Value)
-                : _progress.Deck.Distinct().ToDictionary(id => id, _ => new CardReward(report.Xp, 1));
+                ? played.Where(c => _progress.Collection.Contains(c.Key)).ToDictionary(c => c.Key, c => c.Value)
+                : _progress.Deck.Concat(StancesOf(_loadout)).Distinct().ToDictionary(id => id, _ => new CardReward(report.Xp, 1));
             ProgressReport progress = _progress.Apply(new CombatRewards(report.Xp, cards));
             text += $"\n+{report.Xp} XP" + (progress.LevelsGained > 0 ? $" · niveau {_progress.Level} !" : string.Empty);
         }

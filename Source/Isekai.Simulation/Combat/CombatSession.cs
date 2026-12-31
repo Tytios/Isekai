@@ -161,6 +161,7 @@ public sealed partial class CombatSession
             combatant.LastChances = combatant.Perks.Survive;
         }
 
+        DressRoom();
         _combatants.ForEach(KindleAround);
         AdvanceTurn();
     }
@@ -464,7 +465,55 @@ public sealed partial class CombatSession
         // Le coup de grâce éventuel revient à la carte qui a mis l'arme en attente.
         (CardUse? before, _activeUse) = (_activeUse, brace.Use);
         DealDamage(waiting, struck, brace.Amount, card: brace.Card);
+        if (brace.Daze > 0 && struck.IsActive && !IsOver)
+        {
+            Daze(struck, brace.Daze);
+        }
+
+        if (brace.Push > 0 && struck.IsActive && !IsOver)
+        {
+            Push(waiting, struck, brace.Push);
+        }
+
         _activeUse = before;
+    }
+
+    /// <summary>Il vacille : ses PD s'en vont tout de suite si c'est son tour, au suivant sinon.</summary>
+    private void Daze(Combatant struck, int points)
+    {
+        if (!IsTurnOf(struck))
+        {
+            Rob(struck, points);
+            return;
+        }
+
+        int lost = Math.Min(points, struck.DecisionPoints);
+        struck.DecisionPoints -= lost;
+        Events.Publish(new PointsRobbedEvent(struck, lost));
+    }
+
+    /// <summary>
+    /// Un coup entièrement arrêté par la garde se paie : l'attaquant à portée reçoit la riposte, ou recule. Elle ne sert
+    /// qu'une fois.
+    /// </summary>
+    private void Retort(Combatant target, Combatant source)
+    {
+        if (target.Riposte is not { } riposte || !target.IsActive || !source.IsActive || source.Team == target.Team || IsOver || source.Position.DistanceTo(target.Position) > riposte.Reach)
+        {
+            return;
+        }
+
+        target.Riposte = null;
+        Events.Publish(new RiposteEvent(target, source));
+        if (riposte.Damage > 0)
+        {
+            DealDamage(target, source, riposte.Damage);
+        }
+
+        if (riposte.Push > 0 && source.IsActive && !IsOver)
+        {
+            Push(target, source, riposte.Push);
+        }
     }
 
     /// <summary>Premier pas de ce chemin qui s'approche d'une lance ennemie en arrêt, et qui la tient.</summary>
@@ -535,7 +584,8 @@ public sealed partial class CombatSession
         if (target?.Brace is { Lasts: true } waiting && definition.Kind == CardKind.Attack && combatant.Position.DistanceTo(target.Position) <= waiting.Reach)
         {
             Release(target, combatant);
-            if (IsOver || !combatant.IsActive)
+            // Tombé, repoussé trop loin ou trop sonné : son coup ne part pas, et ne lui coûte rien.
+            if (IsOver || !combatant.IsActive || !target.IsActive || cost > combatant.DecisionPoints || !CanTargetFrom(definition, combatant.Position, target))
             {
                 return true;
             }
@@ -998,6 +1048,11 @@ public sealed partial class CombatSession
         {
             Answer(target);
         }
+
+        if (damage == 0 && (blocked > 0 || defense is DefenseOutcome.Parried or DefenseOutcome.Perfect))
+        {
+            Retort(target, source);
+        }
     }
 
     /// <summary>Les pouvoirs d'une parade parfaite (§6.2 bis).</summary>
@@ -1120,9 +1175,13 @@ public sealed partial class CombatSession
 
     /// <summary>Met la lance en arrêt jusqu'au prochain tour du porteur, ou l'arme en attente du premier venu.</summary>
     public void RaiseBrace(Combatant source, int amount, CardDefinition card, int reach = 2, bool lasts = false)
+        => RaiseBrace(source, new Brace(amount, card) { Reach = reach, Lasts = lasts });
+
+    /// <summary>L'arme attend, avec tout ce que ce coup-là fait de plus.</summary>
+    public void RaiseBrace(Combatant source, Brace brace)
     {
-        source.Brace = new Brace(amount, card, _activeUse) { Reach = reach, Lasts = lasts };
-        Events.Publish(new BraceRaisedEvent(source, card));
+        source.Brace = brace with { Use = _activeUse };
+        Events.Publish(new BraceRaisedEvent(source, brace.Card));
     }
 
     public void AddStatusCard(Combatant target, CardDefinition statusCard, PileDestination destination)
@@ -1153,11 +1212,13 @@ public sealed partial class CombatSession
             if (_currentIndex == 0)
             {
                 IReadOnlyList<HexCoord> rising = NextFlood();
+                IReadOnlyList<HexCoord> falling = NextEmbers();
                 Round++;
                 if (Round > 1)
                 {
                     AgeGround();
                     RaiseWater(rising);
+                    DropEmbers(falling);
                 }
 
                 KeepGoal();
@@ -1211,6 +1272,7 @@ public sealed partial class CombatSession
 
         combatant.Block = Math.Max(Round <= 1 ? combatant.Perks.Guard : 0, combatant.Perks.Has(HeroPower.Bulwark) ? combatant.Block / 3 : 0);
         combatant.Brace = combatant.Brace is { Lasts: true } patient ? patient : null;
+        combatant.Riposte = null;
         combatant.StepsLeft = combatant.Pace + combatant.Perks.FreeSteps;
         combatant.MovesThisTurn = 0;
         combatant.TurnSteps = 0;

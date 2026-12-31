@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/outing_bellows.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="s_Damage"]
+[ext_resource type="Script" path="res://Scripts/Data/GroundEffectResource.cs" id="s_Ground"]
+[ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="s_Push"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_Damage")
+Amount = 3
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("s_Ground")
+Kind = 1
+Radius = 0
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("s_Push")
+Distance = 1
+
+[resource]
+script = ExtResource("card")
+Id = "outing_bellows"
+Name = "Coup de soufflet"
+Description = "À 2 cases ou moins : {dmg} dégâts, le sol brûle sous la cible, et elle recule de {push} case."
+Kind = 0
+Targeting = 0
+Cost = 4
+MinRange = 1
+MaxRange = 2
+RequiresLineOfSight = true
+Effects = [SubResource("e0"), SubResource("e1"), SubResource("e2")]
+AnimationName = "Throw"
+Strike = 8
+Illustration = ExtResource("art")

@@ -224,7 +224,7 @@ public partial class WorldController
         int crewRoom = OnAFloor ? NoCrew() : SendCrewAhead(site, land, living.Depths);
         DungeonState state = StateOf(site);
         IReadOnlyList<int> crowds = OnAFloor ? Outings.Crowds(_outing!.Way, site.Data.Crowd) : living.Depths.Crowds(land);
-        List<DenSide> sides = OnAFloor ? Outings.Sides(_outing!.Depth) : Dungeons.Sides(Seed, site.Data.Rooms, state, site.Data.Crowd, secret: IsDeep(site));
+        List<DenSide> sides = OnAFloor ? Outings.Sides(_outing!.Depth) : Dungeons.Sides(Seed, site.Data.Rooms, state, site.Data.Crowd, secret: site.Data.HasHiddenWay);
         _den = DenView.Create(DenPlan.Dungeon(Seed, site.Data.Id, site.Data.Style, crowds, sides), Grid.CellToWorld(site.Cell), site.Data.Style, HasHatch);
         AddChild(_den);
         int level = site.Data.Level + Dungeons.Hardening(state.Times);
@@ -236,7 +236,7 @@ public partial class WorldController
                 bool boss = room.Lair && k == 0 && site.Data.Master is not null;
                 // À la même place, le même : seul un nouveau peuplement change les têtes.
                 MonsterResource who = boss ? site.Data.Master! : site.Data.Dwellers[Draw.For(Seed, "dweller-" + site.Data.Id, state.Times, i, k).Next(0, site.Data.Dwellers.Count)];
-                WorldMonster dweller = Dweller(who, boss ? level + 2 : level);
+                WorldMonster dweller = Dweller(who, boss ? level + 2 : level + (OnAFloor ? Outings.LevelBonus(_outing!.Way) : 0));
                 if (boss)
                 {
                     dweller.IsMaster = true;
@@ -247,7 +247,7 @@ public partial class WorldController
 
                 else
                 {
-                    dweller.Toughness = DwellerToughness(site.Data, k);
+                    dweller.Toughness = DwellerToughness(site.Data, k) * (OnAFloor ? Outings.Toughness(_outing!.Way) : 1f);
                     dweller.Hp = dweller.MaxHp;
                 }
 

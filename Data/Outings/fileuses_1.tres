@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/giant_weaver.tres" id="giant_weaver"]
+[ext_resource type="Resource" path="res://Data/Monsters/shadow_hound.tres" id="shadow_hound"]
+
+[resource]
+script = ExtResource("script")
+Look = "nest"
+Id = "fileuses_1"
+Name = "La Nurserie"
+Level = 10
+Rooms = 2
+Crowd = 2
+Style = 2
+Dwellers = [ExtResource("giant_weaver"), ExtResource("shadow_hound")]
+DwellerToughness = 0.6

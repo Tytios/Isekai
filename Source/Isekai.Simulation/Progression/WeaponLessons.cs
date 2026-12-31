@@ -5,8 +5,8 @@ using System.Linq;
 namespace Isekai.Simulation.Progression;
 
 /// <summary>
-/// Les cartes d'une arme viennent une par une (demande de l'auteur du 30/12/2026) : de quoi frapper et de quoi se protéger
-/// en la prenant, le reste en s'en servant.
+/// Les cartes d'une arme viennent une par une (demande de l'auteur du 30/12/2026) : de quoi frapper en la prenant, le reste
+/// en s'en servant. Sa garde et son coup préparé ne s'apprennent pas : on les a toujours, avec l'arme (31/12/2026).
 /// </summary>
 /// <remarks>
 /// Rien à sauvegarder en plus : l'habitude est la somme des cartes de ce type déjà jouées. On n'en apprend qu'une par
@@ -14,15 +14,12 @@ namespace Isekai.Simulation.Progression;
 /// </remarks>
 public static class WeaponLessons
 {
-    /// <summary>Cartes de ce type déjà jouées qu'il faut pour la troisième carte, la quatrième…</summary>
-    private static readonly int[] Steps = { 4, 10, 18, 28, 40 };
+    /// <summary>Cartes de ce type déjà jouées qu'il faut pour la deuxième carte, la troisième…</summary>
+    private static readonly int[] Steps = { 6, 15, 26, 40, 56 };
 
-    /// <summary>Les deux cartes qu'on sait jouer d'emblée : la première attaque et la première protection.</summary>
+    /// <summary>Ce qu'on sait jouer d'emblée : la première attaque (à défaut, la première carte).</summary>
     public static IReadOnlyList<string> Basics(IReadOnlyList<string> cards, Func<string, bool> isAttack)
-    {
-        IEnumerable<string> first = cards.Where(isAttack).Take(1).Concat(cards.Where(c => !isAttack(c)).Take(1));
-        return first.Concat(cards).Distinct().Take(2).ToList();
-    }
+        => cards.Where(isAttack).Concat(cards).Take(1).ToList();
 
     /// <summary>La prochaine carte à apprendre, si l'habitude est prise ; sinon <c>null</c>.</summary>
     /// <param name="cards">Les cartes de l'arme, dans l'ordre où elles s'apprennent.</param>
@@ -35,5 +32,5 @@ public static class WeaponLessons
     }
 
     /// <summary>Cartes à jouer pour en apprendre une de plus quand on en connaît déjà <paramref name="known"/>.</summary>
-    public static int PlaysFor(int known) => known < 2 ? 0 : Steps[Math.Min(known - 2, Steps.Length - 1)];
+    public static int PlaysFor(int known) => known < 1 ? 0 : Steps[Math.Min(known - 1, Steps.Length - 1)];
 }

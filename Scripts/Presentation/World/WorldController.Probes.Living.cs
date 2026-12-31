@@ -246,6 +246,12 @@ public partial class WorldController
             return;
         }
 
+        // La caméra se pose en un clin d'œil ; à cent images par seconde comme à mille.
+        for (int i = 0; i < 240 && !_den!.HoldsCamera(Camera.GlobalPosition); i++)
+        {
+            await Frames(1);
+        }
+
         await Frames(20);
         Probe(CameraRig.Shoulder && _den!.HoldsCamera(Camera.GlobalPosition), $"la caméra sort des murs du repaire ({Camera.GlobalPosition - _heroView.GlobalPosition})");
         await ProbeSneak();
@@ -369,6 +375,58 @@ public partial class WorldController
         Probe(_guards.Count > 0 && StateOf(site).Times == 1, "personne ne s'est réinstallé dans le donjon");
         LeaveDen();
         await ProbeOuting(site);
+        await ProbeOtherFloors();
+    }
+
+    /// <summary>Les cinq autres donjons : trois étages chacun, par le passage qui n'existe que là, et ce qu'il rapporte.</summary>
+    private async Task ProbeOtherFloors()
+    {
+        var before = new Outing(0, _inventory.Items, 0);
+        int purse = _purse.Copper;
+        foreach (DungeonSite site in _dungeonSites.Where(s => s.Data.OwnWay != OutingWay.Crowd).ToList())
+        {
+            string id = site.Data.Id;
+            Refreshed();
+            _purse.Earn(5000);
+            Probe(site.Data.Below.Count == 3 && site.Data.DeepCards.Count == 2 && site.Data.HatchText.Length > 0, $"{id} : étages incomplets");
+            for (int depth = 1; depth <= 3; depth++)
+            {
+                (OutingWay left, OutingWay right) = Outings.Ways(Seed, id, 1, depth, OwnWayOf(site));
+                Probe(left != right && (left == site.Data.OwnWay || right == site.Data.OwnWay), $"{id} : son passage manque à l'étage {depth}");
+                GoDeeper(site, site.Data.OwnWay);
+                Probe(OnAFloor && _outing!.Depth == depth && _guards.Count > 0, $"{id}, étage {depth} : vide");
+                _guards.ForEach(g => g.Man.View.QueueFree());
+                _guards.Clear();
+                _denCleared = true;
+                _hoard = 1;
+                int prize = site.Data.OwnPrize is { } item ? _inventory.Count(item.Id) : 0;
+                _heroView.SnapTo(_den!.Chest!.GlobalPosition);
+                OpenDungeonChest(_dungeon!);
+                Probe(site.Data.OwnPrize is not { } own || _inventory.Count(own.Id) >= prize + site.Data.OwnPrizeCount, $"{id}, étage {depth} : son passage ne paie pas");
+                Probe(!Outings.Tempers(site.Data.OwnWay) || _outing!.Temper == depth, $"{id}, étage {depth} : l'arme n'est pas retrempée");
+                if (FloorCards(_outing!, Draw.For(Seed, "probe")) is { Count: > 0 } cards && (depth == 3 || Outings.HoldsCard(site.Data.OwnWay)))
+                {
+                    TakeFloorCard(_dungeon!, cards[0]);
+                }
+
+                _choiceMenu.Close();
+                await Frames(1);
+            }
+
+            Probe(_outing!.Cards.Count == (Outings.HoldsCard(site.Data.OwnWay) ? 2 : 1), $"{id} : {_outing.Cards.Count} carte(s) au bout");
+            LeaveDen();
+            Probe(RecordOf(site).Deepest == 3 && _progress.Collection.Any(c => site.Data.DeepCards.Any(d => d.Id == c)), $"{id} : remonté les mains vides");
+            Probe(site.Data.LeadsTo.Length == 0 || SiteOf(site.Data.LeadsTo) is not null, $"{id} : mène à un donjon inconnu");
+            _choiceMenu.Close();
+            _outingRecords.Remove(id);
+        }
+
+        foreach ((string id, int count) in before.Haul(_inventory.Items))
+        {
+            _inventory.TryRemove(id, count);
+        }
+
+        _purse.TrySpend(_purse.Copper - purse);
     }
 
     /// <summary>L'expédition : descendre, choisir, remonter avec tout ; puis retomber et n'en garder que la moitié.</summary>

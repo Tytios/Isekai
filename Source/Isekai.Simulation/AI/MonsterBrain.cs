@@ -99,11 +99,11 @@ public static class MonsterBrain
         bool Hits(CardInstance card, int points) => card.Definition.Kind == CardKind.Attack && card.Definition.Targeting == CardTargeting.Enemy && !card.Definition.IsDead
             && combat.CardCost(self, card) <= points && MagicHasMana(self, card) && combat.EnemiesOf(self).Any(e => combat.CanTargetFrom(card.Definition, self.Position, e));
 
-        return !self.Cards.Hand.Any(c => Hits(c, self.DecisionPoints)) && reserve.Cards.Hand.Any(c => Hits(c, self.DecisionPoints - combat.SwapCostOf(self)));
+        return !Playable(self).Any(c => Hits(c, self.DecisionPoints)) && reserve.Cards.Hand.Any(c => Hits(c, self.DecisionPoints - combat.SwapCostOf(self)));
     }
 
-    /// <summary>Ce qu'il a sous la main ; un chapardeur compte aussi ce qu'il a ramassé.</summary>
-    private static IEnumerable<CardInstance> Playable(Combatant self) => self.Ai is { Scavenges: true } ? self.Cards.Hand.Concat(self.Cards.Belt) : self.Cards.Hand;
+    /// <summary>Ce qu'il a sous la main, ses postures comprises ; un chapardeur compte aussi ce qu'il a ramassé.</summary>
+    private static IEnumerable<CardInstance> Playable(Combatant self) => self.Ai is { Scavenges: true } ? self.Cards.Playable : self.Cards.Hand.Concat(self.Cards.ReadyStances);
 
     private static bool MagicHasMana(Combatant self, CardInstance card) => CombatSession.HasManaFor(self, card.Definition);
 
@@ -616,7 +616,7 @@ public static class MonsterBrain
     /// <summary>La case le satisfait-elle : au contact s'il le cherche, sinon là d'où l'une de ses attaques toucherait vraiment ?</summary>
     private static bool InReach(CombatSession combat, Combatant self, HexCoord cell, Combatant target)
         => cell.DistanceTo(target.Position) <= 1 || (!InPack(combat, self) && self.Ai is not { SeeksContact: true }
-            && Playable(self).Concat(self.Cards.DrawPile).Concat(self.Cards.Discard).Select(c => c.Definition)
+            && Playable(self).Concat(self.Cards.Stances).Concat(self.Cards.DrawPile).Concat(self.Cards.Discard).Select(c => c.Definition)
                 .Any(c => c.Kind == CardKind.Attack && c.Targeting == CardTargeting.Enemy && combat.CanTargetFrom(c, cell, target)
                     && (!c.Effects.Any(e => e is ChargeEffect) || ChargeEffect.Lands(combat, cell, target))));
 
@@ -692,7 +692,7 @@ public static class MonsterBrain
     private static int DangerAt(CombatSession combat, Combatant self, HexCoord cell)
     {
         // Les cases rouges, tout le monde les voit.
-        int danger = (combat.BlowDamage(self, cell) + (combat.NextFlood().Contains(cell) ? TideWorry : 0)) * CardWeight;
+        int danger = (combat.BlowDamage(self, cell) + (combat.NextFlood().Contains(cell) ? TideWorry : 0) + (!self.IsFireproof && combat.NextEmbers().Contains(cell) ? combat.FireDamage(self) : 0)) * CardWeight;
         if (!FearsPreparedStrikes(combat, self))
         {
             return danger;

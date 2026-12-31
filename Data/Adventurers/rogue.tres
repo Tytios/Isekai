@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="AdventurerResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/dagger_prepared.tres" id="st_dagger_prepared"]
+[ext_resource type="Resource" path="res://Data/Cards/dagger_parry.tres" id="st_dagger_parry"]
 [ext_resource type="Script" path="res://Scripts/Data/AdventurerResource.cs" id="1_adventurer"]
 [ext_resource type="Script" path="res://Scripts/Data/UnitVisualResource.cs" id="2_visual"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/voleuse.glb" id="3_model"]
@@ -44,6 +46,6 @@ MaxHp = 22
 DecisionPoints = 10
 FleeHealthRatio = 0.2
 Visual = SubResource("visual")
-Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2"), ExtResource("c3")]
+Deck = [ExtResource("c0"), ExtResource("c1"), ExtResource("c2"), ExtResource("c3"), ExtResource("st_dagger_parry"), ExtResource("st_dagger_prepared")]
 Weapon = ExtResource("w")
 Role = 5

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/staff_prepared.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/LyingInWaitEffectResource.cs" id="e0"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("e0")
+Amount = 5
+Reach = 1
+Push = 3
+Daze = 0
+
+[resource]
+script = ExtResource("card")
+Illustration = ExtResource("art")
+Id = "staff_prepared_a"
+Name = "Coup de bélier"
+Description = "{dmg} dégâts au premier qui vient au contact, repoussé de {push} cases avant qu’il frappe."
+Kind = 0
+Family = "staff"
+Targeting = 1
+Cost = 4
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+IsStance = true
+AnimationName = "Melee_2H_Idle"
+DelayedAnimationName = "Melee_2H_Attack_Stab"
+Effects = [SubResource("s0")]
+Origin = "staff_prepared"
+Path = 1

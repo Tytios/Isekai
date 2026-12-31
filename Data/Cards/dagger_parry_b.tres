@@ -1,33 +1,37 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
-[ext_resource type="Texture2D" path="res://Assets/CardArt/dagger_parry.png" id="r0"]
-[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="r1"]
-[ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="r2"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/dagger_parry.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/RiposteEffectResource.cs" id="e1"]
 
 [sub_resource type="Resource" id="s0"]
-script = ExtResource("r2")
-Amount = 12
-AmountPerLevel = 2
+script = ExtResource("e0")
+Amount = 10
+AmountPerLevel = 1
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("e1")
+Damage = 4
+Push = 0
+Reach = 1
 
 [resource]
-script = ExtResource("r1")
-Illustration = ExtResource("r0")
+script = ExtResource("card")
+Illustration = ExtResource("art")
 Id = "dagger_parry_b"
 Name = "Garde croisée"
-Description = "Les deux lames en croix.\nAbsorbe {block} dégâts."
+Description = "Les deux lames en croix. Pare {block} dégâts. Un coup arrêté en rend {riposte}."
 Kind = 1
 Family = "dagger"
 Targeting = 1
-Cost = 4
+Cost = 3
 MinRange = 0
 MaxRange = 0
 RequiresLineOfSight = false
-EndsTurn = false
-ExhaustOnPlay = false
-CritBonus = 0
+IsStance = true
 AnimationName = "Melee_Block"
 DelayedAnimationName = ""
-Strike = 0
-Effects = [SubResource("s0")]
+Effects = [SubResource("s0"), SubResource("s1")]
 Origin = "dagger_parry"
 Path = 2

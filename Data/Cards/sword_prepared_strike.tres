@@ -31,3 +31,4 @@ DelayedAnimationName = "Melee_1H_Attack_Jump_Chop"
 Illustration = ExtResource("9_art")
 EvolutionLevel = 3
 Evolutions = [ExtResource("v0"), ExtResource("v1")]
+IsStance = true

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DungeonResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/DungeonResource.cs" id="script"]
+[ext_resource type="Resource" path="res://Data/Monsters/frost_elf.tres" id="frost_elf"]
+[ext_resource type="Resource" path="res://Data/Monsters/blue_venom_serpent.tres" id="blue_venom_serpent"]
+
+[resource]
+script = ExtResource("script")
+Look = "cistern"
+Id = "citerne_2"
+Name = "La Salle des retards"
+Level = 19
+Rooms = 2
+Crowd = 1
+Style = 4
+Dwellers = [ExtResource("frost_elf"), ExtResource("blue_venom_serpent")]
+DwellerToughness = 0.8

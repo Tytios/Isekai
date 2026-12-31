@@ -30,3 +30,4 @@ AnimationName = "Ranged_Bow_Draw"
 DelayedAnimationName = "Ranged_Bow_Release"
 EvolutionLevel = 3
 Evolutions = [ExtResource("v0"), ExtResource("v1")]
+IsStance = true

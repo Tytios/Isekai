@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/outing_fuse.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/AreaDamageEffectResource.cs" id="s_AreaDamage"]
+[ext_resource type="Script" path="res://Scripts/Data/PushEffectResource.cs" id="s_Push"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("s_AreaDamage")
+Amount = 3
+Shape = 1
+Radius = 1
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("s_Push")
+Distance = 2
+
+[resource]
+script = ExtResource("card")
+Id = "outing_fuse"
+Name = "Mèche courte"
+Description = "Jusqu’à 4 cases : {dmg} dégâts à la cible et à ses voisins, et la cible recule de {push} cases."
+Kind = 0
+Targeting = 0
+Cost = 5
+MinRange = 2
+MaxRange = 4
+RequiresLineOfSight = true
+Effects = [SubResource("e0"), SubResource("e1")]
+AnimationName = "Throw"
+Strike = 8
+Illustration = ExtResource("art")

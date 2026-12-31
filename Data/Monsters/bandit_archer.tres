@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/bow_aimed_shot.tres" id="st_bow_aimed_shot"]
 [ext_resource type="Resource" path="res://Data/Weapons/patched_bow.tres" id="wd_patched_bow"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="script"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/characters/bandite_archere.glb" id="bandite_archere_glb"]
@@ -89,7 +90,7 @@ Level = 4
 MaxHp = 14
 DecisionPoints = 9
 Pace = 2
-Deck = [ExtResource("bow_quick_shot_tres"), ExtResource("bow_quick_shot_tres"), ExtResource("bow_shot_tres"), ExtResource("bow_dodge_tres")]
+Deck = [ExtResource("bow_quick_shot_tres"), ExtResource("bow_quick_shot_tres"), ExtResource("bow_shot_tres"), ExtResource("bow_dodge_tres"), ExtResource("st_bow_aimed_shot")]
 AvoidLevelGap = 12
 CritChance = 8
 Visual = SubResource("visual")

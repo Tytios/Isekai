@@ -31,3 +31,4 @@ Strike = 4
 Effects = [SubResource("s0")]
 Origin = "axe_prepared"
 Path = 2
+IsStance = true

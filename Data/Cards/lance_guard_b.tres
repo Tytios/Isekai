@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/CardArt/lance_guard.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="card"]
+[ext_resource type="Script" path="res://Scripts/Data/BlockEffectResource.cs" id="e0"]
+[ext_resource type="Script" path="res://Scripts/Data/RiposteEffectResource.cs" id="e1"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("e0")
+Amount = 5
+AmountPerLevel = 1
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("e1")
+Damage = 0
+Push = 2
+Reach = 2
+
+[resource]
+script = ExtResource("card")
+Illustration = ExtResource("art")
+Id = "lance_guard_b"
+Name = "Distance tenue"
+Description = "Pare {block} dégâts. Un coup arrêté repousse l’attaquant de {push} cases."
+Kind = 1
+Family = "lance"
+Targeting = 1
+Cost = 3
+MinRange = 0
+MaxRange = 0
+RequiresLineOfSight = false
+IsStance = true
+AnimationName = "Melee_Block"
+DelayedAnimationName = ""
+Effects = [SubResource("s0"), SubResource("s1")]
+Origin = "lance_guard"
+Path = 2

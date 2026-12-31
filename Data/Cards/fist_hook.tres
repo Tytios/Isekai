@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/Data/CardResource.cs" id="script"]
 [ext_resource type="Script" path="res://Scripts/Data/DamageEffectResource.cs" id="DamageEffectResource"]
-[ext_resource type="Texture2D" path="res://Assets/CardArt/golem_fist.png" id="golem_fist_png"]
+[ext_resource type="Texture2D" path="res://Assets/CardArt/fist_hook.png" id="golem_fist_png"]
 
 [sub_resource type="Resource" id="f0"]
 script = ExtResource("DamageEffectResource")

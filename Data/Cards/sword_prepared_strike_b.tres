@@ -29,3 +29,4 @@ DelayedAnimationName = "Melee_1H_Attack_Jump_Chop"
 Effects = [SubResource("s0")]
 Origin = "sword_prepared_strike"
 Path = 2
+IsStance = true

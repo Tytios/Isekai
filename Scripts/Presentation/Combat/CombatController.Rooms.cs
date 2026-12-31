@@ -24,6 +24,8 @@ public partial class CombatController
 {
     private static readonly Color NextFloodColor = new(0.25f, 0.62f, 1f, 0.55f);
 
+    private static readonly Color NextEmberColor = new(1f, 0.45f, 0.1f, 0.5f);
+
     private bool InTheDark => _session.Rule == RoomRule.Dark;
 
     /// <summary>Le joueur sait-il où est ce combattant (du vrai combat ou d'un aperçu) ?</summary>
@@ -76,6 +78,9 @@ public partial class CombatController
     {
         RoomRule.Tide => "L'eau monte. Le dallage du milieu reste sec.",
         RoomRule.Dark => "Ta lanterne éclaire à deux cases. Longe un brasero pour l'allumer.",
+        RoomRule.Rubble => "Des gravats partout : les franchir coûte deux pas.",
+        RoomRule.Webs => "Des toiles partout. Elles retiennent, et elles brûlent.",
+        RoomRule.Embers => "Il pleut des braises : les cases orange brûleront au prochain tour.",
         _ => "Un ennemi te barre la route.",
     };
 
@@ -111,8 +116,8 @@ public partial class CombatController
         _grid.SetFog(light);
     }
 
-    /// <summary>Cases que l'eau prendra au prochain tour de table.</summary>
-    private IEnumerable<(HexCoord Cell, Color Color)> FloodHints(CombatSession view) => view.NextFlood().Select(c => (c, NextFloodColor));
+    /// <summary>Cases que l'eau ou les braises prendront au prochain tour de table.</summary>
+    private IEnumerable<(HexCoord Cell, Color Color)> FloodHints(CombatSession view) => view.NextFlood().Select(c => (c, NextFloodColor)).Concat(view.NextEmbers().Select(c => (c, NextEmberColor)));
 
     /// <summary>Ce que la case survolée a de particulier dans cette salle (<c>null</c> : rien).</summary>
     private string? RoomHint(CombatSession view, HexCoord cell)

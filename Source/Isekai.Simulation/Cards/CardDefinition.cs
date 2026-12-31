@@ -64,6 +64,12 @@ public sealed class CardDefinition
     /// <summary>Une garde : une carte sur soi qui encaisse. Elle seule permet de parer les coups qui arrivent (§7.11).</summary>
     public bool IsGuard => Targeting == CardTargeting.Self && Effects.Any(e => e is BlockEffect);
 
+    /// <summary>
+    /// Posture de l'arme (garde ou coup préparé) : elle ne vient pas de la pioche, on la choisit à chaque tour avec les PD
+    /// qu'il reste (§7.11 bis). Voir <see cref="CardPiles.Stances"/>.
+    /// </summary>
+    public bool IsStance { get; init; }
+
     /// <summary>Magie : portée par la puissance magique (bâton, grimoire), pas par la lame qu'on tient.</summary>
     public bool IsMagic { get; init; }
 

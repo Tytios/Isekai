@@ -7,6 +7,11 @@
 [ext_resource type="Resource" path="res://Data/Monsters/two_headed_ogre.tres" id="two_headed_ogre"]
 [ext_resource type="Resource" path="res://Data/Cards/skill_hammer_tongs.tres" id="gift"]
 [ext_resource type="Resource" path="res://Data/Items/small_blade.tres" id="keepsake"]
+[ext_resource type="Resource" path="res://Data/Outings/forges_1.tres" id="below1"]
+[ext_resource type="Resource" path="res://Data/Outings/forges_2.tres" id="below2"]
+[ext_resource type="Resource" path="res://Data/Outings/forges_3.tres" id="below3"]
+[ext_resource type="Resource" path="res://Data/Cards/outing_bellows.tres" id="deep0"]
+[ext_resource type="Resource" path="res://Data/Cards/outing_forge.tres" id="deep1"]
 
 [resource]
 script = ExtResource("script")
@@ -39,3 +44,7 @@ Keepsake = ExtResource("keepsake")
 Threshold = "La pierre est tiède. Deux marteaux se répondent. Ils ne sont pas d’accord sur le rythme."
 Hearsay = "« {lieu}, la neige ne tient pas : il y a des forges dessous. On ne sait pas pour qui. On sait que c’est grand. »"
 Story = "Des centaines de lames ratées. Une seule est réussie. Elle est à la taille d’un enfant."
+Below = [ExtResource("below1"), ExtResource("below2"), ExtResource("below3")]
+DeepCards = [ExtResource("deep0"), ExtResource("deep1")]
+OwnWay = 7
+HatchText = "Derrière l’enclume, la fosse à charbon. Deux conduits. Il fait chaud dans les deux."

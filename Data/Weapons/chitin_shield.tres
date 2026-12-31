@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="WeaponResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/shield_prepared.tres" id="st_shield_prepared"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Items/chitin_shield.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="1_weapon"]
 [ext_resource type="Resource" path="res://Data/Combos/shield_counter_bash.tres" id="k1"]
@@ -14,7 +15,7 @@ Icon = ExtResource("9_art")
 Family = "shield"
 Slot = 1
 TwoHanded = false
-Cards = [ExtResource("c10"), ExtResource("c11"), ExtResource("c12")]
+Cards = [ExtResource("c10"), ExtResource("c11"), ExtResource("c12"), ExtResource("st_shield_prepared")]
 Combos = [ExtResource("k1")]
 Look = ExtResource("2_look")
 Id = "chitin_shield"

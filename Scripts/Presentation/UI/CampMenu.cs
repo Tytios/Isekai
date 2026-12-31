@@ -288,7 +288,7 @@ public partial class CampMenu : CanvasLayer
             child.QueueFree();
         }
 
-        foreach (string cardId in _progress.Collection)
+        foreach (string cardId in _progress.Collection.OrderBy(id => _cards.TryGetValue(id, out CardResource? c) && c.IsStance))
         {
             if (_cards.TryGetValue(cardId, out CardResource? card))
             {
@@ -305,6 +305,9 @@ public partial class CampMenu : CanvasLayer
         _grid.GetParent<Control>().Visible = !_comboPage.Visible;
     }
 
+    /// <summary>Une garde ou un coup préparé suit l'arme : on ne le met pas dans le deck, on ne l'en retire pas.</summary>
+    private const string AlwaysReady = "Elle va avec l’arme : à chaque tour, sans prendre de place dans le deck.";
+
     private Control BuildCardEntry(CardResource card)
     {
         CardProgress progress = _progress.Card(card.Id);
@@ -319,11 +322,11 @@ public partial class CampMenu : CanvasLayer
             CustomMinimumSize = new Vector2(CardWidth, CardHeight),
             ThemeTypeVariation = "CardButton",
             ToggleMode = true,
-            ButtonPressed = inDeck,
-            TooltipText = inDeck ? "Dans le deck : clique pour la retirer." : "Clique pour l'ajouter au deck.",
+            ButtonPressed = inDeck || card.IsStance,
+            TooltipText = card.IsStance ? AlwaysReady : inDeck ? "Dans le deck : clique pour la retirer." : "Clique pour l'ajouter au deck.",
         };
         // Carte d'une arme non portée : grisée (on peut la retirer, pas l'ajouter).
-        if (!inDeck && _canAdd(card.Id) is { } why)
+        if (!inDeck && !card.IsStance && _canAdd(card.Id) is { } why)
         {
             button.Modulate = new Color(1f, 1f, 1f, 0.45f);
             button.TooltipText = why;
@@ -333,6 +336,14 @@ public partial class CampMenu : CanvasLayer
         button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         button.Pressed += () =>
         {
+            if (card.IsStance)
+            {
+                _notice.Text = AlwaysReady;
+                Game.Instance.Audio.PlayUi(UiSound.Hover);
+                button.SetPressedNoSignal(true);
+                return;
+            }
+
             if (_readOnly)
             {
                 _notice.Text = "Le deck se compose au feu de camp : clique sur le feu, sur la carte du monde.";
@@ -360,7 +371,7 @@ public partial class CampMenu : CanvasLayer
         var xp = new Label
         {
             // Largeur fixe : sans elle, la grille élargit les colonnes au texte le plus long.
-            Text = (inDeck ? "◆ " : string.Empty) + (next is { } n ? $"XP {progress.Xp}/{n}" : "NIV. MAX"),
+            Text = (card.IsStance ? "TOUJOURS PRÊTE · " : inDeck ? "◆ " : string.Empty) + (next is { } n ? $"XP {progress.Xp}/{n}" : "NIV. MAX"),
             ThemeTypeVariation = "MutedLabel",
             HorizontalAlignment = HorizontalAlignment.Center,
             CustomMinimumSize = new Vector2(CardWidth, 0),

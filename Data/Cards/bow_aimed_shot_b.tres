@@ -28,3 +28,4 @@ DelayedAnimationName = "Ranged_Bow_Release"
 Effects = [SubResource("s0")]
 Origin = "bow_aimed_shot"
 Path = 2
+IsStance = true

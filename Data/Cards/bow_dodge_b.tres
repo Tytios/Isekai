@@ -29,3 +29,4 @@ DelayedAnimationName = ""
 Effects = [SubResource("s0")]
 Origin = "bow_dodge"
 Path = 2
+IsStance = true

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/axe_prepared.tres" id="st_axe_prepared"]
 [ext_resource type="Resource" path="res://Data/Items/iron_helm.tres" id="gear_iron_helm"]
 [ext_resource type="Resource" path="res://Data/Items/iron_greaves.tres" id="gear_iron_greaves"]
 [ext_resource type="Script" path="res://Scripts/Data/MonsterResource.cs" id="script"]
@@ -114,7 +115,7 @@ Lore = "Son trône est une caisse. Il l’a fait recouvrir d’une fourrure, et 
 Level = 7
 MaxHp = 44
 DecisionPoints = 10
-Deck = [ExtResource("axe_chop_tres"), ExtResource("axe_cleave_tres"), ExtResource("axe_charge_tres"), ExtResource("axe_guard_tres"), ExtResource("axe_chop_tres")]
+Deck = [ExtResource("axe_chop_tres"), ExtResource("axe_cleave_tres"), ExtResource("axe_charge_tres"), ExtResource("axe_guard_tres"), ExtResource("axe_chop_tres"), ExtResource("st_axe_prepared")]
 AvoidLevelGap = 12
 CritChance = 8
 Visual = SubResource("visual")

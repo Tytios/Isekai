@@ -46,17 +46,17 @@ public class TrailTests
     private static readonly string[] Bow = { "shot", "quick", "aimed", "volley", "strike", "dodge" };
 
     [Fact]
-    public void AWeapon_StartsWithABlowAndACover_ThenTeachesTheRest()
+    public void AWeapon_StartsWithOneBlow_ThenTeachesTheRest()
     {
         var known = WeaponLessons.Basics(Bow, c => c != "dodge").ToHashSet();
-        Assert.Equal(new[] { "dodge", "shot" }, known.OrderBy(c => c));
-        Assert.Null(WeaponLessons.Next(Bow, known.Contains, 3));
-        Assert.Equal("quick", WeaponLessons.Next(Bow, known.Contains, 4));
+        Assert.Equal(new[] { "shot" }, known);
+        Assert.Null(WeaponLessons.Next(Bow, known.Contains, 5));
+        Assert.Equal("quick", WeaponLessons.Next(Bow, known.Contains, 6));
         known.Add("quick");
-        Assert.Null(WeaponLessons.Next(Bow, known.Contains, 9));
-        Assert.Equal("aimed", WeaponLessons.Next(Bow, known.Contains, 10));
+        Assert.Null(WeaponLessons.Next(Bow, known.Contains, 14));
+        Assert.Equal("aimed", WeaponLessons.Next(Bow, known.Contains, 15));
         known.UnionWith(Bow);
         Assert.Null(WeaponLessons.Next(Bow, known.Contains, 999));
-        Assert.Equal(2, WeaponLessons.Basics(new[] { "a", "b", "c" }, _ => true).Count);
+        Assert.Equal("a", Assert.Single(WeaponLessons.Basics(new[] { "a", "b", "c" }, _ => false)));
     }
 }

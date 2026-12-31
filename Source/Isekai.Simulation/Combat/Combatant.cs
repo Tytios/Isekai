@@ -101,6 +101,7 @@ public sealed class Combatant
         IsPatient = source.IsPatient;
         // Le journal des cartes du vrai combat ne doit pas être touché par l'aperçu.
         Brace = source.Brace is { } brace ? brace with { Use = null } : null;
+        Riposte = source.Riposte;
     }
 
     /// <summary>Copie indépendante de l'état (sans le coup préparé).</summary>
@@ -200,6 +201,9 @@ public sealed class Combatant
 
     /// <summary>Lance en arrêt, prête pour le premier qui approche.</summary>
     public Brace? Brace { get; internal set; }
+
+    /// <summary>Ce que sa garde rend à qui s'y heurte (jusqu'à son prochain tour).</summary>
+    public Riposte? Riposte { get; internal set; }
 
     /// <summary>Coups préparés d'affilée partis dans le vide : l'IA finit par en tirer la leçon.</summary>
     public int Whiffs { get; internal set; }

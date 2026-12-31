@@ -19,13 +19,15 @@ public sealed class CardPiles
     private readonly List<CardInstance> _discard = new();
     private readonly List<CardInstance> _exhausted = new();
     private readonly List<CardInstance> _belt = new();
+    private readonly List<CardInstance> _stances = new();
+    private readonly HashSet<CardInstance> _taken = new();
 
-    /// <summary>Prépare les piles : tout le deck, mélangé, dans la pioche.</summary>
+    /// <summary>Prépare les piles : tout le deck, mélangé, dans la pioche ; les postures, elles, ne se piochent pas.</summary>
     public CardPiles(IEnumerable<CardDefinition> deck, IRandom random)
     {
         foreach (CardDefinition definition in deck)
         {
-            _drawPile.Add(new CardInstance(definition));
+            (definition.IsStance ? _stances : _drawPile).Add(new CardInstance(definition));
         }
 
         random.Shuffle(_drawPile);
@@ -39,6 +41,8 @@ public sealed class CardPiles
         _discard.AddRange(source._discard);
         _exhausted.AddRange(source._exhausted);
         _belt.AddRange(source._belt);
+        _stances.AddRange(source._stances);
+        _taken.UnionWith(source._taken);
     }
 
     public IReadOnlyList<CardInstance> DrawPile => _drawPile;
@@ -52,8 +56,23 @@ public sealed class CardPiles
     /// <summary>Consommables à la ceinture : toujours accessibles, hors de la limite de la main, une fois chacun.</summary>
     public IReadOnlyList<CardInstance> Belt => _belt;
 
-    /// <summary>La carte peut-elle être jouée d'ici (main ou ceinture) ?</summary>
-    public bool Holds(CardInstance card) => _hand.Contains(card) || _belt.Contains(card);
+    /// <summary>
+    /// Les postures de l'arme, garde et coup préparé (choix de l'auteur, 31/12/2026) : jamais piochées, toujours à portée,
+    /// chacune une fois par tour. Ce qu'il en reste ce tour-ci : <see cref="ReadyStances"/>.
+    /// </summary>
+    public IReadOnlyList<CardInstance> Stances => _stances;
+
+    /// <summary>Les postures qu'on n'a pas encore prises ce tour.</summary>
+    public IEnumerable<CardInstance> ReadyStances => _stances.Where(c => !_taken.Contains(c));
+
+    /// <summary>Hors de la main, mais toujours à portée : les postures, puis la ceinture (l'ordre sert à désigner une carte à distance).</summary>
+    public IEnumerable<CardInstance> AtHand => _stances.Concat(_belt);
+
+    /// <summary>Tout ce qui se joue maintenant : la main, les postures encore libres, la ceinture.</summary>
+    public IEnumerable<CardInstance> Playable => _hand.Concat(ReadyStances).Concat(_belt);
+
+    /// <summary>La carte peut-elle être jouée d'ici (main, posture ou ceinture) ?</summary>
+    public bool Holds(CardInstance card) => _hand.Contains(card) || _belt.Contains(card) || (_stances.Contains(card) && !_taken.Contains(card));
 
     /// <summary>Accroche des consommables pour ce combat.</summary>
     public void SetBelt(IEnumerable<CardDefinition> cards)
@@ -85,6 +104,18 @@ public sealed class CardPiles
             theirs.Clear();
             theirs.AddRange(stowed);
         }
+
+        // Une arme emporte ses postures, et l'on se souvient de celles déjà prises ce tour.
+        List<CardInstance> stances = _stances.ToList();
+        _stances.Clear();
+        _stances.AddRange(other._stances);
+        other._stances.Clear();
+        other._stances.AddRange(stances);
+        List<CardInstance> taken = _taken.ToList();
+        _taken.Clear();
+        _taken.UnionWith(other._taken);
+        other._taken.Clear();
+        other._taken.UnionWith(taken);
     }
 
     /// <summary>Retire du combat des cartes de statut, la main d'abord ; renvoie combien.</summary>
@@ -107,9 +138,10 @@ public sealed class CardPiles
         return removed;
     }
 
-    /// <summary>Complète la main jusqu'à <paramref name="handSize"/> cartes, si possible.</summary>
+    /// <summary>Début de tour : les postures se reprennent, et la main se complète jusqu'à <paramref name="handSize"/> cartes, si possible.</summary>
     public void RefillHand(int handSize, IRandom random)
     {
+        _taken.Clear();
         while (_hand.Count < handSize)
         {
             if (_drawPile.Count == 0)
@@ -137,6 +169,11 @@ public sealed class CardPiles
         {
             _exhausted.Add(card);
             return true;
+        }
+
+        if (_stances.Contains(card))
+        {
+            return _taken.Add(card);
         }
 
         if (!_hand.Remove(card))

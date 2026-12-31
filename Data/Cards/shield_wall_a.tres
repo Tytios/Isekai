@@ -29,3 +29,4 @@ DelayedAnimationName = ""
 Effects = [SubResource("s0")]
 Origin = "shield_wall"
 Path = 1
+IsStance = true

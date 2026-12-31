@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="WeaponResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/staff_prepared.tres" id="st_staff_prepared"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Items/apprentice_staff.png" id="r0"]
 [ext_resource type="Resource" path="res://Data/Cards/staff_sweep.tres" id="r1"]
 [ext_resource type="Resource" path="res://Data/Cards/staff_strike.tres" id="r2"]
@@ -18,7 +19,7 @@ Description = "Il frappe, il balaie, il pare. Avec un noyau de mana, tes sorts v
 Family = "staff"
 Slot = 0
 TwoHanded = true
-Cards = [ExtResource("r2"), ExtResource("r1"), ExtResource("r3")]
+Cards = [ExtResource("r2"), ExtResource("r1"), ExtResource("r3"), ExtResource("st_staff_prepared")]
 Combos = [ExtResource("r7"), ExtResource("r8")]
 Power = 0
 SpellPower = 2

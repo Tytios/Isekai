@@ -7,6 +7,12 @@
 [ext_resource type="Resource" path="res://Data/Monsters/shadow_hound.tres" id="shadow_hound"]
 [ext_resource type="Resource" path="res://Data/Cards/skill_elder_web.tres" id="gift"]
 [ext_resource type="Resource" path="res://Data/Items/miner_helmets.tres" id="keepsake"]
+[ext_resource type="Resource" path="res://Data/Outings/fileuses_1.tres" id="below1"]
+[ext_resource type="Resource" path="res://Data/Outings/fileuses_2.tres" id="below2"]
+[ext_resource type="Resource" path="res://Data/Outings/fileuses_3.tres" id="below3"]
+[ext_resource type="Resource" path="res://Data/Cards/outing_anchor.tres" id="deep0"]
+[ext_resource type="Resource" path="res://Data/Cards/outing_curtain.tres" id="deep1"]
+[ext_resource type="Resource" path="res://Data/Items/spider_silk.tres" id="own_prize"]
 
 [resource]
 script = ExtResource("script")
@@ -39,3 +45,10 @@ Keepsake = ExtResource("keepsake")
 Threshold = "Un porche à demi pris dans des fils plus épais que le doigt. Ils tremblent un peu. Il n’y a pas de vent."
 Hearsay = "« {lieu}, un puits de mine. Les moutons qui s’en approchent, on retrouve la clochette. Bien emballée. »"
 Story = "Au fond, une rangée de casques de mineurs, posés bien droit. Quelqu’un les a rangés par taille. Ce n’était pas un mineur."
+Below = [ExtResource("below1"), ExtResource("below2"), ExtResource("below3")]
+DeepCards = [ExtResource("deep0"), ExtResource("deep1")]
+OwnWay = 4
+HatchText = "Sous les cocons, un trou d’aération. Deux boyaux. L’un des deux brille."
+LeadsTo = "garnison"
+OwnPrize = ExtResource("own_prize")
+OwnPrizeCount = 4

@@ -69,6 +69,10 @@ public partial class CardResource : Resource
     [Export]
     public Godot.Collections.Array<CardEffectResource> Effects { get; set; } = new();
 
+    /// <summary>Garde ou coup préparé de l'arme : jamais dans le deck ni dans la pioche, à choisir à chaque tour (§7.11 bis).</summary>
+    [Export]
+    public bool IsStance { get; set; }
+
     /// <summary>Chance de coup critique en plus, sur 100 (coup dans le dos).</summary>
     [Export(PropertyHint.Range, "0,100")]
     public int CritBonus { get; set; }
@@ -230,6 +234,7 @@ public partial class CardResource : Resource
         ExhaustOnPlay = ExhaustOnPlay,
         IsMagic = IsMagic,
         ManaCost = ManaCost,
+        IsStance = IsStance,
         CritBonus = CritBonus + (trait?.CritBonus ?? 0),
         Trait = trait,
         Spread = DamageSpread.Of(Family),

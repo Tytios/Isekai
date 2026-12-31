@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="WeaponResource" format=3]
 
+[ext_resource type="Resource" path="res://Data/Cards/shield_prepared.tres" id="st_shield_prepared"]
 [ext_resource type="Resource" path="res://Data/Weapons/hide_shield.tres" id="next"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Items/bark_shield.png" id="9_art"]
 [ext_resource type="Script" path="res://Scripts/Data/WeaponResource.cs" id="1_weapon"]
@@ -18,7 +19,7 @@ Description = "Trois planches et de la ficelle. Il arrête les coups, dans l'ord
 Family = "shield"
 Slot = 1
 TwoHanded = false
-Cards = [ExtResource("c10"), ExtResource("c11"), ExtResource("c12")]
+Cards = [ExtResource("c10"), ExtResource("c11"), ExtResource("c12"), ExtResource("st_shield_prepared")]
 Combos = [ExtResource("k1")]
 BuyPrice = 0
 Look = ExtResource("2_look")
