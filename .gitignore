@@ -27,3 +27,7 @@ desktop.ini
 
 # --- Captures d ecran de developpement (option --screenshot) ---
 Captures/
+
+# --- Présentation : vidéos et page en un seul fichier (Tools/page_presentation.py) ---
+Presentation/*.mp4
+Presentation/Ponderis*.html

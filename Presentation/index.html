@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ponderis, page de présentation</title>
+<meta name="claude:search" content="Page de présentation de Ponderis, un RPG tactique au tour par tour en 3D low poly, encore en création. On y regarde la bande-annonce, on parcourt des images du jeu et on lit ce qu'on peut y faire. Bleu nuit et parchemin, comme une fiche de boutique de jeux vidéo.">
+<meta name="viewport" content="width=device-width">
+<style>
+@font-face{font-family:Pinceau;src:url(polices/CaveatBrush-Regular.ttf)}
+@font-face{font-family:Exo;src:url(polices/Exo2-Variable.ttf);font-weight:100 900}
+:root{--nuit:#0a1226;--nuit2:#121f3f;--encre:#e8eefb;--pale:#a9bbdf;--lueur:#7cc4ff;--papier:#ecd9ae;--brun:#38240f;--brun2:#6a4a24;--cire:#a3271f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--nuit);color:var(--encre);color-scheme:dark;font:17px/1.55 Exo,system-ui,sans-serif;overflow-x:clip}
+img,video{display:block;max-width:100%}
+h1,h2,h3{font-family:Pinceau,Exo,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,48px)}h3{font-size:27px}
+p{margin:0}
+section,header,footer{padding:clamp(28px,4.5vw,64px) max(16px,calc((100vw - 1240px)/2))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--lueur);outline-offset:3px}
+header{padding-top:22px;background:linear-gradient(#16264d,var(--nuit))}
+.tete{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;margin-bottom:16px}
+h1{font:800 clamp(34px,5vw,52px)/1 Exo,sans-serif;letter-spacing:.14em;color:#f2f8ff;text-shadow:0 0 22px #3f9dffb0}
+.tete p{font-family:Pinceau,sans-serif;font-size:23px;color:var(--lueur)}
+.haut{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(0,1fr);gap:22px}
+#scene{aspect-ratio:16/9;background:#000;border-radius:4px;overflow:hidden}
+#scene>*{width:100%;height:100%;object-fit:contain}
+#bande{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:10px 3px 12px;scrollbar-color:#3b5a96 transparent}
+#bande button{flex:0 0 128px;height:72px;padding:0;border:2px solid transparent;border-radius:4px;overflow:hidden;background:#000;opacity:.68;scroll-snap-align:start;position:relative}
+#bande button[aria-current=true]{border-color:var(--lueur);opacity:1}
+#bande button:hover{opacity:1}
+#bande img{width:100%;height:100%;object-fit:cover}
+#bande .film::after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border:13px solid transparent;border-left:21px solid #fff;border-right:0;filter:drop-shadow(0 0 5px #000)}
+aside{display:flex;flex-direction:column;gap:15px}
+aside>img{width:100%;aspect-ratio:16/8;object-fit:cover;object-position:50% 45%;border-radius:4px}
+.fait{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px;font-size:16px}
+.fait dt{color:var(--pale)}.fait dd{margin:0}
+.genres{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.genres li{background:#22396e;border-radius:3px;padding:3px 10px;font-size:15px}
+.etat{background:var(--nuit2);display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding-block:22px}
+.etat strong{font:400 27px/1.1 Pinceau,sans-serif}.etat p{flex:1 1 380px;color:var(--pale)}
+.recit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.recit p{margin-top:16px;max-width:60ch}
+.recit img{border-radius:4px}
+.table{background:var(--papier);color:var(--brun)}
+.avis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 26px;margin-top:28px}
+.avis article{border-top:3px solid var(--brun2);padding-top:12px}
+.avis img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:12px;border-radius:2px}
+.avis p{margin-top:6px}
+.nombres{background:var(--cire);color:#fff3dc;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;padding-block:30px;text-align:center}
+.nombres b{display:block;font:400 clamp(38px,5vw,60px)/1 Pinceau,sans-serif}
+.betes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:26px}
+.betes figure{margin:0}.betes img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px}
+.betes figcaption{font-size:16px;margin-top:6px;color:var(--pale);line-height:1.25}
+.deux{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);background:var(--nuit2)}
+.deux ul{margin:14px 0 0;padding-left:20px}.deux li{margin-bottom:7px}
+footer{font-size:15px;color:var(--pale);padding-block:28px}footer p+p{margin-top:8px}
+a{color:var(--lueur)}
+@media(max-width:900px){.haut,.recit,.deux{grid-template-columns:minmax(0,1fr)}.avis{grid-template-columns:repeat(2,minmax(0,1fr))}.nombres{grid-template-columns:repeat(3,minmax(0,1fr))}.betes{grid-template-columns:repeat(4,minmax(0,1fr))}aside>img{display:none}}
+@media(max-width:560px){.avis{grid-template-columns:minmax(0,1fr)}.betes{grid-template-columns:repeat(3,minmax(0,1fr))}#bande button{flex-basis:104px;height:59px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1>PONDERIS</h1><p>Un RPG tactique, une seconde vie</p></div>
+  <div class="haut">
+    <div>
+      <div id="scene"><video id="film" src="bande-annonce.mp4" poster="img/dragon.jpg" controls playsinline preload="metadata"></video></div>
+      <div id="bande" role="group" aria-label="Bande-annonce et images"></div>
+    </div>
+    <aside>
+      <img src="img/nuit.jpg" alt="Le héros, de dos, devant un hameau éclairé la nuit">
+      <p>Tu as eu une première vie. On t'en offre une autre, dans un monde qui se passe très bien de toi. Prends une quête, prépare ton deck, reviens entier. Si possible.</p>
+      <dl class="fait">
+        <dt>État</dt><dd>Prototype jouable</dd>
+        <dt>Sortie</dt><dd>Pas encore de date</dd>
+        <dt>Joueurs</dt><dd>1, ou 2 en coopération en ligne</dd>
+        <dt>Langues</dt><dd>Français, anglais (en relecture)</dd>
+        <dt>Système</dt><dd>Windows</dd>
+      </dl>
+      <ul class="genres"><li>Tour par tour</li><li>Cartes</li><li>Monde ouvert</li><li>Isekai</li><li>Low poly</li><li>Métiers</li><li>Coop à deux</li></ul>
+    </aside>
+  </div>
+</header>
+
+<section class="etat"><strong>Le jeu n'est pas encore en vente</strong><p>Cette page montre à quoi pourrait ressembler sa fiche de boutique. Toutes les images viennent du jeu.</p></section>
+
+<section class="recit">
+  <div>
+    <h2>Commence avec une épée usée et aucune excuse</h2>
+    <p>Personne ne t'attend, et tu n'es l'élu de rien. Tu t'inscris à la guilde au rang F, tu décroches une annonce, tu marches jusqu'au bout du chemin, et tu choisis tes combats.</p>
+    <p>On monte lentement. Pas de classe imposée : ton arme, ta tenue et tes cartes font le personnage. Chaque sortie fatigue, use la lame et entame le moral. Savoir rentrer est une compétence.</p>
+  </div>
+  <img src="img/tableau.jpg" alt="Une main tient une annonce sur le tableau des quêtes de la guilde">
+</section>
+
+<section class="table">
+  <h2>Ce qu'on peut y faire</h2>
+  <div class="avis" id="avis"></div>
+</section>
+
+<section class="nombres" id="nombres"></section>
+
+<section>
+  <h2>Ils t'attendent dehors</h2>
+  <div class="betes" id="betes"></div>
+</section>
+
+<section class="deux">
+  <div><h3>Déjà dans le prototype</h3><ul>
+    <li>Un monde sans bord, avec jour, nuit, saisons et orages</li>
+    <li>Des compagnies d'aventuriers qui partent, gagnent, perdent et se souviennent de toi</li>
+    <li>Une formation à jouer, avec un premier combat guidé</li>
+    <li>Une partie à deux par invitation d'ami</li>
+    <li>Clavier et souris ; manette en essai</li>
+  </ul></div>
+  <div><h3>Encore en chantier</h3><ul>
+    <li>L'histoire principale</li>
+    <li>Les étages des autres donjons : un seul en a pour l'instant</li>
+    <li>L'équilibrage, sortie après sortie</li>
+    <li>La configuration minimale, pas encore mesurée</li>
+  </ul></div>
+</section>
+
+<footer>
+  <p>Ponderis, prototype en cours de création. Page de présentation, sans lien avec une boutique en ligne.</p>
+  <p>Musique de la bande-annonce : « Five Armies », Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>), licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, extrait.</p>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const vues=[['parade','Une parade au bon moment contre un grand orc'],['cartes','La main de cartes pendant un tour'],['chevalier','Un coup critique de nuit contre un chevalier de la mort'],['donjon','Un maître de donjon embrase le sol'],['duo','Deux héros côte à côte dans une cave'],['forge','La lame rouge sur l\'enclume'],['peche','Une touche au bord du lac'],['fete','La fête d\'été au hameau'],['taverne','Une soirée à la taverne'],['cheval','À cheval dans la forêt'],['sac','Le sac et la tenue'],['atelier','L\'atelier des métiers'],['dragon','Le dragon ancien']];
+const film=$('film'),scene=$('scene'),bande=$('bande');
+const grande=document.createElement('img');
+bande.innerHTML='<button class="film" aria-current="true" aria-label="Bande-annonce"><img src="img/critique.jpg" alt=""></button>'+vues.map(([n,t])=>`<button aria-label="${t}"><img src="img/${n}.jpg" alt="" loading="lazy"></button>`).join('');
+const pose=k=>{const b=[...bande.children];b.forEach((x,i)=>x.setAttribute('aria-current',i===k));
+  if(k){film.pause();grande.src=b[k].firstChild.src;grande.alt=vues[k-1][1];scene.replaceChildren(grande)}else scene.replaceChildren(film)};
+[...bande.children].forEach((b,i)=>b.addEventListener('click',()=>pose(i)));
+bande.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const b=[...bande.children],k=(b.indexOf(document.activeElement)+d+b.length)%b.length;b[k].focus();pose(k)});
+$('avis').innerHTML=[
+['critique','Se battre au tour par tour','Compose ton tour carte après carte, sur des cases à six côtés. Le relief, le dos et la portée comptent.'],
+['parade','Parer au bon moment','En garde, un geste juste annule le coup et ouvre une riposte. En retard, il fait juste mal.'],
+['surprise','Surprendre, ou fuir','Accroupi, sans bruit, dans le dos : tu joues en premier. Dans l\'autre sens, ça marche aussi.'],
+['donjon','Descendre dans les donjons','Des gardes, du butin à ramasser soi-même, et un maître qui annonce ses grands coups.'],
+['forge','Apprendre un métier','Forge, taille, herbes, cuisine, tannage… Chaque objet se fabrique d\'un vrai geste de la main.'],
+['peche','Pêcher au bord de l\'eau','Lance, attends, ferre. Le poisson a aussi son avis.'],
+['taverne','Traîner à la taverne','Des rumeurs, des dés, de la musique, et une bagarre qui n\'est jamais ta faute.'],
+['cheval','Partir loin','À pied ou à cheval, de hameau en hameau, jusqu\'à la capitale. Et camper quand la nuit gagne.'],
+['duo','Jouer avec un ami','Un ami te rejoint dans ton monde, et vous descendez à deux dans le même donjon.']
+].map(([n,t,p])=>`<article><img src="img/${n}.jpg" alt="" loading="lazy"><h3>${t}</h3><p>${p}</p></article>`).join('');
+$('nombres').innerHTML=[['+ de 40','bêtes et ennemis'],['65','quêtes'],['119','recettes'],['64','armes'],['9','métiers'],['6','donjons']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('');
+$('betes').innerHTML=[['lean_wolf','Loup maigre'],['goblin_shaman','Gobelin sorcier'],['giant_weaver','Tisseuse géante'],['two_headed_ogre','Ogre à deux têtes'],['stone_golem','Golem de pierre'],['frost_elf','Elfe des glaces'],['naga','Naga'],['three_headed_hound','Molosse à trois têtes'],['death_knight','Chevalier de la mort'],['thunderhorn','Cornefoudre'],['honey_bear','Ours-ruche'],['elder_dragon','Dragon ancien']].map(([n,t])=>`<figure><img src="img/p_${n}.jpg" alt="" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('');
+}
+</script>
+</body>
+</html>

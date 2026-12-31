@@ -2139,6 +2139,7 @@ public partial class WorldController : Node3D
         List<Vector3> heroes = views.Where(v => v.Key.Team == Team.Players).Select(v => v.Value.GlobalPosition).ToList();
         List<Vector3> foes = views.Where(v => v.Key.Team != Team.Players && v.Value.Visible).Select(v => v.Value.GlobalPosition).ToList();
         CameraRig.Frame(heroes.Aggregate((a, b) => a + b) / heroes.Count, foes.Aggregate((a, b) => a + b) / foes.Count);
+        FilmCamera.Foes = views.Where(v => v.Key.Team != Team.Players).Select(v => v.Value).ToList();
         // « --combat-zoom=8 » (développement) : au ras du terrain, pour juger l'horizon et les coups.
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--combat-zoom=", System.StringComparison.Ordinal)) is { } zoom)
         {
@@ -2151,7 +2152,11 @@ public partial class WorldController : Node3D
         CameraRig.Tilt = 13f;
         CameraRig.IgnoreHeldKeys();
         // Un grand terrain se regarde d'un peu plus haut.
-        CameraRig.ZoomTo(CombatZoom * (0.6f + (0.08f * combatRadius)));
+        if (!OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--combat-zoom=", System.StringComparison.Ordinal)))
+        {
+            CameraRig.ZoomTo(CombatZoom * (0.6f + (0.08f * combatRadius)));
+        }
+
     }
 
     /// <summary>Applique le résultat du combat au monde, puis y revient.</summary>

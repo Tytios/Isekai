@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Linq;
 using Godot;
 using Isekai.Core;
+using Isekai.Presentation.World;
 
 namespace Isekai.Presentation.Cameras;
 
@@ -21,6 +22,9 @@ public partial class FilmCamera : Camera3D
     private readonly double _for;
     private readonly bool _empty = OS.GetCmdlineUserArgs().Contains("--film-empty");
     private readonly bool _behind = OS.GetCmdlineUserArgs().Contains("--film-behind");
+    private readonly bool _duel = OS.GetCmdlineUserArgs().Contains("--film-duel");
+    private static readonly bool Words = OS.GetCmdlineUserArgs().Contains("--film-words");
+    private Vector3? _heart;
     private float _lead;
     private double _time;
 
@@ -35,7 +39,11 @@ public partial class FilmCamera : Camera3D
     }
 
     /// <summary>On tourne sans interface : pas de contour lumineux autour de ce qu'on peut toucher.</summary>
-    public static bool HidesInterface { get; } = Read(OS.GetCmdlineUserArgs(), "--film=") is { } film && film != "hud";
+    public static bool HidesInterface { get; } = Read(OS.GetCmdlineUserArgs(), "--film=") is { } film && film != "hud"
+        && !OS.GetCmdlineUserArgs().Contains("--film-hud");
+
+    /// <summary>Les adversaires du combat en cours : « --film-duel » cadre le héros et le plus proche d'entre eux.</summary>
+    public static System.Collections.Generic.List<UnitView> Foes { get; set; } = new();
 
     /// <summary>Installe la caméra si le jeu est lancé pour un tournage.</summary>
     public static void Install(Node world, Node3D subject)
@@ -69,12 +77,16 @@ public partial class FilmCamera : Camera3D
             GetTree().Quit();
         }
 
-        if (!HidesInterface || !IsInstanceValid(_subject))
+        if (!IsInstanceValid(_subject) || (!HidesInterface && _path.Length < 7))
         {
             return;
         }
 
-        HideWords(GetTree().Root);
+        if (HidesInterface)
+        {
+            HideWords(GetTree().Root);
+        }
+
         if (_empty)
         {
             _subject.Visible = false;
@@ -93,10 +105,22 @@ public partial class FilmCamera : Camera3D
             _lead = Mathf.RadToDeg(Mathf.Atan2(back3.X, back3.Z));
         }
 
+        Vector3 heart = _subject.GlobalPosition;
+        // « --film-duel » : au milieu des deux, de profil ; tout glisse, pour ne pas sauter à chaque pas.
+        if (_duel && Foes.Where(f => IsInstanceValid(f) && f.Visible).OrderBy(f => f.GlobalPosition.DistanceSquaredTo(heart)).FirstOrDefault() is { } foe)
+        {
+            Vector3 across = foe.GlobalPosition - heart;
+            float side = Mathf.RadToDeg(Mathf.Atan2(across.X, across.Z)) - 90f;
+            float follow = _heart is null ? 1f : 1f - Mathf.Exp(-3f * (float)delta);
+            _lead = _heart is null ? side : Mathf.RadToDeg(Mathf.LerpAngle(Mathf.DegToRad(_lead), Mathf.DegToRad(side), follow));
+            _heart = (_heart ?? (heart + (across * 0.5f))).Lerp(heart + (across.LimitLength(6f) * 0.5f), follow);
+            heart = _heart.Value;
+        }
+
         float yaw = Mathf.DegToRad(_lead + Mathf.Lerp(_path[0], _path[1], t));
         float back = Mathf.Lerp(_path[2], _path[3], t);
         float pitch = Mathf.DegToRad(Mathf.Lerp(_path[4], _path[5], t));
-        Vector3 at = _subject.GlobalPosition + (Vector3.Up * _path[6]);
+        Vector3 at = heart + (Vector3.Up * _path[6]);
         GlobalPosition = at + (new Vector3(Mathf.Sin(yaw) * Mathf.Cos(pitch), Mathf.Sin(pitch), Mathf.Cos(yaw) * Mathf.Cos(pitch)) * back);
         LookAt(at);
         MakeCurrent();
@@ -112,7 +136,7 @@ public partial class FilmCamera : Camera3D
                 case CanvasLayer { Layer: >= 0 } layer:
                     layer.Visible = false;
                     break;
-                case Label3D label:
+                case Label3D label when !Words:
                     label.Visible = false;
                     break;
                 default:

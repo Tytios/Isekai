@@ -1149,9 +1149,19 @@ public partial class UnitView : Node3D
         CreateTween().TweenProperty(this, "scale", full, 0.4).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Back);
     }
 
+    /// <summary>Les mots encore visibles au-dessus de sa tête, du plus ancien au plus récent.</summary>
+    private readonly System.Collections.Generic.List<Label3D> _words = new();
+
     /// <summary>Texte qui monte et s'efface au-dessus de l'unité (dégâts, « PARADE »…).</summary>
     public void ShowFloatingText(string text, Color color)
     {
+        // Deux mots presque ensemble (« EN GARDE », « RIPOSTE ») : les anciens montent d'une ligne pour laisser lire le nouveau.
+        _words.RemoveAll(w => !IsInstanceValid(w) || w.IsQueuedForDeletion());
+        foreach (Label3D older in _words)
+        {
+            older.Offset += new Vector2(0f, 64f);
+        }
+
         var label = new Label3D
         {
             Text = text,
@@ -1165,6 +1175,7 @@ public partial class UnitView : Node3D
             OutlineModulate = new Color(0.027f, 0.04f, 0.07f, 0.95f),
         };
         AddChild(label);
+        _words.Add(label);
 
         Tween tween = label.CreateTween().SetParallel();
         tween.TweenProperty(label, "position:y", label.Position.Y + FloatingTextRise, FloatingTextDuration).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);

@@ -96,7 +96,7 @@ Ou à la main :
 | `--join=127.0.0.1` | Partie à deux : rejoint l'hôte à cette adresse (`adresse:port` possible) |
 | `--probe=duo` | Développement : contrôle de la partie à deux ; un jeu avec `--demo-friends`, un autre avec `--demo-friends --visit=demo1` |
 | `--probe=steam` | Développement : contrôle du module Steam avec le vrai Steam (lancé et connecté) ; n'envoie rien à personne |
-| `--film=200,180,30,17,24,12,3` | Tournage (avec `--write-movie x.avi --fixed-fps 30` de Godot) : la caméra tourne autour du héros sans interface (lacet, recul et plongée, du début à la fin, puis hauteur) ; `--film-from=3 --film-for=5` : quand ; `--film-empty` : sans le héros ; `--film-behind` : lacet compté depuis la caméra du jeu ; `--film=still` : cadrage du jeu sans interface ; `--film=hud` : vue du jeu ; `--film=title` : carte de titre |
+| `--film=200,180,30,17,24,12,3` | Tournage (avec `--write-movie x.avi --fixed-fps 30` de Godot) : la caméra tourne autour du héros sans interface (lacet, recul et plongée, du début à la fin, puis hauteur) ; `--film-from=3 --film-for=5` : quand ; `--film-empty` : sans le héros ; `--film-duel` : cadre de profil le héros et son adversaire ; `--film-hud` : garde l'interface ; `--film-words` : garde les chiffres au-dessus des têtes ; `--film-behind` : lacet compté depuis la caméra du jeu ; `--film=still` : cadrage du jeu sans interface ; `--film=hud` : vue du jeu ; `--film=title` : carte de titre |
 | `--demo-friends` | Développement : des amis inventés à la place de Steam, tous joignables sur cet ordinateur |
 | `--visit=<joueur>` | Rejoint ce joueur (c'est l'option que Steam donne au jeu quand on accepte une invitation) |
 | `--show=duofight` | Développement : avec `--host` et `--join=…`, un combat à deux joué à la main (`--demo-plan` compose les tours) |
@@ -205,6 +205,7 @@ Isekai/
 ├─ Assets/                  Modèles, textures, musique, sons, polices, illustrations de cartes, planches (Story/)
 │                            (Models/Generated/ : tous les modèles 3D, originaux, voir CREDITS.md)
 ├─ Libraries/               Bibliothèques tierces précompilées (Steamworks.NET)
+├─ Presentation/            Page de présentation à partager (`Tools/page_presentation.py` en fait un seul fichier)
 ├─ Tools/                   Scripts Windows : ouvrir l'éditeur, lancer, vérifier ;
 │                            matieres.py (métal, cuir, verre… : une table pour tous les modèles, à relancer après en avoir régénéré) ;
 │                            generer-modeles.bat (personnages, créatures, armes, décor low poly) et
