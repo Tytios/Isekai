@@ -412,10 +412,12 @@ public partial class WorldController
         bool Free(HexCoord c) => _map.IsWalkable(c) && c != _heroCell && !_fog.IsVisible(c) && !InCampZone(c) && PartyAt(c) is null
             && _monsters.All(m => m.Cell.DistanceTo(c) >= (m.Herd == herd ? HerdSpacing : 1) && m.Home != c);
         List<HexCoord> lairs = _lairsOf[herd.Land.Id].Lairs;
+        // Les bêtes vivent loin des chemins.
+        bool Suits(HexCoord c) => !NearRoad(c);
         // D'abord chacun son repaire ; les suivants s'installent autour, de plus en plus loin.
-        return lairs.Where(l => _monsters.All(m => m.Home != l) && _map.IsWalkable(l) && l != _heroCell && !_fog.IsVisible(l) && !InCampZone(l) && _monsters.All(m => m.Cell != l) && PartyAt(l) is null).Cast<HexCoord?>().FirstOrDefault()
+        return lairs.Where(l => Suits(l) && _monsters.All(m => m.Home != l) && _map.IsWalkable(l) && l != _heroCell && !_fog.IsVisible(l) && !InCampZone(l) && _monsters.All(m => m.Cell != l) && PartyAt(l) is null).Cast<HexCoord?>().FirstOrDefault()
             ?? lairs.SelectMany(l => HexCoord.Range(l, 4).Where(Free).Select(c => (Cell: c, Away: c.DistanceTo(l))))
-                .OrderBy(c => c.Away).ThenBy(c => c.Cell.Q).ThenBy(c => c.Cell.R)
+                .OrderBy(c => Suits(c.Cell) ? 0 : 1).ThenBy(c => c.Away).ThenBy(c => c.Cell.Q).ThenBy(c => c.Cell.R)
                 .Select(c => (HexCoord?)c.Cell).FirstOrDefault();
     }
 

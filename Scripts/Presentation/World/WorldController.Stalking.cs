@@ -78,8 +78,39 @@ public partial class WorldController
 
         Hamlet?.Walker.SetWalkSpeed(HeroSpeed);
         Hud.UpdateBreath(_breath.Level, _breath.Winded, free);
+        ShowNoise(free);
         _calmFov = _calmFov > 0f ? _calmFov : Camera.Fov;
         Camera.Fov = Mathf.Lerp(Camera.Fov, _calmFov + (_sprinting ? 7f : 0f), 1f - Mathf.Exp(-5f * delta));
+    }
+
+    /// <summary>À cette distance d'une créature, le bruit qu'on fait commence à compter.</summary>
+    private const float NoiseMatters = 32f;
+
+    /// <summary>L'oreille et ses ondes : dehors et sous terre, les mêmes règles, donc le même signe.</summary>
+    private void ShowNoise(bool free)
+    {
+        if (!free || !CanCrouch)
+        {
+            Hud.Noise.Set(false, 0, false, _crouching);
+            return;
+        }
+
+        HeroPace pace = Pace;
+        float carries = Stalking.NoiseOf(pace);
+        bool near = false, heard = false;
+        foreach (WorldMonster monster in InDen ? _guards.Select(g => g.Man) : _monsters)
+        {
+            if (monster.Busy || !monster.View.Visible || monster.Data.Id == "training_dummy")
+            {
+                continue;
+            }
+
+            float distance = Flat2(monster.View.GlobalPosition - _heroView.GlobalPosition).Length();
+            near |= distance < NoiseMatters;
+            heard |= distance < SensesOf(monster).HearingRange * carries;
+        }
+
+        Hud.Noise.Set(near, pace switch { HeroPace.Still or HeroPace.Hiding => 0, HeroPace.Crouching => 1, HeroPace.Walking => 2, _ => 3 }, heard, _crouching);
     }
 
     // ───────────────────────────── Traque ─────────────────────────────
@@ -128,6 +159,11 @@ public partial class WorldController
             {
                 GoHome(monster, delta);
             }
+            else if (monster.ShunsRoads && temper == Temperament.Aggressive && monster.Awareness.Alerted && NearRoad(prey.Cell, reach: 0) && (!monster.Hunting || NearRoad(monster.Cell)))
+            {
+                // Une bête ne s'aventure pas sur un chemin : elle s'arrête au bord, regarde, puis s'en retourne.
+                StopAtRoadside(monster, prey);
+            }
             else if (monster.Awareness.Alerted && temper != Temperament.Placid && !(safe && temper == Temperament.Aggressive))
             {
                 if (!monster.Hunting)
@@ -163,6 +199,45 @@ public partial class WorldController
                 ShowAwareness(monster, prey.Friend is null ? distance : Flat2(_heroView.GlobalPosition - monster.View.GlobalPosition).Length(), SensesOf(monster));
             }
         }
+    }
+
+    /// <summary>Le chemin l'arrête. En chasse, elle renonce ; sinon, elle surveille le passant sans approcher.</summary>
+    private void StopAtRoadside(WorldMonster monster, Prey prey)
+    {
+        monster.NextThinkAt = _time + 1.5;
+        monster.NoiseAt = null;
+        if (!monster.Hunting)
+        {
+            monster.View.Halt();
+            monster.View.FaceTowards(prey.At);
+            return;
+        }
+
+        Calm(monster);
+        monster.AlertUntil = 0;
+        monster.HomingUntil = _time + HomingSeconds;
+        Log.Info(LogCategory, $"{monster.DisplayName} s'arrête au bord du chemin.");
+    }
+
+    private readonly Dictionary<HexCoord, bool> _roadCells = new();
+
+    /// <summary>Un chemin passe-t-il sur cette dalle, ou à ce nombre de dalles d'elle ? Les chemins ne bougent pas : on s'en souvient.</summary>
+    private bool NearRoad(HexCoord cell, int reach = 1)
+    {
+        foreach (HexCoord at in HexCoord.Range(cell, reach))
+        {
+            if (!_roadCells.TryGetValue(at, out bool road))
+            {
+                _roadCells[at] = road = OnAnyRoad(at);
+            }
+
+            if (road)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Le temps de rentrer ; ensuite, elle reprend sa vie où elle est.</summary>

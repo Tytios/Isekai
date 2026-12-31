@@ -120,7 +120,7 @@ public static class Stalking
             rate = (0.45f + (2.1f * nearness)) * glaring;
         }
 
-        float hearing = senses.HearingRange * pace switch { HeroPace.Still or HeroPace.Hiding => 0f, HeroPace.Sprinting => SprintNoise, HeroPace.Crouching => CrouchNoise, _ => 1f };
+        float hearing = senses.HearingRange * NoiseOf(pace);
         if (hearing > 0f && distance <= hearing)
         {
             // Une course s'entend tout de suite ; un pas, seulement si on y prête attention.
@@ -138,6 +138,9 @@ public static class Stalking
 
         return new Perception(rate, seen, loudness);
     }
+
+    /// <summary>Jusqu'où porte cette allure, par rapport à un pas ordinaire.</summary>
+    public static float NoiseOf(HeroPace pace) => pace switch { HeroPace.Still or HeroPace.Hiding => 0f, HeroPace.Sprinting => SprintNoise, HeroPace.Crouching => CrouchNoise, _ => 1f };
 
     /// <summary>
     /// Chez elle, une créature devine l'intrus même dans son dos : aussi vite que si elle le voyait, mais sans être sûre.

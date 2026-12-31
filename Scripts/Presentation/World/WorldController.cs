@@ -218,6 +218,9 @@ public partial class WorldController : Node3D
         /// <summary>Sa population (<c>null</c> : gardien, proie d'une chasse, mannequin ; il n'existe que pour un combat).</summary>
         public Herd? Herd { get; init; }
 
+        /// <summary>Elle vit loin des chemins : seuls les brigands, qui n'ont pas de population, les fréquentent.</summary>
+        public bool ShunsRoads => Herd is not null;
+
         /// <summary>L'alpha de son territoire : c'est lui qui porte les niveaux et le trophée.</summary>
         public bool IsAlpha { get; set; }
 
@@ -1666,7 +1669,7 @@ public partial class WorldController : Node3D
             return;
         }
 
-        if (_random.Next(0, 100) < 45 && ExplorationAi.PickWanderStep(_map, monster.Cell, monster.Home, monster.Data.WanderRadius, _random, OccupiedCells(monster)) is { } step)
+        if (_random.Next(0, 100) < 45 && ExplorationAi.PickWanderStep(_map, monster.Cell, monster.Home, monster.Data.WanderRadius, _random, OccupiedCells(monster), monster.ShunsRoads ? c => NearRoad(c) : null) is { } step)
         {
             MoveMonster(monster, step);
         }

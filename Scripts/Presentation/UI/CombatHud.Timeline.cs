@@ -309,7 +309,7 @@ public partial class CombatHud
         _initiativeBar = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false, Alignment = BoxContainer.AlignmentMode.Center };
         _initiativeBar.AddThemeConstantOverride("separation", 6);
         _initiativeBar.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
-        _initiativeBar.OffsetTop = 100;
+        _initiativeBar.OffsetTop = 132;
         _initiativeBar.GrowHorizontal = Control.GrowDirection.Both;
         return _initiativeBar;
     }

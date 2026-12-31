@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
@@ -29,7 +30,14 @@ public static class ExplorationAi
     /// Prochaine case d'un monstre qui flâne : une voisine praticable qui ne l'éloigne pas
     /// trop de son repaire, ou <c>null</c> s'il reste sur place.
     /// </summary>
-    public static HexCoord? PickWanderStep(HexMap map, HexCoord current, HexCoord home, int leash, IRandom random, ISet<HexCoord> occupied)
+    /// <param name="map">Le monde.</param>
+    /// <param name="current">Où il est.</param>
+    /// <param name="home">Son repaire.</param>
+    /// <param name="leash">Jusqu'où il s'en éloigne.</param>
+    /// <param name="random">Tirage.</param>
+    /// <param name="occupied">Cases prises.</param>
+    /// <param name="shuns">Cases qu'il évite (les abords d'un chemin). Pris au milieu, il en sort par où il peut.</param>
+    public static HexCoord? PickWanderStep(HexMap map, HexCoord current, HexCoord home, int leash, IRandom random, ISet<HexCoord> occupied, Func<HexCoord, bool>? shuns = null)
     {
         var options = new List<HexCoord>();
         foreach (HexCoord next in current.Neighbors())
@@ -38,6 +46,11 @@ public static class ExplorationAi
             {
                 options.Add(next);
             }
+        }
+
+        if (shuns is not null && (options.Exists(o => !shuns(o)) || !shuns(current)))
+        {
+            options.RemoveAll(o => shuns(o));
         }
 
         return options.Count == 0 ? null : options[random.Next(0, options.Count)];

@@ -36,8 +36,8 @@ public interface IBagHost
     /// <summary>La seconde arme, dans le dos.</summary>
     IEnumerable<HeldItemResource> StowedItems { get; }
 
-    /// <summary>Ligne d'état (PV, endurance, bourse).</summary>
-    string BagSummary { get; }
+    /// <summary>L'état du héros : vie, endurance, mana, expérience, poids du sac.</summary>
+    IReadOnlyList<Vital> Vitals { get; }
 
     /// <summary>Contenu de la bourse, en cuivre.</summary>
     int Copper { get; }
@@ -113,7 +113,7 @@ public partial class BagMenu : CanvasLayer
     private VBoxContainer _bag = null!;
     private HBoxContainer _tools = null!;
     private VBoxContainer _detail = null!;
-    private Label _header = null!;
+    private VitalRow _header = null!;
     private PurseView _coins = null!;
     private Label _message = null!;
 
@@ -156,7 +156,7 @@ public partial class BagMenu : CanvasLayer
         outer.AddThemeConstantOverride("separation", 10);
         window.AddChild(outer);
         outer.AddChild(new MenuBanner("banner_equipment", "ÉQUIPEMENT ET SAC", 96f, 0.5f));
-        _header = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center };
+        _header = new VitalRow();
         outer.AddChild(_header);
         _coins = new PurseView();
         outer.AddChild(_coins);
@@ -424,7 +424,7 @@ public partial class BagMenu : CanvasLayer
     private void Refresh()
     {
         _asking = null;
-        _header.Text = _host.BagSummary;
+        _header.Show(_host.Vitals);
         _coins.Copper = _host.Copper;
         _preview?.Restyle(_host.HeroVisual);
         _preview?.Wear(_host.HeldItems, _host.StowedItems);

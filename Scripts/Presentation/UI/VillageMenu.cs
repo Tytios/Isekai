@@ -116,7 +116,7 @@ public partial class VillageMenu : CanvasLayer
     private IVillageHost _host = null!;
     private Tab _tab = Tab.Guild;
     private MenuBanner _title = null!;
-    private Label _summary = null!;
+    private VitalRow _summary = null!;
     private PurseView _coins = null!;
     private Label _message = null!;
     private VBoxContainer _content = null!;
@@ -172,7 +172,7 @@ public partial class VillageMenu : CanvasLayer
 
         _title = new MenuBanner("banner_village", string.Empty, 110f, 0.6f);
         box.AddChild(_title);
-        _summary = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center };
+        _summary = new VitalRow();
         box.AddChild(_summary);
         _coins = new PurseView();
         box.AddChild(_coins);
@@ -288,13 +288,18 @@ public partial class VillageMenu : CanvasLayer
         _asking = null;
         Guild guild = _host.Guild;
         (int hp, int maxHp) = _host.Health;
-        string next = guild.NextRankPoints is { } points ? $"{guild.RankPoints} / {points} pts" : $"{guild.RankPoints} pts";
         _title.Title = _person is { } who ? $"{who.Name} · {who.Role}" : _tab switch { Tab.Workshop => "L'atelier", Tab.Training => "L'entraînement", _ => _host.Village.Name };
         _title.Show(_tab switch { Tab.Merchant => "banner_trade", Tab.Training => "banner_training", Tab.Workshop => "banner_craft", _ => "banner_village" }, 0.55f);
         _coins.Copper = _host.Purse.Copper;
         // Devant un étal, seule la bourse compte : la place va aux marchandises.
         _summary.Visible = _tab != Tab.Merchant;
-        _summary.Text = $"RANG {guild.Rank} ({next})  ·  PV {hp} / {maxHp}  ·  ENDURANCE {_host.Stamina.Current} / {_host.Stamina.Max}  ·  {Isekai.Simulation.Town.DayClock.Format(_host.Hour)}";
+        _summary.Show(new Vital[]
+        {
+            new("PV", Inks.Ember, hp, maxHp),
+            new("ENDURANCE", Inks.Stamina, _host.Stamina.Current, _host.Stamina.Max),
+            new($"RANG {guild.Rank}", Inks.Gold, guild.RankPoints, guild.NextRankPoints ?? 0, guild.NextRankPoints is null ? $"{guild.RankPoints}" : string.Empty),
+            new("HEURE", Inks.Halo, _host.Hour, 24, Isekai.Simulation.Town.DayClock.Format(_host.Hour)),
+        });
 
         // La liste reste où elle était : on achète trois choses de suite sans la redérouler.
         int stall = _stall?.ScrollVertical ?? 0, bag = _bag?.ScrollVertical ?? 0;

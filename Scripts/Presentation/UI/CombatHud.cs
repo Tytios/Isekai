@@ -52,7 +52,11 @@ public partial class CombatHud : CanvasLayer
     private string _staminaText = string.Empty;
     private Label _banner = null!;
     private Label _goal = null!;
-    private Label _timer = null!;
+    private HBoxContainer _timer = null!;
+    private Label _timerName = null!;
+    private Label _timerCount = null!;
+    private Hourglass _hourglass = null!;
+    private string? _timing;
     private PanelContainer _enemyPanel = null!;
     private VBoxContainer _enemyList = null!;
     private Label _hint = null!;
@@ -110,6 +114,7 @@ public partial class CombatHud : CanvasLayer
 
         root.AddChild(BuildWound());
         root.AddChild(BuildHeroPanel());
+        root.AddChild(Noise);
         root.AddChild(BuildBanner());
         root.AddChild(BuildGoal());
         root.AddChild(BuildTimer());
@@ -260,12 +265,21 @@ public partial class CombatHud : CanvasLayer
         _timer.Visible = label is not null;
         if (label is null)
         {
+            _timing = null;
             return;
         }
 
+        if (_timing != label)
+        {
+            _timing = label;
+            _hourglass.Restart(seconds);
+        }
+
         int shown = (int)System.Math.Ceiling(seconds);
-        _timer.Text = $"{label}   ·   {shown / 60}:{shown % 60:00}";
-        _timer.AddThemeColorOverride("font_color", seconds <= 10 ? HpColor : DpColor);
+        _hourglass.Set(seconds);
+        _timerName.Text = label;
+        _timerCount.Text = $"{shown / 60}:{shown % 60:00}";
+        _timerCount.AddThemeColorOverride("font_color", seconds <= Hourglass.Hurry ? HpColor : Inks.Gold);
     }
 
     /// <summary>Texte du bouton de fin de tour (« PRÊT » pendant la préparation).</summary>
@@ -567,11 +581,24 @@ public partial class CombatHud : CanvasLayer
 
     private Control BuildTimer()
     {
-        _timer = new Label { HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
-        _timer.AddThemeFontSizeOverride("font_size", 22);
-        AddOutline(_timer);
+        _timer = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
+        _timer.AddThemeConstantOverride("separation", 12);
+        _hourglass = new Hourglass();
+        _timer.AddChild(_hourglass);
+        var words = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
+        words.AddThemeConstantOverride("separation", -8);
+        _timer.AddChild(words);
+        _timerName = new Label { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _timerName.AddThemeFontSizeOverride("font_size", 18);
+        _timerName.AddThemeColorOverride("font_color", DpColor);
+        AddOutline(_timerName);
+        _timerCount = new Label { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _timerCount.AddThemeFontSizeOverride("font_size", 36);
+        AddOutline(_timerCount, 10);
+        words.AddChild(_timerName);
+        words.AddChild(_timerCount);
         _timer.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
-        _timer.OffsetTop = 66;
+        _timer.OffsetTop = 58;
         _timer.GrowHorizontal = Control.GrowDirection.Both;
         return _timer;
     }
@@ -603,7 +630,7 @@ public partial class CombatHud : CanvasLayer
         plate.ContentMarginTop = plate.ContentMarginBottom = 5;
         _goal.AddThemeStyleboxOverride("normal", plate);
         _goal.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
-        _goal.OffsetTop = 168;
+        _goal.OffsetTop = 200;
         _goal.GrowHorizontal = Control.GrowDirection.Both;
         return _goal;
     }

@@ -28,6 +28,9 @@ public partial class CombatHud
     /// <summary>Bas du cadre du héros, en pixels d'interface.</summary>
     public float HeroPanelBottom => _heroPanel.Position.Y + _heroPanel.Size.Y;
 
+    /// <summary>Le bruit que fait le héros, sous son cadre.</summary>
+    public NoiseSign Noise { get; } = new();
+
     /// <summary>Des points de compétence attendent : un petit hexagone d'or sous la flèche, sans un mot.</summary>
     public void ShowSkillPoints(int points)
     {

@@ -56,6 +56,8 @@ L'auteur est de ces joueurs qui passent les textes trop longs. Une fenêtre se c
 - **Sept boutons au plus** (`ChoiceMenu`), au-delà la liste défile. Six touches au plus dans la barre du bas, le reste en pause.
 - **Un bouton = une icône et un ou deux mots** (31/12/2026, demandé par l'auteur), un prix en plus s'il y en a un
   (« SOUPE  ·  3 »). Le reste va dans la précision (`MenuChoice.Hint`), montrée au survol. Les noms propres restent entiers.
+- **Une réserve = une barre** (31/12/2026, demandé par l'auteur) : vie, endurance, mana, expérience et poids en `VitalRow`, le
+  chiffre écrit dedans. Le temps d'un combat est un sablier (`Hourglass`), rouge sous dix secondes.
 - **Le but d'abord** sur un papier de quête : en gros et souligné.
 
 ## 4. Formes et composants

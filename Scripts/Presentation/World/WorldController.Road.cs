@@ -72,10 +72,17 @@ public partial class WorldController
     private readonly List<Caravan> _caravans = new();
     private readonly Dictionary<(int From, int To), List<Vector3>> _roads = new();
     private readonly List<WorldMonster> _sentinels = new();
+
+    /// <summary>Ceux qui guettent les passants au bord du chemin, loin du trou.</summary>
+    private readonly List<WorldMonster> _lookouts = new();
+
+    /// <summary>Jusqu'où (en dalles) les bandits vont chercher un chemin à guetter.</summary>
+    private const int LookoutReach = 12;
     private Caravan? _aboard;
     private Caravan? _roadFight;
     private double _nextRoadAt;
     private int _sentinelStep = -1;
+    private int _lookoutStep = -4;
 
     /// <summary>Assis à côté du cocher.</summary>
     private bool InCart => _aboard is not null;
@@ -351,9 +358,10 @@ public partial class WorldController
     private void PostSentinels(LivingWorld living)
     {
         _sentinels.RemoveAll(s => !_monsters.Contains(s));
+        _lookouts.RemoveAll(s => !_monsters.Contains(s));
         if (living.Camp is not { } camp)
         {
-            foreach (WorldMonster idle in _sentinels.Where(s => !s.Busy && !s.Hunting && !_fog.IsVisible(s.Cell)))
+            foreach (WorldMonster idle in _sentinels.Concat(_lookouts).Where(s => !s.Busy && !s.Hunting && !_fog.IsVisible(s.Cell)))
             {
                 _monsters.Remove(idle);
                 idle.View.QueueFree();
@@ -362,6 +370,7 @@ public partial class WorldController
             return;
         }
 
+        PostLookouts(camp);
         if (_sentinels.Count > 0 || _sentinelStep == LivingStep || Catalog.Living?.Thug is not { } thug || !_map.Contains(camp.Cell) || _fog.IsVisible(camp.Cell))
         {
             return;
@@ -374,6 +383,35 @@ public partial class WorldController
             bool rookie = camp.Number == 1 || _sentinels.Count == 0;
             _sentinels.Add(Outlaw(rookie ? Catalog.Living.Rookie ?? thug : thug, camp, alone: true, cell));
         }
+    }
+
+    /// <summary>
+    /// Deux bandits guettent le chemin le plus proche de leur repaire (demande de l'auteur, 31/12/2026) : les bêtes laissent
+    /// les routes tranquilles, pas eux. Chassés, ils ne reviennent pas avant le lendemain.
+    /// </summary>
+    private void PostLookouts(BanditCamp camp)
+    {
+        if (_lookouts.Count > 0 || LivingStep < _lookoutStep + 4 || Catalog.Living?.Thug is not { } thug || !_map.Contains(camp.Cell))
+        {
+            return;
+        }
+
+        bool Free(HexCoord c) => _map.IsWalkable(c) && !_fog.IsVisible(c) && !InVillage(c) && !InCampZone(c) && _monsters.All(m => m.Cell != c) && PartyAt(c) is null;
+        List<HexCoord> edge = HexCoord.Range(camp.Cell, LookoutReach).Where(c => Free(c) && NearRoad(c) && !NearRoad(c, reach: 0))
+            .OrderBy(c => c.DistanceTo(camp.Cell)).ThenBy(c => c.Q).ThenBy(c => c.R).ToList();
+        if (edge.Count == 0)
+        {
+            return;
+        }
+
+        _lookoutStep = LivingStep;
+        foreach (HexCoord cell in edge.Where(c => c.DistanceTo(edge[0]) is 0 or 2).Take(2))
+        {
+            MonsterResource who = _lookouts.Count == 0 ? (camp.Number == 1 ? Catalog.Living.Rookie ?? thug : thug) : Catalog.Living.Rookie ?? thug;
+            _lookouts.Add(Outlaw(who, camp, alone: true, cell));
+        }
+
+        Log.Info(LogCategory, $"Des bandits guettent le chemin en {edge[0]}.");
     }
 
     // ───────────────────────────── Parler, acheter, partir ─────────────────────────────

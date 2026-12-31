@@ -26227,3 +26227,18 @@ msgstr "Next to the driver. The cart does the travelling. Stay on your guard."
 
 msgid "ÉCOUTER"
 msgstr "LISTEN"
+
+msgid "HEURE"
+msgstr "TIME"
+
+msgid "MANA"
+msgstr "MANA"
+
+msgid "MAX"
+msgstr "MAX"
+
+msgid "PV"
+msgstr "HP"
+
+msgid "{0} : S'ACCROUPIR"
+msgstr "{0}: CROUCH"

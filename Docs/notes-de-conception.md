@@ -342,6 +342,11 @@ Deux chemins : l'arme de fortune (épieu durci, lance de silex, épieu de veneur
 - **Coup préparé** : il part au premier ennemi qui vient au contact ; sinon, juste avant que le héros reprenne la main, sur celui qui y est encore.
 - **Une bête a du bon sens** : au contact, un loup mord. Il ne recule pas pour hurler, sauf pour couvrir sa fuite.
   De loin, il peut hurler avant de venir au corps à corps (31/12/2026, confirmé par l'auteur).
+- **Les bêtes évitent les chemins** (31/12/2026, demandé par l'auteur) : elles vivent, flânent et chassent ailleurs. Celle qui
+  poursuit s'arrête au bord et renonce. Seuls les bandits y attaquent :
+  tant que leur repaire existe, deux d'entre eux guettent le chemin voisin ; chassés, ils reviennent le lendemain.
+- **Le bruit se voit** (31/12/2026) : près d'une créature, une oreille et trois ondes sous le cadre du héros, dehors comme sous
+  terre ; rouge si on l'entend. La touche pour s'accroupir est écrite à côté tant qu'il est debout.
 - **Bondir** : dans le dos d'un ennemi qui n'a rien vu, E fait bondir le héros sur lui et ouvre le combat par surprise.
   C'est un vrai saut (31/12/2026, geste `Sneak_Leap`) : il se ramasse, s'élance l'arme haute, et le combat s'ouvre quand elle
   s'abat. Sous terre aussi.

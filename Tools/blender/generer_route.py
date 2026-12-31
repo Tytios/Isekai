@@ -190,7 +190,7 @@ def cave(name, outline, middle, seed, dressing=None, openings=(), built=False):
     """
     ground, ground_b = ("sol_dalle", "sol_dalle_b") if built else ("sol_grotte", "sol_grotte_b")
     face, face_b = ("paroi_taillee", "paroi_taillee_b") if built else ("paroi", "paroi_sombre")
-    profile = ((-.02, 0), (.30, .0), (.34, .10), (1.35, .10), (2.45, .10), (2.50, -.04), (2.80, -.04), (3.7, -.55)) if built else ((-.02, 0), (.95, .16), (1.95, .10), (3.0, -.22), (3.7, -.75))
+    profile = ((-.02, 0), (.30, .0), (.34, .10), (1.35, .10), (2.45, .10), (2.50, -.04), (2.80, -.04), (4.35, -.62)) if built else ((-.02, 0), (.95, .16), (1.95, .10), (3.0, -.22), (4.35, -.98))
     b = Builder()
     rng = random.Random(seed)
     floor = [p for line in outline for p in line]
@@ -275,7 +275,18 @@ def round_room(name, radius, seed, dressing=None, exits=(True, True), built=Fals
     else:
         lines = [side(south + gap, south + math.tau - gap, n * 2)]
     print(f"SALLE : {name}, ouvertures à {y:.3f} m du centre")
-    return cave(name, lines, lambda p: Vector((0, 0, 0)), seed, dressing, built=built)
+
+    def middle(p):
+        return p - Vector((math.copysign(1, p.x), 0, 0)) if p is not None and at_door(p, y) else Vector((0, 0, 0))
+    return cave(name, lines, middle, seed, dressing, built=built)
+
+
+def at_door(p, y):
+    """
+    Ce point est-il un montant de porte ? Là, la paroi s'écarte tout droit, comme celle du couloir qui s'y raccorde : écartée
+    depuis le centre de la salle, elle ne touchait le couloir qu'au sol, et une fente s'ouvrait au-dessus.
+    """
+    return abs(abs(p.x) - HALF) < 1e-3 and abs(abs(p.y) - y) < 1e-3
 
 
 def corridor(name, bend, seed, length=6.0, built=False):
@@ -368,6 +379,8 @@ def nook(name, seed, built=False):
     def middle(p):
         if p is None:
             return Vector((0, 0, 0))
+        if at_door(p, d) and p.y < 0:
+            return p - Vector((math.copysign(1, p.x), 0, 0))
         # Une pièce carrée : chaque mur est droit, les angles sont en biais.
         edge = lambda v: math.copysign(1, v) if abs(v) > d - .7 else 0
         ex, ey = edge(p.x), edge(p.y)

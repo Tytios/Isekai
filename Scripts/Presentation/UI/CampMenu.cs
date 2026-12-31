@@ -51,7 +51,7 @@ public partial class CampMenu : CanvasLayer
     // qu'au feu de camp.
     private bool _readOnly;
 
-    private Label _summary = null!;
+    private VitalRow _summary = null!;
     private GridContainer _grid = null!;
     private VBoxContainer _evolutionBox = null!;
     private Button _restButton = null!;
@@ -100,7 +100,7 @@ public partial class CampMenu : CanvasLayer
         _title = new MenuBanner("banner_camp", "FEU DE CAMP", 104f, 0.66f);
         box.AddChild(_title);
 
-        _summary = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center };
+        _summary = new VitalRow();
         box.AddChild(_summary);
         _help = new Label
         {
@@ -274,8 +274,13 @@ public partial class CampMenu : CanvasLayer
     private void Refresh()
     {
         (int hp, int maxHp) = _health();
-        string xp = _progress.NextLevelXp is { } next ? $"XP {_progress.Xp} / {next}" : "XP max";
-        _summary.Text = $"NIVEAU {_progress.Level}  ·  {xp}  ·  PV {hp} / {maxHp}  ·  ENDURANCE {_stamina.Current} / {_stamina.Max}  ·  DECK {_progress.Deck.Count} / {_progress.DeckSlots}";
+        _summary.Show(new Vital[]
+        {
+            new("PV", Inks.Ember, hp, maxHp),
+            new("ENDURANCE", Inks.Stamina, _stamina.Current, _stamina.Max),
+            World.WorldController.ExperienceOf(_progress),
+            new("DECK", Inks.Gold, _progress.Deck.Count, _progress.DeckSlots),
+        });
         ShowEvening();
 
         foreach (Node child in _grid.GetChildren())

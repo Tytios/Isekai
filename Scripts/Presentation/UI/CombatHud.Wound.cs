@@ -31,6 +31,7 @@ public partial class CombatHud
         _wound = Mathf.MoveToward(_wound, 0f, (float)delta / Mathf.Max((float)Engine.TimeScale, 0.05f) * 1.8f);
         _hush = Mathf.MoveToward(_hush, Hushed ? 1f : 0f, (float)delta * 4f);
         _woundMaterial.SetShaderParameter("hush", _hush);
+        Noise.Position = new Vector2(_heroPanel.Position.X, HeroPanelBottom + 12f);
         float beat = Mathf.Pow(0.5f + (0.5f * Mathf.Sin(Time.GetTicksMsec() * 0.0055f)), 3f);
         _woundMaterial.SetShaderParameter("strength", Mathf.Clamp(_wound + (_danger * (0.18f + (0.3f * beat))), 0f, 1f));
     }

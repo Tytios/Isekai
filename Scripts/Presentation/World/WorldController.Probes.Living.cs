@@ -121,7 +121,7 @@ public partial class WorldController
             return;
         }
 
-        Probe(_monsters.All(m => m.Herd is not null || m.IsGuardian || _sentinels.Contains(m)), "un monstre n'appartient à aucune population");
+        Probe(_monsters.All(m => m.Herd is not null || m.IsGuardian || _sentinels.Contains(m) || _lookouts.Contains(m)), "un monstre n'appartient à aucune population");
         // Demande de l'auteur : l'introduction tient en moins d'une minute.
         Probe(UI.StoryPlayer.DurationOf(GD.Load<Isekai.Data.StoryResource>("res://Data/Story/prologue.tres")) < 60f, "l'introduction dure plus d'une minute");
         Journey trip = StageBandits();
@@ -236,6 +236,7 @@ public partial class WorldController
         RefreshFog(force: true);
         RefreshLair();
         Probe(LairOffer(_heroView.GlobalPosition) is not null, "on ne propose pas de descendre dans le repaire");
+        ProbeRoadside();
         _guild.Post(new QuestDefinition(camp.QuestId, "Repaire", string.Empty, QuestKind.Raid, camp.QuestId, 1, AdventurerRank.F, 10, 10, 1, 0));
         _guild.Accept(camp.QuestId, _inventory, PlaySeconds);
         EnterDen();
@@ -248,6 +249,10 @@ public partial class WorldController
         await Frames(20);
         Probe(CameraRig.Shoulder && _den!.HoldsCamera(Camera.GlobalPosition), $"la caméra sort des murs du repaire ({Camera.GlobalPosition - _heroView.GlobalPosition})");
         await ProbeSneak();
+        Crouch(true);
+        await Frames(2);
+        Probe(Hud.Noise.Waves == 0 && Hud.Noise.Wanted, "sous terre, le signe de bruit ne se montre pas");
+        Crouch(false);
         Probe(FindOffer()?.Text.Contains("remonter", StringComparison.Ordinal) == true, "on ne peut pas ressortir du repaire");
         foreach (DenRoom room in _den!.Plan.Rooms)
         {
@@ -833,6 +838,31 @@ public partial class WorldController
         Perception far = NoticeBelow(den, man, den.On(man.View.GlobalPosition), ears, man.View.GlobalPosition - (man.View.Forward * man.Data.HearingRange * 1.4f), HeroPace.Sprinting);
         Probe(far.Loudness > 0f && far.Ceiling < 1f, "un bruit dans son dos suffit à donner l'alarme");
         _engageAllowedAt = 0;
+    }
+
+    /// <summary>Les bêtes vivent loin des chemins, les brigands au bord ; une bête en chasse s'arrête au bord et renonce.</summary>
+    private void ProbeRoadside()
+    {
+        List<WorldMonster> beasts = _monsters.Where(m => m.ShunsRoads).ToList();
+        int near = beasts.Count(m => NearRoad(m.Home));
+        Log.Info(LogCategory, $"Au bord d'un chemin : {near} bête(s) sur {beasts.Count}, {_lookouts.Count} guetteur(s).");
+        Probe(_lookouts.Count > 0 && _lookouts.All(m => NearRoad(m.Home) && !m.ShunsRoads), "aucun brigand ne guette le chemin");
+        Probe(near * 10 <= beasts.Count, $"{near} bêtes sur {beasts.Count} vivent au bord d'un chemin");
+        WorldMonster? beast = beasts.FirstOrDefault(m => !m.Busy && m.Data.Temperament == Temperament.Aggressive);
+        HexCoord road = HexCoord.Range(_heroCell, 14).FirstOrDefault(c => NearRoad(c, reach: 0) && !InCampZone(c), HexCoord.Zero);
+        if (beast is null || road == HexCoord.Zero)
+        {
+            return;
+        }
+
+        (Vector3 at, HexCoord cell) = (beast.View.GlobalPosition, beast.Cell);
+        beast.Awareness.Alert();
+        beast.Hunting = true;
+        beast.Cell = road;
+        StopAtRoadside(beast, new Prey(Grid.CellToWorld(road), road, HeroPace.Walking, 1, false, null, false));
+        Probe(!beast.Hunting && beast.HomingUntil > _time, "une bête poursuit jusque sur le chemin");
+        (beast.Cell, beast.HomingUntil) = (cell, 0);
+        beast.View.SnapTo(at);
     }
 
     /// <summary>Développement, « --show=leap[:secondes] » : le bond dans le dos d'une bête, figé à ce moment du saut (sans rien : jusqu'au combat).</summary>

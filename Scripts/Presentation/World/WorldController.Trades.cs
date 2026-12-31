@@ -73,7 +73,24 @@ public partial class WorldController : IBagHost, ICraftHost
 
     IEnumerable<HeldItemResource> IBagHost.StowedItems => StowedItems();
 
-    string IBagHost.BagSummary => $"PV {_heroHp} / {MaxHeroHp}   ·   ENDURANCE {_stamina.Current} / {_stamina.Max}   ·   {BurdenText}";
+    IReadOnlyList<Vital> IBagHost.Vitals
+    {
+        get
+        {
+            var vitals = new List<Vital> { new("PV", Inks.Ember, _heroHp, MaxHeroHp), new("ENDURANCE", Inks.Stamina, _stamina.Current, _stamina.Max) };
+            if (_magic.MaxMana > 0)
+            {
+                vitals.Add(new Vital("MANA", Inks.Amethyst, _magic.Mana, _magic.MaxMana));
+            }
+
+            vitals.Add(ExperienceOf(_progress));
+            vitals.Add(new Vital("SAC", _load > 1 ? Inks.Ember : Inks.Gold, SackKilos, SackCapacity, $"{SackKilos:0.#} / {SackCapacity:0} KG"));
+            return vitals;
+        }
+    }
+
+    /// <summary>Le chemin jusqu'au prochain niveau.</summary>
+    public static Vital ExperienceOf(HeroProgress progress) => new($"NIV. {progress.Level}", Inks.Halo, progress.Xp, progress.NextLevelXp ?? 0, progress.NextLevelXp is null ? "MAX" : string.Empty);
 
     int IBagHost.Copper => _purse.Copper;
 

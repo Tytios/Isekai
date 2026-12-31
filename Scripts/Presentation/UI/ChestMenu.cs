@@ -175,7 +175,8 @@ public partial class ChestMenu : MenuWindow
         _asking = null;
         ItemText.Clear(_content);
         ItemText.Clear(_asked);
-        Label summary = Line(_host.BagSummary, "NoticeLabel", HorizontalAlignment.Center);
+        var summary = new VitalRow();
+        summary.Show(_host.Vitals);
         _content.AddChild(summary);
         var sides = new HBoxContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
         sides.AddThemeConstantOverride("separation", 26);
