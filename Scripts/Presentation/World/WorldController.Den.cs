@@ -163,6 +163,9 @@ public partial class WorldController
         _hoard = 0;
     }
 
+    /// <summary>Sous terre, on voit par-dessus l'épaule du héros : plus loin, on voyait le vide entre les murs.</summary>
+    private const float DenZoom = 4f;
+
     /// <summary>Le monde d'en haut s'éteint, le héros est au pied des marches.</summary>
     private void SettleBelow(DenView den)
     {
@@ -177,7 +180,8 @@ public partial class WorldController
         _heroView.FaceNow(den.At(Vec2.Zero));
         CameraRig.RestoreYaw(0f);
         CameraRig.SnapTo(_heroView.GlobalPosition);
-        CameraRig.ZoomTo(HallZoom);
+        CameraRig.Shoulder = true;
+        CameraRig.ZoomTo(DenZoom);
     }
 
     private void LeaveDen()
@@ -214,6 +218,11 @@ public partial class WorldController
             _living?.Depths.Forget(floor.Data.Id);
         }
 
+        if (!OnAFloor && _dungeon is { } quit)
+        {
+            _living?.Depths.Leave(LandOf(quit), PlaySeconds);
+        }
+
         SettleOuting();
         _dungeon = null;
         RefreshVillagersVisibility();
@@ -225,6 +234,7 @@ public partial class WorldController
         StopWalking();
         _heroView.SnapTo(Grid.OnGround(_denBack));
         CameraRig.SnapTo(_heroView.GlobalPosition);
+        CameraRig.Shoulder = false;
         CameraRig.ZoomTo(ExplorationZoom);
         _engageAllowedAt = _time + EngageCooldown;
         RefreshFog(force: true);
@@ -624,7 +634,7 @@ public partial class WorldController
             return crew;
         }
 
-        return Vec2.Distance(den.On(hero), den.Plan.Entrance) < 1.9f ? new Offer("remonter à l'air libre", () => _ = ThroughTheDoor(LeaveDen), ContourKind.Use, den.WayOut!) : null;
+        return Vec2.Distance(den.On(hero), den.Plan.Entrance) < 1.9f ? new Offer("remonter à l'air libre", () => _ = ThroughTheDoor(LeaveDen), ContourKind.Use, den.WayOut!) { Detail = AtStake() } : null;
     }
 
     private void OpenHoard()

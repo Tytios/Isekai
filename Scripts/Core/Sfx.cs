@@ -50,6 +50,8 @@ public enum Sfx
     Coins,
     Equip,
     Drink,
+    Eat,
+    Bandage,
     Page,
     Glass,
     Craft,

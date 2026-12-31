@@ -171,14 +171,14 @@ public partial class WorldController
         return $"{hunt.Request.QuarryName} alpha : {WayTo(new HexCoord(hunt.Q, hunt.R))}";
     }
 
-    /// <summary>« au nord-est, à 6 dalles ».</summary>
+    /// <summary>« au nord-est, à 60 m ».</summary>
     private string WayTo(HexCoord spot)
     {
         Vector3 way = Grid.CellToWorld(spot) - Grid.CellToWorld(_heroCell);
         string[] winds = { "à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest", "au nord", "au nord-est" };
         string wind = winds[Mathf.PosMod(Mathf.RoundToInt(Mathf.Atan2(way.Z, way.X) / (Mathf.Tau / 8f)), 8)];
         int distance = spot.DistanceTo(_heroCell);
-        return distance <= 1 ? "tout près d'ici" : $"{wind}, à {distance} dalles";
+        return distance <= 1 ? "tout près d'ici" : $"{wind}, à {Mathf.RoundToInt(distance * Grid.Layout.TileWidth)} m";
     }
 
     /// <summary>Le groupe se rassemble : des compagnons des classes annoncées, au niveau de la chasse.</summary>

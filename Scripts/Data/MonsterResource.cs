@@ -165,6 +165,10 @@ public partial class MonsterResource : Resource
     [Export(PropertyHint.Range, "0,60")]
     public int WildDistance { get; set; }
 
+    /// <summary>Part des repaires sauvages qu'elle occupe, comparée aux autres (1 : comme tout le monde). Les bêtes des premières quêtes sont courantes.</summary>
+    [Export]
+    public int WildShare { get; set; } = 1;
+
     /// <summary>Espèces qui vivent ensemble : un clan ne se dispute pas son propre territoire (vide : aucun).</summary>
     [Export]
     public string Clan { get; set; } = string.Empty;

@@ -239,7 +239,7 @@ public partial class WorldController
         _purse.Earn(thanks);
         _guild.AddRankPoints(MercyPoints);
         RememberDeed(DeedKind.TendedWounded, site.Data.Name);
-        Game.Instance.Audio.Play(Sfx.Equip);
+        Game.Instance.Audio.Play(Sfx.Bandage);
         Note(NoteKind.Dungeon, "Détour : blessé secouru");
         Log.Info(LogCategory, $"{site.Data.Id} : un blessé secouru.");
         RefreshExplorationHud();

@@ -16,6 +16,9 @@
 [ext_resource type="Resource" path="res://Data/Cards/fist_hook.tres" id="sword_straight_strike_tres"]
 [ext_resource type="Resource" path="res://Data/Cards/goblin_stones.tres" id="dagger_throw_tres"]
 [ext_resource type="Resource" path="res://Data/Cards/axe_chop.tres" id="sword_parry_tres"]
+[ext_resource type="Resource" path="res://Data/Items/odd_button.tres" id="j_odd_button"]
+[ext_resource type="Resource" path="res://Data/Items/holey_sock.tres" id="j_holey_sock"]
+[ext_resource type="Resource" path="res://Data/Items/loaded_die.tres" id="j_loaded_die"]
 
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("UnitVisualResource")
@@ -63,6 +66,27 @@ Chance = 0.4
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_odd_button"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("j_odd_button")
+Chance = 0.4
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_holey_sock"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("j_holey_sock")
+Chance = 0.5
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_loaded_die"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("j_loaded_die")
+Chance = 0.25
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("script")
 Id = "marauder"
@@ -78,7 +102,7 @@ Deck = [ExtResource("sword_straight_strike_tres"), ExtResource("dagger_throw_tre
 AvoidLevelGap = 12
 CritChance = 4
 Visual = SubResource("visual")
-Loot = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
+Loot = [SubResource("l0"), SubResource("l1"), SubResource("l2"), SubResource("jl_odd_button"), SubResource("jl_holey_sock"), SubResource("jl_loaded_die")]
 FleeHealthRatio = 0.35
 PackTactics = true
 WeaponDrops = [ExtResource("wd_notched_axe"), ExtResource("wd_dented_shield"), ExtResource("wd_rusty_dagger")]

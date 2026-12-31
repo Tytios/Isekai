@@ -178,7 +178,7 @@ public partial class WorldController
         int cleared = Enumerable.Range(0, site.Data.Rooms).Count(state.IsCleared);
         int level = site.Data.Level + Dungeons.Hardening(state.Times);
         string where = state.EmptyAt is not null ? "Plus un bruit. Tu connais chaque marche, maintenant."
-            : cleared > 0 ? "Tu reconnais l'odeur. Les salles que tu as vidées le sont restées. Les autres t'attendent."
+            : cleared > 0 ? "Tu reconnais l'odeur. Les salles vidées le sont encore. Pas pour longtemps."
             : living.Depths.Outside(land) > 0 ? "La terre est piétinée devant le porche. Des pas en sortent. Aucun n'y retourne."
             : living.Depths.IsWorrying(land) ? "Ça remue, en bas. Beaucoup. On dirait qu'ils se marchent dessus."
             : state.Times > 0 ? "C'était vide. Ça ne l'est plus : d'autres ont trouvé la porte."
@@ -193,7 +193,7 @@ public partial class WorldController
             {
                 _ = ThroughTheDoor(() => EnterDungeon(site));
                 return null;
-            }, _stamina.CanEngage, IsDeep(site) ? "On peut remonter à tout moment. Si tu tombes, la moitié de ce que tu as trouvé y reste." : "On peut remonter à tout moment."),
+            }, _stamina.CanEngage, "Ressors, ou bats le maître : le butin est à toi. Tombe, et la moitié y reste."),
         }.Concat(ShortcutChoices(site)).ToList(), "banner_choice");
     }
 
@@ -336,17 +336,19 @@ public partial class WorldController
 
         DungeonState state = living.Depths.Clear(LandOf(site), room, PlaySeconds);
         // Le fond vidé, il ne reste rien à demander : la guilde est satisfaite, même s'il restait moins de salles que prévu.
-        Credit(QuestKind.Delve, site.Data.Id, state.EmptyAt is null ? 1 : site.Data.Rooms, withFriend: _delver is not null);
+        // On peut l'atteindre par la seconde route.
+        bool last = room == site.Data.Rooms - 1;
+        Credit(QuestKind.Delve, site.Data.Id, last ? site.Data.Rooms : 1, withFriend: _delver is not null);
 
         Note(NoteKind.Dungeon, $"Salle {room + 1}/{site.Data.Rooms} vidée");
         Log.Info(LogCategory, $"{site.Data.Id} : salle {room + 1}/{site.Data.Rooms} vidée.");
-        if (room == site.Data.Rooms - 1)
+        if (last)
         {
             _denCleared = true;
             _hoard = OnAFloor ? Outings.Hoard(site.Data.Level, _outing!.Way) : state.Looted ? 0 : Dungeons.Hoard(site.Data.Level + Dungeons.Hardening(state.Times), state.Times);
         }
 
-        if (state.EmptyAt is null || OnAFloor)
+        if (!last || OnAFloor)
         {
             return;
         }
@@ -397,7 +399,7 @@ public partial class WorldController
         string loot = string.Join(", ", found.Select(f => $"{ItemName(f.Key)} ×{f.Value}").Append(Coins.Text(copper)));
         Log.Info(LogCategory, $"Coffre de {site.Data.Id} : {loot}.");
         NoteRares(found.Keys);
-        _choiceMenu.Open(site.Data.Name, $"{(state.Times == 0 ? site.Data.Story + "\n" : string.Empty)}{(shared ? "Ta part du coffre" : "Dans le coffre")} : {loot}.{RareText(found.Keys)}{lesson}", () => System.Array.Empty<MenuChoice>(), "banner_choice");
+        _choiceMenu.Open(site.Data.Name, $"{(state.Times == 0 ? site.Data.Story + "\n" : string.Empty)}{(shared ? "Ta part du coffre" : "Dans le coffre")} : {loot}.{RareText(found.Keys)}{lesson}\nLe maître est tombé : tout ton butin est acquis.", () => System.Array.Empty<MenuChoice>(), "banner_choice");
         RefreshExplorationHud();
         SaveNow();
     }

@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Threading.Tasks;
+using Godot;
 using Isekai.Core;
 using Isekai.Presentation.World;
 using Isekai.Simulation.Combat;
@@ -106,7 +107,63 @@ public partial class CombatController
         });
     }
 
-    private void RefreshGoal() => _hud.SetGoal(GoalText(), _session.GoalState);
+    private const string ChantStance = "Ranged_Magic_Spellcasting_Long";
+
+    private MeshInstance3D? _chantRing;
+    private Combatant? _chanter;
+
+    private void RefreshGoal()
+    {
+        _hud.SetGoal(GoalText(), _session.GoalState);
+        ShowChant();
+    }
+
+    /// <summary>
+    /// Un rituel se voit de loin : l'officiant incante, les bras levés, dans un cercle qui brille plus fort à chaque cran.
+    /// Sans cela, il avait juste l'air d'avoir cessé de se battre (remarque de l'auteur, 31/12/2026).
+    /// </summary>
+    private void ShowChant()
+    {
+        Combatant? chanter = _session.Goal is { Kind: FightGoalKind.Ritual } goal && _session.ById(goal.Who) is { IsActive: true } caster && _session.IsChanting(caster) ? caster : null;
+        if (_chanter is { } before && before != chanter)
+        {
+            Relax(before);
+        }
+
+        _chanter = chanter;
+        if (_chantRing is not null)
+        {
+            _chantRing.Visible = chanter is not null;
+        }
+
+        if (chanter is null || !_views.TryGetValue(chanter, out UnitView? view))
+        {
+            return;
+        }
+
+        if (view.Posture != ChantStance && view.CanPlay(ChantStance))
+        {
+            view.Posture = ChantStance;
+        }
+
+        if (_chantRing is null)
+        {
+            _chantRing = new MeshInstance3D
+            {
+                Mesh = new TorusMesh { InnerRadius = 0.78f, OuterRadius = 0.86f, Rings = 6, RingSegments = 4 },
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                Position = Vector3.Up * 0.06f,
+            };
+            _chantRing.AddChild(new OmniLight3D { LightColor = StatusColor, OmniRange = 3.2f, Position = Vector3.Up * 0.5f });
+            view.AddChild(_chantRing);
+            Tween turning = _chantRing.CreateTween().SetLoops();
+            turning.TweenProperty(_chantRing, "rotation:y", Mathf.Tau, 5.0).From(0f);
+        }
+
+        float strength = 1f + (1.2f * _session.RitualStep);
+        _chantRing.MaterialOverride = new StandardMaterial3D { AlbedoColor = StatusColor, EmissionEnabled = true, Emission = StatusColor, EmissionEnergyMultiplier = strength, ShadingMode = BaseMaterial3D.ShadingModeEnum.PerPixel };
+        _chantRing.GetChild<OmniLight3D>(0).LightEnergy = strength;
+    }
 
     /// <summary>Ce qu'il y a à faire, en quelques mots : la ligne reste tout le combat, elle doit se lire d'un coup d'œil.</summary>
     private string GoalText()
@@ -131,7 +188,7 @@ public partial class CombatController
             (FightGoalKind.Protect, _) => $"Protège {who}",
             (FightGoalKind.Ritual, FightGoalState.Reached) => "Rituel interrompu",
             (FightGoalKind.Ritual, FightGoalState.Missed) => "Le rituel a réussi",
-            _ => $"Rituel {_session.RitualStep} / {goal.Rounds} : blesse {who} pour le retarder",
+            _ => $"Rituel {_session.RitualStep} / {goal.Rounds} : blesse {who}, il lâchera prise",
         };
     }
 }

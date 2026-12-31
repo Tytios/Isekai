@@ -141,6 +141,7 @@ Ou à la main :
 | `--gesture=copper_earring` | Développement : joue un geste à la première personne (une recette, ou `dress` pour panser), ou la cueillette au ralenti (`gather`) |
 | `--rack[=arme]` | Développement : ouvre le râtelier d'essai de la formation, ou essaie tout de suite une arme (`battle_axe`…) |
 | `--fall` | Développement : ouvre le choix du retour après une défaite |
+| `--show=waking:Guild:2` | Développement : la scène du réveil (`Guild`, `Inn`, `Hamlet`, `Healer`), figée après deux secondes |
 | `--slots` | Développement : ouvre le choix des emplacements de sauvegarde au menu |
 | `--help-chance=N` | Développement : chance (en %) qu'un groupe voisin propose son aide |
 | `--probe` | Sondes de test : le jeu se contrôle seul (données, formation, menus à 4 formats d'écran, commerce, marche, combat, retour) et se ferme avec le code 1 en cas d'échec. `--probe=1` à `7` en font chacun une part, à lancer en même temps (trois ou quatre à la fois) |

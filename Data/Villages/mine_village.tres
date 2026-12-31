@@ -1,5 +1,8 @@
 [gd_resource type="Resource" script_class="VillageResource" format=3]
 
+[ext_resource type="PackedScene" path="res://Scenes/Town/Infirmary.tscn" id="infirmary"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/InnRoom.tscn" id="inn_room"]
+[ext_resource type="Resource" path="res://Data/Villagers/ewald.tres" id="v_ewald"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Knackery.tscn" id="knackery"]
 [ext_resource type="Resource" path="res://Data/Villagers/tancrede.tres" id="v_tancrede"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Living/coach_combegrise.tscn" id="coach_scene"]
@@ -151,8 +154,10 @@ Trainings = [ExtResource("long_breath_tres"), ExtResource("reserve_tres")]
 Counter = ExtResource("counter_talk_tres")
 Tavern = ExtResource("mine_tavern_tres")
 Knackery = ExtResource("knackery")
+Infirmary = ExtResource("infirmary")
+InnRoom = ExtResource("inn_room")
 Houses = [ExtResource("house_garrun"), ExtResource("house_dorn"), ExtResource("house_zelie"), ExtResource("house_ysolde")]
-Villagers = [ExtResource("v_tancrede"), ExtResource("tibalt_tres"), ExtResource("oswin_tres"), ExtResource("perrine_tres"), ExtResource("gerda_tres"), ExtResource("milo_tres"), ExtResource("vieux_colas_tres"), ExtResource("zelie_tres"), ExtResource("garrun_tres"), ExtResource("dorn_tres"), ExtResource("ysolde_tres")]
+Villagers = [ExtResource("v_ewald"), ExtResource("v_tancrede"), ExtResource("tibalt_tres"), ExtResource("oswin_tres"), ExtResource("perrine_tres"), ExtResource("gerda_tres"), ExtResource("milo_tres"), ExtResource("vieux_colas_tres"), ExtResource("zelie_tres"), ExtResource("garrun_tres"), ExtResource("dorn_tres"), ExtResource("ysolde_tres")]
 WorksKeeper = "dorn"
 WorksHello = "« Un caillou par pièce qui manque. Ne donne pas de coup de pied dans le tas : c’est toute la comptabilité. »"
 Works = [ExtResource("work_bell"), ExtResource("work_winch"), ExtResource("work_bath"), ExtResource("work_glass")]

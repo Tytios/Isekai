@@ -16,7 +16,8 @@ using Vec2 = System.Numerics.Vector2;
 namespace Isekai.Presentation.World;
 
 /// <summary>
-/// L'expédition (demande de l'auteur du 30/12/2026, essai sur les Caves du Vieux-Moulin) : sous le maître, une trappe ; en
+/// Le butin provisoire, dans tous les donjons (demande de l'auteur du 31/12/2026) : rien n'est à soi avant d'être ressorti, ou
+/// d'avoir battu le maître. Et l'expédition (demande de l'auteur du 30/12/2026, essai sur les Caves du Vieux-Moulin) : sous le maître, une trappe ; en
 /// bas de chaque étage, remonter ou s'enfoncer. Rien n'est acquis avant d'être remonté. Règles : <see cref="Outings"/>.
 /// </summary>
 /// <remarks>
@@ -35,6 +36,14 @@ public partial class WorldController
     /// <summary>La sortie en cours, dans un donjon qui a des étages.</summary>
     private Outing? _outing;
     private DungeonSite? _outingHome;
+
+    /// <summary>Le maître du donjon est battu : plus rien de ce qu'on y a pris ne peut se perdre.</summary>
+    private bool IsSecured => InDen && _outing is { Depth: 0 } && _denCleared;
+
+    /// <summary>« 3 objets, 44 » : ce qui n'est pas encore à soi (vide : rien, ou tout est acquis).</summary>
+    private string AtStake()
+        => _outing is not { } outing || IsSecured || (outing.Haul(_inventory.Items).Count == 0 && outing.CopperHaul(_purse.Copper) == 0) ? string.Empty
+            : $"{Things(outing.Haul(_inventory.Items).Values.Sum())}, {Coins.Text(outing.CopperHaul(_purse.Copper))}";
 
     /// <summary>On passe d'un étage à l'autre : la sortie n'est pas finie.</summary>
     private bool _changingFloor;
@@ -55,7 +64,7 @@ public partial class WorldController
     /// <summary>En passant le porche, on compte ce qu'on a : le reste sera du butin.</summary>
     private void BeginOuting(DungeonSite site)
     {
-        if (!OnAFloor && IsDeep(site))
+        if (!OnAFloor)
         {
             _outingHome = site;
             _outing = new Outing(RecordOf(site).Count + 1, _inventory.Items, _purse.Copper);
@@ -145,6 +154,7 @@ public partial class WorldController
             return;
         }
 
+        bool secured = IsSecured;
         if (InDen)
         {
             _changingFloor = true;
@@ -155,6 +165,11 @@ public partial class WorldController
         if (outing.Depth == 0)
         {
             _outingRecords[home.Data.Id] = RecordOf(home) with { Count = outing.Number };
+        }
+
+        if (secured)
+        {
+            outing.Secure(_inventory.Items, _purse.Copper);
         }
 
         outing.GoDown(way);
@@ -171,13 +186,13 @@ public partial class WorldController
     /// <summary>« Ton sac t'attend à l'étage 2 » : la première raison d'y retourner.</summary>
     private string BagText(DungeonSite home) => RecordOf(home).Bag is { } bag ? $"\nTon sac t’attend {FloorText(bag.Depth)}." : string.Empty;
 
-    private static string FloorText(int depth) => GameTranslation.Say(depth == 0 ? "devant le maître des lieux" : $"au fond de l’étage {depth}");
+    private static string FloorText(int depth) => GameTranslation.Say(depth == 0 ? "là où tu es tombé" : $"au fond de l’étage {depth}");
 
-    /// <summary>Le sac de la dernière chute, au milieu de la dernière salle de son étage.</summary>
+    /// <summary>Le sac de la dernière chute, au milieu de la salle où l'on est tombé.</summary>
     private void LayLostBag(DenView den)
     {
         _lostBag = _outing is { } outing && _outingHome is { } home && RecordOf(home).Bag is { } bag && bag.Depth == outing.Depth
-            ? den.Drop("sack", den.Plan.Rooms[^1].Center) : null;
+            ? den.Drop("sack", (bag.Room >= 0 && bag.Room < den.Plan.Rooms.Count ? den.Plan.Rooms[bag.Room] : den.Plan.Rooms[^1]).Center) : null;
     }
 
     /// <summary>Même sous leur nez, si personne ne regarde.</summary>
@@ -313,6 +328,9 @@ public partial class WorldController
         _outingHome = null;
         if (outing.Depth == 0)
         {
+            string taken = Things(outing.Haul(_inventory.Items).Values.Sum());
+            bool over = StateOf(home).EmptyAt is not null;
+            Hud.Flash("DE L’AIR", $"{taken}, {Coins.Text(outing.CopperHaul(_purse.Copper))} : c’est à toi.{(over ? string.Empty : " Derrière, ils se réinstallent déjà.")}", 2.6);
             return;
         }
 
@@ -372,6 +390,12 @@ public partial class WorldController
             return;
         }
 
+        if (IsSecured)
+        {
+            outing.Secure(_inventory.Items, _purse.Copper);
+        }
+
+        int room = outing.Depth == 0 && _den is { } den ? den.Plan.Rooms.ToList().IndexOf(den.Plan.Rooms.MinBy(r => Vec2.Distance(r.Center, den.On(_foughtFrom)))!) : -1;
         (SortedDictionary<string, int> items, int copper) = outing.Lost(_inventory.Items, _purse.Copper, IsSafeBelow);
         foreach ((string id, int count) in items)
         {
@@ -394,7 +418,7 @@ public partial class WorldController
         _leftBelow = null;
         if (lost.Count > 0 && _outingHome is { } home)
         {
-            _outingRecords[home.Data.Id] = RecordOf(home) with { Bag = new LostBag(outing.Depth, new Dictionary<string, int>(items), copper, outing.Cards.ToList()) };
+            _outingRecords[home.Data.Id] = RecordOf(home) with { Bag = new LostBag(outing.Depth, new Dictionary<string, int>(items), copper, outing.Cards.ToList(), room) };
             _leftBelow = $"Resté en bas : {string.Join(", ", lost)}. Ton sac t’attend {FloorText(outing.Depth)}. Une nouvelle chute, et il est perdu.";
         }
 

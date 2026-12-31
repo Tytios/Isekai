@@ -47,7 +47,7 @@ public partial class WorldController
 
         // Des lampadaires jalonnent les chemins près des lieux habités ; au-delà, c'est la nuit noire.
         int seed = 0;
-        foreach ((Vec2 from, Vec2 to) in Roads())
+        foreach ((Vec2 from, Vec2 to) in Roads().Where(r => !r.IsDetail))
         {
             float length = Mathf.Min(Vec2.Distance(from, to), LampRoadLength);
             for (float at = LampSpacing * 0.5f; at < length; at += LampSpacing)

@@ -387,7 +387,7 @@ public partial class WorldController : Node3D
         UnitView.Settle = SettleOnGround;
         CameraRig.FollowTarget = _heroView;
         CameraRig.GroundHeight = point => Indoors || InDen ? Town.TavernView.Depth : Grid.GroundHeight(point);
-        CameraRig.IsBlocked = point => InDen ? false : _room is not null ? _room.IsWall(point) : Hamlet is not null && (Hamlet.InsideBuilding(point) || Hamlet.Veils(point, _heroView.GlobalPosition + (Vector3.Up * 1.2f)));
+        CameraRig.IsBlocked = point => _den is { } den ? !den.HoldsCamera(point) : _room is not null ? _room.IsWall(point) : Hamlet is not null && (Hamlet.InsideBuilding(point) || Hamlet.Veils(point, _heroView.GlobalPosition + (Vector3.Up * 1.2f)));
         CameraRig.SnapTo(_heroView.GlobalPosition);
         CameraRig.ZoomTo(ExplorationZoom);
         RefreshFog(force: true);
@@ -488,6 +488,7 @@ public partial class WorldController : Node3D
 
         // Sans déplacement au clavier, les touches de marche servent à regarder autour.
         CameraRig.FreeLook = _combat is null;
+        CameraRig.Shoulder = InDen;
         CameraRig.PanWithMoveKeys = _combat is not null || (!InHamlet && !WalksWithKeys);
         TickSprint((float)delta);
         TickMeal();
@@ -535,7 +536,7 @@ public partial class WorldController : Node3D
             return;
         }
 
-        if (_gathering || InCart)
+        if (_gathering || InCart || _waking)
         {
             TickFishing((float)delta);
             _heroVelocity = Vector3.Zero;
@@ -608,7 +609,7 @@ public partial class WorldController : Node3D
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (_combat is not null || MenuOpen || _gathering)
+        if (_combat is not null || MenuOpen || _gathering || _waking)
         {
             return;
         }
@@ -879,6 +880,7 @@ public partial class WorldController : Node3D
             Horse = _ownsHorse,
             PracticeRecord = _practiceRecord,
             Perfect = _upkeep.Perfect.ToList(),
+            Fine = _upkeep.Fine.ToList(),
             Handled = _upkeep.Handled.ToDictionary(kv => kv.Key, kv => kv.Value),
             Wear = _upkeep.Wear.ToDictionary(kv => kv.Key, kv => kv.Value),
         },
@@ -1342,7 +1344,7 @@ public partial class WorldController : Node3D
             Callable.From(() =>
             {
                 string[] where = houseArg["--house=".Length..].Split('=', 2);
-                Town.HouseView? house = where[0] == KnackeryPlace ? Knackery : Houses.FirstOrDefault(h => h.Place == where[0]);
+                Town.HouseView? house = BackRoom(where[0]) ?? Houses.FirstOrDefault(h => h.Place == where[0]);
                 ArriveIn(house);
                 if (house == Knackery && Species.FirstOrDefault(s => s.Id == "honey_bear") is { } beast)
                 {
@@ -1575,6 +1577,22 @@ public partial class WorldController : Node3D
             {
                 CameraRig.RestoreYaw(Mathf.DegToRad(angles[1].ToFloat()));
             }
+        }
+
+        // « --roadmap=0,0,90,Captures/plan.png » : les chemins vus de haut, sans fenêtre (centre x et z, côté en mètres).
+        if (args.FirstOrDefault(a => a.StartsWith("--roadmap=", System.StringComparison.Ordinal)) is { } drawn)
+        {
+            DrawRoadmap(drawn["--roadmap=".Length..].Split(','));
+            GetTree().Quit();
+            return;
+        }
+
+        // « --census » : ce qui vit et ce qui pousse, par anneau autour du départ.
+        if (args.Contains("--census"))
+        {
+            TakeCensus();
+            GetTree().Quit();
+            return;
         }
 
         // « --distance=40 » : recul de la caméra (captures).
@@ -1921,6 +1939,7 @@ public partial class WorldController : Node3D
         };
         _friendFought = _combat.Link?.Other is not null;
         _combat.PauseAsked += () => _pauseMenu.Open(fighting: true);
+        _combat.SoundOfItem = id => _itemsById.GetValueOrDefault(id)?.UseSound;
         _combat.Plead = training || melee is not null ? null : PleaFor(byCombatant, arenaSeed);
         _quiet = 0;
         _combat.Strangers = helped > 0;
@@ -2276,7 +2295,7 @@ public partial class WorldController : Node3D
         CameraRig.ScreenLift = 0f;
         CameraRig.Tilt = 0f;
         CameraRig.RestoreYaw(_yawBeforeCombat);
-        CameraRig.ZoomTo(InDen ? HallZoom : ExplorationZoom);
+        CameraRig.ZoomTo(InDen ? DenZoom : ExplorationZoom);
         RefreshFog();
         RefreshExplorationHud();
         SaveNow();

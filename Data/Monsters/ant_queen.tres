@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/queen_shriek.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Monsters/ant_soldier.tres" id="r11"]
 [ext_resource type="Resource" path="res://Data/Cards/trophy_queen.tres" id="trophy_queen"]
+[ext_resource type="Resource" path="res://Data/Items/shell_shard.tres" id="j_shell_shard"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -42,6 +43,13 @@ Item = ExtResource("r4")
 Chance = 1.0
 Min = 6
 Max = 10
+
+[sub_resource type="Resource" id="jl_shell_shard"]
+script = ExtResource("r2")
+Item = ExtResource("j_shell_shard")
+Chance = 0.8
+Min = 1
+Max = 1
 
 [resource]
 script = ExtResource("r6")
@@ -77,6 +85,6 @@ TerritoryRadius = 4
 Companion = ExtResource("r11")
 CompanionCount = 4
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("jl_shell_shard")]
 SkillCard = ExtResource("trophy_queen")
 SkillDropChance = 1.0

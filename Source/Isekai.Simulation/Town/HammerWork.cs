@@ -4,8 +4,9 @@ using Isekai.Simulation.Common;
 namespace Isekai.Simulation.Town;
 
 /// <summary>
-/// Le martelage d'une pièce (demande de l'auteur, 29/12/2026) : le métal brille à un endroit, un instant, puis ailleurs.
-/// Frapper là où ça brille, à chaque coup, donne une pièce parfaite. Sinon la pièce est normale : on ne perd jamais rien.
+/// Le martelage d'une pièce (demande de l'auteur, 29/12/2026) : une étoile brille quelque part sur le métal, un cercle se
+/// referme sur elle. Frapper au bon endroit, à l'instant où il la touche : le même geste qu'une parade (31/12/2026). Trois
+/// coups justes font une belle pièce, quatre une pièce parfaite. Sinon elle est normale : on ne perd jamais rien.
 /// </summary>
 /// <remarks>
 /// Les places vont de 0 à 1 le long de la pièce. Laisser passer une lueur ne coûte rien tant que le métal reste chaud
@@ -13,6 +14,20 @@ namespace Isekai.Simulation.Town;
 /// </remarks>
 public sealed class HammerWork
 {
+    /// <summary>Coups justes pour une belle pièce.</summary>
+    public const int FineBlows = 3;
+
+    /// <summary>Solidité en plus d'une belle pièce.</summary>
+    public const double FineSolidity = 1.2;
+
+    /// <summary>Dégâts d'une arme parfaite en plus, et PV d'une pièce de tenue parfaite.</summary>
+    public const int PerfectPower = 1;
+    public const int PerfectHp = 2;
+
+    /// <summary>Exemplaires de plus quand on fabrique des choses qui se comptent : la moitié du lot, puis le lot entier.</summary>
+    public static int Extra(int count, int good)
+        => good >= Blows ? Math.Max(2, count) : good >= FineBlows ? Math.Max(1, count / 2) : 0;
+
     /// <summary>Coups pour finir une pièce.</summary>
     public const int Blows = 4;
 
@@ -20,12 +35,14 @@ public sealed class HammerWork
     public const int SpareGlimmers = 2;
 
     /// <summary>Solidité en plus d'une pièce parfaite.</summary>
-    public const double PerfectSolidity = 1.25;
+    public const double PerfectSolidity = 1.4;
 
     /// <summary>Expérience de métier en plus, pour ce qui ne s'use pas (un lingot, une pierre).</summary>
     public const double PerfectXp = 0.5;
 
     private const double Apart = 0.3;
+
+    private readonly double _window;
 
     private readonly IRandom _random;
     private int _spare = SpareGlimmers;
@@ -35,12 +52,16 @@ public sealed class HammerWork
     public HammerWork(int level, IRandom random)
     {
         _random = random;
-        Shine = 1.15 + (0.12 * Math.Max(1, level));
+        _window = 0.085 + (0.011 * Math.Clamp(level, 1, 6));
+        Closing = Pace();
         Spot = random.Next(0, 101) / 100.0;
     }
 
-    /// <summary>Durée d'une lueur, en secondes.</summary>
-    public double Shine { get; }
+    /// <summary>Temps que met le cercle à toucher l'étoile, en secondes. Il change à chaque fois : on regarde, on ne compte pas.</summary>
+    public double Closing { get; private set; }
+
+    /// <summary>Écart toléré avant ou après, en secondes : de plus en plus court d'un coup à l'autre, plus large pour qui a du métier.</summary>
+    public double Window => _window * (1.0 - (0.1 * Struck));
 
     /// <summary>Où ça brille.</summary>
     public double Spot { get; private set; }
@@ -60,22 +81,24 @@ public sealed class HammerWork
 
     public bool IsPerfect => Good == Blows;
 
+    public bool IsFine => Good >= FineBlows;
+
     /// <summary>Peut-elle encore devenir parfaite ?</summary>
     public bool CanBePerfect => !IsCold && Good == Struck;
 
     /// <summary>Donne un coup.</summary>
     /// <param name="at">Où il tombe, de 0 à 1.</param>
     /// <param name="reach">Écart toléré autour de la lueur.</param>
-    /// <param name="lit">La lueur est encore là.</param>
-    /// <returns>Vrai si le coup est tombé là où ça brillait.</returns>
-    public bool Strike(double at, double reach, bool lit)
+    /// <param name="off">Écart avec l'instant où le cercle touche l'étoile, en secondes (négatif : trop tôt).</param>
+    /// <returns>Vrai si le coup est tombé au bon endroit, au bon moment.</returns>
+    public bool Strike(double at, double reach, double off)
     {
         if (IsDone)
         {
             return false;
         }
 
-        bool good = lit && !IsCold && Math.Abs(at - Spot) <= reach;
+        bool good = Math.Abs(off) <= Window && !IsCold && Math.Abs(at - Spot) <= reach;
         Struck++;
         Good += good ? 1 : 0;
         Move();
@@ -89,6 +112,8 @@ public sealed class HammerWork
         Move();
     }
 
+    private double Pace() => _random.Next(62, 105) / 100.0;
+
     // Assez loin de la précédente pour qu'il faille vraiment viser.
     private void Move()
     {
@@ -98,5 +123,6 @@ public sealed class HammerWork
             Spot = _random.Next(0, 101) / 100.0;
         }
         while (Math.Abs(Spot - from) < Apart);
+        Closing = Pace();
     }
 }

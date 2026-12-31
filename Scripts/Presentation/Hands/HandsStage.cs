@@ -170,11 +170,11 @@ public partial class HandsStage : CanvasLayer
     /// <param name="work">Où ça brille, et ce que valent les coups.</param>
     /// <param name="auto">Sans attendre les clics (vérifications, captures).</param>
     /// <returns>La pièce est-elle parfaite ?</returns>
-    public async Task<bool> Hammer(RecipeResource recipe, string title, HandWear wear, HammerWork work, bool auto = false)
+    public async Task<int> Hammer(RecipeResource recipe, string title, HandWear wear, HammerWork work, bool auto = false)
     {
         if (IsOpen || recipe.Piece is null)
         {
-            return false;
+            return 0;
         }
 
         bool hot = recipe.NeedsMaster;
@@ -236,7 +236,7 @@ public partial class HandsStage : CanvasLayer
         _work = work;
         for (int blow = 0; blow < HammerWork.Blows && !_skipped; blow++)
         {
-            bool lit = await WaitForBlow(work, auto, aim => Swing(0.42f, Along(aim)));
+            double off = await WaitForBlow(work, auto, aim => Swing(0.42f, Along(aim)));
             if (_skipped)
             {
                 break;
@@ -244,7 +244,7 @@ public partial class HandsStage : CanvasLayer
 
             float x = Along(_aim);
             _glow = -1;
-            bool good = work.Strike(_aim, _reach, lit);
+            bool good = work.Strike(_aim, _reach, off);
 
             // Le bras monte sans hâte, tombe vite, rebondit.
             await Play(0.20, t => Swing(Mathf.Lerp(0.42f, 1f, Mathf.Ease(t, 0.4f)), x));
@@ -265,7 +265,7 @@ public partial class HandsStage : CanvasLayer
         if (!_skipped)
         {
             // La pièce finie, qu'on tourne vers la lumière.
-            Verdict(work, "PIÈCE PARFAITE");
+            Verdict(work, "PIÈCE PARFAITE", "BELLE PIÈCE");
 
             await Play(0.75, t =>
             {
@@ -275,7 +275,7 @@ public partial class HandsStage : CanvasLayer
                 left.Reach(held.Transform * gripAt, grip, new Vector3(0.10f, -0.18f - (0.3f * lift), -1f), new Vector3(-0.25f, 1f, 0.2f * lift), LeftShoulder);
                 Swing(0.42f - (0.25f * lift), Mathf.Lerp(Along(_aim), 0.16f, lift));
             });
-            if (work.IsPerfect)
+            if (work.IsFine)
             {
                 await Play(0.5, _ => { });
             }
@@ -283,7 +283,7 @@ public partial class HandsStage : CanvasLayer
 
         _work = null;
         await Close();
-        return !_skipped && work.IsPerfect;
+        return _skipped ? 0 : work.Good;
     }
 
     /// <summary>
@@ -295,12 +295,12 @@ public partial class HandsStage : CanvasLayer
     /// <param name="work">Où ça brille, et ce que valent les coups.</param>
     /// <param name="indoors">À l'atelier plutôt que dehors.</param>
     /// <param name="auto">Sans attendre les clics (vérifications, captures).</param>
-    /// <returns>Le mélange est-il parfait ?</returns>
-    public async Task<bool> Pound(string title, HandWear wear, HammerWork work, bool indoors, bool auto = false)
+    /// <returns>Combien de coups justes.</returns>
+    public async Task<int> Pound(string title, HandWear wear, HammerWork work, bool indoors, bool auto = false)
     {
         if (IsOpen)
         {
-            return false;
+            return 0;
         }
 
         Node3D set = Open(title, indoors ? 0.8f : 0f, outdoors: !indoors);
@@ -329,7 +329,7 @@ public partial class HandsStage : CanvasLayer
         _work = work;
         while (!work.IsDone && !_skipped)
         {
-            bool lit = await WaitForBlow(work, auto, aim => Swing(0.5f, Along(aim)));
+            double off = await WaitForBlow(work, auto, aim => Swing(0.5f, Along(aim)));
             if (_skipped)
             {
                 break;
@@ -337,7 +337,7 @@ public partial class HandsStage : CanvasLayer
 
             float x = Along(_aim);
             _glow = -1;
-            bool good = work.Strike(_aim, _reach, lit);
+            bool good = work.Strike(_aim, _reach, off);
             await Play(0.13, t => Swing(Mathf.Lerp(0.5f, 1f, Mathf.Ease(t, 0.4f)), x));
             await Play(0.08, t => Swing(1f - (t * t), x));
             _blows.Add(good);
@@ -350,13 +350,13 @@ public partial class HandsStage : CanvasLayer
 
         if (!_skipped)
         {
-            Verdict(work, "MÉLANGE PARFAIT");
-            await Play(work.IsPerfect ? 0.9 : 0.3, _ => { });
+            Verdict(work, "MÉLANGE PARFAIT", "BEAU MÉLANGE");
+            await Play(work.IsFine ? 0.9 : 0.3, _ => { });
         }
 
         _work = null;
         await Close();
-        return !_skipped && work.IsPerfect;
+        return _skipped ? 0 : work.Good;
     }
 
     /// <summary>Une seule consigne à la fois, celle du moment : attendre, viser, frapper.</summary>
@@ -364,10 +364,10 @@ public partial class HandsStage : CanvasLayer
     {
         string skip = InputActions.KeyOf(InputActions.Cancel);
         string hit = InputActions.OnPad ? Game.Instance.Pad.NameOf(PadContext.Menu, PadOrder.Confirm) : "CLIC";
-        string text = _work is not { } work || (_glow <= 0 && !work.IsCold) ? $"ATTENDS LA LUEUR   ·   {skip} : PASSER"
+        string text = _work is not { } work || (_glow <= 0 && !work.IsCold) ? $"ATTENDS L’ÉTOILE   ·   {skip} : PASSER"
             : work.IsCold ? $"C’EST TROP TARD POUR LA PERFECTION   ·   {hit} : FINIR"
-            : OnSpot(work) ? $"{hit} : FRAPPE !"
-            : $"VISE LA LUEUR   ·   {skip} : PASSER";
+            : OnSpot(work) ? $"{hit} QUAND LE CERCLE TOUCHE L’ÉTOILE"
+            : $"VISE L’ÉTOILE   ·   {skip} : PASSER";
         if (_hint.Text != text)
         {
             _hint.Text = text;
@@ -376,9 +376,9 @@ public partial class HandsStage : CanvasLayer
 
     private bool OnSpot(HammerWork work) => Math.Abs(_aim - work.Spot) <= _reach;
 
-    private void Verdict(HammerWork work, string praise)
+    private void Verdict(HammerWork work, string praise, string fine)
     {
-        _hint.Text = work.IsPerfect ? praise : string.Empty;
+        _hint.Text = work.IsPerfect ? praise : work.IsFine ? fine : string.Empty;
         if (work.IsPerfect)
         {
             Game.Instance.Audio.Play(Sfx.LevelUp, -6f);
@@ -412,17 +412,17 @@ public partial class HandsStage : CanvasLayer
     /// Le marteau suit la souris (ou le stick) au-dessus de la pièce, jusqu'au coup. La lueur monte, tient, s'éteint, et
     /// revient ailleurs.
     /// </summary>
-    /// <returns>Vrai si la lueur était là au moment du coup.</returns>
-    private async Task<bool> WaitForBlow(HammerWork work, bool auto, Action<float> hover)
+    /// <returns>Écart entre le coup et l'instant où le cercle touche l'étoile, en secondes.</returns>
+    private async Task<double> WaitForBlow(HammerWork work, bool auto, Action<float> hover)
     {
-        const double Dark = -0.22, Rise = 0.30;
+        const double Dark = -0.22;
         _clicked = false;
         _glow = Dark;
         while (!_clicked && !_skipped)
         {
             double delta = GetProcessDeltaTime();
             _glow = work.IsCold ? Dark : _glow + delta;
-            if (_glow > Rise + work.Shine)
+            if (_glow > work.Closing + work.Window)
             {
                 work.Fade();
                 _glow = Dark;
@@ -432,7 +432,7 @@ public partial class HandsStage : CanvasLayer
             _aim = Mathf.Lerp(_aim, wanted, 1f - Mathf.Exp(-(float)delta * 22f));
             hover(_aim);
             ShowRule();
-            if (auto && _glow > Rise + 0.25)
+            if (auto && _glow >= work.Closing)
             {
                 break;
             }
@@ -440,7 +440,7 @@ public partial class HandsStage : CanvasLayer
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
 
-        return _glow > Rise * 0.4;
+        return _glow - work.Closing;
     }
 
     /// <summary>Où l'on vise : la souris, ramenée sur l'enclume ; ou le stick et les flèches.</summary>
@@ -485,17 +485,19 @@ public partial class HandsStage : CanvasLayer
         Vector2 Screen(float along) => _camera.UnprojectPosition(new Vector3(Along(along), _face + 0.002f, 0f)) * scale;
         if (_glow > 0 && !work.IsCold)
         {
-            float rise = Mathf.Clamp((float)(_glow / 0.30), 0f, 1f);
-            float left = Mathf.Clamp(1f - (float)((_glow - 0.30) / work.Shine), 0f, 1f);
+            float rise = Mathf.Clamp((float)(_glow / 0.16), 0f, 1f);
+            // Le cercle part de loin et rejoint l'étoile pile à l'heure : c'est la parade, sur l'enclume.
+            float left = (float)((work.Closing - _glow) / work.Closing);
+            float ring = 14f + (62f * Mathf.Max(0f, left)) + (24f * Mathf.Min(0f, left));
             Vector2 at = Screen((float)work.Spot);
-            // Un halo bleu : la seule couleur froide de la forge, elle saute aux yeux sur le fer rouge. Il passe à l'or dès
-            // que l'outil est au-dessus : c'est le moment de frapper.
-            bool ready = OnSpot(work);
+            // Un halo bleu : la seule couleur froide de la forge, elle saute aux yeux sur le fer rouge. Il passe à l'or au
+            // moment de frapper, si l'outil est au-dessus.
+            bool ready = OnSpot(work) && Math.Abs(_glow - work.Closing) <= work.Window;
             Color tint = ready ? Inks.Gold : Inks.Halo;
-            _glimmer.DrawCircle(at, (ready ? 44f : 30f) * rise, tint with { A = (ready ? 0.45f : 0.30f) * rise });
-            _glimmer.DrawArc(at, 15f + (26f * left), 0f, Mathf.Tau, 40, Inks.Outline with { A = 0.7f * rise }, 6f, true);
-            _glimmer.DrawArc(at, 15f + (26f * left), 0f, Mathf.Tau, 40, tint with { A = rise }, ready ? 5f : 3f, true);
-            ItemSlot.DrawStar(_glimmer, at, (17f + (3f * Mathf.Sin((float)_time * 14f))) * rise, Colors.White);
+            _glimmer.DrawCircle(at, (ready ? 40f : 24f) * rise, tint with { A = (ready ? 0.45f : 0.30f) * rise });
+            _glimmer.DrawArc(at, ring, 0f, Mathf.Tau, 48, Inks.Outline with { A = 0.7f * rise }, 6f, true);
+            _glimmer.DrawArc(at, ring, 0f, Mathf.Tau, 48, tint with { A = rise }, ready ? 5f : 3f, true);
+            ItemSlot.DrawStar(_glimmer, at, (ready ? 21f : 15f) * rise, OnSpot(work) ? Inks.Gold : Colors.White);
         }
 
         // Quatre éclats en haut : un par coup, doré quand il est tombé juste.

@@ -127,8 +127,8 @@ public partial class CompassBar : Control
         DrawColoredPolygon(new[] { new Vector2(half - 4f, 0f), new Vector2(half + 4f, 0f), new Vector2(half, 5f) }, Inks.Halo);
         if (aimed is not null)
         {
-            int cells = Mathf.RoundToInt(aimed.At.DistanceTo(_hero) / _cell);
-            string text = cells <= 1 ? $"{aimed.Name} · tout près" : $"{aimed.Name} · {cells} dalles";
+            float away = aimed.At.DistanceTo(_hero);
+            string text = away < _cell * 1.5f ? $"{aimed.Name} · tout près" : $"{aimed.Name} · {Mathf.RoundToInt(away / 5f) * 5} m";
             Write(text, new Vector2(half, 50f), 15, aimed.IsGoal ? Inks.Gold : Inks.Text);
         }
     }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Isekai.Simulation.Cards;
 
@@ -56,6 +57,9 @@ public sealed class CardDefinition
 
     /// <summary>Une fois jouée, la carte quitte le combat au lieu d'aller à la défausse.</summary>
     public bool ExhaustOnPlay { get; init; }
+
+    /// <summary>Un cri qui effraie de loin, sans blesser (hurlement, rugissement).</summary>
+    public bool IsCry => Kind == CardKind.Skill && Targeting == CardTargeting.Enemy && MaxRange > 1 && Effects.Count > 0 && Effects.All(e => e is AddStatusCardEffect);
 
     /// <summary>Magie : portée par la puissance magique (bâton, grimoire), pas par la lame qu'on tient.</summary>
     public bool IsMagic { get; init; }

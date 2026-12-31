@@ -16,6 +16,11 @@ public partial class CombatController
 
     private readonly Dictionary<HexCoord, Node3D> _finds = new();
 
+    /// <summary>Le bruit d'un objet de la ceinture quand on s'en sert (<c>null</c> : objet inconnu).</summary>
+    public Func<string, Isekai.Core.Sfx?>? SoundOfItem { get; set; }
+
+    private bool _itemSounded;
+
     /// <summary>Le dernier ennemi veut se rendre : la réponse du joueur (vrai : il peut partir).</summary>
     public Func<Combatant, System.Threading.Tasks.Task<bool>>? Plead { get; set; }
 

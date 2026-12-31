@@ -245,7 +245,8 @@ public partial class WorldController
             return;
         }
 
-        await Frames(3);
+        await Frames(20);
+        Probe(CameraRig.Shoulder && _den!.HoldsCamera(Camera.GlobalPosition), $"la caméra sort des murs du repaire ({Camera.GlobalPosition - _heroView.GlobalPosition})");
         await ProbeSneak();
         Probe(FindOffer()?.Text.Contains("remonter", StringComparison.Ordinal) == true, "on ne peut pas ressortir du repaire");
         foreach (DenRoom room in _den!.Plan.Rooms)
@@ -335,6 +336,7 @@ public partial class WorldController
                 LeaveDen();
                 EnterDungeon(site);
                 Probe(_guards.Count > 0 && _guards.All(g => g.Room != _den!.Plan.Rooms[0]), "une salle vidée s'est repeuplée aussitôt");
+                Probe(StateOf(site).LeftAt is not null, "ressortir sans finir n'est pas noté");
             }
         }
 
@@ -342,6 +344,7 @@ public partial class WorldController
         int copper = _purse.Copper;
         LeaveDen();
         Probe(_purse.Copper > copper && StateOf(site).Looted, "le coffre du donjon est resté en bas");
+        Probe(StateOf(site).EmptyAt is not null && _outing is null, "le maître battu, le donjon n'est pas fini");
         Probe(site.Data.MasterCard is { } gift && _progress.Collection.Contains(gift.Id) && _cardsById.ContainsKey(gift.Id), "le maître du donjon n'a pas laissé sa carte");
         Probe(site.Data.Keepsake is { } keepsake && _inventory.Count(keepsake.Id) == 1, "l'objet de l'histoire n'était pas dans le coffre");
         _choiceMenu.Close();

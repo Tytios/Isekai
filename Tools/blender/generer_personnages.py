@@ -451,6 +451,16 @@ def extra_clerk(m, body, s):
     m.gem(p + Vector((0, -.008, 0)), .010, .007, .013, "mana", CHEST)
 
 
+def extra_doctor(m, body, s):
+    """Le médecin de la guilde : une longue blouse sombre, un grand tablier clair, une trousse, un mètre de bande au cou."""
+    skirt(m, body, .62, .10, "sauge", None, folds=9, depth=.05)
+    shell(m, body, 1.25, 1.84, "sauge", .018, .9, lambda z: 6 + 24 * max(0, z - 1.6), 0, "cuivre")
+    apron(m, body, "creme", .64, (.62, .10), 1.60)
+    scarf(m, body, "lin", False, 1)
+    pouch(m, body, 62, "cuir_sombre", 1.25)
+    pouch(m, body, -58, "cuir")
+
+
 def extra_landlady(m, body, s):
     skirt(m, body, .24, .19, "ardoise", "cuivre", folds=13, depth=.10)
     shell(m, body, 1.25, 1.72, "cuir_sombre", .017, 1, lambda z: 5 + 8 * max(0, z - 1.5), 0, "cuivre")
@@ -658,6 +668,12 @@ CHARACTERS = {
     "cuisinier": dict(peau="peau_brune", carrure=1.16, gras=1.05, muscle=.5, torse="creme", manches=("creme", "peau_brune", None), manche_courte=.50, pantalon="anthracite", bottes=("cuir_sombre", "cuir"), tige=.34, ceinture="cuir",
                       cheveux=("locks", "cheveux_noirs"), barbe="courte", iris="iris_brun", traits=dict(nez_largeur=1.5, levres=1.4), extra=extra_cook),
     # Le personnel du hall de la guilde.
+    "medecin": dict(peau="peau_ebene", femme=True, carrure=1.0, muscle=.25, gras=.22, torse="lin", manches=("lin", "peau_ebene", None), manche_courte=.56, pantalon="anthracite", bottes=("cuir_sombre", "cuir"), tige=.34, ceinture="cuir_sombre", boucle="cuivre",
+                    cheveux=("chignon", "cheveux_gris"), iris="iris_brun", age=.75, traits=dict(nez_largeur=1.35, levres=1.3, pommettes=1.3, sourcil=1.2, ouverture=.88), extra=extra_doctor),
+    "medecin_mine": dict(peau="peau_rosee", carrure=1.24, muscle=.6, gras=.55, torse="creme", manches=("creme", "peau_rosee", None), manche_courte=.52, pantalon="cuir_sombre", bottes=("cuir_sombre", "cuir"), tige=.36, ceinture="cuir_sombre", boucle="cuivre",
+                         cheveux=("couronne", "cheveux_roux"), barbe="pleine", iris="iris_gris", age=.55, traits=dict(nez_largeur=1.3, sourcil=1.5, machoire=1.06), extra=extra_doctor),
+    "medecin_capitale": dict(peau="peau_doree", carrure=.92, muscle=.05, gras=.05, torse="lin", manches=("lin", "lin", None), ampleur=.014, pantalon="anthracite", bottes=("cuir_sombre", "cuir_sombre"), tige=.24, ceinture="cuir", boucle="cuivre",
+                             cheveux=("plat", "cheveux_blancs"), barbe="bouc", iris="iris_brun", age=.85, traits=dict(bride=1, ouverture=.82, nez_longueur=.95, pommettes=1.3, sourire=.4), extra=extra_doctor),
     "receptionniste": dict(peau="peau_claire", femme=True, carrure=.96, poitrine=1.35, muscle=.1, torse="creme", manches=("creme", "creme", None), ampleur=.014, ourlet="marine", pantalon="anthracite", bottes=("cuir_sombre", "cuir_sombre"), tige=.20, ceinture=None,
                            cheveux=("tres_long", "cheveux_chatains"), iris="iris_vert", traits=dict(sourire=1, oeil=.0228, ouverture=1.16, levres=1.35, sourcil=.8, colere=-1.1, machoire=.92, nez_longueur=.86, nez_largeur=.88), extra=extra_receptionist),
     "serveuse_rousse": dict(peau="peau_porcelaine", femme=True, carrure=1.0, poitrine=1.95, gras=.22, torse="creme", manches=("creme", "peau_porcelaine", None), manche_courte=.36, bouffant=1.0, pantalon="creme", bottes=("cuir", "cuir_sombre"), tige=.34, ceinture="cuir_sombre",
@@ -836,7 +852,7 @@ def attach_animations(armature, actions, ratio):
     for clip, action in list(actions):
         if clip in RELAXED:
             lower_arms(armature, fcurves(action), RELAXED[clip])
-    made = set(POSES) | set(SEATED_CLIPS) | set(RIDE_CLIPS) | {"Gather", "Carry_Walk"} | set(SERVICE_CLIPS) | {n.replace("Sit", "Stool") for n in STOOL_CLIPS} | add_gaits(armature, actions, SOURCES)
+    made = set(POSES) | set(SEATED_CLIPS) | set(RIDE_CLIPS) | {"Gather", "Carry_Walk", "Supported", "Support_Left", "Support_Right"} | set(SERVICE_CLIPS) | {n.replace("Sit", "Stool") for n in STOOL_CLIPS} | add_gaits(armature, actions, SOURCES)
     made |= add_combats(armature, actions, SOURCES)
     add_idles(armature, actions)
     add_gather(armature, actions)

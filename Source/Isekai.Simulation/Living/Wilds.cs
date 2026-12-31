@@ -190,6 +190,19 @@ public sealed class Wilds
         }
     }
 
+    /// <summary>
+    /// Une chasse promise ne reste pas sans gibier : si l'espèce a disparu des environs, son territoire vide le plus proche se
+    /// repeuple au prochain quart de journée, au lieu d'envoyer le chasseur au bout du monde.
+    /// </summary>
+    public void Beckon(string species, HexCoord near, int within, double day)
+    {
+        List<Herd> around = _herds.Values.Where(h => h.Land.Species == species && !h.Land.Stray && h.Land.Cell.DistanceTo(near) <= within).ToList();
+        if (around.All(h => h.Population == 0) && around.OrderBy(h => h.Land.Cell.DistanceTo(near)).ThenBy(h => h.Land.Id, StringComparer.Ordinal).FirstOrDefault() is { } closest)
+        {
+            closest.ReturnsOn = closest.ReturnsOn < 0 ? day + 0.25 : Math.Min(closest.ReturnsOn, day + 0.25);
+        }
+    }
+
     /// <summary>Des bêtes venues d'ailleurs grossissent cette population.</summary>
     public void Join(string id, int count)
     {

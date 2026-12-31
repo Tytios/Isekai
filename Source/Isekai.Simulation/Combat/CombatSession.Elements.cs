@@ -85,7 +85,7 @@ public sealed partial class CombatSession
     /// <summary>L'étincelle d'une pièce rare : elle saute de la cible à ses voisins, sans eau et sans se tromper de camp.</summary>
     private void Crackle(Combatant source, Combatant target)
     {
-        List<Combatant> near = source.Perks.Spark <= 0 ? new() : EnemiesOf(source).Where(e => e != target && e.IsActive && e.Position.DistanceTo(target.Position) == 1).OrderBy(e => e.Id).ToList();
+        List<Combatant> near = source.Perks.Spark <= 0 ? new() : EnemiesOf(source).Where(e => e != target && e.IsActive && e.Position.DistanceTo(target.Position) == 1).OrderBy(e => target.Position.ClockTo(e.Position)).ToList();
         if (near.Count == 0 || IsOver)
         {
             return;

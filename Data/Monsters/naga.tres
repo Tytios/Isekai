@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/trident_thrust.tres" id="r8"]
 [ext_resource type="Resource" path="res://Data/Cards/tidal_coil.tres" id="r9"]
 [ext_resource type="Resource" path="res://Data/Cards/venom_jet.tres" id="r10"]
+[ext_resource type="Resource" path="res://Data/Items/dull_scale.tres" id="j_dull_scale"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -49,6 +50,13 @@ Chance = 1.0
 Min = 1
 Max = 2
 
+[sub_resource type="Resource" id="jl_dull_scale"]
+script = ExtResource("r2")
+Item = ExtResource("j_dull_scale")
+Chance = 0.6
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r6")
 Trophy = ExtResource("trophy")
@@ -77,4 +85,4 @@ WanderRadius = 1
 WildDistance = 125
 CompanionCount = 1
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("jl_dull_scale")]

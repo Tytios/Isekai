@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Isekai.Core;
+using Isekai.Presentation.Town;
 using Isekai.Presentation.UI;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.Town;
@@ -21,16 +22,17 @@ public partial class WorldController
     private void ChooseReturn(HexCoord fallenAt)
     {
         FindRefuge();
-        (string Name, string Party)? healer = _parties
+        (WorldParty Party, PartyMember Healer)? healer = _parties
             .Where(p => p.RemotePeer is null && !p.Busy && p.Cell.DistanceTo(fallenAt) <= DeathReturn.HealerReach)
             .OrderBy(p => p.Cell.DistanceTo(fallenAt))
-            .SelectMany(p => p.Members.Where(m => m.Data.IsHealer && m.Hp > 0).Select(m => ((string, string)?)(m.Data.Name, p.Data.Name)))
+            .SelectMany(p => p.Members.Where(m => m.Data.IsHealer && m.Hp > 0).Select(m => ((WorldParty, PartyMember)?)(p, m)))
             .FirstOrDefault();
         bool helps = healer is not null && _random.Next(0, 100) < DeathReturn.HealerChance;
+        _rescuer = helps ? healer : null;
         string text = helps
-            ? $"Une voix, tout près : « Tiens bon ! » {healer!.Value.Name}, de {healer.Value.Party}, a entendu le combat."
+            ? $"Une voix, tout près : « Tiens bon ! » {healer!.Value.Healer.Data.Name}, de {healer.Value.Party.Data.Name}, a entendu le combat."
             : healer is not null
-                ? $"{healer.Value.Party} passait tout près, mais personne n'est venu. Où veux-tu te réveiller ?"
+                ? $"{healer.Value.Party.Data.Name} passait tout près, mais personne n'est venu. Où veux-tu te réveiller ?"
                 : "L'expérience de ce combat est perdue. Où veux-tu te réveiller ?";
         if (_failedQuest is { } lost)
         {
@@ -50,7 +52,7 @@ public partial class WorldController
             _leftBelow = null;
         }
 
-        IReadOnlyList<ReturnTerms> options = DeathReturn.Options(_purse.Copper, _progress.Level, Village?.InnPrice ?? 0, helps);
+        IReadOnlyList<ReturnTerms> options = DeathReturn.Options(_purse.Copper, _progress.Level, Village is null || Tavern is null ? null : InnPrice, helps);
         _deathScreen.Ask(text, options.Select(o => Choice(o, fallenAt)).ToList());
     }
 
@@ -76,7 +78,7 @@ public partial class WorldController
         {
             WakeUp(terms, fallenAt);
             return null;
-        }, terms.Affordable, hint);
+        }, true, hint);
     }
 
     private void WakeUp(ReturnTerms terms, HexCoord fallenAt)
@@ -107,7 +109,8 @@ public partial class WorldController
             {
                 ReturnPlace.Inn when Tavern is not null => Hamlet.PlacePosition("tavern_door", 0),
                 ReturnPlace.Inn or ReturnPlace.Guild => Hamlet.PlacePosition("hall_door", 0),
-                _ => Hamlet.PlacePosition("market", 0),
+                // À découvert, entre les étals et la place : on doit voir ce qui se passe.
+                _ => PushOut(Hamlet.PlacePosition("market", 0).Lerp(Hamlet.PlacePosition("square", 0), 0.45f)),
             };
         }
 
@@ -119,18 +122,18 @@ public partial class WorldController
         RefreshFog(force: true);
         if (terms.Place is ReturnPlace.Inn or ReturnPlace.Guild)
         {
-            EnterRoom(terms.Place == ReturnPlace.Inn ? Tavern ?? Hall : Hall);
+            EnterRoom(terms.Place == ReturnPlace.Inn ? InnRoom ?? (RoomView?)Tavern ?? Hall : Infirmary ?? (RoomView?)Hall);
         }
 
         RefreshExplorationHud();
         SaveNow();
         Log.Info(LogCategory, $"Réveil : {terms.Place}, −{terms.GoldCost} cuivre, PV {_heroHp} / {MaxHeroHp}, endurance {_stamina.Current}.");
-        _ = _heroView.PlayAction("Spawn_Ground");
+        _ = PlayWaking(terms.Place);
         Hud.Flash("TU REPRENDS CONSCIENCE", terms.Place switch
         {
-            ReturnPlace.Healer => "« Doucement. Tu reviens de loin. »",
+            ReturnPlace.Healer => "Une main tendue, quelques pièces en moins.",
             ReturnPlace.Inn => "Un vrai lit, une soupe chaude. Te revoilà d'attaque.",
-            ReturnPlace.Guild => "La grande salle de la guilde. Tout ton corps te fait mal.",
+            ReturnPlace.Guild => "L'infirmerie de la guilde. Tout ton corps te fait mal.",
             _ => "Quelqu'un t'a déposé près du marché. Ta bourse est plus légère.",
         }, 2.4);
     }

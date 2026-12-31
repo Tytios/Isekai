@@ -36,12 +36,15 @@ public sealed class Upkeep
     private readonly SortedDictionary<string, int> _wear = new(StringComparer.Ordinal);
     private readonly SortedDictionary<string, int> _handled = new(StringComparer.Ordinal);
     private readonly SortedSet<string> _perfect = new(StringComparer.Ordinal);
+    private readonly SortedSet<string> _fine = new(StringComparer.Ordinal);
 
     /// <param name="wear">Usure sauvegardée, par objet.</param>
     /// <param name="handled">Cartes jouées avec chaque arme de fortune.</param>
     /// <param name="perfect">Pièces martelées sans un faux coup.</param>
-    public Upkeep(IEnumerable<KeyValuePair<string, int>>? wear = null, IEnumerable<KeyValuePair<string, int>>? handled = null, IEnumerable<string>? perfect = null)
+    /// <param name="fine">Pièces martelées avec un seul faux coup.</param>
+    public Upkeep(IEnumerable<KeyValuePair<string, int>>? wear = null, IEnumerable<KeyValuePair<string, int>>? handled = null, IEnumerable<string>? perfect = null, IEnumerable<string>? fine = null)
     {
+        _fine.UnionWith(fine ?? Enumerable.Empty<string>());
         _perfect.UnionWith(perfect ?? Enumerable.Empty<string>());
         foreach ((string id, int times) in handled ?? Enumerable.Empty<KeyValuePair<string, int>>())
         {
@@ -68,15 +71,30 @@ public sealed class Upkeep
 
     public bool IsPerfect(string id) => _perfect.Contains(id);
 
-    /// <summary>Le héros vient de la forger lui-même, à la perfection ou non.</summary>
-    public void Forged(string id, bool perfect)
+    /// <summary>Les belles pièces : un seul faux coup.</summary>
+    public IReadOnlyCollection<string> Fine => _fine;
+
+    public bool IsFine(string id) => _fine.Contains(id);
+
+    /// <summary>Le héros vient de la forger lui-même. Elle est neuve ; elle ne perd jamais une qualité déjà acquise.</summary>
+    /// <param name="id">La pièce.</param>
+    /// <param name="good">Coups justes (voir <see cref="Town.HammerWork"/>).</param>
+    public void Forged(string id, int good)
     {
         _wear.Remove(id);
-        _ = perfect && _perfect.Add(id);
+        if (good >= Town.HammerWork.Blows)
+        {
+            _fine.Remove(id);
+            _perfect.Add(id);
+        }
+        else if (good >= Town.HammerWork.FineBlows && !_perfect.Contains(id))
+        {
+            _fine.Add(id);
+        }
     }
 
-    /// <summary>Solidité neuve, avec ce que gagne une pièce parfaite.</summary>
-    public int Solidity(string id, int durability) => _perfect.Contains(id) ? (int)Math.Round(durability * Town.HammerWork.PerfectSolidity) : durability;
+    /// <summary>Solidité neuve, avec ce que gagne une belle pièce.</summary>
+    public int Solidity(string id, int durability) => (int)Math.Round(durability * (_perfect.Contains(id) ? Town.HammerWork.PerfectSolidity : _fine.Contains(id) ? Town.HammerWork.FineSolidity : 1.0));
 
     public void Handle(string id) => _handled[id] = _handled.GetValueOrDefault(id) + 1;
 
@@ -147,6 +165,7 @@ public sealed class Upkeep
         _wear.Remove(id);
         _handled.Remove(id);
         _perfect.Remove(id);
+        _fine.Remove(id);
     }
 
     /// <summary>Prix de la réparation, selon ce qu'elle rend (0 : rien à y gagner).</summary>
@@ -163,7 +182,7 @@ public sealed class Upkeep
     /// <summary>Ce qu'une pièce de tenue apporte encore : au bout du rouleau, la moitié.</summary>
     /// <remarks>Les poches d'une ceinture restent des poches.</remarks>
     public GearStats Effective(GearDefinition piece, int durability)
-        => ConditionOf(piece.ItemId, durability) != Condition.Spent ? piece.Stats : piece.Stats with
+        => ConditionOf(piece.ItemId, durability) != Condition.Spent ? (IsPerfect(piece.ItemId) ? piece.Stats with { MaxHp = piece.Stats.MaxHp + Town.HammerWork.PerfectHp } : piece.Stats) : piece.Stats with
         {
             MaxHp = piece.Stats.MaxHp / 2,
             Armor = piece.Stats.Armor / 2,

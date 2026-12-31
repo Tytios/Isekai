@@ -98,7 +98,7 @@ public partial class JournalMenu : CanvasLayer
         box.AddChild(_companies);
         _stories = new StoriesPage { Visible = false };
         box.AddChild(_stories);
-        var close = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        var close = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter }.WithGlyph();
         close.Pressed += Close;
         box.AddChild(close);
         WindowDressing.Dress(window);
@@ -106,7 +106,7 @@ public partial class JournalMenu : CanvasLayer
 
         Button Tab(string text, JournalPage page)
         {
-            var tab = new Button { Text = text, ToggleMode = true, ButtonGroup = group, CustomMinimumSize = new Vector2(220, 0) };
+            var tab = new Button { Text = text, ToggleMode = true, ButtonGroup = group, CustomMinimumSize = new Vector2(220, 0) }.WithGlyph();
             tab.Pressed += () =>
             {
                 Game.Instance.Audio.Play(Sfx.Page);

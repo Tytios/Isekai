@@ -135,8 +135,14 @@ public class FightGoalTests
         Assert.Equal(1, combat.RitualStep);
         Assert.Equal(MonsterIntentKind.Chant, MonsterBrain.Intent(combat, caster).Kind);
         combat.DealDamage(hero, caster, 3);
-        PassRound(combat);
+        // Blessé, il perd le fil et rend le coup ; puis il reprend.
+        Assert.False(combat.IsChanting(caster));
+        Assert.NotEqual(MonsterIntentKind.Chant, MonsterBrain.Intent(combat, caster).Kind);
+        combat.EndTurn(hero);
         Assert.Equal(1, combat.RitualStep);
+        Assert.NotEqual(CombatDecisionKind.EndTurn, MonsterBrain.Decide(combat, caster).Kind);
+        combat.EndTurn(caster);
+        Assert.True(combat.IsChanting(caster));
         PassRound(combat);
         PassRound(combat);
         Assert.Equal(FightGoalState.Missed, combat.GoalState);

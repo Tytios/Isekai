@@ -11,7 +11,9 @@ namespace Isekai.Simulation.World;
 /// <param name="HalfWidth">Demi-largeur, en mètres.</param>
 /// <param name="Wear">1 : bien tracé ; plus bas, l'herbe le reprend par endroits.</param>
 /// <param name="Paved">Il est pavé à moins de cette distance de son arrivée, en mètres (0 : jamais).</param>
-public readonly record struct RoadTrack(Vector2 From, Vector2 To, float HalfWidth = 1.5f, float Wear = 1f, float Paved = 0f)
+/// <param name="Skip">Premiers mètres qu'on ne voit pas : un détour les remplace (derrière un village, à travers une halle).</param>
+/// <param name="IsDetail">Un raccord : il se voit et se suit, mais ne déplace rien de ce qui était déjà bâti, et n'est pas sur la carte.</param>
+public readonly record struct RoadTrack(Vector2 From, Vector2 To, float HalfWidth = 1.5f, float Wear = 1f, float Paved = 0f, float Skip = 0f, bool IsDetail = false)
 {
     /// <summary>Demi-largeur de la chaussée pavée.</summary>
     public const float PavedHalfWidth = 2.7f;
@@ -32,6 +34,25 @@ public readonly record struct RoadTrack(Vector2 From, Vector2 To, float HalfWidt
         Vector2 along = To - From;
         t = along.LengthSquared() < 1e-4f ? 0f : Math.Clamp(Vector2.Dot(point - From, along) / along.LengthSquared(), 0f, 1f);
         return From + (along * t);
+    }
+
+    /// <summary>Le point visible du tronçon le plus proche : comme <see cref="Nearest"/>, sans ses premiers mètres.</summary>
+    public Vector2 NearestSeen(Vector2 point, out float t)
+    {
+        Vector2 nearest = Nearest(point, out t);
+        if (Skip <= 0f)
+        {
+            return nearest;
+        }
+
+        float from = Math.Min(1f, Skip / Math.Max(0.01f, Vector2.Distance(From, To)));
+        if (t >= from)
+        {
+            return nearest;
+        }
+
+        t = from;
+        return Vector2.Lerp(From, To, t);
     }
 
     /// <summary>À quel point il est pavé à la fraction <paramref name="t"/> du trajet : quelques pierres d'abord, puis toute la chaussée.</summary>

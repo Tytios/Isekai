@@ -15,6 +15,8 @@
 [ext_resource type="Resource" path="res://Data/Monsters/fallen_knight.tres" id="r13"]
 [ext_resource type="Resource" path="res://Data/Cards/trophy_lich.tres" id="trophy_lich"]
 [ext_resource type="Resource" path="res://Data/Cards/lich_stitch.tres" id="lich_stitch"]
+[ext_resource type="Resource" path="res://Data/Items/rusty_buckle.tres" id="j_rusty_buckle"]
+[ext_resource type="Resource" path="res://Data/Items/almost_gem.tres" id="j_almost_gem"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -58,6 +60,20 @@ Chance = 1.0
 Min = 5
 Max = 9
 
+[sub_resource type="Resource" id="jl_rusty_buckle"]
+script = ExtResource("r4")
+Item = ExtResource("j_rusty_buckle")
+Chance = 0.5
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_almost_gem"]
+script = ExtResource("r4")
+Item = ExtResource("j_almost_gem")
+Chance = 0.4
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r8")
 Id = "lich"
@@ -89,6 +105,6 @@ TerritoryRadius = 4
 Companion = ExtResource("r13")
 CompanionCount = 3
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("jl_rusty_buckle"), SubResource("jl_almost_gem")]
 SkillCard = ExtResource("trophy_lich")
 SkillDropChance = 1.0

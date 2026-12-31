@@ -1931,6 +1931,7 @@ public partial class CombatController : Node
             view.SetLabel(string.Empty);
         }
 
+        StandDown();
         _hud.ShowExploration();
         Finished?.Invoke(_session);
         QueueFree();
@@ -1956,9 +1957,9 @@ public partial class CombatController : Node
                 _hud.Flash("ACHARNEMENT", "Le combat s'éternise : à chaque tour, tous les coups font plus mal.", 2.2);
             }
 
+            Relax(e.Combatant);
             RefreshGoal();
             RefreshInitiative(e.Combatant);
-            Relax(e.Combatant);
             return Task.CompletedTask;
         });
 
@@ -1971,6 +1972,13 @@ public partial class CombatController : Node
             if (e.Target is not null)
             {
                 view.FaceTowards(_views[e.Target].GlobalPosition);
+            }
+
+            Sfx? used = e.Card.ItemId is { } item ? SoundOfItem?.Invoke(item) : null;
+            _itemSounded = used is not null;
+            if (used is { } sound)
+            {
+                Game.Instance.Audio.Play(sound);
             }
 
             _strike = StrikeOf(e.Card);
@@ -2165,7 +2173,12 @@ public partial class CombatController : Node
             UnitView view = _views[e.Combatant];
             view.PopNumber($"+{e.Amount} PV", HealColor);
             view.Flash(new Color(HealColor, 0.55f), 0.35);
-            Game.Instance.Audio.Play(Sfx.Drink);
+            if (!_itemSounded)
+            {
+                Game.Instance.Audio.Play(Sfx.Drink);
+            }
+
+            _itemSounded = false;
             return Wait(0.45);
         });
 

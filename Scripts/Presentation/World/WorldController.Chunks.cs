@@ -1,10 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Isekai.Core;
 using Isekai.Data;
 using Isekai.Simulation.Common;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.World;
+
+using Vec2 = System.Numerics.Vector2;
 
 namespace Isekai.Presentation.World;
 
@@ -71,17 +74,148 @@ public partial class WorldController
         foreach (Settlement settlement in _settlements.Where(s => !s.Data.IsFallen))
         {
             // Plus on approche de la capitale, plus il passe de monde.
-            roads.Add(new(At(from), At(settlement.Cell), settlement.Data.IsRemote ? 2.1f : 1.7f, 1f, settlement.Data.IsRemote ? Simulation.Town.VillagePlan.Of(settlement.Data.Layout).Edge + PavedApproach : 0f));
+            roads.Add(new(At(from), At(settlement.Cell), settlement.Data.IsRemote ? 2.1f : 1.7f, 1f, settlement.Data.IsRemote ? Simulation.Town.VillagePlan.Of(settlement.Data.Layout).Edge + PavedApproach : 0f, Skip: Behind(from)));
             from = settlement.Cell;
         }
 
         // Les vieux chemins, à demi effacés, mènent aux villages morts.
-        roads.AddRange(_settlements.Where(s => s.Data.IsFallen).Select(s => new RoadTrack(At(RoadOrigin(s)), At(s.Cell), 1.4f, 0.3f)));
+        roads.AddRange(_settlements.Where(s => s.Data.IsFallen).Select(s => new RoadTrack(At(RoadOrigin(s)), At(s.Cell), 1.4f, 0.3f, Skip: Behind(RoadOrigin(s)))));
+        if (roads.FindIndex(CrossesHall) is >= 0 and var i)
+        {
+            roads[i] = roads[i] with { Skip = HallSkip };
+            roads.AddRange(AroundHall(roads[i]));
+        }
+
+        foreach (RoadTrack road in roads.Where(r => r.Skip > 0f && r.Skip != HallSkip).ToList())
+        {
+            roads.AddRange(Detour(road));
+        }
+
+        // Là où tout se rejoint, la terre est à nu : sans ce rond, chaque chemin finissait pour lui, bout contre bout.
+        roads.Add(new(At(HexCoord.Zero), At(HexCoord.Zero) + new Vec2(0f, 0.4f), 2.5f, IsDetail: true));
         return roads;
+    }
+
+    /// <summary>Écart entre le mur d'un village et le chemin qui en fait le tour.</summary>
+    private const float Bypass = 11f;
+
+    /// <summary>Aux deux bouts, le détour s'écarte d'autant pour rejoindre la route en biseau plutôt qu'à angle droit.</summary>
+    private const float Merge = 13f;
+
+    /// <summary>Un point du tour d'un village, à la fraction <paramref name="t"/> du trajet, vu de son centre.</summary>
+    private static Vec2 AroundWall(float gate, float turn, float t, float ring)
+    {
+        float angle = gate + (turn * t);
+        // Le biseau prend une trentaine de degrés à chaque bout.
+        float end = Mathf.Clamp(1f - (Mathf.Min(t, 1f - t) * Mathf.Abs(turn) / 0.55f), 0f, 1f);
+        return new Vec2(Mathf.Sin(angle), Mathf.Cos(angle)) * (ring + (Merge * end * end));
+    }
+
+    /// <summary>Au départ, la vieille route vers le nord traversait la halle de formation.</summary>
+    private const float HallSkip = 34f;
+
+    /// <summary>Longueur cachée d'un chemin qui part de cette dalle : dans un village, il en sortait par le mur du fond.</summary>
+    private float Behind(HexCoord origin)
+        => _settlements.FirstOrDefault(s => s.Cell == origin) is { } town ? Simulation.Town.VillagePlan.Of(town.Data.Layout).Radius + Bypass + Merge : 0f;
+
+    /// <summary>La vieille route passe-t-elle dans la halle de Hilda ?</summary>
+    private bool CrossesHall(RoadTrack road)
+    {
+        Vec2 start = Grid.Layout.HexToWorld(HexCoord.Zero);
+        return road.From == start && Vec2.Distance(road.Nearest(start + new Vec2(HallOffset.X, HallOffset.Z), out _), start + new Vec2(HallOffset.X, HallOffset.Z)) < 7f;
+    }
+
+    /// <summary>Elle quitte la sente du camp, passe derrière les mannequins, et longe la halle.</summary>
+    private IEnumerable<RoadTrack> AroundHall(RoadTrack road)
+    {
+        Vec2 start = road.From;
+        var points = new List<Vec2> { start + new Vec2(-7.5f, 4.3f), start + new Vec2(-10.4f, 1f), start + new Vec2(-12f, -5f), start + new Vec2(-12.3f, -14f), start + new Vec2(-11.6f, -24f), start + (Vec2.Normalize(road.To - start) * HallSkip) };
+        return points.Zip(points.Skip(1), (a, b) => new RoadTrack(a, b, road.HalfWidth, 0.6f, IsDetail: true));
+    }
+
+    /// <summary>Du portail au chemin, en longeant le mur du village par le plus court côté : par là passent aussi les carrioles.</summary>
+    private IEnumerable<RoadTrack> Detour(RoadTrack road)
+    {
+        Settlement town = _settlements.MinBy(s => Vec2.Distance(Grid.Layout.HexToWorld(s.Cell), road.From))!;
+        float gate = YawOf(town);
+        Vec2 way = road.To - road.From;
+        float turn = Mathf.Wrap(Mathf.Atan2(way.X, way.Y) - gate, -Mathf.Pi, Mathf.Pi);
+        int steps = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(turn) * road.Skip / 7f));
+        Vec2 On(int i) => road.From + AroundWall(gate, turn, (float)i / steps, road.Skip - Merge);
+        return Enumerable.Range(0, steps).Select(i => new RoadTrack(On(i), On(i + 1), road.HalfWidth, Mathf.Max(road.Wear, 0.5f), IsDetail: true));
     }
 
     /// <summary>La capitale a de quoi paver ses abords : autant de mètres devant sa porte.</summary>
     private const float PavedApproach = 170f;
+
+    /// <summary>Combien de récoltes et de repaires de chaque sorte, par anneau de 100 m : pour régler leur répartition.</summary>
+    private void TakeCensus()
+    {
+        int[] rings = { 0, 6, 12, 20, 30, 45, 65 };
+        string Row(string name, IEnumerable<HexCoord> cells) => $"{name,-22}" + string.Concat(rings.Zip(rings.Skip(1), (a, b) => $"{cells.Count(c => c.DistanceTo(HexCoord.Zero) >= a && c.DistanceTo(HexCoord.Zero) < b),6}"));
+        List<HexCoord> land = HexCoord.Range(HexCoord.Zero, rings[^1]).Where(IsLand).ToList();
+        List<Simulation.Town.GatherNode> nodes = Catalog.Gathering.Select(n => n.ToNode()).ToList();
+        var growing = land.Select(c => (Cell: c, Node: Simulation.Town.Gathering.NodeAt(c, _world.CellAt, nodes, Seed))).Where(s => s.Node is not null).ToList();
+        GD.Print($"{"anneau (dalles)",-22}" + string.Concat(rings.Skip(1).Select(r => $"{"<" + r,6}")));
+        GD.Print(Row("terre", land));
+        foreach (GatherNodeResource node in Catalog.Gathering.OrderBy(n => n.MinLevel).ThenBy(n => n.Id))
+        {
+            GD.Print(Row($"{node.MinLevel} {node.Id}", growing.Where(g => g.Node!.Id == node.Id).Select(g => g.Cell)));
+        }
+
+        var lairs = Spawns.Where(s => s.Monster is not null).Select(s => (Cell: new HexCoord(s.Cell.X, s.Cell.Y), Data: s.Monster!, Bonus: 0))
+            .Concat(land.Select(c => ChunkCoord.Of(c, ChunkSize)).Distinct().SelectMany(WildLairs)).ToList();
+        foreach (var kin in lairs.GroupBy(l => l.Data).OrderBy(k => k.Key.Level).Where(k => k.Key.Level <= 8))
+        {
+            GD.Print(Row($"b{kin.Key.Level} {kin.Key.Id}", kin.Select(l => l.Cell)));
+        }
+    }
+
+    /// <summary>Le sol vu de haut, pour contrôler les tracés d'un coup d'œil sans ouvrir de fenêtre.</summary>
+    private void DrawRoadmap(string[] wanted)
+    {
+        const int size = 900;
+        (float x, float z, float side) = (wanted[0].ToFloat(), wanted[1].ToFloat(), wanted[2].ToFloat());
+        Image image = Image.CreateEmpty(size, size, false, Image.Format.Rgb8);
+        for (int i = 0; i < size; i++)
+        {
+            for (int j = 0; j < size; j++)
+            {
+                GroundSample ground = Grid.Terrain!.Relief.Sample(new Vec2(x + (((i / (float)size) - 0.5f) * side), z + (((j / (float)size) - 0.5f) * side)));
+                Color color = new Color(0.36f, 0.50f, 0.25f).Lerp(new Color(0.12f, 0.30f, 0.14f), ground.Forest).Lerp(new Color(0.5f, 0.5f, 0.52f), ground.Rock).Lerp(new Color(0.45f, 0.42f, 0.2f), ground.Hill * 0.6f);
+                color = color.Lerp(ground.Paved > 0.3f ? new Color(0.75f, 0.74f, 0.72f) : new Color(0.86f, 0.70f, 0.44f), Mathf.Clamp(ground.Road, 0f, 1f));
+                image.SetPixel(i, j, ground.Water > 0.35f ? new Color(0.2f, 0.4f, 0.7f) : color);
+            }
+        }
+
+        void Dot(Vector3 at, Color color)
+        {
+            var spot = new Vector2I((int)(((at.X - x) / side + 0.5f) * size), (int)(((at.Z - z) / side + 0.5f) * size));
+            image.FillRect(new Rect2I(spot - (Vector2I.One * 5), Vector2I.One * 10).Intersection(new Rect2I(0, 0, size, size)), color);
+        }
+
+        Dot(_campfire.GlobalPosition, Colors.OrangeRed);
+        if (_instructor is not null)
+        {
+            Dot(_instructor.GlobalPosition, Colors.Magenta);
+        }
+
+        foreach (Vector3 at in _dungeonSites.Select(d => d.At).Concat(_shrines.Select(s => Grid.CellToWorld(s.Cell))).Concat(_landmarks.Select(l => Grid.CellToWorld(l.Cell))))
+        {
+            if (Grid.Terrain!.Relief.Sample(new Vec2(at.X, at.Z)).Road > 0.1f)
+            {
+                Log.Warning(LogCategory, $"Un chemin passe sur un lieu : {at}.");
+            }
+        }
+
+        foreach (Vector3 at in _dungeonSites.Select(d => d.At).Concat(_shrines.Select(s => Grid.CellToWorld(s.Cell))))
+        {
+            Dot(at, Colors.Black);
+        }
+
+        image.SavePng(wanted[3]);
+        Log.Info(LogCategory, $"Plan des chemins : {wanted[3]}, villages {string.Join(" ", _settlements.Select(s => s.Label?.GlobalPosition.ToString() ?? "?"))}.");
+    }
 
     /// <summary>Les pavés de la route, devant la capitale : de vraies pierres, par lots d'une trentaine de mètres.</summary>
     private void PaveRoads()
@@ -266,7 +400,7 @@ public partial class WorldController
                 continue;
             }
 
-            MonsterResource data = LocalOf(lair.Cell) ?? locals[lair.Species % locals.Count];
+            MonsterResource data = LocalOf(lair.Cell) ?? KindOf(lair.Cell, locals);
             found.Add((lair.Cell, data, lair.LevelBonus));
             MonsterResource companion = data.Companion as MonsterResource ?? data;
             // Toujours dans le même chunk : ils arrivent et repartent ensemble.
@@ -278,6 +412,13 @@ public partial class WorldController
         }
 
         return found;
+    }
+
+    /// <summary>L'espèce d'un repaire, au prorata de ce que chacune occupe.</summary>
+    private MonsterResource KindOf(HexCoord lair, List<MonsterResource> locals)
+    {
+        int pick = Draw.For(Seed, "kind", lair.Q, lair.R).Next(0, locals.Sum(m => m.WildShare));
+        return locals.First(m => (pick -= m.WildShare) < 0);
     }
 
     /// <summary>Autour des villages à relever, plus de la moitié des repaires sont ceux des bêtes du coin (§9.3).</summary>

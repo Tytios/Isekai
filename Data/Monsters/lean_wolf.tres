@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://Data/Cards/wolf_howl.tres" id="r9"]
 [ext_resource type="Resource" path="res://Data/Cards/skill_howl.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Monsters/iron_fang_wolf.tres" id="r11"]
+[ext_resource type="Resource" path="res://Data/Items/matted_tuft.tres" id="j_matted_tuft"]
+[ext_resource type="Resource" path="res://Data/Items/chipped_claw.tres" id="j_chipped_claw"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -49,6 +51,20 @@ Chance = 0.25
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_matted_tuft"]
+script = ExtResource("r2")
+Item = ExtResource("j_matted_tuft")
+Chance = 0.6
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_chipped_claw"]
+script = ExtResource("r2")
+Item = ExtResource("j_chipped_claw")
+Chance = 0.35
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r6")
 Id = "lean_wolf"
@@ -76,8 +92,9 @@ Memory = 4.0
 AvoidLevelGap = 8
 WanderRadius = 2
 WildDistance = 0
+WildShare = 4
 SkillCard = ExtResource("r10")
 SkillDropChance = 0.03
 EvolvesInto = ExtResource("r11")
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s3"), SubResource("jl_matted_tuft"), SubResource("jl_chipped_claw")]

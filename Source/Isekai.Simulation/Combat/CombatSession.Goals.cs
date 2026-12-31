@@ -18,6 +18,9 @@ public sealed partial class CombatSession
     private int _freshSince;
     private int _casterHp;
 
+    // Blessé, l'officiant a lâché son rituel pour ce tour : il se bat.
+    private bool _casterRoused;
+
     /// <summary>Ce que ce combat demande de plus que de vaincre (<c>null</c> : rien).</summary>
     public FightGoal? Goal { get; init; }
 
@@ -42,8 +45,12 @@ public sealed partial class CombatSession
     /// <summary>Celui que le but désigne, s'il est encore là.</summary>
     public Combatant? Marked => Goal is { Who: >= 0 } goal ? _combatants.FirstOrDefault(c => c.Id == goal.Who && c.IsActive) : null;
 
-    /// <summary>Il officie : il ne fait rien d'autre.</summary>
-    public bool IsChanting(Combatant combatant) => GoalState == FightGoalState.Open && Goal is { Kind: FightGoalKind.Ritual } goal && goal.Who == combatant.Id;
+    /// <summary>Il officie : il ne fait rien d'autre. Sauf si on vient de le blesser : il perd le fil, et rend le coup.</summary>
+    public bool IsChanting(Combatant combatant) => LeadsRitual(combatant) && !CasterIsHurt(combatant) && !(_casterRoused && Current == combatant);
+
+    private bool LeadsRitual(Combatant combatant) => GoalState == FightGoalState.Open && Goal is { Kind: FightGoalKind.Ritual } goal && goal.Who == combatant.Id;
+
+    private bool CasterIsHurt(Combatant caster) => caster.Hp < (_casterHp > 0 ? _casterHp : caster.MaxHp);
 
     /// <summary>Le voleur a repris son souffle : il file avec la bourse.</summary>
     public bool IsMakingOff(Combatant combatant) => GoalState == FightGoalState.Open && Goal is { Kind: FightGoalKind.Thief } goal && goal.Who == combatant.Id && Round >= goal.Rounds;
@@ -149,12 +156,13 @@ public sealed partial class CombatSession
     /// <summary>Tour de l'officiant : blessé depuis le dernier, il a perdu le fil ; sinon le rituel avance.</summary>
     private void Chant(Combatant caster)
     {
-        if (!IsChanting(caster))
+        if (!LeadsRitual(caster))
         {
             return;
         }
 
-        bool hurt = _casterHp > 0 && caster.Hp < _casterHp;
+        bool hurt = CasterIsHurt(caster);
+        _casterRoused = hurt;
         _casterHp = caster.Hp;
         RitualStep += hurt ? 0 : 1;
         Events.Publish(new RitualEvent(caster, RitualStep, Goal!.Rounds, hurt));

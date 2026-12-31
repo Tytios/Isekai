@@ -68,6 +68,22 @@ public readonly record struct HexCoord(int Q, int R)
         return Math.Max(Math.Abs(d.Q), Math.Max(Math.Abs(d.R), Math.Abs(d.S)));
     }
 
+    /// <summary>
+    /// Direction de <paramref name="other"/> vue d'ici, lue sur un cadran : 0 à midi (le nord), puis 3 h, 6 h, 9 h.
+    /// </summary>
+    /// <remarks>
+    /// Règle du jeu (demandée par l'auteur le 31/12/2026) : un coup qui doit choisir entre plusieurs ennemis les prend dans
+    /// le sens des aiguilles d'une montre, midi d'abord. Le même calcul sert partout, donc on peut le prévoir.
+    /// </remarks>
+    public double ClockTo(HexCoord other)
+    {
+        HexCoord d = other - this;
+        double east = d.Q + (d.R / 2.0), north = -d.R * Math.Sqrt(3) / 2;
+        double angle = Math.Atan2(east, north);
+        // Arrondi : deux ordinateurs doivent toujours trouver le même ordre.
+        return Math.Round((angle < 0 ? angle + (2 * Math.PI) : angle) * 6 / Math.PI, 6) % 12;
+    }
+
     /// <summary>Distance de cette case à <paramref name="other"/>.</summary>
     public int DistanceTo(HexCoord other) => Distance(this, other);
 

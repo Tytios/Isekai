@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/dragon_tail.tres" id="r9"]
 [ext_resource type="Resource" path="res://Data/Cards/dragon_roar.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Cards/trophy_dragon.tres" id="trophy_dragon"]
+[ext_resource type="Resource" path="res://Data/Items/dull_scale.tres" id="j_dull_scale"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -67,6 +68,13 @@ Chance = 0.2
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_dull_scale"]
+script = ExtResource("r2")
+Item = ExtResource("j_dull_scale")
+Chance = 0.9
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r5")
 Trophy = ExtResource("trophy")
@@ -100,6 +108,6 @@ WanderRadius = 0
 WildDistance = 320
 TerritoryRadius = 6
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("drop_dragon_helm"), SubResource("drop_dragon_plate"), SubResource("drop_dragon_gauntlets")]
+Loot = [SubResource("s1"), SubResource("drop_dragon_helm"), SubResource("drop_dragon_plate"), SubResource("drop_dragon_gauntlets"), SubResource("jl_dull_scale")]
 SkillCard = ExtResource("trophy_dragon")
 SkillDropChance = 1.0

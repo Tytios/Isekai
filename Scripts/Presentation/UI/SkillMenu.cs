@@ -83,7 +83,7 @@ public partial class SkillMenu : MenuWindow
         _state = Line(string.Empty, "NoticeLabel", HorizontalAlignment.Center);
         _state.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         side.AddChild(_state);
-        _forget = new Button { Text = "TOUT OUBLIER" };
+        _forget = new Button { Text = "TOUT OUBLIER" }.WithGlyph();
         _forget.Pressed += Forget;
         side.AddChild(_forget);
     }

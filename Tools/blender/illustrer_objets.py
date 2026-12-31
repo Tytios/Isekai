@@ -933,7 +933,168 @@ decor.PALETTE.update({
     "lune_p": ((.72, .80, .92), .25), "lune_dos": ((.18, .28, .52), .35), "chitte": ((.36, .37, .22), .45), "chitte_dos": ((.10, .13, .09), .5), "roc": ((.24, .20, .22), .8), "roc_dos": ((.11, .10, .13), .9),
 })
 
+# La camelote : ce que les vaincus avaient sur eux, et dont personne ne veut.
+decor.PALETTE.update({"rouille_i": ((.30, .115, .045), .9), "poil_i": ((.23, .20, .18), 1.0), "poil_clair_i": ((.36, .32, .28), 1.0), "laine_i": ((.36, .30, .22), 1.0), "laine_raye": ((.33, .07, .07), 1.0),
+                      "dent_i": ((.55, .45, .20), .7), "carie": ((.10, .055, .03), .9), "coque": ((.20, .13, .27), .4), "coque_claire": ((.31, .21, .38), .4), "terne": ((.20, .27, .25), .7), "terne_clair": ((.29, .36, .32), .7)})
+
+
+def matted_tuft():
+    b, rng = Builder(), random.Random(3)
+    # Une pelote : des mèches courtes et courbes qui partent de partout, toutes un peu couchées du même côté.
+    for k in range(120):
+        way = Vector((rng.gauss(0, 1), rng.gauss(0, .8) - .3, rng.gauss(0, 1))).normalized()
+        foot, mid = way * .35, way * rng.uniform(.68, .82)
+        tip = mid + (way * .35 + Vector((.55, 0, -.45))) * rng.uniform(.35, .62)
+        fur = "poil_clair_i" if k % 4 == 0 else "poil_i"
+        rod(b, foot, mid, .20, fur, r1=.15, sides=5)
+        rod(b, mid - way * .04, tip, .15, fur, r1=.015, sides=5)
+    rod(b, (-.75, -.38, -.50), (.70, -.42, .10), .05, "bois_i", r1=.025, sides=5)
+    rod(b, (.18, -.44, -.12), (.42, -.50, .36), .035, "bois_i", r1=.015, sides=5)
+    return b.finish("matted_tuft")
+
+
+def chipped_claw():
+    b = Builder()
+    path = [((-.62, 0, .70), .40), ((-.40, 0, .28), .37), ((-.05, 0, -.10), .29), ((.32, 0, -.36), .20), ((.62, 0, -.45), .13)]
+    hull(b, [(p, r, r * .72, (.72, 0, .70), Y) for p, r in path], "acier_sombre", 8)
+    hull(b, [((-.86, 0, 1.0), .30, .24, (.72, 0, .70), Y), ((-.62, 0, .70), .47, .38, (.72, 0, .70), Y), ((-.52, 0, .52), .42, .33, (.72, 0, .70), Y)], "poil_i", 8, "poil_clair_i")
+    # Le bout, parti sans elle.
+    hull(b, [((.92, -.05, -.66), .10, .08, (.6, 0, .8), Y), ((1.18, -.05, -.62), .015, .015, (.6, 0, .8), Y)], "acier_sombre", 6)
+    return b.finish("chipped_claw")
+
+
+def goblin_spoon():
+    b = Builder()
+    for p, q in (((0, 0, -.30), (.06, 0, .25)), ((.06, 0, .25), (.42, 0, .58)), ((.42, 0, .58), (.24, 0, 1.15))):
+        rod(b, p, q, .075, "acier_i", sides=6)
+    cylinder(b, .23, 0, 1.12, 1.24, .13, "acier_i", segments=7)
+    hull(b, [((0, 0, -1.28), .10, .06, X, Y), ((0, .06, -1.05), .36, .12, X, Y), ((0, .08, -.75), .44, .15, X, Y), ((0, .05, -.45), .28, .11, X, Y), ((0, 0, -.25), .09, .07, X, Y)], "acier_i", 10, "acier_sombre")
+    hull(b, [((0, -.075, -1.10), .20, .02, X, Y), ((0, -.09, -.78), .30, .02, X, Y), ((0, -.075, -.50), .16, .02, X, Y)], "acier_sombre", 8)
+    return b.finish("goblin_spoon")
+
+
+def odd_button():
+    b = Builder()
+    hull(b, [((0, .16, 0), 1.0, 1.0, X, Z), ((0, -.06, 0), 1.06, 1.06, X, Z), ((0, -.17, 0), .93, .93, X, Z)], "coeur", 14, "coeur_clair")
+    hull(b, [((0, -.175, 0), .70, .70, X, Z), ((0, -.19, 0), .66, .66, X, Z)], "bois_i", 14)
+    for x, z in ((-.24, .22), (.24, .22), (-.24, -.22), (.24, -.22)):
+        hull(b, [((x, -.18, z), .12, .12, X, Z), ((x, -.215, z), .12, .12, X, Z)], "encre", 8)
+    rod(b, (-.24, -.23, .22), (.24, -.23, -.22), .055, "ruban", sides=5)
+    rod(b, (.24, -.25, -.22), (.52, -.34, -.92), .045, "ruban", sides=5)
+    return b.finish("odd_button")
+
+
+def holey_sock():
+    b = Builder()
+    leg = [((-.28, 0, 1.10), .40, .28), ((-.28, 0, .80), .37, .27), ((-.27, 0, .45), .36, .26), ((-.26, 0, .10), .36, .26), ((-.24, 0, -.25), .40, .29)]
+    for i, (low, high) in enumerate(zip(leg, leg[1:])):
+        hull(b, [(p, rx, ry, X, Y) for p, rx, ry in (low, high)], "laine_raye" if i % 2 == 0 else "laine_i", 10)
+    foot = [((-.40, 0, -.50), .44, .30), ((-.02, 0, -.72), .40, .29), ((.42, 0, -.82), .34, .27), ((.80, 0, -.84), .27, .22), ((1.02, 0, -.84), .10, .09)]
+    hull(b, [((-.24, 0, -.25), .40, .29, X, Y), ((-.30, 0, -.52), .46, .30, (.92, 0, -.38), Y)] + [(p, rx, ry, (.25, 0, .97), Y) for p, rx, ry in foot[1:]], "laine_i", 10, "laine_i")
+    hull(b, [((-.28, 0, 1.08), .44, .32, X, Y), ((-.28, 0, 1.24), .44, .32, X, Y)], "laine_raye", 10)
+    # Les trous, et l'orteil qui n'y est plus.
+    for x, z, r in ((-.20, .30, .13), (.30, -.72, .16), (.66, -.86, .09)):
+        hull(b, [((x, -.265, z), r, r * .85, X, Z), ((x, -.31, z), r, r * .85, X, Z)], "encre", 7)
+    return b.finish("holey_sock")
+
+
+def loaded_die():
+    b = Builder()
+    s = .78
+    hull(b, [((0, 0, -s), s * .90, s * .90, (.707, .707, 0), (-.707, .707, 0)), ((0, 0, -s * .86), s * 1.38, s * 1.38, (.707, .707, 0), (-.707, .707, 0)), ((0, 0, s * .86), s * 1.38, s * 1.38, (.707, .707, 0), (-.707, .707, 0)), ((0, 0, s), s * .90, s * .90, (.707, .707, 0), (-.707, .707, 0))], "craie", 4)
+    f = s * 1.38 * .707
+    def pip(center, u, v):
+        hull(b, [(Vector(center) - Vector(u).cross(Vector(v)) * .0, .13, .13, u, v), (Vector(center) + Vector(center).normalized() * .025, .13, .13, u, v)], "encre", 8)
+    for x in (-.36, .36):
+        for z in (-.46, 0, .46):
+            pip((x, -f - .005, z), X, Z)
+    for y, z in ((-.34, .36), (0, 0), (.34, -.36)):
+        pip((f + .005, y, z), Y, Z)
+    pip((0, 0, s + .01), X, Y)
+    return b.finish("loaded_die")
+
+
+def shell_shard():
+    b = Builder()
+    edge = [(-.95, -.30), (-.70, .45), (-.10, .95), (.25, .62), (.62, .85), (.98, .20), (.60, -.10), (.78, -.55), (.10, -.85), (-.25, -.52), (-.62, -.80)]
+    hub = Vector((0, -.42, .05))
+    front = [Vector((x, 0, z)) for x, z in edge]
+    back = [Vector((x * .94, .14, z * .94)) for x, z in edge]
+    n = len(edge)
+    for k in range(n):
+        j = (k + 1) % n
+        mid_a, mid_b = front[k] * .55 + Vector((0, -.30, 0)), front[j] * .55 + Vector((0, -.30, 0))
+        b.face([front[k], front[j], mid_b, mid_a], "coque" if k % 3 else "coque_claire")
+        b.face([mid_a, mid_b, hub], "coque_claire" if k % 2 else "coque")
+        b.face([back[j], back[k], Vector((0, -.22, .05))], "encre")
+        b.face([front[j], front[k], back[k], back[j]], "page")
+    return b.finish("shell_shard")
+
+
+def rusty_buckle():
+    b = Builder()
+    n = 8
+    pts = [Vector((math.cos(math.tau * (k + .5) / n) * 1.02, 0, math.sin(math.tau * (k + .5) / n) * .92)) for k in range(n)]
+    for k in range(n):
+        rod(b, pts[k], pts[(k + 1) % n], .16, "rouille_i", sides=6)
+    rod(b, (0, 0, -.86), (0, 0, .86), .09, "acier_sombre", sides=6)
+    rod(b, (0, -.08, .05), (1.12, -.20, .12), .075, "rouille_i", r1=.05, sides=6)
+    hull(b, [((-1.35, .06, -.30), .05, .09, Z, Y), ((-1.30, .06, 0), .40, .10, Z, Y), ((-.55, .04, .02), .46, .10, Z, Y), ((.06, .02, .02), .46, .10, Z, Y)], "cuir_i", 8, "cuir_clair")
+    return b.finish("rusty_buckle")
+
+
+def rotten_tooth():
+    b = Builder()
+    hull(b, [((0, 0, -.10), .60, .46, X, Y), ((0, 0, .25), .76, .58, X, Y), ((0, 0, .72), .78, .60, X, Y), ((0, 0, .98), .58, .44, X, Y), ((0, 0, .90), .24, .18, X, Y)], "dent_i", 9)
+    for s, low in ((-1, -1.10), (1, -.82)):
+        hull(b, [((s * .30, 0, -.02), .30, .34, X, Y), ((s * .38, 0, -.50), .22, .24, X, Y), ((s * .30, 0, low), .05, .05, X, Y)], "dent_i", 7)
+    hull(b, [((.26, -.50, .46), .24, .30, X, Z), ((.26, -.63, .48), .19, .24, X, Z)], "carie", 7)
+    hull(b, [((-.34, -.46, .74), .12, .10, X, Z), ((-.34, -.58, .74), .09, .08, X, Z)], "carie", 6)
+    return b.finish("rotten_tooth")
+
+
+def dull_scale():
+    """Une écaille en écusson : deux pentes et une arête, avec sa voisine qui dépasse derrière."""
+    b = Builder()
+    outline = [(0, 1.05), (.70, .85), (.86, .15), (.55, -.60), (0, -1.15), (-.55, -.60), (-.86, .15), (-.70, .85)]
+    for dx, dy, dz, k, near, far in ((.42, .22, .20, .86, "acier_sombre", "terne"), (0, 0, 0, 1.0, "terne_clair", "terne")):
+        at = Vector((dx, dy, dz))
+        edge = [at + Vector((x * k, 0, z * k)) for x, z in outline]
+        top, low = at + Vector((0, -.26, .55)) * k, at + Vector((0, -.26, -.45)) * k
+        rows = [[top, edge[0], edge[1]], [top, edge[1], edge[2]], [top, edge[2], low], [low, edge[2], edge[3]], [low, edge[3], edge[4]], [low, edge[4], edge[5]], [low, edge[5], edge[6]], [top, low, edge[6]], [top, edge[6], edge[7]], [top, edge[7], edge[0]]]
+        for i, row in enumerate(rows):
+            b.face(list(reversed(row)), near if i >= 5 else far)
+        back = [p + Vector((0, .12, 0)) for p in edge]
+        for i in range(8):
+            j = (i + 1) % 8
+            b.face([edge[i], edge[j], back[j], back[i]], "acier_sombre")
+        b.face(back, "acier_sombre")
+    return b.finish("dull_scale")
+
+
+def almost_gem():
+    b, rng = Builder(), random.Random(8)
+    rings = []
+    for z, r in ((-.72, .45), (-.45, .88), (.05, 1.02), (.45, .78), (.74, .36)):
+        rings.append(((rng.uniform(-.06, .06), 0, z), r * rng.uniform(.9, 1.08), r * .8, X, Y))
+    hull(b, rings, "roc", 9)
+    for x, z, r in ((-.28, .20, .30), (.34, -.14, .20)):
+        hull(b, [((x, -.55, z), r, r, X, Z), ((x, -.90, z), r * .8, r * .8, X, Z), ((x, -1.05, z), .04, .04, X, Z)], "verre_vert", 6, "terne_clair")
+    return b.finish("almost_gem")
+
+
 ITEMS = {
+    "matted_tuft": (matted_tuft, (-10, 0, 12), 3.0),
+    "chipped_claw": (chipped_claw, (-6, 0, 14), 3.1),
+    "goblin_spoon": (goblin_spoon, (-6, -28, 14), 3.2),
+    "odd_button": (odd_button, (-14, 0, 20), 3.0),
+    "holey_sock": (holey_sock, (-6, 0, 12), 3.2),
+    "loaded_die": (loaded_die, (-26, 0, 30), 3.1),
+    "shell_shard": (shell_shard, (-8, 0, 16), 2.9),
+    "rusty_buckle": (rusty_buckle, (-12, -14, 18), 3.3),
+    "rotten_tooth": (rotten_tooth, (-8, 12, 16), 2.9),
+    "dull_scale": (dull_scale, (-10, 14, 20), 3.0),
+    "almost_gem": (almost_gem, (-8, 0, 14), 2.9),
     "goat_cheese": (goat_cheese, (-32, 0, 16), 2.9),
     "honey_jar": (honey_jar, (-14, 0, 14), 2.9),
     "apple_basket": (apple_basket, (-22, 0, 12), 3.1),

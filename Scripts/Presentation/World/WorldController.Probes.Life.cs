@@ -281,6 +281,28 @@ public partial class WorldController
             return;
         }
 
+        if (scene.StartsWith("waking:", StringComparison.Ordinal))
+        {
+            // « --show=waking:Guild » (ou Inn, Hamlet, Healer ; « :3.5 » la fige) : la scène du réveil, comme après une défaite.
+            _purse.Earn(5000);
+            await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
+            string[] wake = scene.Split(':');
+            if (wake[1] == "Healer" && _parties.SelectMany(p => p.Members.Select(m => (Party: p, Member: m))).Where(x => x.Member.Data.IsHealer).Select(x => ((WorldParty, PartyMember)?)x).FirstOrDefault() is { } helper)
+            {
+                _rescuer = helper;
+            }
+
+            WakeUp(DeathReturn.Options(100000, _progress.Level, InnPrice, healerHelps: true).First(t => t.Place.ToString() == wake[1]), VillageCell);
+            if (wake.Length > 2)
+            {
+                // « :3.5 » : la scène se fige après ce temps.
+                await ToSignal(GetTree().CreateTimer(double.Parse(wake[2], System.Globalization.CultureInfo.InvariantCulture)), SceneTreeTimer.SignalName.Timeout);
+                Engine.TimeScale = 0.02;
+            }
+
+            return;
+        }
+
         _purse.Earn(60);
         if (scene == "fugitive")
         {
@@ -469,7 +491,7 @@ public partial class WorldController
         if (scene is "sell" or "split")
         {
             // « Combien ? », chez le marchand ou dans le sac.
-            foreach ((string id, int count) in new[] { ("vital_herb", 14), ("wolf_pelt", 6), ("iron_ore", 9), ("travel_ration", 3), ("bandage", 4) })
+            foreach ((string id, int count) in new[] { ("vital_herb", 14), ("wolf_pelt", 6), ("iron_ore", 9), ("travel_ration", 3), ("bandage", 4), ("goblin_spoon", 3), ("chipped_claw", 5), ("holey_sock", 2) })
             {
                 _inventory.Add(id, count);
             }
@@ -786,7 +808,7 @@ public partial class WorldController
             _heroView.SnapTo(gate + Vector3.Up * 0.01f);
             village.Welcomed = false;
             EnterHamlet();
-            foreach (string place in Village!.Villagers.SelectMany(v => v.Schedule).Select(e => e.Place).Where(p => RoomOf(p) is null && p != KnackeryPlace).Concat(new[] { "hall_door", "tavern_door", "home" }).Distinct())
+            foreach (string place in Village!.Villagers.SelectMany(v => v.Schedule).Select(e => e.Place).Where(p => RoomOf(p) is null && BackRoom(p) is null).Concat(new[] { "hall_door", "tavern_door", "home" }).Distinct())
             {
                 Vector3 goal = hamlet.PlacePosition(place, 0);
                 Probe(hamlet.CanReach(gate, goal), $"{name} : lieu inaccessible, {place}");
@@ -802,6 +824,7 @@ public partial class WorldController
             hall.Board.Close();
             LeaveRoom();
             await ProbeKnackery(village, name);
+            await ProbeWaking(village, name);
             ArriveIn(tavern);
             await Frames(4);
             Probe(_room == tavern && tavern.Crowd.Count > 4 && !tavern.Decor.Values.SequenceEqual(_settlements[0].Tavern!.Decor.Values), $"{name} : la taverne n'est pas la sienne");
@@ -822,7 +845,7 @@ public partial class WorldController
         await Frames(3);
         Probe(village.Hall!.Navigator.FindPath(village.Hall.Flat(_heroView.GlobalPosition), village.Hall.Flat(village.Hall.PlacePosition(KnackeryPlace))) is { Count: > 0 } way && way[^1].Length() > 0 && village.Hall.ToGlobal(new Vector3(way[^1].X, 0f, way[^1].Y)).DistanceTo(village.Hall.PlacePosition(KnackeryPlace)) < 0.6f, $"{name} : la porte du dépeceur est inaccessible");
         _hauled.Add(new Carcass(Species.First(m => Butchery.NeedsKnacker(m.CarcassKilos)).Id, 0, 0, 3, PlaySeconds));
-        EnterKnackery();
+        EnterBackRoom(KnackeryPlace);
         await Frames(4);
         Probe(_room is not null && _room == Knackery && Knackery!.HiddenWalls is >= 1 and <= 2 && _onSlab is not null, $"{name} : on n'entre pas chez le dépeceur");
         if (_room is not HouseView room || room != Knackery || Villagers.FirstOrDefault(v => v.Current?.Place == KnackeryPlace) is not { } knacker)
@@ -846,10 +869,69 @@ public partial class WorldController
         _choiceMenu.Close();
         _inventory.TryRemove(block, 1);
         _hauled.Clear();
-        BackToHall();
+        LeaveBackRoom();
         await Frames(3);
         Probe(InGuild && _onSlab is null && _heroView.GlobalPosition.DistanceTo(village.Hall.PlacePosition(KnackeryPlace)) < 0.5f, $"{name} : on ne ressort pas dans le hall");
         LeaveRoom();
+    }
+
+    /// <summary>
+    /// L'infirmerie et la chambre : on y entre et l'on en ressort au bon endroit, tout s'y atteint. Puis chaque réveil se
+    /// joue : en entier au premier village, coupé court par une touche dans les autres.
+    /// </summary>
+    private async Task ProbeWaking(Settlement village, string name)
+    {
+        foreach ((HouseView? back, TavernView? parent) in new[] { (village.Infirmary, (TavernView?)village.Hall), (village.InnRoom, village.Tavern) })
+        {
+            ArriveIn(parent);
+            await Frames(3);
+            if (back is null || parent is null)
+            {
+                Probe(false, $"{name} : il manque une arrière-pièce");
+                continue;
+            }
+
+            Vector3 before = parent.PlacePosition(back.Place);
+            Vector3? reached = parent.Navigator.FindPath(parent.Flat(_heroView.GlobalPosition), parent.Flat(before)) is { Count: > 0 } way ? parent.ToGlobal(new Vector3(way[^1].X, 0f, way[^1].Y)) : null;
+            Probe(reached is { } there && there.DistanceTo(before) < 0.6f, $"{name} : la porte est inaccessible, {back.Place}");
+            EnterBackRoom(back.Place);
+            await Frames(3);
+            Probe(_room == back && back.HiddenWalls is >= 1 and <= 2, $"{name} : on n'entre pas, {back.Place}");
+            foreach (Node3D marker in back.GetNode("Interactions").GetChildren().Concat(back.GetNode("Places").GetChildren()).OfType<Node3D>())
+            {
+                Vector3? near = back.Navigator.FindPath(back.Flat(_heroView.GlobalPosition), back.Flat(marker.GlobalPosition)) is { Count: > 0 } path ? back.ToGlobal(new Vector3(path[^1].X, 0f, path[^1].Y)) : null;
+                Probe(near is { } at && at.DistanceTo(marker.GlobalPosition) < (marker.Name.ToString().StartsWith("bed_", System.StringComparison.Ordinal) ? 1.4f : 0.6f) && (!marker.HasMeta("model") || back.HasNode(marker.GetMeta("model").AsString())), $"{name} : hors d'atteinte, {back.Place} / {marker.Name}");
+            }
+
+            LeaveBackRoom();
+            await Frames(3);
+            Probe(_room == parent && _heroView.GlobalPosition.DistanceTo(before) < 0.6f, $"{name} : on ne ressort pas au bon endroit, {back.Place} ({_room?.Name}, {parent.ToLocal(_heroView.GlobalPosition)} au lieu de {parent.ToLocal(before)})");
+            LeaveRoom();
+        }
+
+        Probe(Villagers.Any(v => v.Current?.Place == InfirmaryPlace && village.Infirmary?.InRoom(v.View.GlobalPosition) == true), $"{name} : pas de médecin à l'infirmerie");
+        bool whole = village == _settlements[0];
+        _instantWake = false;
+        foreach (ReturnTerms terms in DeathReturn.Options(100000, _progress.Level, InnPrice, healerHelps: true))
+        {
+            _purse.Earn(terms.GoldCost);
+            WakeUp(terms, VillageCell);
+            RoomView? wanted = terms.Place switch { ReturnPlace.Guild => village.Infirmary, ReturnPlace.Inn => village.InnRoom, _ => null };
+            bool lay = false;
+            ulong limit = Time.GetTicksMsec() + 25000;
+            for (int i = 0; _waking && Time.GetTicksMsec() < limit; i++)
+            {
+                lay |= _heroView.IsLying;
+                _skipWake |= !whole && i > 5;
+                await Frames(1);
+            }
+
+            Probe(!_waking && !_changingRoom && Hud.Visible && _curtain.Color.A < 0.05f && !_heroView.IsLying, $"{name} : le réveil ne rend pas la main, {terms.Place}");
+            Probe(_room == wanted && (wanted is null || lay || !whole), $"{name} : réveil au mauvais endroit, {terms.Place}");
+            LeaveRoom();
+        }
+
+        _instantWake = true;
     }
 
     /// <summary>La route de la capitale : longue, toujours praticable, et trois mauvais coins à traverser.</summary>

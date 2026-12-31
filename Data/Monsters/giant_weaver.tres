@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/giant_weaver.png" id="r7"]
 [ext_resource type="Resource" path="res://Data/Cards/weaver_bite.tres" id="r8"]
 [ext_resource type="Resource" path="res://Data/Cards/weaver_net.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Items/shell_shard.tres" id="j_shell_shard"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -48,6 +49,13 @@ Chance = 0.15
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_shell_shard"]
+script = ExtResource("r2")
+Item = ExtResource("j_shell_shard")
+Chance = 0.5
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r6")
 Trophy = ExtResource("trophy")
@@ -74,4 +82,4 @@ AvoidLevelGap = 10
 WanderRadius = 1
 WildDistance = 30
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("jl_shell_shard")]

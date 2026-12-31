@@ -607,10 +607,23 @@ def add_service(armature, actions):
     for bone in armature.pose.bones:
         bone.matrix_basis.identity()
     add_carry_walk(armature, actions, solver, upper, lower)
+    for name, held, nod in SUPPORTS:
+        add_carry_walk(armature, actions, solver, upper, lower, name, held, nod)
 
 
-def add_carry_walk(armature, actions, solver, upper, lower):
-    """La marche ordinaire, le bras gauche levé sous le plateau."""
+# On ramène un blessé (31/12/2026) : lui, tête basse et bras sur les épaules des autres ; eux, un bras dans son dos, l'autre
+# main sur son poignet. Poignets donnés dans le repère du buste, comme le plateau.
+SUPPORTS = (
+    ("Supported", {"l": ((.520, -.090, 1.640), (.25, .5, -1)), "r": ((-.520, -.090, 1.640), (-.25, .5, -1))}, 34),
+    ("Support_Left", {"r": ((-.400, .120, 1.300), (-.4, .9, -.3)), "l": ((.150, -.190, 1.590), (.9, -.3, -1))}, 6),
+    ("Support_Right", {"l": ((.400, .120, 1.300), (.4, .9, -.3)), "r": ((-.150, -.190, 1.590), (-.9, -.3, -1))}, 6),
+)
+
+
+def add_carry_walk(armature, actions, solver, upper, lower, clip="Carry_Walk", holds=None, nod=0):
+    """La marche ordinaire, le bras gauche levé sous le plateau ; ou un ou deux bras tenus ailleurs."""
+    holds = holds or {"l": (TRAY, (.8, .6, -.7))}
+    held = {}
     data = armature.animation_data_create()
     source = dict(actions)["Gait_Walk"]
     first, last = (int(v) for v in source.frame_range)
@@ -620,7 +633,7 @@ def add_carry_walk(armature, actions, solver, upper, lower):
     for frame in range(first, last + 1):
         bpy.context.scene.frame_set(frame)
         frames.append(({b.name: b.matrix_basis.to_quaternion() for b in armature.pose.bones}, armature.pose.bones["hips"].location.copy()))
-    action = bpy.data.actions.new("Carry_Walk")
+    action = bpy.data.actions.new(clip)
     action.use_fake_user = True
     data.action = action
     for frame, (basis, shift) in enumerate(frames):
@@ -633,15 +646,19 @@ def add_carry_walk(armature, actions, solver, upper, lower):
             if name == "hips":
                 here += rest @ shift
             mine = above @ rest @ basis[name].to_matrix() @ rest.inverted()
-            if name in ("upperarm.l", "lowerarm.l"):
-                if name == "upperarm.l":
-                    held = at["chest"] + turn["chest"] @ (Vector(TRAY) - solver.head["chest"])
-                child = "lowerarm.l" if name == "upperarm.l" else "wrist.l"
-                target = bend(here, held, upper, lower, turn["chest"] @ Vector((.8, .6, -.7)))[0] if name == "upperarm.l" else held
+            side = name[-1]
+            if name == "head" and nod:
+                mine = Matrix.Rotation(math.radians(nod), 3, "X") @ above
+                basis[name] = (rest.inverted() @ above.inverted() @ mine @ rest).to_quaternion()
+            if name[:-2] in ("upperarm", "lowerarm") and side in holds:
+                if name[:-2] == "upperarm":
+                    held[side] = at["chest"] + turn["chest"] @ (Vector(holds[side][0]) - solver.head["chest"])
+                child = f"lowerarm.{side}" if name[:-2] == "upperarm" else f"wrist.{side}"
+                target = bend(here, held[side], upper, lower, turn["chest"] @ Vector(holds[side][1]))[0] if name[:-2] == "upperarm" else held[side]
                 now = above @ (solver.head[child] - solver.head[name])
                 mine = now.rotation_difference(target - here).to_matrix() @ above
                 basis[name] = (rest.inverted() @ above.inverted() @ mine @ rest).to_quaternion()
-            elif name in ("wrist.l", "hand.l"):
+            elif name[:-2] in ("wrist", "hand") and side in holds:
                 basis[name], mine = Quaternion(), above
             turn[name], at[name] = mine, here
         for bone in armature.pose.bones:
@@ -651,7 +668,7 @@ def add_carry_walk(armature, actions, solver, upper, lower):
         root = armature.pose.bones["hips"]
         root.location = shift
         root.keyframe_insert("location", frame=frame)
-    actions.append(("Carry_Walk", action))
+    actions.append((clip, action))
     data.action = None
     for bone in armature.pose.bones:
         bone.matrix_basis.identity()

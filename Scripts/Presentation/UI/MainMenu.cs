@@ -59,11 +59,11 @@ public partial class MainMenu : Control
         var creditsButton = GetNode<Button>("%CreditsButton");
         creditsButton.Pressed += ShowCredits;
         // Partie à deux (§12) : ici on rejoint ; on invite depuis sa partie, dans le menu pause.
-        var coopButton = new Button { Text = "REJOINDRE UN AMI", ThemeTypeVariation = _playButton.ThemeTypeVariation, CustomMinimumSize = _playButton.CustomMinimumSize, SizeFlagsHorizontal = _playButton.SizeFlagsHorizontal };
+        var coopButton = new Button { Text = "REJOINDRE UN AMI", ThemeTypeVariation = _playButton.ThemeTypeVariation, CustomMinimumSize = _playButton.CustomMinimumSize, SizeFlagsHorizontal = _playButton.SizeFlagsHorizontal }.WithGlyph();
         coopButton.Pressed += ShowFriends;
         creditsButton.AddSibling(coopButton);
         creditsButton.GetParent().MoveChild(coopButton, creditsButton.GetIndex());
-        var optionsButton = new Button { Text = "OPTIONS", ThemeTypeVariation = _playButton.ThemeTypeVariation, CustomMinimumSize = _playButton.CustomMinimumSize, SizeFlagsHorizontal = _playButton.SizeFlagsHorizontal };
+        var optionsButton = new Button { Text = "OPTIONS", ThemeTypeVariation = _playButton.ThemeTypeVariation, CustomMinimumSize = _playButton.CustomMinimumSize, SizeFlagsHorizontal = _playButton.SizeFlagsHorizontal }.WithGlyph();
         creditsButton.GetParent().AddChild(optionsButton);
         creditsButton.GetParent().MoveChild(optionsButton, creditsButton.GetIndex());
         optionsButton.Pressed += ShowOptions;
@@ -338,7 +338,7 @@ public partial class MainMenu : Control
         AppendLicenses(text);
         box.AddChild(text);
 
-        var back = new Button { Text = "RETOUR", CustomMinimumSize = new Vector2(220, 48), SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+        var back = new Button { Text = "RETOUR", CustomMinimumSize = new Vector2(220, 48), SizeFlagsHorizontal = SizeFlags.ShrinkCenter }.WithGlyph();
         back.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         back.Pressed += () =>
         {

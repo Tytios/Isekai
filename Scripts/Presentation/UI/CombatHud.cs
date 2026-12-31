@@ -671,7 +671,7 @@ public partial class CombatHud : CanvasLayer
         box.GrowVertical = Control.GrowDirection.Begin;
         box.AddThemeConstantOverride("separation", 12);
 
-        _endTurnButton = new Button { Text = "FIN DU TOUR", FocusMode = Control.FocusModeEnum.None };
+        _endTurnButton = new Button { Text = "FIN DU TOUR", FocusMode = Control.FocusModeEnum.None }.WithGlyph();
         _fleeButton = new Button { FocusMode = Control.FocusModeEnum.None, TooltipText = "Tu t'échappes au tour suivant, si aucun coup ne te touche. Une parade aide." };
         TintGold(_fleeButton);
         _endTurnButton.Pressed += () =>
@@ -684,6 +684,7 @@ public partial class CombatHud : CanvasLayer
             PlaySound(UiSound.Click);
             FleePressed?.Invoke();
         };
+        _fleeButton.WithGlyph("flee");
         box.AddChild(BuildOrders());
         box.AddChild(BuildCaptain());
         _swapButton = new Button { FocusMode = Control.FocusModeEnum.None, Visible = false };

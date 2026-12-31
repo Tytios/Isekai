@@ -131,6 +131,9 @@ public sealed class Depths
     public DungeonState Clear(Delve land, int room, double now)
         => _states[land.Id] = StateOf(land.Id).Clear(room, land.Rooms, now);
 
+    /// <summary>Le héros ressort (voir <see cref="Dungeons.Leave"/>).</summary>
+    public DungeonState Leave(Delve land, double now) => _states[land.Id] = Dungeons.Leave(StateOf(land.Id), land.Rooms, now);
+
     /// <summary>Des occupants sont tombés.</summary>
     public void Fell(Delve land, int count)
     {
@@ -201,7 +204,7 @@ public sealed class Depths
                 continue;
             }
 
-            state = Grow(land, state);
+            state = Grow(land, Dungeons.Regroup(state, Normal(land), step * stepSeconds, stepSeconds * 4));
             int room = MaxOutside - Outside(land);
             // Il en sort quand il n'y a plus la place, et pas tous les jours : le hasard évite un métronome.
             if (state.Population >= Limit(land) && room > 0 && Draw.For(_seed, "outing" + land.Id, step).Next(0, 100) < 50)

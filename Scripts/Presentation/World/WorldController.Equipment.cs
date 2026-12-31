@@ -102,7 +102,7 @@ public partial class WorldController
             }
         }
 
-        _upkeep = new Upkeep(save.Wear, save.Handled, save.Perfect);
+        _upkeep = new Upkeep(save.Wear, save.Handled, save.Perfect, save.Fine);
         // Une ancienne partie pouvait garder les cartes d'une arme rangée.
         if (!save.IsNew && _progress.Deck.Any(id => _loadout.IsDead(FamilyOf(id))))
         {

@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://Scripts/Data/LootEntryResource.cs" id="r8"]
 [ext_resource type="Resource" path="res://Data/Items/heartwood.tres" id="r9"]
 [ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r10"]
+[ext_resource type="Resource" path="res://Data/Items/almost_gem.tres" id="j_almost_gem"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r6")
@@ -49,6 +50,13 @@ Chance = 1.0
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_almost_gem"]
+script = ExtResource("r8")
+Item = ExtResource("j_almost_gem")
+Chance = 0.5
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r0")
 Id = "old_root"
@@ -79,4 +87,4 @@ TerritoryRadius = 2
 CarcassKilos = 600.0
 Deck = [ExtResource("r3"), ExtResource("r4"), ExtResource("r5")]
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("jl_almost_gem")]

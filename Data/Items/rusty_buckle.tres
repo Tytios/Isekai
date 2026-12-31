@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemResource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Data/ItemResource.cs" id="1_item"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Items/rusty_buckle.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_item")
+Id = "rusty_buckle"
+Weight = 0.3
+Name = "Boucle rouillée"
+Description = "Elle tenait une ceinture, qui tenait un chevalier."
+Icon = ExtResource("2_icon")
+Price = 8
+IsJunk = true

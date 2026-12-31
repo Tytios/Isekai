@@ -40,6 +40,34 @@ public class WildsTests
         Assert.True(herd.Population <= wilds.Limit(Slimes));
     }
 
+    /// <summary>« L'autre loup me fait parcourir une grande distance » (retour de l'auteur du 31/12/2026).</summary>
+    [Fact]
+    public void PromisedGame_ComesBackSoon_ButOnlyIfNoneIsLeftAround()
+    {
+        var far = new Territory("wolf@60,0", "wolf", "Loup", "Loups", new HexCoord(60, 0), 4, 2);
+        Wilds wilds = New(Wolves, far);
+        wilds.Beckon("wolf", new HexCoord(0, 0), 22, 1);
+        Assert.True(wilds.Of(Wolves.Id)!.ReturnsOn < 0 || wilds.Of(Wolves.Id)!.Population > 0);
+
+        wilds.Fell(Wolves.Id, 1, 100);
+        double natural = wilds.Of(Wolves.Id)!.ReturnsOn, away = wilds.Of(far.Id)!.ReturnsOn;
+        wilds.Beckon("wolf", new HexCoord(0, 0), 22, 1);
+        Assert.True(natural > 1.25);
+        Assert.Equal(1.25, wilds.Of(Wolves.Id)!.ReturnsOn);
+        Assert.Equal(away, wilds.Of(far.Id)!.ReturnsOn);
+        wilds.Step(5);
+        Assert.True(wilds.Of(Wolves.Id)!.Population > 0);
+    }
+
+    [Theory]
+    [InlineData(1, 0, 1.4f)]
+    [InlineData(1, 100, 0.6f)]
+    [InlineData(2, 0, 0f)]
+    [InlineData(5, 10, 0f)]
+    [InlineData(5, 40, 1.5f)]
+    [InlineData(3, 100, 1f)]
+    public void Plants_GrowWhereTheirGathererIsExpected(int level, int distance, float share) => Assert.Equal(share, Gathering.Spread(level, distance), 2);
+
     [Fact]
     public void Hunters_AlwaysLeaveTwo_AndAnEmptiedLandIsResettled()
     {

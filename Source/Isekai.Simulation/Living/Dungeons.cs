@@ -15,8 +15,9 @@ namespace Isekai.Simulation.Living;
 /// <param name="Population">Occupants, maître compris (−1 : personne n'a encore compté).</param>
 /// <param name="Growth">Part du prochain occupant déjà « faite ».</param>
 /// <param name="CrewDay">Dernier jour où le héros y a croisé un groupe.</param>
+/// <param name="LeftAt">Temps de jeu où le héros en est ressorti sans avoir battu le maître (<c>null</c> : rien d'entamé).</param>
 /// <param name="Sides">Passages de côté : un bit par recoin déjà visité, et huit rangs plus haut un bit par recoin sans gardien.</param>
-public sealed record DungeonState(string Id, int Rooms = 0, bool Looted = false, double? EmptyAt = null, int Times = 0, int Population = -1, double Growth = 0, int CrewDay = -1, int Sides = 0)
+public sealed record DungeonState(string Id, int Rooms = 0, bool Looted = false, double? EmptyAt = null, int Times = 0, int Population = -1, double Growth = 0, int CrewDay = -1, int Sides = 0, double? LeftAt = null)
 {
     public bool IsCleared(int room) => (Rooms & (1 << room)) != 0;
 
@@ -43,12 +44,13 @@ public sealed record DungeonState(string Id, int Rooms = 0, bool Looted = false,
 
 /// <summary>
 /// Les donjons (demande de l'auteur du 25/12/2026) : des lieux fixes, bâtis ou creusés jadis, chacun avec ses occupants.
-/// On y descend quand on veut, on remonte quand on peut ; ce qu'on a vidé reste vide… un temps.
+/// On y descend quand on veut, on remonte quand on peut. Le maître battu, le lieu reste vide quelques jours ; ressorti avant, il
+/// se remplit presque aussitôt : dormir et revenir, c'est tout recommencer (demande de l'auteur du 31/12/2026).
 /// </summary>
 public static class Dungeons
 {
     /// <summary>Jours avant que d'autres s'installent dans un donjon vidé.</summary>
-    public const double ReturnDays = 8;
+    public const double ReturnDays = 3;
 
     /// <summary>Les nouveaux occupants sont plus forts, mais pas sans fin.</summary>
     public const int MaxHardening = 4;
@@ -96,6 +98,20 @@ public static class Dungeons
     /// <summary>Le donjon tel qu'on le trouve en arrivant : vidé depuis longtemps, il s'est repeuplé.</summary>
     public static DungeonState Refill(DungeonState state, double now, double dayLength)
         => state.EmptyAt is { } empty && now >= empty + (ReturnDays * dayLength) ? new DungeonState(state.Id, Times: state.Times + 1) : state;
+
+    /// <summary>Part de journée avant que les salles d'un donjon entamé se remplissent : le temps d'une sieste.</summary>
+    public const double RegroupDays = 0.2;
+
+    /// <summary>Le héros ressort. Sans leur maître, les autres s'en vont ; sinon, ils reprendront leurs salles.</summary>
+    public static DungeonState Leave(DungeonState state, int rooms, double now)
+        => state.EmptyAt is not null ? state
+            : state.IsCleared(rooms - 1) ? state with { Rooms = (1 << rooms) - 1, EmptyAt = now, Population = 0, LeftAt = null }
+            : state with { LeftAt = now };
+
+    /// <summary>Ce qu'on avait commencé à vider est de nouveau plein, gardiens des recoins compris. Ce qu'on a pris reste pris.</summary>
+    public static DungeonState Regroup(DungeonState state, int normal, double now, double dayLength)
+        => state.EmptyAt is null && state.LeftAt is { } left && now >= left + (RegroupDays * dayLength)
+            ? state with { Rooms = 0, Sides = state.Sides & 255, LeftAt = null, Population = Math.Max(state.Population, normal) } : state;
 
     /// <summary>Une fois sur tant, on n'est pas seul près du feu.</summary>
     public const int RestDanger = 4;

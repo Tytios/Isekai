@@ -71,7 +71,7 @@ public partial class CraftPanel : VBoxContainer
         trades.AddThemeConstantOverride("h_separation", 8);
         foreach (Profession profession in Enum.GetValues<Profession>())
         {
-            var button = new Button { Text = $"{ItemText.Profession(profession)}  {_host.Crafts.Level(profession)}", ToggleMode = true, ButtonPressed = profession == _profession, CustomMinimumSize = new Vector2(150, 0) };
+            var button = new Button { Text = $"{ItemText.Profession(profession)}  {_host.Crafts.Level(profession)}", ToggleMode = true, ButtonPressed = profession == _profession, CustomMinimumSize = new Vector2(150, 0) }.WithGlyph();
             button.Pressed += () =>
             {
                 Game.Instance.Audio.PlayUi(UiSound.Click);
@@ -241,7 +241,7 @@ public partial class CraftMenu : CanvasLayer
         box.AddChild(scroll);
         _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart }.Tint(Inks.Gold);
         box.AddChild(_message);
-        var close = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        var close = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter }.WithGlyph();
         close.Pressed += Close;
         box.AddChild(close);
         WindowDressing.Dress(window);

@@ -51,7 +51,7 @@ public static class MonsterBrain
             return CombatDecision.End;
         }
 
-        Combatant? nearest = combat.EnemiesOf(self).OrderBy(e => e.Position.DistanceTo(self.Position)).FirstOrDefault();
+        Combatant? nearest = combat.EnemiesOf(self).OrderBy(e => e.Position.DistanceTo(self.Position)).ThenBy(e => self.Position.ClockTo(e.Position)).FirstOrDefault();
         if (nearest is null || self.Ai is { IsHelpless: true } || combat.IsChanting(self))
         {
             return CombatDecision.End;
@@ -160,6 +160,11 @@ public static class MonsterBrain
 
             foreach (Combatant? target in targets)
             {
+                if (card.Definition.IsCry && !CriesFrom(combat, self, self.Position))
+                {
+                    continue;
+                }
+
                 int score = Score(combat, self, card.Definition, target);
                 if (score > bestScore)
                 {
@@ -417,6 +422,31 @@ public static class MonsterBrain
         return best.Cell != self.Position ? CombatDecision.MoveTo(best.Cell) : CombatDecision.End;
     }
 
+    /// <summary>
+    /// Une bête ne hurle que de loin, en approche. Au contact, elle mord ; et elle ne s'écarte pas de sa proie pour aller
+    /// crier plus loin (demandé par l'auteur le 31/12/2026). Son cri d'adieu, lui, couvre sa fuite (<see cref="DecideFlight"/>).
+    /// </summary>
+    private static bool CriesFrom(CombatSession combat, Combatant self, HexCoord from)
+        => self.Ai is { KeepsDistance: true } || combat.EnemiesOf(self).All(e => e.Position.DistanceTo(from) > 1 && e.Position.DistanceTo(self.Position) > 1);
+
+    /// <summary>Un dernier hurlement avant de détaler : celui qui a peur poursuit moins bien.</summary>
+    private static CombatDecision? PartingCry(CombatSession combat, Combatant self)
+    {
+        foreach (CardInstance card in Playable(self).Where(c => c.Definition.IsCry && combat.CardCost(self, c) <= self.DecisionPoints))
+        {
+            // Un seul cri suffit : qui a déjà peur n'en entend pas un deuxième.
+            HashSet<string> scares = card.Definition.Effects.OfType<AddStatusCardEffect>().Select(e => e.StatusCard.Id).ToHashSet();
+            Combatant? heard = combat.EnemiesOf(self).Where(e => !e.Cards.Hand.Any(c => scares.Contains(c.Definition.Id)) && combat.CanTargetFrom(card.Definition, self.Position, e) && Score(combat, self, card.Definition, e) > 0)
+                .OrderBy(e => e.Position.DistanceTo(self.Position)).ThenBy(e => self.Position.ClockTo(e.Position)).FirstOrDefault();
+            if (heard is not null)
+            {
+                return CombatDecision.Play(card, heard);
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Valeur d'une carte jouée depuis <paramref name="from"/>, sur sa meilleure cible.</summary>
     private static CardOption BestOption(CombatSession combat, Combatant self, CardDefinition card, HexCoord from, bool moved)
     {
@@ -440,7 +470,7 @@ public static class MonsterBrain
         CardOption best = default;
         foreach (Combatant enemy in combat.EnemiesOf(self))
         {
-            if (!combat.CanTargetFrom(card, from, enemy))
+            if (!combat.CanTargetFrom(card, from, enemy) || (card.IsCry && !CriesFrom(combat, self, from)))
             {
                 continue;
             }
@@ -601,6 +631,11 @@ public static class MonsterBrain
 
     private static CombatDecision? DecideFlight(CombatSession combat, Combatant self, Dictionary<HexCoord, int> reachable)
     {
+        if (PartingCry(combat, self) is { } cry)
+        {
+            return cry;
+        }
+
         if (combat.ExitCells.Contains(self.Position))
         {
             return PartingShot(combat, self) ?? CombatDecision.Flee;

@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/rift_jackal.png" id="r7"]
 [ext_resource type="Resource" path="res://Data/Cards/rift_bite.tres" id="r8"]
 [ext_resource type="Resource" path="res://Data/Cards/sand_howl.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Items/matted_tuft.tres" id="j_matted_tuft"]
+[ext_resource type="Resource" path="res://Data/Items/chipped_claw.tres" id="j_chipped_claw"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -64,6 +66,20 @@ Chance = 0.04
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_matted_tuft"]
+script = ExtResource("r2")
+Item = ExtResource("j_matted_tuft")
+Chance = 0.5
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_chipped_claw"]
+script = ExtResource("r2")
+Item = ExtResource("j_chipped_claw")
+Chance = 0.4
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r6")
 Trophy = ExtResource("trophy")
@@ -95,4 +111,4 @@ WanderRadius = 3
 WildDistance = 26
 CompanionCount = 1
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_shadow_hood")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_shadow_hood"), SubResource("jl_matted_tuft"), SubResource("jl_chipped_claw")]

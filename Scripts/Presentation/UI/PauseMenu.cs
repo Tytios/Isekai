@@ -238,7 +238,7 @@ public partial class PauseMenu : CanvasLayer
 
     private static Button AddButton(Container parent, string text, Action onPressed)
     {
-        var button = new Button { Text = text, CustomMinimumSize = new Vector2(0, 48) };
+        var button = new Button { Text = text, CustomMinimumSize = new Vector2(0, 48) }.WithGlyph();
         button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         button.Pressed += onPressed;
         parent.AddChild(button);

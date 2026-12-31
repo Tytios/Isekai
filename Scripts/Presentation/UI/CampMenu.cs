@@ -136,45 +136,42 @@ public partial class CampMenu : CanvasLayer
         _mood = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center };
         box.AddChild(_mood);
         _evening = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        _evening.AddThemeConstantOverride("separation", 24);
-        _supperButton = Turn(() => SupperTurned?.Invoke());
-        _supperButton.ExpandIcon = true;
-        _careButton = Turn(() =>
+        _evening.AddThemeConstantOverride("separation", 10);
+        _supperButton = Turn("MANGER", "food", () => SupperTurned?.Invoke());
+        _careButton = Turn("ENTRETENIR", "repair", () =>
         {
             Tell(string.Empty);
             CareTurned?.Invoke();
         });
         _evening.AddChild(_supperButton);
         _evening.AddChild(_careButton);
-        box.AddChild(_evening);
 
+        // Une seule barre : la soirée à gauche, dormir au milieu, le reste à droite.
         var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        actions.AddThemeConstantOverride("separation", 24);
-        _restButton = new Button { Text = "DORMIR", CustomMinimumSize = new Vector2(240, 0) };
+        actions.AddThemeConstantOverride("separation", 10);
+        actions.AddChild(_evening);
+        _restButton = new Button { Text = "DORMIR", CustomMinimumSize = new Vector2(230, 78) }.WithGlyph();
         _restButton.Pressed += () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Confirm);
             Close();
             _sleep();
         };
-        _tradesButton = new Button { Text = "MÉTIERS", CustomMinimumSize = new Vector2(240, 0) };
-        _tradesButton.Pressed += () =>
+        _tradesButton = Glyphs.Tile("MÉTIERS", "craft", "Cuisiner, préparer des fioles, bricoler.", () =>
         {
             Close();
             TradesRequested?.Invoke();
-        };
-        _leaveButton = new Button { Text = "PARTIR", CustomMinimumSize = new Vector2(240, 0) };
-        _leaveButton.Pressed += Close;
+        });
+        _leaveButton = Glyphs.Tile("PARTIR", "leave", string.Empty, Close);
         actions.AddChild(_restButton);
         actions.AddChild(_tradesButton);
-        _comboButton = new Button { CustomMinimumSize = new Vector2(240, 0) };
-        _comboButton.Pressed += () =>
+        _comboButton = Glyphs.Tile("COMBOS", "chain", "Les enchaînements de ton arme.", () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Click);
             _showCombos = !_showCombos;
             _evolutionBox.Visible = false;
             Refresh();
-        };
+        });
         actions.AddChild(_comboButton);
         actions.AddChild(_leaveButton);
         box.AddChild(actions);
@@ -232,17 +229,12 @@ public partial class CampMenu : CanvasLayer
     /// <summary>Un mot au bas de la fenêtre.</summary>
     public void Tell(string text) => _notice.Text = text;
 
-    private Button Turn(Action turned)
+    private Button Turn(string word, string glyph, Action turned) => Glyphs.Tile(word, glyph, string.Empty, () =>
     {
-        var button = new Button { CustomMinimumSize = new Vector2(330, 48) };
-        button.Pressed += () =>
-        {
-            Game.Instance.Audio.PlayUi(UiSound.Click);
-            turned();
-            Refresh();
-        };
-        return button;
-    }
+        Game.Instance.Audio.PlayUi(UiSound.Click);
+        turned();
+        Refresh();
+    });
 
     private void ShowEvening()
     {
@@ -255,13 +247,14 @@ public partial class CampMenu : CanvasLayer
         }
 
         _supperButton.Visible = night.Supper is not null;
-        _supperButton.Icon = night.SupperIcon;
-        _supperButton.Text = night.Supper is { Length: > 0 } food ? $"MANGER : {GameTranslation.Say(food)}" : "SANS MANGER";
-        _supperButton.TooltipText = "Bien nourri, on se réveille avec tous ses PV. Clique pour changer.";
+        bool eats = night.Supper is { Length: > 0 };
+        _supperButton.Picture(eats ? night.SupperIcon : null, eats ? "food" : "fasting");
+        _supperButton.Text = eats ? "MANGER" : "À JEUN";
+        _supperButton.TooltipText = (eats ? $"{GameTranslation.Say(night.Supper!)}\n" : string.Empty) + GameTranslation.Say("Bien nourri, on se réveille avec tous ses PV. Clique pour changer.");
         _careButton.Visible = night.Care is not null;
         _careButton.Disabled = !night.CanCare;
-        _careButton.Text = night.CanCare ? $"ENTRETENIR : {night.Care}" : $"ENTRETENU : {night.Care}";
-        _careButton.TooltipText = night.CanCare ? "Rend un quart de sa solidité, tout de suite. Une seule chose par soirée." : "La suite après une nuit de sommeil.";
+        _careButton.Text = night.CanCare ? "ENTRETENIR" : "ENTRETENU";
+        _careButton.TooltipText = $"{night.Care}\n{GameTranslation.Say(night.CanCare ? "Rend un quart de sa solidité, tout de suite. Une seule chose par soirée." : "La suite après une nuit de sommeil.")}";
         _mood.Text = night.Mood;
         _mood.Tint(night.Danger switch { 0 => Inks.Good, 1 => Inks.Text, 2 => Inks.Gold, _ => Inks.Ember });
     }
@@ -301,7 +294,8 @@ public partial class CampMenu : CanvasLayer
         IReadOnlyList<ComboLine> combos = _combos();
         ComboList.Fill(_comboBox, combos, 700f);
         _comboButton.Visible = combos.Count > 0;
-        _comboButton.Text = _showCombos ? "CARTES" : "ENCHAÎNEMENTS";
+        _comboButton.Text = _showCombos ? "CARTES" : "COMBOS";
+        _comboButton.Picture(null, _showCombos ? "cards" : "chain");
         _comboPage.Visible = _showCombos && combos.Count > 0;
         _grid.GetParent<Control>().Visible = !_comboPage.Visible;
     }
@@ -378,7 +372,7 @@ public partial class CampMenu : CanvasLayer
         }
         else if (card.CanEvolve(progress.Level))
         {
-            var evolve = new Button { Text = "ÉVOLUER" };
+            var evolve = new Button { Text = "ÉVOLUER" }.WithGlyph();
             evolve.Pressed += () =>
             {
                 Game.Instance.Audio.PlayUi(UiSound.Click);
@@ -444,7 +438,7 @@ public partial class CampMenu : CanvasLayer
             row.AddChild(choice);
         }
 
-        var cancel = new Button { Text = "PLUS TARD", CustomMinimumSize = new Vector2(160, 0) };
+        var cancel = new Button { Text = "PLUS TARD", CustomMinimumSize = new Vector2(160, 0) }.WithGlyph();
         cancel.Pressed += () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Cancel);

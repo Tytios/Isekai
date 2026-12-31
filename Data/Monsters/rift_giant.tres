@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://Data/Cards/giant_stomp.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Cards/giant_boulder.tres" id="r11"]
 [ext_resource type="Resource" path="res://Data/Cards/trophy_giant.tres" id="trophy_giant"]
+[ext_resource type="Resource" path="res://Data/Items/rotten_tooth.tres" id="j_rotten_tooth"]
+[ext_resource type="Resource" path="res://Data/Items/almost_gem.tres" id="j_almost_gem"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -68,6 +70,20 @@ Chance = 0.2
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_rotten_tooth"]
+script = ExtResource("r3")
+Item = ExtResource("j_rotten_tooth")
+Chance = 0.7
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_almost_gem"]
+script = ExtResource("r3")
+Item = ExtResource("j_almost_gem")
+Chance = 0.4
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r7")
 Id = "rift_giant"
@@ -96,6 +112,6 @@ WanderRadius = 0
 WildDistance = 260
 TerritoryRadius = 5
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("drop_dragon_greaves"), SubResource("drop_dragon_boots")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("drop_dragon_greaves"), SubResource("drop_dragon_boots"), SubResource("jl_rotten_tooth"), SubResource("jl_almost_gem")]
 SkillCard = ExtResource("trophy_giant")
 SkillDropChance = 1.0

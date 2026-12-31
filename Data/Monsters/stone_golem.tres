@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/golem_slam.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Cards/golem_harden.tres" id="r11"]
 [ext_resource type="Resource" path="res://Data/Cards/trophy_golem.tres" id="trophy_golem"]
+[ext_resource type="Resource" path="res://Data/Items/almost_gem.tres" id="j_almost_gem"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -68,6 +69,13 @@ Chance = 0.2
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_almost_gem"]
+script = ExtResource("r3")
+Item = ExtResource("j_almost_gem")
+Chance = 0.6
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r7")
 Id = "stone_golem"
@@ -96,7 +104,7 @@ WanderRadius = 0
 WildDistance = 22
 TerritoryRadius = 1
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_banded_vest")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_banded_vest"), SubResource("jl_almost_gem")]
 SkillCard = ExtResource("trophy_golem")
 SkillDropChance = 1.0
 Guards = true

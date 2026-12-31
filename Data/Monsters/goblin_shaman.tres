@@ -16,6 +16,8 @@
 
 [ext_resource type="Resource" path="res://Data/Monsters/hobgoblin.tres" id="calls_hobgoblin"]
 [ext_resource type="Resource" path="res://Data/Cards/shaman_salve.tres" id="shaman_salve"]
+[ext_resource type="Resource" path="res://Data/Items/goblin_spoon.tres" id="j_goblin_spoon"]
+[ext_resource type="Resource" path="res://Data/Items/odd_button.tres" id="j_odd_button"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -64,6 +66,20 @@ Chance = 0.35
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_goblin_spoon"]
+script = ExtResource("r4")
+Item = ExtResource("j_goblin_spoon")
+Chance = 0.5
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_odd_button"]
+script = ExtResource("r4")
+Item = ExtResource("j_odd_button")
+Chance = 0.3
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r8")
 Id = "goblin_shaman"
@@ -92,5 +108,5 @@ WildDistance = 10
 Companion = ExtResource("r12")
 CompanionCount = 2
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("jl_goblin_spoon"), SubResource("jl_odd_button")]
 Calls = ExtResource("calls_hobgoblin")

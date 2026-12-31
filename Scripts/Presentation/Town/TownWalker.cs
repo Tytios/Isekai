@@ -34,6 +34,7 @@ public partial class TownWalker : Node
     private Node3D _frame = null!;
     private UnitView _hero = null!;
     private TacticalCamera _rig = null!;
+    private readonly WalkHeading _heading = new();
     private Camera3D _camera = null!;
     private float _walkSpeed = 4f;
     private TownInteraction? _pending;
@@ -219,13 +220,15 @@ public partial class TownWalker : Node
         Vector2 input = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
         if (input == Vector2.Zero || !(Game.Instance.Settings.KeyboardMovement || InputActions.OnPad))
         {
+            _heading.Release(_rig);
             return false;
         }
 
         // Le clavier reprend la main sur un clic en cours.
         _path.Clear();
         _pending = null;
-        Vector3 direction = new Vector3(input.X, 0f, input.Y).Rotated(Vector3.Up, _rig.Yaw);
+        // Dans une salle, la caméra ne tourne pas toute seule : les murs sont coupés du bon côté.
+        Vector3 direction = _rig.FreeLook ? _heading.Read(input, _rig, Time.GetTicksMsec() / 1000.0) : new Vector3(input.X, 0f, input.Y).Rotated(Vector3.Up, _rig.Yaw);
         // Le lieu peut être tourné vers son chemin : le pas se calcule dans son repère à lui.
         Vector3 inside = _frame.GlobalBasis.Inverse() * direction;
         Vec2 step = new Vec2(inside.X, inside.Z) * _walkSpeed * delta;

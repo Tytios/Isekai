@@ -157,6 +157,7 @@ public partial class DenView : Node3D
             view.Light(plan.Hatch, 3.2f, 1.6f, 0.35f, Embers);
         }
 
+        view.Roof(style);
         view.Light(Vec2.Zero, 7.5f, 2.2f);
         view.OpenWayOut();
         foreach (DenRoom room in plan.Rooms)
@@ -199,6 +200,60 @@ public partial class DenView : Node3D
         }
 
         return view;
+    }
+
+    /// <summary>Sous la voûte la plus basse : la caméra ne monte pas plus haut.</summary>
+    private const float RoofHeight = 3.45f;
+
+    /// <summary>La caméra tient-elle là, sans voir l'envers des murs ?</summary>
+    public bool HoldsCamera(Vector3 world) => world.Y - GlobalPosition.Y < RoofHeight - 0.35f && Plan.Margin(On(world)) > -0.12f;
+
+    /// <summary>
+    /// Une voûte à facettes au-dessus de ce qui se parcourt : sans elle, on voyait du noir par-dessus les murs. Elle n'a qu'une
+    /// face, tournée vers le sol.
+    /// </summary>
+    private void Roof(DenStyle style)
+    {
+        const float step = 1.7f;
+        bool built = style is DenStyle.Garrison or DenStyle.Cistern;
+        List<Vec2> spots = Plan.Pieces.Select(p => p.At).Concat(Plan.Rooms.Select(r => r.Center)).Concat(Plan.Nooks.Select(n => n.Room.Center)).ToList();
+        int west = Mathf.FloorToInt((spots.Min(p => p.X) - 16f) / step), east = Mathf.CeilToInt((spots.Max(p => p.X) + 16f) / step);
+        int north = Mathf.FloorToInt((spots.Min(p => p.Y) - 16f) / step), south = Mathf.CeilToInt((spots.Max(p => p.Y) + 16f) / step);
+        Vector3 Corner(int x, int z) => new(x * step, RoofHeight + (built ? 0f : 0.32f * _noise.GetNoise2D(x * 31f, z * 47f)), z * step);
+        var tool = new SurfaceTool();
+        tool.Begin(Mesh.PrimitiveType.Triangles);
+        Color stone = built ? new Color(0.27f, 0.29f, 0.34f) : new Color(0.25f, 0.23f, 0.25f);
+        for (int x = west; x < east; x++)
+        {
+            for (int z = north; z < south; z++)
+            {
+                if (Plan.Margin(new Vec2((x + 0.5f) * step, (z + 0.5f) * step)) < -2.6f)
+                {
+                    continue;
+                }
+
+                Vector3 a = Corner(x, z), b = Corner(x + 1, z), c = Corner(x + 1, z + 1), d = Corner(x, z + 1);
+                foreach (Vector3[] face in (x + z) % 2 == 0 ? new[] { new[] { a, c, b }, new[] { a, d, c } } : new[] { new[] { a, d, b }, new[] { b, d, c } })
+                {
+                    Vector3 normal = (face[2] - face[0]).Cross(face[1] - face[0]).Normalized();
+                    bool down = normal.Y < 0f;
+                    tool.SetColor(stone * (0.92f + (0.16f * Mathf.PosMod((x * 0.37f) + (z * 0.61f), 1f))));
+                    foreach (Vector3 point in down ? face : new[] { face[0], face[2], face[1] })
+                    {
+                        tool.SetNormal(down ? normal : -normal);
+                        tool.AddVertex(point);
+                    }
+                }
+            }
+        }
+
+        AddChild(new MeshInstance3D
+        {
+            Name = "Roof",
+            Mesh = tool.Commit(),
+            MaterialOverride = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 0.95f },
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        });
     }
 
     private static string FolderOf(string model)

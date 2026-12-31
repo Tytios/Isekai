@@ -24,12 +24,11 @@ public enum ReturnPlace
 /// <param name="GoldCost">Couronnes perdues.</param>
 /// <param name="HpRatio">Part des PV au réveil.</param>
 /// <param name="StaminaRatio">Part de l'endurance au réveil (<c>null</c> : inchangée).</param>
-/// <param name="Affordable">La bourse suffit.</param>
-public sealed record ReturnTerms(ReturnPlace Place, int GoldCost, float HpRatio, float? StaminaRatio, bool Affordable);
+public sealed record ReturnTerms(ReturnPlace Place, int GoldCost, float HpRatio, float? StaminaRatio);
 
 /// <summary>
 /// La mort (§13) : l'expérience du combat est toujours perdue ; le reste dépend du lieu choisi. Il
-/// y a toujours au moins deux choix possibles, même sans un cuivre.
+/// y a toujours au moins deux choix, même sans un cuivre. Ce qu'on ne peut pas choisir n'est pas proposé.
 /// </summary>
 public static class DeathReturn
 {
@@ -47,20 +46,23 @@ public static class DeathReturn
 
     /// <param name="gold">Couronnes de la bourse.</param>
     /// <param name="level">Niveau du héros.</param>
-    /// <param name="innPrice">Prix d'une nuit à l'auberge.</param>
+    /// <param name="innPrice">Prix d'une nuit à l'auberge (<c>null</c> : il n'y en a pas).</param>
     /// <param name="healerHelps">Un soigneur proche a choisi de l'aider.</param>
-    public static IReadOnlyList<ReturnTerms> Options(int gold, int level, int innPrice, bool healerHelps)
+    public static IReadOnlyList<ReturnTerms> Options(int gold, int level, int? innPrice, bool healerHelps)
     {
         var options = new List<ReturnTerms>();
         if (healerHelps)
         {
-            options.Add(new ReturnTerms(ReturnPlace.Healer, HealerFee(level, gold), 0.5f, null, true));
+            options.Add(new ReturnTerms(ReturnPlace.Healer, HealerFee(level, gold), 0.5f, null));
         }
 
-        int inn = innPrice * 2;
-        options.Add(new ReturnTerms(ReturnPlace.Hamlet, (int)MathF.Floor(gold * HamletLoss), 0.6f, 0.5f, true));
-        options.Add(new ReturnTerms(ReturnPlace.Inn, inn, 1f, 1f, gold >= inn));
-        options.Add(new ReturnTerms(ReturnPlace.Guild, 0, 0.4f, 0.25f, true));
+        options.Add(new ReturnTerms(ReturnPlace.Hamlet, (int)MathF.Floor(gold * HamletLoss), 0.6f, 0.5f));
+        if (innPrice * 2 is { } inn && gold >= inn)
+        {
+            options.Add(new ReturnTerms(ReturnPlace.Inn, inn, 1f, 1f));
+        }
+
+        options.Add(new ReturnTerms(ReturnPlace.Guild, 0, 0.4f, 0.25f));
         return options;
     }
 }

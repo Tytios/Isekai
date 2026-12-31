@@ -125,6 +125,9 @@ public sealed record HeroSave
     /// <summary>Pièces martelées à la perfection. Absent des anciennes sauvegardes : aucune.</summary>
     public List<string> Perfect { get; init; } = new();
 
+    /// <summary>Belles pièces, un cran en dessous. Absent des anciennes sauvegardes : aucune.</summary>
+    public List<string> Fine { get; init; } = new();
+
     /// <summary>Cartes jouées avec les armes de fortune, pour leur prochaine étape.</summary>
     public Dictionary<string, int> Handled { get; init; } = new();
 

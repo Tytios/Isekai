@@ -73,7 +73,7 @@ public partial class CombatHud
 
         void Add(AllyOrderKind kind, string text, string tooltip)
         {
-            var button = new Button { Text = text, ToggleMode = true, FocusMode = Control.FocusModeEnum.None, TooltipText = tooltip + "\nAppuie de nouveau pour les laisser faire.", ClipText = true, CustomMinimumSize = new Vector2(220, 34) };
+            var button = new Button { Text = text, ToggleMode = true, FocusMode = Control.FocusModeEnum.None, TooltipText = tooltip + "\nAppuie de nouveau pour les laisser faire.", ClipText = true, CustomMinimumSize = new Vector2(220, 34) }.WithGlyph();
             button.AddThemeFontSizeOverride("font_size", 15);
             button.Pressed += () => OrderPressed?.Invoke(kind);
             _orderButtons[kind] = button;

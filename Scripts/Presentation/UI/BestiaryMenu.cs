@@ -59,7 +59,7 @@ public partial class BestiaryMenu : MenuWindow
         var group = new ButtonGroup();
         foreach ((CollectionKind kind, string text) in new[] { (CollectionKind.Beasts, "BÊTES"), (CollectionKind.Fish, "POISSONS"), (CollectionKind.Finds, "PLANTES ET PIERRES") })
         {
-            var tab = new Button { Text = text, ToggleMode = true, ButtonGroup = group, CustomMinimumSize = new Vector2(240, 0) };
+            var tab = new Button { Text = text, ToggleMode = true, ButtonGroup = group, CustomMinimumSize = new Vector2(240, 0) }.WithGlyph();
             tab.Pressed += () =>
             {
                 Game.Instance.Audio.Play(Sfx.Page);
@@ -293,7 +293,7 @@ public partial class BestiaryMenu : MenuWindow
 
         _page.AddChild(ItemText.Muted($"PV {monster.MaxHp}   ·   ARMURE {monster.Armor}   ·   PD {monster.DecisionPoints}   ·   ABATTUS {_known.Kills(monster.Id)}", 430f).Tint(Inks.Text));
         _page.AddChild(ItemText.Muted("Attaques : " + string.Join(", ", monster.Deck.Select(c => c.Name)) + ".", 430f));
-        var loot = monster.Loot.Where(l => l.Item is not null).Select(l => l.Item!.Name).Distinct().ToList();
+        var loot = monster.Loot.Where(l => l.Item is { IsJunk: false }).Select(l => l.Item!.Name).Distinct().ToList();
         if (loot.Count > 0)
         {
             _page.AddChild(ItemText.Muted("On en tire : " + string.Join(", ", loot) + ".", 430f).Tint(Inks.Gold));

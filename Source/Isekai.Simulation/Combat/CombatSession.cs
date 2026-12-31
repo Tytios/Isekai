@@ -217,6 +217,7 @@ public sealed partial class CombatSession
             _nextWave = _nextWave,
             _freshSince = _freshSince,
             _casterHp = _casterHp,
+            _casterRoused = _casterRoused,
             RitualStep = RitualStep,
         };
         preview._lit.UnionWith(_lit);
@@ -1001,7 +1002,7 @@ public sealed partial class CombatSession
 
         if (hero.Perks.Has(HeroPower.Shockwave))
         {
-            foreach (Combatant near in EnemiesOf(hero).Where(e => e.IsActive && e.Position.DistanceTo(hero.Position) == 1).OrderBy(e => e.Id).ToList())
+            foreach (Combatant near in EnemiesOf(hero).Where(e => e.IsActive && e.Position.DistanceTo(hero.Position) == 1).OrderBy(e => hero.Position.ClockTo(e.Position)).ToList())
             {
                 Harm(near, TerrainHarm.Shock, HeroPowers.ShockwaveDamage);
             }
@@ -1213,6 +1214,7 @@ public sealed partial class CombatSession
         Lead(combatant);
 
         ResolvePreparedStrike(combatant);
+        StrikeWhoeverStayed(combatant);
         ApplyStatusDamage(combatant);
         if (Burns(combatant, combatant.Position))
         {
@@ -1261,6 +1263,23 @@ public sealed partial class CombatSession
             _activeUse = null;
         }
     }
+
+    /// <summary>
+    /// L'arme est levée depuis tout un tour et quelqu'un est resté au contact sans rien faire : elle tombe avant qu'on reprenne
+    /// la main (demandé par l'auteur le 31/12/2026). Plusieurs ennemis : le premier dans le sens des aiguilles d'une montre.
+    /// </summary>
+    private void StrikeWhoeverStayed(Combatant combatant)
+    {
+        if (!IsOver && combatant is { IsActive: true, Brace: { Lasts: true } } && WaitingPrey(combatant) is { } prey)
+        {
+            Release(combatant, prey);
+        }
+    }
+
+    /// <summary>Celui que le coup en attente prendrait au début du prochain tour, si personne ne bouge.</summary>
+    public Combatant? WaitingPrey(Combatant waiting) => waiting.Brace is not { Lasts: true } brace ? null
+        : EnemiesOf(waiting).Where(e => e.Position.DistanceTo(waiting.Position) <= brace.Reach && HexPathfinder.HasLineOfSight(Arena, waiting.Position, e.Position))
+            .OrderBy(e => e.Position.DistanceTo(waiting.Position)).ThenBy(e => waiting.Position.ClockTo(e.Position)).FirstOrDefault();
 
     private void ApplyStatusDamage(Combatant combatant)
     {

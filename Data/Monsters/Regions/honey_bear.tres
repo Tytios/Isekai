@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://Data/Items/honey_jar.tres" id="r9"]
 [ext_resource type="Resource" path="res://Data/Items/leather.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Items/mana_shard.tres" id="r11"]
+[ext_resource type="Resource" path="res://Data/Items/matted_tuft.tres" id="j_matted_tuft"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r6")
@@ -57,6 +58,13 @@ Chance = 0.4
 Min = 1
 Max = 2
 
+[sub_resource type="Resource" id="jl_matted_tuft"]
+script = ExtResource("r8")
+Item = ExtResource("j_matted_tuft")
+Chance = 0.5
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r0")
 Id = "honey_bear"
@@ -86,4 +94,4 @@ TerritoryRadius = 2
 CarcassKilos = 210.0
 Deck = [ExtResource("r3"), ExtResource("r4"), ExtResource("r5")]
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("jl_matted_tuft")]

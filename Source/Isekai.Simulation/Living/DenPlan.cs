@@ -673,6 +673,10 @@ public sealed class DenPlan
         }
     }
 
+    /// <summary>À combien du bord du sol se trouve ce point, meubles oubliés (négatif : dans la roche) ?</summary>
+    public float Margin(Vector2 at)
+        => Math.Max(_floors.Max(f => f.Radius - Vector2.Distance(at, f.At)), _halls.Select(h => HallHalf - Distance(at, h.A, h.B)).DefaultIfEmpty(float.MinValue).Max());
+
     /// <summary>Peut-on se tenir là ?</summary>
     public bool IsWalkable(Vector2 at)
         => (_floors.Any(f => Vector2.Distance(at, f.At) <= f.Radius) || _halls.Any(h => Distance(at, h.A, h.B) <= HallHalf))

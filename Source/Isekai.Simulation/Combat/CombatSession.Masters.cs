@@ -126,7 +126,7 @@ public sealed partial class CombatSession
 
     private void PrepareBlow(MasterPlan plan, Combatant master)
     {
-        Combatant? prey = EnemiesOf(master).OrderBy(e => e.Position.DistanceTo(master.Position)).ThenBy(e => e.Id).FirstOrDefault();
+        Combatant? prey = EnemiesOf(master).OrderBy(e => e.Position.DistanceTo(master.Position)).ThenBy(e => master.Position.ClockTo(e.Position)).FirstOrDefault();
         if (prey is null)
         {
             return;

@@ -99,8 +99,9 @@ public partial class WorldController
 
         Vec2 a = Grid.Layout.HexToWorld(_settlements[from].Cell), b = Grid.Layout.HexToWorld(_settlements[to].Cell);
         // Les villages n'ont pas tous la même taille : on contourne chacun à la sienne.
-        float ringA = VillagePlan.Of(_settlements[from].Data.Layout).Radius + 8f, ringB = VillagePlan.Of(_settlements[to].Data.Layout).Radius + 8f;
-        List<Vec2> track = Track(from, to).Where(p => Vec2.Distance(p, a) > ringA && Vec2.Distance(p, b) > ringB).ToList();
+        float ringA = VillagePlan.Of(_settlements[from].Data.Layout).Radius + Bypass, ringB = VillagePlan.Of(_settlements[to].Data.Layout).Radius + Bypass;
+        // Le chemin remplace le tour du village une fois assez loin ; s'il le frôle encore ensuite, on ne le coupe pas.
+        List<Vec2> track = Track(from, to).SkipWhile(p => Vec2.Distance(p, a) <= ringA + Merge).Reverse().SkipWhile(p => Vec2.Distance(p, b) <= ringB + Merge).Reverse().ToList();
         var points = new List<Vec2>();
         points.AddRange(AroundVillage(from, track.Count > 0 ? track[0] : b, ringA));
         points.AddRange(track);
@@ -170,8 +171,19 @@ public partial class WorldController
         int steps = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(turn) * ring / 1.5f));
         for (int i = 0; i <= steps; i++)
         {
-            float angle = gate + (turn * i / steps);
-            yield return center + (new Vec2(Mathf.Sin(angle), Mathf.Cos(angle)) * ring);
+            Vec2 at = center + AroundWall(gate, turn, (float)i / steps, ring);
+            if (i == 0)
+            {
+                // Du portail jusqu'au chemin qui fait le tour.
+                int strides = Mathf.CeilToInt((Merge + 3f) / 1.5f);
+                for (int k = 0; k < strides; k++)
+                {
+                    Vec2 street = center + (Vec2.Normalize(at - center) * (ring - 3f + ((Merge + 3f) * k / strides)));
+                    yield return Grid.Terrain!.Relief.RoadPoint(street, street, 0f);
+                }
+            }
+
+            yield return Grid.Terrain!.Relief.RoadPoint(at, at, 0f);
         }
     }
 

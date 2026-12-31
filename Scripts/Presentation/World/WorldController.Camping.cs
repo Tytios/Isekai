@@ -229,6 +229,11 @@ public partial class WorldController
 
         await Curtain(1f, 0.6);
         bool fed = _supper is { Length: > 0 } supper && _inventory.TryRemove(supper, 1);
+        if (fed)
+        {
+            Game.Instance.Audio.Play(_itemsById[_supper!].UseSound);
+        }
+
         // Qui n'y a pas pensé le fait avant de fermer l'œil.
         CareNow();
         _caredAt = -1;

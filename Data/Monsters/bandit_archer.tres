@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://Data/Cards/bow_quick_shot.tres" id="bow_quick_shot_tres"]
 [ext_resource type="Resource" path="res://Data/Cards/bow_shot.tres" id="bow_shot_tres"]
 [ext_resource type="Resource" path="res://Data/Cards/bow_dodge.tres" id="bow_dodge_tres"]
+[ext_resource type="Resource" path="res://Data/Items/holey_sock.tres" id="j_holey_sock"]
+[ext_resource type="Resource" path="res://Data/Items/loaded_die.tres" id="j_loaded_die"]
 
 [sub_resource type="Resource" id="visual"]
 script = ExtResource("UnitVisualResource")
@@ -61,6 +63,20 @@ Chance = 0.4
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_holey_sock"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("j_holey_sock")
+Chance = 0.5
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_loaded_die"]
+script = ExtResource("LootEntryResource")
+Item = ExtResource("j_loaded_die")
+Chance = 0.35
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("script")
 Id = "bandit_archer"
@@ -77,7 +93,7 @@ Deck = [ExtResource("bow_quick_shot_tres"), ExtResource("bow_quick_shot_tres"), 
 AvoidLevelGap = 12
 CritChance = 8
 Visual = SubResource("visual")
-Loot = [SubResource("l0"), SubResource("l1"), SubResource("l2")]
+Loot = [SubResource("l0"), SubResource("l1"), SubResource("l2"), SubResource("jl_holey_sock"), SubResource("jl_loaded_die")]
 KeepsDistance = true
 FleeHealthRatio = 0.2
 WeaponDrops = [ExtResource("wd_patched_bow")]

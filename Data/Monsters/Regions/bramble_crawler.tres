@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://Data/Items/plant_fiber.tres" id="r8"]
 [ext_resource type="Resource" path="res://Data/Items/bitter_root.tres" id="r9"]
 [ext_resource type="Resource" path="res://Data/Items/vanilla_pod.tres" id="r10"]
+[ext_resource type="Resource" path="res://Data/Items/shell_shard.tres" id="j_shell_shard"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r5")
@@ -48,6 +49,13 @@ Chance = 0.15
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_shell_shard"]
+script = ExtResource("r7")
+Item = ExtResource("j_shell_shard")
+Chance = 0.6
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r0")
 Id = "bramble_crawler"
@@ -76,4 +84,4 @@ WanderRadius = 1
 CarcassKilos = 30.0
 Deck = [ExtResource("r3"), ExtResource("r4"), ExtResource("r3")]
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("jl_shell_shard")]

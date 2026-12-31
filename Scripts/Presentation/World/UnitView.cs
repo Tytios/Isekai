@@ -959,6 +959,55 @@ public partial class UnitView : Node3D
         }
     }
 
+    /// <summary>À terre mais vivant : couché comme après sa chute, jusqu'à <see cref="Rise"/>.</summary>
+    public void Sprawl()
+    {
+        if (_player?.HasAnimation(_visual.DeathAnimation) == true)
+        {
+            Wake();
+            _looping = false;
+            _player.Play(_visual.DeathAnimation, customBlend: 0);
+            _player.Seek(_player.CurrentAnimationLength - 0.02, update: true);
+            _player.Pause();
+        }
+    }
+
+    /// <summary>Il se relève : sa chute, à l'envers et sans hâte.</summary>
+    public async Task Rise()
+    {
+        if (_player?.HasAnimation(_visual.DeathAnimation) != true)
+        {
+            return;
+        }
+
+        const float speed = 0.75f;
+        Wake();
+        _looping = false;
+        _player.SpeedScale = 1f;
+        _player.Play(_visual.DeathAnimation, customBlend: 0, customSpeed: -speed, fromEnd: true);
+        await Wait((_player.CurrentAnimationLength / speed) - 0.25);
+        PlayIdle();
+    }
+
+    /// <summary>
+    /// Avance d'un pas donné sans se diriger seul : un blessé et ceux qui l'épaulent, menés d'un même mouvement.
+    /// <c>null</c> : il reprend sa liberté.
+    /// </summary>
+    /// <param name="step">Le geste de marche à tenir.</param>
+    /// <param name="phase">Où commencer le pas (0 à 1) : à trois, on ne marche pas au même pied.</param>
+    public void Carried(string? step, float phase = 0f)
+    {
+        _shoved = step is not null;
+        if (step is not null)
+        {
+            PlayLoop(step, 0.1, phase);
+        }
+        else
+        {
+            PlayIdle();
+        }
+    }
+
     /// <summary>En selle : assis à cette hauteur, sans marcher. <c>null</c> : il remet pied à terre.</summary>
     /// <param name="height">De combien le corps est soulevé.</param>
     /// <param name="posture">Pose tenue tant que rien ne bouge.</param>

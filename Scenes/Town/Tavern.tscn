@@ -385,6 +385,9 @@ metadata/flicker = 0.06
 
 [node name="Places" type="Node3D" parent="."]
 
+[node name="inn_room" type="Marker3D" parent="Places"]
+position = Vector3(-6, 0, -5)
+
 [node name="door" type="Marker3D" parent="Places"]
 position = Vector3(0, 0, 5.9)
 

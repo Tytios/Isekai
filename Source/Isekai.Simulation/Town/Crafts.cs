@@ -313,6 +313,26 @@ public static class Gathering
     /// <summary>Chance (sur 100) d'en tirer un de plus : c'est ce que gagne un bon bûcheron à être bon.</summary>
     public static int BonusChance(int level, int minLevel) => Math.Clamp((level - minLevel) * BonusPerLevel, 0, 100);
 
+    /// <summary>À partir de combien de dalles du départ une ressource de ce niveau de métier est chez elle.</summary>
+    private static readonly int[] Homes = { 0, 5, 14, 24, 36 };
+
+    /// <summary>
+    /// Fréquence d'une ressource à cette distance du départ (1 : celle de ses données). Les premières poussent partout, surtout
+    /// là où l'on débute ; les suivantes se montrent de plus en plus loin, juste avant qu'on sache les cueillir (demande de
+    /// l'auteur du 31/12/2026).
+    /// </summary>
+    public static float Spread(int minLevel, int distance)
+    {
+        int home = Homes[Math.Clamp(minLevel, 1, Homes.Length) - 1];
+        if (home == 0)
+        {
+            return distance <= 20 ? 1.4f : Math.Max(0.6f, 1.4f - ((distance - 20) * 0.032f));
+        }
+
+        float reached = (distance - (home * 0.5f)) / (home * 0.5f);
+        return reached >= 1f ? distance <= (home * 2) + 12 ? 1.5f : 1f : Math.Max(0f, reached);
+    }
+
     /// <summary>
     /// Ressource d'une dalle : toujours la même pour une graine donnée, sans rien stocker (le monde
     /// est fabriqué par morceaux). La première de la liste qui convient l'emporte.
@@ -326,7 +346,8 @@ public static class Gathering
 
         for (int i = 0; i < nodes.Count; i++)
         {
-            if (Fits(cell, world, nodes[i].Feature) && Mix(cell, seed + (i * 7919)) % (uint)Math.Max(1, nodes[i].Rarity) == 0)
+            if (Fits(cell, world, nodes[i].Feature) && Spread(nodes[i].MinLevel, cell.DistanceTo(HexCoord.Zero)) is > 0f and var share
+                && Mix(cell, seed + (i * 7919)) % (uint)Math.Max(1, (int)MathF.Round(nodes[i].Rarity / share)) == 0)
             {
                 return nodes[i];
             }

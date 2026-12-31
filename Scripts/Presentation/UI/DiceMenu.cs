@@ -274,7 +274,7 @@ public partial class DiceMenu : CanvasLayer
         _buttons.CustomMinimumSize = new Vector2(0, 48);
         foreach ((string label, Action pressed) in choices)
         {
-            var button = new Button { Text = label, CustomMinimumSize = new Vector2(230, 48) };
+            var button = new Button { Text = label, CustomMinimumSize = new Vector2(230, 48) }.WithGlyph();
             button.FocusEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
             button.Pressed += pressed;
             _buttons.AddChild(button);

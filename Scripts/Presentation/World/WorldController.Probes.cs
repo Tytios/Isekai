@@ -754,10 +754,22 @@ public partial class WorldController
             Probe(_villageMenu.WindowSize == size, $"la fenêtre du marchand change de taille sur {id} ({_villageMenu.WindowSize} au lieu de {size})");
         }
 
+        // Toute la camelote part d'un coup, et rien d'autre.
+        int kept = _inventory.Count("wolf_pelt"), purse = _purse.Copper;
+        string[] junk = _itemsById.Values.Where(i => i.IsJunk).Select(i => i.Id).ToArray();
+        junk.ToList().ForEach(id => _inventory.Add(id, 2));
+        int paid = _villageMenu.SellJunk();
+        Probe(junk.Length == 11 && paid > 0 && _purse.Copper == purse + paid && junk.All(id => _inventory.Count(id) == 0) && _inventory.Count("wolf_pelt") == kept, $"la camelote ne se vend pas d'un coup ({paid} cuivre, bourse {purse} → {_purse.Copper}, reste {string.Join(", ", junk.Where(id => _inventory.Count(id) > 0))}, peaux {kept} → {_inventory.Count("wolf_pelt")})");
         _villageMenu.Close();
+        _inventory.Add("vital_herb", 12);
         _bagMenu.Open(this);
         await Frames(3);
         size = _bagMenu.WindowSize;
+        _bagMenu.Pick("vital_herb", split: true);
+        await Frames(2);
+        Probe(_bagMenu.QuestionFits && _bagMenu.WindowSize == size, "« combien ? » déborde du sac");
+        _bagMenu.Answer(1);
+        _bagMenu.Stack();
         foreach (string id in _inventory.Items.Keys.ToList())
         {
             _bagMenu.PointAt($"item:{ItemText.PileKey(id, 0)}");
@@ -1182,7 +1194,7 @@ public partial class WorldController
     private async Task ProbeReturn()
     {
         _choiceMenu.Close();
-        foreach (ReturnTerms terms in DeathReturn.Options(_purse.Copper, _progress.Level, Village?.InnPrice ?? 0, healerHelps: true))
+        foreach (ReturnTerms terms in DeathReturn.Options(_purse.Copper, _progress.Level, InnPrice, healerHelps: true))
         {
             ChooseReturn(_heroCell);
             await Frames(2);
@@ -1577,6 +1589,18 @@ public partial class WorldController
         await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
         Input.ActionRelease(InputActions.MoveBack);
         Probe(_heroView.GlobalPosition.DistanceTo(from) > 1.5f, "le héros n'avance pas au clavier");
+
+        // Vers la caméra : au bout d'un moment elle repasse derrière, et le héros garde son cap.
+        await Frames(5);
+        float yaw = CameraRig.Yaw;
+        Input.ActionPress(InputActions.MoveBack);
+        await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
+        Vector3 heading = _heroVelocity;
+        await ToSignal(GetTree().CreateTimer(3.5), SceneTreeTimer.SignalName.Timeout);
+        Vector3 after = _heroVelocity;
+        Input.ActionRelease(InputActions.MoveBack);
+        Probe(Mathf.Abs(Mathf.AngleDifference(yaw, CameraRig.Yaw)) > 2.4f, $"la caméra ne repasse pas derrière ({Mathf.AngleDifference(yaw, CameraRig.Yaw):0.0} rad)");
+        Probe(heading.Length() < 0.5f || after.Length() < 0.5f || heading.Normalized().Dot(after.Normalized()) > 0.8f, "le héros change de cap quand la caméra tourne");
     }
 
     /// <summary>Appuie sur un bouton de manette, comme un doigt : enfoncé trois images, puis relâché.</summary>

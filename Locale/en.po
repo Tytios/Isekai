@@ -3862,10 +3862,6 @@ msgstr "SW"
 msgid "{0} · tout près"
 msgstr "{0} · very close"
 
-#: CompassBar
-msgid "{0} · {1} dalles"
-msgstr "{0} · {1} slabs"
-
 #: CoopProtocol
 msgid "Héros sans cartes."
 msgstr "Hero without cards."
@@ -24473,3 +24469,1035 @@ msgstr "{0}: {1} → {2} of {3}."
 
 msgid "{0}. Rien n’a bougé, sauf le fromage."
 msgstr "{0}. Nothing moved, except the cheese."
+
+#: BagMenu
+msgid "·  BELLE PIÈCE"
+msgstr "·  FINE WORK"
+
+#: WorldController.Outing
+msgid "Derrière, ils se réinstallent déjà."
+msgstr "Behind you, they are already settling back in."
+
+#: HandsStage
+msgid "ATTENDS L’ÉTOILE   ·   {0} : PASSER"
+msgstr "WAIT FOR THE STAR   ·   {0}: SKIP"
+
+#: HandsStage
+msgid "BEAU MÉLANGE"
+msgstr "FINE BLEND"
+
+#: WorldController.Trades
+msgid "BEAU TRAVAIL : {0}, {1} de plus que prévu."
+msgstr "GOOD WORK: {0}, {1} more than planned."
+
+#: HandsStage
+msgid "BELLE PIÈCE"
+msgstr "FINE WORK"
+
+#: WorldController.Trades
+msgid "BELLE PIÈCE : {0}."
+msgstr "FINE WORK: {0}."
+
+#: WorldController.Trades
+msgid "BELLE PIÈCE : {0}. Elle s’usera moins vite."
+msgstr "FINE WORK: {0}. It will wear more slowly."
+
+#: HouseCarpenter
+msgid "Barnabé compte aussi les cuillères. Il en manque une. Elle est entourée trois fois."
+msgstr "Barnabé counts the spoons too. One is missing. It is circled three times."
+
+#: Villagers/philippa:Text
+msgid "Bois ça. Non, n’en demande pas la recette."
+msgstr "Drink this. No, don’t ask for the recipe."
+
+#: VillageMenu
+msgid "Bon débarras : {0}."
+msgstr "Good riddance: {0}."
+
+#: Items/rusty_buckle:Name
+msgid "Boucle rouillée"
+msgstr "Rusty buckle"
+
+#: Items/odd_button:Name
+msgid "Bouton dépareillé"
+msgstr "Odd button"
+
+#: ItemSlot
+msgid "CAMELOTE"
+msgstr "JUNK"
+
+#: HouseMill
+msgid "CHEZ ALIETTE ET GONTRAN"
+msgstr "ALIETTE AND GONTRAN'S HOUSE"
+
+#: HouseCarpenter
+msgid "CHEZ BARNABÉ ET SÉGOLÈNE"
+msgstr "BARNABÉ AND SÉGOLÈNE'S HOUSE"
+
+#: HouseCorvin
+msgid "CHEZ CORVIN"
+msgstr "CORVIN'S HOUSE"
+
+#: HouseDorn
+msgid "CHEZ DORN"
+msgstr "DORN'S HOUSE"
+
+#: HouseFerrand
+msgid "CHEZ FERRAND"
+msgstr "FERRAND'S HOUSE"
+
+#: HouseGarance
+msgid "CHEZ GARANCE"
+msgstr "GARANCE'S HOUSE"
+
+#: HouseGarrun
+msgid "CHEZ GARRUN"
+msgstr "GARRUN'S HOUSE"
+
+#: HouseMarket
+msgid "CHEZ HERMELINE ET ROSWITHA"
+msgstr "HERMELINE AND ROSWITHA'S HOUSE"
+
+#: HouseLamps
+msgid "CHEZ ISIDORE ET MATHURIN"
+msgstr "ISIDORE AND MATHURIN'S HOUSE"
+
+#: HouseJehanne
+msgid "CHEZ JEHANNE"
+msgstr "JEHANNE'S HOUSE"
+
+#: HouseLeopold
+msgid "CHEZ LÉOPOLD"
+msgstr "LÉOPOLD'S HOUSE"
+
+#: HouseMarthe
+msgid "CHEZ MARTHE ET ELWEN"
+msgstr "MARTHE AND ELWEN'S HOUSE"
+
+#: HouseWeavers
+msgid "CHEZ ODILE ET RADEGONDE"
+msgstr "ODILE AND RADEGONDE'S HOUSE"
+
+#: HouseFamily
+msgid "CHEZ TOI"
+msgstr "YOUR HOME"
+
+#: HouseYsolde
+msgid "CHEZ YSOLDE"
+msgstr "YSOLDE'S HOUSE"
+
+#: HouseZelie
+msgid "CHEZ ZÉLIE"
+msgstr "ZÉLIE'S HOUSE"
+
+#: CampMenu
+msgid "COMBOS"
+msgstr "COMBOS"
+
+#: Items/almost_gem:Name
+msgid "Caillou presque joli"
+msgstr "Almost pretty pebble"
+
+#: VillageMenu
+msgid "Celui-ci n'en veut pas. Essaie un marchand qui achète de tout."
+msgstr "This one won't take it. Try a merchant who buys anything."
+
+#: Items/holey_sock:Name
+msgid "Chaussette trouée"
+msgstr "Holey sock"
+
+#: HouseFerrand
+msgid "Cinq manches, cinq générations. Le plus petit a servi à un enfant de six ans. Il est poli comme une pierre de rivière."
+msgstr "Five handles, five generations. The smallest served a six-year-old. It is as smooth as a river stone."
+
+#: Items/shell_shard:Description
+msgid "Craquant, creux, et ça sent le grenier."
+msgstr "Crunchy, hollow, and it smells of attic."
+
+#: Items/goblin_spoon:Name
+msgid "Cuillère tordue"
+msgstr "Bent spoon"
+
+#: CampMenu
+msgid "Cuisiner, préparer des fioles, bricoler."
+msgstr "Cook, brew vials, tinker."
+
+#: WorldController.Outing
+msgid "DE L’AIR"
+msgstr "FRESH AIR"
+
+#: Items/almost_gem:Description
+msgid "De loin, on dirait une gemme. De très loin."
+msgstr "From afar, it looks like a gem. From very far."
+
+#: HouseGarrun
+msgid "De quoi tenir trois hivers. Il fait déjà une chaleur de four."
+msgstr "Enough for three winters. It is already as hot as an oven."
+
+#: Items/rotten_tooth:Name
+msgid "Dent gâtée"
+msgstr "Rotten tooth"
+
+#: HouseMill
+msgid "Des bottes de ronde, ressemelées sept fois. On a glissé dedans deux sachets de lavande. Ce n’est pas Gontran."
+msgstr "Patrol boots, resoled seven times. Someone slipped in two sachets of lavender. It was not Gontran."
+
+#: HouseLamps
+msgid "Des pommes, triées par couleur, puis par caractère."
+msgstr "Apples, sorted by colour, then by temperament."
+
+#: HouseDorn
+msgid "Des traits par cinq, un par personne remontée. Les deux derniers paquets sont d’aujourd’hui. Au dos du cadre, d’autres ardoises, qu’on n’a jamais effacées."
+msgstr "Marks in fives, one for each person brought back up. The last two bundles are from today. Behind the frame are other slates, never wiped."
+
+#: HouseYsolde
+msgid "Des étoiles, sans un seul nom. Au fond de la mine, on n’en voit aucune. Elle a préféré en garder sous la main."
+msgstr "Stars, without a single name. Deep in the mine you see none. She preferred to keep some at hand."
+
+#: HouseWeavers
+msgid "Deux draps, deux torchons, une chaussette. L’autre chaussette fait l’objet d’une enquête."
+msgstr "Two sheets, two dishcloths, one sock. The other sock is under investigation."
+
+#: HouseMarthe
+msgid "Dix assiettes. Deux seulement sont ébréchées : celles qui servent. Les autres attendent une fête."
+msgstr "Ten plates. Only two are chipped: the ones in use. The others are waiting for a feast."
+
+#: Items/matted_tuft:Description
+msgid "Du poil, des brindilles, et quelque chose qui bouge."
+msgstr "Fur, twigs, and something that moves."
+
+#: HouseZelie
+msgid "Du tissu de la côte, des aiguilles, une poupée sans prix. Elle n’est pas à vendre."
+msgstr "Cloth from the coast, needles, a doll with no price. She is not for sale."
+
+#: Items/loaded_die:Name
+msgid "Dé pipé"
+msgstr "Loaded die"
+
+#: CampMenu
+msgid "ENTRETENIR"
+msgstr "MAINTAIN"
+
+#: CampMenu
+msgid "ENTRETENU"
+msgstr "MAINTAINED"
+
+#: Items/holey_sock:Description
+msgid "Elle a connu deux bandits et aucun savon."
+msgstr "It has known two bandits and no soap."
+
+#: Items/dull_scale:Description
+msgid "Elle a dû briller un jour. Comme tout le monde."
+msgstr "It must have shone once. Like everyone."
+
+#: Items/chipped_claw:Description
+msgid "Elle n’impressionne plus personne. Elle a pourtant essayé."
+msgstr "It scares no one any more. It did try."
+
+#: HouseMarket
+msgid "Elle penche à gauche, à vide. Une étiquette est nouée au plateau : « Je sais. »"
+msgstr "It leans left when empty. A tag is tied to the pan: “I know.”"
+
+#: Items/rusty_buckle:Description
+msgid "Elle tenait une ceinture, qui tenait un chevalier."
+msgstr "It held a belt, which held a knight."
+
+#: Items/chipped_claw:Name
+msgid "Griffe ébréchée"
+msgstr "Chipped claw"
+
+#: Items/rotten_tooth:Description
+msgid "Grosse comme le pouce. Le dentiste n’a pas survécu."
+msgstr "Big as a thumb. The dentist did not survive."
+
+#: Villagers/ewald:Text
+msgid "Ici, on soigne trois choses : les pouces, les pieds, les paris."
+msgstr "We treat three things here: thumbs, feet and bets."
+
+#: Items/loaded_die:Description
+msgid "Il tombe toujours sur six. Plus personne ne joue avec lui."
+msgstr "It always lands on six. Nobody plays with it any more."
+
+#: Villagers/ewald:Text
+msgid "J’ai recousu un mineur au fil de pêche. Il nage mieux, depuis."
+msgstr "I stitched up a miner with fishing line. He swims better since."
+
+#: Villagers/Capital/theophane:Text
+msgid "J’ai étudié onze ans pour dire : du repos, et de la soupe."
+msgstr "I studied eleven years to be able to say: rest, and soup."
+
+#: Infirmary
+msgid "L'INFIRMERIE DE LA GUILDE"
+msgstr "THE GUILD INFIRMARY"
+
+#: WorldController.Death
+msgid "L'infirmerie de la guilde. Tout ton corps te fait mal."
+msgstr "The guild infirmary. Your whole body aches."
+
+#: HouseGuards
+msgid "LA MAISON DE LA PORTE"
+msgstr "THE GATE HOUSE"
+
+#: HouseFirmin
+msgid "LA MAISON DU MAIRE"
+msgstr "THE MAYOR'S HOUSE"
+
+#: HouseOdric
+msgid "LA MAISON D’ODRIC"
+msgstr "ODRIC'S HOUSE"
+
+#: HouseTower
+msgid "LA TOUR DE THÉODORA"
+msgstr "THEODORA'S TOWER"
+
+#: Villagers/Capital/theophane:Text
+msgid "La capitale a trois médecins. Les deux autres viennent me voir quand ils ont mal."
+msgstr "The capital has three doctors. The other two come to me when they hurt."
+
+#: HouseFamily
+msgid "La contrée, de la main de ta mère. Tout un bord est resté blanc. Dans le coin, au crayon, très petit : « À remplir ensemble. »"
+msgstr "The land, drawn by your mother. One whole edge was left blank. In the corner, in tiny pencil: “To fill in together.”"
+
+#: HouseCorvin
+msgid "La fiole bleue tiédit quand on l’approche. Un mot est posé contre : « Ne pas boire. Ne pas sentir. Ne pas lire ce mot trop longtemps. »"
+msgstr "The blue vial warms when you come near. A note leans on it: “Do not drink. Do not smell. Do not read this note for too long.”"
+
+#: HouseMarket
+msgid "La première épée de Roswitha, et la dernière. La première est la mieux entretenue."
+msgstr "Roswitha’s first sword, and her last. The first is the better kept."
+
+#: Villagers/philippa:Text
+msgid "Le lit du fond est libre. Il l’est rarement. Profites-en debout."
+msgstr "The bed at the back is free. It rarely is. Enjoy it standing up."
+
+#: HouseFamily
+msgid "Les bottes de ton père. Cirées. Le chiffon est encore tiède."
+msgstr "Your father’s boots. Polished. The rag is still warm."
+
+#: HouseJehanne
+msgid "Les chutes de la grande forge. De quoi faire dix épées, ou quatre mille clous. Le choix est fait."
+msgstr "Scraps from the great forge. Enough for ten swords, or four thousand nails. The choice is made."
+
+#: CampMenu
+msgid "Les enchaînements de ton arme."
+msgstr "Your weapon's combos."
+
+#: Villagers/philippa:Text
+msgid "Les héros guérissent vite. C’est leurs histoires qui traînent."
+msgstr "Heroes heal fast. It’s their stories that drag on."
+
+#: HouseLamps
+msgid "Les lampes malades, en convalescence. Chacune a une étiquette avec son nom. La plus petite s’appelle « Encore »."
+msgstr "Sick lamps, recovering. Each has a tag with its name. The smallest is called “Again”."
+
+#: CampMenu
+msgid "MANGER"
+msgstr "EAT"
+
+#: Villagers/Capital/theophane:Role
+msgid "Médecin de la guilde"
+msgstr "Guild doctor"
+
+#: WorldController.Trades
+msgid "PARFAIT : {0}, {1} de plus que prévu."
+msgstr "PERFECT: {0}, {1} more than planned."
+
+#: WorldController.Trades
+msgid "PIÈCE PARFAITE : {0}. Deux PV de plus, et presque moitié plus solide."
+msgstr "PERFECT PIECE: {0}. Two extra HP, and nearly half again as sturdy."
+
+#: WorldController.Trades
+msgid "PIÈCE PARFAITE : {0}. Un dégât de plus, et presque moitié plus solide."
+msgstr "PERFECT PIECE: {0}. One extra damage, and nearly half again as sturdy."
+
+#: WorldController.Waking
+msgid "Plus lourd que ça en a l'air."
+msgstr "Heavier than it looks."
+
+#: HouseFirmin
+msgid "Quarante ans de registres, reliés par saison. Entre deux hivers, un recueil de poèmes, tourné la tranche vers le mur."
+msgstr "Forty years of ledgers, bound by season. Between two winters, a book of poems, its spine to the wall."
+
+#: HouseMill
+msgid "Quatre pots : « Matin », « Soir », « Douleur ». Le dernier, « Courage », ne contient que des bonbons au miel."
+msgstr "Four jars: “Morning”, “Evening”, “Pain”. The last, “Courage”, holds only honey sweets."
+
+#: HouseYsolde
+msgid "Rangées par longueur, le plus loin possible de la cheminée. La plus courte porte une étiquette : « Non »."
+msgstr "Sorted by length, as far from the fireplace as possible. The shortest has a tag: “No”."
+
+#: HouseCorvin
+msgid "Rangés par couleur. Corvin soutient que c’est par ordre de danger."
+msgstr "Sorted by colour. Corvin insists it is by danger."
+
+#: HouseTower
+msgid "Rangés par ordre de dégâts. Il y a un vide sur la dernière étagère, et la trace d’une brûlure exactement de cette taille."
+msgstr "Sorted by damage. There is a gap on the last shelf, and a scorch mark of exactly that size."
+
+#: WorldController.Dungeons
+msgid "Ressors, ou bats le maître : le butin est à toi. Tombe, et la moitié y reste."
+msgstr "Get out, or beat the master: the loot is yours. Fall, and half stays there."
+
+#: VillageMenu
+msgid "Rien d'inutile dans ton sac. Bravo."
+msgstr "Nothing useless in your bag. Well done."
+
+#: CombatController.Goals
+msgid "Rituel {0} / {1} : blesse {2}, il lâchera prise"
+msgstr "Ritual {0} / {1}: hurt {2} and it breaks"
+
+#: Items/odd_button:Description
+msgid "Son jumeau est sûrement sur l’autre gobelin."
+msgstr "Its twin is surely on the other goblin."
+
+#: Villagers/Capital/theophane:Name
+msgid "Théophane"
+msgstr "Théophane"
+
+#: Items/matted_tuft:Name
+msgid "Touffe emmêlée"
+msgstr "Matted tuft"
+
+#: HouseZelie
+msgid "Toujours sanglés, après toutes ces années. Tout défaire, ce serait habiter ici."
+msgstr "Still strapped, after all these years. To unpack everything would be to live here."
+
+#: HouseGarrun
+msgid "Tous ratés. Chacun porte une date, au poinçon. Garrun appelle ça son école."
+msgstr "All failures. Each one bears a stamped date. Garrun calls it his school."
+
+#: HouseGuards
+msgid "Trois lances de cérémonie. La plus usée sert à décrocher le linge."
+msgstr "Three ceremonial spears. The most worn one is used to take down the washing."
+
+#: HouseMarthe
+msgid "Trois piles. « Rentrés ». « En retard ». La troisième n’a pas d’étiquette, et on l’a posée face contre table."
+msgstr "Three piles. “Back”. “Late”. The third has no label, and lies face down."
+
+#: HouseYsolde
+msgid "Tu frappes très doucement. Avec Ysolde, c’est une habitude que tout le village a prise."
+msgstr "You knock very softly. With Ysolde, it is a habit the whole village has picked up."
+
+#: HouseTower
+msgid "Tu frappes. Au-dessus de la porte, une petite lumière bleue s’ouvre, te regarde, et se referme."
+msgstr "You knock. Above the door, a small blue light opens, looks at you, and closes."
+
+#: HouseFerrand
+msgid "Tu frappes. La porte est chaude. Derrière, quelqu’un souffle comme un foyer qu’on couvre pour la nuit."
+msgstr "You knock. The door is hot. Behind it, someone breathes like a hearth banked for the night."
+
+#: HouseGarrun
+msgid "Tu frappes. La porte vibre toute seule, au rythme de ce qui dort derrière."
+msgstr "You knock. The door shakes by itself, to the rhythm of whatever sleeps behind it."
+
+#: HouseMarket
+msgid "Tu frappes. Quelqu’un tire une lame, quelqu’un d’autre dit « laisse, c’est sûrement un client »."
+msgstr "You knock. Someone draws a blade, someone else says “leave it, it’s surely a customer”."
+
+#: HouseGarance
+msgid "Tu frappes. Rien. Au-dessus de toi, une tuile glisse, hésite, et se remet en place."
+msgstr "You knock. Nothing. Above you, a tile slips, hesitates, and settles back."
+
+#: HouseFirmin
+msgid "Tu frappes. Rien. Une feuille se tourne, quelque part sous un oreiller."
+msgstr "You knock. Nothing. A page turns, somewhere under a pillow."
+
+#: HouseJehanne
+msgid "Tu frappes. Un coup de marteau te répond, un seul, sans doute par réflexe."
+msgstr "You knock. A hammer blow answers, just one, surely by reflex."
+
+#: HouseLeopold
+msgid "Tu frappes. Une canne frappe le plancher en retour, deux fois. Dans ce quartier, cela veut dire non."
+msgstr "You knock. A cane raps the floor in return, twice. In this district, that means no."
+
+#: HouseDorn
+msgid "Tu frappes. « Combien êtes-vous ? » demande quelqu’un sans se réveiller."
+msgstr "You knock. “How many are you?” someone asks without waking."
+
+#: HouseMarthe
+msgid "Tu frappes. « C’est fermé », répond une voix qui dort encore. « La taverne aussi. Surtout la taverne. »"
+msgstr "You knock. “We’re closed,” answers a voice still asleep. “The tavern too. Especially the tavern.”"
+
+#: HouseMill
+msgid "Tu frappes. « C’est grave ? » Tu réfléchis. « Alors demain. »"
+msgstr "You knock. “Is it serious?” You think about it. “Tomorrow, then.”"
+
+#: HouseWeavers
+msgid "Tu frappes. « C’est ouvert ! » Puis : « Non, c’est faux, je rêvais. »"
+msgstr "You knock. “It’s open!” Then: “No, it isn’t, I was dreaming.”"
+
+#: HouseZelie
+msgid "Tu frappes. « Demain ! Tout est moins cher demain ! » Puis plus rien."
+msgstr "You knock. “Tomorrow! Everything’s cheaper tomorrow!” Then nothing."
+
+#: HouseCarpenter
+msgid "Tu frappes. « Deux cent douze, deux cent treize… » Quelqu’un compte en dormant. Mieux vaut ne pas l’interrompre."
+msgstr "You knock. “Two hundred and twelve, two hundred and thirteen…” Someone counts in their sleep. Better not interrupt."
+
+#: HouseLamps
+msgid "Tu frappes. « L’un de nous deux dort », répond une voix. Impossible de savoir laquelle."
+msgstr "You knock. “One of us is asleep,” a voice answers. No telling which."
+
+#: HouseGuards
+msgid "Tu frappes. « Mot de passe ? » grogne quelqu’un. Il n’y a pas de mot de passe. Il se rendort, satisfait."
+msgstr "You knock. “Password?” someone grunts. There is no password. They go back to sleep, satisfied."
+
+#: HouseOdric
+msgid "Tu frappes. À l’intérieur, un ronflement s’arrête, écoute, puis reprend, un ton plus prudent."
+msgstr "You knock. Inside, a snore stops, listens, then resumes, a little more carefully."
+
+#: HouseCorvin
+msgid "Tu lèves la main pour frapper. « Non », dit la porte, ou quelqu’un derrière."
+msgstr "You raise your hand to knock. “No,” says the door, or someone behind it."
+
+#: WorldController.Dungeons
+msgid "Tu reconnais l'odeur. Les salles vidées le sont encore. Pas pour longtemps."
+msgstr "You know this smell. The cleared rooms are still empty. Not for long."
+
+#: InnRoom
+msgid "UNE CHAMBRE À L'AUBERGE"
+msgstr "A ROOM AT THE INN"
+
+#: HouseLeopold
+msgid "Un ancêtre à grand chapeau, la main sur une épée. En s’approchant : c’est Léopold, il y a cinquante ans, et l’épée est une canne."
+msgstr "An ancestor in a great hat, hand on a sword. Up close: it is Léopold, fifty years ago, and the sword is a cane."
+
+#: HouseDorn
+msgid "Un casque bosselé, trop petit pour Dorn. On l’a astiqué ce matin."
+msgstr "A dented helmet, too small for Dorn. It was polished this morning."
+
+#: HouseOdric
+msgid "Un coffre cloué au plancher, au pied du lit. Odric dort les orteils dessus. Le couvercle a fini par prendre la forme."
+msgstr "A chest nailed to the floor at the foot of the bed. Odric sleeps with his toes on it. The lid has taken their shape."
+
+#: Villagers/Capital/theophane:Text
+msgid "Un os cassé se répare en six semaines. L’orgueil, j’attends encore un cas."
+msgstr "A broken bone mends in six weeks. Pride, I’m still waiting for a case."
+
+#: HouseCarpenter
+msgid "Un petit berceau, pas encore fini. Pas de nom sur la commande. Les copeaux sont balayés avec beaucoup de soin."
+msgstr "A small cradle, not finished yet. No name on the order. The shavings are swept with great care."
+
+#: HouseTower
+msgid "Un éclat de cristal flotte dans l’une d’elles. Sur l’étiquette : « Le sixième. Ne rien dire. »"
+msgstr "A crystal shard floats in one of them. The label reads: “The sixth. Say nothing.”"
+
+#: HouseFerrand
+msgid "Une braise de la grande forge, rapportée chaque soir dans un seau. Il dit que c’est pour la chaleur."
+msgstr "An ember from the great forge, brought back each evening in a bucket. He says it is for the warmth."
+
+#: HouseJehanne
+msgid "Une enclume de voyage, à la maison. Autour, le plancher est couvert de clous. Tous droits, sauf un, qu’elle a gardé."
+msgstr "A travelling anvil, at home. Around it, the floor is covered with nails. All straight but one, which she kept."
+
+#: Infirmary
+msgid "Une encoche par patient. Certaines sont barrées. Personne ne te dira lesquelles."
+msgstr "One notch per patient. Some are crossed out. Nobody will tell you which."
+
+#: HouseGarance
+msgid "Une girouette en forme de coq. Elle manque sûrement à quelqu’un, sur un toit pas très loin."
+msgstr "A weathercock. Somebody surely misses it, on a roof not far away."
+
+#: WorldController.Death
+msgid "Une main tendue, quelques pièces en moins."
+msgstr "A helping hand, a few coins fewer."
+
+#: HouseLeopold
+msgid "Une par jour de la semaine, sauf deux. « Ces jours-là, dit la petite plaque, je marche droit. »"
+msgstr "One for each day of the week, except two. “On those days,” says the little plate, “I walk straight.”"
+
+#: HouseGuards
+msgid "Une selle de rechange. On a brodé dessous, très petit, le nom de tous les chevaux qui l’ont portée."
+msgstr "A spare saddle. Underneath, embroidered very small, are the names of every horse that wore it."
+
+#: InnRoom
+msgid "Une vache, de face. Où que tu ailles dans la pièce, elle s'en moque."
+msgstr "A cow, seen from the front. Wherever you go in the room, she does not care."
+
+#: HouseWeavers
+msgid "Une étoffe bleue, à moitié faite. C’est exactement le bleu des bannières, et ce n’est pas une bannière."
+msgstr "Blue cloth, half done. It is exactly the blue of the banners, and it is not a banner."
+
+#: VillageMenu
+msgid "VENDRE LA CAMELOTE  ·  {0}"
+msgstr "SELL THE JUNK  ·  {0}"
+
+#: HandsStage
+msgid "VISE L’ÉTOILE   ·   {0} : PASSER"
+msgstr "AIM FOR THE STAR   ·   {0}: SKIP"
+
+#: Items/goblin_spoon:Description
+msgid "Volée trois fois. Par des gobelins, à des gobelins."
+msgstr "Stolen three times. By goblins, from goblins."
+
+#: Villagers/ewald:Activity
+msgid "affûte des attelles"
+msgstr "sharpening splints"
+
+#: InnRoom
+msgid "descendre à la salle"
+msgstr "go down to the common room"
+
+#: Capital
+msgid "entrer au grand hall de la guilde"
+msgstr "enter the great guild hall"
+
+#: Capital
+msgid "entrer aux Trois Lanternes"
+msgstr "enter the Three Lanterns"
+
+#: Capital
+msgid "entrer chez Aliette et Gontran"
+msgstr "enter Aliette and Gontran's house"
+
+#: Capital
+msgid "entrer chez Barnabé et Ségolène"
+msgstr "enter Barnabé and Ségolène's house"
+
+#: Hamlet
+msgid "entrer chez Corvin"
+msgstr "enter Corvin's house"
+
+#: MineVillage
+msgid "entrer chez Dorn"
+msgstr "enter Dorn's house"
+
+#: Capital
+msgid "entrer chez Ferrand"
+msgstr "enter Ferrand's house"
+
+#: Capital
+msgid "entrer chez Garance"
+msgstr "enter Garance's house"
+
+#: MineVillage
+msgid "entrer chez Garrun"
+msgstr "enter Garrun's house"
+
+#: Capital
+msgid "entrer chez Hermeline et Roswitha"
+msgstr "enter Hermeline and Roswitha's house"
+
+#: Capital
+msgid "entrer chez Isidore et Mathurin"
+msgstr "enter Isidore and Mathurin's house"
+
+#: Capital
+msgid "entrer chez Jehanne"
+msgstr "enter Jehanne's house"
+
+#: Capital
+msgid "entrer chez Léopold"
+msgstr "enter Léopold's house"
+
+#: Hamlet
+msgid "entrer chez Marthe et Elwen"
+msgstr "enter Marthe and Elwen's house"
+
+#: Capital
+msgid "entrer chez Odile et Radegonde"
+msgstr "enter Odile and Radegonde's house"
+
+#: Hamlet
+msgid "entrer chez Odric"
+msgstr "enter Odric's house"
+
+#: MineVillage
+msgid "entrer chez Ysolde"
+msgstr "enter Ysolde's house"
+
+#: MineVillage
+msgid "entrer chez Zélie"
+msgstr "enter Zélie's house"
+
+#: Hamlet
+msgid "entrer chez le maire"
+msgstr "enter the mayor's house"
+
+#: Capital
+msgid "entrer dans la maison de la porte"
+msgstr "enter the gate house"
+
+#: Capital
+msgid "entrer dans la tour de Théodora"
+msgstr "enter Théodora's tower"
+
+#: MineVillage
+msgid "entrer à La Lampe Basse"
+msgstr "enter the Low Lamp"
+
+#: GuildHall
+msgid "entrer à l'infirmerie"
+msgstr "enter the infirmary"
+
+#: HouseGarance
+msgid "lire le mot sur la table"
+msgstr "read the note on the table"
+
+#: HouseFirmin
+msgid "lire le registre ouvert"
+msgstr "read the open ledger"
+
+#: GuildHall
+msgid "lire le tableau de quêtes"
+msgstr "read the quest board"
+
+#: GuildHall
+msgid "lire les annonces des groupes"
+msgstr "read the group notices"
+
+#: HouseOdric
+msgid "lire les étiquettes des caisses"
+msgstr "read the labels on the crates"
+
+#: WorldController.Outing
+msgid "là où tu es tombé"
+msgstr "where you fell"
+
+#: HouseFamily
+msgid "ouvrir ton coffre"
+msgstr "open your chest"
+
+#: Villagers/philippa:Activity
+msgid "recompte les bandages"
+msgstr "recounting the bandages"
+
+#: HouseMarket
+msgid "regarder la balance"
+msgstr "look at the scales"
+
+#: HouseFamily
+msgid "regarder la carte"
+msgstr "look at the map"
+
+#: HouseFerrand
+msgid "regarder la cheminée"
+msgstr "look at the fireplace"
+
+#: HouseWeavers
+msgid "regarder la corde à linge"
+msgstr "look at the clothesline"
+
+#: HouseGarance
+msgid "regarder la girouette"
+msgstr "look at the weathercock"
+
+#: HouseJehanne
+msgid "regarder la petite enclume"
+msgstr "look at the small anvil"
+
+#: HouseGarrun
+msgid "regarder la réserve de bois"
+msgstr "look at the woodpile"
+
+#: HouseGuards
+msgid "regarder la selle"
+msgstr "look at the saddle"
+
+#: HouseDorn
+msgid "regarder le casque sur la table"
+msgstr "look at the helmet on the table"
+
+#: HouseYsolde
+msgid "regarder le ciel peint"
+msgstr "look at the painted sky"
+
+#: HouseOdric
+msgid "regarder le coffre au pied du lit"
+msgstr "look at the chest by the bed"
+
+#: Infirmary
+msgid "regarder le lit de camp"
+msgstr "look at the camp bed"
+
+#: HouseWeavers
+msgid "regarder le métier à tisser"
+msgstr "look at the loom"
+
+#: HouseLeopold
+msgid "regarder le portrait"
+msgstr "look at the portrait"
+
+#: HouseZelie
+msgid "regarder le reste des ballots"
+msgstr "look at the rest of the bundles"
+
+#: InnRoom
+msgid "regarder le tableau"
+msgstr "look at the painting"
+
+#: HouseMarthe
+msgid "regarder le vaisselier"
+msgstr "look at the dresser"
+
+#: HouseZelie
+msgid "regarder les ballots"
+msgstr "look at the bundles"
+
+#: HouseFamily
+msgid "regarder les bottes"
+msgstr "look at the boots"
+
+#: HouseLeopold
+msgid "regarder les cannes"
+msgstr "look at the canes"
+
+#: HouseCorvin
+msgid "regarder les fioles"
+msgstr "look at the vials"
+
+#: HouseLamps
+msgid "regarder les lampes"
+msgstr "look at the lamps"
+
+#: HouseGuards
+msgid "regarder les lances"
+msgstr "look at the spears"
+
+#: HouseGarrun
+msgid "regarder les lingots"
+msgstr "look at the ingots"
+
+#: HouseCorvin
+msgid "regarder les livres"
+msgstr "look at the books"
+
+#: HouseFerrand
+msgid "regarder les marteaux"
+msgstr "look at the hammers"
+
+#: HouseYsolde
+msgid "regarder les mèches"
+msgstr "look at the fuses"
+
+#: HouseMarthe
+msgid "regarder les piles de rapports"
+msgstr "look at the piles of reports"
+
+#: HouseMill
+msgid "regarder les remèdes"
+msgstr "look at the remedies"
+
+#: HouseMarket
+msgid "regarder les épées au mur"
+msgstr "look at the swords on the wall"
+
+#: Infirmary
+msgid "regarder les étagères"
+msgstr "look at the shelves"
+
+#: HouseCarpenter
+msgid "regarder l’ardoise"
+msgstr "look at the slate"
+
+#: HouseCarpenter
+msgid "regarder l’ouvrage sur l’établi"
+msgstr "look at the work on the bench"
+
+#: HouseFamily
+msgid "regarder tes souvenirs"
+msgstr "look at your keepsakes"
+
+#: Villagers/Capital/theophane:Activity
+msgid "relit ses notes. Pas ses patients"
+msgstr "rereading the notes. Not the patients"
+
+#: Hamlet
+msgid "rentrer chez toi"
+msgstr "go home"
+
+#: MineVillage
+msgid "s’entraîner au mannequin"
+msgstr "train with the dummy"
+
+#: Capital
+msgid "s’entraîner avec la garde"
+msgstr "train with the guard"
+
+#: HouseFamily
+msgid "te coucher"
+msgstr "go to bed"
+
+#: Hamlet
+msgid "travailler à l'atelier"
+msgstr "work at the workshop"
+
+#: MineVillage
+msgid "travailler à la fonderie"
+msgstr "work at the foundry"
+
+#: Capital
+msgid "travailler à la grande forge"
+msgstr "work at the great forge"
+
+#: MineVillage
+msgid "voir les ballots de la colporteuse"
+msgstr "browse the peddler's bundles"
+
+#: Capital
+msgid "voir les chevaux"
+msgstr "see the horses"
+
+#: Capital
+msgid "voir les étals de la grand-place"
+msgstr "browse the market square stalls"
+
+#: CombatHud.HeroPanel
+msgid "{0} / {1} KG"
+msgstr "{0} / {1} KG"
+
+#: HandsStage
+msgid "{0} QUAND LE CERCLE TOUCHE L’ÉTOILE"
+msgstr "{0} WHEN THE RING TOUCHES THE STAR"
+
+#: VillageMenu
+msgid "{0} bricoles qui ne servent à rien d'autre."
+msgstr "{0} odds and ends that are good for nothing else."
+
+#: WorldController.Outing
+msgid "{0}, {1} : c’est à toi.{2}"
+msgstr "{0}, {1}: it’s yours.{2}"
+
+#: WorldController.Dungeons
+msgid "{0}{1} : {2}.{3}{4}\nLe maître est tombé : tout ton butin est acquis."
+msgstr "{0}{1}: {2}.{3}{4}\nThe master has fallen: all your loot is safe."
+
+#: HouseOdric
+msgid "« Fragile ». « Très fragile ». « Vendu ». La troisième est vide."
+msgstr "“Fragile”. “Very fragile”. “Sold”. The third is empty."
+
+#: HouseGarance
+msgid "« La soupe est sur le feu. Tu es en retard. Maman. » Dessous, une autre écriture : « Toi aussi. »"
+msgstr "“Soup is on the fire. You are late. Mum.” Below, in another hand: “So are you.”"
+
+#: Infirmary
+msgid "« Os, tome 1 ». « Os, tome 2 ». « Os, ceux qui restent »."
+msgstr "“Bones, volume 1”. “Bones, volume 2”. “Bones, the leftover ones”."
+
+#: WorldController.Waking
+msgid "« Pour le dérangement. »"
+msgstr "“For the trouble.”"
+
+#: HouseFirmin
+msgid "« Tuiles du beffroi : 1 406. » Page suivante : « Tuiles du beffroi : 1 405. » La page d’après est soulignée deux fois."
+msgstr "“Belfry tiles: 1,406.” Next page: “Belfry tiles: 1,405.” The page after is underlined twice."
+
+#: WorldController.Waking
+msgid "« Ça respire. La prochaine fois, on esquive. »"
+msgstr "“Still breathing. Next time, we dodge.”"
+
+#: CampMenu
+msgid "À JEUN"
+msgstr "HUNGRY"
+
+#: Villagers/ewald:Text
+msgid "Ça va piquer. Je dis ça, c’est pour le voisin de lit, il est sensible."
+msgstr "This will sting. I’m only saying it for the next bed over, they’re sensitive."
+
+#: Items/dull_scale:Name
+msgid "Écaille terne"
+msgstr "Dull scale"
+
+#: Items/shell_shard:Name
+msgid "Éclat de carapace"
+msgstr "Shell shard"
+
+#: VillageMenu
+msgid "VENDRE LA CAMELOTE"
+msgstr "SELL THE JUNK"
+
+#: glass_done
+msgid "cueillir au jardin sous verre"
+msgstr "pick in the glasshouse"
+
+#: dyke_done
+msgid "cueillir au potager"
+msgstr "pick in the vegetable garden"
+
+#: essarts_guild_done
+msgid "entrer dans la guilde"
+msgstr "enter the guild"
+
+#: bath_done
+msgid "entrer dans le bain"
+msgstr "get into the bath"
+
+#: essarts_feast
+msgid "jouer au jeu de la fête"
+msgstr "play the feast game"
+
+#: coach_capital
+msgid "prendre la carriole"
+msgstr "take the coach"
+
+#: winch_done
+msgid "prendre ta part à la benne"
+msgstr "take your share from the hopper"
+
+#: house_done
+msgid "regarder ce qu’on a laissé sur le seuil"
+msgstr "look at what was left on the doorstep"
+
+#: stall_open
+msgid "regarder l'emplacement vide"
+msgstr "look at the empty spot"
+
+#: bell_done
+msgid "regarder la cloche"
+msgstr "look at the bell"
+
+#: dyke_open
+msgid "regarder la digue crevée"
+msgstr "look at the broken dyke"
+
+#: house_open
+msgid "regarder la maison brûlée"
+msgstr "look at the burnt house"
+
+#: bell_open
+msgid "regarder la vieille cloche"
+msgstr "look at the old bell"
+
+#: bath_building
+msgid "regarder le chantier"
+msgstr "look at the building site"
+
+#: bath_open
+msgid "regarder le tuyau qui goutte"
+msgstr "look at the dripping pipe"
+
+#: winch_open
+msgid "regarder le vieux treuil"
+msgstr "look at the old winch"
+
+#: HouseLamps
+msgid "regarder les caisses de pommes"
+msgstr "look at the crates of apples"
+
+#: glass_open
+msgid "regarder les caisses de vitres"
+msgstr "look at the crates of glass panes"
+
+#: bell_building
+msgid "regarder les charpentiers"
+msgstr "look at the carpenters"
+
+#: square_open
+msgid "regarder les piquets"
+msgstr "look at the stakes"
+
+#: square_done
+msgid "souffler sur le banc"
+msgstr "catch your breath on the bench"
+
+#: essarts_feast
+msgid "t’asseoir à la grande table"
+msgstr "sit down at the great table"
+
+#: stall_done
+msgid "voir l'étal d'Aubrée"
+msgstr "browse Aubrée's stall"
+
+#: Hamlet
+msgid "voir l'étal du marchand"
+msgstr "browse the merchant's stall"

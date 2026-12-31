@@ -867,7 +867,62 @@ def knacker_door():
     return b.finish("knacker_door")
 
 
+def cot():
+    """Lit de camp : deux perches, trois croisillons, une toile tendue, une couverture pliée au pied. Mêmes cotes qu'un lit."""
+    b = Builder()
+    for x in (-.46, .46):
+        tavern.rod(b, (x, -.06, .44), (x, -2.06, .44), .032, "colombage", sides=7)
+    for y in (-.22, -1.06, -1.90):
+        for s in (-1, 1):
+            tavern.rod(b, (s * .46, y - .03 * s, .44), (-s * .40, y - .03 * s, 0), .026, "bois", sides=6)
+    prism(b, [Vector((x, -.08, z)) for x, z in ((-.47, .47), (-.24, .425), (.24, .425), (.47, .47), (.47, .45), (.24, .405), (-.24, .405), (-.47, .45))], Vector((0, -1.96, 0)), "drap")
+    prism(b, [Vector((x, -.14, z)) for x, z in ((-.30, .43), (.30, .43), (.24, .54), (-.24, .54))], Vector((0, -.34, 0)), "toile_creme")
+    for k, (z0, z1) in enumerate(((.445, .50), (.50, .55))):
+        box(b, -.44 + .02 * k, -2.02 + .03 * k, z0, .44 - .02 * k, -1.62 - .02 * k, z1, "laine_verte" if k == 0 else "laine_bleue")
+    return b.finish("cot")
+
+
+def screen():
+    """Paravent de toile : trois panneaux en accordéon."""
+    b = Builder()
+    points = [(-.98, 0), (-.34, -.26), (.34, 0), (.98, -.26)]
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        for z in (.10, 1.66):
+            tavern.rod(b, (x0, y0, z), (x1, y1, z), .022, "colombage", sides=5)
+        way = Vector((x1 - x0, y1 - y0, 0))
+        side = Vector((-way.y, way.x, 0)).normalized() * .008
+        a, c = Vector((x0, y0, .14)) + way * .05, Vector((x0, y0, .14)) + way * .95
+        prism(b, [a - side, c - side, c + side, a + side], Vector((0, 0, 1.49)), "drap")
+    for x, y in points:
+        tavern.rod(b, (x, y, 0), (x, y, 1.74), .028, "colombage", sides=6)
+    return b.finish("screen")
+
+
+def infirmary_door():
+    """Dans le hall : une porte claire à hublot, et dessous l'enseigne, une fiole bleue pendue à sa potence."""
+    b = Builder()
+    for x0, x1 in ((-.80, -.64), (.64, .80)):
+        box(b, x0, -.16, 0, x1, 0, 2.16, "colombage")
+    box(b, -.90, -.20, 2.16, .90, 0, 2.36, "colombage")
+    for k in range(4):
+        box(b, -.64 + k * .32 + .005, -.09, .02, -.64 + (k + 1) * .32 - .005, -.02, 2.15, ("plancher", "plancher_b")[k % 2])
+    for z in (.30, 1.86):
+        box(b, -.62, -.115, z, .62, -.08, z + .08, "bois")
+    box(b, -.24, -.12, 1.30, .24, -.085, 1.70, "colombage")
+    box(b, -.18, -.13, 1.36, .18, -.115, 1.64, "drap")
+    tavern.rod(b, (.52, -.13, .94), (.52, -.13, 1.16), .022, "cuivre", sides=6)
+    tavern.rod(b, (0, -.10, 2.94), (0, -.62, 2.94), .022, "metal", sides=6)
+    tavern.rod(b, (0, -.10, 2.66), (0, -.40, 2.94), .016, "metal", sides=5)
+    tavern.rod(b, (0, -.52, 2.94), (0, -.52, 2.82), .010, "metal", sides=5)
+    cylinder(b, 0, -.52, 2.76, 2.83, .045, "bois", segments=7)
+    cylinder(b, 0, -.52, 2.66, 2.76, .035, "fiole", segments=8)
+    cylinder(b, 0, -.52, 2.58, 2.66, .125, "fiole", segments=8, top_radius=.035)
+    cylinder(b, 0, -.52, 2.44, 2.58, .100, "fiole", segments=8, top_radius=.125)
+    return b.finish("infirmary_door")
+
+
 MODELS = {
+    "cot": cot, "screen": screen, "infirmary_door": infirmary_door,
     "slab": slab, "wall_blades": blade_wall, "wall_hooks": hook_rail, "hide_frame": hide_frame, "bone_crate": bone_crate, "core_vise": core_vise, "knacker_door": knacker_door,
     **{f"{style}_floor": (lambda style=style: floor(style)) for style in STYLES},
     **{f"{style}_{side}": (lambda style=style, side=side: wall(style, side)) for style in STYLES for side in ("north", "south", "east", "west")},

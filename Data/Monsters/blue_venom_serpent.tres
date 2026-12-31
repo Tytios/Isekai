@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/venom_jet.tres" id="r8"]
 [ext_resource type="Resource" path="res://Data/Cards/serpent_coil.tres" id="r9"]
 [ext_resource type="Resource" path="res://Data/Cards/skill_acid_spit.tres" id="r10"]
+[ext_resource type="Resource" path="res://Data/Items/dull_scale.tres" id="j_dull_scale"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -39,6 +40,13 @@ Max = 2
 script = ExtResource("r2")
 Item = ExtResource("r4")
 Chance = 0.15
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_dull_scale"]
+script = ExtResource("r2")
+Item = ExtResource("j_dull_scale")
+Chance = 0.6
 Min = 1
 Max = 1
 
@@ -71,4 +79,4 @@ WildDistance = 30
 SkillCard = ExtResource("r10")
 SkillDropChance = 0.05
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("jl_dull_scale")]

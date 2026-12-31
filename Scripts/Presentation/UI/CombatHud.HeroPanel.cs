@@ -156,12 +156,28 @@ public partial class CombatHud
         _burden.AddThemeStyleboxOverride("panel", back);
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 7);
-        var weight = new Control { CustomMinimumSize = new Vector2(20f, 22f), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        Control weight = _burdenSign = new Control { CustomMinimumSize = new Vector2(34f, 32f), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
         weight.Draw += () =>
         {
-            // Un poids de balance : l'anneau, et la masse.
-            weight.DrawArc(new Vector2(10f, 5f), 3.5f, 0f, Mathf.Tau, 16, Inks.Text, 2f, true);
-            weight.DrawColoredPolygon(new Vector2[] { new(5f, 8f), new(15f, 8f), new(19f, 21f), new(1f, 21f) }, Inks.Text);
+            // Un poids de balance qui se remplit : vide quand on commence à peiner, plein quand on ne peut plus avancer.
+            Color ink = _load >= Isekai.Simulation.Progression.Burden.Crushed ? new Color(1f, 0.36f, 0.32f) : Isekai.Simulation.Progression.Burden.CanSprint(_load) ? Inks.Gold : Inks.Ember;
+            float full = Mathf.Clamp((float)((_load - 1) / (Isekai.Simulation.Progression.Burden.Crushed - 1)), 0.08f, 1f);
+            Vector2[] mass = { new(9f, 11f), new(25f, 11f), new(31f, 30f), new(3f, 30f) };
+            float top = Mathf.Lerp(30f, 11f, full), inset = Mathf.Lerp(0f, 6f, full);
+            weight.DrawColoredPolygon(mass, ink with { A = 0.22f });
+            weight.DrawColoredPolygon(new Vector2[] { new(3f + inset, top), new(31f - inset, top), new(31f, 30f), new(3f, 30f) }, ink);
+            weight.DrawPolyline(new[] { mass[0], mass[1], mass[2], mass[3], mass[0] }, ink, 2f, true);
+            weight.DrawArc(new Vector2(17f, 6f), 4.5f, 0f, Mathf.Tau, 20, ink, 2.5f, true);
+            if (!Isekai.Simulation.Progression.Burden.CanSprint(_load))
+            {
+                // Une barre en travers : plus de course ; une seconde : plus un pas.
+                weight.DrawLine(new Vector2(4f, 4f), new Vector2(30f, 30f), Inks.Text, 3f, true);
+            }
+
+            if (_load >= Isekai.Simulation.Progression.Burden.Crushed)
+            {
+                weight.DrawLine(new Vector2(30f, 4f), new Vector2(4f, 30f), Inks.Text, 3f, true);
+            }
         };
         _burdenText = new Label { ThemeTypeVariation = "NoticeLabel" }.Tint(Inks.Text);
         row.AddChild(weight);
@@ -172,6 +188,8 @@ public partial class CombatHud
 
     private PanelContainer _burden = null!;
     private Label _burdenText = null!;
+    private Control _burdenSign = null!;
+    private double _load;
 
     public bool ShowsBurden => _burden.Visible;
 
@@ -183,7 +201,15 @@ public partial class CombatHud
         _burden.Visible = load > 1;
         if (load > 1)
         {
-            string text = $"{kilos:0} / {capacity:0} KG" + (load >= Isekai.Simulation.Progression.Burden.Crushed ? "  ·  TROP LOURD POUR AVANCER" : Isekai.Simulation.Progression.Burden.CanSprint(load) ? string.Empty : "  ·  PLUS DE COURSE");
+            // Replié, le signe suffit ; déplié, on veut le compte.
+            _burdenText.Visible = _heroOpen;
+            string text = $"{kilos:0} / {capacity:0} KG";
+            if (Mathf.Abs(_load - load) > 0.005)
+            {
+                _load = load;
+                _burdenSign.QueueRedraw();
+            }
+
             if (_burdenText.Text != text)
             {
                 _burdenText.Text = text;

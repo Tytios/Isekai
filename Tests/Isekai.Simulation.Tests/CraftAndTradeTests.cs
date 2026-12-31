@@ -283,9 +283,9 @@ public class CraftAndTradeTests
     public void Death_AlwaysLeavesAFreeWayBack()
     {
         IReadOnlyList<ReturnTerms> poor = DeathReturn.Options(0, 1, 10, healerHelps: false);
-        Assert.Equal(new[] { ReturnPlace.Hamlet, ReturnPlace.Inn, ReturnPlace.Guild }, poor.Select(o => o.Place));
-        Assert.False(poor.Single(o => o.Place == ReturnPlace.Inn).Affordable);
-        Assert.True(poor.Count(o => o.Affordable) >= 2);
+        Assert.Equal(new[] { ReturnPlace.Hamlet, ReturnPlace.Guild }, poor.Select(o => o.Place));
+        Assert.DoesNotContain(DeathReturn.Options(500, 1, null, healerHelps: false), o => o.Place == ReturnPlace.Inn);
+        Assert.Contains(DeathReturn.Options(20, 1, 10, healerHelps: false), o => o.Place == ReturnPlace.Inn && o.GoldCost == 20);
 
         IReadOnlyList<ReturnTerms> rich = DeathReturn.Options(43, 2, 10, healerHelps: true);
         Assert.Equal(5, rich.Single(o => o.Place == ReturnPlace.Healer).GoldCost);

@@ -39,7 +39,7 @@ foreach (string file in Directory.EnumerateFiles(Path.Combine(root, "Scripts"), 
         bool chain = node is BinaryExpressionSyntax { RawKind: (int)SyntaxKind.AddExpression } b && Pieces(b).Any(p => p is InterpolatedStringExpressionSyntax || p.IsKind(SyntaxKind.StringLiteralExpression));
         if (!chain && node is not InterpolatedStringExpressionSyntax && !node.IsKind(SyntaxKind.StringLiteralExpression)) continue;
         if (node.Parent is BinaryExpressionSyntax { RawKind: (int)SyntaxKind.AddExpression } up) continue;
-        if (Skipped(node)) continue;
+        if (Skipped(node) || file.EndsWith("Glyphs.cs")) continue; // là, le français sert à reconnaître un bouton
         int hole = 0;
         var text = new StringBuilder();
         foreach (var piece in chain ? Pieces((BinaryExpressionSyntax)node) : [(ExpressionSyntax)node])
@@ -87,7 +87,7 @@ foreach (string file in Directory.EnumerateFiles(Path.Combine(root, "Data"), "*.
 
 foreach (string file in Directory.EnumerateFiles(Path.Combine(root, "Scenes"), "*.tscn", SearchOption.AllDirectories).Order())
 {
-    foreach (Match m in Regex.Matches(File.ReadAllText(file), "^(?:text|tooltip_text|placeholder_text) = \"((?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.Multiline))
+    foreach (Match m in Regex.Matches(File.ReadAllText(file), "^(?:text|tooltip_text|placeholder_text|Title|Asleep|metadata/(?:prompt|text)) = \"((?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.Multiline))
     {
         Add(m.Groups[1].Value.Replace("\\n", "\n").Replace("\\\"", "\""), Path.GetFileNameWithoutExtension(file));
     }

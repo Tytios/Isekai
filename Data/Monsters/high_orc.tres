@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://Data/Cards/orc_cleave.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Cards/orc_crush.tres" id="r11"]
 [ext_resource type="Resource" path="res://Data/Cards/orc_warcry.tres" id="r12"]
+[ext_resource type="Resource" path="res://Data/Items/holey_sock.tres" id="j_holey_sock"]
+[ext_resource type="Resource" path="res://Data/Items/rotten_tooth.tres" id="j_rotten_tooth"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -70,6 +72,20 @@ Chance = 0.04
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_holey_sock"]
+script = ExtResource("r4")
+Item = ExtResource("j_holey_sock")
+Chance = 0.3
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_rotten_tooth"]
+script = ExtResource("r4")
+Item = ExtResource("j_rotten_tooth")
+Chance = 0.6
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r8")
 Id = "high_orc"
@@ -94,4 +110,4 @@ WanderRadius = 2
 WildDistance = 95
 CompanionCount = 1
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_cursed_gauntlets")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_cursed_gauntlets"), SubResource("jl_holey_sock"), SubResource("jl_rotten_tooth")]

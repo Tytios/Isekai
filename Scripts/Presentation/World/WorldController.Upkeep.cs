@@ -31,11 +31,13 @@ public partial class WorldController
     private string NameOfGear(string id) => _weaponsById.TryGetValue(id, out WeaponResource? weapon) ? weapon.Name : ItemName(id);
 
     /// <summary>Dégâts d'une arme dans son état actuel. Une arme prêtée est toujours bien entretenue.</summary>
-    private int PowerOf(WeaponResource weapon) => weapon.Power - (_trialWeapon is null ? _upkeep.PowerPenalty(weapon.Id, SolidityOf(weapon.Id)) : 0);
+    private int PowerOf(WeaponResource weapon) => weapon.Power + (_trialWeapon is not null ? 0 : (_upkeep.IsPerfect(weapon.Id) ? HammerWork.PerfectPower : 0) - _upkeep.PowerPenalty(weapon.Id, SolidityOf(weapon.Id)));
 
     (int Left, int Full) IBagHost.SolidityOf(string id) => (_upkeep.Left(id, SolidityOf(id)), SolidityOf(id));
 
     bool IBagHost.IsPerfect(string id) => _upkeep.IsPerfect(id);
+
+    bool IBagHost.IsFine(string id) => _upkeep.IsFine(id);
 
     Condition IBagHost.ConditionOf(string id) => _upkeep.ConditionOf(id, SolidityOf(id));
 

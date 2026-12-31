@@ -498,7 +498,7 @@ public partial class OptionsPanel : VBoxContainer
 
     private static Button AddButton(Container parent, string text, Action onPressed)
     {
-        var button = new Button { Text = text, CustomMinimumSize = new Vector2(0, 40) };
+        var button = new Button { Text = text, CustomMinimumSize = new Vector2(0, 40) }.WithGlyph();
         button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         button.Pressed += onPressed;
         parent.AddChild(button);

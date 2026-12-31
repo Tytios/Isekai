@@ -103,7 +103,7 @@ public sealed partial class CombatSession
     }
 
     private Combatant? Nearest(Combatant combatant, int within)
-        => EnemiesOf(combatant).Where(e => e.Position.DistanceTo(combatant.Position) <= within).OrderBy(e => e.Position.DistanceTo(combatant.Position)).ThenBy(e => e.Hp).ThenBy(e => e.Id).FirstOrDefault();
+        => EnemiesOf(combatant).Where(e => e.Position.DistanceTo(combatant.Position) <= within).OrderBy(e => e.Position.DistanceTo(combatant.Position)).ThenBy(e => combatant.Position.ClockTo(e.Position)).FirstOrDefault();
 
     /// <summary>La case, juste derrière, qui éloigne de l'ennemi collé à soi ; aucune s'il n'y a personne ou pas la place.</summary>
     private HexCoord? LeapBackCell(Combatant combatant)

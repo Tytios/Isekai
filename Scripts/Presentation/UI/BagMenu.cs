@@ -74,6 +74,9 @@ public interface IBagHost
     /// <summary>Forgée sans un faux coup par le héros : une étoile sur sa case.</summary>
     bool IsPerfect(string id);
 
+    /// <summary>Un seul faux coup : une étoile d'argent.</summary>
+    bool IsFine(string id);
+
     /// <summary>Poids d'un exemplaire, en kilos.</summary>
     double WeightOf(string itemId);
 
@@ -126,6 +129,9 @@ public partial class BagMenu : CanvasLayer
 
     /// <summary>Taille de la fenêtre : elle ne doit pas bouger quand on parcourt les objets.</summary>
     public Vector2 WindowSize => _window.Size;
+
+    /// <summary>« Combien ? » tient en entier dans la fenêtre (contrôles automatiques).</summary>
+    public bool QuestionFits => _asking is not null && _window.GetGlobalRect().Encloses(_asking.GetGlobalRect());
 
     private PanelContainer _window = null!;
 
@@ -196,7 +202,7 @@ public partial class BagMenu : CanvasLayer
 
         _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(0f, 30f) }.Tint(Inks.Gold);
         outer.AddChild(_message);
-        var close = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        var close = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter }.WithGlyph();
         close.Pressed += Close;
         outer.AddChild(close);
         WindowDressing.Dress(window);
@@ -480,9 +486,9 @@ public partial class BagMenu : CanvasLayer
     /// </summary>
     private ItemSlot Worn(ItemSlot slot, string? id)
     {
-        if (id is not null && _host.IsPerfect(id))
+        if (id is not null && (_host.IsPerfect(id) || _host.IsFine(id)))
         {
-            slot.ShowStar();
+            slot.ShowStar(_host.IsPerfect(id));
         }
 
         if (id is not null && _host.SolidityOf(id) is { Full: > 0 } solidity && solidity.Left < solidity.Full)
@@ -494,7 +500,7 @@ public partial class BagMenu : CanvasLayer
     }
 
     private string SolidityText(string id) => _host.SolidityOf(id) is { Full: > 0 } solidity
-        ? $"{(_host.IsPerfect(id) ? "  ·  PIÈCE PARFAITE" : string.Empty)}  ·  Solidité {solidity.Left}/{solidity.Full}{(_host.ConditionOf(id) switch { Condition.Spent => ", hors d'usage", Condition.Worn => ", usée", _ => string.Empty })}"
+        ? $"{(_host.IsPerfect(id) ? "  ·  PIÈCE PARFAITE" : _host.IsFine(id) ? "  ·  BELLE PIÈCE" : string.Empty)}  ·  Solidité {solidity.Left}/{solidity.Full}{(_host.ConditionOf(id) switch { Condition.Spent => ", hors d'usage", Condition.Worn => ", usée", _ => string.Empty })}"
         : string.Empty;
 
     private void BuildBag()
@@ -525,9 +531,9 @@ public partial class BagMenu : CanvasLayer
         ItemResource? item = _host.Items.GetValueOrDefault(pile.ItemId);
         string key = $"item:{ItemText.PileKey(pile.ItemId, index)}";
         ItemSlot slot = Slot(key, item?.Icon, item?.Name ?? pile.ItemId, pile.Count > 1 ? $"×{pile.Count}" : string.Empty);
-        if (_host.IsPerfect(pile.ItemId))
+        if (_host.IsPerfect(pile.ItemId) || _host.IsFine(pile.ItemId))
         {
-            slot.ShowStar();
+            slot.ShowStar(_host.IsPerfect(pile.ItemId));
         }
 
         slot.GuiInput += input =>
@@ -719,7 +725,7 @@ public partial class BagMenu : CanvasLayer
 
         if (item.ToUse().IsUsable || item.TeachesRecipe || item.Mends > 0f)
         {
-            yield return ItemText.Action(item.TeachesRecipe ? "ÉTUDIER" : "UTILISER", () => After(_host.UseItem(item.Id), item.TeachesRecipe ? Sfx.Page : item.Mends > 0f ? Sfx.Craft : Sfx.Drink));
+            yield return ItemText.Action(item.TeachesRecipe ? "ÉTUDIER" : "UTILISER", () => After(_host.UseItem(item.Id), item.UseSound));
         }
 
         if (Isekai.Simulation.Town.Butchery.SpeciesOf(item.Id) is not null)

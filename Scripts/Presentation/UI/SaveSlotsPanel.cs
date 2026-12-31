@@ -179,7 +179,7 @@ public partial class SaveSlotsPanel : ColorRect
 
     private static Button MakeButton(string text, float width, Action pressed)
     {
-        var button = new Button { Text = text, CustomMinimumSize = new Vector2(width, 46), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        var button = new Button { Text = text, CustomMinimumSize = new Vector2(width, 46), SizeFlagsVertical = SizeFlags.ShrinkCenter }.WithGlyph();
         button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         button.Pressed += pressed;
         return button;

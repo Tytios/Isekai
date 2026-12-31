@@ -16,6 +16,8 @@
 [ext_resource type="Resource" path="res://Data/Cards/goblin_stab.tres" id="r11"]
 [ext_resource type="Resource" path="res://Data/Cards/goblin_stones.tres" id="r12"]
 [ext_resource type="Resource" path="res://Data/Monsters/hobgoblin.tres" id="r13"]
+[ext_resource type="Resource" path="res://Data/Items/goblin_spoon.tres" id="j_goblin_spoon"]
+[ext_resource type="Resource" path="res://Data/Items/odd_button.tres" id="j_odd_button"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -72,6 +74,20 @@ Chance = 0.12
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_goblin_spoon"]
+script = ExtResource("r4")
+Item = ExtResource("j_goblin_spoon")
+Chance = 0.5
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_odd_button"]
+script = ExtResource("r4")
+Item = ExtResource("j_odd_button")
+Chance = 0.45
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r9")
 Id = "goblin_raider"
@@ -94,9 +110,10 @@ Memory = 5.0
 AvoidLevelGap = 6
 WanderRadius = 2
 WildDistance = 0
+WildShare = 2
 EvolvesInto = ExtResource("r13")
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("jl_goblin_spoon"), SubResource("jl_odd_button")]
 WeaponDrops = [ExtResource("wd_rusty_dagger"), ExtResource("wd_dented_shield")]
 WeaponDropChance = 0.18
 Scavenges = true

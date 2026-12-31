@@ -633,16 +633,16 @@ public partial class WorldController : IBagHost, ICraftHost
     private async void CraftByHand(RecipeResource data, bool byHand, System.Action<string?> done)
     {
         bool owned = data.IsWeapon && _loadout.Owned.Contains(data.ResultId);
-        bool perfect = false;
+        int good = 0;
         bool pounds = data.Profession == Profession.Alchemist;
         if (byHand && _stage is { IsOpen: false } stage && data.HasHandGame && !owned && _crafts.Check(data.ToRecipe(), _inventory, Station) == CraftStatus.Ready)
         {
             var work = new HammerWork(_crafts.Level(data.Profession), new Isekai.Simulation.Common.SeededRandom(_random.Next(0, int.MaxValue)));
-            perfect = pounds ? await stage.Pound(ResultName(data), HeroHands, work, Station == CraftStation.Workshop) : await stage.Hammer(data, ResultName(data), HeroHands, work);
+            good = pounds ? await stage.Pound(ResultName(data), HeroHands, work, Station == CraftStation.Workshop) : await stage.Hammer(data, ResultName(data), HeroHands, work);
             _marks.Soil(data.NeedsMaster ? 0.35 : 0.12, PlaySeconds);
         }
 
-        done(Craft(data, perfect));
+        done(Craft(data, good));
     }
 
     private async void ShowGesture(string id)
@@ -674,8 +674,9 @@ public partial class WorldController : IBagHost, ICraftHost
         }
     }
 
-    private string? Craft(RecipeResource data, bool perfect = false)
+    private string? Craft(RecipeResource data, int good = 0)
     {
+        (bool perfect, bool fine) = (good >= HammerWork.Blows, good >= HammerWork.FineBlows);
         Recipe recipe = data.ToRecipe();
         int before = _crafts.Level(data.Profession);
         if (data.IsWeapon && _loadout.Owned.Contains(data.ResultId))
@@ -691,6 +692,7 @@ public partial class WorldController : IBagHost, ICraftHost
 
         Note(NoteKind.Craft, _itemsById.TryGetValue(data.ResultId, out ItemResource? made) ? made.Name : _weaponsById.TryGetValue(data.ResultId, out WeaponResource? forged) ? forged.Name : data.ResultId);
         string name = data.ResultId;
+        int extra = 0;
         if (data.IsWeapon && _weaponsById.TryGetValue(data.ResultId, out WeaponResource? weapon))
         {
             GainWeapon(weapon);
@@ -700,28 +702,37 @@ public partial class WorldController : IBagHost, ICraftHost
         else if (_itemsById.TryGetValue(data.ResultId, out ItemResource? item))
         {
             name = item.Name;
-            _toasts.Show(item.Icon, $"{item.Name}  +{data.Count}");
+            extra = SolidityOf(data.ResultId) > 0 || item.Gear != GearKind.None ? 0 : HammerWork.Extra(data.Count, good);
+            if (extra > 0)
+            {
+                _inventory.Add(data.ResultId, extra);
+            }
+
+            _toasts.Show(item.Icon, $"{item.Name}  +{data.Count + extra}");
         }
 
         if (SolidityOf(data.ResultId) > 0)
         {
-            // Une pièce parfaite s'use moins vite, et porte une étoile.
-            _upkeep.Forged(data.ResultId, perfect);
+            // Une belle pièce s'use moins vite, et porte une étoile.
+            _upkeep.Forged(data.ResultId, good);
         }
         else if (perfect)
         {
             _crafts.Gain(data.Profession, (int)System.Math.Ceiling((_crafts.Xp(data.Profession) - xp) * HammerWork.PerfectXp));
         }
 
-        Game.Instance.Audio.Play(perfect ? Sfx.LevelUp : Sfx.Craft);
+        Game.Instance.Audio.Play(fine ? Sfx.LevelUp : Sfx.Craft);
         AnnounceXp(data.Profession, _crafts.Xp(data.Profession) - xp);
         AnnounceTrade(data.Profession, _crafts.Level(data.Profession) > before);
-        Log.Info(LogCategory, $"Fabriqué : {data.ResultId} x{data.Count}.");
+        Log.Info(LogCategory, $"Fabriqué : {data.ResultId} x{data.Count + extra} ({good} coups justes).");
         FirstTime(FirstDeed.Craft);
         TutorialDid(TutorialAction.Crafted);
-        return !perfect ? $"Fabriqué : {name}."
-            : SolidityOf(data.ResultId) > 0 ? $"PIÈCE PARFAITE : {name}. Un quart de solidité en plus."
-            : $"PIÈCE PARFAITE : {name}. Tu as beaucoup appris.";
+        return !fine ? $"Fabriqué : {name}."
+            : extra > 0 ? perfect ? $"PARFAIT : {name}, {extra} de plus que prévu." : $"BEAU TRAVAIL : {name}, {extra} de plus que prévu."
+            : SolidityOf(data.ResultId) <= 0 ? perfect ? $"PIÈCE PARFAITE : {name}. Tu as beaucoup appris." : $"BELLE PIÈCE : {name}."
+            : !perfect ? $"BELLE PIÈCE : {name}. Elle s’usera moins vite."
+            : data.IsWeapon ? $"PIÈCE PARFAITE : {name}. Un dégât de plus, et presque moitié plus solide."
+            : $"PIÈCE PARFAITE : {name}. Deux PV de plus, et presque moitié plus solide.";
     }
 
     /// <summary>Présente sa pièce au maître : s'il l'accepte, l'atelier s'ouvre.</summary>

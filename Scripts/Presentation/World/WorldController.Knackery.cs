@@ -32,38 +32,6 @@ public partial class WorldController
     /// <summary>À la capitale, c'est un maître qui tient la salle.</summary>
     private bool MasterHere => Village?.HasMasterKnacker == true;
 
-    private void PlaceKnackery()
-    {
-        if (Village!.Knackery?.Instantiate() is HouseView room)
-        {
-            _here!.Knackery = room;
-            PlaceRoom(room, "Knackery", RoomSpacing * (2 + _here.Houses.Count));
-        }
-    }
-
-    /// <summary>Du hall à la salle : une porte intérieure, on ne repasse pas par la rue.</summary>
-    private void EnterKnackery()
-    {
-        if (Knackery is null || !InGuild)
-        {
-            return;
-        }
-
-        LeaveRoom();
-        EnterRoom(Knackery);
-        LayOnSlab();
-    }
-
-    private void BackToHall()
-    {
-        ClearSlab();
-        LeaveRoom();
-        EnterRoom(Hall);
-        _heroView.SnapTo(Hall!.PlacePosition(KnackeryPlace));
-        _heroView.FaceNow(_heroView.GlobalPosition + Vector3.Left);
-        CameraRig.SnapTo(_heroView.GlobalPosition);
-    }
-
     private void LayOnSlab()
     {
         ClearSlab();

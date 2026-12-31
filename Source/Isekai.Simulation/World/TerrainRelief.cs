@@ -220,7 +220,7 @@ public sealed class TerrainRelief
         Vector2 winding = Winding(point);
         foreach (RoadTrack track in _roads)
         {
-            if (Vector2.Distance(winding, track.Nearest(winding, out _)) < RoadTrack.Reserve)
+            if (!track.IsDetail && Vector2.Distance(winding, track.Nearest(winding, out _)) < RoadTrack.Reserve)
             {
                 return Sample(point).Water <= 0.2f;
             }
@@ -248,7 +248,7 @@ public sealed class TerrainRelief
         Vector2 winding = Winding(point);
         foreach (RoadTrack track in _roads)
         {
-            Vector2 nearest = track.Nearest(winding, out float t);
+            Vector2 nearest = track.NearestSeen(winding, out float t);
             Vector2 away = winding - nearest;
             float distance = away.Length();
             if (distance > RoadTrack.PavedHalfWidth * 3f)

@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/fallen_archer.png" id="r9"]
 [ext_resource type="Resource" path="res://Data/Cards/black_arrow.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Cards/pinning_arrow.tres" id="r11"]
+[ext_resource type="Resource" path="res://Data/Items/rusty_buckle.tres" id="j_rusty_buckle"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -61,6 +62,13 @@ Chance = 0.2
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_rusty_buckle"]
+script = ExtResource("r4")
+Item = ExtResource("j_rusty_buckle")
+Chance = 0.6
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r8")
 Id = "fallen_archer"
@@ -86,4 +94,4 @@ WanderRadius = 1
 WildDistance = 36
 TerritoryRadius = 3
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("jl_rusty_buckle")]

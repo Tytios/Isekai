@@ -489,17 +489,33 @@ public sealed class WorldTerrain
         var tints = new Color[count];
         var roads = new Vector2[count];
         int i = 0;
+
+        // D'un sommet à l'autre, l'écart passe d'un bord à l'autre du chemin : y a-t-il vraiment un milieu entre les deux ? Entre
+        // deux chemins voisins, non ; sans cette question, un faux sentier en zigzag se dessinait à mi-distance (31/12/2026).
+        bool Crosses((int X, int Y) a, (int X, int Y) b)
+        {
+            Vector2 one = lanes[a.X, a.Y], two = lanes[b.X, b.Y];
+            if (one.X * two.X >= 0f || (one.Y <= 0f && two.Y <= 0f))
+            {
+                return true;
+            }
+
+            Vector3 middle = (points[a.X, a.Y] + points[b.X, b.Y]) / 2f;
+            return Mathf.Abs(Mathf.Abs(_relief.Sample(new Vec2(middle.X, middle.Z)).Across) - Mathf.Abs((one.X + two.X) / 2f)) < 0.35f;
+        }
+
         void Triangle(int ax, int ay, int bx, int by, int cx, int cy)
         {
             Vector3 a = points[ax, ay], b = points[bx, by], c = points[cx, cy];
             Vector3 normal = (c - a).Cross(b - a).Normalized();
             // Les pentes raides montrent la terre et la roche.
             float steep = Mathf.Clamp((0.86f - normal.Y) * 4f, 0f, 0.85f);
+            bool whole = Crosses((ax, ay), (bx, by)) && Crosses((bx, by), (cx, cy)) && Crosses((cx, cy), (ax, ay));
             foreach ((Vector3 p, Color tint, Vector2 lane) in new[] { (a, colors[ax, ay], lanes[ax, ay]), (b, colors[bx, by], lanes[bx, by]), (c, colors[cx, cy], lanes[cx, cy]) })
             {
                 vertices[i] = p;
                 normals[i] = normal;
-                roads[i] = lane;
+                roads[i] = whole ? lane : lane with { X = Mathf.Abs(lane.X) };
                 tints[i++] = tint.Lerp(Stone.Lerp(Dirt, 0.45f), steep);
             }
         }

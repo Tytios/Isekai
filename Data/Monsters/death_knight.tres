@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/death_mark.tres" id="r11"]
 [ext_resource type="Resource" path="res://Data/Cards/death_guard.tres" id="r12"]
 [ext_resource type="Resource" path="res://Data/Monsters/fallen_knight.tres" id="r13"]
+[ext_resource type="Resource" path="res://Data/Items/rusty_buckle.tres" id="j_rusty_buckle"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -87,6 +88,13 @@ Chance = 0.04
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_rusty_buckle"]
+script = ExtResource("r4")
+Item = ExtResource("j_rusty_buckle")
+Chance = 0.7
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r8")
 Id = "death_knight"
@@ -116,4 +124,4 @@ TerritoryRadius = 4
 Companion = ExtResource("r13")
 CompanionCount = 2
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("drop_cursed_helm"), SubResource("drop_cursed_plate_vest"), SubResource("drop_cursed_greaves"), SubResource("drop_cursed_boots")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("drop_cursed_helm"), SubResource("drop_cursed_plate_vest"), SubResource("drop_cursed_greaves"), SubResource("drop_cursed_boots"), SubResource("jl_rusty_buckle")]

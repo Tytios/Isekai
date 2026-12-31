@@ -6,7 +6,7 @@ namespace Isekai.Simulation.Cards;
 
 /// <summary>
 /// Coup préparé au corps à corps : l'arme reste levée, sans viser personne, et tombe sur le premier ennemi qui vient au contact,
-/// ou qui y frappe. Tant que personne ne vient, il attend : il ne se perd jamais dans le vide (demandé par l'auteur le 29/12/2026).
+/// ou qui y frappe. Si l'un d'eux y est encore au début du tour suivant, il le prend aussi. Tant que personne ne vient, il attend : il ne se perd jamais dans le vide (demandé par l'auteur le 29/12/2026).
 /// </summary>
 /// <param name="Amount">Dégâts.</param>
 /// <param name="Reach">Jusqu'où il porte, en cases.</param>

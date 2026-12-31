@@ -276,6 +276,13 @@ public partial class QuestBoardView : Node3D
         SetHovered(null);
         IsOpen = false;
         _arm.Visible = false;
+        // Celui qui se servait finit son geste sans nous : vu de la salle, son bras flottait seul devant le tableau.
+        foreach (ArmView arm in _neighbours.Where(IsInstanceValid))
+        {
+            arm.Visible = false;
+        }
+
+        _neighbours.Clear();
         _layer.Visible = false;
         if (_worldCamera is not null && IsInstanceValid(_worldCamera))
         {
@@ -715,6 +722,8 @@ public partial class QuestBoardView : Node3D
     /// <summary>Le voisin de tableau : son bras vient du bord de l'écran, son épaule est à côté de la nôtre.</summary>
     private readonly record struct Neighbour(ArmView Arm, float Side, Vector3 Shoulder, Vector3 Fingers, Vector3 Back);
 
+    private readonly List<ArmView> _neighbours = new();
+
     private Neighbour CallNeighbour(float x)
     {
         // Il vient du côté le plus proche du papier ; à gauche il tend la main droite, à droite la gauche.
@@ -722,6 +731,7 @@ public partial class QuestBoardView : Node3D
         ArmView arm = ArmView.Create(Hands, left: side > 0f, ArmSize * _random.RandfRange(0.98f, 1.12f), new Random((int)(_random.Randi() >> 1)));
         arm.Pole = new Vector3(side * 0.2f, -1f, 0.3f);
         AddChild(arm);
+        _neighbours.Add(arm);
         return new Neighbour(arm, side, new Vector3(_camera.Position.X + (side * 1.15f), _camera.Position.Y - 0.42f, 0.62f), new Vector3(-side, 0.45f, -0.12f), new Vector3(side * 0.1f, 0.35f, 1f));
     }
 

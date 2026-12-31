@@ -54,6 +54,43 @@ public class DungeonTests
     }
 
     [Fact]
+    public void Ressorti_avant_le_maitre_tout_se_remplit_vite()
+    {
+        DungeonState state = new DungeonState("a", Population: 4).Clear(0, 3, 10).Spend(0).Unguard(0) with { Population = 2 };
+        Assert.Equal(state, Dungeons.Regroup(state, 7, 1e6, Day));
+
+        state = Dungeons.Leave(state, 3, 100);
+        Assert.Equal(state, Dungeons.Regroup(state, 7, 100 + (Dungeons.RegroupDays * Day) - 1, Day));
+        DungeonState back = Dungeons.Regroup(state, 7, 100 + (Dungeons.RegroupDays * Day), Day);
+        Assert.False(back.IsCleared(0));
+        Assert.Equal(7, back.Population);
+        // Le gardien revient ; ce qu'il gardait a déjà été pris.
+        Assert.True(back.IsSpent(0));
+        Assert.False(back.IsUnguarded(0));
+        Assert.Null(back.LeftAt);
+    }
+
+    [Fact]
+    public void Le_maitre_battu_le_donjon_est_fini_meme_par_la_seconde_route()
+    {
+        DungeonState state = Dungeons.Leave(new DungeonState("a", Population: 4).Clear(2, 3, 10), 3, 50);
+        Assert.Equal(50, state.EmptyAt);
+        Assert.Equal(0, state.Population);
+        Assert.Equal(state, Dungeons.Regroup(state, 7, 1e6, Day));
+    }
+
+    [Fact]
+    public void Ce_qui_est_acquis_ne_se_perd_plus()
+    {
+        var outing = new Outing(1, new Dictionary<string, int> { ["a"] = 1 }, 10);
+        var bag = new Dictionary<string, int> { ["a"] = 5 };
+        Assert.Equal(4, outing.Haul(bag)["a"]);
+        outing.Secure(bag, 60);
+        Assert.Empty(outing.Haul(bag));
+        Assert.Equal(0, outing.Lost(bag, 60, _ => false).Copper);
+    }
+
+    [Fact]
     public void OnSEndurcitSansFinMaisPasTrop()
     {
         Assert.Equal(0, Dungeons.Hardening(0));

@@ -336,6 +336,13 @@ Deux chemins : l'arme de fortune (épieu durci, lance de silex, épieu de veneur
 - La carte, la visée et l'annonce de l'ennemi montrent « 3–5 », jamais un chiffre sûr. Règle : `DamageSpread`.
 - **Une arme dans chaque main** demande la compétence Ambidextre. Les deux donnent leurs cartes (trois au plus pour la main droite), mais pas leur force deux fois : c'est plus de choix, pas plus de dégâts.
 
+### 7.1 quinquies Qui est visé, et quand (31/12/2026, demandé par l'auteur, réalisé)
+
+- **Sens horaire** : une attaque ou une compétence qui doit choisir entre plusieurs ennemis prend le premier à partir de midi, dans le sens des aiguilles d'une montre.
+- **Coup préparé** : il part au premier ennemi qui vient au contact ; sinon, juste avant que le héros reprenne la main, sur celui qui y est encore.
+- **Une bête a du bon sens** : au contact, un loup mord. Il ne recule pas pour hurler, sauf pour couvrir sa fuite.
+- **Bondir** : dans le dos d'un ennemi qui n'a rien vu, E fait bondir le héros sur lui et ouvre le combat par surprise.
+
 ### 7.2 Expérience et évolution des cartes (décidé)
 
 - Chaque carte a son propre niveau et sa propre XP, indépendants de l'XP du personnage.
@@ -968,8 +975,10 @@ Grandes lignes posées, détails à venir.
   curcuma, faham), à parfum (géranium rosat, vanille), à fruits (goyavier, combava, letchi), à tresser (vacoa), à bois (tamarin des hauts,
   calumet). Modèles : `Tools/blender/generer_flore.py`.
 - **Pratiquer fait progresser** : chaque récolte et chaque fabrication donne de l'XP au métier, affichée à l'écran. Le bois et le minerai se prennent à la hache et à la pioche, les plantes un genou au sol.
+- **Chaque chose à sa place (31/12/2026, demandé par l'auteur)** : ce qui se récolte au premier niveau pousse autour des premiers villages ; plus c'est exigeant, plus c'est loin.
+- **Camelote (31/12/2026, demandé par l'auteur)** : chaque monstre laisse parfois une bricole qui ne sert qu'à être vendue ; le marchand qui achète de tout prend la camelote d'un seul clic.
 - **Production** : forgeron, sculpteur, alchimiste, cuisinier, tanneur. Certaines recettes se font partout, d'autres près d'un feu, les autres à l'atelier du hameau (touche K : métiers).
-- **Frapper là où ça brille** (29/12/2026, demandé par l'auteur ; règles : `HammerWork`) : la matière brille à un endroit, un instant, puis ailleurs. Quatre coups justes donnent une pièce parfaite : un quart de solidité en plus et une étoile sur sa case (ou, pour ce qui ne s'use pas, moitié plus d'expérience de métier). Rater ou passer (Échap) donne la pièce normale, sans rien perdre. La lueur dure plus longtemps avec le niveau.
+- **Viser l'étoile** (29/12/2026, refait le 31/12/2026, demandé par l'auteur ; règles : `HammerWork`) : une étoile se pose sur la matière, un cercle se referme sur elle, jamais à la même vitesse ; on frappe quand il la touche, comme une parade. Trois coups justes sur quatre : belle pièce (20 % de solidité en plus, ou la moitié du lot en plus). Quatre : pièce parfaite (40 % de solidité, un dégât ou deux PV de plus, ou le double du lot). Rater ou passer (Échap) donne la pièce normale, sans rien perdre.
 - **Les débuts se font sans atelier** (29/12/2026, remarque de l'auteur) : à froid, une pierre plate et un maillet de fortune, en plein jour ; l'alchimie se pile au mortier, partout. La forge et son feu n'apparaissent que pour les pièces qui demandent un maître.
 - **Cataplasme** (alchimiste niveau 1) : retire des cartes de statut en combat.
 - **Recettes secrètes, à mériter** : potion de soin, boucle de pierre de lune, pendentif en bois de cerf, ceinture d'alchimiste. Trois voies : un bon niveau de métier, une recette rare trouvée dans les ruines, ou devenir apprenti d'un maître (niveau minimum et couronnes).
@@ -1023,6 +1032,11 @@ L'expérience du combat est toujours perdue. Le joueur choisit ensuite où il se
 | Sur place, relevé par un soigneur | 3 + niveau | 50 % | inchangée |
 
 Le soigneur n'est proposé que si un groupe qui en compte un est à 4 dalles ou moins, et il choisit d'aider 65 fois sur 100.
+
+**Les scènes du réveil (31/12/2026, demandé par l'auteur, réalisé).** On ne réapparaît plus debout : chaque choix a sa scène, qu'une
+touche passe, et un choix impossible ne s'affiche pas (ni grisé, ni barré). Guilde : deux aventuriers épaulent le héros jusqu'à un lit de camp de
+l'**infirmerie**, une pièce derrière le hall, avec son médecin (un par village). Auberge : un lit, dans une vraie chambre. Hameau : à
+terre près du marché, un passant prend sa part et file. Sur place : le soigneur s'agit au-dessus de lui, puis on se relève.
 
 ### 10.4 Débuts des métiers, forge et maîtres (23/12/2026, demandé par l'auteur, réalisé)
 
@@ -1202,6 +1216,8 @@ Vieux-Moulin** seulement. Critère : après cinq sorties, l'auteur en veut-il un
 - **Ce qu'on risque.** Rien n'est acquis avant d'être remonté. Tombé, on laisse en bas la moitié des trouvailles et des pièces
   de cette sortie, et les cartes trouvées ; jamais l'équipement, les pièces rares, les objets d'une histoire, ni ce qu'on
   avait en entrant.
+- **Partout ailleurs aussi, le butin d'un donjon est provisoire (31/12/2026, demandé par l'auteur)** : il est à soi en ressortant, ou en battant le
+  maître. On peut sortir dormir ou se soigner, mais un donjon non fini se repeuple vite : revenir, c'est presque tout refaire.
 - **Le sac attend où l'on est tombé** : à la sortie suivante, on peut aller le reprendre, une seule fois ; une nouvelle chute le
   remplace. Repris, il est de nouveau en jeu. C'est la première raison d'y retourner.
 - **Une carte trouvée se joue tout de suite**, en plus du deck, jusqu'à la fin de la sortie ; on ne l'apprend qu'en remontant.

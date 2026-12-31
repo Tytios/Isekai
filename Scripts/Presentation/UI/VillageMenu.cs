@@ -189,7 +189,7 @@ public partial class VillageMenu : CanvasLayer
         _message = new Label { ThemeTypeVariation = "NoticeLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(0f, 30f) }.Tint(GoldColor);
         box.AddChild(_message);
 
-        var leave = new Button { Text = "PARTIR", CustomMinimumSize = new Vector2(240, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        var leave = new Button { Text = "PARTIR", CustomMinimumSize = new Vector2(240, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter }.WithGlyph();
         leave.Pressed += Close;
         box.AddChild(leave);
         WindowDressing.Dress(window);
@@ -464,7 +464,16 @@ public partial class VillageMenu : CanvasLayer
                 e.Price > 0,
                 Wanted(e.Pile.ItemId) ? "!" : string.Empty,
                 e.Pile.Count > 1 ? $"×{e.Pile.Count}" : string.Empty));
-        columns.AddChild(TradeColumn($"TON SAC  ·  {(InputActions.OnPad ? "DEUX APPUIS" : "ALT + CLIC")} : VENDRE", mine, out _bag));
+        Control pack = TradeColumn($"TON SAC  ·  {(InputActions.OnPad ? "DEUX APPUIS" : "ALT + CLIC")} : VENDRE", mine, out _bag);
+        // Toujours à sa place, grisé quand il n'y a rien : les deux colonnes gardent la même hauteur.
+        int worth = JunkValue(out int pieces);
+        Button junk = ItemText.Action(pieces > 0 ? $"VENDRE LA CAMELOTE  ·  {Coins.Text(worth)}" : "VENDRE LA CAMELOTE", () => SellJunk(), pieces > 0);
+        junk.TooltipText = pieces > 0 ? $"{pieces} bricoles qui ne servent à rien d'autre." : keeper.General ? "Rien d'inutile dans ton sac. Bravo." : "Celui-ci n'en veut pas. Essaie un marchand qui achète de tout.";
+        junk.CustomMinimumSize = new Vector2(330, 36);
+        junk.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+        pack.AddChild(junk);
+        pack.MoveChild(junk, 0);
+        columns.AddChild(pack);
 
         _detail = new HBoxContainer();
         _detail.AddThemeConstantOverride("separation", 14);
@@ -484,7 +493,7 @@ public partial class VillageMenu : CanvasLayer
         row.AddThemeConstantOverride("separation", 8);
         foreach ((string text, bool back) in new[] { ("MARCHANDISES", false), ($"RACHETER ({sales})", true) })
         {
-            var tab = new Button { Text = text, ToggleMode = true, ButtonPressed = _buyingBack == back, Disabled = back && sales == 0, CustomMinimumSize = new Vector2(190, 36) };
+            var tab = new Button { Text = text, ToggleMode = true, ButtonPressed = _buyingBack == back, Disabled = back && sales == 0, CustomMinimumSize = new Vector2(190, 36) }.WithGlyph();
             tab.Pressed += () =>
             {
                 Game.Instance.Audio.PlayUi(UiSound.Click);
@@ -820,6 +829,34 @@ public partial class VillageMenu : CanvasLayer
     /// <summary>Ce qu'il paie pour le tout : chaque exemplaire fait baisser le prix du suivant.</summary>
     private int SaleValue(string id, int count) => _host.Items.TryGetValue(id, out ItemResource? item) && Keeper.Buys(id) ? _host.Market.SaleValue(id, item.Price, count, Keeper.BonusFor(id)) : 0;
 
+    /// <summary>Ce qu'il donne de toute la camelote du sac.</summary>
+    private int JunkValue(out int pieces)
+    {
+        var junk = _host.Inventory.Items.Where(kv => _host.Items.TryGetValue(kv.Key, out ItemResource? item) && item.IsJunk && SaleValue(kv.Key, kv.Value) > 0).ToList();
+        pieces = junk.Sum(kv => kv.Value);
+        return junk.Sum(kv => SaleValue(kv.Key, kv.Value));
+    }
+
+    /// <summary>Toute la camelote d'un coup (demande de l'auteur, 31/12/2026). Chaque sorte peut se racheter, comme une vente ordinaire.</summary>
+    /// <returns>Ce que ça a rapporté.</returns>
+    public int SellJunk()
+    {
+        int total = 0;
+        foreach ((string id, int count) in _host.Inventory.Items.Where(kv => _host.Items.TryGetValue(kv.Key, out ItemResource? item) && item.IsJunk).ToList())
+        {
+            int gold = _host.Store.Sell(_host.Inventory, _host.Purse, id, count, SaleValue(id, count));
+            total += gold;
+            if (gold > 0)
+            {
+                _host.Market.Sold(id, count);
+            }
+        }
+
+        _traded = string.Empty;
+        Pay(total > 0, total > 0 ? $"Bon débarras : {Coins.Text(total)}." : $"{_person?.Name ?? "Le marchand"} n'en veut pas.");
+        return total;
+    }
+
     private int WeaponPrice(WeaponResource weapon) => _host.Market.Price($"w:{weapon.Id}", weapon.BuyPrice);
 
     private void Pay(bool done, string message)
@@ -1016,7 +1053,7 @@ public partial class VillageMenu : CanvasLayer
 
     private static Button ActionButton(string text, Action pressed)
     {
-        var button = new Button { Text = text, CustomMinimumSize = new Vector2(170, 0) };
+        var button = new Button { Text = text, CustomMinimumSize = new Vector2(170, 0) }.WithGlyph();
         button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         button.Pressed += pressed;
         return button;

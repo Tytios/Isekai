@@ -19,6 +19,9 @@ public sealed record MenuChoice(string Label, Func<string?> Action, bool Enabled
     /// <summary>La carte que ce choix donne : il se montre alors comme elle, et non comme un bouton de texte.</summary>
     public Isekai.Data.CardResource? Card { get; init; }
 
+    /// <summary>Son signe, quand son premier mot ne suffit pas à le trouver (voir <see cref="Glyphs"/>).</summary>
+    public string? Glyph { get; init; }
+
     /// <summary>Onglet où il se range. Dès qu'il y en a deux différents, la fenêtre les montre en haut.</summary>
     public string Page { get; init; } = string.Empty;
 }
@@ -140,6 +143,7 @@ public partial class ChoiceMenu : CanvasLayer
         _window.SizeFlagsVertical = aside ? Control.SizeFlags.ShrinkCenter : Control.SizeFlags.ShrinkEnd;
         _mustChoose = mustChoose;
         _leave.Visible = !mustChoose;
+        _leave.WithGlyph(Glyphs.Of(leave) ?? "leave");
         _leave.Text = $"{GameTranslation.Say(leave)}  ({GameTranslation.Say(InputActions.KeyOf(InputActions.Cancel))})";
         _always = needs ?? Array.Empty<MenuNeed>;
         _title.Title = title;
@@ -231,7 +235,7 @@ public partial class ChoiceMenu : CanvasLayer
         _pages.Visible = pages.Count > 1;
         foreach (string page in pages.Where(_ => pages.Count > 1))
         {
-            var tab = new Button { Text = page, ToggleMode = true, ButtonPressed = page == _page, CustomMinimumSize = new Vector2(150, 38) };
+            var tab = new Button { Text = page, ToggleMode = true, ButtonPressed = page == _page, CustomMinimumSize = new Vector2(150, 38) }.WithGlyph();
             tab.Pressed += () =>
             {
                 Game.Instance.Audio.PlayUi(UiSound.Click);
@@ -270,7 +274,7 @@ public partial class ChoiceMenu : CanvasLayer
 
     private float Add(MenuChoice choice, Action pressed)
     {
-        var button = new Button { Text = choice.Label, Disabled = !choice.Enabled, CustomMinimumSize = new Vector2(0, 44) };
+        var button = new Button { Text = choice.Label, Disabled = !choice.Enabled, CustomMinimumSize = new Vector2(0, 44) }.WithGlyph(choice.Glyph);
         button.FocusEntered += () =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Hover);

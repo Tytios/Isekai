@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/mandible_snap.tres" id="r7"]
 [ext_resource type="Resource" path="res://Data/Cards/acid_jet.tres" id="r8"]
 [ext_resource type="Resource" path="res://Data/Cards/skill_acid_spit.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Items/shell_shard.tres" id="j_shell_shard"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -65,6 +66,13 @@ Chance = 0.04
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_shell_shard"]
+script = ExtResource("r2")
+Item = ExtResource("j_shell_shard")
+Chance = 0.6
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r5")
 Trophy = ExtResource("trophy")
@@ -98,5 +106,5 @@ CompanionCount = 2
 SkillCard = ExtResource("r9")
 SkillDropChance = 0.05
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("drop_chitin_plate_vest"), SubResource("drop_chitin_greaves"), SubResource("drop_chitin_gloves")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("drop_chitin_plate_vest"), SubResource("drop_chitin_greaves"), SubResource("drop_chitin_gloves"), SubResource("jl_shell_shard")]
 Guards = true

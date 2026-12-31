@@ -253,6 +253,11 @@ public partial class WorldController
 
     private Perception Perceive(WorldMonster monster, Prey prey, Vector3 toHero, float distance)
     {
+        if (Pouncing && _pounced == monster && prey.Friend is null)
+        {
+            return default;
+        }
+
         // Le héros vient de le fuir (§8.2) : il sait où il est.
         if (prey.Friend is null && _time < monster.AlertUntil)
         {

@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/iron_wall.tres" id="r11"]
 [ext_resource type="Resource" path="res://Data/Cards/bone_slash.tres" id="r12"]
 [ext_resource type="Resource" path="res://Data/Monsters/fallen_archer.tres" id="r13"]
+[ext_resource type="Resource" path="res://Data/Items/rusty_buckle.tres" id="j_rusty_buckle"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -63,6 +64,13 @@ Chance = 0.25
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_rusty_buckle"]
+script = ExtResource("r4")
+Item = ExtResource("j_rusty_buckle")
+Chance = 0.6
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r8")
 Id = "fallen_knight"
@@ -91,5 +99,5 @@ TerritoryRadius = 3
 Companion = ExtResource("r13")
 CompanionCount = 1
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("jl_rusty_buckle")]
 Guards = true

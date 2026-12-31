@@ -99,7 +99,7 @@ public partial class WorldController
             StopFishing();
         }
 
-        _offer = MenuOpen || _gathering || _combat is not null || InHamlet ? null : FindOffer();
+        _offer = MenuOpen || _gathering || _waking || _combat is not null || InHamlet ? null : FindOffer();
         // E sert alors à interagir : la caméra ne tourne plus sur cette touche.
         RefreshContours();
         RefreshFightSigns();
@@ -405,7 +405,7 @@ public partial class WorldController
         string[] names = { "à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest", "au nord", "au nord-est" };
         way.Y = 0f;
         int index = Mathf.PosMod(Mathf.RoundToInt(Mathf.Atan2(way.Z, way.X) / (Mathf.Tau / 8f)), 8);
-        return $"{names[index]}, à {Mathf.RoundToInt(way.Length() / 10f) * 10} pas";
+        return $"{names[index]}, à {Mathf.RoundToInt(way.Length() / 10f) * 10} m";
     }
 
     /// <summary>Frapper cette bête : son nom et son niveau restent affichés, en rouge si elle est plus forte.</summary>
@@ -453,7 +453,22 @@ public partial class WorldController
             return;
         }
 
+        if (_crouching && !monster.Awareness.Alerted)
+        {
+            // La touche est l'attaque, pas une promenade : il bondit, et la bête n'a plus le temps de se retourner.
+            _pounced = monster;
+            _pounceUntil = _time + PounceSeconds;
+        }
+
         WalkTo(monster.View.GlobalPosition, null, monster);
         MarkGround(monster.View.GlobalPosition, hostile: true);
     }
+
+    /// <summary>Le bond couvre toute la portée où l'on propose de frapper.</summary>
+    private const float PounceSpeed = 10f;
+    private const double PounceSeconds = 1.2;
+    private WorldMonster? _pounced;
+    private double _pounceUntil;
+
+    private bool Pouncing => _pounced is not null && _time < _pounceUntil && _chased == _pounced;
 }

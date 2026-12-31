@@ -229,6 +229,10 @@ public partial class WorldController
         if (living.LastStep != before)
         {
             SendRaiders();
+            foreach (QuestDefinition hunt in _guild.ActiveQuests.Where(q => q.Kind == QuestKind.Hunt && StatusNow(q) != QuestStatus.Ready))
+            {
+                living.Wilds.Beckon(hunt.TargetId, OwnerOf(hunt.Id)?.Cell ?? VillageCell, HuntingGround, WorldDay);
+            }
         }
 
         // Pas pendant qu'on lit le tableau : les papiers ne changent pas sous les yeux.
@@ -307,7 +311,6 @@ public partial class WorldController
     private HexCoord? PlaceOf(QuestDefinition quest) => quest.Kind switch
     {
         _ when IsGuest && _told.TryGetValue(quest.Id, out PostedQuest? told) => told is { Q: { } q, R: { } r } ? new HexCoord(q, r) : null,
-        QuestKind.Hunt when quest.Village.Length > 0 => _living?.Wilds.Herds.Where(h => h.Land.Species == quest.TargetId).MaxBy(h => _living.Wilds.Excess(h))?.Land.Cell,
         QuestKind.Alpha => _living?.Wilds.Of(quest.TargetId)?.Land.Cell,
         QuestKind.Hunt => NearestHerd(s => s == quest.TargetId),
         QuestKind.Gather => _dungeonSites.FirstOrDefault(d => d.Data.Keepsake?.Id == quest.TargetId)?.Cell ?? SourceOf(quest.TargetId),
@@ -348,6 +351,9 @@ public partial class WorldController
             && _monsters.Where(m => m.Data.Id == quest.TargetId && m.Hp > 0).MinBy(m => m.Cell.DistanceTo(_heroCell)) is { } beast
             && beast.Cell.DistanceTo(_heroCell) <= BeastInReach ? beast.Cell : PlaceOf(quest);
     }
+
+    /// <summary>Autour du village qui paie, il y a toujours de quoi remplir son contrat (dalles).</summary>
+    private const int HuntingGround = 22;
 
     /// <summary>À cette distance (dalles), le repère quitte le territoire pour la bête elle-même.</summary>
     private const int BeastInReach = 8;
@@ -430,7 +436,8 @@ public partial class WorldController
     }
 
     /// <summary>Un gibier qu'un groupe peut chasser : on laisse toujours les derniers d'une population.</summary>
-    private bool IsGame(WorldMonster monster) => !monster.IsMaster && (monster.Herd is not { } herd || herd.Land.Loner || herd.Land.Stray || herd.Population > (_living?.Rules.Wild.Survivors ?? 0));
+    /// <remarks>Une bête que le héros a promis d'abattre lui est laissée : c'est son contrat.</remarks>
+    private bool IsGame(WorldMonster monster) => !monster.IsMaster && _guild.ActiveQuests.All(q => q.Kind != QuestKind.Hunt || q.TargetId != monster.Data.Id) && (monster.Herd is not { } herd || herd.Land.Loner || herd.Land.Stray || herd.Population > (_living?.Rules.Wild.Survivors ?? 0));
 
     /// <summary>Un monstre est mort : sa population le perd, et s'il était l'alpha, son trophée tombe.</summary>
     /// <returns>Ce qu'il y a à en dire, si c'était un alpha.</returns>

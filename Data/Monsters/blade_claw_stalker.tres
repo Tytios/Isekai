@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/blade_claw_stalker.png" id="r7"]
 [ext_resource type="Resource" path="res://Data/Cards/blade_sweep.tres" id="r8"]
 [ext_resource type="Resource" path="res://Data/Cards/claw_pounce.tres" id="r9"]
+[ext_resource type="Resource" path="res://Data/Items/chipped_claw.tres" id="j_chipped_claw"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -56,6 +57,13 @@ Chance = 0.35
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_chipped_claw"]
+script = ExtResource("r2")
+Item = ExtResource("j_chipped_claw")
+Chance = 0.6
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r6")
 Trophy = ExtResource("trophy")
@@ -83,4 +91,4 @@ AvoidLevelGap = 8
 WanderRadius = 2
 WildDistance = 8
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("jl_chipped_claw")]

@@ -15,6 +15,8 @@
 [ext_resource type="Resource" path="res://Data/Cards/were_rend.tres" id="r9"]
 [ext_resource type="Resource" path="res://Data/Cards/were_leap.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Cards/were_howl.tres" id="r11"]
+[ext_resource type="Resource" path="res://Data/Items/matted_tuft.tres" id="j_matted_tuft"]
+[ext_resource type="Resource" path="res://Data/Items/chipped_claw.tres" id="j_chipped_claw"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -77,6 +79,20 @@ Chance = 0.04
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_matted_tuft"]
+script = ExtResource("r3")
+Item = ExtResource("j_matted_tuft")
+Chance = 0.5
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_chipped_claw"]
+script = ExtResource("r3")
+Item = ExtResource("j_chipped_claw")
+Chance = 0.5
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r7")
 Trophy = ExtResource("trophy")
@@ -103,4 +119,4 @@ AvoidLevelGap = 12
 WanderRadius = 2
 WildDistance = 36
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_shadow_pants"), SubResource("drop_shadow_cloak")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_shadow_pants"), SubResource("drop_shadow_cloak"), SubResource("jl_matted_tuft"), SubResource("jl_chipped_claw")]

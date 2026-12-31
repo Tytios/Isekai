@@ -140,7 +140,7 @@ public partial class CombatController
         foreach ((string text, bool accept) in new[] { ("1 : ACCEPTER", true), ("2 : REFUSER", false) })
         {
             // Sans focus : Entrée et Espace gardent leur rôle dans le combat.
-            var button = new Button { Text = text, CustomMinimumSize = new Vector2(220, 44), FocusMode = Control.FocusModeEnum.None };
+            var button = new Button { Text = text, CustomMinimumSize = new Vector2(220, 44), FocusMode = Control.FocusModeEnum.None }.WithGlyph();
             button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
             button.Pressed += () => AnswerOffer(accept);
             row.AddChild(button);

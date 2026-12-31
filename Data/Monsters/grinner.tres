@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://Data/Cards/wolf_howl.tres" id="r8"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/trophy_loup_alpha.glb" id="trophy"]
 [ext_resource type="Resource" path="res://Data/Cards/trophy_grinner.tres" id="trophy_grinner"]
+[ext_resource type="Resource" path="res://Data/Items/chipped_claw.tres" id="j_chipped_claw"]
+[ext_resource type="Resource" path="res://Data/Items/rotten_tooth.tres" id="j_rotten_tooth"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -40,6 +42,20 @@ Item = ExtResource("r3")
 Chance = 1.0
 Min = 3
 Max = 4
+
+[sub_resource type="Resource" id="jl_chipped_claw"]
+script = ExtResource("r2")
+Item = ExtResource("j_chipped_claw")
+Chance = 0.5
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_rotten_tooth"]
+script = ExtResource("r2")
+Item = ExtResource("j_rotten_tooth")
+Chance = 0.4
+Min = 1
+Max = 1
 
 [resource]
 script = ExtResource("r4")
@@ -71,6 +87,6 @@ AvoidLevelGap = 99
 WanderRadius = 1
 TerritoryRadius = 0
 Visual = SubResource("s0")
-Loot = [SubResource("s1")]
+Loot = [SubResource("s1"), SubResource("jl_chipped_claw"), SubResource("jl_rotten_tooth")]
 SkillCard = ExtResource("trophy_grinner")
 SkillDropChance = 1.0

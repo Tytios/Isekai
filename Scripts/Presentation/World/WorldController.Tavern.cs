@@ -488,7 +488,7 @@ public partial class WorldController
         _meal = MealSave.Eat(meal.Id, PlaySeconds);
         _heroHp = System.Math.Clamp(_heroHp + System.Math.Max(0, MaxHeroHp - before), 1, MaxHeroHp);
         ApplyTraining();
-        Game.Instance.Audio.Play(Sfx.MugDown, 4f, 0.9f);
+        Game.Instance.Audio.Play(Sfx.Eat);
         Log.Info(LogCategory, $"Repas : {meal.Name} (−{price} cuivre).");
         RefreshExplorationHud();
         SaveNow();

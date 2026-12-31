@@ -1,5 +1,8 @@
 [gd_resource type="Resource" script_class="VillageResource" format=3]
 
+[ext_resource type="PackedScene" path="res://Scenes/Town/Infirmary.tscn" id="infirmary"]
+[ext_resource type="PackedScene" path="res://Scenes/Town/InnRoom.tscn" id="inn_room"]
+[ext_resource type="Resource" path="res://Data/Villagers/philippa.tres" id="v_philippa"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Knackery.tscn" id="knackery"]
 [ext_resource type="Resource" path="res://Data/Villagers/ursule.tres" id="v_ursule"]
 [ext_resource type="PackedScene" path="res://Scenes/Town/Living/coach_croisee.tscn" id="coach_scene"]
@@ -203,8 +206,10 @@ Trainings = [ExtResource("13_breath"), ExtResource("14_reserve")]
 Counter = ExtResource("counter_talk")
 Tavern = ExtResource("tavern")
 Knackery = ExtResource("knackery")
+Infirmary = ExtResource("infirmary")
+InnRoom = ExtResource("inn_room")
 Houses = [ExtResource("house_odric"), ExtResource("house_firmin"), ExtResource("house_marthe"), ExtResource("house_corvin"), ExtResource("house_family")]
-Villagers = [ExtResource("v_ursule"), ExtResource("15_marthe"), ExtResource("16_odric"), ExtResource("17_elwen"), ExtResource("corvin"), ExtResource("v_lysette"), ExtResource("v_bram"), ExtResource("v_nella"), ExtResource("v_oriane"), ExtResource("v_tansy"), ExtResource("v_joslin"), ExtResource("v_hedda"), ExtResource("v_runa"), ExtResource("v_solveig"), ExtResource("v_isaure"), ExtResource("v_garin"), ExtResource("v_ysane"), ExtResource("v_firmin"), ExtResource("v_aubree")]
+Villagers = [ExtResource("v_philippa"), ExtResource("v_ursule"), ExtResource("15_marthe"), ExtResource("16_odric"), ExtResource("17_elwen"), ExtResource("corvin"), ExtResource("v_lysette"), ExtResource("v_bram"), ExtResource("v_nella"), ExtResource("v_oriane"), ExtResource("v_tansy"), ExtResource("v_joslin"), ExtResource("v_hedda"), ExtResource("v_runa"), ExtResource("v_solveig"), ExtResource("v_isaure"), ExtResource("v_garin"), ExtResource("v_ysane"), ExtResource("v_firmin"), ExtResource("v_aubree")]
 WorksKeeper = "firmin"
 WorksHello = "« À gauche, ce qu'on voudrait. À droite, ce qu'on a. J'ai acheté un cahier avec une grande colonne de gauche. »"
 Works = [ExtResource("work_square"), ExtResource("work_stall"), ExtResource("work_dyke"), ExtResource("work_house")]

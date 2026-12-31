@@ -100,7 +100,7 @@ public partial class DeathScreen : CanvasLayer
         _text.Text = text;
         foreach (MenuChoice choice in choices)
         {
-            var button = new Button { Text = choice.Label, Disabled = !choice.Enabled, CustomMinimumSize = new Vector2(0, 50) };
+            var button = new Button { Text = choice.Label, Disabled = !choice.Enabled, CustomMinimumSize = new Vector2(0, 50) }.WithGlyph();
             button.FocusEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
             button.Pressed += () =>
             {

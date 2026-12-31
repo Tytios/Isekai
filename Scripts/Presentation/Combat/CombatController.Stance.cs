@@ -62,6 +62,22 @@ public partial class CombatController
         }
     }
 
+    /// <summary>
+    /// Le combat est fini : plus personne ne garde l'arme levée. Le héros reprend la même silhouette dans le monde : sans cela,
+    /// un coup préparé jamais parti le laissait figé, le bras en l'air.
+    /// </summary>
+    private void StandDown()
+    {
+        _poised.Clear();
+        foreach (UnitView view in _views.Values)
+        {
+            view.Posture = null;
+        }
+
+        _chantRing?.QueueFree();
+        _chantRing = null;
+    }
+
     /// <summary>Une arme dans chaque main : les coups partent à tour de rôle, et le second croise les lames.</summary>
     private string StrikeAnimation(Combatant source, CardDefinition card)
     {

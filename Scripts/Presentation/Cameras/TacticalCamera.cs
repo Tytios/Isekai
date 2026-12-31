@@ -71,6 +71,32 @@ public partial class TacticalCamera : Node3D
     /// <summary>Ramène un point dans la pièce où l'on est (intérieur) ; <c>null</c> : dehors.</summary>
     public System.Func<Vector3, Vector3>? Confine { get; set; }
 
+    /// <summary>
+    /// Vue d'épaule, pour les lieux étroits : tout près du héros, un peu de côté, et jamais de l'autre côté d'un mur.
+    /// </summary>
+    public bool Shoulder { get; set; }
+
+    private const float ShoulderNear = 2.6f;
+    private const float ShoulderFar = 5.6f;
+    private const float ShoulderSide = 0.55f;
+    private float _side;
+
+    private float Nearest => Shoulder && FreeLook ? ShoulderNear : MinDistance;
+    private float Farthest => !FreeLook ? MaxDistance : Shoulder ? ShoulderFar : MaxLookDistance;
+
+    /// <summary>Le joueur tient la caméra : clic maintenu, ou stick poussé.</summary>
+    public bool IsHeld => Input.IsMouseButtonPressed(MouseButton.Right) || Input.IsMouseButtonPressed(MouseButton.Middle) || Game.Instance.Pad.Look != Vector2.Zero;
+
+    private float? _sweep;
+
+    /// <summary>La caméra est-elle en train de repasser derrière le héros ?</summary>
+    public bool IsSweeping => _sweep is not null;
+
+    /// <summary>Tourne sans hâte jusqu'à cette orientation (radians) ; le joueur garde la main.</summary>
+    public void SweepTo(float yaw) => _sweep = yaw;
+
+    public void StopSweep() => _sweep = null;
+
     private float _arm = 1f;
 
     /// <summary>Inclinaison en vue libre, en degrés (petit : on voit l'horizon).</summary>
@@ -128,7 +154,7 @@ public partial class TacticalCamera : Node3D
     }
 
     /// <summary>Change la distance de la caméra en douceur (vue large en exploration, serrée en combat).</summary>
-    public void ZoomTo(float distance) => _targetDistance = Mathf.Clamp(distance, MinDistance, MaxDistance);
+    public void ZoomTo(float distance) => _targetDistance = Mathf.Clamp(distance, Shoulder ? ShoulderNear : MinDistance, MaxDistance);
 
     /// <summary>Secoue la caméra (0 à 1, s'additionne aux secousses en cours).</summary>
     public void AddTrauma(float amount)
@@ -190,6 +216,7 @@ public partial class TacticalCamera : Node3D
     /// <summary>Remet l'orientation (radians) d'avant un cadrage.</summary>
     public void RestoreYaw(float yaw)
     {
+        _sweep = null;
         _targetYaw = yaw;
         Rotation = new Vector3(0f, yaw, 0f);
     }
@@ -212,7 +239,7 @@ public partial class TacticalCamera : Node3D
                 _lookPitch = Mathf.Clamp(_lookPitch + motion.Relative.Y * 0.2f, SkyPitch, MaxLookPitch);
             }
         }
-        else if (inputEvent is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Home })
+        else if (inputEvent is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Home } && !(Shoulder && FreeLook))
         {
             // Près, moyen, loin, puis près de nouveau.
             _targetDistance = _targetDistance < 12f ? 18f : _targetDistance < 24f ? Mathf.Min(MaxDistance, 30f) : Mathf.Max(MinDistance, 9f);
@@ -221,11 +248,11 @@ public partial class TacticalCamera : Node3D
         {
             if (mouse.ButtonIndex == MouseButton.WheelUp)
             {
-                _targetDistance = Mathf.Max(MinDistance, _targetDistance * 0.9f);
+                _targetDistance = Mathf.Max(Nearest, _targetDistance * 0.9f);
             }
             else if (mouse.ButtonIndex == MouseButton.WheelDown)
             {
-                _targetDistance = Mathf.Min(FreeLook ? MaxLookDistance : MaxDistance, _targetDistance * 1.1f);
+                _targetDistance = Mathf.Min(Farthest, _targetDistance * 1.1f);
             }
         }
     }
@@ -244,6 +271,14 @@ public partial class TacticalCamera : Node3D
             {
                 _lookPitch = Mathf.Clamp(_lookPitch + (turn.Y * 60f * dt), SkyPitch, MaxLookPitch);
             }
+        }
+
+        if (_sweep is { } goal)
+        {
+            float left = Mathf.AngleDifference(_targetYaw, goal);
+            float stride = Mathf.Min(2.8f, 0.35f + (Mathf.Abs(left) * 3f)) * dt;
+            _targetYaw += Mathf.Clamp(left, -stride, stride);
+            _sweep = Mathf.Abs(left) <= stride || IsHeld ? null : goal;
         }
 
         // Déplacement relatif à l'orientation de la caméra : « avant » suit la direction regardée.
@@ -284,7 +319,8 @@ public partial class TacticalCamera : Node3D
         float look = Mathf.Min(Mathf.Max(_lookPitch, MinLookPitch) + Mathf.Max(0f, _distance - 18f) * 0.45f, MaxLookPitch);
         _pitch = Mathf.Lerp(_pitch, FreeLook ? look : tactical, t);
         _rise = Mathf.Lerp(_rise, FreeLook && _closeUp is null ? Mathf.Max(0f, MinLookPitch - _lookPitch) : 0f, t);
-        _lift = Mathf.Lerp(_lift, FreeLook ? 1.7f : 0f, t);
+        _lift = Mathf.Lerp(_lift, FreeLook ? Shoulder ? 1.5f : 1.7f : 0f, t);
+        _side = Mathf.Lerp(_side, FreeLook && Shoulder ? ShoulderSide : 0f, t);
         ApplyZoom(t);
         ApplyShake();
         ApplyBackdrop(dt);
@@ -372,11 +408,24 @@ public partial class TacticalCamera : Node3D
     private void ApplyZoom(float t)
     {
         float pitch = Mathf.DegToRad(_pitch);
-        Vector3 Arm(float share) => new(0f, _lift + Mathf.Sin(pitch) * _distance * share, Mathf.Cos(pitch) * _distance * share);
+        // Dos au mur, le bras est court : le pas de côté reste entier et l'on monte un peu, sinon le héros cache toute la salle.
+        float Aside(float share) => _side * Mathf.Lerp(1.15f, 1f, share);
+        float Lifted(float share) => _lift + (Shoulder ? 0.2f * (1f - share) : 0f);
+        Vector3 Arm(float share) => new(Aside(share), Lifted(share) + Mathf.Sin(pitch) * _distance * share, Mathf.Cos(pitch) * _distance * share);
 
         // Dans une maison, on ne verrait que son plafond : on se rapproche du héros jusqu'à en sortir.
         float share = 1f;
-        while (FreeLook && IsBlocked is not null && share > 0.25f && IsBlocked(ToGlobal(Arm(share))))
+        if (FreeLook && Shoulder && IsBlocked is not null)
+        {
+            // Du héros vers la caméra : au-delà d'un mur, il y a une autre salle, et ce n'est pas la bonne.
+            share = 0.2f;
+            while (share < 0.99f && !IsBlocked(ToGlobal(Arm(share + 0.05f))))
+            {
+                share += 0.05f;
+            }
+        }
+
+        while (FreeLook && !Shoulder && IsBlocked is not null && share > 0.25f && IsBlocked(ToGlobal(Arm(share))))
         {
             share -= 0.05f;
         }
@@ -397,6 +446,6 @@ public partial class TacticalCamera : Node3D
 
         Camera.Position = arm * (1f - (0.13f * _punch * _punch));
         // Si une colline (ou un mur) a déplacé la caméra, elle regarde quand même le héros.
-        Camera.Rotation = new Vector3(Mathf.DegToRad(_rise) - Mathf.Atan2(arm.Y - _lift, new Vector2(arm.X, arm.Z).Length()), Mathf.Atan2(arm.X, arm.Z), 0f);
+        Camera.Rotation = new Vector3(Mathf.DegToRad(_rise) - Mathf.Atan2(arm.Y - Lifted(_arm), new Vector2(Shoulder ? arm.X - Aside(_arm) : arm.X, arm.Z).Length()), Mathf.Atan2(arm.X - Aside(_arm), arm.Z), 0f);
     }
 }

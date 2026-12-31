@@ -53,7 +53,7 @@ public partial class MeditationMenu : MenuWindow
         _help.CustomMinimumSize = new Vector2(760, 84);
         _help.VerticalAlignment = VerticalAlignment.Center;
         Box.AddChild(_help);
-        _start = new Button { Text = "FERMER LES YEUX", CustomMinimumSize = new Vector2(320, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        _start = new Button { Text = "FERMER LES YEUX", CustomMinimumSize = new Vector2(320, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter }.WithGlyph();
         _start.Pressed += Begin;
         Box.AddChild(_start);
     }

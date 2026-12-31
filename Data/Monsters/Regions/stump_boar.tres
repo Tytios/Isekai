@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://Data/Items/heartwood.tres" id="r8"]
 [ext_resource type="Resource" path="res://Data/Items/wood_log.tres" id="r9"]
 [ext_resource type="Resource" path="res://Data/Items/leather.tres" id="r10"]
+[ext_resource type="Resource" path="res://Data/Items/matted_tuft.tres" id="j_matted_tuft"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r5")
@@ -56,6 +57,13 @@ Chance = 0.5
 Min = 1
 Max = 2
 
+[sub_resource type="Resource" id="jl_matted_tuft"]
+script = ExtResource("r7")
+Item = ExtResource("j_matted_tuft")
+Chance = 0.6
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r0")
 Id = "stump_boar"
@@ -85,4 +93,4 @@ TerritoryRadius = 1
 CarcassKilos = 140.0
 Deck = [ExtResource("r3"), ExtResource("r4")]
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("jl_matted_tuft")]

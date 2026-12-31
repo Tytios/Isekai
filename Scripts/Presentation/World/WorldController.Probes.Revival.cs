@@ -141,7 +141,7 @@ public partial class WorldController
             {
                 List<Vector3> road = RoadBetween(a, b);
                 float jump = road.Zip(road.Skip(1), (p, q) => p.DistanceTo(q)).Max();
-                Probe(jump < 9f && road.Count > 20, $"route {_settlements[a].Data.Name}–{_settlements[b].Data.Name} : un trou de {jump:0} m");
+                Probe(jump < 9f && road.Count > 20, $"route {_settlements[a].Data.Name}–{_settlements[b].Data.Name} : un trou de {jump:0} m près de {road.Zip(road.Skip(1)).MaxBy(p => p.First.DistanceTo(p.Second))}, villages {Grid.CellToWorld(_settlements[a].Cell)} et {Grid.CellToWorld(_settlements[b].Cell)}");
             }
         }
 

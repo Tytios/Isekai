@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://Data/Cards/cursed_slash.tres" id="r12"]
 
 [ext_resource type="Resource" path="res://Data/Monsters/ice_bear.tres" id="calls_ice_bear"]
+[ext_resource type="Resource" path="res://Data/Items/almost_gem.tres" id="j_almost_gem"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -80,6 +81,13 @@ Chance = 0.04
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_almost_gem"]
+script = ExtResource("r4")
+Item = ExtResource("j_almost_gem")
+Chance = 0.5
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r8")
 Id = "frost_elf"
@@ -104,5 +112,5 @@ WanderRadius = 1
 WildDistance = 62
 CompanionCount = 1
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_frost_helm"), SubResource("drop_frost_gauntlets")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("drop_frost_helm"), SubResource("drop_frost_gauntlets"), SubResource("jl_almost_gem")]
 Calls = ExtResource("calls_ice_bear")

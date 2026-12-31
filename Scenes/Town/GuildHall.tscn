@@ -30,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/tavern/floor_rack.glb" id="rack"]
 [ext_resource type="Resource" path="res://Data/Taverns/ware.tres" id="ware"]
 [ext_resource type="Resource" path="res://Data/Taverns/decor.tres" id="decor"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/infirmary_door.glb" id="infirmary_door"]
 [ext_resource type="PackedScene" path="res://Assets/Models/Generated/house/knacker_door.glb" id="knacker_door"]
 
 [sub_resource type="Environment" id="air"]
@@ -113,6 +114,10 @@ rotation_degrees = Vector3(0, 60, 0)
 [node name="KnackerDoor" parent="Furniture" groups=["obstacle"] instance=ExtResource("knacker_door")]
 position = Vector3(9.95, 0, 3.1)
 rotation_degrees = Vector3(0, -90, 0)
+
+[node name="InfirmaryDoor" parent="Furniture" groups=["obstacle"] instance=ExtResource("infirmary_door")]
+position = Vector3(6, 0, 7.45)
+rotation_degrees = Vector3(0, 180, 0)
 
 [node name="QuestBoard" type="Node3D" parent="."]
 position = Vector3(0, 1.86, -7.235)
@@ -232,12 +237,6 @@ metadata/width = 1.7
 position = Vector3(-9.992, 2.05, 6.5)
 rotation_degrees = Vector3(0, 90, 0)
 metadata/width = 1.5
-
-[node name="FloorS19" type="Marker3D" parent="Decor"]
-position = Vector3(6, 0, 7.425)
-rotation_degrees = Vector3(0, 180, 0)
-metadata/width = 1.75
-metadata/floor = true
 
 [node name="FloorS20" type="Marker3D" parent="Decor"]
 position = Vector3(-5.95, 0, 7.425)
@@ -551,3 +550,12 @@ metadata/model = "Furniture/KnackerDoor"
 
 [node name="knackery" type="Marker3D" parent="Places"]
 position = Vector3(9.05, 0, 3.1)
+
+[node name="Infirmary" type="Marker3D" parent="Interactions"]
+position = Vector3(6, 0, 6.8)
+metadata/kind = "Enter"
+metadata/prompt = "entrer à l'infirmerie"
+metadata/model = "Furniture/InfirmaryDoor"
+
+[node name="infirmary" type="Marker3D" parent="Places"]
+position = Vector3(6, 0, 6.55)

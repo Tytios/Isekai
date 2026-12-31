@@ -56,6 +56,12 @@ public partial class WorldController
         /// <summary>La salle du dépeceur, au fond du hall.</summary>
         public HouseView? Knackery { get; set; }
 
+        /// <summary>L'infirmerie de la guilde, au fond du hall.</summary>
+        public HouseView? Infirmary { get; set; }
+
+        /// <summary>Une chambre de l'auberge, en haut de l'escalier.</summary>
+        public HouseView? InnRoom { get; set; }
+
         public Label3D? Label { get; set; }
 
         public List<Villager> Villagers { get; } = new();

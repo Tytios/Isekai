@@ -11,6 +11,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/two_headed_ogre.png" id="r9"]
 [ext_resource type="Resource" path="res://Data/Cards/ogre_club.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Cards/ogre_slam.tres" id="r11"]
+[ext_resource type="Resource" path="res://Data/Items/holey_sock.tres" id="j_holey_sock"]
+[ext_resource type="Resource" path="res://Data/Items/rotten_tooth.tres" id="j_rotten_tooth"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -52,6 +54,20 @@ Chance = 1.0
 Min = 1
 Max = 3
 
+[sub_resource type="Resource" id="jl_holey_sock"]
+script = ExtResource("r4")
+Item = ExtResource("j_holey_sock")
+Chance = 0.4
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_rotten_tooth"]
+script = ExtResource("r4")
+Item = ExtResource("j_rotten_tooth")
+Chance = 0.8
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r8")
 Id = "two_headed_ogre"
@@ -77,4 +93,4 @@ AvoidLevelGap = 99
 WanderRadius = 1
 WildDistance = 140
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("jl_holey_sock"), SubResource("jl_rotten_tooth")]

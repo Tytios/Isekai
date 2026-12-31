@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Isekai.Presentation.Cameras;
 using Isekai.Core;
 using Isekai.Simulation.Hex;
 using Isekai.Simulation.World;
@@ -136,7 +137,7 @@ public partial class WorldController
     {
         FollowPointer();
         Vector3 desired = DesiredVelocity();
-        float change = desired.LengthSquared() >= _heroVelocity.LengthSquared() ? HeroAcceleration : HeroBraking;
+        float change = desired.LengthSquared() >= _heroVelocity.LengthSquared() ? HeroAcceleration * (Pouncing ? 4f : 1f) : HeroBraking;
         _heroVelocity = _heroVelocity.MoveToward(desired, change * delta);
         if (_heroVelocity.LengthSquared() < 1e-4f)
         {
@@ -183,17 +184,21 @@ public partial class WorldController
         }
     }
 
+    private readonly WalkHeading _heading = new();
+
     private Vector3 DesiredVelocity()
     {
         // Fatigue moyenne : la marche ralentit (§7.8) ; le sprint la presse.
-        float speed = HeroSpeed;
+        float speed = Pouncing ? PounceSpeed : HeroSpeed;
         Vector2 input = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
-        if (input != Vector2.Zero && WalksWithKeys)
+        if (input != Vector2.Zero && WalksWithKeys && !Pouncing)
         {
             StopWalking(halt: false);
             CameraRig.FollowTarget = _heroView;
-            return new Vector3(input.X, 0f, input.Y).Rotated(Vector3.Up, CameraRig.Yaw) * speed;
+            return _heading.Read(input, CameraRig, _time) * speed;
         }
+
+        _heading.Release(CameraRig);
 
         if (_chased is { } prey && _time >= _nextChaseAt)
         {

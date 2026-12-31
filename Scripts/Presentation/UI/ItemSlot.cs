@@ -81,11 +81,11 @@ public partial class ItemSlot : Button
         MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
     }
 
-    /// <summary>L'étoile d'or d'une pièce parfaite, en haut à gauche.</summary>
-    public void ShowStar()
+    /// <summary>L'étoile d'une pièce faite de ses mains, en haut à gauche : d'or si elle est parfaite, d'argent si elle est belle.</summary>
+    public void ShowStar(bool gold = true)
     {
         var star = new Control { CustomMinimumSize = new Vector2(20f, 20f), Position = new Vector2(5f, 5f), MouseFilter = MouseFilterEnum.Ignore };
-        star.Draw += () => DrawStar(star, new Vector2(10f, 10f), 9f, Inks.Gold);
+        star.Draw += () => DrawStar(star, new Vector2(10f, 10f), 9f, gold ? Inks.Gold : new Color(0.78f, 0.84f, 0.92f));
         AddChild(star);
     }
 
@@ -172,6 +172,7 @@ public static class ItemText
             : item.TeachesRecipe ? 22
             : item.ToUse().IsUsable ? 21
             : Butchery.SpeciesOf(item.Id) is not null || ManaCores.SpeciesOf(item.Id) is not null || ManaCores.PureSpeciesOf(item.Id) is not null ? 40
+            : item.IsJunk ? 60
             : MaterialKind;
 
     /// <summary>« herb#2 » : tel objet, dans telle pile du sac.</summary>
@@ -224,6 +225,7 @@ public static class ItemText
             : item.CombatCard is { } card ? $"UTILITAIRE DE CEINTURE  ·  {card.Cost} PD  ·  {card.Describe()}"
             : item.Mends > 0f ? $"ENTRETIEN  ·  Solidité +{item.Mends * 100:0} %"
             : item.ToUse().IsUsable ? "CONSOMMABLE"
+            : item.IsJunk ? "CAMELOTE"
             : "MATÉRIAU";
 
     public static string Weapon(WeaponResource weapon)
@@ -311,7 +313,7 @@ public static class ItemText
 
     public static Button Action(string text, Action pressed, bool enabled = true)
     {
-        var button = new Button { Text = text, Disabled = !enabled, CustomMinimumSize = new Vector2(150, 0), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        var button = new Button { Text = text, Disabled = !enabled, CustomMinimumSize = new Vector2(110, 0), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter }.WithGlyph();
         button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         button.Pressed += pressed;
         return button;

@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://Data/Items/honey_jar.tres" id="r9"]
 [ext_resource type="Resource" path="res://Data/Items/venom_gland.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Items/mana_crystal.tres" id="r11"]
+[ext_resource type="Resource" path="res://Data/Items/shell_shard.tres" id="j_shell_shard"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r6")
@@ -49,6 +50,13 @@ Chance = 1.0
 Min = 1
 Max = 2
 
+[sub_resource type="Resource" id="jl_shell_shard"]
+script = ExtResource("r8")
+Item = ExtResource("j_shell_shard")
+Chance = 0.7
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r0")
 Id = "amber_queen"
@@ -79,4 +87,4 @@ TerritoryRadius = 2
 CarcassKilos = 260.0
 Deck = [ExtResource("r3"), ExtResource("r4"), ExtResource("r5")]
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("jl_shell_shard")]

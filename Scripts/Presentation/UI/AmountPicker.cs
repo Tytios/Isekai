@@ -11,7 +11,7 @@ namespace Isekai.Presentation.UI;
 /// </summary>
 public partial class AmountPicker : VBoxContainer
 {
-    private readonly Label _count = new() { ThemeTypeVariation = "NoticeLabel", CustomMinimumSize = new Vector2(120, 0), HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly Label _count = new() { ThemeTypeVariation = "NoticeLabel", CustomMinimumSize = new Vector2(96, 0), HorizontalAlignment = HorizontalAlignment.Center };
     private readonly HSlider _slider;
     private readonly Button _confirm;
     private readonly string _verb;
@@ -36,7 +36,7 @@ public partial class AmountPicker : VBoxContainer
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 10);
         AddChild(row);
-        _slider = new HSlider { MinValue = 1, MaxValue = most, Step = 1, Value = start, CustomMinimumSize = new Vector2(200, 32), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        _slider = new HSlider { MinValue = 1, MaxValue = most, Step = 1, Value = start, CustomMinimumSize = new Vector2(120, 32), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
         _slider.ValueChanged += _ =>
         {
             Game.Instance.Audio.PlayUi(UiSound.Hover);
@@ -54,16 +54,21 @@ public partial class AmountPicker : VBoxContainer
         row.AddChild(_slider);
         row.AddChild(Small("+", () => _slider.Value++));
         row.AddChild(_count);
-        row.AddChild(Small("1", () => _slider.Value = 1));
-        row.AddChild(Small("MOITIÉ", () => _slider.Value = Math.Max(1, most / 2)));
-        row.AddChild(Small("TOUT", () => _slider.Value = most));
 
-        var bottom = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
-        bottom.AddThemeConstantOverride("separation", 10);
+        // Deux rangées courtes : sur une seule, la fin sortait du sac (retour de l'auteur, 31/12/2026).
+        var bottom = new HBoxContainer();
+        bottom.AddThemeConstantOverride("separation", 8);
         AddChild(bottom);
-        bottom.AddChild(ItemText.Action("ANNULER", cancel));
+        bottom.AddChild(Small("1", () => _slider.Value = 1));
+        bottom.AddChild(Small("½", () => _slider.Value = Math.Max(1, most / 2)));
+        bottom.AddChild(Small("TOUT", () => _slider.Value = most));
+        bottom.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        Button no = ItemText.Action(string.Empty, cancel).WithGlyph("close");
+        no.TooltipText = "Annuler";
+        no.CustomMinimumSize = new Vector2(48, 0);
+        bottom.AddChild(no);
         _confirm = ItemText.Action(verb, Confirm);
-        _confirm.CustomMinimumSize = new Vector2(300, 0);
+        _confirm.CustomMinimumSize = new Vector2(190, 0);
         bottom.AddChild(_confirm);
         ShowCount();
     }

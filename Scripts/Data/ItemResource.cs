@@ -49,6 +49,13 @@ public partial class ItemResource : Resource
     [Export]
     public bool IsFood { get; set; }
 
+    /// <summary>Camelote : ça ne sert à rien d'autre qu'à être vendu, d'un bloc, au marchand.</summary>
+    [Export]
+    public bool IsJunk { get; set; }
+
+    /// <summary>Ce qu'on entend quand on s'en sert.</summary>
+    public Isekai.Core.Sfx UseSound => TeachesRecipe ? Isekai.Core.Sfx.Page : Mends > 0f ? Isekai.Core.Sfx.Craft : IsDressing ? Isekai.Core.Sfx.Bandage : IsFood ? Isekai.Core.Sfx.Eat : EstablishesCamp ? Isekai.Core.Sfx.Equip : Isekai.Core.Sfx.Drink;
+
     /// <summary>Kit de campement : établit un camp à côté du héros (§7.1).</summary>
     [Export]
     public bool EstablishesCamp { get; set; }

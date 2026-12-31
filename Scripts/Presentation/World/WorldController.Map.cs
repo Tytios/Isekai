@@ -98,7 +98,7 @@ public partial class WorldController
         return new MapFacts(
             _fog.Explored.Select(c => (Ground(c), _world.CellAt(c))).ToList(),
             places,
-            Roads().Select(r => (new Vector2(r.From.X, r.From.Y), new Vector2(r.To.X, r.To.Y))).ToList(),
+            Roads().Where(r => !r.IsDetail).Select(r => (new Vector2(r.From.X, r.From.Y), new Vector2(r.To.X, r.To.Y))).ToList(),
             new Vector2(hero.X, hero.Z),
             new Vector2(ahead.X, ahead.Z),
             Grid.Layout.TileWidth);

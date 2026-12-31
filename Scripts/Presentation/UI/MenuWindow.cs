@@ -47,7 +47,7 @@ public abstract partial class MenuWindow : CanvasLayer
         Box = new VBoxContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         Box.AddThemeConstantOverride("separation", 10);
         outer.AddChild(Box);
-        CloseButton = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        CloseButton = new Button { Text = "FERMER", CustomMinimumSize = new Vector2(220, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter }.WithGlyph();
         CloseButton.Pressed += Close;
         outer.AddChild(CloseButton);
         WindowDressing.Dress(window);

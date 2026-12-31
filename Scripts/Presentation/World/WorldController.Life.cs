@@ -88,6 +88,9 @@ public partial class WorldController
 
         public bool Busy { get; set; }
 
+        /// <summary>Les bêtes sur qui ils se sont cassé les dents.</summary>
+        public HashSet<WorldMonster> LeftAlone { get; } = new();
+
         public double NextThinkAt { get; set; }
 
         /// <summary>Ruine visée quand il n'y a rien à chasser (tournée de ruine en ruine).</summary>
@@ -365,7 +368,7 @@ public partial class WorldController
         }
 
         WorldMonster? prey = _monsters
-            .Where(m => !m.Busy && !m.IsMoving && !InCampZone(m.Cell) && IsGame(m))
+            .Where(m => !m.Busy && !m.IsMoving && !InCampZone(m.Cell) && IsGame(m) && !party.LeftAlone.Contains(m))
             .Where(m => m.Cell.DistanceTo(party.Cell) <= party.Data.HuntRange)
             .OrderBy(m => m.Cell.DistanceTo(party.Cell))
             .FirstOrDefault();
@@ -555,6 +558,8 @@ public partial class WorldController
             party.Busy = false;
             SheatheWeapons(party);
             party.NextThinkAt = _time + 1.5;
+            // Trop dure à cuire : ils ont compris, et ne reviennent pas taper dessus toutes les minutes.
+            party.LeftAlone.UnionWith(pack.Where(_monsters.Contains));
             SellPartyLoot(party.Data.Name, pack);
             if (pack.All(m => !_monsters.Contains(m)) && _living?.Companies.Triumph(party.Data.Name, pack.Count, Today) is { } rank)
             {

@@ -74,6 +74,14 @@ public partial class VillageResource : Resource
     [Export]
     public PackedScene? Knackery { get; set; }
 
+    /// <summary>L'infirmerie, au fond du hall de la guilde (scène <c>HouseView</c>) : on y est ramené après une défaite.</summary>
+    [Export]
+    public PackedScene? Infirmary { get; set; }
+
+    /// <summary>Une chambre de l'auberge (scène <c>HouseView</c>) : on s'y réveille après une défaite.</summary>
+    [Export]
+    public PackedScene? InnRoom { get; set; }
+
     /// <summary>Un maître y travaille : lui seul sait extraire un noyau (voir <c>ManaCores</c>).</summary>
     [Export]
     public bool HasMasterKnacker { get; set; }

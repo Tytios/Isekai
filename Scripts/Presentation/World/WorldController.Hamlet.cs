@@ -183,8 +183,8 @@ public partial class WorldController
                 }
 
                 break;
-            case TownInteractionKind.Enter when interaction.Id == "Knackery":
-                _ = ThroughTheDoor(EnterKnackery);
+            case TownInteractionKind.Enter when BackRooms.FirstOrDefault(r => r.Name == interaction.Id) is { } back:
+                _ = ThroughTheDoor(() => EnterBackRoom(back.Place));
                 break;
             case TownInteractionKind.Enter:
                 if (Houses.FirstOrDefault(h => h.Place == interaction.Id) is { } house)
@@ -196,7 +196,7 @@ public partial class WorldController
                 _ = ThroughTheDoor(() => EnterRoom(interaction.Id == "TavernDoor" ? Tavern : Hall));
                 break;
             case TownInteractionKind.Leave:
-                _ = ThroughTheDoor(_room is not null && _room == Knackery ? BackToHall : LeaveRoom);
+                _ = ThroughTheDoor(ParentOf(_room) is not null ? LeaveBackRoom : LeaveRoom);
                 break;
             case TownInteractionKind.Look when _room is HouseView visited:
                 LookAt(visited, interaction);
@@ -288,7 +288,7 @@ public partial class WorldController
     /// <summary>Où se tient un habitant pour telle activité : à la taverne, à la guilde ou chez lui, il est à l'intérieur.</summary>
     private Vector3 HamletSpot(Villager villager, string place)
         => RoomOf(place)?.PostOf(villager.Data.Post, villager.Index)
-            ?? (place == KnackeryPlace ? Knackery?.SpotOf(false, 0) : null)
+            ?? BackRoom(place)?.SpotOf(false, 0)
             ?? (Routine.IsHome(place) ? HouseOf(villager)?.SpotOf(place == Routine.Bed, RankAtHome(villager)) : null)
             ?? Hamlet!.PlacePosition(Routine.IsHome(place) ? villager.Data.Home.Length > 0 ? villager.Data.Home : Routine.Home : place, villager.Index)
                 + (Routine.IsHome(place) || Hamlet.FacingAt(place, villager.Index) is not null ? Vector3.Zero : villager.Jitter * HamletJitter);

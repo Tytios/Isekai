@@ -31,7 +31,8 @@ public sealed record OutingRecord(int Count = 0, int Deepest = 0, LostBag? Bag =
 /// <param name="Items">Les objets.</param>
 /// <param name="Copper">Les pièces.</param>
 /// <param name="Cards">Les cartes trouvées ce jour-là.</param>
-public sealed record LostBag(int Depth, Dictionary<string, int> Items, int Copper, List<string> Cards);
+/// <param name="Room">La salle où l'on est tombé (−1 : au fond).</param>
+public sealed record LostBag(int Depth, Dictionary<string, int> Items, int Copper, List<string> Cards, int Room = -1);
 
 /// <summary>
 /// L'expédition (demande de l'auteur du 30/12/2026, essai sur un seul donjon) : sous le donjon, des étages qui changent à
@@ -84,8 +85,8 @@ public static class Outings
 /// </summary>
 public sealed class Outing
 {
-    private readonly Dictionary<string, int> _before;
-    private readonly int _copper;
+    private Dictionary<string, int> _before = new();
+    private int _copper;
     private readonly List<string> _cards = new();
 
     /// <param name="number">Rang de cette sortie : il change les étages.</param>
@@ -94,6 +95,12 @@ public sealed class Outing
     public Outing(int number, IEnumerable<KeyValuePair<string, int>> bag, int copper)
     {
         Number = number;
+        Secure(bag, copper);
+    }
+
+    /// <summary>Le maître est battu : ce qu'on a jusqu'ici est acquis, on ne risque plus que la suite.</summary>
+    public void Secure(IEnumerable<KeyValuePair<string, int>> bag, int copper)
+    {
         _before = bag.ToDictionary(b => b.Key, b => b.Value, StringComparer.Ordinal);
         _copper = copper;
     }

@@ -12,6 +12,8 @@
 [ext_resource type="Resource" path="res://Data/Items/iron_ore.tres" id="r9"]
 [ext_resource type="Resource" path="res://Data/Items/moonstone.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Items/leather.tres" id="r11"]
+[ext_resource type="Resource" path="res://Data/Items/matted_tuft.tres" id="j_matted_tuft"]
+[ext_resource type="Resource" path="res://Data/Items/almost_gem.tres" id="j_almost_gem"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r5")
@@ -64,6 +66,20 @@ Chance = 0.4
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_matted_tuft"]
+script = ExtResource("r7")
+Item = ExtResource("j_matted_tuft")
+Chance = 0.5
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_almost_gem"]
+script = ExtResource("r7")
+Item = ExtResource("j_almost_gem")
+Chance = 0.4
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r0")
 Id = "crag_ram"
@@ -93,4 +109,4 @@ TerritoryRadius = 1
 CarcassKilos = 130.0
 Deck = [ExtResource("r3"), ExtResource("r4")]
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("jl_matted_tuft"), SubResource("jl_almost_gem")]

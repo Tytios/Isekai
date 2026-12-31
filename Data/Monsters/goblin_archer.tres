@@ -13,6 +13,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Textures/Portraits/goblin_archer.png" id="r9"]
 [ext_resource type="Resource" path="res://Data/Cards/goblin_arrow.tres" id="r10"]
 [ext_resource type="Resource" path="res://Data/Cards/goblin_stab.tres" id="r11"]
+[ext_resource type="Resource" path="res://Data/Items/goblin_spoon.tres" id="j_goblin_spoon"]
+[ext_resource type="Resource" path="res://Data/Items/odd_button.tres" id="j_odd_button"]
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("r0")
@@ -61,6 +63,20 @@ Chance = 0.18
 Min = 1
 Max = 1
 
+[sub_resource type="Resource" id="jl_goblin_spoon"]
+script = ExtResource("r4")
+Item = ExtResource("j_goblin_spoon")
+Chance = 0.4
+Min = 1
+Max = 1
+
+[sub_resource type="Resource" id="jl_odd_button"]
+script = ExtResource("r4")
+Item = ExtResource("j_odd_button")
+Chance = 0.5
+Min = 1
+Max = 1
+
 [resource]
 script = ExtResource("r8")
 Id = "goblin_archer"
@@ -86,7 +102,7 @@ AvoidLevelGap = 6
 WanderRadius = 1
 WildDistance = 0
 Visual = SubResource("s0")
-Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3")]
+Loot = [SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("jl_goblin_spoon"), SubResource("jl_odd_button")]
 WeaponDrops = [ExtResource("wd_patched_bow")]
 WeaponDropChance = 0.18
 Scavenges = true

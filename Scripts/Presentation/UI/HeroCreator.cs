@@ -187,7 +187,7 @@ public partial class HeroCreator : Control
 
     private static Button MakeButton(Container parent, string text, Action pressed)
     {
-        var button = new Button { Text = text, CustomMinimumSize = new Vector2(0, 40) };
+        var button = new Button { Text = text, CustomMinimumSize = new Vector2(0, 40) }.WithGlyph();
         button.MouseEntered += () => Game.Instance.Audio.PlayUi(UiSound.Hover);
         button.Pressed += pressed;
         parent.AddChild(button);
